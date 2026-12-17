@@ -1,4 +1,8 @@
-# Left-leg playtest feedback — task handoffs
+# Left-leg playtest feedback — task handoffs (archived 2026-12-18)
+
+Archived: all nine work orders were implemented 2026-10-26 and their rechecks live in the
+[playtest checklist archive](playtest-checklist-archive-20261218.md#left-leg-completed--2026-10-26).
+The nine per-task files were deleted; the summary table and evidence below are what remains.
 
 Written and implemented 2026-10-26. All nine work orders are integrated; player
 recheck remains open.
@@ -6,8 +10,8 @@ The user completed the left leg and found the access challenge satisfying in
 places. Preserve that physical assembly experience while removing unexplained
 targeting failures, accidental loss and automatic support appearances.
 
-[Player findings and decisions](../../robot-workshop-playtest-checklist.md#left-leg-completed--2026-10-26)
-are the acceptance record. [Workshop state](../../workshop-state.md) remains the
+[Player findings and decisions](playtest-checklist-archive-20261218.md#left-leg-completed--2026-10-26)
+are the acceptance record. [Workshop state](../workshop-state.md) remains the
 current project entry point. Read both and repository AGENTS.md before execution.
 
 ## Work orders
@@ -17,15 +21,15 @@ implemented. The original scopes and human rechecks remain available below.
 
 | Task | Outcome | Coordination |
 | --- | --- | --- |
-| [01 — Explicit transport braces](01-explicit-transport-braces.md) | Attached ankle/knee braces with local engagement handles and manual steps | Coordinate generator edits with 03; expose control metadata for 08 |
-| [02 — Crane retention wording](02-crane-retention-wording.md) | Remove the redundant raw count; retain understandable blocked-action feedback | Independently scoped; inspect recent console work first |
-| [03 — Reuse standard hardware](03-reuse-standard-hardware.md) | Merge functionally interchangeable washers and prevent build-specific duplicates | Coordinate generator/data edits with 01 and 05 |
-| [04 — Pick up visible part surfaces](04-pickup-surfaces.md) | Pick up PV-120/PV-200 by aiming at visible material | Shared targeting owner; integrate before 09 |
-| [05 — Secure bulky shelf cargo](05-shelf-cargo.md) | Store/retrieve PV-120/PV-200 in physically suitable shelf poses | Consume 04 pickup behavior; coordinate collision helpers with 06 |
-| [06 — Recover stuck hand loads](06-carry-recovery.md) | Return a badly separated held object to a clear hand pose without losing ownership | Shared carrying owner; integrate before 07 and 09 |
-| [07 — Loose cargo rides the deck](07-loose-deck-cargo.md) | Carry resting loose parts through shared equipment motion; stop for real obstacles | Build on 06; coordinate shelf ownership with 05 |
-| [08 — Highlight manual controls](08-manual-control-guidance.md) | Current manual action highlights its relevant local control, across machines | Consume 01 control metadata; inspect existing cylinder-note fix |
-| [09 — Forgiving connection discovery](09-connection-discovery.md) | Explain blocked targets and tolerate small aim/receiver-proxy errors | After 04; coordinate with 08 presentation and 06 placement checks |
+| 01 — Explicit transport braces | Attached ankle/knee braces with local engagement handles and manual steps | Coordinate generator edits with 03; expose control metadata for 08 |
+| 02 — Crane retention wording | Remove the redundant raw count; retain understandable blocked-action feedback | Independently scoped; inspect recent console work first |
+| 03 — Reuse standard hardware | Merge functionally interchangeable washers and prevent build-specific duplicates | Coordinate generator/data edits with 01 and 05 |
+| 04 — Pick up visible part surfaces | Pick up PV-120/PV-200 by aiming at visible material | Shared targeting owner; integrate before 09 |
+| 05 — Secure bulky shelf cargo | Store/retrieve PV-120/PV-200 in physically suitable shelf poses | Consume 04 pickup behavior; coordinate collision helpers with 06 |
+| 06 — Recover stuck hand loads | Return a badly separated held object to a clear hand pose without losing ownership | Shared carrying owner; integrate before 07 and 09 |
+| 07 — Loose cargo rides the deck | Carry resting loose parts through shared equipment motion; stop for real obstacles | Build on 06; coordinate shelf ownership with 05 |
+| 08 — Highlight manual controls | Current manual action highlights its relevant local control, across machines | Consume 01 control metadata; inspect existing cylinder-note fix |
+| 09 — Forgiving connection discovery | Explain blocked targets and tolerate small aim/receiver-proxy errors | After 04; coordinate with 08 presentation and 06 placement checks |
 
 The user subsequently authorized execution. Implementation used isolated agent
 worktrees, scoped commits and parent review/integration. Grok 4.7 Fast completed

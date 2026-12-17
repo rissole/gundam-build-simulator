@@ -351,7 +351,7 @@ The [save/resume plan and implementation contract](design/game/history/save-resu
 ## Supported left leg and expanded workshop
 
 *Retired on 2026-10-23. See
-[Base game and prototype lane](#base-game-and-prototype-lane-2026-10-23). This
+[Base game and prototype lane](design/game/history/prototype-lane-20261023.md). This
 section records the hoist-based prototype as it was built.*
 
 The next authorized milestone expands the workshop before integrating the new

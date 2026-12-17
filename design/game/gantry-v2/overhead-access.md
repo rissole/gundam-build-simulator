@@ -139,7 +139,7 @@ station transforms, post clearance at every swing angle, coarse grown-robot and
 nearby equipment boxes, save roundtrip, rider/nudge policy and startup. The
 layout generator verifies 591 solids / 79 frames. No diagnostics, rendered review
 or automated walking/reach/visibility campaign ran. This is not player acceptance;
-[the player recheck remains open](../robot-workshop-playtest-checklist.md#gantry-v2-rope-access--2026-10-27).
+[the player recheck remains open](../history/playtest-checklist-archive-20261218.md#gantry-v2-rope-access--2026-10-27).
 The crane routes and crossing interlocks are recorded below.
 
 ## Walkway support and lighting correction — 2026-10-27
@@ -166,7 +166,7 @@ hinge clearance and fixture attachment through leaf rotation. The author verifie
 **602 solids / 79 frames**, byte-identical to the generated asset. Local evidence:
 `game/workshop/verification/regressions-20261027T103231.445157Z/results.json`.
 No rendered review or automated walking/reach/visibility acceptance ran. The
-[player recheck remains open](../robot-workshop-playtest-checklist.md#gantry-v2-rope-access--2026-10-27).
+[player recheck remains open](../history/playtest-checklist-archive-20261218.md#gantry-v2-rope-access--2026-10-27).
 
 ## Upper perimeter and deck cleanup — 2026-10-27
 
@@ -376,9 +376,9 @@ and panels against closed, intermediate and open leaf solids.
 
 These are mechanical and source-review results. No rendered review, automated
 walking/reach/visibility acceptance, diagnostic suite or gameplay FPS measurement
-ran. The [player checklist](../robot-workshop-playtest-checklist.md#gantry-v2-rope-access--2026-10-27)
+ran. The [player checklist](../history/playtest-checklist-archive-20261218.md#gantry-v2-rope-access--2026-10-27)
 retains its detailed rechecks. The user subsequently approved merging into main
-after the [docking renderer repair](../robot-workshop-playtest-checklist.md#left-leg-docking-renderer-errors--2026-10-27).
+after the [docking renderer repair](../history/playtest-checklist-archive-20261218.md#left-leg-docking-renderer-errors--2026-10-27).
 Backpack hinge worker access and eventual lowering/departure remain open design work.
 
 ## Main integration checks — 2026-10-27

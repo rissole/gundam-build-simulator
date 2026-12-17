@@ -1,6 +1,6 @@
 # LG-01-3D-01 left leg model
 
-2026-11-01 · Branch `model/leg-lg01` · **Modelled; not yet in the game**
+2026-11-01 · Developed on branch `model/leg-lg01` (merged into `main`; the branch no longer exists) · **Modelled; not yet in the game**
 
 The complete left leg, from hip ball to sole, includes the FA-02 foot and all
 armor: **813 separate objects** across **223 component-list rows** (68 leg

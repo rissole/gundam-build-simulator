@@ -33,7 +33,7 @@ File: `design/game/robot-workshop-plan.md`.
 3. In the plan, replace the removed passage with this single paragraph:
    ```markdown
    Mechanical evidence for every increment, through the paused 18-case run, is in
-   the [evidence record](history/m3-wide-evidence-20261024.md). These are mechanical
+   the [evidence record](../m3-wide-evidence-20261024.md). These are mechanical
    results only; walking, reach, visibility, connection access and presentation
    remain the user's playtest.
    ```
@@ -46,7 +46,7 @@ and **ends** with `Pause for that review; do not describe it as the completed wo
 
 ```markdown
 Remaining work, in implementation order. The executable task breakdown is in
-[handoff/README.md](handoff/README.md); its task files override older wording here.
+[handoff/README.md](README.md); its task files override older wording here.
 
 1. Baseline commit and the right-foot carrier return in the full-sequence test (task 01).
 2. Turn off M3 saving and remove save/restore checks from M3 tests (tasks 03–04).
@@ -90,7 +90,7 @@ that later work.
 Also in the same file, find the bullet
 `- Add pause-menu playtest checkpoints for inspecting later workshop stages quickly.`
 and replace it with
-`- Add pause-menu playtest checkpoints for inspecting later workshop stages quickly. *Deferred 2026-10-24; see [Saves and checkpoints](#saves-and-checkpoints).*`
+`- Add pause-menu playtest checkpoints for inspecting later workshop stages quickly. *Deferred 2026-10-24; see [Saves and checkpoints](../../robot-workshop-plan.md#saves-and-checkpoints).*`
 
 ## Edit D — active state document
 
@@ -109,9 +109,9 @@ File: `design/game/workshop-state.md`.
    controller, direct checks against other machines, growing crane-contract flags
    and another layer in a linear test-inheritance chain whose fresh-scene restores
    took about three quarters of its runtime. The user then deferred M3 saving and
-   checkpoints (see the [plan](robot-workshop-plan.md#saves-and-checkpoints)) and
+   checkpoints (see the [plan](../../robot-workshop-plan.md#saves-and-checkpoints)) and
    requested a `--m3-stage` development launch flag. Work resumes from the task
-   files in [handoff/README.md](handoff/README.md); they override older instructions
+   files in [handoff/README.md](README.md); they override older instructions
    in this document where they differ.
 
    The last regression run before review passed 17 of 18 cases. The full sequence

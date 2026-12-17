@@ -229,7 +229,7 @@ machine's `capture()`/`apply()` must round-trip its at-rest state, including its
 supported load; see [Saves and checkpoints](../../design/game/robot-workshop-plan.md#saves-and-checkpoints).
 Equipment still captures and restores its own state, which the stage runner uses.
 
-## Rope access (gantry v2 branch)
+## Rope access (gantry v2)
 
 The upper walkways form a loop around the robot. Fixed side runs connect the
 front landings to the rear walkway, passing around the rear elevator even when
@@ -265,8 +265,9 @@ An end shorter than 1.8 m stows on unclip. **Recall rope** at the station reel
 retrieves a free line. A clipped front rider holds upper-gantry movement with
 “Unclip from the front rope before the upper gantry moves”.
 
-This branch prototype awaits the user's [playtest](../../design/game/robot-workshop-playtest-checklist.md#gantry-v2-rope-access--2026-10-27);
-mechanical fixture checks do not establish usability or visual acceptance.
+Gantry v2 is merged into `main`; the 2026-10-31 recheck sweep passed its rope-access checks
+([archived playtest section](../../design/game/history/playtest-checklist-archive-20261218.md#gantry-v2-rope-access--2026-10-27)).
+Mechanical fixture checks do not establish usability or visual acceptance.
 Backpack hinge access remains an open design challenge.
 
 ## Controls
@@ -473,7 +474,7 @@ For a focused repair, append `-- --review-pages=pitch-04,foot-06` to the capture
 
 ## Scope and current limits
 
-The workshop delivers the foot build and the robot's structural blockout: hip assembly, both legs, torso, arms and head. Detailed powered mechanisms, armor, saving and AR remain future work.
+The workshop delivers the foot build and the robot's structural blockout: hip assembly, both legs, torso, arms and head. Detailed powered mechanisms, armor and AR remain future work. Manual saving is implemented (see [workshop state](../../design/game/workshop-state.md)).
 
 The reusable construction model owns prerequisites, inventory, carrying capacity, milestones and undo. `component_interaction.gd` projects arbitrary authored component slots into desktop collection, grip, placement, and service views. Pad connections retain their established four-opening adapter. The generic model supports the new content without requiring pad-shaped rules.
 

@@ -11,10 +11,10 @@ received 2026-10-26, with the wider journey still awaiting acceptance.
 
 The user completed one leg and found the physical access challenge partly
 satisfying. Preserve that finding alongside every reported issue in the
-[playtest checklist](robot-workshop-playtest-checklist.md#left-leg-completed--2026-10-26).
-The [nine discrete task plans](handoff/left-leg-feedback/README.md) cover systemic
+[playtest checklist](history/playtest-checklist-archive-20261218.md#left-leg-completed--2026-10-26).
+The [nine discrete task plans](history/left-leg-feedback-20261026.md) cover systemic
 repairs and identify obligations for later component detailing. All nine are now
-implemented; their [mechanical evidence](handoff/left-leg-feedback/README.md#implementation-evidence--2026-10-26)
+implemented; their [mechanical evidence](history/left-leg-feedback-20261026.md#implementation-evidence--2026-10-26)
 is separate from the pending player recheck and wider workshop acceptance.
 
 Confirmed direction: attached transport braces with local engagement handles;
@@ -114,7 +114,7 @@ motion envelopes in the fixture and route contract, including:
   As decided 2026-10-28, the lowered platform drives freely from onboard WASD
   controls and nudges loose parts through checked clear space. A/D steers, W/S
   drives; held Space/Ctrl controls continuous height via one red Operate button. See the [platform contract](final-assembly-plan.md)
-  and [player recheck](robot-workshop-playtest-checklist.md#free-drive-mobile-platform--2026-10-28).
+  and [player recheck](history/playtest-checklist-archive-20261218.md#free-drive-mobile-platform--2026-10-28).
 
 Use simple readable geometry with actual collision volumes, support surfaces and
 moving equipment. Preserve precision around mounting faces, fixtures and transport
@@ -234,7 +234,7 @@ is not a reason to allow remote fastening or disable obstruction handling.
 **B3 is implemented on the `operated-rigs` branch (2026-10-27); B5 is design
 only.** B1 supplies an opt-in Hold E callback on a physical button; B2 supplies
 `scripts/rig_target.gd`. The leg rig uses both; see the
-[B3 implementation notes](#b3-implementation-notes-2026-10-27). This section
+[B3 implementation notes](#b3-implementation-notes-2026-10-27-superseded-by-v2-above). This section
 supersedes the NEXT-driven delivery design when those later tasks are implemented.
 Follow the [branch handoff](handoff/operated-machines/B-operated-rigs.md): implement
 the leg slice now; complete **checkpoint B before B5**. B owns the shared manual
@@ -643,7 +643,6 @@ sits. `save_roundtrip_test` checks a fresh boot, a mid-ride save and a mid-lift
 crane save; the explicit-request diagnostic `save_roundtrip_stages_test` checks
 every stage boundary and two points of each stage's first crane delivery. A replayed action log was rejected because late-game loads would be too
 slow. The removed mid-motion design is [archived](history/save-resume.md).
-Handoff: [design/game/handoff/save/](handoff/save/README.md).
 
 *Original requirements (superseded by the design above; pause-menu checkpoints remain unimplemented):*
 

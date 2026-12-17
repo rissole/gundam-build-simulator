@@ -109,6 +109,8 @@ Start with the existing pad migrated to the shared model, then add its second in
 
 ### Shared data model
 
+> **2026-12-18 note:** the Station and Scenario rows below describe the early foot-only design. The 2026-10-25 consolidation removed the Scenario/Station selection systems and every earlier save/resume system; the workshop is now one game with `--stage` jumps, and saving is the manual snapshot described in [workshop state](workshop-state.md). Read these rows as history.
+
 Use explicit authored definitions and separate runtime instances. A small versioned JSON format, consistent with the existing asset configuration, is sufficient initially; validate it at load time. Do not build a general recipe editor before these examples work.
 
 | Record | Responsibility |
@@ -142,6 +144,8 @@ Looking at another object should offer its manual without silently replacing the
 Replace the bespoke four-hole drawing with reusable model-based instruction views: authored camera angle, highlighted current components, faded surrounding context, and optional exploded offsets/arrows. Use the same referenced slots for diagrams and progress. Replace the fixed sleeve/washer/bolt action slots with a compact selector driven by carried item types; adding an actuator should not require a keyboard binding for every family.
 
 ### Implementation and review order
+
+> **2026-12-18 note:** step 4 (save/resume) and the combined-scenario wording in step 5 refer to systems removed in the 2026-10-25 consolidation (see [archived save design](history/save-resume.md)); the current save is described in [workshop state](workshop-state.md).
 
 1. **Migrate one pad — implemented.** Introduce definitions, runtime ownership, and shared placement validation. Preserve the currently successful controls and pass the existing pad behavior checks through the new implementation. Desktop handlers supply gameplay actions and poses through an input boundary suitable for later AR adapters.
 2. **Add the second pad and parent manual — implemented.** Prove independent page/progress state, interchangeable stock, any-order work, station exchange, and prepared-child installation. Stations must accept different compatible assemblies rather than own their recipes.

@@ -2,7 +2,7 @@
 
 **Implemented on `gantry-v2`; user approved merging into main on 2026-10-27.**
 The [overhead rope-access implementation](overhead-access.md) and
-[player recheck](../robot-workshop-playtest-checklist.md#gantry-v2-rope-access--2026-10-27)
+[player recheck](../history/playtest-checklist-archive-20261218.md#gantry-v2-rope-access--2026-10-27)
 record the current build. It keeps the low hip
 frame and 8.4 m access, replaces the upper floors with rope access at 20.6 m, and
 uses hinged workshop-side leaves plus fixed side/rear walkways forming an upper

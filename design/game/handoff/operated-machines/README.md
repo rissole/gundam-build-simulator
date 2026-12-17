@@ -54,7 +54,7 @@ manual teaches one axis per objective; the right leg's pages are tagged repeats
 (`leg_delivery`, `leg_return` in `manual-chapters.json`). `build_stages.gd`
 drives the same arrows through `jog()` / `index_to()`. Choices the design left
 open are listed under "B3 implementation notes" in the
-[plan](../../robot-workshop-plan.md#b3-implementation-notes-2026-10-27).
+[plan](../../robot-workshop-plan.md#b3-implementation-notes-2026-10-27-superseded-by-v2-above).
 
 Mechanical evidence: the new routine `leg_rig_jog_test` (128 checks) plus the 23
 other routine suites touching the rig, crane, foot rig, gates, braces, saves,
