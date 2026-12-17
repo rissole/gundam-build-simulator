@@ -3,10 +3,17 @@ extends RefCounted
 ## Fastenings and rig attachments are supplied (Staging.fill / supplied rig state);
 ## this is never playtest evidence and never a save.
 const Staging=preload("res://scripts/scenario_staging.gd")
+## Stage ids, titles and player-facing descriptions live in assets/build-stages.json,
+## shared with play.command and the stage picker. Boundaries and work stay here.
+const DATA_PATH = "res://assets/build-stages.json"
+## {"groups": [{id, title}], "stages": [{id, title, group, modules, done, you_do, test}]}
+static var DATA: Dictionary = _read()
+## Every stage name, in build order.
+static var ALL: Array = DATA.stages.map(func(s):return str(s.id))
 ## The left foot is built before the robot structure's first stage.
-const FOOT_STAGES = ["foot","actuator"]
-const STAGES = ["pelvis","left_leg_build","left_leg_dock","right_leg_build","right_leg_dock","chest","core","backpack","left_arm","right_arm","pauldrons","head","head_sensors","complete"]
-const TITLES = {"foot":"Left-foot heel pads","actuator":"Left-foot pitch actuator","pelvis":"Hip assembly delivery","left_leg_build":"Left-leg construction","left_leg_dock":"Left-leg docking","right_leg_build":"Right-leg construction","right_leg_dock":"Right-leg docking","chest":"Chest delivery","core":"Core delivery","backpack":"Backpack delivery","left_arm":"Left-arm delivery","right_arm":"Right-arm delivery","pauldrons":"Pauldron fitting","head":"Head fitting","head_sensors":"Head sensor fitting","complete":"Robot structure complete"}
+static var FOOT_STAGES: Array = DATA.stages.filter(func(s):return s.group=="foot").map(func(s):return str(s.id))
+static var STAGES: Array = ALL.filter(func(id):return id not in FOOT_STAGES)
+static var TITLES: Dictionary = _titles()
 var game: Node
 ## Optional diagnostic observer, told before each staged control and given each
 ## fill, so an audit sees every control and connection in its working state.
@@ -15,8 +22,27 @@ var observer: Object = null
 
 func _init(workshop: Node) -> void:game=workshop
 
-## Every stage name, in build order.
-const ALL = FOOT_STAGES+STAGES
+static func _read() -> Dictionary:
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
+	assert(data is Dictionary and data.get("stages") is Array,"Cannot read "+DATA_PATH)
+	return data
+
+static func _titles() -> Dictionary:
+	var titles: Dictionary = {}
+	for s in DATA.stages:titles[str(s.id)] = str(s.title)
+	return titles
+
+## One stage's record from the shared data, or {}.
+static func info(stage: String) -> Dictionary:
+	for s in DATA.stages:
+		if s.id == stage:return s
+	return {}
+
+## A group's title from the shared data.
+static func group_title(group: String) -> String:
+	for g in DATA.groups:
+		if g.id == group:return str(g.title)
+	return group
 
 ## The --stage=<name> launch flag, or "".
 static func stage_flag(user_args: Array) -> String:

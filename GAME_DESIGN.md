@@ -526,6 +526,6 @@ areas, insertion paths and fastening/service access in one coordinated layout.
 The [robot workshop plan](design/game/robot-workshop-plan.md) implements this
 before deeper component internals. The user will check walking and connection
 access; automated checks cover content, equipment movement, support, interlocks
-and stage progression. `--stage` replaces the planned pause-menu checkpoints.
+and stage progression. `--stage` and the in-game stage picker replace the planned pause-menu checkpoints.
 Rendered review remains by explicit request. Keep numerical geometry, automated
 behavior, inspected presentation and player feedback distinct.

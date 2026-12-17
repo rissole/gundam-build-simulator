@@ -1,6 +1,6 @@
 # Workshop: current state
 
-Updated 2026-11-02. Read this before continuing workshop development. Keep it short:
+Updated 2026-12-18. Read this before continuing workshop development. Keep it short:
 current state, active rules and open decisions. Record player findings in the
 [playtest checklist](robot-workshop-playtest-checklist.md). When a piece of
 work finishes, move its narrative and evidence into [history/](history/) and leave
@@ -11,6 +11,9 @@ last version before consolidation.
 
 ## Where things stand
 
+- **Stage picker (2026-12-18):** opens on launch without `--stage` and from the
+  pause menu's **Reset to stage…**; stage data is shared with `play.command` in
+  `assets/build-stages.json`. Not yet played.
 - **Approved silhouette (2026-11-01, robot design):** the whole-robot
   silhouette was revised and approved for now: pauldrons 7.24 m across,
   shoulder balls at |X| 2.45, a deeper chest (front Y +1.65) and fuller limbs,
@@ -473,7 +476,8 @@ checks; retain the broader playtest obligations below.
   At a human checkpoint, finish the coherent work, stop, present it and wait for
   explicit go-ahead.
 - **One workshop.** Don't add launch profiles or separate scenarios. Development
-  and tests reach later progress through `--stage` / `boot_workshop(stage)`.
+  and tests reach later progress through `--stage` / `boot_workshop(stage)`; players
+  also through the stage picker.
 - **Saves are snapshots at rest.** A normal launch saves each set component; a
   machine's `capture()`/`apply()` must round-trip its at-rest state, including its
   supported load. No migrations or serialized mid-motion state. Keep shared

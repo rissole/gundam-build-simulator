@@ -2,6 +2,7 @@ extends CanvasLayer
 const Diagram = preload("res://scripts/manual_diagram.gd")
 const ManualBrowser = preload("res://scripts/manual_browser.gd")
 const ManualObjectives = preload("res://scripts/manual_objectives.gd")
+const StagePicker = preload("res://scripts/stage_picker.gd")
 var game: Node
 ## Set while E acts on a target whose prompt offered no E: refusals stay silent.
 var quiet_errors := false
@@ -35,6 +36,8 @@ var pause_title: Label
 var pause_intro: Label
 var resume_button: Button
 var restart_button: Button
+var stage_button: Button
+var stage_picker: Control
 var save_button: Button
 var save_quit_button: Button
 var quit_button: Button
@@ -186,6 +189,8 @@ func _ready() -> void:
 	_make_fps_counter()
 	browser = ManualBrowser.new(self)
 	root.add_child(browser)
+	stage_picker = StagePicker.new(self)
+	root.add_child(stage_picker)
 	if game.manual_progress != null:game.manual_progress.updated.connect(_on_progress_updated)
 
 func _make_fps_counter() -> void:
@@ -480,6 +485,11 @@ func _make_pause() -> void:
 	var spacer = Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(spacer)
+	stage_button = button("Reset to stage…")
+	stage_button.pressed.connect(func(): stage_picker.open_picker(false))
+	footer.add_child(stage_button)
+	# Left of the spacer: a way into the build, apart from save and quit.
+	footer.move_child(stage_button,0)
 	restart_button = button("Restart build")
 	restart_button.pressed.connect(_restart_clicked)
 	footer.add_child(restart_button)

@@ -112,13 +112,13 @@ illustrate UI states and do not establish successful delivery or reachability.
 
 ## Launch
 
-Double-click [play.command](../../play.command) in Finder. The game opens the robot workshop in **non-exclusive (borderless) fullscreen** and enters play directly, with the mouse captured. Your saved build is restored when you relaunch; saving is manual through the pause menu or closing the window (see [Saves and checkpoints](../../design/game/robot-workshop-plan.md#saves-and-checkpoints)). **New workshop** in the pause menu starts over. Escape releases the mouse and opens the grouped controls menu; Escape or **Resume** returns to the build. Godot uses a fullscreen desktop on macOS.
+Double-click [play.command](../../play.command) in Finder. The game opens the robot workshop in **non-exclusive (borderless) fullscreen** and asks where to start: **Continue your workshop** (or **New workshop** when nothing is saved) is selected, so Enter or Escape plays straight away; any [stage](#stages) can be chosen instead. Your saved build is restored when you relaunch; saving is manual through the pause menu or closing the window (see [Saves and checkpoints](../../design/game/robot-workshop-plan.md#saves-and-checkpoints)). **New workshop** in the pause menu starts over. Escape releases the mouse and opens the grouped controls menu; Escape or **Resume** returns to the build. Godot uses a fullscreen desktop on macOS.
 
 `play.command` passes its arguments to Godot, so the same command opens the
 editor and runs tests. From a terminal at the repository root:
 
 ```sh
-./play.command                                  # play from the start
+./play.command                                  # choose where to start
 ./play.command --stage                          # list stages in build order
 ./play.command -- --stage=pelvis                # play from a later stage
 ./play.command --editor                         # open the project in the Godot editor
@@ -132,33 +132,25 @@ The launcher uses the task-local Godot installation at `$HOME/.cache/gundam-tool
 
 ## Stages
 
-`./play.command -- --stage=<stage>` starts later in the build. It scripts the
+`./play.command -- --stage=<stage>`, or choosing a stage in the stage picker
+(shown on launch without `--stage`, and from the pause menu's **Reset to stage…**),
+starts later in the build. It scripts the
 earlier work with the same model and equipment commands as the mechanical tests,
 then enters play once preparation succeeds. A preparation error leaves the game
 paused with its explanation. Fastenings and rigging are supplied, so this is not
 playtest evidence. A stage launch never loads the save, but Save overwrites it
 with the stage plus your progress since; closing the window saves only if you
-changed the build after the stage. Restart re-runs the shortcut and keeps the save. Wait for
+changed the build after the stage. Restart re-runs the stage and keeps the save. Wait for
 the preparation overlay to close before using the controls. Tests start at a
 stage the same way, with `boot_workshop("<stage>")` in [tests/kit](tests/kit).
 
-| Stage | Starts with |
-| --- | --- |
-| `foot` | The fresh game (the same as no flag) |
-| `actuator` | Both heel pads fitted; build the pitch actuator |
-| `pelvis` | The foot complete; deliver the hip assembly to the gantry |
-| `left_leg_build`, `left_leg_dock` | The left leg's construction, then its docking |
-| `right_leg_build`, `right_leg_dock` | The same for the right leg |
-| `chest`, `core`, `backpack` | Each torso delivery |
-| `left_arm`, `right_arm`, `pauldrons` | Each arm, then both pauldrons |
-| `head`, `head_sensors` | The head's structure, then its sensors, faceplate, mask and crown |
-| `complete` | The retained and connected whole robot, with the crane parked |
+Stage ids and the picker's text live in [build-stages.json](assets/build-stages.json),
+which `./play.command --stage` also reads.
 
 ## Building the left leg
 
 The [robot workshop plan](../../design/game/robot-workshop-plan.md) describes
-every stage; the [playtest checklist](../../design/game/robot-workshop-playtest-checklist.md)
-lists what to check in each. Start at the leg with `./play.command -- --stage=pelvis`
+every stage; the stage picker lists what to check in each. Start at the leg with `./play.command -- --stage=pelvis`
 and deliver the hip assembly first. The original leg-only journey's evidence is
 [archived](../../design/game/history/leg-workshop-m3-plan.md).
 
@@ -231,7 +223,8 @@ A normal launch saves to `user://workshop-save.json` (on macOS,
 component is set, and restores it on the next launch. The crane reloads parked;
 hands, pockets and loose parts return to their drawers; a machine moving at save
 time reloads at its last stop. An invalid save is deleted, never migrated. **New
-workshop** deletes it. Tests, tools and `--stage` launches never touch it. A
+workshop** deletes it. Tests and tools never touch it; a stage run (`--stage` or the
+stage picker) doesn't load it, and only replaces it when you save. A
 machine's `capture()`/`apply()` must round-trip its at-rest state, including its
 supported load; see [Saves and checkpoints](../../design/game/robot-workshop-plan.md#saves-and-checkpoints).
 Equipment still captures and restores its own state, which the stage runner uses.
@@ -296,7 +289,7 @@ Backpack hinge access remains an open design challenge.
 | M | Open/close the manual; Escape also closes it. ↑/↓ select a step, Enter tracks it |
 | Page Up / Page Down | Scroll steps that still use prose |
 | Z | Undo the latest action in the aimed build, otherwise in the current step's build |
-| Escape | Open grouped controls, Resume, New workshop (Restart build in --stage launches; asks for confirmation) or Quit |
+| Escape | Open grouped controls, Resume, Reset to stage…, New workshop (Restart build in stage runs; asks for confirmation) or Quit |
 
 Each of the ten pockets holds one small-part type, with up to 20 copies per stack. Assemblies and shelf components are carried separately using the assisted grip. Attachment reach is initially 2.35 m from the camera/player to the actual connection, and pad connections use a 15 cm targeting radius; actuator component targets use 24 cm. These are tunable prototype values.
 
@@ -495,7 +488,8 @@ The room and new structural parts are functional blockouts. Layout, lighting, ca
 - [leg_bay_layout.gd](scripts/leg_bay_layout.gd), [indexed_leg_rail.gd](scripts/indexed_leg_rail.gd), [service_crane.gd](scripts/service_crane.gd), [lift_shelf.gd](scripts/lift_shelf.gd) and [work_access_lift.gd](scripts/work_access_lift.gd): hangar layout and its leg holder, crane, shelves and lifts.
 - [leg_source_geometry.gd](scripts/leg_source_geometry.gd): separate procedural source meshes for the leg and hip assembly, including real bores, bearing seats and split retaining rings.
 - [part_storage.gd](scripts/part_storage.gd): low cabinets, shelves, cached catalogue images and stock labels. Images are generated from the source GLB by `python3 game/workshop/tools/render_part_images.py` (Pillow required only for regeneration).
-- [build_stages.gd](scripts/build_stages.gd): stage names, the `--stage` flag, boundary checks and scripted progression.
+- [build_stages.gd](scripts/build_stages.gd): the `--stage` flag, boundary checks and scripted progression; stage data from [build-stages.json](assets/build-stages.json).
+- [stage_picker.gd](scripts/stage_picker.gd) and [stage_diagram.gd](scripts/stage_diagram.gd): the launch / Reset to stage picker and its robot preview diagram.
 - [workshop.gd](scripts/workshop.gd), [player_controller.gd](scripts/player_controller.gd), [desktop_input.gd](scripts/desktop_input.gd), [targeting.gd](scripts/targeting.gd), [workshop_world.gd](scripts/workshop_world.gd) and [primitives.gd](scripts/primitives.gd): bootstrap, movement, modal input, targeting, layout construction and shared material palette.
 - [equipment.gd](scripts/equipment.gd), [equipment_registry.gd](scripts/equipment_registry.gd), [hand_slot.gd](scripts/hand_slot.gd), [motion_sweep.gd](scripts/motion_sweep.gd) and [pose_codec.gd](scripts/pose_codec.gd): shared equipment, interlocks, hand ownership, motion checks and pose serialization.
 - [workshop-layout.json](assets/workshop-layout.json): authoritative hangar, rail, lift, shelf, parent-home and crane placement data read by runtime and Python authoring. Regenerate with `python3 game/workshop/tools/author_workshop_blockout.py`.

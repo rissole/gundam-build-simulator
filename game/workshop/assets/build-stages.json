@@ -1,0 +1,140 @@
+{
+  "groups": [
+    {"id": "foot", "title": "Left foot"},
+    {"id": "legs", "title": "Hip and legs"},
+    {"id": "torso", "title": "Torso"},
+    {"id": "arms", "title": "Arms"},
+    {"id": "head", "title": "Head"},
+    {"id": "finished", "title": "Finished"}
+  ],
+  "stages": [
+    {
+      "id": "foot",
+      "title": "Left-foot heel pads",
+      "group": "foot",
+      "modules": ["left_foot"],
+      "you_do": "Collect pad hardware from the rear-wall cabinets, build both pads at the preparation stations, carry them to the Foot Bay and fit them. Turn the rig with its controls.",
+      "test": "Cabinet and station walking distances, reaching both heel seats at the raised store height, and the rig platform and controls beside the store."
+    },
+    {
+      "id": "actuator",
+      "title": "Left-foot pitch actuator",
+      "group": "foot",
+      "modules": ["left_foot"],
+      "you_do": "Build the pitch actuator at preparation station C, fit it and the foot's ring hardware, then set the foot upright.",
+      "test": "Upper fasteners from the access platform, the turned poses near the right foot store, and crane rigging being refused until the foot is upright."
+    },
+    {
+      "id": "pelvis",
+      "title": "Hip assembly delivery",
+      "group": "legs",
+      "modules": ["hip"],
+      "you_do": "Rig the hip assembly, crane it to the gantry, close the gantry hold-downs and set the waist locks before releasing the crane.",
+      "test": "Rig clearance, reaching the crane's magnetic connectors, and the hold-down handles."
+    },
+    {
+      "id": "left_leg_build",
+      "title": "Left-leg construction",
+      "group": "legs",
+      "modules": ["left_leg", "left_foot"],
+      "you_do": "Seat the foot on the leg rig, then crane on and fasten the shin, knee fork and upper-leg beam.",
+      "test": "Attaching the foot to the leg: rig access, console use and fastening reach."
+    },
+    {
+      "id": "left_leg_dock",
+      "title": "Left-leg docking",
+      "group": "legs",
+      "modules": ["left_leg"],
+      "you_do": "Travel, stand and dock the leg into the hip; finish the hip retention and locks; return the empty rig.",
+      "test": "Inserting the leg into the robot: support through the move, hip reach and the empty return path."
+    },
+    {
+      "id": "right_leg_build",
+      "title": "Right-leg construction",
+      "group": "legs",
+      "modules": ["right_leg", "right_foot"],
+      "you_do": "Build the right leg on the returned rig, knee axle outward.",
+      "test": "Clearance and access beside the docked left leg."
+    },
+    {
+      "id": "right_leg_dock",
+      "title": "Right-leg docking",
+      "group": "legs",
+      "modules": ["right_leg"],
+      "you_do": "Dock the right leg beside the left and return the empty rig.",
+      "test": "Reaching the hip with both legs side by side."
+    },
+    {
+      "id": "chest",
+      "title": "Chest delivery",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Deliver the upright chest, fit four waist bolt pairs, release the rig and connect the side services.",
+      "test": "Waist reach and access to the service leads."
+    },
+    {
+      "id": "core",
+      "title": "Core delivery",
+      "group": "torso",
+      "modules": ["core"],
+      "you_do": "Follow the rear route, capture the guide, fit the flange bolts and connect the rear interface.",
+      "test": "Walking space behind the robot and seeing the connections."
+    },
+    {
+      "id": "backpack",
+      "title": "Backpack delivery",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Deliver the backpack open, pin the hinges and struts, connect services, then close and latch it with the crane supporting it.",
+      "test": "Hinge reach, the latches, and picking the backpack up again with the crane."
+    },
+    {
+      "id": "left_arm",
+      "title": "Left-arm delivery",
+      "group": "arms",
+      "modules": ["left_arm"],
+      "you_do": "Bring the cassette to the station, rig the arm and run the seat route, then retain and connect it.",
+      "test": "Boarding the cassette, the four-connector rig and shoulder reach."
+    },
+    {
+      "id": "right_arm",
+      "title": "Right-arm delivery",
+      "group": "arms",
+      "modules": ["right_arm"],
+      "you_do": "Transfer the right arm from its store onto the cleared cassette and seat it.",
+      "test": "The store pickup and approaching the opposite shoulder."
+    },
+    {
+      "id": "pauldrons",
+      "title": "Pauldron fitting",
+      "group": "arms",
+      "modules": ["left_pauldron", "right_pauldron"],
+      "you_do": "Fit both pauldrons and their shelf-carried panels, then release the local restraints.",
+      "test": "Carrying the panels and how closely each pauldron fits."
+    },
+    {
+      "id": "head",
+      "title": "Head fitting",
+      "group": "head",
+      "modules": ["head"],
+      "you_do": "Crane on the head baseplate, sides and top; retain them and connect the central loom.",
+      "test": "Rig transfers, reaching the loom and stowing the rig."
+    },
+    {
+      "id": "head_sensors",
+      "title": "Head sensor fitting",
+      "group": "head",
+      "modules": ["head"],
+      "you_do": "Fit the sensor carrier, faceplate and hooked mask; connect sensor power and data; then crane on the crown.",
+      "test": "Shelf fit, hook and bolt reach, the crown keys and camera sight lines."
+    },
+    {
+      "id": "complete",
+      "title": "Robot structure complete",
+      "group": "finished",
+      "modules": [],
+      "you_do": "Walk around the finished structure.",
+      "test": "Anything that still blocks access, and the hangar's lighting with the robot in place."
+    }
+  ]
+}

@@ -77,7 +77,7 @@ Begin at the preparation stations and wall cabinets beside the left foot. Follow
 
 Save through **Save**, **Save & quit**, or by closing the window. A normal relaunch restores the saved workshop; **New workshop** starts over. See the [save design](design/game/robot-workshop-plan.md#saves-and-checkpoints) for what is restored.
 
-Want to jump to the heavy machinery? Stage launches supply the earlier construction:
+Want to jump to the heavy machinery? Launching without options asks where to start, and **Reset to stage…** in the pause menu offers the same list. Stage runs supply the earlier construction. From the command line:
 
 ```sh
 ./play.command -- --stage=actuator   # heel pads fitted; build the pitch actuator
@@ -85,7 +85,7 @@ Want to jump to the heavy machinery? Stage launches supply the earlier construct
 ./play.command -- --stage=complete   # explore the completed structural robot
 ```
 
-See the [workshop guide](game/workshop/README.md) for all stages, equipment controls and implementation details. A stage launch skips loading your existing save; explicitly saving that run replaces it.
+See the [workshop guide](game/workshop/README.md) for all stages, equipment controls and implementation details. A stage run skips loading your existing save; explicitly saving that run replaces it.
 
 ## Concept & design
 

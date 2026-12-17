@@ -59,8 +59,14 @@ var active_build: String = "pad_1"
 var prepared_flags: Dictionary = {}
 var completed_flags: Dictionary = {}
 var automated_test: bool = false
-## The --stage launch flag, or "" for a fresh workshop.
+## The stage this launch started from (--stage or the stage picker), or "" for the
+## saved or fresh workshop.
 var start_stage: String = ""
+## The stage picker's choice, kept across the reload it causes: null leaves the
+## command line in charge, "" loads the saved workshop, otherwise a stage id.
+static var menu_start: Variant = null
+## Whether this launch restored the saved workshop.
+var restored_save: bool = false
 ## Pause-menu note describing the last --stage preparation.
 var stage_notice: String = ""
 ## True while a --stage launch is still being prepared; nothing is saved meanwhile.
@@ -166,7 +172,8 @@ func _ready() -> void:
 	_build_equipment(EQUIPMENT.filter(func(id):return id != "foot_fixture"))
 	gantry_dressing = preload("res://scripts/gantry_dressing.gd").new()
 	gantry_dressing.build(leg_layout.blockout,[equipment.get_equipment("left_lift"),equipment.get_equipment("right_lift")])
-	start_stage = Stages.stage_flag(Array(OS.get_cmdline_user_args()))
+	var flag: String = Stages.stage_flag(Array(OS.get_cmdline_user_args()))
+	start_stage = flag if menu_start == null else str(menu_start)
 	# Player launches keep a save; tests and tools (custom SceneTree scripts) never
 	# touch it. A --stage launch starts from its stage, never the save, but Save
 	# overwrites the slot with the progress made from there.
@@ -175,7 +182,8 @@ func _ready() -> void:
 	staging = not start_stage.is_empty()
 	# Closing the window is Save & quit (see _notification).
 	if save.enabled():get_tree().set_auto_accept_quit(false)
-	if not staging and save.load_saved():
+	restored_save = not staging and save.load_saved()
+	if restored_save:
 		# Restored milestones are not new: no toast or chime on load.
 		for id in builds:
 			prepared_flags[id] = build_prepared(id)
@@ -215,7 +223,10 @@ func _ready() -> void:
 	world.configure_foot_rendering()
 	set_paused(false)
 	started = true
-	if not start_stage.is_empty() and not automated_test:call_deferred("run_stage",start_stage)
+	if automated_test:return
+	if not start_stage.is_empty():call_deferred("run_stage",start_stage)
+	# A player launch without --stage asks where to start; tests and tools never do.
+	elif flag.is_empty() and menu_start == null and save.enabled():hud.stage_picker.open_picker(true)
 
 func has_equipment(id: String) -> bool:
 	return id in EQUIPMENT
@@ -626,7 +637,8 @@ func _milestone(message: String, owner: String) -> void:
 		if is_instance_valid(glowing_mesh) and glowing_mesh.material_overlay == glow:glowing_mesh.material_overlay = null)
 
 func reset_demo() -> void:
-	# Reloading restores the saved workshop, if any, or re-runs a --stage launch.
+	# Reloading restores the saved workshop, if any, or re-runs a --stage launch or
+	# the stage picker's last choice.
 	get_tree().reload_current_scene()
 
 ## Pause menu Save & quit, and closing the window. A refused save keeps the game
@@ -650,6 +662,13 @@ func _notification(what: int) -> void:
 func new_workshop() -> void:
 	Save.delete(save_path)
 	Save.notice = ""
+	menu_start = ""
+	reset_demo()
+
+## Stage picker: reload into `stage` exactly as --stage=<stage> launches, or with ""
+## into the saved workshop. Restart then repeats the choice.
+func start_from(stage: String) -> void:
+	menu_start = stage
 	reset_demo()
 
 ## Overridable orchestration boundary; production always uses the real stage runner.
