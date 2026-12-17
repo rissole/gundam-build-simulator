@@ -21,8 +21,9 @@ MANIFEST = {p["instance_id"]: p for p in json.loads(
 parts, stock, sources = {}, [], {}
 # Shared layout authority: authoring and runtime read the same declared data.
 LAYOUT = json.loads((ASSETS / "workshop-layout.json").read_text())
-RAIL = LAYOUT["rail"]
-CRANE_SUPPORT = LAYOUT["crane"]["support"]
+# The leg rig's support id (IndexedLegRail.support); workshop.rail holds its geometry.
+RAIL_SUPPORT = "leg_holder"
+CRANE_SUPPORT = LAYOUT["crane"]["tasks"][LAYOUT["crane"]["task"]]["support"]
 # The base leg recipe secures the Upper-leg beam; the robot content adds the
 # shin and fork tasks.
 SPAR_SECURED = "spar_secured"
@@ -354,7 +355,7 @@ for n, rotation in ((1, 0), (2, 180)):
     item(uid, "pv-ring-half")
 pelvis_slots = {"left_leg": dict(assembly="left_leg", milestone="structural_ready", requires=[],
                   pose_source="PV-V-HIP-BALL", snap_position=[-1.1, -9.2, 0], label="Structural left leg",
-                  support_required=True, source_supports=[RAIL["support"]])}
+                  support_required=True, source_supports=[RAIL_SUPPORT])}
 pelvis_pages = []
 page(pelvis_pages, "Seat the supported leg", "The braced hip bridge and both bolted socket housings are already fitted on the gantry. With the left ring removed, use the leg rail to dock the LG-120 hip ball upward into the left socket's open underside. Keep rail support until all retaining bolts are fitted.", ["left_leg"], context_sources)
 for n in (1, 2):
@@ -408,14 +409,14 @@ for definition in (leg, pelvis):
 
 supports = {
     "foot_carrier": {"assemblies": ["foot"]},
-    RAIL["support"]: {"assemblies": ["left_leg"], "assembly_ids": ["left_leg"]},
+    RAIL_SUPPORT: {"assemblies": ["left_leg"], "assembly_ids": ["left_leg"]},
     CRANE_SUPPORT: {"parts": ["lg-thigh-spar"], "item_ids": [SPAR_UID]},
     "leg_shin_rack": {"parts": ["lg-shin"]},
     "leg_fork_rack": {"parts": ["lg-knee-fork"]},
     "leg_spar_rack": {"parts": ["lg-thigh-spar"]},
 }
 content = dict(version=1, parts=stock, parents=[
-    dict(id="left_leg", definition="left_leg", label="Structural left leg", location="support:"+RAIL["support"], home=LAYOUT["parent_homes"]["left_leg"]),
+    dict(id="left_leg", definition="left_leg", label="Structural left leg", location="support:"+RAIL_SUPPORT, home=LAYOUT["parent_homes"]["left_leg"]),
     dict(id="pelvis", definition="pelvis", label="Gantry", location="fixture", home=LAYOUT["parent_homes"]["pelvis"]),
 ], supports=supports, sources=sources, context_sources=context_sources,
                source_units="metres", source_axes="Godot X robot right, Y up, -Z forward",
@@ -424,7 +425,7 @@ content = dict(version=1, parts=stock, parents=[
                diagram_only_sources=["LG-V-DISCONNECT", "LG-V-INPUT-PLUG", "PV-V-HIP-BALL"])
 content["equipment"] = dict(
     foot_mount=dict(parent="left_leg", slot="foot", support="foot_carrier"),
-    leg_mount=dict(parent="pelvis", slot="left_leg", support=RAIL["support"]),
+    leg_mount=dict(parent="pelvis", slot="left_leg", support=RAIL_SUPPORT),
     parts={uid: dict(owner=owner, slot=sid, support=support, stock_position=position)
            for uid, owner, sid, support, position in [
                ("LG-100__001", "left_leg", "shin", "leg_shin_rack", [-2, 1.5, 14]),
@@ -572,7 +573,7 @@ def materialize_overlay(base, overlay):
 
 def robot_documents(check=False):
     """Complete prepared-foot journey, patching the canonical slot graph."""
-    rail, crane = RAIL["support"], CRANE_SUPPORT
+    rail, crane = RAIL_SUPPORT, CRANE_SUPPORT
     workshop_layout = json.loads((ASSETS / "workshop-layout.json").read_text())
     trial_leg, trial_pelvis = deepcopy(leg), deepcopy(pelvis)
     security = {

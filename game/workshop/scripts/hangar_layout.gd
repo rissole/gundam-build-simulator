@@ -62,8 +62,8 @@ static func authored_pose(record: Dictionary) -> Transform3D:
 	return Transform3D(Basis.from_euler(AssemblyRuntime.vec(record.rotation_degrees)*PI/180.0),AssemblyRuntime.vec(record.position))
 
 func crane_contract(task: String = "") -> Dictionary:
-	var spec: Dictionary = layout().crane
-	if spec.has("tasks"):spec = spec.tasks[spec.task if task.is_empty() else task]
+	var crane: Dictionary = layout().crane
+	var spec: Dictionary = crane.tasks[crane.task if task.is_empty() else task]
 	var source_frame = authored_pose(spec.source_pose)
 	var receiver = authored_pose(spec.receiver_pose)
 	var route: Array[Transform3D] = []

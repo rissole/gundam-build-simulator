@@ -99,7 +99,7 @@ func setup(workshop: Node3D, scene_layout: Node3D, contract: Dictionary = {}) ->
 
 func _configure_task(contract: Dictionary) -> void:
 	config=contract
-	var spec: Dictionary = contract.get("spec",preload("res://scripts/hangar_layout.gd").layout().crane)
+	var spec: Dictionary = contract.spec
 	support = spec.support;source_support = spec.source_support;uid = spec.load_uid
 	load_owner = spec.owner;slot = spec.slot;secured_milestone = spec.secured.milestone
 	assembly_payload=spec.get("payload","")=="assembly";receiver_support=spec.get("receiver_support","")
