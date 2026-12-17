@@ -1,0 +1,375 @@
+extends RefCounted
+## Step panel: the tracked manual step at the top right (chapter, title, goal,
+## objectives or body text, control note, diagram) and which manual and page the
+## HUD reports. Built into the HUD's root; the HUD forwards the panel's nodes,
+## manual_id, page, open_manual, manual_title and diagram_entries here.
+const Diagram = preload("res://scripts/manual_diagram.gd")
+const ManualObjectives = preload("res://scripts/manual_objectives.gd")
+var hud: CanvasLayer
+var game: Node:
+	get:
+		return hud.game
+var manual: PanelContainer
+var page_title: Label
+var page_body: Label
+var body_scroll: ScrollContainer
+var chapter_line: Label
+var goal_label: Label
+var goal_rule: ColorRect
+var objective_rows: VBoxContainer
+var note_row: HBoxContainer
+var note_label: Label
+var diagram_rule: ColorRect
+var ready_label: Label
+var diagram: Control
+var _panel_signature: String = ""
+var manual_id: String = "foot"
+var pages: Dictionary = {}
+var page: int:
+	get:
+		return pages.get(manual_id,0)
+	set(value):
+		pages[manual_id] = value
+
+func _init(owner_hud: CanvasLayer) -> void:
+	hud = owner_hud
+
+func build(root: Control) -> void:
+	manual = hud.panel_at(root,Vector2(1,0),Rect2(-366,24,342,0))
+	manual.add_theme_stylebox_override("panel",hud.style(Color("101b2399"),Color("a6bac344"),12))
+	var column = VBoxContainer.new()
+	column.add_theme_constant_override("separation",6)
+	manual.add_child(column)
+	chapter_line = hud.label("",12,hud.tone)
+	chapter_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(chapter_line)
+	page_title = hud.label("",20)
+	page_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(page_title)
+	goal_label = hud.label("",14,hud.muted)
+	goal_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(goal_label)
+	goal_rule = _rule()
+	column.add_child(goal_rule)
+	objective_rows = VBoxContainer.new()
+	objective_rows.add_theme_constant_override("separation",6)
+	column.add_child(objective_rows)
+	page_body = hud.label("",14,Color("e0e7e7"))
+	page_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page_body.custom_minimum_size.x = 300
+	page_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body_scroll = ScrollContainer.new()
+	body_scroll.custom_minimum_size = Vector2(0,0)
+	body_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body_scroll.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body_scroll.add_child(page_body)
+	column.add_child(body_scroll)
+	body_scroll.hide()
+	note_row = HBoxContainer.new()
+	note_row.add_theme_constant_override("separation",6)
+	note_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var warning = hud.label("⚠",13,Color("e8b46b"))
+	warning.add_theme_color_override("font_shadow_color",Color.TRANSPARENT)
+	note_row.add_child(warning)
+	note_label = hud.label("",13,Color("ffd2a0"))
+	note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	note_row.add_child(note_label)
+	column.add_child(note_row)
+	note_row.hide()
+	diagram_rule = _rule()
+	column.add_child(diagram_rule)
+	diagram = Diagram.new()
+	diagram.custom_minimum_size = Vector2(300,205)
+	diagram.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_child(diagram)
+	var footer = HBoxContainer.new()
+	footer.add_theme_constant_override("separation",8)
+	footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ready_label = hud.label("",12,hud.muted)
+	footer.add_child(ready_label)
+	var spacer = Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	footer.add_child(spacer)
+	footer.add_child(hud.hint_row(["M"],"Manual",12))
+	footer.add_child(hud.hint_row(["Tab"],"Hide panel",12))
+	column.add_child(footer)
+
+func manual_name(id: String) -> String:
+	return "FA-01 · Foot" if id == "foot" else game.build_label(id)
+
+func manual_title() -> String:
+	return manual_name(manual_id)
+
+func page_total() -> int:
+	return game.model.definitions.assemblies[game.model.assemblies[manual_id].definition].manual.size()
+
+func open_manual(id: String, at_page: int = -1) -> void:
+	if not game.model.assemblies.has(id):
+		return
+	manual_id = id
+	body_scroll.scroll_vertical = 0
+	if at_page >= 0:
+		page = at_page
+	page = clampi(page,0,page_total()-1)
+	manual.visible = true
+	hud.refresh()
+
+func on_progress_updated() -> void:
+	follow_tracked_step()
+	refresh_step_panel()
+	if hud.browser.visible:
+		hud.browser._rebuild_keep_scroll()
+
+func _tracked_step() -> Dictionary:
+	if game == null or game.manual_progress == null:
+		return {}
+	var step = game.manual_progress.tracked()
+	return step if step is Dictionary else {}
+
+## The panel always shows the tracked step: point manual_id and page at it.
+func follow_tracked_step() -> void:
+	var step := _tracked_step()
+	if step.is_empty():
+		return
+	manual_id = str(step.owner)
+	page = int(step.page)
+
+func _rule() -> ColorRect:
+	var line = ColorRect.new()
+	line.color = Color("a6bac333")
+	line.custom_minimum_size = Vector2(0,1)
+	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return line
+
+func _free_children(node: Node) -> void:
+	for child in node.get_children():
+		node.remove_child(child)
+		child.free()
+
+func _tick_box(state: String) -> Control:
+	var holder = CenterContainer.new()
+	holder.custom_minimum_size = Vector2(16,16)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box = PanelContainer.new()
+	box.custom_minimum_size = Vector2(16,16)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var surface = StyleBoxFlat.new()
+	surface.set_corner_radius_all(2)
+	surface.set_border_width_all(1)
+	if state == "current":
+		surface.bg_color = hud.tone
+		surface.border_color = hud.tone
+	elif state == "done":
+		surface.bg_color = Color(0,0,0,0)
+		surface.border_color = hud.muted
+	else:
+		surface.bg_color = Color(0,0,0,0)
+		surface.border_color = hud.muted
+	box.add_theme_stylebox_override("panel",surface)
+	holder.add_child(box)
+	if state == "done":
+		var mark = hud.label("✓",11,hud.muted)
+		mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		mark.add_theme_color_override("font_shadow_color",Color.TRANSPARENT)
+		box.add_child(mark)
+	elif state == "current":
+		var dot_holder = CenterContainer.new()
+		dot_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		dot_holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		dot_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		box.add_child(dot_holder)
+		var dot = PanelContainer.new()
+		dot.custom_minimum_size = Vector2(6,6)
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var dot_style = StyleBoxFlat.new()
+		dot_style.bg_color = Color("10241f")
+		dot_style.set_corner_radius_all(3)
+		dot.add_theme_stylebox_override("panel",dot_style)
+		dot_holder.add_child(dot)
+	return holder
+
+func diagram_entries(owner: String, page_index: int) -> Array:
+	var entries: Array = []
+	var views: Array = []
+	if game == null or not game.model.assemblies.has(owner):
+		return [entries,views]
+	var definition: Dictionary = game.components.definition(owner)
+	var steps = definition.get("manual",[])
+	if not steps is Array or page_index < 0 or page_index >= steps.size() or not steps[page_index] is Dictionary:
+		return [entries,views]
+	var step: Dictionary = steps[page_index]
+	var assembly: Dictionary = game.model.assemblies[owner]
+	views = step.get("diagram_views",[]) if step.get("diagram_views") is Array else []
+	var slots: Array = step.get("slots",[]) if step.get("slots") is Array else []
+	if step.get("view","") == "overview":
+		for sid in slots:
+			if not assembly.slots.has(sid):
+				continue
+			var slot: Dictionary = game.model.slot_definition(owner,sid)
+			if slot.has("assembly"):
+				entries.append({"source":slot.pose_source,"highlight":true,"installed":not assembly.slots[sid].is_empty()})
+	else:
+		var component_view: bool = step.get("view","") == "components"
+		var display_slots: Array = slots.duplicate() if not definition.has("root_slot") or component_view else definition.slots.keys()
+		if component_view and definition.has("root_slot"):
+			display_slots.push_front(definition.root_slot)
+		for sid in display_slots:
+			if not definition.slots.has(sid) or not assembly.slots.has(sid):
+				continue
+			var spec: Dictionary = definition.slots[sid]
+			# Logical children have no manufactured root mesh. Authored views may
+			# supply a connection-scale display source; never assume a part here.
+			if spec.has("assembly") and not spec.has("pose_source"):
+				continue
+			entries.append({"source":spec.pose_source,"highlight":slots.has(sid),"installed":not assembly.slots[sid].is_empty(),"faint":sid == definition.get("root_slot","") and component_view})
+	var context: Array = step.get("context_sources",definition.get("context_sources",[]))
+	if not context is Array:
+		context = []
+	for uid in context:
+		entries.append({"source":uid,"highlight":false,"installed":true,"faint":true})
+	return [entries,views]
+
+func _step_signature(step: Dictionary) -> String:
+	if step.is_empty():
+		return "complete" if game.manual_progress.complete() else "blocked"
+	var owner := str(step.owner)
+	var page_index := int(step.page)
+	var definition: Dictionary = step.definition if step.get("definition") is Dictionary else {}
+	var parts: PackedStringArray = []
+	parts.append(owner)
+	parts.append(str(page_index))
+	parts.append(str(step.get("title","")))
+	var chapter = step.get("chapter",{})
+	parts.append(str(chapter.get("title","")) if chapter is Dictionary else "")
+	parts.append(str(step.get("index",0)))
+	parts.append(str(step.get("count",0)))
+	parts.append(str(definition.get("goal","")))
+	parts.append(str(definition.get("body","")))
+	var state: Dictionary = game.manual_progress.evaluation(owner,page_index)
+	var objectives: Array = definition.get("objectives",[]) if definition.get("objectives") is Array else []
+	parts.append(str(objectives.size()))
+	for i in objectives.size():
+		var objective = objectives[i]
+		parts.append(ManualObjectives.text(game,owner,objective) if objective is Dictionary else "")
+		var ticked := false
+		if state.get("ticked") is Array and i < state.ticked.size():
+			ticked = bool(state.ticked[i])
+		var count := ""
+		if state.get("counts") is Array and i < state.counts.size():
+			count = str(state.counts[i])
+		parts.append("1" if ticked else "0")
+		parts.append(count)
+		parts.append(str(state.get("current",-1)))
+	var note = definition.get("note",null)
+	if note is Dictionary:
+		parts.append(str(note.get("at",-1)))
+		parts.append(str(note.get("text","")))
+	parts.append(str(game.manual_progress.ready_count(step)))
+	parts.append(str(diagram_entries(owner,page_index)))
+	return "|".join(parts)
+
+## Redraws the panel only when the tracked step's content or progress changed.
+func refresh_step_panel() -> void:
+	if diagram == null:
+		return
+	var step := _tracked_step()
+	var show_figure := not step.is_empty()
+	diagram.visible = show_figure
+	if diagram_rule != null:
+		diagram_rule.visible = show_figure
+	var signature := _step_signature(step)
+	if signature == _panel_signature:
+		return
+	_panel_signature = signature
+	_fill_step_panel(step)
+
+func _fill_step_panel(step: Dictionary) -> void:
+	_free_children(objective_rows)
+	if step.is_empty():
+		chapter_line.visible = false
+		chapter_line.text = ""
+		var complete: bool = game.manual_progress.complete()
+		page_title.text = "Robot structure complete" if complete else "Assembly work remains"
+		goal_label.visible = not complete
+		goal_label.text = "Open the manual (M) to review unfinished steps." if not complete else ""
+		goal_rule.visible = false
+		objective_rows.visible = false
+		body_scroll.visible = false
+		note_row.visible = false
+		ready_label.visible = false
+		return
+	var definition: Dictionary = step.definition if step.get("definition") is Dictionary else {}
+	var objectives: Array = definition.get("objectives",[]) if definition.get("objectives") is Array else []
+	var has_objectives := not objectives.is_empty()
+	var chapter = step.get("chapter",{})
+	var chapter_title := str(chapter.get("title","")) if chapter is Dictionary else ""
+	chapter_line.visible = true
+	chapter_line.text = "%s · STEP %d OF %d"%[chapter_title.to_upper(),int(step.get("index",1)),int(step.get("count",1))]
+	page_title.text = str(step.get("title",""))
+	goal_rule.visible = true
+	var goal := str(definition.get("goal","")) if has_objectives else ""
+	goal_label.visible = not goal.is_empty()
+	goal_label.text = goal
+	var owner := str(step.owner)
+	var page_index := int(step.page)
+	var state: Dictionary = game.manual_progress.evaluation(owner,page_index)
+	var current := int(state.get("current",-1))
+	if has_objectives:
+		objective_rows.visible = true
+		body_scroll.visible = false
+		for i in ManualObjectives.display_indices(definition,game.manual_progress.procedure(owner,page_index)):
+			var objective = objectives[i]
+			if not objective is Dictionary:
+				continue
+			var ticked := false
+			if state.get("ticked") is Array and i < state.ticked.size():
+				ticked = bool(state.ticked[i])
+			var count := ""
+			if state.get("counts") is Array and i < state.counts.size():
+				count = str(state.counts[i])
+			var kind := "done" if ticked else ("current" if i == current else "pending")
+			var row = HBoxContainer.new()
+			row.add_theme_constant_override("separation",8)
+			row.alignment = BoxContainer.ALIGNMENT_CENTER
+			row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			row.add_child(_tick_box(kind))
+			var text := ManualObjectives.text(game,owner,objective)
+			var color: Color = hud.muted if ticked else (hud.tone if kind == "current" else Color("e0e7e7"))
+			var text_label = hud.label(text,14,color)
+			text_label.name = "text"
+			text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			text_label.custom_minimum_size.x = 160
+			text_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(text_label)
+			row.set_meta("objective_text",text)
+			row.set_meta("objective_count",count)
+			if not count.is_empty():
+				var count_label = hud.label(count,13,hud.tone if kind == "current" else hud.muted)
+				count_label.name = "count"
+				count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+				row.add_child(count_label)
+			objective_rows.add_child(row)
+	else:
+		objective_rows.visible = false
+		body_scroll.visible = true
+		page_body.text = str(definition.get("body",""))
+		var height := page_body.get_combined_minimum_size().y
+		body_scroll.custom_minimum_size.y = minf(maxf(height,1.0),260.0)
+	var procedure: Dictionary = game.manual_progress.procedure(owner,page_index)
+	if procedure.get("repeat",false):
+		var link = hud.button(procedure.label)
+		link.pressed.connect(func(): hud.browser.open_procedure(procedure.step))
+		objective_rows.add_child(link)
+	var control_note := ManualObjectives.note(definition,current)
+	note_row.visible = not control_note.is_empty()
+	if note_row.visible:
+		note_label.text = control_note
+	var ready: int = game.manual_progress.ready_count(step)
+	ready_label.visible = ready > 0
+	ready_label.text = "%d more ready to start"%ready
+	var packed: Array = diagram_entries(owner,page_index)
+	diagram.show_parts(game,packed[0],packed[1])

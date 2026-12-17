@@ -1,0 +1,127 @@
+extends RefCounted
+## Pocket bar: ten pocket cards along the bottom edge, the carried-item strip above
+## it and the rope-access status line. Built into the HUD's root; the HUD forwards
+## action_bar and action_slots here.
+var hud: CanvasLayer
+var action_bar: HBoxContainer
+## One {card, model, count, id, variant, kind} per pocket, in key order 1–0.
+var action_slots: Array[Dictionary] = []
+var rope_label: Label
+var carry_label: Label
+var carry_panel: PanelContainer
+var set_down_hint: HBoxContainer
+
+func _init(owner_hud: CanvasLayer) -> void:
+	hud = owner_hud
+
+func build(root: Control) -> void:
+	action_bar = HBoxContainer.new()
+	root.add_child(action_bar)
+	action_bar.anchor_left = 0.5
+	action_bar.anchor_right = 0.5
+	action_bar.anchor_top = 1
+	action_bar.anchor_bottom = 1
+	action_bar.offset_left = -373.5
+	action_bar.offset_right = 373.5
+	action_bar.offset_top = -90
+	action_bar.offset_bottom = -18
+	action_bar.add_theme_constant_override("separation",3)
+	action_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for i in range(10):
+		var card = PanelContainer.new()
+		card.custom_minimum_size = Vector2(72,72)
+		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		action_bar.add_child(card)
+		var content = Control.new()
+		content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(content)
+		var texture = TextureRect.new()
+		texture.position = Vector2(0,0)
+		texture.size = Vector2(66,49)
+		texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		texture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_child(texture)
+		var key_icon = hud.keycap(str((i+1)%10),11)
+		key_icon.position = Vector2(-1,-1)
+		content.add_child(key_icon)
+		var count = hud.label("",13)
+		count.position = Vector2(33,-1)
+		count.size = Vector2(33,19)
+		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		content.add_child(count)
+		var id_label = hud.label("Empty",12,hud.muted)
+		id_label.position = Vector2(0,49)
+		id_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		content.add_child(id_label)
+		id_label.size = Vector2(66,0)
+		var variant_label = hud.label("",11,hud.tone)
+		variant_label.position = Vector2(0,50)
+		variant_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		content.add_child(variant_label)
+		variant_label.size = Vector2(66,0)
+		action_slots.append({"card":card,"model":texture,"count":count,"id":id_label,"variant":variant_label,"kind":""})
+	rope_label = hud.label("",16,hud.tone)
+	root.add_child(rope_label)
+	rope_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	rope_label.offset_left = -260
+	rope_label.offset_right = 260
+	rope_label.offset_top = -190
+	rope_label.offset_bottom = -140
+	rope_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	carry_panel = hud.panel_at(root,Vector2(0.5,1),Rect2(-240,-125,480,0))
+	carry_panel.add_theme_stylebox_override("panel",hud.style(Color("101b2380"),Color("a6bac318"),6))
+	var carry_row = HBoxContainer.new()
+	carry_row.add_theme_constant_override("separation",10)
+	carry_panel.add_child(carry_row)
+	carry_label = hud.label("",12)
+	carry_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	carry_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	carry_label.clip_text = true
+	carry_row.add_child(carry_label)
+	set_down_hint = hud.hint_row(["Q"],"Set down",11)
+	carry_row.add_child(set_down_hint)
+	carry_panel.hide()
+
+## Pocket cards and the carried-item strip from the model.
+func refresh() -> void:
+	var game = hud.game
+	for i in range(action_slots.size()):
+		var slot = action_slots[i]
+		var kind: String = game.model.pockets[i]
+		if slot.kind != kind:
+			slot.kind = kind
+			slot.model.texture = game.storage.picture(kind)
+		slot.id.text = "Empty" if kind.is_empty() else game.model.definitions.parts[kind].family
+		slot.variant.text = "" if kind.is_empty() else game.model.definitions.parts[kind].get("variant_label","")
+		var has_variant: bool = not slot.variant.text.is_empty()
+		slot.variant.visible = has_variant
+		slot.id.position.y = 33 if has_variant else 49
+		slot.model.size = Vector2(66,33 if has_variant else 49)
+		var count: int = game.model.pocket_size(i)
+		slot.count.text = "×%d"%count if count>0 else ""
+		var selected: bool = game.model.selected_pocket == i
+		slot.card.add_theme_stylebox_override("panel",hud.style(Color("24423ea6") if selected else Color("101b237a"),Color("80dfbdb3") if selected else Color("a6bac330"),3))
+	var held: String = game.model.held_item()
+	var build: String = game.held_build()
+	var carrying: String = ""
+	if not held.is_empty():
+		carrying = "Carrying "+game.components.title(game.model.items[held].kind)
+	elif not build.is_empty():
+		carrying = "Carrying "+game.build_label(build)
+	if game.hands.payload_holder() != null:
+		carrying = "Holding magnetic connector · aim at a marked point and click · Q stow"
+	carry_label.text = carrying
+	carry_panel.visible = not carrying.is_empty() and not game.paused
+
+## The bar and carried-item strip step aside for the pause menu.
+func on_pause_changed(value: bool) -> void:
+	action_bar.visible = not value
+	carry_panel.visible = not value and not carry_label.text.is_empty()
+
+## Rope-access status, every frame while playing.
+func update_rope() -> void:
+	if is_instance_valid(rope_label):
+		var rope = hud.game.equipment.get_equipment("rope_access")
+		rope_label.text = rope.status_text() if rope!=null else ""
+		rope_label.visible = not hud.game.paused and not rope_label.text.is_empty()
