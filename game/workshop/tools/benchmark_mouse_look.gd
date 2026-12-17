@@ -7,6 +7,12 @@ extends SceneTree
 ## --benchmark-windowed requests a 1440x900 window; actual size is recorded.
 ## --force-draw measures explicit render throughput, not normal presentation pacing.
 ## --feet aims at the current left/right foot mesh bounds instead of generic bay views.
+## --stage=<id> waits for the workshop's own stage preparation before measuring.
+## --gantry adds fixed views of the robot position in the gantry (far floor, near wing).
+## --breakdown (with --gantry) counts draws at the far gantry view with categories hidden.
+## --uncapped lifts max_fps/vsync so frame times show cost, not the 60 FPS cap.
+## --tick-cpu adds a phase timing one scripted physics tick (game._physics_process).
+## --variant=no-fog|no-ssr|no-ssao|no-glow|no-post isolate Forward+ environment effects.
 var game: Node
 var seconds := 4.0
 var tag := "baseline"
@@ -18,6 +24,11 @@ var input_events := 1
 var force_draw := false
 var windowed := false
 var feet := false
+var gantry := false
+var breakdown := false
+var uncapped := false
+var tick_cpu := false
+var stage := ""
 var initial_pitch := 0.0
 var phase_target := Vector3.ZERO
 var targeting_foot := false
@@ -55,7 +66,7 @@ func drive_look(elapsed: float, moving: bool, initial_yaw: float) -> float:
 	var yaw := initial_yaw + (yaw_radius*sin(angle) if moving else 0.0)
 	var pitch := initial_pitch + (pitch_radius*(cos(angle)-1.0) if moving else 0.0)
 	var motion := InputEventMouseMotion.new()
-	motion.relative = Vector2((game.player.rotation.y-yaw)/0.0022,(game.camera.rotation.x-pitch)/0.0022)
+	motion.relative = Vector2(angle_difference(yaw,game.player.rotation.y)/0.0022,(game.camera.rotation.x-pitch)/0.0022)
 	motion.screen_relative = motion.relative
 	motion.position = root.get_visible_rect().size/2.0
 	var start := Time.get_ticks_usec()
@@ -69,7 +80,7 @@ func drive_look(elapsed: float, moving: bool, initial_yaw: float) -> float:
 		game.automated_test = false
 		for event in range(input_events):root.push_input(motion.duplicate(),true)
 		game.automated_test = true
-	max_look_error = maxf(max_look_error,absf(game.player.rotation.y-yaw)+absf(game.camera.rotation.x-pitch))
+	max_look_error = maxf(max_look_error,absf(angle_difference(game.player.rotation.y,yaw))+absf(game.camera.rotation.x-pitch))
 	return (Time.get_ticks_usec()-start)/1000.0
 
 func phase(label: String, eye: Vector3, initial_yaw: float, moving: bool) -> void:
@@ -85,6 +96,8 @@ func phase(label: String, eye: Vector3, initial_yaw: float, moving: bool) -> voi
 		if force_draw:RenderingServer.force_draw(true)
 		await process_frame
 	var samples: Array[Dictionary] = []
+	var look_error_before := max_look_error
+	max_look_error = 0.0
 	start = Time.get_ticks_usec()
 	var previous := start
 	var drawn := rendered_frames
@@ -99,6 +112,7 @@ func phase(label: String, eye: Vector3, initial_yaw: float, moving: bool) -> voi
 			"process_ms":Performance.get_monitor(Performance.TIME_PROCESS)*1000.0,
 			"physics_ms":Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)*1000.0,
 			"draw_calls":Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+			"objects":Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),
 			"primitives":Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)})
 		if targeting_foot:sample["foot_center_in_frustum"] = float(game.camera.is_position_in_frustum(phase_target))
 		samples.append(sample)
@@ -114,10 +128,90 @@ func phase(label: String, eye: Vector3, initial_yaw: float, moving: bool) -> voi
 		if sample.frame_ms > 25.0:slow_frames += 1
 	var report := {"phase":label,"moving":moving,"samples":samples.size(),
 		"camera_eye":str(game.camera.global_position),"initial_yaw":initial_yaw,"initial_pitch":initial_pitch,
-		"fps":1000.0/metrics.frame_ms.mean,"frames_over_25ms":slow_frames,"metrics":metrics,"raw":samples}
+		"fps":1000.0/metrics.frame_ms.mean,"frames_over_25ms":slow_frames,"metrics":metrics,"raw":samples,
+		"max_look_error_radians":max_look_error}
+	if max_look_error >= 0.001:print("LOOK_ERROR ",label," ",max_look_error," yaw=",game.player.rotation.y," pitch=",game.camera.rotation.x)
+	max_look_error = maxf(max_look_error,look_error_before)
 	reports.append(report)
 	print("LOOK_PHASE ",label," fps=",snappedf(report.fps,0.1)," frame_p95_ms=",metrics.frame_ms.p95,
-		" target_p95_ms=",metrics.get("target_ms",{}).get("p95",0)," draws=",metrics.draw_calls.mean)
+		" frame_p50_ms=",snappedf(metrics.frame_ms.p50,0.01),
+		" target_p95_ms=",metrics.get("target_ms",{}).get("p95",0)," draws=",metrics.draw_calls.mean,
+		" objects=",metrics.objects.mean," primitives=",metrics.primitives.mean," physics_p50_ms=",metrics.physics_ms.p50)
+
+## Fixed views of the robot station in the gantry, independent of build progress,
+## so every stage is measured from the same cameras. The player body is frozen.
+func gantry_phases() -> void:
+	var robot: Dictionary = game.leg_layout.layout().workshop.robot
+	var origin := AssemblyRuntime.vec(robot.origin)
+	var head := AssemblyRuntime.vec(robot.head_base)
+	game.player.set_physics_process(false)
+	for view in [["gantry-far",Vector3(5.5,1.66,13.5),true],["gantry-near",Vector3(8.5,10.1,24.0),false]]:
+		var eye: Vector3 = view[1]
+		var aim: Vector3 = (origin+head)/2.0 if view[2] else Vector3(origin.x,eye.y-0.4,origin.z)
+		var direction := (aim-eye).normalized()
+		initial_pitch = asin(direction.y)
+		var yaw := atan2(-direction.x,-direction.z)
+		await phase(view[0]+"-still",eye,yaw,false)
+		if view[2]:
+			if breakdown:await draw_breakdown()
+			await phase(view[0]+"-circle",eye,yaw,true)
+	initial_pitch = 0.0
+	game.player.set_physics_process(true)
+
+func _mean_draws(frames: int) -> Dictionary:
+	for frame in range(8):await process_frame
+	var draws := 0.0;var objects := 0.0
+	for frame in range(frames):
+		await process_frame
+		draws += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+		objects += Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)
+	return {"draw_calls":draws/frames,"objects":objects/frames}
+
+## Draw calls attributable to each category at the current fixed view: the
+## difference when only that category's geometry instances are withdrawn.
+## Render instances are hidden directly so node visibility and gameplay stay intact.
+func draw_breakdown() -> void:
+	var robot: Array = []
+	for owner in game.runtime.nodes:
+		var node = game.runtime.nodes[owner]
+		if node is Node3D:robot.append_array(node.find_children("*","GeometryInstance3D",true,false))
+	var robot_ids := {}
+	for item in robot:robot_ids[item.get_instance_id()] = true
+	var layout: Array = game.leg_layout.find_children("*","GeometryInstance3D",true,false).filter(func(item):return not robot_ids.has(item.get_instance_id()))
+	var labels: Array = game.find_children("*","Label3D",true,false)
+	var layout_ids := {}
+	for item in layout:layout_ids[item.get_instance_id()] = true
+	for item in labels:layout_ids[item.get_instance_id()] = true
+	var rest: Array = game.find_children("*","GeometryInstance3D",true,false).filter(func(item):return not robot_ids.has(item.get_instance_id()) and not layout_ids.has(item.get_instance_id()))
+	var categories := {"robot_assemblies":robot,"layout":layout.filter(func(item):return not item is Label3D),"labels":labels,"other":rest}
+	var result := {"all":await _mean_draws(30),"counts":{}}
+	for category in categories:
+		var items: Array = categories[category].filter(func(item):return item.is_visible_in_tree())
+		result.counts[category] = items.size()
+		for item in items:RenderingServer.instance_set_visible(item.get_instance(),false)
+		var without: Dictionary = await _mean_draws(30)
+		for item in items:
+			if is_instance_valid(item):RenderingServer.instance_set_visible(item.get_instance(),item.is_visible_in_tree())
+		result[category] = {"draw_calls":result.all.draw_calls-without.draw_calls,"objects":result.all.objects-without.objects}
+	reports.append({"phase":"gantry-far-breakdown","metrics":{},"breakdown":result})
+	print("LOOK_BREAKDOWN ",JSON.stringify(result))
+
+## Times one scripted physics tick on the main thread, outside the engine's own
+## physics step. Engine physics processing of the workshop pauses so each tick runs once.
+func tick_phase() -> void:
+	game.player.global_position = Vector3(0,0.03,6.4)
+	game.set_physics_process(false)
+	for frame in range(30):await physics_frame
+	var values: Array[float] = []
+	for frame in range(240):
+		var start := Time.get_ticks_usec()
+		game._physics_process(1.0/60.0)
+		values.append((Time.get_ticks_usec()-start)/1000.0)
+		await physics_frame
+	game.set_physics_process(true)
+	var report := {"phase":"tick-cpu","samples":values.size(),"metrics":{"tick_ms":stats(values)}}
+	reports.append(report)
+	print("LOOK_PHASE tick-cpu tick_p50_ms=",snappedf(report.metrics.tick_ms.p50,0.001)," tick_p95_ms=",snappedf(report.metrics.tick_ms.p95,0.001)," tick_mean_ms=",snappedf(report.metrics.tick_ms.mean,0.001))
 
 func foot_phases(owner: String) -> void:
 	var body: Node3D = game.runtime.nodes[owner]
@@ -153,7 +247,12 @@ func run() -> void:
 		elif arg == "--force-draw":force_draw = true
 		elif arg == "--benchmark-windowed":windowed = true
 		elif arg == "--feet":feet = true
-	if not variant in ["normal","no-shadows","four-split-shadows","no-msaa","no-context","no-feedback"]:
+		elif arg == "--gantry":gantry = true
+		elif arg == "--breakdown":breakdown = true
+		elif arg == "--uncapped":uncapped = true
+		elif arg == "--tick-cpu":tick_cpu = true
+		elif arg.begins_with("--stage="):stage = arg.trim_prefix("--stage=")
+	if not variant in ["normal","no-shadows","four-split-shadows","no-msaa","no-context","no-feedback","no-fog","no-ssr","no-ssao","no-glow","no-post"]:
 		push_error("Unknown benchmark variant: "+variant)
 		quit(2)
 		return
@@ -166,6 +265,18 @@ func run() -> void:
 		root.move_to_foreground()
 	root.add_child(game)
 	game.automated_test = true
+	if uncapped:
+		Engine.max_fps = 0
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	# The workshop itself reads --stage and prepares it on a deferred call.
+	if not stage.is_empty():
+		var stage_start := Time.get_ticks_msec()
+		await process_frame
+		while game.staging and Time.get_ticks_msec()-stage_start < 600000:await process_frame
+		if game.staging or game.paused:
+			push_error("Stage "+stage+" did not finish preparing; reject this benchmark.")
+			quit(1);return
+		print("LOOK_STAGE ",stage," prepared_seconds=",(Time.get_ticks_msec()-stage_start)/1000.0)
 	game.set_paused(false)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if input_events > 0 else Input.MOUSE_MODE_VISIBLE
 	# Same work as the live _process, timed separately; physics and rendering stay live.
@@ -183,6 +294,15 @@ func run() -> void:
 			light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 			light.directional_shadow_split_1 = 0.1
 	elif variant == "no-msaa":root.msaa_3d = Viewport.MSAA_DISABLED
+	elif variant in ["no-fog","no-ssr","no-ssao","no-glow","no-post"]:
+		for world_environment in game.find_children("*","WorldEnvironment",true,false):
+			var env: Environment = world_environment.environment
+			if variant in ["no-fog","no-post"]:
+				env.fog_enabled = false
+				env.volumetric_fog_enabled = false
+			if variant in ["no-ssr","no-post"]:env.ssr_enabled = false
+			if variant in ["no-ssao","no-post"]:env.ssao_enabled = false
+			if variant in ["no-glow","no-post"]:env.glow_enabled = false
 	elif variant == "no-context":
 		for mesh in game.foot.find_children("*","MeshInstance3D",true,false):mesh.visible = false
 	# macOS applies its initial fullscreen/window resize asynchronously.
@@ -202,7 +322,7 @@ func run() -> void:
 		"window_size":str(DisplayServer.window_get_size()),"viewport_size":str(root.get_visible_rect().size),
 		"viewport_texture_reported_size":str(root.get_texture().get_size()),"window_mode":DisplayServer.window_get_mode(),
 		"window_has_focus":root.has_focus(),
-		"scaling_3d_scale":root.scaling_3d_scale,"feet":feet,
+		"scaling_3d_scale":root.scaling_3d_scale,"feet":feet,"stage":stage,"gantry":gantry,"uncapped":uncapped,
 		"screen_refresh_hz":DisplayServer.screen_get_refresh_rate(),"msaa_3d":root.msaa_3d,
 		"max_fps":Engine.max_fps,"vsync":DisplayServer.window_get_vsync_mode(),"variant":variant,
 		"yaw_radius":yaw_radius,"pitch_radius":pitch_radius,"circle_period_seconds":period,
@@ -221,10 +341,13 @@ func run() -> void:
 		await phase("bay-still",Vector3(0,1.66,1.5),-0.60,false)
 		await phase("bay-circle",Vector3(0,1.66,1.5),-0.60,true)
 		await phase("arrival-circle-repeat",Vector3(0,1.66,6.4),0.0,true)
+	if gantry:await gantry_phases()
+	if tick_cpu:await tick_phase()
 	metadata["max_look_error_radians"] = max_look_error
 	metadata["valid_camera_path"] = max_look_error < 0.001
-	metadata["valid_rendering"] = not metadata.headless_cpu_only and reports.all(func(report):return report.metrics.rendered_frames.mean >= 0.99)
-	metadata["valid_foot_framing"] = not feet or reports.all(func(report):return report.metrics.foot_center_in_frustum.mean == 1.0)
+	var rendered_reports := reports.filter(func(report):return report.metrics.has("rendered_frames"))
+	metadata["valid_rendering"] = not metadata.headless_cpu_only and rendered_reports.all(func(report):return report.metrics.rendered_frames.mean >= 0.99)
+	metadata["valid_foot_framing"] = not feet or rendered_reports.all(func(report):return report.metrics.foot_center_in_frustum.mean == 1.0)
 	FileAccess.open(output_dir.path_join("audit.json"),FileAccess.WRITE).store_string(JSON.stringify({"environment":metadata,"phases":reports},"  "))
 	print("LOOK_BENCHMARK_OUTPUT ",ProjectSettings.globalize_path(output_dir))
 	if not metadata.valid_camera_path:push_error("Camera input was blocked; reject this benchmark.")
