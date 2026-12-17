@@ -56,7 +56,7 @@ func run() -> void:
 	var front = preload("res://tests/kit/manual_fronts.gd").new();game.add_child(front);front.equipment_id="workshop_access";game.equipment.register(front)
 	var crane = Crane.new();game.add_child(crane);crane.game = game
 	crane.equipment_id = "service_crane";game.equipment.register(crane)
-	crane.tasks = preload("res://scripts/leg_bay_layout.gd").layout().crane.tasks
+	crane.tasks = preload("res://scripts/hangar_layout.gd").layout().crane.tasks
 	crane.task = "shin";crane.uid = "LG-100__001";crane.config = {"spec":crane.tasks.shin}
 	crane.END_IDS = ["a","b"]
 	crane.endpoints = {"a":{"state":"stowed","point":""},"b":{"state":"stowed","point":""}}

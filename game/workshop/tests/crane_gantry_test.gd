@@ -1,7 +1,7 @@
 extends "res://tests/kit/harness.gd"
 ## Coarse source envelopes and isolated crane/access behavior; no workshop walk.
 const Production = preload("res://scripts/service_crane.gd")
-const Layout = preload("res://scripts/leg_bay_layout.gd")
+const Layout = preload("res://scripts/hangar_layout.gd")
 class World extends "res://tests/kit/model_workshop.gd":
 	var player: CharacterBody3D
 class Crane extends "res://scripts/service_crane.gd":

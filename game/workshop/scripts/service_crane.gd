@@ -4,7 +4,7 @@ extends "res://scripts/equipment.gd"
 signal changed
 const Console = preload("res://scripts/service_crane_console.gd")
 const Sweep = preload("res://scripts/motion_sweep.gd")
-const Layout = preload("res://scripts/leg_bay_layout.gd")
+const Layout = preload("res://scripts/hangar_layout.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 const VERSION = 2
 const UPPER_LEAF_BAND = AABB(Vector3(4.4,0,23.4),Vector3(17.2,25,1.2))
@@ -88,7 +88,7 @@ func setup(workshop: Node3D, scene_layout: Node3D, contract: Dictionary = {}) ->
 	hand_payload_hint = "Attach or Q-stow the held magnetic connector first."
 	hands_full_hint = "Stow the component or assembly in your hand before handling a magnetic connector."
 	support = contract.get("support",support);source_support = contract.get("source_support",source_support);uid = contract.get("uid",uid)
-	var crane_spec: Dictionary = preload("res://scripts/leg_bay_layout.gd").layout().crane
+	var crane_spec: Dictionary = preload("res://scripts/hangar_layout.gd").layout().crane
 	tasks = crane_spec.tasks;task = crane_spec.task
 	_configure_task(contract)
 	_make_load();_make_rig();_make_console(contract.console_position)
@@ -99,7 +99,7 @@ func setup(workshop: Node3D, scene_layout: Node3D, contract: Dictionary = {}) ->
 
 func _configure_task(contract: Dictionary) -> void:
 	config=contract
-	var spec: Dictionary = contract.get("spec",preload("res://scripts/leg_bay_layout.gd").layout().crane)
+	var spec: Dictionary = contract.get("spec",preload("res://scripts/hangar_layout.gd").layout().crane)
 	support = spec.support;source_support = spec.source_support;uid = spec.load_uid
 	load_owner = spec.owner;slot = spec.slot;secured_milestone = spec.secured.milestone
 	assembly_payload=spec.get("payload","")=="assembly";receiver_support=spec.get("receiver_support","")
@@ -1000,7 +1000,7 @@ func _refresh() -> void:
 		if spec.get("payload","")=="assembly":continue
 		var at_source = _record(game.model,spec.load_uid).location == "support:"+spec.source_support
 		body.visible = at_source;body.collision_layer = 2 if at_source else 0
-		body.global_transform = preload("res://scripts/leg_bay_layout.gd").authored_pose(spec.source_pose)
+		body.global_transform = preload("res://scripts/hangar_layout.gd").authored_pose(spec.source_pose)
 		body.force_update_transform();PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
 	var installed = _installed()
 	if not assembly_payload:

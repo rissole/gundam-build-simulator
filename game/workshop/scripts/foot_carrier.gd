@@ -2,7 +2,7 @@ extends "res://scripts/equipment.gd"
 ## Guided sole cradle: dispatch -> raised -> turned onto the horizontal leg rail.
 ## Foot ownership stays with the carrier until the receiving sole pads touch.
 signal changed
-const Layout = preload("res://scripts/leg_bay_layout.gd")
+const Layout = preload("res://scripts/hangar_layout.gd")
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 const MANUAL_COMMANDS = ["advance:1","advance:2","advance:3","return:home"]

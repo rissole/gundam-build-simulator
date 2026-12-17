@@ -84,7 +84,7 @@ func run():
 	compare(game,components,"forwarded child connection resolves after mounting")
 	leaf.position=Vector3(3,0,0)
 	compare(game,components,"forwarded child target follows relative motion without a model event")
-	var policy=preload("res://scripts/leg_journey_policy.gd").new(game)
+	var policy=preload("res://scripts/stock_policy.gd").new(game)
 	var candidates: Array[Dictionary]=[{"type":"bin","kind":"bolt"},{"type":"bin","kind":"missing"},{"type":"mount"}]
 	expect(policy.filter_candidates(candidates)==[candidates[2]],"empty stock is filtered after pocket collection")
 	game.model.items.bolt1.location="bin"

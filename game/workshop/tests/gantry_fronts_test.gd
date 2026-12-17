@@ -1,6 +1,6 @@
 extends "res://tests/kit/harness.gd"
 ## Isolated production fronts and crane decisions; no stage replay or rendering.
-const Layout=preload("res://scripts/leg_bay_layout.gd")
+const Layout=preload("res://scripts/hangar_layout.gd")
 const Access=preload("res://scripts/workshop_access.gd")
 class World extends "res://tests/kit/model_workshop.gd":
 	var player: CharacterBody3D

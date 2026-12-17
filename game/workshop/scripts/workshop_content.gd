@@ -73,7 +73,7 @@ static func load_workshop() -> Dictionary:
 	config.parent.location = "support:foot_store"
 	for parent in config.parents:
 		if parent.id == "foot":parent.location = "support:foot_store"
-	var homes: Dictionary = preload("res://scripts/leg_bay_layout.gd").layout().parent_homes
+	var homes: Dictionary = preload("res://scripts/hangar_layout.gd").layout().parent_homes
 	for parent in config.parents:
 		if homes.has(parent.id):parent.home = homes[parent.id]
 

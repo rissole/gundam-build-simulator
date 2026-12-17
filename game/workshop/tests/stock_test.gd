@@ -1,6 +1,6 @@
 extends "res://tests/kit/workshop_suite.gd"
 ## Canonical equipment stock persists independently of crane task selection.
-const Layout = preload("res://scripts/leg_bay_layout.gd")
+const Layout = preload("res://scripts/hangar_layout.gd")
 func verify_stock(crane: Node, label: String) -> void:
 	var loads: Dictionary={}
 	for spec in crane.tasks.values():loads[spec.load_uid]=true

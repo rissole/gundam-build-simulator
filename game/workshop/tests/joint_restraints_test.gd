@@ -1,7 +1,7 @@
 extends "res://tests/kit/harness.gd"
 ## Isolated real brace geometry, control requests, support gates and snapshots.
 const Braces = preload("res://scripts/passive_joint_restraints.gd")
-const Layout = preload("res://scripts/leg_bay_layout.gd")
+const Layout = preload("res://scripts/hangar_layout.gd")
 class Game extends "res://tests/kit/model_workshop.gd":
 	var primitives=preload("res://scripts/primitives.gd").new()
 	var hands=HandSlot.new(self)

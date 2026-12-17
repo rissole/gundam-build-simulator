@@ -6,7 +6,7 @@ expectation recorder, frame waiter and checked JSON evidence writer.
 
 `boot_workshop(stage)` and the desktop entry scripts share `instantiate_workshop()`.
 `boot_workshop("pelvis")` supplies earlier work exactly as `--stage=pelvis` does.
-`workshop_suite.stage()` uses `scenario_staging.gd` and checks every supplied
+`workshop_suite.stage()` uses `supplied_progress.gd` and checks every supplied
 identity; this setup is distinct from player-input evidence.
 
 `player_driver.gd` sends keys, clicks and look motion through desktop input. Its

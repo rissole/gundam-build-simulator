@@ -2,7 +2,7 @@ extends "res://tests/kit/harness.gd"
 ## Actual prepared sources and full rig on the measured paths. Receiving solids
 ## and support poses are supplied test setup, never player/access acceptance.
 const Sweep=preload("res://scripts/motion_sweep.gd")
-const Layout=preload("res://scripts/leg_bay_layout.gd")
+const Layout=preload("res://scripts/hangar_layout.gd")
 const Geometry=preload("res://scripts/arm_delivery_geometry.gd")
 const Stages=preload("res://scripts/build_stages.gd")
 var game: Node

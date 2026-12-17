@@ -2,7 +2,7 @@ extends SceneTree
 ## Shared headless suite lifecycle and evidence. Scene fixtures still own their
 ## assertions; booting and supplied construction are never gameplay evidence.
 const PlayerDriver = preload("res://tests/kit/player_driver.gd")
-const Staging = preload("res://scripts/scenario_staging.gd")
+const Staging = preload("res://scripts/supplied_progress.gd")
 var checks: Array[Dictionary] = []
 
 static func record(into: Array, ok: bool, label: String) -> void:

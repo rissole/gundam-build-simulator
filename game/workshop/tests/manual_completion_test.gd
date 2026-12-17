@@ -31,11 +31,11 @@ func run() -> void:
 	expect(game.setup().is_empty(),"authored model loads")
 	var front=machine(preload("res://tests/kit/manual_fronts.gd"),"workshop_access")
 	crane=machine(preload("res://scripts/service_crane.gd"),"service_crane")
-	crane.tasks=preload("res://scripts/leg_bay_layout.gd").layout().crane.tasks
+	crane.tasks=preload("res://scripts/hangar_layout.gd").layout().crane.tasks
 	crane.task="foot";crane.station="park";crane.raised=true;crane.END_IDS=["a","b"]
 	crane.endpoints={"a":{"state":"stowed","point":""},"b":{"state":"stowed","point":""}}
 	rail=machine(preload("res://scripts/indexed_leg_rail.gd"),"leg_rail")
-	rail.spec=preload("res://scripts/leg_bay_layout.gd").layout().workshop.rail
+	rail.spec=preload("res://scripts/hangar_layout.gd").layout().workshop.rail
 	rail.active_assembly="left_leg";rail.lane="left";rail.index_x=rail.spec.station_x;rail.travel_z=rail.spec.home_z;rail.engaged=true
 	foot=machine(preload("res://scripts/foot_carrier.gd"),"foot_carrier")
 	pins=machine(preload("res://scripts/captive_controls.gd"),"captive_controls")

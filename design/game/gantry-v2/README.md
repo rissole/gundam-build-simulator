@@ -182,7 +182,7 @@ Paths below are under `game/workshop/`; no such files changed for C6.
 | --- | --- |
 | `tools/author_workshop_blockout.py`, `assets/workshop-layout.json` | Shell/aperture, tower/lift/landing/pocket data; retire old gantry and Z39 wall; keep robot/crane datums/routes |
 | `scripts/hangar_dressing.gd`, `gantry_dressing.gd` | New shell/door and moving steel, retain accepted finish; visuals and collision agree |
-| `scripts/work_access_lift.gd`, `workshop_access.gd`, `leg_bay_layout.gd` | Mirrored guides, calls, bridge plates, catwalk roots, guards and locks |
+| `scripts/work_access_lift.gd`, `workshop_access.gd`, `hangar_layout.gd` | Mirrored guides, calls, bridge plates, catwalk roots, guards and locks |
 | `scripts/module_supports.gd`, shared equipment/zone and staged-receiver systems | Explicit supported handoff, hold-downs, motion interlocks, carrier/door state; avoid bespoke receiver pairs |
 | Equipment `capture()`/`apply()`, save integration | At-rest positions and supported children round-trip; invalid saves deleted, no migrations |
 | Manual authoring / generated chapters | Physical machine labels, support/retention objectives and undo; one goal plus typed checklist |

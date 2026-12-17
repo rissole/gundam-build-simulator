@@ -35,7 +35,7 @@ func build() -> void:
 	var dark = game.material(Color("233940"),0.3)
 	var metal = game.material(Color("49626a"),0.35)
 	var warm = game.material(Color("e8b46b"),0.1)
-	game.leg_layout = preload("res://scripts/leg_bay_layout.gd").new()
+	game.leg_layout = preload("res://scripts/hangar_layout.gd").new()
 	game.add_child(game.leg_layout)
 	game.leg_layout.setup(game)
 	sun.directional_shadow_max_distance = 65.0
@@ -173,7 +173,7 @@ func register_parent_fixtures() -> void:
 			game.add_child(body)
 			body.position = game.FOOT_POSITION+Vector3.RIGHT*index*4.0
 		if record.has("home"):body.position = AssemblyRuntime.vec(record.home)
-		if record.id=="foot":body.transform=preload("res://scripts/leg_bay_layout.gd").authored_pose(preload("res://scripts/leg_bay_layout.gd").layout().workshop.foot_storage.foot)
+		if record.id=="foot":body.transform=preload("res://scripts/hangar_layout.gd").authored_pose(preload("res://scripts/hangar_layout.gd").layout().workshop.foot_storage.foot)
 		if record.has("rotation_degrees"):body.basis = Basis.from_euler(AssemblyRuntime.vec(record.rotation_degrees)*PI/180.0)
 		var d: Dictionary = game.model.definitions.assemblies[record.definition]
 		var source_frame = null

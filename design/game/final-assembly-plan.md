@@ -745,7 +745,7 @@ storage. Record one compact result in the relevant milestone; maintain these
 canonical documents/drawings rather than adding parallel verification narratives.
 
 Sources: [Workshop layout](../../game/workshop/assets/workshop-layout.json),
-[layout structure](../../game/workshop/scripts/leg_bay_layout.gd),
+[layout structure](../../game/workshop/scripts/hangar_layout.gd),
 [leg interfaces](leg-prototype-interface.md),
 [player controller](../../game/workshop/scripts/player_controller.gd),
 [hip assembly](../torso/pelvis-and-waist.md), [chest](../torso/chest-and-cockpit.md),

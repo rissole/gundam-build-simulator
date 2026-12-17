@@ -21,7 +21,7 @@ func setup(workshop: Node) -> void:
 	var yellow = game.material(Color("e8b46b"),.3)
 	for owner in ["left_leg","right_leg"]:
 		if not game.model.assemblies.has(owner):continue
-		for spec in preload("res://scripts/leg_bay_layout.gd").layout().restraints:
+		for spec in preload("res://scripts/hangar_layout.gd").layout().restraints:
 			for side in ["outboard","inboard"]:
 				var root = Node3D.new();root.name = owner+"_"+spec.key+"_"+side;add_child(root)
 				var sign_x = -1 if side=="outboard" else 1
@@ -112,7 +112,7 @@ func controls() -> Array[Dictionary]:
 
 func _subject(fixture: Dictionary) -> String:
 	return fixture.owner.trim_suffix("_leg").capitalize()+" "+str(fixture.spec.label).to_lower()+" · "+fixture.side+" handle"
-func manual_commands() -> Array:return command_ids(preload("res://scripts/leg_bay_layout.gd").layout().restraints)
+func manual_commands() -> Array:return command_ids(preload("res://scripts/hangar_layout.gd").layout().restraints)
 func command_label(action: String, _task: String="") -> String:return "Stow brace" if action.begins_with("stow:") else "Engage brace"
 func manual_subject(objective: Dictionary) -> String:
 	var fixture = _fixture(str(objective.get("command","")).trim_prefix("engage:"))

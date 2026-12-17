@@ -48,8 +48,8 @@ The current desktop project is `game/workshop/`:
 | `scripts/motion_sweep.gd`, `scripts/pose_codec.gd` | Shared swept-motion checks and pose serialization |
 | `assets/workshop-layout.json`, `tools/author_workshop_blockout.py` | Authoritative hangar, rail, lift, shelf, parent and crane geometry read by Python and runtime |
 | `assets/leg-prototype-*.json`, `assets/robot-*.json`, `tools/author_leg_prototype.py` | Structural leg base content, the robot extension and generator/audits |
-| `scripts/leg_bay_layout.gd`, `scripts/indexed_leg_rail.gd`, `scripts/service_crane.gd`, `scripts/lift_shelf.gd`, `scripts/work_access_lift.gd` | Hangar layout and its leg holder, crane, shelves and lifts |
-| `scripts/scenario_staging.gd`, `scripts/workshop_automation.gd` | Declared setup and public automation seam |
+| `scripts/hangar_layout.gd`, `scripts/indexed_leg_rail.gd`, `scripts/service_crane.gd`, `scripts/lift_shelf.gd`, `scripts/work_access_lift.gd` | Hangar layout and its leg holder, crane, shelves and lifts |
+| `scripts/supplied_progress.gd`, `scripts/workshop_automation.gd` | Declared setup and public automation seam |
 | `tests/kit/` | Shared test harness, desktop player driver and JSON evidence output |
 | `scripts/hud.gd`, `scripts/manual_diagram.gd` | Runtime component lists and model-based illustrations |
 | `scripts/part_storage.gd`, `tools/render_part_images.py` | Storage labels, catalogue images and their generation |

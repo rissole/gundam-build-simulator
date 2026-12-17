@@ -2,7 +2,7 @@ extends RefCounted
 ## Scripted build progression: the same equipment commands the mechanical tests use.
 ## Fastenings and rig attachments are supplied (Staging.fill / supplied rig state);
 ## this is never playtest evidence and never a save.
-const Staging=preload("res://scripts/scenario_staging.gd")
+const Staging=preload("res://scripts/supplied_progress.gd")
 ## Stage ids, titles and player-facing descriptions live in assets/build-stages.json,
 ## shared with play.command and the stage picker. Boundaries and work stay here.
 const DATA_PATH = "res://assets/build-stages.json"

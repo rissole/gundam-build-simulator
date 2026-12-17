@@ -14,7 +14,7 @@ func run() -> void:
 			var uid: String=spec.get("pose_source","")
 			if before.items.has(uid) and before.items[uid].owner.is_empty():preserved=preserved and game.model.items[uid]==before.items[uid]
 		expect(preserved,"supplied right branch preserves intended stock for "+owner)
-	var policy=preload("res://scripts/leg_journey_policy.gd").new(game)
+	var policy=preload("res://scripts/stock_policy.gd").new(game)
 	var candidates: Array[Dictionary]=[{"type":"carry"},{"type":"station"},{"type":"mount"},{"type":"bin","kind":"nonexistent"}]
 	expect(policy.filter_candidates(candidates)==candidates.slice(0,3),"filter retains carry/station/mount and removes empty stock")
 	var carrier=preload("res://scripts/foot_carrier.gd").new();game.add_child(carrier);carrier.game=game

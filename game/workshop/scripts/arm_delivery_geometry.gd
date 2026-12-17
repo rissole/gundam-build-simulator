@@ -3,7 +3,7 @@ extends RefCounted
 ## is consumed by source preflight and the cassette/crane controller.
 const PAD_STATIONS=[.75,4.40]
 const HEAD_HEIGHT=1.35
-const Layout=preload("res://scripts/leg_bay_layout.gd")
+const Layout=preload("res://scripts/hangar_layout.gd")
 
 static func route(side: int, approach_distance: float=-1) -> Array[Transform3D]:
 	var spec: Dictionary=Layout.layout().workshop.arm_delivery

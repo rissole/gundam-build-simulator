@@ -3,7 +3,7 @@ extends "res://tests/kit/harness.gd"
 ## model: v2 controls, interlocks, continuous child poses and at-rest saves. Mechanical
 ## evidence only; panel readability and jog feel need a player.
 const Rail = preload("res://scripts/indexed_leg_rail.gd")
-const Layout = preload("res://scripts/leg_bay_layout.gd")
+const Layout = preload("res://scripts/hangar_layout.gd")
 const RigTarget = preload("res://scripts/rig_target.gd")
 const EquipmentButton = preload("res://scripts/equipment_button.gd")
 class Game extends "res://tests/kit/model_workshop.gd":

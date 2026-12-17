@@ -3,7 +3,7 @@ extends "res://scripts/equipment.gd"
 ## Ownership remains in AssemblyModel throughout lift/contact/retention phases.
 const Codec=preload("res://scripts/pose_codec.gd")
 const Sweep=preload("res://scripts/motion_sweep.gd")
-const Layout=preload("res://scripts/leg_bay_layout.gd")
+const Layout=preload("res://scripts/hangar_layout.gd")
 const MANUAL_COMMANDS=["insert_pins","close_jaws"]
 const PIN_NAMES={"yaw":"twist","lean":"tilt"}
 var blockout: Node3D

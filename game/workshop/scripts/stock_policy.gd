@@ -10,7 +10,7 @@ func _init(workshop: Node) -> void:
 
 func position_stock() -> void:
 	var index = 0
-	var grid: Dictionary = preload("res://scripts/leg_bay_layout.gd").layout().workshop.stock_grid
+	var grid: Dictionary = preload("res://scripts/hangar_layout.gd").layout().workshop.stock_grid
 	# The grid skips cells whose drawer would stand in the preparation stations,
 	# stock tray or actuator start, or in the 1.6 m aisle in front of each.
 	var reserved: Array[Rect2] = []

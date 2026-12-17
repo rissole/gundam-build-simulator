@@ -2,7 +2,7 @@ extends "res://tests/kit/harness.gd"
 ## Source solids and complete rig against the selected route, before expanding
 ## the installation controller. Staged receiving construction is not gameplay.
 const Sweep=preload("res://scripts/motion_sweep.gd")
-const Layout=preload("res://scripts/leg_bay_layout.gd")
+const Layout=preload("res://scripts/hangar_layout.gd")
 const Solid=preload("res://scripts/solid_handling.gd")
 var game: Node
 var crane: Node

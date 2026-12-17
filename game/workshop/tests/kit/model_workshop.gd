@@ -28,6 +28,6 @@ func setup() -> Array[String]:
 	leg_content=loaded.content
 	var errors=model.configure(loaded.data,loaded.scenario)
 	runtime=ModelRuntime.new(model);automation=Stations.new(model)
-	zones=preload("res://scripts/zone_register.gd").new(preload("res://scripts/leg_bay_layout.gd").layout().workshop.zones)
+	zones=preload("res://scripts/zone_register.gd").new(preload("res://scripts/hangar_layout.gd").layout().workshop.zones)
 	return errors
 func refresh_assembly_collision(_owner: String) -> void:pass

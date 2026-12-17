@@ -2,7 +2,7 @@ class_name WorkshopAutomation
 extends RefCounted
 ## Public seam for tests and declared staging. Everything routes through the
 ## ordinary workshop paths; staging teleports are explicit and named as such.
-const Staging = preload("res://scripts/scenario_staging.gd")
+const Staging = preload("res://scripts/supplied_progress.gd")
 var game: Node
 
 func _init(workshop: Node) -> void:

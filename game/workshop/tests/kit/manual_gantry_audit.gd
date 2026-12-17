@@ -4,7 +4,7 @@ extends RefCounted
 const Objectives=preload("res://scripts/manual_objectives.gd")
 const Progress=preload("res://scripts/manual_progress.gd")
 const Fronts=preload("res://tests/kit/manual_fronts.gd")
-const Layout=preload("res://scripts/leg_bay_layout.gd")
+const Layout=preload("res://scripts/hangar_layout.gd")
 const CROSSINGS=["pelvis","chest","core","backpack","left_arm","right_arm","left_pauldron","right_pauldron","head_baseplate","head_left","head_right","head_top","head_crown"]
 class Crane extends "res://scripts/service_crane.gd":
 	func _refresh() -> void:pass

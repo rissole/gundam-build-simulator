@@ -62,7 +62,7 @@ func run() -> void:
 	var started := Time.get_ticks_msec()
 	game = preload("res://tests/kit/model_workshop.gd").new();root.add_child(game)
 	expect(game.setup().is_empty(),"authored model loads")
-	var layout = preload("res://scripts/leg_bay_layout.gd").layout()
+	var layout = preload("res://scripts/hangar_layout.gd").layout()
 	var crane := machine(preload("res://scripts/service_crane.gd"),"service_crane")
 	crane.real.tasks = layout.crane.tasks;crane.real.END_IDS = ["a","b"]
 	crane.state = {"task":"","station":"park","raised":true,"attached":0,"held":false};sync_crane(crane)
