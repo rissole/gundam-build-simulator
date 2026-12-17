@@ -1,5 +1,16 @@
 extends RefCounted
 ## Builds the hangar, preparation stations and parent fixtures.
+## Pad-era placement of the first foot, its preparation stations and the heel-pad
+## table; the workshop facade re-exports the ones other scripts read through `game`.
+const FOOT_CENTER = Vector3(0,0.8,-0.7)
+const PREP_POSITION = Vector3(-2.3,1.35,-1.2)
+const FOOT_POSITION = Vector3(2.3,2.0,-1.8)
+const PREP_BASIS = Basis(Vector3.RIGHT,-PI/2)
+const FOOT_BASIS = Basis(Vector3.BACK,PI) * Basis(Vector3.RIGHT,-PI/2)
+const PAD_HOME = Vector3(-1.0,1.09,3.25)
+## Foot, pitch-actuator and pad families that keep their own collision proxies.
+const FOOT_COLLIDER_FAMILIES = ["FA-100","FA-101","FA-102","FA-103","FA-104","FA-105","FA-106","FA-200","FA-201","FA-300","FA-301","FA-302","FA-303","FA-304","FA-400","FA-401","FA-402","FA-403","FA-404"]
+
 var game: Node
 
 func _init(workshop: Node) -> void:
@@ -61,20 +72,20 @@ func _hangar_wayfinding() -> void:
 
 func _make_preparation_area(dark: Material, metal: Material, warm: Material) -> void:
 	# Pad rests on a separate preparation table; the player chooses when to carry it.
-	game.box(game,Vector3(-0.1,0.92,game.PAD_HOME.z),Vector3(3.4,0.12,1.25),dark,true)
-	for x in [game.PAD_HOME.x-0.6,game.PAD_HOME.x+0.6]:
-		for z in [game.PAD_HOME.z-0.5,game.PAD_HOME.z+0.5]: game.box(game,Vector3(x,0.43,z),Vector3(0.09,0.86,0.09),metal,true)
-	game.sign_text(game,"FA-302 / HEEL PAD",Vector3(game.PAD_HOME.x,0.92,game.PAD_HOME.z+0.64),19,Color("dfe9e5"),0.006)
+	game.box(game,Vector3(-0.1,0.92,PAD_HOME.z),Vector3(3.4,0.12,1.25),dark,true)
+	for x in [PAD_HOME.x-0.6,PAD_HOME.x+0.6]:
+		for z in [PAD_HOME.z-0.5,PAD_HOME.z+0.5]: game.box(game,Vector3(x,0.43,z),Vector3(0.09,0.86,0.09),metal,true)
+	game.sign_text(game,"FA-302 / HEEL PAD",Vector3(PAD_HOME.x,0.92,PAD_HOME.z+0.64),19,Color("dfe9e5"),0.006)
 	# A nearby stock tray gives organisation a physical purpose.
 	game.box(game,Vector3(-0.4,0.86,0.6),Vector3(1.1,0.10,0.7),dark,true)
 	for x in [-0.85,0.05]: game.box(game,Vector3(x,0.40,0.6),Vector3(0.07,0.8,0.55),metal,true)
 	# Rims stand on the tray base; the front/rear rails fit between side rails.
 	for x in [-0.94,0.14]: game.box(game,Vector3(x,0.965,0.6),Vector3(0.03,0.11,0.71),warm,true)
 	for z in [0.26,0.94]: game.box(game,Vector3(-0.4,0.965,z),Vector3(1.05,0.11,0.03),warm,true)
-	_station_frame(game.PREP_POSITION,Vector3(1.05,1.1,0.9),"02 / PREPARATION A",dark,warm)
+	_station_frame(PREP_POSITION,Vector3(1.05,1.1,0.9),"02 / PREPARATION A",dark,warm)
 	game.prep = Node3D.new()
-	game.prep.position = game.PREP_POSITION
-	game.prep.basis = game.PREP_BASIS
+	game.prep.position = PREP_POSITION
+	game.prep.basis = PREP_BASIS
 	game.add_child(game.prep)
 	game.stations["prep"] = game.prep
 	game.prep.set_meta("work_volume",Vector3(1.05,1.1,0.9))
@@ -83,7 +94,7 @@ func _make_preparation_area(dark: Material, metal: Material, warm: Material) -> 
 		var other = Node3D.new()
 		game.add_child(other)
 		other.position = station[1]
-		other.basis = game.PREP_BASIS
+		other.basis = PREP_BASIS
 		game.stations[station[0]] = other
 		other.set_meta("work_volume",Vector3(1.05,1.1,0.9))
 	# Spatial scale cues and a safe open route to the receiving station.
@@ -112,11 +123,11 @@ func load_foot() -> void:
 	game.foot.collision_mask = 0
 	game.foot.sync_to_physics = false
 	game.add_child(game.foot)
-	game.foot.position = game.FOOT_POSITION
-	game.foot.basis = game.FOOT_BASIS
+	game.foot.position = FOOT_POSITION
+	game.foot.basis = FOOT_BASIS
 	var visual = load("res://assets/foot-fa01.glb").instantiate()
 	game.foot.add_child(visual)
-	visual.position = -game.FOOT_CENTER
+	visual.position = -FOOT_CENTER
 	for node in visual.get_children():
 		if not node is MeshInstance3D: continue
 		var sections = String(node.name).split("__")
@@ -135,12 +146,12 @@ func load_foot() -> void:
 			game.add_child(stored)
 			stored.position = Vector3(7,2,7.0)
 			node.reparent(stored,false)
-			node.position -= game.FOOT_CENTER
+			node.position -= FOOT_CENTER
 			# Hide staged armor until supported storage exists; otherwise it floats
 			# distractingly in the base workshop and shared milestone scenes.
 			node.hide()
 			continue
-		if game.FOOT_COLLIDER_FAMILIES.has(family):
+		if FOOT_COLLIDER_FAMILIES.has(family):
 			var collision_mode: String = game.config.get("context_collision",{}).get(uid,"bounds")
 			var col = CollisionShape3D.new()
 			col.transform = node.transform
@@ -150,13 +161,13 @@ func load_foot() -> void:
 				var shape = node.mesh.create_trimesh_shape()
 				shape.backface_collision = true
 				col.shape = shape
-				col.position -= game.FOOT_CENTER
+				col.position -= FOOT_CENTER
 			else:
 				var aabb: AABB = node.mesh.get_aabb()
 				var shape = BoxShape3D.new()
 				shape.size = aabb.size.max(Vector3(0.02,0.02,0.02))
 				col.shape = shape
-				col.position += aabb.get_center()-game.FOOT_CENTER
+				col.position += aabb.get_center()-FOOT_CENTER
 			col.set_meta("source_uid",uid)
 			col.set_meta("context_collision",collision_mode)
 			game.foot.add_child(col)
@@ -171,14 +182,14 @@ func register_parent_fixtures() -> void:
 			body.collision_mask = 0
 			body.sync_to_physics = false
 			game.add_child(body)
-			body.position = game.FOOT_POSITION+Vector3.RIGHT*index*4.0
+			body.position = FOOT_POSITION+Vector3.RIGHT*index*4.0
 		if record.has("home"):body.position = AssemblyRuntime.vec(record.home)
 		if record.id=="foot":body.transform=preload("res://scripts/hangar_layout.gd").authored_pose(preload("res://scripts/hangar_layout.gd").layout().workshop.foot_storage.foot)
 		if record.has("rotation_degrees"):body.basis = Basis.from_euler(AssemblyRuntime.vec(record.rotation_degrees)*PI/180.0)
 		var d: Dictionary = game.model.definitions.assemblies[record.definition]
 		var source_frame = null
 		if record.has("frame_offset"):source_frame = Transform3D(Basis.IDENTITY,AssemblyRuntime.vec(record.frame_offset))
-		elif not d.has("root_slot") and index == 0:source_frame = Transform3D(Basis.IDENTITY,-game.FOOT_CENTER)
+		elif not d.has("root_slot") and index == 0:source_frame = Transform3D(Basis.IDENTITY,-FOOT_CENTER)
 		game.runtime.register_node(record.id,body,source_frame)
 		if record.has("mirror_context_of"):_mirror_foot_context(body,game.runtime.node(record.mirror_context_of),record.frame_offset)
 		if d.has("root_slot"):

@@ -9,26 +9,20 @@ const Hands = preload("res://scripts/hand_slot.gd")
 const Content = preload("res://scripts/workshop_content.gd")
 const Stages = preload("res://scripts/build_stages.gd")
 const Save = preload("res://scripts/workshop_save.gd")
-## Interaction and physics order; earlier equipment answers aggregate queries first.
-const EQUIPMENT_ORDER = ["rope_access","workshop_access","mobile_platform","module_supports","core_guide","backpack_hinge","captive_controls","joint_restraints","foot_carrier","leg_rail","arm_cassette","left_shoulder","right_shoulder","left_shelf","right_shelf","service_crane","foot_fixture","left_lift","right_lift"]
-const FOOT_CENTER = Vector3(0,0.8,-0.7)
-const PREP_POSITION = Vector3(-2.3,1.35,-1.2)
-const FOOT_POSITION = Vector3(2.3,2.0,-1.8)
-const PREP_BASIS = Basis(Vector3.RIGHT,-PI/2)
-const FOOT_BASIS = Basis(Vector3.BACK,PI) * Basis(Vector3.RIGHT,-PI/2)
+const World = preload("res://scripts/workshop_world.gd")
+const EquipmentFactory = preload("res://scripts/equipment_factory.gd")
+## Pad-era placement lives in workshop_world.gd; these are read through `game`.
+const FOOT_CENTER = World.FOOT_CENTER
+const PREP_BASIS = World.PREP_BASIS
+const FOOT_BASIS = World.FOOT_BASIS
 const REACH = 2.35
 const SNAP_DISCOVERY_RANGE = 6.0
 const SNAP_READY_COLOR = Color(0.35,1.0,0.73,0.40)
 const SNAP_DISTANT_COLOR = Color(1.0,0.78,0.12,0.55)
 const WORLD_MASK = PhysicsLayers.WORLD_MASK
-const PAD_HOME = Vector3(-1.0,1.09,3.25)
 const JUMP_SPEED = 5.2
 const LEG_CONTENT = "res://assets/leg-prototype-content.json"
 const INTRO = "Build the left foot first: prepare both heel pads and the pitch actuator at the preparation stations, then secure them to the foot on the foot rig in the Foot Bay. Next deliver the prepared hip assembly from the Heavy Module Bay to the gantry, crane the finished foot to dispatch and build each structural leg on the leg rig, then the torso, arms and head. Manuals describe each connection; shared equipment carries every large load."
-## Foot, pitch-actuator and pad families that keep their own collision proxies.
-const FOOT_COLLIDER_FAMILIES = ["FA-100","FA-101","FA-102","FA-103","FA-104","FA-105","FA-106","FA-200","FA-201","FA-300","FA-301","FA-302","FA-303","FA-304","FA-400","FA-401","FA-402","FA-403","FA-404"]
-## Equipment created by _build_equipment, in dependency order.
-const EQUIPMENT = ["foot_fixture","module_supports","core_guide","backpack_hinge","arm_cassette","left_shoulder","right_shoulder","leg_rail","left_lift","right_lift","left_shelf","right_shelf","service_crane","foot_carrier","joint_restraints","workshop_access","mobile_platform","captive_controls","rope_access"]
 ## Between the preparation stations and the foot bay, facing the stock wall.
 const SPAWN = [-2.6,.03,4.2,PI/2]
 
@@ -43,6 +37,12 @@ var runtime: AssemblyRuntime
 var components: Node
 var storage: Node
 var equipment: RefCounted
+## Creates and registers the equipment from its one ordered table.
+var equipment_factory: RefCounted
+## Every equipment id, in build order.
+var EQUIPMENT: Array:
+	get:
+		return equipment_factory.ids()
 var zones: RefCounted
 var hands: RefCounted
 ## Supplied-branch undo rules and stock placement.
@@ -124,9 +124,10 @@ func _init() -> void:
 	targeting = preload("res://scripts/targeting.gd").new(self)
 	desktop_input = preload("res://scripts/desktop_input.gd").new(self)
 	player_controller = preload("res://scripts/player_controller.gd").new(self)
-	world = preload("res://scripts/workshop_world.gd").new(self)
+	world = World.new(self)
 	automation = Automation.new(self)
 	equipment = Registry.new()
+	equipment_factory = EquipmentFactory.new(self)
 	hands = Hands.new(self)
 
 func _update_render_scale() -> void:
@@ -141,6 +142,18 @@ func _update_render_scale() -> void:
 func _ready() -> void:
 	_update_render_scale()
 	get_window().dpi_changed.connect(_update_render_scale)
+	_load_content()
+	_build_world()
+	_build_equipment_and_builds()
+	var flag: String = _open_save()
+	_place_player_and_stock()
+	_make_ghost()
+	_make_guidance()
+	_make_hud()
+	_start(flag)
+
+## Loads the scenario and content, then configures the model and runtime.
+func _load_content() -> void:
 	var loaded = Content.load_workshop()
 	config = loaded.scenario
 	var data: Dictionary = loaded.data
@@ -156,44 +169,64 @@ func _ready() -> void:
 	for definition in config.parts:
 		active_ids.append(definition.instance_id)
 		part_defs[definition.instance_id] = definition
+
+## Hangar, foot, source geometry, parent fixtures, leg context and the player body.
+func _build_world() -> void:
 	world.build()
 	world.load_foot()
 	preload("res://scripts/leg_source_geometry.gd").add_sources(source,leg_content)
 	preload("res://scripts/mirrored_sources.gd").add(source,leg_content.get("mirror_sources",{}))
-	for record in leg_content.parts:type_sources[record.kind] = record.get("source_id",record.instance_id)
+	for record in leg_content.parts:
+		type_sources[record.kind] = record.get("source_id",record.instance_id)
 	world.register_parent_fixtures()
 	world.make_leg_context()
 	player_controller.make()
-	_build_equipment(["foot_fixture"])
-	for build in config.builds:components.make_build(build.id)
+
+## The foot fixture first (builds mount on it), then the builds and supplied
+## progress, then every other machine and the gantry dressing around the lifts.
+func _build_equipment_and_builds() -> void:
+	equipment_factory.build(["foot_fixture"])
+	for build in config.builds:
+		components.make_build(build.id)
 	components.setup()
 	journey = preload("res://scripts/stock_policy.gd").new(self)
 	preload("res://scripts/supplied_progress.gd").prepare(self)
-	_build_equipment(EQUIPMENT.filter(func(id):return id != "foot_fixture"))
+	equipment_factory.build(EQUIPMENT.filter(func(id):return id != "foot_fixture"))
 	gantry_dressing = preload("res://scripts/gantry_dressing.gd").new()
 	gantry_dressing.build(leg_layout.blockout,[equipment.get_equipment("left_lift"),equipment.get_equipment("right_lift")])
+
+## Chooses the start stage and opens the save slot, restoring it unless staging.
+## Returns the --stage flag from the command line.
+func _open_save() -> String:
 	var flag: String = Stages.stage_flag(Array(OS.get_cmdline_user_args()))
 	start_stage = flag if menu_start == null else str(menu_start)
 	# Player launches keep a save; tests and tools (custom SceneTree scripts) never
 	# touch it. A --stage launch starts from its stage, never the save, but Save
 	# overwrites the slot with the progress made from there.
-	if save_path.is_empty() and not automated_test and get_tree().get_script() == null:save_path = Save.PATH
+	if save_path.is_empty() and not automated_test and get_tree().get_script() == null:
+		save_path = Save.PATH
 	save = Save.new(self,save_path)
 	staging = not start_stage.is_empty()
 	# Closing the window is Save & quit (see _notification).
-	if save.enabled():get_tree().set_auto_accept_quit(false)
+	if save.enabled():
+		get_tree().set_auto_accept_quit(false)
 	restored_save = not staging and save.load_saved()
 	if restored_save:
 		# Restored milestones are not new: no toast or chime on load.
 		for id in builds:
 			prepared_flags[id] = build_prepared(id)
 			completed_flags[id] = build_complete(id)
+	return flag
+
+func _place_player_and_stock() -> void:
 	player_controller.spawn(SPAWN)
 	save.place_player()
 	storage = preload("res://scripts/part_storage.gd").new(self)
 	add_child(storage)
 	storage.setup()
 	journey.position_stock()
+
+func _make_ghost() -> void:
 	ghost_material = primitives.new_material(SNAP_READY_COLOR,0.0)
 	ghost_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
 	ghost_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -203,6 +236,9 @@ func _ready() -> void:
 	ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ghost)
 	ghost.visible = false
+
+## Interaction outline, markers, manual progress and manual guidance.
+func _make_guidance() -> void:
 	interaction_outline = preload("res://scripts/interaction_outline.gd").new()
 	add_child(interaction_outline)
 	components.make_markers()
@@ -213,84 +249,31 @@ func _ready() -> void:
 	manual_placement_guidance = preload("res://scripts/manual_placement_guidance.gd").new()
 	add_child(manual_placement_guidance)
 	manual_placement_guidance.setup(self)
+
+func _make_hud() -> void:
 	hud = HUD.new()
 	hud.game = self
 	add_child(hud)
 	hud.open_manual("foot")
+
+## Starts play, then runs a --stage launch or asks where to start.
+func _start(flag: String) -> void:
 	model.changed.connect(_state_changed)
 	_make_audio()
 	_state_changed()
 	world.configure_foot_rendering()
 	set_paused(false)
 	started = true
-	if automated_test:return
-	if not start_stage.is_empty():call_deferred("run_stage",start_stage)
+	if automated_test:
+		return
+	if not start_stage.is_empty():
+		call_deferred("run_stage",start_stage)
 	# A player launch without --stage asks where to start; tests and tools never do.
-	elif flag.is_empty() and menu_start == null and save.enabled():hud.stage_picker.open_picker(true)
+	elif flag.is_empty() and menu_start == null and save.enabled():
+		hud.stage_picker.open_picker(true)
 
 func has_equipment(id: String) -> bool:
-	return id in EQUIPMENT
-
-## One factory: creates `ids` in dependency order, then registers them in EQUIPMENT_ORDER.
-func _build_equipment(ids: Array) -> void:
-	if zones==null:zones=preload("res://scripts/zone_register.gd").new(leg_layout.layout().get("workshop",{}).get("zones",[]) if is_instance_valid(leg_layout) else [])
-	var made: Dictionary = {}
-	for id in ids:
-		var item: Node3D
-		match id:
-			"module_supports":
-				item=preload("res://scripts/module_supports.gd").new();add_child(item);item.setup(self,leg_layout.blockout)
-			"core_guide":
-				item=preload("res://scripts/core_guide.gd").new();add_child(item);item.setup(self,leg_content.equipment.core_guide)
-			"backpack_hinge":
-				item=preload("res://scripts/backpack_hinge.gd").new();add_child(item);item.setup(self,leg_content.equipment.backpack_hinge)
-			"arm_cassette":
-				item=preload("res://scripts/arm_cassette.gd").new();add_child(item);item.setup(self,leg_layout.blockout,leg_content.equipment.arm_cassette)
-			"left_shoulder","right_shoulder":
-				item=preload("res://scripts/shoulder_support.gd").new();add_child(item);item.setup(self,leg_content.equipment[id])
-			"captive_controls":
-				item = preload("res://scripts/captive_controls.gd").new();add_child(item);item.setup(self,leg_content.equipment.captive_controls)
-			"mobile_platform":
-				item = preload("res://scripts/mobile_work_platform.gd").new();add_child(item);item.setup(self,leg_layout.layout().workshop.mobile_platform)
-			"rope_access":
-				item = preload("res://scripts/rope_access.gd").new();add_child(item);item.setup(self,leg_layout.blockout)
-			"workshop_access":
-				item = preload("res://scripts/workshop_access.gd").new();add_child(item);item.setup(self,leg_layout.blockout)
-			"foot_fixture":
-				item = preload("res://scripts/supported_fixture.gd").new();add_child(item)
-				# In the hangar the fixture stands in for the left foot's bay store.
-				item.setup(self,foot,{"origin":AssemblyRuntime.vec(leg_layout.layout().workshop.foot_storage.foot.position)});foot_fixture = item
-				if leg_layout.blockout != null:
-					for piece_id in leg_layout.blockout.pieces:
-						if not piece_id.begins_with("foot_store_"):continue
-						var piece: Dictionary = leg_layout.blockout.pieces[piece_id]
-						piece.visual.hide()
-						if piece.has("body"):piece.body.collision_layer = 0
-			"joint_restraints":
-				item = preload("res://scripts/passive_joint_restraints.gd").new();add_child(item);item.setup(self)
-			"foot_carrier":
-				item = preload("res://scripts/foot_carrier.gd").new();add_child(item);item.setup(self,leg_layout)
-			"leg_rail":
-				item = preload("res://scripts/indexed_leg_rail.gd").new();add_child(item);item.setup(self,leg_layout)
-			"left_lift","right_lift":
-				var side: String = id.trim_suffix("_lift")
-				var lift_data: Dictionary = leg_layout.layout().workshop.elevators[side]
-				var levels: Array[float] = [];levels.assign(lift_data.levels)
-				item = preload("res://scripts/work_access_lift.gd").new();add_child(item)
-				item.setup(self,side,AssemblyRuntime.vec(lift_data.origin),Vector2(lift_data.size[0],lift_data.size[1]),levels,lift_data)
-			"left_shelf","right_shelf":
-				var side: String = id.trim_suffix("_shelf")
-				item = preload("res://scripts/lift_shelf.gd").new();add_child(item)
-				item.setup(self,made[side+"_lift"],leg_layout.layout().workshop.elevators[side].shelf)
-			"service_crane":
-				item = preload("res://scripts/service_crane.gd").new();add_child(item);item.setup(self,leg_layout,leg_layout.crane_contract())
-		if item != null:made[id] = item
-	for id in EQUIPMENT_ORDER:
-		if made.has(id):equipment.register(made[id])
-	for id in leg_content.get("equipment",{}).get("receivers",{}):
-		if equipment.get_equipment(id)!=null:continue
-		var receiver=preload("res://scripts/staged_receiver.gd").new()
-		add_child(receiver);receiver.setup(self,id,leg_content.equipment.receivers[id]);equipment.register(receiver)
+	return equipment_factory.has(id)
 
 func _mesh(uid: String) -> MeshInstance3D:
 	var mesh = MeshInstance3D.new()
@@ -388,7 +371,7 @@ func build_complete(owner: String) -> bool:
 func home_position(id: String) -> Vector3:
 	for build in config.builds:
 		if build.id == id:return Vector3(build.home[0],build.home[1],build.home[2])
-	return PAD_HOME
+	return World.PAD_HOME
 
 func build_label(id: String) -> String:
 	for build in config.builds:
