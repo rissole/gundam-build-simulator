@@ -49,7 +49,9 @@ if [[ ! -x "$workshop_godot" ]]; then
 fi
 # A pull can add global script classes while leaving an existing cache stale.
 # Let the editor scan scripts and incrementally import changed assets before play.
+# The regression runner refreshes once up front and sets GUNDAM_SKIP_REFRESH=1.
 workshop_refresh=true
+[[ "${GUNDAM_SKIP_REFRESH:-}" == 1 ]] && workshop_refresh=false
 for workshop_arg in "$@"; do
   [[ "$workshop_arg" == -- ]] && break
   case "$workshop_arg" in

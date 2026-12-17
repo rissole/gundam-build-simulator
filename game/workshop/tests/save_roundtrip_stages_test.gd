@@ -6,7 +6,8 @@ extends "res://tests/kit/harness.gd"
 const Save = preload("res://scripts/workshop_save.gd")
 const Stages = preload("res://scripts/build_stages.gd")
 const Roundtrip = preload("res://tests/kit/save_roundtrip.gd")
-const PATH = "user://save-roundtrip-stages.json"
+# Per-process file: parallel runs (worktrees, --jobs) share one user:// folder.
+var PATH := "user://save-roundtrip-stages-%d.json" % OS.get_process_id()
 ## [motion, station, progress]: lifting off the source (partial clamp release),
 ## then halfway along the route to the receiver.
 const POINTS = [["up","source",.05],["go:receiver","source",.5]]
@@ -24,7 +25,7 @@ class Sampler extends "res://scripts/build_stages.gd":
 			var point: Array = points[0]
 			if controller.moving and controller.motion == point[0] and controller.station == point[1] and controller.progress >= point[2]:
 				points.pop_front()
-				var path: String = "user://save-roundtrip-sample-"+str(samples.size())+".json"
+				var path: String = "user://save-roundtrip-sample-%d-%d.json" % [OS.get_process_id(),samples.size()]
 				var error: String = preload("res://scripts/workshop_save.gd").new(game,path).write(game.save.snapshot())
 				samples.append({"label":controller.task+" "+point[0]+" at "+str(snappedf(controller.progress,.01)),"path":path,"error":error,"state":preload("res://tests/kit/save_roundtrip.gd").state(game)})
 		return super(controller,limit)

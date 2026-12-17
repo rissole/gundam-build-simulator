@@ -5,7 +5,8 @@ extends "res://tests/kit/harness.gd"
 const Save = preload("res://scripts/workshop_save.gd")
 const Stages = preload("res://scripts/build_stages.gd")
 const Roundtrip = preload("res://tests/kit/save_roundtrip.gd")
-const PATH = "user://save-roundtrip-test.json"
+# Per-process file: parallel runs (worktrees, --jobs) share one user:// folder.
+var PATH := "user://save-roundtrip-test-%d.json" % OS.get_process_id()
 func _initialize() -> void:call_deferred("run")
 func run() -> void:
 	Save.delete(PATH)

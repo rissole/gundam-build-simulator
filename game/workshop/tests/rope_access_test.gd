@@ -554,7 +554,7 @@ func check_acceleration() -> void:
 	place(original);rope.reset_motion();await tick()
 
 func check_save_path(label: String) -> void:
-	var save=Save.new(game,"user://rope-access-test.json")
+	var save=Save.new(game,"user://rope-access-test-%d.json" % OS.get_process_id())
 	game.equipment.steady_player=Transform3D.IDENTITY
 	var snapshot: Dictionary=JSON.parse_string(JSON.stringify(save.snapshot()))
 	expect(save._check(snapshot).is_empty() and Vector3(snapshot.player[0],snapshot.player[1],snapshot.player[2]).distance_to(game.player.position)<.001,"Save uses current hanging pose instead of stale rider pose: "+label)

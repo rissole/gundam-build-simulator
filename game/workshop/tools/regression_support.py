@@ -190,7 +190,8 @@ def start_job(name: str, case: Case, output: Path) -> Job:
     log_path = output / (name + ".log")
     log_file = log_path.open("wb")
     command = command_for(case, output / (name + ".engine.log"))
-    process = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    process = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                               env={**os.environ, "GUNDAM_SKIP_REFRESH": "1"})
     assert process.stdout is not None
     os.set_blocking(process.stdout.fileno(), False)
     return Job(name, case, command, log_path, log_file, process, time.monotonic())
@@ -290,6 +291,13 @@ def main(diagnostic: bool = False) -> int:
         parser.error("Unknown cases: " + ", ".join(sorted(unknown)))
     if any(available[name].kind != "python" for name in chosen) and not (PROJECT / ".godot/imported").is_dir():
         parser.error("Assets need importing before verification. Run ./play.command --headless --editor --import --quit separately; import time is not test time.")
+    if any(available[name].kind != "python" for name in chosen):
+        # One script-class/import refresh for the whole run; each case then skips
+        # play.command's per-launch refresh (about 10 s each). Not counted as test time.
+        refresh_started = time.monotonic()
+        subprocess.run([str(ROOT / "play.command"), "--headless", "--editor", "--import"], cwd=ROOT,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+        print(f"REFRESH {time.monotonic() - refresh_started:.1f}s (script classes and changed imports, once)", flush=True)
     started = time.monotonic()
     budget = None if diagnostic else RuntimeBudget(started)
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
