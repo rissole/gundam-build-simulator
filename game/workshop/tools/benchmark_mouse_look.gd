@@ -13,6 +13,8 @@ extends SceneTree
 ## --uncapped lifts max_fps/vsync so frame times show cost, not the 60 FPS cap.
 ## --tick-cpu adds a phase timing one scripted physics tick (game._physics_process).
 ## --variant=no-fog|no-ssr|no-ssao|no-glow|no-post isolate Forward+ environment effects.
+## --variant=small-no-shadow|small-range|small-both try robot meshes under 0.2 m
+##   (world bounds diagonal) without shadows and/or hidden beyond 15 m. Benchmark only.
 var game: Node
 var seconds := 4.0
 var tag := "baseline"
@@ -252,7 +254,7 @@ func run() -> void:
 		elif arg == "--uncapped":uncapped = true
 		elif arg == "--tick-cpu":tick_cpu = true
 		elif arg.begins_with("--stage="):stage = arg.trim_prefix("--stage=")
-	if not variant in ["normal","no-shadows","four-split-shadows","no-msaa","no-context","no-feedback","no-fog","no-ssr","no-ssao","no-glow","no-post"]:
+	if not variant in ["normal","no-shadows","four-split-shadows","no-msaa","no-context","no-feedback","no-fog","no-ssr","no-ssao","no-glow","no-post","small-no-shadow","small-range","small-both"]:
 		push_error("Unknown benchmark variant: "+variant)
 		quit(2)
 		return
@@ -303,6 +305,17 @@ func run() -> void:
 			if variant in ["no-ssr","no-post"]:env.ssr_enabled = false
 			if variant in ["no-ssao","no-post"]:env.ssao_enabled = false
 			if variant in ["no-glow","no-post"]:env.glow_enabled = false
+	elif variant.begins_with("small-"):
+		var changed := 0
+		for owner in game.runtime.nodes:
+			for mesh in game.runtime.nodes[owner].find_children("*","MeshInstance3D",true,false):
+				if mesh.mesh == null or (mesh.global_transform.basis*mesh.mesh.get_aabb().size).length() >= 0.2:continue
+				if variant != "small-range":mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				if variant != "small-no-shadow":
+					mesh.visibility_range_end = 15.0
+					mesh.visibility_range_end_margin = 1.0
+				changed += 1
+		print("LOOK_VARIANT ",variant," meshes=",changed)
 	elif variant == "no-context":
 		for mesh in game.foot.find_children("*","MeshInstance3D",true,false):mesh.visible = false
 	# macOS applies its initial fullscreen/window resize asynchronously.
