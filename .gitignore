@@ -38,3 +38,6 @@ models/leg-lg01/work/
 models/leg-lg01/output/*.glb
 design/legs/viewer/*.glb
 models/leg-lg01/output/frames/
+
+# Claude Code agent worktrees
+.claude/worktrees/
