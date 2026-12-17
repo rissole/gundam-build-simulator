@@ -44,7 +44,7 @@ func setup(workshop: Node3D, id: String, origin: Vector3, size: Vector2, levels:
 	var yellow = game.material(Color("edbd59"), 0.2)
 	deck = AnimatableBody3D.new()
 	deck.name = id + "Deck"
-	deck.collision_layer = 1
+	deck.collision_layer = PhysicsLayers.WORLD
 	deck.collision_mask = 0
 	deck.sync_to_physics = false
 	add_child(deck)
@@ -179,7 +179,7 @@ func _make_guides(steel: Material, yellow: Material) -> void:
 			var carriage = AnimatableBody3D.new()
 			carriage.name = "GuideCarriageFrame_"+str(x)+"_"+str(z)
 			carriage.sync_to_physics = false
-			carriage.collision_layer = 1;carriage.collision_mask = 0
+			carriage.collision_layer = PhysicsLayers.WORLD;carriage.collision_mask = 0
 			add_child(carriage);_hardware.append(carriage.get_rid())
 			_guide_carriages.append(carriage)
 			carrier = carriage;shoe_y = 0

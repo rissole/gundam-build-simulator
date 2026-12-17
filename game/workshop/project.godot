@@ -36,3 +36,9 @@ common/physics_ticks_per_second=60
 
 [audio]
 driver/enable_input=false
+
+[layer_names]
+3d_physics/layer_1="world"
+3d_physics/layer_2="loose_parts"
+3d_physics/layer_3="assemblies"
+3d_physics/layer_4="player"

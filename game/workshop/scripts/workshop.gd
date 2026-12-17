@@ -20,7 +20,7 @@ const REACH = 2.35
 const SNAP_DISCOVERY_RANGE = 6.0
 const SNAP_READY_COLOR = Color(0.35,1.0,0.73,0.40)
 const SNAP_DISTANT_COLOR = Color(1.0,0.78,0.12,0.55)
-const WORLD_MASK = 7
+const WORLD_MASK = PhysicsLayers.WORLD_MASK
 const PAD_HOME = Vector3(-1.0,1.09,3.25)
 const JUMP_SPEED = 5.2
 const LEG_CONTENT = "res://assets/leg-prototype-content.json"
@@ -465,7 +465,7 @@ func refresh_assembly_collision(owner: String) -> void:
 		# Child bodies are frozen scene frames. The top owner carries the compound,
 		# so carrying cannot leave competing solid child bodies behind.
 		if body is RigidBody3D:
-			body.collision_layer = 2 if member == root else 0
+			body.collision_layer = PhysicsLayers.LOOSE_PARTS if member == root else 0
 			body.collision_mask = WORLD_MASK if member == root else 0
 		for col in body.get_children():
 			if col is CollisionShape3D and (body is WorkshopPart or col.has_meta("assembly_collision")):
@@ -540,7 +540,7 @@ func _spawn_loose(uid: String, at_output: bool = false) -> void:
 	var item = Part.new()
 	item.uid = uid
 	item.kind = model.items[uid].kind
-	item.collision_layer = 2
+	item.collision_layer = PhysicsLayers.LOOSE_PARTS
 	item.collision_mask = WORLD_MASK
 	add_child(item)
 	item.add_child(_mesh(uid))

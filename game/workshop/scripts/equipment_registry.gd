@@ -116,7 +116,7 @@ static func rider_floor(game: Node) -> CollisionObject3D:
 	var excluded: Array[RID] = [player.get_rid()]
 	var carried = carried_body(game)
 	if carried != null:Sweep.collect_rids(carried,excluded)
-	var query = PhysicsRayQueryParameters3D.create(player.global_position+Vector3.UP*0.1,player.global_position-Vector3.UP*RIDE_HOP,15,excluded)
+	var query = PhysicsRayQueryParameters3D.create(player.global_position+Vector3.UP*0.1,player.global_position-Vector3.UP*RIDE_HOP,PhysicsLayers.ALL,excluded)
 	var hit = player.get_world_3d().direct_space_state.intersect_ray(query)
 	return hit.collider as CollisionObject3D if not hit.is_empty() else null
 

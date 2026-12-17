@@ -150,7 +150,7 @@ func sync() -> void:
 		var uid = stored[index]
 		if uid.is_empty():continue
 		if not cargo.has(uid):
-			var body = StaticBody3D.new();body.collision_layer = 2;add_child(body);body.add_child(game._mesh(uid));cargo[uid] = body
+			var body = StaticBody3D.new();body.collision_layer = PhysicsLayers.LOOSE_PARTS;add_child(body);body.add_child(game._mesh(uid));cargo[uid] = body
 			for record in SolidHandling.authored_shapes(game.model.definitions.parts[game.model.items[uid].kind].get("collision_shapes",[]),game.source[game.source_uid(uid)].mesh.get_aabb()):
 				var shape = CollisionShape3D.new();shape.shape = record.shape;shape.transform = record.transform;body.add_child(shape)
 		cargo[uid].global_transform = _pose(uid,index)

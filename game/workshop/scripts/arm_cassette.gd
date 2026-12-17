@@ -89,7 +89,7 @@ func _clamp_error(next: Array) -> String:
 		if index<0 or next[index]==clamps[index]:continue
 		var shape=BoxShape3D.new();shape.size=AssemblyRuntime.vec(piece.size)
 		var at=func(p: float)->Transform3D:return body.global_transform*_clamp_pose(uid,lerpf(clamps[index],next[index],p))
-		var error=Sweep.sweep(get_world_3d().direct_space_state,[{"shapes":[{"shape":shape,"transform":Transform3D.IDENTITY}],"margin":-.0005,"error":"Clear the arm rig clamp sweep ({collider})."}],maxi(1,ceili(absf(next[index]-clamps[index])*PI/2*.6/.015)),at,15,[body.get_rid()]).get("error","")
+		var error=Sweep.sweep(get_world_3d().direct_space_state,[{"shapes":[{"shape":shape,"transform":Transform3D.IDENTITY}],"margin":-.0005,"error":"Clear the arm rig clamp sweep ({collider})."}],maxi(1,ceili(absf(next[index]-clamps[index])*PI/2*.6/.015)),at,PhysicsLayers.ALL,[body.get_rid()]).get("error","")
 		if not error.is_empty():return error
 	return ""
 

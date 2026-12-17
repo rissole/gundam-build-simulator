@@ -300,7 +300,7 @@ func motion_error(next_angle: float,next_struts: Array) -> String:
 		{"shapes_at":func(frame: Transform3D,p: float)->Array:return strut_solids(frame,[lerpf(struts[0],next_struts[0],p),lerpf(struts[1],next_struts[1],p)]),"margin":.0001,"error":"Clear the backpack strut ({collider})."},
 		{"shapes_at":func(frame: Transform3D,_p: float)->Array:return _crane().rig_solids(frame,Vector3.UP*.06*tension),"margin":.001,"error":"Clear the backpack rigging ({collider})."},
 		{"shapes_at":func(frame: Transform3D,p: float)->Array:return service_solids(frame,lerpf(angle,next_angle,p)),"margin":.0001,"error":"Clear the protected backpack services ({collider})."}]
-	return Sweep.sweep(get_world_3d().direct_space_state,groups,maxi(Sweep.steps(from,to,3,.01),ceili(maxf(absf(next_struts[0]-struts[0]),absf(next_struts[1]-struts[1]))*350)),func(p: float)->Transform3D:return from.interpolate_with(to,p),15,ignored,equipment_id).get("error","")
+	return Sweep.sweep(get_world_3d().direct_space_state,groups,maxi(Sweep.steps(from,to,3,.01),ceili(maxf(absf(next_struts[0]-struts[0]),absf(next_struts[1]-struts[1]))*350)),func(p: float)->Transform3D:return from.interpolate_with(to,p),PhysicsLayers.ALL,ignored,equipment_id).get("error","")
 
 func physics(delta: float) -> void:
 	if game.paused:return
@@ -310,7 +310,7 @@ func physics(delta: float) -> void:
 		if motion=="tension":
 			var next_tension=move_toward(tension,1,delta*.6)
 			var ignored: Array[RID]=game.leg_layout.blockout.rids_for_groups(["crane_bridge"]);Sweep.collect_rids(game.runtime.node(spec.uid),ignored)
-			blocked_reason=Sweep.sweep(get_world_3d().direct_space_state,[{"shapes_at":func(frame: Transform3D,p: float)->Array:return _crane().rig_solids(frame,Vector3.UP*.06*lerpf(tension,next_tension,p)),"margin":.001,"error":"Clear the crane while taking weight ({collider})."}],2,func(_p: float)->Transform3D:return load_pose(),15,ignored,equipment_id).get("error","")
+			blocked_reason=Sweep.sweep(get_world_3d().direct_space_state,[{"shapes_at":func(frame: Transform3D,p: float)->Array:return _crane().rig_solids(frame,Vector3.UP*.06*lerpf(tension,next_tension,p)),"margin":.001,"error":"Clear the crane while taking weight ({collider})."}],2,func(_p: float)->Transform3D:return load_pose(),PhysicsLayers.ALL,ignored,equipment_id).get("error","")
 			if not blocked_reason.is_empty():moving=false;_pose();return
 			tension=next_tension
 		elif motion=="hinge":next_angle=move_toward(angle,goal,delta*.12)

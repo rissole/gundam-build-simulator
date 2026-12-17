@@ -231,7 +231,7 @@ func motion_error(from: float,to: float) -> String:
 	var shapes: Array[Dictionary]=[];var body=game.runtime.node(spec.uid)
 	Sweep.collect_shapes(body,body.global_transform.affine_inverse(),shapes);shapes.append_array(transport_shapes())
 	var ignored: Array[RID]=game.leg_layout.blockout.rids_for_groups(["crane_bridge"]);Sweep.collect_rids(body,ignored)
-	return Sweep.sweep(get_world_3d().direct_space_state,[{"shapes":shapes,"margin":0.0001,"error":"Clear the guided core path ({collider})."},{"shapes_at":func(frame: Transform3D,_p: float)->Array:return rig_solids(frame,rig),"margin":.001,"error":"Clear the core rigging path ({collider})."}],maxi(1,ceili(absf(to-from)/.01)),func(p: float)->Transform3D:return load_pose(lerpf(from,to,p)),15,ignored,equipment_id).get("error","")
+	return Sweep.sweep(get_world_3d().direct_space_state,[{"shapes":shapes,"margin":0.0001,"error":"Clear the guided core path ({collider})."},{"shapes_at":func(frame: Transform3D,_p: float)->Array:return rig_solids(frame,rig),"margin":.001,"error":"Clear the core rigging path ({collider})."}],maxi(1,ceili(absf(to-from)/.01)),func(p: float)->Transform3D:return load_pose(lerpf(from,to,p)),PhysicsLayers.ALL,ignored,equipment_id).get("error","")
 
 func physics(delta: float) -> void:
 	if game.paused:return
@@ -239,7 +239,7 @@ func physics(delta: float) -> void:
 		if not is_equal_approx(rig,rig_goal):
 			var next_rig=move_toward(rig,rig_goal,delta*.5)
 			var ignored: Array[RID]=game.leg_layout.blockout.rids_for_groups(["crane_bridge"]);Sweep.collect_rids(game.runtime.node(spec.uid),ignored)
-			blocked_reason=Sweep.sweep(get_world_3d().direct_space_state,[{"shapes_at":func(frame: Transform3D,p: float)->Array:return rig_solids(frame,lerpf(rig,next_rig,p)),"margin":.001,"error":"Clear the folding core rig ({collider})."}],maxi(1,ceili(absf(next_rig-rig)*30)),func(_p: float)->Transform3D:return load_pose(),15,ignored,equipment_id).get("error","")
+			blocked_reason=Sweep.sweep(get_world_3d().direct_space_state,[{"shapes_at":func(frame: Transform3D,p: float)->Array:return rig_solids(frame,lerpf(rig,next_rig,p)),"margin":.001,"error":"Clear the folding core rig ({collider})."}],maxi(1,ceili(absf(next_rig-rig)*30)),func(_p: float)->Transform3D:return load_pose(),PhysicsLayers.ALL,ignored,equipment_id).get("error","")
 			if not blocked_reason.is_empty():moving=false;_pose();return
 			rig=next_rig;moving=not is_equal_approx(rig,rig_goal) or not is_equal_approx(travel,goal);_pose();return
 		var next=move_toward(travel,goal,delta*.30)

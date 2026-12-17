@@ -108,7 +108,7 @@ func _station_frame(center: Vector3, dimensions: Vector3, title: String, dark: M
 func load_foot() -> void:
 	game.foot = AnimatableBody3D.new()
 	game.foot.name = "FootStation"
-	game.foot.collision_layer = 4
+	game.foot.collision_layer = PhysicsLayers.ASSEMBLIES
 	game.foot.collision_mask = 0
 	game.foot.sync_to_physics = false
 	game.add_child(game.foot)
@@ -167,7 +167,7 @@ func register_parent_fixtures() -> void:
 	for record in AssemblyModel.scenario_parents(game.config):
 		var body: AnimatableBody3D = game.foot if index == 0 else AnimatableBody3D.new()
 		if index > 0:
-			body.collision_layer = 4
+			body.collision_layer = PhysicsLayers.ASSEMBLIES
 			body.collision_mask = 0
 			body.sync_to_physics = false
 			game.add_child(body)

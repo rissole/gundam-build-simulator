@@ -132,7 +132,7 @@ func physics(delta: float) -> void:
 	Sweep.collect_rids(game.runtime.node(spec.uid),ignored)
 	var frame=load_pose()
 	var groups=[{"shapes_at":func(_frame: Transform3D,p: float)->Array:return Geometry.rig(frame,mass.center,23,.24,.04*lerpf(tension,next,p)),"margin":.001,"error":"Clear the shoulder rig during load transfer ({collider})."}]
-	blocked_reason=Sweep.sweep(get_world_3d().direct_space_state,groups,2,func(_p: float)->Transform3D:return frame,15,ignored).get("error","")
+	blocked_reason=Sweep.sweep(get_world_3d().direct_space_state,groups,2,func(_p: float)->Transform3D:return frame,PhysicsLayers.ALL,ignored).get("error","")
 	if not blocked_reason.is_empty():moving=false;return
 	tension=next
 	if tension==goal:moving=false;motion=""

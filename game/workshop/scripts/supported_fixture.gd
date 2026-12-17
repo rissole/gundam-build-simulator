@@ -10,7 +10,7 @@ const DISPATCH_ORIGIN = Vector3(2.3, 1.55, 4.4)
 const ANGULAR_SPEED = PI / 8.0
 const TRANSFER_SPEED = 0.65
 const POSE_ANGLES = {"upright": 0.0, "sole_left": -PI / 2.0, "sole_right": PI / 2.0}
-const OBSTACLE_MASK = 15
+const OBSTACLE_MASK = PhysicsLayers.ALL
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 
@@ -258,7 +258,7 @@ func _make_rails() -> void:
 	var rail_length = 10.5 if has_dispatch else 4.3
 	for x in [1.4, 3.2]:
 		var rail = StaticBody3D.new()
-		rail.collision_layer = 1
+		rail.collision_layer = PhysicsLayers.WORLD
 		add_child(rail)
 		# Rails are flush strips: no kerb to block walking or a carried pad.
 		_solid_box(rail, Vector3(x, 0.012, rail_center), Vector3(0.10, 0.024, rail_length), _steel)
@@ -275,7 +275,7 @@ func _make_rails() -> void:
 func _make_carriage() -> void:
 	carriage = AnimatableBody3D.new()
 	carriage.name = "FootCarrier"
-	carriage.collision_layer = 1
+	carriage.collision_layer = PhysicsLayers.WORLD
 	carriage.collision_mask = 0
 	carriage.sync_to_physics = false
 	add_child(carriage)
@@ -304,7 +304,7 @@ func _make_carriage() -> void:
 		_cylinder(carriage, Vector3(0, bearing, z), 0.145, 0.32, _dark)
 	rotator = AnimatableBody3D.new()
 	rotator.name = "FrameClamps"
-	rotator.collision_layer = 1
+	rotator.collision_layer = PhysicsLayers.WORLD
 	rotator.collision_mask = 0
 	rotator.sync_to_physics = false
 	carriage.add_child(rotator)
@@ -320,7 +320,7 @@ func _make_carriage() -> void:
 func _make_platform() -> void:
 	var platform = StaticBody3D.new()
 	platform.name = "AccessPlatform"
-	platform.collision_layer = 1
+	platform.collision_layer = PhysicsLayers.WORLD
 	add_child(platform)
 	_solid_box(platform, Vector3(4.25, 0.49, -1.6), Vector3(1.1, 0.12, 3.4), _steel)
 	for x in [3.78, 4.72]:
@@ -362,7 +362,7 @@ func _make_platform() -> void:
 func _make_console(origin: Vector3, dispatch: bool) -> void:
 	var panel = StaticBody3D.new()
 	panel.name = "DispatchControls" if dispatch else "FixtureControls"
-	panel.collision_layer = 1
+	panel.collision_layer = PhysicsLayers.WORLD
 	panel.position = origin
 	add_child(panel)
 	if dispatch:

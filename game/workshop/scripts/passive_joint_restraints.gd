@@ -86,7 +86,7 @@ func _pose(fixture: Dictionary) -> void:
 		var at = _piece_pose(fixture,piece.spec,fixture.progress)
 		piece.visual.position=at.point;piece.visual.mesh.size=at.size
 		piece.body.position=at.point;piece.body.get_child(0).shape.size=at.size
-		piece.body.collision_layer=1 if fixture.node.visible else 0
+		piece.body.collision_layer=PhysicsLayers.WORLD if fixture.node.visible else 0
 	var side = -1.0 if fixture.side=="outboard" else 1.0
 	if fixture.owner=="right_leg":side=-side
 	fixture.handle.get_parent().position=Vector3(side*.74,float(fixture.spec.fixed_y),-.5)

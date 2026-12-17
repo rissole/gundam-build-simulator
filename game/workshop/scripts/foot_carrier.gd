@@ -237,7 +237,7 @@ func motion_error(from: float, to: float, pullback: float = -1) -> String:
 	var rig = func(_pose: Transform3D, weight: float) -> Array:
 		return motion_geometry(lerpf(from,to,weight),withdrawal if pullback < 0 else lerpf(withdrawal,pullback,weight))
 	var groups = [{"shapes":solids,"margin":.001,"error":"Clear the guided foot route ({collider})."},{"shapes_at":rig,"margin":.001,"error":"Clear the foot rig route ({collider})."}]
-	return Sweep.sweep(get_world_3d().direct_space_state,groups,Sweep.steps(pose_at(from),pose_at(to),3,.025),func(weight: float) -> Transform3D:return pose_at(lerpf(from,to,weight)),15,ignored,equipment_id).get("error","")
+	return Sweep.sweep(get_world_3d().direct_space_state,groups,Sweep.steps(pose_at(from),pose_at(to),3,.025),func(weight: float) -> Transform3D:return pose_at(lerpf(from,to,weight)),PhysicsLayers.ALL,ignored,equipment_id).get("error","")
 
 func busy_reason(subject: String) -> String:
 	if subject=="rail" and carrying():return "Seat the prepared foot on its matching leg rig before changing the leg rig."

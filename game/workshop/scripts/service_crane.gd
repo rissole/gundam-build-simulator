@@ -128,7 +128,7 @@ func _stock_body(item_uid: String) -> AnimatableBody3D:
 			body.force_update_transform();PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
 		return stock_bodies[item_uid]
 	var body = AnimatableBody3D.new();body.name = "CraneLoad_"+item_uid
-	body.sync_to_physics = false;body.collision_layer = 2;body.collision_mask = 0;add_child(body)
+	body.sync_to_physics = false;body.collision_layer = PhysicsLayers.LOOSE_PARTS;body.collision_mask = 0;add_child(body)
 	body.set_meta("equipment_item_uid",item_uid);body.add_child(game._mesh(item_uid))
 	var source: Dictionary = game.source[game.source_uid(item_uid)]
 	for record in SolidHandling.authored_shapes(game.model.definitions.parts[game.model.items[item_uid].kind].get("collision_shapes",[]),source.mesh.get_aabb()):
@@ -999,12 +999,12 @@ func _refresh() -> void:
 		var body: AnimatableBody3D = stock_bodies[spec.load_uid]
 		if spec.get("payload","")=="assembly":continue
 		var at_source = _record(game.model,spec.load_uid).location == "support:"+spec.source_support
-		body.visible = at_source;body.collision_layer = 2 if at_source else 0
+		body.visible = at_source;body.collision_layer = PhysicsLayers.LOOSE_PARTS if at_source else 0
 		body.global_transform = preload("res://scripts/hangar_layout.gd").authored_pose(spec.source_pose)
 		body.force_update_transform();PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
 	var installed = _installed()
 	if not assembly_payload:
-		load_body.visible = not installed;load_body.collision_layer = 0 if installed else 2
+		load_body.visible = not installed;load_body.collision_layer = 0 if installed else PhysicsLayers.LOOSE_PARTS
 	if not assembly_payload or _crane_owned():load_body.global_transform = load_pose()
 	load_body.force_update_transform();PhysicsServer3D.body_set_state(load_body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,load_body.global_transform)
 	if assembly_payload:

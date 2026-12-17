@@ -255,7 +255,7 @@ func motion_error(from_h: float,to_h: float,from_release: float,to_release: floa
 		var solids: Array[Dictionary]=[];var body=game.runtime.node(template)
 		Sweep.collect_shapes(body,body.global_transform.affine_inverse(),solids)
 		groups.append({"shapes":solids,"margin":.001,"error":"Clear the raised hip assembly route ({collider})."})
-	return Sweep.sweep(get_world_3d().direct_space_state,groups,maxi(1,ceili(amount*30)),func(p: float)->Transform3D:return Layout.authored_pose(spec.templates[template]).translated(Vector3.UP*lerpf(from_h,to_h,p)*spec.height_travel),15,ignored,equipment_id).get("error","")
+	return Sweep.sweep(get_world_3d().direct_space_state,groups,maxi(1,ceili(amount*30)),func(p: float)->Transform3D:return Layout.authored_pose(spec.templates[template]).translated(Vector3.UP*lerpf(from_h,to_h,p)*spec.height_travel),PhysicsLayers.ALL,ignored,equipment_id).get("error","")
 
 func _pose() -> void:
 	for key in spec.templates:blockout.enable_group("bulky_insert_"+key,key==template)

@@ -25,7 +25,7 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 		if entry.id == "roof" or entry.id.begins_with("truss"):visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var piece = {"spec":entry,"visual":visual}
 		if entry.solid:
-			var body = StaticBody3D.new();body.name = entry.id+"Solid";body.collision_layer = 1
+			var body = StaticBody3D.new();body.name = entry.id+"Solid";body.collision_layer = PhysicsLayers.WORLD
 			body.position = AssemblyRuntime.vec(entry.position);body.set_meta("blockout_id",entry.id);parent.add_child(body)
 			var shape = CollisionShape3D.new();var box = BoxShape3D.new();box.size = AssemblyRuntime.vec(entry.size)
 			shape.shape = box;body.add_child(shape);piece.body = body;piece.shape = shape
@@ -114,4 +114,4 @@ func apply_frames(frames: Dictionary) -> void:
 func enable_group(id: String, enabled: bool) -> void:
 	if groups[id].visible == enabled:return
 	groups[id].visible=enabled
-	for piece in group_pieces[id]:piece.body.collision_layer=1 if enabled else 0
+	for piece in group_pieces[id]:piece.body.collision_layer=PhysicsLayers.WORLD if enabled else 0

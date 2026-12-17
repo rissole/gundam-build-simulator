@@ -3,11 +3,11 @@ extends RefCounted
 ## and intentional contact exclusions; this owns the horizon and obstacle feedback.
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const LOOKAHEAD = 0.25
-const STRUCTURE = 1
-const PARTS = 2
-const ASSEMBLIES = 4
-const PLAYER = 8
-const ALL = STRUCTURE | PARTS | ASSEMBLIES | PLAYER
+const STRUCTURE = PhysicsLayers.WORLD
+const PARTS = PhysicsLayers.LOOSE_PARTS
+const ASSEMBLIES = PhysicsLayers.ASSEMBLIES
+const PLAYER = PhysicsLayers.PLAYER
+const ALL = PhysicsLayers.ALL
 
 ## A short reservation in metres, always covering the actual physics step.
 ## metres_per_unit also accounts for rotation at the outer edge of a load.

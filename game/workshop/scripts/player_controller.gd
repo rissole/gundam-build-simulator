@@ -9,7 +9,7 @@ func _init(workshop: Node) -> void:
 func make() -> void:
 	game.player = CharacterBody3D.new()
 	game.player.name = "Player"
-	game.player.collision_layer = 8
+	game.player.collision_layer = PhysicsLayers.PLAYER
 	game.player.collision_mask = game.WORLD_MASK
 	ignore_platform_motion(game.player)
 	game.add_child(game.player)

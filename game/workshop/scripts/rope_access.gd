@@ -172,7 +172,7 @@ func _build_station(id: String) -> void:
 	var node = Node3D.new();add_child(node)
 	var gold = StandardMaterial3D.new();gold.albedo_color=Color("bb893b")
 	var line_material = StandardMaterial3D.new();line_material.albedo_color=Color("df9e71")
-	var gate = StaticBody3D.new();node.add_child(gate);gate.collision_layer=1;gate.collision_mask=8
+	var gate = StaticBody3D.new();node.add_child(gate);gate.collision_layer=PhysicsLayers.WORLD;gate.collision_mask=PhysicsLayers.PLAYER
 	gate.name="RopeGate"
 	var shape = CollisionShape3D.new();shape.shape=BoxShape3D.new();shape.shape.size=Vector3(.9,1.1,.06);gate.add_child(shape)
 	var bar = _box(gate,Vector3(0,.42,0),Vector3(.9,.09,.06),gold)
@@ -206,7 +206,7 @@ func physics(_delta: float) -> void:
 			f.bar.mesh.size.x=width
 		f.gate.global_position=gate_point(id)+side*(span.x+span.y)*.5
 		f.gate.global_rotation.y=atan2(toward.x,toward.z)
-		f.gate.collision_layer=0 if gate_passable(id) else 1
+		f.gate.collision_layer=0 if gate_passable(id) else PhysicsLayers.WORLD
 		f.bar.visible=not gate_passable(id)
 		f.gate.force_update_transform()
 		PhysicsServer3D.body_set_state(f.gate.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,f.gate.global_transform)

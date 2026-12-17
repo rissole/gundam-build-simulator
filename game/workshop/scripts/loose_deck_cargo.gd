@@ -39,7 +39,7 @@ func refresh(game: Node, items: Array) -> void:
 			var bounds: AABB = surface.bounds
 			if _probe.size != bounds.size:_probe.size = bounds.size
 			var query := _deck_query
-			query.shape = _probe;query.transform = support.global_transform*Transform3D(Basis.IDENTITY,bounds.get_center());query.collision_mask = 2
+			query.shape = _probe;query.transform = support.global_transform*Transform3D(Basis.IDENTITY,bounds.get_center());query.collision_mask = PhysicsLayers.LOOSE_PARTS
 			for hit in support.get_world_3d().direct_space_state.intersect_shape(query,256):
 				var body = hit.collider as WorkshopPart
 				if body == null or support.is_ancestor_of(body) or next.has(body.get_instance_id()) or not _is_loose(game,body):continue
@@ -70,7 +70,7 @@ func _contact(body: WorkshopPart, support: CollisionObject3D) -> bool:
 	var excluded: Array[RID] = [];Sweep.collect_rids(body,excluded)
 	# Stable support needs the load's centre over a real upward-facing surface.
 	# A neighbouring rail, hovering load or mere deck-volume overlap cannot claim it.
-	var ray = PhysicsRayQueryParameters3D.create(centre+Vector3.UP*.012,centre-Vector3.UP*CONTACT,1,excluded)
+	var ray = PhysicsRayQueryParameters3D.create(centre+Vector3.UP*.012,centre-Vector3.UP*CONTACT,PhysicsLayers.WORLD,excluded)
 	var below = space.intersect_ray(ray)
 	if below.get("collider") != support or below.normal.y < .85:return false
 	var shapes: Array[Dictionary] = [];Sweep.collect_shapes(body,Transform3D.IDENTITY,shapes)
@@ -78,7 +78,7 @@ func _contact(body: WorkshopPart, support: CollisionObject3D) -> bool:
 	for entry in shapes:
 		var query = PhysicsShapeQueryParameters3D.new()
 		query.shape = entry.shape;query.transform = entry.transform.translated(Vector3.DOWN*CONTACT)
-		query.collision_mask = 1;query.exclude = excluded;query.margin = 0.0
+		query.collision_mask = PhysicsLayers.WORLD;query.exclude = excluded;query.margin = 0.0
 		for hit in space.intersect_shape(query,64):
 			# A part bridging the deck and a fixed landing stays an obstruction.
 			if hit.collider != support:return false

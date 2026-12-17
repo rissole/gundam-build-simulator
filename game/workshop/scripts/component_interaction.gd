@@ -287,7 +287,7 @@ func make_build(owner: String) -> void:
 	var uid: String = game.model.assemblies[owner].slots[d.root_slot]
 	var body = WorkshopPart.new()
 	body.uid = uid;body.kind = game.model.items[uid].kind;body.name = owner.to_pascal_case()
-	body.collision_layer = 2;body.collision_mask = game.WORLD_MASK
+	body.collision_layer = PhysicsLayers.LOOSE_PARTS;body.collision_mask = game.WORLD_MASK
 	game.add_child(body)
 	body.mass = 2.0
 	game.bodies[owner] = body
@@ -354,7 +354,7 @@ func interact(all_stock: bool = false) -> void:
 			body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC;body.freeze = true
 			body.linear_velocity = Vector3.ZERO;body.angular_velocity = Vector3.ZERO
 			body.held = true;body.gravity_scale = 0
-			body.collision_layer = 2;body.collision_mask = game.WORLD_MASK
+			body.collision_layer = PhysicsLayers.LOOSE_PARTS;body.collision_mask = game.WORLD_MASK
 		"loose":collect(game.model.items[target.uid].kind,false,target.uid)
 	game.hud.refresh()
 

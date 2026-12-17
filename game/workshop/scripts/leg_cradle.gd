@@ -13,7 +13,7 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 	game = workshop;spec = definition
 	var initial = geometry(Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3(spec.station_x,spec.base_y+spec.lying_lift,spec.home_z-spec.pivot)),spec.station_x,spec.home_z,0,0,0)
 	for record in initial:
-		var body = StaticBody3D.new();body.name = record.id;add_child(body);body.collision_layer=1
+		var body = StaticBody3D.new();body.name = record.id;add_child(body);body.collision_layer=PhysicsLayers.WORLD
 		var shape = CollisionShape3D.new();shape.shape = BoxShape3D.new();body.add_child(shape)
 		var visual = game.box(body,Vector3.ZERO,Vector3.ONE,game.material(Color("e8b46b") if record.contact else Color("506971"),.4))
 		pieces[record.id] = {"body":body,"shape":shape,"visual":visual};hardware.append(body.get_rid())
