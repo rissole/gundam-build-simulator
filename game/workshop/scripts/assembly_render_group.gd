@@ -60,6 +60,8 @@ func refresh() -> void:
 	# Do not retain source resources from every historical partial build.
 	for id in inputs.keys():
 		if not live.has(id):inputs.erase(id)
+	# Frames process only while merge work is queued or running.
+	set_process(busy())
 
 static func _set_layers(piece: MeshInstance3D, layers: int) -> void:
 	if piece.layers == layers:return
@@ -122,6 +124,7 @@ func _process(_delta: float) -> void:
 		job = {"key":key,"signature":group.signature,"meshes":meshes,"transforms":transforms}
 		task = WorkerThreadPool.add_task(_compile.bind(job),false,"Assembly render group")
 		break
+	if not busy():set_process(false)
 
 static func without_lods(mesh: Mesh) -> ImporterMesh:
 	var imported := ImporterMesh.new()
