@@ -75,6 +75,8 @@ var reacquire = ""
 ## connectors then release themselves as soon as detaching is allowed: at once on
 ## a rig, or after the retaining hardware on a connection.
 var release_pending = false
+## _refresh_signature() at the last _refresh.
+var _refresh_key: Array = []
 var required_ends: int:
 	get:return END_IDS.size()
 
@@ -894,7 +896,20 @@ func physics(delta: float) -> void:
 			else:raised = motion == "up"
 			motion = "";progress = 0;moving = false
 	_auto_release()
-	_refresh()
+	# Idle ticks change nothing _refresh shows unless one of its inputs moved.
+	# Model changes refresh through model.changed; other machines that move the
+	# rig call _refresh themselves, and their poses also enter the signature.
+	if moving or not hand_payload().is_empty() or _refresh_signature() != _refresh_key:_refresh()
+	elif is_instance_valid(console) and console.get("is_open") == true:console.refresh()
+
+## Everything besides the model that _refresh reflects: crane state, the load and
+## beam poses (which follow guides, adapters and carried assemblies) and a guide's rig.
+func _refresh_signature() -> Array:
+	if not is_instance_valid(load_body):return []
+	var guide = _guide()
+	return [game.paused,moving,motion,progress,station,raised,blocked_reason,task,uid,travel_from,reacquire,release_pending,
+		endpoints,load_pose(),load_body.global_transform,_beam_pose(),
+		guide.get("active") if guide != null else null,guide.get("rig") if guide != null else null]
 
 func _route_error(from_path: float, destination: float) -> String:
 	var cursor = from_path
@@ -974,6 +989,9 @@ func _line(mesh: MeshInstance3D, from: Vector3, to: Vector3, width: float) -> vo
 
 func _refresh() -> void:
 	if not is_instance_valid(load_body):return
+	# Taken first: anything this refresh or its listeners move shows up as a
+	# changed signature next tick and refreshes once more, never less.
+	_refresh_key = _refresh_signature().duplicate(true)
 	var braces=game.equipment.get_equipment("joint_restraints")
 	if braces!=null:braces.sync()
 	for spec in tasks.values():

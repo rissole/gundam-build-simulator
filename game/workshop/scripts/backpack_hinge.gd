@@ -17,6 +17,8 @@ var covers: Array[bool]=[false,false]
 var motion=""
 var moving=false
 var blocked_reason=""
+## _pose_signature() at the last _pose.
+var _pose_key: Array=[]
 var source_nodes: Dictionary={}
 var source_cols: Dictionary={}
 var lock_nodes: Array[Node3D]=[]
@@ -318,9 +320,18 @@ func physics(delta: float) -> void:
 		if not blocked_reason.is_empty():moving=false;_pose();return
 		angle=next_angle;struts.assign(next_struts)
 		if (motion=="tension" and tension==1) or (motion=="hinge" and angle==goal) or (motion.begins_with("strut:") and struts==strut_goals):moving=false;motion=""
-	_pose()
+	# Idle ticks repose only when something _pose shows has changed.
+	if moving or _pose_signature() != _pose_key:_pose()
+
+## Everything _pose reads: hinge state, the backpack and chest frames and the
+## fitted service runs. Taken at the start of _pose, so its own writes repose once.
+func _pose_signature() -> Array:
+	var body=game.runtime.node(spec.uid)
+	return [active,angle,struts,tension,locks,covers,latches,_record().parent,body.global_transform,
+		game.runtime.node(spec.owner).global_transform,_has([spec.service_slots[0]]),_has([spec.service_slots[1]])]
 
 func _pose() -> void:
+	_pose_key = _pose_signature().duplicate(true)
 	var body=game.runtime.node(spec.uid)
 	if active and _record().parent==spec.owner:body.global_transform=load_pose()
 	var frame: Transform3D=body.global_transform

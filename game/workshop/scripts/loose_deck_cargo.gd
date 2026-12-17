@@ -5,6 +5,9 @@ const Sweep = preload("res://scripts/motion_sweep.gd")
 const CONTACT = .008
 var _cargo: Dictionary = {}
 var _observed: Dictionary = {}
+## One reusable deck probe; refresh() runs every physics tick.
+var _probe := BoxShape3D.new()
+var _deck_query := PhysicsShapeQueryParameters3D.new()
 
 func _is_loose(game: Node, body) -> bool:
 	if not is_instance_valid(body) or body.is_queued_for_deletion() or body.held or body == EquipmentRegistry.carried_body(game):return false
@@ -34,9 +37,9 @@ func refresh(game: Node, items: Array) -> void:
 		for surface in equipment.cargo_decks():
 			var support: CollisionObject3D = surface.body
 			var bounds: AABB = surface.bounds
-			var probe = BoxShape3D.new();probe.size = bounds.size
-			var query = PhysicsShapeQueryParameters3D.new()
-			query.shape = probe;query.transform = support.global_transform*Transform3D(Basis.IDENTITY,bounds.get_center());query.collision_mask = 2
+			if _probe.size != bounds.size:_probe.size = bounds.size
+			var query := _deck_query
+			query.shape = _probe;query.transform = support.global_transform*Transform3D(Basis.IDENTITY,bounds.get_center());query.collision_mask = 2
 			for hit in support.get_world_3d().direct_space_state.intersect_shape(query,256):
 				var body = hit.collider as WorkshopPart
 				if body == null or support.is_ancestor_of(body) or next.has(body.get_instance_id()) or not _is_loose(game,body):continue

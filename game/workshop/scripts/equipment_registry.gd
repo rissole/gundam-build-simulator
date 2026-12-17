@@ -12,6 +12,8 @@ var _deck_cargo = preload("res://scripts/loose_deck_cargo.gd").new()
 ## any lower would make their own lift see them as an intruder and hold mid-shaft.
 const RIDE_HOP = 1.05
 var _items: Array = []
+## Lookup by equipment_id; get_equipment() is called from many per-frame paths.
+var _by_id: Dictionary = {}
 ## Each machine's capture at its most recent stop (or first tick). A save uses it
 ## for a machine that is still moving, so motion is never saved halfway.
 var _rest: Dictionary = {}
@@ -38,14 +40,20 @@ func register(equipment: Node) -> void:
 		push_error("Duplicate equipment: "+equipment.equipment_id)
 		return
 	_items.append(equipment)
+	_by_id[equipment.equipment_id] = equipment
 
 func get_equipment(id: String) -> Node:
-	for equipment in all():
-		if equipment.equipment_id == id:return equipment
+	var equipment: Variant = _by_id.get(id)
+	if equipment == null:return null
+	if is_instance_valid(equipment):return equipment
+	_by_id.erase(id)
 	return null
 
 func all() -> Array:
-	_items = _items.filter(func(equipment):return is_instance_valid(equipment))
+	if not _items.all(func(equipment):return is_instance_valid(equipment)):
+		_items = _items.filter(func(equipment):return is_instance_valid(equipment))
+		for id in _by_id.keys():
+			if not is_instance_valid(_by_id[id]):_by_id.erase(id)
 	return _items.duplicate()
 
 func ids() -> Array:

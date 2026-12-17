@@ -29,9 +29,7 @@ func setup(workshop: Node3D, platform: Node3D, options: Dictionary) -> void:
 
 func occupants(model: AssemblyModel = null) -> Array[String]:
 	var m: AssemblyModel = game.model if model == null else model
-	var result: Array[String] = []
-	for support in support_ids:result.append(m.support_occupant(support))
-	return result
+	return m.support_occupants(support_ids)
 
 func size_of(uid: String, model: AssemblyModel = null) -> int:
 	var m: AssemblyModel = game.model if model == null else model

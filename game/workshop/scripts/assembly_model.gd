@@ -345,11 +345,27 @@ func move_assembly(id: String, location: String) -> String:
 	return ""
 
 func support_occupant(support_id: String) -> String:
+	var location := "support:"+support_id
 	for id in assemblies:
-		if assemblies[id].location == "support:"+support_id:return id
+		if assemblies[id].location == location:return id
 	for uid in items:
-		if items[uid].location == "support:"+support_id:return uid
+		if items[uid].location == location:return uid
 	return ""
+
+## support_occupant() for several supports in one pass over the model.
+func support_occupants(support_ids: Array) -> Array[String]:
+	var wanted: Dictionary = {}
+	var result: Array[String] = []
+	for index in support_ids.size():
+		wanted["support:"+support_ids[index]] = index
+		result.append("")
+	for id in assemblies:
+		var index: int = wanted.get(assemblies[id].location,-1)
+		if index >= 0 and result[index].is_empty():result[index] = id
+	for uid in items:
+		var index: int = wanted.get(items[uid].location,-1)
+		if index >= 0 and result[index].is_empty():result[index] = uid
+	return result
 
 func support_error(uid: String, support_id: String) -> String:
 	if not support_definitions.has(support_id):return "Unknown equipment support."
