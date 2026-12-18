@@ -729,8 +729,6 @@ def audit(data):
 def delivery_inputs(layout, data):
     """Project shared workshop coordinates into supported equipment routes."""
     from copy import deepcopy
-    # The leg rail reads workshop.rail; the old top-level rail copy is retired.
-    layout.pop("rail",None)
     layout["parent_homes"]["pelvis"]=[3.25,1.2,13]
     carrier=layout["foot_carrier"]
     # FA-01's scene origin is (0,.8,-.7) relative to its sole datum.
@@ -869,8 +867,6 @@ def delivery_inputs(layout, data):
         source_pose=pose([21,1.55,-6.3]),receiver_pose=pose([LIMB_X,1.55,9.9]),
         route_positions=[[21,1.55,-6.3],[21,4.8,-6.3],[LIMB_X,4.8,-6.3],[LIMB_X,4.8,9.9],[LIMB_X,1.55,9.9]],route_rotations=[[0,0,0]]*5)
     layout["crane"]["tasks"]["right_arm_store"]=right
-    # Crane tasks are read only from crane.tasks; drop the retired single-task copy.
-    for key in [key for key in layout["crane"] if key not in ("task","order","places","tasks","runway")]:layout["crane"].pop(key)
     from author_pauldrons import routes
     layout["workshop"]=data
     routes(layout)
