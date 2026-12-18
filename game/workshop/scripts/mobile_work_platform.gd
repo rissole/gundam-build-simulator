@@ -41,6 +41,9 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 	# The Blender file is posed at full height. The physics bodies own the
 	# live transforms, so take each mesh in its assembly's local coordinates.
 	var model = CartModel.instantiate()
+	# The parts leave the imported scene, so they must stop naming it as owner.
+	for part in model.find_children("*","",true,false):
+		part.owner = null
 	var basket = model.get_node("Basket")
 	for part in basket.get_children():
 		part.reparent(deck,false)
