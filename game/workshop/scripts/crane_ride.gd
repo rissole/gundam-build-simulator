@@ -20,6 +20,7 @@ const LIFT_OFF_PATH = .05
 const GLIDE_SPEED = 1.2
 const CALL_SPEED = 4.0
 const FLOOR_THICKNESS = .03
+const DECK_HALF = .75
 ## Lowest deck top: resting on the hangar floor.
 const DECK_REST = .035
 var crane: Node3D
@@ -130,7 +131,8 @@ func _configure_route() -> void:
 	var deck_local := Vector3(out,float(r.get("deck_y",HOOK_ABOVE_BEAM+MODEL_PLATFORM.y))-HOOK_ABOVE_BEAM,0)
 	platform.position = deck_local
 	var hanger: Node3D = root.get_node("Hanger")
-	hanger.scale = Vector3(out/MODEL_PLATFORM.x,deck_local.y/MODEL_PLATFORM.y,1)
+	# The modelled hanger ends at the platform's inner rail; keep it there.
+	hanger.scale = Vector3((out-DECK_HALF)/(MODEL_PLATFORM.x-DECK_HALF),deck_local.y/MODEL_PLATFORM.y,1)
 	for shape in body.get_children():
 		if not shape is CollisionShape3D:continue
 		var authored: Vector3 = shape.get_meta("authored")

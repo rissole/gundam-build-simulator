@@ -58,7 +58,9 @@ func rig_clear(when: String) -> void:
 	var deck: Vector3=ride._deck_world()
 	var room=AABB(deck-Vector3(.74,0,.74),Vector3(1.48,2.0,1.48))
 	var parts: Array=[]
-	for node in [crane.rig_bar]+crane.end_nodes.values()+crane.cables.values()+[crane.mast_cable]:
+	var hanger: Array=ride.root.get_node("Hanger").find_children("*","MeshInstance3D",true,false)
+	if ride.root.get_node("Hanger") is MeshInstance3D:hanger.append(ride.root.get_node("Hanger"))
+	for node in [crane.rig_bar]+crane.end_nodes.values()+crane.cables.values()+[crane.mast_cable]+hanger:
 		if node.is_visible_in_tree() and (node.global_transform*node.get_aabb()).intersects(room):parts.append(str(node.name))
 	expect(parts.is_empty(),"crane rig stays out of the platform "+when+": "+str(parts))
 
@@ -68,8 +70,16 @@ func call_and_board() -> bool:
 	var console: Vector3=crane.console_node.global_position
 	game.player.global_position=Vector3(console.x,0,console.z+.9);await frames(2)
 	expect(crane.menu_options().any(func(option):return option.action=="ride:call"),"crane console offers Call platform")
-	var error: String=crane.request("ride:call")
-	expect(error.is_empty() and ride.phase=="call","console call sends the platform: "+error)
+	# A player launch builds the world over several frames, after the game's
+	# ready signal: the console must build its panel on first use.
+	if is_instance_valid(crane.console.backdrop):crane.console.backdrop.free()
+	crane.console.panel=null
+	game.player.rotation.y=0;game.camera.rotation.x=-.4;await frames(2)
+	var error: String=crane.request("open_console")
+	expect(error.is_empty() and crane.console.is_open and is_instance_valid(crane.console.panel),"console opens and builds its panel on first use: "+error)
+	error=crane.request_console("ride:call")
+	expect(error.is_empty() and ride.phase=="call","Call platform on the console sends the platform: "+error)
+	crane.console.shut()
 	for tick in 900:
 		if ride.phase!="call":break
 		await frames(1)

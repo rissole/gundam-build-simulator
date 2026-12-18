@@ -67,6 +67,20 @@ problems, both fixed and awaiting recheck:
   the platform lands beside the console, and the post is gone. The manual's first
   crane objective is "Crane console: Call platform", and its note says to step on
   and press E on Operate.
+- **Agent playtest, 2026-12-19 (Astra 6.3, real renderer, player input only;
+  stopped after about 30 minutes as too slow).** It found:
+  - [ ] **Blocker, older than the ride:** the crane console's panel was never
+    built in player launches. Since the timed loading bar (`ba03c29`), the world
+    is built after the game's `ready` signal, and the panel waited for it. E on
+    the console logged a script error and did nothing. This explains "I went to
+    the crane console and it didn't do anything". Fixed: the panel is built on
+    first use. `crane_ride_test` now opens it that way and calls the platform
+    through it.
+  - [ ] The platform's hanger braces poked about 0.12 m through the inner rail
+    into the deck (scaled wrongly for the hip's 2.31 m offset). Fixed and covered
+    by the test's clearance check.
+  - [ ] Near the waist pins, a slight aim change showed "Missing prerequisite"
+    for a chest washer instead of the pin's prompt. Not investigated.
 - **Reminder for the rollout (task 5):** the first time each player uses the
   crane, the manual must explain how to get in. Later uses need only the goal.
 

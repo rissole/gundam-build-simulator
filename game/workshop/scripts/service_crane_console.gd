@@ -23,12 +23,14 @@ const EDGE_MARGIN = 16.0
 
 func setup(controller: Node3D) -> void:
 	crane = controller;layer = 40
-	# Equipment is created before the HUD. Build once its shared styling exists.
-	crane.game.ready.connect(_make_panel,CONNECT_ONE_SHOT)
+	# Equipment is created before the HUD, and a player launch builds the world
+	# over several frames, so the game's `ready` can fire before this crane
+	# exists. Build the panel on first use, once the HUD's styling exists.
 
 func _make_panel() -> void:
 	# Transparent input shield: the workshop stays visible, while clicks cannot
 	# reach its HUD or physical interactions behind the console.
+	buttons.clear();order.clear();layout_key.clear()
 	backdrop = Control.new();backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(backdrop)
 	backdrop.resized.connect(_queue_fit)
@@ -62,6 +64,7 @@ func _label(parent: Control, font_size: int) -> Label:
 func open() -> String:
 	var error: String = crane.console_access_error()
 	if not error.is_empty():return error
+	if not is_instance_valid(panel):_make_panel()
 	is_open = true;selected = 0;feedback.text = "";backdrop.show();layout_key.clear()
 	hud_was_visible = crane.game.hud.visible
 	crane.game.hud.hide()
@@ -97,7 +100,7 @@ func handle_input(event: InputEvent) -> void:
 func _focus() -> void:
 	if is_open and not order.is_empty():
 		buttons[order[selected]].grab_focus()
-		scroll.ensure_control_visible.call_deferred(buttons[order[selected]])
+		_reveal.call_deferred(buttons[order[selected]])
 
 func _select(action: String) -> void:
 	selected = order.find(action)
@@ -162,7 +165,11 @@ func _fit_panel() -> void:
 	scroll.custom_minimum_size.y = minf(minf(commands_height,300),maxf(42,bounds.y-EDGE_MARGIN*2-fixed_height))
 	panel.size = Vector2(width,0);panel.reset_size()
 	panel.position = (bounds-panel.size)*.5
-	if not order.is_empty():scroll.ensure_control_visible.call_deferred(buttons[order[selected]])
+	if not order.is_empty():_reveal.call_deferred(buttons[order[selected]])
+
+## The menu can be rebuilt before a deferred scroll runs; skip a stale button.
+func _reveal(button: Control) -> void:
+	if is_instance_valid(button) and scroll.is_ancestor_of(button):scroll.ensure_control_visible(button)
 
 func _guidance() -> String:
 	if not crane.blocked_reason.is_empty():return crane.blocked_reason
