@@ -8,9 +8,11 @@ extends CraneParticipant
 signal changed
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
-const EquipmentButton = preload("res://scripts/equipment_button.gd")
+const RigPanel = preload("res://scripts/leg_rig_panel.gd")
+const Interlocks = preload("res://scripts/leg_rig_interlocks.gd")
 const RigTarget = preload("res://scripts/rig_target.gd")
 const SAVE_SHAPE = 3
+const LEGS = ["left_leg","right_leg"]
 ## Initial constant rates (per second), derived from the former phase speeds.
 const TRAVEL_SPEED = 1.38
 const TILT_SPEED = 10.8
@@ -85,76 +87,7 @@ func _follow_guidance() -> void:
 
 ## Physical controls, each beside its mechanism (layout `rail.controls`).
 func build_controls() -> void:
-	var at: Dictionary=spec.controls
-	var bogie=_box(AssemblyRuntime.vec(at.bogie_box),0.0,"BOGIE · LEG LIFT","bogie")
-	_key(bogie,"travel-","TO TABLE",Vector3(-.09,1.2,.12))
-	_key(bogie,"travel+","TO BAY",Vector3(-.09,1.2,.42))
-	_key(bogie,"rise+","RISE",Vector3(-.09,.95,.27))
-	_key(bogie,"rise-","LOWER",Vector3(-.09,.72,.27))
-	_key(bogie,"next_leg","NEXT LEG",Vector3(-.09,.45,.27))
-	var turnover=_box(AssemblyRuntime.vec(at.turnover_box),PI,"TURNOVER","turnover")
-	_key(turnover,"lift+","RAISE",Vector3(-.09,1.15,.15))
-	_key(turnover,"lift-","LOWER",Vector3(-.09,.92,.15))
-	_key(turnover,"roll+","ROLL ↻",Vector3(-.09,1.15,.45))
-	_key(turnover,"roll-","ROLL ↺",Vector3(-.09,.92,.45))
-	_lever(AssemblyRuntime.vec(at.lever))
-	clamp_switch=Node3D.new();add_child(clamp_switch)
-	var dark=game.material(Color("263a43"),.4)
-	game.box(clamp_switch,Vector3(0,.45,0),Vector3(.1,.9,.1),dark)
-	var key=EquipmentButton.make(game,clamp_switch,Vector3(-.07,.95,0),"LEG CLAMPS",-PI/2,true)
-	buttons.append(control_entry(key,"clamps","clamps",.14))
-	for side in [-1,1]:
-		var piece: Dictionary=layout.cradle.pieces["BolsterPad_"+str(side)]
-		EquipmentButton.set_hold_handler(piece.visual,_hold.bind("support"))
-		# The pad and its link are the control's own solids: a sightline that
-		# reaches either sees the foot support.
-		var own: Array=[piece.body,layout.cradle.pieces["BolsterLink_"+str(side)].body]
-		buttons.append(control_entry(piece.visual,"support","support",.3,{"side":side,"allowed":own,"allow_body_hit":true}))
-
-## A control box whose face points along local −X; `yaw` turns the whole box.
-func _box(at: Vector3, yaw: float, title: String, id: String) -> Node3D:
-	var panel=Node3D.new();add_child(panel);panel.position=at;panel.rotation.y=yaw
-	game.box(panel,Vector3(0,.7,0),Vector3(.12,1.4,1.2),game.material(Color("263a43"),.4),true)
-	labels.append(game.sign_panel(panel,title,Vector3(-.08,1.62,0),Vector2(1.2,.26),26,.0015,-PI/2))
-	lamps[id]=[]
-	for row in range(10):
-		var lamp=Label3D.new();panel.add_child(lamp);lamp.position=Vector3(-.08,1.28-row*.085,-.55)
-		lamp.rotation.y=-PI/2;lamp.font_size=20;lamp.pixel_size=.0013;lamp.outline_size=0
-		lamp.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT;lamps[id].append(lamp)
-	return panel
-
-func _key(panel: Node3D, action: String, caption: String, at: Vector3) -> void:
-	var key=EquipmentButton.make(game,panel,at,caption,-PI/2,action=="rise+")
-	if action in HOLDS:EquipmentButton.set_hold_handler(key,_hold.bind(action))
-	buttons.append(control_entry(key,action,action,.11))
-
-## A stick in an open gate. From the sole (+Z view), +X is screen-left:
-## PARK, a long gap, BUILD, a short gap, LEFT HIP. No text: the E prompt explains a lock.
-func _lever(at: Vector3) -> void:
-	var base=Node3D.new();base.name="TransferStick";add_child(base);base.position=at
-	base.rotation.y=deg_to_rad(float(spec.controls.lever_yaw))
-	var dark=game.material(Color("263a43"),.4)
-	var steel=game.material(Color("8a9aa1"),.6)
-	game.box(base,Vector3(0,.08,0),Vector3(1.24,.16,.44),dark,true)
-	for side in [-1,1]:
-		game.box(base,Vector3(side*.58,.46,0),Vector3(.08,.60,.36),dark,true)
-	# A real opening between plate strips; the front edge has three detent
-	# pockets. Their positions come from the same data as input and table travel.
-	var gate=Node3D.new();gate.name="Gate";base.add_child(gate);gate.position.y=.16+LEVER_GATE_HEIGHT
-	game.box(gate,Vector3(0,0,.135),Vector3(1.24,.05,.17),steel,true)
-	game.box(gate,Vector3(0,0,-.20),Vector3(1.24,.05,.04),steel,true)
-	var edge=-.62
-	for notch in notches():
-		var end: float=notch.offset-.055
-		game.box(gate,Vector3((edge+end)/2,0,LEVER_DETENT_DEPTH),Vector3(end-edge,.05,.13),steel,true)
-		edge=notch.offset+.055
-	game.box(gate,Vector3((edge+.62)/2,0,LEVER_DETENT_DEPTH),Vector3(.62-edge,.05,.13),steel,true)
-	for side in [-1,1]:game.box(gate,Vector3(side*.60,0,0),Vector3(.04,.05,.10),steel,true)
-	lever_pivot=Node3D.new();base.add_child(lever_pivot);lever_pivot.position=Vector3(0,.16,0)
-	game.box(lever_pivot,Vector3(0,.5,0),Vector3(.06,1.0,.06),steel)
-	var knob=game.box(lever_pivot,Vector3(0,1.02,0),Vector3(.14,.14,.14),game.material(Color("e8b46b"),.3))
-	EquipmentButton.set_hold_handler(knob,_hold.bind("lever"))
-	buttons.append(control_entry(knob,"lever","lever",.2))
+	RigPanel.build(self)
 
 ## Single source for slot offsets, stick angles and destination X. Slot gaps
 ## are exactly 1:2; the stick intersects the gate at each corresponding offset.
@@ -361,55 +294,13 @@ func retention_state(model: AssemblyModel = null, controls_state: Dictionary = {
 	if required.any(func(sid):return sid!=selected and not m.assemblies[receiver].slots[sid].is_empty()):return "partial"
 	return "none"
 
-## One condition another mechanism must meet: a lamp label, its state, and the
-## refusal naming that mechanism and where its control is.
-func _need(label: String, ok: bool, refusal: String) -> Dictionary:return {"label":label,"ok":ok,"refusal":refusal}
-
+## The conditions one control needs right now (leg_rig_interlocks.gd).
 func _needs(action: String) -> Array:
-	var carrying=_carrying()
-	var braces=game.equipment.get_equipment("joint_restraints")
-	var brace_error: String=braces.required_error(active_assembly) if braces!=null and carrying else ""
-	var access=game.equipment.get_equipment("workshop_access")
-	var front_open: bool=access==null or access.front_open("lower")
-	var gantry=game.equipment.get_equipment("module_supports")
-	var at_build=_need("TABLE AT MIDDLE (RIGHT HIP · BUILD)",carrying and at_station(),"At the foot end, move the transfer table lever to the "+_detent_label(float(spec.station_x))+" first.")
-	var under=_need("FOOT SUPPORT UNDER FOOT",foot_support==0,"Push the foot support back under the foot first (under the foot, from either side of the rig).")
-	var away=_need("FOOT SUPPORT AWAY",foot_support>=1,"Pull the foot support away from the foot first (under the foot, from either side of the rig).")
-	var braced=_need("BRACES LOCKED",brace_error.is_empty(),brace_error)
-	var turnover=_need("TURNOVER LOWERED",roll_deg==0 and roll_height_m==0,"Roll the turnover to neutral and lower it first (turnover box at the head end of the table).")
-	var on=_need("BOGIE ON TABLE",on_table(),"Drive the bogie back onto the table first (bogie box: TO TABLE).")
-	var at_hip=_need("TABLE AT "+_detent_label(_lane_x()).to_upper(),absf(index_x-_lane_x())<=EPS,"At the foot end, move the transfer table lever to the "+_detent_label(_lane_x())+" first.")
-	var flat=_need("LEG LYING FLAT",tilt_deg<=EPS and rise_m<=EPS,"Lower the leg flat first (bogie box: LOWER).")
-	var clamps=_need("CLAMPS CLOSED" if carrying else "CLAMPS RELEASED",release==0 if carrying else release==5,
-		"Finish moving the leg clamps first." if release>0 and release<5 else "Tap the leg clamps switch to RELEASE the empty holder first (on the bogie).")
-	var bay=_need("BOGIE AT BAY STOP",absf(travel_z-float(spec.bay_z))<=EPS,"Drive the bogie to the bay stop first (bogie box: TO BAY).")
-	var front=_need("LOWER GANTRY OPEN",front_open,"Open the lower gantry first (LOWER GANTRY panel at 8.4 m beside the left lift).")
-	var hip=_need("HIP GANTRY SECURED",gantry==null or gantry.support_secured(),"Deliver the hip assembly, close all four gantry jaws and insert both waist lock pins first.")
-	var complete=_need("LEG COMPLETE",game.model.milestone(active_assembly,"structural_ready"),"Complete the structural leg and every retaining connection first.")
-	var neutral_roll=_need("ROLL NEUTRAL",roll_deg==0,"Roll the turnover back to neutral before lowering it.")
-	var raised=_need("TURNOVER RAISED",roll_height_m>=_lift_max()-EPS,"Raise the turnover fully before rolling.")
-	var foot=_need("FOOT RECEIVED",not game.model.assemblies[active_assembly].slots.get("foot","").is_empty(),"Transfer the prepared foot onto the leg rig first.")
-	match action:
-		"support":return [at_build,braced,turnover]
-		"lift+":return [at_build,foot,under,braced]
-		"lift-":return [at_build,under,braced,neutral_roll]
-		"roll+","roll-":return [at_build,foot,under,braced,raised]
-		"lever":return [on,turnover]+([away,braced] if carrying else [_need("CLAMPS AT REST",release==0 or release==5,"Finish moving the leg clamps first.")])
-		"travel+":return [at_hip,flat,clamps]+([away,braced,complete] if carrying else [])
-		"travel-":return [at_hip,flat,clamps]+([away,braced] if carrying else [])
-		"rise+":return [bay,at_hip,front,hip,complete,braced,clamps] if carrying else [bay,at_hip,clamps]
-		"rise-":return [front,braced] if engaged else [clamps]
-	return []
+	return Interlocks.needs(self,action)
 
 ## Lamps per box: every condition its controls need right now.
 func _box_needs(id: String) -> Array:
-	var actions: Array={"bogie":["travel+","rise+"],"turnover":["roll+","lift-"],"lever":["lever"]}[id]
-	var result: Array=[];var seen: Dictionary={}
-	for action in actions:
-		for need in _needs(action):
-			if seen.has(need.label):continue
-			seen[need.label]=true;result.append(need)
-	return result
+	return Interlocks.box_needs(self,id)
 
 func action_error(action: String) -> String:
 	if game.paused:return "Resume the workshop before operating the leg rig."
@@ -762,7 +653,7 @@ func access_error(owner: String) -> String:
 func undo(owner: String) -> Dictionary:
 	if owner==receiver and not game.model.assemblies[owner].history.is_empty():
 		var sid: String=game.model.assemblies[owner].history.back().slot
-		for build in ["left_leg","right_leg"]:
+		for build in LEGS:
 			if sid in game.runtime.definition(receiver).milestones[build+"_secured"] and not supports_seated(build):return {"handled":true,"error":"Grab the matching leg with the leg clamps before removing its retention."}
 	return {"handled":false,"error":""}
 
@@ -781,7 +672,7 @@ func capture() -> Dictionary:
 func validate(data: Variant, candidate: AssemblyModel = null, world: Dictionary = {}) -> Array[String]:
 	if not Codec.same_keys(data,capture().keys()) or data.version!=SAVE_SHAPE:return ["Invalid leg rig snapshot."]
 	var model: AssemblyModel=game.model if candidate==null else candidate
-	if data.assembly not in ["left_leg","right_leg"] or data.receiver!=receiver or data.slot!=data.assembly:return ["Unknown leg rig destination or load."]
+	if data.assembly not in LEGS or data.receiver!=receiver or data.slot!=data.assembly:return ["Unknown leg rig destination or load."]
 	if not data.engaged is bool:return ["Invalid leg rig support state."]
 	for field in ["index_x","travel_z","tilt_deg","rise_m","roll_deg","roll_height_m","foot_support","clamps"]:
 		if not Codec.number(data[field],360):return ["Invalid leg rig coordinates."]
@@ -795,7 +686,7 @@ func validate(data: Variant, candidate: AssemblyModel = null, world: Dictionary 
 	var load: Dictionary=model.assemblies[data.assembly]
 	var occupant: String=model.support_occupant(support)
 	if not occupant.is_empty() and occupant!=data.assembly:return ["The leg rig carries a different selected leg."]
-	for owner in ["left_leg","right_leg"]:
+	for owner in LEGS:
 		var queued: Dictionary=model.assemblies[owner]
 		if queued.location.begins_with("support:leg_queue_") and queued.slots.values().any(func(value):return not value.is_empty()):return ["A leg with physical construction cannot wait in the empty-build queue."]
 	if not table:
