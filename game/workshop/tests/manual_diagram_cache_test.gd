@@ -1,11 +1,15 @@
 extends "res://tests/kit/harness.gd"
 ## A placement updates progress without rebuilding an unchanged authored figure.
+## Automatic diagrams draw the step's parts in their own (shelf) materials and
+## every other part as faint context, under neutral studio light.
 const Diagram = preload("res://scripts/manual_diagram.gd")
 
 class DiagramSource extends Node:
 	var source: Dictionary = {}
+	var painted = 0
 	func source_uid(uid: String) -> String:return uid
 	func material(color: Color, metal: float = 0.0) -> StandardMaterial3D:
+		painted += 1
 		var result = StandardMaterial3D.new()
 		result.albedo_color = color
 		result.metallic = metal
@@ -17,8 +21,13 @@ func _initialize() -> void:
 func run() -> void:
 	var game = DiagramSource.new()
 	root.add_child(game)
-	for uid in ["part","context"]:
-		game.source[uid] = {"mesh":BoxMesh.new(),"transform":Transform3D.IDENTITY}
+	for uid in ["part","context","fitted"]:
+		var box = BoxMesh.new()
+		var paint = StandardMaterial3D.new()
+		paint.albedo_color = Color("2d3a44")
+		paint.metallic = 0.7
+		box.material = paint
+		game.source[uid] = {"mesh":box,"transform":Transform3D.IDENTITY}
 	var diagram = Diagram.new()
 	root.add_child(diagram)
 	var entries: Array = [{"source":"part","highlight":true,"installed":false}]
@@ -35,6 +44,7 @@ func run() -> void:
 		meshes.append_array(panel.stage.get_children())
 		panel.viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	var panel_id = diagram.panels.get_instance_id()
+	var authored_environment: Environment = _environment(panels[0])
 	var first_material: ShaderMaterial = panels[0].stage.get_child(1).material_override
 	var second_material: ShaderMaterial = panels[1].stage.get_child(1).material_override
 	expect(first_material.shader == second_material.shader,"Authored panels share the same context shader")
@@ -65,9 +75,38 @@ func run() -> void:
 	entries[0].installed = true
 	diagram.show_parts(game,entries)
 	expect(diagram.stage.get_child(0) != preview_mesh and is_zero_approx(diagram.stage.get_child(0).position.y),"Automatic diagrams still refresh after installation")
+	entries = [{"source":"part","highlight":true,"installed":false},{"source":"fitted","highlight":false,"installed":true},{"source":"context","highlight":false,"installed":true,"faint":true}]
+	diagram.show_parts(game,entries)
+	var drawn: Array = diagram.stage.get_children()
+	expect(drawn[0].material_override == null and drawn[0].get_active_material(0) == game.source.part.mesh.material,"The step's part draws in its own shelf material, not a tint")
+	var fitted_material = drawn[1].material_override
+	expect(fitted_material is ShaderMaterial and fitted_material.shader == first_material.shader,"Other parts draw as the same faint context as authored figures")
+	expect(drawn[2].material_override == fitted_material,"Fitted and context parts share one context material")
+	expect(fitted_material.get_shader_parameter("clip_min") == null,"Automatic context is not clipped to the step's part")
+	expect(game.painted == 0,"No diagram part is painted with a workshop tint")
+	var environment: Environment = _environment(diagram)
+	var ambient: Color = environment.ambient_light_color
+	expect(is_equal_approx(ambient.r,ambient.g) and is_equal_approx(ambient.g,ambient.b),"Diagram ambient light is neutral white")
+	expect(environment.tonemap_mode == Environment.TONE_MAPPER_LINEAR and environment.background_mode == Environment.BG_CLEAR_COLOR,"Linear tonemap and a transparent background")
+	expect(environment.reflected_light_source == Environment.REFLECTION_SOURCE_SKY and environment.sky != null,"Metal finishes reflect a studio sky")
+	var lit := 0.0
+	var lights := 0
+	for node in diagram.viewport.get_children():
+		if node is DirectionalLight3D:
+			lights += 1
+			expect(node.light_color == Color.WHITE and node.sky_mode == DirectionalLight3D.SKY_MODE_LIGHT_ONLY,"Diagram lights are white and stay out of the reflected sky")
+			lit = maxf(lit,node.light_energy)
+	expect(lights == 2,"Diagram keeps its key and fill lights")
+	expect(environment.ambient_light_energy+lit <= 1.35,"A face toward the key light is not driven far past its paint colour")
+	expect(authored_environment == environment,"Authored and automatic drawings share one studio environment")
 	var passed: bool = checks.all(func(check):return check.passed)
 	print("MANUAL_DIAGRAM_CACHE ","PASS" if passed else "FAIL"," ",checks.size()," checks; reused ",retained_panels,"/2 panels and ",retained_meshes,"/4 meshes across 10 progress changes")
 	diagram.queue_free()
 	game.queue_free()
 	await process_frame
 	quit(0 if passed else 1)
+
+func _environment(figure: Node) -> Environment:
+	for node in figure.viewport.get_children():
+		if node is WorldEnvironment:return node.environment
+	return null

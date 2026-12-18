@@ -69,6 +69,25 @@ Reported by the user from a playtester's session. To-dos; nothing implemented ye
   couldn't recognise the foot pad (and other parts) from the 2D render. Draw parts
   in their real in-world colours, not the faded tint, so a drawing matches what is
   on the shelf.
+  **Built 2026-12-19, checked, awaiting playtest** (`manual_diagram.gd`). Steps
+  without authored views (the foot's five and ~35 robot/leg/pitch steps) no longer
+  paint the step's parts mint and the rest grey: the step's parts draw in their
+  own materials, still dropped 5.5 cm while not installed, and every other part is
+  the same translucent blue context as authored figures. All drawings share
+  neutral light: white ambient 0.45, key 0.85, fill 0.3 (was cyan ambient 0.8,
+  key 1.5, fill 1.0, which clipped paint toward white), linear tonemap, and a grey
+  gradient sky used only for reflections, because most foot finishes are metallic
+  and drew near-black without one. No text added. `manual_diagram_cache_test`
+  checks the materials, shared context and neutral light; no rendered review was
+  done, so the look is unreviewed.
+  - [ ] Recheck: the foot pads and other foot-step parts are recognisable from
+    the drawing and match the shelf.
+  - [ ] Recheck: the black rubber pads still stand out on the dark manual panel.
+  - [ ] Recheck: authored figures (lighting changed for them too) still read, and
+    their blue context is not too faint.
+  - [ ] Recheck in the web build: metal parts show a sheen, not flat black, and
+    opening the manual causes no new hitch (the drawing sky's shader isn't in the
+    browser warm-up).
 
 ## Too much text — 2026-12-18
 

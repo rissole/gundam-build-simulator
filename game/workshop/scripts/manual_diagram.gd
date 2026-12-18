@@ -1,18 +1,28 @@
 extends TextureRect
 ## Reusable instruction view: geometry and poses come from authored slots.
+## The step's parts keep their own materials so a drawing matches the shelf;
+## every other part is faint translucent context. Neutral white light and a grey
+## studio sky (reflections only, so the background stays transparent) let paint
+## and metal read as in the hangar without tinting or clipping them.
+const AMBIENT = 0.45
+const KEY = 0.85
+const FILL = 0.3
 var viewport: SubViewport
 var stage: Node3D
 var camera: Camera3D
 var signature: String = ""
 var panels: HBoxContainer
 static var context_shader: Shader
+## One environment for every drawing, so the sky's reflections are filtered once.
+static var studio: Environment
+## Unset clip uniforms keep everything: automatic diagrams frame the whole assembly.
 const CONTEXT_SHADER = """
 shader_type spatial;
 render_mode blend_mix, cull_disabled, depth_prepass_alpha;
-uniform vec3 clip_min;
-uniform vec3 clip_max;
-uniform vec3 clip_axis;
-uniform vec2 clip_range;
+uniform vec3 clip_min = vec3(-1000.0);
+uniform vec3 clip_max = vec3(1000.0);
+uniform vec3 clip_axis = vec3(0.0, 1.0, 0.0);
+uniform vec2 clip_range = vec2(-1000.0, 1000.0);
 varying vec3 world_position;
 void vertex() { world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
@@ -48,24 +58,51 @@ func _ready() -> void:
 	stage = Node3D.new()
 	viewport.add_child(stage)
 	var env = WorldEnvironment.new()
-	env.environment = Environment.new()
-	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.environment.ambient_light_color = Color("d5e7ec")
-	env.environment.ambient_light_sky_contribution = 0.0
-	env.environment.ambient_light_energy = 0.8
+	env.environment = studio_environment()
 	viewport.add_child(env)
+	# White light; a lit face receives about 1.0, so it shows the paint's own colour.
 	var light = DirectionalLight3D.new()
 	light.rotation_degrees = Vector3(-40,-25,20)
-	light.light_energy = 1.5
+	light.light_energy = KEY
+	light.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	viewport.add_child(light)
 	var fill = DirectionalLight3D.new()
 	fill.rotation_degrees = Vector3(65,20,-10)
-	fill.light_energy = 1.0
+	fill.light_energy = FILL
+	fill.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	viewport.add_child(fill)
 	camera = Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	viewport.add_child(camera)
 	camera.current = true
+
+static func studio_environment() -> Environment:
+	if studio != null:return studio
+	studio = Environment.new()
+	# Clear colour keeps the transparent viewport, so the HUD shows behind parts.
+	studio.background_mode = Environment.BG_CLEAR_COLOR
+	studio.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	studio.ambient_light_color = Color.WHITE
+	studio.ambient_light_sky_contribution = 0.0
+	studio.ambient_light_energy = AMBIENT
+	studio.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	# Most part finishes are metallic. With no reflection source metal draws
+	# nearly black, while the hangar's probes give it a sheen. A plain grey
+	# gradient sky gives that sheen without colouring anything.
+	studio.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	var gradient = ProceduralSkyMaterial.new()
+	gradient.sky_top_color = Color("bcbcbc")
+	gradient.sky_horizon_color = Color("9e9e9e")
+	gradient.ground_horizon_color = Color("6e6e6e")
+	gradient.ground_bottom_color = Color("4a4a4a")
+	gradient.sky_curve = 0.15
+	gradient.ground_curve = 0.1
+	studio.sky = Sky.new()
+	studio.sky.sky_material = gradient
+	# Filter the whole radiance map at once: drawings render a single frame.
+	studio.sky.process_mode = Sky.PROCESS_MODE_QUALITY
+	studio.sky.radiance_size = Sky.RADIANCE_SIZE_64
+	return studio
 
 func show_parts(game: Node, entries: Array, views: Array = [], options: Dictionary = {}) -> void:
 	# Authored panels show a fixed instructional figure. Installation progress is
@@ -116,31 +153,36 @@ func show_parts(game: Node, entries: Array, views: Array = [], options: Dictiona
 	var first = true
 	var authored = options.has("direction")
 	var context_materials: Array[ShaderMaterial] = []
+	if context_shader == null:
+		context_shader = Shader.new()
+		context_shader.code = CONTEXT_SHADER
+	# Automatic diagrams share one unclipped context material; authored views
+	# clip context to each figure, so they need their own.
+	var unclipped: ShaderMaterial = null
 	for entry in entries:
 		var ref: Dictionary = game.source[game.source_uid(entry.source)]
 		var mesh = MeshInstance3D.new()
 		mesh.mesh = ref.mesh
 		mesh.transform = ref.transform
-		mesh.material_override = null if authored else game.material(Color("536a7c"),0.0)
-		if entry.get("highlight",false):
-			if not authored:
-				mesh.material_override = game.material(Color("80dfbd"),0.15)
-				if not entry.get("installed",false):mesh.position.y -= 0.055
+		# The step's parts draw in their shelf materials.
+		mesh.material_override = null
+		var highlight: bool = entry.get("highlight",false)
+		if highlight:
+			if not authored and not entry.get("installed",false):mesh.position.y -= 0.055
 			if options.get("offsets",{}).has(entry.source):
 				var offset = options.offsets[entry.source]
 				mesh.position += Vector3(offset[0],offset[1],offset[2])
-		if entry.get("faint",false):
+		if entry.get("faint",false) or not highlight:
 			if authored:
-				if context_shader == null:
-					context_shader = Shader.new()
-					context_shader.code = CONTEXT_SHADER
 				var context_material = ShaderMaterial.new()
 				context_material.shader = context_shader
 				mesh.material_override = context_material
 				context_materials.append(context_material)
 			else:
-				mesh.material_override = game.material(Color(0.6,0.72,0.8,0.16)).duplicate()
-				mesh.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				if unclipped == null:
+					unclipped = ShaderMaterial.new()
+					unclipped.shader = context_shader
+				mesh.material_override = unclipped
 		stage.add_child(mesh)
 		var aabb: AABB = mesh.transform*mesh.mesh.get_aabb()
 		if not authored or entry.get("highlight",false):
