@@ -62,6 +62,9 @@ Reported by the user from a playtester's session. To-dos; nothing implemented ye
   part goes. It needs to be much more obvious, e.g. an indicator above the
   destination (a "where to go" marker) as well as the glow. Related:
   [held-part destination glow](#held-part-destination-glow--2026-10-31).
+  **Built 2026-12-19, checked, awaiting playtest:** a marker cone and an edge
+  arrow; details and rechecks under
+  [held-part destination glow](#held-part-destination-glow--2026-10-31).
 - [ ] **Manual drawings must show exactly what to look for.** The playtester
   couldn't recognise the foot pad (and other parts) from the 2D render. Draw parts
   in their real in-world colours, not the faded tint, so a drawing matches what is
@@ -475,6 +478,31 @@ amber/green revision (2026-10-31).
 - [ ] The amber pulse reads as "goes here", distinct from the steady amber/green snap preview and the gold control cues.
 - [ ] Large bolt sets (4+ glows) and whole-assembly ghosts are not overwhelming.
 - [ ] Open: should the glow fade or stop beyond some distance, or when the part is already in reach?
+
+**Marker and edge arrow (2026-12-19), after the playtester missed the glow:** a
+part-sized glow is a few pixels from across the hangar and invisible behind the
+player. Now, alongside the glow:
+- one amber cone points down above the centre of the step's destinations
+  (four sleeves share one cone). It keeps a constant on-screen size (5 % of the
+  view height), bobs gently and shows through walls. It hides once the nearest
+  destination is in reach (2.35 m), leaving the glow;
+- when the destination is off-screen, an amber arrow sits at the screen edge
+  pointing to it. Behind the player it points left or right, the way to turn, or
+  down when straight behind;
+- aiming at the destination (snap preview), pausing or opening a menu hides both.
+  Machine-guided steps still rely on their control cues, with no marker. No text.
+
+The cone shares the glow's shader and is in the browser shader warm-up.
+`manual_placement_guidance_test` (26 checks), `workshop_smoke_test`,
+`manual_control_guidance_test`, `manual_walk_test` and `nested_runtime_test`
+pass. No rendered review and no playtest yet.
+
+- [ ] Players now find where the held part goes, from anywhere in the hangar.
+- [ ] The cone is visible at range without being noise; size and bob feel right.
+- [ ] The edge arrow is noticed and points the right way, including behind you.
+- [ ] Hiding the cone in reach feels right (this answers the open question
+  above by fading the marker, not the glow).
+- [ ] Open: should machine-guided steps get a marker over the control too?
 
 ## Recheck sweep passed — 2026-10-31
 

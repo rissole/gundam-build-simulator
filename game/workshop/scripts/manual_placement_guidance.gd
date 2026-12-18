@@ -4,9 +4,32 @@ extends Node3D
 ## anywhere. Recipe order still applies: only placements the build would accept
 ## now glow. Reach, access and sightlines are not checked, so the cue never uses
 ## the ready green; only the aimed snap preview turns green, when a click works.
+## A part-sized glow is a few pixels from across the hangar, so one amber cone
+## of constant screen size hovers above the step's destinations until the player
+## is in reach, and an arrow at the screen edge points to them when off-screen.
 const MAX_COMPONENTS = 12
+## Marker height as a share of the view height, at any distance.
+const MARKER_SCREEN_SHARE = 0.05
+const MARKER_MIN_HEIGHT = 0.12
+## Gap between the destination's top and the cone's tip, and the bob, in marker heights.
+const MARKER_GAP = 0.5
+const MARKER_BOB = 0.3
+const MARKER_BOB_SECONDS = 1.4
+## Edge arrow inset from the screen border, in pixels.
+const EDGE_MARGIN = 40.0
 var game: Node
 var material: ShaderMaterial
+var marker: MeshInstance3D
+var marker_material: ShaderMaterial
+var edge_arrow: EdgeArrow
+var _bounds := AABB()
+var _has_bounds := false
+
+class EdgeArrow extends Control:
+	var color := Color(1.0,0.78,0.12)
+	func _draw() -> void:
+		var s := 15.0
+		draw_colored_polygon(PackedVector2Array([Vector2(s,0),Vector2(-s*0.7,s*0.85),Vector2(-s*0.3,0),Vector2(-s*0.7,-s*0.85)]),color)
 var component_ghosts: Array[MeshInstance3D] = []
 var assembly_ghost: Node3D
 var assembly_signature := ""
@@ -28,10 +51,38 @@ func setup(workshop: Node) -> void:
 	assembly_ghost = Node3D.new()
 	assembly_ghost.visible = false
 	add_child(assembly_ghost)
+	# Same shader as the glow, so no extra compile; denser so it reads at range.
+	marker_material = ShaderMaterial.new()
+	marker_material.shader = material.shader
+	marker_material.render_priority = 11
+	marker_material.set_shader_parameter("glow_color",Color(amber.r,amber.g,amber.b))
+	marker_material.set_shader_parameter("dim_alpha",0.7)
+	marker_material.set_shader_parameter("bright_alpha",0.95)
+	marker_material.set_shader_parameter("rim_alpha",0.2)
+	var cone = CylinderMesh.new()
+	cone.top_radius = 0.42
+	cone.bottom_radius = 0.0
+	cone.height = 1.0
+	cone.radial_segments = 16
+	cone.rings = 1
+	marker = MeshInstance3D.new()
+	marker.mesh = cone
+	marker.material_override = marker_material
+	marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	marker.visible = false
+	add_child(marker)
+	var layer = CanvasLayer.new()
+	add_child(layer)
+	edge_arrow = EdgeArrow.new()
+	edge_arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	edge_arrow.visible = false
+	layer.add_child(edge_arrow)
 
 func clear() -> void:
 	for ghost in component_ghosts:ghost.visible = false
 	if is_instance_valid(assembly_ghost):assembly_ghost.visible = false
+	if is_instance_valid(marker):marker.visible = false
+	if is_instance_valid(edge_arrow):edge_arrow.visible = false
 
 ## Destinations for the held part on the tracked step's current objective:
 ## {"owner","sid"} for a component, {"owner","sid","build"} for a held assembly
@@ -95,18 +146,64 @@ func update() -> void:
 	clear()
 	if game.paused:return
 	var used := 0
+	var aimed := false
+	_has_bounds = false
 	for placement in placements():
 		# The aimed snap preview already shows this destination: green when a
 		# click would place it, amber otherwise. The pulse would only double it.
-		if _previewed(placement):continue
+		if _previewed(placement):
+			aimed = true
+			continue
 		if placement.has("build"):
 			_show_assembly(placement)
+			for child in assembly_ghost.get_children():
+				if child.visible:_merge(assembly_ghost.global_transform*child.transform*child.mesh.get_aabb())
 			continue
 		var ghost: MeshInstance3D = component_ghosts[used]
 		ghost.mesh = game.source[game.model.slot_definition(placement.owner,placement.sid).pose_source].mesh
 		ghost.global_transform = game.slot_pose(placement.owner,placement.sid)
 		ghost.visible = true
+		_merge(ghost.global_transform*ghost.mesh.get_aabb())
 		used += 1
+	# Aiming at a destination means it has been found; the preview takes over.
+	if _has_bounds and not aimed:_show_marker()
+
+func _merge(box: AABB) -> void:
+	_bounds = _bounds.merge(box) if _has_bounds else box
+	_has_bounds = true
+
+## One cone above all of the step's destinations, sized to the view so it reads
+## at any range, hidden once the nearest is in reach. Off-screen, the edge arrow
+## points at it instead.
+func _show_marker() -> void:
+	var camera: Camera3D = game.camera
+	var eye := camera.global_position
+	var top := Vector3(_bounds.get_center().x,_bounds.end.y,_bounds.get_center().z)
+	var height := maxf(MARKER_MIN_HEIGHT,2.0*eye.distance_to(top)*tan(deg_to_rad(camera.fov)*0.5)*MARKER_SCREEN_SHARE)
+	var bob := (0.5-0.5*cos(Time.get_ticks_msec()*0.001*TAU/MARKER_BOB_SECONDS))*MARKER_BOB*height
+	var point := top+Vector3.UP*(height*MARKER_GAP+bob)
+	marker.global_transform = Transform3D(Basis.from_scale(Vector3.ONE*height),point+Vector3.UP*height*0.5)
+	marker.visible = eye.distance_to(eye.clamp(_bounds.position,_bounds.end)) > game.REACH
+	var rect := camera.get_viewport().get_visible_rect()
+	var local := camera.global_transform.affine_inverse()*point
+	var direction := Vector2.DOWN
+	if local.z < -0.01:
+		var screen := camera.unproject_position(point)
+		if rect.grow(-EDGE_MARGIN).has_point(screen):return
+		direction = screen-rect.get_center()
+	# Behind the player, height says nothing about which way to turn: point to
+	# the side to turn towards, or down when it is straight behind.
+	elif absf(local.x) > 0.25*local.z:direction = Vector2(signf(local.x),0)
+	if direction.length_squared() < 1e-6:direction = Vector2.DOWN
+	edge_arrow.position = edge_point(rect.get_center(),rect.size*0.5-Vector2.ONE*EDGE_MARGIN,direction)
+	edge_arrow.rotation = direction.angle()
+	edge_arrow.visible = true
+
+## Where a ray from `center` along `direction` leaves the box of `half` extents.
+static func edge_point(center: Vector2, half: Vector2, direction: Vector2) -> Vector2:
+	var reach_x := half.x/absf(direction.x) if not is_zero_approx(direction.x) else INF
+	var reach_y := half.y/absf(direction.y) if not is_zero_approx(direction.y) else INF
+	return center+direction*minf(reach_x,reach_y)
 
 func _previewed(placement: Dictionary) -> bool:
 	if not is_instance_valid(game.ghost) or not game.ghost.visible:return false

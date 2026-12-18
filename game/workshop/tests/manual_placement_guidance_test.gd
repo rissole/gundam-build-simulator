@@ -29,6 +29,7 @@ class Runtime extends RefCounted:
 class World extends Node3D:
 	const SNAP_READY_COLOR=Color(0.35,1.0,0.73,0.40)
 	const SNAP_DISTANT_COLOR=Color(1.0,0.78,0.12,0.55)
+	const REACH=2.35
 	var model=Model.new()
 	var components=Components.new()
 	var manual_progress=Progress.new()
@@ -72,6 +73,21 @@ func run() -> void:
 	expect(sids(cue)==["bolt_a","bolt_b"] and shown(cue)==2,"A held bolt glows at every empty bolt connection of the current objective")
 	expect(cue.component_ghosts[0].global_position==Vector3(1,0,0) and cue.component_ghosts[0].mesh==game.source.bolt.mesh,"The glow uses the part's mesh at its seated pose")
 	expect(cue.material.shader.code.contains("depth_test_disabled"),"The glow renders through intervening geometry")
+	game.camera.position=Vector3(1.5,0,10);cue.update()
+	expect(cue.marker.visible and Vector2(cue.marker.global_position.x,cue.marker.global_position.z).is_equal_approx(Vector2(1.5,0)) and cue.marker.global_position.y>0.5,"From afar, one marker hovers above the centre of every destination")
+	expect(cue.marker_material.shader==cue.material.shader and cue.marker.material_override==cue.marker_material,"The marker shares the glow's shader, so it needs no extra compile")
+	var near_size: float=cue.marker.global_basis.get_scale().y
+	game.camera.position=Vector3(1.5,0,20);cue.update()
+	expect(is_equal_approx(cue.marker.global_basis.get_scale().y/near_size,(20.0-0.5)/(10.0-0.5)) or cue.marker.global_basis.get_scale().y>near_size*1.8,"The marker grows with distance to keep its screen size")
+	expect(not cue.edge_arrow.visible,"No edge arrow while the destination is on screen")
+	game.camera.position=Vector3(1.5,0,-10);cue.update()
+	expect(cue.edge_arrow.visible and cue.edge_arrow.position.y>cue.edge_arrow.get_viewport().get_visible_rect().get_center().y,"A destination straight behind the player gets an edge arrow at the bottom")
+	game.camera.position=Vector3(-8,0,-10);cue.update()
+	expect(cue.edge_arrow.visible and is_equal_approx(cue.edge_arrow.rotation,0.0),"Behind and to one side, the edge arrow points the way to turn")
+	game.camera.position=Vector3(1.5,0,2);cue.update()
+	expect(not cue.marker.visible and shown(cue)==2,"In reach, the marker hides and the glow stays")
+	game.camera.position=Vector3.ZERO
+	expect(Guidance.edge_point(Vector2(100,50),Vector2(90,40),Vector2(1,0))==Vector2(190,50) and Guidance.edge_point(Vector2(100,50),Vector2(90,40),Vector2(1,1))==Vector2(140,90),"The edge arrow sits where its bearing leaves the inset screen")
 	var glow: Color=cue.material.get_shader_parameter("glow_color")
 	expect(glow.is_equal_approx(Color(game.SNAP_DISTANT_COLOR,1.0)) and not glow.is_equal_approx(Color(game.SNAP_READY_COLOR,1.0)),"The unchecked glow is amber; ready green is left to the aimed preview")
 	game.model.assemblies.frame.slots.bolt_a="b0";cue.update()
@@ -82,6 +98,7 @@ func run() -> void:
 	expect(sids(cue)==["pin"],"Each held kind glows only at connections that accept it")
 	game.target={"type":"component","owner":"frame","sid":"pin"};game.ghost.visible=true;cue.update()
 	expect(shown(cue)==0,"The aimed snap preview replaces the glow at that connection")
+	expect(not cue.marker.visible and not cue.edge_arrow.visible,"Aiming at the destination hides the marker and edge arrow")
 	game.ghost.visible=false;game.target={}
 	game.manual_progress.locked=true;cue.update();expect(shown(cue)==0,"A locked step shows no destination")
 	game.manual_progress.locked=false
@@ -92,7 +109,7 @@ func run() -> void:
 	game.manual_progress.current=2;cue.update()
 	expect(not cue.assembly_ghost.visible,"Machine-guided seats rely on their control cues instead")
 	game.manual_progress.current=1;game.paused=true;cue.update()
-	expect(not cue.assembly_ghost.visible,"Pause hides the glow")
+	expect(not cue.assembly_ghost.visible and not cue.marker.visible and not cue.edge_arrow.visible,"Pause hides the glow, marker and edge arrow")
 	game.paused=false;game.held="frame";game.model.assemblies.frame.location="held";cue.update()
 	expect(cue.placements()==[{"station":"near","build":"frame"}] and cue.assembly_ghost.global_position==Vector3(0,0,-2),"Holding the step's own build glows at the nearest station with room for it")
 	game.model.assemblies.arm.location="station:near";cue.update()
