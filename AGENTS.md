@@ -43,6 +43,32 @@ the next session can resume without treating historical test passes as usability
 approval. Keep automated behavior, inspected presentation and player feedback
 distinct when reporting completion.
 
+# Player-facing text
+
+Default to no text. The user has rejected over-labelling more than once: every
+object explained, signs carrying sentences, the same fact repeated in three
+places. Before adding or keeping any string the player sees (world sign, button
+face, HUD prompt, toast, status line, step panel), it must pass all of these:
+
+1. **Not already shown.** If shape, colour, a lamp, motion, the ghost, the
+   outline or another label already says it, drop the text. One fact, one place.
+2. **Needed more than once.** One-time teaching belongs in the manual step, not
+   on a permanent sign or prompt.
+3. **Diegetic and short in the world.** Signs say only what a real hangar paints:
+   a zone, bay, aisle or machine name, a part number, or a button verb. One to
+   three words. No sentences, instructions, key bindings, capacities, counts the
+   stock already shows, or live status prose. Show state with lamps and colour.
+4. **Prompts are a name plus one action.** Add a detail line only when the action
+   is refused, as one short reason. Never restate success or describe the
+   object.
+5. **Toasts only for events with no visible result,** such as errors and saves.
+
+When a refusal needs explaining, say it on the control's own prompt when the
+player aims at it, not on a permanent sign or checklist. When unsure, ship
+without the label and record the question in the playtest checklist. Don't
+compensate with more text. Cutting text is in scope for any task that touches
+that UI.
+
 # Routine verification
 
 Use `python3 game/workshop/tools/run_regressions.py` (or `--only NAME ...`) for

@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Too much text — 2026-12-18](#too-much-text--2026-12-18): 13 open
 - [Web build — 2026-12-18](#web-build--2026-12-18): 6 open
 - [Parts hall and workbenches — 2026-12-18](#parts-hall-and-workbenches--2026-12-18): 5 open
 - [Stage picker — 2026-12-18](#stage-picker--2026-12-18): 1 open
@@ -34,6 +35,59 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Stages](#stages): 0 open
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
+
+## Too much text — 2026-12-18
+
+**Player finding:** "Way too much text everywhere. Everything gets an explanation,
+a label. It's not user friendly." The rule now lives in AGENTS.md ("Player-facing
+text"). Audit at the foot stage: 402 world labels. Proposed cuts, not implemented:
+
+- [ ] Parts bins: drop the "N available" line (aiming shows the count). Keep part
+  number and name, and shorten long names ("… with both plugs · left hand").
+- [ ] Rig status signs say only the machine name: FOOT RIG ("Empty at dispatch ·
+  crane a prepared foot…"), HEAVY MODULE RIG ("Inserts: … crane pickup at lowest
+  stop"), CORE GUIDE ("0 / 4 captive bolts · isolated"), leg rig ("BOGIE · LEG
+  LIFT / LEFT LEG · on the rig"). Show state with a lamp.
+- [ ] Leg-rig interlock checklists (up to 9 "● TABLE AT RIGHT END (LEFT HIP)"
+  lines per box): replace with one ready/blocked lamp. The button prompt names
+  the first unmet condition, as the transfer stick already does.
+- [ ] Remove "E · control" from the SERVICE CRANE sign, the "2 × one-hand /
+  1 × two-hand" lift-shelf capacity, the lift name, and the foot rig's duplicate
+  "Upright" sign.
+- [ ] Crane readout: keep station and Up/Down. Drop "Receiving support has taken
+  the load." and the connector-count sentence (the connectors show it).
+- [ ] HUD: the connector carry strip becomes key hints ("Click Attach · Q Stow").
+  The bin action "Stock pocket" becomes "Take". Show "Unfinished" on assemblies
+  and drop "Prepared".
+- [ ] Step panel: drop "N more ready to start" and the title's "(1 of 2)" (the
+  chapter line already counts steps). Keep the goal sentence and the checklist
+  (the accepted 2026-10-25 manual design).
+
+Full audit, same day (all stages, game data, code strings; no rendered review):
+
+- [ ] About 390 world labels at every stage. 249 are parts-bin labels (83 bins ×
+  part number, name, count). Hardware names spell out sizes ("M24 × 140 ring
+  bolt") next to a part number that already identifies them.
+- [ ] Manual text is still long, despite the 2026-10-25 request for one or two
+  sentences. 27 of 124 goals run over 20 words (max 35). 14 step bodies run over
+  20 words (max 255). Notes go up to 70 words. Many goals end with the same
+  directions: "using the UPPER GANTRY panel at 20.6 m beside the left lift to
+  open the way…". Wayfinding belongs in the world (the panel, the ghost), not
+  repeated prose. Template goals repeat the name: "Fit decorative head crown
+  inserts on the heavy module rig and crane the decorative head crown onto it."
+- [ ] Startup toast is 57 words (`workshop.gd` INTRO), restating the manual. The
+  save-restore toast is 30 words.
+- [ ] Refusals run up to 29 words and chain several steps ("Use Back at the core
+  guide to return to … or retain and connect … and stow …"). One reason, the
+  next action only. 886 code string literals of four or more words exist; the
+  heaviest files are assembly_model, indexed_leg_rail, service_crane,
+  backpack_hinge, module_supports and core_guide.
+- [ ] Bug: the crane readout shows an internal node name to the player ("Waiting
+  for wing left 20 6 floorSolid to clear the travel area").
+  `EquipmentMotion.describe` falls back to `body.name`.
+- [ ] Menus: the stage picker shows a developer "test" line per stage ("Attaching
+  the foot to the leg: rig access, console use and fastening reach"). The pause
+  menu explains save semantics in full sentences on every open.
 
 ## Web build — 2026-12-18
 

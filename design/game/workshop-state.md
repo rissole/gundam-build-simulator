@@ -15,6 +15,7 @@ Status: **accepted** = the user said so; **checked** = routine suites only; **aw
 player response pending. Newest first; full narratives in the
 [2026-12-18 archive](history/workshop-state-20261218.md).
 
+- **Too much text (2026-12-18):** player finding; rule added to AGENTS.md ("Player-facing text"); audit and proposed cuts not implemented ([checklist](robot-workshop-playtest-checklist.md#too-much-text--2026-12-18)).
 - **Parts hall and workbenches (2026-12-18):** built:
   - five body-part aisles in build order, a Fasteners end cap and full-size panel racks;
   - two orange fabrication benches (concept B) with four magnetic stands;
