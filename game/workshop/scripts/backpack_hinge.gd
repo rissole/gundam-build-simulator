@@ -1,4 +1,4 @@
-extends CraneParticipant
+extends CraneReceiver
 ## One chest-owned hinge, prepared telescopes and the shared crane. Hardware
 ## remains ordinary model stock; temporary support and captive locks live here.
 const Codec=preload("res://scripts/pose_codec.gd")
@@ -26,7 +26,7 @@ var green: Material
 var amber: Material
 
 func setup(workshop: Node3D,definition: Dictionary) -> void:
-	game=workshop;spec=definition;equipment_id="backpack_hinge"
+	game=workshop;spec=definition;equipment_id="backpack_hinge";rig_ends=2
 	game.runtime.mounted_poses[spec.owner+"."+spec.slot]=local_mount_pose
 	var body=game.runtime.node(spec.uid)
 	for mesh in body.get_node("PreparedStructure").get_children():source_nodes[mesh.get_meta("source_uid")]=mesh
@@ -40,20 +40,10 @@ func setup(workshop: Node3D,definition: Dictionary) -> void:
 		for i in range(24):lines.append(game.box(self,Vector3.ZERO,Vector3(.024,1,.024),game.material(Color("31474a"))))
 		service_lines.append(lines)
 	game.model.changed.connect(_pose)
+	_watch_claims()
 	_pose()
 
 func _record(model: AssemblyModel=null) -> Dictionary:return (game.model if model==null else model).assemblies[spec.uid]
-func _has(ids: Array,model: AssemblyModel=null) -> bool:
-	var m=game.model if model==null else model
-	return ids.all(func(sid):return not m.assemblies[spec.owner].slots[sid].is_empty())
-func _any(ids: Array,model: AssemblyModel=null) -> bool:
-	var m=game.model if model==null else model
-	return ids.any(func(sid):return not m.assemblies[spec.owner].slots[sid].is_empty())
-func rigged(crane: Dictionary={}) -> bool:
-	if crane.is_empty():
-		if _crane()==null:return false
-		crane=_crane().capture()
-	return crane.task=="backpack" and crane.station=="receiver" and not crane.raised and crane.motion.is_empty() and crane.endpoints.size()==2 and crane.endpoints.values().all(func(end):return end.state=="attached")
 func local_mount_pose(state: Dictionary={}) -> Transform3D:
 	return Transform3D(Basis(Vector3.RIGHT,PI/2*(angle if state.is_empty() else state.angle)),AssemblyRuntime.vec(spec.seat))
 func load_pose(value: float=-1) -> Transform3D:
@@ -64,8 +54,7 @@ func retained(state: Dictionary={},model: AssemblyModel=null) -> bool:
 	if not data.active or not _has(spec.hinge_slots+spec.strut_slots,model):return false
 	return (data.angle==0 and data.locks.all(func(v):return v)) or (data.angle==1 and data.latches.all(func(v):return v))
 func secured(state: Dictionary={},model: AssemblyModel=null) -> bool:return retained(state,model)
-func receiving_error(_uid: String="backpack", _destination: String="") -> String:
-	if not game.equipment.get_equipment("module_supports").support_secured("chest"):return "Retain the chest on the gantry with both waist lock pins in first."
+func _local_receiving_error() -> String:
 	var core=game.equipment.get_equipment("core_guide")
 	if core.active and not core.secured():return "Finish core retention and connection before covering its rear work area."
 	return "" if motion.is_empty() else "Finish or stop the backpack operation before moving the crane."
@@ -82,7 +71,10 @@ func departure_error() -> String:
 	if rigged() and angle==0 and struts==[0.0,0.0] and not _any(spec.hinge_slots+spec.strut_slots+spec.service_slots):return ""
 	return "Keep this backpack seated: use Take backpack weight and Close backpack at the crane console, or undo its services, locks, strut connections and hinges for supported local removal."
 func depart() -> void:
-	if _crane().attached_count()==2:active=false;tension=0
+	if _crane().attached_count()==2:
+		active=false
+		tension=0
+		_sync_claims()
 func rig_error(action: String,_point: String) -> String:
 	if not motion.is_empty():return "Finish or resume the backpack movement before handling magnetic connectors."
 	if action=="detach" and not retained():return "Secure both hinge and strut pin pairs and both open locks, or both closed latches, before releasing either magnetic connector."
@@ -328,6 +320,7 @@ func _pose_signature() -> Array:
 		game.runtime.node(spec.owner).global_transform,_has([spec.service_slots[0]]),_has([spec.service_slots[1]])]
 
 func _pose() -> void:
+	_sync_claims()
 	_pose_key = _pose_signature().duplicate(true)
 	var body=game.runtime.node(spec.uid)
 	if active and _record().parent==spec.owner:body.global_transform=load_pose()

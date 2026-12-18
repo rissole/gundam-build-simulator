@@ -3643,6 +3643,18 @@
         2.8,
         1.2
       ],
+      "requires": [
+        {
+          "milestone": "pelvis:chest_secured",
+          "error": "Retain the chest on the gantry with both waist lock pins in first."
+        }
+      ],
+      "claims": [
+        {
+          "zone": "chest_rear_work",
+          "while": "active"
+        }
+      ],
       "hinge_slots": [
         "backpack/hinge_pin_1",
         "backpack/hinge_keeper_1",
