@@ -1,0 +1,668 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1580 1350" width="1580" height="1350" role="img" aria-labelledby="title desc">
+<title id="title">Crane ride · 31 transfers in the workshop</title>
+<desc id="desc">Plan in metres with positive X right and positive Z down. Each named route group contains a blue source, orange receiver, teal boarding triangle and a square landing deck. Insets show the hip, gantry and bay landings.</desc>
+<style>text{font-family:system-ui,Helvetica,Arial,sans-serif} .route:hover{opacity:1;stroke-width:3} .route:hover rect{fill-opacity:.6}</style>
+<rect x="0" y="0" width="1580" height="1350" fill="#f8faf9" stroke="none" stroke-width="1" />
+<text x="82" y="46" font-size="15" font-weight="730" fill="#007b70" text-anchor="start">WORKSHOP    /    CRANE RIDE                                          01    SPATIAL STUDY</text>
+<text x="80" y="100" font-size="46" font-weight="720" fill="#16344a" text-anchor="start">Where the rider lands</text>
+<text x="82" y="137" font-size="18" font-weight="450" fill="#496573" text-anchor="start">31 transfers    ·    World metres    ·    +X right, +Z down    ·    Numbers match the route table</text>
+<circle cx="909" cy="65" r="6" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+<text x="925" y="71" font-size="16" font-weight="450" fill="#16344a" text-anchor="start">Load source</text>
+<path d="M1116 58l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+<text x="1132" y="71" font-size="16" font-weight="450" fill="#16344a" text-anchor="start">Receiver</text>
+<path d="M909 99l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+<text x="925" y="112" font-size="16" font-weight="450" fill="#16344a" text-anchor="start">Boarding deck</text>
+<rect x="1106" y="96" width="20" height="20" fill="#d0e1f3" stroke="#2065a8" stroke-width="2" />
+<text x="1136" y="112" font-size="16" font-weight="450" fill="#16344a" text-anchor="start">Deck at landing</text>
+<rect x="1353" y="96" width="20" height="20" fill="#efd3df" stroke="#a42e52" stroke-width="2" />
+<text x="1383" y="112" font-size="16" font-weight="450" fill="#16344a" text-anchor="start">Hip delivery</text>
+<rect x="82" y="192" width="880" height="1056" fill="white" stroke="#16344a" stroke-width="2" />
+<path d="M126 192 L126 1248" stroke="#d9e3e6" stroke-width="1" fill="none" />
+<text x="126" y="180" font-size="13" font-weight="550" fill="#496573" text-anchor="middle">-12</text>
+<path d="M170 192 L170 1248" stroke="#d9e3e6" stroke-width="0.5" fill="none" />
+<path d="M214 192 L214 1248" stroke="#d9e3e6" stroke-width="1" fill="none" />
+<text x="214" y="180" font-size="13" font-weight="550" fill="#496573" text-anchor="middle">-8</text>
+<path d="M258 192 L258 1248" stroke="#d9e3e6" stroke-width="0.5" fill="none" />
+<path d="M302 192 L302 1248" stroke="#d9e3e6" stroke-width="1" fill="none" />
+<text x="302" y="180" font-size="13" font-weight="550" fill="#496573" text-anchor="middle">-4</text>
+<path d="M346 192 L346 1248" stroke="#d9e3e6" stroke-width="0.5" fill="none" />
+<path d="M390 192 L390 1248" stroke="#d9e3e6" stroke-width="1" fill="none" />
+<text x="390" y="180" font-size="13" font-weight="550" fill="#496573" text-anchor="middle">0</text>
+<path d="M434 192 L434 1248" stroke="#d9e3e6" stroke-width="0.5" fill="none" />
+<path d="M478 192 L478 1248" stroke="#d9e3e6" stroke-width="1" fill="none" />
+<text x="478" y="180" font-size="13" font-weight="550" fill="#496573" text-anchor="middle">4</text>
+<path d="M522 192 L522 1248" stroke="#d9e3e6" stroke-width="0.5" fill="none" />
+<path d="M566 192 L566 1248" stroke="#d9e3e6" stroke-width="1" fill="none" />
+<text x="566" y="180" font-size="13" font-weight="550" fill="#496573" text-anchor="middle">8</text>
+<path d="M610 192 L610 1248" stroke="#d9e3e6" stroke-width="0.5" fill="none" />
+<path d="M654 192 L654 1248" stroke="#d9e3e6" stroke-width="1" fill="none" />
+<text x="654" y="180" font-size="13" font-weight="550" fill="#496573" text-anchor="middle">12</text>
+<path d="M698 192 L698 1248" stroke="#d9e3e6" stroke-width="0.5" fill="none" />
+<path d="M742 192 L742 1248" stroke="#d9e3e6" stroke-width="1" fill="none" />
+<text x="742" y="180" font-size="13" font-weight="550" fill="#496573" text-anchor="middle">16</text>
+<path d="M786 192 L786 1248" stroke="#d9e3e6" stroke-width="0.5" fill="none" />
+<path d="M830 192 L830 1248" stroke="#d9e3e6" stroke-width="1" fill="none" />
+<text x="830" y="180" font-size="13" font-weight="550" fill="#496573" text-anchor="middle">20</text>
+<path d="M874 192 L874 1248" stroke="#d9e3e6" stroke-width="0.5" fill="none" />
+<path d="M918 192 L918 1248" stroke="#d9e3e6" stroke-width="1" fill="none" />
+<text x="918" y="180" font-size="13" font-weight="550" fill="#496573" text-anchor="middle">24</text>
+<path d="M82 214 L962 214" stroke="#d9e3e6" stroke-width="1" fill="none" />
+<text x="69" y="219" font-size="13" font-weight="550" fill="#496573" text-anchor="end">-8</text>
+<path d="M82 258 L962 258" stroke="#d9e3e6" stroke-width="0.5" fill="none" />
+<path d="M82 302 L962 302" stroke="#d9e3e6" stroke-width="1" fill="none" />
+<text x="69" y="307" font-size="13" font-weight="550" fill="#496573" text-anchor="end">-4</text>
+<path d="M82 346 L962 346" stroke="#d9e3e6" stroke-width="0.5" fill="none" />
+<path d="M82 390 L962 390" stroke="#d9e3e6" stroke-width="1" fill="none" />
+<text x="69" y="395" font-size="13" font-weight="550" fill="#496573" text-anchor="end">0</text>
+<path d="M82 434 L962 434" stroke="#d9e3e6" stroke-width="0.5" fill="none" />
+<path d="M82 478 L962 478" stroke="#d9e3e6" stroke-width="1" fill="none" />
+<text x="69" y="483" font-size="13" font-weight="550" fill="#496573" text-anchor="end">4</text>
+<path d="M82 522 L962 522" stroke="#d9e3e6" stroke-width="0.5" fill="none" />
+<path d="M82 566 L962 566" stroke="#d9e3e6" stroke-width="1" fill="none" />
+<text x="69" y="571" font-size="13" font-weight="550" fill="#496573" text-anchor="end">8</text>
+<path d="M82 610 L962 610" stroke="#d9e3e6" stroke-width="0.5" fill="none" />
+<path d="M82 654 L962 654" stroke="#d9e3e6" stroke-width="1" fill="none" />
+<text x="69" y="659" font-size="13" font-weight="550" fill="#496573" text-anchor="end">12</text>
+<path d="M82 698 L962 698" stroke="#d9e3e6" stroke-width="0.5" fill="none" />
+<path d="M82 742 L962 742" stroke="#d9e3e6" stroke-width="1" fill="none" />
+<text x="69" y="747" font-size="13" font-weight="550" fill="#496573" text-anchor="end">16</text>
+<path d="M82 786 L962 786" stroke="#d9e3e6" stroke-width="0.5" fill="none" />
+<path d="M82 830 L962 830" stroke="#d9e3e6" stroke-width="1" fill="none" />
+<text x="69" y="835" font-size="13" font-weight="550" fill="#496573" text-anchor="end">20</text>
+<path d="M82 874 L962 874" stroke="#d9e3e6" stroke-width="0.5" fill="none" />
+<path d="M82 918 L962 918" stroke="#d9e3e6" stroke-width="1" fill="none" />
+<text x="69" y="923" font-size="13" font-weight="550" fill="#496573" text-anchor="end">24</text>
+<path d="M82 962 L962 962" stroke="#d9e3e6" stroke-width="0.5" fill="none" />
+<path d="M82 1006 L962 1006" stroke="#d9e3e6" stroke-width="1" fill="none" />
+<text x="69" y="1011" font-size="13" font-weight="550" fill="#496573" text-anchor="end">28</text>
+<path d="M82 1050 L962 1050" stroke="#d9e3e6" stroke-width="0.5" fill="none" />
+<path d="M82 1094 L962 1094" stroke="#d9e3e6" stroke-width="1" fill="none" />
+<text x="69" y="1099" font-size="13" font-weight="550" fill="#496573" text-anchor="end">32</text>
+<path d="M82 1138 L962 1138" stroke="#d9e3e6" stroke-width="0.5" fill="none" />
+<path d="M82 1182 L962 1182" stroke="#d9e3e6" stroke-width="1" fill="none" />
+<text x="69" y="1187" font-size="13" font-weight="550" fill="#496573" text-anchor="end">36</text>
+<path d="M82 1226 L962 1226" stroke="#d9e3e6" stroke-width="0.5" fill="none" />
+<rect x="651.8" y="236" width="96.8" height="209" fill="#edf1f1" stroke="#bccdd1" stroke-width="1" />
+<text x="659.8" y="255" font-size="12" font-weight="660" fill="#496573" text-anchor="start">CASSETTE</text>
+<rect x="340.5" y="522" width="242" height="264" fill="#edf1f1" stroke="#bccdd1" stroke-width="1" />
+<text x="348.5" y="541" font-size="12" font-weight="660" fill="#496573" text-anchor="start">HEAVY MODULE</text>
+<rect x="137" y="500" width="176" height="242" fill="#edf1f1" stroke="#bccdd1" stroke-width="1" />
+<text x="145" y="519" font-size="12" font-weight="660" fill="#496573" text-anchor="start">FOOT</text>
+<rect x="623.2" y="561.6" width="154" height="286" fill="#edf1f1" stroke="#bccdd1" stroke-width="1" />
+<text x="631.2" y="580.6" font-size="12" font-weight="660" fill="#496573" text-anchor="start">LIMB</text>
+<rect x="830" y="566" width="88" height="275" fill="#edf1f1" stroke="#bccdd1" stroke-width="1" />
+<text x="838" y="585" font-size="12" font-weight="660" fill="#496573" text-anchor="start">PARKING</text>
+<rect x="142.5" y="775" width="198" height="132" fill="#edf1f1" stroke="#bccdd1" stroke-width="1" />
+<text x="150.5" y="794" font-size="12" font-weight="660" fill="#496573" text-anchor="start">LEG STOCK</text>
+<rect x="137" y="198.6" width="435.6" height="102.3" fill="#edf1f1" stroke="#bccdd1" stroke-width="1" />
+<text x="145" y="217.6" font-size="12" font-weight="660" fill="#496573" text-anchor="start">PARTS HALL</text>
+<rect x="467" y="918" width="418" height="297" fill="#edf1f1" stroke="#bccdd1" stroke-width="1" />
+<text x="475" y="937" font-size="12" font-weight="660" fill="#496573" text-anchor="start">FINAL ASSEMBLY</text>
+<rect x="170" y="933.4" width="132" height="277.2" fill="#edf1f1" stroke="#bccdd1" stroke-width="1" />
+<text x="178" y="952.4" font-size="12" font-weight="660" fill="#496573" text-anchor="start">MODULE STORES</text>
+<path d="M115 214 L115 1226" stroke="#9fb1b9" stroke-width="1.2" fill="none" stroke-dasharray="7 4"/>
+<rect x="109" y="230" width="12" height="12" fill="#496573" stroke="none" stroke-width="1" />
+<rect x="109" y="406" width="12" height="12" fill="#496573" stroke="none" stroke-width="1" />
+<rect x="109" y="802" width="12" height="12" fill="#496573" stroke="none" stroke-width="1" />
+<rect x="109" y="1198" width="12" height="12" fill="#496573" stroke="none" stroke-width="1" />
+<path d="M946.6 214 L946.6 1226" stroke="#9fb1b9" stroke-width="1.2" fill="none" stroke-dasharray="7 4"/>
+<rect x="940.6" y="230" width="12" height="12" fill="#496573" stroke="none" stroke-width="1" />
+<rect x="940.6" y="406" width="12" height="12" fill="#496573" stroke="none" stroke-width="1" />
+<rect x="940.6" y="802" width="12" height="12" fill="#496573" stroke="none" stroke-width="1" />
+<rect x="940.6" y="1198" width="12" height="12" fill="#496573" stroke="none" stroke-width="1" />
+<rect x="601.2" y="931.2" width="26.4" height="26.4" fill="#ccdadf" stroke="none" stroke-width="1" />
+<rect x="500.44" y="904.8" width="175.12" height="26.4" fill="#ccdadf" stroke="none" stroke-width="1" />
+<rect x="644.1" y="991.7" width="31.68" height="26.4" fill="#ccdadf" stroke="none" stroke-width="1" />
+<rect x="612.42" y="991.7" width="31.68" height="26.4" fill="#ccdadf" stroke="none" stroke-width="1" />
+<rect x="724.4" y="931.2" width="26.4" height="26.4" fill="#ccdadf" stroke="none" stroke-width="1" />
+<rect x="676.44" y="904.8" width="175.12" height="26.4" fill="#ccdadf" stroke="none" stroke-width="1" />
+<rect x="676.22" y="991.7" width="31.68" height="26.4" fill="#ccdadf" stroke="none" stroke-width="1" />
+<rect x="707.9" y="991.7" width="31.68" height="26.4" fill="#ccdadf" stroke="none" stroke-width="1" />
+<rect x="467" y="904.8" width="33" height="28.6" fill="#ccdadf" stroke="none" stroke-width="1" />
+<rect x="467" y="933.4" width="33" height="277.2" fill="#ccdadf" stroke="none" stroke-width="1" />
+<rect x="500" y="1017" width="70.4" height="33" fill="#ccdadf" stroke="none" stroke-width="1" />
+<rect x="570.4" y="991.7" width="41.8" height="60.5" fill="#ccdadf" stroke="none" stroke-width="1" />
+<rect x="852" y="904.8" width="33" height="28.6" fill="#ccdadf" stroke="none" stroke-width="1" />
+<rect x="852" y="933.4" width="33" height="277.2" fill="#ccdadf" stroke="none" stroke-width="1" />
+<rect x="781.6" y="997.2" width="70.4" height="33" fill="#ccdadf" stroke="none" stroke-width="1" />
+<rect x="739.8" y="991.7" width="41.8" height="60.5" fill="#ccdadf" stroke="none" stroke-width="1" />
+<rect x="460.84" y="902.6" width="6.16" height="33" fill="#ccdadf" stroke="none" stroke-width="1" />
+<rect x="467" y="902.6" width="28.6" height="2.2" fill="#ccdadf" stroke="none" stroke-width="1" />
+<rect x="850.24" y="1055.5" width="1.76" height="33" fill="#ccdadf" stroke="none" stroke-width="1" />
+<g class="route" id="deck-head_crown"><title>31 · head_crown · deck</title>
+<rect x="721.1" y="923.94" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-head_crown_to_fixture"><title>30 · head_crown_to_fixture · deck</title>
+<rect x="506.6" y="637.94" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-head_top"><title>29 · head_top · deck</title>
+<rect x="712.74" y="947.7" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-head_top_to_fixture"><title>28 · head_top_to_fixture · deck</title>
+<rect x="498.24" y="661.7" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-head_right"><title>27 · head_right · deck</title>
+<rect x="714.5" y="949.02" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-head_right_to_fixture"><title>26 · head_right_to_fixture · deck</title>
+<rect x="500" y="663.02" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-head_left"><title>25 · head_left · deck</title>
+<rect x="604.5" y="949.02" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-head_left_to_fixture"><title>24 · head_left_to_fixture · deck</title>
+<rect x="390" y="663.02" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-head_baseplate"><title>23 · head_baseplate · deck</title>
+<rect x="708.34" y="945.5" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-head_baseplate_to_fixture"><title>22 · head_baseplate_to_fixture · deck</title>
+<rect x="396.16" y="659.5" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-right_pauldron"><title>21 · right_pauldron · deck</title>
+<rect x="754.1" y="945.5" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-left_pauldron"><title>20 · left_pauldron · deck</title>
+<rect x="564.9" y="945.5" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-right_arm"><title>19 · right_arm · deck</title>
+<rect x="787.044" y="945.366" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-right_arm_store"><title>18 · right_arm_store · deck</title>
+<rect x="733.334" y="664.005" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-left_arm"><title>17 · left_arm · deck</title>
+<rect x="531.956" y="945.366" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-cassette"><title>16 · cassette · deck</title>
+<rect x="738.815" y="666.932" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-backpack"><title>15 · backpack · deck</title>
+<rect x="718.9" y="1002.7" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-backpack_store"><title>14 · backpack_store · deck</title>
+<rect x="504.4" y="690.3" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-core"><title>13 · core · deck</title>
+<rect x="703.06" y="1007.1" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-core_store"><title>12 · core_store · deck</title>
+<rect x="488.56" y="672.7" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-chest"><title>11 · chest · deck</title>
+<rect x="659.5" y="887.86" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-chest_store"><title>10 · chest_store · deck</title>
+<rect x="445" y="601.86" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-right_spar"><title>9 · right_spar · deck</title>
+<rect x="734.3" y="748.27" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-right_fork"><title>8 · right_fork · deck</title>
+<rect x="683.7" y="743.54" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-right_shin"><title>7 · right_shin · deck</title>
+<rect x="734.3" y="659.445" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-right_foot"><title>6 · right_foot · deck</title>
+<rect x="730.78" y="523.1" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-spar"><title>5 · spar · deck</title>
+<rect x="755.2" y="748.27" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-fork"><title>4 · fork · deck</title>
+<rect x="613.3" y="692.5" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-shin"><title>3 · shin · deck</title>
+<rect x="633.1" y="659.445" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-foot"><title>2 · foot · deck</title>
+<rect x="636.62" y="523.1" width="33" height="33" fill="#2065a8" stroke="#2065a8" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="deck-pelvis"><title>1 · pelvis · deck</title>
+<rect x="659.5" y="996.32" width="33" height="33" fill="#a42e52" stroke="#a42e52" stroke-width="1.6" fill-opacity=".12"/>
+</g>
+<g class="route" id="board-head_crown"><title>31 · head_crown · board</title>
+<path d="M544.0 619.5l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-head_crown_to_fixture"><title>30 · head_crown_to_fixture · board</title>
+<path d="M566.0 663.5l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-head_top"><title>29 · head_top · board</title>
+<path d="M560.5 669.0l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-head_top_to_fixture"><title>28 · head_top_to_fixture · board</title>
+<path d="M511.0 575.5l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-head_right"><title>27 · head_right · board</title>
+<path d="M538.5 669.0l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-head_right_to_fixture"><title>26 · head_right_to_fixture · board</title>
+<path d="M428.5 801.0l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-head_left"><title>25 · head_left · board</title>
+<path d="M384.5 685.5l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-head_left_to_fixture"><title>24 · head_left_to_fixture · board</title>
+<path d="M395.5 581.0l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-head_baseplate"><title>23 · head_baseplate · board</title>
+<path d="M505.5 713.0l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-head_baseplate_to_fixture"><title>22 · head_baseplate_to_fixture · board</title>
+<path d="M368.0 696.5l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-right_pauldron"><title>21 · right_pauldron · board</title>
+<path d="M494.5 421.5l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-left_pauldron"><title>20 · left_pauldron · board</title>
+<path d="M373.5 421.5l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-right_arm"><title>19 · right_arm · board</title>
+<path d="M819.0 625.0l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-right_arm_store"><title>18 · right_arm_store · board</title>
+<path d="M758.5 289.5l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-left_arm"><title>17 · left_arm · board</title>
+<path d="M582.5 663.5l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-cassette"><title>16 · cassette · board</title>
+<path d="M599.0 344.5l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-backpack"><title>15 · backpack · board</title>
+<path d="M549.5 652.5l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-backpack_store"><title>14 · backpack_store · board</title>
+<path d="M269.0 1131.0l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-core"><title>13 · core · board</title>
+<path d="M472.5 575.5l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-core_store"><title>12 · core_store · board</title>
+<path d="M203.0 1120.0l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-chest"><title>11 · chest · board</title>
+<path d="M362.5 625.0l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-chest_store"><title>10 · chest_store · board</title>
+<path d="M153.5 982.5l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-right_spar"><title>9 · right_spar · board</title>
+<path d="M395.5 845.0l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-right_fork"><title>8 · right_fork · board</title>
+<path d="M225.0 867.0l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-right_shin"><title>7 · right_shin · board</title>
+<path d="M219.5 900.0l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-right_foot"><title>6 · right_foot · board</title>
+<path d="M247.0 707.5l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-spar"><title>5 · spar · board</title>
+<path d="M296.5 768.0l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-fork"><title>4 · fork · board</title>
+<path d="M192.0 768.0l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-shin"><title>3 · shin · board</title>
+<path d="M164.5 900.0l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-foot"><title>2 · foot · board</title>
+<path d="M225.0 471.0l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="board-pelvis"><title>1 · pelvis · board</title>
+<path d="M373.5 718.5l7 13h-14Z" stroke="white" stroke-width="1.3" fill="#007b70"/>
+</g>
+<g class="route" id="seat-head_crown"><title>31 · head_crown · seat</title>
+<path d="M676.0 955.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-head_crown_to_fixture"><title>30 · head_crown_to_fixture · seat</title>
+<path d="M461.5 669.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-head_top"><title>29 · head_top · seat</title>
+<path d="M676.0 955.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-head_top_to_fixture"><title>28 · head_top_to_fixture · seat</title>
+<path d="M461.5 669.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-head_right"><title>27 · head_right · seat</title>
+<path d="M676.0 955.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-head_right_to_fixture"><title>26 · head_right_to_fixture · seat</title>
+<path d="M461.5 669.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-head_left"><title>25 · head_left · seat</title>
+<path d="M676.0 955.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-head_left_to_fixture"><title>24 · head_left_to_fixture · seat</title>
+<path d="M461.5 669.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-head_baseplate"><title>23 · head_baseplate · seat</title>
+<path d="M676.0 955.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-head_baseplate_to_fixture"><title>22 · head_baseplate_to_fixture · seat</title>
+<path d="M461.5 669.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-right_pauldron"><title>21 · right_pauldron · seat</title>
+<path d="M724.62 955.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-left_pauldron"><title>20 · left_pauldron · seat</title>
+<path d="M627.38 955.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-right_arm"><title>19 · right_arm · seat</title>
+<path d="M724.4 955.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-right_arm_store"><title>18 · right_arm_store · seat</title>
+<path d="M700.2 600.8l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-left_arm"><title>17 · left_arm · seat</title>
+<path d="M627.6 955.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-cassette"><title>16 · cassette · seat</title>
+<path d="M700.2 600.8l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-backpack"><title>15 · backpack · seat</title>
+<path d="M676.0 981.4000000000001l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-backpack_store"><title>14 · backpack_store · seat</title>
+<path d="M461.5 669.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-core"><title>13 · core · seat</title>
+<path d="M676.0 1003.4000000000001l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-core_store"><title>12 · core_store · seat</title>
+<path d="M461.5 669.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-chest"><title>11 · chest · seat</title>
+<path d="M676.0 955.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-chest_store"><title>10 · chest_store · seat</title>
+<path d="M461.5 669.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-right_spar"><title>9 · right_spar · seat</title>
+<path d="M700.2 720.48l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-right_fork"><title>8 · right_fork · seat</title>
+<path d="M700.2 702.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-right_shin"><title>7 · right_shin · seat</title>
+<path d="M700.2 620.49l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-right_foot"><title>6 · right_foot · seat</title>
+<path d="M700.2 521.6l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-spar"><title>5 · spar · seat</title>
+<path d="M700.2 720.48l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-fork"><title>4 · fork · seat</title>
+<path d="M700.2 702.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-shin"><title>3 · shin · seat</title>
+<path d="M700.2 620.49l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-foot"><title>2 · foot · seat</title>
+<path d="M700.2 521.6l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="seat-pelvis"><title>1 · pelvis · seat</title>
+<path d="M676.0 955.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+</g>
+<g class="route" id="pickup-head_crown"><title>31 · head_crown · pickup</title>
+<circle cx="461.5" cy="676" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-head_crown_to_fixture"><title>30 · head_crown_to_fixture · pickup</title>
+<circle cx="503.3" cy="766.2" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-head_top"><title>29 · head_top · pickup</title>
+<circle cx="461.5" cy="676" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-head_top_to_fixture"><title>28 · head_top_to_fixture · pickup</title>
+<circle cx="503.3" cy="623.2" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-head_right"><title>27 · head_right · pickup</title>
+<circle cx="461.5" cy="676" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-head_right_to_fixture"><title>26 · head_right_to_fixture · pickup</title>
+<circle cx="407.6" cy="766.2" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-head_left"><title>25 · head_left · pickup</title>
+<circle cx="461.5" cy="676" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-head_left_to_fixture"><title>24 · head_left_to_fixture · pickup</title>
+<circle cx="420.8" cy="623.2" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-head_baseplate"><title>23 · head_baseplate · pickup</title>
+<circle cx="461.5" cy="676" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-head_baseplate_to_fixture"><title>22 · head_baseplate_to_fixture · pickup</title>
+<circle cx="410.9" cy="733.2" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-right_pauldron"><title>21 · right_pauldron · pickup</title>
+<circle cx="482.4" cy="390" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-left_pauldron"><title>20 · left_pauldron · pickup</title>
+<circle cx="385.6" cy="390" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-right_arm"><title>19 · right_arm · pickup</title>
+<circle cx="700.2" cy="607.8" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-right_arm_store"><title>18 · right_arm_store · pickup</title>
+<circle cx="852" cy="251.4" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-left_arm"><title>17 · left_arm · pickup</title>
+<circle cx="700.2" cy="607.8" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-cassette"><title>16 · cassette · pickup</title>
+<circle cx="700.2" cy="251.4" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-backpack"><title>15 · backpack · pickup</title>
+<circle cx="461.5" cy="676" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-backpack_store"><title>14 · backpack_store · pickup</title>
+<circle cx="236" cy="1160" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-core"><title>13 · core · pickup</title>
+<circle cx="461.5" cy="676" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-core_store"><title>12 · core_store · pickup</title>
+<circle cx="236" cy="1078.6" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-chest"><title>11 · chest · pickup</title>
+<circle cx="461.5" cy="676" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-chest_store"><title>10 · chest_store · pickup</title>
+<circle cx="236" cy="995" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-right_spar"><title>9 · right_spar · pickup</title>
+<circle cx="324" cy="812.4" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-right_fork"><title>8 · right_fork · pickup</title>
+<circle cx="258" cy="812.4" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-right_shin"><title>7 · right_shin · pickup</title>
+<circle cx="192" cy="812.4" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-right_foot"><title>6 · right_foot · pickup</title>
+<circle cx="236" cy="660.6" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-spar"><title>5 · spar · pickup</title>
+<circle cx="291" cy="797" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-fork"><title>4 · fork · pickup</title>
+<circle cx="225" cy="797" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-shin"><title>3 · shin · pickup</title>
+<circle cx="159" cy="797" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-foot"><title>2 · foot · pickup</title>
+<circle cx="236" cy="550.6" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<g class="route" id="pickup-pelvis"><title>1 · pelvis · pickup</title>
+<circle cx="461.5" cy="676" r="5.5" fill="#2065a8" stroke="white" stroke-width="1.4"/>
+</g>
+<path d="M676 962 L808 1050" stroke="#496573" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<rect x="735" y="1039" width="146" height="22" fill="white" stroke="#d9e3e6" stroke-width="1" rx="4"/>
+<text x="808" y="1054" font-size="12" font-weight="650" fill="#16344a" text-anchor="middle">01 · 11 · 13 · 15</text>
+<path d="M676 962 L808 1076.4" stroke="#496573" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<rect x="735" y="1065.4" width="146" height="22" fill="white" stroke="#d9e3e6" stroke-width="1" rx="4"/>
+<text x="808" y="1080.4" font-size="12" font-weight="650" fill="#16344a" text-anchor="middle">17 · 19–21 · 23–31*</text>
+<path d="M700.2 528.6 L786 500" stroke="#496573" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<rect x="713" y="489" width="146" height="22" fill="white" stroke="#d9e3e6" stroke-width="1" rx="4"/>
+<text x="786" y="504" font-size="12" font-weight="650" fill="#16344a" text-anchor="middle">02 · 06</text>
+<path d="M700.2 709 L874 720" stroke="#496573" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<rect x="801" y="709" width="146" height="22" fill="white" stroke="#d9e3e6" stroke-width="1" rx="4"/>
+<text x="874" y="724" font-size="12" font-weight="650" fill="#16344a" text-anchor="middle">03–05 · 07–09</text>
+<path d="M700.2 607.8 L830 596.8" stroke="#496573" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<rect x="757" y="585.8" width="146" height="22" fill="white" stroke="#d9e3e6" stroke-width="1" rx="4"/>
+<text x="830" y="600.8" font-size="12" font-weight="650" fill="#16344a" text-anchor="middle">16 · 18</text>
+<path d="M461.5 676 L434 478" stroke="#496573" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<rect x="361" y="467" width="146" height="22" fill="white" stroke="#d9e3e6" stroke-width="1" rx="4"/>
+<text x="434" y="482" font-size="12" font-weight="650" fill="#16344a" text-anchor="middle">10 · 12 · 14 · 22–30*</text>
+<path d="M148 440.6 L258 440.6" stroke="#16344a" stroke-width="3" fill="none" />
+<path d="M148 435.6 L148 445.6" stroke="#16344a" stroke-width="2" fill="none" />
+<path d="M258 435.6 L258 445.6" stroke="#16344a" stroke-width="2" fill="none" />
+<text x="203" y="430.6" font-size="14" font-weight="620" fill="#16344a" text-anchor="middle">5 m</text>
+<text x="82" y="1283" font-size="16" font-weight="450" fill="#16344a" text-anchor="start">* Head transfers alternate between the bay (even) and the robot (odd).</text>
+<text x="82" y="1310" font-size="16" font-weight="450" fill="#496573" text-anchor="start">Shared positions overlap. The insets separate landings by destination.</text>
+<path d="M1014 172 L1514 172" stroke="#16344a" stroke-width="1.6" fill="none" />
+<text x="1014" y="207" font-size="23" font-weight="680" fill="#16344a" text-anchor="start">01    Hip bearings</text>
+<text x="1014" y="233" font-size="15" font-weight="450" fill="#496573" text-anchor="start">View from +Z   /   Eye Y 14.05   /   Floor Y 12.40</text>
+<rect x="1183.49" y="433.5" width="34.92" height="313.31" fill="#d5dfe2" stroke="none" stroke-width="1" />
+<rect x="1309.59" y="433.5" width="34.92" height="313.31" fill="#d5dfe2" stroke="none" stroke-width="1" />
+<rect x="1069.03" y="306.43" width="389.94" height="157.14" fill="#dbe9f3" stroke="#16344a" stroke-width="1.6" />
+<text x="1264" y="352" font-size="16" font-weight="650" fill="#16344a" text-anchor="middle">Hip assembly   ·   4.02 × 1.62</text>
+<path d="M1264 378l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+<path d="M1264 394.7 L1264 609.07" stroke="#a42e52" stroke-width="2" fill="none" stroke-dasharray="5 4"/>
+<rect x="1191.25" y="536.32" width="145.5" height="145.5" fill="#f8e1ea" stroke="#a42e52" stroke-width="2" />
+<path d="M1264 609.07 L1200.95 534.38" stroke="#007b70" stroke-width="1.6" fill="none" />
+<circle cx="1200.95" cy="534.38" r="6.5" fill="#f4b53d" stroke="#16344a" stroke-width="1.5"/>
+<path d="M1264 609.07 L1327.05 534.38" stroke="#007b70" stroke-width="1.6" fill="none" />
+<circle cx="1327.05" cy="534.38" r="6.5" fill="#f4b53d" stroke="#16344a" stroke-width="1.5"/>
+<circle cx="1264" cy="609.07" r="5.5" fill="#a42e52" stroke="white" stroke-width="1.4"/>
+<text x="1264" y="545" font-size="15" font-weight="630" fill="#16344a" text-anchor="middle">Rider</text>
+<path d="M1223.26 681.82 L1304.74 681.82" stroke="#007b70" stroke-width="5" fill="none" />
+<text x="1264" y="616" font-size="14" font-weight="680" fill="#007b70" text-anchor="middle">Gate</text>
+<text x="1014" y="490" font-size="15" font-weight="450" fill="#496573" text-anchor="start">Lamp pair</text>
+<path d="M1100 485 L1194.16 534.38" stroke="#496573" stroke-width="1" fill="none" />
+<text x="1390" y="421" font-size="17" font-weight="700" fill="#a42e52" text-anchor="start">2.31 m</text>
+<text x="1390" y="442" font-size="14" font-weight="450" fill="#496573" text-anchor="start">from mast</text>
+<path d="M1014 659 L1514 659" stroke="#16344a" stroke-width="1.6" fill="none" />
+<text x="1014" y="694" font-size="23" font-weight="680" fill="#16344a" text-anchor="start">Landing footprints</text>
+<text x="1014" y="720" font-size="15" font-weight="450" fill="#496573" text-anchor="start">Same scale in both plans below. Dots mark deck centres.</text>
+<rect x="1014" y="748" width="500" height="220" fill="white" stroke="#d9e3e6" stroke-width="1" />
+<path d="M1024 750 L1024 966" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1054 750 L1054 966" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1084 750 L1084 966" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1114 750 L1114 966" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1144 750 L1144 966" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1174 750 L1174 966" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1204 750 L1204 966" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1234 750 L1234 966" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1264 750 L1264 966" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1294 750 L1294 966" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1324 750 L1324 966" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1354 750 L1354 966" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1384 750 L1384 966" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1414 750 L1414 966" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1444 750 L1444 966" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1474 750 L1474 966" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1504 750 L1504 966" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1015 768 L1513 768" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1015 798 L1513 798" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1015 828 L1513 828" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1015 858 L1513 858" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1015 888 L1513 888" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1015 918 L1513 918" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1015 948 L1513 948" stroke="#e4ecee" stroke-width="1" fill="none" />
+<rect x="1241.5" y="904.8" width="45" height="45" fill="#a42e52" stroke="#a42e52" stroke-width="1.4" fill-opacity=".07"/>
+<circle cx="1264" cy="927.3" r="3" fill="#a42e52" stroke="#a42e52" stroke-width="1"/>
+<rect x="1241.5" y="756.9" width="45" height="45" fill="#2065a8" stroke="#2065a8" stroke-width="1.4" fill-opacity=".07"/>
+<circle cx="1264" cy="779.4" r="3" fill="#2065a8" stroke="#2065a8" stroke-width="1"/>
+<rect x="1300.9" y="919.5" width="45" height="45" fill="#2065a8" stroke="#2065a8" stroke-width="1.4" fill-opacity=".07"/>
+<circle cx="1323.4" cy="942" r="3" fill="#2065a8" stroke="#2065a8" stroke-width="1"/>
+<rect x="1322.5" y="913.5" width="45" height="45" fill="#2065a8" stroke="#2065a8" stroke-width="1.4" fill-opacity=".07"/>
+<circle cx="1345" cy="936" r="3" fill="#2065a8" stroke="#2065a8" stroke-width="1"/>
+<rect x="1067.58" y="835.318" width="45" height="45" fill="#2065a8" stroke="#2065a8" stroke-width="1.4" fill-opacity=".07"/>
+<circle cx="1090.08" cy="857.818" r="3" fill="#2065a8" stroke="#2065a8" stroke-width="1"/>
+<rect x="1415.42" y="835.318" width="45" height="45" fill="#2065a8" stroke="#2065a8" stroke-width="1.4" fill-opacity=".07"/>
+<circle cx="1437.92" cy="857.818" r="3" fill="#2065a8" stroke="#2065a8" stroke-width="1"/>
+<rect x="1112.5" y="835.5" width="45" height="45" fill="#2065a8" stroke="#2065a8" stroke-width="1.4" fill-opacity=".07"/>
+<circle cx="1135" cy="858" r="3" fill="#2065a8" stroke="#2065a8" stroke-width="1"/>
+<rect x="1370.5" y="835.5" width="45" height="45" fill="#2065a8" stroke="#2065a8" stroke-width="1.4" fill-opacity=".07"/>
+<circle cx="1393" cy="858" r="3" fill="#2065a8" stroke="#2065a8" stroke-width="1"/>
+<rect x="1308.1" y="835.5" width="45" height="45" fill="#2065a8" stroke="#2065a8" stroke-width="1.4" fill-opacity=".07"/>
+<circle cx="1330.6" cy="858" r="3" fill="#2065a8" stroke="#2065a8" stroke-width="1"/>
+<rect x="1166.5" y="840.3" width="45" height="45" fill="#2065a8" stroke="#2065a8" stroke-width="1.4" fill-opacity=".07"/>
+<circle cx="1189" cy="862.8" r="3" fill="#2065a8" stroke="#2065a8" stroke-width="1"/>
+<rect x="1316.5" y="840.3" width="45" height="45" fill="#2065a8" stroke="#2065a8" stroke-width="1.4" fill-opacity=".07"/>
+<circle cx="1339" cy="862.8" r="3" fill="#2065a8" stroke="#2065a8" stroke-width="1"/>
+<rect x="1314.1" y="838.5" width="45" height="45" fill="#2065a8" stroke="#2065a8" stroke-width="1.4" fill-opacity=".07"/>
+<circle cx="1336.6" cy="861" r="3" fill="#2065a8" stroke="#2065a8" stroke-width="1"/>
+<rect x="1325.5" y="806.1" width="45" height="45" fill="#2065a8" stroke="#2065a8" stroke-width="1.4" fill-opacity=".07"/>
+<circle cx="1348" cy="828.6" r="3" fill="#2065a8" stroke="#2065a8" stroke-width="1"/>
+<path d="M1264.0 851.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+<path d="M1264.0 851.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+<path d="M1264.0 917.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+<path d="M1264.0 887.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+<path d="M1198.0 851.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+<path d="M1330.0 851.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+<path d="M1197.7 851.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+<path d="M1330.3 851.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+<path d="M1264.0 851.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+<path d="M1264.0 851.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+<path d="M1264.0 851.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+<path d="M1264.0 851.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+<path d="M1264.0 851.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+<rect x="1014" y="1051" width="500" height="220" fill="white" stroke="#d9e3e6" stroke-width="1" />
+<path d="M1024 1053 L1024 1269" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1054 1053 L1054 1269" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1084 1053 L1084 1269" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1114 1053 L1114 1269" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1144 1053 L1144 1269" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1174 1053 L1174 1269" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1204 1053 L1204 1269" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1234 1053 L1234 1269" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1264 1053 L1264 1269" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1294 1053 L1294 1269" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1324 1053 L1324 1269" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1354 1053 L1354 1269" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1384 1053 L1384 1269" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1414 1053 L1414 1269" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1444 1053 L1444 1269" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1474 1053 L1474 1269" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1504 1053 L1504 1269" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1015 1071 L1513 1071" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1015 1101 L1513 1101" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1015 1131 L1513 1131" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1015 1161 L1513 1161" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1015 1191 L1513 1191" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1015 1221 L1513 1221" stroke="#e4ecee" stroke-width="1" fill="none" />
+<path d="M1015 1251 L1513 1251" stroke="#e4ecee" stroke-width="1" fill="none" />
+<rect x="1241.5" y="1077.9" width="45" height="45" fill="#2065a8" stroke="#2065a8" stroke-width="1.4" fill-opacity=".07"/>
+<circle cx="1264" cy="1100.4" r="3" fill="#2065a8" stroke="#2065a8" stroke-width="1"/>
+<rect x="1300.9" y="1174.5" width="45" height="45" fill="#2065a8" stroke="#2065a8" stroke-width="1.4" fill-opacity=".07"/>
+<circle cx="1323.4" cy="1197" r="3" fill="#2065a8" stroke="#2065a8" stroke-width="1"/>
+<rect x="1322.5" y="1198.5" width="45" height="45" fill="#2065a8" stroke="#2065a8" stroke-width="1.4" fill-opacity=".07"/>
+<circle cx="1345" cy="1221" r="3" fill="#2065a8" stroke="#2065a8" stroke-width="1"/>
+<rect x="1174.9" y="1156.5" width="45" height="45" fill="#2065a8" stroke="#2065a8" stroke-width="1.4" fill-opacity=".07"/>
+<circle cx="1197.4" cy="1179" r="3" fill="#2065a8" stroke="#2065a8" stroke-width="1"/>
+<rect x="1166.5" y="1161.3" width="45" height="45" fill="#2065a8" stroke="#2065a8" stroke-width="1.4" fill-opacity=".07"/>
+<circle cx="1189" cy="1183.8" r="3" fill="#2065a8" stroke="#2065a8" stroke-width="1"/>
+<rect x="1316.5" y="1161.3" width="45" height="45" fill="#2065a8" stroke="#2065a8" stroke-width="1.4" fill-opacity=".07"/>
+<circle cx="1339" cy="1183.8" r="3" fill="#2065a8" stroke="#2065a8" stroke-width="1"/>
+<rect x="1314.1" y="1159.5" width="45" height="45" fill="#2065a8" stroke="#2065a8" stroke-width="1.4" fill-opacity=".07"/>
+<circle cx="1336.6" cy="1182" r="3" fill="#2065a8" stroke="#2065a8" stroke-width="1"/>
+<rect x="1325.5" y="1127.1" width="45" height="45" fill="#2065a8" stroke="#2065a8" stroke-width="1.4" fill-opacity=".07"/>
+<circle cx="1348" cy="1149.6" r="3" fill="#2065a8" stroke="#2065a8" stroke-width="1"/>
+<path d="M1264.0 1172.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+<path d="M1264.0 1172.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+<path d="M1264.0 1172.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+<path d="M1264.0 1172.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+<path d="M1264.0 1172.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+<path d="M1264.0 1172.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+<path d="M1264.0 1172.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+<path d="M1264.0 1172.0l7 7-7 7-7-7Z" stroke="#aa4908" stroke-width="2" fill="#fff6d9"/>
+<text x="1014" y="995" font-size="16" font-weight="650" fill="#16344a" text-anchor="start">Robot   /   Hip, torso, arms and head</text>
+<text x="1014" y="1299" font-size="16" font-weight="650" fill="#16344a" text-anchor="start">Heavy Module Bay   /   Shared fixture</text>
+</svg>

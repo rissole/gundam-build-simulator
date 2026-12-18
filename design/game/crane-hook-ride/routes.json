@@ -1,0 +1,3251 @@
+{
+  "pelvis": {
+    "index": 1,
+    "stage": "pelvis",
+    "source": {
+      "id": "bulky_fixture",
+      "datum": [3.25, 1.2, 13.0],
+      "mast_at_bar": [3.25, 4.0, 13.0],
+      "deck": [3.25, 3.0, 15.31],
+      "eye": [3.25, 4.65, 15.31],
+      "load_bounds": [1.24, 0.49, 12.19, 5.26, 3.42, 13.81]
+    },
+    "receiver": {
+      "id": "pelvis_gantry",
+      "datum": [13.0, 10.6, 26.0],
+      "mast_at_bar": [13.0, 13.4, 26.0],
+      "deck": [13.0, 12.4, 28.31],
+      "eye": [13.0, 14.05, 28.31],
+      "load_bounds": [10.99, 9.89, 25.19, 15.01, 12.82, 26.81]
+    },
+    "upper_open": true,
+    "lower_open": false,
+    "side": "+Z",
+    "post_from_deck": [0.65, 0, -0.7],
+    "offset": 2.31,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [0.0, -1, 2.31],
+    "max_load_extent_on_side": 0.81,
+    "cable_contacts": [
+      [2.1, 1.95, 12.3],
+      [2.1, 1.95, 13.7],
+      [4.4, 1.95, 12.3],
+      [4.4, 1.95, 13.7]
+    ],
+    "lifting_points": [
+      [2.1, 1.95, 12.3],
+      [2.1, 1.95, 13.7],
+      [4.4, 1.95, 12.3],
+      [4.4, 1.95, 13.7]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [3.25, 4.0, 13.0],
+      "radius": 0.85,
+      "y": [4.95, 5.7]
+    },
+    "landing_capture": {
+      "waypoint": 3,
+      "mast_at_bar": [13.0, 13.6, 26.0],
+      "radius": 0.65,
+      "y": [13.6, 14.45]
+    },
+    "lamps": [
+      [12.35, 11.05, 27.54],
+      [13.65, 11.05, 27.54]
+    ],
+    "boarding": {
+      "deck": [-0.75, 0.06, 15.25],
+      "gate": "+Z",
+      "mast": [-0.75, 1.06, 12.94],
+      "step": [-0.75, 0, 16.75]
+    },
+    "get_off": {
+      "deck": [13.0, 0.06, 22.25],
+      "gate": "+Z",
+      "mast": [13.0, 1.06, 19.94],
+      "step": [13.0, 0, 23.75]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [3.25, 13.6, 13.0],
+      [13.0, 13.6, 13.0],
+      [13.0, 13.6, 26.0]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 3.51,
+        "hits": {}
+      },
+      "-X": {
+        "offset": 3.51,
+        "hits": {}
+      },
+      "+Z": {
+        "offset": 2.31,
+        "hits": {}
+      },
+      "-Z": {
+        "offset": 2.31,
+        "hits": {}
+      }
+    },
+    "notes": "Rear view of both bearings",
+    "gantry_deck_y": [8.4, 20.6]
+  },
+  "foot": {
+    "index": 2,
+    "stage": "left_leg_build",
+    "source": {
+      "id": "foot_store",
+      "datum": [-7.0, 2.0, 7.3],
+      "mast_at_bar": [-7.0, 3.14, 7.8],
+      "deck": [-9.14, 2.14, 7.8],
+      "eye": [-9.14, 3.79, 7.8],
+      "load_bounds": [-7.64, 1.2, 5.81, -6.38, 2.67, 8.77]
+    },
+    "receiver": {
+      "id": "foot_carrier",
+      "datum": [14.1, 2.0, 6.3],
+      "mast_at_bar": [14.1, 3.14, 6.8],
+      "deck": [11.96, 2.14, 6.8],
+      "eye": [11.96, 3.79, 6.8],
+      "load_bounds": [13.46, 1.2, 4.81, 14.72, 2.67, 7.77]
+    },
+    "upper_open": true,
+    "lower_open": false,
+    "side": "-X",
+    "post_from_deck": [0.7, 0, -0.65],
+    "offset": 2.14,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [-2.14, -1, 0.0],
+    "max_load_extent_on_side": 0.64,
+    "cable_contacts": [
+      [-7.5, 1.64, 7.1],
+      [-6.5, 1.64, 7.1],
+      [-7.5, 1.64, 8.5],
+      [-6.5, 1.64, 8.5]
+    ],
+    "lifting_points": [
+      [-7.5, 1.64, 7.1],
+      [-6.5, 1.64, 7.1],
+      [-7.5, 1.64, 8.5],
+      [-6.5, 1.64, 8.5]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [-7.0, 3.14, 7.8],
+      "radius": 0.85,
+      "y": [4.09, 4.84]
+    },
+    "landing_capture": {
+      "waypoint": 3,
+      "mast_at_bar": [14.1, 6.94, 6.8],
+      "radius": 0.85,
+      "y": [6.94, 7.79]
+    },
+    "lamps": [
+      [13.27, 1.25, 7.02],
+      [13.27, 1.25, 7.86]
+    ],
+    "boarding": {
+      "deck": [-7.5, 0.06, 4.0],
+      "gate": "-X",
+      "mast": [-5.36, 1.06, 4.0],
+      "step": [-9.0, 0, 4.0]
+    },
+    "get_off": {
+      "deck": [12.5, 0.06, 3.75],
+      "gate": "-X",
+      "mast": [14.64, 1.06, 3.75],
+      "step": [11.0, 0, 3.75]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [-7.0, 6.94, 7.8],
+      [-7.0, 6.94, 6.8],
+      [14.1, 6.94, 6.8]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 2.12,
+        "hits": {
+          "pick": {
+            "part": "cage",
+            "obstacle": "FixtureControls",
+            "waypoint": [0.0, 1.0],
+            "world_bounds": [-4.49, 1.47, 6.62, -4.37, 1.95, 7.98]
+          }
+        }
+      },
+      "-X": {
+        "offset": 2.14,
+        "hits": {}
+      },
+      "+Z": {
+        "offset": 2.47,
+        "hits": {}
+      },
+      "-Z": {
+        "offset": 3.49,
+        "hits": {}
+      }
+    },
+    "notes": "Avoid fixture controls"
+  },
+  "shin": {
+    "index": 3,
+    "stage": "left_leg_build",
+    "source": {
+      "id": "leg_shin_rack",
+      "datum": [-10.5, 1.85, 18.5],
+      "mast_at_bar": [-10.5, 2.65, 20.7025],
+      "deck": [-12.8, 1.65, 20.7025],
+      "eye": [-12.8, 3.3, 20.7025],
+      "load_bounds": [-11.3, 1.225, 18.485, -9.7, 2.38, 22.485]
+    },
+    "receiver": {
+      "id": "left_leg",
+      "datum": [14.1, 1.85, 10.795],
+      "mast_at_bar": [14.1, 2.73, 12.9975],
+      "deck": [11.8, 1.73, 12.9975],
+      "eye": [11.8, 3.38, 12.9975],
+      "load_bounds": [13.3, 1.225, 10.78, 14.9, 2.38, 14.78]
+    },
+    "upper_open": true,
+    "lower_open": false,
+    "side": "-X",
+    "post_from_deck": [0.7, 0, -0.65],
+    "offset": 2.3,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [-2.3, -1, 0.0],
+    "max_load_extent_on_side": 0.8,
+    "cable_contacts": [
+      [-10.5, 1.95, 19.2],
+      [-10.5, 2.13, 22.205]
+    ],
+    "lifting_points": [
+      [-10.5, 1.95, 19.2],
+      [-10.5, 2.13, 22.205]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [-10.5, 2.65, 20.7025],
+      "radius": 0.6,
+      "y": [3.6, 4.35],
+      "x_min": -10.62
+    },
+    "landing_capture": {
+      "waypoint": 2,
+      "mast_at_bar": [14.1, 6.88, 13.1975],
+      "radius": 0.65,
+      "y": [6.88, 7.73]
+    },
+    "lamps": [
+      [13.1, 2.01, 12.42],
+      [13.1, 2.01, 13.01]
+    ],
+    "boarding": {
+      "deck": [-10.25, 0.06, 23.5],
+      "gate": "-X",
+      "mast": [-7.95, 1.06, 23.5],
+      "step": [-11.75, 0, 23.5]
+    },
+    "get_off": {
+      "deck": [10.25, 0.06, 13.0],
+      "gate": "-X",
+      "mast": [12.55, 1.06, 13.0],
+      "step": [8.75, 0, 13.0]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [-10.5, 6.88, 20.7025],
+      [14.1, 6.88, 13.1975]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 2.3,
+        "hits": {
+          "pick": {
+            "part": "cage",
+            "obstacle": "CraneRack_right_shinCollision",
+            "waypoint": [0.0, 0.001],
+            "world_bounds": [-9.1, 0.0, 19.79, -8.9, 1.75, 20.01]
+          }
+        }
+      },
+      "-X": {
+        "offset": 2.3,
+        "hits": {}
+      },
+      "+Z": {
+        "offset": 3.29,
+        "hits": {
+          "land": {
+            "part": "cage",
+            "obstacle": "CradleContact_1_-1",
+            "waypoint": [2.0, 3.0],
+            "world_bounds": [13.22, 1.75, 15.38, 13.3, 1.95, 15.62]
+          }
+        }
+      },
+      "-Z": {
+        "offset": 3.72,
+        "hits": {
+          "land": {
+            "part": "cage",
+            "obstacle": "BolsterPad_-1",
+            "waypoint": [2.0, 3.0],
+            "world_bounds": [13.84, 1.09, 9.33, 14.02, 1.75, 9.4]
+          }
+        }
+      }
+    },
+    "notes": "Outside the rack pair"
+  },
+  "fork": {
+    "index": 4,
+    "stage": "left_leg_build",
+    "source": {
+      "id": "leg_fork_rack",
+      "datum": [-7.5, 1.85, 18.5],
+      "mast_at_bar": [-7.5, 2.65, 18.5],
+      "deck": [-10.7, 2.05, 18.5],
+      "eye": [-10.7, 3.7, 18.5],
+      "load_bounds": [-8.21, 1.51, 18.16, -6.79, 2.38, 19.32]
+    },
+    "receiver": {
+      "id": "left_leg",
+      "datum": [14.1, 1.85, 14.5],
+      "mast_at_bar": [14.1, 2.73, 14.5],
+      "deck": [10.9, 2.13, 14.5],
+      "eye": [10.9, 3.78, 14.5],
+      "load_bounds": [13.39, 1.51, 14.16, 14.81, 2.38, 15.32]
+    },
+    "upper_open": true,
+    "lower_open": false,
+    "side": "-X",
+    "post_from_deck": [0.7, 0, -0.65],
+    "offset": 3.2,
+    "floor_from_bar": -0.6,
+    "deck_from_mast_at_bar": [-3.2, -0.6, 0.0],
+    "max_load_extent_on_side": 0.71,
+    "cable_contacts": [
+      [-7.93, 2.19, 18.5],
+      [-7.07, 2.19, 18.5]
+    ],
+    "lifting_points": [
+      [-7.93, 2.19, 18.5],
+      [-7.07, 2.19, 18.5]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [-7.5, 2.65, 18.5],
+      "radius": 0.6,
+      "y": [3.6, 4.35]
+    },
+    "landing_capture": {
+      "waypoint": 2,
+      "mast_at_bar": [14.1, 6.88, 14.7],
+      "radius": 0.65,
+      "y": [6.88, 7.73]
+    },
+    "lamps": [
+      [13.1, 2.04, 15.24],
+      [13.1, 2.04, 15.79]
+    ],
+    "boarding": {
+      "deck": [-9.0, 0.06, 17.5],
+      "gate": "-X",
+      "mast": [-5.8, 0.66, 17.5],
+      "step": [-10.5, 0, 17.5]
+    },
+    "get_off": {
+      "deck": [12.0, 0.06, 16.25],
+      "gate": "-X",
+      "mast": [15.2, 0.66, 16.25],
+      "step": [10.5, 0, 16.25]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [-7.5, 6.88, 18.5],
+      [14.1, 6.88, 14.7]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 2.21,
+        "hits": {
+          "pick": {
+            "part": "cage",
+            "obstacle": "CraneRack_sparCollision",
+            "waypoint": [0.0, 0.001],
+            "world_bounds": [-4.6, 0.0, 18.99, -4.4, 1.75, 19.21]
+          }
+        }
+      },
+      "-X": {
+        "offset": 2.21,
+        "hits": {
+          "pick": {
+            "part": "cage",
+            "obstacle": "CraneRack_shinCollision",
+            "waypoint": [0.0, 0.001],
+            "world_bounds": [-10.6, 0.0, 19.09, -10.4, 1.75, 19.31]
+          }
+        }
+      },
+      "+Z": {
+        "offset": 2.32,
+        "hits": {
+          "pick": {
+            "part": "cage",
+            "obstacle": "CraneLoad_R-LG-100__001",
+            "waypoint": [0.0, 0.001],
+            "world_bounds": [-9.8, 1.75, 20.485, -8.2, 1.95, 20.725]
+          }
+        }
+      },
+      "-Z": {
+        "offset": 1.84,
+        "hits": {
+          "land": {
+            "part": "cage",
+            "obstacle": "CradleContact_0_-1",
+            "waypoint": [2.0, 3.0],
+            "world_bounds": [13.22, 1.75, 12.08, 13.3, 1.95, 12.32]
+          }
+        }
+      }
+    },
+    "notes": "Raise 0.40 and extend 0.99"
+  },
+  "spar": {
+    "index": 5,
+    "stage": "left_leg_build",
+    "source": {
+      "id": "leg_spar_rack",
+      "datum": [-4.5, 1.85, 18.5],
+      "mast_at_bar": [-4.5, 2.65, 20.195],
+      "deck": [-1.25, 1.65, 20.195],
+      "eye": [-1.25, 3.3, 20.195],
+      "load_bounds": [-5.3, 1.28936, 18.48, -3.7, 2.3, 22.21]
+    },
+    "receiver": {
+      "id": "left_leg",
+      "datum": [14.1, 1.85, 15.34],
+      "mast_at_bar": [14.1, 2.73, 17.035],
+      "deck": [17.35, 1.73, 17.035],
+      "eye": [17.35, 3.38, 17.035],
+      "load_bounds": [13.3, 1.28936, 15.32, 14.9, 2.3, 19.05]
+    },
+    "upper_open": true,
+    "lower_open": false,
+    "side": "+X",
+    "post_from_deck": [-0.7, 0, 0.65],
+    "offset": 3.25,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [3.25, -1, 0.0],
+    "max_load_extent_on_side": 0.8,
+    "cable_contacts": [
+      [-4.5, 1.95, 19.15],
+      [-4.5, 2.0, 21.24]
+    ],
+    "lifting_points": [
+      [-4.5, 1.95, 19.15],
+      [-4.5, 2.0, 21.24]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [-4.5, 2.65, 20.195],
+      "radius": 0.6,
+      "y": [3.6, 4.35]
+    },
+    "landing_capture": {
+      "waypoint": 2,
+      "mast_at_bar": [14.1, 6.88, 17.235],
+      "radius": 0.65,
+      "y": [6.88, 7.73]
+    },
+    "lamps": [
+      [15.1, 2.03, 15.29],
+      [15.1, 2.03, 15.96]
+    ],
+    "boarding": {
+      "deck": [-4.25, 0.06, 17.5],
+      "gate": "+X",
+      "mast": [-7.5, 1.06, 17.5],
+      "step": [-2.75, 0, 17.5]
+    },
+    "get_off": {
+      "deck": [15.5, 0.06, 19.5],
+      "gate": "+X",
+      "mast": [12.25, 1.06, 19.5],
+      "step": [17.0, 0, 19.5]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [-4.5, 6.88, 20.195],
+      [14.1, 6.88, 17.235]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 2.3,
+        "hits": {
+          "pick": {
+            "part": "cage",
+            "obstacle": "CraneRack_right_sparCollision",
+            "waypoint": [0.0, 0.001],
+            "world_bounds": [-3.1, 0.0, 19.69, -2.9, 1.75, 19.91]
+          }
+        }
+      },
+      "-X": {
+        "offset": 2.3,
+        "hits": {
+          "pick": {
+            "part": "cage",
+            "obstacle": "CraneRack_right_forkCollision2",
+            "waypoint": [0.0, 0.001],
+            "world_bounds": [-6.53, 0.0, 19.55, -6.33, 1.72, 19.77]
+          }
+        }
+      },
+      "+Z": {
+        "offset": 3.52,
+        "hits": {
+          "travel": {
+            "part": "cage",
+            "obstacle": "FloorAnchoredLiftGuides",
+            "waypoint": [1.0, 2.0],
+            "world_bounds": [0.45, 0.0, 22.52, 0.55, 20.2, 22.68]
+          }
+        }
+      },
+      "-Z": {
+        "offset": 3.22,
+        "hits": {
+          "land": {
+            "part": "cage",
+            "obstacle": "left_leg_knee_outboard/",
+            "waypoint": [2.0, 3.0],
+            "world_bounds": [13.39, 2.32, 13.78, 13.45, 2.38, 15.08]
+          }
+        }
+      }
+    },
+    "notes": "Extend 0.95 past stock"
+  },
+  "right_foot": {
+    "index": 6,
+    "stage": "right_leg_build",
+    "source": {
+      "id": "right_foot_store",
+      "datum": [-7.0, 2.0, 12.3],
+      "mast_at_bar": [-7.0, 3.14, 12.8],
+      "deck": [-4.86, 2.14, 12.8],
+      "eye": [-4.86, 3.79, 12.8],
+      "load_bounds": [-7.62, 1.2, 10.81, -6.36, 2.67, 13.77]
+    },
+    "receiver": {
+      "id": "foot_carrier",
+      "datum": [14.1, 2.0, 6.3],
+      "mast_at_bar": [14.1, 3.14, 6.8],
+      "deck": [16.24, 2.14, 6.8],
+      "eye": [16.24, 3.79, 6.8],
+      "load_bounds": [13.48, 1.2, 4.81, 14.74, 2.67, 7.77]
+    },
+    "upper_open": true,
+    "lower_open": false,
+    "side": "+X",
+    "post_from_deck": [-0.7, 0, 0.65],
+    "offset": 2.14,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [2.14, -1, 0.0],
+    "max_load_extent_on_side": 0.64,
+    "cable_contacts": [
+      [-7.5, 1.64, 12.1],
+      [-6.5, 1.64, 12.1],
+      [-7.5, 1.64, 13.5],
+      [-6.5, 1.64, 13.5]
+    ],
+    "lifting_points": [
+      [-7.5, 1.64, 12.1],
+      [-6.5, 1.64, 12.1],
+      [-7.5, 1.64, 13.5],
+      [-6.5, 1.64, 13.5]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [-7.0, 3.14, 12.8],
+      "radius": 0.85,
+      "y": [4.09, 4.84]
+    },
+    "landing_capture": {
+      "waypoint": 3,
+      "mast_at_bar": [14.1, 6.94, 6.8],
+      "radius": 0.85,
+      "y": [6.94, 7.79]
+    },
+    "lamps": [
+      [14.93, 1.25, 7.02],
+      [14.93, 1.25, 7.56]
+    ],
+    "boarding": {
+      "deck": [-6.5, 0.06, 14.75],
+      "gate": "+X",
+      "mast": [-8.64, 1.06, 14.75],
+      "step": [-5.0, 0, 14.75]
+    },
+    "get_off": {
+      "deck": [15.75, 0.06, 3.75],
+      "gate": "+X",
+      "mast": [13.61, 1.06, 3.75],
+      "step": [17.25, 0, 3.75]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [-7.0, 6.94, 12.8],
+      [-7.0, 6.94, 6.8],
+      [14.1, 6.94, 6.8]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 2.14,
+        "hits": {}
+      },
+      "-X": {
+        "offset": 2.12,
+        "hits": {}
+      },
+      "+Z": {
+        "offset": 2.47,
+        "hits": {}
+      },
+      "-Z": {
+        "offset": 3.49,
+        "hits": {
+          "pick": {
+            "part": "cage",
+            "obstacle": "FootCarrier",
+            "waypoint": [0.0, 1.0],
+            "world_bounds": [-7.22, 1.78, 8.91, -6.78, 2.22, 9.13]
+          }
+        }
+      }
+    },
+    "notes": "—"
+  },
+  "right_shin": {
+    "index": 7,
+    "stage": "right_leg_build",
+    "source": {
+      "id": "leg_shin_rack_right",
+      "datum": [-9.0, 1.85, 19.2],
+      "mast_at_bar": [-9.0, 2.65, 21.4025],
+      "deck": [-6.7, 1.65, 21.4025],
+      "eye": [-6.7, 3.3, 21.4025],
+      "load_bounds": [-9.8, 1.225, 19.185, -8.2, 2.38, 23.185]
+    },
+    "receiver": {
+      "id": "right_leg",
+      "datum": [14.1, 1.85, 10.795],
+      "mast_at_bar": [14.1, 2.73, 12.9975],
+      "deck": [16.4, 1.73, 12.9975],
+      "eye": [16.4, 3.38, 12.9975],
+      "load_bounds": [13.3, 1.225, 10.78, 14.9, 2.38, 14.78]
+    },
+    "upper_open": true,
+    "lower_open": false,
+    "side": "+X",
+    "post_from_deck": [-0.7, 0, 0.65],
+    "offset": 2.3,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [2.3, -1, 0.0],
+    "max_load_extent_on_side": 0.8,
+    "cable_contacts": [
+      [-9.0, 1.95, 19.9],
+      [-9.0, 2.13, 22.905]
+    ],
+    "lifting_points": [
+      [-9.0, 1.95, 19.9],
+      [-9.0, 2.13, 22.905]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [-9.0, 2.65, 21.4025],
+      "radius": 0.6,
+      "y": [3.6, 4.35]
+    },
+    "landing_capture": {
+      "waypoint": 2,
+      "mast_at_bar": [14.1, 6.88, 13.1975],
+      "radius": 0.65,
+      "y": [6.88, 7.73]
+    },
+    "lamps": [
+      [15.1, 2.01, 11.9],
+      [15.1, 2.01, 12.57]
+    ],
+    "boarding": {
+      "deck": [-7.75, 0.06, 23.5],
+      "gate": "+X",
+      "mast": [-10.05, 1.06, 23.5],
+      "step": [-6.25, 0, 23.5]
+    },
+    "get_off": {
+      "deck": [18.0, 0.06, 13.0],
+      "gate": "+X",
+      "mast": [15.7, 1.06, 13.0],
+      "step": [19.5, 0, 13.0]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [-9.0, 6.88, 21.4025],
+      [14.1, 6.88, 13.1975]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 2.3,
+        "hits": {}
+      },
+      "-X": {
+        "offset": 2.3,
+        "hits": {
+          "pick": {
+            "part": "cage",
+            "obstacle": "CraneRack_shinCollision2",
+            "waypoint": [0.0, 0.001],
+            "world_bounds": [-10.6, 0.0, 21.29, -10.4, 1.75, 21.51]
+          }
+        }
+      },
+      "+Z": {
+        "offset": 3.29,
+        "hits": {
+          "travel": {
+            "part": "cage",
+            "obstacle": "FloorAnchoredLiftGuides",
+            "waypoint": [1.0, 2.0],
+            "world_bounds": [0.45, 0.0, 22.52, 0.55, 20.2, 22.68]
+          },
+          "land": {
+            "part": "cage",
+            "obstacle": "CradleContact_1_-1",
+            "waypoint": [2.0, 3.0],
+            "world_bounds": [13.22, 1.75, 15.38, 13.3, 1.95, 15.62]
+          }
+        }
+      },
+      "-Z": {
+        "offset": 3.72,
+        "hits": {
+          "land": {
+            "part": "cage",
+            "obstacle": "BolsterPad_-1",
+            "waypoint": [2.0, 3.0],
+            "world_bounds": [13.84, 1.09, 9.33, 14.02, 1.75, 9.4]
+          }
+        }
+      }
+    },
+    "notes": "—"
+  },
+  "right_fork": {
+    "index": 8,
+    "stage": "right_leg_build",
+    "source": {
+      "id": "leg_fork_rack_right",
+      "datum": [-6.0, 1.85, 19.2],
+      "mast_at_bar": [-6.0, 2.65, 19.2],
+      "deck": [-6.0, 1.65, 21.52],
+      "eye": [-6.0, 3.3, 21.52],
+      "load_bounds": [-6.71, 1.51, 18.86, -5.29, 2.38, 20.02]
+    },
+    "receiver": {
+      "id": "right_leg",
+      "datum": [14.1, 1.85, 14.5],
+      "mast_at_bar": [14.1, 2.73, 14.5],
+      "deck": [14.1, 1.73, 16.82],
+      "eye": [14.1, 3.38, 16.82],
+      "load_bounds": [13.39, 1.51, 14.16, 14.81, 2.38, 15.32]
+    },
+    "upper_open": true,
+    "lower_open": false,
+    "side": "+Z",
+    "post_from_deck": [0.65, 0, -0.7],
+    "offset": 2.32,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [0.0, -1, 2.32],
+    "max_load_extent_on_side": 0.82,
+    "cable_contacts": [
+      [-5.57, 2.19, 19.2],
+      [-6.43, 2.19, 19.2]
+    ],
+    "lifting_points": [
+      [-5.57, 2.19, 19.2],
+      [-6.43, 2.19, 19.2]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [-6.0, 2.65, 19.2],
+      "radius": 0.6,
+      "y": [3.6, 4.35]
+    },
+    "landing_capture": {
+      "waypoint": 2,
+      "mast_at_bar": [14.1, 6.88, 14.7],
+      "radius": 0.65,
+      "y": [6.88, 7.73]
+    },
+    "lamps": [
+      [13.17, 2.03, 15.58],
+      [14.75, 2.03, 15.58]
+    ],
+    "boarding": {
+      "deck": [-7.5, 0.06, 22.0],
+      "gate": "+Z",
+      "mast": [-7.5, 1.06, 19.68],
+      "step": [-7.5, 0, 23.5]
+    },
+    "get_off": {
+      "deck": [12.0, 0.06, 15.0],
+      "gate": "+Z",
+      "mast": [12.0, 1.06, 12.68],
+      "step": [12.0, 0, 16.5]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [-6.0, 6.88, 19.2],
+      [14.1, 6.88, 14.7]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 2.21,
+        "hits": {
+          "pick": {
+            "part": "cage",
+            "obstacle": "CraneRack_sparCollision",
+            "waypoint": [0.0, 0.001],
+            "world_bounds": [-4.6, 0.0, 18.99, -4.4, 1.75, 19.21]
+          }
+        }
+      },
+      "-X": {
+        "offset": 2.21,
+        "hits": {
+          "pick": {
+            "part": "cage",
+            "obstacle": "CraneRack_forkCollision",
+            "waypoint": [0.0, 0.001],
+            "world_bounds": [-8.03, 0.0, 18.85, -7.83, 1.72, 19.07]
+          }
+        }
+      },
+      "+Z": {
+        "offset": 2.32,
+        "hits": {}
+      },
+      "-Z": {
+        "offset": 1.84,
+        "hits": {
+          "land": {
+            "part": "cage",
+            "obstacle": "CradleContact_0_-1",
+            "waypoint": [2.0, 3.0],
+            "world_bounds": [13.22, 1.75, 12.08, 13.3, 1.95, 12.32]
+          }
+        }
+      }
+    },
+    "notes": "Clear both racks"
+  },
+  "right_spar": {
+    "index": 9,
+    "stage": "right_leg_build",
+    "source": {
+      "id": "leg_spar_rack_right",
+      "datum": [-3.0, 1.85, 19.2],
+      "mast_at_bar": [-3.0, 2.65, 20.895],
+      "deck": [-0.7, 1.65, 20.895],
+      "eye": [-0.7, 3.3, 20.895],
+      "load_bounds": [-3.8, 1.28936, 19.18, -2.2, 2.3, 22.91]
+    },
+    "receiver": {
+      "id": "right_leg",
+      "datum": [14.1, 1.85, 15.34],
+      "mast_at_bar": [14.1, 2.73, 17.035],
+      "deck": [16.4, 1.73, 17.035],
+      "eye": [16.4, 3.38, 17.035],
+      "load_bounds": [13.3, 1.28936, 15.32, 14.9, 2.3, 19.05]
+    },
+    "upper_open": true,
+    "lower_open": false,
+    "side": "+X",
+    "post_from_deck": [-0.7, 0, 0.65],
+    "offset": 2.3,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [2.3, -1, 0.0],
+    "max_load_extent_on_side": 0.8,
+    "cable_contacts": [
+      [-3.0, 1.95, 19.85],
+      [-3.0, 2.0, 21.94]
+    ],
+    "lifting_points": [
+      [-3.0, 1.95, 19.85],
+      [-3.0, 2.0, 21.94]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [-3.0, 2.65, 20.895],
+      "radius": 0.6,
+      "y": [3.6, 4.35]
+    },
+    "landing_capture": {
+      "waypoint": 2,
+      "mast_at_bar": [14.1, 6.88, 17.235],
+      "radius": 0.65,
+      "y": [6.88, 7.73]
+    },
+    "lamps": [
+      [15.1, 2.03, 15.29],
+      [15.1, 2.03, 15.96]
+    ],
+    "boarding": {
+      "deck": [0.25, 0.06, 21.0],
+      "gate": "+X",
+      "mast": [-2.05, 1.06, 21.0],
+      "step": [1.75, 0, 21.0]
+    },
+    "get_off": {
+      "deck": [17.25, 0.06, 17.5],
+      "gate": "+X",
+      "mast": [14.95, 1.06, 17.5],
+      "step": [18.75, 0, 17.5]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [-3.0, 6.88, 20.895],
+      [14.1, 6.88, 17.235]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 2.3,
+        "hits": {}
+      },
+      "-X": {
+        "offset": 2.3,
+        "hits": {
+          "pick": {
+            "part": "cage",
+            "obstacle": "CraneRack_sparCollision2",
+            "waypoint": [0.0, 0.001],
+            "world_bounds": [-4.6, 0.0, 20.59, -4.4, 1.75, 20.81]
+          }
+        }
+      },
+      "+Z": {
+        "offset": 3.52,
+        "hits": {
+          "travel": {
+            "part": "cage",
+            "obstacle": "FloorAnchoredLiftGuides",
+            "waypoint": [1.0, 2.0],
+            "world_bounds": [0.45, 0.0, 22.52, 0.55, 20.2, 22.68]
+          }
+        }
+      },
+      "-Z": {
+        "offset": 3.22,
+        "hits": {
+          "land": {
+            "part": "cage",
+            "obstacle": "right_leg_knee_outboard/",
+            "waypoint": [2.0, 3.0],
+            "world_bounds": [14.75, 2.32, 13.78, 14.81, 2.38, 15.08]
+          }
+        }
+      }
+    },
+    "notes": "—"
+  },
+  "chest_store": {
+    "index": 10,
+    "stage": "chest",
+    "source": {
+      "id": "chest_store",
+      "datum": [-7.0, 0.85, 27.5],
+      "mast_at_bar": [-7.0, 6.2, 27.5],
+      "deck": [-7.0, 5.2, 24.88],
+      "eye": [-7.0, 6.85, 24.88],
+      "load_bounds": [-9.66986, 0.85, 26.38, -4.33014, 5.13, 28.835]
+    },
+    "receiver": {
+      "id": "bulky_fixture",
+      "datum": [3.25, 0.85, 13.0],
+      "mast_at_bar": [3.25, 6.2, 13.0],
+      "deck": [3.25, 5.2, 10.38],
+      "eye": [3.25, 6.85, 10.38],
+      "load_bounds": [0.58014, 0.85, 11.88, 5.91986, 5.13, 14.335]
+    },
+    "upper_open": true,
+    "lower_open": false,
+    "side": "-Z",
+    "post_from_deck": [-0.65, 0, 0.7],
+    "offset": 2.62,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [0.0, -1, -2.62],
+    "max_load_extent_on_side": 1.12,
+    "cable_contacts": [
+      [-8.15, 4.4, 26.85],
+      [-8.15, 4.4, 28.15],
+      [-5.85, 4.4, 26.85],
+      [-5.85, 4.4, 28.15]
+    ],
+    "lifting_points": [
+      [-8.15, 4.4, 26.85],
+      [-8.15, 4.4, 28.15],
+      [-5.85, 4.4, 26.85],
+      [-5.85, 4.4, 28.15]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [-7.0, 6.2, 27.5],
+      "radius": 0.85,
+      "y": [7.15, 7.9]
+    },
+    "landing_capture": {
+      "waypoint": 3,
+      "mast_at_bar": [3.25, 11.55, 13.0],
+      "radius": 0.85,
+      "y": [11.55, 12.4]
+    },
+    "lamps": [
+      [2.32, 0.99, 11.68],
+      [4.18, 0.99, 11.68]
+    ],
+    "boarding": {
+      "deck": [-10.75, 0.06, 27.25],
+      "gate": "-Z",
+      "mast": [-10.75, 1.06, 29.87],
+      "step": [-10.75, 0, 25.75]
+    },
+    "get_off": {
+      "deck": [-1.25, 0.06, 11.0],
+      "gate": "-Z",
+      "mast": [-1.25, 1.06, 13.62],
+      "step": [-1.25, 0, 9.5]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [-7.0, 11.55, 27.5],
+      [-7.0, 11.55, 13.0],
+      [3.25, 11.55, 13.0]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 4.17,
+        "hits": {}
+      },
+      "-X": {
+        "offset": 4.17,
+        "hits": {}
+      },
+      "+Z": {
+        "offset": 2.84,
+        "hits": {}
+      },
+      "-Z": {
+        "offset": 2.62,
+        "hits": {}
+      }
+    },
+    "notes": "Look along the short axis"
+  },
+  "chest": {
+    "index": 11,
+    "stage": "chest",
+    "source": {
+      "id": "bulky_fixture",
+      "datum": [3.25, 0.85, 13.0],
+      "mast_at_bar": [3.25, 6.2, 13.0],
+      "deck": [3.25, 5.2, 10.38],
+      "eye": [3.25, 6.85, 10.38],
+      "load_bounds": [0.58014, 0.85, 11.88, 5.91986, 5.13, 14.335]
+    },
+    "receiver": {
+      "id": "pelvis",
+      "datum": [13.0, 12.7, 26.0],
+      "mast_at_bar": [13.0, 18.05, 26.0],
+      "deck": [13.0, 17.05, 23.38],
+      "eye": [13.0, 18.7, 23.38],
+      "load_bounds": [10.33014, 12.7, 24.88, 15.66986, 16.98, 27.335]
+    },
+    "upper_open": true,
+    "lower_open": false,
+    "side": "-Z",
+    "post_from_deck": [-0.65, 0, 0.7],
+    "offset": 2.62,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [0.0, -1, -2.62],
+    "max_load_extent_on_side": 1.12,
+    "cable_contacts": [
+      [2.1, 4.4, 12.35],
+      [2.1, 4.4, 13.65],
+      [4.4, 4.4, 12.35],
+      [4.4, 4.4, 13.65]
+    ],
+    "lifting_points": [
+      [2.1, 4.4, 12.35],
+      [2.1, 4.4, 13.65],
+      [4.4, 4.4, 12.35],
+      [4.4, 4.4, 13.65]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [3.25, 6.2, 13.0],
+      "radius": 0.85,
+      "y": [7.15, 7.9]
+    },
+    "landing_capture": {
+      "waypoint": 3,
+      "mast_at_bar": [13.0, 18.23, 26.0],
+      "radius": 0.65,
+      "y": [18.23, 19.08]
+    },
+    "lamps": [
+      [12.07, 12.79, 24.14],
+      [13.93, 12.79, 24.14]
+    ],
+    "boarding": {
+      "deck": [-1.25, 0.06, 11.0],
+      "gate": "-Z",
+      "mast": [-1.25, 1.06, 13.62],
+      "step": [-1.25, 0, 9.5]
+    },
+    "get_off": {
+      "deck": [13.0, 0.06, 19.5],
+      "gate": "-Z",
+      "mast": [13.0, 1.06, 22.12],
+      "step": [13.0, 0, 18.0]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [3.25, 18.23, 13.0],
+      [13.0, 18.23, 13.0],
+      [13.0, 18.23, 26.0]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 4.17,
+        "hits": {}
+      },
+      "-X": {
+        "offset": 4.17,
+        "hits": {}
+      },
+      "+Z": {
+        "offset": 2.84,
+        "hits": {}
+      },
+      "-Z": {
+        "offset": 2.62,
+        "hits": {}
+      }
+    },
+    "notes": "Front waist seam"
+  },
+  "core_store": {
+    "index": 12,
+    "stage": "core",
+    "source": {
+      "id": "core_store",
+      "datum": [-7.0, 1.3, 31.3],
+      "mast_at_bar": [-7.0, 3.05, 31.9],
+      "deck": [-5.02, 2.05, 31.9],
+      "eye": [-5.02, 3.7, 31.9],
+      "load_bounds": [-7.46971, 0.83, 30.65, -6.52, 1.91, 32.46]
+    },
+    "receiver": {
+      "id": "bulky_fixture",
+      "datum": [3.25, 1.3, 13.0],
+      "mast_at_bar": [3.25, 3.05, 13.6],
+      "deck": [5.23, 2.05, 13.6],
+      "eye": [5.23, 3.7, 13.6],
+      "load_bounds": [2.78029, 0.83, 12.35, 3.73, 1.91, 14.16]
+    },
+    "upper_open": true,
+    "lower_open": false,
+    "side": "+X",
+    "post_from_deck": [-0.7, 0, 0.65],
+    "offset": 1.98,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [1.98, -1, 0.0],
+    "max_load_extent_on_side": 0.48,
+    "cable_contacts": [
+      [-7.0, 1.88, 31.15],
+      [-7.0, 1.52, 32.46]
+    ],
+    "lifting_points": [
+      [-7.0, 1.88, 31.15],
+      [-7.0, 1.52, 32.46]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [-7.0, 3.05, 31.9],
+      "radius": 0.85,
+      "y": [4.0, 4.75]
+    },
+    "landing_capture": {
+      "waypoint": 3,
+      "mast_at_bar": [3.25, 7.75, 13.6],
+      "radius": 0.85,
+      "y": [7.75, 8.6]
+    },
+    "lamps": [
+      [3.91, 1.33, 12.68],
+      [3.91, 1.33, 14.09]
+    ],
+    "boarding": {
+      "deck": [-8.5, 0.06, 33.5],
+      "gate": "+X",
+      "mast": [-10.48, 1.06, 33.5],
+      "step": [-7.0, 0, 33.5]
+    },
+    "get_off": {
+      "deck": [3.75, 0.06, 8.75],
+      "gate": "+X",
+      "mast": [1.77, 1.06, 8.75],
+      "step": [5.25, 0, 8.75]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [-7.0, 7.75, 31.9],
+      [-7.0, 7.75, 13.6],
+      [3.25, 7.75, 13.6]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 1.98,
+        "hits": {}
+      },
+      "-X": {
+        "offset": 1.97,
+        "hits": {}
+      },
+      "+Z": {
+        "offset": 2.06,
+        "hits": {}
+      },
+      "-Z": {
+        "offset": 2.75,
+        "hits": {}
+      }
+    },
+    "notes": "Include front bridge"
+  },
+  "core": {
+    "index": 13,
+    "stage": "core",
+    "source": {
+      "id": "bulky_fixture",
+      "datum": [3.25, 1.3, 13.0],
+      "mast_at_bar": [3.25, 3.05, 13.6],
+      "deck": [5.23, 2.05, 13.6],
+      "eye": [5.23, 3.7, 13.6],
+      "load_bounds": [2.78029, 0.83, 12.35, 3.73, 1.91, 14.16]
+    },
+    "receiver": {
+      "id": "core_guide",
+      "datum": [13.0, 13.35, 28.2],
+      "mast_at_bar": [13.0, 15.1, 28.8],
+      "deck": [14.98, 14.1, 28.8],
+      "eye": [14.98, 15.75, 28.8],
+      "load_bounds": [12.53029, 12.88, 27.55, 13.48, 13.96, 29.36]
+    },
+    "upper_open": true,
+    "lower_open": false,
+    "side": "+X",
+    "post_from_deck": [-0.7, 0, 0.65],
+    "offset": 1.98,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [1.98, -1, 0.0],
+    "max_load_extent_on_side": 0.48,
+    "cable_contacts": [
+      [3.25, 1.88, 12.85],
+      [3.25, 1.52, 14.16]
+    ],
+    "lifting_points": [
+      [3.25, 1.88, 12.85],
+      [3.25, 1.52, 14.16]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [3.25, 3.05, 13.6],
+      "radius": 0.85,
+      "y": [4.0, 4.75]
+    },
+    "landing_capture": {
+      "waypoint": 3,
+      "mast_at_bar": [13.0, 19.75, 29.2],
+      "radius": 0.6,
+      "y": [19.75, 20.11],
+      "z_max": 29.33
+    },
+    "lamps": [
+      [13.76, 13.65, 27.32],
+      [13.76, 13.65, 27.98]
+    ],
+    "boarding": {
+      "deck": [3.75, 0.06, 8.75],
+      "gate": "+X",
+      "mast": [1.77, 1.06, 8.75],
+      "step": [5.25, 0, 8.75]
+    },
+    "get_off": {
+      "deck": [13.0, 0.06, 33.25],
+      "gate": "+X",
+      "mast": [11.02, 1.06, 33.25],
+      "step": [14.5, 0, 33.25]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [3.25, 19.75, 13.6],
+      [13.0, 19.75, 13.6],
+      [13.0, 19.75, 29.2]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 1.98,
+        "hits": {}
+      },
+      "-X": {
+        "offset": 1.97,
+        "hits": {}
+      },
+      "+Z": {
+        "offset": 2.06,
+        "hits": {
+          "travel": {
+            "part": "rider",
+            "obstacle": "wing_left_20.6_floor",
+            "waypoint": [1.0, 2.0],
+            "world_bounds": [4.4, 20.4, 16.02, 5.6, 20.6, 23.98]
+          },
+          "land": {
+            "part": "rider",
+            "obstacle": "rope_exit_floor",
+            "waypoint": [3.0, 4.0],
+            "world_bounds": [5.0, 20.4, 30.3, 16.5, 20.6, 31.7]
+          }
+        }
+      },
+      "-Z": {
+        "offset": 2.75,
+        "hits": {
+          "land": {
+            "part": "cage",
+            "obstacle": "CH-FRAME__001",
+            "waypoint": [3.0, 4.0],
+            "world_bounds": [11.15, 12.7, 25.125, 14.85, 16.25, 27.1]
+          }
+        }
+      }
+    },
+    "notes": "Ends at guide handoff"
+  },
+  "backpack_store": {
+    "index": 14,
+    "stage": "backpack",
+    "source": {
+      "id": "backpack_store",
+      "datum": [-7.0, 0.85, 35.0],
+      "mast_at_bar": [-7.0, 2.93, 36.4],
+      "deck": [-4.3, 1.93, 36.4],
+      "eye": [-4.3, 3.58, 36.4],
+      "load_bounds": [-8.2, 0.785, 34.935, -5.8, 1.84041, 37.8]
+    },
+    "receiver": {
+      "id": "bulky_fixture",
+      "datum": [3.25, 0.85, 13.0],
+      "mast_at_bar": [3.25, 2.93, 14.4],
+      "deck": [5.95, 1.93, 14.4],
+      "eye": [5.95, 3.58, 14.4],
+      "load_bounds": [2.05, 0.785, 12.935, 4.45, 1.84041, 15.8]
+    },
+    "upper_open": true,
+    "lower_open": false,
+    "side": "+X",
+    "post_from_deck": [-0.7, 0, 0.65],
+    "offset": 2.7,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [2.7, -1, 0.0],
+    "max_load_extent_on_side": 1.2,
+    "cable_contacts": [
+      [-7.72, 1.82, 36.4],
+      [-6.28, 1.82, 36.4]
+    ],
+    "lifting_points": [
+      [-7.72, 1.73, 36.4],
+      [-6.28, 1.73, 36.4]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [-7.0, 2.93, 36.4],
+      "radius": 0.85,
+      "y": [3.88, 4.63]
+    },
+    "landing_capture": {
+      "waypoint": 3,
+      "mast_at_bar": [3.25, 7.58, 14.4],
+      "radius": 0.85,
+      "y": [7.58, 8.43]
+    },
+    "lamps": [
+      [4.8, 1.02, 13.18],
+      [4.78, 1.02, 15.09]
+    ],
+    "boarding": {
+      "deck": [-5.5, 0.06, 34.0],
+      "gate": "+X",
+      "mast": [-8.2, 1.06, 34.0],
+      "step": [-4.0, 0, 34.0]
+    },
+    "get_off": {
+      "deck": [7.25, 0.06, 12.25],
+      "gate": "+X",
+      "mast": [4.55, 1.06, 12.25],
+      "step": [8.75, 0, 12.25]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [-7.0, 7.58, 36.4],
+      [-7.0, 7.58, 14.4],
+      [3.25, 7.58, 14.4]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 2.7,
+        "hits": {}
+      },
+      "-X": {
+        "offset": 2.7,
+        "hits": {
+          "land": {
+            "part": "cage",
+            "obstacle": "Workshop/ HD-HEAD_BASEPLATE__001",
+            "waypoint": [3.0, 4.0],
+            "world_bounds": [0.448, 2.268, 15.13, 0.472, 2.292, 15.19]
+          }
+        }
+      },
+      "+Z": {
+        "offset": 2.9,
+        "hits": {
+          "pick": {
+            "part": "cage",
+            "obstacle": "wall_z39",
+            "waypoint": [0.0, 1.0],
+            "world_bounds": [-13.85, 0.0, 38.85, 25.85, 25.0, 39.15]
+          },
+          "travel": {
+            "part": "cage",
+            "obstacle": "wall_z39",
+            "waypoint": [1.0, 2.0],
+            "world_bounds": [-13.85, 0.0, 38.85, 25.85, 25.0, 39.15]
+          }
+        }
+      },
+      "-Z": {
+        "offset": 2.97,
+        "hits": {}
+      }
+    },
+    "notes": "—"
+  },
+  "backpack": {
+    "index": 15,
+    "stage": "backpack",
+    "source": {
+      "id": "bulky_fixture",
+      "datum": [3.25, 0.85, 13.0],
+      "mast_at_bar": [3.25, 2.93, 14.4],
+      "deck": [5.95, 1.93, 14.4],
+      "eye": [5.95, 3.58, 14.4],
+      "load_bounds": [2.05, 0.785, 12.935, 4.45, 1.84041, 15.8]
+    },
+    "receiver": {
+      "id": "backpack_hinge",
+      "datum": [13.0, 15.5, 27.2],
+      "mast_at_bar": [13.0, 17.58, 28.6],
+      "deck": [15.7, 16.58, 28.6],
+      "eye": [15.7, 18.23, 28.6],
+      "load_bounds": [11.8, 15.435, 27.135, 14.2, 16.49041, 30.0]
+    },
+    "upper_open": true,
+    "lower_open": false,
+    "side": "+X",
+    "post_from_deck": [-0.7, 0, 0.65],
+    "offset": 2.7,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [2.7, -1, 0.0],
+    "max_load_extent_on_side": 1.2,
+    "cable_contacts": [
+      [2.53, 1.82, 14.4],
+      [3.97, 1.82, 14.4]
+    ],
+    "lifting_points": [
+      [2.53, 1.73, 14.4],
+      [3.97, 1.73, 14.4]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [3.25, 2.93, 14.4],
+      "radius": 0.85,
+      "y": [3.88, 4.63]
+    },
+    "landing_capture": {
+      "waypoint": 3,
+      "mast_at_bar": [13.0, 19.68, 28.6],
+      "radius": 0.6,
+      "y": [19.68, 20.04],
+      "x_max": 13.35
+    },
+    "lamps": [
+      [14.36, 15.63, 27.23],
+      [14.36, 15.63, 28.04]
+    ],
+    "boarding": {
+      "deck": [7.25, 0.06, 12.25],
+      "gate": "+X",
+      "mast": [4.55, 1.06, 12.25],
+      "step": [8.75, 0, 12.25]
+    },
+    "get_off": {
+      "deck": [13.0, 0.06, 33.0],
+      "gate": "+X",
+      "mast": [10.3, 1.06, 33.0],
+      "step": [14.5, 0, 33.0]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [3.25, 19.68, 14.4],
+      [13.0, 19.68, 14.4],
+      [13.0, 19.68, 28.6]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 2.7,
+        "hits": {}
+      },
+      "-X": {
+        "offset": 2.7,
+        "hits": {
+          "pick": {
+            "part": "cage",
+            "obstacle": "Workshop/ HD-HEAD_BASEPLATE__001",
+            "waypoint": [0.0, 1.0],
+            "world_bounds": [0.38, 1.71, 14.92, 0.43, 1.74, 15.5]
+          }
+        }
+      },
+      "+Z": {
+        "offset": 2.9,
+        "hits": {
+          "travel": {
+            "part": "rider",
+            "obstacle": "wing_left_20.6_floor",
+            "waypoint": [1.0, 2.0],
+            "world_bounds": [4.4, 20.4, 16.02, 5.6, 20.6, 23.98]
+          },
+          "land": {
+            "part": "rider",
+            "obstacle": "rope_exit_floor",
+            "waypoint": [3.0, 4.0],
+            "world_bounds": [5.0, 20.4, 30.3, 16.5, 20.6, 31.7]
+          }
+        }
+      },
+      "-Z": {
+        "offset": 2.97,
+        "hits": {
+          "land": {
+            "part": "cage",
+            "obstacle": "CH-NECK__001",
+            "waypoint": [3.0, 4.0],
+            "world_bounds": [12.52, 16.25, 25.56, 13.48, 16.98, 26.93]
+          }
+        }
+      }
+    },
+    "notes": "Open hinge pose"
+  },
+  "cassette": {
+    "index": 16,
+    "stage": "left_arm",
+    "source": {
+      "id": "cassette_park",
+      "datum": [14.1, 0.0, -6.3],
+      "mast_at_bar": [14.09524, 3.1, -2.86219],
+      "deck": [16.60524, 2.1, -2.86219],
+      "eye": [16.60524, 3.75, -2.86219],
+      "load_bounds": [13.1, -0.08, -6.75, 15.1, 2.1, 2.25]
+    },
+    "receiver": {
+      "id": "cassette_station",
+      "datum": [14.1, 0.0, 9.9],
+      "mast_at_bar": [14.09524, 3.1, 13.33781],
+      "deck": [16.60524, 2.1, 13.33781],
+      "eye": [16.60524, 3.75, 13.33781],
+      "load_bounds": [13.1, -0.08, 9.45, 15.1, 2.1, 18.45]
+    },
+    "upper_open": true,
+    "lower_open": false,
+    "side": "+X",
+    "post_from_deck": [-0.7, 0, 0.65],
+    "offset": 2.51,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [2.51, -1, 0.0],
+    "max_load_extent_on_side": 1.00476,
+    "cable_contacts": [
+      [13.2, 0.98, -4.95],
+      [15.0, 0.98, -4.95],
+      [13.2, 0.98, -0.25],
+      [15.0, 0.98, -0.25]
+    ],
+    "lifting_points": [
+      [13.2, 0.89, -4.95],
+      [15.0, 0.89, -4.95],
+      [13.2, 0.89, -0.25],
+      [15.0, 0.89, -0.25]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [14.09524, 3.1, -2.86219],
+      "radius": 0.85,
+      "y": [4.05, 4.8]
+    },
+    "landing_capture": {
+      "waypoint": 2,
+      "mast_at_bar": [14.09524, 7.9, 13.33781],
+      "radius": 0.85,
+      "y": [7.9, 8.75]
+    },
+    "lamps": [
+      [15.31, 0.21, 11.09],
+      [15.31, 0.21, 16.58]
+    ],
+    "boarding": {
+      "deck": [9.5, 0.06, -1.75],
+      "gate": "+X",
+      "mast": [6.99, 1.06, -1.75],
+      "step": [11.0, 0, -1.75]
+    },
+    "get_off": {
+      "deck": [19.0, 0.06, 11.0],
+      "gate": "+X",
+      "mast": [16.49, 1.06, 11.0],
+      "step": [20.5, 0, 11.0]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [14.09524, 7.9, -2.86219],
+      [14.09524, 7.9, 13.33781]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 2.51,
+        "hits": {}
+      },
+      "-X": {
+        "offset": 2.5,
+        "hits": {}
+      },
+      "+Z": {
+        "offset": 6.62,
+        "hits": {}
+      },
+      "-Z": {
+        "offset": 5.39,
+        "hits": {
+          "pick": {
+            "part": "cage",
+            "obstacle": "wall_z-9",
+            "waypoint": [0.0, 1.0],
+            "world_bounds": [-13.85, 0.0, -9.15, 25.85, 25.0, -8.85]
+          },
+          "land": {
+            "part": "cage",
+            "obstacle": "wall_z-9",
+            "waypoint": [1.0, 2.0],
+            "world_bounds": [-13.85, 0.0, -9.15, 25.85, 25.0, -8.85]
+          }
+        }
+      }
+    },
+    "notes": "Includes left arm"
+  },
+  "left_arm": {
+    "index": 17,
+    "stage": "left_arm",
+    "source": {
+      "id": "arm_cassette",
+      "datum": [14.1, 1.55, 9.9],
+      "mast_at_bar": [14.09393, 2.9, 13.20476],
+      "deck": [11.34393, 1.9, 13.20476],
+      "eye": [11.34393, 3.55, 13.20476],
+      "load_bounds": [13.35, 1.0, 9.56, 14.78, 2.1, 17.35]
+    },
+    "receiver": {
+      "id": "left_shoulder",
+      "datum": [10.8, 15.8, 26.0],
+      "mast_at_bar": [9.95256, 17.15, 25.99393],
+      "deck": [7.20256, 16.15, 25.99393],
+      "eye": [7.20256, 17.8, 25.99393],
+      "load_bounds": [8.70759, 8.52621, 25.25, 11.21641, 16.21641, 26.68]
+    },
+    "upper_open": true,
+    "lower_open": true,
+    "side": "-X",
+    "post_from_deck": [0.7, 0, -0.65],
+    "offset": 2.75,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [-2.75, -1, 0.0],
+    "max_load_extent_on_side": 1.24497,
+    "cable_contacts": [
+      [13.42, 1.65, 10.65],
+      [14.78, 1.65, 10.65],
+      [13.42, 1.65, 14.3],
+      [14.78, 1.65, 14.3]
+    ],
+    "lifting_points": [
+      [13.42, 1.65, 10.65],
+      [14.78, 1.65, 10.65],
+      [13.42, 1.65, 14.3],
+      [14.78, 1.65, 14.3]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [14.09393, 2.9, 13.20476],
+      "radius": 0.85,
+      "y": [3.85, 4.6]
+    },
+    "landing_capture": {
+      "waypoint": 7,
+      "mast_at_bar": [9.66009, 16.0585, 19.49393],
+      "radius": 0.85,
+      "y": [16.0585, 16.9085]
+    },
+    "upend_capture": {
+      "waypoint": 1,
+      "mast_at_bar": [14.09393, 10.95, 13.20476],
+      "radius": 0.85,
+      "y": [10.95, 11.8]
+    },
+    "lamps": [
+      [9.95, 15.6, 26.98],
+      [9.86, 16.22, 27.1]
+    ],
+    "boarding": {
+      "deck": [8.75, 0.06, 12.75],
+      "gate": "-X",
+      "mast": [11.5, 1.06, 12.75],
+      "step": [7.25, 0, 12.75]
+    },
+    "get_off": {
+      "deck": [11.75, 0.06, 22.0],
+      "gate": "-X",
+      "mast": [14.5, 1.06, 22.0],
+      "step": [10.25, 0, 22.0]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [14.09393, 10.95, 13.20476],
+      [14.09393, 10.95, 9.89183],
+      [14.10817, 10.95, 9.89393],
+      [13.25256, 10.95, 9.89393],
+      [13.25256, 16.0585, 9.89393],
+      [13.25256, 16.0585, 19.49393],
+      [9.66009, 16.0585, 19.49393]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 2.77,
+        "hits": {
+          "land": {
+            "part": "cage",
+            "obstacle": "CH-FRAME__001",
+            "waypoint": [7.0, 8.0],
+            "world_bounds": [11.15, 12.7, 25.125, 14.85, 16.25, 27.1]
+          }
+        }
+      },
+      "-X": {
+        "offset": 2.75,
+        "hits": {}
+      },
+      "+Z": {
+        "offset": 5.65,
+        "hits": {
+          "land": {
+            "part": "cage",
+            "obstacle": "CH-FRAME__001",
+            "waypoint": [5.0, 6.0],
+            "world_bounds": [11.15, 12.7, 25.125, 14.85, 16.25, 27.1]
+          }
+        }
+      },
+      "-Z": {
+        "offset": 5.16,
+        "hits": {}
+      }
+    },
+    "notes": "Upend W1, land W7"
+  },
+  "right_arm_store": {
+    "index": 18,
+    "stage": "right_arm",
+    "source": {
+      "id": "right_arm_store",
+      "datum": [21.0, 1.55, -6.3],
+      "mast_at_bar": [21.00607, 2.9, -2.99524],
+      "deck": [23.25607, 1.9, -2.99524],
+      "eye": [23.25607, 3.55, -2.99524],
+      "load_bounds": [20.32, 1.0, -6.64, 21.75, 2.1, 1.15]
+    },
+    "receiver": {
+      "id": "arm_cassette",
+      "datum": [14.1, 1.55, 9.9],
+      "mast_at_bar": [14.10607, 2.9, 13.20476],
+      "deck": [16.35607, 1.9, 13.20476],
+      "eye": [16.35607, 3.55, 13.20476],
+      "load_bounds": [13.42, 1.0, 9.56, 14.85, 2.1, 17.35]
+    },
+    "upper_open": true,
+    "lower_open": false,
+    "side": "+X",
+    "post_from_deck": [-0.7, 0, 0.65],
+    "offset": 2.25,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [2.25, -1, 0.0],
+    "max_load_extent_on_side": 0.74393,
+    "cable_contacts": [
+      [20.32, 1.65, -5.55],
+      [21.68, 1.65, -5.55],
+      [20.32, 1.65, -1.9],
+      [21.68, 1.65, -1.9]
+    ],
+    "lifting_points": [
+      [20.32, 1.65, -5.55],
+      [21.68, 1.65, -5.55],
+      [20.32, 1.65, -1.9],
+      [21.68, 1.65, -1.9]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [21.00607, 2.9, -2.99524],
+      "radius": 0.85,
+      "y": [3.85, 4.6]
+    },
+    "landing_capture": {
+      "waypoint": 3,
+      "mast_at_bar": [14.10607, 6.15, 13.20476],
+      "radius": 0.85,
+      "y": [6.15, 7.0]
+    },
+    "lamps": [
+      [15.12, 1.52, 11.2],
+      [15.12, 1.52, 15.99]
+    ],
+    "boarding": {
+      "deck": [16.75, 0.06, -4.25],
+      "gate": "+X",
+      "mast": [14.5, 1.06, -4.25],
+      "step": [18.25, 0, -4.25]
+    },
+    "get_off": {
+      "deck": [19.0, 0.06, 11.0],
+      "gate": "+X",
+      "mast": [16.75, 1.06, 11.0],
+      "step": [20.5, 0, 11.0]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [21.00607, 6.15, -2.99524],
+      [14.10607, 6.15, -2.99524],
+      [14.10607, 6.15, 13.20476]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 2.25,
+        "hits": {}
+      },
+      "-X": {
+        "offset": 2.19,
+        "hits": {}
+      },
+      "+Z": {
+        "offset": 5.65,
+        "hits": {}
+      },
+      "-Z": {
+        "offset": 5.15,
+        "hits": {
+          "pick": {
+            "part": "cage",
+            "obstacle": "wall_z-9",
+            "waypoint": [0.0, 1.0],
+            "world_bounds": [-13.85, 0.0, -9.15, 25.85, 25.0, -8.85]
+          },
+          "travel": {
+            "part": "cage",
+            "obstacle": "wall_z-9",
+            "waypoint": [1.0, 2.0],
+            "world_bounds": [-13.85, 0.0, -9.15, 25.85, 25.0, -8.85]
+          },
+          "land": {
+            "part": "cage",
+            "obstacle": "wall_z-9",
+            "waypoint": [2.0, 3.0],
+            "world_bounds": [-13.85, 0.0, -9.15, 25.85, 25.0, -8.85]
+          }
+        }
+      }
+    },
+    "notes": "—"
+  },
+  "right_arm": {
+    "index": 19,
+    "stage": "right_arm",
+    "source": {
+      "id": "arm_cassette",
+      "datum": [14.1, 1.55, 9.9],
+      "mast_at_bar": [14.10607, 2.9, 13.20476],
+      "deck": [16.85607, 1.9, 13.20476],
+      "eye": [16.85607, 3.55, 13.20476],
+      "load_bounds": [13.42, 1.0, 9.56, 14.85, 2.1, 17.35]
+    },
+    "receiver": {
+      "id": "right_shoulder",
+      "datum": [15.2, 15.8, 26.0],
+      "mast_at_bar": [16.04744, 17.15, 25.99393],
+      "deck": [18.79744, 16.15, 25.99393],
+      "eye": [18.79744, 17.8, 25.99393],
+      "load_bounds": [14.78359, 8.52621, 25.25, 17.29241, 16.21641, 26.68]
+    },
+    "upper_open": true,
+    "lower_open": true,
+    "side": "+X",
+    "post_from_deck": [-0.7, 0, -0.65],
+    "offset": 2.75,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [2.75, -1, 0.0],
+    "max_load_extent_on_side": 1.24497,
+    "cable_contacts": [
+      [13.42, 1.65, 10.65],
+      [14.78, 1.65, 10.65],
+      [13.42, 1.65, 14.3],
+      [14.78, 1.65, 14.3]
+    ],
+    "lifting_points": [
+      [13.42, 1.65, 10.65],
+      [14.78, 1.65, 10.65],
+      [13.42, 1.65, 14.3],
+      [14.78, 1.65, 14.3]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [14.10607, 2.9, 13.20476],
+      "radius": 0.85,
+      "y": [3.85, 4.6]
+    },
+    "landing_capture": {
+      "waypoint": 7,
+      "mast_at_bar": [16.33991, 16.0585, 19.49393],
+      "radius": 0.85,
+      "y": [16.0585, 16.9085]
+    },
+    "upend_capture": {
+      "waypoint": 1,
+      "mast_at_bar": [14.10607, 10.95, 13.20476],
+      "radius": 0.85,
+      "y": [10.95, 11.8]
+    },
+    "lamps": [
+      [16.05, 15.6, 26.98],
+      [16.14, 16.22, 27.1]
+    ],
+    "boarding": {
+      "deck": [19.5, 0.06, 11.0],
+      "gate": "+X",
+      "mast": [16.75, 1.06, 11.0],
+      "step": [21.0, 0, 11.0]
+    },
+    "get_off": {
+      "deck": [16.75, 0.06, 22.0],
+      "gate": "+X",
+      "mast": [14.0, 1.06, 22.0],
+      "step": [18.25, 0, 22.0]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [14.10607, 10.95, 13.20476],
+      [14.10607, 10.95, 9.89183],
+      [14.09183, 10.95, 9.89393],
+      [14.94744, 10.95, 9.89393],
+      [14.94744, 16.0585, 9.89393],
+      [14.94744, 16.0585, 19.49393],
+      [16.33991, 16.0585, 19.49393]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 2.75,
+        "hits": {}
+      },
+      "-X": {
+        "offset": 2.77,
+        "hits": {
+          "land": {
+            "part": "cage",
+            "obstacle": "CH-FRAME__001",
+            "waypoint": [7.0, 8.0],
+            "world_bounds": [11.15, 12.7, 25.125, 14.85, 16.25, 27.1]
+          }
+        }
+      },
+      "+Z": {
+        "offset": 5.65,
+        "hits": {
+          "land": {
+            "part": "cage",
+            "obstacle": "CH-FRAME__001",
+            "waypoint": [5.0, 6.0],
+            "world_bounds": [11.15, 12.7, 25.125, 14.85, 16.25, 27.1]
+          }
+        }
+      },
+      "-Z": {
+        "offset": 5.16,
+        "hits": {}
+      }
+    },
+    "notes": "Upend W1, land W7"
+  },
+  "left_pauldron": {
+    "index": 20,
+    "stage": "pauldrons",
+    "source": {
+      "id": "left_pauldron_store",
+      "datum": [-0.2, 1.45, 0.0],
+      "mast_at_bar": [-0.34, 3.28, 0.0],
+      "deck": [-2.29, 2.28, 0.0],
+      "eye": [-2.29, 3.93, 0.0],
+      "load_bounds": [-0.79, 0.75, -0.65, 0.39, 2.15, 0.65]
+    },
+    "receiver": {
+      "id": "left_pauldron_receiver",
+      "datum": [10.79, 15.75, 26.0],
+      "mast_at_bar": [10.65, 17.58, 26.0],
+      "deck": [8.7, 16.58, 26.0],
+      "eye": [8.7, 18.23, 26.0],
+      "load_bounds": [10.2, 15.05, 25.35, 11.38, 16.45, 26.65]
+    },
+    "upper_open": true,
+    "lower_open": false,
+    "side": "-X",
+    "post_from_deck": [0.7, 0, -0.65],
+    "offset": 1.95,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [-1.95, -1, 0.0],
+    "max_load_extent_on_side": 0.45,
+    "cable_contacts": [
+      [-0.34, 2.08, -0.74],
+      [-0.34, 2.08, 0.74]
+    ],
+    "lifting_points": [
+      [-0.34, 2.08, -0.65],
+      [-0.34, 2.08, 0.65]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [-0.34, 3.28, 0.0],
+      "radius": 0.85,
+      "y": [4.23, 4.98]
+    },
+    "landing_capture": {
+      "waypoint": 4,
+      "mast_at_bar": [10.65, 20.53, 26.0],
+      "radius": 0.85,
+      "y": [20.53, 21.38]
+    },
+    "lamps": [
+      [10.05, 16.27, 25.27],
+      [10.05, 16.27, 26.73]
+    ],
+    "boarding": {
+      "deck": [-0.75, 0.06, 1.75],
+      "gate": "-X",
+      "mast": [1.2, 1.06, 1.75],
+      "step": [-2.25, 0, 1.75]
+    },
+    "get_off": {
+      "deck": [11.75, 0.06, 22.0],
+      "gate": "-X",
+      "mast": [13.7, 1.06, 22.0],
+      "step": [10.25, 0, 22.0]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [-0.34, 20.53, 0.0],
+      [-0.34, 20.53, 13.0],
+      [10.65, 20.53, 13.0],
+      [10.65, 20.53, 26.0]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 2.23,
+        "hits": {
+          "land": {
+            "part": "cage",
+            "obstacle": "CH-NECK__001",
+            "waypoint": [5.0, 6.0],
+            "world_bounds": [12.52, 16.25, 25.56, 13.48, 16.98, 26.93]
+          }
+        }
+      },
+      "-X": {
+        "offset": 1.95,
+        "hits": {}
+      },
+      "+Z": {
+        "offset": 2.15,
+        "hits": {
+          "travel": {
+            "part": "cage",
+            "obstacle": "wing_left_20.6_floor",
+            "waypoint": [2.0, 3.0],
+            "world_bounds": [4.4, 20.4, 16.02, 5.6, 20.6, 23.98]
+          }
+        }
+      },
+      "-Z": {
+        "offset": 2.15,
+        "hits": {}
+      }
+    },
+    "notes": "Outside neck"
+  },
+  "right_pauldron": {
+    "index": 21,
+    "stage": "pauldrons",
+    "source": {
+      "id": "right_pauldron_store",
+      "datum": [4.2, 1.45, 0.0],
+      "mast_at_bar": [4.34, 3.28, 0.0],
+      "deck": [6.29, 2.28, 0.0],
+      "eye": [6.29, 3.93, 0.0],
+      "load_bounds": [3.61, 0.75, -0.65, 4.79, 2.15, 0.65]
+    },
+    "receiver": {
+      "id": "right_pauldron_receiver",
+      "datum": [15.21, 15.75, 26.0],
+      "mast_at_bar": [15.35, 17.58, 26.0],
+      "deck": [17.3, 16.58, 26.0],
+      "eye": [17.3, 18.23, 26.0],
+      "load_bounds": [14.62, 15.05, 25.35, 15.8, 16.45, 26.65]
+    },
+    "upper_open": true,
+    "lower_open": false,
+    "side": "+X",
+    "post_from_deck": [-0.7, 0, 0.65],
+    "offset": 1.95,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [1.95, -1, 0.0],
+    "max_load_extent_on_side": 0.45,
+    "cable_contacts": [
+      [4.34, 2.08, -0.74],
+      [4.34, 2.08, 0.74]
+    ],
+    "lifting_points": [
+      [4.34, 2.08, -0.65],
+      [4.34, 2.08, 0.65]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [4.34, 3.28, 0.0],
+      "radius": 0.85,
+      "y": [4.23, 4.98]
+    },
+    "landing_capture": {
+      "waypoint": 4,
+      "mast_at_bar": [15.35, 20.53, 26.0],
+      "radius": 0.65,
+      "y": [20.53, 21.38]
+    },
+    "lamps": [
+      [15.95, 16.27, 25.27],
+      [15.95, 16.27, 26.73]
+    ],
+    "boarding": {
+      "deck": [4.75, 0.06, 1.75],
+      "gate": "+X",
+      "mast": [2.8, 1.06, 1.75],
+      "step": [6.25, 0, 1.75]
+    },
+    "get_off": {
+      "deck": [19.75, 0.06, 26.0],
+      "gate": "+X",
+      "mast": [17.8, 1.06, 26.0],
+      "step": [21.25, 0, 26.0]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [4.34, 20.53, 0.0],
+      [4.34, 20.53, 13.0],
+      [15.35, 20.53, 13.0],
+      [15.35, 20.53, 26.0]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 1.95,
+        "hits": {}
+      },
+      "-X": {
+        "offset": 2.23,
+        "hits": {
+          "land": {
+            "part": "cage",
+            "obstacle": "CH-NECK__001",
+            "waypoint": [5.0, 6.0],
+            "world_bounds": [12.52, 16.25, 25.56, 13.48, 16.98, 26.93]
+          }
+        }
+      },
+      "+Z": {
+        "offset": 2.15,
+        "hits": {
+          "travel": {
+            "part": "cage",
+            "obstacle": "wing_left_20.6_floor",
+            "waypoint": [1.0, 2.0],
+            "world_bounds": [4.4, 20.4, 16.02, 5.6, 20.6, 23.98]
+          }
+        }
+      },
+      "-Z": {
+        "offset": 2.15,
+        "hits": {}
+      }
+    },
+    "notes": "—"
+  },
+  "head_baseplate_to_fixture": {
+    "index": 22,
+    "stage": "head",
+    "source": {
+      "id": "head_baseplate_store",
+      "datum": [0.95, 0.6, 15.6],
+      "mast_at_bar": [0.95, 2.6, 15.6],
+      "deck": [-1.27, 1.6, 15.6],
+      "eye": [-1.27, 3.25, 15.6],
+      "load_bounds": [0.23, 0.602, 14.82, 1.67, 2.34, 16.22]
+    },
+    "receiver": {
+      "id": "bulky_fixture",
+      "datum": [3.25, 0.6, 13.0],
+      "mast_at_bar": [3.25, 2.6, 13.0],
+      "deck": [1.03, 1.6, 13.0],
+      "eye": [1.03, 3.25, 13.0],
+      "load_bounds": [2.53, 0.602, 12.22, 3.97, 2.34, 13.62]
+    },
+    "upper_open": true,
+    "lower_open": false,
+    "side": "-X",
+    "post_from_deck": [0.7, 0, -0.65],
+    "offset": 2.22,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [-2.22, -1, 0.0],
+    "max_load_extent_on_side": 0.72,
+    "cable_contacts": [
+      [0.33, 1.49, 15.6],
+      [1.57, 1.49, 15.6]
+    ],
+    "lifting_points": [
+      [0.33, 1.4, 15.6],
+      [1.57, 1.4, 15.6]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [0.95, 2.6, 15.6],
+      "radius": 0.66,
+      "y": [3.55, 4.3]
+    },
+    "landing_capture": {
+      "waypoint": 3,
+      "mast_at_bar": [3.25, 8.0, 13.0],
+      "radius": 0.85,
+      "y": [8.0, 8.85]
+    },
+    "lamps": [
+      [2.37, 0.72, 12.49],
+      [2.37, 0.72, 13.51]
+    ],
+    "boarding": {
+      "deck": [-1.0, 0.06, 14.25],
+      "gate": "-X",
+      "mast": [1.22, 1.06, 14.25],
+      "step": [-2.5, 0, 14.25]
+    },
+    "get_off": {
+      "deck": [-1.0, 0.06, 13.0],
+      "gate": "-X",
+      "mast": [1.22, 1.06, 13.0],
+      "step": [-2.5, 0, 13.0]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [0.95, 8.0, 15.6],
+      [3.25, 8.0, 15.6],
+      [3.25, 8.0, 13.0]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 2.22,
+        "hits": {
+          "pick": {
+            "part": "cage",
+            "obstacle": "Workshop/ HD-HEAD_CROWN__001",
+            "waypoint": [0.0, 1.0],
+            "world_bounds": [3.85, 1.41, 16.48, 4.53, 1.65, 16.6]
+          }
+        }
+      },
+      "-X": {
+        "offset": 2.22,
+        "hits": {}
+      },
+      "+Z": {
+        "offset": 2.12,
+        "hits": {
+          "pick": {
+            "part": "cage",
+            "obstacle": "Workshop/ HD-HEAD_RIGHT__001",
+            "waypoint": [0.0, 1.0],
+            "world_bounds": [1.74, 0.85, 16.56, 1.8, 2.41, 17.84]
+          }
+        }
+      },
+      "-Z": {
+        "offset": 2.28,
+        "hits": {}
+      }
+    },
+    "notes": "Avoid stored crown"
+  },
+  "head_baseplate": {
+    "index": 23,
+    "stage": "head",
+    "source": {
+      "id": "bulky_fixture",
+      "datum": [3.25, 0.6, 13.0],
+      "mast_at_bar": [3.25, 2.6, 13.0],
+      "deck": [5.47, 1.6, 13.0],
+      "eye": [5.47, 3.25, 13.0],
+      "load_bounds": [2.53, 0.602, 12.22, 3.97, 2.34, 13.62]
+    },
+    "receiver": {
+      "id": "head_baseplate_receiver",
+      "datum": [13.0, 16.8, 26.0],
+      "mast_at_bar": [13.0, 18.8, 26.0],
+      "deck": [15.22, 17.8, 26.0],
+      "eye": [15.22, 19.45, 26.0],
+      "load_bounds": [12.28, 16.802, 25.22, 13.72, 18.54, 26.62]
+    },
+    "upper_open": true,
+    "lower_open": false,
+    "side": "+X",
+    "post_from_deck": [-0.7, 0, 0.65],
+    "offset": 2.22,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [2.22, -1, 0.0],
+    "max_load_extent_on_side": 0.72,
+    "cable_contacts": [
+      [2.63, 1.49, 13.0],
+      [3.87, 1.49, 13.0]
+    ],
+    "lifting_points": [
+      [2.63, 1.4, 13.0],
+      [3.87, 1.4, 13.0]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [3.25, 2.6, 13.0],
+      "radius": 0.85,
+      "y": [3.55, 4.3]
+    },
+    "landing_capture": {
+      "waypoint": 3,
+      "mast_at_bar": [13.0, 21.0, 26.0],
+      "radius": 0.5,
+      "y": [21.0, 21.85]
+    },
+    "lamps": [
+      [13.88, 16.91, 25.49],
+      [13.88, 16.91, 26.51]
+    ],
+    "boarding": {
+      "deck": [5.25, 0.06, 15.0],
+      "gate": "+X",
+      "mast": [3.03, 1.06, 15.0],
+      "step": [6.75, 0, 15.0]
+    },
+    "get_off": {
+      "deck": [13.5, 0.06, 22.25],
+      "gate": "+X",
+      "mast": [11.28, 1.06, 22.25],
+      "step": [15.0, 0, 22.25]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [3.25, 21.0, 13.0],
+      [13.0, 21.0, 13.0],
+      [13.0, 21.0, 26.0]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 2.22,
+        "hits": {}
+      },
+      "-X": {
+        "offset": 2.22,
+        "hits": {}
+      },
+      "+Z": {
+        "offset": 2.12,
+        "hits": {
+          "travel": {
+            "part": "cage",
+            "obstacle": "RopeGate",
+            "waypoint": [1.0, 2.0],
+            "world_bounds": [5.54, 20.6, 15.95, 5.6, 21.7, 16.85]
+          }
+        }
+      },
+      "-Z": {
+        "offset": 2.28,
+        "hits": {}
+      }
+    },
+    "notes": "—"
+  },
+  "head_left_to_fixture": {
+    "index": 24,
+    "stage": "head",
+    "source": {
+      "id": "head_left_store",
+      "datum": [1.4, 0.73, 10.6],
+      "mast_at_bar": [0.78, 3.43, 10.76],
+      "deck": [-1.1, 2.43, 10.76],
+      "eye": [-1.1, 4.08, 10.76],
+      "load_bounds": [0.4, 0.85, 10.02, 1.4, 2.53, 11.5]
+    },
+    "receiver": {
+      "id": "bulky_fixture",
+      "datum": [3.25, 0.73, 13.0],
+      "mast_at_bar": [2.63, 3.43, 13.16],
+      "deck": [0.75, 2.43, 13.16],
+      "eye": [0.75, 4.08, 13.16],
+      "load_bounds": [2.25, 0.85, 12.42, 3.25, 2.53, 13.9]
+    },
+    "upper_open": true,
+    "lower_open": false,
+    "side": "-X",
+    "post_from_deck": [0.7, 0, -0.65],
+    "offset": 1.88,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [-1.88, -1, 0.0],
+    "max_load_extent_on_side": 0.38,
+    "cable_contacts": [
+      [0.78, 2.23, 9.93],
+      [0.78, 2.23, 11.59]
+    ],
+    "lifting_points": [
+      [0.78, 2.23, 10.02],
+      [0.78, 2.23, 11.5]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [0.78, 3.43, 10.76],
+      "radius": 0.66,
+      "y": [4.38, 5.13]
+    },
+    "landing_capture": {
+      "waypoint": 3,
+      "mast_at_bar": [2.63, 8.7, 13.16],
+      "radius": 0.85,
+      "y": [8.7, 9.55]
+    },
+    "lamps": [
+      [2.09, 0.98, 12.54],
+      [2.09, 0.98, 13.72]
+    ],
+    "boarding": {
+      "deck": [0.25, 0.06, 9.0],
+      "gate": "-X",
+      "mast": [2.13, 1.06, 9.0],
+      "step": [-1.25, 0, 9.0]
+    },
+    "get_off": {
+      "deck": [-0.25, 0.06, 13.75],
+      "gate": "-X",
+      "mast": [1.63, 1.06, 13.75],
+      "step": [-1.75, 0, 13.75]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [0.78, 8.7, 10.76],
+      [2.63, 8.7, 10.76],
+      [2.63, 8.7, 13.16]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 2.12,
+        "hits": {}
+      },
+      "-X": {
+        "offset": 1.88,
+        "hits": {}
+      },
+      "+Z": {
+        "offset": 2.24,
+        "hits": {}
+      },
+      "-Z": {
+        "offset": 2.24,
+        "hits": {}
+      }
+    },
+    "notes": "Outboard"
+  },
+  "head_left": {
+    "index": 25,
+    "stage": "head",
+    "source": {
+      "id": "bulky_fixture",
+      "datum": [3.25, 0.73, 13.0],
+      "mast_at_bar": [2.63, 3.43, 13.16],
+      "deck": [0.75, 2.43, 13.16],
+      "eye": [0.75, 4.08, 13.16],
+      "load_bounds": [2.25, 0.85, 12.42, 3.25, 2.53, 13.9]
+    },
+    "receiver": {
+      "id": "head_left_receiver",
+      "datum": [13.0, 16.8, 26.0],
+      "mast_at_bar": [12.38, 19.5, 26.16],
+      "deck": [10.5, 18.5, 26.16],
+      "eye": [10.5, 20.15, 26.16],
+      "load_bounds": [12.0, 16.92, 25.42, 13.0, 18.6, 26.9]
+    },
+    "upper_open": true,
+    "lower_open": false,
+    "side": "-X",
+    "post_from_deck": [0.7, 0, -0.65],
+    "offset": 1.88,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [-1.88, -1, 0.0],
+    "max_load_extent_on_side": 0.38,
+    "cable_contacts": [
+      [2.63, 2.23, 12.33],
+      [2.63, 2.23, 13.99]
+    ],
+    "lifting_points": [
+      [2.63, 2.23, 12.42],
+      [2.63, 2.23, 13.9]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [2.63, 3.43, 13.16],
+      "radius": 0.85,
+      "y": [4.38, 5.13]
+    },
+    "landing_capture": {
+      "waypoint": 3,
+      "mast_at_bar": [12.38, 21.58, 26.16],
+      "radius": 0.5,
+      "y": [21.58, 21.94]
+    },
+    "lamps": [
+      [11.84, 17.05, 25.54],
+      [11.84, 17.05, 26.72]
+    ],
+    "boarding": {
+      "deck": [-0.25, 0.06, 13.75],
+      "gate": "-X",
+      "mast": [1.63, 1.06, 13.75],
+      "step": [-1.75, 0, 13.75]
+    },
+    "get_off": {
+      "deck": [12.0, 0.06, 21.75],
+      "gate": "-X",
+      "mast": [13.88, 1.06, 21.75],
+      "step": [10.5, 0, 21.75]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [2.63, 21.58, 13.16],
+      [12.38, 21.58, 13.16],
+      [12.38, 21.58, 26.16]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 2.12,
+        "hits": {}
+      },
+      "-X": {
+        "offset": 1.88,
+        "hits": {}
+      },
+      "+Z": {
+        "offset": 2.24,
+        "hits": {
+          "travel": {
+            "part": "cage",
+            "obstacle": "wing_left_20.6_floor",
+            "waypoint": [1.0, 2.0],
+            "world_bounds": [4.4, 20.4, 16.02, 5.6, 20.6, 23.98]
+          },
+          "land": {
+            "part": "cage",
+            "obstacle": "rope_boom_rear_12.4",
+            "waypoint": [3.0, 4.0],
+            "world_bounds": [12.34, 21.74, 28.3, 12.46, 21.86, 30.3]
+          }
+        }
+      },
+      "-Z": {
+        "offset": 2.24,
+        "hits": {}
+      }
+    },
+    "notes": "Outboard"
+  },
+  "head_right_to_fixture": {
+    "index": 26,
+    "stage": "head",
+    "source": {
+      "id": "head_right_store",
+      "datum": [0.8, 0.73, 17.1],
+      "mast_at_bar": [1.42, 3.43, 17.26],
+      "deck": [3.3, 2.43, 17.26],
+      "eye": [3.3, 4.08, 17.26],
+      "load_bounds": [0.8, 0.85, 16.52, 1.8, 2.53, 18.0]
+    },
+    "receiver": {
+      "id": "bulky_fixture",
+      "datum": [3.25, 0.73, 13.0],
+      "mast_at_bar": [3.87, 3.43, 13.16],
+      "deck": [5.75, 2.43, 13.16],
+      "eye": [5.75, 4.08, 13.16],
+      "load_bounds": [3.25, 0.85, 12.42, 4.25, 2.53, 13.9]
+    },
+    "upper_open": true,
+    "lower_open": false,
+    "side": "+X",
+    "post_from_deck": [-0.7, 0, 0.65],
+    "offset": 1.88,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [1.88, -1, 0.0],
+    "max_load_extent_on_side": 0.38,
+    "cable_contacts": [
+      [1.42, 2.23, 16.43],
+      [1.42, 2.23, 18.09]
+    ],
+    "lifting_points": [
+      [1.42, 2.23, 16.52],
+      [1.42, 2.23, 18.0]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [1.42, 3.43, 17.26],
+      "radius": 0.66,
+      "y": [4.38, 5.13]
+    },
+    "landing_capture": {
+      "waypoint": 3,
+      "mast_at_bar": [3.87, 8.7, 13.16],
+      "radius": 0.85,
+      "y": [8.7, 9.55]
+    },
+    "lamps": [
+      [4.41, 0.98, 12.54],
+      [4.41, 0.98, 13.72]
+    ],
+    "boarding": {
+      "deck": [1.75, 0.06, 19.0],
+      "gate": "+X",
+      "mast": [-0.13, 1.06, 19.0],
+      "step": [3.25, 0, 19.0]
+    },
+    "get_off": {
+      "deck": [6.75, 0.06, 13.0],
+      "gate": "+X",
+      "mast": [4.87, 1.06, 13.0],
+      "step": [8.25, 0, 13.0]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [1.42, 8.7, 17.26],
+      [3.87, 8.7, 17.26],
+      [3.87, 8.7, 13.16]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 1.88,
+        "hits": {}
+      },
+      "-X": {
+        "offset": 2.12,
+        "hits": {}
+      },
+      "+Z": {
+        "offset": 2.24,
+        "hits": {}
+      },
+      "-Z": {
+        "offset": 2.24,
+        "hits": {}
+      }
+    },
+    "notes": "—"
+  },
+  "head_right": {
+    "index": 27,
+    "stage": "head",
+    "source": {
+      "id": "bulky_fixture",
+      "datum": [3.25, 0.73, 13.0],
+      "mast_at_bar": [3.87, 3.43, 13.16],
+      "deck": [5.75, 2.43, 13.16],
+      "eye": [5.75, 4.08, 13.16],
+      "load_bounds": [3.25, 0.85, 12.42, 4.25, 2.53, 13.9]
+    },
+    "receiver": {
+      "id": "head_right_receiver",
+      "datum": [13.0, 16.8, 26.0],
+      "mast_at_bar": [13.62, 19.5, 26.16],
+      "deck": [15.5, 18.5, 26.16],
+      "eye": [15.5, 20.15, 26.16],
+      "load_bounds": [13.0, 16.92, 25.42, 14.0, 18.6, 26.9]
+    },
+    "upper_open": true,
+    "lower_open": false,
+    "side": "+X",
+    "post_from_deck": [-0.7, 0, 0.65],
+    "offset": 1.88,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [1.88, -1, 0.0],
+    "max_load_extent_on_side": 0.38,
+    "cable_contacts": [
+      [3.87, 2.23, 12.33],
+      [3.87, 2.23, 13.99]
+    ],
+    "lifting_points": [
+      [3.87, 2.23, 12.42],
+      [3.87, 2.23, 13.9]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [3.87, 3.43, 13.16],
+      "radius": 0.85,
+      "y": [4.38, 5.13]
+    },
+    "landing_capture": {
+      "waypoint": 3,
+      "mast_at_bar": [13.62, 21.58, 26.16],
+      "radius": 0.5,
+      "y": [21.58, 21.94]
+    },
+    "lamps": [
+      [14.16, 17.05, 25.54],
+      [14.16, 17.05, 26.72]
+    ],
+    "boarding": {
+      "deck": [6.75, 0.06, 13.0],
+      "gate": "+X",
+      "mast": [4.87, 1.06, 13.0],
+      "step": [8.25, 0, 13.0]
+    },
+    "get_off": {
+      "deck": [14.0, 0.06, 21.75],
+      "gate": "+X",
+      "mast": [12.12, 1.06, 21.75],
+      "step": [15.5, 0, 21.75]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [3.87, 21.58, 13.16],
+      [13.62, 21.58, 13.16],
+      [13.62, 21.58, 26.16]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 1.88,
+        "hits": {}
+      },
+      "-X": {
+        "offset": 2.12,
+        "hits": {
+          "land": {
+            "part": "cage",
+            "obstacle": "HD-HEAD_LEFT__001",
+            "waypoint": [3.0, 4.0],
+            "world_bounds": [12.15, 18.48, 25.52, 12.21, 18.6, 25.58]
+          }
+        }
+      },
+      "+Z": {
+        "offset": 2.24,
+        "hits": {
+          "pick": {
+            "part": "cage",
+            "obstacle": "wing_left_20.6_floor",
+            "waypoint": [0.0, 1.0],
+            "world_bounds": [4.4, 20.4, 16.02, 5.6, 20.6, 23.98]
+          },
+          "travel": {
+            "part": "cage",
+            "obstacle": "wing_left_20.6_floor",
+            "waypoint": [1.0, 2.0],
+            "world_bounds": [4.4, 20.4, 16.02, 5.6, 20.6, 23.98]
+          },
+          "land": {
+            "part": "cage",
+            "obstacle": "rope_boom_rear_13.6",
+            "waypoint": [3.0, 4.0],
+            "world_bounds": [13.54, 21.74, 28.3, 13.66, 21.86, 30.3]
+          }
+        }
+      },
+      "-Z": {
+        "offset": 2.24,
+        "hits": {}
+      }
+    },
+    "notes": "—"
+  },
+  "head_top_to_fixture": {
+    "index": 28,
+    "stage": "head",
+    "source": {
+      "id": "head_top_store",
+      "datum": [5.15, -0.71, 10.6],
+      "mast_at_bar": [5.15, 2.37, 10.7],
+      "deck": [7.57, 1.37, 10.7],
+      "eye": [7.57, 3.02, 10.7],
+      "load_bounds": [4.23, 0.85, 9.9, 6.07, 1.29, 11.5]
+    },
+    "receiver": {
+      "id": "bulky_fixture",
+      "datum": [3.25, -0.71, 13.0],
+      "mast_at_bar": [3.25, 2.37, 13.1],
+      "deck": [5.67, 1.37, 13.1],
+      "eye": [5.67, 3.02, 13.1],
+      "load_bounds": [2.33, 0.85, 12.3, 4.17, 1.29, 13.9]
+    },
+    "upper_open": true,
+    "lower_open": false,
+    "side": "+X",
+    "post_from_deck": [-0.7, 0, 0.65],
+    "offset": 2.42,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [2.42, -1, 0.0],
+    "max_load_extent_on_side": 0.92,
+    "cable_contacts": [
+      [4.53, 1.17, 9.81],
+      [4.53, 1.17, 11.59],
+      [5.77, 1.17, 9.81],
+      [5.77, 1.17, 11.59]
+    ],
+    "lifting_points": [
+      [4.53, 1.17, 9.9],
+      [4.53, 1.17, 11.5],
+      [5.77, 1.17, 9.9],
+      [5.77, 1.17, 11.5]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [5.15, 2.37, 10.7],
+      "radius": 0.66,
+      "y": [3.32, 4.07]
+    },
+    "landing_capture": {
+      "waypoint": 3,
+      "mast_at_bar": [3.25, 9.08, 13.1],
+      "radius": 0.85,
+      "y": [9.08, 9.93]
+    },
+    "lamps": [
+      [4.35, 0.97, 12.52],
+      [4.35, 0.97, 13.69]
+    ],
+    "boarding": {
+      "deck": [5.5, 0.06, 8.75],
+      "gate": "+X",
+      "mast": [3.08, 1.06, 8.75],
+      "step": [7.0, 0, 8.75]
+    },
+    "get_off": {
+      "deck": [7.75, 0.06, 13.0],
+      "gate": "+X",
+      "mast": [5.33, 1.06, 13.0],
+      "step": [9.25, 0, 13.0]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [5.15, 9.08, 10.7],
+      [3.25, 9.08, 10.7],
+      [3.25, 9.08, 13.1]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 2.42,
+        "hits": {}
+      },
+      "-X": {
+        "offset": 2.42,
+        "hits": {
+          "land": {
+            "part": "cage",
+            "obstacle": "fixture",
+            "waypoint": [3.0, 4.0],
+            "world_bounds": [1.18, 0.0, 11.65, 1.32, 1.3, 12.35]
+          }
+        }
+      },
+      "+Z": {
+        "offset": 2.3,
+        "hits": {}
+      },
+      "-Z": {
+        "offset": 2.3,
+        "hits": {}
+      }
+    },
+    "notes": "—"
+  },
+  "head_top": {
+    "index": 29,
+    "stage": "head",
+    "source": {
+      "id": "bulky_fixture",
+      "datum": [3.25, -0.71, 13.0],
+      "mast_at_bar": [3.25, 2.37, 13.1],
+      "deck": [5.67, 1.37, 13.1],
+      "eye": [5.67, 3.02, 13.1],
+      "load_bounds": [2.33, 0.85, 12.3, 4.17, 1.29, 13.9]
+    },
+    "receiver": {
+      "id": "head_top_receiver",
+      "datum": [13.0, 16.8, 26.0],
+      "mast_at_bar": [13.0, 19.88, 26.1],
+      "deck": [15.42, 18.88, 26.1],
+      "eye": [15.42, 20.53, 26.1],
+      "load_bounds": [12.08, 18.36, 25.3, 13.92, 18.8, 26.9]
+    },
+    "upper_open": true,
+    "lower_open": false,
+    "side": "+X",
+    "post_from_deck": [-0.7, 0, 0.65],
+    "offset": 2.42,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [2.42, -1, 0.0],
+    "max_load_extent_on_side": 0.92,
+    "cable_contacts": [
+      [2.63, 1.17, 12.21],
+      [2.63, 1.17, 13.99],
+      [3.87, 1.17, 12.21],
+      [3.87, 1.17, 13.99]
+    ],
+    "lifting_points": [
+      [2.63, 1.17, 12.3],
+      [2.63, 1.17, 13.9],
+      [3.87, 1.17, 12.3],
+      [3.87, 1.17, 13.9]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [3.25, 2.37, 13.1],
+      "radius": 0.85,
+      "y": [3.32, 4.07]
+    },
+    "landing_capture": {
+      "waypoint": 3,
+      "mast_at_bar": [13.0, 20.52, 26.1],
+      "radius": 0.5,
+      "y": [20.52, 21.37]
+    },
+    "lamps": [
+      [14.1, 18.48, 25.52],
+      [14.1, 18.48, 26.69]
+    ],
+    "boarding": {
+      "deck": [7.75, 0.06, 13.0],
+      "gate": "+X",
+      "mast": [5.33, 1.06, 13.0],
+      "step": [9.25, 0, 13.0]
+    },
+    "get_off": {
+      "deck": [13.5, 0.06, 21.75],
+      "gate": "+X",
+      "mast": [11.08, 1.06, 21.75],
+      "step": [15.0, 0, 21.75]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [3.25, 20.52, 13.1],
+      [13.0, 20.52, 13.1],
+      [13.0, 20.52, 26.1]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 2.42,
+        "hits": {}
+      },
+      "-X": {
+        "offset": 2.42,
+        "hits": {
+          "pick": {
+            "part": "cage",
+            "obstacle": "fixture",
+            "waypoint": [0.0, 1.0],
+            "world_bounds": [1.18, 0.0, 11.65, 1.32, 1.3, 12.35]
+          }
+        }
+      },
+      "+Z": {
+        "offset": 2.3,
+        "hits": {
+          "travel": {
+            "part": "cage",
+            "obstacle": "wing_left_20.6_floor",
+            "waypoint": [1.0, 2.0],
+            "world_bounds": [4.4, 20.4, 16.02, 5.6, 20.6, 23.98]
+          }
+        }
+      },
+      "-Z": {
+        "offset": 2.3,
+        "hits": {}
+      }
+    },
+    "notes": "—"
+  },
+  "head_crown_to_fixture": {
+    "index": 30,
+    "stage": "head_sensors",
+    "source": {
+      "id": "head_crown_store",
+      "datum": [5.15, -0.95, 17.1],
+      "mast_at_bar": [5.15, 2.61, 16.12],
+      "deck": [7.95, 1.61, 16.12],
+      "eye": [7.95, 3.26, 16.12],
+      "load_bounds": [3.85, 0.85, 16.42, 6.45, 1.65, 16.66]
+    },
+    "receiver": {
+      "id": "bulky_fixture",
+      "datum": [3.25, -0.95, 13.0],
+      "mast_at_bar": [3.25, 2.61, 12.02],
+      "deck": [6.05, 1.61, 12.02],
+      "eye": [6.05, 3.26, 12.02],
+      "load_bounds": [1.95, 0.85, 12.32, 4.55, 1.65, 12.56]
+    },
+    "upper_open": false,
+    "lower_open": false,
+    "side": "+X",
+    "post_from_deck": [-0.7, 0, 0.65],
+    "offset": 2.8,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [2.8, -1, 0.0],
+    "max_load_extent_on_side": 1.3,
+    "cable_contacts": [
+      [4.57, 1.41, 16.33],
+      [5.73, 1.41, 16.33]
+    ],
+    "lifting_points": [
+      [4.57, 1.41, 16.42],
+      [5.73, 1.41, 16.42]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [5.15, 2.61, 16.12],
+      "radius": 0.66,
+      "y": [3.56, 4.31]
+    },
+    "landing_capture": {
+      "waypoint": 3,
+      "mast_at_bar": [3.25, 9.56, 12.02],
+      "radius": 0.85,
+      "y": [9.56, 10.41]
+    },
+    "lamps": [
+      [4.7, 0.99, 12.31],
+      [4.7, 0.99, 12.72]
+    ],
+    "boarding": {
+      "deck": [8.0, 0.06, 12.75],
+      "gate": "+X",
+      "mast": [5.2, 1.06, 12.75],
+      "step": [9.5, 0, 12.75]
+    },
+    "get_off": {
+      "deck": [7.0, 0.06, 10.75],
+      "gate": "+X",
+      "mast": [4.2, 1.06, 10.75],
+      "step": [8.5, 0, 10.75]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [5.15, 9.56, 16.12],
+      [3.25, 9.56, 16.12],
+      [3.25, 9.56, 12.02]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 2.8,
+        "hits": {}
+      },
+      "-X": {
+        "offset": 2.8,
+        "hits": {}
+      },
+      "+Z": {
+        "offset": 2.04,
+        "hits": {}
+      },
+      "-Z": {
+        "offset": 1.2,
+        "hits": {}
+      }
+    },
+    "notes": "Upper closed for this trip"
+  },
+  "head_crown": {
+    "index": 31,
+    "stage": "head_sensors",
+    "source": {
+      "id": "bulky_fixture",
+      "datum": [3.25, -0.95, 13.0],
+      "mast_at_bar": [3.25, 2.61, 12.02],
+      "deck": [6.05, 1.61, 12.02],
+      "eye": [6.05, 3.26, 12.02],
+      "load_bounds": [1.95, 0.85, 12.32, 4.55, 1.65, 12.56]
+    },
+    "receiver": {
+      "id": "head_crown_receiver",
+      "datum": [13.0, 16.8, 26.0],
+      "mast_at_bar": [13.0, 20.36, 25.02],
+      "deck": [15.8, 19.36, 25.02],
+      "eye": [15.8, 21.01, 25.02],
+      "load_bounds": [11.7, 18.6, 25.32, 14.3, 19.4, 25.56]
+    },
+    "upper_open": true,
+    "lower_open": false,
+    "side": "+X",
+    "post_from_deck": [-0.7, 0, 0.65],
+    "offset": 2.8,
+    "floor_from_bar": -1,
+    "deck_from_mast_at_bar": [2.8, -1, 0.0],
+    "max_load_extent_on_side": 1.3,
+    "cable_contacts": [
+      [2.67, 1.41, 12.23],
+      [3.83, 1.41, 12.23]
+    ],
+    "lifting_points": [
+      [2.67, 1.41, 12.32],
+      [3.83, 1.41, 12.32]
+    ],
+    "pickup_capture": {
+      "waypoint": 0,
+      "mast_at_bar": [3.25, 2.61, 12.02],
+      "radius": 0.85,
+      "y": [3.56, 4.31]
+    },
+    "landing_capture": {
+      "waypoint": 3,
+      "mast_at_bar": [13.0, 20.76, 25.02],
+      "radius": 0.5,
+      "y": [20.76, 21.61]
+    },
+    "lamps": [
+      [14.45, 18.74, 25.31],
+      [14.45, 18.74, 25.72]
+    ],
+    "boarding": {
+      "deck": [7.0, 0.06, 10.75],
+      "gate": "+X",
+      "mast": [4.2, 1.06, 10.75],
+      "step": [8.5, 0, 10.75]
+    },
+    "get_off": {
+      "deck": [13.5, 0.06, 22.25],
+      "gate": "+X",
+      "mast": [10.7, 1.06, 22.25],
+      "step": [15.0, 0, 22.25]
+    },
+    "clears": true,
+    "travel_clear": true,
+    "carry_mast_at_bar": [
+      [3.25, 20.76, 12.02],
+      [13.0, 20.76, 12.02],
+      [13.0, 20.76, 25.02]
+    ],
+    "baseline_at_minus_1": {
+      "+X": {
+        "offset": 2.8,
+        "hits": {}
+      },
+      "-X": {
+        "offset": 2.8,
+        "hits": {}
+      },
+      "+Z": {
+        "offset": 2.04,
+        "hits": {}
+      },
+      "-Z": {
+        "offset": 1.2,
+        "hits": {}
+      }
+    },
+    "notes": "Reopen upper"
+  }
+}

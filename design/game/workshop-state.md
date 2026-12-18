@@ -58,7 +58,7 @@ the manual "Deploy web build" action.
 2. Full playthrough on why the crane and rigs feel "not great"
    ([notes](robot-workshop-playtest-checklist.md#recheck-sweep-passed--2026-10-31)); design goals in
    [final-gantry milestones](robot-workshop-playtest-checklist.md#final-gantry-milestones-and-crane-feel--2026-10-31)
-   (robot puts on its own head, core last, a satisfying crane); nothing decided.
+   (robot puts on its own head, core last, a satisfying crane). Crane direction chosen 2026-12-19: [hook ride brief](handoff/crane-hook-ride/README.md).
 3. [Machine operation](handoff/operated-machines/README.md) is **in progress**: gantry fixes
    are accepted; the crane operator view was rejected and not merged; the foot rig is not
    converted ([findings](robot-workshop-playtest-checklist.md#machine-operation-and-gantry-access--2026-10-26)). The

@@ -346,6 +346,13 @@ milestones. Ideas raised, none chosen:
   finale.
 - One-off sequences: a countdown checklist before each move, and viewing stations.
 
+**Direction chosen (2026-12-19), not built:** the player rides the hook on a
+side-hung grating platform with camera-relative driving and capture zones at
+pickup and landing. Progression goes Drive → Send (crane remote) → the robot's
+own hands for the head. The user approved the side platform ("I love that
+idea"); routine trips must stay simple, with no sway or tag lines. Plan and
+open decisions: [crane hook ride brief](handoff/crane-hook-ride/README.md).
+
 ## Control cues through models — 2026-10-31
 
 - [x] **Player rule:** the glowing "use machine" steps follow the same rules as
