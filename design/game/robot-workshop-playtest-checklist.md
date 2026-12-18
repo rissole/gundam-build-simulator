@@ -124,7 +124,8 @@ Automated, headless Chrome on an M2 (not player approval):
 - [ ] First load time from GitHub Pages, and whether the wait feels acceptable
 - [ ] FPS in a late stage (robot in the gantry), on your usual browser
 - [ ] Esc in real (not headless) Chrome and Safari: pauses, and a click resumes look
-- [ ] Ctrl (crouch / lower) feels safe: Ctrl+W closes the tab
+- [ ] Ctrl now toggles crouch everywhere (held Ctrl+W closed the browser tab). Rope descent and platform lowering still hold Ctrl, so Ctrl+W can still close the tab while swinging on a rope or lowering
+- [ ] Pointer lock: Esc or a tab switch opens the pause menu; after an Esc resume the view stays still until one click recaptures
 - [ ] Save, close the tab, reopen: Continue your workshop restores it (closing alone does not save)
 - [ ] Anything that looks wrong only in the browser (missing icons, text, lights)
 

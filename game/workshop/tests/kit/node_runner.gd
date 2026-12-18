@@ -44,13 +44,13 @@ func aim(point: Vector3, distance: float = 1.35) -> void:
 	await player_driver().stage_aim("isolated connection",point,Vector3(point.x,.025,point.z+distance))
 
 func crouched_click(point: Vector3) -> void:
-	hold(KEY_CTRL,true)
+	key(KEY_CTRL);release(KEY_CTRL)
 	await frames(18)
 	await aim(point)
 	expect(game.crouched and game.ghost.visible,"Crouched placement has a reachable, visible preview")
 	# Godot's macOS backend reports Control + left click as right + Control.
 	click(MOUSE_BUTTON_RIGHT if OS.has_feature("macos") else MOUSE_BUTTON_LEFT,true)
-	hold(KEY_CTRL,false)
+	key(KEY_CTRL);release(KEY_CTRL)
 	await frames(18)
 
 

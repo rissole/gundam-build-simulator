@@ -142,7 +142,7 @@ to freeze the game. [shader_warmup.gd](scripts/shader_warmup.gd) now draws every
 six view directions behind a plain cover before the picker opens and after a stage is prepared,
 and keeps the cover until frames are fast again. It runs
 single-threaded and saves to browser storage. Closing the tab does not save, and the pause
-menu has no Quit. Ctrl+W closes the tab. [Playtest notes](../../design/game/robot-workshop-playtest-checklist.md#web-build--2026-12-18).
+menu has no Quit. Ctrl toggles crouch, so walking never holds Ctrl+W (which closes the tab). [Playtest notes](../../design/game/robot-workshop-playtest-checklist.md#web-build--2026-12-18).
 
 ## Stages
 
@@ -291,7 +291,7 @@ Backpack hinge access remains an open design challenge.
 | WASD / mouse | Move / look; while hanging, pump swing / free look (hold into a surface to brace) |
 | Shift while moving | Move faster |
 | Space | Jump; while clipped to a rope, hold to ascend |
-| Hold Ctrl | Crouch; while clipped to a rope, descend |
+| Ctrl | Toggle crouch; while clipped to a rope, hold to descend |
 | E | Stock/refill a pocket, carry a component/assembly, or operate a bay control |
 | 1 2 3 4 5 6 7 8 9 0 | Select one of the ten pockets |
 | Left click | Attach the selected small part, or place the carried component/assembly |
@@ -317,7 +317,7 @@ Each of the ten pockets holds one small-part type, with up to 20 copies per stac
 - Each workbench stand turns and tilts independently. Its orientation resets on reload. The foot uses a mechanically supported cradle with controlled work positions and an access platform/ramp; the crane collects it from the fixture. Equipment movement preserves mounted child poses and physical identities; parent construction and undo wait until it is stationary in the assembly bay.
 - Reachable pickup and collection targets under the crosshair get a thin contour; fixed equipment keeps its Operate prompt without a contour. Up to four recently focused objects reuse hidden contours, which inherit their source meshes' motion and visibility. Geometry, material and assembly changes invalidate the relevant cache; stable focus avoids hierarchy scans and renderer transform updates. Compact world prompts follow the object and use keyboard keycaps; obstacles hide both. With no part selected, unfinished builds keep one whole-assembly pickup prompt. With a selected part, nearby connections take priority; E still picks up their containing assembly. Aiming at the whole in-progress workpiece uses its cached bounds to reveal a compatible, ready destination in yellow within 6 m. The prompt asks you to move closer or aim at the highlighted connection; precise, reachable aim turns it green. Yellow guidance alone never permits attachment. Scenery, missing prerequisites and moving equipment suppress distant guidance. A valid green attachment preview stands on its own, while blocked or incompatible actions retain explanatory feedback. Placement never outlines the entire receiving assembly. Prompt and preview share one approach check per update; actual clicks recheck collision, and settled carried parts skip redundant rotation sweeps.
 - Translucent in-game manual, notification and inventory panels; opaque pause/help and manual-browser windows with the workshop visible around them. The compact ten-pocket bar uses square cards with readable IDs, functional variants and counts. Hand and two-hand components are centered by their geometry, with size-aware forward clearance and solid collision.
-- Hold-to-crouch movement with a lower camera/collision capsule and an overhead clearance check before standing.
+- Toggle crouch (Ctrl) movement with a lower camera/collision capsule and an overhead clearance check before standing.
 - Ten persistent pockets with baked part images, IDs and per-stack counts. The separate hands summary appears only while carrying and replaces pickup popups; selected pocket information stays in the action bar. The grouped Escape menu offers keyboard focus, resume, confirmed restart and quit.
 - Non-exclusive fullscreen at launch, with the HUD scaled to the display.
 - Finite labelled drawers for small parts, open shelves for larger components, and part-ID tooltips. Small stock has no loose 3D meshes or physics bodies; installed parts and attachment previews still use their source geometry.

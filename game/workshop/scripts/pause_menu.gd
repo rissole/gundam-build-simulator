@@ -80,7 +80,7 @@ func build(root: Control) -> void:
 	col.add_child(grid)
 	grid.add_child(_control_group("Move & inspect",[
 		[["W","A","S","D"],"Walk / pump rope swing"],[["~Mouse"],"Look around"],[["~Hold","Shift"],"Walk faster"],
-		[["Space"],"Jump / rope up"],[["~Hold","Ctrl"],"Crouch / rope down"],[["~Mouse wheel"],"Zoom in / out"]]))
+		[["Space"],"Jump / rope up"],[["Ctrl"],"Crouch / stand · hold: rope down"],[["~Mouse wheel"],"Zoom in / out"]]))
 	grid.add_child(_control_group("Parts & pockets",[
 		[["E"],"Stock / carry / operate equipment"],[["1","~–","0"],"Select pocket"],
 		[["Q"],"Unclip rope / set down component"],[["B"],"Clear selected pocket"]]))

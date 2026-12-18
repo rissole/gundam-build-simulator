@@ -2,6 +2,9 @@ extends RefCounted
 ## First-person body: creation, walking, crouch, jump and mouse look.
 const Sweep = preload("res://scripts/motion_sweep.gd")
 var game: Node
+## Ctrl toggles crouch rather than being held: a held Ctrl with W, T, N or Tab
+## is a browser shortcut (Ctrl+W closed the web build's tab).
+var crouch_on := false
 
 func _init(workshop: Node) -> void:
 	game = workshop
@@ -50,10 +53,12 @@ func movement_pressed(code: Key) -> bool:
 func physics(delta: float) -> void:
 	var rope = game.equipment.get_equipment("rope_access")
 	if rope!=null and rope.attached():
+		# Ctrl lowers on a rope; those presses must not leave a crouch behind.
+		crouch_on = false
 		_rope_physics(rope,delta)
 		return
 	if not game.paused and not game.desktop_input.modal_active() and not game.desktop_input.dragging():
-		update_crouch(movement_pressed(KEY_CTRL),delta)
+		update_crouch(crouch_on,delta)
 		var move = Vector2(float(movement_pressed(KEY_D))-float(movement_pressed(KEY_A)),float(movement_pressed(KEY_S))-float(movement_pressed(KEY_W))).normalized()
 		var direction = game.player.basis*Vector3(move.x,0,move.y)
 		var speed = 4.5 if movement_pressed(KEY_SHIFT) else 2.8
