@@ -95,6 +95,16 @@ Reported by the user from a playtester's session. To-dos; nothing implemented ye
   and hangs) also draws in its shelf material. The pad then rendered dark grey and
   solid: clearly the same part, a little lighter than the near-black pad in the
   hangar.
+  **Agent browser check, 2026-12-19** (local web export in Chrome, keyboard only):
+  the step panel and manual draw the pad dark and solid with metal sleeves, and
+  heel positions show the dark pad on blue context. Frame gaps measured in the page
+  against a baseline export of the commit before these changes, same steps:
+  opening the manual 50 ms (baseline 100 ms); first "Heel position 1" drawing
+  99 ms (baseline **1,333 ms**); other steps under 40 ms (baseline up to 117 ms). So
+  the new drawing path reduces the existing first-drawing hitch rather than adding
+  one; one run each, so treat the figures as indicative. The marker and edge arrow
+  could not be checked in the browser: mouse look needs real pointer lock, which
+  automated clicks don't get.
 
 ## Too much text — 2026-12-18
 
