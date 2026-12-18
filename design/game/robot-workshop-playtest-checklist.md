@@ -88,6 +88,13 @@ Reported by the user from a playtester's session. To-dos; nothing implemented ye
   - [ ] Recheck in the web build: metal parts show a sheen, not flat black, and
     opening the manual causes no new hitch (the drawing sky's shader isn't in the
     browser warm-up).
+  **Agent rendered check, 2026-12-19** (native renderer, scripted heel-pad step;
+  not a player test, not the web build): the pad was still drawn as light slate
+  context, because a `prepare` step treated the build itself as context. Now, in
+  `prepare` and `components` steps, the build's own root (what the player fetches
+  and hangs) also draws in its shelf material. The pad then rendered dark grey and
+  solid: clearly the same part, a little lighter than the near-black pad in the
+  hangar.
 
 ## Too much text — 2026-12-18
 
@@ -522,6 +529,25 @@ pass. No rendered review and no playtest yet.
 - [ ] Hiding the cone in reach feels right (this answers the open question
   above by fading the marker, not the glow).
 - [ ] Open: should machine-guided steps get a marker over the control too?
+
+**Agent rendered check, 2026-12-19** (native renderer, scripted heel-pad step at
+12 m, 25 m, behind, beside and in reach; not a player test, not the web build). The
+cone reads clearly at 12 m and 25 m, where the four sleeve glows are only specks.
+Fixed after the check:
+- straight behind, the arrow sat at bottom centre inside the pocket bar. Behind,
+  it now always points left or right at crosshair height, and the bottom 24 % of
+  the screen is kept clear;
+- the arrow drew under the step panel, so it looked dim. It is now above the HUD;
+- close up, the arrow still showed while the stand's glow filled part of the
+  screen. It now shows only when no corner of the destination and not the cone is
+  on screen.
+
+Seen, not changed (existing behaviour):
+- the stand for the first pad is 1.5 m from its shelf, so the cone never shows on
+  that step: the glow alone has to do it there;
+- while carrying the pad, the aimed stand shows the green preview while the
+  amber glow can sit on a different, nearer stand at the same time;
+- the carried pad covers the middle of the view, hiding the stand behind it.
 
 ## Recheck sweep passed — 2026-10-31
 

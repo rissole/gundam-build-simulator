@@ -84,6 +84,8 @@ func run() -> void:
 	expect(drawn[2].material_override == fitted_material,"Fitted and context parts share one context material")
 	expect(fitted_material.get_shader_parameter("clip_min") == null,"Automatic context is not clipped to the step's part")
 	expect(game.painted == 0,"No diagram part is painted with a workshop tint")
+	diagram.show_parts(game,[{"source":"fitted","highlight":false,"installed":true,"own_material":true},{"source":"part","highlight":true,"installed":false}])
+	expect(diagram.stage.get_child(0).material_override == null,"The build being prepared draws in its shelf material, since the player fetches it")
 	var environment: Environment = _environment(diagram)
 	var ambient: Color = environment.ambient_light_color
 	expect(is_equal_approx(ambient.r,ambient.g) and is_equal_approx(ambient.g,ambient.b),"Diagram ambient light is neutral white")

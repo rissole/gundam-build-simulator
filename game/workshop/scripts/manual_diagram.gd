@@ -172,7 +172,7 @@ func show_parts(game: Node, entries: Array, views: Array = [], options: Dictiona
 			if options.get("offsets",{}).has(entry.source):
 				var offset = options.offsets[entry.source]
 				mesh.position += Vector3(offset[0],offset[1],offset[2])
-		if entry.get("faint",false) or not highlight:
+		if entry.get("faint",false) or not (highlight or entry.get("own_material",false)):
 			if authored:
 				var context_material = ShaderMaterial.new()
 				context_material.shader = context_shader

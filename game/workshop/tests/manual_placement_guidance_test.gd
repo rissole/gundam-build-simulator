@@ -81,13 +81,16 @@ func run() -> void:
 	expect(is_equal_approx(cue.marker.global_basis.get_scale().y/near_size,(20.0-0.5)/(10.0-0.5)) or cue.marker.global_basis.get_scale().y>near_size*1.8,"The marker grows with distance to keep its screen size")
 	expect(not cue.edge_arrow.visible,"No edge arrow while the destination is on screen")
 	game.camera.position=Vector3(1.5,0,-10);cue.update()
-	expect(cue.edge_arrow.visible and cue.edge_arrow.position.y>cue.edge_arrow.get_viewport().get_visible_rect().get_center().y,"A destination straight behind the player gets an edge arrow at the bottom")
+	var screen: Rect2=cue.edge_arrow.get_viewport().get_visible_rect()
+	expect(cue.edge_arrow.visible and is_equal_approx(cue.edge_arrow.rotation,0.0) and cue.edge_arrow.position.y<screen.end.y*(1.0-Guidance.EDGE_BOTTOM_SHARE),"Straight behind, the edge arrow points to a side, clear of the pocket bar")
 	game.camera.position=Vector3(-8,0,-10);cue.update()
 	expect(cue.edge_arrow.visible and is_equal_approx(cue.edge_arrow.rotation,0.0),"Behind and to one side, the edge arrow points the way to turn")
 	game.camera.position=Vector3(1.5,0,2);cue.update()
 	expect(not cue.marker.visible and shown(cue)==2,"In reach, the marker hides and the glow stays")
+	game.camera.position=Vector3(1.5,1.2,1.2);game.camera.look_at(Vector3(1.5,0,0));cue.update();game.camera.rotation=Vector3.ZERO
+	expect(not cue.edge_arrow.visible,"No edge arrow while the destination is in view, even if the cone's point is not")
 	game.camera.position=Vector3.ZERO
-	expect(Guidance.edge_point(Vector2(100,50),Vector2(90,40),Vector2(1,0))==Vector2(190,50) and Guidance.edge_point(Vector2(100,50),Vector2(90,40),Vector2(1,1))==Vector2(140,90),"The edge arrow sits where its bearing leaves the inset screen")
+	expect(Guidance.edge_point(Rect2(10,10,180,80),Vector2(1,0))==Vector2(190,50) and Guidance.edge_point(Rect2(10,10,180,80),Vector2(1,1))==Vector2(140,90),"The edge arrow sits where its bearing leaves the inset screen")
 	var glow: Color=cue.material.get_shader_parameter("glow_color")
 	expect(glow.is_equal_approx(Color(game.SNAP_DISTANT_COLOR,1.0)) and not glow.is_equal_approx(Color(game.SNAP_READY_COLOR,1.0)),"The unchecked glow is amber; ready green is left to the aimed preview")
 	game.model.assemblies.frame.slots.bolt_a="b0";cue.update()

@@ -222,7 +222,10 @@ func diagram_entries(owner: String, page_index: int) -> Array:
 			# supply a connection-scale display source; never assume a part here.
 			if spec.has("assembly") and not spec.has("pose_source"):
 				continue
-			entries.append({"source":spec.pose_source,"highlight":slots.has(sid),"installed":not assembly.slots[sid].is_empty(),"faint":sid == definition.get("root_slot","") and component_view})
+			# When a step prepares or lists the build, its own root is what the
+			# player fetches and hangs: it draws in its shelf material, not as context.
+			var shelf_root: bool = sid == definition.get("root_slot","") and (component_view or step.get("view","") == "prepare")
+			entries.append({"source":spec.pose_source,"highlight":slots.has(sid),"installed":not assembly.slots[sid].is_empty(),"own_material":shelf_root})
 	var context: Array = step.get("context_sources",definition.get("context_sources",[]))
 	if not context is Array:
 		context = []
