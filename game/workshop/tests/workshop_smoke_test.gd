@@ -29,8 +29,8 @@ func run() -> void:
 	expect(not warmup.needed(game),"automated boots skip the browser shader warm-up")
 	var samples=warmup._samples(game)
 	var sampled=samples.get_children().map(func(sample):return sample.material_override)
-	for cue in [game.ghost_material,game.interaction_outline.outline_material,game.manual_placement_guidance.material,game.manual_control_guidance.outlines[0].outline_material]:
-		expect(cue in sampled,"shader warm-up samples "+str(cue.get("shader").resource_path if cue is ShaderMaterial else "the carried-part ghost"))
+	for cue in [game.ghost_material,game.milestone_material,game.interaction_outline.outline_material,game.manual_placement_guidance.material,game.manual_control_guidance.outlines[0].outline_material]:
+		expect(cue in sampled,"shader warm-up samples "+str(cue.get("shader").resource_path if cue is ShaderMaterial else "a standard cue material"))
 	expect(sampled.size()>50 and sampled.size()==Array(sampled).reduce(func(seen,m):seen[m]=true;return seen,{}).size(),"shader warm-up samples each workshop material once: "+str(sampled.size()))
 	samples.free()
 	var key=InputEventKey.new();key.physical_keycode=KEY_ESCAPE;key.pressed=true

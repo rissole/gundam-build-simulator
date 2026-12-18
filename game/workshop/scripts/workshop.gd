@@ -82,6 +82,9 @@ var part_defs: Dictionary = {}
 var type_sources: Dictionary = {}
 var ghost: MeshInstance3D
 var ghost_material: StandardMaterial3D
+## Template for the green completion flash. Each flash fades its own copy; the
+## template exists from startup so the browser shader warm-up compiles it.
+var milestone_material: StandardMaterial3D
 var ghost_assembly_signature: String = ""
 var manual_control_guidance: Node3D
 var manual_placement_guidance: Node3D
@@ -226,6 +229,8 @@ func _place_player_and_stock() -> void:
 	storage.setup()
 
 func _make_ghost() -> void:
+	milestone_material = primitives.new_material(Color(0.25,0.95,0.68,0.6),0,true)
+	milestone_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	ghost_material = primitives.new_material(SNAP_READY_COLOR,0.0)
 	ghost_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
 	ghost_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -619,8 +624,7 @@ func _state_changed() -> void:
 func _milestone(message: String, owner: String) -> void:
 	if hud:hud.toast(message,true)
 	if chime and DisplayServer.get_name() != "headless":chime.play()
-	var glow = primitives.new_material(Color(0.25,0.95,0.68,0.6),0,true)
-	glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var glow: StandardMaterial3D = milestone_material.duplicate()
 	var glowing_mesh: MeshInstance3D = bodies[owner].get_child(0)
 	glowing_mesh.material_overlay = glow
 	var tween = create_tween()
