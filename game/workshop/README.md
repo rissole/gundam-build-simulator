@@ -139,8 +139,12 @@ To try an export locally first, run `game/workshop/tools/export_web.sh` and serv
 The browser uses the Compatibility renderer (no SSR, volumetric fog, glow or SSAO). It compiles
 each shader the first time it draws, and browsers keep no shader cache, so turning around used
 to freeze the game. [shader_warmup.gd](scripts/shader_warmup.gd) now draws every material and all
-six view directions behind a plain cover before the picker opens and after a stage is prepared,
-and keeps the cover until frames are fast again. It runs
+six view directions behind the loading bar before the picker opens and after a stage is prepared,
+and keeps the bar up until frames are fast again. One striped bar runs from the first byte to the
+picker: [web/shell.html](web/shell.html) draws the download and engine start, and
+[loading_screen.gd](scripts/loading_screen.gd) reports each startup step, then draws the same bar
+in game for stage preparation and on desktop. Every run stores its step times (browser storage and
+`user://loading-times.json`) and the next run sizes each part of the bar by them. It runs
 single-threaded and saves to browser storage. Closing the tab does not save, and the pause
 menu has no Quit. Crouch and lowering use C, not Ctrl: Ctrl+W, T, N and Tab are browser shortcuts. [Playtest notes](../../design/game/robot-workshop-playtest-checklist.md#web-build--2026-12-18).
 

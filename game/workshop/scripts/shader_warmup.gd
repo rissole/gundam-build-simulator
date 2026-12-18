@@ -18,12 +18,15 @@ const SAMPLE_DISTANCE = 0.6
 const SETTLED_FRAMES = 8
 const SETTLED_FRAME_USEC = 34000
 const SETTLE_LIMIT_USEC = 8000000
+## Loading-bar share of the six views; the settle wait takes the rest.
+const VIEW_SHARE = 0.7
 
 static func needed(game: Node) -> bool:
 	return RenderingServer.get_current_rendering_method() == "gl_compatibility" \
 		and DisplayServer.get_name() != "headless" and not game.automated_test
 
-static func run(game: Node) -> void:
+## `loading` (optional) gets progress: the six views, then the settle wait.
+static func run(game: Node, loading: RefCounted = null) -> void:
 	var camera: Camera3D = game.camera
 	var layer = CanvasLayer.new()
 	layer.layer = 128
@@ -41,10 +44,11 @@ static func run(game: Node) -> void:
 	# 95 degrees vertical (wider across) leaves no gaps between the six views.
 	camera.fov = 95.0
 	camera.far = maxf(far,150.0)
-	for view in VIEWS:
-		camera.global_basis = Basis.from_euler(view)
+	for view_index in VIEWS.size():
+		camera.global_basis = Basis.from_euler(VIEWS[view_index])
 		for i in FRAMES_PER_VIEW:await RenderingServer.frame_post_draw
 		if not is_instance_valid(camera):return
+		if loading != null:loading.partial(VIEW_SHARE*(view_index+1)/VIEWS.size())
 	camera.transform = pose
 	camera.fov = fov
 	camera.far = far
@@ -58,6 +62,8 @@ static func run(game: Node) -> void:
 		var now = Time.get_ticks_usec()
 		fast = fast+1 if now-last < SETTLED_FRAME_USEC else 0
 		last = now
+		# Settling ends after SETTLED_FRAMES fast frames in a row; count those.
+		if loading != null:loading.partial(VIEW_SHARE+(1.0-VIEW_SHARE)*float(fast)/SETTLED_FRAMES)
 	layer.queue_free()
 
 ## One quad per distinct 3D material anywhere under the workshop, visible or not.

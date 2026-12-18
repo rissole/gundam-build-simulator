@@ -9,7 +9,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 
 - [Playtester findings — 2026-12-19](#playtester-findings--2026-12-19): 4 open
 - [Too much text — 2026-12-18](#too-much-text--2026-12-18): 3 open
-- [Web build — 2026-12-18](#web-build--2026-12-18): 8 open
+- [Web build — 2026-12-18](#web-build--2026-12-18): 9 open
 - [Parts hall and workbenches — 2026-12-18](#parts-hall-and-workbenches--2026-12-18): 5 open
 - [Stage picker — 2026-12-18](#stage-picker--2026-12-18): 1 open
 - [Crane streamlining — 2026-10-31](#crane-streamlining--2026-10-31): 0 open
@@ -201,6 +201,12 @@ Automated, headless Chrome on an M2 (not player approval):
 - [ ] Pointer lock: Esc or a tab switch opens the pause menu; after an Esc resume the view stays still until one click recaptures
 - [ ] Save, close the tab, reopen: Continue your workshop restores it (closing alone does not save)
 - [ ] Anything that looks wrong only in the browser (missing icons, text, lights)
+- [ ] **Loading bar (2026-12-19):** one striped amber bar from the first byte to the
+  stage picker, sized by each step's time on your last visit, so the second load
+  is the accurate one. Does it keep moving with no long stalls, and does the
+  start feel nicer? Stage preparation now shows only this bar: the "Preparing
+  stage" text and its live step line are gone (the toast still names the stage).
+  Not opened in a real browser yet; headless boots and the export only.
 
 **Player finding:** after loading in, turning around froze or stuttered the game.
 Cause: first-use shader compilation (the whole pack is already loaded; nothing streams).

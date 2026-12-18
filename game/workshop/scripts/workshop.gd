@@ -3,6 +3,7 @@ extends Node3D
 ## targeting, world building and primitives live in their own modules.
 const Part = preload("res://scripts/loose_part.gd")
 const HUD = preload("res://scripts/hud.gd")
+const LoadingScreen = preload("res://scripts/loading_screen.gd")
 const Automation = preload("res://scripts/workshop_automation.gd")
 const Registry = preload("res://scripts/equipment_registry.gd")
 const Hands = preload("res://scripts/hand_slot.gd")
@@ -109,6 +110,12 @@ var paused: bool = true
 var target: Dictionary = {}
 var chime: AudioStreamPlayer
 var started: bool = false
+## The loading bar while startup or stage preparation runs; null otherwise.
+var loading: LoadingScreen
+## First-run step times (ms, native desktop, 2026-12-19) until a run stores its own.
+const STARTUP_MS = {"content":50,"world":125,"foot":220,"leg sources":440,"mirrored sources":305,
+	"fixtures":980,"leg context":920,"player":1,"equipment":55,"save":40,"stock":45,
+	"interface":35,"state":20,"warmup":2000}
 var screenshot_mode: bool = false
 
 # Fixture subclasses replace _ready, so the stateless modules exist from construction.
@@ -146,14 +153,24 @@ func _ready() -> void:
 	_add_web_glyph_fallback()
 	_update_render_scale()
 	get_window().dpi_changed.connect(_update_render_scale)
-	_load_content()
-	_build_world()
-	_build_equipment_and_builds()
-	var flag: String = _open_save()
-	_place_player_and_stock()
-	_make_ghost()
-	_make_guidance()
-	_make_hud()
+	# Player launches show a loading bar and yield a frame per step; automated
+	# runs build in one call, as before.
+	var steps: Array = [["content",_load_content]]
+	steps.append_array(_build_world_steps())
+	steps.append_array([["equipment",_build_equipment_and_builds],["save",_open_save],
+		["stock",_place_player_and_stock],["interface",func():_make_ghost();_make_guidance();_make_hud()]])
+	if not automated_test:
+		var names: Array = steps.map(func(entry):return entry[0])
+		names.append("state")
+		if ShaderWarmup.needed(self):names.append("warmup")
+		loading = LoadingScreen.new(self,"startup",names,STARTUP_MS,true)
+		PhysicsServer3D.set_active(false)
+	var flag := ""
+	for index in steps.size():
+		var result = steps[index][1].call()
+		if steps[index][0] == "save":flag = result
+		if loading != null:await loading.step(steps[index+1][0] if index+1 < steps.size() else "state")
+	if loading != null:PhysicsServer3D.set_active(true)
 	_start(flag)
 
 ## Loads the scenario and content, then configures the model and runtime.
@@ -174,16 +191,16 @@ func _load_content() -> void:
 		part_defs[definition.instance_id] = definition
 
 ## Hangar, foot, source geometry, parent fixtures, leg context and the player body.
-func _build_world() -> void:
-	world.build()
-	world.load_foot()
-	preload("res://scripts/leg_source_geometry.gd").add_sources(source,leg_content)
-	preload("res://scripts/mirrored_sources.gd").add(source,leg_content.get("mirror_sources",{}))
-	for record in leg_content.parts:
-		type_sources[record.kind] = record.get("source_id",record.instance_id)
-	world.register_parent_fixtures()
-	world.make_leg_context()
-	player_controller.make()
+## The world build in loading-bar steps, slowest pieces separate.
+func _build_world_steps() -> Array:
+	return [["world",world.build],["foot",world.load_foot],
+		["leg sources",func():preload("res://scripts/leg_source_geometry.gd").add_sources(source,leg_content)],
+		["mirrored sources",func():
+			preload("res://scripts/mirrored_sources.gd").add(source,leg_content.get("mirror_sources",{}))
+			for record in leg_content.parts:
+				type_sources[record.kind] = record.get("source_id",record.instance_id)],
+		["fixtures",world.register_parent_fixtures],["leg context",world.make_leg_context],
+		["player",player_controller.make]]
 
 ## The foot fixture first (builds mount on it), then the builds and supplied
 ## progress, then every other machine and the gantry dressing around the lifts.
@@ -266,8 +283,12 @@ func _start(flag: String) -> void:
 	_make_audio()
 	_state_changed()
 	world.configure_foot_rendering()
+	if loading != null:await loading.step("warmup" if ShaderWarmup.needed(self) else "")
 	# Browser only: compile every shader now, not on the first turn around.
-	if ShaderWarmup.needed(self):await ShaderWarmup.run(self)
+	if ShaderWarmup.needed(self):await ShaderWarmup.run(self,loading)
+	if loading != null:
+		loading.finish()
+		loading = null
 	set_paused(false)
 	started = true
 	if automated_test:
@@ -323,11 +344,13 @@ func set_paused(value: bool) -> void:
 		hud.show_pause(value)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if loading != null and not started:return
 	# Verification drives the same adapter explicitly; live desktop events must
 	# not rotate its scripted camera or trigger unrelated build actions.
 	if not automated_test:handle_desktop_input(event)
 
 func _physics_process(delta: float) -> void:
+	if loading != null and not started:return
 	if desktop_input != null:desktop_input.physics(delta)
 	if not started: return
 	# The player moves against equipment poses Jolt has already stepped; the
@@ -684,22 +707,31 @@ func run_stage(stage: String) -> String:
 		return unknown
 	var title: String = Stages.TITLES[stage]
 	staging = true
-	# Block live input before the overlay's first frame, not after it appears.
+	# Asked before automated_test is raised below, which would always say no.
+	var warm: bool = ShaderWarmup.needed(self)
+	# Block live input before the loading bar's first frame, not after it appears.
 	var was_automated = automated_test
 	automated_test = true
-	var overlay = CanvasLayer.new();overlay.layer = 100;add_child(overlay)
-	var shade = ColorRect.new();shade.color = Color("111d26e6");shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);overlay.add_child(shade)
-	var note = Label.new();note.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER;note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	note.add_theme_font_size_override("font_size",24);overlay.add_child(note)
-	note.text = "Preparing stage: "+title+"\nEarlier work is supplied by script, not playtested."
+	# A loading bar timed per stage: each earlier stage is supplied, then the
+	# browser warms shaders. The toast afterwards names the stage.
+	var stage_loading: LoadingScreen = null
+	var supplied: Array = Stages.ALL.slice(0,maxi(0,Stages.ALL.find(stage)))
+	var ids_by_title := {}
+	for id in Stages.TITLES:ids_by_title[Stages.TITLES[id]] = id
+	if not was_automated:
+		var names: Array = supplied.duplicate()
+		if warm:names.append("warmup")
+		stage_loading = LoadingScreen.new(self,"stages",names,{"warmup":2000})
 	await get_tree().process_frame;await get_tree().process_frame
 	# Scripted controls block walking/look so the player can't step into a route.
 	set_paused(false)
-	var error: String = await create_stage_runner().run_to(stage,func(step: String):note.text = "Preparing stage: "+title+"\nNow: "+step)
+	var error: String = await create_stage_runner().run_to(stage,func(step_title: String):
+		var id: String = ids_by_title.get(step_title,"")
+		if stage_loading == null or id == stage_loading.current:return
+		stage_loading.mark(id if id in supplied else ("warmup" if warm else "")))
 	automated_test = was_automated
-	if ShaderWarmup.needed(self):await ShaderWarmup.run(self)
-	overlay.queue_free()
+	if warm:await ShaderWarmup.run(self,stage_loading)
+	if stage_loading != null:stage_loading.finish()
 	stage_notice=("Started at "+title+" · earlier steps supplied") if error.is_empty() else ("Stage preparation stopped: "+error)
 	# The prepared stage is the baseline: only the player's own progress is unsaved.
 	save.settle()
