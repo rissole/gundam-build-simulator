@@ -29,6 +29,15 @@ func _ready() -> void:
 	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Translucent context parts land in the transparent viewport premultiplied, and
+	# a straight-alpha draw multiplies them by alpha again. Forward+ blends in
+	# linear space, so the sRGB encode lifts them back to the intended look;
+	# Compatibility (the web build) blends after encoding and they vanish. There,
+	# draw the texture as premultiplied, which matches the Forward+ result.
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		var composite = CanvasItemMaterial.new()
+		composite.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
+		material = composite
 	viewport = SubViewport.new()
 	viewport.size = Vector2i(600,420)
 	viewport.own_world_3d = true
