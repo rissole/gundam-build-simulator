@@ -6,18 +6,11 @@ const Console = preload("res://scripts/service_crane_console.gd")
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const Layout = preload("res://scripts/hangar_layout.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
+const CraneRoute = preload("res://scripts/crane_route.gd")
+const CraneSave = preload("res://scripts/crane_save.gd")
 const VERSION = 2
-const UPPER_LEAF_BAND = AABB(Vector3(4.4,0,23.4),Vector3(17.2,25,1.2))
+const UPPER_LEAF_BAND = CraneRoute.UPPER_LEAF_BAND
 const UPPER_WAIT = "Open the upper gantry (UPPER GANTRY panel at 20.6 m beside the left lift)."
-# Conservative unions of 101 sampled lower-front poses: wing/guard sweep,
-# shallow fingers, and rear folds. Separate heights let a seated arm clear the
-# fingers by 61 mm; the rear band starts behind its Z26.68 aft edge.
-const LOWER_SWING_BANDS = [
-	AABB(Vector3(3.49,8.19,15.98),Vector3(19.02,1.32,8.93)),
-	AABB(Vector3(4.39,8.19,18.15),Vector3(17.22,.22,7.66)),
-	AABB(Vector3(9.69,8.19,27.34),Vector3(6.62,1.80,1.30))]
-const EMPTY_TRAVEL_Y = 20.6
-const FRONT_TRANSFER_Z = 13.0
 var END_IDS: Array = []
 var POINT_IDS: Array = []
 var points: Array[Vector3] = []
@@ -670,24 +663,12 @@ func _undo_beam() -> String:
 func _crane_owned(model: AssemblyModel = null) -> bool:
 	return _record(model).location == "support:"+support
 
+## Route and beam math lives in crane_route.gd.
 func _path(at: String, up: bool, action: String, p: float) -> float:
-	var high=float(route.size()-3);var seat=float(route.size()-1)
-	var start = (1.0 if up else 0.0) if at == "source" else (high if up else seat)
-	if at == "park":start = 0
-	if action == "up":return lerpf(0,1,clampf((p-.1)/.9,0,1)) if at == "source" else lerpf(seat,high,clampf((p-.1)/.9,0,1) if config.spec.get("receiver_contact",false) else p)
-	if action == "down":return lerpf(1,0,minf(1,p/.9) if config.spec.has("source_equipment") else p) if at == "source" else lerpf(high,seat,minf(1,p/.9) if config.spec.get("receiver_contact",false) else p)
-	if action.begins_with("go:"):return lerpf(start,1 if action == "go:source" else high,p)
-	return start
+	return CraneRoute.path(self,at,up,action,p)
 
 func load_pose(at: float = -1.0) -> Transform3D:
-	if at<0 and _guide()!=null and _guide().active:return _guide().load_pose()
-	var value = path if at < 0 else at
-	if at < 0 and not _crane_owned() and not (motion == "up" and attached_count()==required_ends):
-		if assembly_payload:return load_body.global_transform
-		return receiver_pose if _installed() else source_pose
-	if value >= route.size()-1:return route.back()
-	var segment = clampi(floori(value),0,route.size()-2)
-	return route[segment].interpolate_with(route[segment+1],value-segment)
+	return CraneRoute.load_pose(self,at)
 
 func point_position(id: String) -> Vector3:
 	return load_pose()*points[POINT_IDS.find(id)]
@@ -714,142 +695,25 @@ func handle_position(id: String) -> Vector3:
 	return load_pose()*AssemblyRuntime.vec(config.spec.handle_points[id]) if config.spec.get("handle_points",{}).has(id) else point_position(id)
 
 func _station_beam(at: String, up: bool) -> Transform3D:
-	if at=="receiver" and _guide()!=null and _guide().active:return _guide().beam_pose().translated(Vector3.UP*(.2 if up else 0))
-	if config.spec.has("rig_clearance") and at!="park":return _load_beam(load_pose(_path(at,up,"",0)))
-	var origin = source_pose.origin if at == "source" else receiver_pose.origin+(approach_offset if up else Vector3.ZERO)
-	if at == "park":origin = park_position
-	origin.y = up_y if up else (source_pose.origin.y+.80 if at == "source" else receiver_pose.origin.y+.88)
-	return Transform3D(Basis.IDENTITY,origin)
+	return CraneRoute.station_beam(self,at,up)
 
-func _beam_at(at: String, up: bool, action: String, p: float) -> Transform3D:
-	if action.begins_with("go:") and attached_count()==0:
-		return _empty_beam_at(at,up,action,p)
-	if at=="receiver" and _guide()!=null and _guide().active and not action.begins_with("go:"):
-		var lift=.2*p if action=="up" else .2*(1-p) if action=="down" else .2 if up else 0.0
-		return _guide().beam_pose().translated(Vector3.UP*lift)
-	if config.spec.has("rig_clearance") and at!="park" and action!="go:park":return _load_beam(load_pose(_path(at,up,action,p)))
-	var from = _station_beam(at,up)
-	if action.begins_with("go:"):return from.interpolate_with(_station_beam(action.get_slice(":",1),true),p)
-	if action == "up" or action == "down":
-		if at == "receiver":return Transform3D(Basis.IDENTITY,load_pose(_path(at,up,action,p)).origin+Vector3(0,.88,0))
-		if action == "up":
-			if p < .1:return _station_beam(at,false).translated(Vector3(0,.08*p/.1,0))
-			from.origin.y += .08
-			return from.interpolate_with(_station_beam(at,true),(p-.1)/.9)
-		return from.interpolate_with(_station_beam(at,false),p)
-	return from
-
-## All empty journeys share the front transfer lane, including a newly selected
-## task and reacquiring a receiver. Lift clear of the robot before moving fore;
-## change lateral lane/height at Z13, then descend only at the destination.
-## The path is symmetric so an interrupted same-task return retraces it.
 static func empty_route(from: Transform3D, to: Transform3D) -> Array[Transform3D]:
-	var a=from.origin;var b=to.origin
-	var high_a=maxf(EMPTY_TRAVEL_Y,a.y);var high_b=maxf(EMPTY_TRAVEL_Y,b.y)
-	var result: Array[Transform3D]=[from]
-	for at in [Vector3(a.x,high_a,a.z),Vector3(a.x,high_a,FRONT_TRANSFER_Z),
-		Vector3(b.x,high_b,FRONT_TRANSFER_Z),Vector3(b.x,high_b,b.z),b]:
-		var frame=Transform3D(Basis.IDENTITY,at)
-		if not frame.is_equal_approx(result.back()):result.append(frame)
-	return result
+	return CraneRoute.empty_route(from,to)
 
 static func route_pose(frames: Array[Transform3D], weight: float) -> Transform3D:
-	if frames.size()==1:return frames[0]
-	var at=clampf(weight,0,1)*(frames.size()-1)
-	var index=mini(floori(at),frames.size()-2)
-	return frames[index].interpolate_with(frames[index+1],at-index)
+	return CraneRoute.route_pose(frames,weight)
 
-func _empty_route(at: String, up: bool, action: String) -> Array[Transform3D]:
-	var from: Transform3D=travel_from if travel_from!=null else _station_beam(at,up)
-	return empty_route(from,_station_beam(action.get_slice(":",1),true))
-
-func _empty_beam_at(at: String, up: bool, action: String, weight: float) -> Transform3D:
-	return route_pose(_empty_route(at,up,action),weight)
-
-## Project the actual cable anchors and contacts into the leaf's plan band.
-## Include the spreader thickness; its mast is always in this envelope. The
-## .15 m allowance starts the hold before cable/leaf contact, in either direction.
 func _upper_envelope(frame: Transform3D, head: Transform3D, loaded: bool) -> AABB:
-	var low=head.origin;var high=low
-	var center=Vector3.ZERO
-	for point in points:center+=point
-	center/=maxi(1,points.size())
-	for index in points.size():
-		var offset=Vector3(points[index].x,0,points[index].y)
-		if config.spec.has("rig_clearance"):
-			offset=frame.basis*(points[index]-center)
-			if config.spec.has("spreader_points"):offset=AssemblyRuntime.vec(config.spec.spreader_points[index])
-			if _guide()!=null and _guide().active and _guide().spec.get("rig",{}).has("aft_anchors"):
-				offset=offset.lerp(AssemblyRuntime.vec(_guide().spec.rig.aft_anchors[index]),_guide().rig)
-		var anchor=head.origin+Vector3(offset.x,0,offset.z)
-		low=low.min(anchor-Vector3(.14,0,.17));high=high.max(anchor+Vector3(.14,0,.17))
-		if loaded:
-			var contact=_cable_position(frame,index)
-			low=low.min(contact);high=high.max(contact)
-	low.y=0;high.y=25
-	return AABB(low,high-low).grow(.15)
+	return CraneRoute.upper_envelope(self,frame,head,loaded)
 
 func _upper_crossing(next: float) -> bool:
-	var loaded=attached_count()==required_ends
-	# Split at authored corners so even a large physics step cannot shortcut a
-	# dogleg or miss the band between its endpoints.
-	var weights: Array[float]=[progress]
-	if not loaded and motion.begins_with("go:"):
-		var count=_empty_route(station,raised,motion).size()-1
-		for index in range(1,count):
-			var weight=float(index)/count
-			if weight>progress and weight<next:weights.append(weight)
-	else:
-		var begin=_path(station,raised,motion,progress);var end=_path(station,raised,motion,next)
-		if not is_equal_approx(begin,end):
-			for index in range(ceili(minf(begin,end)),floori(maxf(begin,end))+1):
-				var weight=lerpf(progress,next,(index-begin)/(end-begin))
-				if weight>progress and weight<next:weights.append(weight)
-	weights.append(next);weights.sort()
-	var previous: AABB
-	for index in weights.size():
-		var weight=weights[index]
-		var frame=load_pose(_path(station,raised,motion,weight))
-		var bounds=_upper_envelope(frame,_beam_at(station,raised,motion,weight),loaded)
-		if index>0 and previous.merge(bounds).intersects(UPPER_LEAF_BAND):return true
-		previous=bounds
-	return false
+	return CraneRoute.upper_crossing(self,next)
 
-## Access physics runs before crane physics. A direct Close request must hold
-## while cables already occupy the band, even if the crane is manually stopped.
 func upper_crossing_occupied() -> bool:
-	if config.is_empty():return false
-	var frame=load_pose(path)
-	if _guide()!=null and _guide().active:frame=_guide().load_pose()
-	return _upper_envelope(frame,_beam_pose(),attached_count()>0).intersects(UPPER_LEAF_BAND)
+	return CraneRoute.upper_crossing_occupied(self)
 
-## Upper uses the existing cable crossing band, including an empty/stopped rig.
-## Lower tests current payload and rig bounds against the measured swing bands.
 func gantry_occupant(front: String) -> String:
-	if config.is_empty():return ""
-	if front=="upper":return (_load_title(task) if attached_count()>0 else "crane cables") if upper_crossing_occupied() else ""
-	if front!="lower" or attached_count()==0 or not is_instance_valid(load_body):return ""
-	var envelopes: Array[AABB]=[]
-	var solids: Array[Dictionary]=[]
-	Sweep.collect_shapes(load_body,Transform3D.IDENTITY,solids)
-	for entry in solids:
-		var bounds: Variant=Sweep.local_bounds(entry.shape)
-		if bounds!=null:envelopes.append(entry.transform*bounds)
-	var frame=load_pose(path)
-	var adapter := _adapter()
-	if adapter!=null:
-		for entry in adapter.rig_solids(frame):envelopes.append(entry.world*Sweep.local_bounds(entry.shape))
-	else:
-		var head=_beam_pose()
-		var rig=_upper_envelope(frame,head,true)
-		var bottom=head.origin.y-.1
-		for index in points.size():bottom=minf(bottom,_cable_position(frame,index).y-.05)
-		rig.position.y=bottom;rig.size.y=maxf(0,float(config.spec.get("overhead_y",23))-bottom)
-		envelopes.append(rig)
-	for bounds in envelopes:
-		for band in LOWER_SWING_BANDS:
-			if bounds.intersects(band):return _load_title(task)
-	return ""
+	return CraneRoute.gantry_occupant(self,front)
 
 func _access_error(next: float) -> String:
 	var access=game.equipment.get_equipment("workshop_access")
@@ -866,16 +730,10 @@ func _load_beam(frame: Transform3D) -> Transform3D:
 
 ## Beam over the load's lifting points at its rig clearance; rig adapters may replace it.
 func default_beam_for_load(frame: Transform3D) -> Transform3D:
-	var center=Vector3.ZERO;var top=-INF
-	for point in points:
-		var world: Vector3=frame*point;center+=world;top=maxf(top,world.y)
-	center/=points.size();center.y=top+float(config.spec.rig_clearance)
-	center+=frame.basis*AssemblyRuntime.vec(config.spec.get("rig_center_offset",[0,0,0]))
-	if config.spec.has("rig_min_height"):center.y=maxf(center.y,frame.origin.y+float(config.spec.rig_min_height))
-	return Transform3D(Basis.IDENTITY,center)
+	return CraneRoute.default_beam_for_load(self,frame)
 
 func _beam_pose() -> Transform3D:
-	return _beam_at(station,raised,motion,progress)
+	return CraneRoute.beam_at(self,station,raised,motion,progress)
 
 func physics(delta: float) -> void:
 	console.physics()
@@ -1157,106 +1015,16 @@ func _ready_error(key: String) -> String:
 	if error.is_empty() and spec.has("source_equipment"):error = (game.equipment.get_equipment(spec.source_equipment) as CraneParticipant).source_error(spec.load_uid)
 	return error
 
+## The save shape and its validation live in crane_save.gd.
 func capture() -> Dictionary:
-	var result = {"version":VERSION,"station":station,"raised":raised,"motion":motion,"progress":progress,"moving":moving,"blocked_reason":blocked_reason,"endpoints":endpoints.duplicate(true)}
-	result["task"] = task
-	result["reacquire"] = reacquire
-	result["release_pending"] = release_pending
-	result["travel_from"] = Codec.pose(travel_from) if travel_from != null else []
-	return result
+	return CraneSave.capture(self)
 
 ## Pickups and transfers happen partway through a move, so a save keeps the crane
 ## where it is, stopped; Resume continues.
 func saves_in_motion() -> bool:return true
 
-func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
-	if not data is Dictionary or data.size()!=9:return ["Incomplete crane state."]
-	if not data.get("task") is String or data.task not in tasks:return ["Unknown saved crane task."]
-	if data.task != task:return _validate_other_task(data,candidate,_world)
-	if not (data.get("version") is int or data.get("version") is float) or data.version!=VERSION:return ["Unsupported crane version."]
-	for field in ["station","motion","blocked_reason"]:
-		if not data.get(field) is String:return ["Invalid crane text field."]
-	if data.station not in STATIONS or data.motion not in ["","up","down","go:source","go:receiver","go:park"]:return ["Unknown crane route."]
-	if not data.get("raised") is bool or not data.get("moving") is bool:return ["Invalid crane flags."]
-	if not (data.get("progress") is float or data.get("progress") is int) or not is_finite(data.progress) or data.progress<0 or data.progress>1:return ["Invalid crane progress."]
-	if data.motion.is_empty() and (data.moving or data.progress!=0):return ["Idle crane has motion progress."]
-	if data.motion=="up" and data.raised or data.motion=="down" and not data.raised:return ["Invalid crane elevation transition."]
-	if data.motion.begins_with("go:") and (not data.raised or data.motion.get_slice(":",1)==data.station):return ["Crane travel requires Up and a different location."]
-	if data.station=="park" and (not data.raised or data.motion in ["up","down"]):return ["Crane must remain raised at parking."]
-	if not data.get("endpoints") is Dictionary or data.endpoints.size()!=required_ends:return ["Invalid magnetic connectors."]
-	var count = 0;var held = 0;var occupied: Array = []
-	for id in END_IDS:
-		var end = data.endpoints.get(id)
-		if not end is Dictionary or end.size()!=2 or not end.get("state") is String or not end.get("point") is String:return ["Invalid magnetic connector fields."]
-		if end.state not in ["stowed","held","attached"]:return ["Invalid magnetic connector state."]
-		if end.state == "attached":
-			if end.point not in POINT_IDS or end.point in occupied:return ["Invalid or occupied magnetic point."]
-			if config.spec.get("point_ends",{}).has(end.point) and config.spec.point_ends[end.point]!=id:return ["Crane endpoint has the wrong lifting adapter."]
-			count += 1;occupied.append(end.point)
-		elif not end.point.is_empty():return ["Detached magnet retains a point."]
-		if end.state == "held":held += 1
-	var model: AssemblyModel = game.model if candidate==null else candidate
-	if held>1 or held>0 and model.hands_occupied():return ["Conflicting hand payloads."]
-	if _guide()!=null:
-		var guide_state: Dictionary=_world.get("equipment",{}).get(config.spec.guided_receiver,_guide().capture())
-		if guide_state.get("active",_guide().active) and data.station=="receiver" and not data.raised and data.motion.is_empty():
-			var guide_errors: Array[String]=_guide().validate_crane(data,model,guide_state)
-			return guide_errors if not guide_errors.is_empty() else _inactive_errors(model,uid)
-
-	if (data.raised or not data.motion.is_empty()) and (held>0 or count>0 and count!=required_ends):return ["Crane moved with incomplete magnetic connectors."]
-	var item: Dictionary = _record(model)
-	var rack = item.location == "support:"+source_support
-	var carried = _crane_owned(model)
-	var installed = _installed(model)
-	var delivered: bool=assembly_payload and item.parent==config.spec.get("follow_owner","__none__")
-	if not rack and not carried and not installed and not delivered and not (assembly_payload and count==0 and _declared_assembly_support(uid,model)):return ["Unsupported crane load owner."]
-	if delivered and count>0:return ["Transferred assembly is no longer at the crane receiver."]
-	if hardware_count(model)>0 and not installed:return ["Hardware has no installed beam."]
-	var secure=secured(model)
-	var receiver := _receiver_station()
-	if _guide()!=null:secure=installed and _guide().retained(_world.get("equipment",{}).get(config.spec.guided_receiver,_guide().capture()),model)
-	# A station judges the assemblies it supports; a fitted item's slot milestone secures it.
-	elif _world.has("equipment") and assembly_payload and receiver!=null:
-		secure=receiver.support_secured(uid,model,_world.equipment.get(config.spec.receiver_equipment,{}))
-	if installed and count<required_ends and not secure:return ["Unsecured connection lost its magnets."]
-	if count>0 and data.station=="park" or data.motion=="go:park" and count>0:return ["Loaded crane cannot park."]
-	if count>0 and rack and (data.station!="source" or data.raised or data.motion not in ["","up"] or data.progress>=.1):return ["Rack ownership contradicts crane movement."]
-	if count>0 and installed and (data.station!="receiver" or data.raised or not data.motion.is_empty()) and not (config.spec.get("receiver_contact",false) and data.station=="receiver" and not data.raised and data.motion=="up" and data.progress<.1):return ["Installed beam cannot travel with crane."]
-	if carried:
-		if count!=required_ends or data.station=="park":return ["Suspended load lacks magnetic connectors."]
-		if not data.raised and data.motion!="up":return ["Suspended beam has no lifting motion."]
-		if data.station=="source" and data.motion=="up" and data.progress<.1:return ["Crane took source ownership before taking weight."]
-	var inactive=_inactive_errors(model,uid)
-	if not inactive.is_empty():return inactive
-	# A receiving station holds still while the crane is attached to the load seated on it.
-	if count > 0 and installed and _world.has("equipment") and _guide()==null and receiver!=null:
-		var station_errors: Array[String]=receiver.validate_crane(data,model,_world.equipment.get(config.spec.receiver_equipment,{}))
-		if not station_errors.is_empty():return station_errors
-	if assembly_payload and carried and _world.has("fixtures"):
-		if not preload("res://scripts/pose_codec.gd").to_pose(_world.fixtures[uid]).is_equal_approx(load_pose(_path(data.station,data.raised,data.motion,data.progress))):return ["Suspended assembly pose disagrees with its crane route."]
-	return []
-
-func _inactive_errors(model: AssemblyModel, active_uid: String) -> Array[String]:
-	for key in tasks:
-		var spec: Dictionary = tasks[key]
-		if spec.load_uid == active_uid:continue
-		var other: Dictionary = _record(model,spec.load_uid)
-		if spec.get("payload","")=="assembly":
-			if _declared_assembly_support(spec.load_uid,model):continue
-			return ["Inactive crane assembly has no declared support."]
-		if other.location == "installed":
-			if other.owner != spec.owner or other.slot != spec.slot or not model.milestone(spec.owner,spec.secured.milestone):return ["Inactive crane task has unsecured work."]
-		elif other.location != "support:"+spec.source_support:return ["Inactive crane load is off its rig."]
-	return []
-
-func _declared_assembly_support(identity: String, model: AssemblyModel) -> bool:
-	var record: Dictionary=model.assemblies[identity]
-	for entry in tasks.values():
-		if entry.load_uid!=identity:continue
-		if record.location=="support:"+entry.source_support or record.location=="support:"+entry.get("receiver_support",""):return true
-		if record.parent==entry.get("follow_owner","__none__"):return true
-		if not entry.slot.is_empty() and record.parent==entry.owner and record.parent_slot==entry.slot and model.milestone(entry.owner,entry.secured.milestone):return true
-	return false
+func validate(data: Variant, candidate: AssemblyModel = null, world: Dictionary = {}) -> Array[String]:
+	return CraneSave.validate(self,data,candidate,world)
 
 func placement_error(owner: String, sid: String) -> String:
 	var spec: Dictionary=game.model.slot_definition(owner,sid)
@@ -1303,16 +1071,6 @@ func _journey_undo(subject: String) -> Dictionary:
 	if assembly_payload and game.model.assemblies[uid].slots.values().any(func(value):return not value.is_empty()):return {"handled":true,"error":"Remove dependent construction before undoing this module’s structural retention."}
 	if sid == slot:return {"handled":true,"error":"Use Up at the crane console to lift the unfastened component from its seat."}
 	return {"handled":false,"error":""}
-
-func _validate_other_task(data: Dictionary, candidate: AssemblyModel, world: Dictionary) -> Array[String]:
-	# A detached validator uses the candidate task contract; it never changes
-	# live meshes/endpoints/selected task while rejecting a save.
-	var probe = get_script().new()
-	probe.game = game;probe.layout = layout;probe.tasks = tasks;probe.task = data.task
-	probe._configure_task(layout.crane_contract(data.task))
-	var errors: Array[String] = probe.validate(data,candidate,world)
-	probe.free()
-	return errors
 
 func _configure_rig_bar() -> void:
 	if not is_instance_valid(rig_bar):return
