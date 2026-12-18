@@ -8,7 +8,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 [archive](history/playtest-checklist-archive-20261218.md).
 
 - [Too much text — 2026-12-18](#too-much-text--2026-12-18): 5 open
-- [Web build — 2026-12-18](#web-build--2026-12-18): 6 open
+- [Web build — 2026-12-18](#web-build--2026-12-18): 8 open
 - [Parts hall and workbenches — 2026-12-18](#parts-hall-and-workbenches--2026-12-18): 5 open
 - [Stage picker — 2026-12-18](#stage-picker--2026-12-18): 1 open
 - [Crane streamlining — 2026-10-31](#crane-streamlining--2026-10-31): 0 open
@@ -127,6 +127,15 @@ Automated, headless Chrome on an M2 (not player approval):
 - [ ] Ctrl (crouch / lower) feels safe: Ctrl+W closes the tab
 - [ ] Save, close the tab, reopen: Continue your workshop restores it (closing alone does not save)
 - [ ] Anything that looks wrong only in the browser (missing icons, text, lights)
+
+**Player finding:** after loading in, turning around froze or stuttered the game.
+Cause: first-use shader compilation (the whole pack is already loaded; nothing streams).
+Fix: a shader warm-up behind a plain cover before the picker and after stage preparation.
+Automated, headless Chrome on an M2 (not player approval): a full turn after **New workshop**
+stalled 0.7–3.3 s in total before (worst single frame 1.3 s) and has no frame over 50 ms after;
+a stage launch went from 1.3 s of stalls to none. The picker and start view are unchanged.
+- [ ] Turning around right after loading feels smooth in your browser
+- [ ] The extra plain dark moment before the picker (about the length of the old stalls) is acceptable without a label
 
 ## Parts hall and workbenches — 2026-12-18
 

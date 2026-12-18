@@ -11,6 +11,7 @@ const Stages = preload("res://scripts/build_stages.gd")
 const Save = preload("res://scripts/workshop_save.gd")
 const World = preload("res://scripts/workshop_world.gd")
 const EquipmentFactory = preload("res://scripts/equipment_factory.gd")
+const ShaderWarmup = preload("res://scripts/shader_warmup.gd")
 ## Pad-era placement lives in workshop_world.gd; these are read through `game`.
 const FOOT_CENTER = World.FOOT_CENTER
 const PREP_BASIS = World.PREP_BASIS
@@ -260,6 +261,8 @@ func _start(flag: String) -> void:
 	_make_audio()
 	_state_changed()
 	world.configure_foot_rendering()
+	# Browser only: compile every shader now, not on the first turn around.
+	if ShaderWarmup.needed(self):await ShaderWarmup.run(self)
 	set_paused(false)
 	started = true
 	if automated_test:
@@ -691,6 +694,7 @@ func run_stage(stage: String) -> String:
 	set_paused(false)
 	var error: String = await create_stage_runner().run_to(stage,func(step: String):note.text = "Preparing stage: "+title+"\nNow: "+step)
 	automated_test = was_automated
+	if ShaderWarmup.needed(self):await ShaderWarmup.run(self)
 	overlay.queue_free()
 	stage_notice=("Started at "+title+" · earlier steps supplied") if error.is_empty() else ("Stage preparation stopped: "+error)
 	# The prepared stage is the baseline: only the player's own progress is unsaved.
