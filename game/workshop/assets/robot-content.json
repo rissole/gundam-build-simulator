@@ -4298,7 +4298,17 @@
       ],
       "service_slots": [
         "left_arm/service"
-      ]
+      ],
+      "requires": [
+        {
+          "milestone": "pelvis:chest_secured",
+          "error": "Secure the chest on the locked waist before shoulder delivery."
+        }
+      ],
+      "sweep_ignore": {
+        "equipment": "arm_cassette",
+        "below_y": 1.552
+      }
     },
     "right_shoulder": {
       "uid": "right_arm",
@@ -4350,7 +4360,17 @@
       ],
       "service_slots": [
         "right_arm/service"
-      ]
+      ],
+      "requires": [
+        {
+          "milestone": "pelvis:chest_secured",
+          "error": "Secure the chest on the locked waist before shoulder delivery."
+        }
+      ],
+      "sweep_ignore": {
+        "equipment": "arm_cassette",
+        "below_y": 1.552
+      }
     },
     "receivers": {
       "left_pauldron_receiver": {

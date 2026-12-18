@@ -189,8 +189,12 @@ def extend(trial, chest, arms, kinds, diagram):
         chest["milestones"][uid+"_connected"]=structure+[service]
         trial["robot"]["security_slots"][uid]=structure
         trial["robot"]["controlled_mount_slots"].append("chest."+uid)
+        # The arm rig's crane sweep may touch only the deliberate lower pad/saddle
+        # contact; folded clamp geometry is swept before source ownership transfers.
         trial["equipment"][side+"_shoulder"]=dict(uid=uid,owner="chest",slot=uid,side=sign,seat=parent_point([0,0,0]),rotation_degrees=rotation,
-            structural_slots=structure,service_slots=[service])
+            structural_slots=structure,service_slots=[service],
+            requires=[dict(milestone="pelvis:chest_secured",error="Secure the chest on the locked waist before shoulder delivery.")],
+            sweep_ignore=dict(equipment="arm_cassette",below_y=1.552))
         for name in ["crane_rigging"]:
             trial["supports"][name].setdefault("assemblies",[]).append(uid)
             trial["supports"][name].setdefault("assembly_ids",[]).append(uid)

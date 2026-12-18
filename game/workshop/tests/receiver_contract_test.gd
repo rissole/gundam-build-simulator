@@ -22,6 +22,14 @@ func run() -> void:
 	expect(receiver.receiving_error()=="Finish the rear work first.","an authored clear zone keeps its own refusal")
 	game.zones.release("rear_work","previous")
 	expect(receiver.receiving_error().is_empty(),"cleared zones and met requirements accept delivery")
+	game.zones.claim("rear_work","receiver")
+	expect(receiver.receiving_error().is_empty(),"a receiver's own claim does not block its delivery")
+	game.zones.release("rear_work","receiver")
+	receiver.spec.requires=[{"milestone":"frame:retained","error":"Retain the frame first."}]
+	expect(receiver.receiving_error()=="Retain the frame first.","an authored requirement keeps its own refusal")
+	receiver.spec.requires=["frame:retained"]
+	expect(receiver.receiving_error()=="Complete frame · retained before delivery.","a plain requirement names its milestone")
+	receiver.spec.erase("requires")
 	expect(receiver.gantry_occupant("upper").is_empty() and receiver.gantry_occupant("lower").is_empty(),"a fixed receiver does not reserve a gantry front")
 	game.zones.claim("prior_rig","previous")
 	var initial=snapshot(game.model)
