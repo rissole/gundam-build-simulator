@@ -123,7 +123,8 @@ fabrication bench. Both benches now use that model. Direct right-drag and the or
 single-axis controls keep the camera still.
 
 The player said the circular pads made the bench look like a DJ deck. All four stands
-now have square pads with blue borders. Bench recognition and rotation still need a playtest.
+now have rectangular pads with blue borders and no rotation marker. Bench recognition
+and rotation still need a playtest.
 Check:
 - [ ] Standing at the start, can you tell where each body part's parts are without the manual?
 - [ ] Does each manual part number lead you to the right aisle quickly?

@@ -169,8 +169,8 @@ func geometry() -> void:
 		var authored := AABB(Vector3(bench.x0,0,bench.z0),Vector3(bench.x1-bench.x0,bench.top,bench.z1-bench.z0))
 		expect(actual.is_equal_approx(authored),bench.id+" mesh fits its footprint and support height")
 	for stand in stands.stands.values():
-		expect(stand.pad.mesh is BoxMesh and stand.pad.mesh.size.is_equal_approx(Vector3(.4,.05,.4)),
-			"Magnetic pad has a square footprint")
+		expect(stand.pad.mesh is BoxMesh and stand.pad.mesh.size.is_equal_approx(Vector3(.50,.05,.32)),
+			"Magnetic pad has a rectangular footprint")
 	var errors := []
 	var obstacles: Array[AABB] = []
 	for parent in [game.storage,game.get_node("bench_1"),game.get_node("bench_2"),stands]:
@@ -354,7 +354,7 @@ func controls() -> void:
 		var stand: Dictionary = stands.stands.prep4
 		var tilt := tipped if axis=="tilt" else Basis.IDENTITY
 		var wheel_basis := tilt*Basis(Vector3.BACK,PI/2)
-		expect(stand.pad.basis.is_equal_approx(Basis.IDENTITY) and stand.pointer.basis.is_equal_approx(quarter_turn) and stand.dial.basis.is_equal_approx(quarter_turn) and stand.wheel.basis.is_equal_approx(wheel_basis),"Square pad stays fixed, pointer follows TURN and controls follow their axes")
+		expect(stand.pad.basis.is_equal_approx(Basis.IDENTITY) and stand.dial.basis.is_equal_approx(quarter_turn) and stand.wheel.basis.is_equal_approx(wheel_basis),"Rectangular pad stays fixed and controls follow their axes")
 		var pad: WorkshopPart = game.bodies.pad_1
 		pad.force_update_transform()
 		var physical: Transform3D = PhysicsServer3D.body_get_state(pad.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM)

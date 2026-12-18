@@ -131,13 +131,12 @@ free stand.
   Each control pod carries one stand letter. No overhead sign or rear upstand.
 
 **Magnetic grip stand** (two per bench):
-- A fixed square magnetic pad (0.40 × 0.40 m, 0.05 m high) with a blue border. It
+- A fixed rectangular magnetic pad (0.50 × 0.32 m, 0.05 m high) with a blue border. It
   holds the work in the air at the station point; nothing clamps or touches the part. This
   is "future magic", chosen by the user over a mechanical holder because it suits any
   component shape.
 - TURN rotates the work about its own table normal. TILT tips that table about the
-  bench’s fixed left–right axis, even after a quarter turn. The pad stays fixed and
-  its white tick follows TURN.
+  bench’s fixed left–right axis, even after a quarter turn. The pad stays fixed.
 - Use a cool colour for the border, not gold: gold glow is reserved for small on-rig controls.
 - **Size limit:** a stand-able sub-assembly must fit a 0.55 m sphere about the station point.
   Today's largest is the pitch actuator at 0.54 m. Station height = bench top 0.80 + pad
