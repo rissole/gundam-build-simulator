@@ -10,7 +10,6 @@ const Model = preload("res://assets/crane-hook-platform.glb")
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const CraneRoute = preload("res://scripts/crane_route.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
-const EquipmentButton = preload("res://scripts/equipment_button.gd")
 ## The GLB origin is the cable seat on top of the hook block; it hangs this far
 ## above the spreader bar the crane already draws.
 const HOOK_ABOVE_BEAM = .73
@@ -55,8 +54,6 @@ var spot: SpotLight3D
 var lamp_model: Node3D
 var lamps: Array[MeshInstance3D] = []
 var lamp_state = ""
-var call_button: MeshInstance3D
-var call_bank: StaticBody3D
 var controls_ui: CanvasLayer
 var clang: AudioStreamPlayer3D
 var clunk: AudioStreamPlayer3D
@@ -89,8 +86,8 @@ func setup(owner_crane: Node3D) -> void:
 	glow = game.material(Color("7cff9a"),0,true)
 	clang = _sound(_clang_stream());clunk = _sound(_clunk_stream())
 	controls_ui = preload("res://scripts/crane_ride_controls.gd").new();add_child(controls_ui);controls_ui.setup(self)
-	_make_call_post()
 	crane.changed.connect(_pose)
+	_match_rig()
 	_configure_route()
 
 func _sound(stream: AudioStreamWAV) -> AudioStreamPlayer3D:
@@ -219,7 +216,7 @@ func rider() -> CharacterBody3D:
 	return game.get("player") if floor == body else null
 
 func controls() -> Array[Dictionary]:
-	var result: Array[Dictionary] = [crane.control_entry(call_button,"ride:call","Call crane",.14,{"point":call_button.global_position,"allowed":[call_bank]})]
+	var result: Array[Dictionary] = []
 	if not visible:return result
 	result.append(crane.control_entry(operate_cap,"ride:operate","Operate",.16,{"point":operate_cap.global_position,"allowed":[body],"success_toast":false}))
 	var access = game.equipment.get_equipment("workshop_access")
@@ -271,8 +268,9 @@ func call_error() -> String:
 	if not crane._empty() or crane.attached_count()>0:return "The crane is holding a load."
 	if not crane.motion.is_empty() or phase in ["call","dock","approach"]:return "Wait for the crane to stop."
 	if rider() != null:return "Step off the crane platform first."
-	if phase == "fly" and _deck_world().distance_to(_boarding(spec.routes[next]))<.05:return ""
-	return crane._ready_error(next) if next != crane.task or crane._waiting(next) else ""
+	if phase == "fly" and _deck_world().distance_to(_boarding(spec.routes[next]))<.05:return "The platform is here."
+	# Only the empty platform comes; the pickup itself checks the source.
+	return ""
 
 func _boarding(data: Dictionary) -> Vector3:return AssemblyRuntime.vec(data.boarding)
 func _deck_world() -> Vector3:return _deck_transform(crane._beam_pose())*platform.position
@@ -295,8 +293,17 @@ func halt() -> void:
 	velocity = Vector3.ZERO
 	if not held_motion.is_empty():crane.moving = false
 
+## A parked empty crane whose next load is ridden carries that load's rig, so
+## the platform never hangs beside another route's spreader.
+func _match_rig() -> void:
+	if not phase.is_empty() or not crane._empty() or crane.station != "park" or not crane.motion.is_empty():return
+	var next: String = crane.next_route()
+	if ridden(next) and crane.task != next:
+		crane._select_route(next);_configure_route();crane._refresh()
+
 ## One physics tick before the crane's own motion.
 func physics(delta: float) -> void:
+	_match_rig()
 	if not visible and route().is_empty():return
 	if controls_ui.is_open:controls_ui.physics(delta)
 	elif phase == "call":_advance_call(delta)
@@ -535,17 +542,6 @@ func apply(data: Dictionary) -> void:
 	elif data.has("load"):load_frame = Codec.to_pose(data.load);phase = "fly"
 	else:phase = ""
 	_configure_route()
-
-func _make_call_post() -> void:
-	var post: Array = spec.get("call_post",[])
-	call_bank = StaticBody3D.new();call_bank.name = "CraneCallPost";add_child(call_bank);call_bank.top_level = true
-	if post.size() < 4:post = [0,0,0,0]
-	call_bank.global_transform = Transform3D(Basis(Vector3.UP,float(post[3])),Vector3(post[0],post[1],post[2]))
-	var steel = game.material(Color("485f68"),.6)
-	for member in [[Vector3(0,.55,0),Vector3(.12,1.1,.12)],[Vector3(0,1.15,0),Vector3(.34,.26,.12)]]:
-		game.box(call_bank,member[0],member[1],steel)
-		var shape = CollisionShape3D.new();shape.shape = BoxShape3D.new();shape.shape.size = member[1];shape.position = member[0];call_bank.add_child(shape)
-	call_button = EquipmentButton.make(game,call_bank,Vector3(0,1.15,.075),"CALL",0,true)
 
 static func _wav(samples: PackedFloat32Array) -> AudioStreamWAV:
 	var stream = AudioStreamWAV.new();stream.format = AudioStreamWAV.FORMAT_16_BITS;stream.mix_rate = 22050

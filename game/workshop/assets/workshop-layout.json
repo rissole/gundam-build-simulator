@@ -52,12 +52,6 @@
       "lift_speed": 1.0,
       "acceleration": 1.6,
       "braking": 3.0,
-      "call_post": [
-        0.55,
-        0,
-        16.55,
-        0
-      ],
       "routes": {
         "pelvis": {
           "side": [
@@ -68,9 +62,9 @@
           "offset": 2.31,
           "deck_y": -1.0,
           "boarding": [
-            -0.75,
+            9.8,
             0.035,
-            15.25
+            20.72
           ],
           "pickup_capture": {
             "radius": 0.85,

@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Crane hook ride: hip slice — 2026-12-19](#crane-hook-ride-hip-slice--2026-12-19): 11 open
+- [Crane hook ride: hip slice — 2026-12-19](#crane-hook-ride-hip-slice--2026-12-19): 13 open
 - [Playtester findings — 2026-12-19](#playtester-findings--2026-12-19): 4 open
 - [Too much text — 2026-12-18](#too-much-text--2026-12-18): 3 open
 - [Web build — 2026-12-18](#web-build--2026-12-18): 9 open
@@ -46,13 +46,29 @@ Routine suites pass, including `crane_ride_test` (scripted keys, rider placed on
 the deck). **Not played, and the in-game look has not been inspected.**
 
 Start with `./play.command -- --stage=pelvis` (picker: Hip assembly delivery).
-The trip: insert both waist pins; press **CALL** on the post beside the Heavy
-Module Bay; step on and press E on the red **Operate** cap; drive with W/A/S/D
+The trip: insert both waist pins; at the **crane console** choose **Call
+platform** (it lands on the floor beside the console); step on and press E on the
+red **Operate** cap; drive with W/A/S/D
 where you look and Space/C; lower onto the glowing lifting points (clang);
 hold Space to lift; open the upper gantry with the yellow switch beside Operate;
 fly to the gantry; the receiver lamps go amber; hold C to land (lamps green,
 clunk). The magnets let go; hold Space, fly back out and ride down to the floor
 in front of the gantry; step off; close the four jaws from the 8.4 m deck.
+
+**User playtest, 2026-12-19.** The model is "cute and looks good". Two
+problems, both fixed and awaiting recheck:
+- [ ] **The beam went through the platform where the rider stands.** Before the
+  call, the parked crane still carried the default leg-shin spreader, whose bar
+  runs 0.5–3.9 m out from the hook, through the deck. Now the parked crane
+  carries the hip's rig whenever the platform shows, and `crane_ride_test` checks
+  that no rig part enters the platform at any phase.
+- [ ] **No way to tell how to get in.** The console showed nothing for the hip
+  and the CALL post went unnoticed. Now the console offers **Call platform**,
+  the platform lands beside the console, and the post is gone. The manual's first
+  crane objective is "Crane console: Call platform", and its note says to step on
+  and press E on Operate.
+- **Reminder for the rollout (task 5):** the first time each player uses the
+  crane, the manual must explain how to get in. Later uses need only the goal.
 
 - [ ] Fun on a repeat trip? Feels like a big toy? Speeds are 2.0 m/s across and
   1.0 m/s up/down, about 1 s to full speed.
@@ -83,8 +99,7 @@ gantry bearings, so the rider can leave and close the jaws as a separate step
 31 routes; +X clears 23); (7) ask in this playtest.
 
 **Known limits.** The platform shows only while the crane serves the hip and is
-put away on console routes. The CALL post refuses once the hip is delivered
-("Use the crane console."). The console no longer offers the hip pickup but
+put away on console routes. The console no longer offers the hip pickup but
 still runs it for stage jumps. A save in mid-air keeps the hook where it hangs.
 A landed load can't be lifted back off from the hook. Not run: diagnostics,
 including `pelvis_delivery_test`, whose release check was changed for the new rule.

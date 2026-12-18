@@ -103,7 +103,9 @@ task: geometry, clearances, routes, models.
 Progress (2026-12-19): tasks 1–3 done and committed. Task 4 is waiting for the
 user; findings, defaults and the hip release decision are in the
 [checklist](../../robot-workshop-playtest-checklist.md#crane-hook-ride-hip-slice--2026-12-19).
-Task 5 should read `design/game/crane-hook-ride/routes.json` and recheck the
+After the user's first look: calling happens at the console (the platform lands
+beside it), the parked crane carries the ridden route's rig, and the manual must
+teach getting in on a player's first crane use. Task 5 should read `design/game/crane-hook-ride/routes.json` and recheck the
 platform helpers placed from the mast (the study used a slightly different envelope).
 
 | # | Task | Agent |

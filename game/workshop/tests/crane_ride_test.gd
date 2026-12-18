@@ -53,20 +53,30 @@ func fly_to(goal: Vector3, loaded: bool, tolerance: float = .12, limit: int = 15
 	if required:expect(false,"rider reaches "+str(goal)+" from "+str(ride.load_frame.origin if loaded else crane._beam_pose().origin)+": "+ride.blocked_reason)
 	return false
 
+## No crane rig part may pass through the platform where the rider stands.
+func rig_clear(when: String) -> void:
+	var deck: Vector3=ride._deck_world()
+	var room=AABB(deck-Vector3(.74,0,.74),Vector3(1.48,2.0,1.48))
+	var parts: Array=[]
+	for node in [crane.rig_bar]+crane.end_nodes.values()+crane.cables.values()+[crane.mast_cable]:
+		if node.is_visible_in_tree() and (node.global_transform*node.get_aabb()).intersects(room):parts.append(str(node.name))
+	expect(parts.is_empty(),"crane rig stays out of the platform "+when+": "+str(parts))
+
 func call_and_board() -> bool:
-	var post: Array=ride.spec.call_post
-	var own: Array[RID]=[ride.call_bank.get_rid(),game.player.get_rid()]
-	var clashes: Array=[]
-	for shape in ride.call_bank.get_children():
-		if shape is CollisionShape3D and not preload("res://scripts/motion_sweep.gd").overlap(game.get_world_3d().direct_space_state,shape.shape,shape.global_transform,PhysicsLayers.ALL,own,-.005).is_empty():clashes.append(shape.name)
-	expect(clashes.is_empty(),"call post stands clear of the hangar: "+str(clashes))
-	game.player.global_position=Vector3(post[0],0,post[2]+.9);await frames(2)
+	rig_clear("while parked")
+	expect(crane.task=="pelvis","parked crane carries the hip's rig while the hip waits")
+	var console: Vector3=crane.console_node.global_position
+	game.player.global_position=Vector3(console.x,0,console.z+.9);await frames(2)
+	expect(crane.menu_options().any(func(option):return option.action=="ride:call"),"crane console offers Call platform")
 	var error: String=crane.request("ride:call")
-	expect(error.is_empty() and ride.phase=="call","call post sends the hook: "+error)
+	expect(error.is_empty() and ride.phase=="call","console call sends the platform: "+error)
 	for tick in 900:
 		if ride.phase!="call":break
 		await frames(1)
 	var deck: Vector3=ride._deck_world()
+	expect(Vector2(deck.x-console.x,deck.z-console.z).length()<3.0,"platform lands beside the console: "+str(deck))
+	rig_clear("at boarding")
+	expect(not crane.menu_options().any(func(option):return option.action=="ride:call"),"console stops offering the call once the platform is here")
 	expect(ride.phase=="fly" and deck.distance_to(AssemblyRuntime.vec(ride.route().boarding))<.02,"hook lowers the deck onto its boarding spot: "+str(deck))
 	expect(crane.task=="pelvis" and crane.station=="park","called crane serves the hip route")
 	expect(ride.gate_open,"gate opens beside the hangar floor")
@@ -107,12 +117,14 @@ func pick_up() -> bool:
 	release_keys();await frames(2)
 	expect(crane.station=="source" and not crane.raised and crane.attached_count()==crane.required_ends,"lowering in the zone snaps all four magnets on: "+str(crane.attached_count()))
 	expect(crane._beam_pose().origin.distance_to(target.origin)<.01,"spreader seats on the lifting points")
+	rig_clear("at pickup")
 	game.scripted_controls[KEY_SPACE]=true
 	for tick in 400:
 		if ride.phase=="fly":break
 		await frames(1)
 	release_keys();await frames(2)
 	expect(ride.carrying() and crane._crane_owned() and game.model.assemblies.pelvis.location=="support:crane_rigging","held Space lifts the hip off its rig into free flight")
+	rig_clear("carrying")
 	expect(crane.validate(crane.capture()).is_empty(),"a save in free flight validates: "+str(crane.validate(crane.capture())))
 	var hung: Transform3D=ride.load_frame
 	crane.apply(crane.capture());await frames(2)
@@ -148,6 +160,7 @@ func carry_and_land() -> bool:
 	release_keys();await frames(3)
 	expect(crane._installed() and game.model.assemblies.pelvis.location=="support:pelvis_gantry","held C plays the final approach and seats the hip on its bearings")
 	expect(ride.lamp_state=="green","lamps go green on seating")
+	rig_clear("seated")
 	return crane._installed()
 
 ## The seated hip holds itself: the magnets let go, the rider rides the empty
@@ -168,7 +181,7 @@ func release_and_leave() -> void:
 	var page: Dictionary=game.runtime.definition("pelvis").manual[0]
 	var Objectives=preload("res://scripts/manual_objectives.gd")
 	var before: Dictionary=Objectives.evaluate(game,"pelvis",page)
-	expect(before.ticked==[true,true,true,true,false],"crane work stays ticked while the jaws are open: "+str(before.ticked))
+	expect(before.ticked==[true,true,true,true,true,false],"crane work stays ticked while the jaws are open: "+str(before.ticked))
 	for index in range(4):command(fixture,"jaw:"+str(index))
 	await frames(3)
 	expect(int(Objectives.evaluate(game,"pelvis",page).current)==-1,"closing the jaws completes the hip delivery step")

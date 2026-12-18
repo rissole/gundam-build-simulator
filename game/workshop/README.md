@@ -47,9 +47,9 @@ visible, while the manual and inventory are tucked away until the console closes
 Click controls or use ↑/↓ and E/Enter. Esc pauses; Q closes. (The screenshot
 above predates this and still shows the removed load chooser.)
 
-The hip delivery is ridden instead of run from the console: **CALL** on the post
-beside the Heavy Module Bay brings the hook's platform down; step on and press E
-on its red **Operate** cap. **W/A/S/D** move the hook where you look, **Space / C**
+The hip delivery is ridden instead of driven from the console: **Call platform**
+at the crane console brings the hook's platform down beside it; step on and press
+E on its red **Operate** cap. **W/A/S/D** move the hook where you look, **Space / C**
 raise and lower, **E/Q** leave. Lowering over the load snaps the magnets on;
 holding C over the receiver lands it. The yellow switch beside Operate opens and
 closes the upper gantry. Ridden routes and their numbers are `crane.ride` in

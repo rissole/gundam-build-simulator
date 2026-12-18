@@ -22,7 +22,7 @@ var park_position: Vector3
 var approach_offset: Vector3
 const STATIONS = ["source","receiver","park"]
 const TITLES = {"source":"Limb Bay","receiver":"Limb Bay","park":"Parking bay"}
-const MANUAL_COMMANDS = ["pickup","down","up","go:source","go:receiver","go:park","connect","detach","ride_pickup","ride_land"]
+const MANUAL_COMMANDS = ["pickup","down","up","go:source","go:receiver","go:park","connect","detach","ride_call","ride_pickup","ride_land"]
 var up_y: float
 var layout: Layout
 var config: Dictionary
@@ -251,6 +251,7 @@ func manual_commands() -> Array:return MANUAL_COMMANDS
 func command_label(action: String, route: String = "") -> String:
 	if action.begins_with("detach:"):return "Detach and stow the "+_point_label(action.get_slice(":",1),route)+" magnetic connector"
 	match action:
+		"ride_call":return "Call platform"
 		"ride_pickup":return "Ride the hook onto the "+str(tasks.get(route if not route.is_empty() else task,{}).get("title","load")).to_lower()
 		"ride_land":return "Hold C over the "+Layout.place_title(place_of("receiver",route))+" to land it"
 		"down":return "Lower crane"
@@ -285,12 +286,18 @@ func _point_label(point_id: String, route: String) -> String:
 	return "forward"
 
 func manual_subject(objective: Dictionary) -> String:
-	return "Crane" if objective.get("op","") in ["connect","detach"] or str(objective.get("command","")).begins_with("ride_") else "Crane console"
+	var command := str(objective.get("command",""))
+	return "Crane" if objective.get("op","") in ["connect","detach"] or command.begins_with("ride_") and command != "ride_call" else "Crane console"
 
 func manual_state() -> Dictionary:
-	var state := {"task":task,"station":station,"raised":raised,"attached":attached_count(),"held":not hand_payload().is_empty()}
+	var state := {"task":task,"station":station,"raised":raised,"attached":attached_count(),"held":not hand_payload().is_empty(),"called":called()}
 	for id in POINT_IDS:state["point:"+str(id)] = _point_attached(str(id))
 	return state
+
+## Whether the rider has the crane: its platform was called and the hook has
+## not been handed back to the console.
+func called() -> bool:
+	return ride != null and ride.flying() or station != "park" or attached_count() > 0
 
 func _point_attached(id: String) -> bool:
 	for end in endpoints.values():
@@ -307,6 +314,7 @@ func manual_effect(objective: Dictionary) -> Dictionary:
 	var action: String = objective.get("command","")
 	match action:
 		# Riding: the spreader clamps on at the pickup, then lands at the receiver.
+		"ride_call":return {"task":objective.get("task",""),"called":true}
 		"ride_pickup":return {"task":objective.get("task",""),"station":"source","attached":required_ends,"held":false}
 		# A seat that holds the load by itself (the hip) also lets the magnets go.
 		"ride_land":return {"station":"receiver","raised":false,"attached":0,"held":false} if objective.get("released",false) else {"station":"receiver","raised":false}
@@ -375,6 +383,7 @@ func menu_options() -> Array[Dictionary]:
 			var next: String = next_route()
 			var role: String = _pickup_role(next)
 			# A ridden route is collected from its platform, not the console.
+			if ride != null and ride.ridden(next) and ride.call_error().is_empty():options.append({"action":"ride:call","label":command_label("ride_call")})
 			if not next.is_empty() and not (next == task and station == role) and not (ride != null and ride.ridden(next)):options.append({"action":"pickup","label":command_label("pickup",next)})
 		else:
 			if station != "receiver":options.append({"action":"go:receiver","label":command_label("go:receiver")})

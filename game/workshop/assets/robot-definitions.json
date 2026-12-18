@@ -4855,6 +4855,17 @@
             {
               "op": "operate",
               "machine": "service_crane",
+              "command": "ride_call",
+              "task": "pelvis",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "pelvis",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
               "command": "ride_pickup",
               "task": "pelvis",
               "completed_by": {
@@ -4918,8 +4929,8 @@
             ]
           },
           "note": {
-            "at": 1,
-            "text": "On the platform press E on Operate. W/A/S/D move where you look; Space and C raise and lower."
+            "at": 2,
+            "text": "Step onto the platform beside the console and press E on its red Operate cap. W/A/S/D move where you look; Space and C raise and lower."
           }
         },
         {
