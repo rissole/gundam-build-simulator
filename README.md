@@ -45,7 +45,9 @@ The current game is a **work-in-progress structural assembly prototype**. The de
 
 ## Run it locally
 
-Use **Godot 4.7.2**. On macOS, double-click [play.command](play.command), or run this from the repository root:
+Or skip the install and **[play in your browser](https://rissole.github.io/gundam-build-simulator/)**. The web build uses Godot's Compatibility renderer, so lighting looks flatter than the desktop version.
+
+To run it locally, use **Godot 4.7.2**. On macOS, double-click [play.command](play.command), or run this from the repository root:
 
 ```sh
 ./play.command
