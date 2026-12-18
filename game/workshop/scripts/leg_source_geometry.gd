@@ -2,16 +2,51 @@ class_name LegSourceGeometry
 extends RefCounted
 ## Independent procedural blockout meshes in metres; never modifies FA-01.
 ## A source's local geometry and authored pose remain paired when copies swap.
+## Render circles are tessellated by size: each chord stays within SAGITTA of the
+## true radius, in multiples of four so axis-aligned extremes (and mesh bounds)
+## stay exact. Exact meshes keep the original fixed counts for concave collision.
 const SEGMENTS = 64
+const HOLE_SEGMENTS = 24
+const MIN_SEGMENTS = 12
+const SAGITTA = 0.001
+## Generated parts whose longest side is under this cast no shadow (see Workshop._mesh).
+const SMALL_SIZE = 0.2
 
 static func add_sources(destination: Dictionary, content: Dictionary) -> void:
 	for uid in content.get("sources", {}):
 		var descriptor: Dictionary = content.sources[uid]
 		var angles = vec(descriptor.get("rotation_degrees", [0, 0, 0])) * PI / 180.0
-		destination[uid] = {"mesh": make_mesh(descriptor), "family": descriptor.family,
-			"transform": Transform3D(Basis.from_euler(angles), vec(descriptor.position))}
+		var mesh = make_mesh(descriptor)
+		var size = mesh.get_aabb().size
+		destination[uid] = {"mesh": mesh, "family": descriptor.family,
+			"transform": Transform3D(Basis.from_euler(angles), vec(descriptor.position)),
+			"small": maxf(size.x, maxf(size.y, size.z)) < SMALL_SIZE}
 
-static func make_mesh(descriptor: Dictionary) -> ArrayMesh:
+## Segments for a circle of this radius; exact returns the fixed reference count.
+static func segments(radius: float, exact: bool = false) -> int:
+	if exact:
+		return SEGMENTS
+	var half_angle = acos(clampf(1.0 - SAGITTA / maxf(radius, 1e-6), 0.0, 1.0))
+	return clampi(4 * ceili(PI / half_angle / 4.0), MIN_SEGMENTS, SEGMENTS)
+
+## True when render tessellation can differ from the exact mesh.
+static func has_round(descriptor: Dictionary) -> bool:
+	for shape in descriptor.primitives:
+		if shape.shape != "box" and (shape.shape != "plate" or not shape.get("holes", []).is_empty()):
+			return true
+	return false
+
+## Exact-tessellation mesh for a generated or mirrored generated source, or null.
+## Concave context collision uses it so render detail never moves fixed surfaces.
+static func exact_mesh(content: Dictionary, uid: String) -> Mesh:
+	var sources: Dictionary = content.get("sources", {})
+	var original: String = content.get("mirror_sources", {}).get(uid, uid)
+	if not sources.has(original) or not has_round(sources[original]):
+		return null
+	var mesh = make_mesh(sources[original], true)
+	return mesh if original == uid else preload("res://scripts/mirrored_sources.gd").reflect_mesh(mesh)
+
+static func make_mesh(descriptor: Dictionary, exact: bool = false) -> ArrayMesh:
 	var surface = SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for shape in descriptor.primitives:
@@ -28,23 +63,28 @@ static func make_mesh(descriptor: Dictionary) -> ArrayMesh:
 					var normal = -(faces[i + 1] - faces[i]).cross(faces[i + 2] - faces[i]).normalized()
 					_triangle(surface, center + faces[i], center + faces[i + 1], center + faces[i + 2], normal)
 			"sphere":
-				_sphere(surface, center, shape.radius, PI, false)
+				_sphere(surface, center, shape.radius, PI, false, segments(shape.radius, exact), exact)
 			"hemisphere_shell":
-				_sphere(surface, center, shape.outer, PI / 2.0, false)
-				_sphere(surface, center, shape.inner, PI / 2.0, true)
-				var outer = circle(shape.outer)
-				var inner = circle(shape.inner)
+				var count = segments(shape.outer, exact)
+				_sphere(surface, center, shape.outer, PI / 2.0, false, count, exact)
+				_sphere(surface, center, shape.inner, PI / 2.0, true, count, exact)
+				var outer = circle(shape.outer, Vector2.ZERO, count)
+				var inner = circle(shape.inner, Vector2.ZERO, count)
 				# The equatorial annulus closes the shell's material thickness.
-				for i in range(SEGMENTS):
-					var j = (i + 1) % SEGMENTS
+				for i in range(count):
+					var j = (i + 1) % count
 					_quad(surface, center + Vector3(outer[i].x, 0, outer[i].y), center + Vector3(outer[j].x, 0, outer[j].y), center + Vector3(inner[j].x, 0, inner[j].y), center + Vector3(inner[i].x, 0, inner[i].y), Vector3.DOWN)
 			"tube", "ring_plate":
 				var start: float = shape.get("start_degrees", 0) * PI / 180.0
 				var end: float = shape.get("end_degrees", 360) * PI / 180.0
 				var contours: Array[PackedVector2Array] = []
-				if end - start < TAU - .001:
+				var partial = end - start < TAU - .001
+				# Coarse arcs and tilted circles would miss their axis extremes and shrink
+				# the mesh bounds that collision, storage and aim points read; keep them exact.
+				var around = segments(shape.outer, exact or partial or not _aligned(shape.get("axis", "y")))
+				if partial:
 					var boundary = PackedVector2Array()
-					var count = int(SEGMENTS * (end - start) / TAU)
+					var count = int(around * (end - start) / TAU)
 					for i in range(count + 1):
 						var a = lerpf(start, end, float(i) / count)
 						boundary.append(Vector2(cos(a), sin(a)) * shape.outer)
@@ -53,22 +93,32 @@ static func make_mesh(descriptor: Dictionary) -> ArrayMesh:
 						boundary.append(Vector2(cos(a), sin(a)) * shape.inner)
 					contours.append(boundary)
 				else:
-					contours.append(circle(shape.outer))
+					contours.append(circle(shape.outer, Vector2.ZERO, around))
 					if shape.inner > 0:
-						contours.append(circle(shape.inner))
-				_add_holes(contours, shape)
+						contours.append(circle(shape.inner, Vector2.ZERO, around))
+				_add_holes(contours, shape, exact)
 				_extrude(surface, contours, shape.length, _axis_basis(shape.get("axis", "y")), center)
 			"plate":
 				var size = vec(shape.size)
 				if shape.get("axis", "y") is String and shape.get("axis", "y") == "x":
 					size = Vector3(size.y, size.x, size.z)
 				var contours: Array[PackedVector2Array] = [_rectangle(Vector2.ZERO, Vector2(size.x, size.z))]
-				_add_holes(contours, shape)
+				_add_holes(contours, shape, exact)
 				for opening in shape.get("rect_holes", []):
 					contours.append(_rectangle(Vector2(opening[0], opening[1]), Vector2(opening[2], opening[3])))
 				_extrude(surface, contours, size.y, _axis_basis(shape.get("axis", "y")), center)
 	surface.index()
 	return surface.commit()
+
+## True when the axis is a named axis or a vector along one coordinate axis.
+static func _aligned(axis: Variant) -> bool:
+	if not axis is Array:
+		return true
+	var nonzero = 0
+	for value in axis:
+		if absf(value) > 1e-9:
+			nonzero += 1
+	return nonzero == 1
 
 static func _axis_basis(axis: Variant) -> Basis:
 	if axis is Array:
@@ -87,9 +137,10 @@ static func circle(radius: float, center: Vector2 = Vector2.ZERO, count: int = S
 		points.append(center + Vector2(cos(a), sin(a)) * radius)
 	return points
 
-static func _add_holes(contours: Array[PackedVector2Array], shape: Dictionary) -> void:
+static func _add_holes(contours: Array[PackedVector2Array], shape: Dictionary, exact: bool) -> void:
 	for opening in shape.get("holes", []):
-		contours.append(circle(opening[2], Vector2(opening[0], opening[1]), 24))
+		var count = HOLE_SEGMENTS if exact else mini(HOLE_SEGMENTS, segments(opening[2]))
+		contours.append(circle(opening[2], Vector2(opening[0], opening[1]), count))
 
 static func _extrude(surface: SurfaceTool, contours: Array[PackedVector2Array], length: float, basis: Basis, center: Vector3) -> void:
 	var points = PackedVector2Array()
@@ -129,14 +180,17 @@ static func _extrude(surface: SurfaceTool, contours: Array[PackedVector2Array], 
 				center + basis * Vector3(b.x, length / 2, b.y),
 				center + basis * Vector3(a.x, length / 2, a.y), normal)
 
-static func _sphere(surface: SurfaceTool, center: Vector3, radius: float, end: float, inward: bool) -> void:
+static func _sphere(surface: SurfaceTool, center: Vector3, radius: float, end: float, inward: bool, count: int, exact: bool) -> void:
+	# Full spheres keep an even ring count so the equator (and bounds) stay exact.
 	var rings = 24 if end > PI * .75 else 12
+	if not exact:
+		rings = clampi(count / 2, 6, 24) if end > PI * .75 else clampi(count / 4, 3, 12)
 	for row in range(rings):
 		var a = end * row / rings
 		var b = end * (row + 1) / rings
-		for column in range(SEGMENTS):
-			var left = TAU * column / SEGMENTS
-			var right = TAU * (column + 1) / SEGMENTS
+		for column in range(count):
+			var left = TAU * column / count
+			var right = TAU * (column + 1) / count
 			var v0 = Vector3(sin(a) * cos(left), cos(a), sin(a) * sin(left))
 			var v1 = Vector3(sin(a) * cos(right), cos(a), sin(a) * sin(right))
 			var v2 = Vector3(sin(b) * cos(right), cos(b), sin(b) * sin(right))

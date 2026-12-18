@@ -692,6 +692,15 @@ retaining near working detail; distant shadows have less graduated detail. Light
 brightness, MSAA and all geometry remain unchanged. Other benchmark-only variants
 include `no-shadows`, `no-msaa` and `no-feedback`; they do not change normal settings.
 
+Generated part meshes tessellate circles by size (chords within 1 mm of the radius,
+12–64 segments, axis extremes kept so mesh bounds match the former 64-segment
+meshes); concave context collision still uses the exact 64-segment meshes.
+Generated parts under 0.2 m on their longest side cast no shadow; the imported
+foot is unchanged. `--variant=small-shadows` restores those shadows and
+`--variant=small-range` hides the same parts beyond 15 m, for comparison only.
+`--mesh-stats` (works with `--headless` and `--stage=<id>`) prints robot mesh,
+triangle and shadow-caster counts, then exits.
+
 Targeting uses one stock-inventory pass and cached local bounds of actual authored
 connection targets, rather than collision bounds. Bounds move with the assembly;
 model changes invalidate the geometry cache. Articulated and forwarded child

@@ -7,7 +7,7 @@ static func ensure(sources: Dictionary, alias: String, original: String) -> void
 	var entry: Dictionary=sources[original]
 	var reflection=Basis(Vector3.LEFT,Vector3.UP,Vector3.BACK)
 	var at: Transform3D=entry.transform
-	sources[alias]={"mesh":reflect_mesh(entry.mesh),"family":entry.family,"transform":Transform3D(reflection*at.basis*reflection,reflection*at.origin)}
+	sources[alias]={"mesh":reflect_mesh(entry.mesh),"family":entry.family,"transform":Transform3D(reflection*at.basis*reflection,reflection*at.origin),"small":entry.get("small",false)}
 
 static func reverse_faces(indices: PackedInt32Array) -> PackedInt32Array:
 	var result=indices.duplicate()

@@ -280,6 +280,9 @@ func _mesh(uid: String) -> MeshInstance3D:
 	uid = source_uid(uid)
 	mesh.mesh = source[uid].mesh
 	mesh.set_meta("source_uid",uid)
+	# Small generated hardware: its shadow is a few pixels but costs a full
+	# shadow-pass draw. The imported foot never sets this, so its batching is unchanged.
+	if source[uid].get("small",false):mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mesh
 
 

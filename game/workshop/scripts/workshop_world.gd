@@ -241,7 +241,9 @@ func make_leg_context() -> void:
 		for uid in sources:
 			var mesh=game._mesh(uid);context.add_child(mesh)
 			mesh.transform=game.source[uid].transform;mesh.material_override=steel
-			var col=CollisionShape3D.new();col.shape=mesh.mesh.create_trimesh_shape()
+			# Concave collision keeps exact circles; render tessellation varies by size.
+			var exact=LegSourceGeometry.exact_mesh(game.leg_content,mesh.get_meta("source_uid"))
+			var col=CollisionShape3D.new();col.shape=(mesh.mesh if exact==null else exact).create_trimesh_shape()
 			col.shape.backface_collision=true;col.transform=mesh.transform
 			col.set_meta("source_uid",uid)
 			var descriptor: Dictionary=game.leg_content.sources.get(uid,{})
