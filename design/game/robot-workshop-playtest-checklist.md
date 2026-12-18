@@ -206,7 +206,10 @@ Automated, headless Chrome on an M2 (not player approval):
   is the accurate one. Does it keep moving with no long stalls, and does the
   start feel nicer? Stage preparation now shows only this bar: the "Preparing
   stage" text and its live step line are gone (the toast still names the stage).
-  Not opened in a real browser yet; headless boots and the export only.
+  Checked in Chrome on an M2 from a local server: the second load moved steadily
+  from 3% to 100% over 18 s with no plateau (longest freeze 2.8 s, one world-build
+  step). In the browser the game's own steps take ~17 s (native ~3 s); the shader
+  warm-up is ~11 s of that. Loading speed itself was not changed.
 
 **Player finding:** after loading in, turning around froze or stuttered the game.
 Cause: first-use shader compilation (the whole pack is already loaded; nothing streams).

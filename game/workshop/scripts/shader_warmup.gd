@@ -62,8 +62,10 @@ static func run(game: Node, loading: RefCounted = null) -> void:
 		var now = Time.get_ticks_usec()
 		fast = fast+1 if now-last < SETTLED_FRAME_USEC else 0
 		last = now
-		# Settling ends after SETTLED_FRAMES fast frames in a row; count those.
-		if loading != null:loading.partial(VIEW_SHARE+(1.0-VIEW_SHARE)*float(fast)/SETTLED_FRAMES)
+		# Settling ends after SETTLED_FRAMES fast frames in a row or at the time
+		# limit, whichever is first; the streak keeps resetting while frames are
+		# slow, so time moves the bar too.
+		if loading != null:loading.partial(VIEW_SHARE+(1.0-VIEW_SHARE)*maxf(float(fast)/SETTLED_FRAMES,float(now-start)/SETTLE_LIMIT_USEC))
 	layer.queue_free()
 
 ## One quad per distinct 3D material anywhere under the workshop, visible or not.

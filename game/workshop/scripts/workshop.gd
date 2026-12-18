@@ -112,10 +112,11 @@ var chime: AudioStreamPlayer
 var started: bool = false
 ## The loading bar while startup or stage preparation runs; null otherwise.
 var loading: LoadingScreen
-## First-run step times (ms, native desktop, 2026-12-19) until a run stores its own.
+## First-run step times (ms; native desktop, warm-up from Chrome on an M2, 2026-12-19)
+## until a run stores its own.
 const STARTUP_MS = {"content":50,"world":125,"foot":220,"leg sources":440,"mirrored sources":305,
 	"fixtures":980,"leg context":920,"player":1,"equipment":55,"save":40,"stock":45,
-	"interface":35,"state":20,"warmup":2000}
+	"interface":35,"state":20,"warmup":10000}
 var screenshot_mode: bool = false
 
 # Fixture subclasses replace _ready, so the stateless modules exist from construction.
@@ -721,7 +722,7 @@ func run_stage(stage: String) -> String:
 	if not was_automated:
 		var names: Array = supplied.duplicate()
 		if warm:names.append("warmup")
-		stage_loading = LoadingScreen.new(self,"stages",names,{"warmup":2000})
+		stage_loading = LoadingScreen.new(self,"stages",names,{"warmup":10000})
 	await get_tree().process_frame;await get_tree().process_frame
 	# Scripted controls block walking/look so the player can't step into a route.
 	set_paused(false)

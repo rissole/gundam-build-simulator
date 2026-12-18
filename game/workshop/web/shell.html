@@ -107,7 +107,7 @@ const engine = new Engine(GODOT_CONFIG);
 	// loading_screen.gd). Their shares come from the last visit's timings, so
 	// each part gets the width its time takes.
 	const TIMES_KEY = 'workshop-loading-times';
-	let last = { download: 6000, start: 3000, game: 8000 };
+	let last = { download: 6000, start: 1500, game: 17000 };
 	try {
 		const stored = JSON.parse(localStorage.getItem(TIMES_KEY));
 		if (stored && stored.download > 0 && stored.start > 0 && stored.game > 0) {
@@ -158,6 +158,9 @@ const engine = new Engine(GODOT_CONFIG);
 			}
 			if (!gameStartedAt) {
 				gameStartedAt = performance.now();
+				if (!downloadedAt) {
+					downloadedAt = gameStartedAt;
+				}
 			}
 			gameFraction = Math.min(1, Math.max(gameFraction, fraction));
 			// The game yields between steps; draw now rather than wait for a frame.
@@ -215,7 +218,8 @@ const engine = new Engine(GODOT_CONFIG);
 		'onProgress': function (current, totalBytes) {
 			if (current > 0 && totalBytes > 0) {
 				downloaded = current / totalBytes;
-				if (current >= totalBytes && !downloadedAt) {
+				// The last callback can stop just short of the total.
+				if (current >= totalBytes * 0.995 && !downloadedAt) {
 					downloadedAt = performance.now();
 				}
 			}
