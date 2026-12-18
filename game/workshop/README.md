@@ -139,7 +139,8 @@ To try an export locally first, run `game/workshop/tools/export_web.sh` and serv
 The browser uses the Compatibility renderer (no SSR, volumetric fog, glow or SSAO). It compiles
 each shader the first time it draws, and browsers keep no shader cache, so turning around used
 to freeze the game. [shader_warmup.gd](scripts/shader_warmup.gd) now draws every material and all
-six view directions behind a plain cover before the picker opens and after a stage is prepared. It runs
+six view directions behind a plain cover before the picker opens and after a stage is prepared,
+and keeps the cover until frames are fast again. It runs
 single-threaded and saves to browser storage. Closing the tab does not save, and the pause
 menu has no Quit. Ctrl+W closes the tab. [Playtest notes](../../design/game/robot-workshop-playtest-checklist.md#web-build--2026-12-18).
 

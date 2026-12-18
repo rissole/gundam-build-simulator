@@ -13,6 +13,11 @@ const VIEWS = [Vector3.ZERO,Vector3(0,PI/2,0),Vector3(0,PI,0),Vector3(0,-PI/2,0)
 const MATERIAL_PROPERTIES = ["material","outline_material","ghost_material"]
 const SAMPLE_SIZE = 0.01
 const SAMPLE_DISTANCE = 0.6
+## Browsers finish some compiles in the background and the first frames after
+## boot stay slow, so keep the cover until frames are back under 34 ms.
+const SETTLED_FRAMES = 8
+const SETTLED_FRAME_USEC = 34000
+const SETTLE_LIMIT_USEC = 8000000
 
 static func needed(game: Node) -> bool:
 	return RenderingServer.get_current_rendering_method() == "gl_compatibility" \
@@ -44,6 +49,15 @@ static func run(game: Node) -> void:
 	camera.fov = fov
 	camera.far = far
 	samples.queue_free()
+	var start = Time.get_ticks_usec()
+	var last = start
+	var fast = 0
+	while fast < SETTLED_FRAMES and last-start < SETTLE_LIMIT_USEC:
+		await RenderingServer.frame_post_draw
+		if not is_instance_valid(layer):return
+		var now = Time.get_ticks_usec()
+		fast = fast+1 if now-last < SETTLED_FRAME_USEC else 0
+		last = now
 	layer.queue_free()
 
 ## One quad per distinct 3D material anywhere under the workshop, visible or not.

@@ -131,6 +131,9 @@ Automated, headless Chrome on an M2 (not player approval):
 **Player finding:** after loading in, turning around froze or stuttered the game.
 Cause: first-use shader compilation (the whole pack is already loaded; nothing streams).
 Fix: a shader warm-up behind a plain cover before the picker and after stage preparation.
+The cover also waits until frames run under 34 ms again: right after boot the browser drew
+about 40 frames at ~100 ms (10 FPS for 3–5 s) on both old and new builds, so the picker,
+and play when started straight away, used to open sluggish. The picker now opens smooth.
 Automated, headless Chrome on an M2 (not player approval): a full turn after **New workshop**
 stalled 0.7–3.3 s in total before (worst single frame 1.3 s) and has no frame over 50 ms after;
 a stage launch went from 1.3 s of stalls to none. The picker and start view are unchanged.
