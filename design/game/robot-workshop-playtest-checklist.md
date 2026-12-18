@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Playtester findings — 2026-12-19](#playtester-findings--2026-12-19): 4 open
 - [Too much text — 2026-12-18](#too-much-text--2026-12-18): 3 open
 - [Web build — 2026-12-18](#web-build--2026-12-18): 8 open
 - [Parts hall and workbenches — 2026-12-18](#parts-hall-and-workbenches--2026-12-18): 5 open
@@ -35,6 +36,36 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Stages](#stages): 0 open
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
+
+## Playtester findings — 2026-12-19
+
+Reported by the user from a playtester's session. To-dos; nothing implemented yet.
+
+- [ ] **Lag when an assembly completes.** On the foot pad, the last of the four
+  sleeves goes in, the assembly turns green, and the game hitches right then.
+  Probably affects every completion. Investigated 2026-12-19, not fixed. Native
+  CPU per attach is ~18 ms (last sleeve no costlier than the others; slowest:
+  `manual_progress.refresh` ~6.4 ms, `part_storage.refresh` ~3.8 ms,
+  `integrity_errors` ~1.8 ms, a duplicate `hud.refresh`). Likely completion-only
+  cause in the browser: the new green milestone glow material isn't warmed when a
+  save is restored, so its shader compiles on first use. To tell apart: in the
+  browser, restore a save and complete a pad twice. First-time-only hitch → shader;
+  every time → CPU. **User, 2026-12-19:** it was the browser build, and the hitch
+  was probably the first-time shader load, so the glow material needs warming.
+- [ ] **The browser build takes ages to load** compared with a friend's native web
+  game (user, 2026-12-19). Download: `index.wasm` 39.5 MB (~10 MB gzipped, the
+  Godot engine) plus `index.pck` 39.8 MB (barely compresses). ~35 MB of the pack is
+  `assets/foot-fa01.glb`: 745 meshes, 2.3 M vertices, 1.26 M triangles, imported
+  with LODs, shadow meshes and tangents. Startup then parses and instantiates it,
+  and runs the shader warm-up. Not yet measured by phase in a browser.
+- [ ] **The yellow destination glow isn't noticed.** Players can't find where the
+  part goes. It needs to be much more obvious, e.g. an indicator above the
+  destination (a "where to go" marker) as well as the glow. Related:
+  [held-part destination glow](#held-part-destination-glow--2026-10-31).
+- [ ] **Manual drawings must show exactly what to look for.** The playtester
+  couldn't recognise the foot pad (and other parts) from the 2D render. Draw parts
+  in their real in-world colours, not the faded tint, so a drawing matches what is
+  on the shelf.
 
 ## Too much text — 2026-12-18
 
