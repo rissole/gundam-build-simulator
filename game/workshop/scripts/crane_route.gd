@@ -137,6 +137,11 @@ static func upper_envelope(crane, frame: Transform3D, head: Transform3D, loaded:
 			var contact=crane._cable_position(frame,index)
 			low=low.min(contact)
 			high=high.max(contact)
+	# The rider platform hangs beside the hook and crosses the band with it.
+	if crane.get("ride")!=null and crane.ride.visible:
+		var deck: AABB=crane.ride.bounds_at(head)
+		low=low.min(deck.position)
+		high=high.max(deck.end)
 	low.y=0
 	high.y=25
 	return AABB(low,high-low).grow(.15)
@@ -181,7 +186,7 @@ static func upper_crossing(crane, next: float) -> bool:
 static func upper_crossing_occupied(crane) -> bool:
 	if crane.config.is_empty():
 		return false
-	var frame=crane.load_pose(crane.path)
+	var frame=crane.current_load_pose()
 	if crane._guide()!=null and crane._guide().active:
 		frame=crane._guide().load_pose()
 	return crane._upper_envelope(frame,crane._beam_pose(),crane.attached_count()>0).intersects(UPPER_LEAF_BAND)
@@ -202,7 +207,7 @@ static func gantry_occupant(crane, front: String) -> String:
 		var bounds: Variant=Sweep.local_bounds(entry.shape)
 		if bounds!=null:
 			envelopes.append(entry.transform*bounds)
-	var frame=crane.load_pose(crane.path)
+	var frame=crane.current_load_pose()
 	var adapter=crane._adapter()
 	if adapter!=null:
 		for entry in adapter.rig_solids(frame):

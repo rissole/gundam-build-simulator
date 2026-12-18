@@ -4855,22 +4855,13 @@
             {
               "op": "operate",
               "machine": "service_crane",
-              "command": "pickup",
-              "task": "pelvis"
-            },
-            {
-              "op": "operate",
-              "machine": "service_crane",
-              "command": "down"
-            },
-            {
-              "op": "connect",
-              "machine": "service_crane"
-            },
-            {
-              "op": "operate",
-              "machine": "service_crane",
-              "command": "up"
+              "command": "ride_pickup",
+              "task": "pelvis",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "pelvis",
+                "phase": "released"
+              }
             },
             {
               "op": "operate",
@@ -4880,34 +4871,24 @@
             {
               "op": "operate",
               "machine": "service_crane",
-              "command": "go:receiver",
-              "task": "pelvis"
-            },
-            {
-              "op": "operate",
-              "machine": "service_crane",
-              "command": "down",
+              "command": "ride_land",
+              "task": "pelvis",
               "requires_state": {
                 "machine": "service_crane",
                 "task": "pelvis",
                 "phase": "arrived"
-              }
-            },
-            {
-              "op": "operate",
-              "machine": "module_supports",
-              "command": "close_jaws"
-            },
-            {
-              "op": "operate",
-              "machine": "service_crane",
-              "command": "up",
-              "requires_state": {
+              },
+              "completed_by": {
                 "machine": "service_crane",
                 "task": "pelvis",
                 "phase": "released"
               },
               "released": true
+            },
+            {
+              "op": "operate",
+              "machine": "module_supports",
+              "command": "close_jaws"
             }
           ],
           "machine_scope": {
@@ -4935,6 +4916,10 @@
                 }
               }
             ]
+          },
+          "note": {
+            "at": 1,
+            "text": "On the platform press E on Operate. W/A/S/D move where you look; Space and C raise and lower."
           }
         },
         {

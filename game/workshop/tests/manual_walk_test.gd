@@ -52,8 +52,9 @@ func perform(owner: String, objective: Dictionary, crane: WalkMachine) -> void:
 	walker.state.merge(walker.manual_effect(effect_objective),true)
 	if walker != crane:return
 	sync_crane(crane)
-	# Lowering a rigged load at its receiver sets it on that support.
-	if str(effect_objective.get("command","")) == "down" and crane.state.get("station") == "receiver" and int(crane.state.get("attached",0)) > 0:
+	# Lowering or landing a rigged load at its receiver sets it on that support.
+	var seats: bool = str(effect_objective.get("command","")) == "ride_land" or str(effect_objective.get("command","")) == "down" and int(crane.state.get("attached",0)) > 0
+	if seats and crane.state.get("station") == "receiver":
 		var spec: Dictionary = crane.real.tasks.get(str(crane.state.task),{})
 		var receiver := str(spec.get("receiver_support",""))
 		if not receiver.is_empty() and game.model.assemblies.has(str(spec.get("load_uid",""))):game.model.assemblies[str(spec.load_uid)].location = "support:"+receiver

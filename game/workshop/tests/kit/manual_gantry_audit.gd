@@ -81,6 +81,8 @@ static func run(h) -> void:
 			# authored goals and notes carry no repeated wayfinding.
 			h.expect(not (str(page.goal)+str(page.get("note",{}).get("text",""))).contains("UPPER GANTRY panel"),row.title+" leaves panel wayfinding to the objective and its cue")
 			var delivery=commands.find("service_crane:go:receiver")
+			# A ridden delivery crosses into the gantry when it lands.
+			if delivery<0:delivery=commands.find("service_crane:ride_land")
 			# A return raises the released crane last; it waits at the connection.
 			var raise=commands.rfind("service_crane:up")
 			var returning=raise>delivery and page.objectives[raise].get("released",false)
@@ -91,7 +93,7 @@ static func run(h) -> void:
 			if task in ["left_arm","right_arm"]:
 				if delivery>=0:h.expect(commands[commands.find("service_crane:up")-1]=="workshop_access:lower_open",row.title+" opens the lower front before the loaded lift and transfer")
 				if returning:h.expect(commands[raise-2]=="workshop_access:lower_close",row.title+" closes the lower front after the arm is released")
-			if task=="pelvis":h.expect(returning and commands.count("workshop_access:upper_open")==1,row.title+" opens the upper leaves once; the released crane raises through them")
+			if task=="pelvis":h.expect((returning or commands.has("service_crane:ride_land")) and commands.count("workshop_access:upper_open")==1,row.title+" opens the upper leaves once; the released crane raises through them")
 			if procedure.get("repeat",false):
 				h.expect(Objectives.display_indices(page,procedure).all(func(i):return page.objectives[i].get("machine",page.objectives[i].get("via",{}).get("machine","")) not in ["service_crane","workshop_access"]),row.title+" hides repeated machine controls and retains independent work")
 			pages.append({"owner":row.owner,"page_index":row.page,"title":row.title,"goal":page.goal,"note":page.get("note",{}),"slots":page.slots,"objectives":page.objectives,"rendered_objective_text":texts,"displayed_objective_text":displayed,"procedure":procedure.get("label","") if procedure.get("repeat",false) else ""})
@@ -106,7 +108,7 @@ static func sequence(h, game, crane, front, owner: String, authored: Dictionary,
 	var page={"objectives":[],"machine_scope":{"service_crane":{"task":task}}}
 	for o in authored.objectives:
 		if o.get("machine",o.get("via",{}).get("machine","")) in ["service_crane","workshop_access"]:page.objectives.append(o.duplicate(true))
-	var delivery=page.objectives.any(func(o):return o.get("command")=="pickup")
+	var delivery=page.objectives.any(func(o):return o.get("command") in ["pickup","ride_pickup"])
 	var spec: Dictionary=crane.tasks[task]
 	var load: Dictionary=game.model.assemblies[spec.load_uid]
 	load.parent="";load.parent_slot="";load.location="support:"+str(spec.source_support if delivery else spec.get("receiver_support","crane_rigging"))
@@ -130,6 +132,13 @@ static func sequence(h, game, crane, front, owner: String, authored: Dictionary,
 					if end.point==o.point:end.state="stowed";end.point=""
 			else:connectors(crane,false)
 		elif action=="pickup":crane.station="source"
+		elif action=="ride_pickup":
+			# The spreader snaps onto the lifting points at the source.
+			crane.station="source";crane.raised=false;connectors(crane,true)
+		elif action=="ride_land":
+			crane.station="receiver";crane.raised=false
+			load.location="support:"+str(spec.get("receiver_support","crane_rigging"))
+			if o.get("released",false):connectors(crane,false)
 		elif action.begins_with("go:"):crane.station=action.get_slice(":",1)
 		elif action in ["up","down"]:
 			# The connectors released themselves once the load was retained.

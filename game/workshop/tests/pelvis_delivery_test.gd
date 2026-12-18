@@ -37,7 +37,7 @@ func deliver_pelvis() -> bool:
 	var access=game.equipment.get_equipment("workshop_access")
 	expect(access.front_open("upper"),"upper leaves stay explicitly open through pelvis seating")
 	expect(game.model.assemblies.pelvis.location=="support:pelvis_gantry" and not fixture.support_secured(),"bearing contact seats pelvis without automatic hold-down retention")
-	expect(crane.action_error("detach:"+crane.END_IDS[0]).contains("four"),"unclamped gantry rejects crane release")
+	expect(crane.attached_count()==0,"seated hip lets the crane go before the jaws close")
 	for index in range(4):
 		if index==0:
 			fixture.request("jaw:0");fixture.physics(.4);fixture.request("stop")

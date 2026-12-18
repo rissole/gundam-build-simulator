@@ -100,6 +100,12 @@ Opus 5.5 orchestrates, integrates, writes the GDScript and tests, and verifies
 every result itself. Codex on **Astra 6.3, high reasoning** does every spatial
 task: geometry, clearances, routes, models.
 
+Progress (2026-12-19): tasks 1–3 done and committed. Task 4 is waiting for the
+user; findings, defaults and the hip release decision are in the
+[checklist](../../robot-workshop-playtest-checklist.md#crane-hook-ride-hip-slice--2026-12-19).
+Task 5 should read `design/game/crane-hook-ride/routes.json` and recheck the
+platform helpers placed from the mast (the study used a slightly different envelope).
+
 | # | Task | Agent |
 |---|---|---|
 | 1 | **Spatial study.** For each of the 31 routes, find a platform side, offset and size (start at 1.5 × 1.5 m, 1.1 m rails) that clears gantry, rigs, robot and parked equipment during the final approach. Place pickup and landing capture radii. Place the receiver lamps so they stay visible from the platform past each load. Pick the hook boarding spot at the floor. Output a table plus a coarse SVG; record any route where the side platform cannot clear. | Astra 6.3 high |

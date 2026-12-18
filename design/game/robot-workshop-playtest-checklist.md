@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Crane hook ride: hip slice — 2026-12-19](#crane-hook-ride-hip-slice--2026-12-19): 11 open
 - [Playtester findings — 2026-12-19](#playtester-findings--2026-12-19): 4 open
 - [Too much text — 2026-12-18](#too-much-text--2026-12-18): 3 open
 - [Web build — 2026-12-18](#web-build--2026-12-18): 9 open
@@ -36,6 +37,57 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Stages](#stages): 0 open
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
+
+## Crane hook ride: hip slice — 2026-12-19
+
+Built from the [hook ride brief](handoff/crane-hook-ride/README.md) (tasks 1–3).
+Only the hip delivery is ridden; every other load still uses the console.
+Routine suites pass, including `crane_ride_test` (scripted keys, rider placed on
+the deck). **Not played, and the in-game look has not been inspected.**
+
+Start with `./play.command -- --stage=pelvis` (picker: Hip assembly delivery).
+The trip: insert both waist pins; press **CALL** on the post beside the Heavy
+Module Bay; step on and press E on the red **Operate** cap; drive with W/A/S/D
+where you look and Space/C; lower onto the glowing lifting points (clang);
+hold Space to lift; open the upper gantry with the yellow switch beside Operate;
+fly to the gantry; the receiver lamps go amber; hold C to land (lamps green,
+clunk). The magnets let go; hold Space, fly back out and ride down to the floor
+in front of the gantry; step off; close the four jaws from the 8.4 m deck.
+
+- [ ] Fun on a repeat trip? Feels like a big toy? Speeds are 2.0 m/s across and
+  1.0 m/s up/down, about 1 s to full speed.
+- [ ] W/A/S/D relative to your view: natural while you look down at the gap?
+- [ ] The side view at pickup and landing: can you judge the height? This route
+  hangs the platform on the +Z side (rear view of both bearings).
+- [ ] Pickup: the glowing points, the snap (0.85 m zone, from up to 1.1 m above)
+  and the clang.
+- [ ] Landing: amber then green lamps visible past the hip? Floor spot visible?
+- [ ] **Decision 7:** the landing capture is auto-align for the last 0.2 m while
+  you drive the rest. Does that feel right or like cheating?
+- [ ] **Decision 5:** the gate opens only beside a floor. Getting on and off
+  clear? The deck rests 3 cm above the hangar floor.
+- [ ] **Decision 2:** the UPPER GANTRY switch on the platform. Found? Wanted?
+- [ ] The hip releases as it seats; you close the jaws later from the 8.4 m deck.
+  Does that read as the next step?
+- [ ] Holds: flying at closed leaves stops with "Open the upper gantry." Clear?
+- [ ] The manual's note teaches the keys once. Enough?
+
+**Decisions.** User, 2026-12-19: the hip lets the magnets go when it seats on its
+gantry bearings, so the rider can leave and close the jaws as a separate step
+(before this, the magnets held until the jaws closed and the rider was stuck at
+12.4 m with no deck in reach). Defaults used for the brief's open decisions:
+(1) magnets attach by themselves; (2) UPPER GANTRY switch on the platform;
+(3) remote, and (4) Send unlocks per kind, are for task 6 and not built;
+(5) gate opens only beside a floor; (6) one fixed side per route (the
+[spatial study](crane-hook-ride/spatial-study.md) found no single side clears all
+31 routes; +X clears 23); (7) ask in this playtest.
+
+**Known limits.** The platform shows only while the crane serves the hip and is
+put away on console routes. The CALL post refuses once the hip is delivered
+("Use the crane console."). The console no longer offers the hip pickup but
+still runs it for stage jumps. A save in mid-air keeps the hook where it hangs.
+A landed load can't be lifted back off from the hook. Not run: diagnostics,
+including `pelvis_delivery_test`, whose release check was changed for the new rule.
 
 ## Playtester findings — 2026-12-19
 
@@ -352,6 +404,7 @@ pickup and landing. Progression goes Drive → Send (crane remote) → the robot
 own hands for the head. The user approved the side platform ("I love that
 idea"); routine trips must stay simple, with no sway or tag lines. Plan and
 open decisions: [crane hook ride brief](handoff/crane-hook-ride/README.md).
+The hip slice is built; see [crane hook ride: hip slice](#crane-hook-ride-hip-slice--2026-12-19).
 
 ## Control cues through models — 2026-10-31
 

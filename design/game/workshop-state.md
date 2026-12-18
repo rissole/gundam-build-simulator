@@ -17,6 +17,7 @@ player response pending. Newest first; full narratives in the
 
 - **Manual drawings in shelf colours (2026-12-19):** every drawing shows the step's parts in their own materials under neutral white light with a grey reflection sky; the rest is translucent context. Checked, **awaiting playtest** ([checklist](robot-workshop-playtest-checklist.md#playtester-findings--2026-12-19)).
 - **Destination marker (2026-12-19):** a constant-size amber cone above the held part's destinations and an off-screen edge arrow, alongside the glow; checked, **awaiting playtest** ([checklist](robot-workshop-playtest-checklist.md#held-part-destination-glow--2026-10-31)).
+- **Crane hook ride, hip slice (2026-12-19):** the hip delivery is ridden on a platform hung beside the hook: call, board, drive relative to the view, snap onto the lifting points, land by holding C in the capture zone. The hip lets the magnets go as it seats (user decision). Spatial study for all 31 routes and a temporary model are in. Checked; **awaiting playtest** ([checklist](robot-workshop-playtest-checklist.md#crane-hook-ride-hip-slice--2026-12-19), [brief](handoff/crane-hook-ride/README.md)). Nothing past the slice until the user says go.
 - **Receiver and layout cleanup (2026-12-19):** core guide, backpack hinge and shoulders take prerequisites and occupancy as data on the shared `CraneReceiver` and `game.zones`, with no pairwise machine checks. Their guided insertion, hinge/strut and weight-transfer mechanisms stay machine code: the staged receiver's seat → retain → release sequence can't express them without a generic motion/condition framework. The single-task crane copy and top-level `rail` are gone, and the unused `crane.runway` too; checked.
 - **Mobile platform model (2026-12-18)** — player approved the [concepts](mobile-platform/README.md). The [Blender assembly](../../models/mobile-platform/README.md) is in game with rolling wheels, a moving basket and a tubular gate. Cart and surface checks passed. In-game appearance awaits player review.
 - **Too much text (2026-12-18):** player finding; rule in AGENTS.md ("Player-facing text") with a smoke-test guard. World signs, toasts, the name leak, HUD prompts, the step panel footer, refusals and menus are cut. Errors always show text, and a held machine toasts its reason. Manual goals, bodies and notes are shortened. Checked, **awaiting playtest** ([checklist](robot-workshop-playtest-checklist.md#too-much-text--2026-12-18)).
@@ -58,7 +59,7 @@ the manual "Deploy web build" action.
 2. Full playthrough on why the crane and rigs feel "not great"
    ([notes](robot-workshop-playtest-checklist.md#recheck-sweep-passed--2026-10-31)); design goals in
    [final-gantry milestones](robot-workshop-playtest-checklist.md#final-gantry-milestones-and-crane-feel--2026-10-31)
-   (robot puts on its own head, core last, a satisfying crane). Crane direction chosen 2026-12-19: [hook ride brief](handoff/crane-hook-ride/README.md).
+   (robot puts on its own head, core last, a satisfying crane). Crane direction chosen 2026-12-19: [hook ride brief](handoff/crane-hook-ride/README.md); the hip slice awaits the user's playtest before rollout.
 3. [Machine operation](handoff/operated-machines/README.md) is **in progress**: gantry fixes
    are accepted; the crane operator view was rejected and not merged; the foot rig is not
    converted ([findings](robot-workshop-playtest-checklist.md#machine-operation-and-gantry-access--2026-10-26)). The
@@ -77,6 +78,11 @@ the manual "Deploy web build" action.
   pinned piles, held/mounted loads and fixed equipment. Driving is allowed with
   the deck raised; full raised geometry remains guarded. Other equipment retains
   guarded waiting rather than pushing.
+
+- **Crane hook ride (user, 2026-12-19):** keep the player's own view; no sway, tag
+  lines or one-key automation. Ridden routes are data in `crane.ride`. A seat that
+  holds its load by itself (`seat_holds`, the hip on its bearings) lets the magnets
+  go before retention closes.
 
 - **Operated machines (user, 2026-10-27/28):** one control operates one mechanism;
   no machine operates another, and nothing enters the gantry unless the player has

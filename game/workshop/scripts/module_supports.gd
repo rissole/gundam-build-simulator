@@ -151,9 +151,13 @@ func release_error(assembly: String="pelvis") -> String:
 		if game.model.assemblies[assembly].location=="support:bulky_fixture" and source_release!=0:return "Wait for the rig clamps to close."
 		return ""
 	if not waist_ready():return "Insert both waist lock pins first."
-	if _location()=="support:"+spec.receiver_support and not support_secured():return "Close all four gantry hold-down jaws before releasing a magnetic connector."
 	if _location()=="support:"+spec.source_support and source_release!=0:return "Wait for the rig clamps to close."
 	return ""
+
+## The hip seated on its gantry bearings carries itself: the crane lets go and
+## the rider leaves before closing the jaws (user decision, 2026-12-19).
+func seat_holds(assembly: String="pelvis") -> bool:
+	return assembly=="pelvis" and _location()=="support:"+spec.receiver_support and waist_ready()
 
 func reacquire_error(assembly: String="pelvis") -> String:
 	if assembly!="pelvis" and game.model.assemblies[assembly].location=="support:bulky_fixture":return source_error(assembly)

@@ -4,16 +4,20 @@ extends RefCounted
 ## the crane passed in and never changes it; the crane keeps all state.
 const Codec = preload("res://scripts/pose_codec.gd")
 
+const SAVED_KEYS = ["version","station","raised","motion","progress","moving","blocked_reason","endpoints","task","reacquire","release_pending","travel_from","ride"]
+
 static func capture(crane) -> Dictionary:
 	var result = {"version":crane.VERSION,"station":crane.station,"raised":crane.raised,"motion":crane.motion,"progress":crane.progress,"moving":crane.moving,"blocked_reason":crane.blocked_reason,"endpoints":crane.endpoints.duplicate(true)}
 	result["task"] = crane.task
 	result["reacquire"] = crane.reacquire
 	result["release_pending"] = crane.release_pending
 	result["travel_from"] = Codec.pose(crane.travel_from) if crane.travel_from != null else []
+	# A hook held in free flight by its rider: its pose, or the carried load's.
+	result["ride"] = crane.ride.capture() if crane.get("ride") != null else {}
 	return result
 
 static func validate(crane, data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
-	if not data is Dictionary or data.size()!=9:
+	if not Codec.same_keys(data,SAVED_KEYS):
 		return ["Incomplete crane state."]
 	if not data.get("task") is String or data.task not in crane.tasks:
 		return ["Unknown saved crane task."]
@@ -28,6 +32,12 @@ static func validate(crane, data: Variant, candidate: AssemblyModel = null, _wor
 		return ["Unknown crane route."]
 	if not data.get("raised") is bool or not data.get("moving") is bool:
 		return ["Invalid crane flags."]
+	var ride_error: String = ride_shape_error(data.get("ride"))
+	if not ride_error.is_empty():
+		return [ride_error]
+	var riding: bool = not data.ride.is_empty()
+	if riding and (not data.motion.is_empty() or not data.raised or data.moving):
+		return ["A ridden hook is held still and up."]
 	if not (data.get("progress") is float or data.get("progress") is int) or not is_finite(data.progress) or data.progress<0 or data.progress>1:
 		return ["Invalid crane progress."]
 	if data.motion.is_empty() and (data.moving or data.progress!=0):
@@ -91,7 +101,7 @@ static func validate(crane, data: Variant, candidate: AssemblyModel = null, _wor
 	# A station judges the assemblies it supports; a fitted item's slot milestone secures it.
 	elif _world.has("equipment") and crane.assembly_payload and receiver!=null:
 		secure=receiver.support_secured(crane.uid,model,_world.equipment.get(spec.receiver_equipment,{}))
-	if installed and count<crane.required_ends and not secure:
+	if installed and count<crane.required_ends and not secure and not (receiver!=null and receiver.seat_holds(crane.uid)):
 		return ["Unsecured connection lost its magnets."]
 	if count>0 and data.station=="park" or data.motion=="go:park" and count>0:
 		return ["Loaded crane cannot park."]
@@ -99,6 +109,10 @@ static func validate(crane, data: Variant, candidate: AssemblyModel = null, _wor
 		return ["Rack ownership contradicts crane movement."]
 	if count>0 and installed and (data.station!="receiver" or data.raised or not data.motion.is_empty()) and not (spec.get("receiver_contact",false) and data.station=="receiver" and not data.raised and data.motion=="up" and data.progress<.1):
 		return ["Installed beam cannot travel with crane."]
+	if data.ride.has("load") and not carried:
+		return ["Ridden load is not on the crane."]
+	if data.ride.has("hook") and (count>0 or carried):
+		return ["Empty ridden hook holds a load."]
 	if carried:
 		if count!=crane.required_ends or data.station=="park":
 			return ["Suspended load lacks magnetic connectors."]
@@ -115,9 +129,18 @@ static func validate(crane, data: Variant, candidate: AssemblyModel = null, _wor
 		if not station_errors.is_empty():
 			return station_errors
 	if crane.assembly_payload and carried and _world.has("fixtures"):
-		if not Codec.to_pose(_world.fixtures[crane.uid]).is_equal_approx(crane.load_pose(crane._path(data.station,data.raised,data.motion,data.progress))):
+		var hung: Transform3D=Codec.to_pose(data.ride.load) if data.ride.has("load") else crane.load_pose(crane._path(data.station,data.raised,data.motion,data.progress))
+		if not Codec.to_pose(_world.fixtures[crane.uid]).is_equal_approx(hung):
 			return ["Suspended assembly pose disagrees with its crane route."]
 	return []
+
+## A ridden hook saves `{}`, `{"hook": point}` (empty) or `{"load": pose}`.
+static func ride_shape_error(data: Variant) -> String:
+	if not data is Dictionary:return "Invalid crane ride."
+	if data.is_empty():return ""
+	if data.size()==1 and data.has("hook") and Codec.valid_vector(data.hook):return ""
+	if data.size()==1 and data.has("load") and Codec.valid_pose(data.load):return ""
+	return "Invalid crane ride."
 
 ## Every crane load besides the active one must sit on a declared support or
 ## be secured where it was installed.

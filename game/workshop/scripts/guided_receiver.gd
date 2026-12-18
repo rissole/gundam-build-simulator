@@ -47,6 +47,9 @@ func validate_crane(_crane_state: Dictionary, _model: AssemblyModel, _state: Dic
 # Station role.
 ## Whether this support holds `uid` securely enough for the crane to let go.
 func support_secured(_uid: String = "", _model: AssemblyModel = null, _state: Dictionary = {}) -> bool:return true
+## Whether seating `uid` here already holds it, so the crane may let go
+## before the support's retention is closed (the hip on its gantry bearings).
+func seat_holds(_uid: String = "") -> bool:return false
 ## Why the crane may not lift `uid` off this station again.
 func reacquire_error(_uid: String = "") -> String:return ""
 ## Why the crane may not lift `uid` from this source station.

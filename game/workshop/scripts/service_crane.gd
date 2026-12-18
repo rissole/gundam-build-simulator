@@ -22,7 +22,7 @@ var park_position: Vector3
 var approach_offset: Vector3
 const STATIONS = ["source","receiver","park"]
 const TITLES = {"source":"Limb Bay","receiver":"Limb Bay","park":"Parking bay"}
-const MANUAL_COMMANDS = ["pickup","down","up","go:source","go:receiver","go:park","connect","detach"]
+const MANUAL_COMMANDS = ["pickup","down","up","go:source","go:receiver","go:park","connect","detach","ride_pickup","ride_land"]
 var up_y: float
 var layout: Layout
 var config: Dictionary
@@ -55,6 +55,8 @@ var mast_cable: MeshInstance3D
 var console_node: MeshInstance3D
 var console: CanvasLayer
 var physical_status: Label3D
+## The rider platform on the hook; it drives the beam on ridden routes.
+var ride: Node3D
 
 var tasks: Dictionary = {}
 var task = ""
@@ -86,6 +88,7 @@ func setup(workshop: Node3D, scene_layout: Node3D, contract: Dictionary = {}) ->
 	_configure_task(contract)
 	_make_load();_make_rig();_make_console(contract.console_position)
 	console = Console.new();add_child(console);console.setup(self)
+	ride = preload("res://scripts/crane_ride.gd").new();add_child(ride);ride.setup(self)
 	game.model.changed.connect(_refresh)
 	_refresh()
 
@@ -199,6 +202,7 @@ func save_version() -> int:return VERSION
 
 func controls() -> Array[Dictionary]:
 	var entries: Array[Dictionary] = [control_entry(console_node,"open_console","Crane console · E",.28,{"point":console_node.global_position,"input":"use"})]
+	if ride != null:entries.append_array(ride.controls())
 	if raised or not motion.is_empty() or station == "park":return entries
 	for id in END_IDS:
 		var state: String = endpoints[id].state
@@ -216,6 +220,8 @@ func console_access_error() -> String:
 
 func request_console(action: String) -> String:
 	if not console.is_open:return "Open the physical crane console first."
+	var ride_error: String = ride.console_error() if ride != null else ""
+	if not ride_error.is_empty():return ride_error
 	var error = console_access_error()
 	if not error.is_empty():console.shut();return error
 	return request(action)
@@ -245,6 +251,8 @@ func manual_commands() -> Array:return MANUAL_COMMANDS
 func command_label(action: String, route: String = "") -> String:
 	if action.begins_with("detach:"):return "Detach and stow the "+_point_label(action.get_slice(":",1),route)+" magnetic connector"
 	match action:
+		"ride_pickup":return "Ride the hook onto the "+str(tasks.get(route if not route.is_empty() else task,{}).get("title","load")).to_lower()
+		"ride_land":return "Hold C over the "+Layout.place_title(place_of("receiver",route))+" to land it"
 		"down":return "Lower crane"
 		"up":return "Raise crane"
 		"connect":return "Attach magnetic connectors"
@@ -277,7 +285,7 @@ func _point_label(point_id: String, route: String) -> String:
 	return "forward"
 
 func manual_subject(objective: Dictionary) -> String:
-	return "Crane" if objective.get("op","") in ["connect","detach"] else "Crane console"
+	return "Crane" if objective.get("op","") in ["connect","detach"] or str(objective.get("command","")).begins_with("ride_") else "Crane console"
 
 func manual_state() -> Dictionary:
 	var state := {"task":task,"station":station,"raised":raised,"attached":attached_count(),"held":not hand_payload().is_empty()}
@@ -298,6 +306,10 @@ func manual_effect(objective: Dictionary) -> Dictionary:
 			return {"attached":0,"held":false}
 	var action: String = objective.get("command","")
 	match action:
+		# Riding: the spreader clamps on at the pickup, then lands at the receiver.
+		"ride_pickup":return {"task":objective.get("task",""),"station":"source","attached":required_ends,"held":false}
+		# A seat that holds the load by itself (the hip) also lets the magnets go.
+		"ride_land":return {"station":"receiver","raised":false,"attached":0,"held":false} if objective.get("released",false) else {"station":"receiver","raised":false}
 		"pickup":return {"task":objective.get("task",""),"station":objective.get("at","source")}
 		"down":return {"raised":false}
 		# Raising after a delivery leaves the load behind: the connectors
@@ -362,7 +374,8 @@ func menu_options() -> Array[Dictionary]:
 		if _empty():
 			var next: String = next_route()
 			var role: String = _pickup_role(next)
-			if not next.is_empty() and not (next == task and station == role):options.append({"action":"pickup","label":command_label("pickup",next)})
+			# A ridden route is collected from its platform, not the console.
+			if not next.is_empty() and not (next == task and station == role) and not (ride != null and ride.ridden(next)):options.append({"action":"pickup","label":command_label("pickup",next)})
 		else:
 			if station != "receiver":options.append({"action":"go:receiver","label":command_label("go:receiver")})
 			if station != "source":options.append({"action":"go:source","label":command_label("go:source")})
@@ -379,6 +392,7 @@ func _can_return() -> bool:
 	return not blocked_reason.is_empty() and motion in ["go:source","go:receiver"] and station != "park" and travel_from == null
 
 func action_error(action: String) -> String:
+	if action.begins_with("ride:"):return ride.action_error(action.trim_prefix("ride:"))
 	if game.paused:return "Resume the workshop before operating the crane."
 	if action in ["up","down","pickup","resume","return"] or action.begins_with("go:"):
 		var braces=game.equipment.get_equipment("joint_restraints")
@@ -486,7 +500,7 @@ func _detach_rule_error(id: String) -> String:
 	if config.spec.has("source_equipment"):
 		var support_error: String=_source_station().release_error(uid)
 		if not support_error.is_empty():return support_error
-	if _installed() and not secured() and not _end_retained(id):return _retention_block(false)
+	if _installed() and not secured() and not _end_retained(id) and not _seat_holds():return _retention_block(false)
 	if _installed():
 		var hold_error: String=game.equipment.detach_error(load_owner,secured_milestone)
 		if not hold_error.is_empty():return hold_error
@@ -508,8 +522,13 @@ func _auto_release() -> void:
 		game.hud.refresh()
 
 func request(action: String) -> String:
+	if action.begins_with("ride:"):return ride.request(action.trim_prefix("ride:"))
 	var error = action_error(action)
 	if not error.is_empty():return error
+	# Console and stage travel take an empty hook back from free flight.
+	if ride != null and ride.flying() and (action == "pickup" or action.begins_with("go:")):
+		if travel_from == null:travel_from = _beam_pose()
+		ride.end_flight()
 	if action.begins_with("guide:"):
 		error=_guide().request(action.trim_prefix("guide:"));_refresh();return error
 	if action.begins_with("task:"):
@@ -546,6 +565,7 @@ func request(action: String) -> String:
 
 func cancel_hand() -> String:
 	if console.is_open:console.shut();return ""
+	if ride != null and ride.controls_ui.is_open:ride.controls_ui.shut();return ""
 	return request("stow")
 
 func _installed(model: AssemblyModel = null) -> bool:
@@ -607,6 +627,11 @@ func _end_retained(end_id: String) -> bool:
 		owned=true
 	return owned
 
+## Whether the receiving station already holds the seated load by itself.
+func _seat_holds() -> bool:
+	var receiver := _receiver_station()
+	return receiver!=null and _installed() and receiver.seat_holds(uid)
+
 func _fastener_position(sid: String) -> Vector3:return game.components.slot_point(load_owner,sid)
 
 func secured(model: AssemblyModel = null) -> bool:
@@ -635,7 +660,7 @@ func access_error(subject: String) -> String:
 	return ""
 
 func drop() -> Dictionary:
-	if hand_payload().is_empty() and not console.is_open:return {"handled":false,"error":""}
+	if hand_payload().is_empty() and not console.is_open and not (ride != null and ride.controls_ui.is_open):return {"handled":false,"error":""}
 	return {"handled":true,"error":cancel_hand()}
 
 func _beam_undo_error() -> String:
@@ -668,7 +693,12 @@ func _path(at: String, up: bool, action: String, p: float) -> float:
 	return CraneRoute.path(self,at,up,action,p)
 
 func load_pose(at: float = -1.0) -> Transform3D:
+	if at < 0 and ride != null and ride.carrying():return ride.load_pose()
 	return CraneRoute.load_pose(self,at)
+
+## The load where it hangs now: the ride's free pose, else its route pose.
+func current_load_pose() -> Transform3D:
+	return ride.load_pose() if ride != null and ride.carrying() else load_pose(path)
 
 func point_position(id: String) -> Vector3:
 	return load_pose()*points[POINT_IDS.find(id)]
@@ -733,11 +763,13 @@ func default_beam_for_load(frame: Transform3D) -> Transform3D:
 	return CraneRoute.default_beam_for_load(self,frame)
 
 func _beam_pose() -> Transform3D:
+	if ride != null and ride.flying():return ride.beam_pose()
 	return CraneRoute.beam_at(self,station,raised,motion,progress)
 
 func physics(delta: float) -> void:
 	console.physics()
 	if game.paused:return
+	if ride != null:ride.physics(delta)
 	if moving:
 		motion_obstruction = {}
 		var next = minf(1,progress+delta/5.0)
@@ -803,6 +835,12 @@ func _route_error(from_path: float, destination: float) -> String:
 
 func _sweep(from: Transform3D, to: Transform3D) -> String:
 	var ignored: Array[RID] = excluded.duplicate();ignored.append(load_body.get_rid())
+	# The rider platform, its rider and their hand load travel with the hook.
+	if ride != null and ride.visible:
+		ignored.append(ride.body.get_rid())
+		if ride.rider() != null:
+			ignored.append(ride.rider().get_rid())
+			if carried_body() != null:Sweep.collect_rids(carried_body(),ignored)
 	var mating_body: CollisionObject3D
 	# Receiver contact shapes and its prepared geometry are authored mating surfaces.
 	# Other scenery and people remain swept obstacles throughout the route.
@@ -904,7 +942,7 @@ func _refresh() -> void:
 		if config.spec.has("rig_clearance"):
 			var center=Vector3.ZERO
 			for point in points:center+=point
-			var offset: Vector3=load_pose(_path(station,raised,motion,progress)).basis*(points[anchor_index]-center/points.size())
+			var offset: Vector3=current_load_pose().basis*(points[anchor_index]-center/points.size())
 			if config.spec.has("spreader_points"):offset=AssemblyRuntime.vec(config.spec.spreader_points[anchor_index])
 			if _guide()!=null and _guide().active and _guide().spec.get("rig",{}).has("aft_anchors"):offset=offset.lerp(AssemblyRuntime.vec(_guide().spec.rig.aft_anchors[anchor_index]),_guide().rig)
 			anchor=beam.global_position+Vector3(offset.x,0,offset.z)
@@ -1043,6 +1081,7 @@ func apply(data: Dictionary) -> void:
 	release_pending = bool(data.get("release_pending",false))
 	travel_from = Codec.to_pose(data.travel_from) if not data.get("travel_from",[]).is_empty() else null
 	if console.is_open:console.shut()
+	if ride != null:ride.apply(data.get("ride",{}))
 	_refresh()
 
 func _station_title(at: String) -> String:

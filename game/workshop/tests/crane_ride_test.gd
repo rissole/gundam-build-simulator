@@ -1,0 +1,186 @@
+extends "res://tests/kit/stage_section.gd"
+## Riding the crane hook on the hip delivery: call, board, camera-relative
+## driving, pickup snap, held lift, free travel, landing capture, release and
+## leaving. Mechanical: held keys are scripted and the rider is placed on the
+## deck. Walking, reach, visibility and feel are the user's playtest.
+var crane: Node
+var ride: Node3D
+var fixture: Node
+const UPPER_BAND_Z = 23.4
+
+func run() -> void:
+	if not await start("pelvis"):finish();return
+	crane=game.equipment.get_equipment("service_crane");ride=crane.ride
+	fixture=game.equipment.get_equipment("module_supports")
+	for key in ["yaw","lean"]:
+		if not command(fixture,"lock:"+key):finish();return
+	expect(ride.visible and crane.next_route()=="pelvis","platform hangs on the hook while the hip waits")
+	expect(not crane.menu_options().any(func(option):return option.action=="pickup"),"console does not offer the ridden pickup")
+	if not await call_and_board():finish();return
+	await camera_relative()
+	if not await pick_up():finish();return
+	if not await carry_and_land():finish();return
+	await release_and_leave()
+	finish()
+
+func hold(keys: Array, count: int) -> void:
+	for code in keys:game.scripted_controls[code]=true
+	await frames(count)
+	for code in keys:game.scripted_controls[code]=false
+	await frames(2)
+
+func release_keys() -> void:
+	for code in [KEY_W,KEY_A,KEY_S,KEY_D,KEY_SPACE,KEY_C]:game.scripted_controls[code]=false
+
+## Steer by eye: face the goal and hold W, braking in time; Space/C for height.
+func fly_to(goal: Vector3, loaded: bool, tolerance: float = .12, limit: int = 1500, required: bool = true) -> bool:
+	for tick in limit:
+		var at: Vector3=ride.load_frame.origin if loaded else crane._beam_pose().origin
+		var gap: Vector3=goal-at
+		var flat=Vector2(gap.x,gap.z)
+		var speed=Vector2(ride.velocity.x,ride.velocity.z).length()
+		if flat.length()<tolerance and absf(gap.y)<tolerance:
+			release_keys()
+			if ride.velocity.length()<.01:return true
+		else:
+			if flat.length()>.02:game.player.rotation.y=atan2(-gap.x,-gap.z)
+			game.scripted_controls[KEY_W]=flat.length()>tolerance*.5+speed*speed/(2*float(ride.spec.braking))
+			var rise=absf(ride.velocity.y)
+			game.scripted_controls[KEY_SPACE]=gap.y>tolerance*.5+rise*rise/(2*float(ride.spec.braking))
+			game.scripted_controls[KEY_C]=gap.y<-tolerance*.5-rise*rise/(2*float(ride.spec.braking))
+		await frames(1)
+	release_keys()
+	if required:expect(false,"rider reaches "+str(goal)+" from "+str(ride.load_frame.origin if loaded else crane._beam_pose().origin)+": "+ride.blocked_reason)
+	return false
+
+func call_and_board() -> bool:
+	var post: Array=ride.spec.call_post
+	var own: Array[RID]=[ride.call_bank.get_rid(),game.player.get_rid()]
+	var clashes: Array=[]
+	for shape in ride.call_bank.get_children():
+		if shape is CollisionShape3D and not preload("res://scripts/motion_sweep.gd").overlap(game.get_world_3d().direct_space_state,shape.shape,shape.global_transform,PhysicsLayers.ALL,own,-.005).is_empty():clashes.append(shape.name)
+	expect(clashes.is_empty(),"call post stands clear of the hangar: "+str(clashes))
+	game.player.global_position=Vector3(post[0],0,post[2]+.9);await frames(2)
+	var error: String=crane.request("ride:call")
+	expect(error.is_empty() and ride.phase=="call","call post sends the hook: "+error)
+	for tick in 900:
+		if ride.phase!="call":break
+		await frames(1)
+	var deck: Vector3=ride._deck_world()
+	expect(ride.phase=="fly" and deck.distance_to(AssemblyRuntime.vec(ride.route().boarding))<.02,"hook lowers the deck onto its boarding spot: "+str(deck))
+	expect(crane.task=="pelvis" and crane.station=="park","called crane serves the hip route")
+	expect(ride.gate_open,"gate opens beside the hangar floor")
+	expect(not ride.request("operate").is_empty(),"Operate refuses a rider who is not aboard")
+	game.player.global_position=deck+Vector3(0,.05,0);await frames(4)
+	expect(ride.rider()!=null,"player standing on the grating rides the platform")
+	game.player.rotation.y=0;game.camera.rotation.x=0
+	error=ride.request("operate")
+	if not error.is_empty():
+		expect(false,"Operate cap within reach of the rider: "+error)
+		error=ride.controls_ui.open()
+	expect(ride.controls_ui.is_open and game.desktop_input.modal_active(),"Operate takes the hook controls")
+	return ride.controls_ui.is_open
+
+## W moves where the rider looks, whatever the hangar axes.
+func camera_relative() -> void:
+	await hold([KEY_SPACE],70)
+	var lifted: Vector3=crane._beam_pose().origin
+	expect(lifted.y>1.6,"Space raises the hook: "+str(lifted.y))
+	expect(not ride.gate_open,"gate shuts away from a floor")
+	game.player.rotation.y=PI/2
+	await hold([KEY_W],40)
+	await frames(30)
+	var moved: Vector3=crane._beam_pose().origin-lifted
+	expect(moved.x<-.5 and absf(moved.z)<.05,"W drives toward the view (west): "+str(moved))
+	expect(ride.rider()!=null and game.player.global_position.distance_to(ride._deck_world())<1.0,"rider travels with the deck")
+
+func pick_up() -> bool:
+	var target: Transform3D=ride._pickup_beam()
+	var at: Vector3=crane._beam_pose().origin
+	if not await fly_to(Vector3(at.x,target.origin.y+.7,at.z),false):return false
+	if not await fly_to(target.origin+Vector3(0,.7,0),false):return false
+	expect(ride.in_pickup_zone() and crane.markers.values().any(func(marker):return marker.visible and marker.material_override==ride.glow),"lifting points glow inside the pickup zone")
+	game.scripted_controls[KEY_C]=true
+	for tick in 300:
+		if ride.phase=="":break
+		await frames(1)
+	release_keys();await frames(2)
+	expect(crane.station=="source" and not crane.raised and crane.attached_count()==crane.required_ends,"lowering in the zone snaps all four magnets on: "+str(crane.attached_count()))
+	expect(crane._beam_pose().origin.distance_to(target.origin)<.01,"spreader seats on the lifting points")
+	game.scripted_controls[KEY_SPACE]=true
+	for tick in 400:
+		if ride.phase=="fly":break
+		await frames(1)
+	release_keys();await frames(2)
+	expect(ride.carrying() and crane._crane_owned() and game.model.assemblies.pelvis.location=="support:crane_rigging","held Space lifts the hip off its rig into free flight")
+	expect(crane.validate(crane.capture()).is_empty(),"a save in free flight validates: "+str(crane.validate(crane.capture())))
+	var hung: Transform3D=ride.load_frame
+	crane.apply(crane.capture());await frames(2)
+	expect(ride.carrying() and ride.load_frame.is_equal_approx(hung) and game.runtime.node("pelvis").global_transform.is_equal_approx(hung),"a reloaded save keeps the hip hanging where it was")
+	var reopen: String=ride.request("operate")
+	if not reopen.is_empty():ride.controls_ui.open()
+	return ride.carrying()
+
+func carry_and_land() -> bool:
+	var route: Array=crane.route
+	var high: Vector3=route[route.size()-3].origin
+	var lift=high.y+.3
+	var access=game.equipment.get_equipment("workshop_access")
+	if not await fly_to(Vector3(ride.load_frame.origin.x,lift,ride.load_frame.origin.z),true):return false
+	if not await fly_to(Vector3(route[2].origin.x,lift,route[2].origin.z),true):return false
+	# Toward the gantry with the leaves shut: the hook holds before the band.
+	var held_short: bool=not await fly_to(Vector3(high.x,lift,high.z),true,.12,400,false)
+	expect(held_short and ride.blocked_reason.contains("upper gantry") and ride.load_frame.origin.z<UPPER_BAND_Z,"closed upper gantry holds the hook short of its leaves: "+ride.blocked_reason+" at "+str(ride.load_frame.origin))
+	var error: String=ride.request("upper")
+	if not error.is_empty():
+		expect(false,"UPPER GANTRY switch within reach on the platform: "+error)
+		access.request("upper_open")
+	for tick in 600:
+		if access.front_open("upper"):break
+		await frames(1)
+	expect(access.front_open("upper"),"platform switch opens the upper gantry")
+	if not await fly_to(Vector3(high.x,lift,high.z),true):return false
+	expect(ride.in_landing_zone() and ride.lamp_state=="amber","receiver lamps go amber in the landing zone")
+	game.scripted_controls[KEY_C]=true
+	for tick in 900:
+		if crane._installed():break
+		await frames(1)
+	release_keys();await frames(3)
+	expect(crane._installed() and game.model.assemblies.pelvis.location=="support:pelvis_gantry","held C plays the final approach and seats the hip on its bearings")
+	expect(ride.lamp_state=="green","lamps go green on seating")
+	return crane._installed()
+
+## The seated hip holds itself: the magnets let go, the rider rides the empty
+## hook down and gets out, then closes the jaws as the next step.
+func release_and_leave() -> void:
+	expect(crane.attached_count()==0 and not crane._crane_owned(),"magnets let go as the hip seats on its bearings")
+	expect(not fixture.support_secured(),"jaws are still open after release")
+	game.scripted_controls[KEY_SPACE]=true;await frames(40);release_keys();await frames(2)
+	expect(ride.phase=="fly" and crane._beam_pose().origin.y>13.6,"Space lifts the empty hook off the hip")
+	var off: Vector3=Vector3(13,0,22.25)-ride._deck_offset()
+	var at: Vector3=crane._beam_pose().origin
+	if not await fly_to(Vector3(off.x,at.y,off.z),false):return
+	if not await fly_to(Vector3(off.x,off.y+ride.DECK_REST+.3,off.z),false):return
+	game.scripted_controls[KEY_C]=true;await frames(60);release_keys();await frames(3)
+	expect(absf(ride._deck_world().y-ride.DECK_REST)<.01 and ride.gate_open,"empty hook sets the deck on the floor and the gate opens")
+	ride.controls_ui.shut();game.player.global_position=ride._deck_world()+Vector3(0,.05,1.6);await frames(4)
+	expect(ride.rider()==null,"player steps off through the gate")
+	var page: Dictionary=game.runtime.definition("pelvis").manual[0]
+	var Objectives=preload("res://scripts/manual_objectives.gd")
+	var before: Dictionary=Objectives.evaluate(game,"pelvis",page)
+	expect(before.ticked==[true,true,true,true,false],"crane work stays ticked while the jaws are open: "+str(before.ticked))
+	for index in range(4):command(fixture,"jaw:"+str(index))
+	await frames(3)
+	expect(int(Objectives.evaluate(game,"pelvis",page).current)==-1,"closing the jaws completes the hip delivery step")
+	expect(crane.next_route()=="foot" and crane.menu_options().any(func(option):return option.action=="pickup"),"console offers the next load")
+	var error: String=crane.request("pickup")
+	expect(error.is_empty() and ride.phase=="" and crane.task=="foot","console takes the hook back for the foot: "+error)
+	await frames(2)
+	expect(not ride.visible,"platform is put away on console routes")
+
+func finish() -> void:
+	var passed=checks.all(func(check):return check.passed)
+	write_evidence("res://verification/crane-ride.json",{"scope":"mechanical crane hook ride on the hip delivery; scripted keys, placed rider; no walking, reach, visibility or feel review","checks":checks})
+	print("CRANE_RIDE ","PASS " if passed else "FAIL ",checks.size()," checks")
+	if game!=null:game.free()
+	quit(0 if passed else 1)

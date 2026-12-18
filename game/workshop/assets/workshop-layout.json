@@ -47,6 +47,54 @@
       "head_crown_to_fixture",
       "head_crown"
     ],
+    "ride": {
+      "speed": 2.0,
+      "lift_speed": 1.0,
+      "acceleration": 1.6,
+      "braking": 3.0,
+      "call_post": [
+        0.55,
+        0,
+        16.55,
+        0
+      ],
+      "routes": {
+        "pelvis": {
+          "side": [
+            0,
+            0,
+            1
+          ],
+          "offset": 2.31,
+          "deck_y": -1.0,
+          "boarding": [
+            -0.75,
+            0.035,
+            15.25
+          ],
+          "pickup_capture": {
+            "radius": 0.85,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.65,
+            "height": 0.85
+          },
+          "lamps": [
+            [
+              12.35,
+              11.05,
+              27.54
+            ],
+            [
+              13.65,
+              11.05,
+              27.54
+            ]
+          ]
+        }
+      }
+    },
     "places": {
       "limb_station": {
         "title": "Limb Bay",

@@ -10,6 +10,7 @@ ROUTINE = (
     'crane_console_test',
     'crane_gantry_test',
     'crane_policy_test',
+    'crane_ride_test',
     'equipment_motion_test',
     'eye_bearing_access_test',
     'gantry_dressing_test',
