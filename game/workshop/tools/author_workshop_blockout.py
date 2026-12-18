@@ -21,6 +21,132 @@ def pose(position, rotation=(0, 0, 0)):
     return dict(position=list(position), rotation_degrees=list(rotation))
 
 
+WALL_Z = -8.85          # back wall inner face
+MOUTH_Z = -4.05         # front of all aisle shelving
+UNIT = 0.6              # single-sided shelving depth
+COL = 0.8               # one storage column
+HALL_X0 = -11.5
+
+SECTIONS = [  # build order, west -> east
+    dict(id="foot", n=1, title="Foot", codes="FA", colour="#e0a85a", width=2.8),
+    dict(id="hip_legs", n=2, title="Hip & legs", codes="PV · LG", colour="#5f9bd1", width=3.0),
+    dict(id="torso", n=3, title="Torso", codes="CH · BP", colour="#6fb39d", width=2.0),
+    dict(id="arms", n=4, title="Arms", codes="SH · PD", colour="#d8735e", width=3.0),
+    dict(id="head", n=5, title="Head", codes="HD", colour="#9c86cc", width=3.0),
+]
+FASTENER_COLOUR = "#aab6b8"
+
+# Columns are listed mouth -> back on side faces, west -> east on the back wall.
+# ("d", [families]) drawer column, 3 tiers; ("s", [families]) open shelf column, 3 tiers;
+# ("L", [low, high]) large-part bay, 2 columns wide, 2 decks.
+# ("P", [panel]) upright panel rack, 2 columns wide, low deck only.
+FACES = {
+ "foot": {
+   "west": [("L",["FA-605-L","FA-605-R"],"Main input harness (fitted in the leg build)"),("d",["FA-305","H-24120","FA-222"],"Heel pads + foot fitting"),("d",["H-24070"],None),("s",["FA-220-A","FA-220-B","FA-221"],None)],
+   "back": [("d",["FA-527","FA-528","FA-529-A"],"Pitch actuator"),("d",["FA-529-B","FA-530","H-12040"],None),("s",["FA-525-A","FA-525-B","FA-526"],None)],
+   "east": [("s",["FA-510","FA-511","FA-512"],"Pitch actuator"),("s",["FA-514","FA-516","FA-517"],None),("s",["FA-518","FA-519","FA-521"],None),
+            ("d",["FA-515","FA-520","FA-522"],None),("d",["FA-523","FA-524-A","FA-524-B"],None)],
+ },
+ "hip_legs": {
+   "west": [("L",["PV-200","PV-120"],"Hip"),("L",["PV-130",None],None),("s",["PV-P60220"],None)],
+   "back": [("d",["PV-H12060","PV-H24140"],"Hip"),("d",["LG-H24100","H-36090","W-36"],"Legs"),("s",["LG-130","LG-135","LG-150"],None)],
+   "east": [("L",["LG-140",None],"Legs")],
+ },
+ "torso": {
+   "west": [("d",["CH-100","CH-H36160","CH-W36"],"Chest")],
+   "east": [("d",["BP-100","BP-K40","BP-K60"],"Backpack"),("d",["BP-P40","BP-P60"],None)],
+ },
+ "arms": {
+   "west": [("L",["SH-120","SH-130"],"Shoulders"),("L",["SH-100-A","SH-100-B"],None),("s",["SH-110-L","SH-110-R"],None)],
+   "back": [("d",["SH-H24240","SH-P40","SH-K40"],"Shoulders"),("d",["SH-W24"],None),("d",["PD-H20120-A","PD-H20120-B"],"Pauldrons")],
+   "east": [("P",["PD-100-A"],"Pauldrons"),("L",["PD-100-B",None],None)],
+ },
+ "head": {
+   "west": [("P",["HD-110"],"Head shells"),("P",["HD-100"],None)],
+   "east": [("L",["HD-120",None],"Sensors")],
+   "back": [("d",["HD-130","HD-140","HD-M24160"],"Head hardware"),("d",["HD-M10080","HD-M10160","HD-M12100"],None),("d",["HD-M12160","HD-W24"],None)],
+ },
+}
+FASTENERS = ["W-12","W-24","H-12030","H-12050"]
+
+def parts_hall():
+    out = dict(sections=[], units=[], columns=[], panel_lean_degrees=9, height=2.1,
+               drawer_centres=[.6, 1.1, 1.6], shelves=[.4, .93, 1.46], decks=[.35, 1.15],
+               header=[2.4, 2.9], strip_width=.12,
+               # Degrees in shelf space. Local +Z points out into the aisle.
+               rotations={
+                   "FA-605-L": [60,90,0], "FA-605-R": [60,90,0],
+                   "PV-200": [0,0,90], "PV-120": [90,0,0], "PV-130": [0,0,0],
+                   "LG-140": [0,0,0], "SH-120": [0,90,0], "SH-130": [0,90,0],
+                   "SH-100-A": [0,0,90], "SH-100-B": [0,0,90],
+                   "SH-110-L": [90,0,0], "SH-110-R": [90,0,0],
+                   "PD-100-B": [90,0,0], "HD-120": [0,0,0],
+                   "FA-510": [0,0,90], "FA-518": [0,0,90], "FA-516": [0,0,90],
+               })
+    x = HALL_X0
+    out["units"].append(dict(id="outer_west", x0=x, x1=x+UNIT, z0=WALL_Z, z1=MOUTH_Z))
+    x += UNIT
+    for i, s in enumerate(SECTIONS):
+        a0, a1 = x, x+s["width"]
+        sec = dict(s, x0=round(a0,3), x1=round(a1,3), z0=WALL_Z+UNIT, z1=MOUTH_Z, cx=round((a0+a1)/2,3))
+        out["sections"].append(sec)
+        out["units"].append(dict(id=s["id"]+"_back", x0=a0, x1=a1, z0=WALL_Z, z1=WALL_Z+UNIT))
+        x = a1
+        last = i == len(SECTIONS)-1
+        d = UNIT if last else 2*UNIT
+        out["units"].append(dict(id=("outer_east" if last else "divider_%d"%(i+1)), x0=x, x1=x+d, z0=WALL_Z, z1=MOUTH_Z))
+        x += d
+        faces = FACES.get(s["id"], {})
+        for face, cols in faces.items():
+            pos = 0.0
+            for module, families, label in cols:
+                if module == "P":
+                    assert len(families) == 1 and families[0]
+                    # Panel fronts face source -Z. Turn them toward the aisle and lean back.
+                    out["rotations"][families[0]] = [out["panel_lean_degrees"],180,0]
+                w = 2*COL if module in ("L","P") else COL
+                if face == "back":
+                    c0, c1 = a0+0.1+pos, a0+0.1+pos+w
+                    rect = dict(x0=c0, x1=c1, z0=WALL_Z, z1=WALL_Z+UNIT, facing="south")
+                    assert c1 <= a1+1e-6, (s["id"], face, "overfull")
+                else:
+                    z1, z0 = MOUTH_Z-pos, MOUTH_Z-pos-w
+                    assert z0 >= WALL_Z+UNIT-1e-6, (s["id"], face, "overfull", z0)
+                    if face == "west": rect = dict(x0=a0-UNIT, x1=a0, z0=z0, z1=z1, facing="east")
+                    else: rect = dict(x0=a1, x1=a1+UNIT, z0=z0, z1=z1, facing="west")
+                column = dict(section=s["id"], face=face, type=module, families=families, label=label)
+                column.update({k:round(v,3) if isinstance(v,float) else v for k,v in rect.items()})
+                out["columns"].append(column)
+                pos += w
+    out["hall"] = dict(x0=HALL_X0, x1=round(x,3), z0=WALL_Z, z1=MOUTH_Z)
+    # Fasteners end cap on divider 1's mouth end, facing south.
+    d1 = next(u for u in out["units"] if u["id"] == "divider_1")
+    out["fasteners"] = dict(x0=d1["x0"], x1=d1["x1"], z0=MOUTH_Z, z1=MOUTH_Z+0.35, families=FASTENERS, colour=FASTENER_COLOUR)
+    # Workbenches: worker stands south (+Z) of the bench, facing the aisles.
+    def bench(n, x0, letters, ids):
+        stations = []
+        for uid, letter, offset in zip(ids, letters, (.65, 1.95)):
+            x = round(x0+offset, 3)
+            pod = dict(x0=round(x-.18,3), x1=round(x+.18,3), z0=.40, z1=.50, top=.92,
+                       turn=round(x-.09,3), tilt=round(x+.09,3))
+            stations.append(dict(id=uid, letter=letter, x=x, z=.1, y=1.45, radius=.55, pod=pod))
+        return dict(id=f"bench_{n}", title=f"Workbench {n}", x0=x0, x1=round(x0+2.6,3),
+                    z0=-.3, z1=.5, top=.8, stations=stations)
+
+    out["benches"] = [bench(1,-11.4,"AB",["prep","prep2"]), bench(2,-7.8,"CD",["prep3","prep4"])]
+    # Keep the scenario homes and crane sources authoritative.
+    from author_pauldrons import STORES
+    builds = json.loads((ASSETS / "pitch-workshop.json").read_text())["builds"]
+    out["starts"] = [dict(build=b["id"], x=b["home"][0], z=b["home"][2]) for b in builds]
+    out["stands"] = [dict(id=side+"_pauldron_store", x=x, z=z, w=1.2, d=1.3)
+                     for side, (x,z) in STORES.items()]
+    families = [f for col in out["columns"] for f in col["families"] if f]+FASTENERS
+    assert len(set(families)) == len(families), "Duplicate parts hall family"
+    assert all(f in out["rotations"] for col in out["columns"] if col["type"]=="L"
+               for f in col["families"] if f), "Missing large-part storage rotation"
+    return out
+
+
 def contract():
     data = dict(
         revision=1,
@@ -32,7 +158,7 @@ def contract():
             "leg_parking": dict(bounds=[20, 24, 8, 20.5], datum=[22, 1.85, 14.5]),
             "arm_parking": dict(bounds=[LIMB_X-2.2, LIMB_X+2.2, -7, 2.5], datum=[LIMB_X, 1.55, -6.3]),
             "foot": dict(bounds=[-11.5, -3.5, 5, 16], datum=[-7, 1.2, 8]),
-            "stock": dict(bounds=[-11.5, 8.75, -5, 2], height_limit=3.2),
+            "stock": dict(bounds=[-11.5, 8.75, -8.85, .65], height_limit=3.2),
             "structural_stock": dict(bounds=[-11.25, -2.25, 17.5, 23.5], datum=[-6.75,1.85,18.5]),
         },
         robot=dict(origin=[13, 1.4, 26], hips=[11.9, 14.1], hip_y=10.6,
@@ -93,7 +219,7 @@ def contract():
                            panel=[1.25,0,12],source_support="bulky_fixture",source_pose=pose([3.25,1.2,13]),
                            receiver_support="pelvis_gantry",receiver_pose=pose([13,10.6,26]),
                            locks={"yaw":[0,1.37,-.70],"lean":[.92,1.70,0]}),
-        stock_grid=dict(origin=[-10.8,.7,-3.6],columns=14,spacing=[1.35,1.8]),
+        parts_hall=parts_hall(),
         mobile_platform=dict(size=[1.6,3.6], deck_size=[1.2,2.2], heights=[.45,2.4],
                              speed=.8, lift_speed=.5, parking=[6.7,0,19.3]),
         crane=dict(runways=[-12.5,25.3], columns=[-7,1,19,37],
@@ -181,6 +307,7 @@ def contract():
                 dx=1 if ix==0 else -1;dz=1 if iz==0 else -1
                 box(f"{key}_mark_{ix}_{iz}_x",[x+dx*.35,.006,z],[.70,.012,.035],"yellow",solid=False)
                 box(f"{key}_mark_{ix}_{iz}_z",[x,.006,z+dz*.385],[.035,.012,.70],"yellow",solid=False)
+        if key == "stock":continue
         bay_sign={"bulky":"HEAVY MODULE"}.get(key,key.replace("_"," ").upper())
         data["signs"].append(dict(text=bay_sign,position=[x0+.9,1.12,z0+.1],width=1.6))
     for x in data["crane"]["runways"]:

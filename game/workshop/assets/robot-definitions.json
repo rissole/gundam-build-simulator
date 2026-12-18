@@ -26305,7 +26305,7 @@
       "manual": [
         {
           "title": "Prepare",
-          "goal": "Hang FA-302 (heel pad) at a preparation station and fit its four sleeves.",
+          "goal": "Hang FA-302 (heel pad) on a workbench stand and fit its four sleeves.",
           "slots": [
             "sleeve_0",
             "sleeve_1",

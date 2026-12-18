@@ -196,7 +196,6 @@ func collect(kind: String, all_stock: bool = false, uid: String = "") -> void:
 			game._spawn_loose(uid,true)
 			held_body = game.loose[uid]
 			game.loose.erase(uid)
-			held_body.global_position = game.bins[kind].global_position+Vector3(0,0.2,0.65)
 		held_body.held = true
 		held_body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 		held_body.freeze = true
@@ -297,8 +296,23 @@ func make_build(owner: String) -> void:
 	visual.transform = game.runtime.local_slot_pose(owner,d.root_slot)
 	visual.set_meta("component_uid",uid);visual.set_meta("slot_id",d.root_slot)
 	body.add_collision_exception_with(game.player);game.player.add_collision_exception_with(body)
-	body.position = game.home_position(owner)
 	game.refresh_assembly_collision(owner)
+	place_at_home(owner)
+
+func place_at_home(owner: String) -> void:
+	# Homes locate the starting piece, which may be offset from the
+	# assembly frame. A recovered build can also have parts below it.
+	var body: WorkshopPart = game.bodies[owner]
+	var root := String(definition(owner).root_slot)
+	var offset: Vector3 = game.runtime.local_slot_pose(owner,root).origin
+	var angles := AssemblyRuntime.vec(game.builds[owner].get("home_rotation_degrees",[0,0,0]))
+	var basis := Basis.from_euler(angles*PI/180.0)
+	var pose := Transform3D(basis,game.home_position(owner)-basis*offset)
+	var top: float = preload("res://scripts/hangar_layout.gd").layout().workshop.parts_hall.benches[0].top
+	pose.origin.y += maxf(0,top-(pose*SolidHandling.bounds(body)).position.y)
+	body.global_transform = pose
+	body.linear_velocity = Vector3.ZERO
+	body.angular_velocity = Vector3.ZERO
 
 func make_markers() -> void:
 	for owner in game.builds:

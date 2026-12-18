@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Parts hall and workbenches — 2026-12-18](#parts-hall-and-workbenches--2026-12-18): 5 open
 - [Stage picker — 2026-12-18](#stage-picker--2026-12-18): 1 open
 - [Crane streamlining — 2026-10-31](#crane-streamlining--2026-10-31): 0 open
 - [Final-gantry milestones and crane feel — 2026-10-31](#final-gantry-milestones-and-crane-feel--2026-10-31): 0 open
@@ -32,6 +33,19 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Stages](#stages): 0 open
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
+
+## Parts hall and workbenches — 2026-12-18
+
+Player finding: a new player would be overwhelmed and confused by the parts pick-up area
+and the workbenches. The parts are not grouped sensibly, and the benches are "just floating
+cubes"; one or two benches are enough. A redesign is proposed in the
+[parts hall plan](parts-hall-plan.md). **Built 2026-12-18; routine suites pass; not yet played.**
+Check:
+- [ ] Standing at the start, can you tell where each body part's parts are without the manual?
+- [ ] Does each manual part number lead you to the right aisle quickly?
+- [ ] Do the aisles feel roomy when you carry parts, including the big hip and head pieces?
+- [ ] Do the workbenches read as benches? Do the TURN and TILT controls feel natural, and does the work stay in view while you drag?
+- [ ] Do the upright panel racks (Head, Arms) and the pieces lying on the benches look right?
 
 ## Stage picker — 2026-12-18
 

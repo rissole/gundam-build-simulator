@@ -6,6 +6,8 @@ var _modals: Array[Object] = []
 const EquipmentButton = preload("res://scripts/equipment_button.gd")
 var _held_control: Dictionary = {}
 var _interact_held = false
+var _drag := {}
+const FOCUS_SECONDS = .2
 
 func _init(workshop: Node) -> void:
 	game = workshop
@@ -28,9 +30,14 @@ func physics(delta: float) -> void:
 	# GUI controls may consume key-up before _unhandled_input sees it.
 	if not game.automated_test and _interact_held and not Input.is_physical_key_pressed(KEY_E):
 		_interact_held = false
-		release_control()
+		_release_interact()
 	if not game.started or game.paused or modal_active():
 		release_control()
+		return
+	if dragging():
+		if not game.automated_test and not Input.is_mouse_button_pressed(_drag.button):
+			_end_drag()
+		elif _drag.moved:_focus_work(delta)
 		return
 	if _held_control.is_empty():return
 	if not is_instance_valid(_held_control.node) or not _held_control.handler.is_valid():
@@ -42,6 +49,10 @@ func physics(delta: float) -> void:
 func held_control() -> Dictionary:return _held_control
 
 func release_control() -> void:
+	_end_drag()
+	_release_interact()
+
+func _release_interact() -> void:
 	var previous = _held_control
 	_held_control = {}
 	if not previous.is_empty() and previous.handler.is_valid():previous.handler.call(false,0.0)
@@ -53,7 +64,10 @@ func handle(event: InputEvent) -> void:
 	if event is InputEventKey and event.physical_keycode == KEY_E:
 		fresh_interact = event.pressed and not event.echo and not _interact_held
 		_interact_held = event.pressed
-		if not event.pressed:release_control()
+		if not event.pressed:_release_interact()
+	if event is InputEventMouseButton and not event.pressed and dragging() and event.button_index==_drag.button:
+		_end_drag()
+		return
 	if game.started and modal_active():
 		_modals.back().handle_modal_input(event)
 		return
@@ -67,21 +81,19 @@ func handle(event: InputEvent) -> void:
 		if game.hud.handle_manual_browser_input(event):
 			game.jump_requested = false
 			return
-		if fresh_press and not game.paused:game.jump_requested = true
+		if fresh_press and not game.paused and not dragging():game.jump_requested = true
 		return
 	if not game.started: return
 	if game.hud.handle_manual_browser_input(event):
+		_end_drag()
 		game.jump_requested = false
-		return
-	if event is InputEventKey and event.physical_keycode == KEY_R and not event.echo:
-		if not game.paused: rotation_key(event.pressed)
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_ESCAPE:
 			game.set_paused(not game.paused)
 			game.get_viewport().set_input_as_handled()
 			return
-		if game.paused: return
+		if game.paused or dragging(): return
 		match event.physical_keycode:
 			KEY_1: game.model.select_pocket(0)
 			KEY_2: game.model.select_pocket(1)
@@ -94,7 +106,7 @@ func handle(event: InputEvent) -> void:
 			KEY_9: game.model.select_pocket(8)
 			KEY_0: game.model.select_pocket(9)
 			KEY_E:
-				if fresh_interact:
+				if fresh_interact and game.target.get("input","")!="drag":
 					# Refusals answer only an action the prompt offered; pressing
 					# E at anything else is silent.
 					game.hud.quiet_errors = game.targeting.offered_key.is_empty()
@@ -115,7 +127,6 @@ func handle(event: InputEvent) -> void:
 			KEY_TAB: game.hud.manual.visible = not game.hud.manual.visible
 			KEY_PAGEUP: game.hud.body_scroll.scroll_vertical -= 140
 			KEY_PAGEDOWN: game.hud.body_scroll.scroll_vertical += 140
-			KEY_F: reset_station()
 
 		game.hud.refresh()
 		# Pocket changes can switch between pickup and placement intent. Resolve
@@ -123,67 +134,46 @@ func handle(event: InputEvent) -> void:
 		game._update_target()
 	if game.paused: return
 	if event is InputEventMouseMotion:
-		if game.rotate_held:
-			if event.relative.length() > 0.5: game.rotate_dragged = true
-			rotate_station(event.relative)
-		else:
-			game.player_controller.look(event.relative)
-	if event is InputEventMouseButton and event.pressed:
-		# macOS reports Control + left click as right + Control. Control is
-		# also our crouch key, so accept that event as a placement click.
+		if dragging():
+			if event.relative.is_zero_approx():return
+			_drag.moved = true
+			_drag.controller.drag(_drag.action,event.relative)
+		else:game.player_controller.look(event.relative)
+	if event is InputEventMouseButton and event.pressed and not dragging():
+		# macOS reports Control + left click as right + Control while crouching.
 		var control_click = OS.has_feature("macos") and event.button_index == MOUSE_BUTTON_RIGHT and event.ctrl_pressed
-		if event.button_index == MOUSE_BUTTON_LEFT or control_click: game.attach()
+		if event.button_index == MOUSE_BUTTON_LEFT or control_click:
+			if event.double_click:game._update_target()
+			if game.target.get("input","")=="drag":_begin_drag(event)
+			else:game.attach()
 		elif event.button_index == MOUSE_BUTTON_WHEEL_UP: game.camera.fov = maxf(42,game.camera.fov-5)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN: game.camera.fov = minf(85,game.camera.fov+5)
 
-func station_in_view() -> String:
-	var selected = "foot"
-	var best = game._aim_score(game.foot.global_position,1.9)
-	for id in game.stations:
-		var score = game._aim_score(game.stations[id].global_position,0.9)
-		if score < best:best = score;selected = id
-	return "" if best == INF else selected
+func dragging() -> bool:
+	return not _drag.is_empty()
 
-func rotate_station(relative: Vector2) -> void:
-	var station = game.rotation_station if game.rotate_held else station_in_view()
-	if station.is_empty():return
-	if station == "foot" and game.equipment.get_equipment("foot_fixture") != null:return
-	var node: Node3D = game.stations.get(station,game.foot)
-	if game.camera.global_position.distance_to(node.global_position)>5.0:return
-	node.basis = (Basis(game.camera.global_basis.y,-relative.x*0.006)*Basis(game.camera.global_basis.x,-relative.y*0.006)*node.basis).orthonormalized()
-
-func rotation_key(pressed: bool) -> void:
-	if pressed:
-		game.rotate_held = true
-		game.rotate_dragged = false
-		game.rotate_press_time = Time.get_ticks_msec()
-		game.rotation_station = station_in_view()
-		if game.rotation_station == "foot" and game.equipment.get_equipment("foot_fixture") != null:
-			game.rotate_held = false
-			game.rotation_station = ""
-			game.hud.toast("Use the Foot Bay controls to choose a supported work position.")
-	else:
-		var now = Time.get_ticks_msec()
-		if game.rotate_held and not game.rotate_dragged and now-game.rotate_press_time <= 250 and not game.rotation_station.is_empty():
-			if now-game.last_rotate_tap <= 350 and game.last_rotate_station == game.rotation_station:
-				reset_station(game.rotation_station)
-				game.last_rotate_tap = -1000
-			else:
-				game.last_rotate_tap = now
-				game.last_rotate_station = game.rotation_station
-		else:game.last_rotate_tap = -1000
-		game.rotate_held = false
-		game.rotation_station = ""
-
-func reset_station(station: String = "") -> void:
-	if station.is_empty():station = station_in_view()
-	if station.is_empty():return
-	if station == "foot" and game.equipment.get_equipment("foot_fixture") != null:
-		game.hud.toast("Choose Upright at the Foot Bay controls.")
+func _begin_drag(event: InputEventMouseButton) -> void:
+	var target: Dictionary = game.target
+	if game.targeting.aim_score(target.point,target.radius)==INF:return
+	var error: String = game.targeting.access(game.targeting.target_receivers())
+	if not error.is_empty():
+		game.hud.toast(error)
 		return
-	var node: Node3D = game.stations.get(station,game.foot)
-	if game.camera.global_position.distance_to(node.global_position)>5.0:return
-	if game.stations.has(station):game.stations[station].basis = game.PREP_BASIS
-	elif station == "foot":game.foot.basis = game.FOOT_BASIS
-	game.hud.toast("Station returned to its working orientation.",true)
+	_release_interact()
+	if event.double_click:
+		target.controller.drag(target.action,Vector2.ZERO,true)
+		return
+	game.jump_requested = false
+	_drag = {"controller":target.controller,"action":target.action,"button":event.button_index,
+		"center":game.stations[target.action.get_slice(":",1)].global_position,
+		"yaw":game.player.rotation.y,"pitch":game.camera.rotation.x,"elapsed":0.0,"moved":false}
 
+func _focus_work(delta: float) -> void:
+	_drag.elapsed += delta
+	var t := smoothstep(0,FOCUS_SECONDS,_drag.elapsed)
+	var direction: Vector3 = _drag.center-game.camera.global_position
+	game.player.rotation.y = lerp_angle(_drag.yaw,atan2(-direction.x,-direction.z),t)
+	game.camera.rotation.x = lerpf(_drag.pitch,atan2(direction.y,Vector2(direction.x,direction.z).length()),t)
+
+func _end_drag() -> void:
+	_drag = {}

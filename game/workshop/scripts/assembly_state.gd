@@ -78,7 +78,7 @@ func compatible(index: int) -> String:
 	return "This mounting point is complete."
 func reason(kind: String, index: int) -> String:
 	if not KINDS.has(kind) or index < 0 or index >= slots.sleeve.size():return "Choose hardware and aim at a connection."
-	if not ["prep","foot"].has(pad_location):return "Suspend this build at a preparation station first."
+	if not ["prep","foot"].has(pad_location):return "Suspend this build on a workbench stand first."
 	if kind != "sleeve" and mount_slot.is_empty():return "Mount the prepared pad on the rear sole carrier first."
 	var owner = build_id if kind == "sleeve" else parent_id
 	var sid = "%s_%d" % [kind,index] if kind == "sleeve" else "%s/%s_%d" % [mount_slot,kind,index]

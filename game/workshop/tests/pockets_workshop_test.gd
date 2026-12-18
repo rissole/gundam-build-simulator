@@ -10,9 +10,13 @@ func review_labels(name: String) -> void:
 	game.get_viewport().get_texture().get_image().save_png(review_dir.path_join(name+".png"))
 
 func drawer(kind: String) -> void:
-	await aim(game.bins[kind].global_position+Vector3(0,0.13,0.27),1.25)
+	var bin: Node3D = game.bins[kind]
+	var point := bin.global_transform*Vector3(0,.13,.27)
+	var feet := point+bin.global_basis.z*1.25
+	feet.y = .025
+	await player_driver().stage_aim("drawer "+kind,point,feet)
 	expect(game.target.get("kind","")==kind,"Reach labelled storage for "+kind)
-	key(KEY_E)
+	player_driver().tap(KEY_E)
 
 func run(workshop: Node) -> void:
 	game = workshop
@@ -39,15 +43,14 @@ func run(workshop: Node) -> void:
 	var labels_ok = true
 	var heights: Array = []
 	var no_small_props = true
-	# The foot build's own wall cabinets; robot stock stands on the hangar grid.
 	for kind in game.bins:
 		var bin: Node3D = game.bins[kind]
-		if not bin.get_meta("cabinet",false):continue
-		labels_ok = labels_ok and bin.get_node("PartID").text==game.model.definitions.parts[kind].family and bin.get_node("PartImage").texture is ImageTexture
-		if not heights.has(bin.position.y):heights.append(bin.position.y)
+		labels_ok = labels_ok and bin.get_node("PartID").text==game.model.definitions.parts[kind].family and bin.get_node("PartImage").texture==game.storage.picture(kind)
+		if bin.get_meta("drawer") and not heights.has(snappedf(bin.global_position.y,.01)):heights.append(snappedf(bin.global_position.y,.01))
 		if bin.get_meta("drawer"):no_small_props = no_small_props and bin.get_node_or_null("ShelfPart")==null
 	expect(labels_ok,"Every drawer and shelf has matching part ID and a cached image")
-	expect(heights.size()==2 and heights.max()<1.6,"Storage uses only two low rows")
+	heights.sort()
+	expect(heights==[.6,1.1,1.6],"Three drawer levels with two shared by Fasteners")
 	expect(no_small_props,"Drawers contain no rendered source-part props")
 	expect(game.hud.find_children("*","SubViewport",true,false).size()==1,"Only the manual uses a live 3D viewport; hotbar images are static")
 	await drawer("w-12")

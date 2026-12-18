@@ -29,6 +29,7 @@ func _init(workshop: Node) -> void:
 		_row("mobile_platform",preload("res://scripts/mobile_work_platform.gd"),16,2,_setup_mobile_platform),
 		_row("captive_controls",preload("res://scripts/captive_controls.gd"),17,6,_setup_with_content),
 		_row("rope_access",preload("res://scripts/rope_access.gd"),18,0,_setup_with_blockout),
+		_row("work_stands",preload("res://scripts/work_stands.gd"),19,19,_setup_plain),
 	]
 	_rows.sort_custom(func(a,b):return a.build_order < b.build_order)
 

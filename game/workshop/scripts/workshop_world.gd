@@ -1,13 +1,10 @@
 extends RefCounted
-## Builds the hangar, preparation stations and parent fixtures.
-## Pad-era placement of the first foot, its preparation stations and the heel-pad
-## table; the workshop facade re-exports the ones other scripts read through `game`.
+## Builds the hangar, workbenches and parent fixtures.
 const FOOT_CENTER = Vector3(0,0.8,-0.7)
-const PREP_POSITION = Vector3(-2.3,1.35,-1.2)
 const FOOT_POSITION = Vector3(2.3,2.0,-1.8)
 const PREP_BASIS = Basis(Vector3.RIGHT,-PI/2)
 const FOOT_BASIS = Basis(Vector3.BACK,PI) * Basis(Vector3.RIGHT,-PI/2)
-const PAD_HOME = Vector3(-1.0,1.09,3.25)
+const PAD_HOME = Vector3(-10.1,.87,.1)
 ## Foot, pitch-actuator and pad families that keep their own collision proxies.
 const FOOT_COLLIDER_FAMILIES = ["FA-100","FA-101","FA-102","FA-103","FA-104","FA-105","FA-106","FA-200","FA-201","FA-300","FA-301","FA-302","FA-303","FA-304","FA-400","FA-401","FA-402","FA-403","FA-404"]
 
@@ -43,9 +40,6 @@ func build() -> void:
 	fill.omni_range = 14
 	fill.light_color = Color("edf2f4")
 	game.add_child(fill)
-	var dark = game.material(Color("233940"),0.3)
-	var metal = game.material(Color("49626a"),0.35)
-	var warm = game.material(Color("e8b46b"),0.1)
 	game.leg_layout = preload("res://scripts/hangar_layout.gd").new()
 	game.add_child(game.leg_layout)
 	game.leg_layout.setup(game)
@@ -59,62 +53,54 @@ func build() -> void:
 	fill.queue_free()
 	preload("res://scripts/hangar_dressing.gd").new(game).build(env,sun)
 	_hangar_wayfinding()
-	_make_preparation_area(dark,metal,warm)
+	_make_preparation_area()
 
 func _hangar_wayfinding() -> void:
 	# Wall-mounted zone lettering establishes scale and orientation without
 	# another layer of objects in the working aisles. The north sign sits beside
 	# the hangar door, above the cable tray.
 	var ink = Color("b9c5c7")
-	game.sign_text(game,"01   /   PARTS + PREPARATION",Vector3(-3,3.8,-8.82),72,ink,.006)
+	game.sign_text(game,"01   /   PARTS + WORKBENCHES",Vector3(-3,3.8,-8.82),72,ink,.006)
 	var rear = game.sign_text(game,"02   /   FINAL ASSEMBLY",Vector3(-5.8,6.0,38.82),90,ink,.006)
 	rear.rotation.y = PI
 
-func _make_preparation_area(dark: Material, metal: Material, warm: Material) -> void:
-	# Pad rests on a separate preparation table; the player chooses when to carry it.
-	game.box(game,Vector3(-0.1,0.92,PAD_HOME.z),Vector3(3.4,0.12,1.25),dark,true)
-	for x in [PAD_HOME.x-0.6,PAD_HOME.x+0.6]:
-		for z in [PAD_HOME.z-0.5,PAD_HOME.z+0.5]: game.box(game,Vector3(x,0.43,z),Vector3(0.09,0.86,0.09),metal,true)
-	game.sign_text(game,"FA-302 / HEEL PAD",Vector3(PAD_HOME.x,0.92,PAD_HOME.z+0.64),19,Color("dfe9e5"),0.006)
-	# A nearby stock tray gives organisation a physical purpose.
-	game.box(game,Vector3(-0.4,0.86,0.6),Vector3(1.1,0.10,0.7),dark,true)
-	for x in [-0.85,0.05]: game.box(game,Vector3(x,0.40,0.6),Vector3(0.07,0.8,0.55),metal,true)
-	# Rims stand on the tray base; the front/rear rails fit between side rails.
-	for x in [-0.94,0.14]: game.box(game,Vector3(x,0.965,0.6),Vector3(0.03,0.11,0.71),warm,true)
-	for z in [0.26,0.94]: game.box(game,Vector3(-0.4,0.965,z),Vector3(1.05,0.11,0.03),warm,true)
-	_station_frame(PREP_POSITION,Vector3(1.05,1.1,0.9),"02 / PREPARATION A",dark,warm)
-	game.prep = Node3D.new()
-	game.prep.position = PREP_POSITION
-	game.prep.basis = PREP_BASIS
-	game.add_child(game.prep)
-	game.stations["prep"] = game.prep
-	game.prep.set_meta("work_volume",Vector3(1.05,1.1,0.9))
-	for station in [["prep2",Vector3(-4.6,1.35,-1.2),"04 / PREPARATION B"],["prep3",Vector3(-6.4,1.5,-1.2),"05 / PREPARATION C"]]:
-		_station_frame(station[1],Vector3(1.05,1.1,0.9),station[2],dark,warm)
-		var other = Node3D.new()
-		game.add_child(other)
-		other.position = station[1]
-		other.basis = PREP_BASIS
-		game.stations[station[0]] = other
-		other.set_meta("work_volume",Vector3(1.05,1.1,0.9))
-	# Spatial scale cues and a safe open route to the receiving station.
-	for x in [-0.8,5.0]: game.box(game,Vector3(x,0.008,-1.8),Vector3(0.045,0.01,4.3),warm)
-
-func _station_frame(center: Vector3, dimensions: Vector3, title: String, dark: Material, warm: Material) -> void:
-	var half = dimensions/2
-	for x in [-half.x,half.x]:
-		for z in [-half.z,half.z]:
-			# Rear posts preserve an open view and access to the work volume.
-			if z < 0: game.box(game,Vector3(center.x+x,center.y,center.z+z),Vector3(0.045,dimensions.y,0.045),dark,true)
-			game.box(game,Vector3(center.x+x,maxf(0.03,center.y-half.y),center.z+z),Vector3(0.15,0.045,0.15),warm)
-	for y in [-half.y,half.y]:
-		game.box(game,center+Vector3(0,y,-half.z),Vector3(dimensions.x,0.035,0.035),dark)
-		# Side rails butt against the rear posts rather than crossing the rear rail.
-		for x in [-half.x,half.x]:game.box(game,center+Vector3(x,y,0.01125),Vector3(0.035,0.035,dimensions.z-0.0225),dark)
-	# Bolt the board to the rear frame, above the usable preparation volume.
-	for x in [-half.x,half.x]:
-		game.box(game,center+Vector3(x,half.y+0.09875,-half.z),Vector3(0.035,0.1625,0.035),dark)
-	game.sign_panel(game,title,center+Vector3(0,half.y+0.17,-half.z+0.04),Vector2(maxf(1.5,dimensions.x),0.30),64,0.0018)
+func _make_preparation_area() -> void:
+	var hall: Dictionary = preload("res://scripts/hangar_layout.gd").layout().workshop.parts_hall
+	var dark: Material = game.material(Color("233940"))
+	var steel: Material = game.material(Color("657b80"),.35)
+	for bench in hall.benches:
+		var frame := Node3D.new()
+		frame.name = bench.id
+		game.add_child(frame)
+		var x: float = (bench.x0+bench.x1)/2
+		var z: float = (bench.z0+bench.z1)/2
+		var width: float = bench.x1-bench.x0
+		var depth: float = bench.z1-bench.z0
+		var top: float = bench.top
+		game.box(frame,Vector3(x,top-.025,z),Vector3(width,.05,depth),steel,true)
+		game.box(frame,Vector3(x,top+.05,bench.z0+.02),Vector3(width,.1,.04),dark,true)
+		for end in [bench.x0+.06,bench.x1-.06]:
+			for edge in [bench.z0+.06,bench.z1-.06]:
+				game.box(frame,Vector3(end,(top-.05)/2,edge),Vector3(.07,top-.05,.07),dark,true)
+			game.box(frame,Vector3(end,1.45,bench.z0+.02),Vector3(.04,1.1,.04),steel,true)
+		for edge in [bench.z0+.06,bench.z1-.06]:
+			game.box(frame,Vector3(x,top-.1,edge),Vector3(width-.19,.1,.05),dark,true)
+		game.box(frame,Vector3(x,.13,z),Vector3(width-.19,.04,depth-.08),steel,true)
+		for offset in [-.79,0,.79]:
+			game.box(frame,Vector3(x+offset,.285,z),Vector3(.66,.27,.5),dark,true)
+			game.box(frame,Vector3(x+offset,.427,z),Vector3(.68,.014,.52),steel)
+		game.box(frame,Vector3(x,2.15,bench.z0+.02),Vector3(width,.3,.04),dark,true)
+		game.sign_text(frame,bench.title.to_upper(),Vector3(x,2.15,bench.z0+.043),64,Color.WHITE,.0033)
+		for spec in bench.stations:
+			var station := Node3D.new()
+			station.name = spec.id
+			station.position = Vector3(spec.x,spec.y,spec.z)
+			station.basis = PREP_BASIS
+			station.set_meta("work_volume",Vector3.ONE*(2*spec.radius))
+			station.set_meta("work_radius",spec.radius)
+			frame.add_child(station)
+			game.stations[spec.id] = station
+			game.sign_text(frame,spec.letter,Vector3(spec.x,top-.025,bench.z1+.002),24,Color.WHITE,.0015)
 
 func load_foot() -> void:
 	game.foot = AnimatableBody3D.new()

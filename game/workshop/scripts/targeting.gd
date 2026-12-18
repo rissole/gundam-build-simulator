@@ -3,7 +3,7 @@ extends RefCounted
 var game: Node
 var pickup_surfaces = preload("res://scripts/pickup_surfaces.gd").new()
 var pickup_bodies: Dictionary = {}
-## The key the visible prompt offers ("E", "Hold E" or ""). E explains a
+## The interact key the visible prompt offers ("E", "Hold E" or ""). E explains a
 ## failure only for an action its prompt offered.
 var offered_key := ""
 
@@ -30,7 +30,9 @@ func update_target() -> void:
 	for id in game.builds:
 		var location: String = game.model.assemblies[id].location
 		if location == "loose" or location.begins_with("station:"):
-			candidates.append({"type":"assembly","build":id,"point":game.bodies[id].global_position,"radius":0.40})
+			var body: WorkshopPart = game.bodies[id]
+			var point: Vector3 = body.global_transform*SolidHandling.bounds(body).get_center() if location=="loose" else body.global_position
+			candidates.append({"type":"assembly","build":id,"point":point,"radius":0.40})
 	if not held.is_empty():
 		for station in game.stations:
 			candidates.append({"type":"prep","build":held,"station":station,"point":game.stations[station].global_position,"radius":0.48})
@@ -242,7 +244,10 @@ func present_target(access_error: String) -> void:
 			pickup_target = game.target.get("input","") == "pickup"
 			detail = game.target.controller.action_error(game.target.action)
 			usable = detail.is_empty()
-			if usable:
+			if usable and game.target.get("input","")=="drag":
+				action_key = "Drag"
+				action_label = game.target.action.get_slice(":",0).capitalize()
+			elif usable:
 				action_key = "Click" if game.target.get("input","") == "place" else ("Hold E" if preload("res://scripts/equipment_button.gd").hold_handler(game.target).is_valid() else "E")
 				action_label = "Carry" if pickup_target else ("Place" if game.target.get("input","") == "place" else "Use")
 		"bin":
@@ -274,7 +279,7 @@ func present_target(access_error: String) -> void:
 				usable = true
 			else:detail = "Set down the carried component first"
 		"prep":
-			caption = "Preparation station"
+			caption = "Workbench stand"
 			usable = true
 		"mount":
 			caption = game.model.slot_definition(game.target.owner,game.target.mount).get("label",game.target.mount)
@@ -328,9 +333,7 @@ func access(allowed: Array = [], check_approach: bool = true) -> String:
 	if game.target.type == "equipment":return game.target.controller.action_error(game.target.action)
 	if game.target.type == "prep":
 		var station: Node3D = game.stations[game.target.get("station","prep")]
-		var envelope: Vector3 = SolidHandling.bounds(game.bodies[game.target.build]).size
-		var volume: Vector3 = station.get_meta("work_volume")
-		if envelope.x > volume.x or envelope.y > volume.y or envelope.z > volume.z:return "This assembly needs a larger work volume."
+		if not SolidHandling.fits_station(game.bodies[game.target.build],station):return "This assembly needs a larger work volume."
 		for id in game.builds:
 			if id != game.target.build and game.model.assemblies[id].location == "station:"+game.target.get("station","prep"):return "This station is occupied. Move its assembly first."
 	if game.target.type in ["prep","mount"] and game.model.assemblies[game.target.build].location == "held" and check_approach:

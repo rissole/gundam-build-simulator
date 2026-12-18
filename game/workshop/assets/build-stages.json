@@ -13,15 +13,15 @@
       "title": "Left-foot heel pads",
       "group": "foot",
       "modules": ["left_foot"],
-      "you_do": "Collect pad hardware from the rear-wall cabinets, build both pads at the preparation stations, carry them to the Foot Bay and fit them. Turn the rig with its controls.",
-      "test": "Cabinet and station walking distances, reaching both heel seats at the raised store height, and the rig platform and controls beside the store."
+      "you_do": "Collect sleeves and bolts from the Foot aisle and washers from Fasteners, build both pads at the workbenches, carry them to the Foot Bay and fit them. Turn the rig with its controls.",
+      "test": "Aisle and workbench walking distances, reaching both heel seats at the raised store height, and the rig platform and controls beside the store."
     },
     {
       "id": "actuator",
       "title": "Left-foot pitch actuator",
       "group": "foot",
       "modules": ["left_foot"],
-      "you_do": "Build the pitch actuator at preparation station C, fit it and the foot's ring hardware, then set the foot upright.",
+      "you_do": "Build the pitch actuator at a workbench, fit it and the foot's ring hardware, then set the foot upright.",
       "test": "Upper fasteners from the access platform, the turned poses near the right foot store, and crane rigging being refused until the foot is upright."
     },
     {

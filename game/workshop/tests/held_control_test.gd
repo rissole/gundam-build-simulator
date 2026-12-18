@@ -30,7 +30,6 @@ class Fixture extends Node3D:
 	var target = {}
 	var hud = Hud.new()
 	var player_controller = Look.new()
-	var rotate_held = false
 	var jump_requested = false
 	var camera = Camera3D.new()
 	var player = CharacterBody3D.new()

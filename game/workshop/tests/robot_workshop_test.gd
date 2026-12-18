@@ -25,17 +25,15 @@ func run() -> void:
 	expect(pieces.keys().filter(func(id):return id.begins_with("right_foot_store_")).all(func(id):return pieces[id].visual.visible and pieces[id].body.collision_layer==1),"right foot store is unchanged")
 	expect(["pad_1","pad_2","pitch"].all(func(owner):return game.model.assemblies[owner].parent.is_empty() and game.model.assemblies[owner].history.is_empty()),"heel pads and actuator start unbuilt")
 	expect(game.model.milestone("right_foot","complete"),"right foot is still supplied complete")
-	expect(game.hud.manual_id=="foot","foot manual opens first")
+	expect(game.hud.manual_id=="pad_1","first heel pad step opens first")
 	expect(stages.stage_errors("foot").is_empty(),"fresh game starts at the foot stage: "+str(stages.stage_errors("foot")))
 	expect(game.journey.undo_error("pad_1").is_empty() and not game.journey.undo_error("right_pad_1").is_empty(),"player-built foot can be undone; the supplied right foot cannot")
 
-	var cabinets=game.bins.keys().filter(func(kind):return game.bins[kind].get_meta("cabinet",false))
-	expect(cabinets.size()==game.foot_kinds.keys().filter(func(kind):return game.bins.has(kind)).size() and cabinets.all(func(kind):return game.foot_kinds.has(kind) and game.bins[kind].global_position.z<-7.5),"foot-build stock keeps its wall cabinets on the hangar's rear wall")
-	var crowded=game.bins.keys().filter(func(kind):
-		var bin: Node3D=game.bins[kind]
-		if not bin.visible or bin.get_meta("cabinet",false):return false
-		return game.stations.values().any(func(station):return absf(bin.global_position.x-station.global_position.x)<.925 and absf(bin.global_position.z-station.global_position.z)<.725))
-	expect(crowded.is_empty(),"grid stock leaves the preparation stations clear: "+str(crowded))
+	var sections := {}
+	for bin in game.bins.values():sections[bin.get_meta("section")]=true
+	expect(sections.size()==6 and game.bins.sleeve.get_meta("section")=="foot" and game.bins.washer.get_meta("section")=="fasteners","The Foot aisle and shared Fasteners cabinet serve the pad build")
+	expect(game.bins.values().all(func(bin):return bin.global_position.z<=-3.7),"All stock is behind the open workbench area")
+	expect(game.stations.size()==4 and game.equipment.get_equipment("work_stands").controls().size()==8,"Both workbenches have two independent stands")
 
 	for pose in ["sole_left","upright","sole_right","upright"]:
 		var error: String=game.foot_fixture.request(pose)

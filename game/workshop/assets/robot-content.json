@@ -2655,9 +2655,9 @@
       "label": "Prepared left pauldron carrier",
       "location": "support:left_pauldron_store",
       "home": [
-        -9.0,
+        -0.2,
         1.45,
-        1.0
+        0.0
       ]
     },
     {
@@ -2666,9 +2666,9 @@
       "label": "Prepared right pauldron carrier",
       "location": "support:right_pauldron_store",
       "home": [
-        -5.0,
+        4.2,
         1.45,
-        1.0
+        0.0
       ]
     },
     {
@@ -60399,9 +60399,9 @@
       "label": "Right heel pad",
       "base": "R-FA-302__001",
       "home": [
-        -1.0,
-        1.09,
-        3.25
+        -10.1,
+        0.87,
+        0.1
       ]
     },
     {
@@ -60410,9 +60410,9 @@
       "label": "Right heel pad",
       "base": "R-FA-302__002",
       "home": [
-        0.8,
-        1.09,
-        3.25
+        -6.5,
+        0.87,
+        0.1
       ]
     },
     {
@@ -60421,9 +60421,14 @@
       "label": "Right pitch actuator",
       "base": "R-FA-513__001",
       "home": [
-        -6.4,
-        0.235,
-        0.4
+        -5.45,
+        0.86177,
+        0.0
+      ],
+      "home_rotation_degrees": [
+        0,
+        0,
+        90
       ]
     }
   ],

@@ -15,6 +15,13 @@ Status: **accepted** = the user said so; **checked** = routine suites only; **aw
 player response pending. Newest first; full narratives in the
 [2026-12-18 archive](history/workshop-state-20261218.md).
 
+- **Parts hall and workbenches (2026-12-18):** built:
+  - five body-part aisles in build order, a Fasteners end cap and full-size panel racks;
+  - two generic workbenches with four magnetic stands;
+  - left-drag TURN/TILT controls, replacing R + mouse;
+  - pauldron stands moved beside the Arms aisle, and the spawn faces the benches.
+
+  Routine suites pass (58); **awaiting playtest** ([plan](parts-hall-plan.md), [checklist](robot-workshop-playtest-checklist.md#parts-hall-and-workbenches--2026-12-18)).
 - **Stage picker (2026-12-18):** on launch without `--stage` and at pause **Reset to stage…**; data in `assets/build-stages.json`. Awaiting ([checklist](robot-workshop-playtest-checklist.md#stage-picker--2026-12-18)).
 - **Approved silhouette (2026-11-01):** revised whole-robot silhouette ([proportions](../proportions.md), [mannequin](../../models/silhouette-mannequin/README.md)); the game still builds the earlier envelopes. Revising components and clearances is open design work.
 - **Left leg 3D model (2026-11-01):** [LG-01-3D-01](../../models/leg-lg01/README.md) and a [69-step viewer](../legs/viewer/); not in the game; its open questions need the user (Next, 4).
@@ -166,6 +173,7 @@ Read only what the task needs. Specific sections are linked from the rules above
 | Document | Read it when |
 | --- | --- |
 | [robot-workshop-playtest-checklist.md](robot-workshop-playtest-checklist.md) | Playtesting, or recording findings |
+| [parts-hall-plan.md](parts-hall-plan.md) and [layout](parts-hall-layout.svg) | Changing part storage, aisles, workbenches or the preparation stands |
 | [manual-plan.md](manual-plan.md) | Changing manual steps, the current-step panel or the manual view |
 | [robot-workshop-plan.md](robot-workshop-plan.md) | Changing the robot workshop's stages, equipment or verification scope |
 | [final-assembly-plan.md](final-assembly-plan.md) and [layout](final-assembly-layout.svg) | You need coordinates, routes, equipment dimensions or the assembly order |

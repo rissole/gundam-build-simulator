@@ -1,6 +1,14 @@
-extends Node
-## Low wall cabinets for pocket stock; open shelves for carried components.
+extends Node3D
+## One bin per family, including empty locations after a save or stage load.
 ## Catalogue images are baked from source meshes, shared with the hotbar.
+const INK = Color("172c35")
+const YAW = {"east":PI/2, "west":-PI/2, "south":0.0}
+var hall: Dictionary
+var by_family := {}
+var colours := {}
+var steel: Material
+var dark: Material
+var face: Material
 var game: Node
 var images: Dictionary = {}
 var drawer_kinds: Array[String] = []
@@ -13,97 +21,189 @@ func _init(workshop: Node) -> void:
 func picture(kind: String) -> Texture2D:
 	if kind.is_empty():return null
 	if not images.has(kind):
-		var authored: String = game.model.definitions.parts[kind].get("catalogue_image","")
-		if not authored.is_empty():
-			images[kind] = load(authored)
-			return images[kind]
-		var path = "res://assets/part-images/"+kind+".png"
-		var pixels = Image.load_from_file(path)
-		assert(pixels != null,"Missing part catalogue image: "+kind)
-		images[kind] = ImageTexture.create_from_image(pixels)
+		var path: String = game.model.definitions.parts[kind].get("catalogue_image","res://assets/part-images/"+kind+".png")
+		images[kind] = load(path)
 	return images[kind]
 
 func setup() -> void:
-	for item in game.model.items.values():
-		if item.location != "bin":continue
-		var list: Array[String] = drawer_kinds if game.model.definitions.parts[item.kind].carry_class == "pocket" else shelf_kinds
-		if not list.has(item.kind):list.append(item.kind)
-	drawer_kinds.sort()
-	shelf_kinds.sort()
-	var cabinet = game.material(Color("253b45"),0.15)
-	var front = game.material(Color("e0e6dd"))
-	var trim = game.material(Color("83bba6"),0.2)
-	# Two rows at waist/chest height; the back wall provides a continuous aisle.
-	var groups: Array[Dictionary] = []
-	# The foot build keeps its own cabinets against the hangar's rear wall; the
-	# other stock moves onto the authored grid.
-	for zone in ["foot","stock"]:
-		for drawers in [true,false]:
-			var kinds: Array[String] = []
-			for kind in (drawer_kinds if drawers else shelf_kinds):
-				if ("foot" if game.foot_kinds.has(kind) else "stock") == zone:kinds.append(kind)
-			if not kinds.is_empty():groups.append({"kinds":kinds,"drawers":drawers,"zone":zone})
-	for entry in groups:
-		var group: Array[String] = entry.kinds
-		var drawers: bool = entry.drawers
-		var columns = ceili(group.size()/2.0)
-		var origin = -9.6 if drawers else 1.0
-		var depth = -8.6
-		var cabinet_stock: bool = entry.zone == "foot"
-		var spacing = 0.80 if drawers else 1.04
-		if columns == 0:continue
-		var center = origin+(columns-1)*spacing*0.5
-		# The wide workshop supplies cabinet supports from its authored stock
-		# grid. Do not leave old cabinet solids behind after relocating the bins.
-		if cabinet_stock:
-			game.box(game,Vector3(center,0.92,depth),Vector3(columns*spacing,1.84,0.16),cabinet,true)
-			for offset in [-0.78,0.78]:
-				game.box(game,Vector3(center+offset,1.98,depth+0.05),Vector3(0.04,0.30,0.04),cabinet)
-				game.box(game,Vector3(center+offset,2.08,depth+0.08),Vector3(0.04,0.06,0.02),cabinet)
-			game.sign_panel(game,"SMALL PARTS / POCKET STOCK" if drawers else "COMPONENTS / SHELF STOCK",Vector3(center,2.10,depth+0.10),Vector2(2.25,0.26),50,0.002)
-		for i in range(group.size()):
-			var kind: String = group[i]
-			var bin = StaticBody3D.new()
-			bin.name = "Drawer_"+kind if drawers else "Shelf_"+kind
-			bin.position = Vector3(origin+(i%columns)*spacing,0.82+floorf(i/float(columns))*0.70,depth+0.40)
-			bin.set_meta("bin_kind",kind)
-			bin.set_meta("drawer",drawers)
-			bin.set_meta("cabinet",cabinet_stock)
-			game.add_child(bin)
-			game.bins[kind] = bin
-			var collision = CollisionShape3D.new()
-			var shape = BoxShape3D.new()
-			shape.size = Vector3(spacing-0.04,0.54 if drawers else 0.12,0.56)
-			collision.shape = shape
-			collision.position.y = 0.06 if drawers else -0.14
-			bin.add_child(collision)
-			game.box(bin,collision.position,shape.size,front if drawers else cabinet)
-			if drawers:game.box(bin,Vector3(0,-0.13,0.31),Vector3(0.20,0.025,0.025),trim)
-			else:
-				var prop = game._mesh(game.type_sources[kind])
-				prop.name = "ShelfPart"
-				var bounds = prop.mesh.get_aabb()
-				# Rest every display component on the shelf's top face.
-				prop.position = -bounds.get_center()
-				prop.position.y = -0.078-bounds.position.y
-				bin.add_child(prop)
-			if not drawers:game.box(bin,Vector3(0,-0.30,0.282),Vector3(spacing-0.05,0.40,0.018),front)
-			var icon = Sprite3D.new()
-			icon.name = "PartImage"
-			icon.texture = picture(kind)
-			icon.pixel_size = 0.00125
-			icon.position = Vector3(-spacing*0.29,0.085,0.303)
-			if not drawers:icon.position.y -= 0.4
-			icon.shaded = false
-			bin.add_child(icon)
-			var definition: Dictionary = game.model.definitions.parts[kind]
-			var id = game.sign_text(bin,definition.family,Vector3(0.15,0.20,0.305),28,Color("142b35"),0.0022)
-			id.name = "PartID"
-			if not drawers:id.position.y -= 0.4
-			var name = definition.get("short_title",definition.title.split(" · ")[-1])
-			game.sign_text(bin,name,Vector3(0.15,0.10 if drawers else -0.30,0.305),15,Color("29434c"),0.0017)
-			game.bin_labels[kind] = game.sign_text(bin,"",Vector3(0.15,0.0 if drawers else -0.40,0.305),16,Color("29434c"),0.0018)
+	name = "PartsHall"
+	hall = preload("res://scripts/hangar_layout.gd").layout().workshop.parts_hall
+	steel = game.material(Color("49626a"),.35)
+	dark = game.material(Color("253b45"))
+	face = game.material(Color("e0e6dd"))
+	for kind in game.model.definitions.parts:
+		by_family[game.model.definitions.parts[kind].family] = kind
+	for unit in hall.units:_unit(unit)
+	for section in hall.sections:_aisle(section)
+	for column in hall.columns:_column(column)
+	_fasteners(hall.fasteners)
 	refresh()
+
+func _unit(unit: Dictionary) -> void:
+	var size := Vector3(unit.x1-unit.x0,hall.height,unit.z1-unit.z0)
+	var center := Vector3((unit.x0+unit.x1)/2,size.y/2,(unit.z0+unit.z1)/2)
+	# A shared spine for back-to-back units. Leave the front 30 mm for
+	# individual bin contacts so sightlines terminate on the selected bin.
+	var spine := size
+	var at := center
+	if unit.id.ends_with("_back"):
+		spine.z = .025
+		at.z = unit.z0+.0125
+	else:
+		spine.x = .025
+		if unit.id=="outer_west":at.x = unit.x0+.0125
+		if unit.id=="outer_east":at.x = unit.x1-.0125
+	game.box(self,at,spine,dark)
+	for y in [.07,size.y-.025]:
+		game.box(self,Vector3(center.x,y,center.z),Vector3(size.x,.05 if y>1 else .14,size.z),steel)
+	var body := StaticBody3D.new()
+	body.name = unit.id
+	body.collision_layer = PhysicsLayers.WORLD
+	add_child(body)
+	_collision(body,center,size-Vector3(.064,0,.064))
+
+func _collision(body: StaticBody3D, at: Vector3, size: Vector3) -> void:
+	var col := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	col.shape = box
+	col.position = at
+	body.add_child(col)
+
+func _aisle(section: Dictionary) -> void:
+	var accent: Material = game.material(Color(section.colour))
+	colours[section.id] = accent
+	var z: float = section.z1-.04
+	var bottom: float = hall.header[0]
+	var top: float = hall.header[1]
+	for x in [section.x0-.04,section.x1+.04]:
+		game.box(self,Vector3(x,(bottom+hall.height)/2,z),Vector3(.06,bottom-hall.height,.06),dark)
+	game.box(self,Vector3(section.cx,(top+bottom)/2,z),Vector3(section.width+.16,top-bottom,.08),accent,true)
+	var title := "%d  %s" % [section.n,section.title.to_upper()]
+	game.sign_text(self,title,Vector3(section.cx,bottom+.33,section.z1+.003),70,INK,.0031)
+	game.sign_text(self,section.codes,Vector3(section.cx,bottom+.115,section.z1+.003),42,INK,.0028)
+	game.box(self,Vector3(section.cx,.004,(section.z0+section.z1)/2),Vector3(hall.strip_width,.008,section.z1-section.z0),accent)
+
+func _column(column: Dictionary) -> void:
+	var frame := Node3D.new()
+	frame.position = Vector3((column.x0+column.x1)/2,0,(column.z0+column.z1)/2)
+	frame.rotation.y = YAW[column.facing]
+	add_child(frame)
+	var width: float = column.x1-column.x0 if column.face=="back" else column.z1-column.z0
+	var drawer: bool = column.type=="d"
+	var levels: Array = hall.shelves
+	match column.type:
+		"d":levels = hall.drawer_centres
+		"L":levels = hall.decks
+		"P":levels = [hall.decks[0]]
+	# Thin sheet sides give a standard shelf 795 mm clear for the braces.
+	var sheet := .018 if drawer else .0025
+	for side in [-1,1]:
+		game.box(frame,Vector3(side*(width-sheet)/2,1.095,0),Vector3(sheet,1.91,.6),steel)
+	if column.label:
+		var label: String = column.label
+		game.box(frame,Vector3(0,1.96,.275),Vector3(width-.04,.17,.04),dark)
+		game.sign_text(frame,label,Vector3(0,1.96,.297),28,Color.WHITE,minf(.002,(width-.06)/(label.length()*18)))
+	for i in levels.size():
+		if i>=column.families.size() or column.families[i]==null:
+			game.box(frame,Vector3(0,levels[i]-.02,0),Vector3(width-.036,.04,.58),steel)
+			continue
+		_bin(frame,column.families[i],column.section,Vector3(0,levels[i],0),width,column.type)
+
+func _fasteners(cap: Dictionary) -> void:
+	var width: float = (cap.x1-cap.x0)/2
+	var x: float = cap.x0+width
+	colours.fasteners = game.material(Color(cap.colour))
+	game.box(self,Vector3(x,.8,cap.z0+.025),Vector3(width*2,1.6,.05),dark,true)
+	game.box(self,Vector3(x,.185,(cap.z0+cap.z1)/2),Vector3(width*2,.37,cap.z1-cap.z0),steel,true)
+	game.box(self,Vector3(x,1.485,(cap.z0+cap.z1)/2),Vector3(width*2,.23,cap.z1-cap.z0),colours.fasteners,true)
+	game.sign_text(self,"FASTENERS",Vector3(x,1.485,cap.z1+.003),44,INK,.003)
+	for i in cap.families.size():
+		var center := Vector3(cap.x0+width*(.5+i%2),hall.drawer_centres[i/2],cap.z1-.3)
+		_bin(self,cap.families[i],"fasteners",center,width,"d")
+
+func _bin(parent: Node3D, family: String, section: String, at: Vector3, width: float, column_type: String) -> void:
+	var drawer := column_type=="d"
+	var kind: String = by_family[family]
+	var bin := StaticBody3D.new()
+	bin.name = ("Drawer_" if drawer else "Shelf_")+kind
+	bin.collision_layer = PhysicsLayers.WORLD
+	bin.position = at
+	bin.set_meta("bin_kind",kind)
+	bin.set_meta("drawer",drawer)
+	bin.set_meta("cabinet",true)
+	bin.set_meta("section",section)
+	parent.add_child(bin)
+	game.bins[kind] = bin
+	if drawer:
+		drawer_kinds.append(kind)
+		var depth := .27 if section=="fasteners" else .54
+		var pos := Vector3(0,0,.27-depth/2)
+		var size := Vector3(width-.045,.46,depth)
+		_collision(bin,pos,size)
+		game.box(bin,pos,size,face)
+		game.box(bin,Vector3(0,-.155,.285),Vector3(.21,.033,.03),dark)
+	else:
+		shelf_kinds.append(kind)
+		var size := Vector3(width-.005,.04,.56)
+		_collision(bin,Vector3(0,-.02,.01),size)
+		game.box(bin,Vector3(0,-.02,.01),size,steel)
+		var prop := _display(bin,kind,family)
+		if column_type=="P":_panel_rail(bin,prop,size.x)
+	_label(bin,kind,family,width,drawer,colours[section])
+
+func _display(bin: Node3D, kind: String, family: String) -> MeshInstance3D:
+	var prop: MeshInstance3D = game._mesh(game.type_sources[kind])
+	prop.name = "ShelfPart"
+	prop.rotation_degrees = AssemblyRuntime.vec(hall.rotations.get(family,[0,0,0]))
+	var bounds := prop.transform*prop.mesh.get_aabb()
+	# Use actual contact points for diagonal harnesses and leaning panels.
+	if not is_zero_approx(fmod(prop.rotation_degrees.x,90.0)):
+		bounds = AABB()
+		var first := true
+		for surface in prop.mesh.get_surface_count():
+			for vertex in prop.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+				var point: Vector3 = prop.basis*vertex
+				bounds = AABB(point,Vector3.ZERO) if first else bounds.expand(point)
+				first = false
+	prop.position = -bounds.get_center()
+	prop.position.y = -bounds.position.y
+	if bounds.size[bounds.size.max_axis_index()] < LegSourceGeometry.SMALL_SIZE:
+		prop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	bin.add_child(prop)
+	return prop
+
+func _panel_rail(bin: Node3D, prop: MeshInstance3D, width: float) -> void:
+	# The rear (+Z in source space) bears on the rail two thirds of the way up.
+	# Keep the rail on the bin so it remains when the last panel is collected.
+	var panel := prop.mesh.get_aabb()
+	var contact := Vector3(panel.get_center().x,panel.position.y+panel.size.y*2/3,panel.end.z)
+	var rail: MeshInstance3D = game.box(bin,prop.transform*(contact+Vector3.BACK*.02),Vector3(width,.06,.04),steel)
+	rail.name = "PanelRail"
+	rail.basis = prop.basis
+
+func _label(bin: Node3D, kind: String, family: String, width: float, drawer: bool, accent: Material) -> void:
+	var y := .055 if drawer else -.067
+	var height := .295 if drawer else .13
+	var w := minf(width-.06,.74)
+	var z := .274 if drawer else .294
+	game.box(bin,Vector3(0,y,z),Vector3(w,height,.008),face)
+	game.box(bin,Vector3(-w/2+.012,y,z+.005),Vector3(.024,height,.002),accent)
+	var icon := Sprite3D.new()
+	icon.name = "PartImage"
+	icon.texture = picture(kind)
+	icon.pixel_size = minf(height*.88,w*.29)/maxi(icon.texture.get_width(),icon.texture.get_height())
+	icon.position = Vector3(-w*.30,y,z+.007)
+	icon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	bin.add_child(icon)
+	var definition: Dictionary = game.model.definitions.parts[kind]
+	var title: String = definition.get("short_title",definition.title.split(" · ")[-1])
+	var x := w*.15
+	var size := .0018 if drawer else .0013
+	var number: Label3D = game.sign_text(bin,family,Vector3(x,y+height*.30,z+.007),26,INK,size)
+	number.name = "PartID"
+	game.sign_text(bin,title,Vector3(x,y,z+.007),16,INK,minf(size,w*.62/(title.length()*10)))
+	game.bin_labels[kind] = game.sign_text(bin,"",Vector3(x,y-height*.30,z+.007),16,INK,size)
 
 func refresh() -> void:
 	for kind in game.bins:

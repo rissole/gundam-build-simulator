@@ -42,7 +42,7 @@ func placements() -> Array[Dictionary]:
 	if step.is_empty() or game.manual_progress.status(str(step.owner),int(step.page))=="locked":return result
 	var owner := str(step.owner)
 	var held_build: String = game.held_build()
-	# The step's own build is worked on at a preparation station.
+	# The step's own build is worked on on a workbench stand.
 	if held_build==owner:
 		var station := _free_station(owner)
 		if not station.is_empty():result.append({"station":station,"build":owner})
@@ -79,13 +79,11 @@ func placements() -> Array[Dictionary]:
 
 ## The nearest station that is empty and large enough for the build.
 func _free_station(build: String) -> String:
-	var envelope: Vector3 = SolidHandling.bounds(game.bodies[build]).size
 	var best := ""
 	var best_distance := INF
 	for station in game.stations:
 		var node: Node3D = game.stations[station]
-		var volume: Vector3 = node.get_meta("work_volume")
-		if envelope.x>volume.x or envelope.y>volume.y or envelope.z>volume.z:continue
+		if not SolidHandling.fits_station(game.bodies[build],node):continue
 		if game.model.assemblies.keys().any(func(id):return id!=build and game.model.assemblies[id].location=="station:"+station):continue
 		var distance: float = game.camera.global_position.distance_squared_to(node.global_position)
 		if distance<best_distance:

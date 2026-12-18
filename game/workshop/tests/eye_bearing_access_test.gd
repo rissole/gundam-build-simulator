@@ -1,6 +1,6 @@
 extends "res://tests/kit/harness.gd"
 ## The base-eye bearing seats inside a housing whose collision is a solid box.
-## A standing look at preparation C must still offer that placement.
+## A standing look at stand C must still offer that placement.
 func _initialize() -> void:call_deferred("run")
 
 func install_before(game: Node, stop: String) -> void:
@@ -38,15 +38,18 @@ func run() -> void:
 	var game = instantiate_workshop(self)
 	await frames(8)
 	game.set_paused(false)
-	expect(game.automation.suspend_at_station("pitch","prep3").is_empty(),"Pitch actuator rests at preparation C")
+	expect(game.automation.suspend_at_station("pitch","prep3").is_empty(),"Pitch actuator rests at stand C")
 	install_before(game,"FA-526__001")
 	expect(game.model.milestone("pitch","enclosed") and not game.components.service_access("pitch","FA-526__001"),"Closed housing ends open-station access before the eye bearing")
 	expect(game.model.carry_item("FA-526__001").is_empty(),"Carry the spherical eye bearing")
 	var point: Vector3 = game.components.slot_point("pitch","FA-526__001")
 	var pose: Transform3D = game.components.slot_pose("pitch","FA-526__001")
-	await expect_bearing(game,"FA-526__001",point+Vector3(0.9,0.35,0.55),"Standing view from the open side of preparation C previews the base eye bearing")
-	await expect_bearing(game,"FA-526__001",point+pose.basis.x*0.9+Vector3(0,0.2,0.15),"Looking into one bore opening previews the base eye bearing")
-	await expect_bearing(game,"FA-526__001",point-pose.basis.x*0.9+Vector3(0,0.2,0.15),"Looking into the other bore opening previews the base eye bearing")
+	await expect_bearing(game,"FA-526__001",point+Vector3(0.9,0.35,0.55),"Standing view from the open side of stand C previews the base eye bearing")
+	# The old +X stance put the player inside the new bench at Z .481.
+	# Keep the capsule (.26 m) beyond the front edge at Z .5 for both sides.
+	var front := Vector3(0,0,.8-point.z)
+	await expect_bearing(game,"FA-526__001",point+pose.basis.x*.9+front,"Looking into one bore opening previews the base eye bearing")
+	await expect_bearing(game,"FA-526__001",point-pose.basis.x*.9+front,"Looking into the other bore opening previews the base eye bearing")
 	var barrel: Vector3 = point+pose.basis.y*1.2
 	await look_from(game,point,Vector3(barrel.x,barrel.y-1.63,barrel.z))
 	var through_barrel: bool = game.targeting.can_see(point,game.components.receiving_bodies("pitch","FA-526__001"),false,game.components.sight_depth("pitch","FA-526__001"))
@@ -54,7 +57,7 @@ func run() -> void:
 	game.stations.prep3.rotate_y(PI/2)
 	await frames(2)
 	point = game.components.slot_point("pitch","FA-526__001")
-	await expect_bearing(game,"FA-526__001",point+Vector3(0.15,0.35,0.9),"Rotated preparation station keeps the base eye bearing preview")
+	await expect_bearing(game,"FA-526__001",point+Vector3(0.15,0.35,0.9),"Rotated stand keeps the base eye bearing preview")
 	game.model.release_item("bin")
 	install_before(game,"FA-526__002")
 	expect(game.model.carry_item("FA-526__002").is_empty(),"Carry the second spherical eye bearing")

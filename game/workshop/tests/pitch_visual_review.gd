@@ -234,15 +234,21 @@ func review_checkpoint(owner: String, phase: String, sid: String = "") -> void:
 func capture_rotation(owner: String, record: Dictionary, stem: String) -> void:
 	var station = "foot" if owner == "foot" else "prep3"
 	var node: Node3D = game.foot if owner == "foot" else game.stations.prep3
-	if owner == "foot":await aim_parent_work(node.global_position,2.0)
-	else:await aim(node.global_position,2.0)
-	key(KEY_R)
-	var follows = game.rotation_station == station
+	var follows := true
+	if owner=="foot":
+		await aim_parent_work(node.global_position,2.0)
+		follows = game.foot_fixture.request("sole_left").is_empty()
+	else:await start_axis("turn")
 	for i in range(48):
+		if owner!="foot" and i==24:
+			click(MOUSE_BUTTON_LEFT,false,false)
+			await start_axis("tilt")
 		await get_tree().process_frame
-		var motion = InputEventMouseMotion.new()
-		motion.relative = Vector2(8,5 if i < 24 else -7)
-		game.handle_desktop_input(motion)
+		if owner!="foot":
+			var motion = InputEventMouseMotion.new()
+			motion.relative = Vector2(8,-7)
+			game.handle_desktop_input(motion)
+			follows = follows and game.desktop_input.dragging()
 		# Check before the next physics tick, throughout the drag.
 		var expected: Transform3D = game.stations.prep3.global_transform
 		if owner == "foot":expected = game.foot.global_transform*Transform3D(Basis.IDENTITY,-game.FOOT_CENTER)*game.source["FA-510__001"].transform
@@ -256,10 +262,18 @@ func capture_rotation(owner: String, record: Dictionary, stem: String) -> void:
 			var path = stem+"-rotation-%02d.png"%i
 			game.get_viewport().get_texture().get_image().save_png(output_dir+path)
 			record.captures.append(path)
-	release(KEY_R)
-	game.reset_station(station)
+	if owner=="foot":
+		for tick in 600:
+			if not game.foot_fixture.moving:break
+			await frames(1)
+		follows = follows and game.foot_fixture.work_pose=="sole_left"
+		await fixture_pose("upright")
+	else:
+		click(MOUSE_BUTTON_LEFT,false,false)
+		await start_axis("turn",true)
+		await start_axis("tilt",true)
 	await frames(4)
-	expect(follows,"Continuous rendered R-drag preserves actuator body and all installed geometry at "+station)
+	expect(follows,"Continuous equipment rotation preserves actuator body and all installed geometry at "+station)
 
 func conclude() -> void:
 	for page in selected_pages:expect(page_records.has(page), "Requested page captured: " + page)

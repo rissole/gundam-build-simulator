@@ -182,7 +182,7 @@ foot['milestones']['pitch_secured']=brackets+group
 foot['milestones']['complete']=list(parent)
 base=json.loads((ASSETS/'heel-pads.json').read_text())
 base['parts']+=instances
-base['builds'].append(dict(id='pitch',definition='pitch_actuator',label='Pitch actuator',base=uid('FA-513'),home=[-6.4,0.235,0.4]))
+base['builds'].append(dict(id='pitch',definition='pitch_actuator',label='Pitch actuator',base=uid('FA-513'),home=[-5.45,0.86177,0.0],home_rotation_degrees=[0,0,90]))
 base['mounts'].append(dict(id='pitch',source=uid('FA-510'),label='Pitch actuator'))
 base['definitions']='res://assets/pitch-actuator-definitions.json'
 base['context_storage_families']=['FA-400','FA-401','FA-402','FA-403','FA-404','FA-405']

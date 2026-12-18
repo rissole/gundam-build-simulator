@@ -1,0 +1,385 @@
+extends "res://tests/kit/harness.gd"
+## Build only the hall and loose builds. No hangar, other equipment or stage replay.
+const Layout = preload("res://scripts/hangar_layout.gd")
+const Mirror = preload("res://scripts/mirrored_sources.gd")
+const WIDTHS = {"foot":2.8,"hip_legs":3.0,"torso":2.0,"arms":3.0,"head":3.0}
+const PREFIX = {"FA":"foot","PV":"hip_legs","LG":"hip_legs","CH":"torso","BP":"torso","SH":"arms","PD":"arms","HD":"head"}
+
+class Fixture extends "res://scripts/workshop.gd":
+	func _ready() -> void:pass
+	func interactable_assembly(owner: String) -> bool:
+		return builds.has(owner) and super.interactable_assembly(owner)
+
+class Prompt extends CanvasLayer:
+	var key := ""
+	var action := ""
+	var quiet_errors := false
+	func present_target(_text,offered="",label="",_point=null,_valid=false):
+		key = offered
+		action = label
+	func handle_manual_browser_input(_event):return false
+	func toast(_message,_ok=false):pass
+	func refresh():pass
+
+var game: Fixture
+var layout: Dictionary
+var hall: Dictionary
+var stands: Node
+
+func _initialize() -> void:run.call_deferred()
+
+func setup() -> void:
+	layout = Layout.layout()
+	hall = layout.workshop.parts_hall
+	var data = preload("res://tests/kit/model_workshop.gd").new()
+	expect(data.setup().is_empty(),"Production stock configures")
+	Staging.prepare(data)
+	game = Fixture.new()
+	game.automated_test = true
+	root.add_child(game)
+	game.set_process(false)
+	game.set_physics_process(false)
+	game.model = data.model
+	game.config = data.loaded.scenario
+	game.leg_content = data.leg_content
+	game.runtime = AssemblyRuntime.new(game.model,game.source)
+	data.free()
+	game.components = preload("res://scripts/component_interaction.gd").new(game)
+	game.add_child(game.components)
+	game.components.setup()
+	game.player_controller.make()
+	game.world._make_preparation_area()
+	game.leg_content.equipment = {}
+	game.equipment_factory.build(["work_stands"])
+	stands = game.equipment.get_equipment("work_stands")
+	game.hud = Prompt.new()
+	game.add_child(game.hud)
+	game._make_ghost()
+	game.journey = preload("res://scripts/stock_policy.gd").new(game)
+	# Retain just mesh resources and source transforms from the imported foot.
+	var imported = load("res://assets/foot-fa01.glb").instantiate()
+	for node in imported.get_children():
+		if not node is MeshInstance3D:continue
+		var fields = node.name.split("__")
+		game.source[fields[0]+"__"+fields[1]] = {"mesh":node.mesh,"transform":node.transform,"family":fields[0]}
+	imported.free()
+	for item in game.model.items.values():
+		if item.location!="bin" or game.type_sources.has(item.kind):continue
+		game.type_sources[item.kind] = item.source_id
+		if game.model.definitions.parts[item.kind].carry_class=="pocket":continue
+		var uid: String = game.leg_content.mirror_sources.get(item.source_id,item.source_id)
+		if not game.source.has(uid):
+			LegSourceGeometry.add_sources(game.source,{"sources":{uid:game.leg_content.sources[uid]}})
+		if uid!=item.source_id:Mirror.ensure(game.source,item.source_id,uid)
+	for start in hall.starts:
+		var id: String = start.build
+		game.builds[id] = game.config.builds.filter(func(b):return b.id==id).front()
+		game.components.make_build(id)
+	for id in game.model.assemblies:
+		if game.builds.has(id):continue
+		var frame := Node3D.new()
+		game.add_child(frame)
+		game.runtime.register_node(id,frame)
+	game.storage = preload("res://scripts/part_storage.gd").new(game)
+	game.add_child(game.storage)
+	game.storage.setup()
+	game.model.changed.connect(game.storage.refresh)
+	game.started = true
+	game.paused = false
+
+func section_of(family: String) -> String:
+	if family in ["W-12","W-24","H-12030","H-12050"]:return "fasteners"
+	if family in ["H-12040","H-24070","H-24120"]:return "foot"
+	if family in ["H-36090","W-36"]:return "hip_legs"
+	return PREFIX.get(family.get_slice("-",0),"")
+
+func stock() -> void:
+	var bins := {}
+	var errors := []
+	var scaled := []
+	for node in game.storage.find_children("*","StaticBody3D",true,false):
+		if not node.has_meta("bin_kind"):continue
+		var kind: String = node.get_meta("bin_kind")
+		var part: Dictionary = game.model.definitions.parts[kind]
+		var section := section_of(part.family)
+		var drawer: bool = part.carry_class=="pocket"
+		if bins.has(kind) or game.bins.get(kind)!=node or node.get_meta("section")!=section or section.is_empty():errors.append(kind)
+		if node.get_meta("drawer")!=drawer or node.has_node("ShelfPart")==drawer or not node.has_meta("cabinet"):errors.append(kind)
+		if node.get_node("PartID").text!=part.family or game.bin_labels[kind].text!="%d available"%game.model.count_at(kind,"bin"):errors.append(kind)
+		var aim: Vector3 = node.global_transform*Vector3(0,.13,.27)
+		if section=="fasteners":
+			if not node.global_basis.z.is_equal_approx(Vector3.BACK) or absf(aim.z+3.73)>.001:errors.append(kind)
+		else:
+			var aisle: Dictionary = hall.sections.filter(func(a):return a.id==section).front()
+			var inside: Vector3 = aim+node.global_basis.z*.1
+			if inside.x<aisle.x0 or inside.x>aisle.x1 or inside.z<aisle.z0 or inside.z>aisle.z1:errors.append(kind)
+		if not drawer:
+			var prop: MeshInstance3D = node.get_node("ShelfPart")
+			if not prop.global_basis.get_scale().is_equal_approx(Vector3.ONE):scaled.append(part.family)
+			if prop.mesh!=game.source[game.type_sources[kind]].mesh:errors.append(kind)
+			var bounds := prop.transform*prop.mesh.get_aabb()
+			if bounds.position.z<-.271 or bounds.end.z>.271:errors.append(kind)
+		bins[kind] = true
+	expect(scaled.is_empty(),"Every shelf and bay displays its full-size source mesh. Scaled parts "+str(scaled))
+	expect(bins.size()==83 and bins.size()==game.type_sources.size() and game.type_sources.keys().all(func(k):return bins.has(k)),"All stocked kinds have one physical location")
+	expect(errors.is_empty(),"Family, facing, section, label, count and drawer/shelf contract: "+str(errors))
+
+func panel_racks() -> void:
+	var locations := {
+		"PD-100-A":Vector3(3.8,.35,-4.85), "PD-100-B":Vector3(3.8,.35,-6.45),
+		"HD-110":Vector3(4.4,.35,-4.85), "HD-100":Vector3(4.4,.35,-6.45),
+		"HD-120":Vector3(8,.35,-4.85),
+	}
+	expect(game.storage.find_children("PanelRail","MeshInstance3D",true,false).size()==3,"Three single-panel racks")
+	for family in locations:
+		var bin: Node3D = game.bins[game.storage.by_family[family]]
+		var rail: MeshInstance3D = bin.get_node_or_null("PanelRail")
+		var panel: bool = family in ["PD-100-A","HD-110","HD-100"]
+		expect(bin.global_position.is_equal_approx(locations[family]) and is_instance_valid(rail)==panel,family+" has the assigned low deck and aisle position")
+		if not panel or not rail:continue
+		var prop: MeshInstance3D = bin.get_node("ShelfPart")
+		var bounds := prop.transform*prop.mesh.get_aabb()
+		var lean := rad_to_deg(acos(clampf(prop.basis.y.y,-1,1)))
+		var rear := prop.mesh.get_aabb().end.z
+		var support := (prop.transform.affine_inverse()*rail.transform)*rail.mesh.get_aabb()
+		var bottom := INF
+		for vertex in prop.mesh.get_faces():
+			bottom = minf(bottom,(prop.transform*vertex).y)
+		var mid_deck := bin.get_parent().get_children().any(func(node):return node is MeshInstance3D and absf(node.position.y-1.15)<.05)
+		expect(is_zero_approx(bottom) and not mid_deck and is_equal_approx(support.size.x,1.595) and is_equal_approx(support.position.z,rear),family+" rests against a rail with no mid deck")
+		expect(lean>=8 and lean<=10 and prop.basis.y.z<0 and -prop.basis.z.z>.98 and
+			bounds.size.x<1.595 and bin.position.y+bounds.end.y<2.1,
+			"%s faces the aisle at %.1f degrees with top at %.3f m"%[family,lean,bin.position.y+bounds.end.y])
+
+func distance_to_box(point: Vector3, box: AABB) -> float:
+	return point.distance_to(point.clamp(box.position,box.end))
+
+func geometry() -> void:
+	var errors := []
+	var obstacles: Array[AABB] = []
+	for parent in [game.storage,game.get_node("bench_1"),game.get_node("bench_2"),stands]:
+		for node in parent.find_children("*","Node3D",true,false):
+			var bounds: AABB
+			if node is MeshInstance3D:bounds = node.mesh.get_aabb()
+			elif node is CollisionShape3D:bounds = node.shape.get_debug_mesh().get_aabb()
+			else:continue
+			var box: AABB = node.global_transform*bounds
+			if box.end.y>3.2001:errors.append(node.get_path())
+			for station in game.stations.values():
+				if distance_to_box(station.global_position,box)<.54999:errors.append(node.get_path())
+			obstacles.append(box)
+	expect(errors.is_empty(),"All hall meshes and solids respect 3.2 m height and stand spheres: "+str(errors))
+	for aisle in hall.sections:
+		var region := AABB(Vector3(aisle.x0,.02,aisle.z0),Vector3(aisle.x1-aisle.x0,2.36,aisle.z1-aisle.z0)).grow(-.0001)
+		expect(aisle.x1-aisle.x0>=WIDTHS[aisle.id]-.0001 and not obstacles.any(func(box):return box.intersects(region)),aisle.title+" has its full clear width")
+	for id in ["left_pauldron","right_pauldron"]:
+		var task: Dictionary = layout.crane.tasks[id]
+		var at := Vector3(-.2 if id=="left_pauldron" else 4.2,1.45,0)
+		var record: Dictionary = game.config.parents.filter(func(p):return p.id==id).front()
+		var correct := AssemblyRuntime.vec(record.home).is_equal_approx(at) and AssemblyRuntime.vec(task.source_pose.position).is_equal_approx(at)
+		var supports := 0
+		for solid in layout.workshop.solids:
+			if not solid.id.begins_with(id+"_store_"):continue
+			supports += 1
+			correct = correct and is_equal_approx(solid.position[0],at.x+(-.575 if id=="left_pauldron" else .575)) and is_equal_approx(absf(solid.position[2]),.43)
+		expect(correct and supports==4 and AssemblyRuntime.vec(task.route_positions[0]).is_equal_approx(at) and AssemblyRuntime.vec(task.route_positions[1]).is_equal_approx(Vector3(at.x,18.7,0)),id+" home, posts, saddles, source and lift agree")
+		# Conservative swept boxes include the two spreader ends and cables.
+		var clear := true
+		for i in task.route_positions.size()-1:
+			var a := AssemblyRuntime.vec(task.route_positions[i])
+			var sweep := AABB(a,Vector3.ZERO).expand(AssemblyRuntime.vec(task.route_positions[i+1])).grow(task.sweep_radius)
+			if obstacles.any(func(box):return box.intersects(sweep)):clear = false
+		expect(clear and is_equal_approx(task.sweep_radius,1.2),id+" route clears hall and benches")
+
+func builds() -> void:
+	var homes := {"pad_1":Vector2(-10.1,.1),"pad_2":Vector2(-6.5,.1),"pitch":Vector2(-5.45,0)}
+	expect(hall.starts.size()==3,"Both heel pads and the pitch motor start on benches")
+	for start in hall.starts:
+		var bench: Dictionary = hall.benches[0 if start.build=="pad_1" else 1]
+		var body: WorkshopPart = game.bodies[start.build]
+		var root_mesh: MeshInstance3D = body.get_child(0)
+		var visual := root_mesh.global_transform*root_mesh.mesh.get_aabb()
+		var box := visual.merge(body.global_transform*SolidHandling.bounds(body))
+		var center := Vector2(root_mesh.global_position.x,root_mesh.global_position.z)
+		expect(Vector2(start.x,start.z).is_equal_approx(homes[start.build]) and center.distance_to(homes[start.build])<.005 and
+			absf(visual.position.y-bench.top)<.005 and box.position.x>bench.x0 and box.end.x<bench.x1 and
+			box.position.z>bench.z0 and box.end.z<bench.z1,start.build+" rests wholly on the correct worktop")
+		var clear := true
+		for parent in [stands,game.get_node(bench.id)]:
+			for node in parent.find_children("*","CollisionShape3D",true,false):
+				var obstacle: AABB = node.global_transform*node.shape.get_debug_mesh().get_aabb()
+				if obstacle.end.y>bench.top+.001 and box.intersects(obstacle):clear = false
+		var nearest := INF
+		var puck_gap := INF
+		for id in game.stations:
+			nearest = minf(nearest,distance_to_box(game.stations[id].global_position,box))
+			puck_gap = minf(puck_gap,distance_to_box(stands.stands[id].puck.global_position,box)-.2)
+		expect(clear and puck_gap>0 and nearest>.55,
+			"%s clears the pods and upstand, %.3f m from nearest puck and %.3f m from station centre"%[start.build,puck_gap,nearest])
+		var radius := 0.0
+		var recipe := game.runtime.definition(start.build)
+		for sid in recipe.slots:
+			var mesh: Mesh = game.source[recipe.slots[sid].pose_source].mesh
+			var pose := game.runtime.local_slot_pose(start.build,sid)
+			for surface in mesh.get_surface_count():
+				for vertex in mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+					radius = maxf(radius,(pose*vertex).length())
+		expect(radius>0 and radius<=.55,"%s finished mesh radius %.5f m"%[start.build,radius])
+
+func button(pressed: bool, twice := false) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = pressed
+	event.double_click = twice
+	game.handle_desktop_input(event)
+
+func aim(at: Vector3, distance := 1.1) -> void:
+	game.automation.place_player(Vector3(at.x,.01,at.z+distance))
+	game.automation.look_at_point(at)
+	game._update_target()
+
+func collect_from_shelf(family: String, uid: String) -> void:
+	var kind: String = game.storage.by_family[family]
+	var bin: Node3D = game.bins[kind]
+	var point := bin.global_transform*Vector3(0,.13,.27)
+	game.automation.place_player(Vector3(point.x,.01,point.z)+bin.global_basis.z*1.25)
+	game.automation.look_at_point(point)
+	game._update_target()
+	var driver := PlayerDriver.new(game)
+	driver.tap(KEY_E)
+	var part: WorkshopPart = game.components.held_body
+	expect(is_instance_valid(part) and part.uid==uid and not bin.get_node("ShelfPart").visible,"Collect "+family+" and hide its last copy")
+	if not is_instance_valid(part):return
+	var box := bin.global_transform.affine_inverse()*part.global_transform*SolidHandling.bounds(part)
+	expect(box.position.z>.3,"Carried geometry starts on the aisle side")
+	game.components.drop(true)
+	expect(bin.get_node("ShelfPart").visible and game.bin_labels[kind].text=="1 available","Returning "+family+" refreshes prop and count")
+
+func collect_and_hang() -> void:
+	var drawer: Node3D = game.bins.sleeve
+	var point := drawer.global_transform*Vector3(0,.13,.27)
+	game.automation.place_player(Vector3(point.x+1.25,.01,point.z))
+	game.automation.look_at_point(point)
+	game._update_target()
+	var driver := PlayerDriver.new(game)
+	driver.tap(KEY_E)
+	expect(game.selected_kind=="sleeve" and game.bin_labels.sleeve.text=="0 available","Side-facing drawer stocks a pocket and refreshes the count")
+	aim(game.bodies.pad_1.global_position,1.5)
+	driver.tap(KEY_E)
+	expect(game.held_build()=="pad_1","Desktop pickup selects the loose pad")
+	var station: Node3D = game.stations.prep
+	aim(station.global_position,1.5)
+	for i in 10:game.apply_carry_intent(game.bodies.pad_1,1.0/60)
+	game._update_target()
+	button(true)
+	button(false)
+	expect(game.model.assemblies.pad_1.location=="station:prep","Ordinary left click suspends the pad at stand A")
+	var slot := "sleeve_0"
+	aim(game.components.slot_point("pad_1",slot),1.3)
+	button(true)
+	button(false)
+	expect(not game.model.assemblies.pad_1.slots[slot].is_empty(),"Fit a sleeve on the workbench through the preview")
+	var undo: Dictionary = game.model.undo("pad_1")
+	game.components.sync("pad_1")
+	expect(undo.ok and game.model.assemblies.pad_1.slots[slot].is_empty() and game.model.integrity_errors().is_empty(),"Undo restores the sleeve without disturbing the build")
+
+func finished_builds() -> void:
+	for id in ["pad_1","pad_2","pitch"]:
+		if id!="pad_1":game.automation.suspend_at_station(id,"prep2" if id=="pad_2" else "prep3")
+		game.automation.fill(id)
+		var body: WorkshopPart = game.bodies[id]
+		var fits := SolidHandling.fits_station(body,game.stations.prep)
+		expect(game.build_prepared(id) and fits,"%s completed collision sweep radius %.5f m"%[id,body.get_meta("sweep_radius",0.0)])
+
+func recover_motor() -> void:
+	var motor: WorkshopPart = game.bodies.pitch
+	motor.global_transform = Transform3D(Basis.IDENTITY,Vector3.DOWN*4)
+	motor.angular_velocity = Vector3.ONE
+	game.components.place_at_home("pitch")
+	var root_mesh: MeshInstance3D = motor.get_child(0)
+	expect(root_mesh.global_position.distance_to(game.home_position("pitch"))<.005 and
+		absf((root_mesh.global_transform*root_mesh.mesh.get_aabb()).position.y-.8)<.005 and
+		motor.angular_velocity.is_zero_approx(),"Recovered motor returns flat to its workbench")
+
+func controls() -> void:
+	expect(game.stations.keys()==["prep","prep2","prep3","prep4"] and stands.controls().size()==8,"Four independent stands with eight controls")
+	var station: Node3D = game.stations.prep4
+	expect(game.automation.suspend_at_station("pad_1","prep4").is_empty(),"A pad fits the fourth stand")
+	var input := InputEventMouseMotion.new()
+	var quarter_turn := Basis(Vector3.UP,PI/2)
+	var tipped := Basis(Vector3.RIGHT,-.36)
+	for axis in ["turn","tilt"]:
+		var entry: Dictionary = stands.controls().filter(func(c):return c.action==axis+":prep4").front()
+		aim(entry.point,3.0)
+		button(true)
+		expect(not game.desktop_input.dragging(),"No remote drag")
+		aim(entry.point)
+		expect(game.target.get("action")==entry.action and game.hud.key=="Drag" and game.hud.action==axis.capitalize(),"Aim offers Drag "+axis)
+		var aim_basis: Basis = game.camera.global_basis
+		var yaw: float = game.player.rotation.y
+		button(true)
+		input.relative = Vector2.ZERO
+		game.handle_desktop_input(input)
+		game.desktop_input.physics(.25)
+		expect(game.camera.global_basis.is_equal_approx(aim_basis),"Holding "+axis+" without moving leaves aim unchanged")
+		# Track the face nearest the player before each drag, including after a quarter turn.
+		var near_face := station.basis.inverse()*Vector3.BACK
+		input.relative = Vector2(PI/4/.006,0) if axis=="turn" else Vector2(0,-30)
+		game.handle_desktop_input(input)
+		var moved := station.basis*near_face
+		expect(moved.x>0 if axis=="turn" else moved.y>0,axis+" moves the near face in the drag direction")
+		expect(game.desktop_input.dragging() and is_equal_approx(game.player.rotation.y,yaw),"Drag captures mouse look")
+		game.scripted_controls[KEY_W] = true
+		game.desktop_input.physics(.1)
+		game.player_controller.physics(.016)
+		game.scripted_controls.clear()
+		var focus: Vector3 = game.camera.global_position.direction_to(station.global_position)
+		expect(game.player.velocity.z==0 and not is_equal_approx(game.player.rotation.y,yaw) and
+			(-game.camera.global_basis.z).dot(focus)<.99999,"Walking stays frozen halfway through camera easing")
+		game.desktop_input.physics(.1)
+		expect((-game.camera.global_basis.z).dot(game.camera.global_position.direction_to(station.global_position))>.99999,"Camera focuses on the work after 0.2 s")
+		game.handle_desktop_input(input)
+		var stand: Dictionary = stands.stands.prep4
+		var tilt := tipped if axis=="tilt" else Basis.IDENTITY
+		var wheel_basis := tilt*Basis(Vector3.BACK,PI/2)
+		expect(stand.puck.basis.is_equal_approx(quarter_turn) and stand.dial.basis.is_equal_approx(quarter_turn) and stand.wheel.basis.is_equal_approx(wheel_basis),"Puck stays flat and controls follow their axes")
+		var pad: WorkshopPart = game.bodies.pad_1
+		pad.force_update_transform()
+		var physical: Transform3D = PhysicsServer3D.body_get_state(pad.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM)
+		expect(physical.is_equal_approx(station.global_transform) and pad.get_child(0).global_transform.is_equal_approx(physical),"Pad mesh and physics follow before the next tick")
+		button(false)
+		expect(not game.desktop_input.dragging() and game.bodies.pad_1.global_transform.is_equal_approx(station.global_transform),"Release leaves suspended work at the new pose")
+		var pose := tilt*quarter_turn*game.PREP_BASIS
+		expect(station.basis.is_equal_approx(pose) and game.stations.prep2.basis.is_equal_approx(game.PREP_BASIS),"Only "+axis+" changes, on stand D")
+	for axis in ["turn","tilt"]:
+		aim(stands.stands.prep4["dial" if axis=="turn" else "wheel"].global_position)
+		var before: Basis = game.camera.global_basis
+		button(true)
+		game.desktop_input.physics(.08)
+		expect(game.camera.global_basis.is_equal_approx(before),"First click on "+axis+" holds aim")
+		button(false)
+		game._update_target()
+		button(true,true)
+		button(false)
+		expect(game.camera.global_basis.is_equal_approx(before),"Double-click on "+axis+" leaves aim unchanged")
+		var expected := tipped*game.PREP_BASIS if axis=="turn" else game.PREP_BASIS
+		expect(station.basis.is_equal_approx(expected),"Double-click resets only "+axis)
+	expect(stands.capture().is_empty(),"Stand orientation stays out of saves")
+
+func run() -> void:
+	setup()
+	stock()
+	panel_racks()
+	geometry()
+	await frames(4)
+	builds()
+	recover_motor()
+	collect_from_shelf("FA-510","FA-510__001")
+	collect_from_shelf("HD-110","HD-MASK__001")
+	collect_and_hang()
+	finished_builds()
+	controls()
+	var passed := checks.all(func(c):return c.passed)
+	print("PARTS_HALL ","PASS " if passed else "FAIL ",checks.size()," checks")
+	game.free()
+	quit(0 if passed else 1)

@@ -27,9 +27,7 @@ Sound and console screens remain deferred.
 base foot build: **two heel pads and the 91-piece pitch actuator**, secured to the
 left foot. That is **135 playable physical identities** from the preserved
 745-piece source inventory. The foot rests in a turning fixture in the hangar's
-foot bay, standing in for the left foot's store. The preparation stations,
-heel-pad table and the foot's own wall cabinets share the hangar's parts and
-preparation zone. Once the upright foot is complete, the build continues in the
+foot bay, standing in for the left foot's store. Two workbenches with four magnetic stands face the five aisles of the parts hall. Once the upright foot is complete, the build continues in the
 same session: hip assembly → both legs → chest → core → backpack → both arms →
 pauldrons → head → crown. The right foot stays supplied complete.
 
@@ -37,7 +35,7 @@ Read the [current workshop state](../../design/game/workshop-state.md)
 before continuing development. The workshop awaits playtest with the
 [checklist](../../design/game/robot-workshop-playtest-checklist.md).
 
-The FA-513 motor starts on the floor beside preparation C. Pick it up with E, then click the empty station to suspend it. Build the exposed drive first; page 7 fits the FA-510 housing, followed by exterior fittings and cap closure. Its 14-page manual ends with the eyes and installation handoff. The foot manual owns both clevises and the two retained eye-pin connections.
+The FA-513 motor starts on Workbench 2. Pick it up with E, then click the preview above any free stand. Build the exposed drive first; page 7 fits the FA-510 housing, followed by exterior fittings and cap closure. Its 14-page manual ends with the eyes and installation handoff. The foot manual owns both clevises and the two retained eye-pin connections.
 
 ## Equipment controls
 
@@ -191,24 +189,24 @@ off **Suggested only**.
 
 ## Collecting and building
 
-1. Walk to the **wall cabinets**. Small parts have closed drawers with a **part ID, image, name and stock count**. Larger components remain visible on shelves. Storage has two rows, with the upper row at chest height.
+1. Follow the numbered aisles from **Foot** through **Hip & legs**, **Torso**, **Arms** and **Head**. Each drawer and shelf shows its part ID, image, name and count. The **Fasteners** cabinet between aisles 1 and 2 holds W-12, W-24, H-12030 and H-12050.
 2. Press **E** on a drawer to fill a pocket with up to **20 copies** from the available stock. A matching pocket is topped up; otherwise an empty pocket is used and selected. When all ten pockets are occupied, E replaces the selected stack and returns the displaced pieces to their drawer. An empty drawer never evicts stock.
 3. The **ten persistent pockets** are hotkeyed to **1 2 3 4 5 6 7 8 9 0**. Their images, IDs and quantities show what you actually have. Switching manuals or pages never changes the bar. There is no shared item-count limit.
 4. **B clears the selected pocket anywhere**, returning the whole stack to its drawer. Small parts never become loose world objects. **Q** sets down a carried shelf component or assembly. Hands operate separately from the hotbar; no numbered key is reserved for hands.
 5. The top-right **current step** panel shows the chapter, step, a one-sentence goal and a checklist that ticks itself from the build and the machines, with counts such as 1/2 and a note for the current item. **Tab** hides or shows the panel. **M** opens the **manual**: chapters with each step marked Done, In progress, Ready to start or Locked. Select a step to read its objectives; **Enter** tracks it. M or Escape returns to play. **Page Up / Page Down** scroll pages that still use prose. Objectives use the same part IDs as the drawers and shelves.
-6. Carry either FA-302 heel pad with E and click an empty preparation station. Stock FA-305, W-24 and H-24120 in separate pockets. Fit four FA-305 sleeves, seat the pad at either heel position, then fit W-24 before H-24120 at each connection.
-7. Pick up FA-513 from the floor beside preparation C and suspend it there to start the FA-500-P pitch build. Assemble the exposed drive using the fixture for support. Fit FA-510 after the rod, fasten the motor through the open rear and the retainer from outside, then add the guide, sensors, seals and caps. The foot manual then covers both FA-220 clevises, seating FA-500-P, and retaining both ends with FA-221, FA-222, W-12 and H-12030.
-8. Use **E on the foot bay controls** to select **Upright**, **Sole left** or **Sole right**. The mechanical cradle turns the supported foot gradually. Walk around it and use the ramp/platform to reach the exposed connections. R rotates the small preparation fixtures; the foot uses its equipment controls.
+6. Pick up the FA-302 heel pad between the stands on either workbench with E and click the preview above any free workbench stand. Stock FA-305, W-24 and H-24120 in separate pockets. Fit four FA-305 sleeves, seat the pad at either heel position, then fit W-24 before H-24120 at each connection.
+7. Pick up FA-513 from the east end of Workbench 2 and suspend it on any free stand to start the FA-500-P pitch build. Assemble the exposed drive using the fixture for support. Fit FA-510 after the rod, fasten the motor through the open rear and the retainer from outside, then add the guide, sensors, seals and caps. The foot manual then covers both FA-220 clevises, seating FA-500-P, and retaining both ends with FA-221, FA-222, W-12 and H-12030.
+8. Use **E on the foot bay controls** to select **Upright**, **Sole left** or **Sole right**. The mechanical cradle turns the supported foot gradually. Walk around it and use the ramp/platform to reach the exposed connections.
 9. After securing both pads and the pitch actuator, choose **Upright**. The crane collects the finished foot from the fixture for the leg build. Clear people and loose components from equipment paths; an obstruction stops the equipment until the path is clear. Opening the pause menu also pauses equipment movement.
 
 ## Assembly and undo
 
 **Undo follows the selected manual.** Mounted children must be detached through
 the parent history before editing their internals. A detached child returns
-intact to a free preparation station. Small undone parts return to their matching
+intact to a free workbench stand. Small undone parts return to their matching
 or an empty pocket; if neither has space, they return to their drawer. Undo never
-replaces another stack. Larger components normally appear on the output tray;
-slots authored to return to hands, such as the hip retaining halves, return the
+replaces another stack. Larger components normally drop in front of their shelf.
+Slots authored to return to hands, such as the hip retaining halves, return the
 unfastened component to your hands.
 
 **Placement follows physical compatibility and access.** Any compatible ready
@@ -283,8 +281,8 @@ Backpack hinge access remains an open design challenge.
 | Left click | Attach the selected small part, or place the carried component/assembly |
 | Q | While clipped on a floor, unclip; hanging with full hands, drop; otherwise set down the carried component or assembly |
 | B | Clear the selected pocket anywhere; its stack returns to storage |
-| Hold R + move mouse | Rotate the preparation station you are looking at |
-| Double-tap R | Restore that preparation station's working orientation (F remains an alternate binding) |
+| Left-drag a stand control | Drag TURN sideways or TILT up and down. The view centres on the work and walking pauses until release. |
+| Double-click TURN or TILT | Reset just that axis |
 | Mouse wheel | Inspect zoom |
 | Tab | Show/hide the current step panel |
 | M | Open/close the manual; Escape also closes it. ↑/↓ select a step, Enter tracks it |
@@ -297,15 +295,15 @@ Each of the ten pockets holds one small-part type, with up to 20 copies per stac
 ## Implemented behavior
 
 - Metre-scale source geometry: the preserved 745-mesh foot, with 135 active identities in the foot build, plus procedural leg, hip assembly, torso, arm and head blockouts.
-- One final-assembly hangar hosts the whole build: parts and preparation zone, foot bay, gantry, indexed leg holder, personnel lifts with shelves, mobile platform, service crane and module fixtures. Equipment preserves real support ownership while players fit reachable hardware.
+- One final-assembly hangar hosts the whole build: parts hall and workbenches, foot bay, gantry, indexed leg holder, personnel lifts with shelves, mobile platform, service crane and module fixtures. Equipment preserves real support ownership while players fit reachable hardware.
 - Firm two-handed carrying. A collision-aware kinematic grip follows the camera without a spring or angular momentum. Translation is swept against scenery and turning checks intermediate orientations. Dropping restores normal rigid-body physics. Placement still checks the swept approach and destination against scenery and loose obstacles.
-- Small preparation stations retain free rotation and double-tap R to reset. The foot uses a mechanically supported cradle with controlled work positions and an access platform/ramp; the crane collects it from the fixture. Equipment movement preserves mounted child poses and physical identities; parent construction and undo wait until it is stationary in the assembly bay.
+- Each workbench stand turns and tilts independently. Its orientation resets on reload. The foot uses a mechanically supported cradle with controlled work positions and an access platform/ramp; the crane collects it from the fixture. Equipment movement preserves mounted child poses and physical identities; parent construction and undo wait until it is stationary in the assembly bay.
 - Reachable pickup and collection targets under the crosshair get a thin contour; fixed equipment keeps its Operate prompt without a contour. Up to four recently focused objects reuse hidden contours, which inherit their source meshes' motion and visibility. Geometry, material and assembly changes invalidate the relevant cache; stable focus avoids hierarchy scans and renderer transform updates. Compact world prompts follow the object and use keyboard keycaps; obstacles hide both. With no part selected, unfinished builds keep one whole-assembly pickup prompt. With a selected part, nearby connections take priority; E still picks up their containing assembly. Aiming at the whole in-progress workpiece uses its cached bounds to reveal a compatible, ready destination in yellow within 6 m. The prompt asks you to move closer or aim at the highlighted connection; precise, reachable aim turns it green. Yellow guidance alone never permits attachment. Scenery, missing prerequisites and moving equipment suppress distant guidance. A valid green attachment preview stands on its own, while blocked or incompatible actions retain explanatory feedback. Placement never outlines the entire receiving assembly. Prompt and preview share one approach check per update; actual clicks recheck collision, and settled carried parts skip redundant rotation sweeps.
 - Translucent in-game manual, notification and inventory panels; opaque pause/help and manual-browser windows with the workshop visible around them. The compact ten-pocket bar uses square cards with readable IDs, functional variants and counts. Hand and two-hand components are centered by their geometry, with size-aware forward clearance and solid collision.
 - Hold-to-crouch movement with a lower camera/collision capsule and an overhead clearance check before standing.
 - Ten persistent pockets with baked part images, IDs and per-stack counts. The separate hands summary appears only while carrying and replaces pickup popups; selected pocket information stays in the action bar. The grouped Escape menu offers keyboard focus, resume, confirmed restart and quit.
 - Non-exclusive fullscreen at launch, with the HUD scaled to the display.
-- Finite labelled drawers for small parts, open shelves for larger components, a preparation tray, and part-ID tooltips. Small stock has no loose 3D meshes or physics bodies; installed parts and attachment previews still use their source geometry.
+- Finite labelled drawers for small parts, open shelves for larger components, and part-ID tooltips. Small stock has no loose 3D meshes or physics bodies; installed parts and attachment previews still use their source geometry.
 - Interchangeable matching hardware. The chosen socket supplies the destination, while the installed object retains its physical identity.
 - Preview and installed rendering use the receiving slot's source mesh and pose together. Some source fasteners bake their orientation into their vertices, so reusing another instance's mesh with only a new node transform gives an incorrect fit. The consumed physical identity remains in the assembly model and visual metadata.
 - Suspended and mounted assemblies use static freeze mode to follow their parent through continuous rotation. Pickup restores the collision-aware carrying mode; dropping restores dynamic physics.
@@ -362,7 +360,8 @@ and inspection of the affected scope.
 
 - [Manual page audit](tests/pockets_workshop_test.gd): runtime page views across the heel-pad and pitch builds, covering step-only lists, quantities, prepared assemblies, instruction references, unique installation coverage and available stock. Overview/readiness pages have no component shopping list.
 - [Pocket model audit](tests/pockets_model_test.gd): ten stacks of 20, top-up, full-bar replacement, clearing, empty-drawer atomicity, undo overflow and exact physical identities.
-- [Pocket workshop audit](tests/pockets_workshop_test.gd): all ten number keys, immediate hotbar counts, manual independence, drawer/shelf images and IDs, two storage rows, clearing away from storage, separate carrying, scrolling and layout. Hotbar/catalogue images use no live 3D viewports.
+- [Parts hall](tests/parts_hall_test.gd) checks family assignments, clearances, shelf pickup, workbench controls and pauldron routes in isolation.
+- [Pocket workshop audit](tests/pockets_workshop_test.gd): all ten number keys, immediate hotbar counts, manual independence, drawer/shelf images and IDs, three drawer heights, clearing away from storage, separate carrying, scrolling and layout. Hotbar/catalogue images use no live 3D viewports.
 
 - [Pitch model audit](tests/pitch_model_test.gd): inventory counts, manual construction order, cap dependencies, carrying exclusivity, long-part recovery, and combined 135-piece completion.
 - [Part compatibility audit](tests/part_variants_test.gd): pooled stock, both copies at opposite compatible endpoints, exact identity on undo/reinstall, incompatible variants at ready connections, and actual imported geometry equivalence.
@@ -488,7 +487,7 @@ The room and new structural parts are functional blockouts. Layout, lighting, ca
 - [supported_fixture.gd](scripts/supported_fixture.gd): foot support, guided working poses, platform, rail transfer and movement clearance.
 - [hangar_layout.gd](scripts/hangar_layout.gd), [indexed_leg_rail.gd](scripts/indexed_leg_rail.gd), [service_crane.gd](scripts/service_crane.gd), [lift_shelf.gd](scripts/lift_shelf.gd) and [work_access_lift.gd](scripts/work_access_lift.gd): hangar layout and its leg holder, crane, shelves and lifts.
 - [leg_source_geometry.gd](scripts/leg_source_geometry.gd): separate procedural source meshes for the leg and hip assembly, including real bores, bearing seats and split retaining rings.
-- [part_storage.gd](scripts/part_storage.gd): low cabinets, shelves, cached catalogue images and stock labels. Images are generated from the source GLB by `python3 game/workshop/tools/render_part_images.py` (Pillow required only for regeneration).
+- [part_storage.gd](scripts/part_storage.gd): parts hall shelving, cached catalogue images and stock labels. Images are generated from the source GLB by `python3 game/workshop/tools/render_part_images.py` (Pillow required only for regeneration).
 - [build_stages.gd](scripts/build_stages.gd): the `--stage` flag, boundary checks and scripted progression; stage data from [build-stages.json](assets/build-stages.json).
 - [stage_picker.gd](scripts/stage_picker.gd) and [stage_diagram.gd](scripts/stage_diagram.gd): the launch / Reset to stage picker and its robot preview diagram.
 - [workshop.gd](scripts/workshop.gd), [player_controller.gd](scripts/player_controller.gd), [desktop_input.gd](scripts/desktop_input.gd), [targeting.gd](scripts/targeting.gd), [workshop_world.gd](scripts/workshop_world.gd) and [primitives.gd](scripts/primitives.gd): bootstrap, movement, modal input, targeting, layout construction and shared material palette.

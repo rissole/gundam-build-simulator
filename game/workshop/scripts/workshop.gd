@@ -22,9 +22,8 @@ const SNAP_DISTANT_COLOR = Color(1.0,0.78,0.12,0.55)
 const WORLD_MASK = PhysicsLayers.WORLD_MASK
 const JUMP_SPEED = 5.2
 const LEG_CONTENT = "res://assets/leg-prototype-content.json"
-const INTRO = "Build the left foot first: prepare both heel pads and the pitch actuator at the preparation stations, then secure them to the foot on the foot rig in the Foot Bay. Next deliver the prepared hip assembly from the Heavy Module Bay to the gantry, crane the finished foot to dispatch and build each structural leg on the leg rig, then the torso, arms and head. Manuals describe each connection; shared equipment carries every large load."
-## Between the preparation stations and the foot bay, facing the stock wall.
-const SPAWN = [-2.6,.03,4.2,PI/2]
+const INTRO = "Start with the left foot. Find the heel pads and pitch motor on the workbenches. Collect parts in the Foot aisle and shared hardware at Fasteners. Hang each build on any free workbench stand, then fit it to the foot rig in the Foot Bay. Follow the manual through the hip assembly, legs, torso, arms and head."
+const SPAWN = [-6.0,.03,3.4,0.0]
 
 var primitives: RefCounted
 var targeting: RefCounted
@@ -78,8 +77,6 @@ var scripted_controls: Dictionary = {}
 var config: Dictionary
 var source: Dictionary = {}
 var active_ids: Array[String] = []
-## Part kinds of the foot build itself, before any milestone content is added.
-var foot_kinds: Dictionary = {}
 var part_defs: Dictionary = {}
 var type_sources: Dictionary = {}
 var ghost: MeshInstance3D
@@ -89,7 +86,6 @@ var manual_control_guidance: Node3D
 var manual_placement_guidance: Node3D
 var interaction_outline: Node3D
 var foot: AnimatableBody3D
-var prep: Node3D
 var loose: Dictionary = {}
 var bins: Dictionary = {}
 var bin_labels: Dictionary = {}
@@ -99,11 +95,6 @@ var player_collision: CollisionShape3D
 var crouched: bool = false
 var jump_requested: bool = false
 var jump_held: bool = false
-var rotate_held: bool = false
-var rotate_dragged: bool = false
-var rotate_press_time: int = 0
-var last_rotate_tap: int = -1000
-var last_rotate_station: String = ""
 var hud: CanvasLayer
 var manual_progress: RefCounted
 var selected_kind: String:
@@ -113,7 +104,6 @@ var selected_kind: String:
 		if index >= 0:model.select_pocket(index)
 var paused: bool = true
 var target: Dictionary = {}
-var rotation_station: String = ""
 var chime: AudioStreamPlayer
 var started: bool = false
 var screenshot_mode: bool = false
@@ -157,7 +147,6 @@ func _load_content() -> void:
 	var loaded = Content.load_workshop()
 	config = loaded.scenario
 	var data: Dictionary = loaded.data
-	foot_kinds = loaded.foot_kinds
 	leg_content = loaded.content
 	components = preload("res://scripts/component_interaction.gd").new(self)
 	add_child(components)
@@ -224,7 +213,6 @@ func _place_player_and_stock() -> void:
 	storage = preload("res://scripts/part_storage.gd").new(self)
 	add_child(storage)
 	storage.setup()
-	journey.position_stock()
 
 func _make_ghost() -> void:
 	ghost_material = primitives.new_material(SNAP_READY_COLOR,0.0)
@@ -309,9 +297,6 @@ func set_paused(value: bool) -> void:
 	if value and is_instance_valid(interaction_outline):interaction_outline.clear()
 	if value and is_instance_valid(manual_control_guidance):manual_control_guidance.clear()
 	if value and is_instance_valid(manual_placement_guidance):manual_placement_guidance.clear()
-	rotate_held = false
-	rotation_station = ""
-	last_rotate_tap = -1000
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value else Input.MOUSE_MODE_CAPTURED
 	if hud:
 		hud.pause_panel.visible = value
@@ -337,12 +322,11 @@ func _physics_process(delta: float) -> void:
 	# A dropped piece cannot disappear permanently under the floor.
 	for uid in loose.keys():
 		if is_instance_valid(loose[uid]) and loose[uid].global_position.y < -3:
-			loose[uid].global_position = Vector3(-0.4,1.2,0.6)
+			_place_at_bin(loose[uid])
 			loose[uid].linear_velocity = Vector3.ZERO
 	for id in bodies:
 		if model.assemblies[id].location == "loose" and bodies[id].global_position.y < -3:
-			bodies[id].global_position = home_position(id)+Vector3.UP*0.06
-			bodies[id].linear_velocity = Vector3.ZERO
+			components.place_at_home(id)
 
 func _process(_delta: float) -> void:
 	if not started:return
@@ -539,12 +523,21 @@ func _spawn_loose(uid: String, at_output: bool = false) -> void:
 		col.transform = entry.transform
 		item.add_child(col)
 		shape_index += 1
+	loose[uid] = item
+	if at_output:
+		_place_at_bin(item)
+		return
 	var desired = camera.global_position-camera.global_basis.z*0.70
 	var query = PhysicsRayQueryParameters3D.create(camera.global_position,desired,WORLD_MASK)
 	query.exclude = [player.get_rid(),item.get_rid()]
 	var hit = get_world_3d().direct_space_state.intersect_ray(query)
-	item.global_position = Vector3(-0.4,1.15,0.6) if at_output else (hit.position+hit.normal*0.09 if not hit.is_empty() else desired)
-	loose[uid] = item
+	item.global_position = hit.position+hit.normal*0.09 if not hit.is_empty() else desired
+
+## Pickup and loose undo output share the aisle side of the item's shelf.
+func _place_at_bin(item: WorkshopPart) -> void:
+	var bounds := SolidHandling.bounds(item)
+	var center := Vector3(0,maxf(.2,bounds.size.y/2),maxf(.65,.33+bounds.size.z/2))
+	item.global_transform = bins[item.kind].global_transform*Transform3D(Basis.IDENTITY,center-bounds.get_center())
 
 func deposit() -> void:
 	var count = model.clear_pocket()
@@ -568,7 +561,7 @@ func undo_build() -> void:
 			if a.location == "station:"+station:occupied = true
 		if not occupied:destination = station;break
 	if model.assemblies.has(owner) and not model.assemblies[owner].history.is_empty() and model.assemblies[owner].history.back().action == "mount" and destination.is_empty():
-		hud.toast("Clear a preparation station before undoing the mount.");return
+		hud.toast("Clear a workbench stand before undoing the mount.");return
 	var result = model.undo(owner,"station:"+destination)
 	if not result.ok:hud.toast(result.error);return
 	if result.step.action == "mount":
@@ -704,8 +697,6 @@ func box(parent: Node3D, pos: Vector3, dimensions: Vector3, mat: Material, solid
 func sign_text(parent: Node3D, text: String, pos: Vector3, font_size: int = 36, color: Color = Color("d5e2df"), pixel_size: float = 0.008) -> Label3D:return primitives.sign_text(parent,text,pos,font_size,color,pixel_size)
 func sign_panel(parent: Node3D, text: String, pos: Vector3, size: Vector2, font_size: int = 64, pixel_size: float = 0.002, rotation_y: float = 0.0) -> Label3D:return primitives.sign_panel(parent,text,pos,size,font_size,pixel_size,rotation_y)
 func handle_desktop_input(event: InputEvent) -> void:desktop_input.handle(event)
-func reset_station(station: String = "") -> void:desktop_input.reset_station(station)
-func _rotate_station(relative: Vector2) -> void:desktop_input.rotate_station(relative)
 func _update_crouch(wants_crouch: bool, delta: float) -> void:player_controller.update_crouch(wants_crouch,delta)
 func _update_target() -> void:targeting.update_target()
 func _update_ghost(access_result: Variant = null) -> void:targeting.update_ghost(access_result)

@@ -53,8 +53,6 @@ static func load_workshop() -> Dictionary:
 	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/pitch-workshop.json"))
 	var data = definition_data()
 	apply_definitions(data,JSON.parse_string(FileAccess.get_file_as_string(config.definitions)))
-	var foot_kinds: Dictionary = {}
-	for part in config.parts:foot_kinds[part.kind] = true
 	var leg_content = JSON.parse_string(FileAccess.get_file_as_string("res://assets/leg-prototype-content.json"))
 	apply_definitions(data,JSON.parse_string(FileAccess.get_file_as_string("res://assets/leg-prototype-definitions.json")))
 	apply_definitions(data,JSON.parse_string(FileAccess.get_file_as_string("res://assets/robot-definitions.json")))
@@ -77,4 +75,4 @@ static func load_workshop() -> Dictionary:
 	for parent in config.parents:
 		if homes.has(parent.id):parent.home = homes[parent.id]
 
-	return {"data":data,"scenario":config,"content":leg_content,"foot_kinds":foot_kinds}
+	return {"data":data,"scenario":config,"content":leg_content}

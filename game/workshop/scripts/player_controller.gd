@@ -52,7 +52,7 @@ func physics(delta: float) -> void:
 	if rope!=null and rope.attached():
 		_rope_physics(rope,delta)
 		return
-	if not game.paused and not game.desktop_input.modal_active():
+	if not game.paused and not game.desktop_input.modal_active() and not game.desktop_input.dragging():
 		update_crouch(movement_pressed(KEY_CTRL),delta)
 		var move = Vector2(float(movement_pressed(KEY_D))-float(movement_pressed(KEY_A)),float(movement_pressed(KEY_S))-float(movement_pressed(KEY_W))).normalized()
 		var direction = game.player.basis*Vector3(move.x,0,move.y)

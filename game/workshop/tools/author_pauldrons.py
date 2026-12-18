@@ -6,14 +6,18 @@ The chest owns the mounting recipe; the prepared arm owns the threaded bosses.
 import math
 
 
+STORES = {"left": (-.2, 0.), "right": (4.2, 0.)}
+
+
 def pose(at):
     return dict(position=list(at), rotation_degrees=[0, 0, 0])
 
 
 def routes(layout):
-    for side, sign, source_x in [("left", -1, -9.0), ("right", 1, -5.0)]:
+    for side, (source_x, source_z) in STORES.items():
+        sign = -1 if side == "left" else 1
         uid = side+"_pauldron"
-        source = [source_x, 1.45, 1.0]
+        source = [source_x, 1.45, source_z]
         seat = [13+sign*2.21, 15.75, 26]
         points = {"pauldron_front": [sign*.14, .63, -.65], "pauldron_rear": [sign*.14, .63, .65]}
         layout["crane"]["tasks"][uid] = dict(title=side.title()+" pauldron", payload="assembly", load_uid=uid,
@@ -23,7 +27,7 @@ def routes(layout):
             magnetic_points=points, handle_points=points,
             spreader_points=[[sign*.14, 0, -.85], [sign*.14, 0, .85]],
             source_pose=pose(source), receiver_pose=pose(seat),
-            route_positions=[source, [source_x, 18.7, 1.0], [source_x, 18.7, 13],
+            route_positions=[source, [source_x, 18.7, source_z], [source_x, 18.7, 13],
                              [seat[0], 18.7, 13], [seat[0], 18.7, 26],
                              [seat[0], 17.35, 26], seat],
             approach=dict(axis=[0, -1, 0], distance=1.60), rig_clearance=1.20,
@@ -34,9 +38,9 @@ def routes(layout):
 
 def stores(data):
     # Bottom-open carriers rest on their outer-wall bottom edge, world Y .75.
-    for side, x in [("left", -9.0), ("right", -5.0)]:
+    for side, (x, center_z) in STORES.items():
         sign = -1 if side == "left" else 1
-        for n, z in enumerate([.57, 1.43]):
+        for n, z in enumerate([center_z-.43, center_z+.43]):
             for name, y, size in [("post", .345, [.18, .69, .26]), ("saddle", .72, [.22, .06, .30])]:
                 data["solids"].append(dict(id=f"{side}_pauldron_store_{name}_{n}", parent="",
                     position=[x+sign*.575, y, z], size=size, material="yellow" if name=="saddle" else "steel", solid=True))

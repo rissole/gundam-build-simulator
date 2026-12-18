@@ -35,17 +35,22 @@ func normalised_model() -> Dictionary:
 		if data.assemblies[id].location == "held":data.assemblies[id].location = "loose"
 	return data
 
+## The model owns stand occupancy. The viewing angles are temporary, so
+## registering the controls need not change the on-disk machine schema.
+func _equipment_snapshot() -> Dictionary:
+	return game.equipment.save_capture(["work_stands"])
+
 func snapshot() -> Dictionary:
 	# Mid-ride, the player goes back to the stop the machine reloads at.
 	var steady: Variant = game.equipment.steady_player
 	var player: Transform3D = steady if steady is Transform3D else game.player.global_transform
 	var rope = game.equipment.get_equipment("rope_access")
 	if rope!=null and rope.attached():player = game.player.global_transform
-	return {"format":FORMAT,"model":normalised_model(),"equipment":game.equipment.save_capture(),
+	return {"format":FORMAT,"model":normalised_model(),"equipment":_equipment_snapshot(),
 		"player":[player.origin.x,player.origin.y,player.origin.z,player.basis.get_euler().y,game.camera.rotation.x]}
 
 func _signature() -> int:
-	return JSON.stringify([normalised_model(),game.equipment.save_capture()]).hash()
+	return JSON.stringify([normalised_model(),_equipment_snapshot()]).hash()
 
 ## Whether the build, pockets or a machine changed since the last save or load.
 func unsaved() -> bool:return enabled() and _signature() != _last
@@ -115,7 +120,7 @@ func _check(data: Variant) -> String:
 	# Saves from before position was kept have no player; they start at the spawn.
 	var player: Variant = data.get("player",[])
 	if not player is Array or not (player.is_empty() or (player.size() == 5 and player.all(func(value):return value is float))):return "player position"
-	var fresh: Dictionary = game.equipment.save_capture()
+	var fresh: Dictionary = _equipment_snapshot()
 	# Saves from before the crane was saved reload it parked, as they did then.
 	if not data.equipment.has("service_crane") and fresh.has("service_crane"):data.equipment.service_crane = fresh.service_crane
 	if data.equipment.size() != fresh.size() or not fresh.keys().all(func(id):return data.equipment.has(id)):return "equipment changed"
@@ -141,16 +146,17 @@ func _rebuild(equipment: Dictionary) -> void:
 		if not a.parent.is_empty():game.runtime.mount(a.parent,a.parent_slot,id)
 		elif a.location.begins_with("station:"):game.suspend_build(id,a.location.trim_prefix("station:"))
 		elif a.location == "loose" and game.bodies.has(id) and game.bodies[id].get_parent() != game:
-			# Only a build that starts mounted needs moving; fresh loose builds stay put.
+			# A supplied build can start mounted. Place it after rebuilding its solids.
 			var body: RigidBody3D = game.bodies[id]
 			body.reparent(game)
-			body.global_transform = Transform3D(Basis.IDENTITY,game.home_position(id)+Vector3.UP*.06)
 			body.freeze = false
 			body.gravity_scale = 1
 	game.equipment.apply_saved(equipment)
 	for id in order:game.components.sync(id)
 	for id in order:
 		if model.assemblies[id].parent.is_empty():game.refresh_assembly_collision(id)
+		if model.assemblies[id].location == "loose" and game.bodies.has(id):
+			game.components.place_at_home(id)
 	# Machines that follow the model resync with their restored state.
 	model.changed.emit()
 

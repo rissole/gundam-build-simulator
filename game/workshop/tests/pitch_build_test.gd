@@ -54,10 +54,25 @@ func matches_source_geometry(visual: MeshInstance3D, expected: Transform3D, sour
 		if (visual.global_transform*actual_vertices[i]).distance_to(expected*source_vertices[i]) > 0.00001:return false
 	return true
 
+func start_axis(axis: String, reset := false) -> void:
+	var controls: Array = game.equipment.get_equipment("work_stands").controls()
+	var entry: Dictionary = controls.filter(func(c):return c.action==axis+":prep3").front()
+	await aim(entry.point,1.1)
+	expect(game.target.get("action")==entry.action,"Aim at "+entry.label)
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = true
+	event.double_click = reset
+	game.handle_desktop_input(event)
+	if reset:click(MOUSE_BUTTON_LEFT,false,false)
+
 func collect_kind(kind: String) -> void:
 	var bin: Node3D = game.bins[kind]
-	await aim(bin.global_position+Vector3(0,0.13,0.27),1.1)
-	key(KEY_E)
+	var point := bin.global_transform*Vector3(0,.13,.27)
+	var feet := point+bin.global_basis.z*1.1
+	feet.y = .025
+	await player_driver().stage_aim("pitch stock "+kind,point,feet)
+	player_driver().tap(KEY_E)
 	# A large component uses the actual grip and must clear its storage cradle.
 	await frames(20)
 
@@ -172,13 +187,13 @@ func run(workshop: Node) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var foot_parts: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/pitch-workshop.json")).parts
 	expect(foot_parts.size()==135 and foot_parts.all(func(record):return game.model.items.has(record.instance_id)) and game.source.size()>=745,"135 active foot identities from the complete 745-piece source")
-	expect(["pad_1","pad_2","pitch"].all(func(id):return game.builds.has(id)) and game.stations.size()==3,"Three independent foot builds and preparation stations")
+	expect(["pad_1","pad_2","pitch"].all(func(id):return game.builds.has(id)) and game.stations.size()==4,"Three independent foot builds and four generic stands")
 	expect(game.model.assemblies.pitch.slots.size()==91,"Actuator definition contains all 91 physical pieces")
 	expect(game.hud.action_slots.size()==10,"All manuals share ten persistent pocket slots")
 	expect(game.model.items["FA-510__001"].location=="bin" and game.bodies.pitch.get_child(0).get_meta("source_uid")=="FA-513__001","Start with the motor while the casing remains on its shelf")
 	# Collect the starting motor and suspend it through normal input.
-	await aim(game.bodies.pitch.global_position)
-	key(KEY_E)
+	await aim(game.bodies.pitch.get_child(0).global_position)
+	player_driver().tap(KEY_E)
 	await frames(40)
 	await aim(game.stations.prep3.global_position)
 	await frames(40)
@@ -223,11 +238,14 @@ func run(workshop: Node) -> void:
 			expect(housing_is_opaque(),"Housing retains its opaque material after actuator page %d"%(page_index+1))
 		if page_index == 0:
 			expect(game.model.assemblies.pitch.slots["FA-510__001"].is_empty(),"First manual page completes with no casing in the fixture")
-			await aim(game.stations.prep3.global_position)
-			game.desktop_input.rotate_station(Vector2(65,40))
+			await start_axis("turn")
+			var motion := InputEventMouseMotion.new()
+			motion.relative = Vector2(65,40)
+			game.handle_desktop_input(motion)
+			click(MOUSE_BUTTON_LEFT,false,false)
 			await frames(15)
-			expect(game.bodies.pitch.global_transform.is_equal_approx(game.stations.prep3.global_transform),"Actuator follows preparation-station rotation after physics settles")
-			game.reset_station("prep3")
+			expect(game.bodies.pitch.global_transform.is_equal_approx(game.stations.prep3.global_transform),"Actuator follows stand rotation after physics settles")
+			await start_axis("turn",true)
 			await frames(15)
 		if page_index==3:
 			game.hud.open_manual("pad_2")
@@ -249,7 +267,7 @@ func run(workshop: Node) -> void:
 	game.hud.open_manual("pitch",13)
 	await review_checkpoint("pitch","ready")
 	await aim(game.bodies.pitch.global_position)
-	key(KEY_E)
+	player_driver().tap(KEY_E)
 	await frames(40)
 	expect(game.held_build()=="pitch","Completed actuator uses the shared assisted assembly grip")
 	expect(not game.model.placement_error("foot","pitch","pitch").is_empty(),"Actuator mounting requires both secured clevises")
@@ -257,12 +275,12 @@ func run(workshop: Node) -> void:
 	await frames(40)
 	game.automation.refresh_target()
 	click()
-	expect(build_state("pitch").pad_location=="prep","Actuator can return to a preparation station")
+	expect(build_state("pitch").pad_location=="prep","Actuator can return to a workbench stand")
 	for page_index in [3,4]:
 		if not await complete_page("foot",page_index):await conclude();return
 	game.hud.open_manual("foot",5)
 	await aim(game.bodies.pitch.global_position)
-	key(KEY_E)
+	player_driver().tap(KEY_E)
 	await aim(Vector3(-6.4,1.5,1.8))
 	await frames(100)
 	await aim(game.mount_point("pitch","foot","pitch"),2.0)
@@ -307,20 +325,14 @@ func run(workshop: Node) -> void:
 	await aim(game.foot.global_position,2.5)
 	if game.foot_fixture != null:
 		var before_rotation: Basis = game.foot.basis
-		game.desktop_input.rotate_station(Vector2(75,55))
+		player_driver().tap(KEY_R)
 		expect(game.foot.basis.is_equal_approx(before_rotation),"Cursor rotation cannot freely turn the supported foot")
 		if not await fixture_pose("sole_left"):await conclude();return
 		expect(not game.foot.basis.is_equal_approx(before_rotation),"Powered equipment physically turns the mounted actuator with its foot")
-	else:
-		game.desktop_input.rotate_station(Vector2(75,55))
-		await frames(15)
 	var mounted_pose: Transform3D = game.foot.global_transform*Transform3D(Basis.IDENTITY,-game.FOOT_CENTER)*game.source["FA-510__001"].transform
 	expect(game.bodies.pitch.global_transform.is_equal_approx(mounted_pose),"Mounted actuator follows foot rotation after physics settles")
 	if game.foot_fixture != null:
 		if not await fixture_pose("upright"):await conclude();return
-	else:
-		game.reset_station("foot")
-		await frames(15)
 	await review_checkpoint("foot","mounted")
 	expect(not game.model.milestone("foot","complete"),"Pitch completion does not complete the untouched pad branches")
 	expect(game.model.items.values().filter(func(i):return i.location=="installed").size()==111,"109 pitch pieces plus the two pad roots installed exactly once")
