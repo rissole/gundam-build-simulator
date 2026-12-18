@@ -42,7 +42,7 @@ FASTENER_COLOUR = "#aab6b8"
 # ("P", [panel]) upright panel rack, 2 columns wide, low deck only.
 FACES = {
  "foot": {
-   "west": [("L",["FA-605-L","FA-605-R"],"Main input harness (fitted in the leg build)"),("d",["FA-305","H-24120","FA-222"],"Heel pads + foot fitting"),("d",["H-24070"],None),("s",["FA-220-A","FA-220-B","FA-221"],None)],
+   "west": [("L",["FA-605-L","FA-605-R"],"Main input harness"),("d",["FA-305","H-24120","FA-222"],"Heel pads + foot fitting"),("d",["H-24070"],None),("s",["FA-220-A","FA-220-B","FA-221"],None)],
    "back": [("d",["FA-527","FA-528","FA-529-A"],"Pitch actuator"),("d",["FA-529-B","FA-530","H-12040"],None),("s",["FA-525-A","FA-525-B","FA-526"],None)],
    "east": [("s",["FA-510","FA-511","FA-512"],"Pitch actuator"),("s",["FA-514","FA-516","FA-517"],None),("s",["FA-518","FA-519","FA-521"],None),
             ("d",["FA-515","FA-520","FA-522"],None),("d",["FA-523","FA-524-A","FA-524-B"],None)],
