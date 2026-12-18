@@ -287,11 +287,12 @@ func run() -> void:
 			if not prose.contains("(PARK)"):continue
 			parking_pages+=1
 			expect(prose.contains("far left (PARK)") and not prose.contains("far right (PARK)"),owner+" parking guidance preserves the physical gate direction across mirrored manuals")
-		expect(parking_pages>0,owner+" has authored parking guidance")
+		# The hip manual hands parking to the leg manual's own pages.
+		if owner!="pelvis":expect(parking_pages>0,owner+" has authored parking guidance")
 	var seat := page_named(definitions.pelvis.manual,"Seat the leg in the hip assembly")
 	var seat_text: Array[String] = []
 	for objective in seat.objectives:seat_text.append(Objectives.text(game,"pelvis",objective))
-	expect(seat_text==["Foot support: look at it, hold E and pull it away from the foot — until it stops","Transfer table lever: move it to the right end (LEFT HIP)","Bogie box: hold TO BAY — until the bogie stops at the bay","Lower gantry: Open — LOWER GANTRY panel at 8.4 m beside the left lift","Bogie box: hold RISE — until it seats in the hip to seat the structural left leg","Lower gantry: Close — LOWER GANTRY panel at 8.4 m beside the left lift"],"seat text names each physical control, got "+str(seat_text))
+	expect(seat_text==["Foot support: pull it away from the foot","Transfer table lever: move it to the right end (LEFT HIP)","Bogie box: hold TO BAY","Lower gantry: Open — 8.4 m, left lift","Bogie box: hold RISE — until it seats in the hip to seat the structural left leg","Lower gantry: Close — 8.4 m, left lift"],"seat text names each physical control, got "+str(seat_text))
 	var at_home = Objectives.evaluate(game,"pelvis",seat)
 	expect(same_ticks(at_home,[false,false,false,false,false,false]),"leg rig at home ticks nothing, got "+str(at_home.ticked))
 	rail.foot_support=1.0
@@ -338,7 +339,7 @@ func run() -> void:
 	expect(str(cylinders[1].objectives[2].command)=="lock:right_hip_1","right cylinder lock, got "+str(cylinders[1].objectives[2].command))
 	var release_text: Array[String] = []
 	for objective in releases[0].objectives:release_text.append(Objectives.text(game,"pelvis",objective))
-	expect(release_text==["Leg clamps switch: tap RELEASE — after hip retention and both lock pins","Bogie box: hold LOWER — until the empty holder lies flat","Bogie box: hold TO TABLE — until the bogie stops on the table","Transfer table lever: move it to the middle detent (RIGHT HIP · BUILD)","Leg clamps switch: tap GRAB — to extend the empty holder","Foot rig: Back — repeat until it is back at dispatch","Bogie box: tap NEXT LEG"],"release text names every physical control, got "+str(release_text))
+	expect(release_text==["Leg clamps switch: tap RELEASE — after hip retention and both lock pins","Bogie box: hold LOWER","Bogie box: hold TO TABLE","Transfer table lever: move it to the middle detent (RIGHT HIP · BUILD)","Leg clamps switch: tap GRAB — to extend the empty holder","Foot rig: Back — repeat until it is back at dispatch","Bogie box: tap NEXT LEG"],"release text names every physical control, got "+str(release_text))
 	var has_next_leg := false
 	for objective in releases[1].objectives:
 		if str(objective.get("command",""))=="next_leg":has_next_leg=true

@@ -43,7 +43,7 @@ func run() -> void:
 	game.start_stage="chest";picker.open_picker(false)
 	expect(picker.rows[0].kind=="saved" and picker.rows[picker.selected].id=="chest","from a stage run, the saved workshop is offered and the current stage selected")
 	var chest: Dictionary=Stages.info("chest")
-	expect(picker.preview_title.text==chest.title and picker.do_text.text==chest.you_do and picker.test_text.text==chest.test,"the preview shows the shared stage text")
+	expect(picker.preview_title.text==chest.title and picker.do_text.text==chest.you_do,"the preview shows the shared stage text")
 	expect(picker.preview_meta.text=="STAGE 8 OF 16 · TORSO","the preview places the stage in the build")
 	picker.handle_key(KEY_DOWN);picker.handle_key(KEY_ENTER)
 	expect(game.chosen=="core" and not picker.visible,"arrows move the selection and Enter starts the stage")
@@ -75,7 +75,7 @@ func _check_data() -> void:
 	var modules: Array=Diagram.SHAPES.map(func(shape):return shape[0])
 	var covered: Dictionary={}
 	for stage in Stages.DATA.stages:
-		for key in ["title","you_do","test"]:expect(not str(stage.get(key,"")).is_empty(),stage.id+" has "+key)
+		for key in ["title","you_do"]:expect(not str(stage.get(key,"")).is_empty(),stage.id+" has "+key)
 		expect(stage.group in groups and stage.modules.all(func(m):return m in modules),stage.id+" names a known group and diagram modules")
 		for m in stage.modules:covered[m]=true
 	expect(modules.all(func(m):return covered.has(m)),"every diagram module is worked on by some stage")

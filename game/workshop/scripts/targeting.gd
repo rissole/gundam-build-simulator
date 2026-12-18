@@ -258,13 +258,14 @@ func present_target(access_error: String) -> void:
 			detail = "%d available" % count
 			if count > 0 and (pocket or not game.model.hands_occupied()):
 				action_key = "E"
-				action_label = "Stock pocket" if pocket else "Carry"
+				action_label = "Take" if pocket else "Carry"
 				usable = true
 			elif count > 0:detail = "Set down the carried component first"
 		"assembly":
 			pickup_target = true
 			caption = game.build_label(game.target.build)
-			detail = "Prepared" if game.build_prepared(game.target.build) else "Unfinished"
+			# Only the exception is named: a finished assembly needs no label.
+			detail = "" if game.build_prepared(game.target.build) else "Unfinished"
 			if not game.model.hands_occupied():
 				action_key = "E"
 				action_label = "Carry"
@@ -329,7 +330,7 @@ func access(allowed: Array = [], check_approach: bool = true) -> String:
 		if not equipment_error.is_empty():return equipment_error
 	if game.target.type == "component":return game.components.access(check_approach)
 	if game.camera.global_position.distance_to(game.target.point) > game.REACH: return "Out of reach. Move closer to the connection (maximum %.2f m)." % game.REACH
-	if not can_see(game.target.point,allowed,target_allows_body_hit()): return "Connection is obstructed. Approach its exposed side or use the work-position controls."
+	if not can_see(game.target.point,allowed,target_allows_body_hit()): return "Obstructed. Approach from its open side."
 	if game.target.type == "equipment":return game.target.controller.action_error(game.target.action)
 	if game.target.type == "prep":
 		var station: Node3D = game.stations[game.target.get("station","prep")]
@@ -346,7 +347,7 @@ func carry_placement_error(destination: Transform3D, carried: WorkshopPart = nul
 		if held.is_empty():return "Your hands are empty."
 		carried = game.bodies[held]
 	if carried.global_position.distance_to(game.camera.global_position) > game.REACH+0.75+maxf(0.0,SolidHandling.bounds(carried).size.length()-1.0)*0.7:
-		return "The carried assembly is caught or too far away. Bring it alongside you first."
+		return "The assembly is caught. Bring it alongside you."
 	var excluded: Array[RID] = [carried.get_rid()]
 	for exception in carried.get_collision_exceptions():excluded.append(exception.get_rid())
 	if receiving:

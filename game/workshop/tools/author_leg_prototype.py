@@ -230,8 +230,8 @@ def page(pages, title, body, ids, context=(), goal=None, objectives=None, note=N
     pages.append(record)
 
 
-page(leg_pages, "Dock the prepared foot", "Complete the foot manual, then use its carrier to dock the prepared foot on the supported leg. The rail holder supports the foot and locks ankle motion during structural work.", ["foot"])
-page(leg_pages, "Lower the structural shin", "Use the shin rack controls to lower LG-100 onto the already fitted foot adapter. Align the female key with the adapter tongue; the equipment carries the load while it is unbolted.", ["shin"], ["FA-201__001"])
+page(leg_pages, "Dock the prepared foot", "Dock the finished foot on the supported leg rail.", ["foot"])
+page(leg_pages, "Lower the structural shin", "Use the shin rack to lower LG-100 onto the foot adapter, key over tongue.", ["shin"], ["FA-201__001"])
 flange_slots = []
 for n in range(1, 5):
     bolt_uid = f"H-36090__{n:03}"
@@ -248,7 +248,7 @@ for n in range(1, 5):
         slot(leg_slots, sid, key, uid, required, snap_position=pose,
              target_offset=[0, .065 if uid == bolt_uid else .004, 0])
         flange_slots.append(sid)
-page(leg_pages, "Secure the ankle flange", "Fit four W-36 washers on the LG-100 flange, then four H-36090 M36 × 90 bolts downward into the already fitted FA-201 adapter. Heads are accessible above the flange outside the narrow shin beam.", flange_slots, ["LG-100__001", "FA-201__001"])
+page(leg_pages, "Secure the ankle flange", "Fit four W-36 washers, then four H-36090 bolts downward into FA-201.", flange_slots, ["LG-100__001", "FA-201__001"])
 input_position = MANIFEST["FA-605__001"]["assembled_position_m"]
 input_origin = [input_position[0], input_position[2], -input_position[1]]
 # Copy the source generator's Catmull-Rom centerline sampling. Narrow capsules
@@ -281,7 +281,7 @@ parts["lg-main-input"]["collision_shapes"] = input_collision
 slot(leg_slots, "main_input", "lg-main-input", "FA-605__001", flange_slots,
      snap_position=[input_position[0], input_position[2], -input_position[1]],
      target_offset=[a-b for a, b in zip(plug_center, [input_position[0], input_position[2], -input_position[1]])])
-page(leg_pages, "Connect the shin disconnect", "Fit FA-605 as one main input harness, including both attached plugs. Seat its box end in the already fitted FA-604 main socket, follow the existing foot guide clips, then push its upper keyed plug into the angled socket integral to LG-100 beside the ankle flange. Undo this step to unplug the harness before separating foot and shin.", ["main_input"], ["LG-V-DISCONNECT", "FA-604__001"])
+page(leg_pages, "Connect the shin disconnect", "Seat FA-605 in the FA-604 socket and plug its upper end into LG-100. Undo it before separating foot and shin.", ["main_input"], ["LG-V-DISCONNECT", "FA-604__001"])
 bearings = []
 for n in (1, 2):
     bearings.append(slot(leg_slots, f"bearing_{n}", "lg-knee-bearing", f"LG-130__{n:03}", flange_slots))
@@ -289,11 +289,11 @@ for n in (1, 2):
 thrust = [slot(leg_slots, f"thrust_{n}", "lg-knee-thrust", f"LG-135__{n:03}", bearings) for n in (1, 2)]
 for n in (1, 2):
     leg_slots[f"thrust_{n}"]["target_offset"] = [-.039 if n == 1 else .039, 0, 0]
-page(leg_pages, "Seat bearings and thrust spacers", "Fit both LG-130 journal bearings from opposite sides into the already fitted shin's circular knee boss. Add one LG-135 thrust spacer against each boss end. The two bearings share one type; the two spacers share another.", bearings+thrust, ["LG-100__001"])
+page(leg_pages, "Seat bearings and thrust spacers", "Fit both LG-130 bearings from opposite sides, then an LG-135 spacer at each boss end.", bearings+thrust, ["LG-100__001"])
 slot(leg_slots, "fork", "lg-knee-fork", "LG-110__001", thrust,
      support_required=True, source_supports=["leg_fork_rack"])
 slot(leg_slots, "axle", "lg-knee-axle", "LG-140__001", ["fork"], target_offset=[-.542, 0, 0])
-page(leg_pages, "Fork and axle", "Use the fork rack to straddle the already fitted shin boss with LG-110. Insert LG-140 from the left side through the aligned fork and bearings until its shoulder rests against the fork. The rail holder keeps the unpowered knee straight.", ["fork", "axle"], ["LG-100__001", "LG-130__001", "LG-130__002"])
+page(leg_pages, "Fork and axle", "Straddle the shin boss with LG-110, then insert LG-140 from the left until its shoulder meets the fork.", ["fork", "axle"], ["LG-100__001", "LG-130__001", "LG-130__002"])
 slot(leg_slots, "cap", "lg-knee-cap", "LG-150__001", ["axle"], target_offset=[.017, 0, 0])
 cap_slots = ["cap"]
 for n, z in enumerate((-.10, .10), 1):
@@ -301,7 +301,7 @@ for n, z in enumerate((-.10, .10), 1):
     b = hardware("LG-H12050", "h-12050", n, [.5725, 5.1, z], .012, .05, axis="x")
     ws = slot(leg_slots, f"cap/washer_{n}", "w-12", w, ["cap"], target_offset=[.003, 0, 0])
     cap_slots += [ws, slot(leg_slots, f"cap/screw_{n}", "h-12050", b, [ws], target_offset=[.014, 0, 0])]
-page(leg_pages, "Retain the knee axle", "Fit LG-150 on the exposed axle end. Fit two W-12 washers and two H-12050 cap screws from the right side into the axle end pad. Both screw heads remain outside the fork.", cap_slots, ["LG-110__001", "LG-140__001"])
+page(leg_pages, "Retain the knee axle", "Fit LG-150 on the axle end, then two W-12 washers and H-12050 screws from the right.", cap_slots, ["LG-110__001", "LG-140__001"])
 slot(leg_slots, "spar", "lg-thigh-spar", "LG-120__001", cap_slots,
      support_required=True, source_supports=[CRANE_SUPPORT])
 spar_slots = ["spar"]
@@ -310,8 +310,8 @@ for n, (x, z) in enumerate(((x, z) for x in (-.25, .25) for z in (-.20, .20)), 1
     b = hardware("LG-H24100", "lg-m24-100", n, [x, 5.964, z], .024, .1)
     ws = slot(leg_slots, f"fork/washer_{n}", "washer", w, ["spar"], target_offset=[0, .003, 0])
     spar_slots += [ws, slot(leg_slots, f"fork/bolt_{n}", "lg-m24-100", b, [ws], target_offset=[0, .026, 0])]
-page(leg_pages, "Join the thigh spar", "Use the service crane to lower LG-120 onto the already fitted LG-110 fork flange. The hip ball and neck are integral to LG-120. Fit four W-24 washers and four LG-H24100 bolts downward through the exposed flange corners.", spar_slots, ["LG-110__001"])
-leg_pages.append(dict(title="Structural leg ready", body="The load-bearing prototype is structurally ready. Use the leg rail to carry it to the gantry. Knee and ankle transport braces belong to the handling equipment; powered knee and hip actuators, services, armor and calf thrusters remain deferred. Open the hip assembly manual for seating and retention.", slots=list(leg_slots), view="prepared"))
+page(leg_pages, "Join the thigh spar", "Crane LG-120 onto the LG-110 fork flange, then fit four W-24 washers and LG-H24100 bolts downward.", spar_slots, ["LG-110__001"])
+leg_pages.append(dict(title="Structural leg ready", body="The leg is structurally ready. The hip assembly manual covers mounting it.", slots=list(leg_slots), view="prepared"))
 leg = dict(title="Left leg · structural prototype", carry_class="equipment", bounds=[1.4, 9.65, 3.0],
            work_locations=["support"], interaction="components", service_access="assisted",
            slots=leg_slots, milestones={"structural_ready": list(leg_slots),
@@ -357,10 +357,10 @@ pelvis_slots = {"left_leg": dict(assembly="left_leg", milestone="structural_read
                   pose_source="PV-V-HIP-BALL", snap_position=[-1.1, -9.2, 0], label="Structural left leg",
                   support_required=True, source_supports=[RAIL_SUPPORT])}
 pelvis_pages = []
-page(pelvis_pages, "Seat the supported leg", "The braced hip bridge and both bolted socket housings are already fitted on the gantry. With the left ring removed, use the leg rail to dock the LG-120 hip ball upward into the left socket's open underside. Keep rail support until all retaining bolts are fitted.", ["left_leg"], context_sources)
+page(pelvis_pages, "Seat the supported leg", "Dock the LG-120 hip ball upward into the left socket. Keep rail support until all retaining bolts are in.", ["left_leg"], context_sources)
 for n in (1, 2):
     slot(pelvis_slots, f"ring_{n}", "pv-ring-half", f"PV-120__{n:03}", ["left_leg"])
-page(pelvis_pages, "Fit the split retaining ring", "Carry and fit both PV-120 semicircular halves around the already seated LG-120 neck from opposite sides. Either identical half fits either destination. Their inward lips capture the ball with clearance around the neck.", ["ring_1", "ring_2"], ["PV-110__001", "LG-120__001"])
+page(pelvis_pages, "Fit the split retaining ring", "Fit both PV-120 halves around the LG-120 neck from opposite sides; either half fits either side.", ["ring_1", "ring_2"], ["PV-110__001", "LG-120__001"])
 ring_fasteners = []
 for n, (x, z, _) in enumerate(ring_holes, 1):
     w = hardware("LG-W24", "washer", n+4, [-1.1+x, -.432, z], .024, 0, True)
@@ -368,8 +368,8 @@ for n, (x, z, _) in enumerate(ring_holes, 1):
     ring_sid = "ring_1" if z < 0 else "ring_2"
     ws = slot(pelvis_slots, f"ring/washer_{n}", "washer", w, [ring_sid], target_offset=[0, -.003, 0])
     ring_fasteners += [ws, slot(pelvis_slots, f"ring/bolt_{n}", "pv-m24-140", b, [ws], target_offset=[0, -.026, 0])]
-page(pelvis_pages, "Bolt the ring to the socket", "Fit four W-24 washers and four PV-H24140 bolts upward from the split ring's exposed underside into the left socket flange. Both halves must be fitted and all four bolts installed before releasing rail support. To remove the leg, reacquire rail support first, then reverse the retention steps.", ring_fasteners, ["PV-110__001", "PV-120__001", "PV-120__002"])
-pelvis_pages.append(dict(title="Left leg structurally mounted", body="The left ball is captured by both bolted ring halves. The gantry and mechanical transport braces support this unpowered prototype. This is structural readiness; hydraulic actuators, services and armor remain deferred.", slots=list(pelvis_slots), view="prepared"))
+page(pelvis_pages, "Bolt the ring to the socket", "Fit four W-24 washers and PV-H24140 bolts upward into the left socket flange. Keep rail support while any are out.", ring_fasteners, ["PV-110__001", "PV-120__001", "PV-120__002"])
+pelvis_pages.append(dict(title="Left leg structurally mounted", body="Both bolted ring halves now hold the left leg.", slots=list(pelvis_slots), view="prepared"))
 pelvis = dict(title="Hip assembly · left leg installation", bounds=[3.6, 1.5, 1.5], work_locations=["fixture"],
               interaction="components", context_sources=context_sources, slots=pelvis_slots,
               milestones={"left_leg_secured": list(pelvis_slots), "structural_ready": list(pelvis_slots)}, manual=pelvis_pages)
@@ -594,7 +594,7 @@ def robot_documents(check=False):
     for sid in ("main_input", "bearing_1", "bearing_2", "thrust_1", "thrust_2", "axle", "cap"):
         trial_leg["slots"][sid]["undo_to"] = "hands"
     pages = []
-    pages.append(dict(title="Prepared foot, empty leg rail", view="overview", slots=[], body="The complete 135-piece foot is supplied on its rig. The leg rig and hip assembly connections are empty. Build the leg here, then open the hip assembly manual for rail travel, seating and retention. Knee and ankle transport braces are equipment, not loose parts."))
+    pages.append(dict(title="Prepared foot, empty leg rail", view="overview", slots=[], body="Build the leg on the finished foot. The hip assembly manual covers mounting it."))
     page(pages, "Deliver the foot", "", [], goal="Crane the finished foot from the Foot Bay onto the foot rig.", objectives=[
         dict(op="operate", machine=CRANE, command="pickup", task="foot"),
         dict(op="operate", machine=CRANE, command="down"),
@@ -622,20 +622,20 @@ def robot_documents(check=False):
                 for side in ("outboard", "inboard")]
     delivery("Deliver the structural shin", "shin", "LG-100", "foot adapter")
     page(pages, "Secure the ankle flange", "", flange_slots, ["LG-100__001", "FA-201__001"], goal="Bolt the shin flange, engage both ankle braces, then raise the crane.", objectives=[dict(op="fit", slots=list(flange_slots))] + engage("ankle") + deepcopy(RELEASE), note=dict(at=0, text="Insert the bolts from the knee side, toward the foot."))
-    page(pages, "Connect the shin disconnect", "", ["main_input"], ["FA-604__001", "LG-100__001"], goal="Plug the shin harness into the foot socket and the shin.", objectives=[dict(op="fit", slots=["main_input"])], note=dict(at=0, text="Approach from the side away from the part rigs, standing back toward the knee."))
+    page(pages, "Connect the shin disconnect", "", ["main_input"], ["FA-604__001", "LG-100__001"], goal="Plug the shin harness into the foot socket and the shin.", objectives=[dict(op="fit", slots=["main_input"])], note=dict(at=0, text="Reach it from the side away from the part rigs."))
     page(pages, "Seat bearings and thrust spacers", "", bearings + thrust, ["LG-100__001"], goal="Fit both knee bearings, then a thrust spacer at each end of the knee boss.", objectives=[dict(op="fit", slots=list(bearings)), dict(op="fit", slots=list(thrust))], note=dict(at=0, text="Keep the marked knee axle aisle clear."))
     delivery("Deliver the knee fork", "fork", "LG-110", "shin knee boss and thrust spacers")
     page(pages, "Insert the knee axle", "", ["axle"], ["LG-110__001"], goal="Slide the knee axle through the fork and bearings.", objectives=[dict(op="fit", slots=["axle"])], note=dict(at=0, text="Carry it lengthwise with both hands from the marked axle aisle."))
     assert cap_slots[0] == "cap"
     page(pages, "Retain the knee axle", "", cap_slots, ["LG-110__001", "LG-140__001"], goal="Cap the axle, engage both knee braces, then raise the crane.", objectives=[dict(op="fit", slots=[cap_slots[0]]), dict(op="fit", slots=list(cap_slots[1:]))] + engage("knee") + deepcopy(RELEASE), note=dict(at=0, text="Work from the side opposite the axle aisle."))
     delivery("Deliver the Upper-leg beam", "spar", "LG-120", "fork flange")
-    page(pages, "Fasten the Upper-leg beam flange", "", spar_slots[1:], ["LG-110__001", "LG-120__001"], goal="Bolt the beam flange, engage both flange braces, then raise the crane.", objectives=[dict(op="fit", slots=list(spar_slots[1:]))] + engage("beam") + deepcopy(RELEASE), note=dict(at=0, text="Insert the bolts from the hip side, toward the knee. These are M24 × 100, not the hip assembly M24 × 140."))
-    pages.append(dict(title="Structural leg ready", view="prepared", slots=[], body="All leg construction is complete. Raise the empty crane. To park an unfinished leg without losing progress, pull its foot support away, then move the transfer table lever by the sole of the foot to the far left (PARK), seen from the foot end. For rear work at RIGHT HIP · BUILD, keep the foot support under the foot and the transport braces locked, and park the movable platform. At the turnover box at the head end of the table, hold RAISE fully, then hold ROLL in either direction; each fresh press turns to the next 90° stop. ROLL back to neutral, then hold LOWER to return to construction height. Open the hip assembly manual for delivery."))
-    pages.append(dict(title="Supported construction recovery", view="overview", slots=[], body="Before construction disassembly, move the transfer table lever to the middle detent (RIGHT HIP · BUILD), seen from the foot end. Use the turnover box at the head end of the table for rear access: with the foot support under the foot and braces locked, hold RAISE, then ROLL to each 90° stop. ROLL back to neutral, then LOWER before moving the table. To park the supported leg, pull the foot support away and move the table lever to the far left (PARK), seen from the foot end. Select the affected crane task, lower at the leg rig and attach both magnetic connectors to take the weight before Z removes its retaining hardware. Reverse each task: remove all flange pairs before lifting shin or beam; remove cap screws, washers, cap and axle before lifting the fork. Raise crane withdraws the supported part through the reverse axial approach; Put back and Lower crane returns it. Detach and stow only after it is seated on its rig. Undo FA-605 before shin removal. With all structural work removed and the leg rig home, use the foot rig to take the foot back and lower it to dispatch."))
+    page(pages, "Fasten the Upper-leg beam flange", "", spar_slots[1:], ["LG-110__001", "LG-120__001"], goal="Bolt the beam flange, engage both flange braces, then raise the crane.", objectives=[dict(op="fit", slots=list(spar_slots[1:]))] + engage("beam") + deepcopy(RELEASE), note=dict(at=0, text="Bolt from the hip side with M24 × 100, not the hip's M24 × 140."))
+    pages.append(dict(title="Structural leg ready", view="prepared", slots=[], body="To park, pull the foot support away and push the table lever to the far left (PARK), seen from the foot end. For rear work, use the turnover box: RAISE, ROLL, then ROLL back and LOWER."))
+    pages.append(dict(title="Supported construction recovery", view="overview", slots=[], body="To remove a part, attach the crane to it before Z takes out its hardware, newest first. Unplug FA-605 before removing the shin. Detach the crane only once the part is back on its rig."))
     trial_leg["manual"] = pages
     pages = []
     page(pages, "Seat the leg in the hip assembly", "", ["left_leg"], context_sources,
-         goal="Bring the finished leg to the Final Assembly Bay, open the lower gantry, raise the leg into the left hip, then close the lower gantry.",
+         goal="Raise the finished leg into the left hip.",
          objectives=[
              dict(op="operate", machine="leg_rail", command="support:away"),
              dict(op="operate", machine="leg_rail", command="table:hip"),
@@ -644,19 +644,19 @@ def robot_documents(check=False):
              dict(op="seat", slot="left_leg", via=dict(machine="leg_rail", command="rise")),
              dict(op="operate", machine="workshop_access", command="lower_close"),
          ],
-         note=dict(at=0, text="Find the foot support under the foot (reach it from either side of the rig), the transfer table lever by the sole of the foot, the bogie box beside the table, and the LOWER GANTRY panel at 8.4 m beside the left lift. Each control moves one thing; the lamps say what is still needed. Keep the leg clamps closed until hip retention and both cylinder lock pins are fitted."))
+         note=dict(at=0, text="Reach the foot support from either side of the rig."))
     for half, pairs in ((1, (3, 4)), (2, (1, 2))):
         ordinal = "first" if half == 1 else "second"
         page(pages, "Carry retaining half " + str(half), "", ["ring_" + str(half)], ["PV-110__001", "PV-V-HIP-BALL"],
              goal=f"Fit the {ordinal} retaining half around the hip neck.",
              objectives=[dict(op="fit", slots=["ring_" + str(half)])],
-             note=dict(at=0, text="Take it up on the lift shelf, one half per trip. Either half fits either side."))
+             note=dict(at=0, text="Ride the lift shelf up, one half per trip."))
         ids = [sid for n in pairs for sid in ("ring/washer_" + str(n), "ring/bolt_" + str(n))]
-        fasten_note = "Insert each washer and bolt upward from the underside." if half == 1 else "Work from the 8.4 m hip decks and front wings; insert each washer and bolt upward from the underside."
+        fasten_note = None if half == 1 else dict(at=0, text="Work from the 8.4 m hip decks and front wings.")
         page(pages, "Fasten retaining half " + str(half), "", ids, ["PV-110__001", "PV-120__%03d" % half],
              goal=f"Bolt the {ordinal} half to the socket flange from underneath.",
              objectives=[dict(op="fit", slots=list(ids))],
-             note=dict(at=0, text=fasten_note))
+             note=fasten_note)
     pages.append(dict(title="Release the leg rig", view="components", slots=[],
         goal="Let the hip carry the leg, then drive the empty rigs home.",
         objectives=[
@@ -668,8 +668,8 @@ def robot_documents(check=False):
             dict(op="operate", machine="foot_carrier", command="return:home"),
             dict(op="operate", machine="leg_rail", command="next_leg"),
         ],
-        note=dict(at=1, text="At the bogie box beside the table, hold LOWER until the empty holder lies flat, then TO TABLE. Move the table lever to the middle detent (RIGHT HIP · BUILD), seen from the foot end, then tap GRAB on the leg clamps switch on the bogie to extend the empty clamps. Bring the foot rig home before using NEXT LEG.")))
-    pages.append(dict(title="Reacquire support and recover", view="overview", slots=[], body="If the empty leg rig has returned home, tap RELEASE on the leg clamps switch on the bogie while it is on the table to fold the empty clamps for travel. Pull the transfer table lever to this leg's hip detent, seen from the foot end (right end for LEFT HIP; middle for RIGHT HIP · BUILD), then use the bogie box to hold TO BAY and RISE to bring the empty rig upright under the mounted leg. Tap GRAB on the clamps switch to take the leg's weight. If the released rig is still upright under the leg, use GRAB directly. Wait for the clamps to finish gripping before any retention undo. Z removes the most recent bolt, washer and half in reverse order. Each half returns to your hands at the actual connection; store it on the lift shelf and ride to Ground. Remove every fitted retention piece and both cylinder lock pins, open the lower gantry at the LOWER GANTRY panel at 8.4 m beside the left lift, then hold LOWER at the bogie box to unseat the leg and lay it flat. Hold TO TABLE, then pull the table lever to the middle detent (RIGHT HIP · BUILD), seen from the foot end; push the foot support under the foot for construction. With the foot support away, push the lever to the far left (PARK), seen from the foot end, to park the leg. The same physical components can be installed again. Never remove retention while the leg rig is released."))
+        note=dict(at=1, text="Bring the foot rig home before NEXT LEG.")))
+    pages.append(dict(title="Reacquire support and recover", view="overview", slots=[], body="To remove this leg, first bring the empty leg rig back under it (TO BAY, RISE) and tap GRAB. Then Z removes retention, newest first; pull both cylinder lock pins. Open the lower gantry and hold LOWER to unseat the leg."))
     trial_pelvis["manual"] = pages
     for definition in (trial_leg, trial_pelvis):
         for step in definition["manual"]:

@@ -134,7 +134,7 @@ func action_error(action: String) -> String:
 	if fixture.is_empty():return "Unknown brace handle."
 	if game.paused:return "Resume before operating a brace."
 	if moving and (active!=fixture.id or blocked_reason.is_empty()):return "Wait for the brace to reach its stop."
-	if not _supported(fixture.owner):return "Return the stationary leg rig to construction height with its foot bolster engaged before changing a brace."
+	if not _supported(fixture.owner):return "Return the leg rig to build height first."
 	if action.begins_with("engage:") and not game.model.milestone(fixture.owner,fixture.spec.milestone):return "Secure this joint's retaining hardware before engaging its brace."
 	var crane = game.equipment.get_equipment("service_crane")
 	if crane!=null and crane.moving:return "Stop the crane before operating a brace."
@@ -142,7 +142,7 @@ func action_error(action: String) -> String:
 	# Until the beam is retained, its knee bridge can only open under the crane.
 	if action.begins_with("stow:") and fixture.spec.key=="knee" and not game.model.milestone(fixture.owner,"spar_secured"):
 		var supported: bool=crane!=null and crane.has_method("attached_count") and crane.load_owner==fixture.owner and crane.slot=="fork" and crane.station=="receiver" and not crane.raised and crane.motion.is_empty() and crane.attached_count()==crane.required_ends
-		if not supported:return "Reattach both magnetic connectors with the crane down at the fork before stowing its knee braces."
+		if not supported:return "Reattach both magnetic connectors first."
 	return game.hands.error(equipment_id)
 
 func request(action: String) -> String:
@@ -206,7 +206,7 @@ func undo(owner: String) -> Dictionary:
 		if fixture.owner!=owner or (not fixture.locked and fixture.progress==0):continue
 		var protected: Array=game.runtime.definition(owner).milestones[fixture.spec.milestone].duplicate()
 		protected.append(fixture.spec.attachment)
-		if history.back().slot in protected:return {"handled":true,"error":"Stow the joint's braces on the stationary leg rig before removing their attachments or retaining hardware."}
+		if history.back().slot in protected:return {"handled":true,"error":"Stow the joint's braces first."}
 	return {"handled":false,"error":""}
 func status_text() -> String:return blocked_reason
 

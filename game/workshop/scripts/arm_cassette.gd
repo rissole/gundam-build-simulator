@@ -58,7 +58,7 @@ func action_error(action: String) -> String:
 	if not action.begins_with("clamp:") or not action.get_slice(":",1).is_valid_int():return "Unknown arm rig command."
 	var index=int(action.get_slice(":",1))
 	if index<0 or index>=clamps.size():return "Unknown arm rig clamp."
-	if not occupant().is_empty():return "Keep all arm rig clamps engaged until the arm is supported by its four magnetic connectors."
+	if not occupant().is_empty():return "Attach all four magnetic connectors before releasing the arm clamps."
 	if _record().location=="support:crane_rigging":return "Set the arm rig down before adjusting its clamps."
 	return ""
 
@@ -106,12 +106,12 @@ func support_secured(uid: String="arm_cassette",model: AssemblyModel=null,state:
 func receiving_error(uid: String="arm_cassette",destination: String="cassette_station") -> String:
 	if uid!="arm_cassette":
 		if _record().location!="support:cassette_station" or not support_secured():return "Lock the arm rig in the Limb Bay before loading an arm."
-		if occupant() not in ["",uid]:return "Install the first arm before loading the second onto this arm rig."
+		if occupant() not in ["",uid]:return "Install the first arm before loading the second."
 		return "" if clamp_index<0 else "Finish the arm rig clamp movement first."
 	if destination=="cassette_station":
 		var holder: String=game.zones.holder("limb_station")
-		if holder=="leg_rail":return "Park the leg rig at X22 before bringing the arm rig into the Limb Bay."
-		if holder=="foot_carrier":return "Clear the foot rig from the Limb Bay before lowering the arm rig."
+		if holder=="leg_rail":return "Move the leg rig to PARK first."
+		if holder=="foot_carrier":return "Clear the foot rig from the Limb Bay first."
 	return ""
 
 func source_error(uid: String="arm_cassette") -> String:
@@ -123,7 +123,7 @@ func source_error(uid: String="arm_cassette") -> String:
 func reacquire_error(uid: String="arm_cassette") -> String:return source_error(uid)
 func release_error(uid: String="arm_cassette") -> String:
 	if uid!="arm_cassette" and game.model.assemblies[uid].parent=="chest":return ""
-	return "" if support_secured(uid) else "Wait for the arm rig floor locks and all arm clamps before releasing a magnetic connector."
+	return "" if support_secured(uid) else "Wait for the arm rig locks and clamps first."
 
 func source_contact(release: float,uid: String="arm_cassette") -> String:
 	var error=source_error(uid)

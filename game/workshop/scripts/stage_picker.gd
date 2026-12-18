@@ -16,7 +16,6 @@ var selected: int = -1
 ## First press on a destructive start shows the warning; the second starts.
 var confirming: bool = false
 var heading_title: Label
-var heading_intro: Label
 var list_scroll: ScrollContainer
 var list: VBoxContainer
 var preview_title: Label
@@ -25,7 +24,6 @@ var diagram_column: VBoxContainer
 var diagram: Control
 var sections: VBoxContainer
 var do_text: Label
-var test_text: Label
 var plain_text: Label
 var note_row: HBoxContainer
 var note_label: Label
@@ -58,9 +56,6 @@ func _ready() -> void:
 	layout.add_child(heading)
 	heading_title = hud.label("",27)
 	heading.add_child(heading_title)
-	heading_intro = hud.label("",14,hud.muted)
-	heading_intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	heading.add_child(heading_intro)
 	var split = HBoxContainer.new()
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	split.add_theme_constant_override("separation",18)
@@ -130,7 +125,6 @@ func _make_preview() -> Control:
 	sections.add_theme_constant_override("separation",6)
 	body.add_child(sections)
 	do_text = _section("YOU'LL DO")
-	test_text = _section("WHAT TO TEST")
 	plain_text = hud.label("",15,Color("e0e7e7"))
 	plain_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	plain_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -192,7 +186,6 @@ func open_picker(launch: bool) -> void:
 	hud.game.set_paused(true)
 	hud.pause_panel.hide()
 	heading_title.text = "Where do you want to start?" if launch else "Reset to a stage"
-	heading_intro.text = ("Carry on with your own build, or jump to any stage. " if launch else "Start again from any point in the build. ")+"Go straight to the part you want to test."
 	_build_rows()
 	var current: int = rows.find_custom(func(row):return row.kind == "stage" and row.id == hud.game.start_stage)
 	select(0 if launch or current < 0 else current)
@@ -316,25 +309,22 @@ func _show_preview() -> void:
 			var number: int = Stages.ALL.find(row.id)+1
 			preview_meta.text = "STAGE %d OF %d · %s"%[number,Stages.ALL.size(),Stages.group_title(stage.group).to_upper()]
 			do_text.text = stage.you_do
-			test_text.text = stage.test
 			start_button.text = "Start here    →"
 		"loaded":
 			preview_meta.text = "YOUR SAVED BUILD" if game.restored_save else "FROM THE BEGINNING"
-			plain = "Pick up where you saved." if game.restored_save else "Start from the very beginning: build the left foot's heel pads, then the rest of the robot in order. This is your own build; Save keeps it."
-			if saving and not Save.notice.is_empty():plain += "\n\n"+Save.notice
+			if saving and not Save.notice.is_empty():plain = Save.notice
 			start_button.text = ("Continue" if game.restored_save else "Start building")+"    →"
 		"saved":
 			preview_meta.text = "YOUR SAVED BUILD"
-			plain = "Leave this stage run and go back to the workshop you last saved."
 			start_button.text = "Load saved workshop    →"
 	var fresh: bool = row.kind == "loaded" and not game.restored_save
 	diagram_column.visible = row.kind == "stage" or fresh
 	diagram.show_stage(row.id if row.kind == "stage" else "foot")
-	# A stage shows its three sections; the other rows show one paragraph.
-	var show_plain: bool = not plain.is_empty()
-	for child in sections.get_children():child.visible = (child == plain_text) == show_plain
+	# A stage shows its section; other rows show only a save notice, if any.
+	var stage_row: bool = row.kind == "stage"
+	for child in sections.get_children():child.visible = not plain.is_empty() if child == plain_text else stage_row
 	plain_text.text = plain
 	note_row.visible = confirming
 	if confirming:
-		note_label.text = "You have build changes since your last save. "+("Starting here" if row.kind == "stage" else "Loading")+" discards them; your saved workshop is kept. Press again to confirm, or Esc to go back."
+		note_label.text = "Unsaved changes will be lost."
 		start_button.text = "Discard changes and "+("start here" if row.kind == "stage" else "load")

@@ -173,7 +173,7 @@ func _guidance() -> String:
 	if not crane.raised:
 		if crane.attached_count() < crane.required_ends:
 			return "Close controls to attach or release the magnets at the load."
-		return "Raise to take the load, or close controls to work at the connection."
+		return "Raise to take the load."
 	return "Lower here to reach the magnets and load."
 
 func physics() -> void:

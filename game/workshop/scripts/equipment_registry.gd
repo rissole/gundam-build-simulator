@@ -18,6 +18,8 @@ var _by_id: Dictionary = {}
 ## for a machine that is still moving, so motion is never saved halfway.
 var _rest: Dictionary = {}
 var _was_moving: Dictionary = {}
+## Each machine's blocked_reason after the last tick, to toast a new hold once.
+var _held: Dictionary = {}
 ## Where the player last stood with nothing under them moving. A save taken mid-ride
 ## uses it: that is the deck at the stop the ride left, where the machine reloads.
 var steady_player: Variant = null
@@ -82,6 +84,7 @@ func physics(delta: float) -> void:
 	for equipment in items:equipment.physics(delta)
 	_deck_cargo.move_cargo(game)
 	_remember_rest(items)
+	_report_holds(items,game)
 	_detect_manual_changes(items)
 	if game == null or not is_instance_valid(game.get("player")):return
 	if floor == null or not is_instance_valid(floor):
@@ -202,6 +205,19 @@ func _remember_rest(items: Array) -> void:
 		if not moving and _was_moving.get(id,true):_rest[id] = equipment.capture()
 		_was_moving[id] = moving
 
+## Errors always show text: a machine that becomes held by an obstruction or an
+## unmet condition says why once, as a toast. Its first tick after start or load
+## only records, so a restored hold stays quiet until it changes. Machines that
+## print their own reason (`reports_holds_itself`) are skipped.
+func _report_holds(items: Array, game: Node) -> void:
+	for equipment in items:
+		var reason = equipment.get("blocked_reason")
+		if not reason is String or equipment.get("reports_holds_itself") == true:continue
+		var id: String = equipment.equipment_id
+		var known: bool = _held.has(id)
+		if known and reason != _held[id] and not reason.is_empty() and game != null and is_instance_valid(game.get("hud")):game.hud.toast(reason)
+		_held[id] = reason
+
 ## Save state for every machine except `skipped`: live when at rest, otherwise
 ## its last stop.
 func save_capture(skipped: Array = []) -> Dictionary:
@@ -223,6 +239,7 @@ func apply_saved(data: Dictionary) -> void:
 		if data.has(equipment.equipment_id):equipment.apply(data[equipment.equipment_id])
 	_rest.clear()
 	_was_moving.clear()
+	_held.clear()
 
 func validate(data: Variant, candidate: AssemblyModel, world: Dictionary) -> Array[String]:
 	if not Codec.same_keys(data,ids()):return ["Equipment identities changed."]
@@ -234,3 +251,4 @@ func validate(data: Variant, candidate: AssemblyModel, world: Dictionary) -> Arr
 
 func apply(data: Dictionary) -> void:
 	for equipment in all():equipment.apply(data[equipment.equipment_id])
+	_held.clear()

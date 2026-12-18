@@ -6,7 +6,7 @@ const Staging=preload("res://scripts/supplied_progress.gd")
 ## Stage ids, titles and player-facing descriptions live in assets/build-stages.json,
 ## shared with play.command and the stage picker. Boundaries and work stay here.
 const DATA_PATH = "res://assets/build-stages.json"
-## {"groups": [{id, title}], "stages": [{id, title, group, modules, done, you_do, test}]}
+## {"groups": [{id, title}], "stages": [{id, title, group, modules, done, you_do}]}
 static var DATA: Dictionary = _read()
 ## Every stage name, in build order.
 static var ALL: Array = DATA.stages.map(func(s):return str(s.id))

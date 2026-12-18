@@ -40,7 +40,7 @@ func run() -> void:
 	crane.options.resize(1);console.refresh();await frames(8,false)
 	expect(absf(console.panel.size.y-compact_height)<2,"console shrinks when only one command remains")
 	crane.status_line="Limb Bay · Down\nMagnetic connectors attached: 2/2\nWaiting for the loose washer."
-	crane.blocked="Finish retaining the structural shin in the manual (M) before detaching a magnetic connector."
+	crane.blocked="Fasten the structural shin first."
 	crane.options.clear();crane.options.append({"action":"up","label":"Raise crane"})
 	console.refresh();await frames(2,false)
 	expect(console.status.text==crane.status_line and not console.status.text.contains("Connection retention"),"console shows the shared status without a retention count")

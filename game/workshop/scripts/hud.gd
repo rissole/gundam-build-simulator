@@ -64,9 +64,6 @@ var goal_label: Label:
 var objective_rows: VBoxContainer:
 	get:
 		return step_panel.objective_rows
-var ready_label: Label:
-	get:
-		return step_panel.ready_label
 var diagram: Control:
 	get:
 		return step_panel.diagram

@@ -149,14 +149,16 @@ func refresh_session_status() -> void:
 	resume_button.text = "Resume    →" if entered else "Start building    →"
 	if confirm_restart or confirm_quit:
 		return
-	var status: String = "Robot workshop · this launch is not saved.\nRestart begins again from this launch's starting point."
-	if saving and not fresh:
-		status = "Robot workshop · stage launch: "+("unsaved changes since the stage started or your last save." if game.save.unsaved() else "no build changes since the stage started or your last save.")+" Save overwrites your saved workshop; closing the window saves only if you changed the build. Restart begins again from this stage."
-	elif saving:
-		status = "Robot workshop · "+("unsaved changes since your last save." if game.save.unsaved() else "no build changes since your last save.")+(" Closing the tab does not save." if OS.has_feature("web") else " Closing the window saves.")
+	# State only, plus the one warning that prevents lost work. The buttons
+	# already name what Save, Restart and Quit do.
+	var parts: Array = []
+	if not saving:parts.append("This launch is not saved.")
+	elif game.save.unsaved():parts.append("Unsaved changes")
+	if saving and not fresh:parts.append("Save overwrites your workshop.")
+	elif saving and web and game.save.unsaved():parts.append("Closing the tab does not save.")
 	var notice: String = game.Save.notice if saving else ""
-	var lines: Array = [status]
-	for line in [save_message,notice,game.stage_notice]:
+	var lines: Array = []
+	for line in [" · ".join(parts),save_message,notice,game.stage_notice]:
 		if not line.is_empty():
 			lines.append(line)
 	session_label.text = "\n".join(lines)
@@ -169,7 +171,7 @@ func _save_clicked() -> void:
 
 ## A refused Save & quit or window close keeps the game paused here with the reason.
 func show_save_error(error: String) -> void:
-	save_message = "Not saved: "+error+" Quit without saving leaves anyway."
+	save_message = "Not saved: "+error
 	refresh_session_status()
 
 func _quit_clicked() -> void:
@@ -179,7 +181,7 @@ func _quit_clicked() -> void:
 	confirm_quit = true
 	confirm_restart = false
 	refresh_session_status()
-	session_label.text = "Quit without saving? Build changes since your last save are lost.\nResume to keep playing."
+	session_label.text = "Quit without saving? Unsaved changes are lost."
 
 func _restart_clicked() -> void:
 	var fresh: bool = _restart_is_new_workshop()
@@ -194,7 +196,7 @@ func _restart_clicked() -> void:
 		confirm_restart = true
 		confirm_quit = false
 		refresh_session_status()
-		session_label.text = "Start a new workshop? This deletes your saved build.\nResume to keep it." if fresh else "Restart this build from the beginning?\nResume to keep your progress."
+		session_label.text = "Start a new workshop? This deletes your saved build." if fresh else "Restart this build from the beginning?"
 
 ## Menu half of HUD.show_pause: clears pending confirmations and focuses Resume.
 ## The HUD shows the panel and hides the in-play widgets.

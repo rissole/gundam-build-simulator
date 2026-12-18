@@ -18,6 +18,7 @@ ROUTINE = (
     'geometry_surface_audit_test',
     'interaction_outline_test',
     'held_control_test',
+    'hold_report_test',
     'leg_content_test',
     'leg_rig_controls_test',
     'joint_restraints_test',

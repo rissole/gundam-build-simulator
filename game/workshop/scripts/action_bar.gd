@@ -9,6 +9,7 @@ var action_slots: Array[Dictionary] = []
 var rope_label: Label
 var carry_label: Label
 var carry_panel: PanelContainer
+var connector_hints: HBoxContainer
 var set_down_hint: HBoxContainer
 
 func _init(owner_hud: CanvasLayer) -> void:
@@ -81,6 +82,13 @@ func build(root: Control) -> void:
 	carry_row.add_child(carry_label)
 	set_down_hint = hud.hint_row(["Q"],"Set down",11)
 	carry_row.add_child(set_down_hint)
+	# A held magnetic connector has two actions: attach at a marked point, or stow.
+	connector_hints = HBoxContainer.new()
+	connector_hints.add_theme_constant_override("separation",10)
+	connector_hints.add_child(hud.hint_row(["LMB"],"Attach",11))
+	connector_hints.add_child(hud.hint_row(["Q"],"Stow",11))
+	connector_hints.hide()
+	carry_row.add_child(connector_hints)
 	carry_panel.hide()
 
 ## Pocket cards and the carried-item strip from the model.
@@ -109,8 +117,11 @@ func refresh() -> void:
 		carrying = "Carrying "+game.components.title(game.model.items[held].kind)
 	elif not build.is_empty():
 		carrying = "Carrying "+game.build_label(build)
-	if game.hands.payload_holder() != null:
-		carrying = "Holding magnetic connector · aim at a marked point and click · Q stow"
+	var connector: bool = game.hands.payload_holder() != null
+	if connector:
+		carrying = "Magnetic connector"
+	set_down_hint.visible = not connector
+	connector_hints.visible = connector
 	carry_label.text = carrying
 	carry_panel.visible = not carrying.is_empty() and not game.paused
 

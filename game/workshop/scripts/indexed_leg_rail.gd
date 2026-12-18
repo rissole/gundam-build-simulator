@@ -226,13 +226,13 @@ func manual_control_actions(objective: Dictionary) -> Array:
 
 func manual_commands() -> Array:return MANUAL_COMMANDS
 func command_label(action: String, _task: String = "") -> String:
-	return {"support:away":"look at it, hold E and pull it away from the foot","table:hip":"move it to the "+_detent_label(_lane_x()),"travel:bay":"hold TO BAY","rise":"hold RISE","clamps:release":"tap RELEASE",
+	return {"support:away":"pull it away from the foot","table:hip":"move it to the "+_detent_label(_lane_x()),"travel:bay":"hold TO BAY","rise":"hold RISE","clamps:release":"tap RELEASE",
 		"lower":"hold LOWER","travel:home":"hold TO TABLE","table:build":"move it to the "+_detent_label(float(spec.station_x)),"clamps:grab":"tap GRAB","next_leg":"tap NEXT LEG","table:park":"push it to the "+_detent_label(_parking_x())}.get(action,"")
 func manual_subject(objective: Dictionary) -> String:
 	return {"support:away":"Foot support","table:hip":"Transfer table lever","table:build":"Transfer table lever","table:park":"Transfer table lever","clamps:release":"Leg clamps switch","clamps:grab":"Leg clamps switch"}.get(str(objective.get("command","")),"Bogie box")
 func manual_hint(objective: Dictionary) -> String:
-	return {"support:away":"until it stops","travel:bay":"until the bogie stops at the bay","rise":"until it seats in the hip","clamps:release":"after hip retention and both lock pins",
-		"lower":"until the empty holder lies flat","travel:home":"until the bogie stops on the table","clamps:grab":"to extend the empty holder"}.get(str(objective.get("command","")),"")
+	return {"rise":"until it seats in the hip","clamps:release":"after hip retention and both lock pins",
+		"clamps:grab":"to extend the empty holder"}.get(str(objective.get("command","")),"")
 ## Arrival evidence from coordinates and model ownership only.
 func manual_state() -> Dictionary:
 	var load: Dictionary=game.model.assemblies.get(active_assembly,{})
@@ -324,7 +324,7 @@ func action_error(action: String) -> String:
 		"next_leg":
 			if not at_station() or roll_deg!=0 or roll_height_m!=0 or release!=0:return "Bring the empty rig to RIGHT HIP · BUILD with its clamps closed (GRAB) first."
 			var current: Dictionary=game.model.assemblies[active_assembly]
-			if current.parent.is_empty() and current.slots.values().any(func(uid):return not uid.is_empty()):return "The leg rig is occupied. Finish this leg or park it; another leg cannot use the occupied rig."
+			if current.parent.is_empty() and current.slots.values().any(func(uid):return not uid.is_empty()):return "The leg rig is occupied. Finish or park this leg first."
 			return ""
 	for need in _needs(action):
 		if not need.ok:return need.refusal
@@ -333,9 +333,9 @@ func action_error(action: String) -> String:
 func _clamp_error() -> String:
 	if service_goal>=0:return ""
 	if engaged and release==0:
-		if not _mounted():return "The clamps are holding a leg that is not seated. RISE to seat it in the hip first."
+		if not _mounted():return "RISE to seat the leg in the hip first."
 		if not _at_dock():return "Raise the leg fully into the hip first."
-		return "" if retention_state()=="complete" else "Complete hip retention and the cylinder lock pins before releasing the leg clamps."
+		return "" if retention_state()=="complete" else "Fit the hip retention and lock pins first."
 	if not engaged and release==0:return "" if on_table() else "Release the empty clamps only on the table."
 	if release>=5:
 		if _mounted() and _at_dock(true):return ""
@@ -618,7 +618,7 @@ func busy_reason(subject: String) -> String:
 ## home, in construction roll, building that member's leg.
 func receiving_error(uid: String = "", _destination: String = "") -> String:
 	if not on_table() or moving or not engaged:return "Return the engaged leg rig home before crane delivery or reacquisition."
-	if not can_construct():return "Return the leg rig to the Limb Bay and restore construction roll before crane delivery."
+	if not can_construct():return "Return the leg rig to the Limb Bay and level its roll first."
 	var leg := _crane_owner(uid)
 	if active_assembly!=leg:return "Use Build on the leg rig to choose the "+leg.replace("_"," ")+" first."
 	return ""
@@ -643,7 +643,7 @@ func undo(owner: String) -> Dictionary:
 	if owner==receiver and not game.model.assemblies[owner].history.is_empty():
 		var sid: String=game.model.assemblies[owner].history.back().slot
 		for build in LEGS:
-			if sid in game.runtime.definition(receiver).milestones[build+"_secured"] and not supports_seated(build):return {"handled":true,"error":"Grab the matching leg with the leg clamps before removing its retention."}
+			if sid in game.runtime.definition(receiver).milestones[build+"_secured"] and not supports_seated(build):return {"handled":true,"error":"GRAB the leg before removing its retention."}
 	return {"handled":false,"error":""}
 
 ## Internal joint state for poses and sweeps.

@@ -85,7 +85,7 @@ func action_error(action: String) -> String:
 		if not has_dispatch:
 			return "Unknown foot rig control."
 		if not game.model.milestone(game.default_parent_id(), "complete"):
-			return "Secure both heel pads and the pitch actuator before transferring the foot."
+			return "Fit both heel pads and the pitch actuator first."
 		if work_pose != "upright":
 			return "Set the foot upright before transferring it."
 		return ""
@@ -137,7 +137,7 @@ func access_error(owner: String) -> String:
 	if not game.model.assemblies.has(owner) or game.model.top_level(owner) != game.default_parent_id():
 		return ""
 	if moving:
-		return "Wait for the foot rig to stop before working on its connections."
+		return "Wait for the foot rig to stop."
 	if at_dispatch:
 		return "Return the foot to the assembly bay before changing its connections."
 	return ""

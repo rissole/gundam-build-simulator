@@ -50,7 +50,7 @@ def extend(trial, pelvis, layout):
     pelvis["context_sources"]=list(trial["context_sources"])
     pelvis.update(carry_class="equipment",work_locations=["support"],bounds=[4.02,4.1,2.0])
     pelvis["manual"].insert(0,dict(title="Deliver the prepared hip assembly",view="components",slots=[],
-        goal="Lock the waist straight, crane the hip assembly onto the gantry and close its jaws.",
+        goal="Lock the waist straight, crane the hip onto the gantry and close its jaws.",
         objectives=[
             dict(op="operate",machine="module_supports",command="insert_pins"),
             dict(op="operate",machine="service_crane",command="pickup",task="pelvis"),

@@ -4845,7 +4845,7 @@
           "title": "Deliver the prepared hip assembly",
           "view": "components",
           "slots": [],
-          "goal": "Lock the waist straight, crane the hip assembly onto the gantry and close its jaws, using the UPPER GANTRY panel at 20.6 m beside the left lift to open the way before crossing.",
+          "goal": "Lock the waist straight, crane the hip onto the gantry and close its jaws.",
           "objectives": [
             {
               "op": "operate",
@@ -4939,7 +4939,7 @@
         },
         {
           "title": "Seat the leg in the hip assembly",
-          "goal": "Bring the finished leg to the Final Assembly Bay, open the lower gantry, raise the leg into the left hip, then close the lower gantry.",
+          "goal": "Raise the finished leg into the left hip.",
           "slots": [
             "left_leg"
           ],
@@ -4990,7 +4990,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "Find the foot support under the foot (reach it from either side of the rig), the transfer table lever by the sole of the foot, the bogie box beside the table, and the LOWER GANTRY panel at 8.4 m beside the left lift. Each control moves one thing; the lamps say what is still needed. Keep the leg clamps closed until hip retention and both cylinder lock pins are fitted."
+            "text": "Reach the foot support from either side of the rig."
           },
           "diagram_views": [
             {
@@ -5072,7 +5072,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "Take it up on the lift shelf, one half per trip. Either half fits either side."
+            "text": "Ride the lift shelf up, one half per trip."
           },
           "diagram_views": [
             {
@@ -5124,10 +5124,6 @@
             "PV-110__001",
             "PV-120__001"
           ],
-          "note": {
-            "at": 0,
-            "text": "Insert each washer and bolt upward from the underside."
-          },
           "diagram_views": [
             {
               "title": "Fasten retaining half 1",
@@ -5177,7 +5173,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "Take it up on the lift shelf, one half per trip. Either half fits either side."
+            "text": "Ride the lift shelf up, one half per trip."
           },
           "diagram_views": [
             {
@@ -5231,7 +5227,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "Work from the 8.4 m hip decks and front wings; insert each washer and bolt upward from the underside."
+            "text": "Work from the 8.4 m hip decks and front wings."
           },
           "diagram_views": [
             {
@@ -5581,7 +5577,7 @@
           ],
           "note": {
             "at": 1,
-            "text": "At the bogie box beside the table, hold LOWER until the empty holder lies flat, then TO TABLE. Move the table lever to the middle detent (RIGHT HIP · BUILD), seen from the foot end, then tap GRAB on the leg clamps switch on the bogie to extend the empty clamps. Bring the foot rig home before using NEXT LEG."
+            "text": "Bring the foot rig home before NEXT LEG."
           },
           "diagram_views": [
             {
@@ -5630,11 +5626,11 @@
           "title": "Reacquire support and recover",
           "view": "overview",
           "slots": [],
-          "body": "If the empty leg rig has returned home, tap RELEASE on the leg clamps switch on the bogie while it is on the table to fold the empty clamps for travel. Pull the transfer table lever to this leg's hip detent, seen from the foot end (right end for LEFT HIP; middle for RIGHT HIP · BUILD), then use the bogie box to hold TO BAY and RISE to bring the empty rig upright under the mounted leg. Tap GRAB on the clamps switch to take the leg's weight. If the released rig is still upright under the leg, use GRAB directly. Wait for the clamps to finish gripping before any retention undo. Z removes the most recent bolt, washer and half in reverse order. Each half returns to your hands at the actual connection; store it on the lift shelf and ride to Ground. Remove every fitted retention piece and both cylinder lock pins, open the lower gantry at the LOWER GANTRY panel at 8.4 m beside the left lift, then hold LOWER at the bogie box to unseat the leg and lay it flat. Hold TO TABLE, then pull the table lever to the middle detent (RIGHT HIP · BUILD), seen from the foot end; push the foot support under the foot for construction. With the foot support away, push the lever to the far left (PARK), seen from the foot end, to park the leg. The same physical components can be installed again. Never remove retention while the leg rig is released."
+          "body": "To remove this leg, first bring the empty leg rig back under it (TO BAY, RISE) and tap GRAB. Then Z removes retention, newest first; pull both cylinder lock pins. Open the lower gantry and hold LOWER to unseat the leg."
         },
         {
           "title": "Seat the leg in the hip assembly",
-          "goal": "Bring the finished leg to the Final Assembly Bay, open the lower gantry, raise the leg into the right hip, then close the lower gantry.",
+          "goal": "Raise the finished leg into the right hip.",
           "slots": [
             "right_leg"
           ],
@@ -5763,7 +5759,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "Take it up on the lift shelf, one half per trip. Either half fits either side."
+            "text": "Ride the lift shelf up, one half per trip."
           },
           "diagram_views": [
             {
@@ -5815,10 +5811,6 @@
             "R-PV-110__001",
             "R-PV-120__001"
           ],
-          "note": {
-            "at": 0,
-            "text": "Insert each washer and bolt upward from the underside."
-          },
           "diagram_views": [
             {
               "title": "Fasten retaining half 1",
@@ -5868,7 +5860,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "Take it up on the lift shelf, one half per trip. Either half fits either side."
+            "text": "Ride the lift shelf up, one half per trip."
           },
           "diagram_views": [
             {
@@ -5922,7 +5914,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "Work from the 8.4 m hip decks and front wings; insert each washer and bolt upward from the underside."
+            "text": "Work from the 8.4 m hip decks and front wings."
           },
           "diagram_views": [
             {
@@ -6325,13 +6317,13 @@
           "title": "Reacquire support and recover",
           "view": "overview",
           "slots": [],
-          "body": "If the empty leg rig has returned home, tap RELEASE on the leg clamps switch on the bogie while it is on the table to fold the empty clamps for travel. Pull the transfer table lever to this leg's hip detent, seen from the foot end (right end for LEFT HIP; middle for RIGHT HIP · BUILD), then use the bogie box to hold TO BAY and RISE to bring the empty rig upright under the mounted leg. Tap GRAB on the clamps switch to take the leg's weight. If the released rig is still upright under the leg, use GRAB directly. Wait for the clamps to finish gripping before any retention undo. Z removes the most recent bolt, washer and half in reverse order. Each half returns to your hands at the actual connection; store it on the lift shelf and ride to Ground. Remove every fitted retention piece and both cylinder lock pins, open the lower gantry at the LOWER GANTRY panel at 8.4 m beside the right lift, then hold LOWER at the bogie box to unseat the leg and lay it flat. Hold TO TABLE, then pull the table lever to the middle detent (RIGHT HIP · BUILD), seen from the foot end; push the foot support under the foot for construction. With the foot support away, push the lever to the far left (PARK), seen from the foot end, to park the leg. The same physical components can be installed again. Never remove retention while the leg rig is released."
+          "body": "To remove this leg, first bring the empty leg rig back under it (TO BAY, RISE) and tap GRAB. Then Z removes retention, newest first; pull both cylinder lock pins. Open the lower gantry and hold LOWER to unseat the leg."
         },
         {
           "title": "Bring the chest to the heavy module rig",
           "view": "components",
           "slots": [],
-          "goal": "Fit chest inserts on the heavy module rig and crane the chest onto it.",
+          "goal": "Fit the matching inserts, then crane it onto the rig.",
           "objectives": [
             {
               "op": "operate",
@@ -6407,7 +6399,7 @@
           "slots": [
             "chest"
           ],
-          "goal": "Crane the chest from the heavy module rig onto the waist, using the UPPER GANTRY panel at 20.6 m beside the left lift to open the way before crossing.",
+          "goal": "Crane the chest onto the waist.",
           "objectives": [
             {
               "op": "operate",
@@ -6581,7 +6573,7 @@
             "chest/washer_4",
             "chest/bolt_4"
           ],
-          "goal": "Bolt the chest to the waist, then raise the crane, using the UPPER GANTRY panel at 20.6 m beside the left lift to open the leaves before raising the crane.",
+          "goal": "Bolt the chest to the waist, then raise the crane.",
           "objectives": [
             {
               "op": "fit",
@@ -6615,7 +6607,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "Use the glowing ropes and stop just above the waist flange; insert the hardware downward. The magnetic connectors release once every bolt is in."
+            "text": "Insert the hardware downward from just above the waist flange."
           },
           "diagram_views": [
             {
@@ -17966,13 +17958,13 @@
           "title": "Prepared chest and cockpit",
           "view": "overview",
           "slots": [],
-          "body": "The chest frame, enclosed cockpit, fixed shoulder cups and neck spoke are supplied assembled. Use Chest to Heavy Module Bay at the shared crane to transfer it from the chest rig after selecting chest inserts on the empty heavy module rig. Keep the fitted cockpit upright. After checking the supported unit, lower the heavy module rig to its pickup stop and choose Chest to waist. The hip assembly manual owns seating, retention and service connections."
+          "body": "Supplied assembled. The hip assembly manual covers mounting it."
         },
         {
           "title": "Bring the core to the heavy module rig",
           "view": "components",
           "slots": [],
-          "goal": "Fit core inserts on the heavy module rig and crane the core onto it.",
+          "goal": "Fit the matching inserts, then crane it onto the rig.",
           "objectives": [
             {
               "op": "operate",
@@ -18048,7 +18040,7 @@
           "slots": [
             "core"
           ],
-          "goal": "Crane the core to the chest's rear dock, then guide it in from an exit-side rope, using the UPPER GANTRY panel at 20.6 m beside the left lift to open the way before crossing.",
+          "goal": "Crane the core to the chest's rear dock and guide it in.",
           "objectives": [
             {
               "op": "operate",
@@ -18117,7 +18109,7 @@
           ],
           "note": {
             "at": 8,
-            "text": "Take the right lift to ROPE ACCESS for the exit-side ropes; keep the aft connector attached."
+            "text": "Use an exit-side rope from the right lift's ROPE ACCESS stop."
           },
           "diagram_views": [
             {
@@ -18197,7 +18189,7 @@
           "title": "Retain and connect the core",
           "view": "components",
           "slots": [],
-          "goal": "Bolt the core in, connect it, then raise the crane, using the UPPER GANTRY panel at 20.6 m beside the left lift to open the leaves before raising the crane.",
+          "goal": "Bolt the core in, connect it, then raise the crane.",
           "objectives": [
             {
               "op": "operate",
@@ -18261,7 +18253,7 @@
           "title": "Bring the backpack to the heavy module rig",
           "view": "components",
           "slots": [],
-          "goal": "Fit backpack inserts on the heavy module rig and crane the backpack onto it.",
+          "goal": "Fit the matching inserts, then crane it onto the rig.",
           "objectives": [
             {
               "op": "operate",
@@ -18337,7 +18329,7 @@
           "slots": [
             "backpack"
           ],
-          "goal": "Crane the open backpack onto the chest hinges, using the UPPER GANTRY panel at 20.6 m beside the left lift to open the way before crossing.",
+          "goal": "Crane the open backpack onto the chest hinges.",
           "objectives": [
             {
               "op": "operate",
@@ -18630,7 +18622,7 @@
           ],
           "note": {
             "at": 2,
-            "text": "The magnetic connectors release once the struts are locked. Leave the crane lowered at the backpack: it closes the backpack later."
+            "text": "Leave the crane lowered here; it closes the backpack later."
           },
           "completed_by": {
             "all": [
@@ -18734,7 +18726,7 @@
           "title": "Close and latch the backpack",
           "view": "components",
           "slots": [],
-          "goal": "Close the backpack with the crane, latch it and shut the service covers, using the UPPER GANTRY panel at 20.6 m beside the left lift to open the leaves before raising the crane.",
+          "goal": "Close the backpack with the crane, latch it and shut the service covers.",
           "objectives": [
             {
               "op": "connect",
@@ -18888,7 +18880,7 @@
           "view": "components",
           "note": {
             "at": 0,
-            "text": "At the transfer table lever by the sole of the foot, push it to the far left (PARK), seen from the foot end, to clear the Limb Bay."
+            "text": "The lever's far left (PARK) is as seen from the foot end."
           },
           "machine_scope": {
             "service_crane": {
@@ -18913,7 +18905,7 @@
         },
         {
           "title": "Left shoulder: deliver the retained arm",
-          "goal": "Crane the left arm from the arm rig and seat its shoulder ball, using the UPPER GANTRY panel at 20.6 m beside the left lift to open the way before crossing.",
+          "goal": "Crane the arm from its rig and seat its shoulder ball.",
           "slots": [
             "left_arm"
           ],
@@ -19079,7 +19071,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "Use a workshop-side rope from the left lift's ROPE ACCESS stop. The seam keys only fit one way round."
+            "text": "Work from a workshop-side rope off the left lift's ROPE ACCESS stop."
           }
         },
         {
@@ -19300,7 +19292,7 @@
         },
         {
           "title": "Left shoulder: connect services",
-          "goal": "Hand the arm's weight to the shoulder, plug in its services and release the crane, using the UPPER GANTRY panel at 20.6 m beside the left lift to open the leaves before raising the crane.",
+          "goal": "Hand the arm's weight to the shoulder, plug in its services and release the crane.",
           "slots": [
             "left_arm/service"
           ],
@@ -19483,7 +19475,7 @@
         },
         {
           "title": "Right shoulder: deliver the retained arm",
-          "goal": "Crane the right arm from the arm rig and seat its shoulder ball, using the UPPER GANTRY panel at 20.6 m beside the left lift to open the way before crossing.",
+          "goal": "Crane the arm from its rig and seat its shoulder ball.",
           "slots": [
             "right_arm"
           ],
@@ -19649,7 +19641,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "Use a workshop-side rope from the left lift's ROPE ACCESS stop. The seam keys only fit one way round."
+            "text": "The seam keys fit only one way round."
           }
         },
         {
@@ -19870,7 +19862,7 @@
         },
         {
           "title": "Right shoulder: connect services",
-          "goal": "Hand the arm's weight to the shoulder, plug in its services and release the crane, using the UPPER GANTRY panel at 20.6 m beside the left lift to open the leaves before raising the crane.",
+          "goal": "Hand the arm's weight to the shoulder, plug in its services and release the crane.",
           "slots": [
             "right_arm/service"
           ],
@@ -19984,7 +19976,7 @@
         },
         {
           "title": "Left pauldron: deliver carrier",
-          "goal": "Crane the left pauldron carrier onto the shoulder, using the UPPER GANTRY panel at 20.6 m beside the left lift to open the way before crossing.",
+          "goal": "Crane the carrier onto the shoulder.",
           "slots": [
             "left_pauldron"
           ],
@@ -20077,7 +20069,7 @@
         },
         {
           "title": "Left pauldron: retain carrier",
-          "goal": "Bolt the carrier to the arm, then raise the crane, using the UPPER GANTRY panel at 20.6 m beside the left lift to open the leaves before raising the crane.",
+          "goal": "Bolt the carrier to the arm, then raise the crane.",
           "slots": [
             "left_pauldron/bolt_1",
             "left_pauldron/bolt_2",
@@ -20138,7 +20130,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "The long bolts go in the bosses nearest the shoulder, the short ones farther along the arm."
+            "text": "The long bolts go nearest the shoulder."
           },
           "machine_scope": {
             "service_crane": {
@@ -20194,7 +20186,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "Take it on the left lift's shelf to ROPE ACCESS, then carry it with two hands while descending a workshop-side rope."
+            "text": "Take it up on the left lift's shelf to ROPE ACCESS, then carry it down a workshop-side rope."
           }
         },
         {
@@ -20250,7 +20242,7 @@
         },
         {
           "title": "Right pauldron: deliver carrier",
-          "goal": "Crane the right pauldron carrier onto the shoulder, using the UPPER GANTRY panel at 20.6 m beside the left lift to open the way before crossing.",
+          "goal": "Crane the carrier onto the shoulder.",
           "slots": [
             "right_pauldron"
           ],
@@ -20343,7 +20335,7 @@
         },
         {
           "title": "Right pauldron: retain carrier",
-          "goal": "Bolt the carrier to the arm, then raise the crane, using the UPPER GANTRY panel at 20.6 m beside the left lift to open the leaves before raising the crane.",
+          "goal": "Bolt the carrier to the arm, then raise the crane.",
           "slots": [
             "right_pauldron/bolt_1",
             "right_pauldron/bolt_2",
@@ -20404,7 +20396,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "The long bolts go in the bosses nearest the shoulder, the short ones farther along the arm."
+            "text": "The long bolts go nearest the shoulder."
           },
           "machine_scope": {
             "service_crane": {
@@ -20460,7 +20452,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "Take it on the left lift's shelf to ROPE ACCESS, then carry it with two hands while descending a workshop-side rope."
+            "text": "Take it up on the left lift's shelf to ROPE ACCESS, then carry it down a workshop-side rope."
           }
         },
         {
@@ -20516,7 +20508,7 @@
         },
         {
           "title": "Bring the head baseplate to the heavy module rig",
-          "goal": "Fit head baseplate inserts on the heavy module rig and crane the head baseplate onto it.",
+          "goal": "Fit the matching inserts, then crane it onto the rig.",
           "slots": [],
           "objectives": [
             {
@@ -20590,7 +20582,7 @@
         },
         {
           "title": "Head baseplate: deliver",
-          "goal": "Crane the head baseplate onto the head, using the UPPER GANTRY panel at 20.6 m beside the left lift to open the way before crossing.",
+          "goal": "Crane it onto the head.",
           "slots": [
             "head_baseplate"
           ],
@@ -20683,7 +20675,7 @@
         },
         {
           "title": "Head baseplate: retain",
-          "goal": "Bolt the head baseplate down.",
+          "goal": "Bolt it down.",
           "slots": [
             "hd-w24/001",
             "hd-m24160/001",
@@ -20740,12 +20732,12 @@
           ],
           "note": {
             "at": 0,
-            "text": "Descend a workshop-side rope from the left lift's ROPE ACCESS stop; the rear pair uses the deeper tool lane."
+            "text": "The rear pair uses the deeper tool lane."
           }
         },
         {
           "title": "Head baseplate: connect loom",
-          "goal": "Plug in the head loom, then raise the crane, using the UPPER GANTRY panel at 20.6 m beside the left lift to open the leaves before raising the crane.",
+          "goal": "Plug in the head loom, then raise the crane.",
           "slots": [
             "hd-loom/001"
           ],
@@ -20817,7 +20809,7 @@
         },
         {
           "title": "Bring the left wraparound side to the heavy module rig",
-          "goal": "Fit left wraparound side inserts on the heavy module rig and crane the left wraparound side onto it.",
+          "goal": "Fit the matching inserts, then crane it onto the rig.",
           "slots": [],
           "objectives": [
             {
@@ -20891,7 +20883,7 @@
         },
         {
           "title": "Left wraparound side: deliver",
-          "goal": "Crane the left wraparound side onto the head, using the UPPER GANTRY panel at 20.6 m beside the left lift to open the way before crossing.",
+          "goal": "Crane it onto the head.",
           "slots": [
             "head_left"
           ],
@@ -20984,7 +20976,7 @@
         },
         {
           "title": "Left wraparound side: retain",
-          "goal": "Bolt the left wraparound side down, then raise the crane, using the UPPER GANTRY panel at 20.6 m beside the left lift to open the leaves before raising the crane.",
+          "goal": "Bolt it down, then raise the crane.",
           "slots": [
             "hd-m12100/001",
             "hd-m12100/002"
@@ -21059,7 +21051,7 @@
         },
         {
           "title": "Bring the right wraparound side to the heavy module rig",
-          "goal": "Fit right wraparound side inserts on the heavy module rig and crane the right wraparound side onto it.",
+          "goal": "Fit the matching inserts, then crane it onto the rig.",
           "slots": [],
           "objectives": [
             {
@@ -21133,7 +21125,7 @@
         },
         {
           "title": "Right wraparound side: deliver",
-          "goal": "Crane the right wraparound side onto the head, using the UPPER GANTRY panel at 20.6 m beside the left lift to open the way before crossing.",
+          "goal": "Crane it onto the head.",
           "slots": [
             "head_right"
           ],
@@ -21226,7 +21218,7 @@
         },
         {
           "title": "Right wraparound side: retain",
-          "goal": "Bolt the right wraparound side down, then raise the crane, using the UPPER GANTRY panel at 20.6 m beside the left lift to open the leaves before raising the crane.",
+          "goal": "Bolt it down, then raise the crane.",
           "slots": [
             "hd-m12100/003",
             "hd-m12100/004"
@@ -21301,7 +21293,7 @@
         },
         {
           "title": "Bring the structural head top to the heavy module rig",
-          "goal": "Fit structural head top inserts on the heavy module rig and crane the structural head top onto it.",
+          "goal": "Fit the matching inserts, then crane it onto the rig.",
           "slots": [],
           "objectives": [
             {
@@ -21375,7 +21367,7 @@
         },
         {
           "title": "Structural head top: deliver",
-          "goal": "Crane the structural head top onto the head, using the UPPER GANTRY panel at 20.6 m beside the left lift to open the way before crossing.",
+          "goal": "Crane it onto the head.",
           "slots": [
             "head_top"
           ],
@@ -21468,7 +21460,7 @@
         },
         {
           "title": "Structural head top: retain",
-          "goal": "Bolt the structural head top down, then raise the crane, using the UPPER GANTRY panel at 20.6 m beside the left lift to open the leaves before raising the crane.",
+          "goal": "Bolt it down, then raise the crane.",
           "slots": [
             "hd-m12160/001",
             "hd-m12160/002",
@@ -21529,7 +21521,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "Use exit-side ropes for the rear bolts and workshop-side ropes for the front bolts."
+            "text": "Rear bolts from exit-side ropes, front bolts from workshop-side ropes."
           },
           "machine_scope": {
             "service_crane": {
@@ -21585,7 +21577,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "Take it on the left lift's shelf to ROPE ACCESS, then carry it down a workshop-side rope. From 1 m forward, slide straight back."
+            "text": "From 1 m in front, slide it straight back."
           }
         },
         {
@@ -21678,7 +21670,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "The plug is at the lower right front, clear of the guides."
+            "text": "The plug is at the lower right front."
           }
         },
         {
@@ -21719,7 +21711,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "Take it on the left lift's shelf to ROPE ACCESS, then carry it down a workshop-side rope. From 18 cm forward, slide straight back."
+            "text": "From 18 cm in front, slide it straight back."
           }
         },
         {
@@ -21806,7 +21798,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "Take it on the left lift's shelf to ROPE ACCESS, then carry it down a workshop-side rope. Lower it onto the two hooks."
+            "text": "Lower it onto the two hooks."
           }
         },
         {
@@ -21851,7 +21843,7 @@
         },
         {
           "title": "Bring the decorative head crown to the heavy module rig",
-          "goal": "Fit decorative head crown inserts on the heavy module rig and crane the decorative head crown onto it.",
+          "goal": "Fit the matching inserts, then crane it onto the rig.",
           "slots": [],
           "objectives": [
             {
@@ -21925,7 +21917,7 @@
         },
         {
           "title": "Decorative head crown: deliver",
-          "goal": "Crane the decorative head crown onto the head, using the UPPER GANTRY panel at 20.6 m beside the left lift to open the way before crossing.",
+          "goal": "Crane it onto the head.",
           "slots": [
             "head_crown"
           ],
@@ -22018,7 +22010,7 @@
         },
         {
           "title": "Decorative head crown: retain",
-          "goal": "Bolt the decorative head crown down, then raise the crane, using the UPPER GANTRY panel at 20.6 m beside the left lift to open the leaves before raising the crane.",
+          "goal": "Bolt it down, then raise the crane.",
           "slots": [
             "hd-m12100/005",
             "hd-m12100/006"
@@ -22125,7 +22117,7 @@
           "title": "Prepared core cartridge",
           "view": "overview",
           "slots": [],
-          "body": "The core cartridge, keyed rails and four captive retaining bolts are supplied. Keep it horizontal on the heavy module rig's core saddles. Its forward magnetic connector captures two side pads; the aft magnetic connector attaches to the rear pad. The chest manual owns guide insertion, retention and rear connection."
+          "body": "Supplied with its keyed rails and captive bolts. The chest manual covers mounting it."
         }
       ]
     },
@@ -22180,7 +22172,7 @@
           "title": "Prepared open backpack",
           "view": "overview",
           "slots": [],
-          "body": "The backpack frame, rear cover, nozzles, hinge eyes, telescopic struts and lower latches are supplied together. Fit backpack perimeter inserts on the empty heavy module rig, then use Backpack to Heavy Module Bay to collect this same unit from its rig. Its front face rests downward, in the fully open installation orientation. Two structural lifting pads carry it with the shared spreader."
+          "body": "Supplied assembled and fully open. The chest manual covers mounting it."
         }
       ]
     },
@@ -22252,7 +22244,7 @@
           "title": "Arm rig",
           "view": "overview",
           "slots": [],
-          "body": "Before bringing the arm rig into the Limb Bay, park the leg rig: at the transfer table lever by the sole of the foot, push it to the far left (PARK), seen from the foot end. The arm rig holds the prepared arm on three saddles and six clamps. Use the shared crane's Arm rig to Limb Bay task, fit all four magnetic connectors, then raise and transfer the retained arm rig. Its floor locks engage before the crane releases. Reverse the same task to park an unfinished arm without changing its construction."
+          "body": "Park the leg rig first: table lever to the far left (PARK), seen from the foot end. Reverse the crane task to park an unfinished arm."
         }
       ]
     },
@@ -22305,7 +22297,7 @@
           "title": "Prepared left arm",
           "view": "overview",
           "slots": [],
-          "body": "The upper arm, restrained elbow, forearm, neutral wrist and retained hand are supplied together. The arm rig supports three structural pads; four structural lifting faces carry the arm. Shoulder retention, drives, services and pauldron work belong to the chest manual."
+          "body": "Supplied assembled. The chest manual covers mounting it."
         }
       ]
     },
@@ -22358,7 +22350,7 @@
           "title": "Prepared right arm",
           "view": "overview",
           "slots": [],
-          "body": "The upper arm, restrained elbow, forearm, neutral wrist and retained hand are supplied together. The arm rig supports three structural pads; four structural lifting faces carry the arm. Shoulder retention, drives, services and pauldron work belong to the chest manual."
+          "body": "Supplied assembled. The chest manual covers mounting it."
         }
       ]
     },
@@ -22392,7 +22384,7 @@
           "title": "Prepared pauldron carrier",
           "view": "overview",
           "slots": [],
-          "body": "Open bottom and inboard cavity; use the two front/rear rig plates. Mounting bolts and panels belong to the chest manual."
+          "body": "Supplied prepared. The chest manual covers mounting it."
         }
       ]
     },
@@ -22426,7 +22418,7 @@
           "title": "Prepared pauldron carrier",
           "view": "overview",
           "slots": [],
-          "body": "Open bottom and inboard cavity; use the two front/rear rig plates. Mounting bolts and panels belong to the chest manual."
+          "body": "Supplied prepared. The chest manual covers mounting it."
         }
       ]
     },
@@ -22458,7 +22450,7 @@
           "title": "Head baseplate preparation supplied",
           "view": "overview",
           "slots": [],
-          "body": "Upright structural frames, locating tabs and magnetic pads are prepared. The chest manual owns installation and external hardware."
+          "body": "Supplied prepared. The chest manual covers mounting it."
         }
       ]
     },
@@ -22490,7 +22482,7 @@
           "title": "Left wraparound side preparation supplied",
           "view": "overview",
           "slots": [],
-          "body": "Upright structural frames, locating tabs and magnetic pads are prepared. The chest manual owns installation and external hardware."
+          "body": "Supplied prepared. The chest manual covers mounting it."
         }
       ]
     },
@@ -22522,7 +22514,7 @@
           "title": "Right wraparound side preparation supplied",
           "view": "overview",
           "slots": [],
-          "body": "Upright structural frames, locating tabs and magnetic pads are prepared. The chest manual owns installation and external hardware."
+          "body": "Supplied prepared. The chest manual covers mounting it."
         }
       ]
     },
@@ -22554,7 +22546,7 @@
           "title": "Structural head top preparation supplied",
           "view": "overview",
           "slots": [],
-          "body": "Upright structural frames, locating tabs and magnetic pads are prepared. The chest manual owns installation and external hardware."
+          "body": "Supplied prepared. The chest manual covers mounting it."
         }
       ]
     },
@@ -22586,7 +22578,7 @@
           "title": "Decorative head crown preparation supplied",
           "view": "overview",
           "slots": [],
-          "body": "Upright structural frames, locating tabs and magnetic pads are prepared. The chest manual owns installation and external hardware."
+          "body": "Supplied prepared. The chest manual covers mounting it."
         }
       ]
     },
@@ -24399,7 +24391,7 @@
           "title": "Prepared foot, empty leg rail",
           "view": "overview",
           "slots": [],
-          "body": "The complete 135-piece foot is supplied on its rig. The leg rig and hip assembly connections are empty. Build the leg here, then open the hip assembly manual for rail travel, seating and retention. Knee and ankle transport braces are equipment, not loose parts."
+          "body": "Build the leg on the finished foot. The hip assembly manual covers mounting it."
         },
         {
           "title": "Deliver the foot",
@@ -24782,7 +24774,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "Approach from the side away from the part rigs, standing back toward the knee."
+            "text": "Reach it from the side away from the part rigs."
           },
           "diagram_views": [
             {
@@ -24977,7 +24969,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "Insert from the right leg's outward (+X) axle aisle. The cap and its screws fit on the inner side."
+            "text": "Insert it from the outward axle aisle."
           },
           "diagram_views": [
             {
@@ -25259,7 +25251,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "Insert the bolts from the hip side, toward the knee. These are M24 × 100, not the hip assembly M24 × 140."
+            "text": "Bolt from the hip side with M24 × 100, not the hip's M24 × 140."
           },
           "diagram_views": [
             {
@@ -25323,13 +25315,13 @@
           "title": "Structural leg ready",
           "view": "prepared",
           "slots": [],
-          "body": "All leg construction is complete. Raise the empty crane. To park an unfinished leg without losing progress, pull its foot support away, then move the transfer table lever by the sole of the foot to the far left (PARK), seen from the foot end. For rear work at RIGHT HIP · BUILD, keep the foot support under the foot and the transport braces locked, and park the movable platform. At the turnover box at the head end of the table, hold RAISE fully, then hold ROLL in either direction; each fresh press turns to the next 90° stop. ROLL back to neutral, then hold LOWER to return to construction height. Open the hip assembly manual for delivery."
+          "body": "To park, pull the foot support away and push the table lever to the far left (PARK), seen from the foot end. For rear work, use the turnover box: RAISE, ROLL, then ROLL back and LOWER."
         },
         {
           "title": "Supported construction recovery",
           "view": "overview",
           "slots": [],
-          "body": "Before construction disassembly, move the transfer table lever to the middle detent (RIGHT HIP · BUILD), seen from the foot end. Use the turnover box at the head end of the table for rear access: with the foot support under the foot and braces locked, hold RAISE, then ROLL to each 90° stop. ROLL back to neutral, then LOWER before moving the table. To park the supported leg, pull the foot support away and move the table lever to the far left (PARK), seen from the foot end. Select the affected crane task, lower at the leg rig and attach both magnetic connectors to take the weight before Z removes its retaining hardware. Reverse each task: remove all flange pairs before lifting shin or beam; remove cap screws, washers, cap and axle before lifting the fork. Raise crane withdraws the supported part through the reverse axial approach; Put back and Lower crane returns it. Detach and stow only after it is seated on its rig. Undo FA-605-R before shin removal. With all structural work removed and the leg rig home, use the foot rig to take the foot back and lower it to dispatch."
+          "body": "To remove a part, attach the crane to it before Z takes out its hardware, newest first. Unplug FA-605-R before removing the shin. Detach the crane only once the part is back on its rig."
         }
       ]
     },
@@ -29324,7 +29316,7 @@
             "title": "Prepared foot, empty leg rail",
             "view": "overview",
             "slots": [],
-            "body": "The complete 135-piece foot is supplied on its rig. The leg rig and hip assembly connections are empty. Build the leg here, then open the hip assembly manual for rail travel, seating and retention. Knee and ankle transport braces are equipment, not loose parts."
+            "body": "Build the leg on the finished foot. The hip assembly manual covers mounting it."
           },
           {
             "title": "Deliver the foot",
@@ -29707,7 +29699,7 @@
             ],
             "note": {
               "at": 0,
-              "text": "Approach from the side away from the part rigs, standing back toward the knee."
+              "text": "Reach it from the side away from the part rigs."
             },
             "diagram_views": [
               {
@@ -30184,7 +30176,7 @@
             ],
             "note": {
               "at": 0,
-              "text": "Insert the bolts from the hip side, toward the knee. These are M24 × 100, not the hip assembly M24 × 140."
+              "text": "Bolt from the hip side with M24 × 100, not the hip's M24 × 140."
             },
             "diagram_views": [
               {
@@ -30248,13 +30240,13 @@
             "title": "Structural leg ready",
             "view": "prepared",
             "slots": [],
-            "body": "All leg construction is complete. Raise the empty crane. To park an unfinished leg without losing progress, pull its foot support away, then move the transfer table lever by the sole of the foot to the far left (PARK), seen from the foot end. For rear work at RIGHT HIP · BUILD, keep the foot support under the foot and the transport braces locked, and park the movable platform. At the turnover box at the head end of the table, hold RAISE fully, then hold ROLL in either direction; each fresh press turns to the next 90° stop. ROLL back to neutral, then hold LOWER to return to construction height. Open the hip assembly manual for delivery."
+            "body": "To park, pull the foot support away and push the table lever to the far left (PARK), seen from the foot end. For rear work, use the turnover box: RAISE, ROLL, then ROLL back and LOWER."
           },
           {
             "title": "Supported construction recovery",
             "view": "overview",
             "slots": [],
-            "body": "Before construction disassembly, move the transfer table lever to the middle detent (RIGHT HIP · BUILD), seen from the foot end. Use the turnover box at the head end of the table for rear access: with the foot support under the foot and braces locked, hold RAISE, then ROLL to each 90° stop. ROLL back to neutral, then LOWER before moving the table. To park the supported leg, pull the foot support away and move the table lever to the far left (PARK), seen from the foot end. Select the affected crane task, lower at the leg rig and attach both magnetic connectors to take the weight before Z removes its retaining hardware. Reverse each task: remove all flange pairs before lifting shin or beam; remove cap screws, washers, cap and axle before lifting the fork. Raise crane withdraws the supported part through the reverse axial approach; Put back and Lower crane returns it. Detach and stow only after it is seated on its rig. Undo FA-605-L before shin removal. With all structural work removed and the leg rig home, use the foot rig to take the foot back and lower it to dispatch."
+            "body": "To remove a part, attach the crane to it before Z takes out its hardware, newest first. Unplug FA-605-L before removing the shin. Detach the crane only once the part is back on its rig."
           }
         ]
       },

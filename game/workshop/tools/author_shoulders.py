@@ -167,15 +167,15 @@ def extend(trial, chest, arms, kinds, diagram):
         if side=="left":
             chest["manual"].append(dict(title="Bring the arm rig to the Limb Bay", goal="Park the leg rig and crane the arm rig into the Limb Bay.",
                 slots=[], objectives=[operate(rail,"table:park")]+crane_to("cassette")+park(), view="components",
-                note=dict(at=0, text="At the transfer table lever by the sole of the foot, push it to the far left (PARK), seen from the foot end, to clear the Limb Bay.")))
+                note=dict(at=0, text="The lever's far left (PARK) is as seen from the foot end.")))
         else:
             chest["manual"].append(dict(title="Bring the right arm onto the arm rig", goal="Crane the right arm onto the arm rig.",
                 slots=[], objectives=crane_to("right_arm_store")+park(), view="components"))
-        chest["manual"] += [page("deliver the retained arm","Crane the "+side+" arm from the arm rig and seat its shoulder ball.",[uid],
+        chest["manual"] += [page("deliver the retained arm","Crane the arm from its rig and seat its shoulder ball.",[uid],
                 crane_to(uid, uid), dict(at=2, text="Keep all four connectors attached until the arm's services are connected.")),
             page("retain the ball","Clamp both ring halves around the shoulder ball.",retention,
                 [dict(op="fit", slots=list(rings)), dict(op="fit", slots=list(retention[len(rings):]))],
-                dict(at=0, text="Use a workshop-side rope from the left lift's ROPE ACCESS stop. The seam keys only fit one way round.")),
+                dict(at=0, text="Work from a workshop-side rope off the left lift's ROPE ACCESS stop." if side=="left" else "The seam keys fit only one way round.")),
             page("fit the neutral brace","Fit the shoulder brace that holds the arm straight.",bracing,
                 [dict(op="fit", slots=[bracing[0]]), dict(op="fit", slots=list(bracing[1:]))])]
         for n,ids in enumerate(drive_pages,1):

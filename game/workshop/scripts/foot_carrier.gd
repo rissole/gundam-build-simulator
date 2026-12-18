@@ -79,7 +79,7 @@ func can_receive(assembly: String) -> bool:
 ## The crane sets a foot on the empty carrier at dispatch, and lifts it off again only there.
 func receiving_error(uid: String = "", _destination: String = "") -> String:
 	if carrying(null,uid):return "" if path==0 and withdrawal==0 and not moving else "Return the receiving carrier to dispatch first."
-	return "" if can_receive(uid) else "Return the empty foot rig to dispatch, extend its sole pads and select the matching leg on the leg rig."
+	return "" if can_receive(uid) else "Return the empty foot rig to dispatch first."
 
 ## A crane still attached to the foot it set down holds the carrier at dispatch.
 func validate_crane(_crane_state: Dictionary, _model: AssemblyModel, state: Dictionary = {}) -> Array[String]:
@@ -140,7 +140,7 @@ func action_error(action: String) -> String:
 	if not handoff.is_empty():return "" if action == "advance" else "Next resumes the interrupted support transfer."
 	var rail = game.equipment.get_equipment("leg_rail")
 	if carrying() or action=="advance":
-		if rail != null and (not rail.can_construct() or rail.active_assembly!=receiving_assembly):return "Select the matching leg and return its engaged leg rig home before transferring this foot."
+		if rail != null and (not rail.can_construct() or rail.active_assembly!=receiving_assembly):return "Bring the matching leg rig home first."
 		if action=="advance" and not carrying() and not mounted():return "Crane the prepared foot onto the empty foot rig first."
 	if action == "advance" and path >= last_phase-.0001:return "The foot is already seated on the leg rig."
 	if action == "return":
@@ -248,9 +248,9 @@ func motion_error(from: float, to: float, pullback: float = -1) -> String:
 	return Sweep.sweep(get_world_3d().direct_space_state,groups,Sweep.steps(pose_at(from),pose_at(to),3,.025),func(weight: float) -> Transform3D:return pose_at(lerpf(from,to,weight)),PhysicsLayers.ALL,ignored,equipment_id).get("error","")
 
 func busy_reason(subject: String) -> String:
-	if subject=="rail" and carrying():return "Seat the prepared foot on its matching leg rig before changing the leg rig."
+	if subject=="rail" and carrying():return "Seat the foot on the leg rig first."
 	if subject in ["rail",receiving_assembly] and moving:return "Wait for the guided foot transfer to stop."
-	if subject == "rail" and mounted() and (not handoff.is_empty() or path==last_phase and withdrawal != 1):return "Press Next on the foot rig to finish withdrawing it before moving the leg rig."
+	if subject == "rail" and mounted() and (not handoff.is_empty() or path==last_phase and withdrawal != 1):return "Press Next on the foot rig to finish withdrawing."
 	return ""
 
 func undo(subject: String) -> Dictionary:

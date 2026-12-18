@@ -137,8 +137,9 @@ func run() -> void:
 			if covered.has(key):continue
 			missing.append("[%s,%d,%s]"%[str(owner),index,str(step_page.get("title",""))])
 	expect(missing.is_empty(),"pages missing from chapters and reference: "+joined(missing))
-	var pad_first := "Prepare a heel pad (1 of 2)"
-	var pad_second := "Prepare a heel pad (2 of 2)"
+	# Both pad steps share one title; the chapter line numbers them.
+	var pad_first := "Prepare a heel pad"
+	var pad_second := "Prepare a heel pad"
 	var tracked: Dictionary = progress.tracked()
 	expect(str(tracked.get("title","")) == pad_first,"tracked starts at "+pad_first+", got "+str(tracked.get("title","")))
 	expect(progress.status("pad_1",0) == "ready","the first heel-pad step is ready, got "+progress.status("pad_1",0))
@@ -151,7 +152,12 @@ func run() -> void:
 			var state := progress.status(str(step.owner),int(step.page))
 			if state != "locked":unlocked.append(title+" / "+str(step.title)+"="+state)
 	expect(unlocked.is_empty(),"Hip assembly delivery and left-leg steps are locked: "+joined(unlocked))
-	expect(progress.ready_count(tracked) >= 2,"other ready steps, got "+str(progress.ready_count(tracked)))
+	var others := 0
+	for chapter in progress.chapters():
+		for step in chapter.steps:
+			var state := progress.status(str(step.owner),int(step.page))
+			if state in ["ready","in_progress"] and not (str(step.owner) == str(tracked.owner) and int(step.page) == int(tracked.page)):others += 1
+	expect(others >= 2,"other ready steps, got "+str(others))
 	# The heel pads are identical: whichever is started first is the first step.
 	expect(game.model.move_assembly("pad_2","station:pad_2").is_empty(),"hang the authored second pad first")
 	progress.refresh()

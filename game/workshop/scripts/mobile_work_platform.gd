@@ -21,6 +21,8 @@ var mode = ""
 var speed = 0.0
 var turn_speed = 0.0
 var blocked_reason = ""
+## The drive hint prints the hold reason, so the registry does not toast it.
+var reports_holds_itself := true
 var call_remaining = 0.0
 var deck: AnimatableBody3D
 var base: StaticBody3D

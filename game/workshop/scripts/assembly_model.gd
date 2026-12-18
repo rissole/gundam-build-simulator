@@ -123,7 +123,7 @@ func assembly_access_error(assembly: String, slot: String = "") -> String:
 	var a: Dictionary = assemblies[assembly]
 	var d: Dictionary = definitions.assemblies[a.definition]
 	var policy: String = slot_definition(assembly,slot).get("access_policy",d.get("access_policy","independent"))
-	if not a.parent.is_empty() and policy != "mounted":return "This child is installed. Undo its parent installation before changing its internals."
+	if not a.parent.is_empty() and policy != "mounted":return "Remove this assembly before changing its parts."
 	var root: String = top_level(assembly)
 	if root.is_empty():return "Invalid assembly ownership."
 	var root_location: String = assemblies[root].location

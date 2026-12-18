@@ -26,7 +26,7 @@ func manual_subject(objective: Dictionary) -> String:
 	return "Upper gantry" if str(objective.get("command","")).begins_with("upper_") else "Lower gantry"
 func command_label(command: String, _task: String = "") -> String:return "Open" if command.ends_with("_open") else "Close"
 func manual_hint(objective: Dictionary) -> String:
-	return ("UPPER GANTRY panel at 20.6" if str(objective.get("command","")).begins_with("upper_") else "LOWER GANTRY panel at 8.4")+" m beside the left lift"
+	return ("20.6" if str(objective.get("command","")).begins_with("upper_") else "8.4")+" m, left lift"
 func manual_control_actions(objective: Dictionary) -> Array:return [objective.command]
 func controls() -> Array[Dictionary]:return entries
 func action_error(action: String) -> String:return "" if action in MANUAL_COMMANDS else "Unknown front control."

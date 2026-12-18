@@ -43,7 +43,7 @@ func capacity_error(uid: String) -> String:
 	if used+size_of(uid)>2:return "Shelf full: it holds two one-hand components or one two-hand component."
 	var bound = stow_bounds(uid)
 	var limit = AssemblyRuntime.vec(shelf.get("two_hand_capacity",[shelf.size[0],shelf.size[2],1.2]))
-	if size_of(uid)==2 and (bound.size.x>limit.x+.00001 or bound.size.z>limit.y+.00001 or bound.size.y>limit.z+.00001):return "This component does not fit the shelf in its supported storage orientation."
+	if size_of(uid)==2 and (bound.size.x>limit.x+.00001 or bound.size.z>limit.y+.00001 or bound.size.y>limit.z+.00001):return "This component does not fit the shelf."
 	return ""
 
 func stow_basis(uid: String) -> Basis:

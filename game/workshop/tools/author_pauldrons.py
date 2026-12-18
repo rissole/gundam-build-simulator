@@ -146,7 +146,7 @@ def extend(trial, chest, arms, kinds, layout, diagram):
         definitions[uid]=dict(title="Prepared "+side+" pauldron carrier",carry_class="equipment",bounds=[1.18,1.40,1.30],
             work_locations=["support","parent"],interaction="components",context_sources=context,slots={},
             supplied_milestones=["prepared"],milestones=dict(prepared=[]),
-            manual=[dict(title="Prepared pauldron carrier",view="overview",slots=[],body="Open bottom and inboard cavity; use the two front/rear rig plates. Mounting bolts and panels belong to the chest manual.")])
+            manual=[dict(title="Prepared pauldron carrier",view="overview",slots=[],body="Supplied prepared. The chest manual covers mounting it.")])
         seat_source="PD-"+side.upper()+"-SEAT__001"
         source(seat_source,carrier_at,[box([0,0,0],[.02,.02,.02])])
         slots[uid]=dict(assembly=uid,milestone="prepared",requires=[side+"_arm/service"],pose_source=seat_source,label=definitions[uid]["title"],
@@ -187,13 +187,13 @@ def extend(trial, chest, arms, kinds, layout, diagram):
                 diagram_views=[diagram(title,[slots[s]["pose_source"] for s in ids])])
             if note is not None: record["note"] = note
             return record
-        chest["manual"] += [page("deliver carrier","Crane the "+side+" pauldron carrier onto the shoulder.",[uid],
+        chest["manual"] += [page("deliver carrier","Crane the carrier onto the shoulder.",[uid],
                 crane_to(uid, uid), dict(at=2, text="Keep both connectors attached until the carrier is bolted.")),
             page("retain carrier","Bolt the carrier to the arm, then raise the crane.",bolts,
                 [dict(op="fit", slots=list(bolts))]+park(),
-                dict(at=0, text="The long bolts go in the bosses nearest the shoulder, the short ones farther along the arm.")),
+                dict(at=0, text="The long bolts go nearest the shoulder.")),
             page("front closure","Fit the front panel.",[panels[0]],
-                [dict(op="fit", slots=[panels[0]])], dict(at=0, text="Take it on the left lift's shelf to ROPE ACCESS, then carry it with two hands while descending a workshop-side rope.")),
+                [dict(op="fit", slots=[panels[0]])], dict(at=0, text="Take it up on the left lift's shelf to ROPE ACCESS, then carry it down a workshop-side rope.")),
             page("rear closure","Fit the rear strip, then release the arm's joint restraints.",[panels[1]],
                 [dict(op="fit", slots=[panels[1]])]+releases,
                 dict(at=1, text="Re-engage the restraints before reopening a panel."))]

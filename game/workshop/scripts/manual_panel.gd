@@ -20,7 +20,6 @@ var objective_rows: VBoxContainer
 var note_row: HBoxContainer
 var note_label: Label
 var diagram_rule: ColorRect
-var ready_label: Label
 var diagram: Control
 var _panel_signature: String = ""
 var manual_id: String = "foot"
@@ -86,8 +85,6 @@ func build(root: Control) -> void:
 	var footer = HBoxContainer.new()
 	footer.add_theme_constant_override("separation",8)
 	footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ready_label = hud.label("",12,hud.muted)
-	footer.add_child(ready_label)
 	var spacer = Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -268,7 +265,6 @@ func _step_signature(step: Dictionary) -> String:
 	if note is Dictionary:
 		parts.append(str(note.get("at",-1)))
 		parts.append(str(note.get("text","")))
-	parts.append(str(game.manual_progress.ready_count(step)))
 	parts.append(str(diagram_entries(owner,page_index)))
 	return "|".join(parts)
 
@@ -300,7 +296,6 @@ func _fill_step_panel(step: Dictionary) -> void:
 		objective_rows.visible = false
 		body_scroll.visible = false
 		note_row.visible = false
-		ready_label.visible = false
 		return
 	var definition: Dictionary = step.definition if step.get("definition") is Dictionary else {}
 	var objectives: Array = definition.get("objectives",[]) if definition.get("objectives") is Array else []
@@ -368,8 +363,5 @@ func _fill_step_panel(step: Dictionary) -> void:
 	note_row.visible = not control_note.is_empty()
 	if note_row.visible:
 		note_label.text = control_note
-	var ready: int = game.manual_progress.ready_count(step)
-	ready_label.visible = ready > 0
-	ready_label.text = "%d more ready to start"%ready
 	var packed: Array = diagram_entries(owner,page_index)
 	diagram.show_parts(game,packed[0],packed[1])

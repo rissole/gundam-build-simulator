@@ -200,7 +200,7 @@ func run() -> void:
 	expect(game.assembly_node("carrier_a").global_transform.is_equal_approx(authored_carrier_pose) and game.assembly_node("carrier_a").get_child(0).global_transform.is_equal_approx(authored_motor_pose),"Authored child frame and offset starter mesh match independent expected poses after mounting")
 
 	expect(not game.model.undo("frame_a").ok,"Deep child undo cannot silently invalidate mounted ancestors")
-	expect(game.model.assembly_access_error("frame_a","left").contains("installed"),"Mounted internal work is locked by the explicit default access policy")
+	expect(game.model.assembly_access_error("frame_a","left").contains("Remove this assembly"),"Mounted internal work is locked by the explicit default access policy")
 	game.model.definitions.assemblies.frame.access_policy = "mounted"
 	game.model.definitions.assemblies.frame.work_locations.append("fixture")
 	expect(game.model.assembly_access_error("frame_a","left").is_empty(),"Authored mounted access traverses to the stationary outer owner")

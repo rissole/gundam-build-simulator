@@ -208,7 +208,7 @@ func rig_error(action: String, _point: String) -> String:
 func departure_error() -> String:
 	if not _attached() and retained():return ""
 	if rigged() and not spec.retention_slots.any(func(sid):return _has([sid])) and not spec.closure_slots.any(func(sid):return _has([sid])):return ""
-	return "Release the retained load's magnetic connectors, or remove its closures and retention under full crane support before lifting."
+	return "Remove its retention with the crane attached first."
 
 func placement_error(owner: String, sid: String) -> String:
 	if owner!=spec.owner:return ""
@@ -217,7 +217,7 @@ func placement_error(owner: String, sid: String) -> String:
 		return "Retain "+_title()+" and release every crane end before fitting its closures." if not retained() or _attached() else ""
 	if sid in spec.retention_slots:
 		if spec.get("item",false):return "Seat "+_title()+" on its local supports before fastening." if not active else ""
-		return "Keep the matching crane down with all magnetic connectors attached while fitting retention." if not active or not rigged() else ""
+		return "Keep the crane attached while fitting retention." if not active or not rigged() else ""
 	return ""
 
 func access_error(owner: String) -> String:

@@ -69,7 +69,8 @@ def bind_fronts(recipes, chapters):
                 if not delivery:
                     insert(page, at, front("upper_open"))
             if delivery or ret:
-                page["goal"] = page["goal"].rstrip(".") + ", using the UPPER GANTRY panel at 20.6 m beside the left lift to " + ("open the way before crossing." if delivery else "open the leaves before raising the crane.")
+                # The UPPER GANTRY objective names its panel; goals carry no
+                # wayfinding.
                 # The core's individual connector and guide operations and the
                 # backpack's closing operation stay explicit. Their patterns
                 # differ from an ordinary delivery/release.

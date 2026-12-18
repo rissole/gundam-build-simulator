@@ -153,18 +153,6 @@ func unpin() -> void:
 	pinned = {}
 	_update()
 
-func ready_count(except: Dictionary) -> int:
-	var n := 0
-	var skip := except.has("owner") and except.has("page")
-	var owner := str(except.get("owner",""))
-	var page := int(except.get("page",-1))
-	for row in _order:
-		var state := status(str(row.owner),int(row.page))
-		if state != "ready" and state != "in_progress":continue
-		if skip and str(row.owner) == owner and int(row.page) == page:continue
-		n += 1
-	return n
-
 func chapter_progress(chapter: Dictionary) -> Vector2i:
 	var id := str(chapter.get("id",""))
 	var done_n := 0

@@ -52,14 +52,14 @@ func departure_error() -> String:
 	if not motion.is_empty():return "Finish the shoulder load transfer first."
 	if _crane().attached_count()==0 and retained() and tension==0:return ""
 	if rigged() and tension==1 and not _any(spec.structural_slots.filter(func(sid):return sid!=spec.slot)+spec.service_slots):return ""
-	return "Keep the shoulder supported: isolate services, take arm weight, then remove the drives, brace and ring before withdrawal."
+	return "Take arm weight and remove the shoulder retention first."
 func depart() -> void:
 	if _crane().attached_count()==4:active=false;tension=0;goal=0;brakes=false;released=false
 func rig_changed() -> void:
 	if active and _crane().uid==spec.uid and _crane().attached_count()<4 and secured():released=true
 func rig_error(action: String,_point: String) -> String:
-	if not motion.is_empty():return "Finish or resume the shoulder load transfer before handling a magnetic connector."
-	if action=="detach" and not secured():return "Retain the ring, brace and all drives, check brakes, transfer weight and connect services before releasing a magnetic connector."
+	if not motion.is_empty():return "Finish the shoulder load transfer first."
+	if action=="detach" and not secured():return "Finish the shoulder steps before releasing."
 	return ""
 func crane_options() -> Array[Dictionary]:
 	if not motion.is_empty():return [{"action":"guide:stop" if moving else "guide:resume","label":"Stop load transfer" if moving else "Resume load transfer"}]
@@ -99,7 +99,7 @@ func action_error(action: String) -> String:
 	if action=="resume":return "" if not motion.is_empty() and not moving and rigged() else "Refit all four magnetic connectors to resume this load transfer."
 	if not motion.is_empty():return "Finish or resume the current shoulder load transfer."
 	if not rigged():return "Lower the matching crane and attach all four magnetic connectors."
-	if action=="check_brakes":return "" if _has(spec.structural_slots) else "Complete the ring, keyed brace and all three pinned drive cartridges before checking brakes."
+	if action=="check_brakes":return "" if _has(spec.structural_slots) else "Fit the ring, brace and drives first."
 	if action=="transfer_weight":return "" if retained() and tension>0 else "Check the fully retained shoulder brakes before transferring weight."
 	if action=="take_weight":return "" if tension<1 and not _any(spec.service_slots) else "Isolate and remove the service harness before taking arm weight."
 	return "Unknown shoulder operation."
@@ -130,15 +130,15 @@ func placement_error(owner: String,sid: String) -> String:
 	if sid==spec.slot:return ""
 	if not active:return "Seat the arm before shoulder handwork."
 	if not motion.is_empty():return "Finish the shoulder load transfer before handwork."
-	if sid in spec.service_slots:return "" if retained() and tension==0 else "Check the brakes and transfer weight to the retained shoulder before connecting isolated services."
-	return "" if rigged() and tension==1 else "Keep all four magnetic connectors carrying the arm while fitting shoulder retention."
+	if sid in spec.service_slots:return "" if retained() and tension==0 else "Check brakes and transfer weight first."
+	return "" if rigged() and tension==1 else "Keep all four connectors on while fitting retention."
 func undo(owner: String) -> Dictionary:
 	if owner!=spec.owner or game.model.assemblies[owner].history.is_empty():return {"handled":false,"error":""}
 	var sid: String=game.model.assemblies[owner].history.back().slot
 	if sid not in spec.structural_slots+spec.service_slots:return {"handled":false,"error":""}
 	if not motion.is_empty():return {"handled":true,"error":"Finish shoulder load transfer before removing hardware."}
 	if sid in spec.service_slots:return {"handled":false,"error":""}
-	if not rigged() or tension!=1:return {"handled":true,"error":"Refit all four magnetic connectors and take arm weight before removing shoulder retention."}
+	if not rigged() or tension!=1:return {"handled":true,"error":"Refit all four connectors and take arm weight first."}
 	return {"handled":false,"error":""}
 func transport_shapes() -> Array[Dictionary]:return []
 func rig_solids(frame: Transform3D,_amount: float=0) -> Array[Dictionary]:return Geometry.rig(frame,mass.center,23,.24,.04*tension if active else 0.0)

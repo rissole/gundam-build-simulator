@@ -351,7 +351,7 @@
         },
         {
           "title": "Heel position 1",
-          "body": "Seat a prepared FA-302 here. At each connection, fit W-24 (washer) before H-24120 (bolt). Stock the hardware from its drawers and select the matching pocket. Any connection order works.",
+          "body": "Seat a prepared FA-302 here. Stock W-24 washers and H-24120 bolts from the drawers; fit each washer before its bolt.",
           "child_slot": "heel_1",
           "slots": [
             "heel_1",
@@ -368,7 +368,7 @@
         },
         {
           "title": "Heel position 2",
-          "body": "Seat a prepared FA-302 here. At each connection, fit W-24 (washer) before H-24120 (bolt). Stock the hardware from its drawers and select the matching pocket. Any connection order works.",
+          "body": "Seat a prepared FA-302 here. Stock W-24 washers and H-24120 bolts from the drawers; fit each washer before its bolt.",
           "child_slot": "heel_2",
           "slots": [
             "heel_2",

@@ -1746,7 +1746,7 @@
       "manual": [
         {
           "title": "Dock the prepared foot",
-          "body": "Complete the foot manual, then use its carrier to dock the prepared foot on the supported leg. The rail holder supports the foot and locks ankle motion during structural work.",
+          "body": "Dock the finished foot on the supported leg rail.",
           "slots": [
             "foot"
           ],
@@ -1776,7 +1776,7 @@
         },
         {
           "title": "Lower the structural shin",
-          "body": "Use the shin rack controls to lower LG-100-L onto the already fitted foot adapter. Align the female key with the adapter tongue; the equipment carries the load while it is unbolted.",
+          "body": "Use the shin rack to lower LG-100-L onto the foot adapter, key over tongue.",
           "slots": [
             "shin"
           ],
@@ -1810,7 +1810,7 @@
         },
         {
           "title": "Secure the ankle flange",
-          "body": "Fit four W-36 washers on the LG-100-L flange, then four H-36090 M36 × 90 bolts downward into the already fitted FA-201 adapter. Heads are accessible above the flange outside the narrow shin beam.",
+          "body": "Fit four W-36 washers, then four H-36090 bolts downward into FA-201.",
           "slots": [
             "ankle/W-36__021",
             "ankle/H-36090__001",
@@ -1901,7 +1901,7 @@
         },
         {
           "title": "Connect the shin disconnect",
-          "body": "Fit FA-605-L as one main input harness, including both attached plugs. Seat its box end in the already fitted FA-604 main socket, follow the existing foot guide clips, then push its upper keyed plug into the angled socket integral to LG-100-L beside the ankle flange. Undo this step to unplug the harness before separating foot and shin.",
+          "body": "Seat FA-605-L in the FA-604 socket and plug its upper end into LG-100-L. Undo it before separating foot and shin.",
           "slots": [
             "main_input"
           ],
@@ -1957,7 +1957,7 @@
         },
         {
           "title": "Seat bearings and thrust spacers",
-          "body": "Fit both LG-130 journal bearings from opposite sides into the already fitted shin's circular knee boss. Add one LG-135 thrust spacer against each boss end. The two bearings share one type; the two spacers share another.",
+          "body": "Fit both LG-130 bearings from opposite sides, then an LG-135 spacer at each boss end.",
           "slots": [
             "bearing_1",
             "bearing_2",
@@ -1997,7 +1997,7 @@
         },
         {
           "title": "Fork and axle",
-          "body": "Use the fork rack to straddle the already fitted shin boss with LG-110. Insert LG-140 from the left side through the aligned fork and bearings until its shoulder rests against the fork. The rail holder keeps the unpowered knee straight.",
+          "body": "Straddle the shin boss with LG-110, then insert LG-140 from the left until its shoulder meets the fork.",
           "slots": [
             "fork",
             "axle"
@@ -2037,7 +2037,7 @@
         },
         {
           "title": "Retain the knee axle",
-          "body": "Fit LG-150 on the exposed axle end. Fit two W-12 washers and two H-12050 cap screws from the right side into the axle end pad. Both screw heads remain outside the fork.",
+          "body": "Fit LG-150 on the axle end, then two W-12 washers and H-12050 screws from the right.",
           "slots": [
             "cap",
             "cap/washer_1",
@@ -2081,7 +2081,7 @@
         },
         {
           "title": "Join the thigh spar",
-          "body": "Use the service crane to lower LG-120-L onto the already fitted LG-110 fork flange. The hip ball and neck are integral to LG-120-L. Fit four W-24 washers and four LG-H24100 bolts downward through the exposed flange corners.",
+          "body": "Crane LG-120-L onto the LG-110 fork flange, then fit four W-24 washers and LG-H24100 bolts downward.",
           "slots": [
             "spar",
             "fork/washer_1",
@@ -2152,7 +2152,7 @@
         },
         {
           "title": "Structural leg ready",
-          "body": "The load-bearing prototype is structurally ready. Use the leg rail to carry it to the gantry. Knee and ankle transport braces belong to the handling equipment; powered knee and hip actuators, services, armor and calf thrusters remain deferred. Open the hip assembly manual for seating and retention.",
+          "body": "The leg is structurally ready. The hip assembly manual covers mounting it.",
           "slots": [
             "foot",
             "shin",
@@ -2379,7 +2379,7 @@
       "manual": [
         {
           "title": "Seat the supported leg",
-          "body": "The braced hip bridge and both bolted socket housings are already fitted on the gantry. With the left ring removed, use the leg rail to dock the LG-120-L hip ball upward into the left socket's open underside. Keep rail support until all retaining bolts are fitted.",
+          "body": "Dock the LG-120-L hip ball upward into the left socket. Keep rail support until all retaining bolts are in.",
           "slots": [
             "left_leg"
           ],
@@ -2419,7 +2419,7 @@
         },
         {
           "title": "Fit the split retaining ring",
-          "body": "Carry and fit both PV-120 semicircular halves around the already seated LG-120-L neck from opposite sides. Either identical half fits either destination. Their inward lips capture the ball with clearance around the neck.",
+          "body": "Fit both PV-120 halves around the LG-120-L neck from opposite sides; either half fits either side.",
           "slots": [
             "ring_1",
             "ring_2"
@@ -2457,7 +2457,7 @@
         },
         {
           "title": "Bolt the ring to the socket",
-          "body": "Fit four W-24 washers and four PV-H24140 bolts upward from the split ring's exposed underside into the left socket flange. Both halves must be fitted and all four bolts installed before releasing rail support. To remove the leg, reacquire rail support first, then reverse the retention steps.",
+          "body": "Fit four W-24 washers and PV-H24140 bolts upward into the left socket flange. Keep rail support while any are out.",
           "slots": [
             "ring/washer_1",
             "ring/bolt_1",
@@ -2509,7 +2509,7 @@
         },
         {
           "title": "Left leg structurally mounted",
-          "body": "The left ball is captured by both bolted ring halves. The gantry and mechanical transport braces support this unpowered prototype. This is structural readiness; hydraulic actuators, services and armor remain deferred.",
+          "body": "Both bolted ring halves now hold the left leg.",
           "slots": [
             "left_leg",
             "ring_1",

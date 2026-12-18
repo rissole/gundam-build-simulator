@@ -69,6 +69,18 @@ without the label and record the question in the playtest checklist. Don't
 compensate with more text. Cutting text is in scope for any task that touches
 that UI.
 
+Two kinds of text are never cut, only shortened:
+
+- **Errors always show text.** A refused action, a machine held by an
+  obstruction, a failed save or a refused stage start always shows one short
+  reason: on the control's prompt while aimed at it, otherwise as a toast.
+  Shorten an error to one reason and the next action; never cut it to silence.
+  Exception (user decision, 2026-10-28): pressing E at a target whose prompt
+  offers no E stays silent.
+- **Text the user has approved stays.** Don't cut or reword a string the user
+  has explicitly asked for or accepted without asking first. Record such
+  approvals in the playtest checklist.
+
 # Routine verification
 
 Use `python3 game/workshop/tools/run_regressions.py` (or `--only NAME ...`) for

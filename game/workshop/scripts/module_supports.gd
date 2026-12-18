@@ -133,7 +133,7 @@ func receiving_error(assembly: String="pelvis", destination: String="pelvis_gant
 		if not occupant.is_empty() and occupant!=assembly:return "The heavy module rig is occupied."
 		return ""
 	if assembly=="chest":
-		return "" if support_secured() else "Secure the hip assembly on the gantry and insert both waist lock pins before chest delivery."
+		return "" if support_secured() else "Secure the hip assembly and waist lock pins first."
 	if assembly!="pelvis":return "These gantry bearings receive the hip bridge."
 	if _location()=="support:"+spec.receiver_support:return ""
 	if not game.model.support_occupant(spec.receiver_support).is_empty():return "The gantry bearings are occupied."
@@ -143,16 +143,16 @@ func receiving_error(assembly: String="pelvis", destination: String="pelvis_gant
 func source_error(assembly: String="pelvis") -> String:
 	if template!=assembly:return "Fit the matching inserts before using this rig."
 	if moving or height!=0:return "Lower and stop the heavy module rig at its pickup stop."
-	if assembly=="pelvis" and not waist_ready():return "Insert both waist lock pins (twist and tilt) before lifting the hip assembly."
+	if assembly=="pelvis" and not waist_ready():return "Insert both waist lock pins first."
 	return ""
 
 func release_error(assembly: String="pelvis") -> String:
 	if assembly!="pelvis":
 		if game.model.assemblies[assembly].location=="support:bulky_fixture" and source_release!=0:return "Wait for the rig clamps to close."
 		return ""
-	if not waist_ready():return "Check both waist lock pins are in before releasing the magnetic connectors."
+	if not waist_ready():return "Insert both waist lock pins first."
 	if _location()=="support:"+spec.receiver_support and not support_secured():return "Close all four gantry hold-down jaws before releasing a magnetic connector."
-	if _location()=="support:"+spec.source_support and source_release!=0:return "Wait for the rig clamps to close before releasing the magnetic connectors."
+	if _location()=="support:"+spec.source_support and source_release!=0:return "Wait for the rig clamps to close."
 	return ""
 
 func reacquire_error(assembly: String="pelvis") -> String:
@@ -161,7 +161,7 @@ func reacquire_error(assembly: String="pelvis") -> String:
 		if game.model.assemblies.chest.slots.values().any(func(value):return not value.is_empty()):return "Remove dependent chest construction before lifting the chest."
 		return "" if support_secured() else "Keep the gantry jaws closed and both waist lock pins in."
 	if game.model.assemblies.pelvis.slots.values().any(func(uid):return not uid.is_empty()):return "Remove dependent gantry construction before lifting the hip assembly."
-	if not jaws.all(func(value):return is_equal_approx(value,1)):return "Attach all four magnetic connectors, then open the four gantry jaws before lifting."
+	if not jaws.all(func(value):return is_equal_approx(value,1)):return "Attach all four connectors and open the gantry jaws first."
 	return "" if waist_ready() else "Insert both waist lock pins before lifting."
 
 func action_error(action: String) -> String:
@@ -177,9 +177,9 @@ func action_error(action: String) -> String:
 	if action.begins_with("lock:"):
 		var key=action.get_slice(":",1)
 		if not locks.has(key):return "Unknown waist lock."
-		if moving or _location() not in ["support:"+spec.source_support,"support:"+spec.receiver_support]:return "Seat the hip assembly on a stationary rig before operating its locks."
+		if moving or _location() not in ["support:"+spec.source_support,"support:"+spec.receiver_support]:return "Seat the hip assembly first."
 		if locks[key] and game.model.assemblies.pelvis.slots.values().any(func(uid):return not uid.is_empty()):return "Keep the waist locked while dependent gantry construction is fitted."
-		if locks[key] and _location()=="support:"+spec.receiver_support:return "Keep both waist lock pins in while the hip assembly is on the gantry."
+		if locks[key] and _location()=="support:"+spec.receiver_support:return "The waist lock pins stay in while on the gantry."
 		var crane=game.equipment.get_equipment("service_crane")
 		if crane!=null and crane.uid=="pelvis" and not crane.motion.is_empty():return "Finish the supported crane movement before changing a waist lock."
 		return game.hands.error(equipment_id)
@@ -190,7 +190,7 @@ func action_error(action: String) -> String:
 		if _location()!="support:"+spec.receiver_support:return "Seat the hip bridge on the gantry bearings first."
 		if jaws[index]<.5:
 			var crane=game.equipment.get_equipment("service_crane")
-			if crane.uid!="pelvis" or crane.attached_count()!=4 or crane.station!="receiver" or crane.raised or not crane.motion.is_empty():return "Reattach all four magnetic connectors with the spreader down before opening a gantry jaw."
+			if crane.uid!="pelvis" or crane.attached_count()!=4 or crane.station!="receiver" or crane.raised or not crane.motion.is_empty():return "Reattach all four magnetic connectors first."
 			if game.model.assemblies.pelvis.slots.values().any(func(uid):return not uid.is_empty()):return "The gantry jaws must hold the dependent robot construction."
 		return game.hands.error(equipment_id)
 	if action not in ["advance","return"]:return "Unknown heavy module rig command."
@@ -275,7 +275,7 @@ func busy_reason(subject: String) -> String:
 	return ""
 
 func access_error(owner: String) -> String:
-	if owner=="pelvis" and not support_secured():return "Secure the hip assembly on the gantry before fitting its external connections."
+	if owner=="pelvis" and not support_secured():return "Secure the hip assembly on the gantry first."
 	return ""
 
 func capture() -> Dictionary:return {"version":1,"template":template,"height":height,"goal":goal,"moving":moving,"source_release":source_release,"jaws":jaws.duplicate(),"jaw_goals":jaw_goals.duplicate(),"locks":locks.duplicate()}
@@ -303,7 +303,7 @@ func validate(data: Variant,candidate: AssemblyModel=null,world: Dictionary={}) 
 		var crane: Dictionary=world.equipment.service_crane
 		var expected_release=0.0 if not occupant.is_empty() else 1.0
 		if Layout.layout().crane.tasks[crane.task].get("source_equipment","")==equipment_id and crane.station=="source" and crane.endpoints.values().all(func(end):return end.state=="attached"):
-			if data.height!=0:return ["The heavy module rig is away from its pickup stop while the crane is attached."]
+			if data.height!=0:return ["Return the heavy module rig to its pickup stop."]
 			if crane.motion=="up":expected_release=clampf(crane.progress/.1,0,1)
 			elif crane.motion=="down":expected_release=1-clampf((crane.progress-.9)/.1,0,1)
 		if Layout.layout().crane.tasks[crane.task].get("receiver_equipment","")==equipment_id and Layout.layout().crane.tasks[crane.task].get("receiver_contact",false) and crane.station=="receiver" and crane.endpoints.values().all(func(end):return end.state=="attached"):

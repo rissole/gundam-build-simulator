@@ -87,7 +87,7 @@ def extend(trial, chest, layout, kinds, diagram):
     descriptor=dict(title="Prepared open backpack",carry_class="equipment",bounds=[2.4,1.06,2.865],
         work_locations=["support","parent"],interaction="components",context_sources=context,slots={},
         supplied_milestones=["prepared"],milestones={"prepared":[]},manual=[dict(title="Prepared open backpack",view="overview",slots=[],
-        body="The backpack frame, rear cover, nozzles, hinge eyes, telescopic struts and lower latches are supplied together. Fit backpack perimeter inserts on the empty heavy module rig, then use Backpack to Heavy Module Bay to collect this same unit from its rig. Its front face rests downward, in the fully open installation orientation. Two structural lifting pads carry it with the shared spreader.")])
+        body="Supplied assembled and fully open. The chest manual covers mounting it.")])
     trial["parents"].append(dict(id="backpack",definition="backpack",label=descriptor["title"],location="support:backpack_store",home=layout["workshop"]["backpack_storage"]["position"]))
     trial["supports"]["backpack_store"]=dict(assemblies=["backpack"],assembly_ids=["backpack"])
     for name in ["bulky_fixture","crane_rigging"]:
@@ -150,7 +150,7 @@ def extend(trial, chest, layout, kinds, diagram):
         if note is not None: record["note"] = note
         return record
     chest["manual"] += [
-        objective_page("Bring the backpack to the heavy module rig", "Fit backpack inserts on the heavy module rig and crane the backpack onto it.", [],
+        objective_page("Bring the backpack to the heavy module rig", "Fit the matching inserts, then crane it onto the rig.", [],
             [operate(rig, "template:backpack")] + crane_to("backpack_store") + park()),
         objective_page("Seat the open backpack", "Crane the open backpack onto the chest hinges.", ["backpack"],
             crane_to("backpack", "backpack"), dict(at=2, text="Keep both connectors attached until the struts are locked.")),
@@ -158,7 +158,7 @@ def extend(trial, chest, layout, kinds, diagram):
             [dict(op="fit", slots=list(hinge))], dict(at=0, text="Insert each pin from the outboard side, then its keeper.")),
         objective_page("Attach the backpack struts", "Extend both struts, pin them and lock them open.", struts,
             [operate(pack, "extend_struts"), dict(op="fit", slots=list(struts)), operate(pack, "lock_struts")],
-            dict(at=2, text="The magnetic connectors release once the struts are locked. Leave the crane lowered at the backpack: it closes the backpack later.")),
+            dict(at=2, text="Leave the crane lowered here; it closes the backpack later.")),
         objective_page("Connect the supported backpack", "Plug in both backpack service runs.", services,
             [dict(op="fit", slots=list(services))]),
         objective_page("Close and latch the backpack", "Close the backpack with the crane, latch it and shut the service covers.", [],

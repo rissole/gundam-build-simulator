@@ -82,7 +82,7 @@ func run() -> void:
 		expect(stub.manual_effect(objective)==access.manual_effect(objective) and stub.manual_subject(objective)==access.manual_subject(objective) and stub.manual_hint(objective)==access.manual_hint(objective) and stub.command_label(action)==access.command_label(action),action+" manual stub matches the real fronts")
 		stub.free()
 		expect(access.manual_control_actions(objective)==[action] and access.manual_control_entries(objective).size()==1,action+" cues its one physical bank")
-		expect(access.manual_subject(objective)==("Upper gantry" if action.begins_with("upper") else "Lower gantry") and access.manual_hint(objective)==access.manual_subject(objective).to_upper()+" panel at "+("20.6" if action.begins_with("upper") else "8.4")+" m beside the left lift",action+" names the panel")
+		expect(access.manual_subject(objective)==("Upper gantry" if action.begins_with("upper") else "Lower gantry") and access.manual_hint(objective)==("20.6" if action.begins_with("upper") else "8.4")+" m, left lift",action+" names the panel")
 		expect(access.command_label(action)==("Open" if action.ends_with("open") else "Close"),action+" uses the panel's verb")
 	# Closing an opened front keeps its OPEN evidence until CLOSE arrives.
 	operate("lower_open");access.request("lower_close");access.physics(.05)

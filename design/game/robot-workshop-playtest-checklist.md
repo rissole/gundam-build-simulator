@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Too much text — 2026-12-18](#too-much-text--2026-12-18): 5 open
+- [Too much text — 2026-12-18](#too-much-text--2026-12-18): 3 open
 - [Web build — 2026-12-18](#web-build--2026-12-18): 8 open
 - [Parts hall and workbenches — 2026-12-18](#parts-hall-and-workbenches--2026-12-18): 5 open
 - [Stage picker — 2026-12-18](#stage-picker--2026-12-18): 1 open
@@ -56,10 +56,10 @@ text"). Audit at the foot stage: 402 world labels. Proposed cuts, not implemente
   "Upright" sign.
 - [x] Crane readout: keep station and Up/Down. Drop "Receiving support has taken
   the load." and the connector-count sentence (the connectors show it).
-- [ ] HUD: the connector carry strip becomes key hints ("Click Attach · Q Stow").
+- [x] HUD: the connector carry strip becomes key hints ("Click Attach · Q Stow").
   The bin action "Stock pocket" becomes "Take". Show "Unfinished" on assemblies
   and drop "Prepared".
-- [ ] Step panel: drop "N more ready to start" and the title's "(1 of 2)" (the
+- [x] Step panel: drop "N more ready to start" and the title's "(1 of 2)" (the
   chapter line already counts steps). Keep the goal sentence and the checklist
   (the accepted 2026-10-25 manual design).
 
@@ -87,7 +87,7 @@ Full audit, same day (all stages, game data, code strings; no rendered review):
 - [x] About 390 world labels at every stage. 249 are parts-bin labels (83 bins ×
   part number, name, count). Hardware names spell out sizes ("M24 × 140 ring
   bolt") next to a part number that already identifies them.
-- [ ] Manual text is still long, despite the 2026-10-25 request for one or two
+- [x] Manual text is still long, despite the 2026-10-25 request for one or two
   sentences. 27 of 124 goals run over 20 words (max 35). 14 step bodies run over
   20 words (max 255). Notes go up to 70 words. Many goals end with the same
   directions: "using the UPPER GANTRY panel at 20.6 m beside the left lift to
@@ -96,7 +96,7 @@ Full audit, same day (all stages, game data, code strings; no rendered review):
   inserts on the heavy module rig and crane the decorative head crown onto it."
 - [x] Startup toast is 57 words (`workshop.gd` INTRO), restating the manual. The
   save-restore toast is 30 words.
-- [ ] Refusals run up to 29 words and chain several steps ("Use Back at the core
+- [x] Refusals run up to 29 words and chain several steps ("Use Back at the core
   guide to return to … or retain and connect … and stow …"). One reason, the
   next action only. 886 code string literals of four or more words exist; the
   heaviest files are assembly_model, indexed_leg_rail, service_crane,
@@ -104,9 +104,51 @@ Full audit, same day (all stages, game data, code strings; no rendered review):
 - [x] Bug: the crane readout shows an internal node name to the player ("Waiting
   for wing left 20 6 floorSolid to clear the travel area").
   `EquipmentMotion.describe` falls back to `body.name`.
-- [ ] Menus: the stage picker shows a developer "test" line per stage ("Attaching
+- [x] Menus: the stage picker shows a developer "test" line per stage ("Attaching
   the foot to the leg: rig access, console use and fastening reach"). The pause
   menu explains save semantics in full sentences on every open.
+
+**Finished 2026-12-19 (checked: 59 routine cases; not playtested):**
+- HUD: a held magnetic connector shows "Magnetic connector" with LMB Attach and
+  Q Stow keycaps. Parts bins offer "Take" for pocket parts. A finished assembly
+  shows no status; an unfinished one shows "Unfinished".
+- Step panel: the "N more ready to start" footer is gone, and both heel-pad
+  steps are titled "Prepare a heel pad" (the chapter line numbers them).
+- About 75 refusals of 12 or more words now give one reason and the next action
+  ("Fasten the structural shin first."). Kept as written: the leg-rig
+  interlocks' location hints ("under the foot, from either side of the rig"),
+  added after the 2026-10-28 play, and the gantry panel locations.
+- Pause menu status shows only "Unsaved changes" when there are some, plus
+  "Save overwrites your workshop." on a stage run and "Closing the tab does not
+  save." in the browser with unsaved changes. Confirmations are one line.
+- Stage picker: no intro line, no paragraphs on the New workshop, Continue or
+  saved-workshop rows, and each stage's YOU'LL DO is one short sentence.
+- Errors always show text (now in the AGENTS.md rule). The 2026-12-18 cut
+  removed the lift and foot-rig sign text, which was the only place a machine
+  said why it stopped partway. Now any machine that becomes held toasts its
+  reason once. The mobile platform's drive hint already shows its reason.
+
+- Manual: no goal over 20 words (longest 15, was 35); no note over 18 (was 70);
+  bodies are at most three sentences (longest 41 words, was 255; the overview
+  and recovery pages). Goals no longer repeat gantry panel directions. The
+  objective line names the level ("Lower gantry: Open — 8.4 m, left lift") and
+  the glow marks the panel. The leg-rig lines drop "look at it, hold E" and
+  "until it stops / until the bogie stops…". Generators and the JSON agree
+  (`author_leg_prototype.py --check`).
+
+- [ ] Does anything now feel unexplained: connector handling, a refusal that
+  lost a needed detail, or a held machine?
+- [ ] Leg and hip recovery pages: do the shorter pages still get you through
+  undoing a leg? Cut from the prose, now said only by each control's refusal:
+  tap RELEASE before travel; wait for the clamps to grip before undoing; table
+  lever to RIGHT HIP · BUILD before taking the leg apart; foot support under and
+  braces locked before ROLL; remove flange pairs before lifting the shin or
+  beam; the full undo order for cap, screws and axle (now "newest first").
+  Also cut: "Either half fits either side" (retaining halves), and the lift
+  route to ROPE ACCESS, which now appears only on the two pauldron
+  front-closure pages, not on the head pages.
+- [ ] The stage picker's WHAT TO TEST notes are removed, from the screen and
+  the stage data. Bring them back (from git) if you want them while playtesting.
 
 ## Web build — 2026-12-18
 

@@ -67,7 +67,7 @@ func departure_error() -> String:
 	if not motion.is_empty():return "Finish the backpack operation before moving the crane."
 	if _crane().attached_count()==0 and retained():return ""
 	if rigged() and angle==0 and struts==[0.0,0.0] and not _any(spec.hinge_slots+spec.strut_slots+spec.service_slots):return ""
-	return "Keep this backpack seated: use Take backpack weight and Close backpack at the crane console, or undo its services, locks, strut connections and hinges for supported local removal."
+	return "Close the backpack at the crane console, or undo its connections first."
 func depart() -> void:
 	if _crane().attached_count()==2:
 		active=false
@@ -75,7 +75,7 @@ func depart() -> void:
 		_sync_claims()
 func rig_error(action: String,_point: String) -> String:
 	if not motion.is_empty():return "Finish or resume the backpack movement before handling magnetic connectors."
-	if action=="detach" and not retained():return "Secure both hinge and strut pin pairs and both open locks, or both closed latches, before releasing either magnetic connector."
+	if action=="detach" and not retained():return "Pin the hinges and struts, then lock or latch, before releasing."
 	return ""
 func rig_changed() -> void:
 	if _crane().uid!=spec.uid or _crane().attached_count()!=2:tension=0
@@ -198,9 +198,9 @@ func action_error(action: String) -> String:
 		var i=action.get_slice(":",1).to_int()
 		if i not in [0,1]:return "Unknown service cover."
 		if angle!=1 or not retained() or not _has(spec.service_slots):return "Close and latch the connected backpack before operating service covers."
-		if _crane().uid==spec.uid and (_crane().attached_count()>0 or not _crane().hand_payload().is_empty()):return "Release and stow the magnetic connectors before closing the small service covers."
+		if _crane().uid==spec.uid and (_crane().attached_count()>0 or not _crane().hand_payload().is_empty()):return "Stow the magnetic connectors before closing the covers."
 		return ""
-	if not rigged() or tension!=1:return "Refit both magnetic connectors and choose Take backpack weight before changing its supports."
+	if not rigged() or tension!=1:return "Refit both magnetic connectors and take backpack weight first."
 	if covers.any(func(v):return v):return "Open both service covers before moving the backpack."
 	if action.begins_with("strut:"):
 		var i=action.get_slice(":",1).to_int()
@@ -211,7 +211,7 @@ func action_error(action: String) -> String:
 	if action.begins_with("lock:"):
 		var i=action.get_slice(":",1).to_int()
 		if i not in [0,1]:return "Unknown strut lock."
-		if angle!=0 or struts[i]!=1 or not _has(spec.hinge_slots+spec.strut_slots):return "Fully extend and pin both struts at the open stop before engaging their locks."
+		if angle!=0 or struts[i]!=1 or not _has(spec.hinge_slots+spec.strut_slots):return "Extend and pin both struts before locking."
 		return ""
 	if action.begins_with("latch:"):
 		var i=action.get_slice(":",1).to_int()
@@ -351,7 +351,7 @@ func placement_error(owner: String,sid: String) -> String:
 	if sid in spec.service_slots:
 		if not retained() or not locks.all(func(v):return v):return "Engage both positive open locks before connecting services."
 		return "" if _crane().uid!=spec.uid or (_crane().attached_count()==0 and _crane().hand_payload().is_empty()) else "Release and stow both magnetic connectors before connecting the service runs."
-	if not rigged() or tension!=1:return "Keep both magnetic connectors carrying the backpack during pin and keeper work."
+	if not rigged() or tension!=1:return "Keep both magnetic connectors on during pin work."
 	if "strut_" in sid and struts[sid.right(1).to_int()-1]!=1:return "Extend this strut to its chest clevis first."
 	return ""
 func undo(owner: String) -> Dictionary:
@@ -364,7 +364,7 @@ func undo(owner: String) -> Dictionary:
 	else:
 		error=placement_error(owner,sid)
 		if error.is_empty() and (_any(spec.service_slots) or locks.any(func(v):return v)):error="Disconnect both services and release both open locks before undoing retention."
-		if error.is_empty() and sid in spec.hinge_slots and (_any(spec.strut_slots) or struts!=[0.0,0.0]):error="Remove both strut-base connections and retract the free struts before undoing hinges."
+		if error.is_empty() and sid in spec.hinge_slots and (_any(spec.strut_slots) or struts!=[0.0,0.0]):error="Disconnect and retract both struts before undoing hinges."
 	return {"handled":not error.is_empty(),"error":error}
 func status_text() -> String:
 	return "BACKPACK / "+("awaiting delivery" if not active else "moving" if moving else "closed" if angle==1 else "open" if angle==0 else "stopped partway")+"\n"+(blocked_reason if not blocked_reason.is_empty() else "%d / 2 open locks · %d / 2 lower latches"%[locks.count(true),latches.count(true)])

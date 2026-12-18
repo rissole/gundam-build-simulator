@@ -61,7 +61,7 @@ func departure_error() -> String:
 	if moving:return "Stop the guided insertion before moving the crane."
 	if is_zero_approx(travel) and has_point(spec.front_point) and has_point(spec.aft_point):return ""
 	if is_equal_approx(travel,spec.travel) and retained() and _crane().attached_count()==0:return ""
-	return "Use Back at the core guide to return to the rear approach with both magnetic connectors, or retain and connect the seated core and stow the aft magnetic connector."
+	return "Use Back at the core guide, or finish and stow the aft connector."
 func depart() -> void:
 	if is_zero_approx(travel):
 		active=false
@@ -134,9 +134,9 @@ func rig_error(action: String, point: String) -> String:
 	if moving:return "Stop the guided core before handling magnetic connectors."
 	if action=="detach":
 		if point==spec.front_point:
-			return "" if is_equal_approx(travel,spec.capture) and has_point(spec.aft_point) else "Keep the forward magnetic connector attached until the guides capture the core."
-		return "" if secured() and is_equal_approx(travel,spec.travel) else "Keep aft crane support through all four captive bolts and the rear interlock."
-	if point==spec.front_point and rig>0:return "Extend the forward magnetic connector at the captured stop before refitting it."
+			return "" if is_equal_approx(travel,spec.capture) and has_point(spec.aft_point) else "Keep the forward connector on until the guides capture the core."
+		return "" if secured() and is_equal_approx(travel,spec.travel) else "Keep the aft connector on until the bolts and interlock are in."
+	if point==spec.front_point and rig>0:return "Extend the forward connector at the captured stop first."
 	if point==spec.front_point and travel>spec.capture+.0001:return "Return to the captured-guide stop before refitting the forward magnetic connector."
 	return ""
 
@@ -161,17 +161,17 @@ func action_error(action: String) -> String:
 		if action=="connection" and not has_point(spec.aft_point):return "Keep the aft magnetic connector attached through rear connection."
 		return ""
 	if action not in ["advance","return"]:return "Unknown core guide command."
-	if connected or bolts.any(func(value):return value):return "Isolate the core and release all four captive bolts before guided movement."
+	if connected or bolts.any(func(value):return value):return "Isolate the core and release its four bolts first."
 	var crane=_crane()
 	if crane.uid!=spec.uid or crane.task!="core" or crane.station!="receiver" or crane.raised or not crane.motion.is_empty():return "Lower the matching crane at the rear guide before operating insertion."
 	if not has_point(spec.aft_point):return "Keep the aft magnetic connector attached during guided movement."
 	if action=="advance":
 		if is_equal_approx(travel,spec.travel):return "The core is seated."
 		if travel<spec.capture-.0001 and not has_point(spec.front_point):return "Both magnetic connectors are required before guide capture."
-		if travel>=spec.capture-.0001 and (has_point(spec.front_point) or not crane.hand_payload().is_empty()):return "Release and stow the forward magnetic connector before advancing beyond guide capture."
+		if travel>=spec.capture-.0001 and (has_point(spec.front_point) or not crane.hand_payload().is_empty()):return "Stow the forward magnetic connector before advancing."
 	else:
 		if is_zero_approx(travel):return "The core is at its rear approach."
-		if travel<=spec.capture+.0001 and rig==0 and not has_point(spec.front_point):return "Refit the forward magnetic connector before returning out of the captured guides."
+		if travel<=spec.capture+.0001 and rig==0 and not has_point(spec.front_point):return "Refit the forward magnetic connector before returning."
 	return receiving_error()
 
 func request(action: String) -> String:
@@ -280,7 +280,7 @@ func _pose() -> void:
 func status_text() -> String:
 	return "CORE GUIDE / "+("awaiting crane" if not active else "moving" if moving else "seated" if is_equal_approx(travel,spec.travel) else "captured stop" if is_equal_approx(travel,spec.capture) else "rear approach")+"\n"+(blocked_reason if not blocked_reason.is_empty() else "%d / 4 captive bolts · %s"%[bolts.count(true),"connected" if connected else "isolated"])
 func undo(owner: String) -> Dictionary:
-	if owner==spec.owner and not game.model.assemblies[owner].history.is_empty() and game.model.assemblies[owner].history.back().slot==spec.slot:return {"handled":true,"error":"Isolate and release captive bolts, then use Return at the supported core guide."}
+	if owner==spec.owner and not game.model.assemblies[owner].history.is_empty() and game.model.assemblies[owner].history.back().slot==spec.slot:return {"handled":true,"error":"Release the captive bolts, then use Return at the core guide."}
 	return {"handled":false,"error":""}
 func capture() -> Dictionary:return {"version":1,"active":active,"rig":rig,"rig_goal":rig_goal,"travel":travel,"goal":goal,"moving":moving,"bolts":bolts.duplicate(),"connected":connected}
 

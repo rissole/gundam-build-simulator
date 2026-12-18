@@ -77,7 +77,9 @@ static func run(h) -> void:
 			var procedure=progress.procedure(row.owner,row.page)
 			for index in Objectives.display_indices(page,procedure):displayed.append(texts[index])
 			h.expect(texts.all(func(t):return not t.is_empty()),row.title+" renders every typed objective")
-			h.expect((str(page.goal)+str(page.get("note",{}).get("text",""))).count("UPPER GANTRY panel at 20.6 m beside the left lift")==1,row.title+" locates the panel once in authored guidance")
+			# The UPPER GANTRY objective and its control cue locate the panel;
+			# authored goals and notes carry no repeated wayfinding.
+			h.expect(not (str(page.goal)+str(page.get("note",{}).get("text",""))).contains("UPPER GANTRY panel"),row.title+" leaves panel wayfinding to the objective and its cue")
 			var delivery=commands.find("service_crane:go:receiver")
 			# A return raises the released crane last; it waits at the connection.
 			var raise=commands.rfind("service_crane:up")

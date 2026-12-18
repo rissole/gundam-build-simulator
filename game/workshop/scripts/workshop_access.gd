@@ -112,7 +112,7 @@ func command_label(action: String, _task: String = "") -> String:return "Open" i
 func manual_subject(objective: Dictionary) -> String:return "Upper gantry" if str(objective.get("command","")).begins_with("upper_") else "Lower gantry"
 ## Each gantry's panel stands on its own level, in view of what it moves.
 func manual_hint(objective: Dictionary) -> String:
-	return manual_subject(objective).to_upper()+" panel at "+("20.6" if str(objective.get("command","")).begins_with("upper_") else "8.4")+" m beside the left lift"
+	return ("20.6" if str(objective.get("command","")).begins_with("upper_") else "8.4")+" m, left lift"
 ## `<front>_open` stays true while an opened front closes, so a page's OPEN step
 ## stays ticked while its CLOSE step is still in progress.
 func manual_state() -> Dictionary:

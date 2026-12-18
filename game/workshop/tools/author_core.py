@@ -66,7 +66,7 @@ def extend(trial, chest, layout, diagram):
     chest["context_sources"]+=dock
     core=dict(title="Prepared power core",carry_class="equipment",bounds=[.94,.94,1.81],work_locations=["support","parent"],interaction="components",
         context_sources=context,slots={},supplied_milestones=["prepared"],milestones={"prepared":[]},manual=[dict(title="Prepared core cartridge",view="overview",slots=[],
-        body="The core cartridge, keyed rails and four captive retaining bolts are supplied. Keep it horizontal on the heavy module rig's core saddles. Its forward magnetic connector captures two side pads; the aft magnetic connector attaches to the rear pad. The chest manual owns guide insertion, retention and rear connection.")])
+        body="Supplied with its keyed rails and captive bolts. The chest manual covers mounting it.")])
     trial["parents"].append(dict(id="core",definition="core",label=core["title"],location="support:core_store",home=layout["workshop"]["core_storage"]["position"]))
     for name in ["core_store","core_guide"]:trial["supports"][name]=dict(assemblies=["core"],assembly_ids=["core"])
     for name in ["bulky_fixture","crane_rigging"]:
@@ -86,14 +86,14 @@ def extend(trial, chest, layout, diagram):
         # The magnetic connectors release themselves once the load is retained.
         return [operate(crane, "up")]
     chest["manual"] += [dict(title="Bring the core to the heavy module rig", view="components", slots=[],
-        goal="Fit core inserts on the heavy module rig and crane the core onto it.",
+        goal="Fit the matching inserts, then crane it onto the rig.",
         objectives=[operate(rig, "template:core")] + crane_to("core_store") + park()),
         dict(title="Deliver and guide the core", view="components", slots=["core"],
-        goal="Crane the core to the chest's rear dock, then guide it in from an exit-side rope.",
+        goal="Crane the core to the chest's rear dock and guide it in.",
         objectives=crane_to("core") + [operate(guide, "next:capture"),
             dict(op="detach", machine=crane, point="core_front"),
             dict(op="seat", slot="core", via=dict(machine=guide, command="next:seat"))],
-        note=dict(at=7, text="Take the right lift to ROPE ACCESS for the exit-side ropes; keep the aft connector attached."),
+        note=dict(at=7, text="Use an exit-side rope from the right lift's ROPE ACCESS stop."),
         diagram_views=[diagram("Core and captured guides", context, dock, offsets={uid: [0, .65, 0] for uid in context})]),
         dict(title="Retain and connect the core", view="components", slots=[],
         goal="Bolt the core in, connect it, then raise the crane.",

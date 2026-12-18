@@ -80,7 +80,7 @@ def extend(trial, kinds, pelvis, layout, diagram):
     chest=dict(title="Prepared chest and cockpit",carry_class="equipment",bounds=[5.48,4.28,2.55],
                work_locations=["support","parent"],interaction="components",context_sources=context,
                slots={},supplied_milestones=["prepared"],milestones={"prepared":[]},manual=[dict(title="Prepared chest and cockpit",view="overview",slots=[],
-               body="The chest frame, enclosed cockpit, fixed shoulder cups and neck spoke are supplied assembled. Use Chest to Heavy Module Bay at the shared crane to transfer it from the chest rig after selecting chest inserts on the empty heavy module rig. Keep the fitted cockpit upright. After checking the supported unit, lower the heavy module rig to its pickup stop and choose Chest to waist. The hip assembly manual owns seating, retention and service connections.")])
+               body="Supplied assembled. The hip assembly manual covers mounting it.")])
     trial["parents"].append(dict(id="chest",definition="chest",label=chest["title"],location="support:chest_store",home=layout["workshop"]["chest_storage"]["position"]))
     trial["supports"]["chest_store"]=dict(assemblies=["chest"],assembly_ids=["chest"])
     for name in ["bulky_fixture","crane_rigging"]:
@@ -136,12 +136,12 @@ def extend(trial, kinds, pelvis, layout, diagram):
         if note is not None: record["note"] = note
         return record
     pelvis["manual"] += [
-        objective_page("Bring the chest to the heavy module rig", "Fit chest inserts on the heavy module rig and crane the chest onto it.", [],
+        objective_page("Bring the chest to the heavy module rig", "Fit the matching inserts, then crane it onto the rig.", [],
             [operate(rig, "template:chest")] + crane_to("chest_store") + park()),
-        objective_page("Seat the prepared chest", "Crane the chest from the heavy module rig onto the waist.", ["chest"],
+        objective_page("Seat the prepared chest", "Crane the chest onto the waist.", ["chest"],
             crane_to("chest", "chest"), dict(at=2, text="Keep all four connectors attached until the chest is bolted.")),
         objective_page("Retain the chest on the waist", "Bolt the chest to the waist, then raise the crane.", hardware,
-            [dict(op="fit", slots=list(hardware))] + park(), dict(at=0, text="Use the glowing ropes and stop just above the waist flange; insert the hardware downward. The magnetic connectors release once every bolt is in.")),
+            [dict(op="fit", slots=list(hardware))] + park(), dict(at=0, text="Insert the hardware downward from just above the waist flange.")),
         objective_page("Connect chest services", "Plug both chest service lines into the waist.", services,
             [dict(op="fit", slots=list(services))], dict(at=0, text="Keep both waist lock pins in."))]
     pelvis["manual"][-3]["diagram_views"]=[diagram("Prepared chest onto the locked waist",context,["PV-320__001"],

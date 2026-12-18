@@ -69,7 +69,7 @@ func action_error(action: String) -> String:
 	var spec: Dictionary=specs[action]
 	var rail=game.equipment.get_equipment("leg_rail")
 	if rail==null or not rail.supports_seated(spec.support_assembly):return "Reacquire and lock the leg rig before changing a lock pin."
-	if not locked[action] and not spec.requires.all(func(sid):return not game.model.assemblies[spec.owner].slots[sid].is_empty()):return "Fit both eye pins and their captive keepers before inserting this lock pin."
+	if not locked[action] and not spec.requires.all(func(sid):return not game.model.assemblies[spec.owner].slots[sid].is_empty()):return "Fit both eye pins and keepers first."
 	return game.hands.error(equipment_id)
 
 func request(action: String) -> String:
@@ -91,7 +91,7 @@ func undo(owner: String) -> Dictionary:
 	if history.is_empty():return {"handled":false,"error":""}
 	for id in specs:
 		var spec: Dictionary=specs[id]
-		if spec.owner==owner and locked[id] and history.back().slot in spec.protected_slots:return {"handled":true,"error":"Reacquire the leg rig and pull out the lock pin before removing its connection."}
+		if spec.owner==owner and locked[id] and history.back().slot in spec.protected_slots:return {"handled":true,"error":"Grab with the leg rig and pull the lock pin first."}
 	return {"handled":false,"error":""}
 
 func capture() -> Dictionary:return {"version":1,"locked":locked.duplicate()}

@@ -290,7 +290,7 @@ def extend(trial,chest,kinds,layout,diagram):
         context="HD-"+uid.upper()+"__001";source(context,[0,0,0],shapes,motion)
         definitions[uid]=dict(title="Prepared "+title.lower(),carry_class="equipment",bounds=[2,2,1.8],work_locations=["support","parent"],interaction="components",
             context_sources=[context],slots={},supplied_milestones=["prepared"],milestones=dict(prepared=[]),
-            manual=[dict(title=title+" preparation supplied",view="overview",slots=[],body="Upright structural frames, locating tabs and magnetic pads are prepared. The chest manual owns installation and external hardware.")])
+            manual=[dict(title=title+" preparation supplied",view="overview",slots=[],body="Supplied prepared. The chest manual covers mounting it.")])
         seat="HD-"+uid.upper()+"-SEAT__001";source(seat,[0,4.10,0],[box([0,0,0],[.01,.01,.01])])
         if uid=="head_crown":hand_pieces(trial,chest,kinds,diagram,source,page)
         requires=(["left_pauldron/front","left_pauldron/rear","right_pauldron/front","right_pauldron/rear"] if uid=="head_baseplate" else connected if uid in ["head_left","head_right"] else chest["milestones"]["head_mask_retained"] if uid=="head_crown" else retained["head_left"]+retained["head_right"])
@@ -299,9 +299,9 @@ def extend(trial,chest,kinds,layout,diagram):
         deliver_note=("Lower 24 cm; the front key rejects a reversed piece." if uid=="head_baseplate" else
             "Lower 18 cm onto the two unequal keyed prongs." if uid=="head_crown" else
             "Lower 22 cm onto the roof ledges." if uid=="head_top" else "Lower 22 cm into the open side pockets.")
-        page("Bring the "+name+" to the heavy module rig", "Fit "+name+" inserts on the heavy module rig and crane the "+name+" onto it.",
+        page("Bring the "+name+" to the heavy module rig", "Fit the matching inserts, then crane it onto the rig.",
             [], [operate(fixture, "template:"+uid)]+crane_to(uid+"_to_fixture")+park())
-        page(title+": deliver", "Crane the "+name+" onto the head.", [uid], crane_to(uid, uid), dict(at=5, text=deliver_note))
+        page(title+": deliver", "Crane it onto the head.", [uid], crane_to(uid, uid), dict(at=5, text=deliver_note))
         hardware=[]
         if uid=="head_baseplate":
             for n,(x,y) in enumerate([(x,y) for x in [-.27,.27] for y in [-.27,.27]],1):
@@ -317,16 +317,16 @@ def extend(trial,chest,kinds,layout,diagram):
                     [tube([0,0,direction*length/2],.006,0,length,[0,0,1]),tube([0,0,-direction*.006],.010,0,.012,[0,0,1])],[uid],target=[0,0,-direction*.03]))
         retained[uid]=[uid]+hardware;slots[uid]["secured_by"]=hardware.copy()
         chest["milestones"][uid+"_retained"]=retained[uid]
-        retain_note=("Descend a workshop-side rope from the left lift's ROPE ACCESS stop; the rear pair uses the deeper tool lane." if uid=="head_baseplate" else
+        retain_note=("The rear pair uses the deeper tool lane." if uid=="head_baseplate" else
             "Insert both bolts from the front." if uid=="head_crown" else
-            "Use exit-side ropes for the rear bolts and workshop-side ropes for the front bolts." if uid=="head_top" else
+            "Rear bolts from exit-side ropes, front bolts from workshop-side ropes." if uid=="head_top" else
             "Insert both bolts from the open side, rearward.")
         # The baseplate loom is part of receiver retention, so the crane cannot
         # release until that page. Every other piece parks on its retain page.
         retain_steps=[dict(op="fit", slots=list(hardware))]
-        retain_goal="Bolt the "+name+" down, then raise the crane."
+        retain_goal="Bolt it down, then raise the crane."
         if uid!="head_baseplate": retain_steps+=park()
-        else: retain_goal="Bolt the head baseplate down."
+        else: retain_goal="Bolt it down."
         page(title+": retain", retain_goal, hardware, retain_steps, dict(at=0, text=retain_note))
         if uid=="head_baseplate":
             loom=item("hd-loom","HD-LOOM__001",point(.10,.25,15.69),[box([0,0,0],[.06,.06,.06]),tube([.47,.32,0],.016,0,.64) ],hardware.copy())
@@ -392,7 +392,7 @@ def hand_pieces(trial,chest,kinds,diagram,source,page):
     sid=add("hd-sensors","HD-SENSORS__001",[0,0,0],sensor,ready,"head_sensors")
     def fasten(slots):return dict(op="operate", machine="head_sensors_receiver", command="fasten", slots=list(slots))
     page("Sensor carrier: slide onto guides", "Fit the sensor carrier in the head.", [sid],
-        [dict(op="fit", slots=[sid])], dict(at=0, text="Take it on the left lift's shelf to ROPE ACCESS, then carry it down a workshop-side rope. From 1 m forward, slide straight back."))
+        [dict(op="fit", slots=[sid])], dict(at=0, text="From 1 m in front, slide it straight back."))
     screws=[bolt("hd-m8",f"HD-M8__{n:03}",(x,.50,z),.04,[sid],True)
         for n,(x,z) in enumerate([(x,z) for x in [-.49,.49] for z in [16.52,17.08]],1)]
     page("Sensor carrier: retain", "Fasten the sensor carrier's captive bolts.", screws,
@@ -400,7 +400,7 @@ def hand_pieces(trial,chest,kinds,diagram,source,page):
     service=add("hd-sensor-loom","HD-SERVICE__001",point(.43,.57,16.46),
         [box([0,0,0],[.05,.06,.04]),box([.05,0,.07],[.025,.10,.12])],screws)
     page("Sensor carrier: connect and check", "Plug in the sensor carrier.", [service],
-        [dict(op="fit", slots=[service])], dict(at=0, text="The plug is at the lower right front, clear of the guides."))
+        [dict(op="fit", slots=[service])], dict(at=0, text="The plug is at the lower right front."))
     chest["milestones"]["head_sensors_retained"]=[sid]+screws
     chest["milestones"]["head_sensors_connected"]=[sid]+screws+[service]
     trial["equipment"]["receivers"]["head_sensors_receiver"]=dict(title="Sensor carrier",uid="HD-SENSORS__001",item=True,
@@ -431,7 +431,7 @@ def hand_pieces(trial,chest,kinds,diagram,source,page):
     face=perforated(point(0,.68,16.655),[1.30,1.05,.08],holes)
     face_sid=add("hd-faceplate","HD-FACE__001",[0,0,0],face,chest["milestones"]["head_sensors_connected"],"head_faceplate")
     page("Front faceplate: seat", "Fit the front faceplate.", [face_sid],
-        [dict(op="fit", slots=[face_sid])], dict(at=0, text="Take it on the left lift's shelf to ROPE ACCESS, then carry it down a workshop-side rope. From 18 cm forward, slide straight back."))
+        [dict(op="fit", slots=[face_sid])], dict(at=0, text="From 18 cm in front, slide it straight back."))
     face_bolts=[bolt("hd-m10-80",f"HD-M10080__{n:03}",(x,.73,z),.08,[face_sid]) for n,(x,z) in enumerate([(x,z) for x in [-.55,.55] for z in [16.20,17.12]],1)]
     page("Front faceplate: retain", "Bolt the front faceplate down.", face_bolts, [dict(op="fit", slots=list(face_bolts))])
     chest["milestones"]["head_faceplate_retained"]=[face_sid]+face_bolts
@@ -446,7 +446,7 @@ def hand_pieces(trial,chest,kinds,diagram,source,page):
         mask += [box(point(x-.017,.74,16.53),[.006,.06,.08]),box(point(x+.017,.74,16.53),[.006,.06,.08]),box(point(x,.75,16.545),[.04,.01,.10])]
     mask_sid=add("hd-mask","HD-MASK__001",[0,0,0],mask,chest["milestones"]["head_faceplate_retained"],"head_mask")
     page("Samurai mask: hook", "Fit the samurai mask.", [mask_sid],
-        [dict(op="fit", slots=[mask_sid])], dict(at=0, text="Take it on the left lift's shelf to ROPE ACCESS, then carry it down a workshop-side rope. Lower it onto the two hooks."))
+        [dict(op="fit", slots=[mask_sid])], dict(at=0, text="Lower it onto the two hooks."))
     mask_bolts=[bolt("hd-m10-160",f"HD-M10160__{n:03}",(x,.88,15.98),.16,[mask_sid]) for n,x in enumerate([-.56,.56],1)]
     page("Samurai mask: retain", "Bolt the samurai mask down.", mask_bolts, [dict(op="fit", slots=list(mask_bolts))])
     chest["milestones"]["head_mask_retained"]=[mask_sid]+mask_bolts
