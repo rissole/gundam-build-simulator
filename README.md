@@ -4,7 +4,7 @@
 
 A first-person mecha workshop built in Godot. Stock your pockets, follow illustrated manuals, build mechanisms at preparation stations, then use cranes and moving platforms to bring the larger assemblies together. The full-game design targets an **18-metre piloted mecha**; the playable prototype takes you from the left foot to the final crown in one continuous hangar.
 
-[Play in your browser](https://rissole.github.io/gundam-build-simulator/) · [Play the prototype](#play-the-prototype) · [Watch the workshop](#watch-the-workshop) · [Concept & design](#concept--design) · [Development](#development)
+[Play in your browser](https://rissole.github.io/gundam-build-simulator/) · [Run it locally](#run-it-locally) · [Watch the workshop](#watch-the-workshop) · [Concept & design](#concept--design) · [Development](#development)
 
 ![Final crown installation and completed robot reveal between the gantry platforms](docs/videos/crown.gif)
 
@@ -43,11 +43,9 @@ The satisfaction is in the sequence: find the right hardware, expose the connect
 
 The current game is a **work-in-progress structural assembly prototype**. The detailed foot establishes the component approach; much of the wider robot remains blockout geometry, with further mechanisms, armor and finished art still to come.
 
-## Play the prototype
+## Run it locally
 
-**[Play in your browser](https://rissole.github.io/gundam-build-simulator/)** — no install needed. The web build uses Godot's Compatibility renderer, so lighting looks flatter than the desktop version.
-
-To run it locally, use **Godot 4.7.2**. On macOS, double-click [play.command](play.command), or run this from the repository root:
+Use **Godot 4.7.2**. On macOS, double-click [play.command](play.command), or run this from the repository root:
 
 ```sh
 ./play.command
