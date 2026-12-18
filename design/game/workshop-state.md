@@ -17,11 +17,11 @@ player response pending. Newest first; full narratives in the
 
 - **Parts hall and workbenches (2026-12-18):** built:
   - five body-part aisles in build order, a Fasteners end cap and full-size panel racks;
-  - two generic workbenches with four magnetic stands;
-  - left-drag TURN/TILT controls, replacing R + mouse;
+  - two orange fabrication benches (concept B) with four magnetic stands;
+  - right-drag the suspended part or left-drag a single control with the camera fixed;
   - pauldron stands moved beside the Arms aisle, and the spawn faces the benches.
 
-  Routine suites pass (58); **awaiting playtest** ([plan](parts-hall-plan.md), [checklist](robot-workshop-playtest-checklist.md#parts-hall-and-workbenches--2026-12-18)).
+  **Awaiting playtest** of bench recognition and rotation after the redesign ([plan](parts-hall-plan.md), [checklist](robot-workshop-playtest-checklist.md#parts-hall-and-workbenches--2026-12-18)).
 - **Stage picker (2026-12-18):** on launch without `--stage` and at pause **Reset to stage…**; data in `assets/build-stages.json`. Awaiting ([checklist](robot-workshop-playtest-checklist.md#stage-picker--2026-12-18)).
 - **Approved silhouette (2026-11-01):** revised whole-robot silhouette ([proportions](../proportions.md), [mannequin](../../models/silhouette-mannequin/README.md)); the game still builds the earlier envelopes. Revising components and clearances is open design work.
 - **Left leg 3D model (2026-11-01):** [LG-01-3D-01](../../models/leg-lg01/README.md) and a [69-step viewer](../legs/viewer/); not in the game; its open questions need the user (Next, 4).

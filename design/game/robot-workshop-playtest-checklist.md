@@ -60,12 +60,18 @@ Automated, headless Chrome on an M2 (not player approval):
 Player finding: a new player would be overwhelmed and confused by the parts pick-up area
 and the workbenches. The parts are not grouped sensibly, and the benches are "just floating
 cubes"; one or two benches are enough. A redesign is proposed in the
-[parts hall plan](parts-hall-plan.md). **Built 2026-12-18; routine suites pass; not yet played.**
+[parts hall plan](parts-hall-plan.md). **Built 2026-12-18. Routine suites passed.**
+
+Follow-up feedback (2026-12-18) — The rebuilt benches still don't read as workbenches.
+The player wants to see the work while rotating it, but the automatic camera movement
+pulls their attention away from where they chose to look. The player chose concept B, the orange
+fabrication bench. Both benches now use that model. Direct right-drag and the original
+single-axis controls keep the camera still. In-game review pending.
 Check:
 - [ ] Standing at the start, can you tell where each body part's parts are without the manual?
 - [ ] Does each manual part number lead you to the right aisle quickly?
 - [ ] Do the aisles feel roomy when you carry parts, including the big hip and head pieces?
-- [ ] Do the workbenches read as benches? Do the TURN and TILT controls feel natural, and does the work stay in view while you drag?
+- [ ] From spawn, do the orange benches read as workbenches? Try right-dragging a suspended pad, then left-dragging each brass control. Can you keep the work in view and make precise adjustments comfortably?
 - [ ] Do the upright panel racks (Head, Arms) and the pieces lying on the benches look right?
 
 ## Stage picker — 2026-12-18

@@ -123,9 +123,12 @@ free stand.
 
 **Bench:**
 - Steel frame: four 70 mm legs, aprons and a lower shelf at 0.15 m with totes.
-- 50 mm top at 0.80 m, with the stand letter on the front edge under each stand.
-- A 0.10 m rear upstand, low enough that a worker at the bench still sees the aisles.
-- A sign on two rear posts at 2.0–2.3 m reads only "WORKBENCH 1" or "WORKBENCH 2".
+- The player chose concept B. Both benches share the [Blender model](../../game/workshop/assets/fabrication-bench.glb)
+  built by [the export script](../../game/workshop/tools/author_fabrication_bench.py).
+- The 60 mm steel plate has 175 fixture holes and a continuous collision surface at
+  0.80 m. Orange trestles, braces and a low rail leave open space under the drawer.
+- Clamps and spanners hang from the legs. The top stays clear for the starting parts.
+  Each control pod carries one stand letter. No overhead sign or rear upstand.
 
 **Magnetic grip stand** (two per bench):
 - A low emitter puck (about Ø0.4 × 0.05 m) on a turntable, with a cool blue ring. It
@@ -140,22 +143,18 @@ free stand.
   Today's largest is the pitch actuator at 0.54 m. Station height = bench top 0.80 + puck
   0.05 + 0.55 + 0.05 margin = 1.45 m. Larger work belongs on a rig.
 - **Controls (user decision, 2026-12-18):** each stand has its own control pod at the
-  bench's front edge, X stand ±0.18, Z 0.40..0.50, top 0.92 m. The pod holds a flat **TURN**
+  bench's front edge, X stand ±0.18, Z 0.40..0.50, top 0.84 m. The pod holds a flat **TURN**
   dial and an upright **TILT** wheel.
   - The player aims at one control, holds the left mouse button and moves the mouse:
     drag right on TURN to move the near face right, or up on TILT to tip it up.
   - Double-clicking a control returns that axis to zero.
   - This replaces the R + mouse free tumble, and R is no longer used for stations.
   - While a control is held, the left button drives it instead of attaching.
-- **Keeping the work in view:** at the usual 0.9–1.1 m from the station point, a stand's
-  work fills ±27–31° of the 75° vertical view. Any control outside the work's outline
-  pushes it partly off screen while the player looks at the control. Holding a control freezes
-  walking and mouse look. The first mouse movement starts a 0.2 s ease onto the work
-  centre. A stationary click leaves the view unchanged.
-  - From 1.1 m back (eye 0.7 m from the bench edge), the pod also stays visible at the bottom
-    of the screen: pod 43° down, screen bottom 47° down.
-  - Closer than that, only the work is guaranteed in view.
-  - Pod corners stay outside the 0.55 m sphere: 0.61 m from the station point.
+- **Keeping the work in view** — Right-drag a visible, reachable surface of a suspended
+  part to turn and tilt together. The grab stays with that stand until release, even if
+  the crosshair passes over a gap. Left-click placement remains available separately.
+  Both drag modes pause walking and mouse look. Neither moves the camera. If aiming at
+  a control crops the part, use the direct drag or step back for a wider view.
 - Station orientation is not saved today, and stays unsaved.
 
 ## Work plan (done 2026-12-18)
@@ -177,7 +176,7 @@ free stand.
    - Move the build homes (`pitch-workshop.json`, `PAD_HOME`) onto the bench tops.
 4. **Stand controls.** Give each station turn/tilt state and a pod with TURN and TILT
    controls, registered as equipment controls.
-   - Left-drag drives them, with mouse look frozen and the view eased onto the work.
+   - Left-drag drives a single control. Right-drag on the work drives both axes.
      Double-click resets an axis. The puck follows the turn.
    - Remove the R + mouse tumble (`rotate_station`, `rotation_key`, `reset_station`) and its
      HUD hint.
@@ -223,7 +222,7 @@ Settled by the user, 2026-12-18:
   renumber it. Claude pointed out that the foot design owns it and the FA01 and LG01 model
   pipelines name it 97 times in 34 files, and the user chose the Foot aisle instead.
 
-## Verification (2026-12-18)
+## Initial verification before the fabrication bench redesign (2026-12-18)
 
 Evidence by kind. Mechanical checks are not playtest approval.
 - **Mechanical, routine suites:** `python3 game/workshop/tools/run_regressions.py` →
@@ -241,7 +240,7 @@ Evidence by kind. Mechanical checks are not playtest approval.
   - full-size panel props.
 - **Not run:** rendered visual review, expensive diagnostics, a full loaded crane traversal
   with the moved pauldron stands, and FPS measurement.
-- **Player response:** pending; see the checklist section.
+- **Player response:** the benches were hard to recognise and the camera movement was distracting. See the checklist for the recheck.
 - **Code review findings, fixed before merge:**
   - shrunk shelf samples, replaced by full-size panel racks;
   - pads overhanging the bench ends;

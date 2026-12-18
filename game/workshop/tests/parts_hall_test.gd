@@ -155,6 +155,19 @@ func distance_to_box(point: Vector3, box: AABB) -> float:
 	return point.distance_to(point.clamp(box.position,box.end))
 
 func geometry() -> void:
+	for bench in hall.benches:
+		var frame = game.get_node(bench.id)
+		var visual: MeshInstance3D = frame.find_children("*","MeshInstance3D",true,false).front()
+		var orange := false
+		for surface in visual.mesh.get_surface_count():
+			var paint: StandardMaterial3D = visual.get_active_material(surface)
+			var color := paint.albedo_color
+			if color.r > .85 and color.g > .25 and color.g < .65 and color.b < .25:
+				orange = true
+		expect(orange,bench.id+" exports the safety orange finish")
+		var actual: AABB = visual.global_transform*visual.mesh.get_aabb()
+		var authored := AABB(Vector3(bench.x0,0,bench.z0),Vector3(bench.x1-bench.x0,bench.top,bench.z1-bench.z0))
+		expect(actual.is_equal_approx(authored),bench.id+" mesh fits its footprint and support height")
 	var errors := []
 	var obstacles: Array[AABB] = []
 	for parent in [game.storage,game.get_node("bench_1"),game.get_node("bench_2"),stands]:
@@ -215,7 +228,7 @@ func builds() -> void:
 			nearest = minf(nearest,distance_to_box(game.stations[id].global_position,box))
 			puck_gap = minf(puck_gap,distance_to_box(stands.stands[id].puck.global_position,box)-.2)
 		expect(clear and puck_gap>0 and nearest>.55,
-			"%s clears the pods and upstand, %.3f m from nearest puck and %.3f m from station centre"%[start.build,puck_gap,nearest])
+			"%s clears the stands and controls, %.3f m from nearest puck and %.3f m from station centre"%[start.build,puck_gap,nearest])
 		var radius := 0.0
 		var recipe := game.runtime.definition(start.build)
 		for sid in recipe.slots:
@@ -226,9 +239,9 @@ func builds() -> void:
 					radius = maxf(radius,(pose*vertex).length())
 		expect(radius>0 and radius<=.55,"%s finished mesh radius %.5f m"%[start.build,radius])
 
-func button(pressed: bool, twice := false) -> void:
+func button(pressed: bool, twice := false, index := MOUSE_BUTTON_LEFT) -> void:
 	var event := InputEventMouseButton.new()
-	event.button_index = MOUSE_BUTTON_LEFT
+	event.button_index = index
 	event.pressed = pressed
 	event.double_click = twice
 	game.handle_desktop_input(event)
@@ -333,11 +346,9 @@ func controls() -> void:
 		game.desktop_input.physics(.1)
 		game.player_controller.physics(.016)
 		game.scripted_controls.clear()
-		var focus: Vector3 = game.camera.global_position.direction_to(station.global_position)
-		expect(game.player.velocity.z==0 and not is_equal_approx(game.player.rotation.y,yaw) and
-			(-game.camera.global_basis.z).dot(focus)<.99999,"Walking stays frozen halfway through camera easing")
-		game.desktop_input.physics(.1)
-		expect((-game.camera.global_basis.z).dot(game.camera.global_position.direction_to(station.global_position))>.99999,"Camera focuses on the work after 0.2 s")
+		expect(game.player.velocity.z==0 and game.camera.global_basis.is_equal_approx(aim_basis),"Walking and view stay fixed while dragging")
+		game.desktop_input.physics(.25)
+		expect(game.camera.global_basis.is_equal_approx(aim_basis),"No delayed camera recentering")
 		game.handle_desktop_input(input)
 		var stand: Dictionary = stands.stands.prep4
 		var tilt := tipped if axis=="tilt" else Basis.IDENTITY
@@ -364,6 +375,33 @@ func controls() -> void:
 		expect(game.camera.global_basis.is_equal_approx(before),"Double-click on "+axis+" leaves aim unchanged")
 		var expected := tipped*game.PREP_BASIS if axis=="turn" else game.PREP_BASIS
 		expect(station.basis.is_equal_approx(expected),"Double-click resets only "+axis)
+	aim(station.global_position,3.1)
+	button(true,false,MOUSE_BUTTON_RIGHT)
+	expect(not game.desktop_input.dragging(),"Can't grab distant work")
+	aim(station.global_position)
+	var blocker := StaticBody3D.new()
+	game.add_child(blocker)
+	blocker.position = game.camera.global_position.lerp(station.global_position,.5)
+	var wall := CollisionShape3D.new()
+	wall.shape = BoxShape3D.new()
+	wall.shape.size = Vector3(.4,.4,.05)
+	blocker.add_child(wall)
+	blocker.force_update_transform()
+	button(true,false,MOUSE_BUTTON_RIGHT)
+	expect(not game.desktop_input.dragging(),"Can't rotate work through another solid")
+	button(false,false,MOUSE_BUTTON_RIGHT)
+	blocker.free()
+	var view: Basis = game.camera.global_basis
+	button(true,false,MOUSE_BUTTON_RIGHT)
+	expect(game.desktop_input.dragging(),"Right drag grabs the suspended pad")
+	input.relative = Vector2(40,-30)
+	game.handle_desktop_input(input)
+	game.desktop_input.physics(.3)
+	button(false,false,MOUSE_BUTTON_RIGHT)
+	var expected_pose := Basis(Vector3.RIGHT,-.18)*Basis(Vector3.UP,.24)*game.PREP_BASIS
+	expect(station.basis.is_equal_approx(expected_pose) and game.camera.global_basis.is_equal_approx(view),
+		"Dragging the pad drives both axes without moving the camera")
+	expect(not game.desktop_input.dragging(),"Right release restores mouse look")
 	expect(stands.capture().is_empty(),"Stand orientation stays out of saves")
 
 func run() -> void:

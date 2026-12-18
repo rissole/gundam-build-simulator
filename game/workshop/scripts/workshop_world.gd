@@ -64,10 +64,19 @@ func _hangar_wayfinding() -> void:
 	var rear = game.sign_text(game,"02   /   FINAL ASSEMBLY",Vector3(-5.8,6.0,38.82),90,ink,.006)
 	rear.rotation.y = PI
 
+const BENCH = preload("res://assets/fabrication-bench.glb")
+
+func _bench_solid(body: StaticBody3D, at: Vector3, size: Vector3, angle := 0.0) -> void:
+	var col := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	col.shape = shape
+	col.position = at
+	col.rotation.z = angle
+	body.add_child(col)
+
 func _make_preparation_area() -> void:
 	var hall: Dictionary = preload("res://scripts/hangar_layout.gd").layout().workshop.parts_hall
-	var dark: Material = game.material(Color("233940"))
-	var steel: Material = game.material(Color("657b80"),.35)
 	for bench in hall.benches:
 		var frame := Node3D.new()
 		frame.name = bench.id
@@ -77,20 +86,23 @@ func _make_preparation_area() -> void:
 		var width: float = bench.x1-bench.x0
 		var depth: float = bench.z1-bench.z0
 		var top: float = bench.top
-		game.box(frame,Vector3(x,top-.025,z),Vector3(width,.05,depth),steel,true)
-		game.box(frame,Vector3(x,top+.05,bench.z0+.02),Vector3(width,.1,.04),dark,true)
-		for end in [bench.x0+.06,bench.x1-.06]:
-			for edge in [bench.z0+.06,bench.z1-.06]:
-				game.box(frame,Vector3(end,(top-.05)/2,edge),Vector3(.07,top-.05,.07),dark,true)
-			game.box(frame,Vector3(end,1.45,bench.z0+.02),Vector3(.04,1.1,.04),steel,true)
-		for edge in [bench.z0+.06,bench.z1-.06]:
-			game.box(frame,Vector3(x,top-.1,edge),Vector3(width-.19,.1,.05),dark,true)
-		game.box(frame,Vector3(x,.13,z),Vector3(width-.19,.04,depth-.08),steel,true)
-		for offset in [-.79,0,.79]:
-			game.box(frame,Vector3(x+offset,.285,z),Vector3(.66,.27,.5),dark,true)
-			game.box(frame,Vector3(x+offset,.427,z),Vector3(.68,.014,.52),steel)
-		game.box(frame,Vector3(x,2.15,bench.z0+.02),Vector3(width,.3,.04),dark,true)
-		game.sign_text(frame,bench.title.to_upper(),Vector3(x,2.15,bench.z0+.043),64,Color.WHITE,.0033)
+		var body := StaticBody3D.new()
+		body.name = "FabricationBench"
+		body.collision_layer = PhysicsLayers.WORLD
+		frame.add_child(body)
+		body.position = Vector3(x,0,z)
+		body.add_child(BENCH.instantiate())
+		# Continuous support across the drill pattern. Leave the space under
+		# the drawer open, including for dropped parts and sightlines.
+		_bench_solid(body,Vector3(0,top-.035,0),Vector3(width,.07,depth))
+		_bench_solid(body,Vector3(0,.644,.105),Vector3(1.02,.17,.59))
+		_bench_solid(body,Vector3(0,.192,0),Vector3(2.08,.088,.082))
+		for side in [-1,1]:
+			_bench_solid(body,Vector3(side*1.119,.365,.025),Vector3(.266,.73,.74))
+			_bench_solid(body,Vector3(0,.694,side*.25),Vector3(1.972,.072,.082))
+			for edge in [-.25,.25]:
+				var brace := Vector3(side*.898,.56,edge)
+				_bench_solid(body,brace,Vector3(.092,.397,.106),side*PI/4)
 		for spec in bench.stations:
 			var station := Node3D.new()
 			station.name = spec.id
@@ -100,7 +112,6 @@ func _make_preparation_area() -> void:
 			station.set_meta("work_radius",spec.radius)
 			frame.add_child(station)
 			game.stations[spec.id] = station
-			game.sign_text(frame,spec.letter,Vector3(spec.x,top-.025,bench.z1+.002),24,Color.WHITE,.0015)
 
 func load_foot() -> void:
 	game.foot = AnimatableBody3D.new()

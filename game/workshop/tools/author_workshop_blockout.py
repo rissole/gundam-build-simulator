@@ -127,7 +127,7 @@ def parts_hall():
         stations = []
         for uid, letter, offset in zip(ids, letters, (.65, 1.95)):
             x = round(x0+offset, 3)
-            pod = dict(x0=round(x-.18,3), x1=round(x+.18,3), z0=.40, z1=.50, top=.92,
+            pod = dict(x0=round(x-.18,3), x1=round(x+.18,3), z0=.40, z1=.50, top=.84,
                        turn=round(x-.09,3), tilt=round(x+.09,3))
             stations.append(dict(id=uid, letter=letter, x=x, z=.1, y=1.45, radius=.55, pod=pod))
         return dict(id=f"bench_{n}", title=f"Workbench {n}", x0=x0, x1=round(x0+2.6,3),

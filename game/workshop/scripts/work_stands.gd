@@ -5,7 +5,7 @@ const INK = Color("eef5f4")
 const SENSITIVITY = .006
 var stands := {}
 var entries: Array[Dictionary] = []
-var steel: Material
+var brass: Material
 var dark: Material
 var blue: Material
 var mark: Material
@@ -14,7 +14,7 @@ func setup(workshop: Node) -> void:
 	game = workshop
 	equipment_id = "work_stands"
 	click_operates = false
-	steel = game.material(Color("819399"),.5)
+	brass = game.material(Color("dc9a48"),.48)
 	dark = game.material(Color("233940"))
 	blue = game.material(Color("4abfff"),0,true)
 	mark = game.material(INK)
@@ -44,14 +44,14 @@ func _indicator(node: Node3D, at: Vector3, size: Vector3) -> void:
 func _stand(spec: Dictionary, top: float) -> void:
 	var puck := _disc(Vector3(spec.x,top+.025,spec.z),.20,.05,dark)
 	var ring := TorusMesh.new()
-	ring.inner_radius = .16
-	ring.outer_radius = .172
+	ring.inner_radius = .181
+	ring.outer_radius = .193
 	ring.rings = 32
 	ring.ring_segments = 8
 	var emitter := MeshInstance3D.new()
 	emitter.mesh = ring
 	emitter.material_override = blue
-	emitter.position.y = .02
+	emitter.position.y = .024
 	emitter.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	puck.add_child(emitter)
 	_indicator(puck,Vector3(0,.026,.11),Vector3(.016,.003,.06))
@@ -70,9 +70,9 @@ func _stand(spec: Dictionary, top: float) -> void:
 	var z: float = (pod.z0+pod.z1)/2
 	var height: float = pod.top-top
 	game.box(self,Vector3(spec.x,top+height/2,z),Vector3(pod.x1-pod.x0,height,pod.z1-pod.z0),dark,true)
-	var dial := _disc(Vector3(pod.turn,pod.top+.012,z),.046,.024,steel)
+	var dial := _disc(Vector3(pod.turn,pod.top+.012,z),.046,.024,brass)
 	_indicator(dial,Vector3(0,.013,.025),Vector3(.008,.003,.035))
-	var wheel := _disc(Vector3(pod.tilt,pod.top+.024,z),.046,.034,steel)
+	var wheel := _disc(Vector3(pod.tilt,pod.top+.024,z),.046,.034,brass)
 	wheel.rotation.z = PI/2
 	_indicator(wheel,Vector3(.032,0,0),Vector3(.03,.037,.008))
 	# A second tick remains visible as the first passes under the rim.
@@ -81,10 +81,9 @@ func _stand(spec: Dictionary, top: float) -> void:
 		var control := dial if axis=="turn" else wheel
 		var action: String = axis+":"+spec.id
 		control.name = spec.id+"_"+axis
-		game.sign_text(self,axis.to_upper(),Vector3(pod[axis],top+.064,pod.z1+.002),20,INK,.0018)
 		entries.append(control_entry(control,action,"Stand %s %s"%[spec.letter,axis],.078,
 			{"input":"drag","point":control.global_position}))
-	game.sign_text(self,spec.letter,Vector3(spec.x,top+.064,pod.z1+.002),26,INK,.002)
+	game.sign_text(self,spec.letter,Vector3(spec.x,top+height/2,pod.z1+.002),20,INK,.0014)
 	stands[spec.id] = {"turn":0.0,"tilt":0.0,"dial":dial,"wheel":wheel,"puck":puck}
 
 func controls() -> Array[Dictionary]:
@@ -97,8 +96,10 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 	var id := action.get_slice(":",1)
 	var axis := action.get_slice(":",0)
 	var stand: Dictionary = stands[id]
-	var pixels := motion.x if axis=="turn" else motion.y
-	stand[axis] = 0.0 if reset else wrapf(stand[axis]+pixels*SENSITIVITY,-PI,PI)
+	if axis in ["turn","both"]:
+		stand.turn = 0.0 if reset else wrapf(stand.turn+motion.x*SENSITIVITY,-PI,PI)
+	if axis in ["tilt","both"]:
+		stand.tilt = 0.0 if reset else wrapf(stand.tilt+motion.y*SENSITIVITY,-PI,PI)
 	var turn := Basis(Vector3.UP,stand.turn)
 	var tilt := Basis(Vector3.RIGHT,stand.tilt)
 	# The fixed bench axle tilts the entire rotating table.

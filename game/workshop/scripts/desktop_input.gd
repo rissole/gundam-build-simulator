@@ -7,7 +7,6 @@ const EquipmentButton = preload("res://scripts/equipment_button.gd")
 var _held_control: Dictionary = {}
 var _interact_held = false
 var _drag := {}
-const FOCUS_SECONDS = .2
 
 func _init(workshop: Node) -> void:
 	game = workshop
@@ -37,7 +36,6 @@ func physics(delta: float) -> void:
 	if dragging():
 		if not game.automated_test and not Input.is_mouse_button_pressed(_drag.button):
 			_end_drag()
-		elif _drag.moved:_focus_work(delta)
 		return
 	if _held_control.is_empty():return
 	if not is_instance_valid(_held_control.node) or not _held_control.handler.is_valid():
@@ -136,7 +134,6 @@ func handle(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		if dragging():
 			if event.relative.is_zero_approx():return
-			_drag.moved = true
 			_drag.controller.drag(_drag.action,event.relative)
 		else:game.player_controller.look(event.relative)
 	if event is InputEventMouseButton and event.pressed and not dragging():
@@ -146,6 +143,7 @@ func handle(event: InputEvent) -> void:
 			if event.double_click:game._update_target()
 			if game.target.get("input","")=="drag":_begin_drag(event)
 			else:game.attach()
+		elif event.button_index == MOUSE_BUTTON_RIGHT:_grab_work()
 		elif event.button_index == MOUSE_BUTTON_WHEEL_UP: game.camera.fov = maxf(42,game.camera.fov-5)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN: game.camera.fov = minf(85,game.camera.fov+5)
 
@@ -159,21 +157,32 @@ func _begin_drag(event: InputEventMouseButton) -> void:
 	if not error.is_empty():
 		game.hud.toast(error)
 		return
-	_release_interact()
 	if event.double_click:
+		_release_interact()
 		target.controller.drag(target.action,Vector2.ZERO,true)
 		return
-	game.jump_requested = false
-	_drag = {"controller":target.controller,"action":target.action,"button":event.button_index,
-		"center":game.stations[target.action.get_slice(":",1)].global_position,
-		"yaw":game.player.rotation.y,"pitch":game.camera.rotation.x,"elapsed":0.0,"moved":false}
+	_capture_drag(target.controller,target.action,event.button_index)
 
-func _focus_work(delta: float) -> void:
-	_drag.elapsed += delta
-	var t := smoothstep(0,FOCUS_SECONDS,_drag.elapsed)
-	var direction: Vector3 = _drag.center-game.camera.global_position
-	game.player.rotation.y = lerp_angle(_drag.yaw,atan2(-direction.x,-direction.z),t)
-	game.camera.rotation.x = lerpf(_drag.pitch,atan2(direction.y,Vector2(direction.x,direction.z).length()),t)
+func _grab_work() -> void:
+	# Use the visible workpiece even when a slot preview owns the left click.
+	var nearest: float = game.REACH
+	var station := ""
+	for id in game.builds:
+		var location: String = game.model.assemblies[id].location
+		if not location.begins_with("station:"):continue
+		var hit = game.targeting.assembly_discovery_hit(id)
+		if hit == null:continue
+		var distance: float = game.camera.global_position.distance_to(hit)
+		if distance <= nearest:
+			nearest = distance
+			station = location.get_slice(":",1)
+	if not station.is_empty():
+		_capture_drag(game.equipment.get_equipment("work_stands"),"both:"+station,MOUSE_BUTTON_RIGHT)
+
+func _capture_drag(controller: Node, action: String, button: int) -> void:
+	_release_interact()
+	game.jump_requested = false
+	_drag = {"controller":controller,"action":action,"button":button}
 
 func _end_drag() -> void:
 	_drag = {}

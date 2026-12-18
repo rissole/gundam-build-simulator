@@ -35,7 +35,7 @@ Read the [current workshop state](../../design/game/workshop-state.md)
 before continuing development. The workshop awaits playtest with the
 [checklist](../../design/game/robot-workshop-playtest-checklist.md).
 
-The FA-513 motor starts on Workbench 2. Pick it up with E, then click the preview above any free stand. Build the exposed drive first; page 7 fits the FA-510 housing, followed by exterior fittings and cap closure. Its 14-page manual ends with the eyes and installation handoff. The foot manual owns both clevises and the two retained eye-pin connections.
+The FA-513 motor starts on the right workbench. Pick it up with E, then click the preview above any free stand. Build the exposed drive first; page 7 fits the FA-510 housing, followed by exterior fittings and cap closure. Its 14-page manual ends with the eyes and installation handoff. The foot manual owns both clevises and the two retained eye-pin connections.
 
 ## Equipment controls
 
@@ -207,7 +207,7 @@ off **Suggested only**.
 4. **B clears the selected pocket anywhere**, returning the whole stack to its drawer. Small parts never become loose world objects. **Q** sets down a carried shelf component or assembly. Hands operate separately from the hotbar; no numbered key is reserved for hands.
 5. The top-right **current step** panel shows the chapter, step, a one-sentence goal and a checklist that ticks itself from the build and the machines, with counts such as 1/2 and a note for the current item. **Tab** hides or shows the panel. **M** opens the **manual**: chapters with each step marked Done, In progress, Ready to start or Locked. Select a step to read its objectives; **Enter** tracks it. M or Escape returns to play. **Page Up / Page Down** scroll pages that still use prose. Objectives use the same part IDs as the drawers and shelves.
 6. Pick up the FA-302 heel pad between the stands on either workbench with E and click the preview above any free workbench stand. Stock FA-305, W-24 and H-24120 in separate pockets. Fit four FA-305 sleeves, seat the pad at either heel position, then fit W-24 before H-24120 at each connection.
-7. Pick up FA-513 from the east end of Workbench 2 and suspend it on any free stand to start the FA-500-P pitch build. Assemble the exposed drive using the fixture for support. Fit FA-510 after the rod, fasten the motor through the open rear and the retainer from outside, then add the guide, sensors, seals and caps. The foot manual then covers both FA-220 clevises, seating FA-500-P, and retaining both ends with FA-221, FA-222, W-12 and H-12030.
+7. Pick up FA-513 from the east end of the right workbench and suspend it on any free stand to start the FA-500-P pitch build. Assemble the exposed drive using the fixture for support. Fit FA-510 after the rod, fasten the motor through the open rear and the retainer from outside, then add the guide, sensors, seals and caps. The foot manual then covers both FA-220 clevises, seating FA-500-P, and retaining both ends with FA-221, FA-222, W-12 and H-12030.
 8. Use **E on the foot bay controls** to select **Upright**, **Sole left** or **Sole right**. The mechanical cradle turns the supported foot gradually. Walk around it and use the ramp/platform to reach the exposed connections.
 9. After securing both pads and the pitch actuator, choose **Upright**. The crane collects the finished foot from the fixture for the leg build. Clear people and loose components from equipment paths; an obstruction stops the equipment until the path is clear. Opening the pause menu also pauses equipment movement.
 
@@ -293,7 +293,8 @@ Backpack hinge access remains an open design challenge.
 | Left click | Attach the selected small part, or place the carried component/assembly |
 | Q | While clipped on a floor, unclip; hanging with full hands, drop; otherwise set down the carried component or assembly |
 | B | Clear the selected pocket anywhere; its stack returns to storage |
-| Left-drag a stand control | Drag TURN sideways or TILT up and down. The view centres on the work and walking pauses until release. |
+| Right-drag a suspended part | Move sideways to turn and up or down to tilt. Your view stays fixed until release. |
+| Left-drag a stand control | Use the flat dial for TURN or the upright wheel for TILT. Both drag modes pause walking and keep your aim steady. |
 | Double-click TURN or TILT | Reset just that axis |
 | Mouse wheel | Inspect zoom |
 | Tab | Show/hide the current step panel |
