@@ -310,7 +310,7 @@ func set_paused(value: bool) -> void:
 	if value and is_instance_valid(interaction_outline):interaction_outline.clear()
 	if value and is_instance_valid(manual_control_guidance):manual_control_guidance.clear()
 	if value and is_instance_valid(manual_placement_guidance):manual_placement_guidance.clear()
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value else Input.MOUSE_MODE_CAPTURED
+	if desktop_input != null:desktop_input.capture_mouse(not value)
 	if hud:
 		hud.pause_panel.visible = value
 		hud.crosshair.visible = not value

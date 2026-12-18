@@ -7,6 +7,10 @@ const EquipmentButton = preload("res://scripts/equipment_button.gd")
 var _held_control: Dictionary = {}
 var _interact_held = false
 var _drag := {}
+# Browser pointer lock. Only menus free the mouse; see watch_pointer_lock().
+var _lock_wanted := false
+var _lock_held := false
+var _unlocked_time := 0.0
 
 func _init(workshop: Node) -> void:
 	game = workshop
@@ -24,8 +28,47 @@ func modal_active() -> bool:
 		if not is_instance_valid(handler):_modals.erase(handler)
 	return not _modals.is_empty()
 
+## Every mouse-mode change goes through here so the browser watch knows
+## whether the game is in a menu (free cursor) or in play (pointer lock).
+func capture_mouse(captured: bool) -> void:
+	_lock_wanted = captured
+	_lock_held = false
+	_unlocked_time = 0.0
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if captured else Input.MOUSE_MODE_VISIBLE
+
+func _web_pointer() -> bool:
+	return OS.has_feature("web") and not game.automated_test
+
+## In play but the browser has not granted the lock: it refuses a lock not
+## requested from a click (an Esc resume), and the cursor then moves freely.
+func pointer_waiting() -> bool:
+	return _web_pointer() and _lock_wanted and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
+
+## Browsers drop pointer lock themselves on Esc or a tab switch without passing
+## the key on, which left look steering behind a visible cursor. A lost lock
+## acts as Esc (pause menu); until it is granted again the crosshair hides and
+## mouse look stops, and the next click asks for it.
+func watch_pointer_lock(delta: float) -> void:
+	if not _web_pointer() or not _lock_wanted or not game.started or game.paused:return
+	var locked = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	if game.hud:game.hud.crosshair.visible = locked
+	if locked:
+		_lock_held = true
+		_unlocked_time = 0.0
+		return
+	if not _lock_held:return
+	# Short grace: if the browser does deliver Esc, its own pause wins.
+	_unlocked_time += delta
+	if _unlocked_time < 0.2:return
+	_lock_held = false
+	var esc = InputEventKey.new()
+	esc.physical_keycode = KEY_ESCAPE
+	esc.pressed = true
+	handle(esc)
+
 ## Called before equipment physics so releasing never leaves one extra jog tick.
 func physics(delta: float) -> void:
+	watch_pointer_lock(delta)
 	# GUI controls may consume key-up before _unhandled_input sees it.
 	if not game.automated_test and _interact_held and not Input.is_physical_key_pressed(KEY_E):
 		_interact_held = false
@@ -65,6 +108,9 @@ func handle(event: InputEvent) -> void:
 		if not event.pressed:_release_interact()
 	if event is InputEventMouseButton and not event.pressed and dragging() and event.button_index==_drag.button:
 		_end_drag()
+		return
+	if game.started and not game.paused and pointer_waiting() and (event is InputEventMouseMotion or event is InputEventMouseButton):
+		if event is InputEventMouseButton and event.pressed:capture_mouse(true)
 		return
 	if game.started and modal_active():
 		_modals.back().handle_modal_input(event)

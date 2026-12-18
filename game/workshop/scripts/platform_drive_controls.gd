@@ -26,7 +26,7 @@ func open() -> String:
 	platform.game.camera.rotation.x = 0
 	platform.halt()
 	platform.game.hud.target_panel.hide()
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	platform.game.desktop_input.capture_mouse(true)
 	_refresh()
 	return ""
 

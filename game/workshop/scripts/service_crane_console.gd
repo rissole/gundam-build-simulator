@@ -68,7 +68,7 @@ func open() -> String:
 	crane.game.desktop_input.push_modal(self)
 	crane.game.scripted_controls.clear();crane.game.jump_requested = false
 	crane.game.player.velocity.x = 0;crane.game.player.velocity.z = 0
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE;refresh();_focus()
+	crane.game.desktop_input.capture_mouse(false);refresh();_focus()
 	return ""
 
 func shut() -> void:
@@ -77,7 +77,7 @@ func shut() -> void:
 		crane.game.desktop_input.pop_modal(self)
 		crane.game.hud.visible = hud_was_visible
 	if is_instance_valid(backdrop):backdrop.hide()
-	if is_instance_valid(crane) and not crane.game.paused:Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if is_instance_valid(crane) and not crane.game.paused:crane.game.desktop_input.capture_mouse(true)
 
 func handle_modal_input(event: InputEvent) -> void:
 	handle_input(event)
