@@ -168,6 +168,9 @@ func geometry() -> void:
 		var actual: AABB = visual.global_transform*visual.mesh.get_aabb()
 		var authored := AABB(Vector3(bench.x0,0,bench.z0),Vector3(bench.x1-bench.x0,bench.top,bench.z1-bench.z0))
 		expect(actual.is_equal_approx(authored),bench.id+" mesh fits its footprint and support height")
+	for stand in stands.stands.values():
+		expect(stand.pad.mesh is BoxMesh and stand.pad.mesh.size.is_equal_approx(Vector3(.4,.05,.4)),
+			"Magnetic pad has a square footprint")
 	var errors := []
 	var obstacles: Array[AABB] = []
 	for parent in [game.storage,game.get_node("bench_1"),game.get_node("bench_2"),stands]:
@@ -223,12 +226,10 @@ func builds() -> void:
 				var obstacle: AABB = node.global_transform*node.shape.get_debug_mesh().get_aabb()
 				if obstacle.end.y>bench.top+.001 and box.intersects(obstacle):clear = false
 		var nearest := INF
-		var puck_gap := INF
 		for id in game.stations:
 			nearest = minf(nearest,distance_to_box(game.stations[id].global_position,box))
-			puck_gap = minf(puck_gap,distance_to_box(stands.stands[id].puck.global_position,box)-.2)
-		expect(clear and puck_gap>0 and nearest>.55,
-			"%s clears the stands and controls, %.3f m from nearest puck and %.3f m from station centre"%[start.build,puck_gap,nearest])
+		expect(clear and nearest>.55,
+			"%s clears the stands and controls, %.3f m from station centre"%[start.build,nearest])
 		var radius := 0.0
 		var recipe := game.runtime.definition(start.build)
 		for sid in recipe.slots:
@@ -353,7 +354,7 @@ func controls() -> void:
 		var stand: Dictionary = stands.stands.prep4
 		var tilt := tipped if axis=="tilt" else Basis.IDENTITY
 		var wheel_basis := tilt*Basis(Vector3.BACK,PI/2)
-		expect(stand.puck.basis.is_equal_approx(quarter_turn) and stand.dial.basis.is_equal_approx(quarter_turn) and stand.wheel.basis.is_equal_approx(wheel_basis),"Puck stays flat and controls follow their axes")
+		expect(stand.pad.basis.is_equal_approx(Basis.IDENTITY) and stand.pointer.basis.is_equal_approx(quarter_turn) and stand.dial.basis.is_equal_approx(quarter_turn) and stand.wheel.basis.is_equal_approx(wheel_basis),"Square pad stays fixed, pointer follows TURN and controls follow their axes")
 		var pad: WorkshopPart = game.bodies.pad_1
 		pad.force_update_transform()
 		var physical: Transform3D = PhysicsServer3D.body_get_state(pad.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM)

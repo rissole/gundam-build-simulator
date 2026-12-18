@@ -42,29 +42,13 @@ func _indicator(node: Node3D, at: Vector3, size: Vector3) -> void:
 	tick.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _stand(spec: Dictionary, top: float) -> void:
-	var puck := _disc(Vector3(spec.x,top+.025,spec.z),.20,.05,dark)
-	var ring := TorusMesh.new()
-	ring.inner_radius = .181
-	ring.outer_radius = .193
-	ring.rings = 32
-	ring.ring_segments = 8
-	var emitter := MeshInstance3D.new()
-	emitter.mesh = ring
-	emitter.material_override = blue
-	emitter.position.y = .024
-	emitter.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	puck.add_child(emitter)
-	_indicator(puck,Vector3(0,.026,.11),Vector3(.016,.003,.06))
-	var base := StaticBody3D.new()
-	base.collision_layer = PhysicsLayers.WORLD
-	base.position = puck.position
-	add_child(base)
-	var shape := CylinderShape3D.new()
-	shape.radius = .2
-	shape.height = .05
-	var col := CollisionShape3D.new()
-	col.shape = shape
-	base.add_child(col)
+	var pad: MeshInstance3D = game.box(self,Vector3(spec.x,top+.025,spec.z),Vector3(.4,.05,.4),dark,true)
+	for side in [-1,1]:
+		game.box(pad,Vector3(0,.026,side*.187),Vector3(.386,.002,.012),blue)
+		game.box(pad,Vector3(side*.187,.026,0),Vector3(.012,.002,.362),blue)
+	var pointer := Node3D.new()
+	pad.add_child(pointer)
+	_indicator(pointer,Vector3(0,.026,.11),Vector3(.016,.003,.06))
 
 	var pod: Dictionary = spec.pod
 	var z: float = (pod.z0+pod.z1)/2
@@ -84,7 +68,7 @@ func _stand(spec: Dictionary, top: float) -> void:
 		entries.append(control_entry(control,action,"Stand %s %s"%[spec.letter,axis],.078,
 			{"input":"drag","point":control.global_position}))
 	game.sign_text(self,spec.letter,Vector3(spec.x,top+height/2,pod.z1+.002),20,INK,.0014)
-	stands[spec.id] = {"turn":0.0,"tilt":0.0,"dial":dial,"wheel":wheel,"puck":puck}
+	stands[spec.id] = {"turn":0.0,"tilt":0.0,"dial":dial,"wheel":wheel,"pad":pad,"pointer":pointer}
 
 func controls() -> Array[Dictionary]:
 	return entries
@@ -104,6 +88,6 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 	var tilt := Basis(Vector3.RIGHT,stand.tilt)
 	# The fixed bench axle tilts the entire rotating table.
 	game.stations[id].basis = tilt*turn*game.PREP_BASIS
-	stand.puck.basis = turn
+	stand.pointer.basis = turn
 	stand.dial.basis = turn
 	stand.wheel.basis = tilt*Basis(Vector3.BACK,PI/2)

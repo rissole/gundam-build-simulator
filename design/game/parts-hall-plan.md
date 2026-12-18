@@ -131,16 +131,16 @@ free stand.
   Each control pod carries one stand letter. No overhead sign or rear upstand.
 
 **Magnetic grip stand** (two per bench):
-- A low emitter puck (about Ø0.4 × 0.05 m) on a turntable, with a cool blue ring. It
+- A fixed square magnetic pad (0.40 × 0.40 m, 0.05 m high) with a blue border. It
   holds the work in the air at the station point; nothing clamps or touches the part. This
   is "future magic", chosen by the user over a mechanical holder because it suits any
   component shape.
 - TURN rotates the work about its own table normal. TILT tips that table about the
-  bench’s fixed left–right axis, even after a quarter turn. The puck stays flat and
-  its tick follows TURN.
-- Use a cool colour for the ring, not gold: gold glow is reserved for small on-rig controls.
+  bench’s fixed left–right axis, even after a quarter turn. The pad stays fixed and
+  its white tick follows TURN.
+- Use a cool colour for the border, not gold: gold glow is reserved for small on-rig controls.
 - **Size limit:** a stand-able sub-assembly must fit a 0.55 m sphere about the station point.
-  Today's largest is the pitch actuator at 0.54 m. Station height = bench top 0.80 + puck
+  Today's largest is the pitch actuator at 0.54 m. Station height = bench top 0.80 + pad
   0.05 + 0.55 + 0.05 margin = 1.45 m. Larger work belongs on a rig.
 - **Controls (user decision, 2026-12-18):** each stand has its own control pod at the
   bench's front edge, X stand ±0.18, Z 0.40..0.50, top 0.84 m. The pod holds a flat **TURN**
