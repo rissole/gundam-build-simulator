@@ -1,4 +1,4 @@
-extends "res://scripts/equipment.gd"
+extends CraneParticipant
 ## Shared bulky support and the pelvis gantry's four physical hold-down jaws.
 ## Ownership remains in AssemblyModel throughout lift/contact/retention phases.
 const Codec=preload("res://scripts/pose_codec.gd")
@@ -7,7 +7,6 @@ const Layout=preload("res://scripts/hangar_layout.gd")
 const MANUAL_COMMANDS=["insert_pins","close_jaws"]
 const PIN_NAMES={"yaw":"twist","lean":"tilt"}
 var blockout: Node3D
-var spec: Dictionary
 var template="pelvis"
 var height: float=0.0
 var goal: float=0.0
@@ -20,7 +19,6 @@ var jaw_goals: Array[float]=[1,1,1,1]
 var locks={"yaw":false,"lean":false}
 var lock_nodes: Dictionary={}
 var buttons: Array[Dictionary]=[]
-var hardware: Array[RID]=[]
 var label: Label3D
 
 func setup(workshop: Node3D, geometry: Node3D) -> void:
@@ -128,7 +126,7 @@ func support_secured(assembly: String="pelvis", model: AssemblyModel=null, state
 	var values: Array=jaws if state.is_empty() else state.jaws
 	return _location(model)=="support:"+spec.receiver_support and values.all(func(value):return is_zero_approx(value)) and waist_ready(state)
 
-func receiving_error(assembly: String, destination: String="pelvis_gantry") -> String:
+func receiving_error(assembly: String="pelvis", destination: String="pelvis_gantry") -> String:
 	if destination=="bulky_fixture":
 		if template!=assembly or moving or height!=0:return "Fit matching inserts on the lowered, stopped empty heavy module rig."
 		var occupant=game.model.support_occupant("bulky_fixture")

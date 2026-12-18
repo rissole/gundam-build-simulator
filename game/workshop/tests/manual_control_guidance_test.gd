@@ -38,11 +38,11 @@ class Receiver extends "res://scripts/staged_receiver.gd":
 class Crane extends "res://scripts/service_crane.gd":
 	var entries: Array[Dictionary]=[]
 	var options: Array[Dictionary]=[]
-	var guided_node: Node
+	var guided_node: CraneParticipant
 	var unavailable: Array=[]
 	func controls() -> Array[Dictionary]:return entries
 	func menu_options() -> Array[Dictionary]:return options
-	func _guide() -> Node:return guided_node
+	func _guide() -> CraneParticipant:return guided_node
 	func action_error(action: String) -> String:return "Unavailable" if action in unavailable else ""
 class HeldInput extends RefCounted:
 	var held: Dictionary={}

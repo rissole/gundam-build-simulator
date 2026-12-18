@@ -31,7 +31,7 @@ const STATIONS = ["source","receiver","park"]
 const TITLES = {"source":"Limb Bay","receiver":"Limb Bay","park":"Parking bay"}
 const MANUAL_COMMANDS = ["pickup","down","up","go:source","go:receiver","go:park","connect","detach"]
 var up_y: float
-var layout: Node3D
+var layout: Layout
 var config: Dictionary
 var support = "crane_rigging"
 var source_support = "leg_spar_rack"
@@ -167,8 +167,21 @@ func _make_console(at: Vector3) -> void:
 	physical_status = game.sign_panel(self,"",at+Vector3(0,2.24,.03),Vector2(1.4,.4),28,.0015)
 	physical_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART;physical_status.width = 850
 
-func _guide() -> Node:
-	return game.equipment.get_equipment(config.spec.guided_receiver) if config.spec.has("guided_receiver") else null
+## The task's receiver, which takes the load at its own connection.
+func _guide() -> CraneParticipant:
+	return game.equipment.get_equipment(config.spec.guided_receiver) as CraneParticipant if config.spec.has("guided_receiver") else null
+## The task's rig adapter, which shapes the rig over the load.
+func _adapter() -> CraneParticipant:
+	return game.equipment.get_equipment(config.spec.rig_adapter) as CraneParticipant if config.spec.has("rig_adapter") else null
+## The stations holding the load on the source and receiving supports.
+func _source_station() -> CraneParticipant:
+	return game.equipment.get_equipment(config.spec.source_equipment) as CraneParticipant if config.spec.has("source_equipment") else null
+func _receiver_station() -> CraneParticipant:
+	return game.equipment.get_equipment(config.spec.receiver_equipment) as CraneParticipant if config.spec.has("receiver_equipment") else null
+## Whoever shapes the rig over the load: the adapter, else the receiver.
+func _rig_participant() -> CraneParticipant:
+	var adapter := _adapter()
+	return adapter if adapter != null else _guide()
 func _guided_live() -> bool:
 	var guide=_guide()
 	return guide!=null and guide.active and station=="receiver" and not raised and motion.is_empty()
@@ -346,7 +359,7 @@ func _manual_delivered(route: String, visited: Array) -> bool:
 
 func menu_options() -> Array[Dictionary]:
 	var options: Array[Dictionary] = []
-	if _guided_live() and _guide().has_method("crane_options"):options.append_array(_guide().crane_options())
+	if _guided_live():options.append_array(_guide().crane_options())
 	if not motion.is_empty():
 		options.append({"action":"stop" if moving else "resume","label":"Stop" if moving else "Resume"})
 		if _can_return():options.append({"action":"return","label":"Return to "+_station_title(station)})
@@ -427,7 +440,7 @@ func action_error(action: String) -> String:
 		if attached_count()>0 and attached_count()!=required_ends:return "Attach all %d magnetic connectors, or detach the remaining connectors before raising."%required_ends
 		if attached_count()==required_ends:
 			if station=="source" and config.spec.has("source_equipment"):
-				var source_error: String=game.equipment.get_equipment(config.spec.source_equipment).source_error(uid)
+				var source_error: String=_source_station().source_error(uid)
 				if not source_error.is_empty():return source_error
 			if hardware_count()>0:return _retention_block(true)
 			if _installed():return _beam_undo_error()
@@ -441,7 +454,7 @@ func action_error(action: String) -> String:
 		return "" if next == reacquire else _ready_error(next)
 	if action == "down":
 		if station=="source" and config.spec.has("source_equipment"):
-			var source_error: String=game.equipment.get_equipment(config.spec.source_equipment).source_error(uid)
+			var source_error: String=_source_station().source_error(uid)
 			if not source_error.is_empty():return source_error
 		if station == "receiver":
 			var receiver_error = _receiver_error()
@@ -478,7 +491,7 @@ func _detach_rule_error(id: String) -> String:
 		var guide_error: String=_guide().rig_error("detach",endpoints[id].point)
 		if not guide_error.is_empty():return guide_error
 	if config.spec.has("source_equipment"):
-		var support_error: String=game.equipment.get_equipment(config.spec.source_equipment).release_error(uid)
+		var support_error: String=_source_station().release_error(uid)
 		if not support_error.is_empty():return support_error
 	if _installed() and not secured() and not _end_retained(id):return _retention_block(false)
 	var braces=game.equipment.get_equipment("joint_restraints")
@@ -608,8 +621,8 @@ func secured(model: AssemblyModel = null) -> bool:
 	var m: AssemblyModel = game.model if model == null else model
 	if _guide()!=null:return _installed(m) and _guide().secured({},m)
 	if not receiver_support.is_empty():
-		var receiver=game.equipment.get_equipment(config.spec.receiver_equipment)
-		return _installed(m) and (receiver==null or not receiver.has_method("support_secured") or receiver.support_secured(uid,m))
+		var receiver := _receiver_station()
+		return _installed(m) and (receiver==null or receiver.support_secured(uid,m))
 	return _installed(m) and m.milestone(load_owner,secured_milestone)
 
 func busy_reason(subject: String) -> String:
@@ -636,8 +649,8 @@ func drop() -> Dictionary:
 func _beam_undo_error() -> String:
 	if raised or not motion.is_empty() or station != "receiver" or attached_count()!=required_ends:return "Keep all required magnets engaged with the crane down before undoing seating."
 	if hardware_count()>0:return _retention_block(true)
-	if config.spec.has("source_equipment"):return game.equipment.get_equipment(config.spec.source_equipment).reacquire_error(uid)
-	if config.spec.get("receiver_equipment","")=="module_supports":return game.equipment.get_equipment("module_supports").reacquire_error(uid)
+	if config.spec.has("source_equipment"):return _source_station().reacquire_error(uid)
+	if config.spec.get("receiver_equipment","")=="module_supports":return _receiver_station().reacquire_error(uid)
 	return ""
 
 func undo(subject: String) -> Dictionary:
@@ -679,15 +692,21 @@ func point_position(id: String) -> Vector3:
 	return load_pose()*points[POINT_IDS.find(id)]
 
 func _end_transform(frame: Transform3D,index: int) -> Transform3D:
-	if config.spec.has("rig_adapter") and game.equipment.get_equipment(config.spec.rig_adapter).has_method("end_transform"):return game.equipment.get_equipment(config.spec.rig_adapter).end_transform(frame,index)
-	if _guide()!=null and _guide().has_method("end_transform"):return _guide().end_transform(frame,index)
+	var participant := _rig_participant()
+	return participant.end_transform(frame,index) if participant!=null else default_end_transform(frame,index)
+
+## Connector pose at a bare lifting point; rig participants may replace it.
+func default_end_transform(frame: Transform3D,index: int) -> Transform3D:
 	if config.spec.has("magnetic_normal"):
 		return Transform3D(frame.basis,frame*(points[index]+AssemblyRuntime.vec(config.spec.magnetic_normal)*.045))
 	return Transform3D(Basis.IDENTITY,frame*points[index])
 
 func _cable_position(frame: Transform3D,index: int) -> Vector3:
-	if config.spec.has("rig_adapter") and game.equipment.get_equipment(config.spec.rig_adapter).has_method("cable_position"):return game.equipment.get_equipment(config.spec.rig_adapter).cable_position(frame,index)
-	if _guide()!=null and _guide().has_method("cable_position"):return _guide().cable_position(frame,index)
+	var participant := _rig_participant()
+	return participant.cable_position(frame,index) if participant!=null else default_cable_position(frame,index)
+
+## Cable contact at a bare lifting point; rig participants may replace it.
+func default_cable_position(frame: Transform3D,index: int) -> Vector3:
 	return frame*(points[index]+AssemblyRuntime.vec(config.spec.get("magnetic_normal",[0,0,0]))*.09)
 
 func handle_position(id: String) -> Vector3:
@@ -816,8 +835,8 @@ func gantry_occupant(front: String) -> String:
 		var bounds: Variant=Sweep.local_bounds(entry.shape)
 		if bounds!=null:envelopes.append(entry.transform*bounds)
 	var frame=load_pose(path)
-	var adapter=game.equipment.get_equipment(config.spec.get("rig_adapter",""))
-	if adapter!=null and adapter.has_method("rig_solids"):
+	var adapter := _adapter()
+	if adapter!=null:
 		for entry in adapter.rig_solids(frame):envelopes.append(entry.world*Sweep.local_bounds(entry.shape))
 	else:
 		var head=_beam_pose()
@@ -841,9 +860,11 @@ func _access_error(next: float) -> String:
 	return ""
 
 func _load_beam(frame: Transform3D) -> Transform3D:
-	if config.spec.has("rig_adapter"):
-		var adapter=game.equipment.get_equipment(config.spec.rig_adapter)
-		if adapter!=null and adapter.has_method("beam_for_load"):return adapter.beam_for_load(frame)
+	var adapter := _adapter()
+	return adapter.beam_for_load(frame) if adapter!=null else default_beam_for_load(frame)
+
+## Beam over the load's lifting points at its rig clearance; rig adapters may replace it.
+func default_beam_for_load(frame: Transform3D) -> Transform3D:
 	var center=Vector3.ZERO;var top=-INF
 	for point in points:
 		var world: Vector3=frame*point;center+=world;top=maxf(top,world.y)
@@ -866,11 +887,11 @@ func physics(delta: float) -> void:
 		if attached_count()==required_ends:
 			if station=="source" and config.spec.has("source_equipment") and motion in ["up","down"]:
 				var release=clampf(next/.1,0,1) if motion=="up" else 1-clampf((next-.9)/.1,0,1)
-				var contact_error: String=game.equipment.get_equipment(config.spec.source_equipment).source_contact(release,uid)
+				var contact_error: String=_source_station().source_contact(release,uid)
 				if not contact_error.is_empty():blocked_reason=contact_error;moving=false;return
 			if station=="receiver" and config.spec.get("receiver_contact",false) and motion in ["up","down"]:
 				var value=clampf(next/.1,0,1) if motion=="up" else 1-clampf((next-.9)/.1,0,1)
-				var contact_error: String=game.equipment.get_equipment(config.spec.receiver_equipment).source_contact(value,uid)
+				var contact_error: String=_receiver_station().source_contact(value,uid)
 				if not contact_error.is_empty():blocked_reason=contact_error;moving=false;return
 			var ahead = EquipmentRegistry.Motion.path_ahead(route,path,_path(station,raised,motion,1.0),_path(station,raised,motion,next),float(config.spec.get("sweep_radius",4)))
 			var error = _route_error(path,ahead)
@@ -932,20 +953,19 @@ func _sweep(from: Transform3D, to: Transform3D) -> String:
 			if not config.spec.get("exact_receiver",false):mating_body = game.runtime.node(load_owner)
 		else:Sweep.collect_rids(game.runtime.node(load_owner),ignored)
 	else:
-		var receiver=game.equipment.get_equipment(config.spec.receiver_equipment)
-		ignored.append_array(receiver.hardware)
-	if config.spec.has("source_equipment"):ignored.append_array(game.equipment.get_equipment(config.spec.source_equipment).hardware)
+		ignored.append_array(_receiver_station().hardware)
+	if config.spec.has("source_equipment"):ignored.append_array(_source_station().hardware)
 	var solids: Array[Dictionary]=[]
 	# Captive source equipment is a real part of the moving stock envelope.
 	Sweep.collect_shapes(load_body,load_body.global_transform.affine_inverse(),solids)
-	if config.spec.has("rig_adapter"):solids.append_array(game.equipment.get_equipment(config.spec.rig_adapter).transport_shapes())
+	var adapter := _adapter()
+	if adapter!=null:solids.append_array(adapter.transport_shapes())
 	# load poses below are explicitly interpolated along a straight segment.
 	# Articulated rig groups and receiver-dependent exclusions keep sampling.
 	var group = {"shapes":solids,"margin":.001,"linear":from.basis == to.basis}
 	var groups=[group]
-	if config.spec.has("rig_adapter"):
-		var adapter=game.equipment.get_equipment(config.spec.rig_adapter)
-		if adapter.has_method("sweep_exclusions"):ignored.append_array(adapter.sweep_exclusions(from,to))
+	if adapter!=null:
+		ignored.append_array(adapter.sweep_exclusions(from,to))
 		ignored.append_array(game.leg_layout.blockout.rids_for_groups(["crane_bridge"]))
 		groups.append({"shapes_at":func(frame: Transform3D,_p: float)->Array:return adapter.rig_solids(frame,0),"margin":.001})
 	elif config.spec.get("sweep_rig",false):
@@ -1039,14 +1059,13 @@ func _refresh() -> void:
 		markers[POINT_IDS[index]].visible = not raised and motion.is_empty() and station != "park" and not hand_payload().is_empty()
 	var eye = beam.global_position+Vector3(0,0,0 if config.spec.has("rig_clearance") else rig_center)
 	var overhead: float=config.spec.get("overhead_y",20.6)
-	if layout.has_method("set_crane_anchor"):layout.set_crane_anchor(Vector3(eye.x,overhead,eye.z))
+	if layout!=null:layout.set_crane_anchor(Vector3(eye.x,overhead,eye.z))
 	_line(mast_cable,eye,Vector3(eye.x,overhead,eye.z),1)
 	if is_instance_valid(physical_status):physical_status.text = status_text()
 	if is_instance_valid(console):console.refresh()
-	if config.spec.has("rig_adapter"):
-		var adapter=game.equipment.get_equipment(config.spec.rig_adapter)
-		if adapter!=null:adapter.refresh_rig()
-	if _guide()!=null and _guide().has_method("rig_changed"):_guide().rig_changed()
+	var adapter := _adapter()
+	if adapter!=null:adapter.refresh_rig()
+	if _guide()!=null:_guide().rig_changed()
 	changed.emit()
 
 func status_text() -> String:
@@ -1134,7 +1153,7 @@ func _ready_error(key: String) -> String:
 			if game.model.assemblies[spec.owner].slots[required].is_empty():
 				var dependency: Dictionary = game.model.slot_definition(spec.owner,required)
 				error = "Fit the "+dependency.get("label",required.replace("_"," "))+" before collecting the "+_load_title(key).to_lower()+".";break
-	if error.is_empty() and spec.has("source_equipment"):error = game.equipment.get_equipment(spec.source_equipment).source_error(spec.load_uid)
+	if error.is_empty() and spec.has("source_equipment"):error = (game.equipment.get_equipment(spec.source_equipment) as CraneParticipant).source_error(spec.load_uid)
 	return error
 
 func capture() -> Dictionary:
@@ -1267,18 +1286,19 @@ func _receiver_error(route: Dictionary = {}) -> String:
 	var live = route.is_empty()
 	var spec: Dictionary = config.spec if live else route
 	var id: String = spec.load_uid;var receiving: String = spec.get("receiver_support","")
-	var guide: Node = game.equipment.get_equipment(spec.guided_receiver) if spec.has("guided_receiver") else null
+	var guide := game.equipment.get_equipment(spec.guided_receiver) as CraneParticipant if spec.has("guided_receiver") else null
 	if guide!=null:return guide.receiving_error(id)
-	if spec.get("receiver_equipment","")=="module_supports":return game.equipment.get_equipment("module_supports").receiving_error(id,receiving)
+	if spec.get("receiver_equipment","")=="module_supports":return (game.equipment.get_equipment("module_supports") as CraneParticipant).receiving_error(id,receiving)
 	if not receiving.is_empty():
+		# The foot rig has no receiving rule of its own yet.
+		if spec.receiver_equipment!="foot_carrier":return (game.equipment.get_equipment(spec.receiver_equipment) as CraneParticipant).receiving_error(id)
 		var receiver=game.equipment.get_equipment(spec.receiver_equipment)
-		if receiver.has_method("receiving_error"):return receiver.receiving_error(id)
 		if live and _installed():return "" if receiver.path==0 and receiver.withdrawal==0 and not receiver.moving else "Return the receiving carrier to dispatch first."
 		return "" if receiver.can_receive(id) else "Return the empty foot rig to dispatch, extend its sole pads and select the matching leg on the leg rig."
 	var rail = game.equipment.get_equipment("leg_rail")
 	if rail == null or not rail.on_table() or rail.moving or not rail.engaged:return "Return the engaged leg rig home before crane delivery or reacquisition."
-	if rail.has_method("can_construct") and not rail.can_construct():return "Return the leg rig to the Limb Bay and restore construction roll before crane delivery."
-	if rail.has_method("can_construct") and rail.active_assembly!=spec.owner:return "Use Build on the leg rig to choose the "+spec.owner.replace("_"," ")+" first."
+	if not rail.can_construct():return "Return the leg rig to the Limb Bay and restore construction roll before crane delivery."
+	if rail.active_assembly!=spec.owner:return "Use Build on the leg rig to choose the "+spec.owner.replace("_"," ")+" first."
 	return ""
 
 func _journey_undo(subject: String) -> Dictionary:

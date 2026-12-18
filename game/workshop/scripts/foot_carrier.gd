@@ -1,4 +1,4 @@
-extends "res://scripts/equipment.gd"
+extends CraneParticipant
 ## Guided sole cradle: dispatch -> raised -> turned onto the horizontal leg rail.
 ## Foot ownership stays with the carrier until the receiving sole pads touch.
 signal changed
@@ -7,7 +7,6 @@ const Sweep = preload("res://scripts/motion_sweep.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 const MANUAL_COMMANDS = ["advance:1","advance:2","advance:3","return:home"]
 var layout: Node3D
-var spec: Dictionary
 var assembly_id = "foot"
 var receiving_assembly = "left_leg"
 var slot = "foot"
@@ -24,7 +23,6 @@ var handoff = ""
 var withdrawal = 0.0
 var buttons: Array[Dictionary] = []
 var label: Label3D
-var hardware: Array[RID] = []
 
 func setup(workshop: Node3D, scene_layout: Node3D) -> void:
 	game = workshop;layout = scene_layout;equipment_id = "foot_carrier";spec = Layout.layout().foot_carrier

@@ -13,10 +13,10 @@ class Crane extends "res://scripts/service_crane.gd":
 	func _interaction_error(_point: Vector3, _allowed: Array = []) -> String:return ""
 class Console extends CanvasLayer:
 	func physics() -> void:pass
-class Gate extends WorkshopEquipment:
+class Gate extends CraneParticipant:
 	var refusal="receiver unavailable"
-	func receiving_error(_uid: String, _support: String = "") -> String:return refusal
-	func source_error(_uid: String) -> String:return ""
+	func receiving_error(_uid: String = "", _support: String = "") -> String:return refusal
+	func source_error(_uid: String = "") -> String:return ""
 func _initialize() -> void:call_deferred("run")
 func actions(crane: Node) -> Array:return crane.menu_options().map(func(option):return option.action)
 func retention(game: Node, crane: Node) -> void:

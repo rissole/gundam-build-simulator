@@ -1,10 +1,7 @@
-extends "res://scripts/equipment.gd"
+extends CraneParticipant
 ## Complementary crane/guide support: no unowned or remotely fastened core.
 const Codec=preload("res://scripts/pose_codec.gd")
 const Sweep=preload("res://scripts/motion_sweep.gd")
-var spec: Dictionary
-var active=false
-var rig: float=0.0
 var rig_goal: float=0.0
 var travel: float=0.0
 var goal: float=0.0
@@ -41,7 +38,6 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 		bridge_shapes.append({"shape":shape,"transform":Transform3D(Basis.IDENTITY,AssemblyRuntime.vec(piece.at))})
 	_pose()
 
-func _crane() -> Node:return game.equipment.get_equipment("service_crane")
 func _record(model: AssemblyModel=null) -> Dictionary:return (game.model if model==null else model).assemblies[spec.uid]
 func load_pose(value: float=-1) -> Transform3D:
 	return game.runtime.node(spec.owner).global_transform*Transform3D(Basis.IDENTITY,AssemblyRuntime.vec(spec.seat)+Vector3.BACK*(spec.travel-(travel if value<0 else value)))
@@ -53,7 +49,7 @@ func has_point(point: String, state: Dictionary={}) -> bool:
 	return state.endpoints.values().any(func(end):return end.state=="attached" and end.point==point)
 func retained(state: Dictionary={},_model: AssemblyModel=null) -> bool:return (bolts if state.is_empty() else state.bolts).all(func(value):return value)
 func secured(state: Dictionary={},_model: AssemblyModel=null) -> bool:return retained(state) and (connected if state.is_empty() else state.connected)
-func receiving_error(_uid: String="core") -> String:
+func receiving_error(_uid: String="core", _destination: String="") -> String:
 	var supports=game.equipment.get_equipment("module_supports")
 	if not supports.support_secured("chest"):return "Retain the chest on the gantry with both waist lock pins in before core delivery."
 	var pack=game.equipment.get_equipment("backpack_hinge")
@@ -206,7 +202,7 @@ func beam_pose(frame: Transform3D=Transform3D.IDENTITY, amount: float=-1) -> Tra
 	if frame==Transform3D.IDENTITY:frame=load_pose()
 	if amount<0:amount=rig
 	return Transform3D(Basis.IDENTITY,frame*AssemblyRuntime.vec(spec.rig.full_center).lerp(AssemblyRuntime.vec(spec.rig.aft_center),amount))
-func rig_solids(frame: Transform3D, amount: float) -> Array[Dictionary]:
+func rig_solids(frame: Transform3D, amount: float=0.0) -> Array[Dictionary]:
 	var beam_frame=beam_pose(frame,amount)
 	var beam_shape=BoxShape3D.new();beam_shape.size=AssemblyRuntime.vec(spec.rig.full_size).lerp(AssemblyRuntime.vec(spec.rig.aft_size),amount)
 	var result: Array[Dictionary]=[{"shape":beam_shape,"world":beam_frame}]

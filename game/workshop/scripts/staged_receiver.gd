@@ -1,4 +1,4 @@
-extends "res://scripts/guided_receiver.gd"
+extends CraneParticipant
 ## Seat -> retain -> release. Physical ownership and filled slots are authoritative;
 ## its only save state is which joint and digit restraints the player released.
 var released_operations: Dictionary = {}
@@ -145,7 +145,6 @@ func rig_changed() -> void:
 		game.zones.claim(spec.rig_zone,equipment_id)
 	else:game.zones.release(spec.rig_zone,equipment_id)
 
-func _crane() -> Node:return game.equipment.get_equipment("service_crane")
 func _attached() -> bool:
 	if spec.get("item",false):return false
 	var crane=_crane()
@@ -166,7 +165,7 @@ func retained(_state: Dictionary = {}, model: AssemblyModel = null) -> bool:
 
 func secured(data: Dictionary = {}, model: AssemblyModel = null) -> bool:return retained(data,model)
 
-func receiving_error(_uid: String = "") -> String:
+func receiving_error(_uid: String = "", _destination: String = "") -> String:
 	for requirement in spec.get("requires",[]):
 		if not game.model.milestone(requirement.get_slice(":",0),requirement.get_slice(":",1)):
 			return "Complete "+requirement.replace(":"," · ").replace("_"," ")+" before delivery."
@@ -188,7 +187,6 @@ func beam_for_load(frame: Transform3D) -> Transform3D:
 	center+=frame.basis*AssemblyRuntime.vec(crane.config.spec.get("rig_center_offset",[0,0,0]))
 	return Transform3D(Basis.IDENTITY,center)
 func transport_shapes() -> Array[Dictionary]:return []
-func rig_solids(frame: Transform3D, _progress: float) -> Array[Dictionary]:return _crane().rig_solids(frame)
 func refresh_rig() -> void:pass
 
 func end_transform(frame: Transform3D, index: int) -> Transform3D:

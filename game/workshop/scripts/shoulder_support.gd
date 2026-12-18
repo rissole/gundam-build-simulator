@@ -1,10 +1,8 @@
-extends "res://scripts/equipment.gd"
+extends CraneParticipant
 ## A retained shoulder and its four-end crane share load progressively.
 const Codec=preload("res://scripts/pose_codec.gd")
 const Geometry=preload("res://scripts/arm_delivery_geometry.gd")
 const Sweep=preload("res://scripts/motion_sweep.gd")
-var spec: Dictionary
-var active=false
 var brakes=false
 var released=false
 var tension: float=0.0
@@ -27,7 +25,6 @@ func setup(workshop: Node3D,definition: Dictionary) -> void:
 func _model_changed() -> void:
 	if active and brakes and not _has(spec.structural_slots):brakes=false
 
-func _crane() -> Node:return game.equipment.get_equipment("service_crane")
 func _connect_crane() -> void:
 	if _crane()!=null:_crane().changed.connect(refresh_rig)
 func _model(model: AssemblyModel=null) -> AssemblyModel:return game.model if model==null else model
@@ -49,7 +46,7 @@ func retained(state: Dictionary={},model: AssemblyModel=null) -> bool:
 func secured(state: Dictionary={},model: AssemblyModel=null) -> bool:
 	var data=capture() if state.is_empty() else state
 	return retained(data,model) and data.tension==0 and data.motion.is_empty() and _has(spec.service_slots,model)
-func receiving_error(_uid: String="") -> String:
+func receiving_error(_uid: String="", _destination: String="") -> String:
 	if not game.equipment.get_equipment("module_supports").support_secured("chest"):return "Secure the chest on the locked waist before shoulder delivery."
 	return "" if motion.is_empty() else "Finish the shoulder load transfer before moving the crane."
 func accept() -> String:

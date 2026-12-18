@@ -1,11 +1,9 @@
-extends "res://scripts/equipment.gd"
+extends CraneParticipant
 ## One chest-owned hinge, prepared telescopes and the shared crane. Hardware
 ## remains ordinary model stock; temporary support and captive locks live here.
 const Codec=preload("res://scripts/pose_codec.gd")
 const Sweep=preload("res://scripts/motion_sweep.gd")
 const Solid=preload("res://scripts/solid_handling.gd")
-var spec: Dictionary
-var active=false
 var angle: float=0.0
 var goal: float=0.0
 var tension: float=0.0
@@ -44,7 +42,6 @@ func setup(workshop: Node3D,definition: Dictionary) -> void:
 	game.model.changed.connect(_pose)
 	_pose()
 
-func _crane() -> Node:return game.equipment.get_equipment("service_crane")
 func _record(model: AssemblyModel=null) -> Dictionary:return (game.model if model==null else model).assemblies[spec.uid]
 func _has(ids: Array,model: AssemblyModel=null) -> bool:
 	var m=game.model if model==null else model
@@ -67,7 +64,7 @@ func retained(state: Dictionary={},model: AssemblyModel=null) -> bool:
 	if not data.active or not _has(spec.hinge_slots+spec.strut_slots,model):return false
 	return (data.angle==0 and data.locks.all(func(v):return v)) or (data.angle==1 and data.latches.all(func(v):return v))
 func secured(state: Dictionary={},model: AssemblyModel=null) -> bool:return retained(state,model)
-func receiving_error(_uid: String="backpack") -> String:
+func receiving_error(_uid: String="backpack", _destination: String="") -> String:
 	if not game.equipment.get_equipment("module_supports").support_secured("chest"):return "Retain the chest on the gantry with both waist lock pins in first."
 	var core=game.equipment.get_equipment("core_guide")
 	if core.active and not core.secured():return "Finish core retention and connection before covering its rear work area."

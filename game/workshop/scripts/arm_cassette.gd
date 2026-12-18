@@ -1,9 +1,8 @@
-extends "res://scripts/equipment.gd"
+extends CraneParticipant
 ## One reusable cassette; its retained arm remains on the same moving support.
 const Codec=preload("res://scripts/pose_codec.gd")
 const Sweep=preload("res://scripts/motion_sweep.gd")
 const Geometry=preload("res://scripts/arm_delivery_geometry.gd")
-var spec: Dictionary
 var blockout: Node3D
 var body: AnimatableBody3D
 var floor_release=0.0
@@ -11,7 +10,6 @@ var clamps: Array=[0.0,0.0,0.0,0.0,0.0,0.0]
 var clamp_groups: Array=[]
 var source_nodes: Dictionary={}
 var source_cols: Dictionary={}
-var hardware: Array[RID]=[]
 var bars: Array[MeshInstance3D]=[]
 var geometry_key=""
 var clamp_index=-1
@@ -44,7 +42,6 @@ func _connect_crane() -> void:
 
 func _record(model: AssemblyModel=null) -> Dictionary:return (game.model if model==null else model).assemblies.arm_cassette
 func occupant(model: AssemblyModel=null) -> String:return (game.model if model==null else model).support_occupant("arm_cassette")
-func _crane() -> Node:return game.equipment.get_equipment("service_crane")
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary]=[]
@@ -106,7 +103,7 @@ func support_secured(uid: String="arm_cassette",model: AssemblyModel=null,state:
 	if uid=="arm_cassette":return locked
 	return locked and occupant(model)==uid and (clamps if state.is_empty() else state.clamps).all(func(value):return value==0)
 
-func receiving_error(uid: String,destination: String="cassette_station") -> String:
+func receiving_error(uid: String="arm_cassette",destination: String="cassette_station") -> String:
 	if uid!="arm_cassette":
 		if _record().location!="support:cassette_station" or not support_secured():return "Lock the arm rig in the Limb Bay before loading an arm."
 		if occupant() not in ["",uid]:return "Install the first arm before loading the second onto this arm rig."

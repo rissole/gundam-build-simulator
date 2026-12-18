@@ -8,7 +8,7 @@ const Layout=preload("res://scripts/hangar_layout.gd")
 const CROSSINGS=["pelvis","chest","core","backpack","left_arm","right_arm","left_pauldron","right_pauldron","head_baseplate","head_left","head_right","head_top","head_crown"]
 class Crane extends "res://scripts/service_crane.gd":
 	func _refresh() -> void:pass
-	func _guide() -> Node:return null # No live receiver motion in a manual fixture.
+	func _guide() -> CraneParticipant:return null # No live receiver motion in a manual fixture.
 
 static func configure(crane, task: String) -> void:
 	var spec: Dictionary=crane.tasks[task]

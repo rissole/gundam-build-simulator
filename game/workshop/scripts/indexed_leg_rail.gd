@@ -1,4 +1,4 @@
-extends "res://scripts/equipment.gd"
+extends CraneParticipant
 ## The leg rig, operated mechanism by mechanism. Each control moves exactly one
 ## mechanism and sits beside it: drag the foot support, a turnover box at the head
 ## end of the table, a transfer table lever, one bogie box (travel, leg rise,
@@ -32,7 +32,6 @@ const EPS = .0005
 const GREEN = Color("73d995")
 const RED = Color("e2735f")
 var layout: Node3D
-var spec: Dictionary
 var active_assembly = "left_leg"
 var receiver = "pelvis"
 var receiver_slot = "left_leg"
