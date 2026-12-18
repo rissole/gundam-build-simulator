@@ -84,7 +84,7 @@ parts["pv-ring-half"]["handling"] = dict(distance=.85, rotation_degrees=[90, 0, 
 kind("pv-m24-140", "PV-H24140", "M24 × 140 ring bolt", "pocket", "M24x140")
 kind("lg-m36-90", "H-36090", "M36 × 90 shin bolt", "pocket", "M36x90")
 kind("lg-w36", "W-36", "M36 washer", "pocket", "M36")
-kind("lg-main-input", "FA-605", "Main input harness with both plugs", "two_hand", "main-input")
+kind("lg-main-input", "FA-605", "Main input harness", "two_hand", "main-input")
 
 # All new source meshes are local to their source transform; no exploded offsets.
 ankle_holes = [hole(x, z, .019) for x in (-.2, .2) for z in (-.15, .15)]
@@ -595,7 +595,7 @@ def robot_documents(check=False):
         trial_leg["slots"][sid]["undo_to"] = "hands"
     pages = []
     pages.append(dict(title="Prepared foot, empty leg rail", view="overview", slots=[], body="The complete 135-piece foot is supplied on its rig. The leg rig and hip assembly connections are empty. Build the leg here, then open the hip assembly manual for rail travel, seating and retention. Knee and ankle transport braces are equipment, not loose parts."))
-    page(pages, "Deliver the foot", "", [], goal="Crane the finished foot from its turning rig onto the foot rig.", objectives=[
+    page(pages, "Deliver the foot", "", [], goal="Crane the finished foot from the Foot Bay onto the foot rig.", objectives=[
         dict(op="operate", machine=CRANE, command="pickup", task="foot"),
         dict(op="operate", machine=CRANE, command="down"),
         dict(op="connect", machine=CRANE),

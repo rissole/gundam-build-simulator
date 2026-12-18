@@ -35,8 +35,6 @@ var _rail_bodies: Array[CollisionObject3D] = []
 var _steel: StandardMaterial3D
 var _dark: StandardMaterial3D
 var _yellow: StandardMaterial3D
-var _work_label: Label3D
-var _dispatch_label: Label3D
 
 ## `placement.origin` moves the whole fixture so the upright foot rests there.
 func setup(workshop: Node3D, receiving_foot: AnimatableBody3D, placement: Dictionary = {}) -> void:
@@ -62,7 +60,6 @@ func setup(workshop: Node3D, receiving_foot: AnimatableBody3D, placement: Dictio
 	_make_console(Vector3(4.87, 0.55, -1.8), false)
 	if has_dispatch:_make_console(Vector3(0.78, 0, 6.9), true)
 	_apply_pose(Transform3D(Basis.IDENTITY, work_origin))
-	_refresh_labels()
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -114,7 +111,6 @@ func request(action: String) -> String:
 	_destination_dispatch = next_dispatch
 	blocked_reason = ""
 	moving = true
-	_refresh_labels()
 	return ""
 
 func status_text() -> String:
@@ -186,7 +182,6 @@ func apply(data: Dictionary) -> void:
 	else:
 		carriage.global_position = Vector3(pose.origin.x, 0, pose.origin.z)
 		rotator.global_transform = pose
-	_refresh_labels()
 
 func physics(delta: float) -> void:
 	if not moving or game.paused:
@@ -203,7 +198,6 @@ func physics(delta: float) -> void:
 	var error = _sweep_error(current, candidate)
 	if not error.is_empty():
 		blocked_reason = error
-		_refresh_labels()
 		return
 	blocked_reason = ""
 	_apply_pose(candidate)
@@ -212,7 +206,6 @@ func physics(delta: float) -> void:
 		moving = false
 		at_dispatch = _destination_dispatch
 		work_pose = _destination_pose
-	_refresh_labels()
 
 func _apply_pose(pose: Transform3D) -> void:
 	foot.global_transform = pose
@@ -382,14 +375,7 @@ func _make_console(origin: Vector3, dispatch: bool) -> void:
 		var title = _pose_title(action) if POSE_ANGLES.has(action) else ("Return" if dispatch else "Transfer")
 		game.sign_panel(panel, title, Vector3(-0.115, 1.04, z), Vector2(0.285, 0.10), 32, 0.0015, -PI / 2.0)
 		_buttons.append(control_entry(node, action, title, 0.12, {"point": node.global_position}))
-	# Small brackets bridge the status plate to the console above the buttons.
-	for z in ([-0.20, 0.20] if dispatch else [-0.45, 0.45]):
-		game.box(panel, Vector3(-0.05, 1.40, z), Vector3(0.12, 0.12, 0.04), _steel)
-	var status = game.sign_panel(panel, "", Vector3(-0.10, 1.55, 0), Vector2(1.36 if not dispatch else 0.85, 0.30), 48, 0.0018, -PI / 2.0)
-	if dispatch:
-		_dispatch_label = status
-	else:
-		_work_label = status
+	# No status plate: the bay signs name the area and the buttons name each pose.
 
 func _solid_box(body: CollisionObject3D, position: Vector3, size: Vector3, mat: Material, visual_size: Vector3 = Vector3.ZERO) -> void:
 	game.box(body, position, size if visual_size == Vector3.ZERO else visual_size, mat)
@@ -418,8 +404,3 @@ func _cylinder(parent: Node3D, position: Vector3, radius: float, length: float, 
 func _pose_title(pose: String) -> String:
 	return {"upright": "Upright", "sole_left": "Sole left", "sole_right": "Sole right"}.get(pose, pose)
 
-func _refresh_labels() -> void:
-	if is_instance_valid(_work_label):
-		_work_label.text = "FOOT RIG\n" + ("CLEAR MOVEMENT AREA" if not blocked_reason.is_empty() else ("MOVING" if moving else _pose_title(work_pose)))
-	if is_instance_valid(_dispatch_label):
-		_dispatch_label.text = "DISPATCH\n" + ("CARRIER DOCKED" if at_dispatch else "RETURN CONTROL")

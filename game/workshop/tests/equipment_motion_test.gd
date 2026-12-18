@@ -243,7 +243,7 @@ func deck_cargo_obstacles() -> void:
 	var offset = load.position-lift.deck.position
 	var landing = obstacle(game,Vector3(1.9,1.1,0),Vector3(.3,.1,.5));landing.name="Landing rail"
 	await frames(2);lift.request("up");await cargo_tick(game,25)
-	expect(lift.moving and lift.height>.15 and lift.motion_obstruction.get("collider")==landing and lift.blocked_reason.contains("Landing rail"),"cargo overhang outside deck holds actual travel and names the fixed obstacle")
+	expect(lift.moving and lift.height>.15 and lift.motion_obstruction.get("collider")==landing and not lift.blocked_reason.is_empty() and not lift.blocked_reason.contains("Landing rail"),"cargo overhang outside deck holds actual travel without showing an internal node name")
 	var at = load.position
 	expect(lift.request("ground").is_empty() and load.position.is_equal_approx(at),"held cargo trip accepts a new destination without moving the load twice")
 	await cargo_tick(game,20)
@@ -357,7 +357,7 @@ func rail_motion() -> void:
 	rail.physics(.1)
 	expect(rail.index_x!=definition.station_x and rail.blocked_reason.is_empty(),"lever drives the table through the clear start of its route")
 	until_held(rail)
-	expect(rail.moving and rail.motion_obstruction.get("collider")==blocker and rail.blocked_reason.contains("Supplied obstruction"),"table pauses and names its actual loose obstacle")
+	expect(rail.moving and rail.motion_obstruction.get("collider")==blocker and rail.blocked_reason=="Move the component out of the travel area.","table pauses and asks for its actual loose obstacle to be moved")
 	var at: float=rail.index_x;rail.physics(.1)
 	expect(rail.index_x==at and rail.table_goal==definition.lanes.parking,"waiting table preserves progress and its selected notch")
 	expect(rail.throw_lever(definition.station_x).is_empty() and rail.index_x==at,"blocked table can retarget the build notch without a pose jump")
@@ -378,7 +378,7 @@ func rail_motion() -> void:
 	var start: float=rail.travel_z;rail.set_jog("travel+");rail.physics(1.0/60.0)
 	expect(rail.travel_z>start and rail.blocked_reason.is_empty(),"longitudinal rail starts along clear track")
 	until_held(rail)
-	expect(rail.moving and rail.motion_obstruction.get("collider")==blocker and rail.blocked_reason.contains("Supplied obstruction"),"held TRAVEL waits and names a thin obstacle in the loaded leg's path")
+	expect(rail.moving and rail.motion_obstruction.get("collider")==blocker and rail.blocked_reason=="Move the component out of the travel area.","held TRAVEL waits for a thin obstacle in the loaded leg's path")
 	at=rail.travel_z;rail.physics(.1)
 	expect(rail.travel_z==at and rail.jog=="travel+","waiting TRAVEL preserves progress while its arrow stays held")
 	rail.set_jog("");rail.physics(.1)

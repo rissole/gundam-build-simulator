@@ -39,7 +39,7 @@ func run(workshop: Node) -> void:
 	expect(storage_matches,"Small parts use drawers; hand-sized components use shelves")
 	for family in ["FA-526","FA-527","FA-528","FA-221","FA-222"]:
 		var kind: String = game.model.items[family+"__001"].kind
-		expect(game.bins.has(kind) and game.bin_labels[kind].text=="2 available","Identical pair has one labelled storage location with two copies: "+family)
+		expect(game.bins.has(kind) and game.model.count_at(kind,"bin")==2,"Identical pair has one labelled storage location with two copies: "+family)
 	var labels_ok = true
 	var heights: Array = []
 	var no_small_props = true

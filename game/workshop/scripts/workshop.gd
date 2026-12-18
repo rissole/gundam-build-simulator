@@ -22,7 +22,7 @@ const SNAP_DISTANT_COLOR = Color(1.0,0.78,0.12,0.55)
 const WORLD_MASK = PhysicsLayers.WORLD_MASK
 const JUMP_SPEED = 5.2
 const LEG_CONTENT = "res://assets/leg-prototype-content.json"
-const INTRO = "Start with the left foot. Find the heel pads and pitch motor on the workbenches. Collect parts in the Foot aisle and shared hardware at Fasteners. Hang each build on any free workbench stand, then fit it to the foot rig in the Foot Bay. Follow the manual through the hip assembly, legs, torso, arms and head."
+const INTRO = "Build the robot from the left foot up. The step panel shows what to do next; M opens the manual."
 const SPAWN = [-6.0,.03,3.4,0.0]
 
 var primitives: RefCounted
@@ -88,7 +88,6 @@ var interaction_outline: Node3D
 var foot: AnimatableBody3D
 var loose: Dictionary = {}
 var bins: Dictionary = {}
-var bin_labels: Dictionary = {}
 var player: CharacterBody3D
 var camera: Camera3D
 var player_collision: CollisionShape3D
@@ -693,7 +692,7 @@ func run_stage(stage: String) -> String:
 	var error: String = await create_stage_runner().run_to(stage,func(step: String):note.text = "Preparing stage: "+title+"\nNow: "+step)
 	automated_test = was_automated
 	overlay.queue_free()
-	stage_notice=("Started at stage: "+title+". Earlier work was supplied by script, not playtested.") if error.is_empty() else ("Stage preparation stopped: "+error)
+	stage_notice=("Started at "+title+" · earlier steps supplied") if error.is_empty() else ("Stage preparation stopped: "+error)
 	# The prepared stage is the baseline: only the player's own progress is unsaved.
 	save.settle()
 	staging = false

@@ -6321,7 +6321,7 @@
             "FA-605-L",
             "FA-605-R"
           ],
-          "label": "Main input harness (fitted in the leg build)",
+          "label": "Main input harness",
           "x0": -11.5,
           "x1": -10.9,
           "z0": -5.65,

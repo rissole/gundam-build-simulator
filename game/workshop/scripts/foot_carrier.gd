@@ -47,7 +47,7 @@ func setup(workshop: Node3D, scene_layout: Node3D) -> void:
 		var at = Vector3(-.02,1.2,-.52+index*.52)
 		var button = preload("res://scripts/equipment_button.gd").make(game,panel,at,["NEXT","STOP","BACK"][index],-PI/2,index == 0)
 		buttons.append(control_entry(button,action,["Foot rig: Next","Foot rig: Stop","Foot rig: Back"][index],.11))
-	label = game.sign_panel(panel,"",Vector3(-.04,2,0),Vector2(1.6,.5),28,.0015,-PI/2)
+	label = game.sign_panel(panel,"FOOT RIG",Vector3(-.04,2,0),Vector2(1.6,.5),28,.0015,-PI/2)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART;label.width = 1000
 	game.model.changed.connect(_load_changed)
 	game.zones.changed.connect(func(_zone):_sync_zone())
@@ -186,7 +186,6 @@ func _pose() -> void:
 		var body: CollisionObject3D = game.runtime.node(id)
 		if body is AnimatableBody3D:PhysicsServer3D.body_set_mode(body.get_rid(),PhysicsServer3D.BODY_MODE_STATIC)
 		body.force_update_transform();PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
-	label.text = status_text()
 
 func physics(delta: float) -> void:
 	if not moving or game.paused:return

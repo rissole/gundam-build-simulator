@@ -167,16 +167,11 @@ func attach() -> void:
 	var item = selected_uid(game.selected_kind)
 	error = placement_error(t.owner,t.sid,item)
 	if not error.is_empty():game.hud.toast(error);return
-	var prepared_before: Dictionary = game.prepared_flags.duplicate()
-	var complete_before: Dictionary = game.completed_flags.duplicate()
 	var result: Dictionary = game.model.install(t.owner,t.sid,item)
 	if not result.ok:game.hud.toast(result.error);return
 	if is_instance_valid(held_body):held_body.queue_free();held_body = null
 	sync(t.owner)
-	# Keep a newly announced milestone visible for legacy connection recipes.
-	var milestone_changed: bool = prepared_before != game.prepared_flags or complete_before != game.completed_flags
-	if not slot_presentation(t.owner,t.sid).get("milestone_feedback",false) or not milestone_changed:
-		game.hud.toast("Fitted "+title(game.model.items[item].kind),true)
+	# The fitted part is its own confirmation: no success toast.
 	game.hud.refresh()
 
 func collect(kind: String, all_stock: bool = false, uid: String = "") -> void:
@@ -184,7 +179,6 @@ func collect(kind: String, all_stock: bool = false, uid: String = "") -> void:
 	if game.model.definitions.parts[kind].carry_class == "pocket":
 		var result: Dictionary = game.model.stock_pocket(kind)
 		if not result.ok:game.hud.toast(result.error);return
-		game.hud.toast("%s · pocket %d · ×%d"%[title(kind),(result.index+1)%10,game.model.pocket_size(result.index)],true)
 	else:
 		if uid.is_empty():uid = game.model.find_item(kind,"bin")
 		var error: String = game.model.carry_item(uid)
@@ -341,7 +335,7 @@ func interact(all_stock: bool = false) -> void:
 		if target.get("input","") == "place":game.hud.toast("Aim and click to seat this supported component.");return
 		var error: String = game.targeting.access(game.targeting.target_receivers())
 		if error.is_empty():error = target.controller.request(target.action)
-		if not error.is_empty() or target.get("success_toast",true):game.hud.toast(error if not error.is_empty() else target.controller.status_text(),error.is_empty())
+		_report_request(target,error)
 		return
 	if target.type == "component":
 		var owner: String = game.model.top_level(target.owner)
@@ -372,13 +366,21 @@ func interact(all_stock: bool = false) -> void:
 		"loose":collect(game.model.items[target.uid].kind,false,target.uid)
 	game.hud.refresh()
 
+## Equipment motion is its own confirmation. Speak only on refusal, or when an
+## accepted request is held and nothing visibly moves.
+func _report_request(target: Dictionary, error: String) -> void:
+	if not error.is_empty():game.hud.toast(error);return
+	var held = target.controller.get("blocked_reason")
+	if held is String and not held.is_empty():game.hud.toast(held)
+	elif target.get("success_toast",false):game.hud.toast(target.controller.status_text(),true)
+
 func attach_target() -> void:
 	var target: Dictionary = game.target
 	if target.get("type","") == "equipment" and target.controller.click_operates:
 		if target.get("input","") == "pickup":game.hud.toast("Use E to pick up this equipment payload.");return
 		var error: String = game.targeting.access(game.targeting.target_receivers())
 		if error.is_empty():error = target.controller.request(target.action)
-		if not error.is_empty() or target.get("success_toast",true):game.hud.toast(error if not error.is_empty() else target.controller.status_text(),error.is_empty())
+		_report_request(target,error)
 		return
 	if target.get("type","") == "component":attach();return
 	var error: String = game.targeting.access(game.targeting.target_receivers())
@@ -389,12 +391,11 @@ func attach_target() -> void:
 			var station: String = target.get("station","prep")
 			error = game.model.move_assembly(owner,"station:"+station)
 			if not error.is_empty():game.hud.toast(error);return
-			game.suspend_build(owner,station);game.hud.toast("Assembly suspended.",true)
+			game.suspend_build(owner,station)
 		elif target.type == "mount":
 			var result: Dictionary = game.model.install(target.owner,target.mount,owner)
 			if not result.ok:game.hud.toast(result.error);return
 			game.mount_build(owner)
-			game.hud.toast("Assembly seated. Follow the receiving manual to secure its connections.",true)
 		else:game.hud.toast("Select a compatible part and aim at a ready connection.")
 	else:game.hud.toast("Select a compatible part and aim at a ready connection.")
 	game.hud.refresh()

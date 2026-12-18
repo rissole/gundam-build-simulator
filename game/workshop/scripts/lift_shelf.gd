@@ -19,7 +19,6 @@ func setup(workshop: Node3D, platform: Node3D, options: Dictionary) -> void:
 	var size = AssemblyRuntime.vec(shelf.get("size",[1.9,.08,.70]))
 	surface = game.box(self,Vector3.ZERO,size,steel,true)
 	for x in [-size.x/2+.12,size.x/2-.12]:game.box(self,Vector3(x,-.31,0),Vector3(.07,.58,size.z*.6),steel,true)
-	game.sign_panel(self,"COMPONENT SHELF\n2 × one-hand / 1 × two-hand",Vector3(0,.18,size.z/2+.03),Vector2(size.x-.1,.30),28,.002)
 	# Captive adjustable jaws stay on the shelf, parked when it is empty.
 	for i in 4:
 		var jaw = Node3D.new();add_child(jaw);_clamps.append(jaw)

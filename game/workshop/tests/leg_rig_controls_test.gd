@@ -162,7 +162,7 @@ func run() -> void:
 	expect(is_zero_approx(stick.rotation.y) and spec.controls.lever[2]<9.4,"stick faces the sole from the foot end with +X to the viewer's left")
 	expect(stick.get_node_or_null("Gate")!=null,"stick has a physical gate plate")
 	var stick_text=stick.find_children("*","Label3D",true,false)
-	expect(stick_text.is_empty() and not rail.lamps.has("lever"),"the stick carries no text: no plates, sign or lamps")
+	expect(stick_text.is_empty(),"the stick carries no text: no plates, sign or lamps")
 	expect(rail.manual_control_actions({"command":"table:park"}).is_empty(),"transfer stick never receives a manual glow")
 	for side in [-1,1]:
 		expect(rail.buttons.any(func(entry):return entry.action=="support" and entry.node==holder.cradle.pieces["BolsterPad_"+str(side)].visual),"support drag is attached to pad "+str(side))
@@ -397,16 +397,13 @@ func run() -> void:
 	expect(rail.capture()==saved and not rail.moving and rail.jog.is_empty() and rail.drag.is_empty(),"at-rest v3 save round-trips and clears transient inputs")
 	finish()
 
-## Check each condition against both the box's data and its actual label color.
-## The stick has no lamps: its conditions are data behind its E prompt.
+## Check each interlock condition's data. No control box shows lamp text: a
+## refused control's E prompt names the first unmet condition.
 func lamp(box: String, label: String, ok: bool) -> void:
 	rail._refresh()
 	var needs: Array=rail._box_needs(box)
 	var row: int=needs.find_custom(func(need):return need.label==label)
 	var matches: bool=row>=0 and needs[row].ok==ok
-	if row>=0 and rail.lamps.has(box):
-		var light: Label3D=rail.lamps[box][row]
-		matches=matches and light.visible and light.text=="● "+label and light.modulate.is_equal_approx(Rail.GREEN if ok else Rail.RED)
 	expect(matches,box+" lamp "+label+" is "+("green" if ok else "red"))
 
 func check_lamps(braces: Braces, gantry: Gantry) -> void:

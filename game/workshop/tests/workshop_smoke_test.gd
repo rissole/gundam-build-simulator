@@ -18,6 +18,12 @@ func run() -> void:
 	expect(braces.fixtures.size()==12 and braces.fixtures.all(func(fixture):return fixture.node.is_visible_in_tree() and not fixture.locked),"all attached braces start visibly parked on source stock")
 	expect(braces.fixtures.all(func(fixture):return fixture.node.get_parent()==crane.stock_bodies[game.model.slot_definition(fixture.owner,fixture.spec.attachment).pose_source]),"fresh braces attach to physical members instead of empty logical legs")
 	expect(preload("res://scripts/build_stages.gd").new(game).stage_errors("foot").is_empty(),"actual startup satisfies fresh stage boundary")
+	# AGENTS.md "Player-facing text": world labels are short names, never sentences.
+	var wordy:=[]
+	for node in game.find_children("*","Label3D",true,false):
+		var words:=Array(node.text.split(" ",false)).filter(func(w):return w not in ["·","/","×","—","+","&"])
+		if node.is_visible_in_tree() and (words.size()>6 or node.text.contains(". ") or node.text.ends_with(".")):wordy.append(node.text.replace("\n"," ⏎ "))
+	expect(wordy.is_empty(),"world labels are short names, not sentences: "+str(wordy))
 	var key=InputEventKey.new();key.physical_keycode=KEY_ESCAPE;key.pressed=true
 	game.handle_desktop_input(key)
 	expect(game.paused and game.hud.pause_panel.visible,"production Escape input opens the pause menu")

@@ -77,7 +77,7 @@ static func collect_rids(node: Node, output: Array[RID]) -> void:
 ## constant shape dimensions/orientations and straight paths for every member:
 ## endpoints plus a continuous cast suffice. Never infer this from equal endpoint
 ## bases (an articulated route may curve), or skip pose-dependent exclusions.
-## "{collider}" in an error names the hit body.
+## "{collider}" in an error is dropped for players; the hit body is returned as `collider`.
 ## Returns {} when clear, else {"error","index","collider"}.
 ## Every shape is first bounded over its whole sweep (all sampled poses and the
 ## casts between them) and queried once. A shape whose swept bounds touch nothing
@@ -217,4 +217,5 @@ static func local_bounds(shape: Shape3D) -> Variant:
 static func _report(error: String, collider: Object, index: int, label: String) -> Dictionary:
 	var name = str(collider.name) if collider is Node else ""
 	if OS.has_environment(DIAGNOSTIC_ENV):print("SWEEP_CONTACT ",label," sample=",index," collider=",collider.get_path() if collider is Node and collider.is_inside_tree() else name)
-	return {"error":error.replace("{collider}",name),"index":index,"collider":collider}
+	# Node names are internal ids: players see the outlined obstacle instead.
+	return {"error":error.replace(" ({collider})","").replace("{collider}","the obstruction"),"index":index,"collider":collider}

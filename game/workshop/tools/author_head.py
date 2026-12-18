@@ -168,7 +168,7 @@ def extend(trial,chest,kinds,layout,diagram):
         if motion is not None:sources[uid]["motion_shapes"]=motion
     for key,family,title in [("hd-m24-160","HD-M24160","M24 × 160 neck bolt"),("hd-w24","HD-W24","M24 / 4 mm washer"),
         ("hd-m12-100","HD-M12100","M12 × 100 side bolt"),("hd-m12-160","HD-M12160","M12 × 160 top bolt"),
-        ("hd-loom","HD-LOOM","Keyed central power/data loom and strain relief")]:
+        ("hd-loom","HD-LOOM","Central power/data loom")]:
         kinds[key]=dict(family=family,variant=key,title=family+" · "+title,short_title=title,carry_class="pocket")
     # `target` aims a bolt at its exposed head; the shank's bounds centre lies
     # inside the part it passes through.
@@ -356,7 +356,7 @@ def hand_pieces(trial,chest,kinds,diagram,source,page):
         ("hd-faceplate","HD-FACE","Front faceplate","two_hand"),
         ("hd-mask","HD-MASK","Samurai mask","two_hand"),
         ("hd-m8","HD-M8","Captive M8 carrier bolt","pocket"),
-        ("hd-sensor-loom","HD-SERVICE","Keyed sensor power/data plug and service-loop clip","pocket"),
+        ("hd-sensor-loom","HD-SERVICE","Sensor power/data plug","pocket"),
         ("hd-m10-80","HD-M10080","M10 × 80 faceplate bolt","pocket"),
         ("hd-m10-160","HD-M10160","M10 × 160 mask bolt","pocket")]:
         kinds[key]=dict(family=family,variant=key,title=family+" · "+title,short_title=title,carry_class=carry)

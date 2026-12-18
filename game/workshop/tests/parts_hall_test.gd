@@ -105,7 +105,7 @@ func stock() -> void:
 		var drawer: bool = part.carry_class=="pocket"
 		if bins.has(kind) or game.bins.get(kind)!=node or node.get_meta("section")!=section or section.is_empty():errors.append(kind)
 		if node.get_meta("drawer")!=drawer or node.has_node("ShelfPart")==drawer or not node.has_meta("cabinet"):errors.append(kind)
-		if node.get_node("PartID").text!=part.family or game.bin_labels[kind].text!="%d available"%game.model.count_at(kind,"bin"):errors.append(kind)
+		if node.get_node("PartID").text!=part.family or node.find_children("*","Label3D",true,false).any(func(l):return l.text.ends_with("available")):errors.append(kind)
 		var aim: Vector3 = node.global_transform*Vector3(0,.13,.27)
 		if section=="fasteners":
 			if not node.global_basis.z.is_equal_approx(Vector3.BACK) or absf(aim.z+3.73)>.001:errors.append(kind)
@@ -267,7 +267,7 @@ func collect_from_shelf(family: String, uid: String) -> void:
 	var box := bin.global_transform.affine_inverse()*part.global_transform*SolidHandling.bounds(part)
 	expect(box.position.z>.3,"Carried geometry starts on the aisle side")
 	game.components.drop(true)
-	expect(bin.get_node("ShelfPart").visible and game.bin_labels[kind].text=="1 available","Returning "+family+" refreshes prop and count")
+	expect(bin.get_node("ShelfPart").visible and game.model.count_at(kind,"bin")==1,"Returning "+family+" refreshes prop and count")
 
 func collect_and_hang() -> void:
 	var drawer: Node3D = game.bins.sleeve
@@ -277,7 +277,7 @@ func collect_and_hang() -> void:
 	game._update_target()
 	var driver := PlayerDriver.new(game)
 	driver.tap(KEY_E)
-	expect(game.selected_kind=="sleeve" and game.bin_labels.sleeve.text=="0 available","Side-facing drawer stocks a pocket and refreshes the count")
+	expect(game.selected_kind=="sleeve" and game.model.count_at("sleeve","bin")==0,"Side-facing drawer stocks a pocket and empties its stock")
 	aim(game.bodies.pad_1.global_position,1.5)
 	driver.tap(KEY_E)
 	expect(game.held_build()=="pad_1","Desktop pickup selects the loose pad")

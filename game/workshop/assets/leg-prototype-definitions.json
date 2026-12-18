@@ -579,8 +579,8 @@
     "lg-main-input": {
       "family": "FA-605-L",
       "variant": "main-input",
-      "title": "FA-605-L · Main input harness with both plugs · left hand",
-      "short_title": "Main input harness with both plugs · left hand",
+      "title": "FA-605-L · Main input harness · left hand",
+      "short_title": "Main input harness · left hand",
       "carry_class": "two_hand",
       "collision_shapes": [
         {
@@ -1405,7 +1405,7 @@
             "ankle/W-36__024",
             "ankle/H-36090__004"
           ],
-          "label": "FA-605-L · Main input harness with both plugs",
+          "label": "FA-605-L · Main input harness",
           "snap_position": [
             0.3567236065864563,
             0.9608125686645508,

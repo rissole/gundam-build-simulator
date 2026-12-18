@@ -156,7 +156,7 @@ func _make_console(at: Vector3) -> void:
 	game.box(self,at+Vector3(0,.06,0),Vector3(.65,.12,.65),dark,true)
 	console_node = game.box(self,at+Vector3(0,1.15,-.08),Vector3(.48,.40,.12),yellow)
 	console_node.name = "CentralCraneConsole"
-	game.sign_panel(self,"SERVICE CRANE\nE · control",at+Vector3(0,1.65,.03),Vector2(.84,.28),32,.0018)
+	game.sign_panel(self,"SERVICE CRANE",at+Vector3(0,1.65,.03),Vector2(.84,.28),32,.0018)
 	physical_status = game.sign_panel(self,"",at+Vector3(0,2.24,.03),Vector2(1.4,.4),28,.0015)
 	physical_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART;physical_status.width = 850
 
@@ -505,7 +505,7 @@ func _auto_release() -> void:
 	release_pending=false
 	_refresh()
 	if is_instance_valid(game.hud):
-		game.hud.refresh();game.hud.toast("Magnetic connectors released and stowed.",true)
+		game.hud.refresh()
 
 func request(action: String) -> String:
 	var error = action_error(action)
@@ -920,7 +920,8 @@ func _refresh() -> void:
 	var overhead: float=config.spec.get("overhead_y",20.6)
 	if layout!=null:layout.set_crane_anchor(Vector3(eye.x,overhead,eye.z))
 	_line(mast_cable,eye,Vector3(eye.x,overhead,eye.z),1)
-	if is_instance_valid(physical_status):physical_status.text = status_text()
+	# The crane sign is a station readout; the console carries the details.
+	if is_instance_valid(physical_status):physical_status.text = status_text().get_slice("\n",0)
 	if is_instance_valid(console):console.refresh()
 	var adapter := _adapter()
 	if adapter!=null:adapter.refresh_rig()

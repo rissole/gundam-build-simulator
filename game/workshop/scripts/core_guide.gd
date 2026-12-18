@@ -23,7 +23,7 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 	for i in range(3):
 		var node=game.box(panel,Vector3(0,.11-i*.11,.08),Vector3(.16,.08,.06),game.material(Color("e8b46b")))
 		buttons.append(control_entry(node,["advance","stop","return"][i],["Core guide: Next","Core guide: Stop","Core guide: Back"][i],.09))
-	label=game.sign_panel(panel,"",Vector3(0,.43,0),Vector2(2.1,.55),30,.002)
+	label=game.sign_panel(panel,"CORE GUIDE",Vector3(0,.43,0),Vector2(2.1,.55),30,.002)
 	for entry in spec.bolts:
 		var node=game._mesh(entry.source);game.runtime.node(spec.uid).add_child(node);node.transform=game.source[entry.source].transform
 		game.box(node,Vector3(0,0,.012),Vector3(.019,.004,.003),game.material(Color("263a43")))
@@ -274,7 +274,6 @@ func _pose() -> void:
 	for i in range(4):
 		bolt_nodes[i].rotation.z=PI/2 if bolts[i] else 0
 		bolt_nodes[i].material_override=game.material(Color("7cc7a7") if bolts[i] else Color("e8b46b"))
-	label.text=status_text()
 	if _crane()!=null:_crane()._refresh()
 	refresh_rig()
 

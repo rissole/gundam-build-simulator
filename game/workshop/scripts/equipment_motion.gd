@@ -61,8 +61,8 @@ static func describe(equipment: Node, hit: Dictionary) -> Dictionary:
 			var title: String = components.title(body.kind) if is_instance_valid(components) and components.has_method("title") else body.kind.replace("_"," ")
 			message = "Move the loose %s out of the travel area." % title
 		elif body is CollisionObject3D and body.collision_layer & (PARTS | ASSEMBLIES):
-			kind = "part";message = "Move %s out of the travel area." % str(body.name).replace("_"," ")
-		else:message = "Waiting for %s to clear the travel area." % str(body.name).replace("_"," ")
+			# Node names are internal ids, never player text.
+			kind = "part";message = "Move the component out of the travel area."
 	var result = {"error":message,"kind":kind,"collider":body}
 	equipment.motion_obstruction = result
 	return result

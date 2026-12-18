@@ -202,14 +202,14 @@ func _label(bin: Node3D, kind: String, family: String, width: float, drawer: boo
 	var size := .0018 if drawer else .0013
 	var number: Label3D = game.sign_text(bin,family,Vector3(x,y+height*.30,z+.007),26,INK,size)
 	number.name = "PartID"
-	game.sign_text(bin,title,Vector3(x,y,z+.007),16,INK,minf(size,w*.62/(title.length()*10)))
-	game.bin_labels[kind] = game.sign_text(bin,"",Vector3(x,y-height*.30,z+.007),16,INK,size)
+	# Part number and name only: the stock itself shows what is left, and aiming
+	# at the bin gives the count.
+	game.sign_text(bin,title,Vector3(x,y-height*.12,z+.007),16,INK,minf(size,w*.62/(title.length()*10)))
 
 func refresh() -> void:
 	for kind in game.bins:
 		var count: int = game.model.count_at(kind,"bin")
 		if stock_counts.get(kind,-1) == count:continue
 		stock_counts[kind] = count
-		game.bin_labels[kind].text = "%d available"%count
 		var prop = game.bins[kind].get_node_or_null("ShelfPart")
 		if prop:prop.visible = count>0

@@ -31,8 +31,6 @@ const FIELDS = ["index_x","travel_z","tilt_deg","rise_m","roll_deg","roll_height
 const MANUAL_COMMANDS = ["support:away","table:hip","travel:bay","rise","clamps:release","lower","travel:home","table:build","clamps:grab","next_leg","table:park"]
 ## Exact mechanical stops only.
 const EPS = .0005
-const GREEN = Color("73d995")
-const RED = Color("e2735f")
 var layout: Node3D
 var active_assembly = "left_leg"
 var receiver = "pelvis"
@@ -62,7 +60,6 @@ var moving = false
 var blocked_reason = ""
 var buttons: Array[Dictionary] = []
 var labels: Array[Label3D] = []
-var lamps: Dictionary = {}
 var lever_pivot: Node3D
 var clamp_switch: Node3D
 var ghost: Node3D
@@ -587,14 +584,6 @@ func objective_target() -> Variant:
 func _refresh() -> void:
 	if parked() and not moving:game.zones.release("limb_station",equipment_id)
 	else:game.zones.claim("limb_station",equipment_id)
-	for id in lamps:
-		var needs: Array=_box_needs(id)
-		for row in lamps[id].size():
-			var lamp: Label3D=lamps[id][row]
-			lamp.visible=row<needs.size()
-			if lamp.visible:lamp.text="● "+needs[row].label;lamp.modulate=GREEN if needs[row].ok else RED
-	var text: String=status_text()
-	if not labels.is_empty():labels[0].text="BOGIE · LEG LIFT\n"+text
 	if is_instance_valid(lever_pivot):
 		var angle: float=lever_angle if drag.get("kind","")=="lever" else (_notch_for(table_goal).angle if table_goal>=0 else _notch_for(index_x).angle)
 		if drag.get("kind","")!="lever":lever_angle=angle

@@ -1,12 +1,12 @@
 extends RefCounted
 ## The leg rig's physical controls, each beside its mechanism (layout
 ## `rail.controls`). Builds onto the rail node and fills its `buttons`,
-## `labels`, `lamps`, `lever_pivot` and `clamp_switch`; the rail owns all state.
+## `labels`, `lever_pivot` and `clamp_switch`; the rail owns all state.
 const EquipmentButton = preload("res://scripts/equipment_button.gd")
 
 static func build(rail) -> void:
 	var at: Dictionary=rail.spec.controls
-	var bogie=_box(rail,AssemblyRuntime.vec(at.bogie_box),0.0,"BOGIE · LEG LIFT","bogie")
+	var bogie=_box(rail,AssemblyRuntime.vec(at.bogie_box),0.0,"BOGIE","bogie")
 	_key(rail,bogie,"travel-","TO TABLE",Vector3(-.09,1.2,.12))
 	_key(rail,bogie,"travel+","TO BAY",Vector3(-.09,1.2,.42))
 	_key(rail,bogie,"rise+","RISE",Vector3(-.09,.95,.27))
@@ -42,17 +42,6 @@ static func _box(rail, at: Vector3, yaw: float, title: String, id: String) -> No
 	panel.rotation.y=yaw
 	game.box(panel,Vector3(0,.7,0),Vector3(.12,1.4,1.2),game.material(Color("263a43"),.4),true)
 	rail.labels.append(game.sign_panel(panel,title,Vector3(-.08,1.62,0),Vector2(1.2,.26),26,.0015,-PI/2))
-	rail.lamps[id]=[]
-	for row in range(10):
-		var lamp=Label3D.new()
-		panel.add_child(lamp)
-		lamp.position=Vector3(-.08,1.28-row*.085,-.55)
-		lamp.rotation.y=-PI/2
-		lamp.font_size=20
-		lamp.pixel_size=.0013
-		lamp.outline_size=0
-		lamp.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
-		rail.lamps[id].append(lamp)
 	return panel
 
 static func _key(rail, panel: Node3D, action: String, caption: String, at: Vector3) -> void:

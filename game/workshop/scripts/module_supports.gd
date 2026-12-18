@@ -35,7 +35,7 @@ func setup(workshop: Node3D, geometry: Node3D) -> void:
 		buttons.append(control_entry(button,["advance","stop","return"][i],["Raise heavy module rig","Stop rig","Lower heavy module rig"][i],.11))
 	var insert_button=preload("res://scripts/equipment_button.gd").make(game,panel,Vector3(-.10,.90,0),"INSERT",-PI/2)
 	buttons.append(control_entry(insert_button,"template:chest","Cycle contact inserts",.15,{"cycle_templates":true}))
-	label=game.sign_panel(panel,"",Vector3(-.08,1.75,0),Vector2(1.4,.4),28,.0015,-PI/2)
+	label=game.sign_panel(panel,"HEAVY MODULE RIG",Vector3(-.08,1.75,0),Vector2(1.4,.4),28,.0015,-PI/2)
 	for key in locks:
 		var root=Node3D.new();root.name="Waist_"+key+"_lock";game.runtime.node("pelvis").add_child(root);root.position=AssemblyRuntime.vec(spec.locks[key])
 		lock_nodes[key]=game.box(root,Vector3.ZERO,Vector3(.12,.10,.12),game.material(Color("e8b46b")))
@@ -261,7 +261,6 @@ func _pose() -> void:
 	if game.model.support_occupant("bulky_fixture")==template:game.runtime.node(template).global_transform=Layout.authored_pose(spec.templates[template]).translated(Vector3.UP*height*spec.height_travel)
 	for key in locks:lock_nodes[key].position=(Vector3.UP if key=="yaw" else Vector3.RIGHT)*(.10 if not locks[key] else 0)
 	var body: CollisionObject3D=game.runtime.node(template);body.force_update_transform();PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
-	label.text="HEAVY MODULE RIG / "+("Moving" if moving else "Locked height")+"\n"+(blocked_reason if not blocked_reason.is_empty() else "Inserts: "+template_label(template)+" / crane pickup at lowest stop")
 
 func physics(delta: float) -> void:
 	if game.paused or not moving:return

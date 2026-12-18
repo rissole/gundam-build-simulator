@@ -82,7 +82,7 @@ static func delete(save_path: String) -> void:
 		if FileAccess.file_exists(file):DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
 
 func discard(reason: String) -> void:
-	notice = "Your saved workshop did not match this version and was discarded ("+reason+")."
+	notice = "Your saved workshop was from an older version and was discarded."
 	push_warning("Workshop save discarded: "+reason)
 	delete(path)
 
@@ -99,7 +99,7 @@ func load_saved() -> bool:
 		if error.is_empty():
 			_rebuild(data.equipment)
 			_player = data.get("player",[])
-			notice = "Restored your saved workshop. Your pockets are as you left them; loose and held parts went back to their drawers; a crane that was moving is stopped where it was."
+			notice = "Restored your saved workshop."
 			restored = true
 		else:discard(error)
 	_last = _signature()

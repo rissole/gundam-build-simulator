@@ -1333,8 +1333,8 @@
     "lg-main-input-right": {
       "family": "FA-605-R",
       "variant": "right-hand",
-      "title": "FA-605-R · Main input harness with both plugs · right hand",
-      "short_title": "Main input harness with both plugs · right hand",
+      "title": "FA-605-R · Main input harness · right hand",
+      "short_title": "Main input harness · right hand",
       "carry_class": "two_hand",
       "collision_shapes": [
         {
@@ -2169,8 +2169,8 @@
     "hd-loom": {
       "family": "HD-130",
       "variant": "hd-loom",
-      "title": "HD-130 · Keyed central power/data loom and strain relief",
-      "short_title": "Keyed central power/data loom and strain relief",
+      "title": "HD-130 · Central power/data loom",
+      "short_title": "Central power/data loom",
       "carry_class": "pocket",
       "catalogue_image": "res://assets/part-images/hd-loom.svg"
     },
@@ -3429,8 +3429,8 @@
     "hd-sensor-loom": {
       "family": "HD-140",
       "variant": "hd-sensor-loom",
-      "title": "HD-140 · Keyed sensor power/data plug and service-loop clip",
-      "short_title": "Keyed sensor power/data plug and service-loop clip",
+      "title": "HD-140 · Sensor power/data plug",
+      "short_title": "Sensor power/data plug",
       "carry_class": "pocket",
       "catalogue_image": "res://assets/part-images/hd-sensor-loom.svg"
     },
@@ -17213,7 +17213,7 @@
             "hd-w24/004",
             "hd-m24160/004"
           ],
-          "label": "HD-130 · Keyed central power/data loom and strain relief",
+          "label": "HD-130 · Central power/data loom",
           "access_policy": "mounted",
           "undo_requires_support": "crane_rigging"
         },
@@ -17514,7 +17514,7 @@
             "hd-m8/003",
             "hd-m8/004"
           ],
-          "label": "HD-140 · Keyed sensor power/data plug and service-loop clip",
+          "label": "HD-140 · Sensor power/data plug",
           "access_policy": "mounted"
         },
         "head_faceplate": {
@@ -23164,7 +23164,7 @@
             "ankle/W-36__024",
             "ankle/H-36090__004"
           ],
-          "label": "FA-605-L · Main input harness with both plugs",
+          "label": "FA-605-L · Main input harness",
           "snap_position": [
             -0.3567236065864563,
             0.9608125686645508,
@@ -24403,7 +24403,7 @@
         },
         {
           "title": "Deliver the foot",
-          "goal": "Crane the finished foot from its turning rig onto the foot rig.",
+          "goal": "Crane the finished foot from the Foot Bay onto the foot rig.",
           "slots": [],
           "objectives": [
             {
@@ -29328,7 +29328,7 @@
           },
           {
             "title": "Deliver the foot",
-            "goal": "Crane the finished foot from its turning rig onto the foot rig.",
+            "goal": "Crane the finished foot from the Foot Bay onto the foot rig.",
             "slots": [],
             "objectives": [
               {

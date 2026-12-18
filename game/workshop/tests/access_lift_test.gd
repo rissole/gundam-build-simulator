@@ -142,7 +142,7 @@ func run() -> void:
 	await frames(4)
 	expect(lift.request("stop2").is_empty() and lift.blocked_reason.is_empty(),"A loose solid far up the shaft never refuses the call")
 	await until_held()
-	expect(lift.moving and lift.motion_obstruction.get("collider") == loose and lift.blocked_reason.contains(str(loose.name)) and lift.height > 1.2 and lift.height+1.2 < 3.0,"Car holds short of the loose solid and names it: "+lift.blocked_reason)
+	expect(lift.moving and lift.motion_obstruction.get("collider") == loose and not lift.blocked_reason.is_empty() and not lift.blocked_reason.contains(str(loose.name)) and lift.height > 1.2 and lift.height+1.2 < 3.0,"Car holds short of the loose solid without an internal node name: "+lift.blocked_reason)
 	expect(lift.request("ground").is_empty(),"A held car accepts a new destination")
 	await until_held()
 	expect(not lift.moving and is_equal_approx(lift.height,0.15),"Held car returns to the ground on request")

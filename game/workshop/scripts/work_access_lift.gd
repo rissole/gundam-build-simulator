@@ -279,6 +279,10 @@ func request(action: String) -> String:
 	_pose()
 	return ""
 
+## The deck panel is a floor indicator only; the outline shows any obstruction.
+func panel_text() -> String:
+	return "%.1f m" % height
+
 func status_text() -> String:
 	if not blocked_reason.is_empty():return "%s LIFT WAITING\n%s" % [lift_name.to_upper(),blocked_reason]
 	return "%s LIFT — %.2f m%s" % [lift_name.to_upper(),height," / moving" if moving else ""]
@@ -294,7 +298,7 @@ func physics(delta: float) -> void:
 		next = destination+(height-destination)*pow(remaining_fraction,3)
 	blocked_reason = _sweep_error(height,_ahead(absf(next-height)))
 	if not blocked_reason.is_empty():
-		_label.text = status_text()
+		_label.text = panel_text()
 		return
 	height = next
 	_call_remaining = maxf(0.0,_call_remaining-delta)
@@ -372,7 +376,7 @@ func _pose() -> void:
 		var open = door_open(door.get_meta("side"))
 		door.disabled = open
 		door.get_meta("visual").visible = not open
-	_label.text = status_text()
+	_label.text = panel_text()
 	var registry = game.get("equipment")
 	if registry != null:registry.carrier_moved(equipment_id)
 
