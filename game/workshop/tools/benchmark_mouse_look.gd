@@ -12,9 +12,12 @@ extends SceneTree
 ## --breakdown (with --gantry) counts draws at the far gantry view with categories hidden.
 ## --uncapped lifts max_fps/vsync so frame times show cost, not the 60 FPS cap.
 ## --tick-cpu adds a phase timing one scripted physics tick (game._physics_process).
+## --mesh-stats prints robot mesh, triangle and shadow-caster counts once the
+##   stage is prepared, then exits without timing phases. Works with --headless.
 ## --variant=no-fog|no-ssr|no-ssao|no-glow|no-post isolate Forward+ environment effects.
-## --variant=small-no-shadow|small-range|small-both try robot meshes under 0.2 m
-##   (world bounds diagonal) without shadows and/or hidden beyond 15 m. Benchmark only.
+## --variant=small-shadows|small-range act on small generated hardware (longest side
+##   under 0.2 m), which casts no shadow by default: small-shadows restores its
+##   shadows to measure that saving; small-range also hides it beyond 15 m. Benchmark only.
 var game: Node
 var seconds := 4.0
 var tag := "baseline"
@@ -30,6 +33,7 @@ var gantry := false
 var breakdown := false
 var uncapped := false
 var tick_cpu := false
+var mesh_stats := false
 var stage := ""
 var initial_pitch := 0.0
 var phase_target := Vector3.ZERO
@@ -198,6 +202,43 @@ func draw_breakdown() -> void:
 	reports.append({"phase":"gantry-far-breakdown","metrics":{},"breakdown":result})
 	print("LOOK_BREAKDOWN ",JSON.stringify(result))
 
+static func triangles(mesh: Mesh) -> int:
+	if not mesh is ArrayMesh:return mesh.get_faces().size()/3
+	var total := 0
+	for surface in mesh.get_surface_count():
+		var indices: int = mesh.surface_get_array_index_len(surface)
+		total += (indices if indices > 0 else mesh.surface_get_array_len(surface))/3
+	return total
+
+## Geometry the robot submits for drawing: visible instances on a render layer
+## (batched originals sit on layer 0 behind their proxies), outlines excluded.
+## Small means the mesh's longest local side is under 0.2 m. Generated means a
+## procedural source (LegSourceGeometry), as opposed to the imported foot.
+func robot_mesh_stats() -> Dictionary:
+	var result := {}
+	for key in ["meshes","triangles","shadow_casters","shadow_triangles","small_meshes","small_triangles","small_shadow_casters","generated_meshes","generated_triangles"]:result[key] = 0
+	for owner in game.runtime.nodes:
+		var node = game.runtime.nodes[owner]
+		if not node is Node3D:continue
+		for mesh in node.find_children("*","MeshInstance3D",true,false):
+			if mesh.mesh == null or not mesh.is_visible_in_tree() or mesh.layers == 0 or mesh.has_meta("pickup_outline"):continue
+			var count := triangles(mesh.mesh)
+			var casts: bool = mesh.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var small: bool = not mesh.has_meta(preload("res://scripts/assembly_render_group.gd").PROXY_META) and mesh.mesh.get_aabb().size[mesh.mesh.get_aabb().get_longest_axis_index()] < 0.2
+			result.meshes += 1
+			result.triangles += count
+			if game.source.get(mesh.get_meta("source_uid",""),{}).has("small"):
+				result.generated_meshes += 1
+				result.generated_triangles += count
+			if casts:
+				result.shadow_casters += 1
+				result.shadow_triangles += count
+			if small:
+				result.small_meshes += 1
+				result.small_triangles += count
+				if casts:result.small_shadow_casters += 1
+	return result
+
 ## Times one scripted physics tick on the main thread, outside the engine's own
 ## physics step. Engine physics processing of the workshop pauses so each tick runs once.
 func tick_phase() -> void:
@@ -253,8 +294,9 @@ func run() -> void:
 		elif arg == "--breakdown":breakdown = true
 		elif arg == "--uncapped":uncapped = true
 		elif arg == "--tick-cpu":tick_cpu = true
+		elif arg == "--mesh-stats":mesh_stats = true
 		elif arg.begins_with("--stage="):stage = arg.trim_prefix("--stage=")
-	if not variant in ["normal","no-shadows","four-split-shadows","no-msaa","no-context","no-feedback","no-fog","no-ssr","no-ssao","no-glow","no-post","small-no-shadow","small-range","small-both"]:
+	if not variant in ["normal","no-shadows","four-split-shadows","no-msaa","no-context","no-feedback","no-fog","no-ssr","no-ssao","no-glow","no-post","small-shadows","small-range"]:
 		push_error("Unknown benchmark variant: "+variant)
 		quit(2)
 		return
@@ -309,9 +351,9 @@ func run() -> void:
 		var changed := 0
 		for owner in game.runtime.nodes:
 			for mesh in game.runtime.nodes[owner].find_children("*","MeshInstance3D",true,false):
-				if mesh.mesh == null or (mesh.global_transform.basis*mesh.mesh.get_aabb().size).length() >= 0.2:continue
-				if variant != "small-range":mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				if variant != "small-no-shadow":
+				if mesh.mesh == null or mesh.has_meta("pickup_outline") or not game.source.get(mesh.get_meta("source_uid",""),{}).get("small",false):continue
+				if variant == "small-shadows":mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+				else:
 					mesh.visibility_range_end = 15.0
 					mesh.visibility_range_end_margin = 1.0
 				changed += 1
@@ -345,6 +387,14 @@ func run() -> void:
 		"project_sha256":FileAccess.get_sha256("res://project.godot"),
 		"workshop_sha256":FileAccess.get_sha256("res://scripts/workshop.gd")}
 	print("LOOK_ENV ",JSON.stringify(metadata))
+	if mesh_stats:
+		var counts := robot_mesh_stats()
+		print("LOOK_MESH_STATS ",JSON.stringify(counts))
+		FileAccess.open(output_dir.path_join("audit.json"),FileAccess.WRITE).store_string(JSON.stringify({"environment":metadata,"mesh_stats":counts},"  "))
+		game.queue_free()
+		await process_frame
+		quit(0)
+		return
 	if feet:
 		await foot_phases("foot")
 		await foot_phases("right_foot")
