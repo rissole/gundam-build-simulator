@@ -494,10 +494,9 @@ func _detach_rule_error(id: String) -> String:
 		var support_error: String=_source_station().release_error(uid)
 		if not support_error.is_empty():return support_error
 	if _installed() and not secured() and not _end_retained(id):return _retention_block(false)
-	var braces=game.equipment.get_equipment("joint_restraints")
-	if braces!=null and _installed() and load_owner in ["left_leg","right_leg"]:
-		var brace_error: String=braces.required_error(load_owner,secured_milestone)
-		if not brace_error.is_empty():return brace_error
+	if _installed():
+		var hold_error: String=game.equipment.detach_error(load_owner,secured_milestone)
+		if not hold_error.is_empty():return hold_error
 	return ""
 
 ## Release every attached connector together once all of them may go. Some
@@ -650,6 +649,8 @@ func _beam_undo_error() -> String:
 	if raised or not motion.is_empty() or station != "receiver" or attached_count()!=required_ends:return "Keep all required magnets engaged with the crane down before undoing seating."
 	if hardware_count()>0:return _retention_block(true)
 	if config.spec.has("source_equipment"):return _source_station().reacquire_error(uid)
+	# Only the heavy module rig judges lifting off its receiving support: the arm
+	# rig answers for the arm as a source, so right_arm_store keeps its free lift.
 	if config.spec.get("receiver_equipment","")=="module_supports":return _receiver_station().reacquire_error(uid)
 	return ""
 
@@ -1212,10 +1213,11 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 	if delivered and count>0:return ["Transferred assembly is no longer at the crane receiver."]
 	if hardware_count(model)>0 and not installed:return ["Hardware has no installed beam."]
 	var secure=secured(model)
+	var receiver := _receiver_station()
 	if _guide()!=null:secure=installed and _guide().retained(_world.get("equipment",{}).get(config.spec.guided_receiver,_guide().capture()),model)
-	if _world.has("equipment") and config.spec.get("receiver_equipment","") in ["module_supports","arm_cassette"]:
-		var receiver_id: String=config.spec.receiver_equipment
-		secure=game.equipment.get_equipment(receiver_id).support_secured(uid,model,_world.equipment[receiver_id])
+	# A station judges the assemblies it supports; a fitted item's slot milestone secures it.
+	elif _world.has("equipment") and assembly_payload and receiver!=null:
+		secure=receiver.support_secured(uid,model,_world.equipment.get(config.spec.receiver_equipment,{}))
 	if installed and count<required_ends and not secure:return ["Unsecured connection lost its magnets."]
 	if count>0 and data.station=="park" or data.motion=="go:park" and count>0:return ["Loaded crane cannot park."]
 	if count>0 and rack and (data.station!="source" or data.raised or data.motion not in ["","up"] or data.progress>=.1):return ["Rack ownership contradicts crane movement."]
@@ -1226,15 +1228,12 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 		if data.station=="source" and data.motion=="up" and data.progress<.1:return ["Crane took source ownership before taking weight."]
 	var inactive=_inactive_errors(model,uid)
 	if not inactive.is_empty():return inactive
-	if count > 0 and installed and _world.has("equipment") and receiver_support.is_empty() and not assembly_payload:
-		var rail: Dictionary = _world.equipment.leg_rail
-		if not game.equipment.get_equipment("leg_rail").on_table(rail) or not rail.engaged:return ["Attached crane task requires the engaged rail home."]
+	# A receiving station holds still while the crane is attached to the load seated on it.
+	if count > 0 and installed and _world.has("equipment") and _guide()==null and receiver!=null:
+		var station_errors: Array[String]=receiver.validate_crane(data,model,_world.equipment.get(config.spec.receiver_equipment,{}))
+		if not station_errors.is_empty():return station_errors
 	if assembly_payload and carried and _world.has("fixtures"):
 		if not preload("res://scripts/pose_codec.gd").to_pose(_world.fixtures[uid]).is_equal_approx(load_pose(_path(data.station,data.raised,data.motion,data.progress))):return ["Suspended assembly pose disagrees with its crane route."]
-	if not receiver_support.is_empty() and count>0 and installed and _world.has("equipment"):
-		if config.spec.receiver_equipment=="foot_carrier":
-			var carrier: Dictionary=_world.equipment[config.spec.receiver_equipment]
-			if carrier.path!=0 or carrier.withdrawal!=0 or carrier.moving or not carrier.handoff.is_empty():return ["Attached crane requires the receiving carrier stopped at dispatch."]
 	return []
 
 func _inactive_errors(model: AssemblyModel, active_uid: String) -> Array[String]:
@@ -1283,23 +1282,10 @@ func _station_title(at: String) -> String:
 
 ## Whether a route's receiver accepts its load now; the active route by default.
 func _receiver_error(route: Dictionary = {}) -> String:
-	var live = route.is_empty()
-	var spec: Dictionary = config.spec if live else route
-	var id: String = spec.load_uid;var receiving: String = spec.get("receiver_support","")
-	var guide := game.equipment.get_equipment(spec.guided_receiver) as CraneParticipant if spec.has("guided_receiver") else null
-	if guide!=null:return guide.receiving_error(id)
-	if spec.get("receiver_equipment","")=="module_supports":return (game.equipment.get_equipment("module_supports") as CraneParticipant).receiving_error(id,receiving)
-	if not receiving.is_empty():
-		# The foot rig has no receiving rule of its own yet.
-		if spec.receiver_equipment!="foot_carrier":return (game.equipment.get_equipment(spec.receiver_equipment) as CraneParticipant).receiving_error(id)
-		var receiver=game.equipment.get_equipment(spec.receiver_equipment)
-		if live and _installed():return "" if receiver.path==0 and receiver.withdrawal==0 and not receiver.moving else "Return the receiving carrier to dispatch first."
-		return "" if receiver.can_receive(id) else "Return the empty foot rig to dispatch, extend its sole pads and select the matching leg on the leg rig."
-	var rail = game.equipment.get_equipment("leg_rail")
-	if rail == null or not rail.on_table() or rail.moving or not rail.engaged:return "Return the engaged leg rig home before crane delivery or reacquisition."
-	if not rail.can_construct():return "Return the leg rig to the Limb Bay and restore construction roll before crane delivery."
-	if rail.active_assembly!=spec.owner:return "Use Build on the leg rig to choose the "+spec.owner.replace("_"," ")+" first."
-	return ""
+	var spec: Dictionary = config.spec if route.is_empty() else route
+	var receiver := game.equipment.get_equipment(spec.get("receiver_equipment","")) as CraneParticipant
+	if receiver==null:return "This receiver is unavailable."
+	return receiver.receiving_error(spec.load_uid,spec.get("receiver_support",""))
 
 func _journey_undo(subject: String) -> Dictionary:
 	if not game.model.assemblies.has(subject):return {"handled":false,"error":""}

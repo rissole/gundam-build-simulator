@@ -625,6 +625,7 @@ def delivery_inputs(layout, data):
         index=["shin","fork","spar"].index(base)
         x=-10.5+index*3+(1.5 if key.startswith("right_") else 0)
         source_z=19.2 if key.startswith("right_") else 18.5
+        task["receiver_equipment"]="leg_rail"
         task["source_pose"]=pose([x,1.85,source_z],[90,0,0])
         z={"shin":10.795,"fork":14.5,"spar":15.34}[base]
         task["receiver_pose"]=pose([LIMB_X,1.85,z],[90,0,0])

@@ -190,6 +190,9 @@ func required_error(owner: String, milestone: String="") -> String:
 		if game.model.milestone(owner,fixture.spec.milestone) and not fixture.locked:return "Engage the "+_subject(fixture).to_lower()+" before releasing support or moving the leg."
 	return ""
 
+## A retained joint keeps crane support until its braces lock.
+func detach_error(owner: String, milestone: String = "") -> String:return required_error(owner,milestone)
+
 func busy_reason(subject: String) -> String:
 	if moving and subject in ["rail","source_roll","crane"]:return "Wait for the transport brace to lock."
 	return ""

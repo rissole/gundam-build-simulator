@@ -734,6 +734,26 @@ func busy_reason(subject: String) -> String:
 	if subject in ["mobile_platform","foot_transfer",active_assembly,"rail","crane"] and moving:return "Wait for the leg rig to finish and lock."
 	return ""
 
+## The crane delivers or reacquires a leg member only over the engaged rig at
+## home, in construction roll, building that member's leg.
+func receiving_error(uid: String = "", _destination: String = "") -> String:
+	if not on_table() or moving or not engaged:return "Return the engaged leg rig home before crane delivery or reacquisition."
+	if not can_construct():return "Return the leg rig to the Limb Bay and restore construction roll before crane delivery."
+	var leg := _crane_owner(uid)
+	if active_assembly!=leg:return "Use Build on the leg rig to choose the "+leg.replace("_"," ")+" first."
+	return ""
+
+## The leg a crane load is built into, from the crane task carrying it.
+func _crane_owner(uid: String) -> String:
+	for task in _crane().tasks.values():
+		if task.load_uid==uid:return task.owner
+	return ""
+
+## A crane attached to an installed member holds the engaged rig home.
+func validate_crane(_crane_state: Dictionary, _model: AssemblyModel, state: Dictionary = {}) -> Array[String]:
+	if not on_table(state) or not (engaged if state.is_empty() else state.engaged):return ["Attached crane task requires the engaged rail home."]
+	return []
+
 func access_error(owner: String) -> String:
 	if owner in [active_assembly,receiver] and moving:return "Wait for the leg rig to lock."
 	if owner==active_assembly and game.model.assemblies[owner].parent.is_empty() and not at_station():return "Return the leg to the build position for construction."

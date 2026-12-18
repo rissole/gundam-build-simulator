@@ -76,6 +76,17 @@ func can_receive(assembly: String) -> bool:
 	var rail=game.equipment.get_equipment("leg_rail")
 	return path==0 and withdrawal==0 and not moving and handoff.is_empty() and game.model.support_occupant(spec.support).is_empty() and rail.can_construct() and rail.active_assembly==spec.assignments[assembly]
 
+## The crane sets a foot on the empty carrier at dispatch, and lifts it off again only there.
+func receiving_error(uid: String = "", _destination: String = "") -> String:
+	if carrying(null,uid):return "" if path==0 and withdrawal==0 and not moving else "Return the receiving carrier to dispatch first."
+	return "" if can_receive(uid) else "Return the empty foot rig to dispatch, extend its sole pads and select the matching leg on the leg rig."
+
+## A crane still attached to the foot it set down holds the carrier at dispatch.
+func validate_crane(_crane_state: Dictionary, _model: AssemblyModel, state: Dictionary = {}) -> Array[String]:
+	var data: Dictionary = capture() if state.is_empty() else state
+	if data.path!=0 or data.withdrawal!=0 or data.moving or not data.handoff.is_empty():return ["Attached crane requires the receiving carrier stopped at dispatch."]
+	return []
+
 func _support_box(parent: Node3D, id: String, at: Vector3, size: Vector3, mat: Material) -> MeshInstance3D:
 	var visual = game.box(parent,at,size,mat,true);visual.name = id
 	var body: StaticBody3D = parent.get_child(parent.get_child_count()-1);body.name = id+"Collision"

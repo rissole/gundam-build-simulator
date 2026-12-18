@@ -167,6 +167,12 @@ func busy_reason(subject: String, except_id: String = "") -> String:
 		if not reason.is_empty():return reason
 	return ""
 
+func detach_error(owner: String, milestone: String = "") -> String:
+	for equipment in all():
+		var error: String = equipment.detach_error(owner,milestone)
+		if not error.is_empty():return error
+	return ""
+
 func travel_error(carrier_id: String, from: float, to: float) -> String:
 	for equipment in all():
 		if equipment.equipment_id == carrier_id:continue

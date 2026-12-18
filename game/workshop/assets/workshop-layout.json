@@ -312,7 +312,8 @@
           ]
         ],
         "title": "Structural shin",
-        "overhead_y": 23.0
+        "overhead_y": 23.0,
+        "receiver_equipment": "leg_rail"
       },
       "fork": {
         "support": "crane_rigging",
@@ -422,7 +423,8 @@
           ]
         ],
         "title": "Knee fork",
-        "overhead_y": 23.0
+        "overhead_y": 23.0,
+        "receiver_equipment": "leg_rail"
       },
       "spar": {
         "support": "crane_rigging",
@@ -532,7 +534,8 @@
           ]
         ],
         "title": "Upper-leg beam",
-        "overhead_y": 23.0
+        "overhead_y": 23.0,
+        "receiver_equipment": "leg_rail"
       },
       "right_shin": {
         "support": "crane_rigging",
@@ -642,7 +645,8 @@
           ]
         ],
         "title": "Right Structural shin",
-        "overhead_y": 23.0
+        "overhead_y": 23.0,
+        "receiver_equipment": "leg_rail"
       },
       "right_fork": {
         "support": "crane_rigging",
@@ -752,7 +756,8 @@
           ]
         ],
         "title": "Right Knee fork",
-        "overhead_y": 23.0
+        "overhead_y": 23.0,
+        "receiver_equipment": "leg_rail"
       },
       "right_spar": {
         "support": "crane_rigging",
@@ -862,7 +867,8 @@
           ]
         ],
         "title": "Right Upper-leg beam",
-        "overhead_y": 23.0
+        "overhead_y": 23.0,
+        "receiver_equipment": "leg_rail"
       },
       "foot": {
         "title": "Prepared left foot",
