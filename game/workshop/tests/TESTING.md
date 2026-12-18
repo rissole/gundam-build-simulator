@@ -15,6 +15,26 @@ missing summary, empty Python discovery, stalled exit or changed input fails.
 Import assets separately with `./play.command --headless --editor --import --quit`.
 The runner refuses to trigger an initial import implicitly. Warm run timing includes
 fingerprinting, process startup, tests and final input checks, but no asset import.
+Before the timer starts, the runner does one script-class/changed-import refresh
+and launches every case with `GUNDAM_SKIP_REFRESH=1`, so `play.command` does not
+repeat that ~10 s refresh per case (2026-12-18: full routine run 112 s → ~50 s).
+Tests that write saves use per-process `user://` file names, because parallel runs
+in other worktrees share one Godot user-data folder.
+
+### Known failing diagnostics — 2026-12-18
+
+These named diagnostics already failed before the 2026-12-18 cleanup and refactor
+(checked on the pre-change commit `9767a7f`); the refactor added no new failing
+checks. Don't treat them as regressions:
+
+- **Crane can't rise at the 20.6 m walkway (real game bug):** stage preparation for
+  `head_sensors` stops with "service_crane up: Motion did not settle … wing left
+  20.6 floorSolid", so `--stage=complete`, `stage_sequence_test` and
+  `save_roundtrip_stages_test` fail. `core_delivery_test`, `backpack_delivery_test`
+  and `backpack_preflight_test` fail on the related "Open the upper gantry" resume
+  and "Pack rig hits RopeGate" route checks.
+- **Stale manual expectations:** `pauldron_delivery_test` and `head_crane_test`
+  expect page/supply lists from before the 2026-10-25 manual redesign.
 
 Expensive investigations require an explicit user request and named cases:
 
