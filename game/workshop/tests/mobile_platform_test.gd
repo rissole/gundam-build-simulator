@@ -119,8 +119,8 @@ func run():
 	key(game,KEY_W,true);await tick(game,35);key(game,KEY_W,false)
 	expect(platform.motion_obstruction.get("collider")==high_wall and platform.position.distance_to(high_wall.position)>1.1,"raised deck and rider stop before a fixed overhead-height obstacle")
 	high_wall.free();await tick(game,6)
-	key(game,KEY_CTRL,true);await tick(game,10);key(game,KEY_CTRL,false);await tick(game,1)
-	expect(is_equal_approx(platform.height,spec.heights[0]) and not game.jump_requested,"Ctrl lowers to the limit without leaking jump or crouch input")
+	key(game,KEY_C,true);await tick(game,10);key(game,KEY_C,false);await tick(game,1)
+	expect(is_equal_approx(platform.height,spec.heights[0]) and not game.jump_requested,"C lowers to the limit without leaking jump or crouch input")
 	key(game,KEY_E,true);key(game,KEY_E,false)
 	expect(not platform.drive_controls.is_open and not game.desktop_input.modal_active(),"E releases the controls")
 	game.player.rotation = Vector3.ZERO;game.camera.rotation = Vector3.ZERO

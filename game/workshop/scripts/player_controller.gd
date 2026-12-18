@@ -2,8 +2,8 @@ extends RefCounted
 ## First-person body: creation, walking, crouch, jump and mouse look.
 const Sweep = preload("res://scripts/motion_sweep.gd")
 var game: Node
-## Ctrl toggles crouch rather than being held: a held Ctrl with W, T, N or Tab
-## is a browser shortcut (Ctrl+W closed the web build's tab).
+## C toggles crouch and holds to lower (rope, platform). Ctrl was the old key,
+## but Ctrl with W, T, N or Tab is a browser shortcut: Ctrl+W closed the tab.
 var crouch_on := false
 
 func _init(workshop: Node) -> void:
@@ -53,7 +53,7 @@ func movement_pressed(code: Key) -> bool:
 func physics(delta: float) -> void:
 	var rope = game.equipment.get_equipment("rope_access")
 	if rope!=null and rope.attached():
-		# Ctrl lowers on a rope; those presses must not leave a crouch behind.
+		# C lowers on a rope; those presses must not leave a crouch behind.
 		crouch_on = false
 		_rope_physics(rope,delta)
 		return
@@ -110,7 +110,7 @@ func _rope_physics(rope: Node, delta: float) -> void:
 	var deck: float=rope.deck_height(rope.attachment)
 	var move=Vector2(float(movement_pressed(KEY_D))-float(movement_pressed(KEY_A)),float(movement_pressed(KEY_S))-float(movement_pressed(KEY_W))).normalized()
 	var direction: Vector3=game.player.basis*Vector3(move.x,0,move.y)
-	var vertical=float(movement_pressed(KEY_SPACE))-float(movement_pressed(KEY_CTRL))
+	var vertical=float(movement_pressed(KEY_SPACE))-float(movement_pressed(KEY_C))
 	var boarding: bool=at.y>=deck-.08
 	# Away from the boarding solids, use the actual harness-to-anchor radius.
 	# Length changes move along that radius and retain its angle.

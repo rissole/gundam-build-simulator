@@ -42,7 +42,7 @@ func physics(delta: float) -> void:
 		shut();return
 	var input = platform.game.player_controller
 	var direction = Vector2(float(input.movement_pressed(KEY_D))-float(input.movement_pressed(KEY_A)),float(input.movement_pressed(KEY_S))-float(input.movement_pressed(KEY_W)))
-	var vertical = float(input.movement_pressed(KEY_SPACE))-float(input.movement_pressed(KEY_CTRL))
+	var vertical = float(input.movement_pressed(KEY_SPACE))-float(input.movement_pressed(KEY_C))
 	if not is_zero_approx(vertical):platform.lift(vertical,delta)
 	else:
 		if platform.mode=="height":platform.lift(0,0)
@@ -50,8 +50,8 @@ func physics(delta: float) -> void:
 	_refresh()
 
 func _refresh() -> void:
-	hint.text = "W/S drive · A/D steer · Space ↑ · Ctrl ↓\nMouse to look · Release keys to brake · E leave"
-	if not platform.blocked_reason.is_empty():hint.text = platform.blocked_reason+"\nW/S drive · A/D steer · Space ↑ · Ctrl ↓ · E leave"
+	hint.text = "W/S drive · A/D steer · Space ↑ · C ↓\nMouse to look · Release keys to brake · E leave"
+	if not platform.blocked_reason.is_empty():hint.text = platform.blocked_reason+"\nW/S drive · A/D steer · Space ↑ · C ↓ · E leave"
 
 func handle_modal_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:

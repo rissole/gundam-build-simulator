@@ -149,7 +149,7 @@ func handle(event: InputEvent) -> void:
 			KEY_8: game.model.select_pocket(7)
 			KEY_9: game.model.select_pocket(8)
 			KEY_0: game.model.select_pocket(9)
-			KEY_CTRL: game.player_controller.crouch_on = not game.player_controller.crouch_on
+			KEY_C: game.player_controller.crouch_on = not game.player_controller.crouch_on
 			KEY_E:
 				if fresh_interact and game.target.get("input","")!="drag":
 					# Refusals answer only an action the prompt offered; pressing

@@ -315,13 +315,13 @@ func run() -> void:
 	expect(rope.action_error("clip:"+FRONT).contains("floor"),"Airborne player cannot clip a station")
 	rope.attachment=FRONT
 
-	key(KEY_CTRL,true);await tick(10);key(KEY_CTRL,false)
-	expect(game.player.position.y<17.7 and game.player.position.y>17.3 and not game.crouched,"Held Ctrl accelerates through roughly three metres in its first second")
+	key(KEY_C,true);await tick(10);key(KEY_C,false)
+	expect(game.player.position.y<17.7 and game.player.position.y>17.3 and not game.crouched,"Held C accelerates through roughly three metres in its first second")
 	await check_acceleration()
-	game.paused=true;key(KEY_CTRL,true)
+	game.paused=true;key(KEY_C,true)
 	var paused_at=game.player.position;await tick(5)
 	expect(game.player.position.is_equal_approx(paused_at),"Paused rope movement is locked despite held input")
-	key(KEY_CTRL,false);game.paused=false
+	key(KEY_C,false);game.paused=false
 	var held: float=rope.ropes[FRONT].length;await tick(5)
 	expect(absf(rope.ropes[FRONT].length-held)<.002,"Released descender locks length while the pendulum remains free")
 	await check_swing(work)
@@ -334,7 +334,7 @@ func run() -> void:
 	expect(work.operated==1,"Hanging never bypasses the normal camera reach limit")
 	work.handle.position.x-=4
 	var saved: Dictionary
-	key(KEY_CTRL,true);await tick(90);key(KEY_CTRL,false)
+	key(KEY_C,true);await tick(90);key(KEY_C,false)
 	expect(not rope.hanging and absf(game.player.position.y-8.4)<.04 and rope.attached(),"Descending lands on an 8.4 metre deck still clipped")
 	var landed=game.player.position
 	place(landed+Vector3.UP*.3);await tick()
@@ -382,7 +382,7 @@ func run() -> void:
 	await tick()
 	game.player_controller._rope_move(Vector3(0,0,-2.4))
 	expect(game.crouched and absf(game.player.position.z-28.3)<.01,"Normal crouch shape transfers beneath the two metre rear boom")
-	key(KEY_CTRL,true);await tick(10);key(KEY_CTRL,false)
+	key(KEY_C,true);await tick(10);key(KEY_C,false)
 	expect(game.player.position.y<19.65 and not game.crouched,"Rear descent clears the boom and returns to ordinary standing clearance")
 	key(KEY_SPACE,true);await tick(12);key(KEY_SPACE,false)
 	expect(game.crouched and absf(game.player.position.y-20.65)<.02,"Rear ascent ducks before the authored boom and reaches boarding height")
@@ -393,7 +393,7 @@ func run() -> void:
 	game.player_controller._rope_move(Vector3(0,0,2.4));await tick()
 	expect(rope.on_floor() and rope.unclip().is_empty(),"Rear return reaches the walkway and permits normal unclipping")
 	place(Vector3(11,20.6,30.8));await tick();rope.request("clip:"+REAR)
-	place(Vector3(11,19,28.3));await tick();key(KEY_CTRL,true);await tick(210);key(KEY_CTRL,false)
+	place(Vector3(11,19,28.3));await tick();key(KEY_C,true);await tick(210);key(KEY_C,false)
 	expect(rope.on_floor() and absf(game.player.position.y)<.04 and rope.ropes[REAR].length<=rope.max_length(REAR),"Descent stops at the ground and maximum line length")
 	var platform=obstacle(Vector3(11,.15,28.3),Vector3(1,.3,1));platform.reparent(work,true)
 	place(Vector3(11,.3,28.3));await frames(2);await tick()
@@ -469,7 +469,7 @@ func check_swing(work: Work) -> void:
 	game.player.rotation.y=0;game.camera.rotation=Vector3.ZERO
 	# Change length at a nonzero angle from rest: a tap follows that radius.
 	place(origin+Vector3(1.5,0,0));rope.reset_motion()
-	for code in [KEY_SPACE,KEY_CTRL]:
+	for code in [KEY_SPACE,KEY_C]:
 		var before: Vector3=game.player.position
 		var normal=(before+Vector3.UP*Rope.HARNESS-rope.anchor(FRONT)).normalized()
 		var length: float=rope.ropes[FRONT].length
@@ -519,7 +519,7 @@ func check_swing(work: Work) -> void:
 
 func check_acceleration() -> void:
 	var original: Vector3=game.player.position
-	for code in [KEY_CTRL,KEY_SPACE]:
+	for code in [KEY_C,KEY_SPACE]:
 		place(Vector3(9.3,16,24.75));rope.reset_motion();await tick()
 		var start=game.player.position.y
 		key(code,true);await tick();key(code,false)
@@ -538,18 +538,18 @@ func check_acceleration() -> void:
 	place(Vector3(9.3,16,24.75));rope.reset_motion()
 	key(KEY_SPACE,true);await tick(7);key(KEY_SPACE,false)
 	var start=game.player.position.y
-	key(KEY_CTRL,true);await tick();key(KEY_CTRL,false);await tick()
+	key(KEY_C,true);await tick();key(KEY_C,false);await tick()
 	expect(absf(start-game.player.position.y-.06)<.003,"Direction reversal starts with a fresh slow tap")
 	var travelled: Array=[]
 	for hz in [30,120]:
 		place(Vector3(9.3,16,24.75));rope.reset_motion()
-		key(KEY_CTRL,true);await tick(int(hz*.8),1.0/hz);key(KEY_CTRL,false);await tick()
+		key(KEY_C,true);await tick(int(hz*.8),1.0/hz);key(KEY_C,false);await tick()
 		travelled.append(16-game.player.position.y)
 	expect(absf(travelled[0]-travelled[1])<.003,"Acceleration travels the same distance at 30 and 120 physics ticks per second")
 	# Restore resets speed without changing the saved at-rest rope pose/schema.
-	key(KEY_CTRL,true);await tick(7)
+	key(KEY_C,true);await tick(7)
 	var saved: Dictionary=rope.capture();rope.apply(saved)
-	start=game.player.position.y;await tick();key(KEY_CTRL,false);await tick()
+	start=game.player.position.y;await tick();key(KEY_C,false);await tick()
 	expect(absf(start-game.player.position.y-.06)<.003,"Reloading a rope snapshot restarts at precision speed")
 	place(original);rope.reset_motion();await tick()
 

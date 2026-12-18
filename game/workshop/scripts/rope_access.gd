@@ -277,7 +277,7 @@ func unclip() -> String:
 
 func status_text() -> String:
 	if not attached():return ""
-	return "Rope · %s · %.1f m%s\n%s" % ["hanging" if hanging else "clipped",ropes[attachment].length, " · ducking under davit" if boarding_duck(game.player.global_position.y) else "", "Space ↑ / Ctrl ↓ (hold: faster) · WASD swing / hold into surface to brace" if hanging else "Space ↑ / Ctrl ↓ · step through your gate · Q unclip"]
+	return "Rope · %s · %.1f m%s\n%s" % ["hanging" if hanging else "clipped",ropes[attachment].length, " · ducking under davit" if boarding_duck(game.player.global_position.y) else "", "Space ↑ / C ↓ (hold: faster) · WASD swing / hold into surface to brace" if hanging else "Space ↑ / C ↓ · step through your gate · Q unclip"]
 
 func capture() -> Dictionary:
 	return {"version":2,"ropes":ropes.duplicate(true),"attachment":attachment,"hanging":hanging}

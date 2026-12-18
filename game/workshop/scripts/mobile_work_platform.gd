@@ -254,7 +254,7 @@ func _pose() -> void:
 
 func status_text() -> String:
 	if not blocked_reason.is_empty():return "Platform waiting\n"+blocked_reason
-	if drive_controls.is_open:return "W/S drive · A/D steer\nSpace ↑ · Ctrl ↓ · E leave"
+	if drive_controls.is_open:return "W/S drive · A/D steer\nSpace ↑ · C ↓ · E leave"
 	return "Platform · %.2f m"%height+("\nParking bay" if parked() else "\nOperate")
 
 func parked() -> bool:

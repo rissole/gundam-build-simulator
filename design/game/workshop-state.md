@@ -69,7 +69,7 @@ the manual "Deploy web build" action.
 ## Active rules
 
 - **Mobile platform (user, 2026-10-28):** one red Operate button takes W/S drive,
-  A/D steering, free mouse look and held Space/Ctrl height input. This replaces
+  A/D steering, free mouse look and held Space/C height input. This replaces
   destinations and separate height/Stop buttons; driving/turning ramps briefly. It nudges loose parts through clear space; it stops for
   pinned piles, held/mounted loads and fixed equipment. Driving is allowed with
   the deck raised; full raised geometry remains guarded. Other equipment retains
