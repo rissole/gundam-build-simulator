@@ -54,6 +54,11 @@ func run():
 	var spec = JSON.parse_string(FileAccess.get_file_as_string("res://assets/workshop-layout.json")).workshop.mobile_platform
 	spec.parking = [0,0,0]
 	var platform = Platform.new();game.add_child(platform);platform.setup(game,spec);game.equipment.register(platform)
+	expect(platform.gate.disabled and not platform.rear_gate.visible,"boarding gate is open at rest")
+	var chassis = platform.base.get_node("Chassis").mesh.get_aabb()
+	expect(chassis.size.x<=spec.size[0]+.001 and chassis.position.z>=-spec.size[1]/2-.001,"wheel housings and nose stay within the driving footprint")
+	expect(platform.operate_button.position.is_equal_approx(Vector3(0,.94,-.92)) and platform.operate_button.get_parent()==platform.deck,"imported red cap remains at the onboard aim point")
+	expect(platform.wheels.all(func(w):return Vector3(absf(w.position.x),w.position.y,absf(w.position.z)).is_equal_approx(Vector3(.67,.13,.85))),"four axle pivots keep the driving envelope")
 	var floor = obstacle(game,Vector3(0,-.1,0),Vector3(30,.2,30))
 	game.player = CharacterBody3D.new();game.player.collision_layer = 8;game.add_child(game.player)
 	var capsule = CollisionShape3D.new();capsule.shape = CapsuleShape3D.new();capsule.shape.radius = .26;capsule.shape.height = 1.7;capsule.position.y = .86;game.player.add_child(capsule)
@@ -70,10 +75,13 @@ func run():
 	rope.game = game;rope.equipment_id = "rope_access";rope.attachment = "supplied";rope.hanging = false;game.equipment.register(rope)
 	var tethered = platform.position;platform.drive(Vector2(0,-1),.05)
 	expect(platform.position.is_equal_approx(tethered) and platform.blocked_reason.contains("Unclip"),"shared rope guard blocks free driving while clipped in")
+	expect(platform.wheels.all(func(wheel):return wheel.basis.is_equal_approx(Basis.IDENTITY)),"blocked drive leaves wheels still")
 	rope.free()
 	var start = platform.position
 	key(game,KEY_W,true);await tick(game,1)
 	var slow = platform.speed
+	var roll = Basis(Vector3.RIGHT,(platform.position.z-start.z)/Platform.TIRE_RADIUS)
+	expect(platform.wheels.size()==4 and platform.wheels.all(func(wheel):return wheel.basis.is_equal_approx(roll)),"wheels roll by the distance driven")
 	expect(slow>0 and slow<spec.speed*.3,"drive starts with a small acceleration step")
 	await tick(game,8)
 	expect(is_equal_approx(platform.speed,spec.speed) and platform.position.z<start.z-.2,"held W reaches cruising speed toward the nose")
@@ -96,6 +104,8 @@ func run():
 	key(game,KEY_W,true);await tick(game,10);key(game,KEY_W,false);await tick(game,6)
 	expect((platform.position-at).normalized().dot(heading)>.999,"W follows the turned chassis, independently of the camera")
 	key(game,KEY_SPACE,true);await tick(game,7);key(game,KEY_SPACE,false);await tick(game,1)
+	expect(platform.rear_gate.visible and not platform.gate.disabled,"raised gate follows its collision state")
+	expect(platform.scissors.all(func(bar):return bar.visual.global_transform.is_equal_approx(bar.shape.global_transform)),"moving scissor meshes follow the swept members")
 	var intermediate = platform.height;await tick(game,5)
 	expect(intermediate>spec.heights[0] and platform.height==intermediate and not platform.moving,"Space raises only while held and releases at an arbitrary height")
 	at = platform.position;var raised = platform.height
@@ -177,7 +187,7 @@ func run():
 	expect(platform.deck.find_children("*","Label3D",true,false).is_empty(),"platform has no physical status display")
 	expect(spec.size[1]>spec.size[0]*2 and spec.deck_size[1]>spec.deck_size[0]*1.5,"chassis and deck have an elongated footprint")
 	var ramp: MeshInstance3D = platform.base.get_node("BoardingRamp")
-	var vertices: PackedVector3Array = ramp.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var vertices: PackedVector3Array = ramp.mesh.get_faces()
 	var edge_uses: Dictionary = {}
 	var floor_or_chassis_face = false
 	var above_floor = true
@@ -194,6 +204,12 @@ func run():
 	expect(not floor_or_chassis_face and above_floor,"closed ramp has no face flush with the floor or chassis rear plane")
 	expect(platform.base.get_children().any(func(child):return child is CollisionShape3D and child.shape is ConvexPolygonShape3D and child.shape.points.size()==6),"ramp keeps its full solid walking shape")
 	platform.position = Vector3.ZERO;platform.rotation.y = 0;platform.height = spec.heights[-1];platform.halt()
+	var source = Platform.CartModel.instantiate()
+	expect(platform.deck.transform.is_equal_approx(source.get_node("Basket").transform),"upper stop matches the full-height Blender basket")
+	expect(platform.scissors.size()==8 and platform.scissors.all(func(bar):
+		return bar.visual.transform.is_equal_approx(source.get_node(NodePath(bar.visual.name)).transform)
+	),"eight moving arms align with the full-height Blender pivots")
+	source.free()
 	game.player.position = Vector3(1.4,0,1.05);await frames(2)
 	var call = platform.controls().filter(func(entry):return entry.action=="call")
 	expect(call.size()==1 and call[0].node.global_position.distance_to(game.camera.global_position)<game.REACH,"raised lift offers a ground-reachable call button on its chassis")

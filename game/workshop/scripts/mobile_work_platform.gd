@@ -1,6 +1,8 @@
 extends "res://scripts/equipment.gd"
 ## Operated scissor lift: one local button, vehicle steering and held height input.
 ## Shared support carries the operator and cargo through translation and rotation.
+const CartModel = preload("res://assets/mobile-platform.glb")
+const TIRE_RADIUS = .13
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 const Nudge = preload("res://scripts/loose_part_nudge.gd")
@@ -23,6 +25,8 @@ var call_remaining = 0.0
 var deck: AnimatableBody3D
 var base: StaticBody3D
 var gate: CollisionShape3D
+var wheels: Array[MeshInstance3D] = []
+var rear_gate: MeshInstance3D
 var scissors: Array[Dictionary] = []
 var drive_controls: CanvasLayer
 var operate_button: MeshInstance3D
@@ -31,92 +35,78 @@ var call_button: MeshInstance3D
 func setup(workshop: Node3D, definition: Dictionary) -> void:
 	game = workshop;spec = definition;equipment_id = "mobile_platform"
 	height = spec.heights[0];position = AssemblyRuntime.vec(spec.parking)
-	var steel = game.material(Color("506971"),.45)
-	var yellow = game.material(Color("e8b46b"),.3)
-	var dark = game.material(Color("252b30"),.1)
 	base = StaticBody3D.new();base.name = "MobilePlatformBase";add_child(base)
 	deck = AnimatableBody3D.new();deck.name = "MobilePlatformDeck";deck.sync_to_physics = false;add_child(deck)
 	var size = Vector2(spec.deck_size[0],spec.deck_size[1])
-	_solid(deck,Vector3(0,-.06,0),Vector3(size.x,.12,size.y),steel)
-	# Rear entry, long side rails and a front console make the orientation legible.
+	# The Blender file is posed at full height. The physics bodies own the
+	# live transforms, so take each mesh in its assembly's local coordinates.
+	var model = CartModel.instantiate()
+	var basket = model.get_node("Basket")
+	for part in basket.get_children():
+		part.reparent(deck,false)
+	for part in model.get_children():
+		if part != basket:
+			part.reparent(base,false)
+	model.free()
+	operate_button = deck.get_node("Operate")
+	operate_button.set_meta("control_bank",deck)
+	rear_gate = deck.get_node("RearGate")
+
+	_solid(deck,Vector3(0,-.06,0),Vector3(size.x,.12,size.y))
 	for x in [-size.x/2+.035,size.x/2-.035]:
-		for z in [-size.y/2+.035,size.y/2-.035]:_solid(deck,Vector3(x,.52,z),Vector3(.07,1.04,.07),yellow)
-		for y in [.53,1.05]:_solid(deck,Vector3(x,y,0),Vector3(.07,.07,size.y-.14),yellow)
+		for z in [-size.y/2+.035,size.y/2-.035]:
+			_solid(deck,Vector3(x,.52,z),Vector3(.07,1.04,.07))
+		for y in [.53,1.05]:
+			_solid(deck,Vector3(x,y,0),Vector3(.07,.07,size.y-.14))
 	for y in [.53,1.05]:
-		var rail = _solid(deck,Vector3(0,y,-size.y/2+.035),Vector3(size.x,.07,.07),yellow)
-		# The corner posts own the visual ends; retain the collision span.
-		rail.get_meta("visual").mesh.size.x -= .14
-	gate = _solid(deck,Vector3(0,.6,size.y/2-.035),Vector3(size.x-.14,1.0,.07),yellow)
-	# Tapered yellow nose; the rear ends in a boarding ramp inside the footprint.
-	_prism(base,[Vector2(-.5,-spec.size[1]/2),Vector2(.5,-spec.size[1]/2),Vector2(spec.size[0]/2,-size.y/2-.2),Vector2(spec.size[0]/2,size.y/2),Vector2(-spec.size[0]/2,size.y/2),Vector2(-spec.size[0]/2,-size.y/2-.2)],.07,.21,yellow)
-	for x in [-spec.size[0]/2+.13,spec.size[0]/2-.13]:
-		for z in [-.85,.85]:
-			var wheel = _solid(base,Vector3(x,.13,z),Vector3(.22,.26,.30),dark)
-			var cylinder = CylinderMesh.new();cylinder.top_radius = .13;cylinder.bottom_radius = .13;cylinder.height = .22
-			wheel.get_meta("visual").mesh = cylinder;wheel.get_meta("visual").rotation.z = PI/2
-	for x in [-.34,.34]:game.box(base,Vector3(x,.23,-spec.size[1]/2+.035),Vector3(.16,.09,.05),game.material(Color("e9ead3")))
-	for x in [-.43,.43]:
+		_solid(deck,Vector3(0,y,-size.y/2+.035),Vector3(size.x,.07,.07))
+	gate = _solid(deck,Vector3(0,.6,size.y/2-.035),Vector3(size.x-.14,1.0,.07))
+
+	var width: float = spec.size[0]
+	var nose: float = spec.size[1]/2
+	var hull = PackedVector3Array()
+	for y in [.07,.21]:
+		for side in [-1,1]:
+			hull.append(Vector3(side*.5,y,-nose))
+			hull.append(Vector3(side*width/2,y,-size.y/2-.2))
+			hull.append(Vector3(side*width/2,y,size.y/2))
+	_convex(base,hull)
+	for side in [-1,1]:
+		for end in [-1,1]:
+			var wheel: MeshInstance3D = base.get_node("Wheel_%d_%d" % [side,end])
+			_solid(base,wheel.position,Vector3(.22,.26,.30))
+			wheels.append(wheel)
 		for tier in range(2):
-			for sign in [-1,1]:
-				var bar = _solid(base,Vector3.ZERO,Vector3(.055,.065,SCISSOR_LENGTH),yellow)
-				scissors.append({"shape":bar,"visual":bar.get_meta("visual"),"x":x+sign*.035,"tier":tier,"sign":sign})
+			for direction in [-1,1]:
+				var bar = _solid(base,Vector3.ZERO,Vector3(.055,.065,SCISSOR_LENGTH))
+				var arm: MeshInstance3D = base.get_node("Arm_%d_%d_%d" % [side,tier,direction])
+				scissors.append({"shape":bar,"visual":arm,"x":side*.43+direction*.035,"tier":tier,"sign":direction})
 	# The walking hull is a wedge; its visible skin is a thin closed plate.
-	# Tuck the front into the deck, and keep the tapered toe above the floor.
 	var points = PackedVector3Array()
 	for x in [-size.x/2,size.x/2]:
 		points.append(Vector3(x,0,size.y/2));points.append(Vector3(x,height,size.y/2));points.append(Vector3(x,0,spec.size[1]/2))
-	var skin = PackedVector3Array()
-	for x in [-size.x/2,size.x/2]:
-		skin.append(Vector3(x,height-.055,size.y/2-.04))
-		skin.append(Vector3(x,height+.01,size.y/2-.04))
-		skin.append(Vector3(x,.018,spec.size[1]/2))
-		skin.append(Vector3(x,.008,spec.size[1]/2))
-	var ramp = _convex(base,points,[0,3,2,0,2,1,4,5,6,4,6,7,1,2,5,2,6,5,0,4,3,3,4,7,0,1,4,1,5,4,3,7,2,2,7,6],steel,skin)
-	ramp.name = "BoardingRamp"
-	var near_z = size.y/2-.04;var far_z = spec.size[1]/2
-	var incline = atan2(height+.01-.018,far_z-near_z)
-	var tread = game.material(Color("8b978e"),.2)
-	for x in [-size.x/2+.035,size.x/2-.035]:
-		var edge = game.box(base,Vector3(x,(height+.01+.018)/2+.012,(near_z+far_z)/2),Vector3(.035,.02,far_z-near_z-.06),yellow)
-		edge.rotation.x = incline
-	for step in range(1,6):
-		var fraction = float(step)/6
-		var strip = game.box(base,Vector3(0,lerpf(height+.01,.018,fraction)+.012,lerpf(near_z,far_z,fraction)),Vector3(size.x-.15,.012,.035),tread)
-		strip.rotation.x = incline
+	_convex(base,points)
 	# The chassis carries this control when the platform is away from parking.
-	_solid(base,Vector3(.69,.49,1.05),Vector3(.10,.80,.12),yellow)
+	_solid(base,Vector3(.69,.49,1.05),Vector3(.10,.80,.12))
 	call_button = preload("res://scripts/equipment_button.gd").make(game,base,Vector3(.78,.87,1.05),"CALL ↓",PI/2)
-	# One deliberately large red physical control. The hover text is simply Operate.
-	game.box(deck,Vector3(0,.90,-size.y/2+.12),Vector3(.46,.34,.08),steel)
-	operate_button = game.box(deck,Vector3(0,.94,-size.y/2+.18),Vector3(.28,.28,.09),game.material(Color("bd3e32"),.25))
-	var cap = CylinderMesh.new();cap.top_radius = .15;cap.bottom_radius = .15;cap.height = .09
-	operate_button.mesh = cap;operate_button.rotation.x = PI/2
-	operate_button.set_meta("control_bank",deck)
 	drive_controls = preload("res://scripts/platform_drive_controls.gd").new();add_child(drive_controls);drive_controls.setup(self)
-	_make_parking_mark(yellow)
+	_make_parking_mark(game.material(Color("e8b46b"),.3))
 	_pose()
 
-func _solid(parent: CollisionObject3D, at: Vector3, size: Vector3, material: Material) -> CollisionShape3D:
-	var visual = game.box(parent,at,size,material)
-	var col = CollisionShape3D.new();col.position = at;var shape = BoxShape3D.new();shape.size = size;col.shape = shape
-	parent.add_child(col);col.set_meta("visual",visual);return col
+func _solid(parent: CollisionObject3D, at: Vector3, size: Vector3) -> CollisionShape3D:
+	var col = CollisionShape3D.new()
+	col.position = at
+	col.shape = BoxShape3D.new()
+	col.shape.size = size
+	parent.add_child(col)
+	return col
 
-func _convex(parent: CollisionObject3D, points: PackedVector3Array, indices: Array, material: Material, visual_points: PackedVector3Array = PackedVector3Array()) -> MeshInstance3D:
-	var collision = CollisionShape3D.new();var shape = ConvexPolygonShape3D.new();shape.points = points;collision.shape = shape;parent.add_child(collision)
-	var surface = SurfaceTool.new();surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var vertices = points if visual_points.is_empty() else visual_points
-	for i in indices:surface.add_vertex(vertices[i])
-	surface.generate_normals();var visual = MeshInstance3D.new();visual.mesh = surface.commit();visual.material_override = material;parent.add_child(visual)
-	return visual
-
-func _prism(parent: CollisionObject3D, outline: Array, low: float, high: float, material: Material) -> void:
-	var points = PackedVector3Array();var indices: Array = [];var count = outline.size()
-	for y in [low,high]:
-		for p in outline:points.append(Vector3(p.x,y,p.y))
-	for i in range(1,count-1):indices.append_array([0,i,i+1,count,count+i+1,count+i])
-	for i in count:
-		var next = (i+1)%count;indices.append_array([i,count+i,next,next,count+i,count+next])
-	_convex(parent,points,indices,material)
+func _convex(parent: CollisionObject3D, points: PackedVector3Array) -> void:
+	var collision = CollisionShape3D.new()
+	var shape = ConvexPolygonShape3D.new()
+	shape.points = points
+	collision.shape = shape
+	parent.add_child(collision)
 
 func _make_parking_mark(material: Material) -> void:
 	var mark = Node3D.new();mark.name = "PlatformParking";add_child(mark);mark.top_level = true;mark.global_position = position
@@ -198,7 +188,10 @@ func drive(input: Vector2, delta: float) -> void:
 	for body in passengers():Sweep.collect_shapes(body,from.affine_inverse(),shapes)
 	var hit = Nudge.move(self,shapes,destination,without_passengers(hardware()))
 	blocked_reason = hit.get("error","")
-	if hit.is_empty():global_transform = destination
+	if hit.is_empty():
+		global_transform = destination
+		for wheel in wheels:
+			wheel.rotate_x(-(speed+turn_speed*wheel.position.x)*dt/TIRE_RADIUS)
 	else:speed = 0;turn_speed = 0;moving = false
 	_pose()
 
@@ -251,7 +244,7 @@ func _height_error(next: float) -> String:
 
 func _pose() -> void:
 	deck.position.y = height
-	gate.disabled = not moving and not drive_controls.is_open and is_equal_approx(height,spec.heights[0]);gate.get_meta("visual").visible = not gate.disabled
+	gate.disabled = not moving and not drive_controls.is_open and is_equal_approx(height,spec.heights[0]);rear_gate.visible = not gate.disabled
 	for entry in scissors:
 		var pose = _scissor_pose(entry,height);entry.shape.transform = pose;entry.visual.transform = pose
 	base.force_update_transform();PhysicsServer3D.body_set_state(base.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,base.global_transform)

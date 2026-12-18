@@ -21,6 +21,20 @@ func _run() -> void:
 			"Finding identifies world geometry, node paths and source triangle")
 
 	_reset()
+	a = _box("LeftBatch",Vector3.ONE,Vector3.ZERO)
+	b = _box("RightBatch",Vector3.ONE,Vector3.ZERO)
+	for node in [a,b]:
+		var surface = SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var axis = Vector3.LEFT if node == a else Vector3.RIGHT
+		for distance in [8,6,0]:
+			surface.append_from(node.mesh,0,Transform3D(Basis.IDENTITY,axis*distance))
+		node.mesh = surface.commit()
+	found = Audit.inspect([a,b])
+	expect(found.size() == 1 and is_equal_approx(found[0].total_overlap_area,6.0),
+		"All six shared faces in the final group of both meshes survive bounds filtering")
+
+	_reset()
 	a = _box("NearA", Vector3.ONE, Vector3.ZERO)
 	b = _box("NearB", Vector3.ONE, Vector3(0.6, 0.2, 0.0001))
 	found = Audit.inspect([a, b])

@@ -38,36 +38,66 @@ static func inspect(meshes: Array[MeshInstance3D], plane_tolerance: float = 0.00
 			var evidence: Dictionary = {}
 			var total_area := 0.0
 			var pair_count := 0
-			for ta in a.triangles:
-				for tb in b.triangles:
-					if ta.normal.dot(tb.normal) < 0.9999 or not _bounds_overlap(ta, tb, plane_tolerance):
-						continue
-					var depth := _plane_separation(ta, tb)
-					if depth > plane_tolerance:
-						continue
-					var intersection := _intersection(ta.vertices, tb.vertices, ta.normal)
-					var area: float = intersection.area
-					if area <= min_overlap_area:
-						continue
-					if _occluded(intersection.polygon, ta, tb, a.instance, b.instance, occluders, plane_tolerance):
-						continue
-					pair_count += 1
-					total_area += area
-					if evidence.is_empty() or area > evidence.overlap_area:
-						evidence = {
-							"path_a": a.path, "path_b": b.path,
-							"position_a": a.position, "position_b": b.position,
-							"normal_a": ta.normal, "normal_b": tb.normal,
-							"surface_a": ta.surface, "surface_b": tb.surface,
-							"triangle_a": ta.triangle, "triangle_b": tb.triangle,
-							"vertices_a": ta.vertices, "vertices_b": tb.vertices,
-							"overlap_area": area, "depth_separation": depth,
-						}
+			for group in a.groups:
+				if not _bounds_overlap(group,b,plane_tolerance):
+					continue
+				var nearby = _nearby_triangles(group,b,plane_tolerance)
+				for ta in group.triangles:
+					for tb in nearby:
+						if ta.normal.dot(tb.normal) < 0.9999 or not _bounds_overlap(ta, tb, plane_tolerance):
+							continue
+						var depth := _plane_separation(ta, tb)
+						if depth > plane_tolerance:
+							continue
+						var intersection := _intersection(ta.vertices, tb.vertices, ta.normal)
+						var area: float = intersection.area
+						if area <= min_overlap_area:
+							continue
+						if _occluded(intersection.polygon, ta, tb, a.instance, b.instance, occluders, plane_tolerance):
+							continue
+						pair_count += 1
+						total_area += area
+						if evidence.is_empty() or area > evidence.overlap_area:
+							evidence = {
+								"path_a": a.path, "path_b": b.path,
+								"position_a": a.position, "position_b": b.position,
+								"normal_a": ta.normal, "normal_b": tb.normal,
+								"surface_a": ta.surface, "surface_b": tb.surface,
+								"triangle_a": ta.triangle, "triangle_b": tb.triangle,
+								"vertices_a": ta.vertices, "vertices_b": tb.vertices,
+								"overlap_area": area, "depth_separation": depth,
+							}
 			if not evidence.is_empty():
 				evidence["total_overlap_area"] = total_area
 				evidence["triangle_pair_count"] = pair_count
 				findings.append(evidence)
 	return findings
+
+# Authored meshes concatenate small fittings into large surfaces. Keep adjacent
+# triangles together and reject only whole groups outside the other bounds.
+static func _groups(triangles: Array[Dictionary]) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	const BATCH = 24
+	for i in range(0,triangles.size(),BATCH):
+		var batch = triangles.slice(i,i+BATCH)
+		var lower: Vector3 = batch[0].lower
+		var upper: Vector3 = batch[0].upper
+		for triangle in batch:
+			lower = lower.min(triangle.lower)
+			upper = upper.max(triangle.upper)
+		result.append({"triangles":batch,"lower":lower,"upper":upper})
+	return result
+
+static func _nearby_triangles(group: Dictionary, other: Dictionary, tolerance: float) -> Array:
+	if other.groups.size() == 1:
+		return other.triangles
+	var result = []
+	for candidate in other.groups:
+		if _bounds_overlap(group,candidate,tolerance):
+			for triangle in candidate.triangles:
+				if _bounds_overlap(group,triangle,tolerance):
+					result.append(triangle)
+	return result
 
 static func _extract(instance: MeshInstance3D) -> Dictionary:
 	# Reading global_transform outside a scene tree emits an engine error.
@@ -106,7 +136,7 @@ static func _extract(instance: MeshInstance3D) -> Dictionary:
 				"surface": surface, "triangle": start / step,
 				"lower": bounds.lower, "upper": bounds.upper})
 	return {"instance": instance, "pose": pose, "path": str(instance.get_path()) if instance.is_inside_tree() else str(instance.name),
-		"position": pose.origin, "triangles": triangles, "lower": lower, "upper": upper}
+		"position": pose.origin, "triangles": triangles, "groups": _groups(triangles), "lower": lower, "upper": upper}
 
 static func _visible(instance: MeshInstance3D) -> bool:
 	if instance.is_inside_tree():
