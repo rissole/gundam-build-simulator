@@ -141,7 +141,7 @@ func handle(event: InputEvent) -> void:
 		else:game.player_controller.look(event.relative)
 	if event is InputEventMouseButton and event.pressed and not dragging():
 		# macOS reports Control + left click as right + Control while crouching.
-		var control_click = OS.has_feature("macos") and event.button_index == MOUSE_BUTTON_RIGHT and event.ctrl_pressed
+		var control_click = (OS.has_feature("macos") or OS.has_feature("web_macos")) and event.button_index == MOUSE_BUTTON_RIGHT and event.ctrl_pressed
 		if event.button_index == MOUSE_BUTTON_LEFT or control_click:
 			if event.double_click:game._update_target()
 			if game.target.get("input","")=="drag":_begin_drag(event)

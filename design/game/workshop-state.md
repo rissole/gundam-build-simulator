@@ -44,8 +44,9 @@ player response pending. Newest first; full narratives in the
 
 ## Next
 
-A holistic review on 2026-12-18 chose cleanup, FPS (including a planned in-browser web build
-for playtests) and architecture refactors as the next work.
+A holistic review on 2026-12-18 chose cleanup, FPS and architecture refactors as the next work.
+Playtests can run from the [web build](../../game/workshop/README.md#web-build), published by
+the manual "Deploy web build" action.
 
 1. The user playtests the robot workshop with the [playtest checklist](robot-workshop-playtest-checklist.md), from the foot build
    in the hangar onward; record results there. Start with the "Open now" index.

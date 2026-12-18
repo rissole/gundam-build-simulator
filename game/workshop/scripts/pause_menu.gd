@@ -141,7 +141,10 @@ func refresh_session_status() -> void:
 	else:
 		restart_button.text = "New workshop" if fresh else "Restart build"
 	save_button.visible = saving
-	save_quit_button.visible = saving
+	# A browser tab cannot quit; leaving is closing the tab.
+	var web: bool = OS.has_feature("web")
+	save_quit_button.visible = saving and not web
+	quit_button.visible = not web
 	quit_button.text = ("Confirm quit" if confirm_quit else "Quit without saving") if saving else "Quit"
 	resume_button.text = "Resume    →" if entered else "Start building    →"
 	if confirm_restart or confirm_quit:
@@ -150,7 +153,7 @@ func refresh_session_status() -> void:
 	if saving and not fresh:
 		status = "Robot workshop · stage launch: "+("unsaved changes since the stage started or your last save." if game.save.unsaved() else "no build changes since the stage started or your last save.")+" Save overwrites your saved workshop; closing the window saves only if you changed the build. Restart begins again from this stage."
 	elif saving:
-		status = "Robot workshop · "+("unsaved changes since your last save." if game.save.unsaved() else "no build changes since your last save.")+" Closing the window saves."
+		status = "Robot workshop · "+("unsaved changes since your last save." if game.save.unsaved() else "no build changes since your last save.")+(" Closing the tab does not save." if OS.has_feature("web") else " Closing the window saves.")
 	var notice: String = game.Save.notice if saving else ""
 	var lines: Array = [status]
 	for line in [save_message,notice,game.stage_notice]:

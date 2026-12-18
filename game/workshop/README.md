@@ -128,6 +128,18 @@ also open [project.godot](project.godot) in Godot 4.7.2.
 
 The launcher uses the task-local Godot installation at `$HOME/.cache/gundam-tools/Godot-4.7.2/Godot.app/Contents/MacOS/Godot`. It also accepts `GODOT_BIN` and can find a `godot` command or `/Applications/Godot.app`. The official macOS download was checked against its published SHA-512 manifest before installation. Before each game launch, it refreshes the script-class cache and incrementally imports changed assets, including after a pull. Editor and explicit import commands run directly. To refresh manually, run `./play.command --headless --editor --import --quit`.
 
+## Web build
+
+The browser build is published at https://rissole.github.io/gundam-build-simulator/.
+It updates only when you run **Actions → Deploy web build → Run workflow** (or
+`gh workflow run deploy-web.yml`), which exports the branch you pick in a few minutes.
+To try an export locally first, run `game/workshop/tools/export_web.sh` and serve
+`builds/web` with `python3 -m http.server -d builds/web 8060`.
+
+The browser uses the Compatibility renderer (no SSR, volumetric fog, glow or SSAO). It runs
+single-threaded and saves to browser storage. Closing the tab does not save, and the pause
+menu has no Quit. Ctrl+W closes the tab. [Playtest notes](../../design/game/robot-workshop-playtest-checklist.md#web-build--2026-12-18).
+
 ## Stages
 
 `./play.command -- --stage=<stage>`, or choosing a stage in the stage picker

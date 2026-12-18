@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Web build — 2026-12-18](#web-build--2026-12-18): 6 open
 - [Parts hall and workbenches — 2026-12-18](#parts-hall-and-workbenches--2026-12-18): 5 open
 - [Stage picker — 2026-12-18](#stage-picker--2026-12-18): 1 open
 - [Crane streamlining — 2026-10-31](#crane-streamlining--2026-10-31): 0 open
@@ -33,6 +34,26 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Stages](#stages): 0 open
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
+
+## Web build — 2026-12-18
+
+Play from https://rissole.github.io/gundam-build-simulator/ (published by the manual
+"Deploy web build" action). The browser uses the Compatibility renderer, so it looks flatter
+than desktop: no SSR, volumetric fog, glow or SSAO.
+
+Automated, headless Chrome on an M2 (not player approval):
+- It loads to the stage picker in about 15 s from a local server. The pack is 37 MB and the engine 38 MB.
+- 60 FPS (the cap) on the picker and in the hangar at the start.
+- Starting captures the mouse; Esc pauses and releases it.
+- Save survives a page reload ("Continue your workshop").
+- Arrows and symbols render, from a web-only DejaVu Sans Mono fallback.
+
+- [ ] First load time from GitHub Pages, and whether the wait feels acceptable
+- [ ] FPS in a late stage (robot in the gantry), on your usual browser
+- [ ] Esc in real (not headless) Chrome and Safari: pauses, and a click resumes look
+- [ ] Ctrl (crouch / lower) feels safe: Ctrl+W closes the tab
+- [ ] Save, close the tab, reopen: Continue your workshop restores it (closing alone does not save)
+- [ ] Anything that looks wrong only in the browser (missing icons, text, lights)
 
 ## Parts hall and workbenches — 2026-12-18
 

@@ -1,0 +1,74 @@
+# Exports the workshop for the browser and publishes it to GitHub Pages.
+# Manual only: Actions → Deploy web build → Run workflow (or `gh workflow run deploy-web.yml`).
+name: Deploy web build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: 4.7.2
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      # models/ is over 1 GB; the game needs only its own folder.
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: game/workshop
+
+      - name: Cache Godot and web templates
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-web
+
+      - name: Download Godot and web templates
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          mkdir -p ~/godot/templates
+          curl -fsSL -o /tmp/godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          curl -fsSL -o /tmp/templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q -j /tmp/templates.tpz 'templates/web_*' 'templates/version.txt' -d ~/godot/templates
+
+      - name: Install web templates
+        run: |
+          dest=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p "$dest"
+          cp ~/godot/templates/* "$dest/"
+
+      - name: Import and export
+        run: |
+          mkdir -p builds/web
+          ~/godot/godot --headless --path game/workshop --editor --import
+          ~/godot/godot --headless --path game/workshop --export-release Web "$PWD/builds/web/index.html"
+          touch builds/web/.nojekyll
+          ls -lh builds/web
+          test -s builds/web/index.pck && test -s builds/web/index.wasm
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: builds/web
+
+  deploy:
+    needs: export
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

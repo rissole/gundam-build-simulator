@@ -123,13 +123,24 @@ func _init() -> void:
 func _update_render_scale() -> void:
 	# Keep HUD/text at native resolution, but render the world at logical pixels.
 	# Re-evaluate when moving between Retina and standard-density Mac displays.
-	if not OS.has_feature("macos") or DisplayServer.get_name() == "headless":
+	# The web build gets the same treatment on high-density browser displays.
+	if not (OS.has_feature("macos") or OS.has_feature("web")) or DisplayServer.get_name() == "headless":
 		return
 	var window := get_window()
 	var display_scale := DisplayServer.screen_get_scale(window.current_screen)
 	window.scaling_3d_scale = 1.0 / maxf(display_scale, 1.0)
 
+## Browsers offer no system font fallback, so the default font's missing arrows
+## and symbols (↑ → ✓ ↻ ⚠ ▸) would render as boxes. Desktop keeps its system fonts.
+func _add_web_glyph_fallback() -> void:
+	if not OS.has_feature("web"):return
+	var base: Font = ThemeDB.fallback_font
+	var fallbacks: Array[Font] = base.fallbacks
+	fallbacks.append(load("res://assets/fonts/DejaVuSansMono.woff2"))
+	base.fallbacks = fallbacks
+
 func _ready() -> void:
+	_add_web_glyph_fallback()
 	_update_render_scale()
 	get_window().dpi_changed.connect(_update_render_scale)
 	_load_content()
