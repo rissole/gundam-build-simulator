@@ -1,6 +1,10 @@
 extends CraneParticipant
 ## Seat -> retain -> release. Physical ownership and filled slots are authoritative;
 ## its only save state is which joint and digit restraints the player released.
+## Prerequisites on other machines are data: `requires` lists owner:milestone
+## pairs; `clear_zones` lists zones that must be free, each a zone id or
+## {zone, error} with its own refusal; `claims` lists {zone, while} that this
+## receiver holds while "active" (seated) or "unsecured" (seated, not secured).
 var released_operations: Dictionary = {}
 var operation_nodes: Dictionary = {}
 var captive_nodes: Dictionary = {}
@@ -135,10 +139,19 @@ func apply(data: Dictionary) -> void:
 func _sync() -> void:
 	active=game.model.assemblies[spec.owner].slots[spec.slot]==spec.uid
 	for sid in captive_nodes:captive_nodes[sid].visible=active and not _has([sid])
+	_sync_claims()
+
+## Hold each claimed zone while its condition lasts; release it otherwise.
+func _sync_claims() -> void:
+	for claim in spec.get("claims",[]):
+		var holding: bool=active and (claim.get("while","active")=="active" or not secured())
+		if holding:game.zones.claim(claim.zone,equipment_id)
+		else:game.zones.release(claim.zone,equipment_id)
 
 func _title() -> String:return spec.get("title",spec.uid.replace("_"," "))
 
 func rig_changed() -> void:
+	_sync_claims()
 	if not spec.has("rig_zone"):return
 	var crane=_crane()
 	if crane.task==spec.crane_task and crane.endpoints.values().any(func(end):return end.state!="stowed"):
@@ -169,8 +182,11 @@ func receiving_error(_uid: String = "", _destination: String = "") -> String:
 	for requirement in spec.get("requires",[]):
 		if not game.model.milestone(requirement.get_slice(":",0),requirement.get_slice(":",1)):
 			return "Complete "+requirement.replace(":"," · ").replace("_"," ")+" before delivery."
-	for zone in spec.get("clear_zones",[]):
-		if not game.zones.holder(zone).is_empty():return "Stow every magnetic connector at "+zone.trim_suffix("_rig").replace("_"," ")+" before delivery."
+	for entry in spec.get("clear_zones",[]):
+		var zone: String=entry if entry is String else entry.zone
+		if game.zones.holder(zone).is_empty():continue
+		if entry is Dictionary and entry.has("error"):return entry.error
+		return "Stow every magnetic connector at "+zone.trim_suffix("_rig").replace("_"," ")+" before delivery."
 	return ""
 
 func load_pose() -> Transform3D:

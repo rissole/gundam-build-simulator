@@ -107,7 +107,8 @@ def contract():
                     wing_roots=[[5,24],[21,24]], wing_length=8, wing_width=1.2,
                     rear_roots=[[10.1,27.95],[15.9,27.95]], rear_leaf=1.45,
                     duration=6.0),
-        zones=["limb_station"], elevators={}, groups={}, solids=[], signs=[],
+        # chest_rear_work: the chest's rear dock, shared by the core and backpack.
+        zones=["limb_station","chest_rear_work"], elevators={}, groups={}, solids=[], signs=[],
     )
     for side, x, z in [("left",1.9,24.05),("right",19.6,31.0)]:
         data["elevators"][side] = dict(

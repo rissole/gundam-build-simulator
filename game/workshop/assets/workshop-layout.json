@@ -6273,6 +6273,7 @@
     },
     "zones": [
       "limb_station",
+      "chest_rear_work",
       "head_baseplate_rig",
       "head_left_rig",
       "head_right_rig",

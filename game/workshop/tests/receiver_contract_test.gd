@@ -11,12 +11,17 @@ func run() -> void:
 	game.runtime=AssemblyRuntime.new(game.model,{})
 	for id in ["frame","payload"]:
 		var body=Node3D.new();game.add_child(body);game.runtime.register_node(id,body)
-	game.zones=preload("res://scripts/zone_register.gd").new(["prior_rig"])
+	game.zones=preload("res://scripts/zone_register.gd").new(["prior_rig","rear_work","seat_work","open_work"])
 	var crane=preload("res://scripts/service_crane.gd").new();game.add_child(crane);crane.equipment_id="service_crane";crane.game=game;crane.task="payload";crane.support="rig"
 	crane.END_IDS=["a","b"];crane.endpoints={"a":{"state":"attached","point":"a"},"b":{"state":"attached","point":"b"}}
 	crane.station="receiver";crane.raised=false;game.equipment.register(crane)
 	var receiver=preload("res://scripts/staged_receiver.gd").new();game.add_child(receiver)
-	receiver.setup(game,"receiver",{"owner":"frame","uid":"payload","slot":"seat","crane_task":"payload","retention_slots":["bolt"],"closure_slots":["cover"],"clear_zones":["prior_rig"],"seat":{"position":[0,1,0]}})
+	receiver.setup(game,"receiver",{"owner":"frame","uid":"payload","slot":"seat","crane_task":"payload","retention_slots":["bolt"],"closure_slots":["cover"],"clear_zones":["prior_rig",{"zone":"rear_work","error":"Finish the rear work first."}],"claims":[{"zone":"seat_work","while":"active"},{"zone":"open_work","while":"unsecured"}],"seat":{"position":[0,1,0]}})
+	expect(game.zones.holder("seat_work").is_empty() and game.zones.holder("open_work").is_empty(),"an idle receiver claims nothing")
+	game.zones.claim("rear_work","previous")
+	expect(receiver.receiving_error()=="Finish the rear work first.","an authored clear zone keeps its own refusal")
+	game.zones.release("rear_work","previous")
+	expect(receiver.receiving_error().is_empty(),"cleared zones and met requirements accept delivery")
 	expect(receiver.gantry_occupant("upper").is_empty() and receiver.gantry_occupant("lower").is_empty(),"a fixed receiver does not reserve a gantry front")
 	game.zones.claim("prior_rig","previous")
 	var initial=snapshot(game.model)
@@ -26,12 +31,14 @@ func run() -> void:
 	expect(game.model.transfer_supported_assembly("payload","rack","rig").is_empty() and receiver.accept().is_empty(),"supported payload seats through production receiver")
 	expect(game.runtime.node("payload").get_parent()==game.runtime.node("frame") and game.runtime.node("payload").position==Vector3(0,1,0),"receiver projects actual mounting transform")
 	expect(receiver.state=="seated" and not receiver.rig_error("detach","").is_empty(),"seating alone cannot release rigging")
+	expect(game.zones.holder("seat_work")=="receiver" and game.zones.holder("open_work")=="receiver","a seated receiver claims its active and unsecured zones")
 	expect(receiver.placement_error("frame","bolt").is_empty(),"full rig permits retention")
 	crane.endpoints.b.state="stowed"
 	expect(not receiver.placement_error("frame","bolt").is_empty() and not receiver.departure_error().is_empty(),"partial rig cannot fasten or depart unsupported")
 	crane.endpoints.b.state="attached"
 	game.model.stock_pocket("bolt")
 	expect(game.model.install("frame","bolt","bolt").ok and receiver.retained(),"real fastener establishes retention")
+	expect(game.zones.holder("seat_work")=="receiver" and game.zones.holder("open_work").is_empty(),"securing releases only the unsecured claim")
 	expect(receiver.rig_error("detach","").is_empty() and not receiver.placement_error("frame","cover").is_empty(),"retention permits release but closures wait for crane detachment")
 	for end in crane.endpoints.values():end.state="stowed"
 	expect(receiver.state=="released" and receiver.departure_error().is_empty() and receiver.placement_error("frame","cover").is_empty(),"retained detached load permits departure and closure")
