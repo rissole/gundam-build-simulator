@@ -1,6 +1,6 @@
 # Workshop: current state
 
-Updated 2026-12-18. Read this before continuing workshop development. Keep it short:
+Updated 2026-12-19. Read this before continuing workshop development. Keep it short:
 current state, active rules and open decisions. Record player findings in the
 [playtest checklist](robot-workshop-playtest-checklist.md) (its "Open now" index lists what is unresolved). When a
 piece of work finishes, move its narrative and evidence into [history/](history/) and
@@ -15,6 +15,7 @@ Status: **accepted** = the user said so; **checked** = routine suites only; **aw
 player response pending. Newest first; full narratives in the
 [2026-12-18 archive](history/workshop-state-20261218.md).
 
+- **Receiver and layout cleanup (2026-12-19):** core guide, backpack hinge and shoulders take prerequisites and occupancy as data on the shared `CraneReceiver` and `game.zones`, with no pairwise machine checks. Their guided insertion, hinge/strut and weight-transfer mechanisms stay machine code: the staged receiver's seat → retain → release sequence can't express them without a generic motion/condition framework. The single-task crane copy and top-level `rail` are gone, and the unused `crane.runway` too; checked.
 - **Mobile platform model (2026-12-18)** — player approved the [concepts](mobile-platform/README.md). The [Blender assembly](../../models/mobile-platform/README.md) is in game with rolling wheels, a moving basket and a tubular gate. Cart and surface checks passed. In-game appearance awaits player review.
 - **Too much text (2026-12-18):** player finding; rule in AGENTS.md ("Player-facing text") with a smoke-test guard. World signs, toasts, the name leak, HUD prompts, the step panel footer, refusals and menus are cut. Errors always show text, and a held machine toasts its reason. Manual goals, bodies and notes are shortened. Checked, **awaiting playtest** ([checklist](robot-workshop-playtest-checklist.md#too-much-text--2026-12-18)).
 - **Parts hall and workbenches (2026-12-18):** built:
@@ -144,9 +145,6 @@ the manual "Deploy web build" action.
   [Saves and checkpoints](robot-workshop-plan.md#saves-and-checkpoints).
 - The chest's 60° bare-frame service tilt. It only matters once chest preparation
   is built; the prepared chest stays upright.
-- Obsolete top-level layout keys (the single-task `crane` fields and `rail` values
-  that predate the crane task list).
-- Migrating the core, backpack and shoulder receivers onto the generic staged receiver.
 - The arm's lower 1.13 m pre-seat approach, which clears a fixed front drive clevis.
   The user was offered this or later bracket installation. The lower approach is
   the current implementation choice, not an explicit user approval.

@@ -163,7 +163,7 @@ func action_error(action: String) -> String:
 	if action not in ["advance","return"]:return "Unknown core guide command."
 	if connected or bolts.any(func(value):return value):return "Isolate the core and release its four bolts first."
 	var crane=_crane()
-	if crane.uid!=spec.uid or crane.task!="core" or crane.station!="receiver" or crane.raised or not crane.motion.is_empty():return "Lower the matching crane at the rear guide before operating insertion."
+	if crane.uid!=spec.uid or crane.task!=_crane_task() or crane.station!="receiver" or crane.raised or not crane.motion.is_empty():return "Lower the matching crane at the rear guide before operating insertion."
 	if not has_point(spec.aft_point):return "Keep the aft magnetic connector attached during guided movement."
 	if action=="advance":
 		if is_equal_approx(travel,spec.travel):return "The core is seated."
@@ -256,7 +256,7 @@ func refresh_rig() -> void:
 	var crane=_crane()
 	bridge.visible=crane!=null and crane.uid==spec.uid
 	if not bridge.visible:return
-	var amount=rig if active and crane.task=="core" else 0.0
+	var amount=rig if active and crane.task==_crane_task() else 0.0
 	crane.rig_bar.mesh.size=AssemblyRuntime.vec(spec.rig.full_size).lerp(AssemblyRuntime.vec(spec.rig.aft_size),amount)
 	var end_id=""
 	for id in crane.endpoints:
@@ -321,7 +321,7 @@ func validate(data: Variant,candidate: AssemblyModel=null,world: Dictionary={}) 
 		if not model.milestone("pelvis","chest_secured"):return ["Guided core requires secured chest support."]
 		if world.has("equipment"):
 			var crane: Dictionary=world.equipment.service_crane
-			if crane.task=="core" and crane.station=="receiver" and not crane.raised and crane.motion.is_empty():
+			if crane.task==_crane_task() and crane.station=="receiver" and not crane.raised and crane.motion.is_empty():
 				var errors=validate_crane(crane,model,data)
 				if not errors.is_empty():return errors
 			elif not is_equal_approx(data.travel,spec.travel) or not retained(data):return ["Unsecured guide operation lost its crane."]

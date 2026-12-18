@@ -343,7 +343,7 @@ func _pose() -> void:
 			var d=path[i+1]-path[i]
 			line.global_transform=Transform3D(Basis(Quaternion(Vector3.UP,d.normalized())),(path[i+1]+path[i])/2);line.scale=Vector3(1,maxf(.001,d.length()),1)
 	body.force_update_transform();PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
-	if _crane()!=null and _crane().task=="backpack":_crane()._refresh()
+	if _crane()!=null and _crane().task==_crane_task():_crane()._refresh()
 
 func placement_error(owner: String,sid: String) -> String:
 	if owner!=spec.owner or not sid.begins_with("backpack/"):return ""
