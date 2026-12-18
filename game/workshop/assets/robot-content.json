@@ -3455,6 +3455,24 @@
       "support": "core_guide",
       "travel": 2.2,
       "capture": 0.85,
+      "requires": [
+        {
+          "milestone": "pelvis:chest_secured",
+          "error": "Retain the chest on the gantry with both waist lock pins in before core delivery."
+        }
+      ],
+      "clear_zones": [
+        {
+          "zone": "chest_rear_work",
+          "error": "Initial core insertion and local correction require the backpack removed; the later full maintenance-guide workflow is not fitted."
+        }
+      ],
+      "claims": [
+        {
+          "zone": "chest_rear_work",
+          "while": "unsecured"
+        }
+      ],
       "panel": [
         1.9,
         -0.3,
@@ -3647,6 +3665,12 @@
         {
           "milestone": "pelvis:chest_secured",
           "error": "Retain the chest on the gantry with both waist lock pins in first."
+        }
+      ],
+      "clear_zones": [
+        {
+          "zone": "chest_rear_work",
+          "error": "Finish core retention and connection before covering its rear work area."
         }
       ],
       "claims": [

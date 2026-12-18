@@ -171,9 +171,11 @@ def extend(trial, chest, layout, kinds, diagram):
     trial["robot"]["security_slots"]["backpack"]=["backpack"]+hinge+struts
     trial["robot"]["controlled_mount_slots"].append("chest.backpack")
     trial["robot"]["playable_slots"]["chest"]=list(slots)
-    # The seated backpack covers the chest's rear work area.
+    # The seated backpack covers the chest's rear work area, which an unsecured
+    # core keeps open (author_core.py).
     trial["equipment"]["backpack_hinge"]=dict(uid="backpack",owner="chest",slot="backpack",seat=[0,2.8,1.2],
         requires=[dict(milestone="pelvis:chest_secured",error="Retain the chest on the gantry with both waist lock pins in first.")],
+        clear_zones=[dict(zone="chest_rear_work",error="Finish core retention and connection before covering its rear work area.")],
         claims=[dict(zone="chest_rear_work",**{"while":"active"})],
         hinge_slots=hinge,strut_slots=struts,service_slots=services,
         strut_b=[[-1.08,.75,1.15],[1.08,.75,1.15]],strut_a=[[-1.08,2.15,1.27],[1.08,2.15,1.27]],

@@ -1,4 +1,4 @@
-extends CraneParticipant
+extends CraneReceiver
 ## Complementary crane/guide support: no unowned or remotely fastened core.
 const Codec=preload("res://scripts/pose_codec.gd")
 const Sweep=preload("res://scripts/motion_sweep.gd")
@@ -36,6 +36,7 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 		game.box(bridge,AssemblyRuntime.vec(piece.at),AssemblyRuntime.vec(piece.size),game.material(Color("e8b46b")))
 		var shape=BoxShape3D.new();shape.size=AssemblyRuntime.vec(piece.size)
 		bridge_shapes.append({"shape":shape,"transform":Transform3D(Basis.IDENTITY,AssemblyRuntime.vec(piece.at))})
+	_watch_claims()
 	_pose()
 
 func _record(model: AssemblyModel=null) -> Dictionary:return (game.model if model==null else model).assemblies[spec.uid]
@@ -49,11 +50,7 @@ func has_point(point: String, state: Dictionary={}) -> bool:
 	return state.endpoints.values().any(func(end):return end.state=="attached" and end.point==point)
 func retained(state: Dictionary={},_model: AssemblyModel=null) -> bool:return (bolts if state.is_empty() else state.bolts).all(func(value):return value)
 func secured(state: Dictionary={},_model: AssemblyModel=null) -> bool:return retained(state) and (connected if state.is_empty() else state.connected)
-func receiving_error(_uid: String="core", _destination: String="") -> String:
-	var supports=game.equipment.get_equipment("module_supports")
-	if not supports.support_secured("chest"):return "Retain the chest on the gantry with both waist lock pins in before core delivery."
-	var pack=game.equipment.get_equipment("backpack_hinge")
-	if pack!=null and pack.active:return "Initial core insertion and local correction require the backpack removed; the later full maintenance-guide workflow is not fitted."
+func _local_receiving_error() -> String:
 	return "" if not moving else "Stop the guide before moving the crane."
 func accept() -> String:
 	var error=receiving_error()
@@ -66,7 +63,9 @@ func departure_error() -> String:
 	if is_equal_approx(travel,spec.travel) and retained() and _crane().attached_count()==0:return ""
 	return "Use Back at the core guide to return to the rear approach with both magnetic connectors, or retain and connect the seated core and stow the aft magnetic connector."
 func depart() -> void:
-	if is_zero_approx(travel):active=false
+	if is_zero_approx(travel):
+		active=false
+		_sync_claims()
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary]=[]
@@ -268,6 +267,7 @@ func refresh_rig() -> void:
 	bridge.global_transform=Transform3D(Basis.IDENTITY,crane.end_nodes[forward_end].global_position-AssemblyRuntime.vec(spec.bridge.handle if held else spec.bridge.position))
 
 func _pose() -> void:
+	_sync_claims()
 	if active and _record().parent.is_empty():
 		var body: CollisionObject3D=game.runtime.node(spec.uid);body.global_transform=load_pose();body.force_update_transform()
 		PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)

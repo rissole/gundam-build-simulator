@@ -100,7 +100,12 @@ def extend(trial, chest, layout, diagram):
         objectives=[operate(guide, "secure_bolts"), operate(guide, "connection")] + park())]
     trial["robot"]["playable_slots"]["chest"]=["core"]
     trial["robot"]["controlled_mount_slots"].append("chest.core")
+    # An unsecured core keeps the chest's rear work area open; a seated
+    # backpack covers it (author_backpack.py).
     trial["equipment"]["core_guide"]=dict(owner="chest",uid="core",slot="core",support="core_guide",travel=2.20,capture=.85,
+        requires=[dict(milestone="pelvis:chest_secured",error="Retain the chest on the gantry with both waist lock pins in before core delivery.")],
+        clear_zones=[dict(zone="chest_rear_work",error="Initial core insertion and local correction require the backpack removed; the later full maintenance-guide workflow is not fitted.")],
+        claims=[dict(zone="chest_rear_work",**{"while":"unsecured"})],
         panel=[1.9,-.30,1.80],seat=[0,.65,0],bolts=bolts,connection=[.50,.88,1.16],isolation=[-.50,.88,1.16],
         front_point="core_front",aft_point="core_aft",rig=dict(full_center=[0,1.75,.60],aft_center=[0,1.39,1.35],
             full_size=[.28,.18,1.64],aft_size=[.28,.18,.34],full_anchors=[[0,0,-.65],[0,0,.65]],aft_anchors=[[0,0,-.08],[0,0,0]],

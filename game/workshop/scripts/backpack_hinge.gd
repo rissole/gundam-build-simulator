@@ -55,8 +55,6 @@ func retained(state: Dictionary={},model: AssemblyModel=null) -> bool:
 	return (data.angle==0 and data.locks.all(func(v):return v)) or (data.angle==1 and data.latches.all(func(v):return v))
 func secured(state: Dictionary={},model: AssemblyModel=null) -> bool:return retained(state,model)
 func _local_receiving_error() -> String:
-	var core=game.equipment.get_equipment("core_guide")
-	if core.active and not core.secured():return "Finish core retention and connection before covering its rear work area."
 	return "" if motion.is_empty() else "Finish or stop the backpack operation before moving the crane."
 func accept() -> String:
 	var error=receiving_error()
