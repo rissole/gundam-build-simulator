@@ -43,7 +43,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 
 ## Robot parts kit review — 2026-12-20
 
-The shared parts kit v1 ([look demo](look-demo-plan.md) step 0a) on a temporary
+The shared parts kit v2 ([look demo](look-demo-plan.md) step 0a) on a temporary
 board on the hangar's west wall, south of the orientation stair (behind the
 chest, core and backpack stores). Boards to compare with:
 [style match](../../models/kit/output/board-style-match.jpg),
@@ -53,7 +53,7 @@ has not been seen rendering yet (headless runs can't draw).
 
 - [ ] The board renders with paint, wear and grime (no pink/black error material), in the desktop game and the web build.
 - [ ] Paint, edge wear and bolt wells read like the style sheet under hangar light.
-- [ ] Mechanical pieces (cylinders, eye and clevis, frame member, hoses) read as heavy machined parts. Coordinator's view: not yet; a revision round is proposed.
+- [ ] Mechanical pieces (cylinders, eye and clevis, frame member, hoses) read as heavy machined parts. v2 reworked them after the coordinator found v1 thin and toy-like; v1 boards are kept in `models/kit/output/rounds/`.
 - [ ] Kit approved for reuse on the foot, legs and hip (user decision).
 
 ## Playtest result — 2026-12-19
