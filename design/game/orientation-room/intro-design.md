@@ -1,0 +1,128 @@
+# Orientation intro, builder robot and wreck: design
+
+Status: **design only, 2026-12-19.** Nothing built. Asked for by the user after playing
+the orientation room. Concepts: [intro/](intro/README.md) (Astra). Wreck placement:
+[intro/placement-study.md](intro/placement-study.md) (Astra). Cog build clarity:
+[intro/cog-clarity-options.md](intro/cog-clarity-options.md). Parent plan:
+[orientation-room-plan.md](../orientation-room-plan.md).
+
+## The story (user, 2026-12-19)
+
+You are a human operator in an AI-run mecha-building facility. The facility's builder
+robot builds the mecha by itself; a human steps in only when something goes wrong, so
+you learn the basics in case it gets off track. Building a mecha is far beyond what a
+person could reasonably do by hand, so rest assured it is automated.
+
+Then you open the door to the workshop and the builder robot is lying in pieces at the
+foot of the stair: it fell. You pick up the **backup** robot manual and build it yourself.
+
+The twist makes the rest of the game make sense: the robot can't build it, so you must.
+
+## Sequence
+
+| # | Beat | What the player sees and does |
+| --- | --- | --- |
+| 1 | Spawn | The composed corridor view; the booklet on its lectern glows, **within reach of the spawn** (see constraint below). |
+| 2 | Pick up the orientation manual | The step panel opens on **Welcome**: a picture of the builder robot, one line of story, and three rows: **W A S D**, **Space**, **C**. |
+| 3 | Move, jump, crouch | Each row ticks the first time the player does it. Optional: a low duct to crouch under and a raised threshold to jump, so each has a reason (decision 3). |
+| 4 | Build the drive cog | As now, with the clearer turn-around cues from the cog investigation. |
+| 5 | Fit the drive cog, open the door | As now. |
+| 6 | The door opens | From the doorway and balcony the player sees the builder robot smashed at the foot of the stair, a bent (but continuous) rail above it. |
+| 7 | Down the stair | The wreck is dead scenery: solid, not targetable, no prompt. |
+| 8 | Backup manual | A glass-fronted emergency case with a red frame beside the wreck holds the thick robot manual. It replaces the table at the top of the stair. Picking it up starts the robot manual, as now. |
+
+### Constraint: the movement step needs the manual first
+
+The player has no manual at spawn and must walk to the lectern to get one, so by the time
+the movement rows appear, **W A S D would already be done**. Options:
+
+- **A (recommended):** put the booklet within arm's reach of the spawn (≤ 2.35 m from the
+  eye, facing the player), so picking it up is the very first action and every row
+  ticks afterwards, live. The composed view already has the lectern in the foreground.
+- B: rows tick from what was done before pickup (W A S D shows ticked at once). Cheap,
+  but it teaches nothing.
+- C: show the movement keys before the manual. That is HUD text before any manual
+  exists, against the text rules.
+
+## The builder robot
+
+Two directions from Astra ([A](intro/builder-robot-a.jpg), [B](intro/builder-robot-b.jpg)),
+a manual-page illustration of A, and the wreck in two views. It needs a name for the
+story line. Proposal: a part-number-style name like the rest of the facility, e.g.
+**FAB-1** (decision 2).
+
+In game the robot appears only as (a) the manual figure on the Welcome step and (b) the
+wreck: a static model of its broken parts, no animation, no interaction. No working robot
+is ever shown, which keeps the model cost to one broken asset.
+
+## Wreck placement (Astra study)
+
+[placement-study.md](intro/placement-study.md): it fits only if the **stair moves 1.30 m
+north** (same pitch and landing; runout ends Z 16.56). The wreck is a 4.10 × 3.00 m
+scatter of separate solid pieces centred at (−11.55, 17.70), threaded between the
+structural stock bay and the Z 19 crane column with 0.20 m to spare. All 31 crane routes
+pass, but the closest (the empty fork rider vs a tool head) clears by only 0.17 m after
+the allowance. The backup case goes on the west wall at (−13.65, 1.30, 17.14): visible from
+the stair foot, picked up 1.09 m onto the flat. The balcony rail above is bowed 0.20 m
+outward with a scuff, but stays continuous.
+
+Two story notes:
+- The wreck is about **80° right** of the view straight out of the door, so the player
+  sees it when they turn toward the stair, not in the first frame. Seeing it in the first
+  frame would mean turning the room's axis.
+- It reads as having **tumbled down the stair**, not fallen off the balcony.
+
+## Cog build clarity (investigation)
+
+[cog-clarity-options.md](intro/cog-clarity-options.md). Why it was "always just yellow": the
+amber cue glows at every seat through the part, so the back seats look like front holes;
+aiming at a hidden seat changes nothing in 3D (only the prompt text); green needs a seat
+that is both visible and in reach; and amber means three things. Recommended: when every
+remaining seat faces away, an amber arc arrow circles under the work in the short turning
+direction and the TURN dial gets the control cue; far-side seat ghosts drop to a faint
+steady glow; a refused click rocks the stand ~10°; the panel note is cut. Covers the turn
+back for the power cell too. Decisions in the options doc.
+
+## Player-facing text (drafts for approval)
+
+The user asked for the story to be told, so these are user-requested; still kept to the
+fewest words that tell it. Nothing here goes on a sign or a toast.
+
+| String | Where | Draft |
+| --- | --- | --- |
+| Step title | Welcome step | **Welcome, operator** |
+| Goal (one line) | Welcome step | "FAB-1 builds the mecha. You step in when it can't." |
+| Rows | Welcome step | **Walk** W A S D · **Jump** Space · **Crouch** C (key caps as in the HUD) |
+| Note (optional, one) | Welcome step | "Over 700 steps and 10,000 parts: no job for one person." (see decision 1) |
+| Case prompt | Emergency case | "How to Build a Big Mecha Robot" + E "Pick up" (the user-approved title, unchanged; the case itself says "backup") |
+| Wreck | — | No prompt, no label. |
+
+## Open decisions
+
+1. **The numbers.** The real robot manual has 127 steps and about 420 separately handled
+   parts (the foot model alone lists about 750 pieces). "Over 700 steps, 10,000 pieces"
+   describes a full production mecha, not the one the player builds from the backup
+   manual, and a player who opens the manual will see 127. Options: (a) keep the big
+   numbers as flavour about "a mecha" in general; (b) use the manual's real counts,
+   computed from data so they never go stale ("127 steps, 400+ parts"); (c) no numbers.
+   Recommended: (b) or (c).
+2. **The robot's name** (FAB-1 or another) and direction A or B.
+3. **Movement step:** ticks only (as asked), or also a low duct to crouch under and a
+   threshold to jump, so each key has a reason. Recommended: ticks plus the duct only;
+   a jump obstacle is a chore on every later visit... except the annex is sealed after
+   the orientation, so either is acceptable.
+4. **Booklet within reach of spawn** (constraint option A): recommended.
+5. **Backup case title:** keep "How to Build a Big Mecha Robot" (recommended; approved
+   wording) or rename the prompt to say "backup".
+6. **Stair changes**, if the placement study needs any to fit the wreck.
+
+## Implementation outline (after approval)
+
+| Work | Agent |
+| --- | --- |
+| Builder robot wreck model (from the chosen direction), emergency case, bent rail section | Astra |
+| Manual figure: the robot illustration as the Welcome step's image | Astra |
+| Welcome step: objectives that tick from movement, jump and crouch state; chapter becomes 3 steps | Opus |
+| Spawn/lectern move (option A), wreck placement and collision, case pickup replacing the table, cue to the case | Opus |
+| Cog clarity changes (chosen option) | Opus |
+| Validation: routine regressions, rendered playthrough, screenshots | Parent |
