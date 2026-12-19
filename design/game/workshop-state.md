@@ -51,7 +51,11 @@ player response pending. Newest first; full narratives in the
 
 ## Next
 
-A holistic review on 2026-12-18 chose cleanup, FPS and architecture refactors as the next work.
+The cleanup, FPS and architecture refactors chosen by the 2026-12-18 review are done
+(equipment factory table, phased startup, split HUD, shared `CraneParticipant`/`CraneReceiver`,
+crane and leg-rig helpers, size-based tessellation, no shadows on small hardware, browser
+shader warm-up). Checked only: no FPS has been measured since (last ~43 FPS, Oct 2026);
+the user reports frame rate in the next playtest.
 Playtests can run from the [web build](../../game/workshop/README.md#web-build), published by
 the manual "Deploy web build" action.
 
