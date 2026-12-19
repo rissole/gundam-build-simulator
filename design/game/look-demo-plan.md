@@ -73,7 +73,7 @@ Steps (Astra does the modelling; Opus briefs, verifies and integrates):
 
 - **0a Kit (Astra):** `models/kit/`. The approval board reproduces the style
   sheet's tiles beside the kit renders, plus a mechanical board. Opus shows the
-  kit GLB in the hangar. **Checkpoint:** user approves the kit.
+  kit GLB in the hangar. **Approved by the user 2026-12-20 (v2).**
 - **0b Reference and overlay check (Astra, parallel with 0a):**
   `models/reference/`: calibrated sheet views, the Blender tracing setup and the
   outline-match measurement. Baseline: run it on LG-01-3D-01.

@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Robot parts kit review — 2026-12-20](#robot-parts-kit-review--2026-12-20): 4 open
+- [Robot parts kit review — 2026-12-20](#robot-parts-kit-review--2026-12-20): 3 open
 - [Orientation room — 2026-12-19](#orientation-room--2026-12-19): 24 open
 - [Crane hook ride: every route — 2026-12-19](#crane-hook-ride-every-route--2026-12-19): 8 open
 - [Crane hook ride: hip slice — 2026-12-19](#crane-hook-ride-hip-slice--2026-12-19): 13 open
@@ -54,7 +54,7 @@ has not been seen rendering yet (headless runs can't draw).
 - [ ] The board renders with paint, wear and grime (no pink/black error material), in the desktop game and the web build.
 - [ ] Paint, edge wear and bolt wells read like the style sheet under hangar light.
 - [ ] Mechanical pieces (cylinders, eye and clevis, frame member, hoses) read as heavy machined parts. v2 reworked them after the coordinator found v1 thin and toy-like; v1 boards are kept in `models/kit/output/rounds/`.
-- [ ] Kit approved for reuse on the foot, legs and hip (user decision).
+- [x] Kit approved for reuse on the foot, legs and hip (user, 2026-12-20, v2).
 
 ## Playtest result — 2026-12-19
 
