@@ -1,7 +1,8 @@
 # Orientation room: onboarding plan
 
-Status: **plan only, 2026-12-19. Nothing built.** Awaiting the user's picks on the
-[open decisions](#open-decisions). Requested by the user on 2026-12-19.
+Status: **plan only, 2026-12-19. Nothing built.** The user settled the decisions on
+2026-12-19 ([decisions](#decisions)); the next step is task 1 in the
+[work order](#work-order-and-agents).
 
 ## What the user asked for
 
@@ -16,13 +17,16 @@ Status: **plan only, 2026-12-19. Nothing built.** Awaiting the user's picks on t
 - The big manual, **"How to Build a Big Mecha Robot"** (the user's wording, so it stays),
   sits on a small table just past the door. Picking it up switches the panel to the
   robot manual.
-- Mood: Portal / Half-Life 2. Alone, quiet, clinical. Opening the door is the epic
-  moment: the hangar is far bigger than the player expected.
+- Mood: Portal / Half-Life 2. Alone, quiet, clinical.
+- The room is raised. The door opens onto a balcony with a view over the whole
+  workshop, and a small metal staircase leads down to the floor. There is no staged
+  "reveal": the point is the overview.
+- Once the player goes through, the door shuts and locks behind them.
 - All 3D models go to Astra.
 
 ## The example build: recommendation
 
-**Recommended: the door's drive cog.** The door's lock is a gear train with one gear
+**Chosen (user, 2026-12-19): the door's drive cog.** The door's lock is a gear train with one gear
 missing. The player builds that gear at the bench and seats it in the lock.
 
 | Piece | Part number | What it is | What it teaches |
@@ -81,57 +85,72 @@ state, so nothing new is needed in the manual engine for the steps themselves.
 
 ## Room layout (proposal for Astra to check)
 
-**Where.** On the hangar's **west wall** (X −14), not the back wall. The back wall is
-lined by the parts hall shelving from X −11.5 to 8.3, so a door there opens into an aisle
-and the view is blocked. A west door centred on the main walkway (Z 0.65–5.0) opens
-straight down the hangar's length.
+**Where.** Behind the hangar's **west wall** (X −14), raised. The back wall is lined by
+the parts hall shelving from X −11.5 to 8.3, so a door there would open into an aisle.
+A west door above the main walkway (Z 0.65–5.0) looks straight down the hangar's length.
 
-- Annex: about 22 m long (X ≈ −36 to −14), 6 m wide (Z ≈ 0 to 6), 4.5 m ceiling.
-- The low ceiling and narrow room are deliberate: compression before release. The
-  hangar is 40 × 48 m and 25 m tall, about five times the annex's height.
-- Order down the room, west to east: start → orientation manual on a lectern → a short
-  parts rack (one drawer column + one shelf column, the parts hall model) → one
+- **Annex:** about 22 m long (X ≈ −36 to −14), 6 m wide (Z ≈ 0 to 6), 4.5 m ceiling,
+  with its floor raised to balcony height. The player starts in it already up, so there
+  is no staircase inside the annex.
+- **Order down the room, west to east:** start → orientation manual on a lectern → a
+  short parts rack (one drawer column + one shelf column, the parts hall model) → one
   fabrication bench (the hangar's model and stands) → door and lock housing at the end.
-- Door: about 3 × 3.5 m bulkhead in the west wall, centred near Z 3. The crane column at
-  (−12.5, 1) is 1.5 m inside the hangar and frames the left of the view.
-- Big manual: on a small table just outside the door, to one side of the sightline so
-  it doesn't block the reveal. The player turns to it after taking in the hangar.
+- **Door:** about 3 × 3.5 m bulkhead in the west wall, centred near Z 3.
+- **Balcony:** a steel landing inside the hangar, about 3 m deep, guard rail at 1.1 m
+  (the access levels' height). It looks over the parts hall, benches, Foot Bay,
+  gantry and crane.
+- **Big manual:** on a small table at the head of the stairs, the only way down, so
+  the player passes it after taking in the view.
+- **Staircase:** a small metal stair down the west wall, landing near the Foot Bay
+  (X −11.5 to −3.5, Z 5–16), where the robot manual's first chapter starts.
 - The hangar spawn (−6, 3.4) stays as the spawn for every later stage.
 
-Astra's first job is to check the sightline from the threshold: what the player sees of
-the gantry, crane and final bay at (13, 26), which is to the right of straight ahead.
-The door may need angling, or a light on the gantry, so the eye lands there.
+**Height.** Between 4.5 m and the 8.4 m access level. Higher gives a better plan view
+over the 2.1 m shelving but a longer stair: at about 35°, a 5 m rise needs about 7 m of
+run plus a landing, and 8.4 m needs about 12 m. Astra picks the height from the
+sightline study. The starting proposal is about 5 m.
 
-**At a fresh start the robot doesn't exist yet**: the reveal is the hangar, gantry and
-crane, not a robot. See open decision 3 for a full-size silhouette.
+**Things Astra must check:**
 
-## Mood and the reveal
+- What the player sees from the door and balcony: the parts aisles, both benches, the
+  Foot Bay and the gantry should all be in view.
+- The stair's path along the wall. The strip X −14 to −12.7 clears the crane columns at
+  (−12.5, 1) and (−12.5, 19); the stair must also stay clear of the Foot Bay
+  equipment, workbench 1 and the walkway.
+- No crane route, crane cable or swung load passes through the balcony or stair
+  envelope.
+- **The player can't climb steps today** (`player_controller.gd` has no step
+  handling). Give the stair a hidden sloped collision under the treads, under the
+  45° floor limit, and check it with a held part.
+
+## Mood
 
 **The room:** pale wall panels, cold strip lights with one flickering, a painted room
 number on the wall ("00 / ORIENTATION", matching the hangar's "01 / PARTS + WORKBENCHES"),
 a red lamp over the door. No characters and no voice. The emptiness is the point.
 
-**The reveal**, all in the player's own view (no cutscene, no camera takeover, matching
+**Leaving**, all in the player's own view (no cutscene, no camera takeover, matching
 the crane ride rule):
 
 1. Lever pulled: the lock turns, a pneumatic hiss, and the lamp goes from red to green.
-2. The door rises slowly, about 4 s. Light spills in under it before the player sees
-   anything.
-3. The annex's tight reverb gives way to the hangar's long tail; far-off machine hum
-   swells.
-4. Optional (decision 4): the hangar's light banks clank on one row at a time, out
-   toward the gantry.
-5. A short, original synth sting (no licensed Portal or Half-Life material).
+2. The door rises, about 4 s. The annex's tight reverb gives way to the hangar's long
+   tail and its machine hum.
+3. When the player is fully on the balcony, the door drops shut behind them and
+   locks: a heavy clank, and the lamp goes red. There is no way back. The door stays
+   open while the player is still in the doorway.
 
 **Audio** (there is almost none today; `workshop.gd` and `crane_ride.gd` are the only
 players):
 
-- An `Annex` and a `Hangar` audio bus with different reverb, switched by area. Hearing
-  the space open up is half the reveal.
+- An `Annex` and a `Hangar` audio bus with different reverb, switched by area.
 - Ambience: room tone, fluorescent buzz, distant machinery.
 - One-shots: bin open, magnet stand hum, bolt ratchet, cog seat clack, pin, lever, door
-  servo and hiss, light-bank clunks.
-- Sources: CC0 packs or generated. OGG, small, for the web build.
+  servo, hiss and lock clank, metal footsteps on the stair.
+- **Source: Pixabay** (user, 2026-12-19, a friend's recommendation). Pixabay's licence
+  allows use in a game without attribution, but not redistributing the files on their
+  own. Keep a `sounds/SOURCES.md` with each file's Pixabay page and the date. Convert to
+  short OGG files for the web build. Pixabay may block automated downloads; if so, the
+  agent lists the chosen pages and the user downloads them.
 
 ## Player-facing text (AGENTS.md check)
 
@@ -140,7 +159,7 @@ players):
 | "Orientation manual" + E "Pick up" | Hover prompt | Name plus one action |
 | "How to Build a Big Mecha Robot" + E "Pick up" | Hover prompt | User's wording; record approval in the checklist |
 | "00 / ORIENTATION" | Wall paint | Diegetic room number |
-| Door state | Red/green lamp | No text |
+| Door state | Red/green lamp | No text, including the locked door after exit |
 | "Drive cog missing" | Lever prompt, refusal only | Error, one reason |
 | Two manual steps | Step panel | As drafted above |
 
@@ -162,17 +181,26 @@ text.
    `Orientation` chapter. The cog parts go in the annex rack only, not the parts hall.
    Adding part icons means asking the user to run
    `./play.command --headless --editor --import --quit` first (process rule).
-4. **Door.** A machine whose `capture()`/`apply()` round-trips open/closed. Its lever
-   refuses until the cog is seated and pinned. Once open it stays open (no reverse).
+4. **Door.** A machine whose `capture()`/`apply()` round-trips its state: closed,
+   open, or locked behind the player. Its lever refuses until the cog is seated and
+   pinned. The door closes when the player is clear of the doorway on the balcony side,
+   and the lever stays dead after that. Nothing else crosses the doorway: the cog is
+   mounted and the bench parts stay in the annex.
 5. **Stages and saves.** Add an `orientation` stage first in `build-stages.json`
    (picker group "Orientation"). Every other stage starts with the orientation done,
-   the door open and the robot manual owned, at the hangar spawn. Saves keep manual
-   ownership, door state and the cog. See decision 5 for older saves.
-6. **Annex streaming.** While the door is closed, hide the hangar (it cannot be seen);
-   after it opens, hide nothing. This also helps the web build in the first minutes.
-7. **Tests.** One isolated `orientation_test`: content loads, the manual ticks through
-   both steps from state, the lever refuses without the cog, the door opens and
-   round-trips through save, and later stages boot with orientation done. Classify it
+   the door locked and the robot manual owned, at the hangar spawn. Saves keep manual
+   ownership, door state and the cog. Older saves without this state are invalid and
+   deleted (no-migrations rule, user decision 2026-12-19).
+6. **Hiding.** While the door is closed at the start, hide the hangar: it can't be
+   seen. While it is open, hide nothing. Once it locks behind the player, hide the
+   annex for good. This helps the web build in the first minutes.
+7. **Balcony and stair.** Built from data in the layout like other hangar solids, with
+   the hidden ramp collision described above.
+8. **Tests.** One isolated `orientation_test`: content loads, the manual ticks through
+   both steps from state, the lever refuses without the cog, the door opens, locks
+   once the player is out and round-trips through save in every state, the stair ramp
+   carries the player from the balcony to the floor, and later stages boot with
+   orientation done. Classify it
    in `tools/test_inventory.py`; run `run_regressions.py`.
 
 ## Work order and agents
@@ -182,35 +210,33 @@ before any model was built.
 
 | # | Task | Agent | Gate |
 | --- | --- | --- | --- |
-| 1 | Concept images: annex mood, bulkhead door + lock housing, drive cog, the two books | Astra (Codex image generation) | User picks directions |
-| 2 | Spatial study: annex placement, door, threshold sightline, big-manual table, clearances against the crane column, Foot Bay and workbench 1 | Astra | User approves the layout |
-| 3 | Models: annex shell and dressing, bulkhead door, lock housing with visible gear train, cog parts, lectern, table, both books (the robot manual fat and heavy) | Astra (Blender, like the bench and platform) | Fits the study; parts in the stand's 0.55 m sphere |
+| 1 | Concept images: annex mood, bulkhead door + lock housing, drive cog, balcony and stair, the two books | Astra (Codex image generation) | User picks directions |
+| 2 | Spatial study: annex height and placement, door, balcony sightlines, stair route and slope, big-manual table, clearances against crane columns, crane routes, Foot Bay and workbench 1 | Astra | User approves the layout |
+| 3 | Models: annex shell and dressing, bulkhead door, lock housing with visible gear train, cog parts, lectern, table, balcony, metal stair, both books (the robot manual fat and heavy) | Astra (Blender, like the bench and platform) | Fits the study; parts in the stand's 0.55 m sphere |
 | 4 | Content: part numbers, cog build, door-lock parent, chapter, stage entry | Opus | Load-time manual validation passes |
 | 5 | Manual ownership, book pickups, door machine, stages, saves, annex hiding | Opus | `orientation_test` and routine regressions |
-| 6 | Audio buses, ambience, one-shots, reveal sequence | Opus (sourcing CC0) | User listens |
+| 6 | Audio buses, ambience, one-shots, door sequence | Opus (sourcing from Pixabay) | User listens |
 | 7 | Playtest on the web build; findings to the checklist | User | Player acceptance |
 
 Apply the gundam-assembly-review skill to tasks 3–5: the cog is a new module build, and
 the door lock is a new receiving assembly. No rendered review unless the user asks.
 
-## Open decisions
+## Decisions
 
-1. **The build.** Drive cog (recommended), access key, or power coupling?
-2. **Big manual placement.** Just outside the door (recommended: the reveal comes first,
-   then the book says "this is your job"), or inside the annex beside the door?
-3. **Something to see at the reveal.** At a fresh start the final bay is empty. Options:
-   (a) the hangar alone; (b) a faint full-size silhouette of the finished robot in the
-   final bay, from the approved [silhouette mannequin](../../models/silhouette-mannequin/README.md),
-   gone once the first real part arrives; (c) a large drawing of the robot on the far
-   wall. (b) is the most dramatic, but a giant ghost could be confused with the manual's
-   ghost targets, so it would need a different look.
-4. **Hangar lights banking on** at the reveal, first time only? Striking, but it means
-   the hangar has a dark state, which costs lighting work and a web-build check.
-5. **Existing saves.** The no-migrations rule deletes invalid saves. A save without
-   orientation state could either be deleted or treated as orientation done. Treating
-   it as done is a missing-key default, not a migration, and keeps current playtest
-   saves.
-6. **Can the player go back** into the annex after the door opens? Recommended: yes, the
-   door stays open; the room is just empty.
-7. **Sound sources.** OK to use CC0 libraries and generated sounds, or does the user want
-   to pick or make them?
+Settled by the user on 2026-12-19:
+
+1. **Build:** the drive cog.
+2. **Robot manual:** outside the door, on a table at the head of the stairs.
+3. **No staged reveal.** The robot doesn't exist at a fresh start, so the aim is a
+   view of the whole workshop from the raised balcony. No silhouette and no hangar
+   lights turning on.
+4. **Raised room with a balcony and metal stair** (the user's idea; height left to the
+   spatial study).
+5. **Existing saves:** no migrations. Saves without orientation state are deleted.
+6. **No way back:** the door locks behind the player.
+7. **Sounds:** Pixabay.
+
+Still open, for playtesting rather than now: whether players ever walk down the
+stairs without the robot manual. The table is on the only path and the manual cue
+glows on it. If players still miss it, record that in the checklist before adding
+anything.
