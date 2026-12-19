@@ -13,9 +13,9 @@
      "steps": [["door_lock", 0], ["drive_cog", 0], ["door_lock", 1]]},
     {"id": "read_this_first", "title": "Read This First", "manual": "robot",
      "story": [{"title": "Congratulations (Again)", "image": "res://assets/manual-art/incident-photo.png", "paragraphs": [
-        "If you are reading this, FAB-1 has suffered a catastrophic failure. Mecha War Corp Legal prefers the term \"unscheduled disassembly\". Please use their term. It is cheaper.",
+        "In the event of a FAB-1 catastrophic failure (Mecha War Corp prefers the term \"unscheduled dissassembly\"), a supervisor can read this manual to construct a Mega War Mech by hand.", "Do not worry: while this task of {steps} steps and {parts} parts seems impossible, our records indicate almost all qualified supervisors have at least one hand.",
         "You are now the most qualified builder in the facility. This is not a compliment. It is a statement about the facility.",
-        "Per your contract, production may not stop. The Mega War Mecha will now be completed by hand: your hands, of which our records indicate you have two.", "As agreed in your contract, you may leave and see your family again once the Mega War Mecha is built."]},
+        "Per your contract, you may leave and see your family again - and most importantly, receive payment - once the Mega War Mecha is complete."]},
                {"title": "How to Use This Manual", "image": "res://assets/manual-art/finished-mecha.png", "paragraphs": [
         "Each step tells you what to fetch and where it goes. Glowing things are important. Things that are not glowing are also important, just less glowy.",
         "Small parts travel by you. Large parts travel by crane. If you are unsure which you are, assume you are the small part.",

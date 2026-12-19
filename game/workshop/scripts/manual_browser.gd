@@ -531,7 +531,7 @@ func _show_story(page: Dictionary) -> void:
 	# Prose reads in paragraphs: about a line between them (step rows keep 4 px).
 	detail_box.add_theme_constant_override("separation",STORY_GAP)
 	for text in page.get("paragraphs",[]):
-		var paragraph = hud.label(str(text),15,Color("e0e7e7"))
+		var paragraph = hud.label(hud.game.manual_progress.story_text(str(text)),15,Color("e0e7e7"))
 		paragraph.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		paragraph.custom_minimum_size.x = 360
 		paragraph.size_flags_horizontal = Control.SIZE_EXPAND_FILL

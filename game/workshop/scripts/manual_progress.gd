@@ -109,6 +109,23 @@ func hint_key() -> String:
 	key.append_array([game.held_build(),game.selected_kind])
 	return str(key)
 
+## Story text with live counts: {steps} is the robot manual's tracked steps,
+## {parts} the robot's part pieces (the orientation room's own parts excluded),
+## so the numbers never go stale as content changes.
+func story_text(text: String) -> String:
+	if not ("{steps}" in text or "{parts}" in text):return text
+	var steps := 0
+	var authored: Array = _data.get("chapters",[]) if _data.get("chapters") is Array else []
+	for chapter in authored:
+		if chapter is Dictionary and str(chapter.get("manual","robot")) == "robot" and chapter.get("steps") is Array:steps += chapter.steps.size()
+	var orientation_kinds: Array = []
+	var orientation = JSON.parse_string(FileAccess.get_file_as_string("res://assets/orientation-content.json"))
+	if orientation is Dictionary:orientation_kinds = orientation.get("parts",{}).keys()
+	var parts := 0
+	for uid in game.model.items:
+		if not str(game.model.items[uid].kind) in orientation_kinds:parts += 1
+	return text.replace("{steps}",str(steps)).replace("{parts}",str(parts))
+
 ## The first story page of the held book as {"chapter", "page"}, or {}.
 func first_story() -> Dictionary:
 	for chapter in contents():
