@@ -60,6 +60,11 @@ func refused_click_rocks(game: Node) -> bool:
 	await frames(45)
 	return rocked
 
+## True when every wreck effect (eye flicker, sparks, smoke) is `on`.
+func effects_all(room: Node, on: bool) -> bool:
+	var state: Array = room.effects_state()
+	return state.size() == 3 and state.all(func(effect):return effect.on == on)
+
 func ray_hits(game: Node, from: Vector3, to: Vector3, body: Node) -> bool:
 	var hit: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from,to,PhysicsLayers.WORLD))
 	return not hit.is_empty() and hit.collider == body
@@ -196,11 +201,14 @@ func run() -> void:
 	var grip=func():return (room.parts.lever.global_transform*room.parts.lever.get_aabb().get_center()) if room.parts.lever is VisualInstance3D else room.parts.lever.global_position
 	var lever_rest: Transform3D=room.parts.lever.global_transform
 	var grip_rest: Vector3=grip.call()
+	await frames(2)
+	expect(effects_all(room,false),"FAB-1's wreck is still before the door opens: "+str(room.effects_state()))
 	expect(room.request("lever").is_empty() and room.released and room.door=="open" and room.moving,"pulling the lever releases the lock and opens the door")
 	expect(not room.parts.lever.global_transform.is_equal_approx(lever_rest) and grip.call().y<grip_rest.y-.05,"the lever is pulled down: "+str(grip_rest)+" -> "+str(grip.call()))
 	expect(room.parts.values().all(func(node):return node==null or not str(node.name).is_empty()) and room.parts.get("Rack")!=null and room.parts.get("Shaft")!=null,"the imported lock model provides its moving parts")
 	await settle(game)
 	expect(game.manual_progress.tracked().is_empty() and not game.hud.manual.visible,"the finished orientation manual folds away")
+	expect(effects_all(room,true),"the door opening starts the wreck's eye flicker, sparks and smoke: "+str(room.effects_state()))
 	expect(game.manual_control_guidance.objective.get("command","")=="take:robot","the robot manual is cued")
 	expect(room.hidden_part()=="" and game.leg_layout.visible,"opening the door shows the hangar")
 	expect(room.controls().all(func(entry):return entry.action not in ["pin","lever"]),"a released lock offers no controls")
@@ -258,6 +266,16 @@ func run() -> void:
 		var broken: Dictionary=saved.duplicate();broken.merge(bad,true)
 		expect(not room.validate(broken).is_empty(),"an inconsistent snapshot is refused: "+str(bad))
 	room.apply(saved)
+	# The wreck's effects stop for good after 120 s of play (user rule), saved.
+	for second in range(121):room._update_effects(1.0)
+	await frames(2)
+	expect(room.wreck_effects==room.WRECK_EFFECT_SECONDS and effects_all(room,false) and not room._eye_material.emission_enabled,"after two minutes the eye goes dark and the sparks and smoke stop: "+str(room.effects_state()))
+	var spent: Dictionary=room.capture()
+	room.apply(saved)
+	room.apply(spent)
+	await frames(10)
+	expect(room.validate(spent).is_empty() and effects_all(room,false),"a reload after the two minutes keeps the wreck still")
+	room.apply(saved)
 	expect(room.capture()==saved and room.hidden_part()=="annex","apply restores the locked room")
 	expect(Stages.new(game).stage_errors("foot").is_empty(),"leaving the room satisfies the first robot stage: "+str(Stages.new(game).stage_errors("foot")))
 	# The stair (from the deck's south edge) carries the player to the hangar floor.
@@ -290,6 +308,7 @@ func run() -> void:
 	var supplied=staged.equipment.get_equipment("orientation")
 	expect(error.is_empty() and supplied.manual=="robot" and supplied.door=="locked" and staged.model.assemblies.drive_cog.parent=="door_lock","stage preparation supplies the orientation room: "+error)
 	expect(staged.player.global_position.distance_to(Vector3(staged.SPAWN[0],staged.SPAWN[1],staged.SPAWN[2]))<.3 and supplied.hidden_part()=="annex","a staged start stands at the hangar spawn with the room hidden")
+	expect(supplied.wreck_effects==supplied.WRECK_EFFECT_SECONDS and effects_all(supplied,false),"stages past the room start with the wreck's effects done")
 	var passed=checks.all(func(c):return c.passed)
 	print("ORIENTATION ","PASS " if passed else "FAIL ",checks.size()," checks")
 	staged.free();quit(0 if passed else 1)

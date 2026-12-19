@@ -180,5 +180,49 @@
         }
       ]
     }
+  ],
+  "effects": [
+    {
+      "type": "flicker",
+      "position": [
+        -11.32382,
+        0.24664,
+        16.85369
+      ],
+      "material": "WreckEye",
+      "color": "#ff2036",
+      "rate_hz": 1.6,
+      "duration_s": 0.085
+    },
+    {
+      "type": "sparks",
+      "position": [
+        -12.20313,
+        0.1285,
+        17.04668
+      ],
+      "colors": [
+        "#69edff",
+        "#ffffff"
+      ],
+      "rate_hz": 0.46,
+      "count": 3,
+      "lifetime_s": 0.14,
+      "speed_m_s": 1.45
+    },
+    {
+      "type": "smoke",
+      "position": [
+        -12.01243,
+        0.58703,
+        17.3216
+      ],
+      "color": "#86939c",
+      "rate_hz": 4,
+      "lifetime_s": 1.7,
+      "speed_m_s": 0.34,
+      "opacity": 0.13,
+      "radius_m": 0.042
+    }
   ]
 }

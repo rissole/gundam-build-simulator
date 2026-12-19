@@ -1,5 +1,7 @@
 """Build the orientation room in workshop metres. Run with Blender 5.2."""
 import json
+import sys
+from random import Random
 from math import asin, atan2, cos, degrees, sin, pi, tau, radians
 from pathlib import Path
 
@@ -8,6 +10,7 @@ from mathutils import Vector, Matrix
 
 HERE = Path(__file__).resolve().parent
 ASSETS = HERE.parents[1] / "game/workshop/assets"
+WRECK_ONLY = "--wreck-only" in sys.argv
 H = 5.04
 PLACEMENTS = json.loads((HERE/"placement-changes.json").read_text())
 SEAT = (-14.434, 6.52, 5.8)
@@ -662,7 +665,8 @@ def lighting():
         p.pin(strip,(x,3.035,TURN),2,.016,1.84,8)
     p.emit("StairLights")
     path = ASSETS/"orientation-lights.json"
-    path.write_text(json.dumps({"lights":payload},indent=2)+"\n")
+    if not WRECK_ONLY:
+        path.write_text(json.dumps({"lights":payload},indent=2)+"\n")
 
 
 def balcony():
@@ -778,9 +782,15 @@ WRECK_BOXES = {
     "Panel C":     (-13.13, 16.96, -12.67, 17.58, .11),
 }
 ivory = finish("Ivory shell","e7d8be",.08)
-plate = finish("Buckled plate","716e6b",.43,.59)
+ash = finish("Burnt enamel","453f40",.05,.93)
+soot = finish("Carbon","211d23",rough=.94)
+raw = finish("Scored alloy","dce4e6",.37,.42)
+copper = finish("Severed copper","da8055",.47)
+oil = finish("Coolant","103036",.22,.12)
+film = finish("Oil sheen","29535a",.36,.19)
+glint = finish("Fluid meniscus","80b4b7",.38,.18)
 rubber = finish("Tyre","302e30",rough=.84)
-eye = finish("WreckEye","211d20",.12,.18)
+eye = finish("WreckEye","b91931",.12,.18)
 
 
 def pose(at=ZERO, tilt=0, yaw=0):
@@ -824,98 +834,225 @@ def socket(p,at,r,axis,side):
         p.pin(silver,c+r*(side*.36*normal+.8*(cos(a)*u+sin(a)*v)),axis,.067*r,.22*r,6)
 
 
+def fold(p,mat,rows,thickness=.018):
+    """Fold sheet along successive cross sections, exposing cut edges."""
+    loops = []
+    for a,b in rows:
+        if mat in (silver,raw):
+            a,b = (Vector(v)+Vector((0,.002,0)) for v in (a,b))
+        down = Vector((0,-thickness,0))
+        loops.append([Vector(a)+down,Vector(b)+down,b,a])
+    p.loft(mat,loops)
+
+
+def sever(p,mat,path,r):
+    pipe(p,mat,path,r,6)
+    end = Vector(path[-1])
+    direction = (end-Vector(path[-2])).normalized()
+    tip = end+direction*r*1.7
+    p.span(copper,end,tip,circle(r*.52,5))
+    return tip
+
+
 def chest(p):
-    # Chest local +Y is the louvred face, +Z the broken neck end.
-    p.loft(ivory,[section((0,0,z),2,outline(x,y,cut))
-                  for z,x,y,cut in [(-.39,.53,.42,.09),(-.32,.61,.53,.11),
-                                    (.04,.80,.60,.13),(.24,.77,.56,.11),
-                                    (.36,.62,.46,.08)]])
-    p.box(ivory,(0,.26,.015),(.398,.157,.69),.026,1,.045)
-    p.box(dark,(0,.34,.02),(.314,.02,.535),.008,1,.028)
-    rest = p.transform
-    for i in range(6):
-        p.transform = rest @ pose((0,.365,-.193+i*.085),-24)
-        p.box(trim,ZERO,(.287,.033,.071),.006,1,.009)
-    p.transform = rest
+    # Local +Y faces up the stair. The ripped neck points towards -Z.
+    p.loft(iron,[section((0,-.065,z),2,outline(x,y,cut))
+                 for z,x,y,cut in [(-.36,.47,.34,.08),(-.25,.62,.43,.10),
+                                   (.10,.73,.45,.11),(.34,.52,.36,.09)]])
+    p.box(soot,(0,.14,0),(.49,.075,.64),.02,1,.04)
     for s in SIGNS:
-        socket(p,(s*.389,0,.159),.173,0,s)
-        p.box(steel,(s*.234,.212,-.196),(.128,.122,.165),.012,1,.02)
-        p.pin(iron,(s*.234,.284,-.196),1,.054,.056,10)
-        p.pin(dark,(s*.234,.316,-.196),1,.038,.014,8)
-        # Torn shell tabs around the waist.
-        for j in range(3):
-            x = s*(.05+j*.068)
-            p.loft(ivory,[[(x-.032,y,-.353),(x+.032,y,-.353),
-                           (x+s*.015,y+.022,-.397-.023*((j+s)%3))]
-                          for y in (.196,.221)])
-    socket(p,(0,0,.362),.14,2,1)
-    socket(p,(0,0,-.398),.2,2,-1)
-    for i in range(4):
-        x = (i-1.5)*.032
-        pipe(p,(iron,dark,steel,dark)[i],[(x,0,-.41),(x,-.015,-.52),
-             (x*1.3,.015,-.592),(x*2+.052,.048,-.624+i*.012)],.011,6)
+        socket(p,(s*.356,-.026,.111),.168,0,s)
+        p.span(silver,(s*.118,.199,-.29),(s*.118,.195,.25),circle(.019,8))
+        # A split running into the vent leaves one shoulder peeled back.
+        # Each row is z, inner x/height, outer x/height and outer z offset.
+        strips = [
+            [(-.405,.18,.28,.24,.17,.08),(-.322,.093,.32,.31,.19,.048),
+             (-.168,.163,.304,.365,.188,.022),(-.124,.174,.226,.29,.147,.044),
+             (-.048,.22,.246,.396,.092,-.09)],
+            [(-.034,.168,.25,.304,.194,-.036),(.014,.20,.205,.397,.101,-.084),
+             (.073,.17,.324,.388,.184,.032),(.24,.16,.32,.354,.165,.014),
+             (.333,.099,.29,.286,.143,.007)]]
+        if s==1:
+            strips[1] = [(-.123,.307,.424,.452,.349,.098),
+                         (-.051,.176,.354,.416,.295,.092),
+                         (.048,.202,.244,.362,.137,.091),
+                         (.166,.147,.332,.397,.191,.026),
+                         (.318,.137,.30,.298,.163,.021)]
+        for strip in strips:
+            rows = []
+            for z,x,h,u,k,d in strip:
+                a,b = (s*x,h,z),(s*u,k,z+d)
+                rows.append((a,b)[::s])
+            fold(p,ivory,rows,.031)
+            fold(p,raw,[(a,Vector(a).lerp(Vector(b),.055)) for a,b in rows],.034)
+            # Long abrasions on the exposed shoulder. Char the broken edge
+            # beside the vent, feathering the black streaks over the paint.
+            if s==-1 and strip is strips[1]:
+                for mat,u,v,length in [(ash,.67,.99,4),(soot,.82,.98,3),
+                                       (raw,.30,.33,4),(ash,.44,.49,3),(raw,.48,.51,3)]:
+                    scratches = []
+                    for i,(a,b) in enumerate(rows[:length]):
+                        lift = Vector((0,.004 if mat==soot else .002,0))
+                        start = u+(v-u)*i/length
+                        scratches.append(tuple(Vector(a).lerp(Vector(b),t)+lift
+                                               for t in (start,v)))
+                    fold(p,mat,scratches,.008)
+        # Broken flanges down the sides, torn away around the bearings.
+        for z0,z1,x0,x1 in [(-.305,-.118,.304,.369),(.214,.32,.358,.292)]:
+            fold(p,ivory,[((s*x,.161,z),(s*(x+.014),-.094,z))[::s]
+                          for z,x in ((z0,x0),(z1,x1))],.044)
+    fold(p,ivory,[((-.163,.31,.234),(.165,.307,.234)),
+                  ((-.13,.335,.32),(.10,.302,.325)),
+                  ((-.165,.19,.36),(.235,.157,.35))],.038)
+    # Bent louvres collapse inwards. Two have sheared all the way through.
+    for i,(bend,shift) in enumerate([(.045,.013),(.119,-.032),(.15,.055),
+                                    (.029,-.023),(.058,.014),(.019,.003)]):
+        z = -.236+i*.085
+        rows = []
+        for x,h,d in [(-.175,.339,0),(-.062,.35-bend*.69,shift*.53),
+                      (.021,.354-bend,shift),(.17,.333 if i!=2 else .42,-shift*.51)]:
+            rows.append(((x,h,z+d-.031),(x,h+.024,z+d+.03)))
+        for rib in ([rows[:2],rows[2:]] if i in (1,2) else [rows]):
+            # Cross sections run along Z, so sweep towards -X.
+            fold(p,trim,rib[::-1],.026)
+            fold(p,silver,[(a,Vector(a).lerp(Vector(b),.12)) for a,b in rib[::-1]],.028)
+    pipe(p,red,[(-.157,.244,-.21),(-.085,.286,-.17),(-.04,.309,-.106),
+                (.047,.247,-.065),(.056,.203,.032)],.013,6)
+    socket(p,(0,-.004,.351),.139,2,1)
+    socket(p,(0,.022,-.36),.18,2,-1)
+    # Rip the front apron in unequal tongues. Hot, bare fracture edges.
+    for x,z,h,dx in [(-.219,-.41,.09,-.02),(-.118,-.452,.34,-.063),
+                     (-.048,-.396,.21,.044),(.056,-.374,.29,.022),
+                     (.129,-.474,.15,.031),(.225,-.424,.315,.063)]:
+        fold(p,ivory,[((x+dx-.008,h,z),(x+dx+.009,h,z)),
+                      ((x-.038,.262,-.313),(x+.047,.268,-.321)),
+                      ((x-.031,.304,-.249),(x+.04,.298,-.266))])
+    for i,(x,r,mat) in enumerate([(-.105,.024,rubber),(-.061,.014,red),
+                                   (-.021,.019,steel),(.023,.012,red),
+                                   (.061,.025,dark),(.105,.017,silver)]):
+        t = (i%3)-1
+        end = (2.85*x+.026,.126+t*.066,-.559-abs(x)*.37)
+        tip = sever(p,mat,[(x,.046,-.371),(x*1.28,.05,-.473),
+                      (x*1.72,.074+t*.04,-.535),end],r)
+        if i==1:
+            spark = tip
+    return {"sparks":spark,"smoke":(.047,.265,-.065)}
 
 
 def torso(p):
-    # Buckled plate with a dished centre and bright paired skid marks.
-    p.loft(plate,[section((0,0,0),1,outline(1.10,.97,.04)),
-                  [(z,h,x) for (x,z),h in zip(outline(1.10,.97,.04),
-                                             (.021,.043,.038,.022,.027,.021,.032,.018))],
-                  [(z,h,x) for (x,z),h in zip(outline(.86,.77,.13),
-                                             (.031,.021,.036,.032,.055,.024,.046,.027))],
-                  section((0,.012,0),1,outline(.52,.49,.09))])
-    for s in SIGNS:
-        for t in SIGNS:
-            p.pin(iron,(s*.442,.022,t*.49),1,.019,.048,6)
-        for j in range(2):
-            p.span(silver,(s*(.31+j*.023),.032,-.504),
-                   (s*(.28+j*.024),.023,-.26+j*.056),outline(.008,.024))
-    p.transform = pose(tilt=-38,yaw=4)
-    start = len(p.verts)
-    chest(p)
-    lift = .012-min(v.y for v in p.verts[start:])
-    for v in p.verts[start:]:
+    # Roll onto one shoulder. The crushed rear pan props up the far end.
+    p.transform = pose(tilt=-39,yaw=6) @ Matrix.Rotation(radians(16),4,'Z')
+    anchors = chest(p)
+    lift = -min(v.y for v in p.verts)
+    for v in p.verts:
         v.y += lift
-        v.z += .026
+    anchors = {k:p.transform @ Vector(v)+Vector((0,lift,0)) for k,v in anchors.items()}
     p.transform = pose()
-    # Crushed rear pan under the high shoulder, braced against the dent.
     p.loft(iron,[section((0,h,z),1,outline(length,width,.051))
-                 for h,z,length,width in [(.012,.189,.246,.443),(.089,.223,.322,.518),
+                 for h,z,length,width in [(0,.189,.246,.443),(.089,.223,.322,.518),
                                           (.278,.206,.328,.499),(.392,.171,.317,.385)]])
     for s in SIGNS:
         p.box(steel,(s*.228,.15,.222),(.057,.174,.202),.012,0,.032)
         p.pin(dark,(s*.249,.155,.223),0,.066,.025,12)
         p.pin(silver,(s*.265,.155,.223),0,.022,.014,6)
-    for x,z in [(-.385,-.37),(.342,-.42),(-.41,-.29),(.39,.31),(.347,.34)]:
-        bolt(p,x,z,.013)
+    return anchors
 
 
 def head(p):
-    p.transform = pose(tilt=27,yaw=5)
+    # Bent handle and rear housing support the face at a steep angle.
+    p.transform = pose(tilt=56,yaw=18) @ Matrix.Rotation(radians(-11),4,'Z')
     p.box(ivory,ZERO,(.298,.164,.176),.018,2,.034)
     p.box(dark,(0,0,-.087),(.26,.122,.017),.004,2,.024)
-    # Offset to the viewer’s right when seen looking south down the stair.
-    p.turn(iron,(-.062,0,0),2,[(-.116,.049),(-.11,.056),(-.092,.056)],20)
-    p.pin(silver,(-.062,0,-.116),2,.045,.003,20)
-    p.turn(eye,(-.062,0,0),2,[(-.126,.021),(-.124,.033),(-.119,.041),(-.115,.041)],24)
+    p.turn(iron,(-.062,0,0),2,[(-.116,.055),(-.11,.06),(-.092,.06)],20)
+    p.pin(silver,(-.062,0,-.116),2,.05,.003,20)
+    p.turn(eye,(-.062,0,0),2,[(-.126,.029),(-.124,.038),(-.119,.045),(-.115,.045)],24)
+    # Star fracture through the visor with splintered silver edges.
+    for path in [[(-.022,.021),(.023,.012),(.043,-.007),(.078,-.015),(.105,-.064)],
+                 [(.043,-.007),(.036,.026),(.065,.041),(.056,.078)],
+                 [(.036,.026),(.015,.057)],[(.078,-.015),(.086,.009),(.122,.02)],
+                 [(.043,-.007),(.008,-.028),(.011,-.054)]]:
+        pipe(p,raw,[(x,y,-.096) for x,y in path],.0029,4)
+    pipe(p,soot,[(-.094,.026,-.124),(-.082,.009,-.126),(-.059,.016,-.127),
+                 (-.043,-.007,-.126),(-.023,-.011,-.123)],.0037,5)
     p.pin(iron,(0,-.095,0),1,.068,.04)
     p.pin(dark,(0,-.118,0),1,.045,.02)
-    # The crushed neck yoke forms a second point of support behind the chin.
     p.box(steel,(.005,-.081,.065),(.167,.033,.086),.008,1,.014)
     p.box(iron,(0,-.116,-.018),(.136,.058,.065),.005,0,.008)
     for s in SIGNS:
         p.box(iron,(s*.152,-.033,0),(.032,.05,.047),.004)
     pipe(p,yellow,[(-.154,-.027,0),(-.154,.087,0),(-.147,.11,0),(-.131,.126,0),
-                   (-.106,.132,0),(.106,.132,0),(.131,.126,0),(.147,.11,0),
-                   (.154,.087,0),(.154,-.027,0)],.014,10)
+                   (-.106,.132,0),(.011,.127,.009),(.079,.094,-.054),
+                   (.138,.106,-.026),(.154,.087,0),(.154,-.027,0)],.014,8)
+    return {"flicker":p.transform @ Vector((-.062,0,-.126))}
+
+
+def tyre(p):
+    p.turn(rubber,ZERO,0,[(-.048,.103),(-.035,.123),(.035,.123),(.048,.103),
+                          (.048,.071),(-.048,.071)],16,True)
+    p.turn(steel,ZERO,0,[(-.051,.072),(.051,.072),(.051,.032),(-.051,.032)],14,True)
+    p.turn(silver,ZERO,0,[(-.052,.043),(.052,.043),(.052,.028),(-.052,.028)],12,True)
+    rest = p.transform
+    for i in range(12):
+        p.transform = rest @ pose(tilt=i*30)
+        p.box(rubber,(0,.123,0),(.082,.018,.035))
+    p.transform = rest
+
+
+def loose_wheel(p):
+    # Wheel lies hub-up beside the sliver of apron torn off under it.
+    p.transform = pose((.025,.052,-.044),yaw=24) @ Matrix.Rotation(pi/2,4,'Z')
+    tyre(p)
+    p.transform = pose(yaw=-16)
+    fold(p,ivory,[((-.174,.02,.086),(-.046,.023,.164)),
+                  ((-.153,.059,.131),(.142,.04,.22)),
+                  ((-.145,.032,.156),(.097,.021,.231))])
+    bolt(p,.132,.115)
+
+
+def broken_arm(p):
+    # Elbow ripped open, chrome piston pulled out of its cylinder.
+    p.transform = pose(yaw=-17)
+    p.pin(iron,(-.121,.074,.019),1,.085,.148,12)
+    socket(p,(-.121,.146,.019),.087,1,1)
+    p.box(steel,(.104,.044,.008),(.172,.088,.14),.011,1,.028)
+    p.pin(iron,(.096,.113,.004),0,.056,.136,12)
+    p.pin(yellow,(.046,.113,.004),0,.057,.019,12)
+    p.pin(dark,(.025,.113,.004),0,.045,.024,12)
+    pipe(p,silver,[(.016,.113,.004),(-.055,.116,.004),
+                   (-.076,.153,-.082),(-.129,.269,-.114)],.024,10)
+    p.span(iron,(-.129,.269,-.114),(-.135,.283,-.12),circle(.026,7))
+    fold(p,ivory,[((.021,.139,-.104),(.176,.092,-.055)),
+                  ((.070,.193,-.042),(.156,.171,-.037)),
+                  ((-.014,.221,-.024),(.189,.165,.037)),
+                  ((.086,.143,.026),(.145,.124,.066))])
+    for i,mat in enumerate((rubber,red,steel)):
+        d = i*.023
+        sever(p,mat,[(-.116+d,.15,.024),(-.148+d,.226,.039),(-.16+d,.241,.067),
+                      (-.176+d,.184,.105),(-.176+d,.059+d,.136),
+                      (-.138+d,.015+d,.152)],.011 if i else .016)
+    for s in SIGNS:
+        p.span(iron,(.15,.052,s*.042),(.193,.06,s*.102),outline(.052,.048,.008))
+        p.span(dark,(.193,.06,s*.102),(.258,.032,s*.095),outline(.061,.043,.008))
 
 
 def chassis(p):
-    # Tipped on its side with the four tyres behind the broken turntable.
+    # Roll onto the surviving pair, with the undercarriage facing the stair.
+    rest = p.transform = pose(tilt=-1,yaw=164)
     p.box(iron,(0,0,.081),(.59,.47,.146),.025,2,.071)
     p.box(ivory,ZERO,(.686,.517,.16),.031,2,.081)
     p.turn(iron,ZERO,2,[(-.148,.16),(-.109,.185),(-.078,.185)],20)
     socket(p,(0,0,-.151),.151,2,-1)
+    # Exposed reduction case and a snapped half-shaft beneath the missing pod.
+    p.box(steel,(.024,0,.158),(.30,.312,.062),.012,2,.04)
+    for y in (-.193,.193):
+        p.pin(iron,(0,y,.236),0,.042,.48,10)
+        p.pin(silver,(0,y,.236),0,.024,.57,10)
+        for x in (-.19,.19):
+            p.pin(steel,(x,y,.236),0,.052,.05,10)
+    for i in range(5):
+        p.box(trim,(.022,.095-.045*i,.192),(.204,.019,.022))
+    pipe(p,red,[(-.207,.176,.224),(-.174,.082,.204),(-.116,.022,.214),
+                (-.092,-.122,.201),(.071,-.18,.216)],.011,6)
     for s in SIGNS:
         # The low pair of bent grab rails touch down beside the tyre treads.
         pipe(p,yellow,[(s*.194,-.224,-.06),(s*.194,-.301,-.069),
@@ -929,19 +1066,19 @@ def chassis(p):
             p.box(steel,(x,y,.045),(.163,.153,.193),.017,2,.025)
             p.box(steel,(x+s*.069,y,.146),(.054,.124,.20),.01,0,.027)
             wheel = (x,y,.236)
-            p.turn(rubber,wheel,0,[(-.064,.103),(-.045,.123),(.045,.123),(.064,.103)],16)
-            p.pin(trim,wheel,0,.069,.148,14)
-            p.pin(iron,wheel,0,.047,.17,12)
-            for i in range(12):
-                p.transform = pose(wheel,i*30)
-                p.box(rubber,(0,.123,0),(.088,.018,.031))
-            p.transform = pose()
+            p.transform = rest @ pose(wheel)
+            if (s,t)==(-1,1):
+                p.pin(silver,ZERO,0,.024,.152,10)
+                p.pin(iron,(.063,0,0),0,.046,.022,8)
+                sever(p,red,[(0,0,-.062),(-.02,.028,-.026),(-.06,.07,.037)],.008)
+            else:
+                tyre(p)
+                p.pin(iron,ZERO,0,.027,.126,10)
+            p.transform = rest
 
 
-def gripper(p,short):
-    # One arm has snapped at the elbow, the other still has its shoulder.
-    x = -.065 if short else -.272
-    z = .043 if short else .07
+def gripper(p):
+    x,z = -.272,.07
     elbow = (.034,.084,-.076)
     wrist = (.174,.06,.012)
     for a,b in [((x,.085,z),elbow),(elbow,wrist)]:
@@ -995,14 +1132,12 @@ def bolt(p,x,z,y=0):
 
 def panel(p,index):
     # Unequal torn outlines with folded flanges and stripped mounting holes.
-    p.transform = pose(yaw=(6,-32,23)[index])
+    p.transform = pose(yaw=(6,-32)[index])
     poly = [(-.14,-.08),(-.068,-.136),(-.03,-.111),(.003,-.147),
             (.045,-.101),(.135,-.122),(.174,.084),(.124,.133),(-.14,.133)]
     if index==1:
         poly[1:5] = [(-.114,-.014),(-.013,-.069),(.011,-.143),(.078,-.086)]
-    if index==2:
-        poly[6:8] = [(.206,-.036),(.134,.044),(.112,.16)]
-    w,d = [(.27,.8),(1.11,1.13),(1.13,1.28)][index]
+    w,d = [(.27,.8),(1.11,1.13)][index]
     p.loft(ivory,[section((0,h,0),1,[(z*w,x*d) for z,x in poly]) for h in (0,.028)])
     p.box(ivory,(.12*d,.044,.005),(.041*d,.052,.23*w),.006,1,.008)
     p.pin(iron,(.12*d,.071,.071*w),1,.012,.004,8)
@@ -1011,16 +1146,122 @@ def panel(p,index):
         bolt(p,-.145*d,.17*w)
 
 
+def decal(p,mat,points,y):
+    # Single surface with the normal towards +Y, no collision thickness.
+    if mat not in p.mats:
+        p.mats.append(mat)
+    start = len(p.verts)
+    p.verts.extend(Vector((x,y,z)) for x,z in points)
+    indices = list(range(start,len(p.verts)))
+    if sum(x*w-z*u for (x,z),(u,w) in zip(points,points[1:]+points[:1]))>0:
+        indices.reverse()
+    p.faces.append(indices)
+    p.slots.append(p.mats.index(mat))
+
+
+def score(p,mat,path,width,y):
+    # Taper at the point where the metal stopped digging in.
+    edges = []
+    for i,(x,z) in enumerate(path):
+        dx,dz = Vector(path[min(i+1,len(path)-1)])-Vector(path[max(0,i-1)])
+        a,b = Vector((-dz,dx)).normalized()*width*(1-i/(len(path)-.93))
+        edges.append(((x-a,z-b),(x+a,z+b)))
+    for (a,b),(c,d) in zip(edges,edges[1:]):
+        decal(p,mat,[a,b,d,c],y)
+
+
+def impact(p):
+    rng = Random(816)
+    def pool(x,z,w,d,y,mat,n):
+        shape = []
+        for i in range(n):
+            a = tau*i/n
+            r = 1+.12*sin(5*a)+.06*sin(8*a)+rng.uniform(-.055,.055)
+            shape.append((x+w*r*cos(a),z+d*r*sin(a)))
+        decal(p,mat,shape,y)
+
+    # Radiating cracks, with chips out of the light-facing concrete lip.
+    for path in [
+        [(-11.83,17.18),(-11.66,16.99),(-11.71,16.82),(-11.49,16.65),
+         (-11.52,16.47),(-11.35,16.34),(-11.39,16.14),(-11.29,16.03)],
+        [(-11.49,16.65),(-11.29,16.61),(-11.18,16.47),(-11.0,16.44),(-10.87,16.29)],
+        [(-11.91,17.34),(-11.38,17.13),(-11.18,17.16),(-11.08,17.04),
+         (-10.98,17.045),(-10.82,16.81)],
+        [(-12.12,17.39),(-12.46,17.46),(-12.61,17.7),(-12.81,17.64),
+         (-12.98,17.77),(-13.25,17.76),(-13.52,17.92)],
+        [(-12.81,17.64),(-12.94,17.38),(-13.24,17.32),(-13.32,17.16),
+         (-13.58,17.12),(-13.67,16.95)],
+        [(-12.03,17.4),(-12.37,17.05),(-12.57,17.04),(-12.76,16.82),
+         (-13.06,16.8),(-13.17,16.61)],
+        [(-12.57,17.04),(-12.57,16.92),(-12.47,16.83),(-12.52,16.64)],
+        [(-11.89,17.24),(-11.64,17.58),(-11.39,17.59),(-11.26,17.88)]]:
+        score(p,joint,[(x+.009,z-.006) for x,z in path],.032,.0014)
+        score(p,soot,path,.026,.0022)
+    # Parallel gouges aligned with the last tread, interrupted by the runout.
+    for x,z,drift in [(-12.37,16.59,.38),(-12.22,16.64,.29),(-11.82,16.19,.22),
+                      (-11.73,16.32,.22),(-12.98,16.67,.17)]:
+        path = [(x+drift*t,z+t*(17.39-z)) for t in (1,.72,.61,.31,.08,0)]
+        score(p,ash,path,.061,.003)
+        score(p,raw,[(a-.014,b) for a,b in path],.019,.0038)
+        score(p,soot,[(a+.019,b) for a,b in path],.013,.0041)
+    # Glossy dark fluid spreads from the broken neck into a secondary puddle.
+    for i,(x,z,w,d) in enumerate([(-11.97,17.27,.68,.44),(-12.41,17.04,.39,.237),
+                                  (-11.74,16.93,.285,.26),(-12.61,16.96,.17,.134)]):
+        y = .005+i*.0006
+        pool(x,z,w,d,y,film,42)
+        pool(x,z,w*.94,d*.93,y+.0004,oil,42)
+    for x,z in [(-12.62,16.87),(-11.72,16.733),(-12.45,16.874),(-12.26,16.977)]:
+        score(p,glint,[(x-.05,z+.023),(x,z),(x+.109,z-.007)],.007,.008)
+    for i in range(23):
+        x,z = rng.uniform(-12.98,-11.37),rng.uniform(16.61,17.26)
+        r = rng.uniform(.009,.051)
+        pool(x,z,r,r*.78,.0082,oil,9)
+
+    # Clusters of spalled concrete, ivory fragments and M12 bolts on their sides.
+    for i in range(96):
+        x,z = rng.choice([(-11.32,16.49),(-11.22,16.93),(-12.94,17.27),(-12.11,16.99)])
+        x += rng.uniform(-.369,.345)
+        z += rng.uniform(-.312,.331)
+        if x < -11.74 and z < 16.67:
+            continue
+        p.transform = pose((x,0,z),yaw=rng.uniform(0,360))
+        if i%8==0:
+            p.pin(iron,(0,.012,0),2,.006,.051,6)
+            p.pin(silver,(0,.012,.03),2,.013,.012,6)
+        else:
+            r = rng.uniform(.015,.078) if i%4==0 else rng.uniform(.007,.032)
+            shape = [(-r,-.42*r),(.28*r,-.68*r),(.91*r,.23*r),(-.49*r,.71*r)]
+            h = rng.uniform(.009,.026)
+            p.loft(rng.choice((ivory,ash,iron,joint,ivory)),[
+                section(ZERO,1,shape),section((0,h,0),1,[(a*.64,b*.67) for a,b in shape])])
+    p.transform = pose()
+
+
+def tread_scars(p):
+    # Paint loss on the two edge strips and three bars of each step.
+    # Never span open air or extend onto the runout.
+    start,top = FLIGHTS[1]
+    for i in range(9,14):
+        y,z = top-i*.18+.001,start+i*.27
+        x = -12.71+.059*(i-9)
+        for dz,r in [(.016,.015),(.075,.010),(.135,.010),(.195,.010),(.254,.015)]:
+            for dx,w in [(0,.105),(.148,.029),(.414,.064)]:
+                a,b = x+dx+.24*dz,z+dz
+                decal(p,ash,[(a-w,b-r),(a+w*.83,b-r),(a+w,b+r),(a-w*.6,b+r)],y)
+                decal(p,raw,[(a-w*.7,b-r),(a-w*.26,b-r),(a+w*.21,b+r)],y+.0006)
+
+
 def wreck():
-    pieces = []
+    pieces, anchors = [], {}
+    builders = {"Torso":torso,"Base":chassis,"Head":head,"Tool A":welder,
+                "Tool B":driver,"Arm A":broken_arm,"Arm B":gripper,"Panel C":loose_wheel}
     for name,(x,z,u,v,height) in WRECK_BOXES.items():
         p = Part()
-        if name.startswith("Panel"):
-            panel(p,ord(name[-1])-ord("A"))
-        elif name.startswith("Arm"):
-            gripper(p,name=="Arm A")
+        if name in builders:
+            points = builders[name](p) or {}
         else:
-            {"Torso":torso,"Base":chassis,"Head":head,"Tool A":welder,"Tool B":driver}[name](p)
+            panel(p,ord(name[-1])-ord("A"))
+            points = {}
         size = [round(n,4) for n in (u-x,height,v-z)]
         center = [round(n,4) for n in ((u+x)/2,height/2,(v+z)/2)]
         # Keep the shape rigid, centre the footprint and settle the lowest point.
@@ -1030,12 +1271,26 @@ def wreck():
         offset = Vector((center[0],0,center[2]))
         origin = Vector(((lo.x+hi.x)/2,lo.y,(lo.z+hi.z)/2))
         p.verts = [offset+(pt-origin)*scale for pt in p.verts]
+        for k,pt in points.items():
+            anchors[k] = [round(n,5) for n in offset+(pt-origin)*scale]
         p.emit(name,center)
         pieces.append(dict(node=name,boxes=[dict(center=center,size=size,yaw_degrees=0)]))
-    (ASSETS/"orientation-wreck.json").write_text(json.dumps(dict(pieces=pieces),indent=2)+"\n")
+    for name,detail in [("Impact",impact),("TreadScars",tread_scars)]:
+        p = Part()
+        detail(p)
+        p.emit(name)
+    effects = [
+        dict(type="flicker",position=anchors["flicker"],material="WreckEye",
+             color="#ff2036",rate_hz=1.6,duration_s=.085),
+        dict(type="sparks",position=anchors["sparks"],colors=["#69edff","#ffffff"],
+             rate_hz=.46,count=3,lifetime_s=.14,speed_m_s=1.45),
+        dict(type="smoke",position=anchors["smoke"],color="#86939c",rate_hz=4,
+             lifetime_s=1.7,speed_m_s=.34,opacity=.13,radius_m=.042)]
+    (ASSETS/"orientation-wreck.json").write_text(json.dumps(dict(pieces=pieces,effects=effects),indent=2)+"\n")
 
 
-cog_sources()
+if not WRECK_ONLY:
+    cog_sources()
 groups = {}
 for build in (annex,door,lock,props,balcony,wreck):
     group = bpy.data.collections.new(build.__name__)
@@ -1054,6 +1309,8 @@ for screen in bpy.data.screens:
 bpy.context.preferences.filepaths.save_version = 0
 bpy.ops.wm.save_as_mainfile(filepath=str(HERE/"orientation-room.blend"), compress=True)
 for name, group in groups.items():
+    if WRECK_ONLY and name != "wreck":
+        continue
     bpy.ops.object.select_all(action='DESELECT')
     for obj in group.objects:
         obj.select_set(True)

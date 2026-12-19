@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Orientation room — 2026-12-19](#orientation-room--2026-12-19): 21 open
+- [Orientation room — 2026-12-19](#orientation-room--2026-12-19): 22 open
 - [Crane hook ride: hip slice — 2026-12-19](#crane-hook-ride-hip-slice--2026-12-19): 13 open
 - [Playtester findings — 2026-12-19](#playtester-findings--2026-12-19): 4 open
 - [Too much text — 2026-12-18](#too-much-text--2026-12-18): 3 open
@@ -69,6 +69,10 @@ Intro (built 2026-12-19, not yet played):
   to the cog. The step has no figure. Is three free ticks a useful first win?
 - [ ] The two pictures (finished mecha, FAB-1) in the full-screen manual's figure frame.
 - [ ] FAB-1's wreck at the stair foot, seen from the landing: solid, no prompt.
+- [ ] The wreck's red eye flicker, neck sparks and smoke wisp run only for 120 s of play
+  after the door first opens, then stop for good (user rule, 2026-12-19: "too
+  distracting otherwise"). The elapsed time is saved; later stages start with them done.
+  Is two minutes the right length?
 - [ ] The emergency case: its door swings open as the backup manual is taken.
 
 - [ ] Picking up the orientation manual from its glow, with no step panel before it.

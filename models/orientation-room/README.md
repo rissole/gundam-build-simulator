@@ -9,6 +9,14 @@ blender -b --factory-startup --python-exit-code 1 --python models/orientation-ro
 
 [verify.py](verify.py) imports each GLB in a fresh Blender scene, prints the world origins, bounds and triangle counts, and checks placement, clearances and cog interfaces. It reads the gear ring's radial partial-tube teeth the way `leg_source_geometry.gd` builds them. Both commands run without Godot. Game loading, control behavior and player review are separate checks.
 
+## FAB-1 wreck
+
+Append `-- --wreck-only` to the Blender build command to refresh the assembly and export only [the wreck](../../game/workshop/assets/orientation-wreck.glb) and [its data](../../game/workshop/assets/orientation-wreck.json). The ten solids keep their [placement study](../../design/game/orientation-room/intro/placement-study.md) boxes. Panel C includes the loose wheel. The two extra meshes have no collision. `Impact` covers the floor damage and scatter. `TreadScars` sits on the last five treads. Verification runs the placement study in memory and checks both detail meshes on reimport.
+
+The game can use the proposed `effects` in world X,Y,Z metres. Treat `rate_hz` as a mean frequency, with irregular gaps between eye pulses and spark bursts. Each spark burst emits three particles. Smoke uses a particle rate. Only the head has the `WreckEye` material. The GLB has no emission.
+
+For the paired Cycles previews, run the render command below with `-- wreck-before /path/to/baseline-glbs` or `-- wreck-after`. ImageMagick stacks the landing above the stair foot. Both use the recorded positions from shots 24 and 25 with tighter vertical fields of view of 32° and 54°, simplified hangar surfaces and fixed area lighting.
+
 ## Placement and lighting handoff
 
 [Placement changes](placement-changes.json) gives the two new centres in metres. Keep the start on the door axis at X −34.65, Z 3.20, facing +X (yaw −90°). The lectern faces the player and leaves the straight approach open. Move its existing 0.50 × 0.94 × 0.50 collision box with it. The rack moves 3.60 m east so the drawer spans X −23.20…−22.40 and the shelf −22.40…−21.60. Both still face north at Z 5.90. Keep the bench, stands, lock and door in place.

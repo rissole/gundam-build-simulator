@@ -51,6 +51,14 @@ var moving := false
 ## The emergency case door: 0 shut .. 1 open; it opens as the backup manual is taken.
 var case_open := 0.0
 var _case_sign := 1.0
+## Seconds of play the wreck's effects have run since the door first opened. They
+## stop for good at WRECK_EFFECT_SECONDS (user rule, 2026-12-19: "too distracting
+## otherwise"); saved, so a reload never restarts them.
+var wreck_effects := 0.0
+const WRECK_EFFECT_SECONDS = 120.0
+## [{type, node, ...data}] built from orientation-wreck.json "effects".
+var _effects: Array[Dictionary] = []
+var _eye_material: StandardMaterial3D
 var spec: Dictionary
 var annex_root: Node3D
 var balcony_root: Node3D
@@ -265,6 +273,7 @@ func _build_visuals() -> void:
 	if balcony != null:balcony_root.add_child(balcony)
 	var wreck := _model("wreck")
 	if wreck != null:balcony_root.add_child(wreck)
+	_build_effects(wreck)
 	_build_case([balcony_root,props])
 	for body in balcony_root.get_children():
 		if not body is StaticBody3D or body.has_meta("case"):continue
@@ -435,6 +444,7 @@ func _player_clear() -> bool:
 func physics(delta: float) -> void:
 	_update_hiding()
 	_update_flicker(delta)
+	_update_effects(delta)
 	if not is_instance_valid(game.player):return
 	_note_movement()
 	if manual == "robot" and case_open < 1.0:
@@ -461,6 +471,134 @@ func _note_movement() -> void:
 	# Airborne and rising: a ramp's slide along its slope does not count.
 	if not jumped and not game.player.is_on_floor() and velocity.y > 1.5:jumped = true
 	if not crouched and bool(game.get("crouched")):crouched = true
+
+# --- Wreck effects -------------------------------------------------------------
+
+## FAB-1's dying eye, neck sparks and smoke wisp, as orientation-wreck.json
+## "effects" describes them. CPU particles: the web build's Compatibility
+## renderer runs them, and they are few.
+func _build_effects(wreck: Node3D) -> void:
+	if not FileAccess.file_exists(WRECK):return
+	var data = JSON.parse_string(FileAccess.get_file_as_string(WRECK))
+	var list = data.get("effects",[]) if data is Dictionary else []
+	if not list is Array:return
+	for entry in list:
+		if not entry is Dictionary or not entry.get("position") is Array:continue
+		var effect: Dictionary = entry.duplicate()
+		match str(entry.get("type","")):
+			"flicker":
+				var eye: MeshInstance3D = _eye_mesh(wreck,str(entry.get("material","WreckEye")))
+				if eye == null:continue
+				_eye_material = StandardMaterial3D.new()
+				_eye_material.albedo_color = Color("200406")
+				_eye_material.emission = _colour(entry.get("color","#ff2036"))
+				_eye_material.emission_energy_multiplier = 4.0
+				eye.material_override = _eye_material
+				effect.wait = 0.0
+			"sparks":
+				var sparks := _particles(entry,int(entry.get("count",3)),float(entry.get("lifetime_s",.14)),float(entry.get("speed_m_s",1.4)),.012)
+				sparks.one_shot = true
+				sparks.explosiveness = 1.0
+				sparks.spread = 70.0
+				sparks.gravity = Vector3(0,-9.8,0)
+				var colours: Array = entry.get("colors",["#ffffff"])
+				var ramp := Gradient.new()
+				ramp.set_color(0,_colour(colours[0]))
+				ramp.set_color(1,_colour(colours[-1]))
+				sparks.color_ramp = ramp
+				effect.node = sparks
+				effect.wait = 0.0
+			"smoke":
+				var rate := float(entry.get("rate_hz",4.0))
+				var life := float(entry.get("lifetime_s",1.7))
+				var smoke := _particles(entry,maxi(1,int(ceil(rate*life))),life,float(entry.get("speed_m_s",.3)),float(entry.get("radius_m",.04))*2.0)
+				smoke.spread = 12.0
+				smoke.gravity = Vector3.ZERO
+				smoke.scale_amount_max = 2.5
+				var colour := _colour(entry.get("color","#86939c"))
+				var fade := Gradient.new()
+				fade.set_color(0,Color(colour,float(entry.get("opacity",.13))))
+				fade.set_color(1,Color(colour,0.0))
+				smoke.color_ramp = fade
+				effect.node = smoke
+			_:continue
+		effect.type = str(entry.type)
+		_effects.append(effect)
+	_stop_effects()
+
+func _eye_mesh(root: Node3D, material_name: String) -> MeshInstance3D:
+	if root == null:return null
+	for node in root.find_children("*","MeshInstance3D",true,false):
+		var mesh: Mesh = node.mesh
+		if mesh == null:continue
+		for surface in mesh.get_surface_count():
+			var material := mesh.surface_get_material(surface)
+			if material != null and material.resource_name == material_name:return node
+	return null
+
+func _particles(entry: Dictionary, amount: int, lifetime: float, speed: float, size: float) -> CPUParticles3D:
+	var particles := CPUParticles3D.new()
+	particles.name = "Wreck"+str(entry.get("type","")).capitalize()
+	particles.amount = amount
+	particles.lifetime = lifetime
+	particles.direction = Vector3.UP
+	particles.initial_velocity_min = speed*.6
+	particles.initial_velocity_max = speed
+	particles.emitting = false
+	var quad := QuadMesh.new()
+	quad.size = Vector2(size,size)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.vertex_color_use_as_albedo = true
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	quad.material = material
+	particles.mesh = quad
+	balcony_root.add_child(particles)
+	particles.position = _vec(entry.position)
+	return particles
+
+## Whether the wreck's effects run now: from the door's first opening, for
+## WRECK_EFFECT_SECONDS of play.
+func wreck_effects_on() -> bool:
+	return released and wreck_effects < WRECK_EFFECT_SECONDS
+
+func _update_effects(delta: float) -> void:
+	if not wreck_effects_on():
+		if wreck_effects > 0.0:_stop_effects()
+		return
+	wreck_effects = minf(wreck_effects+delta,WRECK_EFFECT_SECONDS)
+	for effect in _effects:
+		match effect.type:
+			"flicker":
+				# Dark, with short red pulses at about rate_hz, a little irregular.
+				effect.wait -= delta
+				if effect.wait <= 0.0:
+					var lit: bool = _eye_material.emission_enabled
+					_eye_material.emission_enabled = not lit
+					var period := 1.0/maxf(float(effect.get("rate_hz",1.6)),.01)
+					effect.wait = _rng.randf_range(.6,1.4)*period if lit else float(effect.get("duration_s",.085))
+			"sparks":
+				effect.wait -= delta
+				if effect.wait <= 0.0:
+					effect.node.restart()
+					effect.node.emitting = true
+					effect.wait = _rng.randf_range(.5,1.5)/maxf(float(effect.get("rate_hz",.46)),.01)
+			"smoke":
+				effect.node.emitting = true
+	if not wreck_effects_on():_stop_effects()
+
+func _stop_effects() -> void:
+	if _eye_material != null:_eye_material.emission_enabled = false
+	for effect in _effects:
+		if effect.has("node") and effect.node is CPUParticles3D:effect.node.emitting = false
+
+## Each running effect: {type, on}. Tests read this.
+func effects_state() -> Array:
+	return _effects.map(func(effect):
+		# Sparks are short one-shot bursts: count them on while they keep firing.
+		var on: bool = wreck_effects_on() if effect.type != "smoke" else effect.node.emitting
+		return {"type":effect.type,"on":on})
 
 func _update_flicker(delta: float) -> void:
 	if parts.get("flicker") == null:return
@@ -588,15 +726,16 @@ func undo(owner: String) -> Dictionary:
 	if pin:return {"handled":true,"error":"Pull the lock pin first"}
 	return {"handled":false,"error":""}
 
-const SNAPSHOT_KEYS = ["version","manual","pin","released","door","walked","jumped","crouched"]
+const SNAPSHOT_KEYS = ["version","manual","pin","released","door","walked","jumped","crouched","wreck_effects"]
 
 func capture() -> Dictionary:
-	return {"version":1,"manual":manual,"pin":pin,"released":released,"door":door,"walked":walked,"jumped":jumped,"crouched":crouched}
+	return {"version":1,"manual":manual,"pin":pin,"released":released,"door":door,"walked":walked,"jumped":jumped,"crouched":crouched,"wreck_effects":wreck_effects}
 
 func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
 	if not data is Dictionary or not data.has_all(SNAPSHOT_KEYS) or data.size() != SNAPSHOT_KEYS.size() or data.version != 1:return ["Invalid orientation room snapshot."]
 	if data.manual not in MANUALS or data.door not in DOORS or not [data.pin,data.released,data.walked,data.jumped,data.crouched].all(func(flag):return flag is bool):return ["Invalid orientation room state."]
 	if data.manual == "none" and (data.walked or data.jumped or data.crouched):return ["Movement counts only once the orientation manual is held."]
+	if not (data.wreck_effects is float or data.wreck_effects is int) or data.wreck_effects < 0 or data.wreck_effects > WRECK_EFFECT_SECONDS or (not data.released and data.wreck_effects > 0):return ["Invalid orientation room state."]
 	if data.pin and not cog_seated(candidate):return ["The lock pin has no seated drive cog."]
 	if data.released != (data.door != "closed") or (data.released and not data.pin):return ["The door and its lock disagree."]
 	return []
@@ -609,6 +748,8 @@ func apply(data: Dictionary) -> void:
 	walked = data.walked
 	jumped = data.jumped
 	crouched = data.crouched
+	wreck_effects = float(data.wreck_effects)
+	if not wreck_effects_on():_stop_effects()
 	lift = 1.0 if door == "open" else 0.0
 	moving = false
 	case_open = 1.0 if manual == "robot" else 0.0
@@ -617,7 +758,7 @@ func apply(data: Dictionary) -> void:
 
 ## Stage supply: the room as the player leaves it, door locked behind them.
 func supply_complete() -> void:
-	apply({"version":1,"manual":"robot","pin":true,"released":true,"door":"locked","walked":true,"jumped":true,"crouched":true})
+	apply({"version":1,"manual":"robot","pin":true,"released":true,"door":"locked","walked":true,"jumped":true,"crouched":true,"wreck_effects":WRECK_EFFECT_SECONDS})
 
 ## Where a player starts in a fresh workshop: [x, y, z, yaw radians].
 func start_pose() -> Array:

@@ -1,6 +1,8 @@
 """Blender lighting studies from the exported GLBs. See README for usage."""
 import json
 import sys
+import subprocess
+import tempfile
 from math import pi, radians, tan
 from pathlib import Path
 
@@ -156,8 +158,53 @@ def render(name, source):
     bpy.ops.render.render(write_still=True)
 
 
+def wreck_views(name, source):
+    """Photos 24 and 25, tighter lenses for inspecting the exported meshes."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    for asset in ('balcony','wreck'):
+        root = source if asset=='wreck' else ASSETS
+        bpy.ops.import_scene.gltf(filepath=str(root/f"orientation-{asset}.glb"))
+    hangar()
+    scene.world = bpy.data.worlds.new('Ambient')
+    scene.world.color = (.18,.21,.26)
+    for spec in json.loads((ASSETS/'orientation-lights.json').read_text())['lights']:
+        if spec['group']=='balcony':
+            light(spec)
+    for pos,power,size in [((-9,6,15),670,4),((-13,4,20),380,3)]:
+        bpy.ops.object.light_add(type='AREA',location=xyz(pos))
+        lamp = bpy.context.object
+        lamp.data.energy, lamp.data.size = power,size
+        lamp.rotation_euler = (xyz((-12,0,17))-lamp.location).to_track_quat('-Z','Y').to_euler()
+    bpy.ops.object.camera_add()
+    cam = scene.camera = bpy.context.object
+    cam.data.sensor_fit = 'VERTICAL'
+    scene.render.engine = 'CYCLES'
+    scene.cycles.samples = 12
+    scene.cycles.use_denoising = True
+    scene.view_settings.view_transform = 'AgX'
+    scene.render.resolution_x,scene.render.resolution_y = 1440,800
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = 'PNG'
+    OUTPUT.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=HERE) as tmp:
+        images = []
+        for i,(eye,target,fov) in enumerate([
+                ((-12.75,4.14,9.89),(-12,.0,17.4),32),
+                ((-12.75,1.62,15.75),(-11.94,.42,17.415),54)]):
+            cam.location = xyz(eye)
+            cam.rotation_euler = (xyz(target)-cam.location).to_track_quat('-Z','Y').to_euler()
+            cam.data.lens = cam.data.sensor_height/(2*tan(radians(fov/2)))
+            scene.render.filepath = str(Path(tmp)/f'{i}.png')
+            bpy.ops.render.render(write_still=True)
+            images.append(scene.render.filepath)
+        subprocess.run(['magick',*images,'-append',str(OUTPUT/(name+'.png'))],check=True)
+
+
 args = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
-if args and args[0]=='old-spawn':
+if args and args[0] in ('wreck-before','wreck-after'):
+    wreck_views(args[0],Path(args[1]) if len(args)>1 else ASSETS)
+elif args and args[0]=='old-spawn':
     render('old-spawn',Path(args[1]))
 else:
     for view in args or list(VIEWS)[1:]:

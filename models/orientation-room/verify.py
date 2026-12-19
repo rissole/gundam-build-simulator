@@ -18,7 +18,8 @@ PIVOT = (-14.50,5.92,5.65)
 PIN = (-14.64,6.14,5.10)
 SEAT = (-14.434,6.52,5.8)
 LAYOUT = json.loads((ASSETS/"workshop-layout.json").read_text())["workshop"]["orientation"]
-PIECES = json.loads((ASSETS/"orientation-wreck.json").read_text())["pieces"]
+WRECK = json.loads((ASSETS/"orientation-wreck.json").read_text())
+PIECES = WRECK["pieces"]
 CASE = dict(Case=(-13.645,1.30,17.14),CaseDoor=(-13.53,1.30,17.48),
             CaseGlass=(-13.52,1.30,17.14),BackupManual=(-13.60,1.30,17.14))
 EXPECTED = {
@@ -31,7 +32,8 @@ EXPECTED = {
                  Pin=PIN, PinAxis=PIN, Lever=PIVOT, LeverPivot=PIVOT),
     "props": dict(Lectern=(LX,5.04,LZ), OrientationManual=(LX,6.042351,LZ)),
     "balcony": dict.fromkeys("Deck Rails Brackets Flight1 Landing Flight2 Posts StairLights".split(), ZERO) | CASE,
-    "wreck": {p["node"]:p["boxes"][0]["center"] for p in PIECES},
+    "wreck": {p["node"]:p["boxes"][0]["center"] for p in PIECES}
+             | dict(Impact=ZERO,TreadScars=ZERO),
 }
 EPS = 1e-5
 
@@ -87,6 +89,8 @@ def imported():
             # Test the actual triangles with the door raised. Keep surface IDs
             # so a hit on the eye bezel cannot stand in for a hit on the eye.
             faces = [list(t.vertices) for t in mesh.loop_triangles]
+            if name in ("Impact","TreadScars"):
+                meshes[name+" triangles"] = pts[np.asarray(faces)]
             materials = [mesh.materials[t.material_index].name for t in mesh.loop_triangles]
             raised = pts+(0,3.5,0) if name=="Leaf" else pts
             trees[name] = BVHTree.FromPolygons(raised,faces,all_triangles=True),materials
@@ -131,7 +135,7 @@ def imported():
                     if u > -11.5+EPS and w > 5+EPS:
                         assert name=="Rails" and y>5.04 and w<=5.2, name
         print(asset,triangles,'triangles')
-        assert 0 < triangles < (40000 if asset=='annex' else 15000)
+        assert 0 < triangles < {"annex":40000,"wreck":18000}.get(asset,15000)
     return meshes,origins,trees,targets,structure
 
 
@@ -409,11 +413,14 @@ def sightlines(m,trees,targets,study):
     print(f"Case at toe {dist(study.foot,glass):.3f}, pickup {dist(study.pickup,glass):.3f}, "
           f"farthest pane corner {far:.3f}, book {dist(study.pickup,book):.3f}")
 
-    for name,eye in study.eyes.items():
-        assert first(eye,study.target)[0]=="Torso",name
+    # The recorded playthrough aims straight at the wreck on the descent.
+    for name,eye in (study.eyes | {"Landing":(-12.75,4.14,9.89),
+                                  "Stair foot":(-12.75,1.62,15.75)}).items():
+        if name in study.eyes:
+            assert first(eye,study.target)[0]=="Torso",name
         assert first(eye,targets["Torso"])[0]=="Torso",name
         assert first(eye,targets["Head"])==("Head","WreckEye"),name
-        print(name,"to scatter centre, grille and WreckEye clear")
+        print(name,"to grille and WreckEye clear")
 
     # Rotation of the child pane and frame around the exported hinge.
     moving = np.vstack((m["CaseDoor"],m["CaseGlass"]))-CASE["CaseDoor"]
@@ -422,6 +429,35 @@ def sightlines(m,trees,targets,study):
         opened = moving @ np.array([[c,0,-s],[0,1,0],[s,0,c]])+CASE["CaseDoor"]
         assert opened[:,0].min()>m["Case"][:,0].max()
     assert opened[:,0].max()>-12.86 and opened[:,2].min()>17.46
+
+
+def wreck_details(m,trees,targets,study,room):
+    floor = m["Impact"]
+    assert 0 <= floor[:,1].min() and floor[:,1].max() < .03
+    fork = [(-10.5,study.pickup[2]),(-10.5,17.5)]
+    paths = [study.pad,*study.corridor(study.path),*study.corridor(fork)]
+    gap = min(room.gap(bounds(tri),box) for tri in m["Impact triangles"] for box in paths)
+    assert gap > 0, gap
+    # Every paint chip lies flat on a single closed strip of the second flight.
+    for tri in m["TreadScars triangles"]:
+        x,y,z,u,v,w = bounds(tri)
+        check(y,v)
+        i = int((z-study.LOW)/room.TREAD)
+        assert 0<=i<14 and -13.57<=x<u<=-11.93 and w<study.TOE
+        assert any(a<=z-study.LOW-i*room.TREAD and w-study.LOW-i*room.TREAD<=b
+                   for a,b in [(0,.032),(.0645,.0855),(.1245,.1455),(.1845,.2055),(.238,.27)])
+        hit,_,_,d = trees["Flight2"][0].ray_cast(Vector(tri.mean(axis=0)),Vector((0,-1,0)),.002)
+        assert hit is not None and 0<d<.002
+    effects = {e["type"]:e for e in WRECK["effects"]}
+    assert set(effects)=={"flicker","sparks","smoke"}
+    assert effects["flicker"]["material"]=="WreckEye"
+    assert dist(effects["flicker"]["position"],targets["Head"])<.015
+    assert effects["sparks"]["colors"]==["#69edff","#ffffff"]
+    for k,e in effects.items():
+        part = "Head" if k=="flicker" else "Torso"
+        assert e["rate_hz"]>0 and trees[part][0].find_nearest(Vector(e["position"]))[3]<.035
+    print(f"Floor details {floor[:,1].max()*1000:.1f} mm high, {gap:.3f} m clear of paths and runout")
+    print("Tread paint supported, three effect anchors checked")
 
 
 def placement_study(m,trees,targets,structure):
@@ -443,7 +479,8 @@ def placement_study(m,trees,targets,structure):
     check((study.HEAD,study.MID,study.LOW,study.TOE,study.END),
           (5,8.78,10.78,14.56,16.56))
     assert len(PIECES)==len(study.pieces)==10
-    assert EXPECTED["wreck"].keys()==study.pieces.keys()
+    assert {p["node"] for p in PIECES}==study.pieces.keys()
+    wreck_details(m,trees,targets,study,room)
     for piece in PIECES:
         name = piece["node"]
         box, = piece["boxes"]
