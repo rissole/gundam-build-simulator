@@ -17,6 +17,7 @@ Status: **accepted** = the user said so; **checked** = routine suites only; **aw
 player response pending. Newest first; full narratives in the
 [2026-12-18 archive](history/workshop-state-20261218.md).
 
+- **Look demo plan (2026-12-20):** user chose a demo of foot → both legs → hip in the gantry, in the approved look with full engineering detail, modelled by Astra in Blender (real models, not generator scripts); finished subassemblies merge for performance. Phase 0, a thigh-and-knee look pilot, is next ([plan](look-demo-plan.md)).
 - **Movable crane places (2026-12-20):** crane trips are planned from places, not hand-placed waypoints: lift and approach are offsets from the source and receiver, the carry between is generated ([crane_routes.py](../../game/workshop/tools/crane_routes.py)). Heavy Module Bay, stores, leg racks, arm parking and the transfer lane are each defined once in the blockout author; gantry hold bands follow the front wings; ride boarding, lamps and call paths are relative. 26 of 31 routes regenerate unchanged; the five head-to-fixture trips now land over the fixture, as the spatial study intended. The gantry and robot are not anchored yet. Checked: routine suite; resolved ride data, bands and lane equal the old values; stage setup reaches `complete`; the windowed `crane_ride_journey_test` (user-requested) rode all 31 trips and its 93 rider views match the 2026-12-19 run apart from the glow pulse and the five new head landings. Also fixed: stage setup opened the upper gantry for the crown's fixture trip, so `--stage=complete` stopped there. Head landings **awaiting playtest** ([README](../../game/workshop/README.md#equipment-controls)).
 - **Orientation room (2026-12-19):** raised onboarding annex west of the hangar with a balcony and stair, orientation manual, drive-cog build that opens the door, robot manual past it. **Built** (stage `orientation`, where a new workshop starts; later stages supply it); mechanical checks only, not yet played, no sound ([plan](orientation-room-plan.md), [spatial study](orientation-room/spatial-study.md), [checks](robot-workshop-playtest-checklist.md#orientation-room--2026-12-19)).
 - **Manual drawings in shelf colours (2026-12-19):** every drawing shows the step's parts in their own materials under neutral white light with a grey reflection sky; the rest is translucent context. Checked, **awaiting playtest** ([checklist](robot-workshop-playtest-checklist.md#playtester-findings--2026-12-19)).
@@ -73,7 +74,8 @@ the manual "Deploy web build" action.
    [OPEN_QUESTIONS.md](../../models/leg-lg01/OPEN_QUESTIONS.md) (11 open, 6 working defaults,
    1 partly resolved), then confirm or overturn the defaults. Also decide its
    [remaining concept mismatches](../../models/leg-lg01/MODELING_NOTES.md#remaining-mismatches-with-the-concept-sheets).
-4. Pick from the deferred items below only after a decision.
+4. [Look demo](look-demo-plan.md): Phase 0 thigh-and-knee pilot, then look approval, breakdowns, models and integration for foot, legs and hip.
+5. Pick from the deferred items below only after a decision.
 
 ## Active rules
 
@@ -169,9 +171,9 @@ the manual "Deploy web build" action.
   foot and leg models exist, because its joint ranges, ghost and SEAT pose depend on them.
   The leg rig already proves the control scheme. Design: [B5](robot-workshop-plan.md#foot-rig--b5-design-after-checkpoint-b).
 - A later PDA could reduce console walks; how it is acquired and unlocked is open.
-- Out of scope for now: detailed component internals, finished art, loose-chain
-  physics, detailed Blender leg assets, powered mechanisms, armor, more robot
-  branches and AR.
+- Out of scope for now: loose-chain physics, powered mechanisms, more robot
+  branches and AR. Detailed internals, finished art and armor are in scope for the
+  foot, legs and hip only ([look demo](look-demo-plan.md)).
 
 ## Human checkpoints
 
@@ -189,6 +191,7 @@ Read only what the task needs. Specific sections are linked from the rules above
 
 | Document | Read it when |
 | --- | --- |
+| [look-demo-plan.md](look-demo-plan.md) | Working on the foot/leg/hip look demo, detailed models or their integration |
 | [robot-workshop-playtest-checklist.md](robot-workshop-playtest-checklist.md) | Playtesting, or recording findings |
 | [parts-hall-plan.md](parts-hall-plan.md) and [layout](parts-hall-layout.svg) | Changing part storage, aisles, workbenches or the preparation stands |
 | [orientation-room-plan.md](orientation-room-plan.md) | Working on the onboarding room, its build, the door or the manual pickups |

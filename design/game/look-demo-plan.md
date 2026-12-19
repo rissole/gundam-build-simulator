@@ -1,0 +1,102 @@
+# Look demo: foot → leg → hip in the approved look
+
+Started 2026-12-20. Plan for a playable demo of the left foot, both legs and the
+hip assembly, built from detailed parts and finished in the approved look.
+Read [workshop state](workshop-state.md) first.
+
+## Decisions (user, 2026-12-20)
+
+- **Demo endpoint:** the hip assembly and both legs docked in the gantry. The rest
+  of the robot stays blockout. The hip may enter the gantry before or after the
+  first leg is built.
+- **Look governs the outside.** Where the approved concept sheets conflict with
+  older engineering interfaces or workshop rig sizes, the sheets win and the
+  mechanism or rig adapts. Joint centres and the robot's datums stay fixed.
+- **Both look and engineering.** Internals must read as a convincing real
+  mechanism to Gundam builders: frames, bearings, actuators, hoses, bolts.
+- **Full build detail.** Keep the detailed part breakdowns (the foot is meant to
+  be complicated). For performance, a finished subassembly merges into combined
+  meshes, as the pitch actuator already does
+  (`game/workshop/scripts/assembly_render_group.gd`). Internals hide only behind
+  closed armor.
+- **Real models, made by Astra in Blender.** Not parametric generator scripts.
+  The `.blend` is the source file. Astra models to the concept images with
+  hard-surface technique (chamfers, folded plate returns, recessed hardware,
+  weighted normals, baked detail), edits the file in place and iterates on
+  side-by-side renders against the sheets. Astra drives Blender through Python in
+  a headless session; that is the tool, not the method.
+  The LG-01-3D-01 model was the other kind: coordinates fixed by the specs and the
+  whole scene rebuilt by code. That is why it reads as CAD (round-3 scores 2–4/5).
+  This supersedes the 2026-12-18 "no content pipeline / no leg-model integration"
+  direction for these three sections.
+
+## What exists (inventory, 2026-12-20)
+
+Everything robot-related is in the repo; Codex image history holds only drafts
+of the same sheets. No hip, torso, arm or head concept art exists.
+
+| Section | Concept art | Part breakdown | 3D model | In game now |
+| --- | --- | --- | --- | --- |
+| Whole robot | Approved [turnaround, three-quarter, style sheet](../visual-design/turnaround/README.md); [concept B](../visual-design/concepts/README.md); [silhouette mannequin](../../models/silhouette-mannequin/README.md) | — | Mannequin only | — |
+| Foot | [FA-02](../legs/foot-and-ankle/images/README.md) assembled, armor/soles, structure: generated, **not approved**. FA-01 sheets superseded | [foot-components.csv](../legs/foot-and-ankle/foot-components.csv) (182 rows, 745 objects), [hardware.csv](../legs/foot-and-ankle/hardware.csv) (258 bolts + washers), [parts.md](../legs/foot-and-ankle/parts.md), [actuators](../legs/foot-and-ankle/actuators.md), [dimensions](../legs/foot-and-ankle/dimensions.md), [assembly](../legs/foot-and-ankle/assembly-and-review.md) | Inside LG-01-3D-01 (FA-02, 3.36 m); FA-01 package (3.00 m) | FA-01 GLB, grey, old size, arrives built; player fits heel pads and pitch actuator |
+| Leg | [LG-01](../legs/images/README.md) assembled, armor/thrusters, structure: **approved** | [leg-components.csv](../legs/leg-components.csv) (41 rows, 68 objects) | [LG-01-3D-01](../../models/leg-lg01/README.md): 813 objects, 582k tris, 69-step viewer, not user-reviewed, 11 open questions | 13 structural parts at old proportions, no armor |
+| Hip/waist | **None** | Only the spec's [connection allocation table](../torso/pelvis-and-waist.md#physical-connection-allocation-and-manual-outline); spec predates the 3.60 m silhouette | None | Prepared PV blockout delivered as one module; player fits rings, stops, cylinders, pins |
+| Workshop | — | — | — | Rigs, cradles and gantry sized for the old envelopes (leg cradles X±0.80 vs a 1.80 m thigh) |
+
+## Phases
+
+Each phase ends at a user checkpoint. Agents: Astra (Codex) for images and all
+model work; Opus writes briefs, docs and game integration and verifies.
+
+### 0. Look pilot: thigh and knee (Astra)
+
+Prove the method before committing the whole demo to it. Astra models the thigh
+and knee rows of the leg list (structure, knee joint, cylinders, thigh armor,
+kneecap and guards) as real models, using LG-01-3D-01 only as a reference for
+interfaces and mechanism layout. It produces a `.blend`, a per-part GLB and
+comparison sheets in the LG-01 sheet views. Opus places the GLB as a static
+display in the hangar so the user sees it under game lighting and in the web
+build. **Checkpoint:** is this the look and fidelity? If not, change the method
+before Phase 3.
+
+### 1. Approve the look of every demo section (Astra images, user approval)
+
+- Foot: compare FA-02 with the turnaround foot, then approve the sheets or
+  correct them.
+- Leg: approved. Resolve the [remaining mismatches](../../models/leg-lg01/MODELING_NOTES.md#remaining-mismatches-with-the-concept-sheets)
+  in favour of the sheets (knee width, ankle-guard thickness, foot roof, detail
+  density).
+- Hip/waist: update `pelvis-and-waist.md` to the 3.60 m silhouette, then generate
+  assembled, armor and structure sheets in the turnaround style.
+
+### 2. Breakdown and build design per section (docs)
+
+- **Foot, on the foot rig.** Built from the frame up: rails and crossmembers →
+  ankle cradle and ring → three actuators (pitch already a bench build; roll and
+  forefoot follow it) → forefoot hinge → services → five shells → carriers and
+  pads. This triggers the deferred foot-rig conversion.
+- **Leg, on the leg rig.** Skeleton → knee cylinders → thruster cradle and engines
+  → services → armor → dock. Decide armor before or after docking.
+- **Hip, on the heavy module rig.** Write the parts list (CSV) and an exploded
+  view. Bridge → socket housings → waist bearing, yoke and lean → crane to gantry;
+  front guards after the legs dock.
+- Check what the stage chain enforces for hip-before/after-leg order.
+
+### 3. Models, section by section in build order: foot, leg, hip (Astra)
+
+One object per physical instance, as in the breakdowns. Mergeable subassemblies
+marked in the scene. Exploded view and build viewer from the same file.
+
+### 4. Game integration (Opus, with the assembly-review skill)
+
+Visual meshes keyed by part number; slots, aim points and manuals rebuilt on the
+new parts; rigs, cradles and gantry resized with coarse boxes plus about 0.5 m
+margin; stage data; routine regressions; the user's playtest. Right leg mirrors
+the left.
+
+## Open questions
+
+- Armor on the leg before or after docking (rig envelope vs build order).
+- Which existing workshop rigs survive the new envelopes unchanged.
+- Triangle budget for the web build once subassemblies merge; measure in the
+  pilot rather than guess.
