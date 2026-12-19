@@ -257,7 +257,7 @@ func refresh_rig() -> void:
 	bridge.visible=crane!=null and crane.uid==spec.uid
 	if not bridge.visible:return
 	var amount=rig if active and crane.task==_crane_task() else 0.0
-	crane.rig_bar.mesh.size=AssemblyRuntime.vec(spec.rig.full_size).lerp(AssemblyRuntime.vec(spec.rig.aft_size),amount)
+	crane.size_spreader(AssemblyRuntime.vec(spec.rig.full_size).lerp(AssemblyRuntime.vec(spec.rig.aft_size),amount))
 	var end_id=""
 	for id in crane.endpoints:
 		if crane.endpoints[id].point==spec.front_point:end_id=id

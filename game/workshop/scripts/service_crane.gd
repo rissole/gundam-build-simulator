@@ -46,7 +46,8 @@ var endpoints: Dictionary = {}
 var load_body: AnimatableBody3D
 var stock_bodies: Dictionary = {}
 var beam: Node3D
-var rig_bar: MeshInstance3D
+var rig_bar: Node3D
+var rig_size: Vector3
 var rig_center = 1.7
 var end_nodes: Dictionary = {}
 var cables: Dictionary = {}
@@ -137,7 +138,9 @@ func _make_rig() -> void:
 	var dark = game.material(Color("263a43"),.45)
 	var green = game.material(Color("7cc7a7"),.25)
 	beam = Node3D.new();beam.name = "LoweredMagneticBeam";add_child(beam)
-	rig_bar = game.box(beam,Vector3(0,0,1.7),Vector3(.28,.18,2.9),steel)
+	rig_bar = Node3D.new();rig_bar.name = "Spreader";beam.add_child(rig_bar)
+	for member in ["Left","Right","Front","Back","Cross"]:
+		game.box(rig_bar,Vector3.ZERO,Vector3.ONE,steel).name = member
 	_configure_rig_bar()
 	var all_ends: Array=END_IDS.duplicate();var all_points: Array=POINT_IDS.duplicate()
 	for spec in tasks.values():
@@ -959,6 +962,9 @@ func _refresh() -> void:
 		if end.state == "held":point = game.camera.global_transform*Vector3(0,0,-.65)
 		elif end.state == "attached":point = _cable_position(load_pose(),POINT_IDS.find(end.point))
 		end_nodes[id].global_transform = _end_transform(load_pose(),POINT_IDS.find(end.point)) if end.state=="attached" and config.spec.has("magnetic_normal") else Transform3D(Basis.IDENTITY,handle_position(end.point) if end.state=="attached" else point)
+		# Terminate inside the upper face of an attached magnet, above its lifting point.
+		if end.state == "attached" and not config.spec.has("magnetic_normal"):
+			point = point.move_toward(anchor,.04)
 		_line(cables[id],anchor,point,1)
 		markers[POINT_IDS[index]].global_position = handle_position(POINT_IDS[index])+Vector3(0,.008,0)
 		markers[POINT_IDS[index]].scale=Vector3(1,15,.07) if config.spec.has("handle_points") else Vector3.ONE
@@ -1134,7 +1140,7 @@ func _configure_rig_bar() -> void:
 		for point in spread:
 			var world: Vector3=frame*point;low=low.min(world);high=high.max(world)
 		rig_center=0;rig_bar.position=Vector3.ZERO
-		var mesh=BoxMesh.new();mesh.size=Vector3(high.x-low.x+.28,.18,high.z-low.z+.34);rig_bar.mesh=mesh
+		size_spreader(Vector3(high.x-low.x+.28,.18,high.z-low.z+.34))
 		return
 	var min_z = minf(points[0].y,points[1].y)
 	var max_z = maxf(points[0].y,points[1].y)
@@ -1142,5 +1148,22 @@ func _configure_rig_bar() -> void:
 	rig_bar.position = Vector3(0,0,rig_center)
 	# Each selected task has its own supported two-point spread. Fork magnets
 	# span across X; shin/beam magnets span along the load's canonical length.
-	var mesh = BoxMesh.new();mesh.size = Vector3(absf(points[0].x-points[1].x)+.28,.18,max_z-min_z+.34)
-	rig_bar.mesh = mesh
+	size_spreader(Vector3(absf(points[0].x-points[1].x)+.28,.18,max_z-min_z+.34))
+
+## Keep the full clearance box even as the core guide retracts the frame.
+func size_spreader(size: Vector3) -> void:
+	if rig_size == size:return
+	rig_size = size
+	# Cover the anchors inset .14 and .17 from the ends. Narrow two-point
+	# rigs keep an opening along their length, with one rib under the mast.
+	var x := minf(.16,size.x*.3)
+	var z := minf(.18,size.z*.3)
+	for side in [-1,1]:
+		var upright: MeshInstance3D = rig_bar.get_node("Left" if side < 0 else "Right")
+		upright.mesh.size = Vector3(x,size.y,size.z)
+		upright.position.x = side*(size.x-x)/2
+		var rail: MeshInstance3D = rig_bar.get_node("Front" if side < 0 else "Back")
+		rail.mesh.size = Vector3(size.x-2*x,size.y,z)
+		rail.position.z = side*(size.z-z)/2
+	var cross: MeshInstance3D = rig_bar.get_node("Cross")
+	cross.mesh.size = Vector3(size.x-2*x,size.y,z) if size.z > size.x else Vector3(x,size.y,size.z-2*z)

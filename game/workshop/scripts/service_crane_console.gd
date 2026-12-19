@@ -176,7 +176,10 @@ func _guidance() -> String:
 	if not crane.motion.is_empty():return "The crane stops automatically at its destination."
 	var next: String = crane.next_hint()
 	if not next.is_empty():return next
-	if crane.station == "park":return "Move to the load's pickup location."
+	if crane.station == "park":
+		# A ridden load is fetched from the platform; Call platform says it all.
+		if crane.get("ride") != null and crane.ride.ridden(crane.next_route()):return ""
+		return "Move to the load's pickup location."
 	if not crane.raised:
 		if crane.attached_count() < crane.required_ends:
 			return "Close controls to attach or release the magnets at the load."

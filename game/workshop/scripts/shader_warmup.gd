@@ -10,7 +10,7 @@ const FRAMES_PER_VIEW = 2
 const VIEWS = [Vector3.ZERO,Vector3(0,PI/2,0),Vector3(0,PI,0),Vector3(0,-PI/2,0),Vector3(PI/2,0,0),Vector3(-PI/2,0,0)]
 ## Node properties that hold materials not yet on any mesh (pickup contours, the
 ## carried-part ghost, the completion flash, manual cues).
-const MATERIAL_PROPERTIES = ["material","outline_material","ghost_material","milestone_material"]
+const MATERIAL_PROPERTIES = ["material","outline_material","ghost_material","milestone_material","warm_materials"]
 const SAMPLE_SIZE = 0.01
 const SAMPLE_DISTANCE = 0.6
 ## Browsers finish some compiles in the background and the first frames after
@@ -76,7 +76,11 @@ static func _samples(game: Node) -> Node3D:
 		var node: Node = stack.pop_back()
 		stack.append_array(node.get_children())
 		if not node is Node3D:continue
-		for property in MATERIAL_PROPERTIES:_add(materials,node.get(property))
+		for property in MATERIAL_PROPERTIES:
+			var value = node.get(property)
+			if value is Array:
+				for item in value:_add(materials,item)
+			else:_add(materials,value)
 		if node is GeometryInstance3D:
 			_add(materials,node.material_override)
 			_add(materials,node.material_overlay)

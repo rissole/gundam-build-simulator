@@ -20,6 +20,7 @@ const LIFT_OFF_PATH = .05
 const GLIDE_SPEED = 1.2
 const CALL_SPEED = 4.0
 const FLOOR_THICKNESS = .03
+const LAMP_COLOURS = {"green":Color("3dff7a"),"amber":Color("ffb020"),"off":Color("3a3f45")}
 const DECK_HALF = .75
 ## Lowest deck top: resting on the hangar floor.
 const DECK_REST = .035
@@ -59,6 +60,8 @@ var controls_ui: CanvasLayer
 var clang: AudioStreamPlayer3D
 var clunk: AudioStreamPlayer3D
 var glow: StandardMaterial3D
+## Lamp and glow materials, made up front so the browser warm-up compiles them.
+var warm_materials: Array = []
 var was_seated = false
 
 func setup(owner_crane: Node3D) -> void:
@@ -85,6 +88,8 @@ func setup(owner_crane: Node3D) -> void:
 	spot.rotation.x = -PI/2;spot.spot_range = 30;spot.spot_angle = 4.5;spot.light_energy = 6
 	spot.light_color = Color("ffe9bd");spot.shadow_enabled = false
 	glow = game.material(Color("7cff9a"),0,true)
+	warm_materials = [glow]
+	for colour in LAMP_COLOURS.values():warm_materials.append(game.material(colour,0,colour != LAMP_COLOURS.off))
 	clang = _sound(_clang_stream());clunk = _sound(_clunk_stream())
 	controls_ui = preload("res://scripts/crane_ride_controls.gd").new();add_child(controls_ui);controls_ui.setup(self)
 	crane.changed.connect(_pose)
@@ -131,8 +136,15 @@ func _configure_route() -> void:
 	var deck_local := Vector3(out,float(r.get("deck_y",HOOK_ABOVE_BEAM+MODEL_PLATFORM.y))-HOOK_ABOVE_BEAM,0)
 	platform.position = deck_local
 	var hanger: Node3D = root.get_node("Hanger")
-	# The modelled hanger ends at the platform's inner rail; keep it there.
-	hanger.scale = Vector3((out-DECK_HALF)/(MODEL_PLATFORM.x-DECK_HALF),deck_local.y/MODEL_PLATFORM.y,1)
+	# Unit beams start at the block and the header. Only their length changes.
+	var arm: MeshInstance3D = hanger.get_node("Arm")
+	var header: MeshInstance3D = hanger.get_node("Header")
+	var drop: MeshInstance3D = header.get_node("FrontDrop")
+	header.position.x = out-DECK_HALF-drop.mesh.get_aabb().size.x/2
+	arm.scale.x = header.position.x-arm.position.x
+	var floor_mesh: MeshInstance3D = platform.get_node("Floor")
+	for post in header.get_children():
+		post.scale.y = header.position.y-deck_local.y-floor_mesh.mesh.get_aabb().position.y
 	for shape in body.get_children():
 		if not shape is CollisionShape3D:continue
 		var authored: Vector3 = shape.get_meta("authored")
@@ -189,7 +201,7 @@ func _update_cues() -> void:
 	was_seated = seated
 	if r.is_empty() or state == lamp_state:return
 	lamp_state = state
-	var colour := {"green":Color("3dff7a"),"amber":Color("ffb020"),"off":Color("3a3f45")}[state] as Color
+	var colour: Color = LAMP_COLOURS[state]
 	for lens in lamps:lens.material_override = game.material(colour,0,state != "off")
 
 ## Gate: shut while moving; open only when a walkable surface lies beyond it.
@@ -394,8 +406,8 @@ func _platform_sweep(from: Transform3D, to: Transform3D) -> String:
 	var shapes: Array[Dictionary] = []
 	Sweep.collect_shapes(body,body.global_transform.affine_inverse(),shapes)
 	# The empty spreader bar hangs below the hook block; a loaded rig is the crane's sweep.
-	if not crane._crane_owned() and phase != "approach" and is_instance_valid(crane.rig_bar) and crane.rig_bar.mesh is BoxMesh:
-		var bar = BoxShape3D.new();bar.size = crane.rig_bar.mesh.size
+	if not crane._crane_owned() and phase != "approach" and is_instance_valid(crane.rig_bar):
+		var bar = BoxShape3D.new();bar.size = crane.rig_size
 		shapes.append({"shape":bar,"transform":start.affine_inverse()*Transform3D(Basis.IDENTITY,from.origin+crane.rig_bar.position)})
 	var person = rider()
 	if person != null:Sweep.collect_shapes(person,body.global_transform.affine_inverse(),shapes)

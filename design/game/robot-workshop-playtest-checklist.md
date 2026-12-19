@@ -81,6 +81,23 @@ problems, both fixed and awaiting recheck:
     by the test's clearance check.
   - [ ] Near the waist pins, a slight aim change showed "Missing prerequisite"
     for a chest washer instead of the pin's prompt. Not investigated.
+- **Rendered route run, 2026-12-19 (scripted player input in a real launch, one
+  window; stations placed, view aimed by the driver).** The whole hip trip
+  completes with no script errors. Found and fixed:
+  - [ ] **The rider couldn't see the load** at pickup or landing: the solid
+    spreader slab hid the hip, and the control post stood in the sightline (user:
+    "I told you the crane bottom wouldn't work"). Astra made the spreader an open
+    frame for every route (clearance boxes unchanged), hung the hip's deck 1.72 m
+    below the spreader (eye 7 cm below it) at 3.30 m out, moved the control post to
+    the outboard corner (caps 35 cm apart) and rebuilt the hanger to stretch
+    cleanly. Lamps moved to (12.35/13.65, 10.95, 27.05). Sightline rays from five
+    standing spots: all clear at pickup and through landing. Rendered before/after:
+    the lifting points, the gap and both lamps now show. Awaiting your look.
+  - [ ] The console's hint "Move to the load's pickup location." under Call
+    platform is gone for ridden loads.
+  - [ ] Seated and looking steeply down over the hangar, the counter showed
+    7 fps (28.7 fps a moment earlier). The landing tick costs 29 ms of CPU, so
+    it's rendering load, part of the existing frame-rate work.
 - **Reminder for the rollout (task 5):** the first time each player uses the
   crane, the manual must explain how to get in. Later uses need only the goal.
 

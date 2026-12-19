@@ -2,7 +2,7 @@ extends "res://tests/kit/stage_section.gd"
 ## Riding the crane hook on the hip delivery: call, board, camera-relative
 ## driving, pickup snap, held lift, free travel, landing capture, release and
 ## leaving. Mechanical: held keys are scripted and the rider is placed on the
-## deck. Walking, reach, visibility and feel are the user's playtest.
+## deck. Walking, visibility and feel are the user's playtest.
 var crane: Node
 var ride: Node3D
 var fixture: Node
@@ -58,9 +58,10 @@ func rig_clear(when: String) -> void:
 	var deck: Vector3=ride._deck_world()
 	var room=AABB(deck-Vector3(.74,0,.74),Vector3(1.48,2.0,1.48))
 	var parts: Array=[]
+	var spreader: Array=crane.rig_bar.find_children("*","MeshInstance3D",true,false)
 	var hanger: Array=ride.root.get_node("Hanger").find_children("*","MeshInstance3D",true,false)
-	if ride.root.get_node("Hanger") is MeshInstance3D:hanger.append(ride.root.get_node("Hanger"))
-	for node in [crane.rig_bar]+crane.end_nodes.values()+crane.cables.values()+[crane.mast_cable]+hanger:
+	var hook: Array=[ride.root.get_node("HookBlock"),ride.root.get_node("HookBlock/FloorSpot")]
+	for node in spreader+crane.end_nodes.values()+crane.cables.values()+[crane.mast_cable]+hanger+hook:
 		if node.is_visible_in_tree() and (node.global_transform*node.get_aabb()).intersects(room):parts.append(str(node.name))
 	expect(parts.is_empty(),"crane rig stays out of the platform "+when+": "+str(parts))
 
@@ -93,7 +94,12 @@ func call_and_board() -> bool:
 	expect(not ride.request("operate").is_empty(),"Operate refuses a rider who is not aboard")
 	game.player.global_position=deck+Vector3(0,.05,0);await frames(4)
 	expect(ride.rider()!=null,"player standing on the grating rides the platform")
-	game.player.rotation.y=0;game.camera.rotation.x=0
+	expect(ride.operate_cap.global_position.distance_to(ride.upper_cap.global_position)>=.3,"ride caps have distinct aim points")
+	var driver=PlayerDriver.new(game)
+	driver.look(ride.upper_cap.global_position)
+	expect(game.target.get("action")=="ride:upper","aiming at the gantry switch selects it from deck centre")
+	driver.look(ride.operate_cap.global_position)
+	expect(game.target.get("action")=="ride:operate","aiming at Operate selects it from deck centre")
 	error=ride.request("operate")
 	if not error.is_empty():
 		expect(false,"Operate cap within reach of the rider: "+error)
@@ -178,8 +184,9 @@ func carry_and_land() -> bool:
 func release_and_leave() -> void:
 	expect(crane.attached_count()==0 and not crane._crane_owned(),"magnets let go as the hip seats on its bearings")
 	expect(not fixture.support_secured(),"jaws are still open after release")
-	game.scripted_controls[KEY_SPACE]=true;await frames(40);release_keys();await frames(2)
-	expect(ride.phase=="fly" and crane._beam_pose().origin.y>13.6,"Space lifts the empty hook off the hip")
+	# The side deck must also pass over the top of the installed hip on retreat.
+	game.scripted_controls[KEY_SPACE]=true;await frames(110);release_keys();await frames(2)
+	expect(ride.phase=="fly" and ride._deck_world().y>13.1,"Space lifts the empty hook off the hip")
 	var off: Vector3=Vector3(13,0,22.25)-ride._deck_offset()
 	var at: Vector3=crane._beam_pose().origin
 	if not await fly_to(Vector3(off.x,at.y,off.z),false):return
@@ -203,7 +210,7 @@ func release_and_leave() -> void:
 
 func finish() -> void:
 	var passed=checks.all(func(check):return check.passed)
-	write_evidence("res://verification/crane-ride.json",{"scope":"mechanical crane hook ride on the hip delivery; scripted keys, placed rider; no walking, reach, visibility or feel review","checks":checks})
+	write_evidence("res://verification/crane-ride.json",{"scope":"mechanical crane hook ride on the hip delivery; scripted keys, placed rider; centre aim checks, no walking or player review","checks":checks})
 	print("CRANE_RIDE ","PASS " if passed else "FAIL ",checks.size()," checks")
 	if game!=null:game.free()
 	quit(0 if passed else 1)

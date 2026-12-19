@@ -7,7 +7,9 @@ blender -b --factory-startup --python-exit-code 1 --python models/crane-hook-pla
 ./play.command --headless --editor --import --quit
 ```
 
-Tune `SIDE` (±1), `PLATFORM_OFFSET` (provisional 2.8 m centre to centre), `PLATFORM_DROP`, `DECK` and `RAIL_HEIGHT` in [build.py](build.py). All coordinates below are metres from the cable seat, +Y up, −Z forward.
+## Source pose
+
+[build.py](build.py) authors the platform on +X. The game rotates the whole asset to the selected side. Coordinates below are metres from the cable seat, +Y up, −Z forward. The source deck centre (2.8, −1.2, 0) must match `MODEL_PLATFORM` in [crane_ride.gd](../../game/workshop/scripts/crane_ride.gd) so the collision boxes follow the deck.
 
 | Node | Origin (X, Y, Z) |
 | --- | --- |
@@ -15,11 +17,23 @@ Tune `SIDE` (±1), `PLATFORM_OFFSET` (provisional 2.8 m centre to centre), `PLAT
 | `HookBlock/FloorSpot` | (0, −0.6, 0) at the lens, aimed along local −Y |
 | `Platform` and its `Floor` and `Rails` | (2.8, −1.2, 0) at the grating surface |
 | `Platform/Gate` | (3.5, −1.2, −0.7) at the forward hinge. Rotate +90° around Y to open outwards |
-| `Platform/ControlPost` | (2.24, −1.2, 0.23) at the foot |
-| `ControlPost/Operate`, `ControlPost/UpperGantry` | (2.395, −0.3, 0.135) and (2.358, −0.3, 0.365) at the cap faces |
+| `Platform/ControlPost` | (3.14, −1.2, 0.56) at the foot, facing the deck centre |
+| `ControlPost/Operate`, `ControlPost/UpperGantry` | (3.188, 0.05, 0.350) and (2.908, 0.05, 0.563) at the cap faces |
 | `LandingLamp`, `LandingLamp/Lens` | (−0.6, 0, 0) at the base and (−0.6, 0.1125, 0) at the lens centre |
 
 Place the standalone `LandingLamp` by its base at each receiver. Override the material on each `Lens` instance to tint it independently of the floor spot.
+
+## Route pose
+
+The cable seat sits 0.73 m above the spreader centre. Each [ride route](../../game/workshop/assets/workshop-layout.json) sets `side`, horizontal `offset` and `deck_y` relative to the spreader. The platform moves to local (offset, deck_y − 0.73, 0). Keep the hanger root at unit scale.
+
+| Member | Placement and stretch in Godot |
+| --- | --- |
+| `Hanger/Arm` | Unit length along +X starting at (0.19, −0.24, 0). Set X scale to reach the header centre. |
+| `Hanger/Header` | Fixed width. Move its centre to X = offset − 0.79 so the inner faces of the drops touch the deck edge. |
+| `Header/FrontDrop`, `Header/BackDrop` | Unit length along −Y at Z = ±0.72. Set Y scale from the header centre to the underside of the grating frame. |
+
+The hip uses +Z, offset 3.30 and deck_y −1.72. The rider looks under the spreader from 0.07 m below its centre. The wider offset and slim inboard rails at 0.24 and 1.07 m leave sightlines to the lifting points and the two lamps. The lamp bases sit on the arms at (12.35 / 13.65, 10.95, 27.05). At the 13.60 m carry height the deck frame clears the open jaw links by 0.16 m. After seating, raise the empty hook until the deck clears the installed hip before flying back across it.
 
 ## Collision
 

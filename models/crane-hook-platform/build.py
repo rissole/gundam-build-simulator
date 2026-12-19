@@ -1,5 +1,5 @@
 """Build the hook ride in workshop metres (+Y up, -Z forward)."""
-from math import cos, pi, sin, tau
+from math import atan2, cos, pi, sin, tau
 from pathlib import Path
 
 import bmesh
@@ -32,11 +32,11 @@ BOLT_SPACING = .205
 SPOT_DROP, SPOT_RADIUS = .10, .12
 SPOT_RIM, SPOT_LIP = .022, .012
 
-# Twin triangulated arms from the block to the inboard deck frame.
-ARM_Z, ARM_WIDTH = .17, .075
-ARM_TOP, ARM_BASE = .15, .37   # distances below cable seat
-ARM_HEIGHT, BRACE_HEIGHT = .11, .075
-ARM_SHOE, ARM_BAND = .16, .055
+# Hanger beams are unit extrusions, scaled only along their length.
+ARM_START, ARM_DROP = .19, .24
+ARM_HEIGHT, ARM_WIDTH = .12, .14
+DROP_WIDTH, DROP_Z = .08, .72
+DROP_INSET = DECK/2 + DROP_WIDTH/2
 
 # Rail heights measured from deck surface. Gate hinge is the forward post.
 RAIL_INSET, RAIL_HEIGHT, MID_HEIGHT = .05, 1.1, .55
@@ -49,12 +49,12 @@ HINGE_HEIGHTS = (.31, .84)
 STRAP_WIDTH, STRAP_HEIGHT = .067, .078
 
 # Control positions are local to the floor, then local to the control post.
-POST_INSET, POST_Z = .19, .23
+POST_X, POST_Z = .34, .56
 POST_WIDTH, POST_DEPTH, FOOT_HEIGHT = .085, .11, .07
 FOOT_SIZE = .17
-PANEL_Y, PANEL_WIDTH, PANEL_HEIGHT, PANEL_DEPTH = .90, .51, .32, .12
+PANEL_Y, PANEL_WIDTH, PANEL_HEIGHT, PANEL_DEPTH = 1.25, .64, .32, .12
 PANEL_BORDER, PANEL_CUT, FASCIA = .02, .035, .02
-BUTTON_Z, SWITCH_Z = -.095, .135
+BUTTON_Z, SWITCH_Z = .15, -.2
 BUTTON_RADIUS, BUTTON_DEPTH, BUTTON_BEZEL = .12, .075, .015
 BUTTON_CHAMFER = .012
 SWITCH_WIDTH, SWITCH_HEIGHT, SWITCH_DEPTH = .115, .17, .038
@@ -221,24 +221,23 @@ def hook():
 
 
 def hanger():
+    hanger = place("Hanger")
+    end = PLATFORM_OFFSET - DROP_INSET
     p = Part()
-    start = BLOCK_WIDTH/2 - CHEEK_CUT
-    end = PLATFORM_OFFSET - HALF - FRAME/2
-    bottom = PLATFORM_DROP + DEPTH/2
+    p.box(steel, (SIDE*.5, 0, 0), (1, ARM_HEIGHT, ARM_WIDTH))
+    arm = p.emit("Arm", (SIDE*ARM_START, -ARM_DROP, 0), hanger)
+    arm.scale.x = end - ARM_START
+
+    p = Part()
+    p.box(steel, ZERO, (DROP_WIDTH, ARM_HEIGHT, 2*DROP_Z+DROP_WIDTH))
     for s in SIGNS:
-        z = s*ARM_Z
-        p.box(steel, (SIDE*(start+end)/2, -ARM_TOP, z), (end-start, ARM_HEIGHT, ARM_WIDTH))
-        p.box(steel, (SIDE*end, -(bottom+ARM_TOP)/2, z),
-              (FRAME, bottom-ARM_TOP, ARM_WIDTH+ARM_BAND))
-        # Shear the brace ends vertically to meet both uprights flush.
-        p.join([[(SIDE*x, -y+dy*BRACE_HEIGHT/2, z+dz*ARM_WIDTH/2)
-                 for dy, dz in [(-1,-1), (1,-1), (1,1), (-1,1)]]
-                for x, y in [(start, ARM_BASE), (end, bottom)]], steel)
-        p.box(black, (SIDE*start, -(ARM_TOP+ARM_BASE)/2, z),
-              (ARM_SHOE, ARM_BASE-ARM_TOP+ARM_HEIGHT+ARM_BAND, ARM_WIDTH+ARM_BAND))
-        p.box(gold, (SIDE*(end-ARM_SHOE), -ARM_TOP, z),
-              (ARM_BAND, ARM_HEIGHT+ARM_BAND, ARM_WIDTH+ARM_BAND))
-    p.emit("Hanger")
+        p.box(gold, (0, 0, s*DROP_Z), (DROP_WIDTH+.02, ARM_HEIGHT+.02, DROP_WIDTH+.02))
+    header = p.emit("Header", (SIDE*end, -ARM_DROP, 0), hanger)
+    for s, name in zip(SIGNS, ("FrontDrop", "BackDrop")):
+        p = Part()
+        p.box(steel, (0, -.5, 0), (DROP_WIDTH, 1, DROP_WIDTH))
+        drop = p.emit(name, (0, 0, s*DROP_Z), header)
+        drop.scale.z = PLATFORM_DROP + DEPTH - ARM_DROP  # Blender Z becomes Godot Y
 
 
 def floor(deck):
@@ -282,10 +281,9 @@ def rails(deck):
             p.pin(black, (SIDE*EDGE, y, z), 1, COLLAR_RADIUS, COLLAR_HEIGHT)
     x = -SIDE*EDGE
     p.box(gold, (x, TOE_HEIGHT/2, 0), (TOE_WIDTH, TOE_HEIGHT, 2*EDGE))
-    p.pin(gold, (x, MID_HEIGHT, 0), 2, MID_TUBE, 2*EDGE, 8)
-    # Meet the two rounded corners halfway around their bends.
-    inset = BEND*(1-cos(pi/4))
-    p.pin(gold, (x+SIDE*inset, top-inset, 0), 2, TUBE, 2*EDGE, 8)
+    # Narrow rails across the viewing side, with the lower rail below the lamp rays.
+    for y in (.24, 1.07):
+        p.pin(black, (x, y, 0), 2, .014, 2*EDGE, 8)
     p.emit("Rails", parent=deck)
 
 
@@ -319,7 +317,8 @@ def controls(deck):
           (FASCIA, PANEL_HEIGHT-2*PANEL_BORDER, PANEL_WIDTH-2*PANEL_BORDER), PANEL_CUT, axis=0)
     p.pin(alloy, (SIDE*face, PANEL_Y, BUTTON_Z), 0,
           BUTTON_RADIUS+BUTTON_BEZEL, 2*BUTTON_BEZEL, 16)
-    post = p.emit("ControlPost", (-SIDE*(HALF-POST_INSET), 0, POST_Z), deck)
+    post = p.emit("ControlPost", (SIDE*POST_X, 0, POST_Z), deck)
+    post.rotation_euler.z = SIDE*atan2(POST_Z, -POST_X)
 
     p = Part()
     r, d, c = BUTTON_RADIUS, BUTTON_DEPTH, BUTTON_CHAMFER
