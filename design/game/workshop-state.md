@@ -11,6 +11,8 @@ narratives: [2026-12-18](history/workshop-state-20261218.md),
 
 ## Where things stand
 
+**Playtest 2026-12-19:** the user played the Next 1 list and said "all of 1 feels good". That covers the orientation room, manual drawings, cue system, destination marker, text cuts, parts hall and workbenches, and the stage picker. The crane hook ride "feels good". Treat these as **accepted** overall; their per-item checklist boxes were not ticked one by one. The stage picker covers playtest checkpoints, so that deferred item is closed. Hook-ride rollout beyond the hip is unblocked.
+
 Status: **accepted** = the user said so; **checked** = routine suites only; **awaiting** =
 player response pending. Newest first; full narratives in the
 [2026-12-18 archive](history/workshop-state-20261218.md).
@@ -154,9 +156,6 @@ the manual "Deploy web build" action.
 
 ## Deferred: needs a decision
 
-- Pause-menu playtest checkpoints. Saving itself is implemented; the original
-  checkpoint list is in the plan's
-  [Saves and checkpoints](robot-workshop-plan.md#saves-and-checkpoints).
 - The chest's 60° bare-frame service tilt. It only matters once chest preparation
   is built; the prepared chest stays upright.
 - The arm's lower 1.13 m pre-seat approach, which clears a fixed front drive clevis.

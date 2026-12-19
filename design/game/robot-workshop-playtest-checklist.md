@@ -39,6 +39,14 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
 
+## Playtest result — 2026-12-19
+
+- [x] User: everything on the Next 1 list "feels good" (orientation room, shelf-colour drawings, cue system, destination marker, text cuts, parts hall/benches, stage picker). This is an overall acceptance; individual boxes below were not reported one by one.
+- [x] User: the crane hook ride (hip slice) "feels good". Rollout to other routes may proceed.
+- [x] User: playtest checkpoints are good. The stage picker covers them, so the deferred pause-menu item is closed.
+- [ ] Chest 60° tilt, arm lower approach, whole-robot lowering, PDA: user undecided ("dunno yet").
+- [ ] Left leg model open questions: user will answer later.
+
 ## Mecha War Corp logo — 2026-12-19
 
 Astra drew six options ([artifact](https://claude.ai/artifact/3n52BVhN9NsX8rFnYuyZeZ));
