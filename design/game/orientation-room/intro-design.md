@@ -1,6 +1,6 @@
 # Orientation intro, builder robot and wreck: design
 
-Status: **design only, 2026-12-19.** Nothing built. Asked for by the user after playing
+Status: **design approved 2026-12-19** (decisions below); being built. Asked for by the user after playing
 the orientation room. Concepts: [intro/](intro/README.md) (Astra). Wreck placement:
 [intro/placement-study.md](intro/placement-study.md) (Astra). Cog build clarity:
 [intro/cog-clarity-options.md](intro/cog-clarity-options.md). Parent plan:
@@ -126,3 +126,46 @@ fewest words that tell it. Nothing here goes on a sign or a toast.
 | Spawn/lectern move (option A), wreck placement and collision, case pickup replacing the table, cue to the case | Opus |
 | Cog clarity changes (chosen option) | Opus |
 | Validation: routine regressions, rendered playthrough, screenshots | Parent |
+
+## Decisions (user, 2026-12-19)
+
+- Builder robot **A**, named **FAB-1** ("LOVE FAB-1"). Manual figure of A approved. Wreck
+  views and the placement drawing approved; the stair moves 1.3 m north as studied; the
+  wreck is seen when the player turns toward the stair.
+- Booklet within reach of the spawn. Movement rows tick only (no duct, no jump obstacle).
+- Numbers: if a line needs counts, compute the manual's real counts from data. The
+  approved story text below uses none.
+- Case prompt keeps "How to Build a Big Mecha Robot"; the red case says "backup".
+- Cog clarity: the arc arrow + TURN dial cue + far-side seats faded + refused click rocks
+  the stand, **as a systematic, game-wide fix** (heel pads, pitch actuator, any stand
+  build), not cog-specific. **Keep** the panel note "Turn the stand to reach the back."
+- **Flavour lives in the full-screen manual, not the step panel** (the panel mockup was
+  rejected: "the flavour doesn't belong in the existing manual system"). Pressing E on
+  the first manual picks it up and opens the full-screen manual on its first page.
+- The player is a **FAB-1 Facility Supervisor**; the orientation booklet is the
+  **FAB-1 Supervisor Manual** (its hover name). Tone: "dripping with sarcasm".
+
+### The FAB-1 Supervisor Manual (user-approved text, verbatim)
+
+Untracked story pages, then the tracked Orientation chapter.
+
+**Chapter 1: Welcome, Supervisor!** — page **Welcome**. Image: the finished mecha
+(manual line art from the approved turnaround).
+
+> Mecha War Corp congratulates you on passing the extremely low bar of becoming a FAB-1 supervisor.
+>
+> You are in the orientation chamber, where you'll learn all you need to know to build a Mecha War Corp Mega War Mecha.
+>
+> By 'everything' we mean 'the absolute bear minimum required for compliance purposes'. Teaching you everything is impractical for many reasons, ranging from the human-mind-boggling complexity of building a Mecha, to your puny attention span from years spent doomscrolling.
+
+**Chapter 2: The FAB-1** — one page. Image: the FAB-1 manual figure.
+
+> Contrary to popular belief, Mecha War Corp isn't a war company, it's a technology company. The FAB-1 you'll be supervising here is the foundation the global artificial workforce started from. Rest assured, it is far more reliable, skilled, and intelligent than you.
+>
+> Nevertheless, unfortunately human supervisors are still required and must be trained. Even you should be able to clear this simple orientation. Then you'll be able to sit back, relax, and watch FAB-1 do its thing while you earn your contractually agreed $33.71 an hour.
+
+**Chapter 3: Orientation** (tracked, as built): a movement step (rows Walk W A S D · Jump
+Space · Crouch C, ticking from play), Build the drive cog, Fit the drive cog.
+
+Open wording questions: "bear minimum" kept verbatim pending the user ("bare"?); the
+movement step's title and goal (drafts: "Basic movement" / "Walk, jump and crouch.").
