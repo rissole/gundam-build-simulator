@@ -50,7 +50,7 @@ Approved text (user, 2026-12-19). Don't cut or reword any of it without asking:
 
 - The main manual's name **"Mecha War Corp - Human Manual"** (user, 2026-12-19; was
   "How to Build a Big Mecha Robot"), the backup copy in the emergency case at the stair
-  foot. Its first chapter, **"Read This First"** (pages "Congratulations (Again)" and
+  foot. Its first chapter, **"FAB-1 Failure Protocol"** (pages "Do Not Panic" and
   "How to Use This Manual"), is story text for the user's review.
 - The booklet's prompt name **"FAB-1 Supervisor Manual"**.
 - The booklet's story pages, verbatim from the
@@ -60,6 +60,9 @@ Approved text (user, 2026-12-19). Don't cut or reword any of it without asking:
   (two paragraphs, "$33.71 an hour"; merged into the chapter, user, 2026-12-19).
 - The first tracked step: title **"Basic movement"**, goal **"Walk, jump and
   crouch."**, rows "Walk (W A S D)", "Jump (Space)", "Crouch (C)".
+- The full-screen manual's only key hint: **"Esc Close"** top right, no box (user,
+  2026-12-19; was a boxed "Esc Return to workshop" plus a ↑↓ Steps / Enter Track / Esc
+  Close footer, now removed).
 
 Intro (built 2026-12-19, not yet played):
 
@@ -70,13 +73,18 @@ Intro (built 2026-12-19, not yet played):
 - [ ] The movement rows tick in any order from play (W, Space, C) and the panel moves on
   to the cog. The step has no figure. Is three free ticks a useful first win?
 - [ ] The two pictures (finished mecha, FAB-1) in the full-screen manual's figure frame.
+- [ ] Only the wreck's main body blocks the player (one box, user, 2026-12-19); arms,
+  tools, panels, head and base are walk-through. Does walking through the scatter read
+  as a glitch?
+- [ ] With the key footer gone, do players find ↑/↓ for pages and Enter to track a step
+  in the full-screen manual, or only click?
 - [ ] FAB-1's wreck at the stair foot, seen from the landing: solid, no prompt.
 - [ ] Delayed hints (user, 2026-12-19): in the orientation room and for the Human Manual's
   case, the amber glow shows at once but the cone and edge arrow only after 20 s of play
   without progress (a tick, a new objective, a part picked up or set down restarts it).
   Tunable: `hint_delay_seconds` in `assets/manual-chapters.json`; chapters opt in with
   `delayed_hints`. Is 20 s right?
-- [ ] Taking the Human Manual opens it on "Read This First"; story pages now have about a
+- [ ] Taking the Human Manual opens it on "FAB-1 Failure Protocol"; story pages now have about a
   line between paragraphs. The wreck's eye is lit on its own lens only.
 - [ ] The wreck's red eye flicker, neck sparks and smoke wisp run only for 120 s of play
   after the door first opens, then stop for good (user rule, 2026-12-19: "too
@@ -118,10 +126,10 @@ human playtest). All 18 beats reach the hangar floor. Open questions it raised:
   on the balcony side, so its glow no longer sits on the lock housing. Not yet played.
 - [ ] The room's stands are lettered E and F, so a new player's first stand is "Stand E".
 - [ ] The turn cue, game-wide (heel pads and pitch actuator too): while every seat for
-  the part in hand faces away on its stand, an amber arc marches under the work the
-  short way round, the far-side seat glows fade, and the stand's TURN dial is cued. A
-  click on a hidden seat rocks the stand a little that way and lets it settle; the
-  "Turn the stand" refusal still shows. The panel note "Turn the stand to reach the
+  the part in hand faces away on its stand, or the aimed seat does, an amber arc
+  marches under the work the short way round, the far-side seat glows fade, and the
+  stand's TURN dial is cued. A click on a hidden seat shows the "Turn the stand"
+  refusal; the stand no longer rocks (user, 2026-12-19: "awful"). The panel note "Turn the stand to reach the
   back." stays (user, 2026-12-19). Not yet played.
 - [ ] A seat hidden behind its own work on a stand, on the far side, now says "Turn the
   stand"; other obstructions say "View obstructed" / "Connection is obstructed" /

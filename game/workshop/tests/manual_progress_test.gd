@@ -121,7 +121,7 @@ func run() -> void:
 	progress.refresh()
 	# The Human Manual opens with its own story chapter, never tracked.
 	var human: Array=progress.contents()
-	expect(human[0].id=="read_this_first" and human[0].story.map(func(page):return page.title)==["Congratulations (Again)","How to Use This Manual"] and progress.chapters().all(func(chapter):return chapter.id!="read_this_first"),"the Human Manual reads Read This First, untracked, before its steps")
+	expect(human[0].id=="read_this_first" and human[0].story.map(func(page):return page.title)==["Do Not Panic","How to Use This Manual"] and progress.chapters().all(func(chapter):return chapter.id!="read_this_first"),"the Human Manual reads FAB-1 Failure Protocol, untracked, before its steps")
 	expect(progress.first_story()=={"chapter":"read_this_first","page":0},"the Human Manual opens at its first story page")
 	for step in listed:
 		var owner := str(step.owner)

@@ -15,7 +15,8 @@ extends WorkshopEquipment
 const MODELS = {"annex":"res://assets/orientation-annex.glb","door":"res://assets/orientation-door.glb",
 	"lock":"res://assets/orientation-lock.glb","props":"res://assets/orientation-props.glb",
 	"balcony":"res://assets/orientation-balcony.glb","wreck":"res://assets/orientation-wreck.glb"}
-## Per-piece collision boxes for the wreck; the layout's `wreck` stands in until it exists.
+## Per-piece boxes for the wreck; the layout's `wreck` stands in until it exists.
+## Only the largest (the main body) is solid: the scatter has no collision.
 const WRECK = "res://assets/orientation-wreck.json"
 const MANUALS = ["none","orientation","robot"]
 const MANUAL_COMMANDS = ["pin","open","take:orientation","take:robot","walk","jump","crouch"]
@@ -146,7 +147,7 @@ func _build_collision() -> void:
 	var case_solid := _bounds(balcony_root,case_center.x-case_size.x/2,c.pane[0]-.03,case_center.y-case_size.y/2,case_center.y+case_size.y/2,case_center.z-case_size.z/2,case_center.z+case_size.z/2)
 	case_solid.name = "CaseSolid"
 	case_solid.set_meta("case",true)
-	# FAB-1's wreck: separate solid pieces, scenery only (never a target).
+	# FAB-1's wreck: one box round its main body, scenery only (never a target).
 	for piece in wreck_boxes():
 		var body := _solid(balcony_root,piece.center,piece.size,piece.basis)
 		body.name = "WreckSolid"
@@ -165,9 +166,10 @@ func _build_collision() -> void:
 	_bounds(balcony_root,s.x1,s.x1+s.rail,landing[2],landing[2]+b.guard,landing[0],landing[1]).name = "LandingGuard"
 	for post in s.posts:_bounds(balcony_root,post[0]-.07,post[0]+.07,0,landing[2]-.2,post[1]-.07,post[1]+.07).name = "StairPost"
 
-## The wreck's collision boxes as {center, size, basis}: from orientation-wreck.json
-## ({"pieces": [{"node", "boxes": [{"center", "size", "yaw_degrees"}]}]}, world
-## space) when present, else the layout's stand-in pieces ("bounds").
+## The wreck's collision box as [{center, size, basis}]: the largest piece box from
+## orientation-wreck.json ({"pieces": [{"node", "boxes": [{"center", "size",
+## "yaw_degrees"}]}]}, world space) when present, else from the layout's stand-in
+## pieces ("bounds"). The smaller pieces stay visual only.
 func wreck_boxes() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var entries: Array = []
@@ -179,7 +181,10 @@ func wreck_boxes() -> Array[Dictionary]:
 	if entries.is_empty():
 		for bounds in spec.get("wreck",[]):entries.append({"bounds":bounds})
 	for entry in entries:_wreck_box(entry,result)
-	return result
+	var main: Array[Dictionary] = []
+	for box in result:
+		if main.is_empty() or box.size.x*box.size.y*box.size.z > main[0].size.x*main[0].size.y*main[0].size.z:main = [box]
+	return main
 
 func _wreck_box(entry: Variant, into: Array[Dictionary]) -> void:
 	if not entry is Dictionary:return

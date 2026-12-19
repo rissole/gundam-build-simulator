@@ -59,7 +59,9 @@ func _ready() -> void:
 	var title = hud.label("Manual",27)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(title)
-	var close_button = hud.shortcut_button("Return to workshop","Esc")
+	var close_button = hud.shortcut_button("Close","Esc")
+	close_button.flat = true
+	close_button.focus_mode = Control.FOCUS_NONE
 	close_button.pressed.connect(close_browser)
 	heading.add_child(close_button)
 	var split = HBoxContainer.new()
@@ -158,13 +160,6 @@ func _ready() -> void:
 	story_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	story_image.hide()
 	frame.add_child(story_image)
-	var footer = HBoxContainer.new()
-	footer.alignment = BoxContainer.ALIGNMENT_CENTER
-	footer.add_theme_constant_override("separation",18)
-	footer.add_child(hud.hint_row(["↑","↓"],"Steps",12))
-	footer.add_child(hud.hint_row(["Enter"],"Track",12))
-	footer.add_child(hud.hint_row(["Esc"],"Close",12))
-	layout.add_child(footer)
 	focus_mode = Control.FOCUS_ALL
 	hide()
 

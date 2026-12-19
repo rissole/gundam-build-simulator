@@ -1,17 +1,10 @@
 extends WorkshopEquipment
 ## The bench frame stays fixed. Each station is the parent of its suspended
 ## build, so a change of basis carries the whole assembly between physics ticks.
-## A rock (a refused click on a connection that faces away) swings the table a
-## little the way TURN would bring it round and lets it settle, dial and all; it
-## never changes the stand's turn.
 const INK = Color("eef5f4")
 const SENSITIVITY = .006
-const ROCK_DEGREES = 10.0
-const ROCK_SECONDS = .6
 var stands := {}
 var entries: Array[Dictionary] = []
-## Station id -> {"sign","t"} while its rock plays.
-var rocks := {}
 var brass: Material
 var dark: Material
 var blue: Material
@@ -83,38 +76,21 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 	var id := action.get_slice(":",1)
 	var axis := action.get_slice(":",0)
 	var stand: Dictionary = stands[id]
-	# The player's hand takes over from a rock at once.
-	rocks.erase(id)
 	if axis in ["turn","both"]:
 		stand.turn = 0.0 if reset else wrapf(stand.turn+motion.x*SENSITIVITY,-PI,PI)
 	if axis in ["tilt","both"]:
 		stand.tilt = 0.0 if reset else wrapf(stand.tilt+motion.y*SENSITIVITY,-PI,PI)
 	_pose(id)
 
-## Poses the table, dial and wheel; `swing` is a passing extra turn in radians.
-func _pose(id: String, swing := 0.0) -> void:
+## Poses the table, dial and wheel.
+func _pose(id: String) -> void:
 	var stand: Dictionary = stands[id]
-	var turn := Basis(Vector3.UP,stand.turn+swing)
+	var turn := Basis(Vector3.UP,stand.turn)
 	var tilt := Basis(Vector3.RIGHT,stand.tilt)
 	# The fixed bench axle tilts the entire rotating table.
 	game.stations[id].basis = tilt*turn*game.PREP_BASIS
 	stand.dial.basis = turn
 	stand.wheel.basis = tilt*Basis(Vector3.BACK,PI/2)
-
-func physics(delta: float) -> void:
-	for id in rocks.keys():
-		var playing: Dictionary = rocks[id]
-		playing.t += delta
-		var share: float = playing.t/ROCK_SECONDS
-		if share >= 1.0:
-			rocks.erase(id)
-			_pose(id)
-		else:_pose(id,playing.sign*deg_to_rad(ROCK_DEGREES)*sin(PI*share))
-
-## Rocks stand `id` the positive TURN way when `direction` >= 0, else the negative way.
-func rock(id: String, direction: float) -> void:
-	if not stands.has(id) or not game.stations.has(id):return
-	rocks[id] = {"sign":-1.0 if direction < 0 else 1.0,"t":0.0}
 
 ## The control entry of stand `id`'s TURN dial, or {}.
 func turn_control(id: String) -> Dictionary:

@@ -413,7 +413,7 @@ func controls() -> void:
 	expect(not game.desktop_input.dragging(),"Right release restores mouse look")
 	expect(stands.capture().is_empty(),"Stand orientation stays out of saves")
 
-## The geometry behind the manual's turn cue, and the refused click's rock.
+## The geometry behind the manual's turn cue.
 func turn_hint() -> void:
 	var station: Node3D = game.stations.prep4
 	var stand: Dictionary = stands.stands.prep4
@@ -432,18 +432,6 @@ func turn_hint() -> void:
 	var after: float = flat.call(Basis(axis,signf(bias)*.2)*(behind-pivot)).angle_to(flat.call(eye-pivot))
 	expect(absf(bias)>.2 and after<before,"turn_bias() names the short way round to the eye")
 	expect(absf(stands.turn_bias("prep4",[pivot-(eye-pivot)*.2],eye))<.05,"Straight behind, either way is as short")
-	var pose: Basis = station.basis
-	var turn: float = stand.turn
-	var swung := Basis(Vector3.UP,turn-deg_to_rad(stands.ROCK_DEGREES))
-	stands.rock("prep4",-1.0)
-	stands.physics(stands.ROCK_SECONDS*.5)
-	expect(station.basis.is_equal_approx(Basis(Vector3.RIGHT,stand.tilt)*swung*game.PREP_BASIS) and stand.dial.basis.is_equal_approx(swung) and stand.turn==turn,"A rock swings the work and its dial the asked way without changing the turn")
-	stands.physics(stands.ROCK_SECONDS*.6)
-	expect(station.basis.is_equal_approx(pose) and stands.rocks.is_empty(),"The rock settles back exactly where the work was")
-	stands.rock("prep4",1.0)
-	stands.physics(.1)
-	stands.drag("turn:prep4",Vector2.ZERO)
-	expect(stands.rocks.is_empty() and station.basis.is_equal_approx(pose),"Taking the dial ends a rock at once")
 	expect(stands.turn_control("prep4").get("action","")=="turn:prep4" and stands.turn_control("nope").is_empty(),"Each stand names its TURN dial for the manual's cue")
 
 func run() -> void:

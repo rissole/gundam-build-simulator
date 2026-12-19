@@ -189,10 +189,7 @@ func handle(event: InputEvent) -> void:
 		if event.button_index == MOUSE_BUTTON_LEFT or control_click:
 			if event.double_click:game._update_target()
 			if game.target.get("input","")=="drag":_begin_drag(event)
-			else:
-				# A seat refused only because it faces away rocks its stand first.
-				game.targeting.rock_if_turn_refused()
-				game.attach()
+			else:game.attach()
 		elif event.button_index == MOUSE_BUTTON_RIGHT:_grab_work()
 		elif event.button_index == MOUSE_BUTTON_WHEEL_UP: game.camera.fov = maxf(42,game.camera.fov-5)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN: game.camera.fov = minf(85,game.camera.fov+5)

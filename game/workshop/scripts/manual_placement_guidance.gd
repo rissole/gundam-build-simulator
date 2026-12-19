@@ -202,7 +202,8 @@ func _update_turn(list: Array[Dictionary]) -> bool:
 
 ## {"station","points","hidden"} when every destination is a connection on the
 ## same stand's work within TURN_RANGE; "hidden" when none can be seen and
-## turning would bring each round. Otherwise {}.
+## turning would bring each round, or when the aimed one faces away (then
+## "points" is only that one). Otherwise {}.
 func _turn_candidate(list: Array[Dictionary]) -> Dictionary:
 	var targeting = game.get("targeting")
 	var registry = game.get("equipment")
@@ -226,6 +227,13 @@ func _turn_candidate(list: Array[Dictionary]) -> Dictionary:
 		if not targeting.turn_needed(list[i].owner,list[i].sid,points[i]):
 			hidden = false
 			break
+	# Aiming at a seat that faces away shows the turn too, though another seat
+	# is in view: that click is refused until the stand turns.
+	if not hidden:
+		var aimed: Dictionary = game.target
+		for i in list.size():
+			if aimed.get("type","") == "component" and aimed.get("owner","") == list[i].owner and aimed.get("sid","") == list[i].sid and targeting.turn_needed(list[i].owner,list[i].sid,points[i]):
+				return {"station":station,"points":[points[i]],"hidden":true}
 	return {"station":station,"points":points,"hidden":hidden}
 
 func _reset_turn() -> void:

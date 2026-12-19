@@ -472,10 +472,7 @@ func play() -> void:
 	await shot("screw seat hidden from the front")
 	await click()
 	observe("after clicking the hidden screw seat")
-	say("    stand E rocking after the refused click: %s" % game.equipment.get_equipment("work_stands").rocks.has("prep5"))
 	var fitted_early: bool = not game.model.assemblies.drive_cog.slots["H-12025__001"].is_empty()
-	# The refused click rocks the stand; let it settle (0.6 s) before the shot.
-	await tick(36)
 	var dial: Variant = control_point(game.equipment.get_equipment("work_stands"),"turn:prep5")
 	await aim(dial,"stand E turn dial")
 	await shot("stand before the turn")
@@ -605,8 +602,8 @@ func play() -> void:
 	await press_e()
 	await tick(4)
 	observe("after E: the Human Manual opens")
-	await shot("the Human Manual open on Read This First")
-	var read_first: bool = game.hud.browser.visible and game.hud.browser.selected_step().title == "Congratulations (Again)"
+	await shot("the Human Manual open on FAB-1 Failure Protocol")
+	var read_first: bool = game.hud.browser.visible and game.hud.browser.selected_step().title == "Do Not Panic"
 	await tap(KEY_DOWN)
 	observe("after Down")
 	await tap(KEY_ESCAPE)

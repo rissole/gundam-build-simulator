@@ -80,7 +80,8 @@ aiming at a hidden seat changes nothing in 3D (only the prompt text); green need
 that is both visible and in reach; and amber means three things. Recommended: when every
 remaining seat faces away, an amber arc arrow circles under the work in the short turning
 direction and the TURN dial gets the control cue; far-side seat ghosts drop to a faint
-steady glow; a refused click rocks the stand ~10°; the panel note is cut. Covers the turn
+steady glow; the panel note is cut. (A refused click also rocked the stand ~10°; removed
+2026-12-19 after playtest.) Covers the turn
 back for the power cell too. Decisions in the options doc.
 
 ## Player-facing text (drafts for approval)
@@ -136,8 +137,8 @@ fewest words that tell it. Nothing here goes on a sign or a toast.
 - Numbers: if a line needs counts, compute the manual's real counts from data. The
   approved story text below uses none.
 - Case prompt keeps "How to Build a Big Mecha Robot"; the red case says "backup".
-- Cog clarity: the arc arrow + TURN dial cue + far-side seats faded + refused click rocks
-  the stand, **as a systematic, game-wide fix** (heel pads, pitch actuator, any stand
+- Cog clarity: the arc arrow + TURN dial cue + far-side seats faded (the refused-click
+  rock was cut, user, 2026-12-19), **as a systematic, game-wide fix** (heel pads, pitch actuator, any stand
   build), not cog-specific. **Keep** the panel note "Turn the stand to reach the back."
 - **Flavour lives in the full-screen manual, not the step panel** (the panel mockup was
   rejected: "the flavour doesn't belong in the existing manual system"). Pressing E on
@@ -185,9 +186,9 @@ User confirmed (2026-12-19): "bare minimum" (typo fixed); the movement step is t
 
 ### Human Manual story text
 
-Chapter: "Read This First"
+Chapter: "FAB-1 Failure Protocol"
 
-Page 1: "Congratulations (Again)" — image: res://assets/manual-art/incident-photo.png
+Page 1: "Do Not Panic" — no image
 - If you are reading this, FAB-1 has suffered a catastrophic failure. Mecha War Corp Legal prefers the term "unscheduled disassembly". Please use their term. It is cheaper.
 - You are now the most qualified builder in the facility. This is not a compliment. It is a statement about the facility.
 - Per your contract, production may not stop. The Mega War Mecha will now be completed by hand: your hands, of which our records indicate you have two.

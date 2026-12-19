@@ -11,7 +11,7 @@ blender -b --factory-startup --python-exit-code 1 --python models/orientation-ro
 
 ## FAB-1 wreck
 
-Append `-- --wreck-only` to the Blender build command to refresh the assembly and export only [the wreck](../../game/workshop/assets/orientation-wreck.glb) and [its data](../../game/workshop/assets/orientation-wreck.json). The ten solids keep their [placement study](../../design/game/orientation-room/intro/placement-study.md) boxes. Panel C includes the loose wheel. The two extra meshes have no collision. `Impact` covers the floor damage and scatter. `TreadScars` sits on the last five treads. Verification runs the placement study in memory and checks both detail meshes on reimport.
+Append `-- --wreck-only` to the Blender build command to refresh the assembly and export only [the wreck](../../game/workshop/assets/orientation-wreck.glb) and [its data](../../game/workshop/assets/orientation-wreck.json). The ten solids keep their [placement study](../../design/game/orientation-room/intro/placement-study.md) boxes. Panel C includes the loose wheel. The two extra meshes have no collision. The game makes only the largest box, Torso, solid; the other nine pieces are walk-through scatter. `Impact` covers the floor damage and scatter. `TreadScars` sits on the last five treads. Verification runs the placement study in memory and checks both detail meshes on reimport.
 
 The game can use the proposed `effects` in world X,Y,Z metres. Treat `rate_hz` as a mean frequency, with irregular gaps between eye pulses and spark bursts. Each spark burst emits three particles. Smoke uses a particle rate. Only the head has the `WreckEye` material. The GLB has no emission.
 

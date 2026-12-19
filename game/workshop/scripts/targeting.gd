@@ -420,7 +420,7 @@ func turn_would_expose(point: Vector3, owner: String) -> bool:
 
 ## A connection out of sight only because it faces away from the player on its
 ## stand's own work: turning the stand would bring it round. The manual's turn
-## cue and the refused click's rock both ask this, as "Turn the stand" does.
+## cue asks this, as "Turn the stand" does.
 func turn_needed(owner: String, sid: String, point: Vector3) -> bool:
 	if can_see(point,game.components.receiving_bodies(owner,sid),game.components.service_access(owner,sid),game.components.sight_depth(owner,sid)):return false
 	return turn_would_expose(point,owner)
@@ -430,31 +430,6 @@ func work_station(owner: String) -> String:
 	if not game.model.assemblies.has(owner):return ""
 	var location := str(game.model.assemblies[game.model.top_level(owner)].location)
 	return location.get_slice(":",1) if location.begins_with("station:") else ""
-
-## Whether a click at `aimed` is refused only because its connection faces away
-## on its stand: the selected part fits, nothing else blocks it, it is in reach.
-func turn_refused(aimed: Dictionary) -> bool:
-	if aimed.get("type","") != "component":return false
-	var uid: String = game.components.selected_uid(game.selected_kind)
-	if uid.is_empty() or not game.components.placement_error(aimed.owner,aimed.sid,uid).is_empty():return false
-	if not game.equipment_access_error(aimed.owner).is_empty():return false
-	if game.camera.global_position.distance_to(aimed.point) > game.REACH:return false
-	if not game.model.assembly_access_error(aimed.owner,aimed.sid).is_empty():return false
-	return not work_station(aimed.owner).is_empty() and turn_needed(aimed.owner,aimed.sid,aimed.point)
-
-## A click refused only because the connection faces away rocks its stand a
-## little the way the turn cue points, then lets it settle: the work turns, and
-## the dial turns with it. The refusal's own text still shows.
-func rock_if_turn_refused() -> void:
-	if game.paused or not turn_refused(game.target):return
-	var station := work_station(game.target.owner)
-	var stands = game.equipment.get_equipment("work_stands")
-	if stands == null or not game.stations.has(station):return
-	var direction: float = stands.turn_bias(station,[game.target.point],game.camera.global_position)
-	# Agree with the arc under the work, which settles ties and keeps its way.
-	var cue = game.get("manual_placement_guidance")
-	if is_instance_valid(cue) and cue.turn_station == station:direction = cue.turn_sign
-	stands.rock(station,direction)
 
 func snap_guidance_available() -> bool:
 	# Discovery is feedback only. Placement keeps its normal reach, carrying

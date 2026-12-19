@@ -47,18 +47,16 @@ func turn_cue(game: Node, kind: String, sid: String) -> Array:
 	var dial: Node3D = game.equipment.get_equipment("work_stands").stands.prep5.dial
 	return [game.manual_placement_guidance.turn_station,game.manual_cue_marker.arc.visible,game.manual_control_guidance.visible_controls.has(dial)]
 
-## Clicks the aimed seat; true when the refusal rocked stand E and left its turn.
-func refused_click_rocks(game: Node) -> bool:
+## Clicks the aimed seat; true when the refusal left stand E where it was.
+func refused_click_holds(game: Node) -> bool:
 	var stands = game.equipment.get_equipment("work_stands")
 	var turn: float = stands.stands.prep5.turn
+	var pose: Basis = game.stations.prep5.basis
 	var driver = preload("res://tests/kit/player_driver.gd").new(game)
 	driver.click()
 	driver.click(MOUSE_BUTTON_LEFT,false,false)
 	await frames(2)
-	var rocked: bool = stands.rocks.has("prep5") and stands.stands.prep5.turn == turn
-	# Let the rock settle before the stand is turned.
-	await frames(45)
-	return rocked
+	return stands.stands.prep5.turn == turn and game.stations.prep5.basis.is_equal_approx(pose)
 
 ## True when every wreck effect (eye flicker, sparks, smoke) is `on`.
 func effects_all(room: Node, on: bool) -> bool:
@@ -156,11 +154,15 @@ func run() -> void:
 	expect(seen.call("OR-120__001") and not seen.call("H-12025__001") and not seen.call("H-12025__002"),"from the aisle the cell bore faces the player and the screw seats face the wall: "+str([seen.call("OR-120__001"),seen.call("H-12025__001"),seen.call("H-12025__002")]))
 	# The turn cue (game-wide): with a screw in hand every screw seat faces away,
 	# so an arc shows under the work and stand E's TURN dial is cued; clicking the
-	# hidden seat rocks the stand the arc's way and leaves its turn.
+	# hidden seat fits nothing and leaves the stand still.
 	var screw_cue: Array=await turn_cue(game,"h-12025","H-12025__001")
 	expect(screw_cue==["prep5",true,true],"a screw in hand, every seat facing away: turn arc and the TURN dial cued: "+str(screw_cue))
-	expect(await refused_click_rocks(game) and game.model.assemblies.drive_cog.slots["H-12025__001"].is_empty(),"clicking the hidden screw seat rocks the stand and fits nothing")
-	expect(game.equipment.get_equipment("work_stands").stands.prep5.turn==0.0,"the rock leaves the stand unturned")
+	expect(await refused_click_holds(game) and game.model.assemblies.drive_cog.slots["H-12025__001"].is_empty(),"clicking the hidden screw seat fits nothing and leaves the stand still")
+	# Off to the side one screw seat is in view: aiming at the hidden one still shows the arc.
+	var side_feet:=Vector3(-22.65,spec.annex.floor+.03,1.65)
+	await preload("res://tests/kit/player_driver.gd").new(game).stage_aim("hidden screw seat",game.components.slot_point("drive_cog","H-12025__001"),side_feet,20)
+	var side_seen:Array=["H-12025__001","H-12025__002"].map(func(sid):return game.targeting.turn_needed("drive_cog",sid,game.components.slot_point("drive_cog",sid)))
+	expect(side_seen==[true,false] and game.target.get("sid","")=="H-12025__001" and game.manual_placement_guidance.turn_station=="prep5" and game.manual_cue_marker.arc.visible,"one seat in view, aiming at the hidden one: the turn arc shows: "+str([side_seen,game.target.get("sid",""),game.manual_cue_marker.arc.visible]))
 	game.model.transfer("h-12025","pocket","bin")
 	var stands=game.equipment.get_equipment("work_stands")
 	stands.drag("turn:prep5",Vector2(PI/stands.SENSITIVITY,0))
@@ -170,7 +172,7 @@ func run() -> void:
 	# Turned round for the screws, the cell bore now faces away: the same cue.
 	var cell_cue: Array=await turn_cue(game,"or-120","OR-120__001")
 	expect(cell_cue==["prep5",true,true],"the cell in hand after the screws, its bore facing away: turn arc and the TURN dial cued: "+str(cell_cue))
-	expect(await refused_click_rocks(game) and game.model.assemblies.drive_cog.slots["OR-120__001"].is_empty(),"clicking the hidden cell bore rocks the stand and fits nothing")
+	expect(await refused_click_holds(game) and game.model.assemblies.drive_cog.slots["OR-120__001"].is_empty(),"clicking the hidden cell bore fits nothing and leaves the stand still")
 	game.model.transfer("or-120","pocket","bin")
 	stands.drag("turn:prep5",Vector2.ZERO,true)
 	await physics_frame
@@ -252,7 +254,7 @@ func run() -> void:
 	expect(room.controls().size()==1 and room.controls()[0].action=="take:robot","only the robot manual remains to pick up")
 	# FAB-1's wreck at the stair foot: solid scenery, never a target.
 	var wreck: Array=room.balcony_root.get_children().filter(func(node):return node.has_meta("wreck"))
-	expect(wreck.size()==room.wreck_boxes().size() and wreck.size()>=10 and wreck.all(func(body):return body.collision_layer==PhysicsLayers.WORLD),"the wreck is solid, piece by piece: "+str(wreck.size()))
+	expect(wreck.size()==1 and wreck[0].collision_layer==PhysicsLayers.WORLD and wreck[0].global_position.distance_to(Vector3(-11.94,.6,17.415))<.01,"only the wreck's main body is solid, as one box: "+str(wreck.map(func(body):return body.global_position)))
 	var pickup_feet:=Vector3(-12.75,.03,15.65)
 	expect(await aim(game,"take:robot",pickup_feet)=="","the backup manual is in reach and unobstructed from the stair foot")
 	expect(room.door=="locked","walking down to the case keeps the door locked")
@@ -268,7 +270,7 @@ func run() -> void:
 	await frames(3)
 	expect(game.manual_progress.hint_delay()==20.0,"the Human Manual's pickup cue is delayed too")
 	expect(room.request("take:robot").is_empty() and room.manual=="robot","picking up the robot manual holds it")
-	expect(browser.visible and browser.selected_step().story and browser.selected_step().title=="Congratulations (Again)" and browser.detail_box.get_child(0).text.contains("catastrophic failure") and browser.detail_box.get_child(0).text.contains(" steps detailing ") and not browser.detail_box.get_child(0).text.contains("{"),"taking the Human Manual opens it on Read This First, with live step and part counts: "+browser.detail_box.get_child(0).text)
+	expect(browser.visible and browser.selected_step().story and browser.selected_step().title=="Do Not Panic" and browser.detail_box.get_child(0).text.contains("catastrophic failure") and browser.detail_box.get_child(0).text.contains(" steps detailing ") and not browser.detail_box.get_child(0).text.contains("{"),"taking the Human Manual opens it on FAB-1 Failure Protocol, with live step and part counts: "+browser.detail_box.get_child(0).text)
 	key(game,KEY_ESCAPE)
 	await frames(2)
 	expect(not browser.visible and not game.paused,"Esc closes it")
