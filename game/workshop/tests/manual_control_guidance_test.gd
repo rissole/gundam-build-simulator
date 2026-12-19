@@ -47,6 +47,10 @@ class Crane extends "res://scripts/service_crane.gd":
 class HeldInput extends RefCounted:
 	var held: Dictionary={}
 	func held_control() -> Dictionary:return held
+## The held part's cue, offering a stand's TURN dial while every seat faces away.
+class TurnCue extends Node:
+	var controls: Array=[]
+	func turn_controls() -> Array:return controls
 class World extends Node3D:
 	const WORLD_MASK=15
 	const SNAP_DISTANT_COLOR=Color(1.0,0.78,0.12,0.55)
@@ -63,6 +67,7 @@ class World extends Node3D:
 	var interaction_outline: Node3D
 	var paused=false
 	var desktop_input=HeldInput.new()
+	var manual_placement_guidance: Node
 var game: World
 func _initialize() -> void:run.call_deferred()
 
@@ -162,6 +167,12 @@ func run() -> void:
 	expect(cue.visible_controls==[node],"Undo and loaded/restaged manual updates restore the cue")
 	game.manual_progress.definition={"objectives":[{"op":"fit","slots":["pin"]}]};game.manual_progress.updated.emit();cue.update()
 	expect(cue.visible_controls.is_empty(),"An earlier fitting objective supersedes the machine action")
+	var dial=mesh();var turn_cue=TurnCue.new();game.add_child(turn_cue);game.manual_placement_guidance=turn_cue
+	turn_cue.controls=[entry(machine,"turn:prep",dial)];cue.update()
+	expect(cue.visible_controls==[dial],"While every seat faces away on a stand, the fitting objective cues the stand's TURN dial")
+	turn_cue.controls=[];cue.update()
+	expect(cue.visible_controls.is_empty(),"Once a seat comes round, the dial's cue goes")
+	game.manual_placement_guidance=null
 	game.manual_progress.definition={"objectives":[{"op":"seat","slot":"shin","via":{"machine":"fixture","command":control.manual_command}}]};game.manual_progress.updated.emit();cue.update()
 	expect(cue.visible_controls==[node],"Seat-via objective resolves its typed machine action")
 	game.manual_progress.locked=true;game.manual_progress.updated.emit();cue.update()

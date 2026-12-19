@@ -54,6 +54,8 @@ func chapters() -> Array[Dictionary]:
 		if not chapter is Dictionary:continue
 		# Each chapter belongs to one book; only the held book's chapters show.
 		if str(chapter.get("manual","robot")) != held:continue
+		# Story chapters are read, never tracked: see contents().
+		if chapter.has("story"):continue
 		var entries: Array = chapter.get("steps",[]) if chapter.get("steps") is Array else []
 		if not _owners_present(entries):continue
 		var steps: Array = []
@@ -64,6 +66,29 @@ func chapters() -> Array[Dictionary]:
 		var after: Array = chapter.get("after",[]) if chapter.get("after") is Array else []
 		result.append({"id":str(chapter.get("id","")),"title":str(chapter.get("title","")),"after":after.duplicate(),"steps":steps})
 	return result
+
+## The held book in authored order: tracked chapters as chapters() gives them,
+## and story chapters as {"id", "title", "story": [{"title", "paragraphs",
+## "image"}]}. Story pages have no status and never show in the step panel.
+func contents() -> Array[Dictionary]:
+	# A book's story chapters come first, in authored order, then exactly the
+	# tracked chapters() list, so browsing and tracking never disagree.
+	var result: Array[Dictionary] = []
+	var authored: Array = _data.get("chapters",[]) if _data.get("chapters") is Array else []
+	var held := owned()
+	for chapter in authored:
+		if not chapter is Dictionary or str(chapter.get("manual","robot")) != held:continue
+		if not chapter.get("story") is Array:continue
+		var pages: Array = chapter.story.filter(func(page):return page is Dictionary)
+		if not pages.is_empty():result.append({"id":str(chapter.get("id","")),"title":str(chapter.get("title","")),"story":pages})
+	result.append_array(chapters())
+	return result
+
+## The first story page of the held book as {"chapter", "page"}, or {}.
+func first_story() -> Dictionary:
+	for chapter in contents():
+		if chapter.has("story"):return {"chapter":chapter.id,"page":0}
+	return {}
 
 ## Stable page references come from chapter order, never completion history.
 ## Procedures register their first page and machine list in manual-chapters.

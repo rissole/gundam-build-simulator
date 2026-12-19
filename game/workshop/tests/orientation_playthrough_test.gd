@@ -224,18 +224,35 @@ func cue() -> String:
 		elif placement.has("station"):parts.append("stand "+str(placement.station))
 		elif placement.has("build"):parts.append("mount %s.%s" % [placement.owner,placement.sid])
 		else:parts.append("slot "+str(placement.sid))
+	if not game.manual_placement_guidance.turn_station.is_empty():parts.append("TURN dial of "+game.manual_placement_guidance.turn_station)
 	var marker = game.manual_cue_marker
 	var shown: Array[String] = []
 	if is_instance_valid(marker.marker) and marker.marker.visible:shown.append("cone")
 	if is_instance_valid(marker.edge_arrow) and marker.edge_arrow.visible:shown.append("edge arrow")
-	if parts.is_empty():return "none"
+	if is_instance_valid(marker.arc) and marker.arc.visible:shown.append("turn arc")
+	if parts.is_empty() and shown.is_empty():return "none"
 	return ", ".join(parts)+(" ("+"+".join(shown)+")" if not shown.is_empty() else "")
+
+## The full-screen manual as the player reads it: the page title and its text.
+func book() -> String:
+	var browser = game.hud.browser
+	if not browser.visible:return "closed"
+	var selected: Dictionary = browser.selected_step()
+	var text: Array[String] = []
+	for child in browser.detail_box.get_children():
+		if child is Label:text.append(child.text)
+	return "%s%s | picture %s | %s" % ["story page " if selected.story else "step ",selected.title,"shown" if browser.story_image.visible else "none"," / ".join(text)]
+
+func movement() -> String:
+	var ticked: Array = game.manual_progress.evaluation("door_lock",0).get("ticked",[])
+	return "walk %s, jump %s, crouch %s (rows %s)" % [room.walked,room.jumped,room.crouched,str(ticked)]
 
 func observe(what: String) -> void:
 	# A detail line with no action offered is a refusal; with an action it is information.
 	var refusal: String = game.hud.target_label.text.get_slice("\n",1) if game.hud.target_panel.visible and game.hud.target_label.text.contains("\n") and not game.hud.target_action.visible else ""
 	if not refusal.is_empty():refusals.append({"t":snappedf(sim(),.1),"text":refusal,"where":"prompt","beat":current.get("name","")})
 	say("  %s\n    target: %s\n    prompt: %s\n    panel:  %s\n    cue:    %s" % [what,_target(),prompt(),panel(),cue()])
+	if game.hud.browser.visible:say("    book:   "+book())
 	current.hud.append({"at":what,"prompt":prompt(),"panel":panel(),"cue":cue()})
 
 func _target() -> String:
@@ -339,6 +356,47 @@ func play() -> void:
 	if game.hud.browser.visible:stuck("M opened the manual browser without a manual")
 	else:passed("M does nothing and says nothing")
 
+	beat("FAB-1 Supervisor Manual")
+	# Within reach of the spawn: no step is taken before the booklet.
+	await aim(control_point(room,"take:orientation"),"the booklet from the spawn")
+	var reach: float = game.camera.global_position.distance_to(control_point(room,"take:orientation"))
+	say("    eye to booklet: %.2f m (reach %.2f)" % [reach,game.REACH])
+	await shot("aiming at the booklet from the spawn")
+	await press_e()
+	await tick(4)
+	observe("after E: the manual opens")
+	await shot("the manual open on Welcome")
+	var welcome: bool = game.hud.browser.visible and game.hud.browser.selected_step().title == "Welcome"
+	await tap(KEY_DOWN)
+	observe("after Down")
+	await shot("the FAB-1 page")
+	var fab: bool = game.hud.browser.selected_step().title == "The FAB-1"
+	await tap(KEY_ESCAPE)
+	await tick(4)
+	observe("after Esc: back to play")
+	await shot("the movement step")
+	if room.manual == "orientation" and welcome and fab and not game.hud.browser.visible and not game.paused and game.hud.page_title.text == "Basic movement":passed("picked up from the spawn (%.2f m); read Welcome and The FAB-1; the panel shows Basic movement" % reach)
+	else:stuck("manual %s, opened on Welcome %s, FAB-1 next %s, browser %s, panel '%s'" % [room.manual,welcome,fab,game.hud.browser.visible,game.hud.page_title.text],room.manual != "orientation")
+	if halted:return
+
+	beat("Basic movement")
+	await tap(KEY_C)
+	await tick(30)
+	observe("crouched: "+movement())
+	await tap(KEY_C)
+	await tick(30)
+	await tap(KEY_SPACE)
+	await tick(10)
+	observe("jumping: "+movement())
+	await tick(50)
+	# East along the room's axis, south of the lectern.
+	await walk_to(floor_point(-31.0,3.2),6.0)
+	await tick(4)
+	observe("walked: "+movement())
+	await shot("movement rows ticked")
+	if room.walked and room.jumped and room.crouched and game.hud.page_title.text == "Build the drive cog":passed("C, Space and W ticked their rows; the panel moved on to '%s'" % game.hud.page_title.text)
+	else:stuck(movement()+"; panel '%s'" % game.hud.page_title.text)
+
 	beat("Walk up to the closed door")
 	if not await walk_route([Vector2(-15.2,3.2)]):stuck("could not reach the door")
 	expect_block = true
@@ -364,21 +422,8 @@ func play() -> void:
 	if not room.pin and not room.released:passed("pin and lever both refuse without the cog")
 	else:stuck("the lock moved without a cog")
 
-	beat("Orientation manual")
-	# The rest faces west, toward the start; pass south of the lectern (+Z), then stand west of it.
-	if not await walk_route([Vector2(-30.6,3.4),Vector2(-32.9,3.4),Vector2(-32.9,2.29)]):stuck("could not reach the lectern")
-	await aim(control_point(room,"take:orientation"),"orientation manual")
-	await shot("aiming at the orientation manual")
-	await press_e()
-	await tick(4)
-	observe("after picking it up")
-	await shot("the panel appearing")
-	if room.manual == "orientation" and game.hud.manual.visible:passed("holding the orientation manual; panel shows '%s'" % game.hud.page_title.text)
-	else:stuck("manual %s, panel visible %s" % [room.manual,game.hud.manual.visible],true);return
-
 	beat("Hub onto a stand")
-	# Back round the south side of the lectern to the bench.
-	if not await walk_route([Vector2(-32.9,3.4),Vector2(-30.6,3.4),Vector2(-21.0,2.25)]):stuck("could not reach the bench")
+	if not await walk_route([Vector2(-18.0,3.4),Vector2(-21.0,2.25)]):stuck("could not reach the bench")
 	var hub: Node3D = game.bodies.drive_cog
 	say("    hub location: "+str(game.model.assemblies.drive_cog.location))
 	await aim(hub.global_transform*SolidHandling.bounds(hub).get_center(),"hub on the bench")
@@ -426,7 +471,10 @@ func play() -> void:
 	await shot("screw seat hidden from the front")
 	await click()
 	observe("after clicking the hidden screw seat")
+	say("    stand E rocking after the refused click: %s" % game.equipment.get_equipment("work_stands").rocks.has("prep5"))
 	var fitted_early: bool = not game.model.assemblies.drive_cog.slots["H-12025__001"].is_empty()
+	# The refused click rocks the stand; let it settle (0.6 s) before the shot.
+	await tick(36)
 	var dial: Variant = control_point(game.equipment.get_equipment("work_stands"),"turn:prep5")
 	await aim(dial,"stand E turn dial")
 	await shot("stand before the turn")
@@ -458,7 +506,7 @@ func play() -> void:
 	await click()
 	await tick(6)
 	observe("after clicking the cell bore")
-	await shot("cog finished, panel on step 2")
+	await shot("cog finished, panel on the lock step")
 	if game.model.milestone("drive_cog","prepared"):passed("the cog is complete; panel moved to '%s'" % game.hud.page_title.text)
 	else:stuck("the cog is not prepared",true);return
 
@@ -520,39 +568,46 @@ func play() -> void:
 	if game.player.global_position.x > -13.85 and room.door == "locked":passed("the locked door stops the player at x %.2f" % game.player.global_position.x)
 	else:stuck("door %s; player at %s" % [room.door,_v(game.player.global_position)])
 
-	beat("Robot manual")
-	if not await walk_route([Vector2(-12.7,4.6)]):stuck("could not reach the table")
-	await aim(control_point(room,"take:robot"),"robot manual")
-	await shot("the robot manual cue")
-	await press_e()
-	await tick(4)
-	observe("after picking it up")
-	await shot("the robot manuals panel")
-	if room.manual == "robot" and game.hud.manual.visible:passed("holding the robot manual; panel shows '%s'" % game.hud.page_title.text)
-	else:stuck("manual %s" % room.manual)
-
 	beat("Down both flights")
-	var down := await walk_route([Vector2(-12.75,5.9),Vector2(-12.75,10.6)])
-	await look(Vector3(-12.75,0.0,18.0))
-	await shot("halfway down the stair")
-	down = down and await walk_route([Vector2(-12.75,11.6),Vector2(-12.75,17.3)])
-	await look(Vector3(-13.0,7.5,3.2))
-	await shot("the floor looking back up")
+	# The stair starts at the deck's south edge and runs south.
+	var down := await walk_route([Vector2(-12.75,4.4),Vector2(-12.75,9.8)])
+	await look(Vector3(-12.0,0.0,17.4))
+	await shot("the wreck from the landing")
+	down = down and await walk_route([Vector2(-12.75,14.56),Vector2(-12.75,15.65)])
 	if down and game.player.global_position.y < .2:passed("on the hangar floor at %s" % _v(game.player.global_position))
 	else:stuck("ended at %s" % _v(game.player.global_position))
 
+	beat("FAB-1's wreck")
+	await aim(Vector3(-11.94,.6,17.415),"the wreck")
+	await shot("the wreck at the stair foot")
+	if prompt() == "(none)":passed("the wreck is scenery: no prompt")
+	else:stuck("the wreck offers '%s'" % prompt())
+
+	beat("Backup robot manual")
+	await aim(control_point(room,"take:robot"),"the emergency case")
+	await shot("the emergency case")
+	await press_e()
+	await tick(45)
+	observe("after picking it up")
+	await shot("the case open, the robot manual's panel")
+	if room.manual == "robot" and game.hud.manual.visible and room.case_open == 1.0 and not room.parts.BackupManual.visible:passed("holding the robot manual; the case door swung open; panel shows '%s'" % game.hud.page_title.text)
+	else:stuck("manual %s, case open %.2f" % [room.manual,room.case_open])
+	await look(Vector3(-13.0,7.5,3.2))
+	await shot("the floor looking back up")
+
 	beat("Back up the stair and down again")
-	var up := await walk_route([Vector2(-12.75,11.6),Vector2(-12.75,10.6),Vector2(-12.75,5.6)])
+	var up := await walk_route([Vector2(-12.75,14.2),Vector2(-12.75,9.8),Vector2(-12.75,4.6)])
 	var top_y: float = game.player.global_position.y
 	await aim(room._closed_leaf(),"the door from the stair head")
 	await shot("back at the stair head")
-	var again := await walk_route([Vector2(-12.75,10.6),Vector2(-12.75,11.6),Vector2(-12.75,17.3)])
+	var again := await walk_route([Vector2(-12.75,9.8),Vector2(-12.75,14.56),Vector2(-12.75,15.65)])
 	if up and absf(top_y-floor_y) < .2 and again and game.player.global_position.y < .2:passed("up to the balcony (y %.2f) and down again" % top_y)
 	else:stuck("up %s (y %.2f), down %s, at %s" % [up,top_y,again,_v(game.player.global_position)])
 
 	beat("Walk to the hangar spawn")
 	var spawn := Vector3(game.SPAWN[0],game.SPAWN[1],game.SPAWN[2])
-	var there := await walk_route([Vector2(-9.6,17.3),Vector2(-9.6,3.4),Vector2(spawn.x,spawn.z)])
+	# East past the wreck's scatter, then north up the hangar.
+	var there := await walk_route([Vector2(-10.0,15.65),Vector2(-10.0,3.4),Vector2(spawn.x,spawn.z)])
 	await look(spawn+Vector3(0,1.0,-3.0))
 	observe("at the hangar spawn")
 	await shot("the hangar spawn")

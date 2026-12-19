@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Orientation room — 2026-12-19](#orientation-room--2026-12-19): 16 open
+- [Orientation room — 2026-12-19](#orientation-room--2026-12-19): 21 open
 - [Crane hook ride: hip slice — 2026-12-19](#crane-hook-ride-hip-slice--2026-12-19): 13 open
 - [Playtester findings — 2026-12-19](#playtester-findings--2026-12-19): 4 open
 - [Too much text — 2026-12-18](#too-much-text--2026-12-18): 3 open
@@ -46,8 +46,30 @@ A fresh workshop starts in the raised room behind the west wall; `--stage=orient
 stage picker's first entry starts there too, and every later stage starts past it.
 Mechanical checks only (`orientation_test`); nothing here has been played.
 
-Approved text (user, 2026-12-19): the robot manual's prompt name **"How to Build a Big
-Mecha Robot"**. Don't cut or reword it without asking.
+Approved text (user, 2026-12-19). Don't cut or reword any of it without asking:
+
+- The robot manual's prompt name **"How to Build a Big Mecha Robot"** (now the backup
+  copy in the emergency case at the stair foot).
+- The booklet's prompt name **"FAB-1 Supervisor Manual"**.
+- The booklet's story pages, verbatim from the
+  [intro design](orientation-room/intro-design.md): chapter **"Welcome, Supervisor!"**
+  (page "Welcome", three paragraphs, "the absolute bare minimum required for compliance
+  purposes" with the typo fixed, user-confirmed) and chapter **"The FAB-1"** (two
+  paragraphs, "$33.71 an hour").
+- The first tracked step: title **"Basic movement"**, goal **"Walk, jump and
+  crouch."**, rows "Walk (W A S D)", "Jump (Space)", "Crouch (C)".
+
+Intro (built 2026-12-19, not yet played):
+
+- [ ] Taking the booklet from the spawn (about 2.0 m, no step first) opens the full-screen
+  manual on Welcome; Down reads The FAB-1, Esc returns to play with Basic movement
+  tracked. Do players read the pages, or close at once? Is opening the book on pickup
+  welcome or an interruption?
+- [ ] The movement rows tick in any order from play (W, Space, C) and the panel moves on
+  to the cog. The step has no figure. Is three free ticks a useful first win?
+- [ ] The two pictures (finished mecha, FAB-1) in the full-screen manual's figure frame.
+- [ ] FAB-1's wreck at the stair foot, seen from the landing: solid, no prompt.
+- [ ] The emergency case: its door swings open as the backup manual is taken.
 
 - [ ] Picking up the orientation manual from its glow, with no step panel before it.
 - [ ] Building the drive cog at the room's bench: the drawer and shelf, the stand, and
@@ -56,11 +78,11 @@ Mecha Robot"**. Don't cut or reword it without asking.
   turning gear train read as "my part opened the door"?
 - [ ] The door rising, the view from the balcony, and the door shutting and locking
   behind you once you step out.
-- [ ] Noticing the robot manual on its table at the head of the stairs (the glow moves
-  there once the orientation manual is finished). Do players ever walk down without it?
-  The stairs stay walkable, so a missed book can be fetched.
+- [ ] Noticing the backup robot manual in its case at the stair foot, beside the wreck
+  (the glow moves there once the doorway is fully open). The table at the head of the
+  stairs is gone. The stairs stay walkable, so walking back up costs nothing.
 - [ ] Walking down and up the stair, including with something in your hands.
-- [ ] Prompts: "Orientation manual", "Lock pin", "Door lever" and the robot manual each
+- [ ] Prompts: "FAB-1 Supervisor Manual", "Lock pin", "Door lever" and the robot manual each
   offer one action; the lever refuses with "Drive cog missing" or "Lock pin out".
 - [ ] The two screws are **H-12025** (M12 × 25), not H-12030 as planned: the game keeps
   one drawer per part number and the room is sealed once its door locks, so the room
@@ -82,6 +104,12 @@ human playtest). All 18 beats reach the hangar floor. Open questions it raised:
 - [ ] The robot manual is cued only once the doorway is fully open or the player is
   on the balcony side, so its glow no longer sits on the lock housing. Not yet played.
 - [ ] The room's stands are lettered E and F, so a new player's first stand is "Stand E".
+- [ ] The turn cue, game-wide (heel pads and pitch actuator too): while every seat for
+  the part in hand faces away on its stand, an amber arc marches under the work the
+  short way round, the far-side seat glows fade, and the stand's TURN dial is cued. A
+  click on a hidden seat rocks the stand a little that way and lets it settle; the
+  "Turn the stand" refusal still shows. The panel note "Turn the stand to reach the
+  back." stays (user, 2026-12-19). Not yet played.
 - [ ] A seat hidden behind its own work on a stand, on the far side, now says "Turn the
   stand"; other obstructions say "View obstructed" / "Connection is obstructed" /
   "Obstructed" (one reason, no second sentence). Not yet played.

@@ -64,7 +64,7 @@ func stage_errors(stage: String) -> Array[String]:
 	_need(errors,crane.station=="park" and crane.raised and crane.attached_count()==0 and not crane.moving and crane.motion.is_empty(),"Park the empty crane raised with no motion.")
 	var room=_equipment("orientation")
 	if stage in ORIENTATION_STAGES:
-		_need(errors,room!=null and room.manual=="none" and not room.released and not room.pin and room.door=="closed","Close the fresh orientation room's door, with no manual held.")
+		_need(errors,room!=null and room.manual=="none" and not room.released and not room.pin and room.door=="closed" and not (room.walked or room.jumped or room.crouched),"Close the fresh orientation room's door, with no manual held.")
 		_location(errors,"drive_cog","loose")
 		_need(errors,model.assemblies.drive_cog.slots.keys().all(func(sid):return sid=="base" or model.assemblies.drive_cog.slots[sid].is_empty()),"The drive cog must be unbuilt.")
 		_need(errors,model.items.keys().all(func(uid):return not model.items[uid].owner.is_empty() or model.items[uid].location==game.part_defs[uid].get("location","bin")),"Fresh workshop stock must remain at its authored source.")

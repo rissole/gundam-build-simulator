@@ -1,7 +1,9 @@
 extends WorkshopEquipment
 ## The orientation room behind the hangar's west wall: its shell, the door lock's
-## pin and lever, the bulkhead door, the two manuals, and the balcony and stair
-## down to the hangar. It also holds which manual the player owns.
+## pin and lever, the bulkhead door, the FAB-1 Supervisor Manual on its lectern,
+## the balcony and stair down to the hangar, FAB-1's wreck at the stair foot and
+## the emergency case holding the backup robot manual. It also holds which manual
+## the player owns and the basic movement done since taking the first one.
 ##
 ## Collision comes from the layout's `orientation` section, never from a model.
 ## The models (assets/orientation-*.glb) are visual; until they are imported,
@@ -12,9 +14,16 @@ extends WorkshopEquipment
 ## opened, the hangar is hidden (it cannot be seen); once locked, the room is.
 const MODELS = {"annex":"res://assets/orientation-annex.glb","door":"res://assets/orientation-door.glb",
 	"lock":"res://assets/orientation-lock.glb","props":"res://assets/orientation-props.glb",
-	"balcony":"res://assets/orientation-balcony.glb"}
+	"balcony":"res://assets/orientation-balcony.glb","wreck":"res://assets/orientation-wreck.glb"}
+## Per-piece collision boxes for the wreck; the layout's `wreck` stands in until it exists.
+const WRECK = "res://assets/orientation-wreck.json"
 const MANUALS = ["none","orientation","robot"]
-const MANUAL_COMMANDS = ["pin","open","take:orientation","take:robot"]
+const MANUAL_COMMANDS = ["pin","open","take:orientation","take:robot","walk","jump","crouch"]
+## The orientation booklet's name (user-approved, 2026-12-19).
+const ORIENTATION_MANUAL = "FAB-1 Supervisor Manual"
+## The emergency case door swings this far open when the backup manual is taken.
+const CASE_DOOR_DEGREES = 100.0
+const CASE_DOOR_SECONDS = .6
 const DOORS = ["closed","open","locked"]
 const ROBOT_MANUAL = "How to Build a Big Mecha Robot"
 const PIN_TRAVEL = .06
@@ -32,9 +41,16 @@ var pin := false
 ## The lever has been pulled: the lock is released and stays released.
 var released := false
 var door := "closed"
+## Basic movement done since taking the orientation manual (its first step).
+var walked := false
+var jumped := false
+var crouched := false
 ## 0 closed .. 1 open.
 var lift := 0.0
 var moving := false
+## The emergency case door: 0 shut .. 1 open; it opens as the backup manual is taken.
+var case_open := 0.0
+var _case_sign := 1.0
 var spec: Dictionary
 var annex_root: Node3D
 var balcony_root: Node3D
@@ -44,8 +60,6 @@ var _rest: Dictionary = {}
 var _lamp_material: StandardMaterial3D
 var _hidden: Dictionary = {}
 var _hiding := ""
-## Rendered frame until which the hangar stays drawn behind the closed door, or
-## -1 before play starts. See _wanted_hiding().
 var _flicker := 0.0
 var _rng := RandomNumberGenerator.new()
 
@@ -109,10 +123,21 @@ func _build_collision() -> void:
 	_bounds(annex_root,h[0],h[1],h[4],h[5],h[2],h[3]).name = "LockHousingSolid"
 	var b: Dictionary = spec.balcony
 	var deck_y: float = b.floor
-	for rect in [b.deck,b.extension]:_bounds(balcony_root,rect[0],rect[1],deck_y-.2,deck_y,rect[2],rect[3]).name = "DeckSolid"
+	var deck: Array = b.deck
+	_bounds(balcony_root,deck[0],deck[1],deck_y-.2,deck_y,deck[2],deck[3]).name = "DeckSolid"
 	for rect in b.guards:_bounds(balcony_root,rect[0],rect[1],deck_y,deck_y+b.guard,rect[2],rect[3]).name = "GuardSolid"
-	var table: Dictionary = b.table
-	_solid(balcony_root,Vector3(table.x,deck_y+table.size[1]/2,table.z),_vec(table.size)).name = "TableSolid"
+	# The emergency case, its front 3 cm behind the pane so the pickup point stays in view.
+	var c: Dictionary = spec.case
+	var case_center := _vec(c.center)
+	var case_size := _vec(c.size)
+	var case_solid := _bounds(balcony_root,case_center.x-case_size.x/2,c.pane[0]-.03,case_center.y-case_size.y/2,case_center.y+case_size.y/2,case_center.z-case_size.z/2,case_center.z+case_size.z/2)
+	case_solid.name = "CaseSolid"
+	case_solid.set_meta("case",true)
+	# FAB-1's wreck: separate solid pieces, scenery only (never a target).
+	for piece in wreck_boxes():
+		var body := _solid(balcony_root,piece.center,piece.size,piece.basis)
+		body.name = "WreckSolid"
+		body.set_meta("wreck",true)
 	var s: Dictionary = spec.stair
 	for flight in s.flights:
 		var basis := Basis(Vector3.RIGHT,deg_to_rad(flight.pitch))
@@ -126,6 +151,34 @@ func _build_collision() -> void:
 	_bounds(balcony_root,s.x0,s.x1,landing[2]-.2,landing[2],landing[0],landing[1]).name = "LandingSolid"
 	_bounds(balcony_root,s.x1,s.x1+s.rail,landing[2],landing[2]+b.guard,landing[0],landing[1]).name = "LandingGuard"
 	for post in s.posts:_bounds(balcony_root,post[0]-.07,post[0]+.07,0,landing[2]-.2,post[1]-.07,post[1]+.07).name = "StairPost"
+
+## The wreck's collision boxes as {center, size, basis}: from orientation-wreck.json
+## ({"pieces": [{"node", "boxes": [{"center", "size", "yaw_degrees"}]}]}, world
+## space) when present, else the layout's stand-in pieces ("bounds").
+func wreck_boxes() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var entries: Array = []
+	if FileAccess.file_exists(WRECK):
+		var data = JSON.parse_string(FileAccess.get_file_as_string(WRECK))
+		var listed = data.get("pieces",data.get("boxes",[])) if data is Dictionary else data
+		if listed is Array:entries = listed
+		else:push_error("orientation-wreck.json: expected a list of pieces")
+	if entries.is_empty():
+		for bounds in spec.get("wreck",[]):entries.append({"bounds":bounds})
+	for entry in entries:_wreck_box(entry,result)
+	return result
+
+func _wreck_box(entry: Variant, into: Array[Dictionary]) -> void:
+	if not entry is Dictionary:return
+	if entry.get("boxes") is Array:
+		for box in entry.boxes:_wreck_box(box,into)
+		return
+	if entry.get("bounds") is Array and entry.bounds.size() == 6:
+		var b: Array = entry.bounds
+		into.append({"center":Vector3((b[0]+b[1])/2,(b[2]+b[3])/2,(b[4]+b[5])/2),"size":Vector3(b[1]-b[0],b[3]-b[2],b[5]-b[4]),"basis":Basis.IDENTITY})
+	elif entry.get("center") is Array and entry.get("size") is Array:
+		into.append({"center":_vec(entry.center),"size":_vec(entry.size),"basis":Basis(Vector3.UP,deg_to_rad(float(entry.get("yaw_degrees",0.0))))})
+	else:push_error("orientation-wreck.json: a piece without a box")
 
 func _build_door() -> void:
 	var d: Dictionary = spec.door
@@ -204,26 +257,77 @@ func _build_visuals() -> void:
 	var props := _model("props")
 	if props != null:annex_root.add_child(props)
 	var lectern: Dictionary = spec.lectern
-	var table: Dictionary = spec.balcony.table
 	if props == null:
 		_stand_in(annex_root,"Lectern",Vector3(lectern.x,floor_y+lectern.size[1]/2,lectern.z),_vec(lectern.size),Color("58666b"))
-		_stand_in(balcony_root,"RobotManualTable",Vector3(table.x,floor_y+table.size[1]/2,table.z),_vec(table.size),Color("58666b"))
 	parts.orientation_manual = _take(props,"OrientationManual",annex_root)
 	if parts.orientation_manual == null:parts.orientation_manual = _stand_in(annex_root,"OrientationManual",Vector3(lectern.x,floor_y+lectern.size[1]+.01,lectern.z),Vector3(.21,.01,.3),Color("e8e6df"))
-	_take(props,"RobotManualTable",balcony_root)
-	parts.robot_manual = _take(props,"RobotManual",balcony_root)
-	if parts.robot_manual == null:parts.robot_manual = _stand_in(balcony_root,"RobotManual",Vector3(table.x,floor_y+table.size[1]+.06,table.z),Vector3(.35,.12,.45),Color("3a4a55"))
 	var balcony := _model("balcony")
 	if balcony != null:balcony_root.add_child(balcony)
-	else:
-		for body in balcony_root.get_children():
-			if body is StaticBody3D and body.name != "TableSolid":
-				var shape: BoxShape3D = body.get_child(0).shape
-				var stand_in: MeshInstance3D = game.box(body,Vector3.ZERO,shape.size,game.material(Color("e8b46b") if "Guard" in body.name else Color("657b80"),.2))
-				stand_in.name = "StandIn"
+	var wreck := _model("wreck")
+	if wreck != null:balcony_root.add_child(wreck)
+	_build_case([balcony_root,props])
+	for body in balcony_root.get_children():
+		if not body is StaticBody3D or body.has_meta("case"):continue
+		var is_wreck: bool = body.has_meta("wreck")
+		if (is_wreck and wreck != null) or (not is_wreck and balcony != null):continue
+		var shape: BoxShape3D = body.get_child(0).shape
+		var colour := Color("4b4f52") if is_wreck else (Color("e8b46b") if "Guard" in body.name else Color("657b80"))
+		var stand_in: MeshInstance3D = game.box(body,Vector3.ZERO,shape.size,game.material(colour,.2))
+		stand_in.name = "StandIn"
 	# Rest poses the motion starts from.
 	for id in ["pin","lever","Rack","Idler1","Idler2","Shaft"]:
 		if parts.get(id) != null:_rest[id] = parts[id].transform
+
+## The emergency case: Case, CaseDoor (its hinge), CaseGlass and BackupManual from
+## the models, or stand-ins at the layout's case. The backup manual is the robot
+## manual's pickup; the door swings outward (+X) when it is taken.
+func _build_case(roots: Array) -> void:
+	var c: Dictionary = spec.case
+	for id in ["Case","CaseDoor","CaseGlass","BackupManual"]:
+		var node: Node3D = null
+		for root in roots:
+			if node == null and root != null:node = root.find_child(id,true,false)
+		if node != null and not balcony_root.is_ancestor_of(node):node.reparent(balcony_root)
+		parts[id] = node
+	var center := _vec(c.center)
+	var size := _vec(c.size)
+	if parts.Case == null:parts.Case = _stand_in(balcony_root,"Case",center,size-Vector3(.02,0,0),Color("b3262b"))
+	if parts.CaseDoor == null:
+		# The hinge is on the case's south edge, as in the model.
+		var stand_in := Node3D.new()
+		stand_in.name = "CaseDoor"
+		balcony_root.add_child(stand_in)
+		stand_in.position = Vector3(c.pane[0],center.y,center.z+size.z/2)
+		parts.CaseGlass = _stand_in(stand_in,"CaseGlass",Vector3(0,0,-size.z/2),Vector3(.02,size.y-.04,size.z-.04),Color("a9c7cf"))
+		parts.CaseDoor = stand_in
+	if parts.BackupManual == null:parts.BackupManual = _stand_in(balcony_root,"BackupManual",_vec(c.book),Vector3(.12,.45,.35),Color("3a4a55"))
+	parts.robot_manual = parts.BackupManual
+	# Open outward: whichever turn about the hinge moves the door toward +X.
+	var hinge: Node3D = parts.CaseDoor
+	_rest.case_door = hinge.global_transform
+	var at := _visual_center(hinge)
+	var best := -INF
+	for turn_sign in [1.0,-1.0]:
+		var x: float = (_swing(turn_sign)*at).x
+		if x > best:
+			best = x
+			_case_sign = turn_sign
+
+## The door's turn about its hinge's vertical line, `amount` of the way open.
+func _swing(turn_sign: float, amount: float = 1.0) -> Transform3D:
+	var origin: Vector3 = _rest.case_door.origin
+	var turn := Basis(Vector3.UP,turn_sign*deg_to_rad(CASE_DOOR_DEGREES)*amount)
+	return Transform3D(turn,origin-turn*origin)
+
+func _visual_center(node: Node3D) -> Vector3:
+	var visuals: Array = [node] if node is VisualInstance3D else []
+	visuals.append_array(node.find_children("*","VisualInstance3D",true,false))
+	if visuals.is_empty():return node.global_position
+	var visual: VisualInstance3D = visuals[0]
+	return visual.global_transform*visual.get_aabb().get_center()
+
+## Where the backup manual is taken: on the case's pane, in front of its solid.
+func _case_point() -> Vector3:return _vec(spec.case.pane)
 
 ## The room's lights as data (models/orientation-room), when present:
 ## {"lights": [...]} or a bare list of {id, type "omni"|"spot", position,
@@ -317,6 +421,8 @@ func _sync() -> void:
 	var colour := GREEN if released and door == "open" else RED
 	_lamp_material.albedo_color = colour
 	_lamp_material.emission = colour
+	if parts.get("CaseDoor") != null and _rest.has("case_door"):
+		parts.CaseDoor.global_transform = _swing(_case_sign,case_open)*_rest.case_door
 
 func _player_in_doorway() -> bool:
 	var p: Vector3 = game.player.global_position
@@ -330,6 +436,10 @@ func physics(delta: float) -> void:
 	_update_hiding()
 	_update_flicker(delta)
 	if not is_instance_valid(game.player):return
+	_note_movement()
+	if manual == "robot" and case_open < 1.0:
+		case_open = move_toward(case_open,1.0,delta/CASE_DOOR_SECONDS)
+		_sync()
 	if door == "open" and not moving and _player_clear():
 		door = "locked";moving = true
 	elif door == "locked" and moving and _player_in_doorway():
@@ -341,6 +451,16 @@ func physics(delta: float) -> void:
 	if is_equal_approx(lift,target):
 		lift = target;moving = false
 	_sync()
+
+## The movement step's rows tick from play once the orientation manual is held:
+## walking on the floor, leaving it upward, and crouching.
+func _note_movement() -> void:
+	if manual != "orientation" or (walked and jumped and crouched):return
+	var velocity: Vector3 = game.player.velocity
+	if not walked and game.player.is_on_floor() and Vector2(velocity.x,velocity.z).length() > 1.0:walked = true
+	# Airborne and rising: a ramp's slide along its slope does not count.
+	if not jumped and not game.player.is_on_floor() and velocity.y > 1.5:jumped = true
+	if not crouched and bool(game.get("crouched")):crouched = true
 
 func _update_flicker(delta: float) -> void:
 	if parts.get("flicker") == null:return
@@ -397,9 +517,9 @@ func _point(node: Node3D) -> Vector3:
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if manual == "none":
-		result.append(control_entry(parts.orientation_manual,"take:orientation","Orientation manual",.25,{"point":_point(parts.orientation_manual),"verb":"Pick up"}))
+		result.append(control_entry(parts.orientation_manual,"take:orientation",ORIENTATION_MANUAL,.25,{"point":_point(parts.orientation_manual),"verb":"Pick up"}))
 	if manual != "robot":
-		result.append(control_entry(parts.robot_manual,"take:robot",ROBOT_MANUAL,.3,{"point":_point(parts.robot_manual),"verb":"Pick up"}))
+		result.append(control_entry(parts.robot_manual,"take:robot",ROBOT_MANUAL,.3,{"point":_case_point(),"verb":"Pick up"}))
 	if not released:
 		result.append(control_entry(parts.pin,"pin","Lock pin",.08,{"point":_point(parts.pin),"verb":"Pull" if pin else "Insert"}))
 		result.append(control_entry(parts.lever,"lever","Door lever",.12,{"point":_point(parts.lever),"verb":"Pull"}))
@@ -422,7 +542,11 @@ func request(action: String) -> String:
 	var error := action_error(action)
 	if not error.is_empty():return error
 	match action:
-		"take:orientation":manual = "orientation"
+		"take:orientation":
+			manual = "orientation"
+			# Taking the booklet opens it at its first page (the story pages).
+			var hud = game.get("hud")
+			if hud != null and hud.get("browser") != null:hud.browser.open_story()
 		"take:robot":manual = "robot"
 		"pin":pin = not pin
 		"lever":
@@ -434,12 +558,16 @@ func request(action: String) -> String:
 
 func manual_commands() -> Array:return MANUAL_COMMANDS
 func command_label(action: String, _task: String = "") -> String:
-	return {"pin":"Insert lock pin","open":"Pull door lever","take:orientation":"Pick up the orientation manual","take:robot":"Pick up the robot manual"}.get(action,"")
-func manual_state() -> Dictionary:return {"manual":manual,"pin":pin,"released":released}
+	return {"pin":"Insert lock pin","open":"Pull door lever","take:orientation":"Pick up the FAB-1 Supervisor Manual",
+		"take:robot":"Pick up the robot manual","walk":"Walk (W A S D)","jump":"Jump (Space)","crouch":"Crouch (C)"}.get(action,"")
+func manual_state() -> Dictionary:return {"manual":manual,"pin":pin,"released":released,"walked":walked,"jumped":jumped,"crouched":crouched}
 func manual_effect(objective: Dictionary) -> Dictionary:
 	match str(objective.get("command","")):
 		"pin":return {"pin":true}
 		"open":return {"released":true}
+		"walk":return {"walked":true}
+		"jump":return {"jumped":true}
+		"crouch":return {"crouched":true}
 	return {}
 func manual_control_actions(objective: Dictionary) -> Array:
 	var command := str(objective.get("command",""))
@@ -449,6 +577,8 @@ func manual_control_actions(objective: Dictionary) -> Array:
 		# The cue draws through walls: from the lock the book sits right behind the
 		# housing. Cue it once the doorway is fully open, or from the balcony side.
 		"take:robot":return [command] if (door == "open" and not moving) or (is_instance_valid(game.player) and game.player.global_position.x > spec.door.x1) else []
+		# Movement has no control to cue: the keys are on the rows.
+		"walk","jump","crouch":return []
 	return [command]
 
 ## Undoing the seated cog needs the pin out first; a released lock stays.
@@ -458,12 +588,15 @@ func undo(owner: String) -> Dictionary:
 	if pin:return {"handled":true,"error":"Pull the lock pin first"}
 	return {"handled":false,"error":""}
 
+const SNAPSHOT_KEYS = ["version","manual","pin","released","door","walked","jumped","crouched"]
+
 func capture() -> Dictionary:
-	return {"version":1,"manual":manual,"pin":pin,"released":released,"door":door}
+	return {"version":1,"manual":manual,"pin":pin,"released":released,"door":door,"walked":walked,"jumped":jumped,"crouched":crouched}
 
 func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
-	if not data is Dictionary or not data.has_all(["version","manual","pin","released","door"]) or data.size() != 5 or data.version != 1:return ["Invalid orientation room snapshot."]
-	if data.manual not in MANUALS or data.door not in DOORS or not data.pin is bool or not data.released is bool:return ["Invalid orientation room state."]
+	if not data is Dictionary or not data.has_all(SNAPSHOT_KEYS) or data.size() != SNAPSHOT_KEYS.size() or data.version != 1:return ["Invalid orientation room snapshot."]
+	if data.manual not in MANUALS or data.door not in DOORS or not [data.pin,data.released,data.walked,data.jumped,data.crouched].all(func(flag):return flag is bool):return ["Invalid orientation room state."]
+	if data.manual == "none" and (data.walked or data.jumped or data.crouched):return ["Movement counts only once the orientation manual is held."]
 	if data.pin and not cog_seated(candidate):return ["The lock pin has no seated drive cog."]
 	if data.released != (data.door != "closed") or (data.released and not data.pin):return ["The door and its lock disagree."]
 	return []
@@ -473,14 +606,18 @@ func apply(data: Dictionary) -> void:
 	pin = data.pin
 	released = data.released
 	door = data.door
+	walked = data.walked
+	jumped = data.jumped
+	crouched = data.crouched
 	lift = 1.0 if door == "open" else 0.0
 	moving = false
+	case_open = 1.0 if manual == "robot" else 0.0
 	_sync()
 	_update_hiding()
 
 ## Stage supply: the room as the player leaves it, door locked behind them.
 func supply_complete() -> void:
-	apply({"version":1,"manual":"robot","pin":true,"released":true,"door":"locked"})
+	apply({"version":1,"manual":"robot","pin":true,"released":true,"door":"locked","walked":true,"jumped":true,"crouched":true})
 
 ## Where a player starts in a fresh workshop: [x, y, z, yaw radians].
 func start_pose() -> Array:

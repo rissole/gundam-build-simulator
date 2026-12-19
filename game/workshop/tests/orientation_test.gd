@@ -1,8 +1,10 @@
 extends "res://tests/kit/harness.gd"
-## The orientation room from a fresh start: no manual, the orientation manual,
-## the drive cog (supplied at the bench, not player evidence), the door lock's
-## pin and lever, the door locking behind the player, the robot manual, saved
-## state, the stair down to the hangar, and later stages starting past the room.
+## The orientation room from a fresh start: no manual, the FAB-1 Supervisor
+## Manual within reach of the spawn opening at its story pages, the movement step
+## ticking from real input, the drive cog (supplied at the bench, not player
+## evidence), the door lock's pin and lever, the door locking behind the player,
+## FAB-1's wreck and the backup manual's case at the stair foot, saved state, the
+## stair down to the hangar, and later stages starting past the room.
 const Stages = preload("res://scripts/build_stages.gd")
 func _initialize() -> void:call_deferred("run")
 
@@ -24,6 +26,39 @@ func aim(game: Node, action: String, feet: Vector3) -> String:
 	await driver.stage_aim(action,entry.point,feet)
 	if game.target.get("type","")!="equipment" or game.target.get("action","")!=action:return "not targeted: "+str(game.target.get("action",game.target.get("type","")))
 	return game.automation.access_error()
+
+func key(game: Node, code: Key, pressed: bool = true) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.pressed = pressed
+	game.handle_desktop_input(event)
+
+func ticks(game: Node) -> Array:
+	game.manual_progress.refresh()
+	return game.manual_progress.evaluation("door_lock",0).get("ticked",[]).map(func(t):return bool(t))
+
+## Holds one `kind` from the pockets, aims at the cog's `sid` from the aisle and
+## returns [turn station, arc shown, stand E's dial cued] once the cue settles.
+func turn_cue(game: Node, kind: String, sid: String) -> Array:
+	if game.model.pocket_for(kind) < 0:game.model.transfer(kind,"bin","pocket")
+	game.selected_kind = kind
+	var feet := Vector3(-21.65,game.equipment.get_equipment("orientation").spec.annex.floor+.03,2.3)
+	await preload("res://tests/kit/player_driver.gd").new(game).stage_aim(sid,game.components.slot_point("drive_cog",sid),feet,20)
+	var dial: Node3D = game.equipment.get_equipment("work_stands").stands.prep5.dial
+	return [game.manual_placement_guidance.turn_station,game.manual_cue_marker.arc.visible,game.manual_control_guidance.visible_controls.has(dial)]
+
+## Clicks the aimed seat; true when the refusal rocked stand E and left its turn.
+func refused_click_rocks(game: Node) -> bool:
+	var stands = game.equipment.get_equipment("work_stands")
+	var turn: float = stands.stands.prep5.turn
+	var driver = preload("res://tests/kit/player_driver.gd").new(game)
+	driver.click()
+	driver.click(MOUSE_BUTTON_LEFT,false,false)
+	await frames(2)
+	var rocked: bool = stands.rocks.has("prep5") and stands.stands.prep5.turn == turn
+	# Let the rock settle before the stand is turned.
+	await frames(45)
+	return rocked
 
 func ray_hits(game: Node, from: Vector3, to: Vector3, body: Node) -> bool:
 	var hit: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from,to,PhysicsLayers.WORLD))
@@ -48,15 +83,44 @@ func run() -> void:
 		expect(game.bins.has(kind) and game.bins[kind].global_position.x < spec.annex.x1 and game.bins[kind].global_position.y > spec.annex.floor,kind+" is stocked in the orientation room's rack")
 	expect(game.stations.has("prep5") and game.stations.has("prep6") and game.stations.prep5.global_position.y > spec.annex.floor,"the room's bench has two stands")
 	var labels: Array=room.controls().map(func(entry):return [entry.label,entry.verb])
-	expect(["Orientation manual","Pick up"] in labels and [room.ROBOT_MANUAL,"Pick up"] in labels,"the books are named and offer one action: "+str(labels))
-	# The orientation manual, aimed at from in front of the lectern.
+	expect(["FAB-1 Supervisor Manual","Pick up"] in labels and [room.ROBOT_MANUAL,"Pick up"] in labels,"the books are named and offer one action: "+str(labels))
+	# The booklet is taken from the spawn without a step.
 	var floor_y: float=spec.annex.floor+.03
-	var lectern_error: String=await aim(game,"take:orientation",Vector3(-32.9,floor_y,2.29))
-	expect(lectern_error=="","the orientation manual is in reach and unobstructed from in front of its lectern (west): "+lectern_error+" "+str(game.target.get("point","")))
+	var start_feet:=Vector3(spec.start[0],spec.start[1],spec.start[2])
+	var lectern_error: String=await aim(game,"take:orientation",start_feet)
+	var booklet_distance: float=game.camera.global_position.distance_to(game.target.get("point",Vector3(INF,INF,INF)))
+	expect(lectern_error=="" and booklet_distance<=game.REACH,"the booklet is in reach and in view from the spawn: "+lectern_error+" "+str(booklet_distance))
 	expect(room.request("take:orientation").is_empty() and room.manual=="orientation","picking up the orientation manual holds it")
+	var browser=game.hud.browser
+	expect(browser.visible and game.paused and browser.selected_step().story and browser.selected_step().title=="Welcome","taking the booklet opens the full-screen manual on its Welcome page")
+	expect(browser.detail_box.get_children().size()==3 and browser.detail_box.get_child(0).text.begins_with("Mecha War Corp congratulates you"),"the Welcome page shows its three paragraphs")
+	expect(game.manual_progress.contents().map(func(chapter):return chapter.id)==["welcome","fab_1","orientation"],"the FAB-1 Supervisor Manual: two story chapters, then Orientation")
+	expect(game.manual_progress.chapters().size()==1 and game.manual_progress.chapters()[0].id=="orientation","only the orientation chapter is tracked")
+	browser.move_selection(1)
+	expect(browser.selected_step().title=="The FAB-1" and browser.detail_box.get_child(1).text.ends_with("$33.71 an hour."),"the next page is The FAB-1")
+	browser.track_selected()
+	expect(game.manual_progress.pinned.is_empty(),"a story page cannot be tracked")
+	key(game,KEY_ESCAPE)
 	await settle(game)
-	expect(step_title(game)=="Build the drive cog" and game.hud.manual.visible,"the panel shows the first orientation step")
-	expect(game.manual_progress.chapters().size()==1 and game.manual_progress.chapters()[0].id=="orientation","the orientation manual holds only its chapter")
+	expect(not browser.visible and not game.paused,"Esc closes the manual and returns to play")
+	expect(step_title(game)=="Basic movement" and game.hud.manual.visible and game.hud.chapter_line.text=="ORIENTATION · STEP 1 OF 3" and not game.hud.diagram.visible,"the panel shows the movement step, with no figure")
+	expect(ticks(game)==[false,false,false],"no movement has counted yet")
+	# Each row ticks from real input, in any order.
+	key(game,KEY_C);key(game,KEY_C,false)
+	await frames(20)
+	expect(room.crouched and ticks(game)==[false,false,true],"crouching ticks Crouch on its own")
+	key(game,KEY_C);key(game,KEY_C,false)
+	game.player.rotation.y=deg_to_rad(spec.start[3])
+	key(game,KEY_W)
+	await frames(30)
+	key(game,KEY_W,false)
+	key(game,KEY_SPACE)
+	await frames(4)
+	key(game,KEY_SPACE,false)
+	await frames(60)
+	await settle(game)
+	expect(room.walked and room.jumped and room.crouched,"walking and jumping count too")
+	expect(step_title(game)=="Build the drive cog","the movement step is done and the cog build is next")
 	expect(room.action_error("lever")=="Drive cog missing" and room.action_error("pin")=="Drive cog missing","the lock refuses without the cog")
 	# Supplied construction at the room's bench (not player evidence).
 	expect(game.automation.suspend_at_station("drive_cog","prep5").is_empty(),"the hub hangs on the room's stand")
@@ -72,10 +136,24 @@ func run() -> void:
 	expect(game.automation.fill("drive_cog",1)==1 and not game.model.assemblies.drive_cog.slots["OR-110__001"].is_empty(),"the gear ring fits first")
 	await frames(2)
 	expect(seen.call("OR-120__001") and not seen.call("H-12025__001") and not seen.call("H-12025__002"),"from the aisle the cell bore faces the player and the screw seats face the wall: "+str([seen.call("OR-120__001"),seen.call("H-12025__001"),seen.call("H-12025__002")]))
+	# The turn cue (game-wide): with a screw in hand every screw seat faces away,
+	# so an arc shows under the work and stand E's TURN dial is cued; clicking the
+	# hidden seat rocks the stand the arc's way and leaves its turn.
+	var screw_cue: Array=await turn_cue(game,"h-12025","H-12025__001")
+	expect(screw_cue==["prep5",true,true],"a screw in hand, every seat facing away: turn arc and the TURN dial cued: "+str(screw_cue))
+	expect(await refused_click_rocks(game) and game.model.assemblies.drive_cog.slots["H-12025__001"].is_empty(),"clicking the hidden screw seat rocks the stand and fits nothing")
+	expect(game.equipment.get_equipment("work_stands").stands.prep5.turn==0.0,"the rock leaves the stand unturned")
+	game.model.transfer("h-12025","pocket","bin")
 	var stands=game.equipment.get_equipment("work_stands")
 	stands.drag("turn:prep5",Vector2(PI/stands.SENSITIVITY,0))
 	await physics_frame
 	expect(seen.call("H-12025__001") and seen.call("H-12025__002"),"turning the stand brings both screw seats round")
+	game.automation.fill("drive_cog",-1,["H-12025__001","H-12025__002"])
+	# Turned round for the screws, the cell bore now faces away: the same cue.
+	var cell_cue: Array=await turn_cue(game,"or-120","OR-120__001")
+	expect(cell_cue==["prep5",true,true],"the cell in hand after the screws, its bore facing away: turn arc and the TURN dial cued: "+str(cell_cue))
+	expect(await refused_click_rocks(game) and game.model.assemblies.drive_cog.slots["OR-120__001"].is_empty(),"clicking the hidden cell bore rocks the stand and fits nothing")
+	game.model.transfer("or-120","pocket","bin")
 	stands.drag("turn:prep5",Vector2.ZERO,true)
 	await physics_frame
 	game.automation.fill("drive_cog")
@@ -151,40 +229,56 @@ func run() -> void:
 	expect(room.door=="locked" and room.lift==0.0 and ray_hits(game,annex_side,hangar_side,room.leaf),"the door locks shut behind the player")
 	expect(room.hidden_part()=="annex" and not room.annex_root.visible and game.leg_layout.visible,"the room is hidden once locked")
 	expect(room.controls().size()==1 and room.controls()[0].action=="take:robot","only the robot manual remains to pick up")
-	expect(await aim(game,"take:robot",Vector3(-12.7,floor_y,5.2))=="","the robot manual is in reach and unobstructed from the balcony")
-	expect(room.door=="locked","standing at the table keeps the door locked")
+	# FAB-1's wreck at the stair foot: solid scenery, never a target.
+	var wreck: Array=room.balcony_root.get_children().filter(func(node):return node.has_meta("wreck"))
+	expect(wreck.size()==room.wreck_boxes().size() and wreck.size()>=10 and wreck.all(func(body):return body.collision_layer==PhysicsLayers.WORLD),"the wreck is solid, piece by piece: "+str(wreck.size()))
+	var pickup_feet:=Vector3(-12.75,.03,15.65)
+	expect(await aim(game,"take:robot",pickup_feet)=="","the backup manual is in reach and unobstructed from the stair foot")
+	expect(room.door=="locked","walking down to the case keeps the door locked")
+	var torso: Vector3=wreck[0].global_position
+	var looker=preload("res://tests/kit/player_driver.gd").new(game)
+	looker.look(torso)
+	await frames(3)
+	game.automation.refresh_target()
+	game.hud.refresh()
+	expect(ray_hits(game,game.camera.global_position,torso,wreck[0]) and game.target.get("type","")!="equipment" and not game.hud.target_panel.visible,"aiming at the wreck shows no prompt: "+str(game.target.get("type","")))
+	await aim(game,"take:robot",pickup_feet)
+	var door_rest: Transform3D=room.parts.CaseDoor.global_transform
 	expect(room.request("take:robot").is_empty() and room.manual=="robot","picking up the robot manual holds it")
+	for tick in range(60):await physics_frame
+	expect(not room.parts.BackupManual.visible and room.case_open==1.0 and not room.parts.CaseDoor.global_transform.is_equal_approx(door_rest),"the case door swings open and the backup manual is gone")
 	await settle(game)
 	expect(step_title(game)=="Prepare a heel pad" and game.hud.manual.visible,"the robot manual tracks the first robot step")
 	expect(game.manual_progress.chapters().all(func(chapter):return chapter.id!="orientation"),"the robot manual has no orientation chapter")
 	# Saved state round-trips; inconsistent snapshots are refused.
 	var saved: Dictionary=room.capture()
 	expect(room.validate(saved).is_empty(),"the locked room's snapshot validates")
-	for bad in [{"door":"closed"},{"pin":false},{"manual":"other"},{"released":false}]:
+	expect(saved.walked and saved.jumped and saved.crouched,"the movement rows are saved")
+	for bad in [{"door":"closed"},{"pin":false},{"manual":"other"},{"released":false},{"walked":"yes"},{"manual":"none","pin":false,"released":false,"door":"closed"}]:
 		var broken: Dictionary=saved.duplicate();broken.merge(bad,true)
 		expect(not room.validate(broken).is_empty(),"an inconsistent snapshot is refused: "+str(bad))
 	room.apply(saved)
 	expect(room.capture()==saved and room.hidden_part()=="annex","apply restores the locked room")
 	expect(Stages.new(game).stage_errors("foot").is_empty(),"leaving the room satisfies the first robot stage: "+str(Stages.new(game).stage_errors("foot")))
-	# The stair carries the player from the balcony to the hangar floor.
-	game.player.global_position=Vector3(-12.75,spec.annex.floor+.05,5.8)
+	# The stair (from the deck's south edge) carries the player to the hangar floor.
+	game.player.global_position=Vector3(-12.75,spec.annex.floor+.05,4.4)
 	game.player.rotation.y=PI
 	game.player.velocity=Vector3.ZERO
 	game.scripted_controls={KEY_W:true,KEY_SHIFT:true}
 	for tick in range(360):
 		await physics_frame
-		if game.player.global_position.z > 16.5:break
+		if game.player.global_position.z > 15.6:break
 	game.scripted_controls={}
 	var down: Vector3=game.player.global_position
-	expect(down.z > 16.0 and down.y < .2 and game.player.is_on_floor(),"walking down the stair reaches the hangar floor: "+str(down))
+	expect(down.z > 15.0 and down.y < .2 and game.player.is_on_floor(),"walking down the stair reaches the hangar floor: "+str(down))
 	game.player.rotation.y=0.0
 	game.scripted_controls={KEY_W:true,KEY_SHIFT:true}
 	for tick in range(360):
 		await physics_frame
-		if game.player.global_position.z < 5.5:break
+		if game.player.global_position.z < 4.6:break
 	game.scripted_controls={}
 	var up: Vector3=game.player.global_position
-	expect(up.z < 6.0 and absf(up.y-spec.annex.floor) < .2,"walking up the stair returns to the balcony: "+str(up))
+	expect(up.z < 5.0 and absf(up.y-spec.annex.floor) < .2,"walking up the stair returns to the balcony: "+str(up))
 	game.free()
 	await frames(2)
 	# A stage launch supplies the room and starts in the hangar.

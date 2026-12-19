@@ -336,6 +336,33 @@
    },
    "manual": [
     {
+     "title": "Basic movement",
+     "goal": "Walk, jump and crouch.",
+     "view": "install",
+     "slots": [],
+     "figure": false,
+     "objectives": [
+      {
+       "op": "operate",
+       "machine": "orientation",
+       "command": "walk",
+       "independent": true
+      },
+      {
+       "op": "operate",
+       "machine": "orientation",
+       "command": "jump",
+       "independent": true
+      },
+      {
+       "op": "operate",
+       "machine": "orientation",
+       "command": "crouch",
+       "independent": true
+      }
+     ]
+    },
+    {
      "title": "Fit the drive cog",
      "goal": "Fit the cog to the door lock.",
      "view": "install",

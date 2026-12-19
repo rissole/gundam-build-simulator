@@ -397,7 +397,7 @@ func run() -> void:
 	var prose: Array[String] = []
 	var chapters = JSON.parse_string(FileAccess.get_file_as_string("res://assets/manual-chapters.json"))
 	for chapter in chapters.chapters:
-		for step in chapter.steps:
+		for step in chapter.get("steps",[]):
 			var owner := str(step[0])
 			var index := int(step[1])
 			var recipe: Dictionary = definitions[str(game.model.assemblies[owner].definition)]

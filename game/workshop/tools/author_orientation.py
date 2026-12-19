@@ -76,7 +76,14 @@ def content(sources: dict, layout: dict) -> dict:
                 slots=dict(cog=dict(assembly="drive_cog", milestone="prepared", requires=[],
                                     snap_position=[0, 0, 0], snap_rotation_degrees=[0, 0, 90],
                                     target_offset=[0, -0.1, 0], label="Drive cog")),
-                manual=[dict(title="Fit the drive cog", goal="Fit the cog to the door lock.",
+                # Page 0 is the orientation's first step: basic movement, its rows
+                # ticking from play in any order (title and goal user-approved
+                # 2026-12-19). No figure: the keys are on the rows.
+                manual=[dict(title="Basic movement", goal="Walk, jump and crouch.", view="install", slots=[],
+                             figure=False,
+                             objectives=[dict(op="operate", machine="orientation", command=command, independent=True)
+                                         for command in ["walk", "jump", "crouch"]]),
+                        dict(title="Fit the drive cog", goal="Fit the cog to the door lock.",
                              view="install", child_slot="cog", slots=["cog"],
                              objectives=[dict(op="seat", slot="cog"),
                                          dict(op="operate", machine="orientation", command="pin"),

@@ -284,7 +284,8 @@ func refresh_step_panel() -> void:
 		return
 	var step := _tracked_step()
 	manual.visible = shown(step)
-	var show_figure := not step.is_empty()
+	# A page may have no figure (the movement step: its keys are on the rows).
+	var show_figure := not step.is_empty() and bool(step.definition.get("figure",true))
 	diagram.visible = show_figure
 	if diagram_rule != null:
 		diagram_rule.visible = show_figure

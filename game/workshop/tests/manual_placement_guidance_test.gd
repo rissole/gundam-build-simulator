@@ -23,6 +23,22 @@ class Components extends RefCounted:
 	var uid=""
 	func selected_uid(_kind: String) -> String:return uid
 	func placement_error(owner: String,sid: String,item: String) -> String:return model.placement_error(owner,sid,item)
+	func slot_point(_owner: String,sid: String) -> Vector3:return Vector3(1 if sid=="bolt_a" else 2,0,0)
+## The sightline verdicts behind "Turn the stand", set by hand.
+class Turns extends RefCounted:
+	var station="near"
+	var hidden={}
+	func work_station(_owner: String) -> String:return station
+	func turn_needed(_owner: String,sid: String,_point: Vector3) -> bool:return hidden.get(sid,false)
+class Stands extends Node:
+	var bias=1.0
+	var dial={"action":"turn:near"}
+	func turn_control(id: String) -> Dictionary:return dial if id=="near" else {}
+	func turn_axis(_id: String) -> Vector3:return Vector3.UP
+	func turn_bias(_id: String,_points: Array,_eye: Vector3) -> float:return bias
+class Registry extends RefCounted:
+	var stands: Node
+	func get_equipment(id: String) -> Node:return stands if id=="work_stands" else null
 class Runtime extends RefCounted:
 	var piece: MeshInstance3D
 	func descendants(_owner: String) -> Array:return []
@@ -46,6 +62,8 @@ class World extends Node3D:
 	var bodies={}
 	var stations={}
 	var builds={}
+	var targeting: RefCounted
+	var equipment: RefCounted
 	func held_build() -> String:return held
 	func interactable_assembly(owner: String) -> bool:return owner=="frame"
 	func slot_pose(_owner: String,sid: String) -> Transform3D:return Transform3D(Basis.IDENTITY,Vector3(1 if sid=="bolt_a" else 2,0,0))
@@ -55,6 +73,12 @@ func _initialize() -> void:run.call_deferred()
 
 func sids(cue) -> Array:return cue.placements().map(func(p):return p.sid)
 func shown(cue) -> int:return cue.component_ghosts.filter(func(g):return g.visible).size()
+## Positive when the arrowhead lies the positive way round the stand from the eye.
+func lead(cue) -> float:
+	var pivot: Vector3=game.stations.near.global_position
+	var to_eye: Vector3=game.camera.global_position-pivot;to_eye.y=0
+	var to_head: Vector3=cue.cue_marker.arc_head.global_position-pivot;to_head.y=0
+	return to_eye.cross(to_head).y
 
 func run() -> void:
 	game=World.new();root.add_child(game)
@@ -127,6 +151,44 @@ func run() -> void:
 	game.target={"type":"assembly","build":"frame"};cue.update()
 	expect(not cue.assembly_ghost.visible,"Aiming at the build to pick it up hands over to its pickup outline")
 	game.target={}
+	turn_cue(cue)
 	var passed=checks.all(func(check):return check.passed)
 	print("MANUAL_PLACEMENT_GUIDANCE ","PASS" if passed else "FAIL"," ",checks.size()," checks")
 	quit(0 if passed else 1)
+
+## Destinations that all face away on a stand's work turn the cue to the stand.
+func turn_cue(cue) -> void:
+	game.builds={};game.model.assemblies.frame.slots.bolt_a="";game.components.uid="b1";game.camera.position=Vector3.ZERO
+	var turns=Turns.new();var stands=Stands.new();game.add_child(stands)
+	var registry=Registry.new();registry.stands=stands
+	game.targeting=turns;game.equipment=registry;cue.turn_settle_seconds=0.0
+	cue.update()
+	expect(cue.turn_station.is_empty() and not cue.cue_marker.arc.visible and cue.component_ghosts[0].material_override==cue.material and cue.turn_controls().is_empty(),"Destinations in view keep their pulse, with no turn cue")
+	turns.hidden={"bolt_a":true,"bolt_b":true};cue.update()
+	expect(cue.turn_station=="near" and cue.cue_marker.arc.visible and shown(cue)==2 and cue.component_ghosts.slice(0,2).all(func(g):return g.material_override==cue.faint_material),"When every destination faces away on its stand, the arc shows and their glows go faint")
+	expect(cue.faint_material.shader==cue.material.shader and cue.faint_material.get_shader_parameter("dim_alpha")==cue.faint_material.get_shader_parameter("bright_alpha"),"The faint glow is the same shader, held steady")
+	expect(cue.cue_marker.arc_head.material_override==cue.cue_marker.material and cue.cue_marker.arc_dashes.all(func(d):return d.material_override==cue.cue_marker.material),"The arc is drawn in the marker's own glow")
+	expect(cue.turn_controls()==[stands.dial],"The stand's TURN dial is offered to the control cue")
+	expect(cue.cue_marker.arc_head.global_position.y<game.stations.near.global_position.y-0.15,"The arc sits under the work")
+	expect(cue.turn_sign==1.0 and lead(cue)>0,"The arrowhead leads the positive way when that way round is shorter")
+	stands.bias=-0.5;cue.update()
+	expect(cue.turn_sign==-1.0 and lead(cue)<0,"and the other way when that is shorter")
+	stands.bias=0.1;cue.update()
+	expect(cue.turn_sign==-1.0,"Straight behind, the arc keeps the way it showed")
+	cue.turn_settle_seconds=100000.0;turns.hidden={"bolt_a":false,"bolt_b":true};cue.update()
+	expect(cue.turn_station=="near" and cue.cue_marker.arc.visible,"A destination coming into view must stay in view a moment before the turn cue goes")
+	cue.turn_settle_seconds=0.0;cue.update()
+	expect(cue.turn_station.is_empty() and not cue.cue_marker.arc.visible and cue.component_ghosts[0].material_override==cue.material,"Once any destination is in view the arc goes and the pulse returns")
+	turns.hidden={"bolt_a":true,"bolt_b":true};cue.update()
+	cue.turn_settle_seconds=100000.0;game.camera.position=Vector3(1.5,0,10);cue.update()
+	expect(cue.turn_station.is_empty() and not cue.cue_marker.arc.visible,"Out of range the turn cue goes at once")
+	game.camera.position=Vector3.ZERO;cue.turn_settle_seconds=0.0;turns.station="";cue.update()
+	expect(cue.turn_station.is_empty() and not cue.cue_marker.arc.visible,"Work not on a stand never shows the turn cue")
+	turns.station="near";cue.update();game.paused=true;cue.update()
+	expect(cue.turn_station.is_empty() and not cue.cue_marker.arc.visible,"Pause clears the turn cue")
+	game.paused=false
+	cue.cue_marker.turn_around(Vector3.UP,Vector3.ZERO,AABB(Vector3(-.1,-.1,-.1),Vector3(.2,.2,.2)),1.0)
+	cue.cue_marker.point_at(AABB(Vector3(0,0,-5),Vector3.ONE))
+	expect(cue.cue_marker.arc.visible,"Pointing the cone leaves the turn arc alone")
+	cue.cue_marker.clear()
+	expect(not cue.cue_marker.arc.visible,"Clearing the marker hides the arc too")

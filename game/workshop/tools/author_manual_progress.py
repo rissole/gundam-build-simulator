@@ -19,7 +19,7 @@ def transport(task, phase):
 
 def bind(recipes, chapters):
     ordered = [recipes[owner]["manual"][index]
-               for chapter in chapters for owner, index, *_ in chapter["steps"] if owner in recipes]
+               for chapter in chapters for owner, index, *_ in chapter.get("steps", []) if owner in recipes]
     next_delivery = {}
     following_task = ""
     for page in reversed(ordered):
@@ -36,7 +36,7 @@ def bind(recipes, chapters):
             seen[id(objective)] = page["title"]
     task = ""
     for chapter in chapters:
-        for owner, index, *_ in chapter["steps"]:
+        for owner, index, *_ in chapter.get("steps", []):
             if owner not in recipes:
                 continue
             page = recipes[owner]["manual"][index]
@@ -163,7 +163,7 @@ def bind_procedures(recipes, chapters, procedures):
     objectives, supplies, completion evidence or machine scope.
     """
     order = [(owner, index) for chapter in chapters
-             for owner, index, *_ in chapter["steps"]]
+             for owner, index, *_ in chapter.get("steps", [])]
     registry = {}
     used = set()
     for key, spec in procedures.items():

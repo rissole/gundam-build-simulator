@@ -6,10 +6,34 @@ extends Node3D
 ## the ready green; only the aimed snap preview turns green, when a click works.
 ## From afar, the manual's shared marker (manual_cue_marker.gd) points at the
 ## step's destinations, as it does for the controls a step asks for.
+## When every destination faces away from the player on a workbench stand's
+## work, out of sight only because of that work and near enough to reach, the
+## cue turns to the stand: the marker's turn arc under the work shows which way
+## TURN brings them round, the stand's TURN dial is cued (turn_controls(), read
+## by manual_control_guidance.gd) and their glows drop to a faint steady tint, so
+## they no longer read as holes in the near face. Any build, any stand: the test
+## is the one behind the "Turn the stand" refusal (targeting.turn_needed()).
 const MAX_COMPONENTS = 12
 const Marker = preload("res://scripts/manual_cue_marker.gd")
+## Metres from the eye to the nearest destination within which the turn cue shows.
+const TURN_RANGE = 3.5
+## Within this sine of straight behind, either way round is about as short:
+## the arc keeps the way it showed rather than flip as the player shifts.
+const TURN_DECISIVE = 0.2
 var game: Node
 var material: ShaderMaterial
+## The same glow, faint and steady, for destinations on the far side.
+var faint_material: ShaderMaterial
+## The stand whose work must turn to bring every destination round, or "", and
+## the way (+1 the dial's positive way, -1 the other).
+var turn_station := ""
+var turn_sign := 1.0
+## Seconds of play a changed sightline verdict must hold before the cue follows
+## it, so a sightline grazing an edge cannot flicker it.
+var turn_settle_seconds := 0.2
+var _turn_seen := ""
+var _turn_seen_for := 0.0
+var _turn_points: Array = []
 ## The workshop's shared marker, or this cue's own when it runs alone (tests).
 var cue_marker: Node3D
 var owns_marker := false
@@ -22,6 +46,11 @@ var assembly_signature := ""
 func setup(workshop: Node) -> void:
 	game = workshop
 	material = Marker.glow_material()
+	faint_material = Marker.glow_material()
+	faint_material.set_shader_parameter("dim_alpha",0.05)
+	faint_material.set_shader_parameter("bright_alpha",0.05)
+	faint_material.set_shader_parameter("rim_alpha",0.15)
+	faint_material.set_shader_parameter("brightness",1.0)
 	for i in MAX_COMPONENTS:
 		var ghost = MeshInstance3D.new()
 		ghost.material_override = material
@@ -108,11 +137,15 @@ func _free_station(build: String) -> String:
 
 func update() -> void:
 	clear()
-	if game.paused:return
+	if game.paused:
+		_reset_turn()
+		return
 	var used := 0
 	var aimed := false
 	_has_bounds = false
-	for placement in placements():
+	var list := placements()
+	var turning := _update_turn(list)
+	for placement in list:
 		# The aimed snap preview already shows this destination: green when a
 		# click would place it, amber otherwise. The pulse would only double it.
 		if _previewed(placement):
@@ -126,11 +159,86 @@ func update() -> void:
 		var ghost: MeshInstance3D = component_ghosts[used]
 		ghost.mesh = game.source[game.model.slot_definition(placement.owner,placement.sid).pose_source].mesh
 		ghost.global_transform = game.slot_pose(placement.owner,placement.sid)
+		ghost.material_override = faint_material if turning else material
 		ghost.visible = true
 		_merge(ghost.global_transform*ghost.mesh.get_aabb())
 		used += 1
 	# Aiming at a destination means it has been found; the preview takes over.
 	if _has_bounds and not aimed:cue_marker.point_at(_bounds)
+	if turning:_show_turn()
+
+## The TURN dial to cue while every destination faces away on its stand.
+func turn_controls() -> Array:
+	if turn_station.is_empty():return []
+	var stands = game.equipment.get_equipment("work_stands")
+	var entry: Dictionary = stands.turn_control(turn_station) if stands != null else {}
+	return [] if entry.is_empty() else [entry]
+
+## Whether every destination in `list` is a connection on one stand's work,
+## near, and hidden only because it faces away: then the cue shows the turn.
+## Leaving the stand or the range ends it at once; a changed sightline verdict
+## must hold for turn_settle_seconds first.
+func _update_turn(list: Array[Dictionary]) -> bool:
+	var candidate := _turn_candidate(list)
+	if candidate.is_empty():
+		_reset_turn()
+		return false
+	var verdict: String = candidate.station if candidate.hidden else ""
+	if verdict != _turn_seen:
+		_turn_seen = verdict
+		_turn_seen_for = 0.0
+	else:_turn_seen_for += get_process_delta_time()
+	var fresh := false
+	if verdict != turn_station and _turn_seen_for >= turn_settle_seconds:
+		fresh = turn_station.is_empty()
+		turn_station = verdict
+	if turn_station.is_empty() or turn_station != candidate.station:return false
+	_turn_points = candidate.points
+	# The short way round. Straight behind either way is as short: keep the
+	# way already shown, so the arc cannot flip as the player shifts.
+	var bias: float = game.equipment.get_equipment("work_stands").turn_bias(turn_station,_turn_points,game.camera.global_position)
+	if fresh or absf(bias) > TURN_DECISIVE:turn_sign = -1.0 if bias < 0 else 1.0
+	return true
+
+## {"station","points","hidden"} when every destination is a connection on the
+## same stand's work within TURN_RANGE; "hidden" when none can be seen and
+## turning would bring each round. Otherwise {}.
+func _turn_candidate(list: Array[Dictionary]) -> Dictionary:
+	var targeting = game.get("targeting")
+	var registry = game.get("equipment")
+	if targeting == null or registry == null or list.is_empty():return {}
+	if registry.get_equipment("work_stands") == null:return {}
+	var station := ""
+	var points: Array = []
+	var nearest := INF
+	var eye: Vector3 = game.camera.global_position
+	for placement in list:
+		if not placement.has("sid") or placement.has("build"):return {}
+		var at: String = targeting.work_station(placement.owner)
+		if at.is_empty() or not game.stations.has(at) or (not station.is_empty() and at != station):return {}
+		station = at
+		var point: Vector3 = game.components.slot_point(placement.owner,placement.sid)
+		points.append(point)
+		nearest = minf(nearest,eye.distance_to(point))
+	if nearest > TURN_RANGE:return {}
+	var hidden := true
+	for i in list.size():
+		if not targeting.turn_needed(list[i].owner,list[i].sid,points[i]):
+			hidden = false
+			break
+	return {"station":station,"points":points,"hidden":hidden}
+
+func _reset_turn() -> void:
+	turn_station = ""
+	_turn_seen = ""
+	_turn_points = []
+
+func _show_turn() -> void:
+	var stands = game.equipment.get_equipment("work_stands")
+	var station: Node3D = game.stations[turn_station]
+	var work: Variant = Marker.bounds_of(station)
+	if not work is AABB:work = AABB(station.global_position,Vector3.ZERO).grow(0.15)
+	cue_marker.turn_around(stands.turn_axis(turn_station),station.global_position,work,turn_sign)
 
 func _merge(box: AABB) -> void:
 	_bounds = _bounds.merge(box) if _has_bounds else box

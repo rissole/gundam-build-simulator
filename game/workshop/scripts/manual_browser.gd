@@ -14,6 +14,9 @@ var note_row: HBoxContainer
 var note_label: Label
 var track_button: Button
 var detail_diagram: Control
+## The figure frame: the step diagram, or a story page's picture.
+var diagram_frame: PanelContainer
+var story_image: TextureRect
 var return_to_pause: bool = false
 var _expanded: Dictionary = {}
 var _visible: Array = []
@@ -139,11 +142,20 @@ func _ready() -> void:
 	frame.custom_minimum_size.y = 200
 	frame.add_theme_stylebox_override("panel",hud.style(Color("0c161d"),Color("a6bac344"),8))
 	detail.add_child(frame)
+	diagram_frame = frame
 	detail_diagram = Diagram.new()
 	detail_diagram.custom_minimum_size = Vector2(0,180)
 	detail_diagram.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	detail_diagram.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	frame.add_child(detail_diagram)
+	story_image = TextureRect.new()
+	story_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	story_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	story_image.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	story_image.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	story_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	story_image.hide()
+	frame.add_child(story_image)
 	var footer = HBoxContainer.new()
 	footer.alignment = BoxContainer.ALIGNMENT_CENTER
 	footer.add_theme_constant_override("separation",18)
@@ -177,6 +189,21 @@ func open_browser() -> void:
 	show()
 	grab_focus()
 
+## Opens the held book at its first story page (the booklet's Welcome page).
+func open_story() -> void:
+	open_browser()
+	var first: Dictionary = hud.game.manual_progress.first_story()
+	if first.is_empty():return
+	# Every story page is open, so the arrows read them in order into the steps.
+	for chapter in hud.game.manual_progress.contents():
+		if not chapter.has("story"):continue
+		_expanded[str(chapter.id)] = true
+		if str(chapter.id) != str(first.chapter):continue
+		var page: Dictionary = chapter.story[int(first.page)]
+		_remember({"story":true,"chapter":str(chapter.id),"page":int(first.page),"title":str(page.get("title","")),"definition":page})
+	_rebuild()
+	_show_detail()
+
 func open_procedure(step: Dictionary) -> void:
 	if not visible:open_browser()
 	_expanded[str(step.chapter.id)]=true
@@ -190,7 +217,8 @@ func close_browser() -> void:
 	hud.root.move_child(self,-1)
 
 func selected_step() -> Dictionary:
-	return {"owner":str(_selected.get("owner","")),"page":int(_selected.get("page",-1)),"reference":bool(_selected.get("reference",false))}
+	return {"owner":str(_selected.get("owner","")),"page":int(_selected.get("page",-1)),"reference":bool(_selected.get("reference",false)),
+		"story":bool(_selected.get("story",false)),"chapter":str(_selected.get("chapter","")),"title":str(_selected.get("title",""))}
 
 func move_selection(direction: int) -> void:
 	if _visible.is_empty():return
@@ -206,7 +234,7 @@ func move_selection(direction: int) -> void:
 	_show_detail()
 
 func track_selected() -> void:
-	if _selected.is_empty() or bool(_selected.get("reference",false)):return
+	if _selected.is_empty() or bool(_selected.get("reference",false)) or bool(_selected.get("story",false)):return
 	var owner := str(_selected.owner)
 	var at := int(_selected.page)
 	var state: String = hud.game.manual_progress.status(owner,at)
@@ -219,13 +247,16 @@ func track_selected() -> void:
 	_show_detail()
 
 func _remember(row: Dictionary) -> void:
-	_selected = {"owner":str(row.get("owner","")),"page":int(row.get("page",-1)),"reference":bool(row.get("reference",false)),"title":str(row.get("title","")),"definition":row.get("definition",{})}
+	_selected = {"owner":str(row.get("owner","")),"page":int(row.get("page",-1)),"reference":bool(row.get("reference",false)),"title":str(row.get("title","")),"definition":row.get("definition",{}),
+		"story":bool(row.get("story",false)),"chapter":str(row.get("chapter","")) if bool(row.get("story",false)) else ""}
 
 func _same(a: Dictionary, b: Dictionary) -> bool:
-	return str(a.get("owner","")) == str(b.get("owner","")) and int(a.get("page",-1)) == int(b.get("page",-2)) and bool(a.get("reference",false)) == bool(b.get("reference",false))
+	return str(a.get("owner","")) == str(b.get("owner","")) and int(a.get("page",-1)) == int(b.get("page",-2)) and bool(a.get("reference",false)) == bool(b.get("reference",false)) \
+		and bool(a.get("story",false)) == bool(b.get("story",false)) \
+		and (not bool(a.get("story",false)) or str(a.get("chapter","")) == str(b.get("chapter","")))
 
 func _is_tracked(row: Dictionary) -> bool:
-	if bool(row.get("reference",false)):return false
+	if bool(row.get("reference",false)) or bool(row.get("story",false)):return false
 	var step: Dictionary = hud.game.manual_progress.tracked()
 	return not step.is_empty() and str(step.get("owner","")) == str(row.get("owner","")) and int(step.get("page",-1)) == int(row.get("page",-2))
 
@@ -236,8 +267,14 @@ func _rebuild() -> void:
 		chapter_list.remove_child(child)
 		child.free()
 	var progress = hud.game.manual_progress
-	for chapter in progress.chapters():
+	for chapter in progress.contents():
 		if not chapter is Dictionary:continue
+		if chapter.has("story"):
+			var story_id := str(chapter.id)
+			_add_chapter(story_id,str(chapter.title),null,bool(_expanded.get(story_id,false)))
+			if bool(_expanded.get(story_id,false)):
+				for index in chapter.story.size():_add_story(story_id,index,chapter.story[index])
+			continue
 		var steps: Array = chapter.get("steps",[]) if chapter.get("steps") is Array else []
 		if steps.is_empty():continue
 		var id := str(chapter.get("id",""))
@@ -332,6 +369,36 @@ func _add_step(step: Dictionary, reference: bool) -> void:
 	line.add_child(row)
 	chapter_list.add_child(line)
 
+## A story page row: read, never tracked, so no status circle.
+func _add_story(chapter_id: String, index: int, page: Dictionary) -> void:
+	var data := {"story":true,"chapter":chapter_id,"page":index,"owner":"","title":str(page.get("title","")),"definition":page}
+	var line = HBoxContainer.new()
+	line.add_theme_constant_override("separation",8)
+	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var indent = Control.new()
+	indent.custom_minimum_size = Vector2(14,0)
+	indent.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_child(indent)
+	var guide = ColorRect.new()
+	guide.color = Color("80dfbd55")
+	guide.custom_minimum_size = Vector2(2,0)
+	guide.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	guide.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_child(guide)
+	var row = PanelContainer.new()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var title = hud.label(data.title,14)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(title)
+	var row_index := _visible.size()
+	data.panel = row
+	_visible.append(data)
+	row.gui_input.connect(_step_clicked.bind(row_index,row))
+	line.add_child(row)
+	chapter_list.add_child(line)
+
 func _chapter_clicked(event: InputEvent, id: String, row: Control) -> void:
 	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):return
 	row.accept_event()
@@ -380,6 +447,12 @@ func _show_detail() -> void:
 		return
 	var definition: Dictionary = _selected.definition if _selected.get("definition") is Dictionary else {}
 	detail_title.text = str(_selected.get("title",""))
+	if bool(_selected.get("story",false)):
+		_show_story(definition)
+		return
+	detail_diagram.show()
+	story_image.hide()
+	diagram_frame.visible = bool(definition.get("figure",true))
 	var goal := str(definition.get("goal",""))
 	detail_goal.visible = not goal.is_empty()
 	detail_goal.text = goal
@@ -444,6 +517,26 @@ func _show_detail() -> void:
 	track_button.text = "Tracking" if tracking else "Track this step"
 	var packed: Array = hud.diagram_entries(owner,at)
 	detail_diagram.show_parts(hud.game,packed[0],packed[1])
+
+## A story page: its paragraphs, and its picture in the figure frame. The picture
+## is left out (no frame) until its image exists.
+func _show_story(page: Dictionary) -> void:
+	detail_goal.visible = false
+	detail_heading.visible = false
+	note_row.visible = false
+	track_button.visible = false
+	for text in page.get("paragraphs",[]):
+		var paragraph = hud.label(str(text),15,Color("e0e7e7"))
+		paragraph.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		paragraph.custom_minimum_size.x = 360
+		paragraph.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		detail_box.add_child(paragraph)
+	var path := str(page.get("image",""))
+	var picture: Texture2D = load(path) if not path.is_empty() and ResourceLoader.exists(path) else null
+	story_image.texture = picture
+	story_image.visible = picture != null
+	detail_diagram.hide()
+	diagram_frame.visible = picture != null
 
 func _status_word(state: String) -> String:
 	match state:

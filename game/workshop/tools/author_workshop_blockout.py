@@ -167,8 +167,10 @@ def orientation():
         return dict(id=uid, letter=letter, x=x, z=1.05, y=round(floor+1.45,3), radius=.55, pod=pod)
     return dict(
         annex=dict(x0=-36.15, x1=-14.15, z0=.2, z1=6.2, floor=floor, ceiling=9.54, wall=.2),
-        # [x, y, z, yaw degrees]: facing +X down the room.
-        start=[-34.65, floor+.03, 3.2, -90],
+        # [x, y, z, yaw degrees]: facing +X down the room on the door axis, the
+        # FAB-1 Supervisor Manual on its lectern within reach (eye to book about
+        # 2.0 m of the 2.35 m reach), so taking it is the first thing done.
+        start=[-33.6, floor+.03, 3.2, -90],
         door=dict(x0=-14.15, x1=-13.85, z0=1.7, z1=4.7, y0=floor, y1=8.54, leaf=.16, lift=3.5,
                   seconds=4.0, sensor=[-14.30, -13.70], clear_x=-13.44),
         lock=dict(housing=[-14.42, -14.15, 4.75, 6.10, 5.69, 6.99], cog_seat=[-14.434, 6.52, 5.80]),
@@ -187,15 +189,27 @@ def orientation():
         # The drive cog lies on the bench between the stands, flange down.
         cog_home=dict(position=[-21.0, round(floor+.805,3), 1.2], rotation_degrees=[0,0,180]),
         lights=[[-31.0, 9.1, 3.2], [-24.0, 9.1, 3.2], [-17.0, 9.1, 3.2]],
-        balcony=dict(deck=[-13.85, -10.95, 1.45, 5.00], extension=[-13.85, -11.80, 5.00, 6.30],
-                     floor=floor, guard=1.10,
+        # The stair starts at the deck's south edge (intro placement study: moved
+        # 1.30 m north, the head return and robot-manual table removed). The south
+        # guard bows 0.20 outward where FAB-1 struck it; it stays continuous.
+        balcony=dict(deck=[-13.85, -10.95, 1.45, 5.00], floor=floor, guard=1.10,
                      guards=[[-13.85, -10.87, 1.37, 1.45], [-10.95, -10.87, 1.45, 5.08],
-                             [-11.72, -10.95, 5.00, 5.08], [-11.80, -11.72, 5.00, 6.30]],
-                     table=dict(x=-13.52, z=5.20, size=[.55, .90, .65])),
+                             [-11.85, -10.95, 4.96, 5.20]]),
         stair=dict(x0=-13.65, x1=-11.85, rail=.08, rise=rise, going=going, risers=14,
-                   flights=[flight(1, 6.30, floor), flight(2, 12.08, round(floor-14*rise,3))],
-                   landing=[10.08, 12.08, round(floor-14*rise,3)],
-                   posts=[[-13.56,10.20],[-11.94,10.20],[-13.56,11.96],[-11.94,11.96]], runout=17.86),
+                   flights=[flight(1, 5.00, floor), flight(2, 10.78, round(floor-14*rise,3))],
+                   landing=[8.78, 10.78, round(floor-14*rise,3)],
+                   posts=[[-13.56,8.90],[-11.94,8.90],[-13.56,10.66],[-11.94,10.66]], runout=16.56),
+        # The backup robot manual's emergency case on the west wall lining, facing
+        # +X; the pickup point is on its pane (front X -13.52).
+        case=dict(center=[-13.645, 1.30, 17.14], size=[.25, .90, .70], pane=[-13.52, 1.30, 17.14],
+                  book=[-13.60, 1.30, 17.14]),
+        # FAB-1's wreck: separate solid pieces [x0, x1, y0, y1, z0, z1], standing in
+        # for assets/orientation-wreck.json (per-piece boxes) until it exists.
+        wreck=[[-12.43, -11.45, 0, 1.20, 16.86, 17.97], [-11.42, -11.07, 0, .57, 16.66, 17.13],
+               [-13.32, -12.52, 0, .66, 17.81, 18.36], [-11.65, -11.21, 0, .35, 16.21, 16.58],
+               [-9.83, -9.50, 0, .25, 16.20, 16.43], [-12.17, -11.47, 0, .39, 18.04, 18.36],
+               [-11.90, -11.53, 0, .24, 18.45, 18.91], [-11.37, -11.08, 0, .09, 17.19, 17.30],
+               [-13.60, -13.16, 0, .10, 18.63, 19.20], [-13.13, -12.67, 0, .11, 16.96, 17.58]],
         # The west tray is recessed flush where the balcony and stair meet the wall.
         tray_recess=[1.45, 16.0],
     )

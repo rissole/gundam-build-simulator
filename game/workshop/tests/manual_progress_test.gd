@@ -103,11 +103,22 @@ func run() -> void:
 	# The orientation manual's chapter shows only while that book is held.
 	var book = OrientationStub.new();game.add_child(book);game.equipment.register(book)
 	expect(progress.chapters().size()==1 and progress.chapters()[0].id=="orientation","holding the orientation manual shows only its chapter")
+	# Its two story chapters come first in the book and are never tracked.
+	var contents: Array=progress.contents()
+	expect(contents.map(func(chapter):return chapter.id)==["welcome","fab_1","orientation"] and contents[0].story[0].title=="Welcome" and contents[1].title=="The FAB-1","the book reads Welcome, The FAB-1, then Orientation: "+str(contents.map(func(chapter):return chapter.id)))
+	expect(progress.first_story()=={"chapter":"welcome","page":0},"the book opens at its Welcome page")
+	expect(progress.chapters()[0].steps.map(func(step):return step.title)==["Basic movement","Build the drive cog","Fit the drive cog"],"the orientation chapter has three tracked steps")
+	progress.refresh()
+	# This model fixture supplies the cog already seated, so "Fit the drive cog" is in
+	# progress and tracked first; orientation_test checks Basic movement in the real room.
+	var tracked_title := str(progress.tracked().get("title",""))
+	expect(tracked_title in ["Basic movement","Build the drive cog","Fit the drive cog"] and progress.status("door_lock",0)!="done","a story page is never tracked, and Basic movement is not done untouched: "+tracked_title)
 	for chapter in progress.chapters():
 		for step in chapter.steps:listed.append(step)
 	book.manual = "none"
-	expect(progress.chapters().is_empty(),"holding no manual shows no chapter")
+	expect(progress.chapters().is_empty() and progress.contents().is_empty(),"holding no manual shows no chapter")
 	book.manual = "robot"
+	progress.refresh()
 	for step in listed:
 		var owner := str(step.owner)
 		var page := int(step.page)

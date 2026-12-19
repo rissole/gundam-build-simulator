@@ -1,7 +1,16 @@
 {
   "chapters": [
+    {"id": "welcome", "title": "Welcome, Supervisor!", "manual": "orientation",
+     "story": [{"title": "Welcome", "image": "res://assets/manual-art/finished-mecha.png", "paragraphs": [
+        "Mecha War Corp congratulates you on passing the extremely low bar of becoming a FAB-1 supervisor.",
+        "You are in the orientation chamber, where you'll learn all you need to know to build a Mecha War Corp Mega War Mecha.",
+        "By 'everything' we mean 'the absolute bare minimum required for compliance purposes'. Teaching you everything is impractical for many reasons, ranging from the human-mind-boggling complexity of building a Mecha, to your puny attention span from years spent doomscrolling."]}]},
+    {"id": "fab_1", "title": "The FAB-1", "manual": "orientation",
+     "story": [{"title": "The FAB-1", "image": "res://assets/manual-art/fab-1.png", "paragraphs": [
+        "Contrary to popular belief, Mecha War Corp isn't a war company, it's a technology company. The FAB-1 you'll be supervising here is the foundation the global artificial workforce started from. Rest assured, it is far more reliable, skilled, and intelligent than you.",
+        "Nevertheless, unfortunately human supervisors are still required and must be trained. Even you should be able to clear this simple orientation. Then you'll be able to sit back, relax, and watch FAB-1 do its thing while you earn your contractually agreed $33.71 an hour."]}]},
     {"id": "orientation", "title": "Orientation", "manual": "orientation", "after": [],
-     "steps": [["drive_cog", 0], ["door_lock", 0]]},
+     "steps": [["door_lock", 0], ["drive_cog", 0], ["door_lock", 1]]},
     {"id": "left_heel_pads", "title": "Left-foot heel pads", "after": [],
      "steps": [["pad_1", 0, "Prepare a heel pad"], ["pad_2", 0, "Prepare a heel pad"], ["foot", 1], ["foot", 2]]},
     {"id": "left_pitch_actuator", "title": "Left-foot pitch actuator", "after": [],
