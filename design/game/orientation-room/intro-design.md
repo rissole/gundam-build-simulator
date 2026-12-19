@@ -191,7 +191,7 @@ User confirmed (2026-12-19): "bare minimum" (typo fixed); the movement step is t
 
 Chapter: "FAB-1 Failure Protocol"
 
-Page 1: "Do Not Panic" — no image
+Page 1: "Do Not Panic" — image: res://assets/branding/mecha-war-corp.svg (the company logo, user, 2026-12-19)
 - If you are reading this, FAB-1 has suffered a catastrophic failure. Mecha War Corp Legal prefers the term "unscheduled disassembly". Please use their term. It is cheaper.
 - You are now the most qualified builder in the facility. This is not a compliment. It is a statement about the facility.
 - Per your contract, production may not stop. The Mega War Mecha will now be completed by hand: your hands, of which our records indicate you have two.

@@ -155,6 +155,7 @@ func _ready() -> void:
 	story_image = TextureRect.new()
 	story_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	story_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	story_image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	story_image.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	story_image.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	story_image.mouse_filter = Control.MOUSE_FILTER_IGNORE

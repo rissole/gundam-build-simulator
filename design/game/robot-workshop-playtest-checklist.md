@@ -39,6 +39,25 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
 
+## Mecha War Corp logo — 2026-12-19
+
+Astra drew six options ([artifact](https://claude.ai/artifact/3n52BVhN9NsX8rFnYuyZeZ));
+the user picked option 4 ("Split Drive": a wedge rammed through a drive cog) with the
+red wedge made hazard orange. Claude traced it to vector:
+`game/workshop/assets/branding/mecha-war-corp.svg` (full) and `-base.svg` (no wedge).
+
+- Loading screen (browser `web/shell.html` and in-game `scripts/loading_screen.gd`): the
+  logo replaces the plain bar; its wedge is the bar, a dim track filled by the hazard
+  stripes from the cog's hub outward (user's idea).
+- **Approved text** (user, 2026-12-19): the quote under the logo,
+  **“We're a technology company.”** (capital W and curly quotes added by Claude).
+- The full logo is the picture on the Human Manual's first page, "Do Not Panic". Its wedge
+  carries the loading bar's orange stripes, still (user, 2026-12-19).
+- Checked: headless build of the in-game screen and regressions. Not yet looked at
+  rendered in a browser or in game.
+- [ ] Player: does the wedge read as a loading bar, and is the logo the right size on
+  both screens?
+
 ## Orientation room — 2026-12-19
 
 Built from the [plan](orientation-room-plan.md) and [spatial study](orientation-room/spatial-study.md).
