@@ -1,0 +1,25 @@
+{
+  "sha256_before_and_after": "f45531bd2e6e738aa54363204ebca64c6f42c9b43b2a256ffc14a5dabb2b6fbc",
+  "world_scale": [
+    1.1,
+    1,
+    1
+  ],
+  "iou": {
+    "leg_side": {
+      "original": 0.631216,
+      "wider": 0.631216,
+      "delta": 0.0
+    },
+    "leg_front": {
+      "original": 0.782441,
+      "wider": 0.756273,
+      "delta": -0.026168
+    },
+    "leg_back": {
+      "original": 0.802252,
+      "wider": 0.768722,
+      "delta": -0.03353
+    }
+  }
+}

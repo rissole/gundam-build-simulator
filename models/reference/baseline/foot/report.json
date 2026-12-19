@@ -1,0 +1,582 @@
+{
+  "source": "leg-lg01.blend",
+  "mesh_count": 745,
+  "collection": [
+    "actuators",
+    "ankle",
+    "electrical",
+    "foot-armor",
+    "foot-frame",
+    "foot-hardware",
+    "forefoot",
+    "soles"
+  ],
+  "glob": "*",
+  "exclude": [],
+  "z_m": null,
+  "views": {
+    "foot_side": {
+      "padding_px": 8,
+      "calibration_error": {
+        "horizontal": {
+          "rms_mm": 146,
+          "max_mm": 250
+        },
+        "vertical": {
+          "rms_mm": 68,
+          "max_mm": 93
+        }
+      },
+      "zones": [
+        [
+          "caution",
+          0,
+          0.72,
+          "Tall instep, hinge channel and seams vary. Ignore extra ochre, wells and hatch."
+        ],
+        [
+          "caution",
+          0.6,
+          1.7,
+          "Approximate ankle, guard, drive and flange positions. No guard roof."
+        ]
+      ],
+      "roi": {
+        "iou": 0.744532,
+        "intersection_px": 90620,
+        "union_px": 121714,
+        "sheet_to_model_mm": {
+          "mean": 116.62,
+          "p95": 404.09,
+          "max": 560.79
+        },
+        "model_to_sheet_mm": {
+          "mean": 94.59,
+          "p95": 255.64,
+          "max": 305.43
+        }
+      },
+      "band_axis": "Z",
+      "span_axis": "Y",
+      "bands": [
+        {
+          "interval_m": [
+            0.0,
+            0.25
+          ],
+          "model_mm": 3360.0,
+          "sheet_mm": 3354.3,
+          "component_envelopes_mm": {
+            "foot": 3360
+          }
+        },
+        {
+          "interval_m": [
+            0.25,
+            0.5
+          ],
+          "model_mm": 3360.0,
+          "sheet_mm": 3280.7,
+          "component_envelopes_mm": {
+            "foot": 3360
+          }
+        },
+        {
+          "interval_m": [
+            0.5,
+            0.75
+          ],
+          "model_mm": 3309.0,
+          "sheet_mm": 2368.4,
+          "component_envelopes_mm": {
+            "foot": 3360
+          }
+        },
+        {
+          "interval_m": [
+            0.75,
+            1.0
+          ],
+          "model_mm": 1677.2,
+          "sheet_mm": 1286.2,
+          "component_envelopes_mm": {
+            "foot": 3360
+          }
+        },
+        {
+          "interval_m": [
+            1.0,
+            1.25
+          ],
+          "model_mm": 1609.2,
+          "sheet_mm": 1104.9,
+          "component_envelopes_mm": {
+            "foot": 3360
+          }
+        },
+        {
+          "interval_m": [
+            1.25,
+            1.5
+          ],
+          "model_mm": 1422.2,
+          "sheet_mm": 929.2,
+          "component_envelopes_mm": {
+            "foot": 3360
+          }
+        },
+        {
+          "interval_m": [
+            1.5,
+            1.75
+          ],
+          "model_mm": 1155.9,
+          "sheet_mm": 266.3,
+          "component_envelopes_mm": {}
+        }
+      ]
+    },
+    "foot_front": {
+      "padding_px": 11,
+      "calibration_error": {
+        "horizontal": {
+          "rms_mm": 22,
+          "max_mm": 31
+        },
+        "vertical": {
+          "rms_mm": 66,
+          "max_mm": 99
+        }
+      },
+      "zones": [
+        [
+          "caution",
+          0,
+          0.72,
+          "Tall instep, hinge channel and seams vary. Ignore extra ochre, wells and hatch."
+        ],
+        [
+          "caution",
+          0.6,
+          1.7,
+          "Approximate ankle, guard, drive and flange positions. No guard roof."
+        ]
+      ],
+      "roi": {
+        "iou": 0.736351,
+        "intersection_px": 64430,
+        "union_px": 87499,
+        "sheet_to_model_mm": {
+          "mean": 57.08,
+          "p95": 165.67,
+          "max": 227.76
+        },
+        "model_to_sheet_mm": {
+          "mean": 95.18,
+          "p95": 234.56,
+          "max": 279.08
+        }
+      },
+      "band_axis": "Z",
+      "span_axis": "X",
+      "bands": [
+        {
+          "interval_m": [
+            0.0,
+            0.25
+          ],
+          "model_mm": 1460.0,
+          "sheet_mm": 1454.8,
+          "component_envelopes_mm": {
+            "foot": 1460
+          }
+        },
+        {
+          "interval_m": [
+            0.25,
+            0.5
+          ],
+          "model_mm": 1460.0,
+          "sheet_mm": 1439.3,
+          "component_envelopes_mm": {
+            "foot": 1460
+          }
+        },
+        {
+          "interval_m": [
+            0.5,
+            0.75
+          ],
+          "model_mm": 1460.0,
+          "sheet_mm": 1320.2,
+          "component_envelopes_mm": {
+            "foot": 1460
+          }
+        },
+        {
+          "interval_m": [
+            0.75,
+            1.0
+          ],
+          "model_mm": 1460.0,
+          "sheet_mm": 1087.2,
+          "component_envelopes_mm": {
+            "foot": 1460
+          }
+        },
+        {
+          "interval_m": [
+            1.0,
+            1.25
+          ],
+          "model_mm": 1460.0,
+          "sheet_mm": 1102.8,
+          "component_envelopes_mm": {
+            "foot": 1460
+          }
+        },
+        {
+          "interval_m": [
+            1.25,
+            1.5
+          ],
+          "model_mm": 1460.0,
+          "sheet_mm": 1092.4,
+          "component_envelopes_mm": {
+            "foot": 1460
+          }
+        },
+        {
+          "interval_m": [
+            1.5,
+            1.75
+          ],
+          "model_mm": 1460.0,
+          "sheet_mm": 926.7,
+          "component_envelopes_mm": {}
+        }
+      ]
+    },
+    "foot_back": {
+      "padding_px": 9,
+      "calibration_error": {
+        "horizontal": {
+          "rms_mm": 11,
+          "max_mm": 11
+        },
+        "vertical": {
+          "rms_mm": 63,
+          "max_mm": 91
+        }
+      },
+      "zones": [
+        [
+          "caution",
+          0,
+          0.72,
+          "Tall instep, hinge channel and seams vary. Ignore extra ochre, wells and hatch."
+        ],
+        [
+          "caution",
+          0.6,
+          1.7,
+          "Approximate ankle, guard, drive and flange positions. No guard roof."
+        ],
+        [
+          "caution",
+          0,
+          0.8,
+          "Rear resembles front. Compact heel cover governs."
+        ]
+      ],
+      "roi": {
+        "iou": 0.735794,
+        "intersection_px": 61597,
+        "union_px": 83715,
+        "sheet_to_model_mm": {
+          "mean": 57.99,
+          "p95": 159.41,
+          "max": 230.43
+        },
+        "model_to_sheet_mm": {
+          "mean": 92.5,
+          "p95": 221.4,
+          "max": 267.25
+        }
+      },
+      "band_axis": "Z",
+      "span_axis": "X",
+      "bands": [
+        {
+          "interval_m": [
+            0.0,
+            0.25
+          ],
+          "model_mm": 1465.3,
+          "sheet_mm": 1454.7,
+          "component_envelopes_mm": {
+            "foot": 1460
+          }
+        },
+        {
+          "interval_m": [
+            0.25,
+            0.5
+          ],
+          "model_mm": 1465.3,
+          "sheet_mm": 1422.8,
+          "component_envelopes_mm": {
+            "foot": 1460
+          }
+        },
+        {
+          "interval_m": [
+            0.5,
+            0.75
+          ],
+          "model_mm": 1465.3,
+          "sheet_mm": 1284.8,
+          "component_envelopes_mm": {
+            "foot": 1460
+          }
+        },
+        {
+          "interval_m": [
+            0.75,
+            1.0
+          ],
+          "model_mm": 1460.0,
+          "sheet_mm": 1093.7,
+          "component_envelopes_mm": {
+            "foot": 1460
+          }
+        },
+        {
+          "interval_m": [
+            1.0,
+            1.25
+          ],
+          "model_mm": 1460.0,
+          "sheet_mm": 1141.5,
+          "component_envelopes_mm": {
+            "foot": 1460
+          }
+        },
+        {
+          "interval_m": [
+            1.25,
+            1.5
+          ],
+          "model_mm": 1460.0,
+          "sheet_mm": 1136.1,
+          "component_envelopes_mm": {
+            "foot": 1460
+          }
+        },
+        {
+          "interval_m": [
+            1.5,
+            1.75
+          ],
+          "model_mm": 1460.0,
+          "sheet_mm": 950.3,
+          "component_envelopes_mm": {}
+        }
+      ]
+    },
+    "foot_top": {
+      "padding_px": 8,
+      "calibration_error": {
+        "horizontal": {
+          "rms_mm": 216,
+          "max_mm": 360
+        },
+        "vertical": {
+          "rms_mm": 18,
+          "max_mm": 36
+        }
+      },
+      "zones": [
+        [
+          "caution",
+          -0.9,
+          2.46,
+          "Plan varies from elevations. Hinge, guard, actuator and seam placement schematic."
+        ]
+      ],
+      "roi": {
+        "iou": 0.891615,
+        "intersection_px": 119867,
+        "union_px": 134438,
+        "sheet_to_model_mm": {
+          "mean": 46.63,
+          "p95": 170.93,
+          "max": 224.34
+        },
+        "model_to_sheet_mm": {
+          "mean": 70.65,
+          "p95": 228.95,
+          "max": 264.82
+        }
+      },
+      "band_axis": "Y",
+      "span_axis": "X",
+      "bands": [
+        {
+          "interval_m": [
+            -1.0,
+            -0.75
+          ],
+          "model_mm": 1460.0,
+          "sheet_mm": 904.5,
+          "component_envelopes_mm": {
+            "foot": 1460
+          }
+        },
+        {
+          "interval_m": [
+            -0.75,
+            -0.5
+          ],
+          "model_mm": 1460.0,
+          "sheet_mm": 1253.5,
+          "component_envelopes_mm": {
+            "foot": 1460
+          }
+        },
+        {
+          "interval_m": [
+            -0.5,
+            -0.25
+          ],
+          "model_mm": 1467.1,
+          "sheet_mm": 1438.6,
+          "component_envelopes_mm": {
+            "foot": 1460
+          }
+        },
+        {
+          "interval_m": [
+            -0.25,
+            0.0
+          ],
+          "model_mm": 1467.1,
+          "sheet_mm": 1445.8,
+          "component_envelopes_mm": {
+            "foot": 1460
+          }
+        },
+        {
+          "interval_m": [
+            0.0,
+            0.25
+          ],
+          "model_mm": 1467.1,
+          "sheet_mm": 1445.8,
+          "component_envelopes_mm": {
+            "foot": 1460
+          }
+        },
+        {
+          "interval_m": [
+            0.25,
+            0.5
+          ],
+          "model_mm": 1467.1,
+          "sheet_mm": 1467.1,
+          "component_envelopes_mm": {
+            "foot": 1460
+          }
+        },
+        {
+          "interval_m": [
+            0.5,
+            0.75
+          ],
+          "model_mm": 1467.1,
+          "sheet_mm": 1467.1,
+          "component_envelopes_mm": {
+            "foot": 1460
+          }
+        },
+        {
+          "interval_m": [
+            0.75,
+            1.0
+          ],
+          "model_mm": 1467.1,
+          "sheet_mm": 1467.1,
+          "component_envelopes_mm": {
+            "foot": 1460
+          }
+        },
+        {
+          "interval_m": [
+            1.0,
+            1.25
+          ],
+          "model_mm": 1467.1,
+          "sheet_mm": 1452.9,
+          "component_envelopes_mm": {
+            "foot": 1460
+          }
+        },
+        {
+          "interval_m": [
+            1.25,
+            1.5
+          ],
+          "model_mm": 1367.4,
+          "sheet_mm": 1431.5,
+          "component_envelopes_mm": {
+            "foot": 1460
+          }
+        },
+        {
+          "interval_m": [
+            1.5,
+            1.75
+          ],
+          "model_mm": 1460.0,
+          "sheet_mm": 1417.3,
+          "component_envelopes_mm": {
+            "foot": 1460
+          }
+        },
+        {
+          "interval_m": [
+            1.75,
+            2.0
+          ],
+          "model_mm": 1460.0,
+          "sheet_mm": 1410.1,
+          "component_envelopes_mm": {
+            "foot": 1460
+          }
+        },
+        {
+          "interval_m": [
+            2.0,
+            2.25
+          ],
+          "model_mm": 1460.0,
+          "sheet_mm": 1274.8,
+          "component_envelopes_mm": {
+            "foot": 1460
+          }
+        },
+        {
+          "interval_m": [
+            2.25,
+            2.5
+          ],
+          "model_mm": 1460.0,
+          "sheet_mm": 1054.0,
+          "component_envelopes_mm": {
+            "foot": 1460
+          }
+        }
+      ]
+    }
+  }
+}
