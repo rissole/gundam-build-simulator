@@ -171,6 +171,14 @@ problems, both fixed and awaiting recheck:
     does not, and the hip is only secured when all four are home. Left as
     they were (mechanisms, not barriers): backpack hinge close and struts,
     leg clamps, joint braces, lock pins, rope stations on the leaves.
+- **User playtest, 2026-12-19 (fifth look).** Almost there. Fixed:
+  - [ ] **The "in position" green was too close to the target colour.** Ghost
+    targets now go from cyan to a bright, saturated green with a stronger glow
+    (`rig_target.gd` `GHOST_READY_COLOR` / `show_ready`, shared for any ghost).
+  - [ ] **After the landing snap, holding C on wasn't obvious.** The ghost no
+    longer disappears at the snap: it moves to the seat, cyan again ("move
+    here"), and goes when the hip seats. At the pickup, the snap glides straight
+    onto the attach pose, so the green ghost stays up through it.
 - **Reminder for the rollout (task 5):** the first time each player uses the
   crane, the manual must explain how to get in. Later uses need only the goal.
 

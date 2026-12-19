@@ -200,11 +200,15 @@ func carry_and_land() -> bool:
 	expect(target is AABB and target.has_point(ride.load_ghost.global_position),"while driving, the manual's marker targets the ghost, not a control")
 	game.scripted_controls[KEY_C]=true
 	var lowest: int=LAND_STEP
+	var seat_ghost: bool=false
 	for tick in 900:
 		if crane._installed():break
 		await frames(1)
 		if tick%10==0:lowest=mini(lowest,current_step())
+		if ride.seating() and ride.ghost.visible and ride.load_ghost.visible and not ride.ghost_ready and ride.load_ghost.global_position.distance_to(crane.route.back().origin)<.01:seat_ghost=true
 	release_keys();await frames(3)
+	expect(seat_ghost,"after the landing snap, a cyan ghost marks the seat, so holding C on is clearly needed")
+	expect(not ride.ghost.visible and not ride.load_ghost.visible,"the ghost goes once the hip is seated")
 	expect(lowest==LAND_STEP,"the manual stays on the landing step all the way down (lowest step %d)"%lowest)
 	expect(crane._installed() and game.model.assemblies.pelvis.location=="support:pelvis_gantry","held C plays the final approach and seats the hip on its bearings")
 	expect(ride.lamp_state=="green","lamps go green on seating")

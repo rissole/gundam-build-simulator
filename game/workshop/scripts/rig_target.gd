@@ -5,6 +5,16 @@ extends Node3D
 ## A model change (or explicit invalidate after articulation) rebuilds on next use.
 const GLOW = preload("res://scripts/manual_cue_glow.gdshader")
 const READY_COLOR = Color("73d995")
+## A ghost target's look: cyan "move here", then a bright, saturated green and a
+## stronger glow once the next press will act, so it can't be mistaken for cyan.
+const GHOST_COLOR = Color("80cdd9")
+const GHOST_READY_COLOR = Color(0.25,1.0,0.3)
+
+static func show_ready(glow: ShaderMaterial, ready: bool) -> void:
+	glow.set_shader_parameter("glow_color",GHOST_READY_COLOR if ready else GHOST_COLOR)
+	glow.set_shader_parameter("brightness",1.5 if ready else .85)
+	glow.set_shader_parameter("bright_alpha",.34 if ready else .18)
+	glow.set_shader_parameter("rim_alpha",.30 if ready else .10)
 const ADJUST_COLOR = Color("edc378")
 var runtime: AssemblyRuntime
 var assembly_id = ""
@@ -14,7 +24,7 @@ var material = ShaderMaterial.new()
 func _init(shared: AssemblyRuntime) -> void:
 	runtime = shared
 	material.shader = GLOW
-	material.set_shader_parameter("glow_color",Color("80cdd9"))
+	material.set_shader_parameter("glow_color",GHOST_COLOR)
 	material.set_shader_parameter("brightness",.85)
 	material.set_shader_parameter("dim_alpha",.06)
 	material.set_shader_parameter("bright_alpha",.18)

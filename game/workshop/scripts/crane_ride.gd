@@ -10,8 +10,8 @@ const Model = preload("res://assets/crane-hook-platform.glb")
 const GLOW = preload("res://scripts/manual_cue_glow.gdshader")
 const RigTarget = preload("res://scripts/rig_target.gd")
 ## The leg rig's target colour; green when the next press will act.
-const GHOST_COLOUR = Color("80cdd9")
-const GHOST_READY = RigTarget.READY_COLOR
+const GHOST_COLOUR = RigTarget.GHOST_COLOR
+const GHOST_READY = RigTarget.GHOST_READY_COLOR
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const CraneRoute = preload("res://scripts/crane_route.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
@@ -58,6 +58,7 @@ var ghost: Node3D
 var load_ghost: Node3D
 var ghost_material := ShaderMaterial.new()
 var ghost_key: Array = []
+var ghost_ready := false
 var operate_cap: MeshInstance3D
 var upper_cap: MeshInstance3D
 var magnets_cap: MeshInstance3D
@@ -100,14 +101,11 @@ func setup(owner_crane: Node3D) -> void:
 	warm_materials = [glow]
 	for colour in LAMP_COLOURS.values():warm_materials.append(game.material(colour,0,colour != LAMP_COLOURS.off))
 	ghost_material.shader = GLOW
-	ghost_material.set_shader_parameter("brightness",.85)
 	ghost_material.set_shader_parameter("dim_alpha",.06)
-	ghost_material.set_shader_parameter("bright_alpha",.18)
-	ghost_material.set_shader_parameter("rim_alpha",.10)
+	RigTarget.show_ready(ghost_material,false)
 	warm_materials.append(ghost_material)
 	ghost = Node3D.new();ghost.name = "CraneRideGhost";add_child(ghost);ghost.top_level = true;ghost.visible = false
 	load_ghost = RigTarget.new(game.runtime);load_ghost.name = "CraneRideLoadGhost";add_child(load_ghost);load_ghost.top_level = true
-	load_ghost.material.set_shader_parameter("glow_color",GHOST_COLOUR)
 	clang = _sound(_clang_stream());clunk = _sound(_clunk_stream())
 	controls_ui = preload("res://scripts/crane_ride_controls.gd").new();add_child(controls_ui);controls_ui.setup(self)
 	crane.changed.connect(_pose)
@@ -225,14 +223,24 @@ func _update_cues() -> void:
 ## The target: over an empty hook's waiting load, the spreader seated on its
 ## lifting points; while carrying, the route's final approach with its load.
 func target_beam() -> Variant:
-	if not visible or phase in ["call","dock","approach"] or not ridden(crane.task):return null
-	if crane.attached_count() > 0:
-		# From the moment the magnets clamp on until the landing starts.
-		if crane.station == "receiver" or crane._installed():return null
-		return crane._load_beam(crane.route[crane.route.size()-3])
-	# Once called: the pickup is the next step's target, not the call's.
-	if phase == "fly" and crane._waiting(crane.task):return _pickup_beam()
+	var frame: Variant = target_load()
+	if frame is Transform3D:return crane._load_beam(frame)
+	if not visible or phase == "call" or not ridden(crane.task) or crane.attached_count() > 0:return null
+	# Once called: the pickup is the next step's target, not the call's. The
+	# snap (dock) glides straight onto it, so it stays up through the snap.
+	if phase in ["fly","dock"] and crane._waiting(crane.task):return _pickup_beam()
 	return null
+
+## Where the carried load goes: the landing capture point until the snap starts,
+## then the seat itself, until the load is seated. Holding C carries it there.
+func target_load() -> Variant:
+	if not visible or not ridden(crane.task) or crane.attached_count() == 0 or crane._installed():return null
+	if seating():return crane.route.back()
+	return crane.route[crane.route.size()-3]
+
+## The landing snap and the held-C final approach to the seat.
+func seating() -> bool:
+	return phase == "approach" or crane.station == "receiver" and crane.motion == "down"
 
 func _update_ghost() -> void:
 	var beam: Variant = target_beam()
@@ -242,12 +250,13 @@ func _update_ghost() -> void:
 	ghost.global_transform = _deck_transform(beam)
 	ghost.visible = true
 	var loaded: bool = crane.attached_count() > 0
-	var ready := in_landing_zone() if loaded else in_pickup_zone()
-	var colour := GHOST_READY if ready else GHOST_COLOUR
-	if ghost_material.get_shader_parameter("glow_color") != colour:
-		ghost_material.set_shader_parameter("glow_color",colour)
-		load_ghost.material.set_shader_parameter("glow_color",colour)
-	if loaded and crane.assembly_payload:load_ghost.show_target(crane.uid,crane.route[crane.route.size()-3])
+	# Green: lowering here will act. On the way to the seat it is the cyan
+	# "move here" target again, so holding C on is clearly still needed.
+	var ready := (in_landing_zone() and not seating()) if loaded else in_pickup_zone()
+	if ready != ghost_ready:
+		ghost_ready = ready
+		RigTarget.show_ready(ghost_material,ready);RigTarget.show_ready(load_ghost.material,ready)
+	if loaded and crane.assembly_payload:load_ghost.show_target(crane.uid,target_load())
 	else:load_ghost.clear()
 
 ## Copy the platform, hook and spreader meshes once per route and spreader size.
