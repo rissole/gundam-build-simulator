@@ -1,0 +1,35 @@
+item,kind,parameters,triangles,materials
+Axle cap,mechanism,"Ø410, central 163 AF",3212,K.Frame K.Gap K.Steel
+Bar,mark,120 x 54 mm centred,12,K.Red
+Bearing,mechanism,"Ø480, inset 34 mm",7028,K.Frame K.Gap K.Steel
+Bolt M12,hardware,"18 AF, shank 50 mm, washer allowance 2.5 mm",240,K.Frame K.Steel
+Bolt M24,hardware,"36 AF, shank 90 mm, washer allowance 4 mm",240,K.Frame K.Steel
+Bolt M36,hardware,"55 AF, shank 140 mm, washer allowance 5 mm",240,K.Frame K.Steel
+Bracket,mechanism,"460 x 330, four M36 on 370 x 240, Ø104 lug",5188,K.Frame K.Gap K.Steel
+Caution,mark,CAUTION 54 mm cap height,320,K.Red
+Clevis,mechanism,"126 inside, 94 bore, 54 cheeks, tang towards +Y",2620,K.Frame K.Gap K.Steel
+Cylinder,actuator,"Bore 0.20, Barrel 0.66, Extension 0.40 m",12952,K.Chrome K.Frame K.Gap K.Rubber K.Steel
+Eye,mechanism,"92 bore, 122 width, socket towards -Y",3048,K.Frame K.Gap K.Steel
+Grab rail,surface,"560 centres, 255 high, feet 140 x 194, 4 x M24",3644,K.Frame K.Gap K.Ochre K.Rubber K.Steel
+Harness,curve,"3 x 30 mm, four saddles",3660,K.Frame K.Rubber K.Steel
+Hatch,surface,"840 x 870 aperture, 65 corners, 4 x M24, right latch",9792,K.Frame K.Gap K.Ivory K.Steel
+Hose,curve,"62 mm, four saddles",1700,K.Frame K.Rubber K.Steel
+Intake,surface,"510 x 808, 46 corners, three blades",2224,K.Frame K.Gap K.Ochre
+Keeper,hardware,"14 x 13 through key, tail at -130",824,K.Frame K.Steel
+Overlap,surface,"14 and 18 mm between staggered returns, dark frame",2280,K.Frame K.Gap K.Ivory
+Panel line,surface,"1000 x 25 mm mouth, 18 deep",328,K.Frame K.Gap
+Pin,hardware,"90 x 268, headed, keeper towards -Z",1092,K.Frame K.Gap K.Steel
+Return,surface,"1100 x 930, 80 mm chamfer, 32 mm skin, 155 mm return",540,K.Ivory
+Rod joint,mechanism,Eye in clevis with cross pin and keeper,7584,K.Frame K.Gap K.Steel
+Service,mechanism,"460 x 360 manifold, twin dry breaks, power and data",15272,K.Bronze K.Frame K.Gap K.Steel
+Slot,surface,"92 x 460 aperture, 28 corners",1116,K.Frame K.Gap K.Ivory
+Spar,mechanism,"1250 x 260 x 260 hollow, M24 flanges",7498,K.Frame K.Gap K.Steel
+Twin bells,mechanism,"865 x 1440 outer frame, 630 pitch, Ø550 lip",23284,K.Bronze K.Frame K.Gap K.Ivory K.Steel
+Unit,mark,01 70 mm cap height,92,K.Grey
+Vent,surface,"270 x 135 aperture, 18 corners",992,K.Frame K.Gap K.Ivory
+Warning,mark,HOT 24 mm cap height,144,K.Red
+Washer M12,hardware,"OD 24, ID 13.5, thickness 2.5 mm",160,K.Steel
+Washer M24,hardware,"OD 44, ID 25.5, thickness 4 mm",160,K.Steel
+Washer M36,hardware,"OD 66, ID 37.5, thickness 5 mm",160,K.Steel
+Well M24,surface,"octagon R36.24 mm, 22.5 deg, seat 24 mm below skin",1376,K.Frame K.Gap K.Ivory K.Steel
+Well M36,surface,"octagon R54.36 mm, 22.5 deg, seat 36 mm below skin",1376,K.Frame K.Gap K.Ivory K.Steel
