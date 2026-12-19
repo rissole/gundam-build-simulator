@@ -17,7 +17,7 @@ def start(title,h):
     canvas=Image.new('RGB',(2240,h),'#f8f7f4');draw=ImageDraw.Draw(canvas)
     draw.rectangle((60,53,79,110),fill='#d4861d')
     text(98,42,title,59)
-    text(1650,68,f'KIT    /    0A        +        CYCLES    /    R{rnd:02}',30)
+    text(1650,68,f'KIT    /    0A   V2    +    CYCLES    /    R{rnd:02}',30)
     draw.line((60,146,2180,146),fill=ink,width=3)
 def pair(x,y,label,ref,key,w,h,tag='STYLE 03'):
     text(x,y,label,31)
@@ -35,7 +35,7 @@ def pair(x,y,label,ref,key,w,h,tag='STYLE 03'):
 def finish(name):
     file=Path('output/board-'+name+'.jpg')
     canvas.save(file,quality=96,subsampling=0)
-    shutil.copyfile(file,file.parent/'rounds'/('round%d-'%rnd+file.name))
+    shutil.copyfile(file,file.parent/'rounds'/('r2-round%d-'%rnd+file.name))
 start('SURFACE STUDIES',3080)
 for j,(key,name) in enumerate(zip(['Ivory','Frame','Ochre','Red'],['WARM OFF-WHITE','GUNMETAL','SAFETY OCHRE','STENCIL RED'])):
     x=[22,392,760,1130][j]

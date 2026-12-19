@@ -4,6 +4,27 @@
 
 **Source of record** is [kit.blend](kit.blend), Blender 5.2.3. The scene shows the gallery. Its collection instances point to editable models. The 34 reusable collections and 10 materials have asset metadata. Display plates, lights used for photography and sample installations are outside the asset list. The comparison boards use the approved v3 style tiles, LG-01 structure v3 and FA-02 structure. Approval is pending.
 
+## Revision 2
+
+The [original surface board](output/rounds/v1-board-style-match.jpg) and [original mechanical board](output/rounds/v1-board-mechanical.jpg) are preserved alongside the [revision 2 comparisons](output/rounds/). The joint tile separates the parts for inspection. The gallery also shows the assembled joint.
+
+| Item | Changes | Triangles |
+| --- | --- | ---: |
+| Cylinder | Ø328 barrel, stepped collars, ten-stud end flange, two hose unions, octagonal gland nut, wiper and Ø190 chrome rod at default bore | 32,016 |
+| Rod joint | Forged eye with spherical bearing and bronze seals, relieved fork cheeks, turned pin head, riveted keeper with pull loop | 14,976 |
+| Spar | Chamfered hollow section, radiused side and top pockets, access bushes, weld toes and eight M24 fasteners per flange | 27,940 |
+| Hose | Three diameters, ribbed guard on the large line, crimped couplings and bolted saddles | 33,296 |
+| Harness | Four cable sizes, banded end fittings, lined P-clips and mounting plates | 40,496 |
+| Bracket | Thicker webs, reinforced lug faces, dust lips and stepped feet | 10,772 |
+| Bearing | Stepped journal, inspection rim, eight cap screws and recessed plug seat | 13,584 |
+| Axle cap | Seal shoulder, bolted retaining ring and square-drive plug | 7,508 |
+| Service | Manifold mounting flange, fasteners, cartridge gaskets and socket shoulders | 21,904 |
+| Intake | Bevelled ochre lip recessed behind a chamfered opening in the sample armour | 2,512 |
+
+The gallery GLB has **316,626 triangles** including the fixtures and both actuator settings. The 34 manifest rows total **266,476 triangles** with nested parts counted again. Route costs are for the supplied paths. Longer ribbed runs add geometry.
+
+The material contract is unchanged. The shared PNG has more variation in dust and directional grain. The red pits channel is unchanged. Structural masks emphasize worn transitions and grime in recesses. The boards use lower exposure (−0.62 EV), a more neutral key and an additional soft reflection for the flat gunmetal coupon. The base colours and shader math are unchanged. The packed texture matches the sidecar, with a single **5.33 MiB** RGBA8 mipmapped budget.
+
 ## Using the library
 
 Use File → Link or Append → kit.blend → Collection and choose a name below. Alternatively register this directory as an asset library. Link fixed details as collection instances. Append editable collections with **Instance Collections** off. If importing a single finish, use Material → K.*. Keep the same material datablocks across placements. Blender can suffix names when appending duplicates.
@@ -17,21 +38,22 @@ One Blender unit is one metre. Face details sit in XY with local +Z outward and 
 | Well M24, Well M36 | Cut a regular octagon with circumradius 36.24 or 54.36 and first vertex at 22.5°. Align opening and lip at Z = 0. Includes seated hardware. |
 | Hatch | Cut 840 × 870 with 65 clipped corners. The face sits 8 below the rim. Move the rim, seal, door edges and corresponding well groups together to change the outline. Keep the latch beside the moving right edge. |
 | Grab rail | Shoes on 560 centres, four Ø26 holes at X ±280 and Y ±63. Allow 3 for the isolator. Sample pockets are 166 × 220. Change span by translating each end of the grip with its foot and fasteners. |
-| Slot, Vent, Intake | Cut 92 × 460, 270 × 135 or 510 × 808 with 28, 18 or 46 clipped corners respectively. Keep the lips fixed when extending the straight sections. Repeat the blades for a wider intake. |
+| Slot, Vent, Intake | Cut 92 × 460, 270 × 135 or 510 × 808 with 28, 18 or 46 clipped corners respectively. For Intake, chamfer the mouth 15, seat the lip 34 behind the face and allow 216 total depth. Keep the lips fixed when extending the straight sections. Repeat the blades for a wider intake. |
 | Twin bells | 865 × 1440 surround, 184 clipped corners. Allow at least 440 behind the face. Two Ø550 exhaust lips on 630 centres. Scale uniformly or move complete bells and adjust the bay separately. |
 | Bar, Caution, Warning, Unit | Red bar, CAUTION, HOT and grey 01. Bar origin is central. Letter origins are lower left. Offset 0.5 above the surface and scale uniformly. Use on flat facets. |
 | Bolt M12, Bolt M24, Bolt M36 and matching Washer collections | Bolt axis +Z with shank into −Z. Coincident origins put the washer beneath the head. For a bare bolt lower it by the washer thickness. To change grip length move only the tail and lead-in loops. Fixed nominal sizes, plain shanks. |
 | Eye, Clevis, Pin, Keeper, Rod joint | Shared pin origin, axis Z. Eye neck faces −Y, fork bridge +Y. Ø90 pin, Ø92 eye, Ø94 cheek holes. Keeper passes through the tail at Z = −130. Rod joint groups the four parts. Uniform scale as a set. |
 | Cylinder | Base pin at origin, extension along +Y. Use the three controls below. |
 | Bearing, Axle cap | Axis Z. Sink the Ø480 journal into the carrier with the rim at zero. The Ø410 retainer seats on the axle with its seal on the negative side. Size each uniformly to its shoulder. |
-| Bracket, Spar | Bracket foot 460 × 330 at Z = 0, M36 on 370 × 240 centres. Sleeve axis X at Z = 239. Hollow spar axis X, length 1250. Move both end flanges with the rail ends, preserving pocket clearance. |
-| Hose, Harness | Edit the Bézier path. One Ø62 run or three Ø30 cables with four band clamps each. |
+| Bracket, Spar | Bracket foot 460 × 330 at Z = 0, M36 on 370 × 240 centres. Sleeve axis X at Z = 239. Hollow spar axis X, length 1250. Move the 380-square end flanges, welds and fastener groups with the rail ends, preserving pocket clearance. |
+| Service | 460 × 360 body with a 534 × 384 flange. Leave 132 behind the cartridge plane and 125 in front. |
+| Hose, Harness | Edit the Bézier path. Hose has Ø68, 54 and 42 lines. Harness has Ø48, 38, 30 and 24 cables. |
 
 ### Variable parts
 
 On the appended **Cylinder**, edit Object Properties → Custom Properties on **Stroke controls**. Bore, Barrel and Extension are metres. Native drivers scale the ends by Bore / 0.20, vary the pressure tube and exposed rod independently and translate the gland and eye. Pin span is Barrel + Extension + 2.35 × Bore. Defaults are 0.20, 0.66 and 0.40 for 1.53 m. The board also uses 0.175, 0.54 and 0.115 for 1.06625 m. To get independent settings, duplicate the complete hierarchy including its control and check the driver targets. Unmodified linked instances share the same settings.
 
-**Hose** and **Harness** each contain a curve with a Geometry Nodes modifier. Move, extrude or tilt Bézier points on one continuous spline. The profile follows the path and four clamps follow the trimmed interval from 8% to 92%. Keep bends gentle enough to clear the bundle radius and leave room for the bands. The groups realize their instances. On an export copy, convert evaluated curves to meshes and run `finish(mesh)` from [src/finish.py](src/finish.py) to add the mask and Detail UV layer. This is automatic for the board. For the cylinder use evaluated meshes and world matrices at the chosen settings, as in [src/export.py](src/export.py). Preserve the live library when baking.
+**Hose** and **Harness** each contain a curve with a Geometry Nodes modifier. Move, extrude or tilt Bézier points on one continuous spline. Four mounts follow the interval from 12.5% to 87.5%. The fittings track both ends and extend about 68 mm past each endpoint. Allow 338 mm across the mounting plates. The mounting face sits 70 mm below the Hose path and 58 mm below the Harness path on the default straight sections. Use tilt to align the feet with the host. Keep the ends straight for the crimps and check clearances on tight bends or short runs. The groups realize their instances. On an export copy, convert evaluated curves to meshes and run `finish(mesh)` from [src/finish.py](src/finish.py) to add the mask and Detail UV layer. This is automatic for the board. For the cylinder use evaluated meshes and world matrices at the chosen settings, as in [src/export.py](src/export.py). Preserve the live library when baking.
 
 ## Finish contract for Godot 4
 
@@ -73,7 +95,7 @@ Grain also drives Bump height with distance .0011 m and strength .22 (.025 for C
 
 The manifest reports evaluated triangles for each asset including any nested hardware. Adding those rows counts the hardware multiple times. The separate gallery export includes repeats, fixtures and display plates. The board lies in XZ with +Y toward the viewer after export. Its local span is about 8.25 m.
 
-From this directory, run these commands to refresh the derived files. The last two steps use Cycles and system Python with Pillow and the macOS fonts used for the board layout. Use a new round number for new captures to preserve the existing comparisons.
+From this directory, run these commands to refresh the derived files. The last two steps use Cycles and system Python with Pillow and the macOS fonts used for the board layout. Rounds 1–3 are archived under `output/rounds/r2-roundN-board-*.jpg`. The example reserves the next number for a future capture.
 
 ```sh
 blender --background kit.blend --python-exit-code 1 -P src/export.py
