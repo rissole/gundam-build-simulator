@@ -22,7 +22,7 @@ var park_position: Vector3
 var approach_offset: Vector3
 const STATIONS = ["source","receiver","park"]
 const TITLES = {"source":"Limb Bay","receiver":"Limb Bay","park":"Parking bay"}
-const MANUAL_COMMANDS = ["pickup","down","up","go:source","go:receiver","go:park","connect","detach","ride_call","ride_pickup","ride_land","ride_release"]
+const MANUAL_COMMANDS = ["pickup","down","up","go:source","go:receiver","go:park","connect","detach","ride_call","ride_pickup","ride_land","ride_seat","ride_release"]
 var up_y: float
 var layout: Layout
 var config: Dictionary
@@ -269,6 +269,8 @@ func command_label(action: String, route: String = "") -> String:
 		"ride_call":return "Call platform"
 		"ride_pickup":return "Ride the hook onto the "+str(tasks.get(route if not route.is_empty() else task,{}).get("title","load")).to_lower()
 		"ride_land":return "Hold C over the "+Layout.place_title(place_of("receiver",route))+" to land it"
+		# Read as "Crane: Hold C to seat the …" on a seat objective.
+		"ride_seat":return "Hold C"
 		"ride_release":return "Release the magnets"
 		"down":return "Lower crane"
 		"up":return "Raise crane"
@@ -306,7 +308,7 @@ func manual_subject(objective: Dictionary) -> String:
 	return "Crane" if objective.get("op","") in ["connect","detach"] or command.begins_with("ride_") and command != "ride_call" else "Crane console"
 
 func manual_state() -> Dictionary:
-	var state := {"task":task,"station":station,"raised":raised,"attached":attached_count(),"held":not hand_payload().is_empty(),"called":called()}
+	var state := {"task":task,"station":station,"raised":raised,"attached":attached_count(),"loaded":attached_count()>0,"held":not hand_payload().is_empty(),"called":called()}
 	for id in POINT_IDS:state["point:"+str(id)] = _point_attached(str(id))
 	return state
 
@@ -332,8 +334,9 @@ func manual_effect(objective: Dictionary) -> Dictionary:
 		# Riding: the spreader clamps on at the pickup, then lands at the receiver.
 		"ride_call":return {"task":objective.get("task",""),"called":true}
 		# No station: the load stays on the magnets while it flies and lands.
-		"ride_pickup":return {"task":objective.get("task",""),"attached":required_ends,"held":false}
-		"ride_land":return {"station":"receiver","raised":false}
+		# On the magnets, however many: a guided core lets its forward one go.
+		"ride_pickup":return {"task":objective.get("task",""),"loaded":true,"held":false}
+		"ride_land","ride_seat":return {"station":"receiver","raised":false}
 		# The rider lets the landed load go with the platform's magnet switch.
 		"ride_release":return {"attached":0,"held":false}
 		"pickup":return {"task":objective.get("task",""),"station":objective.get("at","source")}
@@ -390,6 +393,11 @@ func _manual_delivered(route: String, visited: Array) -> bool:
 
 func menu_options() -> Array[Dictionary]:
 	var options: Array[Dictionary] = []
+	# Ridden trips are driven from the platform: the console only calls it
+	# (user decision, 2026-12-19). A refused call says why when pressed.
+	if ride != null and motion.is_empty() and ride.ridden(next_route() if _empty() and station == "park" else task):
+		options.append({"action":"ride:call","label":command_label("ride_call")})
+		return options
 	if _guided_live():options.append_array(_guide().crane_options())
 	if not motion.is_empty():
 		options.append({"action":"stop" if moving else "resume","label":"Stop" if moving else "Resume"})
@@ -654,10 +662,13 @@ func _end_retained(end_id: String) -> bool:
 		owned=true
 	return owned
 
-## Whether the receiving station already holds the seated load by itself.
-func _seat_holds() -> bool:
+## Whether the seat already holds the landed load by itself: every ridden
+## route's seat does (user decision, 2026-12-19), and some stations always do.
+func _seat_holds(model: AssemblyModel = null) -> bool:
+	if not _installed(model):return false
+	if ride != null and ride.seat_holds(task):return true
 	var receiver := _receiver_station()
-	return receiver!=null and _installed() and receiver.seat_holds(uid)
+	return receiver!=null and receiver.seat_holds(uid)
 
 func _fastener_position(sid: String) -> Vector3:return game.components.slot_point(load_owner,sid)
 

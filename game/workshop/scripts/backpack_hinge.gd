@@ -24,6 +24,8 @@ var cover_nodes: Array[Node3D]=[]
 var service_lines: Array=[]
 var green: Material
 var amber: Material
+## The hinge drive lever: a ridden backpack closes on the hinge's own drive.
+var drive_node: Node3D
 
 func setup(workshop: Node3D,definition: Dictionary) -> void:
 	game=workshop;spec=definition;equipment_id="backpack_hinge";rig_ends=2
@@ -39,11 +41,22 @@ func setup(workshop: Node3D,definition: Dictionary) -> void:
 		var lines: Array=[]
 		for i in range(24):lines.append(game.box(self,Vector3.ZERO,Vector3(.024,1,.024),game.material(Color("31474a"))))
 		service_lines.append(lines)
+	# Beside the first strut's chest clevis, where the strut work happens.
+	drive_node=game.box(game.runtime.node(spec.owner),AssemblyRuntime.vec(spec.strut_a[0])+Vector3(-.16,.12,0),Vector3(.10,.14,.08),amber)
+	drive_node.name="BackpackHingeDrive"
 	game.model.changed.connect(_pose)
 	_watch_claims()
 	_pose()
 
 func _record(model: AssemblyModel=null) -> Dictionary:return (game.model if model==null else model).assemblies[spec.uid]
+## A ridden delivery: the open hinge holds the landed pack and its own drive
+## carries it (user decision, 2026-12-19), so no crane weight is needed.
+func _ridden() -> bool:
+	var crane=_crane()
+	return crane!=null and crane.ride!=null and crane.ride.seat_holds(_crane_task())
+func _self_held() -> bool:return active and _ridden()
+## Whether something carries the pack's weight for strut and hinge work.
+func _carried() -> bool:return rigged() and tension==1 or _self_held()
 func local_mount_pose(state: Dictionary={}) -> Transform3D:
 	return Transform3D(Basis(Vector3.RIGHT,PI/2*(angle if state.is_empty() else state.angle)),AssemblyRuntime.vec(spec.seat))
 func load_pose(value: float=-1) -> Transform3D:
@@ -75,7 +88,7 @@ func depart() -> void:
 		_sync_claims()
 func rig_error(action: String,_point: String) -> String:
 	if not motion.is_empty():return "Finish or resume the backpack movement before handling magnetic connectors."
-	if action=="detach" and not retained():return "Pin the hinges and struts, then lock or latch, before releasing."
+	if action=="detach" and not retained() and not _self_held():return "Pin the hinges and struts, then lock or latch, before releasing."
 	return ""
 func rig_changed() -> void:
 	if _crane().uid!=spec.uid or _crane().attached_count()!=2:tension=0
@@ -97,13 +110,14 @@ func controls() -> Array[Dictionary]:
 		var latch=source_nodes["BP-LATCH-LEVER__%03d"%(n+1)]
 		result.append(control_entry(latch,"latch:"+str(n),"Backpack latch: "+("Release" if latches[n] else "Engage"),.075,own.merged({"point":load_pose()*AssemblyRuntime.vec(spec.latch_positions[n])})))
 		if angle==1:result.append(control_entry(cover_nodes[n],"cover:"+str(n),"Service cover: "+("Open" if covers[n] else "Close"),.10,own.merged({"point":cover_nodes[n].global_position})))
+	if _self_held():result.append(control_entry(drive_node,"close" if angle<1 else "open","Backpack hinge: "+("Close" if angle<1 else "Open"),.09,{"point":drive_node.global_position}))
 	return result
 
 const MANUAL_COMMANDS=["extend_struts","lock_struts","release_struts","take_weight","close","engage_latches","close_covers"]
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	var command := str(objective.get("command",""))
-	# Crane console commands get no cue.
-	if command in ["take_weight","close"]:return []
+	# Crane console commands get no cue; a ridden pack closes from its hinge lever.
+	if command=="take_weight" or command=="close" and not _self_held():return []
 	return super.manual_control_entries(objective)
 
 func manual_control_actions(objective: Dictionary) -> Array:
@@ -121,6 +135,7 @@ func manual_control_actions(objective: Dictionary) -> Array:
 				if not latches[i]:result.append("latch:"+str(i))
 			"close_covers":
 				if not covers[i]:result.append("cover:"+str(i))
+	if command=="close" and angle<1:result.append("close")
 	return result
 
 func manual_commands() -> Array:return MANUAL_COMMANDS
@@ -137,7 +152,8 @@ func command_label(action: String, _task: String="") -> String:
 func manual_subject(objective: Dictionary) -> String:
 	match str(objective.get("command","")):
 		"extend_struts","lock_struts","release_struts":return "Backpack strut"
-		"take_weight","close":return "Crane console"
+		"take_weight":return "Crane console"
+		"close":return "Backpack hinge" if _ridden() else "Crane console"
 		"engage_latches":return "Backpack latch"
 		"close_covers":return "Service cover"
 	return ""
@@ -187,7 +203,7 @@ func action_error(action: String) -> String:
 	if game.paused:return "Resume before operating the backpack."
 	if not active:return "Seat the open backpack with both magnetic connectors first."
 	if action=="stop":return "" if moving else "The backpack is stopped."
-	if action=="resume":return "" if not motion.is_empty() and not moving and rigged() else "Keep both magnetic connectors fitted to resume the stopped operation."
+	if action=="resume":return "" if not motion.is_empty() and not moving and (rigged() or _self_held()) else "Keep both magnetic connectors fitted to resume the stopped operation."
 	if not motion.is_empty():return "Stop/Resume the current backpack operation first."
 	var error=game.hands.error(equipment_id)
 	if not error.is_empty():return error
@@ -200,7 +216,7 @@ func action_error(action: String) -> String:
 		if angle!=1 or not retained() or not _has(spec.service_slots):return "Close and latch the connected backpack before operating service covers."
 		if _crane().uid==spec.uid and (_crane().attached_count()>0 or not _crane().hand_payload().is_empty()):return "Stow the magnetic connectors before closing the covers."
 		return ""
-	if not rigged() or tension!=1:return "Refit both magnetic connectors and take backpack weight first."
+	if not _carried():return "Refit both magnetic connectors and take backpack weight first."
 	if covers.any(func(v):return v):return "Open both service covers before moving the backpack."
 	if action.begins_with("strut:"):
 		var i=action.get_slice(":",1).to_int()
@@ -285,7 +301,7 @@ func motion_error(next_angle: float,next_struts: Array) -> String:
 	var from=load_pose();var to=load_pose(next_angle)
 	var groups=[{"shapes":shapes,"margin":.0001,"error":"Clear the moving backpack ({collider})."},
 		{"shapes_at":func(frame: Transform3D,p: float)->Array:return strut_solids(frame,[lerpf(struts[0],next_struts[0],p),lerpf(struts[1],next_struts[1],p)]),"margin":.0001,"error":"Clear the backpack strut ({collider})."},
-		{"shapes_at":func(frame: Transform3D,_p: float)->Array:return _crane().rig_solids(frame,Vector3.UP*.06*tension),"margin":.001,"error":"Clear the backpack rigging ({collider})."},
+		{"shapes_at":func(frame: Transform3D,_p: float)->Array:return _crane().rig_solids(frame,Vector3.UP*.06*tension) if rigged() else [],"margin":.001,"error":"Clear the backpack rigging ({collider})."},
 		{"shapes_at":func(frame: Transform3D,p: float)->Array:return service_solids(frame,lerpf(angle,next_angle,p)),"margin":.0001,"error":"Clear the protected backpack services ({collider})."}]
 	return Sweep.sweep(get_world_3d().direct_space_state,groups,maxi(Sweep.steps(from,to,3,.01),ceili(maxf(absf(next_struts[0]-struts[0]),absf(next_struts[1]-struts[1]))*350)),func(p: float)->Transform3D:return from.interpolate_with(to,p),PhysicsLayers.ALL,ignored,equipment_id).get("error","")
 
@@ -351,7 +367,7 @@ func placement_error(owner: String,sid: String) -> String:
 	if sid in spec.service_slots:
 		if not retained() or not locks.all(func(v):return v):return "Engage both positive open locks before connecting services."
 		return "" if _crane().uid!=spec.uid or (_crane().attached_count()==0 and _crane().hand_payload().is_empty()) else "Release and stow both magnetic connectors before connecting the service runs."
-	if not rigged() or tension!=1:return "Keep both magnetic connectors on during pin work."
+	if not _carried():return "Keep both magnetic connectors on during pin work."
 	if "strut_" in sid and struts[sid.right(1).to_int()-1]!=1:return "Extend this strut to its chest clevis first."
 	return ""
 func undo(owner: String) -> Dictionary:
@@ -373,6 +389,7 @@ func capture() -> Dictionary:return {"version":1,"active":active,"angle":angle,"
 func validate_crane(crane: Dictionary,model: AssemblyModel,state: Dictionary={}) -> Array[String]:
 	var data=capture() if state.is_empty() else state
 	if not data.active or _record(model).parent!=spec.owner:return ["Backpack hinge has no mounted assembly."]
+	if _ridden():return []
 	if not retained(data,model) and not rigged(crane):return ["Unsecured backpack requires both magnetic connectors at its hinge."]
 	if not retained(data,model) and data.tension!=1:return ["Unsecured backpack requires the crane to carry its weight."]
 	if data.tension>0 and not rigged(crane) and not retained(data,model):return ["Backpack claims crane load without both magnetic connectors."]
@@ -409,7 +426,7 @@ func validate(data: Variant,candidate: AssemblyModel=null,world: Dictionary={}) 
 	if data.motion.begins_with("strut:"):
 		var n=data.motion.get_slice(":",1).to_int()
 		if data.angle!=0 or not _has(spec.hinge_slots,model) or data.locks[n] or _any(["backpack/strut_pin_"+str(n+1),"backpack/strut_keeper_"+str(n+1)],model):return ["Moving telescope is pinned or lacks retained open hinges."]
-	if world.has("equipment"):
+	if world.has("equipment") and not _ridden():
 		var crane: Dictionary=world.equipment.service_crane
 		if not retained(data,model) and not rigged(crane):return ["Backpack lost its shared crane before support was secured."]
 		if not retained(data,model) and data.tension!=1:return ["Unsecured backpack lost crane weight support."]

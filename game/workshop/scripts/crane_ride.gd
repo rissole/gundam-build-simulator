@@ -15,8 +15,9 @@ const GHOST_READY = RigTarget.GHOST_READY_COLOR
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const CraneRoute = preload("res://scripts/crane_route.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
-## The GLB origin is the cable seat on top of the hook block; it hangs this far
-## above the spreader bar the crane already draws.
+## The GLB origin is the cable seat on top of the hook block; by default it hangs
+## this far above the spreader bar the crane already draws. A route may hang the
+## block higher on longer slings (`hook_above`) to clear a low receiver.
 const HOOK_ABOVE_BEAM = .73
 ## Where the GLB authors its platform; collision empties are moved from here.
 const MODEL_PLATFORM = Vector3(2.8,-1.2,0)
@@ -34,7 +35,9 @@ var game: Node3D
 var spec: Dictionary
 ## "" while the crane's route motion owns the beam; otherwise the ride does:
 ## call (empty, to the boarding spot), fly (driven), dock (empty glide onto the
-## lifting points) or approach (loaded glide to the route's final approach).
+## lifting points), lift (held Space plays the route's own lift through
+## `lift_through`, e.g. the arm's upend) or approach (loaded glide to the
+## route's final approach).
 var phase = ""
 ## The beam origin while flying empty.
 var hook = Vector3.ZERO
@@ -49,6 +52,8 @@ var glide_to = Transform3D.IDENTITY
 ## Set while a crane up/down motion was started from the platform, so held keys
 ## drive it; console and stage motions are never touched.
 var held_motion = ""
+## The next route while a call first takes the previous rig home.
+var switching = ""
 var root: Node3D
 var platform: Node3D
 var body: AnimatableBody3D
@@ -126,15 +131,21 @@ func route() -> Dictionary:
 	return routes.get(key,{})
 
 func ridden(key: String) -> bool:return spec.get("routes",{}).has(key)
+## A ridden load's seat holds it once landed, so the rider releases the magnets
+## before retention closes (user decision, 2026-12-19). A route may opt out.
+func seat_holds(key: String) -> bool:return ridden(key) and bool(spec.routes[key].get("seat_holds",true))
 func active() -> bool:return not route().is_empty()
 func flying() -> bool:return not phase.is_empty()
-func carrying() -> bool:return phase in ["fly","approach"] and crane._crane_owned()
+func carrying() -> bool:return phase in ["fly","lift","approach"] and crane._crane_owned()
 
 ## Platform deck centre from the beam origin, in the world (the hook never turns).
 func _deck_offset(data: Dictionary = {}) -> Vector3:
 	var r := route() if data.is_empty() else data
 	var side: Vector3 = AssemblyRuntime.vec(r.get("side",[1,0,0])).normalized()
 	return side*float(r.get("offset",MODEL_PLATFORM.x))+Vector3.UP*float(r.get("deck_y",HOOK_ABOVE_BEAM+MODEL_PLATFORM.y))
+
+func _hook_above(data: Dictionary = {}) -> float:
+	return float((route() if data.is_empty() else data).get("hook_above",HOOK_ABOVE_BEAM))
 
 func _yaw(data: Dictionary = {}) -> Basis:
 	var r := route() if data.is_empty() else data
@@ -149,7 +160,7 @@ func _configure_route() -> void:
 	lamps.clear()
 	if r.is_empty():return
 	var out: float = float(r.get("offset",MODEL_PLATFORM.x))
-	var deck_local := Vector3(out,float(r.get("deck_y",HOOK_ABOVE_BEAM+MODEL_PLATFORM.y))-HOOK_ABOVE_BEAM,0)
+	var deck_local := Vector3(out,float(r.get("deck_y",HOOK_ABOVE_BEAM+MODEL_PLATFORM.y))-_hook_above(r),0)
 	platform.position = deck_local
 	var hanger: Node3D = root.get_node("Hanger")
 	# Unit beams start at the block and the header. Only their length changes.
@@ -178,16 +189,25 @@ func beam_pose() -> Transform3D:
 		"call":return CraneRoute.route_pose(frames,weight)
 		"dock":return glide_from.interpolate_with(glide_to,weight)
 		"approach":return crane._load_beam(_approach_load())
+		"lift":return crane._load_beam(_lift_load())
 	if crane._crane_owned():return crane._load_beam(load_frame)
 	return Transform3D(Basis.IDENTITY,hook)
 
 func load_pose() -> Transform3D:
-	return _approach_load() if phase == "approach" else load_frame
+	match phase:
+		"approach":return _approach_load()
+		"lift":return _lift_load()
+	return load_frame
+
+## The route's lift waypoints after the first lift, as a load path.
+func _lift_through() -> int:return clampi(int(route().get("lift_through",1)),1,maxi(1,crane.route.size()-3))
+func _lift_load(at: float = -1) -> Transform3D:
+	return crane.load_pose(1+(weight if at < 0 else at)*(_lift_through()-1))
 
 func _approach_load() -> Transform3D:return glide_from.interpolate_with(glide_to,weight)
 
 func _deck_transform(beam: Transform3D) -> Transform3D:
-	return Transform3D(_yaw(),beam.origin+Vector3.UP*HOOK_ABOVE_BEAM)
+	return Transform3D(_yaw(),beam.origin+Vector3.UP*_hook_above())
 
 func _pose() -> void:
 	if not is_instance_valid(body):return
@@ -212,7 +232,7 @@ func _update_cues() -> void:
 		elif marker.material_override == glow:
 			marker.material_override = game.material(Color("7cc7a7"),.25)
 	var seated: bool = crane.station == "receiver" and not crane.raised and crane.motion.is_empty() and crane._installed()
-	var state := "green" if seated else "amber" if carrying() and in_landing_zone() or phase == "approach" or held_motion == "down" else "off"
+	var state := "green" if seated else "amber" if carrying() and in_landing_zone() or seating() or held_motion == "down" else "off"
 	if seated and not was_seated and crane.task in spec.get("routes",{}):clunk.play()
 	was_seated = seated
 	if r.is_empty() or state == lamp_state:return
@@ -235,12 +255,16 @@ func target_beam() -> Variant:
 ## then the seat itself, until the load is seated. Holding C carries it there.
 func target_load() -> Variant:
 	if not visible or not ridden(crane.task) or crane.attached_count() == 0 or crane._installed():return null
+	var guide = crane._guide()
+	if crane.station == "receiver" and guide != null and guide.has_method("ride_target"):
+		var seat: Variant = guide.ride_target()
+		if seat != null:return seat
 	if seating():return crane.route.back()
 	return crane.route[crane.route.size()-3]
 
 ## The landing snap and the held-C final approach to the seat.
 func seating() -> bool:
-	return phase == "approach" or crane.station == "receiver" and crane.motion == "down"
+	return phase == "approach" or crane.station == "receiver" and (crane.motion == "down" or not crane.raised and crane.attached_count() > 0 and not crane._installed())
 
 func _update_ghost() -> void:
 	var beam: Variant = target_beam()
@@ -303,7 +327,7 @@ func manual_control_entries(command: String) -> Array[Dictionary]:
 	# Like every manual cue this shows at any distance; pressing checks reach.
 	var wanted := ""
 	match command:
-		"ride_pickup","ride_land":if not controls_ui.is_open and phase != "call" and not game.paused:wanted = "ride:operate"
+		"ride_pickup","ride_land","ride_seat":if not controls_ui.is_open and phase != "call" and not game.paused:wanted = "ride:operate"
 		"ride_release":if release_error().is_empty():wanted = "ride:magnets"
 	var result: Array[Dictionary] = []
 	for entry in controls():
@@ -370,14 +394,15 @@ func operate_error() -> String:
 
 ## Refusal for the console while the ride holds the crane.
 func console_error() -> String:
-	if phase in ["call","dock","approach"] or carrying() or rider() != null or not held_motion.is_empty():return "The crane is driven from its platform."
+	if phase in ["call","dock","lift","approach"] or carrying() or rider() != null or not held_motion.is_empty():return "The crane is driven from its platform."
 	return ""
 
 func call_error() -> String:
 	var next: String = crane.next_route() if crane._empty() else crane.task
 	if not ridden(next):return "Use the crane console."
-	if not crane._empty() or crane.attached_count()>0:return "The crane is holding a load."
-	if not crane.motion.is_empty() or phase in ["call","dock","approach"]:return "Wait for the crane to stop."
+	if crane.attached_count()>0:return "Release the magnets on the platform first."
+	if not crane._empty():return "The crane is holding a load."
+	if not crane.motion.is_empty() or phase in ["call","dock","lift","approach"]:return "Wait for the crane to stop."
 	if rider() != null:return "Step off the crane platform first."
 	if phase == "fly" and _deck_world().distance_to(_boarding(spec.routes[next]))<.05:return "The platform is here."
 	# Only the empty platform comes; the pickup itself checks the source.
@@ -393,16 +418,52 @@ func _boarding_beam(data: Dictionary) -> Transform3D:
 func _start_call() -> void:
 	var next: String = crane.next_route() if crane._empty() else crane.task
 	var from: Transform3D = crane._beam_pose()
-	if next != crane.task:crane._select_route(next)
+	var parked: bool = crane.station == "park" and phase.is_empty()
 	crane.station = "park";crane.raised = true;crane.motion = "";crane.progress = 0;crane.moving = false;crane.travel_from = null
-	_configure_route()
-	frames = CraneRoute.empty_route(from,_boarding_beam(spec.routes[next]))
+	# Away from park with another trip's rig: take that rig home first, then
+	# change rig and platform side over the park stop, where every route's
+	# call starts (rollout study, 2026-12-19).
+	switching = "" if next == crane.task or parked else next
+	if switching.is_empty():
+		if next != crane.task:crane._select_route(next)
+		_configure_route()
+		frames = _call_route(from,spec.routes[next])
+	else:frames = _leave_route(from)
 	weight = 0;phase = "call";velocity = Vector3.ZERO;blocked_reason = ""
 	crane._refresh()
+
+## The empty hook's way home with its current rig: up clear of the seat, out
+## to the front lane at Z 13, across to the park column at 12 m, then up to the
+## lane height over the park stop. Routes may set `exit_y` for the first rise.
+func _leave_route(from: Transform3D) -> Array[Transform3D]:
+	var ceiling: float = float(crane.config.spec.get("overhead_y",23))-1.2
+	var exit_y: float = maxf(from.origin.y,float(route().get("exit_y",clampf(maxf(12.0,from.origin.y+1.45),0,ceiling))))
+	var park: Vector3 = crane.park_position
+	var result: Array[Transform3D] = [from]
+	for at in [Vector3(from.origin.x,exit_y,from.origin.z),Vector3(from.origin.x,exit_y,CraneRoute.FRONT_TRANSFER_Z),
+		Vector3(park.x,12.0,CraneRoute.FRONT_TRANSFER_Z),Vector3(park.x,CraneRoute.EMPTY_TRAVEL_Y,park.z)]:
+		var frame := Transform3D(Basis.IDENTITY,at)
+		if not frame.origin.is_equal_approx(result.back().origin):result.append(frame)
+	return result
+
+## The called hook's path to the boarding spot: the crane's empty lane, or the
+## route's own `call_via` beam points (after rising to the lane height) where the
+## lane would carry the hanging platform through the gantry.
+func _call_route(from: Transform3D, data: Dictionary) -> Array[Transform3D]:
+	var to := _boarding_beam(data)
+	if not data.has("call_via"):return CraneRoute.empty_route(from,to)
+	var result: Array[Transform3D] = [from]
+	var high := maxf(CraneRoute.EMPTY_TRAVEL_Y,from.origin.y)
+	result.append(Transform3D(Basis.IDENTITY,Vector3(from.origin.x,high,from.origin.z)))
+	for at in data.call_via:result.append(Transform3D(Basis.IDENTITY,AssemblyRuntime.vec(at)))
+	result.append(to)
+	return result
 
 func halt() -> void:
 	velocity = Vector3.ZERO
 	if not held_motion.is_empty():crane.moving = false
+	var guide = crane._guide()
+	if guide != null and guide.has_method("ride_drives") and guide.ride_drives():guide.ride_drive(false)
 
 ## A parked empty crane whose next load is ridden carries that load's rig, so
 ## the platform never hangs beside another route's spreader.
@@ -432,7 +493,14 @@ func _advance_call(delta: float) -> void:
 		if error != blocked_reason and is_instance_valid(game.get("hud")):game.hud.toast(error)
 		blocked_reason = error;return
 	blocked_reason = "";weight = next
-	if weight >= 1:hook = frames.back().origin;phase = "fly"
+	if weight >= 1 and not switching.is_empty():
+		# Over the park stop: the next trip's rig and platform side, then its call.
+		var at: Transform3D = frames.back()
+		crane._select_route(switching);switching = ""
+		crane.station = "park";crane.raised = true
+		_configure_route()
+		frames = _call_route(at,spec.routes[crane.task]);weight = 0
+	elif weight >= 1:hook = frames.back().origin;phase = "fly"
 	crane._refresh()
 
 ## Held input from the platform controls: x/z in the world, y up/down, each -1..1.
@@ -443,6 +511,8 @@ func drive(input: Vector3, delta: float) -> void:
 		"call":_advance_call(delta);return
 		"dock","approach":
 			_glide(input.y < 0,dt);return
+		"lift":
+			_lift(input.y > 0,dt);return
 		"":
 			_route_hold(input,dt);return
 	var max_speed: float = spec.get("speed",2.0)
@@ -495,7 +565,27 @@ func bounds_at(beam: Transform3D) -> AABB:
 	var deck: Vector3 = frame*platform.position
 	var reach := frame.basis.x*.8+frame.basis.z*.8
 	var low := deck-Vector3(absf(reach.x),.1,absf(reach.z))
-	return AABB(low,Vector3(absf(reach.x)*2,2.0,absf(reach.z)*2)).merge(AABB(beam.origin-Vector3(.35,0,.35),Vector3(.7,HOOK_ABOVE_BEAM+.05,.7)))
+	return AABB(low,Vector3(absf(reach.x)*2,2.0,absf(reach.z)*2)).merge(AABB(beam.origin-Vector3(.35,0,.35),Vector3(.7,_hook_above()+.05,.7)))
+
+## The platform and its rider as world shapes with the beam at `beam`, for a
+## machine that moves the hook with its load (the core guide driving it in).
+func platform_shapes_at(beam: Transform3D) -> Array:
+	var result: Array = []
+	if not visible:return result
+	var frame := _deck_transform(beam)
+	var local: Array[Dictionary] = []
+	var inverse := body.global_transform.affine_inverse()
+	Sweep.collect_shapes(body,inverse,local)
+	var person = rider()
+	if person != null:Sweep.collect_shapes(person,inverse,local)
+	for entry in local:result.append({"shape":entry.shape,"world":frame*entry.transform})
+	return result
+
+func platform_rids() -> Array[RID]:
+	var result: Array[RID] = [body.get_rid()]
+	var person = rider()
+	if person != null:Sweep.collect_rids(person,result)
+	return result
 
 ## The platform with its rider is part of the crane's moving envelope.
 func _platform_sweep(from: Transform3D, to: Transform3D) -> String:
@@ -515,7 +605,7 @@ func _platform_sweep(from: Transform3D, to: Transform3D) -> String:
 	var ignored: Array[RID] = crane.without_passengers(own)
 	if person != null:ignored.append(person.get_rid())
 	if carried != null:Sweep.collect_rids(carried,ignored)
-	if crane._crane_owned() or phase == "approach":
+	if crane._crane_owned() or phase in ["lift","approach"]:
 		Sweep.collect_rids(crane.load_body,ignored)
 		if crane.assembly_payload:
 			for owner in game.runtime.descendants(crane.uid):Sweep.collect_rids(game.runtime.node(owner),ignored)
@@ -613,8 +703,14 @@ func _route_hold(input: Vector3, _dt: float) -> void:
 		if crane.motion != "up":held_motion = "";return
 		crane.moving = input.y > 0
 		blocked_reason = crane.blocked_reason
-		if crane.path >= LIFT_OFF_PATH and crane._crane_owned():_lift_off()
+		if crane.path >= LIFT_OFF_PATH and crane._crane_owned() and _lift_through() <= 1:_lift_off()
 		return
+	# A guided receiver still has travel: held C drives the load in (the core).
+	if crane.station == "receiver" and not crane.raised and crane.motion.is_empty() and crane.attached_count() > 0:
+		var guide = crane._guide()
+		if guide != null and guide.has_method("ride_drives") and guide.ride_drives():
+			blocked_reason = guide.ride_drive(input.y < 0)
+			return
 	if not crane.motion.is_empty() or input.y <= 0:return
 	if crane.station == "source" and not crane.raised and crane.attached_count() == crane.required_ends:
 		var error: String = crane.request("up")
@@ -628,10 +724,28 @@ func _route_hold(input: Vector3, _dt: float) -> void:
 			return
 		hook = crane._beam_pose().origin;crane.raised = true;phase = "fly";velocity = Vector3.UP*.2
 		return
+	if crane.raised and crane._crane_owned() and _lift_through() > 1:
+		weight = 0;phase = "lift";return
 	if crane.raised:hook = crane._beam_pose().origin;phase = "fly"
 
+## Held Space plays the rest of the route's lift, sweeping load and platform.
+func _lift(raising: bool, dt: float) -> void:
+	if not raising:return
+	var length := 0.0
+	for i in range(1,_lift_through()):
+		length += crane.route[i].origin.distance_to(crane.route[i+1].origin)+crane.route[i].basis.get_rotation_quaternion().angle_to(crane.route[i+1].basis.get_rotation_quaternion())*2
+	var next := minf(1,weight+GLIDE_SPEED*dt/maxf(length,.01))
+	var a := _lift_load();var b := _lift_load(next)
+	var error: String = crane._sweep(a,b)
+	if error.is_empty():error = _upper_error(crane._load_beam(b),true,b)
+	if error.is_empty():error = _platform_sweep(crane._load_beam(a),crane._load_beam(b))
+	if not error.is_empty():blocked_reason = error;return
+	weight = next
+	if weight >= 1:_lift_off()
+	else:crane._refresh()
+
 func _lift_off() -> void:
-	load_frame = crane.load_pose()
+	load_frame = _lift_load(1) if phase == "lift" else crane.load_pose()
 	crane.motion = "";crane.progress = 0;crane.moving = false;crane.raised = true;crane.blocked_reason = ""
 	held_motion = "";phase = "fly";velocity = Vector3.ZERO
 	crane._refresh()
@@ -640,16 +754,16 @@ func _lift_off() -> void:
 func end_flight() -> void:
 	if phase.is_empty():return
 	if crane._crane_owned():return
-	phase = "";velocity = Vector3.ZERO;held_motion = ""
+	phase = "";velocity = Vector3.ZERO;held_motion = "";switching = ""
 	if controls_ui.is_open:controls_ui.shut()
 
 func capture() -> Dictionary:
 	if phase.is_empty():return {}
-	if crane._crane_owned() or phase == "approach":return {"load":Codec.pose(load_pose())}
+	if crane._crane_owned() or phase in ["lift","approach"]:return {"load":Codec.pose(load_pose())}
 	return {"hook":Codec.vector(crane._beam_pose().origin)}
 
 func apply(data: Dictionary) -> void:
-	held_motion = "";velocity = Vector3.ZERO;blocked_reason = ""
+	held_motion = "";velocity = Vector3.ZERO;blocked_reason = "";switching = ""
 	if controls_ui.is_open:controls_ui.shut()
 	if data.has("hook"):hook = Codec.to_vector(data.hook);phase = "fly"
 	elif data.has("load"):load_frame = Codec.to_pose(data.load);phase = "fly"

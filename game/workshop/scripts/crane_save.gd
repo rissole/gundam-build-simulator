@@ -101,7 +101,7 @@ static func validate(crane, data: Variant, candidate: AssemblyModel = null, _wor
 	# A station judges the assemblies it supports; a fitted item's slot milestone secures it.
 	elif _world.has("equipment") and crane.assembly_payload and receiver!=null:
 		secure=receiver.support_secured(crane.uid,model,_world.equipment.get(spec.receiver_equipment,{}))
-	if installed and count<crane.required_ends and not secure and not (receiver!=null and receiver.seat_holds(crane.uid)):
+	if installed and count<crane.required_ends and not secure and not crane._seat_holds(model):
 		return ["Unsecured connection lost its magnets."]
 	if count>0 and data.station=="park" or data.motion=="go:park" and count>0:
 		return ["Loaded crane cannot park."]

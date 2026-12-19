@@ -8,6 +8,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 [archive](history/playtest-checklist-archive-20261218.md).
 
 - [Orientation room — 2026-12-19](#orientation-room--2026-12-19): 24 open
+- [Crane hook ride: every route — 2026-12-19](#crane-hook-ride-every-route--2026-12-19): 8 open
 - [Crane hook ride: hip slice — 2026-12-19](#crane-hook-ride-hip-slice--2026-12-19): 13 open
 - [Playtester findings — 2026-12-19](#playtester-findings--2026-12-19): 4 open
 - [Too much text — 2026-12-18](#too-much-text--2026-12-18): 3 open
@@ -45,6 +46,21 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [x] User: the crane hook ride (hip slice) "feels good". Rollout to other routes may proceed.
 - [x] User: playtest checkpoints are good. The stage picker covers them, so the deferred pause-menu item is closed.
 - [x] User: defer converting the foot rig to driven joints until detailed foot/leg models exist.
+- [x] User: roll the hook ride out to every crane route (2026-12-19).
+- [x] User decision: **every seat holds its load once landed.** Like the hip, the rider
+  releases the magnets from the platform after landing and fastens afterwards. This
+  overrides the earlier rule that the holder stays engaged until the joint is secured.
+- [x] User decision: **ride every trip** until the remote (Send) exists. The console
+  only calls the platform.
+- [x] User decisions for the mechanism trips (2026-12-19):
+  - **Arms:** releasing the magnets hands the arm's weight to the shoulder; the
+    console's "Check shoulder brakes" and "Transfer arm weight" steps go.
+  - **Backpack:** release after landing; the struts hold it open; closing is a
+    control on the hinge with its own drive, with no second crane trip.
+  - **Core:** "drive it in with the crane instead of the self drive mechanism":
+    holding C carries the core through the guide into its dock; then release.
+- [x] User OK (2026-12-19): Godot windows are allowed this session, and Claude may run the
+  expensive `crane_ride_journey_test` diagnostic (the whole build, every trip ridden).
 - [ ] Chest 60° tilt, arm lower approach, whole-robot lowering, PDA: user undecided ("dunno yet").
 - [ ] Left leg model open questions: user will answer later.
 
@@ -167,6 +183,64 @@ human playtest). All 18 beats reach the hangar floor. Open questions it raised:
   Timed per physics frame, the windowed run has no frame over 50 ms (worst 46.8 ms,
   p95 17 ms) with no pre-warm, so none was kept. Felt smoothness is still the player's call.
 - Keep "OR-100 · Drive cog" as the build's name (user, 2026-12-19).
+
+## Crane hook ride: every route — 2026-12-19
+
+The ride now covers all 31 crane trips (user: "hook up the hook ride to the rest
+of the components"). The decisions are in [Playtest result](#playtest-result--2026-12-19).
+Astra measured the ride data for the 30 new routes
+([rollout study](crane-hook-ride/rollout-study.md)). Claude generalised the ride
+and the receivers and rewrote the manual's crane pages.
+
+What changed for the player:
+- The crane console offers only **Call platform**. A refused call says why when pressed.
+- Every trip runs the same way: call, board, Operate, lower onto the lifting points,
+  hold Space, fly, hold C over the receiver, then the blue magnet switch. Release
+  comes *before* any bolt, because the seat holds the load. Fasten afterwards.
+- **Arms:** open the lower front first. Holding Space upends, yaws and splays the arm
+  over its rig before free flight. Releasing hands the weight to the shoulder, whose
+  brakes set once the ring, brace and drives are in. The console brake and transfer
+  steps are gone.
+- **Core:** holding C lands it at the guide, then keeps driving it along the guide
+  into the dock. The forward magnet lets go at the captured stop. The guide's
+  Next/Back buttons and the hand unhooking are no longer manual steps.
+- **Backpack:** release after landing on the open hinges. Closing is a new amber
+  **Backpack hinge: Close** lever beside the first strut's clevis. No second crane trip.
+- **Crown:** its trip to the heavy module rig first closes the upper gantry. Left open,
+  its folded wing blocks the crane over the crown's store. This was already true of
+  the console flow.
+- Calling the platform from a hook left elsewhere first takes the empty hook home
+  with its old rig, then switches rig and platform side over the park stop.
+- Some routes hang the hook block higher (`hook_above`: shins 1.95, cassette 1.15,
+  core 2.24) and take their own call path (`call_via`, 14 routes).
+
+Evidence, by kind:
+- **Mechanical:** all 62 routine suites pass. The new `crane_ride_routes_test`
+  checks every route's data and rides the left shin: seat holds, release before the
+  bolts, the save validates, bolts and braces afterwards. The user-approved
+  diagnostic `crane_ride_journey_test` runs the whole build from a fresh workshop
+  with all 31 trips ridden, in 208 s. Travel between pickup and landing is placed,
+  not flown, in both.
+- **Spatial (headless):** Astra swept the platform, rider box and spreader along
+  every call, pickup, lift, authored carry, landing, release and exit. It found
+  both lamps and the seat gap visible at every seat. Rails and grating cross the
+  view during some descents (`chest_store`, `cassette`).
+- **Not done:** rendered look, flying the carries by hand, player feel.
+
+Check in play:
+- [ ] Do 31 rides feel like a chore before the remote (Send) exists?
+- [ ] Tight capture zones may feel fiddly: shin pickup 0.12 m radius (the west wall),
+  core landing 0.13 × 0.32 m, backpack landing 0.35 × 0.32 m, head sides 0.5 × 0.2 m.
+  Larger zones would need clipping against walls, not just a bigger radius.
+- [ ] Long slings on the shins, cassette and core: does the raised hook block look right?
+- [ ] Can you find the backpack hinge's Close lever, and is it aimable? Its spot is a
+  guess, beside the first strut's clevis.
+- [ ] Waiting while a call first takes the old rig home: too slow?
+- [ ] Known gap: stepping off a platform that still carries an unreleased load in
+  mid-air strands it. The console call refuses ("Release the magnets on the platform
+  first.") and there is no way back up except ropes, lifts or a stage restart.
+- [ ] The arms: is the upend over the cassette readable from the platform?
+- [ ] The core: does holding C to drive it in feel like "driving it in with the crane"?
 
 ## Crane hook ride: hip slice — 2026-12-19
 

@@ -200,13 +200,18 @@ func accept() -> String:
 	game.runtime.mount(spec.owner,spec.slot,spec.uid);game.refresh_assembly_collision(spec.owner)
 	_sync();return ""
 
+## A ridden delivery's seat holds the load, so retention follows the release.
+func _seat_holds() -> bool:
+	var crane=_crane()
+	return active and not spec.get("item",false) and crane!=null and crane.ride!=null and crane.ride.seat_holds(_crane_task())
+
 func rig_error(action: String, _point: String) -> String:
-	if action=="detach" and not retained():return "Fit all receiver retention before releasing a magnetic connector."
+	if action=="detach" and not retained() and not _seat_holds():return "Fit all receiver retention before releasing a magnetic connector."
 	if action=="attach" and spec.closure_slots.any(func(sid):return _has([sid])):return "Remove the closures of "+_title()+" before refitting the magnetic connectors."
 	return ""
 
 func departure_error() -> String:
-	if not _attached() and retained():return ""
+	if not _attached() and (retained() or _seat_holds()):return ""
 	if rigged() and not spec.retention_slots.any(func(sid):return _has([sid])) and not spec.closure_slots.any(func(sid):return _has([sid])):return ""
 	return "Remove its retention with the crane attached first."
 
@@ -217,7 +222,7 @@ func placement_error(owner: String, sid: String) -> String:
 		return "Retain "+_title()+" and release every crane end before fitting its closures." if not retained() or _attached() else ""
 	if sid in spec.retention_slots:
 		if spec.get("item",false):return "Seat "+_title()+" on its local supports before fastening." if not active else ""
-		return "Keep the crane attached while fitting retention." if not active or not rigged() else ""
+		return "Keep the crane attached while fitting retention." if not active or not (rigged() or _seat_holds()) else ""
 	return ""
 
 func access_error(owner: String) -> String:

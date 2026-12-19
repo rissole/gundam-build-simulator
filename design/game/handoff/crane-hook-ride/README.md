@@ -94,14 +94,27 @@ The console and its Move, Lower and Raise flow are removed once the ride works.
    zone is auto-align limited to the final approach, while the player drives
    travel and height. Ask the user to judge it in playtest.
 
+## Rollout decisions (user, 2026-12-19)
+
+- The hip slice is accepted ("the crane feels good"); roll the ride out to all 31 routes.
+- **Every seat holds its load once landed**: land, release the magnets from the
+  platform, fly off, then fasten. This overrides "the holder stays engaged until a
+  complete ring is secured" for crane deliveries.
+- **Every trip is ridden** until Send exists; the console only calls the platform.
+- **Arms:** releasing hands the weight to the shoulder (no console brake/transfer steps).
+- **Backpack:** release after landing; the hinge closes itself with its own drive.
+- **Core:** the rider drives it into the dock with the crane (held C through the guide),
+  replacing the guide's self-drive.
+- Code knobs added for the rollout: `lift_through` (arm upend over the cassette),
+  `hook_above` (hook block height over the spreader), `seat_holds` (default true).
+
 ## Plan and agents
 
 Opus 5.5 orchestrates, integrates, writes the GDScript and tests, and verifies
 every result itself. Codex on **Astra 6.3, high reasoning** does every spatial
 task: geometry, clearances, routes, models.
 
-Progress (2026-12-19): tasks 1–3 done and committed. Task 4 is waiting for the
-user; findings, defaults and the hip release decision are in the
+Progress (2026-12-19): tasks 1–5 done; task 4 passed ("the crane feels good"). Earlier: findings, defaults and the hip release decision are in the
 [checklist](../../robot-workshop-playtest-checklist.md#crane-hook-ride-hip-slice--2026-12-19).
 After the user's first look: calling happens at the console (the platform lands
 beside it), the parked crane carries the ridden route's rig, and the manual must
@@ -114,8 +127,8 @@ platform helpers placed from the mast (the study used a slightly different envel
 | 2 | **Platform and hook-block model.** Primitive or low-poly: grating floor, rails, gate, floor spotlight. Use coarse inflated boxes; the parts are temporary. | Astra 6.3 high |
 | 3 | **Ride slice on the hip delivery** (`--stage=pelvis`). Call, board, camera-relative drive, pickup snap, travel under guarded motion, landing capture into the existing final waypoints, release, get off. The platform's envelope joins the crane's moving envelope. Keep the console for every other route for now. | Opus |
 | 4 | **Stop for the user's playtest** of the slice. Nothing past this point until the user says go. Record the findings in the checklist. | User |
-| 5 | Roll out the ride to all routes, using task 1's table. | Opus (Astra for any route that fails clearance) |
-| 6 | Crane remote, Send, unlock state in the save, ride-along. Remove the console. | Opus |
+| 5 | Roll out the ride to all routes, using task 1's table. **Done 2026-12-19:** Astra measured all 30 routes ([rollout study](../../crane-hook-ride/rollout-study.md)); see the [checklist](../../robot-workshop-playtest-checklist.md#crane-hook-ride-every-route--2026-12-19). The console already offers only Call platform. | Opus (Astra for any route that fails clearance) |
+| 6 | Crane remote, Send, unlock state in the save, ride-along. Remove the console, or keep it as the place to call the platform. Stage setup (`build_stages.gd`) still drives the console's movement commands from code. | Opus |
 
 Process (AGENTS.md):
 - one commit per task;

@@ -24,6 +24,18 @@ func setup(workshop: Node3D,definition: Dictionary) -> void:
 
 func _model_changed() -> void:
 	if active and brakes and not _has(spec.structural_slots):brakes=false
+	# A ridden arm's shoulder sets its own brakes once its retention is in.
+	elif active and not brakes and _self_held() and _crane_released() and _has(spec.structural_slots):brakes=true
+
+## A ridden delivery: the seated shoulder carries the arm once the rider releases
+## the magnets (user decision, 2026-12-19), with no console brake check or transfer.
+func _self_held() -> bool:return active and _ridden()
+func _ridden() -> bool:
+	var crane=_crane()
+	return crane!=null and crane.ride!=null and crane.ride.seat_holds(_crane_task())
+func _crane_released() -> bool:
+	var crane=_crane()
+	return crane==null or crane.uid!=spec.uid or crane.attached_count()==0
 
 func _connect_crane() -> void:
 	if _crane()!=null:_crane().changed.connect(refresh_rig)
@@ -57,9 +69,12 @@ func depart() -> void:
 	if _crane().attached_count()==4:active=false;tension=0;goal=0;brakes=false;released=false
 func rig_changed() -> void:
 	if active and _crane().uid==spec.uid and _crane().attached_count()<4 and secured():released=true
+	if _self_held() and _crane_released() and motion.is_empty() and tension>0:
+		tension=0;goal=0
+		_model_changed()
 func rig_error(action: String,_point: String) -> String:
 	if not motion.is_empty():return "Finish the shoulder load transfer first."
-	if action=="detach" and not secured():return "Finish the shoulder steps before releasing."
+	if action=="detach" and not secured() and not _self_held():return "Finish the shoulder steps before releasing."
 	return ""
 func crane_options() -> Array[Dictionary]:
 	if not motion.is_empty():return [{"action":"guide:stop" if moving else "guide:resume","label":"Stop load transfer" if moving else "Resume load transfer"}]
@@ -131,7 +146,7 @@ func placement_error(owner: String,sid: String) -> String:
 	if not active:return "Seat the arm before shoulder handwork."
 	if not motion.is_empty():return "Finish the shoulder load transfer before handwork."
 	if sid in spec.service_slots:return "" if retained() and tension==0 else "Check brakes and transfer weight first."
-	return "" if rigged() and tension==1 else "Keep all four connectors on while fitting retention."
+	return "" if rigged() and tension==1 or _self_held() and _crane_released() else "Keep all four connectors on while fitting retention."
 func undo(owner: String) -> Dictionary:
 	if owner!=spec.owner or game.model.assemblies[owner].history.is_empty():return {"handled":false,"error":""}
 	var sid: String=game.model.assemblies[owner].history.back().slot
@@ -176,6 +191,7 @@ func refresh_rig() -> void:
 func capture() -> Dictionary:return {"version":1,"active":active,"brakes":brakes,"released":released,"tension":tension,"goal":goal,"motion":motion,"moving":moving}
 func validate_crane(crane: Dictionary,model: AssemblyModel,state: Dictionary={}) -> Array[String]:
 	var data=capture() if state.is_empty() else state
+	if _ridden():return []
 	if not secured(data,model) and not (data.released and retained(data,model) and data.tension==0) and not rigged(crane):return ["Unreleased shoulder requires all four magnetic connectors."]
 	if not retained(data,model) and data.tension!=1:return ["Unretained arm must remain fully crane-supported."]
 	return []
@@ -195,7 +211,7 @@ func validate(data: Variant,candidate: AssemblyModel=null,world: Dictionary={}) 
 	if not model.milestone("pelvis","chest_secured"):return ["Shoulder requires a retained chest."]
 	if data.brakes and not _has(spec.structural_slots,model):return ["Brake confirmation requires every retained shoulder connection."]
 	if data.released and (not retained(data,model) or data.tension!=0):return ["Released shoulder lost its independent retained support."]
-	if data.tension<1 and not retained(data,model):return ["Shoulder lost crane support before retention and brake confirmation."]
+	if data.tension<1 and not retained(data,model) and not _ridden():return ["Shoulder lost crane support before retention and brake confirmation."]
 	if _any(spec.service_slots,model) and (data.tension!=0 or not retained(data,model)):return ["Connected services require the retained shoulder to carry its load."]
 	if world.has("equipment"):
 		var crane: Dictionary=world.equipment.service_crane

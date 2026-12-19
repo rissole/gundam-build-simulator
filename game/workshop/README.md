@@ -39,21 +39,21 @@ The FA-513 motor starts on the right workbench. Pick it up with E, then click th
 
 ## Equipment controls
 
-The crane console is movement only. The empty crane names its next pickup, the
-first load in the layout's `crane.order` still waiting at its source, and offers
-**Move to pickup · place**. A carried load offers **Move to delivery · place** or
-**Put back**. **Raise crane / Lower crane** describe vertical motion. Unavailable moves explain their prerequisites. The workshop stays
-visible, while the manual and inventory are tucked away until the console closes.
-Click controls or use ↑/↓ and E/Enter. Esc pauses; Q closes. (The screenshot
-above predates this and still shows the removed load chooser.)
-
-The hip delivery is ridden instead of driven from the console: **Call platform**
-at the crane console brings the hook's platform down beside it; step on and press
-E on its red **Operate** cap. **W/A/S/D** move the hook where you look, **Space / C**
-raise and lower, **E/Q** leave. Lowering over the load snaps the magnets on;
-holding C over the receiver lands it. The yellow switch beside Operate opens and
-closes the upper gantry. Ridden routes and their numbers are `crane.ride` in
-`workshop-layout.json`; [study](../../design/game/crane-hook-ride/spatial-study.md).
+Every crane trip is ridden (user decision, 2026-12-19). The crane console only
+offers **Call platform**, which brings the hook's platform down beside the console
+for the next load in the layout's `crane.order`. Step on and press E on the red
+**Operate** cap. **W/A/S/D** move the hook where you look, **Space / C** raise and
+lower, and **E/Q** leave. Lowering over the load snaps the magnets on. Holding Space
+lifts it; the arms are upended over their rig first. Holding C over the receiver
+lands it and seats it, and drives the core along its guide into the dock. The
+seat then holds the load, so the blue magnet switch releases it before any bolt
+goes in. Fasten afterwards, with the crane gone. The steel switch beside Operate
+opens and closes the upper gantry. The arm trips need the lower front opened first.
+Ridden routes and their numbers are `crane.ride` in `workshop-layout.json`
+([study](../../design/game/crane-hook-ride/spatial-study.md),
+[rollout](../../design/game/crane-hook-ride/rollout-study.md)). The backpack closes
+on its own hinge drive (a lever beside the first strut's clevis).
+Stage setup (`--stage`) still drives the console's movement commands from code.
 
 Elevators have **Up / Down** onboard and **Call** at each landing. Each press
 travels to the next level and stops automatically.

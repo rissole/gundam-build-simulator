@@ -83,15 +83,23 @@ static func run(h) -> void:
 			var delivery=commands.find("service_crane:go:receiver")
 			# A ridden delivery crosses into the gantry when it lands.
 			if delivery<0:delivery=commands.find("service_crane:ride_land")
+			# …or seats its load with held C (a seat objective via ride_seat).
+			if delivery<0:delivery=commands.find("service_crane:seat")
 			# A return raises the released crane last; it waits at the connection.
 			var raise=commands.rfind("service_crane:up")
 			var returning=raise>delivery and page.objectives[raise].get("released",false)
-			if delivery>=0:h.expect(commands.find("workshop_access:upper_open")==delivery+(1 if task in ["left_arm","right_arm"] else -1),row.title+" opens the upper leaves before the first crossing objective")
-			h.expect(not commands.has("service_crane:go:park") and not commands.has("workshop_access:upper_close"),row.title+" neither parks the crane nor closes the upper leaves")
+			var ridden=commands.has("service_crane:ride_pickup")
+			# The crown's fixture trip closes the leaves first: open, they fold a wing
+			# over its store. It never crosses the band (rollout study, 2026-12-19).
+			var clearing=task=="head_crown_to_fixture"
+			if clearing:h.expect(commands.find("workshop_access:upper_close")>=0 and commands.find("workshop_access:upper_close")<commands.find("service_crane:ride_pickup") and not commands.has("workshop_access:upper_open"),row.title+" closes the upper leaves before the pickup")
+			elif delivery>=0:h.expect(commands.find("workshop_access:upper_open")==delivery+(1 if task in ["left_arm","right_arm"] and not ridden else -1),row.title+" opens the upper leaves before the first crossing objective")
+			h.expect(not commands.has("service_crane:go:park") and (clearing or not commands.has("workshop_access:upper_close")),row.title+" neither parks the crane nor closes the upper leaves")
 			if returning and delivery<0:
 				h.expect(commands[raise-1]=="workshop_access:upper_open",row.title+" reopens the upper leaves before raising the empty crane")
 			if task in ["left_arm","right_arm"]:
-				if delivery>=0:h.expect(commands[commands.find("service_crane:up")-1]=="workshop_access:lower_open",row.title+" opens the lower front before the loaded lift and transfer")
+				if delivery>=0 and ridden:h.expect(commands.find("workshop_access:lower_open")>=0 and commands.find("workshop_access:lower_open")<commands.find("service_crane:ride_pickup"),row.title+" opens the lower front before the ridden pickup")
+				elif delivery>=0:h.expect(commands[commands.find("service_crane:up")-1]=="workshop_access:lower_open",row.title+" opens the lower front before the loaded lift and transfer")
 				if returning:h.expect(commands[raise-2]=="workshop_access:lower_close",row.title+" closes the lower front after the arm is released")
 			if task=="pelvis":h.expect((returning or commands.has("service_crane:ride_land")) and commands.count("workshop_access:upper_open")==1,row.title+" opens the upper leaves once; the released crane raises through them")
 			# An opened front is temporary access: unless the page closes it again,
@@ -147,7 +155,7 @@ static func sequence(h, game, crane, front, owner: String, authored: Dictionary,
 		elif action=="ride_pickup":
 			# The spreader snaps onto the lifting points at the source.
 			crane.station="source";crane.raised=false;connectors(crane,true)
-		elif action=="ride_land":
+		elif action in ["ride_land","ride_seat"]:
 			crane.station="receiver";crane.raised=false
 			load.location="support:"+str(spec.get("receiver_support","crane_rigging"))
 		elif action=="ride_release":connectors(crane,false)

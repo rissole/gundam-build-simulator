@@ -40,6 +40,29 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 	_pose()
 
 func _record(model: AssemblyModel=null) -> Dictionary:return (game.model if model==null else model).assemblies[spec.uid]
+## A ridden core is driven into its dock by the crane: held C on the platform
+## carries it along the guide (user decision, 2026-12-19). The guide only guides;
+## once seated the dock holds it and the rider releases the aft magnet.
+func _ridden() -> bool:
+	var crane=_crane()
+	return crane!=null and crane.ride!=null and crane.ride.seat_holds(_crane_task())
+func _seated() -> bool:return active and is_equal_approx(travel,spec.travel) and _record().parent==spec.owner
+## Whether held C from the crane platform still has guide travel to drive.
+func ride_drives() -> bool:return active and _ridden() and not _seated()
+## Held C advances, released C stops. At the captured stop the forward magnet
+## lets go and the rig folds aft, as the guide's own sequence did.
+func ride_drive(held: bool) -> String:
+	if not held:
+		if moving:moving=false;_pose()
+		return blocked_reason
+	if moving:return blocked_reason
+	if travel>=spec.capture-.0001 and has_point(spec.front_point):
+		var crane=_crane()
+		crane.endpoints[crane.config.spec.point_ends[spec.front_point]]={"state":"stowed","point":""}
+		crane._refresh()
+	return request("advance")
+## The seat the crane is driving the core toward, for the ride's ghost.
+func ride_target() -> Variant:return load_pose(spec.travel) if active and not _seated() else null
 func load_pose(value: float=-1) -> Transform3D:
 	return game.runtime.node(spec.owner).global_transform*Transform3D(Basis.IDENTITY,AssemblyRuntime.vec(spec.seat)+Vector3.BACK*(spec.travel-(travel if value<0 else value)))
 func has_point(point: String, state: Dictionary={}) -> bool:
@@ -135,7 +158,7 @@ func rig_error(action: String, point: String) -> String:
 	if action=="detach":
 		if point==spec.front_point:
 			return "" if is_equal_approx(travel,spec.capture) and has_point(spec.aft_point) else "Keep the forward connector on until the guides capture the core."
-		return "" if secured() and is_equal_approx(travel,spec.travel) else "Keep the aft connector on until the bolts and interlock are in."
+		return "" if (secured() or _ridden() and _seated()) and is_equal_approx(travel,spec.travel) else "Keep the aft connector on until the bolts and interlock are in."
 	if point==spec.front_point and rig>0:return "Extend the forward connector at the captured stop first."
 	if point==spec.front_point and travel>spec.capture+.0001:return "Return to the captured-guide stop before refitting the forward magnetic connector."
 	return ""
@@ -154,11 +177,11 @@ func action_error(action: String) -> String:
 		if index<0 or index>=4:return "Unknown captive bolt."
 		if _record().parent!=spec.owner:return "Seat the core flange before operating its bolts."
 		if bolts[index] and connected:return "Isolate the rear interface before releasing any captive bolt."
-		if not has_point(spec.aft_point):return "Refit the aft magnetic connector before changing core retention."
+		if not has_point(spec.aft_point) and not _ridden():return "Refit the aft magnetic connector before changing core retention."
 		return ""
 	if action in ["connection","isolation"]:
 		if _record().parent!=spec.owner or not bolts.all(func(value):return value):return "Seat the core and secure all four captive bolts first."
-		if action=="connection" and not has_point(spec.aft_point):return "Keep the aft magnetic connector attached through rear connection."
+		if action=="connection" and not has_point(spec.aft_point) and not _ridden():return "Keep the aft magnetic connector attached through rear connection."
 		return ""
 	if action not in ["advance","return"]:return "Unknown core guide command."
 	if connected or bolts.any(func(value):return value):return "Isolate the core and release its four bolts first."
@@ -226,7 +249,18 @@ func motion_error(from: float,to: float) -> String:
 	var shapes: Array[Dictionary]=[];var body=game.runtime.node(spec.uid)
 	Sweep.collect_shapes(body,body.global_transform.affine_inverse(),shapes);shapes.append_array(transport_shapes())
 	var ignored: Array[RID]=game.leg_layout.blockout.rids_for_groups(["crane_bridge"]);Sweep.collect_rids(body,ignored)
-	return Sweep.sweep(get_world_3d().direct_space_state,[{"shapes":shapes,"margin":0.0001,"error":"Clear the guided core path ({collider})."},{"shapes_at":func(frame: Transform3D,_p: float)->Array:return rig_solids(frame,rig),"margin":.001,"error":"Clear the core rigging path ({collider})."}],maxi(1,ceili(absf(to-from)/.01)),func(p: float)->Transform3D:return load_pose(lerpf(from,to,p)),PhysicsLayers.ALL,ignored,equipment_id).get("error","")
+	var groups: Array=[{"shapes":shapes,"margin":0.0001,"error":"Clear the guided core path ({collider})."},{"shapes_at":func(frame: Transform3D,_p: float)->Array:return rig_solids(frame,rig),"margin":.001,"error":"Clear the core rigging path ({collider})."}]
+	_with_platform(groups,ignored,func(frame: Transform3D,_p: float)->Transform3D:return beam_pose(frame,rig))
+	return Sweep.sweep(get_world_3d().direct_space_state,groups,maxi(1,ceili(absf(to-from)/.01)),func(p: float)->Transform3D:return load_pose(lerpf(from,to,p)),PhysicsLayers.ALL,ignored,equipment_id).get("error","")
+
+## A ridden core carries the crane platform and its rider with the hook: they
+## move with the guide's beam, so they are swept, not obstacles.
+func _with_platform(groups: Array, ignored: Array[RID], beam_at: Callable) -> void:
+	var crane=_crane()
+	if crane==null or crane.ride==null or not crane.ride.visible:return
+	ignored.append_array(crane.ride.platform_rids())
+	var ride=crane.ride
+	groups.append({"shapes_at":func(frame: Transform3D,p: float)->Array:return ride.platform_shapes_at(beam_at.call(frame,p)),"margin":.001,"error":"Clear the crane platform ({collider})."})
 
 func physics(delta: float) -> void:
 	if game.paused:return
@@ -234,7 +268,9 @@ func physics(delta: float) -> void:
 		if not is_equal_approx(rig,rig_goal):
 			var next_rig=move_toward(rig,rig_goal,delta*.5)
 			var ignored: Array[RID]=game.leg_layout.blockout.rids_for_groups(["crane_bridge"]);Sweep.collect_rids(game.runtime.node(spec.uid),ignored)
-			blocked_reason=Sweep.sweep(get_world_3d().direct_space_state,[{"shapes_at":func(frame: Transform3D,p: float)->Array:return rig_solids(frame,lerpf(rig,next_rig,p)),"margin":.001,"error":"Clear the folding core rig ({collider})."}],maxi(1,ceili(absf(next_rig-rig)*30)),func(_p: float)->Transform3D:return load_pose(),PhysicsLayers.ALL,ignored,equipment_id).get("error","")
+			var groups: Array=[{"shapes_at":func(frame: Transform3D,p: float)->Array:return rig_solids(frame,lerpf(rig,next_rig,p)),"margin":.001,"error":"Clear the folding core rig ({collider})."}]
+			_with_platform(groups,ignored,func(frame: Transform3D,p: float)->Transform3D:return beam_pose(frame,lerpf(rig,next_rig,p)))
+			blocked_reason=Sweep.sweep(get_world_3d().direct_space_state,groups,maxi(1,ceili(absf(next_rig-rig)*30)),func(_p: float)->Transform3D:return load_pose(),PhysicsLayers.ALL,ignored,equipment_id).get("error","")
 			if not blocked_reason.is_empty():moving=false;_pose();return
 			rig=next_rig;moving=not is_equal_approx(rig,rig_goal) or not is_equal_approx(travel,goal);_pose();return
 		var next=move_toward(travel,goal,delta*.30)
@@ -289,7 +325,7 @@ func validate_crane(crane: Dictionary, model: AssemblyModel, state: Dictionary={
 	var forward=has_point(spec.front_point,crane);var aft=has_point(spec.aft_point,crane)
 	if not data.active:return ["No guided core operation is active."]
 	if data.travel<spec.capture-.0001 and (not forward or not aft):return ["Uncaptured core needs both magnetic connectors."]
-	if data.travel>=spec.capture-.0001 and not aft and not (is_equal_approx(data.travel,spec.travel) and retained(data)):return ["Core needs aft crane support through retention and connection."]
+	if data.travel>=spec.capture-.0001 and not aft and not (is_equal_approx(data.travel,spec.travel) and (retained(data) or _ridden())):return ["Core needs aft crane support through retention and connection."]
 	if data.travel>spec.capture+.0001 and forward:return ["Forward bridge cannot remain inside the captured guide."]
 	if data.rig>0 and forward:return ["Folded core rig cannot carry the forward bridge on the load."]
 	if data.travel>spec.capture+.0001 and data.rig!=1:return ["Deep core insertion requires the folded aft rig."]
@@ -324,7 +360,7 @@ func validate(data: Variant,candidate: AssemblyModel=null,world: Dictionary={}) 
 			if crane.task==_crane_task() and crane.station=="receiver" and not crane.raised and crane.motion.is_empty():
 				var errors=validate_crane(crane,model,data)
 				if not errors.is_empty():return errors
-			elif not is_equal_approx(data.travel,spec.travel) or not retained(data):return ["Unsecured guide operation lost its crane."]
+			elif not is_equal_approx(data.travel,spec.travel) or not (retained(data) or _ridden()):return ["Unsecured guide operation lost its crane."]
 		if world.has("fixtures") and model.assemblies[spec.uid].parent.is_empty():
 			var parent_pose=Codec.to_pose(world.fixtures[spec.owner])
 			var expected=parent_pose*Transform3D(Basis.IDENTITY,AssemblyRuntime.vec(spec.seat)+Vector3.BACK*(spec.travel-data.travel))

@@ -92,7 +92,7 @@ func call_and_board() -> bool:
 	var deck: Vector3=ride._deck_world()
 	expect(Vector2(deck.x-console.x,deck.z-console.z).length()<3.0,"platform lands beside the console: "+str(deck))
 	rig_clear("at boarding")
-	expect(not crane.menu_options().any(func(option):return option.action=="ride:call"),"console stops offering the call once the platform is here")
+	expect(crane.menu_options().size()==1 and crane.action_error("ride:call")=="The platform is here.","the console's only option, Call platform, says the platform is here")
 	expect(ride.phase=="fly" and deck.distance_to(AssemblyRuntime.vec(ride.route().boarding))<.02,"hook lowers the deck onto its boarding spot: "+str(deck))
 	expect(crane.task=="pelvis" and crane.station=="park","called crane serves the hip route")
 	expect(not ride.platform.has_node("Gate") and not ride.body.has_node("Collision_Gate"),"the platform has no gate: its outboard side is open")
@@ -278,11 +278,12 @@ func release_and_leave() -> void:
 	await frames(2)
 	expect(last.is_empty() and fixture.moving and not fixture.support_secured() and int(Objectives.evaluate(game,"pelvis",page).current)==-1,"the last jaw starting to close completes the hip delivery step: "+last)
 	expect(settle(fixture) and fixture.support_secured(),"the jaws finish closing")
-	expect(crane.next_route()=="foot" and crane.menu_options().any(func(option):return option.action=="pickup"),"console offers the next load")
+	expect(crane.next_route()=="foot" and crane.menu_options().size()==1 and crane.menu_options()[0].action=="ride:call","the console calls the platform for the next load")
+	# Stage setup still drives the console's movement commands from code.
 	var error: String=crane.request("pickup")
-	expect(error.is_empty() and ride.phase=="" and crane.task=="foot","console takes the hook back for the foot: "+error)
+	expect(error.is_empty() and ride.phase=="" and crane.task=="foot","scripted console travel takes the hook back for the foot: "+error)
 	await frames(2)
-	expect(not ride.visible,"platform is put away on console routes")
+	expect(ride.visible and ride.route()==ride.spec.routes.foot,"the platform stays on the hook, set for the foot's ridden route")
 
 var crossed_while_opening := false
 ## Records whether the load enters the leaf band before the leaves stop.

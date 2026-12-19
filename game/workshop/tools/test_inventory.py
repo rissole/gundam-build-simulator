@@ -11,6 +11,7 @@ ROUTINE = (
     'crane_gantry_test',
     'crane_policy_test',
     'crane_ride_test',
+    'crane_ride_routes_test',
     'equipment_motion_test',
     'eye_bearing_access_test',
     'gantry_dressing_test',
@@ -67,6 +68,7 @@ ROUTINE = (
 DIAGNOSTIC = (
     'foot_render_test',  # Cheap isolated fixture; explicitly opt-in, never routine.
     'aim_point_audit_test',  # Expensive: whole stage sequence; run after major changes.
+    'crane_ride_journey_test',  # Expensive: the whole build with every crane trip ridden.
     'arm_cassette_test',
     'arm_delivery_test',
     'arm_preflight_test',

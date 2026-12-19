@@ -21,7 +21,7 @@ player response pending. Newest first; full narratives in the
 - **Manual drawings in shelf colours (2026-12-19):** every drawing shows the step's parts in their own materials under neutral white light with a grey reflection sky; the rest is translucent context. Checked, **awaiting playtest** ([checklist](robot-workshop-playtest-checklist.md#playtester-findings--2026-12-19)).
 - **One manual cue system (2026-12-19):** control cues, part destinations and ghost targets share one glow shader, one amber and one cone + edge arrow marker; any control can declare the action it performs (`performs`), so every control that does a step is cued. Checked, **awaiting playtest** ([checklist](robot-workshop-playtest-checklist.md#crane-hook-ride-hip-slice--2026-12-19)).
 - **Destination marker (2026-12-19):** a constant-size amber cone above the held part's destinations and an off-screen edge arrow, alongside the glow; checked, **awaiting playtest** ([checklist](robot-workshop-playtest-checklist.md#held-part-destination-glow--2026-10-31)).
-- **Crane hook ride, hip slice (2026-12-19):** the hip delivery is ridden on a platform hung beside the hook: call, board, drive relative to the view, snap onto the lifting points, land by holding C in the capture zone. The hip lets the magnets go as it seats (user decision). Spatial study for all 31 routes and a temporary model are in. Checked; **awaiting playtest** ([checklist](robot-workshop-playtest-checklist.md#crane-hook-ride-hip-slice--2026-12-19), [brief](handoff/crane-hook-ride/README.md)). Nothing past the slice until the user says go.
+- **Crane hook ride, every route (2026-12-19):** all 31 crane trips are ridden; the console only calls the platform. Every seat holds its landed load, so the rider releases before fastening. Arms upend over their rig and the shoulder takes the arm on release. The rider drives the core into its dock with held C. The backpack closes on its own hinge drive. The hip slice is **accepted** ("the crane feels good"). The rollout is checked: routine suites, the user-approved `crane_ride_journey_test` (whole build, every trip ridden) and Astra's headless sweeps ([rollout study](crane-hook-ride/rollout-study.md)). **Awaiting playtest** ([checklist](robot-workshop-playtest-checklist.md#crane-hook-ride-every-route--2026-12-19), [brief](handoff/crane-hook-ride/README.md)). Next in the brief: the crane remote (Send).
 - **Receiver and layout cleanup (2026-12-19):** core guide, backpack hinge and shoulders take prerequisites and occupancy as data on the shared `CraneReceiver` and `game.zones`, with no pairwise machine checks. Their guided insertion, hinge/strut and weight-transfer mechanisms stay machine code: the staged receiver's seat → retain → release sequence can't express them without a generic motion/condition framework. The single-task crane copy and top-level `rail` are gone, and the unused `crane.runway` too; checked.
 - **Mobile platform model (2026-12-18)** — player approved the [concepts](mobile-platform/README.md). The [Blender assembly](../../models/mobile-platform/README.md) is in game with rolling wheels, a moving basket and a tubular gate. Cart and surface checks passed. In-game appearance awaits player review.
 - **Too much text (2026-12-18):** player finding; rule in AGENTS.md ("Player-facing text") with a smoke-test guard. World signs, toasts, the name leak, HUD prompts, the step panel footer, refusals and menus are cut. Errors always show text, and a held machine toasts its reason. Manual goals, bodies and notes are shortened. Checked, **awaiting playtest** ([checklist](robot-workshop-playtest-checklist.md#too-much-text--2026-12-18)).
@@ -67,7 +67,7 @@ the manual "Deploy web build" action.
 2. Full playthrough on why the crane and rigs feel "not great"
    ([notes](robot-workshop-playtest-checklist.md#recheck-sweep-passed--2026-10-31)); design goals in
    [final-gantry milestones](robot-workshop-playtest-checklist.md#final-gantry-milestones-and-crane-feel--2026-10-31)
-   (robot puts on its own head, core last, a satisfying crane). Crane direction chosen 2026-12-19: [hook ride brief](handoff/crane-hook-ride/README.md); the hip slice awaits the user's playtest before rollout.
+   (robot puts on its own head, core last, a satisfying crane). Crane direction chosen 2026-12-19: [hook ride brief](handoff/crane-hook-ride/README.md). The hip slice is accepted and every route is now ridden; playtest the rollout, then build the crane remote (Send, brief task 6).
 3. Answer the left leg model's open questions in
    [OPEN_QUESTIONS.md](../../models/leg-lg01/OPEN_QUESTIONS.md) (11 open, 6 working defaults,
    1 partly resolved), then confirm or overturn the defaults. Also decide its
@@ -84,9 +84,11 @@ the manual "Deploy web build" action.
   guarded waiting rather than pushing.
 
 - **Crane hook ride (user, 2026-12-19):** keep the player's own view; no sway, tag
-  lines or one-key automation. Ridden routes are data in `crane.ride`. A seat that
-  holds its load by itself (`seat_holds`, the hip on its bearings) lets the magnets
-  go before retention closes.
+  lines or one-key automation. Every trip is ridden; ridden routes are data in
+  `crane.ride` (side, offset, deck_y, boarding, captures, lamps, optional
+  `hook_above`, `call_via`, `lift_through`, `exit_y`). Every ridden seat holds its
+  landed load (`seat_holds`, default true), so the magnets go before retention
+  closes; this overrides the holder rule below for crane deliveries.
 
 - **Operated machines (user, 2026-10-27/28):** one control operates one mechanism;
   no machine operates another, and nothing enters the gantry unless the player has

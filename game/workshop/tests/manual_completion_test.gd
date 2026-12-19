@@ -108,18 +108,17 @@ func run() -> void:
 	expect(evaluate("pelvis",11).current != -1,"returning the right foot to stock removes its reset evidence")
 	# A released delivery stays complete after crane reuse, but not after undo.
 	fill("left_leg",["shin"]);fill("left_leg",page("left_leg",4).slots)
+	# The rider released the seated shin before bolting it (user, 2026-12-19).
 	crane.task="shin";crane.station="receiver";crane.raised=false
-	expect(evaluate("left_leg",4).current != -1,"retention still needs the crane raised and parked")
-	crane.station="park";crane.raised=true
-	expect(evaluate("left_leg",4).current != -1,"retention and parked crane still require deliberate ankle brace locks")
+	expect(evaluate("left_leg",4).current != -1,"retention still requires deliberate ankle brace locks")
 	for fixture in braces.fixtures:
 		if fixture.id.begins_with("left_leg:ankle:"):fixture.locked=true
-	expect(evaluate("left_leg",4).current == -1,"retained shin and parked empty crane complete release")
+	expect(evaluate("left_leg",4).current == -1,"bolts and both ankle braces complete retention wherever the crane is")
 	crane.task="fork";crane.station="source"
 	var retained=evaluate("left_leg",4)
 	expect(retained.current == -1 and retained.ticked.all(func(tick):return tick),"crane reuse preserves consistent Done ticks")
 	game.model.assemblies.left_leg.slots.shin=""
-	expect(evaluate("left_leg",3).current != -1 and evaluate("left_leg",4).current != -1,"removed load invalidates both delivery and release evidence")
+	expect(evaluate("left_leg",3).current != -1,"removed load invalidates the delivery evidence")
 	# Mixed machine states keep permanent controls mandatory.
 	game.model.assemblies.pelvis.location="support:pelvis_gantry"
 	crane.task="right_foot";crane.station="park"
@@ -143,12 +142,14 @@ func run() -> void:
 	crane.task="core";crane.station="receiver";crane.raised=false
 	crane.POINT_IDS.assign(["core_front","core_aft"])
 	crane.endpoints.a={"state":"attached","point":"core_front"};crane.endpoints.b={"state":"attached","point":"core_aft"}
-	expect(evaluate("chest",2).current==8 and not evaluate("chest",2).fits_complete,"core capture advances to releasing the front connector before mounting")
+	# The ridden crane drives the core into its dock (user, 2026-12-19): the seat
+	# waits for the physical mounting, then the rider releases the magnets.
+	expect(evaluate("chest",2).current==3 and not evaluate("chest",2).fits_complete,"captured core waits for the crane to drive it into its seat")
 	crane.endpoints.a={"state":"stowed","point":""}
-	expect(evaluate("chest",2).current==9,"front connector release advances to guide seating")
 	game.model.assemblies.chest.slots.core="core";guide.travel=2.2
-	expect(evaluate("chest",2).current == -1,"physical core seating completes its delivery")
+	expect(evaluate("chest",2).current==4,"seated core waits for the rider to release the magnets")
 	crane.endpoints.b={"state":"stowed","point":""}
+	expect(evaluate("chest",2).current == -1,"released seated core completes its delivery")
 	front.set_front("upper",0.0)
 	# A whole-robot state fixture exercises every authored chapter after all
 	# shared machines have moved on. No stage journey or rendering is involved.
@@ -188,7 +189,7 @@ func run() -> void:
 	pack.angle=1.0;pack.latches.fill(true);crane.endpoints.a.state="stowed";crane.endpoints.b.state="stowed"
 	crane.station="receiver";crane.raised=true;front.set_front("upper",1.0)
 	crane.task="backpack";pack.covers.fill(false)
-	expect(evaluate("chest",9).current==8,"latched backpack retires crane tension but still requires its covers")
+	expect(evaluate("chest",9).current==3,"latched backpack still requires its covers")
 	pack.covers.fill(true)
 	expect(evaluate("chest",9).current == -1,"closed covers complete the latched backpack")
 	crane.task="head_crown"

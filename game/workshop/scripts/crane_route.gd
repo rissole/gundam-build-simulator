@@ -198,7 +198,15 @@ static func gantry_occupant(crane, front: String) -> String:
 		return ""
 	if front=="upper":
 		return (crane._load_title(crane.task) if crane.attached_count()>0 else "crane cables") if crane.upper_crossing_occupied() else ""
-	if front!="lower" or crane.attached_count()==0 or not is_instance_valid(crane.load_body):
+	if front!="lower":
+		return ""
+	# The rider platform hangs beside the hook and can sit in the lower swing.
+	if crane.get("ride")!=null and crane.ride.visible:
+		var deck: AABB=crane.ride.bounds_at(crane._beam_pose())
+		for band in LOWER_SWING_BANDS:
+			if deck.intersects(band):
+				return "crane platform"
+	if crane.attached_count()==0 or not is_instance_valid(crane.load_body):
 		return ""
 	var envelopes: Array[AABB]=[]
 	var solids: Array[Dictionary]=[]
@@ -229,8 +237,11 @@ static func gantry_occupant(crane, front: String) -> String:
 
 ## Beam over the load's lifting points at its rig clearance; rig adapters may replace it.
 static func default_beam_for_load(crane, frame: Transform3D) -> Transform3D:
-	var points: Array[Vector3]=crane.points
 	var spec: Dictionary=crane.config.spec
+	# Routes without a rig clearance (the leg members) hang the beam a fixed
+	# height over the load datum, as their receiver lift does (beam_at).
+	if not spec.has("rig_clearance"):return Transform3D(Basis.IDENTITY,frame.origin+Vector3.UP*.88)
+	var points: Array[Vector3]=crane.points
 	var center=Vector3.ZERO
 	var top=-INF
 	for point in points:
