@@ -1,8 +1,8 @@
 # Orientation room: onboarding plan
 
-Status: **plan only, 2026-12-19. Nothing built.** The user settled the decisions on
-2026-12-19 ([decisions](#decisions)); the next step is task 1 in the
-[work order](#work-order-and-agents).
+Status: **plan only, 2026-12-19. Nothing built.** The user settled the decisions and picked
+the concepts on 2026-12-19 ([decisions](#decisions)); task 2, the spatial study, is next
+in the [work order](#work-order-and-agents).
 
 ## What the user asked for
 
@@ -235,6 +235,11 @@ Settled by the user on 2026-12-19:
 5. **Existing saves:** no migrations. Saves without orientation state are deleted.
 6. **No way back:** the door locks behind the player.
 7. **Sounds:** Pixabay.
+8. **Concepts** ([images and prompts](orientation-room/concepts/README.md)), picked
+   2026-12-19: room **A, clinical**; drive cog **A, chunky**. Door lock, balcony view,
+   stair, both books and the manual table approved as drawn. The stair image's small
+   hinged door is not the design: the bulkhead in `door-lock.jpg` is. The balcony view's
+   hangar is invented and is mood only.
 
 Still open, for playtesting rather than now: whether players ever walk down the
 stairs without the robot manual. The table is on the only path and the manual cue
