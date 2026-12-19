@@ -125,6 +125,22 @@ the left.
 
 ## Open questions
 
+- **Leg width: approved art vs approved proportions (found 2026-12-20, needs the
+  user).** The proportions table gives a 1.80 m thigh and 1.65 m calf. The approved
+  turnaround, with its horizontal scale fitted to the shoulder, chest and hip
+  widths, draws about 2.18 m thighs and 2.21 m calves. The LG-01 sheet draws
+  about 2.86 m (its horizontal scale is 1.68× its vertical). The first traced thigh
+  follows the proportions, so at true scale it reads slimmer than both sheets. Its
+  comparison renders were stretched to the sheet's scale and hid this; future
+  comparisons must also show true proportions. With hips at X ±1.10, a 2.18 m
+  thigh leaves about 0.1 m between the thighs.
+- **Hip cylinders blocked by inherited internals (thigh silhouette run).** The new
+  armour clears all three hip-cylinder corridors, but LG-01's spar fittings,
+  service block and cable guard obstruct them. Resolve in the spar-and-carriers
+  run (0d). Details: `models/leg-3d02/NOTES.md`.
+- **Rear covers too thin.** The traced LG-220/225 rear covers came out as narrow
+  strips; the armour sheet shows broad covers either side of the spar channel.
+  Fix in thigh detailing.
 - Armor on the leg before or after docking (rig envelope vs build order).
 - Which existing workshop rigs survive the new envelopes unchanged.
 - Triangle budget for the web build once subassemblies merge; measure in the

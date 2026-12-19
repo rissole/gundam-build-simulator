@@ -1,0 +1,352 @@
+{
+  "plates": {
+    "LG-200__001": {
+      "triangles": 948,
+      "bad_edges": 0,
+      "self_contacts": 0,
+      "volume_m3": 0.21507513911553738
+    },
+    "LG-210-L__001": {
+      "triangles": 452,
+      "bad_edges": 0,
+      "self_contacts": 0,
+      "volume_m3": 0.08243831162482049
+    },
+    "LG-215-L__001": {
+      "triangles": 444,
+      "bad_edges": 0,
+      "self_contacts": 0,
+      "volume_m3": 0.08402968213235847
+    },
+    "LG-220-L__001": {
+      "triangles": 284,
+      "bad_edges": 0,
+      "self_contacts": 0,
+      "volume_m3": 0.028502403844930156
+    },
+    "LG-225-L__001": {
+      "triangles": 284,
+      "bad_edges": 0,
+      "self_contacts": 0,
+      "volume_m3": 0.029025571905370362
+    }
+  },
+  "bounds": {
+    "min_m": [
+      -0.9003652334213257,
+      -0.8999999761581421,
+      5.71999979019165
+    ],
+    "max_m": [
+      0.9003652334213257,
+      0.8999999761581421,
+      8.517509460449219
+    ],
+    "span_m": [
+      1.8007304668426514,
+      1.7999999523162842,
+      2.7975096702575684
+    ],
+    "lowest_300_width_m": 1.306656837463379
+  },
+  "pairs_mm": {
+    "LG-200__001 / LG-210-L__001": {
+      "mm": 26.32,
+      "lower_bound": false
+    },
+    "LG-200__001 / LG-215-L__001": {
+      "mm": 23.95,
+      "lower_bound": false
+    },
+    "LG-200__001 / LG-220-L__001": {
+      "mm": 657.42,
+      "lower_bound": true
+    },
+    "LG-200__001 / LG-225-L__001": {
+      "mm": 657.42,
+      "lower_bound": true
+    },
+    "LG-200__001 / LG-340.knee-hydraulic-cylinder.02 Knee hydraulic cylinder": {
+      "mm": 348.81,
+      "lower_bound": true
+    },
+    "LG-200__001 / LG-340.knee-hydraulic-cylinder.01 Knee hydraulic cylinder": {
+      "mm": 348.81,
+      "lower_bound": true
+    },
+    "LG-200__001 / LG-250.leg-service-block-power-data-hydraulic-dry-break.01 Leg service block (power/data/hydraulic dry-break)": {
+      "mm": 42.23,
+      "lower_bound": false
+    },
+    "LG-200__001 / LG-244.hip-cylinder-lug-carrier-inner-rear.01 Hip cylinder lug carrier inner rear": {
+      "mm": 674.54,
+      "lower_bound": false
+    },
+    "LG-200__001 / LG-242.hip-cylinder-lug-carrier-inner-front.01 Hip cylinder lug carrier inner front": {
+      "mm": 260.2,
+      "lower_bound": false
+    },
+    "LG-200__001 / LG-240.hip-cylinder-lug-carrier-outer-front.01 Hip cylinder lug carrier outer front": {
+      "mm": 305.23,
+      "lower_bound": false
+    },
+    "LG-200__001 / LG-230.rear-service-channel-cable-guard.01 Rear service channel cable guard": {
+      "mm": 272.77,
+      "lower_bound": true
+    },
+    "LG-200__001 / LG-120.spar-with-integral-hip-neck-and-ball.01 Spar with integral hip neck and ball": {
+      "mm": 74.2,
+      "lower_bound": false
+    },
+    "LG-200__001 / LG-110.detachable-knee-fork.01 Detachable knee fork": {
+      "mm": 19.56,
+      "lower_bound": false
+    },
+    "LG-210-L__001 / LG-215-L__001": {
+      "mm": 1004.34,
+      "lower_bound": true
+    },
+    "LG-210-L__001 / LG-220-L__001": {
+      "mm": 53.88,
+      "lower_bound": false
+    },
+    "LG-210-L__001 / LG-225-L__001": {
+      "mm": 721.55,
+      "lower_bound": true
+    },
+    "LG-210-L__001 / LG-340.knee-hydraulic-cylinder.02 Knee hydraulic cylinder": {
+      "mm": 804.83,
+      "lower_bound": true
+    },
+    "LG-210-L__001 / LG-340.knee-hydraulic-cylinder.01 Knee hydraulic cylinder": {
+      "mm": 77.52,
+      "lower_bound": false
+    },
+    "LG-210-L__001 / LG-250.leg-service-block-power-data-hydraulic-dry-break.01 Leg service block (power/data/hydraulic dry-break)": {
+      "mm": 668.32,
+      "lower_bound": true
+    },
+    "LG-210-L__001 / LG-244.hip-cylinder-lug-carrier-inner-rear.01 Hip cylinder lug carrier inner rear": {
+      "mm": 289.32,
+      "lower_bound": true
+    },
+    "LG-210-L__001 / LG-242.hip-cylinder-lug-carrier-inner-front.01 Hip cylinder lug carrier inner front": {
+      "mm": 628.66,
+      "lower_bound": true
+    },
+    "LG-210-L__001 / LG-240.hip-cylinder-lug-carrier-outer-front.01 Hip cylinder lug carrier outer front": {
+      "mm": 348.83,
+      "lower_bound": false
+    },
+    "LG-210-L__001 / LG-230.rear-service-channel-cable-guard.01 Rear service channel cable guard": {
+      "mm": 184.73,
+      "lower_bound": false
+    },
+    "LG-210-L__001 / LG-120.spar-with-integral-hip-neck-and-ball.01 Spar with integral hip neck and ball": {
+      "mm": 67.05,
+      "lower_bound": false
+    },
+    "LG-210-L__001 / LG-110.detachable-knee-fork.01 Detachable knee fork": {
+      "mm": 12.59,
+      "lower_bound": false
+    },
+    "LG-215-L__001 / LG-220-L__001": {
+      "mm": 729.25,
+      "lower_bound": true
+    },
+    "LG-215-L__001 / LG-225-L__001": {
+      "mm": 53.88,
+      "lower_bound": false
+    },
+    "LG-215-L__001 / LG-340.knee-hydraulic-cylinder.02 Knee hydraulic cylinder": {
+      "mm": 88.57,
+      "lower_bound": false
+    },
+    "LG-215-L__001 / LG-340.knee-hydraulic-cylinder.01 Knee hydraulic cylinder": {
+      "mm": 812.54,
+      "lower_bound": true
+    },
+    "LG-215-L__001 / LG-250.leg-service-block-power-data-hydraulic-dry-break.01 Leg service block (power/data/hydraulic dry-break)": {
+      "mm": 312.26,
+      "lower_bound": true
+    },
+    "LG-215-L__001 / LG-244.hip-cylinder-lug-carrier-inner-rear.01 Hip cylinder lug carrier inner rear": {
+      "mm": 476.02,
+      "lower_bound": true
+    },
+    "LG-215-L__001 / LG-242.hip-cylinder-lug-carrier-inner-front.01 Hip cylinder lug carrier inner front": {
+      "mm": 208.7,
+      "lower_bound": false
+    },
+    "LG-215-L__001 / LG-240.hip-cylinder-lug-carrier-outer-front.01 Hip cylinder lug carrier outer front": {
+      "mm": 609.58,
+      "lower_bound": true
+    },
+    "LG-215-L__001 / LG-230.rear-service-channel-cable-guard.01 Rear service channel cable guard": {
+      "mm": 190.41,
+      "lower_bound": false
+    },
+    "LG-215-L__001 / LG-120.spar-with-integral-hip-neck-and-ball.01 Spar with integral hip neck and ball": {
+      "mm": 75.89,
+      "lower_bound": false
+    },
+    "LG-215-L__001 / LG-110.detachable-knee-fork.01 Detachable knee fork": {
+      "mm": 16.99,
+      "lower_bound": false
+    },
+    "LG-220-L__001 / LG-225-L__001": {
+      "mm": 446.46,
+      "lower_bound": true
+    },
+    "LG-220-L__001 / LG-340.knee-hydraulic-cylinder.02 Knee hydraulic cylinder": {
+      "mm": 529.74,
+      "lower_bound": true
+    },
+    "LG-220-L__001 / LG-340.knee-hydraulic-cylinder.01 Knee hydraulic cylinder": {
+      "mm": 48.87,
+      "lower_bound": false
+    },
+    "LG-220-L__001 / LG-250.leg-service-block-power-data-hydraulic-dry-break.01 Leg service block (power/data/hydraulic dry-break)": {
+      "mm": 1144.02,
+      "lower_bound": true
+    },
+    "LG-220-L__001 / LG-244.hip-cylinder-lug-carrier-inner-rear.01 Hip cylinder lug carrier inner rear": {
+      "mm": 215.21,
+      "lower_bound": false
+    },
+    "LG-220-L__001 / LG-242.hip-cylinder-lug-carrier-inner-front.01 Hip cylinder lug carrier inner front": {
+      "mm": 559.02,
+      "lower_bound": true
+    },
+    "LG-220-L__001 / LG-240.hip-cylinder-lug-carrier-outer-front.01 Hip cylinder lug carrier outer front": {
+      "mm": 569.02,
+      "lower_bound": true
+    },
+    "LG-220-L__001 / LG-230.rear-service-channel-cable-guard.01 Rear service channel cable guard": {
+      "mm": 185.94,
+      "lower_bound": false
+    },
+    "LG-220-L__001 / LG-120.spar-with-integral-hip-neck-and-ball.01 Spar with integral hip neck and ball": {
+      "mm": 184.02,
+      "lower_bound": true
+    },
+    "LG-220-L__001 / LG-110.detachable-knee-fork.01 Detachable knee fork": {
+      "mm": 244.02,
+      "lower_bound": true
+    },
+    "LG-225-L__001 / LG-340.knee-hydraulic-cylinder.02 Knee hydraulic cylinder": {
+      "mm": 47.08,
+      "lower_bound": false
+    },
+    "LG-225-L__001 / LG-340.knee-hydraulic-cylinder.01 Knee hydraulic cylinder": {
+      "mm": 529.74,
+      "lower_bound": true
+    },
+    "LG-225-L__001 / LG-250.leg-service-block-power-data-hydraulic-dry-break.01 Leg service block (power/data/hydraulic dry-break)": {
+      "mm": 1144.02,
+      "lower_bound": true
+    },
+    "LG-225-L__001 / LG-244.hip-cylinder-lug-carrier-inner-rear.01 Hip cylinder lug carrier inner rear": {
+      "mm": 193.23,
+      "lower_bound": true
+    },
+    "LG-225-L__001 / LG-242.hip-cylinder-lug-carrier-inner-front.01 Hip cylinder lug carrier inner front": {
+      "mm": 559.02,
+      "lower_bound": true
+    },
+    "LG-225-L__001 / LG-240.hip-cylinder-lug-carrier-outer-front.01 Hip cylinder lug carrier outer front": {
+      "mm": 569.02,
+      "lower_bound": true
+    },
+    "LG-225-L__001 / LG-230.rear-service-channel-cable-guard.01 Rear service channel cable guard": {
+      "mm": 185.94,
+      "lower_bound": false
+    },
+    "LG-225-L__001 / LG-120.spar-with-integral-hip-neck-and-ball.01 Spar with integral hip neck and ball": {
+      "mm": 184.02,
+      "lower_bound": true
+    },
+    "LG-225-L__001 / LG-110.detachable-knee-fork.01 Detachable knee fork": {
+      "mm": 244.02,
+      "lower_bound": true
+    }
+  },
+  "hip": {
+    "LG-240": {
+      "spare_mm": 13.06,
+      "nearest": "LG-200__001",
+      "lower": [
+        -0.339,
+        0.339,
+        7.4
+      ],
+      "upper": [
+        -0.78,
+        0,
+        8.6
+      ]
+    },
+    "LG-242": {
+      "spare_mm": 67.41,
+      "nearest": "LG-200__001",
+      "lower": [
+        0.464,
+        0.124,
+        7.4
+      ],
+      "upper": [
+        0.39,
+        0.6755,
+        8.6
+      ]
+    },
+    "LG-244": {
+      "spare_mm": 35.46,
+      "nearest": "LG-225-L__001",
+      "lower": [
+        -0.124,
+        -0.464,
+        7.4
+      ],
+      "upper": [
+        0.39,
+        -0.6755,
+        8.6
+      ]
+    }
+  },
+  "context_axis_hits": {
+    "LG-240 / LG-120.spar-with-integral-hip-neck-and-ball.01 Spar with integral hip neck and ball": {
+      "axis_distance_mm": 0,
+      "axis_point_m": [
+        -0.46666,
+        0.24087,
+        7.74737
+      ]
+    },
+    "LG-242 / LG-250.leg-service-block-power-data-hydraulic-dry-break.01 Leg service block (power/data/hydraulic dry-break)": {
+      "axis_distance_mm": 0,
+      "axis_point_m": [
+        0.41221,
+        0.51,
+        8.23989
+      ]
+    },
+    "LG-242 / LG-120.spar-with-integral-hip-neck-and-ball.01 Spar with integral hip neck and ball": {
+      "axis_distance_mm": 0,
+      "axis_point_m": [
+        0.44448,
+        0.26945,
+        7.71648
+      ]
+    },
+    "LG-244 / LG-230.rear-service-channel-cable-guard.01 Rear service channel cable guard": {
+      "axis_distance_mm": 0,
+      "axis_point_m": [
+        -0.05975,
+        -0.49044,
+        7.55
+      ]
+    }
+  }
+}
