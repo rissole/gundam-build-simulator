@@ -13,6 +13,15 @@ var stages: RefCounted
 var crane: Node
 var ride: Node3D
 var times: Dictionary = {}
+## Set RIDE_SHOTS to a folder in a windowed run to save the rider's view at the
+## pickup, the landing and the seat of every trip (a requested visual review).
+var shots: String = OS.get_environment("RIDE_SHOTS")
+
+func shot(task: String, moment: String, target: Vector3) -> void:
+	if shots.is_empty():return
+	PlayerDriver.new(game).look(target)
+	for i in 4:await RenderingServer.frame_post_draw
+	game.get_viewport().get_texture().get_image().save_png(shots.path_join("%02d-%s-%s.png"%[times.size()+1,task,moment]))
 
 func _initialize() -> void:call_deferred("run")
 
@@ -88,6 +97,7 @@ func trip(task: String) -> String:
 	await board()
 	if not ride.controls_ui.is_open:ride.controls_ui.open()
 	if not ride.in_pickup_zone():return "hook placed outside the pickup zone"
+	await shot(task,"1-pickup",crane.load_pose().origin)
 	if not await hold(KEY_C,func():return crane.attached_count()==crane.required_ends and ride.phase=="",600):return "pickup snap: "+ride.blocked_reason
 	if not await hold(KEY_SPACE,func():return ride.phase=="fly" and ride.carrying(),1500):return "lift: "+ride.blocked_reason+" "+crane.blocked_reason
 	# Placed at the landing capture point.
@@ -95,7 +105,9 @@ func trip(task: String) -> String:
 	await board()
 	if not ride.controls_ui.is_open:ride.controls_ui.open()
 	if not ride.in_landing_zone():return "load placed outside the landing zone"
+	await shot(task,"2-landing",crane.route.back().origin)
 	if not await hold(KEY_C,func():return crane._installed() and crane.motion.is_empty() and ride.phase=="",2400):return "landing: "+ride.blocked_reason+" "+crane.blocked_reason
+	await shot(task,"3-seated",crane.load_pose().origin)
 	error=ride.release_error()
 	if not error.is_empty():return "release refused: "+error
 	error=ride.request("magnets")

@@ -225,7 +225,14 @@ Evidence, by kind:
   every call, pickup, lift, authored carry, landing, release and exit. It found
   both lamps and the seat gap visible at every seat. Rails and grating cross the
   view during some descents (`chest_store`, `cassette`).
-- **Not done:** rendered look, flying the carries by hand, player feel.
+- **Inspected (rendered, 2026-12-19, user-requested):** a windowed `crane_ride_journey_test`
+  run with `RIDE_SHOTS` saved the rider's view at the pickup, landing and seat of
+  all 31 trips. No platform, rail or hanger cuts through a rig or the robot in any
+  of them. Lamps show green at every seat. At the landing capture point the
+  ghost platform fills much of the view, and on the low leg and floor landings the
+  seat is seen straight down through the grating. Low frame rates (about 13–30 FPS)
+  showed high over the hangar.
+- **Not done:** flying the carries by hand, player feel.
 
 Check in play:
 - [ ] Do 31 rides feel like a chore before the remote (Send) exists?
