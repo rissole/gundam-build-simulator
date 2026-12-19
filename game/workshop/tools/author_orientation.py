@@ -28,7 +28,11 @@ SOURCES = ASSETS / "orientation-cog-sources.json"
 LAYOUT = ASSETS / "workshop-layout.json"
 
 PARTS = {
-    "or-100": dict(family="OR-100", variant="orientation", title="OR-100 · Cog hub", short_title="Cog hub", carry_class="hand"),
+    # Flange, body and key: a single bounding box would bury the ring's face.
+    "or-100": dict(family="OR-100", variant="orientation", title="OR-100 · Cog hub", short_title="Cog hub", carry_class="hand",
+                   collision_shapes=[dict(type="cylinder", radius=0.119, height=0.014, position=[0.007, 0, 0], rotation_degrees=[0, 0, 90]),
+                                     dict(type="cylinder", radius=0.072, height=0.176, position=[0.102, 0, 0], rotation_degrees=[0, 0, 90]),
+                                     dict(type="box", size=[0.124, 0.016, 0.024], position=[0.077, 0.075, 0])]),
     "or-110": dict(family="OR-110", variant="orientation", title="OR-110 · Gear ring", short_title="Gear ring", carry_class="hand"),
     "or-120": dict(family="OR-120", variant="orientation", title="OR-120 · Power cell", short_title="Power cell", carry_class="pocket"),
     "h-12025": dict(family="H-12025", variant="standard", title="H-12025 · M12 × 25 screw", short_title="M12 × 25 screw", carry_class="pocket"),
@@ -50,9 +54,14 @@ def content(sources: dict, layout: dict) -> dict:
         assert source in sources, f"{SOURCES.name} lacks {source}"
     room = layout["workshop"]["orientation"]
     slots = {"base": dict(accepts="or-100", requires=[], pose_source="OR-100__001"),
-             "OR-110__001": dict(accepts="or-110", requires=["base"], pose_source="OR-110__001", label="Gear ring")}
+             # Aim at the ring's front face, above the key: its centre is inside the hub.
+             "OR-110__001": dict(accepts="or-110", requires=["base"], pose_source="OR-110__001",
+                                 target_offset=[0.05, 0.11, 0], label="Gear ring")}
     for uid, (_, _, source, _) in zip(BOLTS, ITEMS[3:]):
-        slots[uid] = dict(accepts="h-12025", requires=["OR-110__001"], pose_source=source, label="M12 × 25 screw")
+        # Seen through the ring from the front the seats are 57 mm deep; reach them
+        # from the back, where they are 9 mm deep, by turning the stand.
+        slots[uid] = dict(accepts="h-12025", requires=["OR-110__001"], pose_source=source,
+                          sight_depth=0.04, label="M12 × 25 screw")
     slots["OR-120__001"] = dict(accepts="or-120", requires=["base"], pose_source="OR-120__001", label="Power cell")
     fitted = ["OR-110__001", *BOLTS, "OR-120__001"]
     cog = dict(title="Drive cog", root_slot="base", frame_source=FRAME, work_locations=["station"],

@@ -124,6 +124,51 @@
    "title": "OR-100 · Cog hub",
    "short_title": "Cog hub",
    "carry_class": "hand",
+   "collision_shapes": [
+    {
+     "type": "cylinder",
+     "radius": 0.119,
+     "height": 0.014,
+     "position": [
+      0.007,
+      0,
+      0
+     ],
+     "rotation_degrees": [
+      0,
+      0,
+      90
+     ]
+    },
+    {
+     "type": "cylinder",
+     "radius": 0.072,
+     "height": 0.176,
+     "position": [
+      0.102,
+      0,
+      0
+     ],
+     "rotation_degrees": [
+      0,
+      0,
+      90
+     ]
+    },
+    {
+     "type": "box",
+     "size": [
+      0.124,
+      0.016,
+      0.024
+     ],
+     "position": [
+      0.077,
+      0.075,
+      0
+     ]
+    }
+   ],
    "catalogue_image": "res://assets/part-images/or-100.svg"
   },
   "or-110": {
@@ -180,6 +225,11 @@
       "base"
      ],
      "pose_source": "OR-110__001",
+     "target_offset": [
+      0.05,
+      0.11,
+      0
+     ],
      "label": "Gear ring"
     },
     "H-12025__001": {
@@ -188,6 +238,7 @@
       "OR-110__001"
      ],
      "pose_source": "H-12030__OR1",
+     "sight_depth": 0.04,
      "label": "M12 × 25 screw"
     },
     "H-12025__002": {
@@ -196,6 +247,7 @@
       "OR-110__001"
      ],
      "pose_source": "H-12030__OR2",
+     "sight_depth": 0.04,
      "label": "M12 × 25 screw"
     },
     "OR-120__001": {

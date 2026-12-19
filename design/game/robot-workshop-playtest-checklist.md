@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Orientation room — 2026-12-19](#orientation-room--2026-12-19): 9 open
+- [Orientation room — 2026-12-19](#orientation-room--2026-12-19): 15 open
 - [Crane hook ride: hip slice — 2026-12-19](#crane-hook-ride-hip-slice--2026-12-19): 13 open
 - [Playtester findings — 2026-12-19](#playtester-findings--2026-12-19): 4 open
 - [Too much text — 2026-12-18](#too-much-text--2026-12-18): 3 open
@@ -66,6 +66,23 @@ Mecha Robot"**. Don't cut or reword it without asking.
   one drawer per part number and the room is sealed once its door locks, so the room
   cannot share the hangar's H-12030 drawer. Keep, or allow one part in two drawers?
 - [ ] Sound: none yet (task 6 of the plan).
+
+Scripted playthrough (`orientation_playthrough_test`, diagnostic; real input only; not a
+human playtest). All 18 beats reach the hangar floor. Open questions it raised:
+
+- [ ] After taking the orientation manual nothing is cued: the hub lies on the bench and
+  must go on a stand first, but the first objective is "Fit OR-110 · Gear ring" and the
+  goal only says "Build the cog at the workbench." The heel-pad step names the stand
+  ("Hang FA-302 … on a workbench stand"); the cog step could too.
+- [ ] Aiming at a control from just over 2.35 m says "Out of reach. Move closer to the
+  connection (maximum 2.35 m)." — "connection" for a book, and longer than one reason.
+- [ ] Milestone toasts: "OR-100 · Drive cog prepared." and "OR-100 · Drive cog
+  installation COMPLETE" appear when the cog is seated, before the pin and lever.
+- [ ] From the lock, the robot manual's glow and cone show through the wall onto the lock
+  housing while the door rises, as if part of the lock.
+- [ ] The room's stands are lettered E and F, so a new player's first stand is "Stand E".
+- [ ] Clicking a screw seat from the front refuses with the generic "Connection is
+  obstructed. Approach its exposed side."; only the panel note says to turn the stand.
 
 ## Crane hook ride: hip slice — 2026-12-19
 

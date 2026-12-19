@@ -235,11 +235,10 @@ func _open_save() -> String:
 	if save.enabled():
 		get_tree().set_auto_accept_quit(false)
 	restored_save = not staging and save.load_saved()
-	if restored_save:
-		# Restored milestones are not new: no toast or chime on load.
-		for id in builds:
-			prepared_flags[id] = build_prepared(id)
-			completed_flags[id] = build_complete(id)
+	# Restored and supplied milestones are not new: no toast or chime at startup.
+	for id in builds:
+		prepared_flags[id] = build_prepared(id)
+		completed_flags[id] = build_complete(id)
 	return flag
 
 func _place_player_and_stock() -> void:

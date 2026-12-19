@@ -64,10 +64,13 @@ func run() -> void:
 	# The cog's axis (build frame -Y) runs from its back face to the cell.
 	expect((-game.bodies.drive_cog.global_basis.y).dot(Vector3.BACK)>.999,"on the stand the cell faces the player and the screw face the wall: turn the stand to reach it")
 	# The ring first; then the screw seats face the wall until the stand turns.
-	expect(game.automation.fill("drive_cog",1)==1 and not game.model.assemblies.drive_cog.slots["OR-110__001"].is_empty(),"the gear ring fits first")
 	await frames(2)
 	var eye=Vector3(-21.65,spec.annex.floor+1.6,2.3)
 	var seen=func(sid):return game.targeting.can_see(game.components.slot_point("drive_cog",sid),game.components.receiving_bodies("drive_cog",sid),game.components.service_access("drive_cog",sid),game.components.sight_depth("drive_cog",sid),eye)
+	# The ring's centre is inside the hub; its aim point is on its exposed face.
+	expect(seen.call("OR-110__001"),"from the aisle the ring seat is in view")
+	expect(game.automation.fill("drive_cog",1)==1 and not game.model.assemblies.drive_cog.slots["OR-110__001"].is_empty(),"the gear ring fits first")
+	await frames(2)
 	expect(seen.call("OR-120__001") and not seen.call("H-12025__001") and not seen.call("H-12025__002"),"from the aisle the cell bore faces the player and the screw seats face the wall: "+str([seen.call("OR-120__001"),seen.call("H-12025__001"),seen.call("H-12025__002")]))
 	var stands=game.equipment.get_equipment("work_stands")
 	stands.drag("turn:prep5",Vector2(PI/stands.SENSITIVITY,0))
