@@ -1,8 +1,8 @@
 # Orientation room: onboarding plan
 
 Status: **plan only, 2026-12-19. Nothing built.** The user settled the decisions and picked
-the concepts on 2026-12-19 ([decisions](#decisions)); task 2, the spatial study, is next
-in the [work order](#work-order-and-agents).
+the concepts on 2026-12-19 ([decisions](#decisions)); the [spatial study](orientation-room/spatial-study.md)
+(task 2) is done and awaits the user's approval before modelling.
 
 ## What the user asked for
 
