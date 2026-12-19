@@ -49,8 +49,10 @@ for obj in objects:
     mesh.materials.append(mat)
     copy = bpy.data.objects.new(obj.name, mesh)
     scene.collection.objects.link(copy)
-    mesh.transform(evaluated.matrix_world)
-    bounds.extend(evaluated.matrix_world @ Vector(p) for p in evaluated.bound_box)
+    pose = evaluated.matrix_world.copy()
+    pose.translation.x += job.get("offset_x_m", 0.0)
+    mesh.transform(pose)
+    bounds.extend(pose @ Vector(p) for p in evaluated.bound_box)
 
 bpy.context.window.scene = scene
 r = scene.render

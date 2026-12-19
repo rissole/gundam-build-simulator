@@ -64,9 +64,9 @@ def envelopes(key, z):
     if key.startswith("foot"):
         return values
     if 1.65 <= z <= 4.6:
-        values["calf"] = 2240 if side else 1650
+        values["calf"] = 2400 if side else 2000
     if 5.75 <= z <= 8.23:
-        values["thigh"] = 1800
+        values["thigh"] = 2000 if side else 2150
     if key.startswith("robot"):
         for name, lo, hi, width, depth in [
             ("fixed_hip", 8.7, 10.25, 3600, 1800),
@@ -127,10 +127,14 @@ def overlay(key, pad, sheet, model, roi, excluded, path):
     result = Image.fromarray(rgb.astype("uint8"))
     result.save(path / f"{key}_overlay.png")
     visible = np.where(roi.any(axis=1))[0]
-    return result.crop((0, max(0, visible.min() - 5), w, min(h, visible.max() + 6)))
+    columns = np.where(roi.any(axis=0))[0]
+    return result.crop((
+        max(0, columns.min() - 5), max(0, visible.min() - 5),
+        min(w, columns.max() + 6), min(h, visible.max() + 6),
+    ))
 
 
-def compare(key, folder, pad, z, path):
+def compare(key, folder, pad, z, path, left_leg=False):
     view = VIEWS[key]
     sx, sy = view["px_per_m"]
     sheet = np.pad(np.asarray(Image.open(ROOT / "masks" / f"{key}.png"), bool), pad)
@@ -149,6 +153,12 @@ def compare(key, folder, pad, z, path):
     roi = np.ones_like(sheet)
     if z:
         roi &= ((rows >= z[0]) & (rows < z[1]))[:, None]
+    if left_leg and key != "robot_side":
+        # Fixed half of the leg region. Exclude the opposite leg and
+        # outlying fists without cutting new edges into either silhouette.
+        u = (np.arange(width) + 0.5 + left - pad - view["centre_x_px"]) / sx
+        x = -u if key == "robot_front" else u
+        roi &= ((x >= -2.8) & (x <= 0))[None, :]
     if not roi.any():
         raise ValueError(f"{key} range outside raster")
     excluded = np.zeros_like(sheet)
@@ -169,6 +179,8 @@ def compare(key, folder, pad, z, path):
         first, second, scale = sheet.T, model.T, sy
     else:
         axis, first, second, scale = rows, sheet, model, sx
+    if left_leg:
+        first, second = first & roi, second & roi
     occupied = axis[(first | second).any(axis=1)]
     limits = z or [
         float(np.floor(occupied.min() * 4) / 4),
@@ -251,6 +263,8 @@ def main():
     p.add_argument("--glob", default="*")
     p.add_argument("--exclude-glob", action="append", default=[])
     p.add_argument("--z", nargs=2, type=float, metavar=("LOW", "HIGH"))
+    p.add_argument("--left-leg", action="store_true",
+                   help="Place leg-local meshes at robot X -1.10 and score the left leg region")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--blender", default="/opt/homebrew/bin/blender")
     args = p.parse_args()
@@ -258,6 +272,8 @@ def main():
         p.error("Z interval must increase and requires elevation views")
     if args.blend and len({key.startswith("robot") for key in args.views}) > 1:
         p.error("Choose either robot or leg-local coordinates")
+    if args.left_leg and (not args.blend or not all(k.startswith("robot_") for k in args.views)):
+        p.error("--left-leg requires a leg scene and turnaround views")
     if args.blend and not args.blend.is_file():
         p.error("Missing .blend")
     out = args.out
@@ -268,6 +284,7 @@ def main():
         "collection": args.collection,
         "glob": args.glob,
         "exclude": args.exclude_glob,
+        "offset_x_m": -1.10 if args.left_leg else 0.0,
     }
     with tempfile.TemporaryDirectory(dir=WORK) as tmp:
         folder = Path(tmp)
@@ -298,9 +315,12 @@ def main():
             "z_m": args.z,
             "views": {},
         }
+        if args.left_leg:
+            report["offset_x_m"] = job["offset_x_m"]
+            report["front_back_roi_x_m"] = [-2.8, 0.0]
         images = {}
         for key in args.views:
-            entry, img = compare(key, folder if args.blend else None, info["padding"][key], args.z, out)
+            entry, img = compare(key, folder if args.blend else None, info["padding"][key], args.z, out, args.left_leg)
             report["views"][key] = entry
             images[key] = img
             print(key, entry["roi"])

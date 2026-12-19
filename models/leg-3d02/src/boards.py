@@ -1,4 +1,4 @@
-"""Pair fresh Cycles captures with unchanged LG-01 sheet crops."""
+"""Pair fresh Cycles captures with both sheets as drawn, matching vertical scale."""
 
 import json
 from pathlib import Path
@@ -6,10 +6,9 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 root = Path(__file__).resolve().parents[1]
-out = root / "output/silhouette"
+out = root / "output/silhouette-r2"
 ref = root.parent / "reference"
 views = json.loads((ref / "views.json").read_text())["views"]
-score = json.loads((out / "round-1/report.json").read_text())["views"]
 navy, blue, pale = "#14263A", "#25577B", "#D4E5ED"
 fonts = Path("/System/Library/Fonts/Supplemental")
 
@@ -22,7 +21,7 @@ def label(im, x, y, s, sz, colour=navy, bold=False, anchor="lm"):
 
 
 def capture(name):
-    image = Image.open(root / "work" / f"{name}.png").convert("RGBA")
+    image = Image.open(root / "work/r2" / f"{name}.png").convert("RGBA")
     canvas = Image.new("RGB", image.size, "#F4F6F7")
     canvas.paste(image, mask=image.getchannel("A"))
     return canvas
@@ -36,30 +35,45 @@ def board(w, h, title, sub):
     return page
 
 
+def sheet_crop(key):
+    v = views[key]
+    sx, sy = v["px_per_m"]
+    cx = v["centre_x_px"] - v["crop_px"][0]
+    if key == "robot_front":
+        cx += 1.10 * sx
+    if key == "robot_back":
+        cx -= 1.10 * sx
+    # Show the same Z interval as the square-pixel camera. Preserve
+    # the drawing's horizontal distortion, with no fitting to the mesh.
+    cy = v["zero_row_px"] - v["crop_px"][1] - 7.60 * sy
+    source = Image.open(ref / "masks" / f"{key}_trace.png")
+    step = sy / 288
+    return source.transform(
+        (948, 1296),
+        Image.Transform.AFFINE,
+        (step, 0, cx - 474 * step, 0, step, cy - 648 * step),
+        resample=Image.Resampling.BICUBIC,
+        fillcolor="white",
+    )
+
+
 assembled = []
 for name in ["front", "side", "back"]:
-    key = "leg_" + name
-    data = views[key]
-    cx = data["centre_x_px"] - data["crop_px"][0]
-    crop = Image.open(ref / "masks" / f"{key}_trace.png").crop(
-        (cx - 130, 12, cx + 130, 368)
-    )
     model = capture(name)
-    assert abs(model.width - 780) <= 1 and abs(model.height - 1068) <= 1
-    m = score[key]["roi"]
-    p95 = max(m[k]["p95"] for k in ("sheet_to_model_mm", "model_to_sheet_mm"))
+    assert model.size == (864, 1296)
     page = board(
-        1600,
-        1272,
+        2880,
+        1500,
         "Left thigh    /    " + name.capitalize(),
-        f"Z 5.90–9.30 m     ·     IoU {m['iou']:.3f}     ·     p95 {p95:.0f} mm",
+        "LG-01-3D-02    ·    Revision 2     /     Z 5.35–9.85 m",
     )
     for x, img, caption in [
-        (12, crop, "LG-01     /     Assembled concept"),
-        (808, model, "LG-01-3D-02     /     Silhouette"),
+        (490, sheet_crop("leg_" + name), "LG-01    /    As drawn"),
+        (1440, model, "Model    /    True proportions"),
+        (2390, sheet_crop("robot_" + name), "Turnaround    /    Left leg"),
     ]:
-        label(page, x + 22, 150, caption, 29, blue, True)
-        page.paste(img.resize((780, 1068), Image.Resampling.LANCZOS), (x, 192))
+        label(page, x, 150, caption, 34, blue, True, anchor="mm")
+        page.paste(img, (x - img.width // 2, 192))
     page.save(out / f"{name}.png")
     assembled.append(page)
 
@@ -76,19 +90,19 @@ page = board(
 page.paste(sheet.resize((1960, 631), Image.Resampling.LANCZOS), (20, 206))
 page.paste(exploded.resize((2000, 800), Image.Resampling.LANCZOS), (2010, 118))
 for centre, part in [
-    (4.26, "LG-200"),
-    (2.13, "LG-210-L"),
+    (4.64, "LG-200"),
+    (2.32, "LG-210-L"),
     (0.58, "Context"),
-    (-1.14, "LG-215-L"),
-    (-3.17, "LG-220-L"),
-    (-4.65, "LG-225-L"),
+    (-1.21, "LG-215-L"),
+    (-3.33, "LG-220-L"),
+    (-5.04, "LG-225-L"),
 ]:
-    x = 3010 - centre * 2000 / 11.5
+    x = 3010 - centre * 2000 / 12.5
     label(page, x, 966, part, 27, blue, True, anchor="mm")
 label(page, 36, 966, "LG-01     /     Exploded concept", 28, blue, True)
 page.save(out / "exploded.png")
-contact = Image.new("RGB", (2400, 1280), "white")
+contact = Image.new("RGB", (2880, 1260), "white")
 for i, img in enumerate(assembled):
-    contact.paste(img.resize((800, 636), Image.Resampling.LANCZOS), (i * 800, 0))
-contact.paste(page.resize((2400, 615), Image.Resampling.LANCZOS), (0, 657))
+    contact.paste(img.resize((960, 500), Image.Resampling.LANCZOS), (i * 960, 0))
+contact.paste(page.resize((2880, 738), Image.Resampling.LANCZOS), (0, 518))
 contact.save(out / "comparison.jpg", quality=95, subsampling=0)

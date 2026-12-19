@@ -1,4 +1,4 @@
-"""Temporary calibrated render rig and exploded plate study. Never save these transforms."""
+"""Temporary square-pixel render rig and exploded plate study. Never save these transforms."""
 
 import math
 import sys
@@ -9,8 +9,9 @@ from mathutils import Matrix, Vector
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root.parent / "reference/src"))
-from trace_setup import VIEWS, activate
+from trace_setup import VIEWS, axis
 
+(root / "work/r2").mkdir(parents=True, exist_ok=True)
 scene = bpy.context.scene
 r = scene.render
 r.engine = "CYCLES"
@@ -50,35 +51,45 @@ def light_rig(turn):
 
 
 def render(name):
-    r.filepath = str(root / "work" / f"{name}.png")
+    r.filepath = str(root / "work/r2" / f"{name}.png")
     bpy.ops.render.render(write_still=True)
 
 
-for name, angle in [("front", 0), ("side", -90), ("back", 180)]:
-    key = "leg_" + name
-    cam = bpy.data.objects["Ortho " + key]
-    activate(scene, cam)
-    r.resolution_percentage = 300
-    r.use_border = r.use_crop_to_border = True
-    w, h = cam["resolution"]
-    cx = VIEWS[key]["centre_x_px"] - VIEWS[key]["crop_px"][0]
-    r.border_min_x = (cx - 130) / w
-    r.border_max_x = (cx + 130) / w
-    r.border_min_y = 1 - 368 / h
-    r.border_max_y = 1 - 12 / h
-    light_rig(Matrix.Rotation(math.radians(angle), 3, "Z"))
-    render(name)
-
-# Arrange the five removed pieces around the spar, clocked toward the
-# viewer so the two handed flanks and both returns can be compared.
+# A single true-scale model column serves both sheets. Move to robot
+# coordinates for the turnaround, using a camera centred on the left hip.
+origin = Vector((-1.10, 0, 0))
+objects = list(bpy.data.collections["thigh_armour"].objects) + list(
+    bpy.data.collections["context"].objects
+)
+for ob in objects:
+    assert not ob.parent
+    ob.location += origin
 r.use_border = r.use_crop_to_border = False
 r.pixel_aspect_x = r.pixel_aspect_y = 1
 r.resolution_percentage = 100
-r.resolution_x, r.resolution_y = 2760, 1104
+r.resolution_x, r.resolution_y = 864, 1296
 cam = bpy.data.objects.new("Study", bpy.data.cameras.new("Study"))
 scene.collection.objects.link(cam)
+scene.camera = cam
 cam.data.type = "ORTHO"
-cam.data.ortho_scale = 11.5
+cam.data.sensor_fit = "VERTICAL"
+cam.data.ortho_scale = 4.5
+for name, angle in [("front", 0), ("side", -90), ("back", 180)]:
+    right, up, look = map(axis, VIEWS["robot_" + name]["right_up_look"])
+    cam.location = origin + up * 7.60 - look * 24
+    cam.rotation_euler = Matrix((right, up, -look)).transposed().to_euler()
+    light_rig(Matrix.Rotation(math.radians(angle), 3, "Z"))
+    for ob, _ in lights:
+        ob.location += origin
+    render(name)
+for ob in objects:
+    ob.location -= origin
+
+# Arrange the five removed pieces around the spar, clocked toward the
+# viewer so the two handed flanks and both returns can be compared.
+r.resolution_x, r.resolution_y = 3000, 1200
+cam.data.sensor_fit = "HORIZONTAL"
+cam.data.ortho_scale = 12.5
 cam.location = (0, 24, 10.45)
 cam.rotation_euler = (
     (Vector((0, 0, 7.46)) - cam.location).to_track_quat("-Z", "Y").to_euler()
@@ -94,11 +105,11 @@ for ob in bpy.data.collections["context"].objects:
     ob.location.x += 0.58
 for ob in bpy.data.collections["thigh_armour"].objects:
     centre, turn = {
-        "LG-200": (4.26, -37),
-        "LG-210-L": (2.13, -105),
-        "LG-215-L": (-1.14, 108),
-        "LG-220-L": (-3.17, -164),
-        "LG-225-L": (-4.65, -164),
+        "LG-200": (4.64, -32),
+        "LG-210-L": (2.32, -105),
+        "LG-215-L": (-1.21, 108),
+        "LG-220-L": (-3.33, -166),
+        "LG-225-L": (-5.04, -166),
     }[ob["part_id"]]
     ob.rotation_euler.z = math.radians(turn)
     bpy.context.view_layer.update()

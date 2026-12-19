@@ -7,19 +7,19 @@
   ],
   "iou": {
     "leg_side": {
-      "original": 0.631216,
-      "wider": 0.631216,
+      "original": 0.615087,
+      "wider": 0.615087,
       "delta": 0.0
     },
     "leg_front": {
-      "original": 0.782441,
-      "wider": 0.756273,
-      "delta": -0.026168
+      "original": 0.731336,
+      "wider": 0.778503,
+      "delta": 0.047167
     },
     "leg_back": {
-      "original": 0.802252,
-      "wider": 0.768722,
-      "delta": -0.03353
+      "original": 0.728704,
+      "wider": 0.784973,
+      "delta": 0.056269
     }
   }
 }

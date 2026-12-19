@@ -2,6 +2,89 @@
 
 Look demo 0c, stage 1 · 2026-12-20 · Blender 5.2.3, background only
 
+## Revision 2 · Wider thigh and rear covers · 2026-12-20
+
+[Editable scene](leg-3d02.blend) · [True-proportion board](output/silhouette-r2/comparison.jpg) · [LG-01 outlines](output/silhouette-r2/round-1/leg/summary.jpg) · [Turnaround outlines](output/silhouette-r2/round-1/robot/summary.jpg) · [Neutral fit](output/silhouette-r2/fit.json) · [Hashes](output/silhouette-r2/SHA256SUMS)
+
+### Geometry
+
+The five shells reach **2.1495 m wide × 2.0000 m deep**. The lowest 300 mm span 1.5616 m. Leg-local X runs from −1.1501 to +0.9994 m. At robot X −1.10, the inner face stays 100.65 mm from centre, leaving **201.30 mm** between mirrored thighs in neutral. The outer face reaches robot X −2.2501 m.
+
+[Trace](src/trace.py) updated the packed references' transforms and the three cameras to the [new calibration](../reference/README.md). The projection check passed for each crop. Each plate retains its two traced outlines and their exact extruded intersection as a mesh with a fake user. [Fold](src/fold.py) took sections through these solids and edited the five existing skins. The part names, properties, transforms, wall and edge modifiers remain in place. The nine evaluated context meshes and joint datums match the prior scene, including the inherited LG-110 transport-pad mask. No surface detail was added.
+
+The [back view](output/silhouette-r2/back.png) and [exploded comparison](output/silhouette-r2/exploded.png) show the new split. At Z7.68 the outer LG-220-L and inner LG-225-L cover **594 and 541 mm** across X on the control mesh, including corner folds. Their broad rear facets measure 496 and 443 mm. They flank a 481 mm service opening. The cheeks turn only around the corners, with recessed tongues behind the covers. The lower edges draw away from both drive lines. The cover tips narrow to 334 and 255 mm at Z6.06.
+
+These are the extents of the five evaluated shells within each slab, including triangle cuts at both ends. The thin first and last slabs capture the tips. The outline reports separately measure projected row widths with context.
+
+| Z band (m) | Width (m) | Depth (m) |
+| --- | ---: | ---: |
+| 5.720–5.750 | 1.4527 | 0.3410 |
+| 5.750–6.000 | 1.5537 | 1.0231 |
+| 6.000–6.250 | 1.6638 | 1.6152 |
+| 6.250–6.500 | 1.7703 | 1.6897 |
+| 6.500–6.750 | 1.8581 | 1.7588 |
+| 6.750–7.000 | 1.9364 | 1.8236 |
+| 7.000–7.250 | 2.0147 | 1.8885 |
+| 7.250–7.500 | 2.0931 | 1.9533 |
+| 7.500–7.750 | 2.1495 | 2.0000 |
+| 7.750–8.000 | 2.1283 | 1.9812 |
+| 8.000–8.250 | 2.0528 | 1.9139 |
+| 8.250–8.500 | 1.8734 | 1.8131 |
+| 8.500–8.518 | 1.4046 | 1.5949 |
+
+### Neutral fit
+
+[Fit checks](src/fit.py) found five closed, consistently wound shells with positive volumes and no detected self-intersections, plate crossings or contact with the retained structure. The minimum plate gap is 30.39 mm between LG-215-L and LG-225-L. The nearest non-drive structure is LG-250, 65.20 mm behind LG-200. The fork clears by 81.42 mm. Minimum LG-340 clearances are **93.76 mm outer and 15.89 mm inner**, both at the side plates. The rear covers clear those drives by 99.96 and 97.79 mm.
+
+The armour clears all three finite R80 mm hip corridors from Z7.40 to Z8.60. The inherited internals still obstruct all three axes. Keep these conflicts for the spar and carriers run.
+
+| Carrier | Spare outside R80 | Nearest plate | Inherited axis obstructions |
+| --- | ---: | --- | --- |
+| LG-240 | 50.91 mm | LG-210-L | LG-120 spar fittings |
+| LG-242 | 102.02 mm | LG-200 | LG-120 spar fittings and LG-250 service block |
+| LG-244 | 23.80 mm | LG-225-L | LG-230 cable guard |
+
+The [fit report](output/silhouette-r2/fit.json) records eye coordinates and intersection points. Joint travel, guard and socket motion, installation access and the omitted hardware remain unverified.
+
+### Outline round 1 and visual inspection
+
+[LG-01 report](output/silhouette-r2/round-1/leg/report.json) · [Turnaround report](output/silhouette-r2/round-1/robot/report.json) · [Recalibrated LG-01 baseline](../reference/baseline/thigh/report.json)
+
+Both checks use all 14 meshes over Z5.90–9.30 m. The turnaround uses the left leg at robot X −1.10 m. Front and back use a fixed X −2.80…0 m window to exclude the other leg and outlying fists. Side includes the full depth. Overlapping guards, hands and missing neighbours inside the window still count. The table gives the worse of the two directional p95 distances.
+
+| View | IoU | p95 (mm) | LG-01 baseline IoU / p95 (mm) |
+| --- | ---: | ---: | ---: |
+| [leg_front](output/silhouette-r2/round-1/leg/leg_front_overlay.png) | 0.886831 | 347.24 | 0.807510 / 445.56 |
+| [leg_side](output/silhouette-r2/round-1/leg/leg_side_overlay.png) | 0.878948 | 333.77 | 0.777517 / 443.85 |
+| [leg_back](output/silhouette-r2/round-1/leg/leg_back_overlay.png) | 0.881245 | 323.25 | 0.794177 / 419.72 |
+| [robot_front](output/silhouette-r2/round-1/robot/robot_front_overlay.png) | 0.804132 | 688.82 | — |
+| [robot_side](output/silhouette-r2/round-1/robot/robot_side_overlay.png) | 0.735196 | 626.84 | — |
+| [robot_back](output/silhouette-r2/round-1/robot/robot_back_overlay.png) | 0.791432 | 714.95 | — |
+
+All three LG-01 views clear the existing proposed thigh thresholds. The full-mannequin thresholds do not apply to the isolated leg. The turnaround overlays follow the taper closely through the middle of the thigh. The biggest differences are around the bare ball and neck where the drawing includes guards and hands. Extending armour into that space would misrepresent the joint. Stopped after one round.
+
+I inspected the [front](output/silhouette-r2/front.png), [side](output/silhouette-r2/side.png), [back](output/silhouette-r2/back.png) and exploded comparisons and both outline summaries. The front knee opening remains centred on the fork. The side still shows some drive below the rear corner. The rear covers expose the central guard. The 0.9 m ball reads round in each elevation. The boards show the drawings as drawn, at the same vertical scale as the square-pixel model (288 px/m, Z5.35–9.85 m). Only the separate scoring overlays project the model at unequal sheet scales. These are modelling observations. Independent review and user approval remain open.
+
+### Rechecking revision 2
+
+The Blender 5.2.3 scene is the source. The tracing and folding scripts record this editing session and write working copies under `work/r2`. The render rig and robot placement are temporary. From this directory, the following commands check the saved file and reproduce the comparisons. The checksum command verifies the delivered files before recapture. The completed scoring invocation was `"$p" src/outline.py 1`. It refuses to overwrite a round.
+
+```sh
+mkdir -p work/r2
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/work/r2"
+b=/opt/homebrew/bin/blender
+p=../reference/work/env/bin/python
+shasum -a 256 -c output/silhouette-r2/SHA256SUMS
+"$b" --background leg-3d02.blend --python-exit-code 1 --python ../reference/src/preview.py -- --check-only
+"$b" --background leg-3d02.blend --python-exit-code 1 --python src/fit.py
+"$b" --background leg-3d02.blend --python-exit-code 1 --python src/render.py
+"$p" src/boards.py
+```
+
+## Revision 1 · Historical measurements
+
+The earlier images, hashes and scores below refer to the previous envelope and calibration. The scene, scripts and shared baseline links now point to revision 2.
+
 [Editable scene](leg-3d02.blend) · [Comparison board](output/silhouette/comparison.jpg) · [Outline overlays](output/silhouette/round-1/summary.jpg) · [Neutral fit](output/silhouette/fit.json)
 
 **The five shells clear the retained structure and the three neutral hip cartridge envelopes. The inherited internals obstruct all three cartridge axes.** Resolve the conflicts below before treating the complete hip mechanism as buildable. No joint or lug datum moved. Surface work awaits kit approval.

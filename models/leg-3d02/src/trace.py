@@ -1,4 +1,4 @@
-"""One-time tracing session. XY below are pixels of the packed crops, top left origin."""
+"""Revision 2 tracing session on the existing scene. XY below are pixels of the packed crops, top left origin."""
 
 import json
 import sys
@@ -9,9 +9,19 @@ import bpy
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root.parent / "reference/src"))
-from trace_setup import VIEWS, axis
+from trace_setup import VIEWS, activate, axis, projection
 
 assert Path(bpy.data.filepath) == root / "leg-3d02.blend"
+(root / "work/r2").mkdir(parents=True, exist_ok=True)
+for key in ("leg_front", "leg_side", "leg_back"):
+    centre, rot, look, w, h, width, height = projection(VIEWS[key])
+    cam, ref = [bpy.data.objects[prefix + key] for prefix in ("Ortho ", "Trace ")]
+    cam.data.ortho_scale = width
+    cam.location = centre - look * 60
+    cam["pixel_ratio_y_over_x"] = (height / h) / (width / w)
+    ref.scale = (width / w, height / h, 1)
+    ref.location = centre + look * 3
+activate(bpy.context.scene, bpy.data.objects["Ortho leg_front"])
 # The front wrap ends on the slant through the side view. The two claws
 # flank the ochre knee. Omit the applied black rails and hardware.
 nose = [
@@ -64,11 +74,14 @@ flank = [
     (67, 187),
     (72, 155),
 ]
+# Carry the back cover's outside edge across the corner break.
+# The flank starts underneath it, and runs down past the cutaway.
 outer = [
     (60, 118),
-    (72, 117),
-    (72, 291),
-    (83, 319),
+    (62, 120),
+    (56, 186),
+    (62, 291),
+    (75, 319),
     (75, 350),
     (63, 348),
     (49, 314),
@@ -78,9 +91,10 @@ outer = [
 ]
 inner = [
     (206, 117),
-    (195, 118),
-    (195, 296),
-    (183, 321),
+    (204, 121),
+    (210, 186),
+    (204, 291),
+    (191, 319),
     (192, 350),
     (204, 347),
     (218, 313),
@@ -88,25 +102,26 @@ inner = [
     (241, 238),
     (241, 159),
 ]
-# Separate left and right edges framing the exposed service spine.
 port = [
-    (72, 109),
+    (71, 109),
     (99, 109),
     (104, 114),
-    (104, 270),
+    (104, 268),
     (81, 321),
     (74, 321),
-    (61, 294),
-    (60, 121),
+    (60, 294),
+    (54, 187),
+    (60, 120),
 ]
 star = [
     (165, 109),
     (197, 109),
     (207, 122),
+    (212, 187),
     (206, 294),
     (193, 321),
     (186, 321),
-    (162, 270),
+    (162, 268),
     (162, 114),
 ]
 heel = [
@@ -165,7 +180,11 @@ for pid, view, a, b in [
     mod.object = second
     graph = bpy.context.evaluated_depsgraph_get()
     blank = bpy.data.meshes.new_from_object(first.evaluated_get(graph), depsgraph=graph)
-    blank.name = pid + " | traced intersection"
+    name = bpy.data.objects[pid + "__001"]["trace_mesh"]
+    old = bpy.data.meshes[name]
+    assert old.use_fake_user and old.users == 1
+    bpy.data.meshes.remove(old)
+    blank.name = name
     blank.use_fake_user = True
     blank["crop_outlines_px"] = json.dumps({view: a, "side": b})
     bm = bmesh.new()
@@ -178,4 +197,4 @@ for pid, view, a, b in [
         bpy.data.objects.remove(o, do_unlink=True)
         bpy.data.meshes.remove(mesh)
 bpy.context.preferences.filepaths.save_version = 0
-bpy.ops.wm.save_as_mainfile(filepath=bpy.data.filepath, compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(root / "work/r2/traced.blend"), compress=True)

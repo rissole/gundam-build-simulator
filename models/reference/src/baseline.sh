@@ -52,7 +52,8 @@ for key, view in leg.items():
     if key == 'leg_side':
         assert abs(delta)<0.001, changes
     else:
-        assert delta < -0.01, changes
+        # LG-01 is narrower than the revised target. Widening improves IoU.
+        assert delta > 0.01, changes
 result = dict(sha256_before_and_after=sys.argv[1].split()[0], world_scale=[1.1,1,1], iou=changes)
 Path('baseline/sensitivity.json').write_text(json.dumps(result,indent=2)+'\n')
 print(changes)

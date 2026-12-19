@@ -2,7 +2,7 @@
 
 import csv
 import json
-from itertools import combinations
+from itertools import combinations, pairwise
 from pathlib import Path
 
 import bmesh
@@ -170,19 +170,35 @@ A = [Surface(o) for o in plates]
 C = [Surface(o) for o in context]
 xyz = np.concatenate([np.array(o.p) for o in A])
 low = xyz[:, 2].min()
-high = low + 0.3
-slab = list(xyz[xyz[:, 2] <= high])
-for a in A:
-    for x, y in a.segments:
-        if (x[2] - high) * (y[2] - high) < 0:
-            slab.append(x + (y - x) * ((high - x[2]) / (y[2] - x[2])))
+
+
+def bounds_in_band(bottom, top):
+    # Include cuts through the triangles, even in bands with no vertices.
+    slab = list(xyz[(xyz[:, 2] >= bottom) & (xyz[:, 2] <= top)])
+    for a in A:
+        for x, y in a.segments:
+            for h in (bottom, top):
+                if (x[2] - h) * (y[2] - h) < 0:
+                    slab.append(x + (y - x) * ((h - x[2]) / (y[2] - x[2])))
+    points = np.array(slab)
+    return {
+        "z_m": [float(bottom), float(top)],
+        "x_m": [float(points[:, 0].min()), float(points[:, 0].max())],
+        "width_m": float(np.ptp(points[:, 0])),
+        "depth_m": float(np.ptp(points[:, 1])),
+    }
+
+
+edges = [float(low), *np.arange(5.75, 8.51, 0.25), float(xyz[:, 2].max())]
 dims = {
     "min_m": xyz.min(0).tolist(),
     "max_m": xyz.max(0).tolist(),
     "span_m": np.ptp(xyz, axis=0).tolist(),
-    "lowest_300_width_m": float(np.ptp(np.array(slab)[:, 0])),
+    "lowest_300_width_m": bounds_in_band(low, low + 0.3)["width_m"],
+    "mirrored_gap_m": float(2 * (1.1 - xyz[:, 0].max())),
+    "bands": [bounds_in_band(a, b) for a, b in pairwise(edges)],
 }
-print(dims)
+print({k: v for k, v in dims.items() if k != "bands"})
 report = {
     "plates": {a.name: a.stats for a in A},
     "bounds": dims,
@@ -221,7 +237,7 @@ for carrier, x, y in [
                 "axis_distance_mm": round(dist * 1000, 2),
                 "axis_point_m": [round(value, 5) for value in u],
             }
-(root / "output/silhouette/fit.json").write_text(json.dumps(report, indent=2) + "\n")
+(root / "output/silhouette-r2/fit.json").write_text(json.dumps(report, indent=2) + "\n")
 
 assert all(
     a.stats["bad_edges"] == a.stats["self_contacts"] == 0 and a.stats["volume_m3"] > 0
@@ -230,5 +246,8 @@ assert all(
 assert min(pair["mm"] for pair in report["pairs_mm"].values()) > 0
 assert min(check["spare_mm"] for check in report["hip"].values()) > 0
 assert (
-    max(dims["span_m"][:2]) <= 1.85 and abs(dims["lowest_300_width_m"] - 1.32) <= 0.05
+    abs(dims["span_m"][0] - 2.15) <= 0.05
+    and abs(dims["span_m"][1] - 2.00) <= 0.05
+    and abs(dims["lowest_300_width_m"] - 1.55) <= 0.05
+    and dims["max_m"][0] <= 1.00
 )

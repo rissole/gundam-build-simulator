@@ -138,7 +138,7 @@
           "model_mm": 3334.6,
           "sheet_mm": 4836.8,
           "component_envelopes_mm": {
-            "calf": 1650
+            "calf": 2000
           }
         },
         {
@@ -149,7 +149,7 @@
           "model_mm": 3400.6,
           "sheet_mm": 4836.8,
           "component_envelopes_mm": {
-            "calf": 1650
+            "calf": 2000
           }
         },
         {
@@ -160,7 +160,7 @@
           "model_mm": 3499.6,
           "sheet_mm": 4275.5,
           "component_envelopes_mm": {
-            "calf": 1650
+            "calf": 2000
           }
         },
         {
@@ -171,7 +171,7 @@
           "model_mm": 3598.7,
           "sheet_mm": 4374.6,
           "component_envelopes_mm": {
-            "calf": 1650
+            "calf": 2000
           }
         },
         {
@@ -182,7 +182,7 @@
           "model_mm": 3697.7,
           "sheet_mm": 4539.6,
           "component_envelopes_mm": {
-            "calf": 1650
+            "calf": 2000
           }
         },
         {
@@ -193,7 +193,7 @@
           "model_mm": 3796.8,
           "sheet_mm": 4671.7,
           "component_envelopes_mm": {
-            "calf": 1650
+            "calf": 2000
           }
         },
         {
@@ -204,7 +204,7 @@
           "model_mm": 3862.8,
           "sheet_mm": 4770.7,
           "component_envelopes_mm": {
-            "calf": 1650
+            "calf": 2000
           }
         },
         {
@@ -215,7 +215,7 @@
           "model_mm": 3829.8,
           "sheet_mm": 4869.8,
           "component_envelopes_mm": {
-            "calf": 1650
+            "calf": 2000
           }
         },
         {
@@ -226,7 +226,7 @@
           "model_mm": 3829.8,
           "sheet_mm": 4952.3,
           "component_envelopes_mm": {
-            "calf": 1650
+            "calf": 2000
           }
         },
         {
@@ -237,7 +237,7 @@
           "model_mm": 3829.8,
           "sheet_mm": 5018.4,
           "component_envelopes_mm": {
-            "calf": 1650
+            "calf": 2000
           }
         },
         {
@@ -248,7 +248,7 @@
           "model_mm": 3796.8,
           "sheet_mm": 5051.4,
           "component_envelopes_mm": {
-            "calf": 1650
+            "calf": 2000
           }
         },
         {
@@ -304,7 +304,7 @@
           "model_mm": 3598.7,
           "sheet_mm": 4027.9,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2150
           }
         },
         {
@@ -315,7 +315,7 @@
           "model_mm": 3664.7,
           "sheet_mm": 4044.4,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2150
           }
         },
         {
@@ -326,7 +326,7 @@
           "model_mm": 3730.8,
           "sheet_mm": 4110.4,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2150
           }
         },
         {
@@ -337,7 +337,7 @@
           "model_mm": 3763.8,
           "sheet_mm": 4209.5,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2150
           }
         },
         {
@@ -348,7 +348,7 @@
           "model_mm": 3829.8,
           "sheet_mm": 4292.0,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2150
           }
         },
         {
@@ -359,7 +359,7 @@
           "model_mm": 3895.8,
           "sheet_mm": 4358.0,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2150
           }
         },
         {
@@ -370,7 +370,7 @@
           "model_mm": 3928.8,
           "sheet_mm": 4424.1,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2150
           }
         },
         {
@@ -381,7 +381,7 @@
           "model_mm": 3994.9,
           "sheet_mm": 7560.6,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2150
           }
         },
         {
@@ -392,7 +392,7 @@
           "model_mm": 8881.2,
           "sheet_mm": 8518.0,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2150
           }
         },
         {
@@ -403,7 +403,7 @@
           "model_mm": 8815.1,
           "sheet_mm": 8551.0,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2150
           }
         },
         {
@@ -981,7 +981,7 @@
           "model_mm": 1209.8,
           "sheet_mm": 1588.8,
           "component_envelopes_mm": {
-            "calf": 2240
+            "calf": 2400
           }
         },
         {
@@ -992,7 +992,7 @@
           "model_mm": 1326.4,
           "sheet_mm": 1501.3,
           "component_envelopes_mm": {
-            "calf": 2240
+            "calf": 2400
           }
         },
         {
@@ -1003,7 +1003,7 @@
           "model_mm": 1763.7,
           "sheet_mm": 1326.4,
           "component_envelopes_mm": {
-            "calf": 2240
+            "calf": 2400
           }
         },
         {
@@ -1014,7 +1014,7 @@
           "model_mm": 2084.3,
           "sheet_mm": 1938.6,
           "component_envelopes_mm": {
-            "calf": 2240
+            "calf": 2400
           }
         },
         {
@@ -1025,7 +1025,7 @@
           "model_mm": 1953.1,
           "sheet_mm": 2113.5,
           "component_envelopes_mm": {
-            "calf": 2240
+            "calf": 2400
           }
         },
         {
@@ -1036,7 +1036,7 @@
           "model_mm": 2142.6,
           "sheet_mm": 2273.8,
           "component_envelopes_mm": {
-            "calf": 2240
+            "calf": 2400
           }
         },
         {
@@ -1047,7 +1047,7 @@
           "model_mm": 2463.3,
           "sheet_mm": 2317.5,
           "component_envelopes_mm": {
-            "calf": 2240
+            "calf": 2400
           }
         },
         {
@@ -1058,7 +1058,7 @@
           "model_mm": 2346.7,
           "sheet_mm": 2244.7,
           "component_envelopes_mm": {
-            "calf": 2240
+            "calf": 2400
           }
         },
         {
@@ -1069,7 +1069,7 @@
           "model_mm": 2128.1,
           "sheet_mm": 2346.7,
           "component_envelopes_mm": {
-            "calf": 2240
+            "calf": 2400
           }
         },
         {
@@ -1080,7 +1080,7 @@
           "model_mm": 2069.8,
           "sheet_mm": 2434.1,
           "component_envelopes_mm": {
-            "calf": 2240
+            "calf": 2400
           }
         },
         {
@@ -1091,7 +1091,7 @@
           "model_mm": 1996.9,
           "sheet_mm": 2463.3,
           "component_envelopes_mm": {
-            "calf": 2240
+            "calf": 2400
           }
         },
         {
@@ -1147,7 +1147,7 @@
           "model_mm": 1428.4,
           "sheet_mm": 1705.4,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2000
           }
         },
         {
@@ -1158,7 +1158,7 @@
           "model_mm": 1515.9,
           "sheet_mm": 1749.1,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2000
           }
         },
         {
@@ -1169,7 +1169,7 @@
           "model_mm": 1545.0,
           "sheet_mm": 1647.1,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2000
           }
         },
         {
@@ -1180,7 +1180,7 @@
           "model_mm": 1603.3,
           "sheet_mm": 1734.5,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2000
           }
         },
         {
@@ -1191,7 +1191,7 @@
           "model_mm": 1661.6,
           "sheet_mm": 1822.0,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2000
           }
         },
         {
@@ -1202,7 +1202,7 @@
           "model_mm": 1690.8,
           "sheet_mm": 1894.8,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2000
           }
         },
         {
@@ -1213,7 +1213,7 @@
           "model_mm": 1749.1,
           "sheet_mm": 1982.3,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2000
           }
         },
         {
@@ -1224,7 +1224,7 @@
           "model_mm": 1778.2,
           "sheet_mm": 2040.6,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2000
           }
         },
         {
@@ -1235,7 +1235,7 @@
           "model_mm": 1953.1,
           "sheet_mm": 2040.6,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2000
           }
         },
         {
@@ -1246,7 +1246,7 @@
           "model_mm": 1924.0,
           "sheet_mm": 2332.1,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2000
           }
         },
         {
@@ -1820,7 +1820,7 @@
           "model_mm": 3328.4,
           "sheet_mm": 4793.0,
           "component_envelopes_mm": {
-            "calf": 1650
+            "calf": 2000
           }
         },
         {
@@ -1831,7 +1831,7 @@
           "model_mm": 3395.0,
           "sheet_mm": 4793.0,
           "component_envelopes_mm": {
-            "calf": 1650
+            "calf": 2000
           }
         },
         {
@@ -1842,7 +1842,7 @@
           "model_mm": 3494.9,
           "sheet_mm": 4293.7,
           "component_envelopes_mm": {
-            "calf": 1650
+            "calf": 2000
           }
         },
         {
@@ -1853,7 +1853,7 @@
           "model_mm": 3594.7,
           "sheet_mm": 4410.2,
           "component_envelopes_mm": {
-            "calf": 1650
+            "calf": 2000
           }
         },
         {
@@ -1864,7 +1864,7 @@
           "model_mm": 3694.6,
           "sheet_mm": 4576.6,
           "component_envelopes_mm": {
-            "calf": 1650
+            "calf": 2000
           }
         },
         {
@@ -1875,7 +1875,7 @@
           "model_mm": 3794.4,
           "sheet_mm": 4759.7,
           "component_envelopes_mm": {
-            "calf": 1650
+            "calf": 2000
           }
         },
         {
@@ -1886,7 +1886,7 @@
           "model_mm": 3861.0,
           "sheet_mm": 4842.9,
           "component_envelopes_mm": {
-            "calf": 1650
+            "calf": 2000
           }
         },
         {
@@ -1897,7 +1897,7 @@
           "model_mm": 3861.0,
           "sheet_mm": 4942.7,
           "component_envelopes_mm": {
-            "calf": 1650
+            "calf": 2000
           }
         },
         {
@@ -1908,7 +1908,7 @@
           "model_mm": 3827.7,
           "sheet_mm": 5025.9,
           "component_envelopes_mm": {
-            "calf": 1650
+            "calf": 2000
           }
         },
         {
@@ -1919,7 +1919,7 @@
           "model_mm": 3827.7,
           "sheet_mm": 5109.2,
           "component_envelopes_mm": {
-            "calf": 1650
+            "calf": 2000
           }
         },
         {
@@ -1930,7 +1930,7 @@
           "model_mm": 3794.4,
           "sheet_mm": 5125.8,
           "component_envelopes_mm": {
-            "calf": 1650
+            "calf": 2000
           }
         },
         {
@@ -1986,7 +1986,7 @@
           "model_mm": 3628.0,
           "sheet_mm": 4044.1,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2150
           }
         },
         {
@@ -1997,7 +1997,7 @@
           "model_mm": 3661.3,
           "sheet_mm": 4044.1,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2150
           }
         },
         {
@@ -2008,7 +2008,7 @@
           "model_mm": 3727.9,
           "sheet_mm": 4110.6,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2150
           }
         },
         {
@@ -2019,7 +2019,7 @@
           "model_mm": 3761.1,
           "sheet_mm": 4210.5,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2150
           }
         },
         {
@@ -2030,7 +2030,7 @@
           "model_mm": 3827.7,
           "sheet_mm": 4293.7,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2150
           }
         },
         {
@@ -2041,7 +2041,7 @@
           "model_mm": 3894.3,
           "sheet_mm": 4360.3,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2150
           }
         },
         {
@@ -2052,7 +2052,7 @@
           "model_mm": 3927.6,
           "sheet_mm": 4426.8,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2150
           }
         },
         {
@@ -2063,7 +2063,7 @@
           "model_mm": 3994.1,
           "sheet_mm": 7655.4,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2150
           }
         },
         {
@@ -2074,7 +2074,7 @@
           "model_mm": 8886.9,
           "sheet_mm": 8604.0,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2150
           }
         },
         {
@@ -2085,7 +2085,7 @@
           "model_mm": 8820.4,
           "sheet_mm": 8620.7,
           "component_envelopes_mm": {
-            "thigh": 1800
+            "thigh": 2150
           }
         },
         {
