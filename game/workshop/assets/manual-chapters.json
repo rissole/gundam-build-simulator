@@ -13,7 +13,7 @@
      "steps": [["door_lock", 0], ["drive_cog", 0], ["door_lock", 1]]},
     {"id": "read_this_first", "title": "Read This First", "manual": "robot",
      "story": [{"title": "Congratulations (Again)", "image": "res://assets/manual-art/incident-photo.png", "paragraphs": [
-        "In the event of a FAB-1 catastrophic failure (Mecha War Corp prefers the term \"unscheduled disassembly\"), this manual contains all {steps} steps detailing how to painstakingly assemble over {parts_over} parts to build a Mega War Mecha by hand.", "Do not worry: while this task seems impossible, our records indicate almost all qualified supervisors have at least one hand.",
+        "In the event of a FAB-1 catastrophic failure (Mecha War Corp prefers the term \"unscheduled disassembly\"), this manual contains all {steps} steps detailing how to painstakingly assemble over {parts} parts to build a Mega War Mecha by hand.", "Do not worry: while this task seems impossible, our records indicate almost all qualified supervisors have at least one hand.",
         "You are now the most qualified builder in the facility. This is not a compliment. It is a statement about the facility.",
         "Per your contract, you may leave and see your family again - and most importantly, receive payment - once the Mega War Mecha is complete."]},
                {"title": "How to Use This Manual", "image": "res://assets/manual-art/finished-mecha.png", "paragraphs": [
