@@ -1,6 +1,6 @@
 # Robot proportions and dimensional layout
 
-Last updated: 2026-11-01
+Last updated: 2026-12-20
 
 [Design index](../ROBOT_DESIGN.md) · [Shared design rules](global.md)
 
@@ -88,8 +88,8 @@ These assistant-selected values complete the initial proportion layout. Width an
 | Forefoot hinge position | Transverse axis 2.00 forward of the heel edge; Y = +1.20 and Z = 0.35 (FA-01; scaling with the 2026-11-01 foot would put it near Y +1.34, to be decided in the foot revision) | Accepted with the forefoot construction; leaves a 1.00 m hinged toe section within the foot's total length |
 | Main foot shell | Maximum height 0.70 above ground | Includes sole pads; excludes the ankle mechanism and separate side guards |
 | Ankle side guards | Top at 1.60 above ground | Preserve a visible joint around the confirmed 1.00 m pivot height; exact guard outline remains open |
-| Thigh armor | *(2026-11-01)* Maximum width 1.80 and depth 1.80; width tapers to 1.32 near the knee. Earlier 1.50 / 1.10 | Thigh remains slightly broader than the calf |
-| Calf armor | *(2026-11-01)* Maximum width 1.65, tapering to 1.06 toward the ankle; maximum depth 2.24 including rear thruster enclosure. Earlier 1.40 / 0.90 / 1.90 | Keep the paired engines integrated into the calf |
+| Thigh armor | *(2026-12-20)* Maximum width about 2.15 and depth about 2.00; width tapers to about 1.55 near the knee. Widening is mostly outward: the inner face stays at least 0.10 from the robot centreline (0.20 between the thighs), so the outer face reaches about \|X\| 2.25. Earlier 1.80 / 1.80 / 1.32 (2026-11-01), 1.50 / 1.10 | Thigh remains slightly broader than the calf. Matched to the approved turnaround (user, 2026-12-20) |
+| Calf armor | *(2026-12-20)* Maximum width about 2.00, tapering to about 1.50 toward the ankle; maximum depth about 2.40 including rear thruster enclosure. Earlier 1.65 / 1.06 / 2.24 (2026-11-01), 1.40 / 0.90 / 1.90 | Keep the paired engines integrated into the calf. Matched to the approved turnaround (user, 2026-12-20) |
 
 Hip-to-knee and knee-to-ankle joint spans are both 4.10 m. Armor lengths and end gaps must be fitted around the knee, hip, and ankle mechanisms rather than equated to these spans.
 

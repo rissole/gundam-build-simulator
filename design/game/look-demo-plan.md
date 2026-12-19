@@ -125,8 +125,8 @@ the left.
 
 ## Open questions
 
-- **Leg width: approved art vs approved proportions (found 2026-12-20, needs the
-  user).** The proportions table gives a 1.80 m thigh and 1.65 m calf. The approved
+- **Leg width: resolved 2026-12-20, user chose the turnaround** (now in
+  [proportions](../proportions.md) and [decisions](../decisions.md)). Background: The proportions table gives a 1.80 m thigh and 1.65 m calf. The approved
   turnaround, with its horizontal scale fitted to the shoulder, chest and hip
   widths, draws about 2.18 m thighs and 2.21 m calves. The LG-01 sheet draws
   about 2.86 m (its horizontal scale is 1.68× its vertical). The first traced thigh
