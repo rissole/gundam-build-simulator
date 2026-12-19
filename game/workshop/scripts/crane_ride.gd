@@ -7,6 +7,11 @@ extends Node3D
 ## motions, so ownership, seating and connector release stay the crane's.
 ## Other routes keep the console; the platform is put away while they run.
 const Model = preload("res://assets/crane-hook-platform.glb")
+const GLOW = preload("res://scripts/manual_control_glow.gdshader")
+const RigTarget = preload("res://scripts/rig_target.gd")
+## The leg rig's target colour; green when the next press will act.
+const GHOST_COLOUR = Color("80cdd9")
+const GHOST_READY = RigTarget.READY_COLOR
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const CraneRoute = preload("res://scripts/crane_route.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
@@ -47,9 +52,12 @@ var held_motion = ""
 var root: Node3D
 var platform: Node3D
 var body: AnimatableBody3D
-var gate: Node3D
-var gate_shape: CollisionShape3D
-var gate_open = false
+## Where to bring the platform next: a glowing copy of the platform and spreader,
+## green once lowering (C) will act; while carrying, a copy of the load too.
+var ghost: Node3D
+var load_ghost: Node3D
+var ghost_material := ShaderMaterial.new()
+var ghost_key: Array = []
 var operate_cap: MeshInstance3D
 var upper_cap: MeshInstance3D
 var spot: SpotLight3D
@@ -71,7 +79,9 @@ func setup(owner_crane: Node3D) -> void:
 	root = Model.instantiate()
 	for part in root.find_children("*","",true,false):part.owner = null
 	add_child(root)
-	platform = root.get_node("Platform");gate = platform.get_node("Gate")
+	platform = root.get_node("Platform")
+	# No gate (user, 2026-12-19): the outboard side is open; walk off any time.
+	platform.get_node("Gate").free()
 	operate_cap = platform.get_node("ControlPost/Operate");upper_cap = platform.get_node("ControlPost/UpperGantry")
 	lamp_model = root.get_node("LandingLamp");lamp_model.visible = false
 	body = AnimatableBody3D.new();body.name = "CraneRidePlatform";body.sync_to_physics = false;add_child(body)
@@ -81,7 +91,7 @@ func setup(owner_crane: Node3D) -> void:
 		# A thin walking floor: resting on the hangar floor it is an easy step.
 		if empty.name == "Collision_Floor":
 			shape.shape.size.y = FLOOR_THICKNESS;shape.set_meta("authored",empty.position+Vector3.UP*(empty.scale.y-FLOOR_THICKNESS)/2)
-		if empty.name == "Collision_Gate":gate_shape = shape
+		if empty.name == "Collision_Gate":shape.free()
 	root.get_node("Collision").free()
 	operate_cap.set_meta("control_bank",body);upper_cap.set_meta("control_bank",body)
 	spot = SpotLight3D.new();root.get_node("HookBlock/FloorSpot").add_child(spot)
@@ -90,6 +100,15 @@ func setup(owner_crane: Node3D) -> void:
 	glow = game.material(Color("7cff9a"),0,true)
 	warm_materials = [glow]
 	for colour in LAMP_COLOURS.values():warm_materials.append(game.material(colour,0,colour != LAMP_COLOURS.off))
+	ghost_material.shader = GLOW
+	ghost_material.set_shader_parameter("brightness",.85)
+	ghost_material.set_shader_parameter("dim_alpha",.06)
+	ghost_material.set_shader_parameter("bright_alpha",.18)
+	ghost_material.set_shader_parameter("rim_alpha",.10)
+	warm_materials.append(ghost_material)
+	ghost = Node3D.new();ghost.name = "CraneRideGhost";add_child(ghost);ghost.top_level = true;ghost.visible = false
+	load_ghost = RigTarget.new(game.runtime);load_ghost.name = "CraneRideLoadGhost";add_child(load_ghost);load_ghost.top_level = true
+	load_ghost.material.set_shader_parameter("glow_color",GHOST_COLOUR)
 	clang = _sound(_clang_stream());clunk = _sound(_clunk_stream())
 	controls_ui = preload("res://scripts/crane_ride_controls.gd").new();add_child(controls_ui);controls_ui.setup(self)
 	crane.changed.connect(_pose)
@@ -182,8 +201,8 @@ func _pose() -> void:
 	root.global_transform = frame
 	body.global_transform = frame
 	body.force_update_transform();PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
-	_update_gate()
 	_update_cues()
+	_update_ghost()
 
 ## Pickup glow, receiver lamps and the landing clunk follow the crane's state.
 func _update_cues() -> void:
@@ -204,26 +223,41 @@ func _update_cues() -> void:
 	var colour: Color = LAMP_COLOURS[state]
 	for lens in lamps:lens.material_override = game.material(colour,0,state != "off")
 
-## Gate: shut while moving; open only when a walkable surface lies beyond it.
-func _update_gate() -> void:
-	var still: bool = phase in ["","fly"] and velocity.is_zero_approx() and (crane.motion.is_empty() or not crane.moving)
-	var open := still and _floor_beyond_gate()
-	if open == gate_open and gate_shape.disabled == open:return
-	gate_open = open
-	gate.rotation.y = PI/2 if open else 0.0
-	gate_shape.disabled = open
+## The target: over an empty hook's waiting load, the spreader seated on its
+## lifting points; while carrying, the route's final approach with its load.
+func target_beam() -> Variant:
+	if not visible or not phase == "fly":return null
+	if crane._crane_owned():return crane._load_beam(crane.route[crane.route.size()-3])
+	if crane.attached_count() == 0 and crane._waiting(crane.task):return _pickup_beam()
+	return null
 
-func _floor_beyond_gate() -> bool:
-	var frame := root.global_transform
-	var deck: Vector3 = frame*platform.position
-	var out: Vector3 = frame.basis.x*1.15
-	var excluded: Array[RID] = [body.get_rid()]
-	if is_instance_valid(game.get("player")):excluded.append(game.player.get_rid())
-	for probe in [Vector3.ZERO,frame.basis.z*.45,-frame.basis.z*.45]:
-		var from: Vector3 = deck+out+probe+Vector3.UP*.35
-		var hit = get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from,from-Vector3.UP*.75,PhysicsLayers.ALL,excluded))
-		if hit.is_empty() or absf(hit.position.y-deck.y)>.3:return false
-	return true
+func _update_ghost() -> void:
+	var beam: Variant = target_beam()
+	if beam == null:
+		ghost.visible = false;load_ghost.clear();return
+	_build_ghost()
+	ghost.global_transform = _deck_transform(beam)
+	ghost.visible = true
+	var ready := in_landing_zone() if crane._crane_owned() else in_pickup_zone()
+	var colour := GHOST_READY if ready else GHOST_COLOUR
+	ghost_material.set_shader_parameter("glow_color",colour)
+	load_ghost.material.set_shader_parameter("glow_color",colour)
+	if crane._crane_owned() and crane.assembly_payload:load_ghost.show_target(crane.uid,crane.route[crane.route.size()-3])
+	else:load_ghost.clear()
+
+## Copy the platform, hook and spreader meshes once per route and spreader size.
+func _build_ghost() -> void:
+	var key := [crane.task,crane.rig_size,platform.position]
+	if key == ghost_key:return
+	ghost_key = key
+	for child in ghost.get_children():child.free()
+	var inverse := root.global_transform.affine_inverse()
+	for source in [root,crane.rig_bar]:
+		for mesh in source.find_children("*","MeshInstance3D",true,false):
+			if lamp_model.is_ancestor_of(mesh) or not mesh.is_visible_in_tree() or mesh.mesh == null:continue
+			var copy := MeshInstance3D.new();copy.mesh = mesh.mesh;copy.material_override = ghost_material
+			copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			ghost.add_child(copy);copy.transform = inverse*mesh.global_transform
 
 func rider() -> CharacterBody3D:
 	var floor = EquipmentRegistry.rider_floor(game)

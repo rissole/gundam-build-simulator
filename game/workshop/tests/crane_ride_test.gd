@@ -90,7 +90,8 @@ func call_and_board() -> bool:
 	expect(not crane.menu_options().any(func(option):return option.action=="ride:call"),"console stops offering the call once the platform is here")
 	expect(ride.phase=="fly" and deck.distance_to(AssemblyRuntime.vec(ride.route().boarding))<.02,"hook lowers the deck onto its boarding spot: "+str(deck))
 	expect(crane.task=="pelvis" and crane.station=="park","called crane serves the hip route")
-	expect(ride.gate_open,"gate opens beside the hangar floor")
+	expect(not ride.platform.has_node("Gate") and not ride.body.has_node("Collision_Gate"),"the platform has no gate: its outboard side is open")
+	expect(ride.ghost.visible and ride.ghost.global_transform.origin.distance_to(ride._deck_transform(ride._pickup_beam()).origin)<.01,"a ghost platform shows where the hook seats on the hip")
 	expect(not ride.request("operate").is_empty(),"Operate refuses a rider who is not aboard")
 	game.player.global_position=deck+Vector3(0,.05,0);await frames(4)
 	expect(ride.rider()!=null,"player standing on the grating rides the platform")
@@ -112,7 +113,6 @@ func camera_relative() -> void:
 	await hold([KEY_SPACE],70)
 	var lifted: Vector3=crane._beam_pose().origin
 	expect(lifted.y>1.6,"Space raises the hook: "+str(lifted.y))
-	expect(not ride.gate_open,"gate shuts away from a floor")
 	game.player.rotation.y=PI/2
 	await hold([KEY_W],40)
 	await frames(30)
@@ -125,6 +125,7 @@ func pick_up() -> bool:
 	var at: Vector3=crane._beam_pose().origin
 	if not await fly_to(Vector3(at.x,target.origin.y+.7,at.z),false):return false
 	if not await fly_to(target.origin+Vector3(0,.7,0),false):return false
+	expect(ride.ghost_material.get_shader_parameter("glow_color")==ride.GHOST_READY,"the ghost turns green inside the pickup zone")
 	expect(ride.in_pickup_zone() and crane.markers.values().any(func(marker):return marker.visible and marker.material_override==ride.glow),"lifting points glow inside the pickup zone")
 	game.scripted_controls[KEY_C]=true
 	for tick in 300:
@@ -169,6 +170,7 @@ func carry_and_land() -> bool:
 	expect(access.front_open("upper"),"platform switch opens the upper gantry")
 	if not await fly_to(Vector3(high.x,lift,high.z),true):return false
 	expect(ride.in_landing_zone() and ride.lamp_state=="amber","receiver lamps go amber in the landing zone")
+	expect(ride.ghost.visible and ride.load_ghost.visible and ride.ghost_material.get_shader_parameter("glow_color")==ride.GHOST_READY,"ghost platform and ghost hip mark the landing, green in the zone")
 	game.scripted_controls[KEY_C]=true
 	for tick in 900:
 		if crane._installed():break
@@ -192,9 +194,10 @@ func release_and_leave() -> void:
 	if not await fly_to(Vector3(off.x,at.y,off.z),false):return
 	if not await fly_to(Vector3(off.x,off.y+ride.DECK_REST+.3,off.z),false):return
 	game.scripted_controls[KEY_C]=true;await frames(60);release_keys();await frames(3)
-	expect(absf(ride._deck_world().y-ride.DECK_REST)<.01 and ride.gate_open,"empty hook sets the deck on the floor and the gate opens")
+	expect(absf(ride._deck_world().y-ride.DECK_REST)<.01,"empty hook sets the deck on the floor")
+	expect(not ride.ghost.visible and not ride.load_ghost.visible,"no ghost once the load is delivered")
 	ride.controls_ui.shut();game.player.global_position=ride._deck_world()+Vector3(0,.05,1.6);await frames(4)
-	expect(ride.rider()==null,"player steps off through the gate")
+	expect(ride.rider()==null,"player steps off the open side")
 	var page: Dictionary=game.runtime.definition("pelvis").manual[0]
 	var Objectives=preload("res://scripts/manual_objectives.gd")
 	var before: Dictionary=Objectives.evaluate(game,"pelvis",page)

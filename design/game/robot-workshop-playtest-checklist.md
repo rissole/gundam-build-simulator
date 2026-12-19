@@ -98,6 +98,18 @@ problems, both fixed and awaiting recheck:
   - [ ] Seated and looking steeply down over the hangar, the counter showed
     7 fps (28.7 fps a moment earlier). The landing tick costs 29 ms of CPU, so
     it's rendering load, part of the existing frame-rate work.
+- **User playtest, 2026-12-19 (second look).**
+  - [x] **Approved:** the upper gantry switch on the platform's control post
+    stays.
+  - [ ] **Fixed: no target for "Ride the hook onto the hip".** Rule of thumb
+    (user): every step that gets something or moves somewhere needs an obvious
+    target. The ride now shows a glowing ghost of the platform and spreader where
+    the hook seats on the load, turning green inside the pickup zone; while
+    carrying, a ghost platform and ghost hip sit at the landing, green once
+    holding C will land it. Same glow and colours as the leg rig's target.
+  - [ ] **Fixed: the gate opened and shut on its own.** Removed (user: "you can
+    just walk off if you want"). The outboard side is open; the platform works
+    like the mobile platform.
 - **Reminder for the rollout (task 5):** the first time each player uses the
   crane, the manual must explain how to get in. Later uses need only the goal.
 
