@@ -16,9 +16,9 @@ blender -b --factory-startup --python-exit-code 1 --python models/crane-hook-pla
 | `HookBlock`, `Hanger`, `Collision` | (0, 0, 0) |
 | `HookBlock/FloorSpot` | (0, −0.6, 0) at the lens, aimed along local −Y |
 | `Platform` and its `Floor` and `Rails` | (2.8, −1.2, 0) at the grating surface |
-| `Platform/Gate` | (3.5, −1.2, −0.7) at the forward hinge. Rotate +90° around Y to open outwards |
 | `Platform/ControlPost` | (3.14, −1.2, 0.56) at the foot, facing the deck centre |
 | `ControlPost/Operate`, `ControlPost/UpperGantry` | (3.188, 0.05, 0.350) and (2.908, 0.05, 0.563) at the cap faces |
+| `ControlPost/MagnetBox`, `ControlPost/Magnets` | On the post's face, 0.33 m below the panel: the blue magnet release switch and its box |
 | `LandingLamp`, `LandingLamp/Lens` | (−0.6, 0, 0) at the base and (−0.6, 0.1125, 0) at the lens centre |
 
 Place the standalone `LandingLamp` by its base at each receiver. Override the material on each `Lens` instance to tint it independently of the floor spot.
@@ -37,7 +37,7 @@ The hip uses +Z, offset 3.30 and deck_y −1.72. The rider looks under the sprea
 
 ## Collision
 
-Each empty under `Collision` gives the box centre in `position` and full XYZ dimensions in `scale`. Use those dimensions once on a unit-scale shape. The gate helper describes the closed position and stays separate from the swinging mesh.
+Each empty under `Collision` gives the box centre in `position` and full XYZ dimensions in `scale`. Use those dimensions once on a unit-scale shape. The outboard side has no rail or gate: the rider walks off there.
 
 | Empty | Centre (X, Y, Z) | Size (X × Y × Z) |
 | --- | --- | --- |
@@ -45,4 +45,3 @@ Each empty under `Collision` gives the box centre in `position` and full XYZ dim
 | `Collision_Floor` | (2.8, −1.25, 0) | 1.5 × 0.10 × 1.5 |
 | `Collision_Rail_Inboard` | (2.1, −0.64, 0) | 0.12 × 1.12 × 1.52 |
 | `Collision_Rail_Front`, `Collision_Rail_Back` | (2.8, −0.64, −0.7) and (2.8, −0.64, 0.7) | 1.52 × 1.12 × 0.12 |
-| `Collision_Gate` | (3.5, −0.64, 0) | 0.12 × 1.12 × 1.40 |

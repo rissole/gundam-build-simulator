@@ -38,15 +38,12 @@ ARM_HEIGHT, ARM_WIDTH = .12, .14
 DROP_WIDTH, DROP_Z = .08, .72
 DROP_INSET = DECK/2 + DROP_WIDTH/2
 
-# Rail heights measured from deck surface. Gate hinge is the forward post.
+# Rail heights measured from deck surface. The outboard side is open: no gate.
 RAIL_INSET, RAIL_HEIGHT, MID_HEIGHT = .05, 1.1, .55
 TOE_HEIGHT, TOE_WIDTH = .1, .045
-TUBE, MID_TUBE, GATE_TUBE = .032, .023, .027
+TUBE, MID_TUBE = .032, .023
 BEND, BEND_STEPS = .09, 4
-GATE_GAP, GATE_BOTTOM = .095, .16
 COLLAR_RADIUS, COLLAR_HEIGHT = .042, .09
-HINGE_HEIGHTS = (.31, .84)
-STRAP_WIDTH, STRAP_HEIGHT = .067, .078
 
 # Control positions are local to the floor, then local to the control post.
 POST_X, POST_Z = .34, .56
@@ -59,6 +56,9 @@ BUTTON_RADIUS, BUTTON_DEPTH, BUTTON_BEZEL = .12, .075, .015
 BUTTON_CHAMFER = .012
 SWITCH_WIDTH, SWITCH_HEIGHT, SWITCH_DEPTH = .115, .17, .038
 SWITCH_BORDER, SWITCH_RISE = .016, .014
+# Magnet release switch in its own box on the post, below the panel and clear of
+# both panel controls for aiming.
+MAGNET_Y, MAGNET_BOX = .92, (.05, .2, .16)
 
 # Separate receiver unit, parked clear of the hook in the source scene.
 LAMP_PARK = .60
@@ -100,6 +100,7 @@ black = finish("Graphite", "31363e", .12)
 alloy = finish("Machined steel", "b3b9bf", .7, .32)
 lens = finish("Work lamp", "ffe9bd", 0, .25, .75)
 red = finish("Operate", "db3729", .04, .3)
+blue = finish("Magnet release", "2f7fd6", .06, .36)
 tread = finish("Grip plate", "41464e", .34, .68)
 
 
@@ -277,34 +278,12 @@ def rails(deck):
             x = end*EDGE
             p.pin(black, (x, MID_HEIGHT, z), 1, COLLAR_RADIUS, COLLAR_HEIGHT)
             p.pin(steel, (x, COLLAR_HEIGHT/2, z), 1, COLLAR_RADIUS, COLLAR_HEIGHT)
-        for y in HINGE_HEIGHTS:
-            p.pin(black, (SIDE*EDGE, y, z), 1, COLLAR_RADIUS, COLLAR_HEIGHT)
     x = -SIDE*EDGE
     p.box(gold, (x, TOE_HEIGHT/2, 0), (TOE_WIDTH, TOE_HEIGHT, 2*EDGE))
     # Narrow rails across the viewing side, with the lower rail below the lamp rays.
     for y in (.24, 1.07):
         p.pin(black, (x, y, 0), 2, .014, 2*EDGE, 8)
     p.emit("Rails", parent=deck)
-
-
-def gate(deck):
-    p = Part()
-    # Fold the tube ends into the forward hinge strap.
-    lo, hi = GATE_GAP, 2*EDGE-GATE_GAP
-    bottom, top = GATE_BOTTOM+BEND, RAIL_HEIGHT-GATE_TUBE-BEND
-    path = [(0, HINGE_HEIGHTS[0], lo)]
-    for i, (u, v) in enumerate([(lo+BEND, bottom), (hi-BEND, bottom),
-                                (hi-BEND, top), (lo+BEND, top)]):
-        path.extend((0, y, z) for z, y in arc(u, v, i+2))
-    path.append((0, HINGE_HEIGHTS[0]+STRAP_HEIGHT/4, lo))
-    p.tube(path, Vector((1, 0, 0)), GATE_TUBE)
-    p.pin(gold, (0, MID_HEIGHT, EDGE), 2, MID_TUBE, hi-lo, 8)
-    for s in SIGNS:
-        z = EDGE+s*(EDGE-GATE_GAP/2)
-        for y in HINGE_HEIGHTS:
-            p.box(black, (0, y, z), (STRAP_WIDTH, STRAP_HEIGHT, GATE_GAP+GATE_TUBE))
-            p.pin(alloy, (SIDE*STRAP_WIDTH/2, y, z), 0, BOLT_RADIUS, BOLT_DEPTH, 6)
-    p.emit("Gate", (SIDE*EDGE, 0, -EDGE), deck)
 
 
 def controls(deck):
@@ -327,11 +306,23 @@ def controls(deck):
     p.emit("Operate", (SIDE*(face+d), PANEL_Y, BUTTON_Z), post)
 
     p = Part()
-    p.box(gold, (-SIDE*(SWITCH_DEPTH+SWITCH_RISE)/2, 0, 0),
+    # Not safety yellow: the manual's gold cue must stand out on the switch.
+    p.box(alloy, (-SIDE*(SWITCH_DEPTH+SWITCH_RISE)/2, 0, 0),
           (SWITCH_DEPTH-SWITCH_RISE, SWITCH_HEIGHT, SWITCH_WIDTH))
     p.box(black, (-SIDE*SWITCH_RISE/2, 0, 0),
           (SWITCH_RISE, SWITCH_HEIGHT-2*SWITCH_BORDER, SWITCH_WIDTH-2*SWITCH_BORDER))
     p.emit("UpperGantry", (SIDE*(face+SWITCH_DEPTH), PANEL_Y, SWITCH_Z), post)
+
+    p = Part()
+    depth, height, width = MAGNET_BOX
+    p.box(black, (SIDE*depth/2, 0, 0), MAGNET_BOX)
+    p.emit("MagnetBox", (SIDE*POST_WIDTH/2, MAGNET_Y, 0), post)
+    p = Part()
+    p.box(blue, (-SIDE*(SWITCH_DEPTH+SWITCH_RISE)/2, 0, 0),
+          (SWITCH_DEPTH-SWITCH_RISE, SWITCH_HEIGHT, SWITCH_WIDTH))
+    p.box(black, (-SIDE*SWITCH_RISE/2, 0, 0),
+          (SWITCH_RISE, SWITCH_HEIGHT-2*SWITCH_BORDER, SWITCH_WIDTH-2*SWITCH_BORDER))
+    p.emit("Magnets", (SIDE*(POST_WIDTH/2+depth+SWITCH_DEPTH), MAGNET_Y, 0), post)
 
 
 def collisions():
@@ -353,7 +344,6 @@ def collisions():
     for s, name in zip(SIGNS, ("Front", "Back")):
         box("Rail_"+name, (x, rail_y, s*EDGE), (span, height, COLLISION_WIDTH))
     box("Rail_Inboard", (x-SIDE*EDGE, rail_y, z), (COLLISION_WIDTH, height, span))
-    box("Gate", (x+SIDE*EDGE, rail_y, z), (COLLISION_WIDTH, height, 2*EDGE))
     box("HookBlock", (0, SPOT_Y/2, 0), (BLOCK_WIDTH+2*pad, -SPOT_Y+2*pad, BLOCK_DEPTH+2*pad))
 
 
@@ -373,7 +363,6 @@ hanger()
 platform = place("Platform", at=CENTRE)
 floor(platform)
 rails(platform)
-gate(platform)
 controls(platform)
 collisions()
 landing_lamp()

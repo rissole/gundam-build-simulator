@@ -93,6 +93,8 @@ func call_and_board() -> bool:
 	expect(not ride.platform.has_node("Gate") and not ride.body.has_node("Collision_Gate"),"the platform has no gate: its outboard side is open")
 	expect(ride.ghost.visible and ride.ghost.global_transform.origin.distance_to(ride._deck_transform(ride._pickup_beam()).origin)<.01,"a ghost platform shows where the hook seats on the hip")
 	expect(not ride.request("operate").is_empty(),"Operate refuses a rider who is not aboard")
+	expect(current_step()==2 and cued(ride.operate_cap),"the ride step cues the Operate cap from the floor: step "+str(current_step()))
+	expect(ride.ghost.visible,"the pickup ghost shows while the platform waits to be boarded")
 	game.player.global_position=deck+Vector3(0,.05,0);await frames(4)
 	expect(ride.rider()!=null,"player standing on the grating rides the platform")
 	expect(ride.operate_cap.global_position.distance_to(ride.upper_cap.global_position)>=.3,"ride caps have distinct aim points")
@@ -134,6 +136,7 @@ func pick_up() -> bool:
 	release_keys();await frames(2)
 	expect(crane.station=="source" and not crane.raised and crane.attached_count()==crane.required_ends,"lowering in the zone snaps all four magnets on: "+str(crane.attached_count()))
 	expect(crane._beam_pose().origin.distance_to(target.origin)<.01,"spreader seats on the lifting points")
+	expect(ride.ghost.visible and ride.load_ghost.visible,"the landing ghost shows as soon as the magnets clamp on, before any lift")
 	rig_clear("at pickup")
 	game.scripted_controls[KEY_SPACE]=true
 	for tick in 400:
@@ -160,6 +163,7 @@ func carry_and_land() -> bool:
 	# Toward the gantry with the leaves shut: the hook holds before the band.
 	var held_short: bool=not await fly_to(Vector3(high.x,lift,high.z),true,.12,400,false)
 	expect(held_short and ride.blocked_reason.contains("upper gantry") and ride.load_frame.origin.z<UPPER_BAND_Z,"closed upper gantry holds the hook short of its leaves: "+ride.blocked_reason+" at "+str(ride.load_frame.origin))
+	expect(current_step()==UPPER_STEP and cued(ride.upper_cap) and cued_machine_control("workshop_access"),"the open-gantry step cues the platform switch as well as the gantry's own panel")
 	var error: String=ride.request("upper")
 	if not error.is_empty():
 		expect(false,"UPPER GANTRY switch within reach on the platform: "+error)
@@ -172,19 +176,30 @@ func carry_and_land() -> bool:
 	expect(ride.in_landing_zone() and ride.lamp_state=="amber","receiver lamps go amber in the landing zone")
 	expect(ride.ghost.visible and ride.load_ghost.visible and ride.ghost_material.get_shader_parameter("glow_color")==ride.GHOST_READY,"ghost platform and ghost hip mark the landing, green in the zone")
 	game.scripted_controls[KEY_C]=true
+	var lowest: int=LAND_STEP
 	for tick in 900:
 		if crane._installed():break
 		await frames(1)
+		if tick%10==0:lowest=mini(lowest,current_step())
 	release_keys();await frames(3)
+	expect(lowest==LAND_STEP,"the manual stays on the landing step all the way down (lowest step %d)"%lowest)
 	expect(crane._installed() and game.model.assemblies.pelvis.location=="support:pelvis_gantry","held C plays the final approach and seats the hip on its bearings")
 	expect(ride.lamp_state=="green","lamps go green on seating")
 	rig_clear("seated")
+	expect(crane.attached_count()==crane.required_ends and current_step()==RELEASE_STEP,"the hip stays on the magnets until released; the manual asks for the release: step "+str(current_step()))
+	expect(cued(ride.magnets_cap),"the release step cues the platform's magnet switch")
+	game.scripted_controls[KEY_SPACE]=true;await frames(20)
+	expect(ride.phase!="fly" and ride.blocked_reason=="Release the magnets first.","Space before the release says to release the magnets: "+ride.blocked_reason)
+	release_keys();await frames(2)
+	var released: String=ride.request("magnets")
+	await frames(2)
+	expect(released.is_empty() and crane.attached_count()==0 and not crane._crane_owned(),"the magnet switch lets the seated hip go: "+released)
+	expect(current_step()==JAWS_STEP,"the manual moves on to the jaws: step "+str(current_step()))
 	return crane._installed()
 
 ## The seated hip holds itself: the magnets let go, the rider rides the empty
 ## hook down and gets out, then closes the jaws as the next step.
 func release_and_leave() -> void:
-	expect(crane.attached_count()==0 and not crane._crane_owned(),"magnets let go as the hip seats on its bearings")
 	expect(not fixture.support_secured(),"jaws are still open after release")
 	# The side deck must also pass over the top of the installed hip on retreat.
 	game.scripted_controls[KEY_SPACE]=true;await frames(110);release_keys();await frames(2)
@@ -201,7 +216,7 @@ func release_and_leave() -> void:
 	var page: Dictionary=game.runtime.definition("pelvis").manual[0]
 	var Objectives=preload("res://scripts/manual_objectives.gd")
 	var before: Dictionary=Objectives.evaluate(game,"pelvis",page)
-	expect(before.ticked==[true,true,true,true,true,false],"crane work stays ticked while the jaws are open: "+str(before.ticked))
+	expect(before.ticked==[true,true,true,true,true,true,false],"crane work stays ticked while the jaws are open: "+str(before.ticked))
 	for index in range(4):command(fixture,"jaw:"+str(index))
 	await frames(3)
 	expect(int(Objectives.evaluate(game,"pelvis",page).current)==-1,"closing the jaws completes the hip delivery step")
@@ -210,6 +225,30 @@ func release_and_leave() -> void:
 	expect(error.is_empty() and ride.phase=="" and crane.task=="foot","console takes the hook back for the foot: "+error)
 	await frames(2)
 	expect(not ride.visible,"platform is put away on console routes")
+
+const UPPER_STEP = 3
+const LAND_STEP = 4
+const RELEASE_STEP = 5
+const JAWS_STEP = 6
+
+func current_step() -> int:
+	return int(preload("res://scripts/manual_objectives.gd").evaluate(game,"pelvis",game.runtime.definition("pelvis").manual[0]).current)
+
+func _cue_entries() -> Array:
+	game.manual_progress.refresh()
+	var guidance=game.manual_control_guidance
+	guidance.refresh()
+	var entries: Array=guidance.machine.manual_control_entries(guidance.objective) if is_instance_valid(guidance.machine) else []
+	entries.append_array(guidance._performing_entries())
+	return entries
+
+## Whether the manual's current step cues this control (at any distance).
+func cued(node: Node3D) -> bool:
+	return _cue_entries().any(func(entry):return entry.node==node)
+
+func cued_machine_control(id: String) -> bool:
+	var machine=game.equipment.get_equipment(id)
+	return _cue_entries().any(func(entry):return machine.is_ancestor_of(entry.node) or machine.controls().any(func(own):return own.node==entry.node))
 
 func finish() -> void:
 	var passed=checks.all(func(check):return check.passed)

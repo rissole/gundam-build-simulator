@@ -22,7 +22,7 @@ var park_position: Vector3
 var approach_offset: Vector3
 const STATIONS = ["source","receiver","park"]
 const TITLES = {"source":"Limb Bay","receiver":"Limb Bay","park":"Parking bay"}
-const MANUAL_COMMANDS = ["pickup","down","up","go:source","go:receiver","go:park","connect","detach","ride_call","ride_pickup","ride_land"]
+const MANUAL_COMMANDS = ["pickup","down","up","go:source","go:receiver","go:park","connect","detach","ride_call","ride_pickup","ride_land","ride_release"]
 var up_y: float
 var layout: Layout
 var config: Dictionary
@@ -90,6 +90,8 @@ func setup(workshop: Node3D, scene_layout: Node3D, contract: Dictionary = {}) ->
 	_make_load();_make_rig();_make_console(contract.console_position)
 	console = Console.new();add_child(console);console.setup(self)
 	ride = preload("res://scripts/crane_ride.gd").new();add_child(ride);ride.setup(self)
+	# The platform's upper gantry switch works the workshop access gantry.
+	performs_for = ["workshop_access"]
 	game.model.changed.connect(_refresh)
 	_refresh()
 
@@ -237,8 +239,11 @@ func _interaction_error(point: Vector3, allowed: Array = []) -> String:
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	var op := str(objective.get("op",""))
 	var result: Array[Dictionary] = []
-	# Cues are for small on-rig controls; the large console needs none.
-	if op=="operate":return result
+	# Cues are for small on-rig controls; the large console needs none. Ridden
+	# steps cue the platform's own controls.
+	if op=="operate":
+		var command := str(objective.get("command",""))
+		return ride.manual_control_entries(command) if ride != null and command.begins_with("ride_") else result
 	for entry in controls():
 		var action := str(entry.action)
 		var matches := (op=="connect" and (action.begins_with("pick:") or action.begins_with("attach:"))) or (op=="detach" and action.begins_with("detach:"))
@@ -257,6 +262,7 @@ func command_label(action: String, route: String = "") -> String:
 		"ride_call":return "Call platform"
 		"ride_pickup":return "Ride the hook onto the "+str(tasks.get(route if not route.is_empty() else task,{}).get("title","load")).to_lower()
 		"ride_land":return "Hold C over the "+Layout.place_title(place_of("receiver",route))+" to land it"
+		"ride_release":return "Release the magnets"
 		"down":return "Lower crane"
 		"up":return "Raise crane"
 		"connect":return "Attach magnetic connectors"
@@ -318,9 +324,11 @@ func manual_effect(objective: Dictionary) -> Dictionary:
 	match action:
 		# Riding: the spreader clamps on at the pickup, then lands at the receiver.
 		"ride_call":return {"task":objective.get("task",""),"called":true}
-		"ride_pickup":return {"task":objective.get("task",""),"station":"source","attached":required_ends,"held":false}
-		# A seat that holds the load by itself (the hip) also lets the magnets go.
-		"ride_land":return {"station":"receiver","raised":false,"attached":0,"held":false} if objective.get("released",false) else {"station":"receiver","raised":false}
+		# No station: the load stays on the magnets while it flies and lands.
+		"ride_pickup":return {"task":objective.get("task",""),"attached":required_ends,"held":false}
+		"ride_land":return {"station":"receiver","raised":false}
+		# The rider lets the landed load go with the platform's magnet switch.
+		"ride_release":return {"attached":0,"held":false}
 		"pickup":return {"task":objective.get("task",""),"station":objective.get("at","source")}
 		"down":return {"raised":false}
 		# Raising after a delivery leaves the load behind: the connectors
@@ -815,7 +823,8 @@ func physics(delta: float) -> void:
 				else:
 					var error=_seat()
 					if not error.is_empty():blocked_reason=error;moving=false;return
-				release_pending = true
+				# A ridden load stays on the magnets until the rider releases it.
+				release_pending = ride == null or not ride.ridden(task)
 			if motion.begins_with("go:"):station = motion.get_slice(":",1);travel_from = null
 			else:raised = motion == "up"
 			motion = "";progress = 0;moving = false

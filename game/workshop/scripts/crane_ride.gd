@@ -60,6 +60,7 @@ var ghost_material := ShaderMaterial.new()
 var ghost_key: Array = []
 var operate_cap: MeshInstance3D
 var upper_cap: MeshInstance3D
+var magnets_cap: MeshInstance3D
 var spot: SpotLight3D
 var lamp_model: Node3D
 var lamps: Array[MeshInstance3D] = []
@@ -80,9 +81,8 @@ func setup(owner_crane: Node3D) -> void:
 	for part in root.find_children("*","",true,false):part.owner = null
 	add_child(root)
 	platform = root.get_node("Platform")
-	# No gate (user, 2026-12-19): the outboard side is open; walk off any time.
-	platform.get_node("Gate").free()
 	operate_cap = platform.get_node("ControlPost/Operate");upper_cap = platform.get_node("ControlPost/UpperGantry")
+	magnets_cap = platform.get_node("ControlPost/Magnets")
 	lamp_model = root.get_node("LandingLamp");lamp_model.visible = false
 	body = AnimatableBody3D.new();body.name = "CraneRidePlatform";body.sync_to_physics = false;add_child(body)
 	for empty in root.get_node("Collision").get_children():
@@ -91,9 +91,8 @@ func setup(owner_crane: Node3D) -> void:
 		# A thin walking floor: resting on the hangar floor it is an easy step.
 		if empty.name == "Collision_Floor":
 			shape.shape.size.y = FLOOR_THICKNESS;shape.set_meta("authored",empty.position+Vector3.UP*(empty.scale.y-FLOOR_THICKNESS)/2)
-		if empty.name == "Collision_Gate":shape.free()
 	root.get_node("Collision").free()
-	operate_cap.set_meta("control_bank",body);upper_cap.set_meta("control_bank",body)
+	for cap in [operate_cap,upper_cap,magnets_cap]:cap.set_meta("control_bank",body)
 	spot = SpotLight3D.new();root.get_node("HookBlock/FloorSpot").add_child(spot)
 	spot.rotation.x = -PI/2;spot.spot_range = 30;spot.spot_angle = 4.5;spot.light_energy = 6
 	spot.light_color = Color("ffe9bd");spot.shadow_enabled = false
@@ -226,9 +225,12 @@ func _update_cues() -> void:
 ## The target: over an empty hook's waiting load, the spreader seated on its
 ## lifting points; while carrying, the route's final approach with its load.
 func target_beam() -> Variant:
-	if not visible or not phase == "fly":return null
-	if crane._crane_owned():return crane._load_beam(crane.route[crane.route.size()-3])
-	if crane.attached_count() == 0 and crane._waiting(crane.task):return _pickup_beam()
+	if not visible or phase in ["call","dock","approach"] or not ridden(crane.task):return null
+	if crane.attached_count() > 0:
+		# From the moment the magnets clamp on until the landing starts.
+		if crane.station == "receiver" or crane._installed():return null
+		return crane._load_beam(crane.route[crane.route.size()-3])
+	if crane._waiting(crane.task):return _pickup_beam()
 	return null
 
 func _update_ghost() -> void:
@@ -238,11 +240,13 @@ func _update_ghost() -> void:
 	_build_ghost()
 	ghost.global_transform = _deck_transform(beam)
 	ghost.visible = true
-	var ready := in_landing_zone() if crane._crane_owned() else in_pickup_zone()
+	var loaded: bool = crane.attached_count() > 0
+	var ready := in_landing_zone() if loaded else in_pickup_zone()
 	var colour := GHOST_READY if ready else GHOST_COLOUR
-	ghost_material.set_shader_parameter("glow_color",colour)
-	load_ghost.material.set_shader_parameter("glow_color",colour)
-	if crane._crane_owned() and crane.assembly_payload:load_ghost.show_target(crane.uid,crane.route[crane.route.size()-3])
+	if ghost_material.get_shader_parameter("glow_color") != colour:
+		ghost_material.set_shader_parameter("glow_color",colour)
+		load_ghost.material.set_shader_parameter("glow_color",colour)
+	if loaded and crane.assembly_payload:load_ghost.show_target(crane.uid,crane.route[crane.route.size()-3])
 	else:load_ghost.clear()
 
 ## Copy the platform, hook and spreader meshes once per route and spreader size.
@@ -270,7 +274,21 @@ func controls() -> Array[Dictionary]:
 	var access = game.equipment.get_equipment("workshop_access")
 	if access != null:
 		var opening: bool = not access.front_open("upper") and access.channels["20.6"].goal < .5
-		result.append(crane.control_entry(upper_cap,"ride:upper","Upper gantry · "+("Open" if opening else "Close"),.12,{"point":upper_cap.global_position,"allowed":[body]}))
+		result.append(crane.control_entry(upper_cap,"ride:upper","Upper gantry · "+("Open" if opening else "Close"),.12,{"point":upper_cap.global_position,"allowed":[body],"performs":{"machine":"workshop_access","action":"upper_open" if opening else "upper_close"}}))
+	result.append(crane.control_entry(magnets_cap,"ride:magnets","Magnets · Release",.12,{"point":magnets_cap.global_position,"allowed":[body]}))
+	return result
+
+## Manual cues for the ride's own steps: the Operate cap until the platform
+## controls are open, then the magnet switch for the release.
+func manual_control_entries(command: String) -> Array[Dictionary]:
+	# Like every manual cue this shows at any distance; pressing checks reach.
+	var wanted := ""
+	match command:
+		"ride_pickup","ride_land":if not controls_ui.is_open and phase != "call" and not game.paused:wanted = "ride:operate"
+		"ride_release":if release_error().is_empty():wanted = "ride:magnets"
+	var result: Array[Dictionary] = []
+	for entry in controls():
+		if entry.action == wanted:result.append(entry)
 	return result
 
 func action_error(action: String) -> String:
@@ -281,7 +299,29 @@ func action_error(action: String) -> String:
 		"upper":
 			if not visible:return "The crane platform is away."
 			return _reach_error(upper_cap)
+		"magnets":
+			if not visible:return "The crane platform is away."
+			var error := release_error()
+			return error if not error.is_empty() else _reach_error(magnets_cap)
 	return "Unknown crane control."
+
+## The magnets let go only of a load landed on its receiver, once it holds there.
+func release_error() -> String:
+	if crane.attached_count() == 0:return "Nothing is on the magnets."
+	if crane.station != "receiver" or crane.raised or not crane.motion.is_empty():return "Land the load first."
+	for id in crane.END_IDS:
+		if crane.endpoints[id].state == "attached":
+			var error: String = crane._detach_rule_error(id)
+			if not error.is_empty():return error
+	return ""
+
+func _release() -> void:
+	for id in crane.END_IDS:
+		if crane.endpoints[id].state == "attached":crane.endpoints[id] = {"state":"stowed","point":""}
+	crane.release_pending = false
+	clang.play()
+	crane._refresh()
+	if is_instance_valid(game.get("hud")):game.hud.refresh()
 
 func request(action: String) -> String:
 	var error := action_error(action)
@@ -292,6 +332,7 @@ func request(action: String) -> String:
 		"upper":
 			var access = game.equipment.get_equipment("workshop_access")
 			return access.request("upper_close" if access.channels["20.6"].goal > .5 else "upper_open")
+		"magnets":_release()
 	return ""
 
 func _reach_error(cap: Node3D) -> String:
@@ -559,7 +600,8 @@ func _route_hold(input: Vector3, _dt: float) -> void:
 	if crane.station == "receiver" and not crane.raised:
 		if crane.attached_count() > 0:
 			# Landed loads stay; lifting one back off is not offered from the hook.
-			blocked_reason = crane._retention_block(false)
+			var error := release_error()
+			blocked_reason = "Release the magnets first." if error.is_empty() else error
 			return
 		hook = crane._beam_pose().origin;crane.raised = true;phase = "fly";velocity = Vector3.UP*.2
 		return

@@ -4893,8 +4893,18 @@
                 "machine": "service_crane",
                 "task": "pelvis",
                 "phase": "released"
-              },
-              "released": true
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_release",
+              "task": "pelvis",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "pelvis",
+                "phase": "released"
+              }
             },
             {
               "op": "operate",

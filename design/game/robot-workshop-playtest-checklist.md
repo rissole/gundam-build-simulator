@@ -110,6 +110,30 @@ problems, both fixed and awaiting recheck:
   - [ ] **Fixed: the gate opened and shut on its own.** Removed (user: "you can
     just walk off if you want"). The outboard side is open; the platform works
     like the mobile platform.
+- **User playtest, 2026-12-19 (third look).** Driving the crane feels good. Fixed:
+  - [ ] **The open-gantry step didn't cue the platform's gantry switch.** Now
+    systemic and data-driven: a control entry may declare
+    `"performs": {"machine", "action"}` (the owning equipment lists the machine in
+    `performs_for`), and the manual cues it wherever it cues that machine's own
+    control for the action. The platform switch declares `upper_open`/`upper_close`.
+    The switch is now machined steel instead of safety yellow, so the gold cue
+    stands out on it (it barely showed on yellow).
+  - [ ] **The gantry ghost appeared only once the hook was moving.** It now shows
+    from the moment the magnets clamp on, and the pickup ghost shows while the
+    platform waits to be boarded. The ride steps also cue the Operate cap until
+    the platform controls are open.
+  - [ ] **Holding C to land jumped the manual back to "Ride the hook onto the
+    hip".** The pickup step expected the crane at the pickup; during the final
+    descent the crane is at the gantry but not yet down. The step now checks only
+    that the load is on the magnets. A test checks the step every 10 ticks of the
+    descent; with the old rule it dropped to that step, as the user saw.
+  - [ ] **Release is a step, with a cue (user: "disconnect the cables after you
+    park").** Landing no longer releases the magnets. "Crane: Release the magnets"
+    follows the landing and cues a new blue magnet switch on the control post,
+    below the panel. Space before the release says "Release the magnets first."
+  - [ ] Open (from the destination-marker work): should control cues also get the
+    cone and edge arrow? A cue on a control across the hangar is as easy to miss
+    as a part glow was.
 - **Reminder for the rollout (task 5):** the first time each player uses the
   crane, the manual must explain how to get in. Later uses need only the goal.
 

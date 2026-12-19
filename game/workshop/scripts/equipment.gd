@@ -13,6 +13,11 @@ var hand_payload_hint: String = ""
 var hands_full_hint: String = "Set down the component in your hands first."
 ## Whether a click operates controls; E always does.
 var click_operates: bool = true
+## Other machines whose actions some of this equipment's controls also perform,
+## such as a platform switch that opens a gantry. Each such control entry carries
+## "performs": {"machine": id, "action": that machine's action}, and the manual
+## cues it whenever it cues that machine's own control for the action.
+var performs_for: Array[String] = []
 
 func save_version() -> int:return SAVE_VERSION
 func controls() -> Array[Dictionary]:return []

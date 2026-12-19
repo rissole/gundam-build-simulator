@@ -61,6 +61,20 @@ func _select() -> void:
 		return
 	machine = game.equipment.get_equipment(str(objective.get("machine","")))
 
+## Controls elsewhere that perform the objective machine's cued actions.
+func _performing_entries() -> Array:
+	var result: Array = []
+	if not is_instance_valid(machine):return result
+	var id := str(machine.equipment_id)
+	var actions: Array = machine.manual_control_actions(objective)
+	for equipment in game.equipment.all():
+		if equipment == machine or not equipment.performs_for.has(id):continue
+		for entry in equipment.controls():
+			var performs: Dictionary = entry.get("performs",{})
+			var action := str(performs.get("action",""))
+			if performs.get("machine","") == id and actions.has(action) and machine.action_error(action).is_empty():result.append(entry)
+	return result
+
 func clear() -> void:
 	visible_controls.clear()
 	for outline in outlines:outline.clear()
@@ -72,6 +86,7 @@ func update() -> void:
 	var eligible: Array[Node3D] = []
 	var held: Dictionary = game.desktop_input.held_control()
 	var entries: Array = machine.manual_control_entries(objective) if is_instance_valid(machine) else []
+	entries.append_array(_performing_entries())
 	var rope = game.equipment.get_equipment("rope_access")
 	if rope!=null:entries.append_array(rope.access_control_entries(objective,objective_owner,machine))
 	for entry in entries:

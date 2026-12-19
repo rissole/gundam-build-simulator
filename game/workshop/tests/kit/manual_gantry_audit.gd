@@ -139,7 +139,7 @@ static func sequence(h, game, crane, front, owner: String, authored: Dictionary,
 		elif action=="ride_land":
 			crane.station="receiver";crane.raised=false
 			load.location="support:"+str(spec.get("receiver_support","crane_rigging"))
-			if o.get("released",false):connectors(crane,false)
+		elif action=="ride_release":connectors(crane,false)
 		elif action.begins_with("go:"):crane.station=action.get_slice(":",1)
 		elif action in ["up","down"]:
 			# The connectors released themselves once the load was retained.
