@@ -2,7 +2,7 @@ extends Node3D
 ## One bin per family, including empty locations after a save or stage load.
 ## Catalogue images are baked from source meshes, shared with the hotbar.
 const INK = Color("172c35")
-const YAW = {"east":PI/2, "west":-PI/2, "south":0.0}
+const YAW = {"east":PI/2, "west":-PI/2, "south":0.0, "north":PI}
 var hall: Dictionary
 var by_family := {}
 var colours := {}
@@ -37,6 +37,13 @@ func setup() -> void:
 	for section in hall.sections:_aisle(section)
 	for column in hall.columns:_column(column)
 	_fasteners(hall.fasteners)
+	# The orientation room's rack stands apart, so it can hide with the room.
+	var room: Dictionary = preload("res://scripts/hangar_layout.gd").layout().workshop.orientation
+	colours.orientation = game.material(Color(room.colour))
+	var rack := Node3D.new()
+	rack.name = "OrientationRack"
+	game.add_child(rack)
+	for column in room.columns:_column(column,rack)
 	refresh()
 
 func _unit(unit: Dictionary) -> void:
@@ -84,11 +91,11 @@ func _aisle(section: Dictionary) -> void:
 	game.sign_text(self,section.codes,Vector3(section.cx,bottom+.115,section.z1+.003),42,INK,.0028)
 	game.box(self,Vector3(section.cx,.004,(section.z0+section.z1)/2),Vector3(hall.strip_width,.008,section.z1-section.z0),accent)
 
-func _column(column: Dictionary) -> void:
+func _column(column: Dictionary, parent: Node3D = self) -> void:
 	var frame := Node3D.new()
-	frame.position = Vector3((column.x0+column.x1)/2,0,(column.z0+column.z1)/2)
+	frame.position = Vector3((column.x0+column.x1)/2,column.get("y",0.0),(column.z0+column.z1)/2)
 	frame.rotation.y = YAW[column.facing]
-	add_child(frame)
+	parent.add_child(frame)
 	var width: float = column.x1-column.x0 if column.face=="back" else column.z1-column.z0
 	var drawer: bool = column.type=="d"
 	var levels: Array = hall.shelves

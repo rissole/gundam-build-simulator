@@ -235,15 +235,17 @@ func _open_save() -> String:
 	if save.enabled():
 		get_tree().set_auto_accept_quit(false)
 	restored_save = not staging and save.load_saved()
-	if restored_save:
-		# Restored milestones are not new: no toast or chime on load.
-		for id in builds:
-			prepared_flags[id] = build_prepared(id)
-			completed_flags[id] = build_complete(id)
+	# Restored and supplied milestones are not new: no toast or chime at startup.
+	for id in builds:
+		prepared_flags[id] = build_prepared(id)
+		completed_flags[id] = build_complete(id)
 	return flag
 
 func _place_player_and_stock() -> void:
 	player_controller.spawn(SPAWN)
+	# A fresh workshop starts in the orientation room behind the west wall.
+	var room = equipment.get_equipment("orientation")
+	if room != null and not room.released:player_controller.spawn(room.start_pose())
 	save.place_player()
 	storage = preload("res://scripts/part_storage.gd").new(self)
 	add_child(storage)
@@ -389,6 +391,7 @@ func _process(_delta: float) -> void:
 	_update_markers()
 	# Each cue may point the shared marker; the held part's destinations go last and win.
 	manual_cue_marker.clear()
+	manual_cue_marker.hold_hints(manual_progress.hint_key(),manual_progress.hint_delay(),_delta)
 	manual_control_guidance.update()
 	manual_placement_guidance.update()
 
@@ -649,15 +652,16 @@ func _state_changed() -> void:
 	if hud:hud.refresh()
 	if storage:storage.refresh()
 	for id in builds:
-		if build_prepared(id) and not prepared_flags.get(id,false):_milestone(build_label(id)+" prepared.",id)
-		if build_complete(id) and not completed_flags.get(id,false):_milestone(build_label(id)+" installation COMPLETE",id)
+		if build_prepared(id) and not prepared_flags.get(id,false):_milestone(id)
+		if build_complete(id) and not completed_flags.get(id,false):_milestone(id)
 		prepared_flags[id] = build_prepared(id)
 		completed_flags[id] = build_complete(id)
 	var errors = model.integrity_errors()
 	assert(errors.is_empty(),"; ".join(errors))
 
-func _milestone(message: String, owner: String) -> void:
-	if hud:hud.toast(message,true)
+## A finished build glows and chimes; the build itself and the step panel show
+## the result, so no toast (AGENTS.md "Player-facing text", rule 5).
+func _milestone(owner: String) -> void:
 	if chime and DisplayServer.get_name() != "headless":chime.play()
 	var glow: StandardMaterial3D = milestone_material.duplicate()
 	var glowing_mesh: MeshInstance3D = bodies[owner].get_child(0)

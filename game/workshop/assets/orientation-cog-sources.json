@@ -1,0 +1,466 @@
+{
+  "OR-100__001": {
+    "family": "OR-100",
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "rotation_degrees": [
+      0,
+      0,
+      0
+    ],
+    "primitives": [
+      {
+        "shape": "ring_plate",
+        "center": [
+          0.007,
+          0,
+          0
+        ],
+        "axis": "x",
+        "length": 0.014,
+        "inner": 0.044,
+        "outer": 0.119,
+        "holes": [
+          [
+            -0.096,
+            0,
+            0.007
+          ],
+          [
+            0.096,
+            0,
+            0.007
+          ]
+        ]
+      },
+      {
+        "shape": "tube",
+        "center": [
+          0.082,
+          0,
+          0
+        ],
+        "axis": "x",
+        "length": 0.136,
+        "inner": 0.044,
+        "outer": 0.072
+      },
+      {
+        "shape": "tube",
+        "center": [
+          0.074,
+          0,
+          0
+        ],
+        "axis": "x",
+        "length": 0.148,
+        "inner": 0.035,
+        "outer": 0.044,
+        "start_degrees": 194,
+        "end_degrees": 526
+      },
+      {
+        "shape": "tube",
+        "center": [
+          0.149,
+          0,
+          0
+        ],
+        "axis": "x",
+        "length": 0.002,
+        "inner": 0,
+        "outer": 0.044
+      },
+      {
+        "shape": "tube",
+        "center": [
+          0.168,
+          0,
+          0
+        ],
+        "axis": "x",
+        "length": 0.036,
+        "inner": 0.049,
+        "outer": 0.072
+      },
+      {
+        "shape": "tube",
+        "center": [
+          0.188,
+          0,
+          0
+        ],
+        "axis": "x",
+        "length": 0.004,
+        "inner": 0.049,
+        "outer": 0.068
+      },
+      {
+        "shape": "box",
+        "center": [
+          0.077,
+          0.075,
+          0
+        ],
+        "size": [
+          0.124,
+          0.016,
+          0.024
+        ]
+      }
+    ]
+  },
+  "OR-110__001": {
+    "family": "OR-110",
+    "position": [
+      0.014,
+      0,
+      0
+    ],
+    "rotation_degrees": [
+      0,
+      0,
+      0
+    ],
+    "primitives": [
+      {
+        "shape": "ring_plate",
+        "center": [
+          0.009,
+          0,
+          0
+        ],
+        "axis": "x",
+        "length": 0.018,
+        "inner": 0.086,
+        "outer": 0.135,
+        "holes": [
+          [
+            -0.096,
+            0,
+            0.007
+          ],
+          [
+            0.096,
+            0,
+            0.007
+          ]
+        ]
+      },
+      {
+        "shape": "tube",
+        "center": [
+          0.035,
+          0,
+          0
+        ],
+        "axis": "x",
+        "length": 0.034,
+        "inner": 0.086,
+        "outer": 0.135
+      },
+      {
+        "shape": "tube",
+        "center": [
+          0.026,
+          0,
+          0
+        ],
+        "axis": "x",
+        "length": 0.052,
+        "inner": 0.074,
+        "outer": 0.086,
+        "start_degrees": 191,
+        "end_degrees": 529
+      },
+      {
+        "shape": "tube",
+        "center": [
+          0.026,
+          0,
+          0
+        ],
+        "axis": "x",
+        "length": 0.05,
+        "inner": 0.135,
+        "outer": 0.173,
+        "start_degrees": -6.256195245497386,
+        "end_degrees": 6.256195245497386
+      },
+      {
+        "shape": "tube",
+        "center": [
+          0.026,
+          0,
+          0
+        ],
+        "axis": "x",
+        "length": 0.05,
+        "inner": 0.135,
+        "outer": 0.173,
+        "start_degrees": 23.743804754502612,
+        "end_degrees": 36.25619524549739
+      },
+      {
+        "shape": "tube",
+        "center": [
+          0.026,
+          0,
+          0
+        ],
+        "axis": "x",
+        "length": 0.05,
+        "inner": 0.135,
+        "outer": 0.173,
+        "start_degrees": 53.74380475450261,
+        "end_degrees": 66.25619524549738
+      },
+      {
+        "shape": "tube",
+        "center": [
+          0.026,
+          0,
+          0
+        ],
+        "axis": "x",
+        "length": 0.05,
+        "inner": 0.135,
+        "outer": 0.173,
+        "start_degrees": 83.74380475450262,
+        "end_degrees": 96.25619524549738
+      },
+      {
+        "shape": "tube",
+        "center": [
+          0.026,
+          0,
+          0
+        ],
+        "axis": "x",
+        "length": 0.05,
+        "inner": 0.135,
+        "outer": 0.173,
+        "start_degrees": 113.74380475450262,
+        "end_degrees": 126.25619524549738
+      },
+      {
+        "shape": "tube",
+        "center": [
+          0.026,
+          0,
+          0
+        ],
+        "axis": "x",
+        "length": 0.05,
+        "inner": 0.135,
+        "outer": 0.173,
+        "start_degrees": 143.7438047545026,
+        "end_degrees": 156.2561952454974
+      },
+      {
+        "shape": "tube",
+        "center": [
+          0.026,
+          0,
+          0
+        ],
+        "axis": "x",
+        "length": 0.05,
+        "inner": 0.135,
+        "outer": 0.173,
+        "start_degrees": 173.7438047545026,
+        "end_degrees": 186.2561952454974
+      },
+      {
+        "shape": "tube",
+        "center": [
+          0.026,
+          0,
+          0
+        ],
+        "axis": "x",
+        "length": 0.05,
+        "inner": 0.135,
+        "outer": 0.173,
+        "start_degrees": 203.7438047545026,
+        "end_degrees": 216.2561952454974
+      },
+      {
+        "shape": "tube",
+        "center": [
+          0.026,
+          0,
+          0
+        ],
+        "axis": "x",
+        "length": 0.05,
+        "inner": 0.135,
+        "outer": 0.173,
+        "start_degrees": 233.7438047545026,
+        "end_degrees": 246.2561952454974
+      },
+      {
+        "shape": "tube",
+        "center": [
+          0.026,
+          0,
+          0
+        ],
+        "axis": "x",
+        "length": 0.05,
+        "inner": 0.135,
+        "outer": 0.173,
+        "start_degrees": 263.7438047545026,
+        "end_degrees": 276.2561952454974
+      },
+      {
+        "shape": "tube",
+        "center": [
+          0.026,
+          0,
+          0
+        ],
+        "axis": "x",
+        "length": 0.05,
+        "inner": 0.135,
+        "outer": 0.173,
+        "start_degrees": 293.7438047545026,
+        "end_degrees": 306.2561952454974
+      },
+      {
+        "shape": "tube",
+        "center": [
+          0.026,
+          0,
+          0
+        ],
+        "axis": "x",
+        "length": 0.05,
+        "inner": 0.135,
+        "outer": 0.173,
+        "start_degrees": 323.7438047545026,
+        "end_degrees": 336.2561952454974
+      }
+    ]
+  },
+  "H-12030__OR1": {
+    "family": "H-12030",
+    "position": [
+      0.009,
+      0.096,
+      0
+    ],
+    "rotation_degrees": [
+      0,
+      0,
+      90
+    ],
+    "primitives": [
+      {
+        "shape": "tube",
+        "center": [
+          0,
+          0.015,
+          0
+        ],
+        "axis": "y",
+        "length": 0.012,
+        "inner": 0,
+        "outer": 0.009
+      },
+      {
+        "shape": "tube",
+        "center": [
+          0,
+          -0.006,
+          0
+        ],
+        "axis": "y",
+        "length": 0.03,
+        "inner": 0,
+        "outer": 0.006
+      }
+    ]
+  },
+  "H-12030__OR2": {
+    "family": "H-12030",
+    "position": [
+      0.009,
+      -0.096,
+      0
+    ],
+    "rotation_degrees": [
+      0,
+      0,
+      90
+    ],
+    "primitives": [
+      {
+        "shape": "tube",
+        "center": [
+          0,
+          0.015,
+          0
+        ],
+        "axis": "y",
+        "length": 0.012,
+        "inner": 0,
+        "outer": 0.009
+      },
+      {
+        "shape": "tube",
+        "center": [
+          0,
+          -0.006,
+          0
+        ],
+        "axis": "y",
+        "length": 0.03,
+        "inner": 0,
+        "outer": 0.006
+      }
+    ]
+  },
+  "OR-120__001": {
+    "family": "OR-120",
+    "position": [
+      0.171,
+      0,
+      0
+    ],
+    "rotation_degrees": [
+      0,
+      0,
+      0
+    ],
+    "primitives": [
+      {
+        "shape": "tube",
+        "center": [
+          -0.001,
+          0,
+          0
+        ],
+        "axis": "x",
+        "length": 0.04,
+        "inner": 0,
+        "outer": 0.047
+      },
+      {
+        "shape": "tube",
+        "center": [
+          0.02,
+          0,
+          0
+        ],
+        "axis": "x",
+        "length": 0.002,
+        "inner": 0,
+        "outer": 0.043
+      }
+    ]
+  }
+}

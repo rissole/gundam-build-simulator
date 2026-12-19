@@ -1,0 +1,158 @@
+{
+  "lights": [
+    {
+      "id": "booklet",
+      "type": "spot",
+      "position": [
+        -32.85,
+        9.3,
+        2.29
+      ],
+      "direction": [
+        0.264,
+        -0.965,
+        0
+      ],
+      "color": "#fff7eb",
+      "energy": 7.2,
+      "range": 5.2,
+      "spot_angle": 28,
+      "shadow": false,
+      "group": "annex"
+    },
+    {
+      "id": "work",
+      "type": "omni",
+      "position": [
+        -21.85,
+        8.75,
+        3.2
+      ],
+      "color": "#f4fcff",
+      "energy": 1.15,
+      "range": 5.7,
+      "shadow": false,
+      "group": "annex"
+    },
+    {
+      "id": "portal",
+      "type": "spot",
+      "position": [
+        -17.45,
+        9.28,
+        3.2
+      ],
+      "direction": [
+        0.8,
+        -0.6,
+        0
+      ],
+      "color": "#e3f5ff",
+      "energy": 7.0,
+      "range": 5.9,
+      "spot_angle": 48,
+      "shadow": false,
+      "group": "annex"
+    },
+    {
+      "id": "deck",
+      "type": "spot",
+      "position": [
+        -13.44,
+        8.98,
+        2.12
+      ],
+      "direction": [
+        0.53,
+        -0.848,
+        0
+      ],
+      "spot_angle": 46,
+      "color": "#e3eeff",
+      "energy": 1.45,
+      "range": 5.8,
+      "shadow": false,
+      "group": "balcony"
+    },
+    {
+      "id": "upper",
+      "type": "spot",
+      "position": [
+        -13.44,
+        6.7,
+        6.82
+      ],
+      "direction": [
+        0.58,
+        -0.799,
+        -0.16
+      ],
+      "spot_angle": 52,
+      "color": "#e3eeff",
+      "energy": 1.05,
+      "range": 5.0,
+      "shadow": false,
+      "group": "balcony"
+    },
+    {
+      "id": "turn",
+      "type": "spot",
+      "position": [
+        -13.44,
+        5.33,
+        9.78
+      ],
+      "direction": [
+        0.588,
+        -0.809,
+        0
+      ],
+      "spot_angle": 52,
+      "color": "#e3eeff",
+      "energy": 1.2,
+      "range": 4.5,
+      "shadow": false,
+      "group": "balcony"
+    },
+    {
+      "id": "lower",
+      "type": "spot",
+      "position": [
+        -13.44,
+        3.93,
+        13.08
+      ],
+      "direction": [
+        0.588,
+        -0.809,
+        0
+      ],
+      "spot_angle": 52,
+      "color": "#e3eeff",
+      "energy": 1.15,
+      "range": 5.6,
+      "shadow": false,
+      "group": "balcony"
+    },
+    {
+      "id": "under_landing",
+      "type": "spot",
+      "position": [
+        -12.75,
+        2.19,
+        9.78
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "spot_angle": 45,
+      "color": "#e3eeff",
+      "energy": 0.35,
+      "range": 3.1,
+      "shadow": false,
+      "group": "balcony"
+    }
+  ]
+}

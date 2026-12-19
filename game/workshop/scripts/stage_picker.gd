@@ -319,7 +319,7 @@ func _show_preview() -> void:
 			start_button.text = "Load saved workshop    →"
 	var fresh: bool = row.kind == "loaded" and not game.restored_save
 	diagram_column.visible = row.kind == "stage" or fresh
-	diagram.show_stage(row.id if row.kind == "stage" else "foot")
+	diagram.show_stage(row.id if row.kind == "stage" else Stages.ALL[0])
 	# A stage shows its section; other rows show only a save notice, if any.
 	var stage_row: bool = row.kind == "stage"
 	for child in sections.get_children():child.visible = not plain.is_empty() if child == plain_text else stage_row

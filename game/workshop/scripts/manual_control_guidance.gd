@@ -4,7 +4,8 @@ extends Node3D
 ## held part's destination glow, a cue shows at any distance and through models;
 ## operating the control still checks reach and sight. From afar, the manual's
 ## shared marker (manual_cue_marker.gd) points at the nearest cued control, as it
-## does for a held part's destinations.
+## does for a held part's destinations. While every destination of a fitting
+## objective faces away on a stand's work, the stand's TURN dial is cued too.
 const Outline = preload("res://scripts/interaction_outline.gd")
 const Marker = preload("res://scripts/manual_cue_marker.gd")
 const MAX_CONTROLS = 8
@@ -60,7 +61,14 @@ func _select() -> void:
 	objective = {}
 	machine = null
 	var step: Dictionary = game.manual_progress.tracked()
-	if step.is_empty() or game.manual_progress.status(str(step.owner),int(step.page))=="locked":return
+	if step.is_empty():
+		# No step to follow: the orientation room cues the manual to pick up.
+		var room = game.equipment.get_equipment("orientation")
+		if room != null and not room.pickup_objective().is_empty():
+			objective = room.pickup_objective()
+			machine = room
+		return
+	if game.manual_progress.status(str(step.owner),int(step.page))=="locked":return
 	var evaluation: Dictionary = game.manual_progress.evaluation(str(step.owner),int(step.page))
 	var index := int(evaluation.get("current",-1))
 	var objectives: Array = step.definition.get("objectives",[])
@@ -109,6 +117,10 @@ func update() -> void:
 	entries.append_array(_performing_entries())
 	var rope = game.equipment.get_equipment("rope_access")
 	if rope!=null:entries.append_array(rope.access_control_entries(objective,objective_owner,machine))
+	# Every destination faces away on a stand's work: its TURN dial is the control
+	# to use (decided by the held part's cue, manual_placement_guidance.gd).
+	var placement = game.get("manual_placement_guidance")
+	if is_instance_valid(placement):entries.append_array(placement.turn_controls())
 	for entry in entries:
 		var node = entry.get("node") as Node3D
 		if not is_instance_valid(node) or not node.is_visible_in_tree():continue

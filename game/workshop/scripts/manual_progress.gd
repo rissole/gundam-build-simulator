@@ -39,11 +39,23 @@ func _update() -> void:
 	refresh()
 	updated.emit()
 
+## The manual the player holds: "none", "orientation" or "robot". Without the
+## orientation room (model fixtures), the robot manual is always held.
+func owned() -> String:
+	var registry = game.get("equipment")
+	var room = registry.get_equipment("orientation") if registry != null else null
+	return "robot" if room == null else str(room.manual)
+
 func chapters() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var authored: Array = _data.get("chapters",[]) if _data.get("chapters") is Array else []
+	var held := owned()
 	for chapter in authored:
 		if not chapter is Dictionary:continue
+		# Each chapter belongs to one book; only the held book's chapters show.
+		if str(chapter.get("manual","robot")) != held:continue
+		# Story chapters are read, never tracked: see contents().
+		if chapter.has("story"):continue
 		var entries: Array = chapter.get("steps",[]) if chapter.get("steps") is Array else []
 		if not _owners_present(entries):continue
 		var steps: Array = []
@@ -52,8 +64,73 @@ func chapters() -> Array[Dictionary]:
 			if step.is_empty():continue
 			steps.append(step)
 		var after: Array = chapter.get("after",[]) if chapter.get("after") is Array else []
-		result.append({"id":str(chapter.get("id","")),"title":str(chapter.get("title","")),"after":after.duplicate(),"steps":steps})
+		result.append({"id":str(chapter.get("id","")),"title":str(chapter.get("title","")),"after":after.duplicate(),"steps":steps,"delayed_hints":bool(chapter.get("delayed_hints",false))})
 	return result
+
+## The held book in authored order: tracked chapters as chapters() gives them,
+## and story chapters as {"id", "title", "story": [{"title", "paragraphs",
+## "image"}]}. Story pages have no status and never show in the step panel.
+func contents() -> Array[Dictionary]:
+	# A book's story chapters come first, in authored order, then exactly the
+	# tracked chapters() list, so browsing and tracking never disagree.
+	var result: Array[Dictionary] = []
+	var authored: Array = _data.get("chapters",[]) if _data.get("chapters") is Array else []
+	var held := owned()
+	for chapter in authored:
+		if not chapter is Dictionary or str(chapter.get("manual","robot")) != held:continue
+		if not chapter.get("story") is Array:continue
+		var pages: Array = chapter.story.filter(func(page):return page is Dictionary)
+		if not pages.is_empty():result.append({"id":str(chapter.get("id","")),"title":str(chapter.get("title","")),"story":pages})
+	result.append_array(chapters())
+	return result
+
+## Seconds of play without progress before the cue's cone and edge arrow show
+## (manual_cue_marker.gd): the chapters' "hint_delay_seconds" for a tracked step
+## in a chapter with "delayed_hints", and for the orientation room's book pickups
+## (booklet, Human Manual); 0 (at once) otherwise.
+func hint_delay() -> float:
+	var seconds := float(_data.get("hint_delay_seconds",20.0))
+	var step := tracked()
+	if not step.is_empty():
+		return seconds if step.get("chapter") is Dictionary and bool(step.chapter.get("delayed_hints",false)) else 0.0
+	var room = game.equipment.get_equipment("orientation") if game.get("equipment") != null else null
+	return seconds if room != null and not room.pickup_objective().is_empty() else 0.0
+
+## What the cue is waiting on: the tracked step, its current objective and ticks,
+## what is in hand and the room's pickup. Any change is progress.
+func hint_key() -> String:
+	var key: Array = []
+	var step := tracked()
+	if not step.is_empty():
+		var state := evaluation(str(step.owner),int(step.page))
+		key.append_array([step.owner,step.page,state.get("current",-1),state.get("ticked",[])])
+	var room = game.equipment.get_equipment("orientation")
+	if room != null:key.append(room.pickup_objective())
+	key.append_array([game.held_build(),game.selected_kind])
+	return str(key)
+
+## Story text with live counts: {steps} is the robot manual's tracked steps,
+## {parts} the robot's part pieces (the orientation room's own parts excluded),
+## so the numbers never go stale as content changes.
+func story_text(text: String) -> String:
+	if not ("{steps}" in text or "{parts}" in text):return text
+	var steps := 0
+	var authored: Array = _data.get("chapters",[]) if _data.get("chapters") is Array else []
+	for chapter in authored:
+		if chapter is Dictionary and str(chapter.get("manual","robot")) == "robot" and chapter.get("steps") is Array:steps += chapter.steps.size()
+	var orientation_kinds: Array = []
+	var orientation = JSON.parse_string(FileAccess.get_file_as_string("res://assets/orientation-content.json"))
+	if orientation is Dictionary:orientation_kinds = orientation.get("parts",{}).keys()
+	var parts := 0
+	for uid in game.model.items:
+		if not str(game.model.items[uid].kind) in orientation_kinds:parts += 1
+	return text.replace("{steps}",str(steps)).replace("{parts}",str(parts))
+
+## The first story page of the held book as {"chapter", "page"}, or {}.
+func first_story() -> Dictionary:
+	for chapter in contents():
+		if chapter.has("story"):return {"chapter":chapter.id,"page":0}
+	return {}
 
 ## Stable page references come from chapter order, never completion history.
 ## Procedures register their first page and machine list in manual-chapters.

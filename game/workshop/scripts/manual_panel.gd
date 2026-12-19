@@ -110,7 +110,7 @@ func open_manual(id: String, at_page: int = -1) -> void:
 	if at_page >= 0:
 		page = at_page
 	page = clampi(page,0,page_total()-1)
-	manual.visible = true
+	hud.panel_hidden = false
 	hud.refresh()
 
 func on_progress_updated() -> void:
@@ -118,6 +118,13 @@ func on_progress_updated() -> void:
 	refresh_step_panel()
 	if hud.browser.visible:
 		hud.browser._rebuild_keep_scroll()
+
+## The panel shows while the player holds a manual with something to show, and
+## Tab has not hidden it. The orientation manual folds away once it is finished.
+func shown(step: Dictionary) -> bool:
+	if hud.panel_hidden or game.manual_progress == null:return not hud.panel_hidden
+	var held: String = game.manual_progress.owned()
+	return held == "robot" or (held == "orientation" and not step.is_empty())
 
 func _tracked_step() -> Dictionary:
 	if game == null or game.manual_progress == null:
@@ -276,7 +283,9 @@ func refresh_step_panel() -> void:
 	if diagram == null:
 		return
 	var step := _tracked_step()
-	var show_figure := not step.is_empty()
+	manual.visible = shown(step)
+	# A page may have no figure (the movement step: its keys are on the rows).
+	var show_figure := not step.is_empty() and bool(step.definition.get("figure",true))
 	diagram.visible = show_figure
 	if diagram_rule != null:
 		diagram_rule.visible = show_figure

@@ -111,11 +111,17 @@ static func evaluate(game, owner: String, page: Dictionary) -> Dictionary:
 			if machine != null:
 				var count: Vector2i = machine.manual_count(objective)
 				if count.y >= 0:counts[i] = "%d/%d"%[count.x,count.y]
+				# An independent objective ticks on its own effect, in any order
+				# (the movement rows: walk, jump, crouch).
+				if bool(objective.get("independent",false)):
+					var effect: Dictionary = machine.manual_effect(objective)
+					ticked[i] = not effect.is_empty() and _state_matches(effect,machine.manual_state())
 	# Machine objectives tick through the latest cumulative state that still matches.
 	var sequence: Array[int] = []
 	for i in objectives.size():
 		if not objectives[i] is Dictionary:continue
 		var op := str(objectives[i].get("op",""))
+		if bool(objectives[i].get("independent",false)):continue
 		if MACHINE_OPS.has(op) or (op == "seat" and objectives[i].has("via")):sequence.append(i)
 	# A machine's scope applies from its first objective, so earlier work on
 	# other machines (fitting rig inserts) ticks before the crane task starts.

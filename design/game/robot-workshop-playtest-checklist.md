@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Orientation room — 2026-12-19](#orientation-room--2026-12-19): 24 open
 - [Crane hook ride: hip slice — 2026-12-19](#crane-hook-ride-hip-slice--2026-12-19): 13 open
 - [Playtester findings — 2026-12-19](#playtester-findings--2026-12-19): 4 open
 - [Too much text — 2026-12-18](#too-much-text--2026-12-18): 3 open
@@ -37,6 +38,107 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Stages](#stages): 0 open
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
+
+## Orientation room — 2026-12-19
+
+Built from the [plan](orientation-room-plan.md) and [spatial study](orientation-room/spatial-study.md).
+A fresh workshop starts in the raised room behind the west wall; `--stage=orientation` or the
+stage picker's first entry starts there too, and every later stage starts past it.
+Mechanical checks only (`orientation_test`); nothing here has been played.
+
+Approved text (user, 2026-12-19). Don't cut or reword any of it without asking:
+
+- The main manual's name **"Mecha War Corp - Human Manual"** (user, 2026-12-19; was
+  "How to Build a Big Mecha Robot"), the backup copy in the emergency case at the stair
+  foot. Its first chapter, **"FAB-1 Failure Protocol"** (pages "Do Not Panic" and
+  "How to Use This Manual"), is story text for the user's review.
+- The booklet's prompt name **"FAB-1 Supervisor Manual"**.
+- The booklet's story pages, verbatim from the
+  [intro design](orientation-room/intro-design.md): chapter **"Welcome, Supervisor!"**
+  (page "Welcome", three paragraphs, "the absolute bare minimum required for compliance
+  purposes" with the typo fixed, user-confirmed) and its second page **"The FAB-1"**
+  (two paragraphs, "$33.71 an hour"; merged into the chapter, user, 2026-12-19).
+- The first tracked step: title **"Basic movement"**, goal **"Walk, jump and
+  crouch."**, rows "Walk (W A S D)", "Jump (Space)", "Crouch (C)".
+- The full-screen manual's only key hint: **"Esc Close"** top right, no box (user,
+  2026-12-19; was a boxed "Esc Return to workshop" plus a ↑↓ Steps / Enter Track / Esc
+  Close footer, now removed).
+
+Intro (built 2026-12-19, not yet played):
+
+- [ ] Taking the booklet from the spawn (about 2.0 m, no step first) opens the full-screen
+  manual on Welcome; Down reads The FAB-1, Esc returns to play with Basic movement
+  tracked. Do players read the pages, or close at once? Is opening the book on pickup
+  welcome or an interruption?
+- [ ] The movement rows tick in any order from play (W, Space, C) and the panel moves on
+  to the cog. The step has no figure. Is three free ticks a useful first win?
+- [ ] The two pictures (finished mecha, FAB-1) in the full-screen manual's figure frame.
+- [ ] Only the wreck's main body blocks the player (one box, user, 2026-12-19); arms,
+  tools, panels, head and base are walk-through. Does walking through the scatter read
+  as a glitch?
+- [ ] With the key footer gone, do players find ↑/↓ for pages and Enter to track a step
+  in the full-screen manual, or only click?
+- [ ] FAB-1's wreck at the stair foot, seen from the landing: solid, no prompt.
+- [ ] Delayed hints (user, 2026-12-19): in the orientation room and for the Human Manual's
+  case, the amber glow shows at once but the cone and edge arrow only after 20 s of play
+  without progress (a tick, a new objective, a part picked up or set down restarts it).
+  Tunable: `hint_delay_seconds` in `assets/manual-chapters.json`; chapters opt in with
+  `delayed_hints`. Is 20 s right?
+- [ ] Taking the Human Manual opens it on "FAB-1 Failure Protocol"; story pages now have about a
+  line between paragraphs. The wreck's eye is lit on its own lens only.
+- [ ] The wreck's red eye flicker, neck sparks and smoke wisp run only for 120 s of play
+  after the door first opens, then stop for good (user rule, 2026-12-19: "too
+  distracting otherwise"). The elapsed time is saved; later stages start with them done.
+  Is two minutes the right length?
+- [ ] The emergency case: its door swings open as the backup manual is taken.
+
+- [ ] Picking up the orientation manual from its glow, with no step panel before it.
+- [ ] Building the drive cog at the room's bench: the drawer and shelf, the stand, and
+  turning the stand to reach the two screws on the back.
+- [ ] Seating the cog in the lock, pushing in the pin and pulling the lever; does the
+  turning gear train read as "my part opened the door"?
+- [ ] The door rising, the view from the balcony, and the door shutting and locking
+  behind you once you step out.
+- [ ] Noticing the backup robot manual in its case at the stair foot, beside the wreck
+  (the glow moves there once the doorway is fully open). The table at the head of the
+  stairs is gone. The stairs stay walkable, so walking back up costs nothing.
+- [ ] Walking down and up the stair, including with something in your hands.
+- [ ] Prompts: "FAB-1 Supervisor Manual", "Lock pin", "Door lever" and the robot manual each
+  offer one action; the lever refuses with "Drive cog missing" or "Lock pin out".
+- [ ] The two screws are **H-12025** (M12 × 25), not H-12030 as planned: the game keeps
+  one drawer per part number and the room is sealed once its door locks, so the room
+  cannot share the hangar's H-12030 drawer. Keep, or allow one part in two drawers?
+- [ ] Sound: none yet (task 6 of the plan).
+
+Scripted playthrough (`orientation_playthrough_test`, diagnostic; real input only; not a
+human playtest). All 18 beats reach the hangar floor. Open questions it raised:
+
+- [ ] After taking the orientation manual nothing is cued: the hub lies on the bench and
+  must go on a stand first, but the first objective is "Fit OR-110 · Gear ring".
+  **Changed (game-wide, not yet played):** while a tracked step's build lies loose,
+  the build glows where it lies (shared amber glow and cone); once carried, the free
+  stand glows as before. Applies to the heel pads and pitch actuator too.
+- [ ] Out-of-reach refusals are now just "Out of reach" everywhere (was "Out of reach.
+  Move closer to the connection (maximum 2.35 m)."). Not yet played.
+- [ ] Build "prepared." and "installation COMPLETE" toasts are gone game-wide (AGENTS.md
+  text rule 5); the build's glow and chime remain. Not yet played.
+- [ ] The robot manual is cued only once the doorway is fully open or the player is
+  on the balcony side, so its glow no longer sits on the lock housing. Not yet played.
+- [ ] The room's stands are lettered E and F, so a new player's first stand is "Stand E".
+- [ ] The turn cue, game-wide (heel pads and pitch actuator too): while every seat for
+  the part in hand faces away on its stand, or the aimed seat does, an amber arc
+  marches under the work the short way round, the far-side seat glows fade, and the
+  stand's TURN dial is cued. A click on a hidden seat shows the "Turn the stand"
+  refusal; the stand no longer rocks (user, 2026-12-19: "awful"). The panel note "Turn the stand to reach the
+  back." stays (user, 2026-12-19). Not yet played.
+- [ ] A seat hidden behind its own work on a stand, on the far side, now says "Turn the
+  stand"; other obstructions say "View obstructed" / "Connection is obstructed" /
+  "Obstructed" (one reason, no second sentence). Not yet played.
+- [x] No door-opening hitch. The 317 ms "step" was a measuring error: the playthrough
+  timed only its own ticks, so a drag or screenshot folded many frames into one step.
+  Timed per physics frame, the windowed run has no frame over 50 ms (worst 46.8 ms,
+  p95 17 ms) with no pre-warm, so none was kept. Felt smoothness is still the player's call.
+- Keep "OR-100 · Drive cog" as the build's name (user, 2026-12-19).
 
 ## Crane hook ride: hip slice — 2026-12-19
 

@@ -75,9 +75,13 @@ func _bench_solid(body: StaticBody3D, at: Vector3, size: Vector3, angle := 0.0) 
 	col.rotation.z = angle
 	body.add_child(col)
 
+## Every fabrication bench: the hangar's two and the orientation room's one.
+static func benches() -> Array:
+	var workshop: Dictionary = preload("res://scripts/hangar_layout.gd").layout().workshop
+	return workshop.parts_hall.benches+[workshop.orientation.bench]
+
 func _make_preparation_area() -> void:
-	var hall: Dictionary = preload("res://scripts/hangar_layout.gd").layout().workshop.parts_hall
-	for bench in hall.benches:
+	for bench in benches():
 		var frame := Node3D.new()
 		frame.name = bench.id
 		game.add_child(frame)
@@ -85,12 +89,13 @@ func _make_preparation_area() -> void:
 		var z: float = (bench.z0+bench.z1)/2
 		var width: float = bench.x1-bench.x0
 		var depth: float = bench.z1-bench.z0
-		var top: float = bench.top
+		var floor_y: float = bench.get("floor",0.0)
+		var top: float = bench.top-floor_y
 		var body := StaticBody3D.new()
 		body.name = "FabricationBench"
 		body.collision_layer = PhysicsLayers.WORLD
 		frame.add_child(body)
-		body.position = Vector3(x,0,z)
+		body.position = Vector3(x,floor_y,z)
 		body.add_child(BENCH.instantiate())
 		# Continuous support across the drill pattern. Leave the space under
 		# the drawer open, including for dropped parts and sightlines.

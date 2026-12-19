@@ -11,13 +11,19 @@ func run() -> void:
 	for id in game.EQUIPMENT:expect(game.equipment.get_equipment(id)!=null,"startup registers "+id)
 	expect(game.model.assemblies.foot.location=="support:foot_store" and game.model.milestone("right_foot","complete"),"initial supports and supplied right foot are correct")
 	expect(["pad_1","pad_2","pitch"].all(func(id):return game.model.assemblies[id].parent.is_empty()),"left foot children remain available to build")
-	expect(game.hud.manual_id=="pad_1" and game.model.integrity_errors().is_empty(),"initial manual and ownership are valid")
+	var room=game.equipment.get_equipment("orientation")
+	expect(room.manual=="none" and not game.hud.manual.visible and game.model.integrity_errors().is_empty(),"a fresh workshop starts with no manual held and valid ownership")
+	# The closed orientation room hides the hangar; show it again so the checks
+	# below see the hangar as the player will. The room re-hides on its next tick.
+	expect(room.hidden_part()=="hangar","the hangar is hidden behind the orientation room's closed door")
+	for node in room._hidden:node.visible=room._hidden[node]
+	room._hidden.clear();room._hiding=""
 	expect(game.save != null and not game.save.enabled(),"automated boots never read or write the human save")
 	var braces=game.equipment.get_equipment("joint_restraints")
 	var crane=game.equipment.get_equipment("service_crane")
 	expect(braces.fixtures.size()==12 and braces.fixtures.all(func(fixture):return fixture.node.is_visible_in_tree() and not fixture.locked),"all attached braces start visibly parked on source stock")
 	expect(braces.fixtures.all(func(fixture):return fixture.node.get_parent()==crane.stock_bodies[game.model.slot_definition(fixture.owner,fixture.spec.attachment).pose_source]),"fresh braces attach to physical members instead of empty logical legs")
-	expect(preload("res://scripts/build_stages.gd").new(game).stage_errors("foot").is_empty(),"actual startup satisfies fresh stage boundary")
+	expect(preload("res://scripts/build_stages.gd").new(game).stage_errors("orientation").is_empty(),"actual startup satisfies fresh stage boundary")
 	# AGENTS.md "Player-facing text": world labels are short names, never sentences.
 	var wordy:=[]
 	for node in game.find_children("*","Label3D",true,false):

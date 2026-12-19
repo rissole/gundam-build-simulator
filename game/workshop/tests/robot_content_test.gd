@@ -88,7 +88,8 @@ func prepared_foot(t: Dictionary) -> void:
 			model.move_assembly(owner, "station:" + owner)
 			expect(fill(model, owner, model.definitions.assemblies[model.assemblies[owner].definition].slots.keys()), "Prepare existing child " + owner)
 		expect(fill(model, foot, model.definitions.assemblies[model.assemblies[foot].definition].slots.keys()), foot+" includes all its child assemblies")
-	var installed = model.items.values().filter(func(record): return not record.owner.is_empty()).size()
+	# The orientation room's hub is its build's root, owned from the start.
+	var installed = model.items.values().filter(func(record): return not record.owner.is_empty() and record.kind != "or-100").size()
 	expect(installed == 270, "Prepared boundary installs exactly 135 identities in each foot")
 	expect(model.assemblies.foot.location == "support:foot_store" and model.assemblies.right_foot.location == "support:right_foot_store", "Prepared feet remain on their separate source supports")
 	for owner in ["left_leg", "right_leg", "pelvis", "chest"]:
@@ -181,7 +182,7 @@ func complete_retention(t: Dictionary) -> void:
 	expect(model.milestone("pelvis", "left_ring_secured") and not model.milestone("pelvis", "left_leg_secured"), "Both halves and every pair secure the ring; stop cage and cylinders remain necessary")
 	expect(fill(model,"pelvis",t.data.assemblies.pelvis.milestones.left_leg_secured), "Remaining left hip cage and pinned cylinders fit")
 	expect(model.milestone("pelvis", "left_leg_secured"), "Complete left hip retention establishes structural security")
-	expect(model.items.values().filter(func(record):return not record.owner.is_empty()).size()==329, "Both prepared feet and completed left leg/hip own 329 physical identities; wider stock remains available")
+	expect(model.items.values().filter(func(record):return not record.owner.is_empty() and record.kind != "or-100").size()==329, "Both prepared feet and completed left leg/hip own 329 physical identities; wider stock remains available")
 	expect(model.integrity_errors().is_empty(), "Complete mounted child graph preserves physical ownership")
 	for sid in t.data.assemblies.pelvis.milestones.left_leg_secured:
 		if sid != "left_leg": expect(model.slot_definition("pelvis", sid).undo_requires_support == "leg_holder", "Retention recovery declares reacquired rail support: " + sid)
@@ -222,13 +223,14 @@ func recover(t: Dictionary) -> void:
 			expect(false,"Structural recovery must make progress at " + step.slot)
 			break
 	expect(model.assemblies.foot.location == "support:foot_carrier" and model.assemblies.foot.parent.is_empty(),"Full reverse returns the same prepared foot to its carrier")
-	expect(model.items.values().filter(func(record):return not record.owner.is_empty()).size() == 270,"Local left-leg recovery preserves both supplied feet's 270 identities")
+	expect(model.items.values().filter(func(record):return not record.owner.is_empty() and record.kind != "or-100").size() == 270,"Local left-leg recovery preserves both supplied feet's 270 identities")
 	expect(model.integrity_errors().is_empty(),"Full structural reverse preserves physical inventory ownership")
 
 func run() -> void:
 	for harness_first in [false, true]:
 		var t = robot_content()
-		expect(t.model.items.size() == 515 and t.content.parts.size() == 380, "Workshop supplies 135 base foot identities and the audited 380 robot identities")
+		# Plus the orientation room's five: hub, gear ring, power cell and two screws.
+		expect(t.model.items.size() == 520 and t.content.parts.size() == 385, "Workshop supplies 135 base foot identities, the audited 380 robot identities and 5 orientation identities")
 		expect(t.model.items.values().filter(func(record): return record.kind == "washer").size() == 40, "Forty M24 washers share one stock type across feet, legs and hips")
 		if not harness_first:
 			coverage(t)

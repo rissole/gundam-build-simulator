@@ -32,7 +32,7 @@ def bind_fronts(recipes, chapters):
     groups = {key: [] for key in ("upper_delivery", "upper_return", "arm_delivery", "arm_return")}
     task = ""
     for chapter in chapters:
-        for owner, index, *_ in chapter["steps"]:
+        for owner, index, *_ in chapter.get("steps", []):
             if owner not in recipes:
                 continue
             page = recipes[owner]["manual"][index]

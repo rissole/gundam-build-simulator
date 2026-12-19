@@ -1,5 +1,5 @@
 extends "res://tests/kit/harness.gd"
-## Current step panel and manual view against a fresh workshop.
+## Current step panel and manual view at the first robot stage.
 func _initialize() -> void:call_deferred("run")
 
 func key(code: Key) -> InputEventKey:
@@ -9,7 +9,7 @@ func key(code: Key) -> InputEventKey:
 	return event
 
 func run() -> void:
-	var game = await boot_workshop()
+	var game = await boot_workshop("foot")
 	var chapter: String = game.hud.chapter_line.text
 	var title: String = game.hud.page_title.text
 	var row: Node = game.hud.objective_rows.get_child(0)

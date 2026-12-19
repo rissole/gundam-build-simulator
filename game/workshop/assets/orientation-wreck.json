@@ -1,0 +1,228 @@
+{
+  "pieces": [
+    {
+      "node": "Torso",
+      "boxes": [
+        {
+          "center": [
+            -11.94,
+            0.6,
+            17.415
+          ],
+          "size": [
+            0.98,
+            1.2,
+            1.11
+          ],
+          "yaw_degrees": 0
+        }
+      ]
+    },
+    {
+      "node": "Head",
+      "boxes": [
+        {
+          "center": [
+            -11.245,
+            0.285,
+            16.895
+          ],
+          "size": [
+            0.35,
+            0.57,
+            0.47
+          ],
+          "yaw_degrees": 0
+        }
+      ]
+    },
+    {
+      "node": "Base",
+      "boxes": [
+        {
+          "center": [
+            -12.92,
+            0.33,
+            18.085
+          ],
+          "size": [
+            0.8,
+            0.66,
+            0.55
+          ],
+          "yaw_degrees": 0
+        }
+      ]
+    },
+    {
+      "node": "Arm A",
+      "boxes": [
+        {
+          "center": [
+            -11.43,
+            0.175,
+            16.395
+          ],
+          "size": [
+            0.44,
+            0.35,
+            0.37
+          ],
+          "yaw_degrees": 0
+        }
+      ]
+    },
+    {
+      "node": "Tool A",
+      "boxes": [
+        {
+          "center": [
+            -9.665,
+            0.125,
+            16.315
+          ],
+          "size": [
+            0.33,
+            0.25,
+            0.23
+          ],
+          "yaw_degrees": 0
+        }
+      ]
+    },
+    {
+      "node": "Arm B",
+      "boxes": [
+        {
+          "center": [
+            -11.82,
+            0.195,
+            18.2
+          ],
+          "size": [
+            0.7,
+            0.39,
+            0.32
+          ],
+          "yaw_degrees": 0
+        }
+      ]
+    },
+    {
+      "node": "Tool B",
+      "boxes": [
+        {
+          "center": [
+            -11.715,
+            0.12,
+            18.68
+          ],
+          "size": [
+            0.37,
+            0.24,
+            0.46
+          ],
+          "yaw_degrees": 0
+        }
+      ]
+    },
+    {
+      "node": "Panel A",
+      "boxes": [
+        {
+          "center": [
+            -11.225,
+            0.045,
+            17.245
+          ],
+          "size": [
+            0.29,
+            0.09,
+            0.11
+          ],
+          "yaw_degrees": 0
+        }
+      ]
+    },
+    {
+      "node": "Panel B",
+      "boxes": [
+        {
+          "center": [
+            -13.38,
+            0.05,
+            18.915
+          ],
+          "size": [
+            0.44,
+            0.1,
+            0.57
+          ],
+          "yaw_degrees": 0
+        }
+      ]
+    },
+    {
+      "node": "Panel C",
+      "boxes": [
+        {
+          "center": [
+            -12.9,
+            0.055,
+            17.27
+          ],
+          "size": [
+            0.46,
+            0.11,
+            0.62
+          ],
+          "yaw_degrees": 0
+        }
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "type": "flicker",
+      "position": [
+        -11.32382,
+        0.24664,
+        16.85369
+      ],
+      "material": "WreckEye",
+      "color": "#ff2036",
+      "rate_hz": 1.6,
+      "duration_s": 0.085
+    },
+    {
+      "type": "sparks",
+      "position": [
+        -12.20313,
+        0.1285,
+        17.04668
+      ],
+      "colors": [
+        "#69edff",
+        "#ffffff"
+      ],
+      "rate_hz": 0.46,
+      "count": 3,
+      "lifetime_s": 0.14,
+      "speed_m_s": 1.45
+    },
+    {
+      "type": "smoke",
+      "position": [
+        -12.01243,
+        0.58703,
+        17.3216
+      ],
+      "color": "#86939c",
+      "rate_hz": 4,
+      "lifetime_s": 1.7,
+      "speed_m_s": 0.34,
+      "opacity": 0.13,
+      "radius_m": 0.042
+    }
+  ]
+}

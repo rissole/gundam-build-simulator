@@ -42,6 +42,8 @@ var action_slots: Array[Dictionary]:
 	get:
 		return pocket_bar.action_slots
 
+## Tab hid the step panel.
+var panel_hidden := false
 # Step panel and tracked manual page (manual_panel.gd).
 var manual: PanelContainer:
 	get:
@@ -346,9 +348,16 @@ func diagram_entries(owner: String, page_index: int) -> Array:
 func _refresh_step_panel() -> void:
 	step_panel.refresh_step_panel()
 
+## Tab hides the step panel; showing a manual page brings it back.
+func toggle_panel() -> void:
+	panel_hidden = not panel_hidden
+	step_panel.refresh_step_panel()
+
 func handle_manual_browser_input(event: InputEvent) -> bool:
 	if browser == null:return false
 	if event is InputEventKey and event.pressed and not event.echo:
+		# No manual in hand, nothing to open.
+		if event.physical_keycode == KEY_M and game.manual_progress != null and game.manual_progress.owned() == "none":return true
 		if event.physical_keycode == KEY_M:
 			if browser.visible:browser.close_browser()
 			elif not game.paused:browser.open_browser()

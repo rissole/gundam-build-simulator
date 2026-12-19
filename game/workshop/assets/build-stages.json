@@ -1,5 +1,6 @@
 {
   "groups": [
+    {"id": "orientation", "title": "Orientation"},
     {"id": "foot", "title": "Left foot"},
     {"id": "legs", "title": "Hip and legs"},
     {"id": "torso", "title": "Torso"},
@@ -8,6 +9,13 @@
     {"id": "finished", "title": "Finished"}
   ],
   "stages": [
+    {
+      "id": "orientation",
+      "title": "Orientation",
+      "group": "orientation",
+      "modules": [],
+      "you_do": "Build the drive cog and open the door to the workshop."
+    },
     {
       "id": "foot",
       "title": "Left-foot heel pads",

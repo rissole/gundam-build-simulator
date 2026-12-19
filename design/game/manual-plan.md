@@ -249,6 +249,12 @@ is in the linked finding; visibility/reach and player acceptance remain separate
    (option C) replace the browser, suggestions, build cycling and parent/child
    navigation (`manual_panel_test`). Z undoes in the aimed build, else the current
    step's. No rendered review has run.
+   Story pages (2026-12-19, the FAB-1 Supervisor Manual): a chapter with `story`
+   (`[{title, paragraphs, image}]`) instead of `steps` is read only in the full-screen
+   manual, in authored order before the tracked chapters (`manual_progress.contents()`).
+   It is never tracked, has no status and never reaches the step panel; its picture
+   shows only once the image exists. A page's `figure: false` hides its figure; an
+   objective's `independent: true` ticks on its own machine effect in any order.
 4. **Next:** `build_stages` walks the pilot's objectives (machine `manual_actions`
    for real requests, staging shortcuts for player actions) so stage runs prove
    the manual sequence. Proving it needs the named stage diagnostics, which run

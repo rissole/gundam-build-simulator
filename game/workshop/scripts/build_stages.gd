@@ -10,9 +10,11 @@ const DATA_PATH = "res://assets/build-stages.json"
 static var DATA: Dictionary = _read()
 ## Every stage name, in build order.
 static var ALL: Array = DATA.stages.map(func(s):return str(s.id))
+## The orientation room comes first; it leaves through the hangar's west wall.
+static var ORIENTATION_STAGES: Array = DATA.stages.filter(func(s):return s.group=="orientation").map(func(s):return str(s.id))
 ## The left foot is built before the robot structure's first stage.
 static var FOOT_STAGES: Array = DATA.stages.filter(func(s):return s.group=="foot").map(func(s):return str(s.id))
-static var STAGES: Array = ALL.filter(func(id):return id not in FOOT_STAGES)
+static var STAGES: Array = ALL.filter(func(id):return id not in FOOT_STAGES and id not in ORIENTATION_STAGES)
 static var TITLES: Dictionary = _titles()
 var game: Node
 ## Optional diagnostic observer, told before each staged control and given each
@@ -60,6 +62,14 @@ func stage_errors(stage: String) -> Array[String]:
 	var model=game.model;var rail=_equipment("leg_rail");var carrier=_equipment("foot_carrier")
 	var fixture=_equipment("module_supports");var crane=_equipment("service_crane")
 	_need(errors,crane.station=="park" and crane.raised and crane.attached_count()==0 and not crane.moving and crane.motion.is_empty(),"Park the empty crane raised with no motion.")
+	var room=_equipment("orientation")
+	if stage in ORIENTATION_STAGES:
+		_need(errors,room!=null and room.manual=="none" and not room.released and not room.pin and room.door=="closed" and not (room.walked or room.jumped or room.crouched),"Close the fresh orientation room's door, with no manual held.")
+		_location(errors,"drive_cog","loose")
+		_need(errors,model.assemblies.drive_cog.slots.keys().all(func(sid):return sid=="base" or model.assemblies.drive_cog.slots[sid].is_empty()),"The drive cog must be unbuilt.")
+		_need(errors,model.items.keys().all(func(uid):return not model.items[uid].owner.is_empty() or model.items[uid].location==game.part_defs[uid].get("location","bin")),"Fresh workshop stock must remain at its authored source.")
+		return errors
+	_need(errors,room!=null and room.released and room.door=="locked" and room.manual=="robot" and model.assemblies.drive_cog.parent=="door_lock","Leave the orientation room with the robot manual, door locked.")
 	if stage in FOOT_STAGES:
 		var turning=_equipment("foot_fixture")
 		_location(errors,"foot","support:foot_store")
@@ -151,6 +161,7 @@ func complete(stage: String) -> String:
 	var errors=stage_errors(stage)
 	if not errors.is_empty():return stage+": "+"; ".join(errors)
 	match stage:
+		"orientation":return _orientation()
 		"foot":Staging.prepare_foot(game,true);return ""
 		"actuator":Staging.prepare_foot(game);return ""
 		"pelvis":return _pelvis()
@@ -296,6 +307,22 @@ func _park() -> String:
 	if error.is_empty():error=gantry_front("upper",false)
 	if error.is_empty():error=gantry_front("lower",false)
 	return error
+
+## Builds the drive cog, seats and pins it, and leaves the room with the robot
+## manual, the door locked behind; the player stands at the hangar spawn.
+func _orientation() -> String:
+	var error: String=game.automation.suspend_at_station("drive_cog","prep5")
+	if not error.is_empty():return "drive_cog: "+error
+	_fill("drive_cog")
+	if not game.model.milestone("drive_cog","prepared"):return "drive_cog: the supplied cog is not prepared."
+	error=game.model.move_assembly("drive_cog","held")
+	if not error.is_empty():return "drive_cog: "+error
+	var result: Dictionary=game.model.install("door_lock","cog","drive_cog")
+	if not result.ok:return "door_lock: "+str(result.get("error",""))
+	game.mount_build("drive_cog")
+	_equipment("orientation").supply_complete()
+	game.player_controller.spawn(game.SPAWN)
+	return ""
 
 func _pelvis() -> String:
 	var fixture=_equipment("module_supports")

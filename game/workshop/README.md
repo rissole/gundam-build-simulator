@@ -173,6 +173,14 @@ stage the same way, with `boot_workshop("<stage>")` in [tests/kit](tests/kit).
 Stage ids and the picker's text live in [build-stages.json](assets/build-stages.json),
 which `./play.command --stage` also reads.
 
+A new workshop starts in the orientation room behind the hangar's west wall
+(stage `orientation`): pick up the orientation manual, build the drive cog, open
+the door, and take the robot manual at the top of the stairs. Every later stage
+supplies that room and starts in the hangar. The room's content is written by
+`python3 game/workshop/tools/author_orientation.py` from the models' cog sources;
+[orientation_room.gd](scripts/orientation_room.gd) owns its door, lock, manuals and
+which manual is held. [Plan](../../design/game/orientation-room-plan.md).
+
 ## Building the left leg
 
 The [robot workshop plan](../../design/game/robot-workshop-plan.md) describes

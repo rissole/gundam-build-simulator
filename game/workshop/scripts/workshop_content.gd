@@ -1,5 +1,6 @@
 extends RefCounted
 ## Content materialization. Patches replace explicitly named fields, never save data.
+const ORIENTATION = "res://assets/orientation-content.json"
 
 static func scenario() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://assets/heel-pads.json"))
@@ -63,8 +64,16 @@ static func load_workshop() -> Dictionary:
 	for field in ["parts","parents","equipment","robot"]:leg_content[field] = extension[field]
 	for field in ["builds","mirror_sources","prepared_branches"]:
 		if extension.has(field):leg_content[field] = extension[field]
+	# The orientation room: the drive cog build and the door lock it fits.
+	var room: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ORIENTATION))
+	apply_definitions(data,room)
+	leg_content.sources.merge(JSON.parse_string(FileAccess.get_file_as_string(room.sources)),true)
+	leg_content.sources.merge(room.frames,true)
+	leg_content.parts.append_array(room.items)
+	leg_content.parents.append_array(room.parents)
 	config.parts.append_array(leg_content.parts)
 	config.builds.append_array(leg_content.get("builds",[]))
+	config.builds.append_array(room.builds)
 	config.parents = leg_content.parents.duplicate(true)
 	config.supports = leg_content.supports.duplicate(true)
 	# The turning foot fixture stands in for the left foot's bay store.

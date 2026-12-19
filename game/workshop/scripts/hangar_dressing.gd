@@ -35,7 +35,7 @@ func build(env: Environment, key: DirectionalLight3D) -> void:
 	_environment(env,key)
 	_materials()
 	var blockout: Node3D = game.leg_layout.blockout
-	for id in ["floor","wall_x-14","wall_x26","wall_z-9","wall_z39"]:blockout.pieces[id].visual.visible = false
+	for id in ["floor","wall_x-14","wall_x-14_south","wall_x-14_sill","wall_x-14_lintel","wall_x26","wall_z-9","wall_z39"]:blockout.pieces[id].visual.visible = false
 	blockout.pieces.roof.visual.material_override = mats.deck
 	blockout.pieces.roof.visual.layers |= ROOM_REFLECTION_LAYER
 	for id in blockout.pieces:
@@ -202,6 +202,24 @@ func _runs(wall: String, inset: float) -> Array:
 	if wall == "N":runs = [[-13.85+inset,DOOR.x],[DOOR.y,25.85-inset]]
 	return runs
 
+## The orientation room's doorway in the west wall: [along0, along1, y0, y1].
+func _doorway() -> Array:
+	var door: Dictionary = game.leg_layout.layout().workshop.orientation.door
+	return [door.z0,door.z1,door.y0,door.y1]
+
+## Cladding pieces [a0, a1, y0, y1] for one wall panel, leaving the doorway open.
+func _cladding(wall: String, a0: float, a1: float) -> Array:
+	var door := _doorway()
+	if wall != "W" or a1 <= door[0] or a0 >= door[1]:return [[a0,a1,0.0,25.0]]
+	return [[a0,door[0],0.0,25.0],[door[1],a1,0.0,25.0],[door[0],door[1],0.0,door[2]],[door[0],door[1],door[3],25.0]]
+
+## The west tray is recessed flush where the balcony and stair meet the wall.
+func _tray_runs(wall: String) -> Array:
+	var runs: Array = _runs(wall,.35)
+	if wall != "W":return runs
+	var recess: Array = game.leg_layout.layout().workshop.orientation.tray_recess
+	return [[runs[0][0],recess[0]],[recess[1],runs[0][1]]]
+
 func _floor(bays: Array) -> void:
 	# 4 m slabs with 15 mm sawcut joints over a dark base. One mesh per slab
 	# keeps every floor surface within reach of at most 8 spot cones.
@@ -222,14 +240,15 @@ func _walls() -> void:
 		var count = 6 if long else 5
 		for i in count:
 			var p0 = a0+(a1-a0)*i/count
-			_wall_box(wall,p0,p0+(a1-a0)/count,0,25,-.3,.3,mats.cladding,true)
+			for piece in _cladding(wall,p0,p0+(a1-a0)/count):
+				_wall_box(wall,piece[0],piece[1],piece[2],piece[3],-.3,.3,mats.cladding,true)
 		# Precast dado to 3.2 m in ~4 m panels with dark joints.
 		for run in _runs(wall,.08):
 			var n = maxi(1,int((run[1]-run[0])/4.0))
 			for i in n:
 				var p0 = run[0]+(run[1]-run[0])*i/n
 				_wall_box(wall,p0+.01,p0+(run[1]-run[0])/n-.01,0,3.2,0,.08,mats.dado)
-		for run in _runs(wall,.35):_wall_box(wall,run[0],run[1],4.55,4.65,0,.35,mats.tray)
+		for run in _tray_runs(wall):_wall_box(wall,run[0],run[1],4.55,4.65,0,.35,mats.tray)
 		# Dark top band so the roof recedes; it runs behind the door head.
 		_wall_box(wall,a0 if long else -13.81,a1 if long else 25.81,21.6,25,0,.04,mats.upper)
 		if long:_clerestory(wall)

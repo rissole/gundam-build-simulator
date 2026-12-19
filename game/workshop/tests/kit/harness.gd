@@ -46,7 +46,8 @@ static func instantiate_workshop(tree: SceneTree, options: Dictionary = {}) -> N
 	return workshop
 
 ## Boots the robot workshop, then supplies earlier work up to `stage` as the
-## --stage launch flag does. "" keeps a fresh workshop at the foot stage.
+## --stage launch flag does. "" keeps a fresh workshop in the orientation room;
+## "foot" starts in the hangar with the robot manual.
 func boot_workshop(stage: String = "", settle_frames: int = 8, options: Dictionary = {}) -> Node:
 	var workshop = instantiate_workshop(self,options)
 	await frames(settle_frames)

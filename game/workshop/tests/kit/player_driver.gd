@@ -24,6 +24,19 @@ func click(button: MouseButton = MOUSE_BUTTON_LEFT, ctrl: bool = false, pressed:
 	event.button_index = button;event.ctrl_pressed = ctrl;event.pressed = pressed
 	game.automation.send(event)
 
+## Press a mouse button, move the mouse by `motion` in `steps` frames, release:
+## a drag on an aimed drag control (left) or the aimed workpiece (right).
+func drag(motion: Vector2, steps: int = 12, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
+	click(button)
+	await frames(1)
+	for step in range(steps):
+		var event = InputEventMouseMotion.new()
+		event.relative = motion/steps
+		game.automation.send(event)
+		await frames(1)
+	click(button,false,false)
+	await frames(1)
+
 func look(point: Vector3) -> void:
 	var direction = point-game.camera.global_position
 	var yaw = atan2(-direction.x,-direction.z)
