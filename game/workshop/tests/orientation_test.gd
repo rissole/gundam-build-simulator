@@ -268,7 +268,7 @@ func run() -> void:
 	await frames(3)
 	expect(game.manual_progress.hint_delay()==20.0,"the Human Manual's pickup cue is delayed too")
 	expect(room.request("take:robot").is_empty() and room.manual=="robot","picking up the robot manual holds it")
-	expect(browser.visible and browser.selected_step().story and browser.selected_step().title=="Congratulations (Again)" and browser.detail_box.get_child(0).text.contains("catastrophic failure") and browser.detail_box.get_child(1).text.contains(" steps and ") and not browser.detail_box.get_child(1).text.contains("{"),"taking the Human Manual opens it on Read This First, with live step and part counts: "+browser.detail_box.get_child(1).text)
+	expect(browser.visible and browser.selected_step().story and browser.selected_step().title=="Congratulations (Again)" and browser.detail_box.get_child(0).text.contains("catastrophic failure") and browser.detail_box.get_child(0).text.contains(" steps detailing ") and not browser.detail_box.get_child(0).text.contains("{"),"taking the Human Manual opens it on Read This First, with live step and part counts: "+browser.detail_box.get_child(0).text)
 	key(game,KEY_ESCAPE)
 	await frames(2)
 	expect(not browser.visible and not game.paused,"Esc closes it")

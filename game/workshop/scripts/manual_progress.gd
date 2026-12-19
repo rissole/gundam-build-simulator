@@ -110,10 +110,10 @@ func hint_key() -> String:
 	return str(key)
 
 ## Story text with live counts: {steps} is the robot manual's tracked steps,
-## {parts} the robot's part pieces (the orientation room's own parts excluded),
+## {parts} the robot's part pieces ({parts_over} rounded down to the hundred) (the orientation room's own parts excluded),
 ## so the numbers never go stale as content changes.
 func story_text(text: String) -> String:
-	if not ("{steps}" in text or "{parts}" in text):return text
+	if not ("{steps}" in text or "{parts" in text):return text
 	var steps := 0
 	var authored: Array = _data.get("chapters",[]) if _data.get("chapters") is Array else []
 	for chapter in authored:
@@ -124,7 +124,8 @@ func story_text(text: String) -> String:
 	var parts := 0
 	for uid in game.model.items:
 		if not str(game.model.items[uid].kind) in orientation_kinds:parts += 1
-	return text.replace("{steps}",str(steps)).replace("{parts}",str(parts))
+	# {parts_over}: rounded down to the hundred, for "over N parts".
+	return text.replace("{steps}",str(steps)).replace("{parts_over}",str(parts/100*100)).replace("{parts}",str(parts))
 
 ## The first story page of the held book as {"chapter", "page"}, or {}.
 func first_story() -> Dictionary:
