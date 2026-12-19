@@ -2,8 +2,7 @@
 
 Status: **design approved 2026-12-19** (decisions below); being built. Asked for by the user after playing
 the orientation room. Concepts: [intro/](intro/README.md) (Astra). Wreck placement:
-[intro/placement-study.md](intro/placement-study.md) (Astra). Cog build clarity:
-[intro/cog-clarity-options.md](intro/cog-clarity-options.md). Parent plan:
+[intro/placement-study.md](intro/placement-study.md) (Astra). Parent plan:
 [orientation-room-plan.md](../orientation-room-plan.md).
 
 ## The story (user, 2026-12-19)
@@ -74,7 +73,7 @@ Two story notes:
 
 ## Cog build clarity (investigation)
 
-[cog-clarity-options.md](intro/cog-clarity-options.md). Why it was "always just yellow": the
+Why it was "always just yellow": the
 amber cue glows at every seat through the part, so the back seats look like front holes;
 aiming at a hidden seat changes nothing in 3D (only the prompt text); green needs a seat
 that is both visible and in reach; and amber means three things. Recommended: when every
@@ -82,7 +81,11 @@ remaining seat faces away, an amber arc arrow circles under the work in the shor
 direction and the TURN dial gets the control cue; far-side seat ghosts drop to a faint
 steady glow; the panel note is cut. (A refused click also rocked the stand ~10°; removed
 2026-12-19 after playtest.) Covers the turn
-back for the power cell too. Decisions in the options doc.
+back for the power cell too. The arc also shows while the player aims at a seat that faces
+away, even if another seat is in view (2026-12-19). Not chosen: a click that turns the
+stand for the player (drops the lesson of using TURN), hatched depth-aware cues (changes
+every approved through-wall cue; unreadable on small screws), and a third "aimed but
+blocked" colour (breaks the two-colour rule and doesn't say "turn").
 
 ## Player-facing text (drafts for approval)
 

@@ -4,7 +4,7 @@ Status: **built 2026-12-19; routine suites pass; not yet played; no sound yet.**
 concepts and the [spatial study](orientation-room/spatial-study.md) were approved by the
 user on 2026-12-19 ([decisions](#decisions)). Models: [models/orientation-room](../../models/orientation-room/README.md).
 Player checks: [playtest checklist](robot-workshop-playtest-checklist.md#orientation-room--2026-12-19).
-Sound (task 6) waits on the user's picks from the [shortlist](handoff/orientation-room/sounds.md).
+Sound (task 6) waits on the user's picks from the [shortlist](orientation-room/sounds.md).
 
 **Built differently from this plan, with reasons:**
 
