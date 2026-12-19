@@ -1,5 +1,6 @@
 extends "res://tests/kit/harness.gd"
-## Held-part destination selection against a stub manual and build. No workshop
+## Held-part destination selection, and the unstarted build's own cue, against
+## a stub manual and build. No workshop
 ## construction, walked acceptance or rendered review.
 const Guidance = preload("res://scripts/manual_placement_guidance.gd")
 const Marker = preload("res://scripts/manual_cue_marker.gd")
@@ -44,6 +45,7 @@ class World extends Node3D:
 	var camera: Camera3D
 	var bodies={}
 	var stations={}
+	var builds={}
 	func held_build() -> String:return held
 	func interactable_assembly(owner: String) -> bool:return owner=="frame"
 	func slot_pose(_owner: String,sid: String) -> Transform3D:return Transform3D(Basis.IDENTITY,Vector3(1 if sid=="bolt_a" else 2,0,0))
@@ -120,6 +122,11 @@ func run() -> void:
 	expect(cue.placements()==[{"station":"far","build":"frame"}],"Occupied stations are skipped")
 	game.model.assemblies["spare"]={"definition":"arm","location":"station:far","slots":{}};cue.update()
 	expect(cue.placements().is_empty() and not cue.assembly_ghost.visible,"No glow when no station can take the build")
+	game.held="";game.model.assemblies.frame.location="loose";game.builds={"frame":{}};game.manual_progress.current=0;cue.update()
+	expect(cue.placements()==[{"pickup":"frame","build":"frame"}] and cue.assembly_ghost.visible and cue.assembly_ghost.global_position==Vector3.ZERO,"Before the step's build hangs on a stand, the build glows where it lies")
+	game.target={"type":"assembly","build":"frame"};cue.update()
+	expect(not cue.assembly_ghost.visible,"Aiming at the build to pick it up hands over to its pickup outline")
+	game.target={}
 	var passed=checks.all(func(check):return check.passed)
 	print("MANUAL_PLACEMENT_GUIDANCE ","PASS" if passed else "FAIL"," ",checks.size()," checks")
 	quit(0 if passed else 1)

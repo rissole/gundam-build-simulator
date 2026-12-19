@@ -44,6 +44,8 @@ var _rest: Dictionary = {}
 var _lamp_material: StandardMaterial3D
 var _hidden: Dictionary = {}
 var _hiding := ""
+## Rendered frame until which the hangar stays drawn behind the closed door, or
+## -1 before play starts. See _wanted_hiding().
 var _flicker := 0.0
 var _rng := RandomNumberGenerator.new()
 
@@ -223,7 +225,39 @@ func _build_visuals() -> void:
 	for id in ["pin","lever","Rack","Idler1","Idler2","Shaft"]:
 		if parts.get(id) != null:_rest[id] = parts[id].transform
 
+## The room's lights as data (models/orientation-room), when present:
+## {"lights": [...]} or a bare list of {id, type "omni"|"spot", position,
+## direction (spot), color ("#rrggbb" or [r, g, b]), energy, range, spot_angle
+## (degrees), shadow, group "annex"|"balcony"}. Annex lights hide with the annex.
+## They add to the layout's ceiling fill lights (workshop.orientation.lights).
+const LIGHTS = "res://assets/orientation-lights.json"
+
 func _build_lights() -> void:
+	var authored: Array = _authored_lights()
+	for entry in authored:
+		var light: Light3D
+		if str(entry.get("type","omni")) == "spot":
+			var spot := SpotLight3D.new()
+			spot.spot_range = float(entry.get("range",8.0))
+			spot.spot_angle = float(entry.get("spot_angle",45.0))
+			light = spot
+		else:
+			var omni := OmniLight3D.new()
+			omni.omni_range = float(entry.get("range",8.0))
+			light = omni
+		light.name = str(entry.get("id","Light"))
+		light.light_energy = float(entry.get("energy",1.0))
+		light.light_color = _colour(entry.get("color","#ffffff"))
+		light.shadow_enabled = bool(entry.get("shadow",false))
+		var group: Node3D = balcony_root if str(entry.get("group","annex")) == "balcony" else annex_root
+		group.add_child(light)
+		# The room and its roots sit at the origin: local is world.
+		light.position = _vec(entry.position)
+		var direction := _vec(entry.get("direction",[0,-1,0])).normalized()
+		if light is SpotLight3D and not direction.is_zero_approx():
+			var up := Vector3.BACK if absf(direction.dot(Vector3.UP)) > .99 else Vector3.UP
+			light.basis = Basis.looking_at(direction,up)
+	# The layout's three ceiling fills stay: the authored set adds accent lights.
 	for at in spec.lights:
 		var light := OmniLight3D.new()
 		light.position = _vec(at)
@@ -232,6 +266,19 @@ func _build_lights() -> void:
 		light.light_color = Color("e9f2f7")
 		light.shadow_enabled = false
 		annex_root.add_child(light)
+
+func _authored_lights() -> Array:
+	if not FileAccess.file_exists(LIGHTS):return []
+	var data = JSON.parse_string(FileAccess.get_file_as_string(LIGHTS))
+	var list = data.get("lights",[]) if data is Dictionary else data
+	if not list is Array:
+		push_error("orientation-lights.json: expected a list of lights")
+		return []
+	return list.filter(func(entry):return entry is Dictionary and entry.get("position") is Array)
+
+func _colour(value: Variant) -> Color:
+	if value is Array and value.size() >= 3:return Color(float(value[0]),float(value[1]),float(value[2]))
+	return Color(str(value))
 
 # --- State and motion ----------------------------------------------------------
 
@@ -399,6 +446,9 @@ func manual_control_actions(objective: Dictionary) -> Array:
 	match command:
 		"pin":return [] if pin else ["pin"]
 		"open":return ["lever"]
+		# The cue draws through walls: from the lock the book sits right behind the
+		# housing. Cue it once the doorway is fully open, or from the balcony side.
+		"take:robot":return [command] if (door == "open" and not moving) or (is_instance_valid(game.player) and game.player.global_position.x > spec.door.x1) else []
 	return [command]
 
 ## Undoing the seated cog needs the pin out first; a released lock stays.

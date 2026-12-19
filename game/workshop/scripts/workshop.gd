@@ -650,15 +650,16 @@ func _state_changed() -> void:
 	if hud:hud.refresh()
 	if storage:storage.refresh()
 	for id in builds:
-		if build_prepared(id) and not prepared_flags.get(id,false):_milestone(build_label(id)+" prepared.",id)
-		if build_complete(id) and not completed_flags.get(id,false):_milestone(build_label(id)+" installation COMPLETE",id)
+		if build_prepared(id) and not prepared_flags.get(id,false):_milestone(id)
+		if build_complete(id) and not completed_flags.get(id,false):_milestone(id)
 		prepared_flags[id] = build_prepared(id)
 		completed_flags[id] = build_complete(id)
 	var errors = model.integrity_errors()
 	assert(errors.is_empty(),"; ".join(errors))
 
-func _milestone(message: String, owner: String) -> void:
-	if hud:hud.toast(message,true)
+## A finished build glows and chimes; the build itself and the step panel show
+## the result, so no toast (AGENTS.md "Player-facing text", rule 5).
+func _milestone(owner: String) -> void:
 	if chime and DisplayServer.get_name() != "headless":chime.play()
 	var glow: StandardMaterial3D = milestone_material.duplicate()
 	var glowing_mesh: MeshInstance3D = bodies[owner].get_child(0)

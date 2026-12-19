@@ -43,13 +43,20 @@ func clear() -> void:
 
 ## Destinations for the held part on the tracked step's current objective:
 ## {"owner","sid"} for a component, {"owner","sid","build"} for a held assembly
-## and {"station","build"} for the step's own build.
+## and {"station","build"} for the step's own build. Before the step's own
+## build is on a stand, {"pickup","build"} cues the build where it lies.
 func placements() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var step: Dictionary = game.manual_progress.tracked()
 	if step.is_empty() or game.manual_progress.status(str(step.owner),int(step.page))=="locked":return result
 	var owner := str(step.owner)
 	var held_build: String = game.held_build()
+	# A workbench build not yet started lies loose (on its bench or wherever it
+	# was set down); nothing fits until it hangs on a stand, so cue the build.
+	var builds = game.get("builds")
+	if held_build.is_empty() and builds is Dictionary and builds.has(owner) and str(game.model.assemblies[owner].get("location",""))=="loose":
+		result.append({"pickup":owner,"build":owner})
+		return result
 	# The step's own build is worked on on a workbench stand.
 	if held_build==owner:
 		var station := _free_station(owner)
@@ -130,8 +137,10 @@ func _merge(box: AABB) -> void:
 	_has_bounds = true
 
 func _previewed(placement: Dictionary) -> bool:
-	if not is_instance_valid(game.ghost) or not game.ghost.visible:return false
 	var target: Dictionary = game.target
+	# Aiming at the build to pick it up: its pickup outline takes over.
+	if placement.has("pickup"):return target.get("type","")=="assembly" and target.get("build","")==placement.build
+	if not is_instance_valid(game.ghost) or not game.ghost.visible:return false
 	if placement.has("station"):return target.get("type","")=="prep" and target.get("station","")==placement.station
 	if placement.has("build"):return target.get("type","")=="mount" and target.get("owner","")==placement.owner and target.get("mount","")==placement.sid
 	return target.get("type","")=="component" and target.get("owner","")==placement.owner and target.get("sid","")==placement.sid
@@ -156,5 +165,7 @@ func _show_assembly(placement: Dictionary) -> void:
 	for child in assembly_ghost.get_children():
 		var visual = child.get_meta("body_visual")
 		child.visible = is_instance_valid(visual) and visual.visible
-	assembly_ghost.global_transform = game.stations[placement.station].global_transform if placement.has("station") else game.runtime.mount_pose(placement.owner,placement.sid,build)
+	if placement.has("pickup"):assembly_ghost.global_transform = game.assembly_node(build).global_transform
+	elif placement.has("station"):assembly_ghost.global_transform = game.stations[placement.station].global_transform
+	else:assembly_ghost.global_transform = game.runtime.mount_pose(placement.owner,placement.sid,build)
 	assembly_ghost.visible = true

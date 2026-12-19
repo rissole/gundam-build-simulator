@@ -7,22 +7,25 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
-ASSETS = Path(__file__).resolve().parents[2] / "game/workshop/assets"
+HERE = Path(__file__).resolve().parent
+PROPOSAL = json.loads((HERE/"placement-changes.json").read_text())
+LX, LZ = PROPOSAL["lectern"]["x"], PROPOSAL["lectern"]["z"]
+ASSETS = HERE.parents[1] / "game/workshop/assets"
 ZERO = (0,0,0)
 PIVOT = (-14.50,5.92,5.65)
 PIN = (-14.64,6.14,5.10)
 SEAT = (-14.434,6.52,5.8)
 EXPECTED = {
-    "annex": dict(Shell=ZERO, Lights=ZERO, FlickerStrip=(-28.45,9.369,3.2),
+    "annex": dict(Shell=ZERO, Services=ZERO, Portal=ZERO, Lights=ZERO, FlickerStrip=(-28.45,9.369,3.2),
                   Numeral=(-31.15,7.14,6.197)),
     "door": dict(Frame=ZERO, Leaf=(-14,6.79,3.2), Lamp=(-14,8.73,3.2)),
     "lock": dict(Housing=(-14.315,6.34,5.425), Glass=(-14.477,6.52,5.8),
                  Rack=(-14.438,6.52,4.916), Idler1=(-14.438,6.52,5.098),
                  Idler2=(-14.438,6.52,5.462), Shaft=SEAT, CogSeat=SEAT,
                  Pin=PIN, PinAxis=PIN, Lever=PIVOT, LeverPivot=PIVOT),
-    "props": dict(Lectern=(-31.8,5.04,1.85), OrientationManual=(-31.8,6.042351,1.85),
+    "props": dict(Lectern=(LX,5.04,LZ), OrientationManual=(LX,6.042351,LZ),
                   RobotManualTable=(-13.52,5.04,5.2), RobotManual=(-13.52,5.94,5.2)),
-    "balcony": dict.fromkeys("Deck Rails Brackets Flight1 Landing Flight2 Posts".split(), ZERO),
+    "balcony": dict.fromkeys("Deck Rails Brackets Flight1 Landing Flight2 Posts StairLights".split(), ZERO),
 }
 EPS = 1e-5
 
@@ -78,7 +81,7 @@ def imported():
                         assert hit
                         check(game(loc)[axis],plane)
                 print("Six interior shell planes verified")
-            if name in ("Shell","Frame"):
+            if name in ("Shell","Frame","Portal","Services","StairLights"):
                 for tri in mesh.loop_triangles:
                     x,y,z,u,v,w = bounds(pts[list(tri.vertices)])
                     if w<=1.70+EPS or z>=4.70-EPS or v<=5.04+EPS:
@@ -95,7 +98,7 @@ def imported():
                     assert z >= 5-EPS or y >= 2.1-EPS, name
                     assert u <= -11.5+EPS or w <= 5+EPS, name
         print(asset,triangles,'triangles')
-        assert 0 < triangles < (30000 if asset=='annex' else 15000)
+        assert 0 < triangles < (40000 if asset=='annex' else 15000)
     return meshes,origins
 
 
@@ -131,6 +134,72 @@ def placement(m):
     for z in (1.7,4.75):
         check(bounds(pts[abs(pts[:,2]-z)<.09]),(-13.85,4.04,z-.08,-11.45,4.84,z+.08))
     print("Placement checks passed")
+
+
+def lighting(m):
+    lights = json.loads((ASSETS/"orientation-lights.json").read_text())["lights"]
+    layout = json.loads((ASSETS/"workshop-layout.json").read_text())["workshop"]["orientation"]
+    annex = [v for v in lights if v["group"]=="annex"]
+    balcony = [v for v in lights if v["group"]=="balcony"]
+    assert len(annex)+len(layout["lights"]) <= 6 and len(balcony)<=6
+    assert len(annex)+len(balcony)==len(lights)==len({v["id"] for v in lights})
+    for spec in lights:
+        assert spec["shadow"] is False and spec["type"] in ("omni","spot")
+        assert spec["energy"]>0 and spec["range"]>0
+        color = spec["color"]
+        assert len(color)==7 and color.startswith("#") and int(color[1:],16)>0
+        assert len(spec["position"])==3
+        if spec["type"]=="spot":
+            assert abs(dist(spec["direction"],ZERO)-1)<.001 and 0<spec["spot_angle"]<90
+
+    # Check actual fixture vertices over the walking surface. Ignore the
+    # underside fixture below the landing and the in-guard light strips.
+    for x,y,z in m["StairLights"]:
+        if 10.08 < z < 12.08 and y < 2.52:
+            assert y >= 2.10
+            continue
+        rise = sum(np.clip(z-head,0,3.78)*2/3 for head in (6.30,12.08))
+        if min(abs(x+13.61),abs(x+11.89)) < .04 and abs(y-(5.04-rise+.515)) < .05:
+            continue
+        assert y-(5.04-rise) > 2.10, (x,y,z)
+
+    # Every exterior source should sit just under its lens. Allow a small
+    # tolerance for the chamfer. Evaluate the cone at both sides of each tread.
+    for spec in balcony:
+        x,y,z = spec["position"]
+        delta = m["StairLights"]-[x,y,z]
+        assert np.any((abs(delta[:,0])<.55) & (abs(delta[:,2])<.4)
+                      & (delta[:,1]>.04) & (delta[:,1]<.08)),spec
+    def covered(target):
+        for spec in balcony:
+            if spec["id"]=="under_landing":
+                continue
+            ray = np.array(target)-spec["position"]
+            d = np.linalg.norm(ray)
+            if d < spec["range"] and ray @ spec["direction"] > d*np.cos(np.deg2rad(spec["spot_angle"])):
+                return True
+        return False
+    for y,z in ((5.04,6.30),(2.52,12.08)):
+        for i in range(14):
+            for x in (-13.50,-12.75,-12.00):
+                assert covered((x,y-.18*i,z+.27*i+.135))
+    for target in ((-13.52,6.06,5.2),(-11.33,5.04,1.83),(-12.75,2.52,11.08),(-12.75,0,16.86)):
+        assert covered(target),target
+    print("Light budgets, lens positions and beam coverage passed")
+
+
+def approach(m):
+    # The control uses the centre of the imported book bounds. The collision
+    # box remains lower than the rest, so the pickup ray clears its top.
+    book = bounds(m["OrientationManual"])
+    at = (book[:3]+book[3:])/2
+    start = dist((-34.65,6.67,3.2),at)
+    pickup = dist((-33,6.67,3.2),at)
+    assert start>2.35>pickup and at[1]>5.04+.94
+    assert m["Lectern"][:,2].max()+.26 < 3.2
+    # +X rises on the rest, presenting the cover toward the starting eye.
+    assert np.corrcoef(m["OrientationManual"][:,:2].T)[0,1]>.95
+    print(f"Book from spawn {start:.3f} m, pickup {pickup:.3f} m")
 
 
 def rolling_check(teeth, m, origins):
@@ -265,4 +334,6 @@ def cog(m,origins):
 
 meshes, origins = imported()
 placement(meshes)
+approach(meshes)
+lighting(meshes)
 cog(meshes,origins)

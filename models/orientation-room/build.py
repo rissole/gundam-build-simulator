@@ -9,6 +9,7 @@ from mathutils import Vector, Matrix
 HERE = Path(__file__).resolve().parent
 ASSETS = HERE.parents[1] / "game/workshop/assets"
 H = 5.04
+PLACEMENTS = json.loads((HERE/"placement-changes.json").read_text())
 SEAT = (-14.434, 6.52, 5.8)
 PIVOT = (-14.5, 5.92, 5.65)
 PIN = (-14.64, 6.14, 5.10)
@@ -227,7 +228,79 @@ def numeral(p, mat, at, axis, height):
         p.loft(mat, loops, closed=True)
 
 
+def services():
+    p = Part()
+    duct = finish("Galvanised trunk", "94a3aa", .22)
+    band = finish("Petrol blue paint", "487e88", .08)
+    cover = finish("Service enamel", "c0c9c7", .12)
+    # A continuous supply duct and two smaller returns under each edge beam.
+    for s in SIGNS:
+        z = 3.2+s*2.70
+        p.box(duct,(-25.15,9.178,z),(21.98,.254,.458),axis=0,cut=.048)
+        for dz,r,mat in ((.093,.051,band),(-.082,.037,trim)):
+            p.pin(mat,(-25.15,8.96,z+dz),0,r,21.98,12)
+        for i in range(10):
+            x = -35.05+2.2*i
+            p.box(iron,(x,9.178,z),(.056,.28,.477),.004,0,.048)
+            p.box(trim,(x,9.015,z+s*.202),(.084,.532,.04))
+            p.box(trim,(x,8.882,z),(.084,.035,.428),.006)
+            for dz,r in ((.093,.064),(-.082,.05)):
+                p.pin(silver,(x,8.96,z+dz),0,r,.074,12)
+        for x in (-30.65,-21.85,-17.45):
+            p.box(iron,(x+1.1,9.178,z-s*.231),(1.12,.148,.016))
+            for j in range(15):
+                p.box(trim,(x+.596+j*.072,9.178,z-s*.244),(.024,.131,.014))
+        # Painted lanes with short white witness marks at the work area.
+        for a,b in [(-28.31,-24.45),(-24.25,-18.15),(-17.95,-14.25)]:
+            p.box(band,((a+b)/2,H+.001,3.2+s*1.49),(b-a,.002,.073))
+        p.box(band,(-28.35,H+.001,3.2+s*1.276),(.073,.002,.50))
+        for x in (-24.35,-18.05):
+            p.box(paper,(x,H+.001,3.2+s*1.49),(.14,.002,.073))
+            p.box(band,(x,H+.001,3.2+s*1.80),(.073,.002,.49))
+    # Flush filter doors. Keep the bench work spheres and stock fronts clear.
+    for x,s in ((-30.15,-1),(-18.15,1),(-26.15,1)):
+        z = 3.2+3*s
+        p.box(trim,(x,6.18,z-s*.007),(1.46,1.29,.014),axis=2,cut=.048)
+        p.box(cover,(x,6.18,z-s*.018),(1.438,1.268,.012),.004,2,.042)
+        p.box(iron,(x,6.02,z-s*.026),(1.21,.55,.008),axis=2,cut=.02)
+        for j in range(8):
+            p.box(duct,(x,5.782+j*.068,z-s*.036),(1.19,.039,.02),.004,2)
+        for a in SIGNS:
+            p.box(steel,(x+a*.54,6.64,z-s*.027),(.136,.035,.012))
+            for b in SIGNS:
+                p.pin(iron,(x+a*.663,6.18+b*.57,z-s*.026),2,.014,.009,8)
+        p.box(band,(x,6.645,z-s*.025),(.29,.076,.005))
+    p.emit("Services")
+
+
+def bulkhead_surround():
+    p = Part()
+    # Full-width end wall. A passive cooling grille balances the lock case.
+    for t in SIGNS:
+        z = 3.2+t*2.225
+        p.box(iron,(-14.162,7.29,z),(.024,4.5,1.45))
+        for y,h in ((5.364,.618),(8.255,2.49)):
+            p.box(steel,(-14.188,y,z),(.045,h,1.39),.008,0,.055)
+        p.box(dark,(-14.181,6.34,z),(.026,1.324,1.391),axis=0,cut=.044)
+        p.box(trim,(-14.22,8.02,3.2+t*1.665),(.088,1.94,.28),.015,0,.06)
+        p.box(dark,(-14.269,8.02,3.2+t*1.665),(.02,1.66,.142),axis=0,cut=.036)
+        p.box(white,(-14.284,8.02,3.2+t*1.665),(.014,1.56,.079))
+        for i in range(7):
+            p.box(iron,(-14.219,7.4+.094*i,3.2+t*2.38),(.026,.049,.68))
+        for y in (5.36,8.95):
+            for a in SIGNS:
+                p.pin(silver,(-14.216,y,z+a*.55),0,.031,.015,8)
+    p.box(steel,(-14.239,6.34,.975),(.13,1.30,1.35),.016,0,.046)
+    p.box(dark,(-14.31,6.34,.975),(.024,1.05,1.11),axis=0,cut=.039)
+    for j in range(11):
+        p.box(iron,(-14.33,5.89+.09*j,.975),(.036,.045,1.07),.005,0)
+    p.box(iron,(-14.165,9.231,3.2),(.03,.615,3.1))
+    p.emit("Portal")
+
+
 def annex():
+    services()
+    bulkhead_surround()
     p, lights, flicker = Part(), Part(), Part()
     p.bounds(joint,-36.25,-14.15,4.89,5.015,.1,6.3)
     p.bounds(iron,-36.25,-14.15,9.54,9.69,.1,6.3)
@@ -240,6 +313,7 @@ def annex():
         strip.box(dim if strip is flicker else white,(x,9.369,3.2),(.202,.014,3.22))
         for j in range(3):
             p.box(floor,(x,5.0275,1.2+2*j),(2.197,.025,1.997))
+    rack_x = PLACEMENTS["rack"]["x"]
     for s in SIGNS:
         z = 3.2+s*3
         p.box(joint,(-25.15,7.29,z+s*.067),(22,4.5,.09))
@@ -248,7 +322,7 @@ def annex():
         for i in range(11):
             for y,h in [(6.645,3.21),(8.895,1.29)]:
                 p.box(wall,(-35.15+2*i,y,z+s*.011),(1.994,h-.006,.022))
-        for a,b in ([(-36.15,-26.81),(-25.19,-14.15)] if s>0 else [(-36.15,-14.15)]):
+        for a,b in ([(-36.15,rack_x-.81),(rack_x+.81,-14.15)] if s>0 else [(-36.15,-14.15)]):
             p.box(trim,((a+b)/2,5.141,z-s*.016),(b-a,.202,.032),.004)
     p.bounds(joint,-36.27,-36.172,H,9.54,.2,6.2)
     for z in (1.2,3.2,5.2):
@@ -284,11 +358,21 @@ def door():
         frame.pin(trim,(x+s*.093,8.73,3.2),0,.125,.02,32)
         lamp.turn(lens,(x+s*.105,8.73,3.2),0,
                   sorted([(-s*.004,.111),(s*.019,.106),(s*.039,.084),(s*.049,.052)]),32)
-        for y in (6.19,7.39):
-            leaf.box(iron,(-14+s*.054,y,3.2),(.014,.178,2.994))
-            leaf.box(trim,(-14+s*.069,y,3.2),(.022,.151,2.996),.006,0)
-        for y in (5.09,8.49):
-            leaf.box(iron,(-14+s*.058,y,3.2),(.022,.10,2.998),.003,0)
+        # One rigid pressure plate, a recessed circular boss and four radial dogs.
+        # The outermost face stays at 80 mm from the lift centre plane.
+        leaf.box(iron,(-14+s*.051,6.79,3.2),(.008,3.41,2.93),axis=0,cut=.45)
+        leaf.box(trim,(-14+s*.06,6.79,3.2),(.012,3.25,2.77),.004,0,.45)
+        leaf.box(steel,(-14+s*.068,6.79,3.2),(.008,3.02,2.54),axis=0,cut=.39)
+        for mat,r,offset in [(dark,.685,.073),(silver,.598,.075),(iron,.536,.077),(trim,.29,.079)]:
+            leaf.pin(mat,(-14+s*offset,6.79,3.2),0,r,.002,48)
+        for t in SIGNS:
+            for u in SIGNS:
+                leaf.transform = (Matrix.Translation((-14+s*.072,6.79+t*.84,3.2+u*.715))
+                                  @ Matrix.Rotation(atan2(u*.65,t*.76),4,'X'))
+                leaf.box(iron,ZERO,(.012,1.085,.117),.003,0,.022)
+                leaf.transform = Matrix.Identity(4)
+                leaf.pin(silver,(-14+s*.078,6.79+t*1.22,3.2+u*1.04),0,.049,.004,8)
+            leaf.box(iron,(-14+s*.06,6.79,3.2+t*1.46),(.022,2.5,.078))
     frame.bounds(iron,-14.15,-13.85,5.01,H,1.7,4.7)
     frame.emit("Frame")
     leaf.emit("Leaf",(-14,6.79,3.2))
@@ -393,29 +477,34 @@ def lock():
 
 def props():
     p = Part()
-    x,z = -31.8,1.85
+    x,z = PLACEMENTS["lectern"]["x"],PLACEMENTS["lectern"]["z"]
     p.box(steel,(x,H+.019,z),(.48,.038,.48),.004,1,.022)
-    p.box(iron,(x,5.538,z),(.136,.94,.136),axis=1,cut=.009)
+    p.box(steel,(x,5.538,z),(.146,.94,.174),axis=1,cut=.015)
+    p.box(trim,(x-.073,5.538,z),(.012,.78,.105),.003,0,.015)
+    p.box(iron,(x,5.117,z),(.184,.08,.214),.005,1,.024)
+    p.box(iron,(x,5.936,z),(.25,.089,.32),.008,1,.024)
     for a in SIGNS:
         for b in SIGNS:
             p.pin(silver,(x+a*.19,H+.043,z+b*.19),1,.015,.01,6)
     tilt = radians(18)
     rest = (x,6.14-.316*sin(tilt),z)
-    slope = Matrix.Translation(rest) @ Matrix.Rotation(tilt,4,'X')
+    slope = Matrix.Translation(rest) @ Matrix.Rotation(-pi/2,4,'Y') @ Matrix.Rotation(tilt,4,'X')
     p.transform = slope
     p.box(steel,(0,-.021,0),(.55,.042,.64),.004)
     for s in SIGNS:
         p.box(trim,(s*.269,.014,.092),(.012,.036,.438),.002)
     p.box(trim,(0,.014,.31),(.526,.028,.018),.002)
+    p.box(trim,(0,-.016,.321),(.526,.036,.008))
+    p.box(iron,(0,.003,-.028),(.455,.006,.465),axis=1,cut=.024)
     p.emit("Lectern",(x,H,z))
     p = Part()
-    p.transform = slope
+    p.transform = slope @ Matrix.Translation((0,.006,0))
     p.box(edges,(0,.005,0),(.185,.009,.265))
     p.box(paper,(0,.0105,0),(.19,.002,.27))
     p.pin(paper,(-.093,.006,0),2,.0055,.27,10)
     for s in SIGNS:
         p.box(silver,(-.089,.0118,s*.082),(.002,.001,.029))
-    p.transform = slope @ Matrix.Rotation(pi/2,4,'Y')
+    p.transform = p.transform @ Matrix.Rotation(pi/2,4,'Y')
     numeral(p,steel,(0,.01175,0),1,.088)
     p.emit("OrientationManual",rest)
 
@@ -482,7 +571,68 @@ def grate(p,x0,x1,y,z0,z1):
         p.bounds(iron,x0+.08,x1-.08,y-.16,y-.044,z-.035,z+.035)
 
 
+def lighting():
+    p = Part()
+    # Hangar fixture enamel and LED tint. These lenses are at eye level,
+    # much closer than the gantry strips (emission 3.0).
+    housing = finish("Stair light housing", "2a2f31", .4, .5)
+    diffuser = finish("Frosted stair lens", "bedbf2", glow=.42)
+    strip = finish("Guard strip", "bedbf2", glow=.12)
+    underside = finish("Landing lens", "bedbf2", glow=.26)
+    # Additions to the three existing game omnis.
+    payload = [
+        dict(id="booklet", type="spot", position=(-32.85,9.30,2.29),
+             direction=(.264,-.965,0), color="#fff7eb", energy=7.2, range=5.2,
+             spot_angle=28, shadow=False, group="annex"),
+        dict(id="work", type="omni", position=(-21.85,8.75,3.2),
+             color="#f4fcff", energy=1.15, range=5.7, shadow=False, group="annex"),
+        dict(id="portal", type="spot", position=(-17.45,9.28,3.2),
+             direction=(.8,-.6,0), color="#e3f5ff", energy=7.0, range=5.9,
+             spot_angle=48, shadow=False, group="annex"),
+    ]
+    def light(name, pos, energy, reach, angle, direction, color):
+        spec = dict(id=name, type="spot", position=tuple(round(v,4) for v in pos),
+                    direction=direction, spot_angle=angle,
+                    color=color, energy=energy, range=reach, shadow=False, group="balcony")
+        payload.append(spec)
+
+    # orientation_room.gd keeps default spot attenuation (1, versus 2 for
+    # hangar task lights). Aim across the treads to keep the wall in the
+    # soft edge of each cone. The table takes the warm key colour.
+    for name,y,z,energy,reach,angle,aim in [
+            ("deck",9.03,2.12,1.45,5.8,46,(.53,-.848,0)),
+            ("table",7.89,5.2,.7,4.2,42,(.423,-.906,0)),
+            ("upper",6.75,8.12,1.05,5.0,52,(.588,-.809,0)),
+            ("turn",5.38,11.08,1.2,4.5,52,(.588,-.809,0)),
+            ("lower",3.98,14.38,1.15,5.6,52,(.588,-.809,0))]:
+        p.box(iron,(-13.816,y+.12,z),(.068,.36,.38),.01,0,.024)
+        for dz in (-.122,.122):
+            p.box(trim,(-13.624,y+.18,z+dz),(.34,.068,.045))
+        p.box(housing,(-13.44,y+.122,z),(.37,.144,.91),.022,1,.065)
+        p.box(dark,(-13.44,y+.046,z),(.33,.04,.86),axis=1,cut=.05)
+        p.box(diffuser,(-13.44,y+.02,z),(.277,.038,.782),.008,1,.038)
+        light(name,(-13.44,y-.05,z),energy,reach,angle,aim,
+              "#ffe9cf" if name=="table" else "#e3eeff")
+    p.box(housing,(-12.75,2.292,11.08),(1.16,.06,.186),.009)
+    p.box(underside,(-12.75,2.248,11.08),(1.06,.03,.128),.006)
+    light("under_landing",(-12.75,2.19,11.08),.35,3.1,45,(0,-1,0),"#e3eeff")
+    # Short lengths let the rail posts interrupt the light. All stay inside
+    # the existing 80 mm guard profiles, including the flat landing.
+    for x in (-13.61,-11.89):
+        for z,y in ((6.30,H),(12.08,2.52)):
+            def point(i):
+                return (x,y+.515-i*.18,z+i*.27)
+            for first,last in ((0,5),(5,10),(10,14)):
+                p.span(strip,point(first+.33),point(last-.33),circle(.016,8))
+        p.pin(strip,(x,3.035,11.08),2,.016,1.84,8)
+    p.emit("StairLights")
+    path = ASSETS/"orientation-lights.json"
+    path.write_text(json.dumps({"lights":payload},indent=2)+"\n")
+
+
 def balcony():
+    lighting()
+    nosing = finish("Anti-slip edge", "b9c2c6", rough=.78)
     p = Part()
     grate(p,-13.85,-10.95,H,1.45,5)
     grate(p,-13.85,-11.8,H,5,6.3)
@@ -534,7 +684,7 @@ def balcony():
         for i in range(14):
             z,y = head+i*.27,top-i*.18
             for dz in (.016,.254):
-                p.box(trim,(-12.75,y-.024,z+dz),(1.64,.048,.032))
+                p.box(nosing if dz==.254 else trim,(-12.75,y-.024,z+dz),(1.64,.048,.032))
             for j in range(3):
                 p.box(steel,(-12.75,y-.018,z+.075+.06*j),(1.64,.036,.021))
             for j in range(12):

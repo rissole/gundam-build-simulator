@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Orientation room — 2026-12-19](#orientation-room--2026-12-19): 15 open
+- [Orientation room — 2026-12-19](#orientation-room--2026-12-19): 16 open
 - [Crane hook ride: hip slice — 2026-12-19](#crane-hook-ride-hip-slice--2026-12-19): 13 open
 - [Playtester findings — 2026-12-19](#playtester-findings--2026-12-19): 4 open
 - [Too much text — 2026-12-18](#too-much-text--2026-12-18): 3 open
@@ -71,18 +71,25 @@ Scripted playthrough (`orientation_playthrough_test`, diagnostic; real input onl
 human playtest). All 18 beats reach the hangar floor. Open questions it raised:
 
 - [ ] After taking the orientation manual nothing is cued: the hub lies on the bench and
-  must go on a stand first, but the first objective is "Fit OR-110 · Gear ring" and the
-  goal only says "Build the cog at the workbench." The heel-pad step names the stand
-  ("Hang FA-302 … on a workbench stand"); the cog step could too.
-- [ ] Aiming at a control from just over 2.35 m says "Out of reach. Move closer to the
-  connection (maximum 2.35 m)." — "connection" for a book, and longer than one reason.
-- [ ] Milestone toasts: "OR-100 · Drive cog prepared." and "OR-100 · Drive cog
-  installation COMPLETE" appear when the cog is seated, before the pin and lever.
-- [ ] From the lock, the robot manual's glow and cone show through the wall onto the lock
-  housing while the door rises, as if part of the lock.
+  must go on a stand first, but the first objective is "Fit OR-110 · Gear ring".
+  **Changed (game-wide, not yet played):** while a tracked step's build lies loose,
+  the build glows where it lies (shared amber glow and cone); once carried, the free
+  stand glows as before. Applies to the heel pads and pitch actuator too.
+- [ ] Out-of-reach refusals are now just "Out of reach" everywhere (was "Out of reach.
+  Move closer to the connection (maximum 2.35 m)."). Not yet played.
+- [ ] Build "prepared." and "installation COMPLETE" toasts are gone game-wide (AGENTS.md
+  text rule 5); the build's glow and chime remain. Not yet played.
+- [ ] The robot manual is cued only once the doorway is fully open or the player is
+  on the balcony side, so its glow no longer sits on the lock housing. Not yet played.
 - [ ] The room's stands are lettered E and F, so a new player's first stand is "Stand E".
-- [ ] Clicking a screw seat from the front refuses with the generic "Connection is
-  obstructed. Approach its exposed side."; only the panel note says to turn the stand.
+- [ ] A seat hidden behind its own work on a stand, on the far side, now says "Turn the
+  stand"; other obstructions say "View obstructed" / "Connection is obstructed" /
+  "Obstructed" (one reason, no second sentence). Not yet played.
+- [x] No door-opening hitch. The 317 ms "step" was a measuring error: the playthrough
+  timed only its own ticks, so a drag or screenshot folded many frames into one step.
+  Timed per physics frame, the windowed run has no frame over 50 ms (worst 46.8 ms,
+  p95 17 ms) with no pre-warm, so none was kept. Felt smoothness is still the player's call.
+- Keep "OR-100 · Drive cog" as the build's name (user, 2026-12-19).
 
 ## Crane hook ride: hip slice — 2026-12-19
 

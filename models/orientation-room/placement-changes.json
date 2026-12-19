@@ -1,0 +1,10 @@
+{
+  "lectern": {
+    "x": -31.96, "z": 2.29,
+    "reason": "Bring the booklet into the foreground just left of the clear centreline. The west-facing rest is baked into the GLB."
+  },
+  "rack": {
+    "x": -22.40, "z": 5.90,
+    "reason": "Pair stock with the bench in one work area and shorten the crossing between them."
+  }
+}

@@ -141,12 +141,13 @@ func access(check_approach: bool = true) -> String:
 	if game.target.get("discovery_only",false):return game._snap_guidance_message()
 	var equipment_error: String = game.equipment_access_error(game.target.owner)
 	if not equipment_error.is_empty():return equipment_error
-	if game.camera.global_position.distance_to(game.target.point) > game.REACH:return "Out of reach. Move closer to this component."
+	if game.camera.global_position.distance_to(game.target.point) > game.REACH:return "Out of reach"
 	var owner: String = game.target.owner
 	var policy_error: String = game.model.assembly_access_error(owner,game.target.sid)
 	if not policy_error.is_empty():return policy_error
 	var body: Node3D = game.assembly_node(owner)
-	if not game._visible(game.target.point,receiving_bodies(owner,game.target.sid),service_access(owner,game.target.sid),sight_depth(owner,game.target.sid)):return "View obstructed. Approach the station's open side."
+	if not game._visible(game.target.point,receiving_bodies(owner,game.target.sid),service_access(owner,game.target.sid),sight_depth(owner,game.target.sid)):
+		return "Turn the stand" if game.targeting.turn_would_expose(game.target.point,owner) else "View obstructed"
 	if check_approach and is_instance_valid(held_body):return game._carry_placement_error(slot_pose(game.target.owner,game.target.sid),held_body,body)
 	return ""
 
@@ -212,8 +213,8 @@ func hold_at(uid: String, at: Transform3D) -> void:
 ## sightline; the fitted component itself may stand in front of the connection.
 func removal_access(owner: String, sid: String) -> String:
 	var point: Vector3 = slot_point(owner,sid)
-	if game.camera.global_position.distance_to(point) > game.REACH:return "Out of reach. Move closer to this component."
-	if not game._visible(point,receiving_bodies(owner,sid),true):return "View obstructed. Approach the station's open side."
+	if game.camera.global_position.distance_to(point) > game.REACH:return "Out of reach"
+	if not game._visible(point,receiving_bodies(owner,sid),true):return "View obstructed"
 	return ""
 
 func drop(to_bin: bool = false) -> void:

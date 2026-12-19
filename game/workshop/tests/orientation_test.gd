@@ -51,8 +51,8 @@ func run() -> void:
 	expect(["Orientation manual","Pick up"] in labels and [room.ROBOT_MANUAL,"Pick up"] in labels,"the books are named and offer one action: "+str(labels))
 	# The orientation manual, aimed at from in front of the lectern.
 	var floor_y: float=spec.annex.floor+.03
-	var lectern_error: String=await aim(game,"take:orientation",Vector3(-31.8,floor_y,2.75))
-	expect(lectern_error=="","the orientation manual is in reach and unobstructed from its lectern: "+lectern_error+" "+str(game.target.get("point","")))
+	var lectern_error: String=await aim(game,"take:orientation",Vector3(-32.9,floor_y,2.29))
+	expect(lectern_error=="","the orientation manual is in reach and unobstructed from in front of its lectern (west): "+lectern_error+" "+str(game.target.get("point","")))
 	expect(room.request("take:orientation").is_empty() and room.manual=="orientation","picking up the orientation manual holds it")
 	await settle(game)
 	expect(step_title(game)=="Build the drive cog" and game.hud.manual.visible,"the panel shows the first orientation step")

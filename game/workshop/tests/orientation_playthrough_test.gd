@@ -64,11 +64,17 @@ func tick(count: int = 1) -> void:
 		await physics_frame
 		_sample()
 
+## Every physics frame is timed on its own, so waits inside the input driver
+## (a drag, a walk) don't fold several frames into one "step".
+func _frame_time() -> void:
+	var now := Time.get_ticks_usec()
+	if last_us > 0:
+		step_us.append(now-last_us)
+		if now-last_us > 50000:say("    HITCH %.0f ms during '%s' at %s" % [(now-last_us)/1000.0,current.get("name",""),_v(game.player.global_position)])
+	last_us = now
+
 func _sample() -> void:
 	ticks += 1
-	var now := Time.get_ticks_usec()
-	if last_us > 0:step_us.append(now-last_us)
-	last_us = now
 	var at: Vector3 = game.player.global_position
 	walked += Vector2(at.x-last_position.x,at.z-last_position.z).length()
 	last_position = at
@@ -214,7 +220,8 @@ func cue() -> String:
 	if not control.is_empty() and game.manual_control_guidance.machine != null:
 		parts.append("control %s on %s" % [control.get("command",control.get("op","")),game.manual_control_guidance.machine.equipment_id if game.manual_control_guidance.machine != null else "?"])
 	for placement in game.manual_placement_guidance.placements():
-		if placement.has("station"):parts.append("stand "+str(placement.station))
+		if placement.has("pickup"):parts.append("build "+str(placement.pickup)+" where it lies")
+		elif placement.has("station"):parts.append("stand "+str(placement.station))
 		elif placement.has("build"):parts.append("mount %s.%s" % [placement.owner,placement.sid])
 		else:parts.append("slot "+str(placement.sid))
 	var marker = game.manual_cue_marker
@@ -254,6 +261,8 @@ func shot(what: String) -> void:
 	if image.get_width() != 1280:image.resize(1280,int(1280.0*image.get_height()/image.get_width()),Image.INTERPOLATE_BILINEAR)
 	var file := "%02d-%s.png" % [shots.size()+1,what.to_lower().replace(" ","-").replace(",","").replace("'","")]
 	image.save_png(shots_dir.path_join(file))
+	# Saving a PNG blocks the frame: don't count that interval as a game hitch.
+	last_us = 0
 	var toast: String = game.hud.toast_label.text if game.hud.toast_time > 0 else ""
 	shots.append({"file":file,"what":what,"beat":current.get("name",""),"at":_v(game.player.global_position),"prompt":prompt(),"panel":panel(),"cue":cue(),"toast":toast})
 	say("    SHOT %s" % file)
@@ -300,6 +309,7 @@ func run() -> void:
 	game.set_paused(false)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	driver = PlayerDriver.new(game)
+	physics_frame.connect(_frame_time)
 	room = game.equipment.get_equipment("orientation")
 	spec = room.spec
 	floor_y = spec.annex.floor
@@ -355,7 +365,8 @@ func play() -> void:
 	else:stuck("the lock moved without a cog")
 
 	beat("Orientation manual")
-	if not await walk_route([Vector2(-31.8,2.75)]):stuck("could not reach the lectern")
+	# The rest faces west, toward the start; pass south of the lectern (+Z), then stand west of it.
+	if not await walk_route([Vector2(-30.6,3.4),Vector2(-32.9,3.4),Vector2(-32.9,2.29)]):stuck("could not reach the lectern")
 	await aim(control_point(room,"take:orientation"),"orientation manual")
 	await shot("aiming at the orientation manual")
 	await press_e()
@@ -366,7 +377,8 @@ func play() -> void:
 	else:stuck("manual %s, panel visible %s" % [room.manual,game.hud.manual.visible],true);return
 
 	beat("Hub onto a stand")
-	if not await walk_route([Vector2(-21.0,2.25)]):stuck("could not reach the bench")
+	# Back round the south side of the lectern to the bench.
+	if not await walk_route([Vector2(-32.9,3.4),Vector2(-30.6,3.4),Vector2(-21.0,2.25)]):stuck("could not reach the bench")
 	var hub: Node3D = game.bodies.drive_cog
 	say("    hub location: "+str(game.model.assemblies.drive_cog.location))
 	await aim(hub.global_transform*SolidHandling.bounds(hub).get_center(),"hub on the bench")
@@ -383,7 +395,7 @@ func play() -> void:
 	else:stuck("hub location %s" % game.model.assemblies.drive_cog.location,true);return
 
 	beat("Stock from the rack")
-	if not await walk_route([Vector2(-26.0,4.7)]):stuck("could not reach the rack")
+	if not await walk_route([Vector2(-22.4,4.7)]):stuck("could not reach the rack")
 	for kind in ["h-12025","h-12025","or-120"]:
 		await aim(game.bins[kind].global_transform*Vector3(0,.13,.27),kind+" drawer")
 		await press_e()
@@ -438,7 +450,10 @@ func play() -> void:
 	beat("Fit the cell")
 	await aim(dial,"stand E turn dial")
 	await drag(Vector2(-PI/game.equipment.get_equipment("work_stands").SENSITIVITY,0))
+	say("    MARK after turning back")
 	await select("or-120")
+	await tick(3)
+	say("    MARK after selecting the cell")
 	await aim(game.components.slot_point("drive_cog","OR-120__001"),"cell bore")
 	await click()
 	await tick(6)

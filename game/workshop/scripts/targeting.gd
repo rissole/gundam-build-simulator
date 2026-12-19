@@ -329,8 +329,8 @@ func access(allowed: Array = [], check_approach: bool = true) -> String:
 		var equipment_error = game.equipment_access_error(game.target.get("owner",game.target.get("build","")))
 		if not equipment_error.is_empty():return equipment_error
 	if game.target.type == "component":return game.components.access(check_approach)
-	if game.camera.global_position.distance_to(game.target.point) > game.REACH: return "Out of reach. Move closer to the connection (maximum %.2f m)." % game.REACH
-	if not can_see(game.target.point,allowed,target_allows_body_hit()): return "Obstructed. Approach from its open side."
+	if game.camera.global_position.distance_to(game.target.point) > game.REACH: return "Out of reach"
+	if not can_see(game.target.point,allowed,target_allows_body_hit()): return "Obstructed"
 	if game.target.type == "equipment":return game.target.controller.action_error(game.target.action)
 	if game.target.type == "prep":
 		var station: Node3D = game.stations[game.target.get("station","prep")]
@@ -393,8 +393,30 @@ func snap_guidance_message() -> String:
 	var equipment_error: String = game.equipment_access_error(game.target.get("owner",game.target.get("build","")))
 	if not equipment_error.is_empty():return equipment_error
 	if game.camera.global_position.distance_to(game.target.point) > game.REACH:return "Move closer to attach"
-	if game.target.get("discovery_obstructed",false) or not can_see(game.target.point,target_receivers(),target_allows_body_hit(),target_sight_depth()):return "Connection is obstructed. Approach its exposed side."
+	if game.target.get("discovery_obstructed",false) or not can_see(game.target.point,target_receivers(),target_allows_body_hit(),target_sight_depth()):
+		if game.target.get("type","") == "component" and turn_would_expose(game.target.point,game.target.owner):return "Turn the stand"
+		return "Connection is obstructed"
 	return "Aim at the highlighted connection to attach"
+
+## A connection hidden behind its own work on a workbench stand, on the far side
+## from the player: turning the stand brings it round. Anything else in the way,
+## or a connection buried on the near side, is not helped by turning.
+func turn_would_expose(point: Vector3, owner: String) -> bool:
+	if not game.model.assemblies.has(owner):return false
+	var root: String = game.model.top_level(owner)
+	if not str(game.model.assemblies[root].location).begins_with("station:") or not game.bodies.has(root):return false
+	var body: Node3D = game.bodies[root]
+	var eye: Vector3 = game.camera.global_position
+	var query = PhysicsRayQueryParameters3D.create(eye,point,game.WORLD_MASK)
+	query.exclude = [game.player.get_rid()]
+	var hit: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty() or hit.collider != body:return false
+	var center: Vector3 = body.global_transform*SolidHandling.bounds(body).get_center()
+	var outward: Vector3 = point-center
+	var toward: Vector3 = eye-center
+	outward.y = 0
+	toward.y = 0
+	return outward.length() > .01 and outward.dot(toward) < 0
 
 func snap_guidance_available() -> bool:
 	# Discovery is feedback only. Placement keeps its normal reach, carrying

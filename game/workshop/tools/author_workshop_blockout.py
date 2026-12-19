@@ -172,16 +172,17 @@ def orientation():
         door=dict(x0=-14.15, x1=-13.85, z0=1.7, z1=4.7, y0=floor, y1=8.54, leaf=.16, lift=3.5,
                   seconds=4.0, sensor=[-14.30, -13.70], clear_x=-13.44),
         lock=dict(housing=[-14.42, -14.15, 4.75, 6.10, 5.69, 6.99], cog_seat=[-14.434, 6.52, 5.80]),
-        # Solid up to the low edge of the 18° rest; the book above it stays aimable.
-        lectern=dict(x=-31.8, z=1.85, size=[.5, .94, .5]),
+        # Placement per models/orientation-room/placement-changes.json. Solid up to the
+        # low edge of the 18° rest (sloping down toward -X); the book above stays aimable.
+        lectern=dict(x=-31.96, z=2.29, size=[.5, .94, .5]),
         bench=dict(id="bench_orientation", title="Orientation bench", x0=-22.3, x1=-19.7,
                    z0=.65, z1=1.45, floor=floor, top=round(floor+.8,3),
                    stations=[station("prep5","E",-21.65), station("prep6","F",-20.35)]),
         # One drawer column and one shelf column against the south wall, before the bench.
         columns=[dict(section="orientation", face="back", type="d", families=["H-12025","OR-120",None],
-                      label="", x0=-26.8, x1=-26.0, z0=5.6, z1=6.2, facing="north", y=floor),
+                      label="", x0=-23.2, x1=-22.4, z0=5.6, z1=6.2, facing="north", y=floor),
                  dict(section="orientation", face="back", type="s", families=[None,"OR-110",None],
-                      label="", x0=-26.0, x1=-25.2, z0=5.6, z1=6.2, facing="north", y=floor)],
+                      label="", x0=-22.4, x1=-21.6, z0=5.6, z1=6.2, facing="north", y=floor)],
         colour="#8fb8c8",
         # The drive cog lies on the bench between the stands, flange down.
         cog_home=dict(position=[-21.0, round(floor+.805,3), 1.2], rotation_degrees=[0,0,180]),

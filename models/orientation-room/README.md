@@ -1,6 +1,6 @@
 # Orientation room
 
-Rebuild the [Blender assembly](orientation-room.blend), five GLBs and [cog sources](../../game/workshop/assets/orientation-cog-sources.json) from the repository root with Blender 5.2. Keep reproducible edits in [build.py](build.py). Each collection exports as one GLB.
+Rebuild the [Blender assembly](orientation-room.blend), five GLBs, [lighting data](../../game/workshop/assets/orientation-lights.json) and [cog sources](../../game/workshop/assets/orientation-cog-sources.json) from the repository root with Blender 5.2. Keep reproducible edits in [build.py](build.py). Each collection exports as one GLB.
 
 ```sh
 blender -b --factory-startup --python-exit-code 1 --python models/orientation-room/build.py
@@ -9,13 +9,29 @@ blender -b --factory-startup --python-exit-code 1 --python models/orientation-ro
 
 [verify.py](verify.py) imports each GLB in a fresh Blender scene, prints the world origins, bounds and triangle counts, and checks placement, clearances and cog interfaces. It reads the gear ring's radial partial-tube teeth the way `leg_source_geometry.gd` builds them. Both commands run without Godot. Game loading, control behavior and player review are separate checks.
 
+## Placement and lighting handoff
+
+[Placement changes](placement-changes.json) gives the two new centres in metres. Keep the start on the door axis at X −34.65, Z 3.20, facing +X (yaw −90°). The lectern faces the player and leaves the straight approach open. Move its existing 0.50 × 0.94 × 0.50 collision box with it. The rack moves 3.60 m east so the drawer spans X −23.20…−22.40 and the shelf −22.40…−21.60. Both still face north at Z 5.90. Keep the bench, stands, lock and door in place.
+
+The leaf has a single chamfered plate with diagonal braces on each face. The portal pairs a vent with the lock and uses fixed white lights above both. Blue-green floor lines lead into the work area. Ducts, exposed pipes and service hatches share the wall edges. The game owns the amber cue.
+
+[Lighting data](../../game/workshop/assets/orientation-lights.json) lists **additions**. Keep the three existing annex omnis. Parent the booklet and portal spots and the work omni to the annex. Parent the six other spots to the balcony so the groups follow room visibility. The spots use world directions, half-angles in degrees and squared falloff (`spot_attenuation = 2.0`, as in `hangar_dressing.gd`). Use the existing omni falloff for the work light. All shadows are off. The rail strips are emissive geometry only.
+
+The balcony lights cover the deck, the robot manual, both flights, the turn and the area below the landing. The anti-slip nosings are pale paint. [verify.py](verify.py) checks the budgets, lens positions, fixture heights, coverage at three points per tread, book reach and lift pocket on reimport. Coverage checks are geometric. The spatial study was run with the proposed centres, the six fixture envelopes and the four current west wall sections combined before the study cuts its own opening. All 11 rail rays and 31 crane sweeps passed. The study source still describes the original placements.
+
+## Blender previews
+
+Run `blender -b --factory-startup --python-exit-code 1 --python models/orientation-room/render.py` for the current views. Append `-- old-spawn /path/to/original-glbs` for the baseline using the pre-polish exports. Files go to `game/workshop/verification/orientation-polish/` (ignored by Git).
+
+The two spawn views use the same level camera and simulated game cue. All views use 1280 × 720, 75° vertical field of view and eyes 1.63 m above the walking surface. The views use the exported geometry and fabrication bench with simplified storage, stand pads and surrounding hangar surfaces. Eevee approximates the light response. Check the final exposure and light selection in the game after integration.
+
 ## Source pose
 
 Use identity transforms on all five assets. Coordinates below are world metres in workshop order (X east, Y up, Z south). Blender stores (X, −Z, Y). Each named node is a root with unit scale. The game owns collision, the stair ramps, bench, stands and storage. See the [spatial study](../../design/game/orientation-room/spatial-study.md) and [picked concepts](../../design/game/orientation-room/concepts/README.md).
 
 | Asset | Node | World origin (X, Y, Z) |
 | --- | --- | --- |
-| [Annex](../../game/workshop/assets/orientation-annex.glb) | `Shell`, `Lights` | (0, 0, 0) |
+| [Annex](../../game/workshop/assets/orientation-annex.glb) | `Shell`, `Lights`, `Services`, `Portal` | (0, 0, 0) |
 | | `FlickerStrip` | (−28.45, 9.369, 3.20) |
 | | `Numeral` | (−31.15, 7.14, 6.197) |
 | [Door](../../game/workshop/assets/orientation-door.glb) | `Frame` | (0, 0, 0) |
@@ -28,11 +44,11 @@ Use identity transforms on all five assets. Coordinates below are world metres i
 | | `Shaft`, `CogSeat` | (−14.434, 6.52, 5.80), rear flange plane |
 | | `Pin`, `PinAxis` | (−14.64, 6.14, 5.10), outer tip |
 | | `Lever`, `LeverPivot` | (−14.50, 5.92, 5.65), hinge centre |
-| [Props](../../game/workshop/assets/orientation-props.glb) | `Lectern`, `OrientationManual` | (−31.80, 5.04, 1.85) and (−31.80, 6.042351, 1.85) |
+| [Props](../../game/workshop/assets/orientation-props.glb) | `Lectern`, `OrientationManual` | (−31.96, 5.04, 2.29) and (−31.96, 6.042351, 2.29) |
 | | `RobotManualTable`, `RobotManual` | (−13.52, 5.04, 5.20) and (−13.52, 5.94, 5.20) |
-| [Balcony](../../game/workshop/assets/orientation-balcony.glb) | `Deck`, `Rails`, `Brackets`, `Flight1`, `Landing`, `Flight2`, `Posts` | (0, 0, 0) |
+| [Balcony](../../game/workshop/assets/orientation-balcony.glb) | `Deck`, `Rails`, `Brackets`, `Flight1`, `Landing`, `Flight2`, `Posts`, `StairLights` | (0, 0, 0) |
 
-The lectern rest slopes 18° toward +Z. Its high edge reaches Y 6.14. The two manuals have their resting orientation baked into their meshes. Hide each whole book on pickup. The robot book includes the tabs and cover stamp in its 0.35 × 0.12 × 0.45 m bounds.
+The lectern rest slopes down 18° toward −X. Its high edge reaches Y 6.14. The two manuals have their resting orientation baked into their meshes. Hide each whole book on pickup. The robot book includes the tabs and cover stamp in its 0.35 × 0.12 × 0.45 m bounds.
 
 ## Moving parts
 
