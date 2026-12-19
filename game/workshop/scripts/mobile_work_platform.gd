@@ -123,7 +123,7 @@ func _make_parking_mark(material: Material) -> void:
 	title = game.sign_panel(mark,"PLATFORM PARKING",Vector3(0,.018,half.y+.2),Vector2(2.4,.3),40,.002);title.get_parent().rotation.x = -PI/2
 
 func controls() -> Array[Dictionary]:
-	var result: Array[Dictionary] = [control_entry(operate_button,"operate","Operate",.18,{"point":operate_button.global_position,"allowed":[deck],"success_toast":false})]
+	var result: Array[Dictionary] = [control_entry(operate_button,"operate","Stop operating" if drive_controls.is_open else "Operate",.18,{"point":operate_button.global_position,"allowed":[deck],"success_toast":false})]
 	if height>spec.heights[0]+.001:
 		result.append(control_entry(call_button,"call","Call platform down",.14,{"point":call_button.global_position,"allowed":[base]}))
 	return result

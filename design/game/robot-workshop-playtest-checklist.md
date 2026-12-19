@@ -152,6 +152,10 @@ problems, both fixed and awaiting recheck:
     or at nothing usable, Q or Esc leaves. Opening another modal leaves the drive
     first. Automated: switches pressed through the desktop adapter while C stays
     held. Playtest: does E-at-nothing-leaves ever trip you when you meant a switch?
+  - [ ] **User request: the Operate prompt toggles.** While driving, the crane
+    ride's Operate cap and the mobile platform's Operate button say
+    **Stop operating**; off the drive they say **Operate** (user-approved
+    strings). Automated: prompt label checked in both drive tests.
 - **User playtest, 2026-12-19 (fourth look).** Fixed, not yet playtested:
   - [ ] **Closing the upper gantry after the release sent the manual back to
     "Upper gantry: Open".** The open step's state stayed expected after the

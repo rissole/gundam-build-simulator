@@ -244,9 +244,11 @@ func release_and_leave() -> void:
 	expect(not ride.ghost.visible and not ride.load_ghost.visible,"no ghost once the load is delivered")
 	# E at the Operate cap hands the controls back; E at nothing usable leaves too.
 	driver.look(ride.operate_cap.global_position)
-	expect(game.target.get("action")=="ride:operate","driving, the Operate cap is still aimable")
+	expect(game.target.get("action")=="ride:operate" and game.target.get("label")=="Stop operating","driving, the Operate cap is still aimable and offers to stop")
 	driver.tap(KEY_E);await frames(2)
 	expect(not ride.controls_ui.is_open and not game.desktop_input.modal_active(),"E at Operate leaves the drive")
+	game.automation.refresh_target()
+	expect(game.target.get("label")=="Operate","off the drive, the cap offers Operate again")
 	driver.tap(KEY_E);await frames(2)
 	expect(ride.controls_ui.is_open,"E at Operate takes the controls again")
 	driver.look_angles(game.player.rotation.y,1.3);game.automation.refresh_target()

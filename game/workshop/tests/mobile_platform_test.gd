@@ -69,6 +69,7 @@ func run():
 	game.target = platform.controls().filter(func(entry):return entry.action=="operate")[0]
 	key(game,KEY_E,true);key(game,KEY_E,false)
 	expect(platform.drive_controls.is_open and game.desktop_input.modal_active(),"E on Operate enters onboard operation through the desktop adapter")
+	expect(platform.controls()[0].label=="Stop operating","driving, the control offers to stop operating")
 	var hand = obstacle(game,game.player.position+Vector3(0,1.2,-.45),Vector3(.2,.2,.2));game.components.held_body = hand
 	var grip = hand.position-game.player.position
 	var rope = preload("res://scripts/rope_access.gd").new();game.add_child(rope)

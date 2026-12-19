@@ -280,7 +280,7 @@ func rider() -> CharacterBody3D:
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if not visible:return result
-	result.append(crane.control_entry(operate_cap,"ride:operate","Operate",.16,{"point":operate_cap.global_position,"allowed":[body],"success_toast":false}))
+	result.append(crane.control_entry(operate_cap,"ride:operate","Stop operating" if controls_ui.is_open else "Operate",.16,{"point":operate_cap.global_position,"allowed":[body],"success_toast":false}))
 	var access = game.equipment.get_equipment("workshop_access")
 	if access != null:
 		var opening: bool = not access.front_open("upper") and access.channels["20.6"].goal < .5
