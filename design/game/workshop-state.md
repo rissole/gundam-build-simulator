@@ -68,15 +68,11 @@ the manual "Deploy web build" action.
    ([notes](robot-workshop-playtest-checklist.md#recheck-sweep-passed--2026-10-31)); design goals in
    [final-gantry milestones](robot-workshop-playtest-checklist.md#final-gantry-milestones-and-crane-feel--2026-10-31)
    (robot puts on its own head, core last, a satisfying crane). Crane direction chosen 2026-12-19: [hook ride brief](handoff/crane-hook-ride/README.md); the hip slice awaits the user's playtest before rollout.
-3. [Machine operation](handoff/operated-machines/README.md) is **in progress**: gantry fixes
-   are accepted; the crane operator view was rejected and not merged; the foot rig is not
-   converted ([findings](robot-workshop-playtest-checklist.md#machine-operation-and-gantry-access--2026-10-26)). The
-   [launch cage concept](final-assembly-plan.md#launch-cage-v2-concept--2026-10-27) and C6 remain design records.
-4. Answer the left leg model's open questions in
+3. Answer the left leg model's open questions in
    [OPEN_QUESTIONS.md](../../models/leg-lg01/OPEN_QUESTIONS.md) (11 open, 6 working defaults,
    1 partly resolved), then confirm or overturn the defaults. Also decide its
    [remaining concept mismatches](../../models/leg-lg01/MODELING_NOTES.md#remaining-mismatches-with-the-concept-sheets).
-5. Pick from the deferred items below only after a decision.
+4. Pick from the deferred items below only after a decision.
 
 ## Active rules
 
@@ -165,6 +161,9 @@ the manual "Deploy web build" action.
 - The partial reverse/fork-return investigation is
   [archived](history/leg-workshop-m3-plan.md#deferred-reverse-investigation). It is
   not required work.
+- Foot rig conversion to driven joints (user, 2026-12-19): deferred until detailed
+  foot and leg models exist, because its joint ranges, ghost and SEAT pose depend on them.
+  The leg rig already proves the control scheme. Design: [B5](robot-workshop-plan.md#foot-rig--b5-design-after-checkpoint-b).
 - A later PDA could reduce console walks; how it is acquired and unlocked is open.
 - Out of scope for now: detailed component internals, finished art, loose-chain
   physics, detailed Blender leg assets, powered mechanisms, armor, more robot
