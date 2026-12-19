@@ -15,6 +15,7 @@ Status: **accepted** = the user said so; **checked** = routine suites only; **aw
 player response pending. Newest first; full narratives in the
 [2026-12-18 archive](history/workshop-state-20261218.md).
 
+- **Orientation room (2026-12-19):** onboarding annex west of the hangar, orientation manual, drive-cog build that opens the door, robot manual past it. **Plan only**, awaiting the user's [decisions](orientation-room-plan.md#open-decisions).
 - **Manual drawings in shelf colours (2026-12-19):** every drawing shows the step's parts in their own materials under neutral white light with a grey reflection sky; the rest is translucent context. Checked, **awaiting playtest** ([checklist](robot-workshop-playtest-checklist.md#playtester-findings--2026-12-19)).
 - **One manual cue system (2026-12-19):** control cues, part destinations and ghost targets share one glow shader, one amber and one cone + edge arrow marker; any control can declare the action it performs (`performs`), so every control that does a step is cued. Checked, **awaiting playtest** ([checklist](robot-workshop-playtest-checklist.md#crane-hook-ride-hip-slice--2026-12-19)).
 - **Destination marker (2026-12-19):** a constant-size amber cone above the held part's destinations and an off-screen edge arrow, alongside the glow; checked, **awaiting playtest** ([checklist](robot-workshop-playtest-checklist.md#held-part-destination-glow--2026-10-31)).
@@ -184,6 +185,7 @@ Read only what the task needs. Specific sections are linked from the rules above
 | --- | --- |
 | [robot-workshop-playtest-checklist.md](robot-workshop-playtest-checklist.md) | Playtesting, or recording findings |
 | [parts-hall-plan.md](parts-hall-plan.md) and [layout](parts-hall-layout.svg) | Changing part storage, aisles, workbenches or the preparation stands |
+| [orientation-room-plan.md](orientation-room-plan.md) | Working on the onboarding room, its build, the door or the manual pickups |
 | [manual-plan.md](manual-plan.md) | Changing manual steps, the current-step panel or the manual view |
 | [robot-workshop-plan.md](robot-workshop-plan.md) | Changing the robot workshop's stages, equipment or verification scope |
 | [final-assembly-plan.md](final-assembly-plan.md) and [layout](final-assembly-layout.svg) | You need coordinates, routes, equipment dimensions or the assembly order |
