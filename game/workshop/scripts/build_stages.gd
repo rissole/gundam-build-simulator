@@ -291,7 +291,8 @@ func _transfer(task: String) -> String:
 	# The player's console path: the crane's next pickup must be this stage's load.
 	var crane=_equipment("service_crane")
 	if crane.next_route()!=task:return "service_crane: next pickup is "+crane.next_route()+", not "+task+"."
-	var error=gantry_front("upper",true)
+	# Open, the upper leaves fold a wing over the crown's store, as in the manual.
+	var error=gantry_front("upper",task!="head_crown_to_fixture")
 	if not error.is_empty():return error
 	for front in crane.tasks[task].get("needs_front",[]):
 		error=gantry_front(front,true)
