@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Robot parts kit review — 2026-12-20](#robot-parts-kit-review--2026-12-20): 4 open
 - [Orientation room — 2026-12-19](#orientation-room--2026-12-19): 24 open
 - [Crane hook ride: every route — 2026-12-19](#crane-hook-ride-every-route--2026-12-19): 8 open
 - [Crane hook ride: hip slice — 2026-12-19](#crane-hook-ride-hip-slice--2026-12-19): 13 open
@@ -39,6 +40,21 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Stages](#stages): 0 open
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
+
+## Robot parts kit review — 2026-12-20
+
+The shared parts kit v1 ([look demo](look-demo-plan.md) step 0a) on a temporary
+board on the hangar's west wall, south of the orientation stair (behind the
+chest, core and backpack stores). Boards to compare with:
+[style match](../../models/kit/output/board-style-match.jpg),
+[mechanical](../../models/kit/output/board-mechanical.jpg). Checked: routine
+suite; every kit surface gets the kit shader; masks import unchanged. The shader
+has not been seen rendering yet (headless runs can't draw).
+
+- [ ] The board renders with paint, wear and grime (no pink/black error material), in the desktop game and the web build.
+- [ ] Paint, edge wear and bolt wells read like the style sheet under hangar light.
+- [ ] Mechanical pieces (cylinders, eye and clevis, frame member, hoses) read as heavy machined parts. Coordinator's view: not yet; a revision round is proposed.
+- [ ] Kit approved for reuse on the foot, legs and hip (user decision).
 
 ## Playtest result — 2026-12-19
 

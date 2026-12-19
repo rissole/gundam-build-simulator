@@ -54,6 +54,7 @@ func build() -> void:
 	preload("res://scripts/hangar_dressing.gd").new(game).build(env,sun)
 	_hangar_wayfinding()
 	_make_preparation_area()
+	_kit_review_board()
 
 func _hangar_wayfinding() -> void:
 	# Wall-mounted zone lettering establishes scale and orientation without
@@ -65,6 +66,30 @@ func _hangar_wayfinding() -> void:
 	rear.rotation.y = PI
 
 const BENCH = preload("res://assets/fabrication-bench.glb")
+const KIT_BOARD = preload("res://assets/robot-kit/kit-board.glb")
+
+## Temporary review display of the shared robot parts kit (look demo 0a), on
+## the west wall between the fire point and the south-west crane column (the
+## orientation stair occupies the wall from z 5 to 16.6). Remove once the kit
+## is approved.
+func _kit_review_board() -> void:
+	var body := StaticBody3D.new()
+	body.name = "KitReviewBoard"
+	body.collision_layer = PhysicsLayers.WORLD
+	game.add_child(body)
+	# The board lies in its local XZ plane with the items toward +Y; stand it
+	# up facing east, its back 0.4 m off the wall, clear of the cable tray.
+	body.position = Vector3(-12.75,4.55,32.1)
+	body.basis = Basis(Vector3.BACK,-PI/2)
+	var board: Node3D = KIT_BOARD.instantiate()
+	body.add_child(board)
+	preload("res://scripts/robot_kit_finish.gd").apply(board)
+	var col := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(8.25,1.05,8.25)
+	col.shape = shape
+	col.position = Vector3(0,-.18,0)
+	body.add_child(col)
 
 func _bench_solid(body: StaticBody3D, at: Vector3, size: Vector3, angle := 0.0) -> void:
 	var col := CollisionShape3D.new()
