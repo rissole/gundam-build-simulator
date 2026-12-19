@@ -7,7 +7,7 @@ extends Node3D
 ## motions, so ownership, seating and connector release stay the crane's.
 ## Other routes keep the console; the platform is put away while they run.
 const Model = preload("res://assets/crane-hook-platform.glb")
-const GLOW = preload("res://scripts/manual_control_glow.gdshader")
+const GLOW = preload("res://scripts/manual_cue_glow.gdshader")
 const RigTarget = preload("res://scripts/rig_target.gd")
 ## The leg rig's target colour; green when the next press will act.
 const GHOST_COLOUR = Color("80cdd9")
@@ -230,7 +230,8 @@ func target_beam() -> Variant:
 		# From the moment the magnets clamp on until the landing starts.
 		if crane.station == "receiver" or crane._installed():return null
 		return crane._load_beam(crane.route[crane.route.size()-3])
-	if crane._waiting(crane.task):return _pickup_beam()
+	# Once called: the pickup is the next step's target, not the call's.
+	if phase == "fly" and crane._waiting(crane.task):return _pickup_beam()
 	return null
 
 func _update_ghost() -> void:
@@ -277,6 +278,15 @@ func controls() -> Array[Dictionary]:
 		result.append(crane.control_entry(upper_cap,"ride:upper","Upper gantry · "+("Open" if opening else "Close"),.12,{"point":upper_cap.global_position,"allowed":[body],"performs":{"machine":"workshop_access","action":"upper_open" if opening else "upper_close"}}))
 	result.append(crane.control_entry(magnets_cap,"ride:magnets","Magnets · Release",.12,{"point":magnets_cap.global_position,"allowed":[body]}))
 	return result
+
+## The ghost target while the rider drives (the Operate cap is cued before that).
+func manual_target() -> Variant:
+	if not controls_ui.is_open:return null
+	var Marker = preload("res://scripts/manual_cue_marker.gd")
+	var box: Variant = Marker.bounds_of(ghost)
+	var load_box: Variant = Marker.bounds_of(load_ghost)
+	if box == null:return load_box
+	return box if load_box == null else box.merge(load_box)
 
 ## Manual cues for the ride's own steps: the Operate cap until the platform
 ## controls are open, then the magnet switch for the release.

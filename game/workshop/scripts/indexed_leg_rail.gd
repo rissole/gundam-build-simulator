@@ -567,6 +567,9 @@ func _pose() -> void:
 
 ## The ghost shows only the current manual objective's target for a carried leg,
 ## fixed until that objective is done, whatever control is pressed.
+func manual_target(_objective: Dictionary) -> Variant:
+	return preload("res://scripts/manual_cue_marker.gd").bounds_of(ghost)
+
 func objective_target() -> Variant:
 	var guide=game.get("manual_control_guidance")
 	if guide==null or guide.get("machine")!=self or not _carrying():return null

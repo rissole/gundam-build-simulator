@@ -2,8 +2,11 @@ extends Node3D
 ## The tracked objective selects controls only on manual updates. Availability
 ## checks stay live, so undo and equipment motion cannot leave a cue. Like the
 ## held part's destination glow, a cue shows at any distance and through models;
-## operating the control still checks reach and sight.
+## operating the control still checks reach and sight. From afar, the manual's
+## shared marker (manual_cue_marker.gd) points at the nearest cued control, as it
+## does for a held part's destinations.
 const Outline = preload("res://scripts/interaction_outline.gd")
+const Marker = preload("res://scripts/manual_cue_marker.gd")
 const MAX_CONTROLS = 8
 ## Emitted when the tracked objective changes, so a machine's ghost can follow it.
 signal objective_changed
@@ -13,6 +16,11 @@ var machine: Node
 var objective_owner = ""
 var outlines: Array = []
 var visible_controls: Array[Node3D] = []
+## The workshop's shared marker, or this cue's own when it runs alone (tests).
+var cue_marker: Node3D
+var owns_marker := false
+## The control the marker points at, if any.
+var marked: Node3D
 
 func setup(workshop: Node) -> void:
 	game = workshop
@@ -22,17 +30,23 @@ func setup(workshop: Node) -> void:
 	# One override renders both passes on each mesh copy.
 	var contour = ShaderMaterial.new()
 	contour.shader = preload("res://scripts/interaction_outline.gdshader")
-	contour.set_shader_parameter("outline_color",Color("d6ad59"))
+	contour.set_shader_parameter("outline_color",Marker.AMBER)
 	contour.set_shader_parameter("width_pixels",1.25)
-	var material = ShaderMaterial.new()
-	material.shader = preload("res://scripts/manual_control_glow.gdshader")
-	material.render_priority = 10
+	# The manual's one amber glow, a little stronger: it tints a real control.
+	var material := Marker.glow_material()
+	material.set_shader_parameter("dim_alpha",.12)
+	material.set_shader_parameter("bright_alpha",.55)
+	material.set_shader_parameter("rim_alpha",.35)
+	material.set_shader_parameter("brightness",1.4)
 	material.next_pass = contour
 	for i in MAX_CONTROLS:
 		var outline = Outline.new()
 		outline.outline_material = material
 		add_child(outline)
 		outlines.append(outline)
+	cue_marker = game.get("manual_cue_marker")
+	if not is_instance_valid(cue_marker):
+		cue_marker = Marker.new();add_child(cue_marker);cue_marker.setup(game);owns_marker = true
 	game.manual_progress.updated.connect(refresh)
 	refresh()
 
@@ -77,13 +91,19 @@ func _performing_entries() -> Array:
 
 func clear() -> void:
 	visible_controls.clear()
+	marked = null
 	for outline in outlines:outline.clear()
+	if owns_marker and is_instance_valid(cue_marker):cue_marker.clear()
 
 func update() -> void:
 	if game.paused or objective.is_empty() or game.manual_progress._queued:
 		clear()
 		return
 	var eligible: Array[Node3D] = []
+	marked = null
+	if owns_marker:cue_marker.clear()
+	var nearest := INF
+	var found := false
 	var held: Dictionary = game.desktop_input.held_control()
 	var entries: Array = machine.manual_control_entries(objective) if is_instance_valid(machine) else []
 	entries.append_array(_performing_entries())
@@ -92,6 +112,11 @@ func update() -> void:
 	for entry in entries:
 		var node = entry.get("node") as Node3D
 		if not is_instance_valid(node) or not node.is_visible_in_tree():continue
+		# The marker points at the nearest cued control, on screen or not; aiming
+		# at or holding a cued control means it has been found.
+		if _aimed(entry,held):found = true
+		var distance: float = game.camera.global_position.distance_to(entry.get("point",node.global_position))
+		if distance < nearest:nearest = distance;marked = node
 		# Offscreen controls would only take a slot from visible ones.
 		if not game.camera.is_position_in_frustum(entry.get("point",node.global_position)):continue
 		# The cue rests while E holds this control, so the player knows they found it.
@@ -102,6 +127,18 @@ func update() -> void:
 		if not eligible.has(node):eligible.append(node)
 		if eligible.size()==MAX_CONTROLS:break
 	visible_controls = eligible
+	if found:marked = null
+	# A ghost target (where to bring the load) wins over the control that moves it.
+	var target: Variant = machine.manual_target(objective) if is_instance_valid(machine) else null
+	if target is AABB:marked = null;cue_marker.point_at(target)
+	elif marked != null:
+		var box: Variant = Marker.bounds_of(marked)
+		cue_marker.point_at(box if box is AABB else AABB(marked.global_position,Vector3.ZERO))
 	for i in outlines.size():
 		if i<eligible.size():outlines[i].focus(eligible[i])
 		else:outlines[i].clear()
+
+func _aimed(entry: Dictionary, held: Dictionary) -> bool:
+	var target: Dictionary = game.target
+	if not held.is_empty() and held.get("controller")==entry.get("controller") and held.get("action")==entry.get("action"):return true
+	return target.get("controller")==entry.get("controller") and target.get("action")==entry.get("action")

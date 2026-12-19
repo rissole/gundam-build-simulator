@@ -20,7 +20,8 @@ const FOOT_BASIS = World.FOOT_BASIS
 const REACH = 2.35
 const SNAP_DISCOVERY_RANGE = 6.0
 const SNAP_READY_COLOR = Color(0.35,1.0,0.73,0.40)
-const SNAP_DISTANT_COLOR = Color(1.0,0.78,0.12,0.55)
+## The manual's cue amber, at snap-preview strength.
+const SNAP_DISTANT_COLOR = Color(preload("res://scripts/manual_cue_marker.gd").AMBER,0.55)
 const WORLD_MASK = PhysicsLayers.WORLD_MASK
 const JUMP_SPEED = 5.2
 const LEG_CONTENT = "res://assets/leg-prototype-content.json"
@@ -87,6 +88,8 @@ var ghost_material: StandardMaterial3D
 ## template exists from startup so the browser shader warm-up compiles it.
 var milestone_material: StandardMaterial3D
 var ghost_assembly_signature: String = ""
+## The manual's one cone and edge arrow, shared by control and placement cues.
+var manual_cue_marker: Node3D
 var manual_control_guidance: Node3D
 var manual_placement_guidance: Node3D
 var interaction_outline: Node3D
@@ -265,6 +268,9 @@ func _make_guidance() -> void:
 	add_child(interaction_outline)
 	components.make_markers()
 	manual_progress = preload("res://scripts/manual_progress.gd").new(self)
+	manual_cue_marker = preload("res://scripts/manual_cue_marker.gd").new()
+	add_child(manual_cue_marker)
+	manual_cue_marker.setup(self)
 	manual_control_guidance = preload("res://scripts/manual_control_guidance.gd").new()
 	add_child(manual_control_guidance)
 	manual_control_guidance.setup(self)
@@ -337,6 +343,7 @@ func set_paused(value: bool) -> void:
 	if value and is_instance_valid(interaction_outline):interaction_outline.clear()
 	if value and is_instance_valid(manual_control_guidance):manual_control_guidance.clear()
 	if value and is_instance_valid(manual_placement_guidance):manual_placement_guidance.clear()
+	if value and is_instance_valid(manual_cue_marker):manual_cue_marker.clear()
 	if desktop_input != null:desktop_input.capture_mouse(not value)
 	if hud:
 		hud.pause_panel.visible = value
@@ -375,9 +382,12 @@ func _process(_delta: float) -> void:
 	if paused or desktop_input.modal_active():
 		manual_control_guidance.clear()
 		manual_placement_guidance.clear()
+		manual_cue_marker.clear()
 		return
 	_update_target()
 	_update_markers()
+	# Each cue may point the shared marker; the held part's destinations go last and win.
+	manual_cue_marker.clear()
 	manual_control_guidance.update()
 	manual_placement_guidance.update()
 

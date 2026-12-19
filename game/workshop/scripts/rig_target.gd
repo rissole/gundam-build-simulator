@@ -3,7 +3,7 @@ extends Node3D
 ## parent outside the carried assembly, then show_target(id, world_pose) while
 ## jogging and clear() at rest. No processing, collision, or target registration.
 ## A model change (or explicit invalidate after articulation) rebuilds on next use.
-const GLOW = preload("res://scripts/manual_control_glow.gdshader")
+const GLOW = preload("res://scripts/manual_cue_glow.gdshader")
 const READY_COLOR = Color("73d995")
 const ADJUST_COLOR = Color("edc378")
 var runtime: AssemblyRuntime

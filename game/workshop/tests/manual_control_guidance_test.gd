@@ -49,6 +49,9 @@ class HeldInput extends RefCounted:
 	func held_control() -> Dictionary:return held
 class World extends Node3D:
 	const WORLD_MASK=15
+	const SNAP_DISTANT_COLOR=Color(1.0,0.78,0.12,0.55)
+	const REACH=2.35
+	var target: Dictionary={}
 	var camera: Camera3D
 	var player: CharacterBody3D
 	var bodies={}
@@ -144,7 +147,7 @@ func run() -> void:
 	var cue=Guidance.new();game.add_child(cue);cue.setup(game);cue.update()
 	expect(cue.visible_controls==[node],"Brace metadata contract resolves the actual handle without English parsing")
 	var material=cue.outlines[0].outline_material
-	expect(material.shader.resource_path.ends_with("manual_control_glow.gdshader") and material.next_pass.shader==game.interaction_outline.outline_material.shader and game.interaction_outline.outline_material.next_pass==null,"Control cues glow over a thin contour while pickup focus keeps its plain contour")
+	expect(material.shader.resource_path.ends_with("manual_cue_glow.gdshader") and material.next_pass.shader==game.interaction_outline.outline_material.shader and game.interaction_outline.outline_material.next_pass==null,"Control cues glow over a thin contour while pickup focus keeps its plain contour")
 	expect(material.shader.code.contains("depth_test_disabled") and not material.next_pass.shader.code.contains("depth_test_disabled"),"The glow draws through models; only its contour keeps the depth test")
 	var contour=cue.outlines[0].copies[node.get_instance_id()].outline
 	for i in range(120):cue.update()
@@ -170,8 +173,17 @@ func run() -> void:
 	expect(cue.visible_controls==[node],"Resume retains the tracked objective and restores guidance")
 	node.hide();cue.update();expect(cue.visible_controls.is_empty(),"Hidden handles cannot leave a stale cue")
 	node.show();game.camera.position=Vector3(0,0,200);cue.update();expect(cue.visible_controls==[node],"A control 200 m away keeps its cue: there is no range limit")
+	var marker=cue.cue_marker
+	expect(cue.marked==node and marker.marker.visible and absf(marker.marker.global_position.x)<.01 and marker.marker.global_position.y>.05,"From afar, the shared marker cone hovers over the cued control")
+	expect(marker.material.shader==material.shader and material.shader==preload("res://scripts/manual_cue_marker.gd").GLOW,"Control cue, marker and part destinations share one glow shader")
 	game.camera.position=Vector3.ZERO;game.camera.rotation.y=PI;cue.update();expect(cue.visible_controls.is_empty(),"Offscreen controls have no cue")
-	game.camera.rotation.y=0
+	game.camera.position=Vector3(0,0,10);cue.update()
+	expect(cue.marked==node and marker.edge_arrow.visible,"Behind the player, the shared edge arrow points to the cued control")
+	game.camera.position=Vector3.ZERO;game.camera.rotation.y=0;cue.update()
+	expect(cue.visible_controls==[node] and not marker.marker.visible and not marker.edge_arrow.visible,"In reach and in view, the cone and arrow hide and the glow stays")
+	game.camera.position=Vector3(0,0,30);game.target={"controller":machine,"action":control.action};cue.update()
+	expect(cue.marked==null and not marker.marker.visible,"Aiming at the cued control means it has been found: no marker")
+	game.target={};game.camera.position=Vector3.ZERO;cue.update()
 	game.interaction_outline.focus(node);cue.update();expect(cue.visible_controls.is_empty(),"Meaningful interaction focus takes priority over guidance")
 	game.interaction_outline.clear();cue.update()
 	var blocker=StaticBody3D.new();game.add_child(blocker);blocker.position=Vector3(0,0,-1)

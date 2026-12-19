@@ -39,6 +39,11 @@ func manual_proves(_condition: Dictionary) -> bool:return false
 func manual_control_actions(objective: Dictionary) -> Array:
 	return [str(objective.get("command",""))]
 
+## World bounds of a ghost target this machine shows for the objective (where
+## to bring its load), or null. The manual's marker points there instead of at a
+## control while it is shown.
+func manual_target(_objective: Dictionary) -> Variant:return null
+
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	var actions := manual_control_actions(objective)
 	var result: Array[Dictionary] = []

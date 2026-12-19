@@ -1,7 +1,9 @@
 shader_type spatial;
-// The held part's manual destination. Depth testing is disabled so the cue
-// shows through walls and equipment. It stays amber: green is reserved for the
-// aimed snap preview when a click would place the part.
+// The manual's one cue glow: a held part's destination, a control a step asks
+// for, the marker cone above either, and the rig and crane ghost targets.
+// Depth testing is disabled so the cue shows through walls and equipment. The
+// manual's cues stay amber: green is reserved for "the next press will act"
+// (the aimed snap preview, a ghost target in range).
 render_mode unshaded, blend_mix, cull_back, depth_draw_never, depth_test_disabled, shadows_disabled;
 
 uniform vec4 glow_color : source_color = vec4(1.0, 0.78, 0.12, 1.0);

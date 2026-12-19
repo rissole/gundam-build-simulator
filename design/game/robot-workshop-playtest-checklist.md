@@ -131,9 +131,17 @@ problems, both fixed and awaiting recheck:
     park").** Landing no longer releases the magnets. "Crane: Release the magnets"
     follows the landing and cues a new blue magnet switch on the control post,
     below the panel. Space before the release says "Release the magnets first."
-  - [ ] Open (from the destination-marker work): should control cues also get the
-    cone and edge arrow? A cue on a control across the hangar is as easy to miss
-    as a part glow was.
+  - [ ] **One cue system (user: "they absolutely should use the same glow and
+    arrow system... consolidated systemically").** Part destinations, control cues,
+    the cone and edge arrow, and the rig and crane ghost targets share one glow
+    shader (`manual_cue_glow.gdshader`) and one amber (`manual_cue_marker.gd`
+    `AMBER`; the workshop's snap amber derives from it). The workshop owns one
+    marker (cone + edge arrow). Each frame the control cue points it at the
+    nearest cued control, or at the machine's ghost target while one shows
+    (`manual_target`, used by the leg rig and the crane ride). A held part's
+    destinations override it. It hides in reach and when the target is aimed at.
+    Crane console steps now cue the console until it is open. Checked in a
+    rendered run: the arrow points to the waist pins, then the console.
 - **Reminder for the rollout (task 5):** the first time each player uses the
   crane, the manual must explain how to get in. Later uses need only the goal.
 
@@ -680,7 +688,7 @@ pass. No rendered review and no playtest yet.
 - [ ] The edge arrow is noticed and points the right way, including behind you.
 - [ ] Hiding the cone in reach feels right (this answers the open question
   above by fading the marker, not the glow).
-- [ ] Open: should machine-guided steps get a marker over the control too?
+- [x] Machine-guided steps get the same marker over the control (user, 2026-12-19); see the crane hook ride's third look.
 
 **Agent rendered check, 2026-12-19** (native renderer, scripted heel-pad step at
 12 m, 25 m, behind, beside and in reach; not a player test, not the web build). The

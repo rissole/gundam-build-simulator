@@ -23,7 +23,7 @@ game shows where it must end up, and the interlocks are the puzzle.**
   only needs to be in sight via mouselook. Keep panel positions (`spec.panels`)
   where the target is visible.
 - **Ghost target:** a pulsing translucent copy of the carried assembly at the next
-  target pose (reuse `manual_control_glow.gdshader`), plus per-axis readouts on the
+  target pose (reuse `manual_cue_glow.gdshader`), plus per-axis readouts on the
   panel sign (e.g. "INDEX +0.32  RISE −0.41"), each turning green in tolerance.
 - **SEAT commits:** `install_supported` runs only on SEAT within tolerance, after a
   short guided lead-in over the last few cm (guide pins). Satisfying, not fiddly.

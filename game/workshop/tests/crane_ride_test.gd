@@ -71,6 +71,8 @@ func call_and_board() -> bool:
 	var console: Vector3=crane.console_node.global_position
 	game.player.global_position=Vector3(console.x,0,console.z+.9);await frames(2)
 	expect(crane.menu_options().any(func(option):return option.action=="ride:call"),"crane console offers Call platform")
+	expect(current_step()==1 and cued(crane.console_node),"the call step cues the crane console: step "+str(current_step()))
+	expect(not ride.ghost.visible,"no pickup ghost before the platform is called")
 	# A player launch builds the world over several frames, after the game's
 	# ready signal: the console must build its panel on first use.
 	if is_instance_valid(crane.console.backdrop):crane.console.backdrop.free()
@@ -175,6 +177,8 @@ func carry_and_land() -> bool:
 	if not await fly_to(Vector3(high.x,lift,high.z),true):return false
 	expect(ride.in_landing_zone() and ride.lamp_state=="amber","receiver lamps go amber in the landing zone")
 	expect(ride.ghost.visible and ride.load_ghost.visible and ride.ghost_material.get_shader_parameter("glow_color")==ride.GHOST_READY,"ghost platform and ghost hip mark the landing, green in the zone")
+	var target: Variant=crane.manual_target({"command":"ride_land"})
+	expect(target is AABB and target.has_point(ride.load_ghost.global_position),"while driving, the manual's marker targets the ghost, not a control")
 	game.scripted_controls[KEY_C]=true
 	var lowest: int=LAND_STEP
 	for tick in 900:

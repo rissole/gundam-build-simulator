@@ -236,14 +236,21 @@ func _interaction_error(point: Vector3, allowed: Array = []) -> String:
 	if not game._visible(point,allowed,true):return "The magnetic connection is obstructed."
 	return ""
 
+func manual_target(objective: Dictionary) -> Variant:
+	return ride.manual_target() if ride != null and str(objective.get("command","")).begins_with("ride_") else null
+
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	var op := str(objective.get("op",""))
 	var result: Array[Dictionary] = []
-	# Cues are for small on-rig controls; the large console needs none. Ridden
-	# steps cue the platform's own controls.
+	# Ridden steps cue the platform's own controls; console steps cue the console
+	# until it is open (its menu then lists the command).
 	if op=="operate":
 		var command := str(objective.get("command",""))
-		return ride.manual_control_entries(command) if ride != null and command.begins_with("ride_") else result
+		if ride != null and command.begins_with("ride_") and command != "ride_call":return ride.manual_control_entries(command)
+		if is_instance_valid(console) and console.is_open or game.paused:return result
+		for entry in controls():
+			if entry.action == "open_console":result.append(entry)
+		return result
 	for entry in controls():
 		var action := str(entry.action)
 		var matches := (op=="connect" and (action.begins_with("pick:") or action.begins_with("attach:"))) or (op=="detach" and action.begins_with("detach:"))
