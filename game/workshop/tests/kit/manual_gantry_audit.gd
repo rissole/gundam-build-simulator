@@ -94,6 +94,14 @@ static func run(h) -> void:
 				if delivery>=0:h.expect(commands[commands.find("service_crane:up")-1]=="workshop_access:lower_open",row.title+" opens the lower front before the loaded lift and transfer")
 				if returning:h.expect(commands[raise-2]=="workshop_access:lower_close",row.title+" closes the lower front after the arm is released")
 			if task=="pelvis":h.expect((returning or commands.has("service_crane:ride_land")) and commands.count("workshop_access:upper_open")==1,row.title+" opens the upper leaves once; the released crane raises through them")
+			# An opened front is temporary access: unless the page closes it again,
+			# it names the evidence that ends its need, so closing the leaves after
+			# the work never sends the manual back to Open (playtest 2026-12-19).
+			for index in page.objectives.size():
+				var o: Dictionary=page.objectives[index]
+				if o.get("machine")!="workshop_access" or not str(o.command).ends_with("_open"):continue
+				var closed_later=commands.slice(index+1).has("workshop_access:"+str(o.command).replace("_open","_close"))
+				h.expect(closed_later or o.get("completed_by",{}).get("task")==task,row.title+" "+str(o.command)+" names the crane evidence that ends its need")
 			if procedure.get("repeat",false):
 				h.expect(Objectives.display_indices(page,procedure).all(func(i):return page.objectives[i].get("machine",page.objectives[i].get("via",{}).get("machine","")) not in ["service_crane","workshop_access"]),row.title+" hides repeated machine controls and retains independent work")
 			pages.append({"owner":row.owner,"page_index":row.page,"title":row.title,"goal":page.goal,"note":page.get("note",{}),"slots":page.slots,"objectives":page.objectives,"rendered_objective_text":texts,"displayed_objective_text":displayed,"procedure":procedure.get("label","") if procedure.get("repeat",false) else ""})
@@ -121,9 +129,12 @@ static func sequence(h, game, crane, front, owner: String, authored: Dictionary,
 		var machine: String=o.get("machine",o.get("via",{}).get("machine",""))
 		var action: String=o.get("command",o.get("via",{}).get("command",o.op))
 		if machine=="workshop_access":
+			# Fronts tick as their leaves start to move, not when they stop.
 			var which=action.get_slice("_",0);var goal=1.0 if action.ends_with("_open") else 0.0
+			front.set_front(which,1.0-goal,goal,true)
+			h.expect(not Objectives.evaluate(game,owner,page).ticked[index],authored.title+" "+action+" waits while its trip is held at the start")
 			front.set_front(which,0.5,goal,true)
-			h.expect(not Objectives.evaluate(game,owner,page).ticked[index],authored.title+" waits for "+action+" to stop")
+			h.expect(Objectives.evaluate(game,owner,page).ticked.slice(0,index+1).all(func(tick):return tick),authored.title+" "+action+" ticks as the leaves start to move")
 			front.set_front(which,goal)
 		elif o.op=="connect":connectors(crane,true)
 		elif o.op=="detach":
@@ -150,3 +161,11 @@ static func sequence(h, game, crane, front, owner: String, authored: Dictionary,
 		if o.op=="seat":game.model.assemblies[owner].slots[o.slot]=spec.load_uid
 		var evaluated=Objectives.evaluate(game,owner,page)
 		h.expect(evaluated.ticked.slice(0,index+1).all(func(tick):return tick),authored.title+" cumulative prefix "+str(index+1)+" ticks: "+str(evaluated.ticked))
+	# After the page's work (other machines' seats included) the player may send
+	# a released crane away and close every front.
+	for o in authored.objectives:
+		if o.op=="seat":game.model.assemblies[owner].slots[o.slot]=spec.load_uid
+	if Objectives.proves(game,{"machine":"service_crane","task":task,"phase":"released"}):crane.station="park";crane.raised=true;crane.motion=""
+	front.set_front("upper",0.0);front.set_front("lower",0.0)
+	var after=Objectives.evaluate(game,owner,page)
+	h.expect(after.ticked.all(func(tick):return tick),authored.title+" stays ticked when the fronts close after the work: "+str(after.ticked))

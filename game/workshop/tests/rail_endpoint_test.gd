@@ -9,6 +9,7 @@ class Access extends WorkshopEquipment:
 	var queries: Array = []
 	func front_open(front: String) -> bool:queries.append(front);return front=="lower"
 	func front_closed(front: String) -> bool:return not front_open(front)
+	func front_opened(front: String) -> bool:return front_open(front)
 
 func _initialize() -> void:run.call_deferred()
 func run() -> void:

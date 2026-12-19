@@ -51,6 +51,22 @@ func _check_contract() -> void:
 		expect(access.validate(saved).is_empty(),action+" at-rest state validates")
 		access.apply(saved)
 		expect(access.manual_state()[action+"d" if action.ends_with("close") else action],action+" round-trips its locked pose")
+	# Machine sweeps ignore a front's moving solids from the start of an Open
+	# until it stops; closing makes them obstacles again at once.
+	access.request("upper_close");access.request("lower_close");access.physics(spec.access.duration)
+	game.equipment.register(access)
+	var probe=WorkshopEquipment.new();probe.game=game;game.add_child(probe)
+	for front in [["upper",["wing_left_20.6","wing_right_20.6"]],["lower",["wing_left_8.4","wing_right_8.4","access_gate_left_8.4","access_gate_right_8.4","rear_outer_left","rear_outer_right"]]]:
+		var moving: Array=world.rids_for_groups(front[1])
+		access.request(front[0]+"_open")
+		expect(access.opening_rids().is_empty(),front[0]+" Open that has not started leaves the solids in place")
+		access.physics(.05)
+		var passable: Array=EquipmentRegistry.Motion._passable(probe,[] as Array[RID])
+		expect(not moving.is_empty() and moving.all(func(rid):return rid in passable) and passable.size()==moving.size(),front[0]+" front's moving solids are passable as it starts to open")
+		access.request(front[0]+"_close");access.physics(.05)
+		expect(access.opening_rids().is_empty(),front[0]+" front's solids block again as it starts to close")
+		access.physics(spec.access.duration)
+	probe.free()
 	var old: Dictionary=access.capture();old.arm_services_stowed=false
 	expect(not access.validate(old).is_empty(),"obsolete service-stow snapshot is rejected, never migrated")
 	access.request("upper_close");access.request("lower_close");access.physics(spec.access.duration)

@@ -34,7 +34,8 @@ static func conditions(rail) -> Dictionary:
 	var braces=game.equipment.get_equipment("joint_restraints")
 	var brace_error: String=braces.required_error(rail.active_assembly) if braces!=null and carrying else ""
 	var access=game.equipment.get_equipment("workshop_access")
-	var front_open: bool=access==null or access.front_open("lower")
+	# The lower front lets the bogie through as soon as it starts to open.
+	var front_open: bool=access==null or access.front_opened("lower")
 	var gantry=game.equipment.get_equipment("module_supports")
 	var lane_label: String=rail._detent_label(rail._lane_x())
 	var result={}

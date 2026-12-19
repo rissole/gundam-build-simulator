@@ -185,11 +185,15 @@ func carry_and_land() -> bool:
 	if access.channels["20.6"].goal<.5:
 		expect(false,"E at the platform switch sets the upper gantry opening")
 		access.request("upper_open")
-	for tick in 600:
-		if access.front_open("upper"):break
+	for tick in 60:
+		if access.front_opened("upper"):break
 		await frames(1)
-	expect(access.front_open("upper"),"platform switch opens the upper gantry")
+	# The step ticks and the hook may cross as soon as the leaves start to
+	# open, not when they stop (user decision, 2026-12-19).
+	expect(access.front_opened("upper") and not access.front_open("upper") and current_step()==LAND_STEP,"platform switch starts the upper gantry and the manual moves on at once: step "+str(current_step()))
+	watch_crossing(access)
 	if not await fly_to(Vector3(high.x,lift,high.z),true):return false
+	expect(crossed_while_opening,"the hook crosses the band while the leaves are still opening")
 	expect(ride.in_landing_zone() and ride.lamp_state=="amber","receiver lamps go amber in the landing zone")
 	expect(ride.ghost.visible and ride.load_ghost.visible and ride.ghost_material.get_shader_parameter("glow_color")==ride.GHOST_READY,"ghost platform and ghost hip mark the landing, green in the zone")
 	var target: Variant=crane.manual_target({"command":"ride_land"})
@@ -252,14 +256,34 @@ func release_and_leave() -> void:
 	var Objectives=preload("res://scripts/manual_objectives.gd")
 	var before: Dictionary=Objectives.evaluate(game,"pelvis",page)
 	expect(before.ticked==[true,true,true,true,true,true,false],"crane work stays ticked while the jaws are open: "+str(before.ticked))
-	for index in range(4):command(fixture,"jaw:"+str(index))
-	await frames(3)
-	expect(int(Objectives.evaluate(game,"pelvis",page).current)==-1,"closing the jaws completes the hip delivery step")
+	# Playtest 2026-12-19: closing the upper gantry once the hip is down sent
+	# the manual back to "Upper gantry: Open".
+	var access=game.equipment.get_equipment("workshop_access")
+	var shut: String=access.request("upper_close")
+	await frames(2)
+	expect(shut.is_empty() and current_step()==JAWS_STEP,"closing the upper gantry after the release keeps the manual on the jaws: "+shut+" step "+str(current_step()))
+	for tick in 600:
+		if access.front_closed("upper"):break
+		await frames(1)
+	expect(access.front_closed("upper") and current_step()==JAWS_STEP,"the closed upper gantry keeps the manual on the jaws: step "+str(current_step()))
+	for index in range(3):command(fixture,"jaw:"+str(index))
+	# The last jaw ticks as it starts to close, not when it is home.
+	var last: String=fixture.request("jaw:3")
+	await frames(2)
+	expect(last.is_empty() and fixture.moving and not fixture.support_secured() and int(Objectives.evaluate(game,"pelvis",page).current)==-1,"the last jaw starting to close completes the hip delivery step: "+last)
+	expect(settle(fixture) and fixture.support_secured(),"the jaws finish closing")
 	expect(crane.next_route()=="foot" and crane.menu_options().any(func(option):return option.action=="pickup"),"console offers the next load")
 	var error: String=crane.request("pickup")
 	expect(error.is_empty() and ride.phase=="" and crane.task=="foot","console takes the hook back for the foot: "+error)
 	await frames(2)
 	expect(not ride.visible,"platform is put away on console routes")
+
+var crossed_while_opening := false
+## Records whether the load enters the leaf band before the leaves stop.
+func watch_crossing(access: Node) -> void:
+	while not access.front_open("upper"):
+		if ride.load_frame.origin.z>=UPPER_BAND_Z:crossed_while_opening=true
+		await frames(1)
 
 const UPPER_STEP = 3
 const LAND_STEP = 4

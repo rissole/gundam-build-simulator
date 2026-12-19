@@ -39,6 +39,7 @@ class Equipment extends WorkshopEquipment:
 class Access extends WorkshopEquipment:
 	func front_open(front: String) -> bool:return front=="lower"
 	func front_closed(front: String) -> bool:return not front_open(front)
+	func front_opened(front: String) -> bool:return front_open(front)
 func _initialize() -> void:call_deferred("run")
 func shape(body: CollisionObject3D, size: Vector3) -> void:
 	var col = CollisionShape3D.new();var box = BoxShape3D.new();box.size = size;col.shape = box;body.add_child(col)

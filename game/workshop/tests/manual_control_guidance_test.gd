@@ -79,6 +79,9 @@ func mappings(node: Node3D) -> void:
 	for action in ["jaw:0","jaw:1","jaw:2","jaw:3","lock:yaw","lock:lean","advance","template:core"]:supports.entries.append(entry(supports,action,node))
 	supports.jaws.assign([0.0,1.0,1.0,0.0]);supports.jaw_goals.assign([0.0,1.0,0.0,0.0]);supports.locks={"yaw":true,"lean":false}
 	expect(selected(supports,"close_jaws")==["jaw:1","jaw:2"],"Grouped gantry jaws include stopped pending handles and exclude closed jaws")
+	supports.jaws[2]=.5;supports.moving=true
+	expect(selected(supports,"close_jaws")==["jaw:1"],"A jaw already closing is no longer cued")
+	supports.moving=false;supports.jaws[2]=1.0
 	expect(selected(supports,"insert_pins")==["lock:lean"],"Grouped waist pins exclude the inserted pin")
 	supports.entries.back()["cycle_templates"]=true
 	expect(selected(supports,"template:head").is_empty() and selected(supports,"advance").is_empty(),"Heavy module rig panel buttons have no cue")

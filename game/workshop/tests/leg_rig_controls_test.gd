@@ -20,6 +20,7 @@ class Access extends WorkshopEquipment:
 	var upper_opened := true
 	func front_open(front: String) -> bool:return opened if front=="lower" else upper_opened
 	func front_closed(front: String) -> bool:return not front_open(front)
+	func front_opened(front: String) -> bool:return front_open(front)
 class Braces extends WorkshopEquipment:
 	var missing := ""
 	func required_error(_owner: String, _milestone: String = "") -> String:return missing

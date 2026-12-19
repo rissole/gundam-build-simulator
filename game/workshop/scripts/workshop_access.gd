@@ -6,6 +6,9 @@ extends "res://scripts/equipment.gd"
 ## sweeping for clearance (user decision, 2026-10-26): a whole-route sweep
 ## stalled each delivery for ~0.4 s. Retained lower decks still carry riders;
 ## the upper rope leaves wait until nobody is aboard and their ropes are recalled.
+## A front counts as open from the moment its leaves start to open, and as closed
+## from the moment they start to close (user decision, 2026-12-19): the manual
+## ticks, and machines may cross the swinging leaves, as the motion starts.
 const Codec = preload("res://scripts/pose_codec.gd")
 var blockout: Node3D
 var spec: Dictionary
@@ -15,12 +18,18 @@ const MANUAL_COMMANDS = ["upper_open","upper_close","lower_open","lower_close"]
 var moving = false
 var blocked_reason = ""
 var upper_controls: Array[Dictionary] = []
+## Moving blockout groups of each front, for the machine sweeps.
+var front_groups: Dictionary = {"upper":[],"lower":[]}
 
 func setup(workshop: Node3D, geometry: Node3D) -> void:
 	game = workshop;blockout = geometry;spec = geometry.spec.access
 	equipment_id = "workshop_access"
 	for level in spec.levels:channels[str(level)] = {"value":0.0,"goal":0.0}
 	channels["rear"] = {"value":0.0,"goal":0.0}
+	for id in blockout.spec.groups:
+		var record: Dictionary = blockout.spec.groups[id]
+		if not record.has("joint") or record.joint == "clamp":continue
+		front_groups["upper" if str(record.get("level","")) in FRONTS.upper else "lower"].append(id)
 	_make_upper_controls()
 	_pose()
 
@@ -83,8 +92,29 @@ func _front_at(front: String, target: float) -> bool:
 		if not channels.has(key) or not is_equal_approx(channels[key].value,target) or not is_equal_approx(channels[key].goal,target):return false
 	return true
 
+## Fully at an end stop and settled.
 func front_open(front: String) -> bool:return _front_at(front,1.0)
 func front_closed(front: String) -> bool:return _front_at(front,0.0)
+
+## Open, or opening and already moving: open for the manual and for passage.
+## A trip still held at its start (rope, leaf rider) has not opened anything.
+func front_opened(front: String) -> bool:
+	return FRONTS.has(front) and FRONTS[front].all(func(key):return channels[key].goal==1.0) and FRONTS[front].any(func(key):return channels[key].value>0.0)
+
+## Closed, or closing and already moving. Closing restores the leaves as
+## obstacles at once; Close itself is refused while anything occupies the front.
+func front_shut(front: String) -> bool:
+	return FRONTS.has(front) and FRONTS[front].all(func(key):return channels[key].goal==0.0) and FRONTS[front].any(func(key):return channels[key].value<1.0)
+
+## Solids of fronts that are opening but not yet open. Machine sweeps ignore
+## them, so a crane or rig may pass the swinging leaves.
+func opening_rids() -> Array[RID]:
+	var ids: Array = []
+	for front in FRONTS:
+		if front_opened(front) and not front_open(front):ids.append_array(front_groups[front])
+	var result: Array[RID] = []
+	if not ids.is_empty():result = blockout.rids_for_groups(ids)
+	return result
 
 func _occupant_error(front: String) -> String:
 	for equipment in game.equipment.all():
@@ -113,12 +143,9 @@ func manual_subject(objective: Dictionary) -> String:return "Upper gantry" if st
 ## Each gantry's panel stands on its own level, in view of what it moves.
 func manual_hint(objective: Dictionary) -> String:
 	return ("20.6" if str(objective.get("command","")).begins_with("upper_") else "8.4")+" m, left lift"
-## `<front>_open` stays true while an opened front closes, so a page's OPEN step
-## stays ticked while its CLOSE step is still in progress.
+## OPEN and CLOSE tick as the leaves start to move.
 func manual_state() -> Dictionary:
-	return {"upper_open":front_open("upper") or _front_closing("upper"),"upper_closed":front_closed("upper"),"lower_open":front_open("lower") or _front_closing("lower"),"lower_closed":front_closed("lower")}
-func _front_closing(front: String) -> bool:
-	return FRONTS[front].all(func(key):return channels[key].goal==0.0) and FRONTS[front].any(func(key):return channels[key].value>0.0)
+	return {"upper_open":front_opened("upper"),"upper_closed":front_shut("upper"),"lower_open":front_opened("lower"),"lower_closed":front_shut("lower")}
 func manual_effect(objective: Dictionary) -> Dictionary:
 	var command: String=objective.get("command","")
 	if command not in MANUAL_COMMANDS:return {}

@@ -4877,7 +4877,12 @@
             {
               "op": "operate",
               "machine": "workshop_access",
-              "command": "upper_open"
+              "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "pelvis",
+                "phase": "released"
+              }
             },
             {
               "op": "operate",
@@ -6430,7 +6435,12 @@
             {
               "op": "operate",
               "machine": "workshop_access",
-              "command": "upper_open"
+              "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "chest",
+                "phase": "delivered"
+              }
             },
             {
               "op": "operate",
@@ -6597,7 +6607,12 @@
             {
               "op": "operate",
               "machine": "workshop_access",
-              "command": "upper_open"
+              "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "chest",
+                "phase": "parked"
+              }
             },
             {
               "op": "operate",
@@ -18071,7 +18086,12 @@
             {
               "op": "operate",
               "machine": "workshop_access",
-              "command": "upper_open"
+              "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "core",
+                "phase": "delivered"
+              }
             },
             {
               "op": "operate",
@@ -18210,7 +18230,12 @@
             {
               "op": "operate",
               "machine": "workshop_access",
-              "command": "upper_open"
+              "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "core",
+                "phase": "parked"
+              }
             },
             {
               "op": "operate",
@@ -18360,7 +18385,12 @@
             {
               "op": "operate",
               "machine": "workshop_access",
-              "command": "upper_open"
+              "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "backpack",
+                "phase": "delivered"
+              }
             },
             {
               "op": "operate",
@@ -18782,7 +18812,12 @@
             {
               "op": "operate",
               "machine": "workshop_access",
-              "command": "upper_open"
+              "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "backpack",
+                "phase": "parked"
+              }
             },
             {
               "op": "operate",
@@ -18934,7 +18969,12 @@
             {
               "op": "operate",
               "machine": "workshop_access",
-              "command": "lower_open"
+              "command": "lower_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "left_arm",
+                "phase": "delivered"
+              }
             },
             {
               "op": "operate",
@@ -18950,7 +18990,12 @@
             {
               "op": "operate",
               "machine": "workshop_access",
-              "command": "upper_open"
+              "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "left_arm",
+                "phase": "delivered"
+              }
             },
             {
               "op": "seat",
@@ -19327,7 +19372,12 @@
             {
               "op": "operate",
               "machine": "workshop_access",
-              "command": "upper_open"
+              "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "left_arm",
+                "phase": "parked"
+              }
             },
             {
               "op": "operate",
@@ -19504,7 +19554,12 @@
             {
               "op": "operate",
               "machine": "workshop_access",
-              "command": "lower_open"
+              "command": "lower_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "right_arm",
+                "phase": "delivered"
+              }
             },
             {
               "op": "operate",
@@ -19520,7 +19575,12 @@
             {
               "op": "operate",
               "machine": "workshop_access",
-              "command": "upper_open"
+              "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "right_arm",
+                "phase": "delivered"
+              }
             },
             {
               "op": "seat",
@@ -19897,7 +19957,12 @@
             {
               "op": "operate",
               "machine": "workshop_access",
-              "command": "upper_open"
+              "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "right_arm",
+                "phase": "parked"
+              }
             },
             {
               "op": "operate",
@@ -20010,7 +20075,12 @@
             {
               "op": "operate",
               "machine": "workshop_access",
-              "command": "upper_open"
+              "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "left_pauldron",
+                "phase": "delivered"
+              }
             },
             {
               "op": "operate",
@@ -20095,7 +20165,12 @@
             {
               "op": "operate",
               "machine": "workshop_access",
-              "command": "upper_open"
+              "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "left_pauldron",
+                "phase": "parked"
+              }
             },
             {
               "op": "operate",
@@ -20276,7 +20351,12 @@
             {
               "op": "operate",
               "machine": "workshop_access",
-              "command": "upper_open"
+              "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "right_pauldron",
+                "phase": "delivered"
+              }
             },
             {
               "op": "operate",
@@ -20361,7 +20441,12 @@
             {
               "op": "operate",
               "machine": "workshop_access",
-              "command": "upper_open"
+              "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "right_pauldron",
+                "phase": "parked"
+              }
             },
             {
               "op": "operate",
@@ -20616,7 +20701,12 @@
             {
               "op": "operate",
               "machine": "workshop_access",
-              "command": "upper_open"
+              "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_baseplate",
+                "phase": "delivered"
+              }
             },
             {
               "op": "operate",
@@ -20757,7 +20847,12 @@
             {
               "op": "operate",
               "machine": "workshop_access",
-              "command": "upper_open"
+              "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_baseplate",
+                "phase": "parked"
+              }
             },
             {
               "op": "operate",
@@ -20917,7 +21012,12 @@
             {
               "op": "operate",
               "machine": "workshop_access",
-              "command": "upper_open"
+              "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_left",
+                "phase": "delivered"
+              }
             },
             {
               "op": "operate",
@@ -20998,7 +21098,12 @@
             {
               "op": "operate",
               "machine": "workshop_access",
-              "command": "upper_open"
+              "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_left",
+                "phase": "parked"
+              }
             },
             {
               "op": "operate",
@@ -21159,7 +21264,12 @@
             {
               "op": "operate",
               "machine": "workshop_access",
-              "command": "upper_open"
+              "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_right",
+                "phase": "delivered"
+              }
             },
             {
               "op": "operate",
@@ -21240,7 +21350,12 @@
             {
               "op": "operate",
               "machine": "workshop_access",
-              "command": "upper_open"
+              "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_right",
+                "phase": "parked"
+              }
             },
             {
               "op": "operate",
@@ -21401,7 +21516,12 @@
             {
               "op": "operate",
               "machine": "workshop_access",
-              "command": "upper_open"
+              "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_top",
+                "phase": "delivered"
+              }
             },
             {
               "op": "operate",
@@ -21486,7 +21606,12 @@
             {
               "op": "operate",
               "machine": "workshop_access",
-              "command": "upper_open"
+              "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_top",
+                "phase": "parked"
+              }
             },
             {
               "op": "operate",
@@ -21951,7 +22076,12 @@
             {
               "op": "operate",
               "machine": "workshop_access",
-              "command": "upper_open"
+              "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_crown",
+                "phase": "delivered"
+              }
             },
             {
               "op": "operate",
@@ -22032,7 +22162,12 @@
             {
               "op": "operate",
               "machine": "workshop_access",
-              "command": "upper_open"
+              "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_crown",
+                "phase": "parked"
+              }
             },
             {
               "op": "operate",

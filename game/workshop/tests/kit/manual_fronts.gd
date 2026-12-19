@@ -12,9 +12,12 @@ func front_open(front: String) -> bool:
 func front_closed(front: String) -> bool:
 	return fronts[front].value==0.0 and fronts[front].goal==0.0 and not fronts[front].moving
 func manual_commands() -> Array:return MANUAL_COMMANDS
+## Like workshop_access: a front reads open or closed once its leaves have
+## started toward that goal.
+func front_opened(front: String) -> bool:return fronts[front].goal==1.0 and fronts[front].value>0.0
+func front_shut(front: String) -> bool:return fronts[front].goal==0.0 and fronts[front].value<1.0
 func manual_state() -> Dictionary:
-	var closing=func(front):return fronts[front].goal==0.0 and fronts[front].value>0.0
-	return {"upper_open":front_open("upper") or closing.call("upper"),"upper_closed":front_closed("upper"),"lower_open":front_open("lower") or closing.call("lower"),"lower_closed":front_closed("lower")}
+	return {"upper_open":front_opened("upper"),"upper_closed":front_shut("upper"),"lower_open":front_opened("lower"),"lower_closed":front_shut("lower")}
 func manual_effect(objective: Dictionary) -> Dictionary:
 	var command: String=objective.get("command","")
 	if command not in MANUAL_COMMANDS:return {}

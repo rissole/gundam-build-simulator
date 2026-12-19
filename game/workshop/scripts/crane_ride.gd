@@ -472,10 +472,11 @@ func _move(step: Vector3) -> String:
 	crane._refresh()
 	return ""
 
-## Cables, spreader and platform must not cross a closed or moving upper leaf.
+## Cables, spreader and platform must not cross a closed or closing upper leaf;
+## leaves that have started to open let them through.
 func _upper_error(beam: Transform3D, loaded: bool, frame: Transform3D = Transform3D.IDENTITY) -> String:
 	var access = game.equipment.get_equipment("workshop_access")
-	if access == null or access.front_open("upper"):return ""
+	if access == null or access.front_opened("upper"):return ""
 	var bounds: AABB = crane._upper_envelope(frame if loaded else crane.load_pose(),beam,loaded)
 	if bounds.intersects(CraneRoute.UPPER_LEAF_BAND):return "Open the upper gantry."
 	return ""

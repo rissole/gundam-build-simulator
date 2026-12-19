@@ -73,7 +73,7 @@ func manual_control_actions(objective: Dictionary) -> Array:
 			if not locks[key]:result.append("lock:"+str(key))
 	elif command=="close_jaws":
 		for i in jaws.size():
-			if jaws[i]>.0001:result.append("jaw:"+str(i))
+			if not _jaw_closed(i):result.append("jaw:"+str(i))
 	# Rig panel buttons (UP/STOP/DOWN, INSERT) get no cue.
 	return result
 
@@ -110,8 +110,13 @@ func manual_count(objective: Dictionary) -> Vector2i:
 func _closed_jaws() -> int:
 	var count=0
 	for i in jaws.size():
-		if jaws[i]<=.0001 and jaw_goals[i]==0:count+=1
+		if _jaw_closed(i):count+=1
 	return count
+## For the manual a jaw is closed once it starts closing (user decision,
+## 2026-12-19). A stopped or obstructed jaw is not; support_secured() still
+## needs every jaw fully home.
+func _jaw_closed(index: int) -> bool:
+	return jaw_goals[index]==0 and (jaws[index]<=.0001 or (moving and jaws[index]<1))
 
 func _location(model: AssemblyModel=null) -> String:return (game.model if model==null else model).assemblies.pelvis.location
 func waist_ready(state: Dictionary={}) -> bool:

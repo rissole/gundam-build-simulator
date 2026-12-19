@@ -33,7 +33,7 @@ static func path_ahead(route: Array[Transform3D], current: float, goal: float, s
 	return maxf(cursor,step) if direction > 0 else minf(cursor,step) if direction < 0 else step
 
 static func overlap(equipment: Node, shape: Shape3D, at: Transform3D, excluded: Array[RID], margin: float = .001, mask: int = ALL) -> Dictionary:
-	return describe(equipment,Sweep.overlap(equipment.get_world_3d().direct_space_state,shape,at,mask,excluded,margin))
+	return describe(equipment,Sweep.overlap(equipment.get_world_3d().direct_space_state,shape,at,mask,_passable(equipment,excluded),margin))
 
 static func sweep(equipment: Node, groups: Array, samples: int, pose_at: Callable, excluded: Array[RID], mask: int = ALL, exclusions_at: Callable = Callable()) -> Dictionary:
 	var guarded: Array = []
@@ -42,7 +42,20 @@ static func sweep(equipment: Node, groups: Array, samples: int, pose_at: Callabl
 		entry["cast"] = true
 		entry["error"] = ""
 		guarded.append(entry)
-	return describe(equipment,Sweep.sweep(equipment.get_world_3d().direct_space_state,guarded,samples,pose_at,mask,excluded,equipment.equipment_id,exclusions_at))
+	return describe(equipment,Sweep.sweep(equipment.get_world_3d().direct_space_state,guarded,samples,pose_at,mask,_passable(equipment,excluded),equipment.equipment_id,exclusions_at))
+
+## A gantry front is open to machines from the moment its leaves start to
+## open (user decision, 2026-12-19), so its swinging solids are not obstacles.
+static func _passable(equipment: Node, excluded: Array[RID]) -> Array[RID]:
+	var game: Variant = equipment.get("game")
+	var registry: Variant = game.get("equipment") if game is Object and is_instance_valid(game) else null
+	var access: Variant = registry.get_equipment("workshop_access") if registry is Object else null
+	if not access is Object or not access.has_method("opening_rids"):return excluded
+	var rids: Array[RID] = access.opening_rids()
+	if rids.is_empty():return excluded
+	var result: Array[RID] = excluded.duplicate()
+	result.append_array(rids)
+	return result
 
 static func describe(equipment: Node, hit: Dictionary) -> Dictionary:
 	if hit.is_empty():return {}

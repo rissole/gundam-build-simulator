@@ -775,10 +775,11 @@ func gantry_occupant(front: String) -> String:
 func _access_error(next: float) -> String:
 	var access=game.equipment.get_equipment("workshop_access")
 	if access==null:return ""
+	# A front that has started to open is open for the crossing.
 	if attached_count()==required_ends:
 		for front in config.spec.get("needs_front",[]):
-			if not access.front_open(front):return "Open the lower gantry (LOWER GANTRY panel at 8.4 m beside the left lift)."
-	if _upper_crossing(next) and not access.front_open("upper"):return UPPER_WAIT
+			if not access.front_opened(front):return "Open the lower gantry (LOWER GANTRY panel at 8.4 m beside the left lift)."
+	if _upper_crossing(next) and not access.front_opened("upper"):return UPPER_WAIT
 	return ""
 
 func _load_beam(frame: Transform3D) -> Transform3D:

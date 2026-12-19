@@ -152,6 +152,25 @@ problems, both fixed and awaiting recheck:
     or at nothing usable, Q or Esc leaves. Opening another modal leaves the drive
     first. Automated: switches pressed through the desktop adapter while C stays
     held. Playtest: does E-at-nothing-leaves ever trip you when you meant a switch?
+- **User playtest, 2026-12-19 (fourth look).** Fixed, not yet playtested:
+  - [ ] **Closing the upper gantry after the release sent the manual back to
+    "Upper gantry: Open".** The open step's state stayed expected after the
+    crane work it enabled was done, and the page's own evidence still waited
+    for the jaws. Every gantry Open that its page does not close again now
+    names `completed_by` crane evidence that ends its need (ride: released;
+    deliveries: delivered; returns: parked). The gantry audit requires it and
+    closes every front after each page's work to check nothing regresses.
+  - [ ] **Open/close steps tick when the motion starts (user: "when the
+    animation starts, not at animation end").** Gantry fronts read open or
+    closed for the manual as soon as their leaves start toward the goal; the
+    crane, the ridden platform and the leg rig may cross a front that has
+    started to open, and machine sweeps ignore its swinging leaves (clipping
+    accepted). Closing makes the leaves obstacles at once; Close is still
+    refused while anything occupies the front. The hold-down jaws count as
+    closed for the manual once they start closing; a stopped or blocked jaw
+    does not, and the hip is only secured when all four are home. Left as
+    they were (mechanisms, not barriers): backpack hinge close and struts,
+    leg clamps, joint braces, lock pins, rope stations on the leaves.
 - **Reminder for the rollout (task 5):** the first time each player uses the
   crane, the manual must explain how to get in. Later uses need only the goal.
 

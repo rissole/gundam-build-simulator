@@ -84,13 +84,20 @@ func run() -> void:
 		expect(access.manual_control_actions(objective)==[action] and access.manual_control_entries(objective).size()==1,action+" cues its one physical bank")
 		expect(access.manual_subject(objective)==("Upper gantry" if action.begins_with("upper") else "Lower gantry") and access.manual_hint(objective)==("20.6" if action.begins_with("upper") else "8.4")+" m, left lift",action+" names the panel")
 		expect(access.command_label(action)==("Open" if action.ends_with("open") else "Close"),action+" uses the panel's verb")
-	# Closing an opened front keeps its OPEN evidence until CLOSE arrives.
-	operate("lower_open");access.request("lower_close");access.physics(.05)
+	# A front reads open or closed as soon as its leaves start toward that goal.
+	access.request("lower_open")
+	expect(not access.manual_state().lower_open and not access.front_opened("lower"),"a trip that has not started yet does not read open")
+	access.physics(.05)
 	var mid: Dictionary=access.manual_state()
-	expect(access.moving and mid.lower_open and not mid.lower_closed,"a closing front still reads opened, not yet closed")
-	var stub_front=preload("res://tests/kit/manual_fronts.gd").new();stub_front.set_front("lower",.5,0.0,true)
-	expect(stub_front.manual_state().lower_open and not stub_front.manual_state().lower_closed,"the manual stub reads a closing front the same way")
-	stub_front.free();operate("lower_close")
+	expect(access.moving and not access.front_open("lower") and mid.lower_open and not mid.lower_closed,"an opening front reads open as it starts to move")
+	access.physics(6);access.request("lower_close");access.physics(.05)
+	mid=access.manual_state()
+	expect(access.moving and not access.front_closed("lower") and mid.lower_closed and not mid.lower_open,"a closing front reads closed as it starts to move")
+	var stub_front=preload("res://tests/kit/manual_fronts.gd").new()
+	for state in [[.5,0.0],[.5,1.0],[0.0,1.0],[1.0,0.0]]:
+		stub_front.set_front("lower",state[0],state[1],true);access.channels["8.4"]={"value":state[0],"goal":state[1]};access.channels["rear"]={"value":state[0],"goal":state[1]}
+		expect(stub_front.manual_state()==access.manual_state(),"the manual stub reads a moving front the same way: "+str(state))
+	stub_front.free();access.channels["8.4"]={"value":.5,"goal":0.0};access.channels["rear"]={"value":.5,"goal":0.0};operate("lower_close")
 	expect(not access.manual_state().lower_open and access.manual_state().lower_closed,"a closed front reads closed only")
 	for obsolete in ["stop","advance","return"]:expect(not access.request(obsolete).is_empty(),"removed action "+obsolete+" is rejected")
 	operate("lower_open")
@@ -107,8 +114,12 @@ func run() -> void:
 	select("pelvis");crane.progress=.83
 	var before=access.capture();crane.physics(.2)
 	expect(crane.progress==.83 and crane.moving and crane.blocked_reason=="Open the upper gantry (UPPER GANTRY panel at 20.6 m beside the left lift)." and before==access.capture(),"loaded crossing waits with exact instruction without operating access")
-	operate("upper_open");crane.physics(.2)
-	expect(crane.progress>.83 and crane.blocked_reason.is_empty(),"player Open resumes the pending loaded crossing")
+	access.request("upper_open")
+	crane.physics(.2)
+	expect(crane.progress==.83 and crane.blocked_reason==Crane.UPPER_WAIT,"a requested Open that has not started yet still holds the crossing")
+	access.physics(.05);crane.physics(.2)
+	expect(not access.front_open("upper") and crane.progress>.83 and crane.blocked_reason.is_empty(),"the loaded crossing resumes as soon as the leaves start to open")
+	access.physics(6)
 	select("pelvis",false);crane.station="receiver";crane.motion="go:park";crane.progress=.12
 	operate("upper_close");crane.physics(.9)
 	expect(crane.progress==.12 and crane.moving and crane.blocked_reason==Crane.UPPER_WAIT,"empty return crossing waits too")
