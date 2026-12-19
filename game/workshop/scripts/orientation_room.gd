@@ -25,7 +25,8 @@ const ORIENTATION_MANUAL = "FAB-1 Supervisor Manual"
 const CASE_DOOR_DEGREES = 100.0
 const CASE_DOOR_SECONDS = .6
 const DOORS = ["closed","open","locked"]
-const ROBOT_MANUAL = "How to Build a Big Mecha Robot"
+## The main manual's name (user-approved, 2026-12-19).
+const ROBOT_MANUAL = "Mecha War Corp - Human Manual"
 const PIN_TRAVEL = .06
 const LEVER_DEGREES = 70.0
 ## One tooth pitch of rack travel over the full door stroke (models/orientation-room/README.md).
@@ -58,7 +59,11 @@ var wreck_effects := 0.0
 const WRECK_EFFECT_SECONDS = 120.0
 ## [{type, node, ...data}] built from orientation-wreck.json "effects".
 var _effects: Array[Dictionary] = []
+## The red pulse laid over only the eye's surface of the Head mesh; between pulses
+## and once the effects are done the eye keeps its authored WreckEye material.
 var _eye_material: StandardMaterial3D
+var _eye: MeshInstance3D
+var _eye_surface := -1
 var spec: Dictionary
 var annex_root: Node3D
 var balcony_root: Node3D
@@ -487,13 +492,16 @@ func _build_effects(wreck: Node3D) -> void:
 		var effect: Dictionary = entry.duplicate()
 		match str(entry.get("type","")):
 			"flicker":
-				var eye: MeshInstance3D = _eye_mesh(wreck,str(entry.get("material","WreckEye")))
-				if eye == null:continue
-				_eye_material = StandardMaterial3D.new()
-				_eye_material.albedo_color = Color("200406")
+				var found: Array = _eye_surface_of(wreck,str(entry.get("material","WreckEye")))
+				if found.is_empty():continue
+				_eye = found[0]
+				_eye_surface = found[1]
+				# The pulse is the authored eye, lit red.
+				var authored: Material = _eye.mesh.surface_get_material(_eye_surface)
+				_eye_material = authored.duplicate() if authored is StandardMaterial3D else StandardMaterial3D.new()
+				_eye_material.emission_enabled = true
 				_eye_material.emission = _colour(entry.get("color","#ff2036"))
 				_eye_material.emission_energy_multiplier = 4.0
-				eye.material_override = _eye_material
 				effect.wait = 0.0
 			"sparks":
 				var sparks := _particles(entry,int(entry.get("count",3)),float(entry.get("lifetime_s",.14)),float(entry.get("speed_m_s",1.4)),.012)
@@ -526,15 +534,23 @@ func _build_effects(wreck: Node3D) -> void:
 		_effects.append(effect)
 	_stop_effects()
 
-func _eye_mesh(root: Node3D, material_name: String) -> MeshInstance3D:
-	if root == null:return null
+## [mesh, surface index] of the surface whose material is `material_name`, or [].
+func _eye_surface_of(root: Node3D, material_name: String) -> Array:
+	if root == null:return []
 	for node in root.find_children("*","MeshInstance3D",true,false):
 		var mesh: Mesh = node.mesh
 		if mesh == null:continue
 		for surface in mesh.get_surface_count():
 			var material := mesh.surface_get_material(surface)
-			if material != null and material.resource_name == material_name:return node
-	return null
+			if material != null and material.resource_name == material_name:return [node,surface]
+	return []
+
+## Whether the eye shows its red pulse now.
+func eye_lit() -> bool:
+	return _eye != null and _eye.get_surface_override_material(_eye_surface) != null
+
+func _light_eye(on: bool) -> void:
+	if _eye != null:_eye.set_surface_override_material(_eye_surface,_eye_material if on else null)
 
 func _particles(entry: Dictionary, amount: int, lifetime: float, speed: float, size: float) -> CPUParticles3D:
 	var particles := CPUParticles3D.new()
@@ -574,8 +590,8 @@ func _update_effects(delta: float) -> void:
 				# Dark, with short red pulses at about rate_hz, a little irregular.
 				effect.wait -= delta
 				if effect.wait <= 0.0:
-					var lit: bool = _eye_material.emission_enabled
-					_eye_material.emission_enabled = not lit
+					var lit := eye_lit()
+					_light_eye(not lit)
 					var period := 1.0/maxf(float(effect.get("rate_hz",1.6)),.01)
 					effect.wait = _rng.randf_range(.6,1.4)*period if lit else float(effect.get("duration_s",.085))
 			"sparks":
@@ -589,7 +605,7 @@ func _update_effects(delta: float) -> void:
 	if not wreck_effects_on():_stop_effects()
 
 func _stop_effects() -> void:
-	if _eye_material != null:_eye_material.emission_enabled = false
+	_light_eye(false)
 	for effect in _effects:
 		if effect.has("node") and effect.node is CPUParticles3D:effect.node.emitting = false
 
@@ -680,12 +696,13 @@ func request(action: String) -> String:
 	var error := action_error(action)
 	if not error.is_empty():return error
 	match action:
+		# Taking either book opens it at its first page (its story pages).
 		"take:orientation":
 			manual = "orientation"
-			# Taking the booklet opens it at its first page (the story pages).
-			var hud = game.get("hud")
-			if hud != null and hud.get("browser") != null:hud.browser.open_story()
-		"take:robot":manual = "robot"
+			_open_book()
+		"take:robot":
+			manual = "robot"
+			_open_book()
 		"pin":pin = not pin
 		"lever":
 			released = true
@@ -694,10 +711,14 @@ func request(action: String) -> String:
 	_sync()
 	return ""
 
+func _open_book() -> void:
+	var hud = game.get("hud")
+	if hud != null and hud.get("browser") != null:hud.browser.open_story()
+
 func manual_commands() -> Array:return MANUAL_COMMANDS
 func command_label(action: String, _task: String = "") -> String:
 	return {"pin":"Insert lock pin","open":"Pull door lever","take:orientation":"Pick up the FAB-1 Supervisor Manual",
-		"take:robot":"Pick up the robot manual","walk":"Walk (W A S D)","jump":"Jump (Space)","crouch":"Crouch (C)"}.get(action,"")
+		"take:robot":"Pick up the Human Manual","walk":"Walk (W A S D)","jump":"Jump (Space)","crouch":"Crouch (C)"}.get(action,"")
 func manual_state() -> Dictionary:return {"manual":manual,"pin":pin,"released":released,"walked":walked,"jumped":jumped,"crouched":crouched}
 func manual_effect(objective: Dictionary) -> Dictionary:
 	match str(objective.get("command","")):

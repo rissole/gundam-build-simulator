@@ -39,6 +39,13 @@ var edge_arrow: EdgeArrow
 var arc: Node3D
 var arc_dashes: Array[MeshInstance3D] = []
 var arc_head: MeshInstance3D
+## Delayed hints: where a cue declares a delay (manual_progress.hint_delay()), the
+## cone and edge arrow wait until the player has made no progress for that many
+## seconds of play; any change in the cue's target or objective restarts the wait.
+## Glows and the turn arc stay immediate. 0 shows them at once.
+var hint_delay := 0.0
+var _hint_key := ""
+var _hint_idle := 0.0
 
 class EdgeArrow extends Control:
 	var color := AMBER
@@ -105,6 +112,18 @@ func setup(workshop: Node) -> void:
 	arc_head.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	arc.add_child(arc_head)
 
+## Called once a frame of play with the current cue's progress key and delay.
+func hold_hints(key: String, delay: float, delta: float) -> void:
+	if key != _hint_key:
+		_hint_key = key
+		_hint_idle = 0.0
+	else:_hint_idle += delta
+	hint_delay = delay
+
+## Whether the cone and edge arrow may show now.
+func hint_ready() -> bool:
+	return hint_delay <= 0.0 or _hint_idle >= hint_delay
+
 func clear() -> void:
 	_clear_pointer()
 	if is_instance_valid(arc):arc.visible = false
@@ -115,9 +134,11 @@ func _clear_pointer() -> void:
 
 ## One cone above `bounds` (all of a cue's targets), sized to the view so it reads
 ## at any range, hidden once the nearest point is in reach. Off-screen, the edge
-## arrow points at it instead. The turn cue is left as it is.
+## arrow points at it instead. Neither shows before hint_ready(). The turn cue is
+## left as it is.
 func point_at(bounds: AABB) -> void:
 	_clear_pointer()
+	if not hint_ready():return
 	var camera: Camera3D = game.camera
 	var eye := camera.global_position
 	var top := Vector3(bounds.get_center().x,bounds.end.y,bounds.get_center().z)

@@ -103,9 +103,9 @@ func run() -> void:
 	# The orientation manual's chapter shows only while that book is held.
 	var book = OrientationStub.new();game.add_child(book);game.equipment.register(book)
 	expect(progress.chapters().size()==1 and progress.chapters()[0].id=="orientation","holding the orientation manual shows only its chapter")
-	# Its two story chapters come first in the book and are never tracked.
+	# Its story chapter comes first in the book and is never tracked.
 	var contents: Array=progress.contents()
-	expect(contents.map(func(chapter):return chapter.id)==["welcome","fab_1","orientation"] and contents[0].story[0].title=="Welcome" and contents[1].title=="The FAB-1","the book reads Welcome, The FAB-1, then Orientation: "+str(contents.map(func(chapter):return chapter.id)))
+	expect(contents.map(func(chapter):return chapter.id)==["welcome","orientation"] and contents[0].story.map(func(page):return page.title)==["Welcome","The FAB-1"],"the book reads Welcome, The FAB-1, then Orientation: "+str(contents.map(func(chapter):return chapter.id)))
 	expect(progress.first_story()=={"chapter":"welcome","page":0},"the book opens at its Welcome page")
 	expect(progress.chapters()[0].steps.map(func(step):return step.title)==["Basic movement","Build the drive cog","Fit the drive cog"],"the orientation chapter has three tracked steps")
 	progress.refresh()
@@ -119,6 +119,10 @@ func run() -> void:
 	expect(progress.chapters().is_empty() and progress.contents().is_empty(),"holding no manual shows no chapter")
 	book.manual = "robot"
 	progress.refresh()
+	# The Human Manual opens with its own story chapter, never tracked.
+	var human: Array=progress.contents()
+	expect(human[0].id=="read_this_first" and human[0].story.map(func(page):return page.title)==["Congratulations (Again)","How to Use This Manual"] and progress.chapters().all(func(chapter):return chapter.id!="read_this_first"),"the Human Manual reads Read This First, untracked, before its steps")
+	expect(progress.first_story()=={"chapter":"read_this_first","page":0},"the Human Manual opens at its first story page")
 	for step in listed:
 		var owner := str(step.owner)
 		var page := int(step.page)

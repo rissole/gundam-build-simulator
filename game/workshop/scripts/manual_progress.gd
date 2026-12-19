@@ -64,7 +64,7 @@ func chapters() -> Array[Dictionary]:
 			if step.is_empty():continue
 			steps.append(step)
 		var after: Array = chapter.get("after",[]) if chapter.get("after") is Array else []
-		result.append({"id":str(chapter.get("id","")),"title":str(chapter.get("title","")),"after":after.duplicate(),"steps":steps})
+		result.append({"id":str(chapter.get("id","")),"title":str(chapter.get("title","")),"after":after.duplicate(),"steps":steps,"delayed_hints":bool(chapter.get("delayed_hints",false))})
 	return result
 
 ## The held book in authored order: tracked chapters as chapters() gives them,
@@ -83,6 +83,31 @@ func contents() -> Array[Dictionary]:
 		if not pages.is_empty():result.append({"id":str(chapter.get("id","")),"title":str(chapter.get("title","")),"story":pages})
 	result.append_array(chapters())
 	return result
+
+## Seconds of play without progress before the cue's cone and edge arrow show
+## (manual_cue_marker.gd): the chapters' "hint_delay_seconds" for a tracked step
+## in a chapter with "delayed_hints", and for the orientation room's book pickups
+## (booklet, Human Manual); 0 (at once) otherwise.
+func hint_delay() -> float:
+	var seconds := float(_data.get("hint_delay_seconds",20.0))
+	var step := tracked()
+	if not step.is_empty():
+		return seconds if step.get("chapter") is Dictionary and bool(step.chapter.get("delayed_hints",false)) else 0.0
+	var room = game.equipment.get_equipment("orientation") if game.get("equipment") != null else null
+	return seconds if room != null and not room.pickup_objective().is_empty() else 0.0
+
+## What the cue is waiting on: the tracked step, its current objective and ticks,
+## what is in hand and the room's pickup. Any change is progress.
+func hint_key() -> String:
+	var key: Array = []
+	var step := tracked()
+	if not step.is_empty():
+		var state := evaluation(str(step.owner),int(step.page))
+		key.append_array([step.owner,step.page,state.get("current",-1),state.get("ticked",[])])
+	var room = game.equipment.get_equipment("orientation")
+	if room != null:key.append(room.pickup_objective())
+	key.append_array([game.held_build(),game.selected_kind])
+	return str(key)
 
 ## The first story page of the held book as {"chapter", "page"}, or {}.
 func first_story() -> Dictionary:

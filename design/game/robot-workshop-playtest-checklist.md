@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Orientation room — 2026-12-19](#orientation-room--2026-12-19): 22 open
+- [Orientation room — 2026-12-19](#orientation-room--2026-12-19): 24 open
 - [Crane hook ride: hip slice — 2026-12-19](#crane-hook-ride-hip-slice--2026-12-19): 13 open
 - [Playtester findings — 2026-12-19](#playtester-findings--2026-12-19): 4 open
 - [Too much text — 2026-12-18](#too-much-text--2026-12-18): 3 open
@@ -48,14 +48,16 @@ Mechanical checks only (`orientation_test`); nothing here has been played.
 
 Approved text (user, 2026-12-19). Don't cut or reword any of it without asking:
 
-- The robot manual's prompt name **"How to Build a Big Mecha Robot"** (now the backup
-  copy in the emergency case at the stair foot).
+- The main manual's name **"Mecha War Corp - Human Manual"** (user, 2026-12-19; was
+  "How to Build a Big Mecha Robot"), the backup copy in the emergency case at the stair
+  foot. Its first chapter, **"Read This First"** (pages "Congratulations (Again)" and
+  "How to Use This Manual"), is story text for the user's review.
 - The booklet's prompt name **"FAB-1 Supervisor Manual"**.
 - The booklet's story pages, verbatim from the
   [intro design](orientation-room/intro-design.md): chapter **"Welcome, Supervisor!"**
   (page "Welcome", three paragraphs, "the absolute bare minimum required for compliance
-  purposes" with the typo fixed, user-confirmed) and chapter **"The FAB-1"** (two
-  paragraphs, "$33.71 an hour").
+  purposes" with the typo fixed, user-confirmed) and its second page **"The FAB-1"**
+  (two paragraphs, "$33.71 an hour"; merged into the chapter, user, 2026-12-19).
 - The first tracked step: title **"Basic movement"**, goal **"Walk, jump and
   crouch."**, rows "Walk (W A S D)", "Jump (Space)", "Crouch (C)".
 
@@ -69,6 +71,13 @@ Intro (built 2026-12-19, not yet played):
   to the cog. The step has no figure. Is three free ticks a useful first win?
 - [ ] The two pictures (finished mecha, FAB-1) in the full-screen manual's figure frame.
 - [ ] FAB-1's wreck at the stair foot, seen from the landing: solid, no prompt.
+- [ ] Delayed hints (user, 2026-12-19): in the orientation room and for the Human Manual's
+  case, the amber glow shows at once but the cone and edge arrow only after 20 s of play
+  without progress (a tick, a new objective, a part picked up or set down restarts it).
+  Tunable: `hint_delay_seconds` in `assets/manual-chapters.json`; chapters opt in with
+  `delayed_hints`. Is 20 s right?
+- [ ] Taking the Human Manual opens it on "Read This First"; story pages now have about a
+  line between paragraphs. The wreck's eye is lit on its own lens only.
 - [ ] The wreck's red eye flicker, neck sparks and smoke wisp run only for 120 s of play
   after the door first opens, then stop for good (user rule, 2026-12-19: "too
   distracting otherwise"). The elapsed time is saved; later stages start with them done.

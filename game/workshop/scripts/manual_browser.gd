@@ -1,6 +1,8 @@
 extends Control
 ## Full manual: chapters and steps on the left, the selected step on the right.
 const Diagram = preload("res://scripts/manual_diagram.gd")
+## Pixels between a story page's paragraphs (15 px text: about 0.9 of a line).
+const STORY_GAP = 16
 const Objectives = preload("res://scripts/manual_objectives.gd")
 var hud: CanvasLayer
 var card: PanelContainer
@@ -450,6 +452,7 @@ func _show_detail() -> void:
 	if bool(_selected.get("story",false)):
 		_show_story(definition)
 		return
+	detail_box.add_theme_constant_override("separation",4)
 	detail_diagram.show()
 	story_image.hide()
 	diagram_frame.visible = bool(definition.get("figure",true))
@@ -525,6 +528,8 @@ func _show_story(page: Dictionary) -> void:
 	detail_heading.visible = false
 	note_row.visible = false
 	track_button.visible = false
+	# Prose reads in paragraphs: about a line between them (step rows keep 4 px).
+	detail_box.add_theme_constant_override("separation",STORY_GAP)
 	for text in page.get("paragraphs",[]):
 		var paragraph = hud.label(str(text),15,Color("e0e7e7"))
 		paragraph.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

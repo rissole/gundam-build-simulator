@@ -169,3 +169,31 @@ Space · Crouch C, ticking from play), Build the drive cog, Fit the drive cog.
 
 User confirmed (2026-12-19): "bare minimum" (typo fixed); the movement step is titled
 "Basic movement" with the goal "Walk, jump and crouch."
+
+## Later changes (user, 2026-12-19, after playing)
+
+- The robot manual is renamed **"Mecha War Corp - Human Manual"**. Taking it from the
+  case opens it on its own story chapter (below; Claude's text, edited by the user:
+  "catastrophic failure", not a fall; the contract/family line is the user's).
+- "The FAB-1" is the second page of "Welcome, Supervisor!", not its own chapter.
+- Prose story pages get a wider paragraph gap; bulleted step pages are unchanged.
+- The cone and edge arrow wait 20 s without progress (tunable, `hint_delay_seconds`)
+  for everything in the orientation room and the Human Manual pickup; the glow is
+  immediate.
+- The wreck's eye: only its own surface flickers; the effects run 120 s after the door
+  first opens, then stop for good.
+
+### Human Manual story text
+
+Chapter: "Read This First"
+
+Page 1: "Congratulations (Again)" — image: res://assets/manual-art/incident-photo.png
+- If you are reading this, FAB-1 has suffered a catastrophic failure. Mecha War Corp Legal prefers the term "unscheduled disassembly". Please use their term. It is cheaper.
+- You are now the most qualified builder in the facility. This is not a compliment. It is a statement about the facility.
+- Per your contract, production may not stop. The Mega War Mecha will now be completed by hand: your hands, of which our records indicate you have two.
+- As agreed in your contract, you may leave and see your family again once the Mega War Mecha is built.
+
+Page 2: "How to Use This Manual" — image: res://assets/manual-art/finished-mecha.png
+- Each step tells you what to fetch and where it goes. Glowing things are important. Things that are not glowing are also important, just less glowy.
+- Small parts travel by you. Large parts travel by crane. If you are unsure which you are, assume you are the small part.
+- Your rate remains $33.71 an hour. Mecha War Corp thanks you for your flexibility, which was not optional.

@@ -230,6 +230,7 @@ func cue() -> String:
 	if is_instance_valid(marker.marker) and marker.marker.visible:shown.append("cone")
 	if is_instance_valid(marker.edge_arrow) and marker.edge_arrow.visible:shown.append("edge arrow")
 	if is_instance_valid(marker.arc) and marker.arc.visible:shown.append("turn arc")
+	if not marker.hint_ready():shown.append("cone waits %.0f of %.0f s" % [marker._hint_idle,marker.hint_delay])
 	if parts.is_empty() and shown.is_empty():return "none"
 	return ", ".join(parts)+(" ("+"+".join(shown)+")" if not shown.is_empty() else "")
 
@@ -535,6 +536,9 @@ func play() -> void:
 	await aim(control_point(room,"lever"),"door lever, pin in")
 	await press_e()
 	observe("after E on the lever")
+	await tick(2)
+	var cone_early: bool = game.manual_cue_marker.marker.visible or game.manual_cue_marker.edge_arrow.visible
+	say("    Human Manual cued: cone or arrow at once? %s (must be false)" % cone_early)
 	while room.lift < .5 and room.moving:await tick()
 	await look(room._closed_leaf()+Vector3(0,-.6,0))
 	await shot("door half open")
@@ -568,6 +572,18 @@ func play() -> void:
 	if game.player.global_position.x > -13.85 and room.door == "locked":passed("the locked door stops the player at x %.2f" % game.player.global_position.x)
 	else:stuck("door %s; player at %s" % [room.door,_v(game.player.global_position)])
 
+	beat("The cone waits for the delay")
+	# The Human Manual's cue started when the lock released: its glow at once, the
+	# cone and edge arrow only after hint_delay_seconds of play without progress.
+	await look(Vector3(2.0,1.0,14.0))
+	while not game.manual_cue_marker.hint_ready() and game.manual_cue_marker.hint_delay > 0.0:await tick()
+	await tick(4)
+	observe("after %.0f s without progress" % game.manual_cue_marker.hint_delay)
+	await shot("the delayed cone")
+	var cone_late: bool = game.manual_cue_marker.marker.visible or game.manual_cue_marker.edge_arrow.visible
+	if not cone_early and cone_late:passed("no cone at once; it showed after %.0f s" % game.manual_cue_marker.hint_delay)
+	else:stuck("cone at once %s, after the delay %s" % [cone_early,cone_late])
+
 	beat("Down both flights")
 	# The stair starts at the deck's south edge and runs south.
 	var down := await walk_route([Vector2(-12.75,4.4),Vector2(-12.75,9.8)])
@@ -587,9 +603,17 @@ func play() -> void:
 	await aim(control_point(room,"take:robot"),"the emergency case")
 	await shot("the emergency case")
 	await press_e()
+	await tick(4)
+	observe("after E: the Human Manual opens")
+	await shot("the Human Manual open on Read This First")
+	var read_first: bool = game.hud.browser.visible and game.hud.browser.selected_step().title == "Congratulations (Again)"
+	await tap(KEY_DOWN)
+	observe("after Down")
+	await tap(KEY_ESCAPE)
 	await tick(45)
-	observe("after picking it up")
+	observe("after Esc: back to play")
 	await shot("the case open, the robot manual's panel")
+	if not read_first:stuck("the Human Manual did not open on its first story page")
 	if room.manual == "robot" and game.hud.manual.visible and room.case_open == 1.0 and not room.parts.BackupManual.visible:passed("holding the robot manual; the case door swung open; panel shows '%s'" % game.hud.page_title.text)
 	else:stuck("manual %s, case open %.2f" % [room.manual,room.case_open])
 	await look(Vector3(-13.0,7.5,3.2))

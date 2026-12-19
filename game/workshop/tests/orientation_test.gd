@@ -84,11 +84,23 @@ func run() -> void:
 	game.handle_desktop_input(key)
 	expect(not game.hud.browser.visible,"M opens nothing without a manual")
 	expect(game.manual_control_guidance.objective.get("command","")=="take:orientation","the orientation manual is cued")
+	# Delayed hints: the booklet glows at once; the cone and edge arrow wait for
+	# hint_delay_seconds of play without progress (20 s, tunable data).
+	var marker=game.manual_cue_marker
+	var far:=AABB(Vector3(-15.0,spec.annex.floor+1.0,3.2),Vector3(.2,.2,.2))
+	expect(game.manual_progress.hint_delay()==20.0 and not marker.hint_ready(),"the booklet's cone waits: delay "+str(game.manual_progress.hint_delay()))
+	marker.point_at(far)
+	expect(not marker.marker.visible and not marker.edge_arrow.visible,"no cone or edge arrow before the delay")
+	marker._hint_idle=20.5
+	marker.point_at(far)
+	expect(marker.hint_ready() and (marker.marker.visible or marker.edge_arrow.visible),"after 20 s without progress the cone shows")
+	var idle_key: String=game.manual_progress.hint_key()
+	marker.clear()
 	for kind in ["or-110","or-120","h-12025"]:
 		expect(game.bins.has(kind) and game.bins[kind].global_position.x < spec.annex.x1 and game.bins[kind].global_position.y > spec.annex.floor,kind+" is stocked in the orientation room's rack")
 	expect(game.stations.has("prep5") and game.stations.has("prep6") and game.stations.prep5.global_position.y > spec.annex.floor,"the room's bench has two stands")
 	var labels: Array=room.controls().map(func(entry):return [entry.label,entry.verb])
-	expect(["FAB-1 Supervisor Manual","Pick up"] in labels and [room.ROBOT_MANUAL,"Pick up"] in labels,"the books are named and offer one action: "+str(labels))
+	expect(["FAB-1 Supervisor Manual","Pick up"] in labels and [room.ROBOT_MANUAL,"Pick up"] in labels and room.ROBOT_MANUAL=="Mecha War Corp - Human Manual","the books are named and offer one action: "+str(labels))
 	# The booklet is taken from the spawn without a step.
 	var floor_y: float=spec.annex.floor+.03
 	var start_feet:=Vector3(spec.start[0],spec.start[1],spec.start[2])
@@ -96,10 +108,11 @@ func run() -> void:
 	var booklet_distance: float=game.camera.global_position.distance_to(game.target.get("point",Vector3(INF,INF,INF)))
 	expect(lectern_error=="" and booklet_distance<=game.REACH,"the booklet is in reach and in view from the spawn: "+lectern_error+" "+str(booklet_distance))
 	expect(room.request("take:orientation").is_empty() and room.manual=="orientation","picking up the orientation manual holds it")
+	expect(game.manual_progress.hint_key()!=idle_key,"taking the booklet is progress: the wait restarts")
 	var browser=game.hud.browser
 	expect(browser.visible and game.paused and browser.selected_step().story and browser.selected_step().title=="Welcome","taking the booklet opens the full-screen manual on its Welcome page")
-	expect(browser.detail_box.get_children().size()==3 and browser.detail_box.get_child(0).text.begins_with("Mecha War Corp congratulates you"),"the Welcome page shows its three paragraphs")
-	expect(game.manual_progress.contents().map(func(chapter):return chapter.id)==["welcome","fab_1","orientation"],"the FAB-1 Supervisor Manual: two story chapters, then Orientation")
+	expect(browser.detail_box.get_children().size()==3 and browser.detail_box.get_child(0).text.begins_with("Mecha War Corp congratulates you") and browser.detail_box.get_theme_constant("separation")==browser.STORY_GAP,"the Welcome page shows its three paragraphs, a line apart")
+	expect(game.manual_progress.contents().map(func(chapter):return chapter.id)==["welcome","orientation"] and game.manual_progress.contents()[0].story.size()==2,"the FAB-1 Supervisor Manual: Welcome, Supervisor! (Welcome, The FAB-1), then Orientation")
 	expect(game.manual_progress.chapters().size()==1 and game.manual_progress.chapters()[0].id=="orientation","only the orientation chapter is tracked")
 	browser.move_selection(1)
 	expect(browser.selected_step().title=="The FAB-1" and browser.detail_box.get_child(1).text.ends_with("$33.71 an hour."),"the next page is The FAB-1")
@@ -252,11 +265,18 @@ func run() -> void:
 	expect(ray_hits(game,game.camera.global_position,torso,wreck[0]) and game.target.get("type","")!="equipment" and not game.hud.target_panel.visible,"aiming at the wreck shows no prompt: "+str(game.target.get("type","")))
 	await aim(game,"take:robot",pickup_feet)
 	var door_rest: Transform3D=room.parts.CaseDoor.global_transform
+	await frames(3)
+	expect(game.manual_progress.hint_delay()==20.0,"the Human Manual's pickup cue is delayed too")
 	expect(room.request("take:robot").is_empty() and room.manual=="robot","picking up the robot manual holds it")
+	expect(browser.visible and browser.selected_step().story and browser.selected_step().title=="Congratulations (Again)" and browser.detail_box.get_child(0).text.contains("unscheduled disassembly"),"taking the Human Manual opens it on Read This First")
+	key(game,KEY_ESCAPE)
+	await frames(2)
+	expect(not browser.visible and not game.paused,"Esc closes it")
 	for tick in range(60):await physics_frame
 	expect(not room.parts.BackupManual.visible and room.case_open==1.0 and not room.parts.CaseDoor.global_transform.is_equal_approx(door_rest),"the case door swings open and the backup manual is gone")
 	await settle(game)
 	expect(step_title(game)=="Prepare a heel pad" and game.hud.manual.visible,"the robot manual tracks the first robot step")
+	expect(game.manual_progress.hint_delay()==0.0,"robot-manual cues are not delayed")
 	expect(game.manual_progress.chapters().all(func(chapter):return chapter.id!="orientation"),"the robot manual has no orientation chapter")
 	# Saved state round-trips; inconsistent snapshots are refused.
 	var saved: Dictionary=room.capture()
@@ -269,7 +289,7 @@ func run() -> void:
 	# The wreck's effects stop for good after 120 s of play (user rule), saved.
 	for second in range(121):room._update_effects(1.0)
 	await frames(2)
-	expect(room.wreck_effects==room.WRECK_EFFECT_SECONDS and effects_all(room,false) and not room._eye_material.emission_enabled,"after two minutes the eye goes dark and the sparks and smoke stop: "+str(room.effects_state()))
+	expect(room.wreck_effects==room.WRECK_EFFECT_SECONDS and effects_all(room,false) and not room.eye_lit() and room._eye.get_surface_override_material(room._eye_surface)==null and room._eye.material_override==null,"after two minutes the eye goes dark and the sparks and smoke stop: "+str(room.effects_state()))
 	var spent: Dictionary=room.capture()
 	room.apply(saved)
 	room.apply(spent)

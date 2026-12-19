@@ -390,6 +390,7 @@ func _process(_delta: float) -> void:
 	_update_markers()
 	# Each cue may point the shared marker; the held part's destinations go last and win.
 	manual_cue_marker.clear()
+	manual_cue_marker.hold_hints(manual_progress.hint_key(),manual_progress.hint_delay(),_delta)
 	manual_control_guidance.update()
 	manual_placement_guidance.update()
 
