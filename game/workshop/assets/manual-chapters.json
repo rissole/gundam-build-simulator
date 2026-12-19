@@ -18,7 +18,7 @@
         "Per your contract, you may leave and see your family again - and most importantly, receive payment - once the Mega War Mecha is complete."]},
                {"title": "How to Use This Manual", "image": "res://assets/manual-art/finished-mecha.png", "paragraphs": [
         "Each step tells you what to fetch and where it goes. Glowing things are important. Things that are not glowing are also important, just less glowy.",
-        "Small parts travel by you. Large parts travel by crane. If you are unsure which you are, assume you are the small part.",
+        "Large parts can be moved by crane. The rest can be moved by you.",
         "Your rate remains $33.71 an hour. Mecha War Corp thanks you for your flexibility, which was not optional."]}]},
     {"id": "left_heel_pads", "title": "Left-foot heel pads", "after": [],
      "steps": [["pad_1", 0, "Prepare a heel pad"], ["pad_2", 0, "Prepare a heel pad"], ["foot", 1], ["foot", 2]]},
