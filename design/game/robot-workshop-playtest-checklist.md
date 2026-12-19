@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Orientation room — 2026-12-19](#orientation-room--2026-12-19): 9 open
 - [Crane hook ride: hip slice — 2026-12-19](#crane-hook-ride-hip-slice--2026-12-19): 13 open
 - [Playtester findings — 2026-12-19](#playtester-findings--2026-12-19): 4 open
 - [Too much text — 2026-12-18](#too-much-text--2026-12-18): 3 open
@@ -37,6 +38,34 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Stages](#stages): 0 open
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
+
+## Orientation room — 2026-12-19
+
+Built from the [plan](orientation-room-plan.md) and [spatial study](orientation-room/spatial-study.md).
+A fresh workshop starts in the raised room behind the west wall; `--stage=orientation` or the
+stage picker's first entry starts there too, and every later stage starts past it.
+Mechanical checks only (`orientation_test`); nothing here has been played.
+
+Approved text (user, 2026-12-19): the robot manual's prompt name **"How to Build a Big
+Mecha Robot"**. Don't cut or reword it without asking.
+
+- [ ] Picking up the orientation manual from its glow, with no step panel before it.
+- [ ] Building the drive cog at the room's bench: the drawer and shelf, the stand, and
+  turning the stand to reach the two screws on the back.
+- [ ] Seating the cog in the lock, pushing in the pin and pulling the lever; does the
+  turning gear train read as "my part opened the door"?
+- [ ] The door rising, the view from the balcony, and the door shutting and locking
+  behind you once you step out.
+- [ ] Noticing the robot manual on its table at the head of the stairs (the glow moves
+  there once the orientation manual is finished). Do players ever walk down without it?
+  The stairs stay walkable, so a missed book can be fetched.
+- [ ] Walking down and up the stair, including with something in your hands.
+- [ ] Prompts: "Orientation manual", "Lock pin", "Door lever" and the robot manual each
+  offer one action; the lever refuses with "Drive cog missing" or "Lock pin out".
+- [ ] The two screws are **H-12025** (M12 × 25), not H-12030 as planned: the game keeps
+  one drawer per part number and the room is sealed once its door locks, so the room
+  cannot share the hangar's H-12030 drawer. Keep, or allow one part in two drawers?
+- [ ] Sound: none yet (task 6 of the plan).
 
 ## Crane hook ride: hip slice — 2026-12-19
 

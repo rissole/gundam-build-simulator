@@ -249,7 +249,7 @@ func present_target(access_error: String) -> void:
 				action_label = game.target.action.get_slice(":",0).capitalize()
 			elif usable:
 				action_key = "Click" if game.target.get("input","") == "place" else ("Hold E" if preload("res://scripts/equipment_button.gd").hold_handler(game.target).is_valid() else "E")
-				action_label = "Carry" if pickup_target else ("Place" if game.target.get("input","") == "place" else "Use")
+				action_label = "Carry" if pickup_target else ("Place" if game.target.get("input","") == "place" else str(game.target.get("verb","Use")))
 		"bin":
 			pickup_target = true
 			var count: int = game.model.count_at(game.target.kind,"bin")

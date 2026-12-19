@@ -1,8 +1,22 @@
 # Orientation room: onboarding plan
 
-Status: **plan only, 2026-12-19. Nothing built.** The user settled the decisions and picked
-the concepts on 2026-12-19 ([decisions](#decisions)); the [spatial study](orientation-room/spatial-study.md)
-(task 2) is done and awaits the user's approval before modelling.
+Status: **built 2026-12-19; routine suites pass; not yet played; no sound yet.** Decisions,
+concepts and the [spatial study](orientation-room/spatial-study.md) were approved by the
+user on 2026-12-19 ([decisions](#decisions)). Models: [models/orientation-room](../../models/orientation-room/README.md).
+Player checks: [playtest checklist](robot-workshop-playtest-checklist.md#orientation-room--2026-12-19).
+Sound (task 6) waits on the user's picks from the [shortlist](handoff/orientation-room/sounds.md).
+
+**Built differently from this plan, with reasons:**
+
+- The lock pin and lever use the manual's `operate` op; there is no `set` op.
+- The cog's screws are **H-12025** (M12 × 25), not H-12030. The game keeps one drawer
+  per part number, the H-12030 drawer is in the hangar, and the annex is sealed once
+  the door locks. Open: keep H-12025, or allow one part number two drawers.
+- The cog build is oriented by an extra frame, `OR-100__FRAME` (the hub's pose turned),
+  so the carried cog arrives facing its seat and its screws face away on the stand,
+  which makes the TURN control necessary.
+- The lectern's collision top is 0.94 m, not 1.10, so the booklet's aim point is
+  reachable.
 
 ## What the user asked for
 

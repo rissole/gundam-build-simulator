@@ -139,6 +139,7 @@ func run() -> void:
 	rig_commands.append_array(supports_script.template_commands(layout.workshop.bulky_fixture.templates.keys()))
 	var commands = {"service_crane":preload("res://scripts/service_crane.gd").MANUAL_COMMANDS,"foot_carrier":preload("res://scripts/foot_carrier.gd").MANUAL_COMMANDS,"module_supports":rig_commands,"leg_rail":preload("res://scripts/indexed_leg_rail.gd").MANUAL_COMMANDS,"captive_controls":preload("res://scripts/captive_controls.gd").lock_commands(lock_ids),"core_guide":preload("res://scripts/core_guide.gd").MANUAL_COMMANDS,"backpack_hinge":preload("res://scripts/backpack_hinge.gd").MANUAL_COMMANDS}
 	commands["workshop_access"] = preload("res://tests/kit/manual_fronts.gd").MANUAL_COMMANDS
+	commands["orientation"] = preload("res://scripts/orientation_room.gd").MANUAL_COMMANDS
 	commands["joint_restraints"] = preload("res://scripts/passive_joint_restraints.gd").command_ids(layout.restraints)
 	var shoulder_commands = preload("res://scripts/shoulder_support.gd").MANUAL_COMMANDS
 	commands["left_shoulder"] = shoulder_commands

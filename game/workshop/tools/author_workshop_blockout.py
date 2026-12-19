@@ -147,6 +147,59 @@ def parts_hall():
     return out
 
 
+def orientation():
+    """The raised orientation room west of the hangar, its balcony and stair.
+
+    Numbers come from the approved spatial study
+    (design/game/orientation-room/spatial-study.md, H = 5.04). The room's own
+    equipment builds these boxes; the hangar wall split is a blockout solid.
+    """
+    floor, rise, going = 5.04, .18, .27
+    pitch = round(math.degrees(math.atan2(rise, going)), 3)
+    run = 14*going
+    slope = round(math.hypot(run, 14*rise), 4)
+    def flight(n, z0, y0):
+        return dict(id=f"stair_flight_{n}", center=[-12.75, round(y0-7*rise, 3), round(z0+run/2, 3)],
+                    pitch=pitch, length=slope, width=1.80)
+    def station(uid, letter, x):
+        pod = dict(x0=round(x-.18,3), x1=round(x+.18,3), z0=1.35, z1=1.45, top=round(floor+.84,3),
+                   turn=round(x-.09,3), tilt=round(x+.09,3))
+        return dict(id=uid, letter=letter, x=x, z=1.05, y=round(floor+1.45,3), radius=.55, pod=pod)
+    return dict(
+        annex=dict(x0=-36.15, x1=-14.15, z0=.2, z1=6.2, floor=floor, ceiling=9.54, wall=.2),
+        # [x, y, z, yaw degrees]: facing +X down the room.
+        start=[-34.65, floor+.03, 3.2, -90],
+        door=dict(x0=-14.15, x1=-13.85, z0=1.7, z1=4.7, y0=floor, y1=8.54, leaf=.16, lift=3.5,
+                  seconds=4.0, sensor=[-14.30, -13.70], clear_x=-13.44),
+        lock=dict(housing=[-14.42, -14.15, 4.75, 6.10, 5.69, 6.99], cog_seat=[-14.434, 6.52, 5.80]),
+        # Solid up to the low edge of the 18° rest; the book above it stays aimable.
+        lectern=dict(x=-31.8, z=1.85, size=[.5, .94, .5]),
+        bench=dict(id="bench_orientation", title="Orientation bench", x0=-22.3, x1=-19.7,
+                   z0=.65, z1=1.45, floor=floor, top=round(floor+.8,3),
+                   stations=[station("prep5","E",-21.65), station("prep6","F",-20.35)]),
+        # One drawer column and one shelf column against the south wall, before the bench.
+        columns=[dict(section="orientation", face="back", type="d", families=["H-12025","OR-120",None],
+                      label="", x0=-26.8, x1=-26.0, z0=5.6, z1=6.2, facing="north", y=floor),
+                 dict(section="orientation", face="back", type="s", families=[None,"OR-110",None],
+                      label="", x0=-26.0, x1=-25.2, z0=5.6, z1=6.2, facing="north", y=floor)],
+        colour="#8fb8c8",
+        # The drive cog lies on the bench between the stands, flange down.
+        cog_home=dict(position=[-21.0, round(floor+.805,3), 1.2], rotation_degrees=[0,0,180]),
+        lights=[[-31.0, 9.1, 3.2], [-24.0, 9.1, 3.2], [-17.0, 9.1, 3.2]],
+        balcony=dict(deck=[-13.85, -10.95, 1.45, 5.00], extension=[-13.85, -11.80, 5.00, 6.30],
+                     floor=floor, guard=1.10,
+                     guards=[[-13.85, -10.87, 1.37, 1.45], [-10.95, -10.87, 1.45, 5.08],
+                             [-11.72, -10.95, 5.00, 5.08], [-11.80, -11.72, 5.00, 6.30]],
+                     table=dict(x=-13.52, z=5.20, size=[.55, .90, .65])),
+        stair=dict(x0=-13.65, x1=-11.85, rail=.08, rise=rise, going=going, risers=14,
+                   flights=[flight(1, 6.30, floor), flight(2, 12.08, round(floor-14*rise,3))],
+                   landing=[10.08, 12.08, round(floor-14*rise,3)],
+                   posts=[[-13.56,10.20],[-11.94,10.20],[-13.56,11.96],[-11.94,11.96]], runout=17.86),
+        # The west tray is recessed flush where the balcony and stair meet the wall.
+        tray_recess=[1.45, 16.0],
+    )
+
+
 def contract():
     data = dict(
         revision=1,
@@ -220,6 +273,7 @@ def contract():
                            receiver_support="pelvis_gantry",receiver_pose=pose([13,10.6,26]),
                            locks={"yaw":[0,1.37,-.70],"lean":[.92,1.70,0]}),
         parts_hall=parts_hall(),
+        orientation=orientation(),
         mobile_platform=dict(size=[1.6,3.6], deck_size=[1.2,2.2], heights=[.45,2.4],
                              speed=.8, lift_speed=.5, parking=[6.7,0,19.3]),
         crane=dict(runways=[-12.5,25.3], columns=[-7,1,19,37],
@@ -295,7 +349,14 @@ def contract():
 
     # Shell, flush crossings, marked reservations and a single expanded crane.
     box("floor",[6,-.15,15],[40,.3,48],"floor")
-    for x in [-14,26]:box("wall_x"+str(x),[x,12.5,15],[.3,25,48],"wall")
+    # The west wall keeps the orientation room's doorway open; the room's door
+    # leaf closes it.
+    door = data["orientation"]["door"]
+    bounds("wall_x-14",-14.15,-13.85,0,25,-9,door["z0"],"wall")
+    bounds("wall_x-14_south",-14.15,-13.85,0,25,door["z1"],39,"wall")
+    bounds("wall_x-14_sill",-14.15,-13.85,0,door["y0"],door["z0"],door["z1"],"wall")
+    bounds("wall_x-14_lintel",-14.15,-13.85,door["y1"],25,door["z0"],door["z1"],"wall")
+    box("wall_x26",[26,12.5,15],[.3,25,48],"wall")
     for z in [-9,39]:box("wall_z"+str(z),[6,12.5,z],[39.7,25,.3],"wall")
     box("roof",[6,25.15,15],[40,.3,48],"dark")
     for z in [-6,2,10,18,26,34]:box("truss"+str(z),[6,24.7,z],[39.6,.4,.3])

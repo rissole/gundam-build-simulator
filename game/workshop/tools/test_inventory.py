@@ -33,6 +33,7 @@ ROUTINE = (
     'manual_walk_test',
     'mobile_platform_test',
     'nested_runtime_test',
+    'orientation_test',
     'part_variants_test',
     'parts_hall_test',
     'pickup_surfaces_test',

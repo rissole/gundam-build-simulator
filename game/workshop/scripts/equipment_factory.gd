@@ -30,6 +30,7 @@ func _init(workshop: Node) -> void:
 		_row("captive_controls",preload("res://scripts/captive_controls.gd"),17,6,_setup_with_content),
 		_row("rope_access",preload("res://scripts/rope_access.gd"),18,0,_setup_with_blockout),
 		_row("work_stands",preload("res://scripts/work_stands.gd"),19,19,_setup_plain),
+		_row("orientation",preload("res://scripts/orientation_room.gd"),20,20,_setup_orientation),
 	]
 	_rows.sort_custom(func(a,b):return a.build_order < b.build_order)
 
@@ -86,6 +87,9 @@ func _setup_arm_cassette(item: Node3D, _id: String, _made: Dictionary) -> void:
 
 func _setup_mobile_platform(item: Node3D, _id: String, _made: Dictionary) -> void:
 	item.setup(game,game.leg_layout.layout().workshop.mobile_platform)
+
+func _setup_orientation(item: Node3D, _id: String, _made: Dictionary) -> void:
+	item.setup(game,game.leg_layout.layout().workshop.orientation)
 
 func _setup_crane(item: Node3D, _id: String, _made: Dictionary) -> void:
 	item.setup(game,game.leg_layout,game.leg_layout.crane_contract())

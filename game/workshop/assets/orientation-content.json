@@ -1,0 +1,385 @@
+{
+ "version": 1,
+ "sources": "res://assets/orientation-cog-sources.json",
+ "frames": {
+  "OR-100__FRAME": {
+   "family": "OR-100",
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    90
+   ],
+   "primitives": [
+    {
+     "shape": "ring_plate",
+     "center": [
+      0.007,
+      0,
+      0
+     ],
+     "axis": "x",
+     "length": 0.014,
+     "inner": 0.044,
+     "outer": 0.119,
+     "holes": [
+      [
+       -0.096,
+       0,
+       0.007
+      ],
+      [
+       0.096,
+       0,
+       0.007
+      ]
+     ]
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.082,
+      0,
+      0
+     ],
+     "axis": "x",
+     "length": 0.136,
+     "inner": 0.044,
+     "outer": 0.072
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.074,
+      0,
+      0
+     ],
+     "axis": "x",
+     "length": 0.148,
+     "inner": 0.035,
+     "outer": 0.044,
+     "start_degrees": 194,
+     "end_degrees": 526
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.149,
+      0,
+      0
+     ],
+     "axis": "x",
+     "length": 0.002,
+     "inner": 0,
+     "outer": 0.044
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.168,
+      0,
+      0
+     ],
+     "axis": "x",
+     "length": 0.036,
+     "inner": 0.049,
+     "outer": 0.072
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.188,
+      0,
+      0
+     ],
+     "axis": "x",
+     "length": 0.004,
+     "inner": 0.049,
+     "outer": 0.068
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.077,
+      0.075,
+      0
+     ],
+     "size": [
+      0.124,
+      0.016,
+      0.024
+     ]
+    }
+   ]
+  }
+ },
+ "parts": {
+  "or-100": {
+   "family": "OR-100",
+   "variant": "orientation",
+   "title": "OR-100 · Cog hub",
+   "short_title": "Cog hub",
+   "carry_class": "hand",
+   "catalogue_image": "res://assets/part-images/or-100.svg"
+  },
+  "or-110": {
+   "family": "OR-110",
+   "variant": "orientation",
+   "title": "OR-110 · Gear ring",
+   "short_title": "Gear ring",
+   "carry_class": "hand",
+   "catalogue_image": "res://assets/part-images/or-110.svg"
+  },
+  "or-120": {
+   "family": "OR-120",
+   "variant": "orientation",
+   "title": "OR-120 · Power cell",
+   "short_title": "Power cell",
+   "carry_class": "pocket",
+   "catalogue_image": "res://assets/part-images/or-120.svg"
+  },
+  "h-12025": {
+   "family": "H-12025",
+   "variant": "standard",
+   "title": "H-12025 · M12 × 25 screw",
+   "short_title": "M12 × 25 screw",
+   "carry_class": "pocket",
+   "catalogue_image": "res://assets/part-images/h-12025.svg"
+  }
+ },
+ "assemblies": {
+  "drive_cog": {
+   "title": "Drive cog",
+   "root_slot": "base",
+   "frame_source": "OR-100__FRAME",
+   "work_locations": [
+    "station"
+   ],
+   "milestones": {
+    "prepared": [
+     "base",
+     "OR-110__001",
+     "H-12025__001",
+     "H-12025__002",
+     "OR-120__001"
+    ]
+   },
+   "slots": {
+    "base": {
+     "accepts": "or-100",
+     "requires": [],
+     "pose_source": "OR-100__001"
+    },
+    "OR-110__001": {
+     "accepts": "or-110",
+     "requires": [
+      "base"
+     ],
+     "pose_source": "OR-110__001",
+     "label": "Gear ring"
+    },
+    "H-12025__001": {
+     "accepts": "h-12025",
+     "requires": [
+      "OR-110__001"
+     ],
+     "pose_source": "H-12030__OR1",
+     "label": "M12 × 25 screw"
+    },
+    "H-12025__002": {
+     "accepts": "h-12025",
+     "requires": [
+      "OR-110__001"
+     ],
+     "pose_source": "H-12030__OR2",
+     "label": "M12 × 25 screw"
+    },
+    "OR-120__001": {
+     "accepts": "or-120",
+     "requires": [
+      "base"
+     ],
+     "pose_source": "OR-120__001",
+     "label": "Power cell"
+    }
+   },
+   "manual": [
+    {
+     "title": "Build the drive cog",
+     "goal": "Build the cog at the workbench.",
+     "view": "prepare",
+     "slots": [
+      "OR-110__001",
+      "H-12025__001",
+      "H-12025__002",
+      "OR-120__001"
+     ],
+     "objectives": [
+      {
+       "op": "fit",
+       "slots": [
+        "OR-110__001"
+       ]
+      },
+      {
+       "op": "fit",
+       "slots": [
+        "H-12025__001",
+        "H-12025__002"
+       ]
+      },
+      {
+       "op": "fit",
+       "slots": [
+        "OR-120__001"
+       ]
+      }
+     ],
+     "note": {
+      "at": 1,
+      "text": "Turn the stand to reach the back."
+     }
+    }
+   ]
+  },
+  "door_lock": {
+   "title": "Door lock",
+   "work_locations": [
+    "fixture"
+   ],
+   "milestones": {
+    "complete": [
+     "cog"
+    ],
+    "cog_secured": [
+     "cog"
+    ]
+   },
+   "slots": {
+    "cog": {
+     "assembly": "drive_cog",
+     "milestone": "prepared",
+     "requires": [],
+     "snap_position": [
+      0,
+      0,
+      0
+     ],
+     "snap_rotation_degrees": [
+      0,
+      0,
+      90
+     ],
+     "target_offset": [
+      0,
+      -0.1,
+      0
+     ],
+     "label": "Drive cog"
+    }
+   },
+   "manual": [
+    {
+     "title": "Fit the drive cog",
+     "goal": "Fit the cog to the door lock.",
+     "view": "install",
+     "child_slot": "cog",
+     "slots": [
+      "cog"
+     ],
+     "objectives": [
+      {
+       "op": "seat",
+       "slot": "cog"
+      },
+      {
+       "op": "operate",
+       "machine": "orientation",
+       "command": "pin"
+      },
+      {
+       "op": "operate",
+       "machine": "orientation",
+       "command": "open"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "items": [
+  {
+   "instance_id": "OR-100__001",
+   "source_id": "OR-100__001",
+   "part_id": "OR-100",
+   "kind": "or-100"
+  },
+  {
+   "instance_id": "OR-110__001",
+   "source_id": "OR-110__001",
+   "part_id": "OR-110",
+   "kind": "or-110",
+   "location": "bin"
+  },
+  {
+   "instance_id": "OR-120__001",
+   "source_id": "OR-120__001",
+   "part_id": "OR-120",
+   "kind": "or-120",
+   "location": "bin"
+  },
+  {
+   "instance_id": "H-12025__001",
+   "source_id": "H-12030__OR1",
+   "part_id": "H-12025",
+   "kind": "h-12025",
+   "location": "bin"
+  },
+  {
+   "instance_id": "H-12025__002",
+   "source_id": "H-12030__OR2",
+   "part_id": "H-12025",
+   "kind": "h-12025",
+   "location": "bin"
+  }
+ ],
+ "builds": [
+  {
+   "id": "drive_cog",
+   "definition": "drive_cog",
+   "label": "Drive cog",
+   "base": "OR-100__001",
+   "home": [
+    -21.0,
+    5.845,
+    1.2
+   ],
+   "home_rotation_degrees": [
+    0,
+    0,
+    180
+   ]
+  }
+ ],
+ "parents": [
+  {
+   "id": "door_lock",
+   "definition": "door_lock",
+   "label": "Door lock",
+   "home": [
+    -14.434,
+    6.52,
+    5.8
+   ],
+   "rotation_degrees": [
+    0,
+    180,
+    0
+   ]
+  }
+ ]
+}

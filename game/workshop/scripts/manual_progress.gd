@@ -39,11 +39,21 @@ func _update() -> void:
 	refresh()
 	updated.emit()
 
+## The manual the player holds: "none", "orientation" or "robot". Without the
+## orientation room (model fixtures), the robot manual is always held.
+func owned() -> String:
+	var registry = game.get("equipment")
+	var room = registry.get_equipment("orientation") if registry != null else null
+	return "robot" if room == null else str(room.manual)
+
 func chapters() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var authored: Array = _data.get("chapters",[]) if _data.get("chapters") is Array else []
+	var held := owned()
 	for chapter in authored:
 		if not chapter is Dictionary:continue
+		# Each chapter belongs to one book; only the held book's chapters show.
+		if str(chapter.get("manual","robot")) != held:continue
 		var entries: Array = chapter.get("steps",[]) if chapter.get("steps") is Array else []
 		if not _owners_present(entries):continue
 		var steps: Array = []

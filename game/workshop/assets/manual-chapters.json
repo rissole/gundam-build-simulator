@@ -1,5 +1,7 @@
 {
   "chapters": [
+    {"id": "orientation", "title": "Orientation", "manual": "orientation", "after": [],
+     "steps": [["drive_cog", 0], ["door_lock", 0]]},
     {"id": "left_heel_pads", "title": "Left-foot heel pads", "after": [],
      "steps": [["pad_1", 0, "Prepare a heel pad"], ["pad_2", 0, "Prepare a heel pad"], ["foot", 1], ["foot", 2]]},
     {"id": "left_pitch_actuator", "title": "Left-foot pitch actuator", "after": [],

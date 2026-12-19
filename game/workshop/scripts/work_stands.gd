@@ -18,8 +18,7 @@ func setup(workshop: Node) -> void:
 	dark = game.material(Color("233940"))
 	blue = game.material(Color("4abfff"),0,true)
 	mark = game.material(INK)
-	var hall: Dictionary = preload("res://scripts/hangar_layout.gd").layout().workshop.parts_hall
-	for bench in hall.benches:
+	for bench in preload("res://scripts/workshop_world.gd").benches():
 		for spec in bench.stations:_stand(spec,bench.top)
 
 func _disc(at: Vector3, radius: float, height: float, mat: Material) -> MeshInstance3D:

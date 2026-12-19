@@ -121,7 +121,13 @@ func stock() -> void:
 			if bounds.position.z<-.271 or bounds.end.z>.271:errors.append(kind)
 		bins[kind] = true
 	expect(scaled.is_empty(),"Every shelf and bay displays its full-size source mesh. Scaled parts "+str(scaled))
-	expect(bins.size()==83 and bins.size()==game.type_sources.size() and game.type_sources.keys().all(func(k):return bins.has(k)),"All stocked kinds have one physical location")
+	# The orientation room's parts stay in its own rack; its hub starts on its bench.
+	var room: Dictionary = layout.workshop.orientation
+	var room_kinds: Array = game.type_sources.keys().filter(func(k):return game.model.definitions.parts[k].family.begins_with("OR-") or game.model.definitions.parts[k].family=="H-12025")
+	var hall_kinds: Array = game.type_sources.keys().filter(func(k):return k not in room_kinds)
+	expect(bins.size()==83 and bins.size()==hall_kinds.size() and hall_kinds.all(func(k):return bins.has(k)),"All stocked kinds have one physical location")
+	var racked: Array = ["or-110","or-120","h-12025"].filter(func(k):return game.bins.has(k) and game.bins[k].global_position.x<room.annex.x1 and game.bins[k].get_parent().get_parent().name=="OrientationRack")
+	expect(racked.size()==3 and room_kinds.all(func(k):return k in racked or k=="or-100"),"The orientation room's three stocked parts are in its own rack: "+str(racked))
 	expect(errors.is_empty(),"Family, facing, section, label, count and drawer/shelf contract: "+str(errors))
 
 func panel_racks() -> void:
@@ -175,6 +181,8 @@ func geometry() -> void:
 	var obstacles: Array[AABB] = []
 	for parent in [game.storage,game.get_node("bench_1"),game.get_node("bench_2"),stands]:
 		for node in parent.find_children("*","Node3D",true,false):
+			# The orientation room's stands sit on its raised floor, outside the hall.
+			if node.global_position.x<layout.workshop.orientation.annex.x1:continue
 			var bounds: AABB
 			if node is MeshInstance3D:bounds = node.mesh.get_aabb()
 			elif node is CollisionShape3D:bounds = node.shape.get_debug_mesh().get_aabb()
@@ -316,7 +324,7 @@ func recover_motor() -> void:
 		motor.angular_velocity.is_zero_approx(),"Recovered motor returns flat to its workbench")
 
 func controls() -> void:
-	expect(game.stations.keys()==["prep","prep2","prep3","prep4"] and stands.controls().size()==8,"Four independent stands with eight controls")
+	expect(game.stations.keys()==["prep","prep2","prep3","prep4","prep5","prep6"] and stands.controls().size()==12,"Four hall stands and the orientation room's two, each with two controls")
 	var station: Node3D = game.stations.prep4
 	expect(game.automation.suspend_at_station("pad_1","prep4").is_empty(),"A pad fits the fourth stand")
 	var input := InputEventMouseMotion.new()

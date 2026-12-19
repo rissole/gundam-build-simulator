@@ -244,6 +244,9 @@ func _open_save() -> String:
 
 func _place_player_and_stock() -> void:
 	player_controller.spawn(SPAWN)
+	# A fresh workshop starts in the orientation room behind the west wall.
+	var room = equipment.get_equipment("orientation")
+	if room != null and not room.released:player_controller.spawn(room.start_pose())
 	save.place_player()
 	storage = preload("res://scripts/part_storage.gd").new(self)
 	add_child(storage)

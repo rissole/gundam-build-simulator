@@ -60,7 +60,14 @@ func _select() -> void:
 	objective = {}
 	machine = null
 	var step: Dictionary = game.manual_progress.tracked()
-	if step.is_empty() or game.manual_progress.status(str(step.owner),int(step.page))=="locked":return
+	if step.is_empty():
+		# No step to follow: the orientation room cues the manual to pick up.
+		var room = game.equipment.get_equipment("orientation")
+		if room != null and not room.pickup_objective().is_empty():
+			objective = room.pickup_objective()
+			machine = room
+		return
+	if game.manual_progress.status(str(step.owner),int(step.page))=="locked":return
 	var evaluation: Dictionary = game.manual_progress.evaluation(str(step.owner),int(step.page))
 	var index := int(evaluation.get("current",-1))
 	var objectives: Array = step.definition.get("objectives",[])

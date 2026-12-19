@@ -3,6 +3,8 @@ extends "res://tests/kit/harness.gd"
 class Crane extends "res://scripts/service_crane.gd":
 	func _refresh() -> void:pass
 const Progress = preload("res://scripts/manual_progress.gd")
+## Only the held manual matters to the chapter list.
+const OrientationStub = preload("res://tests/kit/orientation_stub.gd")
 func _initialize() -> void:call_deferred("run")
 
 func joined(lines: Array) -> String:
@@ -98,6 +100,14 @@ func run() -> void:
 	for chapter in progress.chapters():
 		for step in chapter.steps:listed.append(step)
 	for step in progress.reference_steps():listed.append(step)
+	# The orientation manual's chapter shows only while that book is held.
+	var book = OrientationStub.new();game.add_child(book);game.equipment.register(book)
+	expect(progress.chapters().size()==1 and progress.chapters()[0].id=="orientation","holding the orientation manual shows only its chapter")
+	for chapter in progress.chapters():
+		for step in chapter.steps:listed.append(step)
+	book.manual = "none"
+	expect(progress.chapters().is_empty(),"holding no manual shows no chapter")
+	book.manual = "robot"
 	for step in listed:
 		var owner := str(step.owner)
 		var page := int(step.page)

@@ -1,0 +1,438 @@
+extends WorkshopEquipment
+## The orientation room behind the hangar's west wall: its shell, the door lock's
+## pin and lever, the bulkhead door, the two manuals, and the balcony and stair
+## down to the hangar. It also holds which manual the player owns.
+##
+## Collision comes from the layout's `orientation` section, never from a model.
+## The models (assets/orientation-*.glb) are visual; until they are imported,
+## plain boxes stand in under the same names.
+##
+## The door opens once the lever is pulled, then shuts and locks for good when
+## the player is clear of the doorway on the balcony side. While it has never
+## opened, the hangar is hidden (it cannot be seen); once locked, the room is.
+const MODELS = {"annex":"res://assets/orientation-annex.glb","door":"res://assets/orientation-door.glb",
+	"lock":"res://assets/orientation-lock.glb","props":"res://assets/orientation-props.glb",
+	"balcony":"res://assets/orientation-balcony.glb"}
+const MANUALS = ["none","orientation","robot"]
+const MANUAL_COMMANDS = ["pin","open","take:orientation","take:robot"]
+const DOORS = ["closed","open","locked"]
+const ROBOT_MANUAL = "How to Build a Big Mecha Robot"
+const PIN_TRAVEL = .06
+const LEVER_DEGREES = 70.0
+## One tooth pitch of rack travel over the full door stroke (models/orientation-room/README.md).
+const RACK_TRAVEL = .0816814
+const IDLER_PITCH_RADIUS = .182
+const COG_PITCH_RADIUS = .156
+const CYAN = Color("3fe4ff")
+const RED = Color("ff3b30")
+const GREEN = Color("35e07a")
+## Owned manual: "none" at a fresh start, then "orientation", then "robot".
+var manual := "none"
+var pin := false
+## The lever has been pulled: the lock is released and stays released.
+var released := false
+var door := "closed"
+## 0 closed .. 1 open.
+var lift := 0.0
+var moving := false
+var spec: Dictionary
+var annex_root: Node3D
+var balcony_root: Node3D
+var leaf: AnimatableBody3D
+var parts: Dictionary = {}
+var _rest: Dictionary = {}
+var _lamp_material: StandardMaterial3D
+var _hidden: Dictionary = {}
+var _hiding := ""
+var _flicker := 0.0
+var _rng := RandomNumberGenerator.new()
+
+func setup(workshop: Node, definition: Dictionary) -> void:
+	game = workshop
+	equipment_id = "orientation"
+	spec = definition
+	name = "OrientationRoom"
+	annex_root = Node3D.new();annex_root.name = "Annex";add_child(annex_root)
+	balcony_root = Node3D.new();balcony_root.name = "Balcony";add_child(balcony_root)
+	_rng.seed = 7
+	_build_collision()
+	_build_door()
+	_build_visuals()
+	_build_lights()
+	_sync()
+	game.model.changed.connect(func():_light_cell.call_deferred())
+
+## The fitted power cell glows cyan (models/orientation-room/README.md).
+func _light_cell() -> void:
+	var body: Node3D = game.runtime.node("drive_cog") if game.runtime != null else null
+	if body == null:return
+	for mesh in body.get_children():
+		if mesh is MeshInstance3D and mesh.get_meta("component_uid","") == "OR-120__001":
+			if not mesh.material_override is StandardMaterial3D or not mesh.material_override.emission_enabled:
+				var glow := StandardMaterial3D.new()
+				glow.albedo_color = CYAN
+				glow.emission_enabled = true
+				glow.emission = CYAN
+				glow.emission_energy_multiplier = 2.5
+				mesh.material_override = glow
+
+# --- Collision -----------------------------------------------------------------
+
+func _solid(parent: Node3D, center: Vector3, size: Vector3, basis: Basis = Basis.IDENTITY) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.collision_layer = PhysicsLayers.WORLD
+	body.transform = Transform3D(basis,center)
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new();box.size = size
+	shape.shape = box
+	body.add_child(shape)
+	parent.add_child(body)
+	return body
+
+func _bounds(parent: Node3D, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float) -> StaticBody3D:
+	return _solid(parent,Vector3((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),Vector3(x1-x0,y1-y0,z1-z0))
+
+func _build_collision() -> void:
+	var a: Dictionary = spec.annex
+	var t: float = a.wall
+	var floor_y: float = a.floor
+	_bounds(annex_root,a.x0-t,a.x1,floor_y-t,floor_y,a.z0-t,a.z1+t).name = "AnnexFloor"
+	_bounds(annex_root,a.x0-t,a.x1,a.ceiling,a.ceiling+t,a.z0-t,a.z1+t).name = "AnnexCeiling"
+	_bounds(annex_root,a.x0-t,a.x1,floor_y,a.ceiling,a.z0-t,a.z0).name = "AnnexNorthWall"
+	_bounds(annex_root,a.x0-t,a.x1,floor_y,a.ceiling,a.z1,a.z1+t).name = "AnnexSouthWall"
+	_bounds(annex_root,a.x0-t,a.x0,floor_y,a.ceiling,a.z0,a.z1).name = "AnnexWestWall"
+	var lectern: Dictionary = spec.lectern
+	_solid(annex_root,Vector3(lectern.x,floor_y+lectern.size[1]/2,lectern.z),_vec(lectern.size)).name = "LecternSolid"
+	var h: Array = spec.lock.housing
+	_bounds(annex_root,h[0],h[1],h[4],h[5],h[2],h[3]).name = "LockHousingSolid"
+	var b: Dictionary = spec.balcony
+	var deck_y: float = b.floor
+	for rect in [b.deck,b.extension]:_bounds(balcony_root,rect[0],rect[1],deck_y-.2,deck_y,rect[2],rect[3]).name = "DeckSolid"
+	for rect in b.guards:_bounds(balcony_root,rect[0],rect[1],deck_y,deck_y+b.guard,rect[2],rect[3]).name = "GuardSolid"
+	var table: Dictionary = b.table
+	_solid(balcony_root,Vector3(table.x,deck_y+table.size[1]/2,table.z),_vec(table.size)).name = "TableSolid"
+	var s: Dictionary = spec.stair
+	for flight in s.flights:
+		var basis := Basis(Vector3.RIGHT,deg_to_rad(flight.pitch))
+		var center := _vec(flight.center)
+		# The walking surface is a hidden ramp under the treads, flush at both ends.
+		_solid(balcony_root,center+basis*Vector3(0,-.05,0),Vector3(flight.width,.1,flight.length),basis).name = "StairRamp"
+		for side in [-1,1]:
+			var offset := Vector3(side*(flight.width/2+s.rail/2),b.guard/2,0)
+			_solid(balcony_root,center+basis*offset,Vector3(s.rail,b.guard,flight.length),basis).name = "StairGuard"
+	var landing: Array = s.landing
+	_bounds(balcony_root,s.x0,s.x1,landing[2]-.2,landing[2],landing[0],landing[1]).name = "LandingSolid"
+	_bounds(balcony_root,s.x1,s.x1+s.rail,landing[2],landing[2]+b.guard,landing[0],landing[1]).name = "LandingGuard"
+	for post in s.posts:_bounds(balcony_root,post[0]-.07,post[0]+.07,0,landing[2]-.2,post[1]-.07,post[1]+.07).name = "StairPost"
+
+func _build_door() -> void:
+	var d: Dictionary = spec.door
+	leaf = AnimatableBody3D.new()
+	leaf.name = "DoorLeaf"
+	leaf.collision_layer = PhysicsLayers.WORLD
+	leaf.collision_mask = 0
+	leaf.sync_to_physics = false
+	add_child(leaf)
+	leaf.global_position = _closed_leaf()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new();box.size = Vector3(d.leaf,d.y1-d.y0,d.z1-d.z0)
+	shape.shape = box
+	leaf.add_child(shape)
+
+func _closed_leaf() -> Vector3:
+	var d: Dictionary = spec.door
+	return Vector3((d.x0+d.x1)/2,(d.y0+d.y1)/2,(d.z0+d.z1)/2)
+
+# --- Visuals -------------------------------------------------------------------
+
+func _vec(values: Array) -> Vector3:return Vector3(values[0],values[1],values[2])
+
+## The imported model, or null when it has not been imported yet.
+func _model(key: String) -> Node3D:
+	var path: String = MODELS[key]
+	if not ResourceLoader.exists(path):return null
+	var scene = load(path)
+	return scene.instantiate() if scene is PackedScene else null
+
+func _take(scene: Node3D, node_name: String, parent: Node3D) -> Node3D:
+	var node: Node3D = scene.find_child(node_name,true,false) if scene != null else null
+	if node != null:node.reparent(parent)
+	return node
+
+## A placeholder box standing in for a model node.
+func _stand_in(parent: Node3D, node_name: String, center: Vector3, size: Vector3, color: Color) -> Node3D:
+	var box: MeshInstance3D = game.box(parent,center,size,game.material(color,.2))
+	box.name = node_name
+	return box
+
+func _build_visuals() -> void:
+	var a: Dictionary = spec.annex
+	var floor_y: float = a.floor
+	var annex := _model("annex")
+	if annex != null:annex_root.add_child(annex)
+	else:
+		var wall := Color("d6d8d2")
+		var t: float = a.wall
+		_stand_in(annex_root,"Shell",Vector3((a.x0+a.x1)/2,floor_y-t/2,(a.z0+a.z1)/2),Vector3(a.x1-a.x0,t,a.z1-a.z0),Color("9ea6a4"))
+		_stand_in(annex_root,"ShellCeiling",Vector3((a.x0+a.x1)/2,a.ceiling+t/2,(a.z0+a.z1)/2),Vector3(a.x1-a.x0,t,a.z1-a.z0),Color("58666b"))
+		for z in [a.z0-t/2,a.z1+t/2]:_stand_in(annex_root,"ShellWall",Vector3((a.x0+a.x1)/2,(floor_y+a.ceiling)/2,z),Vector3(a.x1-a.x0,a.ceiling-floor_y,t),wall)
+		_stand_in(annex_root,"ShellWall",Vector3(a.x0-t/2,(floor_y+a.ceiling)/2,(a.z0+a.z1)/2),Vector3(t,a.ceiling-floor_y,a.z1-a.z0),wall)
+	parts.flicker = annex.find_child("FlickerStrip",true,false) if annex != null else null
+	var door_scene := _model("door")
+	if door_scene != null:add_child(door_scene)
+	var d: Dictionary = spec.door
+	parts.leaf = _take(door_scene,"Leaf",leaf)
+	if parts.leaf == null:parts.leaf = _stand_in(leaf,"Leaf",_closed_leaf(),Vector3(d.leaf,d.y1-d.y0,d.z1-d.z0),Color("58666b"))
+	parts.lamp = door_scene.find_child("Lamp",true,false) if door_scene != null else null
+	if parts.lamp == null:parts.lamp = _stand_in(self,"Lamp",Vector3(d.x0-.05,d.y1+.19,(d.z0+d.z1)/2),Vector3(.1,.1,.1),RED)
+	_lamp_material = StandardMaterial3D.new()
+	_lamp_material.emission_enabled = true
+	_lamp_material.emission_energy_multiplier = 3.0
+	(parts.lamp as GeometryInstance3D).material_override = _lamp_material
+	var lock := _model("lock")
+	if lock != null:annex_root.add_child(lock)
+	var h: Array = spec.lock.housing
+	if lock == null:
+		_stand_in(annex_root,"Housing",Vector3((h[0]+h[1])/2,(h[4]+h[5])/2,(h[2]+h[3])/2),Vector3(h[1]-h[0],h[5]-h[4],h[3]-h[2]),Color("58666b"))
+	parts.pin = lock.find_child("Pin",true,false) if lock != null else _stand_in(annex_root,"Pin",Vector3(-14.64,6.14,5.10),Vector3(.12,.04,.04),Color("c8322a"))
+	parts.lever = lock.find_child("Lever",true,false) if lock != null else _stand_in(annex_root,"Lever",Vector3(-14.67,5.92,5.65),Vector3(.22,.05,.05),Color("c8322a"))
+	parts.pin_axis = lock.find_child("PinAxis",true,false) if lock != null else null
+	for id in ["Rack","Idler1","Idler2","Shaft"]:
+		parts[id] = lock.find_child(id,true,false) if lock != null else null
+	var props := _model("props")
+	if props != null:annex_root.add_child(props)
+	var lectern: Dictionary = spec.lectern
+	var table: Dictionary = spec.balcony.table
+	if props == null:
+		_stand_in(annex_root,"Lectern",Vector3(lectern.x,floor_y+lectern.size[1]/2,lectern.z),_vec(lectern.size),Color("58666b"))
+		_stand_in(balcony_root,"RobotManualTable",Vector3(table.x,floor_y+table.size[1]/2,table.z),_vec(table.size),Color("58666b"))
+	parts.orientation_manual = _take(props,"OrientationManual",annex_root)
+	if parts.orientation_manual == null:parts.orientation_manual = _stand_in(annex_root,"OrientationManual",Vector3(lectern.x,floor_y+lectern.size[1]+.01,lectern.z),Vector3(.21,.01,.3),Color("e8e6df"))
+	_take(props,"RobotManualTable",balcony_root)
+	parts.robot_manual = _take(props,"RobotManual",balcony_root)
+	if parts.robot_manual == null:parts.robot_manual = _stand_in(balcony_root,"RobotManual",Vector3(table.x,floor_y+table.size[1]+.06,table.z),Vector3(.35,.12,.45),Color("3a4a55"))
+	var balcony := _model("balcony")
+	if balcony != null:balcony_root.add_child(balcony)
+	else:
+		for body in balcony_root.get_children():
+			if body is StaticBody3D and body.name != "TableSolid":
+				var shape: BoxShape3D = body.get_child(0).shape
+				var stand_in: MeshInstance3D = game.box(body,Vector3.ZERO,shape.size,game.material(Color("e8b46b") if "Guard" in body.name else Color("657b80"),.2))
+				stand_in.name = "StandIn"
+	# Rest poses the motion starts from.
+	for id in ["pin","lever","Rack","Idler1","Idler2","Shaft"]:
+		if parts.get(id) != null:_rest[id] = parts[id].transform
+
+func _build_lights() -> void:
+	for at in spec.lights:
+		var light := OmniLight3D.new()
+		light.position = _vec(at)
+		light.omni_range = 8.0
+		light.light_energy = 1.1
+		light.light_color = Color("e9f2f7")
+		light.shadow_enabled = false
+		annex_root.add_child(light)
+
+# --- State and motion ----------------------------------------------------------
+
+func cog_seated(model: AssemblyModel = null) -> bool:
+	var m: AssemblyModel = game.model if model == null else model
+	return m.assemblies.has("door_lock") and not str(m.assemblies.door_lock.slots.get("cog","")).is_empty()
+
+## The book the manual cue points at when no manual step is tracked, or {}.
+func pickup_objective() -> Dictionary:
+	if released and manual != "robot":return {"op":"operate","machine":equipment_id,"command":"take:robot"}
+	if manual == "none":return {"op":"operate","machine":equipment_id,"command":"take:orientation"}
+	return {}
+
+func _sync() -> void:
+	parts.orientation_manual.visible = manual == "none"
+	parts.robot_manual.visible = manual != "robot"
+	if parts.pin != null and _rest.has("pin"):
+		var axis: Vector3 = (parts.pin_axis.global_basis.x if parts.pin_axis != null else Vector3.RIGHT).normalized()
+		parts.pin.transform = _rest.pin
+		if pin:parts.pin.global_position -= axis*PIN_TRAVEL
+	if parts.lever != null and _rest.has("lever"):
+		parts.lever.transform = _rest.lever*Transform3D(Basis(Vector3.BACK,deg_to_rad(LEVER_DEGREES) if released else 0.0),Vector3.ZERO)
+	leaf.global_position = _closed_leaf()+Vector3.UP*spec.door.lift*lift
+	# The cog turns the idlers, which drive the rack on the door edge: one tooth
+	# pitch over the door's full stroke, each part about its own local X.
+	var travel := RACK_TRAVEL*lift
+	var turn := travel/COG_PITCH_RADIUS
+	if parts.get("Rack") != null:parts.Rack.transform = _rest.Rack.translated(Vector3.DOWN*travel)
+	if parts.get("Idler1") != null:parts.Idler1.transform = _rest.Idler1*Transform3D(Basis(Vector3.RIGHT,travel/IDLER_PITCH_RADIUS),Vector3.ZERO)
+	if parts.get("Idler2") != null:parts.Idler2.transform = _rest.Idler2*Transform3D(Basis(Vector3.RIGHT,-travel/IDLER_PITCH_RADIUS),Vector3.ZERO)
+	if parts.get("Shaft") != null:parts.Shaft.transform = _rest.Shaft*Transform3D(Basis(Vector3.RIGHT,turn),Vector3.ZERO)
+	var lock_body: Node3D = game.runtime.node("door_lock") if game.runtime != null else null
+	if lock_body != null:
+		var seat: Vector3 = _vec(spec.lock.cog_seat)
+		lock_body.global_transform = Transform3D(Basis(Vector3.UP,PI)*Basis(Vector3.RIGHT,turn),seat)
+	var colour := GREEN if released and door == "open" else RED
+	_lamp_material.albedo_color = colour
+	_lamp_material.emission = colour
+
+func _player_in_doorway() -> bool:
+	var p: Vector3 = game.player.global_position
+	var d: Dictionary = spec.door
+	return p.x > d.sensor[0] and p.x < d.sensor[1] and p.z > d.z0-.3 and p.z < d.z1+.3 and p.y > d.y0-.5 and p.y < d.y1
+
+func _player_clear() -> bool:
+	return game.player.global_position.x > spec.door.clear_x and not _player_in_doorway()
+
+func physics(delta: float) -> void:
+	_update_hiding()
+	_update_flicker(delta)
+	if not is_instance_valid(game.player):return
+	if door == "open" and not moving and _player_clear():
+		door = "locked";moving = true
+	elif door == "locked" and moving and _player_in_doorway():
+		# Somebody stepped back under the closing leaf: open again.
+		door = "open"
+	if not moving:return
+	var target := 1.0 if door == "open" else 0.0
+	lift = move_toward(lift,target,delta/float(spec.door.seconds))
+	if is_equal_approx(lift,target):
+		lift = target;moving = false
+	_sync()
+
+func _update_flicker(delta: float) -> void:
+	if parts.get("flicker") == null:return
+	_flicker -= delta
+	if _flicker > 0:return
+	var on: bool = not parts.flicker.visible
+	parts.flicker.visible = on
+	_flicker = _rng.randf_range(2.0,6.0) if on else _rng.randf_range(.04,.18)
+
+# --- Hiding --------------------------------------------------------------------
+
+func _wanted_hiding() -> String:
+	if not released:return "hangar"
+	if door == "locked" and not moving:return "annex"
+	return ""
+
+func _hangar_nodes() -> Array:
+	var result: Array = [game.leg_layout,game.get_node_or_null("HangarDressing"),game.get("storage"),game.get("foot")]
+	for bench in preload("res://scripts/hangar_layout.gd").layout().workshop.parts_hall.benches:result.append(game.get_node_or_null(str(bench.id)))
+	for equipment in game.equipment.all():
+		if equipment != self and equipment.equipment_id != "work_stands":result.append(equipment)
+	for id in game.runtime.nodes:
+		if id in ["drive_cog","door_lock"]:continue
+		var body: Node = game.runtime.node(id)
+		if is_instance_valid(body) and body.get_parent() == game:result.append(body)
+	return result
+
+func _annex_nodes() -> Array:
+	return [annex_root,game.get_node_or_null("OrientationRack"),game.get_node_or_null(str(spec.bench.id)),game.runtime.node("door_lock")]
+
+func _update_hiding() -> void:
+	var wanted := _wanted_hiding()
+	if wanted == _hiding:return
+	# Restore exactly what was hidden, then hide the new set.
+	for node in _hidden:
+		if is_instance_valid(node):node.visible = _hidden[node]
+	_hidden.clear()
+	_hiding = wanted
+	var nodes: Array = _hangar_nodes() if wanted == "hangar" else _annex_nodes() if wanted == "annex" else []
+	for node in nodes:
+		if not is_instance_valid(node) or not node is Node3D or _hidden.has(node):continue
+		_hidden[node] = node.visible
+		node.visible = false
+
+## Which part of the workshop is hidden now: "hangar", "annex" or "".
+func hidden_part() -> String:return _hiding
+
+# --- Controls ------------------------------------------------------------------
+
+func _point(node: Node3D) -> Vector3:
+	if node is VisualInstance3D:return node.global_transform*(node as VisualInstance3D).get_aabb().get_center()
+	return node.global_position
+
+func controls() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if manual == "none":
+		result.append(control_entry(parts.orientation_manual,"take:orientation","Orientation manual",.25,{"point":_point(parts.orientation_manual),"verb":"Pick up"}))
+	if manual != "robot":
+		result.append(control_entry(parts.robot_manual,"take:robot",ROBOT_MANUAL,.3,{"point":_point(parts.robot_manual),"verb":"Pick up"}))
+	if not released:
+		result.append(control_entry(parts.pin,"pin","Lock pin",.08,{"point":_point(parts.pin),"verb":"Pull" if pin else "Insert"}))
+		result.append(control_entry(parts.lever,"lever","Door lever",.12,{"point":_point(parts.lever),"verb":"Pull"}))
+	return result
+
+func action_error(action: String) -> String:
+	match action:
+		"take:orientation":return "" if manual == "none" else "Unknown equipment control."
+		"take:robot":return "" if manual != "robot" else "Unknown equipment control."
+		"pin":
+			if released:return "Unknown equipment control."
+			return "" if cog_seated() else "Drive cog missing"
+		"lever":
+			if released:return "Unknown equipment control."
+			if not cog_seated():return "Drive cog missing"
+			return "" if pin else "Lock pin out"
+	return "Unknown equipment control."
+
+func request(action: String) -> String:
+	var error := action_error(action)
+	if not error.is_empty():return error
+	match action:
+		"take:orientation":manual = "orientation"
+		"take:robot":manual = "robot"
+		"pin":pin = not pin
+		"lever":
+			released = true
+			door = "open"
+			moving = true
+	_sync()
+	return ""
+
+func manual_commands() -> Array:return MANUAL_COMMANDS
+func command_label(action: String, _task: String = "") -> String:
+	return {"pin":"Insert lock pin","open":"Pull door lever","take:orientation":"Pick up the orientation manual","take:robot":"Pick up the robot manual"}.get(action,"")
+func manual_state() -> Dictionary:return {"manual":manual,"pin":pin,"released":released}
+func manual_effect(objective: Dictionary) -> Dictionary:
+	match str(objective.get("command","")):
+		"pin":return {"pin":true}
+		"open":return {"released":true}
+	return {}
+func manual_control_actions(objective: Dictionary) -> Array:
+	var command := str(objective.get("command",""))
+	match command:
+		"pin":return [] if pin else ["pin"]
+		"open":return ["lever"]
+	return [command]
+
+## Undoing the seated cog needs the pin out first; a released lock stays.
+func undo(owner: String) -> Dictionary:
+	if owner not in ["door_lock","drive_cog"] or not cog_seated():return {"handled":false,"error":""}
+	if released:return {"handled":true,"error":"Door lock engaged"}
+	if pin:return {"handled":true,"error":"Pull the lock pin first"}
+	return {"handled":false,"error":""}
+
+func capture() -> Dictionary:
+	return {"version":1,"manual":manual,"pin":pin,"released":released,"door":door}
+
+func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
+	if not data is Dictionary or not data.has_all(["version","manual","pin","released","door"]) or data.size() != 5 or data.version != 1:return ["Invalid orientation room snapshot."]
+	if data.manual not in MANUALS or data.door not in DOORS or not data.pin is bool or not data.released is bool:return ["Invalid orientation room state."]
+	if data.pin and not cog_seated(candidate):return ["The lock pin has no seated drive cog."]
+	if data.released != (data.door != "closed") or (data.released and not data.pin):return ["The door and its lock disagree."]
+	return []
+
+func apply(data: Dictionary) -> void:
+	manual = data.manual
+	pin = data.pin
+	released = data.released
+	door = data.door
+	lift = 1.0 if door == "open" else 0.0
+	moving = false
+	_sync()
+	_update_hiding()
+
+## Stage supply: the room as the player leaves it, door locked behind them.
+func supply_complete() -> void:
+	apply({"version":1,"manual":"robot","pin":true,"released":true,"door":"locked"})
+
+## Where a player starts in a fresh workshop: [x, y, z, yaw radians].
+func start_pose() -> Array:
+	var at: Array = spec.start
+	return [at[0],at[1],at[2],deg_to_rad(at[3])]
