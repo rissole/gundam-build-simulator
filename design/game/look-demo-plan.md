@@ -48,16 +48,45 @@ of the same sheets. No hip, torso, arm or head concept art exists.
 Each phase ends at a user checkpoint. Agents: Astra (Codex) for images and all
 model work; Opus writes briefs, docs and game integration and verifies.
 
-### 0. Look pilot: thigh and knee (Astra)
+### 0. Method, kit and thigh-and-knee pilot (revised 2026-12-20)
 
-Prove the method before committing the whole demo to it. Astra models the thigh
-and knee rows of the leg list (structure, knee joint, cylinders, thigh armor,
-kneecap and guards) as real models, using LG-01-3D-01 only as a reference for
-interfaces and mechanism layout. It produces a `.blend`, a per-part GLB and
-comparison sheets in the LG-01 sheet views. Opus places the GLB as a static
-display in the hangar so the user sees it under game lighting and in the web
-build. **Checkpoint:** is this the look and fidelity? If not, change the method
-before Phase 3.
+The first single-run pilot was stopped at blockout: one long self-scored run is
+the LG-01 pattern again. The revised method:
+
+- **Trace the orthographic views.** The concept sheets' orthographic views go
+  into Blender as calibrated reference images. Each plate is traced in two views,
+  both outlines are extruded and the overlap kept, which sets the silhouette before
+  detailing. The sheets are not true orthographics and carry documented drawing
+  errors (thigh and calf drawn nearly equal width, ankle too tall). So calibrate
+  each view by its printed joint heights, take shape from the trace and take size
+  from the [proportions](../proportions.md) envelopes.
+- **Shared parts kit first.** Bolts in wells, clevises and eyes, cylinders, hoses,
+  hatches with latches, grab rails, plate edges and grooves, and the edge-wear
+  materials. The user approves the kit once; the foot, leg and hip reuse it.
+- **Independent review.** An objective check renders the model's black outline in
+  the sheet's view and measures the match against the sheet's outline. A fresh
+  reviewer agent scores the comparison sheets without reading the modeller's
+  notes. The modeller's self-scores don't count as review.
+- **Smaller runs.** One Astra run per subassembly, each with its own review.
+
+Steps (Astra does the modelling; Opus briefs, verifies and integrates):
+
+- **0a Kit (Astra):** `models/kit/`. The approval board reproduces the style
+  sheet's tiles beside the kit renders, plus a mechanical board. Opus shows the
+  kit GLB in the hangar. **Checkpoint:** user approves the kit.
+- **0b Reference and overlay check (Astra, parallel with 0a):**
+  `models/reference/`: calibrated sheet views, the Blender tracing setup and the
+  outline-match measurement. Baseline: run it on LG-01-3D-01.
+- **0c Thigh armour:** the trace-and-intersect silhouette can start once 0b is
+  done; detailing waits for kit approval. Then the overlay check, a fresh
+  reviewer, and a static display in the hangar. **Checkpoint:** is this the look?
+- **0d Knee joint, knee cylinders, spar and carriers:** one run each, each with
+  its own review.
+
+Image-to-3D generators for armour-plate starting shapes are deferred. Hosted
+ones would upload the concept art to a third party (needs the user's OK), and
+local ones need a strong GPU. Revisit if the tracing method falls short on the
+thigh armour.
 
 ### 1. Approve the look of every demo section (Astra images, user approval)
 
