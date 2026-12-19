@@ -5,16 +5,32 @@ extends RefCounted
 ## the crane keeps all state and its overridable hooks (_guide, _adapter,
 ## load_pose, _load_beam, _cable_position).
 const Sweep = preload("res://scripts/motion_sweep.gd")
-const UPPER_LEAF_BAND = AABB(Vector3(4.4,0,23.4),Vector3(17.2,25,1.2))
-# Conservative unions of 101 sampled lower-front poses: wing/guard sweep,
-# shallow fingers, and rear folds. Separate heights let a seated arm clear the
-# fingers by 61 mm; the rear band starts behind its Z26.68 aft edge.
-const LOWER_SWING_BANDS = [
-	AABB(Vector3(3.49,8.19,15.98),Vector3(19.02,1.32,8.93)),
-	AABB(Vector3(4.39,8.19,18.15),Vector3(17.22,.22,7.66)),
-	AABB(Vector3(9.69,8.19,27.34),Vector3(6.62,1.80,1.30))]
-const EMPTY_TRAVEL_Y = 20.6
-const FRONT_TRANSFER_Z = 13.0
+const Layout = preload("res://scripts/hangar_layout.gd")
+## Gantry front bands and the transfer lane come from the layout
+## (workshop.access, workshop.crane.lane), placed by author_workshop_blockout.py.
+static var _upper_band: Variant = null
+static var _lower_bands: Array[AABB] = []
+
+static func _box(record: Dictionary) -> AABB:
+	return AABB(AssemblyRuntime.vec(record.position),AssemblyRuntime.vec(record.size))
+
+## The folding upper leaves' plan band: cables crossing it hold the crane.
+static func upper_band() -> AABB:
+	if _upper_band == null:_upper_band = _box(Layout.layout().workshop.access.upper_band)
+	return _upper_band
+
+## Conservative unions of sampled lower-front poses.
+static func lower_bands() -> Array[AABB]:
+	if _lower_bands.is_empty():
+		for record in Layout.layout().workshop.access.lower_swing_bands:_lower_bands.append(_box(record))
+	return _lower_bands
+
+## Empty and called hooks change lane in front of the gantry at this Z.
+static func lane_z() -> float:return float(Layout.layout().workshop.crane.lane.z)
+## Empty hooks travel at this height.
+static func empty_y() -> float:return float(Layout.layout().workshop.crane.lane.empty_y)
+## Called platforms cross at this height.
+static func call_y() -> float:return float(Layout.layout().workshop.crane.lane.call_y)
 
 ## Load path along the authored route for a station, elevation, motion and progress.
 static func path(crane, at: String, up: bool, action: String, p: float) -> float:
@@ -81,16 +97,17 @@ static func beam_at(crane, at: String, up: bool, action: String, p: float) -> Tr
 
 ## All empty journeys share the front transfer lane, including a newly selected
 ## task and reacquiring a receiver. Lift clear of the robot before moving fore;
-## change lateral lane/height at Z13, then descend only at the destination.
+## change lateral lane/height at the lane Z, then descend only at the destination.
 ## The path is symmetric so an interrupted same-task return retraces it.
 static func empty_route(from: Transform3D, to: Transform3D) -> Array[Transform3D]:
 	var a=from.origin
 	var b=to.origin
-	var high_a=maxf(EMPTY_TRAVEL_Y,a.y)
-	var high_b=maxf(EMPTY_TRAVEL_Y,b.y)
+	var high_a=maxf(empty_y(),a.y)
+	var high_b=maxf(empty_y(),b.y)
+	var lane=lane_z()
 	var result: Array[Transform3D]=[from]
-	for at in [Vector3(a.x,high_a,a.z),Vector3(a.x,high_a,FRONT_TRANSFER_Z),
-		Vector3(b.x,high_b,FRONT_TRANSFER_Z),Vector3(b.x,high_b,b.z),b]:
+	for at in [Vector3(a.x,high_a,a.z),Vector3(a.x,high_a,lane),
+		Vector3(b.x,high_b,lane),Vector3(b.x,high_b,b.z),b]:
 		var frame=Transform3D(Basis.IDENTITY,at)
 		if not frame.is_equal_approx(result.back()):
 			result.append(frame)
@@ -176,7 +193,7 @@ static func upper_crossing(crane, next: float) -> bool:
 		var weight=weights[index]
 		var frame=crane.load_pose(path(crane,station,raised,motion,weight))
 		var bounds=crane._upper_envelope(frame,beam_at(crane,station,raised,motion,weight),loaded)
-		if index>0 and previous.merge(bounds).intersects(UPPER_LEAF_BAND):
+		if index>0 and previous.merge(bounds).intersects(upper_band()):
 			return true
 		previous=bounds
 	return false
@@ -189,7 +206,7 @@ static func upper_crossing_occupied(crane) -> bool:
 	var frame=crane.current_load_pose()
 	if crane._guide()!=null and crane._guide().active:
 		frame=crane._guide().load_pose()
-	return crane._upper_envelope(frame,crane._beam_pose(),crane.attached_count()>0).intersects(UPPER_LEAF_BAND)
+	return crane._upper_envelope(frame,crane._beam_pose(),crane.attached_count()>0).intersects(upper_band())
 
 ## Upper uses the existing cable crossing band, including an empty/stopped rig.
 ## Lower tests current payload and rig bounds against the measured swing bands.
@@ -203,7 +220,7 @@ static func gantry_occupant(crane, front: String) -> String:
 	# The rider platform hangs beside the hook and can sit in the lower swing.
 	if crane.get("ride")!=null and crane.ride.visible:
 		var deck: AABB=crane.ride.bounds_at(crane._beam_pose())
-		for band in LOWER_SWING_BANDS:
+		for band in lower_bands():
 			if deck.intersects(band):
 				return "crane platform"
 	if crane.attached_count()==0 or not is_instance_valid(crane.load_body):
@@ -230,7 +247,7 @@ static func gantry_occupant(crane, front: String) -> String:
 		rig.size.y=maxf(0,float(crane.config.spec.get("overhead_y",23))-bottom)
 		envelopes.append(rig)
 	for bounds in envelopes:
-		for band in LOWER_SWING_BANDS:
+		for band in lower_bands():
 			if bounds.intersects(band):
 				return crane._load_title(crane.task)
 	return ""

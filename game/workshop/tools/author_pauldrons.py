@@ -14,11 +14,14 @@ def pose(at):
 
 
 def routes(layout):
+    from crane_routes import plan, up
+    robot = layout["workshop"]["robot"]["origin"]
+    lane_z = layout["workshop"]["crane"]["lane"]["z"]
     for side, (source_x, source_z) in STORES.items():
         sign = -1 if side == "left" else 1
         uid = side+"_pauldron"
         source = [source_x, 1.45, source_z]
-        seat = [13+sign*2.21, 15.75, 26]
+        seat = [round(robot[0]+sign*2.21, 6), 15.75, robot[2]]
         points = {"pauldron_front": [sign*.14, .63, -.65], "pauldron_rear": [sign*.14, .63, .65]}
         layout["crane"]["tasks"][uid] = dict(title=side.title()+" pauldron", payload="assembly", load_uid=uid,
             owner="chest", slot=uid, source_support=uid+"_store", support="crane_rigging",
@@ -27,13 +30,12 @@ def routes(layout):
             magnetic_points=points, handle_points=points,
             spreader_points=[[sign*.14, 0, -.85], [sign*.14, 0, .85]],
             source_pose=pose(source), receiver_pose=pose(seat),
-            route_positions=[source, [source_x, 18.7, source_z], [source_x, 18.7, 13],
-                             [seat[0], 18.7, 13], [seat[0], 18.7, 26],
-                             [seat[0], 17.35, 26], seat],
+            **plan(source, seat, lift=[up(17.25)], approach=[up(2.95), up(1.6), [0, 0, 0]],
+                   order="lane", lane_z=lane_z),
             approach=dict(axis=[0, -1, 0], distance=1.60), rig_clearance=1.20,
             sweep_rig=True, exact_receiver=True, sweep_radius=1.2, up_y=20.53,
             console_position=layout["workshop"]["crane"]["console"],
-            overhead_y=23.0, park_position=[8.4, 0, 18], rack_contacts=[])
+            overhead_y=23.0, park_position=[layout["workshop"]["crane"]["park"][0],0,layout["workshop"]["crane"]["park"][2]], rack_contacts=[])
 
 
 def stores(data):

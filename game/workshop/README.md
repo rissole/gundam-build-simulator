@@ -55,6 +55,15 @@ Ridden routes and their numbers are `crane.ride` in `workshop-layout.json`
 on its own hinge drive (a lever beside the first strut's clevis).
 Stage setup (`--stage`) still drives the console's movement commands from code.
 
+**Moving things in the hangar.** The places the crane serves (Heavy Module Bay,
+stores, leg racks, arm parking, the transfer lane) are constants at the top of
+[author_workshop_blockout.py](tools/author_workshop_blockout.py); head and
+pauldron stores are in their own authors. Change one and regenerate: the rig, the
+crane trips to and from it ([crane_routes.py](tools/crane_routes.py) plans lift,
+carry and approach) and the ride's boarding spots, lamps and call paths follow.
+Stage setup drives every trip through the crane's collision sweep, so a carry
+that now hits something stops there. The gantry and robot are not anchored yet.
+
 Elevators have **Up / Down** onboard and **Call** at each landing. Each press
 travels to the next level and stops automatically.
 

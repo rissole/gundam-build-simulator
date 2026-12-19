@@ -9,7 +9,6 @@ const Codec = preload("res://scripts/pose_codec.gd")
 const CraneRoute = preload("res://scripts/crane_route.gd")
 const CraneSave = preload("res://scripts/crane_save.gd")
 const VERSION = 2
-const UPPER_LEAF_BAND = CraneRoute.UPPER_LEAF_BAND
 const UPPER_WAIT = "Open the upper gantry (UPPER GANTRY panel at 20.6 m beside the left lift)."
 var END_IDS: Array = []
 var POINT_IDS: Array = []

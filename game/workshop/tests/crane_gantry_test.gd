@@ -1,6 +1,7 @@
 extends "res://tests/kit/harness.gd"
 ## Coarse source envelopes and isolated crane/access behavior; no workshop walk.
 const Production = preload("res://scripts/service_crane.gd")
+const CraneRoute = preload("res://scripts/crane_route.gd")
 const Layout = preload("res://scripts/hangar_layout.gd")
 class World extends "res://tests/kit/model_workshop.gd":
 	var player: CharacterBody3D
@@ -94,7 +95,7 @@ func geometry() -> void:
 			var a: Transform3D=crane.route[i];var b: Transform3D=crane.route[i+1]
 			var box=crane._upper_envelope(a,crane._load_beam(a),true).merge(crane._upper_envelope(b,crane._load_beam(b),true))
 			if perimeter.any(func(solid):return box.intersects(solid)):side_clear=false
-			if box.intersects(Production.UPPER_LEAF_BAND):
+			if box.intersects(CraneRoute.upper_band()):
 				crossed=true
 				# Outboard source moves at Z13 may span X5; only the fore/aft
 				# crossing enters the parked-leaf depth (Z16..24).
@@ -103,7 +104,7 @@ func geometry() -> void:
 		var frame: Transform3D=crane.route.back()
 		expect(crossed and clear,key+" crosses front inside open-leaf corridor")
 		expect(side_clear,key+" loaded cable envelope clears the new fixed side walks and elevator bypass")
-		expect(not crane._upper_envelope(frame,crane._load_beam(frame),true).intersects(Production.UPPER_LEAF_BAND),key+" seated rig lets upper leaves close")
+		expect(not crane._upper_envelope(frame,crane._load_beam(frame),true).intersects(CraneRoute.upper_band()),key+" seated rig lets upper leaves close")
 
 func interlocks() -> void:
 	select("pelvis")

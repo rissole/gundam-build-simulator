@@ -62,7 +62,7 @@ def extend(trial, pelvis, layout):
             dict(op="operate",machine="module_supports",command="close_jaws"),
             dict(op="operate",machine="service_crane",command="up")]))
     for parent in trial["parents"]:
-        if parent["id"]=="pelvis":parent.update(label="Prepared hip assembly",location="support:bulky_fixture",home=[3.25,1.2,13])
+        if parent["id"]=="pelvis":parent.update(label="Prepared hip assembly",location="support:bulky_fixture",home=list(layout["parent_homes"]["pelvis"]))
     for name in ["bulky_fixture","pelvis_gantry"]:trial["supports"][name]=dict(assemblies=["pelvis"],assembly_ids=["pelvis"])
     crane=trial["supports"]["crane_rigging"]
     crane["assemblies"].append("pelvis");crane["assembly_ids"].append("pelvis")

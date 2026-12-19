@@ -13,8 +13,31 @@ from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 PATH = ASSETS / "workshop-layout.json"
+
+# Places the crane serves, each defined once (X, Z on the floor). A place's rig,
+# the crane trips to and from it (crane_routes.py) and those trips' ride lamps
+# follow these values: move one and regenerate. Stage setup then drives every
+# trip through the crane's collision sweep. The gantry and robot (data["robot"])
+# are not anchored yet; trips to them read the robot entries.
 # Shared build/arm-parking centreline; hip tracks and fixed infrastructure stay put.
 LIMB_X = 14.1
+HEAVY_BAY = (3.25, 13)
+STORAGE = {"chest": (-7, 27.5), "core": (-7, 31.3), "backpack": (-7, 35)}
+FOOT_STORES = {"foot": (-7, 7.3), "right_foot": (-7, 12.3)}
+# Left shin, fork and spar racks from X, one pitch apart; each right rack sits
+# right_x, right_z beyond its left one.
+LEG_RACKS = dict(x=-10.5, z=18.5, pitch=3.0, right_x=1.5, right_z=.7)
+ARM_PARKING_Z = -6.3
+ARM_STATION_Z = 9.9
+RIGHT_ARM_STORE = (21, -6.3)
+# Empty and called hooks change lane in front of the gantry at Z, empty hooks
+# travel at empty_y and called platforms cross at call_y.
+TRANSFER_LANE = dict(z=13.0, empty_y=20.6, call_y=12.0)
+
+
+def r(value):
+    value = round(value, 6)
+    return 0.0 if value == 0 else value
 
 
 def pose(position, rotation=(0, 0, 0)):
@@ -216,18 +239,20 @@ def orientation():
 
 
 def contract():
+    bx, bz = HEAVY_BAY
+    rack_x, rack_z = LEG_RACKS["x"], LEG_RACKS["z"]
     data = dict(
         revision=1,
         shell=dict(center=[6, 0, 15], size=[40, 25, 48], wall=.3,
                    lowest_overhead=23.0),
         bays={
-            "bulky": dict(bounds=[-2.25, 8.75, 6, 18], datum=[3.25, .85, 13]),
+            "bulky": dict(bounds=[r(bx-5.5), r(bx+5.5), r(bz-7), r(bz+5)], datum=[bx, .85, bz]),
             "limb": dict(bounds=[LIMB_X-3.5, LIMB_X+3.5, 7.8, 20.8], datum=[LIMB_X, 1.85, 14.5]),
             "leg_parking": dict(bounds=[20, 24, 8, 20.5], datum=[22, 1.85, 14.5]),
-            "arm_parking": dict(bounds=[LIMB_X-2.2, LIMB_X+2.2, -7, 2.5], datum=[LIMB_X, 1.55, -6.3]),
+            "arm_parking": dict(bounds=[LIMB_X-2.2, LIMB_X+2.2, r(ARM_PARKING_Z-.7), r(ARM_PARKING_Z+8.8)], datum=[LIMB_X, 1.55, ARM_PARKING_Z]),
             "foot": dict(bounds=[-11.5, -3.5, 5, 16], datum=[-7, 1.2, 8]),
             "stock": dict(bounds=[-11.5, 8.75, -8.85, .65], height_limit=3.2),
-            "structural_stock": dict(bounds=[-11.25, -2.25, 17.5, 23.5], datum=[-6.75,1.85,18.5]),
+            "structural_stock": dict(bounds=[r(rack_x-.75), r(rack_x+8.25), r(rack_z-1), r(rack_z+5)], datum=[r(rack_x+3.75),1.85,rack_z]),
         },
         robot=dict(origin=[13, 1.4, 26], hips=[11.9, 14.1], hip_y=10.6,
                    chest_seat=[13, 12.70, 26], core_axis=[13, 13.35, 26],
@@ -266,26 +291,24 @@ def contract():
         foot_dispatch=dict(sole_source=pose([LIMB_X,1.2,7]),
                            sole_route=[pose([LIMB_X,1.2,7]),pose([LIMB_X,1.85,7]),
                                        pose([LIMB_X,1.85,9.4]),pose([LIMB_X,1.85,9.4],[90,0,0])]),
-        foot_storage={"foot":pose([-7,2,7.3]),"right_foot":pose([-7,2,12.3])},
-        chest_storage=pose([-7,.85,27.5]),
-        core_storage=pose([-7,1.3,31.3]),
-        backpack_storage=pose([-7,.85,35]),
-        backpack=dict(hinge_seat=[13,15.5,27.2],closed_rotation=[90,0,0],
-                      route_positions=[[3.25,.85,13],[3.25,17.6,13],[13,17.6,13],
-                                       [13,17.6,27.2],[13,15.7,27.2],[13,15.5,27.2]]),
-        cassette=dict(size=[2,.2,9], source_shoulder=[LIMB_X,1.55,9.9],
-                      parked_shoulder=[LIMB_X,1.55,-6.3], saddles=[1.35,4.05,6.05],
+        foot_storage={owner:pose([x,2,z]) for owner,(x,z) in FOOT_STORES.items()},
+        chest_storage=pose([STORAGE["chest"][0],.85,STORAGE["chest"][1]]),
+        core_storage=pose([STORAGE["core"][0],1.3,STORAGE["core"][1]]),
+        backpack_storage=pose([STORAGE["backpack"][0],.85,STORAGE["backpack"][1]]),
+        backpack=dict(closed_rotation=[90,0,0]),
+        cassette=dict(size=[2,.2,9], source_shoulder=[LIMB_X,1.55,ARM_STATION_Z],
+                      parked_shoulder=[LIMB_X,1.55,ARM_PARKING_Z], saddles=[1.35,4.05,6.05],
                       transfer_bottom=4.8, folded_clamp_top=1.7),
-        arm_delivery=dict(source_shoulder=[LIMB_X,1.55,9.9],upend_y=9.6,forward_z=19.5,
+        arm_delivery=dict(source_shoulder=[LIMB_X,1.55,ARM_STATION_Z],upend_y=9.6,
                           approach_distance=1.13,head_height=1.35,rig_overhead=23.0,
-                          right_store_shoulder=[21,1.55,-6.3]),
-        bulky_fixture=dict(datum=[3.25,.85,13], pelvis_datum=[3.25,1.2,13],
-                           chest_service=pose([3.25,1.3,14.6],[60,0,0]),
+                          right_store_shoulder=[RIGHT_ARM_STORE[0],1.55,RIGHT_ARM_STORE[1]]),
+        bulky_fixture=dict(datum=[bx,.85,bz], pelvis_datum=[bx,1.2,bz],
+                           chest_service=pose([bx,1.3,r(bz+1.6)],[60,0,0]),
                            chest_tilt_limit=60, cockpit_approach=2.4,height_travel=.45,
-                           templates={"pelvis":pose([3.25,1.2,13]),"chest":pose([3.25,.85,13]),"core":pose([3.25,1.3,13]),"backpack":pose([3.25,.85,13])},
+                           templates={"pelvis":pose([bx,1.2,bz]),"chest":pose([bx,.85,bz]),"core":pose([bx,1.3,bz]),"backpack":pose([bx,.85,bz])},
                            pelvis_envelope=[[-2.01,-.71,-.90],[2.01,2.22,.90]],
-                           panel=[1.25,0,12],source_support="bulky_fixture",source_pose=pose([3.25,1.2,13]),
-                           receiver_support="pelvis_gantry",receiver_pose=pose([13,10.6,26]),
+                           panel=[r(bx-2),0,r(bz-1)],source_support="bulky_fixture",source_pose=pose([bx,1.2,bz]),
+                           receiver_support="pelvis_gantry",
                            locks={"yaw":[0,1.37,-.70],"lean":[.92,1.70,0]}),
         parts_hall=parts_hall(),
         orientation=orientation(),
@@ -297,7 +320,7 @@ def contract():
                    rear_low_x=23.7, rear_well_x=24, rear_cross_bottom=18,
                    head_transit_bottom=19, pauldron_transit_bottom=18,
                    rear_well_bounds=[22.8,25.2,31.7,34.7],
-                   arm_upend_y=9.6, arm_spreader_allowance=1.8),
+                   arm_upend_y=9.6, arm_spreader_allowance=1.8, lane=dict(TRANSFER_LANE)),
         access=dict(levels=[8.4,20.6], floor_depth=.2, guard_height=1.1,
                     wing_roots=[[5,24],[21,24]], wing_length=8, wing_width=1.2,
                     rear_roots=[[10.1,27.95],[15.9,27.95]], rear_leaf=1.45,
@@ -305,6 +328,13 @@ def contract():
         # chest_rear_work: the chest's rear dock, shared by the core and backpack.
         zones=["limb_station","chest_rear_work"], elevators={}, groups={}, solids=[], signs=[],
     )
+    # Receivers on the robot read its entries, so they move with it.
+    robot = data["robot"]
+    rx, rz = robot["origin"][0], robot["origin"][2]
+    data["bulky_fixture"]["receiver_pose"] = pose([rx, robot["hip_y"], rz])
+    data["backpack"]["hinge_seat"] = [rx, 15.5, r(rz+1.2)]
+    data["arm_delivery"]["forward_z"] = r(rz-6.5)
+    gantry_bands(data)
     for side, x, z in [("left",1.9,24.05),("right",19.6,31.0)]:
         data["elevators"][side] = dict(
             name=side, origin=[x,0,z], size=[2.6,2.6], levels=[.15,8.4,20.6],
@@ -408,7 +438,7 @@ def contract():
     # The one adjustable bulky fixture, initially using pelvis bearing inserts.
     # Payload-specific contacts move with its frame; exchange is occupancy-gated
     # by the fixture controller, rather than respawning a second workstation.
-    group("bulky_fixture",at=[3.25,0,13])
+    group("bulky_fixture",at=[bx,0,bz])
     group("bulky_frame",parent="bulky_fixture")
     # Only the initial pelvis inserts are fitted. Other contacts become solid
     # when module_supports selects them on the empty fixture.
@@ -435,14 +465,15 @@ def contract():
             box(key+"_contact",[0,0,0],[.18,.10,.18],"yellow",key)
             box(key+"_link",[.15 if x>0 else -.15,0,0],[.30,.10,.12],parent=key)
             box(key+"_back",[.28 if x>0 else -.28,-.15,0],[.12,.30,.12],parent=key)
+    cx, cz = STORAGE["chest"]
     for x in [-.84,.84]:
         for z in [-.45,.45]:
-            box(f"chest_store_pad_{x}_{z}",[-7+x,.80,27.5+z],[.24,.1,.24],"yellow")
-            box(f"chest_store_leg_{x}_{z}",[-7+x,.375,27.5+z],[.18,.75,.18],"dark")
-    data["signs"].append(dict(text="PREPARED CHEST / CRANE TO EMPTY HEAVY MODULE RIG",position=[-7,1.7,25.8],width=3.2))
+            box(f"chest_store_pad_{x}_{z}",[r(cx+x),.80,r(cz+z)],[.24,.1,.24],"yellow")
+            box(f"chest_store_leg_{x}_{z}",[r(cx+x),.375,r(cz+z)],[.18,.75,.18],"dark")
+    data["signs"].append(dict(text="PREPARED CHEST / CRANE TO EMPTY HEAVY MODULE RIG",position=[cx,1.7,r(cz-1.7)],width=3.2))
 
     group("bulky_insert_core",parent="bulky_frame",enabled=False)
-    group("core_store",at=[-7,0,31.3])
+    group("core_store",at=[STORAGE["core"][0],0,STORAGE["core"][1]])
     for parent in ["bulky_insert_core","core_store"]:
         for x in [-.35,.35]:
             box(parent+f"_rail_{x}",[x,.65,.2],[.12,.12,1.35],parent=parent)
@@ -458,7 +489,7 @@ def contract():
         box(key+"_back",[-.55,-.48,0],[.10,.96,.10],parent=key)
 
     group("bulky_insert_backpack",parent="bulky_frame",enabled=False)
-    group("backpack_store",at=[-7,0,35])
+    group("backpack_store",at=[STORAGE["backpack"][0],0,STORAGE["backpack"][1]])
     for parent in ["bulky_insert_backpack","backpack_store"]:
         for x in [-1.18,1.18]:
             box(parent+f"_rail_{x}",[x,.76,1.4],[.10,.18,2.6],parent=parent)
@@ -472,18 +503,18 @@ def contract():
                     box(key+"_back",[.24 if x>0 else -.24,-.36,0],[.10,.72,.10],parent=key)
     for z in [.50,2.40]:box(f"bulky_backpack_crossbeam_{z}",[0,.64,z],[2.46,.12,.16],parent="bulky_insert_backpack")
     for x in [-.65,.65]:box(f"bulky_backpack_spine_{x}",[x,.64,1.45],[.14,.12,2.06],parent="bulky_insert_backpack")
-    data["signs"].append(dict(text="PREPARED BACKPACK / TWO-END CRANE TO HEAVY MODULE RIG",position=[-7,1.65,34.3],width=3.4))
+    data["signs"].append(dict(text="PREPARED BACKPACK / TWO-END CRANE TO HEAVY MODULE RIG",position=[STORAGE["backpack"][0],1.65,r(STORAGE["backpack"][1]-.7)],width=3.4))
 
     # Passive arm parking and the single removable cassette start together.
-    group("arm_cassette",at=[LIMB_X,0,-6.3])
+    group("arm_cassette",at=[LIMB_X,0,ARM_PARKING_Z])
     for t in data["cassette"]["saddles"]:
         if t==4.05:
-            for x in [-.7,.7]:box(f"arm_park_pedestal_{x}_{t}",[LIMB_X+x,.32,-6.3+t],[.3,.64,.4],"dark")
+            for x in [-.7,.7]:box(f"arm_park_pedestal_{x}_{t}",[LIMB_X+x,.32,r(ARM_PARKING_Z+t)],[.3,.64,.4],"dark")
         else:
             for x in [-.7,.7]:
                 box(f"arm_cassette_foot_{x}_{t}",[x,.32,t],[.16,.64,.24],"dark","arm_cassette")
                 # Flush bearing patches leave the leg bogie's wheel route open.
-                for z in [-6.3,9.9]:box(f"arm_cassette_floor_pad_{x}_{t}_{z}",[LIMB_X+x,-.025,z+t],[.28,.05,.36],"yellow")
+                for z in [ARM_PARKING_Z,ARM_STATION_Z]:box(f"arm_cassette_floor_pad_{x}_{t}_{z}",[LIMB_X+x,-.025,r(z+t)],[.28,.05,.36],"yellow")
         box(f"arm_cassette_saddle_{t}",[0,.93,t],[1.4,.14,.24],"yellow","arm_cassette")
         box(f"arm_cassette_tie_{t}",[0,.74,t],[2,.2,.24],parent="arm_cassette")
         # Rails cover the ends of each tie. End the visual at their inner
@@ -504,7 +535,7 @@ def contract():
         for t in [1.35,6.05]:box(f"arm_cassette_lift_{x}_{t}",[x,.87,t],[.18,.04,.18],"yellow","arm_cassette")
     # The second prepared arm waits on passive structural rests. Its own
     # physical identity is later transferred onto the one shared cassette.
-    group("right_arm_store",at=[21,0,-6.3])
+    group("right_arm_store",at=[RIGHT_ARM_STORE[0],0,RIGHT_ARM_STORE[1]])
     for t in data["cassette"]["saddles"]:
         box(f"right_arm_store_pad_{t}",[0,.93,t],[1.4,.14,.24],"yellow","right_arm_store")
         for x in [-.55,.55]:box(f"right_arm_store_leg_{x}_{t}",[x,.43,t],[.16,.86,.22],"dark","right_arm_store")
@@ -783,6 +814,31 @@ def contract():
     return data
 
 
+def gantry_bands(data):
+    """Crane hold bands for the gantry fronts, placed from the front wings.
+
+    upper_band: the folding upper leaves' plan band; cables crossing it hold the
+    crane until the upper front opens. lower_swing_bands: conservative unions of
+    101 sampled lower-front poses (wing/guard sweep, shallow fingers, rear
+    folds), as offsets from the front's centre. Separate heights let a seated
+    arm clear the fingers by 61 mm; the rear band starts behind its Z26.68 aft
+    edge. Re-measure them if the lower front's shape changes.
+    """
+    access = data["access"]
+    roots = access["wing_roots"]
+    half = access["wing_width"]/2
+    cx = sum(root[0] for root in roots)/len(roots)
+    cz = roots[0][1]
+    x0 = min(root[0] for root in roots)-half
+    x1 = max(root[0] for root in roots)+half
+    access["upper_band"] = dict(position=[r(x0), 0, r(cz-half)],
+                                size=[r(x1-x0), data["shell"]["size"][1], r(2*half)])
+    swing = [([-9.51, 8.19, -8.02], [19.02, 1.32, 8.93]),
+             ([-8.61, 8.19, -5.85], [17.22, .22, 7.66]),
+             ([-3.31, 8.19, 3.34], [6.62, 1.80, 1.30])]
+    access["lower_swing_bands"] = [dict(position=[r(cx+at[0]), at[1], r(cz+at[2])], size=size) for at, size in swing]
+
+
 def audit(data):
     ids=[record["id"] for record in data["solids"]]
     assert len(ids)==len(set(ids)), "Duplicate geometry identity"
@@ -805,7 +861,12 @@ def audit(data):
 def delivery_inputs(layout, data):
     """Project shared workshop coordinates into supported equipment routes."""
     from copy import deepcopy
-    layout["parent_homes"]["pelvis"]=[3.25,1.2,13]
+    from crane_routes import plan, up, at
+    bulky=data["bulky_fixture"]["templates"]
+    robot=data["robot"]
+    park=[data["crane"]["park"][0],0,data["crane"]["park"][2]]
+    def position(record):return record["position"]
+    layout["parent_homes"]["pelvis"]=position(bulky["pelvis"])
     carrier=layout["foot_carrier"]
     # FA-01's scene origin is (0,.8,-.7) relative to its sole datum.
     carrier.update(source_pose=pose([LIMB_X,2.0,6.3]), receiver_pose=pose([LIMB_X,2.55,10.2],[90,0,0]),
@@ -825,16 +886,19 @@ def delivery_inputs(layout, data):
         if key not in ["shin","fork","spar","right_shin","right_fork","right_spar"]:continue
         base=key.removeprefix("right_")
         index=["shin","fork","spar"].index(base)
-        x=-10.5+index*3+(1.5 if key.startswith("right_") else 0)
-        source_z=19.2 if key.startswith("right_") else 18.5
+        right=key.startswith("right_")
+        x=r(LEG_RACKS["x"]+index*LEG_RACKS["pitch"]+(LEG_RACKS["right_x"] if right else 0))
+        source_z=r(LEG_RACKS["z"]+(LEG_RACKS["right_z"] if right else 0))
         task["receiver_equipment"]="leg_rail"
         task["source_pose"]=pose([x,1.85,source_z],[90,0,0])
-        z={"shin":10.795,"fork":14.5,"spar":15.34}[base]
+        # Member seats along the leg rig, from its home position.
+        z=r(data["rail"]["home_z"]+{"shin":-3.705,"fork":0,"spar":.84}[base])
         task["receiver_pose"]=pose([LIMB_X,1.85,z],[90,0,0])
-        task["route_positions"]=[task["source_pose"]["position"],[x,6,source_z],[LIMB_X,6,z+.2],[LIMB_X,1.85,z+.2],[LIMB_X,1.85,z]]
+        task.update(plan(position(task["source_pose"]),position(task["receiver_pose"]),lift=[up(4.15)],
+            approach=[[0,4.15,.2],[0,0,.2],[0,0,0]]))
         task["up_y"]=6.88;task["console_position"]=data["crane"]["console"]
         task["overhead_y"]=23.0
-        task["park_position"]=[8.4,0,18]
+        task["park_position"]=list(park)
     for owner,source in data["foot_storage"].items():
         layout["crane"]["tasks"][owner]=dict(title="Prepared "+("left" if owner=="foot" else "right")+" foot",
             payload="assembly",load_uid=owner,owner=owner,slot="",source_support=owner+"_store",support="crane_rigging",
@@ -845,53 +909,59 @@ def delivery_inputs(layout, data):
             magnetic_points={"foot_front_left":[-.50,-.36,-.2],"foot_front_right":[.50,-.36,-.2],
                              "foot_rear_left":[-.50,-.36,1.2],"foot_rear_right":[.50,-.36,1.2]},
             source_pose=source,receiver_pose=carrier["source_pose"],
-            route_positions=[source["position"],[-7,5.8,source["position"][2]],[-7,5.8,6.3],[LIMB_X,5.8,6.3],[LIMB_X,2.08,6.3],[LIMB_X,2,6.3]],
+            **plan(position(source),position(carrier["source_pose"]),lift=[up(3.8)],approach=[up(3.8),up(.08),[0,0,0]],order="zx"),
             approach=dict(axis=[0,-1,0],distance=.08),rig_clearance=1.5,up_y=6.9,
-            rack_contacts=[],console_position=data["crane"]["console"],overhead_y=23.0,park_position=[8.4,0,18])
+            rack_contacts=[],console_position=data["crane"]["console"],overhead_y=23.0,park_position=list(park))
     layout["crane"]["tasks"]["pelvis"]=dict(title="Hip assembly",payload="assembly",load_uid="pelvis",owner="pelvis",slot="",
         source_support="bulky_fixture",source_equipment="module_supports",support="crane_rigging",receiver_support="pelvis_gantry",receiver_equipment="module_supports",
         secured=dict(milestone=""),endpoint_ids=["magnet_a","magnet_b","magnet_c","magnet_d"],
         magnetic_points={f"pelvis_eye_{i}":[x,.75,z] for i,(x,z) in enumerate([(x,z) for x in [-1.15,1.15] for z in [-.70,.70]],1)},
         spreader_points=[[x,0,z] for x in [-1.35,1.35] for z in [-.90,.90]],
-        source_pose=pose([3.25,1.2,13]),receiver_pose=pose([13,10.6,26]),
-        route_positions=[[3.25,1.2,13],[3.25,10.8,13],[13,10.8,13],[13,10.8,26],[13,10.72,26],[13,10.6,26]],
+        source_pose=bulky["pelvis"],receiver_pose=data["bulky_fixture"]["receiver_pose"],
+        **plan(position(bulky["pelvis"]),position(data["bulky_fixture"]["receiver_pose"]),lift=[up(9.6)],
+            approach=[up(.2),up(.12),[0,0,0]],order="xz"),
         approach=dict(axis=[0,-1,0],distance=.12),rig_clearance=2.05,up_y=14.0,rack_contacts=[],
-        console_position=data["crane"]["console"],overhead_y=23.,park_position=[8.4,0,18])
+        console_position=data["crane"]["console"],overhead_y=23.,park_position=list(park))
     chest_common=dict(payload="assembly",load_uid="chest",support="crane_rigging",
         endpoint_ids=["magnet_a","magnet_b","magnet_c","magnet_d"],
         magnetic_points={f"chest_pad_{i}":[x,3.55,z] for i,(x,z) in enumerate([(x,z) for x in [-1.15,1.15] for z in [-.65,.65]],1)},
         handle_points={f"chest_pad_{i}":[x,3.55,-.85 if z<0 else 1.05] for i,(x,z) in enumerate([(x,z) for x in [-1.15,1.15] for z in [-.65,.65]],1)},
         spreader_points=[[x,0,z] for x in [-1.3,1.3] for z in [-.8,.8]],
-        rig_clearance=1.8,up_y=18.23,rack_contacts=[],console_position=data["crane"]["console"],overhead_y=23.,park_position=[8.4,0,18])
+        rig_clearance=1.8,up_y=18.23,rack_contacts=[],console_position=data["crane"]["console"],overhead_y=23.,park_position=list(park))
     layout["crane"]["tasks"]["chest_store"]=dict(**deepcopy(chest_common),title="Chest to Heavy Module Bay",owner="chest",slot="",
         source_support="chest_store",receiver_support="bulky_fixture",receiver_equipment="module_supports",receiver_contact=True,
-        secured=dict(milestone=""),source_pose=data["chest_storage"],receiver_pose=pose([3.25,.85,13]),
-        route_positions=[[-7,.85,27.5],[-7,6.2,27.5],[-7,6.2,13],[3.25,6.2,13],[3.25,.98,13],[3.25,.85,13]],
+        secured=dict(milestone=""),source_pose=data["chest_storage"],receiver_pose=bulky["chest"],
+        **plan(position(data["chest_storage"]),position(bulky["chest"]),lift=[up(5.35)],
+            approach=[up(5.35),up(.13),[0,0,0]],order="zx"),
         approach=dict(axis=[0,-1,0],distance=.13))
     layout["crane"]["tasks"]["chest"]=dict(**deepcopy(chest_common),title="Chest to waist",owner="pelvis",slot="chest",
         source_support="bulky_fixture",source_equipment="module_supports",receiver_equipment="module_supports",
-        secured=dict(milestone="chest_secured"),source_pose=pose([3.25,.85,13]),receiver_pose=pose([13,12.7,26]),
-        route_positions=[[3.25,.85,13],[3.25,12.88,13],[13,12.88,13],[13,12.88,26],[13,12.88,26],[13,12.7,26]],
+        secured=dict(milestone="chest_secured"),source_pose=bulky["chest"],receiver_pose=pose(robot["chest_seat"]),
+        **plan(position(bulky["chest"]),robot["chest_seat"],lift=[up(12.03)],
+            approach=[up(.18),up(.18),[0,0,0]],order="xz"),
         approach=dict(axis=[0,-1,0],distance=.18))
     core_common=dict(payload="assembly",load_uid="core",rig_adapter="core_guide",support="crane_rigging",endpoint_ids=["magnet_a","magnet_b"],
         magnetic_points={"core_front":[0,.58,-.15],"core_aft":[0,.22,1.16]},
         point_ends={"core_front":"magnet_a","core_aft":"magnet_b"},endpoint_labels={"magnet_a":"forward magnetic connector","magnet_b":"aft magnetic connector"},
         handle_points={"core_front":[.42,.32,-.15],"core_aft":[0,.22,1.16]},
         spreader_points=[[0,0,-.65],[0,0,.65]],rig_center_offset=[0,0,.095],rig_clearance=1.17,up_y=20.22,rack_contacts=[],
-        console_position=data["crane"]["console"],overhead_y=23.,park_position=[8.4,0,18])
+        console_position=data["crane"]["console"],overhead_y=23.,park_position=list(park))
+    # The core guide's entry, 2.2 m behind the core's docked axis.
+    core_entry=[robot["core_axis"][0],robot["core_axis"][1],r(robot["core_axis"][2]+2.2)]
     layout["crane"]["tasks"]["core_store"]=dict(**deepcopy(core_common),title="Core to Heavy Module Bay",owner="core",slot="",
         source_support="core_store",receiver_support="bulky_fixture",receiver_equipment="module_supports",receiver_contact=True,
-        secured=dict(milestone=""),source_pose=data["core_storage"],receiver_pose=pose([3.25,1.3,13]),
-        route_positions=[[-7,1.3,31.3],[-7,6,31.3],[-7,6,13],[3.25,6,13],[3.25,1.4,13],[3.25,1.3,13]],
+        secured=dict(milestone=""),source_pose=data["core_storage"],receiver_pose=bulky["core"],
+        **plan(position(data["core_storage"]),position(bulky["core"]),lift=[up(4.7)],
+            approach=[up(4.7),up(.1),[0,0,0]],order="zx"),
         approach=dict(axis=[0,-1,0],distance=.10))
     layout["crane"]["tasks"]["core"]=dict(**deepcopy(core_common),title="Core to rear dock",owner="chest",slot="core",
         source_support="bulky_fixture",source_equipment="module_supports",guided_receiver="core_guide",receiver_equipment="core_guide",
-        secured=dict(milestone="core_seated"),source_pose=pose([3.25,1.3,13]),receiver_pose=pose([13,13.35,28.2]),
+        secured=dict(milestone="core_seated"),source_pose=bulky["core"],receiver_pose=pose(core_entry),
         # Prepared chest top is Y16.98, including its neck. Core bottom at
         # Y17.53 clears it by .55; the bridge/spreader stay below Y20.3.
-        # Descend .5 m behind the chest before the existing guided approach.
-        route_positions=[[3.25,1.3,13],[3.25,18,13],[13,18,13],[13,18,28.6],
-                         [13,13.35,28.6],[13,13.35,28.2],[13,13.35,28.2]],
+        # Descend .4 m behind the guide entry before the existing guided approach.
+        **plan(position(bulky["core"]),core_entry,lift=[up(16.7)],
+            approach=[[0,0,.4],[0,0,0],[0,0,0]],order="xz"),
         approach=dict(axis=[0,0,-1],distance=0))
     layout["crane"]["tasks"]["backpack_store"]=dict(payload="assembly",load_uid="backpack",support="crane_rigging",
         title="Backpack to Heavy Module Bay",owner="backpack",slot="",source_support="backpack_store",receiver_support="bulky_fixture",
@@ -899,15 +969,19 @@ def delivery_inputs(layout, data):
         endpoint_ids=["magnet_a","magnet_b"],magnetic_points={"backpack_left":[-.72,.88,1.4],"backpack_right":[.72,.88,1.4]},
         magnetic_normal=[0,1,0],
         spreader_points=[[-.72,0,0],[.72,0,0]],rig_clearance=1.2,rig_min_height=2.08,sweep_rig=True,exact_receiver=True,
-        up_y=20.08,overhead_y=23.,rack_contacts=[],console_position=data["crane"]["console"],park_position=[8.4,0,18],
-        source_pose=data["backpack_storage"],receiver_pose=pose([3.25,.85,13]),
-        route_positions=[[-7,.85,35],[-7,5.5,35],[-7,5.5,13],[3.25,5.5,13],[3.25,.98,13],[3.25,.85,13]],
+        up_y=20.08,overhead_y=23.,rack_contacts=[],console_position=data["crane"]["console"],park_position=list(park),
+        source_pose=data["backpack_storage"],receiver_pose=bulky["backpack"],
+        **plan(position(data["backpack_storage"]),position(bulky["backpack"]),lift=[up(4.65)],
+            approach=[up(4.65),up(.13),[0,0,0]],order="zx"),
         approach=dict(axis=[0,-1,0],distance=.13))
     backpack=deepcopy(layout["crane"]["tasks"]["backpack_store"])
     backpack.update(title="Backpack to hinges",owner="chest",slot="backpack",source_support="bulky_fixture",source_equipment="module_supports",
         receiver_equipment="backpack_hinge",guided_receiver="backpack_hinge",secured=dict(milestone="backpack_retained"),
-        source_pose=pose([3.25,.85,13]),receiver_pose=pose(data["backpack"]["hinge_seat"]),route_positions=data["backpack"]["route_positions"],
+        source_pose=bulky["backpack"],receiver_pose=pose(data["backpack"]["hinge_seat"]),
+        **plan(position(bulky["backpack"]),data["backpack"]["hinge_seat"],lift=[up(16.75)],
+            approach=[up(2.1),up(.2),[0,0,0]],order="xz"),
         approach=dict(axis=[0,-1,0],distance=.2))
+    data["backpack"]["route_positions"]=backpack["route_positions"]
     backpack.pop("receiver_support");backpack.pop("receiver_contact")
     layout["crane"]["tasks"]["backpack"]=backpack
     layout["crane"]["tasks"]["cassette"]=dict(payload="assembly",load_uid="arm_cassette",support="crane_rigging",
@@ -916,10 +990,12 @@ def delivery_inputs(layout, data):
         secured=dict(milestone=""),endpoint_ids=["magnet_a","magnet_b","magnet_c","magnet_d"],
         magnetic_points={f"cassette_pad_{i}":[x,.89,t] for i,(t,x) in enumerate([(t,x) for t in [1.35,6.05] for x in [-.9,.9]],1)},
         magnetic_normal=[0,1,0],spreader_points=[[x,0,z] for z in [-2.35,2.35] for x in [-1.1,1.1]],
-        rig_clearance=2.21,up_y=7.9,overhead_y=23.,rack_contacts=[],console_position=data["crane"]["console"],park_position=[8.4,0,18],
-        source_pose=pose([LIMB_X,0,-6.3]),receiver_pose=pose([LIMB_X,0,9.9]),
-        route_positions=[[LIMB_X,0,-6.3],[LIMB_X,4.8,-6.3],[LIMB_X,4.8,9.9],[LIMB_X,0,9.9]],
+        rig_clearance=2.21,up_y=7.9,overhead_y=23.,rack_contacts=[],console_position=data["crane"]["console"],park_position=list(park),
+        source_pose=pose([LIMB_X,0,ARM_PARKING_Z]),receiver_pose=pose([LIMB_X,0,ARM_STATION_Z]),
+        # Landing target over the parking: the approach carries the rig down the bay.
+        **plan([LIMB_X,0,ARM_PARKING_Z],[LIMB_X,0,ARM_STATION_Z],lift=[up(4.8)],approach=[up(4.8),[0,0,0]]),
         approach=dict(axis=[0,-1,0],distance=0))
+    arm_station=data["arm_delivery"]["source_shoulder"]
     for side,sign in [("left",-1),("right",1)]:
         uid=side+"_arm"; center=data["robot"]["shoulders"][0 if sign<0 else 1]
         offset=data["arm_delivery"]["approach_distance"]
@@ -930,18 +1006,24 @@ def delivery_inputs(layout, data):
             endpoint_ids=["magnet_a","magnet_b","magnet_c","magnet_d"],
             magnetic_points={f"{uid}_pad_{i}":[x,.10,t] for i,(t,x) in enumerate([(t,x) for t in [.75,4.40] for x in [-.68,.68]],1)},
             handle_points={f"{uid}_pad_{i}":[x,.10,t] for i,(t,x) in enumerate([(t,x) for t in [.75,4.40] for x in [-.72,.72]],1)},
-            rig_clearance=1.25,up_y=20,overhead_y=23.,rack_contacts=[],console_position=data["crane"]["console"],park_position=[8.4,0,18],
-            source_pose=pose([LIMB_X,1.55,9.9]),receiver_pose=pose(center,[75,sign*90,0]),
-            route_positions=[[LIMB_X,1.55,9.9],[LIMB_X,9.6,9.9],[LIMB_X,9.6,9.9],[LIMB_X,9.6,9.9],[LIMB_X,9.6,9.9],
-                             [LIMB_X,before[1],9.9],[LIMB_X,before[1],19.5],[before[0],before[1],19.5],before,center],
-            route_rotations=[[0,0,0],[0,0,0],[90,0,0],[90,sign*90,0]]+[[75,sign*90,0]]*6,
+            rig_clearance=1.25,up_y=20,overhead_y=23.,rack_contacts=[],console_position=data["crane"]["console"],park_position=list(park),
+            source_pose=pose(arm_station),receiver_pose=pose(center,[75,sign*90,0]),
+            # Upend, yaw and splay over the rig, carry forward, then approach
+            # the shoulder from in front of the robot.
+            **plan(arm_station,center,lift=[up(8.05)]*4,
+                approach=[[before[0]-center[0],before[1]-center[1],r(data["arm_delivery"]["forward_z"]-center[2])],
+                          [before[i]-center[i] for i in range(3)],[0,0,0]],order="zx",
+                rotations=dict(source=[0,0,0],lift=[[0,0,0],[90,0,0],[90,sign*90,0],[75,sign*90,0]],carry=[75,sign*90,0])),
             sweep_radius=7.6,exact_receiver=True,needs_front=["lower"],approach=dict(axis=[0,0,0],distance=offset))
     right=deepcopy(layout["crane"]["tasks"]["right_arm"])
     for key in ["guided_receiver","source_equipment","needs_front"]:right.pop(key)
     right.update(title="Right arm to arm rig",owner="right_arm",slot="",source_support="right_arm_store",receiver_support="arm_cassette",
         receiver_equipment="arm_cassette",receiver_contact=True,secured=dict(milestone=""),
-        source_pose=pose([21,1.55,-6.3]),receiver_pose=pose([LIMB_X,1.55,9.9]),
-        route_positions=[[21,1.55,-6.3],[21,4.8,-6.3],[LIMB_X,4.8,-6.3],[LIMB_X,4.8,9.9],[LIMB_X,1.55,9.9]],route_rotations=[[0,0,0]]*5)
+        source_pose=pose(data["arm_delivery"]["right_store_shoulder"]),receiver_pose=pose(arm_station),
+        # Landing target over the arm parking: the approach carries it down the bay.
+        **plan(data["arm_delivery"]["right_store_shoulder"],arm_station,lift=[up(3.25)],
+            approach=[at(data["cassette"]["parked_shoulder"],up(3.25)),up(3.25),[0,0,0]],
+            rotations=dict(source=[0,0,0],lift=[[0,0,0]],carry=[0,0,0])))
     layout["crane"]["tasks"]["right_arm_store"]=right
     from author_pauldrons import routes
     layout["workshop"]=data

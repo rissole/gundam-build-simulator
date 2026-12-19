@@ -82,9 +82,12 @@ def rig(uid):
 
 
 def routes(layout):
+    from crane_routes import plan, up
+    fixture=layout["workshop"]["bulky_fixture"]["datum"]
+    seat=layout["workshop"]["robot"]["head_base"]
     for uid,title,zmin,height,store in PIECES:
         points,normals,anchors=rig(uid)
-        source=[3.25,round(height-(zmin-15.4),6),13]
+        source=[fixture[0],round(height-(zmin-15.4),6),fixture[2]]
         high=round(19-(zmin-15.4),6)
         approach=.24 if uid=="head_baseplate" else .18 if uid=="head_crown" else .22
         common=dict(title=title,payload="assembly",load_uid=uid,owner="chest",slot=uid,
@@ -93,12 +96,12 @@ def routes(layout):
             secured=dict(milestone=uid+"_retained"),endpoint_ids=["magnet_a","magnet_b","magnet_c","magnet_d"][:len(points)],
             magnetic_points={"head_pad_"+str(n):p for n,p in enumerate(points)},magnetic_normal=[0,1,0],
             handle_points={"head_pad_"+str(n):p for n,p in enumerate(points)},spreader_points=anchors,
-            source_pose=pose(source),receiver_pose=pose([13,16.8,26]),
-            route_positions=[source,[3.25,high,13],[13,high,13],[13,high,26],[13,16.8+approach,26],[13,16.8,26]],
+            source_pose=pose(source),receiver_pose=pose(seat),
+            **plan(source,seat,lift=[up(high-source[1])],approach=[up(high-seat[1]),up(approach),[0,0,0]],order="xz"),
             approach=dict(axis=[0,-1,0],distance=approach),rig_clearance=1.20,
             sweep_rig=True,exact_receiver=True,sweep_radius=2.1,up_y=high+max(p[1] for p in points)+1.2,
             console_position=layout["workshop"]["crane"]["console"],overhead_y=23.0,
-            park_position=[8.4,0,18],rack_contacts=[])
+            park_position=[layout["workshop"]["crane"]["park"][0],0,layout["workshop"]["crane"]["park"][2]],rack_contacts=[])
         if uid=="head_crown":common["rig_center_offset"]=[0,0,-.30]
         layout["crane"]["tasks"][uid]=common
         transfer=deepcopy(common)
@@ -106,7 +109,7 @@ def routes(layout):
         transfer.update(title=title+" to Heavy Module Bay",owner=uid,slot="",source_support=uid+"_store",
             receiver_support="bulky_fixture",receiver_equipment="module_supports",receiver_contact=True,
             secured=dict(milestone=""),source_pose=pose(store),receiver_pose=pose(source),rig_adapter=uid+"_receiver",
-            route_positions=[store,[store[0],6,store[2]],[3.25,6,store[2]],[3.25,6,13],source],up_y=9)
+            **plan(store,source,lift=[up(6-store[1])],approach=[up(6-source[1]),up(approach),[0,0,0]],order="xz"),up_y=9)
         layout["crane"]["tasks"][uid+"_to_fixture"]=transfer
 
 
@@ -115,7 +118,8 @@ def fixtures(data):
     data["zones"] += [uid+"_rig" for uid,*_ in PIECES]
     for uid,title,zmin,height,store in PIECES:
         y=round(height-(zmin-15.4),6)
-        data["bulky_fixture"]["templates"][uid]=pose([3.25,y,13])
+        fixture=data["bulky_fixture"]["datum"]
+        data["bulky_fixture"]["templates"][uid]=pose([fixture[0],y,fixture[2]])
         group="bulky_insert_"+uid
         data["groups"][group]=dict(parent="bulky_frame",position=[0,0,0],rotation_degrees=[0,0,0],enabled=False)
         for parent,offset in [(group,[0,0,0]),("",[store[0],0,store[2]])]:

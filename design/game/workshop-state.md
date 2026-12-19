@@ -1,6 +1,6 @@
 # Workshop: current state
 
-Updated 2026-12-19. Read this before continuing workshop development. Keep it short:
+Updated 2026-12-20. Read this before continuing workshop development. Keep it short:
 current state, active rules and open decisions. Record player findings in the
 [playtest checklist](robot-workshop-playtest-checklist.md) (its "Open now" index lists what is unresolved). When a
 piece of work finishes, move its narrative and evidence into [history/](history/) and
@@ -17,6 +17,7 @@ Status: **accepted** = the user said so; **checked** = routine suites only; **aw
 player response pending. Newest first; full narratives in the
 [2026-12-18 archive](history/workshop-state-20261218.md).
 
+- **Movable crane places (2026-12-20):** crane trips are planned from places, not hand-placed waypoints: lift and approach are offsets from the source and receiver, the carry between is generated ([crane_routes.py](../../game/workshop/tools/crane_routes.py)). Heavy Module Bay, stores, leg racks, arm parking and the transfer lane are each defined once in the blockout author; gantry hold bands follow the front wings; ride boarding, lamps and call paths are relative. 26 of 31 routes regenerate unchanged; the five head-to-fixture trips now land over the fixture, as the spatial study intended. The gantry and robot are not anchored yet. Checked: routine suite; resolved ride data, bands and lane equal the old values; stage setup reaches `complete`; the windowed `crane_ride_journey_test` (user-requested) rode all 31 trips and its 93 rider views match the 2026-12-19 run apart from the glow pulse and the five new head landings. Also fixed: stage setup opened the upper gantry for the crown's fixture trip, so `--stage=complete` stopped there. Head landings **awaiting playtest** ([README](../../game/workshop/README.md#equipment-controls)).
 - **Orientation room (2026-12-19):** raised onboarding annex west of the hangar with a balcony and stair, orientation manual, drive-cog build that opens the door, robot manual past it. **Built** (stage `orientation`, where a new workshop starts; later stages supply it); mechanical checks only, not yet played, no sound ([plan](orientation-room-plan.md), [spatial study](orientation-room/spatial-study.md), [checks](robot-workshop-playtest-checklist.md#orientation-room--2026-12-19)).
 - **Manual drawings in shelf colours (2026-12-19):** every drawing shows the step's parts in their own materials under neutral white light with a grey reflection sky; the rest is translucent context. Checked, **awaiting playtest** ([checklist](robot-workshop-playtest-checklist.md#playtester-findings--2026-12-19)).
 - **One manual cue system (2026-12-19):** control cues, part destinations and ghost targets share one glow shader, one amber and one cone + edge arrow marker; any control can declare the action it performs (`performs`), so every control that does a step is cued. Checked, **awaiting playtest** ([checklist](robot-workshop-playtest-checklist.md#crane-hook-ride-hip-slice--2026-12-19)).
@@ -85,8 +86,9 @@ the manual "Deploy web build" action.
 
 - **Crane hook ride (user, 2026-12-19):** keep the player's own view; no sway, tag
   lines or one-key automation. Every trip is ridden; ridden routes are data in
-  `crane.ride` (side, offset, deck_y, boarding, captures, lamps, optional
-  `hook_above`, `call_via`, `lift_through`, `exit_y`). Every ridden seat holds its
+  `crane.ride` (side, offset, deck_y, boarding_offset from the crane park,
+  captures, lamp_offsets from the receiver, optional `hook_above`, `call_lane`
+  front/park, `lift_through`, `exit_y`). Every ridden seat holds its
   landed load (`seat_holds`, default true), so the magnets go before retention
   closes; this overrides the holder rule below for crane deliveries.
 

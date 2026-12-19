@@ -81,7 +81,8 @@ var was_seated = false
 
 func setup(owner_crane: Node3D) -> void:
 	crane = owner_crane;game = crane.game;name = "CraneRide"
-	spec = preload("res://scripts/hangar_layout.gd").layout().crane.get("ride",{})
+	var layout: Dictionary = preload("res://scripts/hangar_layout.gd").layout()
+	spec = resolve(layout.crane,layout.workshop)
 	top_level = true
 	root = Model.instantiate()
 	for part in root.find_children("*","",true,false):part.owner = null
@@ -120,6 +121,36 @@ func setup(owner_crane: Node3D) -> void:
 func _sound(stream: AudioStreamWAV) -> AudioStreamPlayer3D:
 	var player = AudioStreamPlayer3D.new();player.stream = stream;player.unit_size = 8;root.add_child(player)
 	return player
+
+## Ride data is stored relative to places (crane.ride.routes): boarding_offset
+## from the crane park's floor point, lamp_offsets from the route's receiver
+## datum and call_lane for the called hook's way in, all in world axes. Resolve
+## them once to the world points the ride uses: boarding, lamps and call_via.
+static func resolve(crane_data: Dictionary, workshop: Dictionary) -> Dictionary:
+	var result: Dictionary = crane_data.get("ride",{}).duplicate(true)
+	var park_at := AssemblyRuntime.vec(workshop.crane.park)
+	var park := Vector3(park_at.x,0,park_at.z)
+	var lane_z := float(workshop.crane.lane.z)
+	var call_y := float(workshop.crane.lane.call_y)
+	for key in result.get("routes",{}):
+		var data: Dictionary = result.routes[key]
+		var receiver := AssemblyRuntime.vec(crane_data.tasks[key].receiver_pose.position)
+		var boarding := park+AssemblyRuntime.vec(data.boarding_offset)
+		data.boarding = [boarding.x,boarding.y,boarding.z]
+		var lamps: Array = []
+		for offset in data.get("lamp_offsets",[]):
+			var lamp := receiver+AssemblyRuntime.vec(offset)
+			lamps.append([lamp.x,lamp.y,lamp.z])
+		data.lamps = lamps
+		if not data.has("call_lane"):continue
+		# The hook hangs the deck side*offset away; the call ends over boarding.
+		var side: Vector3 = AssemblyRuntime.vec(data.get("side",[1,0,0])).normalized()
+		var hook := boarding-side*float(data.get("offset",MODEL_PLATFORM.x))
+		match str(data.call_lane):
+			"front":data.call_via = [[park.x,call_y,lane_z],[hook.x,call_y,lane_z],[hook.x,call_y,hook.z]]
+			"park":data.call_via = [[park.x,call_y,park.z],[hook.x,call_y,hook.z]]
+			_:push_error("Unknown crane ride call_lane: "+str(data.call_lane))
+	return result
 
 ## The current route's ride data, or empty when the console serves it.
 func route() -> Dictionary:
@@ -433,27 +464,30 @@ func _start_call() -> void:
 	crane._refresh()
 
 ## The empty hook's way home with its current rig: up clear of the seat, out
-## to the front lane at Z 13, across to the park column at 12 m, then up to the
-## lane height over the park stop. Routes may set `exit_y` for the first rise.
+## to the front lane, across to the park column at the call height, then up to
+## the empty travel height over the park stop. Routes may set `exit_y` for the
+## first rise.
 func _leave_route(from: Transform3D) -> Array[Transform3D]:
 	var ceiling: float = float(crane.config.spec.get("overhead_y",23))-1.2
-	var exit_y: float = maxf(from.origin.y,float(route().get("exit_y",clampf(maxf(12.0,from.origin.y+1.45),0,ceiling))))
+	var call_y := CraneRoute.call_y();var lane_z := CraneRoute.lane_z()
+	var exit_y: float = maxf(from.origin.y,float(route().get("exit_y",clampf(maxf(call_y,from.origin.y+1.45),0,ceiling))))
 	var park: Vector3 = crane.park_position
 	var result: Array[Transform3D] = [from]
-	for at in [Vector3(from.origin.x,exit_y,from.origin.z),Vector3(from.origin.x,exit_y,CraneRoute.FRONT_TRANSFER_Z),
-		Vector3(park.x,12.0,CraneRoute.FRONT_TRANSFER_Z),Vector3(park.x,CraneRoute.EMPTY_TRAVEL_Y,park.z)]:
+	for at in [Vector3(from.origin.x,exit_y,from.origin.z),Vector3(from.origin.x,exit_y,lane_z),
+		Vector3(park.x,call_y,lane_z),Vector3(park.x,CraneRoute.empty_y(),park.z)]:
 		var frame := Transform3D(Basis.IDENTITY,at)
 		if not frame.origin.is_equal_approx(result.back().origin):result.append(frame)
 	return result
 
 ## The called hook's path to the boarding spot: the crane's empty lane, or the
-## route's own `call_via` beam points (after rising to the lane height) where the
-## lane would carry the hanging platform through the gantry.
+## route's `call_via` beam points (after rising to the empty travel height),
+## made from its call_lane where the lane would carry the hanging platform
+## through the gantry.
 func _call_route(from: Transform3D, data: Dictionary) -> Array[Transform3D]:
 	var to := _boarding_beam(data)
 	if not data.has("call_via"):return CraneRoute.empty_route(from,to)
 	var result: Array[Transform3D] = [from]
-	var high := maxf(CraneRoute.EMPTY_TRAVEL_Y,from.origin.y)
+	var high := maxf(CraneRoute.empty_y(),from.origin.y)
 	result.append(Transform3D(Basis.IDENTITY,Vector3(from.origin.x,high,from.origin.z)))
 	for at in data.call_via:result.append(Transform3D(Basis.IDENTITY,AssemblyRuntime.vec(at)))
 	result.append(to)
@@ -557,7 +591,7 @@ func _upper_error(beam: Transform3D, loaded: bool, frame: Transform3D = Transfor
 	var access = game.equipment.get_equipment("workshop_access")
 	if access == null or access.front_opened("upper"):return ""
 	var bounds: AABB = crane._upper_envelope(frame if loaded else crane.load_pose(),beam,loaded)
-	if bounds.intersects(CraneRoute.UPPER_LEAF_BAND):return "Open the upper gantry."
+	if bounds.intersects(CraneRoute.upper_band()):return "Open the upper gantry."
 	return ""
 
 func bounds_at(beam: Transform3D) -> AABB:

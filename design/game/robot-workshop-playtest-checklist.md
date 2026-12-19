@@ -212,7 +212,12 @@ What changed for the player:
 - Calling the platform from a hook left elsewhere first takes the empty hook home
   with its old rig, then switches rig and platform side over the park stop.
 - Some routes hang the hook block higher (`hook_above`: shins 1.95, cassette 1.15,
-  core 2.24) and take their own call path (`call_via`, 14 routes).
+  core 2.24) and take their own call path (`call_lane`, 14 routes).
+- **2026-12-20, movable crane places:** the five head-piece trips to the heavy module
+  rig now capture the load directly over the rig instead of up to 2.6 m beside it;
+  the carried path is the same. Check the landing glow and capture there.
+  Inspected (rendered, user-requested): the rider sees the rig and its inserts
+  below the deck at the new landing; nothing cuts through. Seated views unchanged.
 
 Evidence, by kind:
 - **Mechanical:** all 62 routine suites pass. The new `crane_ride_routes_test`
