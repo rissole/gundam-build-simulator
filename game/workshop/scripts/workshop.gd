@@ -379,7 +379,8 @@ func _physics_process(delta: float) -> void:
 
 func _process(_delta: float) -> void:
 	if not started:return
-	if paused or desktop_input.modal_active():
+	# A drive mode keeps aim, prompts and cues; menus and panels block them.
+	if desktop_input.world_blocked():
 		manual_control_guidance.clear()
 		manual_placement_guidance.clear()
 		manual_cue_marker.clear()

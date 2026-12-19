@@ -1,6 +1,10 @@
 extends CanvasLayer
 ## One onboard operating mode: vehicle steering, free look and held height keys.
+## A drive mode like the crane ride: aim, prompts and cues stay live and E
+## operates an aimed control; E at nothing usable, E at Operate, Q or Esc leaves.
 var platform: Node3D
+## Declared to desktop_input: the world stays interactive under this modal.
+var world_interactive := true
 var is_open = false
 var panel: PanelContainer
 var hint: Label

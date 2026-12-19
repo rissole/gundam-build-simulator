@@ -157,6 +157,8 @@ func request(action: String) -> String:
 		call_remaining = CALL_DURATION
 		blocked_reason = "";motion_obstruction = {}
 		_pose();return ""
+	# Operate toggles: pressed while driving, it hands the controls back.
+	if drive_controls.is_open:drive_controls.shut();return ""
 	return drive_controls.open()
 
 ## Halt is also used on operation exit, pause and collision: no stored momentum.

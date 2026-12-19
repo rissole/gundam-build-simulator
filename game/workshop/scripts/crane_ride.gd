@@ -338,7 +338,10 @@ func request(action: String) -> String:
 	if not error.is_empty():return error
 	match action:
 		"call":_start_call()
-		"operate":return controls_ui.open()
+		# Operate toggles: pressed while driving, it hands the controls back.
+		"operate":
+			if controls_ui.is_open:controls_ui.shut();return ""
+			return controls_ui.open()
 		"upper":
 			var access = game.equipment.get_equipment("workshop_access")
 			return access.request("upper_close" if access.channels["20.6"].goal > .5 else "upper_open")

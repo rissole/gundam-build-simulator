@@ -2,10 +2,13 @@ extends "res://tests/kit/stage_section.gd"
 ## Riding the crane hook on the hip delivery: call, board, camera-relative
 ## driving, pickup snap, held lift, free travel, landing capture, release and
 ## leaving. Mechanical: held keys are scripted and the rider is placed on the
-## deck. Walking, visibility and feel are the user's playtest.
+## deck. The platform switches are aimed with mouse look and pressed with E
+## through the desktop adapter while the drive stays open. Walking, visibility
+## and feel are the user's playtest.
 var crane: Node
 var ride: Node3D
 var fixture: Node
+var driver: RefCounted
 const UPPER_BAND_Z = 23.4
 
 func run() -> void:
@@ -100,7 +103,7 @@ func call_and_board() -> bool:
 	game.player.global_position=deck+Vector3(0,.05,0);await frames(4)
 	expect(ride.rider()!=null,"player standing on the grating rides the platform")
 	expect(ride.operate_cap.global_position.distance_to(ride.upper_cap.global_position)>=.3,"ride caps have distinct aim points")
-	var driver=PlayerDriver.new(game)
+	driver=PlayerDriver.new(game)
 	driver.look(ride.upper_cap.global_position)
 	expect(game.target.get("action")=="ride:upper","aiming at the gantry switch selects it from deck centre")
 	driver.look(ride.operate_cap.global_position)
@@ -166,9 +169,21 @@ func carry_and_land() -> bool:
 	var held_short: bool=not await fly_to(Vector3(high.x,lift,high.z),true,.12,400,false)
 	expect(held_short and ride.blocked_reason.contains("upper gantry") and ride.load_frame.origin.z<UPPER_BAND_Z,"closed upper gantry holds the hook short of its leaves: "+ride.blocked_reason+" at "+str(ride.load_frame.origin))
 	expect(current_step()==UPPER_STEP and cued(ride.upper_cap) and cued_machine_control("workshop_access"),"the open-gantry step cues the platform switch as well as the gantry's own panel")
-	var error: String=ride.request("upper")
-	if not error.is_empty():
-		expect(false,"UPPER GANTRY switch within reach on the platform: "+error)
+	# The cue glows while the rider is still driving; the switch next to Operate
+	# is in view, not yet aimed at (an aimed control shows its focus instead).
+	driver.look(ride.operate_cap.global_position);await frames(3)
+	expect(ride.controls_ui.is_open and drawn_cue(ride.upper_cap),"the gantry switch glows while the hook controls are open")
+	# Hold C through the press: E operates the aimed switch and the drive keeps going.
+	game.scripted_controls[KEY_C]=true;await frames(12)
+	driver.look(ride.upper_cap.global_position)
+	expect(game.target.get("action")=="ride:upper" and game.targeting.offered_key=="E" and game.hud.target_panel.visible,"while driving, aiming at the gantry switch shows its E prompt")
+	var before_y: float=ride.load_frame.origin.y
+	driver.tap(KEY_E)
+	await frames(10)
+	expect(ride.controls_ui.is_open and game.scripted_controls.get(KEY_C,false) and ride.velocity.y<0 and ride.load_frame.origin.y<before_y,"E at the gantry switch keeps the drive open and C still lowers: "+str(ride.velocity))
+	release_keys()
+	if access.channels["20.6"].goal<.5:
+		expect(false,"E at the platform switch sets the upper gantry opening")
 		access.request("upper_open")
 	for tick in 600:
 		if access.front_open("upper"):break
@@ -192,12 +207,16 @@ func carry_and_land() -> bool:
 	rig_clear("seated")
 	expect(crane.attached_count()==crane.required_ends and current_step()==RELEASE_STEP,"the hip stays on the magnets until released; the manual asks for the release: step "+str(current_step()))
 	expect(cued(ride.magnets_cap),"the release step cues the platform's magnet switch")
+	driver.look(ride.operate_cap.global_position);await frames(3)
+	expect(ride.controls_ui.is_open and drawn_cue(ride.magnets_cap),"the magnet switch glows while the hook controls are open")
 	game.scripted_controls[KEY_SPACE]=true;await frames(20)
 	expect(ride.phase!="fly" and ride.blocked_reason=="Release the magnets first.","Space before the release says to release the magnets: "+ride.blocked_reason)
 	release_keys();await frames(2)
-	var released: String=ride.request("magnets")
+	driver.look(ride.magnets_cap.global_position)
+	expect(game.target.get("action")=="ride:magnets" and game.targeting.offered_key=="E","while driving, aiming at the magnet switch offers E")
+	driver.tap(KEY_E)
 	await frames(2)
-	expect(released.is_empty() and crane.attached_count()==0 and not crane._crane_owned(),"the magnet switch lets the seated hip go: "+released)
+	expect(crane.attached_count()==0 and not crane._crane_owned() and ride.controls_ui.is_open,"E at the magnet switch lets the seated hip go without leaving the drive")
 	expect(current_step()==JAWS_STEP,"the manual moves on to the jaws: step "+str(current_step()))
 	return crane._installed()
 
@@ -215,6 +234,18 @@ func release_and_leave() -> void:
 	game.scripted_controls[KEY_C]=true;await frames(60);release_keys();await frames(3)
 	expect(absf(ride._deck_world().y-ride.DECK_REST)<.01,"empty hook sets the deck on the floor")
 	expect(not ride.ghost.visible and not ride.load_ghost.visible,"no ghost once the load is delivered")
+	# E at the Operate cap hands the controls back; E at nothing usable leaves too.
+	driver.look(ride.operate_cap.global_position)
+	expect(game.target.get("action")=="ride:operate","driving, the Operate cap is still aimable")
+	driver.tap(KEY_E);await frames(2)
+	expect(not ride.controls_ui.is_open and not game.desktop_input.modal_active(),"E at Operate leaves the drive")
+	driver.tap(KEY_E);await frames(2)
+	expect(ride.controls_ui.is_open,"E at Operate takes the controls again")
+	driver.look_angles(game.player.rotation.y,1.3);game.automation.refresh_target()
+	if game.targeting.offered_key.is_empty():
+		driver.tap(KEY_E);await frames(2)
+		expect(not ride.controls_ui.is_open,"E aimed at nothing usable leaves the drive")
+	else:expect(false,"looking up from the deck aims at nothing usable: "+str(game.target.get("action")))
 	ride.controls_ui.shut();game.player.global_position=ride._deck_world()+Vector3(0,.05,1.6);await frames(4)
 	expect(ride.rider()==null,"player steps off the open side")
 	var page: Dictionary=game.runtime.definition("pelvis").manual[0]
@@ -249,6 +280,10 @@ func _cue_entries() -> Array:
 ## Whether the manual's current step cues this control (at any distance).
 func cued(node: Node3D) -> bool:
 	return _cue_entries().any(func(entry):return entry.node==node)
+
+## Whether the guidance actually draws this control's glow this frame.
+func drawn_cue(node: Node3D) -> bool:
+	return game.manual_control_guidance.visible_controls.has(node)
 
 func cued_machine_control(id: String) -> bool:
 	var machine=game.equipment.get_equipment(id)

@@ -142,6 +142,16 @@ problems, both fixed and awaiting recheck:
     destinations override it. It hides in reach and when the target is aimed at.
     Crane console steps now cue the console until it is open. Checked in a
     rendered run: the arrow points to the waist pins, then the console.
+- **User playtest, 2026-12-19 (fourth look): switches while driving.**
+  - [ ] **Fixed: the gantry switch cue showed only after leaving the crane
+    controls, and E only left them.** A modal now declares
+    `world_interactive = true` for a drive mode (crane ride, mobile platform):
+    aim, prompts, manual cues and E stay live under it. Menus, the crane console
+    panel and pause still block the world. E operates the aimed control whose
+    prompt offers E without leaving (drive keys stay held); E at the Operate cap
+    or at nothing usable, Q or Esc leaves. Opening another modal leaves the drive
+    first. Automated: switches pressed through the desktop adapter while C stays
+    held. Playtest: does E-at-nothing-leaves ever trip you when you meant a switch?
 - **Reminder for the rollout (task 5):** the first time each player uses the
   crane, the manual must explain how to get in. Later uses need only the goal.
 

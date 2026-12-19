@@ -1,6 +1,10 @@
 extends RefCounted
 ## Desktop key and mouse dispatch. While a modal handler is open it receives
-## every event, and movement, look, targeting and world actions are suppressed.
+## every event and walking is suppressed. A blocking modal (a menu or panel)
+## also suppresses look, targeting, prompts, manual cues and world actions. A
+## drive mode declares `world_interactive = true`: the world stays live under it
+## and E operates the aimed control whose prompt offers E before the modal sees
+## the key, so drive keys stay held while a switch is pressed.
 var game: Node
 var _modals: Array[Object] = []
 const EquipmentButton = preload("res://scripts/equipment_button.gd")
@@ -15,9 +19,12 @@ var _unlocked_time := 0.0
 func _init(workshop: Node) -> void:
 	game = workshop
 
-## A modal handler implements `handle_modal_input(event: InputEvent)`.
+## A modal handler implements `handle_modal_input(event: InputEvent)`. Opening
+## another modal over a drive mode leaves the drive first.
 func push_modal(handler: Object) -> void:
 	release_control()
+	for open in _modals.duplicate():
+		if open!=handler and is_instance_valid(open) and _interactive(open) and open.has_method("shut"):open.shut()
 	if not _modals.has(handler):_modals.append(handler)
 
 func pop_modal(handler: Object) -> void:
@@ -27,6 +34,18 @@ func modal_active() -> bool:
 	for handler in _modals.duplicate():
 		if not is_instance_valid(handler):_modals.erase(handler)
 	return not _modals.is_empty()
+
+## Paused, or a modal that is not a drive mode is open: the world takes no aim,
+## prompts, cues or actions.
+func world_blocked() -> bool:
+	if game.paused:return true
+	for handler in _modals.duplicate():
+		if not is_instance_valid(handler):_modals.erase(handler)
+		elif not _interactive(handler):return true
+	return false
+
+static func _interactive(handler: Object) -> bool:
+	return handler.get("world_interactive") == true
 
 ## Every mouse-mode change goes through here so the browser watch knows
 ## whether the game is in a menu (free cursor) or in play (pointer lock).
@@ -73,7 +92,7 @@ func physics(delta: float) -> void:
 	if not game.automated_test and _interact_held and not Input.is_physical_key_pressed(KEY_E):
 		_interact_held = false
 		_release_interact()
-	if not game.started or game.paused or modal_active():
+	if not game.started or world_blocked():
 		release_control()
 		return
 	if dragging():
@@ -113,6 +132,13 @@ func handle(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed:capture_mouse(true)
 		return
 	if game.started and modal_active():
+		# In a drive mode, E goes to the aimed control when its prompt offers E;
+		# otherwise the modal has it (leave).
+		if fresh_interact and not world_blocked() and not game.targeting.offered_key.is_empty() and game.target.get("input","")!="drag":
+			_use_target(event.shift_pressed)
+			game.hud.refresh()
+			game._update_target()
+			return
 		_modals.back().handle_modal_input(event)
 		return
 	if game.automated_test and event is InputEventKey:game.scripted_controls[event.physical_keycode] = event.pressed
@@ -151,14 +177,7 @@ func handle(event: InputEvent) -> void:
 			KEY_0: game.model.select_pocket(9)
 			KEY_C: game.player_controller.crouch_on = not game.player_controller.crouch_on
 			KEY_E:
-				if fresh_interact and game.target.get("input","")!="drag":
-					# Refusals answer only an action the prompt offered; pressing
-					# E at anything else is silent.
-					game.hud.quiet_errors = game.targeting.offered_key.is_empty()
-					if EquipmentButton.hold_handler(game.target).is_valid():
-						_held_control = game.targeting.latch_control()
-					else:game.interact(event.shift_pressed)
-					game.hud.quiet_errors = false
+				if fresh_interact and game.target.get("input","")!="drag":_use_target(event.shift_pressed)
 			KEY_Q:
 				var rope = game.equipment.get_equipment("rope_access")
 				# Hanging, Q is the hand's drop; unclipping needs a floor anyway.
@@ -193,6 +212,16 @@ func handle(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_RIGHT:_grab_work()
 		elif event.button_index == MOUSE_BUTTON_WHEEL_UP: game.camera.fov = maxf(42,game.camera.fov-5)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN: game.camera.fov = minf(85,game.camera.fov+5)
+
+## E at the aimed target: latch a hold control, otherwise interact.
+func _use_target(shift: bool) -> void:
+	# Refusals answer only an action the prompt offered; pressing E at
+	# anything else is silent.
+	game.hud.quiet_errors = game.targeting.offered_key.is_empty()
+	if EquipmentButton.hold_handler(game.target).is_valid():
+		_held_control = game.targeting.latch_control()
+	else:game.interact(shift)
+	game.hud.quiet_errors = false
 
 func dragging() -> bool:
 	return not _drag.is_empty()

@@ -1,8 +1,13 @@
 extends CanvasLayer
 ## Riding the crane hook: W/S/A/D move the bridge and trolley relative to where
-## the rider looks, Space/C raise and lower, the mouse looks freely and E leaves.
-## The panel shows only a hold or refusal reason; the manual teaches the keys.
+## the rider looks, Space/C raise and lower and the mouse looks freely. A drive
+## mode: aim, prompts and manual cues stay live, and E operates the aimed
+## platform switch (gantry, magnets) without leaving. E at nothing usable, E at
+## Operate, Q or Esc leaves. The panel shows only a hold or refusal reason; the
+## manual teaches the keys.
 var ride: Node3D
+## Declared to desktop_input: the world stays interactive under this modal.
+var world_interactive := true
 var is_open = false
 var panel: PanelContainer
 var reason: Label
@@ -27,7 +32,6 @@ func open() -> String:
 	game.scripted_controls.clear();game.jump_requested = false
 	game.player.velocity.x = 0;game.player.velocity.z = 0
 	ride.halt()
-	if game.hud.get("target_panel") != null:game.hud.target_panel.hide()
 	game.desktop_input.capture_mouse(true)
 	_refresh()
 	return ""
