@@ -156,7 +156,7 @@ Untracked story pages, then the tracked Orientation chapter.
 >
 > You are in the orientation chamber, where you'll learn all you need to know to build a Mecha War Corp Mega War Mecha.
 >
-> By 'everything' we mean 'the absolute bear minimum required for compliance purposes'. Teaching you everything is impractical for many reasons, ranging from the human-mind-boggling complexity of building a Mecha, to your puny attention span from years spent doomscrolling.
+> By 'everything' we mean 'the absolute bare minimum required for compliance purposes'. Teaching you everything is impractical for many reasons, ranging from the human-mind-boggling complexity of building a Mecha, to your puny attention span from years spent doomscrolling.
 
 **Chapter 2: The FAB-1** — one page. Image: the FAB-1 manual figure.
 
@@ -167,5 +167,5 @@ Untracked story pages, then the tracked Orientation chapter.
 **Chapter 3: Orientation** (tracked, as built): a movement step (rows Walk W A S D · Jump
 Space · Crouch C, ticking from play), Build the drive cog, Fit the drive cog.
 
-Open wording questions: "bear minimum" kept verbatim pending the user ("bare"?); the
-movement step's title and goal (drafts: "Basic movement" / "Walk, jump and crouch.").
+User confirmed (2026-12-19): "bare minimum" (typo fixed); the movement step is titled
+"Basic movement" with the goal "Walk, jump and crouch."

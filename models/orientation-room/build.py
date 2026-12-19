@@ -73,7 +73,10 @@ def cog_sources():
         "OR-120__001": source("OR-120", [tube(-.021, .019, 0, .047),
                                          tube(.019, .021, 0, .043)], (.171, 0, 0)),
     }
-    (ASSETS/"orientation-cog-sources.json").write_text(json.dumps(sources, indent=2)+"\n")
+    path = ASSETS/"orientation-cog-sources.json"
+    data = json.dumps(sources, indent=2)+"\n"
+    if not path.exists() or path.read_text() != data:
+        path.write_text(data)
 
 
 def finish(name, rgb, metal=0, rough=.45, glow=0, alpha=1):
@@ -508,21 +511,45 @@ def props():
     numeral(p,steel,(0,.01175,0),1,.088)
     p.emit("OrientationManual",rest)
 
-    x,z = -13.52,5.20
-    p = Part()
-    p.box(trim,(x,5.927,z),(.55,.026,.65),.003)
-    for a in SIGNS:
-        p.box(steel,(x+a*.252,5.896,z),(.046,.036,.644))
-        p.box(steel,(x,5.896,z+a*.302),(.456,.036,.046))
-        for b in SIGNS:
-            foot = x+a*.238,z+b*.288
-            p.box(steel,(foot[0],5.468,foot[1]),(.044,.84,.044),axis=1,cut=.003)
-            p.box(dark,(foot[0],5.047,foot[1]),(.051,.014,.051))
-    p.emit("RobotManualTable",(x,H,z))
 
+def emergency_case():
+    center = (-13.645,1.30,17.14)
+    hinge = (-13.53,1.30,17.48)
+    body,door,pane = Part(),Part(),Part()
+    for p in (body,door,pane):
+        p.transform = Matrix.Translation(center)
+    # Shallow folded steel cabinet and a raised shelf for the closed volume.
+    body.box(red,(-.113,0,0),(.024,.9,.7),.004,0,.008)
+    body.box(iron,(-.099,0,0),(.005,.844,.644))
+    body.box(trim,(-.002,-.238,0),(.198,.026,.59),.003)
+    for s in SIGNS:
+        body.box(red,(0,s*.435,0),(.21,.03,.70),.004,1)
+        body.box(red,(0,0,s*.335),(.21,.84,.03),.004,2)
+        body.box(steel,(-.005,-.325,s*.232),(.16,.15,.03),axis=2,cut=.024)
+    body.emit("Case",center)
+    # One red return around the glass. Hinge on the south jamb so swinging
+    # the door toward +X (-90 about Y) leaves the approach open.
+    door.loft(red,[section((x,0,0),0,outline(h,w,.006)) for x,h,w in [
+        (.106,.896,.678),(.115,.896,.678),(.119,.888,.67),
+        (.119,.813,.595),(.116,.807,.589),(.106,.807,.589)]],closed=True)
+    for s in SIGNS:
+        door.pin(silver,(.115,s*.26,.34),1,.01,.11,10)
+        door.pin(iron,(.115,s*.26,.34),1,.009,.122,10)
+        for t in SIGNS:
+            door.pin(silver,(.121,s*.424,t*.316),0,.012,.006,6)
+    door.box(iron,(.12,0,-.316),(.003,.109,.043),axis=0,cut=.005)
+    door.box(silver,(.123,0,-.316),(.004,.076,.036),.001,0,.005)
+    pivot = door.emit("CaseDoor",hinge)
+    pane.bounds(glass,.119,.125,-.406,.406,-.298,.298)
+    window = pane.emit("CaseGlass",(-13.52,1.30,17.14))
+    window.parent = pivot
+    window.location -= pivot.location
+
+    origin = (-13.60,1.30,17.14)
     p = Part()
-    origin = (x,5.94,z)
-    p.transform = Matrix.Translation(origin) @ Matrix.Rotation(pi,4,'Y')
+    # Rotate the old table book upright. Spine south, top edge up, stamp east.
+    p.transform = Matrix(((0,1,0,origin[0]-.06),(0,0,-1,origin[1]),
+                          (-1,0,0,origin[2]),(0,0,0,1)))
     # Covers and rolled cloth spine, separate signatures along the fore-edge.
     for y in (.005,.114):
         p.box(cloth,(0,y,0),(.33,.01,.45),.0015,1,.004)
@@ -549,7 +576,7 @@ def props():
         stamp(.037*s,.027,.025,.044)
         stamp(.041*s,.073,.032,.055,.004)
         stamp(.047*s,.112,.052,.022,.005)
-    p.emit("RobotManual",origin)
+    p.emit("BackupManual",origin)
 
 
 def grate(p,x0,x1,y,z0,z1):
@@ -569,6 +596,17 @@ def grate(p,x0,x1,y,z0,z1):
     for i in range(1,round((z1-z0)/.85)):
         z = z0+(z1-z0)*i/round((z1-z0)/.85)
         p.bounds(iron,x0+.08,x1-.08,y-.16,y-.044,z-.035,z+.035)
+
+
+FLIGHTS = ((5.00,H),(10.78,2.52))
+MID = 8.78
+TURN = MID+1
+
+
+def rail_x(x,head,i):
+    if x < -12.75 and head == FLIGHTS[0][0]:
+        return -13.78+.17*i/14
+    return x
 
 
 def lighting():
@@ -598,33 +636,30 @@ def lighting():
 
     # orientation_room.gd keeps default spot attenuation (1, versus 2 for
     # hangar task lights). Aim across the treads to keep the wall in the
-    # soft edge of each cone. The table takes the warm key colour.
+    # soft edge of each cone.
     for name,y,z,energy,reach,angle,aim in [
             ("deck",9.03,2.12,1.45,5.8,46,(.53,-.848,0)),
-            ("table",7.89,5.2,.7,4.2,42,(.423,-.906,0)),
-            ("upper",6.75,8.12,1.05,5.0,52,(.588,-.809,0)),
-            ("turn",5.38,11.08,1.2,4.5,52,(.588,-.809,0)),
-            ("lower",3.98,14.38,1.15,5.6,52,(.588,-.809,0))]:
+            ("upper",6.75,6.82,1.05,5.0,52,(.58,-.799,-.16)),
+            ("turn",5.38,TURN,1.2,4.5,52,(.588,-.809,0)),
+            ("lower",3.98,13.08,1.15,5.6,52,(.588,-.809,0))]:
         p.box(iron,(-13.816,y+.12,z),(.068,.36,.38),.01,0,.024)
         for dz in (-.122,.122):
             p.box(trim,(-13.624,y+.18,z+dz),(.34,.068,.045))
         p.box(housing,(-13.44,y+.122,z),(.37,.144,.91),.022,1,.065)
         p.box(dark,(-13.44,y+.046,z),(.33,.04,.86),axis=1,cut=.05)
         p.box(diffuser,(-13.44,y+.02,z),(.277,.038,.782),.008,1,.038)
-        light(name,(-13.44,y-.05,z),energy,reach,angle,aim,
-              "#ffe9cf" if name=="table" else "#e3eeff")
-    p.box(housing,(-12.75,2.292,11.08),(1.16,.06,.186),.009)
-    p.box(underside,(-12.75,2.248,11.08),(1.06,.03,.128),.006)
-    light("under_landing",(-12.75,2.19,11.08),.35,3.1,45,(0,-1,0),"#e3eeff")
-    # Short lengths let the rail posts interrupt the light. All stay inside
-    # the existing 80 mm guard profiles, including the flat landing.
+        light(name,(-13.44,y-.05,z),energy,reach,angle,aim,"#e3eeff")
+    p.box(housing,(-12.75,2.292,TURN),(1.16,.06,.186),.009)
+    p.box(underside,(-12.75,2.248,TURN),(1.06,.03,.128),.006)
+    light("under_landing",(-12.75,2.19,TURN),.35,3.1,45,(0,-1,0),"#e3eeff")
+    # Keep the strips under each midrail, following the wall taper.
     for x in (-13.61,-11.89):
-        for z,y in ((6.30,H),(12.08,2.52)):
+        for z,y in FLIGHTS:
             def point(i):
-                return (x,y+.515-i*.18,z+i*.27)
+                return (rail_x(x,z,i),y+.515-i*.18,z+i*.27)
             for first,last in ((0,5),(5,10),(10,14)):
                 p.span(strip,point(first+.33),point(last-.33),circle(.016,8))
-        p.pin(strip,(x,3.035,11.08),2,.016,1.84,8)
+        p.pin(strip,(x,3.035,TURN),2,.016,1.84,8)
     p.emit("StairLights")
     path = ASSETS/"orientation-lights.json"
     path.write_text(json.dumps({"lights":payload},indent=2)+"\n")
@@ -632,10 +667,10 @@ def lighting():
 
 def balcony():
     lighting()
+    emergency_case()
     nosing = finish("Anti-slip edge", "b9c2c6", rough=.78)
     p = Part()
     grate(p,-13.85,-10.95,H,1.45,5)
-    grate(p,-13.85,-11.8,H,5,6.3)
     p.emit("Deck")
     p = Part()
     for z in (1.70,4.75):
@@ -647,11 +682,11 @@ def balcony():
     p.emit("Brackets")
 
     p = Part()
-    grate(p,-13.65,-11.85,2.52,10.08,12.08)
+    grate(p,-13.65,-11.85,2.52,MID,MID+2)
     p.emit("Landing")
     p = Part()
     for x in (-13.56,-11.94):
-        for z in (10.2,11.96):
+        for z in (8.90,10.66):
             p.box(steel,(x,1.16,z),(.14,2.168,.14),axis=1,cut=.009)
             for y in (.038,2.282):
                 p.box(iron,(x,y,z),(.14,.076,.14))
@@ -669,17 +704,29 @@ def balcony():
 
     # Keep tube radii and newel feet on the deck side of the bay boundary.
     path = [(-13.81,1.49),(-12.4,1.49),(-10.99,1.49),(-10.99,3.225),
-            (-10.99,4.96),(-11.84,4.96),(-11.84,6.26),(-11.89,6.30)]
-    for x,z in path[:-1]:
+            (-10.99,4.96)]
+    for x,z in path:
         post(x,H,z)
     for h,r in ((.55,.019),(1.075,.025)):
         for (x,z),(u,w) in zip(path,path[1:]):
             line((x,H+h,z),(u,H+h,w),r)
-        line((-13.85,H+h,6.30),(-13.61,H+h,6.30),r)
+        # Mitered bend with shared cross sections. A patch of paint has
+        # rubbed off on the inside of the impact, leaving bright bare steel.
+        rings = [[(x,H+h+dy,z-dz) for dy,dz in circle(r,12)]
+                 for x,z in [(-10.99,4.96),(-11.35,5.12744),(-11.42,5.16),
+                             (-11.52,5.12596),(-11.89,5)]]
+        first = len(rails.faces)+2
+        rails.loft(yellow,rings)
+        if silver not in rails.mats:
+            rails.mats.append(silver)
+        for index in (14,15,16,17,27,28,29):
+            rails.slots[first+index] = rails.mats.index(silver)
+        rails.box(steel,(-13.839,H+h,5),(.022,.05,.092),.004,0)
+        line((-13.83,H+h,5),(-13.78,H+h,5),r)
         for x in (-13.61,-11.89):
-            line((x,2.52+h,10.08),(x,2.52+h,12.08),r)
+            line((x,2.52+h,MID),(x,2.52+h,MID+2),r)
 
-    for index,(head,top) in enumerate(((6.3,H),(12.08,2.52)),1):
+    for index,(head,top) in enumerate(FLIGHTS,1):
         p = Part()
         for i in range(14):
             z,y = head+i*.27,top-i*.18
@@ -698,18 +745,299 @@ def balcony():
                 web = web[:3]+[(0,head+3.78),(0,head+3.60),(top-.12,head)]
             p.loft(steel,[section((x+dx,0,0),0,web) for dx in (-.04,.04)])
             for i in (0, 5, 10, 14):
+                rx = rail_x(x,head,i)
+                if index == 1 and x < -12.75 and i < 14:
+                    if i:  # wall bracket instead of a foot hanging outside the web
+                        y,z = top-i*.18,head+i*.27
+                        rails.box(steel,(-13.839,y+.55,z),(.022,.12,.09))
+                        line((-13.83,y+.55,z),(rx,y+.55,z),.019)
+                        line((rx,y+.55,z),(rx,y+1.075,z))
+                    continue
                 inset = .039 if i==14 and index==2 else 0
                 post(x,top-i*.18,head+i*.27-inset)
             for h,r in ((.55,.019),(1.075,.025)):
                 inset = .039 if index == 2 else 0
-                line((x,top+h,head),(x,bottom+h,head+3.78-inset),r)
+                line((rail_x(x,head,0),top+h,head),(x,bottom+h,head+3.78-inset),r)
         p.emit("Flight"+str(index))
     rails.emit("Rails")
 
 
+# Approved rest volumes including the debris at each station. Preserve empty
+# space between them, particularly the route from the cross aisle to the fork.
+#                    west    north   east    south  height
+WRECK_BOXES = {
+    "Torso":       (-12.43, 16.86, -11.45, 17.97, 1.20),
+    "Head":        (-11.42, 16.66, -11.07, 17.13, .57),
+    "Base":        (-13.32, 17.81, -12.52, 18.36, .66),
+    "Arm A":       (-11.65, 16.21, -11.21, 16.58, .35),
+    "Tool A":      (-9.83, 16.20,  -9.50, 16.43, .25),
+    "Arm B":       (-12.17, 18.04, -11.47, 18.36, .39),
+    "Tool B":      (-11.90, 18.45, -11.53, 18.91, .24),
+    "Panel A":     (-11.37, 17.19, -11.08, 17.30, .09),
+    "Panel B":     (-13.60, 18.63, -13.16, 19.20, .10),
+    "Panel C":     (-13.13, 16.96, -12.67, 17.58, .11),
+}
+ivory = finish("Ivory shell","e7d8be",.08)
+plate = finish("Buckled plate","716e6b",.43,.59)
+rubber = finish("Tyre","302e30",rough=.84)
+eye = finish("WreckEye","211d20",.12,.18)
+
+
+def pose(at=ZERO, tilt=0, yaw=0):
+    return (Matrix.Translation(at) @ Matrix.Rotation(radians(yaw),4,'Y')
+            @ Matrix.Rotation(radians(tilt),4,'X'))
+
+
+def pipe(p,mat,path,r,n=8):
+    # Transport a frame along the tube so the elbows share vertices.
+    path = list(map(Vector,path))
+    axes = [(b-a).normalized() for a,b in zip(path,path[1:])]
+    u = axes[0].orthogonal().normalized()
+    loops = []
+    for i,v in enumerate(path):
+        axis = (axes[max(0,i-1)]+axes[min(i,len(axes)-1)]).normalized()
+        u = (u-axis*u.dot(axis)).normalized()
+        w = axis.cross(u)
+        loops.append([v+r*(u*cos(tau*j/n)+w*sin(tau*j/n)) for j in range(n)])
+    p.loft(mat,loops)
+
+
+def socket(p,at,r,axis,side):
+    # Broken bearing with an open bore, a torn outer lip and exposed fasteners.
+    c = Vector(at)
+    normal,u,v = (Vector(a) for a in ((1,0,0),(0,1,0),(0,0,1)))
+    normal,u,v = (normal,u,v)[axis:]+(normal,u,v)[:axis]
+    p.pin(dark,at,axis,r,.16*r,16)
+    rings = []
+    for depth,rad in [(0,1),(.27,1),(.34,.91),(.34,.66),(0,.66)]:
+        ring = []
+        for i in range(24):
+            a = tau*i/24
+            tear = [0,.03,-.08,.04,.19,-.10,.08,-.02][i%8] if depth else 0
+            ring.append(c+r*(normal*side*(depth+tear)+rad*(cos(a)*u+sin(a)*v)))
+        rings.append(ring[::side])
+    p.loft(steel,rings,closed=True)
+    sleeve = [(side*d*r,w*r) for d,w in ((.07,.63),(.25,.63),(.25,.50),(.07,.50))]
+    p.turn(iron,at,axis,sleeve[::side],14,True)
+    for i in (0,6,12,18):
+        a = tau*i/24
+        p.pin(silver,c+r*(side*.36*normal+.8*(cos(a)*u+sin(a)*v)),axis,.067*r,.22*r,6)
+
+
+def chest(p):
+    # Chest local +Y is the louvred face, +Z the broken neck end.
+    p.loft(ivory,[section((0,0,z),2,outline(x,y,cut))
+                  for z,x,y,cut in [(-.39,.53,.42,.09),(-.32,.61,.53,.11),
+                                    (.04,.80,.60,.13),(.24,.77,.56,.11),
+                                    (.36,.62,.46,.08)]])
+    p.box(ivory,(0,.26,.015),(.398,.157,.69),.026,1,.045)
+    p.box(dark,(0,.34,.02),(.314,.02,.535),.008,1,.028)
+    rest = p.transform
+    for i in range(6):
+        p.transform = rest @ pose((0,.365,-.193+i*.085),-24)
+        p.box(trim,ZERO,(.287,.033,.071),.006,1,.009)
+    p.transform = rest
+    for s in SIGNS:
+        socket(p,(s*.389,0,.159),.173,0,s)
+        p.box(steel,(s*.234,.212,-.196),(.128,.122,.165),.012,1,.02)
+        p.pin(iron,(s*.234,.284,-.196),1,.054,.056,10)
+        p.pin(dark,(s*.234,.316,-.196),1,.038,.014,8)
+        # Torn shell tabs around the waist.
+        for j in range(3):
+            x = s*(.05+j*.068)
+            p.loft(ivory,[[(x-.032,y,-.353),(x+.032,y,-.353),
+                           (x+s*.015,y+.022,-.397-.023*((j+s)%3))]
+                          for y in (.196,.221)])
+    socket(p,(0,0,.362),.14,2,1)
+    socket(p,(0,0,-.398),.2,2,-1)
+    for i in range(4):
+        x = (i-1.5)*.032
+        pipe(p,(iron,dark,steel,dark)[i],[(x,0,-.41),(x,-.015,-.52),
+             (x*1.3,.015,-.592),(x*2+.052,.048,-.624+i*.012)],.011,6)
+
+
+def torso(p):
+    # Buckled plate with a dished centre and bright paired skid marks.
+    p.loft(plate,[section((0,0,0),1,outline(1.10,.97,.04)),
+                  [(z,h,x) for (x,z),h in zip(outline(1.10,.97,.04),
+                                             (.021,.043,.038,.022,.027,.021,.032,.018))],
+                  [(z,h,x) for (x,z),h in zip(outline(.86,.77,.13),
+                                             (.031,.021,.036,.032,.055,.024,.046,.027))],
+                  section((0,.012,0),1,outline(.52,.49,.09))])
+    for s in SIGNS:
+        for t in SIGNS:
+            p.pin(iron,(s*.442,.022,t*.49),1,.019,.048,6)
+        for j in range(2):
+            p.span(silver,(s*(.31+j*.023),.032,-.504),
+                   (s*(.28+j*.024),.023,-.26+j*.056),outline(.008,.024))
+    p.transform = pose(tilt=-38,yaw=4)
+    start = len(p.verts)
+    chest(p)
+    lift = .012-min(v.y for v in p.verts[start:])
+    for v in p.verts[start:]:
+        v.y += lift
+        v.z += .026
+    p.transform = pose()
+    # Crushed rear pan under the high shoulder, braced against the dent.
+    p.loft(iron,[section((0,h,z),1,outline(length,width,.051))
+                 for h,z,length,width in [(.012,.189,.246,.443),(.089,.223,.322,.518),
+                                          (.278,.206,.328,.499),(.392,.171,.317,.385)]])
+    for s in SIGNS:
+        p.box(steel,(s*.228,.15,.222),(.057,.174,.202),.012,0,.032)
+        p.pin(dark,(s*.249,.155,.223),0,.066,.025,12)
+        p.pin(silver,(s*.265,.155,.223),0,.022,.014,6)
+    for x,z in [(-.385,-.37),(.342,-.42),(-.41,-.29),(.39,.31),(.347,.34)]:
+        bolt(p,x,z,.013)
+
+
+def head(p):
+    p.transform = pose(tilt=27,yaw=5)
+    p.box(ivory,ZERO,(.298,.164,.176),.018,2,.034)
+    p.box(dark,(0,0,-.087),(.26,.122,.017),.004,2,.024)
+    # Offset to the viewer’s right when seen looking south down the stair.
+    p.turn(iron,(-.062,0,0),2,[(-.116,.049),(-.11,.056),(-.092,.056)],20)
+    p.pin(silver,(-.062,0,-.116),2,.045,.003,20)
+    p.turn(eye,(-.062,0,0),2,[(-.126,.021),(-.124,.033),(-.119,.041),(-.115,.041)],24)
+    p.pin(iron,(0,-.095,0),1,.068,.04)
+    p.pin(dark,(0,-.118,0),1,.045,.02)
+    # The crushed neck yoke forms a second point of support behind the chin.
+    p.box(steel,(.005,-.081,.065),(.167,.033,.086),.008,1,.014)
+    p.box(iron,(0,-.116,-.018),(.136,.058,.065),.005,0,.008)
+    for s in SIGNS:
+        p.box(iron,(s*.152,-.033,0),(.032,.05,.047),.004)
+    pipe(p,yellow,[(-.154,-.027,0),(-.154,.087,0),(-.147,.11,0),(-.131,.126,0),
+                   (-.106,.132,0),(.106,.132,0),(.131,.126,0),(.147,.11,0),
+                   (.154,.087,0),(.154,-.027,0)],.014,10)
+
+
+def chassis(p):
+    # Tipped on its side with the four tyres behind the broken turntable.
+    p.box(iron,(0,0,.081),(.59,.47,.146),.025,2,.071)
+    p.box(ivory,ZERO,(.686,.517,.16),.031,2,.081)
+    p.turn(iron,ZERO,2,[(-.148,.16),(-.109,.185),(-.078,.185)],20)
+    socket(p,(0,0,-.151),.151,2,-1)
+    for s in SIGNS:
+        # The low pair of bent grab rails touch down beside the tyre treads.
+        pipe(p,yellow,[(s*.194,-.224,-.06),(s*.194,-.301,-.069),
+             (s*.186,-.312,-.091),(s*.17,-.312,-.12),(s*.157,-.255,-.134),
+             (s*.157,-.225,-.072)],.013)
+        pipe(p,yellow,[(s*.198,-.137,-.07),(s*.198,-.137,-.129),
+             (s*.198,-.123,-.147),(s*.198,-.102,-.15),(s*.198,.104,-.15),
+             (s*.198,.131,-.139),(s*.198,.14,-.074)],.014)
+        for t in SIGNS:
+            x,y = s*.297,t*.193
+            p.box(steel,(x,y,.045),(.163,.153,.193),.017,2,.025)
+            p.box(steel,(x+s*.069,y,.146),(.054,.124,.20),.01,0,.027)
+            wheel = (x,y,.236)
+            p.turn(rubber,wheel,0,[(-.064,.103),(-.045,.123),(.045,.123),(.064,.103)],16)
+            p.pin(trim,wheel,0,.069,.148,14)
+            p.pin(iron,wheel,0,.047,.17,12)
+            for i in range(12):
+                p.transform = pose(wheel,i*30)
+                p.box(rubber,(0,.123,0),(.088,.018,.031))
+            p.transform = pose()
+
+
+def gripper(p,short):
+    # One arm has snapped at the elbow, the other still has its shoulder.
+    x = -.065 if short else -.272
+    z = .043 if short else .07
+    elbow = (.034,.084,-.076)
+    wrist = (.174,.06,.012)
+    for a,b in [((x,.085,z),elbow),(elbow,wrist)]:
+        p.span(steel,a,b,outline(.098,.104,.015))
+        p.span(ivory,Vector(a)+Vector((0,.034,0)),Vector(b)+Vector((0,.034,0)),
+               outline(.091,.071,.013))
+    socket(p,(x,.108,z),.079,1,1)
+    for at,r in [((x,.071,z),.08),(elbow,.067),(wrist,.06)]:
+        p.pin(iron,at,1,r,.116,14)
+        p.pin(iron,(at[0],.013,at[2]),1,r*.8,.042,12)
+        if at[0]!=x:
+            p.pin(trim,at,1,r*.77,.128,14)
+            p.pin(dark,at,1,r*.54,.136,12)
+    for s in SIGNS:
+        a,b = (.168,.06,.012+s*.022),(.212,.057,.012+s*.106)
+        c = (.32,.057,b[2])
+        p.span(iron,a,b,outline(.052,.06,.008))
+        p.span(dark,b,c,outline(.06,.053,.009))
+        p.box(iron,(.311,.057,.012+s*.079),(.04,.059,.061),.004)
+        p.pin(trim,b,1,.024,.077,10)
+
+
+def welder(p):
+    p.transform = pose(yaw=-20)
+    p.box(steel,(-.095,0,0),(.116,.092,.083),.008,0,.016)
+    p.pin(dark,(-.024,0,0),0,.042,.053,10)
+    p.pin(iron,(-.156,0,0),0,.039,.018,10)
+    p.pin(dark,(-.169,0,0),0,.025,.022,8)
+    p.pin(yellow,(.012,0,0),0,.038,.032,12)
+    p.pin(iron,(.034,0,0),0,.031,.02,10)
+    pipe(p,silver,[(.039,0,0),(.088,0,0),(.106,-.003,.008),(.142,-.026,.069)],.017,10)
+    pipe(p,dark,[(.142,-.026,.069),(.146,-.028,.075)],.011,8)
+
+
+def driver(p):
+    p.transform = pose(yaw=32)
+    p.box(steel,(0,0,.127),(.133,.150,.196),.014,2,.029)
+    p.pin(iron,(0,0,.025),2,.068,.048,12)
+    p.pin(dark,ZERO,2,.046,.166,16)
+    p.turn(silver,ZERO,2,[(-.24,.066),(-.227,.074),(-.12,.074),(-.071,.054)],16)
+    p.pin(iron,(0,0,-.113),2,.075,.009,16)
+    p.turn(iron,ZERO,2,[(-.244,.062),(-.239,.062),(-.239,.042),(-.244,.042)],6,True)
+    p.pin(dark,(0,0,-.241),2,.043,.003,6)
+
+
+def bolt(p,x,z,y=0):
+    # Loose hex-head bolts lying on their sides.
+    p.pin(iron,(x,y+.017,z),2,.009,.046,8)
+    p.pin(silver,(x,y+.017,z+.028),2,.01963,.014,6)
+
+
+def panel(p,index):
+    # Unequal torn outlines with folded flanges and stripped mounting holes.
+    p.transform = pose(yaw=(6,-32,23)[index])
+    poly = [(-.14,-.08),(-.068,-.136),(-.03,-.111),(.003,-.147),
+            (.045,-.101),(.135,-.122),(.174,.084),(.124,.133),(-.14,.133)]
+    if index==1:
+        poly[1:5] = [(-.114,-.014),(-.013,-.069),(.011,-.143),(.078,-.086)]
+    if index==2:
+        poly[6:8] = [(.206,-.036),(.134,.044),(.112,.16)]
+    w,d = [(.27,.8),(1.11,1.13),(1.13,1.28)][index]
+    p.loft(ivory,[section((0,h,0),1,[(z*w,x*d) for z,x in poly]) for h in (0,.028)])
+    p.box(ivory,(.12*d,.044,.005),(.041*d,.052,.23*w),.006,1,.008)
+    p.pin(iron,(.12*d,.071,.071*w),1,.012,.004,8)
+    if index:
+        bolt(p,-.168*d,.101*w)
+        bolt(p,-.145*d,.17*w)
+
+
+def wreck():
+    pieces = []
+    for name,(x,z,u,v,height) in WRECK_BOXES.items():
+        p = Part()
+        if name.startswith("Panel"):
+            panel(p,ord(name[-1])-ord("A"))
+        elif name.startswith("Arm"):
+            gripper(p,name=="Arm A")
+        else:
+            {"Torso":torso,"Base":chassis,"Head":head,"Tool A":welder,"Tool B":driver}[name](p)
+        size = [round(n,4) for n in (u-x,height,v-z)]
+        center = [round(n,4) for n in ((u+x)/2,height/2,(v+z)/2)]
+        # Keep the shape rigid, centre the footprint and settle the lowest point.
+        lo = Vector(tuple(map(min,zip(*p.verts))))
+        hi = Vector(tuple(map(max,zip(*p.verts))))
+        scale = min((a-.002)/b for a,b in zip(size,hi-lo))
+        offset = Vector((center[0],0,center[2]))
+        origin = Vector(((lo.x+hi.x)/2,lo.y,(lo.z+hi.z)/2))
+        p.verts = [offset+(pt-origin)*scale for pt in p.verts]
+        p.emit(name,center)
+        pieces.append(dict(node=name,boxes=[dict(center=center,size=size,yaw_degrees=0)]))
+    (ASSETS/"orientation-wreck.json").write_text(json.dumps(dict(pieces=pieces),indent=2)+"\n")
+
+
 cog_sources()
 groups = {}
-for build in (annex,door,lock,props,balcony):
+for build in (annex,door,lock,props,balcony,wreck):
     group = bpy.data.collections.new(build.__name__)
     scene.collection.children.link(group)
     build()

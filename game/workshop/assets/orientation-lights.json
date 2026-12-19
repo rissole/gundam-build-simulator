@@ -75,37 +75,17 @@
       "group": "balcony"
     },
     {
-      "id": "table",
-      "type": "spot",
-      "position": [
-        -13.44,
-        7.84,
-        5.2
-      ],
-      "direction": [
-        0.423,
-        -0.906,
-        0
-      ],
-      "spot_angle": 42,
-      "color": "#ffe9cf",
-      "energy": 0.7,
-      "range": 4.2,
-      "shadow": false,
-      "group": "balcony"
-    },
-    {
       "id": "upper",
       "type": "spot",
       "position": [
         -13.44,
         6.7,
-        8.12
+        6.82
       ],
       "direction": [
-        0.588,
-        -0.809,
-        0
+        0.58,
+        -0.799,
+        -0.16
       ],
       "spot_angle": 52,
       "color": "#e3eeff",
@@ -120,7 +100,7 @@
       "position": [
         -13.44,
         5.33,
-        11.08
+        9.78
       ],
       "direction": [
         0.588,
@@ -140,7 +120,7 @@
       "position": [
         -13.44,
         3.93,
-        14.38
+        13.08
       ],
       "direction": [
         0.588,
@@ -160,7 +140,7 @@
       "position": [
         -12.75,
         2.19,
-        11.08
+        9.78
       ],
       "direction": [
         0,
