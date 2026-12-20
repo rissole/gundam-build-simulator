@@ -66,6 +66,9 @@ var receiver_support = ""
 # travels to it from its current beam pose. Undo can request one route back.
 var travel_from: Variant = null
 var reacquire = ""
+## with_route_memo(): the shared next route while a scope is open.
+var _route_memo: Variant = null
+var _route_memo_depth := 0
 ## Set when the crane lowers a load onto a rig or connection. The magnetic
 ## connectors then release themselves as soon as detaching is allowed: at once on
 ## a rig, or after the retaining hardware on a connection.
@@ -556,6 +559,7 @@ func _auto_release() -> void:
 		game.hud.refresh()
 
 func request(action: String) -> String:
+	_route_memo = null
 	if action.begins_with("ride:"):return ride.request(action.trim_prefix("ride:"))
 	var error = action_error(action)
 	if not error.is_empty():return error
@@ -814,10 +818,7 @@ func _beam_pose() -> Transform3D:
 func physics(delta: float) -> void:
 	console.physics()
 	if game.paused:return
-	if ride != null:
-		ride.tick_next = next_route() if _empty() and station == "park" else null
-		ride.physics(delta)
-		ride.tick_next = null
+	if ride != null:with_route_memo(func():ride.physics(delta))
 	if moving:
 		motion_obstruction = {}
 		var next = minf(1,progress+delta/5.0)
@@ -1076,21 +1077,39 @@ func next_hint() -> String:
 	var next: String = next_route()
 	return "" if next.is_empty() or next == reacquire else _ready_error(next)
 
-## The route an empty crane serves: a requested reacquire; the load it went to
-## collect, while that still waits and can go; otherwise the first route in
-## crane.order whose load waits at its source and can be collected now. A blocked
-## load never holds up a ready one, so the hip may go before or after the first
-## leg (user decision). When none can go, the first waiting route is named so
-## the console can say why.
+## The route an empty crane serves: a requested reacquire; the load it is
+## collecting (travelling to it or over it), while that still waits and can go;
+## otherwise the first step of crane.order that still has a waiting load. A step
+## is a route or a group of routes that may go in any order (the hip before or
+## after the first leg, user decision): the first ready one, else the first
+## waiting one, so the console can say why it waits.
 func next_route() -> String:
+	if _route_memo_depth>0 and _route_memo != null:return _route_memo
+	var result: String = _choose_route()
+	if _route_memo_depth>0:_route_memo = result
+	return result
+
+func _choose_route() -> String:
 	if reacquire in tasks:return reacquire
-	if station != "park" and tasks.has(task) and _waiting(task) and _ready_error(task).is_empty():return task
-	var blocked := ""
-	for key in Layout.layout().crane.get("order",tasks.keys()):
-		if not _waiting(key):continue
-		if _ready_error(key).is_empty():return key
-		if blocked.is_empty():blocked = key
-	return blocked
+	if (station != "park" or str(motion).begins_with("go:")) and tasks.has(task) and _waiting(task) and _ready_error(task).is_empty():return task
+	for step in Layout.layout().crane.get("order",tasks.keys()):
+		var waiting: Array = (step if step is Array else [step]).filter(func(key):return _waiting(key))
+		if waiting.is_empty():continue
+		for key in waiting:
+			if _ready_error(key).is_empty():return key
+		return waiting[0]
+	return ""
+
+## Callers that ask for the next route several times without changing anything
+## (a console refresh, a ride tick) share one answer; choosing checks every
+## waiting load's receiver. Scoped, not per frame: stage automation and other
+## machines change readiness between calls within one frame.
+func with_route_memo(work: Callable) -> Variant:
+	_route_memo_depth += 1
+	var result: Variant = work.call()
+	_route_memo_depth -= 1
+	if _route_memo_depth == 0:_route_memo = null
+	return result
 
 ## An undo reacquires its load where it is installed; other pickups are at the source.
 func _pickup_role(key: String) -> String:
@@ -1101,6 +1120,7 @@ func _load_title(key: String) -> String:
 	return game.runtime.definition(id).get("title",tasks[key].title) if game.model.assemblies.has(id) else tasks[key].title
 
 func _select_route(key: String) -> void:
+	_route_memo = null
 	task = key;config = layout.crane_contract(task)
 	_configure_task(config);_configure_rig_bar();load_body = _stock_body(uid)
 
@@ -1118,10 +1138,15 @@ func _empty() -> bool:
 func _waiting(key: String) -> bool:
 	return _record(game.model,tasks[key].load_uid).location == "support:"+tasks[key].source_support
 
-## Why a route cannot start now: its receiver, the connection's prerequisites,
-## then its source equipment (the arm cassette must be at the station).
+## Why a route cannot start now: a receiver's start rule, its receiver, the
+## connection's prerequisites, then its source equipment (the arm cassette must be at the station).
 func _ready_error(key: String) -> String:
 	var spec: Dictionary = tasks[key]
+	# A receiver may hold back starting a delivery without refusing one under way.
+	var receiver: Node = game.equipment.get_equipment(spec.get("receiver_equipment",""))
+	if receiver != null and receiver.has_method("start_error"):
+		var held: String = receiver.start_error(spec.load_uid)
+		if not held.is_empty():return held
 	var error: String = _receiver_error(spec)
 	if error.is_empty():error = _slot_gate_error(spec)
 	if error.is_empty() and spec.get("receiver_support","").is_empty() and not spec.has("guided_receiver") and not spec.slot.is_empty():
@@ -1149,6 +1174,7 @@ func placement_error(owner: String, sid: String) -> String:
 	return ""
 
 func apply(data: Dictionary) -> void:
+	_route_memo = null
 	motion_obstruction = {}
 	if data.task != task:_select_route(data.task)
 	station = data.station;raised = data.raised;motion = data.motion;progress = float(data.progress);moving = data.moving;blocked_reason = data.blocked_reason;endpoints = data.endpoints.duplicate(true)

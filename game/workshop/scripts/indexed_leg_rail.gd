@@ -264,15 +264,15 @@ func action_effect(action: String) -> Dictionary:
 	return effect
 
 ## Peer queries. Each accepts a capture()-shaped snapshot, defaulting to live state.
+## These read the live fields unless given a snapshot: the crane asks them
+## several times a tick when choosing its next load.
 func on_table(state: Dictionary = {}) -> bool:
-	var s: Dictionary=capture() if state.is_empty() else state
-	return absf(float(s.travel_z)-float(spec.home_z))<=EPS and float(s.tilt_deg)<=EPS and float(s.rise_m)<=EPS
+	if state.is_empty():return absf(travel_z-float(spec.home_z))<=EPS and tilt_deg<=EPS and rise_m<=EPS
+	return absf(float(state.travel_z)-float(spec.home_z))<=EPS and float(state.tilt_deg)<=EPS and float(state.rise_m)<=EPS
 func at_station(state: Dictionary = {}) -> bool:
-	var s: Dictionary=capture() if state.is_empty() else state
-	return on_table(s) and absf(float(s.index_x)-float(spec.station_x))<=EPS
+	return on_table(state) and absf((index_x if state.is_empty() else float(state.index_x))-float(spec.station_x))<=EPS
 func parked(state: Dictionary = {}) -> bool:
-	var s: Dictionary=capture() if state.is_empty() else state
-	return on_table(s) and absf(float(s.index_x)-_parking_x())<=EPS
+	return on_table(state) and absf((index_x if state.is_empty() else float(state.index_x))-_parking_x())<=EPS
 func at_home() -> bool:
 	return not moving and at_station() and release==0 and roll_deg==0 and roll_height_m==0
 func can_construct() -> bool:

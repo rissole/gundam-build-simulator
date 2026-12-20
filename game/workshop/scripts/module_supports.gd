@@ -157,9 +157,12 @@ func legs_secured() -> bool:
 		if not game.model.milestone("pelvis",leg+"_secured") or controls==null or not controls.group_ready(leg+"_neutral"):return false
 	return true
 
+## Starting a chest trip waits for both legs; a chest already lifted, or being
+## returned, is not held up (the crane asks this only before a pickup).
+func start_error(assembly: String) -> String:
+	return LEGS_FIRST if assembly=="chest" and not legs_secured() else ""
+
 func receiving_error(assembly: String="pelvis", destination: String="pelvis_gantry") -> String:
-	# A chest already on the hip is not refused, so its undo and lift-off still work.
-	if assembly=="chest" and game.model.assemblies.chest.parent!="pelvis" and not legs_secured():return LEGS_FIRST
 	if destination=="bulky_fixture":
 		if template!=assembly or moving or height!=0:return "Fit matching inserts on the lowered, stopped empty heavy module rig."
 		var occupant=game.model.support_occupant("bulky_fixture")

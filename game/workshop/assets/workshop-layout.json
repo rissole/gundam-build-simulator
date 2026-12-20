@@ -15,11 +15,13 @@
   "crane": {
     "task": "shin",
     "order": [
-      "pelvis",
-      "foot",
-      "shin",
-      "fork",
-      "spar",
+      [
+        "pelvis",
+        "foot",
+        "shin",
+        "fork",
+        "spar"
+      ],
       "right_foot",
       "right_shin",
       "right_fork",

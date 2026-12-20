@@ -12,6 +12,8 @@ func run() -> void:
 	Save.delete(PATH)
 	var game = await boot_workshop("",8,{"save_path":PATH})
 	expect(game.save.enabled() and not FileAccess.file_exists(PATH) and not game.save.unsaved(),"an opted-in fresh workshop writes nothing and has no unsaved changes")
+	var fresh_crane = game.equipment.get_equipment("service_crane")
+	expect(fresh_crane.task == fresh_crane.next_route() and fresh_crane.next_route() == "foot","a fresh start hangs the rig of the first load that can go (hip pins out: the foot): "+str(fresh_crane.task))
 	expect(game.automation.suspend_at_station("pad_1","prep4").is_empty() and game.automation.fill("pad_1",2) == 2,"pad_1 sits at a station with two fitted sleeves")
 	await frames(2,false)
 	expect(not FileAccess.file_exists(PATH) and game.save.unsaved(),"setting a component does not save; it is an unsaved change")

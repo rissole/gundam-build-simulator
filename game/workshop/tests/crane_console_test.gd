@@ -13,6 +13,7 @@ class Crane extends Node3D:
 	func menu_options() -> Array[Dictionary]:return options
 	func action_error(_action: String) -> String:return blocked
 	func request_console(action: String) -> String:return action_error(action)
+	func with_route_memo(work: Callable) -> Variant:return work.call()
 	func next_hint() -> String:return ""
 
 func _initialize() -> void:call_deferred("run")

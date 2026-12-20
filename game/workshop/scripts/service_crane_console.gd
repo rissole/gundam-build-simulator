@@ -112,6 +112,9 @@ func _command(action: String) -> void:
 
 func refresh() -> void:
 	if not is_instance_valid(status):return
+	crane.with_route_memo(_refresh_panel)
+
+func _refresh_panel() -> void:
 	status.text = crane.status_text()
 	load_label.text = crane.load_text()
 	var options: Array[Dictionary] = crane.menu_options()

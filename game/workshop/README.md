@@ -41,7 +41,8 @@ The FA-513 motor starts on the right workbench. Pick it up with E, then click th
 
 Every crane trip is ridden (user decision, 2026-12-19). The crane console only
 offers **Call platform**, which brings the hook's platform down beside the console
-for the next load in the layout's `crane.order`. Step on and press E on the red
+for the next load in the layout's `crane.order` (the hip and the first leg's
+trips are one group: whichever can go first). Step on and press E on the red
 **Operate** cap. **W/A/S/D** move the hook where you look, **Space / C** raise and
 lower, and **E/Q** leave. Lowering over the load snaps the magnets on. Holding Space
 lifts it; the arms are upended over their rig first. Holding C over the receiver

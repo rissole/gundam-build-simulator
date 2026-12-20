@@ -193,9 +193,13 @@ current single-load assumptions:
 - Each elevator and shelf gets its own equipment/support identities.
 - Crane tasks describe payload, source support, receiver, required lifting ends,
   route phases and retention milestone. They are hidden routes. The player never
-  picks one: the console's pickup serves the first route in `crane.order` whose
-  load waits at its source. A new section adds its route to `crane.order` and its
-  supports to `crane.places`, never a console entry.
+  picks one: the console's pickup serves the first step of `crane.order` that
+  still has a load waiting at its source. A step is a route or a group of routes
+  that may go in any order; within a group the first ready load is served, else
+  the first waiting one, which names why it waits. Only the hip and the first
+  leg's trips are grouped (user decision: the hip goes before or after the first
+  leg). A new section adds its route to `crane.order` and its supports to
+  `crane.places`, never a console entry.
 - Support loose structural parts and prepared assemblies through the same crane
   controller. Use each task's required two- or four-end configuration rather than
   assuming every task has exactly two ends.
