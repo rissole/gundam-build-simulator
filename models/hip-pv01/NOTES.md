@@ -1,0 +1,57 @@
+# PV-01 · Hip model handoff
+
+Hip coordinates use robot X right, Y forward and Z up in metres. PV-200 uses cartridge-local metres.
+[pv200.blend](pv200.blend) is the source. [Cylinder GLB](output/hip-pv01-cylinder.glb) · [Round 3](output/pv200/round-3/) · [Fit](output/pv200/fit.json) · [Export](output/pv200/export.json)
+
+## PV-200 cylinder
+
+Registry space — PV-200 cartridge-local metres: base-eye centre at origin, rod axis −Z, pin axis ±Y (Blender), exported Y-up.
+PV-201 is the root at (0,0,0). Rod eye (0,0,−1.323). GLB positions use (x,z,−y). Vector extras stay in Blender coordinates.
+Collection `pv200` contains one of six interchangeable builds plus two gantry pins. PV-200 is the assembly tag only.
+All cartridge IDs end in __001. Pins __001 and __002 retain their game source IDs. No loose fasteners or separate keepers.
+Edited the saved meshes in place with turned shoulders, bevels, cut bores, socket details and weighted normals.
+Adapted the kit Cylinder, Rod joint and Hose detailing to these dimensions. Appended K.* finishes once, packed the surface and ran kit finish(mesh) for Detail UV0 and linear COLOR_0.
+Integral details can overlap within a manufacturing part. These are assembly meshes. Internal valve passages, threads, detents and keeper linkage are simplified.
+
+### Jig and inventory
+
+Jig up +X, front +Y, tailstock −Z. Reverse the listed withdrawal to install. HC-B repeats HC-A on the cleared three-place jig.
+[Triangle counts](output/pv200/triangles.csv) include both pin instances. Dimensions below are mm.
+
+| HC-A | Part / feature | Withdrawal | Triangles |
+|---|---|---|---:|
+| 01 | PV-201 Ø140 barrel, port pad and flange to headstock | +X | 11,000 |
+| 02 | PV-203 Ø70 chrome stem with sealed piston to tailstock rest | −Z | 5,184 |
+| 03 | PV-202 octagonal gland, wiper and guide | −Z | 4,344 |
+| 04 | PV-204 spherical rod eye and tongue pad | −Z | 14,156 |
+| 05 | PV-205 base eye and opposed parking lugs | +Z | 13,672 |
+| 06 | PV-209 split clocking collar with hose clips | spread jaws ±Y 125 each, then +Z | 7,004 |
+| 07 | PV-206 twin-port valve with integral captive screw heads | +X | 6,012 |
+| 08 | PV-207 external guide and sliding tongue | +Y | 6,912 |
+| 09 | Ganged wheel sets 1,323 | — | — |
+| 10 | PV-208 Ø20 lock through rail at station 884, parked travel 33 | +Y | 2,252 |
+| 11 | PV-402 rubber pair, steel elbows and clipped caps | +X | 7,024 |
+| 12 | Open ganged clamps, carry locked | — | — |
+| HL-06/10/14 | PV-P60220 Ø60 × 220 pin, entry tab and far dog | retract dog 17 along −X, pull +Y | 3,408 each |
+
+HC-A05 calls the lugs horizontal. They are vertical under the specified jig up. Provide relief above and below the headstock.
+HC-A06 needs a spreading collar to pass the lugs. The source has jaw vertex groups. A rigid axial slide alone is blocked.
+Barrel group PV-201/202/205/206/209 totals 42,032 triangles on pv200_body. Rod group PV-203/204 totals 19,340 on pv200_rod.
+Separate parts total 23,004. PV-207 children .collar and .rod follow body and rod. PV-208 moves on the body. PV-402 is flexible.
+Cartridge render_frame is hip_cylinder. Each pelvis pin has .pin and .keeper children sharing meshes across copies. Total 84,376 triangles, 18 nodes, 13 mesh resources.
+
+### Travel and docking
+
+Distance down −Z increases from zero. Closed budget 760 + 260 = 1,020, shortfall 0. The 105 guide occupies 809–914, including 47 beyond the barrel mouth at 867.
+At 1,020 / 1,323 / 1,680 the piston spans 119–147 / 422–450 / 779–807. End margins are 2 each. Rail engagement is 766.5 / 463.5 / 106.5.
+Sampled pulls and stroke found no remaining crossings. Seven seated contacts separated at 0.1. Lock fits at neutral and refuses ±1 and both endpoints.
+Carried XYZ size 238.1 × 160 × 1,483. [Station radii](output/pv200/radius-by-station.csv) bound ±25 around each station in metres. Peak R132.94 at PV-208.
+PV-205 lugs occupy |X| 72–110, centred on Y=Z=0. Stem 16 Y × 28 Z with 2.5 edge breaks, lip at 102–110 is 22 × 34 with 1.5 breaks. Allow 30 drop.
+Use [six transforms](output/pv200/fit.json) under frames or [placement.py](src/placement.py). Position = H + A + basis × local. Left mirrors A/B in X.
+For outer/front, inner/front and inner/rear use entry E = +Y, +Y, −Y respectively. Local Z = unit(A−B), X = unit(E × Z), Y = Z × X.
+One collar setting keeps the valve at +X, rail at −X and pull toward E. Turn the entire rear unit. Both R80 × 340 entry paths cleared at all six seats.
+A rigid basis cannot align both the inclined rod and robot-Y pins. Swivel the ball groups and pins to E by 14.85°, 24.62°, 9.18° before merging. The static GLB has no ball nodes.
+The rounded A–B lengths are 0.350 / 0.473 / 0.609 short of neutral. Keep 1,323 and use bore clearance. Local ±110 projects to robot X ±103.25 / 109.79 / 101.11 at lug centres along the tips. Shape hooks to the transformed solids.
+Ø160 eyes have 90-wide balls. A 94 gap with 50 cheeks passed the sampled 30° cone using R42 circular tips. R45 fouled. Verify actual clevis webs and the lower rest in context.
+HL-05–16 park, pin upper then lower, stow catch and connect. Run 11b must route the flexible elbows toward the exterior and verify service reach. Only the parked shape is supplied.
+R1 exposed the closed piston pose. R2 corrected neutral and collar clearance. R3 tightened crimps and pad. Seven final sheets use square pixels. Jig supports are schematic. Inner and rear projections overlap on the clocking sheet.

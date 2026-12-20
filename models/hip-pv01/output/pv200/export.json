@@ -1,0 +1,29 @@
+{
+  "instances": 12,
+  "nodes": 18,
+  "unique_meshes": 13,
+  "triangles": 84376,
+  "merge_groups": {
+    "barrel": 42032,
+    "rod": 19340,
+    "": 23004
+  },
+  "materials": [
+    "K.Frame",
+    "K.Gap",
+    "K.Steel",
+    "K.Ochre",
+    "K.Red",
+    "K.Bronze",
+    "K.Rubber",
+    "K.Chrome"
+  ],
+  "checks": [
+    "world_bounds",
+    "extras",
+    "normals",
+    "UV0",
+    "COLOR_0",
+    "triangle_counts"
+  ]
+}
