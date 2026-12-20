@@ -55,7 +55,7 @@ lists the gates that keep every new trip deadlock-free under fix 1.
 | M6 index lock | The lock goes in on the jig, and the cartridge travels locked. The release gate checks the locks. |
 | M7 runners | The dock runner mounts prepared cartridges. The jig runner places builds on jig supports. The delivery check no longer needs the cylinders. |
 | M8 cassette | Stood in the bore and coupled to an integral riser bulkhead before the yoke lands. Its upper tails couple after the cradle. |
-| M9 pacing | Re-estimated at 5 s per loose item. The 80 captive armour items use captive fastening. Pattern circles are tagged so either bolt mode works. Stack-limit restocks noted. |
+| M9 pacing | Re-estimated at 5 s per loose item. The 80 captive armour items use captive fastening. Loose bolts one at a time (user decision 2026-12-20). Stack-limit restocks noted. |
 | M10 stages | Separate `hip_armour` stage. Batch A moves just before `left_leg_dock` as `hip_cylinders_a`; batch B becomes `hip_cylinders_b`. The jig moves beside the gantry lift. |
 | M11 kit trays | A tray is an extra access point to the one pooled stock location. |
 | M12 saves | New save cases and a save-invalidation note. |
@@ -64,18 +64,18 @@ lists the gates that keep every new trip deadlock-free under fix 1.
 
 ## Summary
 
-| Stage | Station | Pages | New objects | Loose pickups | Crane | Per-object mode (min) | Pattern mode (min) |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `hip_frame` | rig floor and gallery, 2 socket stands, keel slide | 23 | 134 | 112 | 2 | 25 | 25 |
-| `hip_waist` | rig gallery and bridge | 21 | 204 | 180 | 3 | 31 | 23 |
-| `hip_armour` | rig gallery and bridge | 8 | 106 | 24 | 0 | 9 | 9 |
-| `pelvis` (delivery) | rig → gantry | 2 | 0 | 0 | 1 | 3 | 3 |
-| `hip_cylinders_a` | cylinder jig | 12 | 30 | 0 | 0 | 11 | 11 |
-| `left_leg_dock` | gantry | 21 | 36 | 22 | 0 | 13 | 13 |
-| `hip_cylinders_b` | cylinder jig | 12 | 30 | 0 | 0 | 11 | 11 |
-| `right_leg_dock` | gantry | 21 | 36 | 22 | 0 | 13 | 13 |
-| `hip_guards` | guard racks → gantry | 6 | 22 | 16 | 2 | 8 | 8 |
-| **Total** | | **126** | **598** | **376** | **8** | **≈ 125** | **≈ 117** |
+| Stage | Station | Pages | New objects | Loose pickups | Crane | Time (min) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `hip_frame` | rig floor and gallery, 2 socket stands, keel slide | 23 | 134 | 112 | 2 | 25 |
+| `hip_waist` | rig gallery and bridge | 21 | 204 | 180 | 3 | 31 |
+| `hip_armour` | rig gallery and bridge | 8 | 106 | 24 | 0 | 9 |
+| `pelvis` (delivery) | rig → gantry | 2 | 0 | 0 | 1 | 3 |
+| `hip_cylinders_a` | cylinder jig | 12 | 30 | 0 | 0 | 11 |
+| `left_leg_dock` | gantry | 21 | 36 | 22 | 0 | 13 |
+| `hip_cylinders_b` | cylinder jig | 12 | 30 | 0 | 0 | 11 |
+| `right_leg_dock` | gantry | 21 | 36 | 22 | 0 | 13 |
+| `hip_guards` | guard racks → gantry | 6 | 22 | 16 | 2 | 8 |
+| **Total** | | **126** | **598** | **376** | **8** | **≈ 125** |
 
 The stage chain is: … `actuator`, `hip_frame`, `hip_waist`, `hip_armour`,
 `pelvis`, `left_leg_build`, `hip_cylinders_a`, `left_leg_dock`, `right_leg_build`,
@@ -110,8 +110,7 @@ once the two fixes land; only `rise+` waits for the delivered hip.
   [design/legs/build-steps.csv](../legs/build-steps.csv). `-R` marks the right
   leg's mirrored twin of a left-leg step.
 - **merge_after:** `FRAME:GROUP` or `FRAME:separate` ([render frames](#render-frames)).
-- **Notes** are design notes, never manual text. `[pattern]` marks a bolt circle
-  a pattern drive would run.
+- **Notes** are design notes, never manual text.
 
 ## Subassembly tree
 
@@ -515,21 +514,14 @@ The estimate assumes the following times:
 | Control | 10 s |
 | Page | 15 s |
 
-| Mode | Whole hip | Before the first leg docks |
-| --- | --- | --- |
-| Per-object (today's behaviour) | ≈ 125 min | ≈ 79 min |
-| Pattern drive | ≈ 117 min | ≈ 71 min |
+**Whole hip ≈ 125 min; ≈ 79 min before the first leg docks.**
 
-**Which bolt mode** is the cross-cutting user decision for the foot, legs and hip
-(with the leg design's open question 1). Either works with this CSV:
+**Bolts one at a time.** User decision 2026-12-20: one at a time for now; revisit
+after timing the first playable slice. Every loose bolt and washer is one pickup
+and one placement, across foot, legs and hip; no pattern drive or set run-down.
+The longest circles are HW-01 (12 bolts), HW-03 (24) and HW-11 (24).
 
-- **Per-object:** every bolt and washer is one placement.
-- **Pattern drive:** seat the first two pairs by hand, then hold to run the rest
-  of a `[pattern]` circle. Every object is still consumed and shown.
-
-The tagged circles are HW-01 (12 bolts), HW-03 (24) and HW-11 (24).
-
-**Already applied in both modes:**
+**Pacing aids already applied:**
 
 - **Captive armour.** The 40 S-24090 screws and their washers use captive
   fastening: one click per pair, no pickups. This extends the staged receiver's
@@ -566,8 +558,12 @@ Add these to the spatial study before building.
 
 These don't change the step CSV.
 
-- **PV-540 window** over the yaw lock. **PV-552-L/-R windows** over the couplings;
-  -R's also clears the lean pin.
+- **PV-540 window** over the yaw lock (X±0.15, Z10.44..10.67). **PV-552-L/-R
+  windows** over the couplings (Y±0.28, Z10.80..11.22); -R's also clears the lean
+  pin ([spec](pelvis-and-waist.md#waist-bands)).
+- **Moving band lean relief.** PV-550/551 lower edge Z10.86; PV-552-L/-R lower
+  edge rises from Z10.75 (|Y| ≤ 0.18) to Z10.86 at the ends. Without it the band
+  hits the fixed band at 3.7° lean ([spec](pelvis-and-waist.md#waist-bands)).
 - **PV-505 mount.** Standoffs from the keel front and the pedestal, not "into the
   pedestal front". Restate this in the spec.
 - **PV-502 open hooks** on integral front-top lugs of PV-110-L/-R. PV-500 gets
@@ -781,14 +777,16 @@ Rendered review only if the user asks.
 
 **For the user:**
 
-1. **Bolt mode** (cross-cutting with the foot and leg designs): per-object, or a
-   pattern drive for long circles? This design works either way. *Recommend
-   measuring HW-03 (24 bolts) in the first playable slice.*
-2. **Band windows.** Small visible service openings in PV-540 and PV-552-L/-R.
-   *Recommend yes.* They need no new parts and keep decision 4 (hip finished
-   before the chest). The alternative is fitting the moving side panels in the
-   chest stage.
-3. **Six new stage picker entries.** *Recommend as listed.*
+1. **Six new stage picker entries.** *Recommend as listed.*
+
+**Decided by the user (2026-12-20):**
+
+- **Bolt mode: one at a time.** User decision 2026-12-20: one at a time for now;
+  revisit after timing the first playable slice. Time HW-03 (24 bolts) in the
+  first playable slice.
+- **Band windows: yes.** Framed openings in PV-540 and PV-552-L/-R, no new parts;
+  positions and sizes in the [spec](pelvis-and-waist.md#waist-bands). The moving
+  band is fitted complete on the rig (decision 4).
 
 **Settled in this revision** (the reviewer agrees, or the coordinator ruled):
 

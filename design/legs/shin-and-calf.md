@@ -38,6 +38,35 @@ foot interface remain. The older sections are retained pending coordinated revis
   38.76 mm sampled clearance and a 6.495 mm continuous vertex/edge bound.
   This is not a complete swept-facet solid check or tool-access approval.
 
+## Lowest band and ankle guards — 2026-12-20
+
+The 2026-12-20 calf tapers to about 1.50 m toward the ankle
+([proportions](../proportions.md#legs-and-feet)). Carried flat down to the armour
+start at Z1.650, a 1.50 m band would overhang the guard tops (Z1.600, walls at
+|X| 0.710..0.730, 0.05 m below) and touch them at 3.7° of ankle roll; at full
+roll ±10° with pitch ±20° it would sink 0.145 m into them. The turnaround already
+draws the fix: the calf's lower corners are chamfered, and its bottom edge sits
+between the guards. **Calf armour model runs follow these dimensions** (leg-local
+metres, left leg; mirror X):
+
+| Station | Calf outer half-width (absolute X) |
+| --- | --- |
+| Z1.650 (armour bottom edge) | ≤ 0.40 (bottom 0.80 wide) |
+| Z1.650 → Z2.050 | straight chamfer, ≤ 0.40 + 0.875 × (Z − 1.650) |
+| Z2.050 and above | 0.75 (the 1.50 m width), widening above as the proportions allow |
+
+- The chamfer is about 41° from vertical on both sides (LG-410-L outer and
+  LG-415-L inner shells) along the whole band depth. Front and rear faces are
+  free: the guards are lateral walls, open at both ends.
+- Clearance to the guard walls and their crown (stations in the
+  [model notes](../../models/leg-lg01/MODELING_NOTES.md#foot)): 0.079 m at roll
+  ±10° alone, 0.161 m at pitch ±20° alone, and **0.037 m** at the worst combined
+  pose (roll 10° with pitch 20°, on the chamfer near Z1.81). Sampled on a 0.25° roll ×
+  0.5° pitch grid over the full ±10°/±20° box, band depth tested from 1.0 to 1.8 m
+  (the result does not change). This matches the 2026-11-01 model's 38.76 mm.
+- Anything outside the outline (vents, bolt heads, edge lips) counts against it.
+  A narrower or taller chamfer is fine; a wider bottom edge is not.
+
 ## Confirmed design
 
 ### Shin and calf structure

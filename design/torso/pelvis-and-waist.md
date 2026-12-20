@@ -67,9 +67,50 @@ A full sweep with real solids remains required (item 2 of the review list below)
 Two gunmetal bands enclose the waist mechanism under the chest's abdomen
 segments. The fixed band PV-540/541/542-L/-R is 2.20 W × 1.60 D, Z10.40..10.70,
 on the pedestal and baseplate. The moving band PV-550/551/552-L/-R is on the
-cradle, Z10.75..11.25, and follows yaw and lean. The 0.05 m break between them is
-the articulation gap; no plate bridges it. Whether the moving band belongs to the
-hip or is the chest's lowest abdomen segment is an open question.
+cradle, Z10.75..11.25, and follows yaw and lean. Both bands have the same
+2.20 × 1.60 plan outline. The 0.05 m break between them is the articulation gap;
+no plate bridges it. The hip owns the moving band (decision 4 below).
+
+**Lean relief (2026-12-20).** With a flat lower edge, the moving band's front and
+rear panels dip `0.80 sin θ` about the lean axis (Z10.90): the gap closes at 3.7°
+of lean and the band ends sink 0.087 m into the fixed band at 10°. No plan offset
+avoids this, because ±25° yaw makes the two outlines cross anywhere; lowering the
+fixed band's ends fails for the same reason. So the moving band's lower edge
+follows the lean:
+
+- **Side panels PV-552-L/-R:** lower edge flat at Z10.75 for |Y| ≤ 0.18, then a
+  straight rise to Z10.86 at |Y| = 0.80 (about 10°). In side view this is a long
+  chamfer on both lower corners of the upper band.
+- **Front and rear panels PV-550/551:** lower edge Z10.86, so these panels are
+  Z10.86..11.25.
+- The fixed band PV-540–542 is unchanged (Z10.40..10.70, flat top).
+
+At neutral the visible gap is 0.05 m over the middle of each side, opening to
+0.16 m at the front and rear. Clearance to the fixed band (and to the pinion,
+top Z10.68) is at least 0.021 m everywhere at ±10° lean, at ±25° yaw and at both
+together; at zero lean it stays 0.05 m at any yaw. These figures sweep both 0.06 m
+shells (yaw 0.5°, lean 0.25° steps).
+
+**Access windows (user decision 2026-12-20).** Three framed openings, cut into the
+panels (no new parts), each with a 0.03 m bevelled frame recessed into the panel
+(nothing stands proud of the band face) and no cover.
+They let the hip be finished on the rig before the chest arrives:
+
+| Window | Panel | Opening | Serves |
+| --- | --- | --- | --- |
+| Yaw lock | PV-540, front face Y+0.80 | X±0.15, Z10.44..10.67 (0.30 × 0.23) | PV-303 at `(0,+.70,10.57)`: reach the handle from the bridge and let the vertical pin travel. Pin and handle stay below Z10.70 engaged and withdrawn, so the leaning front panel (lowest Z10.72) clears them |
+| Coupling and lean pin, right | PV-552-R, side face X+1.10 | Y±0.28, Z10.80..11.22 (0.56 × 0.42) | Coupling set PV-404 at `(+.80,0,11.15)`, its 0.18 m outward withdrawal and the hand; lean index pin PV-313 on the lean axis `(+.92,0,10.90)` |
+| Coupling, left | PV-552-L, side face X−1.10 | Same outline, mirrored | Coupling set PV-404 at `(−.80,0,11.15)`. Same size as -R so the sides match |
+
+The side windows move with the cradle, as do the couplings. The lean pin sits on
+the lean axis, so the window turns about it during lean: the sill stays 0.10 m
+from the pin axis, which leaves 0.02 m around a pin head up to Ø0.16. The
+coupling axis is 0.07 m below the window head, so the R0.10 hand envelope is
+0.03 m short at the top; the walked check decides whether the head rail becomes
+an open notch. Rails of at least 0.03 m stay above and below every window (the
+side panels' lower edge is Z10.75..10.77 across the window, inside the flat part
+of the lean relief), and the captive screws sit at the panel ends, clear of the
+openings. The windows remove material only, so the lean clearances above stand.
 
 ### Parts breakdown
 
@@ -152,6 +193,12 @@ Chosen on the [hip decisions page](https://claude.ai/artifact/Gort9X8PN1uHenTvsx
    pair, about 60 parts in all).
 4. **The hip owns the upper waist band** PV-550–552: it is built on the rig with
    the rest of the waist, so the hip looks finished on the gantry before the chest.
+5. **Band access windows** in PV-540 and PV-552-L/-R over the yaw lock, the chest
+   couplings and the lean pin (see [Waist bands](#waist-bands)). Features of the
+   panels, no new parts. The moving side panels are not deferred to the chest stage.
+6. **Bolts one at a time.** User decision 2026-12-20: one at a time for now;
+   revisit after timing the first playable slice. Every loose bolt and washer is
+   picked up and placed individually; no set run-down or pattern drive.
 
 **Hip before or after the first leg (corrected 2026-12-20).** Today's game does
 not allow either order. The crane offers only the first waiting load in
@@ -582,8 +629,8 @@ X±.40/Y±.30 service bay. At lean10°, a lower front corner has
 Z=`10.90+.32cos10°−.75sin10°=11.085`, still .495 above the rotary top.
 The cradle's upper swept Z is about11.48 and conservative rear Y≥−1.12 after
 yaw/lean. Waist fixed outer armor remains 2.20 W ×1.60 D and ends below Z10.70;
-overlapping moving armor carries the rest. Keep fixed upper hip assembly armor at
-Z≤10.40. Do not bridge either articulation with a rigid vent or armor plate.
+the moving band above it is relieved for lean (see Waist bands, 2026-12-20). Keep
+fixed upper hip assembly armor at Z≤10.40. Do not bridge either articulation with a rigid vent or armor plate.
 
 The chest's rear spreader feet additionally occupy
 X±(.72..1.32),Y−1.10..−.44,Z11.30..11.38, rigid to the chest. Their lowest

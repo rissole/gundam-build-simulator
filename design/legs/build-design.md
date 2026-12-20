@@ -84,8 +84,8 @@ CSV must drop its "Shin flange" rows (foot author).
    - Each distinct rig part has its own placement.
    - Batch pages build both units of a pair together.
 
-   This grouping works whichever fastener rule the user picks
-   ([Q1](#open-questions)).
+   Every bolt and washer is still placed one at a time ([Q1](#open-questions),
+   closed).
 
 ## Subassembly tree
 
@@ -306,8 +306,8 @@ The rhythm alternates scales: a heavy lift, a bolt pattern, a small connection.
 Bench batches fall between rig chapters, and each roll opens a new face.
 
 Fasteners dominate: 484 of 615 objects, about 240 bolt-and-washer pairs per leg.
-Under the current one-placement-per-object rule, that is about 25 minutes of
-hardware per leg plus stores walks. Q1 is the lever.
+Placed one at a time (Q1, closed), that is about 25 minutes of hardware per leg
+plus stores walks.
 
 ## Workshop changes this implies (requirements for the rig resizing)
 
@@ -363,13 +363,10 @@ hardware per leg plus stores walks. Q1 is the lever.
 
 **For the user:**
 
-1. **Fastener pacing (one decision across foot, leg and hip).** The options are
-   foot Q4a (hold E to run down an identical set after the first), foot Q4b (a
-   bolt carries its washer from the second set on), or a pattern drive. The leg
-   design works under any of them, or none: every pattern is already one step
-   with its own counted hardware, and identities stay per object. Under the
-   current rule a leg's hardware takes about 25 minutes; set run-down would cut
-   that to roughly a third.
+1. **Fastener pacing — closed.** User decision 2026-12-20: one at a time for now;
+   revisit after timing the first playable slice. Every bolt and washer is picked
+   up and placed individually (no set run-down, no bolt carrying its washer, no
+   pattern drive), across foot, leg and hip. About 25 minutes of hardware per leg.
 2. **Rig jib hoist.** It is a new handling mode: 10 lifts per leg instead of 10
    more ridden trips. *Recommend yes.*
 

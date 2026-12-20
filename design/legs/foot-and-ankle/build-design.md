@@ -105,7 +105,7 @@ says to preserve it.
 Left foot (root: FA-100-A, rear frame body)
 ├─ Rear frame [fixed body]            rails, crossmembers, FA-103-L cradle, 6 nut plates
 │   ├─ Rear fittings                  pitch stops, pitch pin stacks, axle stack, clevises A/E, forefoot stops,
-│   │                                 box screws, base pins of the pitch and forefoot drives
+│   │                                 box mounting screws, base pins of the pitch and forefoot drives
 │   ├─ Junction box ◆ (bench)         FA-600..604, lid closed on the bench
 │   ├─ Rear sole                      FA-300, 4 pads, 16 sleeves
 │   └─ Shells                         FA-402 heel, FA-401-L upper, FA-403-L/404-L guards
@@ -275,7 +275,7 @@ group. No group crosses a joint.
 | adapter | roll | Adapter, roll bushings, clevis D; roll rod pin |
 | forefoot-frame | forefoot | Rails, beam, toe crossmember, 4 nut plates, keepers, 8 M36, bushings, clevis F; forefoot rod pin |
 | pitch-, roll-, forefoot-actuator | 2 bodies each | Base body (barrel side) and rod body (rod, nut, rod eye); eye bearings stay with their housings |
-| junction-box | fixed | Box, board, sockets, gasket, lid, 12 screws |
+| junction-box | fixed | Box, board, sockets, gasket, lid; 8 M12 screws and washers (4 board, 4 lid). The 4 box mounting screws are in rear-fittings |
 | rear-sole / forefoot-sole | fixed / forefoot | Carrier, pads, sleeves, bolts |
 | one per shell (5) | fixed; the toe cap is forefoot | Shell + 4 captive screws (S-12050), washers, collars |
 | *unmerged* | — | Four harnesses (they flex across the joints). Their 12 clips stay cell-batched |
@@ -288,19 +288,17 @@ internals from rendering.
 
 - **737 placements in the foot design, 508 of them bolts and washers.** About 300
   are bench work (273 in the actuators) and 437 are rig work.
-- **Default, today's mechanic:** every bolt and every washer is its own
-  placement. A manual step groups a joint's identical set into one page; that
-  groups pages, it doesn't pre-join parts. The game has no set run-down today.
+- **Every bolt and every washer is its own placement** (Q4, closed). A manual
+  step groups a joint's identical set into one page; that groups pages, it
+  doesn't pre-join parts. No set run-down, no bolt carrying its washer.
 - Rough time at the default: ~700 pocket placements at ~5 s, ~45 two-hand
   fetches at ~25 s, one crane ride and 19 rig motions come to **about 75–85 min**
-  plus about 25 m walks between the benches and the rig. If both pacing options in
-  Q4 are adopted: **about 55–65 min**. These are estimates only; the playtest needs
-  a per-stage timer.
+  plus about 25 m walks between the benches and the rig. This is the estimate;
+  the playtest needs a per-stage timer.
 - **Interludes** break up the three identical drive builds: pitch after the core,
   roll after the hinge, forefoot after the wiring.
 - **The opening is hardware-heavy:** 10 nut plates with 20 keepers and washers
-  under bare rails. If Q4a is adopted, the S1 keeper sets are where run-down is
-  taught.
+  under bare rails.
 
 ## Transfer to the leg rig
 
@@ -377,15 +375,12 @@ its own lugs, so the armoured foot needs no crane contacts.
 
 ## Open questions
 
-**For the user** (Q4 is a shared mechanic; the leg and hip designs raise it too):
+**Closed:**
 
-- **Q4a. Set run-down.** Hold E to finish an identical bolt set after placing the
-  first one by hand. It is new; the game has none today. *Recommend yes:* it hides
-  nothing.
-- **Q4b. The bolt carries its washer from the second set of a joint onward.** One
-  placement, the washer still drawn separately and still its own identity. This is
-  a change to the grouping rule. *Recommend yes, prototyped on the foot first.* This
-  design works either way; the default is individual placement.
+- **Q4a/Q4b. Fastener pacing.** User decision 2026-12-20: one at a time for now;
+  revisit after timing the first playable slice. Every bolt and washer is picked
+  up and placed individually: no hold-E set run-down, no bolt carrying its washer,
+  no pattern drive. Shared with the leg (Q1) and hip designs.
 
 **To confirm in playtest:**
 

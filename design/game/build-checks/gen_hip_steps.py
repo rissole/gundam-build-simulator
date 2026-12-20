@@ -4,8 +4,8 @@ Revision 2 applies the independent review (scratchpad/reviews/hip-build-review.m
 merge_after column: FRAME:GROUP (engine render frame = owning assembly; GROUP = the
 glTF merge_group tag, batched incrementally as members install) or FRAME:separate
 (moving or flexing member, never batched). Hardware suffix " (captive)" = fitted to
-its panel, fastened by a captive control, no pickup. "[pattern]" in notes marks
-bolt circles that a pattern drive would run (user decision pending).
+its panel, fastened by a captive control, no pickup. Loose bolts and washers are
+placed one at a time (user decision 2026-12-20; no pattern drive).
 """
 import csv, sys
 
@@ -82,11 +82,11 @@ s("HS-01", st, "heavy_part_rack", "hip_yaw", "place", "PV-310×1", "", "staged",
 s("HS-02", st, "heavy_part_rack", "hip_lean", "place", "PV-320×1", "", "staged", "", "", "hip_lean:cradle",
   "No manual page. Root of hip_lean: the cradle rests on the heavy-part rack.")
 s("HW-01", st, RIG_G, "pelvis", "bolt", "PV-103×1", "PV-H24080×12;W-24×12", "torque_wrench", "above", "HF-03;HF-04;HF-23", "pelvis:waist-base",
-  "Baseplate on the pedestal (two-hand). Closes the pedestal box and the brace ends. [pattern]")
+  "Baseplate on the pedestal (two-hand). Closes the pedestal box and the brace ends.")
 s("HW-02", st, "crane", "pelvis", "crane", "PV-300×1", "", "crane", "above", "HW-01", "pelvis:separate",
   "Ridden trip heavy-part rack→rig; spigot locates, seat holds. One object spanning the yaw joint: separate (the model gives it base-ring and upper-ring nodes for later).")
 s("HW-03", st, RIG_G, "pelvis", "bolt", "", "PV-H24080×24;W-24×24", "torque_wrench", "above", "HW-02", "pelvis:waist-base",
-  "Base-ring circle, from both side galleries and the bridge. 24 > the 20-item pocket stack: restock from the kit tray mid-circle. [pattern]")
+  "Base-ring circle, from both side galleries and the bridge. 24 > the 20-item pocket stack: restock from the kit tray mid-circle.")
 s("HW-04", st, RIG_G, "pelvis", "bolt", "PV-301×1", "PV-H24080×4;W-24×4", "torque_wrench", "outboard (+X)", "HW-03", "pelvis:waist-base",
   "Yaw pinion with brake at X+.73..+1.05.")
 s("HW-05", st, RIG_G, "pelvis", "bolt", "PV-302×2", "PV-H24080×4;W-24×4", "torque_wrench", "above", "HW-03", "pelvis:waist-base",
@@ -102,7 +102,7 @@ s("HW-09", st, RIG_G, "pelvis", "connect", "", "", "captive", "above", "HW-08;HF
 s("HW-10", st, "crane", "pelvis", "crane", "PV-310×1 (prepared)", "", "crane", "above", "HS-01;HW-07;HW-09", "",
   "Ridden trip rack→rig. hip_yaw (root PV-310, staged on the heavy-part rack) mounts in pelvis slot `yaw` on the upper ring; dowels locate, seat holds. Its central opening clears the cassette (X±.40/Y±.30).")
 s("HW-11", st, RIG_G, "hip_yaw", "bolt", "", "PV-H24080×24;W-24×24", "torque_wrench", "above", "HW-10", "hip_yaw:yoke",
-  "Upper-ring-to-yoke circle; restock mid-circle. [pattern]")
+  "Upper-ring-to-yoke circle; restock mid-circle.")
 s("HW-12", st, RIG_G, "hip_yaw", "place", "PV-311×2", "", "hands", "outboard", "HW-10", "hip_yaw:yoke",
   "Trunnion bearings into both yoke bores at X±.78, Z10.90.")
 s("HW-13", st, RIG_G, "hip_yaw", "bolt", "PV-314×2", "H-12040×4;W-12×4", "torque_wrench", "front/rear", "HW-10", "hip_yaw:yoke",
