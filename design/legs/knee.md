@@ -44,7 +44,7 @@ its transport bound and Z6.300 flange reference are not the model's final geomet
 | Kneecap | Compact, faceted shield, wider at the top and tapering downward |
 | Kneecap mounting | Separate bracket attached to the upper shin, with clearance behind the shield for the joint |
 | Side details | Visible circular bearing caps recessed inside angular guards |
-| Knee actuators | A pair of partially exposed hydraulic cylinders at the rear sides of the knee |
+| Knee actuators | A pair of partially exposed hydraulic cylinders at the rear sides of the knee. *Proposed 2026-12-20 for the look demo:* both sit at the rear, inboard between the fork cheeks (X ±0.21), because the approved side guards wrap the outer rear of the bearing; settled by the knee-cylinder model run |
 | Upper actuator mounts | Tucked under the thigh armor |
 
 Leave the central rear knee open. Position the calf thruster enclosure below the knee's movement space. Exact clearances, actuator geometry, and joint travel remain to be defined.
