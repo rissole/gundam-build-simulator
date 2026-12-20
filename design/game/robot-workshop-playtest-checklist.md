@@ -81,15 +81,19 @@ the hip delivery and the current left-leg build). Not played.
 - [ ] FA-605-L stays the left leg's part in the game for now: E04 fits only its five clips. Should the harness move into the foot as the design says?
 - [ ] Reach for the 1.8–2.0 m work (pitch bushings, adapter flange, upper guard bolts) without a deck.
 - [ ] Pacing: 101 steps and about 740 parts one at a time. Time a full foot; is it too long before the first leg?
-- [ ] Foot Bay kit racks (large shelf pairs and compact 12-drawer cabinets, small hand parts in drawers too) read as one kit and are close enough to the jig.
+- [ ] Foot Bay kit racks (large shelf pairs and compact 12-drawer cabinets, small hand parts in drawers too) now stand in two aisles just east of the jig panel (every bin within 10 m), with Workbenches 3–4 (stands E–H) closing their south end for the roll and forefoot drives and the junction box. Do they read as one kit, and is the walk short enough? The pitch actuator still starts on Workbench 2 in the hall.
 - [ ] Jig controls (REAR CLAMPS, TOE CLAMP, ROLL, PROP, TOE FWD/BACK, SOLE UP/DOWN) are findable; refusals name one reason.
-- [ ] The roll waits while you stand in its sweep and resumes when you step out; the sweep guard checks the player only, not loose parts.
-- [ ] The parked sole support sinks 1.15 m into a rig-base pit to clear the rolling foot (coarse 0.5 m envelope); does a pit read right?
+- [ ] Roll, prop, toe carriage and sole support sweep their real moving shapes: a person, loose part, build or structure in the way pauses the move ("Step out of the travel area." and similar) and it resumes once clear.
+- [ ] The parked sole support sinks 1.15 m into a lined 1.8 m pit under a slotted dark floor plate with a yellow lip (the floor plate stays walkable; the support passes through its slot). Does that read right?
+- [ ] After the hand-over the empty jig's beams fold down into the base over about 2 s.
+- [ ] Prop PREP / RETRACTED and carriage STOW pages ghost the prop pad or carriage at its stop and turn green there (the sole support's rise has no ghost yet).
+- [ ] The prop takes the ring only at PREP and the carriage takes the forefoot only upright at BUILD ("Raise the core prop to PREP.").
 - [ ] The adapter's clevis D bolts on at the pin line (K11), not on the bench: with it the adapter exceeds the 0.55 m stand sphere.
 - [ ] The ring and forefoot cannot be lifted off the rig once seated (no undo past the prop seat and carriage join).
+- [ ] Releasing a jog between stops now saves and reloads there (prop, carriage, roll, sole support).
 - [ ] Design deviations to accept or revisit: roll head at the toe end (travel is heel-first); roll stops and ring clevises go on after the ring is seated; S11 uses the carrier's Next/Back (B5 RAISE/TRAVEL/TURN jogs deferred); the foot-complete merge is not implemented; FA-524/529 lettering kept on the pitch parts.
 - [ ] Leg-holder redesign (Revision 2) not implemented: the sole support poses all derive from one function, ready for a sole pallet and a lower T04 seat.
-- [ ] FPS: stock roughly doubled (about 1,120 identities). Headless frame time after the hip stage rose from about 5.1 to 7.5 ms, mostly per-frame O(items) scans (lift-shelf controls via `held_item`/`support_occupants`, targeting, placement guidance). Fitting one part no longer costs ~29 ms (storage refresh now counts in one pass). Check the web build near the foot rig; an item index in the model is the likely fix.
+- [ ] FPS: the model now keeps an item location index and the manual caches its tracked step. Headless per-frame `_process` at the hip stage is about 1.0 ms against 2.9 ms on main (targeting 0.65 vs 1.77, controls 0.26 vs 1.15); `crane_ride_test` 26 s vs 30 s. Check the web build near the foot rig.
 
 ## Equipment resized for the look-demo parts — 2026-12-20
 
