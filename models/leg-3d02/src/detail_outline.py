@@ -9,7 +9,7 @@ import outline_check
 
 outline_check.WORK = root / "work"
 round_number = int(sys.argv[1])
-assert 1 <= round_number <= 4
+assert 1 <= round_number <= 7
 out = root / "output/detail" / f"round-{round_number}"
 out = out / "outlines"
 out.mkdir(parents=True, exist_ok=False)

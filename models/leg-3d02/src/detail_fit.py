@@ -315,6 +315,63 @@ for pid, plate in plates.items():
     }
     print(pid, len(group), "clear", flush=True)
 
+# Measure the actual exposed return on horizontal scan lines, independent
+# of lighting. Report the axis-projected width including the sloping crown.
+cages = {}
+for pid, plate in plates.items():
+    cage = bpy.data.meshes[plate["quad_cage"]]
+    assert cage.use_fake_user and all(len(f.vertices) == 4 for f in cage.polygons)
+    warp = max(
+        abs((cage.vertices[i].co - f.center).dot(f.normal))
+        for f in cage.polygons
+        for i in f.vertices
+    )
+    cages[pid] = {"quads": len(cage.polygons), "max_plane_error_mm": round(1000 * warp, 4)}
+    assert warp < 0.0005, (pid, warp)
+report["plate_cages"] = cages
+report["front_joints"] = {}
+front = surfaces[plates["LG-200"]]
+for pid, sign in [("LG-210-L", -1), ("LG-215-L", 1)]:
+    cheek = surfaces[plates[pid]]
+    mesh = plates[pid].evaluated_get(graph).data
+    mesh.calc_loop_triangles()
+    gap = {
+        i for i, t in enumerate(mesh.loop_triangles)
+        if mesh.materials[t.material_index].name == "K.Gap"
+    }
+    widths = []
+    missed = []
+    # First vertex of each four-point cheek station lies 11 mm aft of centre.
+    rail = bpy.data.meshes[plates[pid]["quad_cage"]].vertices
+    direction = (-sign, 0, 0)
+    for z in range(5760, 8510, 10):
+        for i in range(0, len(rail) - 4, 4):
+            a, b = rail[i].co, rail[i + 4].co
+            if a.z <= z / 1000 < b.z:
+                point = a.lerp(b, (z / 1000 - a.z) / (b.z - a.z))
+                centre = round(1000 * point.y) + 11
+                break
+        else:
+            raise ValueError(z)
+        hits = 0
+        for y in range(centre - 20, centre + 21):
+            origin = (2 * sign, y / 1000, z / 1000)
+            x = cheek.tree.ray_cast(origin, direction, 2)
+            w = front.tree.ray_cast(origin, direction, 2)
+            if x[0] is None and w[0] is None:
+                missed.append((z, y))
+            if x[2] in gap and (w[0] is None or x[3] < w[3]):
+                hits += 1
+        widths.append(hits)
+    report["front_joints"][pid] = {
+        "rows": len(widths),
+        "daylight_samples": len(missed),
+        "min_median_max_mm": np.percentile(widths, [0, 50, 100]).tolist(),
+    }
+    assert not missed, (pid, missed[:3])
+    assert 20 <= np.median(widths) <= 30, (pid, np.median(widths))
+    print(pid, report["front_joints"][pid], flush=True)
+
 # Count first-hit finish on the exported inventory alone on a 10 mm grid.
 points, polys, materials = [], [], []
 for obj in inventory:

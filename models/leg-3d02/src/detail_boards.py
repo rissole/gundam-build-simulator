@@ -1,6 +1,7 @@
 """Pair fresh Cycles captures with both sheets as drawn, matching vertical scale."""
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -23,7 +24,8 @@ def label(im, x, y, s, sz, colour=navy, bold=False, anchor="lm"):
 
 
 def capture(name):
-    image = Image.open(root / "work/detail" / f"{name}.png").convert("RGBA")
+    folder = root / os.environ.get("CAPTURE_DIR", "work/detail")
+    image = Image.open(folder / f"{name}.png").convert("RGBA")
     canvas = Image.new("RGB", image.size, "#F4F6F7")
     canvas.paste(image, mask=image.getchannel("A"))
     return canvas
@@ -129,4 +131,5 @@ for i, (shot, label_text) in enumerate(
 page.save(out / "mounts.jpg", quality=95, subsampling=0)
 capture("hero").save(out / "hero.png")
 
-capture("service").save(out / "service.png")
+for name in ("service", "outer", "grip"):
+    capture(name).save(out / (name + ".png"))

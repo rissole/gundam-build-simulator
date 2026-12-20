@@ -2,7 +2,57 @@
 
 Look demo 0c, stage 2 · 2026-12-20 · Blender 5.2.3 LTS, background only
 
-## Stage 2 · Removable thigh armour
+## Stage 2 fix · Independent review 1 · Rounds 5–6
+
+[Editable scene](leg-3d02.blend) · [Thigh GLB](output/leg-3d02-thigh-armour.glb) · [Comparison board](output/detail/round-6/comparison.jpg) · [Exploded plates](output/detail/round-6/exploded.png) · [Hero](output/detail/round-6/hero.png) · [Mounts](output/detail/round-6/mounts.jpg) · [Checksums](output/detail/SHA256SUMS)
+
+Round 6 is the current model. The [independent review](output/detail/review-r1.md) covers round 4. The stage 2 record below this section describes that earlier model. The removal order and inventory assignments are unchanged.
+
+### Changes against the [armour sheet](../../design/legs/images/lg01-armor-v3.jpg)
+
+| Before and after | Change |
+| --- | --- |
+| [1 · Ochre](output/detail/round-6/fix-1-ochre.jpg) | Restored ivory shoulders, crowns and tips. LG-210-L carries a small raised corner pad and the grip. LG-220-L carries the only lower wedge, clear of the tip well. Ochre in the thigh export projects to 1.23% outer, 0.02% inner, 0.36% front, 0.85% rear and 1.02% front three-quarter on a 10 mm grid. The whole-robot target applies across all components. |
+| [2 · Plate surfaces](output/detail/round-6/fix-2-faces.jpg) | Rebuilt the five face layouts as planar quad strips with distinct ridges, nominal 60–120 mm main chamfers and small edge breaks. The LG-200 shield has a clipped border rising to both shoulder breaks. The upper planes climb to the shared crest at each side joint. Kept both gunmetal inserts, the warning, latch and kit wear. Flat broad faces and weighted normals on the edge detail control the highlights. |
+| [3 · Joints](output/detail/round-6/fix-3-joints.jpg) | Extended the dark returns from hem to crown behind the LG-200 splits. Side rays at 1 mm intervals across each joint, every 10 mm in height from 5.76 to 8.50 m, found no daylight. The visible dark strip measures 23 mm median on both sides, 21–23 mm outer and 18–23 mm inner including the turns. |
+| [4 · Rear covers](output/detail/round-6/fix-4-covers.jpg) | Opened the channel diagonally below Z6.61 m. Both covers have clipped tips and upper corners, a 22 mm step above the paired slots and backing on the cheeks. Kept the central guard exposed. |
+| [5 · Rail](output/detail/round-6/fix-5-rail.jpg) | Replaced the marker with the [kit grip](output/detail/round-6/grip.png) on two feet in a recessed tray. Used half-size sections and extended the straight span to put the shoes 496 mm apart. The centre ray measures about 93 mm behind the grip. Shifted the [service field](output/detail/round-6/service.png) 27 mm forward to seat the tray on the flat. Retained four hexes, flush latch, stencil and unit number. |
+| [6 · Inner cheek](output/detail/round-6/fix-6-inner.jpg) | Moved the long insert 237 mm aft towards the return. Removed the second unit number and red block. Retained both pairs of mounting screws and both keys. |
+| [7 · Bolt groups](output/detail/round-6/fix-7-wells.jpg) | Checked the five outlines separately. Added small shoulder and low wing wells to LG-200, staggering the existing lower ties along the slope. Both cheeks gain a rear crown well and a leading toe well. Each rear cover gains a well near the upper channel corner and one at the foot. These 12 fixed kit M24 wells and the rail hardware belong to the plates. The deeper captive mounting pairs still clear the drives. |
+
+The scene retains the traces, folded meshes and five new unlinked control meshes, named by the plates’ `quad_cage` properties. The [fit audit](src/detail_fit.py) measured at most 0.002 mm deviation from the face planes on 184 control quads. Cutouts, lips, returns and kit fittings are in the finished meshes. Chamfer widths vary at mitres and clipped ends. The nominal 32 mm wall and separate overlapping manufacturing details remain modelling conventions.
+
+### Fit and delivery
+
+[Fit report](output/detail/fit.json) · [Triangles by instance](output/detail/triangles.csv) · [LG-01 outlines](output/detail/round-6/outlines/leg/summary.jpg) and [report](output/detail/round-6/outlines/leg/report.json) · [Turnaround outlines](output/detail/round-6/outlines/robot/summary.jpg) and [report](output/detail/round-6/outlines/robot/report.json)
+
+- The five plates span 2.1486 × 1.9994 m. The width at Z6.00 m is 1.5591 m. Two mirrored thighs leave 202.15 mm between them.
+- Spare beyond the finite R80 hip corridors is 81.78 / 108.72 / 39.49 mm for LG-240 / 242 / 244. LG-340 clears by 107.49 mm outer and 27.33 mm inner. The inherited conflicts inside the frame remain outside this repair.
+- The audit checked closed edges, winding, 44 washer pairs, 98 detected bearing contacts, 59 mm screw release, 92 withdrawal samples per plate through 1.2 m and swept bounds against the hip corridors. No sampled crossings. Two hatch washers (W-24__014 and W-24__016) missed the exact-contact test by 0.00012 mm at their seats, within mesh coordinate precision. This covers the neutral pose and the removal order below. Joint travel and two-leg servicing remain open.
+- The [export audit](src/detail_export.py) read back all 99 identities and checked kit materials, normals, UV0 and COLOR_0. Shell and hardware total 102,084 triangles, brackets and hardware 20,072, combined 122,156. The five plates in number order use 26,518 / 25,340 / 11,350 / 11,168 / 11,132 triangles.
+
+| Z5.90–9.30 m, 108 meshes | Round 4 IoU | Round 6 IoU | Round 6 worst p95, mm |
+| --- | ---: | ---: | ---: |
+| LG-01 front | .886831 | .882346 | 347.38 |
+| LG-01 side | .878972 | .874430 | 297.09 |
+| LG-01 back | .881245 | .877046 | 322.70 |
+| Turnaround front | .804132 | .805768 | 687.66 |
+| Turnaround side | .735166 | .732491 | 627.28 |
+| Turnaround back | .791432 | .795139 | 714.21 |
+
+LG-01 overlap fell 0.42–0.45 percentage points. All three views clear both [thigh thresholds](../reference/README.md). The largest differences still surround the exposed neck and missing neighbouring guards. The turnaround scores include these neighbours inside the scoring window.
+
+### Inspection record
+
+[Round 5](output/detail/round-5/comparison.jpg) showed the lower wedge crossing a well and the shield border fading into the wing. Round 6 separates the wedge from the well, steepens the shield border, limits cavity shading across broad ivory faces and moves the rail tray off the aft fold.
+
+I inspected the final comparison, exploded view, seven strips, both outline summaries, service and mount close-ups and the hero. The shield border is subtle under broad front light and clearer under the oblique hangar lighting. The dark return runs to the ends of both front joints. The aft edge of each cheek still separates visibly from the rear cover in side view, particularly at the drive cutaway. The [outer view](output/detail/round-6/outer.png) shows the different grip and rub pad profiles. The [socket](output/detail/round-6/socket.png), [release](output/detail/round-6/release.png) and [face](output/detail/round-6/face.png) studies show the two upper seats, projecting key, retracted heads and retained wear at 360 mm withdrawal. Fresh independent judgement and hangar approval are pending.
+
+The before/after strips use the unchanged round 4 boards and two matching views rendered from a copy of the original round 4 scene. Round 5 images are JPEGs up to 1600 px wide at quality 85. Round 6 uses full-size 16-sample Cycles renders. The [render rig](src/detail_render.py) and [boards](src/detail_boards.py) share the optional `CAPTURE_DIR`. [Strip layout](src/detail_strips.py) takes a new round number and the directory containing the round 4 outer and grip captures. The [outline check](src/detail_outline.py) writes a fresh numbered directory. The fit, export and checksum commands below apply to the current delivery.
+
+---
+
+## Stage 2 · Removable thigh armour · Round 4 history
 
 [Editable scene](leg-3d02.blend) · [Y-up GLB](output/leg-3d02-thigh-armour.glb) · [Comparison board](output/detail/round-4/comparison.jpg) · [Hangar view](output/detail/round-4/hero.png) · [Mounting study](output/detail/round-4/mounts.jpg) · [Fit report](output/detail/fit.json) · [Per-instance triangles](output/detail/triangles.csv) · [Hashes](output/detail/SHA256SUMS)
 

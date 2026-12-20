@@ -97,25 +97,25 @@
   "hip": {
     "LG-240": {
       "nearest": "LG-210-L__001",
-      "spare_mm": 50.91
+      "spare_mm": 81.78
     },
     "LG-242": {
       "nearest": "LG-200__001",
-      "spare_mm": 102.02
+      "spare_mm": 108.72
     },
     "LG-244": {
       "nearest": "LG-225-L__001",
-      "spare_mm": 23.8
+      "spare_mm": 39.49
     }
   },
   "knee": {
     "LG-340.knee-hydraulic-cylinder.02 Knee hydraulic cylinder": {
       "nearest": "LG-215-L__001",
-      "gap_mm": 15.89
+      "gap_mm": 27.33
     },
     "LG-340.knee-hydraulic-cylinder.01 Knee hydraulic cylinder": {
       "nearest": "LG-210-L__001",
-      "gap_mm": 93.76
+      "gap_mm": 107.49
     }
   },
   "paths": {
@@ -278,18 +278,60 @@
     }
   },
   "dimensions_m": [
-    2.1494548320770264,
-    2.0,
-    2.7976226806640625
+    2.148604154586792,
+    1.999367594718933,
+    2.781351089477539
   ],
-  "mirrored_gap_mm": 201.3,
-  "bearing_contacts": 100,
+  "mirrored_gap_mm": 202.15,
+  "bearing_contacts": 98,
   "matched_pairs": 44,
+  "plate_cages": {
+    "LG-200": {
+      "quads": 88,
+      "max_plane_error_mm": 0.002
+    },
+    "LG-220-L": {
+      "quads": 24,
+      "max_plane_error_mm": 0.0003
+    },
+    "LG-210-L": {
+      "quads": 24,
+      "max_plane_error_mm": 0.0014
+    },
+    "LG-225-L": {
+      "quads": 24,
+      "max_plane_error_mm": 0.0002
+    },
+    "LG-215-L": {
+      "quads": 24,
+      "max_plane_error_mm": 0.0008
+    }
+  },
+  "front_joints": {
+    "LG-210-L": {
+      "rows": 275,
+      "daylight_samples": 0,
+      "min_median_max_mm": [
+        21.0,
+        23.0,
+        23.0
+      ]
+    },
+    "LG-215-L": {
+      "rows": 275,
+      "daylight_samples": 0,
+      "min_median_max_mm": [
+        18.0,
+        23.0,
+        23.0
+      ]
+    }
+  },
   "projected_ochre_pct": {
-    "front": 5.56,
-    "back": 4.71,
-    "inner": 9.14,
-    "outer": 9.74,
-    "three_quarter": 7.9
+    "front": 0.36,
+    "back": 0.85,
+    "inner": 0.02,
+    "outer": 1.23,
+    "three_quarter": 1.02
   }
 }

@@ -56,11 +56,11 @@ def render(name):
     if (
         name
         not in os.environ.get(
-            "SHOTS", "front side back exploded hero socket release face service"
+            "SHOTS", "front side back exploded hero socket release face service outer grip"
         ).split()
     ):
         return
-    r.filepath = str(root / "work/detail" / f"{name}.png")
+    r.filepath = str(root / os.environ.get("CAPTURE_DIR", "work/detail") / f"{name}.png")
     bpy.ops.render.render(write_still=True)
 
 
@@ -145,6 +145,17 @@ for ob, _ in lights:
     ob.data.size /= 2
 light_rig(Matrix.Rotation(math.radians(122), 3, "Z"))
 render("service")
+# Check the leading joint and look across the recessed grip.
+for view, location, target, height in [
+    ("outer", (-6.5, 0, 7.13), (-1, 0, 7.13), 3.16),
+    ("grip", (-2.98, -3.02, 7.82), (-1.04, -0.605, 7.24), 1.05),
+]:
+    cam.data.ortho_scale = height
+    cam.location = location
+    cam.rotation_euler = (
+        (Vector(target) - Vector(location)).to_track_quat("-Z", "Y").to_euler()
+    )
+    render(view)
 cam.data.sensor_fit = "HORIZONTAL"
 
 # Hold the rear outer cover off its seats. Back out all four screws to the
