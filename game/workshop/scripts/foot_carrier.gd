@@ -3,6 +3,7 @@ extends CraneParticipant
 ## Foot ownership stays with the carrier until the receiving sole pads touch.
 signal changed
 const Layout = preload("res://scripts/hangar_layout.gd")
+const EquipmentMotion = preload("res://scripts/equipment_motion.gd")
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 const MANUAL_COMMANDS = ["advance:1","advance:2","advance:3","return:home","sole:handover"]
@@ -166,7 +167,7 @@ func action_error(action: String) -> String:
 
 ## SOLE UP/DOWN: one hold-E jog between parked (flush) and handover.
 func sole_error(action: String) -> String:
-	if path>.0001 or withdrawal!=0 or moving or not handoff.is_empty():return "Return the foot rig to dispatch first."
+	if path>.0001 or withdrawal!=0 or moving and sole_jog.is_empty() or not handoff.is_empty():return "Return the foot rig to dispatch first."
 	var jig=game.equipment.get_equipment("foot_jig")
 	if action=="sole+":
 		if park<=.0001:return "The sole support is at handover."
@@ -183,6 +184,8 @@ func _sole_hold(held: bool, _delta: float, action: String) -> void:set_jog(actio
 func set_jog(action: String) -> void:
 	if action==sole_jog:return
 	sole_jog=action;sole_done=false;blocked_reason=""
+	# The rising or sinking support is machine motion: others wait for it.
+	moving=not sole_jog.is_empty()
 func jog_settled() -> bool:return not sole_jog.is_empty() and sole_done and blocked_reason.is_empty()
 
 func _sole_tick(delta: float) -> void:
@@ -190,8 +193,12 @@ func _sole_tick(delta: float) -> void:
 	blocked_reason=sole_error(sole_jog)
 	if not blocked_reason.is_empty():_pose();return
 	var goal: float=0.0 if sole_jog=="sole+" else 1.0
-	park=move_toward(park,goal,delta*SOLE_SPEED/float(spec.get("park_drop",.45)))
-	if is_equal_approx(park,goal):park=goal;sole_done=true
+	var next: float=move_toward(park,goal,delta*SOLE_SPEED/float(spec.get("park_drop",.45)))
+	# Obstructions pause the support; it resumes once they are cleared.
+	blocked_reason=motion_error(path,path,-1,next,true)
+	if not blocked_reason.is_empty():_pose();return
+	park=next
+	if is_equal_approx(park,goal):park=goal;sole_done=true;moving=false
 	_pose();changed.emit()
 
 func request(action: String) -> String:
@@ -297,22 +304,27 @@ func physics(delta: float) -> void:
 			handoff = "withdraw";moving = true
 	_pose();changed.emit()
 
-func motion_geometry(value: float, pullback: float = -1) -> Array[Dictionary]:
-	var frame = pose_at(value)*Transform3D(Basis.IDENTITY,Vector3(0,-(withdrawal if pullback < 0 else pullback)*.45,0))
+## The rig's swept solids, posed exactly as _pose() poses them.
+func motion_geometry(value: float, pullback: float = -1, park_value: float = -1) -> Array[Dictionary]:
+	var parked: float = park if park_value < 0 else park_value
+	var sink: float = parked*float(spec.get("park_drop",.45))
+	var frame = pose_at(value)*Transform3D(Basis.IDENTITY,-load_offset(spec)+Vector3(0,-(withdrawal if pullback < 0 else pullback)*.45-sink,0))
 	var bearing = frame*AssemblyRuntime.vec(spec.bearing)
 	var result: Array[Dictionary] = []
 	for piece in moving_pieces:
 		var pose: Transform3D = frame*Transform3D(Basis.IDENTITY,piece.visual.position)
 		var size: Vector3 = piece.size
-		if piece.id == "FootCarrierBogie":pose = Transform3D(Basis.IDENTITY,Vector3(bearing.x,.152,bearing.z))
+		if piece.id == "FootCarrierBogie":pose = Transform3D(Basis.IDENTITY,Vector3(bearing.x,.152-sink,bearing.z))
 		elif piece.id == "FootCarrierMast":
-			pose = Transform3D(Basis.IDENTITY,Vector3(bearing.x,(maxf(.30,bearing.y)+.28)/2,bearing.z));size.y = maxf(.02,bearing.y-.28)
+			pose = Transform3D(Basis.IDENTITY,Vector3(bearing.x,(maxf(.30-sink,bearing.y)+.28-sink)/2,bearing.z));size.y = maxf(.02,bearing.y-.28+sink)
 		var shape = BoxShape3D.new();shape.size = size
 		result.append({"id":piece.id,"shape":shape,"world":pose,"visual":piece.visual})
 	return result
 
-func motion_error(from: float, to: float, pullback: float = -1) -> String:
+func motion_error(from: float, to: float, pullback: float = -1, park_to: float = -1, plain: bool = false) -> String:
 	var solids: Array[Dictionary] = [];var ignored: Array[RID] = hardware.duplicate()
+	# The support runs in its rig-base pit; the floor plate there is slotted for it.
+	ignored.append_array(pit_rids())
 	# Only the transferred foot and its receiving parent share intentional
 	# contact. Other prepared assemblies remain real route obstacles.
 	Sweep.collect_rids(game.runtime.node(assembly_id),ignored)
@@ -320,9 +332,23 @@ func motion_error(from: float, to: float, pullback: float = -1) -> String:
 	ignored.append_array(layout.hardware)
 	if carrying():Sweep.collect_shapes(game.runtime.node(assembly_id),game.runtime.node(assembly_id).global_transform.affine_inverse(),solids)
 	var rig = func(_pose: Transform3D, weight: float) -> Array:
-		return motion_geometry(lerpf(from,to,weight),withdrawal if pullback < 0 else lerpf(withdrawal,pullback,weight))
+		return motion_geometry(lerpf(from,to,weight),withdrawal if pullback < 0 else lerpf(withdrawal,pullback,weight),park if park_to < 0 else lerpf(park,park_to,weight))
 	var groups = [{"shapes":solids,"margin":.001,"error":"Clear the guided foot route ({collider})."},{"shapes_at":rig,"margin":.001,"error":"Clear the foot rig route ({collider})."}]
+	if plain:
+		# Machine-motion wording for who or what is in the way (EquipmentMotion).
+		for group in groups:group.erase("error")
+		return str(EquipmentMotion.sweep(self,groups,Sweep.steps(pose_at(from),pose_at(to),3,.025)+2,func(weight: float) -> Transform3D:return pose_at(lerpf(from,to,weight)),ignored).get("error",""))
 	return Sweep.sweep(get_world_3d().direct_space_state,groups,Sweep.steps(pose_at(from),pose_at(to),3,.025),func(weight: float) -> Transform3D:return pose_at(lerpf(from,to,weight)),PhysicsLayers.ALL,ignored,equipment_id).get("error","")
+
+## The floor and the pit's own solids: the support passes through the slotted floor plate.
+func pit_rids() -> Array[RID]:
+	var result: Array[RID] = []
+	var blockout = game.leg_layout.blockout if game.get("leg_layout") != null else null
+	if blockout == null:return result
+	for id in blockout.pieces:
+		var piece: Dictionary = blockout.pieces[id]
+		if piece.has("body") and (id == "floor" or str(id).begins_with("foot_sole_pit")):result.append(piece.body.get_rid())
+	return result
 
 func busy_reason(subject: String) -> String:
 	if subject=="rail" and carrying():return "Seat the foot on the leg rig first."
@@ -343,7 +369,7 @@ func capture() -> Dictionary:
 
 func validate(data: Variant, candidate: AssemblyModel = null, world: Dictionary = {}) -> Array[String]:
 	if not Codec.same_keys(data,capture().keys()) or not Codec.number(data.version) or data.version != 3:return ["Invalid foot carrier state."]
-	if not data.park in [0,0.0,1,1.0]:return ["Foot carrier sole support saved between stops."]
+	if not Codec.number(data.park,1) or data.park < 0:return ["Invalid foot carrier sole support."]
 	if not data.assembly is String or not spec.assignments.has(data.assembly) or data.receiver!=spec.assignments[data.assembly]:return ["Unknown prepared-foot handoff."]
 	if not data.moving is bool or not data.blocked_reason is String or data.handoff not in ["","withdraw","capture","extend"] or not Codec.number(data.withdrawal,1) or data.withdrawal < 0:return ["Invalid foot carrier flags."]
 	for key in ["path","goal"]:

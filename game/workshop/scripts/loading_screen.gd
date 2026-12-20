@@ -152,7 +152,9 @@ func _make_layer() -> void:
 	bar.draw.connect(func():
 		var reach := (WEDGE_FROM+(WEDGE_TO-WEDGE_FROM)*float(bar.get_meta("value",0.0)))*scale
 		var done := PackedVector2Array([Vector2(0,0),Vector2(reach,0),Vector2(reach,LOGO_SIZE.y*scale),Vector2(0,LOGO_SIZE.y*scale)])
-		for part in Geometry2D.intersect_polygons(wedge,done):bar.draw_colored_polygon(part,Color.WHITE))
+		for part in Geometry2D.intersect_polygons(wedge,done):
+			# A sliver at some progress values cannot be triangulated; skip it.
+			if not Geometry2D.triangulate_polygon(part).is_empty():bar.draw_colored_polygon(part,Color.WHITE))
 	logo.add_child(fill)
 	var quote = Label.new()
 	quote.text = QUOTE

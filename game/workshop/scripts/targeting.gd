@@ -340,6 +340,9 @@ func access(allowed: Array = [], check_approach: bool = true) -> String:
 	if game.target.type == "prep":
 		var station: Node3D = game.stations[game.target.get("station","prep")]
 		if not SolidHandling.fits_station(game.bodies[game.target.build],station):return "This assembly needs a larger work volume."
+		if game.has_method("station_error"):
+			var refusal: String = game.station_error(game.target.get("station","prep"),game.target.build)
+			if not refusal.is_empty():return refusal
 		for id in game.builds:
 			if id != game.target.build and game.model.assemblies[id].location == "station:"+game.target.get("station","prep"):return "This station is occupied. Move its assembly first."
 	if game.target.type in ["prep","mount"] and game.model.assemblies[game.target.build].location == "held" and check_approach:

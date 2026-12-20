@@ -21,6 +21,8 @@ const HOLDS = ["roll+","roll-","prop+","prop-","carriage+","carriage-"]
 const TAPS = ["clamps","toe"]
 const MANUAL_COMMANDS = ["carriage:load","clamps:close","toe:close","roll:90","roll:0","prop:prep","prop:load","prop:pin_line","prop:retract","carriage:joined","toe:open","carriage:stow","clamps:open"]
 const EPS = .0005
+const Sweep = preload("res://scripts/motion_sweep.gd")
+const EquipmentMotion = preload("res://scripts/equipment_motion.gd")
 const FOOT = "foot"
 const RING = "ring"
 const FOREFOOT = "forefoot"
@@ -50,6 +52,8 @@ var buttons: Array[Dictionary] = []
 var ghost: Node3D
 var placement_rules: Dictionary = {}
 var solids: Array[StaticBody3D] = []
+## 0 standing, 1 folded into the rig base once the empty jig has opened.
+var fold := 0.0
 
 func save_version() -> int:return SAVE_SHAPE
 
@@ -100,6 +104,7 @@ func _build() -> void:
 	carriage_station = Node3D.new();carriage_station.name = "FootCarriageStation";add_child(carriage_station)
 	for pair in [[prop_station,"foot_prop",RING],[carriage_station,"foot_carriage",FOREFOOT]]:
 		pair[0].set_meta("accepts_builds",[pair[2]])
+		pair[0].set_meta("station_error",station_error.bind(pair[1]))
 		pair[0].set_meta("work_volume",Vector3.ONE*3.0);pair[0].set_meta("work_radius",1.5)
 		game.stations[pair[1]] = pair[0]
 	_panel(dark)
@@ -143,6 +148,12 @@ func ring_pose(height: float = prop_y) -> Transform3D:
 ## The forefoot body on the carriage, `offset` metres toward the toe from JOINED.
 func forefoot_pose(offset: float = carriage, degrees: float = roll_deg) -> Transform3D:
 	return foot_pose(degrees)*Transform3D(Basis.IDENTITY,Vector3(0,0,-offset))*game.runtime.local_slot_pose(FOOT,FOREFOOT)
+
+## The prop takes the ring only at PREP; the carriage takes the forefoot only upright at BUILD.
+func station_error(build: String, station: String) -> String:
+	if station=="foot_prop":return "" if prop_stop()=="prep" and not moving else "Raise the core prop to PREP."
+	if roll_stop()!="0":return "Roll the jig upright first."
+	return "" if carriage_stop()=="build" and not moving else "Move the toe carriage to BUILD."
 
 func _location(id: String) -> String:return str(game.model.assemblies[id].location) if game.model.assemblies.has(id) else ""
 func foot_on_jig() -> bool:return _location(FOOT)=="support:foot_jig"
@@ -269,7 +280,7 @@ func action_error(action: String) -> String:
 		if ring_on_prop() and prop_y>float(spec.prop.stops.pin_line)+EPS:
 			if not game.model.milestone(RING,"prepared"):return "Fit both ring bushings first."
 			var error: String = game.model.placement_error(FOOT,RING,RING,"foot_prop")
-			if not error.is_empty():return "Fit the pitch stops first."
+			if not error.is_empty():return error
 		if prop_y<=float(spec.prop.stops.pin_line)+EPS:
 			if ring_on_prop():return "Seat the ring first."
 			if ring_seated() and not (_drives_pinned("pitch") and _drives_pinned("roll_drive")):return "Pin both ankle drives first."
@@ -281,7 +292,8 @@ func action_error(action: String) -> String:
 		if forefoot_on_carriage() and carriage<=float(spec.carriage.offsets.build)+EPS:
 			if not toe_clamp_closed:return "Close the toe clamp first."
 			if not game.model.milestone(FOREFOOT,"joinable"):return "Fit the forefoot bushings first."
-			if not game.model.placement_error(FOOT,FOREFOOT,FOREFOOT,"foot_carriage").is_empty():return "Bolt the front crossmember first."
+			var join_error: String = game.model.placement_error(FOOT,FOREFOOT,FOREFOOT,"foot_carriage")
+			if not join_error.is_empty():return join_error
 		return ""
 	if carriage>=float(spec.carriage.offsets.stow)-EPS:return "The carriage is stowed."
 	if forefoot_joined() and toe_clamp_closed:return "Open the toe clamp first."
@@ -299,6 +311,7 @@ func request(action: String) -> String:
 			if not rear_clamps_closed and foot_on_jig() and _rear_rails():
 				var transfer: String = _carrier().take_from("foot_jig")
 				if not transfer.is_empty():rear_clamps_closed = true;return transfer
+				moving = true
 		"toe":toe_clamp_closed = not toe_clamp_closed
 	_pose();changed.emit()
 	return ""
@@ -325,28 +338,84 @@ func _next_stop(value: float, stops: Array, up: bool) -> float:
 	return stops.front()
 
 func physics(delta: float) -> void:
-	if game.paused or jog.is_empty() or jog_done:return
+	if game.paused:return
+	# Opened over the raised sole support, the empty beams fold down into the rig base.
+	var folded: float = _fold_goal()
+	if fold != folded:
+		fold = move_toward(fold,folded,delta*.5)
+		moving = fold != folded or not jog.is_empty()
+		_pose();changed.emit()
+	if jog.is_empty() or jog_done:return
 	motion_obstruction = {}
 	blocked_reason = action_error(jog)
 	if not blocked_reason.is_empty():_refresh();return
 	var plan := _jog_plan(jog)
 	if plan.is_empty():jog_done = true;return
-	# The roll sweep waits for the player to step out of its band.
-	if plan[0]=="roll_deg" and _player_in_sweep():blocked_reason = "Step clear of the jig.";_refresh();return
 	var current: float = get(plan[0])
 	var next: float = move_toward(current,plan[1],plan[2]*delta)
+	# Every jog sweeps its real moving shapes a short way ahead: people, loose
+	# parts, builds and structure pause it; it resumes once they are cleared.
+	var ahead: float = move_toward(current,plan[1],maxf(absf(next-current),_lookahead(plan[0])))
+	var hit: Dictionary = motion_error(plan[0],current,ahead)
+	if not hit.is_empty():blocked_reason = str(hit.error);_refresh();return
 	set(plan[0],next)
 	if is_equal_approx(next,plan[1]):
 		set(plan[0],plan[1]);jog_done = true
 		_arrived(plan[0])
 	_pose();changed.emit()
 
-func _player_in_sweep() -> bool:
-	var player = game.get("player")
-	if not is_instance_valid(player):return false
-	var at: Vector3 = player.global_position
-	var band: Dictionary = spec.sweep
-	return absf(at.x-axis.x)<=float(band.half_width) and at.z>=float(band.z[0]) and at.z<=float(band.z[1]) and at.y<float(band.height)
+## Look-ahead per unit: roll in degrees (about 1.9 m to the foot's far edge), stops in metres.
+func _lookahead(field: String) -> float:
+	return EquipmentMotion.LOOKAHEAD*(180.0/PI/1.9 if field=="roll_deg" else 1.0)
+
+## The jig's own solids, the foot and its rig subassemblies and the sole-support
+## pit touch by design; everything else is an obstacle.
+func _sweep_exclusions() -> Array[RID]:
+	var ignored: Array[RID] = hardware.duplicate()
+	for id in [FOOT,RING,FOREFOOT]:
+		if is_instance_valid(game.runtime.node(id)):Sweep.collect_rids(game.runtime.node(id),ignored)
+	var carrier = _carrier()
+	if carrier!=null:ignored.append_array(carrier.pit_rids())
+	return ignored
+
+## Moving shapes for one jog field, in the frame `_frame(field,current)`.
+func _moving_shapes(field: String, current: float) -> Array[Dictionary]:
+	var shapes: Array[Dictionary] = []
+	var inverse: Transform3D = _frame(field,current,current).affine_inverse()
+	var nodes: Array = []
+	match field:
+		"roll_deg":
+			nodes.append(beams)
+			if foot_on_jig():nodes.append(game.runtime.node(FOOT))
+			if forefoot_on_carriage():nodes.append(game.runtime.node(FOREFOOT))
+		"prop_y":
+			var pad := BoxShape3D.new();pad.size = AssemblyRuntime.vec(spec.prop.pad)
+			shapes.append({"shape":pad,"transform":inverse*prop_node.global_transform*Transform3D(Basis.IDENTITY,Vector3(0,-float(spec.prop.pad[1])/2,0))})
+			if ring_on_prop():nodes.append(game.runtime.node(RING))
+		"carriage":
+			nodes.append(carriage_node)
+			if forefoot_on_carriage():nodes.append(game.runtime.node(FOREFOOT))
+	for node in nodes:
+		if is_instance_valid(node):Sweep.collect_shapes(node,inverse,shapes)
+	return shapes
+
+## Where the moving group sits when `field` is `value` (relative to `current`).
+func _frame(field: String, current: float, value: float) -> Transform3D:
+	match field:
+		"roll_deg":return roll_transform(value)
+		"prop_y":return Transform3D(Basis.IDENTITY,Vector3(0,value-current,0))
+		"carriage":return Transform3D(Basis.IDENTITY,roll_transform().basis*Vector3(0,0,-(value-current)))
+	return Transform3D.IDENTITY
+
+func motion_error(field: String, current: float, to: float) -> Dictionary:
+	motion_obstruction = {}
+	if is_equal_approx(current,to):return {}
+	var shapes := _moving_shapes(field,current)
+	if shapes.is_empty():return {}
+	var radius: float = 1.9 if field=="roll_deg" else 0.0
+	var samples: int = Sweep.steps(_frame(field,current,current),_frame(field,current,to),radius,.025)
+	var pose_at := func(weight: float) -> Transform3D:return _frame(field,current,lerpf(current,to,weight))
+	return EquipmentMotion.sweep(self,[{"shapes":shapes,"margin":.001}],samples,pose_at,_sweep_exclusions())
 
 ## Arrival at the pin line or JOINED seats the held subassembly exactly once.
 func _arrived(field: String) -> void:
@@ -367,12 +436,14 @@ func _model_changed() -> void:
 	if is_instance_valid(ghost):ghost.invalidate()
 	_refresh()
 
+func _fold_goal() -> float:return 0.0 if rear_clamps_closed or foot_on_jig() else 1.0
+
 func _pose() -> void:
 	roll_pivot.transform = Transform3D(Basis(Vector3.BACK,-deg_to_rad(roll_deg)),roll_pivot.position)
 	var c: Dictionary = spec.carriage
 	carriage_node.position = Vector3(0,0,float(c.z_joined)-carriage-float(spec.head.center[2]))
 	# Opened over the raised sole support, the beams fold down into the rig base.
-	beams.position = Vector3(0,0 if rear_clamps_closed or foot_on_jig() else -2.5,0)
+	beams.position = Vector3(0,-2.5*fold,0)
 	prop_node.position = Vector3(axis.x,prop_y,float(spec.prop.z))
 	prop_station.global_transform = ring_pose()
 	carriage_station.global_transform = forefoot_pose()
@@ -446,13 +517,23 @@ func objective_target() -> Array:
 		"roll:0":return [FOOT,foot_pose(0.0),roll_stop()=="0"] if foot_on_jig() else []
 		"prop:pin_line":return [RING,ring_pose(float(spec.prop.stops.pin_line)),prop_stop()=="pin_line"] if ring_on_prop() else []
 		"carriage:joined":return [FOREFOOT,forefoot_pose(0.0),carriage_stop()=="joined"] if forefoot_on_carriage() else []
+		# Rig-only moves ghost the machine part at its stop.
+		"prop:prep":return [prop_node,_prop_pose(float(spec.prop.stops.prep)),prop_stop()=="prep"]
+		"prop:retract":return [prop_node,_prop_pose(float(spec.prop.stops.retracted)),prop_stop()=="retracted"]
+		"carriage:stow":return [carriage_node,_carriage_pose(float(spec.carriage.offsets.stow)),carriage_stop()=="stow"]
 	return []
+
+func _prop_pose(height: float) -> Transform3D:return global_transform*Transform3D(Basis.IDENTITY,Vector3(axis.x,height,float(spec.prop.z)))
+func _carriage_pose(offset: float) -> Transform3D:
+	return carriage_node.global_transform*Transform3D(Basis.IDENTITY,Vector3(0,0,carriage-offset))
 
 func _refresh() -> void:
 	if not is_instance_valid(ghost):return
 	var target: Array = objective_target()
-	if target.is_empty() or not is_instance_valid(game.runtime.node(target[0])):ghost.clear();return
-	ghost.show_target(target[0],target[1])
+	if target.is_empty():ghost.clear();return
+	if target[0] is Node3D:ghost.show_node(target[0],"rig:"+str(target[0].name),target[1])
+	elif not is_instance_valid(game.runtime.node(target[0])):ghost.clear();return
+	else:ghost.show_target(target[0],target[1])
 	RigTarget.show_ready(ghost.material,target[2])
 
 func status_text() -> String:
@@ -468,7 +549,6 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 	if not Codec.number(data.roll_deg,90) or data.roll_deg<0:return ["Invalid foot jig roll."]
 	if not Codec.number(data.prop_y,3) or not Codec.number(data.carriage,2):return ["Invalid foot jig stops."]
 	# Saves are at rest: every jog stops at a stop.
-	if _stop_name(data.prop_y,spec.prop.stops,EPS)=="between" or _stop_name(data.carriage,spec.carriage.offsets,EPS)=="between" or not (is_zero_approx(data.roll_deg) or is_equal_approx(data.roll_deg,90.0)):return ["Foot jig saved between stops."]
 	var model: AssemblyModel = game.model if candidate==null else candidate
 	if model.assemblies[RING].location=="support:foot_prop" and _stop_name(data.prop_y,spec.prop.stops,EPS)=="retracted":return ["The prop holds the ring."]
 	return []
@@ -477,4 +557,5 @@ func apply(data: Dictionary) -> void:
 	rear_clamps_closed = data.rear_clamps_closed;toe_clamp_closed = data.toe_clamp_closed
 	roll_deg = data.roll_deg;prop_y = data.prop_y;carriage = data.carriage
 	jog = "";jog_done = false;moving = false;blocked_reason = ""
+	fold = _fold_goal()
 	_pose()

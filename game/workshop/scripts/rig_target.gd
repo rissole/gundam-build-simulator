@@ -54,6 +54,19 @@ func show_target(id: String, target: Transform3D) -> void:
 	global_transform = target
 	visible = get_child_count() > 0
 
+## The same ghost for a machine part (a prop pad, a carriage) at its next stop.
+func show_node(node: Node3D, key: String, target: Transform3D) -> void:
+	if not is_instance_valid(node):
+		clear()
+		return
+	if key != assembly_id or _dirty:
+		for child in get_children():child.free()
+		assembly_id = key
+		_copy_meshes(node,node.global_transform.affine_inverse())
+		_dirty = false
+	global_transform = target
+	visible = get_child_count() > 0
+
 func _copy_meshes(node: Node, inverse: Transform3D) -> void:
 	# Visual-only models (visual_models.gd) stay out of the ghost.
 	if node.has_meta("assembly_render_proxy") or node.has_meta("pickup_outline") or node.has_meta("visual_only"):return

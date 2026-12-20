@@ -463,6 +463,12 @@ func station_accepts(station: String, build: String) -> bool:
 	var node: Node3D = stations.get(station)
 	return node != null and (not node.has_meta("accepts_builds") or build in node.get_meta("accepts_builds"))
 
+## A rig station's state reason for refusing a build it holds (prop not at PREP).
+func station_error(station: String, build: String) -> String:
+	var node: Node3D = stations.get(station)
+	if node == null or not node.has_meta("station_error"):return ""
+	return str((node.get_meta("station_error") as Callable).call(build))
+
 func interactable_assembly(owner: String) -> bool:
 	if not model.assemblies.has(owner):return false
 	var top: String = model.top_level(owner)
