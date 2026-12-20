@@ -415,3 +415,5 @@ FA-230 comprises six separate handed/angled blocks. Each has a nominal 140 × 80
 Faces are tangent to the appropriate tab sweep at the end angles, with material on the overtravel side. The pitch and roll contacts occupy different X lanes; the forefoot actuator uses the center lane and its stops use the inner lane. Stop mounts are local ears on existing structural pieces, not additional unlisted brackets.
 
 These datums define how to place stops in reference diagrams. Final block contours, fillets, contact patches and mounting-ear collision checks belong to the later solid-model pass. They are **not** included in the numerical envelope clearance results.
+
+**FA-02 armour as modelled (2026-12-21):** the toe cap roof carries a 24 mm centre crest along its length (Z619 at Y1500, at the hinge-notch corners; the 600 envelope there is exceeded by the crest only); guard apexes stop at Y950. Open for the structure runs: FA-208 pitch pin caps reach |X|595 against the plate's rear notch at |X|590; the plate's inner rail relief leaves 5 mm to the FA-100 rail heads (skin can thin if the real structure needs more).

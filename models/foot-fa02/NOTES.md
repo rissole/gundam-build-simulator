@@ -1,3 +1,10 @@
+## Polish after review r3
+
+- `src/polish.py` runs on the 9b4983d blend (copy in `work/polish/09Lc.blend`); `polish_check.py` and `polish_views.py` re-check and re-render. The fender relief is now an inside pocket at |X| 688–720 under a 10 mm outer skin, 5 mm from the FA-100 rail heads through the lift. Both guard apexes are clipped to Y 950. FA-404-L gains a kit Vent (270 × 135) at Y 500, Z 880 whose back reaches |X| 674.5.
+- Edge wear (COLOR_0 R) now sits only on narrow strips along convex edges, peaking at .85 under a fixed noise. Slivers lying in a plane get the base R and their median G/B, which removes the heel streak. Every face ≥ 8 mm wide takes its own normal, set after `finish()`: large-face bend is ≤ 0.44° on all five shells.
+- The toe ridge is left as is. Its 24 mm crest runs the whole roof, because planar facets need a constant height, so at Y 1500 it reaches Z 619 at the hinge-notch corners. Record it in the table rather than twist the facets.
+- Export PASS: 165 instances, 17 meshes, 88,952 triangles. Shell fit unchanged: 165 closed, 138 seated, all armour paths clear, seams 3.30 mm. The context fit lists the same 10 LG-01 overlaps. Sweep PASS on 15 pairs: outer guard to pitch drops from 94.0 to 60.6 mm (the vent), guard to calf stays 77.43 mm.
+
 Shell fixes (09Lc)
 ==================
 
