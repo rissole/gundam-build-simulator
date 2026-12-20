@@ -49,8 +49,12 @@ on a stand-in spar column at eye level, replacing the kit board on the hangar's
 west wall south of the orientation stair. Plates start 0.5 m above the floor; on
 the robot they sit 5.7–8.5 m up. Independent review 2 scored the whole thigh
 5/3/4/4/4/4/4 (silhouette, breakup, colour, detail, signature, construction,
-rendering): [review](../../models/leg-3d02/output/detail/review-r2.md). A further
-fix round (rear-cover profile gaps, level top band) is in progress. Checked:
+rendering): [review](../../models/leg-3d02/output/detail/review-r2.md). Round 7
+fixed its findings; independent review 3 scored the same totals
+([review](../../models/leg-3d02/output/detail/review-r3.md)): the rear covers still
+read as separate fins in profile and the lower ochre wedge faces backward. The
+user was asked whether to run one more fix round
+([review page](https://claude.ai/artifact/DWt7gpFPeH2kCn3mf9NxpC)). Checked:
 routine suite; every surface gets the kit shader. Not yet seen rendering.
 
 - [ ] The thigh renders with paint, wear and grime, in the desktop game and the web build.
