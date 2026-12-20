@@ -150,7 +150,7 @@ static func _compile(work: Dictionary) -> void:
 
 ## Native merging joins surface N of every input under the first input's
 ## material, so multi-material pieces with different surface layouts (kit-finished
-## models) would swap paint. Merge each material/primitive separately instead.
+## models) would swap paint. Merge each material/primitive/format separately instead.
 static func merge_by_material(meshes: Array[ImporterMesh], transforms: Array[Transform3D]) -> ImporterMesh:
 	var order: Array[String] = []
 	var batches: Dictionary = {}
@@ -159,12 +159,15 @@ static func merge_by_material(meshes: Array[ImporterMesh], transforms: Array[Tra
 		for surface in mesh.get_surface_count():
 			var material: Material = mesh.get_surface_material(surface)
 			var primitive: int = mesh.get_surface_primitive_type(surface)
-			var key := "%d:%d" % [material.get_instance_id() if material != null else 0,primitive]
+			# Native merging garbles arrays when formats differ (e.g. one piece
+			# without COLOR_0), so the vertex format is part of the batch too.
+			var arrays: Array = mesh.get_surface_arrays(surface)
+			var key := "%d:%d:%d" % [material.get_instance_id() if material != null else 0,primitive,array_mask(arrays)]
 			if not batches.has(key):
 				order.append(key)
 				batches[key] = {"material":material,"primitive":primitive,"meshes":[] as Array[ImporterMesh],"transforms":[] as Array[Transform3D]}
 			var single := ImporterMesh.new()
-			single.add_surface(primitive,mesh.get_surface_arrays(surface),[],{},material)
+			single.add_surface(primitive,arrays,[],{},material)
 			batches[key].meshes.append(single)
 			batches[key].transforms.append(transforms[index])
 	var result := ImporterMesh.new()
@@ -174,6 +177,14 @@ static func merge_by_material(meshes: Array[ImporterMesh], transforms: Array[Tra
 		for surface in merged.get_surface_count():
 			result.add_surface(batch.primitive,merged.get_surface_arrays(surface),[],{},batch.material)
 	return result
+
+## Which vertex arrays a surface carries (bit per Mesh.ARRAY_* slot).
+static func array_mask(arrays: Array) -> int:
+	var mask := 0
+	for slot in arrays.size():
+		# Every present entry is a packed array (or Array); absent ones are null.
+		if arrays[slot] != null and arrays[slot].size() > 0:mask |= 1 << slot
+	return mask
 
 func busy() -> bool:
 	return task >= 0 or not pending.is_empty()

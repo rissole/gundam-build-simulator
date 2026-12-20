@@ -106,7 +106,8 @@ func _rebuild(key: int, entry: Dictionary) -> void:
 	entry.dirty = false
 
 func _collect(node: Node3D, result: Array[MeshInstance3D], key: int, entry: Dictionary) -> void:
-	if node.has_meta(OUTLINE_META) or node.has_meta("assembly_render_proxy"):return
+	# Visual-only models are never outlined (visual_models.gd).
+	if node.has_meta(OUTLINE_META) or node.has_meta("assembly_render_proxy") or node.has_meta("visual_only"):return
 	_watch(node,"child_entered_tree",_tree_changed.bind(key),entry)
 	_watch(node,"child_exiting_tree",_tree_changed.bind(key),entry)
 	# Keep hidden physical meshes in the cache. Their child contours inherit

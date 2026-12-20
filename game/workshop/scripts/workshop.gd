@@ -667,6 +667,8 @@ func _undo_to_hands(owner: String) -> bool:
 
 func _state_changed() -> void:
 	if hud:hud.refresh()
+	if components:
+		for id in VisualModels.attachment_owners(model,VisualModels.registry()):components.sync_attachments(id)
 	if storage:storage.refresh()
 	for id in builds:
 		if build_prepared(id) and not prepared_flags.get(id,false):_milestone(id)

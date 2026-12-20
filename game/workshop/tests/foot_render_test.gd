@@ -38,6 +38,10 @@ func run() -> void:
 	expect(pieces.all(func(piece):return piece.layers==0 and piece.visible) and separate.layers==1,"root stays separate; physical source visibility is retained")
 	var proxy: MeshInstance3D=proxies(body)[0]
 	expect(vertices(proxy.mesh)==4*vertices(shape),"near geometry retains every source vertex")
+	var painted: Dictionary = {}
+	for surface in proxy.mesh.get_surface_count():
+		painted[proxy.mesh.surface_get_material(surface)] = proxy.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX].size()
+	expect(painted.get(pieces[3].mesh.material,0)==vertices(shape) and painted.get(material,0)==3*vertices(shape),"each piece's vertices stay under its own material")
 	var expected := AABB()
 	for i in pieces.size():
 		var box: AABB=pieces[i].transform*shape.get_aabb()

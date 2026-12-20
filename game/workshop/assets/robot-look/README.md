@@ -10,19 +10,37 @@ says where the game shows them. `scripts/visual_models.gd` reads it.
   `instances` does the same per source id (`LG-120__001`) and wins over `parts`.
   `node` is the GLB instance id. `frame: "source"` re-bases the GLB coordinates
   onto the part's source pose; `"local"` uses the node's mesh as authored about
-  the part origin. Only the rendered mesh changes: item identity, collision,
-  slot poses, aim points and ghosts still come from the blockout source.
-  Unlisted parts, and entries whose node is missing, keep their blockout.
+  the part origin. Item identity, collision, slot poses and authored aim points
+  still come from the blockout source; see the open items below for what the
+  rendered mesh still feeds. Unlisted parts, and entries whose node is missing,
+  keep their blockout.
 - `attachments`: visual-only groups with no game parts yet. Shown on `assembly`'s
-  `slot` once it is filled (and `milestone`, if given, is met); `frame: "source"`
-  places the GLB in the assembly's source space through that slot. Optional
-  `nodes` / `merge_groups` select a subset. No collision or aim refinement.
+  `slot` once it is filled, `milestone` (if given) is met and the assembly is
+  mounted in a `parent_assembly` (if given); `frame: "source"` (default) places
+  the GLB in the assembly's source space through that slot, `"slot"` at the slot
+  pose. Optional `nodes` / `merge_groups` select a subset. No collision, outline,
+  crane ghost or aim refinement. Rendered as one merged mesh per `merge_group`,
+  cached for the session (the first build shows the pieces until the merge lands).
 
-Kit materials (`K.Ivory`, `K.Frame`, ...) are bound as surface materials, so
-assembly render groups merge them; members sharing a `merge_group` merge as one
-batch. Adding a model is data only: export the GLB here, import, add an entry.
-`tests/visual_models_test.gd` checks the registry resolves.
+Kit materials (`K.Ivory`, `K.Frame`, ...) are bound as surface materials on the
+imported meshes, in place (anything else loading the GLB gets them too), so
+assembly render groups merge them. Adding a model is data only: export the GLB
+here, import, add an entry. `tests/visual_models_test.gd` checks the registry
+resolves against the assembly definitions.
 
-Current: the left thigh armour (round 7) shows on the left leg's spar once the
-leg is structurally ready, and on the hangar look-review stand. It is not yet a
-set of buildable parts, and the leg rig is still sized for the old envelope.
+Current: the left thigh armour (round 8, from `models/leg-3d02/output/
+leg-3d02-thigh-armour.glb`) shows on the left leg's spar once the leg is mounted
+on the pelvis, and on the hangar look-review stand. It is not yet buildable parts.
+
+Open before the first `parts` / `instances` entry (from review, 2026-12-20):
+- The rendered mesh still feeds pickup aim triangles, assembly ghosts and shelf
+  display bounds; component ghosts and manual diagrams use the blockout.
+- `frame: "source"` re-bases synchronously on the main thread at a model's first spawn.
+- An `R-` mirrored part mapped to a left GLB node would render inside-out.
+- `workshop._part_numbers` is filled once and never invalidated.
+- `instances` lookups use the slot's `pose_source`, so a loose `__002` takes
+  `__001`'s model once installed.
+- Render-group merge groups bypass the 16-member cap, so a large replaced-part
+  group reads back every member in one main-thread frame.
+- Attachments refresh on model changes; one completed only by a non-model event
+  would wait for the next change.

@@ -257,20 +257,32 @@ func sync(owner: String) -> void:
 		mesh.set_meta("component_uid",uid)
 		mesh.set_meta("slot_id",sid)
 		changed = true
-	var shown := func(entry: Dictionary) -> bool:return _attachment_shown(owner,entry)
-	var anchor := func(entry: Dictionary) -> Transform3D:return _attachment_anchor(owner,entry)
-	# Visual-only models add no collision, so only the visual revision moves.
-	if VisualModels.sync_attachments(node,a.definition,shown,anchor) and not changed:
-		node.set_meta("visual_revision",int(node.get_meta("visual_revision",0))+1)
+	sync_attachments(owner)
 	if changed:
 		node.set_meta("visual_revision",int(node.get_meta("visual_revision",0))+1)
 		game.refresh_assembly_collision(owner)
 	update_service_view()
 
+## Visual-only models (visual-models.json attachments). Also run on every model
+## change, since mounts and unmounts don't all pass through sync().
+func sync_attachments(owner: String) -> void:
+	var node: Node3D = game.assembly_node(owner)
+	if node == null:return
+	var shown := func(entry: Dictionary) -> bool:return _attachment_shown(owner,entry)
+	var anchor := func(entry: Dictionary) -> Transform3D:return _attachment_anchor(owner,entry)
+	# They add no collision, so only the visual revision moves.
+	if VisualModels.sync_attachments(node,game.model.assemblies[owner].definition,shown,anchor):
+		node.set_meta("visual_revision",int(node.get_meta("visual_revision",0))+1)
+
 func _attachment_shown(owner: String, entry: Dictionary) -> bool:
-	var slots: Dictionary = game.model.assemblies[owner].slots
-	if slots.get(entry.slot,"").is_empty():return false
-	return entry.get("milestone","").is_empty() or game.model.milestone(owner,entry.milestone)
+	var assembly: Dictionary = game.model.assemblies[owner]
+	if assembly.slots.get(entry.slot,"").is_empty():return false
+	if not entry.get("milestone","").is_empty() and not game.model.milestone(owner,entry.milestone):return false
+	# Shown only once the assembly is mounted, e.g. a leg on the pelvis, so it
+	# never covers connections still worked on at the rig.
+	var parent: String = entry.get("parent_assembly","")
+	if parent.is_empty():return true
+	return game.model.assemblies.has(assembly.parent) and game.model.assemblies[assembly.parent].definition == parent
 
 ## "source": the model shares the assembly's source coordinates, placed through
 ## the slot so it follows slot motion; "slot": the model origin is the slot pose.

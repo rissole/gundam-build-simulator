@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Detailed models in the build — 2026-12-20](#detailed-models-in-the-build--2026-12-20): 3 open
 - [Thigh armour look review — 2026-12-20](#thigh-armour-look-review--2026-12-20): 3 open
 - [Robot parts kit review — 2026-12-20](#robot-parts-kit-review--2026-12-20): 3 open
 - [Orientation room — 2026-12-19](#orientation-room--2026-12-19): 24 open
@@ -41,6 +42,25 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Stages](#stages): 0 open
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
+
+## Detailed models in the build — 2026-12-20
+
+The detailed left thigh armour (round 8) now also shows on the robot: on the left
+leg's spar once the leg is mounted on the pelvis, never while it is still on the
+leg rig, so it can't cover the fork bolts the player fits or removes there. It is
+visual-only (no collision, outline or aim refinement) until the thigh becomes
+buildable parts. Data: [visual models](../../game/workshop/assets/robot-look/README.md).
+Checked: routine suite and `visual_models_test`; geometry only, not seen rendering.
+
+Separately, merged render batches now keep each piece's own material. Before,
+Godot's merge repainted most foot pieces in each 1 m batch with the first piece's
+material, so earlier in-game judgements of the foot's colours were made on
+mispainted batches. The fix raises the foot's batch surfaces from about 120 to 278
+(+158 draws, repeated in shadow passes).
+
+- [ ] Web build FPS around the foot and leg is still acceptable with 278 foot batch surfaces (if not: batch the foot per material per frame instead of per 1 m cell).
+- [ ] The docked left leg's armour doesn't clip the pelvis, hip ring work or crane rigging badly (no collision checks it; rigs are still sized for the old envelope).
+- [ ] With the armour on, hip ring bolts near the top of the thigh are still visible enough to work.
 
 ## Thigh armour look review — 2026-12-20
 

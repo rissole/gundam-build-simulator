@@ -55,7 +55,8 @@ func show_target(id: String, target: Transform3D) -> void:
 	visible = get_child_count() > 0
 
 func _copy_meshes(node: Node, inverse: Transform3D) -> void:
-	if node.has_meta("assembly_render_proxy") or node.has_meta("pickup_outline"):return
+	# Visual-only models (visual_models.gd) stay out of the ghost.
+	if node.has_meta("assembly_render_proxy") or node.has_meta("pickup_outline") or node.has_meta("visual_only"):return
 	if node is Node3D and not node.is_visible_in_tree():return
 	if node is MeshInstance3D and node.mesh != null:
 		var copy = MeshInstance3D.new()

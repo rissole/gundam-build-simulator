@@ -12,10 +12,13 @@ const RenderGroup = preload("res://scripts/assembly_render_group.gd")
 const MERGE_META = "merge_group"
 const VISUAL_ONLY_META = "visual_only"
 const ATTACHMENT_META = "visual_attachment"
+const VisualModelsScript = preload("res://scripts/visual_models.gd")
 
 static var _registry = null
 static var _scenes: Dictionary = {}
 static var _meshes: Dictionary = {}
+static var _merged: Dictionary = {}
+static var _merging: Dictionary = {}
 
 ## The shipped registry, loaded once.
 static func registry() -> Dictionary:
@@ -44,7 +47,23 @@ static func errors(data: Dictionary) -> Array[String]:
 	for entry in data.get("attachments",[]):
 		if not data.get("sources",{}).has(entry.get("source","")):found.append("Unknown attachment source: "+str(entry.get("id","")));continue
 		if entry.get("assembly","").is_empty() or entry.get("slot","").is_empty():found.append("Attachment needs an assembly slot: "+str(entry.get("id","")))
+		if not ["source","slot"].has(entry.get("frame","source")):found.append("Unknown attachment frame: "+str(entry.get("id","")))
 		if _selected(data,entry).is_empty():found.append("Attachment selects no model nodes: "+str(entry.get("id","")))
+	return found
+
+## Attachment references checked against assembly definitions
+## ({definition id: definition}, as in robot/leg definitions JSON).
+static func definition_errors(data: Dictionary, definitions: Dictionary) -> Array[String]:
+	var found: Array[String] = []
+	for entry in data.get("attachments",[]):
+		var id := str(entry.get("id",""))
+		var definition: Dictionary = definitions.get(entry.get("assembly",""),{})
+		if definition.is_empty():found.append("Unknown attachment assembly: "+id);continue
+		if not definition.get("slots",{}).has(entry.get("slot","")):found.append("Unknown attachment slot: "+id)
+		var milestone := str(entry.get("milestone",""))
+		if not milestone.is_empty() and not definition.get("milestones",{}).has(milestone) and not definition.get("supplied_milestones",[]).has(milestone):found.append("Unknown attachment milestone: "+id)
+		var parent := str(entry.get("parent_assembly",""))
+		if not parent.is_empty() and not definitions.has(parent):found.append("Unknown attachment parent assembly: "+id)
 	return found
 
 ## Model records of one source GLB, keyed by glTF extras instance_id (else
@@ -139,24 +158,120 @@ static func _selected(data: Dictionary, entry: Dictionary) -> Array:
 		result.append(nodes[id])
 	return result
 
+## Assemblies in `model` whose definition carries an attachment.
+static func attachment_owners(model: AssemblyModel, data: Dictionary) -> Array[String]:
+	var result: Array[String] = []
+	if data.get("attachments",[]).is_empty():return result
+	for id in model.assemblies:
+		if not attachments(data,model.assemblies[id].definition).is_empty():result.append(id)
+	return result
+
 static func attachments(data: Dictionary, definition_id: String) -> Array:
 	return data.get("attachments",[]).filter(func(entry):return entry.get("assembly","") == definition_id)
 
-## One visual-only group: a container of finished model meshes in the source's
-## coordinates, merged by the GLB's merge_group once built.
+## One visual-only group: a container in the source's coordinates holding one
+## merged mesh per GLB merge_group. Merged meshes are cached for the session, so
+## showing the group again costs nothing. The first build shows the individual
+## kit-finished pieces until its worker merge lands, then frees them.
 static func build_attachment(data: Dictionary, entry: Dictionary) -> Node3D:
 	var container := Node3D.new()
 	container.name = "VisualModel_"+str(entry.get("id","")).to_pascal_case()
 	container.set_meta(ATTACHMENT_META,str(entry.get("id","")))
 	container.set_meta(VISUAL_ONLY_META,true)
+	var groups: Dictionary = {}
 	for node in _selected(data,entry):
-		var visual := MeshInstance3D.new()
-		visual.name = node.name
-		visual.mesh = finished_mesh(node.mesh)
-		visual.transform = node.transform
-		_tag(visual,node,entry.source)
-		container.add_child(visual)
+		var group := str(node.extras.get(MERGE_META,""))
+		if not groups.has(group):groups[group] = []
+		groups[group].append(node)
+	var waiting: Dictionary = {}
+	for group in groups:
+		var key := merge_key(entry.source,group,groups[group])
+		if _merged.has(key):
+			container.add_child(_merged_instance(key,group))
+			continue
+		_request_merge(key,groups[group])
+		var pieces: Array = []
+		for node in groups[group]:
+			var visual := MeshInstance3D.new()
+			visual.name = node.name
+			visual.mesh = finished_mesh(node.mesh)
+			visual.transform = node.transform
+			_tag(visual,node,entry.source)
+			container.add_child(visual)
+			pieces.append(visual)
+		waiting[key] = {"group":group,"pieces":pieces}
+	if not waiting.is_empty():
+		var builder := Builder.new()
+		builder.name = "MergeWait"
+		builder.waiting = waiting
+		container.add_child(builder)
 	return container
+
+static func merge_key(source_id: String, group: String, nodes: Array) -> String:
+	var ids: Array = nodes.map(func(node):return str(node.extras.get("instance_id",node.name)))
+	return "%s|%s|%d" % [source_id,group,ids.hash()]
+
+static func merged_mesh(key: String) -> Mesh:
+	return _merged.get(key)
+
+static func merging() -> bool:
+	return not _merging.is_empty()
+
+static func _merged_instance(key: String, group: String) -> MeshInstance3D:
+	var visual := MeshInstance3D.new()
+	visual.name = "Merged_"+(group if not group.is_empty() else "ungrouped").to_pascal_case()
+	visual.mesh = _merged[key]
+	if not group.is_empty():visual.set_meta(MERGE_META,group)
+	return visual
+
+## Read the pieces back once (main thread), merge and build LODs on a worker.
+static func _request_merge(key: String, nodes: Array) -> void:
+	if _merged.has(key) or _merging.has(key):return
+	var meshes: Array[ImporterMesh] = []
+	var transforms: Array[Transform3D] = []
+	for node in nodes:
+		meshes.append(RenderGroup.without_lods(finished_mesh(node.mesh)))
+		transforms.append(node.transform)
+	var work := {"meshes":meshes,"transforms":transforms}
+	_merging[key] = {"task":WorkerThreadPool.add_task(RenderGroup._compile.bind(work),false,"Visual model merge"),"work":work}
+
+## Main thread: finish a completed merge into the cache. `wait` blocks.
+static func _collect(key: String, wait := false) -> bool:
+	if _merged.has(key):return true
+	if not _merging.has(key):return false
+	var job: Dictionary = _merging[key]
+	if not wait and not WorkerThreadPool.is_task_completed(job.task):return false
+	WorkerThreadPool.wait_for_task_completion(job.task)
+	_merging.erase(key)
+	var mesh: ArrayMesh = job.work.mesh.get_mesh()
+	mesh.shadow_mesh = job.work.shadow.get_mesh()
+	_merged[key] = mesh
+	return true
+
+## Swaps a container's individual pieces for the cached merged meshes once ready.
+class Builder extends Node:
+	var waiting: Dictionary = {}
+
+	func _ready() -> void:
+		process_mode = Node.PROCESS_MODE_ALWAYS
+
+	func _process(_delta: float) -> void:
+		for key in waiting.keys():
+			if not VisualModelsScript._collect(key):continue
+			_swap(key)
+		if waiting.is_empty():queue_free()
+
+	func _swap(key: String) -> void:
+		var parent := get_parent()
+		for piece in waiting[key].pieces:
+			if is_instance_valid(piece):parent.remove_child(piece);piece.queue_free()
+		parent.add_child(VisualModelsScript._merged_instance(key,waiting[key].group))
+		waiting.erase(key)
+
+	func _notification(what: int) -> void:
+		# Never leave a worker task unjoined when the container goes away.
+		if what == NOTIFICATION_PREDELETE:
+			for key in waiting:VisualModelsScript._collect(key,true)
 
 ## Add or remove each attachment of `body`'s assembly definition. `shown(entry)`
 ## says whether it belongs now; `anchor(entry)` is its pose in body space.
@@ -175,7 +290,6 @@ static func sync_attachments(body: Node3D, definition_id: String, shown: Callabl
 		if present == null:
 			present = build_attachment(data,entry)
 			body.add_child(present)
-			RenderGroup.new().setup(present)
 			changed = true
 		present.transform = anchor.call(entry)
 	for stale in existing.values():
