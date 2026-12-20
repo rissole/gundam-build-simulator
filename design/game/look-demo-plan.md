@@ -68,6 +68,9 @@ the LG-01 pattern again. The revised method:
   reviewer agent scores the comparison sheets without reading the modeller's
   notes. The modeller's self-scores don't count as review.
 - **Smaller runs.** One Astra run per subassembly, each with its own review.
+  Briefs, run budgets, gates and cut-off recovery follow
+  [Astra ways of working](astra-ways-of-working.md) (Astra quota is the
+  constraint).
 
 Steps (Astra does the modelling; Opus briefs, verifies and integrates):
 

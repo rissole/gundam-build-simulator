@@ -15,6 +15,11 @@ and apply [gundam-component-pipeline](.agents/skills/gundam-component-pipeline/S
 Continue from the requested stage; do not restart completed design or expand a
 local fix into a full component pipeline.
 
+Codex (Astra) modelling runs follow
+[Astra ways of working](design/game/astra-ways-of-working.md). Their briefs are
+self-contained, so an Astra run skips the workshop state and these skills unless
+its brief names them.
+
 For designing, implementing, extending or reviewing in-game assembly manuals or
 module builds, read and apply
 [gundam-assembly-review](.agents/skills/gundam-assembly-review/SKILL.md) automatically.

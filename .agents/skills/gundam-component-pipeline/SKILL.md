@@ -101,6 +101,9 @@ written inventory. AI reference sheets can guide appearance; their counts,
 measurements and hidden mechanisms do not override the written design. Preserve
 useful prompts and record known drawing errors when such sheets are produced.
 
+When the models are made by Astra (Codex) in Blender, brief and size those runs
+per [Astra ways of working](../../../design/game/astra-ways-of-working.md).
+
 Model each physical inventory object separately with stable identity, family and
 variant metadata, owner/group and assembled pose. Preserve repeated pieces as
 separate physical instances even when they share a compatible type. Document
