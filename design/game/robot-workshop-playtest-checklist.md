@@ -31,7 +31,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Recheck sweep passed — 2026-10-31](#recheck-sweep-passed--2026-10-31): 0 open
 - [Rope swinging — 2026-10-30](#rope-swinging--2026-10-30): 8 open
 - [Chest waist hardware and rope cues — 2026-10-30](#chest-waist-hardware-and-rope-cues--2026-10-30): 7 open
-- [Interchangeable heel pads — 2026-10-28](#interchangeable-heel-pads--2026-10-28): 4 open
+- [Interchangeable heel pads — 2026-10-28](#interchangeable-heel-pads--2026-10-28): 4 open (superseded: no bench pads in the frame-up foot)
 - [Machine operation and gantry access — 2026-10-26](#machine-operation-and-gantry-access--2026-10-26): 1 open
 - [Operated rigs and gantry fronts — 2026-10-27/28](#operated-rigs-and-gantry-fronts--2026-10-2728): 21 open
 - [Gantry jaw hitch — 2026-10-26](#gantry-jaw-hitch--2026-10-26): 1 open
@@ -64,17 +64,32 @@ mispainted batches. The fix raises the foot's batch surfaces from about 120 to 2
 - [ ] The docked left leg's armour doesn't clip the pelvis, hip ring work or crane rigging badly (no collision checks it; the rigs and gantry now clear the look-demo envelopes by 0.5 m, except the gantry's hold through the rear skirts, [P2](equipment-clearance-2026-12-20.md#p2-the-gantry-holds-the-hip-through-its-rear-skirts)).
 - [ ] With the armour on, hip ring bolts near the top of the thigh are still visible enough to work.
 
-## Frame-up foot build design — 2026-12-20
+## Frame-up foot build — 2026-12-20
 
-The foot is now designed to be built from bare rails on the foot rig instead of
-arriving prebuilt ([foot build design](../legs/foot-and-ankle/build-design.md),
-101 steps, independently reviewed and fixed). Not implemented yet. To confirm
-when it is playable:
+The left foot is built from bare rails on the foot jig at dispatch
+([foot build design](../legs/foot-and-ankle/build-design.md), 101 steps), now
+playable from the stage picker: **Left-foot frame**, **ankle and pitch drive**,
+**hinge, drives and wiring**, **sole and armour**. Every bolt and washer goes on
+one at a time (user decision). The Foot Bay turning fixture and the heel-pad
+bench builds are gone. Checked: routine suite, `foot_build_content_test`
+(manual data walk) and `foot_rig_test` (real rig: roll guard, prop seat,
+carriage join, cradle crane trip, bench interludes, sole-support handover, then
+the hip delivery and the current left-leg build). Not played.
 
 - [ ] The foot rig still helps build and assists access, as the foot bay did (2026-10-26 finding): roll for the underside, prop for the core, carriage for the hinge, sole support for the finish.
 - [ ] Sleeving all six pads in place on the rig (no heel-pad bench step) feels right.
-- [ ] Fitting harness FA-605-L inside the foot, with only the shin plug at the leg rig, is acceptable (reverses the older "fitted during the leg build").
+- [ ] FA-605-L stays the left leg's part in the game for now: E04 fits only its five clips. Should the harness move into the foot as the design says?
 - [ ] Reach for the 1.8–2.0 m work (pitch bushings, adapter flange, upper guard bolts) without a deck.
+- [ ] Pacing: 101 steps and about 740 parts one at a time. Time a full foot; is it too long before the first leg?
+- [ ] Foot Bay kit racks (large shelf pairs and compact 12-drawer cabinets, small hand parts in drawers too) read as one kit and are close enough to the jig.
+- [ ] Jig controls (REAR CLAMPS, TOE CLAMP, ROLL, PROP, TOE FWD/BACK, SOLE UP/DOWN) are findable; refusals name one reason.
+- [ ] The roll waits while you stand in its sweep and resumes when you step out; the sweep guard checks the player only, not loose parts.
+- [ ] The parked sole support sinks 1.15 m into a rig-base pit to clear the rolling foot (coarse 0.5 m envelope); does a pit read right?
+- [ ] The adapter's clevis D bolts on at the pin line (K11), not on the bench: with it the adapter exceeds the 0.55 m stand sphere.
+- [ ] The ring and forefoot cannot be lifted off the rig once seated (no undo past the prop seat and carriage join).
+- [ ] Design deviations to accept or revisit: roll head at the toe end (travel is heel-first); roll stops and ring clevises go on after the ring is seated; S11 uses the carrier's Next/Back (B5 RAISE/TRAVEL/TURN jogs deferred); the foot-complete merge is not implemented; FA-524/529 lettering kept on the pitch parts.
+- [ ] Leg-holder redesign (Revision 2) not implemented: the sole support poses all derive from one function, ready for a sole pallet and a lower T04 seat.
+- [ ] FPS: stock roughly doubled (about 1,120 identities). Headless frame time after the hip stage rose from about 5.1 to 7.5 ms, mostly per-frame O(items) scans (lift-shelf controls via `held_item`/`support_occupants`, targeting, placement guidance). Fitting one part no longer costs ~29 ms (storage refresh now counts in one pass). Check the web build near the foot rig; an item index in the model is the likely fix.
 
 ## Equipment resized for the look-demo parts — 2026-12-20
 
