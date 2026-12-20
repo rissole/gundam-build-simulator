@@ -1,0 +1,170 @@
+part_id,name,subassembly,category,qty_per_leg,handed,finish,visibility,status,source
+LG-120-L,Spar with integral hip neck and ball,thigh-frame,structure,1,yes,gunmetal,gap,modelled (LG-01-3D-01),leg-prototype-interface.md
+LG-110-L,Detachable knee fork with integral transport pads,thigh-frame,structure,1,yes,gunmetal,gap,modelled (LG-01-3D-01),leg-prototype-interface.md
+LG-H24100,M24x100 knee fork bolt,thigh-frame,hardware,4,no,steel,hidden,modelled (LG-01-3D-01),leg-prototype-interface.md
+W-24,M24 washer (knee fork),thigh-frame,hardware,4,no,steel,hidden,modelled (LG-01-3D-01),leg-prototype-interface.md
+LG-125,Neck collar half with stop tongue,thigh-frame,joint,2,no,gunmetal,gap,provisional 2026-12-20,thigh-and-hip.md#ball-neck-spar-and-retained-movement
+H-24070,M24x70 bolt (neck collar clamp),thigh-frame,hardware,4,no,steel,gap,provisional 2026-12-20,thigh-and-hip.md#ball-neck-spar-and-retained-movement
+W-24,M24 washer (neck collar clamp),thigh-frame,hardware,4,no,steel,gap,provisional 2026-12-20,thigh-and-hip.md#ball-neck-spar-and-retained-movement
+LG-240-L,Hip cylinder lug carrier outer front,thigh-frame,structure,1,yes,gunmetal,gap,modelled (LG-01-3D-01),thigh-and-hip.md#three-hydraulic-lower-lug-connections
+LG-242-L,Hip cylinder lug carrier inner front,thigh-frame,structure,1,yes,gunmetal,gap,modelled (LG-01-3D-01),thigh-and-hip.md#three-hydraulic-lower-lug-connections
+LG-244-L,Hip cylinder lug carrier inner rear,thigh-frame,structure,1,yes,gunmetal,gap,modelled (LG-01-3D-01),thigh-and-hip.md#three-hydraulic-lower-lug-connections
+LG-H24100,M24x100 lug carrier bolt,thigh-frame,hardware,6,no,steel,hidden,modelled (LG-01-3D-01),thigh-and-hip.md#three-hydraulic-lower-lug-connections
+W-24,M24 washer (lug carriers),thigh-frame,hardware,6,no,steel,hidden,modelled (LG-01-3D-01),thigh-and-hip.md#three-hydraulic-lower-lug-connections
+LG-130,Knee journal bearing,knee-joint,joint,2,no,gunmetal,hidden,modelled (LG-01-3D-01),leg-prototype-interface.md
+LG-135,Knee thrust spacer,knee-joint,joint,2,no,gunmetal,hidden,modelled (LG-01-3D-01),leg-prototype-interface.md
+LG-140,Shouldered knee axle,knee-joint,joint,1,no,gunmetal,hidden,modelled (LG-01-3D-01),leg-prototype-interface.md
+LG-150,Axle retaining cap,knee-joint,joint,1,no,gunmetal,gap,modelled (LG-01-3D-01),leg-prototype-interface.md
+H-12050,M12x50 axle cap screw,knee-joint,hardware,2,no,steel,gap,modelled (LG-01-3D-01),leg-prototype-interface.md
+W-12,M12 washer (axle cap),knee-joint,hardware,2,no,steel,gap,modelled (LG-01-3D-01),leg-prototype-interface.md
+LG-155,Knee extension stop block,knee-joint,joint,2,no,gunmetal,gap,provisional 2026-12-20,knee.md#knee-refinement
+H-24070,M24x70 bolt (knee stops),knee-joint,hardware,4,no,steel,gap,provisional 2026-12-20,knee.md#knee-refinement
+W-24,M24 washer (knee stops),knee-joint,hardware,4,no,steel,gap,provisional 2026-12-20,knee.md#knee-refinement
+LG-340,Knee hydraulic cylinder (prepared assembly of LG-341 to LG-344 and LG-347 to LG-354; not a separate object),knee-cylinder,assembly,2,no,gunmetal with polished rod,gap,modelled (LG-01-3D-01),knee.md#knee
+LG-341,Knee cylinder barrel with integral base eye,knee-cylinder,actuator,2,no,gunmetal,gap,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+LG-342,Knee cylinder gland nut,knee-cylinder,actuator,2,no,gunmetal,gap,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+LG-343,Knee cylinder rod with piston,knee-cylinder,actuator,2,no,polished steel,gap,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+LG-344,Threaded rod eye,knee-cylinder,joint,2,no,gunmetal,gap,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+LG-347,Knee cylinder spherical eye bearing,knee-cylinder,joint,4,no,steel,hidden,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+LG-348,Eye bearing retaining ring,knee-cylinder,joint,4,no,steel,hidden,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+LG-349,Knee cylinder load-holding valve block,knee-cylinder,service,2,no,gunmetal,gap,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+LG-350,Rod-eye lock collar,knee-cylinder,joint,2,no,gunmetal,gap,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+LG-351,Rod wiper seal,knee-cylinder,actuator,2,no,dark rubber,hidden,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+LG-352,Linear position sensor with captive lead,knee-cylinder,electrical,2,no,gunmetal,gap,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+LG-353,Knee cylinder external neutral index rail,knee-cylinder,joint,2,no,steel,gap,provisional 2026-12-20,build-design.md#knee-restraint
+LG-354,Knee cylinder captive neutral index pin,knee-cylinder,joint,2,no,steel,gap,provisional 2026-12-20,build-design.md#knee-restraint
+H-12040,M12x40 bolt (knee cylinder valve blocks),knee-cylinder,hardware,8,no,steel,hidden,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+W-12,M12 washer (knee cylinder valve blocks),knee-cylinder,hardware,8,no,steel,hidden,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+H-12030,M12x30 bolt (rod-eye lock collars),knee-cylinder,hardware,4,no,steel,hidden,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+W-12,M12 washer (rod-eye lock collars),knee-cylinder,hardware,4,no,steel,hidden,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+H-12030,M12x30 bolt (position sensors),knee-cylinder,hardware,4,no,steel,hidden,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+W-12,M12 washer (position sensors),knee-cylinder,hardware,4,no,steel,hidden,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+H-12040,M12x40 bolt (neutral index rails),knee-cylinder,hardware,4,no,steel,gap,provisional 2026-12-20,build-design.md#knee-restraint
+W-12,M12 washer (neutral index rails),knee-cylinder,hardware,4,no,steel,gap,provisional 2026-12-20,build-design.md#knee-restraint
+LG-345-A,Knee cylinder upper mount bracket outer,knee-drive,structure,1,no,gunmetal,hidden,modelled (LG-01-3D-01),knee.md#knee
+LG-345-B,Knee cylinder upper mount bracket inner,knee-drive,structure,1,no,gunmetal,hidden,modelled (LG-01-3D-01),knee.md#knee
+LG-346-A,Knee cylinder lower mount bracket outer,knee-drive,structure,1,no,gunmetal,gap,modelled (LG-01-3D-01),knee.md#knee
+LG-346-B,Knee cylinder lower mount bracket inner,knee-drive,structure,1,no,gunmetal,gap,modelled (LG-01-3D-01),knee.md#knee
+H-24070,M24x70 bolt (upper knee cylinder brackets),knee-drive,hardware,8,no,steel,hidden,provisional 2026-12-20,knee.md#knee-refinement
+W-24,M24 washer (upper knee cylinder brackets),knee-drive,hardware,8,no,steel,hidden,provisional 2026-12-20,knee.md#knee-refinement
+H-24070,M24x70 bolt (lower knee cylinder brackets),knee-drive,hardware,8,no,steel,hidden,provisional 2026-12-20,knee.md#knee-refinement
+W-24,M24 washer (lower knee cylinder brackets),knee-drive,hardware,8,no,steel,hidden,provisional 2026-12-20,knee.md#knee-refinement
+LG-P95400,Knee cylinder eye pin 95x400,knee-drive,joint,4,no,steel,gap,provisional 2026-12-20,knee.md#model-settled-working-values--2026-11-01
+LG-K95,Knee cylinder eye-pin keeper,knee-drive,joint,4,no,steel,gap,provisional 2026-12-20,knee.md#model-settled-working-values--2026-11-01
+H-12030,M12x30 bolt (knee eye-pin keepers),knee-drive,hardware,4,no,steel,gap,provisional 2026-12-20,knee.md#model-settled-working-values--2026-11-01
+W-12,M12 washer (knee eye-pin keepers),knee-drive,hardware,4,no,steel,gap,provisional 2026-12-20,knee.md#model-settled-working-values--2026-11-01
+LG-100-L,Structural shin beam with integral transport pads,shin-frame,structure,1,yes,gunmetal,gap,modelled (LG-01-3D-01),leg-prototype-interface.md
+H-36090,"M36x90 bolt (shin flange; leg-owned, was foot hardware)",shin-frame,hardware,4,no,steel,hidden,modelled (LG-01-3D-01),foot-and-ankle/hardware.csv
+W-36,"M36 washer (shin flange; leg-owned, was foot hardware)",shin-frame,hardware,4,no,steel,hidden,modelled (LG-01-3D-01),foot-and-ankle/hardware.csv
+LG-513,Shin electrical socket (foot input bulkhead),shin-frame,electrical,1,no,gunmetal,gap,provisional 2026-12-20,shin-and-calf.md#connection-to-the-foot
+H-12030,M12x30 bolt (shin socket),shin-frame,hardware,4,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#connection-to-the-foot
+W-12,M12 washer (shin socket),shin-frame,hardware,4,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#connection-to-the-foot
+LG-440,Thruster cradle,thruster-cradle,structure,1,no,gunmetal,hidden,modelled (LG-01-3D-01),shin-and-calf.md#shin-and-calf-structure
+H-36140,M36x140 bolt (cradle to shin),thruster-cradle,hardware,8,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#shin-and-calf-structure
+W-36,M36 washer (cradle to shin),thruster-cradle,hardware,8,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#shin-and-calf-structure
+LG-441,Engine retaining ring,thruster-cradle,structure,2,no,gunmetal,hidden,provisional 2026-12-20,shin-and-calf.md#calf-thrusters
+H-24070,M24x70 bolt (engine retaining rings),thruster-cradle,hardware,12,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#calf-thrusters
+W-24,M24 washer (engine retaining rings),thruster-cradle,hardware,12,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#calf-thrusters
+LG-442,Thruster bay heat shield,thruster-cradle,structure,1,no,gunmetal,hidden,provisional 2026-12-20,shin-and-calf.md#calf-thrusters
+H-12040,M12x40 bolt (heat shield),thruster-cradle,hardware,4,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#calf-thrusters
+W-12,M12 washer (heat shield),thruster-cradle,hardware,4,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#calf-thrusters
+LG-444,Shroud hanger rail,thruster-cradle,structure,2,no,gunmetal,hidden,provisional 2026-12-20,shin-and-calf.md#shin-and-calf-refinement
+H-24090,M24x90 bolt (shroud hangers),thruster-cradle,hardware,4,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#shin-and-calf-refinement
+W-24,M24 washer (shroud hangers),thruster-cradle,hardware,4,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#shin-and-calf-refinement
+LG-450,Calf thruster unit (prepared assembly of LG-451 to LG-455; not a separate object),thruster-unit,assembly,2,no,gunmetal with bronze nozzle lining,exposed,modelled (LG-01-3D-01),shin-and-calf.md#calf-thrusters
+LG-451,Engine body with injector head,thruster-unit,thruster,2,no,gunmetal,gap,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+LG-452,Bell nozzle with bronze lining,thruster-unit,thruster,2,no,gunmetal with bronze lining,exposed,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+LG-453,Nozzle V-band clamp,thruster-unit,thruster,2,no,steel,gap,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+LG-454,Propellant valve and igniter block,thruster-unit,thruster,2,no,gunmetal,gap,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+LG-455,Nozzle collar band,thruster-unit,thruster,4,no,steel,exposed,provisional 2026-12-20,../../models/leg-lg01/MODELING_NOTES.md#shin-and-calf
+H-12040,M12x40 bolt (V-band clamps),thruster-unit,hardware,4,no,steel,gap,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+W-12,M12 washer (V-band clamps),thruster-unit,hardware,4,no,steel,gap,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+H-12040,M12x40 bolt (valve and igniter blocks),thruster-unit,hardware,8,no,steel,hidden,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+W-12,M12 washer (valve and igniter blocks),thruster-unit,hardware,8,no,steel,hidden,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+H-12030,M12x30 bolt (collar bands),thruster-unit,hardware,4,no,steel,exposed,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+W-12,M12 washer (collar bands),thruster-unit,hardware,4,no,steel,exposed,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+LG-250-L,"Leg service block (power/data, hydraulic and propellant dry-breaks)",services,service,1,yes,gunmetal,hidden,modelled (LG-01-3D-01); position provisional pending spar run,thigh-and-hip.md#services-armor-gaps-and-preparation-boundary
+H-24070,M24x70 bolt (service block),services,hardware,4,no,steel,hidden,provisional 2026-12-20,thigh-and-hip.md#services-armor-gaps-and-preparation-boundary
+W-24,M24 washer (service block),services,hardware,4,no,steel,hidden,provisional 2026-12-20,thigh-and-hip.md#services-armor-gaps-and-preparation-boundary
+LG-255,"Protected service U-loop (power/data, hydraulic, propellant)",services,service,1,no,gunmetal,gap,modelled (LG-01-3D-01),thigh-and-hip.md#services-armor-gaps-and-preparation-boundary
+LG-256,U-loop spar clip,services,service,2,no,gunmetal,gap,provisional 2026-12-20,thigh-and-hip.md#services-armor-gaps-and-preparation-boundary
+H-12030,M12x30 bolt (U-loop clips),services,hardware,4,no,steel,gap,provisional 2026-12-20,thigh-and-hip.md#services-armor-gaps-and-preparation-boundary
+W-12,M12 washer (U-loop clips),services,hardware,4,no,steel,gap,provisional 2026-12-20,thigh-and-hip.md#services-armor-gaps-and-preparation-boundary
+LG-500,Knee hydraulic manifold,services,service,1,no,gunmetal,gap,provisional 2026-12-20,knee.md#knee-refinement
+H-12040,M12x40 bolt (knee manifold),services,hardware,4,no,steel,gap,provisional 2026-12-20,knee.md#knee-refinement
+W-12,M12 washer (knee manifold),services,hardware,4,no,steel,gap,provisional 2026-12-20,knee.md#knee-refinement
+LG-501-L,Thigh hydraulic line pair (rigid),services,service,1,yes,steel,gap,provisional 2026-12-20,thigh-and-hip.md#thigh-refinement
+LG-502,Knee cylinder hose pair with fittings,services,service,2,no,black rubber,gap,provisional 2026-12-20,knee.md#knee-refinement
+LG-503-L,Thigh thruster feed line pair (rigid),services,service,1,yes,steel,gap,provisional 2026-12-20,shin-and-calf.md#calf-thrusters
+LG-504,Knee crossover feed hose pair,services,service,1,no,black rubber,gap,provisional 2026-12-20,shin-and-calf.md#calf-thrusters
+LG-505,Thruster feed manifold,services,service,1,no,gunmetal,hidden,provisional 2026-12-20,shin-and-calf.md#calf-thrusters
+H-12040,M12x40 bolt (feed manifold),services,hardware,4,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#calf-thrusters
+W-12,M12 washer (feed manifold),services,hardware,4,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#calf-thrusters
+LG-506-A,Upper engine feed hose pair,services,service,1,no,black rubber,hidden,provisional 2026-12-20,shin-and-calf.md#calf-thrusters
+LG-506-B,Lower engine feed hose pair,services,service,1,no,black rubber,hidden,provisional 2026-12-20,shin-and-calf.md#calf-thrusters
+LG-510,Thigh power and data harness with sensor branches,services,electrical,1,no,dark rubber,gap,provisional 2026-12-20,thigh-and-hip.md#thigh-refinement
+LG-511,Knee crossover harness,services,electrical,1,no,dark rubber,gap,provisional 2026-12-20,knee.md#knee-refinement
+LG-512,Shin harness with igniter branches,services,electrical,1,no,dark rubber,hidden,provisional 2026-12-20,shin-and-calf.md#shin-and-calf-refinement
+LG-520,Six-way run clamp block,services,service,3,no,gunmetal,gap,provisional 2026-12-20,../../models/leg-lg01/MODELING_NOTES.md#thigh
+H-12030,M12x30 bolt (six-way clamp blocks),services,hardware,6,no,steel,gap,provisional 2026-12-20,../../models/leg-lg01/MODELING_NOTES.md#thigh
+W-12,M12 washer (six-way clamp blocks),services,hardware,6,no,steel,gap,provisional 2026-12-20,../../models/leg-lg01/MODELING_NOTES.md#thigh
+LG-521,Two-way run clamp,services,service,4,no,gunmetal,hidden,provisional 2026-12-20,shin-and-calf.md#shin-and-calf-refinement
+H-12030,M12x30 bolt (two-way clamps),services,hardware,4,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#shin-and-calf-refinement
+W-12,M12 washer (two-way clamps),services,hardware,4,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#shin-and-calf-refinement
+LG-230,Rear service channel cable guard,services,service,1,no,gunmetal,gap,modelled (LG-01-3D-01); position provisional pending spar run,thigh-and-hip.md#thigh
+H-12040,M12x40 bolt (cable guard),services,hardware,6,no,steel,gap,provisional 2026-12-20,thigh-and-hip.md#thigh
+W-12,M12 washer (cable guard),services,hardware,6,no,steel,gap,provisional 2026-12-20,thigh-and-hip.md#thigh
+LG-200,Thigh front plate,thigh-armor,armor,1,no,off-white,exposed,modelled (LG-01-3D-02),thigh-and-hip.md#thigh
+LG-210-L,Thigh outer side plate,thigh-armor,armor,1,yes,off-white,exposed,modelled (LG-01-3D-02),thigh-and-hip.md#thigh
+LG-215-L,Thigh inner side plate,thigh-armor,armor,1,yes,off-white,exposed,modelled (LG-01-3D-02),thigh-and-hip.md#thigh
+LG-220-L,Thigh rear cover outer,thigh-armor,armor,1,yes,off-white,exposed,modelled (LG-01-3D-02),thigh-and-hip.md#thigh
+LG-225-L,Thigh rear cover inner,thigh-armor,armor,1,yes,off-white,exposed,modelled (LG-01-3D-02),thigh-and-hip.md#thigh
+LG-260-A,Thigh front plate outrigger (first of mirrored pair),thigh-armor,structure,1,no,gunmetal,hidden,provisional 2026-12-20,models/leg-3d02/NOTES.md#provisional-inventory-and-batching
+LG-260-B,Thigh front plate outrigger (mirrored),thigh-armor,structure,1,no,gunmetal,hidden,provisional 2026-12-20,models/leg-3d02/NOTES.md#provisional-inventory-and-batching
+LG-265-L,Thigh outer cheek stay,thigh-armor,structure,1,yes,gunmetal,hidden,provisional 2026-12-20,models/leg-3d02/NOTES.md#provisional-inventory-and-batching
+LG-266-L,Thigh inner cheek stay,thigh-armor,structure,1,yes,gunmetal,hidden,provisional 2026-12-20,models/leg-3d02/NOTES.md#provisional-inventory-and-batching
+LG-270-L,Thigh outer rear stay,thigh-armor,structure,1,yes,gunmetal,hidden,provisional 2026-12-20,models/leg-3d02/NOTES.md#provisional-inventory-and-batching
+LG-271-L,Thigh inner rear stay,thigh-armor,structure,1,yes,gunmetal,hidden,provisional 2026-12-20,models/leg-3d02/NOTES.md#provisional-inventory-and-batching
+S-36140,M36x140 captive screw (thigh plates),thigh-armor,hardware,20,no,steel,gap,provisional 2026-12-20,models/leg-3d02/NOTES.md#provisional-inventory-and-batching
+W-36,"M36 washer, 6 mm shared (thigh plates; modelled 5 mm, correct next run)",thigh-armor,hardware,20,no,steel,gap,provisional 2026-12-20,models/leg-3d02/NOTES.md#provisional-inventory-and-batching
+S-24090,M24x90 captive screw (LG-200 front rib ties),thigh-armor,hardware,4,no,steel,gap,provisional 2026-12-20,models/leg-3d02/NOTES.md#provisional-inventory-and-batching
+W-24,M24 washer (LG-200 front rib ties),thigh-armor,hardware,4,no,steel,gap,provisional 2026-12-20,models/leg-3d02/NOTES.md#provisional-inventory-and-batching
+S-24090,M24x90 captive screw (LG-210-L field screws),thigh-armor,hardware,4,no,steel,gap,provisional 2026-12-20,models/leg-3d02/NOTES.md#provisional-inventory-and-batching
+W-24,M24 washer (LG-210-L field screws),thigh-armor,hardware,4,no,steel,gap,provisional 2026-12-20,models/leg-3d02/NOTES.md#provisional-inventory-and-batching
+H-24090,M24x90 bolt (thigh bracket feet),thigh-armor,hardware,16,no,steel,hidden,provisional 2026-12-20,models/leg-3d02/NOTES.md#provisional-inventory-and-batching
+W-24,M24 washer (thigh bracket feet),thigh-armor,hardware,16,no,steel,hidden,provisional 2026-12-20,models/leg-3d02/NOTES.md#provisional-inventory-and-batching
+LG-300,Kneecap shield,knee-armor,armor,1,no,safety ochre,exposed,modelled (LG-01-3D-01),knee.md#knee
+LG-310,Kneecap bracket,knee-armor,structure,1,no,gunmetal,hidden,modelled (LG-01-3D-01),knee.md#knee
+H-24090,M24x90 bolt (kneecap bracket),knee-armor,hardware,4,no,steel,hidden,provisional 2026-12-20,../../models/leg-3d02/output/knee/triangles.csv
+W-24,M24 washer (kneecap bracket),knee-armor,hardware,4,no,steel,hidden,provisional 2026-12-20,knee.md#knee
+S-24090,M24x90 captive screw (kneecap),knee-armor,hardware,4,no,steel,gap,provisional 2026-12-20,knee.md#knee
+W-24,M24 washer (kneecap),knee-armor,hardware,4,no,steel,gap,provisional 2026-12-20,knee.md#knee
+LG-320-L,Knee side guard outer,knee-armor,armor,1,yes,off-white,exposed,modelled (LG-01-3D-01),knee.md#knee
+LG-325-L,Knee side guard inner,knee-armor,armor,1,yes,off-white,exposed,modelled (LG-01-3D-01),knee.md#knee
+S-24090,M24x90 captive screw (knee side guards),knee-armor,hardware,4,no,steel,gap,provisional 2026-12-20,../../models/leg-3d02/output/knee/triangles.csv
+W-24,M24 washer (knee side guards),knee-armor,hardware,4,no,steel,gap,provisional 2026-12-20,../../models/leg-3d02/output/knee/triangles.csv
+LG-330,Recessed knee bearing cover,knee-armor,armor,2,no,gunmetal,exposed,modelled (LG-01-3D-01),knee.md#knee
+H-12040,M12x40 bolt (bearing covers),knee-armor,hardware,8,no,steel,exposed,provisional 2026-12-20,knee.md#knee
+W-12,M12 washer (bearing covers),knee-armor,hardware,8,no,steel,exposed,provisional 2026-12-20,knee.md#knee
+LG-400,Front shin plate,calf-armor,armor,1,no,off-white,exposed,modelled (LG-01-3D-01),shin-and-calf.md#shin-and-calf-structure
+LG-480,Shin front plate stay,calf-armor,structure,2,no,gunmetal,hidden,provisional 2026-12-20,shin-and-calf.md#shin-and-calf-refinement
+LG-410-L,Calf side shell outer,calf-armor,armor,1,yes,off-white,exposed,modelled (LG-01-3D-01),shin-and-calf.md#shin-and-calf-structure
+LG-415-L,Calf side shell inner,calf-armor,armor,1,yes,off-white,exposed,modelled (LG-01-3D-01),shin-and-calf.md#shin-and-calf-structure
+LG-482-L,Calf outer shell stay,calf-armor,structure,1,yes,gunmetal,hidden,provisional 2026-12-20,shin-and-calf.md#shin-and-calf-refinement
+LG-483-L,Calf inner shell stay,calf-armor,structure,1,yes,gunmetal,hidden,provisional 2026-12-20,shin-and-calf.md#shin-and-calf-refinement
+H-24090,M24x90 bolt (calf and shin stay feet),calf-armor,hardware,8,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#shin-and-calf-refinement
+W-24,M24 washer (calf and shin stay feet),calf-armor,hardware,8,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#shin-and-calf-refinement
+LG-420,Rear engine shroud,calf-armor,armor,1,no,off-white,exposed,modelled (LG-01-3D-01),shin-and-calf.md#shin-and-calf-structure
+S-36140,M36x140 captive screw (calf plates and shroud),calf-armor,hardware,16,no,steel,gap,provisional 2026-12-20,shin-and-calf.md#shin-and-calf-refinement
+W-36,M36 washer (calf plates and shroud),calf-armor,hardware,16,no,steel,gap,provisional 2026-12-20,shin-and-calf.md#shin-and-calf-refinement
+LG-430,Central bridge panel,calf-armor,armor,1,no,off-white,exposed,modelled (LG-01-3D-01),shin-and-calf.md#calf-thrusters
+S-24090,M24x90 captive screw (bridge panel),calf-armor,hardware,4,no,steel,gap,provisional 2026-12-20,shin-and-calf.md#calf-thrusters
+W-24,M24 washer (bridge panel),calf-armor,hardware,4,no,steel,gap,provisional 2026-12-20,shin-and-calf.md#calf-thrusters
+LG-460-A,Calf access hatch outer,calf-armor,service,1,no,off-white,exposed,modelled (LG-01-3D-01),visual-design/turnaround/README.md
+LG-460-B,Calf access hatch inner,calf-armor,service,1,no,off-white,exposed,modelled (LG-01-3D-01),visual-design/turnaround/README.md
+LG-461,Hatch hinge pin,calf-armor,joint,2,no,steel,gap,provisional 2026-12-20,visual-design/turnaround/README.md
+H-12030,M12x30 bolt (hatch hinge pin keepers),calf-armor,hardware,2,no,steel,gap,provisional 2026-12-20,visual-design/turnaround/README.md
+W-12,M12 washer (hatch hinge pin keepers),calf-armor,hardware,2,no,steel,gap,provisional 2026-12-20,visual-design/turnaround/README.md
+LG-470,Grab rail,calf-armor,service,2,no,safety ochre,exposed,modelled (LG-01-3D-01),visual-design/turnaround/README.md
+H-24070,M24x70 bolt (grab rails),calf-armor,hardware,4,no,steel,exposed,provisional 2026-12-20,visual-design/turnaround/README.md
+W-24,M24 washer (grab rails),calf-armor,hardware,4,no,steel,exposed,provisional 2026-12-20,visual-design/turnaround/README.md

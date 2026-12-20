@@ -1,0 +1,116 @@
+step_id,stage,station,subassembly,action,parts,hardware,tool,access_dir,prereq_steps,merge_after,notes
+B01,bench,cylinder jig (two stations),knee-cylinder,place,LG-341×2,,two-hand carry,-Z (into V-cradles),,,"Batch page, both knee cylinders. Lay a barrel in each V-cradle, base eye to the headstock; cradle clamps close on the barrel."
+B02,bench,cylinder jig (two stations),knee-cylinder,place,LG-347×2,LG-348×2,circlip pliers,+X (eye axis),B01,,"Press a base-eye bearing into each barrel eye and ring it; the cradle holds the barrel, not the eye."
+B03,bench,cylinder jig (two stations),knee-cylinder,place,LG-343×2;LG-351×2;LG-342×2,,jig gland spanner,axial (rod end),B01,,"One sub-operation per barrel: rod and piston along the jig axis onto the tailstock rest, wiper into the gland, gland nut seated with the jig spanner."
+B04,bench,cylinder jig (two stations),knee-cylinder,place,LG-344×2;LG-347×2,LG-348×2,circlip pliers,axial (rod end),B03,,"Thread each rod eye on, clocked parallel to its base eye; press and ring its bearing."
+B05,bench,cylinder jig (two stations),knee-cylinder,bolt,LG-350×2,H-12030×4;W-12×4,torque wrench M12,radial,B04,knee_cylinder_rod,Lock collar on each rod eye thread.
+B06,bench,cylinder jig (two stations),knee-cylinder,bolt,LG-349×2,H-12040×8;W-12×8,torque wrench M12,above,B01,,Load-holding valve block on each barrel head.
+B07,bench,cylinder jig (two stations),knee-cylinder,bolt,LG-352×2;LG-353×2;LG-354×2,H-12030×4;W-12×4;H-12040×4;W-12×4,"jig neutral wheel, torque wrench M12",side (jig front),B02;B05;B06,knee_cylinder_barrel,"Position sensor, then the index rail. The headstock wheel sets both to neutral span 2.100 m (one control); drop each captive index pin. Batch milestone: both cylinders ready (LG-340)."
+B08,bench,cylinder jig (two stations),knee-cylinder,bench,,,jig clamp control,-,B07,,Open the cradle clamps. The jig is the staging rack until the jib collects each cylinder.
+B09,bench,"thruster stand (two stations, stand hoist)",thruster-unit,bench,LG-451×2,,stand hoist,-Z (onto stations),,,"Batch page, both thruster units. The stand hoist lifts each engine body from its store beside the stand onto a station, injector head down. No ridden trip."
+B10,bench,"thruster stand (two stations, stand hoist)",thruster-unit,place,LG-452×2,,stand hoist,-Z (onto flange),B09,,Bell nozzle onto each chamber flange; the spigot locates it.
+B11,bench,"thruster stand (two stations, stand hoist)",thruster-unit,bolt,LG-453×2,H-12040×4;W-12×4,torque wrench M12,radial,B10,,"V-band clamp round each joint, two T-bolts."
+B12,bench,"thruster stand (two stations, stand hoist)",thruster-unit,bolt,LG-454×2,H-12040×8;W-12×8,torque wrench M12,radial (head side),B09,,Propellant valve and igniter block on each injector head.
+B13,bench,"thruster stand (two stations, stand hoist)",thruster-unit,bolt,LG-455×4,H-12030×4;W-12×4,torque wrench M12,radial,B11;B12,thruster_unit,Two collar bands on each bell. Batch milestone: both units ready (LG-450).
+B14,bench,"thruster stand (two stations, stand hoist)",thruster-unit,bench,,,stand clamp control,-,B13,,Release the station clamps for crane pickup.
+S01,skeleton,"leg rig, roll 0 (front up)",shin-frame,crane,LG-100-L×1,,service crane,-Z (axial onto key),foot:T04,,"Shin onto the adapter key and the holder's shin pads. Seat holds the landed load: release the hook, then fasten."
+S02,skeleton,"leg rig, roll 0 (front up)",shin-frame,bolt,,H-36090×4;W-36×4,torque wrench M36,-Z (heads from knee side),S01,,"Ankle flange, four M36 in the 80 x 120 socket corridors. Leg-owned (coordinator rule); the foot rig's clamps hold until these are in."
+S03,skeleton,"leg rig, roll 0 (front up)",shin-frame,engage,,,foot support,-Z (under the foot),S02,,Push the leg rig's foot support under the foot. Then the foot manual's T05 withdraws the foot rig's sole support.
+S04,skeleton,"leg rig, roll 0 (front up)",shin-frame,engage,,,joint restraints,-X and +X,S02,,"Ankle braces, outboard then inboard."
+S05,skeleton,"leg rig, roll 0 (front up)",shin-frame,bolt,LG-513×1,H-12030×4;W-12×4,torque wrench M12,+X (inner face),S02,,Shin socket at the foot plug datum.
+S06,skeleton,"leg rig, roll 0 (front up)",shin-frame,connect,,,hand,+X (inner face),S05,,Unpark the FA-605-L shin plug (fitted in the foot by the foot manual) and mate it into LG-513. Independent of the knee work.
+S07,skeleton,"leg rig, roll 0 (front up)",knee-joint,place,LG-130×2,,hand,-X and +X (axial),S04,,Both journal bearings into the shin knee boss.
+S08,skeleton,"leg rig, roll 0 (front up)",knee-joint,place,LG-135×2,,hand,-X and +X (axial),S07,,A thrust spacer at each end of the boss.
+S09,skeleton,"leg rig, roll 0 (front up)",thigh-frame,crane,LG-110-L×1,,service crane,-Z (axial over boss),S08,,"Fork cheeks straddle the boss and spacers; the fork pads land on the holder. Seat holds the landed load: release the hook, then fasten."
+S10,skeleton,"leg rig, roll 0 (front up)",knee-joint,place,LG-140×1,,hand (two-hand carry),"-X outboard, travels +X",S09,,Axle from the outboard aisle (1.20 m clear).
+S11,skeleton,"leg rig, roll 0 (front up)",knee-joint,bolt,LG-150×1,H-12050×2;W-12×2,torque wrench M12,-X outboard,S10,,Retaining cap.
+S12,skeleton,"leg rig, roll 0 (front up)",knee-joint,engage,,,joint restraints,-X and +X,S11,,Knee braces.
+S13,skeleton,"leg rig, roll 0 (front up)",thigh-frame,crane,LG-120-L×1,,service crane,-Z (axial onto flange),S12,,"Spar onto the fork flange spigot; ball end toward the turnover. Seat holds the landed load: release the hook, then fasten."
+S14,skeleton,"leg rig, roll 0 (front up)",thigh-frame,bolt,,LG-H24100×4;W-24×4,torque wrench M24,-Z (heads on spar side),S13,,Fork flange.
+S15,skeleton,"leg rig, roll 0 (front up)",thigh-frame,engage,,,joint restraints,-X and +X,S14,,Flange braces (stowed again at A00).
+S16,skeleton,"leg rig, roll 0 (front up)",knee-joint,bolt,LG-155×2,H-24070×4;W-24×4,torque wrench M24,-X and +X,S11,,Extension stops on the fork cheek fronts; they meet the shin boss at full extension.
+H01,hip end,"leg rig, roll 0 (front up)",thigh-frame,bolt,LG-125×2,H-24070×4;W-24×4,torque wrench M24,-X and +X (split bolts),S13,,"Neck collar halves over the key flat; one tongue each side. Identical halves, the second turned 180 deg."
+H02,hip end,"leg rig, roll 0 (front up)",thigh-frame,bolt,LG-240-L×1,LG-H24100×2;W-24×2,torque wrench M24,+Y (front up),S13,,Outer-front lug carrier on its keyed saddle.
+H03,hip end,"leg rig, roll 0 (front up)",thigh-frame,bolt,LG-242-L×1,LG-H24100×2;W-24×2,torque wrench M24,+Y (front up),S13,,Inner-front lug carrier.
+H04,hip end,"leg rig, roll 0 (front up)",services,bolt,LG-250-L×1,H-24070×4;W-24×4,torque wrench M24,+Y (front up),S13,,"Service block on the spar front-inner face, ports +Y. Position provisional: the thigh notes record it on LG-242's cartridge axis; the spar run moves it."
+H05,hip end,"leg rig, roll 0 (front up)",services,connect,LG-255×1;LG-256×2,H-12030×4;W-12×4,torque wrench M12,+Y and +X,H04,,"U-loop: leg end into the block, clipped along the front-inner channel; free end parked in the upper clip. The hip manual couples it at the gantry (HL-17)."
+H06,hip end,"leg rig, roll 0 (front up)",thigh-armor,bolt,LG-260-A×1,H-24090×4;W-24×4,torque wrench M24,+Y (front up),H02;H03,,First front outrigger. Carriers first so the outriggers don't shadow their bolts.
+H07,hip end,"leg rig, roll 0 (front up)",thigh-armor,bolt,LG-260-B×1,H-24090×4;W-24×4,torque wrench M24,+Y (front up),H02;H03,,Mirrored front outrigger.
+T01,turnover,leg rig,rig,engage,,,turnover box,-,S03;S04;S12;S15;foot:T05,,Guidance: raise the turnover and roll to 180 (rear up). Needs the foot rig gone and every brace on.
+H08,hip end,"leg rig, roll 180 (rear up)",thigh-frame,bolt,LG-244-L×1,LG-H24100×2;W-24×2,torque wrench M24,-Y (rear up),S13,,Inner-rear lug carrier.
+C01,cradle,"leg rig, roll 180 (rear up)",thruster-cradle,crane,LG-440×1,,service crane,"-Y (from behind, lowered)",S04,,"Cradle onto the shin rear pads before the knee cylinders, whose lower ends would block it. Gravity holds it at roll 180. Seat holds the landed load: release the hook, then fasten."
+C02,cradle,"leg rig, roll 180 (rear up)",thruster-cradle,bolt,,H-36140×8;W-36×8,torque wrench M36,-Y,C01,,Cradle to shin.
+C03,cradle,"leg rig, roll 180 (rear up)",thruster-cradle,bolt,LG-442×1,H-12040×4;W-12×4,torque wrench M12,-Y,C02,,Heat shield between the engine seats.
+C04,cradle,"leg rig, roll 180 (rear up)",services,bolt,LG-505×1,H-12040×4;W-12×4,torque wrench M12,-Y,C02,,Feed manifold on the cradle crown.
+C05,cradle,"leg rig, roll 180 (rear up)",thruster-cradle,bolt,LG-444×2,H-24090×4;W-24×4,torque wrench M24,-Y,C02,,"Both shroud hanger rails, two bolts each."
+K01,knee cylinders,"leg rig, roll 180 (rear up)",knee-drive,bolt,LG-346-A×1,H-24070×4;W-24×4,torque wrench M24,-X (lateral),C02,,"Lower bracket outer, approached from the side past the cradle crown."
+K02,knee cylinders,"leg rig, roll 180 (rear up)",knee-drive,bolt,LG-346-B×1,H-24070×4;W-24×4,torque wrench M24,+X (lateral),C02,,Lower bracket inner.
+K03,knee cylinders,"leg rig, roll 180 (rear up)",knee-drive,bolt,LG-345-A×1,H-24070×4;W-24×4,torque wrench M24,-Y,S14,,"Upper bracket outer, on the spar lower load box."
+K04,knee cylinders,"leg rig, roll 180 (rear up)",knee-drive,bolt,LG-345-B×1,H-24070×4;W-24×4,torque wrench M24,-Y,S14,,Upper bracket inner.
+K05,knee cylinders,"leg rig, roll 180 (rear up)",knee-drive,crane,LG-340×1,,rig jib hoist,-Y (lowered),B08;K01;K03;S12,,"Either ready cylinder, locked at neutral; both eyes drop into the open-top clevis rests. Gravity holds it at roll 180. Seat holds the landed load: release the hook, then fasten."
+K06,knee cylinders,"leg rig, roll 180 (rear up)",knee-drive,pin,,LG-P95400×1;LG-K95×1;H-12030×1;W-12×1,pin driver,-X outboard,K05,,Lower eye pin and keeper.
+K07,knee cylinders,"leg rig, roll 180 (rear up)",knee-drive,pin,,LG-P95400×1;LG-K95×1;H-12030×1;W-12×1,pin driver,-X outboard,K05,,Upper eye pin and keeper.
+K08,knee cylinders,"leg rig, roll 180 (rear up)",knee-drive,crane,LG-340×1,,rig jib hoist,-Y (lowered),B08;K02;K04;S12,,"The other cylinder into the inner clevis rests. Seat holds the landed load: release the hook, then fasten."
+K09,knee cylinders,"leg rig, roll 180 (rear up)",knee-drive,pin,,LG-P95400×1;LG-K95×1;H-12030×1;W-12×1,pin driver,+X inboard,K08,,Lower eye pin and keeper.
+K10,knee cylinders,"leg rig, roll 180 (rear up)",knee-drive,pin,,LG-P95400×1;LG-K95×1;H-12030×1;W-12×1,pin driver,+X inboard,K08,thigh_frame,Upper eye pin and keeper.
+V01,services,"leg rig, roll 180 (rear up)",services,bolt,LG-500×1,H-12040×4;W-12×4,torque wrench M12,-Y,S14,,Knee manifold in the rear channel. Routing provisional until the spar run clears the hip-cylinder corridors.
+V02,services,"leg rig, roll 180 (rear up)",services,connect,LG-501-L×1,,spanner,+X then -Y (round the inner side),V01;H04,,Rigid hydraulic pair: service block to manifold. Routing provisional until the spar run clears the hip-cylinder corridors.
+V03,services,"leg rig, roll 180 (rear up)",services,connect,LG-502×1,,spanner,-Y,V01;K05,,Hose pair: manifold to the outer cylinder's valve block.
+V04,services,"leg rig, roll 180 (rear up)",services,connect,LG-502×1,,spanner,-Y,V01;K08,,Hose pair: manifold to the inner cylinder's valve block.
+V05,services,"leg rig, roll 180 (rear up)",services,connect,LG-503-L×1,,spanner,+X then -Y,H04,,Rigid propellant pair: service block (new propellant dry-break) to the knee. Routing provisional until the spar run clears the hip-cylinder corridors.
+V06,services,"leg rig, roll 180 (rear up)",services,connect,LG-510×1,,hand,+X then -Y,H04,,Thigh harness: service block to the knee. Routing provisional until the spar run clears the hip-cylinder corridors.
+V07,services,"leg rig, roll 180 (rear up)",services,connect,,,hand,-Y,V06;K05;K08,,Plug both cylinder sensor leads into the harness branches.
+V08,services,"leg rig, roll 180 (rear up)",services,bolt,LG-520×3,H-12030×6;W-12×6,torque wrench M12,-Y,V02;V05;V06,,Three six-way clamp blocks over the six runs. Routing provisional until the spar run clears the hip-cylinder corridors.
+V09,services,"leg rig, roll 180 (rear up)",services,bolt,LG-230×1,H-12040×6;W-12×6,torque wrench M12,-Y,V08,thigh_services,Cable guard over the channel. Position provisional: the thigh notes record it on LG-244's cartridge axis; the spar run moves it.
+V10,services,"leg rig, roll 180 (rear up)",services,connect,LG-504×1,,spanner,-Y,V05;C04,,Crossover feed loop across the open rear knee to the feed manifold.
+V11,services,"leg rig, roll 180 (rear up)",services,connect,LG-512×1,,hand,+X then -Y,S05;C02,,Shin harness down the shin side into LG-513; igniter branches parked on the cradle.
+V12,services,"leg rig, roll 180 (rear up)",services,connect,LG-511×1,,hand,-Y,V06;V11,,Crossover harness across the open rear knee.
+V13,services,"leg rig, roll 180 (rear up)",services,bolt,LG-521×4,H-12030×4;W-12×4,torque wrench M12,-Y and +X,V11,,Four two-way clamps along the shin harness.
+E01,engines,"leg rig, roll 180 (rear up)",thruster-cradle,crane,LG-450×1,,service crane,-Y (lowered into seat),B14;C03;C04;K05;K08;V10,,"Either ready unit into the upper seat, once both cylinder bodies are in. Seat holds the landed load: release the hook, then fasten."
+E02,engines,"leg rig, roll 180 (rear up)",thruster-cradle,bolt,LG-441×1,H-24070×6;W-24×6,torque wrench M24,-Y,E01,,Retaining ring.
+E03,engines,"leg rig, roll 180 (rear up)",services,connect,LG-506-A×1,,spanner,-Y,E02;V11,,Upper feed hoses to the valve block; plug the upper igniter branch.
+E04,engines,"leg rig, roll 180 (rear up)",thruster-cradle,crane,LG-450×1,,service crane,-Y (lowered into seat),B14;C03;C04;V10,,"The other unit into the lower seat. Seat holds the landed load: release the hook, then fasten."
+E05,engines,"leg rig, roll 180 (rear up)",thruster-cradle,bolt,LG-441×1,H-24070×6;W-24×6,torque wrench M24,-Y,E04,,Retaining ring.
+E06,engines,"leg rig, roll 180 (rear up)",services,connect,LG-506-B×1,,spanner,-Y,E05;V11,calf_internal,Lower feed hoses; plug the lower igniter branch.
+A01,armour,"leg rig, roll 180 (rear up)",thigh-armor,bolt,LG-270-L×1,H-24090×2;W-24×2,torque wrench M24,-Y,V09,,Outer rear stay beside the channel.
+A02,armour,"leg rig, roll 180 (rear up)",thigh-armor,bolt,LG-271-L×1,H-24090×2;W-24×2,torque wrench M24,-Y,V09,,Inner rear stay.
+T02,turnover,leg rig,rig,engage,,,turnover box,-,,,"Guidance: roll back to 0 (front up) and lower the turnover, so the sides and front are at working height."
+A00,armour,"leg rig, roll 0 (front up)",rig,engage,,,joint restraints,-X and +X,K06;K07;K09;K10;S14,,Stow knee and flange braces: the pinned cylinders' neutral locks now hold the knee and the flange is bolted. Undo of any knee pin re-engages the braces first.
+A03,armour,"leg rig, roll 0 (front up)",thigh-armor,bolt,LG-265-L×1,H-24090×2;W-24×2,torque wrench M24,-X,K07,,"Outer cheek stay, after the outer upper pin it would shadow."
+A04,armour,"leg rig, roll 0 (front up)",thigh-armor,bolt,LG-266-L×1,H-24090×2;W-24×2,torque wrench M24,+X,K10,thigh_armour_brackets,Inner cheek stay.
+A05,armour,"leg rig, roll 0 (front up)",thigh-armor,crane,LG-210-L×1,,rig jib hoist,"-X, travels +X",A03;A00;V03;V04;V07,,"Outer cheek: tabs into the stay sockets carry it. Seat holds the landed load: release the hook, then fasten. Covers the outer cylinder head, hoses and sensor plug."
+A06,armour,"leg rig, roll 0 (front up)",thigh-armor,bolt,,S-36140×4;W-36×4;S-24090×4;W-24×4,torque wrench M36 and M24,-X,A05,,"Four captive M36, then the four captive field screws."
+A07,armour,"leg rig, roll 0 (front up)",thigh-armor,crane,LG-215-L×1,,rig jib hoist,"+X, travels -X",A04;A00;V02;V05;V06;H05;V03;V04;V07,,"Inner cheek, after the runs that pass round the inner side. The other leg is not yet beside it. Seat holds the landed load: release the hook, then fasten."
+A08,armour,"leg rig, roll 0 (front up)",thigh-armor,bolt,,S-36140×4;W-36×4,torque wrench M36,+X,A07,,Four captive M36.
+A09,armour,"leg rig, roll 0 (front up)",knee-armor,bolt,LG-330×1,H-12040×4;W-12×4,torque wrench M12,-X,S11,,Outer bearing cover over the axle cap.
+A10,armour,"leg rig, roll 0 (front up)",knee-armor,bolt,LG-330×1,H-12040×4;W-12×4,torque wrench M12,+X,S10,,Inner bearing cover.
+A11,armour,"leg rig, roll 0 (front up)",knee-armor,bolt,LG-320-L×1,S-24090×2;W-24×2,torque wrench M24,-X,A09;A00,,Outer knee guard round the recessed cover.
+A12,armour,"leg rig, roll 0 (front up)",knee-armor,bolt,LG-325-L×1,S-24090×2;W-24×2,torque wrench M24,+X,A10;A00,knee_guards,Inner knee guard.
+A13,armour,"leg rig, roll 0 (front up)",calf-armor,bolt,LG-482-L×1,H-24090×2;W-24×2,torque wrench M24,-X,S04,,Outer calf shell stay.
+A14,armour,"leg rig, roll 0 (front up)",calf-armor,bolt,LG-483-L×1,H-24090×2;W-24×2,torque wrench M24,+X,S04,,Inner calf shell stay.
+A15,armour,"leg rig, roll 0 (front up)",calf-armor,crane,LG-410-L×1,,rig jib hoist,"-X, travels +X",A13;K06;E03;E06;V13,,"Outer calf shell, after engines, lower pins and shin clamps. Seat holds the landed load: release the hook, then fasten."
+A16,armour,"leg rig, roll 0 (front up)",calf-armor,bolt,,S-36140×4;W-36×4,torque wrench M36,-X,A15,,Four captive M36.
+A17,armour,"leg rig, roll 0 (front up)",calf-armor,crane,LG-415-L×1,,rig jib hoist,"+X, travels -X",A14;K09;E03;E06;V13,,"Inner calf shell. Seat holds the landed load: release the hook, then fasten."
+A18,armour,"leg rig, roll 0 (front up)",calf-armor,bolt,,S-36140×4;W-36×4,torque wrench M36,+X,A17,,Four captive M36.
+A19,armour,"leg rig, roll 0 (front up)",calf-armor,pin,LG-460-A×1,LG-461×1;H-12030×1;W-12×1,pin driver,-X,A16,,Outer hatch on its hinge pin; latch closed.
+A20,armour,"leg rig, roll 0 (front up)",calf-armor,pin,LG-460-B×1,LG-461×1;H-12030×1;W-12×1,pin driver,+X,A18,,Inner hatch.
+A21,armour,"leg rig, roll 0 (front up)",calf-armor,bolt,LG-480×2,H-24090×4;W-24×4,torque wrench M24,+Y (front up),S04,,Both shin front stays.
+A22,armour,"leg rig, roll 0 (front up)",calf-armor,crane,LG-400×1,,rig jib hoist,"+Y, travels -Y",A21;A16;A18,,"Front shin plate wraps over the shell front returns; gravity holds it at roll 0. Seat holds the landed load: release the hook, then fasten."
+A23,armour,"leg rig, roll 0 (front up)",calf-armor,bolt,,S-36140×4;W-36×4,torque wrench M36,+Y,A22,,Four captive M36.
+A24,armour,"leg rig, roll 0 (front up)",knee-armor,bolt,LG-310×1,H-24090×4;W-24×4,torque wrench M24,+Y,S01,shin_frame,Kneecap bracket on the upper shin front.
+A25,armour,"leg rig, roll 0 (front up)",knee-armor,bolt,LG-300×1,S-24090×4;W-24×4,torque wrench M24,+Y,A24;S16,,"Kneecap shield over the extension stops, clear of the joint behind it."
+T03,turnover,leg rig,rig,engage,,,turnover box,-,,,Guidance: raise the turnover and roll to 180 for the rear closures.
+A26,armour,"leg rig, roll 180 (rear up)",calf-armor,crane,LG-420×1,,rig jib hoist,"-Y, travels +Y (lowered)",C05;A16;A18;E02;E05;E03;E06,,"Shroud onto the hanger rails, over the shell rear returns; gravity holds it at roll 180. Seat holds the landed load: release the hook, then fasten."
+A27,armour,"leg rig, roll 180 (rear up)",calf-armor,bolt,,S-36140×4;W-36×4,torque wrench M36,-Y,A26,,Four captive M36.
+A28,armour,"leg rig, roll 180 (rear up)",calf-armor,bolt,LG-430×1,S-24090×4;W-24×4,torque wrench M24,-Y,A27;C03,,Bridge panel between the nozzle openings.
+A29,armour,"leg rig, roll 180 (rear up)",calf-armor,bolt,LG-470×2,H-24070×4;W-24×4,torque wrench M24,-Y,A27,calf_armour_shell,Both grab rails.
+A30,armour,"leg rig, roll 180 (rear up)",thigh-armor,crane,LG-220-L×1,,rig jib hoist,"-Y, travels +Y",A01;A06;K07;V09;V03;V04;V07,,"Outer rear cover closes over the outer cheek return. Seat holds the landed load: release the hook, then fasten."
+A31,armour,"leg rig, roll 180 (rear up)",thigh-armor,bolt,,S-36140×4;W-36×4,torque wrench M36,-Y,A30,,Four captive M36.
+A32,armour,"leg rig, roll 180 (rear up)",thigh-armor,crane,LG-225-L×1,,rig jib hoist,"-Y, travels +Y",A02;A08;K10;V09;H08;V03;V04;V07,,"Inner rear cover. Seat holds the landed load: release the hook, then fasten."
+A33,armour,"leg rig, roll 180 (rear up)",thigh-armor,bolt,,S-36140×4;W-36×4,torque wrench M36,-Y,A32,,Four captive M36. The centre channel stays open for the hip's rear pin.
+T04,turnover,leg rig,rig,engage,,,turnover box,-,,,Guidance: roll to 0 and lower the turnover.
+D01,dock,leg rig,rig,engage,,,foot support,-,A06;A08;A11;A12;A19;A20;A23;A25;A28;A29;A31;A33;H01;H05;H06;H07;H08;S06;S16;V03;V04;V07;V09;V12;E03;E06,,"Foot support away. Leg milestone dock_ready: everything but LG-200 and its screws. Interlock, not a step: turnover at roll 0 and lowered."
+D02,dock,leg rig,rig,engage,,,transfer table lever,-,D01,,Table to the left-hip lane.
+D03,dock,leg rig,rig,engage,,,bogie box,-,D02,,"Travel to the bay stop (lower gantry open). The hip manual takes over at HL-01 to HL-18 (rise, ring, cage, cylinders, pins, catches, hoses, U-loop, release gate)."
+D04,dock,"gantry, deck 8.4",thigh-armor,crane,LG-200×1,,service crane,"+Y, travels -Y",hip:HL-17;hip:HL-18;H06;H07;A06;A08,,"Thigh front plate last: it covers the front hip pins and the service block. Lowered between the hip front (Y+0.90) and the deck edge (Y+1.40) past the PV-502 brackets; tabs carry it. Seat holds the landed load: release the hook, then fasten. Follows the hip's U-loop coupling (HL-17) and release gate (HL-18)."
+D05,dock,"gantry, deck 8.4",thigh-armor,bolt,,S-36140×4;W-36×4;S-24090×4;W-24×4,torque wrench M36 and M24,+Y,D04,thigh_armour_shell,Four captive M36 and four rib ties; the lower pair is about 0.8 m below deck level. The hip's front guards (HG-03) follow.

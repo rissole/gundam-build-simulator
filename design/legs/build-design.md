@@ -1,0 +1,439 @@
+# Left leg build design (look demo)
+
+2026-12-20 · Design only, under delegated authority · Revised after independent review
+
+How the left leg, from hip ball to ankle flange, is built on the leg rig for the
+[look demo](../game/look-demo-plan.md) (phase 2).
+
+| File | Contents |
+| --- | --- |
+| [leg-components-detailed.csv](leg-components-detailed.csv) | 169 rows, 100 part numbers, **615 physical objects** per leg (484 bolts and washers). Also 2 prepared knee cylinders and 2 prepared thruster units. Supersedes [leg-components.csv](leg-components.csv) (41 rows) for builds |
+| [build-steps.csv](build-steps.csv) | **115 steps**: prerequisites, station, tool, access direction and merge closures. Installs every leg object once. Steps from other manuals are referenced as `foot:T04` or `hip:HL-18` and never copied |
+
+Coordinates are leg-local metres as in LG-01: ground origin under the ankle,
++X inner, +Y forward, +Z up. Ankle Z1.0, knee Z5.10, hip Z9.20. The right leg
+mirrors this: -L parts become -R, -A/-B parts swap places, and access
+directions mirror in X. The right leg's foot arrives differently; see
+[Foot transfer](#foot-transfer-and-ownership-at-the-ankle).
+
+## Renumbering (model runs must follow)
+
+One physical fastener has one number across the robot. Variant suffixes are -A,
+-B… only; the "-C = captive" idea is dropped. Captive screws are a different
+fastener type from plain bolts, so they get their own hardware code, **S**
+(screw), beside H (bolt) and W (washer). This leaves every existing plain
+number (H-36140, H-12050, H-12040) unchanged.
+
+| Was | Now | Where it must change |
+| --- | --- | --- |
+| LG-H36140 (captive M36×140) | **S-36140** | Leg CSV (done). Thigh GLB node names in the next model run |
+| LG-H24090-A (captive M24×90) | **S-24090** | Leg CSV (done). Thigh and knee GLBs |
+| PV-H24090 (captive M24×90, same screw) | **S-24090** | Hip CSV and hip steps (hip author) |
+| LG-H24090 (plain M24×90) | **H-24090** | Leg CSV (done). Thigh GLB (brackets) and knee GLB (kneecap bracket) |
+| PV-H12040 (M12×40) | **H-12040** (existing shared) | Hip CSV and hip steps (hip author) |
+| H-12050-C (foot captive M12×50) | **S-12050** (recommended) | Foot CSV (foot author). The leg's plain axle-cap screws stay H-12050 |
+| W-36 modelled 5 mm on the thigh plates | **W-36 stays the shared 6 mm washer** | The next thigh model run corrects the 20 washer meshes and their seats |
+| LG-360 knee eye pin | **LG-P95400** (Ø95 × 400) | Leg CSV (done). Follows PV-P60220 / SH-P40 |
+| LG-361 eye-pin keeper | **LG-K95** | Leg CSV (done). Follows PV-K60 / SH-K40 |
+| LG-260-L / LG-260-R | **LG-260-A / LG-260-B** | Already in the thigh GLB |
+| LG-345, LG-346, LG-460 ("handed", qty 2) | **-A outer / -B inner** | Mirror pairs on one leg that swap on the right leg, like FA-100-A/-B |
+| LG-100, 110, 120, 210, 215, 220, 225, 240, 242, 244, 250, 320, 325, 410, 415 | **same number + -L** | The right leg uses -R. The game already labels LG-100-L and LG-120-L |
+| LG-340, LG-450 (one object each) | **Prepared assemblies** of LG-341…344 + LG-347…354, and LG-451…455 | Split into parts in the knee-cylinder and thruster model runs |
+
+The four shin-flange bolts H-36090 and washers W-36 are now leg rows. The foot
+CSV must drop its "Shin flange" rows (foot author).
+
+## Decisions
+
+1. **Order: skeleton → hip-end fittings → thruster cradle → knee cylinders →
+   services → engines → armour → dock.** The cradle goes before the cylinders
+   because their lower ends (X±0.44, Z4.30) would block it coming down; LG-01
+   [open question 36](../../models/leg-lg01/OPEN_QUESTIONS.md) resolved it the
+   same way. The engines come after the cylinder bodies and the services.
+2. **Armour goes on at the rig, except the thigh front plate LG-200.** LG-200 goes
+   on at the gantry after the hip pages. Reasons and risks are
+   [below](#armour-before-or-after-docking).
+3. **The turnover sets the rhythm.** The work goes roll 0 (front up) → roll 180
+   (rear up, raised) → roll 0, lowered → roll 180, raised → roll 0, lowered. The
+   turnover steps (T01–T04) are guidance pages. Roll state is an access condition,
+   not a prerequisite: no later step lists a T step, and D01 checks "roll 0,
+   lowered" as an interlock.
+4. **Bench batches.**
+   - Both knee cylinders: 8 pages on the **cylinder jig**, a floor jig like the
+     hip's. Its headstock wheel sets the neutral span.
+   - Both thruster units: 6 pages on the **thruster stand**, which has its own
+     hoist.
+
+   Everything else is built in place.
+5. **The knee cylinders carry neutral locks** (rail and captive pin, as on the hip
+   cylinders). Once both cylinders are pinned, they hold the knee, and the knee
+   and flange braces are stowed (A00). Undoing a knee pin re-engages the braces
+   first.
+6. **Seats hold their landed load** (user decision, hook ride). Every crane and
+   jib landing seats on a key, spigot, rest or tab, or sits under gravity at its
+   roll state. The hook is released before fastening. No step needs
+   `seat_holds false`.
+7. **Rigid parts merge by rigid frame**: thigh, shin, each cylinder half and each
+   thruster unit. Nothing merges across the knee, the cylinder slide, a flexible
+   run or a hinged hatch.
+8. **Grouping:** one step per connection (a bolt pattern is one step).
+   - Identical brackets on one face share a step.
+   - At the bench, parts that form one sub-operation share a step: rod, wiper and
+     gland; sensor, rail and index pin.
+   - Each distinct rig part has its own placement.
+   - Batch pages build both units of a pair together.
+
+   This grouping works whichever fastener rule the user picks
+   ([Q1](#open-questions)).
+
+## Subassembly tree
+
+Logical groups add no inventory object. `[bench]` = built on the jig or stand
+and installed as one prepared object. `[foot]` and `[hip]` mark other manuals'
+pages, referenced by step ID.
+
+```
+left leg
+├─ complete left foot [foot T01–T05: seat at the leg rig's foot station, then withdraw]
+├─ shin frame ─ LG-100-L, H-36090 ×4 + W-36 ×4, LG-513 socket, LG-130 bearings
+│  ├─ knee drive, lower ─ LG-346-A/-B brackets, lower LG-P95400 pins + LG-K95 keepers
+│  ├─ calf internal ─ LG-440 cradle, LG-441 rings ×2, LG-442 heat shield, LG-505 feed manifold,
+│  │                  LG-444 hangers ×2, LG-506-A/-B feed hoses, LG-512 shin harness, LG-521 clamps ×4
+│  │  └─ thruster units ×2 [bench] ─ LG-451 body, LG-452 nozzle, LG-453 clamp, LG-454 valve block, LG-455 bands ×2
+│  ├─ calf armour ─ LG-482-L / 483-L / LG-480 ×2 stays; LG-410-L, 415-L, LG-400, LG-420, LG-430, LG-470 ×2
+│  │  └─ hatches LG-460-A/-B on LG-461 hinge pins
+│  └─ kneecap ─ LG-310 bracket, LG-300 shield
+├─ knee joint ─ LG-135 spacers, LG-140 axle, LG-150 cap, LG-155 stops ×2
+├─ thigh frame ─ LG-110-L fork, LG-120-L spar
+│  ├─ hip end ─ LG-125 collar halves ×2, LG-240-L / 242-L / 244-L carriers
+│  ├─ knee drive, upper ─ LG-345-A/-B brackets, upper LG-P95400 pins + LG-K95 keepers
+│  │  └─ knee cylinders ×2 [bench] ─ LG-341…344, LG-347…354 (barrel half and rod half)
+│  ├─ thigh services ─ LG-250-L block, LG-255 U-loop + LG-256 clips, LG-500 manifold,
+│  │                   LG-501-L, LG-503-L, LG-510, LG-520 ×3, LG-230 guard; LG-502 ×2 hoses
+│  ├─ knee crossover ─ LG-504 feed hoses, LG-511 harness (flexible, across the open rear knee)
+│  ├─ knee guards ─ LG-330 ×2, LG-320-L, LG-325-L (on the fork cheeks)
+│  └─ thigh armour ─ LG-260-A/-B, 265-L, 266-L, 270-L, 271-L brackets; LG-210-L, 215-L, 220-L, 225-L; LG-200 [after hip HL-18]
+└─ hip interface [hip HL-01–HL-18] ─ ring, stop cage, three cylinders and pins, catches, hoses, U-loop coupling, release gate
+```
+
+## Bench builds and rig builds
+
+| Build | Where | Pages | Notes |
+| --- | --- | --- | --- |
+| Knee cylinders ×2 (LG-340), B01–B08 | **Cylinder jig**: floor-standing, horizontal V-cradles that clamp the barrel, a tailstock rod rest and a headstock neutral wheel | 8 for the pair | The same jig type as the hip's (one bench mechanic for every cylinder in the demo). It needs a bed of at least 2.6 m and two knee stations (see workshop changes). The wheel sets both to 2.100 m in one control, then the captive index pins drop. The jig is the staging rack until the jib collects each cylinder |
+| Thruster units ×2 (LG-450), B09–B14 | **Thruster stand**: two stations and a stand hoist reaching the engine-body store beside it | 6 for the pair | No ridden crane trip at the bench. The service crane collects each finished unit for E01 / E04 |
+| Everything else | Leg rig | — | Mounted where it is used; the turnover brings every face to a working height |
+
+Bench pages have no rig prerequisite. K05 and K08 need the jig opened (B08), and
+E01 and E04 need the stand released (B14).
+
+## Stages, supports and access
+
+The leg lies along the table with the holder's spine behind it, so at roll 0 it
+lies on its back, front up. The holder grips the fork pads (Z6.10) and shin pads
+(Z2.80) through pad windows in the armour (Q6). The leg rig's foot support takes
+the foot once the shin is bolted. Rolling needs the turnover raised; lowering
+needs roll 0.
+
+| Stage (steps) | Roll / height | Support during work | Access | Content |
+| --- | --- | --- | --- | --- |
+| Foot transfer [foot T01–T05] | — | The foot rig's sole support, until leg S02 | Foot rig controls | The foot manual seats the complete foot at the leg rig's foot station (T04). It withdraws (T05) after the shin bolts (S02) and the leg rig's foot support (S03) |
+| Skeleton (S01–S16) | 0, lowered | Seats: shin on the adapter key and shin pads; fork on the boss and fork pads; spar on the flange spigot. Then braces | Both sides of the table; outboard aisle (−X, 1.20 m) for the axle | Shin, shin bolts, foot support, braces, socket, plug, bearings, spacers, fork, axle, cap, spar, flange, stops |
+| Hip end (H01–H08) | 0; H08 at 180 | Holder; the hip end overhangs the table | Head end of the table | Collar, three carriers, service block, U-loop (parked), front outriggers |
+| Cradle (C01–C05) | 180, raised | Gravity on the shin rear pads | Rear, from the rig gallery | Cradle, heat shield, feed manifold, hangers |
+| Knee cylinders (K01–K10) | 180, raised | Gravity in the open-top clevis rests | Brackets from the sides past the cradle crown; outer pins −X, inner +X | Four brackets, two cylinders, four pins and keepers |
+| Services (V01–V13) | 180, raised | Holder | Rear channel and inner side | Manifold, rigid pairs, hoses, harnesses, clamps, guard, crossover |
+| Engines (E01–E06) | 180, raised | Gravity in the cradle seats | Rear, into the open bay | Two units, rings, feed hoses, igniter plugs |
+| Armour (A00–A33) | 180 → 0 lowered → 180 raised | Tabs in sockets; gravity at roll 0 or 180 | Rear stays at 180; sides and front at 0; rear closures at 180 | Rear stays; braces stowed; sides, knee guards, calf shells, hatches, shin plate, kneecap; then shroud, bridge, rails, thigh rear covers |
+| Dock (D01–D05) + [hip HL-01–HL-18] | 0, lowered | Holder through tilt and rise, until HL-18 | Gantry deck 8.4 m | Travel to the bay. The hip manual takes over (rise, ring, cage, cylinders, pins, U-loop, release gate). Then LG-200 |
+
+Steps with no prerequisite between them can go in any order, for example
+S05–S06 against S07–S16, and the hip-end fittings against the knee.
+
+## Armour before or after docking
+
+**Decision: fit all armour at the rig except LG-200, with its 4 captive M36 and 4
+rib ties (D04–D05).** LG-200 goes on at the gantry after the hip's release gate
+HL-18 (ring, cage, six pins, three locks) and the U-loop coupling HL-17.
+
+Reasons:
+
+- **The second leg's inner plates cannot go on after docking.** LG-215-L,
+  LG-415-L and LG-325-L need a 1.2 m inward pull. Docked thighs (and calves) are
+  0.20 m apart. Fitting at the rig is the only order that works for both legs.
+- **The rig puts every face at working height.** At the gantry the calf hangs at
+  world 3–6 m, below the 8.4 m deck.
+- **Only LG-200 blocks hip work.** The front pins on LG-240-L / 242-L come out
+  along +Y and need about 0.42 m (pin plus tool) inside the plate. The service
+  block sits behind its top. The rear pin on LG-244-L, at leg-local
+  (−0.124, −0.464, 7.400) (0.124 m outboard of the spar axis, per
+  [thigh-and-hip](thigh-and-hip.md#model-settled-working-values--2026-11-01)),
+  comes out along −Y through the open centre channel. The cheeks cover no pin path.
+- **LG-200 comes off along ±Y** independently of the other plates and faces the
+  front deck. It goes on before the hip's front guards; the hip manual adds D05
+  as a prerequisite of HG-03.
+
+Risks:
+
+- **Hip-corridor obstructions are not cleared yet.** The thigh notes record
+  LG-250 (+.412, +.510, 8.240) and the spar fittings on LG-242's cartridge axis,
+  and LG-230 (−.060, −.490, 7.550) on LG-244's. The rear pin's path runs past
+  LG-230. Positions of LG-250 and LG-230, and the routing in V01–V09, are
+  provisional until the spar run moves them (CSV status and step notes say so).
+- **The holder must work beside the first leg** (workshop changes, R1), and the
+  armoured calf hangs low on the table (R2).
+- **LG-200 at the gantry:** the plate spans world 7.3–9.75 m. It is lowered
+  through the 0.5 m slot between the hip front (Y+0.90) and the deck edge
+  (Y+1.40), past the PV-502 guard brackets. Its lower screws sit about 0.8 m
+  below deck level. The insertion path and screw reach are unverified
+  (verification list).
+- **Closures over unfinished work are blocked by data.**
+  - Every plate, cover and guard step depends on each connection it covers. The
+    side plates and rear covers need the cylinder hoses and sensor plugs; LG-200
+    needs HL-17 and HL-18.
+  - The step audit enforces 14 of these closure rules, following prerequisites
+    into the hip manual.
+  - `dock_ready` (D01) needs every rig step.
+
+## Foot transfer and ownership at the ankle
+
+Ownership (coordinator rule):
+
+- **The foot manual** owns everything up to and including the transfer, and
+  fitting FA-605-L inside the foot with its shin plug parked.
+- **The leg manual** owns the four shin bolts (S02, now leg CSV rows) and the
+  shin-plug connect (S06, no new object).
+
+Left leg:
+
+1. Foot T01–T04: the foot rig raises, travels, turns and seats the complete foot
+   at the leg rig's foot station. Its sole support keeps holding.
+2. S01: the shin lands on the adapter key and the holder's shin pads (a ridden
+   trip). The seat holds.
+3. S02: four M36 through the shin plate into the adapter.
+4. S03: the leg rig's foot support goes under the foot.
+5. Foot T05: the foot rig withdraws (its prerequisite is leg S02). T01, the first
+   roll, needs foot T05.
+
+Foot first matches today's accepted flow, and it gives the shin two supports (key
+and pads) when it lands. The foot design's T03/T04 text says the flange "faces the
+shin baseplate". Under this order it should read "the shin's landing position";
+the foot author is asked to align the wording.
+
+**Right leg:** the right foot is a prepared delivery on a crane-carried **sole
+pallet** (foot design Q7). Its pages differ only at the start:
+
+1. A ridden trip lands the pallet and foot at the leg rig's foot station; the
+   pallet locks there and holds.
+2. S01–S03 are the same: shin, bolts, foot support.
+3. The pallet unlocks and the crane lifts it away. This replaces foot T05.
+4. FA-605-R arrives fitted with its plug parked, so S06 is the same.
+
+All later pages mirror the left leg.
+
+## Ownership at the hip
+
+The hip manual owns the docking pages: HL-01 rise, HL-02–HL-04 ring and cage,
+HL-05–HL-16 cylinders, pins, catches and hoses, HL-17 U-loop coupling and HL-18
+release gate (right leg: HR-*). This CSV only references them:
+
+- D01–D03 bring the leg to the bay stop; HL-01 should list D03.
+- D04–D05 fit LG-200 after HL-17 and HL-18.
+- The U-loop LG-255 is a leg object fitted at the rig (H05) with its free end
+  parked. The hip couples it.
+
+The thruster feed needs a source. LG-250-L, LG-255 and the hip's PV-401 gain a
+propellant dry-break pair beside power/data and hydraulics. The hip author is
+asked to add it to PV-401.
+
+## Knee restraint
+
+The braces keep the craned stack aligned until it is retained. The flange is rigid
+once bolted (S14). The knee is held once both cylinders are pinned with neutral
+locks engaged (K06–K10). A00 stows both brace pairs before the cheeks and knee
+guards cover them. The ankle braces stay as today.
+
+**Undo rule:** before a knee eye pin, a cylinder or the flange bolts come out,
+re-engage the knee and flange braces. This matches the hip's rule of reacquiring
+support before undoing retention. Game change: the rig's `braced` interlock
+accepts the locked cylinders in place of the knee braces.
+
+## Merge groups and enclosure
+
+Merging only changes rendering. Identities, slots and undo stay per object
+(`assembly_render_group.gd`). A group **closes when its last member is installed**;
+`merge_after` marks where that happens in the default order. Members already
+fitted batch as usual before then.
+
+| Group | Rigid frame | Members (installing steps) | Closes after |
+| --- | --- | --- | --- |
+| knee_cylinder_barrel ×2 | Cylinder barrel | Barrel, base-eye bearing and ring, gland, wiper, valve block, sensor, index rail and pin, screws (B01–B03, B06–B07) | B07 |
+| knee_cylinder_rod ×2 | Cylinder rod | Rod, rod eye, its bearing and ring, lock collar (B03–B05) | B05 |
+| thruster_unit ×2 | Shin (own group: partly visible) | Whole unit (B09–B13) | B13 |
+| shin_frame | Shin | Shin, shin bolts, socket, bearings, lower brackets and pins, calf and shin stays, kneecap bracket | A24 |
+| thigh_frame | Thigh | Fork, spar, flange bolts, spacers, axle, cap, stops, collar, carriers, upper brackets and pins | K10 |
+| thigh_services | Thigh | Service block, U-loop clips, manifold, rigid pairs, thigh harness, clamp blocks, cable guard | V09 |
+| calf_internal | Shin | Cradle and bolts, heat shield, feed manifold, hangers, engine rings, engine feed hoses, shin harness and clamps | E06 |
+| thigh_armour_brackets | Thigh | Six brackets, 16 + 16 | A04 |
+| knee_guards | Thigh | Bearing covers, both guards | A12 |
+| calf_armour_shell | Shin | Shells, shin plate, kneecap, shroud, bridge, rails | A29 |
+| thigh_armour_shell | Thigh | Five plates, 28 + 28 | D05 (gantry) |
+
+Never merged: LG-255, LG-502 ×2, LG-504 and LG-511 flex, and the hatches LG-460-A/-B
+open.
+
+**Enclosure = `calf_internal`, exactly.** It hides when LG-410-L, LG-415-L,
+LG-420 and LG-430 are fitted **and both hatches are closed**. Removing any of
+these, or opening a hatch, restores it. The whole group hides or shows at once,
+so the batch never needs a partial rebuild. In the calf, the CSV's `hidden`
+visibility now marks exactly these parts. The shin socket LG-513 and the engine
+valve blocks LG-454 are `gap`. Elsewhere `hidden` describes the assembled look
+only: the thigh keeps its open rear channel and the knee its open rear, so no
+other render hiding applies.
+
+## Pacing
+
+Per leg: 115 steps, 615 objects, 7 ridden crane trips, 10 jib lifts and 4 rolls.
+The bench adds 8 + 6 batch pages. The ridden trips are:
+
+- S01 shin, S09 fork, S13 spar;
+- C01 cradle;
+- E01 and E04 engines;
+- D04 LG-200.
+
+The rhythm alternates scales: a heavy lift, a bolt pattern, a small connection.
+Bench batches fall between rig chapters, and each roll opens a new face.
+
+Fasteners dominate: 484 of 615 objects, about 240 bolt-and-washer pairs per leg.
+Under the current one-placement-per-object rule, that is about 25 minutes of
+hardware per leg plus stores walks. Q1 is the lever.
+
+## Workshop changes this implies (requirements for the rig resizing)
+
+- **R1 — Second leg's holder beside the first leg.** Docked thighs, and calves,
+  are 0.20 m apart (inner faces 0.10 m from the centreline). From D02 to HL-18,
+  the second leg is held beside the armoured, docked first leg. No holder part
+  may sit in the inboard 0.20 m gap, and the coarse-box margin doesn't fit there
+  either. Requirement: no holder part may lie between the leg's inner face and the
+  robot centreline. At the thigh that means nothing beyond leg-local X+1.00 m, at
+  every tilt and rise position.
+  Options, in order of preference:
+  1. Grip from outboard plus the rear spine only.
+  2. Inboard fingers that enter the pad windows from inside the armour cavity.
+  3. Inboard contacts that retract once the ring is bolted (HL-03), if the outer
+     contacts and spine hold the leg.
+
+  Settle this before the knee and calf model runs cut the pad windows.
+- **R2 — Nozzle height against the spine and floor.**
+  - The leg axis lies at world 0.5 + 1.35 = 1.85 m. From E01 onwards, the nozzle
+    limit (Y−1.64) sits 0.21 m above the hangar floor at roll 0.
+  - Today's spine (Y−1.45) sits at world 0.40 m. Moving it to Y−1.64 puts it at
+    the nozzle tips with no margin.
+  - Requirement: raise the lying height and roll axis by about 0.5 m, to axis
+    world 2.35 m and roll axis 3.6 m. The alternative is an opening in the
+    table and bogie under the calf.
+  - Then recompute the rear-face height at roll 180, raised (about 5.2 m), the
+    gallery heights, the tilt sweep and `dock_rise`.
+- **Holder size.** Contacts reach through pad windows (Q6). The outboard jaws
+  and spine clear the 2.15 m thigh, 2.00 m calf and 2.40 m calf depth. The leg
+  corridor's outer edge (X10.5) leaves 0.25 m past the left thigh's outer face
+  (world 10.75); widen it by about 0.5 m.
+- **Turnover:** grips at the pad windows, never on armour. It clears the armoured
+  leg through 360° at the raised height.
+- **Rig galleries:** along both sides for roll 180, raised (rear face about
+  5.2 m after R2). At roll 0, lowered, the sides are at about 2.35 m and the
+  front at about 3.4 m after R2.
+- **Rig jib hoist** for cylinders and plates (10 lifts per leg). It follows the
+  seat-holds rule.
+- **Cylinder jig:** a bed of at least 2.6 m for the 2.10 m knee cylinder, with
+  two knee stations or three hip stations. The headstock wheel takes either
+  neutral length, 1.323 m (hip) or 2.100 m (knee).
+- **Thruster stand** with two stations and a hoist reaching an engine-body store.
+- **Brace rule:** `braced` accepts locked knee cylinders. The flange brace is no
+  longer required once the flange is bolted (A00).
+- **Milestones:** `dock_ready` (D01's prerequisites) replaces `structural_ready`
+  for travel and rise. `complete` comes after D05.
+- **Crane places** for the shin, fork, spar, cradle, engines and LG-200 at the
+  gantry ([crane_routes.py](../../game/workshop/tools/crane_routes.py)).
+- **Stores** for 58 new part numbers (100 in all), with drawer and pocket stacks
+  for the shared families.
+
+## Open questions
+
+**For the user:**
+
+1. **Fastener pacing (one decision across foot, leg and hip).** The options are
+   foot Q4a (hold E to run down an identical set after the first), foot Q4b (a
+   bolt carries its washer from the second set on), or a pattern drive. The leg
+   design works under any of them, or none: every pattern is already one step
+   with its own counted hardware, and identities stay per object. Under the
+   current rule a leg's hardware takes about 25 minutes; set run-down would cut
+   that to roughly a third.
+2. **Rig jib hoist.** It is a new handling mode: 10 lifts per leg instead of 10
+   more ridden trips. *Recommend yes.*
+
+**Recommendations, no user call needed unless overruled:**
+
+3. **Right leg: full repeat of the rig pages with batched bench pages.** Time the
+   left leg first. Fallback: deliver the right leg's cylinders and engines
+   prepared.
+4. **Thigh rear covers at the rig.** The spar run checks the inner-rear pin and
+   tool volume (0.34 m + R0.08 along −Y) against LG-225-L's edge **and LG-230**.
+   Fallback: LG-220-L / 225-L at the gantry (they come off along −Y independently).
+5. **Front outriggers at the rig.** The spar run checks the front pin tubes
+   against LG-260-A/-B, **LG-250 and the spar fittings**. Fallback: H06–H07 move
+   to the gantry with LG-200.
+6. **Pad windows.** Cut real windows at the existing faces (X±0.80, Z5.98–6.22
+   fork; Z2.69–2.91 shin) in LG-210-L / 215-L and LG-410-L / 415-L. The cheek
+   bottom is at Z6.062, so a lower-edge notch suffices. **Also check the knee
+   guards LG-320-L / 325-L:** their rims reach X±0.813 in the knee run. Window
+   them, or confirm they clear below Z5.98. R1 decides the inboard contact first.
+7. **LG-200 handedness.** Test the mirror before freezing LG-260-A/-B. If LG-200
+   splits into -L/-R, the outriggers probably become handed too.
+8. **Knee run alignment.** Its `knee_joint` and `knee_armour_shell` groups cross
+   the hinge; split them by rigid frame. Its LG-330 covers need 4 × H-12040 +
+   W-12 each. Also confirm the guard flexion clearance to the calf shell top.
+
+**Cross-component, for the coordinator:**
+
+- Foot: drop the "Shin flange" rows from the foot CSV; align T03/T04 wording; S-12050.
+- Hip:
+  - PV-H24090 → S-24090 and PV-H12040 → H-12040.
+  - Add a propellant pair to PV-401.
+  - HL-01 lists leg D03; HG-03 lists leg D05.
+
+## Verification
+
+Design only; nothing ran in Godot. The step audit
+(`check_leg_steps.py`, 2026-12-20) **passes**:
+
+- 615 / 615 objects installed exactly once; 4 / 4 prepared installs.
+- Batch bench pages make exactly the units installed.
+- Foreign parts are rejected.
+- Prerequisites exist in this CSV or in the foot / hip step CSVs, and local ones
+  come earlier.
+- 14 closure-coverage rules hold across manuals.
+- Merge groups close after their last member.
+- The calf enclosure matches the visibility column.
+- `dock_ready` covers every rig step.
+- Part-number and hardware-prefix rules hold.
+
+A mutated copy fails as expected:
+
+- LG-200 without the hip prerequisites;
+- a cylinder lifted before its bench batch finished;
+- one screw short.
+
+At implementation, apply the assembly-review skill:
+
+- **Stock and slots:** stock conservation and unique slot coverage.
+- **Compatible copies:** swaps of identical copies (bearings, spacers, collar
+  halves, cylinders, engines, pins).
+- **Wrong variants:** LG-345-A against -B; LG-506-A against -B.
+- **Undo:** across bench → rig and rig → gantry, including the brace rule.
+- **Roll state:** gating without false prerequisites.
+- **Holder:** through the pad windows at every roll, beside a docked first leg (R1).
+- **Floor clearance:** the calf at roll 0 (R2).
+- **Gantry:** LG-200's insertion past PV-502 and its lower screw reach. Hip pin
+  and tool volumes with the other leg present.
+- **Rendered review:** only on request.
