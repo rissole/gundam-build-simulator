@@ -1,3 +1,19 @@
+## PV-200 look fixes (10b)
+
+GLB `render_frame="hip_cylinder"`. Cartridge-local metres in Blender, base eye at origin, rod eye (0,0,−1.323), pins ±Y, lugs ±X. Joint and rail datums unchanged. Deeper stepped valve (64 mm proud), raised elbows, swept hoses, two-band steel feed, narrower toothed steel collar with ochre indices, seal and radial lock, threaded neck with flats and jam ring, channel rails with bored end blocks.
+
+To pass the 240 mm carry width, clocked hydraulics −50° around Z. XY in mm, order −Y then +Y before rotation. Pad at Z −295 (76,±15) → (37.36,−67.86)/(60.34,−48.58). Elbow seats at Z −295 (103.2,±15) → (63.20,−98.66)/(86.18,−79.37). Clip axes at Z −132 (103,±15) → (54.72,−88.54)/(77.70,−69.26), both clips on minus jaw. PV-206/402 withdrawal +X → (0.64279,−0.76604,0).
+
+Measured station maxima for 02r, s = −Z in m, R in mm from `output/pv200/radius-by-station.csv`. Only the valve/hose region grows. PV-201 including the feed passes R80.01.
+
+| s | 0–0.05 | 0.05–0.10 | 0.10–0.85 | 0.85–0.95 | 0.95–1.30 | >1.30 |
+|---|---:|---:|---:|---:|---:|---:|
+| R | 110.410 | 115.613 | 146.719 | 132.936 | 114.133 | 80.059 |
+
+Both exports PASS, 12 instances, 13 meshes, 96,108 / 29,515 triangles. Carry 237.95 × 210.66 × 1,483 mm. At 1,020 / 1,323 / 1,680 mm piston spans 119–147 / 422–450 / 779–807 mm, guide 105 mm, rail overlaps 766.5 / 463.5 / 106.5 mm. Zero stroke, 30° R42 cone or pin-tube hits, one clocking for 6/6. Shared fit 12/12 closed, 7 seated, 0 interfering. Straight pulls FAIL 9/12 clear as before (PV-209 at 18 mm and both pins at 55 mm). Cartridge pulls PASS 18/18 with jaws and keepers separate.
+
+Open for coordinator review in `output/pv200/round-4/` (six views). PV-209 uses K.Steel and K.Ochre visually. Its finish extra remains gunmetal to match the CSV and fit check. Propose updating both together.
+
 # PV-01 · Hip model handoff
 
 Hip coordinates use robot X right, Y forward and Z up in metres. PV-200 uses cartridge-local metres.

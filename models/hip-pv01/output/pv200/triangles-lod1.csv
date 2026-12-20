@@ -1,11 +1,11 @@
 instance,part_id,owner,merge_group,triangles
-PV-201__001,PV-201,,barrel,3998
+PV-201__001,PV-201,,barrel,4000
 PV-202__001,PV-202,,barrel,1476
 PV-203__001,PV-203,,rod,748
 PV-204__001,PV-204,,rod,4999
 PV-205__001,PV-205,,barrel,5000
-PV-206__001,PV-206,,barrel,1996
-PV-207__001,PV-207,,,2996
+PV-206__001,PV-206,,barrel,2000
+PV-207__001,PV-207,,,3000
 PV-208__001,PV-208,,,900
 PV-209__001,PV-209,,barrel,2600
 PV-402__001,PV-402,,,2400
