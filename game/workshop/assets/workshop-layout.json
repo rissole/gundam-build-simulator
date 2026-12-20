@@ -6594,7 +6594,7 @@
         ],
         "datum": [
           14.1,
-          1.85,
+          2.7,
           14.5
         ]
       },
@@ -6607,7 +6607,7 @@
         ],
         "datum": [
           22,
-          1.85,
+          2.7,
           14.5
         ]
       },
@@ -6722,7 +6722,7 @@
         13.25,
         15.75
       ],
-      "roll_axis_y": 3.1,
+      "roll_axis_y": 3.6,
       "roll_stops": [
         0,
         90,
@@ -6776,7 +6776,7 @@
         "outboard": 2.0,
         "compact_width": 2.0,
         "empty_root_base": 1.1,
-        "empty_root_lift": 2.9,
+        "empty_root_lift": 3.0,
         "cross_slide_max_y": 1.0,
         "bogie": {
           "y": 0.23,
@@ -6879,10 +6879,11 @@
         },
         "mast": {
           "width": 0.2,
-          "min_height": 0.05
+          "min_height": 0.05,
+          "z": 2.55
         },
         "bearing": {
-          "z": 2.55,
+          "z": 2.45,
           "size": [
             0.4,
             0.3,

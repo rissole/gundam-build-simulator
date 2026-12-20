@@ -140,7 +140,8 @@ part is hidden or pre-joined.
 This is the deferred conversion to driven joints. B5's RAISE / TRAVEL / TURN /
 SEAT, tolerances and withdrawal stroke are kept. RAISE now starts lower: the sole
 support goes from flush in the base (pad tops ≤ 0.10 m) through HANDOVER (sole
-datum 0.55 m) to B5's travel height (1.85 m).
+datum 0.55 m) to B5's travel height: the leg rig's lying axis, 2.70 m since the
+[equipment clearance](../../game/equipment-clearance-2026-12-20.md) (was 1.85 m).
 
 One control per mechanism, and no machine moves another. Every jogged motion
 follows B5's pattern: a hold-E jog in both directions, a translucent ghost of the

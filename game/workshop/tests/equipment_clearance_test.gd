@@ -11,6 +11,13 @@ const MARGIN = .5
 ## Below this the test records a pass or fail; above it nothing is reported.
 const SEARCH = 1.2
 const ENV_LAYER = 1 << 12
+## Moving holder members against fixed equipment, floor and table: equipment
+## to equipment needs no coarse-part margin, only daylight.
+const HOLDER_WORLD = .05
+## Deferred rows are a ratchet: one entry per rule, member family, envelope and
+## state family with its worst clearance. A new entry or a worse clearance
+## fails. Rewrite after a deliberate change with WRITE_CLEARANCE_RATCHET=1.
+const RATCHET_PATH = "res://tests/equipment_clearance_deferred.json"
 
 ## Robot coordinates (X right, Y forward, Z up, metres) per the approved
 ## envelopes; converted below into each load's own frame.
@@ -57,6 +64,7 @@ var blockout
 var env_bodies: Array[StaticBody3D] = []
 var rows: Array[Dictionary] = []
 var deferred_kinds: Dictionary = {}
+var deferred: Dictionary = {}
 var measured: Dictionary = {}
 var query := PhysicsShapeQueryParameters3D.new()
 var probe := BoxShape3D.new()
@@ -78,6 +86,7 @@ func run() -> void:
 	_leg_states()
 	_foot_states()
 	_hip_states()
+	_empty_return_sweeps()
 	_report()
 	var passed=checks.all(func(c):return c.passed)
 	print("EQUIPMENT_CLEARANCE ","PASS " if passed else "FAIL ",checks.size()," checks")
@@ -177,7 +186,7 @@ func _set_envelopes(loads: Array) -> void:
 ## supporting the load, excluded from the equipment pass (`holder_rids`) and
 ## checked against every envelope instead. `rest` marks a load resting on its
 ## rig, where the floor under the rig is not an obstacle.
-func measure(equipment: String, state: String, loads: Array, holder: Array = [], holder_rids: Array[RID] = [], rest: bool = false) -> void:
+func measure(equipment: String, state: String, loads: Array, holder: Array = [], holder_rids: Array[RID] = [], rest: bool = false, holder_world: bool = false) -> void:
 	measured[equipment]=measured.get(equipment,0)+1
 	_set_envelopes(loads)
 	var exclude: Array[RID]=holder_rids.duplicate()
@@ -189,7 +198,7 @@ func measure(equipment: String, state: String, loads: Array, holder: Array = [],
 			if box.socket and item.get("in_socket",false):continue
 			var at: Transform3D=item.frame*Transform3D(Basis.IDENTITY,box.center)
 			for hit in _clearances(at,box.size,PhysicsLayers.WORLD,exclude):
-				_row(equipment,state,item.name+":"+box.id,hit.name,hit.clearance,_required(box.id,hit.name))
+				_row(equipment,state,item.name+":"+box.id,hit.name,hit.clearance,_required(box.id,hit.name),hit.name)
 	for member in holder:
 		var mine: Array[RID]=[]
 		for hit in _clearances(member.pose,member.size,ENV_LAYER,mine):
@@ -197,8 +206,15 @@ func measure(equipment: String, state: String, loads: Array, holder: Array = [],
 				# Contacts touch the structure by design; only armour plates
 				# they would pass through are recorded.
 				if not ARMOUR.any(func(word):return hit.name.contains(word)):continue
-				_row(equipment,state,hit.name,member.id+" (contact)",hit.clearance,0.0)
-			else:_row(equipment,state,hit.name,member.id+" (holder)",hit.clearance,MARGIN)
+				_row(equipment,state,hit.name,member.id+" (contact)",hit.clearance,0.0,member.id)
+			else:_row(equipment,state,hit.name,member.id+" (holder)",hit.clearance,MARGIN,member.id)
+	# The moving leg holder against the floor, table and fixed equipment, loaded
+	# and empty (the bogie rides the floor).
+	if not holder_world:return
+	for member in holder:
+		if member.id.begins_with("CradleBogie"):continue
+		for hit in _clearances(member.pose,member.size,PhysicsLayers.WORLD,exclude):
+			_row(equipment,state,"holder:"+member.id,hit.name,hit.clearance,HOLDER_WORLD,member.id)
 
 const ARMOUR = ["skirt","plate","guard_","cap_","band","thigh","calf"]
 
@@ -208,32 +224,52 @@ func _required(box_id: String, collider: String) -> float:
 	if collider=="floor" and box_id in ["foot_shell","ankle_guards"]:return .15
 	return MARGIN
 
-func _row(equipment: String, state: String, load_box: String, other: String, clearance: float, required: float) -> void:
+func _row(equipment: String, state: String, load_box: String, other: String, clearance: float, required: float, member: String) -> void:
 	if clearance>=SEARCH-.01:return
-	var row={"equipment":equipment,"state":state,"envelope":load_box,"collider":other,"clearance":clearance,"required":required,"pass":clearance>=required-.005}
+	var row={"equipment":equipment,"state":state,"envelope":load_box,"collider":other,"member":member,"clearance":clearance,"required":required,"pass":clearance>=required-.005}
 	row.deferred=_deferral(row) if not row.pass else ""
 	rows.append(row)
-	if not row.deferred.is_empty():deferred_kinds[row.deferred]=deferred_kinds.get(row.deferred,0)+1
+	if row.deferred.is_empty():return
+	deferred_kinds[row.deferred]=deferred_kinds.get(row.deferred,0)+1
+	var key=" | ".join([row.deferred,_family(member),_envelope_key(row),_state_family(state)])
+	if not deferred.has(key) or clearance<deferred[key]:deferred[key]=clearance
+
+static func _family(name: String) -> String:
+	var strip=RegEx.create_from_string("[_-]?-?\\d+(\\.\\d+)?")
+	return strip.sub(name.get_slice("/",name.get_slice_count("/")-1),"",true)
+
+## Whose envelope: the leg the state moves ("own"), another leg, or the load.
+static func _envelope_key(row: Dictionary) -> String:
+	var load: String=row.envelope.get_slice(":",0);var box: String=row.envelope.get_slice(":",1)
+	if load.ends_with("_leg"):
+		if row.state.contains("queued"):return "queued leg:"+box
+		return ("own:" if row.state.begins_with(load) else "other leg:")+box
+	return row.envelope
+
+static func _state_family(state: String) -> String:
+	var result=RegEx.create_from_string("\\s*\\(.*?\\)").sub(state,"",true)
+	result=RegEx.create_from_string("(left|right)_leg |, leg \\d+ at \\d+%|path [\\d.]+|-?\\d+°").sub(result,"",true)
+	return result.strip_edges()
 
 ## Failures that need a design decision before equipment can change (see the
-## clearance document's proposals). They are reported, not asserted.
+## clearance document's proposals). They are reported, held by the ratchet.
 func _deferral(row: Dictionary) -> String:
-	var member: String=row.collider
-	# P1: side yokes and the foot support reach the leg's sides; with 0.20 m
-	# between the docked thighs the holder needs one-sided (outer + rear) grip
-	# or armour after docking.
-	if row.equipment in ["leg rig","foot carrier"] and ["CradleSide_","CradleContact_","Bolster"].any(func(word):return member.contains(word)):return "P1 leg holder width"
-	# The other leg's envelope can only be cleared by a one-sided holder.
-	if row.equipment=="leg rig" and member.ends_with("(holder)") and not row.state.begins_with(row.envelope.get_slice(":",0)) and not row.state.contains("queued"):return "P1 leg holder width"
-	# P3: existing holder kinematics the envelopes expose: the bogie and low
-	# slides under a standing foot, the vertical mast through a leg rolled past
-	# 90°, and the empty head lifting before it withdraws (release 1-2).
-	if row.equipment=="leg rig" and ["CradleBogie","CradleLowCrossSlide","CradleLowLongSlide"].any(func(word):return member.begins_with(word)) and row.envelope.get_slice(":",1) in ["foot_shell","ankle_guards"]:return "P3 leg holder base"
-	if row.equipment=="leg rig" and member.begins_with("CradleMast") and row.state.contains("rolled"):return "P3 leg holder base"
-	if row.state.contains("queued") and (row.state.contains("release 1") or row.state.contains("release 2")):return "P3 leg holder base"
-	if row.state.contains("empty holder returning") and row.state.contains("tilt 45"):return "P3 leg holder base"
-	# P2: the gantry holds the hip from behind through the rear skirts.
-	if member.begins_with("gantry_") and member.ends_with("(contact)"):return "P2 gantry hold through rear skirts"
+	var member: String=_family(row.member)
+	var box: String=row.envelope.get_slice(":",1)
+	var leg_states=row.equipment in ["leg rig","foot carrier"]
+	# P1: the side yokes, clamp fingers and foot support reach the leg's sides;
+	# with 0.20 m between the docked thighs the holder must grip from outboard
+	# and the rear only (leg build design R1). The crossbars span to the
+	# inboard yoke, so they meet the other docked leg only through P1 too.
+	if leg_states and member in ["CradleSide","CradleContact","BolsterPad","BolsterStop","BolsterOutrigger","BolsterCrossarm","BolsterLink"] and not row.envelope.begins_with("holder:"):return "P1 leg holder width"
+	if row.equipment=="leg rig" and member=="CradleCrossbar" and _envelope_key(row).begins_with("other leg:"):return "P1 leg holder width"
+	# P3: existing holder kinematics, named member by member.
+	if row.equipment=="leg rig" and member in ["CradleBogie","CradleLowCrossSlide","CradleLowLongSlide"] and box in ["foot_shell","ankle_guards"] and (row.state.contains("tilting") or row.state.contains("rising")):return "P3 leg holder base"
+	if row.equipment=="leg rig" and member=="CradleMast" and row.state.contains("rolled"):return "P3 leg holder base"
+	if row.state.contains("queued") and (row.state.contains("release 1") or row.state.contains("release 2")) and member in ["CradleSpine","CradleCrossbar","CradlePivotBearing","CradleMast"] and box in ["calf","thigh"]:return "P3 leg holder base"
+	if row.state.contains("empty holder returning") and row.state.contains("tilt 45") and member=="CradleCrossbar":return "P3 leg holder base"
+	# P2: the gantry holds the hip from behind, through the rear skirts.
+	if row.equipment=="gantry" and member.begins_with("gantry_") and row.envelope.begins_with("hip:"):return "P2 gantry hold through rear skirts"
 	return ""
 
 # --- Leg rig ----------------------------------------------------------------
@@ -287,7 +323,7 @@ func _leg_states() -> void:
 			var loads=[{"name":leg,"frame":rail.snapshot_pose(state).frame,"boxes":boxes,"in_socket":float(state.rise_m)>0}]
 			if not other.is_empty():loads.append({"name":other,"frame":_docked(other),"boxes":leg_boxes(other),"check":false})
 			if item[2].has("8.4"):loads.append(_hip_docked(false))
-			measure("leg rig",leg+" "+item[0],loads,_holder(records),cradle.hardware)
+			measure("leg rig",leg+" "+item[0],loads,_holder(records),cradle.hardware,false,true)
 		# Clamps release and the empty holder returns past the docked leg.
 		var docked=_docked(leg)
 		var returning: Array=[]
@@ -300,14 +336,14 @@ func _leg_states() -> void:
 			var records=_cradle_records(_rail_state(leg,values))
 			var loads=[{"name":leg,"frame":docked,"boxes":boxes,"check":false},_hip_docked(false)]
 			if not other.is_empty():loads.append({"name":other,"frame":_docked(other),"boxes":leg_boxes(other),"check":false})
-			measure("leg rig",leg+" "+item[0],loads,_holder(records),cradle.hardware)
+			measure("leg rig",leg+" "+item[0],loads,_holder(records),cradle.hardware,false,true)
 	# The empty holder comes home and grips the queued right leg on the table.
 	var queued=Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3(rail.spec.station_x,rail.spec.base_y+rail.spec.lying_lift,rail.spec.home_z-rail.spec.pivot))
 	_access({})
 	for release in [5.0,4.0,3.0,2.0,1.0]:
 		var records=_cradle_records(_rail_state("left_leg",{"index_x":float(rail.spec.station_x),"release":release,"engaged":false,"foot_support":0.0}))
 		var loads=[{"name":"right_leg","frame":queued,"boxes":leg_boxes("right_leg")},{"name":"left_leg","frame":_docked("left_leg"),"boxes":leg_boxes("left_leg"),"check":false}]
-		measure("leg rig","empty holder gripping the queued right leg (release %d)"%int(release),loads,_holder(records),cradle.hardware)
+		measure("leg rig","empty holder gripping the queued right leg (release %d)"%int(release),loads,_holder(records),cradle.hardware,false,true)
 	# Rig parked empty at its table; both legs docked under the finished hip.
 	_cradle_records(_rail_state("left_leg",{"index_x":float(rail.spec.station_x),"release":5.0,"engaged":false}))
 	for values in [{},{"8.4":1.0,"rear":1.0}]:
@@ -353,7 +389,7 @@ func _foot_states() -> void:
 		if path>=2.0:
 			rids.append_array(cradle.hardware)
 			holder=_holder(cradle.geometry(Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3(rail.spec.station_x,rail.spec.base_y+rail.spec.lying_lift,rail.spec.home_z-rail.spec.pivot)),rail.spec.station_x,rail.spec.home_z,0,0,0))
-		measure("foot carrier","foot on the carrier, path %.1f"%path,[{"name":"foot","frame":carrier.pose_at(path),"boxes":boxes}],holder,rids)
+		measure("foot carrier","foot on the carrier, path %.1f"%path,[{"name":"foot","frame":carrier.pose_at(path),"boxes":boxes}],holder,rids,false,true)
 	carrier.path=0.0;carrier._pose()
 
 # --- Heavy module rig, crane and gantry --------------------------------------
@@ -402,13 +438,61 @@ func _members_for(ids: Array, contact: Callable) -> Array:
 
 func _rig_members(_h: float) -> Array:
 	var ids: Array=blockout.group_pieces.bulky_fixture.map(func(piece):return piece.spec.id)
-	# Every member carries or sits under the resting hip (the existing lower
-	# lugs land in the crossbeam saddle); only armour pass-through is checked.
+	# Risers, inserts and jaws carry the hip; the crossbeam saddle takes its
+	# existing lower lugs. Those are contacts (armour pass-through only). The
+	# feet are the rig's base on the floor under the resting hip, so like the
+	# floor they are left out; nothing else stands near the hip.
+	ids=ids.filter(func(id):return not id.begins_with("bulky_foot_"))
 	return _members_for(ids,func(_id):return true)
 
 func _gantry_members() -> Array:
 	var ids: Array=blockout.pieces.keys().filter(func(id):return id.begins_with("gantry_arm_") or id.begins_with("gantry_bearing_") or id.begins_with("gantry_jaw_"))
-	return _members_for(ids,func(_id):return true)
+	# Arms, bearings and the jaw links and pads reach in to the crossbeam
+	# patches (contacts); the jaw drives, rods and handles are structure and
+	# must clear the hip by the margin.
+	return _members_for(ids,func(id):return id.begins_with("gantry_arm_") or id.begins_with("gantry_bearing_") or id.ends_with("_link") or id.ends_with("_contact"))
+
+# --- Empty holder return ------------------------------------------------------
+
+## The real rig sweep (`motion_error`) for the empty holder's way home after the
+## left leg docks, then the re-grip of the queued right leg on the table. In a
+## fresh workshop both legs hold no parts yet, so this proves the holder clears
+## the floor, table and fixed equipment; parts are covered by stage replay.
+func _empty_return_sweeps() -> void:
+	var saved={"active":rail.active_assembly,"lane":rail.lane,"engaged":rail.engaged}
+	_place("left_leg",_docked("left_leg"))
+	_access({"8.4":1.0,"rear":1.0})
+	rail.active_assembly="left_leg";rail.lane="left";rail.engaged=false
+	var bay=float(rail.spec.bay_z);var home=float(rail.spec.home_z)
+	var chain=[{"tilt_deg":90.0,"travel_z":bay},{"tilt_deg":45.0,"travel_z":bay},{"tilt_deg":0.0,"travel_z":bay},{"tilt_deg":0.0,"travel_z":home},
+		{"tilt_deg":0.0,"travel_z":home,"index_x":float(rail.spec.station_x)}]
+	var errors: Array=[]
+	for i in range(chain.size()-1):
+		var a=_rail_state("left_leg",{"release":5.0,"engaged":false});a.merge(chain[i],true)
+		var b=_rail_state("left_leg",{"release":5.0,"engaged":false});b.merge(chain[i+1],true)
+		var error: String=rail.motion_error(a,b)
+		if not error.is_empty():errors.append(str(chain[i+1])+": "+error+" "+str(rail.motion_obstruction.get("collider","")))
+	# NEXT LEG engages the queued right leg; GRAB closes release 5 → 0.
+	rail.active_assembly="right_leg";rail.lane="right";rail.engaged=true;rail.load_geometry.invalidate()
+	for release in [5.0,4.0,3.0,2.0,1.0]:
+		var values={"index_x":float(rail.spec.station_x),"foot_support":0.0}
+		var a=_rail_state("right_leg",values);a.release=release
+		var b=_rail_state("right_leg",values);b.release=release-1
+		var error: String=rail.motion_error(a,b,true)
+		if not error.is_empty():errors.append("grab %d→%d: "%[int(release),int(release-1)]+error)
+	expect(errors.is_empty(),"the empty holder tilts back, drives home, indexes to the station and grips the queued right leg: "+str(errors))
+	rail.active_assembly=saved.active;rail.lane=saved.lane;rail.engaged=saved.engaged
+	rail._pose()
+	_access({})
+
+func _place(assembly: String, frame: Transform3D) -> void:
+	var node: Node3D=game.runtime.node(assembly)
+	node.global_transform=frame
+	for id in [assembly]+game.runtime.descendants(assembly):
+		var body=game.runtime.node(id)
+		if body is CollisionObject3D:
+			body.force_update_transform()
+			PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
 
 # --- Report -----------------------------------------------------------------
 
@@ -423,4 +507,23 @@ func _report() -> void:
 	var expected={"leg rig":78,"gantry":6,"foot rig":5,"crane":30,"foot carrier":7,"heavy module rig":2}
 	expect(expected.keys().all(func(id):return measured.get(id,0)>=expected[id]),"every equipment family is measured in its states: "+str(measured))
 	expect(failures.is_empty(),"every look-demo envelope clears posed equipment by its margin, apart from the deferred proposals: "+str(failures.size())+" failures")
-	write_evidence("res://verification/equipment-clearance.json",{"scope":"coarse look-demo envelopes against posed equipment solids; no player, motion or rendered acceptance","margin":MARGIN,"rows":rows})
+	_ratchet()
+	write_evidence("res://verification/equipment-clearance.json",{"scope":"coarse look-demo envelopes against posed equipment solids; no player, motion or rendered acceptance","margin":MARGIN,"deferred":deferred,"rows":rows})
+
+func _ratchet() -> void:
+	var keys: Array=deferred.keys();keys.sort()
+	if not OS.get_environment("WRITE_CLEARANCE_RATCHET").is_empty():
+		var out={}
+		for key in keys:out[key]=deferred[key]
+		var file=FileAccess.open(RATCHET_PATH,FileAccess.WRITE);file.store_string(JSON.stringify(out,"  ",true)+"\n");file.close()
+		print("RATCHET written: ",keys.size()," entries")
+	var baseline: Variant=JSON.parse_string(FileAccess.get_file_as_string(RATCHET_PATH)) if FileAccess.file_exists(RATCHET_PATH) else null
+	expect(baseline is Dictionary,"deferred-row ratchet exists: "+RATCHET_PATH)
+	if not baseline is Dictionary:return
+	var worse: Array=[]
+	for key in keys:
+		if not baseline.has(key):worse.append("new "+key+" = "+str(deferred[key]))
+		elif deferred[key]<float(baseline[key])-.005:worse.append("worse "+key+": "+str(baseline[key])+" → "+str(deferred[key]))
+	for key in baseline:
+		if not deferred.has(key) or deferred[key]>float(baseline[key])+.005:print("RATCHET improved (tighten with WRITE_CLEARANCE_RATCHET=1): ",key)
+	expect(worse.is_empty(),"no deferred entry is new or worse than the ratchet ("+str(keys.size())+" entries): "+str(worse))

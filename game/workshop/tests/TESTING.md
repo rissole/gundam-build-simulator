@@ -78,8 +78,14 @@ look-demo foot, legs and hip pass through. It measures coarse inflated envelope
 boxes against the solids with shape queries. Rows below the 0.5 m margin fail,
 apart from the proposals P1–P3 in the
 [clearance audit](../../../design/game/equipment-clearance-2026-12-20.md), which
-print as `DEFER`. Evidence: `verification/equipment-clearance.json`. It checks
-static poses only, not swept motion, reach or rendering.
+print as `DEFER` and are held by a ratchet
+(`tests/equipment_clearance_deferred.json`, worst clearance per rule, member
+family, envelope and state family): a new or worse entry fails. After a
+deliberate change, rewrite it with `WRITE_CLEARANCE_RATCHET=1` and review the
+diff. The moving leg holder is also checked against the floor, table and fixed
+solids, and one swept check runs the empty holder's real `motion_error` from
+the dock back to a re-grip of the queued right leg. Evidence:
+`verification/equipment-clearance.json`. No reach or rendering.
 
 ## Coplanar surface regression
 

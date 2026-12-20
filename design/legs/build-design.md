@@ -335,6 +335,15 @@ plus stores walks.
     table and bogie under the calf.
   - Then recompute the rear-face height at roll 180, raised (about 5.2 m), the
     gallery heights, the tilt sweep and `dock_rise`.
+  - **Settled 2026-12-20 for today's holder** ([equipment clearance](../game/equipment-clearance-2026-12-20.md)):
+    lying axis **2.70 m**, roll axis **3.6 m** (turnover lift 0.90 m). 2.35 m
+    counts only the floor, against the LG-01 nozzle limit Y−1.64. The coarse
+    look-demo calf reaches Y−1.75 (2.40 deep), and the bogie under the knee and
+    upper calf stands 0.41 m tall. With the 0.5 m coarse margin that needs
+    1.75 + 0.41 + 0.5 = 2.66 m. 2.35 m holds again if the holder redesign opens
+    the bogie under the calf (this requirement's alternative). The tilt sweep was
+    re-checked (`lying_power` 1.4 keeps the ball 0.58 m under the gantry arms);
+    `dock_rise` is unchanged.
 - **Holder size.** Contacts reach through pad windows (Q6). The outboard jaws
   and spine clear the 2.15 m thigh, 2.00 m calf and 2.40 m calf depth. The leg
   corridor's outer edge (X10.5) leaves 0.25 m past the left thigh's outer face
@@ -342,8 +351,10 @@ plus stores walks.
 - **Turnover:** grips at the pad windows, never on armour. It clears the armoured
   leg through 360° at the raised height.
 - **Rig galleries:** along both sides for roll 180, raised (rear face about
-  5.2 m after R2). At roll 0, lowered, the sides are at about 2.35 m and the
-  front at about 3.4 m after R2.
+  5.35 m with the settled R2 heights). At roll 0, lowered, the sides are at about
+  2.70 m and the front at about 3.7 m. From the floor at 2.70 m, the fork bolts
+  and washers are seen from only 4–6 of about 140 standing spots (37 of 186 at
+  1.85 m), so the holder redesign needs these galleries or a platform route.
 - **Rig jib hoist** for cylinders and plates (10 lifts per leg). It follows the
   seat-holds rule.
 - **Cylinder jig:** a bed of at least 3.0 m for the knee cylinder (about 2.6 m over the eyes at neutral; final span from run 02b), with

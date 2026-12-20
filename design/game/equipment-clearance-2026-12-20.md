@@ -28,24 +28,30 @@ collider. This is box inflation, so it errs on the safe side at corners. The
 required value is **0.5 m**, with three rules:
 
 - **Holder members:** the machine supporting the load is checked separately.
-  Its structure needs 0.5 m. Its contact members (jaws, pads, bearings, risers)
-  only need to stay out of armour plates (≥ 0).
+  Its structure needs 0.5 m. Its contact members only need to stay out of armour
+  plates (≥ 0). Contact members are the leg holder's clamp fingers, foot pads
+  and knee bearing; the gantry's arms, bearings and jaw links and pads; and the
+  heavy rig's risers, inserts, jaws and crossbeam saddle. The gantry jaw
+  drives, rods and handles are structure.
+- **Holder against fixed equipment:** the moving leg holder, loaded and empty,
+  needs 0.05 m to the floor, the transfer table and every fixed solid. The
+  bogie rides the floor and is left out.
 - **Sole datum:** the sole is the robot's ground datum, exact in every model.
   At the bottom of the rise stroke the rig holds the sole a fixed 0.20 m above
   the floor, so the foot boxes need 0.15 m to the floor.
 - **Resting loads:** a load resting on its rig (heavy module rig, foot rig)
-  doesn't count the floor under that rig.
+  doesn't count the floor under that rig, or the heavy rig's feet on it.
 
 ## States measured
 
 | Equipment | States |
 | --- | --- |
-| Leg rig (`indexed_leg_rail`, `leg_cradle`) | Both legs:<br>- lying at the build station with the foot support under and away<br>- lying at the hip notch; left leg also at the parking notch<br>- travelling to the bay stop<br>- rolled 45–270° on the turnover<br>- tilting 10–90° and rising into the hip, lower gantry open<br>- clamp release steps 1–5 at the dock<br>- empty head returning<br>- empty head gripping the queued right leg |
+| Leg rig (`indexed_leg_rail`, `leg_cradle`) | Both legs:<br>- lying at the build station with the foot support under and away<br>- lying at the hip notch; left leg also at the parking notch<br>- travelling to the bay stop<br>- rolled 45–270° on the turnover<br>- tilting 10–90° and rising into the hip, lower gantry open<br>- clamp release steps 1–5 at the dock<br>- empty head returning<br>- empty head gripping the queued right leg<br>Also the real rig sweep (`motion_error`) of the empty head's way home: tilt back, travel home, index to the station, then grip the queued right leg (release 5 → 0) |
 | Gantry (`module_supports` jaws and arms, lower access) | Hip docked, jaws open and closed, lower gantry open and closed; both legs docked |
 | Heavy module rig | Hip lowered and raised |
 | Foot rig (`supported_fixture`) | Foot turned 0, ±45, ±90° |
 | Foot carrier | Path 0–3; the leg rig's foot support from path 2 |
-| Crane | Every leg of the foot, right-foot and hip trips. The source rig is excluded at the first pose and the receiver over the last two legs (approach and set-down) |
+| Crane | Every leg of the foot, right-foot and hip trips, sampled at 0% and 50% of each leg. The source rig is excluded at the first pose and the receiver over the last two legs (approach and set-down). The shin, fork and spar trips to the raised receivers are not measured here; `crane_ride_routes_test` covers them |
 
 The lower gantry openings, the rear leaves, the fingers and the closed leaves
 are all part of these states. No doors or aisles are on these routes: the hip
@@ -54,22 +60,27 @@ corridor.
 
 ## Results
 
-Before = geometry at `f609505`; after = this change. Worst row per state.
+Before = geometry at `f609505`; after = this change. Worst row per state. A
+negative value means overlap; the test's search stops at half the box's
+smallest size, so a member fully inside reads about −0.07 to −0.15.
 
 | Equipment | State | Envelope vs collider | Req. | Before | After | Change |
 | --- | --- | --- | --- | --- | --- | --- |
 | Leg rig | Lying (table, notches, travel) | calf vs bogie | 0.50 | −0.18 | 0.54 | Lying axis 1.85 → 2.70 |
 | Leg rig | Lying | calf vs floor, transfer table, cassette pads | 0.50 | 0.10 | 0.95 | Lying axis |
-| Leg rig | Lying, rolled, tilting, rising, release | calf vs spine, crossbars, mast, pivot bearing | 0.50 (bearing 0) | −0.18..−0.07 | 0.50..0.72 | Rear members moved behind the calf |
+| Leg rig | Lying, rolled, tilting, rising, release | calf vs spine, crossbars, mast, pivot bearing | 0.50 (bearing 0) | −0.18..−0.07 | 0.50..0.70 | Rear members moved behind the calf; mast column split from the bearing |
+| Leg rig | Every leg-rig and carrier state, loaded and empty | holder vs floor, transfer table, fixed solids | 0.05 | not measured | 0.10 (knee bearing over floor and table) | Bearing z 2.45, empty head at the axis |
+| Leg rig | Empty head's way home and re-grip (rig sweep) | holder vs world | clear | clear | clear | The first version of this change was refused at 97.5% of the tilt-back (bearing in the floor); fixed |
 | Leg rig | Tilting at the bay | hip ball vs gantry arms | 0.50 | 0.58 | 0.58 | `lying_power` 1.4 keeps the higher axis from closing this (under 0.45 without it) |
 | Leg rig | Tilting at the bay | foot vs floor (sole datum) | 0.15 | 0.20 | 0.18 | — |
 | Leg rig | Tilting and rising | thigh vs opened rear outer leaf | 0.50 | 0.45 | 0.55 | Rear leaf hinges at \|X\|3.0 |
-| Leg rig | Empty head gripping the queued right leg (release 3–5) | calf vs spine, crossbar | 0.50 | −0.18 | 0.54 | Empty head 0.1 m under the axis |
+| Leg rig | Empty head gripping the queued right leg (release 3–5) | calf vs spine, crossbar | 0.50 | −0.18 | 0.50 | Withdrawn empty head at the loaded axis |
 | Gantry | Both legs docked, lower closed | thigh vs fingers | 0.50 | −0.05 | 0.50 | Fingers 0.55 m outboard, extend 1.1 |
 | Gantry | Both legs docked, lower closed | thigh vs lower leaves | 0.50 | 0.40 | 0.50 | Leaves 1.1 m deep |
 | Gantry | Both legs docked | thigh vs rear leaves | 0.50 | 0.35 | 0.50 | Rear leaves 1.05 m deep |
 | Gantry | Hip docked | jaw links vs socket caps | 0 | 0.05 | 0.05 | — |
 | Gantry | Hip finished, jaws closed | arms vs rear centre and side skirts; jaw handles vs side skirts and outer plates | 0 | −0.15..−0.02 | same | **P2, proposal** |
+| Gantry | Hip docked | jaw drives, rods and handles (structure) vs hip body | 0.50 | inside | same | **P2, proposal** |
 | Heavy module rig | Lowered and raised | hip vs rig control panel | 0.50 | 0.12 | 0.52 | Panel X 1.25 → 0.85 |
 | Heavy module rig | Lowered and raised | rear centre skirt vs jaw columns | 0 | −0.01 | 0.06 | Pelvis jaws X ±0.65 → ±0.72 |
 | Crane | Hip trip | hip vs rig panel (lift off) | 0.50 | 0.12 | 0.52 | Panel |
@@ -78,11 +89,18 @@ Before = geometry at `f609505`; after = this change. Worst row per state.
 | Foot rig | Turned 0..±90° | FA-02 toe vs end bearings and pedestals | 0.50 | −0.15 | 0.55 | End frames z ±1.72 → ±2.42 |
 | Foot carrier | Path 0–3 | foot vs carrier and rails | 0.50 | 0.76 | 0.76 | Route follows the new axis |
 | Foot carrier | Path 1.5–3 | foot vs the leg rig's foot support | 0.50 | 0.06 | 0.06 | **P1, proposal** |
-| Leg rig | Most states | yokes, clamp fingers, foot support vs armour; holder vs the other docked leg | 0.50 | down to −1.2 | same | **P1, proposal** |
+| Leg rig | Most states | yokes, clamp fingers, foot support vs armour; crossbars (which span to the inboard yoke) vs the other docked leg | 0.50 | fully inside | same | **P1, proposal** |
 | Leg rig | Standing at the bottom of the rise; rolled past 90°; empty head release 1–2 and tilt-back | bogie and low slides under the foot; mast through the leg; empty head through the calf | 0.50 | −0.18..0.03 | same | **P3, proposal** |
 
-The routine test asserts every row that isn't marked P1–P3. It prints the
-deferred rows as `DEFER` with their clearances; the evidence file is
+The routine test asserts every row that isn't marked P1–P3. Deferred rows are
+held by a ratchet, `game/workshop/tests/equipment_clearance_deferred.json`: one
+entry per rule, member family, envelope (own leg, other leg, queued leg or load
+box) and state family, with its worst clearance. A new entry or a worse
+clearance fails; improvements print and can be locked in with
+`WRITE_CLEARANCE_RATCHET=1`. The deferral rules name members, not whole states:
+P1 the side yokes, clamp fingers and foot support (and the crossbars only
+against the other leg), P2 the gantry's arms and jaws against the hip, P3 the
+four named cases below. The evidence file is
 `game/workshop/verification/equipment-clearance.json`.
 
 ## Changes made
@@ -95,16 +113,23 @@ All are coarse inflated-box sizes and positions. Layout data comes from
   - New `rail.lying_power` 1.4: the extra height drops early in the turn.
     `indexed_leg_rail.snapshot_pose` reads it; default 1 is the old curve.
   - Holder rear members: spine and crossbars z 1.45/1.42 → 2.35; yoke rear
-    1.5 → 2.55 with an engaged length of 2.60; folded fingers z 1.35 → 2.40;
-    knee pivot bearing z 1.45 → 2.55.
-  - The empty head lies 0.1 m under the loaded axis (`empty_root_lift` 2.25 → 2.90).
-  - The turnover axis stays at 3.1 m, so the lift is 0.40 m. The FA-02 toe
-    clears the floor by 0.64 m when rolled 180°.
+    1.5 → 2.55 with an engaged length of 2.60; folded fingers z 1.35 → 2.40.
+  - Interim, until the holder redesign: the knee pivot bearing at z 2.45 stays
+    0.10 m above the floor and table when lying; its mast column stands just
+    behind it at z 2.55 (new `holder.mast.z`), 0.5 m off a tilting calf.
+  - The withdrawn empty head lies at the loaded axis (`empty_root_lift`
+    2.25 → 3.00), so its rear members clear a queued calf by 0.50 m.
+  - Turnover axis 3.1 → 3.6 m, as the leg build design's R2 asks: a 0.90 m lift.
+  - Lying axis 2.70 m rather than R2's 2.35 m: the coarse calf (Y−1.75) over
+    the 0.41 m bogie needs 1.75 + 0.41 + 0.5 = 2.66 m. R2 now records this;
+    2.35 m returns if the redesign opens the bogie under the calf.
 - **Foot handoff:** the foot dispatch route, the carrier receiver and route
   (+0.85 m), the shin, fork and spar crane receivers (y 2.70), and their
   re-planned crane routes. The queued right leg's home in `robot-content.json`
-  is updated by hand to y 2.70, because `author_leg_prototype.py --check`
-  already fails at `f609505`.
+  is set to y 2.70. That is byte-identical to the generator's output
+  (`author_right_leg.py` reads the foot dispatch route). The full
+  `author_leg_prototype.py --check` fails before and after this change, only on
+  `robot-definitions.json`'s existing crane pickup drift.
 - **Foot rig:** carriage crossbars, pedestals, bearings and wheels, and the
   clamp end frames, move from z ±1.72 to ±2.42. Arms reach the unchanged clamp
   fingers at ±1.47 on the frame rails. The runners and hangar rails are
@@ -121,7 +146,12 @@ All are coarse inflated-box sizes and positions. Layout data comes from
 
 Updated expectations: `gantry_layout_test` (1.1 m lower leaves),
 `gantry_dressing_test` (finger patch), `leg_rig_controls_test` (2.70 m home,
-turnover lift, the lying curve) and `joint_restraints_test` (home from the spec).
+turnover lift, the lying curve), `joint_restraints_test` and
+`workshop_style_audit` (home from the spec).
+
+**Old saves:** a save made with the turnover raised above the new 0.90 m lift
+is refused on load, and a saved queued right leg sits at the old 1.85 m height.
+There are no migrations, by decision; start from the stage picker.
 
 ## Proposals deferred
 
@@ -137,8 +167,12 @@ from both sides: side yokes at ±0.975, clamp fingers on the support faces at
   thigh (−1.2..0.0 m). The foot support also comes within 0.06 m of the FA-02
   foot as the carrier hands it over.
 
-Widening both sides makes the second leg worse, so nothing was resized. Two
-ways forward, for the user's choice:
+Widening both sides makes the second leg worse, so nothing was resized. The leg
+build design's [R1](../legs/build-design.md#workshop-changes-this-implies-requirements-for-the-rig-resizing)
+states the same requirement: no holder part between the leg's inner face and the
+centreline. A one-sided holder design that answers R1 and P3 is being written
+separately (`leg-holder-and-gantry-grip.md`). Two ways forward, for the user's
+choice:
 
 1. **One-sided holder (recommended).** Grip the outer side and the rear only.
    The outer yoke goes to ±1.75 and an outer foot support spreads clear of the
@@ -151,6 +185,14 @@ ways forward, for the user's choice:
 This settles the look-demo plan's open question, "armour on the leg before or
 after docking". It also needs the leg rig redesign that is deferred for the
 foot rig.
+
+**Reach requirement for the redesign.** With the leg lying at 2.70 m, the fork
+bolts and washers on its upper side are seen from only 4–6 of about 140
+standing spots on the floor (nearest 1.6–1.7 m). At 1.85 m it was 36–37 of
+about 185 (nearest 1.06 m). The foot slot drops from 11 to 6 spots. The redesign
+needs the leg build design's rig galleries, or a platform route at the table;
+no galleries are added now. The independent review measured this with the real
+`targeting.can_see` (eye 1.63 m, reach 2.35 m).
 
 ### P2: the gantry holds the hip through its rear skirts
 
@@ -181,9 +223,10 @@ with the look demo:
 - At the bottom of the rise stroke, the standing foot sits on the bogie and low
   slides (−0.18 m; FA-01 also overlaps).
 - The vertical mast passes through a leg rolled past 90°.
-- With no leg in the holder, the empty head jumps to its empty height at
-  release 1–2, before it withdraws.
-- Tilting back, the empty head passes 0.03 m behind the docked calf.
+- Gripping the queued right leg, the head jumps to its empty height at release
+  1–2 before it moves in, so the spine, crossbar, bearing and mast pass through
+  the queued calf and thigh. The same pattern exists at `f609505`.
+- Tilting back, the empty head's crossbar passes 0.03 m behind the docked calf.
 
 Fix them with P1's holder redesign.
 
@@ -198,11 +241,12 @@ Fix them with P1's holder redesign.
 
 ## Not verified
 
-- **Diagnostics need the user's request.** They would show whether the old leg
-  models, foot carrier and crane trips run cleanly at the new heights through a
-  stage replay: `indexed_leg_rail_test`, `aim_point_audit_test`,
-  `crane_ride_journey_test` and `stage_sequence_test`. `stage_sequence_test`
-  already fails later, at `head_sensors`.
+- **Stage starts:** with the stage runner the review used, `right_leg_build`,
+  `right_leg_dock` and `chest` all start. So both legs' build, dock and empty
+  return pass the real rig sweeps.
+- **Diagnostics need the user's request:** `indexed_leg_rail_test`,
+  `aim_point_audit_test`, `crane_ride_journey_test` and `stage_sequence_test`.
+  `stage_sequence_test` already fails later, at `head_sensors`.
 - **Reach on the leg table is for the user to playtest.** The lying leg is
   0.85 m higher, so connections on its upper side are now around 3 m up.
 - The finger patches are 0.55 m further from the hip sockets, and the lower

@@ -61,7 +61,7 @@ mispainted batches. The fix raises the foot's batch surfaces from about 120 to 2
 (+158 draws, repeated in shadow passes).
 
 - [ ] Web build FPS around the foot and leg is still acceptable with 278 foot batch surfaces (if not: batch the foot per material per frame instead of per 1 m cell).
-- [ ] The docked left leg's armour doesn't clip the pelvis, hip ring work or crane rigging badly (no collision checks it; rigs are still sized for the old envelope).
+- [ ] The docked left leg's armour doesn't clip the pelvis, hip ring work or crane rigging badly (no collision checks it; the rigs and gantry now clear the look-demo envelopes by 0.5 m, except the gantry's hold through the rear skirts, [P2](equipment-clearance-2026-12-20.md#p2-the-gantry-holds-the-hip-through-its-rear-skirts)).
 - [ ] With the armour on, hip ring bolts near the top of the thigh are still visible enough to work.
 
 ## Frame-up foot build design — 2026-12-20
@@ -80,10 +80,13 @@ when it is playable:
 
 Coarse resizing for the approved-look envelopes ([audit](equipment-clearance-2026-12-20.md)).
 The leg still uses the old structural parts, so the new sizes show as more space
-around them. Checked: routine suite and `equipment_clearance_test`. Not played;
-stage-replay diagnostics not run.
+around them. Checked: routine suite, `equipment_clearance_test` and the
+`right_leg_build`, `right_leg_dock` and `chest` stage starts. Not played;
+stage-replay diagnostics not run. Old saves with the turnover raised are refused
+on load (its lift is now 0.90 m), and a saved queued right leg sits at the old
+height; start from the stage picker.
 
-- [ ] Leg table: the lying leg is now 0.85 m higher (axis 2.70 m). Can connections on its upper side still be reached (floor, mobile platform, turnover)?
+- [ ] Leg table: the lying leg is now 0.85 m higher (axis 2.70 m), and the turnover lifts 0.90 m to a 3.6 m axis. Can connections on its upper side still be reached (floor, mobile platform, turnover)? Measured from the floor: the fork bolts and washers are seen from 4–6 of about 140 standing spots (was 36–37 of about 185 at 1.85 m) and the foot slot from 6 (was 11). Recorded as a requirement for the holder redesign (rig galleries), not fixed now.
 - [ ] Lower gantry at 8.4 m: the hip fingers are 0.55 m further outboard and the leaves 0.1 m narrower. Can the hip sockets still be reached, and do the walkways still feel right?
 - [ ] Foot rig: the longer carriage (end frames at ±2.42 m) still reads as one rig and doesn't get in the way.
 

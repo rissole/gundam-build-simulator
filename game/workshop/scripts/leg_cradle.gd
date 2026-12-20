@@ -52,12 +52,13 @@ func geometry(frame: Transform3D, bogie_x: float, bogie_z: float, opening: float
 		add.call("BolsterOutrigger_"+str(side),frame,Vector3(side*b.outrigger_x,(b.lift+rise)/2,b.outrigger_z),Vector3(b.section,maxf(b.section,b.lift-rise),b.section))
 		add.call("BolsterCrossarm_"+str(side),frame,Vector3(side*(b.outrigger_x+absf(x))/2,b.crossarm[0]+rise,b.crossarm[1]),Vector3(absf(b.outrigger_x-absf(x))+b.section,b.section,b.crossarm[2]))
 		add.call("BolsterLink_"+str(side),frame,Vector3(x,b.link[0]+rise,b.link[1]),Vector3(b.section,b.section,b.link[2]))
-	var bearing: Vector3 = frame*Vector3(0,spec.pivot,h.bearing.z)
+	# The mast column may stand behind the bearing it carries (`mast.z`).
+	var column: Vector3 = frame*Vector3(0,spec.pivot,h.mast.get("z",h.bearing.z))
 	# Orthogonal low slides retain a grounded load path through withdrawal and
 	# outboard return. They remain below the raised soles, not through the leg.
-	add.call("CradleLowCrossSlide",fixed,Vector3((bogie_x+bearing.x)/2,h.slides.y,bogie_z),Vector3(absf(bearing.x-bogie_x)+h.slides.width,h.slides.height,h.slides.width))
-	add.call("CradleLowLongSlide",fixed,Vector3(bearing.x,h.slides.y,(bogie_z+bearing.z)/2),Vector3(h.slides.width,h.slides.height,absf(bearing.z-bogie_z)+h.slides.width))
-	add.call("CradleMast",fixed,Vector3(bearing.x,(bearing.y+h.slides.y)/2,bearing.z),Vector3(h.mast.width,maxf(h.mast.min_height,bearing.y-h.slides.y),h.mast.width))
+	add.call("CradleLowCrossSlide",fixed,Vector3((bogie_x+column.x)/2,h.slides.y,bogie_z),Vector3(absf(column.x-bogie_x)+h.slides.width,h.slides.height,h.slides.width))
+	add.call("CradleLowLongSlide",fixed,Vector3(column.x,h.slides.y,(bogie_z+column.z)/2),Vector3(h.slides.width,h.slides.height,absf(column.z-bogie_z)+h.slides.width))
+	add.call("CradleMast",fixed,Vector3(column.x,(column.y+h.slides.y)/2,column.z),Vector3(h.mast.width,maxf(h.mast.min_height,column.y-h.slides.y),h.mast.width))
 	add.call("CradlePivotBearing",frame,Vector3(0,spec.pivot,h.bearing.z),AssemblyRuntime.vec(h.bearing.size),true)
 	return records
 

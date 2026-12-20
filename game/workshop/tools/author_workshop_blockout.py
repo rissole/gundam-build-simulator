@@ -249,8 +249,8 @@ def contract():
                    lowest_overhead=23.0),
         bays={
             "bulky": dict(bounds=[r(bx-5.5), r(bx+5.5), r(bz-7), r(bz+5)], datum=[bx, .85, bz]),
-            "limb": dict(bounds=[LIMB_X-3.5, LIMB_X+3.5, 7.8, 20.8], datum=[LIMB_X, 1.85, 14.5]),
-            "leg_parking": dict(bounds=[20, 24, 8, 20.5], datum=[22, 1.85, 14.5]),
+            "limb": dict(bounds=[LIMB_X-3.5, LIMB_X+3.5, 7.8, 20.8], datum=[LIMB_X, LYING_Y, 14.5]),
+            "leg_parking": dict(bounds=[20, 24, 8, 20.5], datum=[22, LYING_Y, 14.5]),
             "arm_parking": dict(bounds=[LIMB_X-2.2, LIMB_X+2.2, r(ARM_PARKING_Z-.7), r(ARM_PARKING_Z+8.8)], datum=[LIMB_X, 1.55, ARM_PARKING_Z]),
             "foot": dict(bounds=[-11.5, -3.5, 5, 16], datum=[-7, 1.2, 8]),
             "stock": dict(bounds=[-11.5, 8.75, -8.85, .65], height_limit=3.2),
@@ -267,7 +267,9 @@ def contract():
                   # rising ball (Ø.90) passes under the gantry arms by 0.5 m.
                   home_z=14.5, bay_z=26, pivot=5.1, base_y=.5, lying_lift=LYING_Y-.5, lying_power=1.4,
                   delivery_lower=.30, lower_during_turn=.25, dock_rise=1.2, gauge=1.24, table_bounds=[10.5,23.4,13.25,15.75],
-                  roll_axis_y=3.1, roll_stops=[0,90,180,270],
+                  # Turnover axis 3.6 m (leg build design R2): 0.90 m lift above
+                  # the lying axis; the armoured leg rolls clear of the floor.
+                  roll_axis_y=3.6, roll_stops=[0,90,180,270],
                   corridor=[10.5,15.5,20.5,30.6],
                   # One control beside each mechanism: bogie box where the old panel stood,
                   # turnover box beyond the loaded head sweep and east of the right aisle;
@@ -281,10 +283,11 @@ def contract():
                               contacts_y=[2.8,6.1], contact_x=.80,
                               outer_x=1.05, jaw_stroke=.15, lower=.30,
                               withdrawal=1.40, outboard=2.0, compact_width=2.0,
-                              # Withdrawn empty head lying 0.1 m below the loaded
-                              # axis (base + lift − withdrawal = LYING_Y − .1), so
-                              # its rear members pass under a queued leg's calf.
-                              empty_root_base=1.1, empty_root_lift=r(LYING_Y-.1+1.4-1.1),
+                              # Withdrawn empty head lying at the loaded axis
+                              # (base + lift − withdrawal = LYING_Y): its rear
+                              # members clear a queued calf by 0.5 m and its
+                              # pivot bearing clears the floor and table.
+                              empty_root_base=1.1, empty_root_lift=r(LYING_Y+1.4-1.1),
                               cross_slide_max_y=1.0,
                               bogie=dict(y=.23,size=[1.5,.36,1.65]),
                               wheel=dict(y=.11,z=.55,size=[.16,.20,.28]),
@@ -297,8 +300,11 @@ def contract():
                                   outrigger_x=.96,outrigger_z=1.44,section=.12,
                                   crossarm=[-.14,1.13,.70],link=[-.14,.60,1.08]),
                               slides=dict(y=.25,width=.25,height=.15),
-                              mast=dict(width=.20,min_height=.05),
-                              bearing=dict(z=2.55,size=[.40,.30,.30]))),
+                              # Interim (2026-12-20 review): the knee bearing stays
+                              # 0.10 m above the floor lying; the mast column
+                              # stands 0.10 m further back, 0.5 m off a tilting calf.
+                              mast=dict(width=.20,min_height=.05,z=2.55),
+                              bearing=dict(z=2.45,size=[.40,.30,.30]))),
         foot_dispatch=dict(sole_source=pose([LIMB_X,1.2,7]),
                            sole_route=[pose([LIMB_X,1.2,7]),pose([LIMB_X,LYING_Y,7]),
                                        pose([LIMB_X,LYING_Y,9.4]),pose([LIMB_X,LYING_Y,9.4],[90,0,0])]),
