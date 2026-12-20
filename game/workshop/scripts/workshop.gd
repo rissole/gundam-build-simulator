@@ -53,8 +53,6 @@ var journey: RefCounted
 var leg_content: Dictionary = {}
 var leg_layout: Node3D
 var gantry_dressing: RefCounted
-## The turning foot fixture; also in `equipment`.
-var foot_fixture: Node3D
 var builds: Dictionary = {}
 var bodies: Dictionary = {}
 var stations: Dictionary = {}
@@ -213,13 +211,13 @@ func _build_world_steps() -> Array:
 ## The foot fixture first (builds mount on it), then the builds and supplied
 ## progress, then every other machine and the gantry dressing around the lifts.
 func _build_equipment_and_builds() -> void:
-	equipment_factory.build(["foot_fixture"])
+	equipment_factory.build(["foot_jig"])
 	for build in config.builds:
 		components.make_build(build.id)
 	components.setup()
 	journey = preload("res://scripts/stock_policy.gd").new(self)
 	preload("res://scripts/supplied_progress.gd").prepare(self)
-	equipment_factory.build(EQUIPMENT.filter(func(id):return id != "foot_fixture"))
+	equipment_factory.build(EQUIPMENT.filter(func(id):return id != "foot_jig"))
 	gantry_dressing = preload("res://scripts/gantry_dressing.gd").new()
 	gantry_dressing.build(leg_layout.blockout,[equipment.get_equipment("left_lift"),equipment.get_equipment("right_lift")])
 	# The parked crane hangs the rig of the first load that can go now, before
@@ -460,6 +458,11 @@ func assembly_frame(owner: String) -> Transform3D:
 func slot_pose(owner: String, sid: String) -> Transform3D:
 	return runtime.slot_pose(owner,sid)
 
+## Rig stations accept only the builds they hold (the foot jig's prop and carriage).
+func station_accepts(station: String, build: String) -> bool:
+	var node: Node3D = stations.get(station)
+	return node != null and (not node.has_meta("accepts_builds") or build in node.get_meta("accepts_builds"))
+
 func interactable_assembly(owner: String) -> bool:
 	if not model.assemblies.has(owner):return false
 	var top: String = model.top_level(owner)
@@ -633,6 +636,7 @@ func undo_build() -> void:
 	if _undo_to_hands(owner):return
 	var destination = ""
 	for station in stations:
+		if stations[station].has_meta("accepts_builds"):continue
 		var occupied = false
 		for a in model.assemblies.values():
 			if a.location == "station:"+station:occupied = true

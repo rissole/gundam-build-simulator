@@ -25,7 +25,12 @@ LIMB_X = 14.1
 LYING_Y = 2.70
 HEAVY_BAY = (3.25, 13)
 STORAGE = {"chest": (-7, 27.5), "core": (-7, 31.3), "backpack": (-7, 35)}
-FOOT_STORES = {"foot": (-7, 7.3), "right_foot": (-7, 12.3)}
+FOOT_STORES = {"right_foot": (-7, 12.3)}
+# The left foot is built on the foot rig (FA-02 build design, 2026-12-20). Its
+# jig holds the sole datum SOLE_Y above the floor, the sole support's handover;
+# the Foot Bay pad is the ankle cradle's crane pickup and holds the foot kit racks.
+SOLE_Y = .55
+CRADLE_PAD = (-7, 7.3)
 # Left shin, fork and spar racks from X, one pitch apart; each right rack sits
 # right_x, right_z beyond its left one.
 LEG_RACKS = dict(x=-10.5, z=18.5, pitch=3.0, right_x=1.5, right_z=.7)
@@ -162,14 +167,60 @@ def parts_hall():
     # Keep the scenario homes and crane sources authoritative.
     from author_pauldrons import STORES
     builds = json.loads((ASSETS / "pitch-workshop.json").read_text())["builds"]
+    # The frame-up foot retires the bench heel pads; its bench interludes start here too.
+    foot = json.loads((ASSETS / "foot-build-content.json").read_text())
+    builds = [b for b in builds if b["id"] not in foot["remove_builds"]]+[b for b in foot["builds"] if b["home"][0] < 0]
     out["starts"] = [dict(build=b["id"], x=b["home"][0], z=b["home"][2]) for b in builds]
     out["stands"] = [dict(id=side+"_pauldron_store", x=x, z=z, w=1.2, d=1.3)
                      for side, (x,z) in STORES.items()]
-    families = [f for col in out["columns"] for f in col["families"] if f]+FASTENERS
+    out["kit_columns"] = foot_kit(out)
+    families = [f for col in out["columns"]+out["kit_columns"] for f in col["families"] if f]+FASTENERS
     assert len(set(families)) == len(families), "Duplicate parts hall family"
-    assert all(f in out["rotations"] for col in out["columns"] if col["type"]=="L"
+    assert all(f in out["rotations"] for col in out["columns"]+out["kit_columns"] if col["type"]=="L"
                for f in col["families"] if f), "Missing large-part storage rotation"
     return out
+
+
+# Foot kit racks in the Foot Bay: the frame-up foot's parts that the hall's
+# foot aisle cannot hold. Long two-hand parts lie in large bays; everything
+# else sits in compact cabinets of 12 drawers (2 wide, 6 high).
+KIT_LARGE = [["FA-100-A","FA-100-B"],["FA-101","FA-102"],["FA-104-B","FA-106"],["FA-105","FA-210"],
+             ["FA-300","FA-301"],["FA-401-L","FA-402"],["FA-403-L","FA-404-L"],["FA-400","FA-606-A"]]
+KIT_ROWS = [  # facing, fixed coordinate range, run start, run end (metres along the free axis)
+    ("south", (9.4, 10.0), -10.9, -3.7),
+    ("east", (-11.5, -10.9), 9.4, 5.2),
+    ("west", (-4.1, -3.5), 9.4, 5.2),
+    ("north", (10.0, 10.6), -10.9, -8.5),
+    ("north", (10.0, 10.6), -5.3, -3.7),
+]
+
+
+def foot_kit(hall):
+    kit = json.loads((ASSETS / "foot-build-content.json").read_text())["kit"]
+    families = [k["family"] for k in kit]
+    large = [pair for pair in KIT_LARGE if all(f in families for f in pair)]
+    small = [f for f in families if not any(f in pair for pair in large)]
+    modules = [("L", pair, None) for pair in large]+[("c", small[i:i+12], None) for i in range(0, len(small), 12)]
+    columns = []
+    for facing, (a, b), start, end in KIT_ROWS:
+        step = 1 if end > start else -1
+        pos = start
+        while modules:
+            fits = [m for m in modules if (end-pos)*step >= (2*COL if m[0] == "L" else COL)-1e-6]
+            if not fits:break
+            module, fams, label = fits[0]
+            w = 2*COL if module == "L" else COL
+            modules.remove(fits[0])
+            lo, hi = sorted((pos, pos+step*w))
+            if facing in ("south", "north"):rect = dict(x0=round(lo,3), x1=round(hi,3), z0=a, z1=b, facing=facing)
+            else:rect = dict(x0=a, x1=b, z0=round(lo,3), z1=round(hi,3), facing=facing)
+            columns.append(dict(section="foot", face="back" if facing in ("south", "north") else ("west" if facing == "east" else "east"),
+                                type=module, families=list(fams), label="Foot kit" if not columns else None, **rect))
+            pos += step*w
+    assert not modules, "Foot kit racks are full: "+str(len(modules))+" modules left"
+    for pair in large:
+        for f in pair:hall["rotations"].setdefault(f, [0, 90, 0])
+    return columns
 
 
 def orientation():
@@ -305,8 +356,8 @@ def contract():
                               # stands 0.10 m further back, 0.5 m off a tilting calf.
                               mast=dict(width=.20,min_height=.05,z=2.55),
                               bearing=dict(z=2.45,size=[.40,.30,.30]))),
-        foot_dispatch=dict(sole_source=pose([LIMB_X,1.2,7]),
-                           sole_route=[pose([LIMB_X,1.2,7]),pose([LIMB_X,LYING_Y,7]),
+        foot_dispatch=dict(sole_source=pose([LIMB_X,SOLE_Y,7]),
+                           sole_route=[pose([LIMB_X,SOLE_Y,7]),pose([LIMB_X,LYING_Y,7]),
                                        pose([LIMB_X,LYING_Y,9.4]),pose([LIMB_X,LYING_Y,9.4],[90,0,0])]),
         foot_storage={owner:pose([x,2,z]) for owner,(x,z) in FOOT_STORES.items()},
         chest_storage=pose([STORAGE["chest"][0],.85,STORAGE["chest"][1]]),
@@ -449,6 +500,9 @@ def contract():
         end=20.5 if lane=="parking" else 27
         for side in [-1,1]:box(f"rail_{lane}_{side}",[x+side*.62,.008,(14.5+end)/2],[.1,.016,end-14.5],solid=False)
     bounds("transverse_table",10.5,23.4,-.1,0,13.25,15.75,"dark")
+    # The ring and the first forefoot rail start on this table beside the jig.
+    jig=foot_jig()
+    box("foot_kit_table",jig["kit_table"]["center"],jig["kit_table"]["size"],"dark")
     for owner,frame in data["foot_storage"].items():
         for side in [-1,1]:
             x=frame["position"][0]+side*.43;z=frame["position"][2]+1.13
@@ -892,6 +946,47 @@ def audit(data):
             if data["groups"]["bulky_insert_"+key]["enabled"]] == ["pelvis"]
 
 
+def foot_jig():
+    """The foot rig's build jig (FA-02 build design): an engine-stand roll head
+    1.2 m beyond the toe, two cantilevered clamp beams, rear and toe jaws, a toe
+    carriage and a core prop. Coarse boxes; world metres. The foot body sits at
+    the sole support's handover pose, axis at foot Z600."""
+    home=[LIMB_X,r(SOLE_Y+.8),6.3]
+    axis_y=r(SOLE_Y+.6)
+    return dict(home=pose(home),axis=[LIMB_X,axis_y,0],roll_speed=11.25,roll_tolerance=1.0,
+        head=dict(center=[LIMB_X,.75,3.2],size=[1.2,1.5,.5],disc=.45),
+        # Beam and jaw boxes in the roll frame: x across, y from the axis, z world.
+        beams=dict(x=.74,y=-.47,z=[3.45,7.9],size=[.12,.16]),
+        rear_jaws=dict(x=.66,y=-.26,z=[6.0,7.3],size=[.1,.22,.22]),
+        carriage=dict(z_joined=5.35,offsets={"build":.30,"joined":0.0,"stow":1.05},speed=.15,tolerance=.002,
+                      size=[1.56,.12,.36],y=-.47,jaw_x=.66,jaw_y=-.26),
+        prop=dict(z=7.0,stops={"retracted":0.0,"pin_line":r(home[1]+.109-.191),"prep":r(home[1]+.109-.191+.25)},
+                  speed=.25,tolerance=.003,pad=[.7,.04,.7],column=.3),
+        # The roll sweep (±0.95 m about the centreline) waits for the player to step out.
+        sweep=dict(half_width=1.25,z=[2.9,8.3],height=2.4),
+        panel=[r(LIMB_X+2.3),0,5.6],
+        kit_table=dict(center=[11.75,.4,5.5],size=[1.0,.8,3.2]))
+
+
+def cradle_task(data, carrier, park):
+    """The foot's only crane trip: FA-103-L from the Foot Bay pad onto the rails."""
+    from crane_routes import plan, up
+    node=[-.03,.77,-.37375]          # FA-01 source frame of FA-103__001 (GLB, metres)
+    home=carrier["source_pose"]["position"]
+    receiver=pose([r(home[0]+node[0]),r(home[1]+node[1]-.8),r(home[2]+node[2]+.7)])
+    source=pose([r(CRADLE_PAD[0]+node[0]),.68,CRADLE_PAD[1]])
+    return dict(title="Ankle cradle",load_uid="FA-103__001",owner="foot",slot="FA-103__001",
+        source_support="foot_cradle_pad",support="crane_rigging",receiver_equipment="foot_jig",
+        secured=dict(milestone="cradle_secured"),endpoint_ids=["magnet_a","magnet_b"],
+        # Flat pads on both cheek tops.
+        magnetic_points={"cradle_outer":[-.41,.70,.374],"cradle_inner":[.47,.70,.374]},
+        source_pose=source,receiver_pose=receiver,
+        **plan(source["position"],receiver["position"],lift=[up(3.8)],approach=[up(3.8),up(.08),[0,0,0]],order="zx"),
+        approach=dict(axis=[0,-1,0],distance=.08),
+        rack_contacts=[[x,-.38,z] for x in (-.37,.43) for z in (.264,.484)],
+        up_y=6.9,console_position=data["crane"]["console"],overhead_y=23.0,park_position=list(park))
+
+
 def delivery_inputs(layout, data):
     """Project shared workshop coordinates into supported equipment routes."""
     from copy import deepcopy
@@ -904,13 +999,17 @@ def delivery_inputs(layout, data):
     carrier=layout["foot_carrier"]
     # FA-01's scene origin is (0,.8,-.7) relative to its sole datum.
     # The receiver is the leg rig's lying root (LYING_Y) with that offset.
-    carrier.update(source_pose=pose([LIMB_X,2.0,6.3]), receiver_pose=pose([LIMB_X,r(LYING_Y+.7),10.2],[90,0,0]),
-                   route=[pose([LIMB_X,2.0,6.3]),pose([LIMB_X,r(LYING_Y+.8),6.3]),pose([LIMB_X,r(LYING_Y+.8),8.7]),pose([LIMB_X,r(LYING_Y+.7),10.2],[90,0,0])],
-                   durations=[4,5,8],panel=[LIMB_X-2.9,0,7],contacts=[[-.43,-.8,1.13],[.43,-.8,1.13]],
+    carrier.update(source_pose=pose([LIMB_X,r(SOLE_Y+.8),6.3]), receiver_pose=pose([LIMB_X,r(LYING_Y+.7),10.2],[90,0,0]),
+                   route=[pose([LIMB_X,r(SOLE_Y+.8),6.3]),pose([LIMB_X,r(LYING_Y+.8),6.3]),pose([LIMB_X,r(LYING_Y+.8),8.7]),pose([LIMB_X,r(LYING_Y+.7),10.2],[90,0,0])],
+                   durations=[10,5,8],panel=[LIMB_X-2.9,0,7],contacts=[[-.43,-.8,1.13],[.43,-.8,1.13]],
                    sole_pad_size=[.18,.07,.66], assembly="foot",receiver_owner="left_leg",receiver_slot="foot",
                    assignments={"foot":"left_leg","right_foot":"right_leg"},
                    sole_route=data["foot_dispatch"]["sole_route"],root_offset=[0,.8,-.7])
     carrier["end_stop"]=dict(centers=[[-.43,-.73,1.48],[.43,-.73,1.48]],size=[.18,.14,.04])
+    # Parked, the whole sole support (cradle, mast and bogie) sinks into the rig-base
+    # pit, below the rolling foot's sweep; pad tops end .6 m under the floor.
+    carrier["park_drop"]=r(SOLE_Y+.6)
+    layout["foot_jig"]=foot_jig()
     for key in ["shin","fork","spar"]:
         mirrored=deepcopy(layout["crane"]["tasks"][key])
         mirrored.update(load_uid="R-"+mirrored["load_uid"],owner="right_leg",source_support=mirrored["source_support"]+"_right",title="Right "+mirrored["title"])
@@ -934,6 +1033,18 @@ def delivery_inputs(layout, data):
         task["up_y"]=6.88;task["console_position"]=data["crane"]["console"]
         task["overhead_y"]=23.0
         task["park_position"]=list(park)
+    layout["crane"]["tasks"].pop("foot",None)
+    layout["crane"]["tasks"]["foot_cradle"]=cradle_task(data,carrier,park)
+    order=layout["crane"]["order"]
+    # The cradle takes the foot's place in the hip-and-first-leg group: the hip
+    # still goes before or after the first leg (the cradle trip opens that leg).
+    if "foot_cradle" in order:order.remove("foot_cradle")
+    order[0]=["foot_cradle" if key=="foot" else key for key in order[0]]
+    if "foot_cradle" not in order[0]:order[0].insert(1,"foot_cradle")
+    rides=layout["crane"]["ride"]["routes"]
+    if "foot" in rides:rides["foot_cradle"]=rides.pop("foot")
+    rides["foot_cradle"].update(side=[-1,0,0],offset=3.75,lamp_offsets=[[-.5,.75,.37],[.5,.75,.37]])
+    layout["crane"]["places"]["left_foot_store"]["supports"]=["foot_cradle_pad"]
     for owner,source in data["foot_storage"].items():
         layout["crane"]["tasks"][owner]=dict(title="Prepared "+("left" if owner=="foot" else "right")+" foot",
             payload="assembly",load_uid=owner,owner=owner,slot="",source_support=owner+"_store",support="crane_rigging",

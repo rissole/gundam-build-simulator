@@ -688,7 +688,6 @@ func secured(model: AssemblyModel = null) -> bool:
 	return _installed(m) and m.milestone(load_owner,secured_milestone)
 
 func busy_reason(subject: String) -> String:
-	if subject == "foot_fixture":return "Detach the magnetic connectors before turning the foot." if attached_count()>0 and load_owner == game.default_parent_id() else ""
 	if subject in ["rail","foot_transfer"]:
 		if attached_count()>0 or not motion.is_empty() and _crane_owned():return "Set the load down and stow the connectors first."
 		for key in tasks:

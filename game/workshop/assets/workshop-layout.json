@@ -17,7 +17,7 @@
     "order": [
       [
         "pelvis",
-        "foot",
+        "foot_cradle",
         "shin",
         "fork",
         "spar"
@@ -86,40 +86,6 @@
               0.65,
               0.35,
               1.05
-            ]
-          ]
-        },
-        "foot": {
-          "side": [
-            -1,
-            0,
-            0
-          ],
-          "offset": 3.75,
-          "deck_y": -2.12,
-          "boarding_offset": [
-            1.4,
-            0.035,
-            2.72
-          ],
-          "pickup_capture": {
-            "radius": 0.85,
-            "height": 1.1
-          },
-          "landing_capture": {
-            "radius": 0.85,
-            "height": 0.85
-          },
-          "lamp_offsets": [
-            [
-              -0.83,
-              -0.8625,
-              0.72
-            ],
-            [
-              -0.83,
-              -0.8625,
-              1.56
             ]
           ]
         },
@@ -1128,6 +1094,40 @@
             ]
           ],
           "call_lane": "park"
+        },
+        "foot_cradle": {
+          "side": [
+            -1,
+            0,
+            0
+          ],
+          "offset": 3.75,
+          "deck_y": -2.12,
+          "boarding_offset": [
+            1.4,
+            0.035,
+            2.72
+          ],
+          "pickup_capture": {
+            "radius": 0.85,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.85,
+            "height": 0.85
+          },
+          "lamp_offsets": [
+            [
+              -0.5,
+              0.75,
+              0.37
+            ],
+            [
+              0.5,
+              0.75,
+              0.37
+            ]
+          ]
         }
       }
     },
@@ -1205,7 +1205,7 @@
       "left_foot_store": {
         "title": "Foot Bay",
         "supports": [
-          "foot_store"
+          "foot_cradle_pad"
         ]
       },
       "right_foot_store": {
@@ -1984,127 +1984,6 @@
         "overhead_y": 23.0,
         "receiver_equipment": "leg_rail"
       },
-      "foot": {
-        "title": "Prepared left foot",
-        "payload": "assembly",
-        "load_uid": "foot",
-        "owner": "foot",
-        "slot": "",
-        "source_support": "foot_store",
-        "support": "crane_rigging",
-        "receiver_support": "foot_carrier",
-        "receiver_equipment": "foot_carrier",
-        "follow_owner": "left_leg",
-        "secured": {
-          "milestone": ""
-        },
-        "endpoint_ids": [
-          "magnet_a",
-          "magnet_b",
-          "magnet_c",
-          "magnet_d"
-        ],
-        "magnetic_points": {
-          "foot_front_left": [
-            -0.5,
-            -0.36,
-            -0.2
-          ],
-          "foot_front_right": [
-            0.5,
-            -0.36,
-            -0.2
-          ],
-          "foot_rear_left": [
-            -0.5,
-            -0.36,
-            1.2
-          ],
-          "foot_rear_right": [
-            0.5,
-            -0.36,
-            1.2
-          ]
-        },
-        "source_pose": {
-          "position": [
-            -7,
-            2,
-            7.3
-          ],
-          "rotation_degrees": [
-            0,
-            0,
-            0
-          ]
-        },
-        "receiver_pose": {
-          "position": [
-            14.1,
-            2.0,
-            6.3
-          ],
-          "rotation_degrees": [
-            0,
-            0,
-            0
-          ]
-        },
-        "route_positions": [
-          [
-            -7.0,
-            2.0,
-            7.3
-          ],
-          [
-            -7.0,
-            5.8,
-            7.3
-          ],
-          [
-            -7.0,
-            5.8,
-            6.3
-          ],
-          [
-            14.1,
-            5.8,
-            6.3
-          ],
-          [
-            14.1,
-            2.08,
-            6.3
-          ],
-          [
-            14.1,
-            2.0,
-            6.3
-          ]
-        ],
-        "approach": {
-          "axis": [
-            0,
-            -1,
-            0
-          ],
-          "distance": 0.08
-        },
-        "rig_clearance": 1.5,
-        "up_y": 6.9,
-        "rack_contacts": [],
-        "console_position": [
-          7.8,
-          0,
-          22.8
-        ],
-        "overhead_y": 23.0,
-        "park_position": [
-          8.4,
-          0,
-          18
-        ]
-      },
       "right_foot": {
         "title": "Prepared right foot",
         "payload": "assembly",
@@ -2162,7 +2041,7 @@
         "receiver_pose": {
           "position": [
             14.1,
-            2.0,
+            1.35,
             6.3
           ],
           "rotation_degrees": [
@@ -2194,12 +2073,17 @@
           ],
           [
             14.1,
-            2.08,
+            5.15,
             6.3
           ],
           [
             14.1,
-            2.0,
+            1.43,
+            6.3
+          ],
+          [
+            14.1,
+            1.35,
             6.3
           ]
         ],
@@ -5768,6 +5652,137 @@
         "receiver_support": "bulky_fixture",
         "receiver_contact": true,
         "rig_adapter": "head_crown_receiver"
+      },
+      "foot_cradle": {
+        "title": "Ankle cradle",
+        "load_uid": "FA-103__001",
+        "owner": "foot",
+        "slot": "FA-103__001",
+        "source_support": "foot_cradle_pad",
+        "support": "crane_rigging",
+        "receiver_equipment": "foot_jig",
+        "secured": {
+          "milestone": "cradle_secured"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "cradle_outer": [
+            -0.41,
+            0.7,
+            0.374
+          ],
+          "cradle_inner": [
+            0.47,
+            0.7,
+            0.374
+          ]
+        },
+        "source_pose": {
+          "position": [
+            -7.03,
+            0.68,
+            7.3
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            14.07,
+            1.32,
+            6.62625
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "route_positions": [
+          [
+            -7.03,
+            0.68,
+            7.3
+          ],
+          [
+            -7.03,
+            4.48,
+            7.3
+          ],
+          [
+            -7.03,
+            5.12,
+            7.3
+          ],
+          [
+            -7.03,
+            5.12,
+            6.62625
+          ],
+          [
+            14.07,
+            5.12,
+            6.62625
+          ],
+          [
+            14.07,
+            1.4,
+            6.62625
+          ],
+          [
+            14.07,
+            1.32,
+            6.62625
+          ]
+        ],
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.08
+        },
+        "rack_contacts": [
+          [
+            -0.37,
+            -0.38,
+            0.264
+          ],
+          [
+            -0.37,
+            -0.38,
+            0.484
+          ],
+          [
+            0.43,
+            -0.38,
+            0.264
+          ],
+          [
+            0.43,
+            -0.38,
+            0.484
+          ]
+        ],
+        "up_y": 6.9,
+        "console_position": [
+          7.8,
+          0,
+          22.8
+        ],
+        "overhead_y": 23.0,
+        "park_position": [
+          8.4,
+          0,
+          18
+        ]
       }
     }
   },
@@ -5776,7 +5791,7 @@
     "source_pose": {
       "position": [
         14.1,
-        2.0,
+        1.35,
         6.3
       ],
       "rotation_degrees": [
@@ -5801,7 +5816,7 @@
       {
         "position": [
           14.1,
-          2.0,
+          1.35,
           6.3
         ],
         "rotation_degrees": [
@@ -5865,7 +5880,7 @@
       ]
     ],
     "durations": [
-      4,
+      10,
       5,
       8
     ],
@@ -5905,7 +5920,7 @@
       {
         "position": [
           14.1,
-          1.2,
+          0.55,
           7
         ],
         "rotation_degrees": [
@@ -5959,7 +5974,8 @@
     "assignments": {
       "foot": "left_leg",
       "right_foot": "right_leg"
-    }
+    },
+    "park_drop": 1.15
   },
   "restraints": [
     {
@@ -6898,7 +6914,7 @@
       "sole_source": {
         "position": [
           14.1,
-          1.2,
+          0.55,
           7
         ],
         "rotation_degrees": [
@@ -6911,7 +6927,7 @@
         {
           "position": [
             14.1,
-            1.2,
+            0.55,
             7
           ],
           "rotation_degrees": [
@@ -6959,18 +6975,6 @@
       ]
     },
     "foot_storage": {
-      "foot": {
-        "position": [
-          -7,
-          2,
-          7.3
-        ],
-        "rotation_degrees": [
-          0,
-          0,
-          0
-        ]
-      },
       "right_foot": {
         "position": [
           -7,
@@ -8118,6 +8122,86 @@
           9,
           180,
           0
+        ],
+        "FA-100-A": [
+          0,
+          90,
+          0
+        ],
+        "FA-100-B": [
+          0,
+          90,
+          0
+        ],
+        "FA-101": [
+          0,
+          90,
+          0
+        ],
+        "FA-102": [
+          0,
+          90,
+          0
+        ],
+        "FA-104-B": [
+          0,
+          90,
+          0
+        ],
+        "FA-106": [
+          0,
+          90,
+          0
+        ],
+        "FA-105": [
+          0,
+          90,
+          0
+        ],
+        "FA-210": [
+          0,
+          90,
+          0
+        ],
+        "FA-300": [
+          0,
+          90,
+          0
+        ],
+        "FA-301": [
+          0,
+          90,
+          0
+        ],
+        "FA-401-L": [
+          0,
+          90,
+          0
+        ],
+        "FA-402": [
+          0,
+          90,
+          0
+        ],
+        "FA-403-L": [
+          0,
+          90,
+          0
+        ],
+        "FA-404-L": [
+          0,
+          90,
+          0
+        ],
+        "FA-400": [
+          0,
+          90,
+          0
+        ],
+        "FA-606-A": [
+          0,
+          90,
+          0
         ]
       },
       "hall": {
@@ -8233,19 +8317,24 @@
       ],
       "starts": [
         {
-          "build": "pad_1",
+          "build": "pitch",
+          "x": -5.45,
+          "z": 0.0
+        },
+        {
+          "build": "roll_drive",
           "x": -10.1,
           "z": 0.1
         },
         {
-          "build": "pad_2",
+          "build": "toe_drive",
           "x": -6.5,
           "z": 0.1
         },
         {
-          "build": "pitch",
-          "x": -5.45,
-          "z": 0.0
+          "build": "junction_box",
+          "x": -8.98,
+          "z": -0.12
         }
       ],
       "stands": [
@@ -8262,6 +8351,299 @@
           "z": 0.0,
           "w": 1.2,
           "d": 1.3
+        }
+      ],
+      "kit_columns": [
+        {
+          "section": "foot",
+          "face": "back",
+          "type": "L",
+          "families": [
+            "FA-100-A",
+            "FA-100-B"
+          ],
+          "label": "Foot kit",
+          "x0": -10.9,
+          "x1": -9.3,
+          "z0": 9.4,
+          "z1": 10.0,
+          "facing": "south"
+        },
+        {
+          "section": "foot",
+          "face": "back",
+          "type": "L",
+          "families": [
+            "FA-101",
+            "FA-102"
+          ],
+          "label": null,
+          "x0": -9.3,
+          "x1": -7.7,
+          "z0": 9.4,
+          "z1": 10.0,
+          "facing": "south"
+        },
+        {
+          "section": "foot",
+          "face": "back",
+          "type": "L",
+          "families": [
+            "FA-104-B",
+            "FA-106"
+          ],
+          "label": null,
+          "x0": -7.7,
+          "x1": -6.1,
+          "z0": 9.4,
+          "z1": 10.0,
+          "facing": "south"
+        },
+        {
+          "section": "foot",
+          "face": "back",
+          "type": "L",
+          "families": [
+            "FA-105",
+            "FA-210"
+          ],
+          "label": null,
+          "x0": -6.1,
+          "x1": -4.5,
+          "z0": 9.4,
+          "z1": 10.0,
+          "facing": "south"
+        },
+        {
+          "section": "foot",
+          "face": "back",
+          "type": "c",
+          "families": [
+            "FA-107-A",
+            "FA-107-B",
+            "FA-107-C",
+            "FA-202",
+            "FA-203",
+            "FA-204",
+            "FA-205",
+            "FA-206",
+            "FA-207",
+            "FA-208",
+            "FA-209",
+            "FA-211"
+          ],
+          "label": null,
+          "x0": -4.5,
+          "x1": -3.7,
+          "z0": 9.4,
+          "z1": 10.0,
+          "facing": "south"
+        },
+        {
+          "section": "foot",
+          "face": "west",
+          "type": "L",
+          "families": [
+            "FA-300",
+            "FA-301"
+          ],
+          "label": null,
+          "x0": -11.5,
+          "x1": -10.9,
+          "z0": 7.8,
+          "z1": 9.4,
+          "facing": "east"
+        },
+        {
+          "section": "foot",
+          "face": "west",
+          "type": "L",
+          "families": [
+            "FA-401-L",
+            "FA-402"
+          ],
+          "label": null,
+          "x0": -11.5,
+          "x1": -10.9,
+          "z0": 6.2,
+          "z1": 7.8,
+          "facing": "east"
+        },
+        {
+          "section": "foot",
+          "face": "west",
+          "type": "c",
+          "families": [
+            "FA-212",
+            "FA-213",
+            "FA-220-C",
+            "FA-220-D",
+            "FA-220-E",
+            "FA-220-F",
+            "FA-221-B",
+            "FA-222-B",
+            "FA-230-A",
+            "FA-230-B",
+            "FA-230-C",
+            "FA-230-D"
+          ],
+          "label": null,
+          "x0": -11.5,
+          "x1": -10.9,
+          "z0": 5.4,
+          "z1": 6.2,
+          "facing": "east"
+        },
+        {
+          "section": "foot",
+          "face": "east",
+          "type": "L",
+          "families": [
+            "FA-403-L",
+            "FA-404-L"
+          ],
+          "label": null,
+          "x0": -4.1,
+          "x1": -3.5,
+          "z0": 7.8,
+          "z1": 9.4,
+          "facing": "west"
+        },
+        {
+          "section": "foot",
+          "face": "east",
+          "type": "L",
+          "families": [
+            "FA-400",
+            "FA-606-A"
+          ],
+          "label": null,
+          "x0": -4.1,
+          "x1": -3.5,
+          "z0": 6.2,
+          "z1": 7.8,
+          "facing": "west"
+        },
+        {
+          "section": "foot",
+          "face": "east",
+          "type": "c",
+          "families": [
+            "FA-230-E",
+            "FA-230-F",
+            "FA-303",
+            "FA-304",
+            "FA-405",
+            "FA-510-B",
+            "FA-510-C",
+            "FA-511-B",
+            "FA-511-C",
+            "FA-512-B",
+            "FA-512-C",
+            "FA-514-B"
+          ],
+          "label": null,
+          "x0": -4.1,
+          "x1": -3.5,
+          "z0": 5.4,
+          "z1": 6.2,
+          "facing": "west"
+        },
+        {
+          "section": "foot",
+          "face": "back",
+          "type": "c",
+          "families": [
+            "FA-514-C",
+            "FA-515-B",
+            "FA-515-C",
+            "FA-516-B",
+            "FA-516-C",
+            "FA-517-B",
+            "FA-517-C",
+            "FA-518-B",
+            "FA-518-C",
+            "FA-519-B",
+            "FA-519-C",
+            "FA-520-B"
+          ],
+          "label": null,
+          "x0": -10.9,
+          "x1": -10.1,
+          "z0": 10.0,
+          "z1": 10.6,
+          "facing": "north"
+        },
+        {
+          "section": "foot",
+          "face": "back",
+          "type": "c",
+          "families": [
+            "FA-520-C",
+            "FA-521-B",
+            "FA-521-C",
+            "FA-522-B",
+            "FA-522-C",
+            "FA-523-B",
+            "FA-523-C",
+            "FA-524-D",
+            "FA-524-C",
+            "FA-524-F",
+            "FA-524-E",
+            "FA-525-C"
+          ],
+          "label": null,
+          "x0": -10.1,
+          "x1": -9.3,
+          "z0": 10.0,
+          "z1": 10.6,
+          "facing": "north"
+        },
+        {
+          "section": "foot",
+          "face": "back",
+          "type": "c",
+          "families": [
+            "FA-525-D",
+            "FA-525-E",
+            "FA-525-F",
+            "FA-526-B",
+            "FA-527-B",
+            "FA-529-D",
+            "FA-529-C",
+            "FA-529-F",
+            "FA-529-E",
+            "FA-601",
+            "FA-602",
+            "FA-603"
+          ],
+          "label": null,
+          "x0": -9.3,
+          "x1": -8.5,
+          "z0": 10.0,
+          "z1": 10.6,
+          "facing": "north"
+        },
+        {
+          "section": "foot",
+          "face": "back",
+          "type": "c",
+          "families": [
+            "FA-604",
+            "FA-606-B",
+            "FA-606-C",
+            "FA-607",
+            "S-12050",
+            "H-24060",
+            "H-36140",
+            "FA-302"
+          ],
+          "label": null,
+          "x0": -5.3,
+          "x1": -4.5,
+          "z0": 10.0,
+          "z1": 10.6,
+          "facing": "north"
         }
       ]
     },
@@ -11613,67 +11995,19 @@
         ]
       },
       {
-        "id": "foot_store_mast_-1",
+        "id": "foot_kit_table",
         "parent": "",
         "position": [
-          -7.43,
-          0.58,
-          8.43
+          11.75,
+          0.4,
+          5.5
         ],
         "size": [
-          0.12,
-          1.16,
-          0.18
+          1.0,
+          0.8,
+          3.2
         ],
-        "material": "steel",
-        "solid": true
-      },
-      {
-        "id": "foot_store_sole_-1",
-        "parent": "",
-        "position": [
-          -7.43,
-          1.165,
-          8.43
-        ],
-        "size": [
-          0.18,
-          0.07,
-          0.66
-        ],
-        "material": "yellow",
-        "solid": true
-      },
-      {
-        "id": "foot_store_mast_1",
-        "parent": "",
-        "position": [
-          -6.57,
-          0.58,
-          8.43
-        ],
-        "size": [
-          0.12,
-          1.16,
-          0.18
-        ],
-        "material": "steel",
-        "solid": true
-      },
-      {
-        "id": "foot_store_sole_1",
-        "parent": "",
-        "position": [
-          -6.57,
-          1.165,
-          8.43
-        ],
-        "size": [
-          0.18,
-          0.07,
-          0.66
-        ],
-        "material": "yellow",
+        "material": "dark",
         "solid": true
       },
       {
@@ -20511,5 +20845,123 @@
         "edge": "rear"
       }
     ]
+  },
+  "foot_jig": {
+    "home": {
+      "position": [
+        14.1,
+        1.35,
+        6.3
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ]
+    },
+    "axis": [
+      14.1,
+      1.15,
+      0
+    ],
+    "roll_speed": 11.25,
+    "roll_tolerance": 1.0,
+    "head": {
+      "center": [
+        14.1,
+        0.75,
+        3.2
+      ],
+      "size": [
+        1.2,
+        1.5,
+        0.5
+      ],
+      "disc": 0.45
+    },
+    "beams": {
+      "x": 0.74,
+      "y": -0.47,
+      "z": [
+        3.45,
+        7.9
+      ],
+      "size": [
+        0.12,
+        0.16
+      ]
+    },
+    "rear_jaws": {
+      "x": 0.66,
+      "y": -0.26,
+      "z": [
+        6.0,
+        7.3
+      ],
+      "size": [
+        0.1,
+        0.22,
+        0.22
+      ]
+    },
+    "carriage": {
+      "z_joined": 5.35,
+      "offsets": {
+        "build": 0.3,
+        "joined": 0.0,
+        "stow": 1.05
+      },
+      "speed": 0.15,
+      "tolerance": 0.002,
+      "size": [
+        1.56,
+        0.12,
+        0.36
+      ],
+      "y": -0.47,
+      "jaw_x": 0.66,
+      "jaw_y": -0.26
+    },
+    "prop": {
+      "z": 7.0,
+      "stops": {
+        "retracted": 0.0,
+        "pin_line": 1.268,
+        "prep": 1.518
+      },
+      "speed": 0.25,
+      "tolerance": 0.003,
+      "pad": [
+        0.7,
+        0.04,
+        0.7
+      ],
+      "column": 0.3
+    },
+    "sweep": {
+      "half_width": 1.25,
+      "z": [
+        2.9,
+        8.3
+      ],
+      "height": 2.4
+    },
+    "panel": [
+      16.4,
+      0,
+      5.6
+    ],
+    "kit_table": {
+      "center": [
+        11.75,
+        0.4,
+        5.5
+      ],
+      "size": [
+        1.0,
+        0.8,
+        3.2
+      ]
+    }
   }
 }

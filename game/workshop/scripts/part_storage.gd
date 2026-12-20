@@ -3,6 +3,8 @@ extends Node3D
 ## Catalogue images are baked from source meshes, shared with the hotbar.
 const INK = Color("172c35")
 const YAW = {"east":PI/2, "west":-PI/2, "south":0.0, "north":PI}
+## Compact cabinet drawer centres (Foot Bay kit racks).
+const COMPACT_CENTRES = [.3,.6,.9,1.2,1.5,1.8]
 var hall: Dictionary
 var by_family := {}
 var colours := {}
@@ -36,6 +38,14 @@ func setup() -> void:
 	for unit in hall.units:_unit(unit)
 	for section in hall.sections:_aisle(section)
 	for column in hall.columns:_column(column)
+	# The Foot Bay kit racks hold the frame-up foot's parts.
+	# Foot Bay kit racks: the stage's parts by the foot rig; compact drawers take
+	# small hand parts too, since pickup follows the part, not the furniture.
+	for column in hall.get("kit_columns",[]):
+		var before: Array = game.bins.keys()
+		_column(column)
+		for kind in game.bins:
+			if kind not in before:game.bins[kind].set_meta("kit",true)
 	_fasteners(hall.fasteners)
 	# The orientation room's rack stands apart, so it can hide with the room.
 	var room: Dictionary = preload("res://scripts/hangar_layout.gd").layout().workshop.orientation
@@ -97,10 +107,11 @@ func _column(column: Dictionary, parent: Node3D = self) -> void:
 	frame.rotation.y = YAW[column.facing]
 	parent.add_child(frame)
 	var width: float = column.x1-column.x0 if column.face=="back" else column.z1-column.z0
-	var drawer: bool = column.type=="d"
+	var drawer: bool = column.type in ["d","c"]
 	var levels: Array = hall.shelves
 	match column.type:
 		"d":levels = hall.drawer_centres
+		"c":levels = COMPACT_CENTRES
 		"L":levels = hall.decks
 		"P":levels = [hall.decks[0]]
 	# Thin sheet sides give a standard shelf 795 mm clear for the braces.
@@ -111,6 +122,11 @@ func _column(column: Dictionary, parent: Node3D = self) -> void:
 		var label: String = column.label
 		game.box(frame,Vector3(0,1.96,.275),Vector3(width-.04,.17,.04),dark)
 		game.sign_text(frame,label,Vector3(0,1.96,.297),28,Color.WHITE,minf(.002,(width-.06)/(label.length()*18)))
+	if column.type=="c":
+		# A compact cabinet: two drawers per level, six levels.
+		for i in column.families.size():
+			_bin(frame,column.families[i],column.section,Vector3((i%2-.5)*width/2,levels[i/2],0),width/2,"c")
+		return
 	for i in levels.size():
 		if i>=column.families.size() or column.families[i]==null:
 			game.box(frame,Vector3(0,levels[i]-.02,0),Vector3(width-.036,.04,.58),steel)
@@ -130,7 +146,8 @@ func _fasteners(cap: Dictionary) -> void:
 		_bin(self,cap.families[i],"fasteners",center,width,"d")
 
 func _bin(parent: Node3D, family: String, section: String, at: Vector3, width: float, column_type: String) -> void:
-	var drawer := column_type=="d"
+	var drawer := column_type in ["d","c"]
+	var compact := column_type=="c"
 	var kind: String = by_family[family]
 	var bin := StaticBody3D.new()
 	bin.name = ("Drawer_" if drawer else "Shelf_")+kind
@@ -146,10 +163,10 @@ func _bin(parent: Node3D, family: String, section: String, at: Vector3, width: f
 		drawer_kinds.append(kind)
 		var depth := .27 if section=="fasteners" else .54
 		var pos := Vector3(0,0,.27-depth/2)
-		var size := Vector3(width-.045,.46,depth)
+		var size := Vector3(width-.045,.26 if compact else .46,depth)
 		_collision(bin,pos,size)
 		game.box(bin,pos,size,face)
-		game.box(bin,Vector3(0,-.155,.285),Vector3(.21,.033,.03),dark)
+		game.box(bin,Vector3(0,-.09 if compact else -.155,.285),Vector3(.12 if compact else .21,.025 if compact else .033,.03),dark)
 	else:
 		shelf_kinds.append(kind)
 		var size := Vector3(width-.005,.04,.56)
@@ -157,7 +174,7 @@ func _bin(parent: Node3D, family: String, section: String, at: Vector3, width: f
 		game.box(bin,Vector3(0,-.02,.01),size,steel)
 		var prop := _display(bin,kind,family)
 		if column_type=="P":_panel_rail(bin,prop,size.x)
-	_label(bin,kind,family,width,drawer,colours[section])
+	_label(bin,kind,family,width,drawer,colours[section],compact)
 
 func _display(bin: Node3D, kind: String, family: String) -> MeshInstance3D:
 	var prop: MeshInstance3D = game._mesh(game.type_sources[kind])
@@ -189,9 +206,9 @@ func _panel_rail(bin: Node3D, prop: MeshInstance3D, width: float) -> void:
 	rail.name = "PanelRail"
 	rail.basis = prop.basis
 
-func _label(bin: Node3D, kind: String, family: String, width: float, drawer: bool, accent: Material) -> void:
-	var y := .055 if drawer else -.067
-	var height := .295 if drawer else .13
+func _label(bin: Node3D, kind: String, family: String, width: float, drawer: bool, accent: Material, compact: bool = false) -> void:
+	var y := (.02 if compact else .055) if drawer else -.067
+	var height := (.17 if compact else .295) if drawer else .13
 	var w := minf(width-.06,.74)
 	var z := .274 if drawer else .294
 	game.box(bin,Vector3(0,y,z),Vector3(w,height,.008),face)
@@ -214,8 +231,13 @@ func _label(bin: Node3D, kind: String, family: String, width: float, drawer: boo
 	game.sign_text(bin,title,Vector3(x,y-height*.12,z+.007),16,INK,minf(size,w*.62/(title.length()*10)))
 
 func refresh() -> void:
+	# One pass over the stock: with the frame-up foot there are ~1100 identities
+	# and ~180 bins, so a count_at per bin cost ~19 ms on every fitted part.
+	var counts: Dictionary = {}
+	for item in game.model.items.values():
+		if item.location == "bin":counts[item.kind] = counts.get(item.kind,0)+1
 	for kind in game.bins:
-		var count: int = game.model.count_at(kind,"bin")
+		var count: int = counts.get(kind,0)
 		if stock_counts.get(kind,-1) == count:continue
 		stock_counts[kind] = count
 		var prop = game.bins[kind].get_node_or_null("ShelfPart")

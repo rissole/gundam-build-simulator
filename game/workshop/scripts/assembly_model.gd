@@ -404,6 +404,17 @@ func transfer_supported_assembly(id: String, from_support: String, to_support: S
 	if not assemblies[id].parent.is_empty() or assemblies[id].location != "support:"+from_support:return "The build is not available on that support."
 	return _transfer_supported(id,from_support,to_support,true)
 
+## A rig station that holds its build (the foot jig's prop and toe carriage)
+## takes a build set on it onto the support of the same machine.
+func station_to_support(id: String, station: String, support_id: String) -> String:
+	if not assemblies.has(id) or assemblies[id].location != "station:"+station:return "The build is not on that station."
+	var error = support_error(id,support_id)
+	if not error.is_empty():return error
+	if not support_occupant(support_id).is_empty():return "The destination support is occupied."
+	assemblies[id].location = "support:"+support_id
+	changed.emit()
+	return ""
+
 func transfer_supported_item(uid: String, from_support: String, to_support: String) -> String:
 	if not items.has(uid) or items[uid].location != "support:"+from_support:return "The component is not available on that support."
 	return _transfer_supported(uid,from_support,to_support,false)

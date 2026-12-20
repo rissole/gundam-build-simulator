@@ -35,6 +35,7 @@ func update_target() -> void:
 			candidates.append({"type":"assembly","build":id,"point":point,"radius":0.40})
 	if not held.is_empty():
 		for station in game.stations:
+			if game.has_method("station_accepts") and not game.station_accepts(station,held):continue
 			candidates.append({"type":"prep","build":held,"station":station,"point":game.stations[station].global_position,"radius":0.48})
 		for owner in game.model.assemblies:
 			if owner == held or not game.interactable_assembly(owner):continue

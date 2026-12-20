@@ -10,7 +10,7 @@ var _rows: Array[Dictionary] = []
 func _init(workshop: Node) -> void:
 	game = workshop
 	_rows = [
-		_row("foot_fixture",preload("res://scripts/supported_fixture.gd"),0,16,_setup_foot_fixture),
+		_row("foot_jig",preload("res://scripts/foot_jig.gd"),0,16,_setup_with_layout),
 		_row("module_supports",preload("res://scripts/module_supports.gd"),1,3,_setup_with_blockout),
 		_row("core_guide",preload("res://scripts/core_guide.gd"),2,4,_setup_with_content),
 		_row("backpack_hinge",preload("res://scripts/backpack_hinge.gd"),3,5,_setup_with_content),
@@ -93,18 +93,6 @@ func _setup_orientation(item: Node3D, _id: String, _made: Dictionary) -> void:
 
 func _setup_crane(item: Node3D, _id: String, _made: Dictionary) -> void:
 	item.setup(game,game.leg_layout,game.leg_layout.crane_contract())
-
-func _setup_foot_fixture(item: Node3D, _id: String, _made: Dictionary) -> void:
-	# In the hangar the fixture stands in for the left foot's bay store.
-	var origin: Vector3 = AssemblyRuntime.vec(game.leg_layout.layout().workshop.foot_storage.foot.position)
-	item.setup(game,game.foot,{"origin":origin})
-	game.foot_fixture = item
-	if game.leg_layout.blockout == null:return
-	for piece_id in game.leg_layout.blockout.pieces:
-		if not piece_id.begins_with("foot_store_"):continue
-		var piece: Dictionary = game.leg_layout.blockout.pieces[piece_id]
-		piece.visual.hide()
-		if piece.has("body"):piece.body.collision_layer = 0
 
 func _setup_lift(item: Node3D, id: String, _made: Dictionary) -> void:
 	var side: String = id.trim_suffix("_lift")

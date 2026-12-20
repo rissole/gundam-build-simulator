@@ -127,6 +127,7 @@ func _free_station(build: String) -> String:
 	var best_distance := INF
 	for station in game.stations:
 		var node: Node3D = game.stations[station]
+		if game.has_method("station_accepts") and not game.station_accepts(station,build):continue
 		if not SolidHandling.fits_station(game.bodies[build],node):continue
 		if game.model.assemblies.keys().any(func(id):return id!=build and game.model.assemblies[id].location=="station:"+station):continue
 		var distance: float = game.camera.global_position.distance_squared_to(node.global_position)

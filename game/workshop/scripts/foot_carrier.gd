@@ -5,7 +5,11 @@ signal changed
 const Layout = preload("res://scripts/hangar_layout.gd")
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
-const MANUAL_COMMANDS = ["advance:1","advance:2","advance:3","return:home"]
+const MANUAL_COMMANDS = ["advance:1","advance:2","advance:3","return:home","sole:handover"]
+## The sole support parks flush in the rig base while the foot jig builds the
+## left foot (park 1), and rises to the handover pose (park 0), the dispatch stop.
+const SOLE_HOLDS = ["sole+","sole-"]
+const SOLE_SPEED = .25
 var layout: Node3D
 var assembly_id = "foot"
 var receiving_assembly = "left_leg"
@@ -21,6 +25,9 @@ var bogie: MeshInstance3D
 var moving_pieces: Array[Dictionary] = []
 var handoff = ""
 var withdrawal = 0.0
+var park = 1.0
+var sole_jog = ""
+var sole_done = false
 var buttons: Array[Dictionary] = []
 var label: Label3D
 
@@ -42,6 +49,11 @@ func setup(workshop: Node3D, scene_layout: Node3D) -> void:
 	for side in [-1,1]:game.box(self,Vector3(spec.source_pose.position[0]+side*.62,.012,8.2),Vector3(.08,.024,5),steel)
 	var panel = Node3D.new();add_child(panel);panel.position = AssemblyRuntime.vec(spec.panel)
 	game.box(panel,Vector3(.1,.6,0),Vector3(.14,1.2,1.65),steel,true)
+	for index in range(2):
+		var action: String = SOLE_HOLDS[index]
+		var key = preload("res://scripts/equipment_button.gd").make(game,panel,Vector3(-.02,.9-index*.22,-.26),["SOLE UP","SOLE DOWN"][index],-PI/2,false)
+		preload("res://scripts/equipment_button.gd").set_hold_handler(key,_sole_hold.bind(action))
+		buttons.append(control_entry(key,action,["Sole support: up","Sole support: down"][index],.11))
 	for index in range(3):
 		var action: String = ["advance","stop","return"][index]
 		var at = Vector3(-.02,1.2,-.52+index*.52)
@@ -74,7 +86,7 @@ func _load_changed() -> void:
 func can_receive(assembly: String) -> bool:
 	if not spec.assignments.has(assembly):return false
 	var rail=game.equipment.get_equipment("leg_rail")
-	return path==0 and withdrawal==0 and not moving and handoff.is_empty() and game.model.support_occupant(spec.support).is_empty() and rail.can_construct() and rail.active_assembly==spec.assignments[assembly]
+	return path==0 and withdrawal==0 and park==0 and not moving and handoff.is_empty() and game.model.support_occupant(spec.support).is_empty() and rail.can_construct() and rail.active_assembly==spec.assignments[assembly]
 
 ## The crane sets a foot on the empty carrier at dispatch, and lifts it off again only there.
 func receiving_error(uid: String = "", _destination: String = "") -> String:
@@ -108,6 +120,7 @@ func command_label(action: String, _task: String = "") -> String:
 	match action:
 		"advance:1","advance:2","advance:3":return "Next"
 		"return:home":return "Back"
+		"sole:handover":return "hold SOLE UP"
 	return ""
 func manual_subject(_objective: Dictionary) -> String:return "Foot rig"
 func manual_hint(objective: Dictionary) -> String:
@@ -116,10 +129,11 @@ func manual_hint(objective: Dictionary) -> String:
 		"advance:2":return "moves it to the leg rig"
 		"return:home":return "repeat until it is back at dispatch"
 	return ""
-func manual_state() -> Dictionary:return {"stop":int(floorf(path+.0001)),"receiver":receiving_assembly}
+func manual_state() -> Dictionary:return {"stop":int(floorf(path+.0001)),"receiver":receiving_assembly,"sole_up":park<=.0001}
 func manual_effect(objective: Dictionary) -> Dictionary:
 	var action: String=objective.get("command","")
 	if action=="return:home":return {"stop":0}
+	if action=="sole:handover":return {"sole_up":true}
 	return {"stop":action.get_slice(":",1).to_int()} if action in MANUAL_COMMANDS else {}
 
 func mounted(model: AssemblyModel = null) -> bool:
@@ -134,7 +148,9 @@ func status_text() -> String:
 
 func action_error(action: String) -> String:
 	if game.paused:return "Resume before operating the foot rig."
+	if action in SOLE_HOLDS:return sole_error(action)
 	if action not in ["advance","stop","return"]:return "Unknown foot rig command."
+	if park>0 and action!="stop":return "Raise the sole support first."
 	if action == "stop":return "" if moving else "The foot rig is stopped."
 	if moving:return "Stop the foot rig before changing direction."
 	if not handoff.is_empty():return "" if action == "advance" else "Next resumes the interrupted support transfer."
@@ -142,12 +158,47 @@ func action_error(action: String) -> String:
 	if carrying() or action=="advance":
 		if rail != null and (not rail.can_construct() or rail.active_assembly!=receiving_assembly):return "Bring the matching leg rig home first."
 		if action=="advance" and not carrying() and not mounted():return "Crane the prepared foot onto the empty foot rig first."
+		if action=="advance" and carrying() and path<.0001 and not game.model.milestone(assembly_id,"complete"):return "Finish the foot first."
 	if action == "advance" and path >= last_phase-.0001:return "The foot is already seated on the leg rig."
 	if action == "return":
 		if path <= .0001 and withdrawal==0:return "The foot rig is already at dispatch."
 	return game.equipment.busy_reason("foot_transfer",equipment_id)
 
+## SOLE UP/DOWN: one hold-E jog between parked (flush) and handover.
+func sole_error(action: String) -> String:
+	if path>.0001 or withdrawal!=0 or moving or not handoff.is_empty():return "Return the foot rig to dispatch first."
+	var jig=game.equipment.get_equipment("foot_jig")
+	if action=="sole+":
+		if park<=.0001:return "The sole support is at handover."
+		if jig!=null and jig.foot_on_jig() and jig._rear_rails():
+			if jig.roll_stop()!="0":return "Roll the jig upright first."
+			if jig.prop_stop()!="retracted":return "Retract the core prop first."
+			if not game.model.milestone("foot","sole_complete"):return "Fit all six sole pads first."
+		return ""
+	if park>=1-.0001:return "The sole support is parked."
+	if carrying():return "The sole support carries the foot."
+	return ""
+
+func _sole_hold(held: bool, _delta: float, action: String) -> void:set_jog(action if held else "")
+func set_jog(action: String) -> void:
+	if action==sole_jog:return
+	sole_jog=action;sole_done=false;blocked_reason=""
+func jog_settled() -> bool:return not sole_jog.is_empty() and sole_done and blocked_reason.is_empty()
+
+func _sole_tick(delta: float) -> void:
+	if sole_done:return
+	blocked_reason=sole_error(sole_jog)
+	if not blocked_reason.is_empty():_pose();return
+	var goal: float=0.0 if sole_jog=="sole+" else 1.0
+	park=move_toward(park,goal,delta*SOLE_SPEED/float(spec.get("park_drop",.45)))
+	if is_equal_approx(park,goal):park=goal;sole_done=true
+	_pose();changed.emit()
+
 func request(action: String) -> String:
+	if action in SOLE_HOLDS:
+		var refusal=sole_error(action)
+		if refusal.is_empty():set_jog(action)
+		return refusal
 	var error = action_error(action)
 	if not error.is_empty():blocked_reason = error;_pose();return error
 	if action == "stop":moving = false;goal = path;blocked_reason = "";_pose();return ""
@@ -162,21 +213,45 @@ func request(action: String) -> String:
 	goal = minf(last_phase,floorf(path+.0001)+1) if action == "advance" else maxf(0,ceilf(path-.0001)-1)
 	moving = true;blocked_reason = "";_pose();return ""
 
-func pose_at(value: float) -> Transform3D:
-	var index = mini(spec.route.size()-2,floori(value))
-	var sole = Layout.authored_pose(spec.sole_route[index]).interpolate_with(Layout.authored_pose(spec.sole_route[index+1]),value-index)
-	return sole*Transform3D(Basis.IDENTITY,AssemblyRuntime.vec(spec.root_offset))
+## The foot's root pose riding the sole support at route position `value`.
+## Every pose that carries the foot (the jig's handover home, travel and the leg
+## seat) derives from here and from `sole_route`; nothing else bakes those heights.
+## A future sole pallet adds its thickness in `load_offset` only.
+func pose_at(value: float) -> Transform3D:return sole_load_pose(spec,value)
+
+static func sole_load_pose(carrier_spec: Dictionary, value: float) -> Transform3D:
+	var index = mini(carrier_spec.route.size()-2,floori(value))
+	var sole = Layout.authored_pose(carrier_spec.sole_route[index]).interpolate_with(Layout.authored_pose(carrier_spec.sole_route[index+1]),value-index)
+	return sole*Transform3D(Basis.IDENTITY,AssemblyRuntime.vec(carrier_spec.root_offset)+load_offset(carrier_spec))
+
+## Height of whatever sits between the sole support's top and the foot's sole.
+static func load_offset(_carrier_spec: Dictionary) -> Vector3:return Vector3.ZERO
+
+## Support drop below the route frame: parked in the rig base, or withdrawn after the leg seat.
+func support_drop() -> float:return withdrawal*.45+park*float(spec.get("park_drop",.45))
+
+## Raised to handover at dispatch, still: the jig may release the foot onto it.
+func at_handover() -> bool:return park<=.0001 and path<=.0001 and withdrawal==0 and not moving and handoff.is_empty()
+
+## The jig opens its rear clamps over the raised support: the foot changes
+## hands without moving. A pallet would be the receiving support here.
+func take_from(support: String) -> String:
+	var error: String=game.model.transfer_supported_assembly(assembly_id,support,spec.support)
+	if error.is_empty():_pose()
+	return error
 
 func _pose() -> void:
 	_sync_zone()
 	var frame = pose_at(path)
-	cradle.global_transform = frame*Transform3D(Basis.IDENTITY,Vector3(0,-withdrawal*.45,0))
+	cradle.global_transform = frame*Transform3D(Basis.IDENTITY,-load_offset(spec)+Vector3(0,-support_drop(),0))
 	if game.model.assemblies[assembly_id].location == "support:"+spec.support:game.runtime.node(assembly_id).global_transform = frame
 	# A grounded telescoping mast follows the real cradle rather than floating.
 	var bearing: Vector3 = cradle.global_transform*AssemblyRuntime.vec(spec.bearing)
-	bogie.global_position = Vector3(bearing.x,.152,bearing.z)
-	mast.global_position = Vector3(bearing.x,(maxf(.30,bearing.y)+.28)/2,bearing.z)
-	mast.scale.y = maxf(.02,bearing.y-.28)/.6
+	# Parked, the bogie and mast sink into the rig-base pit with the cradle.
+	var sink: float = park*float(spec.get("park_drop",.45))
+	bogie.global_position = Vector3(bearing.x,.152-sink,bearing.z)
+	mast.global_position = Vector3(bearing.x,(maxf(.30-sink,bearing.y)+.28-sink)/2,bearing.z)
+	mast.scale.y = maxf(.02,bearing.y-.28+sink)/.6
 	for piece in moving_pieces:
 		piece.body.transform = Transform3D(piece.visual.basis.orthonormalized(),piece.visual.position)
 		piece.body.get_child(0).shape.size = piece.size*piece.visual.scale
@@ -188,7 +263,9 @@ func _pose() -> void:
 		body.force_update_transform();PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
 
 func physics(delta: float) -> void:
-	if not moving or game.paused:return
+	if game.paused:return
+	if not sole_jog.is_empty():_sole_tick(delta);return
+	if not moving:return
 	if not handoff.is_empty():
 		var target = 1.0 if handoff == "withdraw" else 0.0
 		var next_withdrawal = move_toward(withdrawal,target,delta/2)
@@ -254,18 +331,19 @@ func busy_reason(subject: String) -> String:
 	return ""
 
 func undo(subject: String) -> Dictionary:
-	# The player builds the left foot in its fixture at the store; once it leaves
-	# for the carrier and leg, the prepared foot stays assembled.
-	var in_fixture: bool = game.model.assemblies.foot.location == "support:foot_store" and subject in ["foot","pad_1","pad_2","pitch"]
-	if (subject == assembly_id or subject in ["pad_1","pad_2","pitch"]) and not in_fixture:return {"handled":true,"error":"The prepared foot stays assembled."}
+	# The left foot is built on the jig and armoured on the sole support at
+	# dispatch; once it leaves dispatch for the leg, the prepared foot stays assembled.
+	var foot_parts: Array = ["foot","ring","forefoot","adapter","pitch","roll_drive","toe_drive","junction_box"]
+	if subject in foot_parts and assembly_id=="foot" and (path>0 or mounted()):return {"handled":true,"error":"The prepared foot stays assembled."}
 	if subject == receiving_assembly and not game.model.assemblies[receiving_assembly].history.is_empty() and game.model.assemblies[receiving_assembly].history.back().slot == "foot":return {"handled":true,"error":"Use Return on the foot rig to return the foot to dispatch."}
 	return {"handled":false,"error":""}
 
 func capture() -> Dictionary:
-	return {"version":2,"assembly":assembly_id,"receiver":receiving_assembly,"path":path,"goal":goal,"moving":moving,"blocked_reason":blocked_reason,"handoff":handoff,"withdrawal":withdrawal}
+	return {"version":3,"assembly":assembly_id,"receiver":receiving_assembly,"path":path,"goal":goal,"moving":moving,"blocked_reason":blocked_reason,"handoff":handoff,"withdrawal":withdrawal,"park":park}
 
 func validate(data: Variant, candidate: AssemblyModel = null, world: Dictionary = {}) -> Array[String]:
-	if not Codec.same_keys(data,capture().keys()) or not Codec.number(data.version) or data.version != 2:return ["Invalid foot carrier state."]
+	if not Codec.same_keys(data,capture().keys()) or not Codec.number(data.version) or data.version != 3:return ["Invalid foot carrier state."]
+	if not data.park in [0,0.0,1,1.0]:return ["Foot carrier sole support saved between stops."]
 	if not data.assembly is String or not spec.assignments.has(data.assembly) or data.receiver!=spec.assignments[data.assembly]:return ["Unknown prepared-foot handoff."]
 	if not data.moving is bool or not data.blocked_reason is String or data.handoff not in ["","withdraw","capture","extend"] or not Codec.number(data.withdrawal,1) or data.withdrawal < 0:return ["Invalid foot carrier flags."]
 	for key in ["path","goal"]:
@@ -294,4 +372,4 @@ func validate(data: Variant, candidate: AssemblyModel = null, world: Dictionary 
 
 func apply(data: Dictionary) -> void:
 	assembly_id=data.assembly;receiving_assembly=data.receiver
-	path = data.path;goal = data.goal;moving = data.moving;blocked_reason = data.blocked_reason;handoff = data.handoff;withdrawal = data.withdrawal;_pose()
+	path = data.path;goal = data.goal;moving = data.moving;blocked_reason = data.blocked_reason;handoff = data.handoff;withdrawal = data.withdrawal;park = float(data.park);sole_jog = "";sole_done = false;_pose()

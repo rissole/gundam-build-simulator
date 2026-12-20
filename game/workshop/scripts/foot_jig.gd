@@ -1,0 +1,480 @@
+extends CraneParticipant
+## The foot rig's build jig (FA-02 frame-up foot, design/legs/foot-and-ankle/build-design.md).
+## An engine-stand roll head beyond the toe carries two clamp beams with the rear
+## jaws and a toe carriage; a core prop rises through the frame centre. One
+## control per mechanism: two switches with lamps (REAR CLAMPS, TOE CLAMP) and
+## hold-E jogs (ROLL, PROP, TOE CARRIAGE) that stop at their stops. The sole
+## support is the foot carrier's own mechanism; this jig only reads it.
+## The prop and the carriage hold two subassemblies as stations while the player
+## builds them (the ankle ring, the forefoot frame); reaching the pin line or
+## JOINED seats them in the foot. Opening the rear clamps over a raised sole
+## support hands the foot to the carrier. Placement rules (underside work with
+## the jig rolled, ring work at PREP) refuse only the placement; gates on later
+## slots hold the controls their slots depend on.
+signal changed
+const Layout = preload("res://scripts/hangar_layout.gd")
+const Codec = preload("res://scripts/pose_codec.gd")
+const RigTarget = preload("res://scripts/rig_target.gd")
+const EquipmentButton = preload("res://scripts/equipment_button.gd")
+const SAVE_SHAPE = 1
+const HOLDS = ["roll+","roll-","prop+","prop-","carriage+","carriage-"]
+const TAPS = ["clamps","toe"]
+const MANUAL_COMMANDS = ["carriage:load","clamps:close","toe:close","roll:90","roll:0","prop:prep","prop:load","prop:pin_line","prop:retract","carriage:joined","toe:open","carriage:stow","clamps:open"]
+const EPS = .0005
+const FOOT = "foot"
+const RING = "ring"
+const FOREFOOT = "forefoot"
+var layout: Node3D
+var home: Transform3D
+var axis: Vector3
+var rear_clamps_closed := false
+var toe_clamp_closed := false
+var roll_deg := 0.0
+## Prop top height above the floor.
+var prop_y := 0.0
+## Toe carriage offset toward the toe from JOINED, metres.
+var carriage := .3
+## Transient input and motion; never saved.
+var jog := ""
+var jog_done := false
+var moving := false
+var blocked_reason := ""
+var roll_pivot: Node3D
+var beams: Node3D
+var carriage_node: Node3D
+var prop_node: Node3D
+var prop_station: Node3D
+var carriage_station: Node3D
+var lamps: Dictionary = {}
+var buttons: Array[Dictionary] = []
+var ghost: Node3D
+var placement_rules: Dictionary = {}
+var solids: Array[StaticBody3D] = []
+
+func save_version() -> int:return SAVE_SHAPE
+
+func setup(workshop: Node3D, scene_layout: Node3D) -> void:
+	game = workshop;layout = scene_layout;equipment_id = "foot_jig";spec = Layout.layout().foot_jig
+	home = Layout.authored_pose(spec.home);axis = AssemblyRuntime.vec(spec.axis)
+	prop_y = float(spec.prop.stops.retracted);carriage = float(spec.carriage.offsets.build)
+	for key in game.config.get("foot_placement",{}).get("underside",[]):placement_rules[key] = "underside"
+	_build()
+	ghost = RigTarget.new(game.runtime);game.add_child(ghost)
+	game.model.changed.connect(_model_changed)
+	_pose()
+	_follow_guidance.call_deferred()
+
+func _follow_guidance() -> void:
+	var guide = game.get("manual_control_guidance")
+	if guide is Object and guide.has_signal("objective_changed"):guide.objective_changed.connect(_refresh);_refresh()
+
+# ------------------------------------------------------------------ geometry
+func _build() -> void:
+	var steel = game.material(Color("506971"),.45)
+	var yellow = game.material(Color("e8b46b"),.3)
+	var dark = game.material(Color("263a43"),.4)
+	var head: Dictionary = spec.head
+	_solid(self,"FootJigRollHead",AssemblyRuntime.vec(head.center),AssemblyRuntime.vec(head.size),dark)
+	roll_pivot = Node3D.new();roll_pivot.name = "FootJigRoll";add_child(roll_pivot)
+	roll_pivot.position = Vector3(axis.x,axis.y,float(head.center[2]))
+	game.box(roll_pivot,Vector3(0,0,.3),Vector3(float(head.disc)*2,float(head.disc)*2,.1),yellow)
+	beams = Node3D.new();beams.name = "ClampBeams";roll_pivot.add_child(beams)
+	var b: Dictionary = spec.beams
+	var length: float = float(b.z[1])-float(b.z[0])
+	var zc: float = (float(b.z[0])+float(b.z[1]))/2-float(head.center[2])
+	for side in [-1,1]:
+		_solid(beams,"ClampBeam",Vector3(side*float(b.x),float(b.y),zc),Vector3(float(b.size[0]),float(b.size[1]),length),steel)
+		for z in spec.rear_jaws.z:
+			# Jaws are visual: they grip the rails' outer faces, where the cradle and pads mate.
+			game.box(beams,Vector3(side*float(spec.rear_jaws.x),float(spec.rear_jaws.y),float(z)-float(head.center[2])),AssemblyRuntime.vec(spec.rear_jaws.size),yellow).name = "RearJaw"
+	carriage_node = Node3D.new();carriage_node.name = "ToeCarriage";beams.add_child(carriage_node)
+	var c: Dictionary = spec.carriage
+	_solid(carriage_node,"ToeCarriageBar",Vector3(0,float(c.y),0),AssemblyRuntime.vec(c.size),steel)
+	for side in [-1,1]:game.box(carriage_node,Vector3(side*float(c.jaw_x),float(c.jaw_y),0),Vector3(.1,.22,.22),yellow).name = "ToeJaw"
+	prop_node = Node3D.new();prop_node.name = "CoreProp";add_child(prop_node)
+	var p: Dictionary = spec.prop
+	game.box(prop_node,Vector3(0,-float(p.pad[1])/2,0),AssemblyRuntime.vec(p.pad),yellow)
+	game.box(prop_node,Vector3(0,-1.0,0),Vector3(float(p.column),2.0,float(p.column)),steel)
+	# Stations hold the subassemblies the player builds on the rig.
+	prop_station = Node3D.new();prop_station.name = "FootPropStation";add_child(prop_station)
+	carriage_station = Node3D.new();carriage_station.name = "FootCarriageStation";add_child(carriage_station)
+	for pair in [[prop_station,"foot_prop",RING],[carriage_station,"foot_carriage",FOREFOOT]]:
+		pair[0].set_meta("accepts_builds",[pair[2]])
+		pair[0].set_meta("work_volume",Vector3.ONE*3.0);pair[0].set_meta("work_radius",1.5)
+		game.stations[pair[1]] = pair[0]
+	_panel(dark)
+
+func _solid(parent: Node3D, id: String, at: Vector3, size: Vector3, mat: Material) -> MeshInstance3D:
+	var visual = game.box(parent,at,size,mat,true);visual.name = id
+	var body: StaticBody3D = parent.get_child(parent.get_child_count()-1);body.name = id+"Collision"
+	hardware.append(body.get_rid());solids.append(body)
+	return visual
+
+## One panel east of the foot, facing it: the two switches with lamps, then the jogs.
+func _panel(dark: Material) -> void:
+	var panel = Node3D.new();panel.name = "FootJigPanel";add_child(panel)
+	panel.position = AssemblyRuntime.vec(spec.panel)
+	game.box(panel,Vector3(.1,.75,0),Vector3(.14,1.5,1.9),dark,true)
+	game.sign_panel(panel,"FOOT JIG",Vector3(-.04,1.65,0),Vector2(1.6,.26),26,.0015,-PI/2)
+	var keys = [["clamps","REAR CLAMPS",Vector3(-.02,1.3,-.55)],["toe","TOE CLAMP",Vector3(-.02,1.3,.15)],
+		["roll+","ROLL ↻",Vector3(-.02,1.02,-.55)],["roll-","ROLL ↺",Vector3(-.02,.8,-.55)],
+		["prop+","PROP UP",Vector3(-.02,1.02,-.05)],["prop-","PROP DOWN",Vector3(-.02,.8,-.05)],
+		["carriage+","TOE FWD",Vector3(-.02,1.02,.55)],["carriage-","TOE BACK",Vector3(-.02,.8,.55)]]
+	for key in keys:
+		var button = EquipmentButton.make(game,panel,key[2],key[1],-PI/2,false)
+		if key[0] in HOLDS:EquipmentButton.set_hold_handler(button,_hold.bind(key[0]))
+		buttons.append(control_entry(button,key[0],key[0],.11))
+		if key[0] in TAPS:
+			var lamp: MeshInstance3D = game.box(panel,key[2]+Vector3(0,0,.2),Vector3(.04,.07,.07),game.material(Color("4b5a5f")))
+			lamp.name = "Lamp_"+key[0];lamps[key[0]] = lamp
+
+# ------------------------------------------------------------------ frames
+func roll_transform(degrees: float = roll_deg) -> Transform3D:
+	var pivot := Vector3(axis.x,axis.y,0)
+	return Transform3D(Basis.IDENTITY,pivot)*Transform3D(Basis(Vector3.BACK,-deg_to_rad(degrees)),Vector3.ZERO)*Transform3D(Basis.IDENTITY,-pivot)
+
+func foot_pose(degrees: float = roll_deg) -> Transform3D:return roll_transform(degrees)*home
+
+## The ring body on the prop: its pin-line pose raised to the prop height.
+func ring_pose(height: float = prop_y) -> Transform3D:
+	var seat: Transform3D = home*game.runtime.local_slot_pose(FOOT,RING)
+	return seat.translated(Vector3.UP*(height-float(spec.prop.stops.pin_line)))
+
+## The forefoot body on the carriage, `offset` metres toward the toe from JOINED.
+func forefoot_pose(offset: float = carriage, degrees: float = roll_deg) -> Transform3D:
+	return foot_pose(degrees)*Transform3D(Basis.IDENTITY,Vector3(0,0,-offset))*game.runtime.local_slot_pose(FOOT,FOREFOOT)
+
+func _location(id: String) -> String:return str(game.model.assemblies[id].location) if game.model.assemblies.has(id) else ""
+func foot_on_jig() -> bool:return _location(FOOT)=="support:foot_jig"
+func ring_on_prop() -> bool:return _location(RING)=="support:foot_prop"
+func forefoot_on_carriage() -> bool:return _location(FOREFOOT)=="support:foot_carriage"
+func ring_seated() -> bool:return game.model.assemblies[RING].parent==FOOT
+func forefoot_joined() -> bool:return game.model.assemblies[FOREFOOT].parent==FOOT
+func _filled(owner: String, sid: String) -> bool:return not str(game.model.assemblies[owner].slots.get(sid,"")).is_empty()
+func _all_filled(owner: String, sids: Array) -> bool:return sids.all(func(sid):return _filled(owner,sid))
+func _carrier() -> Node:return game.equipment.get_equipment("foot_carrier")
+func sole_parked() -> bool:
+	var carrier = _carrier()
+	return carrier==null or carrier.park>=1-EPS
+func sole_at_handover() -> bool:
+	var carrier = _carrier()
+	return carrier!=null and carrier.at_handover()
+func _rear_rails() -> bool:return _filled(FOOT,"FA-100__001") or _filled(FOOT,"FA-100__002")
+func _drives_pinned(prefix: String) -> bool:
+	var definition: Dictionary = game.runtime.definition(FOOT)
+	return definition.slots.keys().filter(func(sid):return sid==prefix or sid.begins_with(prefix+"/")).all(func(sid):return _filled(FOOT,sid))
+func _forefoot_held() -> bool:return forefoot_joined() and _drives_pinned("toe_drive")
+
+# ------------------------------------------------------------------ state
+func _stop_name(value: float, stops: Dictionary, tolerance: float) -> String:
+	for key in stops:
+		if absf(value-float(stops[key]))<=tolerance:return key
+	return "between"
+func prop_stop() -> String:return _stop_name(prop_y,spec.prop.stops,EPS)
+func carriage_stop() -> String:return _stop_name(carriage,spec.carriage.offsets,EPS)
+func roll_stop() -> String:return "0" if roll_deg<=EPS else ("90" if roll_deg>=90-EPS else "between")
+
+func manual_state() -> Dictionary:
+	return {"rear_clamps_closed":rear_clamps_closed,"toe_clamp_closed":toe_clamp_closed,"roll":roll_stop(),"prop":prop_stop(),"carriage":carriage_stop(),
+		"ring_loaded":ring_on_prop() or ring_seated(),"forefoot_loaded":forefoot_on_carriage() or forefoot_joined(),"ring_seated":ring_seated(),"forefoot_joined":forefoot_joined()}
+
+func manual_commands() -> Array:return MANUAL_COMMANDS
+func manual_effect(objective: Dictionary) -> Dictionary:
+	return {"carriage:load":{"forefoot_loaded":true},"clamps:close":{"rear_clamps_closed":true},"toe:close":{"toe_clamp_closed":true},
+		"roll:90":{"roll":"90"},"roll:0":{"roll":"0"},"prop:prep":{"prop":"prep"},"prop:load":{"ring_loaded":true},"prop:pin_line":{"ring_seated":true},
+		"prop:retract":{"prop":"retracted"},"carriage:joined":{"forefoot_joined":true},"toe:open":{"toe_clamp_closed":false},
+		"carriage:stow":{"carriage":"stow"},"clamps:open":{"rear_clamps_closed":false}}.get(str(objective.get("command","")),{})
+## Slot gates read the rear clamps (armour) and the carriage (toe cap).
+func action_effect(action: String) -> Dictionary:
+	match action:
+		"clamps":return {"rear_clamps_closed":null}
+		"toe":return {"toe_clamp_closed":null}
+		"roll+","roll-":return {"roll":null}
+		"prop+","prop-":return {"prop":null,"ring_seated":null}
+		"carriage+","carriage-":return {"carriage":null,"forefoot_joined":null}
+	return {}
+func command_label(action: String, _task: String = "") -> String:
+	return {"carriage:load":"set FA-104-A in the toe jaws","clamps:close":"tap REAR CLAMPS","toe:close":"tap TOE CLAMP","roll:90":"hold ROLL ↻","roll:0":"hold ROLL ↺",
+		"prop:prep":"hold PROP UP","prop:load":"set FA-200 on the prop pads","prop:pin_line":"hold PROP DOWN","prop:retract":"hold PROP DOWN","carriage:joined":"hold TOE BACK",
+		"toe:open":"tap TOE CLAMP","carriage:stow":"hold TOE FWD","clamps:open":"tap REAR CLAMPS"}.get(action,"")
+func manual_subject(_objective: Dictionary) -> String:return "Foot jig"
+## Every jig command is a panel key or a hand placement; panel keys get no cue.
+func manual_control_actions(_objective: Dictionary) -> Array:return []
+
+# ------------------------------------------------------------------ controls
+func controls() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var labels = {"clamps":"Rear clamps: "+("open" if rear_clamps_closed else "close"),"toe":"Toe clamp: "+("open" if toe_clamp_closed else "close"),
+		"roll+":"Jig: roll ↻","roll-":"Jig: roll ↺","prop+":"Core prop: up","prop-":"Core prop: down","carriage+":"Toe carriage: forward","carriage-":"Toe carriage: back"}
+	for button in buttons:
+		var entry: Dictionary = button.duplicate();entry.point = entry.node.global_position;entry.label = labels[str(entry.action)]
+		result.append(entry)
+	return result
+
+func _hold(held: bool, _delta: float, action: String) -> void:set_jog(action if held else "")
+
+## The one held key. Automation drives the same input as Hold E.
+func set_jog(action: String) -> void:
+	if action==jog:return
+	jog = action;jog_done = false;blocked_reason = "";motion_obstruction = {}
+	moving = not jog.is_empty()
+	_refresh()
+
+func jog_settled() -> bool:return not jog.is_empty() and jog_done and blocked_reason.is_empty()
+
+func action_error(action: String) -> String:
+	if game.paused:return "Resume first."
+	if not (action in HOLDS or action in TAPS):return "Unknown foot jig control."
+	match action:
+		"clamps":
+			if rear_clamps_closed:
+				if not foot_on_jig():return ""
+				if _rear_rails() and not sole_at_handover():return "Raise the sole support first."
+				if toe_clamp_closed and forefoot_joined():return "Open the toe clamp first."
+				if not roll_stop()=="0":return "Roll the jig upright first."
+				return ""
+			if not foot_on_jig():return "The foot is on the sole support."
+			if not sole_parked():return "Park the sole support first."
+			if roll_stop()!="0":return "Roll the jig upright first."
+			if not _all_filled(FOOT,["FA-100__001","FA-100__002"]):return "Lay both rear rails first."
+			return ""
+		"toe":
+			if toe_clamp_closed:
+				if forefoot_on_carriage():return "Join the forefoot first."
+				if forefoot_joined() and not _drives_pinned("toe_drive"):return "Pin the forefoot actuator first."
+				return ""
+			if not foot_on_jig():return "The foot is on the sole support."
+			if carriage_stop() not in ["build","joined"]:return "Bring the carriage to the forefoot."
+			return ""
+	if not foot_on_jig() and not action.begins_with("carriage"):return "The foot is on the sole support."
+	if action.begins_with("roll"):
+		if prop_stop()!="retracted":return "Retract the core prop first."
+		if carriage_stop()=="between":return "Bring the carriage to a stop."
+		if not sole_parked():return "Park the sole support first."
+		if _rear_rails() and not rear_clamps_closed:return "Close the rear clamps first."
+		if (forefoot_on_carriage() or (forefoot_joined() and not _forefoot_held())) and not toe_clamp_closed:return "Close the toe clamp first."
+		if action=="roll+" and roll_stop()=="90":return "The jig is on its side."
+		if action=="roll-" and roll_stop()=="0":return "The jig is upright."
+		return ""
+	if action.begins_with("prop"):
+		if roll_stop()!="0":return "Roll the jig upright first."
+		var stop := prop_stop()
+		if action=="prop+":
+			if stop=="prep":return "The prop is at PREP."
+			if not sole_parked():return "Park the sole support first."
+			if _filled(FOOT,"FA-300__001"):return "The sole carrier is in the way."
+			if ring_seated() and stop=="pin_line":return "The ring is pinned."
+			return ""
+		if stop=="retracted":return "The prop is retracted."
+		if ring_on_prop() and prop_y>float(spec.prop.stops.pin_line)+EPS:
+			if not game.model.milestone(RING,"prepared"):return "Fit both ring bushings first."
+			var error: String = game.model.placement_error(FOOT,RING,RING,"foot_prop")
+			if not error.is_empty():return "Fit the pitch stops first."
+		if prop_y<=float(spec.prop.stops.pin_line)+EPS:
+			if ring_on_prop():return "Seat the ring first."
+			if ring_seated() and not (_drives_pinned("pitch") and _drives_pinned("roll_drive")):return "Pin both ankle drives first."
+		return ""
+	# Toe carriage
+	if roll_stop()!="0":return "Roll the jig upright first."
+	if action=="carriage-":
+		if carriage<=EPS:return "The carriage is at JOINED."
+		if forefoot_on_carriage() and carriage<=float(spec.carriage.offsets.build)+EPS:
+			if not toe_clamp_closed:return "Close the toe clamp first."
+			if not game.model.milestone(FOREFOOT,"joinable"):return "Fit the forefoot bushings first."
+			if not game.model.placement_error(FOOT,FOREFOOT,FOREFOOT,"foot_carriage").is_empty():return "Bolt the front crossmember first."
+		return ""
+	if carriage>=float(spec.carriage.offsets.stow)-EPS:return "The carriage is stowed."
+	if forefoot_joined() and toe_clamp_closed:return "Open the toe clamp first."
+	return ""
+
+func request(action: String) -> String:
+	var error := action_error(action)
+	if not error.is_empty():return error
+	if action in HOLDS:
+		# Programmatic requests jog to the next stop, as one full press.
+		set_jog(action);return ""
+	match action:
+		"clamps":
+			rear_clamps_closed = not rear_clamps_closed
+			if not rear_clamps_closed and foot_on_jig() and _rear_rails():
+				var transfer: String = _carrier().take_from("foot_jig")
+				if not transfer.is_empty():rear_clamps_closed = true;return transfer
+		"toe":toe_clamp_closed = not toe_clamp_closed
+	_pose();changed.emit()
+	return ""
+
+func _jog_plan(action: String) -> Array:
+	match action:
+		"roll+":return ["roll_deg",90.0,float(spec.roll_speed)]
+		"roll-":return ["roll_deg",0.0,float(spec.roll_speed)]
+		"prop+","prop-":
+			var stops: Array = spec.prop.stops.values().map(func(v):return float(v));stops.sort()
+			return ["prop_y",_next_stop(prop_y,stops,action.ends_with("+")),float(spec.prop.speed)]
+		"carriage+","carriage-":
+			var stops: Array = spec.carriage.offsets.values().map(func(v):return float(v));stops.sort()
+			return ["carriage",_next_stop(carriage,stops,action.ends_with("+")),float(spec.carriage.speed)]
+	return []
+
+func _next_stop(value: float, stops: Array, up: bool) -> float:
+	if up:
+		for stop in stops:
+			if stop>value+EPS:return stop
+		return stops.back()
+	for k in range(stops.size()-1,-1,-1):
+		if stops[k]<value-EPS:return stops[k]
+	return stops.front()
+
+func physics(delta: float) -> void:
+	if game.paused or jog.is_empty() or jog_done:return
+	motion_obstruction = {}
+	blocked_reason = action_error(jog)
+	if not blocked_reason.is_empty():_refresh();return
+	var plan := _jog_plan(jog)
+	if plan.is_empty():jog_done = true;return
+	# The roll sweep waits for the player to step out of its band.
+	if plan[0]=="roll_deg" and _player_in_sweep():blocked_reason = "Step clear of the jig.";_refresh();return
+	var current: float = get(plan[0])
+	var next: float = move_toward(current,plan[1],plan[2]*delta)
+	set(plan[0],next)
+	if is_equal_approx(next,plan[1]):
+		set(plan[0],plan[1]);jog_done = true
+		_arrived(plan[0])
+	_pose();changed.emit()
+
+func _player_in_sweep() -> bool:
+	var player = game.get("player")
+	if not is_instance_valid(player):return false
+	var at: Vector3 = player.global_position
+	var band: Dictionary = spec.sweep
+	return absf(at.x-axis.x)<=float(band.half_width) and at.z>=float(band.z[0]) and at.z<=float(band.z[1]) and at.y<float(band.height)
+
+## Arrival at the pin line or JOINED seats the held subassembly exactly once.
+func _arrived(field: String) -> void:
+	if field=="prop_y" and ring_on_prop() and prop_stop()=="pin_line":_seat(RING,"foot_prop")
+	elif field=="carriage" and forefoot_on_carriage() and carriage_stop()=="joined":_seat(FOREFOOT,"foot_carriage")
+
+func _seat(child: String, support: String) -> void:
+	var result: Dictionary = game.model.install_supported(FOOT,child,child,support)
+	if not result.ok:blocked_reason = str(result.error);return
+	game.runtime.mount(FOOT,child,child)
+	game.refresh_assembly_collision(FOOT)
+
+# ------------------------------------------------------------------ model and pose
+## A build set on a rig station is held by the rig at once.
+func _model_changed() -> void:
+	for pair in [[RING,"foot_prop"],[FOREFOOT,"foot_carriage"]]:
+		if _location(pair[0])=="station:"+pair[1]:game.model.station_to_support(pair[0],pair[1],pair[1])
+	if is_instance_valid(ghost):ghost.invalidate()
+	_refresh()
+
+func _pose() -> void:
+	roll_pivot.transform = Transform3D(Basis(Vector3.BACK,-deg_to_rad(roll_deg)),roll_pivot.position)
+	var c: Dictionary = spec.carriage
+	carriage_node.position = Vector3(0,0,float(c.z_joined)-carriage-float(spec.head.center[2]))
+	# Opened over the raised sole support, the beams fold down into the rig base.
+	beams.position = Vector3(0,0 if rear_clamps_closed or foot_on_jig() else -2.5,0)
+	prop_node.position = Vector3(axis.x,prop_y,float(spec.prop.z))
+	prop_station.global_transform = ring_pose()
+	carriage_station.global_transform = forefoot_pose()
+	if foot_on_jig():_place(FOOT,foot_pose(),null)
+	if ring_on_prop():_place(RING,ring_pose(),prop_station)
+	if forefoot_on_carriage():_place(FOREFOOT,forefoot_pose(),carriage_station)
+	# Moving rig solids update the physics server now, not at the next idle flush.
+	for body in solids:
+		body.force_update_transform()
+		PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
+	for key in lamps:
+		var on: bool = rear_clamps_closed if key=="clamps" else toe_clamp_closed
+		lamps[key].material_override = game.material(Color("7fd47a") if on else Color("4b5a5f"),0,on)
+	_refresh()
+
+func _place(id: String, pose: Transform3D, station: Node3D) -> void:
+	var body: Node3D = game.runtime.node(id)
+	if not is_instance_valid(body):return
+	if station!=null and body.get_parent()!=station:body.reparent(station)
+	body.global_transform = pose
+	for member in game.runtime.descendants(id):
+		var node: CollisionObject3D = game.runtime.node(member)
+		if node is RigidBody3D:node.freeze_mode = RigidBody3D.FREEZE_MODE_STATIC;node.freeze = true
+		if node is AnimatableBody3D:PhysicsServer3D.body_set_mode(node.get_rid(),PhysicsServer3D.BODY_MODE_STATIC)
+		node.force_update_transform();PhysicsServer3D.body_set_state(node.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,node.global_transform)
+
+## Underside work needs the jig rolled; everything else on the jig is done upright;
+## ring bushings are pressed at PREP.
+func placement_error(owner: String, sid: String) -> String:
+	if not foot_on_jig() or owner not in [FOOT,RING,FOREFOOT]:return ""
+	if owner==RING:return "" if prop_stop()=="prep" or not ring_on_prop() else "Raise the core prop to PREP."
+	var underside: bool = placement_rules.has(owner+"/"+sid)
+	if underside and roll_stop()!="90":return "Roll the foot onto its side."
+	if not underside and roll_stop()!="0":return "Roll the foot upright."
+	return ""
+
+func busy_reason(subject: String) -> String:
+	if subject in ["foot_transfer","crane",FOOT] and moving:return "Wait for the foot jig to stop."
+	return ""
+
+## The rig holds the parts it joins; undo the work on them first.
+func undo(owner: String) -> Dictionary:
+	if owner==FOOT and not game.model.assemblies[FOOT].history.is_empty():
+		var sid: String = game.model.assemblies[FOOT].history.back().slot
+		if sid in [RING,FOREFOOT]:return {"handled":true,"error":"The jig holds the joined part."}
+	return {"handled":false,"error":""}
+
+# ------------------------------------------------------------------ crane station role
+## The cradle lands on the upright jig with nothing moving.
+func receiving_error(_uid: String = "", _destination: String = "") -> String:
+	if not foot_on_jig():return "The foot is on the sole support."
+	if moving:return "Wait for the foot jig to stop."
+	if roll_stop()!="0":return "Roll the jig upright first."
+	if prop_stop()!="retracted":return "Retract the core prop first."
+	return ""
+func seat_holds(_uid: String = "") -> bool:return true
+func validate_crane(_crane_state: Dictionary, _model: AssemblyModel, state: Dictionary = {}) -> Array[String]:
+	var data: Dictionary = capture() if state.is_empty() else state
+	if not is_zero_approx(float(data.roll_deg)):return ["Attached crane requires the foot jig upright."]
+	return []
+
+# ------------------------------------------------------------------ manual target
+func manual_target(_objective: Dictionary) -> Variant:
+	return preload("res://scripts/manual_cue_marker.gd").bounds_of(ghost) if is_instance_valid(ghost) and ghost.visible else null
+
+func objective_target() -> Array:
+	var guide = game.get("manual_control_guidance")
+	if guide==null or guide.get("machine")!=self:return []
+	match str(guide.objective.get("command",guide.objective.get("via",{}).get("command",""))):
+		"roll:90":return [FOOT,foot_pose(90.0),roll_stop()=="90"] if foot_on_jig() else []
+		"roll:0":return [FOOT,foot_pose(0.0),roll_stop()=="0"] if foot_on_jig() else []
+		"prop:pin_line":return [RING,ring_pose(float(spec.prop.stops.pin_line)),prop_stop()=="pin_line"] if ring_on_prop() else []
+		"carriage:joined":return [FOREFOOT,forefoot_pose(0.0),carriage_stop()=="joined"] if forefoot_on_carriage() else []
+	return []
+
+func _refresh() -> void:
+	if not is_instance_valid(ghost):return
+	var target: Array = objective_target()
+	if target.is_empty() or not is_instance_valid(game.runtime.node(target[0])):ghost.clear();return
+	ghost.show_target(target[0],target[1])
+	RigTarget.show_ready(ghost.material,target[2])
+
+func status_text() -> String:
+	return "FOOT JIG / "+blocked_reason if not blocked_reason.is_empty() else ""
+
+# ------------------------------------------------------------------ save
+func capture() -> Dictionary:
+	return {"version":SAVE_SHAPE,"rear_clamps_closed":rear_clamps_closed,"toe_clamp_closed":toe_clamp_closed,"roll_deg":roll_deg,"prop_y":prop_y,"carriage":carriage}
+
+func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
+	if not Codec.same_keys(data,capture().keys()) or not Codec.number(data.version) or data.version!=SAVE_SHAPE:return ["Invalid foot jig state."]
+	if not data.rear_clamps_closed is bool or not data.toe_clamp_closed is bool:return ["Invalid foot jig switches."]
+	if not Codec.number(data.roll_deg,90) or data.roll_deg<0:return ["Invalid foot jig roll."]
+	if not Codec.number(data.prop_y,3) or not Codec.number(data.carriage,2):return ["Invalid foot jig stops."]
+	# Saves are at rest: every jog stops at a stop.
+	if _stop_name(data.prop_y,spec.prop.stops,EPS)=="between" or _stop_name(data.carriage,spec.carriage.offsets,EPS)=="between" or not (is_zero_approx(data.roll_deg) or is_equal_approx(data.roll_deg,90.0)):return ["Foot jig saved between stops."]
+	var model: AssemblyModel = game.model if candidate==null else candidate
+	if model.assemblies[RING].location=="support:foot_prop" and _stop_name(data.prop_y,spec.prop.stops,EPS)=="retracted":return ["The prop holds the ring."]
+	return []
+
+func apply(data: Dictionary) -> void:
+	rear_clamps_closed = data.rear_clamps_closed;toe_clamp_closed = data.toe_clamp_closed
+	roll_deg = data.roll_deg;prop_y = data.prop_y;carriage = data.carriage
+	jog = "";jog_done = false;moving = false;blocked_reason = ""
+	_pose()

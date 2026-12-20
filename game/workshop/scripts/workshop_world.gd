@@ -225,7 +225,8 @@ func register_parent_fixtures() -> void:
 			game.add_child(body)
 			body.position = FOOT_POSITION+Vector3.RIGHT*index*4.0
 		if record.has("home"):body.position = AssemblyRuntime.vec(record.home)
-		if record.id=="foot":body.transform=preload("res://scripts/hangar_layout.gd").authored_pose(preload("res://scripts/hangar_layout.gd").layout().workshop.foot_storage.foot)
+		# The left foot is built on the foot rig's jig, at the sole support's handover pose.
+		if record.id=="foot":body.transform=foot_jig_home()
 		if record.has("rotation_degrees"):body.basis = Basis.from_euler(AssemblyRuntime.vec(record.rotation_degrees)*PI/180.0)
 		var d: Dictionary = game.model.definitions.assemblies[record.definition]
 		var source_frame = null
@@ -243,33 +244,32 @@ func register_parent_fixtures() -> void:
 			game.refresh_assembly_collision(record.id)
 		index += 1
 
-func _mirror_foot_context(body: Node3D, original: Node3D, offset: Array) -> void:
+## The prepared right foot shows the FA-01 context it always had (the list is
+## authored with the frame-up left foot, which now owns every one of those parts).
+func _mirror_foot_context(body: Node3D, _original: Node3D, offset: Array) -> void:
 	var Mirror=preload("res://scripts/mirrored_sources.gd")
 	var context=Node3D.new();context.name="MirroredPreparedFootContext";body.add_child(context)
 	var frame=Transform3D(Basis.IDENTITY,AssemblyRuntime.vec(offset))
-	# Only fixed visible context is copied. Consumed internal parts belong to
-	# separate right-foot assemblies and are fitted through normal model staging.
-	for group in original.get_children():
-		if not group is Node3D or group is MeshInstance3D or group is CollisionShape3D:continue
-		for mesh in group.get_children():
-			if not mesh is MeshInstance3D or not mesh.visible:continue
-			var fields=String(mesh.name).split("__")
-			if fields.size()<2:continue
-			var source_id=fields[0]+"__"+fields[1];var alias="R-"+source_id
-			Mirror.ensure(game.source,alias,source_id)
-			var visual=game._mesh(alias);context.add_child(visual);visual.transform=frame*game.source[alias].transform
-	for shape in original.get_children():
-		if not shape is CollisionShape3D or not shape.has_meta("context_collision"):continue
-		var source_id: String=shape.get_meta("source_uid");var alias="R-"+source_id
+	for source_id in game.config.get("right_foot_context",[]):
+		var alias="R-"+source_id
 		Mirror.ensure(game.source,alias,source_id)
+		var visual=game._mesh(alias);context.add_child(visual);visual.transform=frame*game.source[alias].transform
+		var family: String=source_id.get_slice("__",0)
+		if not FOOT_COLLIDER_FAMILIES.has(family):continue
 		var source: Dictionary=game.source[alias]
 		var collision=CollisionShape3D.new();collision.transform=frame*source.transform
-		if shape.get_meta("context_collision")=="mesh":
+		var mode: String=game.config.get("context_collision",{}).get(source_id,"bounds")
+		if mode=="mesh":
 			collision.shape=source.mesh.create_trimesh_shape();collision.shape.backface_collision=true
 		else:
 			var bounds: AABB=source.mesh.get_aabb();var box=BoxShape3D.new();box.size=bounds.size.max(Vector3.ONE*.02)
 			collision.shape=box;collision.position+=collision.basis*bounds.get_center()
-		collision.set_meta("source_uid",alias);collision.set_meta("context_collision",shape.get_meta("context_collision"));body.add_child(collision)
+		collision.set_meta("source_uid",alias);collision.set_meta("context_collision",mode);body.add_child(collision)
+
+## The jig holds the foot body where the sole support's handover pose carries it.
+static func foot_jig_home() -> Transform3D:
+	var spec: Dictionary=preload("res://scripts/hangar_layout.gd").layout().foot_carrier
+	return preload("res://scripts/foot_carrier.gd").sole_load_pose(spec,0.0)
 
 func make_leg_context() -> void:
 	for owner in game.runtime.nodes:
