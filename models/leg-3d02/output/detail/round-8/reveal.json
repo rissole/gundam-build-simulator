@@ -1,0 +1,17 @@
+{
+  "method": "Side rays at 1 mm in -Y, every 10 mm in Z through both meshes, from X +/-2 m. Count the run of exposed dark return immediately forward of the cover paint. Includes folded transitions, excludes crown and hem beyond the round 7 lap range.",
+  "LG-210-L__001": {
+    "min_mm": 6,
+    "max_mm": 44,
+    "median_mm": 24,
+    "p10_mm": 19,
+    "p90_mm": 31
+  },
+  "LG-215-L__001": {
+    "min_mm": 7,
+    "max_mm": 45,
+    "median_mm": 25,
+    "p10_mm": 19,
+    "p90_mm": 31
+  }
+}

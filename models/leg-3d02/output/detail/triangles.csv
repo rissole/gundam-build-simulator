@@ -1,11 +1,11 @@
 instance_id,part_id,part_name,owner,merge_group,triangles
 LG-200__001,LG-200,Thigh front plate,,thigh_armour_shell,26160
-LG-210-L__001,LG-210-L,Thigh outer side plate,,thigh_armour_shell,25426
-LG-215-L__001,LG-215-L,Thigh inner side plate,,thigh_armour_shell,11384
-LG-220-L__001,LG-220-L,Thigh rear cover outer,,thigh_armour_shell,11486
-LG-225-L__001,LG-225-L,Thigh rear cover inner,,thigh_armour_shell,11448
-LG-260-L__001,LG-260-L,Front outrigger,LG-120,thigh_armour_brackets,1684
-LG-260-R__001,LG-260-R,Front outrigger,LG-120,thigh_armour_brackets,1684
+LG-210-L__001,LG-210-L,Thigh outer side plate,,thigh_armour_shell,25726
+LG-215-L__001,LG-215-L,Thigh inner side plate,,thigh_armour_shell,11628
+LG-220-L__001,LG-220-L,Thigh rear cover outer,,thigh_armour_shell,11688
+LG-225-L__001,LG-225-L,Thigh rear cover inner,,thigh_armour_shell,11678
+LG-260-A__001,LG-260-A,Outer front outrigger,LG-120,thigh_armour_brackets,1684
+LG-260-B__001,LG-260-B,Inner front outrigger,LG-120,thigh_armour_brackets,1684
 LG-265-L__001,LG-265-L,Outer cheek stay,LG-120,thigh_armour_brackets,2636
 LG-266-L__001,LG-266-L,Inner cheek stay,LG-120,thigh_armour_brackets,2636
 LG-270-L__001,LG-270-L,Outer rear stay,LG-120,thigh_armour_brackets,2516
@@ -18,14 +18,14 @@ LG-H24090-A__005,LG-H24090-A,M24×90 captive screw,LG-210-L,thigh_armour_shell,4
 LG-H24090-A__006,LG-H24090-A,M24×90 captive screw,LG-210-L,thigh_armour_shell,432
 LG-H24090-A__007,LG-H24090-A,M24×90 captive screw,LG-210-L,thigh_armour_shell,432
 LG-H24090-A__008,LG-H24090-A,M24×90 captive screw,LG-210-L,thigh_armour_shell,432
-LG-H24090__001,LG-H24090,M24×90 hex screw,LG-260-R__001,thigh_armour_brackets,240
-LG-H24090__002,LG-H24090,M24×90 hex screw,LG-260-R__001,thigh_armour_brackets,240
-LG-H24090__003,LG-H24090,M24×90 hex screw,LG-260-R__001,thigh_armour_brackets,240
-LG-H24090__004,LG-H24090,M24×90 hex screw,LG-260-R__001,thigh_armour_brackets,240
-LG-H24090__005,LG-H24090,M24×90 hex screw,LG-260-L__001,thigh_armour_brackets,240
-LG-H24090__006,LG-H24090,M24×90 hex screw,LG-260-L__001,thigh_armour_brackets,240
-LG-H24090__007,LG-H24090,M24×90 hex screw,LG-260-L__001,thigh_armour_brackets,240
-LG-H24090__008,LG-H24090,M24×90 hex screw,LG-260-L__001,thigh_armour_brackets,240
+LG-H24090__001,LG-H24090,M24×90 hex screw,LG-260-B__001,thigh_armour_brackets,240
+LG-H24090__002,LG-H24090,M24×90 hex screw,LG-260-B__001,thigh_armour_brackets,240
+LG-H24090__003,LG-H24090,M24×90 hex screw,LG-260-B__001,thigh_armour_brackets,240
+LG-H24090__004,LG-H24090,M24×90 hex screw,LG-260-B__001,thigh_armour_brackets,240
+LG-H24090__005,LG-H24090,M24×90 hex screw,LG-260-A__001,thigh_armour_brackets,240
+LG-H24090__006,LG-H24090,M24×90 hex screw,LG-260-A__001,thigh_armour_brackets,240
+LG-H24090__007,LG-H24090,M24×90 hex screw,LG-260-A__001,thigh_armour_brackets,240
+LG-H24090__008,LG-H24090,M24×90 hex screw,LG-260-A__001,thigh_armour_brackets,240
 LG-H24090__009,LG-H24090,M24×90 hex screw,LG-265-L__001,thigh_armour_brackets,240
 LG-H24090__010,LG-H24090,M24×90 hex screw,LG-265-L__001,thigh_armour_brackets,240
 LG-H24090__011,LG-H24090,M24×90 hex screw,LG-266-L__001,thigh_armour_brackets,240
@@ -54,16 +54,16 @@ LG-H36140__017,LG-H36140,M36×140 captive screw,LG-225-L,thigh_armour_shell,432
 LG-H36140__018,LG-H36140,M36×140 captive screw,LG-225-L,thigh_armour_shell,432
 LG-H36140__019,LG-H36140,M36×140 captive screw,LG-225-L,thigh_armour_shell,432
 LG-H36140__020,LG-H36140,M36×140 captive screw,LG-225-L,thigh_armour_shell,432
-W-24__001,W-24,M24 washer,LG-260-R__001,thigh_armour_brackets,160
-W-24__002,W-24,M24 washer,LG-260-R__001,thigh_armour_brackets,160
-W-24__003,W-24,M24 washer,LG-260-R__001,thigh_armour_brackets,160
-W-24__004,W-24,M24 washer,LG-260-R__001,thigh_armour_brackets,160
+W-24__001,W-24,M24 washer,LG-260-B__001,thigh_armour_brackets,160
+W-24__002,W-24,M24 washer,LG-260-B__001,thigh_armour_brackets,160
+W-24__003,W-24,M24 washer,LG-260-B__001,thigh_armour_brackets,160
+W-24__004,W-24,M24 washer,LG-260-B__001,thigh_armour_brackets,160
 W-24__005,W-24,M24 washer,LG-200,thigh_armour_shell,160
 W-24__006,W-24,M24 washer,LG-200,thigh_armour_shell,160
-W-24__007,W-24,M24 washer,LG-260-L__001,thigh_armour_brackets,160
-W-24__008,W-24,M24 washer,LG-260-L__001,thigh_armour_brackets,160
-W-24__009,W-24,M24 washer,LG-260-L__001,thigh_armour_brackets,160
-W-24__010,W-24,M24 washer,LG-260-L__001,thigh_armour_brackets,160
+W-24__007,W-24,M24 washer,LG-260-A__001,thigh_armour_brackets,160
+W-24__008,W-24,M24 washer,LG-260-A__001,thigh_armour_brackets,160
+W-24__009,W-24,M24 washer,LG-260-A__001,thigh_armour_brackets,160
+W-24__010,W-24,M24 washer,LG-260-A__001,thigh_armour_brackets,160
 W-24__011,W-24,M24 washer,LG-200,thigh_armour_shell,160
 W-24__012,W-24,M24 washer,LG-200,thigh_armour_shell,160
 W-24__013,W-24,M24 washer,LG-210-L,thigh_armour_shell,160

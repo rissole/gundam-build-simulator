@@ -97,7 +97,7 @@
   "hip": {
     "LG-240": {
       "nearest": "LG-210-L__001",
-      "spare_mm": 85.28
+      "spare_mm": 53.56
     },
     "LG-242": {
       "nearest": "LG-200__001",
@@ -105,7 +105,7 @@
     },
     "LG-244": {
       "nearest": "LG-225-L__001",
-      "spare_mm": 39.49
+      "spare_mm": 53.09
     }
   },
   "knee": {
@@ -280,7 +280,7 @@
   "dimensions_m": [
     2.14859938621521,
     1.9995338916778564,
-    2.7801260948181152
+    2.784416675567627
   ],
   "mirrored_gap_mm": 202.15,
   "bearing_contacts": 99,
@@ -300,7 +300,7 @@
     },
     "LG-225-L": {
       "quads": 30,
-      "max_plane_error_mm": 0.0002
+      "max_plane_error_mm": 0.0003
     },
     "LG-215-L": {
       "quads": 24,
@@ -329,9 +329,9 @@
   },
   "projected_ochre_pct": {
     "front": 0.38,
-    "back": 1.06,
-    "inner": 0.02,
-    "outer": 1.39,
-    "three_quarter": 1.17
+    "back": 0.84,
+    "inner": 0.0,
+    "outer": 1.65,
+    "three_quarter": 1.34
   }
 }

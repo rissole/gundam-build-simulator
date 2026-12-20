@@ -20,7 +20,8 @@ except ImportError:
         os.execv(local, [str(local), *sys.argv])
     raise
 
-VIEWS = json.loads((ROOT / "views.json").read_text())["views"]
+REFERENCE = json.loads((ROOT / "views.json").read_text())
+VIEWS = REFERENCE["views"]
 RED, CYAN = (229, 40, 62), (0, 202, 231)
 
 
@@ -262,12 +263,16 @@ def main():
     p.add_argument("--collection", action="append", default=[])
     p.add_argument("--glob", default="*")
     p.add_argument("--exclude-glob", action="append", default=[])
-    p.add_argument("--z", nargs=2, type=float, metavar=("LOW", "HIGH"))
+    height = p.add_mutually_exclusive_group()
+    height.add_argument("--band", choices=REFERENCE["bands_z_m"])
+    height.add_argument("--z", nargs=2, type=float, metavar=("LOW", "HIGH"))
     p.add_argument("--left-leg", action="store_true",
                    help="Place leg-local meshes at robot X -1.10 and score the left leg region")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--blender", default="/opt/homebrew/bin/blender")
     args = p.parse_args()
+    if args.band:
+        args.z = REFERENCE["bands_z_m"][args.band]
     if args.z and ("foot_top" in args.views or not args.z[0] < args.z[1]):
         p.error("Z interval must increase and requires elevation views")
     if args.blend and len({key.startswith("robot") for key in args.views}) > 1:

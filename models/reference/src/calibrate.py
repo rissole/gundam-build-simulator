@@ -327,6 +327,7 @@ if __name__ == "__main__":
                 },
                 "projection": "x=centre_x_px + u*sx, y=zero_row_px - v*sy. u,v along right,up. No additional mirror.",
                 "landmarks": "Rows [y,v], spans [left,right,metres], points [x,y,u,v]. Zones [mode,low,high,reason] in Z or plan Y.",
+                "bands_z_m": {"knee": [4.6, 5.9]},
                 "views": VIEWS,
             },
             indent=2,

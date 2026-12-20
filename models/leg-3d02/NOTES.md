@@ -1,12 +1,140 @@
-# LG-01-3D-02 · Left thigh armour
+# LG-01-3D-02 · Left knee and thigh armour
 
-Look demo 0c, stage 2 · 2026-12-20 · Blender 5.2.3 LTS, background only
+Look demo 0d, run 1 · 2026-12-20 · Blender 5.2.3 LTS, background only
+
+[Editable scene](leg-3d02.blend) · [Knee GLB](output/leg-3d02-knee.glb) · [Thigh GLB](output/leg-3d02-thigh-armour.glb) · [Hero](output/knee/round-3/hero.png) · [Three views](output/knee/round-3/comparison.jpg) · [Exploded comparison](output/knee/round-3/exploded-comparison.jpg) · [Mounts](output/knee/round-3/mounts.jpg) · [Travel](output/knee/round-3/travel.jpg)
+
+## Knee · Round 3
+
+The guards now span **1.626 m** across the 1.559 m thigh end. The hinge stays on the leg axis at Z 5.10 m. **The provisional 0–120° sweep clears the armour with the drive removed.** The inherited cylinders reach their retracted length near 40°. Resolve the drive geometry in the cylinder run before treating this as powered travel.
+
+### Shape and finish
+
+[Front](output/knee/round-3/front-comparison.jpg) · [Side](output/knee/round-3/side-comparison.jpg) · [Back](output/knee/round-3/back-comparison.jpg) · [Joint](output/knee/round-3/joint.png) · [Bare fork](output/knee/round-3/fork.png) · [Retainer](output/knee/round-3/cap.png)
+
+The saved scene is the source. Each external shape starts with two closed outlines in the packed calibrated LG-01 views. I extruded each profile 4 m along its sightline, kept the exact Boolean intersection and retained the mesh and its `crop_outlines_px` in the file. Each armour object's `trace_mesh` points to its blank. LG-300 and LG-330 use front and side. The trailing blades of LG-320-L and LG-325-L use back and side. I refolded the shield around its ridge, rounded the cover stack about the axle and extended the fork seats into the guard returns. The bearing and flange stack follows the [knee interfaces](../../design/legs/knee.md).
+
+The two sheets give different answers for width. At the drawn hinge row the calibrated front masks span about 1.35 m on LG-01 and 1.60 m on the turnaround. I used the turnaround and the width of the finished thigh to set the stance, keeping the stepped hubs from LG-01. The old guard limit was X ±0.670 m. The new outer rims reach ±0.813 m. Transport pads and workshop clearance need a separate fit check.
+
+I appended Well M24, Bolt M24, Washer M24, Bolt M12, Washer M12, Bearing and Axle cap from [the approved kit](../kit/kit.blend). The fork bolts have longer shanks. The retaining screws have recessed hex sockets. The stepped bearing face and axle drive use reprofiled kit details. Knee materials are K.Ivory, K.Ochre, K.Frame, K.Gap, K.Steel, K.Rubber and K.Bronze. [finish(mesh)](../kit/src/finish.py) supplies the linear COLOR_0 masks and Detail UV0 for the existing shader. Fixed features such as lips, face plugs and ribs are part of their parent mesh. Some closed shells overlap within one manufactured part.
+
+### Parts and seats
+
+Dimensions below are in mm unless marked. Leg-local axes are +X inward, +Y forward and +Z up. The pivot is (0, 0, 5.10) m along X. For the full figure translate the left leg by −1.10 m in X.
+
+| Part | Qty | Detail and interface | Triangles each |
+| --- | ---: | --- | ---: |
+| LG-110-L | 1 | Detachable fork, relieved cheeks, Ø210 bores, stepped side bosses and integral guard lugs. The 680 × 600 × 40 flange meets LG-120 at Z 5.920 m. | 34,120 |
+| LG-H24100 / W-24 | 4 pairs | M24×100 down through the spar at X ±250 and Y ±200. The isolated joint shows these at their spar seats. | 240 / 160 |
+| LG-130 | 2 | Bronze-lined journal rings Ø298/204 × 120 at X ±210 in the upper shin barrel. | 5,120 |
+| LG-135 | 2 | Thrust faces Ø360/204 × 75 at X ±317.5, leaving 5 to each fork cheek. | 3,072 |
+| LG-140 | 1 | Ø200 journal across X ±500, outboard shoulder and drive. The inboard end steps down to Ø198 so it can pass through both bearings. | 4,344 |
+| LG-150 | 1 | Ø300 × 35 inboard retaining cap with raised steel rim. | 1,796 |
+| H-12050 / W-12 | 2 pairs | M12×50 at Z 5.10 m ±74 mm with 2.5 mm washers. | 280 / 160 |
+| LG-300 | 1 | 802 wide, Z 4.480–5.717 m. Folded ochre nose, ivory facets, four front wells, relieved back, twin ribs and recessed lower strike. | 13,732 |
+| LG-310 | 1 | Ribbed bridge with open webs and two keyed crossbars. Root plate bears on the upper shin at Y 326, X ±163, Z 4.550 and 4.718 m. | 3,664 |
+| LG-320-L / LG-325-L | 1 each | Outer and inner blades with folded rear edges and annular keepers. Their aft edges reach Y −715 and −692 respectively. | 10,900 |
+| LG-330 | 2 | Recessed face, seal, race and plug. Ø420 pilot enters a Ø424 seat. The guard lip captures the cover shoulder at absolute X 759. Face sits about 19 behind the lip. | 13,932 |
+
+**Provisional allocations** add 24 instances to the 25 [listed parts](../../design/legs/leg-components.csv). The fork itself provides the guard receivers. The bracket is the existing LG-310. All new hardware uses the thigh's proposed families and the existing washer size.
+
+| Part and instances | Qty | Use | Triangles each |
+| --- | ---: | --- | ---: |
+| LG-H24090-A__009–016 | 8 | Captive M24×90, two on each guard and four on the shield | 432 |
+| LG-H24090__017–020 | 4 | Plain M24×90 at the LG-310 root | 240 |
+| W-24__029–040 | 12 | 4 mm washers for the two rows above | 160 |
+
+### Mounting and removal
+
+Work with the neutral leg supported and clear on both sides. The pull distances assume the other leg is out of the way. All three closures use two 44 × 58 locating tabs projecting 30 into 48 × 62 sockets 35 deep. Their captive screws engage 32 beyond the sleeve. The model uses clearance bores and smooth shanks. Threads, tightening tools and load capacity remain open.
+
+1. Support each closure, back the captive screws out 34 and leave the washers seated. The collars stay inside the sleeves. Draw LG-300 forward (+Y), LG-320-L outboard (−X) and LG-325-L inboard (+X). Each clears the thigh and the neutral cylinder envelopes independently. The [mounting study](output/knee/round-3/mounts.jpg) shows 430 of outer guard withdrawal.
+2. After its guard comes off, pull each LG-330 straight off on that same side. For axle access, remove the two inboard H-12050 screws, W-12 washers and LG-150 along +X. Support the shin and pull LG-140 along −X.
+3. To take off LG-310 after the shield, extract each root screw 110 forward, then sideways toward its own side. Repeat for the washers. A long straight pull strikes the upper crossbar at about 430. Pull the bare bracket forward.
+4. Reverse the paths for fitting. Insert the axle from outboard. Seat both covers before fitting the guards. Align each closure on its keys before tightening.
+
+The [fit audit](src/knee_fit.py) checked closed edges and winding, 18 screw and washer pairs, and 49 contact pairs that separated on a 0.1 mm lift. It sampled 223 distances through 1.2 m on each full pull, with separate checks for screw release and the two-stage bracket hardware path. No sampled crossings remained. The [report](output/knee/fit.json) includes the distances and contact pairs.
+
+### Provisional flex and limits
+
+[0°, 60°, 120°](output/knee/round-3/travel.jpg) · [Limit view](output/knee/round-3/flex.png) · [Clearance report](output/knee/fit.json)
+
+LG-300 and LG-310 rotate with the shin about −X. The covers, guards and fork stay on the thigh. The audit bounds each moving triangle at the midpoint of an interval by the maximum vertex radius times half the angular span in radians. It subdivides unresolved intervals and compares surface separation with the remaining motion bound. Endpoint distances use vertex-to-face and edge-to-edge minima on the evaluated meshes, including attached hardware. All tested armour pairs clear throughout the provisional range.
+
+| Closest surfaces, mm | 0° | 120° |
+| --- | ---: | ---: |
+| Shield to thigh armour | **238.68** | 1,151.64 |
+| Guards and covers to thigh armour | 260.09 | **260.09** |
+| Shield to guards and covers | 385.78 | 385.84 |
+| Bracket to thigh armour | 392.92 | 901.12 |
+| Bracket to guards and covers | 526.91 | 476.00 |
+| Shield and bracket to fork, axle and retainer | 203.85 | 203.75 |
+| Upper shin stub to fork | 80.00 | 80.00 |
+| Guards and covers to LG-340/345/346 | 29.68 | Drive removed |
+
+The two unchanged LG-01 drives and their mounts remain as neutral context. The [specified eyes](../../design/legs/knee.md) are 2,100.48 mm apart at rest, 1,650.54 at 40°, 1,636.73 at 41° and 467.73 at 120°. The 1,650 mm retracted length rules out 120° with that arrangement. The flex studies omit the drives and mounts. LG-100-L is a partial upper barrel and receiver only. Full shin, calf, cylinder motion, eye hardware and loaded travel remain for later work.
+
+### Outline and visible differences
+
+[Knee LG-01](output/knee/round-3/outlines/leg/report.json) · [LG-01 overlays](output/knee/round-3/outlines/leg/summary.jpg) · [Knee turnaround](output/knee/round-3/outlines/robot/report.json) · [Turnaround overlays](output/knee/round-3/outlines/robot/summary.jpg) · [Thigh LG-01](output/detail/round-8/outlines/leg/report.json) · [Thigh turnaround](output/detail/round-8/outlines/robot/report.json)
+
+Both bands use the same 161 installed meshes, including the 13 context objects. The [knee band](../reference/README.md) covers Z 4.60–5.90 m and the thigh covers 5.90–9.30 m. The larger directional p95 is shown in mm. All six thigh IoUs increased. The front and rear p95 errors grew by 0.52–7.98 mm, while both profiles improved. All three LG-01 thigh views still meet both proposed thresholds.
+
+| View | Knee IoU | Knee p95 | Thigh IoU 7 → 8 | Thigh p95 8 |
+| --- | ---: | ---: | ---: | ---: |
+| LG-01 front | .829553 | 301.43 | .882680 → .884322 | 300.44 |
+| LG-01 side | .912358 | 374.76 | .870714 → .882214 | 315.52 |
+| LG-01 back | .841726 | 277.31 | .877933 → .879197 | 277.89 |
+| Turnaround front | .729959 | 776.89 | .809297 → .814254 | 655.00 |
+| Turnaround side | .677296 | 803.74 | .728882 → .739713 | 613.96 |
+| Turnaround back | .705567 | 833.09 | .797684 → .802627 | 660.33 |
+
+The viewing boards use square pixels at 400 px/m, scale each drawing uniformly by its vertical calibration and align the drawn hinge for inspection. The scored masks retain their original calibration and world coordinates. The turnaround hinge falls 28–29 px above the fixed datum, roughly 0.53 m. That brings calf armour into its scored region. LG-01 also exaggerates horizontal spans relative to height. The shield appears slimmer than the raw drawing, the front hubs project beyond the calibrated LG-01 contour, and the open space above and below the hinge exposes more frame. The missing shin shell is particularly visible from behind. The cylinders terminate on the shin as specified.
+
+[First study](output/knee/round-1/iteration.jpg) · [Second study](output/knee/round-2/iteration.jpg) · [Final comparison](output/knee/round-3/comparison.jpg). The first study exposed a malformed guard bevel. The final studies show the restored blade outlines, recessed hub detail, keyed mounts and shield travel. These are modelling checks. Independent review and in-game inspection remain open.
+
+### Export and verification
+
+[Knee inventory](output/knee/triangles.csv) · [Thigh inventory](output/detail/triangles.csv) · [Knee checksums](output/knee/SHA256SUMS) · [Thigh checksums](output/detail/SHA256SUMS)
+
+| Merge group | Instances | Triangles |
+| --- | ---: | ---: |
+| knee_joint | 19 | 59,124 |
+| knee_armour_shell | 21 | 68,132 |
+| knee_armour_brackets | 9 | 5,264 |
+| **Knee** | **49** | **132,520** |
+| thigh_armour_shell | 61 | 103,456 |
+| thigh_armour_brackets | 38 | 20,072 |
+| **Thigh** | **99** | **123,528** |
+| **Both exports** | **148** | **256,048** |
+
+Each collection exports separately, Y-up, one node per physical instance with matching name and `instance_id`. The CSVs give the count and owner of every instance. Keep `rigid_body` as a second batching boundary inside each knee merge group so the shin can turn. Vector extras use Blender coordinates and convert to glTF as (x, z, −y). The [export audit](src/detail_export.py) reads back the nodes, extras, kit materials, normals, UV0, COLOR_0 and triangle counts. The four existing W-24 fork washers carry `provisional=false`. Correcting their flags after rendering left the binary geometry buffers of both exports identical.
+
+From this directory, run the commands below to check the scene and rebuild the exports. The [knee rig](src/knee_render.py) uses `SHOTS`, `CAPTURE_DIR` and `SPP`. Final Cycles views use 12 samples, with 10 for the fork, retainer and travel sequence. [Comparison boards](src/knee_boards.py) take round number 3. The [knee](src/knee_outline.py) and [thigh](src/detail_outline.py) outline scripts create fresh evidence directories and refuse to overwrite a recorded run.
+
+```sh
+b=/opt/homebrew/bin/blender
+"$b" --background leg-3d02.blend --python-exit-code 1 -P src/knee_fit.py -- work/knee/fit.json
+"$b" --background leg-3d02.blend --python-exit-code 1 -P src/detail_fit.py
+"$b" --background leg-3d02.blend --python-exit-code 1 -P src/detail_export.py -- --knee
+"$b" --background leg-3d02.blend --python-exit-code 1 -P src/detail_export.py
+```
+
+## Thigh · Round 8
+
+[Rear seams](output/detail/round-8/fix-returns.jpg) · [Lower wedge](output/detail/round-8/fix-wedge.jpg) · [Rear three-quarter](output/detail/round-8/rear.png) · [Outer](output/detail/round-8/outer.png) · [Inner](output/detail/round-8/inner.png) · [Fit](output/detail/fit.json)
+
+LG-220-L and LG-225-L turn in from Z 8.102 m, about 40 mm by the crown. Rolled shoulders follow the cheek slopes. The ivory bevels continue down over the drive triangles with one main kink and an open rear service channel. LG-210-L carries the single tapered side-facing ochre wedge at Z 6.10–6.35 m. LG-225-L stays plain. The front outriggers are LG-260-A (outer) and LG-260-B (inner), including fastener ownership.
+
+The [profile scan](output/detail/round-8/reveal.json) measured 229 rows per side. Median dark returns are 24 mm outer and 25 mm inner, with 19–31 mm between the 10th and 90th percentiles. The lips and kink still vary from 6 to 45 mm. The [rear scan](output/detail/round-8/ray-scan.json) found zero misses in 1,377,119 rays. Both front seams retain a 23 mm median. All five plates cleared 92 sampled withdrawals apiece with the knee installed. Spare beyond the R80 hip corridors is 53.56 / 115.54 / 53.09 mm for LG-240 / 242 / 244. The first fell from 85.28 mm. Neutral cylinder clearance remains 107.49 mm outer and 27.33 mm inner.
+
+---
 
 ## Stage 2 · Fix round 2 · Independent review 2 · Round 7
 
 [Editable scene](leg-3d02.blend) · [Thigh GLB](output/leg-3d02-thigh-armour.glb) · [Comparison board](output/detail/round-7/comparison.jpg) · [Exploded plates](output/detail/round-7/exploded.png) · [Hangar view](output/detail/round-7/hero.png) · [Mounts](output/detail/round-7/mounts.jpg) · [Checksums](output/detail/SHA256SUMS)
 
-Round 7 is current. The [second review](output/detail/review-r2.md) judged round 6. Its seven findings correspond to the seven comparisons below. The inventory and removal sequence in the stage 2 record still apply.
+Round 7 is the baseline for the two profile fixes above. The [second review](output/detail/review-r2.md) judged round 6. Its seven findings correspond to the seven comparisons below. The inventory and removal sequence in the stage 2 record still apply.
 
 ### 1 · Rear cover joints
 
@@ -156,7 +284,7 @@ These are proposed connections for the breakdown. Dimensions below are in mm. Wo
 
 | Plate | External detail | Bracket and withdrawal | Triangles |
 | --- | --- | --- | ---: |
-| LG-200 | Faceted shoulders, dark sloping inserts, lower bar, flush latch and two small corner pairs | LG-260-L and LG-260-R, +Y independently | 21,436 |
+| LG-200 | Faceted shoulders, dark sloping inserts, lower bar, flush latch and two small corner pairs | LG-260-A and LG-260-B, +Y independently | 21,436 |
 | LG-210-L | Clipped ochre crown insert, dark stile, recessed service field, latch, caution stencil and grey 01 | LG-265-L, −X with LG-200 and LG-220-L off | 18,740 |
 | LG-215-L | Matching crown, long recessed insert, grey 01 and short bar | LG-266-L, +X with LG-200 and LG-225-L off | 8,738 |
 | LG-220-L | Wider rear cover, upper and lower pairs, horizontal slot, channel seam and ochre lower corner | LG-270-L, −Y independently | 8,486 |
@@ -170,14 +298,14 @@ Support the plate. Back its four M36 screws out 59 mm, leaving the washers on th
 
 | Number | Left pilot quantity | Function | Triangles each |
 | --- | ---: | --- | ---: |
-| LG-260-L / LG-260-R | 1 each | Mirrored front outriggers, four fixing pairs each | 1,684 |
+| LG-260-A / LG-260-B | 1 each | Mirrored front outriggers, four fixing pairs each | 1,684 |
 | LG-265-L / LG-266-L | 1 each | Outer / inner cheek stays, two fixing pairs each | 2,636 |
 | LG-270-L / LG-271-L | 1 each | Outer / inner rear stays, two fixing pairs each | 2,516 |
 | LG-H36140 / W-36 | 20 pairs | Captive M36×140 and 5 mm washer | 432 / 160 |
 | LG-H24090-A / W-24 | 8 pairs | Captive M24×90 and 4 mm washer, four front rib ties and four field screws | 432 / 160 |
 | LG-H24090 / W-24 | 16 pairs | Plain M24×90 and 4 mm washer at the spar feet | 240 / 160 |
 
-Reserve LG-265-R, LG-266-R, LG-270-R and LG-271-R for the mirrored right leg. The front uses both hands on this one leg. Keep the existing W-24 family for all 24 identical washers. The 94 additions carry provisional=true. The original five IDs are unchanged. Confirm LG-200 interchangeability before authoring the other leg because the traced wrap is asymmetric.
+Reserve LG-265-R, LG-266-R, LG-270-R and LG-271-R for the mirrored right leg. Both front variants fit on the same leg. Keep the existing W-24 family for all 24 identical washers. The 94 additions carry provisional=true. The original five IDs are unchanged. Confirm LG-200 interchangeability before authoring the other leg because the traced wrap is asymmetric.
 
 The six brackets bolt to the retained spar rails through their 46 mm feet. I bored the 16 fixing positions in the local LG-120 context copy and kept its original mesh datablock. The kit finish on that copy gives the visible frame the same metal. No rail, carrier, service block, guard or joint datum moved. The source LG-01 scene is untouched. The nine context meshes and presentation rig stay outside the export.
 

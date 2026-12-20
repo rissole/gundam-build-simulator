@@ -17,7 +17,11 @@ graph = bpy.context.evaluated_depsgraph_get()
 inventory = list(bpy.data.collections["thigh_armour"].objects)
 context = list(bpy.data.collections["context"].objects)
 plates = {o["part_id"]: o for o in inventory if o.get("trace_mesh")}
-assert len(plates) == 5 and len(context) == 9 and len(inventory) == 99
+if "knee" in bpy.data.collections:
+    context += list(bpy.data.collections["knee"].objects)
+assert len(plates) == 5 and len(inventory) == 99
+assert sum(o["part_id"] == "LG-340" for o in context) == 2
+assert sum(o["part_id"].startswith("LG-110") for o in context) == 1
 with (root.parents[1] / "design/legs/leg-components.csv").open() as file:
     spec = {
         r["part_id"] + ("-L" if r["handed"] == "yes" else ""): r

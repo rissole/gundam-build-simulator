@@ -1,0 +1,377 @@
+{
+  "source": "leg-3d02.blend",
+  "mesh_count": 161,
+  "collection": [
+    "thigh_armour",
+    "knee",
+    "context"
+  ],
+  "glob": "*",
+  "exclude": [],
+  "z_m": [
+    4.6,
+    5.9
+  ],
+  "views": {
+    "leg_front": {
+      "padding_px": 8,
+      "calibration_error": {
+        "horizontal": {
+          "rms_mm": 180,
+          "max_mm": 314
+        },
+        "vertical": {
+          "rms_mm": 405,
+          "max_mm": 811
+        }
+      },
+      "zones": [
+        [
+          "exclude",
+          -2,
+          1.45,
+          "Placeholder foot and excess ankle height. Compare foot to FA-02."
+        ],
+        [
+          "caution",
+          1.45,
+          4.6,
+          "Calf drawn as broad as thigh. Nozzle spacing varies. Pad near 2.80 unclear."
+        ],
+        [
+          "caution",
+          4.25,
+          6.45,
+          "Drive must reach shin, not fork. Guard leaders unreliable. Pad near 6.10 unclear."
+        ],
+        [
+          "caution",
+          5.75,
+          8.3,
+          "Thigh/calf width leaders underspan. Use envelopes. Seams, rails and hatches vary."
+        ],
+        [
+          "caution",
+          7.25,
+          9.7,
+          "Three hip lug carriers not resolved."
+        ]
+      ],
+      "roi": {
+        "iou": 0.829553,
+        "intersection_px": 14557,
+        "union_px": 17548,
+        "sheet_to_model_mm": {
+          "mean": 80.38,
+          "p95": 146.85,
+          "max": 171.64
+        },
+        "model_to_sheet_mm": {
+          "mean": 118.21,
+          "p95": 301.43,
+          "max": 396.01
+        }
+      },
+      "band_axis": "Z",
+      "span_axis": "X",
+      "bands": [
+        {
+          "interval_m": [
+            4.6,
+            4.75
+          ],
+          "model_mm": 1615.4,
+          "sheet_mm": 1863.2,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            4.75,
+            5.0
+          ],
+          "model_mm": 1633.7,
+          "sheet_mm": 1734.7,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            5.0,
+            5.25
+          ],
+          "model_mm": 1633.7,
+          "sheet_mm": 1349.2,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            5.25,
+            5.5
+          ],
+          "model_mm": 1633.7,
+          "sheet_mm": 1349.2,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            5.5,
+            5.75
+          ],
+          "model_mm": 1431.8,
+          "sheet_mm": 1358.4,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            5.75,
+            5.9
+          ],
+          "model_mm": 1523.6,
+          "sheet_mm": 1431.8,
+          "component_envelopes_mm": {
+            "thigh": 2150
+          }
+        }
+      ]
+    },
+    "leg_side": {
+      "padding_px": 8,
+      "calibration_error": {
+        "horizontal": {
+          "rms_mm": 111,
+          "max_mm": 177
+        },
+        "vertical": {
+          "rms_mm": 378,
+          "max_mm": 755
+        }
+      },
+      "zones": [
+        [
+          "exclude",
+          -2,
+          1.45,
+          "Placeholder foot and excess ankle height. Compare foot to FA-02."
+        ],
+        [
+          "caution",
+          1.45,
+          4.6,
+          "Calf drawn as broad as thigh. Nozzle spacing varies. Pad near 2.80 unclear."
+        ],
+        [
+          "caution",
+          4.25,
+          6.45,
+          "Drive must reach shin, not fork. Guard leaders unreliable. Pad near 6.10 unclear."
+        ],
+        [
+          "caution",
+          5.75,
+          8.3,
+          "Thigh/calf width leaders underspan. Use envelopes. Seams, rails and hatches vary."
+        ],
+        [
+          "caution",
+          7.25,
+          9.7,
+          "Three hip lug carriers not resolved."
+        ]
+      ],
+      "roi": {
+        "iou": 0.912358,
+        "intersection_px": 13835,
+        "union_px": 15164,
+        "sheet_to_model_mm": {
+          "mean": 26.43,
+          "p95": 74.12,
+          "max": 107.25
+        },
+        "model_to_sheet_mm": {
+          "mean": 103.45,
+          "p95": 374.76,
+          "max": 410.53
+        }
+      },
+      "band_axis": "Z",
+      "span_axis": "Y",
+      "bands": [
+        {
+          "interval_m": [
+            4.6,
+            4.75
+          ],
+          "model_mm": 1683.9,
+          "sheet_mm": 1705.3,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            4.75,
+            5.0
+          ],
+          "model_mm": 1716.0,
+          "sheet_mm": 1737.5,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            5.0,
+            5.25
+          ],
+          "model_mm": 1737.5,
+          "sheet_mm": 1769.7,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            5.25,
+            5.5
+          ],
+          "model_mm": 1716.0,
+          "sheet_mm": 1758.9,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            5.5,
+            5.75
+          ],
+          "model_mm": 1544.4,
+          "sheet_mm": 1565.9,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            5.75,
+            5.9
+          ],
+          "model_mm": 1201.2,
+          "sheet_mm": 1372.8,
+          "component_envelopes_mm": {
+            "thigh": 2000
+          }
+        }
+      ]
+    },
+    "leg_back": {
+      "padding_px": 8,
+      "calibration_error": {
+        "horizontal": {
+          "rms_mm": 70,
+          "max_mm": 73
+        },
+        "vertical": {
+          "rms_mm": 400,
+          "max_mm": 801
+        }
+      },
+      "zones": [
+        [
+          "exclude",
+          -2,
+          1.45,
+          "Placeholder foot and excess ankle height. Compare foot to FA-02."
+        ],
+        [
+          "caution",
+          1.45,
+          4.6,
+          "Calf drawn as broad as thigh. Nozzle spacing varies. Pad near 2.80 unclear."
+        ],
+        [
+          "caution",
+          4.25,
+          6.45,
+          "Drive must reach shin, not fork. Guard leaders unreliable. Pad near 6.10 unclear."
+        ],
+        [
+          "caution",
+          5.75,
+          8.3,
+          "Thigh/calf width leaders underspan. Use envelopes. Seams, rails and hatches vary."
+        ],
+        [
+          "caution",
+          7.25,
+          9.7,
+          "Three hip lug carriers not resolved."
+        ]
+      ],
+      "roi": {
+        "iou": 0.841726,
+        "intersection_px": 14726,
+        "union_px": 17495,
+        "sheet_to_model_mm": {
+          "mean": 72.86,
+          "p95": 148.15,
+          "max": 172.36
+        },
+        "model_to_sheet_mm": {
+          "mean": 101.68,
+          "p95": 277.31,
+          "max": 358.17
+        }
+      },
+      "band_axis": "Z",
+      "span_axis": "X",
+      "bands": [
+        {
+          "interval_m": [
+            4.6,
+            4.75
+          ],
+          "model_mm": 1628.7,
+          "sheet_mm": 1860.1,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            4.75,
+            5.0
+          ],
+          "model_mm": 1628.7,
+          "sheet_mm": 1730.5,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            5.0,
+            5.25
+          ],
+          "model_mm": 1628.7,
+          "sheet_mm": 1415.9,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            5.25,
+            5.5
+          ],
+          "model_mm": 1628.7,
+          "sheet_mm": 1415.9,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            5.5,
+            5.75
+          ],
+          "model_mm": 1434.4,
+          "sheet_mm": 1443.6,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            5.75,
+            5.9
+          ],
+          "model_mm": 1526.9,
+          "sheet_mm": 1526.9,
+          "component_envelopes_mm": {
+            "thigh": 2150
+          }
+        }
+      ]
+    }
+  }
+}

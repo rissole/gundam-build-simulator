@@ -33,6 +33,13 @@ The preview verifies the origin and all four crop corners through each camera wi
 
 ### Measure
 
+Use `--band knee` for the left knee on the LG-01 and turnaround elevations.
+This selects Z 4.60–5.90 m, from the old calf armour boundary to the lower
+edge of the scored thigh. Include fitted neighbours and use `--left-leg` on
+the turnaround. The same fixed calibration applies. The turnaround draws the
+knees above the 5.10 m datum, so upper calf mass contributes to this score.
+Do not recentre the masks on the candidate.
+
 ```sh
 ref=models/reference
 scene=models/leg-lg01/output/leg-lg01.blend

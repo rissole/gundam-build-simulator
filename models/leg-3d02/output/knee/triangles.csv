@@ -1,0 +1,50 @@
+instance_id,part_id,part_name,owner,merge_group,triangles
+H-12050__001,H-12050,M12x50 axle cap screw,LG-150,knee_joint,280
+H-12050__002,H-12050,M12x50 axle cap screw,LG-150,knee_joint,280
+LG-110-L__001,LG-110-L,Detachable knee fork,LG-120,knee_joint,34120
+LG-130__001,LG-130,Knee journal bearing,LG-100-L,knee_joint,5120
+LG-130__002,LG-130,Knee journal bearing,LG-100-L,knee_joint,5120
+LG-135__001,LG-135,Knee thrust spacer,LG-100-L,knee_joint,3072
+LG-135__002,LG-135,Knee thrust spacer,LG-100-L,knee_joint,3072
+LG-140__001,LG-140,Shouldered knee axle,LG-110-L,knee_joint,4344
+LG-150__001,LG-150,Axle retaining cap,LG-140,knee_joint,1796
+LG-300__001,LG-300,Kneecap shield,LG-310,knee_armour_shell,13732
+LG-310__001,LG-310,Kneecap bracket,LG-100-L,knee_armour_brackets,3664
+LG-320-L__001,LG-320-L,Knee side guard outer,LG-110-L,knee_armour_shell,10900
+LG-325-L__001,LG-325-L,Knee side guard inner,LG-110-L,knee_armour_shell,10900
+LG-330__001,LG-330,Recessed knee bearing cover,LG-110-L,knee_armour_shell,13932
+LG-330__002,LG-330,Recessed knee bearing cover,LG-110-L,knee_armour_shell,13932
+LG-H24090-A__009,LG-H24090-A,M24×90 captive screw,LG-320-L,knee_armour_shell,432
+LG-H24090-A__010,LG-H24090-A,M24×90 captive screw,LG-320-L,knee_armour_shell,432
+LG-H24090-A__011,LG-H24090-A,M24×90 captive screw,LG-325-L,knee_armour_shell,432
+LG-H24090-A__012,LG-H24090-A,M24×90 captive screw,LG-325-L,knee_armour_shell,432
+LG-H24090-A__013,LG-H24090-A,M24×90 captive screw,LG-300,knee_armour_shell,432
+LG-H24090-A__014,LG-H24090-A,M24×90 captive screw,LG-300,knee_armour_shell,432
+LG-H24090-A__015,LG-H24090-A,M24×90 captive screw,LG-300,knee_armour_shell,432
+LG-H24090-A__016,LG-H24090-A,M24×90 captive screw,LG-300,knee_armour_shell,432
+LG-H24090__017,LG-H24090,M24×90 hex screw,LG-310,knee_armour_brackets,240
+LG-H24090__018,LG-H24090,M24×90 hex screw,LG-310,knee_armour_brackets,240
+LG-H24090__019,LG-H24090,M24×90 hex screw,LG-310,knee_armour_brackets,240
+LG-H24090__020,LG-H24090,M24×90 hex screw,LG-310,knee_armour_brackets,240
+LG-H24100__001,LG-H24100,M24x100 knee fork bolt,LG-110-L,knee_joint,240
+LG-H24100__002,LG-H24100,M24x100 knee fork bolt,LG-110-L,knee_joint,240
+LG-H24100__003,LG-H24100,M24x100 knee fork bolt,LG-110-L,knee_joint,240
+LG-H24100__004,LG-H24100,M24x100 knee fork bolt,LG-110-L,knee_joint,240
+W-12__001,W-12,M12 washer,LG-150,knee_joint,160
+W-12__002,W-12,M12 washer,LG-150,knee_joint,160
+W-24__025,W-24,M24 washer,LG-110-L,knee_joint,160
+W-24__026,W-24,M24 washer,LG-110-L,knee_joint,160
+W-24__027,W-24,M24 washer,LG-110-L,knee_joint,160
+W-24__028,W-24,M24 washer,LG-110-L,knee_joint,160
+W-24__029,W-24,M24 washer,LG-320-L,knee_armour_shell,160
+W-24__030,W-24,M24 washer,LG-320-L,knee_armour_shell,160
+W-24__031,W-24,M24 washer,LG-325-L,knee_armour_shell,160
+W-24__032,W-24,M24 washer,LG-325-L,knee_armour_shell,160
+W-24__033,W-24,M24 washer,LG-300,knee_armour_shell,160
+W-24__034,W-24,M24 washer,LG-300,knee_armour_shell,160
+W-24__035,W-24,M24 washer,LG-300,knee_armour_shell,160
+W-24__036,W-24,M24 washer,LG-300,knee_armour_shell,160
+W-24__037,W-24,M24 washer,LG-310,knee_armour_brackets,160
+W-24__038,W-24,M24 washer,LG-310,knee_armour_brackets,160
+W-24__039,W-24,M24 washer,LG-310,knee_armour_brackets,160
+W-24__040,W-24,M24 washer,LG-310,knee_armour_brackets,160

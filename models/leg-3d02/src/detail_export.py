@@ -3,6 +3,7 @@
 import csv
 import json
 import struct
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -10,8 +11,9 @@ import bpy
 
 root = Path(__file__).resolve().parents[1]
 out = root / "output"
-target = out / "leg-3d02-thigh-armour.glb"
-selected = bpy.data.collections["thigh_armour"].objects
+knee = "--knee" in sys.argv
+target = out / ("leg-3d02-knee.glb" if knee else "leg-3d02-thigh-armour.glb")
+selected = bpy.data.collections["knee" if knee else "thigh_armour"].objects
 bpy.ops.object.select_all(action="DESELECT")
 graph = bpy.context.evaluated_depsgraph_get()
 expected = {}
@@ -21,7 +23,9 @@ for obj in selected:
     assert mesh.uv_layers[0].name == "Detail"
     assert mesh.color_attributes.active_color.name == "COLOR_0"
     assert obj["instance_id"] == obj.name
-    assert obj.get("trace_mesh") or obj["provisional"]
+    assert isinstance(obj["provisional"], bool)
+    if not knee:
+        assert obj.get("trace_mesh") or obj["provisional"]
     assert obj.matrix_world.is_identity
     expected[obj.name] = len(mesh.loop_triangles)
 
@@ -66,8 +70,9 @@ for node in sorted(doc["nodes"], key=lambda n: n["name"]):
     extras = node["extras"]
     for k in ("instance_id", "part_id", "part_name", "finish", "armor", "merge_group"):
         assert extras[k] == selected[name][k]
-    if not selected[name].get("trace_mesh"):
-        assert extras["provisional"] is True
+    assert extras["provisional"] == selected[name]["provisional"]
+    if knee:
+        assert extras["rigid_body"] == selected[name]["rigid_body"]
     tris = 0
     for p in doc["meshes"][node["mesh"]]["primitives"]:
         assert p.get("mode", 4) == 4
@@ -78,7 +83,7 @@ for node in sorted(doc["nodes"], key=lambda n: n["name"]):
             for k in ("POSITION", "NORMAL", "TEXCOORD_0", "COLOR_0")
         }
         assert len({a["count"] for a in attrs.values()}) == 1
-        assert attrs["POSITION"]["min"][1] > 5.7
+        assert attrs["POSITION"]["min"][1] > (4.4 if knee else 5.7)
         mask = attrs["COLOR_0"]
         assert mask["type"] == "VEC4"
         fmt, full = {5123: ("<4H", 65535), 5121: ("<4B", 255), 5126: ("<4f", 1)}[
@@ -104,7 +109,9 @@ for node in sorted(doc["nodes"], key=lambda n: n["name"]):
         ]
     )
 
-with (out / "detail/triangles.csv").open("w", newline="") as file:
+with (out / ("knee" if knee else "detail") / "triangles.csv").open(
+    "w", newline=""
+) as file:
     writer = csv.writer(file, lineterminator="\n")
     writer.writerow(
         ["instance_id", "part_id", "part_name", "owner", "merge_group", "triangles"]
