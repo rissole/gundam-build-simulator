@@ -18,11 +18,19 @@ Checks (any failure exits 1; warnings never fail):
     TEXCOORD_0, and finite POSITION min/max.
   - a non-empty merge_group never spans two motion_group or render_frame values.
   - with --parts: instance counts per part_id equal the summed CSV qty (rows kept
-    by --where, divided by --per), and part_name/finish match one of that part's CSV rows.
+    by --where, divided by --per), and part_name/finish match one of that part's CSV rows
+    (a per-use row "M24 x 60 bolt - Ankle pin caps" also accepts part_name "Ankle pin caps";
+    a GLB family id "FA-100" that is not itself a CSV id sums its variant rows FA-100-A/-B).
+    A part_id absent from the whole CSV whose instances are all provisional is a warning.
+  - --subset (partial delivery): only part_ids present in the GLB are checked, and
+    their counts must be <= the CSV qty instead of equal.
+  - --hardware-totals: hardware rows (category hardware/bolt/washer) ignore --where and
+    count against the whole-CSV total, for CSVs whose hardware rows are assembly totals.
+    Use with --subset.
 Reports triangles per merge_group and total (--nodes for per-instance lines,
 --csv to write instance,part_id,owner,merge_group,triangles).
 """
-import argparse, csv, json, math, struct, sys
+import argparse, csv, json, math, re, struct, sys
 from collections import Counter, defaultdict
 
 KIT = {"K." + n for n in "Ivory Frame Ochre Red Chrome Steel Bronze Rubber Gap Grey".split()}
@@ -30,6 +38,7 @@ REQUIRED = {"instance_id": str, "part_id": str, "part_name": str, "finish": str,
             "merge_group": str, "armor": bool, "provisional": bool}
 OPTIONAL = {"motion_group": str, "render_frame": str, "owner": str}
 QTY_COLUMNS = ("qty", "qty_per_leg", "count", "quantity")
+HARDWARE_CATEGORIES = {"hardware", "bolt", "washer"}
 
 
 def load(path):
@@ -55,7 +64,8 @@ def read_vec3(doc, blob, bin_at, index):
     return [struct.unpack_from("<3f", blob, start + i * stride) for i in range(a["count"])]
 
 
-def audit(path, require=(), parts_csv=None, where=(), qty_col=None, per=1):
+def audit(path, require=(), parts_csv=None, where=(), qty_col=None, per=1,
+          subset=False, hardware_totals=False):
     """Return (failures, warnings, rows, summary). rows: per-instance dicts."""
     fail, warn = [], []
     doc, blob, bin_at = load(path)
@@ -143,6 +153,7 @@ def audit(path, require=(), parts_csv=None, where=(), qty_col=None, per=1):
         rows.append(dict(instance=name, part_id=ex.get("part_id", ""), owner=ex.get("owner", ""),
                          merge_group=ex.get("merge_group", ""), triangles=tris,
                          part_name=ex.get("part_name"), finish=ex.get("finish"),
+                         provisional=ex.get("provisional"),
                          mesh=node.get("mesh"), bodies=bodies))
     for i, n in enumerate(nodes):
         if i not in roots and i not in parent:
@@ -171,7 +182,9 @@ def audit(path, require=(), parts_csv=None, where=(), qty_col=None, per=1):
         warn.append(f"part_ids with more than one mesh: {multi}")
 
     if parts_csv:
-        fail += compare_parts(rows, parts_csv, where, qty_col, per)
+        pfail, pwarn = compare_parts(rows, parts_csv, where, qty_col, per, subset, hardware_totals)
+        fail += pfail
+        warn += pwarn
 
     groups = Counter()
     for r in rows:
@@ -202,39 +215,67 @@ def _match(row, clause):
     return True
 
 
-def compare_parts(rows, parts_csv, where, qty_col, per=1):
+def _hardware(row):
+    return (row.get("category") or "").strip().lower() in HARDWARE_CATEGORIES
+
+
+def compare_parts(rows, parts_csv, where, qty_col, per=1, subset=False, hardware_totals=False):
+    """Return (failures, warnings) for counts, names and finishes against the part CSV."""
     clauses = [_clause(w) for w in where]
     with open(parts_csv, newline="") as f:
-        table = [r for r in csv.DictReader(f) if not clauses or any(_match(r, c) for c in clauses)]
+        everything = list(csv.DictReader(f))
+    table = [r for r in everything if not clauses or any(_match(r, c) for c in clauses)
+             or (hardware_totals and _hardware(r))]
     if not table:
-        return [f"--parts: no CSV rows match {list(where)}"]
+        return [f"--parts: no CSV rows match {list(where)}"], []
     col = qty_col or next((c for c in QTY_COLUMNS if c in table[0]), None)
     if not col:
-        return [f"--parts: no qty column (tried {QTY_COLUMNS}); pass --qty-col"]
+        return [f"--parts: no qty column (tried {QTY_COLUMNS}); pass --qty-col"], []
     want = Counter()
     names, finishes = defaultdict(set), defaultdict(set)
     for r in table:
         want[r["part_id"]] += int(r[col] or 0)
         names[r["part_id"]].add(r.get("name"))
         finishes[r["part_id"]].add(r.get("finish"))
-    if per != 1:
-        bad = sorted(p for p, n in want.items() if n % per)
-        if bad:
-            return [f"--per {per}: CSV qty not divisible for {bad}"]
-        want = Counter({p: n // per for p, n in want.items()})
     have = Counter(r["part_id"] for r in rows)
-    out = [f"part {pid}: {have[pid]} in GLB, CSV {col} {want[pid]}"
-           for pid in sorted(set(want) | set(have)) if want[pid] != have[pid]]
-    # A part id may appear on several CSV rows (one per use); any row's name counts.
+    known = {r["part_id"] for r in everything}
+    # Family ids: a GLB part_id "FA-100" that isn't a CSV id stands for its variant
+    # rows "FA-100-A", "FA-100-B" (the foot's convention); their counts are summed.
+    for pid in sorted(set(have) - known):
+        family = [q for q in list(want) if re.fullmatch(re.escape(pid) + r"-[A-Z]{1,2}", q)]
+        for q in family:
+            want[pid] += want.pop(q)
+            names[pid] |= names.pop(q)
+            finishes[pid] |= finishes.pop(q)
+        if any(re.fullmatch(re.escape(pid) + r"-[A-Z]{1,2}", q) for q in known):
+            known.add(pid)
+    if per != 1:
+        bad = sorted(p for p, n in want.items() if n % per and (p in have or not subset))
+        if bad:
+            return [f"--per {per}: CSV qty not divisible for {bad}"], []
+        want = Counter({p: n // per for p, n in want.items()})
+    out, warn = [], []
+    for pid in sorted(set(want) | set(have)):
+        if pid not in want and pid not in known and all(
+                r["provisional"] is True for r in rows if r["part_id"] == pid):
+            warn.append(f"part {pid}: {have[pid]} provisional in GLB, not in CSV")
+        elif subset and pid not in have:
+            continue
+        elif (have[pid] > want[pid]) if subset else (have[pid] != want[pid]):
+            out.append(f"part {pid}: {have[pid]} in GLB, CSV {col} {want[pid]}"
+                       + (" (--subset allows up to the CSV qty)" if subset else ""))
+    # A part id may appear on several CSV rows (one per use); any row's name counts,
+    # and a per-use row "<hardware> - <use>" also accepts the bare use as part_name.
     for r in rows:
         pid = r["part_id"]
         if pid not in want:
             continue
-        if None not in names[pid] and r["part_name"] not in names[pid]:
+        uses = {n.rsplit(" - ", 1)[1] for n in names[pid] if n and " - " in n}
+        if None not in names[pid] and r["part_name"] not in names[pid] | uses:
             out.append(f"{r['instance']}: part_name {r['part_name']!r} not in CSV names for {pid}")
         if None not in finishes[pid] and r["finish"] not in finishes[pid]:
             out.append(f"{r['instance']}: finish {r['finish']!r} != CSV {sorted(finishes[pid])}")
-    return out
+    return out, warn
 
 
 def main(argv=None):
@@ -249,13 +290,18 @@ def main(argv=None):
     ap.add_argument("--qty-col", help="CSV quantity column (default: qty/qty_per_leg/count)")
     ap.add_argument("--per", type=int, default=1, metavar="N",
                     help="the GLB holds 1/N of the CSV qty (e.g. one of six cylinders)")
+    ap.add_argument("--subset", action="store_true",
+                    help="partial delivery: check only part_ids in the GLB, counts <= CSV qty")
+    ap.add_argument("--hardware-totals", action="store_true",
+                    help="hardware rows ignore --where (whole-assembly totals); use with --subset")
     ap.add_argument("--max-tris", type=int, help="fail if total triangles exceed this")
     ap.add_argument("--nodes", action="store_true", help="print one line per instance")
     ap.add_argument("--csv", metavar="PATH", help="write per-instance triangle CSV")
     ap.add_argument("--max-lines", type=int, default=25, help="cap on printed failures")
     a = ap.parse_args(argv)
     try:
-        fail, warn, rows, s = audit(a.glb, a.require, a.parts, a.where, a.qty_col, a.per)
+        fail, warn, rows, s = audit(a.glb, a.require, a.parts, a.where, a.qty_col, a.per,
+                                    a.subset, a.hardware_totals)
     except (OSError, ValueError, KeyError) as e:
         print(f"FAIL {a.glb}: {e}")
         return 1

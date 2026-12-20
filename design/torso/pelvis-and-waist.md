@@ -144,8 +144,8 @@ The hip is no longer delivered as one prepared block. The player builds it on
 the heavy module rig, then cranes it to the gantry as before. Order, with
 supports and access:
 
-1. **Frame.** Crossbeam PV-100 into the rig's source clamps (it carries the gantry
-   bearing patches). Pedestal PV-101 on top: 8 bolts. Both braces PV-102-L/-R: 2
+1. **Frame.** Crossbeam PV-100 into the rig's source clamps (its horns carry the
+   gantry bearing patches; the rig uses the pads under the beam centre). Pedestal PV-101 on top: 8 bolts. Both braces PV-102-L/-R: 2
    bolts each end. Four lifting-eye outriggers PV-104: 4 bolts each.
 2. **Sockets.** Housings PV-110-L/-R onto the crossbeam saddles: 2 × M36×160 each
    from above (keep the Ø.16 tool access). Liners PV-111: 8 screws each. Parking
@@ -306,11 +306,22 @@ fitted cockpit remain a distinct later crane load.
 
 ### Bridge, socket housings and gantry contacts
 
-Retain a rear crossbeam centred `(0,−.65,9.70)`, 2.70 wide × .30 deep × .26 high,
-developing the leg journey's rear bridge rather than putting a solid beam through
-the balls. A central box pedestal occupies X±.24, Y−.50..+.25,
-Z9.75..10.35; two separate diagonal braces run from `(±.95,−.65,9.80)`
-to `(±.42,+.25,10.35)`, within .18-wide/.18-deep swept member envelopes.
+Retain a rear crossbeam PV-100 centred `(0,−.65,9.70)`, .30 deep × .26 high
+(Y−.80..−.50, Z9.57..9.83), developing the leg journey's rear bridge rather than
+putting a solid beam through the balls. It is **3.60 long (X±1.80)**: past the
+socket pockets (edges X±1.33) it carries two **gantry horns**, X±1.35..±1.80,
+Y−.47..−.80, same Z (revised 2026-12-20 by the
+[leg holder and gantry grip](../game/leg-holder-and-gantry-grip.md#bearing-horns-on-pv-100-m4-revised),
+Revision 3). Each horn's front stops at Y−.47, .02 outside the socket cap (Y±.45)
+and .10 outside the R.53 bowl sphere. The horn's rear end face shows in the rear
+window (X 1.62–1.80). A central box pedestal occupies X±.24, Y−.50..+.25,
+Z9.75..10.35; two separate diagonal braces run from `(±.52,−.65,9.80)`
+to `(±.42,+.25,10.35)`, within .18-wide/.18-deep swept member envelopes. Each
+foot envelope (|X| .43–.61) stays inboard of the heavy module rig's clamp zone
+(below) and well clear of the socket pockets (X±.87..±1.33) and the inner housing
+bolts' Ø.16 tool tubes (axes X±.95). Corrected 2026-12-20: the earlier `±.95`
+foot sat in the pocket on the inner bolt axis, and `±.85` would have landed on the
+rig's top jaw contacts.
 The rotary baseplate sits at Z10.35..10.41, X±.73/Y±.73. Brace/frame joints
 are made at the workstation before the bearing covers them. They remain a frame
 subassembly; their detailed weld/bolt fabrication is outside this interface pass.
@@ -328,25 +339,35 @@ blocks/four M24×90 representations are historical simplified construction, not 
 validated hardware schedule for the finished hip assembly. This new housing attachment
 does **not** alter the leg journey's four M24×140 ring bolts per hip.
 
-Two gantry bearing patches on the rear crossbeam underside are centred
-`(±.65,−.65,9.57)`, each .24 X × .26 Y. Their world centres are
-`(12.35/13.65,10.97,26.65)`. Use four workshop hold-down jaws on the matching
-top/rear crossbeam patches, X±.65/Y−.55 and −.75, with clamp contact at
-Z9.83. Bottom seats carry weight; clamps prevent lift, slide and overturning.
-The jaw posts stay at world X11.60/14.40, Y10.80, Z26.55/26.75. The grips are
-not centred on those posts: a centred grip sits inside the post, and the two
-grips on one side then hide each other from the rear deck. On each side the
-forward grip is an outboard bar and the rear grip reaches back toward the hip
-deck, both below the bridge and clear of the hip socket. The jaw rods and
-upper links still move; the grips and posts stay fixed. Operate from rear
-hip-deck stances X11.6/14.4, Z27.75, beside rather than beneath the bearing
-beams. The heavy module rig supports the same bridge pads with hip
-datum(3.25,1.20,13). See the [fixture plan](../game/final-assembly-plan.md#gantry-support-and-rear-service-reservation).
+**Gantry contacts (Revision 3).** Two gantry bearing patches on the horn
+undersides: X±1.66..±1.80, Y−.47..−.80, Z9.57 (.14 × .33 = .046 m² each), world
+centres `(11.27/14.73,10.97,26.64)`. Each takes a bearing nose with a Ø.06
+locating dowel. Four pin-locked hooks on tension posts close on hold-down faces on
+the horn tops (Z9.83) at X±1.70..±1.80, Y−.62 and −.80; posts at robot
+(±1.94,−.62) and (±2.06,−.80). Bottom seats carry weight; the hooks prevent
+lift, slide and overturning, and are a rated primary path. Operate the handles
+(levers under each arm at Y−1.55/−1.75, X±1.90) from the closed 8.4 m rear leaves
+at world (11.1/14.9, 8.4, 28.0). Delivery: the crane carries the hip rearward at
+datum world Y11.9, 1.30 above its seat, jaws open, then descends vertically; only
+the horns come down over the noses. Full member bounds, stances and the crane
+approach are in the
+[leg holder and gantry grip](../game/leg-holder-and-gantry-grip.md#arms-bearing-heads-jaws-and-handles).
 
-The jaws contact plain bridge material, not liners, guards, cylinder brackets or
-waist bearings. Keep the jaw/arm envelope below Z9.90 and in the rear band
-Y≤−.45. Existing leg-journey support arms need new bearing height/details; their present
-shape is not proof of contact with this bridge.
+**Contact rule:** gantry contacts only at |X| 1.66–2.10, Y≤−.47, Z9.25–10.05;
+inboard of |X| 1.66 only the heavy module rig, with hip datum (3.25,1.20,13). Its
+**clamp zone** is |X| .53–.81, Y−.83..−.45, Z9.47–9.93: bottom pads under the
+crossbeam at `(±.65,−.65,9.57)`, .24 X × .26 Y, and four top jaw contacts at
+X±.72, Y−.55 and −.75 (.18 X × .16 Y, Z9.83). Only plain PV-100 material lies
+inside either zone. The housing
+crown under the socket cap (X 1.35–1.81, Y−.45..−.50, Z9.41–9.83) holds only horn
+material.
+
+**Pitch couple.** With the centre of gravity of hip, legs and later torso at
+Y_cg 0, the aft hooks (Y−.80, lever .33 from the patch front edge) carry 1.42 W in
+tension (.71 W each, rated 1.0 W each) and the front edge bears 2.42 W; .2 W at
+Y_cg −.2; none for Y_cg ≤ −.47. **The gantry is the crossbeam's design case:**
+the centre moment ≈ (W_upper/2)·1.80 + W_leg·.70 on the gantry, against
+(W_upper/2)·1.10 standing on the legs in service.
 
 Four structural lifting eyes are centred `(±1.15,±.70,9.95)`, each with a clear
 Ø.10 rigging hole and a .16-radius attachment working volume. They sit on short
@@ -604,7 +625,9 @@ The rotary bearing is centred `(0,0,10.50)`, axis Z, OD1.40/ID.85,
 height .18 at Z10.41..10.59. Its stationary base sits on the pedestal; its upper
 ring carries the lean yoke. Working yaw travel is **±25°** with replaceable
 mechanical stop blocks. A compact electric geared pinion occupies
-X+.73..+1.05, Y±.16, Z10.35..10.68 and drives the ring gear. A brake holds
+X+.73..+1.02, Y±.16, Z10.35..10.68 and drives the ring gear; its outer end stays
+.02 inside the fixed side panel PV-542-R (0.06 shell, inner face X+1.04).
+Corrected 2026-12-20: the earlier X+1.05 overlapped that wall by 10 mm. A brake holds
 ordinary unpowered movement; a captive front neutral lock pin gives positive
 assembly restraint at yaw0. Its target is `(0,+.70,10.57)`, vertical pin axis.
 
@@ -728,7 +751,7 @@ four lifting eyes and the existing socket/clevis context. These are simplified
 prepared internals, not the completed detailed mechanism model. The heavy module rig
 has braked height travel and four source clamps. The four-end crane takes weight
 while those clamps open, follows the authored gantry route, then seats on the
-two existing bearing patches. Four locally operated gantry jaws and both captive
+two horn bearing patches (Revision 3). Four locally operated gantry jaws and both captive
 waist neutral pins are required before crane release or leg docking.
 
 Actual-solid integration raised the horizontal lifting-eye support bars to

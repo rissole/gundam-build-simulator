@@ -3,7 +3,7 @@
   /opt/homebrew/bin/blender --background SCENE.blend --python models/tools/blender_export.py -- \
       --collection knee --out models/<run>/output/<name>.glb [--csv triangles.csv]
       [--split PART_ID ...] [--piece-motion PIECE=GROUP ...] [--require KEY ...]
-      [--parts CSV --where CLAUSE ... --per N] [--max-tris N]
+      [--parts CSV --where CLAUSE ... --per N [--subset] [--hardware-totals]] [--max-tris N]
 
 Never saves the .blend: modifiers are baked and kit material trees simplified on
 this session's copy only. Before export, every exported object must be a mesh
@@ -45,6 +45,8 @@ ap.add_argument("--parts")
 ap.add_argument("--where", action="append", default=[])
 ap.add_argument("--qty-col")
 ap.add_argument("--per", type=int, default=1)
+ap.add_argument("--subset", action="store_true")
+ap.add_argument("--hardware-totals", action="store_true")
 ap.add_argument("--max-tris", type=int)
 a = ap.parse_args(argv)
 target = Path(a.out).resolve()
@@ -232,7 +234,8 @@ for name in inventory:
     if tris != expected[name]:
         fail.append(f"{name}: {tris} exported triangles, scene has {expected[name]}")
 
-afail, warn, rows, s = glb_audit.audit(target, a.require, a.parts, a.where, a.qty_col, a.per)
+afail, warn, rows, s = glb_audit.audit(target, a.require, a.parts, a.where, a.qty_col, a.per,
+                                       a.subset, a.hardware_totals)
 fail += afail
 if a.max_tris and s["triangles"] > a.max_tris:
     fail.append(f"total triangles {s['triangles']} > --max-tris {a.max_tris}")

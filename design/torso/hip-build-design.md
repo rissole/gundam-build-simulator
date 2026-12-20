@@ -51,7 +51,7 @@ lists the gates that keep every new trip deadlock-free under fix 1.
 | M2 keepers | Captive. PV-K60 and PV-K40 are folded into their pins in the components CSV (614 → 598 objects). Each keeper snaps on when its pin seats. |
 | M3 keel | The keel is a prepared child, `hip_keel`, built on the slide. Running the slide in installs it. |
 | M4 gallery | New rows for slide out and bridge lower. Outriggers, yaw lock and front plate move to the gallery or bridge. Floor work clusters before the bridge lowers. |
-| M5 jaws | The gantry jaws and rig source clamps stay inside Y −.82..−.45. The equipment adapts; the skirts stay as drawn. |
+| M5 jaws | Superseded by the [leg holder and gantry grip](../game/leg-holder-and-gantry-grip.md#part-2-the-gantry-grip-at-the-rear-outer-corners-p2) (Revision 3): gantry contacts only at \|X\| 1.66–2.10, Y ≤ −.47, Z 9.25–10.05, on the PV-100 horns; inboard of \|X\| 1.66 only the heavy module rig's pads. The skirts stay as drawn. |
 | M6 index lock | The lock goes in on the jig, and the cartridge travels locked. The release gate checks the locks. |
 | M7 runners | The dock runner mounts prepared cartridges. The jig runner places builds on jig supports. The delivery check no longer needs the cylinders. |
 | M8 cassette | Stood in the bore and coupled to an integral riser bulkhead before the yoke lands. Its upper tails couple after the cradle. |
@@ -179,9 +179,14 @@ two stands because the housings are a handed pair.
 
 **Root and clamps.** The crossbeam is the pelvis root, staged in the pelvis
 inserts. The source clamps stay crane-load controlled, as today. **Clamp
-envelope:** the rig's source clamps and the gantry jaws stay inside robot
-Y −.82..−.45 and below Z 9.90, never behind the crossbeam's rear face (Y −.80) in
-the skirts' plane (Y −.90). The equipment adapts to the approved look.
+envelope** (rule from the [leg holder and gantry grip](../game/leg-holder-and-gantry-grip.md),
+Revision 3): gantry contacts only at |X| 1.66–2.10, Y ≤ −.47, Z 9.25–10.05, on
+the PV-100 horns (patches X ±1.66..±1.80, Y −.47..−.80, Z 9.57; jaw faces on the
+horn tops, Z 9.83, at Y −.62 and −.80). Inboard of |X| 1.66 only the heavy module
+rig: its clamp zone is |X| .53–.81, Y −.83..−.45, Z 9.47–9.93 (pads under the
+crossbeam at (±.65, −.65, 9.57); top jaw contacts at X ±.72, Y −.55 and −.75). Nothing sits behind the crossbeam's
+rear face (Y −.80) in the skirts' plane (Y −.90). The equipment adapts to the
+approved look.
 
 **Keel slide (new, one control).** A drawer on the pelvis insert at keel-bottom
 height. Pulled out, it supports the `hip_keel` build: PV-105 on the carriage,
@@ -274,9 +279,10 @@ until the hip is on the gantry.
 - **Guard hinge pins:** the 11.20 front deck.
 - **Guards and LG-200:** both share the 0.5 m slot between the hip front (Y +.90)
   and the 8.40 deck edge (Y +1.40), so LG-200 goes first.
-- **Skirts over the jaw handles:** the rear side skirts sit between the jaw
-  handles (X ±1.40, Y −.55/−.75) and the rear deck. The jaws close at delivery,
-  and any hip undo removes the skirts first.
+- **Rear window:** the jaws grip the horn ends at the housings' rear outer
+  corners, in an open window at |X| > 1.62 that the rear side skirts leave clear
+  (the horn end shows in gunmetal). The jaws close at delivery; a cylinder undo
+  removes the rear side skirt first because it covers the rear cylinder.
 
 ## State gates
 
@@ -540,8 +546,10 @@ Add these to the spatial study before building.
 
 1. Gallery and bridge against the chest, core, backpack and head templates, their
    crane trips, and the ride platform's landings on the bearing, yoke and cradle.
-2. Gantry jaws and rig source clamps reshaped inside Y −.82..−.45. They must still
-   open under crane load with PV-520 fitted.
+2. Horn and jaw zone (|X| 1.62–2.10, Y −.47..−.90, Z 9.25–10.05) against PV-520
+   and PV-521, including the slide and descent; only horn material there. The rig
+   source clamps stay inside Y −.82..−.45 and must still open under crane load
+   with PV-520 fitted.
 3. Rigging passes about 0.07 m outside the waist band (|X| 1.17–1.20 against
    1.10). If short, move the spreader corners to X ±1.45.
 4. Delivery envelope Y −1.00..+1.02: re-sweep the ride and the upper gantry entry.
@@ -549,10 +557,14 @@ Add these to the spatial study before building.
    about 0.44 m at neutral).
 6. Outrigger bars against the outer housing bolt's Ø.16 tool tube (X 1.25, Y −.60).
 7. Waist-deck side patches against the outer plate (|X| 1.84–2.20, world
-   10.40–11.75) and its 65° swing.
+   10.40–11.75) and its 65° swing. The 11.2 m fingers stay retracted for the
+   descent, with their tips at Y ≥ −.45.
 8. Guard pins' outboard withdrawal (about 1.1 m along X at world 11.75).
 9. Guard and LG-200 drops through the same 0.5 m front slot.
 10. PV-540's window lets the yaw lock pin travel, not just its handle.
+11. Housing crown under the socket cap: X 1.35–1.81, Y −.45..−.50, Z 9.41–9.83
+    holds only horn material; the horn stops at Y −.47 and the cap's rear-outer
+    screw stays in the housing crown.
 
 ## Design findings for the spec and model
 
@@ -794,7 +806,8 @@ Rendered review only if the user asks.
 - gallery with front bridge (spatial checks first; fallback the mobile platform);
 - socket stands;
 - captive keepers;
-- jaws and clamps adapt rather than notching the skirts;
+- jaws grip the PV-100 horns in the rear window; the rig clamps adapt rather than
+  notching the skirts;
 - front plate on standoffs;
 - open-hook guard brackets;
 - staged crossbeam root;

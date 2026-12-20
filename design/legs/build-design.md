@@ -132,7 +132,7 @@ E01 and E04 need the stand released (B14).
 
 The leg lies along the table with the holder's spine behind it, so at roll 0 it
 lies on its back, front up. The holder grips the fork pads (Z6.10) and shin pads
-(Z2.80) through pad windows in the armour (Q6). The leg rig's foot support takes
+(Z2.80) through outer pad windows in the armour (Q6). The leg rig's foot support takes
 the foot once the shin is bolted. Rolling needs the turnover raised; lowering
 needs roll 0.
 
@@ -318,13 +318,11 @@ plus stores walks.
   either. Requirement: no holder part may lie between the leg's inner face and the
   robot centreline. At the thigh that means nothing beyond leg-local X+1.00 m, at
   every tilt and rise position.
-  Options, in order of preference:
-  1. Grip from outboard plus the rear spine only.
-  2. Inboard fingers that enter the pad windows from inside the armour cavity.
-  3. Inboard contacts that retract once the ring is bolted (HL-03), if the outer
-     contacts and spine hold the leg.
-
-  Settle this before the knee and calf model runs cut the pad windows.
+  **Resolved 2026-12-20: option 1**, grip from outboard plus the rear spine only
+  ([leg holder](../game/leg-holder-and-gantry-grip.md), Revision 3). Pad windows
+  are cut on the outer side only (open question 6). The rejected options were
+  inboard fingers through windows from inside the armour cavity, and inboard
+  contacts that retract once the ring is bolted (HL-03).
 - **R2 — Nozzle height against the spine and floor.**
   - The leg axis lies at world 0.5 + 1.35 = 1.85 m. From E01 onwards, the nozzle
     limit (Y−1.64) sits 0.21 m above the hangar floor at roll 0.
@@ -392,11 +390,16 @@ plus stores walks.
 5. **Front outriggers at the rig.** The spar run checks the front pin tubes
    against LG-260-A/-B, **LG-250 and the spar fittings**. Fallback: H06–H07 move
    to the gantry with LG-200.
-6. **Pad windows.** Cut real windows at the existing faces (X±0.80, Z5.98–6.22
-   fork; Z2.69–2.91 shin) in LG-210-L / 215-L and LG-410-L / 415-L. The cheek
-   bottom is at Z6.062, so a lower-edge notch suffices. **Also check the knee
-   guards LG-320-L / 325-L:** their rims reach X±0.813 in the knee run. Window
-   them, or confirm they clear below Z5.98. R1 decides the inboard contact first.
+6. **Pad windows: outer side only** (settled by holder Revision 3, R1 option 1;
+   [leg holder](../game/leg-holder-and-gantry-grip.md#what-grips-the-leg)). Cut
+   real windows at the outer faces (X−0.80, Z5.98–6.22 fork; Z2.69–2.91 shin) in
+   LG-210-L and LG-410-L only, framed like the dark recess slots on the LG-01
+   plates, open, no flap. The cheek bottom is at Z6.062, so a lower-edge notch
+   suffices. Each outer pad is a pickup lug: the existing face plus a Ø0.10
+   transverse bore for the holder's shot pin. **Also check the outer knee guard
+   LG-320-L:** its rim reaches X−0.813 in the knee run; window it or confirm it
+   clears below Z5.98. The inner plates LG-215-L, LG-415-L and LG-325-L stay
+   uncut.
 7. **LG-200 handedness.** Test the mirror before freezing LG-260-A/-B. If LG-200
    splits into -L/-R, the outriggers probably become handed too.
 8. **Knee run alignment.** Its `knee_joint` and `knee_armour_shell` groups cross

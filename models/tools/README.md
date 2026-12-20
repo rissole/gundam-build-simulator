@@ -15,7 +15,8 @@ B=/opt/homebrew/bin/blender
 $B --background SCENE.blend --python models/tools/blender_export.py -- \
    --collection knee --out models/RUN/output/NAME.glb --csv models/RUN/output/NAME/triangles.csv \
    [--parts design/legs/leg-components-detailed.csv --where subassembly=knee-joint,knee-armor]
-python3 models/tools/glb_audit.py OUT.glb [--parts CSV --where 'col=a,b&col2~text' --per N] [--nodes]
+python3 models/tools/glb_audit.py OUT.glb [--parts CSV --where 'col=a,b&col2~text' --per N] \
+   [--subset] [--hardware-totals] [--nodes]
 $B --background SCENE.blend --python models/tools/fit_check.py -- \
    --parts knee --context thigh_armour context --sequence LG-300 LG-330 ... \
    [--order bench_step] [--kit] [--release-mm 59] [--allow-contact LG-155 LG-100-L] \
@@ -34,6 +35,25 @@ bool; `motion_group render_frame owner` str when present; `--require KEY` adds),
 kit materials, triangles with `COLOR_0` and `TEXCOORD_0`, no `merge_group`
 across `motion_group`/`render_frame`, and optional counts, names and finishes
 against a part CSV. Shared meshes per part id are a warning.
+
+**Partial deliveries.** A run that builds part of an assembly can still check
+counts. `--subset` checks only the part ids present in the GLB and lets each
+count be at most the CSV quantity (parts the run hasn't built are ignored, and
+so are assembly rows with no object, such as LG-340 and LG-450). Add
+`--hardware-totals` where hardware rows (category `hardware`, `bolt` or
+`washer`) are totals for the whole assembly rather than per use, as in
+`hip-components.csv`: those rows then ignore `--where`, so `--where` can select
+the run's structural parts by subassembly. A part id that isn't in the CSV at
+all and whose instances are all `provisional` is a warning, not a failure. Per-use
+foot rows such as `M24 x 60 bolt - Ankle pin caps` also accept `part_name`
+`Ankle pin caps`. Export takes the same flags. Typical calls:
+
+| Delivery | Flags |
+| --- | --- |
+| Leg run, part of a subassembly | `--parts design/legs/leg-components-detailed.csv --where subassembly=... --subset` |
+| Foot run | `--parts design/legs/foot-and-ankle/foot-components.csv --where subassembly=... --where 'subassembly=foot-hardware&name~<use>,<use>' --subset` |
+| Hip run | `--parts design/torso/hip-components.csv --where subassembly=... --hardware-totals --subset` |
+| Finished assembly | drop `--subset` so every count must match exactly |
 
 **Fit** reads per-object extras: `withdrawal` (unit vector, world), `owner`,
 `category`/`seat` (fasteners), `captive` and `release_mm`. Fasteners come out

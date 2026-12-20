@@ -1,5 +1,5 @@
 part_id,name,subassembly,category,qty,handed,finish,visibility,status,source
-PV-100,Rear crossbeam,frame,structure,1,no,gunmetal,gap,working 2026-12-20,pelvis-and-waist.md#bridge-socket-housings-and-gantry-contacts
+PV-100,Rear crossbeam with gantry horns,frame,structure,1,no,gunmetal,gap,working 2026-12-20 (3.60 long; horns X ±1.35..±1.80 per leg-holder Revision 3),pelvis-and-waist.md#bridge-socket-housings-and-gantry-contacts
 PV-101,Central pedestal,frame,structure,1,no,gunmetal,hidden,working 2026-12-20,pelvis-and-waist.md#bridge-socket-housings-and-gantry-contacts
 PV-102-L,Diagonal brace left,frame,structure,1,yes,gunmetal,hidden,working 2026-12-20,pelvis-and-waist.md#bridge-socket-housings-and-gantry-contacts
 PV-102-R,Diagonal brace right,frame,structure,1,yes,gunmetal,hidden,working 2026-12-20,pelvis-and-waist.md#bridge-socket-housings-and-gantry-contacts
