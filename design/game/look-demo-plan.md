@@ -111,7 +111,8 @@ thigh armour.
   forefoot follow it) → forefoot hinge → services → five shells → carriers and
   pads. This triggers the deferred foot-rig conversion.
 - **Leg, on the leg rig.** Skeleton → knee cylinders → thruster cradle and engines
-  → services → armor → dock. Decide armor before or after docking.
+  → services → armor → dock. Armour goes on at the rig, except LG-200
+  ([leg build design](../legs/build-design.md#armour-before-or-after-docking)).
 - **Hip, on the heavy module rig.** Parts list and build sequence drafted
   2026-12-20 in [hip-components.csv](../torso/hip-components.csv) and the
   [hip spec](../torso/pelvis-and-waist.md#look-demo-revision--2026-12-20); exploded
@@ -136,9 +137,10 @@ the left.
 Equipment clearance done 2026-12-20 ([audit](equipment-clearance-2026-12-20.md),
 routine `equipment_clearance_test`): leg table axis 2.70 m and holder rear
 members behind the calf, FA-02 foot rig, lower gantry leaves, fingers and rear
-leaves, heavy module rig panel and jaws. Three proposals wait on decisions:
-P1 one-sided leg holder or armour after docking, P2 the gantry's hold on the hip
-through its rear skirts, and P3 the holder's base kinematics.
+leaves, heavy module rig panel and jaws. Its proposals P1–P3 (leg holder, the
+gantry's hold on the hip, holder base kinematics) are resolved in design by the
+[leg holder and gantry grip](leg-holder-and-gantry-grip.md) Revision 3, look
+changes approved 2026-12-21; not built.
 
 ## Open questions
 
@@ -158,9 +160,9 @@ through its rear skirts, and P3 the holder's base kinematics.
 - **Rear covers too thin.** The traced LG-220/225 rear covers came out as narrow
   strips; the armour sheet shows broad covers either side of the spar channel.
   Fix in thigh detailing.
-- Armor on the leg before or after docking (rig envelope vs build order). The
-  clearance audit's [P1](equipment-clearance-2026-12-20.md#p1-the-leg-holder-has-no-room-on-the-inner-side)
-  recommends armour on the rig with a one-sided (outer + rear) holder.
+- Armor on the leg before or after docking: **resolved**, on the rig with a
+  one-sided outboard holder ([holder](leg-holder-and-gantry-grip.md) Revision 3,
+  approved 2026-12-21).
 - Which existing workshop rigs survive the new envelopes unchanged: answered in
   the [clearance audit](equipment-clearance-2026-12-20.md) (2026-12-20).
 - Triangle budget for the web build once subassemblies merge; measure in the

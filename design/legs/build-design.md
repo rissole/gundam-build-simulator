@@ -1,6 +1,6 @@
 # Left leg build design (look demo)
 
-2026-12-20 · Design only, under delegated authority · Revised after independent review
+2026-12-20 · Design only, under delegated authority · Revised after independent review · 2026-12-21: rig requirements answered by the approved [leg holder](../game/leg-holder-and-gantry-grip.md) Revision 3
 
 How the left leg, from hip ball to ankle flange, is built on the leg rig for the
 [look demo](../game/look-demo-plan.md) (phase 2).
@@ -56,9 +56,10 @@ CSV must drop its "Shin flange" rows (foot author).
    [below](#armour-before-or-after-docking).
 3. **The turnover sets the rhythm.** The work goes roll 0 (front up) → roll 180
    (rear up, raised) → roll 0, lowered → roll 180, raised → roll 0, lowered. The
-   turnover steps (T01–T04) are guidance pages. Roll state is an access condition,
-   not a prerequisite: no later step lists a T step, and D01 checks "roll 0,
-   lowered" as an interlock.
+   turnover steps (T01–T04) are guidance pages, each a full roll cycle (see
+   [Turnover](#workshop-changes-this-implies-requirements-for-the-rig-resizing)).
+   Roll state is an access condition, not a prerequisite: no later step lists a T
+   step, and D01 checks "roll 0, lowered" as an interlock.
 4. **Bench batches.**
    - Both knee cylinders: 8 pages on the **cylinder jig**, a floor jig like the
      hip's. Its headstock wheel sets the neutral span.
@@ -95,7 +96,7 @@ pages, referenced by step ID.
 
 ```
 left leg
-├─ complete left foot [foot T01–T05: seat at the leg rig's foot station, then withdraw]
+├─ complete left foot [foot T01–T05: seat at the leg rig's foot station on sole pallet #1, then withdraw]
 ├─ shin frame ─ LG-100-L, H-36090 ×4 + W-36 ×4, LG-513 socket, LG-130 bearings
 │  ├─ knee drive, lower ─ LG-346-A/-B brackets, lower LG-P95400 pins + LG-K95 keepers
 │  ├─ calf internal ─ LG-440 cradle, LG-441 rings ×2, LG-442 heat shield, LG-505 feed manifold,
@@ -130,23 +131,24 @@ E01 and E04 need the stand released (B14).
 
 ## Stages, supports and access
 
-The leg lies along the table with the holder's spine behind it, so at roll 0 it
-lies on its back, front up. The holder grips the fork pads (Z6.10) and shin pads
-(Z2.80) through outer pad windows in the armour (Q6). The leg rig's foot support takes
-the foot once the shin is bolted. Rolling needs the turnover raised; lowering
+The leg lies along the table with the holder's outboard strongback low beside it,
+so at roll 0 it lies on its back, front up. The holder grips the outer fork pad
+(Z6.10) and outer shin pad (Z2.80) through outer pad windows in the armour (Q6).
+The tailstock fork takes the sole pallet once the shin is bolted. Rolling needs
+the headstock gripping, the clamps released and the turnover raised; lowering
 needs roll 0.
 
 | Stage (steps) | Roll / height | Support during work | Access | Content |
 | --- | --- | --- | --- | --- |
-| Foot transfer [foot T01–T05] | — | The foot rig's sole support, until leg S02 | Foot rig controls | The foot manual seats the complete foot at the leg rig's foot station (T04). It withdraws (T05) after the shin bolts (S02) and the leg rig's foot support (S03) |
-| Skeleton (S01–S16) | 0, lowered | Seats: shin on the adapter key and shin pads; fork on the boss and fork pads; spar on the flange spigot. Then braces | Both sides of the table; outboard aisle (−X, 1.20 m) for the axle | Shin, shin bolts, foot support, braces, socket, plug, bearings, spacers, fork, axle, cap, spar, flange, stops |
-| Hip end (H01–H08) | 0; H08 at 180 | Holder; the hip end overhangs the table | Head end of the table | Collar, three carriers, service block, U-loop (parked), front outriggers |
-| Cradle (C01–C05) | 180, raised | Gravity on the shin rear pads | Rear, from the rig gallery | Cradle, heat shield, feed manifold, hangers |
+| Foot transfer [foot T01–T05] | — | The foot rig's sole support and pallet #1, until leg S03 | Foot rig controls | The foot manual seats the complete foot at the leg rig's foot station (T04). It withdraws (T05) after the shin bolts (S02) and the tailstock fork (S03), leaving the pallet |
+| Skeleton (S01–S16) | 0, lowered | Seats: shin on the adapter key and outer shin nose; fork on the boss and outer fork nose; spar on the flange spigot. Then braces | Both sides of the table; outboard aisle (−X, 1.20 m) for the axle | Shin, shin bolts, tailstock fork, braces, socket, plug, bearings, spacers, fork, axle, cap, spar, flange, stops |
+| Hip end (H01–H08) | 0; H08 at 180 | Holder at roll 0, the heads at 180; the hip end overhangs the table | Head end of the table | Collar, three carriers, service block, U-loop (parked), front outriggers |
+| Cradle (C01–C05) | 180, raised | Gravity on the shin rear pads | Rear, from the HIGH galleries | Cradle, heat shield, feed manifold, hangers |
 | Knee cylinders (K01–K10) | 180, raised | Gravity in the open-top clevis rests | Brackets from the sides past the cradle crown; outer pins −X, inner +X | Four brackets, two cylinders, four pins and keepers |
-| Services (V01–V13) | 180, raised | Holder | Rear channel and inner side | Manifold, rigid pairs, hoses, harnesses, clamps, guard, crossover |
+| Services (V01–V13) | 180, raised | Headstock and tailstock (holder released) | Rear channel and inner side | Manifold, rigid pairs, hoses, harnesses, clamps, guard, crossover |
 | Engines (E01–E06) | 180, raised | Gravity in the cradle seats | Rear, into the open bay | Two units, rings, feed hoses, igniter plugs |
-| Armour (A00–A33) | 180 → 0 lowered → 180 raised | Tabs in sockets; gravity at roll 0 or 180 | Rear stays at 180; sides and front at 0; rear closures at 180 | Rear stays; braces stowed; sides, knee guards, calf shells, hatches, shin plate, kneecap; then shroud, bridge, rails, thigh rear covers |
-| Dock (D01–D05) + [hip HL-01–HL-18] | 0, lowered | Holder through tilt and rise, until HL-18 | Gantry deck 8.4 m | Travel to the bay. The hip manual takes over (rise, ring, cage, cylinders, pins, U-loop, release gate). Then LG-200 |
+| Armour (A00–A33) | 180 → 0 lowered → 180 raised | Tabs in sockets; gravity at roll 0 or 180. The outer side plates go on with the heads gripping and the clamps released (holder H4) | Rear stays at 180; sides and front at 0; rear closures at 180 | Rear stays; braces stowed; sides, knee guards, calf shells, hatches, shin plate, kneecap; then shroud, bridge, rails, thigh rear covers |
+| Dock (D01–D05) + [hip HL-01–HL-18] | 0, lowered | Holder (clamps engaged) through travel; the bay tower tilts and raises it; until HL-18 | Gantry deck 8.4 m | Heads park, tailstock away, travel to the bay. The hip manual takes over (tower rise, ring, cage, cylinders, pins, U-loop, release gate). Then LG-200 |
 
 Steps with no prerequisite between them can go in any order, for example
 S05–S06 against S07–S16, and the hip-end fittings against the knee.
@@ -182,7 +184,8 @@ Risks:
   LG-230. Positions of LG-250 and LG-230, and the routing in V01–V09, are
   provisional until the spar run moves them (CSV status and step notes say so).
 - **The holder must work beside the first leg** (workshop changes, R1), and the
-  armoured calf hangs low on the table (R2).
+  armoured calf hangs low on the table (R2). Both are answered in design by the
+  holder's Revision 3; neither is built.
 - **LG-200 at the gantry:** the plate spans world 7.3–9.75 m. It is lowered
   through the 0.5 m slot between the hip front (Y+0.90) and the deck edge
   (Y+1.40), past the PV-502 guard brackets. Its lower screws sit about 0.8 m
@@ -208,27 +211,35 @@ Ownership (coordinator rule):
 Left leg:
 
 1. Foot T01–T04: the foot rig raises, travels, turns and seats the complete foot
-   at the leg rig's foot station. Its sole support keeps holding.
-2. S01: the shin lands on the adapter key and the holder's shin pads (a ridden
-   trip). The seat holds.
+   at the leg rig's foot station. Its sole support keeps holding, with sole
+   pallet #1 twist-locked under the six pads
+   ([pallet hand-off](../game/leg-holder-and-gantry-grip.md#sole-pallet-hand-off-h3)).
+2. S01: the shin lands on the adapter key and the holder's outer shin nose (a
+   ridden trip). The seat holds.
 3. S02: four M36 through the shin plate into the adapter.
-4. S03: the leg rig's foot support goes under the foot.
-5. Foot T05: the foot rig withdraws (its prerequisite is leg S02). T01, the first
-   roll, needs foot T05.
+4. S03: the tailstock fork closes on the pallet's side lugs.
+5. Foot T05: the sole support unlocks from the pallet's back and withdraws; the
+   pallet stays on the tailstock. T01, the first roll, needs foot T05.
+6. After D01 (tailstock away, pallet #1 still in the fork), foot T06 RECOVER
+   takes the pallet back to the foot rig.
 
 Foot first matches today's accepted flow, and it gives the shin two supports (key
-and pads) when it lands. The foot design's T03/T04 text says the flange "faces the
+and outer shin nose) when it lands. The foot design's T03/T04 text says the flange "faces the
 shin baseplate". Under this order it should read "the shin's landing position";
 the foot author is asked to align the wording.
 
-**Right leg:** the right foot is a prepared delivery on a crane-carried **sole
-pallet** (foot design Q7). Its pages differ only at the start:
+**Right leg:** the right foot is a prepared delivery on sole **pallet #2** (foot
+design Q7). Its pages differ only at the start:
 
-1. A ridden trip lands the pallet and foot at the leg rig's foot station; the
-   pallet locks there and holds.
-2. S01–S03 are the same: shin, bolts, foot support.
-3. The pallet unlocks and the crane lifts it away. This replaces foot T05.
-4. FA-605-R arrives fitted with its plug parked, so S06 is the same.
+1. The empty holder is home, released. NEXT LEG switches to the right
+   strongback, then GRAB deploys its noses.
+2. The ridden trip lands the pallet and foot on the foot carrier (trip and
+   receiver unchanged). The carrier makes its 90° turn and presents the pallet's
+   side lugs to the tailstock fork, which must be empty (foot T06 done).
+3. S01–S02 are the same: shin, bolts.
+4. S03-R: the fork closes on the lugs and the carrier withdraws. Pallet #2 stays
+   on the tailstock; there is no removal trip.
+5. FA-605-R arrives fitted with its plug parked, so S06 is the same.
 
 All later pages mirror the left leg.
 
@@ -253,6 +264,11 @@ The braces keep the craned stack aligned until it is retained. The flange is rig
 once bolted (S14). The knee is held once both cylinders are pinned with neutral
 locks engaged (K06–K10). A00 stows both brace pairs before the cheeks and knee
 guards cover them. The ankle braces stay as today.
+
+**During every lift and roll** the holder is released and the bare leg hangs
+between the headstock cup on the ball and the tailstock fork on the sole pallet.
+The roll torque passes through the ankle braces and the knee braces (or the
+locked cylinders), so `braced` includes the ankle braces for lift and roll.
 
 **Undo rule:** before a knee eye pin, a cylinder or the flange bolts come out,
 re-engage the knee and flange braces. This matches the hip's rule of reacquiring
@@ -318,11 +334,12 @@ plus stores walks.
   either. Requirement: no holder part may lie between the leg's inner face and the
   robot centreline. At the thigh that means nothing beyond leg-local X+1.00 m, at
   every tilt and rise position.
-  **Resolved 2026-12-20: option 1**, grip from outboard plus the rear spine only
-  ([leg holder](../game/leg-holder-and-gantry-grip.md), Revision 3). Pad windows
-  are cut on the outer side only (open question 6). The rejected options were
-  inboard fingers through windows from inside the armour cavity, and inboard
-  contacts that retract once the ring is bolted (HL-03).
+  **Resolved: option 1** ([leg holder](../game/leg-holder-and-gantry-grip.md),
+  Revision 3, approved 2026-12-21): an outboard strongback grips the outer pads
+  only, with nothing inboard and no rear contacts. Pad windows are cut on the
+  outer side only (open question 6). The rejected options were inboard fingers
+  through windows from inside the armour cavity, and inboard contacts that
+  retract once the ring is bolted (HL-03).
 - **R2 — Nozzle height against the spine and floor.**
   - The leg axis lies at world 0.5 + 1.35 = 1.85 m. From E01 onwards, the nozzle
     limit (Y−1.64) sits 0.21 m above the hangar floor at roll 0.
@@ -342,17 +359,31 @@ plus stores walks.
     the bogie under the calf (this requirement's alternative). The tilt sweep was
     re-checked (`lying_power` 1.4 keeps the ball 0.58 m under the gantry arms);
     `dock_rise` is unchanged.
-- **Holder size.** Contacts reach through pad windows (Q6). The outboard jaws
-  and spine clear the 2.15 m thigh, 2.00 m calf and 2.40 m calf depth. The leg
-  corridor's outer edge (X10.5) leaves 0.25 m past the left thigh's outer face
-  (world 10.75); widen it by about 0.5 m.
-- **Turnover:** grips at the pad windows, never on armour. It clears the armoured
-  leg through 360° at the raised height.
-- **Rig galleries:** along both sides for roll 180, raised (rear face about
-  5.35 m with the settled R2 heights). At roll 0, lowered, the sides are at about
-  2.70 m and the front at about 3.7 m. From the floor at 2.70 m, the fork bolts
-  and washers are seen from only 4–6 of about 140 standing spots (37 of 186 at
-  1.85 m), so the holder redesign needs these galleries or a platform route.
+  - **Holder Revision 3 (approved 2026-12-21, not built) takes that
+    alternative:** the bogie has no masts and nothing under the calf, so the
+    lying axis returns to **2.35 m** (`lying_lift` 1.85; calf 0.60 m above the
+    floor) with the roll axis at **3.6 m** (lift 1.25 m). The turnover rolls
+    the bare leg on the headstock and tailstock while the released holder stays
+    parked in the bogie. At roll 180, raised, the rear faces are at 4.60 m
+    (thigh) and 5.35 m (calf). Until the holder is built the game keeps 2.70 m.
+- **Holder size** (settled by Revision 3). An outboard strongback per hand, low
+  beside the leg: beam 0.75 m from the thigh and 0.90 m from the calf, struts and
+  noses through the outer windows (Q6). Released, it stays ≥ 0.53 m from the
+  leg; parked, ≥ 1.23 m outside the roll sweep. The corridor widens to X9.5–16.5
+  and runs to Z32.4.
+- **Turnover** (settled by Revision 3): it grips at the pad windows and the
+  pallet, never on armour. Before each lift the clamps release (pins out, noses
+  in, struts folded) with the heads gripping: a lined headstock cup on the ball
+  band (Z9.00–9.65) and the tailstock fork on the sole pallet, which drives the
+  roll. Stops at 0 and 180 only. After lowering at roll 0, GRAB re-seats the
+  noses. One cycle: release, lift, roll, galleries HIGH and back, roll, lower,
+  GRAB.
+- **Rig galleries** (settled by Revision 3): one per side on the transfer
+  table, each with its own lever: STOW, LOW (deck 1.50 m, leaves out, roll-0
+  work and during lift and roll) and HIGH (3.20 m, only at roll 180, raised),
+  with a stair at the foot end. Reach from the leaf edge is 1.91 m to the front
+  centreline at roll 0 and 1.91–1.97 m to the rear at roll 180. (From the floor
+  at 2.70 m the fork bolts were seen from only 4–6 of about 140 standing spots.)
 - **Rig jib hoist** for cylinders and plates (10 lifts per leg). It follows the
   seat-holds rule.
 - **Cylinder jig:** a bed of at least 3.0 m for the knee cylinder (about 2.6 m over the eyes at neutral; final span from run 02b), with
@@ -360,9 +391,20 @@ plus stores walks.
   neutral length, 1.323 m (hip) or the knee span set by run 02b.
 - **Thruster stand** with two stations and a hoist reaching an engine-body store.
 - **Brace rule:** `braced` accepts locked knee cylinders. The flange brace is no
-  longer required once the flange is bolted (A00).
+  longer required once the flange is bolted (A00). For lift and roll it also
+  includes the ankle braces ([knee restraint](#knee-restraint)).
+- **Outer side plates:** LG-210-L and LG-410-L go on and come off with the heads
+  gripping and the clamps released, because the deployed struts sit in their
+  1.2 m pull zone (holder H4). GRAB follows.
 - **Milestones:** `dock_ready` (D01's prerequisites) replaces `structural_ready`
-  for travel and rise. `complete` comes after D05.
+  for travel and rise. Travel also needs the heads parked, the galleries at STOW
+  and the clamps engaged. Tilt and rise happen at the tower at each bay stop,
+  whose carriage takes the holder's trunnion (holder top at world 7.70 m, 0.50 m
+  under the 8.4 deck). `complete` comes after D05.
+- **Equipment the holder redesign changes** (Revision 3, not built): out go the
+  masts, rear spine, yokes and the leg rig's foot support. In come the
+  headstock, the tailstock portal and two sole pallets, the bay towers, the
+  galleries, and the corridor to Z32.4.
 - **Crane places** for the shin, fork, spar, cradle, engines and LG-200 at the
   gantry ([crane_routes.py](../../game/workshop/tools/crane_routes.py)).
 - **Stores** for 58 new part numbers (100 in all), with drawer and pocket stacks
@@ -444,7 +486,8 @@ At implementation, apply the assembly-review skill:
 - **Wrong variants:** LG-345-A against -B; LG-506-A against -B.
 - **Undo:** across bench → rig and rig → gantry, including the brace rule.
 - **Roll state:** gating without false prerequisites.
-- **Holder:** through the pad windows at every roll, beside a docked first leg (R1).
+- **Holder:** noses in the pad windows at roll 0, in travel, tilt and dock; the
+  bare-leg roll clear of the parked holder; beside a docked first leg (R1).
 - **Floor clearance:** the calf at roll 0 (R2).
 - **Gantry:** LG-200's insertion past PV-502 and its lower screw reach. Hip pin
   and tool volumes with the other leg present.

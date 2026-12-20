@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Emit design/legs/foot-and-ankle/build-steps.csv. Revision 2 (review fixes).
+"""Emit design/legs/foot-and-ankle/build-steps.csv. Revision 2 (review fixes), plus the
+sole-pallet hand-off of the leg holder's Revision 3 (2026-12-21): R01, T01, T04-T06.
 
 Usage: python3 design/game/build-checks/gen_foot_steps.py <repo root>
 """
@@ -223,7 +224,7 @@ s("P10", S, "rig", "rig", "engage", tool=JOG, access="-", prereq="P01",
 # ---------------- S10 handover and armour ----------------
 S = "S10 armour"
 s("R01", S, "rig", "rig", "engage", tool=JOG, access="-", prereq="P04;P05;P06;P07;P08;P09;P10",
-  notes="SOLE SUPPORT (B5 sole cradle, parked flush in the rig base) jogs up on RAISE to HANDOVER and turns green with all six pads in contact (sole datum 0.55 m).")
+  notes="SOLE SUPPORT (B5 sole cradle, parked flush in the rig base) jogs up on RAISE carrying sole pallet #1 to HANDOVER and turns green with all six pads in the pallet's seats (sole datum 0.55 m); each seat's two twist locks enter that pad's underside bores and lock.")
 s("R02", S, "rig", "rig", "engage", tool=SW, access="-", prereq="R01;D07",
   notes="REAR CLAMPS switch -> open (lamp): jaws open and the clamp beams fold down to the rig base, clearing the shells' approaches. The foot now sits on the sole support: jig-to-fixture handover.")
 def shell(sid, pid, label, access, prereq, group, note):
@@ -239,14 +240,16 @@ shell("A05", "FA-404-L", "Outer guard", "-X", "A02;D02", "outer-guard", "moves i
 # ---------------- S11 transfer ----------------
 S = "S11 transfer"
 s("T01", S, "rig", "rig", "engage", tool=JOG, access="-", prereq="A01;A02;A03;A04;A05",
-  notes="RAISE to the B5 travel height (sole datum 1.85 m). The foot travels finished: armour is part of the foot design.")
+  notes="RAISE to the B5 travel height, set by the leg rig's lying axis (2.35 m with the holder's Revision 3; 2.70 m in today's game). The foot travels finished on pallet #1: armour is part of the foot design.")
 s("T02", S, "rig", "rig", "engage", tool=JOG, access="-", prereq="T01", notes="TRAVEL to the leg rig (B5).")
 s("T03", S, "rig", "rig", "engage", tool=JOG, access="-", prereq="T02",
   notes="TURN 90 deg so the adapter flange faces the shin's landing position on the leg rig (B5).")
 s("T04", S, "leg-rig", "rig", "engage", tool=JOG, access="-", prereq="T03",
-  notes="SEAT: the foot arrives at the shin's landing position on the leg rig, with the sole support still carrying it. LAST FOOT-OWNED STEP BEFORE WITHDRAWAL. The shin lands on the adapter key next (leg:S01), then the leg fits the four shin bolts (leg:S02) and mates the parked FA-605-L shin plug.")
+  notes="SEAT: the foot arrives at the shin's landing position on the leg rig, 0.35 m lower than today (lying axis 2.35 m), with the sole support and pallet #1 still carrying it; the pallet's side lugs sit on the axis at x +-0.85 for the tailstock fork. LAST FOOT-OWNED STEP BEFORE WITHDRAWAL. The shin lands on the adapter key next (leg:S01), then the leg fits the four shin bolts (leg:S02), closes the tailstock fork on the pallet lugs (leg:S03) and mates the parked FA-605-L shin plug.")
 s("T05", S, "leg-rig", "rig", "engage", tool=JOG, access="-", prereq="T04;leg:S02;leg:S03",
-  notes="WITHDRAW (B5 0..1 stroke, 0.45 m in 2 s), then the rig may return home. Needs the leg's shin bolts in (leg:S02) and the leg rig's foot support under the foot (leg:S03).")
+  notes="WITHDRAW: the sole support unlocks from pallet #1's back and withdraws (B5 0..1 stroke, 0.45 m in 2 s), leaving the pallet on the tailstock fork; then the rig may return home. Needs the leg's shin bolts in (leg:S02) and the tailstock fork on the pallet lugs (leg:S03).")
+s("T06", S, "leg-rig", "rig", "engage", tool=JOG, access="-", prereq="T05;leg:D01",
+  notes="RECOVER pallet #1 after the left leg leaves the station (leg:D01: tailstock away, the fork withdrew 0.6 m with the pallet and holds it at the lowered axis). The foot rig drives along the lane into the tailstock portal, the sole support locks the pallet's back, and the fork opens (tailstock interlock: open with an empty leg only while the sole support is locked to the pallet). The rig returns and parks the pallet flush. The right foot's carrier presentation needs this: fork empty.")
 
 with open(OUT, "w", newline="") as f:
     w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))

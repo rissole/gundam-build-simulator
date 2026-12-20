@@ -191,7 +191,7 @@ def leg(side, p, stage, batch_last, prereq_hip):
     owner = "pelvis"
     tag = f"pelvis:hip-{side}"
     s(f"{p}-01", st, "leg_rig", owner, "engage", "", "", "leg_rig", "below", prereq_hip + (";leg:D03" if side == "L" else ";leg:D03-R"), "",
-      "Existing: rail-seat the prepared leg up into the socket. `rise+` requires the hip secured on the gantry (fixed lamp). Rail stays engaged until HL-18.")
+      f"Rise the prepared leg up into the socket: the bay tower's `rise+` (leg holder Revision 3; today the bogie box) tilts and raises it, and requires the hip secured on the gantry (fixed lamp). The holder stays engaged until {p}-18.")
     s(f"{p}-02", st, deck, owner, "bolt", "PV-120×1", "PV-H24140×2;W-24×2", "torque_wrench", "below", f"{p}-01", tag,
       "Retaining half (two-hand), 2 upward ring bolts. Halves interchangeable by 180°; either first.")
     s(f"{p}-03", st, deck, owner, "bolt", "PV-120×1", "PV-H24140×2;W-24×2", "torque_wrench", "below", f"{p}-01", tag,
@@ -213,7 +213,7 @@ def leg(side, p, stage, batch_last, prereq_hip):
     s(f"{p}-17", st, deck, owner, "connect", "", "", "captive", "front", f"{p}-01", "",
       "Couple the leg's parked U-loop (leg-owned, fitted on the leg rig) to the hip service block PV-401.")
     s(f"{p}-18", st, "leg_rig", owner, "engage", "", "", "leg_rig", "below", f"{p}-04;{p}-06;{p}-10;{p}-14", "",
-      "Release gate (existing control): ring, cage, six pins and three locks in (they arrive in from the jig). Catches, hoses and the U-loop don't gate it. Lower, withdraw and return the rail.")
+      "Release gate (the leg clamps switch at the dock): ring, cage, six pins and three locks in (they arrive in from the jig). Catches, hoses and the U-loop don't gate it. Then the empty return: pins out, noses in, struts fold; the tower lowers and tilts back, the beam drops into the bogie cradles and the bogie travels home (Revision 3).")
     s(f"{p}-19", st, deck, owner, "bolt", f"PV-521-{side}×1", "S-24090×4"+CAP+";W-24×4"+CAP, "captive_fasten", "rear", f"{p}-14;{p}-15;{p}-16", tag,
       "Rear side skirt (two-hand, lift) over the rear cylinder, 4 captive bolts; the horn window at |X| > 1.62 stays open. Remove it first for any cylinder undo.")
     s(f"{p}-20", st, "gantry (waist deck 11.20)", owner, "place", f"PV-510-{side}×1", "", "two_hands", "outboard", f"{p}-06;{p}-07;{p}-08;HA-02", f"{owner}:separate",

@@ -75,7 +75,7 @@ implementation; it does not claim to preserve every current rack.
 | Small preparation and stock | X−11.5..8.75/Z−5..2 | Carryable mechanisms, hardware, sensors and reusable adapters. Keep stock ≤3.2 m high under the distribution routes. |
 | Foot dispatch | (14,1.2,7); foot Z4.8..7.8 | Shared guided carrier into the supported leg root at Z9.4. |
 | Mobile platform parking | X5.9..7.5/Z17.5..21.1 | One wheeled scissor platform, footprint 1.6 × 3.6 m including the rear ramp. |
-| Loaded leg floor corridor | **X10.5..15.5/Z20.5..30.6** | Both hip approaches, tilt/rise and loaded holder; excludes pedestrians during motion. |
+| Loaded leg floor corridor | **X10.5..15.5/Z20.5..30.6** ([holder Revision 3](leg-holder-and-gantry-grip.md): X9.5..16.5, Z to 32.4) | Both hip approaches, tilt/rise and loaded holder; excludes pedestrians during motion. |
 
 Main ground aisles are X8.9..10.4 and X17.65..19.15; front crosswalk
 Z2.8..4.3 and gantry crosswalk Z20.5..22.0 connect them. Gate the latter during
@@ -104,6 +104,27 @@ invalidate when construction or articulation changes. Avoid rewriting unchanged
 live collision dimensions. [Rail-lag evidence and playtest](robot-workshop-playtest-checklist.md#rail-travel-lag--2026-10-26).
 
 ### Shared limb workshop with different departure routes
+
+**Superseded in design (2026-12-21, approved, not built):** the
+[leg holder Revision 3](leg-holder-and-gantry-grip.md) replaces the leg support,
+transport bounds, bogie, loaded transition, rear-construction roll, empty return
+and foot handoff below. The route numbers this plan owns become:
+
+- **Station:** lying axis 2.35 (2.70 in today's game), roll axis 3.6. The bare
+  leg rolls 0/180 between a headstock cup on the ball and a tailstock fork on
+  the sole pallet, the released holder parked in a mastless bogie. Galleries on
+  the transfer table, which spans lane ± 3.0, Z10.2..18.5.
+- **Tilt and rise:** a tower at each bay stop takes the trunnion, then tilts and
+  raises the leg. Bay z 27.65, so the standing leg lands at the dock z 26. Holder
+  top at world 7.70, 0.50 under the 8.4 deck's underside. Corridor X9.5..16.5,
+  Z to 32.4.
+- **Empty return:** release at the dock (pins, noses, struts fold); the tower
+  lowers and tilts back, the beam drops into the bogie cradles and the bogie
+  travels home. The folded holder stays ≥ 0.53 from the docked leg; the second
+  leg's holder stays 2.0 from the docked first leg.
+
+The text below is the 2026-10-24 design that the game still builds, resized by
+the [equipment clearance](equipment-clearance-2026-12-20.md).
 
 **Leg support.** Raise the horizontal leg root from the leg journey's Y1.35 to **Y1.85** for
 the complete calf/holder envelope. Home knee is (14,1.85,14.5), root Z9.4.
@@ -402,7 +423,7 @@ The bridge's fold height stays below the gantry bearing arms atY10.65.
 | --- | --- | --- |
 | Hip ring | 8.4 /10.03 | Front fingers X9.6..10.8 /15.2..16.4,Z24.3..25.8. Preserve the leg journey's stance near (10.4,8.4,25.4), mirror for right. Far ring bolt about 2.16 m from eye. |
 | Hip cylinder pins | 8.4 /10.03 | Front standing Z24.30, rear 27.65, X aligned with target. Lower pins Y8.80, eye distances1.71–2.00 m. Two front/one rear insertion, reserve0.34 m plus tool clearance. |
-| Gantry hold-down handles | 8.4 /10.03 | Rear stance X11.6/14.4,Z27.75. Posts stay at X11.60/14.40,Y10.80,Z26.55/26.75. Forward grips stick outboard of the posts; rear grips reach back toward the deck. Both stay below the bridge and clear of the socket, so neither grip is hidden inside its post or behind the other. |
+| Gantry hold-down handles | 8.4 /10.03 | Revision 3: stand on the closed rear leaves at (11.1 / 14.9, 8.4, 28.0); handle levers under each arm at Y10.40..10.65, Z27.55 / 27.75, about 0.7 m away and 0.3 m above a 1.70 m player. Built 2026-10-24: rear stance X11.6/14.4, Z27.75; posts X11.60/14.40, Y10.80, Z26.55/26.75. |
 | Waist bolts / side services | 11.2 /12.83 | Front/rear pockets X12.16/13.84,Y12.80–12.86,Z25.42/26.58. Side fingers X10.35..11.50 /14.50..15.65,Z24.6..26.6 clear the socket crowns; they are used before arms, then stowed before arm delivery. |
 | Distal arm rig release | 11.2 /12.83 | Front patch X9.1..11.0 /15.0..16.9 and rear flanks; standing X10.05/15.95,Z24.3/27.7, reach≈1.69 m. |
 | Shoulder retention / proximal rig | 14.0 /15.63 | Standing X10.6/15.4,Z24.3/27.7; ring heads≤1.48 m, rig≈1.15 m, drive pins≤1.77 m. |
@@ -428,7 +449,19 @@ X8.5..17.5/Y10.5..11.1/Z30.8..31.4. Feet occupy
 X8.1..9.5 /16.5..17.9,Z30.9..32.5; rear braces stay Z31.4..33.0 near their
 columns, outside the work flanks and beyond the elevator shafts.
 
-Two cantilever arms occupy X12.35/13.65±0.18,Y10.65..10.95,Z26.5..31.1.
+**Hip grip, Revision 3 (approved 2026-12-21, not built;
+[Part 2](leg-holder-and-gantry-grip.md#part-2-the-gantry-grip-at-the-rear-outer-corners-p2)).**
+The gantry carries the hip by the PV-100 horns at the socket housings' rear outer
+corners. Two arms, X10.90..11.34 / 14.66..15.10, Y10.65..10.97, run from
+Z26.85 back to 30.80. Bearing noses at X11.20..11.34 / 14.66..14.80,
+Z26.47..26.85, take the horn patches at **Y10.97**, each on a Ø0.06 dowel. Four pin-locked
+hooks on tension posts close over the horn tops, worked by levers under the arms
+from the closed rear leaves (work patch table). The arm undersides still leave
+2.25 m over the rear hip deck, and the arms now stay out of the rear upper
+central opening.
+
+The built 2026-10-24 grip: two cantilever arms occupy
+X12.35/13.65±0.18,Y10.65..10.95,Z26.5..31.1.
 Bearing caps rise to **Y10.97** at Z26.52..26.78, mating the hip bridge
 patches. Their undersides leave **2.25 m** over the rear hip deck. Four jaws
 contact the selected bridge faces at Y11.23, with complete jaw envelope≤11.30.
@@ -466,7 +499,7 @@ beyond the leg journey's two-end crane, not claims about current implementation.
 | --- | --- | --- |
 | Prepared foot | From (−7,1.2,8), lift sole datumY5.0; move toZ7, across toX14, lower to(14,1.2,7). Keep structural carrier and ankle/forefoot locks engaged. | Guided dispatch carrier hands to temporary leg receiving bolster at rootZ9.4/Y1.85; receiver retains before carrier releases. Preserve the existing foot identity and supported turn. |
 | Parked arm cassette | Whole retained cassette lifts with lowest pointY4.8; alongX14 between shoulder Z9.9 and−6.3. | Four lifting ends; parking pedestals/clamps take load before release. This passes ≥0.75 m above the horizontal foot envelope. |
-| Hip assembly | Hip datum (3.25,1.2,13)→Y10.8→X13→Z26→Y10.6. Prepared bottom during carry10.09, top13.02 including the upper clevises/catches; rig budget≤14.5. | Open front wings11.2/14/16.4. Hip front/rear work decks stay available. Four jaws and waist locks before crane release; restore upper access for rig release. |
+| Hip assembly | Hip datum (3.25,1.2,13)→Y11.9→X13→Z26, then a vertical 1.30 m descent to Y10.6 (Revision 3; was →Y10.8 … →Y10.6). Bottom during carry 11.19, 0.22 over the gantry noses; top about 14.1 including the upper clevises/catches; rig budget≤14.5. | Open front wings11.2/14/16.4; 11.2 m side fingers retracted. The 14.0 level's fixed decks against the higher carry are unchecked. Hip front/rear work decks stay available. Four jaws and waist locks before crane release; restore upper access for rig release. |
 | Chest/cockpit | Seat (3.25,0.85,13)→Y12.88→X13→Z26→Y12.70. Rig budget≤18.23. | Open front 14/16.4; waist11.2 stays closed, guard top 12.3 is0.58 below incoming chest. Four bolts and waist locks before release from upper decks. |
 | Complete arm | Source shoulder(14,1.55,9.9); raise horizontal toY9.6, perform the restrained upend/yaw/splay below, raise toY14.709, advance toZ19.5, align X10.508/15.492, advance toZ26, seat1.13 m up/in. | Open all four front levels before entering. Keep four ends/taglines tensioned. Close clear wings after seating, complete ring/neutral restraint/drives/services, then release proximal/distal rig and fit armor. |
 | Core | From the Heavy Module Bay, at axisY6.0 cross alongZ13 toX23.7; travel rear to frame-originZ32.4; shift outboard toX24; raise axisY18.47 (lowest point18.0); cross toX13; lower axisY13.35; advance originZ28.2 then insert2.2 m toZ26. | All rear floors stay fixed. Raise outside the outer walks, then cross above their highest guards. At captured-guide engagement0.32 m, transfer forward support before removing its magnetic connector; the aft magnetic connector stays attached through retention. |
@@ -587,7 +620,7 @@ hardware allocations belong to the linked component specifications.
 
 | Order | Preparation and handling | Gantry connection / support release |
 | --- | --- | --- |
-| 1 — Hip assembly | Heavy Module Bay: build bridge, both socket housings, yaw/lean mechanism and neutral locks. Prepared envelope **4.02 W × 1.80 D × 2.93 H**, including the descending cylinder clevises and parking catches. Four structural lifting eyes; leave cylinders, rings and guards off. | Seat bridge bearing patches at world Y **10.97** and close four gantry hold-downs. Release crane only with structural support and waist locks confirmed. |
+| 1 — Hip assembly | Heavy Module Bay: build bridge, both socket housings, yaw/lean mechanism and neutral locks. Prepared envelope **4.02 W × 1.80 D × 2.93 H**, including the descending cylinder clevises and parking catches. Four structural lifting eyes; leave cylinders, rings and guards off. | Lower the PV-100 horn patches vertically onto the gantry noses at world Y **10.97** and close four pin-locked gantry jaws (Revision 3). Release crane only with structural support and waist locks confirmed. |
 | 2 — Both legs | Limb Bay: prepare each leg on the leg rig, with integral hip ball, leg-side lugs and service tail. Index to the appropriate lane; travel, tilt and raise. | Existing ring retention, split stop cage, three hydraulic cartridges/six eye pins, positive neutral locks and services. Keep rail support through this work; withdraw the empty leg rig, then close guards. Repeat on the other side. |
 | 3 — Chest/cockpit | Heavy Module Bay: upright frame with retained cockpit, refitted front ties, sockets and fixed neck. Current width **5.48 m**, depth **2.55 m**; height **4.28 m**, including the keyed neck tip. Four structural crane pads. | Seat at world Y **12.70** through **0.18 m** final lowering. Fit four M36 bolts/washers, verify support/waist locks, detach the magnetic connectors, connect side services and close connection areas. |
 | 4 — Power core | Heavy module rig: horizontal **Ø0.84 m** cartridge, **Ø0.94 m** rear flange, **1.81 m** total axial bounds. Crane supports the initial rear approach at world Y **13.35** axis height. | Advance **2.20 m** towards the front. At 0.32 m captured-guide engagement transfer forward support to the guide, then seat flange, secure four captive bolts and rear interlock before final crane release. |
@@ -599,9 +632,10 @@ hardware allocations belong to the linked component specifications.
 
 The [hip assembly specification](../torso/pelvis-and-waist.md) owns sockets, bearing
 patches, hold-down faces, lifting eyes and waist locks. Build this unit on the
-heavy module rig, leaving leg rings/cylinders/guards off. The crane puts its bridge
-on the new Y10.97 contacts. From the rear hip deck, operate the four outboard
-jaw handles and verify waist locks. Restore access above only when the load/rig
+heavy module rig, leaving leg rings/cylinders/guards off. The crane carries it in
+1.30 m above its seat and lowers it vertically, so only the PV-100 horns come down
+over the gantry noses (Y10.97). From the closed rear leaves, close the four
+pin-locked jaws and verify waist locks. Restore access above only when the load/rig
 clears the wing sweep; detach the four lifting adapters from the 11.2 level.
 The robot is then supported independently of the crane.
 
@@ -613,8 +647,10 @@ station. Use the rail route above, then close the hip access bridges while the
 cradle remains engaged. Fit ring, stop cage, three cylinders/six eye pins,
 services and positive neutral locks. Cylinders ride the finite shelf and use
 local clevis catches/resting saddles. Only then execute empty-holder withdrawal
-and close guards. The opened holder leaves0.25 m to the first leg's conservative
-±0.80 m body bound on the 2.20 m-spaced lanes. Enforce the selected transport
+(Revision 3: release at the dock and return through the bogie cradles; see the
+note under the shared limb workshop) and close guards. The opened holder
+leaves0.25 m to the first leg's conservative ±0.80 m body bound on the 2.20
+m-spaced lanes. Enforce the selected transport
 bounds through later armor design; a wider calf requires revisiting this route.
 
 The robot workshop implementation now exercises both structural legs through this

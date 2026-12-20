@@ -1,6 +1,6 @@
 # Foot build design — frame-up on the foot rig
 
-2026-12-20 · FA-02 · revision 2, after independent review · design only (no game code, models or images changed)
+2026-12-20 · FA-02 · revision 2, after independent review · design only (no game code, models or images changed) · 2026-12-21: sole-pallet hand-off from the approved [leg holder](../../game/leg-holder-and-gantry-grip.md#sole-pallet-hand-off-h3) Revision 3
 
 [Foot overview](../foot-and-ankle.md) · [FA-02 dimensions](dimensions.md#fa-02-revision-2026-11-01) · [Actuators](actuators.md) · [Parts CSV](foot-components.csv) · [Hardware](hardware.csv) · **[Build steps CSV](build-steps.csv)** · [Look demo plan](../../game/look-demo-plan.md) · [Foot rig B5](../../game/robot-workshop-plan.md#foot-rig--b5-design-after-checkpoint-b)
 
@@ -28,8 +28,10 @@ This follows the cross-component rule of 2026-12-20.
 - **Landing order:** the foot seats first, at the shin's landing position on the
   leg rig (T04). The shin then lands on the adapter key (leg S01).
 - **Withdrawal:** the foot rig withdraws (T05) only after leg S02 (shin bolts in)
-  and leg S03 (the leg rig's foot support under the foot). The sole support carries
-  the foot until then.
+  and leg S03 (the tailstock fork on sole pallet #1's side lugs). The sole support
+  carries the foot on the pallet until then, and the pallet stays on the tailstock.
+- **Recovery:** after leg D01 the foot rig takes pallet #1 back from the tailstock
+  (T06).
 - One physical fastener keeps one number across the robot.
 
 ## Decisions
@@ -140,8 +142,15 @@ part is hidden or pre-joined.
 This is the deferred conversion to driven joints. B5's RAISE / TRAVEL / TURN /
 SEAT, tolerances and withdrawal stroke are kept. RAISE now starts lower: the sole
 support goes from flush in the base (pad tops ≤ 0.10 m) through HANDOVER (sole
-datum 0.55 m) to B5's travel height: the leg rig's lying axis, 2.70 m since the
-[equipment clearance](../../game/equipment-clearance-2026-12-20.md) (was 1.85 m).
+datum 0.55 m) to B5's travel height: the leg rig's lying axis. That is 2.35 m with
+the holder's Revision 3, 0.35 m below today's 2.70 m (set by the
+[equipment clearance](../../game/equipment-clearance-2026-12-20.md); 1.85 m before).
+
+From S10 the sole support carries **sole pallet #1** (a 1.6 × 3.5 × 0.15 m plate).
+Its six seats copy the sole support's pads, and two twist locks per seat enter
+each sole pad's underside bores. The pallet's back bears on the sole support and
+locks to it; its side lugs at the ankle-axis height are for the leg rig's
+tailstock fork.
 
 One control per mechanism, and no machine moves another. Every jogged motion
 follows B5's pattern: a hold-E jog in both directions, a translucent ghost of the
@@ -156,8 +165,15 @@ control's own prompt.
 | TOE CARRIAGE | Hold-E jog, fore/aft | Ghost forefoot frame at BUILD (+300), JOINED (axle bore at H, ±2 mm, captured over the last 5 mm) or STOW (forward end) | Forefoot during build and join | Jogs to JOINED only after the bushings (H01). Jogs to STOW only with its clamp open. Locked during ROLL |
 | CORE PROP | Hold-E jog, three stops | Ghost ring at PREP (+250), PIN LINE (bores concentric, ±3 mm) or RETRACTED | Ring on three pads, adapter on a centre pad | Rises only with no sole carrier fitted and the sole support parked. Retracts only after both ankle drives are pinned (D02, D03) |
 | ROLL | Hold-E jog 0 ↔ 90° | Ghost frame at 0° or 90°, ±1°, captured over the last 1° | Whole jig | Prop retracted, sole support parked, toe carriage at a stop. Guarded sweep waits for the player and loose parts |
-| SOLE SUPPORT (B5 RAISE) | Hold-E jog | HANDOVER: green when all six pads are in contact. Then B5's targets | Sole pads | Rises to HANDOVER only with ROLL at 0° and the prop retracted. Raises past HANDOVER only with the rear clamps open |
-| TRAVEL / TURN / SEAT | B5 | B5 | Sole support | B5. Withdrawal waits for leg S02 and S03 |
+| SOLE SUPPORT (B5 RAISE) | Hold-E jog | HANDOVER: green when all six pads sit in pallet #1's seats. Then B5's targets | Sole pads, through pallet #1 | Rises to HANDOVER only with ROLL at 0° and the prop retracted. Raises past HANDOVER only with the rear clamps open |
+| TRAVEL / TURN / SEAT | B5 | B5 | Sole support with pallet #1 | B5. Withdrawal (T05) unlocks the pallet's back and waits for leg S02 and S03 (tailstock fork on the lugs) |
+| RECOVER | B5 travel and sole support | Pallet back locked | Pallet #1 | After leg D01: into the tailstock portal, lock the pallet's back; the fork then opens (T06) |
+
+**Tailstock portal envelope** (holder Revision 3). From TURN to WITHDRAW, and in
+RECOVER, the foot rig works inside the leg rig's tailstock portal. In the portal
+zone (world z 7.6–9.25) it stays within |x| ≤ 0.80 m of the lane at heights
+1.0–5.0 m, where the fork arms pass beside it at |x| 0.95–1.15, and within
+|x| ≤ 1.45 m below 1.0 m (portal legs at |x| 1.60–1.90).
 
 ## Roll sweep
 
@@ -198,7 +214,7 @@ existing mobile platform can serve that band if not.
 
 ## Build order and reasons
 
-The full list is in [build-steps.csv](build-steps.csv): 101 steps. Its
+The full list is in [build-steps.csv](build-steps.csv): 102 steps. Its
 `merge_group` column records which group a step's objects join; groups close when
 their last member is in.
 
@@ -214,7 +230,7 @@ their last member is in.
 | S8 Forefoot drive | 12 | 108 | Clevis E → **forefoot actuator interlude** → seat and pin → toe clamp opens → carriage to STOW → forefoot branch | The carriage passes the forefoot's support to its self-locking actuator |
 | S9 Sole | 10 | 100 | ROLL 90 → carriers (hung on spigots) → six pads (lip, 4 sleeves, 4 bolts each) → ROLL 0 | The carrier bolts sit under the pads. The prop must be out |
 | S10 Armour | 7 | 65 | Sole support to HANDOVER → rear clamps open and fold → heel cover, **upper plate, then** inner and outer guards, toe cap | The shells cover the jaw faces. The plate skirt lies under the guard walls, so it goes before both guards (which come off first when servicing) |
-| S11 Transfer | 5 | 0 | RAISE, TRAVEL, TURN, SEAT at the shin's landing position → WITHDRAW after leg S02/S03 | B5 path. Retention before release |
+| S11 Transfer | 6 | 0 | RAISE, TRAVEL, TURN, SEAT at the shin's landing position → WITHDRAW after leg S02/S03, leaving pallet #1 on the tailstock → RECOVER the pallet after leg D01 | B5 path. Retention before release |
 
 **Rhythm:**
 - bolt-heavy frame;
@@ -238,8 +254,8 @@ their last member is in.
 | S3–S6 | CORE PROP holds the ring and adapter at neutral | Pitch pins, roll pins, then both ankle drives; then the prop retracts |
 | S5–S8 | Toe carriage holds the forefoot | Axle, then the forefoot drive; then the clamp opens |
 | S9 | Jig rolled 90°. Carriers and pads hang on integral spigots and lips | Bolts |
-| S10 | Sole support under all six pads; the jig opens | Shells hang on their tabs, then captive bolts |
-| S11 | Sole support to SEAT; then the leg rig's foot support (leg S03) | The leg's shin bolts (leg S02); then WITHDRAW |
+| S10 | Sole support and pallet #1 under all six pads; the jig opens | Twist locks; shells hang on their tabs, then captive bolts |
+| S11 | Sole support and pallet to SEAT; then the tailstock fork on the pallet lugs (leg S03) | The leg's shin bolts (leg S02); then WITHDRAW, leaving the pallet |
 
 ## What the player sees
 
@@ -293,7 +309,7 @@ internals from rendering.
   step groups a joint's identical set into one page; that groups pages, it
   doesn't pre-join parts. No set run-down, no bolt carrying its washer.
 - Rough time at the default: ~700 pocket placements at ~5 s, ~45 two-hand
-  fetches at ~25 s, one crane ride and 19 rig motions come to **about 75–85 min**
+  fetches at ~25 s, one crane ride and 20 rig motions come to **about 75–85 min**
   plus about 25 m walks between the benches and the rig. This is the estimate;
   the playtest needs a per-stage timer.
 - **Interludes** break up the three identical drive builds: pitch after the core,
@@ -311,16 +327,22 @@ internals from rendering.
    The actuators sit at neutral and the screw drives are self-locking, so the ankle
    keeps its pose.
 5. The leg design lands the shin on the adapter key (S01), fits the four shin
-   bolts (S02), puts the leg rig's foot support under the foot (S03) and mates the
-   parked FA-605-L plug.
-6. WITHDRAW (T05, after leg S02 and S03): the sole support withdraws by B5's
-   stroke and the rig may
-   return home.
+   bolts (S02), closes the tailstock fork on pallet #1's side lugs (S03) and
+   mates the parked FA-605-L plug.
+6. WITHDRAW (T05, after leg S02 and S03): the sole support unlocks from the
+   pallet's back and withdraws by B5's stroke, leaving the pallet on the
+   tailstock. The rig may return home.
+7. RECOVER (T06, after leg D01, when the tailstock has withdrawn 0.6 m with the
+   pallet): the rig drives into the portal, locks the pallet's back, the fork
+   opens, and the rig parks the pallet flush.
 
-**Right foot:** it stays a prepared delivery on a crane-carried **sole pallet**
-(Q7). The pallet's top copies the sole support's pads; it seats and locks on the
-rig's sole support and travels with it through B5. The crane lifts the pallet by
-its own lugs, so the armoured foot needs no crane contacts.
+**Right foot:** it stays a prepared delivery on **sole pallet #2** (Q7), the same
+pallet type. The existing ridden crane trip lands pallet and foot on the foot
+carrier; the crane lifts the pallet by its own lugs, so the armoured foot needs no
+crane contacts. The carrier makes its 90° turn and presents the pallet's side lugs
+to the tailstock fork, which must be empty (T06 done). Leg S03-R closes the fork
+and the carrier withdraws. Pallet #2 stays on the tailstock: there is no removal
+trip.
 
 ## Model requirements (for the Astra foot run)
 
@@ -340,7 +362,13 @@ its own lugs, so the armoured foot needs no crane contacts.
   - crane: flat pads of at least 120 mm on both cradle cheek tops and the
     outrigger node;
   - prop: three flat pads under the ring and one under the adapter;
-  - sole support: the pads' flat undersides.
+  - sole pallet (on the sole support): the pads' flat undersides land in its
+    seats, and two twist-lock bores in each pad's underside take its locks.
+    Modelled in the FA-02 shells (r1 review): on bosses on the pad's lateral
+    centreline, an oblong slot 65 × 125 mm (long axis fore-aft) with a 15 mm
+    lead-in chamfer, opening 30 mm up into a Ø140 mm turning cavity that ends
+    70 mm above the pad face. Pallet-compatible locating features beyond the
+    bores are not defined yet.
 - **Integral locating spigots** on the carriers and **hang lips** for the pads, so
   they hold on a vertical wall before their bolts. These are features, not parts.
 - **Guard/plate seam:** clearance, no overlap. LG-01 has 18 overlapping triangle
@@ -368,7 +396,9 @@ its own lugs, so the armoured foot needs no crane contacts.
   - the ROLL sweep is guarded, waits and resumes;
   - each ghost turns green within its tolerance and captures;
   - each pose saves at rest;
-  - the handover never leaves the foot unsupported.
+  - the handover never leaves the foot unsupported;
+  - pallet #1 passes sole support → tailstock fork → sole support (T05, T06)
+    and is never unheld.
 - **Rendering fixture:** groups close in any order and reopen on undo across the
   bench → rig boundary.
 - **Human:** walking, reach (the 1.8–2.0 m band), rendered review and playtest
@@ -397,6 +427,7 @@ its own lugs, so the armoured foot needs no crane contacts.
 - **Q1.** Cradle-only crane.
 - **Q2.** Floor-level jig, no deck.
 - **Q6.** First-motion check later, as a scripted sweep.
-- **Q7.** Right foot on a sole pallet.
+- **Q7.** Right foot on a sole pallet. Holder Revision 3: pallet #2 rides the foot
+  carrier to the tailstock fork and stays there; no removal trip.
 - **Q8.** No dark ankle cover part; get the dark read from finishes (see the
   [sheets README](images/README.md#resolved-for-modelling)).

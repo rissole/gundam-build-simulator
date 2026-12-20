@@ -6,6 +6,11 @@ passes or docks the approved-look foot, legs and hip, in every state the parts
 go through. Checked by the routine `equipment_clearance_test`. These are
 mechanical checks only. Nothing here has been played or reviewed in a render.
 
+**2026-12-21:** P1–P3 below are resolved in design by the
+[leg holder and gantry grip](leg-holder-and-gantry-grip.md), Revision 3, whose
+look changes the user approved. Nothing of it is built yet; until it is, the
+deferred rows stay under the ratchet.
+
 ## Envelopes and method
 
 Coarse boxes are used while the parts are temporary. Robot coordinates: X right,
@@ -79,8 +84,8 @@ smallest size, so a member fully inside reads about −0.07 to −0.15.
 | Gantry | Both legs docked, lower closed | thigh vs lower leaves | 0.50 | 0.40 | 0.50 | Leaves 1.1 m deep |
 | Gantry | Both legs docked | thigh vs rear leaves | 0.50 | 0.35 | 0.50 | Rear leaves 1.05 m deep |
 | Gantry | Hip docked | jaw links vs socket caps | 0 | 0.05 | 0.05 | — |
-| Gantry | Hip finished, jaws closed | arms vs rear centre and side skirts; jaw handles vs side skirts and outer plates | 0 | −0.15..−0.02 | same | **P2, proposal** |
-| Gantry | Hip docked | jaw drives, rods and handles (structure) vs hip body | 0.50 | inside | same | **P2, proposal** |
+| Gantry | Hip finished, jaws closed | arms vs rear centre and side skirts; jaw handles vs side skirts and outer plates | 0 | −0.15..−0.02 | same | **P2**, resolved in design |
+| Gantry | Hip docked | jaw drives, rods and handles (structure) vs hip body | 0.50 | inside | same | **P2**, resolved in design |
 | Heavy module rig | Lowered and raised | hip vs rig control panel | 0.50 | 0.12 | 0.52 | Panel X 1.25 → 0.85 |
 | Heavy module rig | Lowered and raised | rear centre skirt vs jaw columns | 0 | −0.01 | 0.06 | Pelvis jaws X ±0.65 → ±0.72 |
 | Crane | Hip trip | hip vs rig panel (lift off) | 0.50 | 0.12 | 0.52 | Panel |
@@ -88,9 +93,9 @@ smallest size, so a member fully inside reads about −0.07 to −0.15.
 | Crane | Foot and right-foot trips | foot vs foot rig access platform | 0.50 | 0.67 | 0.67 | — |
 | Foot rig | Turned 0..±90° | FA-02 toe vs end bearings and pedestals | 0.50 | −0.15 | 0.55 | End frames z ±1.72 → ±2.42 |
 | Foot carrier | Path 0–3 | foot vs carrier and rails | 0.50 | 0.76 | 0.76 | Route follows the new axis |
-| Foot carrier | Path 1.5–3 | foot vs the leg rig's foot support | 0.50 | 0.06 | 0.06 | **P1, proposal** |
-| Leg rig | Most states | yokes, clamp fingers, foot support vs armour; crossbars (which span to the inboard yoke) vs the other docked leg | 0.50 | fully inside | same | **P1, proposal** |
-| Leg rig | Standing at the bottom of the rise; rolled past 90°; empty head release 1–2 and tilt-back | bogie and low slides under the foot; mast through the leg; empty head through the calf | 0.50 | −0.18..0.03 | same | **P3, proposal** |
+| Foot carrier | Path 1.5–3 | foot vs the leg rig's foot support | 0.50 | 0.06 | 0.06 | **P1**, resolved in design |
+| Leg rig | Most states | yokes, clamp fingers, foot support vs armour; crossbars (which span to the inboard yoke) vs the other docked leg | 0.50 | fully inside | same | **P1**, resolved in design |
+| Leg rig | Standing at the bottom of the rise; rolled past 90°; empty head release 1–2 and tilt-back | bogie and low slides under the foot; mast through the leg; empty head through the calf | 0.50 | −0.18..0.03 | same | **P3**, resolved in design |
 
 The routine test asserts every row that isn't marked P1–P3. Deferred rows are
 held by a ratchet, `game/workshop/tests/equipment_clearance_deferred.json`: one
@@ -122,7 +127,8 @@ All are coarse inflated-box sizes and positions. Layout data comes from
   - Turnover axis 3.1 → 3.6 m, as the leg build design's R2 asks: a 0.90 m lift.
   - Lying axis 2.70 m rather than R2's 2.35 m: the coarse calf (Y−1.75) over
     the 0.41 m bogie needs 1.75 + 0.41 + 0.5 = 2.66 m. R2 now records this;
-    2.35 m returns if the redesign opens the bogie under the calf.
+    2.35 m returns if the redesign opens the bogie under the calf, as
+    Revision 3 does (not built).
 - **Foot handoff:** the foot dispatch route, the carrier receiver and route
   (+0.85 m), the shin, fork and spar crane receivers (y 2.70), and their
   re-planned crane routes. The queued right leg's home in `robot-content.json`
@@ -153,7 +159,19 @@ turnover lift, the lying curve), `joint_restraints_test` and
 is refused on load, and a saved queued right leg sits at the old 1.85 m height.
 There are no migrations, by decision; start from the stage picker.
 
-## Proposals deferred
+## Proposals deferred (resolved 2026-12-21)
+
+All three are answered by the holder's Revision 3, approved 2026-12-21:
+
+- **P1:** a one-sided holder. An outboard strongback grips the outer pads through
+  windows in the outer plates only, and armour goes on at the rig.
+- **P2:** the gantry patches and jaws move to PV-100 horns at the socket
+  housings' rear outer corners; the skirts stay as drawn.
+- **P3:** no masts. The bare leg rolls on a headstock and tailstock while the
+  holder stays parked in the bogie; tilt and rise happen at a tower per bay
+  stop; the folded holder returns empty at least 0.53 m from the docked leg.
+
+The analysis below is the record that led there.
 
 ### P1: the leg holder has no room on the inner side
 
@@ -170,9 +188,8 @@ from both sides: side yokes at ±0.975, clamp fingers on the support faces at
 Widening both sides makes the second leg worse, so nothing was resized. The leg
 build design's [R1](../legs/build-design.md#workshop-changes-this-implies-requirements-for-the-rig-resizing)
 states the same requirement: no holder part between the leg's inner face and the
-centreline. A one-sided holder design that answers R1 and P3 is being written
-separately (`leg-holder-and-gantry-grip.md`). Two ways forward, for the user's
-choice:
+centreline. Two ways forward were offered; option 1 was chosen
+([holder](leg-holder-and-gantry-grip.md), Revision 3):
 
 1. **One-sided holder (recommended).** Grip the outer side and the rear only.
    The outer yoke goes to ±1.75 and an outer foot support spreads clear of the
@@ -191,7 +208,7 @@ bolts and washers on its upper side are seen from only 4–6 of about 140
 standing spots on the floor (nearest 1.6–1.7 m). At 1.85 m it was 36–37 of
 about 185 (nearest 1.06 m). The foot slot drops from 11 to 6 spots. The redesign
 needs the leg build design's rig galleries, or a platform route at the table;
-no galleries are added now. The independent review measured this with the real
+no galleries are added now. Revision 3 adds them (STOW, LOW 1.50 m, HIGH 3.20 m). The independent review measured this with the real
 `targeting.can_see` (eye 1.63 m, reach 2.35 m).
 
 ### P2: the gantry holds the hip through its rear skirts
@@ -203,7 +220,9 @@ Z 8.95..10.45) and the waist band above them close the whole rear. The arms
 overlap the skirts by up to 0.15 m, and the jaw handles overlap the side skirts
 and outer plates.
 
-The bearing patches are a hip interface, so this needs a hip decision:
+The bearing patches are a hip interface, so this needed a hip decision. The
+first option was chosen
+([Part 2](leg-holder-and-gantry-grip.md#part-2-the-gantry-grip-at-the-rear-outer-corners-p2)):
 
 - **Move the patches and jaws (recommended).** They go to the rear outer
   corners of the socket housings: the open window between the rear side skirt
@@ -228,7 +247,7 @@ with the look demo:
   the queued calf and thigh. The same pattern exists at `f609505`.
 - Tilting back, the empty head's crossbar passes 0.03 m behind the docked calf.
 
-Fix them with P1's holder redesign.
+Fix them with P1's holder redesign (done in design: Revision 3's P3 table).
 
 ### Not resized
 

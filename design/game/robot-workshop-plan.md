@@ -481,6 +481,19 @@ same at-rest/ownership-boundary rules as the leg. Remove persisted `path`, `goal
 `moving`, `blocked_reason`, `handoff` from the new shape; no migration. B6 teaches
 the left foot RAISE/TRAVEL/TURN/SEAT and gives the right foot a goal/procedure link.
 
+**Sole pallet (2026-12-21, approved design, not built).** The
+[leg holder Revision 3](leg-holder-and-gantry-grip.md#sole-pallet-hand-off-h3)
+puts the foot on a sole pallet. The sole support carries pallet #1 from foot S10,
+the six pads twist-locked into its seats. At SEAT the leg rig's tailstock fork
+takes the pallet's side lugs (leg S03). WITHDRAW (foot T05) unlocks the pallet's
+back and leaves the pallet on the tailstock. A new RECOVER move (foot T06, after
+leg D01) drives into the tailstock portal, locks the pallet's back and parks it
+flush. Inside the portal the rig stays within |x| ≤ 0.80 m of the lane at
+1.0–5.0 m height and ±1.45 m below 1.0 m. The heights above predate the 2.70 m
+and 2.35 m lying axes; the
+[foot build design](../legs/foot-and-ankle/build-design.md#foot-rig-what-the-conversion-must-provide)
+carries the current ones.
+
 #### Later verification and open questions
 
 B3/B4's isolated mechanical tests must cover both signs and limits of every joint,
@@ -550,6 +563,15 @@ saves stay. The user approved it on 2026-10-27.
 | Leg clamps (was holder head) | One LEG CLAMPS switch on the rig base near the foot, about waist height; E tap toggles RELEASE / GRAB, like the waist pins | RELEASE opens both clamps, drops the head off the contact pads, pulls it back, folds it narrow and slides it 2 m sideways, clear of the leg; GRAB reverses this. A probe showed nothing less clears the docked leg when the empty rig lies down (2026-10-27). With the leg seated, the clamps sit about 4.2 m and 7.5 m up, beyond reach from the floor (about 4 m) and below the 8.4 m deck, so the switch cannot live on the clamps. | Open on a seated leg: hip retention and lock pins complete. Close: the leg is in the rig |
 | Gantry fronts | One OPEN / CLOSE panel per fixed left-lift apron, hung on its front guard rail facing the apron: LOWER GANTRY at (3.92, 8.4, 23.30); UPPER GANTRY at (3.92, 20.6, 23.30). No ground bank. Visibility was measured from the earlier pedestal positions only ([scope and clearances](gantry-v2/overhead-access.md#rope-operation-and-guidance--2026-10-27)) | Player-operated independent fronts; taps reverse motion. Upper moves the 20.6 m leaves; lower moves 8.4 m wings/fingers and rear guards/leaves. The crane waits at every upper crossing, and arm lifts also wait for lower OPEN. No machine operates another. | Close: no named equipment occupant in that front’s swing; upper rope/rider/cable holds remain |
 | Next leg (was BUILD) | NEXT LEG on the bogie box | Puts the finished or empty leg back in its queue and brings the other leg onto the rig, as BUILD did. | Empty rig at the build position with clamps closed, or an unstarted leg |
+
+**Superseded in design** by the
+[leg holder Revision 3](leg-holder-and-gantry-grip.md#controls-interlocks-and-ghosts)
+(approved 2026-12-21, not built): the foot support becomes a tailstock fork on
+the sole pallet; the turnover box moves to the foot end, the headstock is added,
+and ROLL stops at 0 and 180 only; RISE moves to a tower at each bay stop; LEG
+CLAMPS also release at the station around every lift and outer-plate page; each
+gallery deck has its own lever; NEXT LEG needs the holder released and moves
+nothing.
 
 Removed: the crossing gates (the bogie's collision check already stops it and
 names anyone in its path), LANE, PARK, SEAT, STOP, RELEASE, REACQUIRE, UNSEAT and
