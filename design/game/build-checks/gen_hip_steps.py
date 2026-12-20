@@ -26,11 +26,11 @@ RIG_B = "heavy_module_rig (front bridge)"
 # ================================================================ hip_frame
 st = "hip_frame"
 s("HF-01", st, RIG_F, "pelvis", "place", "PV-100×1", "", "staged", "", "", "pelvis:frame",
-  "No manual page. Pelvis root: the crossbeam is the build base, present at stage start in the rig's pelvis inserts. Source clamps are crane-load controlled; there is no player clamp step.")
+  "No manual page. Pelvis root: the crossbeam (3.60, gantry horns at X ±1.35..±1.80) is the build base, present at stage start in the rig's pelvis inserts. Source clamps are crane-load controlled; there is no player clamp step.")
 s("HF-02", st, RIG_G, "pelvis", "bolt", "PV-101×1", "PV-H36120×8;W-36×8", "torque_wrench", "above", "HF-01", "pelvis:frame",
   "Pedestal on the crossbeam (two-hand, gallery stair), 8 vertical bolts. Its box top stays open until HW-01.")
 s("HF-03", st, RIG_G, "pelvis", "bolt", "PV-102-L×1", "PV-H36120×4;W-36×4", "torque_wrench", "outboard-front", "HF-02", "pelvis:frame",
-  "Left brace (−.95,−.65,9.80)→(−.42,+.25,10.35), 2 bolts each end. Upper end lies under the future baseplate.")
+  "Left brace (−.52,−.65,9.80)→(−.42,+.25,10.35), 2 bolts each end, foot inboard of the rig clamp zone. Upper end lies under the future baseplate.")
 s("HF-04", st, RIG_G, "pelvis", "bolt", "PV-102-R×1", "PV-H36120×4;W-36×4", "torque_wrench", "outboard-front", "HF-02", "pelvis:frame",
   "Right brace, mirror of HF-03; independent of it.")
 # sockets on their stands
@@ -88,7 +88,7 @@ s("HW-02", st, "crane", "pelvis", "crane", "PV-300×1", "", "crane", "above", "H
 s("HW-03", st, RIG_G, "pelvis", "bolt", "", "PV-H24080×24;W-24×24", "torque_wrench", "above", "HW-02", "pelvis:waist-base",
   "Base-ring circle, from both side galleries and the bridge. 24 > the 20-item pocket stack: restock from the kit tray mid-circle.")
 s("HW-04", st, RIG_G, "pelvis", "bolt", "PV-301×1", "PV-H24080×4;W-24×4", "torque_wrench", "outboard (+X)", "HW-03", "pelvis:waist-base",
-  "Yaw pinion with brake at X+.73..+1.05.")
+  "Yaw pinion with brake at X+.73..+1.02.")
 s("HW-05", st, RIG_G, "pelvis", "bolt", "PV-302×2", "PV-H24080×4;W-24×4", "torque_wrench", "above", "HW-03", "pelvis:waist-base",
   "Yaw stop blocks (±25°), 2 bolts each.")
 s("HW-06", st, RIG_B, "pelvis", "place", "PV-303×1", "", "hands", "front", "HW-03", "pelvis:separate",
@@ -138,7 +138,7 @@ s("HA-04", st, RIG_G, "pelvis", "bolt", "PV-530-R×1", "S-24090×4"+CAP+";W-24×
 s("HA-05", st, RIG_B, "pelvis", "bolt", "PV-505×1", "S-24090×4"+CAP+";W-24×4"+CAP, "captive_fasten", "front", "HF-23", "pelvis:armour",
   "Central front plate on standoffs from the keel front and pedestal (Y+.92, Z9.45..10.35), from the bridge.")
 s("HA-06", st, RIG_G, "pelvis", "bolt", "PV-520×1", "S-24090×4"+CAP+";W-24×4"+CAP, "captive_fasten", "rear", "HF-01", "pelvis:armour",
-  "Rear centre skirt into the crossbeam. Gantry jaws and rig source clamps stay inside Y −.82..−.45, so it is drawn as the sheet shows.")
+  "Rear centre skirt into the crossbeam. Only the rig's clamp zone (|X| .53–.81) is under it; the gantry grips the horns at |X| ≥ 1.66, so it is drawn as the sheet shows.")
 s("HA-07", st, RIG_G, "pelvis", "bolt", "PV-540×1;PV-541×1;PV-542-L×1;PV-542-R×1", "S-24090×8"+CAP+";W-24×8"+CAP, "captive_fasten", "outboard", "HW-04;HW-05;HW-06", "pelvis:armour",
   "Fixed waist band, 2 per panel. PV-540's integral window lets the yaw lock pin travel and its handle be reached.")
 s("HA-08", st, RIG_G, "hip_lean", "bolt", "PV-550×1;PV-551×1;PV-552-L×1;PV-552-R×1", "S-24090×8"+CAP+";W-24×8"+CAP, "captive_fasten", "outboard", "HW-18;HW-19;HW-21", "hip_lean:band",
@@ -147,9 +147,9 @@ s("HA-08", st, RIG_G, "hip_lean", "bolt", "PV-550×1;PV-551×1;PV-552-L×1;PV-55
 # ================================================================ delivery
 st = "pelvis"
 s("HD-01", st, "crane", "pelvis", "crane", "", "", "crane", "above", "HA-08;HW-07;HW-16", "",
-  "Existing four-eye ridden delivery. Source ready only with `rig_built` and both waist locks in. Upper gantry opened, land on the bearing patches, release.")
+  "Existing four-eye ridden delivery. Source ready only with `rig_built` and both waist locks in. Upper gantry opened; ride rearward at datum 11.9, descend 1.30 onto the horn bearing noses, release.")
 s("HD-02", st, "gantry (hip deck 8.40)", "pelvis", "engage", "", "", "gantry_control", "rear", "HD-01", "",
-  "Close the four hold-down jaws (existing). The leg rise needs this (fixed `rise+` lamp).")
+  "Close the four pin-locked hooks on the horn tops (existing jaws). The leg rise needs this (fixed `rise+` lamp).")
 
 # ================================================================ cylinders (jig by the gantry lift)
 def cylinder_batch(b, stage, builds, prereq0):
@@ -215,7 +215,7 @@ def leg(side, p, stage, batch_last, prereq_hip):
     s(f"{p}-18", st, "leg_rig", owner, "engage", "", "", "leg_rig", "below", f"{p}-04;{p}-06;{p}-10;{p}-14", "",
       "Release gate (existing control): ring, cage, six pins and three locks in (they arrive in from the jig). Catches, hoses and the U-loop don't gate it. Lower, withdraw and return the rail.")
     s(f"{p}-19", st, deck, owner, "bolt", f"PV-521-{side}×1", "S-24090×4"+CAP+";W-24×4"+CAP, "captive_fasten", "rear", f"{p}-14;{p}-15;{p}-16", tag,
-      "Rear side skirt (two-hand, lift) over the rear cylinder, 4 captive bolts. It covers the jaw handles: remove it first for any hip or cylinder undo.")
+      "Rear side skirt (two-hand, lift) over the rear cylinder, 4 captive bolts; the horn window at |X| > 1.62 stays open. Remove it first for any cylinder undo.")
     s(f"{p}-20", st, "gantry (waist deck 11.20)", owner, "place", f"PV-510-{side}×1", "", "two_hands", "outboard", f"{p}-06;{p}-07;{p}-08;HA-02", f"{owner}:separate",
       "Outer plate hung on its lift-off hinge from the waist-deck side patch. Swings: separate.")
     s(f"{p}-21", st, "gantry (waist deck 11.20)", owner, "engage", "", "", "captive", "outboard", f"{p}-20", "",
