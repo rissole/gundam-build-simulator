@@ -44,7 +44,7 @@ func run() -> void:
 	expect(picker.rows[0].kind=="saved" and picker.rows[picker.selected].id=="chest","from a stage run, the saved workshop is offered and the current stage selected")
 	var chest: Dictionary=Stages.info("chest")
 	expect(picker.preview_title.text==chest.title and picker.do_text.text==chest.you_do,"the preview shows the shared stage text")
-	expect(picker.preview_meta.text=="STAGE 9 OF 17 · TORSO","the preview places the stage in the build")
+	expect(picker.preview_meta.text=="STAGE 11 OF 19 · TORSO","the preview places the stage in the build")
 	picker.handle_key(KEY_DOWN);picker.handle_key(KEY_ENTER)
 	expect(game.chosen=="core" and not picker.visible,"arrows move the selection and Enter starts the stage")
 	game.chosen=null;game.save.changed=true;picker.open_picker(false)
@@ -70,7 +70,7 @@ func run() -> void:
 
 func _check_data() -> void:
 	var ids: Array=Stages.DATA.stages.map(func(s):return s.id)
-	expect(Stages.ALL==ids and Stages.FOOT_STAGES==["foot","actuator"] and Stages.STAGES.front()=="pelvis" and Stages.ALL.back()=="complete","stage order comes from the shared data")
+	expect(Stages.ALL==ids and Stages.FOOT_STAGES==["foot","actuator","foot_drives","foot_sole"] and Stages.STAGES.front()=="pelvis" and Stages.ALL.back()=="complete","stage order comes from the shared data")
 	var groups: Array=Stages.DATA.groups.map(func(g):return g.id)
 	var modules: Array=Diagram.SHAPES.map(func(shape):return shape[0])
 	var covered: Dictionary={}

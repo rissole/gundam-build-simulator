@@ -33,11 +33,11 @@ func run() -> void:
 	sequence.rejected=""
 	var titles: Array=[]
 	expect((await sequence.run_to("pelvis",func(title):titles.append(title))).is_empty(),"sequence reaches requested boundary")
-	expect(sequence.visited==["orientation","foot","actuator"] and titles==[Stages.TITLES.orientation,Stages.TITLES.foot,Stages.TITLES.actuator,Stages.TITLES.pelvis],"sequence completes only preceding stages and reports arrival")
+	expect(sequence.visited==["orientation","foot","actuator","foot_drives","foot_sole"] and titles==[Stages.TITLES.orientation,Stages.TITLES.foot,Stages.TITLES.actuator,Stages.TITLES.foot_drives,Stages.TITLES.foot_sole,Stages.TITLES.pelvis],"sequence completes only preceding stages and reports arrival")
 	sequence.visited.clear();sequence.failed="actuator"
 	expect(not (await sequence.run_to("chest")).is_empty() and sequence.visited==["orientation","foot","actuator"],"failed completion prevents subsequent work")
 	sequence.failed="";sequence.rejected="pelvis";sequence.visited.clear()
-	expect(not (await sequence.run_to("chest")).is_empty() and sequence.visited==["orientation","foot","actuator"],"intermediate invalid boundary prevents continuation")
+	expect(not (await sequence.run_to("chest")).is_empty() and sequence.visited==["orientation","foot","actuator","foot_drives","foot_sole"],"intermediate invalid boundary prevents continuation")
 	var game=Handover.new();root.add_child(game);game.automated_test=true
 	expect(not (await game.run_stage("unknown")).is_empty() and game.runner.calls.is_empty(),"handover rejects unknown stages before runner")
 	for automated in [false,true]:

@@ -102,7 +102,14 @@ func stock() -> void:
 		var kind: String = node.get_meta("bin_kind")
 		var part: Dictionary = game.model.definitions.parts[kind]
 		var section := section_of(part.family)
-		var drawer: bool = part.carry_class=="pocket"
+		var kit: bool = node.get_meta("kit",false)
+		var drawer: bool = part.carry_class=="pocket" or kit and node.name.begins_with("Drawer_")
+		if kit:
+			# Foot Bay kit racks stand by the foot rig, not in the hall's foot aisle.
+			var rect: Array = hall.kit_columns.filter(func(c):return node.global_position.x>=c.x0-.01 and node.global_position.x<=c.x1+.01 and node.global_position.z>=c.z0-.01 and node.global_position.z<=c.z1+.01)
+			if rect.is_empty() or bins.has(kind) or game.bins.get(kind)!=node:errors.append(kind)
+			bins[kind]=true
+			continue
 		if bins.has(kind) or game.bins.get(kind)!=node or node.get_meta("section")!=section or section.is_empty():errors.append(kind)
 		if node.get_meta("drawer")!=drawer or node.has_node("ShelfPart")==drawer or not node.has_meta("cabinet"):errors.append(kind)
 		if node.get_node("PartID").text!=part.family or node.find_children("*","Label3D",true,false).any(func(l):return l.text.ends_with("available")):errors.append(kind)
@@ -125,7 +132,7 @@ func stock() -> void:
 	var room: Dictionary = layout.workshop.orientation
 	var room_kinds: Array = game.type_sources.keys().filter(func(k):return game.model.definitions.parts[k].family.begins_with("OR-") or game.model.definitions.parts[k].family=="H-12025")
 	var hall_kinds: Array = game.type_sources.keys().filter(func(k):return k not in room_kinds)
-	expect(bins.size()==83 and bins.size()==hall_kinds.size() and hall_kinds.all(func(k):return bins.has(k)),"All stocked kinds have one physical location")
+	expect(bins.size()==hall_kinds.size() and hall_kinds.all(func(k):return bins.has(k)),"All stocked kinds have one physical location: missing "+str(hall_kinds.filter(func(k):return not bins.has(k))))
 	var racked: Array = ["or-110","or-120","h-12025"].filter(func(k):return game.bins.has(k) and game.bins[k].global_position.x<room.annex.x1 and game.bins[k].get_parent().get_parent().name=="OrientationRack")
 	expect(racked.size()==3 and room_kinds.all(func(k):return k in racked or k=="or-100"),"The orientation room's three stocked parts are in its own rack: "+str(racked))
 	expect(errors.is_empty(),"Family, facing, section, label, count and drawer/shelf contract: "+str(errors))
@@ -216,10 +223,10 @@ func geometry() -> void:
 		expect(clear and is_equal_approx(task.sweep_radius,1.2),id+" route clears hall and benches")
 
 func builds() -> void:
-	var homes := {"pad_1":Vector2(-10.1,.1),"pad_2":Vector2(-6.5,.1),"pitch":Vector2(-5.45,0)}
-	expect(hall.starts.size()==3,"Both heel pads and the pitch motor start on benches")
+	var homes := {"pitch":Vector2(-5.45,0),"roll_drive":Vector2(-10.1,.1),"toe_drive":Vector2(-6.5,.1),"junction_box":Vector2(-8.98,-.12)}
+	expect(hall.starts.size()==4,"The pitch motor and the foot bench interludes start on benches")
 	for start in hall.starts:
-		var bench: Dictionary = hall.benches[0 if start.build=="pad_1" else 1]
+		var bench: Dictionary = hall.benches[0 if start.x<hall.benches[0].x1 else 1]
 		var body: WorkshopPart = game.bodies[start.build]
 		var root_mesh: MeshInstance3D = body.get_child(0)
 		var visual := root_mesh.global_transform*root_mesh.mesh.get_aabb()
@@ -278,40 +285,45 @@ func collect_from_shelf(family: String, uid: String) -> void:
 	expect(bin.get_node("ShelfPart").visible and game.model.count_at(kind,"bin")==1,"Returning "+family+" refreshes prop and count")
 
 func collect_and_hang() -> void:
-	var drawer: Node3D = game.bins.sleeve
+	var drawer: Node3D = game.bins["w-12"]
+	var stocked: int = game.model.count_at("w-12","bin")
 	var point := drawer.global_transform*Vector3(0,.13,.27)
-	game.automation.place_player(Vector3(point.x+1.25,.01,point.z))
+	var front: Vector3 = point+drawer.global_basis.z*1.0
+	game.automation.place_player(Vector3(front.x,.01,front.z))
 	game.automation.look_at_point(point)
 	game._update_target()
 	var driver := PlayerDriver.new(game)
 	driver.tap(KEY_E)
-	expect(game.selected_kind=="sleeve" and game.model.count_at("sleeve","bin")==0,"Side-facing drawer stocks a pocket and empties its stock")
-	aim(game.bodies.pad_1.global_position,1.5)
+	expect(game.selected_kind=="w-12" and game.model.count_at("w-12","bin")<stocked,"A fastener drawer stocks a pocket from its stock")
+	aim(game.bodies.roll_drive.global_position,1.5)
 	driver.tap(KEY_E)
-	expect(game.held_build()=="pad_1","Desktop pickup selects the loose pad")
+	expect(game.held_build()=="roll_drive","Desktop pickup selects the loose roll actuator")
 	var station: Node3D = game.stations.prep
 	aim(station.global_position,1.5)
-	for i in 10:game.apply_carry_intent(game.bodies.pad_1,1.0/60)
+	for i in 10:game.apply_carry_intent(game.bodies.roll_drive,1.0/60)
 	game._update_target()
 	button(true)
 	button(false)
-	expect(game.model.assemblies.pad_1.location=="station:prep","Ordinary left click suspends the pad at stand A")
-	var slot := "sleeve_0"
-	aim(game.components.slot_point("pad_1",slot),1.3)
+	expect(game.model.assemblies.roll_drive.location=="station:prep","Ordinary left click suspends the actuator at stand A")
+	# Its drive cartridge first (a hand part), then the first washer through the preview.
+	game.automation.fill("roll_drive",1)
+	var slot := "W-12__073"
+	aim(game.components.slot_point("roll_drive",slot),1.3)
 	button(true)
 	button(false)
-	expect(not game.model.assemblies.pad_1.slots[slot].is_empty(),"Fit a sleeve on the workbench through the preview")
-	var undo: Dictionary = game.model.undo("pad_1")
-	game.components.sync("pad_1")
-	expect(undo.ok and game.model.assemblies.pad_1.slots[slot].is_empty() and game.model.integrity_errors().is_empty(),"Undo restores the sleeve without disturbing the build")
+	expect(not game.model.assemblies.roll_drive.slots[slot].is_empty(),"Fit a washer on the workbench through the preview")
+	var undo: Dictionary = game.model.undo("roll_drive")
+	game.components.sync("roll_drive")
+	expect(undo.ok and game.model.assemblies.roll_drive.slots[slot].is_empty() and game.model.integrity_errors().is_empty(),"Undo restores the washer without disturbing the build")
+	for index in AssemblyModel.POCKET_SLOTS:game.model.clear_pocket(index)
 
 func finished_builds() -> void:
-	for id in ["pad_1","pad_2","pitch"]:
-		if id!="pad_1":game.automation.suspend_at_station(id,"prep2" if id=="pad_2" else "prep3")
+	for id in ["roll_drive","toe_drive","pitch"]:
+		if id!="roll_drive":game.automation.suspend_at_station(id,"prep2" if id=="toe_drive" else "prep3")
 		game.automation.fill(id)
 		var body: WorkshopPart = game.bodies[id]
 		var fits := SolidHandling.fits_station(body,game.stations.prep)
-		expect(game.build_prepared(id) and fits,"%s completed collision sweep radius %.5f m"%[id,body.get_meta("sweep_radius",0.0)])
+		expect(game.build_prepared(id) and fits,"%s completed collision sweep radius %.5f m prepared %s fits %s"%[id,body.get_meta("sweep_radius",0.0),game.build_prepared(id),fits])
 
 func recover_motor() -> void:
 	var motor: WorkshopPart = game.bodies.pitch
@@ -326,7 +338,7 @@ func recover_motor() -> void:
 func controls() -> void:
 	expect(game.stations.keys()==["prep","prep2","prep3","prep4","prep5","prep6"] and stands.controls().size()==12,"Four hall stands and the orientation room's two, each with two controls")
 	var station: Node3D = game.stations.prep4
-	expect(game.automation.suspend_at_station("pad_1","prep4").is_empty(),"A pad fits the fourth stand")
+	expect(game.automation.suspend_at_station("junction_box","prep4").is_empty(),"The junction box fits the fourth stand")
 	var input := InputEventMouseMotion.new()
 	var quarter_turn := Basis(Vector3.UP,PI/2)
 	var tipped := Basis(Vector3.RIGHT,-.36)
@@ -363,12 +375,12 @@ func controls() -> void:
 		var tilt := tipped if axis=="tilt" else Basis.IDENTITY
 		var wheel_basis := tilt*Basis(Vector3.BACK,PI/2)
 		expect(stand.pad.basis.is_equal_approx(Basis.IDENTITY) and stand.dial.basis.is_equal_approx(quarter_turn) and stand.wheel.basis.is_equal_approx(wheel_basis),"Rectangular pad stays fixed and controls follow their axes")
-		var pad: WorkshopPart = game.bodies.pad_1
+		var pad: WorkshopPart = game.bodies.junction_box
 		pad.force_update_transform()
 		var physical: Transform3D = PhysicsServer3D.body_get_state(pad.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM)
 		expect(physical.is_equal_approx(station.global_transform) and pad.get_child(0).global_transform.is_equal_approx(physical),"Pad mesh and physics follow before the next tick")
 		button(false)
-		expect(not game.desktop_input.dragging() and game.bodies.pad_1.global_transform.is_equal_approx(station.global_transform),"Release leaves suspended work at the new pose")
+		expect(not game.desktop_input.dragging() and game.bodies.junction_box.global_transform.is_equal_approx(station.global_transform),"Release leaves suspended work at the new pose")
 		var pose := tilt*quarter_turn*game.PREP_BASIS
 		expect(station.basis.is_equal_approx(pose) and game.stations.prep2.basis.is_equal_approx(game.PREP_BASIS),"Only "+axis+" changes, on stand D")
 	for axis in ["turn","tilt"]:

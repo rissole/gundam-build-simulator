@@ -58,37 +58,39 @@ func routes(game: Node, hip: Gate, foot: Gate) -> void:
 	crane.task="pelvis";crane.uid="pelvis";crane.config={"spec":crane.tasks.pelvis}
 	crane.station="park";crane.raised=true
 	crane.END_IDS=["a","b"];crane.endpoints={"a":{"state":"stowed","point":""},"b":{"state":"stowed","point":""}}
-	expect(game.model.assemblies.pelvis.location=="support:bulky_fixture" and game.model.assemblies.foot.location=="support:foot_store","fresh hip waits on the heavy module rig and the foot in its bay")
-	# The hip is not ready (pins out): the leg's first load is offered, not held up.
+	expect(game.model.assemblies.pelvis.location=="support:bulky_fixture" and game.model.items["FA-103__001"].location=="support:foot_cradle_pad","fresh hip waits on the heavy module rig and the ankle cradle on its bay pad")
+	# The foot frame is built up to the cradle step (stand-in identities).
+	for sid in game.model.slot_definition("foot","FA-103__001").get("requires",[]):game.model.assemblies.foot.slots[sid]="frame"
+	# The hip is not ready (pins out): the leg's first load (the foot's ankle cradle) is offered, not held up.
 	hip.source="Insert both waist lock pins first."
-	expect(crane.next_route()=="foot" and crane.next_hint().is_empty(),"leg first: the foot is offered while the hip waits on its rig, got "+crane.next_route())
-	expect(crane.menu_options().map(func(o):return o.action)==["pickup"] and crane.action_error("pickup").is_empty(),"the console offers the foot pickup: "+crane.action_error("pickup"))
+	expect(crane.next_route()=="foot_cradle" and crane.next_hint().is_empty(),"leg first: the cradle is offered while the hip waits on its rig, got "+crane.next_route())
+	expect(crane.menu_options().map(func(o):return o.action)==["pickup"] and crane.action_error("pickup").is_empty(),"the console offers the cradle pickup: "+crane.action_error("pickup"))
 	# Nothing ready: the first waiting load is named and says why.
-	foot.receiving="Return the empty foot rig to dispatch first."
+	foot.receiving="Close the rear clamps first."
 	expect(crane.next_route()=="pelvis" and crane.next_hint()==hip.source,"with no load ready the first waiting load explains itself: "+crane.next_route()+" "+crane.next_hint())
 	# Both ready: the authored order decides.
 	foot.receiving="";hip.source=""
 	expect(crane.next_route()=="pelvis","both ready: the authored order offers the hip first")
 	# The crane keeps the load it went to collect.
-	crane.task="foot";crane.config={"spec":crane.tasks.foot};crane.uid="foot";crane.station="source"
-	expect(crane.next_route()=="foot","over the foot, the crane keeps the foot although the hip became ready")
+	crane.task="foot_cradle";crane.config={"spec":crane.tasks.foot_cradle};crane.uid="FA-103__001";crane.station="source"
+	expect(crane.next_route()=="foot_cradle","over the cradle, the crane keeps the cradle although the hip became ready")
 	# Travelling to it (the console pickup parks the station while it moves) and
 	# flying a ridden hook to it keep it too.
 	crane.station="park";crane.motion="go:source"
-	expect(crane.next_route()=="foot","travelling to the foot, the crane keeps the foot")
+	expect(crane.next_route()=="foot_cradle","travelling to the cradle, the crane keeps the cradle")
 	var ride=preload("res://scripts/crane_ride.gd").new();ride.crane=crane
 	var layout: Dictionary=Layout.layout();ride.spec=ride.resolve(layout.crane,layout.workshop)
-	expect(ride.route()==ride.spec.routes.foot,"while the crane travels, the platform keeps the foot's ride data")
+	expect(ride.route()==ride.spec.routes.foot_cradle,"while the crane travels, the platform keeps the cradle's ride data")
 	crane.motion="";ride.phase="fly"
 	ride._match_rig()
-	expect(crane.task=="foot" and ride.route()==ride.spec.routes.foot,"a ridden flight keeps the foot although the hip became ready")
+	expect(crane.task=="foot_cradle" and ride.route()==ride.spec.routes.foot_cradle,"a ridden flight keeps the cradle although the hip became ready")
 	ride.phase=""
 	expect(crane.next_route()=="pelvis" and ride.route()==ride.spec.routes.pelvis,"parked again, the order offers the hip")
 	ride.free()
 	memo(crane)
-	# The leg proceeds past the foot while the hip still waits.
+	# The leg proceeds past the cradle while the hip still waits.
 	hip.source="Insert both waist lock pins first."
-	expect(game.model.transfer_supported_assembly("foot","foot_store","crane_rigging").is_empty() and game.model.transfer_supported_assembly("foot","crane_rigging","foot_carrier").is_empty(),"the foot is delivered to its carrier")
+	expect(game.model.transfer_supported_item("FA-103__001","foot_cradle_pad","crane_rigging").is_empty() and game.model.install_supported("foot","FA-103__001","FA-103__001","crane_rigging").ok,"the cradle is delivered into the foot frame")
 	expect(crane._ready_error("shin").contains("foot") and crane.next_route()=="pelvis" and crane.next_hint()==hip.source,"the shin waits for the fitted foot; with nothing ready the hip is named: "+crane.next_route()+" "+crane.next_hint())
 	game.model.assemblies.left_leg.slots.foot="foot"
 	expect(crane.next_route()=="shin" and crane.next_hint().is_empty(),"with the foot fitted the shin is offered before the hip is delivered")
@@ -99,14 +101,14 @@ func routes(game: Node, hip: Gate, foot: Gate) -> void:
 ## still waits its turn in crane.order, even when its receiver would accept.
 func order_gate(game: Node, crane: Node, hip: Gate, foot: Gate) -> void:
 	var order: Array=Layout.layout().crane.order
-	expect(order[0] is Array and order[0]==["pelvis","foot","shin","fork","spar"] and order.slice(1).all(func(step):return step is String),"one group (hip and first leg), then single steps")
+	expect(order[0] is Array and order[0]==["pelvis","foot_cradle","shin","fork","spar"] and order.slice(1).all(func(step):return step is String),"one group (hip and first leg), then single steps")
 	expect(game.model.transfer_supported_assembly("pelvis","bulky_fixture","crane_rigging").is_empty() and game.model.transfer_supported_assembly("pelvis","crane_rigging","pelvis_gantry").is_empty(),"the hip is on the gantry")
-	hip.also=["core","head_baseplate"];foot.also=["right_foot"]
+	hip.also=["core","head_baseplate"];var carrier:=gate(game,"foot_carrier","");carrier.also=["right_foot"]
 	var cassette:=gate(game,"arm_cassette","arm_cassette")
 	expect(crane._ready_error("core_store").is_empty() and crane._ready_error("head_baseplate_to_fixture").is_empty() and crane._ready_error("cassette").is_empty() and crane._ready_error("right_foot").is_empty(),"later trips whose receivers accept are ready")
 	expect(crane.next_route()=="shin" and crane.next_hint().contains("foot"),"the shin, waiting for its fitted foot, still holds them back: "+crane.next_route()+" "+crane.next_hint())
 	expect(crane.load_text()=="Next pickup: "+crane._load_title("shin"),"the console names the shin: "+crane.load_text())
-	hip.also=[];foot.also=[]
+	hip.also=[];carrier.also=[]
 
 ## A console refresh or ride tick asks several times and gets one answer; a
 ## command in between asks again.
@@ -178,7 +180,7 @@ func legs_first(game: Node, gantry: Node) -> void:
 func run() -> void:
 	var game=Workshop.new();root.add_child(game)
 	expect(game.setup().is_empty(),"authored stock configures")
-	var hip:=gate(game,"module_supports","pelvis");var foot:=gate(game,"foot_carrier","foot");gate(game,"leg_rail","LG-100__001")
+	var hip:=gate(game,"module_supports","pelvis");var foot:=gate(game,"foot_jig","FA-103__001");gate(game,"leg_rail","LG-100__001")
 	routes(game,hip,foot)
 	game.free()
 	game=Workshop.new();root.add_child(game)

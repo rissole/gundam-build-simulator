@@ -7,7 +7,7 @@ func run() -> void:
 	var before=snapshot(game.model)
 	Staging.prepare(game)
 	expect(game.model.milestone("right_foot","complete"),"production staging prepares right foot")
-	for owner in ["pad_1","pad_2","pitch","foot"]:
+	for owner in ["ring","forefoot","adapter","pitch","roll_drive","toe_drive","junction_box","foot"]:
 		var definition: Dictionary=game.runtime.definition(owner)
 		var preserved=true
 		for spec in definition.slots.values():
@@ -18,11 +18,15 @@ func run() -> void:
 	var candidates: Array[Dictionary]=[{"type":"carry"},{"type":"station"},{"type":"mount"},{"type":"bin","kind":"nonexistent"}]
 	expect(policy.filter_candidates(candidates)==candidates.slice(0,3),"filter retains carry/station/mount and removes empty stock")
 	var carrier=preload("res://scripts/foot_carrier.gd").new();game.add_child(carrier);carrier.game=game
-	for owner in ["foot","pad_1","pad_2","pitch"]:
+	for owner in ["foot","ring","forefoot","pitch","junction_box"]:
 		expect(not carrier.undo(owner).handled and policy.undo_error(owner).is_empty(),"fixture permits local correction of "+owner)
 	for owner in policy.RIGHT_FOOT:expect(not policy.undo_error(owner).is_empty(),"supplied branch rejects undo: "+owner)
-	expect(game.model.transfer_supported_assembly("foot","foot_store","crane_rigging").is_empty(),"supply departure from foot fixture through model")
-	for owner in ["foot","pad_1","pad_2","pitch"]:expect(not carrier.undo(owner).error.is_empty(),"departed foot cannot undo internal work: "+owner)
+	# Handed to the sole support the foot is still armoured at dispatch; once it
+	# leaves for the leg its internal work stays done.
+	expect(game.model.transfer_supported_assembly("foot","foot_jig","foot_carrier").is_empty(),"the jig hands the foot to the sole support through the model")
+	expect(not carrier.undo("foot").handled,"armour work on the sole support at dispatch can still be corrected")
+	carrier.path=1.0
+	for owner in ["foot","ring","forefoot","pitch","junction_box"]:expect(not carrier.undo(owner).error.is_empty(),"departed foot cannot undo internal work: "+owner)
 	expect(game.model.integrity_errors().is_empty(),"staging and transfer conserve ownership")
 	var fresh=preload("res://scripts/workshop_content.gd").load_workshop()
 	expect(fresh.scenario==game.loaded.scenario,"content loader returns fresh unchanged source data")

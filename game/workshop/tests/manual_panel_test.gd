@@ -14,9 +14,9 @@ func run() -> void:
 	var title: String = game.hud.page_title.text
 	var row: Node = game.hud.objective_rows.get_child(0)
 	var objective: String = row.get_node("text").text
-	var count: String = row.get_node("count").text
-	expect(chapter == "LEFT-FOOT HEEL PADS · STEP 1 OF 4" and title == "Prepare a heel pad" and objective == "Fit 4 × FA-305" and count == "0/4","current step panel shows the first heel-pad objective, got %s | %s | %s | %s"%[chapter,title,objective,count])
-	expect(game.hud.goal_label.text=="Hang FA-302 (heel pad) on a workbench stand and fit its four sleeves.","The pad goal names the starting piece and generic stand")
+	var count: String = row.get_node("count").text if row.has_node("count") else ""
+	expect(chapter == "LEFT-FOOT FRAME · STEP 1 OF 18" and title == "Outer rear rail" and objective.contains("FA-100") and count.is_empty(),"current step panel shows the first foot-frame objective, got %s | %s | %s | %s"%[chapter,title,objective,count])
+	expect(game.hud.goal_label.text=="Lay FA-100-A in the outer rear jaws.","The frame goal names the starting piece and the rig jaws")
 	var tracked: Dictionary = game.manual_progress.tracked()
 	game.hud.browser.open_browser()
 	var selected: Dictionary = game.hud.browser.selected_step()

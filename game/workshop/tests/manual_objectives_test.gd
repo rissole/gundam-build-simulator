@@ -140,6 +140,7 @@ func run() -> void:
 	var commands = {"service_crane":preload("res://scripts/service_crane.gd").MANUAL_COMMANDS,"foot_carrier":preload("res://scripts/foot_carrier.gd").MANUAL_COMMANDS,"module_supports":rig_commands,"leg_rail":preload("res://scripts/indexed_leg_rail.gd").MANUAL_COMMANDS,"captive_controls":preload("res://scripts/captive_controls.gd").lock_commands(lock_ids),"core_guide":preload("res://scripts/core_guide.gd").MANUAL_COMMANDS,"backpack_hinge":preload("res://scripts/backpack_hinge.gd").MANUAL_COMMANDS}
 	commands["workshop_access"] = preload("res://tests/kit/manual_fronts.gd").MANUAL_COMMANDS
 	commands["orientation"] = preload("res://scripts/orientation_room.gd").MANUAL_COMMANDS
+	commands["foot_jig"] = preload("res://scripts/foot_jig.gd").MANUAL_COMMANDS
 	commands["joint_restraints"] = preload("res://scripts/passive_joint_restraints.gd").command_ids(layout.restraints)
 	var shoulder_commands = preload("res://scripts/shoulder_support.gd").MANUAL_COMMANDS
 	commands["left_shoulder"] = shoulder_commands
@@ -183,7 +184,7 @@ func run() -> void:
 		for step in definitions[def_id].manual:
 			if step.has("objectives"):found = true
 		expect(found,def_id+" has an objective page")
-	for def_id in ["pitch_actuator","foot","heel_pad"]:
+	for def_id in ["pitch_actuator","foot","ring","forefoot","roll_actuator","forefoot_actuator","junction_box","ankle_adapter"]:
 		for step in definitions[def_id].manual:
 			var view := str(step.get("view",""))
 			if view != "components" and view != "prepare":continue
@@ -205,6 +206,7 @@ func run() -> void:
 	crane.station = "park";crane.raised = true;crane.motion = "";crane.moving = false
 	crane.endpoints.a.state = "stowed";crane.endpoints.b.state = "stowed"
 	var parked_options: Array = crane.menu_options()
+	# The hip and the foot's ankle cradle share the first group; with the frame unbuilt the hip is offered.
 	expect(crane.next_route() == "pelvis" and option_label(parked_options,"pickup") == "Move to Heavy Module Bay" and plain_menu(parked_options),"pelvis pickup label, got "+str(parked_options)+" route "+crane.next_route())
 	crane.station = "source";crane.raised = true
 	crane.endpoints.a.state = "attached";crane.endpoints.b.state = "attached"
@@ -254,8 +256,10 @@ func run() -> void:
 	expect(pelvis_receiver == "Crane: Hold C over the Final Assembly Bay to land it","ridden pelvis landing objective, got "+pelvis_receiver)
 	expect(pelvis_release == "Crane: Release the magnets","ridden pelvis release objective, got "+pelvis_release)
 	expect(pelvis_jaws == "Gantry: Close the hold-down jaws" and pelvis_jaws == "Gantry: "+supports.command_label("close_jaws"),"pelvis jaw objective, got "+pelvis_jaws)
-	var deliver: Dictionary = definitions[left_definition].manual[1]
-	expect(str(deliver.title) == "Deliver the foot" and str(deliver.objectives[0].task) == "foot","left foot delivery, got "+str(deliver.title)+" "+str(deliver.objectives[0].get("task","")))
+	# The left foot is built on the foot rig; its only crane trip is the ankle cradle.
+	expect(page_named(definitions[left_definition].manual,"Deliver the foot").is_empty(),"the left leg no longer cranes in a prepared foot")
+	var cradle := page_named(definitions.foot.manual,"Crane in the ankle cradle")
+	expect(str(cradle.objectives[0].task) == "foot_cradle","the cradle page rides the cradle trip, got "+str(cradle.objectives[0].get("task","")))
 	var right_deliver: Dictionary = definitions.right_leg.manual[1]
 	expect(str(right_deliver.objectives[0].task) == "right_foot","right foot pickup task, got "+str(right_deliver.objectives[0].get("task","")))
 	var dock := page_named(definitions[left_definition].manual,"Dock the prepared foot")

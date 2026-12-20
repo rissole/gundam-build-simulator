@@ -30,7 +30,10 @@ func robot_content() -> Dictionary:
 	var number := RegEx.create_from_string("^[A-Z]+(-[A-Z])?-[A-Z]?[0-9]+(-[A-Z])?$")
 	var worded: Array = kinds_by_family.keys().filter(func(family): return number.search(family) == null)
 	expect(worded.is_empty(), "Part numbers contain no words: " + str(worded))
-	var unpaired: Array = kinds_by_family.keys().filter(func(family): return (family.ends_with("-L") and not kinds_by_family.has(family.trim_suffix("-L") + "-R")) or (family.ends_with("-R") and not kinds_by_family.has(family.trim_suffix("-R") + "-L")))
+	# The frame-up left foot's handed parts (FA-…-L) mirror into the supplied right
+	# foot, which is visible context rather than stock, so they have no -R drawer.
+	var left_only: Array = loaded.content.get("left_only_families", [])
+	var unpaired: Array = kinds_by_family.keys().filter(func(family): return family not in left_only and ((family.ends_with("-L") and not kinds_by_family.has(family.trim_suffix("-L") + "-R")) or (family.ends_with("-R") and not kinds_by_family.has(family.trim_suffix("-R") + "-L"))))
 	expect(unpaired.is_empty(), "Handed part numbers come in -L/-R pairs: " + str(unpaired))
 	return {"model": model, "data": data, "content": content, "scenario": scenario}
 
@@ -45,10 +48,13 @@ func _stage_slot(model: AssemblyModel, owner: String, sid: String) -> bool:
 	if not model.assemblies[owner].slots[sid].is_empty(): return true
 	var spec: Dictionary = model.slot_definition(owner, sid)
 	if spec.has("assembly"):
-		var child: String = {"heel_1": "pad_1", "heel_2": "pad_2", "pitch": "pitch", "foot": "foot"}.get(sid, "")
+		var child: String = sid if model.assemblies.has(sid) else ""
 		if child.is_empty(): return false
 		if spec.get("support_required", false):
-			return model.install_supported(owner, sid, child, "foot_carrier").ok
+			# The foot rides the sole support; the ring and forefoot ride the jig's prop and carriage.
+			var support: String = "foot_carrier" if sid == "foot" else spec.source_supports[0]
+			if sid != "foot": model.assemblies[child].location = "support:" + support
+			return model.install_supported(owner, sid, child, support).ok
 		model.move_assembly(child, "held")
 		return model.install(owner, sid, child).ok
 	var uid: String = spec.get("pose_source", "")
@@ -84,14 +90,17 @@ func fill(model: AssemblyModel, owner: String, slot_ids: Array) -> bool:
 func prepared_foot(t: Dictionary) -> void:
 	var model: AssemblyModel = t.model
 	for foot in ["foot","right_foot"]:
-		for owner in ["pad_1","pad_2","pitch"] if foot=="foot" else t.content.prepared_branches[foot]:
-			model.move_assembly(owner, "station:" + owner)
+		for owner in ["ring","forefoot","adapter","pitch","roll_drive","toe_drive","junction_box"] if foot=="foot" else t.content.prepared_branches[foot]:
+			if owner in ["ring","forefoot"]:model.assemblies[owner].location = "support:" + {"ring":"foot_prop","forefoot":"foot_carriage"}[owner]
+			else:model.move_assembly(owner, "station:" + owner)
 			expect(fill(model, owner, model.definitions.assemblies[model.assemblies[owner].definition].slots.keys()), "Prepare existing child " + owner)
-		expect(fill(model, foot, model.definitions.assemblies[model.assemblies[foot].definition].slots.keys()), foot+" includes all its child assemblies")
+		var filled: bool = fill(model, foot, model.definitions.assemblies[model.assemblies[foot].definition].slots.keys())
+		var empty: Array = model.assemblies[foot].slots.keys().filter(func(sid): return model.assemblies[foot].slots[sid].is_empty())
+		expect(filled, foot+" includes all its child assemblies "+str(empty.slice(0,6)))
 	# The orientation room's hub is its build's root, owned from the start.
 	var installed = model.items.values().filter(func(record): return not record.owner.is_empty() and record.kind != "or-100").size()
-	expect(installed == 270, "Prepared boundary installs exactly 135 identities in each foot")
-	expect(model.assemblies.foot.location == "support:foot_store" and model.assemblies.right_foot.location == "support:right_foot_store", "Prepared feet remain on their separate source supports")
+	expect(installed == 871, "Prepared boundary installs the left foot's 736 identities and the right foot's 135")
+	expect(model.assemblies.foot.location == "support:foot_jig" and model.assemblies.right_foot.location == "support:right_foot_store", "Prepared feet remain on their separate source supports")
 	for owner in ["left_leg", "right_leg", "pelvis", "chest"]:
 		expect(model.assemblies[owner].slots.values().all(func(uid): return uid == ""), "Prepared boundary leaves every " + owner + " connection empty")
 
@@ -100,6 +109,11 @@ func coverage(t: Dictionary) -> void:
 	for task in layout.crane.tasks.values():
 		if task.get("payload","")=="assembly":
 			expect(t.model.assemblies.has(task.load_uid) and t.model.support_error(task.load_uid,task.source_support).is_empty() and t.model.support_error(task.load_uid,task.support).is_empty(), "Assembly load has its own identity and compatible source/crane supports: "+task.load_uid)
+			continue
+		if not t.content.equipment.parts.has(task.load_uid):
+			# The ankle cradle is frame-up foot stock on its own bay pad.
+			var stock: Array = t.scenario.parts.filter(func(part): return part.instance_id == task.load_uid)
+			expect(stock.size() == 1 and stock[0].location == "support:" + task.source_support, "Foot stock crane load starts on its source support: " + task.load_uid)
 			continue
 		var info: Dictionary = t.content.equipment.parts[task.load_uid]
 		expect(info.stock_position == task.source_pose.position and info.support == task.source_support and info.delivery_support == task.support, "Source inventory position and support follow authoritative crane task " + task.slot)
@@ -131,7 +145,7 @@ func reject_variant(model: AssemblyModel, owner: String, sid: String, uid: Strin
 
 func complete_leg(t: Dictionary, harness_first: bool) -> void:
 	var model: AssemblyModel = t.model
-	expect(model.transfer_supported_assembly("foot","foot_store","crane_rigging").is_empty() and model.transfer_supported_assembly("foot","crane_rigging","foot_carrier").is_empty(), "Same prepared foot transfers from storage through the crane to its carrier")
+	expect(model.transfer_supported_assembly("foot","foot_jig","foot_carrier").is_empty(), "The same built foot hands over from the jig to the sole support")
 	expect(stage_slot(model, "left_leg", "foot"), "Guided foot mounts only from real carrier")
 	var spec: Dictionary = model.slot_definition("left_leg", "shin")
 	expect(spec.source_supports == ["crane_rigging"], "Shin installation uses crane rather than direct rack")
@@ -182,7 +196,7 @@ func complete_retention(t: Dictionary) -> void:
 	expect(model.milestone("pelvis", "left_ring_secured") and not model.milestone("pelvis", "left_leg_secured"), "Both halves and every pair secure the ring; stop cage and cylinders remain necessary")
 	expect(fill(model,"pelvis",t.data.assemblies.pelvis.milestones.left_leg_secured), "Remaining left hip cage and pinned cylinders fit")
 	expect(model.milestone("pelvis", "left_leg_secured"), "Complete left hip retention establishes structural security")
-	expect(model.items.values().filter(func(record):return not record.owner.is_empty() and record.kind != "or-100").size()==329, "Both prepared feet and completed left leg/hip own 329 physical identities; wider stock remains available")
+	expect(model.items.values().filter(func(record):return not record.owner.is_empty() and record.kind != "or-100").size()==930, "Both prepared feet (871) and completed left leg/hip own 930 physical identities; wider stock remains available")
 	expect(model.integrity_errors().is_empty(), "Complete mounted child graph preserves physical ownership")
 	for sid in t.data.assemblies.pelvis.milestones.left_leg_secured:
 		if sid != "left_leg": expect(model.slot_definition("pelvis", sid).undo_requires_support == "leg_holder", "Retention recovery declares reacquired rail support: " + sid)
@@ -223,19 +237,19 @@ func recover(t: Dictionary) -> void:
 			expect(false,"Structural recovery must make progress at " + step.slot)
 			break
 	expect(model.assemblies.foot.location == "support:foot_carrier" and model.assemblies.foot.parent.is_empty(),"Full reverse returns the same prepared foot to its carrier")
-	expect(model.items.values().filter(func(record):return not record.owner.is_empty() and record.kind != "or-100").size() == 270,"Local left-leg recovery preserves both supplied feet's 270 identities")
+	expect(model.items.values().filter(func(record):return not record.owner.is_empty() and record.kind != "or-100").size() == 871,"Local left-leg recovery preserves both feet's 871 identities")
 	expect(model.integrity_errors().is_empty(),"Full structural reverse preserves physical inventory ownership")
 
 func run() -> void:
 	for harness_first in [false, true]:
 		var t = robot_content()
 		# Plus the orientation room's five: hub, gear ring, power cell and two screws.
-		expect(t.model.items.size() == 520 and t.content.parts.size() == 385, "Workshop supplies 135 base foot identities, the audited 380 robot identities and 5 orientation identities")
-		expect(t.model.items.values().filter(func(record): return record.kind == "washer").size() == 40, "Forty M24 washers share one stock type across feet, legs and hips")
+		expect(t.model.items.size() == 1121 and t.content.parts.size() == 385, "Workshop supplies 135 base foot identities, 601 frame-up foot identities, the audited 380 robot identities and 5 orientation identities")
+		expect(t.model.items.values().filter(func(record): return record.kind == "washer").size() == 96, "Ninety-six M24 washers share one stock type across feet, legs and hips")
 		if not harness_first:
 			coverage(t)
 			for kind in ["washer", "w-12", "h-12050"]:
-				var total: int = {"washer":40, "w-12":80, "h-12050":20}[kind]
+				var total: int = {"washer":96, "w-12":212, "h-12050":36}[kind]
 				expect(t.model.count_at(kind, "bin") == total, "Canonical drawer retains every physical copy: " + kind)
 				var pocket: Dictionary = t.model.stock_pocket(kind)
 				expect(pocket.ok and pocket.taken == mini(total,AssemblyModel.STACK_LIMIT) and t.model.pocket_size(pocket.index) == mini(total,AssemblyModel.STACK_LIMIT), "One drawer supplies one shared pocket stack: " + kind)

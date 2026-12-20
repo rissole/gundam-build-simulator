@@ -70,6 +70,7 @@ func run() -> void:
 	machine(preload("res://tests/kit/manual_fronts.gd"),"workshop_access")
 	machine(preload("res://scripts/indexed_leg_rail.gd"),"leg_rail")
 	machine(preload("res://scripts/foot_carrier.gd"),"foot_carrier")
+	machine(preload("res://scripts/foot_jig.gd"),"foot_jig")
 	machine(preload("res://scripts/captive_controls.gd"),"captive_controls").real.specs = game.leg_content.equipment.captive_controls
 	var supports := machine(preload("res://scripts/module_supports.gd"),"module_supports")
 	supports.real.locks = {"yaw":false,"lean":false};supports.real.jaws.resize(4)

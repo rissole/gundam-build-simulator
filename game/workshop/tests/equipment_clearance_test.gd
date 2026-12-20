@@ -80,7 +80,7 @@ func run() -> void:
 	access=game.equipment.get_equipment("workshop_access")
 	supports=game.equipment.get_equipment("module_supports")
 	carrier=game.equipment.get_equipment("foot_carrier")
-	fixture=game.foot_fixture
+	fixture=game.equipment.get_equipment("foot_jig")
 	blockout=game.leg_layout.blockout
 	query.shape=probe;query.collide_with_areas=false
 	_leg_states()
@@ -356,15 +356,19 @@ func _leg_states() -> void:
 
 func _foot_states() -> void:
 	var boxes=foot_boxes()
-	var origin: Vector3=fixture.work_origin
-	var clamps: Array[RID]=[];preload("res://scripts/motion_sweep.gd").collect_rids(fixture.rotator,clamps)
-	for degrees in [0,45,90,-45,-90]:
-		var pose=Transform3D(Basis(Vector3.BACK,deg_to_rad(degrees)),origin)
-		fixture._apply_pose(pose)
-		measure("foot rig","foot turned %d° in the foot rig"%degrees,[{"name":"foot","frame":pose,"boxes":boxes}],[],clamps,true)
-	fixture._apply_pose(Transform3D(Basis.IDENTITY,origin))
+	# The frame-up jig rolls the foot from upright to sole-out (0°–90°).
+	var clamps: Array[RID]=fixture.hardware.duplicate()
+	for degrees in [0,30,60,90]:
+		fixture.roll_deg=float(degrees);fixture._pose()
+		var pose: Transform3D=game.runtime.node("foot").global_transform
+		measure("foot rig","foot rolled %d° on the foot jig"%degrees,[{"name":"foot","frame":pose,"boxes":boxes}],[],clamps,true)
+	fixture.roll_deg=0.0;fixture._pose()
 	var carrier_rids: Array[RID]=[];preload("res://scripts/motion_sweep.gd").collect_rids(carrier,carrier_rids)
-	for task in ["foot","right_foot"]:
+	# The right foot arrives after the left foot left the jig: beams folded, sole support up.
+	var foot_location: String=game.model.assemblies.foot.location
+	game.model.assemblies.foot.location="support:foot_carrier";fixture.rear_clamps_closed=false;fixture._pose()
+	carrier.park=0.0;carrier._pose()
+	for task in ["right_foot"]:
 		var route: Array=game.leg_layout.crane_contract(task).route
 		# The source store holds the foot at the first pose; the carrier
 		# receives it over the last two legs (approach and set-down).
@@ -372,7 +376,6 @@ func _foot_states() -> void:
 		var store_prefix=task+"_store_"
 		for id in blockout.pieces:
 			if id.begins_with(store_prefix) and blockout.pieces[id].has("body"):source.append(blockout.pieces[id].body.get_rid())
-		preload("res://scripts/motion_sweep.gd").collect_rids(fixture.carriage,source)
 		for leg in range(route.size()-1):
 			for t in [0.0,.5]:
 				var pose: Transform3D=route[leg].interpolate_with(route[leg+1],t)
@@ -390,7 +393,8 @@ func _foot_states() -> void:
 			rids.append_array(cradle.hardware)
 			holder=_holder(cradle.geometry(Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3(rail.spec.station_x,rail.spec.base_y+rail.spec.lying_lift,rail.spec.home_z-rail.spec.pivot)),rail.spec.station_x,rail.spec.home_z,0,0,0))
 		measure("foot carrier","foot on the carrier, path %.1f"%path,[{"name":"foot","frame":carrier.pose_at(path),"boxes":boxes}],holder,rids,false,true)
-	carrier.path=0.0;carrier._pose()
+	carrier.path=0.0;carrier.park=1.0;carrier._pose()
+	game.model.assemblies.foot.location=foot_location;fixture._pose()
 
 # --- Heavy module rig, crane and gantry --------------------------------------
 
@@ -504,7 +508,8 @@ func _report() -> void:
 		print("CLEARANCE ",status," %-16s | %-60s | %-28s | %-44s | %6.2f / %.2f"%[row.equipment,row.state,row.envelope,row.collider,row.clearance,row.required])
 		if status=="FAIL":failures.append(row)
 	for kind in deferred_kinds:print("DEFERRED ",kind,": ",deferred_kinds[kind]," rows")
-	var expected={"leg rig":78,"gantry":6,"foot rig":5,"crane":30,"foot carrier":7,"heavy module rig":2}
+	# The left foot no longer rides the crane (built on the foot jig): right foot only.
+	var expected={"leg rig":78,"gantry":6,"foot rig":4,"crane":15,"foot carrier":7,"heavy module rig":2}
 	expect(expected.keys().all(func(id):return measured.get(id,0)>=expected[id]),"every equipment family is measured in its states: "+str(measured))
 	expect(failures.is_empty(),"every look-demo envelope clears posed equipment by its margin, apart from the deferred proposals: "+str(failures.size())+" failures")
 	_ratchet()

@@ -281,12 +281,15 @@ func release_and_leave() -> void:
 	await frames(2)
 	expect(last.is_empty() and fixture.moving and not fixture.support_secured() and int(Objectives.evaluate(game,"pelvis",page).current)==-1,"the last jaw starting to close completes the hip delivery step: "+last)
 	expect(settle(fixture) and fixture.support_secured(),"the jaws finish closing")
-	expect(crane.next_route()=="foot" and crane.menu_options().size()==1 and crane.menu_options()[0].action=="ride:call","the console calls the platform for the next load")
+	# The left foot was built on the foot rig; driving it to the leg opens the shin trip.
+	var carrier=game.equipment.get_equipment("foot_carrier")
+	var docked: String=preload("res://scripts/build_stages.gd").new(game)._commands(carrier,["advance","advance","advance"])
+	expect(docked.is_empty() and crane.next_route()=="shin" and crane.menu_options().size()==1 and crane.menu_options()[0].action=="ride:call","the console calls the platform for the next load: "+docked)
 	# Stage setup still drives the console's movement commands from code.
 	var error: String=crane.request("pickup")
-	expect(error.is_empty() and ride.phase=="" and crane.task=="foot","scripted console travel takes the hook back for the foot: "+error)
+	expect(error.is_empty() and ride.phase=="" and crane.task=="shin","scripted console travel takes the hook back for the shin: "+error)
 	await frames(2)
-	expect(ride.visible and ride.route()==ride.spec.routes.foot,"the platform stays on the hook, set for the foot's ridden route")
+	expect(ride.visible and ride.route()==ride.spec.routes.shin,"the platform stays on the hook, set for the shin's ridden route")
 
 var crossed_while_opening := false
 ## Records whether the load enters the leaf band before the leaves stop.

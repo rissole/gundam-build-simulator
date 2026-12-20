@@ -277,7 +277,7 @@ func run() -> void:
 	for tick in range(60):await physics_frame
 	expect(not room.parts.BackupManual.visible and room.case_open==1.0 and not room.parts.CaseDoor.global_transform.is_equal_approx(door_rest),"the case door swings open and the backup manual is gone")
 	await settle(game)
-	expect(step_title(game)=="Prepare a heel pad" and game.hud.manual.visible,"the robot manual tracks the first robot step")
+	expect(step_title(game)=="Outer rear rail" and game.hud.manual.visible,"the robot manual tracks the first robot step")
 	expect(game.manual_progress.hint_delay()==0.0,"robot-manual cues are not delayed")
 	expect(game.manual_progress.chapters().all(func(chapter):return chapter.id!="orientation"),"the robot manual has no orientation chapter")
 	# Saved state round-trips; inconsistent snapshots are refused.

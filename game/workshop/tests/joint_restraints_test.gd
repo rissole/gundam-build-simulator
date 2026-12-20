@@ -40,7 +40,8 @@ func run() -> void:
 	for uid in game.model.items:
 		var body=AnimatableBody3D.new();game.add_child(body);body.position=Vector3(30,10,0);crane.stock_bodies[uid]=body
 		var task=uid.trim_prefix("left_leg_") if uid.begins_with("left_leg_") else "right_"+uid.trim_prefix("right_leg_")
-		body.global_transform=Layout.authored_pose(Layout.layout().crane.tasks[task].source_pose)
+		# The left foot is built on the foot rig, not craned: it keeps the default pose.
+		if Layout.layout().crane.tasks.has(task):body.global_transform=Layout.authored_pose(Layout.layout().crane.tasks[task].source_pose)
 	var braces=Braces.new();game.add_child(braces);braces.setup(game);game.equipment.register(braces)
 	expect(braces.fixtures.size()==12 and braces.controls().size()==12,"both legs have three pairs of persistent physical handles")
 	for fixture in braces.fixtures:

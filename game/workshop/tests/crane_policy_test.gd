@@ -139,7 +139,8 @@ func run() -> void:
 	gate.refusal=""
 	expect(crane.next_hint().is_empty(),"cleared receiver allows first pickup")
 	expect(game.model.transfer_supported_assembly("pelvis","bulky_fixture","crane_rigging").is_empty(),"supply carried pelvis with real ownership transfer")
-	expect(crane.next_route()=="foot","source departure advances authored order")
+	# The foot's ankle cradle is next in the group; it waits on the unbuilt frame.
+	expect(crane.next_route()=="foot_cradle","source departure advances authored order")
 	crane.station="source"
 	expect(actions(crane)==["down","go:receiver"],"carried load offers delivery rather than new pickup")
 	crane.station="receiver"

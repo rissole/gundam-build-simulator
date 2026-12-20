@@ -32,7 +32,7 @@ func run() -> void:
 	var front=machine(preload("res://tests/kit/manual_fronts.gd"),"workshop_access")
 	crane=machine(preload("res://scripts/service_crane.gd"),"service_crane")
 	crane.tasks=preload("res://scripts/hangar_layout.gd").layout().crane.tasks
-	crane.task="foot";crane.station="park";crane.raised=true;crane.END_IDS=["a","b"]
+	crane.task="foot_cradle";crane.station="park";crane.raised=true;crane.END_IDS=["a","b"]
 	crane.endpoints={"a":{"state":"stowed","point":""},"b":{"state":"stowed","point":""}}
 	rail=machine(preload("res://scripts/indexed_leg_rail.gd"),"leg_rail")
 	rail.spec=preload("res://scripts/hangar_layout.gd").layout().workshop.rail
@@ -49,7 +49,7 @@ func run() -> void:
 			for side in ["outboard","inboard"]:braces.fixtures.append({"id":owner+":"+group+":"+side,"locked":false})
 	var progress=Progress.new(game)
 	expect(not progress.complete(),"fresh workshop is not complete")
-	expect(evaluate("left_leg",1).current == 0,"initial parked crane does not tick a delivery")
+	expect(evaluate("left_leg",2).current == 0,"initial parked crane does not tick a delivery")
 	# A released delivery has no final CLOSE: the empty crane stays at the
 	# connection and its next pickup leaves through the open upper leaves.
 	var hip_location: String=game.model.assemblies.pelvis.location
@@ -58,7 +58,7 @@ func run() -> void:
 	for value in [1.0,0.0]:
 		front.set_front("upper",value)
 		expect(evaluate("pelvis",0).current==-1,"released hip delivery is complete with the upper leaves at "+str(value))
-	crane.task="foot";crane.station="park"
+	crane.task="shin";crane.station="park"
 	expect(evaluate("pelvis",0).current==-1,"the next crane task preserves hip completion")
 	game.model.assemblies.pelvis.location=hip_location;front.set_front("upper",0.0)
 	# Reproduce leaving a captive pin out and starting the next cylinder.
@@ -101,24 +101,24 @@ func run() -> void:
 	game.model.assemblies.right_foot.parent="right_leg"
 	foot.receiving_assembly="right_leg";foot.path=3.0;rail.index_x=rail.spec.lanes.right;rail.travel_z=rail.spec.bay_z;rail.tilt_deg=90.0
 	expect(evaluate("pelvis",11).current == -1,"right-foot installation preserves the completed left reset")
-	expect(evaluate("left_leg",2).current == -1,"left-foot docking stays complete after rig reuse")
+	expect(evaluate("left_leg",1).current == -1,"left-foot docking stays complete after rig reuse")
 	game.model.assemblies.right_leg.slots.foot="";game.model.assemblies.right_foot.parent=""
 	expect(evaluate("right_leg",2).current != -1,"undo mounting reopens the actual right-foot seat")
 	game.model.assemblies.right_foot.location="support:right_foot_store"
 	expect(evaluate("pelvis",11).current != -1,"returning the right foot to stock removes its reset evidence")
 	# A released delivery stays complete after crane reuse, but not after undo.
-	fill("left_leg",["shin"]);fill("left_leg",page("left_leg",4).slots)
+	fill("left_leg",["shin"]);fill("left_leg",page("left_leg",3).slots)
 	# The rider released the seated shin before bolting it (user, 2026-12-19).
 	crane.task="shin";crane.station="receiver";crane.raised=false
-	expect(evaluate("left_leg",4).current != -1,"retention still requires deliberate ankle brace locks")
+	expect(evaluate("left_leg",3).current != -1,"retention still requires deliberate ankle brace locks")
 	for fixture in braces.fixtures:
 		if fixture.id.begins_with("left_leg:ankle:"):fixture.locked=true
-	expect(evaluate("left_leg",4).current == -1,"bolts and both ankle braces complete retention wherever the crane is")
+	expect(evaluate("left_leg",3).current == -1,"bolts and both ankle braces complete retention wherever the crane is")
 	crane.task="fork";crane.station="source"
-	var retained=evaluate("left_leg",4)
+	var retained=evaluate("left_leg",3)
 	expect(retained.current == -1 and retained.ticked.all(func(tick):return tick),"crane reuse preserves consistent Done ticks")
 	game.model.assemblies.left_leg.slots.shin=""
-	expect(evaluate("left_leg",3).current != -1,"removed load invalidates the delivery evidence")
+	expect(evaluate("left_leg",2).current != -1,"removed load invalidates the delivery evidence")
 	# Mixed machine states keep permanent controls mandatory.
 	game.model.assemblies.pelvis.location="support:pelvis_gantry"
 	crane.task="right_foot";crane.station="park"
