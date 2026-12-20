@@ -76,3 +76,17 @@ R1 exposed the closed piston pose. R2 corrected neutral and collar clearance. R3
 
 [src/finish_fix.py](src/finish_fix.py) re-finishes the saved meshes within the kit contract: Detail UV0 at 2.3× the kit's 2/m (PV parts are 0.43× the kit cylinder). The chrome rod, eye balls and pelvis-pin steel sample one quiet texel of surface.png, so they show no grain, bump or pits. COLOR_0 R is limited to narrow faces at real convex edges, at 0.55× on rings about the rod and eye axes. It also stands the rail's end block and tongue 0.3 mm proud of the slide and rod strip. Those faces were coplanar, which rendered as black voids.
 [LOD1 GLB](output/hip-pv01-cylinder-lod1.glb) has the same nodes and extras: 27,113 cartridge triangles plus 1,196 per pin, 29,505 in all ([counts](output/pv200/triangles-lod1.csv)). [src/lod1.py](src/lod1.py) builds the `<mesh>.lod1` copies in the blend and swaps them in for export. Its docstring has both commands. Rebuild it after editing the full meshes. The game has no authored-LOD support: it loads one GLB per source and builds its own automatic LODs. The LOD1 can be registered as a second `sources` entry, since its node names match.
+
+## Hip front armour 13L
+
+`hip-pv01.blend` uses robot metres, X right, Y forward, Z up, s = −1 left / +1 right. GLB space is “robot metres, Godot X robot right, Y up, −Z forward”. `output/hip-pv01-armour-front.glb` contains the folded guards, recessed panels, removable sprung pins, centre plate and Y-axis outer hinges with moving catches. The thighs, stand-ins and keep-clear meshes stay in Blender. No joint centres or IDs changed.
+
+| 11a/12 interface | Mating coordinates in metres |
+|---|---|
+| PV-502 / PV-503 | Bracket centres X = s × (0.55, 1.50), foot Y 0.780. Two M24 per foot at X centre ±0.042, Z 10.170 into −Y. Pin axis X through Y 0.860, Z 10.290, withdraw toward sX. |
+| PV-505 / PV-105 / PV-101 | X ±0.220, Z 9.600 / 10.200, standoffs Y 0.800 / 0.250 to 0.860. M24 seats Y 0.928. Remove before keel slide. |
+| PV-510 / PV-511 | Axis Y through X s × 1.900, Z 10.250, journals Y ±0.300. Lug X s × 1.771–1.825. M24 pair into sX at Y ±0.165, Z 9.720. Catch bears at Z 9.231. |
+
+Export passed with 63 instances, 17 meshes and 61,262 triangles. Fit passed with 63 closed, 62 seated, zero interferences, 63 pulls clear over 1,100 mm and 2.00 mm keep-clear minimum. The sequence uses explicit PV-500-L/R and PV-510-L/R IDs because the checker leaves unmatched families until last. The exporter rejects shared merge groups across frames, so guard became guard_l / guard_r.
+
+At 231 poses per side the maximum required guard swing was 10.203° at 15° forward, 3° splay and 10° twist for 15 mm clearance. Plates passed 25 mm. At 70° / 65° the service volumes had at least 326.3 mm clearance to armour and both clevis rays were clear. Outline IoU was 0.772170 front and 0.576084 side. The thin guard edge and gaps where later structure will sit remain visible in the side comparison. Recheck with production lugs and caps. Eight views in `output/armour-front/round-1/` await independent review.
