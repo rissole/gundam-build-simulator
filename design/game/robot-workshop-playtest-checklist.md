@@ -66,6 +66,12 @@ mispainted batches. The fix raises the foot's batch surfaces from about 120 to 2
 
 ## Frame-up foot build — 2026-12-20
 
+**Player findings 2026-12-21** (recorded, not actioned yet):
+
+- [ ] **Bug:** the old foot rigs and benches are still there — not replaced, removed, moved or reused.
+- [ ] Rolling the complete unarmoured foot drops to ~5 FPS. Deferred to the model-unification/merge pass; no premature optimisation.
+- [ ] New kit racks are well organised but in a separate area from the existing FA items. Parts organisation matters: new shelves or drawers may need existing storage redesigned, expanded or consolidated. Fine for prototyping; a consolidation pass is owed (workshop state, Next 5).
+
 The left foot is built from bare rails on the foot jig at dispatch
 ([foot build design](../legs/foot-and-ankle/build-design.md), 101 steps), now
 playable from the stage picker: **Left-foot frame**, **ankle and pitch drive**,
