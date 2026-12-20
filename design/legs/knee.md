@@ -74,3 +74,5 @@ that contract when detail requires more space.
 - Kneecap bracket geometry and armor clearances through the bend.
 - Clearances between the rear knee mechanisms and the calf thruster enclosure.
 - Component inventory, part identifiers, fasteners, and assembly sequence.
+
+**Working flex range (2026-12-21, provisional):** 0–75° for the look demo. Today's thigh armour meets the calf at about 80° of flex, and the stand-in knee-cylinder layout enters the calf past about 87°. Revisit (armour cut-backs, cylinder layout) if kneeling or deep-crouch poses are wanted.
