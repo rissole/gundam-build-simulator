@@ -133,8 +133,6 @@ H-36140,M36 x 140 bolt - Rear frame joints,foot-hardware,bolt,12,no,gunmetal,hid
 W-36,M36 washer - Rear frame joints,foot-hardware,washer,12,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/hardware.csv
 H-36140,M36 x 140 bolt - Forefoot frame joints,foot-hardware,bolt,8,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/hardware.csv
 W-36,M36 washer - Forefoot frame joints,foot-hardware,washer,8,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/hardware.csv
-H-36090,M36 x 90 bolt - Shin flange,foot-hardware,bolt,4,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/hardware.csv
-W-36,M36 washer - Shin flange,foot-hardware,washer,4,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/hardware.csv
 H-24060,M24 x 60 bolt - Ankle pin caps,foot-hardware,bolt,8,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/hardware.csv
 W-24,M24 washer - Ankle pin caps,foot-hardware,washer,8,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/hardware.csv
 H-24060,M24 x 60 bolt - Forefoot axle cap,foot-hardware,bolt,2,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/hardware.csv
@@ -147,7 +145,7 @@ H-24070,M24 x 70 bolt - Sole carrier mounts,foot-hardware,bolt,10,no,gunmetal,hi
 W-24,M24 washer - Sole carrier mounts,foot-hardware,washer,10,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/hardware.csv
 H-24120,M24 x 120 bolt - Sole pad mounts,foot-hardware,bolt,24,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/hardware.csv
 W-24,M24 washer - Sole pad mounts,foot-hardware,washer,24,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/hardware.csv
-H-12050-C,M12 x 50 bolt - Armor captive bolts,foot-hardware,bolt,20,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/hardware.csv
+S-12050,M12 x 50 captive screw - Armor captive bolts,foot-hardware,bolt,20,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/hardware.csv
 W-12,M12 washer - Armor captive bolts,foot-hardware,washer,20,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/hardware.csv
 H-12050,M12 x 50 bolt - Actuator front and rear caps,foot-hardware,bolt,24,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/hardware.csv
 W-12,M12 washer - Actuator front and rear caps,foot-hardware,washer,24,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/hardware.csv

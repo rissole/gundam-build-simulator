@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """Prove build-steps.csv installs every object of foot-components.csv exactly once.
 
-Usage: python3 check_build_steps.py <repo root>
+Usage: python3 design/game/build-checks/check_foot_steps.py <repo root>
 Checks:
   1. Per part_id, installed quantity == quantity in foot-components.csv (no missing, no extra).
   2. Hardware per use: each step's {uses: ...} tag names hardware.csv uses; its bolts and
      washers match those uses' IDs and counts; per-use totals equal hardware.csv.
   3. Prepared bench subassemblies (@name) are mounted exactly once, after their last bench step.
   4. Step IDs unique; prerequisites exist and come earlier (row order is a valid build order).
+     Prerequisites in another manual are written design:step (e.g. leg:S02) and only reported.
   5. Allowed action/station values; every installing step names known merge group(s).
      Groups close when their last member is installed, in any order, so no order is checked.
-  6. Objects the foot inventory lists but another design installs (EXTERNAL) appear in no step.
 """
 import csv, re, sys, collections
 from pathlib import Path
@@ -22,8 +22,6 @@ hw_uses = {r["use"]: r for r in csv.DictReader(open(pkg / "hardware.csv"))}
 steps = list(csv.DictReader(open(pkg / "build-steps.csv")))
 
 errors = []
-# Foot-inventory objects installed by another design (cross-component rule, 2026-12-20).
-EXTERNAL = {"Shin flange": "leg design, shin-bolt step"}
 GROUPS = {"rear-frame", "rear-fittings", "ring", "adapter", "forefoot-frame", "pitch-actuator",
           "roll-actuator", "forefoot-actuator", "junction-box", "rear-sole", "forefoot-sole",
           "heel-cover", "upper-plate", "toe-cap", "inner-guard", "outer-guard", "unmerged"}
@@ -33,11 +31,7 @@ STATIONS = {"rig", "bench", "leg-rig"}
 expected = collections.Counter()
 for r in comp:
     expected[r["part_id"]] += int(r["qty_per_leg"])
-external = collections.Counter()
-for name in EXTERNAL:
-    r = hw_uses[name]
-    external[r["bolt_id"]] += int(r["quantity_per_foot"])
-    external[r["washer_id"]] += int(r["quantity_per_foot"])
+foreign = []
 total_expected = sum(expected.values())
 
 def items(field):
@@ -67,6 +61,9 @@ for i, s in enumerate(steps):
     if s["action"] == "bench":
         bench_last[s["subassembly"]] = sid
     for pre in filter(None, s["prereq_steps"].split(";")):
+        if ":" in pre:
+            foreign.append(f"{sid}<-{pre}")
+            continue
         if pre not in order:
             errors.append(f"{sid}: prereq {pre} missing or not earlier")
     for pid, n in items(s["parts"]):
@@ -96,11 +93,11 @@ for i, s in enumerate(steps):
 
 # 1. objects
 for pid in sorted(set(expected) | set(installed)):
-    if expected[pid] - external[pid] != installed[pid]:
-        errors.append(f"{pid}: expected {expected[pid] - external[pid]} here, installed {installed[pid]}")
+    if expected[pid] != installed[pid]:
+        errors.append(f"{pid}: expected {expected[pid]}, installed {installed[pid]}")
 # 2. uses
 for name, r in hw_uses.items():
-    want_n = 0 if name in EXTERNAL else int(r["quantity_per_foot"])
+    want_n = int(r["quantity_per_foot"])
     if use_totals[name] != want_n:
         errors.append(f"use {name!r}: {use_totals[name]} installed here, expected {want_n}")
 # 3. prepared subassemblies
@@ -113,7 +110,7 @@ for name in mounts:
 def ancestors(sid, seen=None):
     seen = set() if seen is None else seen
     for pre in filter(None, steps[order[sid]]["prereq_steps"].split(";")):
-        if pre in order and pre not in seen:
+        if pre in order and pre not in seen:  # design:step references are external
             seen.add(pre)
             ancestors(pre, seen)
     return seen
@@ -143,16 +140,16 @@ for s in steps:
     st[s["station"]] += 1
     st["objects"] += sum(n for p, n in items(s["parts"]) + items(s["hardware"]) if not p.startswith("@"))
 print(f"components: {len(comp)} rows, {total_expected} objects, {len(expected)} part IDs")
-print(f"steps: {len(steps)}  installed here: {sum(installed.values())} + elsewhere {sum(external.values())} = {sum(installed.values()) + sum(external.values())}  hardware uses: {len(use_totals)}/{len(hw_uses)}")
+print(f"steps: {len(steps)}  installed objects: {sum(installed.values())}  hardware uses: {len(use_totals)}/{len(hw_uses)}")
 print("actions:", dict(collections.Counter(s["action"] for s in steps)))
 for st, c in by_stage.items():
     print(f"  {st:18} steps {c['steps']:3}  objects {c['objects']:4}  rig {c['rig']:2} bench {c['bench']:2} leg-rig {c['leg-rig']:2}")
 print("prepared subassemblies:", {k: f"{v} -> mounted once" for k, v in bench_last.items()})
 print("merge groups (member steps):", ", ".join(f"{g} {n}" for g, n in members.items()))
-print(f"installed by other designs: {sum(external.values())} objects ({', '.join(f'{k}: {v}' for k, v in EXTERNAL.items())})")
+print("prerequisites in other manuals:", ", ".join(foreign) or "none")
 if errors:
     print(f"FAIL: {len(errors)} problem(s)")
     for e in errors:
         print("  -", e)
     sys.exit(1)
-print("PASS: every object installed exactly once (here or by its named design); every hardware use reconciled; order, prepared mounts and merge membership valid")
+print("PASS: every object installed exactly once; every hardware use reconciled; order, prepared mounts and merge membership valid")

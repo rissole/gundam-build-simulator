@@ -22,10 +22,14 @@ This follows the cross-component rule of 2026-12-20.
 - **The foot design owns** everything up to and including SEAT on the leg rig
   (T04). That includes the armour and fitting the FA-605-L main harness inside the
   foot, with its shin plug parked on the adapter.
-- **The leg design owns** the four shin bolts (H-36090 + W-36) and mating the
-  shin plug. These 8 objects are in the foot inventory but appear in no foot step.
-- **Withdrawal:** the foot rig withdraws (T05) only after the leg's shin-bolt
-  step. The sole support carries the foot until retention is complete.
+- **The leg design owns** the four shin bolts (H-36090 + W-36, rows in
+  [leg-components-detailed.csv](../leg-components-detailed.csv) since 2026-12-20)
+  and mating the shin plug. The foot inventory is now 737 objects.
+- **Landing order:** the foot seats first, at the shin's landing position on the
+  leg rig (T04). The shin then lands on the adapter key (leg S01).
+- **Withdrawal:** the foot rig withdraws (T05) only after leg S02 (shin bolts in)
+  and leg S03 (the leg rig's foot support under the foot). The sole support carries
+  the foot until then.
 - One physical fastener keeps one number across the robot.
 
 ## Decisions
@@ -152,7 +156,7 @@ control's own prompt.
 | CORE PROP | Hold-E jog, three stops | Ghost ring at PREP (+250), PIN LINE (bores concentric, ±3 mm) or RETRACTED | Ring on three pads, adapter on a centre pad | Rises only with no sole carrier fitted and the sole support parked. Retracts only after both ankle drives are pinned (D02, D03) |
 | ROLL | Hold-E jog 0 ↔ 90° | Ghost frame at 0° or 90°, ±1°, captured over the last 1° | Whole jig | Prop retracted, sole support parked, toe carriage at a stop. Guarded sweep waits for the player and loose parts |
 | SOLE SUPPORT (B5 RAISE) | Hold-E jog | HANDOVER: green when all six pads are in contact. Then B5's targets | Sole pads | Rises to HANDOVER only with ROLL at 0° and the prop retracted. Raises past HANDOVER only with the rear clamps open |
-| TRAVEL / TURN / SEAT | B5 | B5 | Sole support | B5. Withdrawal waits for the leg's shin bolts |
+| TRAVEL / TURN / SEAT | B5 | B5 | Sole support | B5. Withdrawal waits for leg S02 and S03 |
 
 ## Roll sweep
 
@@ -209,7 +213,7 @@ their last member is in.
 | S8 Forefoot drive | 12 | 108 | Clevis E → **forefoot actuator interlude** → seat and pin → toe clamp opens → carriage to STOW → forefoot branch | The carriage passes the forefoot's support to its self-locking actuator |
 | S9 Sole | 10 | 100 | ROLL 90 → carriers (hung on spigots) → six pads (lip, 4 sleeves, 4 bolts each) → ROLL 0 | The carrier bolts sit under the pads. The prop must be out |
 | S10 Armour | 7 | 65 | Sole support to HANDOVER → rear clamps open and fold → heel cover, **upper plate, then** inner and outer guards, toe cap | The shells cover the jaw faces. The plate skirt lies under the guard walls, so it goes before both guards (which come off first when servicing) |
-| S11 Transfer | 5 | 0 | RAISE, TRAVEL, TURN, SEAT → WITHDRAW after the leg's shin bolts | B5 path. Retention before release |
+| S11 Transfer | 5 | 0 | RAISE, TRAVEL, TURN, SEAT at the shin's landing position → WITHDRAW after leg S02/S03 | B5 path. Retention before release |
 
 **Rhythm:**
 - bolt-heavy frame;
@@ -234,7 +238,7 @@ their last member is in.
 | S5–S8 | Toe carriage holds the forefoot | Axle, then the forefoot drive; then the clamp opens |
 | S9 | Jig rolled 90°. Carriers and pads hang on integral spigots and lips | Bolts |
 | S10 | Sole support under all six pads; the jig opens | Shells hang on their tabs, then captive bolts |
-| S11 | Sole support to SEAT; then the leg receiver | The leg's shin bolts; then WITHDRAW |
+| S11 | Sole support to SEAT; then the leg rig's foot support (leg S03) | The leg's shin bolts (leg S02); then WITHDRAW |
 
 ## What the player sees
 
@@ -273,7 +277,7 @@ group. No group crosses a joint.
 | pitch-, roll-, forefoot-actuator | 2 bodies each | Base body (barrel side) and rod body (rod, nut, rod eye); eye bearings stay with their housings |
 | junction-box | fixed | Box, board, sockets, gasket, lid, 12 screws |
 | rear-sole / forefoot-sole | fixed / forefoot | Carrier, pads, sleeves, bolts |
-| one per shell (5) | fixed; the toe cap is forefoot | Shell + 4 captive bolts, washers, collars |
+| one per shell (5) | fixed; the toe cap is forefoot | Shell + 4 captive screws (S-12050), washers, collars |
 | *unmerged* | — | Four harnesses (they flex across the joints). Their 12 clips stay cell-batched |
 | **foot-complete** | — | When every fixed and forefoot group has closed: all fixed groups become one set, all forefoot groups another. Ring, adapter and six actuator bodies stay separate. That is about 10 rigid mesh sets plus harnesses |
 
@@ -302,12 +306,16 @@ internals from rendering.
 
 1. RAISE from HANDOVER to B5's travel height.
 2. TRAVEL to the leg rig.
-3. TURN 90° so the keyed adapter flange faces the shin baseplate.
-4. SEAT (T04). Ownership passes to the leg, and the foot design's installs end.
+3. TURN 90° so the keyed adapter flange faces the shin's landing position.
+4. SEAT (T04) at the shin's landing position on the leg rig. The foot design's
+   installs end here.
    The actuators sit at neutral and the screw drives are self-locking, so the ankle
    keeps its pose.
-5. The leg design fits the four shin bolts and mates the parked FA-605-L plug.
-6. WITHDRAW (T05): the sole support withdraws by B5's stroke and the rig may
+5. The leg design lands the shin on the adapter key (S01), fits the four shin
+   bolts (S02), puts the leg rig's foot support under the foot (S03) and mates the
+   parked FA-605-L plug.
+6. WITHDRAW (T05, after leg S02 and S03): the sole support withdraws by B5's
+   stroke and the rig may
    return home.
 
 **Right foot:** it stays a prepared delivery on a crane-carried **sole pallet**
@@ -348,8 +356,9 @@ its own lugs, so the armoured foot needs no crane contacts.
 
 - **Data audit:** port the design's coverage check to the game data. It
   reconciles every object, every hardware use, the prerequisites, the prepared
-  mounts, merge membership and the 8 leg-installed objects; it passed on
-  2026-12-20. Every installation slot maps to one CSV object, and stock is
+  mounts and merge membership, and reports cross-manual prerequisites
+  (`leg:S02`); it passed on 2026-12-20
+  (`python3 design/game/build-checks/check_foot_steps.py .`). Every installation slot maps to one CSV object, and stock is
   conserved.
 - **Variants:** compatible copies swap and stay interchangeable: pad pairs,
   FA-221-B / 222-B / 526-B / 527-B, FA-528, FA-305, FA-607, hardware. Wrong variants

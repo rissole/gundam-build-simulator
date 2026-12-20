@@ -20,7 +20,7 @@ apply the FA-02 revision and these model refinements when rebuilding the new foo
 - Envelope is nominally X±0.730/Y−0.900…2.460; hinge is (0,1.340,0.350).
   Both forefoot actuator eyes translate +0.140Y; ankle pivot Z1.000, shin
   flange Z1.380 and the pitch/roll internals remain fixed. Hardware stays at
-  258 bolts and 258 separate washers per foot.
+  258 bolts and 258 separate washers per foot (254 + 254 since 2026-12-20, when the four shin bolts and washers moved to the leg inventory).
 - Upper plate keeps its flat roof/underside at Z0.700/0.680, rear-open
   X±0.590 notch to Y0.550 and hinge channel Y1.210…1.500. Relief slots from
   absolute X0.625 at Y−0.540…−0.440, +0.460…+0.540 and +0.660…+0.830,
@@ -118,7 +118,7 @@ One removable three-channel control/junction box sits beneath the upper plate. A
 
 ### Fastener and inventory scope
 
-Three nominal recessed hex-socket families: M36 structural, M24 mechanism/sole/stop, M12 armor/service. The detailed inventory accounts for **258 bolts/screws, 258 fastener washers and 229 other pieces/modules: 745 assembly objects per foot**.
+Three nominal recessed hex-socket families: M36 structural, M24 mechanism/sole/stop, M12 armor/service. The detailed inventory accounted for **258 bolts/screws, 258 fastener washers and 229 other pieces/modules: 745 assembly objects per foot**. Since 2026-12-20 the four shin-flange bolts and washers belong to the leg ([leg-components-detailed.csv](leg-components-detailed.csv)), so the foot inventory is **254 + 254 + 229 = 737 objects**, and the captive armor screw is numbered S-12050.
 
 This counting convention treats motors, gearboxes, bearing cartridges and electronics as manufactured modules. Their installation hardware is included; their internal windings, gear elements and circuits are not expanded into separate puzzle parts.
 

@@ -31,7 +31,7 @@ number (H-36140, H-12050, H-12040) unchanged.
 | PV-H24090 (captive M24×90, same screw) | **S-24090** | Hip CSV and hip steps (hip author) |
 | LG-H24090 (plain M24×90) | **H-24090** | Leg CSV (done). Thigh GLB (brackets) and knee GLB (kneecap bracket) |
 | PV-H12040 (M12×40) | **H-12040** (existing shared) | Hip CSV and hip steps (hip author) |
-| H-12050-C (foot captive M12×50) | **S-12050** (recommended) | Foot CSV (foot author). The leg's plain axle-cap screws stay H-12050 |
+| H-12050-C (foot captive M12×50) | **S-12050** (applied) | Foot CSV (foot author). The leg's plain axle-cap screws stay H-12050 |
 | W-36 modelled 5 mm on the thigh plates | **W-36 stays the shared 6 mm washer** | The next thigh model run corrects the 20 washer meshes and their seats |
 | LG-360 knee eye pin | **LG-P95400** (Ø95 × 400) | Leg CSV (done). Follows PV-P60220 / SH-P40 |
 | LG-361 eye-pin keeper | **LG-K95** | Leg CSV (done). Follows PV-K60 / SH-K40 |

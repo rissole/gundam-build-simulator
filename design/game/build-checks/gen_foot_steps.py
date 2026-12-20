@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""Emit design/legs/foot-and-ankle/build-steps.csv (generator kept out of the repo). Revision 2 (review fixes)."""
-import csv, sys
+"""Emit design/legs/foot-and-ankle/build-steps.csv. Revision 2 (review fixes).
 
-OUT = sys.argv[1]
+Usage: python3 design/game/build-checks/gen_foot_steps.py <repo root>
+"""
+import csv, sys
+from pathlib import Path
+
+OUT = Path(sys.argv[1]) / "design/legs/foot-and-ankle/build-steps.csv"
 H36 = "hex-27 socket, torque wrench"
 H24 = "hex-19 socket"
 H12 = "hex-10 key"
@@ -223,8 +227,8 @@ s("R01", S, "rig", "rig", "engage", tool=JOG, access="-", prereq="P04;P05;P06;P0
 s("R02", S, "rig", "rig", "engage", tool=SW, access="-", prereq="R01;D07",
   notes="REAR CLAMPS switch -> open (lamp): jaws open and the clamp beams fold down to the rig base, clearing the shells' approaches. The foot now sits on the sole support: jig-to-fixture handover.")
 def shell(sid, pid, label, access, prereq, group, note):
-    s(sid, S, "rig", "armour", "bolt", f"{pid}×1;FA-405×4", bw("H-12050-C", "W-12", 4), H12, access, prereq, group,
-      notes=f"{label}: {note} Two tabs engage; four captive bolts, washers and collars through the shell lands. {{uses: Armor captive bolts×4}}")
+    s(sid, S, "rig", "armour", "bolt", f"{pid}×1;FA-405×4", bw("S-12050", "W-12", 4), H12, access, prereq, group,
+      notes=f"{label}: {note} Two tabs engage; four captive screws (S-12050), washers and collars through the shell lands. {{uses: Armor captive bolts×4}}")
 shell("A01", "FA-402", "Heel cover", "-Y", "R02", "heel-cover", "slides forward onto the rear frame (rig's rear roll head stands >=1.2 m behind the heel).")
 shell("A02", "FA-401-L", "Upper plate", "+Z", "R02;E02;E03;E04;E05", "upper-plate",
       "lowers around the adapter through its rear-open notch and closes over the box and harnesses. Must precede both guards.")
@@ -237,11 +241,12 @@ S = "S11 transfer"
 s("T01", S, "rig", "rig", "engage", tool=JOG, access="-", prereq="A01;A02;A03;A04;A05",
   notes="RAISE to the B5 travel height (sole datum 1.85 m). The foot travels finished: armour is part of the foot design.")
 s("T02", S, "rig", "rig", "engage", tool=JOG, access="-", prereq="T01", notes="TRAVEL to the leg rig (B5).")
-s("T03", S, "rig", "rig", "engage", tool=JOG, access="-", prereq="T02", notes="TURN 90 deg so the adapter flange faces the shin baseplate (B5).")
+s("T03", S, "rig", "rig", "engage", tool=JOG, access="-", prereq="T02",
+  notes="TURN 90 deg so the adapter flange faces the shin's landing position on the leg rig (B5).")
 s("T04", S, "leg-rig", "rig", "engage", tool=JOG, access="-", prereq="T03",
-  notes="SEAT: keyed flange onto the shin baseplate; ownership passes to the leg. LAST FOOT-OWNED INSTALL. The leg design then fits the four shin bolts and mates the parked FA-605-L shin plug.")
-s("T05", S, "leg-rig", "rig", "engage", tool=JOG, access="-", prereq="T04",
-  notes="WITHDRAW (B5 0..1 stroke, 0.45 m in 2 s), then the rig may return home. External prerequisite: the leg design's shin-bolt step (4 x H-36090 + W-36): the sole support holds until retention is complete.")
+  notes="SEAT: the foot arrives at the shin's landing position on the leg rig, with the sole support still carrying it. LAST FOOT-OWNED STEP BEFORE WITHDRAWAL. The shin lands on the adapter key next (leg:S01), then the leg fits the four shin bolts (leg:S02) and mates the parked FA-605-L shin plug.")
+s("T05", S, "leg-rig", "rig", "engage", tool=JOG, access="-", prereq="T04;leg:S02;leg:S03",
+  notes="WITHDRAW (B5 0..1 stroke, 0.45 m in 2 s), then the rig may return home. Needs the leg's shin bolts in (leg:S02) and the leg rig's foot support under the foot (leg:S03).")
 
 with open(OUT, "w", newline="") as f:
     w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))

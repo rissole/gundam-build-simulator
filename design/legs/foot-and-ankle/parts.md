@@ -4,7 +4,7 @@ Revision: FA-01 · 2026-10-20
 
 [Component overview](../foot-and-ankle.md) · [Dimensions](dimensions.md) · [Build sequence](assembly-and-review.md)
 
-Quantities are for **one foot**, including its ankle adapter and four shin-interface bolts. Mirror the geometry and double quantities for a pair. The shin beam/baseplate and its mating electrical socket belong to the shin, not this inventory.
+Quantities are for **one foot**, including its ankle adapter. The four shin-interface bolts and washers (H-36090, W-36) belong to the leg inventory since 2026-12-20 ([leg-components-detailed.csv](../leg-components-detailed.csv)). Mirror the geometry and double quantities for a pair. The shin beam/baseplate and its mating electrical socket belong to the shin, not this inventory.
 
 An ID identifies a part family. Add `-IN/-OUT`, `-F/-R`, `-P/-R/-F` or an instance number where the table calls for handed or sized variants. A family quantity is the total across its variants, not the count of each variant. For example FA-220 comprises exactly six clevises.
 
@@ -126,22 +126,21 @@ The authoritative count by installation location is [hardware.csv](hardware.csv)
 | Bolt ID | Nominal size | Qty |
 | --- | --- | ---: |
 | H-36140 | M36 × 140 | 20 |
-| H-36090 | M36 × 90 | 4 |
 | H-24060 | M24 × 60 | 10 |
 | H-24070 | M24 × 70 | 34 |
 | H-24120 | M24 × 120 | 24 |
 | H-12030 | M12 × 30 | 62 |
 | H-12040 | M12 × 40 | 60 |
 | H-12050 | M12 × 50 | 24 |
-| H-12050-C | M12 × 50, captive armor variant | 20 |
+| S-12050 | M12 × 50 captive armor screw (S = captive screw, robot-wide code) | 20 |
 
 | Washer ID | ID / OD / thickness | Qty |
 | --- | --- | ---: |
-| W-36 | 38 / 66 / 6 | 24 |
+| W-36 | 38 / 66 / 6 | 20 |
 | W-24 | 26 / 44 / 4 | 68 |
 | W-12 | 13 / 24 / 2.5 | 166 |
 
-Total: **258 bolts/screws and 258 fastener washers per foot**. There are 229 other listed pieces/modules, including the 20 captive collars, for **745 assembly objects** under this module-counting convention. These are inventory totals, not a recommended number of player interactions.
+Total: **254 bolts/screws and 254 fastener washers per foot**. There are 229 other listed pieces/modules, including the 20 captive collars, for **737 assembly objects** under this module-counting convention. These are inventory totals, not a recommended number of player interactions.
 
 Use recessed cylindrical hex-socket heads throughout: reference envelopes Ø54 × 36 for M36, Ø36 × 24 for M24, and Ø18 × 12 for M12. No cosmetic rivets or unlisted loose nuts.
 

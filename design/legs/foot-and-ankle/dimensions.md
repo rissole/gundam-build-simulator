@@ -83,7 +83,7 @@ These ears, pockets and screw approaches must stay outside the M36 bores.
 | Nut-plate keepers | For each of10 centres above, Xcentre±55,Ycentre | 20 H-12030 |
 | Rear carrier / rear rails | X±560; Y−670,170,1040 | 6 H-24070 |
 | Forefoot carrier / forefoot rails | X±560; Y1640,2280 | 4 H-24070 |
-| Shin flange | X±200; Y±150; unchanged | 4 H-36090 |
+| Shin flange | X±200; Y±150; unchanged | 4 H-36090 (leg inventory since 2026-12-20) |
 
 The forefoot bearing stack is an explicit exception to lateral scaling: preserve
 fixed lugs X460…580 and mirror, moving lugs X310…450 and mirror, journalØ120
@@ -215,7 +215,7 @@ remain open; see the [model notes](../../../models/leg-lg01/MODELING_NOTES.md).
 
 The CSV uses exactly the leg-list columns; its source paths are relative to
 `design/legs/` (as requested, e.g. `foot-and-ankle/parts.md#frame`). `qty_per_leg`
-means one complete foot, including its four shin bolts. No FA-500 assembly objects
+means one complete foot (its four shin bolts moved to the leg inventory on 2026-12-20). No FA-500 assembly objects
 are added. Hardware is one row per **use and part**, so identical hardware IDs
 repeat with use-qualified names; they remain one compatible hardware type.
 
@@ -239,7 +239,7 @@ repeat with use-qualified names; they remain one compatible hardware type.
 | FA-529 gaskets | -A/B pitch front/rear; -C/D roll front/rear; -E/F forefoot front/rear; one each |
 | FA-600…604/607 | Retain IDs; unchanged housing/lid/gasket/controller, four sockets and twelve interchangeable clips |
 | FA-605 /606 | FA-605-L matches existing handed main-harness convention (right FA-605-R); FA-606-A pitch1800, -B roll2200, -C forefoot900 branches, one each; branch routing flexes, length/connectors distinguish them |
-| Hardware from hardware.csv | Retain all IDs, including H-12050-C captive variant; one optional suffix only. Counts and hardware.csv unchanged |
+| Hardware from hardware.csv | Retain all IDs; the captive armor screw is S-12050 (was H-12050-C, renamed 2026-12-20). Shin-flange hardware moved to the leg inventory 2026-12-20 |
 
 All IDs match `[A-Z]+(-[A-Z])?-[A-Z]?\d+(-[A-Z])?`. Only true foot-handed
 parts use -L/-R; the left-foot CSV lists -L only. Variants of one family use
@@ -252,7 +252,7 @@ The [notes](images/notes-fa02.md) record the inventory validation and inspection
 the generated sheets. Preserve the existing assembly dependencies: nut plates
 before frame bolts, core/pins before closures, sleeves before pad bolts, accessible
 wiring before upper-plate closure. The forefoot owns its rails/beam/carrier/two
-pads/toe shell; the fixed cradle owns both guards. Hardware allocations stay745
+pads/toe shell; the fixed cradle owns both guards. Hardware allocations stay 745 (737 since the shin bolts moved to the leg, 2026-12-20)
 objects total. No game/source-model geometry changes are part of this revision.
 
 Next source-model checks: verify the20 scaled frame bolt seats,10 carrier seats,
