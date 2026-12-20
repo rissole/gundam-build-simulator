@@ -40,7 +40,7 @@ caps over the socket housings.
 | PV-510-L/-R outer hip plates | \|X\| 1.84..2.20, Y±.50, Z9.00..10.35 | Upper hinge PV-511 opening outward 65° with a latch | Ivory |
 | PV-520 rear centre skirt | X±.60, Y−.90..−1.00, Z8.95..10.45 | Four captive M24 into the crossbeam | Ivory, two dark slots |
 | PV-521-L/-R rear side skirts | X `s×(.60..1.62)`, same Y and Z, ochre bevelled outer corners | Four captive M24 each; they are the rear cylinder service covers | Ivory, ochre corner |
-| PV-530-L/-R socket housing caps | X `s×(1.24..1.81)`, Y±.45, Z9.85..10.40 | Four captive M24 each, over the housing bolt heads, clear of the lifting eyes at Y±.70 | Gunmetal with ochre edge band |
+| PV-530-L/-R socket housing caps | X `s×(1.24..1.81)`, Y±.45, Z9.85..10.40 | Four captive M24 each, over the socket crown, clear of the lifting eyes at Y±.70. The housing bolts at Y−.60 stay outside the cap (corrected 2026-12-20) | Gunmetal with ochre edge band |
 
 The outer plates are larger than the confirmed design's "small hinged outer hip
 plates": they follow the approved turnaround. The fixed armour (central front
@@ -73,8 +73,8 @@ hip or is the chest's lowest abdomen segment is an open question.
 
 ### Parts breakdown
 
-[hip-components.csv](hip-components.csv) lists every part: 76 rows, 614
-physical objects including 472 hardware items (the prepared PV-200 cylinder row
+[hip-components.csv](hip-components.csv) lists every part: 74 rows, 598
+physical objects including 456 hardware items (the prepared PV-200 cylinder row
 is an assembly of PV-201 to PV-209 and is not counted twice). Existing game
 part numbers are kept (PV-100, -110, -120, -130, -200, -300, -310, -320, -330
 and their hardware). Changes: the socket housings become a handed pair PV-110-L/-R
@@ -88,14 +88,14 @@ Hardware allocation:
 | Pedestal to crossbeam | 8 × PV-H36120 + W-36 |
 | Braces, both ends | 8 × PV-H36120 + W-36 |
 | Socket housings to crossbeam | 4 × PV-H36160 + W-36 (unchanged) |
-| Liners into housings | 16 × PV-H12040 + W-12 |
+| Liners into housings | 16 × H-12040 + W-12 |
 | Baseplate to pedestal; bearing base ring; upper ring to yoke | 12 + 24 + 24 × PV-H24080 + W-24 |
 | Pinion drive, yaw stops, trunnion caps | 4 + 4 + 8 × PV-H24080 + W-24 |
 | Lifting-eye outriggers | 16 × PV-H24080 + W-24 |
 | Manifold housing; guard hinge brackets; outer-plate hinges | 4 + 8 + 4 × PV-H24080 + W-24 |
-| Keys, lean stops, guard top panels | 8 + 4 + 8 × PV-H12040 + W-12 |
-| Fixed armour, caps, waist bands | 40 × PV-H24090 captive + W-24 |
-| Ring retention, stop cages, eye pins | unchanged |
+| Keys, lean stops, guard top panels | 8 + 4 + 8 × H-12040 + W-12 |
+| Fixed armour, caps, waist bands | 40 × S-24090 captive + W-24 (S-24090 is the leg's shared captive M24×90; H-12040 is the shared M12×40, renumbered 2026-12-20) |
+| Ring retention, stop cages, eye pins | unchanged; each eye pin carries its captive keeper (one object, PV-K60/PV-K40 folded in 2026-12-20) |
 
 ### Building the hip on the heavy module rig
 
@@ -153,9 +153,33 @@ Chosen on the [hip decisions page](https://claude.ai/artifact/Gort9X8PN1uHenTvsx
 4. **The hip owns the upper waist band** PV-550–552: it is built on the rig with
    the rest of the waist, so the hip looks finished on the gantry before the chest.
 
-The game already allows the hip and the first leg in either order: only the leg
-rig's rise into the hip (`rise+` in `leg_rig_interlocks.gd`) needs the hip secured
-on the gantry.
+**Hip before or after the first leg (corrected 2026-12-20).** Today's game does
+not allow either order. The crane offers only the first waiting load in
+`crane.order`, and the hip is first, so the leg's crane trips wait until the hip is
+delivered. The leg rig's hip lamp also reads green while the hip is clamped on the
+heavy module rig. Two code fixes, in progress, make the order free: the crane
+chooses among waiting loads whose source is ready and whose receiver accepts, and
+`rise+` requires the hip secured on the gantry, not on the rig. Once both land, the
+player may build the left leg before, during or after the hip, and only the leg's
+rise waits for the delivered hip.
+
+The stage chain (stage picker and `--stage`) stays one linear path. It must
+guarantee:
+
+1. Each stage starts exactly where the previous stage ends.
+2. `pelvis` starts with the rig milestone `rig_built` complete, both waist locks
+   in and no gantry work fitted. The hip can't fly before `rig_built`, because the
+   rig's source check refuses the lift.
+3. `left_leg_build` starts with the hip secured on the gantry (unchanged).
+4. `hip_cylinders_a` ends with three ready cartridges on the jig before
+   `left_leg_dock`. `hip_cylinders_b` starts with the jig empty, so it follows
+   `left_leg_dock`.
+5. `hip_guards` starts with both legs secured and both thigh front plates (LG-200)
+   fitted.
+6. Every new crane source and receiver is gated by data (source ready, receiver
+   accepts), so no waiting load can block another route.
+
+The full sequence is in the [hip build design](hip-build-design.md).
 
 ### Concept sheets
 
@@ -441,8 +465,9 @@ their owning components' responsibility.
 ### Hip services, guards and reachable work faces
 
 Put one four-way service block on each hip assembly housing at
-`(s×.78,+.70,9.05)`, facing +Y: electrical power/data and a pair of dry-break
-hydraulic supply/return connections. The leg-side matching block is at
+`(s×.78,+.70,9.05)`, facing +Y: electrical power/data, a pair of dry-break
+hydraulic supply/return connections and (2026-12-20) a propellant dry-break pair
+feeding the leg thrusters. The leg-side matching block is at
 `(s×.78,+.60,8.35)`; its leg-owned protected U-loop has .95 m available free
 length and .12 minimum bend radius in the front-inner channel. Cylinder hoses
 stay on the hip assembly side, two ports per cartridge with local valves, routed around

@@ -24,7 +24,8 @@ paired labels. All 12 assembled, 22 armour, 22 structure and 10 cylinder callout
 IDs match. Some captions shorten the names or identify a pair together. PV-01
 identifies the sheet set. PV-200 names a prepared assembly. The inventory totals
 614 physical items including 472 hardware items when the six PV-200 assemblies
-are excluded from the sum.
+are excluded from the sum. (Since 2026-12-20 the keepers are part of their
+pins, giving 598 and 456.)
 
 The drawings follow the project's original turnaround. I found no outside
 character or unit markings. The observations below concern the selected images.

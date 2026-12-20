@@ -114,8 +114,9 @@ thigh armour.
   [hip spec](../torso/pelvis-and-waist.md#look-demo-revision--2026-12-20); exploded
   views in the approved sheets. Bridge → socket housings → waist bearing, yoke and lean → crane to gantry;
   front guards after the legs dock.
-- Hip before or after the leg: already free in play; only docking needs the hip
-  on the gantry (checked 2026-12-20).
+- Hip before or after the leg: the user's choice, but blocked in today's game by
+  the crane's single next route; fixed by the crane route-choice change (checked
+  2026-12-20, see the hip spec's Decisions section).
 
 ### 3. Models, section by section in build order: foot, leg, hip (Astra)
 

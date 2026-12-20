@@ -22,8 +22,7 @@ PV-206,Load-holding valve block,hip drive cartridge,service,6,no,gunmetal,gap,wo
 PV-207,External neutral index rail,hip drive cartridge,joint,6,no,steel,gap,working 2026-12-20,pelvis-and-waist.md#three-hydraulic-hip-drive
 PV-208,Captive neutral index pin,hip drive cartridge,joint,6,no,steel,gap,working 2026-12-20,pelvis-and-waist.md#three-hydraulic-hip-drive
 PV-209,Clockable end collar,hip drive cartridge,actuator,6,no,gunmetal,gap,working 2026-12-20,pelvis-and-waist.md#three-hydraulic-hip-drive
-PV-P60220,Cylinder eye pin 60x220,hip drive,hardware,12,no,steel,gap,implemented,pelvis-and-waist.md#three-hydraulic-hip-drive
-PV-K60,Captive eye-pin keeper,hip drive,hardware,12,no,steel,gap,working 2026-12-20,pelvis-and-waist.md#three-hydraulic-hip-drive
+PV-P60220,Cylinder eye pin 60x220 with captive keeper,hip drive,hardware,12,no,steel,gap,implemented; keeper folded in 2026-12-20,pelvis-and-waist.md#three-hydraulic-hip-drive
 PV-300,Rotary waist bearing,waist,joint,1,no,gunmetal,hidden,implemented,pelvis-and-waist.md#waist-rotary-bearing-lean-pivot-and-actuation
 PV-301,Yaw pinion drive with brake,waist,actuator,1,no,gunmetal,hidden,working 2026-12-20,pelvis-and-waist.md#waist-rotary-bearing-lean-pivot-and-actuation
 PV-302,Yaw stop block,waist,joint,2,no,steel,hidden,working 2026-12-20,pelvis-and-waist.md#waist-rotary-bearing-lean-pivot-and-actuation
@@ -36,10 +35,9 @@ PV-314,Lean stop block,waist,joint,2,no,steel,hidden,working 2026-12-20,pelvis-a
 PV-320,Lean cradle (chest receiver),waist,structure,1,no,gunmetal,hidden,implemented,pelvis-and-waist.md#chest-receiving-connection
 PV-321,Tapered chest key,waist,joint,4,no,steel,gap,working 2026-12-20,pelvis-and-waist.md#chest-receiving-connection
 PV-330,Lean cartridge,waist,actuator,2,no,gunmetal with polished rod,hidden,implemented,pelvis-and-waist.md#waist-rotary-bearing-lean-pivot-and-actuation
-PV-P40120,Lean eye pin 40x120,waist,hardware,4,no,steel,hidden,working 2026-12-20,pelvis-and-waist.md#waist-rotary-bearing-lean-pivot-and-actuation
-PV-K40,Captive lean-pin keeper,waist,hardware,4,no,steel,hidden,working 2026-12-20,pelvis-and-waist.md#waist-rotary-bearing-lean-pivot-and-actuation
+PV-P40120,Lean eye pin 40x120 with captive keeper,waist,hardware,4,no,steel,hidden,working 2026-12-20; keeper folded in,pelvis-and-waist.md#waist-rotary-bearing-lean-pivot-and-actuation
 PV-400,Hip hydraulic manifold,services,service,1,no,gunmetal,hidden,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
-PV-401,Hip service block (power/data/dry-break),services,service,2,no,gunmetal,gap,working 2026-12-20,pelvis-and-waist.md#hip-services-guards-and-reachable-work-faces
+PV-401,Hip service block (power/data/hydraulic and propellant dry-break pairs),services,service,2,no,gunmetal,gap,working 2026-12-20,pelvis-and-waist.md#hip-services-guards-and-reachable-work-faces
 PV-402,Cartridge hose pair with fittings,services,service,6,no,black rubber,gap,working 2026-12-20,pelvis-and-waist.md#hip-services-guards-and-reachable-work-faces
 PV-403,Waist service cassette,services,service,1,no,gunmetal,hidden,working 2026-12-20,pelvis-and-waist.md#waist-rotary-bearing-lean-pivot-and-actuation
 PV-404,Chest coupling set (waist side),services,service,2,no,gunmetal,gap,working 2026-12-20,pelvis-and-waist.md#chest-receiving-connection
@@ -70,8 +68,8 @@ PV-H36120,M36x120 frame bolt (pedestal and braces),frame,hardware,16,no,steel,hi
 W-36,M36 washer,frame,hardware,20,no,steel,hidden,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
 PV-H24140,M24x140 ring bolt,sockets,hardware,8,no,steel,gap,implemented,pelvis-and-waist.md#established-hip-seating-and-structural-retention
 PV-H24080,M24x80 bolt (frame plates bearing rings drives caps hinges),waist,hardware,108,no,steel,hidden,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
-PV-H24090,M24x90 captive armour bolt,armor,hardware,40,no,steel,gap,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+S-24090,M24x90 captive screw (shared with the leg; was PV-H24090),armor,hardware,40,no,steel,gap,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
 W-24,M24 washer,waist,hardware,156,no,steel,hidden,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
 PV-H12060,M12x60 stop-cage bolt,sockets,hardware,8,no,steel,gap,implemented,pelvis-and-waist.md#hip-articulation-and-mechanical-limits
-PV-H12040,M12x40 screw (liners keys stops guard panels),sockets,hardware,36,no,steel,hidden,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+H-12040,M12x40 screw (shared; was PV-H12040; liners keys stops guard panels),sockets,hardware,36,no,steel,hidden,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
 W-12,M12 washer,sockets,hardware,44,no,steel,hidden,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20

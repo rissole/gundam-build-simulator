@@ -13,7 +13,8 @@ How the left leg, from hip ball to ankle flange, is built on the leg rig for the
 Coordinates are leg-local metres as in LG-01: ground origin under the ankle,
 +X inner, +Y forward, +Z up. Ankle Z1.0, knee Z5.10, hip Z9.20. The right leg
 mirrors this: -L parts become -R, -A/-B parts swap places, and access
-directions mirror in X. The right leg's foot arrives differently; see
+directions mirror in X. Right-leg step ids are the left ids with -R appended
+(e.g. D03-R, D05-R), as the hip and foot manuals reference them. The right leg's foot arrives differently; see
 [Foot transfer](#foot-transfer-and-ownership-at-the-ankle).
 
 ## Renumbering (model runs must follow)

@@ -96,6 +96,8 @@ def closure(sid, man=None):
     while todo:
         m, p = todo.pop()
         if ":" in p: m, p = p.split(":", 1)
+        if m == "leg": m = None
+        if p.endswith("-R") and m is None: p = p[:-2]  # right-leg twin of a left step
         key = p if m is None else f"{m}:{p}"
         if key in seen: continue
         seen.add(key)
