@@ -1,3 +1,12 @@
+## Knee round 8 · guard collars
+
+Left leg-local metres, +X inward, +Y forward, +Z up. GLB space is “left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)”.
+
+- LG-320-L and LG-325-L now wrap LG-330 with a 630 mm bore, 7.99 mm rim gap, 50 mm recess, flush hex and 72 mm return. Rear lobes retain the 125 mm section, |X| ≤ 0.821 m and top Z 5.559 m. All seats, keys, hardware, owners and datums unchanged.
+- Travel passed. Both calf gaps stayed ≥6.899 mm over 0–120° with minima at 120°. Bracket ≥476.644 mm. All 102 reserve checks passed, minimum 26.129 mm and guards 366 mm.
+- Shared fit passed for both guards, then covers, with 34 mm release and 1,200 mm travel. All 28 solids closed, 28 seated contacts, 28 clear paths (work/q2g/target.json). Full knee_fit stopped at LG-200__001 on both 02r and 02g before the known S14 issue. Coordinator to resolve. Prior fit.json is historical.
+- Shared export passed for 75 instances, 19 meshes, 88,708 triangles (4,800 per guard). The specified knee-only filter failed seven checks because the fork and its eight fasteners belong to thigh-frame. Used `--where subassembly=knee-joint,knee-armor,thigh-frame --subset` to retain all nine. See work/q2g/export-full.log and output/knee/triangles.csv for this run. Five square-pixel views in output/knee/round-8 await fresh review.
+
 ## Thigh round 12 · hip-cylinder reliefs
 
 GLB space `left leg-local`, metres (+X inward, +Y forward, +Z up in Blender, glTF Y-up). H (0, 0, 9.20). Reformed the chamfered upper returns of LG-200, LG-210-L, LG-215-L and LG-225-L around the 10b envelope, including the centre front lip and the two mating rear corners. Kept the 8.506 m rim height, ochre corner, pad window, inventory, seats, withdrawal axes and joint datums. No cylinder or knee changes.
