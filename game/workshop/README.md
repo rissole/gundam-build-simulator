@@ -56,6 +56,16 @@ Ridden routes and their numbers are `crane.ride` in `workshop-layout.json`
 on its own hinge drive (a lever beside the first strut's clevis).
 Stage setup (`--stage`) still drives the console's movement commands from code.
 
+**Hip rig.** The hip is built on the heavy module rig ([design](../../design/torso/hip-build-design.md)).
+Its equipment (`scripts/hip_rig.gd`) has these controls: each socket stand's wheel
+turns the stand over, a lever runs the keel slide out or in, couplings plug in the
+services and the cassette ends, the cylinder jig has a neutral wheel and a clamp
+lever, and each fitted armour panel's captive screws are pressed one at a time.
+The socket, bearing, yoke and cradle are craned in from the stands and the
+heavy-part rack (`crane.order` puts these trips first). Data: `assets/hip-workshop.json`,
+written by `tools/author_hip_build.py` (`--check` compares) and applied over the
+robot definitions at load. Places are the constants near its `equipment_spec`.
+
 **Moving things in the hangar.** The places the crane serves (Heavy Module Bay,
 stores, leg racks, arm parking, the transfer lane) are constants at the top of
 [author_workshop_blockout.py](tools/author_workshop_blockout.py); head and

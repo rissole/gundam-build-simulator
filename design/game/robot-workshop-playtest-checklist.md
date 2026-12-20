@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Frame-up hip build, rig side — 2026-12-20](#frame-up-hip-build-rig-side--2026-12-20): 12 open
 - [Detailed models in the build — 2026-12-20](#detailed-models-in-the-build--2026-12-20): 3 open
 - [Frame-up foot build design — 2026-12-20](#frame-up-foot-build-design--2026-12-20): 4 open
 - [Equipment resized for the look-demo parts — 2026-12-20](#equipment-resized-for-the-look-demo-parts--2026-12-20): 3 open
@@ -44,6 +45,40 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Stages](#stages): 0 open
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
+
+## Frame-up hip build, rig side — 2026-12-20
+
+The hip is now built from parts on the heavy module rig before its crane delivery:
+stages `hip_frame`, `hip_waist` and `hip_armour`, then `pelvis` lifts only once the
+rig build is done (`rig_built`). The six hip cylinders are built on a floor jig:
+`hip_cylinders_a` after the left leg build, `hip_cylinders_b` after the right; the
+leg docks mount them. Design: [hip build](../torso/hip-build-design.md). Data:
+`assets/hip-workshop.json` from `tools/author_hip_build.py`. Checked: routine suite
+(with `hip_build_content_test` and `hip_build_drive_test`) and the
+`stage_sequence_test`, `pelvis_delivery_test` and `indexed_leg_rail_test`
+diagnostics. Not played. Rig equipment is coarse boxes, and nothing was looked at rendered.
+
+- [ ] The hip frame reads clearly: crossbeam on the rig, sockets built bowl-up on their stands, turned upright and craned on, keel run in on its slide.
+- [ ] Reach without the front bridge or rear deck. The `hip_reach_audit_test` diagnostic finds every one of 285 hip aim points in reach and in sight from the floor, the side galleries, their stair or the mobile platform's deck. Seven need the mobile platform: the baseplate, four of its bolts, the cassette and the front fixed band panel. Is driving the platform in front of the hip acceptable, or should there be a removable front step? The audit is geometric: it doesn't walk or drive there.
+- [ ] A socket part removed after its stand is turned upright: turning the stand back bowl-up lets it be refitted. Is that clear?
+- [ ] Heavy-part rack north of the socket stands (bearing, yoke, cradle): is it a good place? Each trip runs about 9 m.
+- [ ] Kit line: the hip's parts sit on a shelf line about 21 m long west of the rig, with a gap at the stair. The cylinder parts sit on a cart line behind the jig. Is that too long or too far? The design's kit trays aren't built.
+- [ ] Captive armour screws: one press per screw on the fitted panel (user decision: one at a time).
+- [ ] Cylinder jig: 9 pages per cartridge, 27 per batch, not the design's 12 batched pages. Keep them, or batch them? Neutral is set on the first index-pin page, once the batch's three rails are on.
+- [ ] The jig clamps close by themselves when a barrel goes in. Picking a clamped cartridge up says "Open the jig clamps first."
+- [ ] The jig's neutral wheel holds the index pins back until every rail is fitted, and the pins hold the wheel while their cartridges are on the jig. It is free again once they are mounted. Is that understandable?
+- [ ] The waist band windows (PV-540, PV-552-L/-R) are box placeholders: no cut-outs yet.
+- [ ] The cylinder lock pins are still worked at the gantry dock, not set at the jig.
+- [ ] The hip lifts and docks as before once it is built (same delivery page, without the lock-pin objective: the locks go in on the waist pages).
+
+Deviations from the design, for decision:
+
+- The **front bridge and rear deck were dropped.** The head's front stores (z 9.9–11.5), the head baseplate store (z 15.6) and the backpack resting on the rig take their space. Options: move the head stores, or a bridge that is removed after the hip leaves. The slide/bridge interlock went with the bridge.
+- **PV-100 stays at its old 2.7 m length.** TODO, with the gantry grip change: 3.60 m with horns, per [leg holder and gantry grip](leg-holder-and-gantry-grip.md) Revision 3.
+- Socket, yoke and cradle crane trips have no undo. The keel root starts on its slide (no HF-20 page). The couplings are hip rig controls.
+- Out of scope here: the gantry docking pages (HL-*), the hip guards and the leg holder.
+- Batch A is held until after the left leg build only by chapter order. Nothing physically stops it from going earlier.
+- Two tests (`crane_policy_test`, `hip_order_freedom_test`) treat the rig trips as done. No test interleaves real rig trips with leg trips.
 
 ## Detailed models in the build — 2026-12-20
 

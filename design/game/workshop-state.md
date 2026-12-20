@@ -17,6 +17,9 @@ Status: **accepted** = the user said so; **checked** = routine suites only; **aw
 player response pending. Newest first; full narratives in the
 [2026-12-18 archive](history/workshop-state-20261218.md).
 
+- **Frame-up hip, rig side (2026-12-20):** the hip is built from parts on the heavy module rig (stages `hip_frame`, `hip_waist`, `hip_armour`), and its six cylinders on a floor jig (`hip_cylinders_a`/`_b`, after each leg build). It flies to the gantry only once built (`rig_built`). New equipment: `hip_rig` (side galleries, socket turnover stands, keel slide, heavy-part rack, cylinder jig, couplings, captive armour screws), all coarse boxes. The front bridge and rear deck were dropped because the head stores and the backpack need that space. Checked: routine suite and the stage-sequence diagnostic to `complete`. **Awaiting playtest** ([checklist](robot-workshop-playtest-checklist.md#frame-up-hip-build-rig-side--2026-12-20)).
+  - **Known, deferred:** the built hip carries ~10× the collision shapes of the old prepared hip, so crane sweeps and stage setup are slower (`crane_ride_test` +77%); a coarse sweep proxy for flying assemblies and a shared staged-save fixture are next.
+  - **Storage:** hip kit is a fourth separate area (a ~23 m kit line at the rig, the cylinder jig cart, plus the hall's Hip & legs section); folds into the storage consolidation pass (Next 5).
 - **Frame-up foot build (2026-12-20):** the left foot is built from bare rails on the foot jig at dispatch (roll, core prop, toe carriage, sole support), 101 pages in four stages (`foot`, `actuator`, `foot_drives`, `foot_sole`), every bolt and washer one at a time; the cradle is the foot's only crane trip; bench interludes for the pitch, roll and forefoot actuators, junction box and adapter. The Foot Bay turning fixture and heel-pad benches are gone; kit racks stand in the Foot Bay. The finished foot drives to the current leg rig on the sole support. Checked: routine suite incl. `foot_build_content_test` and `foot_rig_test`. **Played 2026-12-21** ([checklist](robot-workshop-playtest-checklist.md#frame-up-foot-build--2026-12-20)):
   - **Bug:** the old foot rigs and benches are still in the hangar — not removed, replaced, moved or reused (despite the branch's claim that the Foot Bay fixture and heel-pad benches were gone).
   - **Known, deferred:** rolling the complete unarmoured foot drops to ~5 FPS. Expected to be fixed by the model-unification/merge pass; don't optimise ahead of it.
@@ -164,8 +167,8 @@ the manual "Deploy web build" action.
 
 ## Frame-up build data (engine, 2026-12-20)
 
-Shared features for the hip, leg and foot build designs. They are engine-only;
-no content uses them yet. Tests: `slot_state_gate_test`, `render_separation_test`,
+Shared features for the hip, leg and foot build designs. The frame-up hip
+(`assets/hip-workshop.json`) is the first content to use them. Tests: `slot_state_gate_test`, `render_separation_test`,
 `nested_crane_mount_test`.
 
 - **Slot state gate.** A slot may declare `requires_state` (the manual condition
