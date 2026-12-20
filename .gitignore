@@ -41,3 +41,6 @@ models/leg-lg01/output/frames/
 
 # Claude Code agent worktrees
 .claude/worktrees/
+
+# Astra run scratch (renders, probes); outputs/src/NOTES are kept
+models/*/work/
