@@ -20,14 +20,18 @@
         "Each step tells you what to fetch and where it goes. Glowing things are important. Things that are not glowing are also important, just less glowy.",
         "Large parts can be moved by crane. The rest can be moved by you.",
         "Your rate remains $33.71 an hour. Mecha War Corp thanks you for your flexibility, which was not optional."]}]},
-    {"id": "left_heel_pads", "title": "Left-foot heel pads", "after": [],
-     "steps": [["pad_1", 0, "Prepare a heel pad"], ["pad_2", 0, "Prepare a heel pad"], ["foot", 1], ["foot", 2]]},
-    {"id": "left_pitch_actuator", "title": "Left-foot pitch actuator", "after": [],
-     "steps": [["pitch", 0], ["pitch", 1], ["pitch", 2], ["pitch", 3], ["pitch", 4], ["pitch", 5], ["pitch", 6], ["pitch", 7], ["pitch", 8], ["pitch", 9], ["pitch", 10], ["pitch", 11], ["pitch", 12], ["foot", 3], ["foot", 4], ["foot", 5]]},
-    {"id": "pelvis_delivery", "title": "Hip assembly delivery", "after": ["left_heel_pads", "left_pitch_actuator"],
+    {"id": "left_foot_frame", "title": "Left-foot frame", "after": [],
+     "steps": [["foot", 0], ["foot", 1], ["foot", 2], ["forefoot", 0], ["foot", 3], ["foot", 4], ["foot", 5], ["foot", 6], ["foot", 7], ["forefoot", 1], ["foot", 8], ["foot", 9], ["foot", 10], ["forefoot", 2], ["forefoot", 3], ["foot", 11], ["foot", 12], ["foot", 13]]},
+    {"id": "left_foot_core", "title": "Left-foot ankle and pitch drive", "after": ["left_foot_frame"],
+     "steps": [["foot", 14], ["foot", 15], ["ring", 0], ["foot", 16], ["foot", 17], ["foot", 18], ["foot", 19], ["foot", 20], ["adapter", 0], ["foot", 21], ["foot", 22], ["foot", 23], ["foot", 24], ["pitch", 0], ["pitch", 1], ["pitch", 2], ["pitch", 3], ["pitch", 4], ["pitch", 5], ["pitch", 6], ["pitch", 7], ["pitch", 8], ["pitch", 9], ["pitch", 10], ["pitch", 11], ["pitch", 12], ["foot", 25]]},
+    {"id": "left_foot_drives", "title": "Left-foot hinge, drives and wiring", "after": ["left_foot_core"],
+     "steps": [["forefoot", 4], ["forefoot", 5], ["foot", 26], ["foot", 27], ["foot", 28], ["foot", 29], ["roll_drive", 0], ["roll_drive", 1], ["roll_drive", 2], ["roll_drive", 3], ["roll_drive", 4], ["roll_drive", 5], ["roll_drive", 6], ["foot", 30], ["foot", 31], ["junction_box", 0], ["junction_box", 1], ["junction_box", 2], ["foot", 32], ["foot", 33], ["foot", 34], ["foot", 35], ["foot", 36], ["toe_drive", 0], ["toe_drive", 1], ["toe_drive", 2], ["toe_drive", 3], ["toe_drive", 4], ["toe_drive", 5], ["toe_drive", 6], ["foot", 37], ["foot", 38], ["foot", 39], ["foot", 40]]},
+    {"id": "left_foot_sole", "title": "Left-foot sole and armour", "after": ["left_foot_drives"],
+     "steps": [["foot", 41], ["foot", 42], ["foot", 43], ["foot", 44], ["foot", 45], ["foot", 46], ["foot", 47], ["foot", 48], ["foot", 49], ["foot", 50], ["foot", 51], ["foot", 52], ["foot", 53], ["foot", 54], ["foot", 55], ["foot", 56], ["foot", 57]]},
+    {"id": "pelvis_delivery", "title": "Hip assembly delivery", "after": ["left_foot_sole"],
      "steps": [["pelvis", 0]]},
     {"id": "left_leg_build", "title": "Left-leg construction", "after": ["pelvis_delivery"],
-     "steps": [["left_leg", 1], ["left_leg", 2], ["left_leg", 3], ["left_leg", 4], ["left_leg", 5], ["left_leg", 6], ["left_leg", 7], ["left_leg", 8], ["left_leg", 9], ["left_leg", 10], ["left_leg", 11]]},
+     "steps": [["left_leg", 1], ["left_leg", 2], ["left_leg", 3], ["left_leg", 4], ["left_leg", 5], ["left_leg", 6], ["left_leg", 7], ["left_leg", 8], ["left_leg", 9], ["left_leg", 10]]},
     {"id": "left_leg_dock", "title": "Left-leg docking", "after": ["left_leg_build"],
      "steps": [["pelvis", 1], ["pelvis", 2], ["pelvis", 3], ["pelvis", 4], ["pelvis", 5], ["pelvis", 6], ["pelvis", 7], ["pelvis", 8], ["pelvis", 9], ["pelvis", 10], ["pelvis", 11]]},
     {"id": "right_leg_build", "title": "Right-leg construction", "after": ["left_leg_dock"],
@@ -63,6 +67,6 @@
   },
   "reference": {
     "title": "Recovery and undo",
-    "steps": [["left_leg", 13, "Left leg: supported construction recovery"], ["pelvis", 12, "Left hip: reacquire support and recover"], ["right_leg", 13, "Right leg: supported construction recovery"], ["pelvis", 24, "Right hip: reacquire support and recover"]]
+    "steps": [["left_leg", 12, "Left leg: supported construction recovery"], ["pelvis", 12, "Left hip: reacquire support and recover"], ["right_leg", 13, "Right leg: supported construction recovery"], ["pelvis", 24, "Right hip: reacquire support and recover"]]
   }
 }

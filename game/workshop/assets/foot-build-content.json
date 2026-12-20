@@ -1,0 +1,4968 @@
+{
+ "version": 1,
+ "parts": [
+  {
+   "instance_id": "FA-100__001",
+   "source_id": "FA-100__001",
+   "part_id": "FA-100-A",
+   "kind": "fa-100-a"
+  },
+  {
+   "instance_id": "FA-100__002",
+   "source_id": "FA-100__002",
+   "part_id": "FA-100-B",
+   "kind": "fa-100-b"
+  },
+  {
+   "instance_id": "FA-101__001",
+   "source_id": "FA-101__001",
+   "part_id": "FA-101",
+   "kind": "fa-101"
+  },
+  {
+   "instance_id": "FA-102__001",
+   "source_id": "FA-102__001",
+   "part_id": "FA-102",
+   "kind": "fa-102"
+  },
+  {
+   "instance_id": "FA-103__001",
+   "source_id": "FA-103__001",
+   "part_id": "FA-103-L",
+   "kind": "fa-103-l",
+   "location": "support:foot_cradle_pad"
+  },
+  {
+   "instance_id": "FA-104__001",
+   "source_id": "FA-104__001",
+   "part_id": "FA-104-A",
+   "kind": "fa-104-a"
+  },
+  {
+   "instance_id": "FA-104__002",
+   "source_id": "FA-104__002",
+   "part_id": "FA-104-B",
+   "kind": "fa-104-b"
+  },
+  {
+   "instance_id": "FA-105__001",
+   "source_id": "FA-105__001",
+   "part_id": "FA-105",
+   "kind": "fa-105"
+  },
+  {
+   "instance_id": "FA-106__001",
+   "source_id": "FA-106__001",
+   "part_id": "FA-106",
+   "kind": "fa-106"
+  },
+  {
+   "instance_id": "FA-107__001",
+   "source_id": "FA-107__001",
+   "part_id": "FA-107-A",
+   "kind": "fa-107-a"
+  },
+  {
+   "instance_id": "FA-107__002",
+   "source_id": "FA-107__002",
+   "part_id": "FA-107-B",
+   "kind": "fa-107-b"
+  },
+  {
+   "instance_id": "FA-107__003",
+   "source_id": "FA-107__003",
+   "part_id": "FA-107-A",
+   "kind": "fa-107-a"
+  },
+  {
+   "instance_id": "FA-107__004",
+   "source_id": "FA-107__004",
+   "part_id": "FA-107-C",
+   "kind": "fa-107-c"
+  },
+  {
+   "instance_id": "FA-107__005",
+   "source_id": "FA-107__005",
+   "part_id": "FA-107-C",
+   "kind": "fa-107-c"
+  },
+  {
+   "instance_id": "FA-107__006",
+   "source_id": "FA-107__006",
+   "part_id": "FA-107-A",
+   "kind": "fa-107-a"
+  },
+  {
+   "instance_id": "FA-107__007",
+   "source_id": "FA-107__007",
+   "part_id": "FA-107-B",
+   "kind": "fa-107-b"
+  },
+  {
+   "instance_id": "FA-107__008",
+   "source_id": "FA-107__008",
+   "part_id": "FA-107-A",
+   "kind": "fa-107-a"
+  },
+  {
+   "instance_id": "FA-107__009",
+   "source_id": "FA-107__009",
+   "part_id": "FA-107-C",
+   "kind": "fa-107-c"
+  },
+  {
+   "instance_id": "FA-107__010",
+   "source_id": "FA-107__010",
+   "part_id": "FA-107-C",
+   "kind": "fa-107-c"
+  },
+  {
+   "instance_id": "FA-200__001",
+   "source_id": "FA-200__001",
+   "part_id": "FA-200",
+   "kind": "fa-200"
+  },
+  {
+   "instance_id": "FA-201__001",
+   "source_id": "FA-201__001",
+   "part_id": "FA-201",
+   "kind": "fa-201"
+  },
+  {
+   "instance_id": "FA-202__001",
+   "source_id": "FA-202__001",
+   "part_id": "FA-202",
+   "kind": "fa-202"
+  },
+  {
+   "instance_id": "FA-202__002",
+   "source_id": "FA-202__002",
+   "part_id": "FA-202",
+   "kind": "fa-202"
+  },
+  {
+   "instance_id": "FA-203__001",
+   "source_id": "FA-203__001",
+   "part_id": "FA-203",
+   "kind": "fa-203"
+  },
+  {
+   "instance_id": "FA-203__002",
+   "source_id": "FA-203__002",
+   "part_id": "FA-203",
+   "kind": "fa-203"
+  },
+  {
+   "instance_id": "FA-204__001",
+   "source_id": "FA-204__001",
+   "part_id": "FA-204",
+   "kind": "fa-204"
+  },
+  {
+   "instance_id": "FA-204__002",
+   "source_id": "FA-204__002",
+   "part_id": "FA-204",
+   "kind": "fa-204"
+  },
+  {
+   "instance_id": "FA-205__001",
+   "source_id": "FA-205__001",
+   "part_id": "FA-205",
+   "kind": "fa-205"
+  },
+  {
+   "instance_id": "FA-205__002",
+   "source_id": "FA-205__002",
+   "part_id": "FA-205",
+   "kind": "fa-205"
+  },
+  {
+   "instance_id": "FA-206__001",
+   "source_id": "FA-206__001",
+   "part_id": "FA-206",
+   "kind": "fa-206"
+  },
+  {
+   "instance_id": "FA-206__002",
+   "source_id": "FA-206__002",
+   "part_id": "FA-206",
+   "kind": "fa-206"
+  },
+  {
+   "instance_id": "FA-207__001",
+   "source_id": "FA-207__001",
+   "part_id": "FA-207",
+   "kind": "fa-207"
+  },
+  {
+   "instance_id": "FA-207__002",
+   "source_id": "FA-207__002",
+   "part_id": "FA-207",
+   "kind": "fa-207"
+  },
+  {
+   "instance_id": "FA-208__001",
+   "source_id": "FA-208__001",
+   "part_id": "FA-208",
+   "kind": "fa-208"
+  },
+  {
+   "instance_id": "FA-208__002",
+   "source_id": "FA-208__002",
+   "part_id": "FA-208",
+   "kind": "fa-208"
+  },
+  {
+   "instance_id": "FA-209__001",
+   "source_id": "FA-209__001",
+   "part_id": "FA-209",
+   "kind": "fa-209"
+  },
+  {
+   "instance_id": "FA-209__002",
+   "source_id": "FA-209__002",
+   "part_id": "FA-209",
+   "kind": "fa-209"
+  },
+  {
+   "instance_id": "FA-210__001",
+   "source_id": "FA-210__001",
+   "part_id": "FA-210",
+   "kind": "fa-210"
+  },
+  {
+   "instance_id": "FA-211__001",
+   "source_id": "FA-211__001",
+   "part_id": "FA-211",
+   "kind": "fa-211"
+  },
+  {
+   "instance_id": "FA-211__002",
+   "source_id": "FA-211__002",
+   "part_id": "FA-211",
+   "kind": "fa-211"
+  },
+  {
+   "instance_id": "FA-212__001",
+   "source_id": "FA-212__001",
+   "part_id": "FA-212",
+   "kind": "fa-212"
+  },
+  {
+   "instance_id": "FA-212__002",
+   "source_id": "FA-212__002",
+   "part_id": "FA-212",
+   "kind": "fa-212"
+  },
+  {
+   "instance_id": "FA-213__001",
+   "source_id": "FA-213__001",
+   "part_id": "FA-213",
+   "kind": "fa-213"
+  },
+  {
+   "instance_id": "FA-220__003",
+   "source_id": "FA-220__003",
+   "part_id": "FA-220-C",
+   "kind": "fa-220-c"
+  },
+  {
+   "instance_id": "FA-220__004",
+   "source_id": "FA-220__004",
+   "part_id": "FA-220-D",
+   "kind": "fa-220-d"
+  },
+  {
+   "instance_id": "FA-220__005",
+   "source_id": "FA-220__005",
+   "part_id": "FA-220-E",
+   "kind": "fa-220-e"
+  },
+  {
+   "instance_id": "FA-220__006",
+   "source_id": "FA-220__006",
+   "part_id": "FA-220-F",
+   "kind": "fa-220-f"
+  },
+  {
+   "instance_id": "FA-221__003",
+   "source_id": "FA-221__003",
+   "part_id": "FA-221-B",
+   "kind": "fa-221-b"
+  },
+  {
+   "instance_id": "FA-221__004",
+   "source_id": "FA-221__004",
+   "part_id": "FA-221-B",
+   "kind": "fa-221-b"
+  },
+  {
+   "instance_id": "FA-221__005",
+   "source_id": "FA-221__005",
+   "part_id": "FA-221-B",
+   "kind": "fa-221-b"
+  },
+  {
+   "instance_id": "FA-221__006",
+   "source_id": "FA-221__006",
+   "part_id": "FA-221-B",
+   "kind": "fa-221-b"
+  },
+  {
+   "instance_id": "FA-222__003",
+   "source_id": "FA-222__003",
+   "part_id": "FA-222-B",
+   "kind": "fa-222-b"
+  },
+  {
+   "instance_id": "FA-222__004",
+   "source_id": "FA-222__004",
+   "part_id": "FA-222-B",
+   "kind": "fa-222-b"
+  },
+  {
+   "instance_id": "FA-222__005",
+   "source_id": "FA-222__005",
+   "part_id": "FA-222-B",
+   "kind": "fa-222-b"
+  },
+  {
+   "instance_id": "FA-222__006",
+   "source_id": "FA-222__006",
+   "part_id": "FA-222-B",
+   "kind": "fa-222-b"
+  },
+  {
+   "instance_id": "FA-230__001",
+   "source_id": "FA-230__001",
+   "part_id": "FA-230-A",
+   "kind": "fa-230-a"
+  },
+  {
+   "instance_id": "FA-230__002",
+   "source_id": "FA-230__002",
+   "part_id": "FA-230-B",
+   "kind": "fa-230-b"
+  },
+  {
+   "instance_id": "FA-230__003",
+   "source_id": "FA-230__003",
+   "part_id": "FA-230-C",
+   "kind": "fa-230-c"
+  },
+  {
+   "instance_id": "FA-230__004",
+   "source_id": "FA-230__004",
+   "part_id": "FA-230-D",
+   "kind": "fa-230-d"
+  },
+  {
+   "instance_id": "FA-230__005",
+   "source_id": "FA-230__005",
+   "part_id": "FA-230-E",
+   "kind": "fa-230-e"
+  },
+  {
+   "instance_id": "FA-230__006",
+   "source_id": "FA-230__006",
+   "part_id": "FA-230-F",
+   "kind": "fa-230-f"
+  },
+  {
+   "instance_id": "FA-300__001",
+   "source_id": "FA-300__001",
+   "part_id": "FA-300",
+   "kind": "fa-300"
+  },
+  {
+   "instance_id": "FA-301__001",
+   "source_id": "FA-301__001",
+   "part_id": "FA-301",
+   "kind": "fa-301"
+  },
+  {
+   "instance_id": "FA-303__001",
+   "source_id": "FA-303__001",
+   "part_id": "FA-303",
+   "kind": "fa-303"
+  },
+  {
+   "instance_id": "FA-303__002",
+   "source_id": "FA-303__002",
+   "part_id": "FA-303",
+   "kind": "fa-303"
+  },
+  {
+   "instance_id": "FA-304__001",
+   "source_id": "FA-304__001",
+   "part_id": "FA-304",
+   "kind": "fa-304"
+  },
+  {
+   "instance_id": "FA-304__002",
+   "source_id": "FA-304__002",
+   "part_id": "FA-304",
+   "kind": "fa-304"
+  },
+  {
+   "instance_id": "FA-305__009",
+   "source_id": "FA-305__009",
+   "part_id": "FA-305",
+   "kind": "sleeve"
+  },
+  {
+   "instance_id": "FA-305__010",
+   "source_id": "FA-305__010",
+   "part_id": "FA-305",
+   "kind": "sleeve"
+  },
+  {
+   "instance_id": "FA-305__011",
+   "source_id": "FA-305__011",
+   "part_id": "FA-305",
+   "kind": "sleeve"
+  },
+  {
+   "instance_id": "FA-305__012",
+   "source_id": "FA-305__012",
+   "part_id": "FA-305",
+   "kind": "sleeve"
+  },
+  {
+   "instance_id": "FA-305__013",
+   "source_id": "FA-305__013",
+   "part_id": "FA-305",
+   "kind": "sleeve"
+  },
+  {
+   "instance_id": "FA-305__014",
+   "source_id": "FA-305__014",
+   "part_id": "FA-305",
+   "kind": "sleeve"
+  },
+  {
+   "instance_id": "FA-305__015",
+   "source_id": "FA-305__015",
+   "part_id": "FA-305",
+   "kind": "sleeve"
+  },
+  {
+   "instance_id": "FA-305__016",
+   "source_id": "FA-305__016",
+   "part_id": "FA-305",
+   "kind": "sleeve"
+  },
+  {
+   "instance_id": "FA-305__017",
+   "source_id": "FA-305__017",
+   "part_id": "FA-305",
+   "kind": "sleeve"
+  },
+  {
+   "instance_id": "FA-305__018",
+   "source_id": "FA-305__018",
+   "part_id": "FA-305",
+   "kind": "sleeve"
+  },
+  {
+   "instance_id": "FA-305__019",
+   "source_id": "FA-305__019",
+   "part_id": "FA-305",
+   "kind": "sleeve"
+  },
+  {
+   "instance_id": "FA-305__020",
+   "source_id": "FA-305__020",
+   "part_id": "FA-305",
+   "kind": "sleeve"
+  },
+  {
+   "instance_id": "FA-305__021",
+   "source_id": "FA-305__021",
+   "part_id": "FA-305",
+   "kind": "sleeve"
+  },
+  {
+   "instance_id": "FA-305__022",
+   "source_id": "FA-305__022",
+   "part_id": "FA-305",
+   "kind": "sleeve"
+  },
+  {
+   "instance_id": "FA-305__023",
+   "source_id": "FA-305__023",
+   "part_id": "FA-305",
+   "kind": "sleeve"
+  },
+  {
+   "instance_id": "FA-305__024",
+   "source_id": "FA-305__024",
+   "part_id": "FA-305",
+   "kind": "sleeve"
+  },
+  {
+   "instance_id": "FA-400__001",
+   "source_id": "FA-400__001",
+   "part_id": "FA-400",
+   "kind": "fa-400"
+  },
+  {
+   "instance_id": "FA-401__001",
+   "source_id": "FA-401__001",
+   "part_id": "FA-401-L",
+   "kind": "fa-401-l"
+  },
+  {
+   "instance_id": "FA-402__001",
+   "source_id": "FA-402__001",
+   "part_id": "FA-402",
+   "kind": "fa-402"
+  },
+  {
+   "instance_id": "FA-403__001",
+   "source_id": "FA-403__001",
+   "part_id": "FA-403-L",
+   "kind": "fa-403-l"
+  },
+  {
+   "instance_id": "FA-404__001",
+   "source_id": "FA-404__001",
+   "part_id": "FA-404-L",
+   "kind": "fa-404-l"
+  },
+  {
+   "instance_id": "FA-405__001",
+   "source_id": "FA-405__001",
+   "part_id": "FA-405",
+   "kind": "fa-405"
+  },
+  {
+   "instance_id": "FA-405__002",
+   "source_id": "FA-405__002",
+   "part_id": "FA-405",
+   "kind": "fa-405"
+  },
+  {
+   "instance_id": "FA-405__003",
+   "source_id": "FA-405__003",
+   "part_id": "FA-405",
+   "kind": "fa-405"
+  },
+  {
+   "instance_id": "FA-405__004",
+   "source_id": "FA-405__004",
+   "part_id": "FA-405",
+   "kind": "fa-405"
+  },
+  {
+   "instance_id": "FA-405__005",
+   "source_id": "FA-405__005",
+   "part_id": "FA-405",
+   "kind": "fa-405"
+  },
+  {
+   "instance_id": "FA-405__006",
+   "source_id": "FA-405__006",
+   "part_id": "FA-405",
+   "kind": "fa-405"
+  },
+  {
+   "instance_id": "FA-405__007",
+   "source_id": "FA-405__007",
+   "part_id": "FA-405",
+   "kind": "fa-405"
+  },
+  {
+   "instance_id": "FA-405__008",
+   "source_id": "FA-405__008",
+   "part_id": "FA-405",
+   "kind": "fa-405"
+  },
+  {
+   "instance_id": "FA-405__009",
+   "source_id": "FA-405__009",
+   "part_id": "FA-405",
+   "kind": "fa-405"
+  },
+  {
+   "instance_id": "FA-405__010",
+   "source_id": "FA-405__010",
+   "part_id": "FA-405",
+   "kind": "fa-405"
+  },
+  {
+   "instance_id": "FA-405__011",
+   "source_id": "FA-405__011",
+   "part_id": "FA-405",
+   "kind": "fa-405"
+  },
+  {
+   "instance_id": "FA-405__012",
+   "source_id": "FA-405__012",
+   "part_id": "FA-405",
+   "kind": "fa-405"
+  },
+  {
+   "instance_id": "FA-405__013",
+   "source_id": "FA-405__013",
+   "part_id": "FA-405",
+   "kind": "fa-405"
+  },
+  {
+   "instance_id": "FA-405__014",
+   "source_id": "FA-405__014",
+   "part_id": "FA-405",
+   "kind": "fa-405"
+  },
+  {
+   "instance_id": "FA-405__015",
+   "source_id": "FA-405__015",
+   "part_id": "FA-405",
+   "kind": "fa-405"
+  },
+  {
+   "instance_id": "FA-405__016",
+   "source_id": "FA-405__016",
+   "part_id": "FA-405",
+   "kind": "fa-405"
+  },
+  {
+   "instance_id": "FA-405__017",
+   "source_id": "FA-405__017",
+   "part_id": "FA-405",
+   "kind": "fa-405"
+  },
+  {
+   "instance_id": "FA-405__018",
+   "source_id": "FA-405__018",
+   "part_id": "FA-405",
+   "kind": "fa-405"
+  },
+  {
+   "instance_id": "FA-405__019",
+   "source_id": "FA-405__019",
+   "part_id": "FA-405",
+   "kind": "fa-405"
+  },
+  {
+   "instance_id": "FA-405__020",
+   "source_id": "FA-405__020",
+   "part_id": "FA-405",
+   "kind": "fa-405"
+  },
+  {
+   "instance_id": "FA-510__002",
+   "source_id": "FA-510__002",
+   "part_id": "FA-510-B",
+   "kind": "fa-510-b"
+  },
+  {
+   "instance_id": "FA-510__003",
+   "source_id": "FA-510__003",
+   "part_id": "FA-510-C",
+   "kind": "fa-510-c"
+  },
+  {
+   "instance_id": "FA-511__002",
+   "source_id": "FA-511__002",
+   "part_id": "FA-511-B",
+   "kind": "fa-511-b"
+  },
+  {
+   "instance_id": "FA-511__003",
+   "source_id": "FA-511__003",
+   "part_id": "FA-511-C",
+   "kind": "fa-511-c"
+  },
+  {
+   "instance_id": "FA-512__002",
+   "source_id": "FA-512__002",
+   "part_id": "FA-512-B",
+   "kind": "fa-512-b"
+  },
+  {
+   "instance_id": "FA-512__003",
+   "source_id": "FA-512__003",
+   "part_id": "FA-512-C",
+   "kind": "fa-512-c"
+  },
+  {
+   "instance_id": "FA-513__002",
+   "source_id": "FA-513__002",
+   "part_id": "FA-513-B",
+   "kind": "fa-513-b"
+  },
+  {
+   "instance_id": "FA-513__003",
+   "source_id": "FA-513__003",
+   "part_id": "FA-513-C",
+   "kind": "fa-513-c"
+  },
+  {
+   "instance_id": "FA-514__002",
+   "source_id": "FA-514__002",
+   "part_id": "FA-514-B",
+   "kind": "fa-514-b"
+  },
+  {
+   "instance_id": "FA-514__003",
+   "source_id": "FA-514__003",
+   "part_id": "FA-514-C",
+   "kind": "fa-514-c"
+  },
+  {
+   "instance_id": "FA-515__002",
+   "source_id": "FA-515__002",
+   "part_id": "FA-515-B",
+   "kind": "fa-515-b"
+  },
+  {
+   "instance_id": "FA-515__003",
+   "source_id": "FA-515__003",
+   "part_id": "FA-515-C",
+   "kind": "fa-515-c"
+  },
+  {
+   "instance_id": "FA-516__002",
+   "source_id": "FA-516__002",
+   "part_id": "FA-516-B",
+   "kind": "fa-516-b"
+  },
+  {
+   "instance_id": "FA-516__003",
+   "source_id": "FA-516__003",
+   "part_id": "FA-516-C",
+   "kind": "fa-516-c"
+  },
+  {
+   "instance_id": "FA-517__002",
+   "source_id": "FA-517__002",
+   "part_id": "FA-517-B",
+   "kind": "fa-517-b"
+  },
+  {
+   "instance_id": "FA-517__003",
+   "source_id": "FA-517__003",
+   "part_id": "FA-517-C",
+   "kind": "fa-517-c"
+  },
+  {
+   "instance_id": "FA-518__002",
+   "source_id": "FA-518__002",
+   "part_id": "FA-518-B",
+   "kind": "fa-518-b"
+  },
+  {
+   "instance_id": "FA-518__003",
+   "source_id": "FA-518__003",
+   "part_id": "FA-518-C",
+   "kind": "fa-518-c"
+  },
+  {
+   "instance_id": "FA-519__002",
+   "source_id": "FA-519__002",
+   "part_id": "FA-519-B",
+   "kind": "fa-519-b"
+  },
+  {
+   "instance_id": "FA-519__003",
+   "source_id": "FA-519__003",
+   "part_id": "FA-519-C",
+   "kind": "fa-519-c"
+  },
+  {
+   "instance_id": "FA-520__002",
+   "source_id": "FA-520__002",
+   "part_id": "FA-520-B",
+   "kind": "fa-520-b"
+  },
+  {
+   "instance_id": "FA-520__003",
+   "source_id": "FA-520__003",
+   "part_id": "FA-520-C",
+   "kind": "fa-520-c"
+  },
+  {
+   "instance_id": "FA-521__002",
+   "source_id": "FA-521__002",
+   "part_id": "FA-521-B",
+   "kind": "fa-521-b"
+  },
+  {
+   "instance_id": "FA-521__003",
+   "source_id": "FA-521__003",
+   "part_id": "FA-521-C",
+   "kind": "fa-521-c"
+  },
+  {
+   "instance_id": "FA-522__002",
+   "source_id": "FA-522__002",
+   "part_id": "FA-522-B",
+   "kind": "fa-522-b"
+  },
+  {
+   "instance_id": "FA-522__003",
+   "source_id": "FA-522__003",
+   "part_id": "FA-522-C",
+   "kind": "fa-522-c"
+  },
+  {
+   "instance_id": "FA-523__002",
+   "source_id": "FA-523__002",
+   "part_id": "FA-523-B",
+   "kind": "fa-523-b"
+  },
+  {
+   "instance_id": "FA-523__003",
+   "source_id": "FA-523__003",
+   "part_id": "FA-523-C",
+   "kind": "fa-523-c"
+  },
+  {
+   "instance_id": "FA-524__003",
+   "source_id": "FA-524__003",
+   "part_id": "FA-524-D",
+   "kind": "fa-524-d"
+  },
+  {
+   "instance_id": "FA-524__004",
+   "source_id": "FA-524__004",
+   "part_id": "FA-524-C",
+   "kind": "fa-524-c"
+  },
+  {
+   "instance_id": "FA-524__005",
+   "source_id": "FA-524__005",
+   "part_id": "FA-524-F",
+   "kind": "fa-524-f"
+  },
+  {
+   "instance_id": "FA-524__006",
+   "source_id": "FA-524__006",
+   "part_id": "FA-524-E",
+   "kind": "fa-524-e"
+  },
+  {
+   "instance_id": "FA-525__003",
+   "source_id": "FA-525__003",
+   "part_id": "FA-525-C",
+   "kind": "fa-525-c"
+  },
+  {
+   "instance_id": "FA-525__004",
+   "source_id": "FA-525__004",
+   "part_id": "FA-525-D",
+   "kind": "fa-525-d"
+  },
+  {
+   "instance_id": "FA-525__005",
+   "source_id": "FA-525__005",
+   "part_id": "FA-525-E",
+   "kind": "fa-525-e"
+  },
+  {
+   "instance_id": "FA-525__006",
+   "source_id": "FA-525__006",
+   "part_id": "FA-525-F",
+   "kind": "fa-525-f"
+  },
+  {
+   "instance_id": "FA-526__003",
+   "source_id": "FA-526__003",
+   "part_id": "FA-526-B",
+   "kind": "fa-526-b"
+  },
+  {
+   "instance_id": "FA-526__004",
+   "source_id": "FA-526__004",
+   "part_id": "FA-526-B",
+   "kind": "fa-526-b"
+  },
+  {
+   "instance_id": "FA-526__005",
+   "source_id": "FA-526__005",
+   "part_id": "FA-526-B",
+   "kind": "fa-526-b"
+  },
+  {
+   "instance_id": "FA-526__006",
+   "source_id": "FA-526__006",
+   "part_id": "FA-526-B",
+   "kind": "fa-526-b"
+  },
+  {
+   "instance_id": "FA-527__003",
+   "source_id": "FA-527__003",
+   "part_id": "FA-527-B",
+   "kind": "fa-527-b"
+  },
+  {
+   "instance_id": "FA-527__004",
+   "source_id": "FA-527__004",
+   "part_id": "FA-527-B",
+   "kind": "fa-527-b"
+  },
+  {
+   "instance_id": "FA-527__005",
+   "source_id": "FA-527__005",
+   "part_id": "FA-527-B",
+   "kind": "fa-527-b"
+  },
+  {
+   "instance_id": "FA-527__006",
+   "source_id": "FA-527__006",
+   "part_id": "FA-527-B",
+   "kind": "fa-527-b"
+  },
+  {
+   "instance_id": "FA-528__003",
+   "source_id": "FA-528__003",
+   "part_id": "FA-528",
+   "kind": "fa-528-pitch"
+  },
+  {
+   "instance_id": "FA-528__004",
+   "source_id": "FA-528__004",
+   "part_id": "FA-528",
+   "kind": "fa-528-pitch"
+  },
+  {
+   "instance_id": "FA-528__005",
+   "source_id": "FA-528__005",
+   "part_id": "FA-528",
+   "kind": "fa-528-pitch"
+  },
+  {
+   "instance_id": "FA-528__006",
+   "source_id": "FA-528__006",
+   "part_id": "FA-528",
+   "kind": "fa-528-pitch"
+  },
+  {
+   "instance_id": "FA-529__003",
+   "source_id": "FA-529__003",
+   "part_id": "FA-529-D",
+   "kind": "fa-529-d"
+  },
+  {
+   "instance_id": "FA-529__004",
+   "source_id": "FA-529__004",
+   "part_id": "FA-529-C",
+   "kind": "fa-529-c"
+  },
+  {
+   "instance_id": "FA-529__005",
+   "source_id": "FA-529__005",
+   "part_id": "FA-529-F",
+   "kind": "fa-529-f"
+  },
+  {
+   "instance_id": "FA-529__006",
+   "source_id": "FA-529__006",
+   "part_id": "FA-529-E",
+   "kind": "fa-529-e"
+  },
+  {
+   "instance_id": "FA-530__002",
+   "source_id": "FA-530__002",
+   "part_id": "FA-530",
+   "kind": "fa-530__001"
+  },
+  {
+   "instance_id": "FA-530__003",
+   "source_id": "FA-530__003",
+   "part_id": "FA-530",
+   "kind": "fa-530__001"
+  },
+  {
+   "instance_id": "FA-600__001",
+   "source_id": "FA-600__001",
+   "part_id": "FA-600",
+   "kind": "fa-600"
+  },
+  {
+   "instance_id": "FA-601__001",
+   "source_id": "FA-601__001",
+   "part_id": "FA-601",
+   "kind": "fa-601"
+  },
+  {
+   "instance_id": "FA-602__001",
+   "source_id": "FA-602__001",
+   "part_id": "FA-602",
+   "kind": "fa-602"
+  },
+  {
+   "instance_id": "FA-603__001",
+   "source_id": "FA-603__001",
+   "part_id": "FA-603",
+   "kind": "fa-603"
+  },
+  {
+   "instance_id": "FA-604__001",
+   "source_id": "FA-604__001",
+   "part_id": "FA-604",
+   "kind": "fa-604"
+  },
+  {
+   "instance_id": "FA-604__002",
+   "source_id": "FA-604__002",
+   "part_id": "FA-604",
+   "kind": "fa-604"
+  },
+  {
+   "instance_id": "FA-604__003",
+   "source_id": "FA-604__003",
+   "part_id": "FA-604",
+   "kind": "fa-604"
+  },
+  {
+   "instance_id": "FA-604__004",
+   "source_id": "FA-604__004",
+   "part_id": "FA-604",
+   "kind": "fa-604"
+  },
+  {
+   "instance_id": "FA-606__001",
+   "source_id": "FA-606__001",
+   "part_id": "FA-606-A",
+   "kind": "fa-606-a"
+  },
+  {
+   "instance_id": "FA-606__002",
+   "source_id": "FA-606__002",
+   "part_id": "FA-606-B",
+   "kind": "fa-606-b"
+  },
+  {
+   "instance_id": "FA-606__003",
+   "source_id": "FA-606__003",
+   "part_id": "FA-606-C",
+   "kind": "fa-606-c"
+  },
+  {
+   "instance_id": "FA-607__001",
+   "source_id": "FA-607__001",
+   "part_id": "FA-607",
+   "kind": "fa-607"
+  },
+  {
+   "instance_id": "FA-607__002",
+   "source_id": "FA-607__002",
+   "part_id": "FA-607",
+   "kind": "fa-607"
+  },
+  {
+   "instance_id": "FA-607__003",
+   "source_id": "FA-607__003",
+   "part_id": "FA-607",
+   "kind": "fa-607"
+  },
+  {
+   "instance_id": "FA-607__004",
+   "source_id": "FA-607__004",
+   "part_id": "FA-607",
+   "kind": "fa-607"
+  },
+  {
+   "instance_id": "FA-607__005",
+   "source_id": "FA-607__005",
+   "part_id": "FA-607",
+   "kind": "fa-607"
+  },
+  {
+   "instance_id": "FA-607__006",
+   "source_id": "FA-607__006",
+   "part_id": "FA-607",
+   "kind": "fa-607"
+  },
+  {
+   "instance_id": "FA-607__007",
+   "source_id": "FA-607__007",
+   "part_id": "FA-607",
+   "kind": "fa-607"
+  },
+  {
+   "instance_id": "FA-607__008",
+   "source_id": "FA-607__008",
+   "part_id": "FA-607",
+   "kind": "fa-607"
+  },
+  {
+   "instance_id": "FA-607__009",
+   "source_id": "FA-607__009",
+   "part_id": "FA-607",
+   "kind": "fa-607"
+  },
+  {
+   "instance_id": "FA-607__010",
+   "source_id": "FA-607__010",
+   "part_id": "FA-607",
+   "kind": "fa-607"
+  },
+  {
+   "instance_id": "FA-607__011",
+   "source_id": "FA-607__011",
+   "part_id": "FA-607",
+   "kind": "fa-607"
+  },
+  {
+   "instance_id": "FA-607__012",
+   "source_id": "FA-607__012",
+   "part_id": "FA-607",
+   "kind": "fa-607"
+  },
+  {
+   "instance_id": "H-12030__001",
+   "source_id": "H-12030__001",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__002",
+   "source_id": "H-12030__002",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__003",
+   "source_id": "H-12030__003",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__004",
+   "source_id": "H-12030__004",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__005",
+   "source_id": "H-12030__005",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__006",
+   "source_id": "H-12030__006",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__007",
+   "source_id": "H-12030__007",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__008",
+   "source_id": "H-12030__008",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__009",
+   "source_id": "H-12030__009",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__010",
+   "source_id": "H-12030__010",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__011",
+   "source_id": "H-12030__011",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__012",
+   "source_id": "H-12030__012",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__013",
+   "source_id": "H-12030__013",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__014",
+   "source_id": "H-12030__014",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__015",
+   "source_id": "H-12030__015",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__016",
+   "source_id": "H-12030__016",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__017",
+   "source_id": "H-12030__017",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__018",
+   "source_id": "H-12030__018",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__019",
+   "source_id": "H-12030__019",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__020",
+   "source_id": "H-12030__020",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__031",
+   "source_id": "H-12030__031",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__032",
+   "source_id": "H-12030__032",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__033",
+   "source_id": "H-12030__033",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__034",
+   "source_id": "H-12030__034",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__035",
+   "source_id": "H-12030__035",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__036",
+   "source_id": "H-12030__036",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__037",
+   "source_id": "H-12030__037",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__038",
+   "source_id": "H-12030__038",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__039",
+   "source_id": "H-12030__039",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__040",
+   "source_id": "H-12030__040",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__041",
+   "source_id": "H-12030__041",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__042",
+   "source_id": "H-12030__042",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__043",
+   "source_id": "H-12030__043",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__044",
+   "source_id": "H-12030__044",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__045",
+   "source_id": "H-12030__045",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__046",
+   "source_id": "H-12030__046",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__047",
+   "source_id": "H-12030__047",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__048",
+   "source_id": "H-12030__048",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__049",
+   "source_id": "H-12030__049",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__050",
+   "source_id": "H-12030__050",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__051",
+   "source_id": "H-12030__051",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__052",
+   "source_id": "H-12030__052",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__053",
+   "source_id": "H-12030__053",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__054",
+   "source_id": "H-12030__054",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__055",
+   "source_id": "H-12030__055",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__056",
+   "source_id": "H-12030__056",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__057",
+   "source_id": "H-12030__057",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__058",
+   "source_id": "H-12030__058",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__059",
+   "source_id": "H-12030__059",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__060",
+   "source_id": "H-12030__060",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__061",
+   "source_id": "H-12030__061",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12030__062",
+   "source_id": "H-12030__062",
+   "part_id": "H-12030",
+   "kind": "h-12030"
+  },
+  {
+   "instance_id": "H-12040__017",
+   "source_id": "H-12040__017",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__018",
+   "source_id": "H-12040__018",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__019",
+   "source_id": "H-12040__019",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__020",
+   "source_id": "H-12040__020",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__021",
+   "source_id": "H-12040__021",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__022",
+   "source_id": "H-12040__022",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__023",
+   "source_id": "H-12040__023",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__024",
+   "source_id": "H-12040__024",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__025",
+   "source_id": "H-12040__025",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__026",
+   "source_id": "H-12040__026",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__027",
+   "source_id": "H-12040__027",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__028",
+   "source_id": "H-12040__028",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__029",
+   "source_id": "H-12040__029",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__030",
+   "source_id": "H-12040__030",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__031",
+   "source_id": "H-12040__031",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__032",
+   "source_id": "H-12040__032",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__033",
+   "source_id": "H-12040__033",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__034",
+   "source_id": "H-12040__034",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__035",
+   "source_id": "H-12040__035",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__036",
+   "source_id": "H-12040__036",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__037",
+   "source_id": "H-12040__037",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__038",
+   "source_id": "H-12040__038",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__039",
+   "source_id": "H-12040__039",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__040",
+   "source_id": "H-12040__040",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__041",
+   "source_id": "H-12040__041",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__042",
+   "source_id": "H-12040__042",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__043",
+   "source_id": "H-12040__043",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__044",
+   "source_id": "H-12040__044",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__045",
+   "source_id": "H-12040__045",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__046",
+   "source_id": "H-12040__046",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__047",
+   "source_id": "H-12040__047",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__048",
+   "source_id": "H-12040__048",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__049",
+   "source_id": "H-12040__049",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__050",
+   "source_id": "H-12040__050",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__051",
+   "source_id": "H-12040__051",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__052",
+   "source_id": "H-12040__052",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__053",
+   "source_id": "H-12040__053",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__054",
+   "source_id": "H-12040__054",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__055",
+   "source_id": "H-12040__055",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__056",
+   "source_id": "H-12040__056",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__057",
+   "source_id": "H-12040__057",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__058",
+   "source_id": "H-12040__058",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__059",
+   "source_id": "H-12040__059",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12040__060",
+   "source_id": "H-12040__060",
+   "part_id": "H-12040",
+   "kind": "h-12040"
+  },
+  {
+   "instance_id": "H-12050-C__001",
+   "source_id": "H-12050-C__001",
+   "part_id": "S-12050",
+   "kind": "s-12050"
+  },
+  {
+   "instance_id": "H-12050-C__002",
+   "source_id": "H-12050-C__002",
+   "part_id": "S-12050",
+   "kind": "s-12050"
+  },
+  {
+   "instance_id": "H-12050-C__003",
+   "source_id": "H-12050-C__003",
+   "part_id": "S-12050",
+   "kind": "s-12050"
+  },
+  {
+   "instance_id": "H-12050-C__004",
+   "source_id": "H-12050-C__004",
+   "part_id": "S-12050",
+   "kind": "s-12050"
+  },
+  {
+   "instance_id": "H-12050-C__005",
+   "source_id": "H-12050-C__005",
+   "part_id": "S-12050",
+   "kind": "s-12050"
+  },
+  {
+   "instance_id": "H-12050-C__006",
+   "source_id": "H-12050-C__006",
+   "part_id": "S-12050",
+   "kind": "s-12050"
+  },
+  {
+   "instance_id": "H-12050-C__007",
+   "source_id": "H-12050-C__007",
+   "part_id": "S-12050",
+   "kind": "s-12050"
+  },
+  {
+   "instance_id": "H-12050-C__008",
+   "source_id": "H-12050-C__008",
+   "part_id": "S-12050",
+   "kind": "s-12050"
+  },
+  {
+   "instance_id": "H-12050-C__009",
+   "source_id": "H-12050-C__009",
+   "part_id": "S-12050",
+   "kind": "s-12050"
+  },
+  {
+   "instance_id": "H-12050-C__010",
+   "source_id": "H-12050-C__010",
+   "part_id": "S-12050",
+   "kind": "s-12050"
+  },
+  {
+   "instance_id": "H-12050-C__011",
+   "source_id": "H-12050-C__011",
+   "part_id": "S-12050",
+   "kind": "s-12050"
+  },
+  {
+   "instance_id": "H-12050-C__012",
+   "source_id": "H-12050-C__012",
+   "part_id": "S-12050",
+   "kind": "s-12050"
+  },
+  {
+   "instance_id": "H-12050-C__013",
+   "source_id": "H-12050-C__013",
+   "part_id": "S-12050",
+   "kind": "s-12050"
+  },
+  {
+   "instance_id": "H-12050-C__014",
+   "source_id": "H-12050-C__014",
+   "part_id": "S-12050",
+   "kind": "s-12050"
+  },
+  {
+   "instance_id": "H-12050-C__015",
+   "source_id": "H-12050-C__015",
+   "part_id": "S-12050",
+   "kind": "s-12050"
+  },
+  {
+   "instance_id": "H-12050-C__016",
+   "source_id": "H-12050-C__016",
+   "part_id": "S-12050",
+   "kind": "s-12050"
+  },
+  {
+   "instance_id": "H-12050-C__017",
+   "source_id": "H-12050-C__017",
+   "part_id": "S-12050",
+   "kind": "s-12050"
+  },
+  {
+   "instance_id": "H-12050-C__018",
+   "source_id": "H-12050-C__018",
+   "part_id": "S-12050",
+   "kind": "s-12050"
+  },
+  {
+   "instance_id": "H-12050-C__019",
+   "source_id": "H-12050-C__019",
+   "part_id": "S-12050",
+   "kind": "s-12050"
+  },
+  {
+   "instance_id": "H-12050-C__020",
+   "source_id": "H-12050-C__020",
+   "part_id": "S-12050",
+   "kind": "s-12050"
+  },
+  {
+   "instance_id": "H-12050__009",
+   "source_id": "H-12050__009",
+   "part_id": "H-12050",
+   "kind": "h-12050"
+  },
+  {
+   "instance_id": "H-12050__010",
+   "source_id": "H-12050__010",
+   "part_id": "H-12050",
+   "kind": "h-12050"
+  },
+  {
+   "instance_id": "H-12050__011",
+   "source_id": "H-12050__011",
+   "part_id": "H-12050",
+   "kind": "h-12050"
+  },
+  {
+   "instance_id": "H-12050__012",
+   "source_id": "H-12050__012",
+   "part_id": "H-12050",
+   "kind": "h-12050"
+  },
+  {
+   "instance_id": "H-12050__013",
+   "source_id": "H-12050__013",
+   "part_id": "H-12050",
+   "kind": "h-12050"
+  },
+  {
+   "instance_id": "H-12050__014",
+   "source_id": "H-12050__014",
+   "part_id": "H-12050",
+   "kind": "h-12050"
+  },
+  {
+   "instance_id": "H-12050__015",
+   "source_id": "H-12050__015",
+   "part_id": "H-12050",
+   "kind": "h-12050"
+  },
+  {
+   "instance_id": "H-12050__016",
+   "source_id": "H-12050__016",
+   "part_id": "H-12050",
+   "kind": "h-12050"
+  },
+  {
+   "instance_id": "H-12050__017",
+   "source_id": "H-12050__017",
+   "part_id": "H-12050",
+   "kind": "h-12050"
+  },
+  {
+   "instance_id": "H-12050__018",
+   "source_id": "H-12050__018",
+   "part_id": "H-12050",
+   "kind": "h-12050"
+  },
+  {
+   "instance_id": "H-12050__019",
+   "source_id": "H-12050__019",
+   "part_id": "H-12050",
+   "kind": "h-12050"
+  },
+  {
+   "instance_id": "H-12050__020",
+   "source_id": "H-12050__020",
+   "part_id": "H-12050",
+   "kind": "h-12050"
+  },
+  {
+   "instance_id": "H-12050__021",
+   "source_id": "H-12050__021",
+   "part_id": "H-12050",
+   "kind": "h-12050"
+  },
+  {
+   "instance_id": "H-12050__022",
+   "source_id": "H-12050__022",
+   "part_id": "H-12050",
+   "kind": "h-12050"
+  },
+  {
+   "instance_id": "H-12050__023",
+   "source_id": "H-12050__023",
+   "part_id": "H-12050",
+   "kind": "h-12050"
+  },
+  {
+   "instance_id": "H-12050__024",
+   "source_id": "H-12050__024",
+   "part_id": "H-12050",
+   "kind": "h-12050"
+  },
+  {
+   "instance_id": "H-24060__001",
+   "source_id": "H-24060__001",
+   "part_id": "H-24060",
+   "kind": "h-24060"
+  },
+  {
+   "instance_id": "H-24060__002",
+   "source_id": "H-24060__002",
+   "part_id": "H-24060",
+   "kind": "h-24060"
+  },
+  {
+   "instance_id": "H-24060__003",
+   "source_id": "H-24060__003",
+   "part_id": "H-24060",
+   "kind": "h-24060"
+  },
+  {
+   "instance_id": "H-24060__004",
+   "source_id": "H-24060__004",
+   "part_id": "H-24060",
+   "kind": "h-24060"
+  },
+  {
+   "instance_id": "H-24060__005",
+   "source_id": "H-24060__005",
+   "part_id": "H-24060",
+   "kind": "h-24060"
+  },
+  {
+   "instance_id": "H-24060__006",
+   "source_id": "H-24060__006",
+   "part_id": "H-24060",
+   "kind": "h-24060"
+  },
+  {
+   "instance_id": "H-24060__007",
+   "source_id": "H-24060__007",
+   "part_id": "H-24060",
+   "kind": "h-24060"
+  },
+  {
+   "instance_id": "H-24060__008",
+   "source_id": "H-24060__008",
+   "part_id": "H-24060",
+   "kind": "h-24060"
+  },
+  {
+   "instance_id": "H-24060__009",
+   "source_id": "H-24060__009",
+   "part_id": "H-24060",
+   "kind": "h-24060"
+  },
+  {
+   "instance_id": "H-24060__010",
+   "source_id": "H-24060__010",
+   "part_id": "H-24060",
+   "kind": "h-24060"
+  },
+  {
+   "instance_id": "H-24070__001",
+   "source_id": "H-24070__001",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__002",
+   "source_id": "H-24070__002",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__003",
+   "source_id": "H-24070__003",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__004",
+   "source_id": "H-24070__004",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__005",
+   "source_id": "H-24070__005",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__006",
+   "source_id": "H-24070__006",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__007",
+   "source_id": "H-24070__007",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__008",
+   "source_id": "H-24070__008",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__009",
+   "source_id": "H-24070__009",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__010",
+   "source_id": "H-24070__010",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__011",
+   "source_id": "H-24070__011",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__012",
+   "source_id": "H-24070__012",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__017",
+   "source_id": "H-24070__017",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__018",
+   "source_id": "H-24070__018",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__019",
+   "source_id": "H-24070__019",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__020",
+   "source_id": "H-24070__020",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__021",
+   "source_id": "H-24070__021",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__022",
+   "source_id": "H-24070__022",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__023",
+   "source_id": "H-24070__023",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__024",
+   "source_id": "H-24070__024",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__025",
+   "source_id": "H-24070__025",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__026",
+   "source_id": "H-24070__026",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__027",
+   "source_id": "H-24070__027",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__028",
+   "source_id": "H-24070__028",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__029",
+   "source_id": "H-24070__029",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__030",
+   "source_id": "H-24070__030",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__031",
+   "source_id": "H-24070__031",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__032",
+   "source_id": "H-24070__032",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__033",
+   "source_id": "H-24070__033",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24070__034",
+   "source_id": "H-24070__034",
+   "part_id": "H-24070",
+   "kind": "h-24070"
+  },
+  {
+   "instance_id": "H-24120__009",
+   "source_id": "H-24120__009",
+   "part_id": "H-24120",
+   "kind": "bolt"
+  },
+  {
+   "instance_id": "H-24120__010",
+   "source_id": "H-24120__010",
+   "part_id": "H-24120",
+   "kind": "bolt"
+  },
+  {
+   "instance_id": "H-24120__011",
+   "source_id": "H-24120__011",
+   "part_id": "H-24120",
+   "kind": "bolt"
+  },
+  {
+   "instance_id": "H-24120__012",
+   "source_id": "H-24120__012",
+   "part_id": "H-24120",
+   "kind": "bolt"
+  },
+  {
+   "instance_id": "H-24120__013",
+   "source_id": "H-24120__013",
+   "part_id": "H-24120",
+   "kind": "bolt"
+  },
+  {
+   "instance_id": "H-24120__014",
+   "source_id": "H-24120__014",
+   "part_id": "H-24120",
+   "kind": "bolt"
+  },
+  {
+   "instance_id": "H-24120__015",
+   "source_id": "H-24120__015",
+   "part_id": "H-24120",
+   "kind": "bolt"
+  },
+  {
+   "instance_id": "H-24120__016",
+   "source_id": "H-24120__016",
+   "part_id": "H-24120",
+   "kind": "bolt"
+  },
+  {
+   "instance_id": "H-24120__017",
+   "source_id": "H-24120__017",
+   "part_id": "H-24120",
+   "kind": "bolt"
+  },
+  {
+   "instance_id": "H-24120__018",
+   "source_id": "H-24120__018",
+   "part_id": "H-24120",
+   "kind": "bolt"
+  },
+  {
+   "instance_id": "H-24120__019",
+   "source_id": "H-24120__019",
+   "part_id": "H-24120",
+   "kind": "bolt"
+  },
+  {
+   "instance_id": "H-24120__020",
+   "source_id": "H-24120__020",
+   "part_id": "H-24120",
+   "kind": "bolt"
+  },
+  {
+   "instance_id": "H-24120__021",
+   "source_id": "H-24120__021",
+   "part_id": "H-24120",
+   "kind": "bolt"
+  },
+  {
+   "instance_id": "H-24120__022",
+   "source_id": "H-24120__022",
+   "part_id": "H-24120",
+   "kind": "bolt"
+  },
+  {
+   "instance_id": "H-24120__023",
+   "source_id": "H-24120__023",
+   "part_id": "H-24120",
+   "kind": "bolt"
+  },
+  {
+   "instance_id": "H-24120__024",
+   "source_id": "H-24120__024",
+   "part_id": "H-24120",
+   "kind": "bolt"
+  },
+  {
+   "instance_id": "H-36140__001",
+   "source_id": "H-36140__001",
+   "part_id": "H-36140",
+   "kind": "h-36140"
+  },
+  {
+   "instance_id": "H-36140__002",
+   "source_id": "H-36140__002",
+   "part_id": "H-36140",
+   "kind": "h-36140"
+  },
+  {
+   "instance_id": "H-36140__003",
+   "source_id": "H-36140__003",
+   "part_id": "H-36140",
+   "kind": "h-36140"
+  },
+  {
+   "instance_id": "H-36140__004",
+   "source_id": "H-36140__004",
+   "part_id": "H-36140",
+   "kind": "h-36140"
+  },
+  {
+   "instance_id": "H-36140__005",
+   "source_id": "H-36140__005",
+   "part_id": "H-36140",
+   "kind": "h-36140"
+  },
+  {
+   "instance_id": "H-36140__006",
+   "source_id": "H-36140__006",
+   "part_id": "H-36140",
+   "kind": "h-36140"
+  },
+  {
+   "instance_id": "H-36140__007",
+   "source_id": "H-36140__007",
+   "part_id": "H-36140",
+   "kind": "h-36140"
+  },
+  {
+   "instance_id": "H-36140__008",
+   "source_id": "H-36140__008",
+   "part_id": "H-36140",
+   "kind": "h-36140"
+  },
+  {
+   "instance_id": "H-36140__009",
+   "source_id": "H-36140__009",
+   "part_id": "H-36140",
+   "kind": "h-36140"
+  },
+  {
+   "instance_id": "H-36140__010",
+   "source_id": "H-36140__010",
+   "part_id": "H-36140",
+   "kind": "h-36140"
+  },
+  {
+   "instance_id": "H-36140__011",
+   "source_id": "H-36140__011",
+   "part_id": "H-36140",
+   "kind": "h-36140"
+  },
+  {
+   "instance_id": "H-36140__012",
+   "source_id": "H-36140__012",
+   "part_id": "H-36140",
+   "kind": "h-36140"
+  },
+  {
+   "instance_id": "H-36140__013",
+   "source_id": "H-36140__013",
+   "part_id": "H-36140",
+   "kind": "h-36140"
+  },
+  {
+   "instance_id": "H-36140__014",
+   "source_id": "H-36140__014",
+   "part_id": "H-36140",
+   "kind": "h-36140"
+  },
+  {
+   "instance_id": "H-36140__015",
+   "source_id": "H-36140__015",
+   "part_id": "H-36140",
+   "kind": "h-36140"
+  },
+  {
+   "instance_id": "H-36140__016",
+   "source_id": "H-36140__016",
+   "part_id": "H-36140",
+   "kind": "h-36140"
+  },
+  {
+   "instance_id": "H-36140__017",
+   "source_id": "H-36140__017",
+   "part_id": "H-36140",
+   "kind": "h-36140"
+  },
+  {
+   "instance_id": "H-36140__018",
+   "source_id": "H-36140__018",
+   "part_id": "H-36140",
+   "kind": "h-36140"
+  },
+  {
+   "instance_id": "H-36140__019",
+   "source_id": "H-36140__019",
+   "part_id": "H-36140",
+   "kind": "h-36140"
+  },
+  {
+   "instance_id": "H-36140__020",
+   "source_id": "H-36140__020",
+   "part_id": "H-36140",
+   "kind": "h-36140"
+  },
+  {
+   "instance_id": "W-12__001",
+   "source_id": "W-12__001",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__002",
+   "source_id": "W-12__002",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__003",
+   "source_id": "W-12__003",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__004",
+   "source_id": "W-12__004",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__005",
+   "source_id": "W-12__005",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__006",
+   "source_id": "W-12__006",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__007",
+   "source_id": "W-12__007",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__008",
+   "source_id": "W-12__008",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__009",
+   "source_id": "W-12__009",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__010",
+   "source_id": "W-12__010",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__011",
+   "source_id": "W-12__011",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__012",
+   "source_id": "W-12__012",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__013",
+   "source_id": "W-12__013",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__014",
+   "source_id": "W-12__014",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__015",
+   "source_id": "W-12__015",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__016",
+   "source_id": "W-12__016",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__017",
+   "source_id": "W-12__017",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__018",
+   "source_id": "W-12__018",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__019",
+   "source_id": "W-12__019",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__020",
+   "source_id": "W-12__020",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__055",
+   "source_id": "W-12__055",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__056",
+   "source_id": "W-12__056",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__057",
+   "source_id": "W-12__057",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__058",
+   "source_id": "W-12__058",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__059",
+   "source_id": "W-12__059",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__060",
+   "source_id": "W-12__060",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__061",
+   "source_id": "W-12__061",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__062",
+   "source_id": "W-12__062",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__063",
+   "source_id": "W-12__063",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__064",
+   "source_id": "W-12__064",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__065",
+   "source_id": "W-12__065",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__066",
+   "source_id": "W-12__066",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__067",
+   "source_id": "W-12__067",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__068",
+   "source_id": "W-12__068",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__069",
+   "source_id": "W-12__069",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__070",
+   "source_id": "W-12__070",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__071",
+   "source_id": "W-12__071",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__072",
+   "source_id": "W-12__072",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__073",
+   "source_id": "W-12__073",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__074",
+   "source_id": "W-12__074",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__075",
+   "source_id": "W-12__075",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__076",
+   "source_id": "W-12__076",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__077",
+   "source_id": "W-12__077",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__078",
+   "source_id": "W-12__078",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__079",
+   "source_id": "W-12__079",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__080",
+   "source_id": "W-12__080",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__081",
+   "source_id": "W-12__081",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__082",
+   "source_id": "W-12__082",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__083",
+   "source_id": "W-12__083",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__084",
+   "source_id": "W-12__084",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__085",
+   "source_id": "W-12__085",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__086",
+   "source_id": "W-12__086",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__087",
+   "source_id": "W-12__087",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__088",
+   "source_id": "W-12__088",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__089",
+   "source_id": "W-12__089",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__090",
+   "source_id": "W-12__090",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__091",
+   "source_id": "W-12__091",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__092",
+   "source_id": "W-12__092",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__093",
+   "source_id": "W-12__093",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__094",
+   "source_id": "W-12__094",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__095",
+   "source_id": "W-12__095",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__096",
+   "source_id": "W-12__096",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__097",
+   "source_id": "W-12__097",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__098",
+   "source_id": "W-12__098",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__099",
+   "source_id": "W-12__099",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__100",
+   "source_id": "W-12__100",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__101",
+   "source_id": "W-12__101",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__102",
+   "source_id": "W-12__102",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__103",
+   "source_id": "W-12__103",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__104",
+   "source_id": "W-12__104",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__105",
+   "source_id": "W-12__105",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__106",
+   "source_id": "W-12__106",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__107",
+   "source_id": "W-12__107",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__108",
+   "source_id": "W-12__108",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__109",
+   "source_id": "W-12__109",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__110",
+   "source_id": "W-12__110",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__111",
+   "source_id": "W-12__111",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__112",
+   "source_id": "W-12__112",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__113",
+   "source_id": "W-12__113",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__114",
+   "source_id": "W-12__114",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__115",
+   "source_id": "W-12__115",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__116",
+   "source_id": "W-12__116",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__117",
+   "source_id": "W-12__117",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__118",
+   "source_id": "W-12__118",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__119",
+   "source_id": "W-12__119",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__120",
+   "source_id": "W-12__120",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__121",
+   "source_id": "W-12__121",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__122",
+   "source_id": "W-12__122",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__123",
+   "source_id": "W-12__123",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__124",
+   "source_id": "W-12__124",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__125",
+   "source_id": "W-12__125",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__126",
+   "source_id": "W-12__126",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__127",
+   "source_id": "W-12__127",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__128",
+   "source_id": "W-12__128",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__129",
+   "source_id": "W-12__129",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__130",
+   "source_id": "W-12__130",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__131",
+   "source_id": "W-12__131",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__132",
+   "source_id": "W-12__132",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__133",
+   "source_id": "W-12__133",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__134",
+   "source_id": "W-12__134",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__135",
+   "source_id": "W-12__135",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__136",
+   "source_id": "W-12__136",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__137",
+   "source_id": "W-12__137",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__138",
+   "source_id": "W-12__138",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__139",
+   "source_id": "W-12__139",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__140",
+   "source_id": "W-12__140",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__141",
+   "source_id": "W-12__141",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__142",
+   "source_id": "W-12__142",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__143",
+   "source_id": "W-12__143",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__144",
+   "source_id": "W-12__144",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__145",
+   "source_id": "W-12__145",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__146",
+   "source_id": "W-12__146",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__147",
+   "source_id": "W-12__147",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__148",
+   "source_id": "W-12__148",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__149",
+   "source_id": "W-12__149",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__150",
+   "source_id": "W-12__150",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__151",
+   "source_id": "W-12__151",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__152",
+   "source_id": "W-12__152",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__153",
+   "source_id": "W-12__153",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__154",
+   "source_id": "W-12__154",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__155",
+   "source_id": "W-12__155",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__156",
+   "source_id": "W-12__156",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__157",
+   "source_id": "W-12__157",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__158",
+   "source_id": "W-12__158",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__159",
+   "source_id": "W-12__159",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__160",
+   "source_id": "W-12__160",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__161",
+   "source_id": "W-12__161",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__162",
+   "source_id": "W-12__162",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__163",
+   "source_id": "W-12__163",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__164",
+   "source_id": "W-12__164",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__165",
+   "source_id": "W-12__165",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-12__166",
+   "source_id": "W-12__166",
+   "part_id": "W-12",
+   "kind": "w-12"
+  },
+  {
+   "instance_id": "W-24__001",
+   "source_id": "W-24__001",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__002",
+   "source_id": "W-24__002",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__003",
+   "source_id": "W-24__003",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__004",
+   "source_id": "W-24__004",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__005",
+   "source_id": "W-24__005",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__006",
+   "source_id": "W-24__006",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__007",
+   "source_id": "W-24__007",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__008",
+   "source_id": "W-24__008",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__009",
+   "source_id": "W-24__009",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__010",
+   "source_id": "W-24__010",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__011",
+   "source_id": "W-24__011",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__012",
+   "source_id": "W-24__012",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__013",
+   "source_id": "W-24__013",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__014",
+   "source_id": "W-24__014",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__015",
+   "source_id": "W-24__015",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__016",
+   "source_id": "W-24__016",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__017",
+   "source_id": "W-24__017",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__018",
+   "source_id": "W-24__018",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__019",
+   "source_id": "W-24__019",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__020",
+   "source_id": "W-24__020",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__021",
+   "source_id": "W-24__021",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__022",
+   "source_id": "W-24__022",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__027",
+   "source_id": "W-24__027",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__028",
+   "source_id": "W-24__028",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__029",
+   "source_id": "W-24__029",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__030",
+   "source_id": "W-24__030",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__031",
+   "source_id": "W-24__031",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__032",
+   "source_id": "W-24__032",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__033",
+   "source_id": "W-24__033",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__034",
+   "source_id": "W-24__034",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__043",
+   "source_id": "W-24__043",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__044",
+   "source_id": "W-24__044",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__045",
+   "source_id": "W-24__045",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__046",
+   "source_id": "W-24__046",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__047",
+   "source_id": "W-24__047",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__048",
+   "source_id": "W-24__048",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__049",
+   "source_id": "W-24__049",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__050",
+   "source_id": "W-24__050",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__051",
+   "source_id": "W-24__051",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__052",
+   "source_id": "W-24__052",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__053",
+   "source_id": "W-24__053",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__054",
+   "source_id": "W-24__054",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__055",
+   "source_id": "W-24__055",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__056",
+   "source_id": "W-24__056",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__057",
+   "source_id": "W-24__057",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__058",
+   "source_id": "W-24__058",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__059",
+   "source_id": "W-24__059",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__060",
+   "source_id": "W-24__060",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__061",
+   "source_id": "W-24__061",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__062",
+   "source_id": "W-24__062",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__063",
+   "source_id": "W-24__063",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__064",
+   "source_id": "W-24__064",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__065",
+   "source_id": "W-24__065",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__066",
+   "source_id": "W-24__066",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__067",
+   "source_id": "W-24__067",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-24__068",
+   "source_id": "W-24__068",
+   "part_id": "W-24",
+   "kind": "washer"
+  },
+  {
+   "instance_id": "W-36__001",
+   "source_id": "W-36__001",
+   "part_id": "W-36",
+   "kind": "lg-w36"
+  },
+  {
+   "instance_id": "W-36__002",
+   "source_id": "W-36__002",
+   "part_id": "W-36",
+   "kind": "lg-w36"
+  },
+  {
+   "instance_id": "W-36__003",
+   "source_id": "W-36__003",
+   "part_id": "W-36",
+   "kind": "lg-w36"
+  },
+  {
+   "instance_id": "W-36__004",
+   "source_id": "W-36__004",
+   "part_id": "W-36",
+   "kind": "lg-w36"
+  },
+  {
+   "instance_id": "W-36__005",
+   "source_id": "W-36__005",
+   "part_id": "W-36",
+   "kind": "lg-w36"
+  },
+  {
+   "instance_id": "W-36__006",
+   "source_id": "W-36__006",
+   "part_id": "W-36",
+   "kind": "lg-w36"
+  },
+  {
+   "instance_id": "W-36__007",
+   "source_id": "W-36__007",
+   "part_id": "W-36",
+   "kind": "lg-w36"
+  },
+  {
+   "instance_id": "W-36__008",
+   "source_id": "W-36__008",
+   "part_id": "W-36",
+   "kind": "lg-w36"
+  },
+  {
+   "instance_id": "W-36__009",
+   "source_id": "W-36__009",
+   "part_id": "W-36",
+   "kind": "lg-w36"
+  },
+  {
+   "instance_id": "W-36__010",
+   "source_id": "W-36__010",
+   "part_id": "W-36",
+   "kind": "lg-w36"
+  },
+  {
+   "instance_id": "W-36__011",
+   "source_id": "W-36__011",
+   "part_id": "W-36",
+   "kind": "lg-w36"
+  },
+  {
+   "instance_id": "W-36__012",
+   "source_id": "W-36__012",
+   "part_id": "W-36",
+   "kind": "lg-w36"
+  },
+  {
+   "instance_id": "W-36__013",
+   "source_id": "W-36__013",
+   "part_id": "W-36",
+   "kind": "lg-w36"
+  },
+  {
+   "instance_id": "W-36__014",
+   "source_id": "W-36__014",
+   "part_id": "W-36",
+   "kind": "lg-w36"
+  },
+  {
+   "instance_id": "W-36__015",
+   "source_id": "W-36__015",
+   "part_id": "W-36",
+   "kind": "lg-w36"
+  },
+  {
+   "instance_id": "W-36__016",
+   "source_id": "W-36__016",
+   "part_id": "W-36",
+   "kind": "lg-w36"
+  },
+  {
+   "instance_id": "W-36__017",
+   "source_id": "W-36__017",
+   "part_id": "W-36",
+   "kind": "lg-w36"
+  },
+  {
+   "instance_id": "W-36__018",
+   "source_id": "W-36__018",
+   "part_id": "W-36",
+   "kind": "lg-w36"
+  },
+  {
+   "instance_id": "W-36__019",
+   "source_id": "W-36__019",
+   "part_id": "W-36",
+   "kind": "lg-w36"
+  },
+  {
+   "instance_id": "W-36__020",
+   "source_id": "W-36__020",
+   "part_id": "W-36",
+   "kind": "lg-w36"
+  }
+ ],
+ "builds": [
+  {
+   "id": "ring",
+   "definition": "ring",
+   "label": "Ankle ring",
+   "base": "FA-200__001",
+   "home": [
+    11.75,
+    0.86,
+    4.45
+   ]
+  },
+  {
+   "id": "forefoot",
+   "definition": "forefoot",
+   "label": "Forefoot frame",
+   "base": "FA-104__001",
+   "home": [
+    11.75,
+    0.86,
+    5.55
+   ],
+   "home_rotation_degrees": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "roll_drive",
+   "definition": "roll_actuator",
+   "label": "Roll actuator",
+   "base": "FA-513__002",
+   "home": [
+    -10.1,
+    0.86177,
+    0.1
+   ],
+   "home_rotation_degrees": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "id": "toe_drive",
+   "definition": "forefoot_actuator",
+   "label": "Forefoot actuator",
+   "base": "FA-513__003",
+   "home": [
+    -6.5,
+    0.86177,
+    0.1
+   ],
+   "home_rotation_degrees": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "id": "junction_box",
+   "definition": "junction_box",
+   "label": "Junction box",
+   "base": "FA-600__001",
+   "home": [
+    -8.98,
+    0.86,
+    -0.12
+   ]
+  },
+  {
+   "id": "adapter",
+   "definition": "ankle_adapter",
+   "label": "Roll adapter",
+   "base": "FA-201__001",
+   "home": [
+    11.75,
+    1.12,
+    6.6
+   ]
+  }
+ ],
+ "remove_builds": [
+  "pad_1",
+  "pad_2"
+ ],
+ "supports": {
+  "foot_jig": {
+   "assemblies": [
+    "foot"
+   ],
+   "assembly_ids": [
+    "foot"
+   ]
+  },
+  "foot_prop": {
+   "assemblies": [
+    "ring"
+   ],
+   "assembly_ids": [
+    "ring"
+   ]
+  },
+  "foot_carriage": {
+   "assemblies": [
+    "forefoot"
+   ],
+   "assembly_ids": [
+    "forefoot"
+   ]
+  },
+  "foot_cradle_pad": {
+   "parts": [
+    "fa-103-l"
+   ],
+   "item_ids": [
+    "FA-103__001"
+   ]
+  }
+ },
+ "rigging_parts": [
+  "fa-103-l"
+ ],
+ "rigging_items": [
+  "FA-103__001"
+ ],
+ "foot_location": "support:foot_jig",
+ "placement": {
+  "underside": [
+   "foot/FA-107__001",
+   "foot/FA-107__003",
+   "foot/FA-107__006",
+   "foot/FA-107__008",
+   "foot/W-12__001",
+   "foot/H-12030__001",
+   "foot/W-12__002",
+   "foot/H-12030__002",
+   "foot/W-12__005",
+   "foot/H-12030__005",
+   "foot/W-12__006",
+   "foot/H-12030__006",
+   "foot/W-12__011",
+   "foot/H-12030__011",
+   "foot/W-12__012",
+   "foot/H-12030__012",
+   "foot/W-12__015",
+   "foot/H-12030__015",
+   "foot/W-12__016",
+   "foot/H-12030__016",
+   "foot/FA-107__002",
+   "foot/FA-107__007",
+   "foot/W-12__003",
+   "foot/H-12030__003",
+   "foot/W-12__004",
+   "foot/H-12030__004",
+   "foot/W-12__013",
+   "foot/H-12030__013",
+   "foot/W-12__014",
+   "foot/H-12030__014",
+   "forefoot/FA-107__004",
+   "forefoot/FA-107__005",
+   "forefoot/FA-107__009",
+   "forefoot/FA-107__010",
+   "forefoot/W-12__007",
+   "forefoot/H-12030__007",
+   "forefoot/W-12__008",
+   "forefoot/H-12030__008",
+   "forefoot/W-12__009",
+   "forefoot/H-12030__009",
+   "forefoot/W-12__010",
+   "forefoot/H-12030__010",
+   "forefoot/W-12__017",
+   "forefoot/H-12030__017",
+   "forefoot/W-12__018",
+   "forefoot/H-12030__018",
+   "forefoot/W-12__019",
+   "forefoot/H-12030__019",
+   "forefoot/W-12__020",
+   "forefoot/H-12030__020",
+   "foot/FA-300__001",
+   "foot/W-24__059",
+   "foot/H-24070__025",
+   "foot/W-24__060",
+   "foot/H-24070__026",
+   "foot/W-24__061",
+   "foot/H-24070__027",
+   "foot/W-24__062",
+   "foot/H-24070__028",
+   "foot/W-24__063",
+   "foot/H-24070__029",
+   "foot/W-24__064",
+   "foot/H-24070__030",
+   "foot/FA-301__001",
+   "foot/W-24__065",
+   "foot/H-24070__031",
+   "foot/W-24__066",
+   "foot/H-24070__032",
+   "foot/W-24__067",
+   "foot/H-24070__033",
+   "foot/W-24__068",
+   "foot/H-24070__034",
+   "foot/FA-302__001",
+   "foot/FA-305__001",
+   "foot/FA-305__002",
+   "foot/FA-305__003",
+   "foot/FA-305__004",
+   "foot/W-24__035",
+   "foot/H-24120__001",
+   "foot/W-24__036",
+   "foot/H-24120__002",
+   "foot/W-24__037",
+   "foot/H-24120__003",
+   "foot/W-24__038",
+   "foot/H-24120__004",
+   "foot/FA-302__002",
+   "foot/FA-305__005",
+   "foot/FA-305__006",
+   "foot/FA-305__007",
+   "foot/FA-305__008",
+   "foot/W-24__039",
+   "foot/H-24120__005",
+   "foot/W-24__040",
+   "foot/H-24120__006",
+   "foot/W-24__041",
+   "foot/H-24120__007",
+   "foot/W-24__042",
+   "foot/H-24120__008",
+   "foot/FA-303__001",
+   "foot/FA-305__009",
+   "foot/FA-305__010",
+   "foot/FA-305__011",
+   "foot/FA-305__012",
+   "foot/W-24__043",
+   "foot/H-24120__009",
+   "foot/W-24__044",
+   "foot/H-24120__010",
+   "foot/W-24__045",
+   "foot/H-24120__011",
+   "foot/W-24__046",
+   "foot/H-24120__012",
+   "foot/FA-303__002",
+   "foot/FA-305__013",
+   "foot/FA-305__014",
+   "foot/FA-305__015",
+   "foot/FA-305__016",
+   "foot/W-24__047",
+   "foot/H-24120__013",
+   "foot/W-24__048",
+   "foot/H-24120__014",
+   "foot/W-24__049",
+   "foot/H-24120__015",
+   "foot/W-24__050",
+   "foot/H-24120__016",
+   "foot/FA-304__001",
+   "foot/FA-305__017",
+   "foot/FA-305__018",
+   "foot/FA-305__019",
+   "foot/FA-305__020",
+   "foot/W-24__051",
+   "foot/H-24120__017",
+   "foot/W-24__052",
+   "foot/H-24120__018",
+   "foot/W-24__053",
+   "foot/H-24120__019",
+   "foot/W-24__054",
+   "foot/H-24120__020",
+   "foot/FA-304__002",
+   "foot/FA-305__021",
+   "foot/FA-305__022",
+   "foot/FA-305__023",
+   "foot/FA-305__024",
+   "foot/W-24__055",
+   "foot/H-24120__021",
+   "foot/W-24__056",
+   "foot/H-24120__022",
+   "foot/W-24__057",
+   "foot/H-24120__023",
+   "foot/W-24__058",
+   "foot/H-24120__024"
+  ]
+ },
+ "right_foot_context": [
+  "FA-100__001",
+  "FA-100__002",
+  "FA-101__001",
+  "FA-102__001",
+  "FA-103__001",
+  "FA-104__001",
+  "FA-104__002",
+  "FA-105__001",
+  "FA-106__001",
+  "FA-107__001",
+  "FA-107__002",
+  "FA-107__003",
+  "FA-107__004",
+  "FA-107__005",
+  "FA-107__006",
+  "FA-107__007",
+  "FA-107__008",
+  "FA-107__009",
+  "FA-107__010",
+  "FA-200__001",
+  "FA-201__001",
+  "FA-202__001",
+  "FA-202__002",
+  "FA-203__001",
+  "FA-203__002",
+  "FA-204__001",
+  "FA-204__002",
+  "FA-205__001",
+  "FA-205__002",
+  "FA-206__001",
+  "FA-206__002",
+  "FA-207__001",
+  "FA-207__002",
+  "FA-208__001",
+  "FA-208__002",
+  "FA-209__001",
+  "FA-209__002",
+  "FA-210__001",
+  "FA-211__001",
+  "FA-211__002",
+  "FA-212__001",
+  "FA-212__002",
+  "FA-213__001",
+  "FA-220__003",
+  "FA-220__004",
+  "FA-220__005",
+  "FA-220__006",
+  "FA-221__003",
+  "FA-221__004",
+  "FA-221__005",
+  "FA-221__006",
+  "FA-222__003",
+  "FA-222__004",
+  "FA-222__005",
+  "FA-222__006",
+  "FA-230__001",
+  "FA-230__002",
+  "FA-230__003",
+  "FA-230__004",
+  "FA-230__005",
+  "FA-230__006",
+  "FA-300__001",
+  "FA-301__001",
+  "FA-303__001",
+  "FA-303__002",
+  "FA-304__001",
+  "FA-304__002",
+  "FA-305__009",
+  "FA-305__010",
+  "FA-305__011",
+  "FA-305__012",
+  "FA-305__013",
+  "FA-305__014",
+  "FA-305__015",
+  "FA-305__016",
+  "FA-305__017",
+  "FA-305__018",
+  "FA-305__019",
+  "FA-305__020",
+  "FA-305__021",
+  "FA-305__022",
+  "FA-305__023",
+  "FA-305__024",
+  "FA-510__002",
+  "FA-510__003",
+  "FA-511__002",
+  "FA-511__003",
+  "FA-512__002",
+  "FA-512__003",
+  "FA-513__002",
+  "FA-513__003",
+  "FA-514__002",
+  "FA-514__003",
+  "FA-515__002",
+  "FA-515__003",
+  "FA-516__002",
+  "FA-516__003",
+  "FA-517__002",
+  "FA-517__003",
+  "FA-518__002",
+  "FA-518__003",
+  "FA-519__002",
+  "FA-519__003",
+  "FA-520__002",
+  "FA-520__003",
+  "FA-521__002",
+  "FA-521__003",
+  "FA-522__002",
+  "FA-522__003",
+  "FA-523__002",
+  "FA-523__003",
+  "FA-524__003",
+  "FA-524__004",
+  "FA-524__005",
+  "FA-524__006",
+  "FA-525__003",
+  "FA-525__004",
+  "FA-525__005",
+  "FA-525__006",
+  "FA-526__003",
+  "FA-526__004",
+  "FA-526__005",
+  "FA-526__006",
+  "FA-527__003",
+  "FA-527__004",
+  "FA-527__005",
+  "FA-527__006",
+  "FA-528__003",
+  "FA-528__004",
+  "FA-528__005",
+  "FA-528__006",
+  "FA-529__003",
+  "FA-529__004",
+  "FA-529__005",
+  "FA-529__006",
+  "FA-530__002",
+  "FA-530__003",
+  "FA-600__001",
+  "FA-601__001",
+  "FA-602__001",
+  "FA-603__001",
+  "FA-604__001",
+  "FA-604__002",
+  "FA-604__003",
+  "FA-604__004",
+  "FA-606__001",
+  "FA-606__002",
+  "FA-606__003",
+  "FA-607__001",
+  "FA-607__002",
+  "FA-607__003",
+  "FA-607__004",
+  "FA-607__005",
+  "FA-607__006",
+  "FA-607__007",
+  "FA-607__008",
+  "FA-607__009",
+  "FA-607__010",
+  "FA-607__011",
+  "FA-607__012",
+  "H-12030__001",
+  "H-12030__002",
+  "H-12030__003",
+  "H-12030__004",
+  "H-12030__005",
+  "H-12030__006",
+  "H-12030__007",
+  "H-12030__008",
+  "H-12030__009",
+  "H-12030__010",
+  "H-12030__011",
+  "H-12030__012",
+  "H-12030__013",
+  "H-12030__014",
+  "H-12030__015",
+  "H-12030__016",
+  "H-12030__017",
+  "H-12030__018",
+  "H-12030__019",
+  "H-12030__020",
+  "H-12030__031",
+  "H-12030__032",
+  "H-12030__033",
+  "H-12030__034",
+  "H-12030__035",
+  "H-12030__036",
+  "H-12030__037",
+  "H-12030__038",
+  "H-12030__039",
+  "H-12030__040",
+  "H-12030__041",
+  "H-12030__042",
+  "H-12030__043",
+  "H-12030__044",
+  "H-12030__045",
+  "H-12030__046",
+  "H-12030__047",
+  "H-12030__048",
+  "H-12030__049",
+  "H-12030__050",
+  "H-12030__051",
+  "H-12030__052",
+  "H-12030__053",
+  "H-12030__054",
+  "H-12030__055",
+  "H-12030__056",
+  "H-12030__057",
+  "H-12030__058",
+  "H-12030__059",
+  "H-12030__060",
+  "H-12030__061",
+  "H-12030__062",
+  "H-12040__017",
+  "H-12040__018",
+  "H-12040__019",
+  "H-12040__020",
+  "H-12040__021",
+  "H-12040__022",
+  "H-12040__023",
+  "H-12040__024",
+  "H-12040__025",
+  "H-12040__026",
+  "H-12040__027",
+  "H-12040__028",
+  "H-12040__029",
+  "H-12040__030",
+  "H-12040__031",
+  "H-12040__032",
+  "H-12040__033",
+  "H-12040__034",
+  "H-12040__035",
+  "H-12040__036",
+  "H-12040__037",
+  "H-12040__038",
+  "H-12040__039",
+  "H-12040__040",
+  "H-12040__041",
+  "H-12040__042",
+  "H-12040__043",
+  "H-12040__044",
+  "H-12040__045",
+  "H-12040__046",
+  "H-12040__047",
+  "H-12040__048",
+  "H-12040__049",
+  "H-12040__050",
+  "H-12040__051",
+  "H-12040__052",
+  "H-12040__053",
+  "H-12040__054",
+  "H-12040__055",
+  "H-12040__056",
+  "H-12040__057",
+  "H-12040__058",
+  "H-12040__059",
+  "H-12040__060",
+  "H-12050-C__001",
+  "H-12050-C__002",
+  "H-12050-C__003",
+  "H-12050-C__004",
+  "H-12050-C__005",
+  "H-12050-C__006",
+  "H-12050-C__007",
+  "H-12050-C__008",
+  "H-12050-C__009",
+  "H-12050-C__010",
+  "H-12050-C__011",
+  "H-12050-C__012",
+  "H-12050-C__013",
+  "H-12050-C__014",
+  "H-12050-C__015",
+  "H-12050-C__016",
+  "H-12050-C__017",
+  "H-12050-C__018",
+  "H-12050-C__019",
+  "H-12050-C__020",
+  "H-12050__009",
+  "H-12050__010",
+  "H-12050__011",
+  "H-12050__012",
+  "H-12050__013",
+  "H-12050__014",
+  "H-12050__015",
+  "H-12050__016",
+  "H-12050__017",
+  "H-12050__018",
+  "H-12050__019",
+  "H-12050__020",
+  "H-12050__021",
+  "H-12050__022",
+  "H-12050__023",
+  "H-12050__024",
+  "H-24060__001",
+  "H-24060__002",
+  "H-24060__003",
+  "H-24060__004",
+  "H-24060__005",
+  "H-24060__006",
+  "H-24060__007",
+  "H-24060__008",
+  "H-24060__009",
+  "H-24060__010",
+  "H-24070__001",
+  "H-24070__002",
+  "H-24070__003",
+  "H-24070__004",
+  "H-24070__005",
+  "H-24070__006",
+  "H-24070__007",
+  "H-24070__008",
+  "H-24070__009",
+  "H-24070__010",
+  "H-24070__011",
+  "H-24070__012",
+  "H-24070__017",
+  "H-24070__018",
+  "H-24070__019",
+  "H-24070__020",
+  "H-24070__021",
+  "H-24070__022",
+  "H-24070__023",
+  "H-24070__024",
+  "H-24070__025",
+  "H-24070__026",
+  "H-24070__027",
+  "H-24070__028",
+  "H-24070__029",
+  "H-24070__030",
+  "H-24070__031",
+  "H-24070__032",
+  "H-24070__033",
+  "H-24070__034",
+  "H-24120__009",
+  "H-24120__010",
+  "H-24120__011",
+  "H-24120__012",
+  "H-24120__013",
+  "H-24120__014",
+  "H-24120__015",
+  "H-24120__016",
+  "H-24120__017",
+  "H-24120__018",
+  "H-24120__019",
+  "H-24120__020",
+  "H-24120__021",
+  "H-24120__022",
+  "H-24120__023",
+  "H-24120__024",
+  "H-36140__001",
+  "H-36140__002",
+  "H-36140__003",
+  "H-36140__004",
+  "H-36140__005",
+  "H-36140__006",
+  "H-36140__007",
+  "H-36140__008",
+  "H-36140__009",
+  "H-36140__010",
+  "H-36140__011",
+  "H-36140__012",
+  "H-36140__013",
+  "H-36140__014",
+  "H-36140__015",
+  "H-36140__016",
+  "H-36140__017",
+  "H-36140__018",
+  "H-36140__019",
+  "H-36140__020",
+  "W-12__001",
+  "W-12__002",
+  "W-12__003",
+  "W-12__004",
+  "W-12__005",
+  "W-12__006",
+  "W-12__007",
+  "W-12__008",
+  "W-12__009",
+  "W-12__010",
+  "W-12__011",
+  "W-12__012",
+  "W-12__013",
+  "W-12__014",
+  "W-12__015",
+  "W-12__016",
+  "W-12__017",
+  "W-12__018",
+  "W-12__019",
+  "W-12__020",
+  "W-12__055",
+  "W-12__056",
+  "W-12__057",
+  "W-12__058",
+  "W-12__059",
+  "W-12__060",
+  "W-12__061",
+  "W-12__062",
+  "W-12__063",
+  "W-12__064",
+  "W-12__065",
+  "W-12__066",
+  "W-12__067",
+  "W-12__068",
+  "W-12__069",
+  "W-12__070",
+  "W-12__071",
+  "W-12__072",
+  "W-12__073",
+  "W-12__074",
+  "W-12__075",
+  "W-12__076",
+  "W-12__077",
+  "W-12__078",
+  "W-12__079",
+  "W-12__080",
+  "W-12__081",
+  "W-12__082",
+  "W-12__083",
+  "W-12__084",
+  "W-12__085",
+  "W-12__086",
+  "W-12__087",
+  "W-12__088",
+  "W-12__089",
+  "W-12__090",
+  "W-12__091",
+  "W-12__092",
+  "W-12__093",
+  "W-12__094",
+  "W-12__095",
+  "W-12__096",
+  "W-12__097",
+  "W-12__098",
+  "W-12__099",
+  "W-12__100",
+  "W-12__101",
+  "W-12__102",
+  "W-12__103",
+  "W-12__104",
+  "W-12__105",
+  "W-12__106",
+  "W-12__107",
+  "W-12__108",
+  "W-12__109",
+  "W-12__110",
+  "W-12__111",
+  "W-12__112",
+  "W-12__113",
+  "W-12__114",
+  "W-12__115",
+  "W-12__116",
+  "W-12__117",
+  "W-12__118",
+  "W-12__119",
+  "W-12__120",
+  "W-12__121",
+  "W-12__122",
+  "W-12__123",
+  "W-12__124",
+  "W-12__125",
+  "W-12__126",
+  "W-12__127",
+  "W-12__128",
+  "W-12__129",
+  "W-12__130",
+  "W-12__131",
+  "W-12__132",
+  "W-12__133",
+  "W-12__134",
+  "W-12__135",
+  "W-12__136",
+  "W-12__137",
+  "W-12__138",
+  "W-12__139",
+  "W-12__140",
+  "W-12__141",
+  "W-12__142",
+  "W-12__143",
+  "W-12__144",
+  "W-12__145",
+  "W-12__146",
+  "W-12__147",
+  "W-12__148",
+  "W-12__149",
+  "W-12__150",
+  "W-12__151",
+  "W-12__152",
+  "W-12__153",
+  "W-12__154",
+  "W-12__155",
+  "W-12__156",
+  "W-12__157",
+  "W-12__158",
+  "W-12__159",
+  "W-12__160",
+  "W-12__161",
+  "W-12__162",
+  "W-12__163",
+  "W-12__164",
+  "W-12__165",
+  "W-12__166",
+  "W-24__001",
+  "W-24__002",
+  "W-24__003",
+  "W-24__004",
+  "W-24__005",
+  "W-24__006",
+  "W-24__007",
+  "W-24__008",
+  "W-24__009",
+  "W-24__010",
+  "W-24__011",
+  "W-24__012",
+  "W-24__013",
+  "W-24__014",
+  "W-24__015",
+  "W-24__016",
+  "W-24__017",
+  "W-24__018",
+  "W-24__019",
+  "W-24__020",
+  "W-24__021",
+  "W-24__022",
+  "W-24__027",
+  "W-24__028",
+  "W-24__029",
+  "W-24__030",
+  "W-24__031",
+  "W-24__032",
+  "W-24__033",
+  "W-24__034",
+  "W-24__043",
+  "W-24__044",
+  "W-24__045",
+  "W-24__046",
+  "W-24__047",
+  "W-24__048",
+  "W-24__049",
+  "W-24__050",
+  "W-24__051",
+  "W-24__052",
+  "W-24__053",
+  "W-24__054",
+  "W-24__055",
+  "W-24__056",
+  "W-24__057",
+  "W-24__058",
+  "W-24__059",
+  "W-24__060",
+  "W-24__061",
+  "W-24__062",
+  "W-24__063",
+  "W-24__064",
+  "W-24__065",
+  "W-24__066",
+  "W-24__067",
+  "W-24__068",
+  "W-36__001",
+  "W-36__002",
+  "W-36__003",
+  "W-36__004",
+  "W-36__005",
+  "W-36__006",
+  "W-36__007",
+  "W-36__008",
+  "W-36__009",
+  "W-36__010",
+  "W-36__011",
+  "W-36__012",
+  "W-36__013",
+  "W-36__014",
+  "W-36__015",
+  "W-36__016",
+  "W-36__017",
+  "W-36__018",
+  "W-36__019",
+  "W-36__020"
+ ],
+ "kit": [
+  {
+   "family": "FA-100-A",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-100-B",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-101",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-102",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-104-B",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-105",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-106",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-107-A",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "FA-107-B",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "FA-107-C",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "FA-202",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-203",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-204",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-205",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-206",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "FA-207",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "FA-208",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-209",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-210",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-211",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-212",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "FA-213",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-220-C",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-220-D",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-220-E",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-220-F",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-221-B",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-222-B",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "FA-230-A",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-230-B",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-230-C",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-230-D",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-230-E",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-230-F",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-300",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-301",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-303",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-304",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-400",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-401-L",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-402",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-403-L",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-404-L",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-405",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "FA-510-B",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-510-C",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-511-B",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-511-C",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-512-B",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-512-C",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-514-B",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-514-C",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-515-B",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "FA-515-C",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "FA-516-B",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-516-C",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-517-B",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-517-C",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-518-B",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-518-C",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-519-B",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-519-C",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-520-B",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "FA-520-C",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "FA-521-B",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-521-C",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-522-B",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "FA-522-C",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "FA-523-B",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "FA-523-C",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "FA-524-D",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "FA-524-C",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "FA-524-F",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "FA-524-E",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "FA-525-C",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-525-D",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-525-E",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-525-F",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-526-B",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-527-B",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "FA-529-D",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "FA-529-C",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "FA-529-F",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "FA-529-E",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "FA-601",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-602",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "FA-603",
+   "carry_class": "hand"
+  },
+  {
+   "family": "FA-604",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "FA-606-A",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-606-B",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-606-C",
+   "carry_class": "two_hand"
+  },
+  {
+   "family": "FA-607",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "S-12050",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "H-24060",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "H-36140",
+   "carry_class": "pocket"
+  },
+  {
+   "family": "FA-302",
+   "carry_class": "two_hand"
+  }
+ ],
+ "left_only_families": [
+  "FA-103-L",
+  "FA-401-L",
+  "FA-403-L",
+  "FA-404-L"
+ ],
+ "images": {
+  "h-36140": "H-36140__001",
+  "h-24060": "H-24060__001",
+  "s-12050": "H-12050-C__001",
+  "fa-100-a": "FA-100__001",
+  "fa-100-b": "FA-100__002",
+  "fa-104-a": "FA-104__001",
+  "fa-104-b": "FA-104__002",
+  "fa-107-a": "FA-107__001",
+  "fa-107-b": "FA-107__002",
+  "fa-107-c": "FA-107__004",
+  "fa-101": "FA-101__001",
+  "fa-102": "FA-102__001",
+  "fa-106": "FA-106__001",
+  "fa-105": "FA-105__001",
+  "fa-103-l": "FA-103__001",
+  "fa-230-a": "FA-230__001",
+  "fa-230-b": "FA-230__002",
+  "fa-200": "FA-200__001",
+  "fa-204": "FA-204__001",
+  "fa-206": "FA-206__001",
+  "fa-202": "FA-202__001",
+  "fa-208": "FA-208__001",
+  "fa-230-c": "FA-230__003",
+  "fa-230-d": "FA-230__004",
+  "fa-220-c": "FA-220__003",
+  "fa-201": "FA-201__001",
+  "fa-205": "FA-205__001",
+  "fa-207": "FA-207__001",
+  "fa-203": "FA-203__001",
+  "fa-209": "FA-209__001",
+  "fa-220-d": "FA-220__004",
+  "fa-513-b": "FA-513__002",
+  "fa-514-b": "FA-514__002",
+  "fa-515-b": "FA-515__002",
+  "fa-522-b": "FA-522__002",
+  "fa-516-b": "FA-516__002",
+  "fa-523-b": "FA-523__002",
+  "fa-524-d": "FA-524__003",
+  "fa-524-c": "FA-524__004",
+  "fa-517-b": "FA-517__002",
+  "fa-518-b": "FA-518__002",
+  "fa-510-b": "FA-510__002",
+  "fa-521-b": "FA-521__002",
+  "fa-519-b": "FA-519__002",
+  "fa-520-b": "FA-520__002",
+  "fa-529-d": "FA-529__003",
+  "fa-529-c": "FA-529__004",
+  "fa-511-b": "FA-511__002",
+  "fa-512-b": "FA-512__002",
+  "fa-525-c": "FA-525__003",
+  "fa-526-b": "FA-526__003",
+  "fa-527-b": "FA-527__003",
+  "fa-525-d": "FA-525__004",
+  "fa-513-c": "FA-513__003",
+  "fa-514-c": "FA-514__003",
+  "fa-515-c": "FA-515__003",
+  "fa-522-c": "FA-522__003",
+  "fa-516-c": "FA-516__003",
+  "fa-523-c": "FA-523__003",
+  "fa-524-f": "FA-524__005",
+  "fa-524-e": "FA-524__006",
+  "fa-517-c": "FA-517__003",
+  "fa-518-c": "FA-518__003",
+  "fa-510-c": "FA-510__003",
+  "fa-521-c": "FA-521__003",
+  "fa-519-c": "FA-519__003",
+  "fa-520-c": "FA-520__003",
+  "fa-529-f": "FA-529__005",
+  "fa-529-e": "FA-529__006",
+  "fa-511-c": "FA-511__003",
+  "fa-512-c": "FA-512__003",
+  "fa-525-e": "FA-525__005",
+  "fa-525-f": "FA-525__006",
+  "fa-211": "FA-211__001",
+  "fa-220-f": "FA-220__006",
+  "fa-212": "FA-212__001",
+  "fa-210": "FA-210__001",
+  "fa-213": "FA-213__001",
+  "fa-230-e": "FA-230__005",
+  "fa-230-f": "FA-230__006",
+  "fa-221-b": "FA-221__003",
+  "fa-222-b": "FA-222__003",
+  "fa-600": "FA-600__001",
+  "fa-604": "FA-604__001",
+  "fa-603": "FA-603__001",
+  "fa-602": "FA-602__001",
+  "fa-601": "FA-601__001",
+  "fa-606-a": "FA-606__001",
+  "fa-607": "FA-607__006",
+  "fa-606-b": "FA-606__002",
+  "fa-220-e": "FA-220__005",
+  "fa-606-c": "FA-606__003",
+  "fa-300": "FA-300__001",
+  "fa-301": "FA-301__001",
+  "fa-303": "FA-303__001",
+  "fa-304": "FA-304__001",
+  "fa-402": "FA-402__001",
+  "fa-405": "FA-405__009",
+  "fa-401-l": "FA-401__001",
+  "fa-400": "FA-400__001",
+  "fa-403-l": "FA-403__001",
+  "fa-404-l": "FA-404__001"
+ }
+}

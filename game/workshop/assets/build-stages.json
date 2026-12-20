@@ -18,17 +18,31 @@
     },
     {
       "id": "foot",
-      "title": "Left-foot heel pads",
+      "title": "Left-foot frame",
       "group": "foot",
       "modules": ["left_foot"],
-      "you_do": "Build both heel pads at the workbenches and fit them to the foot."
+      "you_do": "Build the foot frame on the foot rig and crane in the ankle cradle."
     },
     {
       "id": "actuator",
-      "title": "Left-foot pitch actuator",
+      "title": "Left-foot ankle and pitch drive",
       "group": "foot",
       "modules": ["left_foot"],
-      "you_do": "Build and fit the pitch actuator, then stand the foot upright."
+      "you_do": "Assemble the ankle on the core prop, then build and pin the pitch actuator."
+    },
+    {
+      "id": "foot_drives",
+      "title": "Left-foot hinge, drives and wiring",
+      "group": "foot",
+      "modules": ["left_foot"],
+      "you_do": "Join the forefoot, fit the roll and forefoot drives and wire the junction box."
+    },
+    {
+      "id": "foot_sole",
+      "title": "Left-foot sole and armour",
+      "group": "foot",
+      "modules": ["left_foot"],
+      "you_do": "Roll the foot for its sole, hand it to the sole support and fit the armour."
     },
     {
       "id": "pelvis",
@@ -42,7 +56,7 @@
       "title": "Left-leg construction",
       "group": "legs",
       "modules": ["left_leg", "left_foot"],
-      "you_do": "Seat the foot on the leg rig, then crane on the leg."
+      "you_do": "Drive the foot to the leg rig, then crane on the leg."
     },
     {
       "id": "left_leg_dock",

@@ -25,6 +25,8 @@ def cross(a,b):return (a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[
 look=unit((0.8,1.2,1.7));right=unit(cross((0,1,0),look));up=cross(look,right);light=unit((-0.5,1.0,1.2))
 scenario=json.loads((ASSETS/'pitch-workshop.json').read_text())
 source={p['kind']:p['instance_id'] for p in scenario['parts']}
+# The frame-up foot's part types (author_foot_build.py) bake from their own source instance.
+source.update(json.loads((ASSETS/'foot-build-content.json').read_text())['images'])
 nodes={'__'.join(n.get('name','').split('__')[:2]):n for n in gltf['nodes'] if 'mesh' in n}
 output=ASSETS/'part-images';output.mkdir(exist_ok=True)
 for kind,uid in source.items():

@@ -1,6 +1,9 @@
 extends RefCounted
 ## Content materialization. Patches replace explicitly named fields, never save data.
 const ORIENTATION = "res://assets/orientation-content.json"
+## The frame-up left foot (author_foot_build.py): definitions and its stock, builds and rig data.
+const FOOT_DEFINITIONS = "res://assets/foot-build-definitions.json"
+const FOOT_CONTENT = "res://assets/foot-build-content.json"
 
 static func scenario() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://assets/heel-pads.json"))
@@ -18,6 +21,10 @@ static func apply_definitions(data: Dictionary, overlay: Dictionary) -> void:
 		for sid in patch.get("slots",{}):
 			assert(definition.slots.has(sid),"Patch names unknown slot: "+id+"/"+sid)
 			_apply_fields(definition.slots[sid],patch.slots[sid])
+	# Pages a later overlay retires, by title (the left leg's foot delivery).
+	for id in overlay.get("manual_removals",{}):
+		var titles: Array = overlay.manual_removals[id]
+		data.assemblies[id].manual = data.assemblies[id].manual.filter(func(page):return not titles.has(page.get("title","")))
 
 static func _apply_fields(destination: Dictionary, patch: Dictionary) -> void:
 	for field in patch.get("remove",[]):destination.erase(field)
@@ -57,6 +64,7 @@ static func load_workshop() -> Dictionary:
 	var leg_content = JSON.parse_string(FileAccess.get_file_as_string("res://assets/leg-prototype-content.json"))
 	apply_definitions(data,JSON.parse_string(FileAccess.get_file_as_string("res://assets/leg-prototype-definitions.json")))
 	apply_definitions(data,JSON.parse_string(FileAccess.get_file_as_string("res://assets/robot-definitions.json")))
+	apply_definitions(data,JSON.parse_string(FileAccess.get_file_as_string(FOOT_DEFINITIONS)))
 	var extension: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/robot-content.json"))
 	leg_content.sources.merge(extension.get("sources",{}),true)
 	if extension.has("context_sources"):leg_content.context_sources = extension.context_sources
@@ -76,10 +84,22 @@ static func load_workshop() -> Dictionary:
 	config.builds.append_array(room.builds)
 	config.parents = leg_content.parents.duplicate(true)
 	config.supports = leg_content.supports.duplicate(true)
-	# The turning foot fixture stands in for the left foot's bay store.
-	config.parent.location = "support:foot_store"
+	# The left foot is built from bare rails on the foot rig's jig. Its heel pads
+	# are sleeved in place, so the old bench pad builds are gone.
+	var foot: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FOOT_CONTENT))
+	config.builds = config.builds.filter(func(build):return not foot.remove_builds.has(build.id))
+	config.builds.append_array(foot.builds)
+	config.parts.append_array(foot.parts)
+	config.supports.merge(foot.supports,true)
+	config.supports.erase("foot_store")
+	config.supports.crane_rigging.parts.append_array(foot.rigging_parts)
+	config.supports.crane_rigging.item_ids.append_array(foot.rigging_items)
+	config.foot_placement = foot.placement
+	config.right_foot_context = foot.right_foot_context
+	leg_content.left_only_families = foot.left_only_families
+	config.parent.location = foot.foot_location
 	for parent in config.parents:
-		if parent.id == "foot":parent.location = "support:foot_store"
+		if parent.id == "foot":parent.location = foot.foot_location
 	var homes: Dictionary = preload("res://scripts/hangar_layout.gd").layout().parent_homes
 	for parent in config.parents:
 		if homes.has(parent.id):parent.home = homes[parent.id]
