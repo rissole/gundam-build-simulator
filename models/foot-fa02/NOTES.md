@@ -1,3 +1,15 @@
+Shell fixes (09Lc)
+==================
+
+Left foot, metres, +X inner, +Y forward, +Z up, ankle (0, 0, 1).
+GLB space “left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)”.
+
+- Faceted plate (+2,682 triangles) and toe, recessed slots and scores, open tapered guards, heel notch and exterior-only ochre below Z 257 mm. Reworked shell and carrier normals. Four wells per shell, bolt sites unchanged. Tread already transverse.
+- Forward skirt Z 467 → 256 mm. A vertical relief at Y 1064–1136 clears the ±715 mm rail projections on lift. Both skirts pass at 18.00 mm against 16. Toe inner nose Y 2440 → 2447 mm. Locator tips Z 452.889 → 460.500 mm, 32 × 16 → 30.72 × 14.72 mm about (±680, 1850). Nose section Y ≥ 2350 clears FA-104 A/B by 6.42/7.00 mm and FA-105 by 7.00 mm against 5. Toe +Z pull passes.
+- Export PASS, 57 parts + 108 hardware, 17 meshes, 87,832 triangles. Sweep PASS, 315 poses × 36 pairs, minimum 26.432 mm, guards to calf 77.434 mm. Fit clearances PASS in brief order, 18.00 / 3.30 / 3.30 / 27.75 mm.
+- Overall fit FAIL on LG-01 context only. 165/165 closed, 152 seated, 159/165 paths clear over 3 m. Ten overlaps block six pulls at 0.1 mm. FA-300 and FA-402 each meet both FA-100 rails, FA-301 both FA-104 rails, FA-401-L the FA-510-A.001 barrel and FA-607.010 clip, both guards FA-103-L.001. Left for coordination.
+- Seven square-pixel views in `output/shells/round-3/`. A faint diagonal wear streak remains beside the heel bar. Independent review pending.
+
 Soles, heel, plate
 =================
 
