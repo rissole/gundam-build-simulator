@@ -64,7 +64,8 @@ func _visuals(body: Node3D) -> Array:
 	return visuals
 
 func _collect(node: Node3D, key: int, visuals: Array) -> void:
-	if node.has_meta("pickup_outline") or node.has_meta("assembly_render_proxy"):return
+	# Visual-only models (visual_models.gd attachments) never refine aim or sight.
+	if node.has_meta("pickup_outline") or node.has_meta("assembly_render_proxy") or node.has_meta("visual_only"):return
 	if node is MeshInstance3D:visuals.append(node)
 	for signal_name in ["child_entered_tree","child_exiting_tree"]:
 		if not node.is_connected(signal_name,_membership_changed.bind(key)):node.connect(signal_name,_membership_changed.bind(key))

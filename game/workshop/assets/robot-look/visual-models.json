@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "sources": {
+    "thigh-armour-left": {
+      "path": "res://assets/robot-look/thigh-armour-left.glb",
+      "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)"
+    }
+  },
+  "parts": {},
+  "instances": {},
+  "attachments": [
+    {
+      "id": "thigh-armour-left",
+      "source": "thigh-armour-left",
+      "assembly": "left_leg",
+      "slot": "spar",
+      "milestone": "structural_ready",
+      "frame": "source"
+    }
+  ]
+}

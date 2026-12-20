@@ -13,6 +13,7 @@ const Save = preload("res://scripts/workshop_save.gd")
 const World = preload("res://scripts/workshop_world.gd")
 const EquipmentFactory = preload("res://scripts/equipment_factory.gd")
 const ShaderWarmup = preload("res://scripts/shader_warmup.gd")
+const VisualModels = preload("res://scripts/visual_models.gd")
 ## Pad-era placement lives in workshop_world.gd; these are read through `game`.
 const FOOT_CENTER = World.FOOT_CENTER
 const PREP_BASIS = World.PREP_BASIS
@@ -79,6 +80,8 @@ var save: RefCounted
 var scripted_controls: Dictionary = {}
 var config: Dictionary
 var source: Dictionary = {}
+# Scenario source -> part number, for visual models keyed by part number.
+var _part_numbers: Dictionary = {}
 var active_ids: Array[String] = []
 var part_defs: Dictionary = {}
 var type_sources: Dictionary = {}
@@ -308,6 +311,13 @@ func _start(flag: String) -> void:
 	elif flag.is_empty() and menu_start == null and save.enabled():
 		hud.stage_picker.open_picker(true)
 
+## Part number (definition family) of the item using a mesh source, or "".
+func part_number(source_id: String) -> String:
+	if _part_numbers.is_empty():
+		for item in model.items.values():
+			_part_numbers[item.source_id] = model.definitions.parts[item.kind].family
+	return _part_numbers.get(source_id,"")
+
 func has_equipment(id: String) -> bool:
 	return equipment_factory.has(id)
 
@@ -316,6 +326,10 @@ func _mesh(uid: String) -> MeshInstance3D:
 	uid = source_uid(uid)
 	mesh.mesh = source[uid].mesh
 	mesh.set_meta("source_uid",uid)
+	# A registered detailed model replaces only the rendered mesh; source[uid]
+	# still supplies aim points, ghosts and collision bounds.
+	if VisualModels.has_part_models(VisualModels.registry()):
+		VisualModels.apply_part(mesh,uid,part_number(uid),source[uid].transform)
 	# Small generated hardware: its shadow is a few pixels but costs a full
 	# shadow-pass draw. The imported foot never sets this, so its batching is unchanged.
 	if source[uid].get("small",false):mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -510,7 +524,10 @@ func refresh_assembly_collision(owner: String) -> void:
 		# Pocket hardware remains visible and owned, with carrying collision only
 		# when its part or receiving slot authors a deliberate proxy.
 		if model.items.has(uid) and model.definitions.parts[model.items[uid].kind].carry_class == "pocket" and profile.is_empty():continue
-		for entry in SolidHandling.authored_shapes(profile,visual.mesh.get_aabb()):
+		# Source bounds, not the rendered mesh: a detailed visual model must not
+		# change a part's fallback collision.
+		var bounds: AABB = source[visual.get_meta("source_uid")].mesh.get_aabb() if source.has(visual.get_meta("source_uid","")) else visual.mesh.get_aabb()
+		for entry in SolidHandling.authored_shapes(profile,bounds):
 			var col = CollisionShape3D.new()
 			col.name = "CollisionShape3D" if index == 0 else "AssemblySolid%d"%index
 			col.shape = entry.shape

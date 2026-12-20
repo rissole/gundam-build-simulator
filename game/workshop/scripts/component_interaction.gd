@@ -1,5 +1,6 @@
 extends Node
 ## Desktop projection for arbitrary authored component slots and carrying profiles.
+const VisualModels = preload("res://scripts/visual_models.gd")
 var game: Node
 var held_body: WorkshopPart
 var presentation: Dictionary = {}
@@ -256,10 +257,28 @@ func sync(owner: String) -> void:
 		mesh.set_meta("component_uid",uid)
 		mesh.set_meta("slot_id",sid)
 		changed = true
+	var shown := func(entry: Dictionary) -> bool:return _attachment_shown(owner,entry)
+	var anchor := func(entry: Dictionary) -> Transform3D:return _attachment_anchor(owner,entry)
+	# Visual-only models add no collision, so only the visual revision moves.
+	if VisualModels.sync_attachments(node,a.definition,shown,anchor) and not changed:
+		node.set_meta("visual_revision",int(node.get_meta("visual_revision",0))+1)
 	if changed:
 		node.set_meta("visual_revision",int(node.get_meta("visual_revision",0))+1)
 		game.refresh_assembly_collision(owner)
 	update_service_view()
+
+func _attachment_shown(owner: String, entry: Dictionary) -> bool:
+	var slots: Dictionary = game.model.assemblies[owner].slots
+	if slots.get(entry.slot,"").is_empty():return false
+	return entry.get("milestone","").is_empty() or game.model.milestone(owner,entry.milestone)
+
+## "source": the model shares the assembly's source coordinates, placed through
+## the slot so it follows slot motion; "slot": the model origin is the slot pose.
+func _attachment_anchor(owner: String, entry: Dictionary) -> Transform3D:
+	var pose: Transform3D = game.runtime.local_slot_pose(owner,entry.slot)
+	if entry.get("frame","source") == "slot":return pose
+	var source_id: String = game.model.slot_definition(owner,entry.slot).get("pose_source","")
+	return pose*game.source[source_id].transform.affine_inverse() if game.source.has(source_id) else pose
 
 func update_service_view() -> void:
 	for id in game.model.assemblies:

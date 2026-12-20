@@ -4,6 +4,9 @@ extends Node
 const CELL_SIZE = 1.0
 const MAX_MEMBERS = 16
 const PROXY_META = "assembly_render_proxy"
+## Authored grouping from a detailed model (glTF extras "merge_group", see
+## visual_models.gd). Members merge as one batch regardless of cell or count.
+const MERGE_META = "merge_group"
 var frame: Node3D
 var excluded: Array[MeshInstance3D] = []
 var groups: Dictionary = {}
@@ -34,20 +37,23 @@ func refresh() -> void:
 		if not child.visible or child.material_overlay != null or child.material_override != null or _has_surface_overrides(child):
 			_set_layers(child,child.get_meta("unbatched_layers"))
 			continue
-		var center: Vector3 = child.transform * child.mesh.get_aabb().get_center()
-		var cell := Vector3i((center / CELL_SIZE).floor())
-		var key := "%s:%s:%s" % [cell,child.get_meta("unbatched_layers"),child.cast_shadow]
+		var place: String = "merge="+str(child.get_meta(MERGE_META)) if child.has_meta(MERGE_META) else ""
+		if place.is_empty():
+			var center: Vector3 = child.transform * child.mesh.get_aabb().get_center()
+			place = str(Vector3i((center / CELL_SIZE).floor()))
+		var key := "%s:%s:%s" % [place,child.get_meta("unbatched_layers"),child.cast_shadow]
 		if not cells.has(key):cells[key] = []
 		cells[key].append(child)
 	var desired: Dictionary = {}
 	for cell in cells:
 		var members: Array = cells[cell]
-		for start in range(0,members.size(),MAX_MEMBERS):
-			var pieces: Array = members.slice(start,start+MAX_MEMBERS)
+		var limit: int = members.size() if cell.begins_with("merge=") else MAX_MEMBERS
+		for start in range(0,members.size(),limit):
+			var pieces: Array = members.slice(start,start+limit)
 			if pieces.size() < 2:
 				for piece in pieces:_set_layers(piece,piece.get_meta("unbatched_layers"))
 				continue
-			var key: String = cell+":"+str(start/MAX_MEMBERS)
+			var key: String = cell+":"+str(start/limit)
 			var signature: Array = []
 			for piece in pieces:signature.append([piece.get_instance_id(),piece.mesh.get_rid(),piece.transform])
 			desired[key] = true
@@ -138,9 +144,36 @@ static func _compile(work: Dictionary) -> void:
 	# CPU-only ImporterMesh work off the main thread. GPU resources are created
 	# by get_mesh() on the main thread after completion. Native merge discards
 	# input LODs, so regenerate them for the bounded merged groups.
-	work.mesh = ImporterMesh.merge_importer_meshes(work.meshes,work.transforms)
+	work.mesh = merge_by_material(work.meshes,work.transforms)
 	work.mesh.generate_lods(60,0,[])
 	work.shadow = preload("res://scripts/mirrored_sources.gd").shadow_from_importer(work.mesh)
+
+## Native merging joins surface N of every input under the first input's
+## material, so multi-material pieces with different surface layouts (kit-finished
+## models) would swap paint. Merge each material/primitive separately instead.
+static func merge_by_material(meshes: Array[ImporterMesh], transforms: Array[Transform3D]) -> ImporterMesh:
+	var order: Array[String] = []
+	var batches: Dictionary = {}
+	for index in meshes.size():
+		var mesh: ImporterMesh = meshes[index]
+		for surface in mesh.get_surface_count():
+			var material: Material = mesh.get_surface_material(surface)
+			var primitive: int = mesh.get_surface_primitive_type(surface)
+			var key := "%d:%d" % [material.get_instance_id() if material != null else 0,primitive]
+			if not batches.has(key):
+				order.append(key)
+				batches[key] = {"material":material,"primitive":primitive,"meshes":[] as Array[ImporterMesh],"transforms":[] as Array[Transform3D]}
+			var single := ImporterMesh.new()
+			single.add_surface(primitive,mesh.get_surface_arrays(surface),[],{},material)
+			batches[key].meshes.append(single)
+			batches[key].transforms.append(transforms[index])
+	var result := ImporterMesh.new()
+	for key in order:
+		var batch: Dictionary = batches[key]
+		var merged := ImporterMesh.merge_importer_meshes(batch.meshes,batch.transforms)
+		for surface in merged.get_surface_count():
+			result.add_surface(batch.primitive,merged.get_surface_arrays(surface),[],{},batch.material)
+	return result
 
 func busy() -> bool:
 	return task >= 0 or not pending.is_empty()

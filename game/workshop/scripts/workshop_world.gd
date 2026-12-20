@@ -66,7 +66,7 @@ func _hangar_wayfinding() -> void:
 	rear.rotation.y = PI
 
 const BENCH = preload("res://assets/fabrication-bench.glb")
-const THIGH_LOOK = preload("res://assets/robot-look/thigh-armour-left.glb")
+const VisualModels = preload("res://scripts/visual_models.gd")
 
 ## Temporary look-review display (look demo 0c): the detailed left thigh armour
 ## on a stand-in spar column at eye level, on the west wall between the fire point
@@ -82,10 +82,10 @@ func _look_review_display() -> void:
 	# and turn it so the front plate faces east, into the hangar.
 	body.position = Vector3(-12.0,0,32.1)
 	body.basis = Basis(Vector3.UP,-PI/2)
-	var armour: Node3D = THIGH_LOOK.instantiate()
+	# The same kit-finished meshes as the leg's visual model (visual-models.json).
+	var armour: Node3D = VisualModels.build_attachment(VisualModels.registry(),{"id":"look-review-thigh","source":"thigh-armour-left"})
 	armour.position = Vector3(0,.5-5.73,0)
 	body.add_child(armour)
-	preload("res://scripts/robot_kit_finish.gd").apply(armour)
 	# Stand-in for the spar the brackets bolt to (the spar is not remodelled yet).
 	var column := MeshInstance3D.new()
 	var box := BoxMesh.new()

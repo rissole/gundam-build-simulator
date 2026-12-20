@@ -57,6 +57,7 @@ ROUTINE = (
     'targeting_candidates_test',
     'test_play_command',
     'test_progress_video',
+    'visual_models_test',
     'state_test',
     'supported_model_test',
     'wide_elevators_test',
