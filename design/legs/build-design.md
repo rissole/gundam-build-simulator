@@ -121,7 +121,7 @@ left leg
 
 | Build | Where | Pages | Notes |
 | --- | --- | --- | --- |
-| Knee cylinders ×2 (LG-340), B01–B08 | **Cylinder jig**: floor-standing, horizontal V-cradles that clamp the barrel, a tailstock rod rest and a headstock neutral wheel | 8 for the pair | The same jig type as the hip's (one bench mechanic for every cylinder in the demo). It needs a bed of at least 2.6 m and two knee stations (see workshop changes). The wheel sets both to the neutral span (set by knee-cylinder model run 02b) in one control, then the captive index pins drop. The jig is the staging rack until the jib collects each cylinder |
+| Knee cylinders ×2 (LG-340), B01–B08 | **Cylinder jig**: floor-standing, horizontal V-cradles that clamp the barrel, a tailstock rod rest and a headstock neutral wheel | 8 for the pair | The same jig type as the hip's (one bench mechanic for every cylinder in the demo). It needs a bed of at least 3.0 m (the knee cylinder is about 2.6 m over its eyes at neutral, and its rod slides into the barrel along the bed) and two knee stations (see workshop changes). The wheel sets both to the neutral span (set by knee-cylinder model run 02b) in one control, then the captive index pins drop. The jig is the staging rack until the jib collects each cylinder |
 | Thruster units ×2 (LG-450), B09–B14 | **Thruster stand**: two stations and a stand hoist reaching the engine-body store beside it | 6 for the pair | No ridden crane trip at the bench. The service crane collects each finished unit for E01 / E04 |
 | Everything else | Leg rig | — | Mounted where it is used; the turnover brings every face to a working height |
 
@@ -346,7 +346,7 @@ hardware per leg plus stores walks. Q1 is the lever.
   front at about 3.4 m after R2.
 - **Rig jib hoist** for cylinders and plates (10 lifts per leg). It follows the
   seat-holds rule.
-- **Cylinder jig:** a bed of at least 2.6 m for the 2.10 m knee cylinder, with
+- **Cylinder jig:** a bed of at least 3.0 m for the knee cylinder (about 2.6 m over the eyes at neutral; final span from run 02b), with
   two knee stations or three hip stations. The headstock wheel takes either
   neutral length, 1.323 m (hip) or the knee span set by run 02b.
 - **Thruster stand** with two stations and a hoist reaching an engine-body store.
