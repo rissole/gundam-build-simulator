@@ -1,0 +1,774 @@
+# Leg holder and gantry grip (look demo)
+
+2026-12-20 · Revision 2 · Design only, nothing built or run in Godot · Delegated authority
+
+Two equipment redesigns that the [equipment clearance audit](equipment-clearance-2026-12-20.md)
+(on main since 306821b) deferred:
+
+- **P1 + P3: the leg holder.** It is one-sided (outer side only), so the second
+  leg can dock beside the first. Armour goes on at the rig, as
+  [the leg build design](../legs/build-design.md) decides (R1, R2, armour timing).
+  The holder's kinematic faults are fixed in the same redesign. So are the
+  rig-clearance review's findings: the empty return, reach at the lying leg, and
+  over-broad deferrals.
+- **P2: the gantry grip.** The hip's gantry bearing patches and jaws move to the
+  open window at the socket housings' rear outer corners. The rear skirts stay as
+  drawn.
+
+Player text is out of scope. Control names are mechanism names, not labels.
+
+**Where the numbers come from.** Clearances are coarse-box arithmetic, recomputed
+for this revision with scripts in the session scratchpad (`holder/r2.py`,
+`holder/p2b.py`, `holder/p2r2.py`). That is box inflation, as the clearance test
+uses, plus an exact swept radius for the roll. Nothing was measured in the engine.
+The routine tests named under each part must prove them.
+
+## Revision 3 (after re-review)
+
+Re-review verdict: ready after fixes (`scratchpad/reviews/holder-grip-review.md`,
+"Re-review (Revision 2)"). Where this table and the body below disagree, the body
+has been updated to match. Recomputed numbers are in the table.
+
+| Item | Change |
+| --- | --- |
+| **N1.1** PARK vs crane column `crane_column_25.3_19` | Table, galleries and gallery towers narrow to **lane ± 3.0** and end at **z 18.5** (deck z 12.0–18.1, towers z 12.0–12.4 and 17.7–18.1). At PARK the table spans x 19.0–25.0 and z ≤ 18.5. Clearance to the column base (x 24.9–25.7, z 18.6–19.4): 0.1 in z |
+| **N1.2** bogie box inside the left gallery at the left-hip notch | Moves onto the table's hip-end edge at (lane + 2.6, 0, 18.3), so it indexes with the table. The operator sees the bogie along the lane. Clear of the right gallery tower (z ≤ 18.1). At PARK it sits at x 24.6, 0.3 in z from the column base |
+| **N1.3** turnover box on the transfer stick (16.8, 0, 7.0) | Turnover box moves to the **left** of the foot end at **(11.6, 0, 6.6)**, beside the tailstock portal's left leg, looking down the leg. 5.2 m from the stick |
+| **N1.4** tower bases over the bogie rails | Base plates offset outboard: the column sits on the base's inboard edge. Bases at lane ∓ (3.0..6.0): left x 5.9–8.9, right x 17.1–20.1, z 26.15–29.15, 0.05 m high, flush plate. They clear the rails (9.80 / 16.20) and side members by **0.75 / 0.85**. The right base clears the rope-exit post (z 29.45) by 0.30 and the right lift shaft (z ≥ 29.4) |
+| **N2** tailstock vs foot rig | **The tailstock is a fixed straddle portal on the lane; the foot rig and carrier drive inside it** (plan and elevation below). It has no cross-track. Legs at lane ± (1.60..1.90), z 6.8–7.6, crosshead top 6.4. A spindle carriage runs in the legs: axis 2.35 (lowered), 3.60 (raised) or 5.60 (**parked high**, above the toe at roll 0, 4.81). The fork arms reach forward 1.85 m from the spindle (z 7.6–9.45) at \|x\| 0.95–1.15, over and beside the foot rig. **Envelope required of B5:** the foot rig within \|x\| ≤ 0.80 for z 7.6–9.25 at heights 1.0–5.0, and within \|x\| ≤ 1.45 below 1.0 m |
+| **N2** right-foot upending | **The foot carrier hop is kept.** The crane lands pallet #2 and the right foot on the foot carrier, as today. The carrier makes its 90° turn and presents the pallet's side lugs to the fork. The fork closes (S03-R), then the carrier withdraws. No upending frame. The crane trip and its receiver are unchanged |
+| **N3** recovery of pallet #1 | **The tailstock never leaves the lane.** After the left leg leaves (tailstock away: twist locks off, axial withdrawal 0.6), the spindle carriage holds pallet #1 at the lowered axis. **T06 RECOVER:** the foot rig drives into the portal, locks the pallet's back, and the fork opens. New tailstock interlock: "open, empty leg", allowed only with the foot rig's sole support locked to the pallet. The right foot's carrier presentation is gated on the fork being empty |
+| **N3** pallet location in saves | **Derived, not saved.** The location of pallet #1 and pallet #2 follows from the saved `tailstock` fork state plus milestones: foot T05, foot T06, and the right-foot trip's delivered and secured state. `validate()` rejects a combination outside the table below |
+| **N4** forward horn vs PV-110 bowl and cap | **Shorter horn** (the reviewer's fallback 2). Horn front at **Y −0.47**, outside the cap (Y ±0.45) by 0.02, and **0.10** outside the R 0.53 bowl sphere at its inner front corner (1.35, −0.47, 9.57). Patch X ±1.66..±1.80, Y −0.47..−0.80 (0.046 m², 74 % of before). **Hook tension** (aft hooks at Y −0.80, lever 0.33 from the front edge): **1.42 W at Y_cg 0** (0.71 W per aft hook; rate each aft hook 1.0 W), 0.82 W at Y_cg −0.2, none for Y_cg ≤ −0.47. Front edge bearing 2.42 W at Y_cg 0 |
+| Strongback-side leaves | Notched over both fold sweeps (y 1.3–2.9 and 4.6–6.2) on **both** decks, because each deck is the strongback side for one leg. Release and GRAB no longer need STOW. **Only travel** needs STOW, on the strongback side (index doesn't: the galleries move with the table) |
+| HIGH work edge | 0.10 toe board plus a 0.5 m low rail at the leaf edge. The 0.65 gap to the calf at roll 180 is wider than the 0.52 capsule |
+| Cradle couple | Each cradle has an outrigger pad at x −2.70 (lever 1.0 m from the inboard wall at −1.70). The wall and pad forces are about 2.1 W per cradle pair, against about 5 W across the 0.40 m beam |
+| User-facing | The save break (`SAVE_SHAPE` 3 → 4 discards every save; the discard notice exists in `workshop_save.gd`) and one change set to the accepted v2 rig (headstock, two gallery levers, RISE on the towers, station release and GRAB around every roll, foot support → tailstock fork, roll stops 0/180) are to be told to the user before shipping |
+
+**Pallet location (derived):**
+
+| Milestones and state | Pallet #1 | Pallet #2 |
+| --- | --- | --- |
+| Before leg S03 | Foot rig | Right-foot store |
+| S03 done, T06 not done | Tailstock fork | Right-foot store |
+| T06 done, right-foot trip not delivered | Foot rig (parked flush) | Right-foot store |
+| Right-foot trip delivered, S03-R not done | Foot rig | Foot carrier |
+| S03-R done | Foot rig | Tailstock fork |
+
+**Tailstock portal (elevation, looking along +z; world, station lane x 14.1):**
+
+```
+ height
+  6.4  ┌────────────── crosshead x 12.2–16.0 ──────────────┐
+  5.6  │        spindle carriage (parked high)             │
+  3.6  │        spindle (raised)  ── fork arms ──►         │
+  2.35 │        spindle (lowered) ── fork arms ──► pallet lugs at x ±0.85
+  1.0  │   foot rig ≤ ±0.80 above 1.0; ≤ ±1.45 below      │
+  0    └ leg x 12.2–12.5                    leg x 15.7–16.0┘
+        (legs at z 6.8–7.6; arms z 7.6–9.45; pallet back at z 9.25)
+```
+
+---
+
+## Revision 2 (after independent review)
+
+Review: `scratchpad/reviews/holder-grip-review.md`. Coordinator calls applied:
+
+| Finding | Change |
+| --- | --- |
+| **H1** roll swept the strongback through the gallery | **The strongback stays in the bogie.** With both heads gripping, the clamps release (pins out, noses in, struts folded). The heads lift and roll the **bare leg**, its knee held by the braces. After lowering at roll 0, GRAB re-seats the strongback. The parked holder is ≥ 1.23 m outside the leg's roll sweep |
+| **H2** trunnion through the LOW deck | Gone. The trunnion never moves at the station, and it sits under the deck (top 0.85, deck underside 1.30) |
+| **H3** tailstock and foot rig on the same sole faces | **Sole-pallet hand-off.** Both feet ride a sole pallet. The tailstock's fork takes the pallet by its side lugs while the foot rig's sole support still carries it. Then the sole support unlocks and withdraws (T05) |
+| **H4** outer plates vs the struts | The outer plates go on and come off **with the heads gripping and the clamps released** (struts folded out of the pull zone, 0.53 m clear). Then GRAB |
+| **H5** no credible tilt drive or mast | **The bogie has no masts.** At the station and in travel the strongback lies in two snug cradles on the bogie. A **fixed tower at each bay stop** has a carriage with a slew drive. It takes the trunnion, then tilts and raises the leg. The torque path is stated |
+| **H6** hip slide swept the noses | The hip approaches **1.30 m above its seat**, then descends vertically. The test samples the whole slide and the descent |
+| **H7** layout | Plan view added. The table is X lane ± 3.2, Z 10.2–19.4. The heads are on fixed floor cross-tracks, not the table. The turnover box moves to the foot end beside the tailstock (which drives the roll). PARK keeps x 22 |
+| **M1** galleries | End lift towers per side, a built-in stair at the foot end, an on-deck lever per side (STOW / LOW / HIGH), guard rails |
+| **M2** reach | LOW deck raised to 1.50, leaves to 0.5 m from the thigh. Roll-0 front centre is 1.91, roll-180 rear 1.91 / 1.97 (over the routine 1.8, under 2.35). The mobile-platform fallback is withdrawn |
+| **M3** margins | Struts, heads, retracted noses and handles are structure at ≥ 0.53 (0.50 handles). Contacts are only the noses inside their windows, the jaw fingers and posts, and the gantry bearing heads. The last two are declared rule changes under the ratchet |
+| **M4** pitch couple | Horn and patch extended **forward under the socket cap** to Y −0.30 (hidden behind the outer plate). The aft-jaw tension falls from 2.1 W to 0.6 W at a centre of gravity at Y 0. Jaws become **pin-locked hooks on tension posts**. The crossbeam's gantry case is stated. No rearward horn extension |
+| **M5** roll torque | Roll driven at the tailstock; the headstock is a lined idler cup. `braced` includes the ankle braces for lift and roll |
+| **M6** code scope | Adds `build_stages.gd`, the right-foot pallet receiver, the turnover box move and separate leg and holder frames. The save break and the change to the accepted v2 rig are flagged |
+| **M7** lamps and ghost | Redundant lamps dropped. The gallery deck gets a ghost |
+| **M8** | Gone with H1 |
+| **L1–L6** | Numbers recomputed. The arm starts at Y −0.85 (rings box 0.04, was 0.00). NEXT LEG has no mast stroke. Tight margins recorded. The nose seat is open to the front. References fixed. Head-end access checked |
+
+---
+
+## Coordinates and envelopes
+
+- **Robot frame:** X right, Y forward, Z up. World = (13+X, 1.4+Z, 26−Y).
+- **Leg-local game frame:**
+  - x lateral, y along the leg from the sole, z toward the rear;
+  - it maps to robot (X−hipX, Z, −Y);
+  - the left leg's outer side is −x; the right leg mirrors x.
+- **Hand:** `hand = −1` (left) or `+1` (right). Holder dimensions are for the left
+  leg.
+- **Leg boxes** (left leg, from `equipment_clearance_test.gd`):
+
+| Box | x | y | z |
+| --- | --- | --- | --- |
+| Thigh armour | −1.15..+1.00 | 5.10..8.55 | ±1.00 |
+| Hip ball | ±0.45 | 8.55..9.65 | ±0.45 |
+| Calf with thrusters | ±1.00 | 1.00..5.10 | −0.65..+1.75 |
+| Ankle guards | ±0.73 | 0..1.60 | −1.00..+0.90 |
+| FA-02 foot shell | ±0.73 | 0..0.70 | −2.46..+0.90 |
+
+**Classes** (audit rules, reasserted per M3):
+
+| Class | Members | Requirement |
+| --- | --- | --- |
+| **Structure** | Strongback, struts, nose heads and retracted noses, trunnion, bogie, towers, galleries, gantry arm behind Y −1.50, jaw handles | 0.50 from load envelopes |
+| **Contact** | Pickup noses (must also lie inside their declared pad window), tailstock fork and pallet, headstock cup, gantry bearing nose and head, jaw fingers and posts | ≥ 0 from armour |
+| **Standing sole** | — | 0.15 to the floor |
+
+Holder-vs-world rows (floor, table, galleries, bogie, towers) are new: review
+finding 1 went unseen without them.
+
+---
+
+## Part 1: the one-sided leg holder (P1 + P3)
+
+### Architecture
+
+1. **Nothing inboard at the dock (R1).** Every holder member stays on the leg's
+   outer side.
+2. **No rear contacts.** At roll 180 the rear takes the cradle, the engines and the
+   knee cylinders from above, and the calf rear is the thruster bay. The holder
+   therefore grips only the **outer pads**, from a beam that runs outboard and low.
+3. **The leg rolls on its own axis, gripped on that axis.** A tailstock fork holds
+   the sole pallet; a headstock cup holds the hip ball. The holder does not roll.
+   It releases and stays in the bogie, and the braces hold the knee (H1).
+4. **Tilt and rise happen at fixed towers at the bay** (H5). The bogie only carries
+   the strongback lying, in two cradles.
+
+| Mechanism | Where | Does |
+| --- | --- | --- |
+| **Bogie** (U-frame, no masts) | Rails at lane ± 2.10 | Travel. Carries both strongbacks in snug open-top cradles |
+| **Strongbacks L/R** | Outboard and low; one per hand | The active one grips. The other lies stowed in its cradles |
+| **Struts and noses** (two per strongback) | Beam to the outer fork and shin pads | The grip. Captive shot pins lock the noses in the pad lugs. Release folds the struts down beside the beam |
+| **Tailstock** (the old "foot support") | Foot end: a fixed straddle portal on the lane; the foot rig drives inside it (Revision 3) | A fork that takes the sole pallet's side lugs. It drives the roll |
+| **Headstock** | Head end, on a floor cross-track | A lined idler cup on the hip ball |
+| **Turnover lift and roll** | In both head pedestals; controls at the foot end | Lift 1.25 m, roll 0 ↔ 180 |
+| **Bay towers L/R** | One per lane at the bay stop | Carriage with a slew drive: takes the trunnion, then tilts and raises |
+| **Galleries L/R** | On the transfer table | STOW / LOW / HIGH, each worked by its own on-deck lever |
+| **Transfer table** | Notches by leg x: left hip 11.9, build/right hip 14.1, park 22 | Carries the bogie at home and both galleries |
+
+Two strongbacks on one symmetric bogie make NEXT LEG a pure hand switch: both
+cradle sets are identical, so nothing moves (L2).
+
+### Holder geometry (left hand, leg-local)
+
+| Member | Bounds | Class |
+| --- | --- | --- |
+| Strongback `CradleBeam_L` | x −2.30..−1.90, y 1.20..6.30, z +1.45..+1.85 (torque box) | structure |
+| Trunnion `CradleTrunnion_L` | x −2.60..−2.30, y 4.95..5.25, z 1.50..1.80; axis along x | structure |
+| Struts (shin y 2.80, fork y 6.10) | Vertical in leg-local, at x −1.80 (Ø 0.24), from a pivot lug on the beam's inboard top edge (z 1.40) up to the head (z 0). Length 1.40 | structure |
+| Heads | x −1.95..−1.68, ±0.15 about the station y, z ±0.15 | structure |
+| Noses | x −1.68..−0.80. Shin: y 2.69..2.91, z ±0.14. Fork: y 5.98..6.22, z −0.17..+0.11 | contact |
+| Retracted noses | Two-stage, collapsed into the head sleeve: x −2.24..−1.68 | structure |
+| Folded struts | Lying along −y beside the beam's inboard face: x −1.92..−1.68, z 1.53..1.77. Shin y 1.40..2.80, fork y 4.70..6.10 | structure |
+| Bogie | Side members x ±1.95..±2.25, from bay z −3.0 to +0.6 about the trunnion's z; one rear cross member; open at the foot end. **Cradles** at y 3.0–3.5 and 4.2–4.6, clear of both struts' fold zones | structure |
+
+**Tilt pivot** (trunnion): y_p 5.10, z_p **+1.65**.
+
+- `snapshot_pose`: root z = bz − y_p sin θ − z_p cos θ, which keeps the trunnion
+  at the bay z.
+- `bay_z` = 26 + 1.65 = **27.65**, so the standing leg lands at the dock z of 26.
+- `home_z` stays 14.5: the lying leg (root z 9.4) and the foot station don't move.
+
+**Rigid clearances to its own leg** (gripping, any lying or tilt state):
+
+| Pair | Clearance |
+| --- | --- |
+| Beam ↔ thigh / calf / ankle guards / foot | 0.75 / 0.90 / 1.17 / 1.17 |
+| Fork strut and head ↔ thigh | 0.53 |
+| Shin strut and head ↔ calf | 0.68 |
+
+**Released** (pins out, noses retracted, struts folded):
+
+| Pair | Clearance |
+| --- | --- |
+| Folded struts ↔ leg | 0.53 (fork) / 0.68 (shin) |
+| Retracted noses ↔ thigh / calf | 0.53 / 0.68 |
+| Fold sweep ↔ leg (min) | 0.53 |
+
+**Pull zone** of the outer plates LG-210-L / LG-410-L (x −1.0..−2.35, z ±1.0; a
+1.2 m outward pull):
+
+| Member | Clearance |
+| --- | --- |
+| Beam | 0.45 |
+| Folded struts | **0.53** |
+| Deployed struts | Inside the zone (−0.24): so the plates are worked with the clamps released (H4) |
+
+**Knee axle** (S10, outboard aisle): the beam and trunnion sit 1.5 m below the
+extraction line. Clear.
+
+### What grips the leg
+
+All contacts are structure; none touches armour.
+
+1. **Outer fork pad** (x −0.80, Z 5.98–6.22) and **outer shin pad** (Z 2.69–2.91).
+   - Each pad is a pickup lug: the existing face plus a Ø 0.10 transverse bore.
+   - The nose is a seat **open toward the front** (L4). At roll 0 the lug's rear
+     edge rests on the nose's lower lip, so the seat holds when the shin (S01) and
+     fork (S09) land from above. Standing, the lug's lower face rests on the nose.
+   - A captive spring shot pin snaps into the bore as the lug seats. The noses
+     carry load only at roll 0, in travel, tilt and dock; never rolled (H1).
+2. **Sole pallet** (H3), held by the tailstock fork through two side lugs.
+3. **Headstock cup**, lined (M5), on the ball's upper hemisphere and equator band
+   (Z 9.00–9.65). That is clear of the collar LG-125 (Z 8.44–8.48), the ring zone
+   (Z 8.77–8.85) and LG-250 (Z 8.24).
+
+**Pad windows: outer side only.** LG-210-L/-R (a lower-edge notch on the thigh) and
+LG-410-L/-R (mid-calf), plus the outer knee-guard check on LG-320. The inner plates
+LG-215, LG-415 and LG-325 stay uncut. This answers the leg design's R1 with
+option 1, and Q6.
+
+### Sole pallet hand-off (H3)
+
+One pallet type serves both feet: a steel plate 1.6 × 3.5 × 0.15 m.
+
+| Feature | Detail |
+| --- | --- |
+| Top | Six pad seats that copy the foot rig's sole-support pads. Each has two twist locks into the sole pad's underside bores (foot model request) |
+| Back | Bears on the foot rig's sole support, with lock bores |
+| Side edges | Two side lugs at the ankle-axis height |
+| Top end | Crane lugs |
+
+**Left foot:**
+
+1. Pallet #1 rides on the foot rig's sole support from foot S10. The sole support
+   rises under the pallet, and the six pads land in its seats and lock.
+2. T01–T04 run as today, with the pallet between the foot and the sole support.
+3. At T04 SEAT the pallet's side lugs are at the axis (height 2.35, x ±0.85).
+4. Leg S01–S02: shin lands, shin bolts.
+5. **Leg S03 (changed):** the tailstock slides across, and its fork arms (|x| 0.95–1.15,
+   straddling the sole support) close on the side lugs.
+6. **Foot T05 (changed):** the sole support unlocks from the pallet's back and
+   withdraws. The pallet stays on the tailstock.
+
+**Right foot:**
+
+1. The prepared foot waits in its store on pallet #2.
+2. The existing ridden crane trip lands pallet #2 and the foot on the foot carrier.
+   The carrier makes its 90° turn and presents the pallet's side lugs to the fork
+   (Revision 3: the carrier hop is kept, so the hanging pallet never has to turn).
+3. S01–S02 as for the left leg.
+4. **S03-R:** the fork closes on the lugs; the carrier withdraws.
+5. The pallet-removal trip is **dropped**: pallet #2 stays on the tailstock.
+
+**Between the legs:** before the right foot's trip, pallet #1 must leave the
+tailstock.
+
+- When the left leg goes to the bay (tailstock "away"), the twist locks release and
+  the fork withdraws 0.6 m axially, taking pallet #1 off the sole.
+- The fork keeps pallet #1 at the lowered axis inside the portal.
+- **New foot step T06 RECOVER** (after leg D01): the foot rig drives into the
+  portal, locks pallet #1's back, and the fork opens ("open, empty leg"
+  interlock). The foot rig returns and parks it flush.
+- The right foot's carrier presentation has a data gate: tailstock fork empty.
+- Pallet locations are derived from milestones and the fork state (table in
+  Revision 3), not saved.
+
+**Torque path for the roll (M5):** tailstock drive → fork → pallet lugs → twist
+locks → sole pads → foot → ankle braces → shin → knee braces → thigh → ball in the
+idler cup. The torque is small: the leg's centre of gravity is within about 0.1 m of
+the axis.
+
+**Required check:** the fork arms against the foot rig's sole-support width at T04
+(|x| ≤ 0.80 assumed). B5's cradle isn't modelled yet.
+
+### Heights, against R2
+
+| | R2 | Audit branch | Chosen |
+| --- | --- | --- | --- |
+| Lying axis | 2.35 | 2.70 | **2.35** (`lying_lift` 1.85) |
+| Roll axis | 3.6 | 3.1 | **3.6** (lift 1.25) |
+| Rear face at roll 180 | ≈ 5.2 | — | 4.60 thigh, 5.35 calf |
+
+With no masts and an open bogie there is nothing under the calf, so 2.35 holds.
+
+| Item | Height or clearance |
+| --- | --- |
+| Calf above the floor | 0.60 |
+| Strongback | 0.50–0.90 |
+| Trunnion | 0.55–0.85 |
+| Folded struts | 0.58–0.82 |
+| Empty holder: floor and table | 0.50 (fixes review finding 1) |
+
+### States, motion and clearances
+
+| State | What moves | Clearances (coarse) | Interlock notes |
+| --- | --- | --- | --- |
+| **Empty, awaiting the foot** | Active strongback deployed (release 0). Headstock parked on its cross-track; tailstock spindle parked high | Strongback 0.50 above the floor and table. The foot rig or carrier path along the lane is clear | |
+| **Foot seat, S01–S03** | Foot on its pallet (T04); shin on the key and nose; bolts; tailstock fork on the pallet lugs (H3) | Contacts seated | T05 after S03 |
+| **Lying build, roll 0** | — | Rigid table above. LOW galleries | |
+| **Headstock grip** | Cross-track in, cup closes | Cup on the ball only | Build station, roll 0, lowered |
+| **Release at the station** (before every lift, and for outer plates, H4) | Pins out → noses in → struts fold along the beam | ≥ 0.53 to the leg. Folded struts 0.53 out of the plate pull zone | Heads gripping. Leaves on the strongback side at STOW (the fold sweeps the leaf band) |
+| **Lift 0 → 1.25** | Heads lift the bare leg | Thigh sides 0.50 from the leaf edges | Clamps at release ≥ 3, braced (ankle and knee) |
+| **Roll 0 → 180** (and back) | Bare leg on the heads; the roll is driven at the tailstock | Exact sweep, leg lowest points: foot 1.03, calf 1.58, thigh 2.19. Parked strongback and folded struts ≥ 1.23. LOW leaves 0.66, LOW fixed deck 0.99. A player at the leaf edge is in the sweep (−0.32): guarded motion waits | Raised, both heads gripping, galleries not HIGH. Stops at 0 and 180 only |
+| **Roll 180, raised** | — | Thigh rear 4.60, calf rear 5.35, toe 1.14. The rear is fully open | Galleries may go HIGH |
+| **Lower, GRAB** | Roll back to 0; lower; GRAB unfolds the struts and extends the noses through the windows | As release, reversed | GRAB needs heads gripping, roll 0, lowered, leaves STOW on that side |
+| **Heads park, tailstock away** | Cup opens and cross-track out. The fork releases the twist locks, withdraws 0.6 with the pallet and holds it at the lowered axis until T06 | — | Clamps engaged (release 0) |
+| **Index and travel** | Lying | Holder ≥ 0.50 above the floor. The bogie passes the bay towers 0.35 inboard | Heads parked, galleries STOW, clamps engaged |
+| **Tower takeover** at the bay | The trunnion drives into the tower carriage's fork (open toward −z); the carriage latches | — | Part of the tower's RISE stroke |
+| **Tilt** (0 → 90°) | The tower carriage rises 0.70 → 5.30 and its slew drive turns the beam. The beam lifts straight out of the bogie cradles | Standing foot lowest 0.18 at 85° (needs 0.15). Beam lowest 0.50 at the start. Thigh to the new gantry arms 0.70, hip ball 0.74 | |
+| **Rise and dock** (1.2) | Carriage to 6.50 | Holder top at world **7.70**, 0.50 under the 8.4 deck's underside | |
+| **Release at the dock** | Pins, noses, fold | ≥ 0.53 to the docked leg | Full hip retention (as today) |
+| **Empty return** | Tower lowers and tilts back; the beam drops into the bogie cradles; the carriage unlatches; travel home | Folded holder ≥ 0.53 from the docked leg. The beam lands at 0.50 | Fixes review finding 1 and P3 |
+| **NEXT LEG** | Active-hand switch; nothing moves | — | At build, empty, heads parked, release 5 |
+
+**P3, item by item:**
+
+| P3 finding | Fix |
+| --- | --- |
+| Standing foot on the bogie | The bogie isn't under the standing leg at the bay. The tower holds it. The U opens at the foot end anyway |
+| Mast through a rolled leg | No masts. The holder stays down during the roll |
+| Empty head lifted early | Release moves only the noses and struts |
+| Empty head passed the docked calf | Folded holder ≥ 0.53 from the docked leg |
+
+### Bay towers and the tilt torque path (H5)
+
+**Tower, one per lane:**
+
+- Box column 1.0 × 1.0 m, 7.4 m tall, on a 3.0 × 3.0 bolted base. Column at lane
+  ∓ (3.0..4.0), z 27.15..28.15. Left tower world x 7.9–8.9, right 17.1–18.1.
+- The top (7.4) is 0.8 under the 8.4 deck's underside.
+- The carriage runs 0.70 → 6.50 on rollers. It carries a Ø 1.0 slew drive whose
+  socket takes the trunnion; the fork opens toward −z and a latch closes it.
+
+**Torque path:** slew drive → trunnion (splined, four shot pins) → beam (torque
+box) → struts → noses → leg.
+
+| Load | Size |
+| --- | --- |
+| Drive torque | ≤ W × 1.7 m (the largest horizontal distance from the trunnion axis to the leg's centre of gravity during the tilt, with the CG near knee height on the axis) |
+| Tower base moment | About W × 3.5 m (lateral offset to the column centre) |
+| At lying and in travel | The leg's weight acts 2.1 m inboard of the beam. The cradles carry it as a couple on their walls into the U-frame, which straddles the leg. There is no free pivot anywhere |
+
+**Clear of:**
+
+| Item | Clearance |
+| --- | --- |
+| Gantry feet (x 8.1–9.5 / 16.5–17.9, z ≥ 30.9) | 2.75 m |
+| Right lift shaft and the rope-exit post (z ≥ 29.45) | 1.3 m |
+
+**Required check:** posts under the left 8.4 m hip apron (x 8.2–10.0, z 27.35–30.1)
+against the left tower's footprint.
+
+### The second leg beside the first
+
+| Item | Clearance |
+| --- | --- |
+| Right holder's nearest member ↔ docked left leg | **2.0 m**; nothing enters the 0.20 m gap at any tilt, rise or release phase |
+| Right leg's bogie, inner side member (floor level, robot X −1.0) ↔ left sole (world 1.4) | 1.0 |
+| Stowed left strongback (beam top 0.90) ↔ left sole | 0.50 |
+| Stowed left strongback's folded struts (top 0.82) ↔ left sole | 0.58 |
+| Bay towers | Each outboard of its own leg |
+
+### Galleries and reach (M1, M2)
+
+One gallery per side, each its own mechanism. It sits on the transfer table and
+indexes with it.
+
+| Part | Spec |
+| --- | --- |
+| Fixed deck | \|x\| 2.15–3.00 from the leg axis, z 12.0–18.1 (leg y 2.6–8.7) |
+| Leaf | Inner leaf to \|x\| 1.65 (0.50 off the thigh face). On the strongback side it is notched 0.5 m long at y 2.80 and 6.10 round the deployed struts |
+| Lift | Two towers per side at the deck's outer corners (z 12.0–12.4 and 17.7–18.1), outboard of the bogie strip |
+| Stair | Fixed on the table at the foot end of each deck: x 2.45–3.00, rising +z from z 10.6 to the LOW deck at 12.0. Its top gate closes when the deck leaves LOW |
+| Control | One lever on each deck (the deck you see is the deck you move), with a ghost of the deck at the target position (M7) |
+| Rails | Guard rail on the outer edge and the ends; work edge open |
+
+| Position | Deck | Leaf | Allowed |
+| --- | --- | --- | --- |
+| **STOW** | 1.50 | In | Always. Required for index and travel, and on the strongback side for the clamps' fold and GRAB |
+| **LOW** | 1.50 (eye 3.13) | Out | Roll 0 work, and during lift and roll |
+| **HIGH** | 3.20 (eye 4.83) | Out | Only at roll 180, raised |
+
+The deck underside (1.30) clears the strongback (0.90), trunnion (0.85) and folded
+struts (0.82).
+
+**Reach** (stance 0.25 inside the leaf edge, x 1.90; maximum 2.35, routine 1.8):
+
+| State | Target | Distance |
+| --- | --- | --- |
+| Roll 0, LOW | Front face centreline (x 0, height 3.35) | **1.91** |
+| Roll 0, LOW | Side at the axis | 1.08 |
+| Roll 0, LOW, beside a strut notch on the strongback side | Front face centreline | 2.42 (out of reach); the other side reaches it |
+| Roll 180, HIGH | Thigh rear centre | **1.91** |
+| Roll 180, HIGH | Calf rear top | **1.97** |
+
+Low work at the ankle and lower calf is done from the floor (eye 1.63).
+
+The mobile-platform fallback is withdrawn: the bogie keeps it beyond x 2.5, and it
+can't reach the centre (review M2).
+
+### Plan view of the station (world metres; X across, Z down the page; Revision 3)
+
+```
+z  5.5-6.3  foot carrier source (14.1, z 6.3); carrier and foot rig enter the portal along the lane
+   6.6      [TURNOVER BOX (11.6)]                    transfer stick (16.8, 7.0) unchanged
+   6.8-7.6  ▐TAILSTOCK PORTAL legs x 12.2–12.5 | 15.7–16.0 ▌ (spindle on the axis; arms to z 9.45)
+   9.25-9.4 pallet back / sole plane (lying leg root 9.4)   foot rig/carrier zone x 12.6–15.6, z ≤ 10.2
+  10.2 ┌────────── TRANSFER TABLE  x 11.1 .. 17.1 (lane ± 3.0, at build) ──────────┐
+  10.6 │ stair L (x 11.65–11.1)                         stair R (16.55–17.1)       │
+  11.5 │    bogie U side members x 11.85–12.15 | 16.05–16.35  (z 11.5–15.1)        │
+  12.0 │ gallery L x 11.1–11.95 (+leaf to 12.45)   gallery R 16.25–17.1 (+leaf 15.75)│
+  ...  │    leg axis 14.1 lying; beams x 11.8–12.2 / 16.0–16.4                     │
+  18.1 │ gallery ends, lift towers (z 17.7–18.1)                                   │
+  18.3 │                                       [BOGIE BOX (16.7)] on the table     │
+  18.5 └───────────────────────────────────────────────────────────────────────────┘
+  19.6-20.6 ====HEADSTOCK cross-track x 14.1 ─────────► parked x 18.0
+  18.5-32.4  corridor rails at lane ± 2.10 (x 9.80 / 14.0 left lane; 12.0 / 16.20 right)
+  26.15-29.15 bay tower bases (flush): left x 5.9–8.9, right x 17.1–20.1; columns at their inboard edges
+```
+
+**At each notch:**
+
+| Notch | Table x | Note |
+| --- | --- | --- |
+| Left hip (11.9) | 8.9–14.9 | Clear of the Heavy Module Bay boundary at 8.67 (0.23) |
+| PARK (22) | 19.0–25.0, z ≤ 18.5 | Clears the crane column base (x 24.9–25.7, z 18.6–19.4) by 0.1 in z, the parked headstock (z ≥ 19.6) and the portal (z ≤ 7.6) |
+
+The old turnover box at (19.5, 19.8) is removed. The new one is at the foot end,
+facing the tailstock it drives and looking down the leg's length.
+
+**Corridor:** z bound 30.6 → **32.4**. The lying leg at the bay reaches z 32.2,
+clear of the gantry feet.
+
+### Controls, interlocks and ghosts
+
+| Control | Mechanism | Needs |
+| --- | --- | --- |
+| Transfer table lever | Table | On table, turnover lowered, heads parked, galleries STOW, clamps engaged, braced |
+| Bogie box `travel±` | Bogie | Hip notch, flat, heads parked, galleries STOW, clamps engaged, braced, `dock_ready` (+) |
+| Bogie box `next_leg` | Hand switch | At build, empty, heads parked, release 5 |
+| Bay tower `rise±` (on each tower; moved from the bogie box) | Tower carriage and slew | At bay, lower gantry open, hip secured, braced, clamps engaged |
+| Clamps switch | Active strongback | At the station: heads gripping, roll 0, lowered, that side's leaves STOW. At the dock: full hip retention |
+| Tailstock (drag) | Tailstock | In: carrying, at build, turnover lowered. Away: clamps engaged |
+| Headstock (drag) | Headstock | Grip: carrying, at build, roll 0, lowered, spar fitted. Park: clamps engaged |
+| Turnover box `lift±` | Lift | +: heads gripping, clamps released, braced including the ankle. −: roll 0 |
+| Turnover box `roll±` | Roll | Raised, heads gripping, galleries not HIGH, braced |
+| Gallery lever (per deck) | Gallery | HIGH only at roll 180, raised |
+
+**Lamps dropped as implied (M7):**
+
+- the gallery condition on `lift−` (roll 0 already forces not-HIGH);
+- "clamps released" on roll (implied by raised).
+
+**Glow:** tailstock, headstock and clamps switch. Box buttons, levers and gallery
+levers don't glow.
+
+**Ghosts:**
+
+- **Existing:** table moves, travel, rise.
+- **New:**
+  - lift and roll: the bare leg at its target;
+  - gallery: the deck outline at its target height;
+  - heads: cue on the head, green when seated.
+
+**Manual commands to add:** `headstock:grip/park`, `support:under` (the tailstock
+fork), `lift:up/down`, `roll:180/0`, `gallery_l/r:stow/low/high`, and the
+station `clamps:release` / `clamps:grab` pair around every lift and every
+outer-plate page.
+
+**Per roll cycle:** release, lift, roll, gallery (HIGH and back), roll, lower, GRAB.
+Two cycles per leg. The headstock grips about twice per leg.
+
+**Accepted design changed** (flag for the user): the playable leg rig v2, accepted
+2026-10-28, loses its 90/270 roll stops and its mast, and gains:
+
+- the headstock, galleries and bay towers;
+- a station release before every roll;
+- RISE moved to the towers.
+
+### Code changes
+
+| File | Change |
+| --- | --- |
+| `scripts/leg_cradle.gd` | Rewrite `geometry()`. **Remove:** spine, crossbars, yokes, fingers, bolster, low slides, mast, pivot bearing. **Add:** bogie side and rear members, wheels and cradles; `CradleBeam_<hand>`, `CradleTrunnion_<hand>`, `CradleStrut/Head/Nose_<station>` posed by release phase (pins, nose retract, fold); the stowed strongback of the other hand; `Tailstock*` (portal, spindle carriage, fork) and `Headstock*` (cross-track, cup) at fixed station positions; `Gallery_<side>` (deck, leaf, towers, stair) on the table's index; `BayTower_<lane>` with its carriage at the trunnion height |
+| `scripts/indexed_leg_rail.gd` | **Two frames:** `snapshot_pose()` returns `frame` (leg) and `holder_frame`. They are equal except at the station with release ≥ 3, where the holder stays at the lying pose and the leg follows lift and roll. Pivot (y_p, z_p) from `spec.holder.trunnion`. Roll about the leg axis only, stops [0, 180], no wrap. `_lift_max()` from `roll_axis_y` 3.6. **New saved fields:** `headstock`, `gallery_l`, `gallery_r`. **`SAVE_SHAPE` 3 → 4:** every existing save becomes invalid and is deleted (tell the user). `validate()`: release > 0 while carrying only at the station with the headstock gripping and the tailstock under; roll ∈ {0..180}; HIGH only at roll 180. `request("next_leg")` needs release 5; nothing moves. `motion_error()`: excludes contacts only during their own contact stroke; sweeps the leg alone during lift and roll. `objective_target()`: new ghosts. Hand = `active_assembly` |
+| `scripts/leg_rig_interlocks.gd` | `ACTIONS` and `BOXES` as above. New conditions: `heads_gripping`, `heads_parked`, `galleries_stow`, `galleries_not_high`. `braced` includes the ankle braces for lift and roll |
+| `scripts/leg_rig_panel.gd` | Turnover box at the foot end; tower RISE/LOWER boxes; headstock and tailstock drags; gallery levers on the decks |
+| `scripts/build_stages.gd` | The fresh-rig check (L90) and the `pull_support` calls (L249, L366) use the tailstock fork and its pallet |
+| Crane data (`right_foot` task) | Unchanged: the crane lands pallet #2 on the foot carrier. The carrier's last move presents the lugs to the fork; gate "fork empty". The pallet-removal trip is deleted |
+| Foot rig (`supported_fixture.gd` and B5 data) | The sole support carries pallet #1. Add the T06 RECOVER move into the portal. Foot rig envelope inside the portal per Revision 3 (\|x\| ≤ 0.80 at 1.0–5.0 m) |
+| `tools/author_workshop_blockout.py` | `LYING_Y` 2.35. `rail`: `roll_axis_y` 3.6, `bay_z` 27.65, `gauge` 4.20, `corridor` X 9.5–16.5 and Z to 32.4, `table_bounds` x lane ± 3.0 / Z 10.2–18.5. New `holder` keys (trunnion, beam, struts, noses, fold, bogie, cradles, tailstock, headstock, pallet, galleries, towers); old keys deleted. Turnover box moved to (11.6, 0, 6.6); bogie box onto the table at (lane + 2.6, 0, 18.3); tower bases offset outboard. Regenerate the foot dispatch, the carrier receiver and the shin, fork and spar receivers at the new `LYING_Y` (−0.35) |
+| `assets/robot-content.json` | The queued right leg's home follows `LYING_Y` |
+
+### Tests
+
+| Test | Proves |
+| --- | --- |
+| `equipment_clearance_test` (routine) | **Removes** the P1 and P3 deferrals. **Asserts:** holder-vs-world rows (floor, table, galleries, towers, bogie) for loaded, released and empty states; noses inside their windows; struts, heads and folded struts as structure at 0.5; the fold sweep; the outer-plate pull sweep vs released struts; the bare-leg roll at every 15° vs parked holder and galleries; tilt, dock and release at the towers; second-leg rows. Remaining deferrals go under the ratchet |
+| **`leg_rig_motion_test`** (new, routine) | `rail.motion_error` is empty for these chains: **empty return** (dock release 0 → 5, tower lower, tilt back, cradle landing, travel home, lever, next_leg, grab); **roll cycle** (heads grip, release, lift, roll 0 → 180 → 0, lower, grab, heads park); **travel and dock** |
+| `leg_rig_controls_test` | Roll stops; every interlock above; tower RISE; NEXT LEG switches the hand; gallery positions; ghosts; capture and apply for the new fields |
+| `save_roundtrip_test` | Shared schema with the new keys |
+| Diagnostics, on the user's request | `indexed_leg_rail_test`; `stage_sequence_test` starts at `right_leg_build`, `right_leg_dock` and `chest` (the audit's evidence that the rig chain works); `aim_point_audit_test` for reach |
+
+---
+
+## Part 2: the gantry grip at the rear outer corners (P2)
+
+### Bearing horns on PV-100 (M4 revised)
+
+The crossbeam carries the patches. The housings sit *on* its saddles in
+compression; gripping the housings would hang the torso on four bolts in tension.
+
+| Item | Was | Revision 2 (robot) |
+| --- | --- | --- |
+| PV-100 | 2.70 long (X ±1.35), Y −0.80..−0.50, Z 9.57..9.83 | **3.60 long (X ±1.80).** Horns X ±1.35..±1.80, **Y −0.47..−0.80**, same Z, front 0.02 outside the cap and 0.10 outside the bowl sphere (Revision 3). The rear end face shows in the window (X 1.62–1.80) |
+| Gantry patches (underside, Z 9.57) | (±0.65, −0.65), 0.24 × 0.26 | **X ±1.66..±1.80, Y −0.47..−0.80** (0.14 × 0.33 = 0.046 m², 74 % of before). World centres (11.27 / 14.73, 10.97, 26.64) |
+| Hold-down faces (horn top, Z 9.83) | Bridge top X ±0.65 | **X ±1.70..±1.80 at Y −0.62 and −0.80** |
+| Old patch areas | Gantry and rig | Heavy module rig pads only (unchanged) |
+
+**Pitch couple** (M4). Take the centre of gravity of hip, legs and later torso at
+Y_cg:
+
+| Y_cg | Aft hooks (Y −0.80, lever 0.33 from the patch's front edge at −0.47) | Front edge bearing |
+| --- | --- | --- |
+| 0 | **1.42 W** tension (0.71 W per aft hook; rated 1.0 W each) | 2.42 W |
+| −0.2 | 0.2 W | — |
+| −0.47 to −0.80 | None | — |
+
+The old patches (Y −0.52..−0.78) gave 2.1 W of tension at Y_cg 0; the Revision 2 forward horn (0.6 W) is withdrawn because it ran into the housing bowl wall in 3-D. The jaws stay a
+rated primary path: see below.
+
+**Crossbeam moment** (M4). Centre moment on the gantry ≈ (W_upper / 2) · 1.80 +
+W_leg · 0.70, against (W_upper / 2) · 1.10 standing on the legs in service. **The
+gantry is the crossbeam's design case.** The hip spec must say so. The horns are
+0.47 m stubs past the pocket edges at X 1.33.
+
+**Nothing else on the hip moves:**
+
+| Item | Relationship to the horn |
+| --- | --- |
+| Lifting eyes (X ≤ 1.31) | Clear |
+| Outer housing-bolt tool tube (X 1.25) | Horn starts at X 1.35 |
+| Socket bowl at the horn's height (X ≤ 1.48) | Clear |
+| Outer clevis root (Y 0, Z ≤ 9.2) | Horn front is at Y −0.47 |
+
+**Required check (Astra frame run):** the housing crown under the cap, at X 1.64–1.80,
+(widened, Revision 3) X 1.35–1.81, Y −0.45..−0.50, Z 9.41–9.83 must hold only horn material. The horn now stops at Y −0.47, outside the cap; the cap's rear-outer screw stays in the housing crown.
+
+### Arms, bearing heads, jaws and handles
+
+| Member | Robot bounds | World | Class |
+| --- | --- | --- | --- |
+| Bearing nose (pad top Z 9.57, Ø 0.06 locating dowel) | X ±1.66..±1.80, Y −0.47..−0.85, Z 9.41..9.57 | x 11.20–11.34 / 14.66–14.80, z 26.47–26.85 | contact |
+| Bearing head (arm within 0.5 of the skirts) | X ±1.66..±2.10, Y −0.85..−1.50, Z 9.25..9.57 | z 26.85–27.50 | contact (declared rule change, ratchet) |
+| Arm structure | X ±1.66..±2.10, Y −1.50..−4.80, Z 9.25..9.57 | x 10.90–11.34 / 14.66–15.10, y 10.65–10.97, z 27.50–30.80 | structure |
+| Jaws (4): **pin-locked hooks on tension posts** | Posts at (±1.94, −0.62) and (±2.06, −0.80), each a tension rod anchored through the arm. **Closed:** the hook lies over the horn top (Z 9.83–9.93, tip at X 1.70) and a captive pin locks hook to post; rated for the pitch tension plus overturning. **Open:** the pin is withdrawn, the hook lifts 0.10 and swings 90° rearward | — | contact (declared rule change, ratchet) |
+| Handles (4) | Levers under each arm at Y −1.55 / −1.75, X ±1.90, Z 9.00–9.25. One stroke per handle: pull the pin, swing the hook, drop the pin | z 27.55 / 27.75, y 10.40–10.65 | structure |
+
+**Operating the handles:** from the closed 8.4 m rear leaves at world
+(11.1 / 14.9, 8.4, 28.0). Reach about 0.7 m; the levers are 0.3 m above a 1.70 m
+player.
+
+**Side effect:** the arms leave the rear upper central opening (world X 11.4–14.6).
+
+### Clearances
+
+**Neutral:**
+
+| Member | Clearance to... |
+| --- | --- |
+| Nose | Rear side skirt 0.05 · outer plate 0.04 (any hinge angle) · socket rings box **0.01** (coarse; the real ring is 0.56) · cap 0.28 · thigh 0.86 · waist 0.83 · front guard 1.20 |
+| Bearing head | Skirt 0.04 · rings box 0.04 (was 0.00) · outer plate 0.35 · thigh 0.70 |
+| Arm structure | Rear side skirt 0.50 · hip body 0.50 · rings 0.69 · thigh 0.70 |
+| Jaw posts (fore / aft) | Outer plate 0.08 / 0.26 · cap 0.13 / 0.31 |
+| Fingers (closed) | Outer plate 0.06 · cap 0.11 · skirt 0.08 |
+| Handles (structure) | Hip body 0.50 · thigh 0.50 · skirt 0.50 |
+| Horn | Outer plate 0.04 · cap 0.02 |
+| Tilting leg | Thigh ↔ arm 0.70 · ball ↔ arm 0.74 |
+
+**Known-tight, so later ring, plate and cap model runs don't trip them silently
+(L3):**
+
+- nose ↔ rings box 0.01;
+- nose ↔ outer plate 0.04;
+- horn ↔ cap 0.02;
+- head ↔ skirt 0.04.
+
+**Articulation limits** (16° cone, coarse thigh). Worst case at −10° backward and
++12° splay:
+
+| Member ↔ thigh | Clearance |
+| --- | --- |
+| Arm | 0.32 |
+| Handles | 0.41 |
+| Nose | 0.58 |
+| Jaws | 0.68 |
+
+### Delivery and release (H6)
+
+1. The crane ride carries the hip rearward at datum **world 11.9**, 1.30 m above its
+   seat, all jaws open.
+   - Its lowest point, 11.19, passes 0.22 over the nose pads (10.97). The open hooks (top 11.43) point rearward at |X| ≥ 1.94, where no hip part arrives.
+   - The parts whose final Y is ahead of −0.47 never reach the noses or jaws.
+   - The clevises stop at Y 0.
+2. It descends vertically 1.30 m. Only the horn comes down over the noses. The
+   housing bowl passes 0.07 inboard of the nose.
+3. The patch dowel bores take the nose dowels, so the seat holds. The rider
+   releases.
+4. Close four jaws from the rear leaves (pin-locked).
+5. Detach the lifting adapters at 11.2 m.
+
+**Release:** reattach, open the jaws, lift vertically 1.30, then slide out. The rear
+skirts don't cover the handles, so "skirts off before hip undo" goes.
+
+**Required re-plan:** the slide at 11.9 runs the hip top to about world 14.1, through
+the open front wings. Check the 14.0 m level's fixed decks and the 11.2 m side
+fingers (must be retracted). If it's short, +1.10 still works: the hip's lowest point then clears the nose pads by 0.02. The test samples the slide every 10 % plus the descent.
+
+### Code and layout changes
+
+| File | Change |
+| --- | --- |
+| `tools/author_workshop_blockout.py` | `gantry_arm_*`, `gantry_bearing_*` (nose and head), `gantry_jaw_*` (posts, hooks, pins, handle levers) at the positions above. Pelvis crane route: approach at hip datum y 11.9, then a vertical descent |
+| `scripts/module_supports.gd` | `frames_at()`: jaw *i* = pin travel, lift 0.10, swing 90° rearward about its post, driven by `clamps[i]`. Count, rules and capture unchanged |
+| `equipment_clearance_test` | Gantry members split into structure (arm behind Y −1.50, handles) at 0.5 against hip body, waist and rings, and contact (nose, head, jaw posts and fingers) at ≥ 0 against armour. P2 deferral removed. Pelvis slide sampled every 10 % plus the descent, with the receiver's arms, noses and jaws included. `hip_body` box unchanged (horns stop at \|X\| 1.80) |
+| `gantry_layout_test`, `crane_gantry_test` | New positions; jaw open/close sweeps with the hip seated |
+
+---
+
+## Required edits to other documents (not made here)
+
+### Leg and foot
+
+**[design/legs/build-design.md](../legs/build-design.md):**
+
+- R1 resolved (option 1); R2 adopted (2.35 / 3.6).
+- Q6 (outer windows only); "Holder size", "Turnover" (bare leg on the ball and
+  pallet; release first), "Rig galleries" (three positions, stairs, levers).
+- Knee restraint: the braces hold the knee during every roll; ankle braces are part
+  of `braced` for roll.
+- Armour: the outer side plates' pages need heads gripping and the clamps released
+  (H4).
+- Dock: tilt and rise at the bay towers; `dock_ready` lists heads parked and
+  galleries STOW.
+- Workshop changes list: masts out; towers, pallet and corridor added.
+
+**[design/legs/build-steps.csv](../legs/build-steps.csv):**
+
+- S01: key plus outer shin nose.
+- S03: tailstock fork on the pallet lugs.
+- S09: boss plus outer fork nose.
+- T01–T04: add headstock grip, clamps release, lift, roll, gallery, and the
+  reverse with GRAB.
+- The outer-plate A rows (LG-210-L, LG-410-L) need the clamps released.
+- D01: heads parked.
+- NEXT LEG before GRAB.
+
+**[design/legs/foot-and-ankle/build-design.md](../legs/foot-and-ankle/build-design.md)
+and [its steps CSV](../legs/foot-and-ankle/build-steps.csv):**
+
+- S10: the sole support carries pallet #1, and the pads lock into it.
+- T04: seat height −0.35.
+- T05: unlock from the pallet's back and withdraw, leaving the pallet on the
+  tailstock.
+- New T06 RECOVER after leg D01.
+- Q7: the right foot rides pallet #2 on the foot carrier, which presents it to the tailstock fork; the pallet stays, no removal trip.
+- B5 must fit inside the tailstock portal (Revision 3 envelope).
+- Model requirement: two twist-lock bores in each sole pad's underside, and
+  pallet-compatible locating features.
+
+**Knee and thigh model briefs:**
+
+- Outer windows in LG-210-L/-R and LG-410-L/-R, framed like the existing dark
+  recess slots on the LG-01 plates.
+- Outer LG-320 rim check.
+- No inner windows.
+- The spar keeps the ball band Z 9.00–9.65 plain for the lined cup.
+
+### Hip and gantry
+
+**[design/torso/hip-components.csv](../torso/hip-components.csv):** PV-100 →
+"Rear crossbeam with gantry horns"; status date.
+
+**[design/torso/pelvis-and-waist.md](../torso/pelvis-and-waist.md), "Bridge,
+socket housings and gantry contacts":**
+
+- Crossbeam 3.60 with horns X ±1.35..±1.80, Y −0.47..−0.80.
+- Patches X ±1.66..±1.80, Y −0.47..−0.80, Z 9.57; world (11.27 / 14.73, 10.97,
+  26.64).
+- Jaw faces on the horn tops (Z 9.83; Y −0.62 / −0.80), pin-locked.
+- The pitch couple and the gantry as the crossbeam's design case.
+- New rule: "gantry contacts only at |X| 1.66–2.10, Y ≤ −0.47, Z 9.25–10.05;
+  inboard of |X| 1.66 only the heavy module rig's pads".
+- Post coordinates, stances, and the pelvis crane approach.
+
+**[design/torso/hip-build-design.md](../torso/hip-build-design.md):**
+
+- M5 row and "Clamp envelope" paragraph: the new rule.
+- Delete "Skirts over the jaw handles".
+- Spatial check 2: horn and jaw zone with PV-520/521, plus the slide and descent.
+- Spatial check 7: 11.2 m fingers retracted for the descent and their tips at
+  Y ≥ −0.45.
+- Add a check for the housing crown under the cap.
+
+**Astra brief 11a, hip frame** (the coordinator's queue,
+`scratchpad/astra-queue/11a-hip-frame.md` and its `astra-queue-src` copy; not in
+the repo):
+
+- Frame: crossbeam 3.60 with horns.
+- Clamp-envelope bullet: the new patches, jaw faces and rule.
+- Run checks: the horn zone (X 1.62–1.80, Y −0.47..−0.90, Z 9.41–10.05, including
+  the housing crown under the cap) and the arm path empty of non-horn material.
+- Evidence: a horn, nose and jaw diagram.
+
+**Astra brief 14, hip rear armour:**
+
+- PV-520: only the rig's pads under the crossbeam centre.
+- PV-521: drop "and the jaw handles".
+- Clamp-zone and service bullets updated.
+
+**[design/game/final-assembly-plan.md](final-assembly-plan.md):**
+
+- Gantry support section: arms, heads, jaws, handles, stances.
+- Hip delivery route: +1.30 approach and descent.
+- Leg routes: bay z 27.65, towers, holder top 7.70, empty return.
+
+### Workshop records
+
+**[design/game/equipment-clearance-2026-12-20.md](equipment-clearance-2026-12-20.md):**
+P1–P3 point here.
+
+**[design/game/robot-workshop-plan.md](robot-workshop-plan.md):** B5 (the foot rig
+carries the pallet; T06).
+
+---
+
+## Remaining risks
+
+- **Tight coarse margins:** nose ↔ rings box 0.01, nose ↔ outer plate 0.04, horn ↔
+  cap 0.02, head ↔ skirt 0.04. A model run that grows any of them fails the ratchet.
+- **Unchecked interfaces:**
+  - the housing crown under the cap against the horn's forward part;
+  - the tailstock fork against B5's sole support (not modelled);
+  - the left tower against any hip-apron posts.
+- **Pelvis approach at +1.30** against the 14.0 m level and the 11.2 m fingers is not
+  yet checked.
+- **Structural ratings** (jaw pins, tension posts, tower, slew drive, crossbeam) are
+  load paths and envelopes only. Engineering is open, as the plan already says.
+- **Player load:** the per-roll cycle grows by two clamp taps and the
+  three-position galleries. Playtest pacing.
+- **Saves:** `SAVE_SHAPE` 3 → 4 discards every save (no-migration rule). The user
+  should be told before it ships.
+
+## Look changes for the user (to show as renders later)
+
+1. **Horn ends visible in gunmetal**, 0.18 m wide (X 1.62–1.80), in the rear window
+   between the PV-521 ochre corner and PV-510. The gantry nose sits under them while
+   on the gantry. PV-100 now ends at X ±1.80, inside the 3.60 m armour width; the
+   forward horn is hidden behind the outer plate.
+2. **Outer pad windows, open, no flap,** framed like the existing dark recess slots:
+   - LG-210-L/-R: a lower-edge notch at Z 5.98–6.22;
+   - LG-410-L/-R: mid-calf at Z 2.69–2.91;
+   - possibly an outer notch on LG-320.
+3. **Inner plates LG-215, LG-415 and LG-325 stay uncut.** This removes a planned
+   change.
+4. No change to the skirts, the sole, or the ball (its plain band is internal).
