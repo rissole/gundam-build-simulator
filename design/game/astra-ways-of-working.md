@@ -127,3 +127,5 @@ After each run, add one line to the queue index from `codex_run_stats.py`:
 steps, mean and max context, cached, uncached and output tokens, the 5 h and
 weekly deltas, polls, rounds, and the review score. Revisit the budgets above
 when a run misses them by more than half.
+
+Shared scripts (2026-12-20): `models/tools/blender_export.py` (finish-contract check, export, audit; writes only on PASS), `models/tools/glb_audit.py` (GLB extras/materials/merge-group/part-table audit), `models/tools/fit_check.py` (closed solids, seated contacts, straight removal paths, clearances). Usage in `models/tools/README.md`. Briefs tell Astra to run them, never to read or rewrite them.

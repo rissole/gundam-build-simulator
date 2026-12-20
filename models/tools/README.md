@@ -1,0 +1,50 @@
+# Model tools
+
+Shared scripts for modelling runs. Run them by name; don't copy or re-read them.
+Each prints a short report and exits 1 on failure. Use `--help` for every option.
+
+| Script | Runs in | Use |
+| --- | --- | --- |
+| `blender_export.py` | Blender | Export one collection as a robot-look GLB, checking the finish contract first |
+| `glb_audit.py` | Plain `python3` | Audit any exported GLB (export runs it too) |
+| `fit_check.py` | Blender | Solids, seated contacts, straight removal paths and clearance in a saved scene |
+| `codex_run_stats.py` | Plain `python3` | Astra quota and per-run token stats |
+
+```sh
+B=/opt/homebrew/bin/blender
+$B --background SCENE.blend --python models/tools/blender_export.py -- \
+   --collection knee --out models/RUN/output/NAME.glb --csv models/RUN/output/NAME/triangles.csv \
+   [--parts design/legs/leg-components-detailed.csv --where subassembly=knee-joint,knee-armor]
+python3 models/tools/glb_audit.py OUT.glb [--parts CSV --where 'col=a,b&col2~text' --per N] [--nodes]
+$B --background SCENE.blend --python models/tools/fit_check.py -- \
+   --parts knee --context thigh_armour context --sequence LG-300 LG-330 ... \
+   [--order bench_step] [--kit] [--release-mm 59] [--allow-contact LG-155 LG-100-L] \
+   [--clearance thigh_armour "LG-340..." 10] [--json fit.json]
+```
+
+**Export** never saves the `.blend`, refuses objects that break the contract
+(mesh, det 1 transform, `instance_id` = name, UV0 `Detail`, active colour
+`COLOR_0`, required extras typed, `K.*` materials), writes beside `--out` and
+moves the file into place only on PASS. `--split PART_ID --piece-motion rod=GROUP`
+exports a part's vertex groups as child pieces under the instance node.
+
+**Audit** checks one root node per instance, unique names, required extras and
+types (`instance_id part_id part_name finish merge_group` str, `armor provisional`
+bool; `motion_group render_frame owner` str when present; `--require KEY` adds),
+kit materials, triangles with `COLOR_0` and `TEXCOORD_0`, no `merge_group`
+across `motion_group`/`render_frame`, and optional counts, names and finishes
+against a part CSV. Shared meshes per part id are a warning.
+
+**Fit** reads per-object extras: `withdrawal` (unit vector, world), `owner`,
+`category`/`seat` (fasteners), `captive` and `release_mm`. Fasteners come out
+before their owner; captive ones retract `release_mm` then leave with it. Without
+`--sequence`/`--order` each part is tested with everything else in place.
+Straight paths only: doglegs, rotations, hinges and multi-piece parts still need
+a short run-specific check.
+
+Verified 2026-12-20 on `models/leg-3d02`: export of `knee` and `thigh_armour`
+reproduces the committed GLBs and triangle CSVs byte for byte (hip `pv200` with
+`--split PV-207 PV-P60220 --piece-motion rod=pv200_rod` too); fit reproduces
+`detail/fit.json` clearances (18.16 / 101.16 mm) and 97 seated contacts, and the
+knee's remaining failures are exactly `knee_fit.py`'s special cases (S14 spar,
+LG-310 dogleg, LG-155 unload).
