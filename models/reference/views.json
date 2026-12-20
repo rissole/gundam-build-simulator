@@ -10,6 +10,10 @@
     "knee": [
       4.6,
       5.9
+    ],
+    "hip": [
+      7.85,
+      11.25
     ]
   },
   "views": {
@@ -1032,6 +1036,1304 @@
           15.5,
           "Arms, backpack and pauldrons can obscure torso limits."
         ]
+      ]
+    },
+    "hip_front": {
+      "sheet": "design/torso/images/pv01-assembled.jpg",
+      "crop_px": [
+        878,
+        82,
+        1366,
+        442
+      ],
+      "right_up_look": [
+        "-X",
+        "+Z",
+        "-Y"
+      ],
+      "centre_x_px": 1121.67,
+      "zero_row_px": 1109.257,
+      "ground_px": null,
+      "px_per_m": [
+        98.2,
+        90.194
+      ],
+      "rows_px_m": {
+        "band_top": [
+          91,
+          11.25
+        ],
+        "band_gap": [
+          139.5,
+          10.725
+        ],
+        "guard_top": [
+          179.5,
+          10.35
+        ],
+        "outer_plate_bottom": [
+          306,
+          9.0
+        ],
+        "guard_bottom": [
+          395,
+          7.85
+        ],
+        "cap_top": [
+          143.5,
+          10.4
+        ],
+        "central_plate_top": [
+          192.5,
+          10.35
+        ],
+        "top_panel_bottom": [
+          222,
+          9.85
+        ],
+        "central_plate_bottom": [
+          287,
+          9.45
+        ],
+        "crotch_bottom": [
+          341.5,
+          8.95
+        ]
+      },
+      "spans_px_m": {
+        "fixed_armour_leader": [
+          963,
+          1279,
+          3.6
+        ],
+        "outer_plates": [
+          906,
+          1338,
+          4.4
+        ],
+        "thighs": [
+          886,
+          1358,
+          4.5
+        ],
+        "waist_band": [
+          990,
+          1252,
+          2.2
+        ],
+        "guards_outer": [
+          964,
+          1282,
+          3.4
+        ],
+        "guards_inner": [
+          1083.5,
+          1164,
+          0.74
+        ],
+        "central_plate": [
+          1093,
+          1154,
+          0.64
+        ],
+        "thigh_gap": [
+          1111,
+          1134,
+          0.2
+        ]
+      },
+      "points_px_m": {},
+      "error": {
+        "horizontal": {
+          "rms_mm": 248,
+          "max_mm": 468
+        },
+        "vertical": {
+          "rms_mm": 212,
+          "max_mm": 438
+        }
+      },
+      "notes": "PV-01 front. Fit band top, gap, guard top and hem, outer plate hem; leader, outer plate and thigh spans. The 3600 leader marks cap and guard outer edges.",
+      "zones": [
+        [
+          "caution",
+          7.2,
+          9.4,
+          "Thighs and guards overlap. Score with both thighs as drawn."
+        ],
+        [
+          "caution",
+          9.8,
+          10.5,
+          "Socket caps blend into lower band."
+        ],
+        [
+          "caution",
+          10.35,
+          11.35,
+          "View scales vary. Band gap shadow exaggerated."
+        ],
+        [
+          "caution",
+          10.35,
+          11.35,
+          "Waist band drawn about 2.7 m wide. Spec 2.20 governs."
+        ]
+      ],
+      "fitted": {
+        "vertical": [
+          "band_top",
+          "band_gap",
+          "guard_top",
+          "outer_plate_bottom",
+          "guard_bottom"
+        ],
+        "horizontal": [
+          "fixed_armour_leader",
+          "outer_plates",
+          "thighs"
+        ]
+      },
+      "sheet_vs_spec_m": {
+        "rows_z_m": {
+          "band_top": [
+            11.29,
+            11.25
+          ],
+          "band_gap": [
+            10.752,
+            10.725
+          ],
+          "guard_top": [
+            10.308,
+            10.35
+          ],
+          "outer_plate_bottom": [
+            8.906,
+            9.0
+          ],
+          "guard_bottom": [
+            7.919,
+            7.85
+          ],
+          "cap_top": [
+            10.708,
+            10.4
+          ],
+          "central_plate_top": [
+            10.164,
+            10.35
+          ],
+          "top_panel_bottom": [
+            9.837,
+            9.85
+          ],
+          "central_plate_bottom": [
+            9.117,
+            9.45
+          ],
+          "crotch_bottom": [
+            8.512,
+            8.95
+          ]
+        },
+        "spans_m": {
+          "fixed_armour_leader": [
+            3.218,
+            3.6
+          ],
+          "outer_plates": [
+            4.399,
+            4.4
+          ],
+          "thighs": [
+            4.807,
+            4.5
+          ],
+          "waist_band": [
+            2.668,
+            2.2
+          ],
+          "guards_outer": [
+            3.238,
+            3.4
+          ],
+          "guards_inner": [
+            0.82,
+            0.74
+          ],
+          "central_plate": [
+            0.621,
+            0.64
+          ],
+          "thigh_gap": [
+            0.234,
+            0.2
+          ]
+        },
+        "points_xz_m": {}
+      },
+      "anisotropy_h_over_v": 1.089,
+      "local_fit_px_per_m": [
+        98.2,
+        90.194
+      ]
+    },
+    "hip_side": {
+      "sheet": "design/torso/images/pv01-assembled.jpg",
+      "crop_px": [
+        806,
+        535,
+        1056,
+        914
+      ],
+      "right_up_look": [
+        "+Y",
+        "+Z",
+        "-X"
+      ],
+      "centre_x_px": 922.97,
+      "zero_row_px": 1550.92,
+      "ground_px": null,
+      "px_per_m": [
+        89.857,
+        89.643
+      ],
+      "rows_px_m": {
+        "band_top": [
+          544.5,
+          11.25
+        ],
+        "band_gap": [
+          596,
+          10.725
+        ],
+        "outer_plate_top": [
+          611.5,
+          10.35
+        ],
+        "guard_top": [
+          621.5,
+          10.35
+        ],
+        "outer_plate_bottom": [
+          750.5,
+          9.0
+        ],
+        "guard_bottom": [
+          845.5,
+          7.85
+        ],
+        "chest_seat_dot": [
+          547,
+          11.3
+        ],
+        "waist_dot": [
+          611,
+          10.5
+        ],
+        "hip_dot": [
+          698,
+          9.2
+        ]
+      },
+      "spans_px_m": {
+        "band_depth": [
+          847,
+          984,
+          1.6
+        ],
+        "outer_plate_depth": [
+          879.5,
+          963.5,
+          1.0
+        ],
+        "armour_depth": [
+          830,
+          1041,
+          2.08
+        ],
+        "thigh_depth": [
+          848,
+          1011,
+          2.0
+        ]
+      },
+      "points_px_m": {
+        "hip_dot": [
+          913,
+          698,
+          0,
+          9.2
+        ],
+        "joint_disc": [
+          855,
+          688,
+          0,
+          9.2
+        ]
+      },
+      "error": {
+        "horizontal": {
+          "rms_mm": 342,
+          "max_mm": 756
+        },
+        "vertical": {
+          "rms_mm": 179,
+          "max_mm": 426
+        }
+      },
+      "notes": "PV-01 side, toe right. Fit band, outer plate and guard rows; band, plate, armour (rear Y-1.00 to guard hem Y+1.08) and thigh depths. Printed dots are checks.",
+      "zones": [
+        [
+          "caution",
+          7.2,
+          9.4,
+          "Thighs and guards overlap. Score with both thighs as drawn."
+        ],
+        [
+          "caution",
+          9.8,
+          10.5,
+          "Socket caps blend into lower band."
+        ],
+        [
+          "caution",
+          10.35,
+          11.35,
+          "View scales vary. Band gap shadow exaggerated."
+        ],
+        [
+          "caution",
+          8.9,
+          10.5,
+          "HIP 9200 dot on outer cover. Drawn joint disc lies aft. No rear skirt."
+        ]
+      ],
+      "fitted": {
+        "vertical": [
+          "band_top",
+          "band_gap",
+          "outer_plate_top",
+          "guard_top",
+          "outer_plate_bottom",
+          "guard_bottom"
+        ],
+        "horizontal": [
+          "band_depth",
+          "outer_plate_depth",
+          "armour_depth",
+          "thigh_depth"
+        ]
+      },
+      "sheet_vs_spec_m": {
+        "rows_z_m": {
+          "band_top": [
+            11.227,
+            11.25
+          ],
+          "band_gap": [
+            10.652,
+            10.725
+          ],
+          "outer_plate_top": [
+            10.48,
+            10.35
+          ],
+          "guard_top": [
+            10.368,
+            10.35
+          ],
+          "outer_plate_bottom": [
+            8.929,
+            9.0
+          ],
+          "guard_bottom": [
+            7.869,
+            7.85
+          ],
+          "chest_seat_dot": [
+            11.199,
+            11.3
+          ],
+          "waist_dot": [
+            10.485,
+            10.5
+          ],
+          "hip_dot": [
+            9.515,
+            9.2
+          ]
+        },
+        "spans_m": {
+          "band_depth": [
+            1.525,
+            1.6
+          ],
+          "outer_plate_depth": [
+            0.935,
+            1.0
+          ],
+          "armour_depth": [
+            2.348,
+            2.08
+          ],
+          "thigh_depth": [
+            1.814,
+            2.0
+          ]
+        },
+        "points_xz_m": {
+          "hip_dot": [
+            [
+              -0.111,
+              9.515
+            ],
+            [
+              0,
+              9.2
+            ]
+          ],
+          "joint_disc": [
+            [
+              -0.756,
+              9.626
+            ],
+            [
+              0,
+              9.2
+            ]
+          ]
+        }
+      },
+      "anisotropy_h_over_v": 1.002,
+      "local_fit_px_per_m": [
+        89.857,
+        89.643
+      ]
+    },
+    "hip_back": {
+      "sheet": "design/torso/images/pv01-assembled.jpg",
+      "crop_px": [
+        1076,
+        575,
+        1470,
+        914
+      ],
+      "right_up_look": [
+        "+X",
+        "+Z",
+        "+Y"
+      ],
+      "centre_x_px": 1271.81,
+      "zero_row_px": 1392.594,
+      "ground_px": null,
+      "px_per_m": [
+        83.196,
+        71.91
+      ],
+      "rows_px_m": {
+        "band_top": [
+          584.5,
+          11.25
+        ],
+        "band_gap": [
+          621,
+          10.725
+        ],
+        "skirt_top": [
+          640,
+          10.45
+        ],
+        "skirt_bottom": [
+          744,
+          8.95
+        ],
+        "outer_plate_bottom": [
+          751,
+          9.0
+        ]
+      },
+      "spans_px_m": {
+        "waist_band": [
+          1169,
+          1373,
+          2.2
+        ],
+        "rear_skirt": [
+          1128.5,
+          1414,
+          3.24
+        ],
+        "outer_plates": [
+          1105,
+          1439,
+          4.4
+        ],
+        "thighs": [
+          1081,
+          1465,
+          4.5
+        ],
+        "centre_skirt": [
+          1198.5,
+          1340.5,
+          1.2
+        ],
+        "side_skirt_l": [
+          1128.5,
+          1198.5,
+          1.02
+        ],
+        "side_skirt_r": [
+          1340.5,
+          1414,
+          1.02
+        ],
+        "thigh_gap": [
+          1263,
+          1281,
+          0.2
+        ]
+      },
+      "points_px_m": {},
+      "error": {
+        "horizontal": {
+          "rms_mm": 267,
+          "max_mm": 507
+        },
+        "vertical": {
+          "rms_mm": 48,
+          "max_mm": 78
+        }
+      },
+      "notes": "PV-01 back. Fit band, skirt and outer plate rows; band, skirt, outer plate and thigh spans.",
+      "zones": [
+        [
+          "caution",
+          7.2,
+          9.4,
+          "Thighs and guards overlap. Score with both thighs as drawn."
+        ],
+        [
+          "caution",
+          9.8,
+          10.5,
+          "Socket caps blend into lower band."
+        ],
+        [
+          "caution",
+          10.35,
+          11.35,
+          "View scales vary. Band gap shadow exaggerated."
+        ],
+        [
+          "caution",
+          8.9,
+          10.5,
+          "Rear centre panel too broad. Use 1.20 centre, 1.02 per side."
+        ]
+      ],
+      "fitted": {
+        "vertical": [
+          "band_top",
+          "band_gap",
+          "skirt_top",
+          "skirt_bottom",
+          "outer_plate_bottom"
+        ],
+        "horizontal": [
+          "waist_band",
+          "rear_skirt",
+          "outer_plates",
+          "thighs"
+        ]
+      },
+      "sheet_vs_spec_m": {
+        "rows_z_m": {
+          "band_top": [
+            11.238,
+            11.25
+          ],
+          "band_gap": [
+            10.73,
+            10.725
+          ],
+          "skirt_top": [
+            10.466,
+            10.45
+          ],
+          "skirt_bottom": [
+            9.02,
+            8.95
+          ],
+          "outer_plate_bottom": [
+            8.922,
+            9.0
+          ]
+        },
+        "spans_m": {
+          "waist_band": [
+            2.452,
+            2.2
+          ],
+          "rear_skirt": [
+            3.432,
+            3.24
+          ],
+          "outer_plates": [
+            4.015,
+            4.4
+          ],
+          "thighs": [
+            4.616,
+            4.5
+          ],
+          "centre_skirt": [
+            1.707,
+            1.2
+          ],
+          "side_skirt_l": [
+            0.841,
+            1.02
+          ],
+          "side_skirt_r": [
+            0.883,
+            1.02
+          ],
+          "thigh_gap": [
+            0.216,
+            0.2
+          ]
+        },
+        "points_xz_m": {}
+      },
+      "anisotropy_h_over_v": 1.157,
+      "local_fit_px_per_m": [
+        83.196,
+        71.91
+      ]
+    },
+    "hipturn_front": {
+      "sheet": "design/visual-design/turnaround/turnaround-v3.jpg",
+      "crop_px": [
+        161,
+        330,
+        442,
+        615
+      ],
+      "right_up_look": [
+        "-X",
+        "+Z",
+        "-Y"
+      ],
+      "centre_x_px": 300.12,
+      "zero_row_px": 968.66,
+      "ground_px": null,
+      "px_per_m": [
+        60.57758295302474,
+        53.22222222222222
+      ],
+      "rows_px_m": {
+        "cap_top": [
+          406.5,
+          10.4
+        ],
+        "guard_top": [
+          418.5,
+          10.35
+        ],
+        "outer_plate_bottom": [
+          501.5,
+          9.0
+        ],
+        "guard_bottom": [
+          547,
+          7.85
+        ],
+        "waist_est": [
+          396,
+          10.5
+        ],
+        "central_plate_top": [
+          429,
+          10.35
+        ],
+        "top_panel_bottom": [
+          448,
+          9.85
+        ],
+        "central_plate_bottom": [
+          476.5,
+          9.45
+        ],
+        "crotch_bottom": [
+          505,
+          8.95
+        ]
+      },
+      "spans_px_m": {
+        "fixed_armour_caps": [
+          189,
+          412,
+          3.6
+        ],
+        "outer_plates": [
+          167,
+          433,
+          4.4
+        ],
+        "thighs": [
+          162,
+          436,
+          4.5
+        ],
+        "waist": [
+          228,
+          374,
+          2.2
+        ],
+        "guards_outer": [
+          197.5,
+          403.5,
+          3.4
+        ],
+        "central_plate": [
+          281,
+          318,
+          0.64
+        ],
+        "thigh_gap": [
+          294,
+          305,
+          0.2
+        ]
+      },
+      "points_px_m": {
+        "hip_r": [
+          232,
+          460,
+          -1.1,
+          9.2
+        ],
+        "hip_l": [
+          368,
+          460,
+          1.1,
+          9.2
+        ]
+      },
+      "error": {
+        "horizontal": {
+          "rms_mm": 77,
+          "max_mm": 210
+        },
+        "vertical": {
+          "rms_mm": 224,
+          "max_mm": 357
+        }
+      },
+      "notes": "Turnaround front hip. Fit cap, guard and outer plate rows; caps, outer plate, thigh and waist spans. Robot hip centres are checks.",
+      "zones": [
+        [
+          "caution",
+          7.2,
+          9.4,
+          "Thighs and guards overlap. Score with both thighs as drawn."
+        ],
+        [
+          "caution",
+          10.35,
+          11.7,
+          "Waist bands not drawn separately. Abdomen and backpack above."
+        ],
+        [
+          "caution",
+          8.9,
+          10.5,
+          "Caps and hip centres estimated under guards."
+        ]
+      ],
+      "fitted": {
+        "vertical": [
+          "cap_top",
+          "guard_top",
+          "outer_plate_bottom",
+          "guard_bottom"
+        ],
+        "horizontal": [
+          "fixed_armour_caps",
+          "outer_plates",
+          "thighs",
+          "waist"
+        ]
+      },
+      "sheet_vs_spec_m": {
+        "rows_z_m": {
+          "cap_top": [
+            10.563,
+            10.4
+          ],
+          "guard_top": [
+            10.337,
+            10.35
+          ],
+          "outer_plate_bottom": [
+            8.778,
+            9.0
+          ],
+          "guard_bottom": [
+            7.923,
+            7.85
+          ],
+          "waist_est": [
+            10.76,
+            10.5
+          ],
+          "central_plate_top": [
+            10.14,
+            10.35
+          ],
+          "top_panel_bottom": [
+            9.783,
+            9.85
+          ],
+          "central_plate_bottom": [
+            9.247,
+            9.45
+          ],
+          "crotch_bottom": [
+            8.712,
+            8.95
+          ]
+        },
+        "spans_m": {
+          "fixed_armour_caps": [
+            3.681,
+            3.6
+          ],
+          "outer_plates": [
+            4.391,
+            4.4
+          ],
+          "thighs": [
+            4.523,
+            4.5
+          ],
+          "waist": [
+            2.41,
+            2.2
+          ],
+          "guards_outer": [
+            3.401,
+            3.4
+          ],
+          "central_plate": [
+            0.611,
+            0.64
+          ],
+          "thigh_gap": [
+            0.182,
+            0.2
+          ]
+        },
+        "points_xz_m": {
+          "hip_r": [
+            [
+              -1.125,
+              9.557
+            ],
+            [
+              -1.1,
+              9.2
+            ]
+          ],
+          "hip_l": [
+            [
+              1.121,
+              9.557
+            ],
+            [
+              1.1,
+              9.2
+            ]
+          ]
+        }
+      },
+      "anisotropy_h_over_v": 1.138,
+      "local_fit_px_per_m": [
+        61.442,
+        54.731
+      ]
+    },
+    "hipturn_side": {
+      "sheet": "design/visual-design/turnaround/turnaround-v3.jpg",
+      "crop_px": [
+        626,
+        330,
+        846,
+        615
+      ],
+      "right_up_look": [
+        "+Y",
+        "+Z",
+        "-X"
+      ],
+      "centre_x_px": 746.76,
+      "zero_row_px": 981.3,
+      "ground_px": null,
+      "px_per_m": [
+        68.60719856519427,
+        53.55555555555556
+      ],
+      "rows_px_m": {
+        "skirt_top": [
+          425.5,
+          10.45
+        ],
+        "guard_top": [
+          428.5,
+          10.35
+        ],
+        "skirt_bottom": [
+          508.5,
+          8.95
+        ],
+        "guard_bottom": [
+          549,
+          7.85
+        ],
+        "hip_dot": [
+          459,
+          9.2
+        ]
+      },
+      "spans_px_m": {
+        "armour_depth": [
+          665,
+          834,
+          2.08
+        ],
+        "thigh_depth": [
+          672,
+          811,
+          2.0
+        ]
+      },
+      "points_px_m": {
+        "hip_dot": [
+          746,
+          459,
+          0,
+          9.2
+        ]
+      },
+      "error": {
+        "horizontal": {
+          "rms_mm": 222,
+          "max_mm": 383
+        },
+        "vertical": {
+          "rms_mm": 274,
+          "max_mm": 552
+        }
+      },
+      "notes": "Turnaround side hip, toe right. Fit skirt and guard rows; armour (rear skirt to guard hem) and thigh depths. Robot hip dot is a check.",
+      "zones": [
+        [
+          "caution",
+          7.2,
+          9.4,
+          "Thighs and guards overlap. Score with both thighs as drawn."
+        ],
+        [
+          "caution",
+          10.35,
+          11.7,
+          "Waist bands not drawn separately. Abdomen and backpack above."
+        ],
+        [
+          "caution",
+          8.9,
+          11.3,
+          "Forearm and fist cover outer plate. Outline still hip and thigh."
+        ]
+      ],
+      "fitted": {
+        "vertical": [
+          "skirt_top",
+          "guard_top",
+          "skirt_bottom",
+          "guard_bottom"
+        ],
+        "horizontal": [
+          "armour_depth",
+          "thigh_depth"
+        ]
+      },
+      "sheet_vs_spec_m": {
+        "rows_z_m": {
+          "skirt_top": [
+            10.378,
+            10.45
+          ],
+          "guard_top": [
+            10.322,
+            10.35
+          ],
+          "skirt_bottom": [
+            8.828,
+            8.95
+          ],
+          "guard_bottom": [
+            8.072,
+            7.85
+          ],
+          "hip_dot": [
+            9.752,
+            9.2
+          ]
+        },
+        "spans_m": {
+          "armour_depth": [
+            2.463,
+            2.08
+          ],
+          "thigh_depth": [
+            2.026,
+            2.0
+          ]
+        },
+        "points_xz_m": {
+          "hip_dot": [
+            [
+              -0.011,
+              9.752
+            ],
+            [
+              0,
+              9.2
+            ]
+          ]
+        }
+      },
+      "anisotropy_h_over_v": 1.281,
+      "local_fit_px_per_m": [
+        75.605,
+        49.008
+      ]
+    },
+    "hipturn_back": {
+      "sheet": "design/visual-design/turnaround/turnaround-v3.jpg",
+      "crop_px": [
+        1057,
+        330,
+        1341,
+        615
+      ],
+      "right_up_look": [
+        "+X",
+        "+Z",
+        "+Y"
+      ],
+      "centre_x_px": 1198.4,
+      "zero_row_px": 975.26,
+      "ground_px": null,
+      "px_per_m": [
+        60.08818584222627,
+        53.22222222222222
+      ],
+      "rows_px_m": {
+        "cap_top": [
+          408.5,
+          10.4
+        ],
+        "skirt_top": [
+          417.5,
+          10.45
+        ],
+        "outer_plate_bottom": [
+          501.5,
+          9.0
+        ],
+        "skirt_bottom": [
+          508.5,
+          8.95
+        ]
+      },
+      "spans_px_m": {
+        "waist": [
+          1124,
+          1273,
+          2.2
+        ],
+        "fixed_armour_caps": [
+          1089,
+          1308,
+          3.6
+        ],
+        "rear_skirt": [
+          1099,
+          1299,
+          3.24
+        ],
+        "outer_plates": [
+          1067,
+          1329,
+          4.4
+        ],
+        "thighs": [
+          1062,
+          1334,
+          4.5
+        ],
+        "centre_skirt": [
+          1152,
+          1245,
+          1.2
+        ],
+        "thigh_gap": [
+          1191,
+          1205,
+          0.2
+        ]
+      },
+      "points_px_m": {
+        "hip_l": [
+          1130,
+          460,
+          -1.1,
+          9.2
+        ],
+        "hip_r": [
+          1266,
+          460,
+          1.1,
+          9.2
+        ]
+      },
+      "error": {
+        "horizontal": {
+          "rms_mm": 154,
+          "max_mm": 348
+        },
+        "vertical": {
+          "rms_mm": 308,
+          "max_mm": 481
+        }
+      },
+      "notes": "Turnaround back hip. Fit cap, skirt and outer plate rows; waist, caps, skirt, outer plate and thigh spans. Robot hip centres are checks.",
+      "zones": [
+        [
+          "caution",
+          7.2,
+          9.4,
+          "Thighs and guards overlap. Score with both thighs as drawn."
+        ],
+        [
+          "caution",
+          10.35,
+          11.7,
+          "Waist bands not drawn separately. Abdomen and backpack above."
+        ],
+        [
+          "caution",
+          8.9,
+          10.5,
+          "Skirt centre drawn broad and pointed. Flat 8.95 hem governs."
+        ]
+      ],
+      "fitted": {
+        "vertical": [
+          "cap_top",
+          "skirt_top",
+          "outer_plate_bottom",
+          "skirt_bottom"
+        ],
+        "horizontal": [
+          "waist",
+          "fixed_armour_caps",
+          "rear_skirt",
+          "outer_plates",
+          "thighs"
+        ]
+      },
+      "sheet_vs_spec_m": {
+        "rows_z_m": {
+          "cap_top": [
+            10.649,
+            10.4
+          ],
+          "skirt_top": [
+            10.48,
+            10.45
+          ],
+          "outer_plate_bottom": [
+            8.902,
+            9.0
+          ],
+          "skirt_bottom": [
+            8.77,
+            8.95
+          ]
+        },
+        "spans_m": {
+          "waist": [
+            2.48,
+            2.2
+          ],
+          "fixed_armour_caps": [
+            3.645,
+            3.6
+          ],
+          "rear_skirt": [
+            3.328,
+            3.24
+          ],
+          "outer_plates": [
+            4.36,
+            4.4
+          ],
+          "thighs": [
+            4.527,
+            4.5
+          ],
+          "centre_skirt": [
+            1.548,
+            1.2
+          ],
+          "thigh_gap": [
+            0.233,
+            0.2
+          ]
+        },
+        "points_xz_m": {
+          "hip_l": [
+            [
+              -1.138,
+              9.681
+            ],
+            [
+              -1.1,
+              9.2
+            ]
+          ],
+          "hip_r": [
+            [
+              1.125,
+              9.681
+            ],
+            [
+              1.1,
+              9.2
+            ]
+          ]
+        }
+      },
+      "anisotropy_h_over_v": 1.129,
+      "local_fit_px_per_m": [
+        60.98,
+        63.349
       ]
     }
   }

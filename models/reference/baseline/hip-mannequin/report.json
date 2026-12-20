@@ -1,0 +1,1353 @@
+{
+  "source": "mannequin.blend",
+  "mesh_count": 62,
+  "collection": [
+    "mannequin"
+  ],
+  "glob": "*",
+  "exclude": [
+    "person_*",
+    "scale_*",
+    "forearm_*",
+    "upper_arm_*",
+    "elbow_*",
+    "wrist_*",
+    "back_of_hand_*",
+    "curled_fingers_*",
+    "thumb_*",
+    "shoulder_ball_*",
+    "pauldron_*"
+  ],
+  "z_m": [
+    7.85,
+    11.25
+  ],
+  "views": {
+    "hip_front": {
+      "padding_px": 675,
+      "calibration_error": {
+        "horizontal": {
+          "rms_mm": 248,
+          "max_mm": 468
+        },
+        "vertical": {
+          "rms_mm": 212,
+          "max_mm": 438
+        }
+      },
+      "zones": [
+        [
+          "caution",
+          7.2,
+          9.4,
+          "Thighs and guards overlap. Score with both thighs as drawn."
+        ],
+        [
+          "caution",
+          9.8,
+          10.5,
+          "Socket caps blend into lower band."
+        ],
+        [
+          "caution",
+          10.35,
+          11.35,
+          "View scales vary. Band gap shadow exaggerated."
+        ],
+        [
+          "caution",
+          10.35,
+          11.35,
+          "Waist band drawn about 2.7 m wide. Spec 2.20 governs."
+        ]
+      ],
+      "roi": {
+        "iou": 0.796136,
+        "intersection_px": 92519,
+        "union_px": 116210,
+        "sheet_to_model_mm": {
+          "mean": 205.1,
+          "p95": 437.88,
+          "max": 487.84
+        },
+        "model_to_sheet_mm": {
+          "mean": 232.05,
+          "p95": 501.52,
+          "max": 624.37
+        }
+      },
+      "band_axis": "Z",
+      "span_axis": "X",
+      "bands": [
+        {
+          "interval_m": [
+            7.85,
+            8.0
+          ],
+          "model_mm": 3991.9,
+          "sheet_mm": 4786.2,
+          "component_envelopes_mm": {
+            "thigh": 2150,
+            "thighs_pair": 4500,
+            "hip_armour": 3600
+          }
+        },
+        {
+          "interval_m": [
+            8.0,
+            8.25
+          ],
+          "model_mm": 3981.7,
+          "sheet_mm": 4714.9,
+          "component_envelopes_mm": {
+            "thigh": 2150,
+            "thighs_pair": 4500,
+            "hip_armour": 3600
+          }
+        },
+        {
+          "interval_m": [
+            8.25,
+            8.5
+          ],
+          "model_mm": 3951.1,
+          "sheet_mm": 4572.3,
+          "component_envelopes_mm": {
+            "thighs_pair": 4500,
+            "hip_armour": 3600
+          }
+        },
+        {
+          "interval_m": [
+            8.5,
+            8.75
+          ],
+          "model_mm": 3228.1,
+          "sheet_mm": 4348.3,
+          "component_envelopes_mm": {
+            "thighs_pair": 4500,
+            "hip_armour": 3600
+          }
+        },
+        {
+          "interval_m": [
+            8.75,
+            9.0
+          ],
+          "model_mm": 3798.4,
+          "sheet_mm": 4358.5,
+          "component_envelopes_mm": {
+            "thighs_pair": 4500,
+            "hip_armour": 3600
+          }
+        },
+        {
+          "interval_m": [
+            9.0,
+            9.25
+          ],
+          "model_mm": 3798.4,
+          "sheet_mm": 4409.4,
+          "component_envelopes_mm": {
+            "hip_armour": 3600,
+            "outer_plates": 4400
+          }
+        },
+        {
+          "interval_m": [
+            9.25,
+            9.5
+          ],
+          "model_mm": 3798.4,
+          "sheet_mm": 4399.2,
+          "component_envelopes_mm": {
+            "hip_armour": 3600,
+            "outer_plates": 4400
+          }
+        },
+        {
+          "interval_m": [
+            9.5,
+            9.75
+          ],
+          "model_mm": 3798.4,
+          "sheet_mm": 4307.5,
+          "component_envelopes_mm": {
+            "hip_armour": 3600,
+            "outer_plates": 4400
+          }
+        },
+        {
+          "interval_m": [
+            9.75,
+            10.0
+          ],
+          "model_mm": 3798.4,
+          "sheet_mm": 4175.2,
+          "component_envelopes_mm": {
+            "hip_armour": 3600,
+            "outer_plates": 4400
+          }
+        },
+        {
+          "interval_m": [
+            10.0,
+            10.25
+          ],
+          "model_mm": 3594.7,
+          "sheet_mm": 4032.6,
+          "component_envelopes_mm": {
+            "hip_armour": 3600,
+            "outer_plates": 4400
+          }
+        },
+        {
+          "interval_m": [
+            10.25,
+            10.5
+          ],
+          "model_mm": 2199.6,
+          "sheet_mm": 3849.3,
+          "component_envelopes_mm": {
+            "hip_armour": 3600
+          }
+        },
+        {
+          "interval_m": [
+            10.5,
+            10.75
+          ],
+          "model_mm": 2199.6,
+          "sheet_mm": 3564.2,
+          "component_envelopes_mm": {
+            "waist_bands": 2200
+          }
+        },
+        {
+          "interval_m": [
+            10.75,
+            11.0
+          ],
+          "model_mm": 2199.6,
+          "sheet_mm": 2657.8,
+          "component_envelopes_mm": {
+            "waist_bands": 2200
+          }
+        },
+        {
+          "interval_m": [
+            11.0,
+            11.25
+          ],
+          "model_mm": 2199.6,
+          "sheet_mm": 2678.2,
+          "component_envelopes_mm": {
+            "waist_bands": 2200
+          }
+        }
+      ]
+    },
+    "hip_side": {
+      "padding_px": 644,
+      "calibration_error": {
+        "horizontal": {
+          "rms_mm": 342,
+          "max_mm": 756
+        },
+        "vertical": {
+          "rms_mm": 179,
+          "max_mm": 426
+        }
+      },
+      "zones": [
+        [
+          "caution",
+          7.2,
+          9.4,
+          "Thighs and guards overlap. Score with both thighs as drawn."
+        ],
+        [
+          "caution",
+          9.8,
+          10.5,
+          "Socket caps blend into lower band."
+        ],
+        [
+          "caution",
+          10.35,
+          11.35,
+          "View scales vary. Band gap shadow exaggerated."
+        ],
+        [
+          "caution",
+          8.9,
+          10.5,
+          "HIP 9200 dot on outer cover. Drawn joint disc lies aft. No rear skirt."
+        ]
+      ],
+      "roi": {
+        "iou": 0.791363,
+        "intersection_px": 44511,
+        "union_px": 56246,
+        "sheet_to_model_mm": {
+          "mean": 208.9,
+          "p95": 643.8,
+          "max": 856.92
+        },
+        "model_to_sheet_mm": {
+          "mean": 274.03,
+          "p95": 788.54,
+          "max": 1003.14
+        }
+      },
+      "band_axis": "Z",
+      "span_axis": "Y",
+      "bands": [
+        {
+          "interval_m": [
+            7.85,
+            8.0
+          ],
+          "model_mm": 1947.5,
+          "sheet_mm": 2170.1,
+          "component_envelopes_mm": {
+            "thigh": 2000,
+            "thighs_pair": 2000,
+            "hip_armour": 2080
+          }
+        },
+        {
+          "interval_m": [
+            8.0,
+            8.25
+          ],
+          "model_mm": 1936.4,
+          "sheet_mm": 2236.9,
+          "component_envelopes_mm": {
+            "thigh": 2000,
+            "thighs_pair": 2000,
+            "hip_armour": 2080
+          }
+        },
+        {
+          "interval_m": [
+            8.25,
+            8.5
+          ],
+          "model_mm": 1891.9,
+          "sheet_mm": 2492.8,
+          "component_envelopes_mm": {
+            "thighs_pair": 2000,
+            "hip_armour": 2080
+          }
+        },
+        {
+          "interval_m": [
+            8.5,
+            8.75
+          ],
+          "model_mm": 1591.4,
+          "sheet_mm": 2492.8,
+          "component_envelopes_mm": {
+            "thighs_pair": 2000,
+            "hip_armour": 2080
+          }
+        },
+        {
+          "interval_m": [
+            8.75,
+            9.0
+          ],
+          "model_mm": 1725.0,
+          "sheet_mm": 2359.3,
+          "component_envelopes_mm": {
+            "thighs_pair": 2000,
+            "hip_armour": 2080
+          }
+        },
+        {
+          "interval_m": [
+            9.0,
+            9.25
+          ],
+          "model_mm": 1847.4,
+          "sheet_mm": 2136.7,
+          "component_envelopes_mm": {
+            "hip_armour": 2080,
+            "outer_plates": 1000
+          }
+        },
+        {
+          "interval_m": [
+            9.25,
+            9.5
+          ],
+          "model_mm": 1869.6,
+          "sheet_mm": 2203.5,
+          "component_envelopes_mm": {
+            "hip_armour": 2080,
+            "outer_plates": 1000
+          }
+        },
+        {
+          "interval_m": [
+            9.5,
+            9.75
+          ],
+          "model_mm": 1869.6,
+          "sheet_mm": 2203.5,
+          "component_envelopes_mm": {
+            "hip_armour": 2080,
+            "outer_plates": 1000
+          }
+        },
+        {
+          "interval_m": [
+            9.75,
+            10.0
+          ],
+          "model_mm": 1869.6,
+          "sheet_mm": 2147.9,
+          "component_envelopes_mm": {
+            "hip_armour": 2080,
+            "outer_plates": 1000
+          }
+        },
+        {
+          "interval_m": [
+            10.0,
+            10.25
+          ],
+          "model_mm": 1802.9,
+          "sheet_mm": 1947.5,
+          "component_envelopes_mm": {
+            "hip_armour": 2080,
+            "outer_plates": 1000
+          }
+        },
+        {
+          "interval_m": [
+            10.25,
+            10.5
+          ],
+          "model_mm": 1747.2,
+          "sheet_mm": 1891.9,
+          "component_envelopes_mm": {
+            "hip_armour": 2080
+          }
+        },
+        {
+          "interval_m": [
+            10.5,
+            10.75
+          ],
+          "model_mm": 1758.3,
+          "sheet_mm": 1546.9,
+          "component_envelopes_mm": {
+            "waist_bands": 1600
+          }
+        },
+        {
+          "interval_m": [
+            10.75,
+            11.0
+          ],
+          "model_mm": 1758.3,
+          "sheet_mm": 1546.9,
+          "component_envelopes_mm": {
+            "waist_bands": 1600
+          }
+        },
+        {
+          "interval_m": [
+            11.0,
+            11.25
+          ],
+          "model_mm": 1758.3,
+          "sheet_mm": 1535.8,
+          "component_envelopes_mm": {
+            "waist_bands": 1600
+          }
+        }
+      ]
+    },
+    "hip_back": {
+      "padding_px": 486,
+      "calibration_error": {
+        "horizontal": {
+          "rms_mm": 267,
+          "max_mm": 507
+        },
+        "vertical": {
+          "rms_mm": 48,
+          "max_mm": 78
+        }
+      },
+      "zones": [
+        [
+          "caution",
+          7.2,
+          9.4,
+          "Thighs and guards overlap. Score with both thighs as drawn."
+        ],
+        [
+          "caution",
+          9.8,
+          10.5,
+          "Socket caps blend into lower band."
+        ],
+        [
+          "caution",
+          10.35,
+          11.35,
+          "View scales vary. Band gap shadow exaggerated."
+        ],
+        [
+          "caution",
+          8.9,
+          10.5,
+          "Rear centre panel too broad. Use 1.20 centre, 1.02 per side."
+        ]
+      ],
+      "roi": {
+        "iou": 0.870137,
+        "intersection_px": 62428,
+        "union_px": 71745,
+        "sheet_to_model_mm": {
+          "mean": 190.8,
+          "p95": 807.13,
+          "max": 1093.8
+        },
+        "model_to_sheet_mm": {
+          "mean": 152.58,
+          "p95": 413.65,
+          "max": 557.94
+        }
+      },
+      "band_axis": "Z",
+      "span_axis": "X",
+      "bands": [
+        {
+          "interval_m": [
+            7.85,
+            8.0
+          ],
+          "model_mm": 3990.6,
+          "sheet_mm": 4483.4,
+          "component_envelopes_mm": {
+            "thigh": 2150,
+            "thighs_pair": 4500,
+            "hip_armour": 3600
+          }
+        },
+        {
+          "interval_m": [
+            8.0,
+            8.25
+          ],
+          "model_mm": 3978.6,
+          "sheet_mm": 4411.3,
+          "component_envelopes_mm": {
+            "thigh": 2150,
+            "thighs_pair": 4500,
+            "hip_armour": 3600
+          }
+        },
+        {
+          "interval_m": [
+            8.25,
+            8.5
+          ],
+          "model_mm": 3954.5,
+          "sheet_mm": 4291.1,
+          "component_envelopes_mm": {
+            "thighs_pair": 4500,
+            "hip_armour": 3600
+          }
+        },
+        {
+          "interval_m": [
+            8.5,
+            8.75
+          ],
+          "model_mm": 3221.3,
+          "sheet_mm": 3954.5,
+          "component_envelopes_mm": {
+            "thighs_pair": 4500,
+            "hip_armour": 3600
+          }
+        },
+        {
+          "interval_m": [
+            8.75,
+            9.0
+          ],
+          "model_mm": 3798.3,
+          "sheet_mm": 4002.6,
+          "component_envelopes_mm": {
+            "thighs_pair": 4500,
+            "hip_armour": 3600
+          }
+        },
+        {
+          "interval_m": [
+            9.0,
+            9.25
+          ],
+          "model_mm": 3798.3,
+          "sheet_mm": 4050.7,
+          "component_envelopes_mm": {
+            "hip_armour": 3600,
+            "outer_plates": 4400
+          }
+        },
+        {
+          "interval_m": [
+            9.25,
+            9.5
+          ],
+          "model_mm": 3798.3,
+          "sheet_mm": 4002.6,
+          "component_envelopes_mm": {
+            "hip_armour": 3600,
+            "outer_plates": 4400
+          }
+        },
+        {
+          "interval_m": [
+            9.5,
+            9.75
+          ],
+          "model_mm": 3798.3,
+          "sheet_mm": 3906.4,
+          "component_envelopes_mm": {
+            "hip_armour": 3600,
+            "outer_plates": 4400
+          }
+        },
+        {
+          "interval_m": [
+            9.75,
+            10.0
+          ],
+          "model_mm": 3798.3,
+          "sheet_mm": 3786.2,
+          "component_envelopes_mm": {
+            "hip_armour": 3600,
+            "outer_plates": 4400
+          }
+        },
+        {
+          "interval_m": [
+            10.0,
+            10.25
+          ],
+          "model_mm": 3593.9,
+          "sheet_mm": 3666.0,
+          "component_envelopes_mm": {
+            "hip_armour": 3600,
+            "outer_plates": 4400
+          }
+        },
+        {
+          "interval_m": [
+            10.25,
+            10.5
+          ],
+          "model_mm": 2199.6,
+          "sheet_mm": 3497.8,
+          "component_envelopes_mm": {
+            "hip_armour": 3600
+          }
+        },
+        {
+          "interval_m": [
+            10.5,
+            10.75
+          ],
+          "model_mm": 2199.6,
+          "sheet_mm": 3221.3,
+          "component_envelopes_mm": {
+            "waist_bands": 2200
+          }
+        },
+        {
+          "interval_m": [
+            10.75,
+            11.0
+          ],
+          "model_mm": 2199.6,
+          "sheet_mm": 2452.0,
+          "component_envelopes_mm": {
+            "waist_bands": 2200
+          }
+        },
+        {
+          "interval_m": [
+            11.0,
+            11.25
+          ],
+          "model_mm": 2199.6,
+          "sheet_mm": 2464.1,
+          "component_envelopes_mm": {
+            "waist_bands": 2200
+          }
+        }
+      ]
+    },
+    "hipturn_front": {
+      "padding_px": 361,
+      "calibration_error": {
+        "horizontal": {
+          "rms_mm": 77,
+          "max_mm": 210
+        },
+        "vertical": {
+          "rms_mm": 224,
+          "max_mm": 357
+        }
+      },
+      "zones": [
+        [
+          "caution",
+          7.2,
+          9.4,
+          "Thighs and guards overlap. Score with both thighs as drawn."
+        ],
+        [
+          "caution",
+          10.35,
+          11.7,
+          "Waist bands not drawn separately. Abdomen and backpack above."
+        ],
+        [
+          "caution",
+          8.9,
+          10.5,
+          "Caps and hip centres estimated under guards."
+        ]
+      ],
+      "roi": {
+        "iou": 0.829109,
+        "intersection_px": 33923,
+        "union_px": 40915,
+        "sheet_to_model_mm": {
+          "mean": 164.87,
+          "p95": 394.57,
+          "max": 413.36
+        },
+        "model_to_sheet_mm": {
+          "mean": 187.23,
+          "p95": 427.86,
+          "max": 495.59
+        }
+      },
+      "band_axis": "Z",
+      "span_axis": "X",
+      "bands": [
+        {
+          "interval_m": [
+            7.85,
+            8.0
+          ],
+          "model_mm": 3994.9,
+          "sheet_mm": 4506.6,
+          "component_envelopes_mm": {
+            "thigh": 2150,
+            "thighs_pair": 4500,
+            "hip_armour": 3600
+          }
+        },
+        {
+          "interval_m": [
+            8.0,
+            8.25
+          ],
+          "model_mm": 3978.4,
+          "sheet_mm": 4506.6,
+          "component_envelopes_mm": {
+            "thigh": 2150,
+            "thighs_pair": 4500,
+            "hip_armour": 3600
+          }
+        },
+        {
+          "interval_m": [
+            8.25,
+            8.5
+          ],
+          "model_mm": 3961.9,
+          "sheet_mm": 4473.6,
+          "component_envelopes_mm": {
+            "thighs_pair": 4500,
+            "hip_armour": 3600
+          }
+        },
+        {
+          "interval_m": [
+            8.5,
+            8.75
+          ],
+          "model_mm": 3219.0,
+          "sheet_mm": 4126.9,
+          "component_envelopes_mm": {
+            "thighs_pair": 4500,
+            "hip_armour": 3600
+          }
+        },
+        {
+          "interval_m": [
+            8.75,
+            9.0
+          ],
+          "model_mm": 3796.8,
+          "sheet_mm": 4391.1,
+          "component_envelopes_mm": {
+            "thighs_pair": 4500,
+            "hip_armour": 3600
+          }
+        },
+        {
+          "interval_m": [
+            9.0,
+            9.25
+          ],
+          "model_mm": 3796.8,
+          "sheet_mm": 4391.1,
+          "component_envelopes_mm": {
+            "hip_armour": 3600,
+            "outer_plates": 4400
+          }
+        },
+        {
+          "interval_m": [
+            9.25,
+            9.5
+          ],
+          "model_mm": 3796.8,
+          "sheet_mm": 4341.5,
+          "component_envelopes_mm": {
+            "hip_armour": 3600,
+            "outer_plates": 4400
+          }
+        },
+        {
+          "interval_m": [
+            9.5,
+            9.75
+          ],
+          "model_mm": 3796.8,
+          "sheet_mm": 4292.0,
+          "component_envelopes_mm": {
+            "hip_armour": 3600,
+            "outer_plates": 4400
+          }
+        },
+        {
+          "interval_m": [
+            9.75,
+            10.0
+          ],
+          "model_mm": 3796.8,
+          "sheet_mm": 4259.0,
+          "component_envelopes_mm": {
+            "hip_armour": 3600,
+            "outer_plates": 4400
+          }
+        },
+        {
+          "interval_m": [
+            10.0,
+            10.25
+          ],
+          "model_mm": 3598.7,
+          "sheet_mm": 4193.0,
+          "component_envelopes_mm": {
+            "hip_armour": 3600,
+            "outer_plates": 4400
+          }
+        },
+        {
+          "interval_m": [
+            10.25,
+            10.5
+          ],
+          "model_mm": 2212.0,
+          "sheet_mm": 3681.2,
+          "component_envelopes_mm": {
+            "hip_armour": 3600
+          }
+        },
+        {
+          "interval_m": [
+            10.5,
+            10.75
+          ],
+          "model_mm": 2212.0,
+          "sheet_mm": 3648.2,
+          "component_envelopes_mm": {
+            "waist_bands": 2200
+          }
+        },
+        {
+          "interval_m": [
+            10.75,
+            11.0
+          ],
+          "model_mm": 2212.0,
+          "sheet_mm": 2426.6,
+          "component_envelopes_mm": {
+            "waist_bands": 2200
+          }
+        },
+        {
+          "interval_m": [
+            11.0,
+            11.25
+          ],
+          "model_mm": 2212.0,
+          "sheet_mm": 2360.6,
+          "component_envelopes_mm": {
+            "waist_bands": 2200
+          }
+        }
+      ]
+    },
+    "hipturn_side": {
+      "padding_px": 374,
+      "calibration_error": {
+        "horizontal": {
+          "rms_mm": 222,
+          "max_mm": 383
+        },
+        "vertical": {
+          "rms_mm": 274,
+          "max_mm": 552
+        }
+      },
+      "zones": [
+        [
+          "caution",
+          7.2,
+          9.4,
+          "Thighs and guards overlap. Score with both thighs as drawn."
+        ],
+        [
+          "caution",
+          10.35,
+          11.7,
+          "Waist bands not drawn separately. Abdomen and backpack above."
+        ],
+        [
+          "caution",
+          8.9,
+          11.3,
+          "Forearm and fist cover outer plate. Outline still hip and thigh."
+        ]
+      ],
+      "roi": {
+        "iou": 0.769511,
+        "intersection_px": 20943,
+        "union_px": 27216,
+        "sheet_to_model_mm": {
+          "mean": 172.41,
+          "p95": 335.24,
+          "max": 670.48
+        },
+        "model_to_sheet_mm": {
+          "mean": 177.61,
+          "p95": 424.58,
+          "max": 517.45
+        }
+      },
+      "band_axis": "Z",
+      "span_axis": "Y",
+      "bands": [
+        {
+          "interval_m": [
+            7.85,
+            8.0
+          ],
+          "model_mm": 1953.1,
+          "sheet_mm": 2026.0,
+          "component_envelopes_mm": {
+            "thigh": 2000,
+            "thighs_pair": 2000,
+            "hip_armour": 2080
+          }
+        },
+        {
+          "interval_m": [
+            8.0,
+            8.25
+          ],
+          "model_mm": 1924.0,
+          "sheet_mm": 2332.1,
+          "component_envelopes_mm": {
+            "thigh": 2000,
+            "thighs_pair": 2000,
+            "hip_armour": 2080
+          }
+        },
+        {
+          "interval_m": [
+            8.25,
+            8.5
+          ],
+          "model_mm": 1880.3,
+          "sheet_mm": 2317.5,
+          "component_envelopes_mm": {
+            "thighs_pair": 2000,
+            "hip_armour": 2080
+          }
+        },
+        {
+          "interval_m": [
+            8.5,
+            8.75
+          ],
+          "model_mm": 1588.8,
+          "sheet_mm": 2273.8,
+          "component_envelopes_mm": {
+            "thighs_pair": 2000,
+            "hip_armour": 2080
+          }
+        },
+        {
+          "interval_m": [
+            8.75,
+            9.0
+          ],
+          "model_mm": 1719.9,
+          "sheet_mm": 2303.0,
+          "component_envelopes_mm": {
+            "thighs_pair": 2000,
+            "hip_armour": 2080
+          }
+        },
+        {
+          "interval_m": [
+            9.0,
+            9.25
+          ],
+          "model_mm": 1851.1,
+          "sheet_mm": 2390.4,
+          "component_envelopes_mm": {
+            "hip_armour": 2080,
+            "outer_plates": 1000
+          }
+        },
+        {
+          "interval_m": [
+            9.25,
+            9.5
+          ],
+          "model_mm": 1865.7,
+          "sheet_mm": 2448.7,
+          "component_envelopes_mm": {
+            "hip_armour": 2080,
+            "outer_plates": 1000
+          }
+        },
+        {
+          "interval_m": [
+            9.5,
+            9.75
+          ],
+          "model_mm": 1865.7,
+          "sheet_mm": 2434.1,
+          "component_envelopes_mm": {
+            "hip_armour": 2080,
+            "outer_plates": 1000
+          }
+        },
+        {
+          "interval_m": [
+            9.75,
+            10.0
+          ],
+          "model_mm": 1865.7,
+          "sheet_mm": 2419.6,
+          "component_envelopes_mm": {
+            "hip_armour": 2080,
+            "outer_plates": 1000
+          }
+        },
+        {
+          "interval_m": [
+            10.0,
+            10.25
+          ],
+          "model_mm": 1792.8,
+          "sheet_mm": 2390.4,
+          "component_envelopes_mm": {
+            "hip_armour": 2080,
+            "outer_plates": 1000
+          }
+        },
+        {
+          "interval_m": [
+            10.25,
+            10.5
+          ],
+          "model_mm": 1749.1,
+          "sheet_mm": 2303.0,
+          "component_envelopes_mm": {
+            "hip_armour": 2080
+          }
+        },
+        {
+          "interval_m": [
+            10.5,
+            10.75
+          ],
+          "model_mm": 1763.7,
+          "sheet_mm": 1822.0,
+          "component_envelopes_mm": {
+            "waist_bands": 1600
+          }
+        },
+        {
+          "interval_m": [
+            10.75,
+            11.0
+          ],
+          "model_mm": 1749.1,
+          "sheet_mm": 1822.0,
+          "component_envelopes_mm": {
+            "waist_bands": 1600
+          }
+        },
+        {
+          "interval_m": [
+            11.0,
+            11.25
+          ],
+          "model_mm": 1763.7,
+          "sheet_mm": 2434.1,
+          "component_envelopes_mm": {
+            "waist_bands": 1600
+          }
+        }
+      ]
+    },
+    "hipturn_back": {
+      "padding_px": 368,
+      "calibration_error": {
+        "horizontal": {
+          "rms_mm": 154,
+          "max_mm": 348
+        },
+        "vertical": {
+          "rms_mm": 308,
+          "max_mm": 481
+        }
+      },
+      "zones": [
+        [
+          "caution",
+          7.2,
+          9.4,
+          "Thighs and guards overlap. Score with both thighs as drawn."
+        ],
+        [
+          "caution",
+          10.35,
+          11.7,
+          "Waist bands not drawn separately. Abdomen and backpack above."
+        ],
+        [
+          "caution",
+          8.9,
+          10.5,
+          "Skirt centre drawn broad and pointed. Flat 8.95 hem governs."
+        ]
+      ],
+      "roi": {
+        "iou": 0.80508,
+        "intersection_px": 33059,
+        "union_px": 41063,
+        "sheet_to_model_mm": {
+          "mean": 181.34,
+          "p95": 450.58,
+          "max": 507.31
+        },
+        "model_to_sheet_mm": {
+          "mean": 196.11,
+          "p95": 459.06,
+          "max": 533.91
+        }
+      },
+      "band_axis": "Z",
+      "span_axis": "X",
+      "bands": [
+        {
+          "interval_m": [
+            7.85,
+            8.0
+          ],
+          "model_mm": 3994.1,
+          "sheet_mm": 4526.7,
+          "component_envelopes_mm": {
+            "thigh": 2150,
+            "thighs_pair": 4500,
+            "hip_armour": 3600
+          }
+        },
+        {
+          "interval_m": [
+            8.0,
+            8.25
+          ],
+          "model_mm": 3977.5,
+          "sheet_mm": 4493.4,
+          "component_envelopes_mm": {
+            "thigh": 2150,
+            "thighs_pair": 4500,
+            "hip_armour": 3600
+          }
+        },
+        {
+          "interval_m": [
+            8.25,
+            8.5
+          ],
+          "model_mm": 3944.2,
+          "sheet_mm": 4476.8,
+          "component_envelopes_mm": {
+            "thighs_pair": 4500,
+            "hip_armour": 3600
+          }
+        },
+        {
+          "interval_m": [
+            8.5,
+            8.75
+          ],
+          "model_mm": 3211.9,
+          "sheet_mm": 4327.0,
+          "component_envelopes_mm": {
+            "thighs_pair": 4500,
+            "hip_armour": 3600
+          }
+        },
+        {
+          "interval_m": [
+            8.75,
+            9.0
+          ],
+          "model_mm": 3794.4,
+          "sheet_mm": 4260.4,
+          "component_envelopes_mm": {
+            "thighs_pair": 4500,
+            "hip_armour": 3600
+          }
+        },
+        {
+          "interval_m": [
+            9.0,
+            9.25
+          ],
+          "model_mm": 3794.4,
+          "sheet_mm": 4360.3,
+          "component_envelopes_mm": {
+            "hip_armour": 3600,
+            "outer_plates": 4400
+          }
+        },
+        {
+          "interval_m": [
+            9.25,
+            9.5
+          ],
+          "model_mm": 3794.4,
+          "sheet_mm": 4327.0,
+          "component_envelopes_mm": {
+            "hip_armour": 3600,
+            "outer_plates": 4400
+          }
+        },
+        {
+          "interval_m": [
+            9.5,
+            9.75
+          ],
+          "model_mm": 3794.4,
+          "sheet_mm": 4293.7,
+          "component_envelopes_mm": {
+            "hip_armour": 3600,
+            "outer_plates": 4400
+          }
+        },
+        {
+          "interval_m": [
+            9.75,
+            10.0
+          ],
+          "model_mm": 3794.4,
+          "sheet_mm": 4227.1,
+          "component_envelopes_mm": {
+            "hip_armour": 3600,
+            "outer_plates": 4400
+          }
+        },
+        {
+          "interval_m": [
+            10.0,
+            10.25
+          ],
+          "model_mm": 3594.7,
+          "sheet_mm": 4193.8,
+          "component_envelopes_mm": {
+            "hip_armour": 3600,
+            "outer_plates": 4400
+          }
+        },
+        {
+          "interval_m": [
+            10.25,
+            10.5
+          ],
+          "model_mm": 2196.8,
+          "sheet_mm": 3644.6,
+          "component_envelopes_mm": {
+            "hip_armour": 3600
+          }
+        },
+        {
+          "interval_m": [
+            10.5,
+            10.75
+          ],
+          "model_mm": 2196.8,
+          "sheet_mm": 3644.6,
+          "component_envelopes_mm": {
+            "waist_bands": 2200
+          }
+        },
+        {
+          "interval_m": [
+            10.75,
+            11.0
+          ],
+          "model_mm": 2196.8,
+          "sheet_mm": 2496.3,
+          "component_envelopes_mm": {
+            "waist_bands": 2200
+          }
+        },
+        {
+          "interval_m": [
+            11.0,
+            11.25
+          ],
+          "model_mm": 2196.8,
+          "sheet_mm": 2446.4,
+          "component_envelopes_mm": {
+            "waist_bands": 2200
+          }
+        }
+      ]
+    }
+  }
+}

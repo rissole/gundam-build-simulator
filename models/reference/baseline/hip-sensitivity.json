@@ -1,0 +1,48 @@
+{
+  "sha256_before_and_after": "35f045337b69cd12857aa116f35291d5b8ae7d3e3acdafa8f35c28ccdef932f2",
+  "stretch_x": 1.1,
+  "iou": {
+    "hip_front": {
+      "identity": 1.0,
+      "sheet_stretched": 0.903234,
+      "mannequin": 0.796136,
+      "mannequin_wider": 0.871879,
+      "delta": 0.075743
+    },
+    "hip_side": {
+      "identity": 1.0,
+      "sheet_stretched": 0.908654,
+      "mannequin": 0.791363,
+      "mannequin_wider": 0.791363,
+      "delta": 0.0
+    },
+    "hip_back": {
+      "identity": 1.0,
+      "sheet_stretched": 0.903162,
+      "mannequin": 0.870137,
+      "mannequin_wider": 0.889484,
+      "delta": 0.019347
+    },
+    "hipturn_front": {
+      "identity": 1.0,
+      "sheet_stretched": 0.900086,
+      "mannequin": 0.829109,
+      "mannequin_wider": 0.902801,
+      "delta": 0.073692
+    },
+    "hipturn_side": {
+      "identity": 1.0,
+      "sheet_stretched": 0.891074,
+      "mannequin": 0.769511,
+      "mannequin_wider": 0.769511,
+      "delta": 0.0
+    },
+    "hipturn_back": {
+      "identity": 1.0,
+      "sheet_stretched": 0.899024,
+      "mannequin": 0.80508,
+      "mannequin_wider": 0.885595,
+      "delta": 0.080515
+    }
+  }
+}

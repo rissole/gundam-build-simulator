@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -12,6 +12,8 @@ SHEETS = {
     "leg": "design/legs/images/lg01-assembled-v3.jpg",
     "foot": "design/legs/foot-and-ankle/images/fa02-assembled.jpg",
     "robot": "design/visual-design/turnaround/turnaround-v3.jpg",
+    "hip": "design/torso/images/pv01-assembled.jpg",
+    "hipturn": "design/visual-design/turnaround/turnaround-v3.jpg",
 }
 # Camera right, up and sight direction in model coordinates.
 AXES = {
@@ -56,6 +58,23 @@ ZONES = {
         ["caution", 7.2, 11.3, "Hands and hinged guards overlap the hip. Fixed armour excludes both."],
         ["caution", 11.3, 15.5, "Arms, backpack and pauldrons can obscure torso limits."],
     ],
+    "hip": [
+        ["caution", 7.2, 9.4, "Thighs and guards overlap. Score with both thighs as drawn."],
+        ["caution", 9.8, 10.5, "Socket caps blend into lower band."],
+        ["caution", 10.35, 11.35, "View scales vary. Band gap shadow exaggerated."],
+    ],
+    "hipturn": [
+        ["caution", 7.2, 9.4, "Thighs and guards overlap. Score with both thighs as drawn."],
+        ["caution", 10.35, 11.7, "Waist bands not drawn separately. Abdomen and backpack above."],
+    ],
+}
+HIP_ZONES = {
+    "hip_front": ["caution", 10.35, 11.35, "Waist band drawn about 2.7 m wide. Spec 2.20 governs."],
+    "hip_side": ["caution", 8.9, 10.5, "HIP 9200 dot on outer cover. Drawn joint disc lies aft. No rear skirt."],
+    "hip_back": ["caution", 8.9, 10.5, "Rear centre panel too broad. Use 1.20 centre, 1.02 per side."],
+    "hipturn_front": ["caution", 8.9, 10.5, "Caps and hip centres estimated under guards."],
+    "hipturn_side": ["caution", 8.9, 11.3, "Forearm and fist cover outer plate. Outline still hip and thigh."],
+    "hipturn_back": ["caution", 8.9, 10.5, "Skirt centre drawn broad and pointed. Flat 8.95 hem governs."],
 }
 VIEWS = {}
 
@@ -64,9 +83,11 @@ def fit(pairs):
     return sum(a * b for a, b in pairs) / sum(a * a for a, b in pairs)
 
 
-def add(key, crop, u0, v0, sx, sy, levels, spans, notes, points=None):
+def add(key, crop, u0, v0, sx, sy, levels, spans, notes, points=None, extra=None):
     group, face = key.split("_")
     zones = [list(z) for z in ZONES[group]]
+    if key in HIP_ZONES:
+        zones.append(list(HIP_ZONES[key]))
     if key == "foot_back":
         zones.append(["caution", 0, 0.8, "Rear resembles front. Compact heel cover governs."])
     if key == "foot_top":
@@ -102,7 +123,7 @@ def add(key, crop, u0, v0, sx, sy, levels, spans, notes, points=None):
         "right_up_look": AXES[face],
         "centre_x_px": u0,
         "zero_row_px": v0,
-        "ground_px": None if face == "top" else levels["ground"][0],
+        "ground_px": levels["ground"][0] if "ground" in levels else None,
         "px_per_m": [sx, sy],
         "rows_px_m": levels,
         "spans_px_m": spans,
@@ -111,6 +132,7 @@ def add(key, crop, u0, v0, sx, sy, levels, spans, notes, points=None):
         "notes": notes,
         "zones": zones,
     }
+    VIEWS[key].update(extra or {})
 
 
 for face, crop, mid, rows, thigh, calf, pts in [
@@ -271,13 +293,194 @@ for face, crop, mid, rows, spans, pts in [
     )
 
 
+# Hip views. The spec governs sizes and the sheets govern shape, so PV-01 scales
+# are fitted per view to armour silhouette edges at their specified positions.
+# The turnaround keeps its whole-figure scales, which a 1.5-2.5 m hip cannot
+# improve, and refits only the origin to the hip rows. Unflagged landmarks,
+# printed dots included, are residual checks. Rows [y, Z, fit]; spans [left,
+# right, metres, fit, centre in metres or None]; points [x, y, u, v].
+HIP = {
+    "hip_front": (
+        [878, 82, 1366, 442],
+        {
+            "band_top": [91, 11.25, 1],
+            "band_gap": [139.5, 10.725, 1],
+            "guard_top": [179.5, 10.35, 1],
+            "outer_plate_bottom": [306, 9.0, 1],
+            "guard_bottom": [395, 7.85, 1],
+            "cap_top": [143.5, 10.4, 0],
+            "central_plate_top": [192.5, 10.35, 0],
+            "top_panel_bottom": [222, 9.85, 0],
+            "central_plate_bottom": [287, 9.45, 0],
+            "crotch_bottom": [341.5, 8.95, 0],
+        },
+        {
+            "fixed_armour_leader": [963, 1279, 3.6, 1, 0],
+            "outer_plates": [906, 1338, 4.4, 1, 0],
+            "thighs": [886, 1358, 4.5, 1, 0],
+            "waist_band": [990, 1252, 2.2, 0, 0],
+            "guards_outer": [964, 1282, 3.4, 0, 0],
+            "guards_inner": [1083.5, 1164, 0.74, 0, 0],
+            "central_plate": [1093, 1154, 0.64, 0, 0],
+            "thigh_gap": [1111, 1134, 0.2, 0, 0],
+        },
+        {},
+        "PV-01 front. Fit band top, gap, guard top and hem, outer plate hem; leader, outer plate and "
+        "thigh spans. The 3600 leader marks cap and guard outer edges.",
+    ),
+    "hip_side": (
+        [806, 535, 1056, 914],
+        {
+            "band_top": [544.5, 11.25, 1],
+            "band_gap": [596, 10.725, 1],
+            "outer_plate_top": [611.5, 10.35, 1],
+            "guard_top": [621.5, 10.35, 1],
+            "outer_plate_bottom": [750.5, 9.0, 1],
+            "guard_bottom": [845.5, 7.85, 1],
+            "chest_seat_dot": [547, 11.3, 0],
+            "waist_dot": [611, 10.5, 0],
+            "hip_dot": [698, 9.2, 0],
+        },
+        {
+            "band_depth": [847, 984, 1.6, 1, 0],
+            "outer_plate_depth": [879.5, 963.5, 1.0, 1, 0],
+            "armour_depth": [830, 1041, 2.08, 1, 0.04],
+            "thigh_depth": [848, 1011, 2.0, 1, None],
+        },
+        {"hip_dot": [913, 698, 0, 9.2], "joint_disc": [855, 688, 0, 9.2]},
+        "PV-01 side, toe right. Fit band, outer plate and guard rows; band, plate, armour "
+        "(rear Y-1.00 to guard hem Y+1.08) and thigh depths. Printed dots are checks.",
+    ),
+    "hip_back": (
+        [1076, 575, 1470, 914],
+        {
+            "band_top": [584.5, 11.25, 1],
+            "band_gap": [621, 10.725, 1],
+            "skirt_top": [640, 10.45, 1],
+            "skirt_bottom": [744, 8.95, 1],
+            "outer_plate_bottom": [751, 9.0, 1],
+        },
+        {
+            "waist_band": [1169, 1373, 2.2, 1, 0],
+            "rear_skirt": [1128.5, 1414, 3.24, 1, 0],
+            "outer_plates": [1105, 1439, 4.4, 1, 0],
+            "thighs": [1081, 1465, 4.5, 1, 0],
+            "centre_skirt": [1198.5, 1340.5, 1.2, 0, 0],
+            "side_skirt_l": [1128.5, 1198.5, 1.02, 0, -1.11],
+            "side_skirt_r": [1340.5, 1414, 1.02, 0, 1.11],
+            "thigh_gap": [1263, 1281, 0.2, 0, 0],
+        },
+        {},
+        "PV-01 back. Fit band, skirt and outer plate rows; band, skirt, outer plate and thigh spans.",
+    ),
+    "hipturn_front": (
+        [161, 330, 442, 615],
+        {
+            "cap_top": [406.5, 10.4, 1],
+            "guard_top": [418.5, 10.35, 1],
+            "outer_plate_bottom": [501.5, 9.0, 1],
+            "guard_bottom": [547, 7.85, 1],
+            "waist_est": [396, 10.5, 0],
+            "central_plate_top": [429, 10.35, 0],
+            "top_panel_bottom": [448, 9.85, 0],
+            "central_plate_bottom": [476.5, 9.45, 0],
+            "crotch_bottom": [505, 8.95, 0],
+        },
+        {
+            "fixed_armour_caps": [189, 412, 3.6, 1, 0],
+            "outer_plates": [167, 433, 4.4, 1, 0],
+            "thighs": [162, 436, 4.5, 1, 0],
+            "waist": [228, 374, 2.2, 1, 0],
+            "guards_outer": [197.5, 403.5, 3.4, 0, 0],
+            "central_plate": [281, 318, 0.64, 0, 0],
+            "thigh_gap": [294, 305, 0.2, 0, 0],
+        },
+        {"hip_r": [232, 460, -1.1, 9.2], "hip_l": [368, 460, 1.1, 9.2]},
+        "Turnaround front hip. Fit cap, guard and outer plate rows; caps, outer plate, thigh and waist "
+        "spans. Robot hip centres are checks.",
+    ),
+    "hipturn_side": (
+        [626, 330, 846, 615],
+        {
+            "skirt_top": [425.5, 10.45, 1],
+            "guard_top": [428.5, 10.35, 1],
+            "skirt_bottom": [508.5, 8.95, 1],
+            "guard_bottom": [549, 7.85, 1],
+            "hip_dot": [459, 9.2, 0],
+        },
+        {
+            "armour_depth": [665, 834, 2.08, 1, 0.04],
+            "thigh_depth": [672, 811, 2.0, 1, None],
+        },
+        {"hip_dot": [746, 459, 0, 9.2]},
+        "Turnaround side hip, toe right. Fit skirt and guard rows; armour (rear skirt to guard hem) "
+        "and thigh depths. Robot hip dot is a check.",
+    ),
+    "hipturn_back": (
+        [1057, 330, 1341, 615],
+        {
+            "cap_top": [408.5, 10.4, 1],
+            "skirt_top": [417.5, 10.45, 1],
+            "outer_plate_bottom": [501.5, 9.0, 1],
+            "skirt_bottom": [508.5, 8.95, 1],
+        },
+        {
+            "waist": [1124, 1273, 2.2, 1, 0],
+            "fixed_armour_caps": [1089, 1308, 3.6, 1, 0],
+            "rear_skirt": [1099, 1299, 3.24, 1, 0],
+            "outer_plates": [1067, 1329, 4.4, 1, 0],
+            "thighs": [1062, 1334, 4.5, 1, 0],
+            "centre_skirt": [1152, 1245, 1.2, 0, 0],
+            "thigh_gap": [1191, 1205, 0.2, 0, 0],
+        },
+        {"hip_l": [1130, 460, -1.1, 9.2], "hip_r": [1266, 460, 1.1, 9.2]},
+        "Turnaround back hip. Fit cap, skirt and outer plate rows; waist, caps, skirt, outer plate "
+        "and thigh spans. Robot hip centres are checks.",
+    ),
+}
+
+for key, (crop, rows, widths, pts, notes) in HIP.items():
+    used = {k: v for k, v in rows.items() if v[2]}
+    fitted = {k: v for k, v in widths.items() if v[3]}
+    # Free least squares row = v0 - sy * Z over the fitted rows, and spans through zero.
+    a = np.array([[1, -z] for y, z, _ in used.values()])
+    v0, sy = (round(float(n), 3) for n in np.linalg.lstsq(a, [y for y, _, _ in used.values()], rcond=None)[0])
+    sx = round(fit([(m, r - l) for l, r, m, _, _ in fitted.values()]), 3)
+    local = [sx, sy]
+    if key.startswith("hipturn"):
+        sx, sy = VIEWS["robot_" + key.split("_")[1]]["px_per_m"]
+        v0 = round(float(np.mean([y + sy * z for y, z, _ in used.values()])), 2)
+    # Horizontal origin from the midpoints of fitted spans with a known centre.
+    u0 = round(float(np.mean([(l + r) / 2 - c * sx for l, r, _, _, c in fitted.values() if c is not None])), 2)
+    levels = {k: [y, z] for k, (y, z, _) in rows.items()}
+    spans = {k: [l, r, m] for k, (l, r, m, _, _) in widths.items()}
+    residual = {"rows_z_m": {}, "spans_m": {}, "points_xz_m": {}}
+    for k, (y, z, _) in rows.items():
+        residual["rows_z_m"][k] = [round((v0 - y) / sy, 3), z]
+    for k, (l, r, m, _, c) in widths.items():
+        residual["spans_m"][k] = [round((r - l) / sx, 3), m]
+    for k, (x, y, u, v) in pts.items():
+        residual["points_xz_m"][k] = [[round((x - u0) / sx, 3), round((v0 - y) / sy, 3)], [u, v]]
+    extra = {
+        "fitted": {"vertical": list(used), "horizontal": list(fitted)},
+        "sheet_vs_spec_m": residual,
+        "anisotropy_h_over_v": round(sx / sy, 3),
+        "local_fit_px_per_m": local,
+    }
+    add(key, crop, u0, v0, sx, sy, levels, spans, notes, pts, extra)
+
+
 def extract(key, v):
     sheet = Image.open(ROOT.parents[1] / v["sheet"]).convert("RGB")
     left, top, right, bottom = v["crop_px"]
     x, y = np.meshgrid(np.arange(left, right), np.arange(top, bottom))
     crop = sheet.crop(v["crop_px"])
     rgb = np.asarray(crop).astype(int)
-    ink = (rgb.mean(axis=2) < 205) & (rgb[:, :, 2] - rgb[:, :, 0] < 48)
+    # PV-01 has pale ivory edges on clean white paper. Use a lighter ink threshold
+    # and reject the pale fringes of its blue leaders.
+    pv01 = key.startswith("hip_")
+    blue = rgb[:, :, 2] - rgb[:, :, 0] >= (20 if pv01 else 48)
+    ink = (rgb.mean(axis=2) < (240 if pv01 else 205)) & ~blue
     # Erase annotation fragments. Bridge short crossings at known outline edges only.
     if key == "leg_side":
         for row, edge in [(110, 657), (433, 645), (751, 646)]:
@@ -301,6 +504,19 @@ def extract(key, v):
         ink[(y < 712) & (x < 110)] = False
     if key == "robot_side":
         ink[(x >= 710) & (x < 773) & (y >= 57) & (y < 82)] = True
+    if pv01:
+        # Leaders cross PV-01 outlines. Restore leader pixels between nearby ink.
+        ink |= blue & ndi.binary_closing(ink, np.ones((9, 9)))
+    # Callout text beside the drawn hip.
+    if key == "hip_side":
+        ink[(x < 840) & (y >= 800)] = False
+        # The widened thigh top fades into the paper. Close its soft rear edge.
+        line = Image.new("1", crop.size)
+        path = [(849, 744), (837, 750), (831, 756), (827, 762), (822, 769), (818, 776), (815, 782), (813, 789), (852, 791), (849, 800), (847, 845)]
+        ImageDraw.Draw(line).line([(a - left, b - top) for a, b in path], fill=1, width=2)
+        ink |= np.asarray(line, bool)
+    if key == "hip_back":
+        ink[(x >= 1426) & (y < 647)] = False
     ink = ndi.binary_closing(ink, np.ones((4, 4)))
     labels, _ = ndi.label(ink, np.ones((3, 3)))
     mask = ndi.binary_fill_holes(labels == np.argmax(np.bincount(labels.ravel())[1:]) + 1)
@@ -327,7 +543,7 @@ if __name__ == "__main__":
                 },
                 "projection": "x=centre_x_px + u*sx, y=zero_row_px - v*sy. u,v along right,up. No additional mirror.",
                 "landmarks": "Rows [y,v], spans [left,right,metres], points [x,y,u,v]. Zones [mode,low,high,reason] in Z or plan Y.",
-                "bands_z_m": {"knee": [4.6, 5.9]},
+                "bands_z_m": {"knee": [4.6, 5.9], "hip": [7.85, 11.25]},
                 "views": VIEWS,
             },
             indent=2,

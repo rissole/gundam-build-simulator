@@ -23,6 +23,11 @@ except ImportError:
 REFERENCE = json.loads((ROOT / "views.json").read_text())
 VIEWS = REFERENCE["views"]
 RED, CYAN = (229, 40, 62), (0, 202, 231)
+ROBOT_FRAME = ("robot", "hip", "hipturn")
+
+
+def robot_frame(key):
+    return key.split("_")[0] in ROBOT_FRAME
 
 
 def edge(mask):
@@ -68,6 +73,17 @@ def envelopes(key, z):
         values["calf"] = 2400 if side else 2000
     if 5.75 <= z <= 8.23:
         values["thigh"] = 2000 if side else 2150
+    if key.split("_")[0] in ("hip", "hipturn"):
+        # Hip spec envelopes: guards hang to 7.85, outer plates |X| 2.20, thighs
+        # 2.15 wide with 0.20 between them. Side depth runs from rear skirt to guard hem.
+        for name, lo, hi, width, depth in [
+            ("thighs_pair", 7.85, 9.0, 4500, 2000),
+            ("hip_armour", 7.85, 10.45, 3600, 2080),
+            ("outer_plates", 9.0, 10.35, 4400, 1000),
+            ("waist_bands", 10.4, 11.25, 2200, 1600),
+        ]:
+            if lo <= z <= hi:
+                values[name] = depth if side else width
     if key.startswith("robot"):
         for name, lo, hi, width, depth in [
             ("fixed_hip", 8.7, 10.25, 3600, 1800),
@@ -135,11 +151,18 @@ def overlay(key, pad, sheet, model, roi, excluded, path):
     ))
 
 
-def compare(key, folder, pad, z, path, left_leg=False):
+def compare(key, folder, pad, z, path, left_leg=False, perturb_x=1.0):
     view = VIEWS[key]
     sx, sy = view["px_per_m"]
     sheet = np.pad(np.asarray(Image.open(ROOT / "masks" / f"{key}.png"), bool), pad)
-    if folder:
+    if perturb_x != 1:
+        # Control copy: the sheet stretched across its own origin column.
+        c = view["centre_x_px"] - view["crop_px"][0] + pad
+        cols = np.floor(c + (np.arange(sheet.shape[1]) + 0.5 - c) / perturb_x).astype(int)
+        inside = (cols >= 0) & (cols < sheet.shape[1])
+        model = np.zeros_like(sheet)
+        model[:, inside] = sheet[:, cols[inside]]
+    elif folder:
         alpha = Image.open(folder / f"{key}.png").getchannel("A")
         model = ndi.binary_fill_holes(np.asarray(alpha) >= 128)
         if model.shape != sheet.shape or any(
@@ -268,6 +291,8 @@ def main():
     height.add_argument("--z", nargs=2, type=float, metavar=("LOW", "HIGH"))
     p.add_argument("--left-leg", action="store_true",
                    help="Place leg-local meshes at robot X -1.10 and score the left leg region")
+    p.add_argument("--perturb-x", type=float, default=1.0,
+                   help="With --self-test, stretch the sheet copy across its origin by this factor")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--blender", default="/opt/homebrew/bin/blender")
     args = p.parse_args()
@@ -275,10 +300,12 @@ def main():
         args.z = REFERENCE["bands_z_m"][args.band]
     if args.z and ("foot_top" in args.views or not args.z[0] < args.z[1]):
         p.error("Z interval must increase and requires elevation views")
-    if args.blend and len({key.startswith("robot") for key in args.views}) > 1:
+    if args.blend and len({robot_frame(key) for key in args.views}) > 1:
         p.error("Choose either robot or leg-local coordinates")
     if args.left_leg and (not args.blend or not all(k.startswith("robot_") for k in args.views)):
         p.error("--left-leg requires a leg scene and turnaround views")
+    if args.perturb_x != 1 and not args.self_test:
+        p.error("--perturb-x requires --self-test")
     if args.blend and not args.blend.is_file():
         p.error("Missing .blend")
     out = args.out
@@ -293,7 +320,7 @@ def main():
     }
     with tempfile.TemporaryDirectory(dir=WORK) as tmp:
         folder = Path(tmp)
-        info = {"mesh_count": 0, "padding": {k: 8 for k in args.views}}
+        info = {"mesh_count": 0, "padding": {k: 8 if args.perturb_x == 1 else 64 for k in args.views}}
         if args.blend:
             (folder / "job.json").write_text(json.dumps(job))
             subprocess.run(
@@ -312,7 +339,9 @@ def main():
             )
             info = json.loads((folder / "render.json").read_text())
         report = {
-            "source": args.blend.name if args.blend else "Sheet identity test",
+            "source": args.blend.name if args.blend else (
+                "Sheet identity test" if args.perturb_x == 1 else f"Sheet copy stretched {args.perturb_x:g}x in X"
+            ),
             "mesh_count": info["mesh_count"],
             "collection": args.collection,
             "glob": args.glob,
@@ -325,11 +354,13 @@ def main():
             report["front_back_roi_x_m"] = [-2.8, 0.0]
         images = {}
         for key in args.views:
-            entry, img = compare(key, folder if args.blend else None, info["padding"][key], args.z, out, args.left_leg)
+            entry, img = compare(
+                key, folder if args.blend else None, info["padding"][key], args.z, out, args.left_leg, args.perturb_x
+            )
             report["views"][key] = entry
             images[key] = img
             print(key, entry["roi"])
-            if args.self_test:
+            if args.self_test and args.perturb_x == 1:
                 for name in ("roi", "without_exclusions"):
                     if name in entry:
                         m = entry[name]

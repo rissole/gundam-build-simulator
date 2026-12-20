@@ -10,6 +10,11 @@ from mathutils import Matrix, Vector
 
 ROOT = Path(__file__).resolve().parents[1]
 VIEWS = json.loads((ROOT / "views.json").read_text())["views"]
+ROBOT_FRAME = ("robot", "hip", "hipturn")
+
+
+def robot_frame(key):
+    return key.split("_")[0] in ROBOT_FRAME
 
 
 def axis(code):
@@ -58,7 +63,7 @@ def activate(scene, cam):
 
 def setup(keys):
     scene = bpy.context.scene
-    if len({k.split("_")[0] == "robot" for k in keys}) > 1:
+    if len({robot_frame(k) for k in keys}) > 1:
         raise ValueError("Choose either robot or leg-local coordinates")
     parent = scene.collection.children.get("presentation")
     if parent is None:
@@ -82,7 +87,7 @@ def setup(keys):
         ref.empty_image_offset = (-0.5, -0.5)
         ref.scale = (width / w, height / h, 1)
         ref.rotation_euler = rot.to_euler()
-        ref.location = centre + look * (6 if key.startswith("robot") else 3)
+        ref.location = centre + look * (6 if robot_frame(key) else 3)
         ref.empty_image_side = "FRONT"
         ref.empty_image_depth = "BACK"
         ref.use_empty_image_alpha = True
