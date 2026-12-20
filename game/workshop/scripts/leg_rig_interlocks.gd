@@ -51,7 +51,7 @@ static func conditions(rail) -> Dictionary:
 		"Finish moving the leg clamps first." if rail.release>0 and rail.release<5 else "Tap the leg clamps switch to RELEASE the empty holder first (on the bogie).")
 	result.bay=need("BOGIE AT BAY STOP",absf(rail.travel_z-float(spec.bay_z))<=rail.EPS,"Drive the bogie to the bay stop first (bogie box: TO BAY).")
 	result.front=need("LOWER GANTRY OPEN",front_open,"Open the lower gantry first (LOWER GANTRY panel at 8.4 m beside the left lift).")
-	result.hip=need("HIP GANTRY SECURED",gantry==null or gantry.support_secured(),"Secure the hip assembly on the gantry first.")
+	result.hip=need("HIP GANTRY SECURED",gantry==null or gantry.gantry_secured(),"Secure the hip assembly on the gantry first.")
 	result.complete=need("LEG COMPLETE",game.model.milestone(rail.active_assembly,"structural_ready"),"Complete the structural leg and every retaining connection first.")
 	result.neutral_roll=need("ROLL NEUTRAL",rail.roll_deg==0,"Roll the turnover back to neutral before lowering it.")
 	result.raised=need("TURNOVER RAISED",rail.roll_height_m>=rail._lift_max()-rail.EPS,"Raise the turnover fully before rolling.")

@@ -142,6 +142,11 @@ func support_secured(assembly: String="pelvis", model: AssemblyModel=null, state
 	var values: Array=jaws if state.is_empty() else state.jaws
 	return _location(model)=="support:"+spec.receiver_support and values.all(func(value):return is_zero_approx(value)) and waist_ready(state)
 
+## The hip seated on its gantry bearings, jaws closed and waist pins in. Unlike
+## support_secured(), the hip clamped on the heavy module rig does not count.
+func gantry_secured() -> bool:
+	return _location()=="support:"+spec.receiver_support and support_secured()
+
 func receiving_error(assembly: String="pelvis", destination: String="pelvis_gantry") -> String:
 	if destination=="bulky_fixture":
 		if template!=assembly or moving or height!=0:return "Fit matching inserts on the lowered, stopped empty heavy module rig."

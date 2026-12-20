@@ -39,6 +39,9 @@ var spec: Dictionary
 ## `lift_through`, e.g. the arm's upend) or approach (loaded glide to the
 ## route's final approach).
 var phase = ""
+## The parked crane's next pickup, read once per crane physics tick (null: read
+## it live). Choosing it checks every waiting load's receiver and source.
+var tick_next: Variant = null
 ## The beam origin while flying empty.
 var hook = Vector3.ZERO
 ## The load frame while flying loaded; the beam follows it as the crane rigs it.
@@ -157,9 +160,11 @@ func route() -> Dictionary:
 	var routes: Dictionary = spec.get("routes",{})
 	var key: String = crane.task
 	if crane._empty() and phase.is_empty() and crane.station == "park":
-		var next: String = crane.next_route()
+		var next: String = _next_route()
 		if routes.has(next):key = next
 	return routes.get(key,{})
+
+func _next_route() -> String:return crane.next_route() if tick_next == null else tick_next
 
 func ridden(key: String) -> bool:return spec.get("routes",{}).has(key)
 ## A ridden load's seat holds it once landed, so the rider releases the magnets
@@ -503,7 +508,7 @@ func halt() -> void:
 ## the platform never hangs beside another route's spreader.
 func _match_rig() -> void:
 	if not phase.is_empty() or not crane._empty() or crane.station != "park" or not crane.motion.is_empty():return
-	var next: String = crane.next_route()
+	var next: String = _next_route()
 	if ridden(next) and crane.task != next:
 		crane._select_route(next);_configure_route();crane._refresh()
 

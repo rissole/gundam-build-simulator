@@ -13,7 +13,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Thigh armour look review — 2026-12-20](#thigh-armour-look-review--2026-12-20): 3 open
 - [Robot parts kit review — 2026-12-20](#robot-parts-kit-review--2026-12-20): 3 open
 - [Orientation room — 2026-12-19](#orientation-room--2026-12-19): 24 open
-- [Crane hook ride: every route — 2026-12-19](#crane-hook-ride-every-route--2026-12-19): 8 open
+- [Crane hook ride: every route — 2026-12-19](#crane-hook-ride-every-route--2026-12-19): 9 open
 - [Crane hook ride: hip slice — 2026-12-19](#crane-hook-ride-hip-slice--2026-12-19): 13 open
 - [Playtester findings — 2026-12-19](#playtester-findings--2026-12-19): 4 open
 - [Too much text — 2026-12-18](#too-much-text--2026-12-18): 3 open
@@ -337,6 +337,7 @@ Check in play:
   first.") and there is no way back up except ropes, lifts or a stage restart.
 - [ ] The arms: is the upend over the cassette readable from the platform?
 - [ ] The core: does holding C to drive it in feel like "driving it in with the crane"?
+- [ ] Fixed 2026-12-20 (hip before or after the first leg): with the hip's waist pins out, the crane offers the foot and the leg trips; the hip comes first again once its pins are in. The leg rig's HIP GANTRY SECURED lamp now stays off until the hip is seated and secured on the gantry, not on the heavy module rig. Play-check both orders.
 
 ## Crane hook ride: hip slice — 2026-12-19
 

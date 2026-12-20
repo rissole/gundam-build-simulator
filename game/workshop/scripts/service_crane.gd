@@ -62,7 +62,7 @@ var tasks: Dictionary = {}
 var task = ""
 var assembly_payload = false
 var receiver_support = ""
-# Routes are hidden: an empty crane serves the next load in crane.order, and
+# Routes are hidden: an empty crane serves the first ready load in crane.order, and
 # travels to it from its current beam pose. Undo can request one route back.
 var travel_from: Variant = null
 var reacquire = ""
@@ -814,7 +814,10 @@ func _beam_pose() -> Transform3D:
 func physics(delta: float) -> void:
 	console.physics()
 	if game.paused:return
-	if ride != null:ride.physics(delta)
+	if ride != null:
+		ride.tick_next = next_route() if _empty() and station == "park" else null
+		ride.physics(delta)
+		ride.tick_next = null
 	if moving:
 		motion_obstruction = {}
 		var next = minf(1,progress+delta/5.0)
@@ -1073,13 +1076,21 @@ func next_hint() -> String:
 	var next: String = next_route()
 	return "" if next.is_empty() or next == reacquire else _ready_error(next)
 
-## The route an empty crane serves: a requested reacquire, otherwise the first
-## route in crane.order whose load still waits at its source.
+## The route an empty crane serves: a requested reacquire; the load it went to
+## collect, while that still waits and can go; otherwise the first route in
+## crane.order whose load waits at its source and can be collected now. A blocked
+## load never holds up a ready one, so the hip may go before or after the first
+## leg (user decision). When none can go, the first waiting route is named so
+## the console can say why.
 func next_route() -> String:
 	if reacquire in tasks:return reacquire
+	if station != "park" and tasks.has(task) and _waiting(task) and _ready_error(task).is_empty():return task
+	var blocked := ""
 	for key in Layout.layout().crane.get("order",tasks.keys()):
-		if _waiting(key):return key
-	return ""
+		if not _waiting(key):continue
+		if _ready_error(key).is_empty():return key
+		if blocked.is_empty():blocked = key
+	return blocked
 
 ## An undo reacquires its load where it is installed; other pickups are at the source.
 func _pickup_role(key: String) -> String:

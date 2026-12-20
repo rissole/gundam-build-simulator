@@ -28,6 +28,7 @@ class Braces extends WorkshopEquipment:
 class Gantry extends WorkshopEquipment:
 	var secured := true
 	func support_secured(_assembly: String = "pelvis", _model: AssemblyModel = null, _state: Dictionary = {}) -> bool:return secured
+	func gantry_secured() -> bool:return secured
 class Pins extends WorkshopEquipment:
 	var locked := false
 	func group_ready(_group: String, _data: Dictionary = {}) -> bool:return locked

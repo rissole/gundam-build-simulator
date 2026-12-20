@@ -222,6 +222,9 @@ func _build_equipment_and_builds() -> void:
 	equipment_factory.build(EQUIPMENT.filter(func(id):return id != "foot_fixture"))
 	gantry_dressing = preload("res://scripts/gantry_dressing.gd").new()
 	gantry_dressing.build(leg_layout.blockout,[equipment.get_equipment("left_lift"),equipment.get_equipment("right_lift")])
+	# The parked crane hangs the rig of the first load that can go now, before
+	# the save baseline, so a fresh workshop starts with nothing unsaved.
+	equipment.get_equipment("service_crane").ride._match_rig()
 
 ## Chooses the start stage and opens the save slot, restoring it unless staging.
 ## Returns the --stage flag from the command line.

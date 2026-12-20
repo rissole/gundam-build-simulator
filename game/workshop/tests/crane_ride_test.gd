@@ -17,6 +17,9 @@ func run() -> void:
 	fixture=game.equipment.get_equipment("module_supports")
 	for key in ["yaw","lean"]:
 		if not command(fixture,"lock:"+key):finish();return
+	# Pins out, the foot was the first load that could go; the next tick swaps the
+	# parked rig to the now-ready hip's.
+	await frames(2)
 	expect(ride.visible and crane.next_route()=="pelvis","platform hangs on the hook while the hip waits")
 	expect(not crane.menu_options().any(func(option):return option.action=="pickup"),"console does not offer the ridden pickup")
 	if not await call_and_board():finish();return

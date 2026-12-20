@@ -15,7 +15,9 @@ class Console extends CanvasLayer:
 	func physics() -> void:pass
 class Gate extends CraneParticipant:
 	var refusal="receiver unavailable"
-	func receiving_error(_uid: String = "", _support: String = "") -> String:return refusal
+	# Only the hip: the crane offers the first load that can go, so this gate
+	# must not accept the chest or head loads it also receives.
+	func receiving_error(uid: String = "", _support: String = "") -> String:return refusal if uid=="pelvis" else "Not this test's load."
 	func source_error(_uid: String = "") -> String:return ""
 func _initialize() -> void:call_deferred("run")
 func actions(crane: Node) -> Array:return crane.menu_options().map(func(option):return option.action)
