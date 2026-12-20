@@ -638,6 +638,16 @@ func _foot_frame() -> String:
 	])
 
 func _foot_core() -> String:
+	var error: String=foot_core_to_pitch()
+	if not error.is_empty():return error
+	return _foot_steps([
+		func():return _foot_bench("pitch","prep3","pitch"),
+		func():return _foot_fill("foot",["D02"]),
+	])
+
+## S3 up to the pitch actuator: the ring seated, the adapter in and pinned and
+## the cradle clevis bolted (D01). Desktop journeys mount the pitch from here.
+func foot_core_to_pitch() -> String:
 	var jig=_equipment("foot_jig")
 	return _foot_steps([
 		func():return jog(jig,"prop+"),
@@ -647,10 +657,8 @@ func _foot_core() -> String:
 		func():return jog(jig,"prop-"),
 		func():return "" if game.model.assemblies.ring.parent=="foot" else "ring: the prop did not seat it.",
 		func():return _foot_fill("foot",["K05","K06","K07","K08"]),
-		func():return _foot_bench("adapter","prep","adapter"),
+		func():return _foot_bench("adapter","prep10","adapter"),
 		func():return _foot_fill("foot",["K10","K11","D01"]),
-		func():return _foot_bench("pitch","prep3","pitch"),
-		func():return _foot_fill("foot",["D02"]),
 	])
 
 func _foot_drives() -> String:
@@ -660,12 +668,12 @@ func _foot_drives() -> String:
 		func():return jog(jig,"carriage-"),
 		func():return "" if game.model.assemblies.forefoot.parent=="foot" else "forefoot: the carriage did not join it.",
 		func():return _foot_fill("foot",["H04","H05","H06"]),
-		func():return _foot_bench("roll_drive","prep","roll_drive"),
+		func():return _foot_bench("roll_drive","prep7","roll_drive"),
 		func():return _foot_fill("foot",["D03"]),
 		func():return jog(jig,"prop-"),
-		func():return _foot_bench("junction_box","prep2","junction_box"),
+		func():return _foot_bench("junction_box","prep8","junction_box"),
 		func():return _foot_fill("foot",["E01","E02","E03","E04","D05"]),
-		func():return _foot_bench("toe_drive","prep4","toe_drive"),
+		func():return _foot_bench("toe_drive","prep9","toe_drive"),
 		func():return _foot_fill("foot",["D06"]),
 		func():return command(jig,"toe"),
 		func():return jog(jig,"carriage+"),

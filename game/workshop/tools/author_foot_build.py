@@ -567,6 +567,7 @@ outer = shell('A05', uid('FA-404'), [upper[0], 'pitch'], 'outer-guard', 'Outer g
 F.milestones['complete'] = list(F.slots)
 F.milestones['cradle_secured'] = [cradle]+cradle_hw
 F.milestones['sole_complete'] = [s for s in F.slots if F.slots[s].get('merge_group') in ('rear-sole', 'forefoot-sole')]
+F.milestones['pitch_secured'] = clevis_a+['pitch']+pitch_pins
 F.milestones['frame'] = [s for s in F.slots if F.slots[s].get('merge_group') == 'rear-frame' and s not in [cradle]+cradle_hw]
 FORE.milestones['prepared'] = list(FORE.slots)
 for d in (F, FORE):   # roll the foot onto its side only for the underside work
@@ -606,9 +607,9 @@ assert len(new_items)+len(EXISTING) == 736
 BUILDS = [
     dict(id='ring', definition='ring', label='Ankle ring', base='FA-200__001', home=[11.75, .86, 4.45]),
     dict(id='forefoot', definition='forefoot', label='Forefoot frame', base='FA-104__001', home=[11.75, .86, 5.55], home_rotation_degrees=[0, 0, 0]),
-    dict(id='roll_drive', definition='roll_actuator', label='Roll actuator', base=ROLL_MAP['FA-513__001'], home=[-10.1, .86177, .1], home_rotation_degrees=[0, 0, 90]),
-    dict(id='toe_drive', definition='forefoot_actuator', label='Forefoot actuator', base=TOE_MAP['FA-513__001'], home=[-6.5, .86177, .1], home_rotation_degrees=[0, 0, 90]),
-    dict(id='junction_box', definition='junction_box', label='Junction box', base='FA-600__001', home=[-8.98, .86, -.12]),
+    dict(id='roll_drive', definition='roll_actuator', label='Roll actuator', base=ROLL_MAP['FA-513__001'], home=[19.5, .86177, .1], home_rotation_degrees=[0, 0, 90]),
+    dict(id='toe_drive', definition='forefoot_actuator', label='Forefoot actuator', base=TOE_MAP['FA-513__001'], home=[22.7, .86177, .1], home_rotation_degrees=[0, 0, 90]),
+    dict(id='junction_box', definition='junction_box', label='Junction box', base='FA-600__001', home=[20.62, .86, -.12]),
     dict(id='adapter', definition='ankle_adapter', label='Roll adapter', base='FA-201__001', home=[11.75, 1.12, 6.6]),
 ]
 # The right foot keeps the prepared FA-01 context it showed before this build existed.

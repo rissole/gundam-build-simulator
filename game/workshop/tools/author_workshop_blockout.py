@@ -153,23 +153,26 @@ def parts_hall():
     d1 = next(u for u in out["units"] if u["id"] == "divider_1")
     out["fasteners"] = dict(x0=d1["x0"], x1=d1["x1"], z0=MOUTH_Z, z1=MOUTH_Z+0.35, families=FASTENERS, colour=FASTENER_COLOUR)
     # Workbenches: worker stands south (+Z) of the bench, facing the aisles.
-    def bench(n, x0, letters, ids):
+    def bench(n, x0, letters, ids, dz=0.0):
         stations = []
         for uid, letter, offset in zip(ids, letters, (.65, 1.95)):
             x = round(x0+offset, 3)
-            pod = dict(x0=round(x-.18,3), x1=round(x+.18,3), z0=.40, z1=.50, top=.84,
+            pod = dict(x0=round(x-.18,3), x1=round(x+.18,3), z0=round(.40+dz,3), z1=round(.50+dz,3), top=.84,
                        turn=round(x-.09,3), tilt=round(x+.09,3))
-            stations.append(dict(id=uid, letter=letter, x=x, z=.1, y=1.45, radius=.55, pod=pod))
+            stations.append(dict(id=uid, letter=letter, x=x, z=round(.1+dz,3), y=1.45, radius=.55, pod=pod))
         return dict(id=f"bench_{n}", title=f"Workbench {n}", x0=x0, x1=round(x0+2.6,3),
-                    z0=-.3, z1=.5, top=.8, stations=stations)
+                    z0=round(-.3+dz,3), z1=round(.5+dz,3), top=.8, stations=stations)
 
-    out["benches"] = [bench(1,-11.4,"AB",["prep","prep2"]), bench(2,-7.8,"CD",["prep3","prep4"])]
+    # Benches 3 and 4 stand in the Foot Bay beside the foot jig, for the foot's
+    # bench interludes (roll and forefoot drives, junction box).
+    out["benches"] = [bench(1,-11.4,"AB",["prep","prep2"]), bench(2,-7.8,"CD",["prep3","prep4"]),
+                      bench(3,FOOT_BENCH_X[0],"EF",["prep7","prep8"],FOOT_BENCH_DZ), bench(4,FOOT_BENCH_X[1],"GH",["prep9","prep10"],FOOT_BENCH_DZ)]
     # Keep the scenario homes and crane sources authoritative.
     from author_pauldrons import STORES
     builds = json.loads((ASSETS / "pitch-workshop.json").read_text())["builds"]
     # The frame-up foot retires the bench heel pads; its bench interludes start here too.
     foot = json.loads((ASSETS / "foot-build-content.json").read_text())
-    builds = [b for b in builds if b["id"] not in foot["remove_builds"]]+[b for b in foot["builds"] if b["home"][0] < 0]
+    builds = [b for b in builds if b["id"] not in foot["remove_builds"]]+[b for b in foot["builds"] if b["id"] in ("roll_drive","toe_drive","junction_box")]
     out["starts"] = [dict(build=b["id"], x=b["home"][0], z=b["home"][2]) for b in builds]
     out["stands"] = [dict(id=side+"_pauldron_store", x=x, z=z, w=1.2, d=1.3)
                      for side, (x,z) in STORES.items()]
@@ -186,13 +189,17 @@ def parts_hall():
 # else sits in compact cabinets of 12 drawers (2 wide, 6 high).
 KIT_LARGE = [["FA-100-A","FA-100-B"],["FA-101","FA-102"],["FA-104-B","FA-106"],["FA-105","FA-210"],
              ["FA-300","FA-301"],["FA-401-L","FA-402"],["FA-403-L","FA-404-L"],["FA-400","FA-606-A"]]
+# Kit racks stand in the Foot Bay east of the foot jig, around two aisles
+# (x 18.2-20.0 and 23.0-24.4) a few metres from the jig panel. Benches 3-4 close
+# their south end, clear of the right arm store (x 20.3-21.7, z -6.3 to -2).
 KIT_ROWS = [  # facing, fixed coordinate range, run start, run end (metres along the free axis)
-    ("south", (9.4, 10.0), -10.9, -3.7),
-    ("east", (-11.5, -10.9), 9.4, 5.2),
-    ("west", (-4.1, -3.5), 9.4, 5.2),
-    ("north", (10.0, 10.6), -10.9, -8.5),
-    ("north", (10.0, 10.6), -5.3, -3.7),
+    ("east", (17.6, 18.2), 1.3, 7.8),
+    ("west", (20.0, 20.6), 1.3, 7.6),
+    ("east", (22.4, 23.0), 1.3, 7.6),
+    ("west", (24.4, 25.0), 2.6, 7.6),
 ]
+FOOT_BENCH_X = (18.2, 21.4)
+FOOT_BENCH_DZ = 0.0
 
 
 def foot_kit(hall):
@@ -503,6 +510,19 @@ def contract():
     # The ring and the first forefoot rail start on this table beside the jig.
     jig=foot_jig()
     box("foot_kit_table",jig["kit_table"]["center"],jig["kit_table"]["size"],"dark")
+    # The sole support's rig-base pit under the jig: a lined well under a
+    # slotted floor plate with a yellow lip. The parked support sinks into it.
+    pit=jig["pit"]
+    px0,px1,pz0,pz1,depth=pit["x"][0],pit["x"][1],pit["z"][0],pit["z"][1],pit["depth"]
+    box("foot_sole_pit_plate",[(px0+px1)/2,.007,(pz0+pz1)/2],[px1-px0,.01,pz1-pz0],"dark",solid=False)
+    for name,at,size in [("w",[px0-.04,.009,(pz0+pz1)/2],[.08,.014,pz1-pz0+.16]),("e",[px1+.04,.009,(pz0+pz1)/2],[.08,.014,pz1-pz0+.16]),
+                         ("n",[(px0+px1)/2,.009,pz0-.04],[px1-px0,.014,.08]),("s",[(px0+px1)/2,.009,pz1+.04],[px1-px0,.014,.08])]:
+        box(f"foot_sole_pit_lip_{name}",at,size,"yellow",solid=False)
+    # The liner stops 5 cm under the floor so no face is coplanar with it.
+    for name,at,size in [("w",[px0,-depth/2-.025,(pz0+pz1)/2],[.05,depth-.05,pz1-pz0-.06]),("e",[px1,-depth/2-.025,(pz0+pz1)/2],[.05,depth-.05,pz1-pz0-.06]),
+                         ("n",[(px0+px1)/2,-depth/2-.025,pz0],[px1-px0-.06,depth-.05,.05]),("s",[(px0+px1)/2,-depth/2-.025,pz1],[px1-px0-.06,depth-.05,.05]),
+                         ("base",[(px0+px1)/2,-depth,(pz0+pz1)/2],[px1-px0,.05,pz1-pz0])]:
+        box(f"foot_sole_pit_liner_{name}",at,size,"dark",solid=False)
     for owner,frame in data["foot_storage"].items():
         for side in [-1,1]:
             x=frame["position"][0]+side*.43;z=frame["position"][2]+1.13
@@ -965,7 +985,8 @@ def foot_jig():
         # The roll sweep (±0.95 m about the centreline) waits for the player to step out.
         sweep=dict(half_width=1.25,z=[2.9,8.3],height=2.4),
         panel=[r(LIMB_X+2.3),0,5.6],
-        kit_table=dict(center=[11.75,.4,5.5],size=[1.0,.8,3.2]))
+        kit_table=dict(center=[11.75,.4,5.5],size=[1.0,.8,3.2]),
+        pit=dict(x=[13.2,15.0],z=[5.9,8.9],depth=1.8))
 
 
 def cradle_task(data, carrier, park):
