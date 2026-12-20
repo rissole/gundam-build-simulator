@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Emit design/legs/foot-and-ankle/build-steps.csv. Revision 2 (review fixes), plus the
-sole-pallet hand-off of the leg holder's Revision 3 (2026-12-21): R01, T01, T04-T06.
+sole-pallet hand-off of the leg holder's Revision 3.1 (2026-12-21): K01, R01, T01, T04-T06.
 
 Usage: python3 design/game/build-checks/gen_foot_steps.py <repo root>
 """
@@ -70,7 +70,7 @@ s("C03", S, "rig", "rear-fittings", "bolt", "FA-230-A×1;FA-230-B×1", bw("H-240
 # ---------------- S3 ankle core ----------------
 S = "S3 ankle core"
 s("K01", S, "rig", "rig", "engage", tool=JOG, access="-", prereq="C02",
-  notes="CORE PROP up through the open frame centre (and the flush-parked sole support) to PREP: ring ghost ~250 mm above the pin line, clear of the cheek tops.")
+  notes="CORE PROP up through the open frame centre (and the centre openings of the parked sole support and sole pallet #1) to PREP: ring ghost ~250 mm above the pin line, clear of the cheek tops.")
 s("K02", S, "rig", "ring", "place", "FA-200×1", tool=TWO, access="+Z", prereq="K01", group="ring",
   notes="Ring rests level on the prop's three pads, ~1.8 m above the floor.")
 s("K03", S, "rig", "ring", "place", "FA-204×2", tool="bushing driver", access="+-X", prereq="K02", group="ring",
@@ -224,7 +224,7 @@ s("P10", S, "rig", "rig", "engage", tool=JOG, access="-", prereq="P01",
 # ---------------- S10 handover and armour ----------------
 S = "S10 armour"
 s("R01", S, "rig", "rig", "engage", tool=JOG, access="-", prereq="P04;P05;P06;P07;P08;P09;P10",
-  notes="SOLE SUPPORT (B5 sole cradle, parked flush in the rig base) jogs up on RAISE carrying sole pallet #1 to HANDOVER and turns green with all six pads in the pallet's seats (sole datum 0.55 m); each seat's two twist locks enter that pad's underside bores and lock.")
+  notes="SOLE SUPPORT (B5 sole cradle, parked in the rig base with pallet #1's highest point, its twist-lock heads, at most 0.10 m above the floor) jogs up on RAISE carrying the pallet to HANDOVER. It turns green with all six pads in the pallet's seat pockets (sole datum 0.55 m) and the twist locks shut: each seat's two heads enter that pad's underside slots, and the sole support turns the pallet's two lock shafts and the heads turn 90° and draw down.")
 s("R02", S, "rig", "rig", "engage", tool=SW, access="-", prereq="R01;D07",
   notes="REAR CLAMPS switch -> open (lamp): jaws open and the clamp beams fold down to the rig base, clearing the shells' approaches. The foot now sits on the sole support: jig-to-fixture handover.")
 def shell(sid, pid, label, access, prereq, group, note):
@@ -245,11 +245,11 @@ s("T02", S, "rig", "rig", "engage", tool=JOG, access="-", prereq="T01", notes="T
 s("T03", S, "rig", "rig", "engage", tool=JOG, access="-", prereq="T02",
   notes="TURN 90 deg so the adapter flange faces the shin's landing position on the leg rig (B5).")
 s("T04", S, "leg-rig", "rig", "engage", tool=JOG, access="-", prereq="T03",
-  notes="SEAT: the foot arrives at the shin's landing position on the leg rig, 0.35 m lower than today (lying axis 2.35 m), with the sole support and pallet #1 still carrying it; the pallet's side lugs sit on the axis at x +-0.85 for the tailstock fork. LAST FOOT-OWNED STEP BEFORE WITHDRAWAL. The shin lands on the adapter key next (leg:S01), then the leg fits the four shin bolts (leg:S02), closes the tailstock fork on the pallet lugs (leg:S03) and mates the parked FA-605-L shin plug.")
+  notes="SEAT: the foot arrives at the shin's landing position on the leg rig, 0.35 m lower than today (lying axis 2.35 m), with the sole support and pallet #1 still carrying it; the pallet's lug pins (|x| 0.80-1.05) sit on the axis for the tailstock fork. LAST FOOT-OWNED STEP BEFORE WITHDRAWAL. The shin lands on the adapter key next (leg:S01), then the leg fits the four shin bolts (leg:S02), brings the tailstock IN onto the lug pins (leg:S03) and mates the parked FA-605-L shin plug.")
 s("T05", S, "leg-rig", "rig", "engage", tool=JOG, access="-", prereq="T04;leg:S02;leg:S03",
-  notes="WITHDRAW: the sole support unlocks from pallet #1's back and withdraws (B5 0..1 stroke, 0.45 m in 2 s), leaving the pallet on the tailstock fork; then the rig may return home. Needs the leg's shin bolts in (leg:S02) and the tailstock fork on the pallet lugs (leg:S03).")
-s("T06", S, "leg-rig", "rig", "engage", tool=JOG, access="-", prereq="T05;leg:D01",
-  notes="RECOVER pallet #1 after the left leg leaves the station (leg:D01: tailstock away, the fork withdrew 0.6 m with the pallet and holds it at the lowered axis). The foot rig drives along the lane into the tailstock portal, the sole support locks the pallet's back, and the fork opens (tailstock interlock: open with an empty leg only while the sole support is locked to the pallet). The rig returns and parks the pallet flush. The right foot's carrier presentation needs this: fork empty.")
+  notes="WITHDRAW: the sole support draws its back bolts from pallet #1, withdraws (B5 0..1 stroke, 0.45 m in 2 s) and lowers below 1.0 m, leaving the pallet on the tailstock fork; then the rig returns home under the portal carriage. Needs the leg's shin bolts in (leg:S02) and the tailstock IN on the lug pins (leg:S03).")
+s("T06", S, "leg-rig", "rig", "engage", tool=JOG, access="-", prereq="T05;leg:D02",
+  notes="RECOVER pallet #1 once the left leg has left the station (leg:D02; since leg:D01 the tailstock has held the pallet 0.6 m off the old sole plane). Tailstock IN first returns the pallet to the seat pose (allowed with no leg at the station). The foot rig runs in under the portal carriage, raises its sole support and advances 0.45 m to the pallet's back; the capture shoots the back bolts. Tailstock OPEN (only while the back bolts are shot) retracts the latches and backs the fork off. The rig withdraws, lowers, returns and parks the pallet as before S10 (highest point at most 0.10 m). The right foot's carrier presentation needs this: fork empty.")
 
 with open(OUT, "w", newline="") as f:
     w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))

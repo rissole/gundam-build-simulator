@@ -482,15 +482,18 @@ same at-rest/ownership-boundary rules as the leg. Remove persisted `path`, `goal
 the left foot RAISE/TRAVEL/TURN/SEAT and gives the right foot a goal/procedure link.
 
 **Sole pallet (2026-12-21, approved design, not built).** The
-[leg holder Revision 3](leg-holder-and-gantry-grip.md#sole-pallet-hand-off-h3)
-puts the foot on a sole pallet. The sole support carries pallet #1 from foot S10,
-the six pads twist-locked into its seats. At SEAT the leg rig's tailstock fork
-takes the pallet's side lugs (leg S03). WITHDRAW (foot T05) unlocks the pallet's
-back and leaves the pallet on the tailstock. A new RECOVER move (foot T06, after
-leg D01) drives into the tailstock portal, locks the pallet's back and parks it
-flush. Inside the portal the rig stays within |x| ≤ 0.80 m of the lane at
-1.0–5.0 m height and ±1.45 m below 1.0 m. The heights above predate the 2.70 m
-and 2.35 m lying axes; the
+[leg holder Revision 3.1](leg-holder-and-gantry-grip.md#sole-pallet-hand-off-h3-revision-31)
+puts the foot on a sole pallet. The sole support carries pallet #1 from the start,
+parked 0.205 m deeper so the pallet's twist-lock heads stay ≤ 0.10 m; at HANDOVER
+(foot S10) the capture shuts the twist locks. At SEAT the leg rig's tailstock
+comes IN onto the pallet's lug pins (leg S03). WITHDRAW (foot T05) draws the back
+bolts, withdraws 0.45 m and lowers below 1.0 m, leaving the pallet on the
+tailstock. A new RECOVER move (foot T06, after leg D02 and a tailstock IN) runs
+into the portal, shoots the back bolts, and after tailstock OPEN parks the pallet
+again. Inside the portal the rig and the foot carrier keep to the 3.1 envelope:
+with the spindle carriage parked high, everything below 4.81 m; once it lowers,
+nothing above 1.0 m under it, and |x| ≤ 0.80 m at 1.0–5.0 m in front of it. The
+heights above predate the 2.70 m and 2.35 m lying axes; the
 [foot build design](../legs/foot-and-ankle/build-design.md#foot-rig-what-the-conversion-must-provide)
 carries the current ones.
 

@@ -1,6 +1,6 @@
 # Left leg build design (look demo)
 
-2026-12-20 · Design only, under delegated authority · Revised after independent review · 2026-12-21: rig requirements answered by the approved [leg holder](../game/leg-holder-and-gantry-grip.md) Revision 3
+2026-12-20 · Design only, under delegated authority · Revised after independent review · 2026-12-21: rig requirements answered by the approved [leg holder](../game/leg-holder-and-gantry-grip.md) Revision 3.1
 
 How the left leg, from hip ball to ankle flange, is built on the leg rig for the
 [look demo](../game/look-demo-plan.md) (phase 2).
@@ -213,15 +213,17 @@ Left leg:
 1. Foot T01–T04: the foot rig raises, travels, turns and seats the complete foot
    at the leg rig's foot station. Its sole support keeps holding, with sole
    pallet #1 twist-locked under the six pads
-   ([pallet hand-off](../game/leg-holder-and-gantry-grip.md#sole-pallet-hand-off-h3)).
+   ([pallet hand-off](../game/leg-holder-and-gantry-grip.md#sole-pallet-hand-off-h3-revision-31)).
 2. S01: the shin lands on the adapter key and the holder's outer shin nose (a
    ridden trip). The seat holds.
 3. S02: four M36 through the shin plate into the adapter.
-4. S03: the tailstock fork closes on the pallet's side lugs.
-5. Foot T05: the sole support unlocks from the pallet's back and withdraws; the
-   pallet stays on the tailstock. T01, the first roll, needs foot T05.
-6. After D01 (tailstock away, pallet #1 still in the fork), foot T06 RECOVER
-   takes the pallet back to the foot rig.
+4. S03: tailstock IN; the fork advances along the lane onto the pallet's lug
+   pins and latches.
+5. Foot T05: the sole support draws its back bolts and withdraws; the pallet
+   stays on the tailstock. T01, the first roll, needs foot T05.
+6. D01's tailstock AWAY holds pallet #1 0.6 m off the sole. After D02 (the leg
+   has left the station), foot T06 RECOVER takes the pallet back to the foot
+   rig.
 
 Foot first matches today's accepted flow, and it gives the shin two supports (key
 and outer shin nose) when it lands. The foot design's T03/T04 text says the flange "faces the
@@ -232,13 +234,15 @@ the foot author is asked to align the wording.
 design Q7). Its pages differ only at the start:
 
 1. The empty holder is home, released. NEXT LEG switches to the right
-   strongback, then GRAB deploys its noses.
+   strongback, then an empty GRAB (at build, no head condition) deploys its
+   noses.
 2. The ridden trip lands the pallet and foot on the foot carrier (trip and
-   receiver unchanged). The carrier makes its 90° turn and presents the pallet's
-   side lugs to the tailstock fork, which must be empty (foot T06 done).
+   receiver unchanged), which bolts the pallet's back. The carrier makes its 90°
+   turn and presents the pallet's lug pins to the tailstock fork, which must be
+   empty (foot T06 done).
 3. S01–S02 are the same: shin, bolts.
-4. S03-R: the fork closes on the lugs and the carrier withdraws. Pallet #2 stays
-   on the tailstock; there is no removal trip.
+4. S03-R: tailstock IN; the carrier draws its back bolts, withdraws and leaves.
+   Pallet #2 stays on the tailstock; there is no removal trip.
 5. FA-605-R arrives fitted with its plug parked, so S06 is the same.
 
 All later pages mirror the left leg.
@@ -371,17 +375,20 @@ plus stores walks.
   noses through the outer windows (Q6). Released, it stays ≥ 0.53 m from the
   leg; parked, ≥ 1.23 m outside the roll sweep. The corridor widens to X9.5–16.5
   and runs to Z32.4.
-- **Turnover** (settled by Revision 3): it grips at the pad windows and the
+- **Turnover** (settled by Revision 3.1): it grips at the pad windows and the
   pallet, never on armour. Before each lift the clamps release (pins out, noses
   in, struts folded) with the heads gripping: a lined headstock cup on the ball
   band (Z9.00–9.65) and the tailstock fork on the sole pallet, which drives the
-  roll. Stops at 0 and 180 only. After lowering at roll 0, GRAB re-seats the
-  noses. One cycle: release, lift, roll, galleries HIGH and back, roll, lower,
-  GRAB.
-- **Rig galleries** (settled by Revision 3): one per side on the transfer
+  roll. The fork advances along the lane onto the pallet's lug pins. Stops at 0
+  and 180 only. After lowering at roll 0, GRAB re-seats the noses. One cycle:
+  release, lift, roll, galleries HIGH and back, roll, lower, GRAB. The headstock
+  grips once per leg (T01) and parks at D01; the tailstock is IN from S03 to
+  D01, so the heads grip at every roll-0 page in between.
+- **Rig galleries** (settled by Revision 3.1): one per side on the transfer
   table, each with its own lever: STOW, LOW (deck 1.50 m, leaves out, roll-0
   work and during lift and roll) and HIGH (3.20 m, only at roll 180, raised),
-  with a stair at the foot end. Reach from the leaf edge is 1.91 m to the front
+  with a stair at the foot end. Both decks' leaves are cut back at y 2.6–3.0 and
+  4.5–6.3 over the struts' fold sweeps. STOW is needed only for travel. Reach from the leaf edge is 1.91 m to the front
   centreline at roll 0 and 1.91–1.97 m to the rear at roll 180. (From the floor
   at 2.70 m the fork bolts were seen from only 4–6 of about 140 standing spots.)
 - **Rig jib hoist** for cylinders and plates (10 lifts per leg). It follows the
@@ -397,10 +404,13 @@ plus stores walks.
   gripping and the clamps released, because the deployed struts sit in their
   1.2 m pull zone (holder H4). GRAB follows.
 - **Milestones:** `dock_ready` (D01's prerequisites) replaces `structural_ready`
-  for travel and rise. Travel also needs the heads parked, the galleries at STOW
-  and the clamps engaged. Tilt and rise happen at the tower at each bay stop,
+  for travel and rise. Travel also needs the heads parked, the strongback-side
+  gallery at STOW and the clamps engaged. Index (D02) needs no gallery state. Tilt and rise happen at the tower at each bay stop,
   whose carriage takes the holder's trunnion (holder top at world 7.70 m, 0.50 m
   under the 8.4 deck). `complete` comes after D05.
+- **Empty holder:** with nothing carried, the clamps switch works at build with
+  no head condition (the empty GRAB that deploys the next hand), and every empty
+  holder move (table lever, travel, tower LOWER) needs release 5.
 - **Equipment the holder redesign changes** (Revision 3, not built): out go the
   masts, rear spine, yokes and the leg rig's foot support. In come the
   headstock, the tailstock portal and two sole pallets, the bay towers, the
