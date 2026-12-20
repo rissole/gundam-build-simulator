@@ -136,24 +136,26 @@ withdrawal). Then the rear side skirts PV-521-L/-R, the outer plates PV-510-L/-R
 and the front guards PV-500-L/-R with their top panels go on. Guards may wait until
 both legs are docked.
 
-If the player bench-builds the hip cylinders (step 3 of the leg sequence), each
-cartridge is barrel PV-201, gland PV-202, rod PV-203, eyes PV-204/205, valve block
+The player bench-builds all six hip cylinders before the leg sequence needs
+them; each cartridge is barrel PV-201, gland PV-202, rod PV-203, eyes PV-204/205, valve block
 PV-206, index rail and pin PV-207/208, collar PV-209 and hose pair PV-402.
 
-### Open questions for the user
+### Decisions (user, 2026-12-20)
 
-1. Front guard hinge: a transverse top hinge that lets the thigh push the guard
-   forward (chosen here, as on classic real-robot designs) replaces the 2026-10-24
-   outboard service hinge.
-2. Outer plates follow the turnaround's larger size rather than "small".
-3. Does the player bench-build all six hip cylinders, one per position with the
-   rest supplied, or none?
-4. Is the moving waist band hip-owned or the chest's lowest abdomen segment?
+Chosen on the [hip decisions page](https://claude.ai/artifact/Gort9X8PN1uHenTvsxeq5E):
 
-Checked: the game already allows either order. Only the leg rig's rise into the
-hip (`rise+` in `leg_rig_interlocks.gd`) needs the hip secured on the gantry;
-building the leg does not. The stage list puts the hip first only as a
-checkpoint order.
+1. **Front guards hinge at the top.** The thigh lifts the guard as it swings; it
+   also swings up for service. This replaces the 2026-10-24 outboard service hinge.
+2. **Outer hip plates at the turnaround's size,** |X| 1.84..2.20, Z9.00..10.35,
+   replacing the confirmed design's "small" plates.
+3. **The player bench-builds all six hip cylinders** (PV-201 to PV-209 and the hose
+   pair, about 60 parts in all).
+4. **The hip owns the upper waist band** PV-550–552: it is built on the rig with
+   the rest of the waist, so the hip looks finished on the gantry before the chest.
+
+The game already allows the hip and the first leg in either order: only the leg
+rig's rise into the hip (`rise+` in `leg_rig_interlocks.gd`) needs the hip secured
+on the gantry.
 
 ### Concept sheets to make next
 
