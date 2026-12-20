@@ -1,6 +1,6 @@
 # Leg holder and gantry grip (look demo)
 
-2026-12-20 · Revision 2 · Design only, nothing built or run in Godot · Delegated authority
+2026-12-21 · Revision 3 · Design only, nothing built or run in Godot · Look changes (horn ends, outer pad windows, galleries) **approved by the user 2026-12-21**
 
 Two equipment redesigns that the [equipment clearance audit](equipment-clearance-2026-12-20.md)
 (on main since 306821b) deferred:
