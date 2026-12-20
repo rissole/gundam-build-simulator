@@ -1,6 +1,6 @@
 # PV-01 hip assembly concept sheets
 
-2026-12-20 · Look demo phase 1 · **generated, not user-approved**
+2026-12-20 · Look demo phase 1 · **approved by the user 2026-12-20** (all four sheets; drawing errors below are fixed in the model, not redrawn)
 
 | Sheet | Selected image | What to review |
 | --- | --- | --- |

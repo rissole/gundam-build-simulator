@@ -157,11 +157,13 @@ The game already allows the hip and the first leg in either order: only the leg
 rig's rise into the hip (`rise+` in `leg_rig_interlocks.gd`) needs the hip secured
 on the gantry.
 
-### Concept sheets to make next
+### Concept sheets
 
-Assembled (front, side, back, three-quarter), armour exploded and structure
-(armour off, waist mechanism, sockets and cylinders) in the turnaround style,
-labelled with these part numbers. Then the user approves them before modelling.
+Approved by the user 2026-12-20: [assembled](images/pv01-assembled.jpg),
+[armour exploded](images/pv01-armor.jpg), [structure](images/pv01-structure.jpg)
+and [hip cylinder](images/pv200-cylinder.jpg). They govern the hip's look; this
+spec governs dimensions and part identity where they differ. Known drawing errors
+are listed in the [register](images/README.md).
 
 ## Confirmed design
 

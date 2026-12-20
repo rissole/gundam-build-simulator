@@ -98,8 +98,8 @@ thigh armour.
 - Leg: approved. Resolve the [remaining mismatches](../../models/leg-lg01/MODELING_NOTES.md#remaining-mismatches-with-the-concept-sheets)
   in favour of the sheets (knee width, ankle-guard thickness, foot roof, detail
   density).
-- Hip/waist: update `pelvis-and-waist.md` to the 3.60 m silhouette, then generate
-  assembled, armor and structure sheets in the turnaround style.
+- Hip/waist: spec updated and [sheets](../torso/images/README.md) approved
+  (user, 2026-12-20).
 
 ### 2. Breakdown and build design per section (docs)
 
@@ -112,7 +112,7 @@ thigh armour.
 - **Hip, on the heavy module rig.** Parts list and build sequence drafted
   2026-12-20 in [hip-components.csv](../torso/hip-components.csv) and the
   [hip spec](../torso/pelvis-and-waist.md#look-demo-revision--2026-12-20); exploded
-  view comes with the concept sheets. Bridge → socket housings → waist bearing, yoke and lean → crane to gantry;
+  views in the approved sheets. Bridge → socket housings → waist bearing, yoke and lean → crane to gantry;
   front guards after the legs dock.
 - Hip before or after the leg: already free in play; only docking needs the hip
   on the gantry (checked 2026-12-20).
