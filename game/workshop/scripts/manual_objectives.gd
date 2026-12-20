@@ -150,7 +150,7 @@ static func evaluate(game, owner: String, page: Dictionary) -> Dictionary:
 		var expected: Dictionary = cumulative.get(machine_id,scope.get(machine_id,{})).duplicate(true)
 		# A later physical state can retire a temporary requirement (for example
 		# latched backpack hinges no longer need crane tension).
-		if not proves(game,objective.get("completed_by",{})):
+		if not proves(game,_bind(objective.get("completed_by",{}),owner)):
 			expected.merge(machine.manual_effect(effect_objective),true)
 		cumulative[machine_id] = expected
 		if blind.is_empty() and _machines_match(game,cumulative) and guards.all(func(guard):return proves(game,guard)):latest = k
@@ -169,7 +169,7 @@ static func evaluate(game, owner: String, page: Dictionary) -> Dictionary:
 	var physical_complete := true
 	for i in objectives.size():
 		if objectives[i] is Dictionary and not _objective_slots(objectives[i]).is_empty() and not ticked[i]:physical_complete = false
-	if physical_complete and proves(game,page.get("completed_by",{})):
+	if physical_complete and proves(game,_bind(page.get("completed_by",{}),owner)):
 		# Use the same resolved ticks in the sidebar and both objective panels.
 		ticked.fill(true)
 		for index in sequence:
@@ -216,6 +216,11 @@ static func proves(game, condition: Dictionary, states: Dictionary = {}) -> bool
 		return not condition.all.is_empty() and condition.all.all(func(item):return proves(game,item,states))
 	if condition.has("any"):
 		return condition.any.any(func(item):return proves(game,item,states))
+	# A shared definition's page (six identical cartridges) names its own
+	# assembly as "@self": mounted somewhere retires its jig steps.
+	if condition.has("mounted"):
+		var id := str(condition.mounted)
+		return game.model.assemblies.has(id) and not str(game.model.assemblies[id].parent).is_empty()
 	if condition.has("slot"):
 		var named := "slot:%s/%s"%[str(condition.owner),str(condition.slot)]
 		if states.has(named):return bool(states[named])
@@ -225,6 +230,26 @@ static func proves(game, condition: Dictionary, states: Dictionary = {}) -> bool
 	if machine == null:return false
 	if condition.has("state"):return _state_matches(condition.state,states[id] if states.has(id) else machine.manual_state())
 	return machine.manual_proves(condition)
+
+## A completion condition with "@self" replaced by the evaluated owner.
+## Walks the condition; one without "@self" is returned as it is, uncopied.
+static func _bind(condition: Dictionary, owner: String) -> Dictionary:
+	if condition.is_empty() or not _names_self(condition):return condition
+	var bound: Dictionary = {}
+	for key in condition:
+		var value = condition[key]
+		if value is Array:bound[key] = value.map(func(item):return _bind(item,owner) if item is Dictionary else item)
+		elif value is Dictionary:bound[key] = _bind(value,owner)
+		else:bound[key] = owner if value is String and value == "@self" else value
+	return bound
+
+static func _names_self(condition: Dictionary) -> bool:
+	if condition.get("mounted") == "@self" or condition.get("owner") == "@self":return true
+	for key in ["all","any"]:
+		if condition.get(key) is Array:
+			for item in condition[key]:
+				if item is Dictionary and _names_self(item):return true
+	return false
 
 ## "<owner>/<slot>" for each slot a condition names.
 static func slots(condition: Dictionary) -> Array[String]:
@@ -281,11 +306,11 @@ static func errors(definitions: Dictionary, machines: Dictionary) -> Array[Strin
 			_check_page(str(def_id),index,page,slots,machines,used,found)
 			var prefix := "%s page %d: "%[def_id,index+1]
 			for field in ["completed_by","requires_state"]:
-				if page.has(field):_check_proof(page[field],definitions,machines,prefix,found)
+				if page.has(field):_check_proof(page[field],definitions,machines,prefix,found,str(def_id))
 			for objective in page.get("objectives",[]):
 				if not objective is Dictionary:continue
 				for field in ["completed_by","requires_state"]:
-					if objective.has(field):_check_proof(objective[field],definitions,machines,prefix,found)
+					if objective.has(field):_check_proof(objective[field],definitions,machines,prefix,found,str(def_id))
 				# A guard on another crane trip can never pass during this one.
 				var guard = objective.get("requires_state")
 				if guard is Dictionary and guard.get("machine") == "service_crane" and guard.has("task"):
@@ -308,7 +333,8 @@ static func errors(definitions: Dictionary, machines: Dictionary) -> Array[Strin
 			elif refusal.split(" ",false).size() > 6:found.append(gate_prefix+"state_refusal is longer than six words")
 	return found
 
-static func _check_proof(value, definitions: Dictionary, machines: Dictionary, prefix: String, found: Array[String]) -> void:
+## "@self" names the evaluated owner, an instance of `def_id`.
+static func _check_proof(value, definitions: Dictionary, machines: Dictionary, prefix: String, found: Array[String], def_id: String = "") -> void:
 	if not value is Dictionary or value.is_empty():
 		found.append(prefix+"empty or invalid completion evidence")
 		return
@@ -316,10 +342,14 @@ static func _check_proof(value, definitions: Dictionary, machines: Dictionary, p
 		if not value.has(key):continue
 		if value.size()!=1 or not value[key] is Array or value[key].is_empty():found.append(prefix+"invalid completion evidence group")
 		else:
-			for child in value[key]:_check_proof(child,definitions,machines,prefix,found)
+			for child in value[key]:_check_proof(child,definitions,machines,prefix,found,def_id)
+		return
+	if value.has("mounted"):
+		if value.size()!=1 or value.mounted!="@self":found.append(prefix+"mounted evidence names @self")
 		return
 	if value.has("slot"):
 		var owner := str(value.get("owner",""))
+		if owner == "@self":owner = def_id
 		if value.size()!=2 or not definitions.assemblies.has(owner) or not definitions.assemblies.get(owner,{}).get("slots",{}).has(str(value.slot)):found.append(prefix+"unknown completion slot "+owner+"/"+str(value.slot))
 		return
 	if not machines.has(str(value.get("machine",""))):found.append(prefix+"unknown completion machine")

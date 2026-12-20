@@ -38,6 +38,12 @@ static func write_evidence(path: String, report: Dictionary) -> void:
 static func snapshot(model: AssemblyModel) -> Dictionary:
 	return {"items":model.items.duplicate(true),"assemblies":model.assemblies.duplicate(true),"pockets":model.pockets.duplicate(),"selected_pocket":model.selected_pocket}
 
+## Moves a crane load (an assembly or a loose part) without the crane, through
+## the model's location index for parts.
+static func place_load(model: AssemblyModel, uid: String, location: String) -> void:
+	if model.items.has(uid):model.set_item_location(uid,location)
+	else:model.assemblies[uid].location = location
+
 static func instantiate_workshop(tree: SceneTree, options: Dictionary = {}) -> Node:
 	var workshop = load("res://scenes/workshop.tscn").instantiate()
 	workshop.automated_test = true

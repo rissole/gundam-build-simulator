@@ -171,7 +171,7 @@ func slot_state_error(owner: String, sid: String) -> String:
 	for id in Objectives.machines(condition):
 		var machine: Node = get_equipment(id)
 		if machine != null and machine.get("moving") == true:return refusal
-	return "" if Objectives.proves(game,condition) else refusal
+	return "" if Objectives.proves(game,Objectives._bind(condition,owner)) else refusal
 
 ## Every gated slot, indexed by each machine id its condition reads and by
 ## "slot:<owner>/<slot>" for each slot it names.
@@ -186,6 +186,8 @@ func _gate_index() -> Dictionary:
 		for sid in slots:
 			var condition = slots[sid].get("requires_state")
 			if not condition is Dictionary or condition.is_empty():continue
+			# A shared definition's gate may name its own instance ("@self").
+			condition = Objectives._bind(condition,owner)
 			var keys: Array[String] = Objectives.machines(condition)
 			for named in Objectives.slots(condition):keys.append("slot:"+named)
 			for id in keys:
