@@ -1,0 +1,25 @@
+Use case: infographic-diagram. Adapt the hip region of images 1 and 2 (our original turnaround and low view) to show the bare internal HIP ASSEMBLY, no armour. Image 3 for surface character. Image 4 LG-01 structure is the exact drafting layout reference and shows the mating thigh spar. Image 5 kit board for industrial fasteners, eyes, cylinders, hoses and metal. No known mobile suit, no logos. White 1536×1024 landscape sheet. Thin navy frame, bold upper left "HIP STRUCTURE" with spaced subtitle "PV-01 | CONCEPT REFERENCE". Crisp industrial design 3D render, bright neutral studio shading. Gunmetal #4C4C4B satin machined metal, polished rods, steel races, black rubber hoses, small ochre witness marks and tiny red caution bars. Restrained bevels, grouped recessed hex hardware and fine edge wear. No ivory or skirt or waist panels.
+LEFT TWO THIRDS: ONE large upright two-hip mechanism, almost frontal, slight elevated 3/4 so chest seat can be seen. Two identical mirrored downward-opening round socket housings 2200 mm apart, connected at rear shoulders by a horizontal rectangular box crossbeam. Lift waist mechanism slightly above the central pedestal in an exploded vertical stack on dashed blue guides so the construction is visible. Two diagonal box braces support one thin square baseplate. Four projecting lifting tabs with open holes, two per socket. Compact rectangular manifold housing hanging centrally between sockets. One four-port service block on each inner front with short paired black hoses clipped around outside. No hoses across centre.
+Waist stack bottom to top: flat horizontal toothed slewing ring with a small geared pinion motor at one side. Open U yoke with TWO horizontal trunnion bearings under dark bolted caps at sides. TWO SHORT vertical lean actuators at front corners between yoke and top cradle. Open rectangular chest cradle, FOUR raised tapered steel alignment keys, two on each side. No central post.
+Lower half is crucial. At each socket a dark leg ball seated from BELOW, split horizontal retaining ring below bowl, smaller split windowed stop cage around leg neck BELOW ring, ending in short bare box spar with three leg clevis lugs. EXACTLY THREE long thin hydraulic cylinders around EACH spar. Show all SIX, three distinct chrome rod highlights on left and three on right, no paired rods per cylinder. Each has dark barrel above, bright piston rod below, pinned at both ends. They start at projecting integral clevises OUTSIDE and just BELOW ring on socket housing, end at three separate lugs on leg spar. Slightly fan apart to show rear actuator. On robot right (page left) relative to ball centre in mm: outer front (+780,0,-600) to (+339,+339,-1800), inner front (-390,+675,-600) to (-464,+124,-1800), inner rear (-390,-675,-600) to (+124,-464,-1800). Mirror X for other hip. No knees, no feet. No printed dimensions.
+RIGHT THIRD: large inset in thin navy rectangle. Enlarged view from below of ONE socket only, no cylinders, exposing its three empty integral clevis forks with pin bores around perimeter. Separate layers down the same vertical centreline, aligned by dashed blue guides. Upper domed socket bowl over ball. Below it exactly TWO identical thick flat horizontal semicircular C-shaped ring halves, slightly pulled apart side by side to show the split, two vertical bolt holes per half. Below them TWO smaller matching half-cages with cutout windows and seam ears, around the same descending steel ball neck. No whole unsplit rings or extra halves.
+Legible navy technical sans callouts ONCE each, thin blue dot leaders to correct components. Use both margins, wrap at spaces, no other text:
+"PV-100 REAR CROSSBEAM"
+"PV-101 CENTRAL PEDESTAL"
+"PV-102-L / PV-102-R DIAGONAL BRACES"
+"PV-103 ROTARY BASEPLATE"
+"PV-104 LIFTING-EYE OUTRIGGER ×4"
+"PV-105 MANIFOLD HOUSING"
+"PV-110-L / PV-110-R SOCKET HOUSINGS"
+"PV-200 HIP CYLINDER CARTRIDGE ×3 PER HIP"
+"PV-300 ROTARY WAIST BEARING"
+"PV-301 YAW PINION DRIVE WITH BRAKE"
+"PV-310 ROTATING LEAN YOKE"
+"PV-311 TRUNNION BEARING"
+"PV-312 TRUNNION CAP"
+"PV-320 LEAN CRADLE"
+"PV-321 TAPERED CHEST KEY ×4"
+"PV-330 LEAN CARTRIDGE ×2"
+"PV-401 HIP SERVICE BLOCK"
+"PV-402 CARTRIDGE HOSE PAIR"
+Inset labels "INTEGRAL CYLINDER CLEVISES", "PV-120 HIP RETAINING RING HALF ×2", "PV-130 STOP-CAGE HALF ×2".

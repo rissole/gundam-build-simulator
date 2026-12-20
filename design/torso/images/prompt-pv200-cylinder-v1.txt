@@ -1,0 +1,22 @@
+Use case: infographic-diagram. Turn the cylinder detail of the supplied mechanical kit into a precise industrial exploded drawing of one PV-200 hip cylinder for the original robot. Images 1 and 2 original turnaround and perspective for identity only, 3 style sheet for material character, 4 LG-01 structure for page layout and callouts, 5 board-mechanical.jpg is the approved reference for gunmetal flanged cylinders, bright machined spherical eyes and hose crimps. No legs, no whole robot, no copying existing mobile suits, no logos.
+Landscape white 1536×1024 sheet. Thin dark navy drafting frame with registration ticks like image 4. Bold nearly black square sans title "HIP CYLINDER" upper left over spaced subtitle "PV-200 | EXPLODED CONCEPT REFERENCE". Very crisp 3D technical illustration, satin dark gunmetal #4C4C4B, polished chrome, machined bevels and thread details, recessed hex screws, small safety ochre witness lines and tiny red caution bars, subtle edge wear and soft shadows. No ivory armour. Make this a convincing heavy engineering bench build.
+One large, beautifully clear explosion on a common long axis running diagonally from lower left to upper right, with open white spaces and fine blue dashed alignment lines. Exactly TEN labelled items, each only once. Main centre line, in this order from left to right:
+PV-205 one thick single spherical base eye with two short projecting lateral parking lugs, steel bushing in a dark machined forged eye. 
+PV-201 one long dark hollow open-ended cylindrical barrel with integral bolted end flange at BASE, length about 5 times diameter, mouth opens toward piston.
+PV-203 a single long narrower polished chrome rod with a visibly larger grooved piston integral on the LEFT end toward barrel and fine threaded tip on the RIGHT. No through-hole in rod or barrel.
+PV-202 one detached annular threaded gland nut with dark seal and spanner flats beyond rod tip, bore sized to pass rod but not piston.
+PV-209 separate slim clockable annular end collar with small radial clamp screw and ochre alignment tick.
+PV-204 one spherical rod eye at far right, threaded shank socket and silver inner bearing. Exactly two eyes total, both cross bores facing viewer.
+Above barrel, separate PV-206 one compact machined twin-port valve block. Above that, PV-402 precisely TWO parallel curved black rubber hoses, each with crimped silver fittings at BOTH ends and a clean route to valve block. Below and parallel to barrel: PV-207 one long slim telescoping rectangular steel external index rail with a single neutral hole in its sliding tab. PV-208 one short steel captive pull pin perpendicular to that RAIL alone, just withdrawn on a dashed axis towards the tab hole. Never direct a pin through the pressure chamber or polished rod. No extra lock parts, no loose fasteners.
+Use these callouts verbatim, one per item, upright dark navy technical type with thin solid blue dot leaders, short line wraps allowed. Check leader ends carefully:
+"PV-201 CARTRIDGE BARREL WITH END FLANGE"
+"PV-202 CARTRIDGE GLAND NUT"
+"PV-203 ROD WITH PISTON"
+"PV-204 SPHERICAL ROD EYE"
+"PV-205 SPHERICAL BASE EYE WITH PARKING LUGS"
+"PV-206 LOAD-HOLDING VALVE BLOCK"
+"PV-207 EXTERNAL NEUTRAL INDEX RAIL"
+"PV-208 CAPTIVE NEUTRAL INDEX PIN"
+"PV-209 CLOCKABLE END COLLAR"
+"PV-402 CARTRIDGE HOSE PAIR WITH FITTINGS"
+Small footer "6 IDENTICAL CARTRIDGES | 3 PER HIP". No other text, no inset or repeated item.
