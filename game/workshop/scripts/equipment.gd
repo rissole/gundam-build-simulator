@@ -34,6 +34,12 @@ func manual_state() -> Dictionary:return {}
 func manual_effect(_objective: Dictionary) -> Dictionary:return {}
 func manual_count(_objective: Dictionary) -> Vector2i:return Vector2i(-1,-1)
 func manual_proves(_condition: Dictionary) -> bool:return false
+## The manual_state() keys a control action leaves, with their values, so slot
+## state gates can hold the control (EquipmentRegistry.state_hold_error). By
+## default an action named like a manual command leaves that command's effect;
+## toggles override this. Empty means the action changes no gated state.
+func action_effect(action: String) -> Dictionary:
+	return manual_effect({"command":action}) if manual_commands().has(action) else {}
 ## Physical controls for one typed manual objective. Machines map grouped or
 ## abstract commands to their existing local actions; English labels are never IDs.
 func manual_control_actions(objective: Dictionary) -> Array:

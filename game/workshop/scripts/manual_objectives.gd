@@ -207,18 +207,34 @@ static func done_states(game, steps: Array, evals: Array = []) -> Array[bool]:
 	return done
 
 ## Declarative physical evidence, never page order or remembered UI progress.
-static func proves(game, condition: Dictionary) -> bool:
+## `states` substitutes a machine's manual_state() by id, to ask whether a
+## condition would still hold after a control changes that machine.
+static func proves(game, condition: Dictionary, states: Dictionary = {}) -> bool:
 	if condition.is_empty():return false
 	if condition.has("all"):
-		return not condition.all.is_empty() and condition.all.all(func(item):return proves(game,item))
+		return not condition.all.is_empty() and condition.all.all(func(item):return proves(game,item,states))
 	if condition.has("any"):
-		return condition.any.any(func(item):return proves(game,item))
+		return condition.any.any(func(item):return proves(game,item,states))
 	if condition.has("slot"):
 		return game.model.assemblies.has(str(condition.owner)) and _filled(game,str(condition.owner),str(condition.slot))
-	var machine = game.equipment.get_equipment(str(condition.get("machine","")))
+	var id := str(condition.get("machine",""))
+	var machine = game.equipment.get_equipment(id)
 	if machine == null:return false
-	if condition.has("state"):return _state_matches(condition.state,machine.manual_state())
+	if condition.has("state"):return _state_matches(condition.state,states[id] if states.has(id) else machine.manual_state())
 	return machine.manual_proves(condition)
+
+## Machine ids a condition reads.
+static func machines(condition: Dictionary) -> Array[String]:
+	var result: Array[String] = []
+	for key in ["all","any"]:
+		if condition.get(key) is Array:
+			for item in condition[key]:
+				if item is Dictionary:
+					for id in machines(item):
+						if not result.has(id):result.append(id)
+			return result
+	if condition.has("machine"):result.append(str(condition.machine))
+	return result
 
 static func _machines_match(game, expected: Dictionary) -> bool:
 	for id in expected:
@@ -256,6 +272,15 @@ static func errors(definitions: Dictionary, machines: Dictionary) -> Array[Strin
 				else:
 					for id in page.machine_scope:
 						if not machines.has(id) or not page.machine_scope[id] is Dictionary or page.machine_scope[id].is_empty():found.append(prefix+"invalid machine scope for "+str(id))
+		# Slot state gates (EquipmentRegistry.slot_state_error) share the grammar.
+		for sid in slots:
+			var slot = slots[sid]
+			if not slot is Dictionary or not (slot.has("requires_state") or slot.has("state_refusal")):continue
+			var gate_prefix := "%s slot %s: "%[def_id,sid]
+			_check_proof(slot.get("requires_state",{}),definitions,machines,gate_prefix,found)
+			var refusal = slot.get("state_refusal","")
+			if not refusal is String or refusal.strip_edges().is_empty():found.append(gate_prefix+"state gate needs a state_refusal")
+			elif refusal.split(" ",false).size() > 6:found.append(gate_prefix+"state_refusal is longer than six words")
 	return found
 
 static func _check_proof(value, definitions: Dictionary, machines: Dictionary, prefix: String, found: Array[String]) -> void:

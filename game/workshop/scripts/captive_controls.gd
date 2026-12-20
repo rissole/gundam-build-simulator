@@ -62,6 +62,10 @@ func manual_effect(objective: Dictionary) -> Dictionary:
 	var id := str(objective.get("command","")).trim_prefix("lock:")
 	return {id:true} if specs.has(id) else {}
 
+## Each lock control toggles its pin.
+func action_effect(action: String) -> Dictionary:
+	return {action:not locked[action]} if specs.has(action) else {}
+
 func action_error(action: String) -> String:
 	if not specs.has(action):return "Unknown captive control."
 	if game.paused:return "Resume before operating the lock."

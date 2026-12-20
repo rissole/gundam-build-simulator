@@ -1,6 +1,7 @@
 extends Node
 ## Desktop projection for arbitrary authored component slots and carrying profiles.
 const VisualModels = preload("res://scripts/visual_models.gd")
+const RenderGroup = preload("res://scripts/assembly_render_group.gd")
 var game: Node
 var held_body: WorkshopPart
 var presentation: Dictionary = {}
@@ -142,6 +143,8 @@ func access(check_approach: bool = true) -> String:
 	if game.target.get("discovery_only",false):return game._snap_guidance_message()
 	var equipment_error: String = game.equipment_access_error(game.target.owner)
 	if not equipment_error.is_empty():return equipment_error
+	var gate_error: String = EquipmentRegistry.gate_error(game,game.target.owner,game.target.sid)
+	if not gate_error.is_empty():return gate_error
 	if game.camera.global_position.distance_to(game.target.point) > game.REACH:return "Out of reach"
 	var owner: String = game.target.owner
 	var policy_error: String = game.model.assembly_access_error(owner,game.target.sid)
@@ -256,6 +259,7 @@ func sync(owner: String) -> void:
 		mesh.global_transform = slot_pose(owner,sid)
 		mesh.set_meta("component_uid",uid)
 		mesh.set_meta("slot_id",sid)
+		RenderGroup.tag_slot_visual(mesh,d.slots[sid])
 		changed = true
 	sync_attachments(owner)
 	if changed:

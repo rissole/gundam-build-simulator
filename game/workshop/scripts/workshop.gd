@@ -134,6 +134,7 @@ func _init() -> void:
 	world = World.new(self)
 	automation = Automation.new(self)
 	equipment = Registry.new()
+	equipment.game = self
 	equipment_factory = EquipmentFactory.new(self)
 	hands = Hands.new(self)
 
@@ -294,7 +295,7 @@ func _start(flag: String) -> void:
 	model.changed.connect(_state_changed)
 	_make_audio()
 	_state_changed()
-	world.configure_foot_rendering()
+	world.configure_assembly_rendering()
 	if loading != null:await loading.step("warmup" if ShaderWarmup.needed(self) else "")
 	# Browser only: compile every shader now, not on the first turn around.
 	if ShaderWarmup.needed(self):await ShaderWarmup.run(self,loading)

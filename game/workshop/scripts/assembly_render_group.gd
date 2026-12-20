@@ -5,31 +5,76 @@ const CELL_SIZE = 1.0
 const MAX_MEMBERS = 16
 const PROXY_META = "assembly_render_proxy"
 ## Authored grouping from a detailed model (glTF extras "merge_group", see
-## visual_models.gd). Members merge as one batch regardless of cell or count.
+## visual_models.gd) or slot data ("merge_group"). Members merge as one batch
+## regardless of cell or count.
 const MERGE_META = "merge_group"
+## Installed meshes of slots authored `"render": "separate"` (moving parts) never
+## batch, whenever they are installed.
+const SEPARATE_META = "render_separate"
 var frame: Node3D
 var excluded: Array[MeshInstance3D] = []
+## Slot-authored merge groups: group -> its member slot ids. Such a group closes
+## when its last member is installed, in any order; until then its members
+## batch by cell like untagged pieces, and an undo reopens it.
+var closures: Dictionary = {}
 var groups: Dictionary = {}
 var inputs: Dictionary = {}
 var task: int = -1
 var job: Dictionary = {}
 var pending: Array[String] = []
 
-func setup(parent: Node3D, separate: Array[MeshInstance3D] = []) -> void:
+func setup(parent: Node3D, separate: Array[MeshInstance3D] = [], group_closures: Dictionary = {}) -> void:
 	frame = parent
 	excluded = separate
+	closures = group_closures
 	name = "AssemblyRenderGroup"
 	parent.add_child(self)
 	parent.set_meta("assembly_render_group",self)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	refresh()
 
+## Whether an assembly definition batches its frames: the foot builds and FA-
+## parts, or any definition authored `"render_groups": true`.
+static func enabled_for(owner: String, definition: Dictionary, root_source: String) -> bool:
+	return definition.get("render_groups",false) == true or owner in ["foot","right_foot"] or root_source.trim_prefix("R-").begins_with("FA-")
+
+## Slot-authored merge groups of a definition: group -> member slot ids.
+static func closures_for(definition: Dictionary) -> Dictionary:
+	var result: Dictionary = {}
+	var slots: Dictionary = definition.get("slots",{})
+	for sid in slots:
+		var group := str(slots[sid].get("merge_group",""))
+		if group.is_empty() or slots[sid].has("assembly"):continue
+		if not result.has(group):result[group] = []
+		result[group].append(sid)
+	return result
+
+## Render metadata an installed slot mesh carries from its slot data.
+static func tag_slot_visual(mesh: MeshInstance3D, slot: Dictionary) -> void:
+	if slot.get("render","") == "separate":mesh.set_meta(SEPARATE_META,true)
+	var group := str(slot.get("merge_group",""))
+	if not group.is_empty():mesh.set_meta(MERGE_META,group)
+
+## Groups in `closures` whose every member slot has an installed mesh.
+func closed_groups() -> Dictionary:
+	var present: Dictionary = {}
+	for child in frame.get_children():
+		if child is MeshInstance3D and child.has_meta("slot_id"):present[str(child.get_meta("slot_id"))] = true
+	var result: Dictionary = {}
+	for group in closures:
+		if closures[group].all(func(sid):return present.has(str(sid))):result[group] = true
+	return result
+
 func refresh() -> void:
 	var cells: Dictionary = {}
 	var live: Dictionary = {}
+	var closed: Dictionary = closed_groups() if not closures.is_empty() else {}
 	for child in frame.get_children():
 		if not child is MeshInstance3D or child.has_meta(PROXY_META) or child.has_meta("pickup_outline"):continue
 		if child.mesh == null or excluded.has(child):continue
+		if child.has_meta(SEPARATE_META):
+			if child.has_meta("unbatched_layers"):_set_layers(child,child.get_meta("unbatched_layers"))
+			continue
 		live[child.get_instance_id()] = true
 		if not child.has_meta("unbatched_layers"):child.set_meta("unbatched_layers",child.layers)
 		# Unsupported individual effects remain separate. Authored visibility is
@@ -37,7 +82,10 @@ func refresh() -> void:
 		if not child.visible or child.material_overlay != null or child.material_override != null or _has_surface_overrides(child):
 			_set_layers(child,child.get_meta("unbatched_layers"))
 			continue
-		var place: String = "merge="+str(child.get_meta(MERGE_META)) if child.has_meta(MERGE_META) else ""
+		var group := str(child.get_meta(MERGE_META,""))
+		# An open slot-authored group batches by cell until its last member.
+		if closures.has(group) and not closed.has(group):group = ""
+		var place: String = "merge="+group if not group.is_empty() else ""
 		if place.is_empty():
 			var center: Vector3 = child.transform * child.mesh.get_aabb().get_center()
 			place = str(Vector3i((center / CELL_SIZE).floor()))

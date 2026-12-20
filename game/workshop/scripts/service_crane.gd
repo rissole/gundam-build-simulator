@@ -886,8 +886,8 @@ func _sweep(from: Transform3D, to: Transform3D) -> String:
 	Sweep.collect_rids(load_body,ignored)
 	if receiver_support.is_empty():
 		if assembly_payload:
-			if not config.spec.get("exact_receiver",false):mating_body = game.runtime.node(load_owner)
-		else:Sweep.collect_rids(game.runtime.node(load_owner),ignored)
+			if not config.spec.get("exact_receiver",false):mating_body = receiving_body()
+		else:Sweep.collect_rids(receiving_body(),ignored)
 	else:
 		ignored.append_array(_receiver_station().hardware)
 	if config.spec.has("source_equipment"):ignored.append_array(_source_station().hardware)
@@ -914,6 +914,12 @@ func _sweep(from: Transform3D, to: Transform3D) -> String:
 		if mating_body != null and frame.origin.distance_to(receiver_pose.origin)<.30:result.append(mating_body.get_rid())
 		return result
 	return EquipmentRegistry.Motion.sweep(self,groups,Sweep.steps(from,to,float(config.spec.get("sweep_radius",4)),.04),func(weight: float) -> Transform3D:return from.interpolate_with(to,weight),ignored,EquipmentRegistry.Motion.ALL,contacts if mating_body != null else Callable()).get("error","")
+
+## The body carrying the receiving slot's collision. A mounted owner (a child
+## inside a mounted child) shares its top-level assembly's compound, so that
+## body is the mating surface, not the owner's own collisionless frame.
+func receiving_body() -> CollisionObject3D:
+	return game.runtime.node(game.model.top_level(load_owner)) as CollisionObject3D
 
 func rig_solids(frame: Transform3D,head_offset: Vector3=Vector3.ZERO) -> Array[Dictionary]:
 	# Same authored anchors, beam dimensions, magnetic connectors and cable widths as
@@ -1135,7 +1141,10 @@ func _receiver_error(route: Dictionary = {}) -> String:
 	var spec: Dictionary = config.spec if route.is_empty() else route
 	var receiver := game.equipment.get_equipment(spec.get("receiver_equipment","")) as CraneParticipant
 	if receiver==null:return "This receiver is unavailable."
-	return receiver.receiving_error(spec.load_uid,spec.get("receiver_support",""))
+	var error: String = receiver.receiving_error(spec.load_uid,spec.get("receiver_support",""))
+	# A slot state gate on the receiving slot refuses the trip like any receiver.
+	if error.is_empty() and not str(spec.get("slot","")).is_empty():error = game.equipment.slot_state_error(spec.owner,spec.slot)
+	return error
 
 func _journey_undo(subject: String) -> Dictionary:
 	if not game.model.assemblies.has(subject):return {"handled":false,"error":""}

@@ -157,6 +157,39 @@ the manual "Deploy web build" action.
   complete ring is secured. Don't reintroduce the external capture/stabilizer
   command rejected in the layout-trial correction.
 
+## Frame-up build data (engine, 2026-12-20)
+
+Shared features for the hip, leg and foot build designs. They are engine-only;
+no content uses them yet. Tests: `slot_state_gate_test`, `render_separation_test`,
+`nested_crane_mount_test`.
+
+- **Slot state gate.** A slot may declare `requires_state` (the manual condition
+  grammar: `{machine, state}`, `{owner, slot}`, `{all: […]}`, `{any: […]}`) and
+  `state_refusal`, one reason of six words or fewer. `EquipmentRegistry.slot_state_error(owner, slot)`
+  refuses while the condition fails or a machine it reads is moving. It applies to
+  hand placement and mounting (on the aimed slot's prompt), crane trips (the
+  route's receiving slot, through `_receiver_error`, so the trip is not offered) and
+  `SuppliedProgress.fill`. **Hold:** while a gated slot is filled, a control may not
+  leave a state its gate needs. The prompt and stage runners show "Remove the <slot label> first."
+  (`state_hold_error`, via `control_error`/`hold_error`). A machine says what a
+  control leaves with `action_effect(action)`. By default this is the `manual_effect` of
+  a same-named manual command; captive lock pins override it as toggles. Stage starts list
+  any contradiction (`state_gate_errors`). A loaded save with one is discarded,
+  and the workshop restarts.
+- **Render.** A definition with `"render_groups": true` batches its frames, as the
+  foot and FA- parts already do (`configure_assembly_rendering`). A slot authored
+  `"render": "separate"` (a moving part) never batches, even when it is installed
+  after setup. A slot's `"merge_group"` names its group. Such a group merges only
+  once its last member slot is installed, in any order. Until then its members
+  batch by cell, and an undo reopens the group. GLB `merge_group` tags without slot
+  data still merge at once.
+- **Nested crane mounts** already existed: core, arms, pauldrons and head into the
+  chest, which is mounted in the pelvis. The hip yaw and lean mounts are the same case. Two
+  gaps are fixed. `access_policy: mounted` on a child *definition* now also
+  allows undo, not only placement. A non-exact nested delivery now mates against the
+  top-level body that carries the compound collision (`service_crane.receiving_body()`).
+  Every seat still holds its landed load.
+
 ## Deferred: needs a decision
 
 - The chest's 60° bare-frame service tilt. It only matters once chest preparation

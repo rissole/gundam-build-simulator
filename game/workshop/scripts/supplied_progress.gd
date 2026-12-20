@@ -16,6 +16,8 @@ static func fill(game: Node, owner: String, permitted: Array = [], limit: int = 
 			if not game.model.assemblies[owner].slots[sid].is_empty():continue
 			var spec: Dictionary = game.model.slot_definition(owner,sid)
 			if spec.has("assembly") or not spec.get("requires",[]).all(func(id):return not game.model.assemblies[owner].slots[id].is_empty()):continue
+			# Runners operate the gate's controls first; a closed gate stays unfilled.
+			if not EquipmentRegistry.gate_error(game,owner,sid).is_empty():continue
 			# Prefer the slot's own source identity, so a supplied branch never
 			# consumes stock the player still needs; any free copy otherwise.
 			var uid = ""

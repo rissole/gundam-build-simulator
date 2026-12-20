@@ -162,6 +162,10 @@ static func validate_definitions(data: Dictionary) -> Array[String]:
 			elif not data.parts.has(s.get("accepts","")): errors.append("Unknown accepted part: "+sid)
 			for required in s.get("requires",[]):
 				if not slots.has(required): errors.append("Unknown prerequisite: "+required)
+			# Render and state-gate data; ManualObjectives.errors checks gate conditions.
+			if s.has("render") and s.render != "separate":errors.append("Unknown render mode: "+sid)
+			if s.has("merge_group") and (not s.merge_group is String or s.merge_group.is_empty() or s.has("assembly")):errors.append("Merge groups name part slots: "+sid)
+			if s.has("requires_state") and (not s.requires_state is Dictionary or s.requires_state.is_empty()):errors.append("Invalid state gate: "+sid)
 		for group in definition.get("milestones",{}).values():
 			for sid in group:
 				if not slots.has(sid): errors.append("Unknown milestone slot: "+sid)
@@ -507,7 +511,9 @@ func _undo(assembly: String, child_destination: String, support_id: String) -> D
 	if a.history.is_empty():return {"ok":false,"error":"No build actions to undo in this manual."}
 	var step: Dictionary = a.history.back()
 	var slot = slot_definition(assembly,step.slot)
-	if not a.parent.is_empty() and slot.get("access_policy","independent")!="mounted":return {"ok":false,"error":"Open the parent manual and undo installation before changing this child."}
+	# The same policy that let the step happen (slot, else definition) lets it reverse.
+	var policy: String = slot.get("access_policy",definitions.assemblies[a.definition].get("access_policy","independent"))
+	if not a.parent.is_empty() and policy!="mounted":return {"ok":false,"error":"Open the parent manual and undo installation before changing this child."}
 	if slot.get("support_required",false):
 		if support_id.is_empty() or not slot.get("source_supports",[]).has(support_id):return {"ok":false,"error":"Reacquire an authorized support before removing this component."}
 		var error = support_error(step.uid,support_id)

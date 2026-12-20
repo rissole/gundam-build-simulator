@@ -6,12 +6,19 @@ extends RefCounted
 const Codec = preload("res://scripts/pose_codec.gd")
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const Motion = preload("res://scripts/equipment_motion.gd")
+const Objectives = preload("res://scripts/manual_objectives.gd")
 var _deck_cargo = preload("res://scripts/loose_deck_cargo.gd").new()
 ## How far above a deck a jumping player still counts as riding it. A full jump
 ## (JUMP_SPEED 5.2 m/s against 14 m/s² gravity) peaks at 0.97 m; dropping the rider
 ## any lower would make their own lift see them as an intruder and hold mid-shaft.
 const RIDE_HOP = 1.05
 var _items: Array = []
+## The workshop, for slot state gates; the first registered machine supplies it.
+var game: Node
+## Slot state gates by machine id: [{owner, slot, condition}], rebuilt only
+## when the model's definitions or assembly set change.
+var _gates: Variant = null
+var _gates_key: Array = []
 ## Lookup by equipment_id; get_equipment() is called from many per-frame paths.
 var _by_id: Dictionary = {}
 ## Each machine's capture at its most recent stop (or first tick). A save uses it
@@ -41,6 +48,7 @@ func register(equipment: Node) -> void:
 	if get_equipment(equipment.equipment_id) != null:
 		push_error("Duplicate equipment: "+equipment.equipment_id)
 		return
+	if game == null:game = equipment.get("game")
 	_items.append(equipment)
 	_by_id[equipment.equipment_id] = equipment
 
@@ -147,6 +155,102 @@ func placement_error(owner: String, sid: String) -> String:
 		var error: String=equipment.placement_error(owner,sid)
 		if not error.is_empty():return error
 	return ""
+
+## Slot state gates. A slot may declare `requires_state`, a manual condition
+## (ManualObjectives.proves: {machine, state}, {owner, slot}, {all}, {any}),
+## and `state_refusal`, one short reason. Placement, mounting, crane delivery
+## and supplied progress refuse the slot with that reason while the condition
+## fails, or while a machine it reads is still moving.
+func slot_state_error(owner: String, sid: String) -> String:
+	if game == null or not game.model.assemblies.has(owner):return ""
+	var spec: Dictionary = game.model.slot_definition(owner,sid)
+	var condition = spec.get("requires_state")
+	if not condition is Dictionary or condition.is_empty():return ""
+	var refusal: String = str(spec.get("state_refusal","Set the equipment first."))
+	for id in Objectives.machines(condition):
+		var machine: Node = get_equipment(id)
+		if machine != null and machine.get("moving") == true:return refusal
+	return "" if Objectives.proves(game,condition) else refusal
+
+## Every gated slot, indexed by the machines its condition reads.
+func _gate_index() -> Dictionary:
+	if game == null:return {}
+	var key: Array = [game.model.definitions,game.model.assemblies.size()]
+	if _gates is Dictionary and is_same(_gates_key[0],key[0]) and _gates_key[1] == key[1]:return _gates
+	_gates_key = key
+	var index: Dictionary = {}
+	for owner in game.model.assemblies:
+		var slots: Dictionary = game.model.definitions.assemblies[game.model.assemblies[owner].definition].get("slots",{})
+		for sid in slots:
+			var condition = slots[sid].get("requires_state")
+			if not condition is Dictionary or condition.is_empty():continue
+			# Slot-only gates read no machine; they index under "".
+			var ids: Array[String] = Objectives.machines(condition)
+			if ids.is_empty():ids.append("")
+			for id in ids:
+				if not index.has(id):index[id] = []
+				index[id].append({"owner":owner,"slot":sid,"condition":condition})
+	_gates = index
+	return index
+
+## A control may not leave a state that a filled slot's gate depends on, so
+## at-rest saves never contradict a gate. `next_state` is the part of the
+## machine's manual_state() the control would change (WorkshopEquipment.action_effect).
+func state_hold_error(machine: Object, next_state: Dictionary) -> String:
+	if next_state.is_empty() or game == null:return ""
+	var id: String = str(machine.get("equipment_id"))
+	var gates: Array = _gate_index().get(id,[])
+	if gates.is_empty():return ""
+	var after: Dictionary = machine.manual_state().duplicate()
+	after.merge(next_state,true)
+	for gate in gates:
+		if str(game.model.assemblies[gate.owner].slots[gate.slot]).is_empty():continue
+		if Objectives.proves(game,gate.condition) and not Objectives.proves(game,gate.condition,{id:after}):
+			return "Remove the "+_gate_label(gate.owner,gate.slot)+" first."
+	return ""
+
+func _gate_label(owner: String, sid: String) -> String:
+	var spec: Dictionary = game.model.slot_definition(owner,sid)
+	var label := str(spec.get("label",""))
+	if label.is_empty() and spec.has("assembly"):label = str(game.model.definitions.assemblies[spec.assembly].get("title",""))
+	if label.is_empty() and spec.has("accepts"):label = str(game.model.definitions.parts[spec.accepts].get("title",""))
+	if label.is_empty():label = sid.replace("_"," ")
+	return label.substr(0,1).to_lower()+label.substr(1)
+
+## A control's refusal as the player meets it: the machine's own reason, then
+## any slot state gate holding the machine where it is.
+func control_error(controller: Object, action: String) -> String:
+	var error: String = controller.action_error(action)
+	return error if not error.is_empty() else hold_error(controller,action)
+
+## Only the slot state gate's hold on one control action.
+func hold_error(controller: Object, action: String) -> String:
+	if not controller.has_method("action_effect") or not _gate_index().has(controller.get("equipment_id")):return ""
+	return state_hold_error(controller,controller.action_effect(action))
+
+## Callers whose workshop may carry no registry (small test fixtures) ask here.
+static func gate_error(workshop: Object, owner: String, sid: String) -> String:
+	var registry = workshop.get("equipment")
+	return registry.slot_state_error(owner,sid) if registry != null and registry.has_method("slot_state_error") else ""
+
+static func control_refusal(workshop: Object, controller: Object, action: String) -> String:
+	var registry = workshop.get("equipment")
+	return registry.control_error(controller,action) if registry != null and registry.has_method("control_error") else controller.action_error(action)
+
+## Filled slots whose gate fails now: none, while controls hold. Stage starts
+## and save loads refuse a workshop that has any.
+func state_gate_errors() -> Array[String]:
+	var errors: Array[String] = []
+	if game == null:return errors
+	var seen: Dictionary = {}
+	for gates in _gate_index().values():
+		for gate in gates:
+			var key: String = gate.owner+"/"+gate.slot
+			if seen.has(key):continue
+			seen[key] = true
+			if str(game.model.assemblies[gate.owner].slots[gate.slot]).is_empty():continue
+			if not Objectives.proves(game,gate.condition):errors.append(key+" is filled while its state gate fails.")
+	return errors
 
 func undo(owner: String) -> Dictionary:
 	for equipment in all():

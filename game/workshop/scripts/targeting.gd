@@ -242,7 +242,7 @@ func present_target(access_error: String) -> void:
 		"equipment":
 			caption = game.target.label
 			pickup_target = game.target.get("input","") == "pickup"
-			detail = game.target.controller.action_error(game.target.action)
+			detail = EquipmentRegistry.control_refusal(game,game.target.controller,game.target.action)
 			usable = detail.is_empty()
 			if usable and game.target.get("input","")=="drag":
 				action_key = "Drag"
@@ -328,10 +328,13 @@ func access(allowed: Array = [], check_approach: bool = true) -> String:
 	if game.target.type in ["mount","component"]:
 		var equipment_error = game.equipment_access_error(game.target.get("owner",game.target.get("build","")))
 		if not equipment_error.is_empty():return equipment_error
+		if game.target.type == "mount":
+			var gate_error: String = EquipmentRegistry.gate_error(game,game.target.get("owner",""),game.target.get("mount",""))
+			if not gate_error.is_empty():return gate_error
 	if game.target.type == "component":return game.components.access(check_approach)
 	if game.camera.global_position.distance_to(game.target.point) > game.REACH: return "Out of reach"
 	if not can_see(game.target.point,allowed,target_allows_body_hit()): return "Obstructed"
-	if game.target.type == "equipment":return game.target.controller.action_error(game.target.action)
+	if game.target.type == "equipment":return EquipmentRegistry.control_refusal(game,game.target.controller,game.target.action)
 	if game.target.type == "prep":
 		var station: Node3D = game.stations[game.target.get("station","prep")]
 		if not SolidHandling.fits_station(game.bodies[game.target.build],station):return "This assembly needs a larger work volume."

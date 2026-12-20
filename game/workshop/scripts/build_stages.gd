@@ -154,6 +154,8 @@ func stage_errors(stage: String) -> Array[String]:
 		_need(errors,_equipment("head_crown_receiver").state=="released" and game.zones.holder("head_crown_rig").is_empty(),"Release and stow the final crown magnetic connectors.")
 	if stage in ["right_arm","pauldrons","head","head_sensors","complete"]:
 		_need(errors,crane.endpoints.values().all(func(end):return end.state=="stowed"),"Stow every arm magnetic connector.")
+	# Supplied progress obeys slot state gates: no filled slot contradicts one.
+	errors.append_array(game.equipment.state_gate_errors())
 	return errors
 
 ## Runs only this stage's forward work, up to the next stage's boundary.
@@ -214,7 +216,8 @@ func _access_physics() -> void:
 func command(controller: Node, action: String) -> String:
 	var step: String=controller.equipment_id+" "+action
 	_observe(controller,action)
-	var error: String=controller.request(action)
+	var error: String=game.equipment.hold_error(controller,action)
+	if error.is_empty():error=controller.request(action)
 	if error.is_empty():error=settle(controller)
 	return "" if error.is_empty() else step+": "+error
 
@@ -222,7 +225,7 @@ func command(controller: Node, action: String) -> String:
 ## next stop; then releases it. Waiting for gates or decks keeps it held.
 func jog(controller: Node, action: String, limit: int = 1600) -> String:
 	var step: String=controller.equipment_id+" "+action
-	var error: String=controller.action_error(action)
+	var error: String=game.equipment.control_error(controller,action)
 	if not error.is_empty():return step+": "+error
 	_observe(controller,action)
 	controller.set_jog(action)
