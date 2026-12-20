@@ -378,7 +378,7 @@ func snapshot_pose(state: Dictionary) -> Dictionary:
 	var tilt: float=state.tilt_deg;var theta=deg_to_rad(90-tilt);var rise: float=state.rise_m
 	var x: float=state.index_x;var z: float=state.travel_z
 	var lower=spec.delivery_lower*clampf(tilt/(90*spec.lower_during_turn),0,1)
-	var root=Vector3(x,spec.base_y+spec.lying_lift*sin(theta)-lower+rise,z-spec.pivot*sin(theta))
+	var root=Vector3(x,spec.base_y+spec.lying_lift*pow(sin(theta),float(spec.get("lying_power",1)))-lower+rise,z-spec.pivot*sin(theta))
 	var basis=Basis(Vector3.RIGHT,theta)
 	if state.engaged:
 		root.y+=state.roll_height_m

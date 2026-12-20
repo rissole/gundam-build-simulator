@@ -130,6 +130,13 @@ new parts; rigs, cradles and gantry resized with coarse boxes plus about 0.5 m
 margin; stage data; routine regressions; the user's playtest. Right leg mirrors
 the left.
 
+Equipment clearance done 2026-12-20 ([audit](equipment-clearance-2026-12-20.md),
+routine `equipment_clearance_test`): leg table axis 2.70 m and holder rear
+members behind the calf, FA-02 foot rig, lower gantry leaves, fingers and rear
+leaves, heavy module rig panel and jaws. Three proposals wait on decisions:
+P1 one-sided leg holder or armour after docking, P2 the gantry's hold on the hip
+through its rear skirts, and P3 the holder's base kinematics.
+
 ## Open questions
 
 - **Leg width: resolved 2026-12-20, user chose the turnaround** (now in
@@ -148,7 +155,10 @@ the left.
 - **Rear covers too thin.** The traced LG-220/225 rear covers came out as narrow
   strips; the armour sheet shows broad covers either side of the spar channel.
   Fix in thigh detailing.
-- Armor on the leg before or after docking (rig envelope vs build order).
-- Which existing workshop rigs survive the new envelopes unchanged.
+- Armor on the leg before or after docking (rig envelope vs build order). The
+  clearance audit's [P1](equipment-clearance-2026-12-20.md#p1-the-leg-holder-has-no-room-on-the-inner-side)
+  recommends armour on the rig with a one-sided (outer + rear) holder.
+- Which existing workshop rigs survive the new envelopes unchanged: answered in
+  the [clearance audit](equipment-clearance-2026-12-20.md) (2026-12-20).
 - Triangle budget for the web build once subassemblies merge; measure in the
   pilot rather than guess.

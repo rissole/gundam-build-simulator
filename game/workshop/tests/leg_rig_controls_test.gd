@@ -68,7 +68,7 @@ func legacy(spec: Dictionary, state: Dictionary) -> Dictionary:
 	var z=lerpf(spec.home_z,spec.bay_z,clampf(p,0,1));var rise=spec.dock_rise*clampf(p-2,0,1)
 	var x: float=state.index_x
 	var lower=spec.delivery_lower*clampf((p-1)/spec.lower_during_turn,0,1)
-	var root=Vector3(x,spec.base_y+spec.lying_lift*sin(angle)-lower+rise,z-spec.pivot*sin(angle))
+	var root=Vector3(x,spec.base_y+spec.lying_lift*pow(sin(angle),float(spec.get("lying_power",1)))-lower+rise,z-spec.pivot*sin(angle))
 	var basis=Basis(Vector3.RIGHT,angle)
 	if p==0 and state.engaged:
 		root.y=lerpf(spec.base_y+spec.lying_lift,spec.roll_axis_y,state.roll_height)
@@ -133,7 +133,7 @@ func run() -> void:
 		[{"path":.5,"index_x":11.9},{"index_x":11.9,"travel_z":20.25}],[{"path":1.0,"index_x":11.9},{"index_x":11.9,"travel_z":26.0}],
 		[{"path":1.1,"index_x":11.9},{"index_x":11.9,"travel_z":26.0,"tilt_deg":9.0}],[{"path":2.0,"index_x":11.9},{"index_x":11.9,"travel_z":26.0,"tilt_deg":90.0}],
 		[{"path":2.5,"index_x":11.9},{"index_x":11.9,"travel_z":26.0,"tilt_deg":90.0,"rise_m":.6}],[{"path":3.0,"index_x":11.9},{"index_x":11.9,"travel_z":26.0,"tilt_deg":90.0,"rise_m":1.2}],
-		[{"path":0.0,"index_x":14.0,"roll":90.0,"roll_height":1.0},{"roll_deg":90.0,"roll_height_m":1.25}],
+		[{"path":0.0,"index_x":14.0,"roll":90.0,"roll_height":1.0},{"roll_deg":90.0,"roll_height_m":rail._lift_max()}],
 		[{"path":3.0,"index_x":11.9,"release":2.5},{"index_x":11.9,"travel_z":26.0,"tilt_deg":90.0,"rise_m":1.2,"release":2.5}],
 		[{"path":2.0,"index_x":11.9,"release":5.0,"engaged":false},{"index_x":11.9,"travel_z":26.0,"tilt_deg":90.0,"release":5.0,"engaged":false}],
 		[{"path":1.0,"index_x":11.9,"release":5.0,"engaged":false},{"index_x":11.9,"travel_z":26.0,"release":5.0,"engaged":false}],
@@ -144,7 +144,7 @@ func run() -> void:
 		var new_state=rail._state();new_state.merge({"index_x":14.0,"travel_z":14.5,"tilt_deg":0.0,"rise_m":0.0,"roll_deg":0.0,"roll_height_m":0.0,"release":0.0,"engaged":true,"lane":"left"},true);new_state.merge(pair[1],true)
 		var a=legacy(spec,old_state);var b=rail.snapshot_pose(new_state)
 		expect(a.frame.is_equal_approx(b.frame) and is_equal_approx(a.bogie_x,b.bogie_x) and is_equal_approx(a.bogie_z,b.bogie_z) and a.opening==b.opening and a.compact==b.compact,"joint pose reproduces legacy path "+str(pair[0]))
-	expect(rail.snapshot_pose(rail._state()).frame.is_equal_approx(Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3(spec.station_x,1.85,9.4))),"build home root matches the design target")
+	expect(rail.snapshot_pose(rail._state()).frame.is_equal_approx(Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3(spec.station_x,2.7,9.4))),"build home root matches the design target (look-demo lying axis 2.70 m)")
 	var seated_state=rail._state();seated_state.merge({"index_x":spec.lanes.left,"travel_z":spec.bay_z,"tilt_deg":90.0,"rise_m":spec.dock_rise},true)
 	expect(rail.snapshot_pose(seated_state).frame.is_equal_approx(game.runtime.mount_pose("pelvis","left_leg","left_leg")),"seated joints equal the runtime install pose")
 

@@ -9,6 +9,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 
 - [Detailed models in the build — 2026-12-20](#detailed-models-in-the-build--2026-12-20): 3 open
 - [Frame-up foot build design — 2026-12-20](#frame-up-foot-build-design--2026-12-20): 4 open
+- [Equipment resized for the look-demo parts — 2026-12-20](#equipment-resized-for-the-look-demo-parts--2026-12-20): 3 open
 - [Thigh armour look review — 2026-12-20](#thigh-armour-look-review--2026-12-20): 3 open
 - [Robot parts kit review — 2026-12-20](#robot-parts-kit-review--2026-12-20): 3 open
 - [Orientation room — 2026-12-19](#orientation-room--2026-12-19): 24 open
@@ -74,6 +75,17 @@ when it is playable:
 - [ ] Sleeving all six pads in place on the rig (no heel-pad bench step) feels right.
 - [ ] Fitting harness FA-605-L inside the foot, with only the shin plug at the leg rig, is acceptable (reverses the older "fitted during the leg build").
 - [ ] Reach for the 1.8–2.0 m work (pitch bushings, adapter flange, upper guard bolts) without a deck.
+
+## Equipment resized for the look-demo parts — 2026-12-20
+
+Coarse resizing for the approved-look envelopes ([audit](equipment-clearance-2026-12-20.md)).
+The leg still uses the old structural parts, so the new sizes show as more space
+around them. Checked: routine suite and `equipment_clearance_test`. Not played;
+stage-replay diagnostics not run.
+
+- [ ] Leg table: the lying leg is now 0.85 m higher (axis 2.70 m). Can connections on its upper side still be reached (floor, mobile platform, turnover)?
+- [ ] Lower gantry at 8.4 m: the hip fingers are 0.55 m further outboard and the leaves 0.1 m narrower. Can the hip sockets still be reached, and do the walkways still feel right?
+- [ ] Foot rig: the longer carriage (end frames at ±2.42 m) still reads as one rig and doesn't get in the way.
 
 ## Thigh armour look review — 2026-12-20
 

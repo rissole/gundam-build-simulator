@@ -21,6 +21,8 @@ PATH = ASSETS / "workshop-layout.json"
 # are not anchored yet; trips to them read the robot entries.
 # Shared build/arm-parking centreline; hip tracks and fixed infrastructure stay put.
 LIMB_X = 14.1
+# Leg rig lying axis height (leg root). Was 1.85 before the look-demo calf.
+LYING_Y = 2.70
 HEAVY_BAY = (3.25, 13)
 STORAGE = {"chest": (-7, 27.5), "core": (-7, 31.3), "backpack": (-7, 35)}
 FOOT_STORES = {"foot": (-7, 7.3), "right_foot": (-7, 12.3)}
@@ -259,7 +261,11 @@ def contract():
                    shoulders=[[10.8, 15.8, 26], [15.2, 15.8, 26]],
                    head_base=[13, 16.8, 26]),
         rail=dict(station_x=LIMB_X, lanes={"left":11.9, "right":14.1, "parking":22},
-                  home_z=14.5, bay_z=26, pivot=5.1, base_y=.5, lying_lift=1.35,
+                  # Lying axis 2.70 m: the look-demo calf (rear Y−1.75 with
+                  # thrusters) clears the bogie and table by the 0.5 m margin.
+                  # lying_power 1.4 drops the raised axis early in the turn, so the
+                  # rising ball (Ø.90) passes under the gantry arms by 0.5 m.
+                  home_z=14.5, bay_z=26, pivot=5.1, base_y=.5, lying_lift=LYING_Y-.5, lying_power=1.4,
                   delivery_lower=.30, lower_during_turn=.25, dock_rise=1.2, gauge=1.24, table_bounds=[10.5,23.4,13.25,15.75],
                   roll_axis_y=3.1, roll_stops=[0,90,180,270],
                   corridor=[10.5,15.5,20.5,30.6],
@@ -269,17 +275,22 @@ def contract():
                   # Stick by the sole, outside the foot route and right walk aisle;
                   # yaw 0 keeps +X hand travel toward PARK (left when facing +Z).
                   controls=dict(bogie_box=[8.78,0,14.5],turnover_box=[19.5,0,19.8],lever=[16.8,0,7.0],lever_yaw=0),
-                  holder=dict(spine=[0,4.45,1.45], spine_size=[.24,3.6,.20],
+                  # Rear members stand 0.5 m behind the look-demo calf
+                  # (Z1.75 behind the leg axis, 2026-12-20 equipment clearance).
+                  holder=dict(spine=[0,4.45,2.35], spine_size=[.24,3.6,.20],
                               contacts_y=[2.8,6.1], contact_x=.80,
                               outer_x=1.05, jaw_stroke=.15, lower=.30,
                               withdrawal=1.40, outboard=2.0, compact_width=2.0,
-                              empty_root_base=1.1, empty_root_lift=2.25,
+                              # Withdrawn empty head lying 0.1 m below the loaded
+                              # axis (base + lift − withdrawal = LYING_Y − .1), so
+                              # its rear members pass under a queued leg's calf.
+                              empty_root_base=1.1, empty_root_lift=r(LYING_Y-.1+1.4-1.1),
                               cross_slide_max_y=1.0,
                               bogie=dict(y=.23,size=[1.5,.36,1.65]),
                               wheel=dict(y=.11,z=.55,size=[.16,.20,.28]),
-                              crossbar=dict(z=1.42,size=[1.94,.22,.16]),
-                              yoke=dict(x=[.975,.92],rear=1.5,length=[1.55,.30],section=[.15,.26]),
-                              finger=dict(x=[.84,.90],z=[0,1.35],size=[.08,.24,.20]),
+                              crossbar=dict(z=2.35,size=[1.94,.22,.16]),
+                              yoke=dict(x=[.975,.92],rear=2.55,length=[2.60,.30],section=[.15,.26]),
+                              finger=dict(x=[.84,.90],z=[0,2.40],size=[.08,.24,.20]),
                               bolster=dict(spread_fraction=.25,lift=2.8,x=[.17,.90],
                                   pad=[-.035,.43],pad_size=[.18,.07,.66],
                                   stop=[.07,.78],stop_size=[.18,.14,.04],
@@ -287,10 +298,10 @@ def contract():
                                   crossarm=[-.14,1.13,.70],link=[-.14,.60,1.08]),
                               slides=dict(y=.25,width=.25,height=.15),
                               mast=dict(width=.20,min_height=.05),
-                              bearing=dict(z=1.45,size=[.40,.30,.30]))),
+                              bearing=dict(z=2.55,size=[.40,.30,.30]))),
         foot_dispatch=dict(sole_source=pose([LIMB_X,1.2,7]),
-                           sole_route=[pose([LIMB_X,1.2,7]),pose([LIMB_X,1.85,7]),
-                                       pose([LIMB_X,1.85,9.4]),pose([LIMB_X,1.85,9.4],[90,0,0])]),
+                           sole_route=[pose([LIMB_X,1.2,7]),pose([LIMB_X,LYING_Y,7]),
+                                       pose([LIMB_X,LYING_Y,9.4]),pose([LIMB_X,LYING_Y,9.4],[90,0,0])]),
         foot_storage={owner:pose([x,2,z]) for owner,(x,z) in FOOT_STORES.items()},
         chest_storage=pose([STORAGE["chest"][0],.85,STORAGE["chest"][1]]),
         core_storage=pose([STORAGE["core"][0],1.3,STORAGE["core"][1]]),
@@ -306,8 +317,11 @@ def contract():
                            chest_service=pose([bx,1.3,r(bz+1.6)],[60,0,0]),
                            chest_tilt_limit=60, cockpit_approach=2.4,height_travel=.45,
                            templates={"pelvis":pose([bx,1.2,bz]),"chest":pose([bx,.85,bz]),"core":pose([bx,1.3,bz]),"backpack":pose([bx,.85,bz])},
-                           pelvis_envelope=[[-2.01,-.71,-.90],[2.01,2.22,.90]],
-                           panel=[r(bx-2),0,r(bz-1)],source_support="bulky_fixture",source_pose=pose([bx,1.2,bz]),
+                           # Look-demo hip as built on this rig (2026-12-20): fixed
+                           # armour |X|1.81, Y±1.00 over the existing lugs and yoke.
+                           pelvis_envelope=[[-1.81,-.71,-1.0],[1.81,2.22,1.0]],
+                           # Panel clears that envelope by the 0.5 m coarse margin.
+                           panel=[r(bx-2.4),0,r(bz-1)],source_support="bulky_fixture",source_pose=pose([bx,1.2,bz]),
                            receiver_support="pelvis_gantry",
                            locks={"yaw":[0,1.37,-.70],"lean":[.92,1.70,0]}),
         parts_hall=parts_hall(),
@@ -323,7 +337,7 @@ def contract():
                    arm_upend_y=9.6, arm_spreader_allowance=1.8, lane=dict(TRANSFER_LANE)),
         access=dict(levels=[8.4,20.6], floor_depth=.2, guard_height=1.1,
                     wing_roots=[[5,24],[21,24]], wing_length=8, wing_width=1.2,
-                    rear_roots=[[10.1,27.95],[15.9,27.95]], rear_leaf=1.45,
+                    rear_roots=[[10.0,27.95],[16.0,27.95]], rear_leaf=1.5,
                     duration=6.0),
         # chest_rear_work: the chest's rear dock, shared by the core and backpack.
         zones=["limb_station","chest_rear_work"], elevators={}, groups={}, solids=[], signs=[],
@@ -450,8 +464,11 @@ def contract():
         box(f"bulky_inner_{x}",[x,.49,.65],[.12,.18,.12],parent="bulky_frame")
         box(f"bulky_insert_{x}",[x,1.52,.65],[.24,.10,.26],"yellow","bulky_insert_pelvis")
         box(f"bulky_pelvis_riser_{x}",[x,1.05,.65],[.18,.94,.18],parent="bulky_insert_pelvis")
+        # Jaw columns stand just outboard of the look-demo rear centre skirt
+        # (PV-520, X±.60 at Y−.90..−1.00), which goes on while the hip is here.
+        jx=.72 if x>0 else -.72
         for z in [.55,.75]:
-            key=f"bulky_jaw_pelvis_{x}_{z}";group(key,parent="bulky_insert_pelvis",at=[x,1.88,z])
+            key=f"bulky_jaw_pelvis_{jx}_{z}";group(key,parent="bulky_insert_pelvis",at=[jx,1.88,z])
             box(key+"_contact",[0,0,0],[.18,.10,.16],"yellow",key)
             box(key+"_back",[0,-.23,.91-z],[.12,.46,.10],parent=key)
             if z==.75:data["solids"][-1]["visual_size"]=[.10,.44,.08]
@@ -641,7 +658,10 @@ def contract():
                 box(gate,[0,.65,0],[1.5,.10,.08],"yellow",gate)
             root=group(f"wing_{side}_{tag}",at=[hx,level,24],rotation=[0,0 if left else 180,0],joint="wing",side=side,level=level)
             data["groups"][root]["motion_contacts"]=[apron+"_floor"]
-            deck(root,.02,7.98,-.6,.6,0,[],root)
+            # Look-demo clearance (2026-12-20): the lower leaves' robot-side
+            # edge stops 0.5 m short of the docked thighs' front (Y+1.00).
+            near=.5 if level==8.4 else .6
+            deck(root,.02,7.98,-.6 if left else -near,near if left else .6,0,[],root)
             open_edge="rear" if left else "front"
             # Guards keep their historic 8.4 width, but the upper rails sit
             # within the leaf's 1.2 m width (short davits protrude by .15 m).
@@ -674,17 +694,25 @@ def contract():
                 tie=group(root+"_tie",parent=root,at=[3.90,1.40,-sign*.50],rotation=[0,0,math.degrees(math.atan2(-.50,7.2))])
                 box(root+"_tie_member",[0,0,0],[math.hypot(7.2,.50),.08,.08],parent=tie)
             else:
-                finger=group(f"finger_{side}_{tag}",parent=root,at=[4.6,0,0],joint="finger",extension=1.2,side=side,level=level)
+                # Fingers stand 0.5 m outboard of the docked thighs' outer
+                # faces (|X|2.25) and extend to meet the shortened leaf edge.
+                finger=group(f"finger_{side}_{tag}",parent=root,at=[4.05,0,0],joint="finger",extension=1.1,side=side,level=level)
                 deck(finger,0,1.2,-.6,.6,0,[],finger)
-                a,b=(8.2,10.1) if left else (15.9,17.8)
+                # Look-demo clearance (2026-12-20): the rear leaves hinge at
+                # |X|3.0 so the opened outer leaf stands 0.55 m outboard of a
+                # rising thigh (|X|2.25); robot-side edges stop 0.5 m behind
+                # the docked thighs (Y−1.00).
+                leaf=data["access"]["rear_leaf"]
+                a,b=(8.2,r(13-3.0)) if left else (r(13+3.0),17.8)
                 deck(f"hip_apron_{side}",a,b,27.35,30.1,level,["rear"])
-                outer=group("rear_outer_"+side,at=[10.1 if left else 15.9,level,27.95],rotation=[0,0 if left else 180,0],joint="rear_outer",side=side,level=level)
-                deck(outer,.01,1.45,-.6,.6,0,[],outer)
-                inner=group("rear_inner_"+side,parent=outer,at=[1.45,.1,0],joint="rear_inner",side=side,level=level)
-                deck(inner,0,1.44,-.6,.6,-.1,[],inner)
+                outer=group("rear_outer_"+side,at=[b if left else a,level,27.95],rotation=[0,0 if left else 180,0],joint="rear_outer",side=side,level=level)
+                near=(-.45,.6) if left else (-.6,.45)
+                deck(outer,.01,leaf,near[0],near[1],0,[],outer)
+                inner=group("rear_inner_"+side,parent=outer,at=[leaf,.1,0],joint="rear_inner",side=side,level=level)
+                deck(inner,0,r(leaf-.01),near[0],near[1],-.1,[],inner)
                 for parent in [outer,inner]:
                     guard=group(parent+"_guard",parent=parent,joint="rear_guard",level=level)
-                    box(guard,[.725,.55,.64 if left else -.64],[1.45,1.1,.08],"yellow",guard)
+                    box(guard,[leaf/2,.55,.64 if left else -.64],[leaf,1.1,.08],"yellow",guard)
 
     # Rear walkway: posts from the floor, never roof hangers. Shift the west
     # support just inboard of the retained 8.4 walk/guard (X<=5.08).
@@ -851,7 +879,7 @@ def audit(data):
             assert record["parent"] not in ancestors, "Cyclic equipment frame"
             ancestors.add(record["parent"])
             record=data["groups"][record["parent"]]
-    assert data["rail"]["lying_lift"]+data["rail"]["base_y"]==1.85
+    assert data["rail"]["lying_lift"]+data["rail"]["base_y"]==LYING_Y
     assert data["rail"]["holder"]["withdrawal"]==1.4
     assert len(data["elevators"])==2
     assert [key for key in data["bulky_fixture"]["templates"]
@@ -869,8 +897,9 @@ def delivery_inputs(layout, data):
     layout["parent_homes"]["pelvis"]=position(bulky["pelvis"])
     carrier=layout["foot_carrier"]
     # FA-01's scene origin is (0,.8,-.7) relative to its sole datum.
-    carrier.update(source_pose=pose([LIMB_X,2.0,6.3]), receiver_pose=pose([LIMB_X,2.55,10.2],[90,0,0]),
-                   route=[pose([LIMB_X,2.0,6.3]),pose([LIMB_X,2.65,6.3]),pose([LIMB_X,2.65,8.7]),pose([LIMB_X,2.55,10.2],[90,0,0])],
+    # The receiver is the leg rig's lying root (LYING_Y) with that offset.
+    carrier.update(source_pose=pose([LIMB_X,2.0,6.3]), receiver_pose=pose([LIMB_X,r(LYING_Y+.7),10.2],[90,0,0]),
+                   route=[pose([LIMB_X,2.0,6.3]),pose([LIMB_X,r(LYING_Y+.8),6.3]),pose([LIMB_X,r(LYING_Y+.8),8.7]),pose([LIMB_X,r(LYING_Y+.7),10.2],[90,0,0])],
                    durations=[4,5,8],panel=[LIMB_X-2.9,0,7],contacts=[[-.43,-.8,1.13],[.43,-.8,1.13]],
                    sole_pad_size=[.18,.07,.66], assembly="foot",receiver_owner="left_leg",receiver_slot="foot",
                    assignments={"foot":"left_leg","right_foot":"right_leg"},
@@ -893,7 +922,7 @@ def delivery_inputs(layout, data):
         task["source_pose"]=pose([x,1.85,source_z],[90,0,0])
         # Member seats along the leg rig, from its home position.
         z=r(data["rail"]["home_z"]+{"shin":-3.705,"fork":0,"spar":.84}[base])
-        task["receiver_pose"]=pose([LIMB_X,1.85,z],[90,0,0])
+        task["receiver_pose"]=pose([LIMB_X,LYING_Y,z],[90,0,0])
         task.update(plan(position(task["source_pose"]),position(task["receiver_pose"]),lift=[up(4.15)],
             approach=[[0,4.15,.2],[0,0,.2],[0,0,0]]))
         task["up_y"]=6.88;task["console_position"]=data["crane"]["console"]

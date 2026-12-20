@@ -1337,7 +1337,7 @@
         "receiver_pose": {
           "position": [
             14.1,
-            1.85,
+            2.7,
             10.795
           ],
           "rotation_degrees": [
@@ -1366,18 +1366,23 @@
             18.5
           ],
           [
+            -10.5,
+            6.85,
+            18.5
+          ],
+          [
             14.1,
-            6.0,
+            6.85,
             10.995
           ],
           [
             14.1,
-            1.85,
+            2.7,
             10.995
           ],
           [
             14.1,
-            1.85,
+            2.7,
             10.795
           ]
         ],
@@ -1448,7 +1453,7 @@
         "receiver_pose": {
           "position": [
             14.1,
-            1.85,
+            2.7,
             14.5
           ],
           "rotation_degrees": [
@@ -1477,18 +1482,23 @@
             18.5
           ],
           [
+            -7.5,
+            6.85,
+            18.5
+          ],
+          [
             14.1,
-            6.0,
+            6.85,
             14.7
           ],
           [
             14.1,
-            1.85,
+            2.7,
             14.7
           ],
           [
             14.1,
-            1.85,
+            2.7,
             14.5
           ]
         ],
@@ -1559,7 +1569,7 @@
         "receiver_pose": {
           "position": [
             14.1,
-            1.85,
+            2.7,
             15.34
           ],
           "rotation_degrees": [
@@ -1588,18 +1598,23 @@
             18.5
           ],
           [
+            -4.5,
+            6.85,
+            18.5
+          ],
+          [
             14.1,
-            6.0,
+            6.85,
             15.54
           ],
           [
             14.1,
-            1.85,
+            2.7,
             15.54
           ],
           [
             14.1,
-            1.85,
+            2.7,
             15.34
           ]
         ],
@@ -1670,7 +1685,7 @@
         "receiver_pose": {
           "position": [
             14.1,
-            1.85,
+            2.7,
             10.795
           ],
           "rotation_degrees": [
@@ -1699,18 +1714,23 @@
             19.2
           ],
           [
+            -9.0,
+            6.85,
+            19.2
+          ],
+          [
             14.1,
-            6.0,
+            6.85,
             10.995
           ],
           [
             14.1,
-            1.85,
+            2.7,
             10.995
           ],
           [
             14.1,
-            1.85,
+            2.7,
             10.795
           ]
         ],
@@ -1781,7 +1801,7 @@
         "receiver_pose": {
           "position": [
             14.1,
-            1.85,
+            2.7,
             14.5
           ],
           "rotation_degrees": [
@@ -1810,18 +1830,23 @@
             19.2
           ],
           [
+            -6.0,
+            6.85,
+            19.2
+          ],
+          [
             14.1,
-            6.0,
+            6.85,
             14.7
           ],
           [
             14.1,
-            1.85,
+            2.7,
             14.7
           ],
           [
             14.1,
-            1.85,
+            2.7,
             14.5
           ]
         ],
@@ -1892,7 +1917,7 @@
         "receiver_pose": {
           "position": [
             14.1,
-            1.85,
+            2.7,
             15.34
           ],
           "rotation_degrees": [
@@ -1921,18 +1946,23 @@
             19.2
           ],
           [
+            -3.0,
+            6.85,
+            19.2
+          ],
+          [
             14.1,
-            6.0,
+            6.85,
             15.54
           ],
           [
             14.1,
-            1.85,
+            2.7,
             15.54
           ],
           [
             14.1,
-            1.85,
+            2.7,
             15.34
           ]
         ],
@@ -5756,7 +5786,7 @@
     "receiver_pose": {
       "position": [
         14.1,
-        2.55,
+        3.4,
         10.2
       ],
       "rotation_degrees": [
@@ -5781,7 +5811,7 @@
       {
         "position": [
           14.1,
-          2.65,
+          3.5,
           6.3
         ],
         "rotation_degrees": [
@@ -5793,7 +5823,7 @@
       {
         "position": [
           14.1,
-          2.65,
+          3.5,
           8.7
         ],
         "rotation_degrees": [
@@ -5805,7 +5835,7 @@
       {
         "position": [
           14.1,
-          2.55,
+          3.4,
           10.2
         ],
         "rotation_degrees": [
@@ -5885,7 +5915,7 @@
       {
         "position": [
           14.1,
-          1.85,
+          2.7,
           7
         ],
         "rotation_degrees": [
@@ -5897,7 +5927,7 @@
       {
         "position": [
           14.1,
-          1.85,
+          2.7,
           9.4
         ],
         "rotation_degrees": [
@@ -5909,7 +5939,7 @@
       {
         "position": [
           14.1,
-          1.85,
+          2.7,
           9.4
         ],
         "rotation_degrees": [
@@ -6680,7 +6710,8 @@
       "bay_z": 26,
       "pivot": 5.1,
       "base_y": 0.5,
-      "lying_lift": 1.35,
+      "lying_lift": 2.2,
+      "lying_power": 1.4,
       "delivery_lower": 0.3,
       "lower_during_turn": 0.25,
       "dock_rise": 1.2,
@@ -6726,7 +6757,7 @@
         "spine": [
           0,
           4.45,
-          1.45
+          2.35
         ],
         "spine_size": [
           0.24,
@@ -6745,7 +6776,7 @@
         "outboard": 2.0,
         "compact_width": 2.0,
         "empty_root_base": 1.1,
-        "empty_root_lift": 2.25,
+        "empty_root_lift": 2.9,
         "cross_slide_max_y": 1.0,
         "bogie": {
           "y": 0.23,
@@ -6765,7 +6796,7 @@
           ]
         },
         "crossbar": {
-          "z": 1.42,
+          "z": 2.35,
           "size": [
             1.94,
             0.22,
@@ -6777,9 +6808,9 @@
             0.975,
             0.92
           ],
-          "rear": 1.5,
+          "rear": 2.55,
           "length": [
-            1.55,
+            2.6,
             0.3
           ],
           "section": [
@@ -6794,7 +6825,7 @@
           ],
           "z": [
             0,
-            1.35
+            2.4
           ],
           "size": [
             0.08,
@@ -6851,7 +6882,7 @@
           "min_height": 0.05
         },
         "bearing": {
-          "z": 1.45,
+          "z": 2.55,
           "size": [
             0.4,
             0.3,
@@ -6889,7 +6920,7 @@
         {
           "position": [
             14.1,
-            1.85,
+            2.7,
             7
           ],
           "rotation_degrees": [
@@ -6901,7 +6932,7 @@
         {
           "position": [
             14.1,
-            1.85,
+            2.7,
             9.4
           ],
           "rotation_degrees": [
@@ -6913,7 +6944,7 @@
         {
           "position": [
             14.1,
-            1.85,
+            2.7,
             9.4
           ],
           "rotation_degrees": [
@@ -7209,18 +7240,18 @@
       },
       "pelvis_envelope": [
         [
-          -2.01,
+          -1.81,
           -0.71,
-          -0.9
+          -1.0
         ],
         [
-          2.01,
+          1.81,
           2.22,
-          0.9
+          1.0
         ]
       ],
       "panel": [
-        1.25,
+        0.85,
         0,
         12
       ],
@@ -8682,15 +8713,15 @@
       "wing_width": 1.2,
       "rear_roots": [
         [
-          10.1,
+          10.0,
           27.95
         ],
         [
-          15.9,
+          16.0,
           27.95
         ]
       ],
-      "rear_leaf": 1.45,
+      "rear_leaf": 1.5,
       "duration": 6.0,
       "upper_band": {
         "position": [
@@ -8983,10 +9014,10 @@
         ],
         "enabled": false
       },
-      "bulky_jaw_pelvis_-0.65_0.55": {
+      "bulky_jaw_pelvis_-0.72_0.55": {
         "parent": "bulky_insert_pelvis",
         "position": [
-          -0.65,
+          -0.72,
           1.88,
           0.55
         ],
@@ -8996,10 +9027,10 @@
           0
         ]
       },
-      "bulky_jaw_pelvis_-0.65_0.75": {
+      "bulky_jaw_pelvis_-0.72_0.75": {
         "parent": "bulky_insert_pelvis",
         "position": [
-          -0.65,
+          -0.72,
           1.88,
           0.75
         ],
@@ -9009,10 +9040,10 @@
           0
         ]
       },
-      "bulky_jaw_pelvis_0.65_0.55": {
+      "bulky_jaw_pelvis_0.72_0.55": {
         "parent": "bulky_insert_pelvis",
         "position": [
-          0.65,
+          0.72,
           1.88,
           0.55
         ],
@@ -9022,10 +9053,10 @@
           0
         ]
       },
-      "bulky_jaw_pelvis_0.65_0.75": {
+      "bulky_jaw_pelvis_0.72_0.75": {
         "parent": "bulky_insert_pelvis",
         "position": [
-          0.65,
+          0.72,
           1.88,
           0.75
         ],
@@ -9539,7 +9570,7 @@
       "finger_left_8.4": {
         "parent": "wing_left_8.4",
         "position": [
-          4.6,
+          4.05,
           0,
           0
         ],
@@ -9549,14 +9580,14 @@
           0
         ],
         "joint": "finger",
-        "extension": 1.2,
+        "extension": 1.1,
         "side": "left",
         "level": 8.4
       },
       "rear_outer_left": {
         "parent": "",
         "position": [
-          10.1,
+          10.0,
           8.4,
           27.95
         ],
@@ -9572,7 +9603,7 @@
       "rear_inner_left": {
         "parent": "rear_outer_left",
         "position": [
-          1.45,
+          1.5,
           0.1,
           0
         ],
@@ -9685,7 +9716,7 @@
       "finger_right_8.4": {
         "parent": "wing_right_8.4",
         "position": [
-          4.6,
+          4.05,
           0,
           0
         ],
@@ -9695,14 +9726,14 @@
           0
         ],
         "joint": "finger",
-        "extension": 1.2,
+        "extension": 1.1,
         "side": "right",
         "level": 8.4
       },
       "rear_outer_right": {
         "parent": "",
         "position": [
-          15.9,
+          16.0,
           8.4,
           27.95
         ],
@@ -9718,7 +9749,7 @@
       "rear_inner_right": {
         "parent": "rear_outer_right",
         "position": [
-          1.45,
+          1.5,
           0.1,
           0
         ],
@@ -11792,8 +11823,8 @@
         "solid": true
       },
       {
-        "id": "bulky_jaw_pelvis_-0.65_0.55_contact",
-        "parent": "bulky_jaw_pelvis_-0.65_0.55",
+        "id": "bulky_jaw_pelvis_-0.72_0.55_contact",
+        "parent": "bulky_jaw_pelvis_-0.72_0.55",
         "position": [
           0,
           0,
@@ -11808,8 +11839,8 @@
         "solid": true
       },
       {
-        "id": "bulky_jaw_pelvis_-0.65_0.55_back",
-        "parent": "bulky_jaw_pelvis_-0.65_0.55",
+        "id": "bulky_jaw_pelvis_-0.72_0.55_back",
+        "parent": "bulky_jaw_pelvis_-0.72_0.55",
         "position": [
           0,
           -0.23,
@@ -11824,8 +11855,8 @@
         "solid": true
       },
       {
-        "id": "bulky_jaw_pelvis_-0.65_0.55_link",
-        "parent": "bulky_jaw_pelvis_-0.65_0.55",
+        "id": "bulky_jaw_pelvis_-0.72_0.55_link",
+        "parent": "bulky_jaw_pelvis_-0.72_0.55",
         "position": [
           0,
           -0.01,
@@ -11840,8 +11871,8 @@
         "solid": true
       },
       {
-        "id": "bulky_jaw_pelvis_-0.65_0.75_contact",
-        "parent": "bulky_jaw_pelvis_-0.65_0.75",
+        "id": "bulky_jaw_pelvis_-0.72_0.75_contact",
+        "parent": "bulky_jaw_pelvis_-0.72_0.75",
         "position": [
           0,
           0,
@@ -11856,8 +11887,8 @@
         "solid": true
       },
       {
-        "id": "bulky_jaw_pelvis_-0.65_0.75_back",
-        "parent": "bulky_jaw_pelvis_-0.65_0.75",
+        "id": "bulky_jaw_pelvis_-0.72_0.75_back",
+        "parent": "bulky_jaw_pelvis_-0.72_0.75",
         "position": [
           0,
           -0.23,
@@ -11877,8 +11908,8 @@
         ]
       },
       {
-        "id": "bulky_jaw_pelvis_-0.65_0.75_link",
-        "parent": "bulky_jaw_pelvis_-0.65_0.75",
+        "id": "bulky_jaw_pelvis_-0.72_0.75_link",
+        "parent": "bulky_jaw_pelvis_-0.72_0.75",
         "position": [
           0,
           -0.015,
@@ -11983,8 +12014,8 @@
         "solid": true
       },
       {
-        "id": "bulky_jaw_pelvis_0.65_0.55_contact",
-        "parent": "bulky_jaw_pelvis_0.65_0.55",
+        "id": "bulky_jaw_pelvis_0.72_0.55_contact",
+        "parent": "bulky_jaw_pelvis_0.72_0.55",
         "position": [
           0,
           0,
@@ -11999,8 +12030,8 @@
         "solid": true
       },
       {
-        "id": "bulky_jaw_pelvis_0.65_0.55_back",
-        "parent": "bulky_jaw_pelvis_0.65_0.55",
+        "id": "bulky_jaw_pelvis_0.72_0.55_back",
+        "parent": "bulky_jaw_pelvis_0.72_0.55",
         "position": [
           0,
           -0.23,
@@ -12015,8 +12046,8 @@
         "solid": true
       },
       {
-        "id": "bulky_jaw_pelvis_0.65_0.55_link",
-        "parent": "bulky_jaw_pelvis_0.65_0.55",
+        "id": "bulky_jaw_pelvis_0.72_0.55_link",
+        "parent": "bulky_jaw_pelvis_0.72_0.55",
         "position": [
           0,
           -0.01,
@@ -12031,8 +12062,8 @@
         "solid": true
       },
       {
-        "id": "bulky_jaw_pelvis_0.65_0.75_contact",
-        "parent": "bulky_jaw_pelvis_0.65_0.75",
+        "id": "bulky_jaw_pelvis_0.72_0.75_contact",
+        "parent": "bulky_jaw_pelvis_0.72_0.75",
         "position": [
           0,
           0,
@@ -12047,8 +12078,8 @@
         "solid": true
       },
       {
-        "id": "bulky_jaw_pelvis_0.65_0.75_back",
-        "parent": "bulky_jaw_pelvis_0.65_0.75",
+        "id": "bulky_jaw_pelvis_0.72_0.75_back",
+        "parent": "bulky_jaw_pelvis_0.72_0.75",
         "position": [
           0,
           -0.23,
@@ -12068,8 +12099,8 @@
         ]
       },
       {
-        "id": "bulky_jaw_pelvis_0.65_0.75_link",
-        "parent": "bulky_jaw_pelvis_0.65_0.75",
+        "id": "bulky_jaw_pelvis_0.72_0.75_link",
+        "parent": "bulky_jaw_pelvis_0.72_0.75",
         "position": [
           0,
           -0.015,
@@ -15509,19 +15540,19 @@
         "position": [
           4.0,
           -0.1,
-          0.0
+          -0.04999999999999999
         ],
         "size": [
           7.960000000000001,
           0.2,
-          1.2
+          1.1
         ],
         "material": "deck",
         "solid": true,
         "visual_size": [
           7.960000000000001,
           0.188,
-          1.2
+          1.1
         ]
       },
       {
@@ -15602,12 +15633,12 @@
         "id": "hip_apron_left_floor",
         "parent": "",
         "position": [
-          9.149999999999999,
+          9.1,
           8.3,
           28.725
         ],
         "size": [
-          1.9000000000000004,
+          1.8000000000000007,
           0.1999999999999993,
           2.75
         ],
@@ -15618,12 +15649,12 @@
         "id": "hip_apron_left_rear_rail",
         "parent": "",
         "position": [
-          9.149999999999999,
+          9.1,
           9.46,
           30.14
         ],
         "size": [
-          1.9000000000000004,
+          1.8000000000000007,
           0.08000000000000007,
           0.0799999999999983
         ],
@@ -15650,7 +15681,7 @@
         "id": "hip_apron_left_rear_post1",
         "parent": "",
         "position": [
-          10.06,
+          9.96,
           8.91,
           30.14
         ],
@@ -15666,14 +15697,14 @@
         "id": "rear_outer_left_floor",
         "parent": "rear_outer_left",
         "position": [
-          0.73,
+          0.755,
           -0.1,
-          0.0
+          0.07499999999999998
         ],
         "size": [
-          1.44,
+          1.49,
           0.2,
-          1.2
+          1.05
         ],
         "material": "deck",
         "solid": true
@@ -15682,14 +15713,14 @@
         "id": "rear_inner_left_floor",
         "parent": "rear_inner_left",
         "position": [
-          0.72,
+          0.745,
           -0.2,
-          0.0
+          0.07499999999999998
         ],
         "size": [
-          1.44,
+          1.49,
           0.20000000000000004,
-          1.2
+          1.05
         ],
         "material": "deck",
         "solid": true
@@ -15698,12 +15729,12 @@
         "id": "rear_outer_left_guard",
         "parent": "rear_outer_left_guard",
         "position": [
-          0.725,
+          0.75,
           0.55,
           0.64
         ],
         "size": [
-          1.45,
+          1.5,
           1.1,
           0.08
         ],
@@ -15714,19 +15745,19 @@
         "id": "rear_inner_left_guard",
         "parent": "rear_inner_left_guard",
         "position": [
-          0.725,
+          0.75,
           0.55,
           0.64
         ],
         "size": [
-          1.45,
+          1.5,
           1.1,
           0.08
         ],
         "material": "yellow",
         "solid": true,
         "visual_size": [
-          1.438,
+          1.488,
           1.088,
           0.06
         ]
@@ -16800,19 +16831,19 @@
         "position": [
           4.0,
           -0.1,
-          0.0
+          0.04999999999999999
         ],
         "size": [
           7.960000000000001,
           0.2,
-          1.2
+          1.1
         ],
         "material": "deck",
         "solid": true,
         "visual_size": [
           7.960000000000001,
           0.188,
-          1.2
+          1.1
         ]
       },
       {
@@ -16893,12 +16924,12 @@
         "id": "hip_apron_right_floor",
         "parent": "",
         "position": [
-          16.85,
+          16.9,
           8.3,
           28.725
         ],
         "size": [
-          1.9000000000000004,
+          1.8000000000000007,
           0.1999999999999993,
           2.75
         ],
@@ -16909,12 +16940,12 @@
         "id": "hip_apron_right_rear_rail",
         "parent": "",
         "position": [
-          16.85,
+          16.9,
           9.46,
           30.14
         ],
         "size": [
-          1.9000000000000004,
+          1.8000000000000007,
           0.08000000000000007,
           0.0799999999999983
         ],
@@ -16925,7 +16956,7 @@
         "id": "hip_apron_right_rear_post0",
         "parent": "",
         "position": [
-          15.94,
+          16.04,
           8.91,
           30.14
         ],
@@ -16957,14 +16988,14 @@
         "id": "rear_outer_right_floor",
         "parent": "rear_outer_right",
         "position": [
-          0.73,
+          0.755,
           -0.1,
-          0.0
+          -0.07499999999999998
         ],
         "size": [
-          1.44,
+          1.49,
           0.2,
-          1.2
+          1.05
         ],
         "material": "deck",
         "solid": true
@@ -16973,14 +17004,14 @@
         "id": "rear_inner_right_floor",
         "parent": "rear_inner_right",
         "position": [
-          0.72,
+          0.745,
           -0.2,
-          0.0
+          -0.07499999999999998
         ],
         "size": [
-          1.44,
+          1.49,
           0.20000000000000004,
-          1.2
+          1.05
         ],
         "material": "deck",
         "solid": true
@@ -16989,12 +17020,12 @@
         "id": "rear_outer_right_guard",
         "parent": "rear_outer_right_guard",
         "position": [
-          0.725,
+          0.75,
           0.55,
           -0.64
         ],
         "size": [
-          1.45,
+          1.5,
           1.1,
           0.08
         ],
@@ -17005,19 +17036,19 @@
         "id": "rear_inner_right_guard",
         "parent": "rear_inner_right_guard",
         "position": [
-          0.725,
+          0.75,
           0.55,
           -0.64
         ],
         "size": [
-          1.45,
+          1.5,
           1.1,
           0.08
         ],
         "material": "yellow",
         "solid": true,
         "visual_size": [
-          1.438,
+          1.488,
           1.088,
           0.06
         ]

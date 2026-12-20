@@ -305,12 +305,13 @@ func _check_mirrored_access(world, access) -> void:
 		expect(bad.is_empty(),"access decks and guards mirror about X13 at "+label+": "+str(bad))
 	world.apply_frames(access.frames_at({"8.4":0.0,"rear":0.0,"20.6":0.0}))
 	for side in ["left","right"]:
-		# Existing hip work patch stays 1.2 m long and flush to the wing. The
-		# standing-height entrance band must have no rail across it on either side.
-		var x: float = 9.6 if side=="left" else 15.2
+		# Hip work patch stays 1.2 m long and flush to the shortened wing edge,
+		# 0.5 m outboard of the look-demo thighs (2026-12-20). The standing-height
+		# entrance band must have no rail across it on either side.
+		var x: float = 9.05 if side=="left" else 15.75
 		var finger: AABB = _piece_bounds(world.pieces["finger_"+side+"_8.4_floor"])
-		expect(finger.is_equal_approx(AABB(Vector3(x,8.2,24.6),Vector3(1.2,.2,1.2))),"hip finger keeps its existing work patch: "+side)
-		var entrance = AABB(Vector3(x,8.41,24.35),Vector3(1.2,1.7,.5))
+		expect(finger.is_equal_approx(AABB(Vector3(x,8.2,24.5),Vector3(1.2,.2,1.2))),"hip finger keeps its existing work patch: "+side)
+		var entrance = AABB(Vector3(x,8.41,24.25),Vector3(1.2,1.7,.5))
 		var blockers: Array = []
 		for id in world.pieces:
 			var piece: Dictionary = world.pieces[id]

@@ -11,6 +11,11 @@ const ANGULAR_SPEED = PI / 8.0
 const TRANSFER_SPEED = 0.65
 const POSE_ANGLES = {"upright": 0.0, "sole_left": -PI / 2.0, "sole_right": PI / 2.0}
 const OBSTACLE_MASK = PhysicsLayers.ALL
+## Bearing/crossbar station about the foot axis: the FA-02 toe (−1.76) plus the
+## 0.5 m look-demo margin and half a bearing (2026-12-20 equipment clearance).
+const END_Z = 2.42
+## Clamp fingers on the frame rails, inside both FA-01 and FA-02 rail ends.
+const CLAMP_Z = 1.47
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 
@@ -248,7 +253,7 @@ func _sweep_error(from: Transform3D, to: Transform3D) -> String:
 func _make_rails() -> void:
 	# Without dispatch the rails only seat the carriage under the work position.
 	var rail_center = 1.3 if has_dispatch else -1.8
-	var rail_length = 10.5 if has_dispatch else 4.3
+	var rail_length = 10.5 if has_dispatch else 2.0 * END_Z + 0.76
 	for x in [1.4, 3.2]:
 		var rail = StaticBody3D.new()
 		rail.collision_layer = PhysicsLayers.WORLD
@@ -256,7 +261,7 @@ func _make_rails() -> void:
 		# Rails are flush strips: no kerb to block walking or a carried pad.
 		_solid_box(rail, Vector3(x, 0.012, rail_center), Vector3(0.10, 0.024, rail_length), _steel)
 		_rail_bodies.append(rail)
-	for z in ([-3.8, 6.4] if has_dispatch else [-4.0, 0.4]):
+	for z in ([-3.8, 6.4] if has_dispatch else [-1.8 - END_Z - 0.38, -1.8 + END_Z + 0.38]):
 		game.box(self, Vector3(2.3, 0.014, z), Vector3(2.2, 0.012, 0.08), _yellow)
 	if not has_dispatch:
 		return
@@ -272,6 +277,7 @@ func _make_carriage() -> void:
 	carriage.collision_mask = 0
 	carriage.sync_to_physics = false
 	add_child(carriage)
+	var wheel_z = END_Z + 0.01
 	for x in [-0.9, 0.9]:
 		# The lower runner fits between the wheel housings; its upper cap rests
 		# on them. Splitting at that joint removes the coincident end faces while
@@ -279,13 +285,14 @@ func _make_carriage() -> void:
 		var runner_bottom = 0.17 - 0.18 / 2.0
 		var runner_top = 0.17 + 0.18 / 2.0
 		var wheel_top = 0.105 + 0.15 / 2.0
-		var inner_wheel_end = 1.73 - 0.34 / 2.0
-		game.box(carriage, Vector3(x, (wheel_top + runner_top) / 2.0, 0), Vector3(0.14, runner_top - wheel_top, 3.8), _dark)
+		var inner_wheel_end = wheel_z - 0.34 / 2.0
+		var runner_length = 2.0 * END_Z + 0.36
+		game.box(carriage, Vector3(x, (wheel_top + runner_top) / 2.0, 0), Vector3(0.14, runner_top - wheel_top, runner_length), _dark)
 		game.box(carriage, Vector3(x, (runner_bottom + wheel_top) / 2.0, 0), Vector3(0.14, wheel_top - runner_bottom, inner_wheel_end * 2.0), _dark)
-		_box_collision(carriage, Vector3(x, 0.17, 0), Vector3(0.14, 0.18, 3.8))
-		for z in [-1.73, 1.73]:
+		_box_collision(carriage, Vector3(x, 0.17, 0), Vector3(0.14, 0.18, runner_length))
+		for z in [-wheel_z, wheel_z]:
 			_solid_box(carriage, Vector3(x, 0.105, z), Vector3(0.25, 0.15, 0.34), _steel)
-	for z in [-1.72, 1.72]:
+	for z in [-END_Z, END_Z]:
 		# Inset the welded crossbar skin inside the runner's outer faces. The
 		# collision dimensions remain unchanged, without coincident render faces.
 		_solid_box(carriage, Vector3(0, 0.25, z), Vector3(1.94, 0.16, 0.19), _dark, Vector3(1.936, 0.16, 0.19))
@@ -301,14 +308,20 @@ func _make_carriage() -> void:
 	rotator.collision_mask = 0
 	rotator.sync_to_physics = false
 	carriage.add_child(rotator)
-	# Offset clamp fingers meet frame rails above the sole/carrier. Both crossbars
-	# and the bearing pedestals remain beyond the foot's +/-1.5 m end envelope.
-	for z in [-1.58, 1.58]:
+	# End frames hang from the bearings beyond the FA-02 foot's ends (toe −1.76,
+	# heel +1.60 about the fixture axis) plus the 0.5 m coarse margin. Arms run
+	# in to offset clamp fingers that still meet the frame rails at ±1.47.
+	var frame_z = END_Z - 0.16
+	for side in [-1.0, 1.0]:
+		var z = side * frame_z
 		_solid_box(rotator, Vector3(0, -0.25, z), Vector3(0.12, 0.50, 0.10), _steel, Vector3(0.12, 0.50, 0.096))
 		_solid_box(rotator, Vector3(0, -0.50, z), Vector3(1.12, 0.10, 0.10), _yellow)
 		for x in [-0.50, 0.50]:
-			_solid_box(rotator, Vector3(x, -0.46, z * 0.93), Vector3(0.12, 0.12, 0.30), _steel, Vector3(0.116, 0.12, 0.30))
-			game.box(rotator, Vector3(x, -0.38, z * 0.89), Vector3(0.14, 0.05, 0.13), _dark)
+			var finger = side * CLAMP_Z
+			_solid_box(rotator, Vector3(x, -0.46, finger), Vector3(0.12, 0.12, 0.30), _steel, Vector3(0.116, 0.12, 0.30))
+			game.box(rotator, Vector3(x, -0.38, side * (CLAMP_Z - 0.06)), Vector3(0.14, 0.05, 0.13), _dark)
+			var arm_from = finger + side * 0.15
+			_solid_box(rotator, Vector3(x, -0.50, (arm_from + z) / 2.0), Vector3(0.10, 0.08, absf(z - arm_from) - 0.05), _steel)
 
 func _make_platform() -> void:
 	var platform = StaticBody3D.new()

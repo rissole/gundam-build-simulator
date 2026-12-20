@@ -68,6 +68,19 @@ walk, ride or hang there. Foot chapters (supplied in one step), magnetic
 connectors (supplied rig state) and controls staging never operates are outside
 its scope; unmatched staged actions are listed as `AIM UNMATCHED`.
 
+## Look-demo equipment clearance
+
+`python3 game/workshop/tools/run_regressions.py --only equipment_clearance_test`
+
+One fresh boot (~4 s). It poses the real leg rig, foot rig, foot carrier, heavy
+module rig, gantry jaws, access fronts and crane trips in each state the
+look-demo foot, legs and hip pass through. It measures coarse inflated envelope
+boxes against the solids with shape queries. Rows below the 0.5 m margin fail,
+apart from the proposals P1–P3 in the
+[clearance audit](../../../design/game/equipment-clearance-2026-12-20.md), which
+print as `DEFER`. Evidence: `verification/equipment-clearance.json`. It checks
+static poses only, not swept motion, reach or rendering.
+
 ## Coplanar surface regression
 
 `python3 game/workshop/tools/run_regressions.py --only workshop_surfaces_test geometry_surface_audit_test`

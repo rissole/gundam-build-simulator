@@ -158,7 +158,7 @@ func run() -> void:
 	# clear; no broad fixture exclusion can hide an equipment clash.
 	parent.rotation=Vector3.ZERO
 	var leg=game.runtime.node("left_leg")
-	leg.global_transform=Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3(rail.spec.station_x,1.85,9.4))
+	leg.global_transform=Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3(rail.spec.station_x,rail.spec.base_y+rail.spec.lying_lift,rail.spec.home_z-rail.spec.pivot))
 	var cradle=preload("res://scripts/leg_cradle.gd").new();game.add_child(cradle);cradle.setup(game,rail.spec)
 	await frames(2)
 	braces.sync_pose()

@@ -200,7 +200,9 @@ func _check_hinges() -> void:
 			var id="wing_"+side+"_"+str(level)
 			var apron: AABB=bounds("wing_hinge_"+side+"_"+str(level)+"_floor")
 			var leaf: AABB=bounds(id+"_floor")
-			expect(apron.size.is_equal_approx(Vector3(1.5,.2,1.3)) and leaf.size.is_equal_approx(Vector3(7.96,.2,1.2)) and apron.grow(.021).intersects(leaf),side+" plain landing meets a single rectangular leaf with a 20 mm seam")
+			# Lower leaves stop 0.5 m short of the look-demo thighs (1.1 m deep).
+			var depth: float=1.1 if level==8.4 else 1.2
+			expect(apron.size.is_equal_approx(Vector3(1.5,.2,1.3)) and leaf.size.is_equal_approx(Vector3(7.96,.2,depth)) and apron.grow(.021).intersects(leaf),side+" plain landing meets a single rectangular leaf with a 20 mm seam")
 			var obsolete=["wing_bearing_"+side+"_"+str(level),id+"_root_front_floor",id+"_root_rear_floor","wing_hinge_"+side+"_"+str(level)+"_front_floor","wing_hinge_"+side+"_"+str(level)+"_rear_floor"]
 			expect(obsolete.all(func(piece_id):return not world.pieces.has(piece_id)),side+" pole cap and four isolated notch fillers are removed at "+str(level))
 			var former_post=AABB(Vector3(hx-.13,level+.001,23.87),Vector3(.26,2,.26))
