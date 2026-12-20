@@ -1,6 +1,6 @@
 # Foot and ankle reference images — FA-02 / FA-01
 
-2026-11-01 · **FA-02 concept references generated and inspected; not user-approved.**
+2026-11-01 · **FA-02 concept references generated and inspected.** Approved by the user 2026-12-20 as the foot reference: the look is close enough to the turnaround that no redraw is warranted; the known drawing errors below are resolved in the specification and model, not redrawn.
 FA-01 is **superseded in look and outer envelope**. Preserve it only as historical
 mechanism/layout context; never copy its grey palette. The approved appearance is
 the [whole-robot turnaround/style guide](../../../visual-design/turnaround/README.md).
