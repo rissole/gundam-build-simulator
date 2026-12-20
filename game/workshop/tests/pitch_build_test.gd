@@ -96,6 +96,15 @@ func aim_parent_connection(owner: String, sid: String) -> void:
 	var position: Vector3 = point+approach.normalized()*1.2
 	await player_driver().stage_aim("actuator exposed connection",point,Vector3(position.x,.025,position.z))
 
+## The frame-up foot stands on the jig at dispatch, about 23 m east of the
+## hall: carry along the open hangar floor in short legs, so the carried part
+## follows the hands instead of being left behind by one long jump.
+const JIG_ROUTE = [Vector3(-4.0,1.4,2.6),Vector3(2.0,1.4,2.6),Vector3(8.0,1.4,2.6),Vector3(12.6,1.4,2.6)]
+func travel_to_jig() -> void:
+	for point in JIG_ROUTE:
+		await aim(point,1.4)
+		await frames(60)
+
 func place_slot(owner: String, sid: String) -> bool:
 	var d: Dictionary = game.model.slot_definition(owner,sid)
 	var kind: String = d.accepts
@@ -113,6 +122,7 @@ func place_slot(owner: String, sid: String) -> bool:
 		await frames(100)
 		await aim(Vector3(-9.5,1.4,1.0),1.4)
 		await frames(100)
+		if owner == "foot":await travel_to_jig()
 	if owner == "pitch" and (sid in ["FA-525__002","FA-526__002","FA-527__002"] or sid in ["W-12__021","W-12__022","W-12__023","W-12__024","H-12040__001","H-12040__002","H-12040__003","H-12040__004"]):
 		await aim_exterior_eye(owner,sid)
 	elif owner == "foot":await aim_parent_connection(owner,sid)
@@ -271,6 +281,7 @@ func run(workshop: Node) -> void:
 	player_driver().tap(KEY_E)
 	await aim(Vector3(-6.4,1.5,1.8))
 	await frames(100)
+	await travel_to_jig()
 	await aim(game.mount_point("pitch","foot","pitch"),2.0)
 	await frames(100)
 	game.automation.refresh_target()

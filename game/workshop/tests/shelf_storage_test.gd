@@ -69,7 +69,7 @@ func run():
 			expect(game.model.carry_item(other).is_empty(),"Hold a second bulky copy for capacity check")
 			game.components.hold_at(other,Transform3D(Basis.IDENTITY,Vector3(10,4,0)))
 			expect(shelf.request("store").begins_with("Shelf full") and game.model.held_item()==other and shelf.occupants().has(uid),"Full shelf rejects another two-hand part without losing either copy")
-			game.components.held_body.free();game.components.held_body=null;game.model.items[other].location="bin"
+			game.components.held_body.free();game.components.held_body=null;game.model.set_item_location(other,"bin")
 			await frames(2)
 			expect(shelf.travel_error(lift.equipment_id,lift.height,lift.height+.2).is_empty(),uid+" cargo and captive clamps do not obstruct their own lift")
 			var destination=2.4 if lift.height<1 else .15
@@ -83,7 +83,7 @@ func run():
 			error=shelf.request("take:0")
 			expect(error.is_empty() and game.model.held_item()==uid and game.components.held_body.uid==uid,uid+" retrieval retains exact identity: "+error)
 			game.components.held_body.free();game.components.held_body=null
-			game.model.items[uid].location="bin"
+			game.model.set_item_location(uid,"bin")
 		for n in 3:
 			var uid="PV-P60220__%03d"%(n+1)
 			expect(game.model.carry_item(uid).is_empty(),"One-hand pin enters hands")
@@ -92,11 +92,11 @@ func run():
 			if n<2:expect(error.is_empty(),"Two one-hand pins still fit the shelf independently: "+error)
 			else:
 				expect(error.begins_with("Shelf full") and game.model.held_item()==uid,"Third one-hand part is rejected without release")
-				game.components.held_body.free();game.components.held_body=null;game.model.items[uid].location="bin"
+				game.components.held_body.free();game.components.held_body=null;game.model.set_item_location(uid,"bin")
 		for n in 2:
 			var uid="PV-P60220__%03d"%(n+1)
 			expect(shelf.request("take:"+str(n)).is_empty() and game.model.held_item()==uid,"Each occupied one-hand position retrieves its own UID")
-			game.components.held_body.free();game.components.held_body=null;game.model.items[uid].location="bin"
+			game.components.held_body.free();game.components.held_body=null;game.model.set_item_location(uid,"bin")
 		expect(game.model.integrity_errors().is_empty(),side+" transfers conserve inventory")
 		game.free();await frames(1)
 	var passed=checks.all(func(c):return c.passed)

@@ -200,7 +200,7 @@ func loose_deck_cargo() -> void:
 	var offset = load.global_position-lift.deck.global_position
 	lift.request("up");await cargo_tick(game,5)
 	expect(lift.height>.15 and load.global_position.is_equal_approx(lift.deck.global_position+offset),"registry carries resting loose bracket through actual lift travel")
-	game.model.items[load.uid].location = "held";game.loose.erase(load.uid);game.components.held_body = load;load.held = true
+	game.model.set_item_location(load.uid,"held");game.loose.erase(load.uid);game.components.held_body = load;load.held = true
 	load.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	var held_at = load.global_position;await cargo_tick(game,1)
 	expect(not lift.passengers().has(load) and load.global_position.is_equal_approx(held_at) and load.freeze_mode == RigidBody3D.FREEZE_MODE_KINEMATIC,"pickup during motion immediately releases loose support without overwriting hand physics")
@@ -210,7 +210,7 @@ func loose_deck_cargo() -> void:
 	await frames(2)
 	var grip = load.global_position-game.player.global_position;await cargo_tick(game,1)
 	expect((load.global_position-game.player.global_position).is_equal_approx(grip),"picked-up cargo follows a rider exactly once")
-	load.held = false;game.components.held_body = null;game.model.items[load.uid].location = "loose";game.loose[load.uid] = load
+	load.held = false;game.components.held_body = null;game.model.set_item_location(load.uid,"loose");game.loose[load.uid] = load
 	load.freeze = false;load.gravity_scale = 1;load.position = Vector3(0,lift.height+.201,0)
 	load.linear_velocity = Vector3.ZERO;load.angular_velocity = Vector3.ZERO
 	await cargo_tick(game,60)

@@ -43,7 +43,8 @@ func run() -> void:
 	game.hud.open_manual("foot",driver.FOOT_D02)
 	# Seat the actual prepared child via ordinary carry and public click input.
 	await driver.aim(game.bodies.pitch.global_position)
-	driver.key(KEY_E)
+	# A full press and release: a held E would swallow every later pickup.
+	driver.player_driver().tap(KEY_E)
 	await driver.frames(40)
 	await driver.aim(Vector3(-6.4,1.5,1.8))
 	await driver.frames(100)

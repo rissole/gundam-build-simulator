@@ -36,7 +36,7 @@ func retention(game: Node, crane: Node) -> void:
 	crane.station="receiver";crane.raised=false;crane.motion="";crane.moving=false
 	crane.blocked_reason="Waiting for the loose washer."
 	var beam: Dictionary=game.model.items["LG-100__001"]
-	beam.location="installed";beam.owner="left_leg";beam.slot="shin"
+	game.model.set_item_location("LG-100__001","installed");beam.owner="left_leg";beam.slot="shin"
 	game.model.assemblies.left_leg.slots.shin="LG-100__001"
 	var seated: String=crane.status_text()
 	expect(not seated.contains("Connection retention") and not seated.to_lower().contains("shin") and seated.contains("Magnetic connectors attached: 2/2") and seated.contains(crane.blocked_reason),"seated crane status keeps magnets and the obstruction without a retention count")

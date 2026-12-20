@@ -55,7 +55,7 @@ func run() -> void:
 	# Fit each physical member. Retention must never operate the captive braces.
 	for owner in ["left_leg","right_leg"]:
 		for sid in ["foot","shin","fork","spar"]:
-			game.model.items[owner+"_"+sid].owner=owner;game.model.items[owner+"_"+sid].slot=sid;game.model.items[owner+"_"+sid].location="installed";game.model.assemblies[owner].slots[sid]=owner+"_"+sid
+			game.model.items[owner+"_"+sid].owner=owner;game.model.items[owner+"_"+sid].slot=sid;game.model.set_item_location(owner+"_"+sid,"installed");game.model.assemblies[owner].slots[sid]=owner+"_"+sid
 	game.model.changed.emit()
 	for fixture in braces.fixtures:
 		expect(fixture.node.get_parent()==game.runtime.node(fixture.owner) and not fixture.locked and fixture.progress==0,"retaining "+fixture.id+" preserves its visible parked state")

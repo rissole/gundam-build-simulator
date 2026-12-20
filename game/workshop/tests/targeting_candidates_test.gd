@@ -87,7 +87,7 @@ func run():
 	var policy=preload("res://scripts/stock_policy.gd").new(game)
 	var candidates: Array[Dictionary]=[{"type":"bin","kind":"bolt"},{"type":"bin","kind":"missing"},{"type":"mount"}]
 	expect(policy.filter_candidates(candidates)==[candidates[2]],"empty stock is filtered after pocket collection")
-	game.model.items.bolt1.location="bin"
+	game.model.set_item_location("bolt1","bin")
 	expect(policy.filter_candidates(candidates)==[candidates[0],candidates[2]],"stock returns are visible immediately without cached counts")
 	var passed=checks.all(func(c):return c.passed)
 	print("TARGETING_CANDIDATES ","PASS " if passed else "FAIL ",checks.size()," checks")

@@ -239,6 +239,12 @@ func _set_location(uid: String, to: String) -> void:
 		_where[to][uid] = true
 	item.location = to
 
+## Test and fixture staging: moves an item without the model's rules, keeping
+## the location index current. Gameplay goes through the rule-checked methods.
+func set_item_location(uid: String, to: String) -> void:
+	if _where_count != items.size():reindex()
+	_set_location(uid,to)
+
 ## Rebuilds the index; callers that edit item locations directly call this.
 func reindex() -> void:
 	_where.clear();_order.clear()

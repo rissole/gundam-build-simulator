@@ -15,6 +15,7 @@ ROUTINE = (
     'equipment_clearance_test',
     'foot_rig_test',
     'foot_build_content_test',
+    'model_location_writes_test',
     'equipment_motion_test',
     'eye_bearing_access_test',
     'gantry_dressing_test',

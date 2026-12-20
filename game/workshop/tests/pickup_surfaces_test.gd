@@ -145,7 +145,7 @@ func run():
 	wall.free();ring.free()
 	await frames(2)
 	# Supported pickup consumes exactly the same surface metadata as loose stock.
-	game.model.items.small.location = "support:test_shelf"
+	game.model.set_item_location("small","support:test_shelf")
 	game.loose.erase("small")
 	var shelf = Shelf.new();shelf.game = game;shelf.cargo = cube
 	game.equipment.entries.assign([{"type":"equipment","controller":shelf,"action":"take:0","label":"Shelf component","point":Vector3(8,8,8),"radius":.3,"input":"pickup","node":cube,"pickup_body":cube,"allowed":[cube],"allow_body_hit":true}])

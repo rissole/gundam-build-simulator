@@ -170,7 +170,7 @@ func run() -> void:
 		expect(rail.buttons.any(func(entry):return entry.action=="support" and entry.node==holder.cradle.pieces["BolsterPad_"+str(side)].visual),"support drag is attached to pad "+str(side))
 	refusal("clamps","seat the leg","unseated leg cannot release its clamps")
 	refusal("roll+","prepared foot","turnover needs the received foot")
-	game.model.items.lfoot.owner="left_leg";game.model.items.lfoot.slot="foot";game.model.items.lfoot.location="installed";game.model.assemblies.left_leg.slots.foot="lfoot"
+	game.model.items.lfoot.owner="left_leg";game.model.items.lfoot.slot="foot";game.model.set_item_location("lfoot","installed");game.model.assemblies.left_leg.slots.foot="lfoot"
 	refusal("next_leg","occupied","NEXT LEG cannot replace physical construction")
 	check_lamps(braces,gantry)
 	expect(rail.request("lift+").contains("Hold E"),"tap on a held arrow explains its input")
@@ -359,7 +359,7 @@ func run() -> void:
 	jog("rise-")
 	expect(game.model.assemblies.left_leg.parent.is_empty() and rail.tilt_deg==0 and rail.rise_m==0,"LOWER unseats without retention, lowers then lays flat")
 	jog("rise+")
-	game.model.items.ring1.owner="pelvis";game.model.items.ring1.slot="ring";game.model.items.ring1.location="installed";game.model.assemblies.pelvis.slots.ring="ring1"
+	game.model.items.ring1.owner="pelvis";game.model.items.ring1.slot="ring";game.model.set_item_location("ring1","installed");game.model.assemblies.pelvis.slots.ring="ring1"
 	game.model.assemblies.pelvis.history.append({"slot":"ring"})
 	refusal("rise-","Remove hip retention","retention refuses LOWER")
 	refusal("clamps","hip retention","ring without pins refuses RELEASE")
