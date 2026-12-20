@@ -93,6 +93,7 @@ func configure(data: Dictionary, scenario: Dictionary) -> Array[String]:
 	expected_ids.clear()
 	for part in scenario.parts:
 		items[part.instance_id] = {"source_id":part.get("source_id",part.instance_id),"kind":part.kind,"location":part.get("location","bin"),"owner":"","slot":"","pocket":-1}
+	reindex()
 	for build in records:
 		_add_assembly(build.id,build.definition)
 		var root: String = definitions.assemblies[build.definition].get("root_slot","")
@@ -204,20 +205,59 @@ func milestone(assembly: String, name: String) -> bool:
 
 func count_at(kind: String, location: String) -> int:
 	var n = 0
-	for item in items.values():
-		if item.kind == kind and item.location == location:n += 1
+	for uid in uids_at(location):
+		if items[uid].get("kind","") == kind:n += 1
 	return n
 
 func pocket_count() -> int:
-	var n = 0
-	for item in items.values():
-		if item.location == "pocket":n += 1
-	return n
+	return uids_at("pocket").size()
 
 func find_item(kind: String, location: String) -> String:
+	# Authored order, as the full scan gave: the index keeps insertion order per location.
+	var found := ""
+	var first := INF
+	for uid in uids_at(location):
+		if items[uid].get("kind","") == kind and _order.get(uid,0) < first:found = uid;first = _order.get(uid,0)
+	return found
+
+# ---------------------------------------------------------------- location index
+## location → {uid: true} for items. Per-frame lookups (held item, shelf and
+## support occupants, pockets) read it instead of scanning ~1,100 identities.
+## Every model write goes through _set_location; restore and configure rebuild
+## it. A stale entry (a caller wrote item.location directly) is detected on
+## read and rebuilds the index; added identities are detected by count.
+var _where: Dictionary = {}
+var _where_count := -1
+var _order: Dictionary = {}
+
+func _set_location(uid: String, to: String) -> void:
+	var item: Dictionary = items[uid]
+	if _where_count == items.size():
+		var from: String = item.location
+		if _where.has(from):_where[from].erase(uid)
+		if not _where.has(to):_where[to] = {}
+		_where[to][uid] = true
+	item.location = to
+
+## Rebuilds the index; callers that edit item locations directly call this.
+func reindex() -> void:
+	_where.clear();_order.clear()
+	var n := 0
 	for uid in items:
-		if items[uid].kind == kind and items[uid].location == location:return uid
-	return ""
+		var location: String = str(items[uid].get("location",""))
+		if not _where.has(location):_where[location] = {}
+		_where[location][uid] = true
+		_order[uid] = n;n += 1
+	_where_count = items.size()
+
+## Item identities at `location`.
+func uids_at(location: String) -> Array:
+	if _where_count != items.size():reindex()
+	var found: Dictionary = _where.get(location,{})
+	for uid in found:
+		if not items.has(uid) or items[uid].get("location","") != location:
+			reindex();found = _where.get(location,{});break
+	return found.keys()
 
 func selected_kind() -> String:
 	return pockets[selected_pocket]
@@ -229,8 +269,8 @@ func select_pocket(index: int) -> void:
 
 func pocket_size(index: int) -> int:
 	var count = 0
-	for item in items.values():
-		if item.location == "pocket" and item.pocket == index:count += 1
+	for uid in uids_at("pocket"):
+		if items[uid].pocket == index:count += 1
 	return count
 
 func pocket_for(kind: String) -> int:
@@ -243,9 +283,10 @@ func _available_pocket(kind: String) -> int:
 
 func _return_pocket(index: int) -> int:
 	var returned = 0
-	for item in items.values():
-		if item.location == "pocket" and item.pocket == index:
-			item.location = "bin"
+	for uid in uids_at("pocket"):
+		var item: Dictionary = items[uid]
+		if item.pocket == index:
+			_set_location(uid,"bin")
 			item.pocket = -1
 			returned += 1
 	pockets[index] = ""
@@ -276,9 +317,11 @@ func stock_pocket(kind: String) -> Dictionary:
 	selected_pocket = index
 	var taken = 0
 	var space = STACK_LIMIT-pocket_size(index)
-	for item in items.values():
-		if item.kind != kind or item.location != "bin":continue
-		item.location = "pocket"
+	var stock: Array = uids_at("bin").filter(func(uid):return items[uid].kind == kind)
+	stock.sort_custom(func(a,b):return _order.get(a,0) < _order.get(b,0))
+	for uid in stock:
+		var item: Dictionary = items[uid]
+		_set_location(uid,"pocket")
 		item.pocket = index
 		taken += 1
 		if taken == space:break
@@ -288,7 +331,7 @@ func stock_pocket(kind: String) -> Dictionary:
 func _remove_from_pocket(uid: String) -> void:
 	var index: int = items[uid].get("pocket",-1)
 	items[uid].pocket = -1
-	if index >= 0 and not items.values().any(func(i):return i.location == "pocket" and i.pocket == index):pockets[index] = ""
+	if index >= 0 and not uids_at("pocket").any(func(other):return items[other].pocket == index):pockets[index] = ""
 
 func transfer(kind: String, from: String, to: String, uid: String = "") -> String:
 	# Single-piece operation for model clients; desktop drawers use stock_pocket.
@@ -303,14 +346,13 @@ func transfer(kind: String, from: String, to: String, uid: String = "") -> Strin
 		items[uid].pocket = index
 		selected_pocket = index
 	else:_remove_from_pocket(uid)
-	items[uid].location = to
+	_set_location(uid,to)
 	changed.emit()
 	return uid
 
 func held_item() -> String:
-	for uid in items:
-		if items[uid].location == "held":return uid
-	return ""
+	var held: Array = uids_at("held")
+	return held[0] if not held.is_empty() else ""
 
 func hands_occupied() -> bool:
 	return not held_item().is_empty() or assemblies.values().any(func(a):return a.location == "held")
@@ -320,14 +362,14 @@ func carry_item(uid: String) -> String:
 	if definitions.parts[items[uid].kind].carry_class == "pocket":return "Collect this small piece into your pockets."
 	if definitions.parts[items[uid].kind].carry_class == "equipment":return "Use handling equipment for this component."
 	if hands_occupied():return "Both hands are occupied. Set down the carried component first."
-	items[uid].location = "held"
+	_set_location(uid,"held")
 	changed.emit()
 	return ""
 
 func release_item(destination: String = "loose") -> String:
 	var uid = held_item()
 	if uid.is_empty() or destination not in ["bin","loose"]:return ""
-	items[uid].location = destination
+	_set_location(uid,destination)
 	changed.emit()
 	return uid
 
@@ -352,9 +394,8 @@ func support_occupant(support_id: String) -> String:
 	var location := "support:"+support_id
 	for id in assemblies:
 		if assemblies[id].location == location:return id
-	for uid in items:
-		if items[uid].location == location:return uid
-	return ""
+	var found: Array = uids_at(location)
+	return found[0] if not found.is_empty() else ""
 
 ## support_occupant() for several supports in one pass over the model.
 func support_occupants(support_ids: Array) -> Array[String]:
@@ -366,9 +407,11 @@ func support_occupants(support_ids: Array) -> Array[String]:
 	for id in assemblies:
 		var index: int = wanted.get(assemblies[id].location,-1)
 		if index >= 0 and result[index].is_empty():result[index] = id
-	for uid in items:
-		var index: int = wanted.get(items[uid].location,-1)
-		if index >= 0 and result[index].is_empty():result[index] = uid
+	for location in wanted:
+		var index: int = wanted[location]
+		if not result[index].is_empty():continue
+		var found: Array = uids_at(location)
+		if not found.is_empty():result[index] = found[0]
 	return result
 
 func support_error(uid: String, support_id: String) -> String:
@@ -387,7 +430,7 @@ func store_carried_item(uid: String, support_id: String) -> String:
 	var error = support_error(uid,support_id)
 	if not error.is_empty():return error
 	if not support_occupant(support_id).is_empty():return "This shelf position is occupied."
-	items[uid].location = "support:"+support_id
+	_set_location(uid,"support:"+support_id)
 	changed.emit()
 	return ""
 
@@ -395,7 +438,7 @@ func carry_supported_item(uid: String, support_id: String) -> String:
 	if not items.has(uid) or items[uid].location != "support:"+support_id:return "That component is not on this shelf."
 	if definitions.parts[items[uid].kind].carry_class not in ["hand","two_hand"]:return "Use handling equipment for this component."
 	if hands_occupied():return "Set down the component in your hands first."
-	items[uid].location = "held"
+	_set_location(uid,"held")
 	changed.emit()
 	return ""
 
@@ -426,7 +469,7 @@ func _transfer_supported(uid: String, from_support: String, to_support: String, 
 	if from_support == to_support:return "Choose a different equipment support."
 	if not support_occupant(to_support).is_empty():return "The destination support is occupied."
 	if assembly:assemblies[uid].location = "support:"+to_support
-	else:items[uid].location = "support:"+to_support
+	else:_set_location(uid,"support:"+to_support)
 	changed.emit()
 	return ""
 
@@ -491,7 +534,7 @@ func _install(assembly: String, slot: String, uid: String, support_id: String) -
 func _set_part(uid: String, assembly: String, slot: String) -> void:
 	assemblies[assembly].slots[slot] = uid
 	_remove_from_pocket(uid)
-	items[uid].location = "installed"
+	_set_location(uid,"installed")
 	items[uid].owner = assembly
 	items[uid].slot = slot
 
@@ -508,7 +551,7 @@ func undo_to_hands(assembly: String) -> Dictionary:
 	if hands_occupied():return {"ok":false,"error":"Set down the component in your hands first."}
 	var result: Dictionary = _undo(assembly,"loose","")
 	if not result.ok:return result
-	items[step.uid].location = "held"
+	_set_location(step.uid,"held")
 	changed.emit()
 	return result
 
@@ -544,13 +587,13 @@ func _undo(assembly: String, child_destination: String, support_id: String) -> D
 		assemblies[step.uid].location = child_destination
 	else:
 		var item: Dictionary = items[step.uid]
-		if not support_id.is_empty():item.location = child_destination
+		if not support_id.is_empty():_set_location(step.uid,child_destination)
 		elif definitions.parts[item.kind].carry_class == "pocket":
 			var index = _available_pocket(item.kind)
-			item.location = "bin" if index < 0 else "pocket"
+			_set_location(step.uid,"bin" if index < 0 else "pocket")
 			item.pocket = index
 			if index >= 0:pockets[index] = item.kind
-		else:item.location = "loose"
+		else:_set_location(step.uid,"loose")
 		items[step.uid].owner = ""
 		items[step.uid].slot = ""
 	changed.emit()
@@ -598,6 +641,7 @@ func restore(data: Variant) -> Array[String]:
 	# Mutate in place: other objects may hold these dictionaries.
 	items.clear()
 	for uid in candidate.items:items[uid] = candidate.items[uid]
+	reindex()
 	assemblies.clear()
 	for id in candidate.assemblies:assemblies[id] = candidate.assemblies[id]
 	pockets.assign(candidate.pockets)
@@ -624,14 +668,15 @@ func integrity_errors() -> Array[String]:
 		if item.location == "pocket":
 			if item.pocket < 0 or item.pocket >= pockets.size() or pockets[item.pocket] != item.kind:errors.append("Pocket ownership mismatch.")
 		elif item.get("pocket",-1) != -1:errors.append("Non-pocket item retains a pocket.")
-	var occupied_supports: Array = []
+	# Sets, not arrays: this runs (as a debug assert) on every model change.
+	var occupied_supports: Dictionary = {}
 	for uid in items:
 		var item: Dictionary = items[uid]
 		if item.location.begins_with("support:"):
 			var error = support_error(uid,item.location.trim_prefix("support:"))
 			if not error.is_empty():errors.append(error)
 			if occupied_supports.has(item.location):errors.append("Equipment support is occupied.")
-			occupied_supports.append(item.location)
+			occupied_supports[item.location] = true
 		elif definitions.parts[item.kind].carry_class == "equipment" and item.location != "installed":errors.append("Equipment component must remain supported.")
 	for id in assemblies:
 		var a: Dictionary = assemblies[id]
@@ -639,10 +684,10 @@ func integrity_errors() -> Array[String]:
 			var error = support_error(id,a.location.trim_prefix("support:"))
 			if not error.is_empty():errors.append(error)
 			if occupied_supports.has(a.location):errors.append("Equipment support is occupied.")
-			occupied_supports.append(a.location)
+			occupied_supports[a.location] = true
 		elif definitions.assemblies[a.definition].get("carry_class","") == "equipment" and a.location not in ["fixture","parent"]:errors.append("Equipment build must remain supported.")
-	var seen: Array = []
-	var children: Array = []
+	var seen: Dictionary = {}
+	var children: Dictionary = {}
 	var held = 0
 	for item in items.values():
 		if item.location == "held":held += 1
@@ -661,13 +706,13 @@ func integrity_errors() -> Array[String]:
 				if a.slots[required].is_empty():errors.append("Missing dependency: "+sid)
 			if d.has("assembly"):
 				if children.has(uid):errors.append("Duplicate child ownership.")
-				children.append(uid)
+				children[uid] = true
 				if not assemblies.has(uid):errors.append("Unknown child.");continue
 				if assemblies[uid].parent != id or assemblies[uid].parent_slot != sid or assemblies[uid].location != "parent":errors.append("Child ownership mismatch.")
 				if assemblies[uid].definition != d.assembly or not milestone(uid,d.milestone):errors.append("Invalid child assembly.")
 			else:
 				if seen.has(uid):errors.append("Duplicate physical identity: "+uid)
-				seen.append(uid)
+				seen[uid] = true
 				if not items.has(uid):errors.append("Unknown item: "+uid);continue
 				if items[uid].owner != id or items[uid].slot != sid or items[uid].location != "installed" or items[uid].kind != d.accepts:errors.append("Invalid slot occupant: "+uid)
 	for uid in items:

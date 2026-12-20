@@ -231,8 +231,7 @@ func _label(bin: Node3D, kind: String, family: String, width: float, drawer: boo
 	game.sign_text(bin,title,Vector3(x,y-height*.12,z+.007),16,INK,minf(size,w*.62/(title.length()*10)))
 
 func refresh() -> void:
-	# One pass over the stock: with the frame-up foot there are ~1100 identities
-	# and ~180 bins, so a count_at per bin cost ~19 ms on every fitted part.
+	# One pass over the stock, not one per bin (called on every model change).
 	var counts: Dictionary = {}
 	for item in game.model.items.values():
 		if item.location == "bin":counts[item.kind] = counts.get(item.kind,0)+1

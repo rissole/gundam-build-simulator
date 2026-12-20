@@ -8,7 +8,10 @@ signal updated
 const Objectives = preload("res://scripts/manual_objectives.gd")
 
 var game: Node
-var pinned: Dictionary = {}
+var pinned: Dictionary = {}:
+	set(value):pinned = value;_tracked = null
+## tracked() is read several times a frame; it only changes on refresh or a pin.
+var _tracked = null
 ## Interchangeable builds in the order they were first started. Not saved: a
 ## reload claims the started builds in authored order.
 var _claims: Array[String] = []
@@ -165,6 +168,7 @@ func reference_title() -> String:
 	return str(reference.get("title","Recovery and undo"))
 
 func refresh() -> void:
+	_tracked = null
 	_rebind()
 	var built := chapters()
 	var flat: Array = []
@@ -199,6 +203,7 @@ func refresh() -> void:
 		elif _started(row,evaluation):state = "in_progress"
 		_status[_key(str(row.owner),int(row.page))] = state
 		_evaluation[_key(str(row.owner),int(row.page))] = evaluation
+	_tracked = null
 
 func status(owner: String, page: int) -> String:
 	return str(_status.get(_key(owner,page),""))
@@ -208,6 +213,10 @@ func evaluation(owner: String, page: int) -> Dictionary:
 	return found if found is Dictionary else {}
 
 func tracked() -> Dictionary:
+	if _tracked == null:_tracked = _find_tracked()
+	return _tracked.duplicate()
+
+func _find_tracked() -> Dictionary:
 	if not pinned.is_empty():
 		var row := _find_authored(str(pinned.get("authored","")),int(pinned.get("page",-1)))
 		if not row.is_empty() and status(str(row.owner),int(row.page)) != "done":return _public(row)

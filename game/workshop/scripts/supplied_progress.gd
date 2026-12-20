@@ -8,9 +8,10 @@ static func fill(game: Node, owner: String, permitted: Array = [], limit: int = 
 	var installed = 0
 	var mirrors: Dictionary = game.leg_content.get("mirror_sources",{})
 	var definition: Dictionary = game.runtime.definition(owner)
-	# Supplied work reports once: each model change refreshes the whole workshop.
-	var quiet: bool = game.model.is_blocking_signals()
-	game.model.set_block_signals(true)
+	# One change notice for the whole fill: every listener re-reads the model,
+	# and a fill can install hundreds of pieces (the frame-up hip).
+	var quiet: bool = not game.model.is_blocking_signals()
+	if quiet:game.model.set_block_signals(true)
 	for pass_index in range(definition.slots.size()):
 		var changed = false
 		for sid in definition.slots:
@@ -52,8 +53,9 @@ static func fill(game: Node, owner: String, permitted: Array = [], limit: int = 
 			installed += 1
 			changed = true
 		if not changed or (limit >= 0 and installed >= limit):break
-	game.model.set_block_signals(quiet)
-	if installed > 0 and not quiet:game.model.changed.emit()
+	if quiet:
+		game.model.set_block_signals(false)
+		if installed > 0:game.model.changed.emit()
 	game.components.sync(owner)
 	return installed
 
