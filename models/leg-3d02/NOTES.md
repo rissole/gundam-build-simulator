@@ -1,3 +1,21 @@
+## Thigh round 12 · hip-cylinder reliefs
+
+GLB space `left leg-local`, metres (+X inward, +Y forward, +Z up in Blender, glTF Y-up). H (0, 0, 9.20). Reformed the chamfered upper returns of LG-200, LG-210-L, LG-215-L and LG-225-L around the 10b envelope, including the centre front lip and the two mating rear corners. Kept the 8.506 m rim height, ochre corner, pad window, inventory, seats, withdrawal axes and joint datums. No cylinder or knee changes.
+
+Worst spare in mm, round 11 → 12. The 20 mm station sweep with the 146.719 mm valve bin passed 14/14 at ≥10 mm.
+
+| Plate / cylinder | Mirrored | Plain |
+|---|---:|---:|
+| LG-225-L / LG-244 | −115.6 → 22.3 | −115.3 → 22.3 |
+| LG-215-L / LG-244 | −101.8 → 24.1 | −96.5 → 40.9 |
+| LG-210-L / LG-240 | −52.0 → 27.1 | −66.6 → 21.9 |
+| LG-200 / LG-242 | −81.8 → 30.2 | −37.1 → 28.3 |
+| LG-200 / LG-240 | −4.9 → 86.3 | −21.2 → 69.9 |
+| LG-210-L / LG-244 | 585.3 → 585.3 | 537.9 → 537.9 |
+| LG-220-L / LG-244 | 193.7 → 193.7 | 151.9 → 151.9 |
+
+Export PASS, 99 instances, 16 meshes, 129,000 triangles. Fit with `--kit --release-mm 59` gives 99/99 closed, 97 seated, zero interfering. Independent pulls FAIL 59/99, identical 40 obstructions and distances on untouched round 11. Ordered pulls PASS 99/99 over 1,200 mm with shell hardware first, then LG-200, 220, 225, 210, 215, then bracket hardware and brackets. Fresh visual review pending for `output/knee/round-7` and `output/detail/round-12`.
+
 ## Knee round 6 · Thigh round 11
 
 Left leg-local metres, +X inward, +Y forward, +Z up. Both GLBs use “left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)”. Knee 75 instances / 86,108 triangles. Thigh 99 / 125,830. No datum, inventory, seat or owner changes.
