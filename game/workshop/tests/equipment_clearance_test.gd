@@ -366,7 +366,7 @@ func _foot_states() -> void:
 	var carrier_rids: Array[RID]=[];preload("res://scripts/motion_sweep.gd").collect_rids(carrier,carrier_rids)
 	# The right foot arrives after the left foot left the jig: beams folded, sole support up.
 	var foot_location: String=game.model.assemblies.foot.location
-	game.model.assemblies.foot.location="support:foot_carrier";fixture.rear_clamps_closed=false;fixture._pose()
+	game.model.assemblies.foot.location="support:foot_carrier";fixture.rear_clamps_closed=false;fixture.fold=1.0;fixture._pose()
 	carrier.park=0.0;carrier._pose()
 	for task in ["right_foot"]:
 		var route: Array=game.leg_layout.crane_contract(task).route

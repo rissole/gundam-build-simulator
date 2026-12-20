@@ -1,67 +1,54 @@
 extends "res://tests/kit/harness.gd"
-## The single robot workshop: the left foot is built in its turning fixture in
-## the hangar's foot bay, then the structure continues. Mechanical checks only;
-## walking, reach and visibility in the hangar are the user's playtest.
+## The single robot workshop: the left foot is built frame-up on the foot jig at
+## dispatch, its kit and bench interludes a short walk away in the Foot Bay,
+## then the structure continues. Mechanical checks only; walking, reach and
+## visibility in the hangar are the user's playtest.
 const Stages=preload("res://scripts/build_stages.gd")
+const World=preload("res://scripts/workshop_world.gd")
+## "A short walk" from the jig panel, metres in plan.
+const KIT_WALK=10.0
 
 func _initialize() -> void:call_deferred("run")
 
-func settle_fixture(game: Node) -> void:
-	for tick in range(600):
-		if not game.foot_fixture.moving:return
-		await frames(1)
+func plan_distance(a: Vector3, b: Vector3) -> float:return Vector2(a.x,a.z).distance_to(Vector2(b.x,b.z))
 
 func run() -> void:
 	expect(Stages.stage_flag(["--stage=actuator"])=="actuator" and Stages.stage_flag([]).is_empty(),"--stage chooses a later start")
-	expect(Stages.ALL.front()=="foot" and Stages.ALL.back()=="complete","stages run from the foot build to the complete structure")
+	expect(Stages.ALL.has("foot") and Stages.ALL.back()=="complete","stages run from the foot build to the complete structure")
 
-	var game=await boot_workshop();var stages=Stages.new(game)
-	var store: Vector3=AssemblyRuntime.vec(game.leg_layout.layout().workshop.foot_storage.foot.position)
-	expect(game.model.assemblies.foot.location=="support:foot_store" and game.foot.global_transform.is_equal_approx(Transform3D(Basis.IDENTITY,store)),"unbuilt left foot rests upright at its bay store pose")
-	expect(game.foot_fixture!=null and game.foot_fixture.work_origin.is_equal_approx(store) and not game.foot_fixture.has_dispatch,"turning fixture stands at the store without dispatch rails")
-	expect(not game.foot_fixture.controls().any(func(control):return control.action=="transfer"),"fixture offers no dispatch transfer in the hangar")
+	var game=await boot_workshop("foot");var stages=Stages.new(game)
+	var jig=game.equipment.get_equipment("foot_jig");var carrier=game.equipment.get_equipment("foot_carrier")
+	expect(game.model.assemblies.foot.location=="support:foot_jig" and game.runtime.node("foot").global_transform.is_equal_approx(World.foot_jig_home()),"the unbuilt left foot sits on the jig at the sole support's handover pose")
+	expect(jig!=null and carrier.park==1.0 and not jig.rear_clamps_closed and jig.roll_stop()=="0" and jig.prop_stop()=="retracted" and jig.carriage_stop()=="build","the jig starts open and upright over the parked sole support")
 	var pieces: Dictionary=game.leg_layout.blockout.pieces
-	expect(pieces.keys().filter(func(id):return id.begins_with("foot_store_")).all(func(id):return not pieces[id].visual.visible and pieces[id].body.collision_layer==0),"fixture replaces the left store's masts and soles")
+	expect(not pieces.keys().any(func(id):return id.begins_with("foot_store_")),"the Foot Bay turning fixture and its left store are gone")
 	expect(pieces.keys().filter(func(id):return id.begins_with("right_foot_store_")).all(func(id):return pieces[id].visual.visible and pieces[id].body.collision_layer==1),"right foot store is unchanged")
-	expect(["pad_1","pad_2","pitch"].all(func(owner):return game.model.assemblies[owner].parent.is_empty() and game.model.assemblies[owner].history.is_empty()),"heel pads and actuator start unbuilt")
+	expect(["ring","forefoot","adapter","pitch","roll_drive","toe_drive","junction_box"].all(func(owner):return game.model.assemblies[owner].parent.is_empty()),"the foot's subassemblies start unbuilt")
 	expect(game.model.milestone("right_foot","complete"),"right foot is still supplied complete")
-	expect(game.hud.manual_id=="pad_1","first heel pad step opens first")
+	expect(str(game.manual_progress.tracked().get("title",""))=="Outer rear rail","the first foot-frame step is tracked first")
 	expect(stages.stage_errors("foot").is_empty(),"fresh game starts at the foot stage: "+str(stages.stage_errors("foot")))
-	expect(game.journey.undo_error("pad_1").is_empty() and not game.journey.undo_error("right_pad_1").is_empty(),"player-built foot can be undone; the supplied right foot cannot")
+	expect(game.journey.undo_error("roll_drive").is_empty() and not game.journey.undo_error("right_pad_1").is_empty(),"player-built foot work can be undone; the supplied right foot cannot")
+	expect(jig.action_error("clamps")=="Lay both rear rails first.","the rear clamps name one reason before the rails are laid")
 
-	var sections := {}
-	for bin in game.bins.values():sections[bin.get_meta("section")]=true
-	expect(sections.size()==6 and game.bins.sleeve.get_meta("section")=="foot" and game.bins.washer.get_meta("section")=="fasteners","The Foot aisle and shared Fasteners cabinet serve the pad build")
-	expect(game.bins.values().all(func(bin):return bin.global_position.z<=-3.7),"All stock is behind the open workbench area")
-	expect(game.stations.size()==4 and game.equipment.get_equipment("work_stands").controls().size()==8,"Both workbenches have two independent stands")
-
-	for pose in ["sole_left","upright","sole_right","upright"]:
-		var error: String=game.foot_fixture.request(pose)
-		expect(error.is_empty(),"fixture accepts "+pose+" in the foot bay: "+error)
-		await settle_fixture(game)
-		expect(game.foot_fixture.work_pose==pose and game.foot_fixture.blocked_reason.is_empty(),"fixture reaches "+pose)
-	expect(game.foot_fixture.request("sole_left").is_empty(),"turn the foot before rigging")
-	await settle_fixture(game)
-	expect(not game.equipment.busy_reason("rig:foot").is_empty(),"crane rigging waits for an upright foot")
-	expect(game.foot_fixture.request("upright").is_empty(),"return the foot upright")
-	await settle_fixture(game)
-	expect(game.equipment.busy_reason("rig:foot").is_empty(),"upright foot can be rigged")
-	var crane=game.equipment.get_equipment("service_crane")
-	var error: String=stages._commands(crane,["task:foot","go:source","down"])
-	expect(error.is_empty(),"crane lowers over the foot fixture: "+error)
-	stages.supply_rig(crane,true)
-	expect(not game.foot_fixture.action_error("sole_left").is_empty(),"rigged foot cannot be turned")
-	stages.supply_rig(crane,false)
-	expect(game.foot_fixture.action_error("sole_left").is_empty(),"unrigged foot can be turned again")
+	# The kit and the bench interludes are a short walk from the jig panel.
+	var panel: Vector3=AssemblyRuntime.vec(game.leg_layout.layout().foot_jig.panel)
+	var kit: Array=game.bins.values().filter(func(bin):return bin.get_meta("kit",false))
+	var far: Array=kit.filter(func(bin):return plan_distance(bin.global_position,panel)>KIT_WALK).map(func(bin):return str(bin.get_meta("bin_kind")))
+	expect(kit.size()>=90 and far.is_empty(),"every Foot Bay kit bin is within %.0f m of the jig panel: %s"%[KIT_WALK,str(far)])
+	for station in ["prep7","prep8","prep9","prep10"]:
+		expect(game.stations.has(station) and plan_distance(game.stations[station].global_position,panel)<=KIT_WALK,station+" stands beside the jig")
+	for build in ["roll_drive","toe_drive","junction_box","adapter"]:
+		expect(plan_distance(game.runtime.node(build).global_position,panel)<=KIT_WALK,build+" starts a short walk from the jig")
 	game.free();await frames(2)
 
 	game=await boot_workshop()
-	expect((await game.run_stage("actuator")).is_empty(),"actuator stage supplies only the heel pads")
-	expect(game.model.assemblies.pad_1.parent=="foot" and game.model.assemblies.pad_2.parent=="foot" and game.model.assemblies.pitch.parent.is_empty(),"actuator stage leaves the pitch actuator to build")
+	expect((await game.run_stage("actuator")).is_empty(),"the actuator stage supplies the foot frame and its cradle")
+	expect(game.model.milestone("foot","cradle_secured") and game.model.assemblies.ring.parent.is_empty() and game.model.assemblies.pitch.parent.is_empty(),"the ring and pitch actuator are left to build")
 	game.free();await frames(2)
 	game=await boot_workshop()
-	expect((await game.run_stage("left_leg_dock")).is_empty(),"later stages supply the foot and collect it from the fixture")
-	expect(game.model.assemblies.foot.parent=="left_leg" and not game.foot_fixture.action_error("upright").is_empty(),"collected foot rides the left leg; the empty fixture stays idle")
+	expect((await game.run_stage("left_leg_dock")).is_empty(),"later stages build the foot on the jig and drive it to the leg")
+	jig=game.equipment.get_equipment("foot_jig")
+	expect(game.model.assemblies.foot.parent=="left_leg" and not jig.foot_on_jig() and jig.fold==1.0,"the foot rides the left leg; the empty jig has folded")
 	game.free();await frames(2)
 
 	var passed=checks.all(func(check):return check.passed)

@@ -19,6 +19,24 @@ func run() -> void:
 	expect(jig.action_error("prop-")=="The prop is retracted.","the prop refuses below its lowest stop")
 	expect(carrier.action_error("advance")=="Raise the sole support first.","the carrier refuses to travel while parked")
 	expect(game.equipment.placement_error("foot","FA-107__001")=="Roll the foot onto its side.","underside nut plates wait for the roll")
+	# The sole support's rise is machine motion and pauses for whoever stands over its pit.
+	game.automation.place_player(Vector3(14.1,0.05,7.4))
+	await frames(2)
+	carrier.set_jog("sole+")
+	for tick in 200:
+		carrier.physics(.1)
+		if not carrier.blocked_reason.is_empty():break
+	expect(carrier.moving and carrier.park>0.0 and carrier.blocked_reason=="Step out of the travel area.","the rising sole support waits for the player over its pit: "+carrier.blocked_reason+" park %.3f moving %s jog %s"%[carrier.park,carrier.moving,carrier.sole_jog])
+	game.automation.place_player(Vector3(jig.axis.x-3.5,0.05,6.0))
+	await frames(2)
+	for tick in 200:
+		carrier.physics(.1)
+		if carrier.jog_settled():break
+	carrier.set_jog("")
+	expect(carrier.park==0.0 and not carrier.moving,"it resumes once clear and reaches handover")
+	expect(stages.jog(carrier,"sole-").is_empty() and carrier.park==1.0,"and parks again in its pit")
+	# Rig stations take their subassembly only in the right rig state.
+	expect(game.station_error("foot_prop","ring")=="Raise the core prop to PREP." and game.station_error("foot_carriage","forefoot").is_empty(),"the prop refuses the ring below PREP; the carriage takes the forefoot at BUILD")
 	# Hand placement of the forefoot rail onto the toe carriage (a rig station).
 	expect(game.station_accepts("foot_carriage","forefoot") and not game.station_accepts("foot_carriage","pitch"),"the toe carriage takes only the forefoot frame")
 	var error: String=game.automation.suspend_at_station("forefoot","foot_carriage")
@@ -29,19 +47,22 @@ func run() -> void:
 	expect(jig.action_error("roll+")=="Close the toe clamp first.","roll refuses with the forefoot unclamped")
 	expect(stages.command(jig,"toe").is_empty(),"toe clamp closes")
 	game.automation.place_player(Vector3(jig.axis.x,0.05,6.0))
+	await frames(2)
 	jig.set_jog("roll+")
 	for tick in 5:jig.physics(.1)
-	expect(jig.roll_deg==0.0 and jig.blocked_reason=="Step clear of the jig.","the roll waits while the player stands in its sweep")
-	game.automation.place_player(Vector3(jig.axis.x+3.0,0.05,6.0))
+	expect(jig.roll_deg==0.0 and jig.blocked_reason=="Step out of the travel area.","the roll waits while the player stands in its sweep: "+jig.blocked_reason)
+	game.automation.place_player(Vector3(jig.axis.x-3.5,0.05,6.0))
+	await frames(2)
 	for tick in 200:
 		jig.physics(.1)
 		if jig.jog_settled():break
 	jig.set_jog("")
-	expect(jig.roll_stop()=="90","the roll resumes and reaches 90° once clear")
+	expect(jig.roll_stop()=="90","the roll resumes and reaches 90° once clear: "+jig.blocked_reason+" roll %.2f jog %s done %s"%[jig.roll_deg,jig.jog,jig.jog_done])
 	var foot_body: Node3D=game.runtime.node("foot")
 	expect(foot_body.global_transform.basis.y.dot(Vector3.RIGHT)>.99,"the rolled foot's sole faces the outer aisle")
-	expect(game.equipment.placement_error("foot","FA-107__001").is_empty() and game.equipment.placement_error("foot","FA-101__001")=="Roll the foot upright.","rolled, the underside opens and the top waits")
-	expect(stages.jog(jig,"roll-").is_empty() and jig.roll_stop()=="0","the jig rolls back upright")
+	expect(game.equipment.placement_error("foot","FA-107__001").is_empty() and game.equipment.placement_error("foot","FA-101__001")=="Roll the foot upright.","rolled, the underside opens and the top waits: "+game.equipment.placement_error("foot","FA-107__001"))
+	var rolled_back: String=stages.jog(jig,"roll-")
+	expect(rolled_back.is_empty() and jig.roll_stop()=="0","the jig rolls back upright: "+rolled_back)
 	# Undo the partial setup and let the stage runner do the whole frame.
 	game.queue_free();await frames(2)
 	game=await boot_workshop("actuator")
@@ -75,6 +96,10 @@ func run() -> void:
 	expect(leg_error.is_empty(),"the foot rides the sole support onto the current leg rig and the leg is built "+leg_error)
 	expect(game.model.assemblies.foot.parent=="left_leg","the foot is seated on the left leg")
 	expect(stages.stage_errors("left_leg_dock").is_empty(),"left leg docking starts "+str(stages.stage_errors("left_leg_dock")))
+	var docked: String=stages.complete("left_leg_dock")
+	expect(docked.is_empty(),"the left leg docks and the empty foot carrier returns through its pit to dispatch "+docked)
+	expect(carrier.path==0.0 and not carrier.moving and jig.fold==1.0,"the carrier is back at dispatch beside the folded jig")
+	expect(stages.stage_errors("right_leg_build").is_empty(),"the right leg build starts "+str(stages.stage_errors("right_leg_build")))
 	var failed=checks.filter(func(check):return not check.passed).size()
 	print("FOOT_RIG ","PASS " if failed==0 else "FAIL ",checks.size()," checks")
 	quit(1 if failed else 0)

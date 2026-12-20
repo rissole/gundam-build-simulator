@@ -14,26 +14,26 @@ func housing_is_opaque() -> bool:
 	return false
 
 func fixture_pose(pose: String) -> bool:
-	if game.foot_fixture == null:return true
-	if game.foot_fixture.work_pose == pose and not game.foot_fixture.moving:return true
+	if game.get("foot_fixture") == null:return true
+	if game.get("foot_fixture").work_pose == pose and not game.get("foot_fixture").moving:return true
 	# Leave the supported workpiece's swept volume before operating its drive.
 	game.player.global_position = Vector3(-0.4,0.025,-1.8)
 	game.player.velocity = Vector3.ZERO
 	await frames(3)
-	var error: String = game.foot_fixture.request(pose)
+	var error: String = game.get("foot_fixture").request(pose)
 	if not error.is_empty():print("FIXTURE_POSE_DIAGNOSTIC ",pose," ",error)
 	expect(error.is_empty(),"Powered fixture accepts the "+pose+" work position")
 	if not error.is_empty():return false
 	for tick in range(600):
-		if not game.foot_fixture.moving:break
+		if not game.get("foot_fixture").moving:break
 		await frames(1)
-	expect(not game.foot_fixture.moving and game.foot_fixture.work_pose == pose,"Powered fixture reaches the "+pose+" work position")
-	return not game.foot_fixture.moving
+	expect(not game.get("foot_fixture").moving and game.get("foot_fixture").work_pose == pose,"Powered fixture reaches the "+pose+" work position")
+	return not game.get("foot_fixture").moving
 
 func aim(point: Vector3, distance: float = 1.35) -> void:
 	# The upright actuator is approached from its exposed outer side. This also
 	# supplies the parent-sequence regression with the supported workshop route.
-	if game.foot_fixture != null and game.held_build() == "pitch" and point.distance_to(game.mount_point("pitch","foot","pitch")) < 0.001:
+	if game.get("foot_fixture") != null and game.held_build() == "pitch" and point.distance_to(game.mount_point("pitch","foot","pitch")) < 0.001:
 		await fixture_pose("upright")
 		point = game.mount_point("pitch","foot","pitch")
 		await player_driver().stage_aim("upright actuator mount",point,Vector3(point.x-distance,.025,point.z))
@@ -99,7 +99,7 @@ func aim_parent_connection(owner: String, sid: String) -> void:
 func place_slot(owner: String, sid: String) -> bool:
 	var d: Dictionary = game.model.slot_definition(owner,sid)
 	var kind: String = d.accepts
-	if owner == "foot" and game.foot_fixture != null:
+	if owner == "foot" and game.get("foot_fixture") != null:
 		# Ring bolt heads face up in the normal position; the guided right-sole
 		# position presents them toward the ground-level outer working aisle.
 		var offset: Array = d.get("target_offset",[-1,0,0])
@@ -187,7 +187,7 @@ func run(workshop: Node) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var foot_parts: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/pitch-workshop.json")).parts
 	expect(foot_parts.size()==135 and foot_parts.all(func(record):return game.model.items.has(record.instance_id)) and game.source.size()>=745,"135 active foot identities from the complete 745-piece source")
-	expect(["pad_1","pad_2","pitch"].all(func(id):return game.builds.has(id)) and game.stations.size()==4,"Three independent foot builds and four generic stands")
+	expect(["roll_drive","toe_drive","pitch"].all(func(id):return game.builds.has(id)) and game.stations.has("prep3"),"The actuators are independent bench builds")
 	expect(game.model.assemblies.pitch.slots.size()==91,"Actuator definition contains all 91 physical pieces")
 	expect(game.hud.action_slots.size()==10,"All manuals share ten persistent pocket slots")
 	expect(game.model.items["FA-510__001"].location=="bin" and game.bodies.pitch.get_child(0).get_meta("source_uid")=="FA-513__001","Start with the motor while the casing remains on its shelf")
@@ -199,17 +199,6 @@ func run(workshop: Node) -> void:
 	await frames(40)
 	game.automation.refresh_target()
 	click()
-	# Inspect pad geometry while carrying another recipe's selection.
-	game.model.move_assembly("pad_1","station:prep")
-	game.automation.select_build("pad_1")
-	expect(game.automation.suspend_at_station("pad_1","prep").is_empty(),"Stage selected build at station")
-	game.model.stock_pocket("h-12030")
-	await aim(game.components.slot_point("pad_1","sleeve_0"))
-	expect(game.target.get("type","")=="component" and game.hud.target_label.text.contains("M12"),"Pad target explains a different recipe's selected part without a missing-title error")
-	game.model.move_assembly("pad_1","loose")
-	game.bodies.pad_1.reparent(game)
-	game.bodies.pad_1.global_position = game.home_position("pad_1")
-	game.bodies.pad_1.freeze = false
 	# Wrong family and premature cap closure are rejected by the public model.
 	var cap: String = "FA-511__001"
 	game.model.transfer(game.model.items[cap].kind,"bin","pocket")
@@ -247,10 +236,6 @@ func run(workshop: Node) -> void:
 			expect(game.bodies.pitch.global_transform.is_equal_approx(game.stations.prep3.global_transform),"Actuator follows stand rotation after physics settles")
 			await start_axis("turn",true)
 			await frames(15)
-		if page_index==3:
-			game.hud.open_manual("pad_2")
-			expect(build_state("pad_2").installed("sleeve")==0,"Actuator progress leaves both pad branches untouched")
-			game.hud.open_manual("pitch")
 	expect(game.model.milestone("pitch","prepared") and installed_count==90,"Complete 91-piece actuator includes its starting motor and later housing")
 	var total_triangles = 0
 	var visible_triangles = 0
@@ -276,9 +261,12 @@ func run(workshop: Node) -> void:
 	game.automation.refresh_target()
 	click()
 	expect(build_state("pitch").pad_location=="prep","Actuator can return to a workbench stand")
-	for page_index in [3,4]:
-		if not await complete_page("foot",page_index):await conclude();return
-	game.hud.open_manual("foot",5)
+	# The frame-up foot up to its cradle clevis (D01) is supplied; the desktop journey mounts the pitch.
+	var supply=preload("res://scripts/build_stages.gd").new(game)
+	var core: String=supply.complete("foot")
+	if core.is_empty():core=supply.foot_core_to_pitch()
+	expect(core.is_empty(),"The foot core is supplied up to the pitch mount: "+core)
+	game.hud.open_manual("foot",FOOT_D02)
 	await aim(game.bodies.pitch.global_position)
 	player_driver().tap(KEY_E)
 	await aim(Vector3(-6.4,1.5,1.8))
@@ -305,7 +293,7 @@ func run(workshop: Node) -> void:
 	await aim(game.bodies.pitch.global_position)
 	key(KEY_Z)
 	expect(game.model.milestone("pitch","prepared"),"Mounted child internals are locked against undo")
-	if not await complete_page("foot",5):await conclude();return
+	if not await complete_page("foot",FOOT_D02):await conclude();return
 	expect(game.model.milestone("foot","pitch_secured"),"Both eye pins, keepers, washers and screws secure the actuator")
 	if swap_copies:
 		for family in ["FA-526","FA-527","FA-528","FA-221","FA-222"]:
@@ -323,7 +311,7 @@ func run(workshop: Node) -> void:
 			var source: String = game.model.slot_definition("foot",sid).pose_source
 			expect(matches_source_geometry(visual,game.components.slot_pose("foot",sid),source),"Swapped parent stock preserves receiving geometry: "+sid)
 	await aim(game.foot.global_position,2.5)
-	if game.foot_fixture != null:
+	if game.get("foot_fixture") != null:
 		var before_rotation: Basis = game.foot.basis
 		player_driver().tap(KEY_R)
 		expect(game.foot.basis.is_equal_approx(before_rotation),"Cursor rotation cannot freely turn the supported foot")
@@ -331,13 +319,10 @@ func run(workshop: Node) -> void:
 		expect(not game.foot.basis.is_equal_approx(before_rotation),"Powered equipment physically turns the mounted actuator with its foot")
 	var mounted_pose: Transform3D = game.foot.global_transform*Transform3D(Basis.IDENTITY,-game.FOOT_CENTER)*game.source["FA-510__001"].transform
 	expect(game.bodies.pitch.global_transform.is_equal_approx(mounted_pose),"Mounted actuator follows foot rotation after physics settles")
-	if game.foot_fixture != null:
+	if game.get("foot_fixture") != null:
 		if not await fixture_pose("upright"):await conclude();return
 	await review_checkpoint("foot","mounted")
-	expect(not game.model.milestone("foot","complete"),"Pitch completion does not complete the untouched pad branches")
-	expect(game.model.items.values().filter(func(i):return i.location=="installed").size()==111,"109 pitch pieces plus the two pad roots installed exactly once")
-	game.hud.open_manual("foot",0)
-	expect(game.hud.page_body.text.contains("Pitch actuator: secured"),"Parent overview reports actuator preparation and installation")
+	expect(not game.model.milestone("foot","complete"),"Pitch completion does not complete the rest of the foot")
 	# Parent undo removes eight retention pieces, then returns the intact child.
 	for i in range(9):key(KEY_Z)
 	expect(build_state("pitch").pad_location=="prep" and game.model.milestone("pitch","prepared"),"Nested undo preserves all 91 child parts at a free station")
@@ -352,6 +337,9 @@ func run(workshop: Node) -> void:
 	expect(housing_is_opaque() and game.components.service_access("pitch"),"Undoing closure restores assisted end access with the housing still opaque")
 	expect(game.model.integrity_errors().is_empty(),"Final source ownership and dependencies remain valid")
 	await conclude()
+
+## The foot's "Seat & pin actuator" page (D02).
+const FOOT_D02 = 25
 
 func conclude() -> void:
 	var passed = checks.all(func(c):return c.passed)

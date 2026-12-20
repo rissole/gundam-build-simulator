@@ -223,10 +223,10 @@ func geometry() -> void:
 		expect(clear and is_equal_approx(task.sweep_radius,1.2),id+" route clears hall and benches")
 
 func builds() -> void:
-	var homes := {"pitch":Vector2(-5.45,0),"roll_drive":Vector2(-10.1,.1),"toe_drive":Vector2(-6.5,.1),"junction_box":Vector2(-8.98,-.12)}
+	var homes := {"pitch":Vector2(-5.45,0),"roll_drive":Vector2(19.5,.1),"toe_drive":Vector2(22.7,.1),"junction_box":Vector2(20.62,-.12)}
 	expect(hall.starts.size()==4,"The pitch motor and the foot bench interludes start on benches")
 	for start in hall.starts:
-		var bench: Dictionary = hall.benches[0 if start.x<hall.benches[0].x1 else 1]
+		var bench: Dictionary = hall.benches.filter(func(b):return start.x>b.x0 and start.x<b.x1 and start.z>b.z0 and start.z<b.z1).front()
 		var body: WorkshopPart = game.bodies[start.build]
 		var root_mesh: MeshInstance3D = body.get_child(0)
 		var visual := root_mesh.global_transform*root_mesh.mesh.get_aabb()
@@ -298,13 +298,13 @@ func collect_and_hang() -> void:
 	aim(game.bodies.roll_drive.global_position,1.5)
 	driver.tap(KEY_E)
 	expect(game.held_build()=="roll_drive","Desktop pickup selects the loose roll actuator")
-	var station: Node3D = game.stations.prep
+	var station: Node3D = game.stations.prep7
 	aim(station.global_position,1.5)
 	for i in 10:game.apply_carry_intent(game.bodies.roll_drive,1.0/60)
 	game._update_target()
 	button(true)
 	button(false)
-	expect(game.model.assemblies.roll_drive.location=="station:prep","Ordinary left click suspends the actuator at stand A")
+	expect(game.model.assemblies.roll_drive.location=="station:prep7","Ordinary left click suspends the actuator at stand E, beside the foot jig")
 	# Its drive cartridge first (a hand part), then the first washer through the preview.
 	game.automation.fill("roll_drive",1)
 	var slot := "W-12__073"
@@ -319,7 +319,7 @@ func collect_and_hang() -> void:
 
 func finished_builds() -> void:
 	for id in ["roll_drive","toe_drive","pitch"]:
-		if id!="roll_drive":game.automation.suspend_at_station(id,"prep2" if id=="toe_drive" else "prep3")
+		if id!="roll_drive":game.automation.suspend_at_station(id,"prep9" if id=="toe_drive" else "prep3")
 		game.automation.fill(id)
 		var body: WorkshopPart = game.bodies[id]
 		var fits := SolidHandling.fits_station(body,game.stations.prep)
@@ -336,7 +336,7 @@ func recover_motor() -> void:
 		motor.angular_velocity.is_zero_approx(),"Recovered motor returns flat to its workbench")
 
 func controls() -> void:
-	expect(game.stations.keys()==["prep","prep2","prep3","prep4","prep5","prep6"] and stands.controls().size()==12,"Four hall stands and the orientation room's two, each with two controls")
+	expect(game.stations.keys().filter(func(id):return id.begins_with("prep"))==["prep","prep2","prep3","prep4","prep7","prep8","prep9","prep10","prep5","prep6"] and stands.controls().size()==20,"Four hall stands, four Foot Bay stands and the orientation room's two, each with two controls")
 	var station: Node3D = game.stations.prep4
 	expect(game.automation.suspend_at_station("junction_box","prep4").is_empty(),"The junction box fits the fourth stand")
 	var input := InputEventMouseMotion.new()

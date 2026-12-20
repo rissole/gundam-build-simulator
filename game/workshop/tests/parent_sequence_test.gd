@@ -15,14 +15,12 @@ func finish() -> void:
 	quit(0 if passed else 1)
 
 func run() -> void:
-	game = load("res://scenes/workshop.tscn").instantiate()
-	root.add_child(game)
+	# The foot frame (stage "foot") is supplied; the pitch mounts at D02.
+	game = await boot_workshop("actuator")
 	driver = load("res://tests/pitch_build_test.gd").new()
 	root.add_child(driver)
 	driver.game = game
-	await driver.frames(10)
-	game.automated_test = true
-	game.set_paused(false)
+	await driver.frames(4)
 	game.model.move_assembly("pitch","station:prep3")
 	game.automation.select_build("pitch")
 	expect(game.automation.suspend_at_station("pitch","prep3").is_empty(),"Stage selected build at station")
@@ -39,11 +37,10 @@ func run() -> void:
 			staged = game.model.install("pitch",sid,uid).ok and staged
 	game.components.sync("pitch")
 	expect(staged and game.model.milestone("pitch","prepared"),"Prepare the child fixture through all authored prerequisites")
-	game.hud.open_manual("pad_2",1)
-	for page in game.components.definition("foot").manual.slice(3,5):
-		for sid in page.slots:
-			if not game.model.assemblies.foot.slots[sid].is_empty():continue
-			if not await driver.place_slot("foot",sid):finish();return
+	# The frame-up foot is supplied up to its cradle clevis (D01) on the jig.
+	var core: String=preload("res://scripts/build_stages.gd").new(game).foot_core_to_pitch()
+	expect(core.is_empty(),"Supply the foot core up to the pitch mount: "+core)
+	game.hud.open_manual("foot",driver.FOOT_D02)
 	# Seat the actual prepared child via ordinary carry and public click input.
 	await driver.aim(game.bodies.pitch.global_position)
 	driver.key(KEY_E)
@@ -55,9 +52,9 @@ func run() -> void:
 	driver.click()
 	expect(game.model.assemblies.foot.slots.pitch == "pitch","Seat the prepared child through the actual parent connection")
 	if game.model.assemblies.foot.slots.pitch.is_empty():finish();return
-	for sid in game.components.definition("foot").manual[5].slots:
+	for sid in game.components.definition("foot").manual[driver.FOOT_D02].slots:
 		if sid == "pitch" or not game.model.assemblies.foot.slots[sid].is_empty():continue
 		if not await driver.place_slot("foot",sid):finish();return
-	expect(driver.installed_count == 18 and game.model.milestone("foot","pitch_secured"),"All eighteen parent parts fit in actual order with their receiving geometry present")
+	expect(driver.installed_count == 8 and game.model.milestone("foot","pitch_secured"),"All eight pin parts fit in actual order with their receiving geometry present: %d"%driver.installed_count)
 	expect(game.model.integrity_errors().is_empty(),"Full parent sequence preserves physical ownership and exact dependencies")
 	finish()
