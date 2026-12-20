@@ -1,6 +1,6 @@
 # Hip assembly
 
-Last updated: 2026-11-01
+Last updated: 2026-12-20
 
 [Design index](../../ROBOT_DESIGN.md) · [Shared design rules](../global.md)
 
@@ -8,7 +8,158 @@ Connected assemblies and clearance checks: [thigh and hip](../legs/thigh-and-hip
 
 Dimensions and reference pose: [shared proportion layout](../proportions.md#torso-and-backpack).
 
-> **Silhouette revision, 2026-11-01:** the [approved whole-robot silhouette](../../models/silhouette-mannequin/README.md) changes this component's envelope: fixed hip assembly armor 3.60 m wide (was 3.00); front hip guards reach down to Z 7.85 over the thighs. Revised values are in [proportions](../proportions.md); the detailed interfaces below predate the revision and still need updating.
+> **Silhouette revision, 2026-11-01:** the [approved whole-robot silhouette](../../models/silhouette-mannequin/README.md) changes this component's envelope: fixed hip assembly armor 3.60 m wide (was 3.00); front hip guards reach down to Z 7.85 over the thighs. Revised values are in [proportions](../proportions.md).
+>
+> **Look-demo revision, 2026-12-20 (working):** the section below adds the armour
+> layout read from the approved turnaround, a full parts breakdown
+> ([hip-components.csv](hip-components.csv)) and a player build of the hip on the
+> heavy module rig. Where it disagrees with the 2026-10-24 sections, it governs.
+> Joint datums, ring retention, the three-cylinder drive and the waist mechanism
+> are unchanged.
+
+## Look-demo revision — 2026-12-20
+
+Working choices for the [look demo](../game/look-demo-plan.md), made under the
+user's delegated design authority and awaiting concept sheets and the user's
+review. Robot coordinates as below (X right, Y forward, Z up, metres; `s=±1`).
+The turnaround positions were read at its calibrated scale, about ±0.2 m
+horizontally and ±0.4 m vertically, so the sheets will settle exact outlines.
+
+### Armour layout
+
+The approved turnaround shows a fuller hip than the 2026-10-24 text: long front
+guards over the thigh tops, a central front plate over a gunmetal crotch block,
+outer side plates beside the thigh tops, a three-panel rear skirt and gunmetal
+caps over the socket housings.
+
+| Part | Working bounds | Fixing and removal | Finish |
+| --- | --- | --- | --- |
+| PV-500-L/-R front guards | X `s×(.37..1.70)`, top Z10.35 on the hip front face Y+.90, hanging to Z7.85 and sloping forward to Y+1.08 | Transverse top hinge (PV-502 brackets, PV-503 spring-return pin). The thigh pushes the guard forward when it swings; a detent holds it 70° up for service | Ivory with a bolted ochre top panel PV-501 (Z9.85..10.35) |
+| PV-505 central front plate | X±.32, Y+.92, Z9.45..10.35 | Four captive M24 into the pedestal front | Ivory, small red marking |
+| PV-105 manifold housing (crotch block) | X±.32, Y−.40..+.80, Z8.95..9.75 | Bolted under the pedestal and to the crossbeam; houses the PV-400 manifold | Gunmetal |
+| PV-510-L/-R outer hip plates | \|X\| 1.84..2.20, Y±.50, Z9.00..10.35 | Upper hinge PV-511 opening outward 65° with a latch | Ivory |
+| PV-520 rear centre skirt | X±.60, Y−.90..−1.00, Z8.95..10.45 | Four captive M24 into the crossbeam | Ivory, two dark slots |
+| PV-521-L/-R rear side skirts | X `s×(.60..1.62)`, same Y and Z, ochre bevelled outer corners | Four captive M24 each; they are the rear cylinder service covers | Ivory, ochre corner |
+| PV-530-L/-R socket housing caps | X `s×(1.24..1.81)`, Y±.45, Z9.85..10.40 | Four captive M24 each, over the housing bolt heads, clear of the lifting eyes at Y±.70 | Gunmetal with ochre edge band |
+
+The outer plates are larger than the confirmed design's "small hinged outer hip
+plates": they follow the approved turnaround. The fixed armour (central front
+plate, crotch block, rear skirt, caps) stays within X±1.80 × Y±1.00; the hinged
+guards and outer plates are outside the 3.60 m figure, as the proportions define it.
+
+Clearance against the widened thighs (2.15 m, 0.20 m apart; see
+[proportions](../proportions.md#legs-and-feet)), at neutral and at the articulation
+limits above, point estimates only:
+- Front guards: the thigh front is about Y+1.00 at Z8.0. At +15° forward swing
+  it moves about 0.31 m forward, which turns the guard about 8–10° on its top hinge;
+  allow 35° of free swing.
+- Outer plates: the thigh's outer top corner (about |X|2.11, Z8.5) reaches Z8.79
+  at +15° splay, 0.21 m below the plate's lower edge.
+- Rear skirt: forward swing moves the thigh's rear top forward and down, away
+  from the skirt. Backward swing (−10°) moves it forward too.
+- Crotch block: the inner thigh faces stay at X±.10 below Z8.51; the block
+  bottom is Z8.95.
+
+A full sweep with real solids remains required (item 2 of the review list below).
+
+### Waist bands
+
+Two gunmetal bands enclose the waist mechanism under the chest's abdomen
+segments. The fixed band PV-540/541/542-L/-R is 2.20 W × 1.60 D, Z10.40..10.70,
+on the pedestal and baseplate. The moving band PV-550/551/552-L/-R is on the
+cradle, Z10.75..11.25, and follows yaw and lean. The 0.05 m break between them is
+the articulation gap; no plate bridges it. Whether the moving band belongs to the
+hip or is the chest's lowest abdomen segment is an open question.
+
+### Parts breakdown
+
+[hip-components.csv](hip-components.csv) lists every part: 76 rows, 614
+physical objects including 472 hardware items (the prepared PV-200 cylinder row
+is an assembly of PV-201 to PV-209 and is not counted twice). Existing game
+part numbers are kept (PV-100, -110, -120, -130, -200, -300, -310, -320, -330
+and their hardware). Changes: the socket housings become a handed pair PV-110-L/-R
+as the 2026-10-24 text already requires. The cylinder cartridge is broken down
+so it can be a bench build like the foot's pitch actuator.
+
+Hardware allocation:
+
+| Connection | Hardware |
+| --- | --- |
+| Pedestal to crossbeam | 8 × PV-H36120 + W-36 |
+| Braces, both ends | 8 × PV-H36120 + W-36 |
+| Socket housings to crossbeam | 4 × PV-H36160 + W-36 (unchanged) |
+| Liners into housings | 16 × PV-H12040 + W-12 |
+| Baseplate to pedestal; bearing base ring; upper ring to yoke | 12 + 24 + 24 × PV-H24080 + W-24 |
+| Pinion drive, yaw stops, trunnion caps | 4 + 4 + 8 × PV-H24080 + W-24 |
+| Lifting-eye outriggers | 16 × PV-H24080 + W-24 |
+| Manifold housing; guard hinge brackets; outer-plate hinges | 4 + 8 + 4 × PV-H24080 + W-24 |
+| Keys, lean stops, guard top panels | 8 + 4 + 8 × PV-H12040 + W-12 |
+| Fixed armour, caps, waist bands | 40 × PV-H24090 captive + W-24 |
+| Ring retention, stop cages, eye pins | unchanged |
+
+### Building the hip on the heavy module rig
+
+The hip is no longer delivered as one prepared block. The player builds it on
+the heavy module rig, then cranes it to the gantry as before. Order, with
+supports and access:
+
+1. **Frame.** Crossbeam PV-100 into the rig's source clamps (it carries the gantry
+   bearing patches). Pedestal PV-101 on top: 8 bolts. Both braces PV-102-L/-R: 2
+   bolts each end. Four lifting-eye outriggers PV-104: 4 bolts each.
+2. **Sockets.** Housings PV-110-L/-R onto the crossbeam saddles: 2 × M36×160 each
+   from above (keep the Ø.16 tool access). Liners PV-111: 8 screws each. Parking
+   catches PV-115 onto the clevises.
+3. **Keel and services.** Manifold PV-400 into the manifold housing PV-105, which
+   bolts under the pedestal: 4 bolts. Hip service blocks PV-401 on the housing
+   fronts.
+4. **Rotary bearing.** Baseplate PV-103 on the pedestal: 12 bolts. Bearing PV-300
+   lowered by the crane: 24 bolts through the base ring. Pinion drive PV-301: 4
+   bolts. Yaw stops PV-302: 2 bolts each. Engage the captive yaw lock PV-303.
+5. **Yoke and cradle.** Yoke PV-310 onto the upper ring: 24 bolts. Trunnion
+   bearings PV-311 into the yoke; cradle PV-320 lowered onto them by the crane;
+   trunnion caps PV-312: 4 bolts each. Lean stops PV-314. Lean cartridges PV-330 with
+   their 4 pins and keepers. Engage the lean index pin PV-313. Chest keys PV-321:
+   2 screws each.
+6. **Waist services.** Service cassette PV-403 through the bearing opening; chest
+   coupling sets PV-404 on the cradle sides.
+7. **Armour that doesn't block the legs.** Central front plate PV-505, rear centre
+   skirt PV-520, socket caps PV-530-L/-R (after the housing bolts), fixed waist band
+   PV-540–542, moving waist band PV-550–552. Leave front guards, outer plates, rear
+   side skirts, rings, stop cages and cylinders off for ball entry and underside
+   work.
+8. **Delivery.** Confirm yaw and lean locks; crane to the gantry, seat, clamp and
+   release (unchanged).
+
+At the gantry, each leg follows the existing sequence (ball entry, ring halves
+and bolts, stop cage, three cylinders with pins and locks, services, rail
+withdrawal). Then the rear side skirts PV-521-L/-R, the outer plates PV-510-L/-R
+and the front guards PV-500-L/-R with their top panels go on. Guards may wait until
+both legs are docked.
+
+If the player bench-builds the hip cylinders (step 3 of the leg sequence), each
+cartridge is barrel PV-201, gland PV-202, rod PV-203, eyes PV-204/205, valve block
+PV-206, index rail and pin PV-207/208, collar PV-209 and hose pair PV-402.
+
+### Open questions for the user
+
+1. Front guard hinge: a transverse top hinge that lets the thigh push the guard
+   forward (chosen here, as on classic real-robot designs) replaces the 2026-10-24
+   outboard service hinge.
+2. Outer plates follow the turnaround's larger size rather than "small".
+3. Does the player bench-build all six hip cylinders, one per position with the
+   rest supplied, or none?
+4. Is the moving waist band hip-owned or the chest's lowest abdomen segment?
+
+Checked: the game already allows either order. Only the leg rig's rise into the
+hip (`rise+` in `leg_rig_interlocks.gd`) needs the hip secured on the gantry;
+building the leg does not. The stage list puts the hip first only as a
+checkpoint order.
+
+### Concept sheets to make next
+
+Assembled (front, side, back, three-quarter), armour exploded and structure
+(armour off, waist mechanism, sockets and cylinders) in the turnaround style,
+labelled with these part numbers. Then the user approves them before modelling.
 
 ## Confirmed design
 

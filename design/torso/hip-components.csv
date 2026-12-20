@@ -1,0 +1,77 @@
+part_id,name,subassembly,category,qty,handed,finish,visibility,status,source
+PV-100,Rear crossbeam,frame,structure,1,no,gunmetal,gap,working 2026-12-20,pelvis-and-waist.md#bridge-socket-housings-and-gantry-contacts
+PV-101,Central pedestal,frame,structure,1,no,gunmetal,hidden,working 2026-12-20,pelvis-and-waist.md#bridge-socket-housings-and-gantry-contacts
+PV-102-L,Diagonal brace left,frame,structure,1,yes,gunmetal,hidden,working 2026-12-20,pelvis-and-waist.md#bridge-socket-housings-and-gantry-contacts
+PV-102-R,Diagonal brace right,frame,structure,1,yes,gunmetal,hidden,working 2026-12-20,pelvis-and-waist.md#bridge-socket-housings-and-gantry-contacts
+PV-103,Rotary baseplate,frame,structure,1,no,gunmetal,hidden,working 2026-12-20,pelvis-and-waist.md#bridge-socket-housings-and-gantry-contacts
+PV-104,Lifting-eye outrigger,frame,structure,4,no,gunmetal,gap,working 2026-12-20,pelvis-and-waist.md#bridge-socket-housings-and-gantry-contacts
+PV-105,Manifold housing (lower keel),frame,structure,1,no,gunmetal,exposed,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-110-L,Socket housing left with integral cylinder clevises,sockets,structure,1,yes,gunmetal,gap,working 2026-12-20,pelvis-and-waist.md#bridge-socket-housings-and-gantry-contacts
+PV-110-R,Socket housing right with integral cylinder clevises,sockets,structure,1,yes,gunmetal,gap,working 2026-12-20,pelvis-and-waist.md#bridge-socket-housings-and-gantry-contacts
+PV-111,Socket bowl liner,sockets,joint,2,no,steel,hidden,working 2026-12-20,pelvis-and-waist.md#established-hip-seating-and-structural-retention
+PV-115,Clevis parking catch,sockets,joint,6,no,steel,gap,working 2026-12-20,pelvis-and-waist.md#hip-services-guards-and-reachable-work-faces
+PV-120,Hip retaining ring half,sockets,joint,4,no,gunmetal,gap,implemented,pelvis-and-waist.md#established-hip-seating-and-structural-retention
+PV-130,Stop-cage half,sockets,joint,4,no,gunmetal,gap,implemented,pelvis-and-waist.md#hip-articulation-and-mechanical-limits
+PV-200,Hip cylinder cartridge (prepared assembly of PV-201 to PV-209; not a separate object),hip drive,assembly,6,no,gunmetal with polished rod,gap,implemented,pelvis-and-waist.md#three-hydraulic-hip-drive
+PV-201,Cartridge barrel with end flange,hip drive cartridge,actuator,6,no,gunmetal,gap,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-202,Cartridge gland nut,hip drive cartridge,actuator,6,no,gunmetal,gap,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-203,Rod with piston,hip drive cartridge,actuator,6,no,polished chrome,gap,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-204,Spherical rod eye,hip drive cartridge,joint,6,no,gunmetal,gap,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-205,Spherical base eye with parking lugs,hip drive cartridge,joint,6,no,gunmetal,gap,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-206,Load-holding valve block,hip drive cartridge,service,6,no,gunmetal,gap,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-207,External neutral index rail,hip drive cartridge,joint,6,no,steel,gap,working 2026-12-20,pelvis-and-waist.md#three-hydraulic-hip-drive
+PV-208,Captive neutral index pin,hip drive cartridge,joint,6,no,steel,gap,working 2026-12-20,pelvis-and-waist.md#three-hydraulic-hip-drive
+PV-209,Clockable end collar,hip drive cartridge,actuator,6,no,gunmetal,gap,working 2026-12-20,pelvis-and-waist.md#three-hydraulic-hip-drive
+PV-P60220,Cylinder eye pin 60x220,hip drive,hardware,12,no,steel,gap,implemented,pelvis-and-waist.md#three-hydraulic-hip-drive
+PV-K60,Captive eye-pin keeper,hip drive,hardware,12,no,steel,gap,working 2026-12-20,pelvis-and-waist.md#three-hydraulic-hip-drive
+PV-300,Rotary waist bearing,waist,joint,1,no,gunmetal,hidden,implemented,pelvis-and-waist.md#waist-rotary-bearing-lean-pivot-and-actuation
+PV-301,Yaw pinion drive with brake,waist,actuator,1,no,gunmetal,hidden,working 2026-12-20,pelvis-and-waist.md#waist-rotary-bearing-lean-pivot-and-actuation
+PV-302,Yaw stop block,waist,joint,2,no,steel,hidden,working 2026-12-20,pelvis-and-waist.md#waist-rotary-bearing-lean-pivot-and-actuation
+PV-303,Captive yaw neutral lock,waist,joint,1,no,steel,gap,working 2026-12-20,pelvis-and-waist.md#waist-rotary-bearing-lean-pivot-and-actuation
+PV-310,Rotating lean yoke,waist,structure,1,no,gunmetal,hidden,implemented,pelvis-and-waist.md#waist-rotary-bearing-lean-pivot-and-actuation
+PV-311,Trunnion bearing,waist,joint,2,no,steel,hidden,working 2026-12-20,pelvis-and-waist.md#waist-rotary-bearing-lean-pivot-and-actuation
+PV-312,Trunnion cap,waist,joint,2,no,gunmetal,gap,working 2026-12-20,pelvis-and-waist.md#waist-rotary-bearing-lean-pivot-and-actuation
+PV-313,Captive lean index pin,waist,joint,1,no,steel,gap,working 2026-12-20,pelvis-and-waist.md#waist-rotary-bearing-lean-pivot-and-actuation
+PV-314,Lean stop block,waist,joint,2,no,steel,hidden,working 2026-12-20,pelvis-and-waist.md#waist-rotary-bearing-lean-pivot-and-actuation
+PV-320,Lean cradle (chest receiver),waist,structure,1,no,gunmetal,hidden,implemented,pelvis-and-waist.md#chest-receiving-connection
+PV-321,Tapered chest key,waist,joint,4,no,steel,gap,working 2026-12-20,pelvis-and-waist.md#chest-receiving-connection
+PV-330,Lean cartridge,waist,actuator,2,no,gunmetal with polished rod,hidden,implemented,pelvis-and-waist.md#waist-rotary-bearing-lean-pivot-and-actuation
+PV-P40120,Lean eye pin 40x120,waist,hardware,4,no,steel,hidden,working 2026-12-20,pelvis-and-waist.md#waist-rotary-bearing-lean-pivot-and-actuation
+PV-K40,Captive lean-pin keeper,waist,hardware,4,no,steel,hidden,working 2026-12-20,pelvis-and-waist.md#waist-rotary-bearing-lean-pivot-and-actuation
+PV-400,Hip hydraulic manifold,services,service,1,no,gunmetal,hidden,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-401,Hip service block (power/data/dry-break),services,service,2,no,gunmetal,gap,working 2026-12-20,pelvis-and-waist.md#hip-services-guards-and-reachable-work-faces
+PV-402,Cartridge hose pair with fittings,services,service,6,no,black rubber,gap,working 2026-12-20,pelvis-and-waist.md#hip-services-guards-and-reachable-work-faces
+PV-403,Waist service cassette,services,service,1,no,gunmetal,hidden,working 2026-12-20,pelvis-and-waist.md#waist-rotary-bearing-lean-pivot-and-actuation
+PV-404,Chest coupling set (waist side),services,service,2,no,gunmetal,gap,working 2026-12-20,pelvis-and-waist.md#chest-receiving-connection
+PV-500-L,Front hip guard left,armor,armor,1,yes,off-white,exposed,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-500-R,Front hip guard right,armor,armor,1,yes,off-white,exposed,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-501,Front guard top panel,armor,armor,2,no,safety ochre,exposed,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-502,Front guard hinge bracket,armor,structure,4,no,gunmetal,gap,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-503,Front guard hinge pin with return spring,armor,joint,2,no,steel,gap,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-505,Central front plate,armor,armor,1,no,off-white,exposed,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-510-L,Outer hip plate left,armor,armor,1,yes,off-white,exposed,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-510-R,Outer hip plate right,armor,armor,1,yes,off-white,exposed,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-511,Outer plate hinge with latch,armor,joint,2,no,gunmetal,gap,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-520,Rear centre skirt,armor,armor,1,no,off-white,exposed,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-521-L,Rear side skirt left (cylinder service cover),armor,armor,1,yes,off-white,exposed,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-521-R,Rear side skirt right (cylinder service cover),armor,armor,1,yes,off-white,exposed,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-530-L,Socket housing cap left,armor,armor,1,yes,gunmetal,exposed,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-530-R,Socket housing cap right,armor,armor,1,yes,gunmetal,exposed,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-540,Fixed waist band front panel,armor,armor,1,no,gunmetal,exposed,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-541,Fixed waist band rear panel,armor,armor,1,no,gunmetal,exposed,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-542-L,Fixed waist band side panel left,armor,armor,1,yes,gunmetal,exposed,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-542-R,Fixed waist band side panel right,armor,armor,1,yes,gunmetal,exposed,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-550,Moving waist band front panel,armor,armor,1,no,gunmetal,exposed,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-551,Moving waist band rear panel,armor,armor,1,no,gunmetal,exposed,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-552-L,Moving waist band side panel left,armor,armor,1,yes,gunmetal,exposed,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-552-R,Moving waist band side panel right,armor,armor,1,yes,gunmetal,exposed,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-H36160,M36x160 socket housing bolt,sockets,hardware,4,no,steel,hidden,implemented,pelvis-and-waist.md#bridge-socket-housings-and-gantry-contacts
+PV-H36120,M36x120 frame bolt (pedestal and braces),frame,hardware,16,no,steel,hidden,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+W-36,M36 washer,frame,hardware,20,no,steel,hidden,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-H24140,M24x140 ring bolt,sockets,hardware,8,no,steel,gap,implemented,pelvis-and-waist.md#established-hip-seating-and-structural-retention
+PV-H24080,M24x80 bolt (frame plates bearing rings drives caps hinges),waist,hardware,108,no,steel,hidden,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-H24090,M24x90 captive armour bolt,armor,hardware,40,no,steel,gap,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+W-24,M24 washer,waist,hardware,156,no,steel,hidden,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+PV-H12060,M12x60 stop-cage bolt,sockets,hardware,8,no,steel,gap,implemented,pelvis-and-waist.md#hip-articulation-and-mechanical-limits
+PV-H12040,M12x40 screw (liners keys stops guard panels),sockets,hardware,36,no,steel,hidden,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20
+W-12,M12 washer,sockets,hardware,44,no,steel,hidden,working 2026-12-20,pelvis-and-waist.md#look-demo-revision--2026-12-20

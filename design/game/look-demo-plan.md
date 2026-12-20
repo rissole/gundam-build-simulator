@@ -106,10 +106,13 @@ thigh armour.
   pads. This triggers the deferred foot-rig conversion.
 - **Leg, on the leg rig.** Skeleton → knee cylinders → thruster cradle and engines
   → services → armor → dock. Decide armor before or after docking.
-- **Hip, on the heavy module rig.** Write the parts list (CSV) and an exploded
-  view. Bridge → socket housings → waist bearing, yoke and lean → crane to gantry;
+- **Hip, on the heavy module rig.** Parts list and build sequence drafted
+  2026-12-20 in [hip-components.csv](../torso/hip-components.csv) and the
+  [hip spec](../torso/pelvis-and-waist.md#look-demo-revision--2026-12-20); exploded
+  view comes with the concept sheets. Bridge → socket housings → waist bearing, yoke and lean → crane to gantry;
   front guards after the legs dock.
-- Check what the stage chain enforces for hip-before/after-leg order.
+- Hip before or after the leg: already free in play; only docking needs the hip
+  on the gantry (checked 2026-12-20).
 
 ### 3. Models, section by section in build order: foot, leg, hip (Astra)
 
