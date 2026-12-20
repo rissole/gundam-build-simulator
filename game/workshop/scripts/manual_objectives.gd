@@ -207,8 +207,9 @@ static func done_states(game, steps: Array, evals: Array = []) -> Array[bool]:
 	return done
 
 ## Declarative physical evidence, never page order or remembered UI progress.
-## `states` substitutes a machine's manual_state() by id, to ask whether a
-## condition would still hold after a control changes that machine.
+## `states` substitutes a machine's manual_state() by id, or a slot's filled
+## state by "slot:<owner>/<slot>", to ask whether a condition would still hold
+## after a control or an undo.
 static func proves(game, condition: Dictionary, states: Dictionary = {}) -> bool:
 	if condition.is_empty():return false
 	if condition.has("all"):
@@ -216,12 +217,35 @@ static func proves(game, condition: Dictionary, states: Dictionary = {}) -> bool
 	if condition.has("any"):
 		return condition.any.any(func(item):return proves(game,item,states))
 	if condition.has("slot"):
+		var named := "slot:%s/%s"%[str(condition.owner),str(condition.slot)]
+		if states.has(named):return bool(states[named])
 		return game.model.assemblies.has(str(condition.owner)) and _filled(game,str(condition.owner),str(condition.slot))
 	var id := str(condition.get("machine",""))
 	var machine = game.equipment.get_equipment(id)
 	if machine == null:return false
 	if condition.has("state"):return _state_matches(condition.state,states[id] if states.has(id) else machine.manual_state())
 	return machine.manual_proves(condition)
+
+## "<owner>/<slot>" for each slot a condition names.
+static func slots(condition: Dictionary) -> Array[String]:
+	var result: Array[String] = []
+	for key in ["all","any"]:
+		if condition.get(key) is Array:
+			for item in condition[key]:
+				if item is Dictionary:
+					for named in slots(item):
+						if not result.has(named):result.append(named)
+			return result
+	if condition.has("slot"):result.append(str(condition.get("owner",""))+"/"+str(condition.slot))
+	return result
+
+## Whether every machine leaf of a condition compares manual states (holdable),
+## rather than machine-specific evidence such as crane transport phases.
+static func state_only(condition: Dictionary) -> bool:
+	for key in ["all","any"]:
+		if condition.get(key) is Array:
+			return condition[key].all(func(item):return item is Dictionary and state_only(item))
+	return not condition.has("machine") or condition.has("state")
 
 ## Machine ids a condition reads.
 static func machines(condition: Dictionary) -> Array[String]:
@@ -278,6 +302,7 @@ static func errors(definitions: Dictionary, machines: Dictionary) -> Array[Strin
 			if not slot is Dictionary or not (slot.has("requires_state") or slot.has("state_refusal")):continue
 			var gate_prefix := "%s slot %s: "%[def_id,sid]
 			_check_proof(slot.get("requires_state",{}),definitions,machines,gate_prefix,found)
+			if slot.get("requires_state") is Dictionary and not state_only(slot.requires_state):found.append(gate_prefix+"state gates compare machine states only")
 			var refusal = slot.get("state_refusal","")
 			if not refusal is String or refusal.strip_edges().is_empty():found.append(gate_prefix+"state gate needs a state_refusal")
 			elif refusal.split(" ",false).size() > 6:found.append(gate_prefix+"state_refusal is longer than six words")

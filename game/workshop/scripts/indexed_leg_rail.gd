@@ -248,6 +248,21 @@ func manual_effect(objective: Dictionary) -> Dictionary:
 		"lower":{"lying":true},"travel:home":{"on_table":true},"table:build":{"at_station":true},"clamps:grab":{"home":true},
 		"next_leg":{"active_assembly":"right_leg","engaged":true},"table:park":{"parked":true}}.get(str(objective.get("command","")),{})
 
+## Slot state gates: the manual_state() keys a control may change, as null
+## (motion ends at a stop chosen by the hold, so the result is not predicted).
+const POSITION_KEYS = ["at_hip","at_bay","seated","lying","on_table","at_station","home","parked"]
+func action_effect(action: String) -> Dictionary:
+	var keys: Array = []
+	match action:
+		"support":keys = ["support_away"]
+		"lever":keys = ["at_hip","at_station","parked","home","on_table"]
+		"clamps":keys = ["engaged","home"]
+		"next_leg":keys = manual_state().keys()
+		_:if action in HOLDS:keys = POSITION_KEYS
+	var effect: Dictionary = {}
+	for key in keys:effect[key] = null
+	return effect
+
 ## Peer queries. Each accepts a capture()-shaped snapshot, defaulting to live state.
 func on_table(state: Dictionary = {}) -> bool:
 	var s: Dictionary=capture() if state.is_empty() else state

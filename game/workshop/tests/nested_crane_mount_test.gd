@@ -78,10 +78,14 @@ func run() -> void:
 	expect(members.size() == 3 and members[1] == "yoke" and members[2] == "cradle","the body's compound covers every nested frame")
 	var crane = ServiceCrane.new()
 	crane.game = game
+	crane.config = {"spec":{}}
 	crane.load_owner = "yoke"
-	expect(crane.receiving_body() == game.runtime.node("body"),"the crane mates a nested delivery with the top-level body that carries its collision")
+	expect(crane.receiver_mating_body() == game.runtime.node("yoke"),"by default a nested delivery exempts only its receiving owner, never the whole robot")
+	crane.config = {"spec":{"mate_top_level":true}}
+	expect(crane.receiver_mating_body() == game.runtime.node("body"),"a route opts in to mating with the top-level compound near the receiver")
+	crane.config = {"spec":{}}
 	crane.load_owner = "body"
-	expect(crane.receiving_body() == game.runtime.node("body"),"a top-level receiver is its own mating body")
+	expect(crane.receiver_mating_body() == game.runtime.node("body"),"a top-level receiver is its own mating body")
 	crane.free()
 
 	# Work inside the nested children while the crane seat holds.

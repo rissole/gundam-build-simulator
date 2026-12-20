@@ -211,10 +211,10 @@ func controls() -> Array[Dictionary]:
 	for id in END_IDS:
 		var state: String = endpoints[id].state
 		if state == "held":continue
-		entries.append(control_entry(end_nodes[id],("detach:" if state == "attached" else "pick:")+id,("Detach" if state == "attached" else "Pick up")+" "+config.spec.get("endpoint_labels",{}).get(id,"magnetic connector")+" · E",.16,{"point":end_nodes[id].global_position,"input":"pickup","allowed":[load_body,game.runtime.node(load_owner)],"allow_body_hit":true}))
+		entries.append(control_entry(end_nodes[id],("detach:" if state == "attached" else "pick:")+id,("Detach" if state == "attached" else "Pick up")+" "+config.spec.get("endpoint_labels",{}).get(id,"magnetic connector")+" · E",.16,{"point":end_nodes[id].global_position,"input":"pickup","allowed":[load_body,receiver_mating_body()],"allow_body_hit":true}))
 	if not hand_payload().is_empty():
 		for id in POINT_IDS:
-			entries.append(control_entry(markers[id],"attach:"+id,"Attach magnetic connector · click",.20,{"point":handle_position(id),"input":"place","allowed":[load_body,game.runtime.node(load_owner)],"allow_body_hit":true}))
+			entries.append(control_entry(markers[id],"attach:"+id,"Attach magnetic connector · click",.20,{"point":handle_position(id),"input":"place","allowed":[load_body,receiver_mating_body()],"allow_body_hit":true}))
 	return entries
 
 func console_access_error() -> String:
@@ -454,7 +454,7 @@ func action_error(action: String) -> String:
 		if action.begins_with("detach:"):
 			var rule_error := _detach_rule_error(id)
 			if not rule_error.is_empty():return rule_error
-		return _interaction_error(end_nodes[id].global_position,[load_body,game.runtime.node(load_owner)])
+		return _interaction_error(end_nodes[id].global_position,[load_body,receiver_mating_body()])
 	if action.begins_with("attach:"):
 		var point = action.get_slice(":",1)
 		if not POINT_IDS.has(point):return "Choose a marked magnetic attachment point."
@@ -472,7 +472,7 @@ func action_error(action: String) -> String:
 		if station=="source" and _record().location!="support:"+source_support or station=="receiver" and not _installed() and not _guided_live():return "The load is not seated at this work location."
 		for end in endpoints.values():
 			if end.point == point:return "That point is occupied. Aim at the other marked point."
-		return _interaction_error(handle_position(point),[load_body,game.runtime.node(load_owner)])
+		return _interaction_error(handle_position(point),[load_body,receiver_mating_body()])
 	if not motion.is_empty():return "Finish or resume the current motion first."
 	if not hand_payload().is_empty():return "Attach or Q-stow the held magnetic connector first."
 	if action == "up":
@@ -617,6 +617,8 @@ func _transfer(from: String, to: String) -> String:
 	return game.model.transfer_supported_assembly(uid,from,to) if assembly_payload else game.model.transfer_supported_item(uid,from,to)
 
 func _placement_error() -> String:
+	var gate: String = _slot_gate_error(config.spec)
+	if not gate.is_empty():return gate
 	if _guide()!=null:return _guide().receiving_error(uid)
 	if receiver_support.is_empty():return game.model.placement_error(load_owner,slot,uid,support)
 	var error: String=game.model.support_error(uid,receiver_support)
@@ -624,6 +626,8 @@ func _placement_error() -> String:
 	return "The receiving support is occupied." if not game.model.support_occupant(receiver_support).is_empty() else ""
 
 func _seat() -> String:
+	var gate: String = _slot_gate_error(config.spec)
+	if not gate.is_empty():return gate
 	# Publish the exact contact pose before ownership changes. A supported
 	# assembly may stop following the crane during the model's changed signal.
 	if assembly_payload:load_body.global_transform=receiver_pose
@@ -703,6 +707,9 @@ func drop() -> Dictionary:
 func _beam_undo_error() -> String:
 	if raised or not motion.is_empty() or station != "receiver" or attached_count()!=required_ends:return "Attach the magnetic connectors first."
 	if hardware_count()>0:return _retention_block(true)
+	if not slot.is_empty() and receiver_support.is_empty():
+		var gate: String=game.equipment.undo_gate_error(load_owner,slot)
+		if not gate.is_empty():return gate
 	if config.spec.has("source_equipment"):return _source_station().reacquire_error(uid)
 	# Only the heavy module rig judges lifting off its receiving support: the arm
 	# rig answers for the arm as a source, so right_arm_store keeps its free lift.
@@ -813,6 +820,11 @@ func physics(delta: float) -> void:
 		var next = minf(1,progress+delta/5.0)
 		var access_error=_access_error(next)
 		if not access_error.is_empty():blocked_reason=access_error;_refresh();return
+		# A slot gate can close during the descent (its machine is not held
+		# until the slot fills): stop like a contact error before landing.
+		if motion=="down" and station=="receiver" and _crane_owned():
+			var gate: String=_slot_gate_error(config.spec)
+			if not gate.is_empty():blocked_reason=gate;moving=false;_refresh();return
 		if attached_count()==required_ends:
 			if station=="source" and config.spec.has("source_equipment") and motion in ["up","down"]:
 				var release=clampf(next/.1,0,1) if motion=="up" else 1-clampf((next-.9)/.1,0,1)
@@ -886,8 +898,11 @@ func _sweep(from: Transform3D, to: Transform3D) -> String:
 	Sweep.collect_rids(load_body,ignored)
 	if receiver_support.is_empty():
 		if assembly_payload:
-			if not config.spec.get("exact_receiver",false):mating_body = receiving_body()
-		else:Sweep.collect_rids(receiving_body(),ignored)
+			if not config.spec.get("exact_receiver",false):mating_body = receiver_mating_body()
+		else:
+			Sweep.collect_rids(game.runtime.node(load_owner),ignored)
+			# Opt-in for parts into a nested owner: contact only near the receiver.
+			if config.spec.get("mate_top_level",false):mating_body = receiver_mating_body()
 	else:
 		ignored.append_array(_receiver_station().hardware)
 	if config.spec.has("source_equipment"):ignored.append_array(_source_station().hardware)
@@ -915,11 +930,14 @@ func _sweep(from: Transform3D, to: Transform3D) -> String:
 		return result
 	return EquipmentRegistry.Motion.sweep(self,groups,Sweep.steps(from,to,float(config.spec.get("sweep_radius",4)),.04),func(weight: float) -> Transform3D:return from.interpolate_with(to,weight),ignored,EquipmentRegistry.Motion.ALL,contacts if mating_body != null else Callable()).get("error","")
 
-## The body carrying the receiving slot's collision. A mounted owner (a child
-## inside a mounted child) shares its top-level assembly's compound, so that
-## body is the mating surface, not the owner's own collisionless frame.
-func receiving_body() -> CollisionObject3D:
-	return game.runtime.node(game.model.top_level(load_owner)) as CollisionObject3D
+## The receiving owner's body: contact with it is allowed within 0.30 m of the
+## receiver pose, and connector aim may pass it. A mounted owner's own frame
+## has no shapes (its top-level assembly carries the compound), so a route into
+## a nested owner may opt in with `mate_top_level` to use the top-level body.
+## Never the default: that compound is the whole robot.
+func receiver_mating_body() -> CollisionObject3D:
+	var owner: String = game.model.top_level(load_owner) if config.get("spec",{}).get("mate_top_level",false) else load_owner
+	return game.runtime.node(owner) as CollisionObject3D
 
 func rig_solids(frame: Transform3D,head_offset: Vector3=Vector3.ZERO) -> Array[Dictionary]:
 	# Same authored anchors, beam dimensions, magnetic connectors and cable widths as
@@ -1094,6 +1112,7 @@ func _waiting(key: String) -> bool:
 func _ready_error(key: String) -> String:
 	var spec: Dictionary = tasks[key]
 	var error: String = _receiver_error(spec)
+	if error.is_empty():error = _slot_gate_error(spec)
 	if error.is_empty() and spec.get("receiver_support","").is_empty() and not spec.has("guided_receiver") and not spec.slot.is_empty():
 		for required in game.model.slot_definition(spec.owner,spec.slot).get("requires",[]):
 			if game.model.assemblies[spec.owner].slots[required].is_empty():
@@ -1141,10 +1160,15 @@ func _receiver_error(route: Dictionary = {}) -> String:
 	var spec: Dictionary = config.spec if route.is_empty() else route
 	var receiver := game.equipment.get_equipment(spec.get("receiver_equipment","")) as CraneParticipant
 	if receiver==null:return "This receiver is unavailable."
-	var error: String = receiver.receiving_error(spec.load_uid,spec.get("receiver_support",""))
-	# A slot state gate on the receiving slot refuses the trip like any receiver.
-	if error.is_empty() and not str(spec.get("slot","")).is_empty():error = game.equipment.slot_state_error(spec.owner,spec.slot)
-	return error
+	return receiver.receiving_error(spec.load_uid,spec.get("receiver_support",""))
+
+## A slot state gate on a route's receiving slot while it is still empty: it
+## refuses offering, travelling to, lowering into and seating in that slot, but
+## never an installed load's lift-off, a return to the source or a reacquire.
+func _slot_gate_error(spec: Dictionary) -> String:
+	if not str(spec.get("receiver_support","")).is_empty() or str(spec.get("slot","")).is_empty():return ""
+	if not str(game.model.assemblies[spec.owner].slots[spec.slot]).is_empty():return ""
+	return game.equipment.slot_state_error(spec.owner,spec.slot)
 
 func _journey_undo(subject: String) -> Dictionary:
 	if not game.model.assemblies.has(subject):return {"handled":false,"error":""}

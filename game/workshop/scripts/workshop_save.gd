@@ -98,15 +98,10 @@ func load_saved() -> bool:
 		if error.is_empty():error = "; ".join(game.model.restore(data.model))
 		if error.is_empty():
 			_rebuild(data.equipment)
-			# Controls hold their gated states, so an at-rest save never
-			# contradicts a slot state gate. One that does is discarded and the
-			# workshop starts again without it.
-			var gates: Array[String] = game.equipment.state_gate_errors()
-			if not gates.is_empty():
-				discard(gates[0])
-				game.get_tree().reload_current_scene.call_deferred()
-				_last = _signature()
-				return false
+			# Slot state gates refuse actions; they are not save invariants. A
+			# save is never refused or discarded for one (user decisions).
+			if game.equipment.has_method("state_gate_errors"):
+				for gate in game.equipment.state_gate_errors():push_warning("Restored save: "+gate)
 			_player = data.get("player",[])
 			notice = "Restored your saved workshop."
 			restored = true

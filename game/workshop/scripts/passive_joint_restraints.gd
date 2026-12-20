@@ -123,6 +123,11 @@ func manual_state() -> Dictionary:
 	for fixture in fixtures:result[fixture.id]=fixture.locked
 	return result
 func manual_effect(objective: Dictionary) -> Dictionary:return {str(objective.command).trim_prefix("engage:"):true}
+## Slot state gates: stowing unlocks a brace, engaging locks it.
+func action_effect(action: String) -> Dictionary:
+	if action.begins_with("stow:"):return {action.trim_prefix("stow:"):false}
+	if action.begins_with("engage:"):return {action.trim_prefix("engage:"):true}
+	return {}
 
 func _supported(owner: String) -> bool:
 	var rail = game.equipment.get_equipment("leg_rail")

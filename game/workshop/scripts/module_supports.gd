@@ -77,6 +77,17 @@ func manual_control_actions(objective: Dictionary) -> Array:
 	# Rig panel buttons (UP/STOP/DOWN, INSERT) get no cue.
 	return result
 
+## Slot state gates: what each control leaves in manual_state().
+func action_effect(action: String) -> Dictionary:
+	if action.begins_with("template:"):return {"template":action.get_slice(":",1)}
+	if action.begins_with("lock:") and locks.has(action.get_slice(":",1)):
+		return {"pins":locks.values().count(true)+(-1 if locks[action.get_slice(":",1)] else 1)}
+	if action.begins_with("jaw:"):
+		var index := action.get_slice(":",1).to_int()
+		if index >= 0 and index < jaws.size():return {"jaws_closed":_closed_jaws()+(-1 if _jaw_closed(index) else 1)}
+	return {}
+func neutral_action(action: String) -> bool:return action in ["stop","advance","return"]
+
 func manual_commands() -> Array:
 	var result: Array=MANUAL_COMMANDS.duplicate()
 	if spec is Dictionary and spec.has("templates"):result.append_array(template_commands(spec.templates.keys()))

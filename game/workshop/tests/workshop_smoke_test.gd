@@ -9,6 +9,9 @@ func run() -> void:
 	game.get_window().dpi_changed.emit()
 	expect(game.equipment.ids().size()==game.equipment.ids().reduce(func(ids,id):ids[id]=true;return ids,{}).size(),"registered equipment identities are unique")
 	for id in game.EQUIPMENT:expect(game.equipment.get_equipment(id)!=null,"startup registers "+id)
+	# The machines the hip, leg and foot designs gate on are ready for gates now.
+	var uncovered: Array[String]=game.equipment.gate_coverage_errors(["module_supports","captive_controls","joint_restraints","leg_rail"])
+	expect(uncovered.is_empty(),"every control of a slot-gated machine declares its state effect or neutrality "+str(uncovered))
 	expect(game.model.assemblies.foot.location=="support:foot_store" and game.model.milestone("right_foot","complete"),"initial supports and supplied right foot are correct")
 	expect(["pad_1","pad_2","pitch"].all(func(id):return game.model.assemblies[id].parent.is_empty()),"left foot children remain available to build")
 	var room=game.equipment.get_equipment("orientation")

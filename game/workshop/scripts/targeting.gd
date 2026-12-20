@@ -182,6 +182,7 @@ func snap_candidate_valid(candidate: Dictionary) -> bool:
 	if candidate.get("type","") not in ["component","mount"]:return false
 	var owner: String = candidate.get("owner",candidate.get("build",""))
 	if not game.equipment_access_error(owner).is_empty():return false
+	if not EquipmentRegistry.gate_error(game,owner,str(candidate.get("sid",candidate.get("mount","")))).is_empty():return false
 	match candidate.get("type",""):
 		"component":
 			var uid: String = game.components.selected_uid(game.selected_kind)
@@ -242,7 +243,7 @@ func present_target(access_error: String) -> void:
 		"equipment":
 			caption = game.target.label
 			pickup_target = game.target.get("input","") == "pickup"
-			detail = EquipmentRegistry.control_refusal(game,game.target.controller,game.target.action)
+			detail = EquipmentRegistry.control_refusal(game,game.target.controller,game.target.action,game.target.get("performs",{}))
 			usable = detail.is_empty()
 			if usable and game.target.get("input","")=="drag":
 				action_key = "Drag"
@@ -334,7 +335,7 @@ func access(allowed: Array = [], check_approach: bool = true) -> String:
 	if game.target.type == "component":return game.components.access(check_approach)
 	if game.camera.global_position.distance_to(game.target.point) > game.REACH: return "Out of reach"
 	if not can_see(game.target.point,allowed,target_allows_body_hit()): return "Obstructed"
-	if game.target.type == "equipment":return EquipmentRegistry.control_refusal(game,game.target.controller,game.target.action)
+	if game.target.type == "equipment":return EquipmentRegistry.control_refusal(game,game.target.controller,game.target.action,game.target.get("performs",{}))
 	if game.target.type == "prep":
 		var station: Node3D = game.stations[game.target.get("station","prep")]
 		if not SolidHandling.fits_station(game.bodies[game.target.build],station):return "This assembly needs a larger work volume."

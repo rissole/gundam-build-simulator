@@ -83,9 +83,12 @@ func refresh() -> void:
 			_set_layers(child,child.get_meta("unbatched_layers"))
 			continue
 		var group := str(child.get_meta(MERGE_META,""))
-		# An open slot-authored group batches by cell until its last member.
-		if closures.has(group) and not closed.has(group):group = ""
 		var place: String = "merge="+group if not group.is_empty() else ""
+		if closures.has(group):
+			# A slot-authored group batches by cell until its last member; a
+			# model tag that only shares its name stays a separate group.
+			if not closures[group].has(str(child.get_meta("slot_id",""))):place = "model="+group
+			elif not closed.has(group):place = ""
 		if place.is_empty():
 			var center: Vector3 = child.transform * child.mesh.get_aabb().get_center()
 			place = str(Vector3i((center / CELL_SIZE).floor()))
@@ -95,7 +98,7 @@ func refresh() -> void:
 	var desired: Dictionary = {}
 	for cell in cells:
 		var members: Array = cells[cell]
-		var limit: int = members.size() if cell.begins_with("merge=") else MAX_MEMBERS
+		var limit: int = members.size() if cell.begins_with("merge=") or cell.begins_with("model=") else MAX_MEMBERS
 		for start in range(0,members.size(),limit):
 			var pieces: Array = members.slice(start,start+limit)
 			if pieces.size() < 2:
