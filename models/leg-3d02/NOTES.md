@@ -1,3 +1,13 @@
+## Calf armour (look-first)
+
+05L · Left leg local metres (+X inward, +Y forward, +Z up). GLB space `glTF metres (X,Z,-Y)`. Added `calf_armour` over excluded LG-01 copies. Drilled Ø100 × 65 mm at (−.800,0,2.800) on the local blank pad only. Original sources and joint datums unchanged.
+
+- LG-420 aperture axes (0,−.978,−.208), clear Ø.922. Upper (0,−1.550,3.880) → (0,−1.6234,3.8644), lower (0,−1.550,2.730) → (0,−1.5686,2.7260). Y hanger lips X ±.627, Y −1.397…−1.122, Z 2.549/3.801. Bridge .900 × .220.
+- +Z pins at (±.970,−.955,2.978). Keeper then pin up, hatch outward. Seat axes outward. Front +Y at Y .568, (|X|,Z) (.322,2.245)/(.416,4.205). Flanks ±X at Y −.810/.035, (|X|,Z) (.822,2.427)/(.874,4.166). Shroud −Y at (±.473,−1.550,2.296/4.232). Stays and harness remain for structure.
+- Export PASS 63 instances, 16 meshes, 171,612 triangles. Fit PASS 63 closed, 57 seated, zero interference, 63 clear pulls over 1200 mm, calf gap 29 mm. Front/side/back IoU .776/.545/.785 → .928/.617/.925. Knee unchanged .753/.793/.761.
+- Chamfer PASS 41 slices, 3.2 mm minimum reserve. 1° sweeps PASS. Ankle 83.23 mm at +10° roll, −20° pitch (101.98 at nominal walls). Through 75° guards 13.10 mm, thigh 26.57 mm, cylinder axes 163.98 mm. Clean limits 77° guards and 75° thigh. Both leaves through 120° with 84.63 mm to surrounding assemblies, 0.81 mm minimum to own hinge shell.
+- Ochre front/back/inner/outer/quarter 7.20/8.35/11.52/11.10/7.67%. Open at 100° gives 793 engine hits per side. **Closed visibility FAIL** with 9,584 non-bell hits apart from the pad face. Beam, cradle and engine surfaces remain visible through open boundaries, window and exhaust annuli. Revisit internal shielding with the permanent structure while retaining knee travel, nose access and shroud pull. LG-01 heads appear dark and there is a through-view with both hatches open. The foot is partial context. See `work/q5L/checks.json` and `output/calf-armour/round-2/`.
+
 ## Knee round 8 · guard collars
 
 Left leg-local metres, +X inward, +Y forward, +Z up. GLB space is “left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)”.
