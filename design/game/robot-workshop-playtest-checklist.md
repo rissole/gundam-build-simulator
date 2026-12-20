@@ -8,6 +8,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 [archive](history/playtest-checklist-archive-20261218.md).
 
 - [Detailed models in the build — 2026-12-20](#detailed-models-in-the-build--2026-12-20): 3 open
+- [Frame-up foot build design — 2026-12-20](#frame-up-foot-build-design--2026-12-20): 4 open
 - [Thigh armour look review — 2026-12-20](#thigh-armour-look-review--2026-12-20): 3 open
 - [Robot parts kit review — 2026-12-20](#robot-parts-kit-review--2026-12-20): 3 open
 - [Orientation room — 2026-12-19](#orientation-room--2026-12-19): 24 open
@@ -61,6 +62,18 @@ mispainted batches. The fix raises the foot's batch surfaces from about 120 to 2
 - [ ] Web build FPS around the foot and leg is still acceptable with 278 foot batch surfaces (if not: batch the foot per material per frame instead of per 1 m cell).
 - [ ] The docked left leg's armour doesn't clip the pelvis, hip ring work or crane rigging badly (no collision checks it; rigs are still sized for the old envelope).
 - [ ] With the armour on, hip ring bolts near the top of the thigh are still visible enough to work.
+
+## Frame-up foot build design — 2026-12-20
+
+The foot is now designed to be built from bare rails on the foot rig instead of
+arriving prebuilt ([foot build design](../legs/foot-and-ankle/build-design.md),
+101 steps, independently reviewed and fixed). Not implemented yet. To confirm
+when it is playable:
+
+- [ ] The foot rig still helps build and assists access, as the foot bay did (2026-10-26 finding): roll for the underside, prop for the core, carriage for the hinge, sole support for the finish.
+- [ ] Sleeving all six pads in place on the rig (no heel-pad bench step) feels right.
+- [ ] Fitting harness FA-605-L inside the foot, with only the shin plug at the leg rig, is acceptable (reverses the older "fitted during the leg build").
+- [ ] Reach for the 1.8–2.0 m work (pitch bushings, adapter flange, upper guard bolts) without a deck.
 
 ## Thigh armour look review — 2026-12-20
 

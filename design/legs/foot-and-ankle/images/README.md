@@ -52,6 +52,79 @@ collision evidence, playable-build verification or user approval.
 - **Structure drives and joint stacks:** three labelled barrels are countable after removing the fourth cylinder, but eye/clevis connections, forefoot lever, opposed short pin stacks, stops, nut plates and complete adapter flange key are incomplete or schematic. The roll body projects sideways instead of clearly behind the ring. The exploded pitch/roll eyes appear close enough to suggest a false connection between drives; derive both ends independently from the endpoint table. No full ankle shaft may cross the open ring.
 - **Rejected structure v3:** it reduces the extra-rail problem but changes the axle ID from FA-210 to FA-105, duplicates a toe-crossmember label/leader and still fails to place the axle through the hinge lugs. It is a retained failed correction, not the final reference. Do not use it for labels or geometry.
 
+## Resolved for modelling
+
+2026-12-20. Each known FA-02 drawing error above, restated as a modelling
+instruction. Sizes come from the [FA-02 dimensions](../dimensions.md#fa-02-revision-2026-11-01).
+Build order and the merge collections are in the [build design](../build-design.md).
+
+1. **Scale:** take shape from the traced views and size from the tables. Calibrate
+   each view only by its printed 3360 / 1460 / 1000 / 1600. The side view's height
+   is wrong; don't measure it.
+2. **Rails:** exactly two rear rails (FA-100-A outer at X−650…−470, FA-100-B
+   inner at X470…650) and two forefoot rails. No third rail.
+3. **Front crossmember:** FA-102 carries the fixed hinge lugs, which reach Y1420
+   around H.
+4. **Hinge:** FA-210 runs along X at H = (0,1340,350) through four interleaved
+   lugs: fixed X±460…580 on FA-102, moving X±310…450 on FA-106. Its head is on the
+   outer side (−X) and its cap on the inner side (+X). It never touches FA-105.
+5. **Ankle:** four short pins, no shaft across the ring opening. The roll
+   actuator body sits behind the ring at Y−450, not out to the side.
+6. **Actuators:** pitch, roll and forefoot each get their own two eyes and two
+   clevises (FA-220-A…F) at the endpoint-table coordinates. No pin is shared
+   between drives. The forefoot lever is part of FA-220-F. Model at neutral length:
+   721 / 558 / 612 mm.
+7. **Joint stacks:** six stops at their datums; ten nut plates under the ledges;
+   adapter flange key 180 × 100 × 20.
+8. **Heel:** a compact FA-402 (Y−900…−500, Z200…600), not a copy of the front plate.
+9. **Shells:** exactly five, each with four captive-bolt wells on the listed axes
+   and two tabs. No hatch on the upper plate; no extra wells.
+10. **Upper plate:** cut the outer actuator relief right through (X−620…−450,
+    Y550…870), and keep the rear-open notch X±590 back to Y550.
+11. **Hinge channel:** 290 mm wide (Y1210…1500), left open. No roof over the shin;
+    the small top plate is FA-201's flange.
+12. **Sole:** pads are heel 670 × 740, midfoot 670 × 1290 and forefoot 670 × 960,
+    on 6 + 4 carrier bolts at the tabled centres.
+13. **Guards** come off sideways (±X). Ignore the downward explosion arrows.
+14. **Structure v3:** ignore it entirely.
+15. **Clearances (model-settled, keep):**
+    - Three plate relief slots per side, starting at |X|625: Y−540…−440,
+      +460…+540 and +660…+830.
+    - Cradle backbones at X±650 / Z580, Y−650…+790 (16 mm plate/cradle clearance
+      over the full vertical removal path).
+    - Toe locator tabs at (±680, 1850, 472.9), with sockets 15 mm below.
+    - The **guard/plate seam** gets clearance, not overlap: the guard walls stand
+      above the plate skirt. The plate goes on before both guards, and the guards
+      come off first.
+16. **Build-design features:**
+    - Jaw zones on the rail outer faces stay free of clips, bolt heads and
+      outboard details: Z240–440 at Y−300 ±100 and Y+1000 ±100 on FA-100, and
+      Y1650 ±100 on FA-104.
+    - Locating spigots on both carriers, hang lips for the pads, flat crane pads on
+      the cradle, and flat prop pads under the ring and adapter
+      ([build design](../build-design.md#model-requirements-for-the-astra-foot-run)).
+
+### Look deltas against the turnaround
+
+The [turnaround](../../../visual-design/turnaround/turnaround-v3.jpg) and
+[three-quarter view](../../../visual-design/turnaround/three-quarter-v3.jpg)
+govern the outside. Inspected 2026-12-20:
+
+- **Ochre:** the toe band on FA-400, plus a matching band across the heel cover's
+  lower rear face. The turnaround's back and side views show it; the spec's
+  "toe band only" misses it. Nothing on the guard edges or upper plate (the FA-02
+  sheets add both). All of it is paint, not extra shells.
+- **Guards:** plain off-white with no edge trim. In the turnaround the side view
+  shows a large dark round pitch hub through each guard. Make the 400 × 360 pitch
+  window frame that hub; keep the FA-02 envelope.
+- **Ankle reads dark:** between the guards the turnaround shows only dark
+  gunmetal. Make the actuator barrels, eye housings, ring and adapter dark gunmetal,
+  and give the rods a satin finish, not mirror chrome. A dark ankle cover would be a
+  new part, so it is not added (build design Q8).
+- **Heel cover:** a centred red caution bar above the ochre band, and a U-notch in
+  the top edge where the shin passes.
+- **Sole:** a continuous dark plinth; carriers and pads read as one band.
+
 ## Archived FA-01 set — superseded appearance
 
 2026-10-20. The original historical register follows; its selected sheets apply

@@ -239,7 +239,9 @@ supersedes the NEXT-driven delivery design when those later tasks are implemente
 Follow the [branch handoff](handoff/operated-machines/B-operated-rigs.md): implement
 the leg slice now; complete **checkpoint B before B5**. B owns the shared manual
 first-use/repeat mechanism.
-Preserve the successful foot *building* bay and the useful physical access challenge
+Preserve what made the foot *building* bay work (the station holds the part and
+assists access; since 2026-12-20 that station is the foot rig, see the
+[foot build design](../legs/foot-and-ankle/build-design.md)) and the useful physical access challenge
 recorded in the [machine-operation finding](robot-workshop-playtest-checklist.md#machine-operation-and-gantry-access--2026-10-26).
 
 #### Input, target and panel contract
