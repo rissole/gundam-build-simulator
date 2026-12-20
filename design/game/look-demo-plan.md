@@ -80,8 +80,11 @@ Steps (Astra does the modelling; Opus briefs, verifies and integrates):
 - **0c Thigh armour:** the trace-and-intersect silhouette can start once 0b is
   done; detailing waits for kit approval. Then the overlay check, a fresh
   reviewer, and a static display in the hangar. **Checkpoint:** is this the look?
+  Round 7 accepted for now (user, 2026-12-20) after review 3.
 - **0d Knee joint, knee cylinders, spar and carriers:** one run each, each with
-  its own review.
+  its own review. The knee run also fixes review 3's two thigh findings: the rear
+  covers stand proud like fins in profile, and the lower ochre wedge on LG-220
+  faces backward ([review 3](../../models/leg-3d02/output/detail/review-r3.md)).
 
 Image-to-3D generators for armour-plate starting shapes are deferred. Hosted
 ones would upload the concept art to a third party (needs the user's OK), and

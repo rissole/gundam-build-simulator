@@ -53,7 +53,7 @@ rendering): [review](../../models/leg-3d02/output/detail/review-r2.md). Round 7
 fixed its findings; independent review 3 scored the same totals
 ([review](../../models/leg-3d02/output/detail/review-r3.md)): the rear covers still
 read as separate fins in profile and the lower ochre wedge faces backward. The
-user was asked whether to run one more fix round
+user accepted round 7 for now; both fixes ride with the knee run
 ([review page](https://claude.ai/artifact/DWt7gpFPeH2kCn3mf9NxpC)). Checked:
 routine suite; every surface gets the kit shader. Not yet seen rendering.
 
