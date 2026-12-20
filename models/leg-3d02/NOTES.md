@@ -1,6 +1,104 @@
 # LG-01-3D-02 · Left thigh armour
 
-Look demo 0c, stage 1 · 2026-12-20 · Blender 5.2.3, background only
+Look demo 0c, stage 2 · 2026-12-20 · Blender 5.2.3 LTS, background only
+
+## Stage 2 · Removable thigh armour
+
+[Editable scene](leg-3d02.blend) · [Y-up GLB](output/leg-3d02-thigh-armour.glb) · [Comparison board](output/detail/round-4/comparison.jpg) · [Hangar view](output/detail/round-4/hero.png) · [Mounting study](output/detail/round-4/mounts.jpg) · [Fit report](output/detail/fit.json) · [Per-instance triangles](output/detail/triangles.csv) · [Hashes](output/detail/SHA256SUMS)
+
+### Construction and finish
+
+The Blender scene is the source. I kept the revision-2 traces, folded control meshes and leg-local datums. The finished objects incorporate the evaluated 32 mm walls, folded returns, broken edges, actual openings, fitted inserts, inner stiffeners, socket bosses and weighted normals. The recessed cheek laps back the long seams. Parts of the frame remain visible between the rear covers. Fixed manufacturing details share the plate mesh. Some of these solids intentionally overlap, as in the kit. The meshes are for assembly and rendering, not single fused fabrication solids.
+
+I appended assets and materials from [kit v2](../kit/README.md). **Well M36** supplies the mounting lips, seats and hardware. **Well M24**, **Bolt M24** and **Washer M24** supply the smaller groups. I shortened the straight portions of **Hatch** around its four wells and moved the latch with the door edge. A second copy of the paddle and cup sits horizontally in the front plate. **Slot** supplied the dark blind pockets and liners, with elongated rub pads on the vertical ones. **Panel line** supplied the recessed channels. **Bar**, **Caution** and **Unit** supplied the paint marks.
+
+All 99 export meshes use the kit's K.Ivory, K.Frame, K.Ochre, K.Gap, K.Grey, K.Steel or K.Red. I ran [finish(mesh)](../kit/src/finish.py) after the edits for the linear COLOR_0 corner masks and dominant-axis Detail UV0. The Blender texture is packed. Bind the existing [kit shader](../../game/workshop/scripts/robot_kit_finish.gdshader) and shared [surface.png](../kit/textures/surface.png) in the game. An ordinary glTF viewer can show the masks as colour. The [export check](src/detail_export.py) reads back the binary, including node names, extras, attributes, mask ranges and triangle counts.
+
+### Plates and removal
+
+These are proposed connections for the breakdown. Dimensions below are in mm. Work on a supported neutral left leg with access on both sides. +X is inward, +Y forward, +Z up. A straight 1.2 m inward pull requires the other leg out of the way. The 201.30 mm neutral gap between thighs is insufficient for that procedure after docking.
+
+| Plate | External detail | Bracket and withdrawal | Triangles |
+| --- | --- | --- | ---: |
+| LG-200 | Faceted shoulders, dark sloping inserts, lower bar, flush latch and two small corner pairs | LG-260-L and LG-260-R, +Y independently | 21,436 |
+| LG-210-L | Clipped ochre crown insert, dark stile, recessed service field, latch, caution stencil and grey 01 | LG-265-L, −X with LG-200 and LG-220-L off | 18,740 |
+| LG-215-L | Matching crown, long recessed insert, grey 01 and short bar | LG-266-L, +X with LG-200 and LG-225-L off | 8,738 |
+| LG-220-L | Wider rear cover, upper and lower pairs, horizontal slot, channel seam and ochre lower corner | LG-270-L, −Y independently | 8,486 |
+| LG-225-L | Narrower rear cover with its own bolt spacing, slot, seam and ochre tip | LG-271-L, −Y independently | 8,488 |
+
+Support the plate. Back its four M36 screws out 59 mm, leaving the washers on the well seats. The heads pull clear of the wells while the internal collars stay behind the sleeve shoulders. From the washer seat the shank extends 135 mm, spanning 78 mm of boss and 57 mm of receiver. The release leaves 2 mm clear. Pull straight until both 58 × 44 tabs clear their 62 × 48 sockets. The tabs project 58 mm into pockets 66 mm deep. Continue along the same axis. Leave the smaller screws with the manufactured plate. Reverse the sequence to fit, engaging the keys before tightening. The front wrap and corresponding rear cover close over each cheek's returns.
+
+[LG-220-L part-removed](output/detail/round-4/mounts.jpg) shows the [receiver](output/detail/round-4/socket.png), [key and bosses](output/detail/round-4/release.png) and [retracted heads](output/detail/round-4/face.png) at a 360 mm withdrawal. The exploded display clocks the parts towards the camera separately from these paths.
+
+### Provisional inventory and batching
+
+| Number | Left pilot quantity | Function | Triangles each |
+| --- | ---: | --- | ---: |
+| LG-260-L / LG-260-R | 1 each | Mirrored front outriggers, four fixing pairs each | 1,684 |
+| LG-265-L / LG-266-L | 1 each | Outer / inner cheek stays, two fixing pairs each | 2,636 |
+| LG-270-L / LG-271-L | 1 each | Outer / inner rear stays, two fixing pairs each | 2,516 |
+| LG-H36140 / W-36 | 20 pairs | Captive M36×140 and 5 mm washer | 432 / 160 |
+| LG-H24090-A / W-24 | 8 pairs | Captive M24×90 and 4 mm washer, four front rib ties and four field screws | 432 / 160 |
+| LG-H24090 / W-24 | 16 pairs | Plain M24×90 and 4 mm washer at the spar feet | 240 / 160 |
+
+Reserve LG-265-R, LG-266-R, LG-270-R and LG-271-R for the mirrored right leg. The front uses both hands on this one leg. Keep the existing W-24 family for all 24 identical washers. The 94 additions carry provisional=true. The original five IDs are unchanged. Confirm LG-200 interchangeability before authoring the other leg because the traced wrap is asymmetric.
+
+The six brackets bolt to the retained spar rails through their 46 mm feet. I bored the 16 fixing positions in the local LG-120 context copy and kept its original mesh datablock. The kit finish on that copy gives the visible frame the same metal. No rail, carrier, service block, guard or joint datum moved. The source LG-01 scene is untouched. The nine context meshes and presentation rig stay outside the export.
+
+| Merge group | Instances | Triangles |
+| --- | ---: | ---: |
+| thigh_armour_shell | 5 plates + 28 screws + 28 washers | 82,464 |
+| thigh_armour_brackets | 6 brackets + 16 screws + 16 washers | 20,072 |
+| **Total** | **99** | **102,536** |
+
+Each node is named for its instance. The [CSV](output/detail/triangles.csv) maps every hardware instance to its owner. Extra vector properties such as the washer seat, screw axis and withdrawal are leg-local Blender coordinates. Convert those separately with (x, z, −y) for Y-up. Keep physical identities through batching and restore them before separating a closure.
+
+### Checks
+
+[Fit audit](src/detail_fit.py) verified the five CSV identities, closed and consistently wound edges, positive aggregate volumes, 44 paired washer planes and axes, shank depths and the spar pilot axes. All 100 detected inter-object contacts were bearing pairs that separated on a 0.1 mm lift. The test sampled each main screw's retraction and each plate with its hardware at 92 distances through 1.2 m. No sampled crossings with remaining inventory or context. Swept triangle bounds cleared the three finite R80 hip corridors throughout each straight pull.
+
+The finished span is **2.1495 × 2.0000 m**. Neutral spare beyond R80 remains **50.91 / 102.02 / 23.80 mm** at LG-240 / 242 / 244. The two LG-340 gaps remain **93.76 mm outer and 15.89 mm inner**. Inherited axis obstructions in LG-120, LG-250 and LG-230 remain for the spar run. The checks exclude moving joint sweeps, wrench envelopes, structural loads, threads, operating the integral latches, two-leg servicing and gameplay.
+
+[LG-01 outlines](output/detail/round-4/outlines/leg/summary.jpg) · [Leg report](output/detail/round-4/outlines/leg/report.json) · [Turnaround outlines](output/detail/round-4/outlines/robot/summary.jpg) · [Robot report](output/detail/round-4/outlines/robot/report.json)
+
+The calibrated Z5.90–9.30 m checks include 99 inventory and nine context objects. The turnaround uses the same left-leg offset and scoring window as revision 2. Both side differences amount to one pixel in the overlap counts. All worst directional p95 distances match revision 2.
+
+| View | Revision 2 IoU | Stage 2 IoU | Worst p95, mm |
+| --- | ---: | ---: | ---: |
+| LG-01 front | .886831 | .886831 | 347.24 |
+| LG-01 side | .878948 | .878972 | 333.77 |
+| LG-01 back | .881245 | .881245 | 323.25 |
+| Turnaround front | .804132 | .804132 | 688.82 |
+| Turnaround side | .735196 | .735166 | 626.84 |
+| Turnaround back | .791432 | .791432 | 714.95 |
+
+### Render review
+
+[Round 1](output/detail/round-1/comparison.jpg) established the detail layout. [Round 2](output/detail/round-2/comparison.jpg) separated the red bar and latch and added corner wells. [Round 3](output/detail/round-3/comparison.jpg) aligned those wells to the facets and moved the hatch stencil clear of the latch. [Round 4](output/detail/round-4/comparison.jpg) recessed the cheek inserts to recover the outline and gave the ochre crown a bevel and shadow line.
+
+The [front](output/detail/round-4/front.png), [side](output/detail/round-4/side.png) and [back](output/detail/round-4/back.png) use square pixels at 288 px/m. Both source sheets retain their drawn proportions. The calibrated side looks towards −X and sees the inner cheek. See the [outer service field](output/detail/round-4/service.png) and [exploded comparison](output/detail/round-4/exploded.png) for LG-210-L. The [hero](output/detail/round-4/hero.png) uses a temporary warm key, cool fill, 1.10 m rails and 300 mm ladder pitch at actual scale.
+
+I inspected the four boards, the final service field, mounting close-ups, hero and both outline summaries. The oblique view separates the front rub pad from the smaller insert beside the hatch. The rear service channel reads darker than the art. The bare neck and open knee remain more exposed than the drawings. The lower screw rows sit higher on the rear covers to keep the stays away from the drives. A 10 mm first-hit grid over the export measures ochre at 9.7% outer, 9.1% inner and 7.9% front three-quarter. Front and back are lighter at 5.6% and 4.7%, keeping the broad centre faces ivory. This is a Blender pilot. Independent judgement, hangar shader comparison and player approval remain open.
+
+### Recheck from this directory
+
+The saved scene is authoritative. The earlier stage-1 commands and hashes below describe historical scenes. The export and fit scripts refresh their own derived files. The outline script refuses to overwrite a recorded round. The completed calls used round 4 and 16 Cycles samples.
+
+```sh
+mkdir -p work/detail
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/work/detail"
+b=/opt/homebrew/bin/blender
+p=../reference/work/env/bin/python
+shasum -a 256 -c output/detail/SHA256SUMS
+"$b" --background leg-3d02.blend --python-exit-code 1 -P src/detail_fit.py
+"$b" --background leg-3d02.blend --python-exit-code 1 -P src/detail_export.py
+```
+
+[Render rig](src/detail_render.py) · [Board layout](src/detail_boards.py) · [Outline invocation](src/detail_outline.py)
+
+---
+
+## Stage 1 · Trace and fit history
 
 ## Revision 2 · Wider thigh and rear covers · 2026-12-20
 
