@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Thigh armour look review — 2026-12-20](#thigh-armour-look-review--2026-12-20): 3 open
 - [Robot parts kit review — 2026-12-20](#robot-parts-kit-review--2026-12-20): 3 open
 - [Orientation room — 2026-12-19](#orientation-room--2026-12-19): 24 open
 - [Crane hook ride: every route — 2026-12-19](#crane-hook-ride-every-route--2026-12-19): 8 open
@@ -41,11 +42,26 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
 
+## Thigh armour look review — 2026-12-20
+
+The detailed left thigh armour ([look demo](look-demo-plan.md) step 0c, round 6)
+on a stand-in spar column at eye level, replacing the kit board on the hangar's
+west wall south of the orientation stair. Plates start 0.5 m above the floor; on
+the robot they sit 5.7–8.5 m up. Independent review 2 scored the whole thigh
+5/3/4/4/4/4/4 (silhouette, breakup, colour, detail, signature, construction,
+rendering): [review](../../models/leg-3d02/output/detail/review-r2.md). A further
+fix round (rear-cover profile gaps, level top band) is in progress. Checked:
+routine suite; every surface gets the kit shader. Not yet seen rendering.
+
+- [ ] The thigh renders with paint, wear and grime, in the desktop game and the web build.
+- [ ] It reads like the approved concept (LG-01 sheets, turnaround) under hangar light.
+- [ ] The plates read as removable armour on a real frame (seams, mounting, bolts).
+
 ## Robot parts kit review — 2026-12-20
 
-The shared parts kit v2 ([look demo](look-demo-plan.md) step 0a) on a temporary
-board on the hangar's west wall, south of the orientation stair (behind the
-chest, core and backpack stores). Boards to compare with:
+The shared parts kit v2 ([look demo](look-demo-plan.md) step 0a) was shown on a
+temporary board on the hangar's west wall until the thigh display replaced it
+(2026-12-20); the board GLB is `models/kit/output/kit-board.glb`. Boards to compare with:
 [style match](../../models/kit/output/board-style-match.jpg),
 [mechanical](../../models/kit/output/board-mechanical.jpg). Checked: routine
 suite; every kit surface gets the kit shader; masks import unchanged. The shader

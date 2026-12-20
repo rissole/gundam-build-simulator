@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bbcjgt21nn4q4"
-path="res://.godot/imported/kit-board.glb-6d3cdea8a0e3b9dca1034a6d0687c7b1.scn"
+uid="uid://c1gd2ehl71bgr"
+path="res://.godot/imported/thigh-armour-left.glb-ab4dcf6ebaf735745c93c11458ba794f.scn"
 
 [deps]
 
-source_file="res://assets/robot-kit/kit-board.glb"
-dest_files=["res://.godot/imported/kit-board.glb-6d3cdea8a0e3b9dca1034a6d0687c7b1.scn"]
+source_file="res://assets/robot-look/thigh-armour-left.glb"
+dest_files=["res://.godot/imported/thigh-armour-left.glb-ab4dcf6ebaf735745c93c11458ba794f.scn"]
 
 [params]
 
