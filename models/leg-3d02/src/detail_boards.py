@@ -131,5 +131,8 @@ for i, (shot, label_text) in enumerate(
 page.save(out / "mounts.jpg", quality=95, subsampling=0)
 capture("hero").save(out / "hero.png")
 
-for name in ("service", "outer", "grip"):
+details = ["service", "outer", "grip"]
+if int(sys.argv[1]) >= 7:
+    details.extend(["inner", "stays"])
+for name in details:
     capture(name).save(out / (name + ".png"))

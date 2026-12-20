@@ -56,7 +56,7 @@ def render(name):
     if (
         name
         not in os.environ.get(
-            "SHOTS", "front side back exploded hero socket release face service outer grip"
+            "SHOTS", "front side back exploded hero socket release face service outer grip inner stays"
         ).split()
     ):
         return
@@ -156,6 +156,26 @@ for view, location, target, height in [
         (Vector(target) - Vector(location)).to_track_quat("-Z", "Y").to_euler()
     )
     render(view)
+
+# Matching profile and plate-off studies for the second repair review.
+cam.data.ortho_scale = 3.16
+cam.location = (6.5, 0, 7.13)
+cam.rotation_euler = Vector((-1, 0, 0)).to_track_quat("-Z", "Y").to_euler()
+light_rig(Matrix.Rotation(math.radians(-122), 3, "Z"))
+render("inner")
+
+hidden = [ob for ob in objects if ob.get("merge_group") == "thigh_armour_shell"]
+for ob in hidden:
+    ob.hide_render = True
+cam.data.ortho_scale = 2.46
+cam.location = (-4.7, -5.8, 8.3)
+cam.rotation_euler = (
+    (Vector((-0.08, -0.16, 7.1)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+)
+light_rig(Matrix.Rotation(math.radians(161), 3, "Z"))
+render("stays")
+for ob in hidden:
+    ob.hide_render = False
 cam.data.sensor_fit = "HORIZONTAL"
 
 # Hold the rear outer cover off its seats. Back out all four screws to the

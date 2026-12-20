@@ -2,11 +2,97 @@
 
 Look demo 0c, stage 2 · 2026-12-20 · Blender 5.2.3 LTS, background only
 
+## Stage 2 · Fix round 2 · Independent review 2 · Round 7
+
+[Editable scene](leg-3d02.blend) · [Thigh GLB](output/leg-3d02-thigh-armour.glb) · [Comparison board](output/detail/round-7/comparison.jpg) · [Exploded plates](output/detail/round-7/exploded.png) · [Hangar view](output/detail/round-7/hero.png) · [Mounts](output/detail/round-7/mounts.jpg) · [Checksums](output/detail/SHA256SUMS)
+
+Round 7 is current. The [second review](output/detail/review-r2.md) judged round 6. Its seven findings correspond to the seven comparisons below. The inventory and removal sequence in the stage 2 record still apply.
+
+### 1 · Rear cover joints
+
+[Before and after](output/detail/round-7/fix-1-returns.jpg) · [Outer profile](output/detail/round-7/outer.png) · [Inner profile](output/detail/round-7/inner.png)
+
+LG-220-L and LG-225-L each carry an 18 mm dark return stepped inward and folded forward behind the cheek. At the diagonal cutaway, a tapered backing web on the cheek closes the last stretch to the lower bevel. It leaves sideways with the cheek, keeping both rear covers free to travel straight aft. The centre service channel stays open. Both bright-background profiles show a continuous dark joint. It widens near the top corner and over the drive relief.
+
+The [ray scan](src/detail_rear_scan.py) tests each cheek and its own cover alone, from X ±2 m to the centre plane. It sweeps the rear joint on a 1 mm grid in Y and Z. At Z 7.00 m all 15 rays at Y −844 through −830 mm missed both pairs in [round 6](output/detail/round-7/ray-scan-before.json). All hit in [round 7](output/detail/round-7/ray-scan.json). The scan runs from the bevel to the trailing corner of each cheek and stops at the aft silhouette on each row.
+
+| Pair | Z range, mm | Round 6 misses | Round 7 misses / rays |
+| --- | --- | ---: | ---: |
+| LG-210-L and LG-220-L | 6062–8353 | 84,587 | 0 / 687,452 |
+| LG-215-L and LG-225-L | 6062–8351 | 86,173 | 0 / 686,144 |
+
+### 2 · Brow and shoulders
+
+[Before and after](output/detail/round-7/fix-2-shoulders.jpg) · [Front](output/detail/round-7/front.png) · [Side](output/detail/round-7/side.png)
+
+Raised the main change of plane beside both joints from Z 7.68 to about 7.82 m. It now falls toward the front inserts at 7.63 m and the rear corners at 7.59 m. The upper bend is at 8.16 m. The central brow rises to 8.51 m with short bevels dropping to 8.35 m at the shoulders. The angled planes show in the neutral views without an engraved boundary. The front laps retain a median 23 mm reveal and passed the existing daylight check.
+
+### 3 · LG-200 face
+
+[Before and after](output/detail/round-7/fix-3-strips.jpg). Raised the paired gunmetal strips from 15 to 42 mm along the local depth axis and widened their bevels from 8 to 14 mm with steel along the long edges. Removed the fine groove above the upper bolt pair. A shallow change of plane remains visible there.
+
+### 4 · LG-210-L corner and hatch
+
+[Before and after](output/detail/round-7/fix-4-corner.jpg) · [Service field](output/detail/round-7/service.png) · [Grip](output/detail/round-7/grip.png)
+
+The ochre shoe crosses the leading bevel and bends down the shoulder to expose its short end. Changed the narrow insert beside the hatch to kit grey. Fitted the rim to the new plane while retaining the hatch seating plane, four fasteners, latch, stencil, numeral and recessed grab rail. The grip centre has 93.4 mm behind it. Projected ochre measures 1.39% outer, 0.02% inner, 0.38% front, 1.06% rear and 1.17% front three-quarter on the 10 mm grid.
+
+### 5 · LG-215-L inset
+
+[Before and after](output/detail/round-7/fix-5-inset.jpg). The inset now leans aft about 106 mm over 638 mm of height, following the taper. The inner plate keeps its plain field and both mounting pairs.
+
+### 6 · Rear slot ledges and tip marks
+
+[Before and after](output/detail/round-7/fix-6-ledges.jpg) · [Rear](output/detail/round-7/back.png)
+
+Added a projecting lip with a recessed underside above each slot. Both catch a light edge with a shadow beneath. Reduced the two red bars to about 47% of their former linear size. The single lower ochre wedge stays on LG-220-L.
+
+### 7 · Bracket uprights
+
+[Before and after](output/detail/round-7/fix-7-stays.jpg) · [Plates removed](output/detail/round-7/stays.png)
+
+Deepened the long cheek stays from 55 × 48 to 70 × 82 mm and the rear stays from 66 × 56 to 75 × 86 mm through the braced span. The feet, sockets, screw axes and removal order are unchanged. This is a visual support revision. Structural capacity remains untested.
+
+### Mechanical checks and export
+
+[Fit report](output/detail/fit.json) · [Triangle inventory](output/detail/triangles.csv) · [Socket](output/detail/round-7/socket.png) · [Release](output/detail/round-7/release.png) · [Captive heads](output/detail/round-7/face.png)
+
+- The envelope measures 2.1486 × 1.9995 m, with a 1.5591 m width at Z 6.00 m and 202.15 mm between mirrored thighs. Depth changed by +0.17 mm. Spare beyond the finite R80 hip corridors measures 85.28 / 115.54 / 39.49 mm for LG-240 / 242 / 244. LG-340 clearance remains 107.49 mm outer and 27.33 mm inner.
+- The [fit audit](src/detail_fit.py) checked winding and closed edges, all 44 washer pairs, 99 detected bearing contacts, 59 mm retraction and 92 withdrawal distances per plate through 1.2 m. No sampled crossings. The swept bounds cleared all three hip corridors. Maximum deviation over 196 control quads was 0.002 mm. The returns and webs overlap their own skins as fixed manufacturing details.
+- The [export audit](src/detail_export.py) verified 99 identities, kit materials, normals, UV0, COLOR_0 and triangle counts in the GLB. Shell and hardware total 102,480 triangles, brackets and hardware 20,072, combined 122,552. Compared with round 6, all 88 fastener and washer meshes, axes, seats and owners match, as do the nine context meshes. The two front bracket meshes differ by less than 0.001 mm from reseating at mesh precision.
+
+### Outline and presentation review
+
+[LG-01 summary](output/detail/round-7/outlines/leg/summary.jpg) · [LG-01 report](output/detail/round-7/outlines/leg/report.json) · [Turnaround summary](output/detail/round-7/outlines/robot/summary.jpg) · [Turnaround report](output/detail/round-7/outlines/robot/report.json)
+
+| Z 5.90–9.30 m, 108 meshes | Round 6 IoU | Round 7 IoU | Round 7 worst p95, mm |
+| --- | ---: | ---: | ---: |
+| LG-01 front | .882346 | .882680 | 298.53 |
+| LG-01 side | .874430 | .870714 | 333.20 |
+| LG-01 back | .877046 | .877933 | 277.37 |
+| Turnaround front | .805768 | .809297 | 652.34 |
+| Turnaround side | .732491 | .728882 | 615.33 |
+| Turnaround back | .795139 | .797684 | 652.35 |
+
+Side overlap fell by 0.37 percentage points on LG-01 and 0.36 on the turnaround. Front and back improved in both comparisons. All LG-01 views pass both [thigh thresholds](../reference/README.md). The exposed neck and absent neighbouring guards still dominate the outline differences.
+
+I inspected the comparison board, exploded view, seven strips, both profiles, service and grip studies, mount views, hero and both outline summaries. The shoulder slopes are clearest in the flat side views. The front strip bevels catch more light in the hangar view. Both rear slots retain their dark openings and the withdrawn cover exposes its tab and captive pair. The dark return is broader at the crown than the front seam.
+
+Round 7 uses full-size 16-sample headless Cycles renders. The [rig](src/detail_render.py) and [boards](src/detail_boards.py) use the same `CAPTURE_DIR`. The [strip tool](src/detail_strips.py) takes `7` and the directory of matching `inner` and `stays` renders from the unchanged round 6 scene. Other before views come from the round 6 boards. Recheck the rear laps from this directory with the command below. Use an output path in `work/` to preserve the recorded evidence.
+
+```sh
+/opt/homebrew/bin/blender --background leg-3d02.blend --python-exit-code 1 -P src/detail_rear_scan.py -- work/rear-scan.json
+```
+
+The checks cover the neutral pilot and the stated withdrawal sequence. Articulation, two-leg servicing, inherited frame conflicts, independent judgement and hangar approval remain open.
+
+---
+
 ## Stage 2 fix · Independent review 1 · Rounds 5–6
 
 [Editable scene](leg-3d02.blend) · [Thigh GLB](output/leg-3d02-thigh-armour.glb) · [Comparison board](output/detail/round-6/comparison.jpg) · [Exploded plates](output/detail/round-6/exploded.png) · [Hero](output/detail/round-6/hero.png) · [Mounts](output/detail/round-6/mounts.jpg) · [Checksums](output/detail/SHA256SUMS)
 
-Round 6 is the current model. The [independent review](output/detail/review-r1.md) covers round 4. The stage 2 record below this section describes that earlier model. The removal order and inventory assignments are unchanged.
+Round 6 was the input to review 2. The [independent review](output/detail/review-r1.md) covers round 4. The stage 2 record below this section describes that earlier model. The removal order and inventory assignments are unchanged.
 
 ### Changes against the [armour sheet](../../design/legs/images/lg01-armor-v3.jpg)
 
