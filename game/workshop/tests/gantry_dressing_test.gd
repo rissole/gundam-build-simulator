@@ -176,12 +176,12 @@ func _check_selective_motion(world) -> void:
 			if piece.has("body") and world.belongs_to(piece.spec.parent,[id]):expected.append(piece.body.get_rid())
 		if world.rids_for_groups([id]) != expected:mismatches.append(id)
 	expect(mismatches.is_empty(),"indexed collision membership matches authored ancestry for every group: "+str(mismatches))
-	var jaw = "gantry_jaw_11.6_26.55"
+	var jaw = "gantry_jaw_l_fore"
 	var at: Transform3D = world.groups[jaw].transform
 	at.origin.y += .125
 	world.publications.clear()
 	world.apply_frames({jaw:at})
-	expect(world.publications == [[jaw]] and world.rids_for_groups([jaw]).size()==3,"one jaw publishes only its three colliders")
+	expect(world.publications == [[jaw]] and world.rids_for_groups([jaw]).size()==3,"one hook publishes only its three colliders (boss, finger, pin)")
 	for piece in world.group_pieces[jaw]:
 		var actual: Transform3D = PhysicsServer3D.body_get_state(piece.body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM)
 		expect(actual.is_equal_approx(piece.body.global_transform),"jaw physics transform is current before the next physics tick: "+piece.spec.id)

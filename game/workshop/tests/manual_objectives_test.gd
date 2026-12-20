@@ -264,7 +264,7 @@ func run() -> void:
 	expect(pelvis_pickup == "Crane: Ride the hook onto the hip assembly","ridden pelvis pickup objective, got "+pelvis_pickup)
 	expect(pelvis_receiver == "Crane: Hold C over the Final Assembly Bay to land it","ridden pelvis landing objective, got "+pelvis_receiver)
 	expect(pelvis_release == "Crane: Release the magnets","ridden pelvis release objective, got "+pelvis_release)
-	expect(pelvis_jaws == "Gantry: Close the hold-down jaws" and pelvis_jaws == "Gantry: "+supports.command_label("close_jaws"),"pelvis jaw objective, got "+pelvis_jaws)
+	expect(pelvis_jaws == "Gantry: Close the hold-down hooks" and pelvis_jaws == "Gantry: "+supports.command_label("close_jaws"),"pelvis jaw objective, got "+pelvis_jaws)
 	# The left foot is built on the foot rig; its only crane trip is the ankle cradle.
 	expect(page_named(definitions[left_definition].manual,"Deliver the foot").is_empty(),"the left leg no longer cranes in a prepared foot")
 	var cradle := page_named(definitions.foot.manual,"Crane in the ankle cradle")

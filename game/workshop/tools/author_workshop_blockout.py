@@ -654,27 +654,7 @@ def contract():
         # Stepped blockout braces stay wholly behind the portal and out of wells.
         for i in range(4):box(f"gantry_brace_{x}_{i}",[x,.5+i*.65,32.7-i*.32],[.35,.65,.35])
     bounds("gantry_crosshead",8.5,17.5,10.5,11.1,30.8,31.4,"dark")
-    for x in [12.35,13.65]:
-        bounds(f"gantry_arm_{x}",x-.18,x+.18,10.65,10.95,26.5,31.1)
-        bounds(f"gantry_bearing_{x}",x-.18,x+.18,10.95,10.97,26.52,26.78,"yellow")
-    for x in [11.60,14.40]:
-        out=-1 if x<13 else 1
-        for z in [26.55,26.75]:
-            key=f"gantry_jaw_{x}_{z}"
-            group(key,at=[x,11.1,z],joint="clamp")
-            # Posts stay on the jaw axis. A grip centred there is inside the
-            # post, and the two grips then stack on the rear-deck sight line.
-            # The forward grip sticks outboard; the rear grip reaches back
-            # toward the deck. Both stay clear of the bridge, socket and rod.
-            if z<26.6:handle_at,handle_size=[x+out*.26,10.78,z],[.42,.16,.14]
-            else:handle_at,handle_size=[x+out*.18,10.96,z+.28],[.24,.16,.48]
-            box(key+"_handle",handle_at,handle_size,"yellow")
-            box(key+"_drive",[x,10.975,z],[.06,.35,.06])
-            # Link between the outboard operating handle and bearing-side jaw.
-            dx=.75 if x<13 else -.75
-            box(key+"_link",[dx/2,.23,0],[.83,.08,.10],parent=key)
-            box(key+"_rod",[0,-.02,0],[.04,.50,.04],parent=key)
-            box(key+"_contact",[dx,.18,0],[.18,.1,.16],"yellow",key)
+    gantry_grip(data,box,group)
 
     def guard_segments(name, x0, x1, z, y, openings=(), parent=""):
         # Union overlapping 0.9 m station openings (the two innermost stations
@@ -929,6 +909,79 @@ def contract():
     return data
 
 
+# --- Gantry hip grip (design/game/leg-holder-and-gantry-grip.md, Part 2) -----
+# The gantry carries the hip by the PV-100 horns at the socket housings' rear
+# outer corners, through the window the rear skirts leave open. Robot (X right,
+# Y forward, Z up) maps to world (ox+X, oy+Z, oz−Y). Per side: an arm from the
+# crosshead (structure), a bearing head and a nose under the horn (contact,
+# with its locating dowel), a bracket for the forward tension post, two posts,
+# two pin-locked hooks and two handle levers under the arm. One handle stroke
+# pulls the hook's pin, lifts the hook 0.10 m, swings it 90° rearward about its
+# post and drops the pin (module_supports.frames_at). Groups `gantry_jaw_*` keep
+# the jaw ids the gantry controller and saves already use. Only the hook groups
+# carry a `joint` ("clamp"): the access fronts pose every other jointed group.
+GRIP = dict(
+    arm=dict(x=(1.66, 2.10), y=(-1.50, -4.80), z=(9.25, 9.57)),
+    head=dict(x=(1.66, 2.10), y=(-.85, -1.50), z=(9.25, 9.57)),
+    nose=dict(x=(1.66, 1.80), y=(-.47, -.85), z=(9.41, 9.57)),
+    bracket=dict(x=(1.80, 2.10), y=(-.58, -.85), z=(9.41, 9.57)),
+    dowel=dict(x=(1.70, 1.76), y=(-.605, -.665), z=(9.57, 9.60)),
+    # Hook posts (Ø.08, to Z 10.05) and the hold-down faces on the horn tops.
+    hooks=[dict(name="fore", post=(1.94, -.62), handle_y=-1.55), dict(name="aft", post=(2.06, -.80), handle_y=-1.75)],
+    post=.08, post_top=10.05, horn_top=9.83, hook_tip_x=1.70, hook_size=(.10, .12),
+    handle_x=1.90, handle_top=9.25, handle_size=(.10, .25, .10),
+)
+
+
+## The hip rides rearward 1.30 m above its gantry seat, then descends
+## vertically: only the horns come down over the noses (Revision 3, H6).
+HIP_APPROACH = 1.30
+
+
+def hip_delivery_plan(source, receiver):
+    from crane_routes import plan, up
+    carry = r(receiver[1]+HIP_APPROACH-source[1])
+    return plan(source, receiver, lift=[up(carry)], approach=[up(HIP_APPROACH), up(.12), [0, 0, 0]], order="xz")
+
+
+def gantry_grip(data, box, group):
+    ox, oy, oz = data["robot"]["origin"]
+
+    def robot_box(name, b, material="steel", parent="", s=1):
+        x0, x1 = sorted((ox+s*b["x"][0], ox+s*b["x"][1]))
+        z0, z1 = sorted((oz-b["y"][0], oz-b["y"][1]))
+        box(name, [r((x0+x1)/2), r(oy+(b["z"][0]+b["z"][1])/2), r((z0+z1)/2)], [r(x1-x0), r(b["z"][1]-b["z"][0]), r(z1-z0)], material, parent)
+
+    for side, s in (("l", -1), ("r", 1)):
+        robot_box(f"gantry_arm_{side}", GRIP["arm"], s=s)
+        robot_box(f"gantry_bearing_{side}_head", GRIP["head"], s=s)
+        robot_box(f"gantry_bearing_{side}_nose", GRIP["nose"], "yellow", s=s)
+        robot_box(f"gantry_bearing_{side}_bracket", GRIP["bracket"], s=s)
+        robot_box(f"gantry_bearing_{side}_dowel", GRIP["dowel"], "yellow", s=s)
+        inboard = -s
+        half = GRIP["post"]/2
+        for hook in GRIP["hooks"]:
+            px, py = hook["post"]
+            key = f"gantry_jaw_{side}_{hook['name']}"
+            robot_box(key+"_post", dict(x=(px-half, px+half), y=(py+half, py-half), z=(GRIP["nose"]["z"][1], GRIP["post_top"])), s=s)
+            # Hook frame on the post axis at the hold-down face; the finger
+            # points inboard over the horn top to its tip at |X| 1.70.
+            group(key, at=[r(ox+s*px), r(oy+GRIP["horn_top"]), r(oz-py)], joint="clamp", side=s)
+            height, width = GRIP["hook_size"]
+            # The boss wraps the post's inboard side, flush with its outer face.
+            box(key+"_boss", [r(inboard*.01), r(height/2), 0], [.10, height, width], "yellow", key)
+            reach = r(px-GRIP["hook_tip_x"]-.06)
+            box(key+"_finger", [r(inboard*(.06+reach/2)), r(height/2), 0], [reach, height, width], "yellow", key)
+            # The captive pin drops through the finger root into the post.
+            group(key+"_pin", parent=key, at=[r(inboard*.10), 0, 0], hook_part="pin")
+            box(key+"_pin_rod", [0, .06, 0], [.03, .12, .03], "dark", key+"_pin")
+            # The handle lever hangs under the arm and swings outboard with
+            # the stroke; the closed rear 8.4 m leaves are its standing place.
+            group(key+"_lever", at=[r(ox+s*GRIP["handle_x"]), r(oy+GRIP["handle_top"]), r(oz-hook["handle_y"])], hook_part="lever")
+            hx, hy, hz = GRIP["handle_size"]
+            box(key+"_handle", [0, r(-hy/2), 0], [hx, hy, hz], "yellow", key+"_lever")
+
+
 def gantry_bands(data):
     """Crane hold bands for the gantry fronts, placed from the front wings.
 
@@ -1148,10 +1201,13 @@ def delivery_inputs(layout, data):
         magnetic_points={f"pelvis_eye_{i}":[x,.75,z] for i,(x,z) in enumerate([(x,z) for x in [-1.15,1.15] for z in [-.70,.70]],1)},
         spreader_points=[[x,0,z] for x in [-1.35,1.35] for z in [-.90,.90]],
         source_pose=bulky["pelvis"],receiver_pose=data["bulky_fixture"]["receiver_pose"],
-        **plan(position(bulky["pelvis"]),position(data["bulky_fixture"]["receiver_pose"]),lift=[up(9.6)],
-            approach=[up(.2),up(.12),[0,0,0]],order="xz"),
+        **hip_delivery_plan(position(bulky["pelvis"]),position(data["bulky_fixture"]["receiver_pose"])),
         approach=dict(axis=[0,-1,0],distance=.12),rig_clearance=2.05,up_y=14.0,rack_contacts=[],
         console_position=data["crane"]["console"],overhead_y=23.,park_position=list(park))
+    # Receiver lamps on the gantry's bearing heads, beside the hip's rear corners.
+    head=GRIP["head"]
+    layout["crane"]["ride"]["routes"]["pelvis"]["lamp_offsets"]=[
+        [r(s*(head["x"][0]+head["x"][1])/2),r(head["z"][1]-9.2),r(-(head["y"][0]+head["y"][1])/2)] for s in (-1,1)]
     hip_tasks(layout,data,park)
     chest_common=dict(payload="assembly",load_uid="chest",support="crane_rigging",
         endpoint_ids=["magnet_a","magnet_b","magnet_c","magnet_d"],

@@ -449,7 +449,7 @@ X8.5..17.5/Y10.5..11.1/Z30.8..31.4. Feet occupy
 X8.1..9.5 /16.5..17.9,Z30.9..32.5; rear braces stay Z31.4..33.0 near their
 columns, outside the work flanks and beyond the elevator shafts.
 
-**Hip grip, Revision 3 (approved 2026-12-21, not built;
+**Hip grip, Revision 3 (approved 2026-12-21, built coarse the same day;
 [Part 2](leg-holder-and-gantry-grip.md#part-2-the-gantry-grip-at-the-rear-outer-corners-p2)).**
 The gantry carries the hip by the PV-100 horns at the socket housings' rear outer
 corners. Two arms, X10.90..11.34 / 14.66..15.10, Y10.65..10.97, run from
@@ -460,7 +460,7 @@ from the closed rear leaves (work patch table). The arm undersides still leave
 2.25 m over the rear hip deck, and the arms now stay out of the rear upper
 central opening.
 
-The built 2026-10-24 grip: two cantilever arms occupy
+The 2026-10-24 grip it replaced: two cantilever arms occupied
 X12.35/13.65±0.18,Y10.65..10.95,Z26.5..31.1.
 Bearing caps rise to **Y10.97** at Z26.52..26.78, mating the hip bridge
 patches. Their undersides leave **2.25 m** over the rear hip deck. Four jaws
@@ -499,7 +499,7 @@ beyond the leg journey's two-end crane, not claims about current implementation.
 | --- | --- | --- |
 | Prepared foot | From (−7,1.2,8), lift sole datumY5.0; move toZ7, across toX14, lower to(14,1.2,7). Keep structural carrier and ankle/forefoot locks engaged. | Guided dispatch carrier hands to temporary leg receiving bolster at rootZ9.4/Y1.85; receiver retains before carrier releases. Preserve the existing foot identity and supported turn. |
 | Parked arm cassette | Whole retained cassette lifts with lowest pointY4.8; alongX14 between shoulder Z9.9 and−6.3. | Four lifting ends; parking pedestals/clamps take load before release. This passes ≥0.75 m above the horizontal foot envelope. |
-| Hip assembly | Hip datum (3.25,1.2,13)→Y11.9→X13→Z26, then a vertical 1.30 m descent to Y10.6 (Revision 3; was →Y10.8 … →Y10.6). Bottom during carry 11.19, 0.22 over the gantry noses; top about 14.1 including the upper clevises/catches; rig budget≤14.5. | Open front wings11.2/14/16.4; 11.2 m side fingers retracted. The 14.0 level's fixed decks against the higher carry are unchecked. Hip front/rear work decks stay available. Four jaws and waist locks before crane release; restore upper access for rig release. |
+| Hip assembly | Hip datum (3.25,1.2,13)→Y11.9→X13→Z26, then a vertical 1.30 m descent to Y10.6 (Revision 3; was →Y10.8 … →Y10.6). Bottom during carry 11.19, 0.22 over the gantry noses; top about 14.1 including the upper clevises/catches; rig budget≤14.5. | Open front wings11.2/14/16.4; 11.2 m side fingers retracted. The 14.0 level's fixed decks against the higher carry are unchecked (the game's gantry has decks only at 8.4 and 20.6 m; there the carry is swept and sampled by `equipment_clearance_test`). Hip front/rear work decks stay available. Four jaws and waist locks before crane release; restore upper access for rig release. |
 | Chest/cockpit | Seat (3.25,0.85,13)→Y12.88→X13→Z26→Y12.70. Rig budget≤18.23. | Open front 14/16.4; waist11.2 stays closed, guard top 12.3 is0.58 below incoming chest. Four bolts and waist locks before release from upper decks. |
 | Complete arm | Source shoulder(14,1.55,9.9); raise horizontal toY9.6, perform the restrained upend/yaw/splay below, raise toY14.709, advance toZ19.5, align X10.508/15.492, advance toZ26, seat1.13 m up/in. | Open all four front levels before entering. Keep four ends/taglines tensioned. Close clear wings after seating, complete ring/neutral restraint/drives/services, then release proximal/distal rig and fit armor. |
 | Core | From the Heavy Module Bay, at axisY6.0 cross alongZ13 toX23.7; travel rear to frame-originZ32.4; shift outboard toX24; raise axisY18.47 (lowest point18.0); cross toX13; lower axisY13.35; advance originZ28.2 then insert2.2 m toZ26. | All rear floors stay fixed. Raise outside the outer walks, then cross above their highest guards. At captured-guide engagement0.32 m, transfer forward support before removing its magnetic connector; the aft magnetic connector stays attached through retention. |

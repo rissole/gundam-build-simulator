@@ -20,6 +20,7 @@ ROUTINE = (
     'eye_bearing_access_test',
     'gantry_dressing_test',
     'gantry_fronts_test',
+    'gantry_grip_test',
     'gantry_layout_test',
     'geometry_surface_audit_test',
     'interaction_outline_test',

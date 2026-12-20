@@ -197,6 +197,12 @@ def lift(points, dy):
 INSTANCE = {"pelvis": "pelvis", "hip_socket_l": "socket_l", "hip_socket_r": "socket_r", "hip_keel": "keel",
             "hip_yaw": "yaw", "hip_lean": "lean"}
 
+# PV-100 in its own frame (centre robot (0, −.65, 9.70); local z = −Y − .65).
+HORN = dict(x=(1.35, 1.80), y=(-.80, -.47), z=(9.57, 9.83))
+PV100_SHAPES = [box([0, 0, 0], [2.7, .26, .30])] + [
+    box([s * (HORN["x"][0] + HORN["x"][1]) / 2, 0, -(HORN["y"][0] + HORN["y"][1]) / 2 - .65],
+        [HORN["x"][1] - HORN["x"][0], .26, HORN["y"][1] - HORN["y"][0]]) for s in (-1, 1)]
+
 # Local frames of the child assemblies in their parents.
 SOCKET = {"l": [-1.1, 0, 0], "r": [1.1, 0, 0]}
 KEEL = [0, .15, -.10]
@@ -448,10 +454,11 @@ class Hip:
         doc = self.doc
         P = "pelvis"
         doc.kind("pv-100", "PV-100", *KINDS["PV-100"])
-        # TODO(gantry grip): PV-100 is 3.60 m with gantry horns at X ±1.35..±1.80
-        # in design/game/leg-holder-and-gantry-grip.md Revision 3; it stays at
-        # the old 2.7 m until the gantry grip change lands with the leg holder.
-        doc.source("PV-100__001", "PV-100", R(0, -.65, 9.70), [box([0, 0, 0], [2.7, .26, .30])])
+        # 3.60 m: the bar between the socket pockets plus two gantry horns,
+        # X ±1.35..±1.80, Y −.47..−.80 (leg-holder-and-gantry-grip.md, Part 2).
+        # The gantry noses bear on the horn undersides and its hooks close on
+        # their tops; inboard of |X| 1.66 only the heavy module rig's pads.
+        doc.source("PV-100__001", "PV-100", R(0, -.65, 9.70), PV100_SHAPES)
         doc.item("PV-100__001", "pv-100", "PV-100", "support:bulky_fixture")
         self.pelvis_slots["frame"] = dict(accepts="pv-100", requires=[], pose_source="PV-100__001",
                                           label="PV-100 · Rear crossbeam", merge_group="frame")
@@ -846,7 +853,7 @@ class Hip:
     def delivery(self):
         old = deepcopy(self.pelvis_def["manual"][0])
         old["title"] = "Deliver the hip assembly"
-        old["goal"] = "Crane the hip onto the gantry and close its jaws."
+        old["goal"] = "Crane the hip onto the gantry and close its hooks."
         old["objectives"] = [o for o in old["objectives"] if o.get("command") != "insert_pins"]
         old["completed_by"]["all"] = [p for p in old["completed_by"]["all"] if p.get("state") != {"pins": 2}]
         old.pop("note", None)  # taught on the first ride, the left socket
@@ -1075,7 +1082,114 @@ def audit(data):
                 want[name] += qty
     have = Counter(i["part_id"] for i in data["items"])
     assert have == want, {k: (have[k], want[k]) for k in set(have) | set(want) if have[k] != want[k]}
+    horn_audit(data)
     return sum(want.values())
+
+
+# Gantry grip zones in robot coordinates (leg-holder-and-gantry-grip.md, Part 2;
+# hip-build-design.md spatial checks 2 and 11), mirrored for the left side.
+HORN_ZONES = {
+    "housing crown under the cap": dict(x=(1.35, 1.81), y=(-.50, -.45), z=(9.41, 9.83)),
+    "horn and hook zone": dict(x=(1.62, 2.10), y=(-.90, -.47), z=(9.25, 10.05)),
+}
+
+
+def _rotation(degrees):
+    """Godot Basis.from_euler (YXZ) as rows."""
+    x, y, z = (math.radians(v) for v in degrees)
+    rx = [[1, 0, 0], [0, math.cos(x), -math.sin(x)], [0, math.sin(x), math.cos(x)]]
+    ry = [[math.cos(y), 0, math.sin(y)], [0, 1, 0], [-math.sin(y), 0, math.cos(y)]]
+    rz = [[math.cos(z), -math.sin(z), 0], [math.sin(z), math.cos(z), 0], [0, 0, 1]]
+    mul = lambda a, b: [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+    return mul(mul(ry, rx), rz)
+
+
+def _pelvis_shapes(data):
+    """(owner/slot, family, kind, centre, half extents) in pelvis-local metres for
+    every pelvis part, its mounted children and the gantry-side dock parts:
+    spheres stay spheres; other primitives become their rotated bounding boxes."""
+    content = json.loads((ASSETS / "robot-content.json").read_text())
+    definitions = json.loads((ASSETS / "robot-definitions.json").read_text())
+    sources = dict(content["sources"], **data["sources"])
+    mirrors = dict(content.get("mirror_sources", {}), **data["mirror_sources"])
+    slots = dict(definitions["assemblies"]["pelvis"]["slots"], **data["assembly_patches"]["pelvis"]["add_slots"])
+    for sid, patch in data["assembly_patches"]["pelvis"]["slots"].items():
+        slots[sid] = {k: v for k, v in dict(slots[sid], **patch["set"]).items() if k not in patch["remove"]}
+    out = []
+
+    def walk(owner_slots, offset, owner):
+        for sid, slot in owner_slots.items():
+            if "pose_source" in slot:
+                uid = slot["pose_source"]
+                sign = -1 if uid not in sources and mirrors.get(uid) in sources else 1
+                source = sources.get(mirrors.get(uid, uid) if sign < 0 else uid)
+                if source is None:
+                    continue
+                rot = _rotation(source.get("rotation_degrees", [0, 0, 0]))
+                for p in source["primitives"]:
+                    c = p.get("center", [0, 0, 0])
+                    if p["shape"] in ("box",):
+                        e = [v / 2 for v in p["size"]]
+                    elif p["shape"] in ("sphere", "hemisphere_shell"):
+                        e = None
+                    elif p["shape"] == "ring_plate":
+                        e = [p["outer"], max(p.get("thickness", .02), p.get("length", 0)) / 2, p["outer"]]
+                    elif p["shape"] == "tube":
+                        axis = {"x": [1, 0, 0], "y": [0, 1, 0], "z": [0, 0, 1]}.get(p["axis"], p["axis"]) if isinstance(p["axis"], str) else p["axis"]
+                        m = math.sqrt(sum(v * v for v in axis))
+                        axis = [v / m for v in axis]
+                        e = [abs(axis[i]) * p["length"] / 2 + p["outer"] * math.sqrt(max(0, 1 - axis[i] ** 2)) for i in range(3)]
+                    else:
+                        raise AssertionError(f"horn audit: unknown primitive {p['shape']}")
+                    centre = [sum(rot[i][k] * c[k] for k in range(3)) + source["position"][i] for i in range(3)]
+                    centre = [sign * centre[0] + offset[0], centre[1] + offset[1], centre[2] + offset[2]]
+                    if e is None:
+                        out.append((owner + sid, source["family"], "sphere", centre, [p.get("outer", p.get("radius"))] * 3))
+                    else:
+                        half = [sum(abs(rot[i][k]) * e[k] for k in range(3)) for i in range(3)]
+                        out.append((owner + sid, source["family"], "box", centre, half))
+            elif slot.get("assembly") in data["assemblies"] and "snap_position" in slot:
+                child = data["assemblies"][slot["assembly"]]
+                walk(child["slots"], [offset[i] + slot["snap_position"][i] for i in range(3)], owner + sid + "/")
+
+    walk(slots, [0, 0, 0], "pelvis/")
+    return out
+
+
+def _zone_gap(shape, zone, s):
+    """Separation between a pelvis-local shape and a robot-coordinate zone on
+    side s (negative: they overlap)."""
+    lo = [min(s * zone["x"][0], s * zone["x"][1]), zone["z"][0] - 9.2, -zone["y"][1]]
+    hi = [max(s * zone["x"][0], s * zone["x"][1]), zone["z"][1] - 9.2, -zone["y"][0]]
+    _, _, kind, c, h = shape
+    if kind == "sphere":
+        nearest = [min(max(c[i], lo[i]), hi[i]) for i in range(3)]
+        return math.sqrt(sum((c[i] - nearest[i]) ** 2 for i in range(3))) - h[0]
+    return max(max(lo[i] - (c[i] + h[i]), (c[i] - h[i]) - hi[i]) for i in range(3))
+
+
+def horn_audit(data):
+    """PV-100 is 3.60 m with its horns, and only horn material lies in the
+    housing crown under the cap and in the horn-and-hook zone; the horn keeps
+    its 0.02 m to the socket cap and 0.10 m to the R 0.53 bowl sphere."""
+    frame = data["sources"]["PV-100__001"]
+    xs = [s["center"][0] + k * s["size"][0] / 2 for s in frame["primitives"] for k in (-1, 1)]
+    assert abs(min(xs) + 1.80) < 1e-6 and abs(max(xs) - 1.80) < 1e-6, ("PV-100 length", min(xs), max(xs))
+    shapes = _pelvis_shapes(data)
+    assert len(shapes) > 300, len(shapes)
+    for name, zone in HORN_ZONES.items():
+        for s in (-1, 1):
+            intruders = [(sid, round(_zone_gap(shape, zone, s), 3)) for shape in shapes
+                         for sid in [shape[0]] if shape[1] != "PV-100" and _zone_gap(shape, zone, s) < -1e-6]
+            assert not intruders, (name, "side", s, intruders)
+    for s in (-1, 1):
+        caps = [shape for shape in shapes if shape[1].startswith("PV-530") and shape[3][0] * s > 0]
+        bowls = [shape for shape in shapes if shape[1].startswith("PV-110") and shape[2] == "sphere" and shape[3][0] * s > 0]
+        assert caps and bowls, ("cap and bowl on side", s)
+        cap = min(_zone_gap(shape, HORN, s) for shape in caps)
+        bowl = min(_zone_gap(shape, HORN, s) for shape in bowls)
+        assert cap >= .02 - 1e-6, ("horn to socket cap", s, cap)
+        assert bowl >= .10, ("horn to the R 0.53 bowl sphere", s, bowl)
 
 
 CHAPTERS = ASSETS / "manual-chapters.json"

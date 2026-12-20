@@ -3,7 +3,7 @@ extends "res://tests/kit/harness.gd"
 ## The approved-look foot, legs and hip are coarse inflated boxes in each load's
 ## own frame. Every state they pass through is posed with the real equipment
 ## geometry functions (leg rig snapshot, foot rig and carrier poses, heavy module
-## rig and gantry jaw frames, access frames, crane routes) and measured with
+## rig and gantry hook frames, access frames, crane routes) and measured with
 ## physics shape queries. Clearance is how far every face of an envelope box can
 ## grow before it touches a collider (box-inflation distance, conservative at
 ## corners). One fresh workshop boot; no stage replay, motion or rendering.
@@ -268,8 +268,8 @@ func _deferral(row: Dictionary) -> String:
 	if row.equipment=="leg rig" and member=="CradleMast" and row.state.contains("rolled"):return "P3 leg holder base"
 	if row.state.contains("queued") and (row.state.contains("release 1") or row.state.contains("release 2")) and member in ["CradleSpine","CradleCrossbar","CradlePivotBearing","CradleMast"] and box in ["calf","thigh"]:return "P3 leg holder base"
 	if row.state.contains("empty holder returning") and row.state.contains("tilt 45") and member=="CradleCrossbar":return "P3 leg holder base"
-	# P2: the gantry holds the hip from behind, through the rear skirts.
-	if row.equipment=="gantry" and member.begins_with("gantry_") and row.envelope.begins_with("hip:"):return "P2 gantry hold through rear skirts"
+	# P2 (the gantry's hold through the rear skirts) is resolved: the grip
+	# takes the PV-100 horns in the rear outer windows (gantry grip, Part 2).
 	return ""
 
 # --- Leg rig ----------------------------------------------------------------
@@ -406,28 +406,38 @@ func _hip_states() -> void:
 		var frame=template.translated(Vector3.UP*h*float(supports.spec.height_travel))
 		measure("heavy module rig","hip on the rig, "+("lowered" if h==0 else "raised"),[{"name":"hip","frame":frame,"boxes":hip_boxes(false)}],_rig_members(h),rig_rids,true)
 	blockout.apply_frames(supports.frames_at(0.0,0.0,supports.jaws))
-	var gantry: Array[RID]=[];var members: Array=[]
+	var gantry: Array[RID]=[]
 	for id in blockout.pieces:
-		if id.begins_with("gantry_arm_") or id.begins_with("gantry_bearing_") or id.begins_with("gantry_jaw_"):
+		if _gantry_member(id):
 			var piece: Dictionary=blockout.pieces[id]
 			if piece.has("body"):gantry.append(piece.body.get_rid())
+	# The hip rides rearward 1.30 m above its seat with the hooks open, then
+	# descends vertically onto the noses (gantry grip, H6). The slide toward the
+	# gantry and the descent are sampled every 10 %, with the gantry's arms,
+	# noses, heads and open hooks as members: contacts may not pass through
+	# armour, and arms and handles keep the 0.5 m margin.
 	var route: Array=game.leg_layout.crane_contract("pelvis").route
-	for leg in range(route.size()-1):
-		for t in [0.0,.5]:
+	var last=route.size()-1
+	var members: Array=_gantry_members()
+	var none: Array[RID]=[]
+	for leg in range(last):
+		var near=leg>=last-3
+		var steps: Array=[0.0,.5] if not near or leg==last-1 else range(10).map(func(i):return i/10.0)
+		for t in steps:
 			var pose: Transform3D=route[leg].interpolate_with(route[leg+1],t)
-			# The rig holds the hip at the first pose; the gantry receives it
-			# over the last two legs.
-			var rids: Array[RID]=[]
-			if leg==0 and t==0.0:rids=rig_rids
-			elif leg>=route.size()-3:rids=gantry
-			measure("crane","hip crane trip, leg %d at %d%%"%[leg+1,int(t*100)],[{"name":"hip","frame":pose,"boxes":hip_boxes(false)}],[],rids,leg==0 and t==0.0)
-	for jaws in [[1.0,1.0,1.0,1.0],[0.0,0.0,0.0,0.0]]:
-		blockout.apply_frames(supports.frames_at(0.0,0.0,jaws))
+			# The rig holds the hip at the first pose.
+			var rids: Array[RID]=rig_rids if leg==0 and t==0.0 else gantry if near else none
+			measure("crane","hip crane trip, leg %d at %d%%"%[leg+1,int(t*100)],[{"name":"hip","frame":pose,"boxes":hip_boxes(false)}],members if near else [],rids,leg==0 and t==0.0)
+	# Seated, with the hooks open, closed and part-way through their stroke
+	# (pin out, lifted, swinging); the finished armour with them closed.
+	for stroke in [1.0,.75,.5,.25,0.0]:
+		blockout.apply_frames(supports.frames_at(0.0,0.0,[stroke,stroke,stroke,stroke]))
 		members=_gantry_members()
-		for values in [{},{"8.4":1.0,"rear":1.0}]:
+		var late=stroke==0.0
+		for values in ([{},{"8.4":1.0,"rear":1.0}] if stroke in [0.0,1.0] else [{}]):
 			_access(values)
-			var late=jaws[0]==0.0
-			var label="hip on the gantry, jaws "+("closed" if late else "open")+(", finished armour" if late else "")+", lower gantry "+("open" if values.has("8.4") else "closed")
+			var hooks="hooks closed" if stroke==0.0 else "hooks open" if stroke==1.0 else "hooks at %d%%"%int(stroke*100)
+			var label="hip on the gantry, "+hooks+(", finished armour" if late else "")+", lower gantry "+("open" if values.has("8.4") else "closed")
 			measure("gantry",label,[{"name":"hip","frame":Layout().authored_pose(supports.spec.receiver_pose),"boxes":hip_boxes(late)}],members,gantry)
 	blockout.apply_frames(supports.frames_at(0.0,0.0,[1.0,1.0,1.0,1.0]))
 	_access({})
@@ -449,12 +459,15 @@ func _rig_members(_h: float) -> Array:
 	ids=ids.filter(func(id):return not id.begins_with("bulky_foot_"))
 	return _members_for(ids,func(_id):return true)
 
+static func _gantry_member(id: String) -> bool:
+	return id.begins_with("gantry_arm_") or id.begins_with("gantry_bearing_") or id.begins_with("gantry_jaw_")
+
 func _gantry_members() -> Array:
-	var ids: Array=blockout.pieces.keys().filter(func(id):return id.begins_with("gantry_arm_") or id.begins_with("gantry_bearing_") or id.begins_with("gantry_jaw_"))
-	# Arms, bearings and the jaw links and pads reach in to the crossbeam
-	# patches (contacts); the jaw drives, rods and handles are structure and
-	# must clear the hip by the margin.
-	return _members_for(ids,func(id):return id.begins_with("gantry_arm_") or id.begins_with("gantry_bearing_") or id.ends_with("_link") or id.ends_with("_contact"))
+	var ids: Array=blockout.pieces.keys().filter(_gantry_member)
+	# Contacts (gantry grip classes): the bearing noses, heads, post bracket and
+	# dowels, the hook posts, bosses, fingers and pins. Structure, 0.5 m from the
+	# hip: the arms behind Y −1.50 and the handle levers.
+	return _members_for(ids,func(id):return not id.begins_with("gantry_arm_") and not id.ends_with("_handle"))
 
 # --- Empty holder return ------------------------------------------------------
 

@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Gantry hip grip — 2026-12-21](#gantry-hip-grip--2026-12-21): 7 open
 - [Frame-up hip build, rig side — 2026-12-20](#frame-up-hip-build-rig-side--2026-12-20): 12 open
 - [Detailed models in the build — 2026-12-20](#detailed-models-in-the-build--2026-12-20): 3 open
 - [Frame-up foot build design — 2026-12-20](#frame-up-foot-build-design--2026-12-20): 4 open
@@ -46,6 +47,41 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
 
+## Gantry hip grip — 2026-12-21
+
+The gantry now holds the hip by the PV-100 horns at the socket housings' rear
+outer corners, through the window the rear skirts leave open
+([leg holder and gantry grip](leg-holder-and-gantry-grip.md#part-2-the-gantry-grip-at-the-rear-outer-corners-p2);
+look approved 2026-12-21). PV-100 is 3.60 m with its horns. Per side: an arm from
+the crosshead, a bearing head, a nose under the horn with its locating dowel, two
+posts with pin-locked hooks over the horn top, and two handle levers under the arm,
+worked from the closed 8.4 m rear leaves. One handle stroke pulls the pin, lifts the
+hook 0.10 m, swings it 90° rearward and drops the pin. The hip's crane trip rides
+rearward 1.30 m above its seat, then descends vertically onto the noses; its
+receiver lamps moved onto the bearing heads. The old inner arms, bearings and the
+jaws that reached through the rear skirts are gone. Checked: routine suite (new
+`gantry_grip_test`; `equipment_clearance_test` with P2 resolved), the author checks
+(with a housing-crown and horn-zone audit of the hip data) and the diagnostics
+named in [workshop state](workshop-state.md). Not played; coarse boxes; nothing was
+looked at rendered.
+
+- [ ] Delivery: the hip rides in high over the gantry, then held C lowers it 1.30 m onto the noses (it was 0.2 m). Does the longer final descent feel right?
+- [ ] Hooks from the rear leaves: stand on the closed 8.4 m rear leaf under each arm and close its two hooks with the handles. Can you reach and aim at both handles, tell fore from aft, and see the hook you work? The bearing head may hide the hooks from straight below.
+- [ ] The handle levers swing outboard as their hooks open, as feedback at the control. Readable?
+- [ ] Hook stroke: pin out, lift, swing, pin in, about 1.4 s; one hook moves at a time, as before. Too fast or too slow?
+- [ ] Horn ends in the rear corner windows (approved look): in the coarse blockout PV-100 is plain boxes in the default part material. Do they read as part of the hip, not the gantry?
+- [ ] Wording: controls say "Gantry: Close hold-down hook" / "Open hold-down hook" and the manual "Close the hold-down hooks" (were "jaw"/"jaws"; the refusals changed the same way). Approve or reword.
+- [ ] A hook stopped by something in its path offers Resume at its handle and finishes once it is clear.
+
+Deviations from the design, for decision:
+
+- **No HL-* docking pages in game yet.** The frame-up dock (HL-02…HL-21, including HL-19's rear side skirt) isn't authored; the old docking pages remain. HL-01 (the rise needs the hip secured on the gantry) and HL-18 (the release gate) are the existing leg rig gates. The grip leaves the rear windows open, so the skirts can go on uncut later.
+- **Pins have no control or save field of their own.** One handle is one stroke (design), so a hook's stroke value (0 closed → 1 open) holds pin, lift and swing. Saves keep their shape; nothing is added to the leg holder's `SAVE_SHAPE` bump.
+- **No 11.2 m fingers or 14.0 m level in game** (the gantry has decks at 8.4 and 20.6 m), so the design's re-plan check against them doesn't apply. The 11.9 m carry is swept by the crane and sampled every 10 % in `equipment_clearance_test`.
+- Open, the aft hook's boss reaches |X| 2.12, 0.02 past the 2.10 contact-zone rule; the captive pins rise to Z 10.10 mid-stroke (10.05 at rest).
+- The handle levers swing outboard rather than rearward, so they never move toward the hip (a rotated lever also measured under 0.5 m from the hip in the box-inflation test).
+- As before, the crane's own sweep ignores the gantry hardware on the hip trip; the clearance test covers the grip against the hip's coarse envelope.
+
 ## Frame-up hip build, rig side — 2026-12-20
 
 The hip is now built from parts on the heavy module rig before its crane delivery:
@@ -74,7 +110,7 @@ diagnostics. Not played. Rig equipment is coarse boxes, and nothing was looked a
 Deviations from the design, for decision:
 
 - The **front bridge and rear deck were dropped.** The head's front stores (z 9.9–11.5), the head baseplate store (z 15.6) and the backpack resting on the rig take their space. Options: move the head stores, or a bridge that is removed after the hip leaves. The slide/bridge interlock went with the bridge.
-- **PV-100 stays at its old 2.7 m length.** TODO, with the gantry grip change: 3.60 m with horns, per [leg holder and gantry grip](leg-holder-and-gantry-grip.md) Revision 3.
+- ~~PV-100 stays at its old 2.7 m length.~~ Done 2026-12-21: 3.60 m with horns, with the [gantry hip grip](#gantry-hip-grip--2026-12-21).
 - Socket, yoke and cradle crane trips have no undo. The keel root starts on its slide (no HF-20 page). The couplings are hip rig controls.
 - Out of scope here: the gantry docking pages (HL-*), the hip guards and the leg holder.
 - Batch A is held until after the left leg build only by chapter order. Nothing physically stops it from going earlier.

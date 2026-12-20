@@ -21,6 +21,32 @@
       0.26,
       0.3
      ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -1.575,
+      0.0,
+      -0.015
+     ],
+     "size": [
+      0.45,
+      0.26,
+      0.33
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      1.575,
+      0.0,
+      -0.015
+     ],
+     "size": [
+      0.45,
+      0.26,
+      0.33
+     ]
     }
    ],
    "catalogue_image": "res://assets/part-images/pv-100.svg"
@@ -14427,7 +14453,7 @@
      "title": "Deliver the hip assembly",
      "view": "components",
      "slots": [],
-     "goal": "Crane the hip onto the gantry and close its jaws.",
+     "goal": "Crane the hip onto the gantry and close its hooks.",
      "objectives": [
       {
        "op": "operate",
@@ -20154,6 +20180,32 @@
       2.7,
       0.26,
       0.3
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -1.575,
+      0.0,
+      -0.015
+     ],
+     "size": [
+      0.45,
+      0.26,
+      0.33
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      1.575,
+      0.0,
+      -0.015
+     ],
+     "size": [
+      0.45,
+      0.26,
+      0.33
      ]
     }
    ]

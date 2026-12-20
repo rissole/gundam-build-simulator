@@ -66,6 +66,14 @@ heavy-part rack (`crane.order` puts these trips first). Data: `assets/hip-worksh
 written by `tools/author_hip_build.py` (`--check` compares) and applied over the
 robot definitions at load. Places are the constants near its `equipment_spec`.
 
+**Gantry hip grip.** The gantry holds the hip by the PV-100 horns at its rear
+outer corners ([design](../../design/game/leg-holder-and-gantry-grip.md#part-2-the-gantry-grip-at-the-rear-outer-corners-p2)).
+The hip rides in 1.30 m above its seat and held C lowers it onto the bearing noses.
+Each side has two hold-down hooks, worked by the two handle levers under its arm
+from the closed 8.4 m rear leaf: one press runs a hook's whole stroke (pin out,
+lift, swing, pin in). Geometry: `GRIP` in `tools/author_workshop_blockout.py`;
+motion: `module_supports.gd` (`hook_frames`).
+
 **Moving things in the hangar.** The places the crane serves (Heavy Module Bay,
 stores, leg racks, arm parking, the transfer lane) are constants at the top of
 [author_workshop_blockout.py](tools/author_workshop_blockout.py); head and

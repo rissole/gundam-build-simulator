@@ -2,6 +2,8 @@
 
 2026-12-21 · Revision 3.1 · Design only, nothing built or run in Godot · Look changes (horn ends, outer pad windows, galleries) **approved by the user 2026-12-21**
 
+**Built (coarse), 2026-12-21: Part 2, the gantry grip** — PV-100 horns, arms, noses, hooks, handles and the +1.30 m hip approach; deviations in the [playtest checklist](robot-workshop-playtest-checklist.md#gantry-hip-grip--2026-12-21). Part 1 (the leg holder) is a separate implementation.
+
 Two equipment redesigns that the [equipment clearance audit](equipment-clearance-2026-12-20.md)
 (on main since 306821b) deferred:
 

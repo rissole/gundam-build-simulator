@@ -73,7 +73,7 @@ its scope; unmatched staged actions are listed as `AIM UNMATCHED`.
 `python3 game/workshop/tools/run_regressions.py --only equipment_clearance_test`
 
 One fresh boot (~4 s). It poses the real leg rig, foot rig, foot carrier, heavy
-module rig, gantry jaws, access fronts and crane trips in each state the
+module rig, gantry hooks, access fronts and crane trips in each state the
 look-demo foot, legs and hip pass through. It measures coarse inflated envelope
 boxes against the solids with shape queries. Rows below the 0.5 m margin fail,
 apart from the proposals P1–P3 in the
@@ -86,6 +86,15 @@ diff. The moving leg holder is also checked against the floor, table and fixed
 solids, and one swept check runs the empty holder's real `motion_error` from
 the dock back to a re-grip of the queued right leg. Evidence:
 `verification/equipment-clearance.json`. No reach or rendering.
+P2 (the gantry's hold through the rear skirts) is built: the hip grip at the
+PV-100 horns is measured like other equipment, its noses, heads, posts and hooks
+as contacts (armour only) and its arms and handles at the margin, with the hip's
+slide toward the gantry and its 1.30 m descent sampled every 10 % and the hooks
+part-way through their stroke. `gantry_grip_test` (routine, one boot) checks the
+grip's positions against the design, the hook stroke, the approach, the hook
+interlocks, a paused and resumed hook and its saved stroke;
+`author_hip_build.py --check` audits the housing crown and horn zone in the hip
+data.
 
 ## Coplanar surface regression
 
