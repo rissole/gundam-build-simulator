@@ -1,3 +1,13 @@
+## Knee round 6 · Thigh round 11
+
+Left leg-local metres, +X inward, +Y forward, +Z up. Both GLBs use “left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)”. Knee 75 instances / 86,108 triangles. Thigh 99 / 125,830. No datum, inventory, seat or owner changes.
+
+Replaced both guards with 295 mm deep octagonal blades, 60 mm chamfers and dark backing. Raised the shared bearing hex and sharpened the shield fold. Trimmed the five thigh rims to Z 8.506 m with returns. Cut 25 mm grooves, raised the front field, enlarged the ochre corner, shrouded the lower edge and framed the outer pad. Retained the seated screws and integral decorative heads. Restored the uncut inner faces with a local flare around the retained fork pad at X +0.800 m.
+
+Travel passed 0–120° with 6.899 mm guard clearance on both sides at 120°, 26.129 mm minimum reserve and 366 mm at the guards. Thigh fit passed 61 paths, 247 rows per seam with zero daylight, R80 spare 55.56 / 115.53 / 41.66 mm. Eight square-pixel views in output/knee/round-6 and output/detail/round-11.
+
+**Open** — knee_fit.py stops on LG-200 at the +X pad after 74 hardware pairs and 73 contacts. Revision 3 closes that approach. Coordinator should reconcile the bilateral pad check with the holder revision. In a separate in-memory comparison substituting the prior LG-200 and LG-215-L meshes, guards withdrew cleanly and 113 paths ran with only the inherited S14 finding. See work/q2c/knee_fit.log and open_comparison.log. The tracked output/knee/fit.json is from the previous round. Fresh visual review pending.
+
 # LG-01-3D-02 · Left knee and thigh armour
 
 Look demo 0d · Queue 02a · 2026-12-20 · Blender 5.2.3 LTS, background only

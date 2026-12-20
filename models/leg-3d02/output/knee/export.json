@@ -1,9 +1,9 @@
 {
   "nodes": 75,
   "unique_meshes": 19,
-  "triangles": 87178,
+  "triangles": 86108,
   "merge_groups": {
-    "knee_guards": 24430,
+    "knee_guards": 23360,
     "thigh_frame": 31092,
     "shin_frame": 15556,
     "calf_armour_shell": 16100
