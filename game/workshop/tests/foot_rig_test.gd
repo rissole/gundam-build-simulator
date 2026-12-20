@@ -32,7 +32,7 @@ func run() -> void:
 	expect(stages.stage_errors("actuator").is_empty(),"the frame stage completes through the real rig "+str(stages.stage_errors("actuator")))
 	expect(game.model.milestone("foot","cradle_secured") and game.model.assemblies.foot.slots["FA-103__001"]=="FA-103__001","the cradle rode the crane and is bolted down")
 	var crane=game.equipment.get_equipment("service_crane")
-	expect(crane.station=="park" and crane.attached_count()==0 and crane.next_route()=="pelvis","the crane parked after the cradle trip; the hip is its next load")
+	expect(crane.station=="park" and crane.attached_count()==0 and crane.next_route()=="socket_l","the crane parked after the cradle trip; the hip rig's left socket is its next load")
 	# Interlocks name one reason on the control.
 	expect(jig.action_error("prop-")=="The prop is retracted.","the prop refuses below its lowest stop")
 	expect(carrier.action_error("advance")=="Raise the sole support first.","the carrier refuses to travel while parked")
@@ -73,7 +73,7 @@ func run() -> void:
 	expect(jig.action_error("clamps")=="The foot is on the sole support.","the empty jig stays open")
 	expect(game.model.milestone("foot","complete") and game.model.integrity_errors().is_empty(),"the finished foot is complete with valid ownership")
 	expect(game.runtime.node("foot").global_transform.is_equal_approx(carrier.pose_at(0)),"the sole support holds the foot exactly where the jig left it")
-	expect(stages.stage_errors("pelvis").is_empty(),"the hip delivery stage starts "+str(stages.stage_errors("pelvis")))
+	expect(stages.stage_errors("hip_frame").is_empty(),"the hip frame stage starts "+str(stages.stage_errors("hip_frame")))
 	# The foot rides the sole support onto the current leg rig, then the empty
 	# carrier comes back through its pit, as left-leg docking drives it.
 	var mounted: String=stages._commands(carrier,["advance","advance","advance"])

@@ -24,6 +24,8 @@ ROUTINE = (
     'geometry_surface_audit_test',
     'interaction_outline_test',
     'held_control_test',
+    'hip_build_content_test',
+    'hip_build_drive_test',
     'hip_order_freedom_test',
     'hold_report_test',
     'leg_content_test',
@@ -75,6 +77,7 @@ ROUTINE = (
 )
 
 DIAGNOSTIC = (
+    'hip_reach_audit_test',  # Expensive: reach and sight for every hip connection and rig control.
     'foot_render_test',  # Cheap isolated fixture; explicitly opt-in, never routine.
     'aim_point_audit_test',  # Expensive: whole stage sequence; run after major changes.
     'crane_ride_journey_test',  # Expensive: the whole build with every crane trip ridden.

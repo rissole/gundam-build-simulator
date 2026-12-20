@@ -13,8 +13,8 @@ func run() -> void:
 	var game = await boot_workshop("",8,{"save_path":PATH})
 	expect(game.save.enabled() and not FileAccess.file_exists(PATH) and not game.save.unsaved(),"an opted-in fresh workshop writes nothing and has no unsaved changes")
 	var fresh_crane = game.equipment.get_equipment("service_crane")
-	# Nothing can go yet (hip pins out, foot frame unbuilt): the first waiting load, the hip.
-	expect(fresh_crane.task == fresh_crane.next_route() and fresh_crane.next_route() == "pelvis","a fresh start hangs the rig of the first waiting load: "+str(fresh_crane.task))
+	# Nothing can go yet (sockets unprepared, foot frame unbuilt): the first waiting load, the left hip socket.
+	expect(fresh_crane.task == fresh_crane.next_route() and fresh_crane.next_route() == "socket_l","a fresh start hangs the rig of the first waiting load: "+str(fresh_crane.task))
 	expect(game.automation.suspend_at_station("roll_drive","prep4").is_empty() and game.automation.fill("roll_drive",2) == 2,"the roll actuator sits at a station with two fitted parts")
 	await frames(2,false)
 	expect(not FileAccess.file_exists(PATH) and game.save.unsaved(),"setting a component does not save; it is an unsaved change")
@@ -95,16 +95,17 @@ func run() -> void:
 		Save.notice = ""
 		expect(not loaded.save.load_saved() and not FileAccess.file_exists(PATH) and Save.notice.begins_with("Your saved workshop") and JSON.stringify(loaded.save.normalised_model()) == before,"discarded without changes: "+case[0])
 	# A save mid-delivery keeps the crane stopped where it was, its load hanging.
+	# The first trip that can go: the left hip socket, prepared and turned upright on its stand.
 	var runner = Stages.new(loaded)
-	var bulky = loaded.equipment.get_equipment("module_supports")
-	expect(["lock:yaw","lock:lean"].all(func(action):return runner.command(bulky,action).is_empty()) and runner.command(crane,"pickup").is_empty() and runner.command(crane,"down").is_empty(),"the crane is down over the pelvis")
+	runner._fill("socket_l")
+	expect(runner.command(loaded.equipment.get_equipment("hip_rig"),"turn:socket_stand_l").is_empty() and crane.next_route() == "socket_l" and runner.command(crane,"pickup").is_empty() and runner.command(crane,"down").is_empty(),"the crane is down over the left socket: "+crane.next_route())
 	runner.supply_rig(crane,true)
-	expect(crane.request("up").is_empty(),"the crane starts lifting the pelvis")
+	expect(crane.request("up").is_empty(),"the crane starts lifting the socket")
 	for tick in range(200):
 		if not crane.moving or crane.progress >= .5:break
 		loaded.equipment.get_equipment("workshop_access").physics(.1)
 		crane.physics(.1)
-	expect(crane.moving and loaded.model.assemblies.pelvis.location == "support:crane_rigging","the pelvis hangs on the moving crane")
+	expect(crane.moving and loaded.model.assemblies.socket_l.location == "support:crane_rigging","the socket hangs on the moving crane")
 	expect(loaded.save.save_now().is_empty(),"Save writes mid-delivery")
 	var lifted: Dictionary = Roundtrip.state(loaded)
 	var progress: float = crane.progress

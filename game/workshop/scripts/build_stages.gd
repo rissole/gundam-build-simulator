@@ -16,6 +16,10 @@ static var ORIENTATION_STAGES: Array = DATA.stages.filter(func(s):return s.group
 static var FOOT_STAGES: Array = DATA.stages.filter(func(s):return s.group=="foot").map(func(s):return str(s.id))
 static var STAGES: Array = ALL.filter(func(id):return id not in FOOT_STAGES and id not in ORIENTATION_STAGES)
 static var TITLES: Dictionary = _titles()
+## The hip's child assemblies built on the heavy module rig (hip-build-design.md).
+const HIP_BUILDS = ["socket_l","socket_r","keel","yaw","lean"]
+## Cartridge batches: built on the jig before each leg docks.
+const CYLINDERS = {"left":["cyl_1","cyl_2","cyl_3"],"right":["cyl_4","cyl_5","cyl_6"]}
 var game: Node
 ## Optional diagnostic observer, told before each staged control and given each
 ## fill, so an audit sees every control and connection in its working state.
@@ -75,8 +79,14 @@ func stage_errors(stage: String) -> Array[String]:
 		errors.append_array(game.equipment.state_gate_errors())
 		return errors
 	match stage:
-		"pelvis":
+		"hip_frame":
 			_location(errors,"pelvis","support:bulky_fixture")
+			for pair in [["socket_l","socket_stand_l"],["socket_r","socket_stand_r"],["keel","keel_slide"],["yaw","heavy_rack_yoke"],["lean","heavy_rack_cradle"]]:_location(errors,pair[0],"support:"+pair[1])
+			var hip=_equipment("hip_rig")
+			_need(errors,hip!=null and hip.stands.values().all(func(v):return v==0.0) and hip.slide==0.0 and not hip.moving and not hip.jig_neutral and hip.coupled.values().all(func(v):return not v),"Fresh hip rig: stands bowl-up, slide in, nothing coupled.")
+			for build in HIP_BUILDS:
+				var root: String=game.runtime.definition(build).get("root_slot","")
+				_need(errors,game.model.assemblies[build].slots.keys().all(func(sid):return sid==root or game.model.assemblies[build].slots[sid].is_empty()),"Fresh "+build+" must have no construction supplied.")
 			for pair in [["right_foot","right_foot_store"],["chest","chest_store"],["core","core_store"],["backpack","backpack_store"],["arm_cassette","cassette_park"],["left_arm","arm_cassette"],["right_arm","right_arm_store"],["left_leg","leg_holder"],["right_leg","leg_queue_right"]]:_location(errors,pair[0],"support:"+pair[1])
 			for owner in ["left_leg","right_leg","pelvis"]:
 				var root: String=game.runtime.definition(owner).get("root_slot","")
@@ -88,14 +98,39 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,_equipment("arm_cassette").support_secured("left_arm"),"Retain the left arm on its parked arm rig.")
 			for owner in ["foot","right_foot"]:_need(errors,model.milestone(owner,"complete"),"Keep the "+owner+" complete on its support.")
 			_need(errors,model.items.keys().all(func(uid):return not model.items[uid].owner.is_empty() or model.items[uid].location==game.part_defs[uid].get("location","bin")),"Fresh workshop stock must remain at its authored source.")
+		"hip_waist":
+			_location(errors,"pelvis","support:bulky_fixture")
+			_need(errors,model.milestone("pelvis","frame_ready") and model.assemblies.keel.parent=="pelvis","Build the hip frame, sockets and keel.")
+			var hip=_equipment("hip_rig")
+			_need(errors,hip.slide==0.0 and hip.coupled.services and not hip.moving,"Couple the services and run the keel slide in.")
+		"hip_armour":
+			_need(errors,model.milestone("pelvis","waist_ready") and model.milestone("yaw","rig_ready") and model.assemblies.lean.parent=="yaw","Stack the waist on the hip.")
+			_need(errors,_equipment("hip_rig").coupled.cassette_upper and fixture.locks.yaw and fixture.locks.lean,"Lock the waist and couple the cassette tails.")
+		"pelvis":
+			_location(errors,"pelvis","support:bulky_fixture")
+			_need(errors,fixture.rig_built() and fixture.waist_ready() and not fixture.gantry_work_fitted(),"Finish the hip on the rig with both waist locks in.")
+			for pair in [["right_foot","right_foot_store"],["chest","chest_store"],["core","core_store"],["backpack","backpack_store"],["arm_cassette","cassette_park"],["left_arm","arm_cassette"],["right_arm","right_arm_store"],["left_leg","leg_holder"],["right_leg","leg_queue_right"]]:_location(errors,pair[0],"support:"+pair[1])
+			for owner in ["left_leg","right_leg"]:
+				var root: String=game.runtime.definition(owner).get("root_slot","")
+				_need(errors,model.assemblies[owner].slots.keys().all(func(sid):return sid==root or model.assemblies[owner].slots[sid].is_empty()),"Fresh "+owner+" must have no construction supplied.")
+			_need(errors,rail.active_assembly=="left_leg" and rail.lane=="left" and rail.can_construct() and rail.release==0 and rail.foot_support==0,"Fresh leg rig must support the left build at home.")
+			_foot_handed_over(errors)
+			_need(errors,fixture.template=="pelvis" and fixture.height==0 and not fixture.moving and fixture.source_release==0 and fixture.jaws.all(func(v):return v==1),"The heavy module rig must be lowered with open jaws.")
+			_need(errors,crane.endpoints.values().all(func(end):return end.state=="stowed"),"Stow every magnetic connector.")
+			_need(errors,_equipment("arm_cassette").support_secured("left_arm"),"Retain the left arm on its parked arm rig.")
+			for owner in ["foot","right_foot"]:_need(errors,model.milestone(owner,"complete"),"Keep the "+owner+" complete on its support.")
 		"left_leg_build":
 			_location(errors,"pelvis","support:pelvis_gantry")
 			_need(errors,fixture.support_secured(),"Secure the gantry and both waist pins.")
 			_foot_handed_over(errors)
 			_need(errors,rail.active_assembly=="left_leg" and rail.can_construct(),"Select the left leg at the construction station.")
-		"left_leg_dock","right_leg_dock":
-			var owner="left_leg" if stage=="left_leg_dock" else "right_leg"
-			var foot="foot" if stage=="left_leg_dock" else "right_foot"
+		"hip_cylinders_a","hip_cylinders_b","left_leg_dock","right_leg_dock":
+			var owner="left_leg" if stage in ["hip_cylinders_a","left_leg_dock"] else "right_leg"
+			var batch: Array=CYLINDERS["left" if owner=="left_leg" else "right"]
+			for build in batch:
+				if stage.begins_with("hip_cylinders"):_need(errors,model.assemblies[build].location=="loose" and model.assemblies[build].history.is_empty(),build+" must be a bare barrel on its rack.")
+				else:_need(errors,model.assemblies[build].location.begins_with("station:jig_") and model.milestone(build,"ready"),"Build "+build+" on the cylinder jig.")
+			var foot="foot" if owner=="left_leg" else "right_foot"
 			_need(errors,model.milestone(owner,"structural_ready"),"Complete "+owner+" structural construction.")
 			_need(errors,_equipment("joint_restraints").required_error(owner).is_empty(),"Engage every transport brace on "+owner+".")
 			_need(errors,model.assemblies[foot].parent==owner,"Mount the prepared foot on "+owner+".")
@@ -162,6 +197,11 @@ func complete(stage: String) -> String:
 		"actuator":return _foot_core()
 		"foot_drives":return _foot_drives()
 		"foot_sole":return _foot_sole()
+		"hip_frame":return _hip_frame()
+		"hip_waist":return _hip_waist()
+		"hip_armour":return _hip_armour()
+		"hip_cylinders_a":return _hip_cylinders("left")
+		"hip_cylinders_b":return _hip_cylinders("right")
 		"pelvis":return _pelvis()
 		"left_leg_build":return _leg_build("left")
 		"right_leg_build":return _leg_build("right")
@@ -324,9 +364,131 @@ func _orientation() -> String:
 	game.player_controller.spawn(game.SPAWN)
 	return ""
 
+## Slots of the owner, in authored order, whose ids start with one of prefixes.
+func _slots(owner: String, prefixes: Array) -> Array:
+	return game.runtime.definition(owner).slots.keys().filter(func(sid):return prefixes.any(func(p):return sid==p or sid.begins_with(p+"/")))
+
+func _rig(action: String) -> String:return command(_equipment("hip_rig"),action)
+
+## Runners resume part-done work: a toggle runs only when its state is not reached.
+func _rig_once(action: String) -> String:
+	var hip=_equipment("hip_rig");var arg: String=action.get_slice(":",1)
+	match action.get_slice(":",0):
+		"turn":if hip.stands[arg]==1.0:return ""
+		"couple":if hip.coupled[arg]:return ""
+	return _rig(action)
+func _lock_once(key: String) -> String:
+	var fixture=_equipment("module_supports")
+	return "" if fixture.locks[key] else command(fixture,"lock:"+key)
+
+## A rig crane trip, its retention, then the empty crane parked. A trip already
+## delivered is not repeated.
+## Rig trips stay inside the heavy module bay: no gantry fronts, and the empty
+## crane rises and goes straight on to the next pickup (_hip_park ends a stage).
+func _hip_trip(task: String, owner: String, retention: Array) -> String:
+	var crane=_equipment("service_crane")
+	var spec: Dictionary=crane.tasks[task]
+	if not str(game.model.assemblies[spec.owner].slots[spec.slot]).is_empty():
+		_fill(owner,retention);return ""
+	if crane.next_route()!=task:return "service_crane: next pickup is "+crane.next_route()+", not "+task+"."
+	var error=_commands(crane,(["pickup"] if crane.task!=task or crane.station!="source" else [])+["down"])
+	if not error.is_empty():return error
+	supply_rig(crane,true)
+	error=_commands(crane,["up","go:receiver","down"])
+	if not error.is_empty():return error
+	_fill(owner,retention)
+	supply_rig(crane,false)
+	return _commands(crane,["up"])
+func _hip_park() -> String:
+	var crane=_equipment("service_crane")
+	if crane.station=="park" and crane.raised:return ""
+	return _commands(crane,(["up"] if not crane.raised else [])+["go:park"])
+
+## Sockets on their stands, the crossbeam frame and the keel (hip_frame).
+func _hip_frame() -> String:
+	for side in ["l","r"]:
+		_fill("socket_"+side)
+		if not game.model.milestone("socket_"+side,"prepared"):return "socket_"+side+": the supplied socket is not prepared."
+		var error=_rig_once("turn:socket_stand_"+side)
+		if not error.is_empty():return error
+	_fill("pelvis",_slots("pelvis",["pedestal","brace_l","brace_r"]))
+	for side in ["l","r"]:
+		var error=_hip_trip("socket_"+side,"pelvis",_slots("pelvis",["housing_"+side]))
+		if not error.is_empty():return error
+	_fill("pelvis",_slots("pelvis",["outrigger_l1","outrigger_l2","outrigger_r1","outrigger_r2"]))
+	var error=""
+	if game.model.assemblies.keel.parent!="pelvis":
+		error=_rig("slide:out")
+		if error.is_empty():
+			_fill("keel")
+			error=_rig("slide:in")
+	if not error.is_empty():return error
+	if game.model.assemblies.keel.parent!="pelvis":return "keel: running the slide in did not install the keel."
+	_fill("pelvis",_slots("pelvis",["keel","service_l","service_r"]))
+	error=_rig_once("couple:services")
+	if error.is_empty():error=_hip_park()
+	return error
+
+## Bearing, yaw lock, cassette, yoke and cradle stacked on the hip (hip_waist).
+func _hip_waist() -> String:
+	_fill("pelvis",_slots("pelvis",["baseplate"]))
+	var error=_hip_trip("hip_bearing","pelvis",_slots("pelvis",["base_ring"]))
+	if not error.is_empty():return error
+	_fill("pelvis",_slots("pelvis",["pinion","yaw_stop_1","yaw_stop_2","yaw_lock","cassette"]))
+	error=_lock_once("yaw")
+	if error.is_empty():error=_rig_once("couple:cassette_lower")
+	if error.is_empty():error=_hip_trip("hip_yaw","yaw",_slots("yaw",["ring","trunnion_1","trunnion_2","lean_stop_1","lean_stop_2","lean_pin"]))
+	if error.is_empty():error=_hip_trip("hip_lean","yaw",[])
+	if error.is_empty():error=_lock_once("lean")
+	if not error.is_empty():return error
+	_fill("yaw")
+	_fill("lean",game.runtime.definition("lean").slots.keys().filter(func(sid):return not sid.begins_with("band")))
+	error=_rig_once("couple:cassette_upper")
+	if error.is_empty():error=_hip_park()
+	return error
+
+## The caps, plates and both waist bands; their captive screws are supplied.
+func _hip_armour() -> String:
+	_fill("pelvis",game.runtime.definition("pelvis").milestones.armour_ready)
+	_fill("lean")
+	var fixture=_equipment("module_supports")
+	return "" if fixture.rig_built() else "hip_armour: the supplied hip is not built."
+
+## One batch of three cartridges built on the cylinder jig, clamps opened.
+func _hip_cylinders(side: String) -> String:
+	for index in range(3):
+		var build: String=CYLINDERS[side][index]
+		if game.model.assemblies[build].location!="station:jig_"+str(index+1):
+			var error: String=game.automation.suspend_at_station(build,"jig_"+str(index+1))
+			if not error.is_empty():return build+": "+error
+		_fill(build)
+	var hip=_equipment("hip_rig")
+	if not hip.jig_neutral:
+		var error=_rig("jig:neutral")
+		if not error.is_empty():return error
+	for build in CYLINDERS[side]:
+		_fill(build)
+		if not game.model.milestone(build,"ready"):return build+": the supplied cartridge is not ready."
+	return _rig("jig:release") if hip.jig_clamped else ""
+
+## Each ready cartridge carried from the jig into its hip slot (the dock runner
+## mounts prepared cartridges; supplied progress never mounts assemblies).
+func _mount_cylinders(side: String) -> String:
+	var prefix: String="" if side=="left" else "right/"
+	for index in range(3):
+		var build: String=CYLINDERS[side][index]
+		var error: String=game.model.move_assembly(build,"held")
+		if not error.is_empty():return build+": "+error
+		var result: Dictionary=game.model.install("pelvis",prefix+"cylinder_"+str(index+1),build)
+		if not result.ok:return build+": "+str(result.get("error",""))
+		game.mount_build(build)
+	return ""
+
 func _pelvis() -> String:
 	var fixture=_equipment("module_supports")
-	var error=_commands(fixture,["lock:yaw","lock:lean"])
+	var error=""
+	for key in ["yaw","lean"]:
+		if error.is_empty() and not fixture.locks[key]:error=command(fixture,"lock:"+key)
 	if not error.is_empty():return error
 	error=_transfer("pelvis")
 	if not error.is_empty():return error
@@ -370,6 +532,9 @@ func _leg_dock(side: String) -> String:
 	if error.is_empty():error=gantry_front("lower",false)
 	if not error.is_empty():return error
 	if not rail.supports_seated(side+"_leg") or game.model.assemblies[side+"_leg"].parent!="pelvis":return side+" leg docking: Holder did not seat the leg at its hip."
+	_fill("pelvis")
+	error=_mount_cylinders(side)
+	if not error.is_empty():return error
 	_fill("pelvis")
 	var locks=_equipment("captive_controls")
 	for id in locks.specs:

@@ -4,6 +4,9 @@ const ORIENTATION = "res://assets/orientation-content.json"
 ## The frame-up left foot (author_foot_build.py): definitions and its stock, builds and rig data.
 const FOOT_DEFINITIONS = "res://assets/foot-build-definitions.json"
 const FOOT_CONTENT = "res://assets/foot-build-content.json"
+## The frame-up hip build (rig side): an overlay on the robot content, generated
+## by tools/author_hip_build.py from design/torso/hip-build-steps.csv.
+const HIP = "res://assets/hip-workshop.json"
 
 static func scenario() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://assets/heel-pads.json"))
@@ -21,6 +24,13 @@ static func apply_definitions(data: Dictionary, overlay: Dictionary) -> void:
 		for sid in patch.get("slots",{}):
 			assert(definition.slots.has(sid),"Patch names unknown slot: "+id+"/"+sid)
 			_apply_fields(definition.slots[sid],patch.slots[sid])
+		# Overlays that build a prepared module from parts add slots and pages.
+		for sid in patch.get("add_slots",{}):
+			assert(not definition.slots.has(sid),"Patch adds an existing slot: "+id+"/"+sid)
+			definition.slots[sid] = patch.add_slots[sid].duplicate(true)
+		for index in patch.get("manual_replace",{}):
+			definition.manual[int(index)] = patch.manual_replace[index].duplicate(true)
+		definition.manual.append_array(patch.get("manual_append",[]).duplicate(true))
 	# Pages a later overlay retires, by title (the left leg's foot delivery).
 	for id in overlay.get("manual_removals",{}):
 		var titles: Array = overlay.manual_removals[id]
@@ -79,6 +89,7 @@ static func load_workshop() -> Dictionary:
 	leg_content.sources.merge(room.frames,true)
 	leg_content.parts.append_array(room.items)
 	leg_content.parents.append_array(room.parents)
+	_apply_hip(data,leg_content)
 	config.parts.append_array(leg_content.parts)
 	config.builds.append_array(leg_content.get("builds",[]))
 	config.builds.append_array(room.builds)
@@ -105,3 +116,28 @@ static func load_workshop() -> Dictionary:
 		if homes.has(parent.id):parent.home = homes[parent.id]
 
 	return {"data":data,"scenario":config,"content":leg_content}
+
+## The hip is built from parts on the heavy module rig (hip-build-design.md):
+## its child assemblies are parents on rig supports, the cartridges are builds.
+static func _apply_hip(data: Dictionary, content: Dictionary) -> void:
+	var hip: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(HIP))
+	for kind in hip.retire_kinds:data.parts.erase(kind)
+	apply_definitions(data,hip)
+	content.sources.merge(hip.sources,true)
+	content.mirror_sources.merge(hip.mirror_sources,true)
+	content.parts = content.parts.filter(func(part):return part.instance_id not in hip.retire_items)
+	content.parts.append_array(hip.items)
+	for parent in content.parents:
+		if parent.id == "pelvis":parent.merge(hip.pelvis_parent,true)
+	content.parents.append_array(hip.parents)
+	for support in content.supports.values():
+		if support.has("parts"):support.parts = support.parts.filter(func(kind):return kind not in hip.retire_kinds)
+	content.supports.merge(hip.supports,true)
+	for field in ["assemblies","assembly_ids","parts","item_ids"]:
+		var rigging: Dictionary = content.supports.crane_rigging
+		rigging[field] = rigging.get(field,[])+hip.crane_rigging[field]
+	content.builds = content.get("builds",[])+hip.builds
+	content.hip_kit_columns = hip.kit_columns
+	content.hip_kit_rotations = hip.kit_rotations
+	content.equipment.hip_rig = hip.equipment
+	content.equipment.parts.merge(hip.crane_parts,true)

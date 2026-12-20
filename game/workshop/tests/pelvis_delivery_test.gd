@@ -1,12 +1,14 @@
 extends "res://tests/kit/stage_section.gd"
-## The prepared major-section handoff uses machinery/model staging only.
+## The built hip's handoff from the heavy module rig to the gantry uses
+## machinery/model staging only.
 func run() -> void:
 	if not await start("pelvis"):finish();return
 	expect(rail.can_construct() and is_equal_approx(game.assembly_node("left_leg").global_position.x,rail.spec.station_x),"empty cradle starts at shared layout station")
 	expect(not rail.action_error("travel+").is_empty(),"incomplete structural leg cannot depart")
 	var fixture=game.equipment.get_equipment("module_supports")
 	expect(not fixture.request("template:chest").is_empty(),"occupied pelvis fixture refuses contact exchange")
-	expect(not fixture.source_error().is_empty(),"unset waist pins reject source lifting")
+	# The frame-up hip is built on this rig with its waist locks in (hip_waist).
+	expect(fixture.locks.yaw and fixture.locks.lean and fixture.rig_built() and fixture.source_error().is_empty(),"the built hip waits on the rig with both waist locks in, ready to lift: "+fixture.source_error())
 	fixture.request("advance");fixture.physics(1);fixture.request("stop")
 	expect(game.runtime.node("pelvis").global_position.y>1.25,"fixture height adjustment carries the existing pelvis")
 	if not command(fixture,"return"):finish();return
@@ -24,9 +26,7 @@ func finish() -> void:
 func deliver_pelvis() -> bool:
 	var fixture=game.equipment.get_equipment("module_supports")
 	var crane=game.equipment.get_equipment("service_crane")
-	expect(game.model.assemblies.pelvis.location=="support:bulky_fixture","pelvis starts as one prepared assembly on the bulky fixture")
-	for key in ["yaw","lean"]:
-		if not command(fixture,"lock:"+key):return false
+	expect(game.model.assemblies.pelvis.location=="support:bulky_fixture","the built hip starts on the bulky fixture")
 	if not command(crane,"task:pelvis") or not command(crane,"go:source") or not command(crane,"down"):return false
 	supply_rig(crane,true)
 	if not gantry_front("upper",true):return false

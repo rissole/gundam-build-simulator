@@ -1128,7 +1128,7 @@ func place_of(role: String, key: String = "") -> String:
 	if role == "park":return "park"
 	var spec: Dictionary = config.spec if key.is_empty() else tasks[key]
 	var receiver: String = spec.get("receiver_support","")
-	if receiver.is_empty():receiver = spec.get("guided_receiver",spec.owner)
+	if receiver.is_empty():receiver = spec.get("receiver_place",spec.get("guided_receiver",spec.owner))
 	return Layout.crane_place(spec.source_support if role == "source" else receiver)
 
 func _empty() -> bool:

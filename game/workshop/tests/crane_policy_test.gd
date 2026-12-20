@@ -128,6 +128,9 @@ func run() -> void:
 	crane.tasks=preload("res://scripts/hangar_layout.gd").layout().crane.tasks
 	expect(crane.tasks.values().all(func(spec):return not spec.has("access_mode") and not spec.has("restore_access")),"no crane task operates or restores gantry access")
 	expect(crane.tasks.keys().filter(func(key):return crane.tasks[key].get("needs_front",[])==["lower"])==["left_arm","right_arm"],"only shoulder deliveries require the lower front")
+	# The frame-up hip's rig trips come first in the order; here their loads
+	# have already left their sources (hip_build_drive_test runs them).
+	for trip in ["socket_l","socket_r","hip_bearing","hip_yaw","hip_lean"]:place_load(game.model,crane.tasks[trip].load_uid,"held")
 	crane.task="pelvis";crane.uid="pelvis";crane.assembly_payload=true
 	crane.config={"spec":crane.tasks.pelvis}
 	crane.END_IDS=["a","b"]

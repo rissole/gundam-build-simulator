@@ -78,7 +78,7 @@ FACES = {
             ("d",["FA-515","FA-520","FA-522"],None),("d",["FA-523","FA-524-A","FA-524-B"],None)],
  },
  "hip_legs": {
-   "west": [("L",["PV-200","PV-120"],"Hip"),("L",["PV-130",None],None),("s",["PV-P60220"],None)],
+   "west": [("L",["PV-120",None],"Hip"),("L",["PV-130",None],None),("s",["PV-P60220"],None)],
    "back": [("d",["PV-H12060","PV-H24140"],"Hip"),("d",["LG-H24100","H-36090","W-36"],"Legs"),("s",["LG-130","LG-135","LG-150"],None)],
    "east": [("L",["LG-140",None],"Legs")],
  },
@@ -385,7 +385,7 @@ def contract():
                            # armour |X|1.81, Y±1.00 over the existing lugs and yoke.
                            pelvis_envelope=[[-1.81,-.71,-1.0],[1.81,2.22,1.0]],
                            # Panel clears that envelope by the 0.5 m coarse margin.
-                           panel=[r(bx-2.4),0,r(bz-1)],source_support="bulky_fixture",source_pose=pose([bx,1.2,bz]),
+                           panel=[r(bx-3.45),0,r(bz-1)],source_support="bulky_fixture",source_pose=pose([bx,1.2,bz]),
                            receiver_support="pelvis_gantry",
                            locks={"yaw":[0,1.37,-.70],"lean":[.92,1.70,0]}),
         parts_hall=parts_hall(),
@@ -543,7 +543,14 @@ def contract():
         box(f"bulky_screw_{x}",[x,.38,.65],[.18,.32,.18],parent="bulky_fixture")
         box(f"bulky_inner_{x}",[x,.49,.65],[.12,.18,.12],parent="bulky_frame")
         box(f"bulky_insert_{x}",[x,1.52,.65],[.24,.10,.26],"yellow","bulky_insert_pelvis")
-        box(f"bulky_pelvis_riser_{x}",[x,1.05,.65],[.18,.94,.18],parent="bulky_insert_pelvis")
+        # Frame-up hip (2026-12-20): the riser stands behind the crossbeam and
+        # outboard of the rear centre skirt (X±.60) and links forward under the
+        # crossbeam, clear of the socket clevises (X±.60..82, Z.57..79, down
+        # to Y.60) and under the jaw backs.
+        rx=.75 if x>0 else -.75
+        box(f"bulky_pelvis_riser_{x}",[rx,.78,1.14],[.18,1.08,.18],parent="bulky_insert_pelvis")
+        box(f"bulky_pelvis_link_{x}",[rx,1.36,.895],[.18,.08,.67],parent="bulky_insert_pelvis")
+        box(f"bulky_pelvis_post_{x}",[rx,1.435,.65],[.18,.07,.18],parent="bulky_insert_pelvis")
         # Jaw columns stand just outboard of the look-demo rear centre skirt
         # (PV-520, X±.60 at Y−.90..−1.00), which goes on while the hip is here.
         jx=.72 if x>0 else -.72
@@ -1008,6 +1015,62 @@ def cradle_task(data, carrier, park):
         up_y=6.9,console_position=data["crane"]["console"],overhead_y=23.0,park_position=list(park))
 
 
+def hip_tasks(layout, data, park):
+    """The frame-up hip's five rig trips (hip-build-design.md, crane trips):
+    the sockets from their turnover stands, the bearing, yoke and cradle from
+    the heavy-part rack. Places come from the hip rig's equipment spec, which
+    author_hip_build.py writes into hip-workshop.json."""
+    from crane_routes import plan, up
+    hip = json.loads((ASSETS / "hip-workshop.json").read_text())["equipment"]
+    bulky = data["bulky_fixture"]["templates"]["pelvis"]["position"]
+    def at(offset):return [r(bulky[i]+offset[i]) for i in range(3)]
+    common = dict(support="crane_rigging", source_equipment="hip_rig", receiver_equipment="hip_rig",
+                  receiver_place="bulky_fixture", endpoint_ids=["magnet_a","magnet_b"], approach=dict(axis=[0,-1,0],distance=.12),
+                  rig_clearance=1.4, up_y=8.0, rack_contacts=[], console_position=data["crane"]["console"],
+                  overhead_y=23., park_position=list(park))
+    trips = [
+        ("socket_l","Left hip socket","assembly","socket_l","pelvis","socket_l","socket_stand_l",hip["stands"]["socket_stand_l"]["center"],at([-1.1,0,0]),"socket_l_secured",
+         {"socket_front":[0,.62,-.35],"socket_rear":[0,.62,.45]}),
+        ("socket_r","Right hip socket","assembly","socket_r","pelvis","socket_r","socket_stand_r",hip["stands"]["socket_stand_r"]["center"],at([1.1,0,0]),"socket_r_secured",
+         {"socket_front":[0,.62,-.35],"socket_rear":[0,.62,.45]}),
+        ("hip_bearing","Waist bearing","part","PV-300__001","pelvis","bearing","heavy_rack_bearing",hip["rack"]["heavy_rack_bearing"]["position"],at([0,1.30,0]),"bearing_secured",
+         {"bearing_left":[-.55,.09,0],"bearing_right":[.55,.09,0]}),
+        ("hip_yaw","Lean yoke","assembly","yaw","pelvis","yaw","heavy_rack_yoke",hip["rack"]["heavy_rack_yoke"]["position"],at([0,1.39,0]),"yaw_seated",
+         {"yoke_left":[-.78,.36,0],"yoke_right":[.78,.36,0]}),
+        ("hip_lean","Lean cradle","assembly","lean","yaw","cradle","heavy_rack_cradle",hip["rack"]["heavy_rack_cradle"]["position"],at([0,1.70,0]),"cradle_seated",
+         {"cradle_left":[-.84,.41,0],"cradle_right":[.84,.41,0]}),
+    ]
+    tasks = layout["crane"]["tasks"]
+    for key,title,payload,load,owner,slot,source,source_at,receiver_at,secured,points in trips:
+        # A socket hangs in front of the crossbeam: it lowers 0.7 m forward of
+        # its seat, then slides back with its tongue into the crossbeam pocket.
+        front = -.7 if key.startswith("socket") else 0
+        approach = ([[0,r(5.2-receiver_at[1]),front],[0,0,front],[0,0,0]] if front else
+                    [up(r(5.2-receiver_at[1])),up(.12),[0,0,0]])
+        task = dict(common,title=title,payload=payload,load_uid=load,owner=owner,slot=slot,source_support=source,
+                    secured=dict(milestone=secured),magnetic_points=points,
+                    spreader_points=[[p[0],0,p[2]] for p in points.values()],
+                    source_pose=pose(source_at),receiver_pose=pose(receiver_at),
+                    **plan(source_at,receiver_at,lift=[up(r(5.2-source_at[1]))],approach=approach,order="xz"))
+        if front:task["approach"] = dict(axis=[0,0,1],distance=-front)
+        if owner != "pelvis":task["mate_top_level"] = True
+        tasks[key] = task
+    # Every ridden route: the platform hangs behind the load, as on the hip delivery.
+    ride = layout["crane"]["ride"]["routes"]
+    for key,*_ in trips:
+        ride[key] = dict(side=[0,0,1],offset=3.3,deck_y=-1.72,boarding_offset=[1.4,.035,2.72],
+                         pickup_capture=dict(radius=.85,height=1.1),landing_capture=dict(radius=.65,height=.85),
+                         lamp_offsets=[[-.65,.35,1.05],[.65,.35,1.05]])
+    places = layout["crane"]["places"]
+    places["socket_stands"] = dict(title="Socket stands",supports=["socket_stand_l","socket_stand_r"])
+    places["heavy_part_rack"] = dict(title="Heavy-part rack",supports=["heavy_rack_bearing","heavy_rack_yoke","heavy_rack_cradle"])
+    # The hip, its rig trips and the first leg go in any order (user decision).
+    order = layout["crane"]["order"]
+    group = [step for step in order if isinstance(step,list)][0]
+    for key in reversed([t[0] for t in trips]):
+        if key not in group:group.insert(0,key)
+
+
 def delivery_inputs(layout, data):
     """Project shared workshop coordinates into supported equipment routes."""
     from copy import deepcopy
@@ -1089,6 +1152,7 @@ def delivery_inputs(layout, data):
             approach=[up(.2),up(.12),[0,0,0]],order="xz"),
         approach=dict(axis=[0,-1,0],distance=.12),rig_clearance=2.05,up_y=14.0,rack_contacts=[],
         console_position=data["crane"]["console"],overhead_y=23.,park_position=list(park))
+    hip_tasks(layout,data,park)
     chest_common=dict(payload="assembly",load_uid="chest",support="crane_rigging",
         endpoint_ids=["magnet_a","magnet_b","magnet_c","magnet_d"],
         magnetic_points={f"chest_pad_{i}":[x,3.55,z] for i,(x,z) in enumerate([(x,z) for x in [-1.15,1.15] for z in [-.65,.65]],1)},

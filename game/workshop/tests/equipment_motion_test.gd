@@ -168,7 +168,7 @@ func cargo_tick(game: Game, count: int, delta: float = .1) -> void:
 
 func authored_deck_cargo() -> void:
 	var content = preload("res://scripts/workshop_content.gd").load_workshop()
-	for uid in ["PV-120__001","PV-200__001"]:
+	for uid in ["PV-120__001","PV-201__001"]:
 		var game = Game.new();root.add_child(game)
 		var lift = preload("res://scripts/work_access_lift.gd").new();game.add_child(lift)
 		lift.setup(game,"authored",Vector3.ZERO,Vector2(2,3),[.15,1.5] as Array[float]);game.equipment.register(lift)

@@ -122,10 +122,17 @@ func run() -> void:
 	# Mixed machine states keep permanent controls mandatory.
 	game.model.assemblies.pelvis.location="support:pelvis_gantry"
 	crane.task="right_foot";crane.station="park"
-	expect(evaluate("pelvis",0).current == -1,"delivered locked hip stays done after crane reuse")
+	expect(evaluate("pelvis",0).current == -1,"delivered hip stays done after crane reuse")
+	# The waist locks are engaged on the rig, on the waist pages (frame-up hip).
+	var lock_page := -1
+	for index in game.model.definitions.assemblies.pelvis.manual.size():
+		if page("pelvis",index).get("objectives",[]).any(func(o):return o.get("command","")=="lock:yaw"):lock_page=index
+	fill("pelvis",page("pelvis",lock_page).slots)
+	expect(evaluate("pelvis",lock_page).current == -1,"the engaged yaw lock completes its waist page")
 	supports.locks.yaw=false
-	expect(evaluate("pelvis",0).current != -1,"later crane work cannot hide a removed waist lock")
+	expect(evaluate("pelvis",lock_page).current != -1,"later crane work cannot hide a removed waist lock")
 	supports.locks.yaw=true
+	for sid in page("pelvis",lock_page).slots:game.model.assemblies.pelvis.slots[sid]=""
 	# No ready row is a blocked manual, not a completed robot.
 	progress._data={"chapters":[{"id":"blocked","title":"Blocked","after":["unfinished"],"steps":[["pelvis",8]]}]}
 	progress.refresh()
@@ -171,6 +178,16 @@ func run() -> void:
 		receiver.spec=game.leg_content.equipment.receivers[id]
 		for operation in receiver.spec.get("operations",[]):receiver.released_operations[str(operation.id)]=true
 	for fixture in braces.fixtures:fixture.locked=true
+	# The hip rig as the built hip left it: the jig on neutral
+	# and every coupling made (the next batch re-clamped the jig).
+	var hip_rig=machine(preload("res://scripts/hip_rig.gd"),"hip_rig")
+	hip_rig.spec=game.leg_content.equipment.hip_rig
+	for id in hip_rig.stands:hip_rig.stands[id]=1.0
+	hip_rig.jig_neutral=true;hip_rig.jig_clamped=true
+	for id in hip_rig.coupled:hip_rig.coupled[id]=true
+	for index in 6:game.model.assemblies["cyl_"+str(index+1)].parent="pelvis"
+	for child in ["socket_l","socket_r","keel","yaw"]:game.model.assemblies[child].parent="pelvis"
+	game.model.assemblies.lean.parent="yaw"
 	progress=Progress.new(game)
 	var unfinished: Array[String]=[]
 	for chapter in progress.chapters():

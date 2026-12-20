@@ -44,7 +44,7 @@ func run() -> void:
 	expect(picker.rows[0].kind=="saved" and picker.rows[picker.selected].id=="chest","from a stage run, the saved workshop is offered and the current stage selected")
 	var chest: Dictionary=Stages.info("chest")
 	expect(picker.preview_title.text==chest.title and picker.do_text.text==chest.you_do,"the preview shows the shared stage text")
-	expect(picker.preview_meta.text=="STAGE 11 OF 19 · TORSO","the preview places the stage in the build")
+	expect(picker.preview_meta.text=="STAGE 16 OF 24 · TORSO","the preview places the stage in the build")
 	picker.handle_key(KEY_DOWN);picker.handle_key(KEY_ENTER)
 	expect(game.chosen=="core" and not picker.visible,"arrows move the selection and Enter starts the stage")
 	game.chosen=null;game.save.changed=true;picker.open_picker(false)
@@ -53,7 +53,7 @@ func run() -> void:
 	picker.handle_key(KEY_UP)
 	expect(not picker.confirming and not picker.note_row.visible,"moving the selection cancels the confirmation")
 	picker.activate();picker.activate()
-	expect(game.chosen=="right_leg_build","the second press starts the stage")
+	expect(game.chosen=="hip_cylinders_b","the second press starts the stage")
 	game.chosen=null;game.save.changed=false;picker.open_picker(false)
 	picker.handle_key(KEY_ESCAPE)
 	expect(not picker.visible and game.paused and game.chosen==null,"Esc from the pause menu goes back to it")
@@ -70,7 +70,7 @@ func run() -> void:
 
 func _check_data() -> void:
 	var ids: Array=Stages.DATA.stages.map(func(s):return s.id)
-	expect(Stages.ALL==ids and Stages.FOOT_STAGES==["foot","actuator","foot_drives","foot_sole"] and Stages.STAGES.front()=="pelvis" and Stages.ALL.back()=="complete","stage order comes from the shared data")
+	expect(Stages.ALL==ids and Stages.FOOT_STAGES==["foot","actuator","foot_drives","foot_sole"] and Stages.STAGES.front()=="hip_frame" and Stages.ALL.back()=="complete","stage order comes from the shared data")
 	var groups: Array=Stages.DATA.groups.map(func(g):return g.id)
 	var modules: Array=Diagram.SHAPES.map(func(shape):return shape[0])
 	var covered: Dictionary={}

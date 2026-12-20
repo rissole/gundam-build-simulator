@@ -139,6 +139,7 @@ func run() -> void:
 	rig_commands.append_array(supports_script.template_commands(layout.workshop.bulky_fixture.templates.keys()))
 	var commands = {"service_crane":preload("res://scripts/service_crane.gd").MANUAL_COMMANDS,"foot_carrier":preload("res://scripts/foot_carrier.gd").MANUAL_COMMANDS,"module_supports":rig_commands,"leg_rail":preload("res://scripts/indexed_leg_rail.gd").MANUAL_COMMANDS,"captive_controls":preload("res://scripts/captive_controls.gd").lock_commands(lock_ids),"core_guide":preload("res://scripts/core_guide.gd").MANUAL_COMMANDS,"backpack_hinge":preload("res://scripts/backpack_hinge.gd").MANUAL_COMMANDS}
 	commands["workshop_access"] = preload("res://tests/kit/manual_fronts.gd").MANUAL_COMMANDS
+	commands["hip_rig"] = preload("res://scripts/hip_rig.gd").command_ids(JSON.parse_string(FileAccess.get_file_as_string("res://assets/hip-workshop.json")).equipment)
 	commands["orientation"] = preload("res://scripts/orientation_room.gd").MANUAL_COMMANDS
 	commands["foot_jig"] = preload("res://scripts/foot_jig.gd").MANUAL_COMMANDS
 	commands["joint_restraints"] = preload("res://scripts/passive_joint_restraints.gd").command_ids(layout.restraints)
@@ -205,9 +206,17 @@ func run() -> void:
 	crane.task = "pelvis";crane.uid = "pelvis";crane.config = {"spec":crane.tasks.pelvis};crane.reacquire = ""
 	crane.station = "park";crane.raised = true;crane.motion = "";crane.moving = false
 	crane.endpoints.a.state = "stowed";crane.endpoints.b.state = "stowed"
+	# The hip's rig trips (sockets, bearing, yoke, cradle) are delivered first:
+	# their loads have left their sources.
+	var hip_trips: Array = ["socket_l","socket_r","hip_bearing","hip_yaw","hip_lean"]
+	var hip_sources: Dictionary = {}
+	for trip in hip_trips:
+		hip_sources[trip] = crane._record(game.model,crane.tasks[trip].load_uid).location
+		place_load(game.model,crane.tasks[trip].load_uid,"held")
 	var parked_options: Array = crane.menu_options()
 	# The hip and the foot's ankle cradle share the first group; with the frame unbuilt the hip is offered.
 	expect(crane.next_route() == "pelvis" and option_label(parked_options,"pickup") == "Move to Heavy Module Bay" and plain_menu(parked_options),"pelvis pickup label, got "+str(parked_options)+" route "+crane.next_route())
+	for trip in hip_trips:place_load(game.model,crane.tasks[trip].load_uid,hip_sources[trip])
 	crane.station = "source";crane.raised = true
 	crane.endpoints.a.state = "attached";crane.endpoints.b.state = "attached"
 	var source_options: Array = crane.menu_options()
@@ -218,7 +227,7 @@ func run() -> void:
 	crane.station = "receiver"
 	var receiver_options: Array = crane.menu_options()
 	expect(option_label(receiver_options,"go:source") == "Move to Heavy Module Bay" and plain_menu(receiver_options),"receiver put-back label, got "+str(receiver_options))
-	var pelvis_page := page_named(definitions.pelvis.manual,"Deliver the prepared hip assembly")
+	var pelvis_page := page_named(definitions.pelvis.manual,"Deliver the hip assembly")
 	var supports = preload("res://scripts/module_supports.gd").new();game.add_child(supports);supports.equipment_id = "module_supports";game.equipment.register(supports)
 	var bring := page_named(definitions.pelvis.manual,"Bring the chest to the heavy module rig")
 	var bring_fit := Objectives.text(game,"pelvis",bring.objectives[0])
@@ -244,14 +253,14 @@ func run() -> void:
 	expect(closed.objectives.size() == 4 and str(closed.objectives[1].get("command","")) == "close" and not closed.objectives.any(func(o):return str(o.get("machine","")) == "service_crane"),"backpack closes on its own hinge drive, got "+str(closed.objectives.size()))
 	var struts := page_named(definitions.chest.manual,"Attach the backpack struts")
 	expect(str(struts.objectives.back().get("command","")) == "lock_struts" and struts.objectives.size() == 3,"struts page leaves the crane lowered at the backpack; its connectors release themselves")
-	var pelvis_pin := Objectives.text(game,"pelvis",pelvis_page.objectives[0])
-	var pelvis_call := Objectives.text(game,"pelvis",pelvis_page.objectives[1])
-	var pelvis_pickup := Objectives.text(game,"pelvis",pelvis_page.objectives[2])
-	var pelvis_receiver := Objectives.text(game,"pelvis",pelvis_page.objectives[4])
-	var pelvis_release := Objectives.text(game,"pelvis",pelvis_page.objectives[5])
-	var pelvis_jaws := Objectives.text(game,"pelvis",pelvis_page.objectives[6])
+	# The waist locks went in on the rig (frame-up hip): the delivery starts at the console.
+	var pelvis_call := Objectives.text(game,"pelvis",pelvis_page.objectives[0])
+	var pelvis_pickup := Objectives.text(game,"pelvis",pelvis_page.objectives[1])
+	var pelvis_receiver := Objectives.text(game,"pelvis",pelvis_page.objectives[3])
+	var pelvis_release := Objectives.text(game,"pelvis",pelvis_page.objectives[4])
+	var pelvis_jaws := Objectives.text(game,"pelvis",pelvis_page.objectives[5])
 	expect(pelvis_call == "Crane console: Call platform","first ridden objective calls the platform at the console, got "+pelvis_call)
-	expect(pelvis_page.objectives.size() == 7 and pelvis_pin == "Waist: Insert both lock pins" and pelvis_pin == "Waist: "+supports.command_label("insert_pins"),"pelvis pin objective, got "+pelvis_pin)
+	expect(pelvis_page.objectives.size() == 6 and not pelvis_page.objectives.any(func(o):return o.get("command","") == "insert_pins"),"the hip delivery carries no lock-pin objective, got "+str(pelvis_page.objectives.size()))
 	expect(pelvis_pickup == "Crane: Ride the hook onto the hip assembly","ridden pelvis pickup objective, got "+pelvis_pickup)
 	expect(pelvis_receiver == "Crane: Hold C over the Final Assembly Bay to land it","ridden pelvis landing objective, got "+pelvis_receiver)
 	expect(pelvis_release == "Crane: Release the magnets","ridden pelvis release objective, got "+pelvis_release)

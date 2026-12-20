@@ -45,11 +45,32 @@
       "you_do": "Roll the foot for its sole, hand it to the sole support and fit the armour."
     },
     {
+      "id": "hip_frame",
+      "title": "Hip frame",
+      "group": "legs",
+      "modules": ["hip"],
+      "you_do": "Build the hip frame and sockets on the heavy module rig."
+    },
+    {
+      "id": "hip_waist",
+      "title": "Hip waist",
+      "group": "legs",
+      "modules": ["hip"],
+      "you_do": "Stack the waist bearing, yoke and cradle on the hip."
+    },
+    {
+      "id": "hip_armour",
+      "title": "Hip armour",
+      "group": "legs",
+      "modules": ["hip"],
+      "you_do": "Fit the hip's caps, plates and waist bands."
+    },
+    {
       "id": "pelvis",
       "title": "Hip assembly delivery",
       "group": "legs",
       "modules": ["hip"],
-      "you_do": "Crane the hip assembly onto the gantry and lock it down."
+      "you_do": "Crane the built hip onto the gantry and lock it down."
     },
     {
       "id": "left_leg_build",
@@ -57,6 +78,13 @@
       "group": "legs",
       "modules": ["left_leg", "left_foot"],
       "you_do": "Drive the foot to the leg rig, then crane on the leg."
+    },
+    {
+      "id": "hip_cylinders_a",
+      "title": "Hip cylinders, left",
+      "group": "legs",
+      "modules": ["hip"],
+      "you_do": "Build three hip cylinders on the cylinder jig."
     },
     {
       "id": "left_leg_dock",
@@ -71,6 +99,13 @@
       "group": "legs",
       "modules": ["right_leg", "right_foot"],
       "you_do": "Build the right leg on the returned rig, knee axle outward."
+    },
+    {
+      "id": "hip_cylinders_b",
+      "title": "Hip cylinders, right",
+      "group": "legs",
+      "modules": ["hip"],
+      "you_do": "Build three more hip cylinders on the jig."
     },
     {
       "id": "right_leg_dock",

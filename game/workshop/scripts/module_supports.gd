@@ -4,7 +4,7 @@ extends CraneParticipant
 const Codec=preload("res://scripts/pose_codec.gd")
 const Sweep=preload("res://scripts/motion_sweep.gd")
 const Layout=preload("res://scripts/hangar_layout.gd")
-const MANUAL_COMMANDS=["insert_pins","close_jaws"]
+const MANUAL_COMMANDS=["insert_pins","close_jaws","lock:yaw","lock:lean"]
 const PIN_NAMES={"yaw":"twist","lean":"tilt"}
 ## The chest trips and the chest inserts wait for both legs (2026-12-20).
 const LEGS_FIRST="Secure both legs at the hip first."
@@ -41,6 +41,7 @@ func setup(workshop: Node3D, geometry: Node3D) -> void:
 	for key in locks:
 		var root=Node3D.new();root.name="Waist_"+key+"_lock";game.runtime.node("pelvis").add_child(root);root.position=AssemblyRuntime.vec(spec.locks[key])
 		lock_nodes[key]=game.box(root,Vector3.ZERO,Vector3(.12,.10,.12),game.material(Color("e8b46b")))
+	game.model.changed.connect(_sync_locks)
 	_pose()
 
 func controls() -> Array[Dictionary]:
@@ -58,6 +59,7 @@ func controls() -> Array[Dictionary]:
 		var pending=not is_equal_approx(jaws[index],jaw_goals[index])
 		result.append(control_entry(handle,"stop" if moving and pending else "jaw:"+str(index),"Gantry: "+("Stop" if moving and pending else "Resume" if pending else "Close" if jaws[index]>.5 else "Open")+" hold-down jaw",.28,{"point":handle.global_position,"allowed":[piece.body],"allow_body_hit":true}))
 	for key in locks:
+		if not lock_nodes[key].get_parent().visible:continue
 		result.append(control_entry(lock_nodes[key],"lock:"+key,"Waist: "+("Pull out " if locks[key] else "Insert ")+PIN_NAMES[key]+" lock pin",.10,{"point":lock_nodes[key].global_position}))
 	return result
 
@@ -83,7 +85,8 @@ func manual_control_actions(objective: Dictionary) -> Array:
 func action_effect(action: String) -> Dictionary:
 	if action.begins_with("template:"):return {"template":action.get_slice(":",1)}
 	if action.begins_with("lock:") and locks.has(action.get_slice(":",1)):
-		return {"pins":locks.values().count(true)+(-1 if locks[action.get_slice(":",1)] else 1)}
+		var key := action.get_slice(":",1)
+		return {"pins":locks.values().count(true)+(-1 if locks[key] else 1),key:not locks[key]}
 	if action.begins_with("jaw:"):
 		var index := action.get_slice(":",1).to_int()
 		if index >= 0 and index < jaws.size():return {"jaws_closed":_closed_jaws()+(-1 if _jaw_closed(index) else 1)}
@@ -107,10 +110,11 @@ func manual_subject(objective: Dictionary) -> String:
 		"insert_pins":return "Waist"
 		"close_jaws":return "Gantry"
 	return ""
-func manual_state() -> Dictionary:return {"template":template,"pins":locks.values().count(true),"jaws_closed":_closed_jaws()}
+func manual_state() -> Dictionary:return {"template":template,"pins":locks.values().count(true),"yaw":locks.yaw,"lean":locks.lean,"jaws_closed":_closed_jaws()}
 func manual_effect(objective: Dictionary) -> Dictionary:
 	var command := str(objective.get("command",""))
 	if command.begins_with("template:"):return {"template":command.get_slice(":",1)}
+	if command.begins_with("lock:") and locks.has(command.get_slice(":",1)):return {command.get_slice(":",1):true}
 	match command:
 		"insert_pins":return {"pins":locks.size()}
 		"close_jaws":return {"jaws_closed":jaws.size()}
@@ -132,6 +136,37 @@ func _jaw_closed(index: int) -> bool:
 	return jaw_goals[index]==0 and (jaws[index]<=.0001 or (moving and jaws[index]<1))
 
 func _location(model: AssemblyModel=null) -> String:return (game.model if model==null else model).assemblies.pelvis.location
+
+## Pelvis work done at the gantry: filled slots outside the rig build
+## (milestones.rig_built and the crossbeam root). The hip is built on the rig,
+## so rig slots never count as gantry construction (hip-build-design.md).
+func gantry_work_fitted(model: AssemblyModel=null) -> bool:
+	var m: AssemblyModel=game.model if model==null else model
+	var slots: Dictionary=m.assemblies.pelvis.slots
+	for sid in _gantry_slots():
+		if not str(slots[sid]).is_empty():return true
+	return false
+
+## Pelvis slots outside the rig build and its root, computed once.
+var _gantry_slot_ids: Array=[]
+func _gantry_slots() -> Array:
+	if _gantry_slot_ids.is_empty():
+		var definition: Dictionary=game.runtime.definition("pelvis")
+		var rig: Dictionary={definition.get("root_slot",""):true}
+		for sid in definition.milestones.get("rig_built",[]):rig[sid]=true
+		_gantry_slot_ids=definition.slots.keys().filter(func(sid):return not rig.has(sid))
+	return _gantry_slot_ids
+
+## The hip finished on the rig: every rig slot and both mounted waist stacks.
+func rig_built(model: AssemblyModel=null) -> bool:
+	var m: AssemblyModel=game.model if model==null else model
+	return m.milestone("pelvis","rig_built") and m.milestone("yaw","rig_ready") and m.milestone("lean","rig_ready")
+
+## The physical lock parts a waist lock pin needs: the yaw lock, or the lean
+## pin with the cradle seated over it.
+func lock_fitted(key: String) -> bool:
+	if key=="yaw":return not str(game.model.assemblies.pelvis.slots.get("yaw_lock","")).is_empty()
+	return game.model.assemblies.has("yaw") and game.model.assemblies.yaw.parent=="pelvis" and not str(game.model.assemblies.yaw.slots.lean_pin).is_empty() and not str(game.model.assemblies.yaw.slots.cradle).is_empty()
 func waist_ready(state: Dictionary={}) -> bool:
 	var values: Dictionary=locks if state.is_empty() else state.locks
 	return values.yaw and values.lean
@@ -179,6 +214,7 @@ func receiving_error(assembly: String="pelvis", destination: String="pelvis_gant
 func source_error(assembly: String="pelvis") -> String:
 	if template!=assembly:return "Fit the matching inserts before using this rig."
 	if moving or height!=0:return "Lower and stop the heavy module rig at its pickup stop."
+	if assembly=="pelvis" and not rig_built():return "Finish the hip on the rig first."
 	if assembly=="pelvis" and not waist_ready():return "Insert both waist lock pins first."
 	return ""
 
@@ -200,7 +236,7 @@ func reacquire_error(assembly: String="pelvis") -> String:
 	if assembly=="chest":
 		if game.model.assemblies.chest.slots.values().any(func(value):return not value.is_empty()):return "Remove dependent chest construction before lifting the chest."
 		return "" if support_secured() else "Keep the gantry jaws closed and both waist lock pins in."
-	if game.model.assemblies.pelvis.slots.values().any(func(uid):return not uid.is_empty()):return "Remove dependent gantry construction before lifting the hip assembly."
+	if gantry_work_fitted():return "Remove dependent gantry construction before lifting the hip assembly."
 	if not jaws.all(func(value):return is_equal_approx(value,1)):return "Attach all four connectors and open the gantry jaws first."
 	return "" if waist_ready() else "Insert both waist lock pins before lifting."
 
@@ -218,8 +254,9 @@ func action_error(action: String) -> String:
 	if action.begins_with("lock:"):
 		var key=action.get_slice(":",1)
 		if not locks.has(key):return "Unknown waist lock."
+		if not locks[key] and not lock_fitted(key):return "Fit the yaw lock first." if key=="yaw" else "Seat the cradle on the lean pin first."
 		if moving or _location() not in ["support:"+spec.source_support,"support:"+spec.receiver_support]:return "Seat the hip assembly first."
-		if locks[key] and game.model.assemblies.pelvis.slots.values().any(func(uid):return not uid.is_empty()):return "Keep the waist locked while dependent gantry construction is fitted."
+		if locks[key] and gantry_work_fitted():return "Keep the waist locked while dependent gantry construction is fitted."
 		if locks[key] and _location()=="support:"+spec.receiver_support:return "The waist lock pins stay in while on the gantry."
 		var crane=game.equipment.get_equipment("service_crane")
 		if crane!=null and crane.uid=="pelvis" and not crane.motion.is_empty():return "Finish the supported crane movement before changing a waist lock."
@@ -232,7 +269,7 @@ func action_error(action: String) -> String:
 		if jaws[index]<.5:
 			var crane=game.equipment.get_equipment("service_crane")
 			if crane.uid!="pelvis" or crane.attached_count()!=4 or crane.station!="receiver" or crane.raised or not crane.motion.is_empty():return "Reattach all four magnetic connectors first."
-			if game.model.assemblies.pelvis.slots.values().any(func(uid):return not uid.is_empty()):return "The gantry jaws must hold the dependent robot construction."
+			if gantry_work_fitted():return "The gantry jaws must hold the dependent robot construction."
 		return game.hands.error(equipment_id)
 	if action not in ["advance","return"]:return "Unknown heavy module rig command."
 	if moving:return "Stop the rig before changing direction."
@@ -300,8 +337,13 @@ func _pose() -> void:
 	for key in spec.templates:blockout.enable_group("bulky_insert_"+key,key==template)
 	blockout.apply_frames(frames_at(height,source_release,jaws))
 	if game.model.support_occupant("bulky_fixture")==template:game.runtime.node(template).global_transform=Layout.authored_pose(spec.templates[template]).translated(Vector3.UP*height*spec.height_travel)
-	for key in locks:lock_nodes[key].position=(Vector3.UP if key=="yaw" else Vector3.RIGHT)*(.10 if not locks[key] else 0)
+	_sync_locks()
 	var body: CollisionObject3D=game.runtime.node(template);body.force_update_transform();PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
+
+func _sync_locks() -> void:
+	for key in locks:
+		lock_nodes[key].position=(Vector3.UP if key=="yaw" else Vector3.RIGHT)*(.10 if not locks[key] else 0)
+		lock_nodes[key].get_parent().visible=locks[key] or lock_fitted(key)
 
 func physics(delta: float) -> void:
 	if game.paused or not moving:return
@@ -336,7 +378,7 @@ func validate(data: Variant,candidate: AssemblyModel=null,world: Dictionary={}) 
 	var location=_location(model)
 	if location not in ["support:"+spec.source_support,"support:"+spec.receiver_support,"support:crane_rigging"]:return ["Hip assembly has no declared workshop support."]
 	if location!="support:"+spec.receiver_support and not data.jaws.all(func(value):return is_equal_approx(value,1)):return ["Empty gantry cannot have closed or moving hold-downs."]
-	if model.assemblies.pelvis.slots.values().any(func(uid):return not uid.is_empty()) and not support_secured("pelvis",model,data):return ["Robot construction requires clamped gantry support and waist locks."]
+	if gantry_work_fitted(model) and not support_secured("pelvis",model,data):return ["Robot construction requires clamped gantry support and waist locks."]
 	if world.has("fixtures") and location!="support:crane_rigging":
 		var expected=Layout.authored_pose(spec.source_pose).translated(Vector3.UP*data.height*spec.height_travel) if location=="support:"+spec.source_support else Layout.authored_pose(spec.receiver_pose)
 		if not Codec.to_pose(world.fixtures.pelvis).is_equal_approx(expected):return ["Hip assembly pose disagrees with its current rig."]

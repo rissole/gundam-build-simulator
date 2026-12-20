@@ -31,6 +31,7 @@ func _init(workshop: Node) -> void:
 		_row("rope_access",preload("res://scripts/rope_access.gd"),18,0,_setup_with_blockout),
 		_row("work_stands",preload("res://scripts/work_stands.gd"),19,19,_setup_plain),
 		_row("orientation",preload("res://scripts/orientation_room.gd"),20,20,_setup_orientation),
+		_row("hip_rig",preload("res://scripts/hip_rig.gd"),21,21,_setup_with_content),
 	]
 	_rows.sort_custom(func(a,b):return a.build_order < b.build_order)
 

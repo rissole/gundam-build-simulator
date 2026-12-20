@@ -97,24 +97,34 @@ func stock() -> void:
 	var bins := {}
 	var errors := []
 	var scaled := []
+	# The frame-up hip's own parts stock its kit line beside the heavy module
+	# rig (hip-workshop.json kit_columns), not the hall.
+	var kit := {}
+	for column in game.leg_content.get("hip_kit_columns",[]):
+		for family in column.families:
+			if family!=null:kit[family]=column
 	for node in game.storage.find_children("*","StaticBody3D",true,false):
 		if not node.has_meta("bin_kind"):continue
 		var kind: String = node.get_meta("bin_kind")
 		var part: Dictionary = game.model.definitions.parts[kind]
-		var section := section_of(part.family)
-		var kit: bool = node.get_meta("kit",false)
-		var drawer: bool = part.carry_class=="pocket" or kit and node.name.begins_with("Drawer_")
-		if kit:
+		var section := "hip_kit" if kit.has(part.family) else section_of(part.family)
+		var foot_kit: bool = node.get_meta("kit",false)
+		var drawer: bool = part.carry_class=="pocket" or foot_kit and node.name.begins_with("Drawer_")
+		if foot_kit:
 			# Foot Bay kit racks stand by the foot rig, not in the hall's foot aisle.
 			var rect: Array = hall.kit_columns.filter(func(c):return node.global_position.x>=c.x0-.01 and node.global_position.x<=c.x1+.01 and node.global_position.z>=c.z0-.01 and node.global_position.z<=c.z1+.01)
 			if rect.is_empty() or bins.has(kind) or game.bins.get(kind)!=node:errors.append(kind)
 			bins[kind]=true
 			continue
 		if bins.has(kind) or game.bins.get(kind)!=node or node.get_meta("section")!=section or section.is_empty():errors.append(kind)
-		if node.get_meta("drawer")!=drawer or node.has_node("ShelfPart")==drawer or not node.has_meta("cabinet"):errors.append(kind)
+		if node.get_meta("drawer")!=drawer or node.has_node("ShelfPart")==drawer or not node.has_meta("cabinet"):errors.append(kind+" drawer")
 		if node.get_node("PartID").text!=part.family or node.find_children("*","Label3D",true,false).any(func(l):return l.text.ends_with("available")):errors.append(kind)
 		var aim: Vector3 = node.global_transform*Vector3(0,.13,.27)
-		if section=="fasteners":
+		if section=="hip_kit":
+			var column: Dictionary = kit[part.family]
+			var at: Vector3 = node.global_position
+			if at.x<column.x0-.05 or at.x>column.x1+.05 or at.z<column.z0-.05 or at.z>column.z1+.05:errors.append(kind+" outside its kit column")
+		elif section=="fasteners":
 			if not node.global_basis.z.is_equal_approx(Vector3.BACK) or absf(aim.z+3.73)>.001:errors.append(kind)
 		else:
 			var aisle: Dictionary = hall.sections.filter(func(a):return a.id==section).front()
@@ -125,14 +135,14 @@ func stock() -> void:
 			if not prop.global_basis.get_scale().is_equal_approx(Vector3.ONE):scaled.append(part.family)
 			if prop.mesh!=game.source[game.type_sources[kind]].mesh:errors.append(kind)
 			var bounds := prop.transform*prop.mesh.get_aabb()
-			if bounds.position.z<-.271 or bounds.end.z>.271:errors.append(kind)
+			if bounds.position.z<-.271 or bounds.end.z>.271:errors.append(kind+" deeper than its shelf")
 		bins[kind] = true
 	expect(scaled.is_empty(),"Every shelf and bay displays its full-size source mesh. Scaled parts "+str(scaled))
 	# The orientation room's parts stay in its own rack; its hub starts on its bench.
 	var room: Dictionary = layout.workshop.orientation
 	var room_kinds: Array = game.type_sources.keys().filter(func(k):return game.model.definitions.parts[k].family.begins_with("OR-") or game.model.definitions.parts[k].family=="H-12025")
 	var hall_kinds: Array = game.type_sources.keys().filter(func(k):return k not in room_kinds)
-	expect(bins.size()==hall_kinds.size() and hall_kinds.all(func(k):return bins.has(k)),"All stocked kinds have one physical location: missing "+str(hall_kinds.filter(func(k):return not bins.has(k))))
+	expect(kit.size()>0 and bins.size()==hall_kinds.size() and hall_kinds.all(func(k):return bins.has(k)),"All stocked kinds have one physical location ("+str(kit.size())+" in the hip kit): missing "+str(hall_kinds.filter(func(k):return not bins.has(k))))
 	var racked: Array = ["or-110","or-120","h-12025"].filter(func(k):return game.bins.has(k) and game.bins[k].global_position.x<room.annex.x1 and game.bins[k].get_parent().get_parent().name=="OrientationRack")
 	expect(racked.size()==3 and room_kinds.all(func(k):return k in racked or k=="or-100"),"The orientation room's three stocked parts are in its own rack: "+str(racked))
 	expect(errors.is_empty(),"Family, facing, section, label, count and drawer/shelf contract: "+str(errors))

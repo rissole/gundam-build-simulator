@@ -15,8 +15,8 @@ func run() -> void:
 	if not await start("pelvis"):finish();return
 	crane=game.equipment.get_equipment("service_crane");ride=crane.ride
 	fixture=game.equipment.get_equipment("module_supports")
-	for key in ["yaw","lean"]:
-		if not command(fixture,"lock:"+key):finish();return
+	# The waist locks went in on the rig with the yoke and cradle (frame-up hip).
+	expect(fixture.locks.yaw and fixture.locks.lean,"the built hip arrives with both waist locks in")
 	# Pins out, the foot was the first load that could go; the next tick swaps the
 	# parked rig to the now-ready hip's.
 	await frames(2)
@@ -77,7 +77,7 @@ func call_and_board() -> bool:
 	var console: Vector3=crane.console_node.global_position
 	game.player.global_position=Vector3(console.x,0,console.z+.9);await frames(2)
 	expect(crane.menu_options().any(func(option):return option.action=="ride:call"),"crane console offers Call platform")
-	expect(current_step()==1 and cued(crane.console_node),"the call step cues the crane console: step "+str(current_step()))
+	expect(current_step()==0 and cued(crane.console_node),"the call step cues the crane console: step "+str(current_step()))
 	expect(not ride.ghost.visible,"no pickup ghost before the platform is called")
 	# A player launch builds the world over several frames, after the game's
 	# ready signal: the console must build its panel on first use.
@@ -101,7 +101,7 @@ func call_and_board() -> bool:
 	expect(not ride.platform.has_node("Gate") and not ride.body.has_node("Collision_Gate"),"the platform has no gate: its outboard side is open")
 	expect(ride.ghost.visible and ride.ghost.global_transform.origin.distance_to(ride._deck_transform(ride._pickup_beam()).origin)<.01,"a ghost platform shows where the hook seats on the hip")
 	expect(not ride.request("operate").is_empty(),"Operate refuses a rider who is not aboard")
-	expect(current_step()==2 and cued(ride.operate_cap),"the ride step cues the Operate cap from the floor: step "+str(current_step()))
+	expect(current_step()==1 and cued(ride.operate_cap),"the ride step cues the Operate cap from the floor: step "+str(current_step()))
 	expect(ride.ghost.visible,"the pickup ghost shows while the platform waits to be boarded")
 	game.player.global_position=deck+Vector3(0,.05,0);await frames(4)
 	expect(ride.rider()!=null,"player standing on the grating rides the platform")
@@ -264,7 +264,7 @@ func release_and_leave() -> void:
 	var page: Dictionary=game.runtime.definition("pelvis").manual[0]
 	var Objectives=preload("res://scripts/manual_objectives.gd")
 	var before: Dictionary=Objectives.evaluate(game,"pelvis",page)
-	expect(before.ticked==[true,true,true,true,true,true,false],"crane work stays ticked while the jaws are open: "+str(before.ticked))
+	expect(before.ticked==[true,true,true,true,true,false],"crane work stays ticked while the jaws are open: "+str(before.ticked))
 	# Playtest 2026-12-19: closing the upper gantry once the hip is down sent
 	# the manual back to "Upper gantry: Open".
 	var access=game.equipment.get_equipment("workshop_access")
@@ -298,10 +298,10 @@ func watch_crossing(access: Node) -> void:
 		if ride.load_frame.origin.z>=UPPER_BAND_Z:crossed_while_opening=true
 		await frames(1)
 
-const UPPER_STEP = 3
-const LAND_STEP = 4
-const RELEASE_STEP = 5
-const JAWS_STEP = 6
+const UPPER_STEP = 2
+const LAND_STEP = 3
+const RELEASE_STEP = 4
+const JAWS_STEP = 5
 
 func current_step() -> int:
 	return int(preload("res://scripts/manual_objectives.gd").evaluate(game,"pelvis",game.runtime.definition("pelvis").manual[0]).current)

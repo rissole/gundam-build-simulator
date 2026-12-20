@@ -16,6 +16,11 @@
     "task": "shin",
     "order": [
       [
+        "socket_l",
+        "socket_r",
+        "hip_bearing",
+        "hip_yaw",
+        "hip_lean",
         "pelvis",
         "foot_cradle",
         "shin",
@@ -1128,6 +1133,176 @@
               0.37
             ]
           ]
+        },
+        "socket_l": {
+          "side": [
+            0,
+            0,
+            1
+          ],
+          "offset": 3.3,
+          "deck_y": -1.72,
+          "boarding_offset": [
+            1.4,
+            0.035,
+            2.72
+          ],
+          "pickup_capture": {
+            "radius": 0.85,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.65,
+            "height": 0.85
+          },
+          "lamp_offsets": [
+            [
+              -0.65,
+              0.35,
+              1.05
+            ],
+            [
+              0.65,
+              0.35,
+              1.05
+            ]
+          ]
+        },
+        "socket_r": {
+          "side": [
+            0,
+            0,
+            1
+          ],
+          "offset": 3.3,
+          "deck_y": -1.72,
+          "boarding_offset": [
+            1.4,
+            0.035,
+            2.72
+          ],
+          "pickup_capture": {
+            "radius": 0.85,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.65,
+            "height": 0.85
+          },
+          "lamp_offsets": [
+            [
+              -0.65,
+              0.35,
+              1.05
+            ],
+            [
+              0.65,
+              0.35,
+              1.05
+            ]
+          ]
+        },
+        "hip_bearing": {
+          "side": [
+            0,
+            0,
+            1
+          ],
+          "offset": 3.3,
+          "deck_y": -1.72,
+          "boarding_offset": [
+            1.4,
+            0.035,
+            2.72
+          ],
+          "pickup_capture": {
+            "radius": 0.85,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.65,
+            "height": 0.85
+          },
+          "lamp_offsets": [
+            [
+              -0.65,
+              0.35,
+              1.05
+            ],
+            [
+              0.65,
+              0.35,
+              1.05
+            ]
+          ]
+        },
+        "hip_yaw": {
+          "side": [
+            0,
+            0,
+            1
+          ],
+          "offset": 3.3,
+          "deck_y": -1.72,
+          "boarding_offset": [
+            1.4,
+            0.035,
+            2.72
+          ],
+          "pickup_capture": {
+            "radius": 0.85,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.65,
+            "height": 0.85
+          },
+          "lamp_offsets": [
+            [
+              -0.65,
+              0.35,
+              1.05
+            ],
+            [
+              0.65,
+              0.35,
+              1.05
+            ]
+          ]
+        },
+        "hip_lean": {
+          "side": [
+            0,
+            0,
+            1
+          ],
+          "offset": 3.3,
+          "deck_y": -1.72,
+          "boarding_offset": [
+            1.4,
+            0.035,
+            2.72
+          ],
+          "pickup_capture": {
+            "radius": 0.85,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.65,
+            "height": 0.85
+          },
+          "lamp_offsets": [
+            [
+              -0.65,
+              0.35,
+              1.05
+            ],
+            [
+              0.65,
+              0.35,
+              1.05
+            ]
+          ]
         }
       }
     },
@@ -1284,6 +1459,21 @@
         "title": "Head crown rig",
         "supports": [
           "head_crown_store"
+        ]
+      },
+      "socket_stands": {
+        "title": "Socket stands",
+        "supports": [
+          "socket_stand_l",
+          "socket_stand_r"
+        ]
+      },
+      "heavy_part_rack": {
+        "title": "Heavy-part rack",
+        "supports": [
+          "heavy_rack_bearing",
+          "heavy_rack_yoke",
+          "heavy_rack_cradle"
         ]
       }
     },
@@ -5783,6 +5973,607 @@
           0,
           18
         ]
+      },
+      "socket_l": {
+        "support": "crane_rigging",
+        "source_equipment": "hip_rig",
+        "receiver_equipment": "hip_rig",
+        "receiver_place": "bulky_fixture",
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "approach": {
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "distance": 0.7
+        },
+        "rig_clearance": 1.4,
+        "up_y": 8.0,
+        "rack_contacts": [],
+        "console_position": [
+          7.8,
+          0,
+          22.8
+        ],
+        "overhead_y": 23.0,
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "title": "Left hip socket",
+        "payload": "assembly",
+        "load_uid": "socket_l",
+        "owner": "pelvis",
+        "slot": "socket_l",
+        "source_support": "socket_stand_l",
+        "secured": {
+          "milestone": "socket_l_secured"
+        },
+        "magnetic_points": {
+          "socket_front": [
+            0,
+            0.62,
+            -0.35
+          ],
+          "socket_rear": [
+            0,
+            0.62,
+            0.45
+          ]
+        },
+        "spreader_points": [
+          [
+            0,
+            0,
+            -0.35
+          ],
+          [
+            0,
+            0,
+            0.45
+          ]
+        ],
+        "source_pose": {
+          "position": [
+            1.05,
+            1.1,
+            8.6
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            2.15,
+            1.2,
+            13
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "route_positions": [
+          [
+            1.05,
+            1.1,
+            8.6
+          ],
+          [
+            1.05,
+            5.2,
+            8.6
+          ],
+          [
+            2.15,
+            5.2,
+            8.6
+          ],
+          [
+            2.15,
+            5.2,
+            12.3
+          ],
+          [
+            2.15,
+            1.2,
+            12.3
+          ],
+          [
+            2.15,
+            1.2,
+            13.0
+          ]
+        ]
+      },
+      "socket_r": {
+        "support": "crane_rigging",
+        "source_equipment": "hip_rig",
+        "receiver_equipment": "hip_rig",
+        "receiver_place": "bulky_fixture",
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "approach": {
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "distance": 0.7
+        },
+        "rig_clearance": 1.4,
+        "up_y": 8.0,
+        "rack_contacts": [],
+        "console_position": [
+          7.8,
+          0,
+          22.8
+        ],
+        "overhead_y": 23.0,
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "title": "Right hip socket",
+        "payload": "assembly",
+        "load_uid": "socket_r",
+        "owner": "pelvis",
+        "slot": "socket_r",
+        "source_support": "socket_stand_r",
+        "secured": {
+          "milestone": "socket_r_secured"
+        },
+        "magnetic_points": {
+          "socket_front": [
+            0,
+            0.62,
+            -0.35
+          ],
+          "socket_rear": [
+            0,
+            0.62,
+            0.45
+          ]
+        },
+        "spreader_points": [
+          [
+            0,
+            0,
+            -0.35
+          ],
+          [
+            0,
+            0,
+            0.45
+          ]
+        ],
+        "source_pose": {
+          "position": [
+            5.45,
+            1.1,
+            8.6
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            4.35,
+            1.2,
+            13
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "route_positions": [
+          [
+            5.45,
+            1.1,
+            8.6
+          ],
+          [
+            5.45,
+            5.2,
+            8.6
+          ],
+          [
+            4.35,
+            5.2,
+            8.6
+          ],
+          [
+            4.35,
+            5.2,
+            12.3
+          ],
+          [
+            4.35,
+            1.2,
+            12.3
+          ],
+          [
+            4.35,
+            1.2,
+            13.0
+          ]
+        ]
+      },
+      "hip_bearing": {
+        "support": "crane_rigging",
+        "source_equipment": "hip_rig",
+        "receiver_equipment": "hip_rig",
+        "receiver_place": "bulky_fixture",
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.12
+        },
+        "rig_clearance": 1.4,
+        "up_y": 8.0,
+        "rack_contacts": [],
+        "console_position": [
+          7.8,
+          0,
+          22.8
+        ],
+        "overhead_y": 23.0,
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "title": "Waist bearing",
+        "payload": "part",
+        "load_uid": "PV-300__001",
+        "owner": "pelvis",
+        "slot": "bearing",
+        "source_support": "heavy_rack_bearing",
+        "secured": {
+          "milestone": "bearing_secured"
+        },
+        "magnetic_points": {
+          "bearing_left": [
+            -0.55,
+            0.09,
+            0
+          ],
+          "bearing_right": [
+            0.55,
+            0.09,
+            0
+          ]
+        },
+        "spreader_points": [
+          [
+            -0.55,
+            0,
+            0
+          ],
+          [
+            0.55,
+            0,
+            0
+          ]
+        ],
+        "source_pose": {
+          "position": [
+            1.4,
+            0.55,
+            4.4
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            3.25,
+            2.5,
+            13
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "route_positions": [
+          [
+            1.4,
+            0.55,
+            4.4
+          ],
+          [
+            1.4,
+            5.2,
+            4.4
+          ],
+          [
+            3.25,
+            5.2,
+            4.4
+          ],
+          [
+            3.25,
+            5.2,
+            13.0
+          ],
+          [
+            3.25,
+            2.62,
+            13.0
+          ],
+          [
+            3.25,
+            2.5,
+            13.0
+          ]
+        ]
+      },
+      "hip_yaw": {
+        "support": "crane_rigging",
+        "source_equipment": "hip_rig",
+        "receiver_equipment": "hip_rig",
+        "receiver_place": "bulky_fixture",
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.12
+        },
+        "rig_clearance": 1.4,
+        "up_y": 8.0,
+        "rack_contacts": [],
+        "console_position": [
+          7.8,
+          0,
+          22.8
+        ],
+        "overhead_y": 23.0,
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "title": "Lean yoke",
+        "payload": "assembly",
+        "load_uid": "yaw",
+        "owner": "pelvis",
+        "slot": "yaw",
+        "source_support": "heavy_rack_yoke",
+        "secured": {
+          "milestone": "yaw_seated"
+        },
+        "magnetic_points": {
+          "yoke_left": [
+            -0.78,
+            0.36,
+            0
+          ],
+          "yoke_right": [
+            0.78,
+            0.36,
+            0
+          ]
+        },
+        "spreader_points": [
+          [
+            -0.78,
+            0,
+            0
+          ],
+          [
+            0.78,
+            0,
+            0
+          ]
+        ],
+        "source_pose": {
+          "position": [
+            3.25,
+            0.3,
+            4.4
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            3.25,
+            2.59,
+            13
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "route_positions": [
+          [
+            3.25,
+            0.3,
+            4.4
+          ],
+          [
+            3.25,
+            5.2,
+            4.4
+          ],
+          [
+            3.25,
+            5.2,
+            13.0
+          ],
+          [
+            3.25,
+            2.71,
+            13.0
+          ],
+          [
+            3.25,
+            2.59,
+            13.0
+          ]
+        ]
+      },
+      "hip_lean": {
+        "support": "crane_rigging",
+        "source_equipment": "hip_rig",
+        "receiver_equipment": "hip_rig",
+        "receiver_place": "bulky_fixture",
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.12
+        },
+        "rig_clearance": 1.4,
+        "up_y": 8.0,
+        "rack_contacts": [],
+        "console_position": [
+          7.8,
+          0,
+          22.8
+        ],
+        "overhead_y": 23.0,
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "title": "Lean cradle",
+        "payload": "assembly",
+        "load_uid": "lean",
+        "owner": "yaw",
+        "slot": "cradle",
+        "source_support": "heavy_rack_cradle",
+        "secured": {
+          "milestone": "cradle_seated"
+        },
+        "magnetic_points": {
+          "cradle_left": [
+            -0.84,
+            0.41,
+            0
+          ],
+          "cradle_right": [
+            0.84,
+            0.41,
+            0
+          ]
+        },
+        "spreader_points": [
+          [
+            -0.84,
+            0,
+            0
+          ],
+          [
+            0.84,
+            0,
+            0
+          ]
+        ],
+        "source_pose": {
+          "position": [
+            5.7,
+            0.45,
+            4.4
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            3.25,
+            2.9,
+            13
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "route_positions": [
+          [
+            5.7,
+            0.45,
+            4.4
+          ],
+          [
+            5.7,
+            5.2,
+            4.4
+          ],
+          [
+            3.25,
+            5.2,
+            4.4
+          ],
+          [
+            3.25,
+            5.2,
+            13.0
+          ],
+          [
+            3.25,
+            3.02,
+            13.0
+          ],
+          [
+            3.25,
+            2.9,
+            13.0
+          ]
+        ],
+        "mate_top_level": true
       }
     }
   },
@@ -7258,7 +8049,7 @@
         ]
       ],
       "panel": [
-        0.85,
+        -0.2,
         0,
         12
       ],
@@ -7643,8 +8434,8 @@
           "face": "west",
           "type": "L",
           "families": [
-            "PV-200",
-            "PV-120"
+            "PV-120",
+            null
           ],
           "label": "Hip",
           "x0": -7.5,
@@ -12397,13 +13188,45 @@
         "id": "bulky_pelvis_riser_-0.65",
         "parent": "bulky_insert_pelvis",
         "position": [
-          -0.65,
-          1.05,
+          -0.75,
+          0.78,
+          1.14
+        ],
+        "size": [
+          0.18,
+          1.08,
+          0.18
+        ],
+        "material": "steel",
+        "solid": true
+      },
+      {
+        "id": "bulky_pelvis_link_-0.65",
+        "parent": "bulky_insert_pelvis",
+        "position": [
+          -0.75,
+          1.36,
+          0.895
+        ],
+        "size": [
+          0.18,
+          0.08,
+          0.67
+        ],
+        "material": "steel",
+        "solid": true
+      },
+      {
+        "id": "bulky_pelvis_post_-0.65",
+        "parent": "bulky_insert_pelvis",
+        "position": [
+          -0.75,
+          1.435,
           0.65
         ],
         "size": [
           0.18,
-          0.94,
+          0.07,
           0.18
         ],
         "material": "steel",
@@ -12588,13 +13411,45 @@
         "id": "bulky_pelvis_riser_0.65",
         "parent": "bulky_insert_pelvis",
         "position": [
-          0.65,
-          1.05,
+          0.75,
+          0.78,
+          1.14
+        ],
+        "size": [
+          0.18,
+          1.08,
+          0.18
+        ],
+        "material": "steel",
+        "solid": true
+      },
+      {
+        "id": "bulky_pelvis_link_0.65",
+        "parent": "bulky_insert_pelvis",
+        "position": [
+          0.75,
+          1.36,
+          0.895
+        ],
+        "size": [
+          0.18,
+          0.08,
+          0.67
+        ],
+        "material": "steel",
+        "solid": true
+      },
+      {
+        "id": "bulky_pelvis_post_0.65",
+        "parent": "bulky_insert_pelvis",
+        "position": [
+          0.75,
+          1.435,
           0.65
         ],
         "size": [
           0.18,
-          0.94,
+          0.07,
           0.18
         ],
         "material": "steel",

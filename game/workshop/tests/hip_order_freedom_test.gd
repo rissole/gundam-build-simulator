@@ -6,6 +6,7 @@ extends "res://tests/kit/harness.gd"
 ## Mechanical evidence only; the order freedom is the user's playtest.
 const Interlocks=preload("res://scripts/leg_rig_interlocks.gd")
 const Layout=preload("res://scripts/hangar_layout.gd")
+const HIP_TRIPS=["socket_l","socket_r","hip_bearing","hip_yaw","hip_lean"]
 class Hands extends RefCounted:
 	func error(_id: String) -> String:return ""
 class Workshop extends "res://tests/kit/model_workshop.gd":
@@ -55,6 +56,10 @@ func gate(game: Node, id: String, uid: String) -> Gate:
 func routes(game: Node, hip: Gate, foot: Gate) -> void:
 	var crane:=Crane.new();game.add_child(crane);crane.game=game
 	crane.tasks=Layout.layout().crane.tasks
+	# The frame-up hip's rig trips (sockets, bearing, yoke, cradle) open the same
+	# group; this test starts once they have left their sources, with the built
+	# hip waiting for its delivery (hip_build_drive_test runs the rig trips).
+	for trip in HIP_TRIPS:place_load(game.model,crane.tasks[trip].load_uid,"held")
 	crane.task="pelvis";crane.uid="pelvis";crane.config={"spec":crane.tasks.pelvis}
 	crane.station="park";crane.raised=true
 	crane.END_IDS=["a","b"];crane.endpoints={"a":{"state":"stowed","point":""},"b":{"state":"stowed","point":""}}
@@ -101,7 +106,7 @@ func routes(game: Node, hip: Gate, foot: Gate) -> void:
 ## still waits its turn in crane.order, even when its receiver would accept.
 func order_gate(game: Node, crane: Node, hip: Gate, foot: Gate) -> void:
 	var order: Array=Layout.layout().crane.order
-	expect(order[0] is Array and order[0]==["pelvis","foot_cradle","shin","fork","spar"] and order.slice(1).all(func(step):return step is String),"one group (hip and first leg), then single steps")
+	expect(order[0] is Array and order[0]==HIP_TRIPS+["pelvis","foot_cradle","shin","fork","spar"] and order.slice(1).all(func(step):return step is String),"one group (hip rig trips, hip and first leg), then single steps")
 	expect(game.model.transfer_supported_assembly("pelvis","bulky_fixture","crane_rigging").is_empty() and game.model.transfer_supported_assembly("pelvis","crane_rigging","pelvis_gantry").is_empty(),"the hip is on the gantry")
 	hip.also=["core","head_baseplate"];var carrier:=gate(game,"foot_carrier","");carrier.also=["right_foot"]
 	var cassette:=gate(game,"arm_cassette","arm_cassette")

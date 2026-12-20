@@ -65,13 +65,24 @@ func run() -> void:
 	var locks=game.equipment.get_equipment("captive_controls")
 	Staging.fill(game,"pelvis",game.runtime.definition("pelvis").slots.keys().filter(func(sid):return not sid.begins_with("cylinder_")))
 	expect(game.model.milestone("pelvis","left_ring_secured") and not rail.action_error("clamps").is_empty(),"complete ring and stop cage alone cannot release pose support")
-	expect(game.model.carry_item("PV-200__003").is_empty(),"a compatible cartridge can be selected out of source order")
-	expect(not game.model.placement_error("pelvis","cylinder_1/upper_pin","PV-200__003").is_empty(),"a cartridge cannot substitute for an eye pin")
-	expect(game.model.install("pelvis","cylinder_1","PV-200__003").ok,"third physical cartridge fits first destination")
-	game.components.sync("pelvis")
+	# Cartridges are built on the cylinder jig (frame-up hip); the jig's
+	# neutral wheel is supplied here, its gate is hip_build_drive_test's.
+	expect(game.automation.suspend_at_station("cyl_3","jig_3").is_empty(),"a barrel is laid in the jig")
+	game.equipment.get_equipment("hip_rig").jig_neutral=true
+	Staging.fill(game,"cyl_3")
+	expect(game.model.milestone("cyl_3","ready") and game.model.move_assembly("cyl_3","held").is_empty(),"a compatible cartridge can be selected out of source order")
+	expect(not game.model.placement_error("pelvis","cylinder_1/upper_pin","cyl_3").is_empty(),"a cartridge cannot substitute for an eye pin")
+	expect(game.model.install("pelvis","cylinder_1","cyl_3").ok,"third physical cartridge fits first destination")
+	game.mount_build("cyl_3")
 	expect(not locks.request("left_hip_1").is_empty(),"cartridge parking does not permit neutral locking before pins")
 	for pair in [["upper","PV-P60220__006"],["lower","PV-P60220__005"]]:
 		expect(game.model.carry_item(pair[1]).is_empty() and game.model.install("pelvis","cylinder_1/"+pair[0]+"_pin",pair[1]).ok,"compatible eye pins retain their consumed identities")
+	# Supplied progress never mounts assemblies: the other two cartridges by hand.
+	for pair in [["cyl_1","cylinder_2"],["cyl_2","cylinder_3"]]:
+		game.automation.suspend_at_station(pair[0],"jig_"+pair[0].trim_prefix("cyl_"))
+		Staging.fill(game,pair[0])
+		expect(game.model.move_assembly(pair[0],"held").is_empty() and game.model.install("pelvis",pair[1],pair[0]).ok,"a built cartridge fits "+pair[1])
+		game.mount_build(pair[0])
 	Staging.fill(game,"pelvis")
 	expect(not rail.action_error("clamps").is_empty(),"complete mounting hardware still requires the three neutral locks")
 	for id in locks.specs:
@@ -118,6 +129,13 @@ func run() -> void:
 	if not deliver("right"):finish();return
 	expect(game.assembly_node("left_leg").global_transform.is_equal_approx(mounted),"right delivery leaves first fitted leg stationary")
 	expect(game.assembly_node("right_leg").global_position.is_equal_approx(Vector3(14.1,1.4,26)),"right delivery seats at independent mirrored socket")
+	Staging.fill(game,"pelvis")
+	for index in 3:
+		var build: String="cyl_"+str(index+4)
+		game.automation.suspend_at_station(build,"jig_"+str(index+1))
+		Staging.fill(game,build)
+		expect(game.model.move_assembly(build,"held").is_empty() and game.model.install("pelvis","right/cylinder_"+str(index+1),build).ok,"a built cartridge fits right/cylinder_"+str(index+1))
+		game.mount_build(build)
 	Staging.fill(game,"pelvis")
 	for id in locks.specs:
 		if id.begins_with("right_"):expect(locks.request(id).is_empty(),"right hip locks require its own pins and supported holder")

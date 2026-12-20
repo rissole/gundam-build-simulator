@@ -38,7 +38,6 @@ func setup() -> void:
 	for unit in hall.units:_unit(unit)
 	for section in hall.sections:_aisle(section)
 	for column in hall.columns:_column(column)
-	# The Foot Bay kit racks hold the frame-up foot's parts.
 	# Foot Bay kit racks: the stage's parts by the foot rig; compact drawers take
 	# small hand parts too, since pickup follows the part, not the furniture.
 	for column in hall.get("kit_columns",[]):
@@ -46,6 +45,13 @@ func setup() -> void:
 		_column(column)
 		for kind in game.bins:
 			if kind not in before:game.bins[kind].set_meta("kit",true)
+	# The hip kit racks beside the heavy module rig and the cylinder jig (hip
+	# overlay, section "hip_kit"); they keep the hall's drawer rule.
+	colours.hip_kit = game.material(Color("5f9bd1"))
+	var rotations: Dictionary = game.leg_content.get("hip_kit_rotations",{})
+	if not rotations.is_empty():
+		hall = hall.duplicate();hall.rotations = hall.rotations.merged(rotations)
+	for column in game.leg_content.get("hip_kit_columns",[]):_column(column)
 	_fasteners(hall.fasteners)
 	# The orientation room's rack stands apart, so it can hide with the room.
 	var room: Dictionary = preload("res://scripts/hangar_layout.gd").layout().workshop.orientation
