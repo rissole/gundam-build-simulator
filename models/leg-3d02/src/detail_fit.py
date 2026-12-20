@@ -22,11 +22,11 @@ if "knee" in bpy.data.collections:
 assert len(plates) == 5 and len(inventory) == 99
 assert sum(o["part_id"] == "LG-340" for o in context) == 2
 assert sum(o["part_id"].startswith("LG-110") for o in context) == 1
-with (root.parents[1] / "design/legs/leg-components.csv").open() as file:
+with (root.parents[1] / "design/legs/leg-components-detailed.csv").open() as file:
     spec = {
-        r["part_id"] + ("-L" if r["handed"] == "yes" else ""): r
+        r["part_id"]: r
         for r in csv.DictReader(file)
-        if r["subassembly"] == "thigh" and r["category"] == "armor"
+        if r["subassembly"] == "thigh-armor" and r["category"] == "armor"
     }
 assert set(spec) == set(plates)
 for pid, plate in plates.items():
@@ -173,7 +173,7 @@ def lifted(a, b):
     if a.name.startswith("W-") and (b.get("part_id") in plates or bracket(b)):
         assert a["owner"] in (b.name, b["part_id"])
         return a, b, Vector(a["axis"])
-    if a.name.startswith("LG-H") and b.name.startswith("W-"):
+    if a.name.startswith(("H-", "S-")) and b.name.startswith("W-"):
         assert (Vector(a["seat_m"]) - Vector(b["seat_m"])).length < 1e-6
         return a, b, Vector(a["axis"])
     if a.get("trace_mesh") and bracket(b):
@@ -249,7 +249,7 @@ def clear_of_hip(points, delta, axis_points, depth=0):
 
 # A bolt and washer must share their bearing plane, size and owner.
 washers = [o for o in inventory if o.name.startswith("W-")]
-bolts = [o for o in inventory if o.name.startswith("LG-H")]
+bolts = [o for o in inventory if o.name.startswith(("H-", "S-"))]
 assert len(washers) == len(bolts) == 44
 for bolt in bolts:
     seat = Vector(bolt["seat_m"])
@@ -258,31 +258,33 @@ for bolt in bolts:
     washers.remove(washer)
     assert washer["owner"] == bolt["owner"]
     assert (Vector(washer["axis"]) - axis).length < 1e-6
-    large = bolt["part_id"] == "LG-H36140"
+    large = bolt["part_id"] == "S-36140"
     assert washer["part_id"] == ("W-36" if large else "W-24")
     heights = [(p - seat).dot(axis) for p in surfaces[washer].p]
     assert (
         abs(min(heights)) < 1e-5
-        and abs(max(heights) - (0.005 if large else 0.004)) < 1e-5
+        and abs(max(heights) - (0.006 if large else 0.004)) < 1e-5
     )
     tail = min((p - seat).dot(axis) for p in surfaces[bolt].p)
-    assert abs(tail + (0.135 if large else 0.086)) < 1e-5
-    if bolt["part_id"] == "LG-H24090":
+    assert abs(tail + (0.134 if large else 0.086)) < 1e-5
+    if bolt["part_id"] == "H-24090":
         spar = next(o for o in context if o["part_id"] == "LG-120")
         assert surfaces[spar].tree.ray_cast(seat, -axis, 0.086)[0] is None
 report["matched_pairs"] = len(bolts)
 for pid, plate in plates.items():
     axis = Vector(plate["withdrawal"])
-    group = [plate] + [o for o in inventory if o.get("owner") == pid]
+    group = [plate] + [o for o in inventory if o.get("owner") == plate.name]
     off = {"LG-210-L": {"LG-200", "LG-220-L"}, "LG-215-L": {"LG-200", "LG-225-L"}}.get(
         pid, set()
     )
     fixed = [
         p
         for p in inventory + context
-        if p not in group and p.get("owner") not in off and p["part_id"] not in off
+        if p not in group
+        and p.get("owner", "").split("__")[0] not in off
+        and p["part_id"] not in off
     ]
-    bolts = [o for o in group if o["part_id"] == "LG-H36140"]
+    bolts = [o for o in group if o["part_id"] == "S-36140"]
     assert len(bolts) == 4
     for o in group:
         t = surfaces[o]
@@ -330,7 +332,10 @@ for pid, plate in plates.items():
         for f in cage.polygons
         for i in f.vertices
     )
-    cages[pid] = {"quads": len(cage.polygons), "max_plane_error_mm": round(1000 * warp, 4)}
+    cages[pid] = {
+        "quads": len(cage.polygons),
+        "max_plane_error_mm": round(1000 * warp, 4),
+    }
     assert warp < 0.0005, (pid, warp)
 report["plate_cages"] = cages
 report["front_joints"] = {}
@@ -340,7 +345,8 @@ for pid, sign in [("LG-210-L", -1), ("LG-215-L", 1)]:
     mesh = plates[pid].evaluated_get(graph).data
     mesh.calc_loop_triangles()
     gap = {
-        i for i, t in enumerate(mesh.loop_triangles)
+        i
+        for i, t in enumerate(mesh.loop_triangles)
         if mesh.materials[t.material_index].name == "K.Gap"
     }
     widths = []
@@ -349,6 +355,9 @@ for pid, sign in [("LG-210-L", -1), ("LG-215-L", 1)]:
     rail = bpy.data.meshes[plates[pid]["quad_cage"]].vertices
     direction = (-sign, 0, 0)
     for z in range(5760, 8510, 10):
+        # Fork pad windows interrupt this seam. The knee audit tests each pad face.
+        if 5969 <= z <= 6243:
+            continue
         for i in range(0, len(rail) - 4, 4):
             a, b = rail[i].co, rail[i + 4].co
             if a.z <= z / 1000 < b.z:

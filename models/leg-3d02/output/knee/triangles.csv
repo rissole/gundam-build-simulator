@@ -1,50 +1,76 @@
-instance_id,part_id,part_name,owner,merge_group,triangles
-H-12050__001,H-12050,M12x50 axle cap screw,LG-150,knee_joint,280
-H-12050__002,H-12050,M12x50 axle cap screw,LG-150,knee_joint,280
-LG-110-L__001,LG-110-L,Detachable knee fork,LG-120,knee_joint,34120
-LG-130__001,LG-130,Knee journal bearing,LG-100-L,knee_joint,5120
-LG-130__002,LG-130,Knee journal bearing,LG-100-L,knee_joint,5120
-LG-135__001,LG-135,Knee thrust spacer,LG-100-L,knee_joint,3072
-LG-135__002,LG-135,Knee thrust spacer,LG-100-L,knee_joint,3072
-LG-140__001,LG-140,Shouldered knee axle,LG-110-L,knee_joint,4344
-LG-150__001,LG-150,Axle retaining cap,LG-140,knee_joint,1796
-LG-300__001,LG-300,Kneecap shield,LG-310,knee_armour_shell,13732
-LG-310__001,LG-310,Kneecap bracket,LG-100-L,knee_armour_brackets,3664
-LG-320-L__001,LG-320-L,Knee side guard outer,LG-110-L,knee_armour_shell,10900
-LG-325-L__001,LG-325-L,Knee side guard inner,LG-110-L,knee_armour_shell,10900
-LG-330__001,LG-330,Recessed knee bearing cover,LG-110-L,knee_armour_shell,13932
-LG-330__002,LG-330,Recessed knee bearing cover,LG-110-L,knee_armour_shell,13932
-LG-H24090-A__009,LG-H24090-A,M24×90 captive screw,LG-320-L,knee_armour_shell,432
-LG-H24090-A__010,LG-H24090-A,M24×90 captive screw,LG-320-L,knee_armour_shell,432
-LG-H24090-A__011,LG-H24090-A,M24×90 captive screw,LG-325-L,knee_armour_shell,432
-LG-H24090-A__012,LG-H24090-A,M24×90 captive screw,LG-325-L,knee_armour_shell,432
-LG-H24090-A__013,LG-H24090-A,M24×90 captive screw,LG-300,knee_armour_shell,432
-LG-H24090-A__014,LG-H24090-A,M24×90 captive screw,LG-300,knee_armour_shell,432
-LG-H24090-A__015,LG-H24090-A,M24×90 captive screw,LG-300,knee_armour_shell,432
-LG-H24090-A__016,LG-H24090-A,M24×90 captive screw,LG-300,knee_armour_shell,432
-LG-H24090__017,LG-H24090,M24×90 hex screw,LG-310,knee_armour_brackets,240
-LG-H24090__018,LG-H24090,M24×90 hex screw,LG-310,knee_armour_brackets,240
-LG-H24090__019,LG-H24090,M24×90 hex screw,LG-310,knee_armour_brackets,240
-LG-H24090__020,LG-H24090,M24×90 hex screw,LG-310,knee_armour_brackets,240
-LG-H24100__001,LG-H24100,M24x100 knee fork bolt,LG-110-L,knee_joint,240
-LG-H24100__002,LG-H24100,M24x100 knee fork bolt,LG-110-L,knee_joint,240
-LG-H24100__003,LG-H24100,M24x100 knee fork bolt,LG-110-L,knee_joint,240
-LG-H24100__004,LG-H24100,M24x100 knee fork bolt,LG-110-L,knee_joint,240
-W-12__001,W-12,M12 washer,LG-150,knee_joint,160
-W-12__002,W-12,M12 washer,LG-150,knee_joint,160
-W-24__025,W-24,M24 washer,LG-110-L,knee_joint,160
-W-24__026,W-24,M24 washer,LG-110-L,knee_joint,160
-W-24__027,W-24,M24 washer,LG-110-L,knee_joint,160
-W-24__028,W-24,M24 washer,LG-110-L,knee_joint,160
-W-24__029,W-24,M24 washer,LG-320-L,knee_armour_shell,160
-W-24__030,W-24,M24 washer,LG-320-L,knee_armour_shell,160
-W-24__031,W-24,M24 washer,LG-325-L,knee_armour_shell,160
-W-24__032,W-24,M24 washer,LG-325-L,knee_armour_shell,160
-W-24__033,W-24,M24 washer,LG-300,knee_armour_shell,160
-W-24__034,W-24,M24 washer,LG-300,knee_armour_shell,160
-W-24__035,W-24,M24 washer,LG-300,knee_armour_shell,160
-W-24__036,W-24,M24 washer,LG-300,knee_armour_shell,160
-W-24__037,W-24,M24 washer,LG-310,knee_armour_brackets,160
-W-24__038,W-24,M24 washer,LG-310,knee_armour_brackets,160
-W-24__039,W-24,M24 washer,LG-310,knee_armour_brackets,160
-W-24__040,W-24,M24 washer,LG-310,knee_armour_brackets,160
+instance,part_id,owner,merge_group,triangles
+H-12040__001,H-12040,LG-330__001,knee_guards,240
+H-12040__002,H-12040,LG-330__001,knee_guards,240
+H-12040__003,H-12040,LG-330__001,knee_guards,240
+H-12040__004,H-12040,LG-330__001,knee_guards,240
+H-12040__005,H-12040,LG-330__002,knee_guards,240
+H-12040__006,H-12040,LG-330__002,knee_guards,240
+H-12040__007,H-12040,LG-330__002,knee_guards,240
+H-12040__008,H-12040,LG-330__002,knee_guards,240
+H-12050__001,H-12050,LG-150__001,thigh_frame,280
+H-12050__002,H-12050,LG-150__001,thigh_frame,280
+H-24070__001,H-24070,LG-155__001,thigh_frame,240
+H-24070__002,H-24070,LG-155__001,thigh_frame,240
+H-24070__003,H-24070,LG-155__002,thigh_frame,240
+H-24070__004,H-24070,LG-155__002,thigh_frame,240
+H-24090__017,H-24090,LG-310__001,shin_frame,240
+H-24090__018,H-24090,LG-310__001,shin_frame,240
+H-24090__019,H-24090,LG-310__001,shin_frame,240
+H-24090__020,H-24090,LG-310__001,shin_frame,240
+LG-110-L__001,LG-110-L,LG-120-L__001,thigh_frame,13960
+LG-130__001,LG-130,LG-100-L__001,shin_frame,5120
+LG-130__002,LG-130,LG-100-L__001,shin_frame,5120
+LG-135__001,LG-135,LG-100-L__001,thigh_frame,3072
+LG-135__002,LG-135,LG-100-L__001,thigh_frame,3072
+LG-140__001,LG-140,LG-110-L__001,thigh_frame,4344
+LG-150__001,LG-150,LG-140__001,thigh_frame,1796
+LG-155__001,LG-155,LG-110-L__001,thigh_frame,384
+LG-155__002,LG-155,LG-110-L__001,thigh_frame,384
+LG-300__001,LG-300,LG-310__001,calf_armour_shell,13732
+LG-310__001,LG-310,LG-100-L__001,shin_frame,3716
+LG-320-L__001,LG-320-L,LG-110-L__001,knee_guards,4034
+LG-325-L__001,LG-325-L,LG-110-L__001,knee_guards,4036
+LG-330__001,LG-330,LG-110-L__001,knee_guards,5396
+LG-330__002,LG-330,LG-110-L__001,knee_guards,5396
+LG-H24100__001,LG-H24100,LG-110-L__001,thigh_frame,240
+LG-H24100__002,LG-H24100,LG-110-L__001,thigh_frame,240
+LG-H24100__003,LG-H24100,LG-110-L__001,thigh_frame,240
+LG-H24100__004,LG-H24100,LG-110-L__001,thigh_frame,240
+S-24090__009,S-24090,LG-320-L__001,knee_guards,432
+S-24090__010,S-24090,LG-320-L__001,knee_guards,432
+S-24090__011,S-24090,LG-325-L__001,knee_guards,432
+S-24090__012,S-24090,LG-325-L__001,knee_guards,432
+S-24090__013,S-24090,LG-300__001,calf_armour_shell,432
+S-24090__014,S-24090,LG-300__001,calf_armour_shell,432
+S-24090__015,S-24090,LG-300__001,calf_armour_shell,432
+S-24090__016,S-24090,LG-300__001,calf_armour_shell,432
+W-12__001,W-12,LG-150__001,thigh_frame,160
+W-12__002,W-12,LG-150__001,thigh_frame,160
+W-12__003,W-12,LG-330__001,knee_guards,160
+W-12__004,W-12,LG-330__001,knee_guards,160
+W-12__005,W-12,LG-330__001,knee_guards,160
+W-12__006,W-12,LG-330__001,knee_guards,160
+W-12__007,W-12,LG-330__002,knee_guards,160
+W-12__008,W-12,LG-330__002,knee_guards,160
+W-12__009,W-12,LG-330__002,knee_guards,160
+W-12__010,W-12,LG-330__002,knee_guards,160
+W-24__025,W-24,LG-110-L__001,thigh_frame,160
+W-24__026,W-24,LG-110-L__001,thigh_frame,160
+W-24__027,W-24,LG-110-L__001,thigh_frame,160
+W-24__028,W-24,LG-110-L__001,thigh_frame,160
+W-24__029,W-24,LG-320-L__001,knee_guards,160
+W-24__030,W-24,LG-320-L__001,knee_guards,160
+W-24__031,W-24,LG-325-L__001,knee_guards,160
+W-24__032,W-24,LG-325-L__001,knee_guards,160
+W-24__033,W-24,LG-300__001,calf_armour_shell,160
+W-24__034,W-24,LG-300__001,calf_armour_shell,160
+W-24__035,W-24,LG-300__001,calf_armour_shell,160
+W-24__036,W-24,LG-300__001,calf_armour_shell,160
+W-24__037,W-24,LG-310__001,shin_frame,160
+W-24__038,W-24,LG-310__001,shin_frame,160
+W-24__039,W-24,LG-310__001,shin_frame,160
+W-24__040,W-24,LG-310__001,shin_frame,160
+W-24__041,W-24,LG-155__001,thigh_frame,160
+W-24__042,W-24,LG-155__001,thigh_frame,160
+W-24__043,W-24,LG-155__002,thigh_frame,160
+W-24__044,W-24,LG-155__002,thigh_frame,160

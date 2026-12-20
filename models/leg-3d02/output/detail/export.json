@@ -1,0 +1,26 @@
+{
+  "nodes": 99,
+  "unique_meshes": 16,
+  "triangles": 124484,
+  "merge_groups": {
+    "thigh_armour_brackets": 20072,
+    "thigh_armour_shell": 104412
+  },
+  "materials": [
+    "K.Steel",
+    "K.Frame",
+    "K.Ivory",
+    "K.Gap",
+    "K.Red",
+    "K.Grey",
+    "K.Ochre"
+  ],
+  "checks": [
+    "world_bounds",
+    "extras",
+    "normals",
+    "UV0",
+    "COLOR_0",
+    "triangle_counts"
+  ]
+}

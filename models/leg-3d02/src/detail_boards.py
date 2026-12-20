@@ -61,6 +61,16 @@ def sheet_crop(key):
     )
 
 
+def scale(pic, x, y, ppm, mm=500):
+    draw = ImageDraw.Draw(pic)
+    w = round(ppm * mm / 1000)
+    draw.rectangle((x - 10, y - 22, x + w + 147, y + 22), fill="white")
+    draw.line((x, y, x + w, y), fill=navy, width=6)
+    for t in [x, x + w]:
+        draw.line((t, y - 10, t, y + 10), fill=navy, width=4)
+    label(pic, x + w + 12, y, f"{mm} mm", 26, navy, True)
+
+
 assembled = []
 for name in ["front", "side", "back"]:
     model = capture(name)
@@ -78,6 +88,7 @@ for name in ["front", "side", "back"]:
     ]:
         label(page, x, 150, caption, 34, blue, True, anchor="mm")
         page.paste(img, (x - img.width // 2, 192))
+    scale(page, 1040, 1435, 288)
     page.save(out / f"{name}.png")
     assembled.append(page)
 
@@ -104,6 +115,7 @@ for centre, part in [
     x = 3010 - centre * 2000 / 12.5
     label(page, x, 966, part, 27, blue, True, anchor="mm")
 label(page, 36, 966, "LG-01     /     Exploded concept", 28, blue, True)
+scale(page, 2070, 863, 160, 1000)
 page.save(out / "exploded.png")
 contact = Image.new("RGB", (2880, 1260), "white")
 for i, img in enumerate(assembled):
@@ -128,6 +140,7 @@ for i, (shot, label_text) in enumerate(
     im.save(out / (shot + ".png"))
     page.paste(im.resize((1032, 688), Image.Resampling.LANCZOS), (29 + 1045 * i, 157))
     label(page, 545 + 1045 * i, 912, label_text, 36, blue, True, anchor="mm")
+    scale(page, 60 + 1045 * i, 804, 1032 / [1.18, 0.85, 0.664][i], 100)
 page.save(out / "mounts.jpg", quality=95, subsampling=0)
 capture("hero").save(out / "hero.png")
 

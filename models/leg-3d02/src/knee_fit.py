@@ -1,17 +1,19 @@
 """Audit installed interfaces, removal and the unpowered hinge in the saved Blender scene."""
 
+import copy
 import csv
 import hashlib
 import json
 import math
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from itertools import combinations
 from pathlib import Path
 
 import bmesh
 import bpy
 import numpy as np
+from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 root = Path(__file__).resolve().parents[1]
@@ -37,9 +39,18 @@ assert {o["part_id"] for o in thigh if o["part_id"].startswith("LG-260")} == {
     "LG-260-B",
 }
 for part in knee:
-    master = part["owner"] if part.get("axis") else part["part_id"]
-    expected = "shin" if master in {"LG-300", "LG-310", "LG-130", "LG-135"} else "thigh"
-    assert part["rigid_body"] == expected, part.name
+    master = part["owner"].split("__")[0] if part.get("axis") else part["part_id"]
+    expected = "shin" if master in {"LG-300", "LG-310", "LG-130"} else "thigh"
+    assert part["rigid_body"] == part["motion_group"] == expected, part.name
+    required = {
+        "LG-130": "shin_frame",
+        "LG-310": "shin_frame",
+        "LG-300": "calf_armour_shell",
+        "LG-330": "knee_guards",
+        "LG-320-L": "knee_guards",
+        "LG-325-L": "knee_guards",
+    }.get(master, "thigh_frame")
+    assert part["merge_group"] == required, part.name
 
 
 def turn(angle):
@@ -78,99 +89,247 @@ class Skin:
 
 
 skins = {o: Skin([o]) for o in all_parts}
-ids = Counter(o["part_id"] for o in knee)
-print(ids, flush=True)
-with (root.parents[1] / "design/legs/leg-components.csv").open() as f:
-    for row in csv.DictReader(f):
-        if "lug carrier" in row["name"]:
-            continue
-        if row["part_id"] in (
-            "LG-110",
-            "LG-130",
-            "LG-135",
-            "LG-140",
-            "LG-150",
-            "LG-300",
-            "LG-310",
-            "LG-320",
-            "LG-325",
-            "LG-330",
-            "H-12050",
-            "LG-H24100",
-        ):
-            pid = row["part_id"] + ("-L" if row["handed"] == "yes" else "")
-            assert ids[pid] == int(row["qty_per_leg"]), pid
-            assert all(
-                o["part_name"].replace("×", "x") == row["name"]
-                and o["finish"] == row["finish"]
-                for o in knee
-                if o["part_id"] == pid
-            ), pid
-assert len(knee) == 49 and ids["W-24"] == 16 and ids["W-12"] == 2
-assert ids["LG-H24090-A"] == 8 and ids["LG-H24090"] == 4
-assert sum(o["provisional"] for o in knee) == 24
-for o in knee:
-    proposed = o["part_id"] in ("LG-H24090-A", "LG-H24090") or (
-        o["part_id"] == "W-24" and o["owner"] != "LG-110-L"
-    )
-    assert o["provisional"] == proposed, o.name
-assert len({o.name for o in knee + thigh}) == len(knee + thigh)
-for o in knee:
-    bm = bmesh.new()
-    bm.from_mesh(o.data)
+D = bpy.data
+items = knee + thigh
+inv = defaultdict(list)
+for o in items:
+    inv[o["part_id"]].append(o)
+assert len(knee) == 75 and len(set(o.name for o in items)) == 174
+sources = {
+    p["source_id"]
+    for p in json.loads(
+        (
+            root.parents[1] / "game/workshop/assets/leg-prototype-content.json"
+        ).read_text()
+    )["parts"]
+}
+matched = [o["source_id"] for o in knee if o.get("source_id")]
+assert len(set(matched)) == len(matched) == 19 and set(matched) <= sources
+# External mounts use the handed CSV instance. Bare source IDs are only game aliases.
+for o in items:
+    if o.get("owner"):
+        assert o["owner"] in D.objects or o["owner"] in {
+            "LG-120-L__001",
+            "LG-100-L__001",
+        }, o.name
+    if o["part_id"] == "LG-110-L" or (
+        not o.get("axis") and o["merge_group"] == "thigh_armour_brackets"
+    ):
+        assert o["owner"] == "LG-120-L__001", o.name
+for family in inv.values():
+    assert len({o.data for o in family}) == 1
+spec = list(
+    csv.DictReader((root.parents[1] / "design/legs/leg-components-detailed.csv").open())
+)
+expected = Counter()
+for row in spec:
+    if (
+        row["subassembly"] in ("thigh-armor", "knee-joint", "knee-armor")
+        or row["subassembly"] == "thigh-frame"
+        and "knee fork" in row["name"].lower()
+    ):
+        expected[
+            row["part_id"],
+            row["name"],
+            row["finish"],
+            row["status"].startswith("provisional"),
+            row["category"] == "armor",
+        ] += int(row["qty_per_leg"])
+actual = Counter(
+    (o["part_id"], o["part_name"], o["finish"], o["provisional"], o["armor"])
+    for o in items
+)
+assert actual == expected, (actual - expected, expected - actual)
+for folder, group in [("knee", knee), ("detail", thigh)]:
+    mapping = {"H-24090": "LG-H24090", "S-24090": "LG-H24090-A", "S-36140": "LG-H36140"}
+    pairs = {
+        mapping[o["part_id"]] + o.name[-5:]: o.name
+        for o in group
+        if o["part_id"] in mapping
+    }
+    with (root / "output" / folder / "renames.csv").open() as f:
+        rows = list(csv.reader(f))[1:]
+        assert len(rows) == len(pairs) and pairs == dict(rows)
+report["inventory"] = dict(Counter(o["part_id"] for o in knee))
+report["hardware"] = {}
+receivers = {p.name: p for p in items}
+for prefix in ("LG-100", "LG-120"):
+    receivers[prefix] = next(o for o in context if o.name.startswith(prefix))
+for o in items:
+    assert np.isclose(np.linalg.norm(o["withdrawal"]), 1)
     assert (
-        all(e.is_manifold and e.is_contiguous for e in bm.edges)
-        and bm.calc_volume(signed=True) > 0
-    ), o.name
-    bm.free()
-    if o["armor"]:
-        assert bpy.data.meshes[o["trace_mesh"]].use_fake_user
-    if o.get("axis") and not o.name.startswith("W-"):
-        seat = np.array(o["seat_m"])
-        axis = np.array(o["axis"])
-        (washer,) = [
-            w
-            for w in knee
-            if w.name.startswith("W-")
-            and w["owner"] == o["owner"]
-            and np.linalg.norm(seat - w["seat_m"]) < 1e-6
-        ]
-        thickness = 2.5 if washer["part_id"] == "W-12" else 4
-        length = {"LG-H24100": 100, "H-12050": 50}.get(o["part_id"], 90)
-        assert np.allclose(axis, washer["axis"])
-        projection = (skins[washer].p + pivot - seat) @ axis * 1000
-        assert np.allclose(
-            [projection.min(), projection.max()], [0, thickness], atol=0.002
-        )
+        len({p["motion_group"] for p in items if p["merge_group"] == o["merge_group"]})
+        == 1
+    )
+    if o in knee:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
         assert (
-            abs(((skins[o].p + pivot - seat) @ axis).min() * 1000 + length - thickness)
-            < 0.002
+            all(e.is_manifold and e.is_contiguous for e in bm.edges)
+            and bm.calc_volume(signed=True) > 0
+        ), o.name
+        bm.free()
+        if o["armor"]:
+            assert D.meshes[o["trace_mesh"]].use_fake_user
+    if not o.get("axis") or o.name.startswith("W-"):
+        continue
+    mount = receivers[o["owner"]]
+    axis = np.array(o["axis"])
+    seat = np.array(o["seat"]) - pivot
+    assert (
+        np.allclose(axis, o["withdrawal"]) and abs(np.linalg.norm(axis) - 1) < 0.00001
+    )
+    (w,) = [
+        p
+        for p in items
+        if p.name.startswith("W-")
+        and p["owner"] == o["owner"]
+        and np.allclose(p["seat"], o["seat"], rtol=0, atol=1e-6)
+    ]
+    assert np.allclose(w["axis"], axis)
+    size = int(w["part_id"][2:])
+    thickness = {12: 2.5, 24: 4, 36: 6}[size]
+    height = (skins[w].p - seat) @ axis * 1000
+    assert np.allclose([height.min(), height.max()], [0, thickness], atol=0.003)
+    length = int(o["part_id"][-3:])
+    p = (skins[o].p - seat) * 1000
+    depths = p @ axis
+    assert abs(depths.min() + length - thickness) < 0.003, o.name
+    # First outboard flange of the bolt and the broad ring of the washer.
+    radial = np.linalg.norm(p - depths[:, None] * axis, axis=1)
+    assert (
+        abs(depths[(radial > size * 0.55) & (depths >= -0.002)].min() - thickness)
+        < 0.004
+    ), o.name
+    pid = mount["part_id"]
+    land = mount
+    if pid == "LG-110-L":
+        land = receivers["LG-120"]
+    unit = np.array(Vector(axis).orthogonal().normalized())
+    cross = np.cross(axis, unit)
+
+    def directions():
+        for ang in np.arange(8) * math.pi / 4:
+            yield unit * math.cos(ang) + cross * math.sin(ang)
+
+    # Probe bearing planes and the actual coaxial bore, including the receiver.
+    for u in directions():
+        at = seat + u * size * 0.717e-3
+        distance = skins[land].tree.ray_cast(at + axis * 0.0002, -axis, 0.0004)[3]
+        assert distance is not None and abs(distance - 0.0002) < 0.00001, (
+            o.name,
+            land.name,
+            distance,
         )
-report["inventory"] = dict(ids)
+    start = {"LG-330": 21, "LG-155": 30, "LG-150": 35, "LG-110-L": 40}.get(
+        pid, 78 if size == 36 else 54 if o.name.startswith("S-") else 46
+    )
+    target = receivers.get(
+        {
+            "LG-150": "LG-140__001",
+            "LG-310": "LG-100",
+            "LG-300": "LG-310__001",
+            "LG-110-L": "LG-110-L__001",
+            "LG-330": "LG-110-L__001",
+            "LG-155": "LG-110-L__001",
+            "LG-320-L": "LG-110-L__001",
+            "LG-325-L": "LG-110-L__001",
+        }.get(pid, "LG-120")
+    )
+    if o.name.startswith("S-") and o in thigh:
+        if size == 24:
+            target = mount
+        else:
+            bracket = {
+                "LG-200": "260-B" if seat[0] > 0 else "260-A",
+                "LG-210-L": "265-L",
+                "LG-215-L": "266-L",
+                "LG-220-L": "270-L",
+                "LG-225-L": "271-L",
+            }[pid]
+            target = receivers["LG-" + bracket + "__001"]
+    tail = length - thickness
+
+    def bore(part, d):
+        c = seat - axis * d * 0.001
+        ds = [skins[part].tree.ray_cast(c, u, size * 0.00085)[3] for u in directions()]
+        return all(r is not None and size * 0.485 < 1000 * r < size * 0.84 for r in ds)
+
+    assert bore(land, 1), (o.name, land.name)
+    depths = np.arange(start + 0.25, tail, 0.5)
+    engaged = [d for d in depths if bore(target, d)]
+    assert engaged and len(engaged) * 0.5 >= size * 0.45, (o.name, target.name, engaged)
+    assert (
+        skins[target].tree.ray_cast(seat - axis * 0.0001, -axis, tail * 0.001 - 0.0001)[
+            0
+        ]
+        is None
+    ), (o.name, target.name)
+    report["hardware"][o.name] = dict(
+        washer=w.name,
+        land=land.name,
+        receiver=target.name,
+        grip_mm=start,
+        tail_mm=tail,
+        engaged_mm=len(engaged) * 0.5,
+        washer_mm=thickness,
+    )
+assert len(report["hardware"]) == 74
+print("Hardware pairs", len(report["hardware"]), flush=True)
+contacts = []
 
 
 def normal(o):
-    if o.name.startswith("LG-110"):
-        return (0, 0, -1)
-    if o.name.startswith("LG-135"):
-        return (1 if "002" in o.name else -1, 0, 0)
-    return o.get("withdrawal", o.get("axis"))
+    return (0, 0, 1) if o.name.startswith("LG-120.") else o.get("withdrawal")
 
 
-contacts = []
 for a, b in combinations(all_parts, 2):
-    if a not in knee:
+    if a not in knee or not skins[a].tree.overlap(skins[b].tree):
         continue
-    if not skins[a].tree.overlap(skins[b].tree):
-        continue
-    for u, v in [(a, b), (b, a)]:
-        if normal(u) and not skins[u].overlaps(skins[v], np.array(normal(u)) * 0.0001):
-            break
+    if a.name.startswith("LG-155") and b.name.startswith("LG-100"):
+        assert not skins[a].overlaps(skins[b], np.array([0, 0, 0.0001]))
     else:
-        raise AssertionError((a.name, b.name))
+        assert any(
+            normal(u) and not skins[u].overlaps(skins[v], np.array(normal(u)) * 0.0001)
+            for u, v in ((a, b), (b, a))
+        ), (a.name, b.name)
     contacts.append([a.name, b.name])
 report["contacts_separating_at_0.1_mm"] = contacts
-print("Seats", len(contacts), flush=True)
+print("Contacts", len(contacts), flush=True)
+fork = D.objects["LG-110-L__001"]
+for s in [-1, 1]:
+    for y in range(-110, 171, 2):
+        for z in range(5980, 6221, 2):
+            start = (
+                s * 1.5,
+                np.clip(y, -109.99, 169.99) * 0.001,
+                np.clip(z, 5980.01, 6219.99) * 0.001 - 5.1,
+            )
+            d = skins[fork].tree.ray_cast(start, (-s, 0, 0))[3]
+            assert d and abs(d - 0.7) < 0.00001, (s, y, z, d)
+    for obst in all_parts:
+        if obst == fork:
+            continue
+        # Conservative rejection using the swept prism of the entire pad.
+        xyz = skins[obst].p[skins[obst].ids] * [s, 1, 1]
+        mask = (xyz.max(1) >= [0.8, -0.110, 0.880]).all(1) & (
+            xyz.min(1) <= [2, 0.170, 1.120]
+        ).all(1)
+        for i in range(8):
+            if not mask.any():
+                break
+            q = xyz[mask]
+            mid = (q + np.roll(q, -1, 1)) * 0.5
+            xyz = np.concatenate(
+                [mid]
+                + [np.stack([q[:, j], mid[:, j], mid[:, j - 1]], 1) for j in range(3)]
+            )
+            mask = (xyz.max(1) >= [0.8, -0.110, 0.880]).all(1) & (
+                xyz.min(1) <= [2, 0.170, 1.120]
+            ).all(1)
+        assert not mask.any(), (s, obst.name)
+report["pad_rays"] = 2 * 141 * 121
+print("Pads clear", flush=True)
 
 
 def check_path(o, obstacles, direction, distances, start=None):
@@ -194,275 +353,155 @@ def check_path(o, obstacles, direction, distances, start=None):
 
 steps = [0.1, *range(1, 91), *range(95, 301, 5), *range(310, 1201, 10)]
 report["withdrawal_samples_mm"] = steps
-for pid in ["LG-300", "LG-320-L", "LG-325-L"]:
-    group = [o for o in knee if o["part_id"] == pid or o["owner"] == pid]
-    direction = np.array(bpy.data.objects[pid + "__001"]["withdrawal"])
-    for o in group:
-        lift = 34 if o.name.startswith("LG-H") else 0
+
+
+# Reverse fitting stations. Separate each closure as a unit with its hardware.
+# A24 has a two-leg exit after clearing its bore. Unload S16 by 0.1 degree.
+def family(o):
+    return o["owner"].split("__")[0] if o.get("axis") else o["part_id"]
+
+
+def pieces(body):
+    return [body] + [o for o in items if o.get("axis") and o["owner"] == body.name]
+
+
+remaining = all_parts.copy()
+paths = {}
+
+
+def pull(part, obstacles, travel=1200, lift=0):
+    direction = np.array(part["withdrawal"])
+    check_path(part, obstacles, direction, [d + lift for d in steps if d <= travel])
+    paths[part.name] = [travel, lift]
+
+
+def remove(body, obstacles):
+    kit = pieces(body)
+    others = [o for o in obstacles if o not in kit]
+    for o in kit:
+        lift = 34 if o.name.startswith("S-") else 0
         if lift:
-            check_path(o, [p for p in all_parts if p != o], direction, steps[:35])
-        check_path(
-            o,
-            [p for p in all_parts if p not in group],
-            direction,
-            [mm + lift for mm in steps],
-        )
-    print(pid, "withdrawal OK", flush=True)
-for o in knee:
-    if o["part_id"] == "LG-330":
-        sign = 1 if "002" in o.name else -1
-        removed = "LG-325-L" if sign == 1 else "LG-320-L"
-        check_path(
-            o,
-            [
-                p
-                for p in all_parts
-                if p != o and p.get("owner") != removed and p["part_id"] != removed
-            ],
-            np.array([sign, 0, 0]),
-            steps,
-        )
-# The end of the axle that passes through the bore must clear both journals.
-shaft = bpy.data.objects["LG-140__001"]
-check_path(
-    shaft,
-    [
-        o
-        for o in all_parts
-        if o["part_id"]
-        not in ["LG-140", "LG-150", "H-12050", "W-12", "LG-320-L", "LG-330"]
-        and o.get("owner") != "LG-320-L"
-    ],
-    np.array([-1, 0, 0]),
-    steps,
-)
-print("axle OK", flush=True)
-# With the guards and caps off, remove the two retaining screws, their
-# washers, and then the cap. Check the bracket similarly after the shield.
-for pid, removed, axis in [
-    ("LG-150", {"LG-325-L", "LG-330"}, [1, 0, 0]),
-    ("LG-310", {"LG-300"}, [0, 1, 0]),
-]:
-    axis = np.array(axis)
-    fixed = [
-        o
-        for o in all_parts
-        if o["part_id"] not in removed and o.get("owner") not in removed
-    ]
-    for piece in ("bolt", "washer", "body"):
-        group = [
-            o
-            for o in fixed
-            if o.get("owner") == pid
-            and o.get("axis")
-            and o.name.startswith("W-") == (piece == "washer")
-        ]
-        if piece == "body":
-            group = [o for o in fixed if o["part_id"] == pid]
-        for o in group:
-            fixed.remove(o)
-            if pid == "LG-310" and piece != "body":
-                # The broad forward land blocks a full straight pull. Once
-                # clear of the base plate, take each part out to its own side.
-                check_path(o, fixed, axis, [mm for mm in steps if mm <= 110])
-                side = np.array([np.sign(o["seat_m"][0]), 0, 0])
-                check_path(o, fixed, side, steps, start=0.110 * axis)
-            else:
-                check_path(o, fixed, axis, steps)
-    print(pid, "withdrawal OK", flush=True)
-report["bracket_hardware_path_mm"] = [
-    "+Y 110",
-    "outward along corresponding X axis 1200",
+            check_path(
+                o, [p for p in obstacles if p != o], np.array(o["axis"]), steps[:35]
+            )
+        pull(o, others, lift=lift)
+    return others
+
+
+for name in ["LG-300", "LG-320-L", "LG-325-L"]:
+    remove(inv[name][0], remaining)
+remaining = [
+    o for o in remaining if family(o) not in {"LG-300", "LG-320-L", "LG-325-L"}
 ]
-report["withdrawal_checked"] = [
-    "LG-300",
-    "LG-320-L",
-    "LG-325-L",
-    "LG-330 x2",
-    "LG-310",
-    "LG-150",
-    "LG-140",
-]
-
-
-# Triangle distances. Test vertex/face candidates with Blender's BVH and
-# interior edge pairs on successively smaller boxes. Distances in metres.
-def edges(p, tri):
-    indices = np.sort(
-        np.vstack([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]), axis=1
+print("Shield and guards clear", flush=True)
+for body in inv["LG-330"]:
+    remaining = remove(body, remaining)
+# Only the bracket hardware needs a dogleg, with the shield off.
+body = inv["LG-310"][0]
+for o in sorted(pieces(body)[1:], key=lambda p: p.name):
+    remaining.remove(o)
+    pull(o, remaining, 110)
+    axis = np.array(o["axis"])
+    side = np.array([np.sign(o["seat"][0]), 0, 0])
+    check_path(o, remaining, side, steps, start=0.110 * axis)
+    paths[o.name].append(side.tolist())
+remaining = remove(body, remaining)
+print("Covers and bracket clear", flush=True)
+# Check structural stations without later closure steps or legacy drives.
+boss = receivers["LG-100"]
+spar = receivers["LG-120"]
+remaining = [o for o in remaining if o in knee] + [boss, spar]
+neutral = skins[boss]
+unloaded = copy.copy(neutral)
+unloaded.p = neutral.p @ turn(0.1)
+unloaded.tree = unloaded.at()
+unloaded.lo = unloaded.p.min(0)
+unloaded.hi = unloaded.p.max(0)
+skins[boss] = unloaded
+for o in inv["LG-155"]:
+    remaining = remove(o, remaining)
+skins[boss] = neutral
+# Actual S14 approach on the unmodified predecessor. Keep failures separate
+# from the proposed relief below. No changes to the saved spar context.
+flange = sorted(pieces(fork)[1:], key=lambda p: p.name)
+s14 = {}
+for o in flange:
+    try:
+        pull(o, [p for p in remaining if p != o and p not in flange])
+    except AssertionError as err:
+        part, blocker, first = err.args[0]
+        assert blocker == spar.name
+        s14[o.name] = first
+report["S14_blocked_first_mm"] = s14
+report["withdrawal_status"] = "blocked at inherited S14 spar" if s14 else "clear"
+if s14:
+    print("FAIL: inherited S14 access", s14, flush=True)
+    # Evaluate a local pocket in the next spar, ceiling 6.10 m, leaving
+    # the existing seat and through bore intact. Test each leg of the exit.
+    cutters = []
+    for x in (-0.25, 0.25):
+        for s in (-1, 1):
+            bpy.ops.mesh.primitive_cube_add(size=1, location=(x, s * 0.385, 6.055))
+            cutter = bpy.context.object
+            cutter.dimensions = (0.064, 0.45, 0.090)
+            cutters.append(cutter)
+            mod = spar.modifiers.new("S14 proposal", "BOOLEAN")
+            mod.operation = "DIFFERENCE"
+            mod.solver = "MANIFOLD"
+            mod.object = cutter
+    bpy.context.view_layer.update()
+    baseline = skins[spar]
+    skins[spar] = Skin([spar])
+    # Confirm that the test has an intact seat and original rail and that
+    # it did not accidentally discard the entire casting.
+    assert np.allclose(skins[spar].hi, baseline.hi) and np.allclose(
+        skins[spar].lo, baseline.lo
     )
-    return p[np.unique(indices, axis=0)]
-
-
-def boxdist(a, b):
-    return np.linalg.norm(np.maximum(0, np.maximum(a[0] - b[1], b[0] - a[1])))
-
-
-class EdgeBox:
-    def __init__(self, e):
-        self.e = e
-        self.bound = (e.min((0, 1)), e.max((0, 1)))
-        self.children = None
-
-    def split(self):
-        if not self.children:
-            mid = self.e.mean(1)
-            order = np.argsort(mid[:, np.ptp(mid, axis=0).argmax()])
-            self.children = [EdgeBox(self.e[i]) for i in np.array_split(order, 2)]
-        return self.children
-
-
-def edge_min(a, b, d):
-    if boxdist(a.bound, b.bound) >= d:
-        return d
-    if len(a.e) < len(b.e):
-        a, b = b, a
-    if len(a.e) > 48:
-        for node in a.split():
-            d = edge_min(node, b, d)
-        return d
-
-    # Closest points of two lines that both fall within the segments.
-    def dot(x, y):
-        return np.einsum("...i,...i->...", x, y)
-
-    x, y = a.e[:, None, 0], b.e[None, :, 0]
-    u, v = a.e[:, None, 1] - x, b.e[None, :, 1] - y
-    w = x - y
-    uu, vv, uv = dot(u, u), dot(v, v), dot(u, v)
-    uw, vw = dot(u, w), dot(v, w)
-    den = uu * vv - uv * uv
-    s = uv * vw - vv * uw
-    t = uu * vw - uv * uw
-    inside = (den > 0) & (s > 0) & (s < den) & (t > 0) & (t < den)
-    if inside.any():
-        delta = (
-            s[inside, None] * np.broadcast_to(u, (*s.shape, 3))[inside]
-            - t[inside, None] * np.broadcast_to(v, (*t.shape, 3))[inside]
-        ) / den[inside, None]
-        return min(d, np.linalg.norm(w[inside] + delta, axis=1).min())
-    return d
-
-
-def clearance(a, b, angle):
-    x = a.p @ turn(angle)
-    tree = BVHTree.FromPolygons(x.tolist(), a.t, all_triangles=True)
-    assert not tree.overlap(b.tree), angle
-    d = 10.0
-    for points, target in [(x, b.tree), (b.p, tree)]:
-        for q in points:
-            r = target.find_nearest(q, d)[3]
-            if r is not None:
-                d = min(d, r)
-
-    def near(p, ids, other):
-        e = edges(p, ids)
-        gap = np.maximum(
-            0, np.maximum(e.min(1) - other.max(0), other.min(0) - e.max(1))
+    for o in flange:
+        remaining.remove(o)
+        start = np.array([0, 0, 0.105])
+        side = np.array([0, np.sign(o["seat"][1]), 0])
+        check_path(o, remaining, np.array(o["axis"]), [mm for mm in steps if mm <= 105])
+        check_path(o, remaining, side, steps, start=start)
+        paths[o.name] = dict(
+            proposal_only=True, up_mm=105, lateral_mm=(side * 1200).tolist()
         )
-        return EdgeBox(e[np.linalg.norm(gap, axis=1) <= d + 0.00001])
-
-    return round(1000 * edge_min(near(x, a.ids, b.p), near(b.p, b.ids, x), d), 3)
-
-
-def group(numbers):
-    return Skin(
-        [
-            o
-            for o in knee
-            if o["part_id"] in numbers or o["owner"] in numbers and o.get("axis")
-        ]
-    )
-
-
-shield = group(["LG-300"])
-guard = group(["LG-320-L", "LG-325-L", "LG-330"])
-plates = Skin(thigh)
-fork = group(["LG-110-L", "LG-140", "LG-150"])
-ram = Skin([o for o in context if o.name.startswith(("LG-340", "LG-345", "LG-346"))])
-moving = group(["LG-300", "LG-310"])
-stub = skins[next(o for o in context if o.name.startswith("LG-100"))]
-
-
-# Bound motion between samples. A triangle turns by at most the largest
-# vertex radius times half the sample interval. Reject distant triangle
-# boxes, then subdivide unresolved angular intervals at their midpoint.
-def sweep(a, b):
-    radius = np.linalg.norm(a.p[:, 1:], axis=1).max()
-    bt = b.p[b.ids]
-    blo = bt.min(1)
-    bhi = bt.max(1)
-    count = 0
-
-    def segment(lo, hi):
-        nonlocal count
-        mid = (lo + hi) * 0.5
-        points = a.p @ turn(mid)
-        count += 1
-        d = radius * math.radians((hi - lo) * 0.5) + 0.00001
-        tr = points[a.ids]
-        low = tr.min(1) - d
-        high = tr.max(1) + d
-        mask = ((low <= b.hi) & (high >= b.lo)).all(1)
-        if not mask.any():
-            return
-        nearby = ((blo <= high[mask].max(0)) & (bhi >= low[mask].min(0))).all(1)
-        if not nearby.any():
-            return
-        low = low[mask]
-        high = high[mask]
-        al = blo[nearby]
-        ah = bhi[nearby]
-        overlap = any(
-            np.any(np.all((al <= u) & (ah >= l), axis=1)) for l, u in zip(low, high)
+        seat = np.array(o["seat"]) - pivot
+        assert (
+            skins[spar].tree.ray_cast(seat + [0.017, 0, 0.001], (0, 0, -1), 0.002)[0]
+            is not None
         )
-        if not overlap:
-            return
-        if hi - lo <= 2:
-            # Even where long triangle boxes overlap, exact surface
-            # separation greater than the arc bound certifies this interval.
-            gap = clearance(a, b, mid) / 1000
-            if gap > d + 0.00001:
-                return
-            assert hi - lo > 0.02, (lo, hi, gap, d)
-        segment(lo, mid)
-        segment(mid, hi)
-
-    segment(0, 120)
-    return count
-
-
-results = {}
-for name, a, b, rotates in [
-    ("guard_thigh", guard, plates, False),
-    ("guard_drive_context", guard, ram, False),
-    ("shield_thigh", shield, plates, True),
-    ("shield_guard", shield, guard, True),
-    ("shield_bracket_fork", moving, fork, True),
-    ("bracket_thigh", group(["LG-310"]), plates, True),
-    ("bracket_guard", group(["LG-310"]), guard, True),
-    ("upper_shin_thigh", stub, plates, True),
-    ("upper_shin_guard", stub, guard, True),
-    ("upper_shin_fork", stub, skins[bpy.data.objects["LG-110-L__001"]], True),
-]:
-    low = clearance(a, b, 0)
-    high = clearance(a, b, 120) if rotates else low
-    if name == "guard_drive_context":
-        high = None  # disconnected during flex
-    print(name, low, high, flush=True)
-    count = sweep(a, b) if rotates else 0
-    results[name] = {"neutral_mm": low, "flexed_mm": high, "intervals": count}
-report["provisional_flex_degrees"] = [0, 120]
-report["clearances"] = results
-
-
-def span(deg):
-    return np.linalg.norm(
-        np.array([0.46, -0.46, 1.3]) - np.array([0.44, -0.50, -0.80]) @ turn(deg)
+    for c in cutters:
+        spar.modifiers.remove(
+            next(m for m in spar.modifiers if m.type == "BOOLEAN" and m.object == c)
+        )
+        bpy.data.objects.remove(c, do_unlink=True)
+    skins[spar] = baseline
+    bpy.context.view_layer.update()
+    print("Proposed S14 access clear", flush=True)
+else:
+    for o in flange:
+        remaining.remove(o)
+remaining.remove(spar)
+check_path(spar, remaining, np.array([0, 0, 1]), steps)
+for p in ["LG-150", "LG-140", "LG-110-L", "LG-135", "LG-130"]:
+    for o in inv[p]:
+        remaining = remove(o, remaining)
+assert remaining == [boss]
+print("Axle, fork, spacers and journals clear", flush=True)
+# Bracket feet, before the corresponding plates. The joint and drive seats
+# are installed, the covers and the front wrap are off.
+stays = [o for o in thigh if o["merge_group"] == "thigh_armour_brackets"]
+for body in stays:
+    if body.get("axis"):
+        continue
+    remove(
+        body, stays + context + [o for o in knee if o["merge_group"] == "thigh_frame"]
     )
-
-
-report["eye_span_m"] = {str(deg): span(deg) for deg in [0, 40, 41, 120]}
-out = Path(sys.argv[-1]) if "--" in sys.argv else root / "work/knee/fit.json"
-out.parent.mkdir(parents=True, exist_ok=True)
+assert all(o.name in paths for o in knee)
+report["withdrawals_mm"] = paths
+report["bracket_hardware_side_exit_mm"] = 1200
+report["stop_unload_deg"] = 0.1
+out = Path(sys.argv[-1]) if "--" in sys.argv else root / "output/knee/fit.json"
 out.write_text(json.dumps(report, indent=2) + "\n")
+print("Checked", len(paths), "paths")

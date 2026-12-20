@@ -59,12 +59,39 @@ def art(key):
     )
 
 
+def scale(pic, x, y, ppm, mm=500):
+    draw = ImageDraw.Draw(pic)
+    w = round(ppm * mm / 1000)
+    draw.rectangle((x - 10, y - 20, x + w + 124, y + 20), fill="white")
+    draw.line((x, y, x + w, y), fill=navy, width=6)
+    for t in [x, x + w]:
+        draw.line((t, y - 9, t, y + 9), fill=navy, width=4)
+    label(pic, x + w + 14, y, f"{mm} mm", 22, navy, True, "lm")
+
+
 def save(pic, name, folder=out):
+    if name.endswith("-comparison") and name != "exploded-comparison":
+        scale(pic, 1225, 1234, 400)
+    if name == "exploded-comparison":
+        scale(pic, 1980, 915, 968 / 2.29 * 2160 / 3030)
+    if name == "comparison":
+        scale(pic, 810, 2240, 400 * 704 / 1152)
+    if name == "mounts":
+        scale(pic, 65, 1215, 1080 / 1.28, 200)
+        scale(pic, 1610, 1215, 1080 / 1.17, 200)
+    if name == "travel":
+        scale(pic, 65, 1095, 952 / 2.86)
+
     pic.save(folder / (name + ".jpg"), quality=94, subsampling=0)
 
 
 def compare():
-    all_views = page(2220, 2390, "Left knee    /    03", "LG-01-3D-02    /    Neutral")
+    all_views = page(
+        2220,
+        2390,
+        "Left knee    /    %02d" % int(sys.argv[1]),
+        "LG-01-3D-02    /    Neutral",
+    )
     names = [
         "LG-01   /   As drawn",
         "Model   /   True proportions",
@@ -135,7 +162,7 @@ def exploded():
         pic,
         3020,
         946,
-        "Display rotations expose the locking shoulders and the faces of both bearing covers.",
+        "Exploded display    /    LG-300, LG-320-L, LG-325-L and both LG-330 covers",
         27,
         bold=False,
     )
@@ -212,4 +239,5 @@ if __name__ == "__main__":
     compare()
     exploded()
     travel()
-    strips()
+    if int(sys.argv[1]) == 3:
+        strips()

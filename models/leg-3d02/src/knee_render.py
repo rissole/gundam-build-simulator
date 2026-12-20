@@ -2,6 +2,7 @@
 
 import math
 import os
+import sys
 from pathlib import Path
 
 import bpy
@@ -103,6 +104,29 @@ def reset():
         o.hide_render = False
 
 
+# Isolate a seated pair for the thickness comparison. The earlier source
+# uses the old family code and has no cylinder reserve.
+fastener = next(o for o in thigh if o.name in ("LG-H36140__013", "S-36140__013"))
+for o in objects:
+    o.hide_render = o != fastener and o.name != "W-36__013"
+study(
+    "washer",
+    (-1, 0, 0),
+    Vector(fastener["seat_m"]) + Vector((0, -0.003, 0)),
+    0.09,
+    (1080, 900),
+)
+reset()
+if "knee_cylinder_reserve" not in D.objects and os.getenv("SHOTS") == "washer":
+    sys.exit(0)
+study("cover", (-1, 0.065, 0.06), (-0.74, 0, 5.1), 0.77, (1080, 900))
+for o in knee:
+    if o.name == "LG-330__001" or o["owner"] == "LG-330__001":
+        o.hide_render = True
+study("bore", (-1, 0.065, 0.06), (-0.74, 0, 5.1), 0.77, (1080, 900))
+reset()
+study("rake", (-0.86, -1, 0.29), (0, 0, 5.32))
+study("above", (-0.26, -0.55, 1.7), (0, 0, 8.28), 3, (1450, 1392))
 for name, d in [("front", (0, 1, 0)), ("side", (1, 0, 0)), ("back", (0, -1, 0))]:
     study(name, d, (0, 0, 5.32))
 for o in knee:
@@ -116,28 +140,36 @@ for o in thigh + context:
     o.hide_render = True
 study("joint", (-0.78, 1, 0.45), origin, 2, (1512, 1080))
 for o in knee:
-    if o["merge_group"] != "knee_joint":
+    if o["merge_group"] != "thigh_frame" and o["part_id"] != "LG-130":
         o.hide_render = True
 # Hide the four bolts and washers normally seated above the missing spar.
 for o in knee:
-    if o.get("axis") and o["owner"] == "LG-110-L":
+    if o.get("axis") and o["owner"] == "LG-110-L__001":
         o.hide_render = True
-study("fork", (0.87, 1, 0.55), (0, -0.12, 5.32), 1.72, (1420, 1080))
+study("fork", (0.87, 1, 0.55), (0, -0.08, 5.46), 2.28, (1420, 1080))
 study("cap", (1, 0.085, 0.12), (0.54, 0, 5.10), 0.49, (1016, 918))
+for o in context:
+    if o.name.startswith("LG-100"):
+        o.hide_render = False
+study("stop", (-0.69, 1, 0.38), (-0.35, 0.26, 5.43), 0.62, (1340, 1040))
 reset()
 # Partially removed guard, supported independent of bearing cover.
 for o in knee:
-    if o["part_id"] == "LG-320-L" or o["owner"] == "LG-320-L":
-        o.location.x -= 0.43 + (0.034 if o.name.startswith("LG-H") else 0)
+    if o["part_id"] == "LG-320-L" or o["owner"] == "LG-320-L__001":
+        o.location.x -= 0.43 + (0.034 if o.name.startswith("S-") else 0)
 study("mount", (-0.36, -1, 0.57), (-0.825, -0.4, 5.18), 1.28, (1536, 1080))
 study("release", (0.48, -1, 0.19), (-1.04, -0.42, 5.12), 1.17, (1350, 1080))
 reset()
 for o in thigh + context:
     o.hide_render = True
 for o in knee:
-    p = o["owner"] if o.get("axis") else o["part_id"]
+    p = o["owner"].split("__")[0] if o.get("axis") else o["part_id"]
     if p in ("LG-320-L", "LG-325-L", "LG-330", "LG-300"):
-        s = 1 if p == "LG-325-L" or o.name == "LG-330__002" else -1
+        s = (
+            1
+            if p == "LG-325-L" or o.name == "LG-330__002" or o["owner"] == "LG-330__002"
+            else -1
+        )
         x, y, angle = {
             "LG-300": (3.16, 0, 26),
             "LG-330": (s * 1.12, 0, s * 67),
@@ -153,6 +185,7 @@ for o in knee:
             Matrix.Translation((x, y, 5.1))
             @ Matrix.Rotation(math.radians(angle), 4, "Z")
             @ Matrix.Translation(-c)
+            @ poses[o]
         )
 study("exploded", (0, 1, 0.31), (0.5, 0, 5.2), 2.29, (3030, 968))
 reset()
@@ -175,6 +208,49 @@ for angle in (0, 60, 120):
             o.hide_render = True
     study(f"travel-{angle}", (-0.27, 1, -0.39), (0, 0, 5.24), 2.86, (850, 952))
 study("flex", (-1, 0.31, 0.10), (0, -0.14, 5.41), 3.14, (1360, 1392))
+reset()
+for o in context:
+    if o.name.startswith("LG-34"):
+        o.hide_render = True
+study("pad", (-1, 0.12, 0.17), (-0.8, 0.02, 6.1), 0.87, (1300, 1050))
+
+
+# Reserve study. Render the same material and geometry twice with the front
+# layers ghosted to show the clearance zone behind the installed assembly.
+def translucent(m, fraction):
+    tree = m.node_tree
+    dest = next(n for n in tree.nodes if n.type == "OUTPUT_MATERIAL")
+    mix = tree.nodes.new("ShaderNodeMixShader")
+    mix.inputs[0].default_value = fraction
+    tree.links.new(dest.inputs[0].links[0].from_socket, mix.inputs[1])
+    tree.links.new(
+        tree.nodes.new("ShaderNodeBsdfTransparent").outputs[0], mix.inputs[2]
+    )
+    tree.links.new(mix.outputs[0], dest.inputs[0])
+
+
+reserve = D.objects["knee_cylinder_reserve"]
+reserve.users_collection[0].hide_render = False
+reserve.hide_render = False
+mat = D.materials.new("Drive clearance")
+mat.use_nodes = True
+bsdf = mat.node_tree.nodes.get("Principled BSDF")
+bsdf.inputs["Base Color"].default_value = (0.012, 0.56, 0.99, 1)
+bsdf.inputs["Emission Color"].default_value = (0, 0.35, 0.85, 1)
+bsdf.inputs["Emission Strength"].default_value = 1.25
+translucent(mat, 0.53)
+reserve.data.materials.append(mat)
+study("reserve-back", (0, -1, 0), (0, -0.18, 5.78), 3, (1152, 1200))
+for o in thigh + context + knee:
+    if (
+        o.name.startswith(("LG-230", "LG-120", "LG-100", "LG-34"))
+        or o in thigh
+        or o.get("axis")
+        or o["part_id"] in ("LG-320-L", "LG-330", "LG-140", "LG-130", "LG-135")
+    ):
+        o.hide_render = True
+study("reserve-outer", (-1, -0.15, 0.17), (0, -0.18, 5.78), 3, (1152, 1200))
+reserve.users_collection[0].hide_render = True
 reset()
 r.film_transparent = False
 bay = bpy.data.collections.new("Studio / high bay")

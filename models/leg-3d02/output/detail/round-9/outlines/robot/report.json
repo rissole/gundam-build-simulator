@@ -1,0 +1,643 @@
+{
+  "source": "heel.blend",
+  "mesh_count": 187,
+  "collection": [
+    "thigh_armour",
+    "knee",
+    "context"
+  ],
+  "glob": "*",
+  "exclude": [],
+  "z_m": [
+    5.9,
+    9.3
+  ],
+  "views": {
+    "robot_front": {
+      "padding_px": 8,
+      "calibration_error": {
+        "horizontal": {
+          "rms_mm": 208,
+          "max_mm": 458
+        },
+        "vertical": {
+          "rms_mm": 402,
+          "max_mm": 635
+        }
+      },
+      "zones": [
+        [
+          "caution",
+          7.2,
+          11.3,
+          "Hands and hinged guards overlap the hip. Fixed armour excludes both."
+        ],
+        [
+          "caution",
+          11.3,
+          15.5,
+          "Arms, backpack and pauldrons can obscure torso limits."
+        ]
+      ],
+      "roi": {
+        "iou": 0.8162,
+        "intersection_px": 17483,
+        "union_px": 21420,
+        "sheet_to_model_mm": {
+          "mean": 135.52,
+          "p95": 524.85,
+          "max": 643.8
+        },
+        "model_to_sheet_mm": {
+          "mean": 201.72,
+          "p95": 653.48,
+          "max": 727.23
+        }
+      },
+      "band_axis": "Z",
+      "span_axis": "X",
+      "bands": [
+        {
+          "interval_m": [
+            5.9,
+            6.0
+          ],
+          "model_mm": 1617.8,
+          "sheet_mm": 1485.7,
+          "component_envelopes_mm": {
+            "thigh": 2150
+          }
+        },
+        {
+          "interval_m": [
+            6.0,
+            6.25
+          ],
+          "model_mm": 1667.3,
+          "sheet_mm": 1634.3,
+          "component_envelopes_mm": {
+            "thigh": 2150
+          }
+        },
+        {
+          "interval_m": [
+            6.25,
+            6.5
+          ],
+          "model_mm": 1766.3,
+          "sheet_mm": 1733.3,
+          "component_envelopes_mm": {
+            "thigh": 2150
+          }
+        },
+        {
+          "interval_m": [
+            6.5,
+            6.75
+          ],
+          "model_mm": 1848.9,
+          "sheet_mm": 1832.4,
+          "component_envelopes_mm": {
+            "thigh": 2150
+          }
+        },
+        {
+          "interval_m": [
+            6.75,
+            7.0
+          ],
+          "model_mm": 1947.9,
+          "sheet_mm": 1931.4,
+          "component_envelopes_mm": {
+            "thigh": 2150
+          }
+        },
+        {
+          "interval_m": [
+            7.0,
+            7.25
+          ],
+          "model_mm": 2013.9,
+          "sheet_mm": 1997.4,
+          "component_envelopes_mm": {
+            "thigh": 2150
+          }
+        },
+        {
+          "interval_m": [
+            7.25,
+            7.5
+          ],
+          "model_mm": 2063.5,
+          "sheet_mm": 2063.5,
+          "component_envelopes_mm": {
+            "thigh": 2150
+          }
+        },
+        {
+          "interval_m": [
+            7.5,
+            7.75
+          ],
+          "model_mm": 2113.0,
+          "sheet_mm": 2146.0,
+          "component_envelopes_mm": {
+            "thigh": 2150
+          }
+        },
+        {
+          "interval_m": [
+            7.75,
+            8.0
+          ],
+          "model_mm": 2146.0,
+          "sheet_mm": 2162.5,
+          "component_envelopes_mm": {
+            "thigh": 2150
+          }
+        },
+        {
+          "interval_m": [
+            8.0,
+            8.25
+          ],
+          "model_mm": 2113.0,
+          "sheet_mm": 2162.5,
+          "component_envelopes_mm": {
+            "thigh": 2150
+          }
+        },
+        {
+          "interval_m": [
+            8.25,
+            8.5
+          ],
+          "model_mm": 1980.9,
+          "sheet_mm": 2162.5,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            8.5,
+            8.75
+          ],
+          "model_mm": 1650.8,
+          "sheet_mm": 2096.5,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            8.75,
+            9.0
+          ],
+          "model_mm": 792.4,
+          "sheet_mm": 1832.4,
+          "component_envelopes_mm": {
+            "fixed_hip": 3600
+          }
+        },
+        {
+          "interval_m": [
+            9.0,
+            9.25
+          ],
+          "model_mm": 907.9,
+          "sheet_mm": 2195.5,
+          "component_envelopes_mm": {
+            "fixed_hip": 3600
+          }
+        },
+        {
+          "interval_m": [
+            9.25,
+            9.3
+          ],
+          "model_mm": 891.4,
+          "sheet_mm": 2195.5,
+          "component_envelopes_mm": {
+            "fixed_hip": 3600
+          }
+        }
+      ]
+    },
+    "robot_side": {
+      "padding_px": 8,
+      "calibration_error": {
+        "horizontal": {
+          "rms_mm": 196,
+          "max_mm": 337
+        },
+        "vertical": {
+          "rms_mm": 400,
+          "max_mm": 680
+        }
+      },
+      "zones": [
+        [
+          "caution",
+          7.2,
+          11.3,
+          "Hands and hinged guards overlap the hip. Fixed armour excludes both."
+        ],
+        [
+          "caution",
+          11.3,
+          15.5,
+          "Arms, backpack and pauldrons can obscure torso limits."
+        ]
+      ],
+      "roi": {
+        "iou": 0.740799,
+        "intersection_px": 18417,
+        "union_px": 24861,
+        "sheet_to_model_mm": {
+          "mean": 154.36,
+          "p95": 600.9,
+          "max": 831.66
+        },
+        "model_to_sheet_mm": {
+          "mean": 184.46,
+          "p95": 568.45,
+          "max": 664.83
+        }
+      },
+      "band_axis": "Z",
+      "span_axis": "Y",
+      "bands": [
+        {
+          "interval_m": [
+            5.9,
+            6.0
+          ],
+          "model_mm": 1326.4,
+          "sheet_mm": 1705.4,
+          "component_envelopes_mm": {
+            "thigh": 2000
+          }
+        },
+        {
+          "interval_m": [
+            6.0,
+            6.25
+          ],
+          "model_mm": 1647.1,
+          "sheet_mm": 1749.1,
+          "component_envelopes_mm": {
+            "thigh": 2000
+          }
+        },
+        {
+          "interval_m": [
+            6.25,
+            6.5
+          ],
+          "model_mm": 1705.4,
+          "sheet_mm": 1647.1,
+          "component_envelopes_mm": {
+            "thigh": 2000
+          }
+        },
+        {
+          "interval_m": [
+            6.5,
+            6.75
+          ],
+          "model_mm": 1763.7,
+          "sheet_mm": 1734.5,
+          "component_envelopes_mm": {
+            "thigh": 2000
+          }
+        },
+        {
+          "interval_m": [
+            6.75,
+            7.0
+          ],
+          "model_mm": 1822.0,
+          "sheet_mm": 1822.0,
+          "component_envelopes_mm": {
+            "thigh": 2000
+          }
+        },
+        {
+          "interval_m": [
+            7.0,
+            7.25
+          ],
+          "model_mm": 1880.3,
+          "sheet_mm": 1894.8,
+          "component_envelopes_mm": {
+            "thigh": 2000
+          }
+        },
+        {
+          "interval_m": [
+            7.25,
+            7.5
+          ],
+          "model_mm": 1938.6,
+          "sheet_mm": 1982.3,
+          "component_envelopes_mm": {
+            "thigh": 2000
+          }
+        },
+        {
+          "interval_m": [
+            7.5,
+            7.75
+          ],
+          "model_mm": 1967.7,
+          "sheet_mm": 2040.6,
+          "component_envelopes_mm": {
+            "thigh": 2000
+          }
+        },
+        {
+          "interval_m": [
+            7.75,
+            8.0
+          ],
+          "model_mm": 1967.7,
+          "sheet_mm": 2040.6,
+          "component_envelopes_mm": {
+            "thigh": 2000
+          }
+        },
+        {
+          "interval_m": [
+            8.0,
+            8.25
+          ],
+          "model_mm": 1924.0,
+          "sheet_mm": 2332.1,
+          "component_envelopes_mm": {
+            "thigh": 2000
+          }
+        },
+        {
+          "interval_m": [
+            8.25,
+            8.5
+          ],
+          "model_mm": 1880.3,
+          "sheet_mm": 2317.5,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            8.5,
+            8.75
+          ],
+          "model_mm": 1792.8,
+          "sheet_mm": 2244.7,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            8.75,
+            9.0
+          ],
+          "model_mm": 787.1,
+          "sheet_mm": 2303.0,
+          "component_envelopes_mm": {
+            "fixed_hip": 1800
+          }
+        },
+        {
+          "interval_m": [
+            9.0,
+            9.25
+          ],
+          "model_mm": 903.7,
+          "sheet_mm": 2405.0,
+          "component_envelopes_mm": {
+            "fixed_hip": 1800
+          }
+        },
+        {
+          "interval_m": [
+            9.25,
+            9.3
+          ],
+          "model_mm": 903.7,
+          "sheet_mm": 2434.1,
+          "component_envelopes_mm": {
+            "fixed_hip": 1800
+          }
+        }
+      ]
+    },
+    "robot_back": {
+      "padding_px": 8,
+      "calibration_error": {
+        "horizontal": {
+          "rms_mm": 226,
+          "max_mm": 506
+        },
+        "vertical": {
+          "rms_mm": 402,
+          "max_mm": 635
+        }
+      },
+      "zones": [
+        [
+          "caution",
+          7.2,
+          11.3,
+          "Hands and hinged guards overlap the hip. Fixed armour excludes both."
+        ],
+        [
+          "caution",
+          11.3,
+          15.5,
+          "Arms, backpack and pauldrons can obscure torso limits."
+        ]
+      ],
+      "roi": {
+        "iou": 0.804814,
+        "intersection_px": 17120,
+        "union_px": 21272,
+        "sheet_to_model_mm": {
+          "mean": 132.31,
+          "p95": 498.62,
+          "max": 632.4
+        },
+        "model_to_sheet_mm": {
+          "mean": 203.31,
+          "p95": 659.46,
+          "max": 740.88
+        }
+      },
+      "band_axis": "Z",
+      "span_axis": "X",
+      "bands": [
+        {
+          "interval_m": [
+            5.9,
+            6.0
+          ],
+          "model_mm": 1614.3,
+          "sheet_mm": 1464.5,
+          "component_envelopes_mm": {
+            "thigh": 2150
+          }
+        },
+        {
+          "interval_m": [
+            6.0,
+            6.25
+          ],
+          "model_mm": 1664.2,
+          "sheet_mm": 1614.3,
+          "component_envelopes_mm": {
+            "thigh": 2150
+          }
+        },
+        {
+          "interval_m": [
+            6.25,
+            6.5
+          ],
+          "model_mm": 1764.1,
+          "sheet_mm": 1714.1,
+          "component_envelopes_mm": {
+            "thigh": 2150
+          }
+        },
+        {
+          "interval_m": [
+            6.5,
+            6.75
+          ],
+          "model_mm": 1847.3,
+          "sheet_mm": 1814.0,
+          "component_envelopes_mm": {
+            "thigh": 2150
+          }
+        },
+        {
+          "interval_m": [
+            6.75,
+            7.0
+          ],
+          "model_mm": 1947.1,
+          "sheet_mm": 1913.9,
+          "component_envelopes_mm": {
+            "thigh": 2150
+          }
+        },
+        {
+          "interval_m": [
+            7.0,
+            7.25
+          ],
+          "model_mm": 2013.7,
+          "sheet_mm": 1980.4,
+          "component_envelopes_mm": {
+            "thigh": 2150
+          }
+        },
+        {
+          "interval_m": [
+            7.25,
+            7.5
+          ],
+          "model_mm": 2080.3,
+          "sheet_mm": 2063.6,
+          "component_envelopes_mm": {
+            "thigh": 2150
+          }
+        },
+        {
+          "interval_m": [
+            7.5,
+            7.75
+          ],
+          "model_mm": 2113.6,
+          "sheet_mm": 2130.2,
+          "component_envelopes_mm": {
+            "thigh": 2150
+          }
+        },
+        {
+          "interval_m": [
+            7.75,
+            8.0
+          ],
+          "model_mm": 2146.8,
+          "sheet_mm": 2146.8,
+          "component_envelopes_mm": {
+            "thigh": 2150
+          }
+        },
+        {
+          "interval_m": [
+            8.0,
+            8.25
+          ],
+          "model_mm": 2113.6,
+          "sheet_mm": 2146.8,
+          "component_envelopes_mm": {
+            "thigh": 2150
+          }
+        },
+        {
+          "interval_m": [
+            8.25,
+            8.5
+          ],
+          "model_mm": 1980.4,
+          "sheet_mm": 2130.2,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            8.5,
+            8.75
+          ],
+          "model_mm": 1630.9,
+          "sheet_mm": 2063.6,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            8.75,
+            9.0
+          ],
+          "model_mm": 798.8,
+          "sheet_mm": 1930.5,
+          "component_envelopes_mm": {
+            "fixed_hip": 3600
+          }
+        },
+        {
+          "interval_m": [
+            9.0,
+            9.25
+          ],
+          "model_mm": 898.7,
+          "sheet_mm": 2180.1,
+          "component_envelopes_mm": {
+            "fixed_hip": 3600
+          }
+        },
+        {
+          "interval_m": [
+            9.25,
+            9.3
+          ],
+          "model_mm": 898.7,
+          "sheet_mm": 2180.1,
+          "component_envelopes_mm": {
+            "fixed_hip": 3600
+          }
+        }
+      ]
+    }
+  },
+  "offset_x_m": -1.1,
+  "front_back_roi_x_m": [
+    -2.8,
+    0.0
+  ]
+}

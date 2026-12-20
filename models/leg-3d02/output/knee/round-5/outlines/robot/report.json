@@ -1,0 +1,328 @@
+{
+  "source": "leg-3d02.blend",
+  "mesh_count": 187,
+  "collection": [
+    "thigh_armour",
+    "knee",
+    "context"
+  ],
+  "glob": "*",
+  "exclude": [],
+  "z_m": [
+    4.6,
+    5.9
+  ],
+  "views": {
+    "robot_front": {
+      "padding_px": 8,
+      "calibration_error": {
+        "horizontal": {
+          "rms_mm": 208,
+          "max_mm": 458
+        },
+        "vertical": {
+          "rms_mm": 402,
+          "max_mm": 635
+        }
+      },
+      "zones": [
+        [
+          "caution",
+          7.2,
+          11.3,
+          "Hands and hinged guards overlap the hip. Fixed armour excludes both."
+        ],
+        [
+          "caution",
+          11.3,
+          15.5,
+          "Arms, backpack and pauldrons can obscure torso limits."
+        ]
+      ],
+      "roi": {
+        "iou": 0.759666,
+        "intersection_px": 6366,
+        "union_px": 8380,
+        "sheet_to_model_mm": {
+          "mean": 209.05,
+          "p95": 528.25,
+          "max": 528.58
+        },
+        "model_to_sheet_mm": {
+          "mean": 245.03,
+          "p95": 645.31,
+          "max": 759.36
+        }
+      },
+      "band_axis": "Z",
+      "span_axis": "X",
+      "bands": [
+        {
+          "interval_m": [
+            4.6,
+            4.75
+          ],
+          "model_mm": 1667.3,
+          "sheet_mm": 2393.6,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            4.75,
+            5.0
+          ],
+          "model_mm": 1667.3,
+          "sheet_mm": 2377.1,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            5.0,
+            5.25
+          ],
+          "model_mm": 1617.8,
+          "sheet_mm": 2261.6,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            5.25,
+            5.5
+          ],
+          "model_mm": 1601.3,
+          "sheet_mm": 2047.0,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            5.5,
+            5.75
+          ],
+          "model_mm": 1502.2,
+          "sheet_mm": 1749.8,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            5.75,
+            5.9
+          ],
+          "model_mm": 1518.7,
+          "sheet_mm": 1551.7,
+          "component_envelopes_mm": {
+            "thigh": 2150
+          }
+        }
+      ]
+    },
+    "robot_side": {
+      "padding_px": 8,
+      "calibration_error": {
+        "horizontal": {
+          "rms_mm": 196,
+          "max_mm": 337
+        },
+        "vertical": {
+          "rms_mm": 400,
+          "max_mm": 680
+        }
+      },
+      "zones": [
+        [
+          "caution",
+          7.2,
+          11.3,
+          "Hands and hinged guards overlap the hip. Fixed armour excludes both."
+        ],
+        [
+          "caution",
+          11.3,
+          15.5,
+          "Arms, backpack and pauldrons can obscure torso limits."
+        ]
+      ],
+      "roi": {
+        "iou": 0.680231,
+        "intersection_px": 6954,
+        "union_px": 10223,
+        "sheet_to_model_mm": {
+          "mean": 290.59,
+          "p95": 786.01,
+          "max": 922.78
+        },
+        "model_to_sheet_mm": {
+          "mean": 342.75,
+          "p95": 801.14,
+          "max": 847.64
+        }
+      },
+      "band_axis": "Z",
+      "span_axis": "Y",
+      "bands": [
+        {
+          "interval_m": [
+            4.6,
+            4.75
+          ],
+          "model_mm": 1574.2,
+          "sheet_mm": 2419.6,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            4.75,
+            5.0
+          ],
+          "model_mm": 1661.6,
+          "sheet_mm": 2317.5,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            5.0,
+            5.25
+          ],
+          "model_mm": 1676.2,
+          "sheet_mm": 2288.4,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            5.25,
+            5.5
+          ],
+          "model_mm": 1647.1,
+          "sheet_mm": 2200.9,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            5.5,
+            5.75
+          ],
+          "model_mm": 1545.0,
+          "sheet_mm": 2069.8,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            5.75,
+            5.9
+          ],
+          "model_mm": 1195.2,
+          "sheet_mm": 1705.4,
+          "component_envelopes_mm": {
+            "thigh": 2000
+          }
+        }
+      ]
+    },
+    "robot_back": {
+      "padding_px": 8,
+      "calibration_error": {
+        "horizontal": {
+          "rms_mm": 226,
+          "max_mm": 506
+        },
+        "vertical": {
+          "rms_mm": 402,
+          "max_mm": 635
+        }
+      },
+      "zones": [
+        [
+          "caution",
+          7.2,
+          11.3,
+          "Hands and hinged guards overlap the hip. Fixed armour excludes both."
+        ],
+        [
+          "caution",
+          11.3,
+          15.5,
+          "Arms, backpack and pauldrons can obscure torso limits."
+        ]
+      ],
+      "roi": {
+        "iou": 0.735766,
+        "intersection_px": 6190,
+        "union_px": 8413,
+        "sheet_to_model_mm": {
+          "mean": 237.22,
+          "p95": 599.12,
+          "max": 616.05
+        },
+        "model_to_sheet_mm": {
+          "mean": 265.18,
+          "p95": 728.6,
+          "max": 842.44
+        }
+      },
+      "band_axis": "Z",
+      "span_axis": "X",
+      "bands": [
+        {
+          "interval_m": [
+            4.6,
+            4.75
+          ],
+          "model_mm": 1664.2,
+          "sheet_mm": 2413.1,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            4.75,
+            5.0
+          ],
+          "model_mm": 1664.2,
+          "sheet_mm": 2396.5,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            5.0,
+            5.25
+          ],
+          "model_mm": 1614.3,
+          "sheet_mm": 2263.3,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            5.25,
+            5.5
+          ],
+          "model_mm": 1597.7,
+          "sheet_mm": 2047.0,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            5.5,
+            5.75
+          ],
+          "model_mm": 1497.8,
+          "sheet_mm": 1730.8,
+          "component_envelopes_mm": {}
+        },
+        {
+          "interval_m": [
+            5.75,
+            5.9
+          ],
+          "model_mm": 1531.1,
+          "sheet_mm": 1514.4,
+          "component_envelopes_mm": {
+            "thigh": 2150
+          }
+        }
+      ]
+    }
+  },
+  "offset_x_m": -1.1,
+  "front_back_roi_x_m": [
+    -2.8,
+    0.0
+  ]
+}

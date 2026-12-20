@@ -1,0 +1,27 @@
+{
+  "nodes": 75,
+  "unique_meshes": 19,
+  "triangles": 87178,
+  "merge_groups": {
+    "knee_guards": 24430,
+    "thigh_frame": 31092,
+    "shin_frame": 15556,
+    "calf_armour_shell": 16100
+  },
+  "materials": [
+    "K.Steel",
+    "K.Frame",
+    "K.Gap",
+    "K.Bronze",
+    "K.Ochre",
+    "K.Ivory"
+  ],
+  "checks": [
+    "world_bounds",
+    "extras",
+    "normals",
+    "UV0",
+    "COLOR_0",
+    "triangle_counts"
+  ]
+}

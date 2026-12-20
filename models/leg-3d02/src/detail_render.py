@@ -56,11 +56,14 @@ def render(name):
     if (
         name
         not in os.environ.get(
-            "SHOTS", "front side back exploded hero socket release face service outer grip inner stays"
+            "SHOTS",
+            "front side back exploded hero socket release face service outer grip inner stays",
         ).split()
     ):
         return
-    r.filepath = str(root / os.environ.get("CAPTURE_DIR", "work/detail") / f"{name}.png")
+    r.filepath = str(
+        root / os.environ.get("CAPTURE_DIR", "work/detail") / f"{name}.png"
+    )
     bpy.ops.render.render(write_still=True)
 
 
@@ -70,6 +73,8 @@ origin = Vector((-1.10, 0, 0))
 objects = list(bpy.data.collections["thigh_armour"].objects) + list(
     bpy.data.collections["context"].objects
 )
+for ob in bpy.data.collections["knee"].objects:
+    ob.hide_render = True
 for ob in objects:
     assert not ob.parent
     ob.location += origin
@@ -111,6 +116,7 @@ for ob, p in lights:
     ob.location = v + Vector((0, 0, 7.25))
     ob.rotation_euler = (-v).to_track_quat("-Z", "Y").to_euler()
 
+poses = {o: o.matrix_world.copy() for o in objects}
 offsets = {}
 plates = {ob["part_id"]: ob for ob in objects if ob.get("trace_mesh")}
 for part, (centre, turn) in {
@@ -126,11 +132,11 @@ for part, (centre, turn) in {
     x, y = [(max(a) + min(a)) / 2 for a in zip(*pts)][:2]
     offsets[part] = Matrix.Translation((centre - x, -y, 0)) @ rotation
 for ob in objects:
-    part = ob["part_id"] if ob.get("trace_mesh") else ob.get("owner", "")
-    ob.matrix_world = offsets.get(part, Matrix.Translation((0.58, 0, 0)))
+    part = ob["part_id"] if ob.get("trace_mesh") else ob.get("owner", "").split("__")[0]
+    ob.matrix_world = offsets.get(part, Matrix.Translation((0.58, 0, 0))) @ poses[ob]
 render("exploded")
 for ob in objects:
-    ob.matrix_world = Matrix.Identity(4)
+    ob.matrix_world = poses[ob]
 
 # Oblique study of the service field and the corner wear strip.
 cam.data.ortho_scale = 2.04
@@ -181,9 +187,9 @@ cam.data.sensor_fit = "HORIZONTAL"
 # Hold the rear outer cover off its seats. Back out all four screws to the
 # captive position. The washers stay on the well seats.
 for ob in objects:
-    if ob == plates["LG-220-L"] or ob.get("owner") == "LG-220-L":
+    if ob == plates["LG-220-L"] or ob.get("owner") == "LG-220-L__001":
         ob.location.y -= 0.36
-        if ob.name.startswith("LG-H36140"):
+        if ob.name.startswith("S-36140"):
             ob.location.y -= 0.059
 
 
@@ -228,7 +234,7 @@ aim((-1.2, -2.7, 8.26), (-0.50, -1.315, 7.927))
 cam.data.ortho_scale = 0.664
 render("face")
 for ob in objects:
-    ob.matrix_world = Matrix.Identity(4)
+    ob.matrix_world = poses[ob]
 
 # Temporary bay. At the actual leg datum the service deck is at 5.4 m.
 # Catwalk handrails at 1.1 m and ladder rungs on 300 mm centres give scale.

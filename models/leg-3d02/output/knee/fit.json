@@ -1,9 +1,9 @@
 {
-  "scene_sha256": "d0e28b109b242a40516a21f62ec811259a3592ac60684905e17eba635200d6f4",
+  "scene_sha256": "50fd9cc4e5c8b2534ee177a637eeec88755ba7fd8b9b683f05566b01b17d4e51",
   "inventory": {
-    "W-24": 16,
+    "W-24": 20,
     "LG-H24100": 4,
-    "W-12": 2,
+    "W-12": 10,
     "H-12050": 2,
     "LG-140": 1,
     "LG-150": 1,
@@ -11,12 +11,683 @@
     "LG-135": 2,
     "LG-330": 2,
     "LG-110-L": 1,
-    "LG-H24090-A": 8,
+    "S-24090": 8,
     "LG-320-L": 1,
     "LG-325-L": 1,
     "LG-300": 1,
-    "LG-H24090": 4,
-    "LG-310": 1
+    "H-24090": 4,
+    "LG-310": 1,
+    "H-12040": 8,
+    "H-24070": 4,
+    "LG-155": 2
+  },
+  "hardware": {
+    "LG-H24100__001": {
+      "washer": "W-24__025",
+      "land": "LG-120.spar-with-integral-hip-neck-and-ball.01 Spar with integral hip neck and ball",
+      "receiver": "LG-110-L__001",
+      "grip_mm": 40,
+      "tail_mm": 96,
+      "engaged_mm": 40.0,
+      "washer_mm": 4
+    },
+    "LG-H24100__002": {
+      "washer": "W-24__026",
+      "land": "LG-120.spar-with-integral-hip-neck-and-ball.01 Spar with integral hip neck and ball",
+      "receiver": "LG-110-L__001",
+      "grip_mm": 40,
+      "tail_mm": 96,
+      "engaged_mm": 40.0,
+      "washer_mm": 4
+    },
+    "LG-H24100__003": {
+      "washer": "W-24__027",
+      "land": "LG-120.spar-with-integral-hip-neck-and-ball.01 Spar with integral hip neck and ball",
+      "receiver": "LG-110-L__001",
+      "grip_mm": 40,
+      "tail_mm": 96,
+      "engaged_mm": 40.0,
+      "washer_mm": 4
+    },
+    "LG-H24100__004": {
+      "washer": "W-24__028",
+      "land": "LG-120.spar-with-integral-hip-neck-and-ball.01 Spar with integral hip neck and ball",
+      "receiver": "LG-110-L__001",
+      "grip_mm": 40,
+      "tail_mm": 96,
+      "engaged_mm": 40.0,
+      "washer_mm": 4
+    },
+    "H-12050__001": {
+      "washer": "W-12__001",
+      "land": "LG-150__001",
+      "receiver": "LG-140__001",
+      "grip_mm": 35,
+      "tail_mm": 47.5,
+      "engaged_mm": 12.5,
+      "washer_mm": 2.5
+    },
+    "H-12050__002": {
+      "washer": "W-12__002",
+      "land": "LG-150__001",
+      "receiver": "LG-140__001",
+      "grip_mm": 35,
+      "tail_mm": 47.5,
+      "engaged_mm": 12.5,
+      "washer_mm": 2.5
+    },
+    "S-24090__009": {
+      "washer": "W-24__029",
+      "land": "LG-320-L__001",
+      "receiver": "LG-110-L__001",
+      "grip_mm": 54,
+      "tail_mm": 86,
+      "engaged_mm": 32.0,
+      "washer_mm": 4
+    },
+    "S-24090__010": {
+      "washer": "W-24__030",
+      "land": "LG-320-L__001",
+      "receiver": "LG-110-L__001",
+      "grip_mm": 54,
+      "tail_mm": 86,
+      "engaged_mm": 32.0,
+      "washer_mm": 4
+    },
+    "S-24090__011": {
+      "washer": "W-24__031",
+      "land": "LG-325-L__001",
+      "receiver": "LG-110-L__001",
+      "grip_mm": 54,
+      "tail_mm": 86,
+      "engaged_mm": 32.0,
+      "washer_mm": 4
+    },
+    "S-24090__012": {
+      "washer": "W-24__032",
+      "land": "LG-325-L__001",
+      "receiver": "LG-110-L__001",
+      "grip_mm": 54,
+      "tail_mm": 86,
+      "engaged_mm": 32.0,
+      "washer_mm": 4
+    },
+    "S-24090__013": {
+      "washer": "W-24__033",
+      "land": "LG-300__001",
+      "receiver": "LG-310__001",
+      "grip_mm": 54,
+      "tail_mm": 86,
+      "engaged_mm": 32.0,
+      "washer_mm": 4
+    },
+    "S-24090__014": {
+      "washer": "W-24__034",
+      "land": "LG-300__001",
+      "receiver": "LG-310__001",
+      "grip_mm": 54,
+      "tail_mm": 86,
+      "engaged_mm": 32.0,
+      "washer_mm": 4
+    },
+    "S-24090__015": {
+      "washer": "W-24__035",
+      "land": "LG-300__001",
+      "receiver": "LG-310__001",
+      "grip_mm": 54,
+      "tail_mm": 86,
+      "engaged_mm": 32.0,
+      "washer_mm": 4
+    },
+    "S-24090__016": {
+      "washer": "W-24__036",
+      "land": "LG-300__001",
+      "receiver": "LG-310__001",
+      "grip_mm": 54,
+      "tail_mm": 86,
+      "engaged_mm": 32.0,
+      "washer_mm": 4
+    },
+    "H-24090__017": {
+      "washer": "W-24__037",
+      "land": "LG-310__001",
+      "receiver": "LG-100-L | upper receiver only",
+      "grip_mm": 46,
+      "tail_mm": 86,
+      "engaged_mm": 40.0,
+      "washer_mm": 4
+    },
+    "H-24090__018": {
+      "washer": "W-24__038",
+      "land": "LG-310__001",
+      "receiver": "LG-100-L | upper receiver only",
+      "grip_mm": 46,
+      "tail_mm": 86,
+      "engaged_mm": 40.0,
+      "washer_mm": 4
+    },
+    "H-24090__019": {
+      "washer": "W-24__039",
+      "land": "LG-310__001",
+      "receiver": "LG-100-L | upper receiver only",
+      "grip_mm": 46,
+      "tail_mm": 86,
+      "engaged_mm": 40.0,
+      "washer_mm": 4
+    },
+    "H-24090__020": {
+      "washer": "W-24__040",
+      "land": "LG-310__001",
+      "receiver": "LG-100-L | upper receiver only",
+      "grip_mm": 46,
+      "tail_mm": 86,
+      "engaged_mm": 40.0,
+      "washer_mm": 4
+    },
+    "H-12040__001": {
+      "washer": "W-12__003",
+      "land": "LG-330__001",
+      "receiver": "LG-110-L__001",
+      "grip_mm": 21,
+      "tail_mm": 37.5,
+      "engaged_mm": 16.5,
+      "washer_mm": 2.5
+    },
+    "H-12040__002": {
+      "washer": "W-12__004",
+      "land": "LG-330__001",
+      "receiver": "LG-110-L__001",
+      "grip_mm": 21,
+      "tail_mm": 37.5,
+      "engaged_mm": 16.5,
+      "washer_mm": 2.5
+    },
+    "H-12040__003": {
+      "washer": "W-12__005",
+      "land": "LG-330__001",
+      "receiver": "LG-110-L__001",
+      "grip_mm": 21,
+      "tail_mm": 37.5,
+      "engaged_mm": 16.5,
+      "washer_mm": 2.5
+    },
+    "H-12040__004": {
+      "washer": "W-12__006",
+      "land": "LG-330__001",
+      "receiver": "LG-110-L__001",
+      "grip_mm": 21,
+      "tail_mm": 37.5,
+      "engaged_mm": 16.5,
+      "washer_mm": 2.5
+    },
+    "H-24070__001": {
+      "washer": "W-24__041",
+      "land": "LG-155__001",
+      "receiver": "LG-110-L__001",
+      "grip_mm": 30,
+      "tail_mm": 66,
+      "engaged_mm": 36.0,
+      "washer_mm": 4
+    },
+    "H-24070__002": {
+      "washer": "W-24__042",
+      "land": "LG-155__001",
+      "receiver": "LG-110-L__001",
+      "grip_mm": 30,
+      "tail_mm": 66,
+      "engaged_mm": 36.0,
+      "washer_mm": 4
+    },
+    "H-12040__005": {
+      "washer": "W-12__007",
+      "land": "LG-330__002",
+      "receiver": "LG-110-L__001",
+      "grip_mm": 21,
+      "tail_mm": 37.5,
+      "engaged_mm": 16.5,
+      "washer_mm": 2.5
+    },
+    "H-12040__006": {
+      "washer": "W-12__008",
+      "land": "LG-330__002",
+      "receiver": "LG-110-L__001",
+      "grip_mm": 21,
+      "tail_mm": 37.5,
+      "engaged_mm": 16.5,
+      "washer_mm": 2.5
+    },
+    "H-12040__007": {
+      "washer": "W-12__009",
+      "land": "LG-330__002",
+      "receiver": "LG-110-L__001",
+      "grip_mm": 21,
+      "tail_mm": 37.5,
+      "engaged_mm": 16.5,
+      "washer_mm": 2.5
+    },
+    "H-12040__008": {
+      "washer": "W-12__010",
+      "land": "LG-330__002",
+      "receiver": "LG-110-L__001",
+      "grip_mm": 21,
+      "tail_mm": 37.5,
+      "engaged_mm": 16.5,
+      "washer_mm": 2.5
+    },
+    "H-24070__003": {
+      "washer": "W-24__043",
+      "land": "LG-155__002",
+      "receiver": "LG-110-L__001",
+      "grip_mm": 30,
+      "tail_mm": 66,
+      "engaged_mm": 36.0,
+      "washer_mm": 4
+    },
+    "H-24070__004": {
+      "washer": "W-24__044",
+      "land": "LG-155__002",
+      "receiver": "LG-110-L__001",
+      "grip_mm": 30,
+      "tail_mm": 66,
+      "engaged_mm": 36.0,
+      "washer_mm": 4
+    },
+    "S-36140__001": {
+      "washer": "W-36__001",
+      "land": "LG-200__001",
+      "receiver": "LG-260-B__001",
+      "grip_mm": 78,
+      "tail_mm": 134,
+      "engaged_mm": 56.0,
+      "washer_mm": 6
+    },
+    "S-36140__002": {
+      "washer": "W-36__002",
+      "land": "LG-200__001",
+      "receiver": "LG-260-B__001",
+      "grip_mm": 78,
+      "tail_mm": 134,
+      "engaged_mm": 56.0,
+      "washer_mm": 6
+    },
+    "H-24090__001": {
+      "washer": "W-24__001",
+      "land": "LG-260-B__001",
+      "receiver": "LG-120.spar-with-integral-hip-neck-and-ball.01 Spar with integral hip neck and ball",
+      "grip_mm": 46,
+      "tail_mm": 86,
+      "engaged_mm": 40.0,
+      "washer_mm": 4
+    },
+    "H-24090__002": {
+      "washer": "W-24__002",
+      "land": "LG-260-B__001",
+      "receiver": "LG-120.spar-with-integral-hip-neck-and-ball.01 Spar with integral hip neck and ball",
+      "grip_mm": 46,
+      "tail_mm": 86,
+      "engaged_mm": 40.0,
+      "washer_mm": 4
+    },
+    "H-24090__003": {
+      "washer": "W-24__003",
+      "land": "LG-260-B__001",
+      "receiver": "LG-120.spar-with-integral-hip-neck-and-ball.01 Spar with integral hip neck and ball",
+      "grip_mm": 46,
+      "tail_mm": 86,
+      "engaged_mm": 40.0,
+      "washer_mm": 4
+    },
+    "H-24090__004": {
+      "washer": "W-24__004",
+      "land": "LG-260-B__001",
+      "receiver": "LG-120.spar-with-integral-hip-neck-and-ball.01 Spar with integral hip neck and ball",
+      "grip_mm": 46,
+      "tail_mm": 86,
+      "engaged_mm": 40.0,
+      "washer_mm": 4
+    },
+    "S-24090__001": {
+      "washer": "W-24__005",
+      "land": "LG-200__001",
+      "receiver": "LG-200__001",
+      "grip_mm": 54,
+      "tail_mm": 86,
+      "engaged_mm": 32.0,
+      "washer_mm": 4
+    },
+    "S-24090__002": {
+      "washer": "W-24__006",
+      "land": "LG-200__001",
+      "receiver": "LG-200__001",
+      "grip_mm": 54,
+      "tail_mm": 86,
+      "engaged_mm": 32.0,
+      "washer_mm": 4
+    },
+    "S-36140__003": {
+      "washer": "W-36__003",
+      "land": "LG-200__001",
+      "receiver": "LG-260-A__001",
+      "grip_mm": 78,
+      "tail_mm": 134,
+      "engaged_mm": 56.0,
+      "washer_mm": 6
+    },
+    "S-36140__004": {
+      "washer": "W-36__004",
+      "land": "LG-200__001",
+      "receiver": "LG-260-A__001",
+      "grip_mm": 78,
+      "tail_mm": 134,
+      "engaged_mm": 56.0,
+      "washer_mm": 6
+    },
+    "H-24090__005": {
+      "washer": "W-24__007",
+      "land": "LG-260-A__001",
+      "receiver": "LG-120.spar-with-integral-hip-neck-and-ball.01 Spar with integral hip neck and ball",
+      "grip_mm": 46,
+      "tail_mm": 86,
+      "engaged_mm": 40.0,
+      "washer_mm": 4
+    },
+    "H-24090__006": {
+      "washer": "W-24__008",
+      "land": "LG-260-A__001",
+      "receiver": "LG-120.spar-with-integral-hip-neck-and-ball.01 Spar with integral hip neck and ball",
+      "grip_mm": 46,
+      "tail_mm": 86,
+      "engaged_mm": 40.0,
+      "washer_mm": 4
+    },
+    "H-24090__007": {
+      "washer": "W-24__009",
+      "land": "LG-260-A__001",
+      "receiver": "LG-120.spar-with-integral-hip-neck-and-ball.01 Spar with integral hip neck and ball",
+      "grip_mm": 46,
+      "tail_mm": 86,
+      "engaged_mm": 40.0,
+      "washer_mm": 4
+    },
+    "H-24090__008": {
+      "washer": "W-24__010",
+      "land": "LG-260-A__001",
+      "receiver": "LG-120.spar-with-integral-hip-neck-and-ball.01 Spar with integral hip neck and ball",
+      "grip_mm": 46,
+      "tail_mm": 86,
+      "engaged_mm": 40.0,
+      "washer_mm": 4
+    },
+    "S-24090__003": {
+      "washer": "W-24__011",
+      "land": "LG-200__001",
+      "receiver": "LG-200__001",
+      "grip_mm": 54,
+      "tail_mm": 86,
+      "engaged_mm": 32.0,
+      "washer_mm": 4
+    },
+    "S-24090__004": {
+      "washer": "W-24__012",
+      "land": "LG-200__001",
+      "receiver": "LG-200__001",
+      "grip_mm": 54,
+      "tail_mm": 86,
+      "engaged_mm": 32.0,
+      "washer_mm": 4
+    },
+    "S-24090__005": {
+      "washer": "W-24__013",
+      "land": "LG-210-L__001",
+      "receiver": "LG-210-L__001",
+      "grip_mm": 54,
+      "tail_mm": 86,
+      "engaged_mm": 32.0,
+      "washer_mm": 4
+    },
+    "S-24090__006": {
+      "washer": "W-24__014",
+      "land": "LG-210-L__001",
+      "receiver": "LG-210-L__001",
+      "grip_mm": 54,
+      "tail_mm": 86,
+      "engaged_mm": 32.0,
+      "washer_mm": 4
+    },
+    "S-24090__007": {
+      "washer": "W-24__015",
+      "land": "LG-210-L__001",
+      "receiver": "LG-210-L__001",
+      "grip_mm": 54,
+      "tail_mm": 86,
+      "engaged_mm": 32.0,
+      "washer_mm": 4
+    },
+    "S-24090__008": {
+      "washer": "W-24__016",
+      "land": "LG-210-L__001",
+      "receiver": "LG-210-L__001",
+      "grip_mm": 54,
+      "tail_mm": 86,
+      "engaged_mm": 32.0,
+      "washer_mm": 4
+    },
+    "H-24090__009": {
+      "washer": "W-24__017",
+      "land": "LG-265-L__001",
+      "receiver": "LG-120.spar-with-integral-hip-neck-and-ball.01 Spar with integral hip neck and ball",
+      "grip_mm": 46,
+      "tail_mm": 86,
+      "engaged_mm": 13.5,
+      "washer_mm": 4
+    },
+    "H-24090__010": {
+      "washer": "W-24__018",
+      "land": "LG-265-L__001",
+      "receiver": "LG-120.spar-with-integral-hip-neck-and-ball.01 Spar with integral hip neck and ball",
+      "grip_mm": 46,
+      "tail_mm": 86,
+      "engaged_mm": 13.5,
+      "washer_mm": 4
+    },
+    "S-36140__005": {
+      "washer": "W-36__005",
+      "land": "LG-210-L__001",
+      "receiver": "LG-265-L__001",
+      "grip_mm": 78,
+      "tail_mm": 134,
+      "engaged_mm": 56.0,
+      "washer_mm": 6
+    },
+    "S-36140__006": {
+      "washer": "W-36__006",
+      "land": "LG-210-L__001",
+      "receiver": "LG-265-L__001",
+      "grip_mm": 78,
+      "tail_mm": 134,
+      "engaged_mm": 56.0,
+      "washer_mm": 6
+    },
+    "S-36140__007": {
+      "washer": "W-36__007",
+      "land": "LG-210-L__001",
+      "receiver": "LG-265-L__001",
+      "grip_mm": 78,
+      "tail_mm": 134,
+      "engaged_mm": 56.0,
+      "washer_mm": 6
+    },
+    "S-36140__008": {
+      "washer": "W-36__008",
+      "land": "LG-210-L__001",
+      "receiver": "LG-265-L__001",
+      "grip_mm": 78,
+      "tail_mm": 134,
+      "engaged_mm": 56.0,
+      "washer_mm": 6
+    },
+    "H-24090__011": {
+      "washer": "W-24__019",
+      "land": "LG-266-L__001",
+      "receiver": "LG-120.spar-with-integral-hip-neck-and-ball.01 Spar with integral hip neck and ball",
+      "grip_mm": 46,
+      "tail_mm": 86,
+      "engaged_mm": 13.5,
+      "washer_mm": 4
+    },
+    "H-24090__012": {
+      "washer": "W-24__020",
+      "land": "LG-266-L__001",
+      "receiver": "LG-120.spar-with-integral-hip-neck-and-ball.01 Spar with integral hip neck and ball",
+      "grip_mm": 46,
+      "tail_mm": 86,
+      "engaged_mm": 13.5,
+      "washer_mm": 4
+    },
+    "S-36140__009": {
+      "washer": "W-36__009",
+      "land": "LG-215-L__001",
+      "receiver": "LG-266-L__001",
+      "grip_mm": 78,
+      "tail_mm": 134,
+      "engaged_mm": 56.0,
+      "washer_mm": 6
+    },
+    "S-36140__010": {
+      "washer": "W-36__010",
+      "land": "LG-215-L__001",
+      "receiver": "LG-266-L__001",
+      "grip_mm": 78,
+      "tail_mm": 134,
+      "engaged_mm": 56.0,
+      "washer_mm": 6
+    },
+    "S-36140__011": {
+      "washer": "W-36__011",
+      "land": "LG-215-L__001",
+      "receiver": "LG-266-L__001",
+      "grip_mm": 78,
+      "tail_mm": 134,
+      "engaged_mm": 56.0,
+      "washer_mm": 6
+    },
+    "S-36140__012": {
+      "washer": "W-36__012",
+      "land": "LG-215-L__001",
+      "receiver": "LG-266-L__001",
+      "grip_mm": 78,
+      "tail_mm": 134,
+      "engaged_mm": 56.0,
+      "washer_mm": 6
+    },
+    "H-24090__013": {
+      "washer": "W-24__021",
+      "land": "LG-270-L__001",
+      "receiver": "LG-120.spar-with-integral-hip-neck-and-ball.01 Spar with integral hip neck and ball",
+      "grip_mm": 46,
+      "tail_mm": 86,
+      "engaged_mm": 40.0,
+      "washer_mm": 4
+    },
+    "H-24090__014": {
+      "washer": "W-24__022",
+      "land": "LG-270-L__001",
+      "receiver": "LG-120.spar-with-integral-hip-neck-and-ball.01 Spar with integral hip neck and ball",
+      "grip_mm": 46,
+      "tail_mm": 86,
+      "engaged_mm": 40.0,
+      "washer_mm": 4
+    },
+    "S-36140__013": {
+      "washer": "W-36__013",
+      "land": "LG-220-L__001",
+      "receiver": "LG-270-L__001",
+      "grip_mm": 78,
+      "tail_mm": 134,
+      "engaged_mm": 56.0,
+      "washer_mm": 6
+    },
+    "S-36140__014": {
+      "washer": "W-36__014",
+      "land": "LG-220-L__001",
+      "receiver": "LG-270-L__001",
+      "grip_mm": 78,
+      "tail_mm": 134,
+      "engaged_mm": 56.0,
+      "washer_mm": 6
+    },
+    "S-36140__015": {
+      "washer": "W-36__015",
+      "land": "LG-220-L__001",
+      "receiver": "LG-270-L__001",
+      "grip_mm": 78,
+      "tail_mm": 134,
+      "engaged_mm": 56.0,
+      "washer_mm": 6
+    },
+    "S-36140__016": {
+      "washer": "W-36__016",
+      "land": "LG-220-L__001",
+      "receiver": "LG-270-L__001",
+      "grip_mm": 78,
+      "tail_mm": 134,
+      "engaged_mm": 56.0,
+      "washer_mm": 6
+    },
+    "H-24090__015": {
+      "washer": "W-24__023",
+      "land": "LG-271-L__001",
+      "receiver": "LG-120.spar-with-integral-hip-neck-and-ball.01 Spar with integral hip neck and ball",
+      "grip_mm": 46,
+      "tail_mm": 86,
+      "engaged_mm": 40.0,
+      "washer_mm": 4
+    },
+    "H-24090__016": {
+      "washer": "W-24__024",
+      "land": "LG-271-L__001",
+      "receiver": "LG-120.spar-with-integral-hip-neck-and-ball.01 Spar with integral hip neck and ball",
+      "grip_mm": 46,
+      "tail_mm": 86,
+      "engaged_mm": 40.0,
+      "washer_mm": 4
+    },
+    "S-36140__017": {
+      "washer": "W-36__017",
+      "land": "LG-225-L__001",
+      "receiver": "LG-271-L__001",
+      "grip_mm": 78,
+      "tail_mm": 134,
+      "engaged_mm": 56.0,
+      "washer_mm": 6
+    },
+    "S-36140__018": {
+      "washer": "W-36__018",
+      "land": "LG-225-L__001",
+      "receiver": "LG-271-L__001",
+      "grip_mm": 78,
+      "tail_mm": 134,
+      "engaged_mm": 56.0,
+      "washer_mm": 6
+    },
+    "S-36140__019": {
+      "washer": "W-36__019",
+      "land": "LG-225-L__001",
+      "receiver": "LG-271-L__001",
+      "grip_mm": 78,
+      "tail_mm": 134,
+      "engaged_mm": 56.0,
+      "washer_mm": 6
+    },
+    "S-36140__020": {
+      "washer": "W-36__020",
+      "land": "LG-225-L__001",
+      "receiver": "LG-271-L__001",
+      "grip_mm": 78,
+      "tail_mm": 134,
+      "engaged_mm": 56.0,
+      "washer_mm": 6
+    }
   },
   "contacts_separating_at_0.1_mm": [
     [
@@ -85,7 +756,19 @@
     ],
     [
       "LG-330__001",
-      "LG-320-L__001"
+      "W-12__003"
+    ],
+    [
+      "LG-330__001",
+      "W-12__004"
+    ],
+    [
+      "LG-330__001",
+      "W-12__005"
+    ],
+    [
+      "LG-330__001",
+      "W-12__006"
     ],
     [
       "LG-135__002",
@@ -97,7 +780,19 @@
     ],
     [
       "LG-330__002",
-      "LG-325-L__001"
+      "W-12__007"
+    ],
+    [
+      "LG-330__002",
+      "W-12__008"
+    ],
+    [
+      "LG-330__002",
+      "W-12__009"
+    ],
+    [
+      "LG-330__002",
+      "W-12__010"
     ],
     [
       "LG-110-L__001",
@@ -106,6 +801,14 @@
     [
       "LG-110-L__001",
       "LG-325-L__001"
+    ],
+    [
+      "LG-110-L__001",
+      "LG-155__001"
+    ],
+    [
+      "LG-110-L__001",
+      "LG-155__002"
     ],
     [
       "LG-110-L__001",
@@ -113,7 +816,7 @@
     ],
     [
       "W-24__029",
-      "LG-H24090-A__009"
+      "S-24090__009"
     ],
     [
       "W-24__029",
@@ -121,7 +824,7 @@
     ],
     [
       "W-24__030",
-      "LG-H24090-A__010"
+      "S-24090__010"
     ],
     [
       "W-24__030",
@@ -129,7 +832,7 @@
     ],
     [
       "W-24__031",
-      "LG-H24090-A__011"
+      "S-24090__011"
     ],
     [
       "W-24__031",
@@ -137,7 +840,7 @@
     ],
     [
       "W-24__032",
-      "LG-H24090-A__012"
+      "S-24090__012"
     ],
     [
       "W-24__032",
@@ -145,7 +848,7 @@
     ],
     [
       "W-24__033",
-      "LG-H24090-A__013"
+      "S-24090__013"
     ],
     [
       "W-24__033",
@@ -153,7 +856,7 @@
     ],
     [
       "W-24__034",
-      "LG-H24090-A__014"
+      "S-24090__014"
     ],
     [
       "W-24__034",
@@ -161,7 +864,7 @@
     ],
     [
       "W-24__035",
-      "LG-H24090-A__015"
+      "S-24090__015"
     ],
     [
       "W-24__035",
@@ -169,7 +872,7 @@
     ],
     [
       "W-24__036",
-      "LG-H24090-A__016"
+      "S-24090__016"
     ],
     [
       "W-24__036",
@@ -181,7 +884,7 @@
     ],
     [
       "W-24__037",
-      "LG-H24090__017"
+      "H-24090__017"
     ],
     [
       "W-24__037",
@@ -189,7 +892,7 @@
     ],
     [
       "W-24__038",
-      "LG-H24090__018"
+      "H-24090__018"
     ],
     [
       "W-24__038",
@@ -197,7 +900,7 @@
     ],
     [
       "W-24__039",
-      "LG-H24090__019"
+      "H-24090__019"
     ],
     [
       "W-24__039",
@@ -205,7 +908,7 @@
     ],
     [
       "W-24__040",
-      "LG-H24090__020"
+      "H-24090__020"
     ],
     [
       "W-24__040",
@@ -214,8 +917,73 @@
     [
       "LG-310__001",
       "LG-100-L | upper receiver only"
+    ],
+    [
+      "H-12040__001",
+      "W-12__003"
+    ],
+    [
+      "H-12040__002",
+      "W-12__004"
+    ],
+    [
+      "H-12040__003",
+      "W-12__005"
+    ],
+    [
+      "H-12040__004",
+      "W-12__006"
+    ],
+    [
+      "H-24070__001",
+      "W-24__041"
+    ],
+    [
+      "H-24070__002",
+      "W-24__042"
+    ],
+    [
+      "W-24__042",
+      "LG-155__001"
+    ],
+    [
+      "LG-155__001",
+      "LG-100-L | upper receiver only"
+    ],
+    [
+      "H-12040__005",
+      "W-12__007"
+    ],
+    [
+      "H-12040__006",
+      "W-12__008"
+    ],
+    [
+      "H-12040__007",
+      "W-12__009"
+    ],
+    [
+      "H-12040__008",
+      "W-12__010"
+    ],
+    [
+      "H-24070__003",
+      "W-24__043"
+    ],
+    [
+      "W-24__043",
+      "LG-155__002"
+    ],
+    [
+      "H-24070__004",
+      "W-24__044"
+    ],
+    [
+      "LG-155__002",
+      "LG-100-L | upper receiver only"
     ]
   ],
+  "pad_rays": 34122,
   "withdrawal_samples_mm": [
     0.1,
     1,
@@ -441,79 +1209,471 @@
     1190,
     1200
   ],
-  "bracket_hardware_path_mm": [
-    "+Y 110",
-    "outward along corresponding X axis 1200"
-  ],
-  "withdrawal_checked": [
-    "LG-300",
-    "LG-320-L",
-    "LG-325-L",
-    "LG-330 x2",
-    "LG-310",
-    "LG-150",
-    "LG-140"
-  ],
-  "provisional_flex_degrees": [
-    0,
-    120
-  ],
-  "clearances": {
-    "guard_thigh": {
-      "neutral_mm": 260.086,
-      "flexed_mm": 260.086,
-      "intervals": 0
-    },
-    "guard_drive_context": {
-      "neutral_mm": 29.676,
-      "flexed_mm": null,
-      "intervals": 0
-    },
-    "shield_thigh": {
-      "neutral_mm": 238.676,
-      "flexed_mm": 1151.644,
-      "intervals": 9
-    },
-    "shield_guard": {
-      "neutral_mm": 385.777,
-      "flexed_mm": 385.838,
-      "intervals": 7
-    },
-    "shield_bracket_fork": {
-      "neutral_mm": 203.847,
-      "flexed_mm": 203.747,
-      "intervals": 37
-    },
-    "bracket_thigh": {
-      "neutral_mm": 392.92,
-      "flexed_mm": 901.116,
-      "intervals": 5
-    },
-    "bracket_guard": {
-      "neutral_mm": 526.905,
-      "flexed_mm": 476.0,
-      "intervals": 7
-    },
-    "upper_shin_thigh": {
-      "neutral_mm": 503.551,
-      "flexed_mm": 396.309,
-      "intervals": 7
-    },
-    "upper_shin_guard": {
-      "neutral_mm": 425.0,
-      "flexed_mm": 425.0,
-      "intervals": 7
-    },
-    "upper_shin_fork": {
-      "neutral_mm": 80.0,
-      "flexed_mm": 80.0,
-      "intervals": 31
-    }
+  "S14_blocked_first_mm": {
+    "LG-H24100__001": 41,
+    "LG-H24100__002": 41,
+    "LG-H24100__003": 41,
+    "LG-H24100__004": 41,
+    "W-24__025": 57,
+    "W-24__026": 57,
+    "W-24__027": 57,
+    "W-24__028": 57
   },
-  "eye_span_m": {
-    "0": 2.1004761364985796,
-    "40": 1.6505382226809988,
-    "41": 1.6367325184452768,
-    "120": 0.4677309888118202
-  }
+  "withdrawal_status": "blocked at inherited S14 spar",
+  "withdrawals_mm": {
+    "LG-300__001": [
+      1200,
+      0
+    ],
+    "W-24__033": [
+      1200,
+      0
+    ],
+    "S-24090__013": [
+      1200,
+      34
+    ],
+    "W-24__034": [
+      1200,
+      0
+    ],
+    "S-24090__014": [
+      1200,
+      34
+    ],
+    "W-24__035": [
+      1200,
+      0
+    ],
+    "S-24090__015": [
+      1200,
+      34
+    ],
+    "W-24__036": [
+      1200,
+      0
+    ],
+    "S-24090__016": [
+      1200,
+      34
+    ],
+    "LG-320-L__001": [
+      1200,
+      0
+    ],
+    "W-24__029": [
+      1200,
+      0
+    ],
+    "S-24090__009": [
+      1200,
+      34
+    ],
+    "W-24__030": [
+      1200,
+      0
+    ],
+    "S-24090__010": [
+      1200,
+      34
+    ],
+    "LG-325-L__001": [
+      1200,
+      0
+    ],
+    "W-24__031": [
+      1200,
+      0
+    ],
+    "S-24090__011": [
+      1200,
+      34
+    ],
+    "W-24__032": [
+      1200,
+      0
+    ],
+    "S-24090__012": [
+      1200,
+      34
+    ],
+    "LG-330__001": [
+      1200,
+      0
+    ],
+    "H-12040__001": [
+      1200,
+      0
+    ],
+    "W-12__003": [
+      1200,
+      0
+    ],
+    "H-12040__002": [
+      1200,
+      0
+    ],
+    "W-12__004": [
+      1200,
+      0
+    ],
+    "H-12040__003": [
+      1200,
+      0
+    ],
+    "W-12__005": [
+      1200,
+      0
+    ],
+    "H-12040__004": [
+      1200,
+      0
+    ],
+    "W-12__006": [
+      1200,
+      0
+    ],
+    "LG-330__002": [
+      1200,
+      0
+    ],
+    "H-12040__005": [
+      1200,
+      0
+    ],
+    "W-12__007": [
+      1200,
+      0
+    ],
+    "H-12040__006": [
+      1200,
+      0
+    ],
+    "W-12__008": [
+      1200,
+      0
+    ],
+    "H-12040__007": [
+      1200,
+      0
+    ],
+    "W-12__009": [
+      1200,
+      0
+    ],
+    "H-12040__008": [
+      1200,
+      0
+    ],
+    "W-12__010": [
+      1200,
+      0
+    ],
+    "H-24090__017": [
+      1200,
+      0
+    ],
+    "H-24090__018": [
+      1200,
+      0
+    ],
+    "H-24090__019": [
+      1200,
+      0
+    ],
+    "H-24090__020": [
+      1200,
+      0
+    ],
+    "W-24__037": [
+      1200,
+      0
+    ],
+    "W-24__038": [
+      1200,
+      0
+    ],
+    "W-24__039": [
+      1200,
+      0
+    ],
+    "W-24__040": [
+      1200,
+      0
+    ],
+    "LG-310__001": [
+      1200,
+      0
+    ],
+    "LG-155__001": [
+      1200,
+      0
+    ],
+    "H-24070__001": [
+      1200,
+      0
+    ],
+    "W-24__041": [
+      1200,
+      0
+    ],
+    "H-24070__002": [
+      1200,
+      0
+    ],
+    "W-24__042": [
+      1200,
+      0
+    ],
+    "LG-155__002": [
+      1200,
+      0
+    ],
+    "H-24070__003": [
+      1200,
+      0
+    ],
+    "W-24__043": [
+      1200,
+      0
+    ],
+    "H-24070__004": [
+      1200,
+      0
+    ],
+    "W-24__044": [
+      1200,
+      0
+    ],
+    "LG-H24100__001": [
+      1200,
+      0
+    ],
+    "LG-H24100__002": [
+      1200,
+      0
+    ],
+    "LG-H24100__003": [
+      1200,
+      0
+    ],
+    "LG-H24100__004": [
+      1200,
+      0
+    ],
+    "W-24__025": [
+      1200,
+      0
+    ],
+    "W-24__026": [
+      1200,
+      0
+    ],
+    "W-24__027": [
+      1200,
+      0
+    ],
+    "W-24__028": [
+      1200,
+      0
+    ],
+    "LG-150__001": [
+      1200,
+      0
+    ],
+    "W-12__001": [
+      1200,
+      0
+    ],
+    "H-12050__001": [
+      1200,
+      0
+    ],
+    "W-12__002": [
+      1200,
+      0
+    ],
+    "H-12050__002": [
+      1200,
+      0
+    ],
+    "LG-140__001": [
+      1200,
+      0
+    ],
+    "LG-110-L__001": [
+      1200,
+      0
+    ],
+    "LG-135__001": [
+      1200,
+      0
+    ],
+    "LG-135__002": [
+      1200,
+      0
+    ],
+    "LG-130__001": [
+      1200,
+      0
+    ],
+    "LG-130__002": [
+      1200,
+      0
+    ],
+    "LG-260-B__001": [
+      1200,
+      0
+    ],
+    "H-24090__001": [
+      1200,
+      0
+    ],
+    "W-24__001": [
+      1200,
+      0
+    ],
+    "H-24090__002": [
+      1200,
+      0
+    ],
+    "W-24__002": [
+      1200,
+      0
+    ],
+    "H-24090__003": [
+      1200,
+      0
+    ],
+    "W-24__003": [
+      1200,
+      0
+    ],
+    "H-24090__004": [
+      1200,
+      0
+    ],
+    "W-24__004": [
+      1200,
+      0
+    ],
+    "LG-260-A__001": [
+      1200,
+      0
+    ],
+    "H-24090__005": [
+      1200,
+      0
+    ],
+    "W-24__007": [
+      1200,
+      0
+    ],
+    "H-24090__006": [
+      1200,
+      0
+    ],
+    "W-24__008": [
+      1200,
+      0
+    ],
+    "H-24090__007": [
+      1200,
+      0
+    ],
+    "W-24__009": [
+      1200,
+      0
+    ],
+    "H-24090__008": [
+      1200,
+      0
+    ],
+    "W-24__010": [
+      1200,
+      0
+    ],
+    "LG-265-L__001": [
+      1200,
+      0
+    ],
+    "H-24090__009": [
+      1200,
+      0
+    ],
+    "W-24__017": [
+      1200,
+      0
+    ],
+    "H-24090__010": [
+      1200,
+      0
+    ],
+    "W-24__018": [
+      1200,
+      0
+    ],
+    "LG-266-L__001": [
+      1200,
+      0
+    ],
+    "H-24090__011": [
+      1200,
+      0
+    ],
+    "W-24__019": [
+      1200,
+      0
+    ],
+    "H-24090__012": [
+      1200,
+      0
+    ],
+    "W-24__020": [
+      1200,
+      0
+    ],
+    "LG-270-L__001": [
+      1200,
+      0
+    ],
+    "H-24090__013": [
+      1200,
+      0
+    ],
+    "W-24__021": [
+      1200,
+      0
+    ],
+    "H-24090__014": [
+      1200,
+      0
+    ],
+    "W-24__022": [
+      1200,
+      0
+    ],
+    "LG-271-L__001": [
+      1200,
+      0
+    ],
+    "H-24090__015": [
+      1200,
+      0
+    ],
+    "W-24__023": [
+      1200,
+      0
+    ],
+    "H-24090__016": [
+      1200,
+      0
+    ],
+    "W-24__024": [
+      1200,
+      0
+    ]
+  },
+  "bracket_hardware_side_exit_mm": 1200,
+  "stop_unload_deg": 0.1
 }

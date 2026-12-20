@@ -1,0 +1,50 @@
+{
+  "scene_sha256": "50fd9cc4e5c8b2534ee177a637eeec88755ba7fd8b9b683f05566b01b17d4e51",
+  "units": "mm",
+  "pitch_yz": [
+    1,
+    1
+  ],
+  "method": "Cast from X +/-2000 to X 0, testing only the indicated pair. Scan from solid cheek to the aft limit of the cover at each height. Exclude the silhouette above the trailing corner and below the lower bevel.",
+  "start_y_by_z_inclusive": [
+    [
+      6062,
+      6349,
+      -240
+    ],
+    [
+      6350,
+      8249,
+      -675
+    ],
+    [
+      8250,
+      8353,
+      -580
+    ]
+  ],
+  "LG-210-L": {
+    "cover": "LG-220-L",
+    "z_inclusive": [
+      6062,
+      8353
+    ],
+    "rays": 690468,
+    "daylight": 0,
+    "affected_rows": 0,
+    "example_rows_z_min_y_max_y": [],
+    "missing_y_at_z7000_minus844_to_minus830": []
+  },
+  "LG-215-L": {
+    "cover": "LG-225-L",
+    "z_inclusive": [
+      6062,
+      8351
+    ],
+    "rays": 689821,
+    "daylight": 0,
+    "affected_rows": 0,
+    "example_rows_z_min_y_max_y": [],
+    "missing_y_at_z7000_minus844_to_minus830": []
+  }
+}
