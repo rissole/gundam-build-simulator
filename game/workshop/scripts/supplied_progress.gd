@@ -8,6 +8,9 @@ static func fill(game: Node, owner: String, permitted: Array = [], limit: int = 
 	var installed = 0
 	var mirrors: Dictionary = game.leg_content.get("mirror_sources",{})
 	var definition: Dictionary = game.runtime.definition(owner)
+	# Supplied work reports once: each model change refreshes the whole workshop.
+	var quiet: bool = game.model.is_blocking_signals()
+	game.model.set_block_signals(true)
 	for pass_index in range(definition.slots.size()):
 		var changed = false
 		for sid in definition.slots:
@@ -49,25 +52,10 @@ static func fill(game: Node, owner: String, permitted: Array = [], limit: int = 
 			installed += 1
 			changed = true
 		if not changed or (limit >= 0 and installed >= limit):break
+	game.model.set_block_signals(quiet)
+	if installed > 0 and not quiet:game.model.changed.emit()
 	game.components.sync(owner)
 	return installed
-
-## Supplies the left foot's heel pads and, unless `pads_only`, its pitch actuator.
-## The robot game's stage shortcut uses this for progress the player skipped.
-static func prepare_foot(game: Node, pads_only: bool = false) -> void:
-	var children: Array = ["pad_1","pad_2"] if pads_only else ["pad_1","pad_2","pitch"]
-	for child in children:
-		if not game.model.assemblies[child].parent.is_empty():continue
-		_check(game.automation.suspend_at_station(child,{"pad_1":"prep","pad_2":"prep2","pitch":"prep3"}[child]),"suspend "+child)
-		fill(game,child)
-	for child in children:
-		if not game.model.assemblies[child].parent.is_empty():continue
-		if child == "pitch":fill(game,"foot")
-		_check(game.model.move_assembly(child,"held"),"carry "+child)
-		var sid: String = {"pad_1":"heel_1","pad_2":"heel_2","pitch":"pitch"}[child]
-		_check_result(game.model.install("foot",sid,child),"mount "+child)
-		game.runtime.mount("foot",sid,child)
-	if not pads_only:fill(game,"foot")
 
 ## Supplies the prepared branches the player does not build (the right foot).
 static func prepare(game: Node) -> void:

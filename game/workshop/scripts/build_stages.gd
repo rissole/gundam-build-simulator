@@ -71,33 +71,27 @@ func stage_errors(stage: String) -> Array[String]:
 		return errors
 	_need(errors,room!=null and room.released and room.door=="locked" and room.manual=="robot" and model.assemblies.drive_cog.parent=="door_lock","Leave the orientation room with the robot manual, door locked.")
 	if stage in FOOT_STAGES:
-		var turning=_equipment("foot_fixture")
-		_location(errors,"foot","support:foot_store")
-		_need(errors,turning!=null and turning.work_pose=="upright" and not turning.moving,"Set the foot rig upright.")
-		var fitted=["pad_1","pad_2"] if stage=="actuator" else []
-		for child in ["pad_1","pad_2","pitch"]:
-			_need(errors,(model.assemblies[child].parent=="foot")==(child in fitted),child+(" must be fitted to the foot." if child in fitted else " must not be fitted yet."))
-		if stage=="foot":
-			_need(errors,model.items.keys().all(func(uid):return not model.items[uid].owner.is_empty() or model.items[uid].location==game.part_defs[uid].get("location","bin")),"Fresh workshop stock must remain at its authored source.")
+		_foot_stage_errors(errors,stage)
+		errors.append_array(game.equipment.state_gate_errors())
 		return errors
 	match stage:
 		"pelvis":
 			_location(errors,"pelvis","support:bulky_fixture")
-			for pair in [["foot","foot_store"],["right_foot","right_foot_store"],["chest","chest_store"],["core","core_store"],["backpack","backpack_store"],["arm_cassette","cassette_park"],["left_arm","arm_cassette"],["right_arm","right_arm_store"],["left_leg","leg_holder"],["right_leg","leg_queue_right"]]:_location(errors,pair[0],"support:"+pair[1])
+			for pair in [["right_foot","right_foot_store"],["chest","chest_store"],["core","core_store"],["backpack","backpack_store"],["arm_cassette","cassette_park"],["left_arm","arm_cassette"],["right_arm","right_arm_store"],["left_leg","leg_holder"],["right_leg","leg_queue_right"]]:_location(errors,pair[0],"support:"+pair[1])
 			for owner in ["left_leg","right_leg","pelvis"]:
 				var root: String=game.runtime.definition(owner).get("root_slot","")
 				_need(errors,model.assemblies[owner].slots.keys().all(func(sid):return sid==root or model.assemblies[owner].slots[sid].is_empty()),"Fresh "+owner+" must have no construction supplied.")
 			_need(errors,rail.active_assembly=="left_leg" and rail.lane=="left" and rail.can_construct() and rail.release==0 and rail.foot_support==0,"Fresh leg rig must support the left build at home.")
-			_carrier_home(errors)
+			_foot_handed_over(errors)
 			_need(errors,fixture.template=="pelvis" and fixture.height==0 and not fixture.moving and fixture.source_release==0 and not fixture.locks.values().any(func(v):return v) and fixture.jaws.all(func(v):return v==1),"Fresh heavy module rig must be lowered with open jaws and unset waist pins.")
 			_need(errors,crane.endpoints.values().all(func(end):return end.state=="stowed"),"Stow every fresh magnetic connector.")
 			_need(errors,_equipment("arm_cassette").support_secured("left_arm"),"Retain the left arm on its parked arm rig.")
-			for owner in ["foot","right_foot"]:_need(errors,model.milestone(owner,"complete"),"Keep the supplied "+owner+" complete on its bay support.")
+			for owner in ["foot","right_foot"]:_need(errors,model.milestone(owner,"complete"),"Keep the "+owner+" complete on its support.")
 			_need(errors,model.items.keys().all(func(uid):return not model.items[uid].owner.is_empty() or model.items[uid].location==game.part_defs[uid].get("location","bin")),"Fresh workshop stock must remain at its authored source.")
 		"left_leg_build":
 			_location(errors,"pelvis","support:pelvis_gantry")
 			_need(errors,fixture.support_secured(),"Secure the gantry and both waist pins.")
-			_location(errors,"foot","support:foot_store")
+			_foot_handed_over(errors)
 			_need(errors,rail.active_assembly=="left_leg" and rail.can_construct(),"Select the left leg at the construction station.")
 		"left_leg_dock","right_leg_dock":
 			var owner="left_leg" if stage=="left_leg_dock" else "right_leg"
@@ -164,8 +158,10 @@ func complete(stage: String) -> String:
 	if not errors.is_empty():return stage+": "+"; ".join(errors)
 	match stage:
 		"orientation":return _orientation()
-		"foot":Staging.prepare_foot(game,true);return ""
-		"actuator":Staging.prepare_foot(game);return ""
+		"foot":return _foot_frame()
+		"actuator":return _foot_core()
+		"foot_drives":return _foot_drives()
+		"foot_sole":return _foot_sole()
 		"pelvis":return _pelvis()
 		"left_leg_build":return _leg_build("left")
 		"right_leg_build":return _leg_build("right")
@@ -341,10 +337,13 @@ func _pelvis() -> String:
 
 func _leg_build(side: String) -> String:
 	var owner=side+"_leg";var crane=_equipment("service_crane")
-	var error=_transfer("foot" if side=="left" else "right_foot")
-	if not error.is_empty():return error
-	error=_park()
-	if not error.is_empty():return error
+	# The left foot was built on the foot rig; only the right foot rides the crane.
+	var error=""
+	if side=="right":
+		error=_transfer("right_foot")
+		if not error.is_empty():return error
+		error=_park()
+		if not error.is_empty():return error
 	error=_commands(_equipment("foot_carrier"),["advance","advance","advance"])
 	if not error.is_empty():return error
 	for task in ["shin","fork","spar"]:
@@ -546,3 +545,142 @@ func _head_closure() -> String:
 	if not error.is_empty():return error
 	_fill("chest",_equipment("head_crown_receiver").spec.retention_slots)
 	return _park()
+
+
+# ---------------------------------------------------------------- frame-up left foot
+## Foot stage boundaries (FA-02 build design): S1–S2 frame, S3–S4 ankle and pitch
+## drive, S5–S8 hinge, drives and wiring, S9–S10 sole and armour.
+const FOOT_STAGE_STEPS = {
+	"actuator":["F","C"],
+	"foot_drives":["F","C","K","D01","D02"],
+	"foot_sole":["F","C","K","D","H","E"],
+}
+
+func _foot_stage_errors(errors: Array[String], stage: String) -> void:
+	var model=game.model;var jig=_equipment("foot_jig");var carrier=_equipment("foot_carrier")
+	_location(errors,"foot","support:foot_jig")
+	_need(errors,jig!=null and not jig.moving and jig.roll_stop()=="0","Stop the foot jig upright.")
+	_need(errors,carrier.path==0 and carrier.park==1 and not carrier.moving,"Park the sole support at dispatch.")
+	if stage=="foot":
+		_need(errors,model.assemblies.foot.slots.values().all(func(uid):return str(uid).is_empty()),"The foot must be unbuilt.")
+		_need(errors,not jig.rear_clamps_closed and not jig.toe_clamp_closed and jig.prop_stop()=="retracted" and jig.carriage_stop()=="build","Open both clamps, retract the prop, carriage at BUILD.")
+		_need(errors,model.items.keys().all(func(uid):return not model.items[uid].owner.is_empty() or model.items[uid].location==game.part_defs[uid].get("location","bin")),"Fresh workshop stock must remain at its authored source.")
+		return
+	for owner in ["foot","forefoot","ring"]:
+		for sid in _step_slots(owner,FOOT_STAGE_STEPS[stage]):
+			_need(errors,not str(model.assemblies[owner].slots[sid]).is_empty(),owner+"/"+sid+" must be fitted.")
+	match stage:
+		"actuator":_need(errors,jig.rear_clamps_closed and jig.toe_clamp_closed and jig.prop_stop()=="retracted","Clamp the frame, prop retracted.")
+		"foot_drives":_need(errors,model.assemblies.ring.parent=="foot" and model.assemblies.pitch.parent=="foot" and jig.prop_stop()=="pin_line","Seat the ring and pin the pitch drive.")
+		"foot_sole":_need(errors,jig.prop_stop()=="retracted" and jig.carriage_stop()=="stow" and not jig.toe_clamp_closed,"Retract the prop, open and stow the toe carriage.")
+
+## The finished left foot waits on the raised sole support at dispatch.
+func _foot_handed_over(errors: Array[String]) -> void:
+	var carrier=_equipment("foot_carrier");var jig=_equipment("foot_jig")
+	_location(errors,"foot","support:foot_carrier")
+	_need(errors,game.model.milestone("foot","complete"),"Finish the left foot.")
+	_need(errors,carrier.at_handover(),"Hold the foot on the sole support at dispatch.")
+	_need(errors,jig!=null and not jig.rear_clamps_closed and not jig.moving,"Open the foot jig.")
+
+## Slots of the pages whose step id starts with one of `prefixes`.
+func _step_slots(owner: String, prefixes: Array) -> Array:
+	var result: Array=[]
+	for page in game.runtime.definition(owner).get("manual",[]):
+		var step: String=str(page.get("step",""))
+		if step.is_empty() or not prefixes.any(func(prefix):return step.begins_with(prefix)):continue
+		for sid in page.get("slots",[]):
+			if game.model.slot_definition(owner,sid).has("accepts"):result.append(sid)
+	return result
+
+func _foot_fill(owner: String, steps: Array) -> String:
+	var wanted: Array=_step_slots(owner,steps)
+	_fill(owner,wanted)
+	var missing: Array=wanted.filter(func(sid):return str(game.model.assemblies[owner].slots[sid]).is_empty())
+	return "" if missing.is_empty() else owner+": could not supply "+", ".join(missing.slice(0,4))
+
+## A bench interlude: build on a stand, carry it over and seat it.
+func _foot_bench(build: String, station: String, slot: String) -> String:
+	var error: String=game.automation.suspend_at_station(build,station)
+	if not error.is_empty():return build+": "+error
+	_fill(build)
+	if not game.model.milestone(build,"prepared"):return build+": the supplied build is not prepared."
+	error=game.model.move_assembly(build,"held")
+	if not error.is_empty():return build+": "+error
+	var result: Dictionary=game.model.install("foot",slot,build)
+	if not result.ok:return "foot/"+slot+": "+str(result.error)
+	game.mount_build(build)
+	return ""
+
+func _foot_steps(work: Array) -> String:
+	for item in work:
+		var error: String=item.call()
+		if not error.is_empty():return error
+	return ""
+
+func _foot_frame() -> String:
+	var jig=_equipment("foot_jig")
+	return _foot_steps([
+		func():return _foot_fill("foot",["F01","F02"]),
+		func():return game.automation.suspend_at_station("forefoot","foot_carriage"),
+		func():return _foot_fill("forefoot",["F04"]),
+		func():return command(jig,"clamps"),
+		func():return command(jig,"toe"),
+		func():return jog(jig,"roll+"),
+		func():return _foot_fill("foot",["F08","F09"]),
+		func():return _foot_fill("forefoot",["F10"]),
+		func():return jog(jig,"roll-"),
+		func():return _foot_fill("foot",["F12","F13"]),
+		func():return _foot_fill("forefoot",["F14","F15"]),
+		func():return _transfer("foot_cradle"),
+		func():return _foot_fill("foot",["C02"]),
+		func():return _park(),
+		func():return _foot_fill("foot",["C03"]),
+	])
+
+func _foot_core() -> String:
+	var jig=_equipment("foot_jig")
+	return _foot_steps([
+		func():return jog(jig,"prop+"),
+		func():return jog(jig,"prop+"),
+		func():return game.automation.suspend_at_station("ring","foot_prop"),
+		func():return _foot_fill("ring",["K03"]),
+		func():return jog(jig,"prop-"),
+		func():return "" if game.model.assemblies.ring.parent=="foot" else "ring: the prop did not seat it.",
+		func():return _foot_fill("foot",["K05","K06","K07","K08"]),
+		func():return _foot_bench("adapter","prep","adapter"),
+		func():return _foot_fill("foot",["K10","K11","D01"]),
+		func():return _foot_bench("pitch","prep3","pitch"),
+		func():return _foot_fill("foot",["D02"]),
+	])
+
+func _foot_drives() -> String:
+	var jig=_equipment("foot_jig")
+	return _foot_steps([
+		func():return _foot_fill("forefoot",["H01","H02"]),
+		func():return jog(jig,"carriage-"),
+		func():return "" if game.model.assemblies.forefoot.parent=="foot" else "forefoot: the carriage did not join it.",
+		func():return _foot_fill("foot",["H04","H05","H06"]),
+		func():return _foot_bench("roll_drive","prep","roll_drive"),
+		func():return _foot_fill("foot",["D03"]),
+		func():return jog(jig,"prop-"),
+		func():return _foot_bench("junction_box","prep2","junction_box"),
+		func():return _foot_fill("foot",["E01","E02","E03","E04","D05"]),
+		func():return _foot_bench("toe_drive","prep4","toe_drive"),
+		func():return _foot_fill("foot",["D06"]),
+		func():return command(jig,"toe"),
+		func():return jog(jig,"carriage+"),
+		func():return jog(jig,"carriage+"),
+		func():return _foot_fill("foot",["E05"]),
+	])
+
+func _foot_sole() -> String:
+	var jig=_equipment("foot_jig");var carrier=_equipment("foot_carrier")
+	return _foot_steps([
+		func():return jog(jig,"roll+"),
+		func():return _foot_fill("foot",["P"]),
+		func():return jog(jig,"roll-"),
+		func():return jog(carrier,"sole+"),
+		func():return command(jig,"clamps"),
+		func():return "" if game.model.assemblies.foot.location=="support:foot_carrier" else "foot: the jig did not hand it to the sole support.",
+		func():return _foot_fill("foot",["A"]),
+	])
