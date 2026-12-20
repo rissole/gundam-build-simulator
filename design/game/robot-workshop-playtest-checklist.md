@@ -337,7 +337,7 @@ Check in play:
   first.") and there is no way back up except ropes, lifts or a stage restart.
 - [ ] The arms: is the upend over the cassette readable from the platform?
 - [ ] The core: does holding C to drive it in feel like "driving it in with the crane"?
-- [ ] Fixed 2026-12-20 (hip before or after the first leg): with the hip's waist pins out, the crane offers the foot and the leg trips; the hip comes first again once its pins are in. The leg rig's HIP GANTRY SECURED lamp now stays off until the hip is seated and secured on the gantry, not on the heavy module rig. Play-check both orders.
+- [ ] Fixed 2026-12-20 (hip before or after the first leg): with the hip's waist pins out, the crane offers the foot and the leg trips; the hip comes first again once its pins are in. The leg rig's HIP GANTRY SECURED lamp now stays off until the hip is seated and secured on the gantry, not on the heavy module rig. The chest inserts and both chest trips now wait for both legs to be secured at the hip ("Secure both legs at the hip first."). Play-check both orders.
 
 ## Crane hook ride: hip slice — 2026-12-19
 

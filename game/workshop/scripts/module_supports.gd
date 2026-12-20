@@ -6,6 +6,8 @@ const Sweep=preload("res://scripts/motion_sweep.gd")
 const Layout=preload("res://scripts/hangar_layout.gd")
 const MANUAL_COMMANDS=["insert_pins","close_jaws"]
 const PIN_NAMES={"yaw":"twist","lean":"tilt"}
+## The chest trips and the chest inserts wait for both legs (2026-12-20).
+const LEGS_FIRST="Secure both legs at the hip first."
 var blockout: Node3D
 var template="pelvis"
 var height: float=0.0
@@ -147,7 +149,17 @@ func support_secured(assembly: String="pelvis", model: AssemblyModel=null, state
 func gantry_secured() -> bool:
 	return _location()=="support:"+spec.receiver_support and support_secured()
 
+## Both legs mounted at the hip with their retention and hip lock pins, as the
+## leg rig needs before it lets go of a leg.
+func legs_secured() -> bool:
+	var controls=game.equipment.get_equipment("captive_controls")
+	for leg in ["left_leg","right_leg"]:
+		if not game.model.milestone("pelvis",leg+"_secured") or controls==null or not controls.group_ready(leg+"_neutral"):return false
+	return true
+
 func receiving_error(assembly: String="pelvis", destination: String="pelvis_gantry") -> String:
+	# A chest already on the hip is not refused, so its undo and lift-off still work.
+	if assembly=="chest" and game.model.assemblies.chest.parent!="pelvis" and not legs_secured():return LEGS_FIRST
 	if destination=="bulky_fixture":
 		if template!=assembly or moving or height!=0:return "Fit matching inserts on the lowered, stopped empty heavy module rig."
 		var occupant=game.model.support_occupant("bulky_fixture")
@@ -194,6 +206,7 @@ func action_error(action: String) -> String:
 	if action.begins_with("template:"):
 		var selected=action.get_slice(":",1)
 		if not spec.templates.has(selected):return "Unknown rig insert set."
+		if selected=="chest" and not legs_secured():return LEGS_FIRST
 		if moving or height!=0 or not game.model.support_occupant("bulky_fixture").is_empty():return "Empty, lower and stop the heavy module rig before exchanging inserts."
 		var crane=game.equipment.get_equipment("service_crane")
 		if crane.attached_count()>0 or not crane.motion.is_empty():return "Park the empty crane before exchanging inserts."
