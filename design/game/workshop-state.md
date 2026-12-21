@@ -86,7 +86,8 @@ the manual "Deploy web build" action.
    [remaining concept mismatches](../../models/leg-lg01/MODELING_NOTES.md#remaining-mismatches-with-the-concept-sheets).
 4. [Look demo](look-demo-plan.md): Phase 0 kit, outline check and thigh-armour pilot, then look approval, breakdowns, models and integration for foot, legs and hip.
 5. Workshop storage consolidation pass (user, 2026-12-21): bring the foot kit racks, the FA shelves and any later kit (hip, legs) into one organised parts layout; redesign or expand existing storage rather than adding separate areas. Remove the old foot rigs and benches (bug above). Not before the look-demo prototyping settles. Two options from the hip review: **A** grow the parts hall into stage-ordered Foot, Hip and Legs sections and remove the kit lines; **B** one compact parts bay at each rig (≤8 m of shelving at the hip rig) holding all of that module's parts including dock parts, retiring the matching hall columns. Either way each part code lives in one place; remove the empty PV-200 shelf level in the hall's Hip column.
-6. Pick from the deferred items below only after a decision.
+6. Build holder Revision 3.3 in the game: the right foot rides lifting pallet #2 (side lift lugs, spreader), a new `empty_pallet` crane trip stows pallet #1 on a rest after foot T06; the game currently builds 3.2's one pallet ([holder](leg-holder-and-gantry-grip.md)).
+7. Pick from the deferred items below only after a decision.
 
 ## Active rules
 

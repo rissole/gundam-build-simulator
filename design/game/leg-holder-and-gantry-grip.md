@@ -1,6 +1,6 @@
 # Leg holder and gantry grip (look demo)
 
-2026-12-21 · Revision 3.3 · Part 2 built coarse (below); Part 1 design only · Look changes (horn ends, outer pad windows, galleries) **approved by the user 2026-12-21**
+2026-12-21 · Revision 3.3 · Part 2 built coarse (below); Part 1 built to Revision 3.2 (one pallet) — the 3.3 right-foot lifting pallet and empty-pallet trip are not built yet · Look changes (horn ends, outer pad windows, galleries) **approved by the user 2026-12-21**
 
 **Built (coarse), 2026-12-21: Part 2, the gantry grip** — PV-100 horns, arms, noses, hooks, handles and the +1.30 m hip approach; deviations in the [playtest checklist](robot-workshop-playtest-checklist.md#gantry-hip-grip--2026-12-21). Part 1 (the leg holder) is a separate implementation.
 
