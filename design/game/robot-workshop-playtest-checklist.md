@@ -135,7 +135,7 @@ Deviations from the design, for decision:
 Open items:
 
 - **R3.1-T, tailstock portal over the foot dispatch** (needs a decision): the portal (z 6.8–7.6, fork arms to 9.45) stands where the crane lands the right foot and the jig rolls the left foot. With the coarse envelopes the right foot's set-down passes through the parked carriage (−0.73 m) and the rolled foot comes 0.28 from a portal leg. The real foot passes in the stage sequence. Held by the clearance ratchet. Options: move the dispatch/carrier source back, or move the portal.
-- The hip ball comes 0.47 (needs 0.5) from today's gantry arms at 75° tilt; the gantry grip revision (parallel) moves the arms. Held by the ratchet.
+- Rebased onto the gantry hip grip: the leg rows clear the new gantry arms; the clearance ratchet now holds only the R3.1-T entries.
 - `indexed_leg_rail_test` (diagnostic) still follows the old holder; it needs a port. Its routine coverage is now `leg_rig_controls_test`, `foot_pallet_test` and the stage sequence.
 - `author_leg_prototype.py` cannot regenerate the robot assets on main (it fails in `bind_fronts` before and after this change); the new and changed pages were applied to `robot-definitions.json` directly and the same edits made in the author and in `author_manual_progress.py`.
 
