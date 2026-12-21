@@ -261,9 +261,10 @@ func action_error(action: String) -> String:
 	if action == "return":
 		if path <= .0001:return "The foot rig is at dispatch."
 		if at_seat and _seat_holds_foot():
-			# Later parts come off before the clamp can let the pallet go.
+			# Later parts come off before the clamp can let the pallet go. With
+			# them on and the foot clamp in (the clamp page), Next withdraws.
 			var history: Array=game.model.assemblies[receiving_assembly].history
-			if history.is_empty() or history.back().slot!=slot:return "Remove the leg's later parts first."
+			if history.is_empty() or history.back().slot!=slot:return "Press Next first." if _fork_holds() else "Remove the leg's later parts first."
 			if _fork_holds():return "Open the foot clamp first."
 		elif at_seat and withdrawal<=.0001 and _fork_holds():return "Open the foot clamp first."
 	return game.equipment.busy_reason("foot_transfer",equipment_id)

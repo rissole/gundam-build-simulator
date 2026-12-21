@@ -40,6 +40,7 @@ func run() -> void:
 	await refused(rail,"headstock","Fit the upper-leg beam first.","shin bolted: the hip clamp")
 	if not await tap(rail,"tailstock","T05: foot clamp","Push in",true,{"tailstock":"engaged"}):finish("LEG_RIG_INPUT");return
 	await refused(rail,"tailstock","Finish the leg first.","T05: the foot clamp holds the leg until it is built")
+	await refused(carrier,"return","Press Next first.","T05: Back while the foot clamp holds the pallet")
 	if not await tap(carrier,"advance","T05: Next withdraws the foot rig","",true,{"withdrawal":1.0}):finish("LEG_RIG_INPUT");return
 	if not await tap(carrier,"return","T05: Back","",true,{"path":0.0,"goal":0.0}):finish("LEG_RIG_INPUT");return
 	expect(carrier.clear_of_leg() and rail.tail_latched,"the foot rig is home; the fork keeps the pallet")
@@ -48,8 +49,8 @@ func run() -> void:
 	# Mid-build: the rig's controls name what is really missing.
 	await refused(rail,"tailstock","Finish the leg first.","mid-build: the foot clamp")
 	await refused(rail,"lever","Finish the leg first.","mid-build: the table lever")
-	await refused(rail,"clamps","Close the hip and foot clamps first.","mid-build: LEG CLAMPS")
-	await refused(rail,"lift+","Close the hip and foot clamps first.","mid-build: RAISE")
+	await refused(rail,"clamps","Close the hip clamp first.","mid-build: LEG CLAMPS names only the open hip clamp")
+	await refused(rail,"lift+","Close the hip clamp first.","mid-build: RAISE")
 
 	# Supplied: the knee fork, the upper-leg beam and the left hip cylinders.
 	for task in ["fork","spar"]:
@@ -58,7 +59,7 @@ func run() -> void:
 	expect(cylinders.is_empty() and game.model.milestone("left_leg","structural_ready"),"supplied: the leg is built and the left cylinders made: "+cylinders)
 
 	# Rear work: hip clamp on, RELEASE, RAISE, ROLL 180, a walkway HIGH and back.
-	await refused(rail,"lift+","Close the hip and foot clamps first.","built leg: RAISE before the hip clamp")
+	await refused(rail,"lift+","Close the hip clamp first.","built leg: RAISE before the hip clamp")
 	if not await tap(rail,"headstock","rear work: hip clamp","Close",true,{"headstock":"gripping"}):finish("LEG_RIG_INPUT");return
 	await refused(rail,"lift+","RELEASE the clamps first.","hip clamp closed: RAISE before RELEASE")
 	if not await tap(rail,"clamps","rear work: LEG CLAMPS release","",true,{"clamps":1.0}):finish("LEG_RIG_INPUT");return
@@ -80,6 +81,7 @@ func run() -> void:
 	if not await tap(rail,"headstock","dock: hip clamp","Open",true,{"headstock":"parked"}):finish("LEG_RIG_INPUT");return
 	if not await tap(rail,"tailstock","dock: foot clamp","Pull back",true,{"tailstock":"hold"}):finish("LEG_RIG_INPUT");return
 	if not await drag("lever",Vector3(-.45,0,0),float(rail.spec.lanes.left),"dock: lever to LEFT HIP"):finish("LEG_RIG_INPUT");return
+	await refused(rail,"tailstock","Return the leg to the build station first.","dock: lever to LEFT HIP, the foot clamp stays back")
 	await refused(rail,"travel+","Stow the left walkway first.","at the left hip: TO BAY before stowing")
 	if not await drag("gallery_l",-UP,0.0,"dock: left walkway lever to STOW"):finish("LEG_RIG_INPUT");return
 	if not await hold(rail,"travel+","travel_z","dock: TO BAY",{"travel_z":float(rail.spec.bay_z)}):finish("LEG_RIG_INPUT");return

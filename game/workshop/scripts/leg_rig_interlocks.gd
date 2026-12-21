@@ -44,8 +44,8 @@ static func conditions(rail) -> Dictionary:
 	var result={}
 	result.at_build=need("AT BUILD",rail.at_station(),"Move the table to the build station first.")
 	result.turnover=need("TURNOVER LOWERED",rail.roll_deg==0 and rail.roll_height_m==0,"Roll to 0 and lower the turnover first.")
-	result.heads_gripping=need("HEADS GRIPPING",rail._heads_gripping(),"Close the hip and foot clamps first.")
-	result.heads_parked=need("HEADS PARKED",rail._heads_parked(),"Open the hip clamp and pull back the foot clamp first.")
+	result.heads_gripping=need("HEADS GRIPPING",rail._heads_gripping(),rail.gripping_refusal())
+	result.heads_parked=need("HEADS PARKED",rail._heads_parked(),rail.parked_refusal())
 	result.clamps_closed=need("CLAMPS CLOSED",rail.release==0,"GRAB the leg first.")
 	result.clamps_released=need("CLAMPS RELEASED",rail.release==5,"RELEASE the clamps first.")
 	result.empty_released=need("CLAMPS RELEASED",rail.release==5,"RELEASE the empty clamps first.")

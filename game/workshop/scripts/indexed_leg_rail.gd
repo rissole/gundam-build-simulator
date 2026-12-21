@@ -227,8 +227,6 @@ func head_tap() -> String:return "park" if headstock>=.5 else "grip"
 func _grab_point(action: String) -> Vector3:
 	match action:
 		"lever":return lever_pivot.global_transform*Vector3(0,1.02,0)
-		"tailstock":return layout.cradle.pieces.TailstockFace.visual.global_position
-		"headstock":return layout.cradle.pieces.HeadstockArm.visual.global_position
 	return gallery_levers[action].global_transform*Vector3(0,.82,0)
 
 func _drag_end() -> void:
@@ -304,6 +302,9 @@ func _tail_error(kind: String) -> String:
 				if roll_deg!=0 or roll_height_m!=0:return "Lower the turnover first."
 				if not hold_now and not _pallet_seated():return "Seat the foot on the foot rig first."
 				return ""
+			# A carried leg away from the station keeps its pallet at HOLD:
+			# only the build station takes the clamp back in.
+			if hold_now and _loaded() and not at_station():return "Return the leg to the build station first."
 			return "" if hold_now else "Dock the foot first."
 		"away":
 			if not engaged_now:return "The foot clamp is not in."
@@ -473,10 +474,21 @@ func _foot_only() -> bool:
 func _spar_fitted() -> bool:
 	var slots: Dictionary=game.model.assemblies[active_assembly].slots
 	return not slots.has("spar") or not str(slots.spar).is_empty()
-func _heads_gripping() -> bool:
-	return headstock>=1-EPS and tail_latched and absf(tail_quill-float(spec.tailstock.quill.engaged))<=EPS and tail_carriage<=EPS
-func _heads_parked() -> bool:
-	if headstock>EPS:return false
+func _heads_gripping() -> bool:return _hip_gripping() and _foot_gripping()
+func _hip_gripping() -> bool:return headstock>=1-EPS
+func _foot_gripping() -> bool:
+	return tail_latched and absf(tail_quill-float(spec.tailstock.quill.engaged))<=EPS and tail_carriage<=EPS
+## Gripping/parked refusals name only the clamp still in the wrong state.
+func gripping_refusal() -> String:
+	if not _hip_gripping() and not _foot_gripping():return "Close the hip and foot clamps first."
+	return "Close the hip clamp first." if not _hip_gripping() else "Push the foot clamp in first."
+func parked_refusal() -> String:
+	var hip_open: bool=headstock<=EPS
+	var foot_back: bool=_foot_parked()
+	if not hip_open and not foot_back:return "Open the hip clamp and pull back the foot clamp first."
+	return "Open the hip clamp first." if not hip_open else "Pull back the foot clamp first."
+func _heads_parked() -> bool:return headstock<=EPS and _foot_parked()
+func _foot_parked() -> bool:
 	if not tail_latched:return tail_carriage>=1-EPS
 	if tail_carriage>EPS:return false
 	if absf(tail_quill-float(spec.tailstock.quill.hold))<=EPS:return true
@@ -541,7 +553,7 @@ func action_error(action: String) -> String:
 		"next_leg":
 			if not at_station() or roll_deg!=0 or roll_height_m!=0:return "Bring the rig to the build station first."
 			if _loaded():return "Finish or park this leg first."
-			if not _heads_parked():return "Open the hip clamp and pull back the foot clamp first."
+			if not _heads_parked():return parked_refusal()
 			if release!=5:return "RELEASE the empty clamps first."
 			return ""
 	for need in _needs(action):
@@ -557,7 +569,7 @@ func _clamp_error() -> String:
 	if not at_station():return "Release only at the build station or the docked leg."
 	if _loaded():
 		if roll_deg!=0 or roll_height_m!=0:return "Lower the turnover first."
-		if not _heads_gripping():return "Close the hip and foot clamps first."
+		if not _heads_gripping():return gripping_refusal()
 	return ""
 
 func request(action: String) -> String:

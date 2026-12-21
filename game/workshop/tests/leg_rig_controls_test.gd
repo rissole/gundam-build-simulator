@@ -198,7 +198,7 @@ func run() -> void:
 	expect(rail.tailstock_state()=="engaged" and rail.tail_latched and rail.manual_state().tailstock=="engaged","IN runs the carriage down and the quill onto the lug pins")
 	var pallet=holder.cradle.pieces.get("Pallet_toe",{})
 	expect(pallet.has("visual") and pallet.visual.visible,"the fork holds the pallet")
-	refusal("lift+","Close the hip and foot clamps","the turnover needs both heads gripping")
+	refusal("lift+","Close the hip clamp first.","the turnover needs both heads gripping; the refusal names the open hip clamp")
 	expect(rail.stroke_tailstock("away")=="Press Next on the foot rig first.","AWAY waits for the foot rig to withdraw (T05)")
 	expect(rail.tap_stroke()=="away" and rail.action_error("tailstock")=="Press Next on the foot rig first.","the tap would pull back; its prompt names the foot rig")
 	carrier.bolted=false

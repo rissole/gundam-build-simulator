@@ -99,7 +99,7 @@ func tap(machine: Node, action: String, label: String, verb: String = "", moves:
 	if not moves:
 		expect(machine.capture()!=before and not machine.moving,label+": the tap switches")
 		return machine.capture()!=before
-	expect(machine.moving,label+": the tap starts the motion ("+str(machine.blocked_reason)+")")
+	expect(machine.moving and str(machine.blocked_reason).is_empty(),label+": the tap starts the motion ("+str(machine.blocked_reason)+")")
 	await step_off()
 	if not supplied.is_empty():
 		await supply(machine,supplied)
@@ -151,7 +151,7 @@ func drag(action: String, shift: Vector3, goal: float, label: String, ride: bool
 		await frames(1)
 	driver.key(KEY_E,false)
 	var started: bool=(rail.table_goal==goal) if action=="lever" else (rail.gallery_goal.get("side","")==action and float(rail.gallery_goal.get("goal",-1))==goal)
-	expect(started and rail.moving,label+": the release starts the "+action+" toward "+str(goal)+" (table goal "+str(rail.table_goal)+", gallery "+str(rail.gallery_goal)+", "+rail.blocked_reason+")")
+	expect(started and rail.moving and rail.blocked_reason.is_empty(),label+": the release starts the "+action+" toward "+str(goal)+" (table goal "+str(rail.table_goal)+", gallery "+str(rail.gallery_goal)+", "+rail.blocked_reason+")")
 	if not started:return false
 	if ride:
 		var deck: float=game.player.global_position.y
