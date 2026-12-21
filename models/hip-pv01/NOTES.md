@@ -1,3 +1,14 @@
+## Hip front armour fixes (13Lb)
+
+Robot metres (+X right, +Y forward, +Z up), H = (±1.10, 0, 9.20). GLB space “robot metres, Godot X robot right, Y up, −Z forward”.
+
+**Spec change for pelvis-and-waist.md** — allow Y +1.18 instead of +1.08 at the PV-500 hem. The 141 mm guard grows forward only, retaining Z 7.85 and the rear contact plane (46 mm thigh gap at rest). Added a 36 mm chamfer, inset lower field, two hem wells per side and flush K.Gap wear pads. PV-501 and its seats moved by (0, +0.05528, −0.132) m into 48 mm pockets. Top notches expose the knuckles, keeping the X axis at Y +0.86, Z 10.29. PV-510 gains boxed returns and an ochre bevel. The inner front lip reaches |X| 1.826 to screen PV-511. Rear edge Y −0.467 clears the horn window.
+
+- Export passed, 63 instances, 17 meshes, 55,978 triangles (was 61,262). PV-501 now 2,092 each, PV-503 5,680 each. Eight square-pixel views in `output/armour-front/round-2/`.
+- Sweeps passed 231 poses per side. Guards ≥15 mm with peak lift 10.2026° at (15°, 3°, 10°), plates ≥25 mm. Service minimum 326.3 mm at 70°/65°. Knuckle clearance to Y +0.80 is 21.13 mm minimum, excluding mounting feet.
+- Outline IoU front/side 0.858/0.671 vs 13L 0.772/0.576. Current scene includes 14La. Fresh visual review pending.
+- **Fit failed** on the same eight paths as the unedited 14La scene. With handed IDs expanded, 63/63 closed, 62 seated, zero interferences, 2 mm to keep_clear, 55/63 pulls clear over 1,100 mm. PV-511 screws PV-H24080 and washers W-24 (6305–06, 6311–12) hit ctx_PV-110_crown at 105 and 120 mm respectively. Coordinator to resolve the inboard extraction path with the crown present. Hardware and axes unchanged. Logs in `work/q13Lb/`.
+
 ## Hip rear armour 14La
 
 Robot metres (+X right, +Y forward, +Z up), H = (±1.10, 0, 9.20). GLB space “robot metres, Godot X robot right, Y up, −Z forward”. Added PV-520 slotted centre, PV-521 service covers, PV-530 banded caps, 20 captive S-24090 and 20 W-24. Rear bays 1.20 / 1.02 each side, 13 mm seams. Cap outer edge 1.81 → 1.80. Keep fixed depth 1.92 (+0.92 to −1.00 vs 1.80) and tops 10.45 behind band (rule 10.40). PV-521 leaves jaw handles exposed.
