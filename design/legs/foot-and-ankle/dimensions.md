@@ -79,7 +79,7 @@ These ears, pockets and screw approaches must stay outside the M36 bores.
 | Front crossmember / rear rails | X±395; Y1065,1175 | 4 H-36140 |
 | Cradle / rear rails | X±395; Y−110,110 | 4 H-36140 |
 | Hinge beam / forefoot rails | X±395; Y1545,1635 | 4 H-36140 |
-| Toe crossmember / forefoot rails | X±395; Y2305,2395 | 4 H-36140 |
+| Toe crossmember / forefoot rails | X±395; Y2290,2380 | 4 H-36140 |
 | Nut-plate keepers | For each of10 centres above, Xcentre±55,Ycentre | 20 H-12030 |
 | Rear carrier / rear rails | X±560; Y−670,170,1040 | 6 H-24070 |
 | Forefoot carrier / forefoot rails | X±560; Y1640,2280 | 4 H-24070 |
