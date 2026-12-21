@@ -58,10 +58,28 @@ func mount_pose(parent: String, sid: String, child: String) -> Transform3D:
 func descendants(owner: String, include_self: bool = true) -> Array[String]:
 	var result: Array[String] = []
 	if include_self:result.append(owner)
-	for sid in model.assemblies[owner].slots:
-		var uid: String = model.assemblies[owner].slots[sid]
-		if not uid.is_empty() and model.slot_definition(owner,sid).has("assembly"):result.append_array(descendants(uid))
+	var slots: Dictionary = model.assemblies[owner].slots
+	for sid in assembly_slots(owner):
+		var uid: String = slots[sid]
+		if not uid.is_empty():result.append_array(descendants(uid))
 	return result
+
+## owner -> [its model record, definitions, its sub-assembly slot ids].
+var _assembly_slots: Dictionary = {}
+
+## The owner's slots that take a sub-assembly, in slot order. The hip has ~500
+## hardware slots and a few assembly slots; per-frame tree walks read only these.
+## Recomputed when the owner's record or the definitions are replaced (restore).
+func assembly_slots(owner: String) -> Array:
+	var record: Dictionary = model.assemblies[owner]
+	var cached: Array = _assembly_slots.get(owner,[])
+	if cached.is_empty() or not is_same(cached[0],record) or not is_same(cached[1],model.definitions):
+		var sids: Array = []
+		for sid in record.slots:
+			if model.slot_definition(owner,sid).has("assembly"):sids.append(sid)
+		cached = [record,model.definitions,sids]
+		_assembly_slots[owner] = cached
+	return cached[2]
 
 func mount(parent: String, sid: String, child: String) -> void:
 	var body: Node3D = node(child)

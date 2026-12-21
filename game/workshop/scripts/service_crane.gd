@@ -1011,7 +1011,11 @@ func _refresh() -> void:
 	var installed = _installed()
 	if not assembly_payload:
 		load_body.visible = not installed;load_body.collision_layer = 0 if installed else PhysicsLayers.LOOSE_PARTS
-	if not assembly_payload or _crane_owned():load_body.global_transform = load_pose()
+	if not assembly_payload or _crane_owned():
+		# Unchanged (a second refresh this tick): re-setting would only re-dirty
+		# every mesh under the load. The physics state is still pushed below.
+		var pose := load_pose()
+		if load_body.global_transform != pose:load_body.global_transform = pose
 	load_body.force_update_transform();PhysicsServer3D.body_set_state(load_body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,load_body.global_transform)
 	if assembly_payload:
 		for owner in game.runtime.descendants(uid):
