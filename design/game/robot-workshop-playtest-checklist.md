@@ -49,6 +49,8 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 
 ## Gantry hip grip — 2026-12-21
 
+- [ ] Low (review 2026-12-21): each handle lever pivots exactly at the arm's underside and its top corner rises ~0.04 m into the arm from 5% of the stroke (all four at rest on a fresh gantry, hooks open). Cosmetic; fix by hanging each lever from a small clevis ~0.05 m below the arm.
+
 The gantry now holds the hip by the PV-100 horns at the socket housings' rear
 outer corners, through the window the rear skirts leave open
 ([leg holder and gantry grip](leg-holder-and-gantry-grip.md#part-2-the-gantry-grip-at-the-rear-outer-corners-p2);
