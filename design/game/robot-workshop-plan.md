@@ -281,6 +281,12 @@ pose guess. During final alignment the ghost is the exact runtime install pose.
 
 #### Leg joints and pose
 
+> **Superseded for the leg rig (2026-12-21):** the built rig is the one-sided
+> holder of [leg holder and gantry grip](leg-holder-and-gantry-grip.md) Revision
+> 3.2 (lying axis 2.35, trunnion on the bay towers, headstock and tailstock
+> turnover, galleries). `lying_lift`, `pivot`, `delivery_lower`, the bolster and
+> `foot_support` below no longer exist; read this section as history.
+
 Baseline: `indexed_leg_rail.gd::snapshot_pose`, `action_error`, `_travel_scale`,
 and `assets/workshop-layout.json::workshop.rail`; geometry and clearance rationale
 remain in [the shared limb workshop](final-assembly-plan.md#shared-limb-workshop-with-different-departure-routes).
@@ -534,6 +540,11 @@ the [playtest checklist](robot-workshop-playtest-checklist.md#operated-rigs-open
   1.1° green capture window and 0.5 s guide, preserving the existing sole pivot.
 
 #### Leg rig control interface v2, 2026-10-27 (approved)
+
+> **Changed 2026-12-21:** the leg rig's controls now follow
+> [leg holder and gantry grip](leg-holder-and-gantry-grip.md) Revision 3.2 (no
+> 90/270 roll stops, no mast or foot support, headstock and tailstock grips,
+> gallery levers, tower RISE/LOWER boxes). The v2 text below is history.
 
 The first operated build was rejected in play
 ([findings](robot-workshop-playtest-checklist.md#operated-leg-rig-playtest--2026-10-27)).

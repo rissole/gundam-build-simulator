@@ -77,17 +77,20 @@ works only behind its closed fore hook (`hook_order_error`). Geometry: `GRIP` in
 motion: `module_supports.gd` (`hook_frames`).
 
 **Leg rig.** The leg holder follows [leg holder and gantry grip](../../design/game/leg-holder-and-gantry-grip.md)
-Revision 3.1 (`scripts/indexed_leg_rail.gd`, geometry in `scripts/leg_cradle.gd`,
+Revision 3.2 (`scripts/indexed_leg_rail.gd`, geometry in `scripts/leg_cradle.gd`,
 interlocks in `scripts/leg_rig_interlocks.gd`, controls in `scripts/leg_rig_panel.gd`).
-Controls: drag the **tailstock** grip on the portal (push IN onto the sole
-pallet's lug pins; pull AWAY, or OPEN once the foot rig is bolted to the pallet)
+Controls: drag the **tailstock** grip on the portal (push IN: the arm slides run
+onto the sole pallet's lug pins; pull AWAY, or OPEN once the foot rig is bolted to
+the pallet)
 and the **headstock** grip (push to grip the hip ball, pull to park); the
 **turnover box** (RAISE, LOWER, ROLL 180, ROLL 0); a lever on each **gallery**
 deck (STOW, LOW, HIGH); the **transfer table lever**; the **bogie box** (TO BAY,
 TO TABLE, NEXT LEG); RISE/LOWER on each **bay tower**; and the **leg clamps**
 switch. The empty holder only moves released (struts folded). The foot rig's
 **Next** at the seat withdraws it from the pallet (foot T05); after the left leg
-docks, tailstock IN and **Next** from dispatch bring the pallet back (T06).
+docks, tailstock IN and **Next** from dispatch bring the pallet back (T06), and
+the right foot lands on it. A player on a gallery, stair or the table rides only
+the motions that move it; any other stroke waits for them (`_with_moving_passengers`).
 Layout keys: `workshop.rail` from `tools/author_workshop_blockout.py`.
 
 **Moving things in the hangar.** The places the crane serves (Heavy Module Bay,
@@ -262,9 +265,10 @@ and deliver the hip assembly first. The original leg-only journey's evidence is
    pairs from below. Ride **Down** to ground and repeat with the other half. The
    shelf holds one two-hand component, so the halves make separate trips.
 6. Full hip retention lets the **leg clamps** switch RELEASE the holder. The
-   secured leg stays mounted; the empty holder lowers, returns and the foot rig
-   recovers the pallet. The right leg follows the same steps with the supplied
-   right foot, landed on that pallet.
+   secured leg stays mounted; the empty holder lowers, returns and switches to
+   the right hand (NEXT LEG, GRAB), then the foot rig recovers the pallet. The
+   right leg follows the same steps with the supplied right foot, landed on that
+   pallet.
 
 Use **Z** to correct mistakes, subject to the existing support and dependency
 guards. Before undoing hip retention, bring the empty holder back under the leg
