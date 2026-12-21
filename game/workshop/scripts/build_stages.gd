@@ -91,7 +91,7 @@ func stage_errors(stage: String) -> Array[String]:
 			for owner in ["left_leg","right_leg","pelvis"]:
 				var root: String=game.runtime.definition(owner).get("root_slot","")
 				_need(errors,model.assemblies[owner].slots.keys().all(func(sid):return sid==root or model.assemblies[owner].slots[sid].is_empty()),"Fresh "+owner+" must have no construction supplied.")
-			_need(errors,rail.active_assembly=="left_leg" and rail.lane=="left" and rail.can_construct() and rail.release==0 and rail.foot_support==0,"Fresh leg rig must support the left build at home.")
+			_need(errors,rail.active_assembly=="left_leg" and rail.lane=="left" and rail.can_construct() and rail.release==0 and rail.tailstock_state()=="open" and rail.headstock==0,"Fresh leg rig must support the left build at home.")
 			_foot_handed_over(errors)
 			_need(errors,fixture.template=="pelvis" and fixture.height==0 and not fixture.moving and fixture.source_release==0 and not fixture.locks.values().any(func(v):return v) and fixture.jaws.all(func(v):return v==1),"Fresh heavy module rig must be lowered with gantry hooks open and waist pins out.")
 			_need(errors,crane.endpoints.values().all(func(end):return end.state=="stowed"),"Stow every fresh magnetic connector.")
@@ -113,7 +113,7 @@ func stage_errors(stage: String) -> Array[String]:
 			for owner in ["left_leg","right_leg"]:
 				var root: String=game.runtime.definition(owner).get("root_slot","")
 				_need(errors,model.assemblies[owner].slots.keys().all(func(sid):return sid==root or model.assemblies[owner].slots[sid].is_empty()),"Fresh "+owner+" must have no construction supplied.")
-			_need(errors,rail.active_assembly=="left_leg" and rail.lane=="left" and rail.can_construct() and rail.release==0 and rail.foot_support==0,"Fresh leg rig must support the left build at home.")
+			_need(errors,rail.active_assembly=="left_leg" and rail.lane=="left" and rail.can_construct() and rail.release==0 and rail.tailstock_state()=="open" and rail.headstock==0,"Fresh leg rig must support the left build at home.")
 			_foot_handed_over(errors)
 			_need(errors,fixture.template=="pelvis" and fixture.height==0 and not fixture.moving and fixture.source_release==0 and fixture.jaws.all(func(v):return v==1),"Lower the heavy module rig and open the gantry hooks.")
 			_need(errors,crane.endpoints.values().all(func(end):return end.state=="stowed"),"Stow every magnetic connector.")
@@ -281,12 +281,27 @@ func index_to(rail: Node, x: float) -> String:
 	if error.is_empty() and not is_equal_approx(rail.index_x,x):error="The table did not reach X"+str(x)+"."
 	return "" if error.is_empty() else "leg_rail lever: "+error
 
-## Drags the foot support to a stroke (0 under the foot, 1 clear), as the player does.
-func pull_support(rail: Node, goal: float) -> String:
-	_observe(rail,"support")
-	var error: String=rail.pull_support(goal)
+## One tailstock stroke (in, away, open), as the player's push or pull runs it.
+func tail_stroke(rail: Node, kind: String) -> String:
+	_observe(rail,"tailstock")
+	var error: String=rail.stroke_tailstock(kind)
 	if error.is_empty():error=settle(rail)
-	return "" if error.is_empty() else "leg_rail foot support: "+error
+	return "" if error.is_empty() else "leg_rail tailstock "+kind+": "+error
+
+## The headstock to grip or park.
+func head_stroke(rail: Node, kind: String) -> String:
+	_observe(rail,"headstock")
+	var error: String=rail.stroke_headstock(kind)
+	if error.is_empty():error=settle(rail)
+	return "" if error.is_empty() else "leg_rail headstock "+kind+": "+error
+
+## One gallery lever to STOW (0), LOW (1) or HIGH (2).
+func gallery_to(rail: Node, side: String, stop: int) -> String:
+	if absf(float(rail.get(side))-stop)<=rail.EPS:return ""
+	_observe(rail,side)
+	var error: String=rail.throw_gallery(side,stop)
+	if error.is_empty():error=settle(rail)
+	return "" if error.is_empty() else "leg_rail "+side+": "+error
 
 ## Operates one gantry front ("upper" leaves or "lower" front) from its panel.
 ## Nothing opens or closes either automatically.
@@ -315,7 +330,7 @@ func _holder_home(errors: Array[String]) -> void:
 	_need(errors,rail.at_home(),"Return the leg rig home and finish its release motion.")
 func _carrier_home(errors: Array[String]) -> void:
 	var carrier=_equipment("foot_carrier")
-	_need(errors,carrier.path==0 and carrier.withdrawal==0 and not carrier.carrying() and not carrier.moving and carrier.handoff.is_empty(),"Return the empty foot carrier home.")
+	_need(errors,carrier.path==0 and not carrier.carrying() and not carrier.moving and carrier.handoff.is_empty(),"Return the empty foot carrier home.")
 func _leg_secured(errors: Array[String], side: String) -> void:
 	_need(errors,game.model.assemblies[side+"_leg"].parent=="pelvis","Mount the "+side+" leg at its hip.")
 	_need(errors,_equipment("joint_restraints").required_error(side+"_leg").is_empty(),"Keep the "+side+" leg transport braces engaged.")
@@ -506,7 +521,8 @@ func _leg_build(side: String) -> String:
 		if not error.is_empty():return error
 		error=_park()
 		if not error.is_empty():return error
-	error=_commands(_equipment("foot_carrier"),["advance","advance","advance"])
+	var carrier=_equipment("foot_carrier");var rail=_equipment("leg_rail")
+	error=_commands(carrier,["advance","advance","advance"])
 	if not error.is_empty():return error
 	for task in ["shin","fork","spar"]:
 		error=_transfer(task if side=="left" else "right_"+task)
@@ -520,12 +536,21 @@ func _leg_build(side: String) -> String:
 			if not error.is_empty():return error
 		error=_park()
 		if not error.is_empty():return error
+		if task=="shin":
+			# Leg S03 and foot T05: the tailstock takes the pallet, the foot rig
+			# withdraws and returns home under the portal carriage.
+			error=tail_stroke(rail,"in")
+			if error.is_empty():error=_commands(carrier,["advance","return","return","return"])
+			if not error.is_empty():return error
 	return ""
 
 func _leg_dock(side: String) -> String:
-	var rail=_equipment("leg_rail")
-	var error=pull_support(rail,1.0)
+	var rail=_equipment("leg_rail");var carrier=_equipment("foot_carrier")
+	# D01: heads park (the headstock, and the tailstock AWAY with the pallet).
+	var error="" if rail.headstock<=rail.EPS else head_stroke(rail,"park")
+	if error.is_empty():error=tail_stroke(rail,"away")
 	if error.is_empty():error=index_to(rail,rail.spec.lanes[side])
+	if error.is_empty():error=gallery_to(rail,"gallery_l" if side=="left" else "gallery_r",0)
 	if error.is_empty():error=jog(rail,"travel+")
 	if error.is_empty():error=gantry_front("lower",true)
 	if error.is_empty():error=jog(rail,"rise+")
@@ -548,12 +573,20 @@ func _leg_dock(side: String) -> String:
 	for action in ["rise-","travel-"]:
 		if error.is_empty():error=jog(rail,action)
 	if error.is_empty():error=index_to(rail,rail.spec.station_x)
-	if error.is_empty():error=command(rail,"clamps")
 	if not error.is_empty():return error
 	if not rail.at_home():return side+" leg release: The empty leg rig did not return home."
-	error=_commands(_equipment("foot_carrier"),["return","return","return"])
-	if not error.is_empty():return error
-	return command(rail,"next_leg") if side=="left" else ""
+	if side=="right":return ""
+	# Foot T06: the tailstock returns the pallet to the seat, the foot rig runs
+	# in low, bolts on, the fork opens and the rig carries the pallet home.
+	error=tail_stroke(rail,"in")
+	for action in ["advance","advance","advance"]:
+		if error.is_empty():error=command(carrier,action)
+	if error.is_empty() and not carrier.bolted_at_seat():error=command(carrier,"advance")
+	if error.is_empty():error=tail_stroke(rail,"open")
+	if error.is_empty():error=_commands(carrier,["return","return","return"])
+	if error.is_empty():error=command(rail,"next_leg")
+	if error.is_empty():error=command(rail,"clamps")
+	return error
 
 func _chest() -> String:
 	var error=command(_equipment("module_supports"),"template:chest")
