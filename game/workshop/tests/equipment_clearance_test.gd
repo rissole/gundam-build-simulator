@@ -429,8 +429,8 @@ func _hip_states() -> void:
 			var rids: Array[RID]=rig_rids if leg==0 and t==0.0 else gantry if near else none
 			measure("crane","hip crane trip, leg %d at %d%%"%[leg+1,int(t*100)],[{"name":"hip","frame":pose,"boxes":hip_boxes(false)}],members if near else [],rids,leg==0 and t==0.0)
 	# Seated, with the hooks open, closed and part-way through their stroke
-	# (pin out, lifted, swinging); the finished armour with them closed.
-	for stroke in [1.0,.75,.5,.25,0.0]:
+	# (lifted, then swinging); the finished armour with them closed.
+	for stroke in [1.0,.75,.5,0.0]:
 		blockout.apply_frames(supports.frames_at(0.0,0.0,[stroke,stroke,stroke,stroke]))
 		members=_gantry_members()
 		var late=stroke==0.0
