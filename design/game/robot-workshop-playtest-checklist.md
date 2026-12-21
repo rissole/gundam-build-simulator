@@ -130,8 +130,8 @@ or looked at rendered):
   from where you grabbed them, from any stand that sees the gate. A notch they
   refuse now says why (it used to spring back silently). Refusals clear when
   you let go of E, so a retry reports again.
-- New routine tests work every leg rig and foot rig control through desktop
-  input (`leg_rig_input_test`, `leg_rig_input_dock_test`; diagnostic
+- A new routine test works every leg rig and foot rig control through desktop
+  input across the left leg (`leg_rig_input_test`; diagnostic
   `leg_rig_input_right_test` for the right leg).
 
 Controls audited through input (stand, aim, E): table lever, both walkway

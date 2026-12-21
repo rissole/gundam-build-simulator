@@ -10,7 +10,8 @@ expectation recorder, frame waiter and checked JSON evidence writer.
 identity; this setup is distinct from player-input evidence.
 
 `rig_input_section.gd` stages the player at a leg rig or foot rig control and
-works it through `player_driver.gd` (the `leg_rig_input_*` tests).
+works it through `player_driver.gd` (`leg_rig_input_test`, and the diagnostic
+`leg_rig_input_right_test`).
 
 `player_driver.gd` sends keys, clicks and look motion through desktop input. Its
 `walk()` follows real character collision. Teleport setup must use `stage_pose()`

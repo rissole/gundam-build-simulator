@@ -246,14 +246,15 @@ manual-objective ghosts, lower-front queries and occupancy, and v3 at-rest saves
 are covered. The save fixture observes every registry motion transition, including
 an interrupted table trip after a newly completed support stroke; v1/v2 snapshots
 are rejected. `rail_endpoint` checks exact, single-install RISE arrival at 60 Hz.
-`leg_rig_input` and `leg_rig_input_dock` (kit `rig_input_section.gd`) work
-every leg rig and foot rig control through desktop input from staged saves at
-`left_leg_build` and `left_leg_dock` (the diagnostic `leg_rig_input_right` does
-the right leg from `right_leg_build`): the player is staged at
-the control's stand and aims at it, then taps E, holds E or holds E and moves
-the aim (sticks and gallery levers). Each check asserts the aimed prompt, then
-that the motion starts or the prompt names the refusal; motions are finished and
-non-rig work supplied, so it is input evidence, not completion evidence.
+`leg_rig_input` (kit `rig_input_section.gd`) works every leg rig and foot rig
+control through desktop input across the left leg, from the `left_leg_build`
+staged save to the right leg's start (the diagnostic `leg_rig_input_right` does
+the right leg from `right_leg_build`): the player is staged at the control's
+stand and aims at it, then taps E, holds E or holds E and moves the aim (sticks
+and gallery levers). Each check asserts the aimed prompt, then that the motion
+starts within a few ticks or the prompt names the refusal. Started motions jump
+to a supplied, validated end state and non-rig work is supplied, so it is input
+evidence, not completion evidence (the stage sequence completes the motions).
 `equipment_motion` checks held TRAVEL and the lever's table drive against real
 named obstacles, retained progress, reversal/release and automatic resume, while
 preserving query-box reuse checks. `joint_restraints` checks the support, turnover,

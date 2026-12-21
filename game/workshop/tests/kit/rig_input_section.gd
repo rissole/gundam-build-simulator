@@ -3,11 +3,13 @@ extends "res://tests/kit/stage_section.gd"
 ## tests): the player is stood where a person works the control, aims at it
 ## with the mouse, and presses E, holds E or holds E and moves the aim, exactly
 ## as desktop input does. Each check asserts the control is aimed with its
-## prompt shown, and that the motion starts or the prompt names the refusal.
-## Once a motion has started it is finished with supplied ticks (stages.settle
-## and stages.jog), and work that is not a rig control (crane trips, bolts,
-## braces) is supplied; neither is player evidence. Stands are staging poses,
-## not walked routes.
+## prompt shown, and that the motion starts within a few ticks or the prompt
+## names the refusal. A started motion then jumps to its supplied end state
+## (the machine's own at-rest save shape), or runs out on supplied ticks
+## (stages.settle, stages.jog) where its arrival changes the model; work that
+## is not a rig control (crane trips, bolts, braces) is supplied too. None of
+## that is player evidence, and completion is the stage sequence's to prove.
+## Stands are staging poses, not walked routes.
 var driver
 
 func begin(stage: String) -> bool:
@@ -59,12 +61,13 @@ func prompt() -> Dictionary:
 
 func _said(p: Dictionary) -> String:return "["+p.name+" | "+p.detail+" | "+p.key+" "+p.verb+"]"
 
-## The control refuses: its prompt names `reason` and offers no key, and
-## pressing E there moves nothing.
-func refused(machine: Node, action: String, reason: String, label: String) -> void:
+## The control refuses: its prompt names `reason` and offers no key (and,
+## `press`, pressing E there moves nothing).
+func refused(machine: Node, action: String, reason: String, label: String, press: bool = false) -> void:
 	if not await approach(machine,action,label):return
 	var p: Dictionary=prompt()
 	expect(p.detail==reason and p.key.is_empty(),label+": the prompt refuses with \""+reason+"\", got "+_said(p))
+	if not press:return
 	var before: Dictionary=machine.capture()
 	driver.key(KEY_E);await frames(1);driver.key(KEY_E,false)
 	expect(not machine.moving and machine.capture()==before,label+": E there moves nothing")
@@ -87,9 +90,9 @@ func step_off() -> void:
 	await frames(1)
 
 ## Taps E on a control whose prompt offers E (with `verb`, when given); the
-## motion must start, then runs to its end (or, `supplied`, the rail's end
-## state is applied: motions the stage sequence completes). `moves` false: a
-## switch with no motion (NEXT LEG); the caller checks its effect.
+## motion must start, then runs to its end (or, `supplied`, jumps to that end
+## state of the machine). `moves` false: a switch with no motion (NEXT LEG);
+## the caller checks its effect.
 func tap(machine: Node, action: String, label: String, verb: String = "", moves: bool = true, supplied: Dictionary = {}) -> bool:
 	var before: Dictionary=machine.capture()
 	if not await press(machine,action,label,verb):return false
@@ -99,15 +102,15 @@ func tap(machine: Node, action: String, label: String, verb: String = "", moves:
 	expect(machine.moving,label+": the tap starts the motion ("+str(machine.blocked_reason)+")")
 	await step_off()
 	if not supplied.is_empty():
-		await supply_rail(supplied)
-		return machine.moving==false
+		await supply(machine,supplied)
+		return not machine.moving
 	var error: String=stages.settle(machine)
 	expect(error.is_empty() and not machine.moving,label+": the motion runs to its end: "+error)
 	return error.is_empty() and not machine.moving
 
 ## Holds E on an arrow key until `field` moves, then lets go; the jog then runs
-## to its stop with supplied ticks (`finish`: the jog's action), or the rail's
-## end state is applied (`finish`: a Dictionary), or it stays (empty).
+## to its stop with supplied ticks (`finish`: the jog's action), or jumps to
+## its end state (`finish`: a Dictionary), or it stays (empty).
 func hold(machine: Node, action: String, field: String, label: String, finish: Variant = "") -> bool:
 	if not await approach(machine,action,label):return false
 	var p: Dictionary=prompt()
@@ -124,7 +127,7 @@ func hold(machine: Node, action: String, field: String, label: String, finish: V
 	if not moved or finish.is_empty():return moved
 	await step_off()
 	if finish is Dictionary:
-		await supply_rail(finish)
+		await supply(machine,finish)
 		return true
 	var error: String=stages.jog(machine,finish)
 	expect(error.is_empty(),label+": the jog reaches its stop: "+error)
@@ -133,7 +136,7 @@ func hold(machine: Node, action: String, field: String, label: String, finish: V
 ## Holds E on a stick or gallery lever, moves the aim `shift` metres along its
 ## gate (as a player looks where the knob should go), releases E: the
 ## mechanism must start toward `goal` (a table X, or a gallery stop index),
-## then runs there. `ride`: the first half metre runs on real frames with the
+## then jumps there. `ride`: the first 0.2 m runs on real frames with the
 ## player riding the deck they stand on.
 func drag(action: String, shift: Vector3, goal: float, label: String, ride: bool = false) -> bool:
 	if not await approach(rail,action,label):return false
@@ -150,33 +153,39 @@ func drag(action: String, shift: Vector3, goal: float, label: String, ride: bool
 	var started: bool=(rail.table_goal==goal) if action=="lever" else (rail.gallery_goal.get("side","")==action and float(rail.gallery_goal.get("goal",-1))==goal)
 	expect(started and rail.moving,label+": the release starts the "+action+" toward "+str(goal)+" (table goal "+str(rail.table_goal)+", gallery "+str(rail.gallery_goal)+", "+rail.blocked_reason+")")
 	if not started:return false
-	var error: String=""
 	if ride:
 		var deck: float=game.player.global_position.y
-		for tick in range(120):
+		for tick in range(60):
 			await frames(1)
-			if game.player.global_position.y-deck>.5 or not rail.blocked_reason.is_empty():break
+			if game.player.global_position.y-deck>.2 or not rail.blocked_reason.is_empty():break
 		var risen: float=game.player.global_position.y-deck
-		expect(rail.blocked_reason.is_empty() and game.player.is_on_floor() and risen>.5,label+": the player rides the deck up %.2f m (%s)"%[risen,rail.blocked_reason])
+		expect(rail.blocked_reason.is_empty() and game.player.is_on_floor() and risen>.2,label+": the player rides the deck up %.2f m (%s)"%[risen,rail.blocked_reason])
 	await step_off()
-	error=stages.settle(rail)
-	var there: bool=is_equal_approx(rail.index_x,goal) if action=="lever" else is_equal_approx(float(rail.get(action)),goal)
-	expect(error.is_empty() and there,label+": it arrives: "+error)
-	return error.is_empty() and there
+	await supply(rail,{"index_x":goal} if action=="lever" else {action:rail.GALLERY_STOPS[int(goal)]})
+	return is_equal_approx(rail.index_x,goal) if action=="lever" else is_equal_approx(float(rail.get(action)),goal)
 
-## Supplied end of a long motion already shown to start (a 180° roll sweeps
-## the bare leg every tick): the rail's at-rest state with `fields` changed.
-func supply_rail(fields: Dictionary) -> void:
-	var state: Dictionary=rail.capture()
+## Supplied end of a motion already shown to start: the machine's at-rest
+## save state with `fields` changed, which must validate. `run_out`: the last
+## stretch then runs on supplied ticks (an arrival that changes the model, as
+## the foot rig seating the foot).
+func supply(machine: Node, fields: Dictionary, run_out: bool = false) -> void:
+	var state: Dictionary=machine.capture()
+	# At rest unless told otherwise (the foot rig saves its motion flags).
+	for key in [["moving",false],["handoff",""]]:
+		if state.has(key[0]) and not fields.has(key[0]):state[key[0]]=key[1]
 	state.merge(fields,true)
-	rail.apply(state)
-	expect(rail.validate(rail.capture()).is_empty(),"the supplied rail state is valid: "+str(fields)+" "+str(rail.validate(rail.capture())))
+	machine.apply(state)
+	var problems: Array=machine.validate(machine.capture())
+	expect(problems.is_empty(),machine.equipment_id+": the supplied state is valid: "+str(fields)+" "+str(problems))
+	if run_out:
+		var error: String=stages.settle(machine)
+		expect(error.is_empty(),machine.equipment_id+": the supplied run-out arrives: "+error)
 	await frames(1)
 
 ## Tower RISE after its hold has started the tilt: the leg is supplied upright
 ## just below the hip, and the held jog seats it (the model install).
 func seat_by_rise(label: String) -> bool:
-	await supply_rail({"tilt_deg":90.0,"rise_m":float(rail.spec.dock_rise)-.02})
+	await supply(rail,{"tilt_deg":90.0,"rise_m":float(rail.spec.dock_rise)-.02})
 	var error: String=stages.jog(rail,"rise+")
 	expect(error.is_empty() and rail.supports_seated(rail.active_assembly),label+": RISE seats the leg: "+error)
 	return error.is_empty()

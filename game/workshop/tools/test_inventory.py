@@ -34,7 +34,6 @@ ROUTINE = (
     'leg_content_test',
     'leg_rig_controls_test',
     'leg_rig_input_test',
-    'leg_rig_input_dock_test',
     'joint_restraints_test',
     'manual_diagram_cache_test',
     'manual_completion_test',
@@ -131,5 +130,4 @@ STAGED = {
     'foot_rig_test': 'actuator',
     'hip_build_drive_test': 'hip_frame',
     'leg_rig_input_test': 'left_leg_build',
-    'leg_rig_input_dock_test': 'left_leg_dock',
 }
