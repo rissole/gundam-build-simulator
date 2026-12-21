@@ -640,9 +640,8 @@ func _platform_sweep(from: Transform3D, to: Transform3D) -> String:
 	if person != null:ignored.append(person.get_rid())
 	if carried != null:Sweep.collect_rids(carried,ignored)
 	if crane._crane_owned() or phase in ["lift","approach"]:
-		Sweep.collect_rids(crane.load_body,ignored)
-		if crane.assembly_payload:
-			for owner in game.runtime.descendants(crane.uid):Sweep.collect_rids(game.runtime.node(owner),ignored)
+		# Mounted children are nested under the load, so its RIDs cover them.
+		ignored.append_array(crane.load_geometry().rids)
 	var end := _deck_transform(to)
 	var samples := Sweep.steps(start,end,2.5,.04)
 	return EquipmentRegistry.Motion.sweep(crane,[{"shapes":shapes,"margin":.001,"linear":true}],samples,func(p: float) -> Transform3D:return start.interpolate_with(end,p),ignored).get("error","")

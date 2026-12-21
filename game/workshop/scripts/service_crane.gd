@@ -43,6 +43,8 @@ var path: float:
 	get:return _path(station,raised,motion,progress)
 var endpoints: Dictionary = {}
 var load_body: AnimatableBody3D
+## The load's sweep geometry (load_geometry), reused until it changes.
+var _geometry := Sweep.RigidGeometry.new()
 var stock_bodies: Dictionary = {}
 var beam: Node3D
 var rig_bar: Node3D
@@ -95,6 +97,7 @@ func setup(workshop: Node3D, scene_layout: Node3D, contract: Dictionary = {}) ->
 	# The platform's upper gantry switch works the workshop access gantry.
 	performs_for = ["workshop_access"]
 	game.model.changed.connect(_refresh)
+	game.model.changed.connect(_geometry.invalidate)
 	_refresh()
 
 
@@ -898,7 +901,8 @@ func _sweep(from: Transform3D, to: Transform3D) -> String:
 	var mating_body: CollisionObject3D
 	# Receiver contact shapes and its prepared geometry are authored mating surfaces.
 	# Other scenery and people remain swept obstacles throughout the route.
-	Sweep.collect_rids(load_body,ignored)
+	var geometry := load_geometry()
+	ignored.append_array(geometry.rids)
 	if receiver_support.is_empty():
 		if assembly_payload:
 			if not config.spec.get("exact_receiver",false):mating_body = receiver_mating_body()
@@ -909,11 +913,13 @@ func _sweep(from: Transform3D, to: Transform3D) -> String:
 	else:
 		ignored.append_array(_receiver_station().hardware)
 	if config.spec.has("source_equipment"):ignored.append_array(_source_station().hardware)
-	var solids: Array[Dictionary]=[]
 	# Captive source equipment is a real part of the moving stock envelope.
-	Sweep.collect_shapes(load_body,load_body.global_transform.affine_inverse(),solids)
+	var solids: Array[Dictionary]=geometry.shapes.duplicate()
+	var proxy: Array[Dictionary]=geometry.proxy.duplicate()
 	var adapter := _adapter()
-	if adapter!=null:solids.append_array(adapter.transport_shapes())
+	if adapter!=null:
+		solids.append_array(adapter.transport_shapes())
+		if not proxy.is_empty():proxy.append_array(adapter.transport_shapes())
 	# load poses below are explicitly interpolated along a straight segment.
 	# Articulated rig groups and receiver-dependent exclusions keep sampling.
 	var group = {"shapes":solids,"margin":.001,"linear":from.basis == to.basis}
@@ -931,7 +937,24 @@ func _sweep(from: Transform3D, to: Transform3D) -> String:
 		var result: Array[RID] = ignored.duplicate()
 		if mating_body != null and frame.origin.distance_to(receiver_pose.origin)<.30:result.append(mating_body.get_rid())
 		return result
-	return EquipmentRegistry.Motion.sweep(self,groups,Sweep.steps(from,to,float(config.spec.get("sweep_radius",4)),.04),func(weight: float) -> Transform3D:return from.interpolate_with(to,weight),ignored,EquipmentRegistry.Motion.ALL,contacts if mating_body != null else Callable()).get("error","")
+	var samples: int = Sweep.steps(from,to,float(config.spec.get("sweep_radius",4)),.04)
+	var pose_at := func(weight: float) -> Transform3D:return from.interpolate_with(to,weight)
+	var exclusions: Callable = contacts if mating_body != null else Callable()
+	# A detailed load sweeps its coarse proxy first: clear there is clear for
+	# every shape. Only a proxy contact pays for the detailed shapes, which
+	# alone decide (and name) an obstruction.
+	if not proxy.is_empty():
+		var coarse: Array = [group.merged({"shapes":proxy},true)]+groups.slice(1)
+		if EquipmentRegistry.Motion.sweep(self,coarse,samples,pose_at,ignored,EquipmentRegistry.Motion.ALL,exclusions).is_empty():return ""
+	return EquipmentRegistry.Motion.sweep(self,groups,samples,pose_at,ignored,EquipmentRegistry.Motion.ALL,exclusions).get("error","")
+
+## The load's shapes in its own frame, their coarse proxy (empty for a simple
+## load) and the RIDs of every body under it. A versioned load (an assembly)
+## is collected once per collision revision and model change; the load moves as
+## one rigid body. Unversioned stock bodies are collected live.
+func load_geometry() -> Sweep.RigidGeometry:
+	_geometry.read(load_body)
+	return _geometry
 
 ## The receiving owner's body: contact with it is allowed within 0.30 m of the
 ## receiver pose, and connector aim may pass it. A mounted owner's own frame

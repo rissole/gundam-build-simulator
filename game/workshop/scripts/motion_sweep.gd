@@ -11,18 +11,21 @@ const DIAGNOSTIC_ENV = "WORKSHOP_SWEEP_DIAGNOSTIC"
 ## Unversioned bodies deliberately fall back to live collection.
 class RigidGeometry extends RefCounted:
 	var shapes: Array[Dictionary] = []
+	## A few boxes containing `shapes` (coarse_proxy), empty for a simple load.
+	var proxy: Array[Dictionary] = []
 	var rids: Array[RID] = []
 	var _body: WeakRef
 	var _revision: int = -1
 	func invalidate() -> void:
 		_body = null
-		shapes.clear();rids.clear()
+		shapes.clear();proxy.clear();rids.clear()
 	func read(body: Node3D) -> void:
 		var revision: int = body.get_meta("collision_revision",-1)
 		if revision >= 0 and _body != null and _body.get_ref() == body and revision == _revision:return
 		shapes = [];rids = []
 		MotionSweep.collect_shapes(body,body.global_transform.affine_inverse(),shapes)
 		MotionSweep.collect_rids(body,rids)
+		proxy = MotionSweep.coarse_proxy(shapes)
 		_body = weakref(body);_revision = revision
 
 ## First overlapping collider for one shape at one pose, or {}.
@@ -64,6 +67,34 @@ static func collect_shapes(node: Node, inverse: Transform3D, output: Array[Dicti
 			pose *= Transform3D(Basis.IDENTITY,bounds.get_center())
 		output.append({"shape":shape,"transform":pose})
 	for child in node.get_children():collect_shapes(child,inverse,output)
+
+## A few boxes that together contain every shape (same frame as `shapes`): a
+## cheap first pass for a detailed load. Each box is the merged bounds of the
+## shapes whose centres share one grid cell, so a proxy that touches nothing
+## proves its shapes touch nothing; callers check the detailed shapes only
+## when the proxy reports a contact. Shapes without cheap bounds stay as they
+## are. Empty when the load is already this simple.
+static func coarse_proxy(shapes: Array[Dictionary], max_boxes: int = 12, cell: float = .8) -> Array[Dictionary]:
+	if shapes.size() <= max_boxes:return []
+	var result: Array[Dictionary] = []
+	var bounded: Array[AABB] = []
+	for entry in shapes:
+		var local = local_bounds(entry.shape)
+		if local == null:result.append(entry)
+		else:bounded.append((entry.transform as Transform3D)*(local as AABB))
+	var size := cell
+	var cells: Dictionary = {}
+	while true:
+		cells.clear()
+		for box in bounded:
+			var key := Vector3i((box.get_center()/size).floor())
+			cells[key] = (cells[key] as AABB).merge(box) if cells.has(key) else box
+		if cells.size() <= max_boxes:break
+		size *= 1.5
+	for box in cells.values():
+		var shape := BoxShape3D.new();shape.size = (box as AABB).size.max(Vector3.ONE*.004)
+		result.append({"shape":shape,"transform":Transform3D(Basis.IDENTITY,(box as AABB).get_center())})
+	return result
 
 ## Adds the RID of every collision object at or under `node`.
 static func collect_rids(node: Node, output: Array[RID]) -> void:

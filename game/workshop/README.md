@@ -83,7 +83,10 @@ pauldron stores are in their own authors. Change one and regenerate: the rig, th
 crane trips to and from it ([crane_routes.py](tools/crane_routes.py) plans lift,
 carry and approach) and the ride's boarding spots, lamps and call paths follow.
 Stage setup drives every trip through the crane's collision sweep, so a carry
-that now hits something stops there. The gantry and robot are not anchored yet.
+that now hits something stops there. A detailed load (the built hip carries
+~280 shapes) sweeps a dozen boxes around its shapes first; only when those
+touch something do its own shapes decide, and name, the obstruction. The
+gantry and robot are not anchored yet.
 
 Elevators have **Up / Down** onboard and **Call** at each landing. Each press
 travels to the next level and stops automatically.
