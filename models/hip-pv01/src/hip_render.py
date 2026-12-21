@@ -7,7 +7,9 @@ from thigh_sweep import attitude
 D=b.data
 S=b.context.scene
 root=Path(__file__).resolve().parents[1]
-CAPTURE_DIR=Path(os.environ.get('CAPTURE_DIR',root/'output/armour-front/round-1'))
+rear=os.getenv('HIP_REAR')=='1'
+default_dir='output/armour-rear/round-1' if rear else 'output/armour-front/round-1'
+CAPTURE_DIR=Path(os.environ.get('CAPTURE_DIR',root/default_dir))
 CAPTURE_DIR.mkdir(parents=True,exist_ok=True)
 SIZE=int(os.getenv('SIZE','1440'))
 S.world=D.worlds.new('Soft grey')
@@ -63,6 +65,17 @@ views={
  'worst':((0,.18,8.87),(1,.36,-.12),3.93,1.10),
  'service':((0,.8,9.38),(.53,1,.44),7.4,1.62),
  'hook':((1.044,.85,10.17),(-.49,-1,.70),1.64,1.79)}
+if rear:
+ views={
+  'back':((0,0,9.08),(0,-1,0),4.96,370/340),
+  'side':((0,.06,9.04),(1,0,0),3.48,274/293),
+  'exploded':((0,-.56,10.04),(.36,-1,.51),6.4,1.44),
+  'cap-eye':((1.40,-.12,10.07),(-.28,-1,1.28),1.90,1.04),
+  'cover-off':((.965,-.54,9.45),(.24,-1,.22),2.87,1.05),
+  'horn-window':((1.64,-.69,9.71),(.055,-1,.085),1.46,.82),
+  'hero':((0,0,8.46),(.63,-1,.4),6.08,1.08)}
+ panels=list(D.collections['hip_armour_rear'].all_objects)
+ rest.update({o:o.matrix_world.copy() for o in panels})
 SHOTS=os.getenv('SHOTS',','.join(views)).replace(',',' ').split()
 for name in SHOTS:
  center,direction,scale,aspect=views[name]
@@ -81,7 +94,7 @@ for name in SHOTS:
   if name in ('worst','service'):
    if motion.startswith('guard'):rotate(o,(0,.86,10.29),'X',70 if name=='service' else 10.203)
    if name=='service' and motion.startswith('outer_plate'):rotate(o,(s*1.9,0,10.25),'Y',-s*65)
-  if name=='exploded':
+  if name=='exploded' and not rear:
    extra=0 if 'owner' not in o else (.18 if id.startswith('W') else .36)
    delta=(0,0,0)
    if owner.startswith('PV-500'):delta=(s*.18,.42,0)
@@ -93,6 +106,20 @@ for name in SHOTS:
    if owner=='PV-511':delta=(s*(.55-extra),0,-.25)
    o.location+=V(delta)
   if name=='hook' and owner=='PV-503':o.location.x+=.15
+ if rear:
+  S.view_settings.exposure=-.26 if name=='cap-eye' else -.78
+  for q in arm:q.hide_render=name=='exploded'
+  for q in context:q.hide_render=False
+  for o in panels:
+   owner=o.get('owner',o.name).split('__')[0]
+   o.hide_render=name in ('cover-off','cap-eye') and owner=='PV-521-R'
+   if name=='exploded':
+    side=1 if owner.endswith('-R') else -1 if owner.endswith('-L') else 0
+    pull={'S-24090':.24,'W-24':.135}.get(o['part_id'],0)
+    if owner.startswith('PV-530'):
+     o.location+=V((side*.39,0,.93+pull))
+    else:
+     o.location+=V((side*.66,-(.97 if side else 1.58)-pull,0))
  center=V(center);d=V(direction).normalized()
  cam.location=center+d*10;cam.rotation_euler=(-d).to_track_quat('-Z','Y').to_euler()
  cam.data.ortho_scale=scale
@@ -110,6 +137,7 @@ for name in SHOTS:
  magick=shutil.which('magick') or '/opt/homebrew/bin/magick'
  path=S.render.filepath
  crop={'front':'436x295+905+145','side':'274x293+821+591','low':'681x549+10+135'}
+ if rear:crop['back']='370x340+1080+579'
  cmd=[magick,path,'-background','#f6f5f2','-alpha','remove','-alpha','off']
  if name in crop:
   source=root.parents[1]/'design/torso/images/pv01-assembled.jpg'

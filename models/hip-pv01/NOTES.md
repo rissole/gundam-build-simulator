@@ -1,3 +1,12 @@
+## Hip rear armour 14La
+
+Robot metres (+X right, +Y forward, +Z up), H = (±1.10, 0, 9.20). GLB space “robot metres, Godot X robot right, Y up, −Z forward”. Added PV-520 slotted centre, PV-521 service covers, PV-530 banded caps, 20 captive S-24090 and 20 W-24. Rear bays 1.20 / 1.02 each side, 13 mm seams. Cap outer edge 1.81 → 1.80. Keep fixed depth 1.92 (+0.92 to −1.00 vs 1.80) and tops 10.45 behind band (rule 10.40). PV-521 leaves jaw handles exposed.
+
+- **11a-1** · Skirts pull −Y, screws drive +Y. PV-520 X ±0.450, each PV-521 X s × {0.890, 1.328}, all crossed with Z {9.610, 9.790}. Seats Y −0.954. Proposed Ø106 mm stand-offs from PV-100 rear Y −0.800 to lands −0.900 bridge the 100 mm gap.
+- **11a-2** · Caps lift +Z, screws drive −Z. Each X s × {1.369, 1.566} crossed with Y ±0.350. Seats Z 10.354. Proposed PV-110 crown posts from 9.850 to Ø78 mm lands at 10.300. Both patterns assume 4 mm washer, 54 mm grip and 32 mm threaded engagement/release. Confirm stand-offs and tapped lands in structure runs. Context stand-ins only.
+- **Fit and motion PASS** · 45/45 closed, 62 seated contacts, 0 interference, 45/45 pulls clear over 1200 mm, minimum keep-clear 5 mm vs 1. Thigh sweep 231 poses each side ≥25 mm. PV-521 max |X| 1.620, cap min Y −0.450, PV-511 leaf ≥25 mm away in X. With 70 mm deep eye bars centred at Y ±0.710, bound separation √(225² + 20²) = 225.9 mm. Feet minimum Z 11.02394 (574 mm above skirts) for yaw ±25° then fixed-X lean ±10° about Z 10.90, using 10.90 + 0.40 cos 10° − (1.10 cos 25° + 1.32 sin 25°) sin 10°. Local-X lean gives 653 mm.
+- **Handoff** · Known tight gantry gaps in mm remain bearing head/skirt 40, nose/skirt 50, horn/cap 20. Keep the rear strip open with PV-521 off, including the pin tube below the hem. 11b to preserve 15 mm at cartridges. Export PASS, 45 instances, 7 meshes, 32,018 triangles. Silhouette IoU back 0.842521, side 0.717484 at Z 8.95–10.45 with current stand-ins. Seven views in output/armour-rear/round-1 (HIP_REAR=1), independent visual review pending.
+
 ## PV-200 look fixes (10b)
 
 GLB `render_frame="hip_cylinder"`. Cartridge-local metres in Blender, base eye at origin, rod eye (0,0,−1.323), pins ±Y, lugs ±X. Joint and rail datums unchanged. Deeper stepped valve (64 mm proud), raised elbows, swept hoses, two-band steel feed, narrower toothed steel collar with ochre indices, seal and radial lock, threaded neck with flats and jam ring, channel rails with bored end blocks.
