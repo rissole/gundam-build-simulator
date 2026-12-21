@@ -1,6 +1,14 @@
 extends Node3D
-## Reusable rail holder geometry in canonical leg axes (X lateral/Y above
-## sole/Z rear). Motion records are shared by rendering and collision sweeps.
+## The one-sided leg holder's solids (design/game/leg-holder-and-gantry-grip.md,
+## Revision 3.1): transfer table with both galleries, the mastless bogie and its
+## cradles, one outboard strongback per hand (beam, trunnion, struts, heads and
+## noses posed by the clamp release), the tailstock portal with its spindle
+## carriage and fork, the sole pallet, the headstock and the two bay towers.
+## Holder members are written for the left hand in leg axes (x lateral with the
+## outer side -x, y along the leg from the sole, z toward the rear) and mirror in
+## x for the right hand. One record per member; motion records are shared by
+## rendering and collision sweeps, so `geometry()` always returns every member
+## (absent ones are `hidden`).
 var game: Node3D
 var spec: Dictionary
 var pieces: Dictionary = {}
@@ -8,84 +16,326 @@ var hardware: Array[RID] = []
 ## Query-only shapes are separate from live physics shapes: look-ahead must
 ## never resize the actual holder. One reusable box per authored member.
 var query_boxes: Dictionary = {}
+var _materials: Dictionary = {}
+const HANDS = {"left":-1,"right":1}
+const KINDS = {"steel":"506971","contact":"e8b46b","deck":"6f7f86","dark":"263a43","guard":"d9a441"}
 
 func setup(workshop: Node3D, definition: Dictionary) -> void:
 	game = workshop;spec = definition
-	var initial = geometry(Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3(spec.station_x,spec.base_y+spec.lying_lift,spec.home_z-spec.pivot)),spec.station_x,spec.home_z,0,0,0)
-	for record in initial:
-		var body = StaticBody3D.new();body.name = record.id;add_child(body);body.collision_layer=PhysicsLayers.WORLD
-		var shape = CollisionShape3D.new();shape.shape = BoxShape3D.new();body.add_child(shape)
-		var visual = game.box(body,Vector3.ZERO,Vector3.ONE,game.material(Color("e8b46b") if record.contact else Color("506971"),.4))
-		pieces[record.id] = {"body":body,"shape":shape,"visual":visual};hardware.append(body.get_rid())
-	apply_geometry(initial)
+	for kind in KINDS:_materials[kind] = game.material(Color(KINDS[kind]),.4)
+	# One shared unit box, scaled per member: fewer unique meshes to draw.
+	var unit := BoxMesh.new()
+	for record in geometry(rest_pose()):
+		var visual := MeshInstance3D.new();visual.mesh = unit;visual.material_override = _materials[record.kind]
+		visual.name = record.id;add_child(visual)
+		var piece: Dictionary = {"visual":visual,"solid":record.solid}
+		if record.solid:
+			var body = StaticBody3D.new();body.name = record.id+"Collision";add_child(body);body.collision_layer = PhysicsLayers.WORLD
+			var shape = CollisionShape3D.new();shape.shape = BoxShape3D.new();body.add_child(shape)
+			body.set_meta("layout_piece",record.id)
+			piece.body = body;piece.shape = shape;hardware.append(body.get_rid())
+		pieces[record.id] = piece
+	apply_geometry(geometry(rest_pose()))
 
-func geometry(frame: Transform3D, bogie_x: float, bogie_z: float, opening: float, compact: float, bolster: float) -> Array[Dictionary]:
+## The fresh rig: left hand active and gripping at the build station, galleries
+## LOW, tailstock open with its carriage parked high, headstock parked.
+func rest_pose() -> Dictionary:
+	var station: float = spec.station_x
+	return {"hand":-1,"release":0.0,"holder":lying_frame(station,float(spec.home_z)),"bogie_x":station,"bogie_z":float(spec.home_z),
+		"table_x":station,"galleries":[1.0,1.0],"tail":{"axis":float(spec.tailstock.parked_axis),"quill":0.0,"roll":0.0},
+		"head":{"travel":0.0,"axis":float(spec.lying_y),"roll":0.0},"towers":{},"pallet":null}
+
+## The holder frame lying on the bogie with its trunnion at `z`.
+func lying_frame(x: float, z: float) -> Transform3D:
+	return Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3(x,float(spec.lying_y),z-float(spec.holder.trunnion.y)))
+
+## The spindle (and pallet) frame for the tailstock: the leg frame at the build
+## station when ENGAGED, lowered and unrolled; quill `q` (m, 0 OPEN, 0.85
+## ENGAGED) slides it along the lane.
+func spindle_frame(axis: float, quill: float, roll_deg: float) -> Transform3D:
+	var engaged: float = spec.tailstock.quill.engaged
+	return Transform3D(Basis(Vector3.RIGHT,PI/2)*Basis(Vector3.UP,deg_to_rad(roll_deg)),
+		Vector3(float(spec.station_x),axis,float(spec.home_z)-float(spec.holder.trunnion.y)-(engaged-quill)))
+
+## Every member's record for one pose. Each mechanism's records depend on a
+## few pose inputs only; a sweep that moves one mechanism rebuilds just that
+## one (the others come from `_sections`, keyed by their inputs).
+func geometry(at: Dictionary) -> Array[Dictionary]:
 	var records: Array[Dictionary] = []
-	var add = func(id: String, parent: Transform3D, at: Vector3, size: Vector3, contact: bool = false):
-		records.append({"id":id,"pose":parent*Transform3D(Basis.IDENTITY,at),"size":size,"contact":contact})
-	var fixed = Transform3D.IDENTITY
-	var h: Dictionary=spec.holder
-	add.call("CradleBogie",fixed,Vector3(bogie_x,h.bogie.y,bogie_z),AssemblyRuntime.vec(h.bogie.size))
-	for side in [-1,1]:
-		for fore in [-1,1]:add.call("CradleWheel_%s_%s"%[side,fore],fixed,Vector3(bogie_x+side*spec.gauge/2,h.wheel.y,bogie_z+fore*h.wheel.z),AssemblyRuntime.vec(h.wheel.size),true)
-	add.call("CradleSpine",frame,AssemblyRuntime.vec(h.spine),AssemblyRuntime.vec(h.spine_size))
-	for index in range(h.contacts_y.size()):
-		var y: float = h.contacts_y[index]
-		add.call("CradleCrossbar_"+str(index),frame,Vector3(0,y,h.crossbar.z),AssemblyRuntime.vec(h.crossbar.size))
-		for side in [-1,1]:
-			# Released yokes retract into the rear side bands, keeping the empty
-			# fixture inside the selected 2 m width and off the stationary calf.
-			var x = side*lerpf(h.yoke.x[0],h.yoke.x[1],compact)
-			var length = lerpf(h.yoke.length[0],h.yoke.length[1],compact)
-			add.call("CradleSide_%s_%s"%[index,side],frame,Vector3(x,y,h.yoke.rear-length/2),Vector3(h.yoke.section[0],h.yoke.section[1],length))
-			var finger_x = side*(lerpf(h.finger.x[0],h.finger.x[1],compact)+opening*h.jaw_stroke*(1-compact))
-			add.call("CradleContact_%s_%s"%[index,side],frame,Vector3(finger_x,y,lerpf(h.finger.z[0],h.finger.z[1],compact)),AssemblyRuntime.vec(h.finger.size),true)
-	# The foot bolster telescopes along the side bands after the shin has its
-	# own retained frame contacts. It remains part of the same physical holder.
-	var b: Dictionary=h.bolster
-	var spread = clampf(bolster/b.spread_fraction,0,1)
-	var rise = clampf((bolster-b.spread_fraction)/(1-b.spread_fraction),0,1)*b.lift
-	for side in [-1,1]:
-		var x = side*lerpf(b.x[0],b.x[1],spread)
-		add.call("BolsterPad_"+str(side),frame,Vector3(x,b.pad[0]+rise,b.pad[1]),AssemblyRuntime.vec(b.pad_size),true)
-		add.call("BolsterStop_"+str(side),frame,Vector3(x,b.stop[0]+rise,b.stop[1]),AssemblyRuntime.vec(b.stop_size),true)
-		add.call("BolsterOutrigger_"+str(side),frame,Vector3(side*b.outrigger_x,(b.lift+rise)/2,b.outrigger_z),Vector3(b.section,maxf(b.section,b.lift-rise),b.section))
-		add.call("BolsterCrossarm_"+str(side),frame,Vector3(side*(b.outrigger_x+absf(x))/2,b.crossarm[0]+rise,b.crossarm[1]),Vector3(absf(b.outrigger_x-absf(x))+b.section,b.section,b.crossarm[2]))
-		add.call("BolsterLink_"+str(side),frame,Vector3(x,b.link[0]+rise,b.link[1]),Vector3(b.section,b.section,b.link[2]))
-	# The mast column may stand behind the bearing it carries (`mast.z`).
-	var column: Vector3 = frame*Vector3(0,spec.pivot,h.mast.get("z",h.bearing.z))
-	# Orthogonal low slides retain a grounded load path through withdrawal and
-	# outboard return. They remain below the raised soles, not through the leg.
-	add.call("CradleLowCrossSlide",fixed,Vector3((bogie_x+column.x)/2,h.slides.y,bogie_z),Vector3(absf(column.x-bogie_x)+h.slides.width,h.slides.height,h.slides.width))
-	add.call("CradleLowLongSlide",fixed,Vector3(column.x,h.slides.y,(bogie_z+column.z)/2),Vector3(h.slides.width,h.slides.height,absf(column.z-bogie_z)+h.slides.width))
-	add.call("CradleMast",fixed,Vector3(column.x,(column.y+h.slides.y)/2,column.z),Vector3(h.mast.width,maxf(h.mast.min_height,column.y-h.slides.y),h.mast.width))
-	add.call("CradlePivotBearing",frame,Vector3(0,spec.pivot,h.bearing.z),AssemblyRuntime.vec(h.bearing.size),true)
+	var active: int = at.hand
+	records.append_array(_section("table",[at.table_x,at.galleries],func(add):_table(add,at)))
+	records.append_array(_section("bogie",[at.bogie_x,at.bogie_z],func(add):_bogie(add,at)))
+	for hand in [-1,1]:
+		var frame: Transform3D = at.holder if hand==active else lying_frame(at.bogie_x,at.bogie_z)
+		var release: float = at.release if hand==active else 5.0
+		records.append_array(_section("strongback%d"%hand,[frame,release],func(add):_strongback(add,"L" if hand<0 else "R",frame,hand,release)))
+	records.append_array(_section("tailstock",[at.tail],func(add):_tailstock(add,at)))
+	records.append_array(_section("pallet",[at.pallet],func(add):_pallet(add,at)))
+	records.append_array(_section("headstock",[at.head],func(add):_headstock(add,at)))
+	records.append_array(_section("towers",[at.towers],func(add):_towers(add,at)))
 	return records
 
-func query_geometry(frame: Transform3D, bogie_x: float, bogie_z: float, opening: float, compact: float, bolster: float) -> Array[Dictionary]:
+## Cached records per mechanism: {name: {"key", "records"}}. Records are
+## read-only to callers (apply_geometry and queries never modify them).
+var _sections: Dictionary = {}
+func _section(name: String, key: Array, build: Callable) -> Array[Dictionary]:
+	var hit: Dictionary = _sections.get(name,{})
+	if not hit.is_empty() and hit.key == key:return hit.records
+	var records: Array[Dictionary] = []
+	var add = func(id: String, frame: Transform3D, lo: Vector3, hi: Vector3, kind: String = "steel", solid: bool = true, hidden: bool = false):
+		records.append({"id":id,"pose":frame*Transform3D(Basis.IDENTITY,(lo+hi)/2),"size":(hi-lo).abs(),"contact":kind=="contact","kind":kind,"solid":solid,"hidden":hidden})
+	build.call(add)
+	_sections[name] = {"key":key.duplicate(true),"records":records}
+	return records
+
+static func _span(hand: float, a: float, b: float) -> Vector2:
+	return Vector2(minf(hand*a,hand*b),maxf(hand*a,hand*b))
+
+func _table(add: Callable, at: Dictionary) -> void:
+	var t: Dictionary = spec.table;var x: float = at.table_x;var w: float = t.half_width
+	var world := Transform3D.IDENTITY
+	add.call("TransferTable",world,Vector3(x-w,0,t.z[0]),Vector3(x+w,t.thickness,t.z[1]),"dark")
+	var g: Dictionary = spec.galleries
+	for side in [-1,1]:
+		var name: String = "Gallery"+("L" if side<0 else "R")
+		var value: float = at.galleries[0 if side<0 else 1]
+		var out: float = clampf(value,0,1)
+		var deck: float = lerpf(g.heights[1],g.heights[2],clampf(value-1,0,1))
+		var thick: float = g.thickness
+		var d := _span(side,g.deck[0],g.deck[1])
+		add.call(name+"_Deck",world,Vector3(x+d.x,deck-thick,g.z[0]),Vector3(x+d.y,deck,g.z[1]),"deck")
+		# The leaf slides out to |x| 1.65, cut back over both fold sweeps.
+		var inner: float = lerpf(g.deck[0]+.02,g.leaf,out)
+		var leaf := _span(side,inner,inner+(g.deck[0]-g.leaf))
+		var high: bool = value>1.001
+		var segments: Array = _leaf_segments()
+		for k in segments.size():
+			var seg: Vector2 = segments[k]
+			add.call(name+"_Leaf_%d"%k,world,Vector3(x+leaf.x,deck-thick+.01,seg.x),Vector3(x+leaf.y,deck-.01,seg.y),"deck")
+			# HIGH work edge: a 0.10 toe board and a low rail at the leaf edge.
+			var edge := _span(side,inner,inner+.04)
+			add.call(name+"_ToeBoard_%d"%k,world,Vector3(x+edge.x,deck,seg.x),Vector3(x+edge.y,deck+.10,seg.y),"guard",true,not high)
+			add.call(name+"_LowRail_%d"%k,world,Vector3(x+edge.x,deck+.46,seg.x),Vector3(x+edge.y,deck+.50,seg.y),"guard",true,not high)
+		var outer := _span(side,g.deck[1]-.04,g.deck[1])
+		add.call(name+"_GuardRail",world,Vector3(x+outer.x,deck+g.guard-.08,g.z[0]),Vector3(x+outer.y,deck+g.guard,g.z[1]),"guard")
+		for k in 3:
+			var z: float = lerpf(g.z[0]+.5,g.z[1]-.5,k/2.0)
+			add.call(name+"_GuardPost_%d"%k,world,Vector3(x+outer.x,deck,z-.04),Vector3(x+outer.y,deck+g.guard-.08,z+.04),"guard")
+		var head_end := _span(side,g.deck[0],g.deck[1])
+		add.call(name+"_EndRail",world,Vector3(x+head_end.x,deck+g.guard-.08,g.z[1]-.04),Vector3(x+head_end.y,deck+g.guard,g.z[1]),"guard")
+		# Knee-high at the inner foot corner: the rolled calf passes over it.
+		var foot_end := _span(side,g.deck[0],g.stair.x[0])
+		add.call(name+"_FootRail",world,Vector3(x+foot_end.x,deck+.46,g.z[0]),Vector3(x+foot_end.y,deck+.50,g.z[0]+.04),"guard")
+		# The stair's top gate closes once the deck leaves LOW.
+		var stair := _span(side,g.stair.x[0],g.stair.x[1])
+		add.call(name+"_Gate",world,Vector3(x+stair.x,deck,g.z[0]),Vector3(x+stair.y,deck+g.guard,g.z[0]+.05),"guard",true,deck<=g.heights[1]+.02)
+		for k in g.towers.size():
+			var tz: Array = g.towers[k]
+			var tx := _span(side,g.tower_x[0],g.tower_x[1])
+			# Telescoping lift column: its top follows the deck (LOW 1.70, HIGH
+			# 3.40), clear of the crane hook boarding beside the left gallery.
+			add.call(name+"_Tower_%d"%k,world,Vector3(x+tx.x,t.thickness,tz[0]),Vector3(x+tx.y,minf(deck+.2,g.tower_top),tz[1]),"steel")
+		# Stair: a hidden walking ramp under visible treads, from the table edge
+		# to the LOW deck.
+		var run: float = g.stair.z[1]-g.stair.z[0];var rise: float = g.heights[1]
+		var pitch: float = atan2(rise,run);var length: float = sqrt(run*run+rise*rise)
+		var mid := Vector3(x+(stair.x+stair.y)/2,rise/2-.05*cos(pitch),(g.stair.z[0]+g.stair.z[1])/2+.05*sin(pitch))
+		var ramp := Transform3D(Basis(Vector3.RIGHT,-pitch),mid)
+		add.call(name+"_StairRamp",ramp,Vector3(-(stair.y-stair.x)/2,-.05,-length/2),Vector3((stair.y-stair.x)/2,.05,length/2),"dark")
+		var rail_x: float = (stair.x if side<0 else stair.y)
+		add.call(name+"_StairRail",ramp,Vector3(rail_x-(stair.x+stair.y)/2-.02,g.guard-.08,-length/2),Vector3(rail_x-(stair.x+stair.y)/2+.02,g.guard,length/2),"guard")
+		for k in 4:
+			var tread_z: float = g.stair.z[0]+run*(k+.5)/4.0;var tread_y: float = rise*(k+.5)/4.0
+			add.call(name+"_Tread_%d"%k,world,Vector3(x+stair.x,tread_y,tread_z-run/8),Vector3(x+stair.y,tread_y+.04,tread_z+run/8),"guard",false)
+
+## Leaf segments in world z: the deck run with the two fold-sweep cuts removed.
+func _leaf_segments() -> Array:
+	var g: Dictionary = spec.galleries
+	var sole: float = float(spec.home_z)-float(spec.holder.trunnion.y)
+	var result: Array = [];var start: float = g.z[0]
+	for cut in g.cuts:
+		var a: float = sole+float(cut[0]);var b: float = sole+float(cut[1])
+		if a>start+.01:result.append(Vector2(start,a))
+		start = maxf(start,b)
+	if g.z[1]>start+.01:result.append(Vector2(start,g.z[1]))
+	return result
+
+func _bogie(add: Callable, at: Dictionary) -> void:
+	var b: Dictionary = spec.holder.bogie;var x: float = at.bogie_x;var z: float = at.bogie_z
+	var world := Transform3D.IDENTITY
+	for side in [-1,1]:
+		var m := _span(side,b.member[0],b.member[1])
+		add.call("CradleBogie_%d"%side,world,Vector3(x+m.x,b.y[0],z+b.z[0]),Vector3(x+m.y,b.y[1],z+b.z[1]))
+		for k in b.wheel.z.size():
+			var w: Vector3 = AssemblyRuntime.vec(b.wheel.size)
+			var c := Vector3(x+side*float(b.wheel.x),w.y/2,z+float(b.wheel.z[k]))
+			add.call("CradleWheel_%d_%d"%[side,k],world,c-w/2,c+w/2,"contact")
+		# Snug open-top cradles under each strongback's beam (beam bottom 0.50).
+		var beam: Array = spec.holder.beam[0]
+		var sole: float = z-float(spec.holder.trunnion.y)
+		for k in b.cradles.size():
+			var cz: Array = b.cradles[k]
+			var base := _span(side,float(beam[0])-b.wall,float(beam[1])+b.wall)
+			add.call("CradleSeat_%d_%d"%[side,k],world,Vector3(x+base.x,b.y[1],sole+cz[0]),Vector3(x+base.y,b.cradle_y[1],sole+cz[1]))
+			for wall in [0,1]:
+				var wx := _span(side,float(beam[0])-b.wall,float(beam[0])) if wall==0 else _span(side,float(beam[1]),float(beam[1])+b.wall)
+				add.call("CradleWall_%d_%d_%d"%[side,k,wall],world,Vector3(x+wx.x,b.cradle_y[1],sole+cz[0]),Vector3(x+wx.y,b.wall_top,sole+cz[1]))
+	add.call("CradleBogie_rear",world,Vector3(x-b.member[1],b.cross_y[0],z+b.cross[0]),Vector3(x+b.member[1],b.cross_y[1],z+b.cross[1]))
+
+## One strongback in its frame: release 0 gripping, 0-1 pins out, 1-3 noses
+## retract into the head sleeves, 3-5 struts fold down beside the beam.
+func _strongback(add: Callable, hand_name: String, frame: Transform3D, hand: float, release: float) -> void:
+	var h: Dictionary = spec.holder
+	var beam := _span(hand,h.beam[0][0],h.beam[0][1])
+	add.call("CradleBeam_"+hand_name,frame,Vector3(beam.x,h.beam[1][0],h.beam[2][0]),Vector3(beam.y,h.beam[1][1],h.beam[2][1]))
+	var t: Array = h.trunnion.box
+	var tx := _span(hand,t[0][0],t[0][1])
+	add.call("CradleTrunnion_"+hand_name,frame,Vector3(tx.x,t[1][0],t[2][0]),Vector3(tx.y,t[1][1],t[2][1]))
+	var fold: float = clampf((release-3)/2,0,1);var retract: float = clampf((release-1)/2,0,1)
+	for i in h.stations.size():
+		var station: String = ["shin","fork"][i]
+		var y: float = h.stations[i]
+		var pivot := Vector3(0,y+float(h.strut.pivot[0]),float(h.strut.pivot[1]))
+		var folded: Transform3D = frame*Transform3D(Basis.IDENTITY,pivot)*Transform3D(Basis(Vector3.RIGHT,-PI/2*fold),Vector3.ZERO)*Transform3D(Basis.IDENTITY,-pivot)
+		var s: float = h.strut.section/2
+		var sx := _span(hand,h.strut.x-s,h.strut.x+s)
+		var head: Dictionary = h.head
+		add.call("CradleStrut_%s_%s"%[hand_name,station],folded,Vector3(sx.x,y-s,head.half),Vector3(sx.y,y+s,h.strut.root_z))
+		var hx := _span(hand,head.x[0],head.x[1])
+		add.call("CradleHead_%s_%s"%[hand_name,station],folded,Vector3(hx.x,y-head.half,-head.half),Vector3(hx.y,y+head.half,head.half))
+		var nose: Dictionary = h.noses[i]
+		var nx := _span(hand,lerpf(h.nose_x[0],h.retracted_x[0],retract),lerpf(h.nose_x[1],h.retracted_x[1],retract))
+		add.call("CradleNose_%s_%s"%[hand_name,station],folded,Vector3(nx.x,nose.y[0],nose.z[0]),Vector3(nx.y,nose.y[1],nose.z[1]),"contact" if retract<1 else "steel")
+
+func _tailstock(add: Callable, at: Dictionary) -> void:
+	var t: Dictionary = spec.tailstock;var x: float = spec.station_x
+	var world := Transform3D.IDENTITY
+	for side in [-1,1]:
+		var leg := _span(side,t.legs[0],t.legs[1])
+		add.call("TailstockLeg_%d"%side,world,Vector3(x+leg.x,0,t.z[0]),Vector3(x+leg.y,t.top,t.z[1]))
+	add.call("TailstockCrosshead",world,Vector3(x-t.legs[1],t.top-t.crosshead,t.z[0]),Vector3(x+t.legs[1],t.top,t.z[1]))
+	var axis: float = at.tail.axis
+	add.call("TailstockCarriage",world,Vector3(x-t.legs[0],axis-t.carriage_half,t.z[0]),Vector3(x+t.legs[0],axis+t.carriage_half,t.z[1]))
+	var spindle := spindle_frame(axis,at.tail.quill,at.tail.roll)
+	var f: Dictionary = t.face
+	var back: float = -t.arm_length+.05
+	add.call("TailstockFace",spindle,Vector3(-f.half_x,back-f.depth,-f.half_y),Vector3(f.half_x,back,f.half_y))
+	add.call("TailstockQuill",spindle,Vector3(-.2,back-f.depth-float(t.quill.engaged),-.2),Vector3(.2,back-f.depth,.2))
+	for side in [-1,1]:
+		var arm := _span(side,t.arm[0],t.arm[1])
+		add.call("TailstockArm_%d"%side,spindle,Vector3(arm.x,back,-t.arm_half),Vector3(arm.y,.05,t.arm_half),"contact")
+
+## Sole pallet #1 in its sole frame (`at.pallet`): a plate under the six pads
+## with the centre opening and two lug pins at the axis.
+func _pallet(add: Callable, at: Dictionary) -> void:
+	var p: Dictionary = spec.pallet
+	var frame: Transform3D = at.pallet if at.pallet is Transform3D else Transform3D(Basis.IDENTITY,Vector3(0,-50,0))
+	var hidden: bool = not at.pallet is Transform3D
+	var w: float = p.width/2;var o: float = p.opening;var top: float = -.002;var bottom: float = top-float(p.thickness)
+	var z0: float = p.centre-p.length/2;var z1: float = p.centre+p.length/2
+	add.call("Pallet_toe",frame,Vector3(-w,bottom,z0),Vector3(w,top,-o),"contact",true,hidden)
+	add.call("Pallet_heel",frame,Vector3(-w,bottom,o),Vector3(w,top,z1),"contact",true,hidden)
+	for side in [-1,1]:
+		var sx := _span(side,o,w)
+		add.call("Pallet_side_%d"%side,frame,Vector3(sx.x,bottom,-o),Vector3(sx.y,top,o),"contact",true,hidden)
+		var pin := _span(side,p.pins[0],p.pins[1])
+		var mid: float = (top+bottom)/2
+		add.call("PalletPin_%d"%side,frame,Vector3(pin.x,mid-p.pin/2,-p.pin/2),Vector3(pin.y,mid+p.pin/2,p.pin/2),"contact",true,hidden)
+
+## Headstock: a carriage on its cross-track, a lifting column and an arm to the
+## lined idler cup. `travel` 0 parked .. 0.7 at the lane (cup retracted) .. 1
+## cup closed on the ball.
+func _headstock(add: Callable, at: Dictionary) -> void:
+	var hs: Dictionary = spec.headstock;var travel: float = at.head.travel
+	var x: float = lerpf(hs.parked_x,spec.station_x,clampf(travel/.7,0,1))
+	var back: float = (1-clampf((travel-.7)/.3,0,1))*float(hs.retract)
+	var axis: float = at.head.axis;var tz: Array = hs.track_z
+	var world := Transform3D.IDENTITY
+	add.call("HeadstockCarriage",world,Vector3(x-.5,0,tz[0]),Vector3(x+.5,.5,tz[1]))
+	var column_z: float = (tz[0]+tz[1])/2
+	add.call("HeadstockColumn",world,Vector3(x-.25,.5,column_z-.2),Vector3(x+.25,axis+.25,column_z+.2))
+	var sole: float = float(spec.home_z)-float(spec.holder.trunnion.y)
+	var cup_end: float = sole+float(hs.cup.y[1])+back
+	add.call("HeadstockArm",world,Vector3(x-.2,axis-.2,cup_end),Vector3(x+.2,axis+.2,column_z-.2))
+	var cup := Transform3D(Basis(Vector3.RIGHT,PI/2)*Basis(Vector3.UP,deg_to_rad(at.head.roll)),Vector3(x,axis,sole+back))
+	var half: float = hs.cup.half
+	add.call("HeadstockCup",cup,Vector3(-half,hs.cup.y[0],-half),Vector3(half,hs.cup.y[1],half),"contact")
+
+## A fixed tower at each bay stop: base plate, column, a carriage on its inboard
+## face and the slew drive that takes the trunnion.
+func _towers(add: Callable, at: Dictionary) -> void:
+	var tw: Dictionary = spec.towers;var world := Transform3D.IDENTITY
+	for lane in HANDS:
+		var side: float = HANDS[lane];var x: float = spec.lanes[lane]
+		var state: Dictionary = at.towers.get(lane,{})
+		var y: float = state.get("y",float(spec.tilt.low));var tilt: float = state.get("tilt",0.0)
+		var base := _span(side,tw.base[0],tw.base[1])
+		add.call("BayTowerBase_"+lane,world,Vector3(x+base.x,0,tw.base_z[0]),Vector3(x+base.y,.05,tw.base_z[1]),"dark")
+		var column := _span(side,tw.x[0],tw.x[1])
+		add.call("BayTowerColumn_"+lane,world,Vector3(x+column.x,.05,tw.z[0]),Vector3(x+column.y,tw.top,tw.z[1]))
+		var carriage := _span(side,float(tw.carriage[0])+.15,float(tw.carriage[1]))
+		add.call("BayTowerCarriage_"+lane,world,Vector3(x+carriage.x,y-.5,tw.z[0]),Vector3(x+carriage.y,y+.5,tw.z[1]))
+		var slew := _span(side,float(tw.carriage[0]),float(tw.carriage[0])+.15)
+		var mid := Vector3(x+(slew.x+slew.y)/2,y,(tw.z[0]+tw.z[1])/2)
+		add.call("BayTowerSlew_"+lane,Transform3D(Basis(Vector3.RIGHT,deg_to_rad(90-tilt)),mid),Vector3(-(slew.y-slew.x)/2,-.5,-.5),Vector3((slew.y-slew.x)/2,.5,.5),"contact")
+
+## Members that stand on the floor or the table and slide with it: the table
+## itself and the gallery towers and stairs.
+static func grounded(id: String) -> bool:
+	return id=="TransferTable" or (id.begins_with("Gallery") and (id.contains("_Tower") or id.contains("_Stair")))
+
+## Query shapes for the sole pallet alone in a given sole frame (the foot rig
+## sweeps the pallet it carries).
+func pallet_query(frame: Transform3D) -> Array[Dictionary]:
+	var records: Array[Dictionary] = []
+	var add = func(id: String, f: Transform3D, lo: Vector3, hi: Vector3, kind: String = "steel", solid: bool = true, hidden: bool = false):
+		records.append({"id":id,"pose":f*Transform3D(Basis.IDENTITY,(lo+hi)/2),"size":(hi-lo).abs(),"contact":kind=="contact","kind":kind,"solid":solid,"hidden":hidden})
+	_pallet(add,{"pallet":frame})
+	return _queries(records)
+
+func query_geometry(at: Dictionary, only: Callable = Callable()) -> Array[Dictionary]:
+	var records: Array[Dictionary] = []
+	for record in geometry(at):
+		if only.is_valid() and not only.call(record.id):continue
+		records.append(record)
+	return _queries(records)
+
+func _queries(records: Array[Dictionary]) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	for record in geometry(frame,bogie_x,bogie_z,opening,compact,bolster):
+	for record in records:
+		if not record.solid or record.hidden:continue
 		if not query_boxes.has(record.id):query_boxes[record.id] = BoxShape3D.new()
 		var shape: BoxShape3D = query_boxes[record.id]
 		if not shape.size.is_equal_approx(record.size):shape.size = record.size
-		result.append({"shape":shape,"world":record.pose,"margin":-.003})
+		result.append({"shape":shape,"world":record.pose,"margin":-.003,"id":record.id})
 	return result
 
 func apply_geometry(records: Array[Dictionary]) -> void:
 	for record in records:
 		var piece: Dictionary = pieces[record.id]
-		if piece.body.global_transform != record.pose:
-			piece.body.global_transform = record.pose
-			piece.body.force_update_transform();PhysicsServer3D.body_set_state(piece.body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,piece.body.global_transform)
-		if piece.has("size") and piece.size.is_equal_approx(record.size):continue
-		piece.size = record.size
+		var visual: MeshInstance3D = piece.visual
+		if visual.visible == record.hidden:visual.visible = not record.hidden
+		var shown := Transform3D(record.pose.basis*Basis.from_scale(record.size),record.pose.origin)
+		if not visual.transform.is_equal_approx(shown):visual.transform = shown
+		if not piece.solid:continue
+		var body: StaticBody3D = piece.body
+		var layer: int = 0 if record.hidden else PhysicsLayers.WORLD
+		if body.collision_layer != layer:body.collision_layer = layer
+		var pose := Transform3D(record.pose.basis.orthonormalized(),record.pose.origin)
+		if body.global_transform != pose:
+			body.global_transform = pose
+			body.force_update_transform();PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
 		if not piece.shape.shape.size.is_equal_approx(record.size):piece.shape.shape.size = record.size
-		piece.visual.scale = record.size
-		# Give telescoping members distinct sections instead of coincident skins.
-		# Collision/query records continue to use the authored support envelope.
-		if record.id.begins_with("CradleSide_"):piece.visual.scale.z -= .008
-		elif record.id=="CradleMast":piece.visual.scale.z -= .012
-		elif record.id.begins_with("CradleCrossbar_"):piece.visual.scale.z -= .012
-		elif record.id.begins_with("BolsterOutrigger_"):piece.visual.scale.x -= .012;piece.visual.scale.z -= .018
-		elif record.id.begins_with("BolsterLink_"):piece.visual.scale.y -= .012;piece.visual.scale.x -= .012
-		elif record.id=="CradleLowCrossSlide":piece.visual.scale.y -= .012
+
+## Bodies that move with the active leg's pallet or that the foot rig touches.
+func pallet_rids() -> Array[RID]:
+	var result: Array[RID] = []
+	for id in pieces:
+		if str(id).begins_with("Pallet") and pieces[id].solid:result.append(pieces[id].body.get_rid())
+	return result
+
+## Whether `body` is a deck, leaf, stair or the table: the player rides these.
+func walk_surface(body: CollisionObject3D) -> bool:
+	if body==null or not is_ancestor_of(body):return false
+	var id: String = str(body.get_meta("layout_piece",""))
+	return id=="TransferTable" or id.begins_with("Gallery")

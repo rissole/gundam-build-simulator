@@ -1,34 +1,45 @@
 extends CraneParticipant
-## The leg rig, operated mechanism by mechanism. Each control moves exactly one
-## mechanism and sits beside it: drag the foot support, a turnover box at the head
-## end of the table, a transfer table lever, one bogie box (travel, leg rise,
-## next leg) and a clamp switch on the bogie. Controls refuse, naming the other
-## mechanism and where its control is; they never operate another machine.
-## Model ownership changes only at a supported mount/unmount.
+## The leg rig, operated mechanism by mechanism (design/game/leg-holder-and-gantry-grip.md,
+## Revision 3.1). One outboard strongback grips the leg's outer pads; the bare leg
+## turns over on a headstock cup at the ball and a tailstock fork on the sole
+## pallet while the holder stays parked; fixed towers at each bay stop tilt and
+## raise the leg into the hip. Each control moves exactly one mechanism and sits
+## beside it: tailstock and headstock drags, a turnover box at the foot end, the
+## transfer stick, a lever on each gallery deck, the bogie box on the table, a
+## RISE/LOWER box on each tower and the clamps switch on the bogie. Controls refuse
+## with one short reason; they never operate another machine. Model ownership
+## changes only at a supported mount/unmount.
 signal changed
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 const RigPanel = preload("res://scripts/leg_rig_panel.gd")
 const Interlocks = preload("res://scripts/leg_rig_interlocks.gd")
 const RigTarget = preload("res://scripts/rig_target.gd")
-const SAVE_SHAPE = 3
+const LegCradle = preload("res://scripts/leg_cradle.gd")
+const SAVE_SHAPE = 4
 const LEGS = ["left_leg","right_leg"]
-## Initial constant rates (per second), derived from the former phase speeds.
+## Constant rates (per second).
 const TRAVEL_SPEED = 1.38
 const TILT_SPEED = 10.8
 const RISE_SPEED = .144
 const LIFT_SPEED = .375
 const ROLL_SPEED = 20.0
-const SUPPORT_SPEED = .3
 const TABLE_SPEED = .8
 const RELEASE_SPEED = .6
+const CARRIAGE_SPEED = .9
+const QUILL_SPEED = .3
+const HEAD_SPEED = .25
+const GALLERY_SPEED = .35
 const LEVER_GATE_HEIGHT = .64
 const LEVER_DETENT_DEPTH = -.115
 const HOLDS = ["travel+","travel-","rise+","rise-","lift+","lift-","roll+","roll-"]
-const DRAGS = ["support","lever"]
+const DRAGS = ["lever","tailstock","headstock","gallery_l","gallery_r"]
 const TAPS = ["clamps","next_leg"]
-const FIELDS = ["index_x","travel_z","tilt_deg","rise_m","roll_deg","roll_height_m","foot_support","release"]
-const MANUAL_COMMANDS = ["support:away","table:hip","travel:bay","rise","clamps:release","lower","travel:home","table:build","clamps:grab","next_leg","table:park"]
+const FIELDS = ["index_x","travel_z","tilt_deg","rise_m","roll_deg","roll_height_m","release","headstock","tail_carriage","tail_quill","gallery_l","gallery_r"]
+const GALLERY_STOPS = ["stow","low","high"]
+const MANUAL_COMMANDS = ["headstock:grip","headstock:park","support:under","support:away","support:open","lift:up","lift:down","roll:180","roll:0",
+	"gallery_l:stow","gallery_l:low","gallery_l:high","gallery_r:stow","gallery_r:low","gallery_r:high",
+	"table:hip","table:build","table:park","travel:bay","travel:home","rise","lower","clamps:release","clamps:grab","next_leg"]
 ## Exact mechanical stops only.
 const EPS = .0005
 var layout: Node3D
@@ -37,30 +48,46 @@ var receiver = "pelvis"
 var receiver_slot = "left_leg"
 var support = "leg_holder"
 var lane = "left"
-var index_x: float = 14.0
+var index_x: float = 14.1
 var travel_z: float = 14.5
 var tilt_deg: float = 0.0
 var rise_m: float = 0.0
 var roll_deg: float = 0.0
 var roll_height_m: float = 0.0
-## 0 under the foot, 1 pulled clear along the side bands.
-var foot_support: float = 0.0
-## Clamp linkage, 0 gripping to 5 released: open, drop, pull back, fold, slide clear.
+## Clamp linkage, 0 gripping to 5 released: pins out, noses in (3), struts folded (5).
 var release: float = 0.0
+## The holder supports the active leg (carrying it, or gripping it at the dock).
 var engaged = true
+## 0 parked on its cross-track .. 1 cup closed on the ball.
+var headstock: float = 0.0
+## Tailstock spindle carriage: 0 at the leg axis, 1 parked high. Quill in metres
+## (0 OPEN, 0.25 HOLD, 0.85 ENGAGED). Latched: the fork holds the pallet.
+var tail_carriage: float = 1.0
+var tail_quill: float = 0.0
+var tail_latched := false
+## Galleries: 0 STOW, 1 LOW, 2 HIGH.
+var gallery_l: float = 1.0
+var gallery_r: float = 1.0
 ## Transient input and motion; never saved.
 var jog = ""
 var jog_done = false
 var drag: Dictionary = {}
-var support_goal: float = -1.0
 var table_goal: float = -1.0
 var service_goal: float = -1.0
+var head_goal: float = -1.0
+var tail_plan: Array = []
+var tail_stroke := ""
+var gallery_goal: Dictionary = {}
 var lever_angle: float = 0.0
+var gallery_angles: Dictionary = {"gallery_l":0.0,"gallery_r":0.0}
 var moving = false
 var blocked_reason = ""
 var buttons: Array[Dictionary] = []
 var labels: Array[Label3D] = []
 var lever_pivot: Node3D
+var gallery_levers: Dictionary = {}
+var tower_boxes: Dictionary = {}
+var bogie_box: Node3D
 var clamp_switch: Node3D
 var ghost: Node3D
 var load_geometry = Sweep.RigidGeometry.new()
@@ -86,6 +113,8 @@ func _follow_guidance() -> void:
 func build_controls() -> void:
 	RigPanel.build(self)
 
+func hand() -> int:return -1 if lane=="left" else 1
+
 ## Single source for slot offsets, stick angles and destination X. Slot gaps
 ## are exactly 1:2; the stick intersects the gate at each corresponding offset.
 func notches() -> Array:
@@ -105,7 +134,18 @@ func _notch_for(x: float) -> Dictionary:
 		if best.is_empty() or absf(notch.x-x)<absf(best.x-x):best=notch
 	return best
 
+## A tower box's own action names its lane ("rise+_left"); it runs RISE or
+## LOWER only for the leg at that tower.
+static func _base(action: String) -> String:return action.trim_suffix("_left").trim_suffix("_right") if action.begins_with("rise") else action
+func _tower_error(action: String) -> String:
+	if action==_base(action):return ""
+	return "" if action.ends_with("_"+lane) else "Use the "+lane+" tower."
+
 func _hold(held: bool, _delta: float, action: String) -> void:
+	if action!=_base(action):
+		var error: String=_tower_error(action) if held else ""
+		if not error.is_empty():blocked_reason=error;_refresh();return
+		action=_base(action)
 	if action in DRAGS:
 		if held:_drag_tick(action)
 		else:_drag_end()
@@ -113,17 +153,17 @@ func _hold(held: bool, _delta: float, action: String) -> void:
 
 ## The one held arrow. Automation drives the same input as Hold E.
 func set_jog(action: String) -> void:
+	action=_base(action)
 	if action==jog:return
 	jog=action;jog_done=false;blocked_reason="";motion_obstruction={}
-	if action.is_empty():_settle_roll()
-	else:load_geometry.invalidate()
+	if not action.is_empty():load_geometry.invalidate()
 	_sync_moving();_refresh()
 
 ## Reached a stop or detent with nothing waiting. Release E to continue.
 func jog_settled() -> bool:return not jog.is_empty() and jog_done and blocked_reason.is_empty()
 
 func _sync_moving() -> void:
-	moving=not jog.is_empty() or not drag.is_empty() or support_goal>=0 or table_goal>=0 or service_goal>=0
+	moving=not jog.is_empty() or not drag.is_empty() or table_goal>=0 or service_goal>=0 or head_goal>=0 or not tail_plan.is_empty() or not gallery_goal.is_empty()
 
 ## Hand point: where the grabbed point sits in front of the camera while E is held.
 func _hand() -> Variant:
@@ -131,73 +171,76 @@ func _hand() -> Variant:
 	if not is_instance_valid(camera):return null
 	return camera.global_position-camera.global_transform.basis.z*float(drag.get("distance",1.5))
 
+## A drag grabs the control where the player looks. The stick and the gallery
+## levers follow the hand to a notch; the tailstock and headstock take one stroke
+## from the hand's direction (push toward the leg, pull away) and run it out.
 func _drag_tick(action: String) -> void:
 	if drag.is_empty():
-		var error=action_error(action)
+		var error=_drag_error(action)
 		if not error.is_empty():blocked_reason=error;_refresh();return
 		var camera=game.get("camera")
-		var pad: String=_aimed_pad(camera) if action=="support" else ""
-		var grabbed: Vector3=layout.cradle.pieces[pad].visual.global_position if action=="support" else lever_pivot.global_transform*Vector3(0,1.02,0)
-		drag={"kind":action,"pad":pad,"distance":camera.global_position.distance_to(grabbed) if is_instance_valid(camera) else 1.5}
+		var grabbed: Vector3=_grab_point(action)
+		drag={"kind":action,"start":grabbed,"distance":camera.global_position.distance_to(grabbed) if is_instance_valid(camera) else 1.5}
 		_sync_moving()
 	var hand=_hand()
 	if hand==null:return
-	if action=="support":pull_support(_support_param(hand,drag.pad))
-	else:
-		var local: Vector3=lever_pivot.get_parent().to_local(hand)-lever_pivot.position
-		var stops=notches()
-		lever_angle=clampf(rad_to_deg(atan2(local.x,maxf(.05,local.y))),stops.front().angle,stops.back().angle)
-		_refresh()
+	match action:
+		"lever":
+			var local: Vector3=lever_pivot.get_parent().to_local(hand)-lever_pivot.position
+			var stops=notches()
+			lever_angle=clampf(rad_to_deg(atan2(local.x,maxf(.05,local.y))),stops.front().angle,stops.back().angle)
+			_refresh()
+		"gallery_l","gallery_r":
+			var pivot: Node3D=gallery_levers[action]
+			var local: Vector3=pivot.get_parent().to_local(hand)-pivot.position
+			gallery_angles[action]=clampf(rad_to_deg(atan2(local.z,maxf(.05,local.y))),-30,30)
+			_refresh()
+		"tailstock","headstock":
+			# Toward the leg: the tailstock pushes along +z, the headstock along -x.
+			var moved: Vector3=hand-drag.start
+			var along: float=moved.z if action=="tailstock" else -moved.x
+			if absf(along)<.12:return
+			var stroke: String=(("in" if along>0 else _pull_stroke()) if action=="tailstock" else ("grip" if along>0 else "park"))
+			drag={}
+			var error: String=stroke_tailstock(stroke) if action=="tailstock" else stroke_headstock(stroke)
+			if not error.is_empty():blocked_reason=error
+			_sync_moving();_refresh()
+
+func _drag_error(action: String) -> String:
+	var error=action_error(action)
+	if not error.is_empty() or action not in ["tailstock","headstock"]:return error
+	# One of the two directions must be available to grab the control.
+	if action=="tailstock":
+		var push: String=_tail_error("in");var pull: String=_tail_error(_pull_stroke())
+		return "" if push.is_empty() or pull.is_empty() else (push if tail_quill<EPS else pull)
+	var grip: String=_head_error("grip");var park: String=_head_error("park")
+	return "" if grip.is_empty() or park.is_empty() else (grip if headstock<.5 else park)
+
+## Pulling the tailstock: OPEN where it may leave the pallet, otherwise AWAY.
+func _pull_stroke() -> String:return "open" if _tail_error("open").is_empty() else "away"
+
+func _grab_point(action: String) -> Vector3:
+	var pieces: Dictionary=layout.cradle.pieces
+	match action:
+		"lever":return lever_pivot.global_transform*Vector3(0,1.02,0)
+		"tailstock":return pieces.TailstockFace.visual.global_position
+		"headstock":return pieces.HeadstockArm.visual.global_position
+	return gallery_levers[action].global_transform*Vector3(0,.55,0)
 
 func _drag_end() -> void:
 	var kind: String=drag.get("kind","")
 	drag={}
-	if kind=="support":support_goal=-1.0
 	_sync_moving()
-	# Releasing the lever leaves it in the nearest notch and starts the table.
-	if kind=="lever":throw_lever(_nearest_notch_angle().x)
+	# Releasing a stick leaves it in the nearest notch and starts its mechanism.
+	if kind=="lever":
+		var best: Dictionary={}
+		for notch in notches():
+			if best.is_empty() or absf(notch.angle-lever_angle)<absf(best.angle-lever_angle):best=notch
+		throw_lever(best.x)
+	elif kind in ["gallery_l","gallery_r"]:
+		var stop: int=clampi(roundi(gallery_angles[kind]/30.0)+1,0,2)
+		throw_gallery(kind,stop)
 	_refresh()
-
-func _nearest_notch_angle() -> Dictionary:
-	var best: Dictionary={}
-	for notch in notches():
-		if best.is_empty() or absf(notch.angle-lever_angle)<absf(best.angle-lever_angle):best=notch
-	return best
-
-## The foot support pad nearest the camera's line of sight: either pad drags.
-func _aimed_pad(camera) -> String:
-	if not is_instance_valid(camera):return "BolsterPad_1"
-	var best: String="";var best_d=INF
-	for side in [-1,1]:
-		var id: String="BolsterPad_"+str(side)
-		var offset: Vector3=layout.cradle.pieces[id].visual.global_position-camera.global_position
-		var d: float=offset.cross(-camera.global_basis.z).length()
-		if d<best_d:best_d=d;best=id
-	return best
-
-## Foot support stroke nearest the hand, along the grabbed pad's spread-then-slide path.
-func _support_param(hand: Vector3, pad: String = "BolsterPad_1") -> float:
-	var fraction: float=spec.holder.bolster.spread_fraction
-	var points: Array=[]
-	for t in [0.0,fraction,1.0]:
-		var state=_state();state.foot_support=t
-		var at=snapshot_pose(state)
-		for record in layout.cradle.geometry(at.frame,at.bogie_x,at.bogie_z,at.opening,at.compact,t):
-			if record.id==pad:points.append(record.pose.origin)
-	var best_t=foot_support;var best_d=INF
-	for segment in 2:
-		var a: Vector3=points[segment];var b: Vector3=points[segment+1]
-		var u=clampf((hand-a).dot(b-a)/maxf(.0001,(b-a).length_squared()),0,1)
-		var d=hand.distance_to(a.lerp(b,u))
-		if d<best_d:best_d=d;best_t=lerpf([0.0,fraction][segment],[fraction,1.0][segment],u)
-	return best_t
-
-## The foot support follows a requested stroke, at most SUPPORT_SPEED per second.
-func pull_support(goal: float) -> String:
-	var error=action_error("support") if drag.is_empty() else ""
-	if not error.is_empty():return error
-	support_goal=clampf(goal,0,1);_sync_moving()
-	return ""
 
 ## Selects a notch; the table drives there and stops. A locked lever refuses.
 func throw_lever(x: float) -> String:
@@ -208,28 +251,119 @@ func throw_lever(x: float) -> String:
 	_sync_moving();_refresh()
 	return ""
 
+## Moves one gallery to STOW (0), LOW (1) or HIGH (2).
+func throw_gallery(side: String, stop: int) -> String:
+	var error: String=action_error(side)
+	if error.is_empty():error=_gallery_error(side,stop)
+	if not error.is_empty():gallery_angles[side]=(float(get(side))-1)*30;_refresh();return error
+	gallery_angles[side]=(stop-1)*30.0
+	if absf(float(get(side))-stop)>EPS:gallery_goal={"side":side,"goal":float(stop)}
+	_sync_moving();_refresh()
+	return ""
+
+func _gallery_error(_side: String, stop: int) -> String:
+	if stop==2 and (absf(roll_deg-180)>EPS or roll_height_m<_lift_max()-EPS):return "HIGH only with the leg rolled to 180 and raised."
+	return ""
+
+## Tailstock strokes (one drag control): in, away, open. Each runs to its end.
+func stroke_tailstock(kind: String) -> String:
+	var error: String=action_error("tailstock")
+	if error.is_empty():error=_tail_error(kind)
+	if not error.is_empty():return error
+	var q: Dictionary=spec.tailstock.quill
+	match kind:
+		"in":tail_plan=[["tail_carriage",0.0],["tail_quill",float(q.engaged)]]
+		"away":tail_plan=[["tail_quill",float(q.hold)]]
+		"open":tail_latched=false;tail_plan=[["tail_quill",float(q.open)],["tail_carriage",1.0]]
+	tail_stroke=kind;blocked_reason="";load_geometry.invalidate()
+	_sync_moving();_pose();changed.emit()
+	return ""
+
+func _tail_error(kind: String) -> String:
+	var q: Dictionary=spec.tailstock.quill
+	var engaged_now: bool=tail_latched and absf(tail_quill-float(q.engaged))<=EPS
+	var hold_now: bool=tail_latched and absf(tail_quill-float(q.hold))<=EPS
+	match kind:
+		"in":
+			if engaged_now:return "The tailstock is already in."
+			if _leg_at_station():
+				if roll_deg!=0 or roll_height_m!=0:return "Lower the turnover first."
+				if not hold_now and not _pallet_seated():return "Seat the foot on the foot rig first."
+				return ""
+			return "" if hold_now else "Nothing for the tailstock to take."
+		"away":
+			if not engaged_now:return "The tailstock is not in."
+			if _carrier_bolted():return "Withdraw the foot rig first."
+			if _leg_at_station() and release!=0:return "GRAB the leg first."
+			return ""
+		"open":
+			if not engaged_now:return "The tailstock is not in."
+			if not _carrier_bolted():return "Bolt the foot rig to the pallet first."
+			if _leg_at_station() and not _foot_only():return "Take the leg off the station first."
+			return ""
+	return "Unknown tailstock stroke."
+
+## Headstock: grip closes the cup on the ball; park opens it and backs off.
+func stroke_headstock(kind: String) -> String:
+	var error: String=action_error("headstock")
+	if error.is_empty():error=_head_error(kind)
+	if not error.is_empty():return error
+	head_goal=1.0 if kind=="grip" else 0.0
+	blocked_reason="";_sync_moving();_refresh()
+	return ""
+
+func _head_error(kind: String) -> String:
+	if kind=="grip":
+		if headstock>=1-EPS:return "The headstock is already gripping."
+		if not _leg_at_station():return "Bring a leg to the build station first."
+		if roll_deg!=0 or roll_height_m!=0:return "Lower the turnover first."
+		if not _spar_fitted():return "Fit the upper-leg beam first."
+		return ""
+	if headstock<=EPS:return "The headstock is parked."
+	if _leg_at_station() and release!=0:return "GRAB the leg first."
+	return ""
+
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var other := "right" if active_assembly=="left_leg" else "left"
 	for button in buttons:
 		var entry: Dictionary=button.duplicate();entry.point=entry.node.global_position
-		entry.label={"travel+":"Bogie: travel to the bay","travel-":"Bogie: travel to the table","rise+":"Leg: rise into the hip","rise-":"Leg: lower","next_leg":"Next leg: load the "+other+" leg",
-			"lift+":"Turnover: raise","lift-":"Turnover: lower","roll+":"Turnover: roll ↻","roll-":"Turnover: roll ↺","lever":"Transfer table lever",
-			"clamps":"Leg clamps: "+("grab" if release>=2.5 else "release"),"support":"Foot support: "+("push under the foot" if foot_support>=.5 else "pull away from the foot")}[str(entry.action)]
+		var action: String=_base(entry.action)
+		entry.label={"travel+":"Bogie: travel to the bay","travel-":"Bogie: travel to the table","rise+":"Tower: rise","rise-":"Tower: lower","next_leg":"Next leg: "+other,
+			"lift+":"Turnover: raise","lift-":"Turnover: lower","roll+":"Turnover: roll to 180","roll-":"Turnover: roll to 0","lever":"Transfer table lever",
+			"clamps":"Leg clamps: "+("grab" if release>=2.5 else "release"),"tailstock":"Tailstock: "+_tail_label(),"headstock":"Headstock: "+("park" if headstock>=.5 else "grip"),
+			"gallery_l":"Gallery lever","gallery_r":"Gallery lever"}.get(action,action)
 		result.append(entry)
 	return result
 
-## The manual's gold glow marks small on-rig controls only (foot support, clamp
-## switch); the transfer table lever and control box buttons never glow.
+## The stroke a drag would take now: IN unless the fork is in.
+func _tail_label() -> String:
+	var engaged_now: bool=tail_latched and absf(tail_quill-float(spec.tailstock.quill.engaged))<=EPS
+	return _pull_stroke() if engaged_now else "in"
+
+## The manual's gold glow marks small on-rig controls only (tailstock, headstock,
+## clamp switch); the stick, gallery levers and box buttons never glow.
 func manual_control_actions(objective: Dictionary) -> Array:
-	return {"support:away":["support"],"clamps:release":["clamps"],"clamps:grab":["clamps"]}.get(str(objective.get("command","")),[])
+	var command: String=objective.get("command","")
+	if command.begins_with("support:"):return ["tailstock"]
+	if command.begins_with("headstock:"):return ["headstock"]
+	return {"clamps:release":["clamps"],"clamps:grab":["clamps"]}.get(command,[])
 
 func manual_commands() -> Array:return MANUAL_COMMANDS
 func command_label(action: String, _task: String = "") -> String:
-	return {"support:away":"pull it away from the foot","table:hip":"move it to the "+_detent_label(_lane_x()),"travel:bay":"hold TO BAY","rise":"hold RISE","clamps:release":"tap RELEASE",
+	if action.begins_with("gallery_"):return "set it to "+action.get_slice(":",1).to_upper()
+	return {"headstock:grip":"push it onto the ball","headstock:park":"pull it back","support:under":"push it in","support:away":"pull it away","support:open":"pull it open",
+		"lift:up":"hold RAISE","lift:down":"hold LOWER","roll:180":"hold ROLL to 180","roll:0":"hold ROLL to 0",
+		"table:hip":"move it to the "+_detent_label(_lane_x()),"travel:bay":"hold TO BAY","rise":"hold RISE","clamps:release":"tap RELEASE",
 		"lower":"hold LOWER","travel:home":"hold TO TABLE","table:build":"move it to the "+_detent_label(float(spec.station_x)),"clamps:grab":"tap GRAB","next_leg":"tap NEXT LEG","table:park":"push it to the "+_detent_label(_parking_x())}.get(action,"")
 func manual_subject(objective: Dictionary) -> String:
-	return {"support:away":"Foot support","table:hip":"Transfer table lever","table:build":"Transfer table lever","table:park":"Transfer table lever","clamps:release":"Leg clamps switch","clamps:grab":"Leg clamps switch"}.get(str(objective.get("command","")),"Bogie box")
+	var command: String=objective.get("command","")
+	if command.begins_with("support:"):return "Tailstock"
+	if command.begins_with("headstock:"):return "Headstock"
+	if command.begins_with("gallery_"):return "Gallery lever"
+	if command.begins_with("lift:") or command.begins_with("roll:"):return "Turnover box"
+	if command in ["rise","lower"]:return "Tower box"
+	return {"table:hip":"Transfer table lever","table:build":"Transfer table lever","table:park":"Transfer table lever","clamps:release":"Leg clamps switch","clamps:grab":"Leg clamps switch"}.get(command,"Bogie box")
 func manual_hint(objective: Dictionary) -> String:
 	return {"rise":"until it seats in the hip","clamps:release":"after hip retention and both lock pins",
 		"clamps:grab":"to extend the empty holder"}.get(str(objective.get("command","")),"")
@@ -237,26 +371,45 @@ func manual_hint(objective: Dictionary) -> String:
 func manual_state() -> Dictionary:
 	var load: Dictionary=game.model.assemblies.get(active_assembly,{})
 	var mounted: bool=load.get("parent","")==receiver and load.get("parent_slot","")==receiver_slot
-	return {"active_assembly":active_assembly,"engaged":engaged,"support_away":foot_support>=1-EPS,
+	return {"active_assembly":active_assembly,"engaged":engaged,"clamps":"closed" if release<=EPS else ("released" if release>=5-EPS else "moving"),
+		"tailstock":tailstock_state(),"headstock":"gripping" if headstock>=1-EPS else ("parked" if headstock<=EPS else "moving"),
+		"gallery_l":_gallery_name(gallery_l),"gallery_r":_gallery_name(gallery_r),"lifted":roll_height_m>=_lift_max()-EPS,"roll":int(round(roll_deg)) if is_equal_approx(roll_deg,round(roll_deg)) else -1,
 		"at_hip":absf(index_x-_lane_x())<=EPS,"at_bay":absf(travel_z-float(spec.bay_z))<=EPS,
-		"seated":mounted and _at_dock(),"lying":tilt_deg<=EPS,"on_table":on_table(),"at_station":at_station(),"home":at_home(),"parked":parked()}
-func _parking_x() -> float:
-	var lanes = spec.get("lanes",{})
-	return float(lanes.get("parking",spec.get("station_x",index_x))) if lanes is Dictionary else float(spec.get("station_x",index_x))
+		"seated":mounted and _at_dock(),"lying":tilt_deg<=EPS and rise_m<=EPS,"on_table":on_table(),"at_station":at_station(),"home":at_home(),"parked":parked()}
+func _parking_x() -> float:return float(spec.lanes.parking)
 func manual_effect(objective: Dictionary) -> Dictionary:
-	return {"support:away":{"support_away":true},"table:hip":{"at_hip":true},"travel:bay":{"at_bay":true},"rise":{"seated":true},"clamps:release":{"engaged":false},
-		"lower":{"lying":true},"travel:home":{"on_table":true},"table:build":{"at_station":true},"clamps:grab":{"home":true},
-		"next_leg":{"active_assembly":"right_leg","engaged":true},"table:park":{"parked":true}}.get(str(objective.get("command","")),{})
+	var command: String=objective.get("command","")
+	if command.begins_with("gallery_"):return {command.get_slice(":",0):command.get_slice(":",1)}
+	return {"headstock:grip":{"headstock":"gripping"},"headstock:park":{"headstock":"parked"},"support:under":{"tailstock":"engaged"},"support:away":{"tailstock":"hold"},"support:open":{"tailstock":"open"},
+		"lift:up":{"lifted":true},"lift:down":{"lifted":false,"roll":0},"roll:180":{"roll":180},"roll:0":{"roll":0},
+		"table:hip":{"at_hip":true},"travel:bay":{"at_bay":true},"rise":{"seated":true},"clamps:release":{"clamps":"released"},
+		"lower":{"lying":true},"travel:home":{"on_table":true},"table:build":{"at_station":true},"clamps:grab":{"clamps":"closed"},
+		"next_leg":{"active_assembly":"right_leg"},"table:park":{"parked":true}}.get(command,{})
+
+func _gallery_name(value: float) -> String:
+	var stop: int=roundi(value)
+	return GALLERY_STOPS[stop] if absf(value-stop)<=EPS else "moving"
+
+## The tailstock's rest state: open, engaged or hold (moving between).
+func tailstock_state() -> String:
+	var q: Dictionary=spec.tailstock.quill
+	if not tail_latched:return "open" if tail_quill<=EPS and tail_carriage>=1-EPS else "moving"
+	if absf(tail_quill-float(q.engaged))<=EPS and tail_carriage<=EPS:return "engaged"
+	if absf(tail_quill-float(q.hold))<=EPS and tail_carriage<=EPS:return "hold"
+	return "moving"
 
 ## Slot state gates: the manual_state() keys a control may change, as null
 ## (motion ends at a stop chosen by the hold, so the result is not predicted).
-const POSITION_KEYS = ["at_hip","at_bay","seated","lying","on_table","at_station","home","parked"]
+const POSITION_KEYS = ["at_hip","at_bay","seated","lying","on_table","at_station","home","parked","lifted","roll"]
 func action_effect(action: String) -> Dictionary:
+	action=_base(action)
 	var keys: Array = []
 	match action:
-		"support":keys = ["support_away"]
 		"lever":keys = ["at_hip","at_station","parked","home","on_table"]
-		"clamps":keys = ["engaged","home"]
+		"clamps":keys = ["engaged","clamps","home"]
+		"tailstock":keys = ["tailstock"]
+		"headstock":keys = ["headstock"]
+		"gallery_l","gallery_r":keys = [action]
 		"next_leg":keys = manual_state().keys()
 		_:if action in HOLDS:keys = POSITION_KEYS
 	var effect: Dictionary = {}
@@ -264,8 +417,6 @@ func action_effect(action: String) -> Dictionary:
 	return effect
 
 ## Peer queries. Each accepts a capture()-shaped snapshot, defaulting to live state.
-## These read the live fields unless given a snapshot: the crane asks them
-## several times a tick when choosing its next load.
 func on_table(state: Dictionary = {}) -> bool:
 	if state.is_empty():return absf(travel_z-float(spec.home_z))<=EPS and tilt_deg<=EPS and rise_m<=EPS
 	return absf(float(state.travel_z)-float(spec.home_z))<=EPS and float(state.tilt_deg)<=EPS and float(state.rise_m)<=EPS
@@ -273,14 +424,18 @@ func at_station(state: Dictionary = {}) -> bool:
 	return on_table(state) and absf((index_x if state.is_empty() else float(state.index_x))-float(spec.station_x))<=EPS
 func parked(state: Dictionary = {}) -> bool:
 	return on_table(state) and absf((index_x if state.is_empty() else float(state.index_x))-_parking_x())<=EPS
+## Home: stopped at the build station, lying and unrolled, clamps at rest
+## (closed with a leg; closed or released when empty).
 func at_home() -> bool:
-	return not moving and at_station() and release==0 and roll_deg==0 and roll_height_m==0
+	if moving or not at_station() or roll_deg!=0 or roll_height_m!=0:return false
+	return release==0 or (release==5 and not _loaded())
 func can_construct() -> bool:
-	return engaged and at_home()
+	return engaged and not moving and at_station() and roll_deg==0 and roll_height_m==0 and release==0
 func supports_seated(assembly: String) -> bool:
 	return active_assembly==assembly and engaged and release==0 and not moving and _at_dock()
+## Braces work on the lying leg at build height, gripped by the clamps or the heads.
 func supports_construction(assembly: String) -> bool:
-	return active_assembly==assembly and can_construct() and foot_support==0
+	return active_assembly==assembly and engaged and not moving and at_station() and roll_deg==0 and roll_height_m==0 and (release==0 or release==5 and _heads_gripping())
 ## A leg still on the rig and tilted up stands inside the lower front's swing.
 func gantry_occupant(front: String) -> String:
 	return "leg on the leg rig" if front=="lower" and _carrying() and tilt_deg>EPS else ""
@@ -290,8 +445,36 @@ func _at_dock(any_rise: bool = false, state: Dictionary = {}) -> bool:
 	var s: Dictionary=_state() if state.is_empty() else state
 	var docked=absf(float(s.index_x)-float(spec.lanes[s.lane]))<=EPS and absf(float(s.travel_z)-float(spec.bay_z))<=EPS and absf(float(s.tilt_deg)-90)<=EPS
 	return docked and (any_rise or absf(float(s.rise_m)-float(spec.dock_rise))<=EPS)
-func _lift_max() -> float:return float(spec.roll_axis_y)-float(spec.base_y)-float(spec.lying_lift)
+func _lift_max() -> float:return float(spec.roll_axis_y)-float(spec.lying_y)
 func _carrying() -> bool:return engaged and game.model.assemblies[active_assembly].parent.is_empty()
+## A carried leg with any structure on it (the empty holder has none).
+func _loaded() -> bool:
+	return _carrying() and game.model.assemblies[active_assembly].slots.values().any(func(uid):return not str(uid).is_empty())
+func _leg_at_station() -> bool:return _loaded() and at_station()
+func _foot_only() -> bool:
+	var slots: Dictionary=game.model.assemblies[active_assembly].slots
+	return slots.keys().all(func(sid):return sid=="foot" or str(slots[sid]).is_empty())
+func _spar_fitted() -> bool:
+	var slots: Dictionary=game.model.assemblies[active_assembly].slots
+	return not slots.has("spar") or not str(slots.spar).is_empty()
+func _heads_gripping() -> bool:
+	return headstock>=1-EPS and tail_latched and absf(tail_quill-float(spec.tailstock.quill.engaged))<=EPS and tail_carriage<=EPS
+func _heads_parked() -> bool:
+	if headstock>EPS:return false
+	if not tail_latched:return tail_carriage>=1-EPS
+	if tail_carriage>EPS:return false
+	if absf(tail_quill-float(spec.tailstock.quill.hold))<=EPS:return true
+	return not _leg_at_station() and absf(tail_quill-float(spec.tailstock.quill.engaged))<=EPS
+func _carrier() -> Node:return game.equipment.get_equipment("foot_carrier")
+## The foot rig's sole support bolted to the pallet's back at the seat.
+func _carrier_bolted() -> bool:
+	var carrier=_carrier()
+	return carrier!=null and carrier.has_method("bolted_at_seat") and carrier.bolted_at_seat()
+## The pallet sits in the seat pose on the foot rig (the tailstock may come in).
+func _pallet_seated() -> bool:return _carrier_bolted()
+func _carrier_clear() -> bool:
+	var carrier=_carrier()
+	return carrier==null or not carrier.has_method("clear_of_leg") or carrier.clear_of_leg()
 func _mounted() -> bool:
 	var load: Dictionary=game.model.assemblies[active_assembly]
 	return load.parent==receiver and load.parent_slot==receiver_slot
@@ -310,12 +493,11 @@ func retention_state(model: AssemblyModel = null, controls_state: Dictionary = {
 func _needs(action: String) -> Array:
 	return Interlocks.needs(self,action)
 
-## Lamps per box: every condition its controls need right now.
-func _box_needs(id: String) -> Array:
-	return Interlocks.box_needs(self,id)
-
 func action_error(action: String) -> String:
-	if game.paused:return "Resume the workshop before operating the leg rig."
+	if game.paused:return "Resume the workshop first."
+	var tower: String=_tower_error(action)
+	if not tower.is_empty():return tower
+	action=_base(action)
 	if action not in HOLDS and action not in DRAGS and action not in TAPS:return "Unknown leg rig control."
 	if action==jog or drag.get("kind","")==action:return ""
 	var retarget: bool=(action=="clamps" and service_goal>=0) or (action=="lever" and table_goal>=0)
@@ -323,23 +505,22 @@ func action_error(action: String) -> String:
 	var peer: String=game.equipment.busy_reason("rail",equipment_id)
 	if not peer.is_empty():return peer
 	match action:
-		"support":
-			if not _carrying():return "The foot support only works with a leg on the rig."
 		"lift+","lift-","roll+","roll-":
-			if not _carrying():return "The turnover only works with a leg on the rig."
-			if action in ["lift+","lift-","roll+","roll-"]:
-				var reason: String=game.equipment.busy_reason("source_roll",equipment_id)
-				if not reason.is_empty():return reason
+			if not _loaded():return "Turn over a leg only."
+			var reason: String=game.equipment.busy_reason("source_roll",equipment_id)
+			if not reason.is_empty():return reason
 		"rise-":
-			if engaged and _mounted():
-				if retention_state()!="none":return "Remove hip retention before lowering the seated leg."
+			if engaged and _mounted() and retention_state()!="none":return "Remove hip retention first."
 		"rise+":
-			if engaged and _mounted():return "The leg is already seated in the hip."
+			if engaged and _mounted():return "The leg is already seated."
 		"clamps":return _clamp_error()
+		"tailstock":return ""
+		"headstock":return ""
 		"next_leg":
-			if not at_station() or roll_deg!=0 or roll_height_m!=0 or release!=0:return "Bring the empty rig to RIGHT HIP · BUILD with its clamps closed (GRAB) first."
-			var current: Dictionary=game.model.assemblies[active_assembly]
-			if current.parent.is_empty() and current.slots.values().any(func(uid):return not uid.is_empty()):return "The leg rig is occupied. Finish or park this leg first."
+			if not at_station() or roll_deg!=0 or roll_height_m!=0:return "Bring the rig to the build station first."
+			if _loaded():return "Finish or park this leg first."
+			if not _heads_parked():return "Park the headstock and tailstock first."
+			if release!=5:return "RELEASE the empty clamps first."
 			return ""
 	for need in _needs(action):
 		if not need.ok:return need.refusal
@@ -347,18 +528,19 @@ func action_error(action: String) -> String:
 
 func _clamp_error() -> String:
 	if service_goal>=0:return ""
-	if engaged and release==0:
-		if not _mounted():return "RISE to seat the leg in the hip first."
-		if not _at_dock():return "Raise the leg fully into the hip first."
-		return "" if retention_state()=="complete" else "Fit the hip retention and lock pins first."
-	if not engaged and release==0:return "" if on_table() else "Release the empty clamps only on the table."
-	if release>=5:
-		if _mounted() and _at_dock(true):return ""
-		if at_station():return ""
-		return "GRAB only under the docked leg or at RIGHT HIP · BUILD."
+	if _mounted():
+		if not _at_dock():return "Raise the holder fully to the hip first."
+		if engaged and release==0:return "" if retention_state()=="complete" else "Fit the hip retention and lock pins first."
+		return ""
+	if not at_station():return "Release only at the build station or the docked leg."
+	if _loaded():
+		if roll_deg!=0 or roll_height_m!=0:return "Lower the turnover first."
+		if not _heads_gripping():return "Grip with the headstock and tailstock first."
 	return ""
 
 func request(action: String) -> String:
+	if action.begins_with("tailstock:"):return stroke_tailstock(action.get_slice(":",1))
+	if action.begins_with("headstock:"):return stroke_headstock(action.get_slice(":",1))
 	var error=action_error(action)
 	if not error.is_empty():return error
 	if action in HOLDS:return "Hold E on this control to operate it."
@@ -367,11 +549,7 @@ func request(action: String) -> String:
 	match action:
 		"clamps":
 			if service_goal>=0:service_goal=0.0 if service_goal>0 else 5.0
-			elif release>=2.5:
-				# The released head is identical in either branch at the dock; restore
-				# the docked rise so the reverse sequence closes on the mounted leg.
-				if not engaged and _mounted() and _at_dock(true):rise_m=spec.dock_rise
-				service_goal=0.0
+			elif release>=2.5:service_goal=0.0
 			else:service_goal=5.0
 		"next_leg":
 			var current: Dictionary=game.model.assemblies[active_assembly]
@@ -384,53 +562,77 @@ func request(action: String) -> String:
 			if engaged:
 				error=game.model.transfer_supported_assembly(active_assembly,"leg_queue_"+lane,support)
 				if not error.is_empty():return error
-			foot_support=0
 	_sync_moving();_pose();changed.emit()
 	return ""
 
-## Independent joints. The tilt keeps its coupled pivot translation and early lowering.
+## Height of the trunnion in the bay tower's carriage for a tilt and rise.
+func trunnion_y(tilt: float, rise: float) -> float:
+	return float(spec.tilt.low)+(float(spec.tilt.stand)-float(spec.tilt.low))*sin(deg_to_rad(tilt))+rise
+
+## Independent joints. The holder frame keeps the trunnion on the bay tower's
+## carriage (lying on the bogie at tilt 0). The leg frame equals it except at
+## the build station with the clamps released, where the heads hold the bare
+## leg and lift and roll it.
 func snapshot_pose(state: Dictionary) -> Dictionary:
-	var tilt: float=state.tilt_deg;var theta=deg_to_rad(90-tilt);var rise: float=state.rise_m
-	var x: float=state.index_x;var z: float=state.travel_z
-	var lower=spec.delivery_lower*clampf(tilt/(90*spec.lower_during_turn),0,1)
-	var root=Vector3(x,spec.base_y+spec.lying_lift*pow(sin(theta),float(spec.get("lying_power",1)))-lower+rise,z-spec.pivot*sin(theta))
+	var h: Dictionary=spec.holder
+	var tilt: float=state.tilt_deg;var theta=deg_to_rad(90-tilt)
 	var basis=Basis(Vector3.RIGHT,theta)
-	if state.engaged:
-		root.y+=state.roll_height_m
-		basis*=Basis(Vector3.UP,deg_to_rad(state.roll_deg))
-	var release_value: float=state.release
-	var opening=clampf(release_value,0,1);var compact=clampf(release_value-3,0,1)
-	if not state.engaged or release_value>0:
-		if rise>0:
-			root.y-=spec.holder.lower*clampf(release_value-1,0,1)
-		else:
-			var empty_y: float=spec.holder.empty_root_base+spec.holder.empty_root_lift*sin(theta)
-			root.y=lerpf(root.y,empty_y,clampf(release_value,0,1))
-		root+=basis*Vector3(0,0,spec.holder.withdrawal*clampf(release_value-2,0,1))
-		root.x+=(spec.holder.outboard if state.lane=="right" else -spec.holder.outboard)*clampf(release_value-4,0,1)
-	return {"frame":Transform3D(basis,root),"bogie_x":x,"bogie_z":z,"opening":opening,"compact":compact,"bolster":state.foot_support}
+	var trunnion=Vector3(state.index_x,trunnion_y(tilt,state.rise_m),state.travel_z)
+	var holder=Transform3D(basis,trunnion-basis*Vector3(0,float(h.trunnion.y),float(h.trunnion.z)))
+	var frame: Transform3D=holder
+	if state.engaged and (state.roll_height_m>0 or state.roll_deg!=0):
+		frame=Transform3D(basis*Basis(Vector3.UP,deg_to_rad(state.roll_deg)),holder.origin+Vector3(0,state.roll_height_m,0))
+	var axis: float=float(spec.lying_y)+state.roll_height_m
+	var tail_axis: float=lerpf(axis,float(spec.tailstock.parked_axis),state.tail_carriage)
+	var towers: Dictionary={}
+	if absf(float(state.travel_z)-float(spec.bay_z))<=EPS:towers[state.lane]={"y":trunnion.y,"tilt":tilt}
+	var pallet: Variant=null
+	if state.get("latched",false):pallet=layout.cradle.spindle_frame(tail_axis,state.tail_quill,state.roll_deg)
+	else:
+		var carrier=_carrier()
+		if carrier!=null and carrier.has_method("pallet_frame"):pallet=carrier.pallet_frame()
+	return {"frame":frame,"holder":holder,"hand":-1 if state.lane=="left" else 1,"release":state.release,"bogie_x":state.index_x,"bogie_z":state.travel_z,
+		"table_x":state.index_x if absf(float(state.travel_z)-float(spec.home_z))<=EPS else _table_x(state),"galleries":[state.gallery_l,state.gallery_r],
+		"tail":{"axis":tail_axis,"quill":state.tail_quill,"roll":state.roll_deg},"head":{"travel":state.headstock,"axis":axis,"roll":state.roll_deg},
+		"towers":towers,"pallet":pallet}
+
+## The table stays at its notch while the bogie is out along a lane.
+func _table_x(state: Dictionary) -> float:return float(state.index_x)
 
 func physics(delta: float) -> void:
 	if game.paused:return
 	motion_obstruction={}
 	if not jog.is_empty():_jog_tick(delta)
-	elif support_goal>=0:
-		# A live drag keeps holding its goal; a programmatic pull ends on arrival.
-		if _axis_tick("foot_support",support_goal,SUPPORT_SPEED,delta,"support") and drag.is_empty():support_goal=-1.0;_sync_moving();_refresh()
 	elif table_goal>=0:
 		if _axis_tick("index_x",table_goal,TABLE_SPEED,delta,"lever"):table_goal=-1.0;_sync_moving();_refresh()
 	elif service_goal>=0:_service_tick(delta)
+	elif not tail_plan.is_empty():_tail_tick(delta)
+	elif head_goal>=0:
+		if _axis_tick("headstock",head_goal,HEAD_SPEED,delta,""):head_goal=-1.0;_sync_moving();_refresh()
+	elif not gallery_goal.is_empty():
+		if _axis_tick(gallery_goal.side,gallery_goal.goal,GALLERY_SPEED,delta,""):gallery_goal={};_sync_moving();_refresh()
+
+func _tail_tick(delta: float) -> void:
+	var step: Array=tail_plan.front()
+	var speed: float=CARRIAGE_SPEED/(float(spec.tailstock.parked_axis)-float(spec.lying_y)) if step[0]=="tail_carriage" else QUILL_SPEED
+	if _axis_tick(step[0],step[1],speed,delta,""):
+		tail_plan.pop_front()
+		if tail_plan.is_empty():
+			if tail_stroke=="in":tail_latched=true
+			tail_stroke="";_sync_moving();_pose();changed.emit()
+		_refresh()
 
 ## Moves one joint toward a goal with the shared guarded sweep. Prerequisites are
 ## rechecked every tick; obstacles wait and resume. Returns true on arrival.
 func _axis_tick(field: String, goal: float, speed: float, delta: float, action: String) -> bool:
 	var refusal: String=""
-	for need in _needs(action):
-		if not need.ok:refusal=need.refusal;break
+	if not action.is_empty():
+		for need in _needs(action):
+			if not need.ok:refusal=need.refusal;break
 	if not refusal.is_empty():blocked_reason=refusal;_refresh();return false
 	var before=_state();var current: float=before[field]
 	if absf(current-goal)<=EPS:
-		set(field,goal);blocked_reason="";_refresh();return true
+		set(field,goal);blocked_reason="";_pose();return true
 	var next=before.duplicate(true);next[field]=move_toward(current,goal,speed*delta)
 	if absf(next[field]-goal)<=EPS:next[field]=goal
 	var ahead=before.duplicate(true)
@@ -440,55 +642,38 @@ func _axis_tick(field: String, goal: float, speed: float, delta: float, action: 
 	set(field,next[field]);_pose();changed.emit()
 	return next[field]==goal
 
-## The joint and goal a held control drives now. RISE stands the leg up, then
-## lifts it; LOWER reverses. ROLL stops at each 90° detent.
+## The joint and goal a held control drives now. RISE stands the leg up on the
+## tower, then lifts it; LOWER reverses. ROLL runs between its stops at 0 and 180.
 func _jog_plan(action: String) -> Array:
 	var up=action.ends_with("+")
 	match action.left(-1):
 		"travel":return ["travel_z",float(spec.bay_z) if up else float(spec.home_z),TRAVEL_SPEED]
 		"lift":return ["roll_height_m",_lift_max() if up else 0.0,LIFT_SPEED]
-		"roll":
-			var stops: Array=spec.roll_stops.map(func(x):return float(x))+[360.0]
-			stops.sort()
-			var limit: float=stops.back() if up else stops.front()
-			if up:
-				for stop in stops:
-					if stop>roll_deg+EPS:limit=stop;break
-			else:
-				for k in range(stops.size()-1,-1,-1):
-					if stops[k]<roll_deg-EPS:limit=stops[k];break
-			return ["roll_deg",limit,ROLL_SPEED]
+		"roll":return ["roll_deg",180.0 if up else 0.0,ROLL_SPEED]
 		"rise":
 			if up:
 				if tilt_deg<90-EPS:return ["tilt_deg",90.0,TILT_SPEED]
-				if _carrying() and rise_m<float(spec.dock_rise)-EPS:return ["rise_m",float(spec.dock_rise),RISE_SPEED]
+				# The empty strongback also rises to regrip its docked leg.
+				if (_carrying() or _mounted()) and rise_m<float(spec.dock_rise)-EPS:return ["rise_m",float(spec.dock_rise),RISE_SPEED]
 			else:
-				if rise_m>EPS and engaged:return ["rise_m",0.0,RISE_SPEED]
+				if rise_m>EPS:return ["rise_m",0.0,RISE_SPEED]
 				if tilt_deg>EPS:return ["tilt_deg",0.0,TILT_SPEED]
 	return []
 
 func _jog_tick(delta: float) -> void:
 	if jog_done:return
 	blocked_reason=action_error(jog)
-	if blocked_reason.is_empty():
-		for need in _needs(jog):
-			if not need.ok:blocked_reason=need.refusal;break
 	if not blocked_reason.is_empty():_refresh();return
 	if jog=="rise-" and engaged and _mounted():
 		var unseat=_unseat()
 		if not unseat.is_empty():blocked_reason=unseat;_refresh();return
-	# A cyclic roll below neutral starts from the identical 360° orientation.
-	if jog=="roll-" and roll_deg<=EPS:roll_deg=360.0
 	var plan=_jog_plan(jog)
-	if plan.is_empty():jog_done=true;_settle_roll();_refresh();return
+	if plan.is_empty():jog_done=true;_refresh();return
 	if _axis_tick(plan[0],plan[1],plan[2],delta,jog):
 		if plan[0]=="rise_m" and plan[1]==float(spec.dock_rise) and _carrying():
 			_seat();jog_done=true
-		elif plan[0] in ["roll_deg","travel_z","roll_height_m"]:jog_done=true;_settle_roll()
+		elif plan[0] in ["roll_deg","travel_z","roll_height_m"]:jog_done=true
 		_refresh()
-
-func _settle_roll() -> void:
-	if roll_deg>=360-EPS:roll_deg=0.0
 
 ## Arrival at the top of RISE installs the supported leg exactly once.
 func _seat() -> void:
@@ -506,8 +691,8 @@ func _unseat() -> String:
 	game.refresh_assembly_collision(receiver);game.refresh_assembly_collision(active_assembly)
 	return ""
 
-## The clamp linkage: open, drop, pull back, fold and slide clear. Contact rules
-## change at each integer, so each boundary is reached first.
+## The clamp linkage: pins, noses and struts. Contact rules change at each
+## integer, so each boundary is reached first.
 func _service_tick(delta: float) -> void:
 	var before=_state();var next=before.duplicate(true)
 	var phase_goal = minf(service_goal,floorf(release+.00001)+1) if service_goal>release else maxf(service_goal,ceilf(release-.00001)-1)
@@ -520,8 +705,8 @@ func _service_tick(delta: float) -> void:
 	release=next.release;_pose()
 	if is_equal_approx(release,service_goal):
 		release=service_goal;service_goal=-1.0
-		# Withdrawal already lowered the empty head; the empty holder has rise zero.
-		if release==5:engaged=false;rise_m=0.0
+		# Released at the dock, the hip carries the leg; the strongback stays.
+		if release==5 and _mounted():engaged=false
 		elif release==0 and not engaged and _mounted() and _at_dock():engaged=true
 		_sync_moving();_pose()
 	_refresh();changed.emit()
@@ -529,49 +714,90 @@ func _service_tick(delta: float) -> void:
 ## Conservative surface metres per joint unit, including the long leg's rotation.
 func _travel_scale(field: String) -> float:
 	match field:
-		"tilt_deg":return (PI/2*(10.0+spec.lying_lift+spec.pivot)+spec.delivery_lower/spec.lower_during_turn)/90.0
+		"tilt_deg":return deg_to_rad(1.0)*11.0
 		"roll_deg":return deg_to_rad(1.0)*10.0
-		"release":return maxf(2.0,maxf(spec.holder.withdrawal,maxf(spec.holder.lower,spec.holder.outboard)))
-		"foot_support":return maxf(absf(spec.holder.bolster.x[1]-spec.holder.bolster.x[0])/spec.holder.bolster.spread_fraction,spec.holder.bolster.lift/(1-spec.holder.bolster.spread_fraction))
+		"release":return 1.0
+		"headstock":return 4.0
+		"tail_carriage":return float(spec.tailstock.parked_axis)-float(spec.lying_y)
+		"gallery_l","gallery_r":return 1.7
 	return 1.0
+
+## Holder members each joint moves (by id prefix); a sweep checks only those.
+func _moving_prefixes(fields: Array) -> Array:
+	var result: Array=[]
+	var strongback=["CradleBeam_"+("L" if lane=="left" else "R"),"CradleTrunnion_"+("L" if lane=="left" else "R"),"CradleStrut_"+("L" if lane=="left" else "R"),"CradleHead_"+("L" if lane=="left" else "R"),"CradleNose_"+("L" if lane=="left" else "R")]
+	for field in fields:
+		match field:
+			"index_x":result.append_array(["TransferTable","Gallery","CradleBogie","CradleWheel","CradleSeat","CradleWall","CradleBeam","CradleTrunnion","CradleStrut","CradleHead","CradleNose"])
+			"travel_z":result.append_array(["CradleBogie","CradleWheel","CradleSeat","CradleWall","CradleBeam","CradleTrunnion","CradleStrut","CradleHead","CradleNose"])
+			"tilt_deg","rise_m":result.append_array(strongback+["BayTowerCarriage_"+lane,"BayTowerSlew_"+lane])
+			"release":result.append_array(strongback.slice(2))
+			"roll_deg","roll_height_m":result.append_array(["TailstockCarriage","TailstockFace","TailstockQuill","TailstockArm","Pallet","HeadstockColumn","HeadstockArm","HeadstockCup"])
+			"tail_carriage","tail_quill":result.append_array(["TailstockCarriage","TailstockFace","TailstockQuill","TailstockArm"]+(["Pallet"] if tail_latched else []))
+			"headstock":result.append_array(["HeadstockCarriage","HeadstockColumn","HeadstockArm","HeadstockCup"])
+			"gallery_l":result.append("GalleryL")
+			"gallery_r":result.append("GalleryR")
+	return result
 
 func motion_error(from: Dictionary, to: Dictionary, contact: bool = false) -> String:
 	var a=snapshot_pose(from);var b=snapshot_pose(to)
-	var excluded: Array[RID]=layout.cradle.hardware.duplicate()
+	var changed_fields=FIELDS.filter(func(field):return not is_equal_approx(float(from[field]),float(to[field])))
+	var prefixes: Array=_moving_prefixes(changed_fields)
+	var moves=func(id: String) -> bool:return prefixes.any(func(prefix):return id.begins_with(prefix))
+	# The table slides in its floor recess and the gallery towers and stairs
+	# stand on it: they are not swept against the floor they run in.
+	var swept=func(id: String) -> bool:return moves.call(id) and not LegCradle.grounded(id)
 	var body: Node3D=game.runtime.node(active_assembly)
+	var turning: bool=changed_fields.any(func(field):return field in ["roll_deg","roll_height_m"])
+	# Turnover sweeps the bare leg against the parked holder and galleries;
+	# every other motion excludes the holder's own members.
+	var excluded: Array[RID]=[]
+	if turning:
+		for id in layout.cradle.pieces:
+			var piece: Dictionary=layout.cradle.pieces[id]
+			if piece.solid and moves.call(str(id)):excluded.append(piece.body.get_rid())
+	else:excluded=layout.cradle.hardware.duplicate()
 	var shapes: Array[Dictionary]=[]
 	var carried: bool=game.model.assemblies[active_assembly].parent.is_empty() and from.engaged
+	var leg_moves: bool=carried and changed_fields.any(func(field):return field in ["index_x","travel_z","tilt_deg","rise_m","roll_deg","roll_height_m"])
 	if carried:
+		# The carried leg is the holder's load: its own solids never block the holder.
 		load_geometry.read(body)
-		excluded.append_array(load_geometry.rids);shapes = load_geometry.shapes
+		excluded.append_array(load_geometry.rids)
+		if leg_moves:shapes = load_geometry.shapes
 	# Receiver support and a mated load are excluded only during their intentional
 	# contact withdrawal. Empty travel continues to collide with the mounted leg.
 	if contact and from.release<3 and to.release<=3:Sweep.collect_rids(body,excluded)
-	var carrier=game.equipment.get_equipment("foot_carrier")
-	if carrier!=null and on_table(from):excluded.append_array(carrier.hardware)
-	var samples=Sweep.steps(a.frame,b.frame,10,.025)
+	var carrier=_carrier()
+	if carrier!=null:excluded.append_array(carrier.hardware)
+	# The rig's own control boxes, levers and grips ride its table, bogie and
+	# headstock (or stand clear on the towers): never obstacles to the rig.
+	Sweep.collect_rids(self,excluded)
+	var samples=maxi(Sweep.steps(a.frame,b.frame,10,.025),Sweep.steps(a.holder,b.holder,4,.025))
 	samples=maxi(samples,ceili(absf(to.release-from.release)*2/.025))
+	for field in ["tail_carriage","tail_quill","headstock","gallery_l","gallery_r","index_x"]:
+		samples=maxi(samples,ceili(absf(float(to[field])-float(from[field]))*_travel_scale(field)/.025))
 	var state_at=func(t: float) -> Dictionary:
 		var state=from.duplicate(true)
 		for field in FIELDS:state[field]=lerpf(from[field],to[field],t)
 		return snapshot_pose(state)
 	var rig=func(_frame: Transform3D,t: float) -> Array:
-		var at: Dictionary=state_at.call(t)
-		return layout.cradle.query_geometry(at.frame,at.bogie_x,at.bogie_z,at.opening,at.compact,at.bolster)
-	var changed_fields=FIELDS.filter(func(field):return not is_equal_approx(float(from[field]),float(to[field])))
+		return layout.cradle.query_geometry(state_at.call(t),swept)
+	# Index and lying travel translate every moving member rigidly: endpoints
+	# plus a continuous cast suffice. Tilt, rise, turnover, clamps and the
+	# heads use sampled geometry.
 	var neutral: bool=from.roll_deg==0 and to.roll_deg==0 and from.roll_height_m==0 and to.roll_height_m==0
-	# Index and lying travel translate every holder member rigidly; tilt, mast,
-	# clamps and foot support still use sampled geometry.
 	var linear: bool=neutral and not changed_fields.is_empty() and changed_fields.all(func(field):return field=="index_x" or (field=="travel_z" and from.tilt_deg==0 and to.tilt_deg==0))
 	var load_linear: bool=linear or (changed_fields==["rise_m"] and from.engaged and to.engaged and from.release==0 and to.release==0)
-	var groups=[{"shapes":shapes,"margin":.001,"linear":load_linear},{"shapes_at":rig,"linear":linear}]
-	return EquipmentRegistry.Motion.sweep(self,groups,samples,func(t):return state_at.call(t).frame,excluded).get("error","")
+	var groups=[{"shapes_at":rig,"linear":linear}]
+	if not shapes.is_empty():groups.append({"shapes":shapes,"margin":.001,"linear":load_linear})
+	return EquipmentRegistry.Motion.sweep(self,groups,maxi(1,samples),func(t):return state_at.call(t).frame,without_passengers(excluded)).get("error","")
 
 func _pose() -> void:
 	var at=snapshot_pose(_state())
 	var body: Node3D=game.runtime.node(active_assembly)
 	if game.model.assemblies[active_assembly].location=="support:"+support:body.global_transform=at.frame
-	layout.cradle.apply_geometry(layout.cradle.geometry(at.frame,at.bogie_x,at.bogie_z,at.opening,at.compact,at.bolster))
+	layout.cradle.apply_geometry(layout.cradle.geometry(at))
 	for id in game.runtime.descendants(active_assembly):
 		var node: CollisionObject3D=game.runtime.node(id)
 		if node is AnimatableBody3D:PhysicsServer3D.body_set_mode(node.get_rid(),PhysicsServer3D.BODY_MODE_STATIC)
@@ -580,38 +806,73 @@ func _pose() -> void:
 	if braces!=null:braces.sync_pose()
 	_refresh()
 
-## The ghost shows only the current manual objective's target for a carried leg,
-## fixed until that objective is done, whatever control is pressed.
+## The foot rig moved: the pallet it carries follows.
+func sync_pallet() -> void:
+	if tail_latched:return
+	layout.cradle.apply_geometry(layout.cradle.geometry(snapshot_pose(_state())))
+
+## The player standing on a deck, leaf, stair or the table rides the rig.
+func carries(body: CollisionObject3D) -> bool:
+	return is_ancestor_of(body) or (is_instance_valid(layout) and layout.cradle.walk_surface(body))
+
+## The ghost shows only the current manual objective's target, fixed until that
+## objective is done, whatever control is pressed.
 func manual_target(_objective: Dictionary) -> Variant:
 	return preload("res://scripts/manual_cue_marker.gd").bounds_of(ghost)
 
+## The current objective's target: the leg at its target pose, or a holder
+## member (gallery deck, tailstock fork, headstock cup) at its next stop. Green
+## once it is there.
 func objective_target() -> Variant:
 	var guide=game.get("manual_control_guidance")
-	if guide==null or guide.get("machine")!=self or not _carrying():return null
+	if guide==null or guide.get("machine")!=self:return null
+	var command: String=str(guide.objective.get("command",""))
+	var state=_state()
+	var member: String=""
+	match command:
+		"headstock:grip","headstock:park":state.headstock=1.0 if command.ends_with("grip") else 0.0;member="HeadstockCup"
+		"support:under","support:away","support:open":
+			var q: Dictionary=spec.tailstock.quill
+			state.tail_quill={"support:under":float(q.engaged),"support:away":float(q.hold),"support:open":float(q.open)}[command]
+			state.tail_carriage=1.0 if command=="support:open" else 0.0;member="TailstockFace"
+		"gallery_l:stow","gallery_l:low","gallery_l:high","gallery_r:stow","gallery_r:low","gallery_r:high":
+			var side: String=command.get_slice(":",0)
+			state[side]=float(GALLERY_STOPS.find(command.get_slice(":",1)));member=("GalleryL" if side=="gallery_l" else "GalleryR")+"_Deck"
+	if not member.is_empty():
+		var records: Array=layout.cradle.geometry(snapshot_pose(state))
+		for record in records:
+			if record.id==member:return {"member":member,"pose":Transform3D(record.pose.basis*Basis.from_scale(record.size),record.pose.origin)}
+		return null
+	if not _carrying():return null
 	var coords={"index_x":_lane_x(),"travel_z":float(spec.home_z),"tilt_deg":0.0,"rise_m":0.0}
-	match str(guide.objective.get("command","")):
+	match command:
 		"table:hip":pass
 		"travel:bay":coords.travel_z=float(spec.bay_z)
 		"table:build":coords.index_x=float(spec.station_x)
 		"table:park":coords.index_x=_parking_x()
+		"lift:up":coords={"roll_height_m":_lift_max(),"roll_deg":roll_deg}
+		"lift:down":coords={"roll_height_m":0.0,"roll_deg":0.0}
+		"roll:180":coords={"roll_deg":180.0,"roll_height_m":_lift_max()}
+		"roll:0":coords={"roll_deg":0.0,"roll_height_m":_lift_max()}
 		"rise":return game.runtime.mount_pose(receiver,receiver_slot,active_assembly)
 		_:return null
-	var state=_state();state.merge(coords,true);state.roll_deg=0.0;state.roll_height_m=0.0
+	state.merge(coords,true)
+	if not command.begins_with("lift") and not command.begins_with("roll"):state.roll_deg=0.0;state.roll_height_m=0.0
 	return snapshot_pose(state).frame
 
 func _refresh() -> void:
 	if parked() and not moving:game.zones.release("limb_station",equipment_id)
 	else:game.zones.claim("limb_station",equipment_id)
-	if is_instance_valid(lever_pivot):
-		var angle: float=lever_angle if drag.get("kind","")=="lever" else (_notch_for(table_goal).angle if table_goal>=0 else _notch_for(index_x).angle)
-		if drag.get("kind","")!="lever":lever_angle=angle
-		# Held stick runs along the slot; release seats it in the front pocket.
-		lever_pivot.position.z=0.0 if drag.get("kind","")=="lever" else LEVER_DETENT_DEPTH
-		lever_pivot.rotation.z=-deg_to_rad(angle)
-	if is_instance_valid(clamp_switch):clamp_switch.global_position=Vector3(index_x-1.0,0,travel_z)
+	RigPanel.sync(self)
 	if is_instance_valid(ghost):
-		var frame=objective_target()
-		if frame is Transform3D:ghost.show_target(active_assembly,frame)
+		var target=objective_target()
+		if target is Transform3D:
+			ghost.show_target(active_assembly,target)
+			RigTarget.show_ready(ghost.material,game.runtime.node(active_assembly).global_transform.is_equal_approx(target))
+		elif target is Dictionary:
+			var visual: MeshInstance3D=layout.cradle.pieces[target.member].visual
+			ghost.show_node(visual,target.member,target.pose)
+			RigTarget.show_ready(ghost.material,visual.global_transform.origin.distance_to(target.pose.origin)<.01)
 		else:ghost.clear()
 
 func _model_changed() -> void:
@@ -624,21 +885,19 @@ func articulation_changed() -> void:
 
 func status_text() -> String:
 	if not blocked_reason.is_empty():return blocked_reason
-	if service_goal>=0:return "Leg clamps "+("releasing" if service_goal>release else "grabbing")
-	if table_goal>=0:return "Transfer table moving to "+str(_notch_for(table_goal).name)
-	return active_assembly.replace("_"," ").to_upper()+(" · on the rig" if _carrying() else " · seated" if engaged else " · rig empty")
+	return ""
 
 func busy_reason(subject: String) -> String:
-	if subject in ["mobile_platform","foot_transfer",active_assembly,"rail","crane"] and moving:return "Wait for the leg rig to finish and lock."
+	if subject in ["mobile_platform","foot_transfer",active_assembly,"rail","crane"] and moving:return "Wait for the leg rig to stop."
 	return ""
 
 ## The crane delivers or reacquires a leg member only over the engaged rig at
 ## home, in construction roll, building that member's leg.
 func receiving_error(uid: String = "", _destination: String = "") -> String:
-	if not on_table() or moving or not engaged:return "Return the engaged leg rig home before crane delivery or reacquisition."
-	if not can_construct():return "Return the leg rig to the Limb Bay and level its roll first."
+	if not on_table() or moving or not engaged:return "Bring the leg rig home first."
+	if not can_construct():return "Return the leg rig to the build station, unrolled."
 	var leg := _crane_owner(uid)
-	if active_assembly!=leg:return "Use Build on the leg rig to choose the "+leg.replace("_"," ")+" first."
+	if active_assembly!=leg:return "Use NEXT LEG to choose the "+leg.replace("_"," ")+" first."
 	return ""
 
 ## The leg a crane load is built into, from the crane task carrying it.
@@ -654,7 +913,7 @@ func validate_crane(_crane_state: Dictionary, _model: AssemblyModel, state: Dict
 
 func access_error(owner: String) -> String:
 	if owner in [active_assembly,receiver] and moving:return "Wait for the leg rig to lock."
-	if owner==active_assembly and game.model.assemblies[owner].parent.is_empty() and not at_station():return "Return the leg to the build position for construction."
+	if owner==active_assembly and game.model.assemblies[owner].parent.is_empty() and not at_station():return "Return the leg to the build station first."
 	return ""
 
 func undo(owner: String) -> Dictionary:
@@ -666,30 +925,43 @@ func undo(owner: String) -> Dictionary:
 
 ## Internal joint state for poses and sweeps.
 func _state() -> Dictionary:
-	return {"index_x":index_x,"travel_z":travel_z,"tilt_deg":tilt_deg,"rise_m":rise_m,"roll_deg":roll_deg,"roll_height_m":roll_height_m,"foot_support":foot_support,"release":release,"engaged":engaged,"lane":lane}
+	return {"index_x":index_x,"travel_z":travel_z,"tilt_deg":tilt_deg,"rise_m":rise_m,"roll_deg":roll_deg,"roll_height_m":roll_height_m,"release":release,"engaged":engaged,"lane":lane,
+		"headstock":headstock,"tail_carriage":tail_carriage,"tail_quill":tail_quill,"latched":tail_latched,"gallery_l":gallery_l,"gallery_r":gallery_r}
 
+## A snapshot's joint state, as _state() returns it.
 func _state_from(data: Dictionary) -> Dictionary:
-	var state=data.duplicate();state.release=float(data.clamps)*5.0;state.lane=str(data.assembly).trim_suffix("_leg")
+	var q: Dictionary=spec.tailstock.quill
+	var state={"index_x":float(data.index_x),"travel_z":float(data.travel_z),"tilt_deg":float(data.tilt_deg),"rise_m":float(data.rise_m),"roll_deg":float(data.roll_deg),
+		"roll_height_m":float(data.roll_height_m),"release":float(data.clamps)*5.0,"engaged":data.engaged,"lane":str(data.assembly).trim_suffix("_leg"),
+		"headstock":1.0 if data.headstock=="gripping" else 0.0,"tail_carriage":1.0 if data.tailstock=="open" else 0.0,
+		"tail_quill":{"open":float(q.open),"engaged":float(q.engaged),"hold":float(q.hold)}.get(str(data.tailstock),0.0),"latched":data.tailstock!="open",
+		"gallery_l":float(GALLERY_STOPS.find(str(data.gallery_l))),"gallery_r":float(GALLERY_STOPS.find(str(data.gallery_r)))}
 	return state
 
-## At-rest coordinates only: no held control, drag, goal or refusal text.
+## At-rest coordinates only: no held control, drag, goal or refusal text. The
+## pallet's place follows from `tailstock` and the foot rig (not saved).
 func capture() -> Dictionary:
-	return {"version":SAVE_SHAPE,"assembly":active_assembly,"receiver":receiver,"slot":receiver_slot,"index_x":index_x,"travel_z":travel_z,"tilt_deg":tilt_deg,"rise_m":rise_m,"roll_deg":roll_deg,"roll_height_m":roll_height_m,"foot_support":foot_support,"clamps":release/5.0,"engaged":engaged}
+	return {"version":SAVE_SHAPE,"assembly":active_assembly,"receiver":receiver,"slot":receiver_slot,"index_x":index_x,"travel_z":travel_z,"tilt_deg":tilt_deg,"rise_m":rise_m,
+		"roll_deg":roll_deg,"roll_height_m":roll_height_m,"clamps":release/5.0,"engaged":engaged,"headstock":"gripping" if headstock>=.5 else "parked",
+		"tailstock":tailstock_state() if tailstock_state()!="moving" else ("open" if not tail_latched else "engaged"),"gallery_l":GALLERY_STOPS[clampi(roundi(gallery_l),0,2)],"gallery_r":GALLERY_STOPS[clampi(roundi(gallery_r),0,2)]}
 
 func validate(data: Variant, candidate: AssemblyModel = null, world: Dictionary = {}) -> Array[String]:
 	if not Codec.same_keys(data,capture().keys()) or data.version!=SAVE_SHAPE:return ["Invalid leg rig snapshot."]
 	var model: AssemblyModel=game.model if candidate==null else candidate
 	if data.assembly not in LEGS or data.receiver!=receiver or data.slot!=data.assembly:return ["Unknown leg rig destination or load."]
 	if not data.engaged is bool:return ["Invalid leg rig support state."]
-	for field in ["index_x","travel_z","tilt_deg","rise_m","roll_deg","roll_height_m","foot_support","clamps"]:
+	for field in ["index_x","travel_z","tilt_deg","rise_m","roll_deg","roll_height_m","clamps"]:
 		if not Codec.number(data[field],360):return ["Invalid leg rig coordinates."]
+	if data.headstock not in ["parked","gripping"] or data.tailstock not in ["open","engaged","hold"] or data.gallery_l not in GALLERY_STOPS or data.gallery_r not in GALLERY_STOPS:return ["Invalid leg rig mechanism state."]
 	var state=_state_from(data)
 	var lanes: Array=spec.lanes.values()
 	if data.index_x<float(lanes.min())-EPS or data.index_x>float(lanes.max())+EPS or data.travel_z<float(spec.home_z)-EPS or data.travel_z>float(spec.bay_z)+EPS or data.tilt_deg<0 or data.tilt_deg>90 or data.rise_m<0 or data.rise_m>float(spec.dock_rise)+EPS:return ["Leg rig joint exceeds its range."]
-	if data.roll_deg<0 or data.roll_deg>=360 or data.roll_height_m<0 or data.roll_height_m>_lift_max()+EPS or data.foot_support<0 or data.foot_support>1 or data.clamps<0 or data.clamps>1:return ["Holder construction joint out of range."]
+	if data.roll_deg<0 or data.roll_deg>180 or data.roll_height_m<0 or data.roll_height_m>_lift_max()+EPS or data.clamps<0 or data.clamps>1:return ["Holder construction joint out of range."]
 	var table: bool=on_table(data)
-	if (data.roll_deg!=0 or data.roll_height_m!=0) and not at_station(data):return ["Turnover is only supported at the build position."]
+	var at_build: bool=at_station(data)
+	if (data.roll_deg!=0 or data.roll_height_m!=0) and not at_build:return ["Turnover is only supported at the build station."]
 	if data.roll_deg!=0 and absf(data.roll_height_m-_lift_max())>EPS:return ["Raise the turnover before rolling."]
+	if (data.gallery_l=="high" or data.gallery_r=="high") and (data.roll_deg!=180 or absf(data.roll_height_m-_lift_max())>EPS):return ["A gallery is HIGH only at roll 180, raised."]
 	var load: Dictionary=model.assemblies[data.assembly]
 	var occupant: String=model.support_occupant(support)
 	if not occupant.is_empty() and occupant!=data.assembly:return ["The leg rig carries a different selected leg."]
@@ -700,16 +972,24 @@ func validate(data: Variant, candidate: AssemblyModel = null, world: Dictionary 
 		if absf(data.index_x-float(spec.lanes[state.lane]))>EPS:return ["The bogie leaves the table only from its leg's hip notch."]
 		if data.tilt_deg>EPS and absf(data.travel_z-float(spec.bay_z))>EPS:return ["The leg rig tilts only at the bay stop."]
 		if data.rise_m>EPS and absf(data.tilt_deg-90)>EPS:return ["The leg rig rises only upright below the hip."]
+	var loaded: bool=load.parent.is_empty() and data.engaged and load.slots.values().any(func(value):return not str(value).is_empty())
+	var gripping: bool=data.headstock=="gripping" and data.tailstock=="engaged"
+	if data.headstock=="gripping" and not (loaded and at_build):return ["The headstock grips only a leg at the build station."]
 	if load.parent.is_empty():
-		if load.location!="support:"+support or not data.engaged or state.release!=0:return ["Uninstalled leg has no engaged leg rig."]
-		if not table and not model.milestone(data.assembly,"structural_ready"):return ["Incomplete leg cannot leave the table."]
-		if not table and data.foot_support!=1:return ["Pull the foot support away before transport."]
-		if absf(data.index_x-float(spec.station_x))>EPS and data.foot_support!=1:return ["Pull the foot support away before moving the table."]
+		if load.location!="support:"+support or not data.engaged:return ["Uninstalled leg has no engaged leg rig."]
+		if loaded:
+			if state.release>0 and not (at_build and gripping):return ["Leg clamps release on a carried leg only with the heads gripping at the build station."]
+			if data.roll_height_m>0 and not gripping:return ["The turnover holds the leg only on the heads."]
+			if not table and not model.milestone(data.assembly,"structural_ready"):return ["Incomplete leg cannot leave the table."]
+			if not at_build and data.tailstock=="engaged":return ["The tailstock holds the leg only at the build station."]
+		elif state.release<5 and not at_build:return ["An empty holder leaves the build station only fully released."]
 	elif load.parent!=receiver or load.parent_slot!=data.slot:return ["Holder load is mounted elsewhere."]
 	elif data.engaged and not _at_dock(state.release>0,state):return ["Mounted leg contact is only available at its dock."]
 	if not data.engaged and data.rise_m>EPS and (load.parent.is_empty() or not _at_dock(true,state)):return ["An empty holder rises only at the docked leg."]
-	if not data.engaged and not table and state.release!=5 and data.rise_m<=EPS:return ["An empty holder leaves the table only fully released."]
+	if not data.engaged and not table and state.release!=5:return ["An empty holder leaves the table only fully released."]
 	if not load.parent.is_empty() and (not data.engaged or state.release>0) and retention_state(model,world.get("equipment",{}).get("captive_controls",{}),data.assembly)!="complete":return ["Leg clamp release requires full hip retention and lock pins."]
+	# `hold` only after that leg's D01: the pallet waits on the fork once the leg is built.
+	if data.tailstock=="hold" and loaded and at_build and not model.milestone(data.assembly,"structural_ready"):return ["The tailstock holds the pallet off a leg only once it is built."]
 	if world.has("fixtures") and load.parent.is_empty() and not Codec.to_pose(world.fixtures[data.assembly]).is_equal_approx(snapshot_pose(state).frame):return ["Leg pose disagrees with its leg rig."]
 	return []
 
@@ -718,7 +998,10 @@ func apply(data: Dictionary) -> void:
 	load_geometry.invalidate()
 	motion_obstruction = {}
 	active_assembly=data.assembly;receiver=data.receiver;receiver_slot=data.slot;lane=active_assembly.trim_suffix("_leg")
-	for field in ["index_x","travel_z","tilt_deg","rise_m","roll_deg","roll_height_m","foot_support","engaged"]:set(field,data[field])
+	for field in ["index_x","travel_z","tilt_deg","rise_m","roll_deg","roll_height_m","engaged"]:set(field,data[field])
 	release=float(data.clamps)*5.0
-	jog="";jog_done=false;drag={};support_goal=-1.0;table_goal=-1.0;service_goal=-1.0
+	var state=_state_from(data)
+	headstock=state.headstock;tail_carriage=state.tail_carriage;tail_quill=state.tail_quill;tail_latched=state.latched
+	gallery_l=state.gallery_l;gallery_r=state.gallery_r
+	jog="";jog_done=false;drag={};table_goal=-1.0;service_goal=-1.0;head_goal=-1.0;tail_plan=[];tail_stroke="";gallery_goal={}
 	blocked_reason="";_sync_moving();_pose()
