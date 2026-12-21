@@ -27,6 +27,8 @@ Robot metres (+X right, +Y forward, +Z up), H = (±1.10, 0, 9.20). GLB space “
 - Sweeps passed 231 poses per side. Guards ≥15 mm with peak lift 10.2026° at (15°, 3°, 10°), plates ≥25 mm. Service minimum 326.3 mm at 70°/65°. Knuckle clearance to Y +0.80 is 21.13 mm minimum, excluding mounting feet.
 - Outline IoU front/side 0.858/0.671 vs 13L 0.772/0.576. Current scene includes 14La. Fresh visual review pending.
 - **Fit failed** on the same eight paths as the unedited 14La scene. With handed IDs expanded, 63/63 closed, 62 seated, zero interferences, 2 mm to keep_clear, 55/63 pulls clear over 1,100 mm. PV-511 screws PV-H24080 and washers W-24 (6305–06, 6311–12) hit ctx_PV-110_crown at 105 and 120 mm respectively. Coordinator to resolve the inboard extraction path with the crown present. Hardware and axes unchanged. Logs in `work/q13Lb/`.
+- **PV-511 bolts outboard (review r2 fix 1)** · [src/pv511_bolts_outboard.py](src/pv511_bolts_outboard.py) reseats PV-H24080 + W-24 6305–06 / 6311–12 on PV-511's flange outboard face at |X| 1.875, through PV-511's bore into ctx_lug_511. Withdrawal, axis and seat now point sX, so they withdraw outboard once PV-510 is off. This replaces the 13L table's "into sX" from |X| 1.771. Meshes, finish and owners unchanged.
+- Fit PASS against context_hip, context_legs and armour_rear: 63/63 closed, 62 seated, 0 interfering, 63/63 pulls clear over 1,100 mm, keep_clear 2.00 mm. Export PASS, 63 instances, 17 meshes, 55,978 triangles (triangles.csv unchanged). Logs in `work/q13Lr2/`.
 
 ## Hip rear armour 14La
 
