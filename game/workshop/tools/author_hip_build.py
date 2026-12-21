@@ -29,6 +29,8 @@ ASSETS = Path(__file__).resolve().parents[1] / "assets"
 PATH = ASSETS / "hip-workshop.json"
 STEPS = ROOT / "design" / "torso" / "hip-build-steps.csv"
 SCOPE = ("hip_frame", "hip_waist", "hip_armour", "pelvis", "hip_cylinders_a", "hip_cylinders_b")
+# Gantry-side hip armour authored here (the rest of each dock is the robot's).
+GANTRY_STEPS = {"HL-19": "left_leg_dock", "HL-20": "left_leg_dock", "HR-19": "right_leg_dock", "HR-20": "right_leg_dock"}
 # Heavy Module Bay (author_workshop_blockout.HEAVY_BAY); the hip centre is
 # 1.2 m above the floor on the rig.
 BX, BZ, HIP_Y = 3.25, 13.0, 1.2
@@ -120,8 +122,12 @@ KINDS = {
     "PV-404": ("Chest coupling set", "hand"),
     "PV-502": ("Front guard hinge bracket", "hand"),
     "PV-505": ("Central front plate", "two_hand"),
+    "PV-510-L": ("Outer plate, left", "two_hand"),
+    "PV-510-R": ("Outer plate, right", "two_hand"),
     "PV-511": ("Outer plate hinge", "hand"),
     "PV-520": ("Rear centre skirt", "two_hand"),
+    "PV-521-L": ("Rear side skirt, left", "two_hand"),
+    "PV-521-R": ("Rear side skirt, right", "two_hand"),
     "PV-530-L": ("Socket housing cap, left", "two_hand"),
     "PV-530-R": ("Socket housing cap, right", "two_hand"),
     "PV-540": ("Fixed band, front", "two_hand"),
@@ -147,7 +153,7 @@ def key_of(family):
 
 # Moving members are never batched (render: separate); the rest of a frame
 # merges by its group once complete (design "Render frames").
-SEPARATE = {"PV-300", "PV-303", "PV-403", "PV-511", "PV-115", "PV-313", "PV-330", "PV-P40120",
+SEPARATE = {"PV-300", "PV-303", "PV-403", "PV-511", "PV-510-L", "PV-510-R", "PV-115", "PV-313", "PV-330", "PV-P40120",
             "PV-207", "PV-208", "PV-402"}
 
 
@@ -164,7 +170,7 @@ def parse(cell):
 
 def rows():
     with STEPS.open(newline="", encoding="utf-8") as handle:
-        return [row for row in csv.DictReader(handle) if row["stage"] in SCOPE]
+        return [row for row in csv.DictReader(handle) if row["stage"] in SCOPE or row["step_id"] in GANTRY_STEPS]
 
 
 # ---------------------------------------------------------------- geometry
@@ -222,8 +228,12 @@ def socket_root(content):
             shape["center"] = [r(shape["center"][i] + offset[i]) for i in range(3)]
             shapes.append(shape)
     shapes.append(box([0, .54, .60], [.30, .10, .30]))
-    # Integral front-top lugs for the guard brackets (design, PV-502).
-    shapes.append(box([0, .40, -.56], [.50, .08, .10]))
+    # Integral lugs (PV-01 armour, models/hip-pv01): two front-top pillars for
+    # the guard brackets (PV-502 at pelvis X s × 0.55 / 1.50, so local +0.55 /
+    # -0.40 on the left housing) and the outboard hinge lug (PV-511 bolts at
+    # |X| 1.85). Visual only: the docking collision is socket_collision().
+    shapes += [box([.55, .70, -.62], [.12, .50, .26]), box([-.40, .70, -.62], [.12, .50, .26]),
+               box([-.59, .52, 0], [.27, .16, .50])]
     return shapes
 
 
@@ -447,6 +457,7 @@ class Hip:
         self.stage = "hip_cylinders"
         self.cylinders()
         self.delivery()
+        self.gantry_armour()
         return csv_rows
 
     # hip_frame ----------------------------------------------------------
@@ -701,71 +712,98 @@ class Hip:
         return shapes
 
     # hip_armour ---------------------------------------------------------
+    # PV-01 positions from the accepted armour models (models/hip-pv01/output,
+    # node bounds in pelvis-local metres; the moving band in the lean cradle's
+    # frame, pelvis y 1.70). Fastener points are the seat faces under the washers.
     def armour(self):
         P, X = "pelvis", "hip_lean"
         ids = []
         for s, side in ((-1, "l"), (1, "r")):
-            for n, dx in enumerate((-.22, .22), 1):
-                at = [s * 1.1 + dx, .40, -.66]
-                b = self.part(P, f"guard_bracket_{side}{n}", "PV-502", at, [box([0, 0, 0], [.10, .14, .10])], [f"housing_{side}/bolt_2"], group="armour")
-                ids += [b] + self.bolted(P, f"guard_bracket_{side}{n}", "PV-H24080", "W-24", [[at[0], .47, -.66 + dz] for dz in (-.03, .03)], [b], group="armour")
+            for n, x in enumerate((.55, 1.50), 1):
+                at = [s * x, 1.024, -.839]
+                b = self.part(P, f"guard_bracket_{side}{n}", "PV-502", at, [box([0, 0, 0], [.14, .20, .12])], [f"housing_{side}/bolt_2"], group="armour")
+                ids += [b] + self.bolted(P, f"guard_bracket_{side}{n}", "PV-H24080", "W-24", [[s * x + dx, .97, -.815] for dx in (-.042, .042)], [b],
+                                         axis="z", sign=1, group="armour")
         self.page("hip_armour", P, "Guard brackets", "Bolt the four open-hook guard brackets to the housing lugs.", ids, step="HA-01")
         ids = []
         for s, side in ((-1, "l"), (1, "r")):
-            at = [s * 1.62, -.05, .10]
-            h = self.part(P, f"plate_hinge_{side}", "PV-511", at, [box([0, 0, 0], [.08, .12, .30])], [f"housing_{side}/bolt_2"])
-            ids += [h] + self.bolted(P, f"plate_hinge_{side}", "PV-H24080", "W-24", [[at[0] + s * .04, -.05, .10 + dz] for dz in (-.10, .10)], [h],
+            # Fore-aft hinge with its latch below; the lug bolts go in from outboard.
+            at = [s * 1.89, .562, 0]
+            h = self.part(P, f"plate_hinge_{side}", "PV-511", at, [box([0, 0, 0], [.13, 1.09, .78]), box([s * .059, -.57, 0], [.17, .19, .16])],
+                          [f"housing_{side}/bolt_2"])
+            ids += [h] + self.bolted(P, f"plate_hinge_{side}", "PV-H24080", "W-24", [[s * 1.875, .52, dz] for dz in (.165, -.165)], [h],
                                      axis="x", sign=-s, group="armour")
         self.page("hip_armour", P, "Outer plate hinges", "Bolt an outer-plate hinge to each housing.", ids, step="HA-02")
         for s, side, step in ((-1, "l", "HA-03"), (1, "r", "HA-04")):
-            cap = self.part(P, f"socket_cap_{side}", f"PV-530-{side.upper()}", [s * 1.1, .60, 0], [box([0, 0, 0], [.90, .08, .90])],
+            # The cap sits outboard over the housing crown, on its crown posts.
+            # Its blockout top is the screw seats (the model recesses them).
+            cap = self.part(P, f"socket_cap_{side}", f"PV-530-{side.upper()}", [s * 1.52, .925, 0], [box([0, -.023, 0], [.56, .504, .90])],
                             [f"housing_{side}/bolt_2", f"outrigger_{side}1/bolt_4", f"outrigger_{side}2/bolt_4"], group="armour")
-            screws = self.bolted(P, f"socket_cap_{side}", "S-24090", "W-24", [[s * 1.1 + dx, .64, dz] for dx in (-.35, .35) for dz in (-.35, .35)], [cap],
+            screws = self.bolted(P, f"socket_cap_{side}", "S-24090", "W-24", [[s * x, 1.154, dz] for x in (1.369, 1.566) for dz in (.35, -.35)], [cap],
                                  group="armour", captive=True)
             self.armour_page(P, f"{'Left' if s < 0 else 'Right'} socket cap", "Set the cap over the socket crown and fasten its captive screws.", cap, screws, step)
-        plate = self.part(P, "front_plate", "PV-505", R(0, .92, 9.90), [box([0, 0, 0], [.80, .90, .05])], ["keel/bolt_4"], group="armour")
-        screws = self.bolted(P, "front_plate", "S-24090", "W-24", [[dx, dy, -.945] for dx in (-.32, .32) for dy in (.30, 1.10)], [plate],
+        plate = self.part(P, "front_plate", "PV-505", [0, .70, -.895], [box([0, 0, 0], [.64, .90, .07])], ["keel/bolt_4"], group="armour")
+        screws = self.bolted(P, "front_plate", "S-24090", "W-24", [[dx, dy, -.928] for dx in (-.22, .22) for dy in (.40, 1.00)], [plate],
                              axis="z", sign=1, group="armour", captive=True)
         self.armour_page(P, "Front plate", "Hang the front plate on its standoffs and fasten it.", plate, screws, "HA-05")
-        skirt = self.part(P, "rear_skirt", "PV-520", R(0, -.90, 9.30), [box([0, 0, 0], [.90, .80, .05])], ["frame"], group="armour")
-        screws = self.bolted(P, "rear_skirt", "S-24090", "W-24", [[dx, dy, .925] for dx in (-.36, .36) for dy in (-.25, .35)], [skirt],
+        skirt = self.part(P, "rear_skirt", "PV-520", [0, .50, .95], [box([0, 0, 0], [1.19, 1.50, .10])], ["frame"], group="armour")
+        screws = self.bolted(P, "rear_skirt", "S-24090", "W-24", [[dx, dy, .954] for dx in (-.52, .52) for dy in (-.10, 1.10)], [skirt],
                              axis="z", sign=-1, group="armour", captive=True)
         self.armour_page(P, "Rear centre skirt", "Fit the rear centre skirt to the crossbeam and fasten it.", skirt, screws, "HA-06")
-        band = self.band(P, "fixed", ("PV-540", "PV-541", "PV-542-L", "PV-542-R"), 1.40, .66, 1.14,
-                         ["pinion/bolt_4", "yaw_stop_2/bolt_2", "yaw_lock"], "armour", None)
+        band = self.band(P, "fixed", ("PV-540", "PV-541", "PV-542-L", "PV-542-R"), y=1.35, side_y=1.35, height=.30, side_height=.30,
+                         screw_y=1.40, front_x=.67, side_z=.545, requires=["pinion/bolt_4", "yaw_stop_2/bolt_2", "yaw_lock"], group="armour", gate=None)
         self.armour_page(P, "Fixed waist band", "Fit the four fixed band panels and fasten them.", band[0], band[1], "HA-07", panels=band[0])
         gate = {"machine": "hip_rig", "state": {"cassette_upper": True}}
-        band = self.band(X, "band", ("PV-550", "PV-551", "PV-552-L", "PV-552-R"), .155, .64, 1.12,
-                         self._lean_couplings + ["key_4/bolt_2"], "band", gate)
+        band = self.band(X, "band", ("PV-550", "PV-551", "PV-552-L", "PV-552-R"), y=.155, side_y=.10, height=.39, side_height=.50,
+                         screw_y=.26, front_x=.878, side_z=.605, requires=self._lean_couplings + ["key_4/bolt_2"], group="band", gate=gate)
         self.armour_page(X, "Moving waist band", "Fit the four moving band panels to the cradle and fasten them.", band[0], band[1], "HA-08", panels=band[0])
         for aid in ("hip_yaw", "hip_lean"):
             self.defs[aid]["milestones"]["rig_ready"] = list(self.defs[aid]["slots"])
 
-    def band(self, owner, prefix, families, y, half_z, half_x, requires, group, gate):
+    def band(self, owner, prefix, families, y, side_y, height, side_height, screw_y, front_x, side_z, requires, group, gate):
+        """Front, rear and side panels 0.06 thick at Z ±0.77 / X ±1.07 (PV-01),
+        two captive screws each, driven inward."""
         panels, screws = [], []
-        layout = [(families[0], [0, y, -half_z], [2.2, .38, .04], "z", 1),
-                  (families[1], [0, y, half_z], [2.2, .38, .04], "z", -1),
-                  (families[2], [-half_x, y, 0], [.04, .38, 1.28], "x", 1),
-                  (families[3], [half_x, y, 0], [.04, .38, 1.28], "x", -1)]
-        for n, (family, at, size, axis, sign) in enumerate(layout, 1):
+        half_z, half_x, t = .77, 1.07, .06
+        layout = [(families[0], [0, y, -half_z], [2.2, height, t], "z", 1, [[x, screw_y, -half_z + .004 - .008] for x in (front_x, -front_x)]),
+                  (families[1], [0, y, half_z], [2.2, height, t], "z", -1, [[x, screw_y, half_z - .004 + .008] for x in (-front_x, front_x)]),
+                  (families[2], [-half_x, side_y, 0], [t, side_height, 1.474], "x", 1, [[-half_x - .004, screw_y, z] for z in (-side_z, side_z)]),
+                  (families[3], [half_x, side_y, 0], [t, side_height, 1.474], "x", -1, [[half_x + .004, screw_y, z] for z in (side_z, -side_z)])]
+        for n, (family, at, size, axis, sign, points) in enumerate(layout, 1):
             extra = dict(requires_state=gate, state_refusal="Couple the cassette tails first.") if gate else {}
             panel = self.part(owner, f"{prefix}_{n}", family, at, [box([0, 0, 0], size)], requires, group=group, **extra)
             panels.append(panel)
-            off = .025 * sign
-            points = ([[at[0] + d, y, at[2] - off] for d in (-.9, .9)] if axis == "z" else [[at[0] - off, y, at[2] + d] for d in (-.5, .5)])
-            screws += self.bolted(owner, f"{prefix}_{n}", "S-24090", "W-24", points, [panel], axis=axis, sign=sign, group=group, captive=True)
+            screws += self.bolted(owner, f"{prefix}_{n}", "S-24090", "W-24", [[r(v) for v in p] for p in points], [panel], axis=axis, sign=sign, group=group, captive=True)
         return panels, screws
 
     captive_noted = False
 
-    def armour_page(self, owner, title, goal, panel, screws, step, panels=None):
+    def armour_page(self, owner, title, goal, panel, screws, step, panels=None, stage="hip_armour"):
         panels = panels if isinstance(panels, list) else [panel]
         self.fasten_groups[INSTANCE[owner] + ":" + ",".join(panels)] = [sid for sid in screws if "/bolt_" in sid]
-        self.page("hip_armour", owner, title, goal, panels + screws, step=step,
+        self.page(stage, owner, title, goal, panels + screws, step=step,
                   objectives=[dict(op="fit", slots=list(panels)), dict(op="operate", machine="hip_rig", command="fasten:" + INSTANCE[owner] + ":" + ",".join(panels),
                                                                        slots=list(screws))],
                   note=None if self.captive_noted else "Captive screws: fasten each in place.")
         self.captive_noted = True
+
+    # Gantry-side armour (HL-19/20, HR-19/20): after the leg docks.
+    def gantry_armour(self):
+        P = "pelvis"
+        for s, side, stage, prefix, steps in ((-1, "l", "left_leg_dock", "", ("HL-19", "HL-20")), (1, "r", "right_leg_dock", "right/", ("HR-19", "HR-20"))):
+            self.stage = stage
+            Side = "Left" if s < 0 else "Right"
+            pins = [f"{prefix}cylinder_{n}/{end}_pin" for n in (1, 2, 3) for end in ("upper", "lower")]
+            # Over the rear cylinder; a thin plate for collision (the horn window
+            # at |X| > 1.62 stays open). Its screws block a cylinder undo.
+            skirt = self.part(P, f"side_skirt_{side}", f"PV-521-{side.upper()}", [s * 1.113, .50, .85], [box([0, 0, .064], [1.01, 1.50, .08])], pins, group="skirt-" + side.upper())
+            screws = self.bolted(P, f"side_skirt_{side}", "S-24090", "W-24", [[s * x, dy, .954] for x in (.68, 1.35) for dy in (-.10, 1.10)], [skirt],
+                                 axis="z", sign=-1, group="skirt-" + side.upper(), captive=True)
+            self.armour_page(P, f"{Side} rear side skirt", "Lift the side skirt over the rear cylinder and fasten its captive screws.", skirt, screws, steps[0], stage=stage)
+            # Hung on its lift-off hinge; it swings, so it never batches.
+            plate = self.part(P, f"outer_plate_{side}", f"PV-510-{side.upper()}", [s * 2.005, .475, -.033], [box([s * .13, 0, 0], [.10, 1.35, 1.0])],
+                              [f"plate_hinge_{side}", "left_leg" if s < 0 else "right_leg"])
+            self.page(stage, P, f"{Side} outer plate", "Hang the outer plate on its hinge from the waist deck.", [plate], step=steps[1])
 
     # Cylinders ---------------------------------------------------------
     def cylinders(self):
@@ -981,7 +1019,7 @@ def document():
             requires = list(pelvis["slots"][sid]["requires"])
             slot_patch[sid]["set"]["requires"] = requires
     # Milestones: the rig work, and the delivery gate.
-    rig = [sid for sid in hip.pelvis_slots]
+    rig = [sid for sid in hip.pelvis_slots if hip.slot_stage.get(("pelvis", sid)) not in GANTRY_STEPS.values()]
     milestones = deepcopy(pelvis["milestones"])
     milestones.update(frame_ready=["frame"] + [sid for sid in rig if hip.slot_stage.get(("pelvis", sid)) == "hip_frame"],
                       waist_ready=[sid for sid in rig if hip.slot_stage.get(("pelvis", sid)) == "hip_waist"],
@@ -1052,7 +1090,8 @@ def document():
         kit_columns=columns,
         # Long parts lie across their shelf and plates stand on edge, so each
         # sits within the 0.54 m shelf depth.
-        kit_rotations={**{f: [0, 90, 0] for f in ("PV-101", "PV-102-L", "PV-102-R", "PV-104", "PV-542-L", "PV-542-R", "PV-552-L", "PV-552-R")},
+        kit_rotations={**{f: [0, 90, 0] for f in ("PV-101", "PV-102-L", "PV-102-R", "PV-104", "PV-542-L", "PV-542-R", "PV-552-L", "PV-552-R",
+                                                  "PV-511", "PV-510-L", "PV-510-R")},
                        **{f: [90, 0, 0] for f in ("PV-103", "PV-111", "PV-530-L", "PV-530-R")}},
         equipment=equipment_spec(hip),
         # The crane-delivered loose part's source, as the leg's crane parts record it.
@@ -1242,6 +1281,15 @@ def chapter_document(data):
     set_after("left_leg_dock", ["left_leg_build", "hip_cylinders_a"])
     insert_before("right_leg_dock", chapter("hip_cylinders_b", ["left_leg_dock"]))
     set_after("right_leg_dock", ["right_leg_build", "hip_cylinders_b"])
+    # Gantry-side armour pages join each dock after its last robot pelvis page.
+    base = len(json.loads((ASSETS / "robot-definitions.json").read_text())["assemblies"]["pelvis"]["manual"])
+    for cid in ("left_leg_dock", "right_leg_dock"):
+        index = next(i for i, line in enumerate(out) if line.startswith(f'    {{"id": "{cid}"'))
+        head, _, rest = out[index + 1].partition('"steps": ')
+        steps = [step for step in json.loads(rest.rstrip(",")[:-1]) if not (step[0] == "pelvis" and step[1] >= base)]
+        last = max(i for i, step in enumerate(steps) if step[0] == "pelvis")
+        steps[last + 1:last + 1] = data["chapters"].get(cid, [])
+        out[index + 1] = head + '"steps": ' + json.dumps(steps) + "}" + ("," if rest.rstrip().endswith(",") else "")
     return "\n".join(out)
 
 

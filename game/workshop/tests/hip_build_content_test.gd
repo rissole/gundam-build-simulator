@@ -9,6 +9,8 @@ extends "res://tests/kit/harness.gd"
 const Content = preload("res://scripts/workshop_content.gd")
 const HipRig = preload("res://scripts/hip_rig.gd")
 const STAGES = ["hip_frame","hip_waist","hip_armour","hip_cylinders_a","hip_cylinders_b"]
+## Gantry-side hip armour pages (HL-19/20, HR-19/20) the overlay adds to each dock.
+const DOCKS = ["left_leg_dock","right_leg_dock"]
 
 func _initialize() -> void:call_deferred("run")
 
@@ -20,7 +22,7 @@ func run() -> void:
 	var errors = model.configure(data,loaded.scenario)
 	expect(errors.is_empty(),"the robot content with the hip overlay configures: "+str(errors.slice(0,4)))
 	var chapters: Dictionary = hip.chapters
-	expect(chapters.keys().all(func(stage):return stage in STAGES or stage=="pelvis_delivery") and STAGES.all(func(stage):return chapters.has(stage)),"hip chapters exist for every hip stage: "+str(chapters.keys()))
+	expect(chapters.keys().all(func(stage):return stage in STAGES or stage in DOCKS or stage=="pelvis_delivery") and (STAGES+DOCKS).all(func(stage):return chapters.has(stage)),"hip chapters exist for every hip stage: "+str(chapters.keys()))
 	var pages := _pages(model,data,chapters)
 	coverage(model,data,hip,pages)
 	targets(model,data,pages)
@@ -33,7 +35,7 @@ func run() -> void:
 ## Chapter pages in play order: {stage, owner, definition, page}.
 func _pages(model: AssemblyModel, data: Dictionary, chapters: Dictionary) -> Array:
 	var result: Array = []
-	for stage in STAGES+["pelvis_delivery"]:
+	for stage in STAGES+["pelvis_delivery"]+DOCKS:
 		for step in chapters.get(stage,[]):
 			var owner: String=step[0]
 			var definition: String=model.assemblies[owner].definition

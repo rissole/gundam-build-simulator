@@ -3485,9 +3485,9 @@
       0.0
      ],
      "size": [
-      0.1,
       0.14,
-      0.1
+      0.2,
+      0.12
      ]
     }
    ],
@@ -3508,9 +3508,22 @@
       0.0
      ],
      "size": [
-      0.08,
-      0.12,
-      0.3
+      0.13,
+      1.09,
+      0.78
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.059,
+      -0.57,
+      0.0
+     ],
+     "size": [
+      0.17,
+      0.19,
+      0.16
      ]
     }
    ],
@@ -3527,12 +3540,12 @@
      "type": "box",
      "position": [
       0.0,
-      0.0,
+      -0.023,
       0.0
      ],
      "size": [
-      0.9,
-      0.08,
+      0.56,
+      0.504,
       0.9
      ]
     }
@@ -3558,12 +3571,12 @@
      "type": "box",
      "position": [
       0.0,
-      0.0,
+      -0.023,
       0.0
      ],
      "size": [
-      0.9,
-      0.08,
+      0.56,
+      0.504,
       0.9
      ]
     }
@@ -3585,9 +3598,9 @@
       0.0
      ],
      "size": [
-      0.8,
+      0.64,
       0.9,
-      0.05
+      0.07
      ]
     }
    ],
@@ -3608,9 +3621,9 @@
       0.0
      ],
      "size": [
-      0.9,
-      0.8,
-      0.05
+      1.19,
+      1.5,
+      0.1
      ]
     }
    ],
@@ -3632,8 +3645,8 @@
      ],
      "size": [
       2.2,
-      0.38,
-      0.04
+      0.3,
+      0.06
      ]
     }
    ],
@@ -3655,8 +3668,8 @@
      ],
      "size": [
       2.2,
-      0.38,
-      0.04
+      0.3,
+      0.06
      ]
     }
    ],
@@ -3677,9 +3690,9 @@
       0.0
      ],
      "size": [
-      0.04,
-      0.38,
-      1.28
+      0.06,
+      0.3,
+      1.474
      ]
     }
    ],
@@ -3700,9 +3713,9 @@
       0.0
      ],
      "size": [
-      0.04,
-      0.38,
-      1.28
+      0.06,
+      0.3,
+      1.474
      ]
     }
    ],
@@ -3724,8 +3737,8 @@
      ],
      "size": [
       2.2,
-      0.38,
-      0.04
+      0.39,
+      0.06
      ]
     }
    ],
@@ -3747,8 +3760,8 @@
      ],
      "size": [
       2.2,
-      0.38,
-      0.04
+      0.39,
+      0.06
      ]
     }
    ],
@@ -3769,9 +3782,9 @@
       0.0
      ],
      "size": [
-      0.04,
-      0.38,
-      1.28
+      0.06,
+      0.5,
+      1.474
      ]
     }
    ],
@@ -3792,9 +3805,9 @@
       0.0
      ],
      "size": [
-      0.04,
-      0.38,
-      1.28
+      0.06,
+      0.5,
+      1.474
      ]
     }
    ],
@@ -4607,6 +4620,98 @@
     }
    ],
    "catalogue_image": "res://assets/part-images/pv-402.svg"
+  },
+  "pv-521-l": {
+   "family": "PV-521-L",
+   "variant": "hip",
+   "title": "PV-521-L · Rear side skirt, left",
+   "short_title": "Rear side skirt, left",
+   "carry_class": "two_hand",
+   "collision_shapes": [
+    {
+     "type": "box",
+     "position": [
+      0.0,
+      0.0,
+      0.064
+     ],
+     "size": [
+      1.01,
+      1.5,
+      0.08
+     ]
+    }
+   ],
+   "catalogue_image": "res://assets/part-images/pv-521-l.svg"
+  },
+  "pv-510-l": {
+   "family": "PV-510-L",
+   "variant": "hip",
+   "title": "PV-510-L · Outer plate, left",
+   "short_title": "Outer plate, left",
+   "carry_class": "two_hand",
+   "collision_shapes": [
+    {
+     "type": "box",
+     "position": [
+      -0.13,
+      0.0,
+      0.0
+     ],
+     "size": [
+      0.1,
+      1.35,
+      1.0
+     ]
+    }
+   ],
+   "catalogue_image": "res://assets/part-images/pv-510-l.svg"
+  },
+  "pv-521-r": {
+   "family": "PV-521-R",
+   "variant": "hip",
+   "title": "PV-521-R · Rear side skirt, right",
+   "short_title": "Rear side skirt, right",
+   "carry_class": "two_hand",
+   "collision_shapes": [
+    {
+     "type": "box",
+     "position": [
+      0.0,
+      0.0,
+      0.064
+     ],
+     "size": [
+      1.01,
+      1.5,
+      0.08
+     ]
+    }
+   ],
+   "catalogue_image": "res://assets/part-images/pv-521-r.svg"
+  },
+  "pv-510-r": {
+   "family": "PV-510-R",
+   "variant": "hip",
+   "title": "PV-510-R · Outer plate, right",
+   "short_title": "Outer plate, right",
+   "carry_class": "two_hand",
+   "collision_shapes": [
+    {
+     "type": "box",
+     "position": [
+      0.13,
+      0.0,
+      0.0
+     ],
+     "size": [
+      0.1,
+      1.35,
+      1.0
+     ]
+    }
+   ],
+   "catalogue_image": "res://assets/part-images/pv-510-r.svg"
   }
  },
  "assemblies": {
@@ -13087,8 +13192,8 @@
      "merge_group": "armour",
      "target_offset": [
       0.0,
-      0.002,
-      0.0
+      0.0,
+      -0.002
      ]
     },
     "guard_bracket_l1/bolt_1": {
@@ -13101,8 +13206,8 @@
      "merge_group": "armour",
      "target_offset": [
       0.0,
-      0.012,
-      0.0
+      0.0,
+      -0.012
      ]
     },
     "guard_bracket_l1/washer_2": {
@@ -13115,8 +13220,8 @@
      "merge_group": "armour",
      "target_offset": [
       0.0,
-      0.002,
-      0.0
+      0.0,
+      -0.002
      ]
     },
     "guard_bracket_l1/bolt_2": {
@@ -13129,8 +13234,8 @@
      "merge_group": "armour",
      "target_offset": [
       0.0,
-      0.012,
-      0.0
+      0.0,
+      -0.012
      ]
     },
     "guard_bracket_l2": {
@@ -13152,8 +13257,8 @@
      "merge_group": "armour",
      "target_offset": [
       0.0,
-      0.002,
-      0.0
+      0.0,
+      -0.002
      ]
     },
     "guard_bracket_l2/bolt_1": {
@@ -13166,8 +13271,8 @@
      "merge_group": "armour",
      "target_offset": [
       0.0,
-      0.012,
-      0.0
+      0.0,
+      -0.012
      ]
     },
     "guard_bracket_l2/washer_2": {
@@ -13180,8 +13285,8 @@
      "merge_group": "armour",
      "target_offset": [
       0.0,
-      0.002,
-      0.0
+      0.0,
+      -0.002
      ]
     },
     "guard_bracket_l2/bolt_2": {
@@ -13194,8 +13299,8 @@
      "merge_group": "armour",
      "target_offset": [
       0.0,
-      0.012,
-      0.0
+      0.0,
+      -0.012
      ]
     },
     "guard_bracket_r1": {
@@ -13217,8 +13322,8 @@
      "merge_group": "armour",
      "target_offset": [
       0.0,
-      0.002,
-      0.0
+      0.0,
+      -0.002
      ]
     },
     "guard_bracket_r1/bolt_1": {
@@ -13231,8 +13336,8 @@
      "merge_group": "armour",
      "target_offset": [
       0.0,
-      0.012,
-      0.0
+      0.0,
+      -0.012
      ]
     },
     "guard_bracket_r1/washer_2": {
@@ -13245,8 +13350,8 @@
      "merge_group": "armour",
      "target_offset": [
       0.0,
-      0.002,
-      0.0
+      0.0,
+      -0.002
      ]
     },
     "guard_bracket_r1/bolt_2": {
@@ -13259,8 +13364,8 @@
      "merge_group": "armour",
      "target_offset": [
       0.0,
-      0.012,
-      0.0
+      0.0,
+      -0.012
      ]
     },
     "guard_bracket_r2": {
@@ -13282,8 +13387,8 @@
      "merge_group": "armour",
      "target_offset": [
       0.0,
-      0.002,
-      0.0
+      0.0,
+      -0.002
      ]
     },
     "guard_bracket_r2/bolt_1": {
@@ -13296,8 +13401,8 @@
      "merge_group": "armour",
      "target_offset": [
       0.0,
-      0.012,
-      0.0
+      0.0,
+      -0.012
      ]
     },
     "guard_bracket_r2/washer_2": {
@@ -13310,8 +13415,8 @@
      "merge_group": "armour",
      "target_offset": [
       0.0,
-      0.002,
-      0.0
+      0.0,
+      -0.002
      ]
     },
     "guard_bracket_r2/bolt_2": {
@@ -13324,8 +13429,8 @@
      "merge_group": "armour",
      "target_offset": [
       0.0,
-      0.012,
-      0.0
+      0.0,
+      -0.012
      ]
     },
     "plate_hinge_l": {
@@ -14453,6 +14558,358 @@
       "captive_s-24090__024"
      ],
      "captive": true
+    },
+    "side_skirt_l": {
+     "accepts": "pv-521-l",
+     "pose_source": "PV-521-L__001",
+     "requires": [
+      "cylinder_1/upper_pin",
+      "cylinder_1/lower_pin",
+      "cylinder_2/upper_pin",
+      "cylinder_2/lower_pin",
+      "cylinder_3/upper_pin",
+      "cylinder_3/lower_pin"
+     ],
+     "label": "PV-521-L · Rear side skirt, left",
+     "merge_group": "skirt-L"
+    },
+    "side_skirt_l/washer_1": {
+     "accepts": "washer",
+     "pose_source": "W-24__H141",
+     "requires": [
+      "side_skirt_l"
+     ],
+     "label": "W-24",
+     "merge_group": "skirt-L",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.002
+     ],
+     "support_required": true,
+     "source_supports": [
+      "captive_w-24__h141"
+     ],
+     "captive": true
+    },
+    "side_skirt_l/bolt_1": {
+     "accepts": "s-24090",
+     "pose_source": "S-24090__033",
+     "requires": [
+      "side_skirt_l/washer_1"
+     ],
+     "label": "S-24090 · M24 × 90 captive screw",
+     "merge_group": "skirt-L",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.012
+     ],
+     "support_required": true,
+     "source_supports": [
+      "captive_s-24090__033"
+     ],
+     "captive": true
+    },
+    "side_skirt_l/washer_2": {
+     "accepts": "washer",
+     "pose_source": "W-24__H142",
+     "requires": [
+      "side_skirt_l"
+     ],
+     "label": "W-24",
+     "merge_group": "skirt-L",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.002
+     ],
+     "support_required": true,
+     "source_supports": [
+      "captive_w-24__h142"
+     ],
+     "captive": true
+    },
+    "side_skirt_l/bolt_2": {
+     "accepts": "s-24090",
+     "pose_source": "S-24090__034",
+     "requires": [
+      "side_skirt_l/washer_2"
+     ],
+     "label": "S-24090 · M24 × 90 captive screw",
+     "merge_group": "skirt-L",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.012
+     ],
+     "support_required": true,
+     "source_supports": [
+      "captive_s-24090__034"
+     ],
+     "captive": true
+    },
+    "side_skirt_l/washer_3": {
+     "accepts": "washer",
+     "pose_source": "W-24__H143",
+     "requires": [
+      "side_skirt_l"
+     ],
+     "label": "W-24",
+     "merge_group": "skirt-L",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.002
+     ],
+     "support_required": true,
+     "source_supports": [
+      "captive_w-24__h143"
+     ],
+     "captive": true
+    },
+    "side_skirt_l/bolt_3": {
+     "accepts": "s-24090",
+     "pose_source": "S-24090__035",
+     "requires": [
+      "side_skirt_l/washer_3"
+     ],
+     "label": "S-24090 · M24 × 90 captive screw",
+     "merge_group": "skirt-L",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.012
+     ],
+     "support_required": true,
+     "source_supports": [
+      "captive_s-24090__035"
+     ],
+     "captive": true
+    },
+    "side_skirt_l/washer_4": {
+     "accepts": "washer",
+     "pose_source": "W-24__H144",
+     "requires": [
+      "side_skirt_l"
+     ],
+     "label": "W-24",
+     "merge_group": "skirt-L",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.002
+     ],
+     "support_required": true,
+     "source_supports": [
+      "captive_w-24__h144"
+     ],
+     "captive": true
+    },
+    "side_skirt_l/bolt_4": {
+     "accepts": "s-24090",
+     "pose_source": "S-24090__036",
+     "requires": [
+      "side_skirt_l/washer_4"
+     ],
+     "label": "S-24090 · M24 × 90 captive screw",
+     "merge_group": "skirt-L",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.012
+     ],
+     "support_required": true,
+     "source_supports": [
+      "captive_s-24090__036"
+     ],
+     "captive": true
+    },
+    "outer_plate_l": {
+     "accepts": "pv-510-l",
+     "pose_source": "PV-510-L__001",
+     "requires": [
+      "plate_hinge_l",
+      "left_leg"
+     ],
+     "label": "PV-510-L · Outer plate, left",
+     "render": "separate"
+    },
+    "side_skirt_r": {
+     "accepts": "pv-521-r",
+     "pose_source": "PV-521-R__001",
+     "requires": [
+      "right/cylinder_1/upper_pin",
+      "right/cylinder_1/lower_pin",
+      "right/cylinder_2/upper_pin",
+      "right/cylinder_2/lower_pin",
+      "right/cylinder_3/upper_pin",
+      "right/cylinder_3/lower_pin"
+     ],
+     "label": "PV-521-R · Rear side skirt, right",
+     "merge_group": "skirt-R"
+    },
+    "side_skirt_r/washer_1": {
+     "accepts": "washer",
+     "pose_source": "W-24__H145",
+     "requires": [
+      "side_skirt_r"
+     ],
+     "label": "W-24",
+     "merge_group": "skirt-R",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.002
+     ],
+     "support_required": true,
+     "source_supports": [
+      "captive_w-24__h145"
+     ],
+     "captive": true
+    },
+    "side_skirt_r/bolt_1": {
+     "accepts": "s-24090",
+     "pose_source": "S-24090__037",
+     "requires": [
+      "side_skirt_r/washer_1"
+     ],
+     "label": "S-24090 · M24 × 90 captive screw",
+     "merge_group": "skirt-R",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.012
+     ],
+     "support_required": true,
+     "source_supports": [
+      "captive_s-24090__037"
+     ],
+     "captive": true
+    },
+    "side_skirt_r/washer_2": {
+     "accepts": "washer",
+     "pose_source": "W-24__H146",
+     "requires": [
+      "side_skirt_r"
+     ],
+     "label": "W-24",
+     "merge_group": "skirt-R",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.002
+     ],
+     "support_required": true,
+     "source_supports": [
+      "captive_w-24__h146"
+     ],
+     "captive": true
+    },
+    "side_skirt_r/bolt_2": {
+     "accepts": "s-24090",
+     "pose_source": "S-24090__038",
+     "requires": [
+      "side_skirt_r/washer_2"
+     ],
+     "label": "S-24090 · M24 × 90 captive screw",
+     "merge_group": "skirt-R",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.012
+     ],
+     "support_required": true,
+     "source_supports": [
+      "captive_s-24090__038"
+     ],
+     "captive": true
+    },
+    "side_skirt_r/washer_3": {
+     "accepts": "washer",
+     "pose_source": "W-24__H147",
+     "requires": [
+      "side_skirt_r"
+     ],
+     "label": "W-24",
+     "merge_group": "skirt-R",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.002
+     ],
+     "support_required": true,
+     "source_supports": [
+      "captive_w-24__h147"
+     ],
+     "captive": true
+    },
+    "side_skirt_r/bolt_3": {
+     "accepts": "s-24090",
+     "pose_source": "S-24090__039",
+     "requires": [
+      "side_skirt_r/washer_3"
+     ],
+     "label": "S-24090 · M24 × 90 captive screw",
+     "merge_group": "skirt-R",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.012
+     ],
+     "support_required": true,
+     "source_supports": [
+      "captive_s-24090__039"
+     ],
+     "captive": true
+    },
+    "side_skirt_r/washer_4": {
+     "accepts": "washer",
+     "pose_source": "W-24__H148",
+     "requires": [
+      "side_skirt_r"
+     ],
+     "label": "W-24",
+     "merge_group": "skirt-R",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.002
+     ],
+     "support_required": true,
+     "source_supports": [
+      "captive_w-24__h148"
+     ],
+     "captive": true
+    },
+    "side_skirt_r/bolt_4": {
+     "accepts": "s-24090",
+     "pose_source": "S-24090__040",
+     "requires": [
+      "side_skirt_r/washer_4"
+     ],
+     "label": "S-24090 · M24 × 90 captive screw",
+     "merge_group": "skirt-R",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.012
+     ],
+     "support_required": true,
+     "source_supports": [
+      "captive_s-24090__040"
+     ],
+     "captive": true
+    },
+    "outer_plate_r": {
+     "accepts": "pv-510-r",
+     "pose_source": "PV-510-R__001",
+     "requires": [
+      "plate_hinge_r",
+      "right_leg"
+     ],
+     "label": "PV-510-R · Outer plate, right",
+     "render": "separate"
     }
    },
    "manual_replace": {
@@ -16612,6 +17069,220 @@
         "S-24090__023",
         "W-24__H132",
         "S-24090__024"
+       ],
+       "context": [],
+       "offsets": {},
+       "direction": [
+        1,
+        1,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      }
+     ]
+    },
+    {
+     "title": "Left rear side skirt",
+     "goal": "Lift the side skirt over the rear cylinder and fasten its captive screws.",
+     "slots": [
+      "side_skirt_l",
+      "side_skirt_l/washer_1",
+      "side_skirt_l/bolt_1",
+      "side_skirt_l/washer_2",
+      "side_skirt_l/bolt_2",
+      "side_skirt_l/washer_3",
+      "side_skirt_l/bolt_3",
+      "side_skirt_l/washer_4",
+      "side_skirt_l/bolt_4"
+     ],
+     "view": "components",
+     "objectives": [
+      {
+       "op": "fit",
+       "slots": [
+        "side_skirt_l"
+       ]
+      },
+      {
+       "op": "operate",
+       "machine": "hip_rig",
+       "command": "fasten:pelvis:side_skirt_l",
+       "slots": [
+        "side_skirt_l/washer_1",
+        "side_skirt_l/bolt_1",
+        "side_skirt_l/washer_2",
+        "side_skirt_l/bolt_2",
+        "side_skirt_l/washer_3",
+        "side_skirt_l/bolt_3",
+        "side_skirt_l/washer_4",
+        "side_skirt_l/bolt_4"
+       ]
+      }
+     ],
+     "step_id": "HL-19",
+     "diagram_views": [
+      {
+       "title": "Left rear side skirt",
+       "sources": [
+        "PV-521-L__001",
+        "W-24__H141",
+        "S-24090__033",
+        "W-24__H142",
+        "S-24090__034",
+        "W-24__H143",
+        "S-24090__035",
+        "W-24__H144",
+        "S-24090__036"
+       ],
+       "context": [],
+       "offsets": {},
+       "direction": [
+        1,
+        1,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      }
+     ]
+    },
+    {
+     "title": "Left outer plate",
+     "goal": "Hang the outer plate on its hinge from the waist deck.",
+     "slots": [
+      "outer_plate_l"
+     ],
+     "view": "components",
+     "objectives": [
+      {
+       "op": "fit",
+       "slots": [
+        "outer_plate_l"
+       ]
+      }
+     ],
+     "step_id": "HL-20",
+     "diagram_views": [
+      {
+       "title": "Left outer plate",
+       "sources": [
+        "PV-510-L__001"
+       ],
+       "context": [],
+       "offsets": {},
+       "direction": [
+        1,
+        1,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      }
+     ]
+    },
+    {
+     "title": "Right rear side skirt",
+     "goal": "Lift the side skirt over the rear cylinder and fasten its captive screws.",
+     "slots": [
+      "side_skirt_r",
+      "side_skirt_r/washer_1",
+      "side_skirt_r/bolt_1",
+      "side_skirt_r/washer_2",
+      "side_skirt_r/bolt_2",
+      "side_skirt_r/washer_3",
+      "side_skirt_r/bolt_3",
+      "side_skirt_r/washer_4",
+      "side_skirt_r/bolt_4"
+     ],
+     "view": "components",
+     "objectives": [
+      {
+       "op": "fit",
+       "slots": [
+        "side_skirt_r"
+       ]
+      },
+      {
+       "op": "operate",
+       "machine": "hip_rig",
+       "command": "fasten:pelvis:side_skirt_r",
+       "slots": [
+        "side_skirt_r/washer_1",
+        "side_skirt_r/bolt_1",
+        "side_skirt_r/washer_2",
+        "side_skirt_r/bolt_2",
+        "side_skirt_r/washer_3",
+        "side_skirt_r/bolt_3",
+        "side_skirt_r/washer_4",
+        "side_skirt_r/bolt_4"
+       ]
+      }
+     ],
+     "step_id": "HR-19",
+     "diagram_views": [
+      {
+       "title": "Right rear side skirt",
+       "sources": [
+        "PV-521-R__001",
+        "W-24__H145",
+        "S-24090__037",
+        "W-24__H146",
+        "S-24090__038",
+        "W-24__H147",
+        "S-24090__039",
+        "W-24__H148",
+        "S-24090__040"
+       ],
+       "context": [],
+       "offsets": {},
+       "direction": [
+        1,
+        1,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      }
+     ]
+    },
+    {
+     "title": "Right outer plate",
+     "goal": "Hang the outer plate on its hinge from the waist deck.",
+     "slots": [
+      "outer_plate_r"
+     ],
+     "view": "components",
+     "objectives": [
+      {
+       "op": "fit",
+       "slots": [
+        "outer_plate_r"
+       ]
+      }
+     ],
+     "step_id": "HR-20",
+     "diagram_views": [
+      {
+       "title": "Right outer plate",
+       "sources": [
+        "PV-510-R__001"
        ],
        "context": [],
        "offsets": {},
@@ -20160,6 +20831,146 @@
    "part_id": "PV-201",
    "kind": "pv-201",
    "location": "loose"
+  },
+  {
+   "instance_id": "PV-521-L__001",
+   "source_id": "PV-521-L__001",
+   "part_id": "PV-521-L",
+   "kind": "pv-521-l",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-24__H141",
+   "source_id": "W-24__H141",
+   "part_id": "W-24",
+   "kind": "washer",
+   "location": "support:captive_w-24__h141"
+  },
+  {
+   "instance_id": "S-24090__033",
+   "source_id": "S-24090__033",
+   "part_id": "S-24090",
+   "kind": "s-24090",
+   "location": "support:captive_s-24090__033"
+  },
+  {
+   "instance_id": "W-24__H142",
+   "source_id": "W-24__H142",
+   "part_id": "W-24",
+   "kind": "washer",
+   "location": "support:captive_w-24__h142"
+  },
+  {
+   "instance_id": "S-24090__034",
+   "source_id": "S-24090__034",
+   "part_id": "S-24090",
+   "kind": "s-24090",
+   "location": "support:captive_s-24090__034"
+  },
+  {
+   "instance_id": "W-24__H143",
+   "source_id": "W-24__H143",
+   "part_id": "W-24",
+   "kind": "washer",
+   "location": "support:captive_w-24__h143"
+  },
+  {
+   "instance_id": "S-24090__035",
+   "source_id": "S-24090__035",
+   "part_id": "S-24090",
+   "kind": "s-24090",
+   "location": "support:captive_s-24090__035"
+  },
+  {
+   "instance_id": "W-24__H144",
+   "source_id": "W-24__H144",
+   "part_id": "W-24",
+   "kind": "washer",
+   "location": "support:captive_w-24__h144"
+  },
+  {
+   "instance_id": "S-24090__036",
+   "source_id": "S-24090__036",
+   "part_id": "S-24090",
+   "kind": "s-24090",
+   "location": "support:captive_s-24090__036"
+  },
+  {
+   "instance_id": "PV-510-L__001",
+   "source_id": "PV-510-L__001",
+   "part_id": "PV-510-L",
+   "kind": "pv-510-l",
+   "location": "bin"
+  },
+  {
+   "instance_id": "PV-521-R__001",
+   "source_id": "PV-521-R__001",
+   "part_id": "PV-521-R",
+   "kind": "pv-521-r",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-24__H145",
+   "source_id": "W-24__H145",
+   "part_id": "W-24",
+   "kind": "washer",
+   "location": "support:captive_w-24__h145"
+  },
+  {
+   "instance_id": "S-24090__037",
+   "source_id": "S-24090__037",
+   "part_id": "S-24090",
+   "kind": "s-24090",
+   "location": "support:captive_s-24090__037"
+  },
+  {
+   "instance_id": "W-24__H146",
+   "source_id": "W-24__H146",
+   "part_id": "W-24",
+   "kind": "washer",
+   "location": "support:captive_w-24__h146"
+  },
+  {
+   "instance_id": "S-24090__038",
+   "source_id": "S-24090__038",
+   "part_id": "S-24090",
+   "kind": "s-24090",
+   "location": "support:captive_s-24090__038"
+  },
+  {
+   "instance_id": "W-24__H147",
+   "source_id": "W-24__H147",
+   "part_id": "W-24",
+   "kind": "washer",
+   "location": "support:captive_w-24__h147"
+  },
+  {
+   "instance_id": "S-24090__039",
+   "source_id": "S-24090__039",
+   "part_id": "S-24090",
+   "kind": "s-24090",
+   "location": "support:captive_s-24090__039"
+  },
+  {
+   "instance_id": "W-24__H148",
+   "source_id": "W-24__H148",
+   "part_id": "W-24",
+   "kind": "washer",
+   "location": "support:captive_w-24__h148"
+  },
+  {
+   "instance_id": "S-24090__040",
+   "source_id": "S-24090__040",
+   "part_id": "S-24090",
+   "kind": "s-24090",
+   "location": "support:captive_s-24090__040"
+  },
+  {
+   "instance_id": "PV-510-R__001",
+   "source_id": "PV-510-R__001",
+   "part_id": "PV-510-R",
+   "kind": "pv-510-r",
+   "location": "bin"
   }
  ],
  "sources": {
@@ -21770,14 +22581,40 @@
     {
      "shape": "box",
      "center": [
-      0.0,
-      0.4,
-      -0.56
+      0.55,
+      0.7,
+      -0.62
      ],
      "size": [
+      0.12,
       0.5,
-      0.08,
-      0.1
+      0.26
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.4,
+      0.7,
+      -0.62
+     ],
+     "size": [
+      0.12,
+      0.5,
+      0.26
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.59,
+      0.52,
+      0.0
+     ],
+     "size": [
+      0.27,
+      0.16,
+      0.5
      ]
     }
    ]
@@ -31232,9 +32069,9 @@
   "PV-502__001": {
    "family": "PV-502",
    "position": [
-    -1.32,
-    0.4,
-    -0.66
+    -0.55,
+    1.024,
+    -0.839
    ],
    "rotation_degrees": [
     0.0,
@@ -31250,9 +32087,9 @@
       0.0
      ],
      "size": [
-      0.1,
       0.14,
-      0.1
+      0.2,
+      0.12
      ]
     }
    ]
@@ -31260,9 +32097,9 @@
   "W-24__H097": {
    "family": "W-24",
    "position": [
-    -1.32,
-    0.472,
-    -0.69
+    -0.592,
+    0.97,
+    -0.817
    ],
    "rotation_degrees": [
     0.0,
@@ -31280,16 +32117,16 @@
      "outer": 0.022,
      "inner": 0.013,
      "length": 0.004,
-     "axis": "y"
+     "axis": "z"
     }
    ]
   },
   "PV-H24080__097": {
    "family": "PV-H24080",
    "position": [
-    -1.32,
-    0.474,
-    -0.69
+    -0.592,
+    0.97,
+    -0.819
    ],
    "rotation_degrees": [
     0.0,
@@ -31301,34 +32138,34 @@
      "shape": "tube",
      "center": [
       0.0,
-      -0.04,
-      0.0
+      0.0,
+      0.04
      ],
      "outer": 0.012,
      "inner": 0.0,
      "length": 0.08,
-     "axis": "y"
+     "axis": "z"
     },
     {
      "shape": "tube",
      "center": [
       0.0,
-      0.012,
-      0.0
+      0.0,
+      -0.012
      ],
      "outer": 0.018,
      "inner": 0.0,
      "length": 0.024,
-     "axis": "y"
+     "axis": "z"
     }
    ]
   },
   "W-24__H098": {
    "family": "W-24",
    "position": [
-    -1.32,
-    0.472,
-    -0.63
+    -0.508,
+    0.97,
+    -0.817
    ],
    "rotation_degrees": [
     0.0,
@@ -31346,16 +32183,16 @@
      "outer": 0.022,
      "inner": 0.013,
      "length": 0.004,
-     "axis": "y"
+     "axis": "z"
     }
    ]
   },
   "PV-H24080__098": {
    "family": "PV-H24080",
    "position": [
-    -1.32,
-    0.474,
-    -0.63
+    -0.508,
+    0.97,
+    -0.819
    ],
    "rotation_degrees": [
     0.0,
@@ -31367,34 +32204,34 @@
      "shape": "tube",
      "center": [
       0.0,
-      -0.04,
-      0.0
+      0.0,
+      0.04
      ],
      "outer": 0.012,
      "inner": 0.0,
      "length": 0.08,
-     "axis": "y"
+     "axis": "z"
     },
     {
      "shape": "tube",
      "center": [
       0.0,
-      0.012,
-      0.0
+      0.0,
+      -0.012
      ],
      "outer": 0.018,
      "inner": 0.0,
      "length": 0.024,
-     "axis": "y"
+     "axis": "z"
     }
    ]
   },
   "PV-502__002": {
    "family": "PV-502",
    "position": [
-    -0.88,
-    0.4,
-    -0.66
+    -1.5,
+    1.024,
+    -0.839
    ],
    "rotation_degrees": [
     0.0,
@@ -31410,9 +32247,9 @@
       0.0
      ],
      "size": [
-      0.1,
       0.14,
-      0.1
+      0.2,
+      0.12
      ]
     }
    ]
@@ -31420,9 +32257,9 @@
   "W-24__H099": {
    "family": "W-24",
    "position": [
-    -0.88,
-    0.472,
-    -0.69
+    -1.542,
+    0.97,
+    -0.817
    ],
    "rotation_degrees": [
     0.0,
@@ -31440,16 +32277,16 @@
      "outer": 0.022,
      "inner": 0.013,
      "length": 0.004,
-     "axis": "y"
+     "axis": "z"
     }
    ]
   },
   "PV-H24080__099": {
    "family": "PV-H24080",
    "position": [
-    -0.88,
-    0.474,
-    -0.69
+    -1.542,
+    0.97,
+    -0.819
    ],
    "rotation_degrees": [
     0.0,
@@ -31461,34 +32298,34 @@
      "shape": "tube",
      "center": [
       0.0,
-      -0.04,
-      0.0
+      0.0,
+      0.04
      ],
      "outer": 0.012,
      "inner": 0.0,
      "length": 0.08,
-     "axis": "y"
+     "axis": "z"
     },
     {
      "shape": "tube",
      "center": [
       0.0,
-      0.012,
-      0.0
+      0.0,
+      -0.012
      ],
      "outer": 0.018,
      "inner": 0.0,
      "length": 0.024,
-     "axis": "y"
+     "axis": "z"
     }
    ]
   },
   "W-24__H100": {
    "family": "W-24",
    "position": [
-    -0.88,
-    0.472,
-    -0.63
+    -1.458,
+    0.97,
+    -0.817
    ],
    "rotation_degrees": [
     0.0,
@@ -31506,16 +32343,16 @@
      "outer": 0.022,
      "inner": 0.013,
      "length": 0.004,
-     "axis": "y"
+     "axis": "z"
     }
    ]
   },
   "PV-H24080__100": {
    "family": "PV-H24080",
    "position": [
-    -0.88,
-    0.474,
-    -0.63
+    -1.458,
+    0.97,
+    -0.819
    ],
    "rotation_degrees": [
     0.0,
@@ -31527,34 +32364,34 @@
      "shape": "tube",
      "center": [
       0.0,
-      -0.04,
-      0.0
+      0.0,
+      0.04
      ],
      "outer": 0.012,
      "inner": 0.0,
      "length": 0.08,
-     "axis": "y"
+     "axis": "z"
     },
     {
      "shape": "tube",
      "center": [
       0.0,
-      0.012,
-      0.0
+      0.0,
+      -0.012
      ],
      "outer": 0.018,
      "inner": 0.0,
      "length": 0.024,
-     "axis": "y"
+     "axis": "z"
     }
    ]
   },
   "PV-502__003": {
    "family": "PV-502",
    "position": [
-    0.88,
-    0.4,
-    -0.66
+    0.55,
+    1.024,
+    -0.839
    ],
    "rotation_degrees": [
     0.0,
@@ -31570,9 +32407,9 @@
       0.0
      ],
      "size": [
-      0.1,
       0.14,
-      0.1
+      0.2,
+      0.12
      ]
     }
    ]
@@ -31580,9 +32417,9 @@
   "W-24__H101": {
    "family": "W-24",
    "position": [
-    0.88,
-    0.472,
-    -0.69
+    0.508,
+    0.97,
+    -0.817
    ],
    "rotation_degrees": [
     0.0,
@@ -31600,16 +32437,16 @@
      "outer": 0.022,
      "inner": 0.013,
      "length": 0.004,
-     "axis": "y"
+     "axis": "z"
     }
    ]
   },
   "PV-H24080__101": {
    "family": "PV-H24080",
    "position": [
-    0.88,
-    0.474,
-    -0.69
+    0.508,
+    0.97,
+    -0.819
    ],
    "rotation_degrees": [
     0.0,
@@ -31621,34 +32458,34 @@
      "shape": "tube",
      "center": [
       0.0,
-      -0.04,
-      0.0
+      0.0,
+      0.04
      ],
      "outer": 0.012,
      "inner": 0.0,
      "length": 0.08,
-     "axis": "y"
+     "axis": "z"
     },
     {
      "shape": "tube",
      "center": [
       0.0,
-      0.012,
-      0.0
+      0.0,
+      -0.012
      ],
      "outer": 0.018,
      "inner": 0.0,
      "length": 0.024,
-     "axis": "y"
+     "axis": "z"
     }
    ]
   },
   "W-24__H102": {
    "family": "W-24",
    "position": [
-    0.88,
-    0.472,
-    -0.63
+    0.592,
+    0.97,
+    -0.817
    ],
    "rotation_degrees": [
     0.0,
@@ -31666,16 +32503,16 @@
      "outer": 0.022,
      "inner": 0.013,
      "length": 0.004,
-     "axis": "y"
+     "axis": "z"
     }
    ]
   },
   "PV-H24080__102": {
    "family": "PV-H24080",
    "position": [
-    0.88,
-    0.474,
-    -0.63
+    0.592,
+    0.97,
+    -0.819
    ],
    "rotation_degrees": [
     0.0,
@@ -31687,34 +32524,34 @@
      "shape": "tube",
      "center": [
       0.0,
-      -0.04,
-      0.0
+      0.0,
+      0.04
      ],
      "outer": 0.012,
      "inner": 0.0,
      "length": 0.08,
-     "axis": "y"
+     "axis": "z"
     },
     {
      "shape": "tube",
      "center": [
       0.0,
-      0.012,
-      0.0
+      0.0,
+      -0.012
      ],
      "outer": 0.018,
      "inner": 0.0,
      "length": 0.024,
-     "axis": "y"
+     "axis": "z"
     }
    ]
   },
   "PV-502__004": {
    "family": "PV-502",
    "position": [
-    1.32,
-    0.4,
-    -0.66
+    1.5,
+    1.024,
+    -0.839
    ],
    "rotation_degrees": [
     0.0,
@@ -31730,9 +32567,9 @@
       0.0
      ],
      "size": [
-      0.1,
       0.14,
-      0.1
+      0.2,
+      0.12
      ]
     }
    ]
@@ -31740,9 +32577,9 @@
   "W-24__H103": {
    "family": "W-24",
    "position": [
-    1.32,
-    0.472,
-    -0.69
+    1.458,
+    0.97,
+    -0.817
    ],
    "rotation_degrees": [
     0.0,
@@ -31760,16 +32597,16 @@
      "outer": 0.022,
      "inner": 0.013,
      "length": 0.004,
-     "axis": "y"
+     "axis": "z"
     }
    ]
   },
   "PV-H24080__103": {
    "family": "PV-H24080",
    "position": [
-    1.32,
-    0.474,
-    -0.69
+    1.458,
+    0.97,
+    -0.819
    ],
    "rotation_degrees": [
     0.0,
@@ -31781,34 +32618,34 @@
      "shape": "tube",
      "center": [
       0.0,
-      -0.04,
-      0.0
+      0.0,
+      0.04
      ],
      "outer": 0.012,
      "inner": 0.0,
      "length": 0.08,
-     "axis": "y"
+     "axis": "z"
     },
     {
      "shape": "tube",
      "center": [
       0.0,
-      0.012,
-      0.0
+      0.0,
+      -0.012
      ],
      "outer": 0.018,
      "inner": 0.0,
      "length": 0.024,
-     "axis": "y"
+     "axis": "z"
     }
    ]
   },
   "W-24__H104": {
    "family": "W-24",
    "position": [
-    1.32,
-    0.472,
-    -0.63
+    1.542,
+    0.97,
+    -0.817
    ],
    "rotation_degrees": [
     0.0,
@@ -31826,16 +32663,16 @@
      "outer": 0.022,
      "inner": 0.013,
      "length": 0.004,
-     "axis": "y"
+     "axis": "z"
     }
    ]
   },
   "PV-H24080__104": {
    "family": "PV-H24080",
    "position": [
-    1.32,
-    0.474,
-    -0.63
+    1.542,
+    0.97,
+    -0.819
    ],
    "rotation_degrees": [
     0.0,
@@ -31847,34 +32684,34 @@
      "shape": "tube",
      "center": [
       0.0,
-      -0.04,
-      0.0
+      0.0,
+      0.04
      ],
      "outer": 0.012,
      "inner": 0.0,
      "length": 0.08,
-     "axis": "y"
+     "axis": "z"
     },
     {
      "shape": "tube",
      "center": [
       0.0,
-      0.012,
-      0.0
+      0.0,
+      -0.012
      ],
      "outer": 0.018,
      "inner": 0.0,
      "length": 0.024,
-     "axis": "y"
+     "axis": "z"
     }
    ]
   },
   "PV-511__001": {
    "family": "PV-511",
    "position": [
-    -1.62,
-    -0.05,
-    0.1
+    -1.89,
+    0.562,
+    0.0
    ],
    "rotation_degrees": [
     0.0,
@@ -31890,9 +32727,22 @@
       0.0
      ],
      "size": [
-      0.08,
-      0.12,
-      0.3
+      0.13,
+      1.09,
+      0.78
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.059,
+      -0.57,
+      0.0
+     ],
+     "size": [
+      0.17,
+      0.19,
+      0.16
      ]
     }
    ]
@@ -31900,9 +32750,9 @@
   "W-24__H105": {
    "family": "W-24",
    "position": [
-    -1.662,
-    -0.05,
-    0.0
+    -1.877,
+    0.52,
+    0.165
    ],
    "rotation_degrees": [
     0.0,
@@ -31927,9 +32777,9 @@
   "PV-H24080__105": {
    "family": "PV-H24080",
    "position": [
-    -1.664,
-    -0.05,
-    0.0
+    -1.879,
+    0.52,
+    0.165
    ],
    "rotation_degrees": [
     0.0,
@@ -31966,9 +32816,9 @@
   "W-24__H106": {
    "family": "W-24",
    "position": [
-    -1.662,
-    -0.05,
-    0.2
+    -1.877,
+    0.52,
+    -0.165
    ],
    "rotation_degrees": [
     0.0,
@@ -31993,9 +32843,9 @@
   "PV-H24080__106": {
    "family": "PV-H24080",
    "position": [
-    -1.664,
-    -0.05,
-    0.2
+    -1.879,
+    0.52,
+    -0.165
    ],
    "rotation_degrees": [
     0.0,
@@ -32032,9 +32882,9 @@
   "PV-511__002": {
    "family": "PV-511",
    "position": [
-    1.62,
-    -0.05,
-    0.1
+    1.89,
+    0.562,
+    0.0
    ],
    "rotation_degrees": [
     0.0,
@@ -32050,9 +32900,22 @@
       0.0
      ],
      "size": [
-      0.08,
-      0.12,
-      0.3
+      0.13,
+      1.09,
+      0.78
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.059,
+      -0.57,
+      0.0
+     ],
+     "size": [
+      0.17,
+      0.19,
+      0.16
      ]
     }
    ]
@@ -32060,9 +32923,9 @@
   "W-24__H107": {
    "family": "W-24",
    "position": [
-    1.662,
-    -0.05,
-    0.0
+    1.877,
+    0.52,
+    0.165
    ],
    "rotation_degrees": [
     0.0,
@@ -32087,9 +32950,9 @@
   "PV-H24080__107": {
    "family": "PV-H24080",
    "position": [
-    1.664,
-    -0.05,
-    0.0
+    1.879,
+    0.52,
+    0.165
    ],
    "rotation_degrees": [
     0.0,
@@ -32126,9 +32989,9 @@
   "W-24__H108": {
    "family": "W-24",
    "position": [
-    1.662,
-    -0.05,
-    0.2
+    1.877,
+    0.52,
+    -0.165
    ],
    "rotation_degrees": [
     0.0,
@@ -32153,9 +33016,9 @@
   "PV-H24080__108": {
    "family": "PV-H24080",
    "position": [
-    1.664,
-    -0.05,
-    0.2
+    1.879,
+    0.52,
+    -0.165
    ],
    "rotation_degrees": [
     0.0,
@@ -32192,8 +33055,8 @@
   "PV-530-L__001": {
    "family": "PV-530-L",
    "position": [
-    -1.1,
-    0.6,
+    -1.52,
+    0.925,
     0.0
    ],
    "rotation_degrees": [
@@ -32206,12 +33069,12 @@
      "shape": "box",
      "center": [
       0.0,
-      0.0,
+      -0.023,
       0.0
      ],
      "size": [
-      0.9,
-      0.08,
+      0.56,
+      0.504,
       0.9
      ]
     }
@@ -32220,9 +33083,9 @@
   "W-24__H109": {
    "family": "W-24",
    "position": [
-    -1.45,
-    0.642,
-    -0.35
+    -1.369,
+    1.156,
+    0.35
    ],
    "rotation_degrees": [
     0.0,
@@ -32247,9 +33110,9 @@
   "S-24090__001": {
    "family": "S-24090",
    "position": [
-    -1.45,
-    0.644,
-    -0.35
+    -1.369,
+    1.158,
+    0.35
    ],
    "rotation_degrees": [
     0.0,
@@ -32286,9 +33149,9 @@
   "W-24__H110": {
    "family": "W-24",
    "position": [
-    -1.45,
-    0.642,
-    0.35
+    -1.369,
+    1.156,
+    -0.35
    ],
    "rotation_degrees": [
     0.0,
@@ -32313,9 +33176,9 @@
   "S-24090__002": {
    "family": "S-24090",
    "position": [
-    -1.45,
-    0.644,
-    0.35
+    -1.369,
+    1.158,
+    -0.35
    ],
    "rotation_degrees": [
     0.0,
@@ -32352,9 +33215,9 @@
   "W-24__H111": {
    "family": "W-24",
    "position": [
-    -0.75,
-    0.642,
-    -0.35
+    -1.566,
+    1.156,
+    0.35
    ],
    "rotation_degrees": [
     0.0,
@@ -32379,9 +33242,9 @@
   "S-24090__003": {
    "family": "S-24090",
    "position": [
-    -0.75,
-    0.644,
-    -0.35
+    -1.566,
+    1.158,
+    0.35
    ],
    "rotation_degrees": [
     0.0,
@@ -32418,9 +33281,9 @@
   "W-24__H112": {
    "family": "W-24",
    "position": [
-    -0.75,
-    0.642,
-    0.35
+    -1.566,
+    1.156,
+    -0.35
    ],
    "rotation_degrees": [
     0.0,
@@ -32445,9 +33308,9 @@
   "S-24090__004": {
    "family": "S-24090",
    "position": [
-    -0.75,
-    0.644,
-    0.35
+    -1.566,
+    1.158,
+    -0.35
    ],
    "rotation_degrees": [
     0.0,
@@ -32484,8 +33347,8 @@
   "PV-530-R__001": {
    "family": "PV-530-R",
    "position": [
-    1.1,
-    0.6,
+    1.52,
+    0.925,
     0.0
    ],
    "rotation_degrees": [
@@ -32498,12 +33361,12 @@
      "shape": "box",
      "center": [
       0.0,
-      0.0,
+      -0.023,
       0.0
      ],
      "size": [
-      0.9,
-      0.08,
+      0.56,
+      0.504,
       0.9
      ]
     }
@@ -32512,9 +33375,9 @@
   "W-24__H113": {
    "family": "W-24",
    "position": [
-    0.75,
-    0.642,
-    -0.35
+    1.369,
+    1.156,
+    0.35
    ],
    "rotation_degrees": [
     0.0,
@@ -32539,9 +33402,9 @@
   "S-24090__005": {
    "family": "S-24090",
    "position": [
-    0.75,
-    0.644,
-    -0.35
+    1.369,
+    1.158,
+    0.35
    ],
    "rotation_degrees": [
     0.0,
@@ -32578,9 +33441,9 @@
   "W-24__H114": {
    "family": "W-24",
    "position": [
-    0.75,
-    0.642,
-    0.35
+    1.369,
+    1.156,
+    -0.35
    ],
    "rotation_degrees": [
     0.0,
@@ -32605,9 +33468,9 @@
   "S-24090__006": {
    "family": "S-24090",
    "position": [
-    0.75,
-    0.644,
-    0.35
+    1.369,
+    1.158,
+    -0.35
    ],
    "rotation_degrees": [
     0.0,
@@ -32644,9 +33507,9 @@
   "W-24__H115": {
    "family": "W-24",
    "position": [
-    1.45,
-    0.642,
-    -0.35
+    1.566,
+    1.156,
+    0.35
    ],
    "rotation_degrees": [
     0.0,
@@ -32671,9 +33534,9 @@
   "S-24090__007": {
    "family": "S-24090",
    "position": [
-    1.45,
-    0.644,
-    -0.35
+    1.566,
+    1.158,
+    0.35
    ],
    "rotation_degrees": [
     0.0,
@@ -32710,9 +33573,9 @@
   "W-24__H116": {
    "family": "W-24",
    "position": [
-    1.45,
-    0.642,
-    0.35
+    1.566,
+    1.156,
+    -0.35
    ],
    "rotation_degrees": [
     0.0,
@@ -32737,9 +33600,9 @@
   "S-24090__008": {
    "family": "S-24090",
    "position": [
-    1.45,
-    0.644,
-    0.35
+    1.566,
+    1.158,
+    -0.35
    ],
    "rotation_degrees": [
     0.0,
@@ -32778,7 +33641,7 @@
    "position": [
     0.0,
     0.7,
-    -0.92
+    -0.895
    ],
    "rotation_degrees": [
     0.0,
@@ -32794,9 +33657,9 @@
       0.0
      ],
      "size": [
-      0.8,
+      0.64,
       0.9,
-      0.05
+      0.07
      ]
     }
    ]
@@ -32804,9 +33667,9 @@
   "W-24__H117": {
    "family": "W-24",
    "position": [
-    -0.32,
-    0.3,
-    -0.947
+    -0.22,
+    0.4,
+    -0.93
    ],
    "rotation_degrees": [
     0.0,
@@ -32831,9 +33694,9 @@
   "S-24090__009": {
    "family": "S-24090",
    "position": [
-    -0.32,
-    0.3,
-    -0.949
+    -0.22,
+    0.4,
+    -0.932
    ],
    "rotation_degrees": [
     0.0,
@@ -32870,9 +33733,9 @@
   "W-24__H118": {
    "family": "W-24",
    "position": [
-    -0.32,
-    1.1,
-    -0.947
+    -0.22,
+    1.0,
+    -0.93
    ],
    "rotation_degrees": [
     0.0,
@@ -32897,9 +33760,9 @@
   "S-24090__010": {
    "family": "S-24090",
    "position": [
-    -0.32,
-    1.1,
-    -0.949
+    -0.22,
+    1.0,
+    -0.932
    ],
    "rotation_degrees": [
     0.0,
@@ -32936,9 +33799,9 @@
   "W-24__H119": {
    "family": "W-24",
    "position": [
-    0.32,
-    0.3,
-    -0.947
+    0.22,
+    0.4,
+    -0.93
    ],
    "rotation_degrees": [
     0.0,
@@ -32963,9 +33826,9 @@
   "S-24090__011": {
    "family": "S-24090",
    "position": [
-    0.32,
-    0.3,
-    -0.949
+    0.22,
+    0.4,
+    -0.932
    ],
    "rotation_degrees": [
     0.0,
@@ -33002,9 +33865,9 @@
   "W-24__H120": {
    "family": "W-24",
    "position": [
-    0.32,
-    1.1,
-    -0.947
+    0.22,
+    1.0,
+    -0.93
    ],
    "rotation_degrees": [
     0.0,
@@ -33029,9 +33892,9 @@
   "S-24090__012": {
    "family": "S-24090",
    "position": [
-    0.32,
-    1.1,
-    -0.949
+    0.22,
+    1.0,
+    -0.932
    ],
    "rotation_degrees": [
     0.0,
@@ -33069,8 +33932,8 @@
    "family": "PV-520",
    "position": [
     0.0,
-    0.1,
-    0.9
+    0.5,
+    0.95
    ],
    "rotation_degrees": [
     0.0,
@@ -33086,9 +33949,9 @@
       0.0
      ],
      "size": [
-      0.9,
-      0.8,
-      0.05
+      1.19,
+      1.5,
+      0.1
      ]
     }
    ]
@@ -33096,9 +33959,9 @@
   "W-24__H121": {
    "family": "W-24",
    "position": [
-    -0.36,
-    -0.25,
-    0.927
+    -0.52,
+    -0.1,
+    0.956
    ],
    "rotation_degrees": [
     0.0,
@@ -33123,9 +33986,9 @@
   "S-24090__013": {
    "family": "S-24090",
    "position": [
-    -0.36,
-    -0.25,
-    0.929
+    -0.52,
+    -0.1,
+    0.958
    ],
    "rotation_degrees": [
     0.0,
@@ -33162,9 +34025,9 @@
   "W-24__H122": {
    "family": "W-24",
    "position": [
-    -0.36,
-    0.35,
-    0.927
+    -0.52,
+    1.1,
+    0.956
    ],
    "rotation_degrees": [
     0.0,
@@ -33189,9 +34052,9 @@
   "S-24090__014": {
    "family": "S-24090",
    "position": [
-    -0.36,
-    0.35,
-    0.929
+    -0.52,
+    1.1,
+    0.958
    ],
    "rotation_degrees": [
     0.0,
@@ -33228,9 +34091,9 @@
   "W-24__H123": {
    "family": "W-24",
    "position": [
-    0.36,
-    -0.25,
-    0.927
+    0.52,
+    -0.1,
+    0.956
    ],
    "rotation_degrees": [
     0.0,
@@ -33255,9 +34118,9 @@
   "S-24090__015": {
    "family": "S-24090",
    "position": [
-    0.36,
-    -0.25,
-    0.929
+    0.52,
+    -0.1,
+    0.958
    ],
    "rotation_degrees": [
     0.0,
@@ -33294,9 +34157,9 @@
   "W-24__H124": {
    "family": "W-24",
    "position": [
-    0.36,
-    0.35,
-    0.927
+    0.52,
+    1.1,
+    0.956
    ],
    "rotation_degrees": [
     0.0,
@@ -33321,9 +34184,9 @@
   "S-24090__016": {
    "family": "S-24090",
    "position": [
-    0.36,
-    0.35,
-    0.929
+    0.52,
+    1.1,
+    0.958
    ],
    "rotation_degrees": [
     0.0,
@@ -33361,8 +34224,8 @@
    "family": "PV-540",
    "position": [
     0.0,
-    1.4,
-    -0.66
+    1.35,
+    -0.77
    ],
    "rotation_degrees": [
     0.0,
@@ -33379,8 +34242,8 @@
      ],
      "size": [
       2.2,
-      0.38,
-      0.04
+      0.3,
+      0.06
      ]
     }
    ]
@@ -33388,9 +34251,9 @@
   "W-24__H125": {
    "family": "W-24",
    "position": [
-    -0.9,
+    0.67,
     1.4,
-    -0.687
+    -0.776
    ],
    "rotation_degrees": [
     0.0,
@@ -33415,9 +34278,9 @@
   "S-24090__017": {
    "family": "S-24090",
    "position": [
-    -0.9,
+    0.67,
     1.4,
-    -0.689
+    -0.778
    ],
    "rotation_degrees": [
     0.0,
@@ -33454,9 +34317,9 @@
   "W-24__H126": {
    "family": "W-24",
    "position": [
-    0.9,
+    -0.67,
     1.4,
-    -0.687
+    -0.776
    ],
    "rotation_degrees": [
     0.0,
@@ -33481,9 +34344,9 @@
   "S-24090__018": {
    "family": "S-24090",
    "position": [
-    0.9,
+    -0.67,
     1.4,
-    -0.689
+    -0.778
    ],
    "rotation_degrees": [
     0.0,
@@ -33521,8 +34384,8 @@
    "family": "PV-541",
    "position": [
     0.0,
-    1.4,
-    0.66
+    1.35,
+    0.77
    ],
    "rotation_degrees": [
     0.0,
@@ -33539,8 +34402,8 @@
      ],
      "size": [
       2.2,
-      0.38,
-      0.04
+      0.3,
+      0.06
      ]
     }
    ]
@@ -33548,9 +34411,9 @@
   "W-24__H127": {
    "family": "W-24",
    "position": [
-    -0.9,
+    -0.67,
     1.4,
-    0.687
+    0.776
    ],
    "rotation_degrees": [
     0.0,
@@ -33575,9 +34438,9 @@
   "S-24090__019": {
    "family": "S-24090",
    "position": [
-    -0.9,
+    -0.67,
     1.4,
-    0.689
+    0.778
    ],
    "rotation_degrees": [
     0.0,
@@ -33614,9 +34477,9 @@
   "W-24__H128": {
    "family": "W-24",
    "position": [
-    0.9,
+    0.67,
     1.4,
-    0.687
+    0.776
    ],
    "rotation_degrees": [
     0.0,
@@ -33641,9 +34504,9 @@
   "S-24090__020": {
    "family": "S-24090",
    "position": [
-    0.9,
+    0.67,
     1.4,
-    0.689
+    0.778
    ],
    "rotation_degrees": [
     0.0,
@@ -33680,8 +34543,8 @@
   "PV-542-L__001": {
    "family": "PV-542-L",
    "position": [
-    -1.14,
-    1.4,
+    -1.07,
+    1.35,
     0.0
    ],
    "rotation_degrees": [
@@ -33698,9 +34561,9 @@
       0.0
      ],
      "size": [
-      0.04,
-      0.38,
-      1.28
+      0.06,
+      0.3,
+      1.474
      ]
     }
    ]
@@ -33708,9 +34571,9 @@
   "W-24__H129": {
    "family": "W-24",
    "position": [
-    -1.167,
+    -1.076,
     1.4,
-    -0.5
+    -0.545
    ],
    "rotation_degrees": [
     0.0,
@@ -33735,9 +34598,9 @@
   "S-24090__021": {
    "family": "S-24090",
    "position": [
-    -1.169,
+    -1.078,
     1.4,
-    -0.5
+    -0.545
    ],
    "rotation_degrees": [
     0.0,
@@ -33774,9 +34637,9 @@
   "W-24__H130": {
    "family": "W-24",
    "position": [
-    -1.167,
+    -1.076,
     1.4,
-    0.5
+    0.545
    ],
    "rotation_degrees": [
     0.0,
@@ -33801,9 +34664,9 @@
   "S-24090__022": {
    "family": "S-24090",
    "position": [
-    -1.169,
+    -1.078,
     1.4,
-    0.5
+    0.545
    ],
    "rotation_degrees": [
     0.0,
@@ -33840,8 +34703,8 @@
   "PV-542-R__001": {
    "family": "PV-542-R",
    "position": [
-    1.14,
-    1.4,
+    1.07,
+    1.35,
     0.0
    ],
    "rotation_degrees": [
@@ -33858,9 +34721,9 @@
       0.0
      ],
      "size": [
-      0.04,
-      0.38,
-      1.28
+      0.06,
+      0.3,
+      1.474
      ]
     }
    ]
@@ -33868,9 +34731,9 @@
   "W-24__H131": {
    "family": "W-24",
    "position": [
-    1.167,
+    1.076,
     1.4,
-    -0.5
+    0.545
    ],
    "rotation_degrees": [
     0.0,
@@ -33895,9 +34758,9 @@
   "S-24090__023": {
    "family": "S-24090",
    "position": [
-    1.169,
+    1.078,
     1.4,
-    -0.5
+    0.545
    ],
    "rotation_degrees": [
     0.0,
@@ -33934,9 +34797,9 @@
   "W-24__H132": {
    "family": "W-24",
    "position": [
-    1.167,
+    1.076,
     1.4,
-    0.5
+    -0.545
    ],
    "rotation_degrees": [
     0.0,
@@ -33961,9 +34824,9 @@
   "S-24090__024": {
    "family": "S-24090",
    "position": [
-    1.169,
+    1.078,
     1.4,
-    0.5
+    -0.545
    ],
    "rotation_degrees": [
     0.0,
@@ -34002,7 +34865,7 @@
    "position": [
     0.0,
     0.155,
-    -0.64
+    -0.77
    ],
    "rotation_degrees": [
     0.0,
@@ -34019,8 +34882,8 @@
      ],
      "size": [
       2.2,
-      0.38,
-      0.04
+      0.39,
+      0.06
      ]
     }
    ]
@@ -34028,9 +34891,9 @@
   "W-24__H133": {
    "family": "W-24",
    "position": [
-    -0.9,
-    0.155,
-    -0.667
+    0.878,
+    0.26,
+    -0.776
    ],
    "rotation_degrees": [
     0.0,
@@ -34055,9 +34918,9 @@
   "S-24090__025": {
    "family": "S-24090",
    "position": [
-    -0.9,
-    0.155,
-    -0.669
+    0.878,
+    0.26,
+    -0.778
    ],
    "rotation_degrees": [
     0.0,
@@ -34094,9 +34957,9 @@
   "W-24__H134": {
    "family": "W-24",
    "position": [
-    0.9,
-    0.155,
-    -0.667
+    -0.878,
+    0.26,
+    -0.776
    ],
    "rotation_degrees": [
     0.0,
@@ -34121,9 +34984,9 @@
   "S-24090__026": {
    "family": "S-24090",
    "position": [
-    0.9,
-    0.155,
-    -0.669
+    -0.878,
+    0.26,
+    -0.778
    ],
    "rotation_degrees": [
     0.0,
@@ -34162,7 +35025,7 @@
    "position": [
     0.0,
     0.155,
-    0.64
+    0.77
    ],
    "rotation_degrees": [
     0.0,
@@ -34179,8 +35042,8 @@
      ],
      "size": [
       2.2,
-      0.38,
-      0.04
+      0.39,
+      0.06
      ]
     }
    ]
@@ -34188,9 +35051,9 @@
   "W-24__H135": {
    "family": "W-24",
    "position": [
-    -0.9,
-    0.155,
-    0.667
+    -0.878,
+    0.26,
+    0.776
    ],
    "rotation_degrees": [
     0.0,
@@ -34215,9 +35078,9 @@
   "S-24090__027": {
    "family": "S-24090",
    "position": [
-    -0.9,
-    0.155,
-    0.669
+    -0.878,
+    0.26,
+    0.778
    ],
    "rotation_degrees": [
     0.0,
@@ -34254,9 +35117,9 @@
   "W-24__H136": {
    "family": "W-24",
    "position": [
-    0.9,
-    0.155,
-    0.667
+    0.878,
+    0.26,
+    0.776
    ],
    "rotation_degrees": [
     0.0,
@@ -34281,9 +35144,9 @@
   "S-24090__028": {
    "family": "S-24090",
    "position": [
-    0.9,
-    0.155,
-    0.669
+    0.878,
+    0.26,
+    0.778
    ],
    "rotation_degrees": [
     0.0,
@@ -34320,8 +35183,8 @@
   "PV-552-L__001": {
    "family": "PV-552-L",
    "position": [
-    -1.12,
-    0.155,
+    -1.07,
+    0.1,
     0.0
    ],
    "rotation_degrees": [
@@ -34338,9 +35201,9 @@
       0.0
      ],
      "size": [
-      0.04,
-      0.38,
-      1.28
+      0.06,
+      0.5,
+      1.474
      ]
     }
    ]
@@ -34348,9 +35211,9 @@
   "W-24__H137": {
    "family": "W-24",
    "position": [
-    -1.147,
-    0.155,
-    -0.5
+    -1.076,
+    0.26,
+    -0.605
    ],
    "rotation_degrees": [
     0.0,
@@ -34375,9 +35238,9 @@
   "S-24090__029": {
    "family": "S-24090",
    "position": [
-    -1.149,
-    0.155,
-    -0.5
+    -1.078,
+    0.26,
+    -0.605
    ],
    "rotation_degrees": [
     0.0,
@@ -34414,9 +35277,9 @@
   "W-24__H138": {
    "family": "W-24",
    "position": [
-    -1.147,
-    0.155,
-    0.5
+    -1.076,
+    0.26,
+    0.605
    ],
    "rotation_degrees": [
     0.0,
@@ -34441,9 +35304,9 @@
   "S-24090__030": {
    "family": "S-24090",
    "position": [
-    -1.149,
-    0.155,
-    0.5
+    -1.078,
+    0.26,
+    0.605
    ],
    "rotation_degrees": [
     0.0,
@@ -34480,8 +35343,8 @@
   "PV-552-R__001": {
    "family": "PV-552-R",
    "position": [
-    1.12,
-    0.155,
+    1.07,
+    0.1,
     0.0
    ],
    "rotation_degrees": [
@@ -34498,9 +35361,9 @@
       0.0
      ],
      "size": [
-      0.04,
-      0.38,
-      1.28
+      0.06,
+      0.5,
+      1.474
      ]
     }
    ]
@@ -34508,9 +35371,9 @@
   "W-24__H139": {
    "family": "W-24",
    "position": [
-    1.147,
-    0.155,
-    -0.5
+    1.076,
+    0.26,
+    0.605
    ],
    "rotation_degrees": [
     0.0,
@@ -34535,9 +35398,9 @@
   "S-24090__031": {
    "family": "S-24090",
    "position": [
-    1.149,
-    0.155,
-    -0.5
+    1.078,
+    0.26,
+    0.605
    ],
    "rotation_degrees": [
     0.0,
@@ -34574,9 +35437,9 @@
   "W-24__H140": {
    "family": "W-24",
    "position": [
-    1.147,
-    0.155,
-    0.5
+    1.076,
+    0.26,
+    -0.605
    ],
    "rotation_degrees": [
     0.0,
@@ -34601,9 +35464,9 @@
   "S-24090__032": {
    "family": "S-24090",
    "position": [
-    1.149,
-    0.155,
-    0.5
+    1.078,
+    0.26,
+    -0.605
    ],
    "rotation_degrees": [
     0.0,
@@ -34948,6 +35811,646 @@
       0.03,
       0.3,
       0.03
+     ]
+    }
+   ]
+  },
+  "PV-521-L__001": {
+   "family": "PV-521-L",
+   "position": [
+    -1.113,
+    0.5,
+    0.85
+   ],
+   "rotation_degrees": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "primitives": [
+    {
+     "shape": "box",
+     "center": [
+      0.0,
+      0.0,
+      0.064
+     ],
+     "size": [
+      1.01,
+      1.5,
+      0.08
+     ]
+    }
+   ]
+  },
+  "W-24__H141": {
+   "family": "W-24",
+   "position": [
+    -0.68,
+    -0.1,
+    0.956
+   ],
+   "rotation_degrees": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.022,
+     "inner": 0.013,
+     "length": 0.004,
+     "axis": "z"
+    }
+   ]
+  },
+  "S-24090__033": {
+   "family": "S-24090",
+   "position": [
+    -0.68,
+    -0.1,
+    0.958
+   ],
+   "rotation_degrees": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.045
+     ],
+     "outer": 0.012,
+     "inner": 0.0,
+     "length": 0.09,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.012
+     ],
+     "outer": 0.018,
+     "inner": 0.0,
+     "length": 0.024,
+     "axis": "z"
+    }
+   ]
+  },
+  "W-24__H142": {
+   "family": "W-24",
+   "position": [
+    -0.68,
+    1.1,
+    0.956
+   ],
+   "rotation_degrees": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.022,
+     "inner": 0.013,
+     "length": 0.004,
+     "axis": "z"
+    }
+   ]
+  },
+  "S-24090__034": {
+   "family": "S-24090",
+   "position": [
+    -0.68,
+    1.1,
+    0.958
+   ],
+   "rotation_degrees": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.045
+     ],
+     "outer": 0.012,
+     "inner": 0.0,
+     "length": 0.09,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.012
+     ],
+     "outer": 0.018,
+     "inner": 0.0,
+     "length": 0.024,
+     "axis": "z"
+    }
+   ]
+  },
+  "W-24__H143": {
+   "family": "W-24",
+   "position": [
+    -1.35,
+    -0.1,
+    0.956
+   ],
+   "rotation_degrees": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.022,
+     "inner": 0.013,
+     "length": 0.004,
+     "axis": "z"
+    }
+   ]
+  },
+  "S-24090__035": {
+   "family": "S-24090",
+   "position": [
+    -1.35,
+    -0.1,
+    0.958
+   ],
+   "rotation_degrees": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.045
+     ],
+     "outer": 0.012,
+     "inner": 0.0,
+     "length": 0.09,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.012
+     ],
+     "outer": 0.018,
+     "inner": 0.0,
+     "length": 0.024,
+     "axis": "z"
+    }
+   ]
+  },
+  "W-24__H144": {
+   "family": "W-24",
+   "position": [
+    -1.35,
+    1.1,
+    0.956
+   ],
+   "rotation_degrees": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.022,
+     "inner": 0.013,
+     "length": 0.004,
+     "axis": "z"
+    }
+   ]
+  },
+  "S-24090__036": {
+   "family": "S-24090",
+   "position": [
+    -1.35,
+    1.1,
+    0.958
+   ],
+   "rotation_degrees": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.045
+     ],
+     "outer": 0.012,
+     "inner": 0.0,
+     "length": 0.09,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.012
+     ],
+     "outer": 0.018,
+     "inner": 0.0,
+     "length": 0.024,
+     "axis": "z"
+    }
+   ]
+  },
+  "PV-510-L__001": {
+   "family": "PV-510-L",
+   "position": [
+    -2.005,
+    0.475,
+    -0.033
+   ],
+   "rotation_degrees": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "primitives": [
+    {
+     "shape": "box",
+     "center": [
+      -0.13,
+      0.0,
+      0.0
+     ],
+     "size": [
+      0.1,
+      1.35,
+      1.0
+     ]
+    }
+   ]
+  },
+  "PV-521-R__001": {
+   "family": "PV-521-R",
+   "position": [
+    1.113,
+    0.5,
+    0.85
+   ],
+   "rotation_degrees": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "primitives": [
+    {
+     "shape": "box",
+     "center": [
+      0.0,
+      0.0,
+      0.064
+     ],
+     "size": [
+      1.01,
+      1.5,
+      0.08
+     ]
+    }
+   ]
+  },
+  "W-24__H145": {
+   "family": "W-24",
+   "position": [
+    0.68,
+    -0.1,
+    0.956
+   ],
+   "rotation_degrees": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.022,
+     "inner": 0.013,
+     "length": 0.004,
+     "axis": "z"
+    }
+   ]
+  },
+  "S-24090__037": {
+   "family": "S-24090",
+   "position": [
+    0.68,
+    -0.1,
+    0.958
+   ],
+   "rotation_degrees": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.045
+     ],
+     "outer": 0.012,
+     "inner": 0.0,
+     "length": 0.09,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.012
+     ],
+     "outer": 0.018,
+     "inner": 0.0,
+     "length": 0.024,
+     "axis": "z"
+    }
+   ]
+  },
+  "W-24__H146": {
+   "family": "W-24",
+   "position": [
+    0.68,
+    1.1,
+    0.956
+   ],
+   "rotation_degrees": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.022,
+     "inner": 0.013,
+     "length": 0.004,
+     "axis": "z"
+    }
+   ]
+  },
+  "S-24090__038": {
+   "family": "S-24090",
+   "position": [
+    0.68,
+    1.1,
+    0.958
+   ],
+   "rotation_degrees": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.045
+     ],
+     "outer": 0.012,
+     "inner": 0.0,
+     "length": 0.09,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.012
+     ],
+     "outer": 0.018,
+     "inner": 0.0,
+     "length": 0.024,
+     "axis": "z"
+    }
+   ]
+  },
+  "W-24__H147": {
+   "family": "W-24",
+   "position": [
+    1.35,
+    -0.1,
+    0.956
+   ],
+   "rotation_degrees": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.022,
+     "inner": 0.013,
+     "length": 0.004,
+     "axis": "z"
+    }
+   ]
+  },
+  "S-24090__039": {
+   "family": "S-24090",
+   "position": [
+    1.35,
+    -0.1,
+    0.958
+   ],
+   "rotation_degrees": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.045
+     ],
+     "outer": 0.012,
+     "inner": 0.0,
+     "length": 0.09,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.012
+     ],
+     "outer": 0.018,
+     "inner": 0.0,
+     "length": 0.024,
+     "axis": "z"
+    }
+   ]
+  },
+  "W-24__H148": {
+   "family": "W-24",
+   "position": [
+    1.35,
+    1.1,
+    0.956
+   ],
+   "rotation_degrees": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.022,
+     "inner": 0.013,
+     "length": 0.004,
+     "axis": "z"
+    }
+   ]
+  },
+  "S-24090__040": {
+   "family": "S-24090",
+   "position": [
+    1.35,
+    1.1,
+    0.958
+   ],
+   "rotation_degrees": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.045
+     ],
+     "outer": 0.012,
+     "inner": 0.0,
+     "length": 0.09,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.012
+     ],
+     "outer": 0.018,
+     "inner": 0.0,
+     "length": 0.024,
+     "axis": "z"
+    }
+   ]
+  },
+  "PV-510-R__001": {
+   "family": "PV-510-R",
+   "position": [
+    2.005,
+    0.475,
+    -0.033
+   ],
+   "rotation_degrees": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "primitives": [
+    {
+     "shape": "box",
+     "center": [
+      0.13,
+      0.0,
+      0.0
+     ],
+     "size": [
+      0.1,
+      1.35,
+      1.0
      ]
     }
    ]
@@ -35679,6 +37182,134 @@
     "S-24090__032"
    ]
   },
+  "captive_w-24__h141": {
+   "parts": [
+    "washer"
+   ],
+   "item_ids": [
+    "W-24__H141"
+   ]
+  },
+  "captive_s-24090__033": {
+   "parts": [
+    "s-24090"
+   ],
+   "item_ids": [
+    "S-24090__033"
+   ]
+  },
+  "captive_w-24__h142": {
+   "parts": [
+    "washer"
+   ],
+   "item_ids": [
+    "W-24__H142"
+   ]
+  },
+  "captive_s-24090__034": {
+   "parts": [
+    "s-24090"
+   ],
+   "item_ids": [
+    "S-24090__034"
+   ]
+  },
+  "captive_w-24__h143": {
+   "parts": [
+    "washer"
+   ],
+   "item_ids": [
+    "W-24__H143"
+   ]
+  },
+  "captive_s-24090__035": {
+   "parts": [
+    "s-24090"
+   ],
+   "item_ids": [
+    "S-24090__035"
+   ]
+  },
+  "captive_w-24__h144": {
+   "parts": [
+    "washer"
+   ],
+   "item_ids": [
+    "W-24__H144"
+   ]
+  },
+  "captive_s-24090__036": {
+   "parts": [
+    "s-24090"
+   ],
+   "item_ids": [
+    "S-24090__036"
+   ]
+  },
+  "captive_w-24__h145": {
+   "parts": [
+    "washer"
+   ],
+   "item_ids": [
+    "W-24__H145"
+   ]
+  },
+  "captive_s-24090__037": {
+   "parts": [
+    "s-24090"
+   ],
+   "item_ids": [
+    "S-24090__037"
+   ]
+  },
+  "captive_w-24__h146": {
+   "parts": [
+    "washer"
+   ],
+   "item_ids": [
+    "W-24__H146"
+   ]
+  },
+  "captive_s-24090__038": {
+   "parts": [
+    "s-24090"
+   ],
+   "item_ids": [
+    "S-24090__038"
+   ]
+  },
+  "captive_w-24__h147": {
+   "parts": [
+    "washer"
+   ],
+   "item_ids": [
+    "W-24__H147"
+   ]
+  },
+  "captive_s-24090__039": {
+   "parts": [
+    "s-24090"
+   ],
+   "item_ids": [
+    "S-24090__039"
+   ]
+  },
+  "captive_w-24__h148": {
+   "parts": [
+    "washer"
+   ],
+   "item_ids": [
+    "W-24__H148"
+   ]
+  },
+  "captive_s-24090__040": {
+   "parts": [
+    "s-24090"
+   ],
+   "item_ids": [
+    "S-24090__040"
+   ]
+  },
   "socket_stand_l": {
    "assemblies": [
     "hip_socket_l"
@@ -36013,6 +37644,36 @@
   },
   {
    "section": "hip_kit",
+   "face": "east",
+   "type": "L",
+   "families": [
+    "PV-521-L",
+    "PV-510-L"
+   ],
+   "label": "",
+   "x0": -2.4,
+   "x1": -1.8,
+   "z0": 27.0,
+   "z1": 28.6,
+   "facing": "east"
+  },
+  {
+   "section": "hip_kit",
+   "face": "east",
+   "type": "L",
+   "families": [
+    "PV-521-R",
+    "PV-510-R"
+   ],
+   "label": "",
+   "x0": -2.4,
+   "x1": -1.8,
+   "z0": 28.6,
+   "z1": 30.2,
+   "facing": "east"
+  },
+  {
+   "section": "hip_kit",
    "face": "back",
    "type": "s",
    "families": [
@@ -36112,6 +37773,21 @@
    0
   ],
   "PV-552-R": [
+   0,
+   90,
+   0
+  ],
+  "PV-511": [
+   0,
+   90,
+   0
+  ],
+  "PV-510-L": [
+   0,
+   90,
+   0
+  ],
+  "PV-510-R": [
    0,
    90,
    0
@@ -36517,6 +38193,18 @@
     "band_3/bolt_2",
     "band_4/bolt_1",
     "band_4/bolt_2"
+   ],
+   "pelvis:side_skirt_l": [
+    "side_skirt_l/bolt_1",
+    "side_skirt_l/bolt_2",
+    "side_skirt_l/bolt_3",
+    "side_skirt_l/bolt_4"
+   ],
+   "pelvis:side_skirt_r": [
+    "side_skirt_r/bolt_1",
+    "side_skirt_r/bolt_2",
+    "side_skirt_r/bolt_3",
+    "side_skirt_r/bolt_4"
    ]
   }
  },
@@ -36926,6 +38614,26 @@
    [
     "cyl_6",
     8
+   ]
+  ],
+  "left_leg_dock": [
+   [
+    "pelvis",
+    56
+   ],
+   [
+    "pelvis",
+    57
+   ]
+  ],
+  "right_leg_dock": [
+   [
+    "pelvis",
+    58
+   ],
+   [
+    "pelvis",
+    59
    ]
   ],
   "pelvis_delivery": [

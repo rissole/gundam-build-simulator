@@ -9,6 +9,9 @@ says where the game shows them. `scripts/visual_models.gd` reads it.
   that assembly (the leg models share `leg-prototype-content.json` leg-local metres).
   Optional `offset` `[x, y, z]` moves GLB coordinates into that space (the hip
   armour is in robot metres; pelvis-local is `[X, Z-9.2, -Y]`, so `[0, -9.2, 0]`).
+  Optional `frame_offsets` `{render_frame: [x, y, z]}` replaces it for nodes of
+  a child assembly authored in its own frame (the moving band, `hip_lean`, sits in
+  the lean cradle's frame at pelvis y 1.70, so `[0, -10.9, 0]`).
   Optional `installed: {source, in}`: a part whose assembly is mounted, at any
   depth, in an assembly of definition `in` shows the same node from `source`
   instead (the PV-200 cartridge's authored LOD1 in the pelvis; loose and on the
@@ -62,58 +65,64 @@ or the instance id matches and the bounds agree (centre within half the
 blockout's longest side, 3–30 cm, or half-overlapping boxes for parts ≥ 0.2 m).
 The pitch actuator and the PV-200 cartridge keep the game's instance ids by
 design, so there a same-id instance maps within 0.35 m. New parts of the leg
-models (no game part) become left-leg attachments with the hardware they own.
+models (no game part) become left-leg attachments with the hardware they own;
+the hip's front guards become a pelvis attachment (see below).
 
-## Registered (2026-12-21)
+## Registered (2026-12-22)
 
 | Model (source GLB) | Mapped parts | Visual-only | Unmapped |
 | --- | ---: | ---: | ---: |
 | `foot-pitch-actuator` (FA-02 06a, `foot-fa02-actuators.glb`) | 91 | 0 | 0 |
-| `foot-frame-left` (07a rear frame) | 19 | 0 | 40 |
+| `foot-frame-left` (07a rear + 07b forefoot frame) | 25 | 0 | 84 |
 | `foot-shells-left` (FA-02 armour) | 25 | 0 | 140 |
 | `hip-cylinder` + `hip-cylinder-lod1` (PV-200) | 10 cartridge + 6 pins | 0 | 1 |
-| `hip-armour-front` | 1 (PV-505) | 0 | 62 |
-| `hip-armour-rear` | 5 (PV-520, PV-540, PV-541, PV-542-L/R) | 0 | 80 |
+| `hip-armour-front` | 41 (PV-502 ×4, PV-505, PV-510-L/R, PV-511 ×2 and their hardware) | 22 (front guards) | 0 |
+| `hip-armour-rear` | 85 (every panel and screw) | 0 | 0 |
 | `knee-left` (3D-02 knee r8) | 14 (LG-130, LG-135, LG-140, LG-150, fork bolts and washers) | 56 | 5 |
 | `thigh-armour-left` (r13) | 0 | 99 | 0 |
 | `calf-armour-left` (r3) | 0 | 63 | 0 |
 
-Visual-only attachments, all on the left leg once it is mounted on the pelvis
-(`structural_ready`): thigh armour on `spar`, calf armour on `shin`, and the
+The hip build (`tools/author_hip_build.py`) uses the PV-01 armour layout since
+2026-12-22: brackets, hinges, caps, plates, skirts and both bands at the models'
+positions, and the gantry-side PV-521-L/R side skirts (captive screws) and
+PV-510-L/R outer plates are game parts on the dock pages (HL-19/20, HR-19/20).
+
+Visual-only attachments: on the left leg once it is mounted on the pelvis
+(`structural_ready`), thigh armour on `spar`, calf armour on `shin`, and the
 knee's new parts split by motion group (LG-155, LG-320-L, LG-325-L, LG-330 on
-`spar`; LG-300, LG-310 on `shin`). The right leg and every `R-` mirrored source
-(right foot, right-side pelvis pins) keep their blockout. The roll and forefoot
-actuators are built from FA-01 copies (`FA-510__002`/`__003` ...) and keep their
-blockout; only the pitch actuator has a model. The hangar look-review stand shows
-the r13 thigh.
+`spar`; LG-300, LG-310 on `shin`). On the pelvis (`frame`) once the right leg is
+docked (`right_leg_secured`): the front guards PV-500-L/R with their PV-501 top
+panels, screws and the PV-503 hinge pins, in their neutral pose. The guards are
+craned on in the design (HG-*); that stage, its guard racks and ridden route
+don't exist yet. The right leg and every `R-` mirrored source (right foot,
+right-side pelvis pins) keep their blockout. The roll and forefoot actuators are
+built from FA-01 copies and keep their blockout; only the pitch actuator has a
+model. The hangar look-review stand shows the r13 thigh.
 
 ### Unmapped (reasons)
 
 Per instance in `visual-models.json` → `unmapped`. By part number:
 
-- **foot-frame-left**: FA-107-A ×2 (`FA-107__003`, `__004`): game keeps its
-  FA-01 part, 0.14 and 0.79 m from the model's. Hardware H-12030 ×12, H-36140 ×2,
-  W-12 ×12, W-36 ×12: game keeps its own instances nearby (FA-01 hole layout).
+- **foot-frame-left**: FA-107 ×6, FA-211 ×2, FA-212 ×2: game keeps its FA-01
+  parts, 0.14–1.16 m from the model's. Hardware H-12030 ×20, H-36140 ×10,
+  H-24060 ×2, W-12 ×20, W-24 ×2, W-36 ×20: FA-01 hole layout.
 - **foot-shells-left**: FA-305 sleeves ×20 and FA-405 collars ×20 (FA-02
   renumbered them heel then plate): game keeps its FA-01 parts, 0.08–3.1 m away.
   Hardware H-24070 ×10, H-24120 ×20, S-12050 ×20 (game `H-12050-C` sources),
   W-12 ×20, W-24 ×30: FA-01 hole layout.
 - **hip-cylinder**: `PV-P60220__002`, the second pin node (the six game pins all
   use `__001`'s mesh).
-- **hip-armour-front**: PV-502 ×4 and PV-511 ×2: game keeps its pre-PV-01
-  blockout, 0.64–1.01 m away. New parts PV-500-L/R, PV-501 ×2, PV-503 ×2,
-  PV-510-L/R: not attached, because they mount on those older parts. Their
-  fasteners (H-12040 ×8, PV-H24080 ×8, W-12 ×8, W-24 ×4) follow them; the other
-  hardware (PV-H24080 ×4, S-24090 ×4, W-24 ×12): pre-PV-01 hole layout.
-- **hip-armour-rear**: PV-530-L/R (0.53 m), PV-550, PV-551, PV-552-L/R (band,
-  1.65–1.71 m): pre-PV-01 blockout. New PV-521-L/R service covers: not attached
-  (neighbouring caps are older parts). Hardware S-24090 ×36, W-24 ×36: fasteners
-  of parts not shown, or the pre-PV-01 hole layout.
 - **knee-left**: LG-110-L fork: renamed id (game LG-110, 0.16 m away), kept
   blockout. Cap screw hardware H-12050 ×2, W-12 ×2 (game `LG-H12050`/`LG-W12`):
   game instances nearby.
 
 Known issues of what is mapped:
+
+- Hip: the frame under the armour is still the older blockout (PV-100, pedestal,
+  braces, housings; `hip-pv01-frame.glb`, Astra 11a-1, is not registered). Coarse
+  visual lugs on the housing carry the PV-502 brackets and PV-511 hinge, so the
+  brackets and caps no longer float, but the crown posts and skirt stand-offs the
+  models propose are not modelled.
 
 - Foot: FA-02 is about 12% larger than FA-01. Mapped FA-02 parts render where
   FA-02 puts them (up to 0.21 m from the FA-01 blockout that still gives

@@ -136,7 +136,10 @@ func stock() -> void:
 			# A part with a detailed model (visual_models.gd) shows that mesh instead.
 			if prop.mesh!=game.source[game.type_sources[kind]].mesh and not prop.has_meta("visual_model"):errors.append(kind)
 			var bounds := prop.transform*prop.mesh.get_aabb()
-			if bounds.position.z<-.271 or bounds.end.z>.271:errors.append(kind+" deeper than its shelf")
+			# A detailed model is true size; the PV-530 cap (0.55 m at its
+			# thinnest) may overhang the 0.54 m shelf by up to 1 cm.
+			var half_depth: float = .281 if prop.has_meta("visual_model") else .271
+			if bounds.position.z<-half_depth or bounds.end.z>half_depth:errors.append(kind+" deeper than its shelf")
 		bins[kind] = true
 	expect(scaled.is_empty(),"Every shelf and bay displays its full-size source mesh. Scaled parts "+str(scaled))
 	# The orientation room's parts stay in its own rack; its hub starts on its bench.

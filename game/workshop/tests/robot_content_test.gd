@@ -157,7 +157,7 @@ func coverage(t: Dictionary) -> void:
 		var root: String = t.data.assemblies[owner].get("root_slot","")
 		expect(counts.size() == t.data.assemblies[owner].slots.size()-(0 if root.is_empty() else 1) and not counts.has(root) and counts.values().all(func(n): return n == 1), owner + " manual owns each installation slot exactly once")
 		total += counts.size()
-	expect(total == 535, "Both legs, pelvis and chest manuals cover exactly the 535 audited installation connections (the hip's rig build adds 274)")
+	expect(total == 555, "Both legs, pelvis and chest manuals cover exactly the 555 audited installation connections (the hip's rig build adds 274, its gantry-side armour 20)")
 	manifests.robot = {"pages": pages, "stock_count": t.model.items.size(), "staged_slots": t.content.robot.staged_slots}
 
 func reject_variant(model: AssemblyModel, owner: String, sid: String, uid: String) -> void:
@@ -269,8 +269,8 @@ func run() -> void:
 	for harness_first in [false, true]:
 		var t = robot_content()
 		# Plus the orientation room's five: hub, gear ring, power cell and two screws.
-		expect(t.model.items.size() == 1619 and t.content.parts.size() == 883, "Workshop supplies 135 base foot identities, 601 frame-up foot identities, the audited 374 robot identities, the hip build's 504 and 5 orientation identities")
-		expect(t.model.items.values().filter(func(record): return record.kind == "washer").size() == 236, "236 M24 washers share one stock type across feet, legs and hips")
+		expect(t.model.items.size() == 1639 and t.content.parts.size() == 903, "Workshop supplies 135 base foot identities, 601 frame-up foot identities, the audited 374 robot identities, the hip build's 524 and 5 orientation identities")
+		expect(t.model.items.values().filter(func(record): return record.kind == "washer").size() == 244, "244 M24 washers share one stock type across feet, legs and hips")
 		if not harness_first:
 			coverage(t)
 			for kind in ["washer", "w-12", "h-12050"]:

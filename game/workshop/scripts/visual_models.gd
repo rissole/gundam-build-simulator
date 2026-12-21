@@ -111,21 +111,27 @@ static func source_nodes(data: Dictionary, source_id: String) -> Dictionary:
 		scene.free()
 		_scenes[path] = index
 	var offset := source_offset(data,source_id)
-	if offset == Transform3D.IDENTITY:return _scenes[path]
-	var key := path+"|"+str(offset)
+	var frames: Dictionary = data.get("sources",{}).get(source_id,{}).get("frame_offsets",{})
+	if offset == Transform3D.IDENTITY and frames.is_empty():return _scenes[path]
+	var key := path+"|"+str(offset)+"|"+str(frames)
 	if not _scenes.has(key):
 		var moved: Dictionary = {}
 		for id in _scenes[path]:
 			var record: Dictionary = _scenes[path][id].duplicate()
-			record.transform = offset*record.transform
+			var frame := str(record.extras.get("render_frame",""))
+			record.transform = (_shift(frames[frame]) if frames.has(frame) else offset)*record.transform
 			moved[id] = record
 		_scenes[key] = moved
 	return _scenes[key]
 
 ## GLB space to the assembly's source space (`offset` on the source entry).
+## `frame_offsets` ({render_frame: [x, y, z]}) replaces it for the nodes of a
+## child assembly whose sources sit in their own frame (the hip's lean cradle).
 static func source_offset(data: Dictionary, source_id: String) -> Transform3D:
-	var shift: Array = data.get("sources",{}).get(source_id,{}).get("offset",[0,0,0])
-	return Transform3D(Basis.IDENTITY,Vector3(shift[0],shift[1],shift[2]))
+	return _shift(data.get("sources",{}).get(source_id,{}).get("offset",[0,0,0]))
+
+static func _shift(values: Array) -> Transform3D:
+	return Transform3D(Basis.IDENTITY,Vector3(values[0],values[1],values[2]))
 
 ## One model record by key. An instance id of a split part, whose pieces are
 ## indexed as `<id>.<piece>`, resolves to all its pieces merged into one mesh

@@ -26,11 +26,9 @@ func glb_mesh_nodes(path: String) -> int:
 	var gltf = JSON.parse_string(bytes.slice(20,20+bytes.decode_u32(12)).get_string_from_utf8())
 	return gltf.nodes.filter(func(node):return node.has("mesh")).size()
 
+## The assembled definitions the workshop runs (overlays such as the hip's applied).
 func definitions() -> Dictionary:
-	var result: Dictionary = {}
-	for path in ["res://assets/robot-definitions.json","res://assets/leg-prototype-definitions.json"]:
-		result.merge(JSON.parse_string(FileAccess.get_file_as_string(path)).assemblies)
-	return result
+	return preload("res://scripts/workshop_content.gd").load_workshop().data.assemblies
 
 func run() -> void:
 	var started := Time.get_ticks_msec()
@@ -217,6 +215,9 @@ func look_demo_sources(data: Dictionary) -> void:
 	var rear := Models.source_nodes(data,"hip-armour-rear")
 	var cover: Dictionary = rear.get("PV-520__001",{})
 	expect(not cover.is_empty() and absf((cover.transform*cover.mesh.get_aabb()).get_center().y-0.5) < 0.1,"hip armour is offset from robot metres into the pelvis source space")
+	var band: Dictionary = rear.get("PV-550__001",{})
+	expect(not band.is_empty() and absf((band.transform*band.mesh.get_aabb()).get_center().y-0.155) < 0.02,"the moving band is offset into the lean cradle's frame (frame_offsets)")
+	expect(data.instances.values().filter(func(entry):return entry.source == "hip-armour-rear").size() == Models.source_nodes(data,"hip-armour-rear").size(),"every rear hip armour instance maps onto a hip build part")
 	var knee := MeshInstance3D.new();knee.mesh = blockout
 	expect(Models.apply_part(knee,"LG-130__001","LG-130",Transform3D(Basis.IDENTITY,Vector3(-0.21,5.1,0)),data) and absf(knee.mesh.get_aabb().get_center().length()) < 0.01,"a mapped knee bearing lands on its blockout's pose")
 	for node in [visual,barrel,pin,knee]:node.free()

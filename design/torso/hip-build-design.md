@@ -598,6 +598,18 @@ These don't change the step CSV.
 
 ## Game mapping
 
+**In game, 2026-12-22 (PV-01 armour layout):** `tools/author_hip_build.py` places
+the hip armour at the accepted models' positions (`models/hip-pv01/output`),
+so the armour GLBs map part by part ([visual models](../../game/workshop/assets/robot-look/README.md)).
+HA-01..08 keep their pages; HL-19/20 and HR-19/20 are pelvis slots and pages at
+the end of each dock (side skirts with captive screws, gated on that side's six
+cylinder pins; outer plates by hand, gated on the hinge and the leg). Deviations:
+`hip_guards` is not a game stage yet (no guard racks, ridden route, or LG-200
+gate, since LG-200 is visual-only), so the guards, their top panels and PV-503
+pins show visual-only on the pelvis once the right leg is docked; the frame and
+housings stay the older blockout, with coarse visual lugs for the PV-502 brackets
+and PV-511 hinges; the socket caps' blockout top is their screw seats.
+
 ### Data model
 
 **Pelvis** (`robot-definitions.json` → `assemblies.pelvis`; authored by

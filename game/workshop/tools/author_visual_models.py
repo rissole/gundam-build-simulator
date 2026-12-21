@@ -15,8 +15,9 @@ Pairing (same assembly source space only, never R- mirrored sources):
 - Otherwise it is unmapped with a reason: renamed (only a suffix/prefix
   differs), older (the game's part is elsewhere: FA-01 or pre-PV-01 layout),
   owner unmapped (hardware of an unmapped part) or new (no game part).
-- New parts of ATTACH sources (leg armour and knee) become visual-only
-  attachments on the left leg, with the hardware they own.
+- New parts of ATTACH sources become visual-only attachments with the
+  hardware they own: leg armour and knee on the left leg, the front guards on
+  the pelvis once both legs are docked.
 
 python3 game/workshop/tools/author_visual_models.py [--check]
 """
@@ -49,7 +50,10 @@ SOURCES = {
                                                                             "installed": {"source": "hip-cylinder-lod1", "in": "pelvis"}}),
     "hip-cylinder-lod1": ("models/hip-pv01/output/hip-pv01-cylinder-lod1.glb", "hip", {"space": "as hip-cylinder (authored LOD1)", "status": "accepted"}),
     "hip-armour-front": ("models/hip-pv01/output/hip-pv01-armour-front.glb", "hip", {"space": "robot metres; offset to pelvis-local [X, Z-9.2, -Y]", "status": "accepted", "offset": [0, -9.2, 0]}),
-    "hip-armour-rear": ("models/hip-pv01/output/hip-pv01-armour-rear.glb", "hip", {"space": "robot metres; offset to pelvis-local [X, Z-9.2, -Y]", "status": "accepted", "offset": [0, -9.2, 0]}),
+    # The moving band (render_frame hip_lean) is authored in the lean cradle's
+    # frame: pelvis-local y 1.70 (yaw 1.39 + lean 0.31).
+    "hip-armour-rear": ("models/hip-pv01/output/hip-pv01-armour-rear.glb", "hip", {"space": "robot metres; offset to pelvis-local [X, Z-9.2, -Y], the moving band to lean-cradle local", "status": "accepted",
+                                                                                  "offset": [0, -9.2, 0], "frame_offsets": {"hip_lean": [0, -10.9, 0]}}),
 }
 ORDER = ["foot-pitch-actuator", "foot-frame-left", "foot-shells-left", "hip-cylinder", "hip-armour-front",
          "hip-armour-rear", "knee-left", "thigh-armour-left", "calf-armour-left"]
@@ -58,11 +62,15 @@ TRUST_IDS = {"foot-pitch-actuator", "hip-cylinder"}
 # GLB; the game's six left-hand pins live in the pelvis (robot-content), so they map
 # in the part's local frame.
 LOCAL_PINS = {"source": "hip-cylinder", "node": "PV-P60220__001", "family": "PV-P60220"}
-ATTACH = {"thigh-armour-left", "knee-left", "calf-armour-left"}
 LEG_ATTACHMENT = {"assembly": "left_leg", "milestone": "structural_ready", "parent_assembly": "pelvis", "frame": "source"}
+# The front guards (PV-500/501 with PV-503 pins) are craned on after both legs
+# dock (HG-*, no game stage yet): shown on the pelvis from then, visual-only.
+ATTACH = {"thigh-armour-left": LEG_ATTACHMENT, "knee-left": LEG_ATTACHMENT, "calf-armour-left": LEG_ATTACHMENT,
+          "hip-armour-front": {"assembly": "pelvis", "milestone": "right_leg_secured", "frame": "source"}}
+ATTACHMENT_IDS = {"hip-armour-front": "hip-front-guards"}
 # Each attachment follows the leg slot its parts move with: armour by source,
 # knee parts by their motion_group.
-FIXED_SLOT = {"thigh-armour-left": "spar", "calf-armour-left": "shin"}
+FIXED_SLOT = {"thigh-armour-left": "spar", "calf-armour-left": "shin", "hip-armour-front": "frame"}
 SLOT_BY_MOTION = {"thigh": "spar", "shin": "shin"}
 HARDWARE = re.compile(r"^(LG-|PV-)?[HWS]-?\d")
 CONTENT_SPACES = [("hip-workshop.json", "hip"), ("leg-prototype-content.json", "leg"), ("robot-content.json", "robot")]
@@ -90,7 +98,7 @@ def overlap(a, b, pad=0.02):
 
 
 def dump_bounds():
-    spec = {"sources": {sid: {"path": "res://assets/robot-look/%s.glb" % sid, **({"offset": f[2]["offset"]} if "offset" in f[2] else {})}
+    spec = {"sources": {sid: {"path": "res://assets/robot-look/%s.glb" % sid, **{k: f[2][k] for k in ("offset", "frame_offsets") if k in f[2]}}
                         for sid, f in SOURCES.items()}}
     with tempfile.TemporaryDirectory() as folder:
         inp, out = Path(folder) / "spec.json", Path(folder) / "bounds.json"
@@ -217,8 +225,8 @@ def build(bounds):
                 groups[FIXED_SLOT.get(sid) or SLOT_BY_MOTION[motion]].append(base)
             whole = len(attached) == len(rows[sid]) and len(groups) == 1
             for slot, nodes in sorted(groups.items()):
-                entry = {"id": sid if len(groups) == 1 else "%s-%s" % (sid, {"spar": "thigh", "shin": "shin"}[slot]),
-                         "source": sid, **LEG_ATTACHMENT, "slot": slot}
+                entry = {"id": ATTACHMENT_IDS.get(sid, sid) if len(groups) == 1 else "%s-%s" % (sid, {"spar": "thigh", "shin": "shin"}[slot]),
+                         "source": sid, **ATTACH[sid], "slot": slot}
                 if not whole:
                     entry["nodes"] = nodes
                 attachments.append(entry)
