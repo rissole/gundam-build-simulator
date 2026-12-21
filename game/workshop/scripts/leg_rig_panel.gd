@@ -39,8 +39,8 @@ static func build(rail) -> void:
 	game.box(rail.clamp_switch,Vector3(0,.45,0),Vector3(.1,.9,.1),dark)
 	var key=EquipmentButton.make(game,rail.clamp_switch,Vector3(-.07,.95,0),"LEG CLAMPS",-PI/2,true)
 	rail.buttons.append(rail.control_entry(key,"clamps","clamps",.14))
-	# Tailstock grip on the portal's left leg, at hand height: push it toward
-	# the leg for IN, pull it back for AWAY or OPEN.
+	# Tailstock grip on the portal's left leg, at hand height: an E tap runs
+	# the one stroke its state allows (IN; then AWAY, or OPEN at T06).
 	var legs: Array=rail.spec.tailstock.legs
 	var tail_grip=_grip(rail,Vector3(float(rail.spec.station_x)-float(legs[1])-.09,1.1,(float(rail.spec.tailstock.z[0])+float(rail.spec.tailstock.z[1]))/2),Vector3(.10,.10,.5),"tailstock")
 	tail_grip.get_parent().name="TailstockGrip"
@@ -64,12 +64,11 @@ static func _key(rail, panel: Node3D, action: String, caption: String, at: Vecto
 	if action.trim_suffix("_left").trim_suffix("_right") in rail.HOLDS:EquipmentButton.set_hold_handler(key,rail._hold.bind(action))
 	rail.buttons.append(rail.control_entry(key,action,action,.11))
 
-## A yellow hand grip on its mechanism; hold E and push or pull it.
+## A yellow hand grip on its mechanism; tap E on it.
 static func _grip(rail, at: Vector3, size: Vector3, action: String) -> MeshInstance3D:
 	var game=rail.game
 	var root=Node3D.new();rail.add_child(root);root.position=at
 	var grip=game.box(root,Vector3.ZERO,size,game.material(Color("e8b46b"),.3))
-	EquipmentButton.set_hold_handler(grip,rail._hold.bind(action))
 	rail.buttons.append(rail.control_entry(grip,action,action,.25))
 	return grip
 

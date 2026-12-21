@@ -24801,8 +24801,8 @@
           }
         },
         {
-          "title": "Hand the foot to the tailstock",
-          "goal": "Push the tailstock in, then withdraw the foot rig and send it home.",
+          "title": "Clamp the foot",
+          "goal": "Push the foot clamp in, then withdraw the foot rig and send it home.",
           "slots": [],
           "objectives": [
             {
@@ -24825,7 +24825,7 @@
           "context_sources": [],
           "diagram_views": [
             {
-              "title": "Hand the foot to the tailstock",
+              "title": "Clamp the foot",
               "sources": [],
               "context": [],
               "offsets": {},
@@ -25448,7 +25448,7 @@
           "title": "Structural leg ready",
           "view": "prepared",
           "slots": [],
-          "body": "To park, pull the tailstock away and push the table lever to the far left (PARK). For rear work: headstock on, RELEASE the clamps, RAISE and ROLL to 180; reverse it and GRAB."
+          "body": "To park, pull back the foot clamp and push the table lever to the far left (PARK). For rear work: close the hip clamp, RELEASE the leg clamps, RAISE and ROLL to 180; reverse it and GRAB."
         },
         {
           "title": "Supported construction recovery",
@@ -29948,8 +29948,8 @@
             }
           },
           {
-            "title": "Hand the foot to the tailstock",
-            "goal": "Push the tailstock in, then withdraw the foot rig and send it home.",
+            "title": "Clamp the foot",
+            "goal": "Push the foot clamp in, then withdraw the foot rig and send it home.",
             "slots": [],
             "objectives": [
               {
@@ -29972,7 +29972,7 @@
             "context_sources": [],
             "diagram_views": [
               {
-                "title": "Hand the foot to the tailstock",
+                "title": "Clamp the foot",
                 "sources": [],
                 "context": [],
                 "offsets": {},
@@ -30595,7 +30595,7 @@
             "title": "Structural leg ready",
             "view": "prepared",
             "slots": [],
-            "body": "To park, pull the tailstock away and push the table lever to the far left (PARK). For rear work: headstock on, RELEASE the clamps, RAISE and ROLL to 180; reverse it and GRAB."
+            "body": "To park, pull back the foot clamp and push the table lever to the far left (PARK). For rear work: close the hip clamp, RELEASE the leg clamps, RAISE and ROLL to 180; reverse it and GRAB."
           },
           {
             "title": "Supported construction recovery",

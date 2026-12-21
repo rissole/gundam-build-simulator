@@ -3,7 +3,9 @@ extends RefCounted
 ## "Controls, interlocks and ghosts"): which conditions each control needs.
 ## Conditions are evaluated against the rail; peer facts (front open, hip
 ## secured, braces, the foot rig) are direct queries. The tailstock, headstock,
-## clamps and gallery strokes have their own refusals in the rail.
+## clamps and gallery strokes have their own refusals in the rail. Players know
+## the tailstock as the foot clamp, the headstock as the hip clamp and the
+## galleries as walkways; refusals use those names.
 
 ## Per action, the condition names it needs in order. A dictionary picks a list
 ## by whether the holder carries a leg with structure on it (`loaded`) or the
@@ -14,7 +16,9 @@ const ACTIONS = {
 	"lift-":["at_build","heads_gripping","neutral_roll"],
 	"roll+":["at_build","heads_gripping","raised","galleries_not_high","braced"],
 	"roll-":["at_build","heads_gripping","raised","galleries_not_high","braced"],
-	"lever":{"when":"loaded","yes":["on","turnover","heads_parked","foot_rig_clear","clamps_closed","braced"],"no":["on","turnover","heads_parked","empty_released"]},
+	# An unbuilt leg never indexes (the tailstock holds its pallet from S03 to
+	# D01): after the braces, "complete" names that before the heads do.
+	"lever":{"when":"loaded","yes":["on","turnover","braced","complete","heads_parked","foot_rig_clear","clamps_closed"],"no":["on","turnover","heads_parked","empty_released"]},
 	"travel+":{"when":"loaded","yes":["at_hip","flat","heads_parked","strongback_stow","clamps_closed","braced","complete"],"no":["at_hip","flat","heads_parked","strongback_stow","empty_released"]},
 	"travel-":{"when":"loaded","yes":["at_hip","flat","heads_parked","strongback_stow","clamps_closed","braced"],"no":["at_hip","flat","strongback_stow","empty_released"]},
 	"rise+":{"when":"loaded","yes":["bay","at_hip","front","hip","complete","braced","clamps_closed"],"no":["bay","at_hip","front","empty_released"]},
@@ -40,15 +44,15 @@ static func conditions(rail) -> Dictionary:
 	var result={}
 	result.at_build=need("AT BUILD",rail.at_station(),"Move the table to the build station first.")
 	result.turnover=need("TURNOVER LOWERED",rail.roll_deg==0 and rail.roll_height_m==0,"Roll to 0 and lower the turnover first.")
-	result.heads_gripping=need("HEADS GRIPPING",rail._heads_gripping(),"Grip with the headstock and tailstock first.")
-	result.heads_parked=need("HEADS PARKED",rail._heads_parked(),"Park the headstock and pull the tailstock away first.")
+	result.heads_gripping=need("HEADS GRIPPING",rail._heads_gripping(),"Close the hip and foot clamps first.")
+	result.heads_parked=need("HEADS PARKED",rail._heads_parked(),"Open the hip clamp and pull back the foot clamp first.")
 	result.clamps_closed=need("CLAMPS CLOSED",rail.release==0,"GRAB the leg first.")
 	result.clamps_released=need("CLAMPS RELEASED",rail.release==5,"RELEASE the clamps first.")
 	result.empty_released=need("CLAMPS RELEASED",rail.release==5,"RELEASE the empty clamps first.")
 	result.braced=need("BRACES LOCKED",brace_error.is_empty(),brace_error)
 	result.foot_rig_clear=need("FOOT RIG CLEAR",not rail._leg_at_station() or rail._carrier_clear(),"Send the foot rig home first.")
-	result.strongback_stow=need("GALLERY STOWED",float(rail.get(side))<=rail.EPS,"Stow the "+("left" if rail.lane=="left" else "right")+" gallery first.")
-	result.galleries_not_high=need("GALLERIES NOT HIGH",rail.gallery_l<1+rail.EPS and rail.gallery_r<1+rail.EPS,"Lower the galleries from HIGH first.")
+	result.strongback_stow=need("GALLERY STOWED",float(rail.get(side))<=rail.EPS,"Stow the "+("left" if rail.lane=="left" else "right")+" walkway first.")
+	result.galleries_not_high=need("GALLERIES NOT HIGH",rail.gallery_l<1+rail.EPS and rail.gallery_r<1+rail.EPS,"Lower the walkways from HIGH first.")
 	result.on=need("BOGIE ON TABLE",rail.on_table(),"Drive the bogie back onto the table first.")
 	result.at_hip=need("TABLE AT HIP",absf(rail.index_x-rail._lane_x())<=rail.EPS,"Move the table to the "+rail.lane+"-hip notch first.")
 	result.flat=need("LEG LYING FLAT",rail.tilt_deg<=rail.EPS and rail.rise_m<=rail.EPS,"Lower the leg on the tower first.")

@@ -246,7 +246,7 @@ func action_error(action: String) -> String:
 			if not _seat_holds_foot():return "The foot rig is at the seat."
 			if withdrawal>0:return "The foot rig has withdrawn."
 			if not _shin_bolted():return "Bolt the shin flange first."
-			if not _fork_engaged():return "Push the tailstock in first."
+			if not _fork_engaged():return "Push the foot clamp in first."
 			return ""
 		if carrying():
 			if rail != null and (not rail.can_construct() or rail.active_assembly!=receiving_assembly):return "Bring the matching leg rig home first."
@@ -254,17 +254,18 @@ func action_error(action: String) -> String:
 		elif _fork_holds():
 			# T06: run in low under the portal carriage to take the pallet back.
 			# Pallet #2 stays on the fork to the end (3.3).
-			if _rig_pallet()==2:return "The pallet stays on the tailstock."
-			if not _fork_engaged():return "Push the tailstock in first."
+			if _rig_pallet()==2:return "The pallet stays on the foot clamp."
+			if not _fork_engaged():return "Push the foot clamp in first."
 			if rail!=null and rail._leg_at_station():return "Take the leg off the station first."
 		else:return "Crane the prepared foot onto the foot rig first."
 	if action == "return":
 		if path <= .0001:return "The foot rig is at dispatch."
 		if at_seat and _seat_holds_foot():
-			if _fork_holds():return "Pull the tailstock open first."
+			# Later parts come off before the clamp can let the pallet go.
 			var history: Array=game.model.assemblies[receiving_assembly].history
 			if history.is_empty() or history.back().slot!=slot:return "Remove the leg's later parts first."
-		elif at_seat and withdrawal<=.0001 and _fork_holds():return "Pull the tailstock open first."
+			if _fork_holds():return "Open the foot clamp first."
+		elif at_seat and withdrawal<=.0001 and _fork_holds():return "Open the foot clamp first."
 	return game.equipment.busy_reason("foot_transfer",equipment_id)
 
 ## SOLE UP/DOWN: one hold-E jog between parked (deep in the pit) and handover.

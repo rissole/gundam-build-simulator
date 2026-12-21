@@ -122,11 +122,13 @@ func pallet_recovery(game: Node, carrier: Node) -> void:
 	rail.tail_latched=true;rail.tail_carriage=0.0;rail.tail_quill=float(rail.spec.tailstock.quill.hold);rail._pose()
 	expect(not carrier.holds_pallet() and rail.tailstock_state()=="hold" and shown.call(),"the tailstock holds the pallet away from the foot rig")
 	expect(carrier.receiving_error("right_foot")=="Recover the sole pallet first.","the right foot cannot land on a bare sole support: "+carrier.receiving_error("right_foot"))
-	expect(carrier.action_error("advance")=="Push the tailstock in first.","T06 waits for the tailstock to bring the pallet back: "+carrier.action_error("advance"))
+	expect(carrier.action_error("advance")=="Push the foot clamp in first.","T06 waits for the tailstock to bring the pallet back: "+carrier.action_error("advance"))
 	expect(carrier.manual_state().bolted==false,"the bare sole support is not bolted to a pallet")
-	if not operate(rail,"tailstock:in"):return
+	expect(rail.tap_stroke()=="in","the tailstock tap pushes in from HOLD")
+	if not operate(rail,"tailstock"):return
 	expect(rail.tailstock_state()=="engaged","IN returns the pallet to the seat")
-	expect(rail.stroke_tailstock("open").contains("Bolt the foot rig"),"OPEN waits for the foot rig to bolt on")
+	expect(rail.stroke_tailstock("open")=="Press Next on the foot rig first.","OPEN waits for the foot rig to bolt on")
+	expect(rail.tap_stroke()=="away","before the foot rig bolts on, the tap would pull back to HOLD")
 	# T06: Next drops the empty support low, then runs it in under the carriage.
 	if not operate(carrier,"advance"):return
 	expect(carrier.path==0 and is_equal_approx(carrier.withdrawal,1.0),"the empty support drops low at dispatch first")
@@ -136,8 +138,9 @@ func pallet_recovery(game: Node, carrier: Node) -> void:
 		if not carrier.moving:break
 		carrier.physics(.1)
 	expect(carrier.path==carrier.last_phase and carrier.withdrawal==0 and carrier.bolted_at_seat() and carrier.manual_state().bolted,"at the seat the support rises to the pallet's back and bolts on")
-	expect(carrier.action_error("return")=="Pull the tailstock open first.","the foot rig cannot leave with the fork still on the pins: "+carrier.action_error("return"))
-	if not operate(rail,"tailstock:open"):return
+	expect(carrier.action_error("return")=="Open the foot clamp first.","the foot rig cannot leave with the fork still on the pins: "+carrier.action_error("return"))
+	expect(rail.tap_stroke()=="open","with the foot rig bolted on, the tap opens the fork")
+	if not operate(rail,"tailstock"):return
 	expect(rail.tailstock_state()=="open" and not rail.tail_latched and carrier.holds_pallet() and shown.call(),"OPEN leaves the pallet on the foot rig at the seat")
 	var at_seat: Transform3D=carrier.pallet_frame()
 	for stop in range(3):

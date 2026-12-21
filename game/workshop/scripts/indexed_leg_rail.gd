@@ -4,8 +4,9 @@ extends CraneParticipant
 ## turns over on a headstock cup at the ball and a tailstock fork on the sole
 ## pallet while the holder stays parked; fixed towers at each bay stop tilt and
 ## raise the leg into the hip. Each control moves exactly one mechanism and sits
-## beside it: tailstock and headstock drags, a turnover box at the foot end, the
-## transfer stick, a lever on each gallery deck, the bogie box on the table, a
+## beside it: E taps on the tailstock and headstock grips (players see "Foot
+## clamp" and "Hip clamp"), a turnover box at the foot end, the transfer stick, a
+## lever on each gallery deck ("Walkway lever"), the bogie box on the table, a
 ## RISE/LOWER box on each tower and the clamps switch on the bogie. Controls refuse
 ## with one short reason; they never operate another machine. Model ownership
 ## changes only at a supported mount/unmount.
@@ -34,8 +35,9 @@ const GALLERY_SPEED = .35
 const LEVER_GATE_HEIGHT = .64
 const LEVER_DETENT_DEPTH = -.115
 const HOLDS = ["travel+","travel-","rise+","rise-","lift+","lift-","roll+","roll-"]
-const DRAGS = ["lever","tailstock","headstock","gallery_l","gallery_r"]
-const TAPS = ["clamps","next_leg"]
+const DRAGS = ["lever","gallery_l","gallery_r"]
+## The tailstock and headstock taps run the one stroke their state allows.
+const TAPS = ["clamps","next_leg","tailstock","headstock"]
 const FIELDS = ["index_x","travel_z","tilt_deg","rise_m","roll_deg","roll_height_m","release","headstock","tail_carriage","tail_quill","gallery_l","gallery_r"]
 const GALLERY_STOPS = ["stow","low","high"]
 const MANUAL_COMMANDS = ["headstock:grip","headstock:park","support:under","support:away","support:open","lift:up","lift:down","roll:180","roll:0",
@@ -150,7 +152,11 @@ func _hold(held: bool, _delta: float, action: String) -> void:
 	if action in DRAGS:
 		if held:_drag_tick(action)
 		else:_drag_end()
-	else:set_jog(action if held else "")
+		return
+	set_jog(action if held else "")
+	# A refusal answers one press: releasing E clears it, so the next press
+	# reports again (the registry toasts a reason only when it changes).
+	if not held and not moving and not blocked_reason.is_empty():blocked_reason="";_refresh()
 
 ## The one held arrow. Automation drives the same input as Hold E.
 func set_jog(action: String) -> void:
@@ -166,81 +172,82 @@ func jog_settled() -> bool:return not jog.is_empty() and jog_done and blocked_re
 func _sync_moving() -> void:
 	moving=not jog.is_empty() or not drag.is_empty() or table_goal>=0 or service_goal>=0 or head_goal>=0 or not tail_plan.is_empty() or not gallery_goal.is_empty()
 
-## Hand point: where the grabbed point sits in front of the camera while E is held.
-func _hand() -> Variant:
+## How far along its gate the player's aim has carried the grabbed knob: the
+## point on the knob's travel line nearest the aim ray, measured from where the
+## grab started. Any stand that sees the gate across or at a slant works (the
+## stick across the gate, a gallery lever fore and aft); null when the aim runs
+## along the gate or points away from it.
+func _drag_travel() -> Variant:
 	var camera=game.get("camera")
 	if not is_instance_valid(camera):return null
-	return camera.global_position-camera.global_transform.basis.z*float(drag.get("distance",1.5))
+	var origin: Vector3=camera.global_position;var ray: Vector3=-camera.global_transform.basis.z
+	var axis: Vector3=drag.axis;var w: Vector3=drag.start-origin
+	var b: float=axis.dot(ray);var denominator: float=1.0-b*b
+	if denominator<.02:return null
+	var along: float=(b*ray.dot(w)-axis.dot(w))/denominator
+	var depth: float=(ray.dot(w)-b*axis.dot(w))/denominator
+	return along if depth>0 else null
 
-## A drag grabs the control where the player looks. The stick and the gallery
-## levers follow the hand to a notch; the tailstock and headstock take one stroke
-## from the hand's direction (push toward the leg, pull away) and run it out.
+## A drag grabs the stick or a gallery lever where it stands; the knob then
+## follows the aim along its gate to a notch, released on E up.
 func _drag_tick(action: String) -> void:
 	if drag.is_empty():
-		var error=_drag_error(action)
+		var error=action_error(action)
 		if not error.is_empty():blocked_reason=error;_refresh();return
-		var camera=game.get("camera")
-		var grabbed: Vector3=_grab_point(action)
-		drag={"kind":action,"start":grabbed,"distance":camera.global_position.distance_to(grabbed) if is_instance_valid(camera) else 1.5}
+		blocked_reason=""
+		var pivot: Node3D=lever_pivot if action=="lever" else gallery_levers[action]
+		var angle: float=deg_to_rad(lever_angle if action=="lever" else float(gallery_angles[action]))
+		var radius: float=1.02 if action=="lever" else .82
+		var frame: Basis=pivot.get_parent().global_transform.basis.orthonormalized()
+		drag={"kind":action,"start":_grab_point(action),"axis":frame.x if action=="lever" else frame.z,"height":radius*cos(angle),"offset":radius*sin(angle)}
+		var start=_drag_travel()
+		drag.zero=start if start!=null else 0.0
 		_sync_moving()
-	var hand=_hand()
-	if hand==null:return
-	match action:
-		"lever":
-			var local: Vector3=lever_pivot.get_parent().to_local(hand)-lever_pivot.position
-			var stops=notches()
-			lever_angle=clampf(rad_to_deg(atan2(local.x,maxf(.05,local.y))),stops.front().angle,stops.back().angle)
-			_refresh()
-		"gallery_l","gallery_r":
-			var pivot: Node3D=gallery_levers[action]
-			var local: Vector3=pivot.get_parent().to_local(hand)-pivot.position
-			gallery_angles[action]=clampf(rad_to_deg(atan2(local.z,maxf(.05,local.y))),-30,30)
-			_refresh()
-		"tailstock","headstock":
-			# Toward the leg: the tailstock pushes along +z, the headstock along -x.
-			var moved: Vector3=hand-drag.start
-			var along: float=moved.z if action=="tailstock" else -moved.x
-			if absf(along)<.12:return
-			var stroke: String=(("in" if along>0 else _pull_stroke()) if action=="tailstock" else ("grip" if along>0 else "park"))
-			drag={}
-			var error: String=stroke_tailstock(stroke) if action=="tailstock" else stroke_headstock(stroke)
-			if not error.is_empty():blocked_reason=error
-			_sync_moving();_refresh()
+	var travel=_drag_travel()
+	if travel==null:return
+	var angle: float=rad_to_deg(atan2(float(drag.offset)+float(travel)-float(drag.zero),float(drag.height)))
+	if action=="lever":
+		var stops=notches()
+		lever_angle=clampf(angle,stops.front().angle,stops.back().angle)
+	else:gallery_angles[action]=clampf(angle,-30,30)
+	_refresh()
 
-func _drag_error(action: String) -> String:
-	var error=action_error(action)
-	if not error.is_empty() or action not in ["tailstock","headstock"]:return error
-	# One of the two directions must be available to grab the control.
-	if action=="tailstock":
-		var push: String=_tail_error("in");var pull: String=_tail_error(_pull_stroke())
-		return "" if push.is_empty() or pull.is_empty() else (push if tail_quill<EPS else pull)
-	var grip: String=_head_error("grip");var park: String=_head_error("park")
-	return "" if grip.is_empty() or park.is_empty() else (grip if headstock<.5 else park)
+## The tailstock tap's stroke: IN unless the fork is in; then OPEN where the
+## pallet may leave it, otherwise AWAY.
+func tap_stroke() -> String:
+	var engaged_now: bool=tail_latched and absf(tail_quill-float(spec.tailstock.quill.engaged))<=EPS
+	return _pull_stroke() if engaged_now else "in"
 
 ## Pulling the tailstock: OPEN where it may leave the pallet, otherwise AWAY.
 func _pull_stroke() -> String:return "open" if _tail_error("open").is_empty() else "away"
 
+## The headstock tap's stroke: grip, or park once it grips.
+func head_tap() -> String:return "park" if headstock>=.5 else "grip"
+
 func _grab_point(action: String) -> Vector3:
-	var pieces: Dictionary=layout.cradle.pieces
 	match action:
 		"lever":return lever_pivot.global_transform*Vector3(0,1.02,0)
-		"tailstock":return pieces.TailstockFace.visual.global_position
-		"headstock":return pieces.HeadstockArm.visual.global_position
-	return gallery_levers[action].global_transform*Vector3(0,.55,0)
+		"tailstock":return layout.cradle.pieces.TailstockFace.visual.global_position
+		"headstock":return layout.cradle.pieces.HeadstockArm.visual.global_position
+	return gallery_levers[action].global_transform*Vector3(0,.82,0)
 
 func _drag_end() -> void:
 	var kind: String=drag.get("kind","")
 	drag={}
 	_sync_moving()
-	# Releasing a stick leaves it in the nearest notch and starts its mechanism.
+	# Releasing a stick leaves it in the nearest notch and starts its mechanism;
+	# a refused notch springs back and says why (the registry toasts it once,
+	# and the next grab clears it). A grab that was refused clears its reason.
+	var error: String=""
 	if kind=="lever":
 		var best: Dictionary={}
 		for notch in notches():
 			if best.is_empty() or absf(notch.angle-lever_angle)<absf(best.angle-lever_angle):best=notch
-		throw_lever(best.x)
+		error=throw_lever(best.x)
 	elif kind in ["gallery_l","gallery_r"]:
 		var stop: int=clampi(roundi(gallery_angles[kind]/30.0)+1,0,2)
-		throw_gallery(kind,stop)
+		error=throw_gallery(kind,stop)
+	if not moving:blocked_reason=error
 	_refresh()
 
 ## Selects a notch; the table drives there and stops. A locked lever refuses.
@@ -271,9 +278,10 @@ func _gallery_error(side: String, stop: int) -> String:
 	if stop==2 and (absf(roll_deg-180)>EPS or roll_height_m<_lift_max()-EPS):return "HIGH only with the leg rolled to 180 and raised."
 	return ""
 
-## Tailstock strokes (one drag control): in, away, open. Each runs to its end.
+## Tailstock strokes: in, away, open. Each runs to its end. The tap runs
+## tap_stroke(); stages and tests may name the stroke.
 func stroke_tailstock(kind: String) -> String:
-	var error: String=action_error("tailstock")
+	var error: String=_ready_error("tailstock")
 	if error.is_empty():error=_tail_error(kind)
 	if not error.is_empty():return error
 	var q: Dictionary=spec.tailstock.quill
@@ -291,27 +299,30 @@ func _tail_error(kind: String) -> String:
 	var hold_now: bool=tail_latched and absf(tail_quill-float(q.hold))<=EPS
 	match kind:
 		"in":
-			if engaged_now:return "The tailstock is already in."
+			if engaged_now:return "The foot clamp is already in."
 			if _leg_at_station():
 				if roll_deg!=0 or roll_height_m!=0:return "Lower the turnover first."
 				if not hold_now and not _pallet_seated():return "Seat the foot on the foot rig first."
 				return ""
-			return "" if hold_now else "Nothing for the tailstock to take."
+			return "" if hold_now else "Dock the foot first."
 		"away":
-			if not engaged_now:return "The tailstock is not in."
-			if _carrier_bolted():return "Withdraw the foot rig first."
+			if not engaged_now:return "The foot clamp is not in."
+			# It holds the pallet under the leg from S03 until the leg is
+			# built (D01); `hold` on an unbuilt leg is not a valid state.
+			if _leg_at_station() and not game.model.milestone(active_assembly,"structural_ready"):return "Finish the leg first."
+			if _carrier_bolted():return "Press Next on the foot rig first."
 			if _leg_at_station() and release!=0:return "GRAB the leg first."
 			return ""
 		"open":
-			if not engaged_now:return "The tailstock is not in."
-			if not _carrier_bolted():return "Bolt the foot rig to the pallet first."
+			if not engaged_now:return "The foot clamp is not in."
+			if not _carrier_bolted():return "Press Next on the foot rig first."
 			if _leg_at_station() and not _foot_only():return "Take the leg off the station first."
 			return ""
-	return "Unknown tailstock stroke."
+	return "Unknown foot clamp stroke."
 
 ## Headstock: grip closes the cup on the ball; park opens it and backs off.
 func stroke_headstock(kind: String) -> String:
-	var error: String=action_error("headstock")
+	var error: String=_ready_error("headstock")
 	if error.is_empty():error=_head_error(kind)
 	if not error.is_empty():return error
 	head_goal=1.0 if kind=="grip" else 0.0
@@ -320,12 +331,13 @@ func stroke_headstock(kind: String) -> String:
 
 func _head_error(kind: String) -> String:
 	if kind=="grip":
-		if headstock>=1-EPS:return "The headstock is already gripping."
-		if not _leg_at_station():return "Bring a leg to the build station first."
+		if headstock>=1-EPS:return "The hip clamp is already closed."
+		# The empty hand at the station waits for a leg with its beam.
+		if not _leg_at_station():return "Fit the upper-leg beam first." if at_station() and not _mounted() else "Bring a leg to the build station first."
 		if roll_deg!=0 or roll_height_m!=0:return "Lower the turnover first."
 		if not _spar_fitted():return "Fit the upper-leg beam first."
 		return ""
-	if headstock<=EPS:return "The headstock is parked."
+	if headstock<=EPS:return "The hip clamp is open."
 	if _leg_at_station() and release!=0:return "GRAB the leg first."
 	return ""
 
@@ -337,15 +349,13 @@ func controls() -> Array[Dictionary]:
 		var action: String=_base(entry.action)
 		entry.label={"travel+":"Bogie: travel to the bay","travel-":"Bogie: travel to the table","rise+":"Tower: rise","rise-":"Tower: lower","next_leg":"Next leg: "+other,
 			"lift+":"Turnover: raise","lift-":"Turnover: lower","roll+":"Turnover: roll to 180","roll-":"Turnover: roll to 0","lever":"Transfer table lever",
-			"clamps":"Leg clamps: "+("grab" if release>=2.5 else "release"),"tailstock":"Tailstock: "+_tail_label(),"headstock":"Headstock: "+("park" if headstock>=.5 else "grip"),
-			"gallery_l":"Gallery lever","gallery_r":"Gallery lever"}.get(action,action)
+			"clamps":"Leg clamps: "+("grab" if release>=2.5 else "release"),"tailstock":"Foot clamp","headstock":"Hip clamp",
+			"gallery_l":"Walkway lever","gallery_r":"Walkway lever"}.get(action,action)
+		# The two clamp grips: their name, and the one stroke a tap runs.
+		if action=="tailstock":entry.verb={"in":"Push in","away":"Pull back","open":"Open"}[tap_stroke()]
+		elif action=="headstock":entry.verb="Open" if head_tap()=="park" else "Close"
 		result.append(entry)
 	return result
-
-## The stroke a drag would take now: IN unless the fork is in.
-func _tail_label() -> String:
-	var engaged_now: bool=tail_latched and absf(tail_quill-float(spec.tailstock.quill.engaged))<=EPS
-	return _pull_stroke() if engaged_now else "in"
 
 ## The manual's gold glow marks small on-rig controls only (tailstock, headstock,
 ## clamp switch); the stick, gallery levers and box buttons never glow.
@@ -358,15 +368,15 @@ func manual_control_actions(objective: Dictionary) -> Array:
 func manual_commands() -> Array:return MANUAL_COMMANDS
 func command_label(action: String, _task: String = "") -> String:
 	if action.begins_with("gallery_"):return "set it to "+action.get_slice(":",1).to_upper()
-	return {"headstock:grip":"push it onto the ball","headstock:park":"pull it back","support:under":"push it in","support:away":"pull it away","support:open":"pull it open",
+	return {"headstock:grip":"close it","headstock:park":"open it","support:under":"push it in","support:away":"pull it back","support:open":"open it",
 		"lift:up":"hold RAISE","lift:down":"hold LOWER","roll:180":"hold ROLL to 180","roll:0":"hold ROLL to 0",
 		"table:hip":"move it to the "+_detent_label(_lane_x()),"travel:bay":"hold TO BAY","rise":"hold RISE","clamps:release":"tap RELEASE",
 		"lower":"hold LOWER","travel:home":"hold TO TABLE","table:build":"move it to the "+_detent_label(float(spec.station_x)),"clamps:grab":"tap GRAB","next_leg":"tap NEXT LEG","table:park":"push it to the "+_detent_label(_parking_x())}.get(action,"")
 func manual_subject(objective: Dictionary) -> String:
 	var command: String=objective.get("command","")
-	if command.begins_with("support:"):return "Tailstock"
-	if command.begins_with("headstock:"):return "Headstock"
-	if command.begins_with("gallery_"):return "Gallery lever"
+	if command.begins_with("support:"):return "Foot clamp"
+	if command.begins_with("headstock:"):return "Hip clamp"
+	if command.begins_with("gallery_"):return "Walkway lever"
 	if command.begins_with("lift:") or command.begins_with("roll:"):return "Turnover box"
 	if command in ["rise","lower"]:return "Tower box"
 	return {"table:hip":"Transfer table lever","table:build":"Transfer table lever","table:park":"Transfer table lever","clamps:release":"Leg clamps switch","clamps:grab":"Leg clamps switch"}.get(command,"Bogie box")
@@ -499,7 +509,9 @@ func retention_state(model: AssemblyModel = null, controls_state: Dictionary = {
 func _needs(action: String) -> Array:
 	return Interlocks.needs(self,action)
 
-func action_error(action: String) -> String:
+## The refusals every control shares: pause, the wrong tower, a moving rig or a
+## busy peer.
+func _ready_error(action: String) -> String:
 	if game.paused:return "Resume the workshop first."
 	var tower: String=_tower_error(action)
 	if not tower.is_empty():return tower
@@ -508,8 +520,12 @@ func action_error(action: String) -> String:
 	if action==jog or drag.get("kind","")==action:return ""
 	var retarget: bool=(action=="clamps" and service_goal>=0) or (action=="lever" and table_goal>=0)
 	if moving and not retarget:return "Wait for the leg rig to stop."
-	var peer: String=game.equipment.busy_reason("rail",equipment_id)
-	if not peer.is_empty():return peer
+	return game.equipment.busy_reason("rail",equipment_id)
+
+func action_error(action: String) -> String:
+	var ready: String=_ready_error(action)
+	if not ready.is_empty() or _base(action)==jog or drag.get("kind","")==_base(action):return ready
+	action=_base(action)
 	match action:
 		"lift+","lift-","roll+","roll-":
 			if not _loaded():return "Turn over a leg only."
@@ -520,12 +536,12 @@ func action_error(action: String) -> String:
 		"rise+":
 			if engaged and _mounted():return "The leg is already seated."
 		"clamps":return _clamp_error()
-		"tailstock":return ""
-		"headstock":return ""
+		"tailstock":return _tail_error(tap_stroke())
+		"headstock":return _head_error(head_tap())
 		"next_leg":
 			if not at_station() or roll_deg!=0 or roll_height_m!=0:return "Bring the rig to the build station first."
 			if _loaded():return "Finish or park this leg first."
-			if not _heads_parked():return "Park the headstock and tailstock first."
+			if not _heads_parked():return "Open the hip clamp and pull back the foot clamp first."
 			if release!=5:return "RELEASE the empty clamps first."
 			return ""
 	for need in _needs(action):
@@ -541,7 +557,7 @@ func _clamp_error() -> String:
 	if not at_station():return "Release only at the build station or the docked leg."
 	if _loaded():
 		if roll_deg!=0 or roll_height_m!=0:return "Lower the turnover first."
-		if not _heads_gripping():return "Grip with the headstock and tailstock first."
+		if not _heads_gripping():return "Close the hip and foot clamps first."
 	return ""
 
 func request(action: String) -> String:
@@ -549,6 +565,8 @@ func request(action: String) -> String:
 	if action.begins_with("headstock:"):return stroke_headstock(action.get_slice(":",1))
 	var error=action_error(action)
 	if not error.is_empty():return error
+	if action=="tailstock":return stroke_tailstock(tap_stroke())
+	if action=="headstock":return stroke_headstock(head_tap())
 	if action in HOLDS:return "Hold E on this control to operate it."
 	if action in DRAGS:return "Look at it and hold E to move it."
 	load_geometry.invalidate();blocked_reason="";motion_obstruction={}

@@ -285,19 +285,18 @@ func index_to(rail: Node, x: float) -> String:
 	if error.is_empty() and not is_equal_approx(rail.index_x,x):error="The table did not reach X"+str(x)+"."
 	return "" if error.is_empty() else "leg_rail lever: "+error
 
-## One tailstock stroke (in, away, open), as the player's push or pull runs it.
+## One tailstock stroke (in, away, open), run as the player's E tap on the
+## grip runs it: the tap must choose that stroke now.
 func tail_stroke(rail: Node, kind: String) -> String:
-	_observe(rail,"tailstock")
-	var error: String=rail.stroke_tailstock(kind)
-	if error.is_empty():error=settle(rail)
-	return "" if error.is_empty() else "leg_rail tailstock "+kind+": "+error
+	if rail.tap_stroke()!=kind:return "leg_rail tailstock "+kind+": the tap runs "+rail.tap_stroke()+" here."
+	var error: String=command(rail,"tailstock")
+	return "" if error.is_empty() else error+" ("+kind+")"
 
-## The headstock to grip or park.
+## The headstock to grip or park, by the player's E tap on its grip.
 func head_stroke(rail: Node, kind: String) -> String:
-	_observe(rail,"headstock")
-	var error: String=rail.stroke_headstock(kind)
-	if error.is_empty():error=settle(rail)
-	return "" if error.is_empty() else "leg_rail headstock "+kind+": "+error
+	if rail.head_tap()!=kind:return "leg_rail headstock "+kind+": the tap runs "+rail.head_tap()+" here."
+	var error: String=command(rail,"headstock")
+	return "" if error.is_empty() else error+" ("+kind+")"
 
 ## One gallery lever to STOW (0), LOW (1) or HIGH (2).
 func gallery_to(rail: Node, side: String, stop: int) -> String:

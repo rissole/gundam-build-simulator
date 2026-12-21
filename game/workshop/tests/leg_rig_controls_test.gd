@@ -87,11 +87,14 @@ func settle() -> void:
 		tick()
 	expect(not rail.moving,"programmatic motion finishes: "+rail.blocked_reason)
 
+## One E tap on the tailstock grip, which must run `kind` now.
 func stroke(kind: String) -> void:
-	var error: String=rail.stroke_tailstock(kind);expect(error.is_empty(),"tailstock "+kind+" accepted: "+error)
+	expect(rail.tap_stroke()==kind,"the tailstock tap runs "+kind+", got "+rail.tap_stroke())
+	var error: String=rail.request("tailstock");expect(error.is_empty(),"tailstock "+kind+" accepted: "+error)
 	settle()
 func head(kind: String) -> void:
-	var error: String=rail.stroke_headstock(kind);expect(error.is_empty(),"headstock "+kind+" accepted: "+error)
+	expect(rail.head_tap()==kind,"the headstock tap runs "+kind+", got "+rail.head_tap())
+	var error: String=rail.request("headstock");expect(error.is_empty(),"headstock "+kind+" accepted: "+error)
 	settle()
 func gallery(side: String, stop: int) -> void:
 	var error: String=rail.throw_gallery(side,stop);expect(error.is_empty(),side+" to "+str(stop)+" accepted: "+error)
@@ -160,7 +163,8 @@ func run() -> void:
 	var stowed_beam=geometry.filter(func(r):return r.id=="CradleBeam_R")[0]
 	expect(stowed_beam.pose.origin.y<1.0,"the stowed right strongback lies low on the bogie")
 
-	# Physical controls: one input each, holds on held arrows, drags on handles.
+	# Physical controls: one input each, holds on held arrows and levers, taps
+	# on the clamp grips and switches.
 	var actions: Dictionary={}
 	for entry in rail.buttons:
 		actions[entry.action]=int(actions.get(entry.action,0))+1
@@ -172,8 +176,11 @@ func run() -> void:
 
 	# The empty holder rule: nothing carried, every holder move needs release 5.
 	refusal("lever","RELEASE the empty clamps","empty holder at release 0 cannot index")
-	expect(rail.stroke_tailstock("in").contains("Nothing for the tailstock"),"an empty station gives the tailstock nothing to take")
-	expect(rail.stroke_headstock("grip").contains("Bring a leg"),"the headstock grips only a leg at the station")
+	expect(rail.stroke_tailstock("in")=="Dock the foot first.","an empty station gives the tailstock nothing to take")
+	expect(rail.tap_stroke()=="in" and rail.action_error("tailstock")=="Dock the foot first.","the tailstock tap would push in, and its prompt says why it can't")
+	var tail_entry: Dictionary=rail.controls().filter(func(c):return c.action=="tailstock")[0]
+	expect(tail_entry.label=="Foot clamp" and tail_entry.verb=="Push in","the tailstock grip reads as the foot clamp with its one stroke: "+str([tail_entry.label,tail_entry.get("verb","")]))
+	expect(rail.stroke_headstock("grip")=="Fit the upper-leg beam first.","the empty hand at the station: the headstock waits for a leg with its beam")
 	expect(rail.throw_gallery("gallery_l",2).contains("HIGH only"),"HIGH needs the leg rolled to 180 and raised")
 	expect(rail.request("next_leg").contains("RELEASE") or not rail.action_error("next_leg").is_empty(),"NEXT LEG needs the empty clamps released")
 
@@ -191,13 +198,14 @@ func run() -> void:
 	expect(rail.tailstock_state()=="engaged" and rail.tail_latched and rail.manual_state().tailstock=="engaged","IN runs the carriage down and the quill onto the lug pins")
 	var pallet=holder.cradle.pieces.get("Pallet_toe",{})
 	expect(pallet.has("visual") and pallet.visual.visible,"the fork holds the pallet")
-	refusal("lift+","headstock","the turnover needs both heads gripping")
-	expect(rail.stroke_tailstock("away").contains("Withdraw the foot rig"),"AWAY waits for the foot rig to withdraw (T05)")
+	refusal("lift+","Close the hip and foot clamps","the turnover needs both heads gripping")
+	expect(rail.stroke_tailstock("away")=="Press Next on the foot rig first.","AWAY waits for the foot rig to withdraw (T05)")
+	expect(rail.tap_stroke()=="away" and rail.action_error("tailstock")=="Press Next on the foot rig first.","the tap would pull back; its prompt names the foot rig")
 	carrier.bolted=false
 	head("grip")
 	expect(rail.headstock==1 and rail._heads_gripping(),"the headstock closes its cup on the ball")
 	refusal("lift+","RELEASE","lift needs the clamps released")
-	refusal("lever","Park the headstock","the table needs the heads parked")
+	refusal("lever","Open the hip clamp","the table needs the heads parked")
 	refusal("lift+","RELEASE","turnover before release is refused")
 	# A player on the left gallery deck, which the fold does not move, rides
 	# the rig but is in the struts' way: the fold waits, then resumes.
@@ -232,7 +240,7 @@ func run() -> void:
 	expect(is_equal_approx(rolled.origin.y,lying.origin.y+1.25) and rolled.basis.is_equal_approx(Basis(Vector3.RIGHT,PI/2)*Basis(Vector3.UP,PI)),"rolled 180 about the leg axis at 3.6 m")
 	gallery("gallery_l",2);gallery("gallery_r",2)
 	expect(rail.gallery_l==2 and rail.gallery_r==2 and rail.manual_state().gallery_l=="high","galleries go HIGH with the rear open")
-	refusal("roll-","galleries from HIGH","HIGH galleries lock the roll")
+	refusal("roll-","walkways from HIGH","HIGH galleries lock the roll")
 	gallery("gallery_l",1);gallery("gallery_r",1)
 	jog("roll-");jog("lift-")
 	expect(rail.roll_deg==0 and rail.roll_height_m==0,"the leg rolls back and lowers onto the holder")
@@ -249,7 +257,7 @@ func run() -> void:
 	var deck=holder.cradle.pieces.GalleryL_Deck.visual
 	expect(absf(deck.global_position.x-(spec.lanes.left-2.575))<.01,"the left gallery rides the table")
 	expect(not holder.cradle.pieces.Pallet_toe.visual.global_position.x==spec.lanes.left and absf(holder.cradle.pieces.Pallet_toe.visual.global_position.x-spec.station_x)<.01,"the pallet stays on the tailstock at the station")
-	refusal("travel+","Stow the left gallery","the strongback-side gallery must stow before travel")
+	refusal("travel+","Stow the left walkway","the strongback-side gallery must stow before travel")
 	gallery("gallery_l",0)
 	braces.missing="Lock the braces.";refusal("travel+","braces","travel requires braces");braces.missing=""
 	# Off the table the strongback-side leaf stays stowed (its cuts line up

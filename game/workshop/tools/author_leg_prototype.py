@@ -624,7 +624,8 @@ def robot_documents(check=False):
     page(pages, "Secure the ankle flange", "", flange_slots, ["LG-100__001", "FA-201__001"], goal="Bolt the shin flange and engage both ankle braces.", objectives=[dict(op="fit", slots=list(flange_slots))] + engage("ankle") + deepcopy(RELEASE), note=dict(at=0, text="Insert the bolts from the knee side, toward the foot."))
     # Leg S03 and foot T05 (leg holder Revision 3.1): the tailstock fork takes
     # sole pallet #1's lug pins, then the foot rig withdraws and goes home.
-    page(pages, "Hand the foot to the tailstock", "", [], goal="Push the tailstock in, then withdraw the foot rig and send it home.", objectives=[
+    # Players know the tailstock as the foot clamp, the headstock as the hip clamp.
+    page(pages, "Clamp the foot", "", [], goal="Push the foot clamp in, then withdraw the foot rig and send it home.", objectives=[
         dict(op="operate", machine="leg_rail", command="support:under"),
         dict(op="operate", machine="foot_carrier", command="withdraw"),
         dict(op="operate", machine="foot_carrier", command="return:home")])
@@ -636,7 +637,7 @@ def robot_documents(check=False):
     page(pages, "Retain the knee axle", "", cap_slots, ["LG-110__001", "LG-140__001"], goal="Cap the axle and engage both knee braces.", objectives=[dict(op="fit", slots=[cap_slots[0]]), dict(op="fit", slots=list(cap_slots[1:]))] + engage("knee") + deepcopy(RELEASE), note=dict(at=0, text="Work from the side opposite the axle aisle."))
     delivery("Deliver the Upper-leg beam", "spar", "LG-120", "fork flange")
     page(pages, "Fasten the Upper-leg beam flange", "", spar_slots[1:], ["LG-110__001", "LG-120__001"], goal="Bolt the beam flange and engage both flange braces.", objectives=[dict(op="fit", slots=list(spar_slots[1:]))] + engage("beam") + deepcopy(RELEASE), note=dict(at=0, text="Bolt from the hip side with M24 × 100, not the hip's M24 × 140."))
-    pages.append(dict(title="Structural leg ready", view="prepared", slots=[], body="To park, pull the tailstock away and push the table lever to the far left (PARK). For rear work: headstock on, RELEASE the clamps, RAISE and ROLL to 180; reverse it and GRAB."))
+    pages.append(dict(title="Structural leg ready", view="prepared", slots=[], body="To park, pull back the foot clamp and push the table lever to the far left (PARK). For rear work: close the hip clamp, RELEASE the leg clamps, RAISE and ROLL to 180; reverse it and GRAB."))
     pages.append(dict(title="Supported construction recovery", view="overview", slots=[], body="To remove a part, attach the crane to it before Z takes out its hardware, newest first. Unplug FA-605 before removing the shin. Detach the crane only once the part is back on its rig."))
     # Foot T06 (leg holder Revision 3.2: one pallet), after the left leg's
     # release page: the docking chapter lists it; the right leg drops it.

@@ -312,14 +312,14 @@ func run() -> void:
 		if owner!="pelvis":expect(parking_pages>0,owner+" has authored parking guidance")
 	# Leg S03 / foot T05: the tailstock takes the pallet, then the foot rig
 	# withdraws and goes home.
-	var handoff := page_named(definitions[left_definition].manual,"Hand the foot to the tailstock")
+	var handoff := page_named(definitions[left_definition].manual,"Clamp the foot")
 	var handoff_text: Array[String] = []
 	for objective in handoff.objectives:handoff_text.append(Objectives.text(game,"left_leg",objective))
-	expect(handoff_text==["Tailstock: push it in","Foot rig: Next — backs it off the pallet and lowers it","Foot rig: Back — repeat until it is back at dispatch"],"hand-off text names each physical control, got "+str(handoff_text))
+	expect(handoff_text==["Foot clamp: push it in","Foot rig: Next — backs it off the pallet and lowers it","Foot rig: Back — repeat until it is back at dispatch"],"hand-off text names each physical control, got "+str(handoff_text))
 	var seat := page_named(definitions.pelvis.manual,"Seat the leg in the hip assembly")
 	var seat_text: Array[String] = []
 	for objective in seat.objectives:seat_text.append(Objectives.text(game,"pelvis",objective))
-	expect(seat_text==["Headstock: pull it back","Tailstock: pull it away","Transfer table lever: move it to the right end (LEFT HIP)","Gallery lever: set it to STOW","Bogie box: hold TO BAY","Lower gantry: Open — 8.4 m, left lift","Tower box: hold RISE — until it seats in the hip to seat the structural left leg","Lower gantry: Close — 8.4 m, left lift"],"seat text names each physical control, got "+str(seat_text))
+	expect(seat_text==["Hip clamp: open it","Foot clamp: pull it back","Transfer table lever: move it to the right end (LEFT HIP)","Walkway lever: set it to STOW","Bogie box: hold TO BAY","Lower gantry: Open — 8.4 m, left lift","Tower box: hold RISE — until it seats in the hip to seat the structural left leg","Lower gantry: Close — 8.4 m, left lift"],"seat text names each physical control, got "+str(seat_text))
 	var at_home = Objectives.evaluate(game,"pelvis",seat)
 	expect(same_ticks(at_home,[false,false,false,false,false,false,false,false]),"leg rig gripping at the station ticks nothing, got "+str(at_home.ticked))
 	rail.headstock=0.0
@@ -380,7 +380,7 @@ func run() -> void:
 	expect(not recovery.is_empty() and not definitions.right_leg.manual.any(func(step):return str(step.title)=="Recover the sole pallet"),"the left leg alone has the pallet recovery page")
 	var recovery_text: Array[String] = []
 	for objective in recovery.get("objectives",[]):recovery_text.append(Objectives.text(game,"left_leg",objective))
-	expect(recovery_text==["Tailstock: push it in","Foot rig: Next — repeat until it bolts to the pallet","Tailstock: pull it open","Foot rig: Back — repeat until it is back at dispatch"],"recovery text names every physical control, got "+str(recovery_text))
+	expect(recovery_text==["Foot clamp: push it in","Foot rig: Next — repeat until it bolts to the pallet","Foot clamp: open it","Foot rig: Back — repeat until it is back at dispatch"],"recovery text names every physical control, got "+str(recovery_text))
 	var has_next_leg := false
 	for objective in releases[1].objectives:
 		if str(objective.get("command",""))=="next_leg":has_next_leg=true
