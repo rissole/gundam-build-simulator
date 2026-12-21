@@ -2,11 +2,13 @@ extends "res://tests/kit/harness.gd"
 ## Routine-runner setup, not a suite. One fresh workshop runs the shared stage
 ## sequence once and saves the workshop at each requested boundary, so tests
 ## that start there load the save instead of each staging from scratch
-## (boot_fixture in harness.gd). The runner names the folder and stages in
-## FIXTURE_ENV and FIXTURE_STAGES_ENV and releases each waiting test as soon as
-## its stage's file exists. Supplied progress only, never player evidence.
+## (boot_fixture in harness.gd). Requested mid-stage states (stage_recipes.gd)
+## are made afterwards from their boundary's save. The runner names the folder
+## and states in FIXTURE_ENV and FIXTURE_STAGES_ENV and releases each waiting
+## test as soon as its file exists. Supplied progress only, never player evidence.
 const Stages = preload("res://scripts/build_stages.gd")
 const Save = preload("res://scripts/workshop_save.gd")
+const Recipes = preload("res://tests/kit/stage_recipes.gd")
 const FIXTURE_STAGES_ENV = "GUNDAM_STAGE_FIXTURE_STAGES"
 
 func _initialize() -> void:call_deferred("run")
@@ -14,28 +16,51 @@ func _initialize() -> void:call_deferred("run")
 func run() -> void:
 	var folder: String = OS.get_environment(FIXTURE_ENV)
 	var wanted: Array = Array(OS.get_environment(FIXTURE_STAGES_ENV).split(",",false))
-	expect(not folder.is_empty() and not wanted.is_empty() and wanted.all(func(s):return s in Stages.ALL),"the runner names a folder and known stages: "+folder+" "+str(wanted))
+	expect(not folder.is_empty() and not wanted.is_empty() and wanted.all(func(s):return Recipes.known(s)),"the runner names a folder and known states: "+folder+" "+str(wanted))
+	var recipes: Array = wanted.filter(func(s):return Recipes.is_recipe(s))
+	# Boundaries to save: the stages asked for, plus any recipe base not saved yet.
+	var boundaries: Array = wanted.filter(func(s):return not Recipes.is_recipe(s))
+	for recipe in recipes:
+		var base: String = Recipes.base(recipe)
+		if base not in boundaries and not FileAccess.file_exists(folder.path_join(base+".json")):boundaries.append(base)
 	var game: Node = null
 	if checks.all(func(check):return check.passed):
 		DirAccess.make_dir_recursive_absolute(folder)
-		game = await boot_workshop()
-		var stages = Stages.new(game)
-		for stage in stages.stages():
-			var errors: Array[String] = stages.stage_errors(stage)
-			expect(errors.is_empty(),stage+" starts at its boundary: "+"; ".join(errors))
-			if not errors.is_empty():break
-			if stage in wanted:
-				# Written beside the file, then renamed: a waiting test never reads half a save.
-				var error: String = Save.new(game,folder.path_join(stage+".json")).write(game.save.snapshot())
-				expect(error.is_empty(),"the "+stage+" fixture is written: "+error)
-				print("STAGE_FIXTURE ",stage)
-				wanted.erase(stage)
-				if wanted.is_empty() or not error.is_empty():break
-			var error: String = stages.complete(stage)
-			expect(error.is_empty(),stage+" completes: "+error)
-			if not error.is_empty():break
-			await process_frame
-	expect(wanted.is_empty(),"every requested fixture is written; missing "+str(wanted))
+		if not boundaries.is_empty():
+			game = await boot_workshop()
+			var stages = Stages.new(game)
+			for stage in stages.stages():
+				var errors: Array[String] = stages.stage_errors(stage)
+				expect(errors.is_empty(),stage+" starts at its boundary: "+"; ".join(errors))
+				if not errors.is_empty():break
+				if stage in boundaries:
+					# Written beside the file, then renamed: a waiting test never reads half a save.
+					var error: String = Save.new(game,folder.path_join(stage+".json")).write(game.save.snapshot())
+					expect(error.is_empty(),"the "+stage+" fixture is written: "+error)
+					print("STAGE_FIXTURE ",stage)
+					boundaries.erase(stage)
+					if boundaries.is_empty() or not error.is_empty():break
+				var error: String = stages.complete(stage)
+				expect(error.is_empty(),stage+" completes: "+error)
+				if not error.is_empty():break
+				await process_frame
+			game.free();game = null
+			await frames(2)
+		expect(boundaries.is_empty(),"every requested boundary is written; missing "+str(boundaries))
+		# Each recipe from its boundary's save, in a workshop of its own.
+		for recipe in recipes:
+			game = await boot_save(folder.path_join(Recipes.base(recipe)+".json"),Recipes.base(recipe))
+			expect(game != null,"the "+Recipes.base(recipe)+" save restores for "+recipe)
+			if game == null:continue
+			var error: String = Recipes.make(game,recipe)
+			var problems: Array[String] = Recipes.errors(game,recipe) if error.is_empty() else []
+			expect(error.is_empty() and problems.is_empty(),recipe+" is reached: "+error+"; ".join(problems))
+			if error.is_empty() and problems.is_empty():
+				error = Save.new(game,folder.path_join(recipe+".json")).write(game.save.snapshot())
+				expect(error.is_empty(),"the "+recipe+" fixture is written: "+error)
+				print("STAGE_FIXTURE ",recipe)
+			game.free();game = null
+			await frames(2)
 	var passed: bool = checks.all(func(check):return check.passed)
 	print("STAGE_FIXTURES ","PASS " if passed else "FAIL ",checks.size()," checks")
 	if game != null:game.free()

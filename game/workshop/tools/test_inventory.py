@@ -11,6 +11,8 @@ ROUTINE = (
     'crane_gantry_test',
     'crane_policy_test',
     'crane_ride_test',
+    'crane_ride_landing_test',
+    'crane_ride_release_test',
     'crane_ride_routes_test',
     'equipment_clearance_test',
     'foot_rig_test',
@@ -121,6 +123,8 @@ DIAGNOSTIC = (
 # from scratch. Name -> the stage they start at. Diagnostics always stage.
 STAGED = {
     'crane_ride_test': 'pelvis',
+    'crane_ride_landing_test': 'pelvis_flight',
+    'crane_ride_release_test': 'pelvis_seated',
     'crane_ride_routes_test': 'left_leg_build',
     'foot_rig_test': 'actuator',
     'hip_build_drive_test': 'hip_frame',

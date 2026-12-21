@@ -34,6 +34,11 @@ need, into `verification/stage-fixtures/<key>/<stage>.json`. The runner prints
   `.import` settings, models, `tests/kit`, `project.godot`, `play.command`)
   and the Godot version. Editing a suite or a tool reuses the saves;
   older keys are deleted.
+- A fixture can also be a mid-stage state (`tests/kit/stage_recipes.gd`): a
+  boundary plus a few supplied console moves, made from that boundary's save
+  after the stage sequence. `pelvis_flight` (the hip hanging in free flight)
+  lets the hip delivery ride run as two cases: `crane_ride_test` (call to
+  free flight) and `crane_ride_landing_test` (free flight to the closed jaws).
 - A staged case starts as soon as its own stage's file exists; other cases run
   meanwhile. If the setup job fails, it fails the run and the staged cases stage
   themselves.

@@ -80,10 +80,15 @@ const FIXTURE_ENV = "GUNDAM_STAGE_FIXTURES"
 ## Each test loads its own copy and drops the save slot afterwards, so nothing
 ## it does writes back. A fixture that does not restore to a valid boundary is
 ## a save bug: it reports an error, and the caller stages from scratch instead.
+## `stage` may also name a mid-stage state (tests/kit/stage_recipes.gd).
 func boot_fixture(stage: String, settle_frames: int = 8, options: Dictionary = {}) -> Node:
 	var folder: String = OS.get_environment(FIXTURE_ENV)
-	var source: String = folder.path_join(stage+".json")
-	if folder.is_empty() or options.has("save_path") or not FileAccess.file_exists(source):return null
+	if folder.is_empty() or options.has("save_path"):return null
+	return await boot_save(folder.path_join(stage+".json"),stage,settle_frames,options)
+
+## A workshop restored from the save at `source`, checked to be in state `stage`.
+func boot_save(source: String, stage: String, settle_frames: int = 8, options: Dictionary = {}) -> Node:
+	if not FileAccess.file_exists(source):return null
 	var copy: String = "user://stage-fixture-%d-%s.json"%[OS.get_process_id(),stage]
 	var Save = load("res://scripts/workshop_save.gd")
 	Save.delete(copy)
@@ -95,7 +100,7 @@ func boot_fixture(stage: String, settle_frames: int = 8, options: Dictionary = {
 	workshop.set_paused(false)
 	Save.delete(copy)
 	workshop.save.path = "";workshop.save_path = "";Save.notice = ""
-	var errors: Array[String] = load("res://scripts/build_stages.gd").new(workshop).stage_errors(stage)
+	var errors: Array[String] = load("res://tests/kit/stage_recipes.gd").errors(workshop,stage)
 	if workshop.restored_save and errors.is_empty():
 		print("STAGE_FIXTURE_LOADED ",stage)
 		return workshop
