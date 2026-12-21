@@ -339,15 +339,17 @@ func access_control_entries(objective: Dictionary, owner: String, machine: Node)
 		for sid in slots:
 			# Filled connections need no access; they only narrow the cue.
 			if str(sid).is_empty() or not game.model.assemblies[owner].slots.has(sid) or not str(game.model.assemblies[owner].slots[sid]).is_empty():continue
-			work.append({"point":game.components.slot_point(owner,sid),"allowed":game.components.receiving_bodies(owner,sid),"body_hit":game.components.service_access(owner,sid),"depth":game.components.sight_depth(owner,sid)})
+			# Sightline details are read only when a prediction runs (_serves_from).
+			work.append({"point":game.components.slot_point(owner,sid),"owner":owner,"sid":sid})
 	var access=game.equipment.get_equipment("workshop_access")
 	var close_cued=false
 	_prediction_budget=PREDICTIONS_PER_FRAME
 	for entry in controls():
 		if not entry.action.begins_with("clip:"):continue
 		var id: String=entry.action.trim_prefix("clip:")
+		var line: Vector3=working_anchor(id)
 		for target in work:
-			if not serves(id,target):continue
+			if not _serves_from(id,line,target):continue
 			if stations[id].edge=="front" and access!=null and not access.front_closed("upper"):
 				if not close_cued:result.append_array(access.manual_control_entries({"command":"upper_close"}));close_cued=true
 			elif action_error(entry.action).is_empty():result.append(entry)
@@ -361,14 +363,24 @@ func access_control_entries(objective: Dictionary, owner: String, machine: Node)
 ## Cached per point; manual guidance asks every frame, so new predictions are
 ## spread across frames and an unjudged station stays quiet meanwhile.
 func serves(id: String, target: Dictionary) -> bool:
+	return _serves_from(id,working_anchor(id),target)
+
+## `line` is working_anchor(id). A connection target ({point, owner, sid})
+## gains its sightline receivers only when a prediction runs; the cache key's
+## point text is kept on the target across stations.
+func _serves_from(id: String, line: Vector3, target: Dictionary) -> bool:
 	var point: Vector3=target.point
-	var line: Vector3=working_anchor(id)
 	if point.y<=10.5 or point.y>=line.y or horizontal(point-line).length()>SWING_CAP+game.REACH:return false
-	var key="%s|%.2f,%.2f,%.2f"%[id,point.x,point.y,point.z]
+	if not target.has("point_key"):target.point_key="%.2f,%.2f,%.2f"%[point.x,point.y,point.z]
+	var key: String=id+"|"+target.point_key
 	if _served.has(key):return _served[key]
 	if _prediction_budget<=0:return false
 	_prediction_budget-=1
 	if _served.size()>256:_served.clear()
+	if target.has("sid") and not target.has("allowed"):
+		target.allowed=game.components.receiving_bodies(target.owner,target.sid)
+		target.body_hit=game.components.service_access(target.owner,target.sid)
+		target.depth=game.components.sight_depth(target.owner,target.sid)
 	var result=_predict_service(line,target)
 	_served[key]=result
 	return result
