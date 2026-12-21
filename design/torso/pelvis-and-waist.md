@@ -34,7 +34,7 @@ caps over the socket housings.
 
 | Part | Working bounds | Fixing and removal | Finish |
 | --- | --- | --- | --- |
-| PV-500-L/-R front guards | X `s×(.37..1.70)`, top Z10.35 on the hip front face Y+.90, hanging to Z7.85 and sloping forward to Y+1.08 | Transverse top hinge (PV-502 brackets, PV-503 spring-return pin). The thigh pushes the guard forward when it swings; a detent holds it 70° up for service | Ivory with a bolted ochre top panel PV-501 (Z9.85..10.35) |
+| PV-500-L/-R front guards | X `s×(.37..1.70)`, top Z10.35 on the hip front face Y+.90, hanging to Z7.85 and sloping forward to Y+1.08 (look demo as modelled 2026-12-21: 93 mm thick at the top rising to 141 mm below Z9.0, front face to Y+1.18, top notched to Z10.24 at the hinge brackets, PV-501 at Z9.72..10.20) | Transverse top hinge (PV-502 brackets, PV-503 spring-return pin). The thigh pushes the guard forward when it swings; a detent holds it 70° up for service | Ivory with a bolted ochre top panel PV-501 (Z9.85..10.35) |
 | PV-505 central front plate | X±.32, Y+.92, Z9.45..10.35 | Four captive M24 into the pedestal front | Ivory, small red marking |
 | PV-105 manifold housing (crotch block) | X±.32, Y−.40..+.80, Z8.95..9.75 | Bolted under the pedestal and to the crossbeam; houses the PV-400 manifold | Gunmetal |
 | PV-510-L/-R outer hip plates | \|X\| 1.84..2.20, Y±.50, Z9.00..10.35 | Upper hinge PV-511 opening outward 65° with a latch | Ivory |
