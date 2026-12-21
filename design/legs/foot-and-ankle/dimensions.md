@@ -54,17 +54,17 @@ listed connection lands but not separately stated local hinge ears/clevis arms.
 
 | Part / quantity | FA-02 plan limits and placement |
 | --- | --- |
-| FA-100-A/B rear rails, one each | Centres X±560; inner rail X470…650, outer rail X−650…−470; Y−785…1265, length2050 |
+| FA-100-A/B rear rails, one each | Centres X±560; inner rail X470…650, outer rail X−650…−470; Y−785…1265, length2050. Rear head blocks to Y−858, Z534 are the F01 jaw end stop |
 | FA-101 rear crossmember | X−650…650; Y−660…−460; end seats at X±395 |
 | FA-102 front crossmember | X−650…650; body Y1020…1220; local fixed hinge supports extend toY1420 around H |
-| FA-103-L cradle feet / outriggers | Four feet centred X±395,Y±110; each land X centre±60,Y centre±40,Z390…430. Open arms reach the unchanged cheeks; integral outer truss reaches fixed pitch eye (−540,850,540) (was (−540,800,480); moved 2026-12-21), with a pad above the eye for a hanging FA-220-A clevis clear of the rail and the outrigger outside the actuator's swept envelope + 10 mm. No solid underside block |
-| FA-104-A/B forefoot rails, one each | X/Z as rear rails; Y1500…2440, length940 |
-| FA-105 toe crossmember | X−650…650; Y2270…2430; end seats at X±395 |
+| FA-103-L cradle feet / outriggers | Four feet centred X±395,Y±110; each land X centre±60,Y centre±40,Z390…430. Open arms reach the unchanged cheeks; integral outer truss reaches fixed pitch eye (−540,850,540) (was (−540,800,480); moved 2026-12-21), with a pad above the eye for a hanging FA-220-A clevis clear of the rail and the outrigger outside the actuator's swept envelope + 10 mm. As modelled 2026-12-22: pad seat face Z610 facing down, centre (−540,940), M24 taps X−595/−485, 30 wide key along Y; outrigger beam X−350…−230, Z450…570 to a front cross member Y915…990. No solid underside block |
+| FA-104-A/B forefoot rails, one each | X/Z as rear rails; Y1500…2415, length915 (07b). Rail tops step to Z319 from Y2254 under the FA-105 wing caps, whose top is the nose: Z400 over Y2370…2415, as approved. The lower rail top under the cap is intended |
+| FA-105 toe crossmember | X−650…650; Y2255…2415 (07b); end seats at X±395; wing caps over the rail ends |
 | FA-106 hinge beam | Main beam X−450…450,Y1425…1545,Z220…480; mounting feet extend Y1500…1680 to seats X±395; moving lugs project rearward to H |
 | Rail ledges and joint lands | Ledges X335…470 and mirror,Z350…390; widened inward to put bolts atX±395 while meeting rail inner faces±470. Joint lands X335…455 and mirror,Z390…430; keep5-deep locating tongues clear of bolt bores |
 | FA-107-A nut plates, four | 80 wide×200 long×54 thick, hole pitch110; centres (±395,−560) and (±395,1120) |
 | FA-107-B nut plates, two | 80×310×54, hole pitch220; centres (±395,0) |
-| FA-107-C nut plates, four | 80×180×54, hole pitch90; centres (±395,1590) and (±395,2350) |
+| FA-107-C nut plates, four | 80×170×54, hole pitch90; hole and keeper centres (±395,1590) and (±395,2335); blank Y−90…+80 from them, so pads run Y1500…1670 and 2245…2415, inside the FA-104 rails (2026-12-22; replaces the approved blank centre 2335) |
 
 Nut plates stay atZ296…350. M36 frame bolt under-head planeZ436, tipZ296;
 6 mm washer,40 mm land,40 mm ledge,54 mm thread engagement unchanged.
@@ -105,7 +105,7 @@ This is the only actuator placement exception to the default of fixed clevis eye
 
 | Drive | FA-02 neutral base eye | FA-02 neutral rod eye | Neutral eye-to-eye / change | Required range |
 | --- | --- | --- | --- | --- |
-| Pitch | (−540,850,540), cradle (moved 2026-12-21; spans to re-measure — reviewer estimate 671 / 800 mm at the stroke ends) | (−540,300,1000), ring | to re-measure | within 640…860 |
+| Pitch | (−540,850,540), cradle (moved 2026-12-21 from (−540,800,480)) | (−540,300,1000), ring | 717.01 / 0.00 (was 721.39) | 671.16…799.53 within 640…860 (measured 2026-12-22, φ +20°…−20°) |
 | Roll | (500,−450,850), ring | (200,−450,1320), adapter | 557.58 / 0.00 | 496.48…615.20 within480…640 |
 | Forefoot | (0,790,520), front-frame clevis | (0,1400,570), H+(0,60,220) | 612.05 / 0.00 | 494.55…612.05 within470…640 |
 
@@ -166,7 +166,7 @@ lines and recessed hex wells; avoid an invented crowd of separate cover plates.
 | Shell | FA-02 envelope / relief | Owner / removal |
 | --- | --- | --- |
 | FA-400 toe cap | X±730; rearY1500/Z600 toY2400/Z520, chisel tipY2460/Z400; lowerZ200,20 thick; chamfer plan corners inward | Forefoot; upward+Z |
-| FA-401-L upper foot plate | X±730; Y−500…1210; topZ700/underside680; rear-open notch X±590 fromY−500 to550. Outer actuator relief stays X−620…−450,Y550…870 because pitch actuator stays fixed | Rear frame; upward+Z around attached shin |
+| FA-401-L upper foot plate | X±730; Y−500…1210; topZ700/underside680; rear-open notch X±590 fromY−500 to550. Outer actuator relief X−625…−436,Y550…870 plus X−625…−585 over Y300…560, so the plate lifts +Z past the pitch actuator at any pitch with 8 mm (2026-12-22); guard-post slots |X|616…700 at Y−500, 500, 700 (±91) | Rear frame; upward+Z around attached shin |
 | FA-402 heel cover | X±730; Y−900…−500; Z200…600; open front meets upper-plate boundary | Rear frame; rearward−Y |
 | FA-403-L inner ankle guard | Outer wallX730, inner wallX710; Y−730…950; Z600…1600; faceted lateral outline within these bounds | Fixed cradle; inward+X |
 | FA-404-L outer ankle guard | Outer wallX−730, inner wallX−710; Y−730…950; Z600…1600; mirrored lateral wall with outer service details | Fixed cradle; outward−X |
@@ -394,7 +394,7 @@ All five shells are nominally 20 thick, with integral 30 mm attachment lands, tw
 | FA-403 inner guard | Inner wall X630, outer wall X650; approximate Y −650…850, Z600…1600 | Fixed cradle; withdraws inward |
 | FA-404 outer guard | Mirror of inner guard | Fixed cradle; withdraws outward |
 
-The upper plate has an outer-side actuator relief around X −620…−450, Y 550…870. Shape its boundary around the pitch actuator envelope; the outer guard shelters this opening. The ankle notch is open to the rear so the plate cannot become trapped around the attached shin.
+The upper plate has an outer-side actuator relief X −625…−436, Y 550…870, extended rearward as X −625…−585 over Y 300…560 (2026-12-22). Shape its boundary around the pitch actuator envelope; the outer guard shelters this opening. The ankle notch is open to the rear so the plate cannot become trapped around the attached shin.
 
 The two-stage toe roof is a 3D refinement: the original single slope to the 400 mm tip intersected the front frame bolt heads. The revised roof preserves that tip height while clearing the heads; see the [modeling notes](../../../models/foot-fa01/MODELING_NOTES.md).
 
@@ -417,3 +417,5 @@ Faces are tangent to the appropriate tab sweep at the end angles, with material 
 These datums define how to place stops in reference diagrams. Final block contours, fillets, contact patches and mounting-ear collision checks belong to the later solid-model pass. They are **not** included in the numerical envelope clearance results.
 
 **FA-02 armour as modelled (2026-12-21):** the toe cap roof carries a 24 mm centre crest along its length (Z619 at Y1500, at the hinge-notch corners; the 600 envelope there is exceeded by the crest only); guard apexes stop at Y950. Open for the structure runs: FA-208 pitch pin caps reach |X|595 against the plate's rear notch at |X|590; the plate's inner rail relief leaves 5 mm to the FA-100 rail heads (skin can thin if the real structure needs more).
+
+**FA-02 structure as modelled (2026-12-22, fix pass):** FA-103-L guard receiver posts are 150 × 48 channels (|X| 632…680; 664 behind the outer guard's vent, 668 between the FA-402 heel flanges), 120 deep sockets on 120 × 120 backbones (|X| 565…685, Z 522…642; outer side full section to Y 480, then a 55 × 156 longeron X −682…−627 to the FA-220-A pad; a 41 wide tail Y −680…−440 between the heel flanges). Cheek and transverse ties 120 × 120, transverse ties at Y ±240. Outboard of the pitch actuator a post cannot be 100 deep: 58 mm lie between its swept envelope + 10 and the guard skin − 25. Accepted static gaps: 10.5 mm post to the outer-guard vent plenum, 8 mm tail to the heel flanges. FA-102 carries the FA-220-E seat on a keyed boss at Z440 (was Z405; taps X±60, key 30 along Y), 43 mm below the forefoot eye housing. FA-301 is lowered to Z194 under the toe-cap hem (6 mm to FA-400).

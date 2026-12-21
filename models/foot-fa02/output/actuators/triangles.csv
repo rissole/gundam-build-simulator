@@ -1,7 +1,7 @@
 instance,part_id,owner,merge_group,triangles
-FA-510__001,FA-510-A,,pitch-actuator-base,19140
-FA-510__002,FA-510-B,,roll-actuator-base,20524
-FA-510__003,FA-510-C,,forefoot-actuator-base,20460
+FA-510__001,FA-510-A,,pitch-actuator-base,21004
+FA-510__002,FA-510-B,,roll-actuator-base,21298
+FA-510__003,FA-510-C,,forefoot-actuator-base,21178
 FA-511__001,FA-511-A,,pitch-actuator-base,5184
 FA-511__002,FA-511-B,,roll-actuator-base,4062
 FA-511__003,FA-511-C,,forefoot-actuator-base,4062

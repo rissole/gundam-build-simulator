@@ -81,3 +81,11 @@ Fit PASS R/F, each 91 closed, 91 clear pulls over 1,200 mm, 66/65 seated, zero i
 Stroke PASS at R 480, 496.48, 615.20, 640 and F 470, 494.55, 612.05, 640 mm. No moving-to-fixed intersections at these endpoints. Nut engagement 20, bushing overlap 21, minimum measured axial gap 0.55 mm. Roll body X 232.53–532.89, Y −508.50 to −390.79 mm. Forefoot X −59.27 to 63.50, Y 753–1437 mm, top 610.23 / 618.43 mm at 0° / 30°. Rounded 30° eye gives 494.585 mm, checked 494.55 independently.
 
 Review pending. The brief left the 06a review changes blank. Section fill masks pin bores in the two cutaways only. Check the open bores on the exploded sheet. Logs and checkpoint in `work/q6b/`.
+
+## Fix pass (Opus, 2026-12-22)
+
+- `src/actuator_fix.py` then `src/frame_fix.py` on the 622ecf8 blends (each refuses a fixed scene); `src/foot_fix_check.py` sweeps and clearances, `src/foot_fix_views.py` before/after views. Pitch base eye (−540, 850, 540): spans 671.16 / 717.01 / 799.53 mm at +20 / 0 / −20°. FA-521 bolts now head-out; barrel windows and roll/forefoot bore tails filled; satin K.Steel rods, steel eye liners, no ochre on sensors/plug/label.
+- Cradle rebuilt: 150 × 48 channel posts, 120 × 120 backbones and ties, outrigger inboard of the actuator to a hanging FA-220-A pad (seat Z610, centre (−540, 940)). Plate relief X −625…−436 plus a strip to Y300; post slots. FA-102 FA-220-E boss Z440. FA-107-C 170 long (pads end Y2415/1500). FA-301 to Z194 under the toe hem. All frame fasteners K.Steel, sparse wear on frame and cut shells.
+- Check PASS: pitch ≥ 10.5 to the cradle, 10.0 to the plate, 42.5 to the ring stand-in, 58 to the guard; plate lifts clear at −20/0/+20°; roll 52.4; forefoot 32.8; cradle ≥ 16 plate, ≥ 25 guards/heel except 10.5 at the outer vent and 8 at the heel flanges (accepted, static). FA-301 6.0 to the toe.
+- Fit: rear frame 59/59 paths; rear + shells 79 seated / 0 interfering; forefoot frame + shells 44 / 0; actuators 91/91 each, 0 interfering; parity overlap check finds no hardware inside a part (the 06b "rim overlaps" were nearest-normal artefacts). Shell paths unchanged from baseline (order-free run).
+- Export PASS: frame 109 / 110,564 tris, shells 165, actuators 273 / 289,708 (+3.4k from fills). Logs and baselines in `work/foot-fix/`.

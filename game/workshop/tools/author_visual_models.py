@@ -70,8 +70,8 @@ ATTACH = {"thigh-armour-left": LEG_ATTACHMENT, "knee-left": LEG_ATTACHMENT, "cal
 ATTACHMENT_IDS = {"hip-armour-front": "hip-front-guards"}
 # Model assemblies (glTF extras `assembly`) left unmapped until their review
 # lands: the 06b roll and forefoot actuators share the pitch actuator's GLB.
-DEFERRED = {"FA-500-R": "06b roll actuator: review fixes pending, not mapped yet",
-            "FA-500-F": "06b forefoot actuator: review fixes pending, not mapped yet"}
+DEFERRED = {"FA-500-R": "06b roll actuator: model fixed 2026-12-22; worktop pose 9.5 mm off the model, not mapped yet",
+            "FA-500-F": "06b forefoot actuator: model fixed 2026-12-22; worktop pose 8.5 mm off the model, not mapped yet"}
 # Each attachment follows the leg slot its parts move with: armour by source,
 # knee parts by their motion_group.
 FIXED_SLOT = {"thigh-armour-left": "spar", "calf-armour-left": "shin", "hip-armour-front": "frame"}
