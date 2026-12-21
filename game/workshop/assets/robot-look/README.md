@@ -11,7 +11,8 @@ says where the game shows them. `scripts/visual_models.gd` reads it.
   armour is in robot metres; pelvis-local is `[X, Z-9.2, -Y]`, so `[0, -9.2, 0]`).
   Optional `frame_offsets` `{render_frame: [x, y, z]}` replaces it for nodes of
   a child assembly authored in its own frame (the moving band, `hip_lean`, sits in
-  the lean cradle's frame at pelvis y 1.70, so `[0, -10.9, 0]`).
+  the lean cradle's frame at pelvis y 1.70, so `[0, -10.9, 0]`; the hip frame's
+  sockets sit at pelvis x ∓1.1 and its keel at (0, 0.15, -0.1)).
   Optional `installed: {source, in}`: a part whose assembly is mounted, at any
   depth, in an assembly of definition `in` shows the same node from `source`
   instead (the PV-200 cartridge's authored LOD1 in the pelvis; loose and on the
@@ -21,7 +22,9 @@ says where the game shows them. `scripts/visual_models.gd` reads it.
   share left families. `instances` maps one source uid (`FA-300__001`) and wins
   over `parts`. `node` is the GLB instance id. `frame: "source"` re-bases the GLB
   coordinates onto the part's source pose; `"local"` uses the node's mesh as
-  authored about the part origin (the PV-P60220 pins). Item identity, collision,
+  authored about the part origin (the PV-P60220 pins). `mirror: true` (on `R-`
+  sources only) shows the node reflected across X: the right leg, right foot and
+  right-side pins use their left originals' models. Item identity, collision,
   slot poses and authored aim points still come from the blockout source; see the
   open items below for what the rendered mesh still feeds. Unlisted parts, and
   entries whose node is missing, keep their blockout.
@@ -29,11 +32,22 @@ says where the game shows them. `scripts/visual_models.gd` reads it.
   `slot` once it is filled, `milestone` (if given) is met and the assembly is
   mounted in a `parent_assembly` (if given); `frame: "source"` (default) places
   the GLB in the assembly's source space through that slot, `"slot"` at the slot
-  pose. Optional `nodes` / `merge_groups` select a subset. No collision, outline,
+  pose. Optional `nodes` / `merge_groups` select a subset; `mirror: true` reflects
+  them across X (the right leg's copies of the left leg's). No collision, outline,
   crane ghost or aim refinement. Rendered as one merged mesh per `merge_group`,
   cached for the session (the first build shows the pieces until the merge lands).
 - `unmapped`: source → instance → why it isn't shown (data only; the test checks
   every instance is mapped, attached or listed here, exactly once).
+
+Mirroring works like the game's `R-` blockouts (`scripts/mirrored_sources.gd`):
+the reflection is baked into the vertices (normals and tangents reflected,
+triangle winding and the imported LOD indices reversed) and the node pose is
+conjugated, so every transform stays a rotation and Godot never sees a negative
+determinant: culling, normals and the authored LOD1 (an `R-` pin in the pelvis)
+behave as on the left. One reflected mesh per model mesh, made on first use;
+mirrored attachments merge under their own cache key. The kit shader has no
+textures or tangent-space maps (screen-derivative grain only), and no registered
+GLB carries text, decals or images, so nothing reads backwards.
 
 What the loader keeps (Godot 4.7.2 GLTFDocument): only nodes with a mesh are
 indexed; a mesh-less node contributes its transform to the meshes below it. Extra
@@ -60,9 +74,17 @@ registry, the split pieces, offsets, the installed LOD and the local pins.
 (`tools/visual_model_bounds.gd`) and pairs them. `--check` fails if a copy or the
 registry is stale. Import after new GLBs (`./play.command --headless --editor
 --import --quit`). Rules, in the script's docstring: a model instance maps onto a
-stock item in the same assembly space (never an `R-` source) when the part number
-or the instance id matches and the bounds agree (centre within half the
-blockout's longest side, 3–30 cm, or half-overlapping boxes for parts ≥ 0.2 m).
+stock item in the same assembly space when the part number or the instance id
+matches and the bounds agree (centre within half the blockout's longest side,
+3–30 cm, or half-overlapping boxes for parts ≥ 0.2 m). In the hip the node's
+`render_frame` must be the source's child assembly, and `R-` sources pair
+directly (the hip models carry both hands: the right socket is the authored
+PV-110-R). Elsewhere an `R-` source with no direct pair shows its original's
+node mirrored once the bounds dump confirms its blockout is the original's
+mirrored; `NOT_MIRRORED` lists the ones the workshop places elsewhere. Hip frame
+only: a bolt and washer on one hole (`seat`/`axis` extras) map together or not
+at all, and a shelved part whose true-size model can't stand on its 0.54 m
+hip-kit shelf keeps its blockout.
 The pitch actuator and the PV-200 cartridge keep the game's instance ids by
 design, so there a same-id instance maps within 0.35 m. New parts of the leg
 models (no game part) become left-leg attachments with the hardware they own;
@@ -70,17 +92,22 @@ the hip's front guards become a pelvis attachment (see below).
 
 ## Registered (2026-12-22)
 
-| Model (source GLB) | Mapped parts | Visual-only | Unmapped |
-| --- | ---: | ---: | ---: |
-| `foot-pitch-actuator` (FA-02 06a pitch + 06b roll and forefoot, `foot-fa02-actuators.glb`) | 91 (pitch) | 0 | 182 (06b, deferred) |
-| `foot-frame-left` (07a rear + 07b forefoot frame) | 25 | 0 | 84 |
-| `foot-shells-left` (FA-02 armour) | 25 | 0 | 140 |
-| `hip-cylinder` + `hip-cylinder-lod1` (PV-200) | 10 cartridge + 6 pins | 0 | 1 |
-| `hip-armour-front` | 41 (PV-502 ×4, PV-505, PV-510-L/R, PV-511 ×2 and their hardware) | 22 (front guards) | 0 |
-| `hip-armour-rear` | 85 (every panel and screw) | 0 | 0 |
-| `knee-left` (3D-02 knee r8) | 14 (LG-130, LG-135, LG-140, LG-150, fork bolts and washers) | 56 | 5 |
-| `thigh-armour-left` (r13) | 0 | 99 | 0 |
-| `calf-armour-left` (r3) | 0 | 63 | 0 |
+Mapped parts and visual-only count model instances; `R-` mirrored counts game
+sources showing a mirrored model, and visual-only mirrored the nodes repeated on
+the right leg.
+
+| Model (source GLB) | Mapped parts | `R-` mirrored | Visual-only | Visual-only mirrored | Unmapped |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `foot-pitch-actuator` (FA-02 06a pitch + 06b roll and forefoot, `foot-fa02-actuators.glb`) | 91 (pitch) | 91 | 0 | 0 | 182 (06b, deferred) |
+| `foot-frame-left` (07a rear + 07b forefoot frame) | 36 | 36 | 0 | 0 | 145 |
+| `foot-shells-left` (FA-02 armour) | 25 | 19 | 0 | 0 | 140 |
+| `hip-cylinder` + `hip-cylinder-lod1` (PV-200) | 10 cartridge + 6 pins | 6 pins | 0 | 0 | 1 |
+| `hip-armour-front` | 41 (PV-502 ×4, PV-505, PV-510-L/R, PV-511 ×2 and their hardware) | 0 | 22 (front guards) | 0 | 0 |
+| `hip-armour-rear` | 85 (every panel and screw) | 0 | 0 | 0 | 0 |
+| `hip-frame` (11a-1 frame and keel, 11a-2 sockets and services) | 23 (PV-100, PV-102-L/R, PV-103, PV-104 ×4, PV-105, PV-110-L, PV-110-R, PV-115 ×2, PV-401 ×2, 4 outrigger bolt stacks) | 0 (both hands authored) | 0 | 0 | 136 |
+| `knee-left` (3D-02 knee r8) | 14 (LG-130, LG-135, LG-140, LG-150, fork bolts and washers) | 14 | 56 | 56 | 5 |
+| `thigh-armour-left` (r13) | 0 | 0 | 99 | 99 | 0 |
+| `calf-armour-left` (r3) | 0 | 0 | 63 | 63 | 0 |
 
 The hip build (`tools/author_hip_build.py`) uses the PV-01 armour layout since
 2026-12-22: brackets, hinges, caps, plates, skirts and both bands at the models'
@@ -94,8 +121,22 @@ knee's new parts split by motion group (LG-155, LG-320-L, LG-325-L, LG-330 on
 docked (`right_leg_secured`): the front guards PV-500-L/R with their PV-501 top
 panels, screws and the PV-503 hinge pins, in their neutral pose. The guards are
 craned on in the design (HG-*); that stage, its guard racks and ridden route
-don't exist yet. The right leg and every `R-` mirrored source (right foot,
-right-side pelvis pins) keep their blockout. The roll and forefoot actuators are
+don't exist yet. The right leg shows the same attachments mirrored once it is
+mounted on the pelvis (`thigh-armour-right`, `calf-armour-right`,
+`knee-right-thigh`, `knee-right-shin`), and every `R-` source whose original is
+mapped shows that model mirrored: the right pitch actuator, the prepared right
+foot's FA-02 frame and heel parts, the right knee and the six right-side pelvis
+pins (the LOD1 pin once in the pelvis). Handed parts mirrored: FA-605-L shows as
+the game's FA-605-R; FA-103-L mirrors into the prepared right foot's context,
+which has no FA-103-R part (by design: `left_only_families`). The visual-only
+handed armour (LG-210/215/220/225/265/266/270/271-L, LG-320/325-L,
+LG-410/415-L) mirrors with no right-hand part number anywhere yet; the leg model
+notes reserve LG-265/266/270/271-R, and LG-200's traced wrap is asymmetric, so a
+mirrored LG-200 is really a right-hand variant. Not mirrored: `R-FA-300__001`
+(the prepared right foot's context plate is drawn without the right foot's
+`frame_offset` [0, -0.8, 0.7], 1.06 m from the left's mirror), and the FA-02 upper
+shells FA-400…404, which have no `R-` source (the right foot context has no
+armour). The roll and forefoot actuators are
 built from FA-01 copies and keep their blockout: their 06b models share the
 actuator GLB but stay unmapped (`DEFERRED` in the authoring script) until 06b's
 finish and washer-seat fixes land. The hangar look-review stand shows the r13 thigh.
@@ -114,19 +155,31 @@ Per instance in `visual-models.json` → `unmapped`. By part number:
   Hardware H-24070 ×10, H-24120 ×20, S-12050 ×20 (game `H-12050-C` sources),
   W-12 ×20, W-24 ×30: FA-01 hole layout.
 - **hip-cylinder**: `PV-P60220__002`, the second pin node (the six game pins all
-  use `__001`'s mesh).
+  use `__001`'s mesh, and the six `R-` pins mirror it).
+- **hip-frame**: PV-101 pedestal, PV-111 liners ×2 and PV-400 manifold: the
+  true-size models are 0.79–1.04 m deep on their 0.54 m hip-kit shelves, so they
+  keep the blockout. PV-115 catches ×4: game catches 7–8 cm away. Hardware: the
+  game's hip hole layout differs from 11a's: socket H-12040/W-12 ×16 each at
+  0.15 m (another bolt circle), PV-H36120 ×16 and W-36 ×16 at 0.05–0.18 m (12
+  bolts would match but not their washers), PV-H24080 ×32 and W-24 ×32 at
+  0.07–0.5 m or with no game fastener near (outriggers, pedestal, baseplate).
 - **knee-left**: LG-110-L fork: renamed id (game LG-110, 0.16 m away), kept
   blockout. Cap screw hardware H-12050 ×2, W-12 ×2 (game `LG-H12050`/`LG-W12`):
   game instances nearby.
 
 Known issues of what is mapped:
 
-- Hip: the frame under the armour is still the older blockout (PV-100, pedestal,
-  braces, housings; `hip-pv01-frame.glb`, Astra 11a-1, is not registered). Coarse
-  visual lugs on the housing carry the PV-502 brackets and PV-511 hinge, and
-  coarse stand-off columns on the crossbeam's back face sit under the PV-520 and
-  PV-521 screw columns (visual only; the crossbeam's collision is unchanged). The
-  socket caps' crown posts are not modelled.
+- Hip: the accepted frame (`hip-frame`) now shows on the crossbeam, braces,
+  baseplate, outriggers, keel housing, both socket housings and the service
+  blocks; the pedestal, liners and manifold keep their blockout (shelf depth),
+  and most frame fasteners stay at the game's own holes. The models are true
+  size, with centres up to 0.13 m off their blockout boxes (keel and socket
+  housings; the rear outriggers pair with the game's long PV-104 boxes by
+  overlap), so collision, ghosts and pickup still use the coarse parts. Coarse visual lugs on
+  the housing carry the PV-502 brackets and PV-511 hinge, and coarse stand-off
+  columns on the crossbeam's back face sit under the PV-520 and PV-521 screw
+  columns (visual only; the crossbeam's collision is unchanged). The socket caps'
+  crown posts are not modelled.
 
 - Foot: FA-02 is about 12% larger than FA-01. Mapped FA-02 parts render where
   FA-02 puts them (up to 0.21 m from the FA-01 blockout that still gives
@@ -144,7 +197,8 @@ Open (from review, 2026-12-20):
   display bounds; component ghosts and manual diagrams use the blockout.
 - `frame: "source"` re-bases synchronously on the main thread at a model's first
   spawn (measured 2026-12-21: 111 meshes, 0.22 s in all, at a foot stage boot).
-- An `R-` mirrored part mapped to a left GLB node would render inside-out (none is).
+- Mirrored `R-` parts re-base on the main thread at first spawn, like the left
+  ones, plus one reflection per model mesh.
 - `workshop._part_numbers` is filled once and never invalidated.
 - `instances` lookups use the slot's `pose_source`, so a loose `__002` takes
   `__001`'s model once installed.

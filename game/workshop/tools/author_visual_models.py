@@ -5,11 +5,14 @@ model bounds headlessly (tools/visual_model_bounds.gd), pairs model instances
 with stock items and writes the registry. Rerun after a model re-export; then
 import (`./play.command --headless --editor --import --quit`).
 
-Pairing (same assembly source space only, never R- mirrored sources):
+Pairing (same assembly source space only; R- mirrored sources only in the hip,
+whose models carry both hands):
 - A model instance maps onto a stock item's source when the item's part number
   equals the model's part_id, or the source uid equals the instance id, and the
   bounds agree: centre within clamp(half the blockout's longest side, 3 cm,
-  30 cm), or the boxes overlap by half for parts 0.2 m and longer. Sources in
+  30 cm), or the boxes overlap by half for parts 0.2 m and longer. In the hip
+  the model node's render_frame must also be the source's child assembly
+  (sockets, keel, yaw, lean, cartridge; else the pelvis). Sources in
   TRUST_IDS keep the game's instance ids by design (the pitch bench, the PV-200
   cartridge): there a same-id instance maps within 0.35 m.
 - Otherwise it is unmapped with a reason: renamed (only a suffix/prefix
@@ -18,6 +21,14 @@ Pairing (same assembly source space only, never R- mirrored sources):
 - New parts of ATTACH sources become visual-only attachments with the
   hardware they own: leg armour and knee on the left leg, the front guards on
   the pelvis once both legs are docked.
+
+Mirroring: the workshop makes every R- source by reflecting its original
+across X (mirrored_sources.gd; the bounds dump makes them the same way). An R-
+source that wasn't paired directly shows its original's model node mirrored
+(`"mirror": true`) when its blockout box is the original's mirrored, unless
+NOT_MIRRORED lists it (placed elsewhere in the booted workshop). The left leg's
+attachments repeat on the right leg, mirrored. Hip frame only: fastener stacks
+map whole (STACKED) and shelved parts must fit their shelf (SHELF_CHECKED).
 
 python3 game/workshop/tools/author_visual_models.py [--check]
 """
@@ -54,15 +65,39 @@ SOURCES = {
     # frame: pelvis-local y 1.70 (yaw 1.39 + lean 0.31).
     "hip-armour-rear": ("models/hip-pv01/output/hip-pv01-armour-rear.glb", "hip", {"space": "robot metres; offset to pelvis-local [X, Z-9.2, -Y], the moving band to lean-cradle local", "status": "accepted",
                                                                                   "offset": [0, -9.2, 0], "frame_offsets": {"hip_lean": [0, -10.9, 0]}}),
+    # Socket and keel nodes are authored in robot metres but the game poses
+    # their parts in each child assembly's frame (pelvis slots socket_l at
+    # x -1.1, socket_r at x 1.1, keel at (0, 0.15, -0.1)).
+    "hip-frame": ("models/hip-pv01/output/hip-pv01-frame.glb", "hip", {"space": "robot metres; offset to pelvis-local [X, Z-9.2, -Y], socket and keel nodes to their assembly frames",
+                                                                       "status": "accepted 2026-12-22 (11a-1 frame and keel, 11a-2 sockets and services, knuckle fixes)",
+                                                                       "offset": [0, -9.2, 0], "frame_offsets": {"hip_socket_l": [1.1, -9.2, 0], "hip_socket_r": [-1.1, -9.2, 0], "hip_keel": [0, -9.35, 0.1]}}),
 }
 ORDER = ["foot-pitch-actuator", "foot-frame-left", "foot-shells-left", "hip-cylinder", "hip-armour-front",
-         "hip-armour-rear", "knee-left", "thigh-armour-left", "calf-armour-left"]
+         "hip-armour-rear", "hip-frame", "knee-left", "thigh-armour-left", "calf-armour-left"]
+# Hip child assemblies with their own source frame (render_frame in the GLBs).
+HIP_FRAMES = {"hip_socket_l", "hip_socket_r", "hip_keel", "hip_yaw", "hip_lean", "hip_cylinder"}
 TRUST_IDS = {"foot-pitch-actuator", "hip-cylinder"}
+# Fastener stacks (bolt and washer on one hole: glTF extras `seat` and `axis`)
+# map whole or not at all, so a model bolt never sits off its blockout washer.
+# The hip frame's holes mostly differ from the game's hip build.
+STACKED = {"hip-frame"}
+# Shelved hip-kit parts (part_storage.gd) whose true-size model can't stand on
+# the 0.54 m shelf in its kit rotation keep the blockout (parts_hall_test's
+# shelf contract) until the hip build stores them elsewhere.
+SHELF_CHECKED = {"hip-frame"}
+SHELF_DEPTH = 0.542
 # The PV-P60220 eye pins are authored about their own origin in the cartridge
 # GLB; the game's six left-hand pins live in the pelvis (robot-content), so they map
 # in the part's local frame.
 LOCAL_PINS = {"source": "hip-cylinder", "node": "PV-P60220__001", "family": "PV-P60220"}
 LEG_ATTACHMENT = {"assembly": "left_leg", "milestone": "structural_ready", "parent_assembly": "pelvis", "frame": "source"}
+# The right leg shows the left leg's attachments mirrored (its definition has
+# the same slots and milestone).
+MIRROR_ASSEMBLIES = {"left_leg": "right_leg"}
+# R- sources the workshop doesn't place at their original's mirror (checked in
+# a booted workshop with both legs docked, 2026-12-22): they keep the blockout.
+NOT_MIRRORED = {"R-FA-300__001": "right_foot context source drawn without the right foot's frame_offset [0, -0.8, 0.7] "
+                                 "(workshop_world.make_leg_context): 1.06 m from the left FA-300's mirror"}
 # The front guards (PV-500/501 with PV-503 pins) are craned on after both legs
 # dock (HG-*, no game stage yet): shown on the pelvis from then, visual-only.
 ATTACH = {"thigh-armour-left": LEG_ATTACHMENT, "knee-left": LEG_ATTACHMENT, "calf-armour-left": LEG_ATTACHMENT,
@@ -125,18 +160,87 @@ def whole_parts(nodes):
     return result
 
 
-def classify(bounds):
+def spaces(bounds):
     space = {}
     for name, label in CONTENT_SPACES:
         for uid in json.loads((PROJECT / "assets" / name).read_text()).get("sources", {}):
             space.setdefault(uid, label)
+    for alias, original in bounds["mirrors"].items():
+        if original in space:
+            space.setdefault(alias, space[original])
     for uid in bounds["game"]:
         space.setdefault(uid, "foot")
+    return space
+
+
+def game_frame(bounds, uid):
+    """The hip child assembly whose slots pose the source, else the pelvis."""
+    return next((f for f in bounds["frames"].get(uid, []) if f in HIP_FRAMES), "pelvis")
+
+
+def model_frame(model):
+    return model["render_frame"] if model.get("render_frame") in HIP_FRAMES else "pelvis"
+
+
+def stacks(models):
+    """Fastener instances grouped by hole (the seat projected along the axis)."""
+    holes = collections.defaultdict(list)
+    for base, model in models.items():
+        seat, axis = model.get("seat") or [], model.get("axis") or []
+        if len(seat) == 3 and len(axis) == 3:
+            along = sum(seat[i] * axis[i] for i in range(3))
+            holes[tuple(round(seat[i] - along * axis[i], 3) for i in range(3)) + tuple(round(v, 3) for v in axis)].append(base)
+    return [sorted(v) for v in holes.values() if len(v) > 1]
+
+
+def unstack(rows, models, used):
+    for hole in stacks(models):
+        missing = [b for b in hole if rows[b]["status"] != "mapped"]
+        if not missing:
+            continue
+        for base in hole:
+            row = rows[base]
+            if row["status"] == "mapped":
+                used.discard(row["source"])
+                rows[base] = {k: row[k] for k in ("part_id", "owner", "motion")}
+                rows[base].update(status="stack", near=row["source"], d=row["d"], partner=missing[0])
+
+
+def rotated_size(size, degrees):
+    """AABB size of a box rotated by Godot euler angles (YXZ order)."""
+    x, y, z = (math.radians(v) for v in degrees)
+    rx = [[1, 0, 0], [0, math.cos(x), -math.sin(x)], [0, math.sin(x), math.cos(x)]]
+    ry = [[math.cos(y), 0, math.sin(y)], [0, 1, 0], [-math.sin(y), 0, math.cos(y)]]
+    rz = [[math.cos(z), -math.sin(z), 0], [math.sin(z), math.cos(z), 0], [0, 0, 1]]
+    mul = lambda a, b: [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+    r = mul(mul(ry, rx), rz)
+    return [sum(abs(r[i][j]) * size[j] for j in range(3)) for i in range(3)]
+
+
+def unshelve(rows, models, used):
+    hip = json.loads((PROJECT / "assets" / "hip-workshop.json").read_text())
+    shelved = {hip["parts"][it["kind"]]["family"] for it in hip["items"]
+               if it.get("location") == "bin" and hip["parts"].get(it["kind"], {}).get("carry_class") in ("hand", "two_hand")}
+    for base, row in rows.items():
+        if row["status"] != "mapped" or row["family"] not in shelved:
+            continue
+        local = rotated_size(models[base]["s"], [-v for v in hip["sources"].get(row["source"], {}).get("rotation_degrees", [0, 0, 0])])
+        depth = rotated_size(local, hip.get("kit_rotations", {}).get(row["family"], [0, 0, 0]))[2]
+        if depth > SHELF_DEPTH:
+            used.discard(row["source"])
+            rows[base] = {k: row[k] for k in ("part_id", "owner", "motion")}
+            rows[base].update(status="shelf", near=row["source"], d=row["d"], depth=round(depth, 2))
+
+
+def classify(bounds):
+    space = spaces(bounds)
     families = collections.defaultdict(set)
     by_family = collections.defaultdict(set)
     for item in bounds["items"].values():
         uid = item["source_id"]
-        if uid.startswith("R-") or uid not in bounds["game"]:
+        # R- sources pair directly only in the hip, whose models carry both
+        # hands; elsewhere they show their original's model mirrored.
+        if (uid.startswith("R-") and space.get(uid) != "hip") or uid not in bounds["game"]:
             continue
         families[uid].add(item["family"])
         by_family[item["family"]].add(uid)
@@ -154,6 +258,8 @@ def classify(bounds):
             candidates = {uid for uid in by_family.get(pid, ()) if space[uid] == home}
             if base in families and space[base] == home:
                 candidates.add(base)
+            if home == "hip":
+                candidates = {uid for uid in candidates if game_frame(bounds, uid) == model_frame(model)}
             best = None
             for uid in sorted(candidates - used[home]):
                 game = bounds["game"][uid]
@@ -174,6 +280,8 @@ def classify(bounds):
                 for uid, fams in families.items():
                     if space[uid] != home or uid in used[home]:
                         continue
+                    if home == "hip" and game_frame(bounds, uid) != model_frame(model):
+                        continue
                     if not any(f != pid and normal(f) == normal(pid) for f in fams):
                         continue
                     d = math.dist(model["c"], bounds["game"][uid]["c"])
@@ -184,6 +292,10 @@ def classify(bounds):
                 else:
                     row.update(status="new")
             rows[base] = row
+        if sid in SHELF_CHECKED:
+            unshelve(rows, whole_parts(bounds["models"][sid]), used[home])
+        if sid in STACKED:
+            unstack(rows, whole_parts(bounds["models"][sid]), used[home])
         result[sid] = rows
     if LOCAL_PINS:
         pins = sorted(uid for uid in by_family.get(LOCAL_PINS["family"], ()) if space[uid] == "robot")
@@ -198,14 +310,24 @@ def reason(sid, base, row, rows):
     if status == "renamed":
         return "renamed id: game item %s (%s) at %.2f m; kept blockout" % (row["near"], row["family"], row["d"])
     if status == "older":
+        if sid in STACKED and HARDWARE.match(row["part_id"]):
+            return "game hole layout differs: nearest game item %s is %.2f m away" % (row["near"], row["d"])
         layout = {"foot": "game uses the FA-01 part", "hip": "game uses the pre-PV-01 blockout", "leg": "game uses the older leg part"}[home]
+        if sid in STACKED:
+            layout = "game item"
         return "%s %s, %.2f m away" % (layout, row["near"], row["d"])
     if status == "owner":
         return "hardware of unmapped %s" % row["owner"]
+    if status == "shelf":
+        return "game item %s (%.2f m away) is shelved: the true-size model is %.2f m deep on its 0.54 m hip-kit shelf; kept blockout" % (row["near"], row["d"], row["depth"])
+    if status == "stack":
+        return "game item %s is %.2f m away but %s on the same hole has no game part there; kept blockout" % (row["near"], row["d"], row["partner"])
     if status == "deferred":
         return row["why"]
     if status == "duplicate":
-        return "same pin as %s (the six game pins use it; R- mirrored pins keep their blockout)" % row["near"]
+        return "same pin as %s (the six game pins use it, and the six R- pins mirrored)" % row["near"]
+    if sid in STACKED and HARDWARE.match(row["part_id"]):
+        return "no game fastener within 0.5 m (the game's hip hole layout differs)"
     if home == "hip" and HARDWARE.match(row["part_id"]):
         return "fastener of %s, which is not shown" % row["owner"]
     if home == "hip":
@@ -213,6 +335,38 @@ def reason(sid, base, row, rows):
     if home == "foot":
         return "new instance; its FA-01 counterpart is already paired with another instance"
     return "new part"
+
+
+def mirror_box(box):
+    return {"c": [-box["c"][0], box["c"][1], box["c"][2]], "s": list(box["s"])}
+
+
+def mirrored(bounds, instances):
+    """R- sources outside the hip with no direct pair whose original shows a
+    model: the same node, mirrored. Returns (entries, refused {alias: why})."""
+    space = spaces(bounds)
+    entries, refused = {}, {}
+    for alias, original in sorted(bounds["mirrors"].items()):
+        if alias in instances or original not in instances or space.get(alias) == "hip":
+            continue
+        if alias in NOT_MIRRORED:
+            refused[alias] = NOT_MIRRORED[alias]
+            continue
+        a, b = bounds["game"].get(alias), bounds["game"].get(original)
+        if a is None or b is None:
+            refused[alias] = "no blockout source"
+            continue
+        m = mirror_box(b)
+        off = max(math.dist(a["c"], m["c"]), max(abs(a["s"][i] - m["s"][i]) for i in range(3)))
+        if off > 0.001:
+            refused[alias] = "blockout is not %s mirrored in X (%.3f m off)" % (original, off)
+            continue
+        entries[alias] = dict(instances[original], mirror=True)
+    return entries, refused
+
+
+def mirror_id(attachment_id):
+    return attachment_id.replace("-left", "-right") if "-left" in attachment_id else attachment_id + "-right"
 
 
 def build(bounds):
@@ -248,6 +402,11 @@ def build(bounds):
                     instances[uid] = {"source": sid, "node": base, "frame": "local"}
             elif not (sid in ATTACH and row["status"] == "new"):
                 unmapped.setdefault(sid, {})[base] = reason(sid, base, row, rows[sid])
+    mirrors, refused = mirrored(bounds, instances)
+    instances.update(mirrors)
+    for entry in list(attachments):
+        if entry["assembly"] in MIRROR_ASSEMBLIES:
+            attachments.append(dict(entry, id=mirror_id(entry["id"]), assembly=MIRROR_ASSEMBLIES[entry["assembly"]], mirror=True))
     sources = {}
     for sid, (_, _, fields) in SOURCES.items():
         sources[sid] = {"path": "res://assets/robot-look/%s.glb" % sid, **fields}
@@ -255,16 +414,22 @@ def build(bounds):
     attachments.sort(key=lambda e: (order.get(e["id"], 1), e["id"]))
     registry = {"version": 1, "sources": sources, "parts": {}, "instances": dict(sorted(instances.items())),
                 "attachments": attachments, "unmapped": unmapped}
-    return registry, rows
+    return registry, rows, refused
 
 
 def summary(registry, rows):
-    lines = ["| Model | Mapped parts | Visual-only | Unmapped |", "| --- | ---: | ---: | ---: |"]
+    """Mapped parts and visual-only nodes count model instances; R- mirrored
+    counts game sources showing a mirrored model, and mirrored visual-only the
+    nodes repeated on the right leg."""
+    lines = ["| Model | Mapped parts | R- mirrored | Visual-only | Visual-only mirrored | Unmapped |",
+             "| --- | ---: | ---: | ---: | ---: | ---: |"]
     for sid in ORDER:
         mapped = sum(1 for r in rows[sid].values() if r["status"] == "mapped") + \
             (1 if any(r["status"] == "mapped-local" for r in rows[sid].values()) else 0)
-        attached = sum(len(e.get("nodes", rows[sid])) for e in registry["attachments"] if e["source"] == sid)
-        lines.append("| %s | %d | %d | %d |" % (sid, mapped, attached, len(registry["unmapped"].get(sid, {}))))
+        mirrors = sum(1 for e in registry["instances"].values() if e["source"] == sid and e.get("mirror"))
+        attached = [sum(len(e.get("nodes", rows[sid])) for e in registry["attachments"] if e["source"] == sid and e.get("mirror", False) == side)
+                    for side in (False, True)]
+        lines.append("| %s | %d | %d | %d | %d | %d |" % (sid, mapped, mirrors, attached[0], attached[1], len(registry["unmapped"].get(sid, {}))))
     return "\n".join(lines)
 
 
@@ -284,7 +449,9 @@ def main():
     bounds = dump_bounds()
     if bounds["errors"]:
         sys.exit("Content errors: %s" % bounds["errors"])
-    registry, rows = build(bounds)
+    registry, rows, refused = build(bounds)
+    for alias, why in sorted(refused.items()):
+        print("Not mirrored: %s: %s" % (alias, why))
     text = json.dumps(registry, indent=1) + "\n"
     if args.check:
         if stale or REGISTRY.read_text() != text:

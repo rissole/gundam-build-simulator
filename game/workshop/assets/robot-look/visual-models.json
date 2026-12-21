@@ -71,6 +71,33 @@
      0
     ]
    }
+  },
+  "hip-frame": {
+   "path": "res://assets/robot-look/hip-frame.glb",
+   "space": "robot metres; offset to pelvis-local [X, Z-9.2, -Y], socket and keel nodes to their assembly frames",
+   "status": "accepted 2026-12-22 (11a-1 frame and keel, 11a-2 sockets and services, knuckle fixes)",
+   "offset": [
+    0,
+    -9.2,
+    0
+   ],
+   "frame_offsets": {
+    "hip_socket_l": [
+     1.1,
+     -9.2,
+     0
+    ],
+    "hip_socket_r": [
+     -1.1,
+     -9.2,
+     0
+    ],
+    "hip_keel": [
+     0,
+     -9.35,
+     0.1
+    ]
+   }
   }
  },
  "parts": {},
@@ -725,6 +752,61 @@
    "node": "W-24__027",
    "frame": "source"
   },
+  "PV-100__001": {
+   "source": "hip-frame",
+   "node": "PV-100__001",
+   "frame": "source"
+  },
+  "PV-102-L__001": {
+   "source": "hip-frame",
+   "node": "PV-102-L__001",
+   "frame": "source"
+  },
+  "PV-102-R__001": {
+   "source": "hip-frame",
+   "node": "PV-102-R__001",
+   "frame": "source"
+  },
+  "PV-103__001": {
+   "source": "hip-frame",
+   "node": "PV-103__001",
+   "frame": "source"
+  },
+  "PV-104__001": {
+   "source": "hip-frame",
+   "node": "PV-104__002",
+   "frame": "source"
+  },
+  "PV-104__002": {
+   "source": "hip-frame",
+   "node": "PV-104__001",
+   "frame": "source"
+  },
+  "PV-104__003": {
+   "source": "hip-frame",
+   "node": "PV-104__004",
+   "frame": "source"
+  },
+  "PV-104__004": {
+   "source": "hip-frame",
+   "node": "PV-104__003",
+   "frame": "source"
+  },
+  "PV-105__001": {
+   "source": "hip-frame",
+   "node": "PV-105__001",
+   "frame": "source"
+  },
+  "PV-110-L__001": {
+   "source": "hip-frame",
+   "node": "PV-110-L__001",
+   "frame": "source"
+  },
+  "PV-115__002": {
+   "source": "hip-frame",
+   "node": "PV-115__002",
+   "frame": "source"
+  },
   "PV-201__001": {
    "source": "hip-cylinder",
    "node": "PV-201__001",
@@ -768,6 +850,16 @@
   "PV-209__001": {
    "source": "hip-cylinder",
    "node": "PV-209__001",
+   "frame": "source"
+  },
+  "PV-401__001": {
+   "source": "hip-frame",
+   "node": "PV-401__001",
+   "frame": "source"
+  },
+  "PV-401__002": {
+   "source": "hip-frame",
+   "node": "PV-401__002",
    "frame": "source"
   },
   "PV-402__001": {
@@ -945,6 +1037,26 @@
    "node": "PV-H24080__6312",
    "frame": "source"
   },
+  "PV-H36160__001": {
+   "source": "hip-frame",
+   "node": "PV-H36160__002",
+   "frame": "source"
+  },
+  "PV-H36160__002": {
+   "source": "hip-frame",
+   "node": "PV-H36160__001",
+   "frame": "source"
+  },
+  "PV-H36160__003": {
+   "source": "hip-frame",
+   "node": "PV-H36160__003",
+   "frame": "source"
+  },
+  "PV-H36160__004": {
+   "source": "hip-frame",
+   "node": "PV-H36160__004",
+   "frame": "source"
+  },
   "PV-P60220__001": {
    "source": "hip-cylinder",
    "node": "PV-P60220__001",
@@ -974,6 +1086,1012 @@
    "source": "hip-cylinder",
    "node": "PV-P60220__001",
    "frame": "local"
+  },
+  "R-FA-100__001": {
+   "source": "foot-frame-left",
+   "node": "FA-100__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-100__002": {
+   "source": "foot-frame-left",
+   "node": "FA-100__002",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-101__001": {
+   "source": "foot-frame-left",
+   "node": "FA-101__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-102__001": {
+   "source": "foot-frame-left",
+   "node": "FA-102__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-103__001": {
+   "source": "foot-frame-left",
+   "node": "FA-103__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-104__001": {
+   "source": "foot-frame-left",
+   "node": "FA-104__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-104__002": {
+   "source": "foot-frame-left",
+   "node": "FA-104__002",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-105__001": {
+   "source": "foot-frame-left",
+   "node": "FA-105__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-106__001": {
+   "source": "foot-frame-left",
+   "node": "FA-106__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-107__001": {
+   "source": "foot-frame-left",
+   "node": "FA-107__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-107__002": {
+   "source": "foot-frame-left",
+   "node": "FA-107__005",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-107__006": {
+   "source": "foot-frame-left",
+   "node": "FA-107__002",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-107__007": {
+   "source": "foot-frame-left",
+   "node": "FA-107__006",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-210__001": {
+   "source": "foot-frame-left",
+   "node": "FA-210__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-213__001": {
+   "source": "foot-frame-left",
+   "node": "FA-213__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-301__001": {
+   "source": "foot-shells-left",
+   "node": "FA-301__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-302__001": {
+   "source": "foot-shells-left",
+   "node": "FA-302__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-302__002": {
+   "source": "foot-shells-left",
+   "node": "FA-302__002",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-303__001": {
+   "source": "foot-shells-left",
+   "node": "FA-303__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-303__002": {
+   "source": "foot-shells-left",
+   "node": "FA-303__002",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-304__001": {
+   "source": "foot-shells-left",
+   "node": "FA-304__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-304__002": {
+   "source": "foot-shells-left",
+   "node": "FA-304__002",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-305__004": {
+   "source": "foot-shells-left",
+   "node": "FA-305__004",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-305__006": {
+   "source": "foot-shells-left",
+   "node": "FA-305__008",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-305__011": {
+   "source": "foot-shells-left",
+   "node": "FA-305__010",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-305__013": {
+   "source": "foot-shells-left",
+   "node": "FA-305__014",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-510__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-510__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-511__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-511__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-512__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-512__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-513__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-513__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-514__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-514__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-515__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-515__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-516__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-516__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-517__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-517__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-518__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-518__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-519__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-519__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-520__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-520__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-521__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-521__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-522__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-522__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-523__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-523__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-524__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-524__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-524__002": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-524__002",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-525__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-525__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-525__002": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-525__002",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-526__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-526__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-526__002": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-526__002",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-527__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-527__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-527__002": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-527__002",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-528__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-528__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-528__002": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-528__002",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-529__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-529__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-529__002": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-529__002",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-530__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-530__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-600__001": {
+   "source": "foot-frame-left",
+   "node": "FA-600__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-601__001": {
+   "source": "foot-frame-left",
+   "node": "FA-601__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-602__001": {
+   "source": "foot-frame-left",
+   "node": "FA-602__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-603__001": {
+   "source": "foot-frame-left",
+   "node": "FA-603__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-604__001": {
+   "source": "foot-frame-left",
+   "node": "FA-604__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-604__003": {
+   "source": "foot-frame-left",
+   "node": "FA-604__003",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-604__004": {
+   "source": "foot-frame-left",
+   "node": "FA-604__004",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-605__001": {
+   "source": "foot-frame-left",
+   "node": "FA-605__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-606__001": {
+   "source": "foot-frame-left",
+   "node": "FA-606__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-606__002": {
+   "source": "foot-frame-left",
+   "node": "FA-606__002",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-FA-606__003": {
+   "source": "foot-frame-left",
+   "node": "FA-606__003",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12030__021": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12030__021",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12030__022": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12030__022",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12030__023": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12030__023",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12030__024": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12030__024",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12030__025": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12030__025",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12030__026": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12030__026",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12030__027": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12030__027",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12030__028": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12030__028",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12040__001": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12040__002": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__002",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12040__003": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__003",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12040__004": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__004",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12040__005": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__005",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12040__006": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__006",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12040__007": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__007",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12040__008": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__008",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12040__009": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__009",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12040__010": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__010",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12040__011": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__011",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12040__012": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__012",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12040__013": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__013",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12040__014": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__014",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12040__015": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__015",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12040__016": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__016",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12050__001": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12050__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12050__002": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12050__002",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12050__003": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12050__003",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12050__004": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12050__004",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12050__005": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12050__005",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12050__006": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12050__006",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12050__007": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12050__007",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-12050__008": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12050__008",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-24120__004": {
+   "source": "foot-shells-left",
+   "node": "H-24120__004",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-24120__006": {
+   "source": "foot-shells-left",
+   "node": "H-24120__008",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-24120__011": {
+   "source": "foot-shells-left",
+   "node": "H-24120__5002",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-24120__013": {
+   "source": "foot-shells-left",
+   "node": "H-24120__5006",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-36140__001": {
+   "source": "foot-frame-left",
+   "node": "H-36140__3001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-36140__002": {
+   "source": "foot-frame-left",
+   "node": "H-36140__3002",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-36140__003": {
+   "source": "foot-frame-left",
+   "node": "H-36140__3003",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-36140__004": {
+   "source": "foot-frame-left",
+   "node": "H-36140__3004",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-36140__006": {
+   "source": "foot-frame-left",
+   "node": "H-36140__3005",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-36140__008": {
+   "source": "foot-frame-left",
+   "node": "H-36140__3007",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-36140__017": {
+   "source": "foot-frame-left",
+   "node": "H-36140__3009",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-36140__018": {
+   "source": "foot-frame-left",
+   "node": "H-36140__3010",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-36140__019": {
+   "source": "foot-frame-left",
+   "node": "H-36140__3011",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-H-36140__020": {
+   "source": "foot-frame-left",
+   "node": "H-36140__3012",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-LG-130__001": {
+   "source": "knee-left",
+   "node": "LG-130__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-LG-130__002": {
+   "source": "knee-left",
+   "node": "LG-130__002",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-LG-135__001": {
+   "source": "knee-left",
+   "node": "LG-135__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-LG-135__002": {
+   "source": "knee-left",
+   "node": "LG-135__002",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-LG-140__001": {
+   "source": "knee-left",
+   "node": "LG-140__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-LG-150__001": {
+   "source": "knee-left",
+   "node": "LG-150__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-LG-H24100__001": {
+   "source": "knee-left",
+   "node": "LG-H24100__002",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-LG-H24100__002": {
+   "source": "knee-left",
+   "node": "LG-H24100__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-LG-H24100__003": {
+   "source": "knee-left",
+   "node": "LG-H24100__004",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-LG-H24100__004": {
+   "source": "knee-left",
+   "node": "LG-H24100__003",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-LG-W24__001": {
+   "source": "knee-left",
+   "node": "W-24__026",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-LG-W24__002": {
+   "source": "knee-left",
+   "node": "W-24__025",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-LG-W24__003": {
+   "source": "knee-left",
+   "node": "W-24__028",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-LG-W24__004": {
+   "source": "knee-left",
+   "node": "W-24__027",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-PV-110-L__001": {
+   "source": "hip-frame",
+   "node": "PV-110-R__001",
+   "frame": "source"
+  },
+  "R-PV-115__002": {
+   "source": "hip-frame",
+   "node": "PV-115__005",
+   "frame": "source"
+  },
+  "R-PV-P60220__001": {
+   "source": "hip-cylinder",
+   "node": "PV-P60220__001",
+   "frame": "local",
+   "mirror": true
+  },
+  "R-PV-P60220__002": {
+   "source": "hip-cylinder",
+   "node": "PV-P60220__001",
+   "frame": "local",
+   "mirror": true
+  },
+  "R-PV-P60220__003": {
+   "source": "hip-cylinder",
+   "node": "PV-P60220__001",
+   "frame": "local",
+   "mirror": true
+  },
+  "R-PV-P60220__004": {
+   "source": "hip-cylinder",
+   "node": "PV-P60220__001",
+   "frame": "local",
+   "mirror": true
+  },
+  "R-PV-P60220__005": {
+   "source": "hip-cylinder",
+   "node": "PV-P60220__001",
+   "frame": "local",
+   "mirror": true
+  },
+  "R-PV-P60220__006": {
+   "source": "hip-cylinder",
+   "node": "PV-P60220__001",
+   "frame": "local",
+   "mirror": true
+  },
+  "R-W-12__021": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__021",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__022": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__022",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__023": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__023",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__024": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__024",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__025": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__025",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__026": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__026",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__027": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__027",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__028": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__028",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__029": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__029",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__030": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__030",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__031": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__031",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__032": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__032",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__033": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__033",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__034": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__034",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__035": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__035",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__036": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__036",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__037": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__037",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__038": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__038",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__039": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__039",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__040": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__040",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__041": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__041",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__042": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__042",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__043": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__043",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__044": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__044",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__045": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__045",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__046": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__046",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__047": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__047",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__048": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__048",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__049": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__049",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__050": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__050",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__051": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__051",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-12__052": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__052",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-24__038": {
+   "source": "foot-shells-left",
+   "node": "W-24__038",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-24__040": {
+   "source": "foot-shells-left",
+   "node": "W-24__042",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-24__045": {
+   "source": "foot-shells-left",
+   "node": "W-24__5012",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-W-24__047": {
+   "source": "foot-shells-left",
+   "node": "W-24__5016",
+   "frame": "source",
+   "mirror": true
   },
   "S-24090__001": {
    "source": "hip-armour-rear",
@@ -1614,6 +2732,26 @@
    "source": "hip-armour-rear",
    "node": "W-24__6416",
    "frame": "source"
+  },
+  "W-36__H017": {
+   "source": "hip-frame",
+   "node": "W-36__018",
+   "frame": "source"
+  },
+  "W-36__H018": {
+   "source": "hip-frame",
+   "node": "W-36__017",
+   "frame": "source"
+  },
+  "W-36__H019": {
+   "source": "hip-frame",
+   "node": "W-36__019",
+   "frame": "source"
+  },
+  "W-36__H020": {
+   "source": "hip-frame",
+   "node": "W-36__020",
+   "frame": "source"
   }
  },
  "attachments": [
@@ -1634,6 +2772,16 @@
    "parent_assembly": "pelvis",
    "frame": "source",
    "slot": "shin"
+  },
+  {
+   "id": "calf-armour-right",
+   "source": "calf-armour-left",
+   "assembly": "right_leg",
+   "milestone": "structural_ready",
+   "parent_assembly": "pelvis",
+   "frame": "source",
+   "slot": "shin",
+   "mirror": true
   },
   {
    "id": "hip-front-guards",
@@ -1744,6 +2892,96 @@
     "W-24__043",
     "W-24__044"
    ]
+  },
+  {
+   "id": "knee-right-shin",
+   "source": "knee-left",
+   "assembly": "right_leg",
+   "milestone": "structural_ready",
+   "parent_assembly": "pelvis",
+   "frame": "source",
+   "slot": "shin",
+   "nodes": [
+    "H-24090__017",
+    "H-24090__018",
+    "H-24090__019",
+    "H-24090__020",
+    "LG-300__001",
+    "LG-310__001",
+    "S-24090__013",
+    "S-24090__014",
+    "S-24090__015",
+    "S-24090__016",
+    "W-24__033",
+    "W-24__034",
+    "W-24__035",
+    "W-24__036",
+    "W-24__037",
+    "W-24__038",
+    "W-24__039",
+    "W-24__040"
+   ],
+   "mirror": true
+  },
+  {
+   "id": "knee-right-thigh",
+   "source": "knee-left",
+   "assembly": "right_leg",
+   "milestone": "structural_ready",
+   "parent_assembly": "pelvis",
+   "frame": "source",
+   "slot": "spar",
+   "nodes": [
+    "H-12040__001",
+    "H-12040__002",
+    "H-12040__003",
+    "H-12040__004",
+    "H-12040__005",
+    "H-12040__006",
+    "H-12040__007",
+    "H-12040__008",
+    "H-24070__001",
+    "H-24070__002",
+    "H-24070__003",
+    "H-24070__004",
+    "LG-155__001",
+    "LG-155__002",
+    "LG-320-L__001",
+    "LG-325-L__001",
+    "LG-330__001",
+    "LG-330__002",
+    "S-24090__009",
+    "S-24090__010",
+    "S-24090__011",
+    "S-24090__012",
+    "W-12__003",
+    "W-12__004",
+    "W-12__005",
+    "W-12__006",
+    "W-12__007",
+    "W-12__008",
+    "W-12__009",
+    "W-12__010",
+    "W-24__029",
+    "W-24__030",
+    "W-24__031",
+    "W-24__032",
+    "W-24__041",
+    "W-24__042",
+    "W-24__043",
+    "W-24__044"
+   ],
+   "mirror": true
+  },
+  {
+   "id": "thigh-armour-right",
+   "source": "thigh-armour-left",
+   "assembly": "right_leg",
+   "milestone": "structural_ready",
+   "parent_assembly": "pelvis",
+   "frame": "source",
+   "slot": "spar",
+   "mirror": true
   }
  ],
  "unmapped": {
@@ -2221,7 +3459,145 @@
    "W-24__5026": "game uses the FA-01 part W-24__056, 0.26 m away"
   },
   "hip-cylinder": {
-   "PV-P60220__002": "same pin as PV-P60220__001 (the six game pins use it; R- mirrored pins keep their blockout)"
+   "PV-P60220__002": "same pin as PV-P60220__001 (the six game pins use it, and the six R- pins mirrored)"
+  },
+  "hip-frame": {
+   "H-12040__001": "game hole layout differs: nearest game item H-12040__H008 is 0.15 m away",
+   "H-12040__002": "game hole layout differs: nearest game item H-12040__H007 is 0.15 m away",
+   "H-12040__003": "game hole layout differs: nearest game item H-12040__H006 is 0.15 m away",
+   "H-12040__004": "game hole layout differs: nearest game item H-12040__H005 is 0.15 m away",
+   "H-12040__005": "game hole layout differs: nearest game item H-12040__H004 is 0.15 m away",
+   "H-12040__006": "game hole layout differs: nearest game item H-12040__H003 is 0.15 m away",
+   "H-12040__007": "game hole layout differs: nearest game item H-12040__H002 is 0.15 m away",
+   "H-12040__008": "game hole layout differs: nearest game item H-12040__H001 is 0.15 m away",
+   "H-12040__009": "game hole layout differs: nearest game item R-H-12040__H005 is 0.15 m away",
+   "H-12040__010": "game hole layout differs: nearest game item R-H-12040__H006 is 0.15 m away",
+   "H-12040__011": "game hole layout differs: nearest game item R-H-12040__H007 is 0.15 m away",
+   "H-12040__012": "game hole layout differs: nearest game item R-H-12040__H008 is 0.15 m away",
+   "H-12040__013": "game hole layout differs: nearest game item R-H-12040__H001 is 0.15 m away",
+   "H-12040__014": "game hole layout differs: nearest game item R-H-12040__H002 is 0.15 m away",
+   "H-12040__015": "game hole layout differs: nearest game item R-H-12040__H003 is 0.15 m away",
+   "H-12040__016": "game hole layout differs: nearest game item R-H-12040__H004 is 0.15 m away",
+   "PV-101__001": "game item PV-101__001 (0.30 m away) is shelved: the true-size model is 1.04 m deep on its 0.54 m hip-kit shelf; kept blockout",
+   "PV-111__001": "game item PV-111__001 (0.17 m away) is shelved: the true-size model is 0.79 m deep on its 0.54 m hip-kit shelf; kept blockout",
+   "PV-111__002": "game item R-PV-111__001 (0.17 m away) is shelved: the true-size model is 0.79 m deep on its 0.54 m hip-kit shelf; kept blockout",
+   "PV-115__001": "game item PV-115__001, 0.08 m away",
+   "PV-115__003": "game item PV-115__003, 0.07 m away",
+   "PV-115__004": "game item R-PV-115__001, 0.08 m away",
+   "PV-115__006": "game item R-PV-115__003, 0.07 m away",
+   "PV-400__001": "game item PV-400__001 (0.27 m away) is shelved: the true-size model is 1.02 m deep on its 0.54 m hip-kit shelf; kept blockout",
+   "PV-H24080__001": "game hole layout differs: nearest game item PV-H24080__001 is 0.24 m away",
+   "PV-H24080__002": "game hole layout differs: nearest game item PV-H24080__002 is 0.24 m away",
+   "PV-H24080__003": "game hole layout differs: nearest game item PV-H24080__003 is 0.23 m away",
+   "PV-H24080__004": "game hole layout differs: nearest game item PV-H24080__004 is 0.15 m away",
+   "PV-H24080__005": "no game fastener within 0.5 m (the game's hip hole layout differs)",
+   "PV-H24080__006": "no game fastener within 0.5 m (the game's hip hole layout differs)",
+   "PV-H24080__007": "no game fastener within 0.5 m (the game's hip hole layout differs)",
+   "PV-H24080__008": "no game fastener within 0.5 m (the game's hip hole layout differs)",
+   "PV-H24080__009": "game hole layout differs: nearest game item PV-H24080__009 is 0.24 m away",
+   "PV-H24080__010": "game hole layout differs: nearest game item PV-H24080__010 is 0.24 m away",
+   "PV-H24080__011": "game hole layout differs: nearest game item PV-H24080__011 is 0.23 m away",
+   "PV-H24080__012": "game hole layout differs: nearest game item PV-H24080__012 is 0.15 m away",
+   "PV-H24080__013": "no game fastener within 0.5 m (the game's hip hole layout differs)",
+   "PV-H24080__014": "no game fastener within 0.5 m (the game's hip hole layout differs)",
+   "PV-H24080__015": "no game fastener within 0.5 m (the game's hip hole layout differs)",
+   "PV-H24080__016": "no game fastener within 0.5 m (the game's hip hole layout differs)",
+   "PV-H24080__017": "no game fastener within 0.5 m (the game's hip hole layout differs)",
+   "PV-H24080__018": "game hole layout differs: nearest game item PV-H24080__018 is 0.12 m away",
+   "PV-H24080__019": "no game fastener within 0.5 m (the game's hip hole layout differs)",
+   "PV-H24080__020": "game hole layout differs: nearest game item PV-H24080__020 is 0.07 m away",
+   "PV-H24080__021": "no game fastener within 0.5 m (the game's hip hole layout differs)",
+   "PV-H24080__022": "no game fastener within 0.5 m (the game's hip hole layout differs)",
+   "PV-H24080__023": "game hole layout differs: nearest game item PV-H24080__023 is 0.36 m away",
+   "PV-H24080__024": "game hole layout differs: nearest game item PV-H24080__024 is 0.38 m away",
+   "PV-H24080__025": "no game fastener within 0.5 m (the game's hip hole layout differs)",
+   "PV-H24080__026": "game hole layout differs: nearest game item PV-H24080__026 is 0.46 m away",
+   "PV-H24080__027": "no game fastener within 0.5 m (the game's hip hole layout differs)",
+   "PV-H24080__028": "no game fastener within 0.5 m (the game's hip hole layout differs)",
+   "PV-H24080__029": "no game fastener within 0.5 m (the game's hip hole layout differs)",
+   "PV-H24080__030": "game hole layout differs: nearest game item PV-H24080__030 is 0.46 m away",
+   "PV-H24080__031": "game hole layout differs: nearest game item PV-H24080__031 is 0.13 m away",
+   "PV-H24080__032": "game hole layout differs: nearest game item PV-H24080__032 is 0.34 m away",
+   "PV-H36120__001": "game item PV-H36120__006 is 0.06 m away but W-36__001 on the same hole has no game part there; kept blockout",
+   "PV-H36120__002": "game item PV-H36120__002 is 0.07 m away but W-36__002 on the same hole has no game part there; kept blockout",
+   "PV-H36120__003": "game item PV-H36120__005 is 0.06 m away but W-36__003 on the same hole has no game part there; kept blockout",
+   "PV-H36120__004": "game item PV-H36120__001 is 0.07 m away but W-36__004 on the same hole has no game part there; kept blockout",
+   "PV-H36120__005": "game item PV-H36120__007 is 0.06 m away but W-36__005 on the same hole has no game part there; kept blockout",
+   "PV-H36120__006": "game item PV-H36120__003 is 0.07 m away but W-36__006 on the same hole has no game part there; kept blockout",
+   "PV-H36120__007": "game item PV-H36120__008 is 0.06 m away but W-36__007 on the same hole has no game part there; kept blockout",
+   "PV-H36120__008": "game item PV-H36120__004 is 0.07 m away but W-36__008 on the same hole has no game part there; kept blockout",
+   "PV-H36120__009": "game item PV-H36120__010 is 0.05 m away but W-36__009 on the same hole has no game part there; kept blockout",
+   "PV-H36120__010": "game item PV-H36120__009 is 0.06 m away but W-36__010 on the same hole has no game part there; kept blockout",
+   "PV-H36120__011": "game hole layout differs: nearest game item PV-H36120__011 is 0.18 m away",
+   "PV-H36120__012": "game hole layout differs: nearest game item PV-H36120__012 is 0.11 m away",
+   "PV-H36120__013": "game item PV-H36120__014 is 0.05 m away but W-36__013 on the same hole has no game part there; kept blockout",
+   "PV-H36120__014": "game item PV-H36120__013 is 0.06 m away but W-36__014 on the same hole has no game part there; kept blockout",
+   "PV-H36120__015": "game hole layout differs: nearest game item PV-H36120__015 is 0.18 m away",
+   "PV-H36120__016": "game hole layout differs: nearest game item PV-H36120__016 is 0.11 m away",
+   "W-12__001": "game hole layout differs: nearest game item W-12__H008 is 0.15 m away",
+   "W-12__002": "game hole layout differs: nearest game item W-12__H007 is 0.15 m away",
+   "W-12__003": "game hole layout differs: nearest game item W-12__H006 is 0.15 m away",
+   "W-12__004": "game hole layout differs: nearest game item W-12__H005 is 0.15 m away",
+   "W-12__005": "game hole layout differs: nearest game item W-12__H004 is 0.15 m away",
+   "W-12__006": "game hole layout differs: nearest game item W-12__H003 is 0.15 m away",
+   "W-12__007": "game hole layout differs: nearest game item W-12__H002 is 0.15 m away",
+   "W-12__008": "game hole layout differs: nearest game item W-12__H001 is 0.15 m away",
+   "W-12__009": "game hole layout differs: nearest game item R-W-12__H005 is 0.15 m away",
+   "W-12__010": "game hole layout differs: nearest game item R-W-12__H006 is 0.15 m away",
+   "W-12__011": "game hole layout differs: nearest game item R-W-12__H007 is 0.15 m away",
+   "W-12__012": "game hole layout differs: nearest game item R-W-12__H008 is 0.15 m away",
+   "W-12__013": "game hole layout differs: nearest game item R-W-12__H001 is 0.15 m away",
+   "W-12__014": "game hole layout differs: nearest game item R-W-12__H002 is 0.15 m away",
+   "W-12__015": "game hole layout differs: nearest game item R-W-12__H003 is 0.15 m away",
+   "W-12__016": "game hole layout differs: nearest game item R-W-12__H004 is 0.15 m away",
+   "W-24__001": "game hole layout differs: nearest game item W-24__H005 is 0.12 m away",
+   "W-24__002": "game hole layout differs: nearest game item W-24__H005 is 0.13 m away",
+   "W-24__003": "game hole layout differs: nearest game item W-24__H006 is 0.12 m away",
+   "W-24__004": "game hole layout differs: nearest game item W-24__H006 is 0.13 m away",
+   "W-24__005": "no game fastener within 0.5 m (the game's hip hole layout differs)",
+   "W-24__006": "no game fastener within 0.5 m (the game's hip hole layout differs)",
+   "W-24__007": "no game fastener within 0.5 m (the game's hip hole layout differs)",
+   "W-24__008": "no game fastener within 0.5 m (the game's hip hole layout differs)",
+   "W-24__009": "game hole layout differs: nearest game item W-24__H013 is 0.12 m away",
+   "W-24__010": "game hole layout differs: nearest game item W-24__H013 is 0.13 m away",
+   "W-24__011": "game hole layout differs: nearest game item W-24__H014 is 0.12 m away",
+   "W-24__012": "game hole layout differs: nearest game item W-24__H014 is 0.13 m away",
+   "W-24__013": "no game fastener within 0.5 m (the game's hip hole layout differs)",
+   "W-24__014": "no game fastener within 0.5 m (the game's hip hole layout differs)",
+   "W-24__015": "no game fastener within 0.5 m (the game's hip hole layout differs)",
+   "W-24__016": "no game fastener within 0.5 m (the game's hip hole layout differs)",
+   "W-24__017": "no game fastener within 0.5 m (the game's hip hole layout differs)",
+   "W-24__018": "game hole layout differs: nearest game item W-24__H017 is 0.07 m away",
+   "W-24__019": "no game fastener within 0.5 m (the game's hip hole layout differs)",
+   "W-24__020": "game hole layout differs: nearest game item W-24__H020 is 0.07 m away",
+   "W-24__021": "game hole layout differs: nearest game item W-24__H024 is 0.08 m away",
+   "W-24__022": "game hole layout differs: nearest game item W-24__H024 is 0.11 m away",
+   "W-24__023": "game hole layout differs: nearest game item W-24__H025 is 0.11 m away",
+   "W-24__024": "game hole layout differs: nearest game item W-24__H026 is 0.21 m away",
+   "W-24__025": "game hole layout differs: nearest game item W-24__H028 is 0.13 m away",
+   "W-24__026": "game hole layout differs: nearest game item W-24__H029 is 0.19 m away",
+   "W-24__027": "game hole layout differs: nearest game item W-24__H023 is 0.08 m away",
+   "W-24__028": "game hole layout differs: nearest game item W-24__H023 is 0.11 m away",
+   "W-24__029": "game hole layout differs: nearest game item W-24__H022 is 0.11 m away",
+   "W-24__030": "game hole layout differs: nearest game item W-24__H021 is 0.21 m away",
+   "W-24__031": "game hole layout differs: nearest game item W-24__H031 is 0.13 m away",
+   "W-24__032": "game hole layout differs: nearest game item W-24__H030 is 0.19 m away",
+   "W-36__001": "game hole layout differs: nearest game item W-36__H006 is 0.07 m away",
+   "W-36__002": "game hole layout differs: nearest game item W-36__H002 is 0.07 m away",
+   "W-36__003": "game hole layout differs: nearest game item W-36__H005 is 0.07 m away",
+   "W-36__004": "game hole layout differs: nearest game item W-36__H001 is 0.07 m away",
+   "W-36__005": "game hole layout differs: nearest game item W-36__H007 is 0.07 m away",
+   "W-36__006": "game hole layout differs: nearest game item W-36__H003 is 0.07 m away",
+   "W-36__007": "game hole layout differs: nearest game item W-36__H008 is 0.07 m away",
+   "W-36__008": "game hole layout differs: nearest game item W-36__H004 is 0.07 m away",
+   "W-36__009": "game hole layout differs: nearest game item W-36__H010 is 0.05 m away",
+   "W-36__010": "game hole layout differs: nearest game item W-36__H009 is 0.06 m away",
+   "W-36__011": "game hole layout differs: nearest game item W-36__H012 is 0.11 m away",
+   "W-36__012": "game hole layout differs: nearest game item W-36__H012 is 0.11 m away",
+   "W-36__013": "game hole layout differs: nearest game item W-36__H014 is 0.05 m away",
+   "W-36__014": "game hole layout differs: nearest game item W-36__H013 is 0.06 m away",
+   "W-36__015": "game hole layout differs: nearest game item W-36__H016 is 0.11 m away",
+   "W-36__016": "game hole layout differs: nearest game item W-36__H016 is 0.11 m away"
   },
   "knee-left": {
    "H-12050__001": "game uses the older leg part LG-H12050__001, 0.12 m away",

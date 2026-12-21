@@ -42,7 +42,11 @@ func run() -> void:
 	expect(thigh.values().all(func(node):return not str(node.extras.get("merge_group","")).is_empty()),"every thigh instance carries its merge group")
 	var attached: Array = Models.attachments(data,"left_leg").filter(func(entry):return entry.id == "thigh-armour-left")
 	expect(attached.size() == 1 and attached[0].slot == "spar" and attached[0].parent_assembly == "pelvis","left leg shows the thigh armour on the spar only once mounted on the pelvis")
-	expect(Models.attachments(data,"right_leg").is_empty(),"the right leg has no attachment until its mirrored model exists")
+	var right: Array = Models.attachments(data,"right_leg")
+	var lefts: Array = Models.attachments(data,"left_leg")
+	expect(right.size() == lefts.size() and right.all(func(entry):return entry.get("mirror",false) and lefts.any(func(left):
+		return left.source == entry.source and left.slot == entry.slot and left.get("nodes",[]) == entry.get("nodes",[]) and left.milestone == entry.milestone and left.parent_assembly == entry.parent_assembly and entry.id == left.id.replace("-left","-right"))),
+		"the right leg shows each left-leg attachment mirrored on the same slot "+str(right.map(func(entry):return entry.id)))
 	var bad: Dictionary = data.duplicate(true)
 	bad.attachments = [bad.attachments[0]]
 	bad.attachments[0].merge({"slot":"nope","milestone":"never","parent_assembly":"nobody","frame":"sideways"},true)
@@ -156,7 +160,7 @@ func run() -> void:
 	await process_frame
 	expect(body.get_child_count() == 0,"removed attachment frees its models")
 	body.free()
-	look_demo_sources(Models.registry())
+	await look_demo_sources(Models.registry())
 	print("visual models fixture ",Time.get_ticks_msec()-started," ms")
 	finish()
 
@@ -185,7 +189,12 @@ func look_demo_sources(data: Dictionary) -> void:
 			var shown: bool = mapped.has(id+":"+key) or attached.has(id+":"+str(whole[key].name).replace("_",""))
 			if listed == shown:unaccounted.append(id+":"+key)
 	expect(unaccounted.is_empty(),"every model instance is mapped, attached or listed unmapped with a reason, exactly once "+str(unaccounted.slice(0,6)))
-	expect(data.instances.keys().all(func(uid):return not uid.begins_with("R-")) and data.parts.is_empty(),"model mapping is per source instance; mirrored R- sources keep their blockout")
+	var odd: Array = data.instances.keys().filter(func(uid):
+		var entry: Dictionary = data.instances[uid]
+		if not entry.get("mirror",false):return uid.begins_with("R-") and not entry.source.begins_with("hip-")
+		var original: Dictionary = data.instances.get(uid.trim_prefix("R-"),{})
+		return not uid.begins_with("R-") or original.is_empty() or original.get("mirror",false) or original.source != entry.source or original.node != entry.node or original.get("frame","source") != entry.get("frame","source"))
+	expect(odd.is_empty() and data.parts.is_empty(),"model mapping is per source instance; an R- source mirrors its original's model, or maps directly in the hip "+str(odd.slice(0,6)))
 
 	# Split parts: pieces inherit the instance's extras and are keyed <id>.<piece>.
 	var cylinder := Models.source_nodes(data,"hip-cylinder")
@@ -221,6 +230,97 @@ func look_demo_sources(data: Dictionary) -> void:
 	var knee := MeshInstance3D.new();knee.mesh = blockout
 	expect(Models.apply_part(knee,"LG-130__001","LG-130",Transform3D(Basis.IDENTITY,Vector3(-0.21,5.1,0)),data) and absf(knee.mesh.get_aabb().get_center().length()) < 0.01,"a mapped knee bearing lands on its blockout's pose")
 	for node in [visual,barrel,pin,knee]:node.free()
+	hip_frame(data)
+	await mirrored_models(data)
+
+## The hip frame: socket and keel nodes land in their assembly frames, and the
+## right socket maps onto its own authored right-hand node.
+func hip_frame(data: Dictionary) -> void:
+	var frame := Models.source_nodes(data,"hip-frame")
+	var centre := func(id: String) -> Vector3:return (frame[id].transform*frame[id].mesh.get_aabb()).get_center()
+	expect(absf(centre.call("PV-110-L__001").x+0.104) < 0.02 and absf(centre.call("PV-110-R__001").x-0.104) < 0.02 and centre.call("PV-111__002").length() < 0.1,"socket nodes are offset into each socket's frame (frame_offsets)")
+	expect(centre.call("PV-105__001").length() < 0.15 and absf(centre.call("PV-100__001").y-0.5) < 0.05,"the keel lands in the keel frame and the crossbeam in the pelvis")
+	var socket: Dictionary = data.instances.get("R-PV-110-L__001",{})
+	expect(socket.get("node","") == "PV-110-R__001" and not socket.get("mirror",false),"the right socket shows the authored PV-110-R, not a mirrored left")
+
+func faces_agree(mesh: Mesh) -> float:
+	var agree := 0
+	var total := 0
+	for surface in mesh.get_surface_count():
+		var arrays: Array = mesh.surface_get_arrays(surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		for i in range(0,indices.size(),3):
+			# Godot's front faces wind clockwise.
+			var face := (points[indices[i+2]]-points[indices[i]]).cross(points[indices[i+1]]-points[indices[i]])
+			if face.length_squared() < 1e-14:continue
+			total += 1
+			if face.dot(normals[indices[i]]+normals[indices[i+1]]+normals[indices[i+2]]) > 0:agree += 1
+	return float(agree)/maxf(1,total)
+
+func lod_counts(mesh: Mesh) -> Array:
+	var imported := ImporterMesh.from_mesh(mesh)
+	return range(imported.get_surface_count()).map(func(i):return imported.get_surface_lod_count(i))
+
+## R- sources and right-leg attachments show the left-hand model reflected.
+func mirrored_models(data: Dictionary) -> void:
+	var flip := Transform3D(Basis.FLIP_X,Vector3.ZERO)
+	var blockout := BoxMesh.new()
+	# A knee bearing on each leg: the right one's source pose is the left's conjugated.
+	var pose := Transform3D(Basis.from_euler(Vector3(0.2,0.4,0.1)),Vector3(-0.21,5.1,0.03))
+	var left := MeshInstance3D.new();left.mesh = blockout
+	var right := MeshInstance3D.new();right.mesh = blockout
+	expect(Models.apply_part(left,"LG-130__001","LG-130",pose,data) and Models.apply_part(right,"R-LG-130__001","LG-130",flip*pose*flip,data),"an R- knee bearing swaps in a model")
+	expect(right.get_meta(Models.MIRROR_META,false) and not left.get_meta(Models.MIRROR_META,true) and right.get_meta("visual_model","") == left.get_meta("visual_model",""),"the R- part shows its original's model node, mirrored")
+	var expected: AABB = flip*left.mesh.get_aabb()
+	expect(right.mesh.get_aabb().position.is_equal_approx(expected.position) and right.mesh.get_aabb().size.is_equal_approx(expected.size),"the mirrored mesh is the left mesh reflected in the part's own frame")
+	var node: Dictionary = Models.model_node(data,"knee-left","LG-130__001")
+	var reflected: Dictionary = Models.mirrored(node)
+	expect(reflected.transform.basis.determinant() > 0.999 and reflected.transform.is_equal_approx(flip*node.transform*flip) and Models.mirrored(node).mesh == reflected.mesh,"the mirrored record keeps a rotation (conjugated pose) and shares one reflected mesh")
+	var before := faces_agree(node.mesh)
+	expect(before > 0.9 and absf(faces_agree(reflected.mesh)-before) < 0.001 and absf(faces_agree(right.mesh)-faces_agree(left.mesh)) < 0.001,"winding is reversed with the reflection, so faces still point along their normals (back-face culling unchanged) %.3f" % before)
+	var arrays: Array = node.mesh.surface_get_arrays(0)
+	var mirrored_arrays: Array = reflected.mesh.surface_get_arrays(0)
+	var normal: Vector3 = arrays[Mesh.ARRAY_NORMAL][0]
+	# Normals are stored octahedral-encoded, so they read back to about 1e-3.
+	expect((mirrored_arrays[Mesh.ARRAY_NORMAL][0] as Vector3).distance_to(Vector3(-normal.x,normal.y,normal.z)) < 0.01 and (mirrored_arrays[Mesh.ARRAY_VERTEX][0] as Vector3).distance_to(flip*(arrays[Mesh.ARRAY_VERTEX][0] as Vector3)) < 1e-5,"vertices and normals are reflected in X")
+	expect(lod_counts(reflected.mesh) == lod_counts(node.mesh) and lod_counts(node.mesh).any(func(count):return count > 0) and lod_counts(right.mesh).all(func(count):return count > 0),"imported LODs survive the reflection and the re-based copy builds its own "+str(lod_counts(node.mesh)))
+	expect(kit_bound(right.mesh),"the mirrored part is kit finished")
+
+	# Installed variant: an R- pelvis pin shows the cartridge LOD1, mirrored.
+	var pin := MeshInstance3D.new();pin.mesh = blockout
+	Models.apply_part(pin,"R-PV-P60220__001","PV-P60220",Transform3D.IDENTITY,data,false)
+	var full: Mesh = pin.mesh
+	Models.apply_part(pin,"R-PV-P60220__001","PV-P60220",Transform3D.IDENTITY,data,true)
+	var lod_node := Models.model_node(data,"hip-cylinder-lod1","PV-P60220__001")
+	expect(Models.variant_assembly(data,"R-PV-P60220__001","PV-P60220") == "pelvis" and pin.get_meta(Models.MIRROR_META,false) and pin.get_meta(Models.INSTALLED_META,false) == not lod_node.is_empty(),"an R- pin in the pelvis takes the installed variant, mirrored")
+	if not lod_node.is_empty():
+		expect(pin.get_meta("visual_model","").begins_with("hip-cylinder-lod1:") and vertices(pin.mesh) <= vertices(full) and pin.mesh.get_aabb().is_equal_approx(flip*lod_node.mesh.get_aabb()),"the mirrored installed pin is the LOD1 pin reflected")
+
+	# A mirrored attachment: reflected pieces, then its own merged meshes.
+	var shin_l: Dictionary = Models.attachments(data,"left_leg").filter(func(entry):return entry.id == "knee-left-shin")[0]
+	var shin_r: Dictionary = Models.attachments(data,"right_leg").filter(func(entry):return entry.id == "knee-right-shin")[0]
+	var built := [Models.build_attachment(data,shin_l),Models.build_attachment(data,shin_r)]
+	for container in built:root.add_child(container)
+	var pieces: Array = built[1].get_children().filter(func(child):return child is MeshInstance3D)
+	expect(not pieces.is_empty() and pieces.all(func(piece):return piece.get_meta(Models.MIRROR_META,false) and piece.transform.basis.determinant() > 0.999),"mirrored attachment pieces are reflected meshes on rotation-only transforms")
+	var deadline := Time.get_ticks_msec()+20000
+	while built.any(func(container):return container.has_node("MergeWait")) and Time.get_ticks_msec() < deadline:await process_frame
+	await process_frame
+	var merged := built.map(func(container):return container.get_children().filter(func(child):return child is MeshInstance3D))
+	var bounds := func(meshes: Array) -> AABB:
+		var box: AABB = meshes[0].mesh.get_aabb()
+		for piece in meshes:box = box.merge(piece.mesh.get_aabb())
+		return box
+	var mirrored_box: AABB = flip*bounds.call(merged[0])
+	expect(merged[1].size() == merged[0].size() and merged[1].all(func(piece):return not merged[0].any(func(other):return other.mesh == piece.mesh)),"the right leg's merged meshes are its own, not the left's cached merge")
+	expect(bounds.call(merged[1]).position.is_equal_approx(mirrored_box.position) and bounds.call(merged[1]).size.is_equal_approx(mirrored_box.size),"the right leg's merged attachment is the left's reflected")
+	for container in built:container.free()
+	var bad: Dictionary = data.duplicate(true)
+	bad.instances = {"LG-130__001":{"source":"knee-left","node":"LG-130__001","frame":"source","mirror":true}}
+	expect(Models.errors(bad).has("Mirrored model needs an R- source: LG-130__001"),"validation refuses a mirrored entry on a left-hand source")
+	for item in [left,right,pin]:item.free()
 
 func finish() -> void:
 	print("VISUAL_MODELS ","PASS " if checks.all(func(c):return c.passed) else "FAIL ",checks.size()," checks")

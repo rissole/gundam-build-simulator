@@ -6,6 +6,10 @@ extends RefCounted
 ## rendered mesh changes. Unregistered parts keep their blockout.
 ## Attachments are visual-only model groups shown on an assembly slot: no
 ## collision, no pickup refinement and no part identity in the build.
+## `"mirror": true` (an R- source, or an attachment on the right leg) shows the
+## left-hand model reflected across X, the way mirrored_sources.gd makes R-
+## blockouts: the reflection is baked into the vertices, so node transforms
+## stay rotations (no negative scale reaches the renderer).
 const REGISTRY = "res://assets/robot-look/visual-models.json"
 const Finish = preload("res://scripts/robot_kit_finish.gd")
 const RenderGroup = preload("res://scripts/assembly_render_group.gd")
@@ -13,6 +17,8 @@ const MERGE_META = "merge_group"
 const VISUAL_ONLY_META = "visual_only"
 const ATTACHMENT_META = "visual_attachment"
 const INSTALLED_META = "visual_model_installed"
+const MIRROR_META = "visual_model_mirrored"
+const Mirror = preload("res://scripts/mirrored_sources.gd")
 const VisualModelsScript = preload("res://scripts/visual_models.gd")
 
 static var _registry = null
@@ -21,6 +27,7 @@ static var _meshes: Dictionary = {}
 static var _merged: Dictionary = {}
 static var _merging: Dictionary = {}
 static var _wholes: Dictionary = {}
+static var _reflections: Dictionary = {}
 
 ## The shipped registry, loaded once.
 static func registry() -> Dictionary:
@@ -48,12 +55,14 @@ static func errors(data: Dictionary) -> Array[String]:
 			var entry: Dictionary = data[table][key]
 			if not data.get("sources",{}).has(entry.get("source","")):found.append("Unknown model source for "+key);continue
 			if not ["source","local"].has(entry.get("frame","source")):found.append("Unknown model frame for "+key)
+			if entry.get("mirror",false) and not str(key).begins_with("R-"):found.append("Mirrored model needs an R- source: "+key)
 			if model_node(data,entry.source,entry.get("node","")).is_empty():found.append("Missing model node for "+key+": "+str(entry.get("node","")))
 	for entry in data.get("attachments",[]):
 		if not data.get("sources",{}).has(entry.get("source","")):found.append("Unknown attachment source: "+str(entry.get("id","")));continue
 		if entry.get("assembly","").is_empty() or entry.get("slot","").is_empty():found.append("Attachment needs an assembly slot: "+str(entry.get("id","")))
 		if not ["source","slot"].has(entry.get("frame","source")):found.append("Unknown attachment frame: "+str(entry.get("id","")))
-		if _selected(data,entry).is_empty():found.append("Attachment selects no model nodes: "+str(entry.get("id","")))
+		# Selection only; a mirrored entry needn't build its reflections here.
+		if _selected(data,entry.merged({"mirror":false},true)).is_empty():found.append("Attachment selects no model nodes: "+str(entry.get("id","")))
 		var nodes := source_nodes(data,entry.source)
 		for id in entry.get("nodes",[]):
 			if not nodes.has(id):found.append("Missing attachment node for "+str(entry.get("id",""))+": "+str(id))
@@ -216,12 +225,35 @@ static func apply_part(visual: MeshInstance3D, source_uid: String, part_id: Stri
 	if node.is_empty():node = model_node(data,source_id,entry.get("node",""))
 	else:source_id = lod
 	if node.is_empty():return false
+	var mirror: bool = entry.get("mirror",false)
+	if mirror:node = mirrored(node)
 	var offset := Transform3D.IDENTITY
 	if entry.get("frame","source") == "source":offset = source_transform.affine_inverse()*node.transform
 	visual.mesh = finished_mesh(node.mesh,offset)
 	_tag(visual,node,source_id)
 	visual.set_meta(INSTALLED_META,not lod.is_empty() and source_id == lod)
+	visual.set_meta(MIRROR_META,mirror)
 	return true
+
+## A model record reflected across its source space's X = 0 plane: the mesh
+## through mirrored_sources.gd (vertices, normals and tangents reflected,
+## winding and imported LOD indices reversed), the pose conjugated so it stays
+## a rotation: an R- source's pose is its original's conjugated the same way.
+## The mesh is made once per model mesh; it gets no welded shadow mesh (the
+## re-based copy builds one, and a mesh without one shadows with itself).
+static func mirrored(node: Dictionary) -> Dictionary:
+	if node.is_empty():return node
+	var source: Mesh = node.mesh
+	var cached: Array = _reflections.get(source.get_instance_id(),[])
+	if cached.is_empty() or cached[0] != source:
+		cached = [source,Mirror.reflect_mesh(source,false)]
+		cached[1].resource_name = source.resource_name
+		_reflections[source.get_instance_id()] = cached
+	var flip := Transform3D(Basis.FLIP_X,Vector3.ZERO)
+	var record := node.duplicate()
+	record.mesh = cached[1]
+	record.transform = flip*node.transform*flip
+	return record
 
 ## The installed-variant source of a model source, or "".
 static func installed_source(data: Dictionary, source_id: String) -> String:
@@ -251,7 +283,7 @@ static func _selected(data: Dictionary, entry: Dictionary) -> Array:
 	for id in nodes:
 		if not wanted.is_empty() and not wanted.has(id):continue
 		if not groups.is_empty() and not groups.has(str(nodes[id].extras.get(MERGE_META,""))):continue
-		result.append(nodes[id])
+		result.append(mirrored(nodes[id]) if entry.get("mirror",false) else nodes[id])
 	return result
 
 ## Assemblies in `model` whose definition carries an attachment.
@@ -281,7 +313,7 @@ static func build_attachment(data: Dictionary, entry: Dictionary) -> Node3D:
 		groups[group].append(node)
 	var waiting: Dictionary = {}
 	for group in groups:
-		var key := merge_key(entry.source,group,groups[group])
+		var key := merge_key(entry.source+("|mirror" if entry.get("mirror",false) else ""),group,groups[group])
 		if _merged.has(key):
 			container.add_child(_merged_instance(key,group))
 			continue
@@ -293,6 +325,7 @@ static func build_attachment(data: Dictionary, entry: Dictionary) -> Node3D:
 			visual.mesh = finished_mesh(node.mesh)
 			visual.transform = node.transform
 			_tag(visual,node,entry.source)
+			visual.set_meta(MIRROR_META,entry.get("mirror",false))
 			container.add_child(visual)
 			pieces.append(visual)
 		waiting[key] = {"group":group,"pieces":pieces}
