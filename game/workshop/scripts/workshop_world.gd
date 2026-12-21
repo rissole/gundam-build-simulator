@@ -169,15 +169,21 @@ func load_foot() -> void:
 	var visual = load("res://assets/foot-fa01.glb").instantiate()
 	game.foot.add_child(visual)
 	visual.position = -FOOT_CENTER
+	# Stock items by source node, indexed once (not one scan of every item per node).
+	var items_by_source: Dictionary = {}
+	for item_uid in game.model.items:
+		var source_id: String = game.model.items[item_uid].source_id
+		if not items_by_source.has(source_id):items_by_source[source_id] = []
+		items_by_source[source_id].append(item_uid)
 	for node in visual.get_children():
 		if not node is MeshInstance3D: continue
 		var sections = String(node.name).split("__")
 		if sections.size() < 2: continue
 		var uid: String = sections[0]+"__"+sections[1]
 		game.source[uid] = {"mesh": node.mesh, "transform": node.transform, "family": sections[0]}
-		if game.model.items.values().any(func(item):return item.source_id == uid):
-			for item_uid in game.model.items:
-				if game.source_uid(item_uid) == uid and sections[0] != "FA-302":game.type_sources[game.model.items[item_uid].kind] = uid
+		if items_by_source.has(uid):
+			for item_uid in items_by_source[uid]:
+				if sections[0] != "FA-302":game.type_sources[game.model.items[item_uid].kind] = uid
 			visual.remove_child(node)
 			node.free()
 			continue
@@ -271,6 +277,17 @@ static func foot_jig_home() -> Transform3D:
 	var spec: Dictionary=preload("res://scripts/hangar_layout.gd").layout().foot_carrier
 	return preload("res://scripts/foot_carrier.gd").sole_load_pose(spec,0.0)
 
+## Concave context collision by mesh. Source meshes are shared and never
+## modified (LegSourceGeometry, MirroredSources), so their shapes are too.
+static var _context_shapes: Dictionary = {}
+static func context_shape(mesh: Mesh) -> ConcavePolygonShape3D:
+	var cached: Array = _context_shapes.get(mesh.get_instance_id(),[])
+	if not cached.is_empty() and cached[0] == mesh:return cached[1]
+	var shape: ConcavePolygonShape3D = mesh.create_trimesh_shape()
+	shape.backface_collision = true
+	_context_shapes[mesh.get_instance_id()] = [mesh,shape]
+	return shape
+
 func make_leg_context() -> void:
 	for owner in game.runtime.nodes:
 		var definition=game.runtime.definition(owner)
@@ -284,8 +301,8 @@ func make_leg_context() -> void:
 			mesh.transform=game.source[uid].transform;mesh.material_override=steel
 			# Concave collision keeps exact circles; render tessellation varies by size.
 			var exact=LegSourceGeometry.exact_mesh(game.leg_content,mesh.get_meta("source_uid"))
-			var col=CollisionShape3D.new();col.shape=(mesh.mesh if exact==null else exact).create_trimesh_shape()
-			col.shape.backface_collision=true;col.transform=mesh.transform
+			var col=CollisionShape3D.new();col.shape=context_shape(mesh.mesh if exact==null else exact)
+			col.transform=mesh.transform
 			col.set_meta("source_uid",uid)
 			var descriptor: Dictionary=game.leg_content.sources.get(uid,{})
 			if descriptor.has("motion_shapes"):col.set_meta("motion_shapes",SolidHandling.authored_shapes(descriptor.motion_shapes,AABB()))

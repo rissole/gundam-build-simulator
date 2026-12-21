@@ -7,12 +7,25 @@ static func ensure(sources: Dictionary, alias: String, original: String) -> void
 	var entry: Dictionary=sources[original]
 	var reflection=Basis(Vector3.LEFT,Vector3.UP,Vector3.BACK)
 	var at: Transform3D=entry.transform
-	sources[alias]={"mesh":reflect_mesh(entry.mesh),"family":entry.family,"transform":Transform3D(reflection*at.basis*reflection,reflection*at.origin),"small":entry.get("small",false)}
+	sources[alias]={"mesh":reflected(entry.mesh),"family":entry.family,"transform":Transform3D(reflection*at.basis*reflection,reflection*at.origin),"small":entry.get("small",false)}
 
+## Reflected meshes by original: copies of one part, and later workshops in the
+## same process (tests boot several), reuse one reflection. Keyed by the
+## imported resource path, which stays the same when a scene is reloaded.
+static var _reflections: Dictionary = {}
+static func reflected(original: Mesh) -> ArrayMesh:
+	var key: String = original.resource_path if not original.resource_path.is_empty() else "id:"+str(original.get_instance_id())
+	var cached: Array = _reflections.get(key,[])
+	if not cached.is_empty() and (not key.begins_with("id:") or is_instance_valid(cached[1]) and cached[1] == original):return cached[0]
+	var mesh := reflect_mesh(original)
+	_reflections[key] = [mesh,original if key.begins_with("id:") else null]
+	return mesh
+
+## Reversing the whole list reverses every triangle's winding (a,b,c -> c,b,a)
+## natively; only the order of the triangles changes.
 static func reverse_faces(indices: PackedInt32Array) -> PackedInt32Array:
 	var result=indices.duplicate()
-	for i in range(0,result.size(),3):
-		var swap=result[i+1];result[i+1]=result[i+2];result[i+2]=swap
+	result.reverse()
 	return result
 
 static func reflect_mesh(original: Mesh) -> ArrayMesh:
@@ -20,13 +33,11 @@ static func reflect_mesh(original: Mesh) -> ArrayMesh:
 	var imported=ImporterMesh.from_mesh(original)
 	for surface in range(original.get_surface_count()):
 		var arrays: Array=original.surface_get_arrays(surface).duplicate(true)
-		var vertices: PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
-		for i in range(vertices.size()):vertices[i].x=-vertices[i].x
+		var flip=Transform3D(Basis.FLIP_X,Vector3.ZERO)
+		var vertices: PackedVector3Array=flip*(arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array)
 		arrays[Mesh.ARRAY_VERTEX]=vertices
 		if arrays[Mesh.ARRAY_NORMAL]!=null:
-			var normals: PackedVector3Array=arrays[Mesh.ARRAY_NORMAL]
-			for i in range(normals.size()):normals[i].x=-normals[i].x
-			arrays[Mesh.ARRAY_NORMAL]=normals
+			arrays[Mesh.ARRAY_NORMAL]=flip*(arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array)
 		if arrays[Mesh.ARRAY_TANGENT]!=null:
 			var tangents: PackedFloat32Array=arrays[Mesh.ARRAY_TANGENT]
 			for i in range(0,tangents.size(),4):tangents[i]=-tangents[i];tangents[i+3]=-tangents[i+3]

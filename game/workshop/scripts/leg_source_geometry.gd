@@ -12,11 +12,20 @@ const SAGITTA = 0.001
 ## Generated parts whose longest side is under this cast no shadow (see Workshop._mesh).
 const SMALL_SIZE = 0.2
 
+## Generated meshes by primitives (and exactness): placed copies of one part, and
+## later workshops in the same process (tests boot several), share one mesh.
+## Nothing modifies a source mesh after it is made.
+static var _built: Dictionary = {}
+static func shared_mesh(descriptor: Dictionary, exact: bool = false) -> ArrayMesh:
+	var key: String = ("exact:" if exact else "")+JSON.stringify(descriptor.primitives)
+	if not _built.has(key):_built[key] = make_mesh(descriptor,exact)
+	return _built[key]
+
 static func add_sources(destination: Dictionary, content: Dictionary) -> void:
 	for uid in content.get("sources", {}):
 		var descriptor: Dictionary = content.sources[uid]
 		var angles = vec(descriptor.get("rotation_degrees", [0, 0, 0])) * PI / 180.0
-		var mesh = make_mesh(descriptor)
+		var mesh: ArrayMesh = shared_mesh(descriptor)
 		var size = mesh.get_aabb().size
 		destination[uid] = {"mesh": mesh, "family": descriptor.family,
 			"transform": Transform3D(Basis.from_euler(angles), vec(descriptor.position)),
@@ -43,8 +52,8 @@ static func exact_mesh(content: Dictionary, uid: String) -> Mesh:
 	var original: String = content.get("mirror_sources", {}).get(uid, uid)
 	if not sources.has(original) or not has_round(sources[original]):
 		return null
-	var mesh = make_mesh(sources[original], true)
-	return mesh if original == uid else preload("res://scripts/mirrored_sources.gd").reflect_mesh(mesh)
+	var mesh = shared_mesh(sources[original], true)
+	return mesh if original == uid else preload("res://scripts/mirrored_sources.gd").reflected(mesh)
 
 static func make_mesh(descriptor: Dictionary, exact: bool = false) -> ArrayMesh:
 	var surface = SurfaceTool.new()
