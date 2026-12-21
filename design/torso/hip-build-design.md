@@ -408,6 +408,13 @@ The existing ridden trip, then four jaws. `insert_pins` is already satisfied by
 HW-07 and HW-16. Page 0's player title, "Deliver the prepared hip assembly", is
 no longer true. Retitle it under the text rules.
 
+**Built 2026-12-21 (coarse):** PV-100 at 3.60 m with its horns; HD-01 rides in
+1.30 m above the seat and descends vertically onto the bearing noses; HD-02
+closes the four pin-locked hooks from their handle levers (the page objective
+keeps the `close_jaws` id). The HL-* frame-up dock pages, HL-19's skirt among
+them, are not authored yet; HL-01 and HL-18 are the existing leg rig gates
+([checklist](../game/robot-workshop-playtest-checklist.md#gantry-hip-grip--2026-12-21)).
+
 ### `hip_cylinders_a` / `hip_cylinders_b`
 
 Twelve pages per batch:

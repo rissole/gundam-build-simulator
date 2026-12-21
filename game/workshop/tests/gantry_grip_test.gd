@@ -76,6 +76,10 @@ func layout_checks() -> void:
 			var stand=Vector3(13+s*1.9,8.4,28.0)
 			var grip=blockout.pieces[key+"_handle"].shape.global_position
 			expect(grip.y-stand.y>1.7 and Vector2(grip.x-stand.x,grip.z-stand.z).length()<.6,key+" handle is overhead at the rear-leaf standing place: "+str(grip))
+			# Geometric sight and reach from a 1.63 m eye there (not a walked check).
+			var eye=stand+Vector3.UP*1.63
+			var control: Dictionary=supports.controls().filter(func(entry):return entry.action=="jaw:"+str(supports.jaw_groups.find(key)))[0]
+			expect(game.targeting.can_see(control.point,control.allowed,true,.065,eye) and eye.distance_to(control.point)<2.35,key+" handle is in sight and reach from the rear leaf (%.2f m)"%eye.distance_to(control.point))
 	supports._pose()
 
 ## The horns' undersides sit on the noses; the footprint is the design patch.
