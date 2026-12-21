@@ -8,6 +8,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 [archive](history/playtest-checklist-archive-20261218.md).
 
 - [Gantry hip grip — 2026-12-21](#gantry-hip-grip--2026-12-21): 9 open
+- [Leg holder Revision 3.1, leg side — 2026-12-21](#leg-holder-revision-31-leg-side--2026-12-21): 13 open
 - [Frame-up hip build, rig side — 2026-12-20](#frame-up-hip-build-rig-side--2026-12-20): 12 open
 - [Detailed models in the build — 2026-12-20](#detailed-models-in-the-build--2026-12-20): 3 open
 - [Frame-up foot build design — 2026-12-20](#frame-up-foot-build-design--2026-12-20): 4 open
@@ -86,6 +87,57 @@ Deviations from the design, for decision:
 - Open, the aft hook's boss reaches |X| 2.12, 0.02 past the 2.10 contact-zone rule; the captive pins rise to Z 10.10 mid-stroke (10.05 at rest).
 - The handle levers swing outboard rather than rearward, so they never move toward the hip (a rotated lever also measured under 0.5 m from the hip in the box-inflation test).
 - As before, the crane's own sweep ignores the gantry hardware on the hip trip; the clearance test covers the grip against the hip's coarse envelope.
+
+## Leg holder Revision 3.1, leg side — 2026-12-21
+
+The leg rig follows [leg holder and gantry grip](leg-holder-and-gantry-grip.md)
+Revision 3.1: a one-sided outboard strongback per hand whose noses reach the
+structure through the outer pad windows; the bare-leg turnover on the headstock
+(cup on the hip ball) and the tailstock portal (fork on the sole pallet's lug
+pins), lying axis 2.35, roll axis 3.6, stops at 0 and 180; galleries STOW, LOW,
+HIGH with stairs and leaf cut-backs; a bay tower per lane that stands the leg up
+and lifts it to the hip; sole pallet #1 (T04 on the sole support, T05 withdraw,
+T06 recover after the left leg docks). Old masts, side yokes, bolster pads,
+crossbars and the transverse table are gone; the turnover box moved beside the
+portal. Saves are shape 4: older saves are discarded with the usual notice.
+Checked: routine suite (new `leg_rig_controls_test` and `foot_pallet_test`) and
+the `stage_sequence_test` diagnostic to `complete`. Not played; nothing was
+looked at rendered.
+
+- [ ] Hand the foot to the tailstock (new left- and right-leg page after the ankle flange): push the tailstock grip in, Next on the foot rig (it backs off the pallet and drops low), then Back home. Does the order read?
+- [ ] Tailstock grip: one handle on the portal's left leg. Push toward the leg = IN; pull = AWAY, or OPEN when the foot rig is bolted to the pallet. Is one grip with two pull results clear, or should OPEN be its own handle?
+- [ ] Headstock grip on its column: push toward the leg to grip the ball, pull to park.
+- [ ] The turnover cycle for rear work, written only on the "Structural leg ready" page: headstock on, RELEASE (struts fold along the beam), RAISE, ROLL 180, galleries HIGH; then back down and GRAB. Is it discoverable enough without its own pages?
+- [ ] Galleries: one lever on each deck (STOW, LOW, HIGH). HIGH is only allowed rolled to 180 and raised. Reach from LOW and HIGH decks to the outer plates.
+- [ ] Gallery towers telescope with the deck (top 1.7 at LOW, 3.4 at HIGH) so the crane hook can board beside the left gallery.
+- [ ] Seat the leg: headstock park, tailstock AWAY, lever to the hip notch, stow that side's gallery, TO BAY, open the lower gantry, hold RISE on the tower box (tilt, then lift), close.
+- [ ] Tower boxes: RISE/LOWER on each tower's face toward the table. The other lane's tower refuses with "Use the left tower."
+- [ ] Release the leg rig (left): RELEASE, LOWER on the tower, TO TABLE, lever to build, tailstock IN, foot rig Next until it bolts to the pallet, tailstock OPEN, foot rig Back home, NEXT LEG, GRAB. Ten objectives: too long for one page?
+- [ ] The empty holder always moves released (struts folded). GRAB at the station deploys the next hand.
+- [ ] Bogie box: a slim post at the table's hip-end corner (lane + 2.82); BOGIE title kept, three stacked keys.
+- [ ] Ghosts: the tailstock face, the headstock cup and a gallery deck show their targets; the foot rig's support shows its T05 and T06 targets.
+- [ ] Frame rate while rolling the leg on the heads (each roll tick sweeps the bare leg against the parked holder and galleries).
+
+Deviations from the design, for decision:
+
+- **One pallet, not two.** The foot rig and the foot carrier are one machine here, so pallet #1 parked after T06 would block pallet #2. The right foot lands on pallet #1 on the foot rig; pallet #2 and its presentation by the carrier's 90° turn are not built.
+- **Tailstock portal legs are 0.24 m (|x| 1.60–1.84), not 1.60–1.90**, to clear the foot kit table (x ≤ 12.25).
+- **Turnover box at (11.6, 0, 8.6) facing −z**, not (11.6, 0, 6.6), which is inside the foot kit table.
+- **Bogie box at lane + 2.82, a 0.36 m post**, not lane + 2.6: at 2.6 either hand's strongback would pass through it in travel.
+- **Stair from the table edge (z 10.25, about 41°)**, not z 10.6 (47°).
+- **Bogie rear cross member at trunnion + 0.6..0.9** (was 0.3..0.6): 0.5 from the calf envelope.
+- **Inner foot-end gallery rail at knee height** (deck + 0.5): the rolled calf envelope came within 0.35 of a full-height rail.
+- **Crane ride boarding moved 0.4 m to −x** (`boarding_offset` x 1.4 → 1.0, all routes that used it): the hip's spreader (2.98 m) and the shin's hook block met the left gallery.
+- **Tailstock and headstock handles at hand height** (portal leg at 1.1 m, headstock column), since the fork sits at 5.6 m when parked high.
+- **No leg rig floor marks** (table track, bogie rails, headstock track): they slowed the coplanar surface audit by ~4 s and duplicated what the equipment shows.
+- **Saves mid-stroke** keep the last at-rest state (as for every machine).
+
+Open items:
+
+- **R3.1-T, tailstock portal over the foot dispatch** (needs a decision): the portal (z 6.8–7.6, fork arms to 9.45) stands where the crane lands the right foot and the jig rolls the left foot. With the coarse envelopes the right foot's set-down passes through the parked carriage (−0.73 m) and the rolled foot comes 0.28 from a portal leg. The real foot passes in the stage sequence. Held by the clearance ratchet. Options: move the dispatch/carrier source back, or move the portal.
+- The hip ball comes 0.47 (needs 0.5) from today's gantry arms at 75° tilt; the gantry grip revision (parallel) moves the arms. Held by the ratchet.
+- `indexed_leg_rail_test` (diagnostic) still follows the old holder; it needs a port. Its routine coverage is now `leg_rig_controls_test`, `foot_pallet_test` and the stage sequence.
+- `author_leg_prototype.py` cannot regenerate the robot assets on main (it fails in `bind_fronts` before and after this change); the new and changed pages were applied to `robot-definitions.json` directly and the same edits made in the author and in `author_manual_progress.py`.
 
 ## Frame-up hip build, rig side — 2026-12-20
 

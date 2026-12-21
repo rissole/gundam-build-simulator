@@ -76,6 +76,20 @@ works only behind its closed fore hook (`hook_order_error`). Geometry: `GRIP` in
 `tools/author_workshop_blockout.py`;
 motion: `module_supports.gd` (`hook_frames`).
 
+**Leg rig.** The leg holder follows [leg holder and gantry grip](../../design/game/leg-holder-and-gantry-grip.md)
+Revision 3.1 (`scripts/indexed_leg_rail.gd`, geometry in `scripts/leg_cradle.gd`,
+interlocks in `scripts/leg_rig_interlocks.gd`, controls in `scripts/leg_rig_panel.gd`).
+Controls: drag the **tailstock** grip on the portal (push IN onto the sole
+pallet's lug pins; pull AWAY, or OPEN once the foot rig is bolted to the pallet)
+and the **headstock** grip (push to grip the hip ball, pull to park); the
+**turnover box** (RAISE, LOWER, ROLL 180, ROLL 0); a lever on each **gallery**
+deck (STOW, LOW, HIGH); the **transfer table lever**; the **bogie box** (TO BAY,
+TO TABLE, NEXT LEG); RISE/LOWER on each **bay tower**; and the **leg clamps**
+switch. The empty holder only moves released (struts folded). The foot rig's
+**Next** at the seat withdraws it from the pallet (foot T05); after the left leg
+docks, tailstock IN and **Next** from dispatch bring the pallet back (T06).
+Layout keys: `workshop.rail` from `tools/author_workshop_blockout.py`.
+
 **Moving things in the hangar.** The places the crane serves (Heavy Module Bay,
 stores, leg racks, arm parking, the transfer lane) are constants at the top of
 [author_workshop_blockout.py](tools/author_workshop_blockout.py); head and
@@ -221,11 +235,10 @@ every stage; the stage picker lists what to check in each. Start at the leg with
 and deliver the hip assembly first. The original leg-only journey's evidence is
 [archived](../../design/game/history/leg-workshop-m3-plan.md).
 
-1. At the **crane console**, choose **Move to pickup** for the finished foot and
-   crane it onto the dispatch carrier. At the **foot carrier**, use **Advance** to
-   raise the foot, then Advance again to turn and seat it on the horizontal holder.
-   The carrier withdraws after the receiving supports take the foot. Stop
-   interrupts motion.
+1. The finished foot rides the sole support (on sole pallet #1) from the foot
+   jig. At the **foot rig**, **Next** raises it, turns it and seats it on the
+   horizontal holder. After the shin is bolted, push the **tailstock** in, then
+   **Next** withdraws the foot rig and **Back** sends it home.
 2. At the **crane console**, choose **Move to pickup**. The crane brings the
    next leg part in build order (shin, knee fork, upper-leg beam) and says what
    is missing if that part isn't ready yet. **Lower crane**, then Q to leave the console. E-pick and aim/click each magnetic
@@ -240,20 +253,22 @@ and deliver the hip assembly first. The original leg-only journey's evidence is
    knee work can proceed independently after the ankle flange is secured.
    Fit the harness from the side away from the crane racks, standing back toward
    the knee so its upright bundle has room to turn clear of the ankle brace.
-4. With every structural connection complete and the crane raised, open the
-   **Gantry** manual. Use the local rail **Advance** controls for travel,
-   upright tilt and upward docking. The holder continues supporting the leg.
+4. With every structural connection complete and the crane raised, follow the
+   hip manual: park the headstock, pull the tailstock away, move the table to
+   the hip notch, stow that side's gallery, hold **TO BAY**, open the lower
+   gantry and hold **RISE** on the tower. The holder keeps supporting the leg.
 5. Carry either **PV-120** half onto a personnel lift, click the component shelf
    to store it, and ride **Up**. Retrieve and seat it, then fit its two washer/bolt
    pairs from below. Ride **Down** to ground and repeat with the other half. The
    shelf holds one two-hand component, so the halves make separate trips.
-6. Both halves and all four pairs permit **Advance** to release the holder.
-   The secured leg stays mounted to the hip assembly. The right leg follows the same
-   steps with the supplied right foot.
+6. Full hip retention lets the **leg clamps** switch RELEASE the holder. The
+   secured leg stays mounted; the empty holder lowers, returns and the foot rig
+   recovers the pallet. The right leg follows the same steps with the supplied
+   right foot, landed on that pallet.
 
 Use **Z** to correct mistakes, subject to the existing support and dependency
-guards. Before undoing hip retention, use Advance to reacquire holder support;
-wait for its engaged status. To select a completed build, press **N** and turn
+guards. Before undoing hip retention, bring the empty holder back under the leg
+(TO BAY, RISE on the tower) and GRAB. To select a completed build, press **N** and turn
 off **Suggested only**.
 
 ## Collecting and building
