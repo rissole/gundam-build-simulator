@@ -103,7 +103,7 @@ Review pending. The brief left the 06a review changes blank. Section fill masks 
 
 Harness PASS, 0 jaw/bare-top intrusions, under-plate max Z629.28. Pinch PASS at −10° / +10° with flex interpolated between ring and adapter clips, minimum jacket gaps 46.57 / 45.20 mm. Bench PASS 24 closed and 24 paths. Installed static PASS 28 seated, 0 interference, shell gaps 43.65 wiring / 45.04 box. Independent installed pulls FAIL 0/24 clear with armour and hardware retained. Released box as a unit PASS 1200 mm lift off bare rails. 06b actuator fit PASS 51 seated, 0 interference. Five views in output/frame/round-3.
 
-Open for coordinator — socket mating faces from 06b are pitch (−446, 671.8, 613.4), roll (426.5, −450, 1083.1), forefoot (63.5, 1025.2, 539.3) mm. LG-01 pitch proxy overlaps 2 mm. Pitch face, ring-rear clip and shin plug park: see 07c fix. Review clip motion on ring/adapter before animation, both retain the specified rear group.
+Open for coordinator — socket mating faces from 06b are pitch (−446, 671.8, 613.4), roll (426.5, −450, 1083.1), forefoot (63.5, 1025.2, 539.3) mm. LG-01 pitch proxy overlaps 2 mm. Pitch face, ring-rear clip and shin plug park: see 07c fix. Required before the foot is animated (07c r2): motion group "ring" on FA-607__006/__010 with H-12030__3026/__3030 and W-12__3038/__3042; "adapter" on FA-607__011 with H-12030__3031 and W-12__3043. Neither group exists in the blends yet: add both in the FA-02 game-mapping pass (names from build-design.md).
 
 ## 07c fix (Opus, 2026-12-22)
 

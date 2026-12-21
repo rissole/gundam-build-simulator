@@ -82,7 +82,7 @@ Use twelve separate bolted cable clips, each with one M12 × 30 screw:
 | Harness | Nominal cut length | Clips | Route and motion allowance |
 | --- | ---: | ---: | --- |
 | Main input | 2200 | 5 | Inner rail → cradle → ring → adapter → shin disconnect; separate protected loops at pitch and roll |
-| Pitch branch | 1800 | 3 | Front frame → outer outrigger → pitch actuator body; small eye-pivot flex loop |
+| Pitch branch | 1800 | 3 | Front frame → outer outrigger → pitch actuator body; R ≥ 100 U service loop under the outer outrigger beam to a right-angle plug; FA-530 clocked 25° down (07c fix) |
 | Roll branch | 2200 | 3 | Inner frame → pitch loop → ring rear → roll actuator body |
 | Forefoot branch | 900 | 1 | Box → central fixed clevis → actuator body; keep clear of rod and hinge |
 
