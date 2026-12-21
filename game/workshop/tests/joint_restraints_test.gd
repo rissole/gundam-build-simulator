@@ -68,12 +68,17 @@ func run() -> void:
 	release_crane.END_IDS=["a","b"];release_crane.endpoints={"a":{"state":"attached","point":"near"},"b":{"state":"attached","point":"far"}}
 	var end=Node3D.new();game.add_child(end);release_crane.end_nodes={"a":end,"b":end};release_crane.station="receiver";release_crane.raised=false
 	expect(release_crane.action_error("detach:a").contains("brace"),"retained shin keeps crane support until its braces lock")
-	for action in ["support","lift+","lever","travel+"]:
-		# Satisfy unrelated controls so a missing brace is the named refusal.
-		rail.foot_support=1 if action in ["lever","travel+"] else 0
+	for action in ["lift+","lever","travel+"]:
+		# Satisfy unrelated controls so a missing brace is the named refusal:
+		# the turnover needs the heads gripping and the clamps released; table
+		# and bogie moves need the heads parked (tailstock open, no pallet here).
+		var turnover: bool=action=="lift+"
+		rail.headstock=1.0 if turnover else 0.0;rail.tail_latched=turnover
+		rail.tail_quill=float(rail.spec.tailstock.quill.engaged) if turnover else 0.0;rail.tail_carriage=0.0 if turnover else 1.0
+		rail.release=5.0 if turnover else 0.0;rail.gallery_l=0.0
 		rail.index_x=rail.spec.lanes.left if action=="travel+" else rail.spec.station_x
 		expect(rail.action_error(action).contains("brace"),"loaded "+action+" requires the retained joint braces: "+rail.action_error(action))
-	rail.foot_support=0;rail.index_x=rail.spec.station_x
+	rail.headstock=0.0;rail.tail_latched=false;rail.tail_quill=0.0;rail.tail_carriage=1.0;rail.release=0.0;rail.gallery_l=1.0;rail.index_x=rail.spec.station_x
 	for owner in ["left_leg","right_leg"]:
 		rail.active_assembly=owner
 		game.model.assemblies.left_leg.location="support:leg_holder" if owner=="left_leg" else "support:queue"
@@ -88,9 +93,9 @@ func run() -> void:
 			expect(not braces.moving and fixture.locked and braces.manual_state()[fixture.id],fixture.id+" arrival locks and ticks")
 		expect(braces.required_error(owner).is_empty(),owner+" all independent locks release transport gates")
 	expect(release_crane.action_error("detach:a").is_empty(),"locked ankle braces permit the ordinary crane connector release")
-	rail.engaged=false
-	expect(rail.action_error("lever").is_empty(),"brace gates keep empty-rig table lever available")
-	rail.engaged=true
+	rail.engaged=false;rail.release=5.0
+	expect(rail.action_error("lever").is_empty(),"brace gates keep empty-rig table lever available: "+rail.action_error("lever"))
+	rail.engaged=true;rail.release=0.0
 	# Direct-space obstacle catches an intermediate slider pose and resumes safely.
 	rail.active_assembly="left_leg"
 	game.model.assemblies.left_leg.location="support:leg_holder"
@@ -136,9 +141,9 @@ func run() -> void:
 	expect(braces.validate(saved).is_empty(),"at-rest lock snapshot validates")
 	fixture.locked=false;fixture.progress=0;braces.apply(saved)
 	expect(fixture.locked and fixture.progress==1,"snapshot restore preserves engagement without inferring retention")
-	rail.foot_support=1
-	expect(not braces.request("stow:"+fixture.id).is_empty(),"withdrawn foot support prevents brace correction")
-	rail.foot_support=0;rail.engaged=false
+	rail.release=3.0
+	expect(not braces.request("stow:"+fixture.id).is_empty(),"releasing holder clamps without the heads prevent brace correction")
+	rail.release=0.0;rail.engaged=false
 	expect(not braces.request("stow:"+fixture.id).is_empty(),"released rig cannot remove mounted joint support")
 	rail.engaged=true;rail.moving=true
 	expect(not braces.request("stow:"+fixture.id).is_empty(),"moving rig cannot disengage braces")
@@ -159,7 +164,7 @@ func run() -> void:
 	# clear; no broad fixture exclusion can hide an equipment clash.
 	parent.rotation=Vector3.ZERO
 	var leg=game.runtime.node("left_leg")
-	leg.global_transform=Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3(rail.spec.station_x,rail.spec.base_y+rail.spec.lying_lift,rail.spec.home_z-rail.spec.pivot))
+	leg.global_transform=Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3(rail.spec.station_x,rail.spec.lying_y,rail.spec.home_z-rail.spec.holder.trunnion.y))
 	var cradle=preload("res://scripts/leg_cradle.gd").new();game.add_child(cradle);cradle.setup(game,rail.spec)
 	await frames(2)
 	braces.sync_pose()

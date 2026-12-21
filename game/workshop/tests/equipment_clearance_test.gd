@@ -201,6 +201,9 @@ func measure(equipment: String, state: String, loads: Array, holder: Array = [],
 				_row(equipment,state,item.name+":"+box.id,hit.name,hit.clearance,_required(box.id,hit.name),hit.name)
 	for member in holder:
 		var mine: Array[RID]=[]
+		# The holder's noses pass through windows in the outer pads to the
+		# structure (user approval 2026-12-21): never an armour finding.
+		if member.id.begins_with("CradleNose"):continue
 		for hit in _clearances(member.pose,member.size,ENV_LAYER,mine):
 			if member.contact:
 				# Contacts touch the structure by design; only armour plates
@@ -253,41 +256,55 @@ static func _state_family(state: String) -> String:
 
 ## Failures that need a design decision before equipment can change (see the
 ## clearance document's proposals). They are reported, held by the ratchet.
+## P1 and P3 (the leg holder) are resolved by the one-sided outboard holder
+## (design/game/leg-holder-and-gantry-grip.md, Revision 3.1): no leg rows defer.
 func _deferral(row: Dictionary) -> String:
 	var member: String=_family(row.member)
-	var box: String=row.envelope.get_slice(":",1)
-	var leg_states=row.equipment in ["leg rig","foot carrier"]
-	# P1: the side yokes, clamp fingers and foot support reach the leg's sides;
-	# with 0.20 m between the docked thighs the holder must grip from outboard
-	# and the rear only (leg build design R1). The crossbars span to the
-	# inboard yoke, so they meet the other docked leg only through P1 too.
-	if leg_states and member in ["CradleSide","CradleContact","BolsterPad","BolsterStop","BolsterOutrigger","BolsterCrossarm","BolsterLink"] and not row.envelope.begins_with("holder:"):return "P1 leg holder width"
-	if row.equipment=="leg rig" and member=="CradleCrossbar" and _envelope_key(row).begins_with("other leg:"):return "P1 leg holder width"
-	# P3: existing holder kinematics, named member by member.
-	if row.equipment=="leg rig" and member in ["CradleBogie","CradleLowCrossSlide","CradleLowLongSlide"] and box in ["foot_shell","ankle_guards"] and (row.state.contains("tilting") or row.state.contains("rising")):return "P3 leg holder base"
-	if row.equipment=="leg rig" and member=="CradleMast" and row.state.contains("rolled"):return "P3 leg holder base"
-	if row.state.contains("queued") and (row.state.contains("release 1") or row.state.contains("release 2")) and member in ["CradleSpine","CradleCrossbar","CradlePivotBearing","CradleMast"] and box in ["calf","thigh"]:return "P3 leg holder base"
-	if row.state.contains("empty holder returning") and row.state.contains("tilt 45") and member=="CradleCrossbar":return "P3 leg holder base"
+	# R3.1-T: Revision 3.1 puts the tailstock portal (z 6.8–7.6, arms to 9.45)
+	# over the foot dispatch, where the jig rolls the foot and the crane lands
+	# the right foot (coarse envelopes; the real foot passes in the stage
+	# sequence). Open design item: move the dispatch or the portal.
+	if row.equipment in ["crane","foot rig"] and member.begins_with("Tailstock"):return "R3.1-T tailstock portal over the foot dispatch"
 	# P2 (the gantry's hold through the rear skirts) is resolved: the grip
 	# takes the PV-100 horns in the rear outer windows (gantry grip, Part 2).
 	return ""
 
 # --- Leg rig ----------------------------------------------------------------
 
+## A leg rig joint state (rail._state() shape). Defaults: the leg lying at its
+## hip notch, clamps engaged, headstock parked, tailstock AWAY holding the
+## pallet, the strongback-side gallery stowed and the other LOW.
 func _rail_state(leg: String, values: Dictionary) -> Dictionary:
 	var lane="right" if leg=="right_leg" else "left"
-	var state={"index_x":float(rail.spec.lanes[lane]),"travel_z":float(rail.spec.home_z),"tilt_deg":0.0,"rise_m":0.0,"roll_deg":0.0,"roll_height_m":0.0,"foot_support":1.0,"release":0.0,"engaged":true,"lane":lane}
+	var tail: Dictionary=rail.spec.tailstock
+	var state={"index_x":float(rail.spec.lanes[lane]),"travel_z":float(rail.spec.home_z),"tilt_deg":0.0,"rise_m":0.0,"roll_deg":0.0,"roll_height_m":0.0,"release":0.0,"engaged":true,"lane":lane,
+		"headstock":0.0,"tail_carriage":0.0,"tail_quill":float(tail.quill.hold),"latched":true,"gallery_l":0.0 if lane=="left" else 1.0,"gallery_r":0.0 if lane=="right" else 1.0}
 	state.merge(values,true)
 	return state
 
+## Build-station states: galleries LOW, heads gripping (headstock on the ball,
+## tailstock ENGAGED on the pallet's lug pins).
+func _station(values: Dictionary = {}) -> Dictionary:
+	var result={"index_x":float(rail.spec.station_x),"gallery_l":1.0,"gallery_r":1.0,"headstock":1.0,"tail_quill":float(rail.spec.tailstock.quill.engaged)}
+	result.merge(values,true)
+	return result
+
 func _cradle_records(state: Dictionary) -> Array:
-	var at=rail.snapshot_pose(state)
-	var records: Array=cradle.geometry(at.frame,at.bogie_x,at.bogie_z,at.opening,at.compact,at.bolster)
+	var records: Array=cradle.geometry(rail.snapshot_pose(state))
 	cradle.apply_geometry(records)
 	return records
 
+## Solid, visible holder members (wheels roll on the floor by design).
 func _holder(records: Array) -> Array:
-	return records.filter(func(r):return not r.id.begins_with("CradleWheel"))
+	return records.filter(func(r):return r.solid and not r.hidden and not r.id.begins_with("CradleWheel"))
+
+## Members that move with the strongbacks and bogie, for the holder-against-
+## world pass; the fixed portal, headstock, table, galleries and towers are the
+## world they must clear (the beam rests in the bogie cradles by design).
+static func _moving_member(id: String) -> bool:
+	for prefix in ["CradleBeam","CradleTrunnion","CradleStrut","CradleHead","CradleNose"]:
+		if id.begins_with(prefix):return true
+	return false
 
 func _docked(leg: String) -> Transform3D:
 	return rail.snapshot_pose(_rail_state(leg,{"travel_z":float(rail.spec.bay_z),"tilt_deg":90.0,"rise_m":float(rail.spec.dock_rise)})).frame
@@ -300,57 +317,92 @@ func _hip_docked(late: bool) -> Dictionary:
 
 static func Layout():return preload("res://scripts/hangar_layout.gd")
 
+## Measures one leg-rig state: the leg's envelopes against the posed world,
+## every holder member against the envelopes, and the moving holder members
+## against the world including the rig's own fixed members (table, galleries,
+## towers, portal, headstock).
+func _leg_rig_row(label: String, state: Dictionary, loads: Array) -> void:
+	var records=_cradle_records(state)
+	var holder: Array=_holder(records)
+	# A gripping headstock's arm and cup hold the hip ball: contacts.
+	if float(state.headstock)>=.5:
+		holder=holder.map(func(r):
+			if not r.id.begins_with("Headstock"):return r
+			var held: Dictionary=r.duplicate();held.contact=true;return held)
+	measure("leg rig",label,loads,holder,cradle.hardware,false,false)
+	var moving: Array=holder.filter(func(r):return _moving_member(r.id))
+	var own: Array[RID]=[]
+	for record in records:
+		if not _moving_member(record.id) and not record.id.begins_with("CradleBogie") and not record.id.begins_with("CradleSeat") and not record.id.begins_with("CradleWall") and not record.id.begins_with("CradleWheel"):continue
+		if cradle.pieces.has(record.id) and cradle.pieces[record.id].has("body"):own.append(cradle.pieces[record.id].body.get_rid())
+	# At the bay the trunnion sits in the tower carriage's slew drive.
+	if absf(float(state.travel_z)-float(rail.spec.bay_z))<=.001:
+		for id in ["BayTowerCarriage_"+state.lane,"BayTowerSlew_"+state.lane]:own.append(cradle.pieces[id].body.get_rid())
+	for member in moving:
+		# Noses seat in the leg's windows; struts and heads are structure.
+		if member.contact:continue
+		for hit in _clearances(member.pose,member.size,PhysicsLayers.WORLD,own):
+			_row("leg rig",label,"holder:"+member.id,hit.name,hit.clearance,HOLDER_WORLD,member.id)
+
 func _leg_states() -> void:
 	var lift_max: float=rail._lift_max()
+	var q: Dictionary=rail.spec.tailstock.quill
 	for leg in ["left_leg","right_leg"]:
-		var lane_x: float=rail.spec.lanes["right" if leg=="right_leg" else "left"]
 		var boxes=leg_boxes(leg)
 		var other="left_leg" if leg=="right_leg" else ""
 		var states: Array=[]
 		_access({})
-		for support in [0.0,1.0]:states.append(["lying at the build station, foot support "+("under" if support==0 else "away"),{"index_x":float(rail.spec.station_x),"foot_support":support},{}])
+		states.append(["lying at the build station, heads gripping",_station(),{}])
+		for release in [1.0,2.0,3.0,4.0,5.0]:states.append(["releasing at the build station (release %d)"%int(release),_station({"release":release}),{}])
+		states.append(["lifting on the heads (lift half)",_station({"release":5.0,"roll_height_m":lift_max/2}),{}])
+		for roll in range(0,181,15):
+			states.append(["bare leg rolled %d° on the heads"%roll,_station({"release":5.0,"roll_height_m":lift_max,"roll_deg":float(roll)}),{}])
+		states.append(["bare leg rolled 180° on the heads, galleries HIGH",_station({"release":5.0,"roll_height_m":lift_max,"roll_deg":180.0,"gallery_l":2.0,"gallery_r":2.0}),{}])
+		states.append(["lying at the build station, heads parked",_station({"headstock":0.0,"tail_quill":float(q.hold)}),{}])
 		states.append(["lying at its hip notch",{},{}])
 		if leg=="left_leg":states.append(["lying at the parking notch",{"index_x":float(rail.spec.lanes.parking)},{}])
 		for z in [17.0,20.0,23.0,26.0]:states.append(["lying, travelling to the bay (z %.0f)"%z,{"travel_z":z},{}])
-		for roll in [45.0,90.0,135.0,180.0,225.0,270.0]:states.append(["rolled %d° on the turnover"%int(roll),{"index_x":float(rail.spec.station_x),"foot_support":0.0,"roll_height_m":lift_max,"roll_deg":roll},{}])
 		var open={"8.4":1.0,"rear":1.0}
 		for tilt in [10.0,20.0,30.0,40.0,50.0,60.0,70.0,75.0,80.0,85.0,90.0]:states.append(["tilting at the bay stop (%d°)"%int(tilt),{"travel_z":float(rail.spec.bay_z),"tilt_deg":tilt},open])
 		for rise in [.6,float(rail.spec.dock_rise)]:states.append(["rising into the hip (%.1f m)"%rise,{"travel_z":float(rail.spec.bay_z),"tilt_deg":90.0,"rise_m":rise},open])
 		for item in states:
 			_access(item[2])
 			var state=_rail_state(leg,item[1])
-			var records=_cradle_records(state)
-			var loads=[{"name":leg,"frame":rail.snapshot_pose(state).frame,"boxes":boxes,"in_socket":float(state.rise_m)>0}]
+			var frame: Transform3D=rail.snapshot_pose(state).frame
+			var loads=[{"name":leg,"frame":frame,"boxes":boxes,"in_socket":float(state.rise_m)>0}]
 			if not other.is_empty():loads.append({"name":other,"frame":_docked(other),"boxes":leg_boxes(other),"check":false})
 			if item[2].has("8.4"):loads.append(_hip_docked(false))
-			measure("leg rig",leg+" "+item[0],loads,_holder(records),cradle.hardware,false,true)
+			_leg_rig_row(leg+" "+item[0],state,loads)
 		# Clamps release and the empty holder returns past the docked leg.
 		var docked=_docked(leg)
 		var returning: Array=[]
 		for release in [1.0,2.0,3.0,4.0,5.0]:returning.append(["release step %d at the dock"%int(release),{"release":release}])
-		for pose in [[1.2,90.0,26.0],[0.0,90.0,26.0],[0.0,45.0,26.0],[0.0,0.0,26.0],[0.0,0.0,20.0]]:
-			returning.append(["empty holder returning (rise %.1f, tilt %d°, z %.0f)"%pose,{"release":5.0,"engaged":false,"rise_m":pose[0],"tilt_deg":pose[1],"travel_z":pose[2]}])
+		var bay=float(rail.spec.bay_z)
+		for pose in [[1.2,90.0,bay],[0.0,90.0,bay],[0.0,45.0,bay],[0.0,0.0,bay],[0.0,0.0,20.0]]:
+			returning.append(["empty holder returning (rise %.1f, tilt %d°, z %.1f)"%pose,{"release":5.0,"engaged":false,"rise_m":pose[0],"tilt_deg":pose[1],"travel_z":pose[2]}])
 		for item in returning:
 			_access({"8.4":1.0,"rear":1.0})
-			var values={"travel_z":float(rail.spec.bay_z),"tilt_deg":90.0,"rise_m":float(rail.spec.dock_rise)};values.merge(item[1],true)
-			var records=_cradle_records(_rail_state(leg,values))
+			var values={"travel_z":bay,"tilt_deg":90.0,"rise_m":float(rail.spec.dock_rise)};values.merge(item[1],true)
 			var loads=[{"name":leg,"frame":docked,"boxes":boxes,"check":false},_hip_docked(false)]
 			if not other.is_empty():loads.append({"name":other,"frame":_docked(other),"boxes":leg_boxes(other),"check":false})
-			measure("leg rig",leg+" "+item[0],loads,_holder(records),cradle.hardware,false,true)
-	# The empty holder comes home and grips the queued right leg on the table.
-	var queued=Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3(rail.spec.station_x,rail.spec.base_y+rail.spec.lying_lift,rail.spec.home_z-rail.spec.pivot))
+			_leg_rig_row(leg+" "+item[0],_rail_state(leg,values),loads)
+	# NEXT LEG, then the empty right hand's GRAB beside the queued right leg on
+	# the table (tailstock open, the pallet back on the foot rig).
+	var queued: Transform3D=cradle.lying_frame(float(rail.spec.station_x),float(rail.spec.home_z))
 	_access({})
-	for release in [5.0,4.0,3.0,2.0,1.0]:
-		var records=_cradle_records(_rail_state("left_leg",{"index_x":float(rail.spec.station_x),"release":release,"engaged":false,"foot_support":0.0}))
+	for release in [5.0,4.0,3.0,2.0,1.0,0.0]:
+		var state=_rail_state("right_leg",_station({"release":release,"engaged":false,"headstock":0.0,"tail_carriage":1.0,"tail_quill":0.0,"latched":false}))
 		var loads=[{"name":"right_leg","frame":queued,"boxes":leg_boxes("right_leg")},{"name":"left_leg","frame":_docked("left_leg"),"boxes":leg_boxes("left_leg"),"check":false}]
-		measure("leg rig","empty holder gripping the queued right leg (release %d)"%int(release),loads,_holder(records),cradle.hardware,false,true)
+		_leg_rig_row("empty right hand gripping the queued right leg (release %d)"%int(release),state,loads)
 	# Rig parked empty at its table; both legs docked under the finished hip.
-	_cradle_records(_rail_state("left_leg",{"index_x":float(rail.spec.station_x),"release":5.0,"engaged":false}))
+	_cradle_records(_rail_state("right_leg",_station({"release":5.0,"engaged":false,"headstock":0.0})))
 	for values in [{},{"8.4":1.0,"rear":1.0}]:
 		_access(values)
 		var loads=[{"name":"left_leg","frame":_docked("left_leg"),"boxes":leg_boxes("left_leg"),"in_socket":true},{"name":"right_leg","frame":_docked("right_leg"),"boxes":leg_boxes("right_leg"),"in_socket":true}]
 		measure("gantry","both legs docked, lower gantry "+("open" if values.has("8.4") else "closed"),loads)
 	_access({})
+	# Back to the live rig pose.
+	_cradle_records(rail._state())
 
 # --- Foot rig, crane and carrier ---------------------------------------------
 
@@ -364,6 +416,8 @@ func _foot_states() -> void:
 		measure("foot rig","foot rolled %d° on the foot jig"%degrees,[{"name":"foot","frame":pose,"boxes":boxes}],[],clamps,true)
 	fixture.roll_deg=0.0;fixture._pose()
 	var carrier_rids: Array[RID]=[];preload("res://scripts/motion_sweep.gd").collect_rids(carrier,carrier_rids)
+	# Sole pallet #1 rides the sole support under the foot (foot T04).
+	carrier_rids.append_array(cradle.pallet_rids())
 	# The right foot arrives after the left foot left the jig: beams folded, sole support up.
 	var foot_location: String=game.model.assemblies.foot.location
 	game.model.assemblies.foot.location="support:foot_carrier";fixture.rear_clamps_closed=false;fixture.fold=1.0;fixture._pose()
@@ -383,16 +437,19 @@ func _foot_states() -> void:
 				if leg==0 and t==0.0:rids=source
 				elif leg>=route.size()-3:rids=carrier_rids
 				measure("crane",task+" crane trip, leg %d at %d%%"%[leg+1,int(t*100)],[{"name":task,"frame":pose,"boxes":boxes}],[],rids)
-	_cradle_records(_rail_state("left_leg",{"index_x":float(rail.spec.station_x),"foot_support":0.0}))
+	# The empty rig awaits the foot: strongback deployed, headstock parked,
+	# tailstock parked high and OPEN.
+	var awaiting=_rail_state("left_leg",_station({"headstock":0.0,"tail_carriage":1.0,"tail_quill":0.0,"latched":false}))
+	_cradle_records(awaiting)
 	for path in [0.0,.5,1.0,1.5,2.0,2.5,3.0]:
 		carrier.path=path;carrier._pose()
 		var holder: Array=[]
 		var rids: Array[RID]=carrier_rids.duplicate()
-		# On the last stretch the foot settles onto the leg rig's sole pads.
+		# On the last stretch the foot enters the holder's noses at the seat.
 		if path>=2.0:
 			rids.append_array(cradle.hardware)
-			holder=_holder(cradle.geometry(Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3(rail.spec.station_x,rail.spec.base_y+rail.spec.lying_lift,rail.spec.home_z-rail.spec.pivot)),rail.spec.station_x,rail.spec.home_z,0,0,0))
-		measure("foot carrier","foot on the carrier, path %.1f"%path,[{"name":"foot","frame":carrier.pose_at(path),"boxes":boxes}],holder,rids,false,true)
+			holder=_holder(cradle.geometry(rail.snapshot_pose(awaiting)))
+		measure("foot carrier","foot on the carrier, path %.1f"%path,[{"name":"foot","frame":carrier.pose_at(path),"boxes":boxes}],holder,rids)
 	carrier.path=0.0;carrier.park=1.0;carrier._pose()
 	game.model.assemblies.foot.location=foot_location;fixture._pose()
 
@@ -472,16 +529,18 @@ func _gantry_members() -> Array:
 # --- Empty holder return ------------------------------------------------------
 
 ## The real rig sweep (`motion_error`) for the empty holder's way home after the
-## left leg docks, then the re-grip of the queued right leg on the table. In a
+## left leg docks (tailstock AWAY holding the pallet at the station), then NEXT
+## LEG and the right hand's GRAB beside the queued right leg on the table. In a
 ## fresh workshop both legs hold no parts yet, so this proves the holder clears
-## the floor, table and fixed equipment; parts are covered by stage replay.
+## the floor, table, galleries, towers and fixed equipment; parts are covered by
+## stage replay.
 func _empty_return_sweeps() -> void:
 	var saved={"active":rail.active_assembly,"lane":rail.lane,"engaged":rail.engaged}
 	_place("left_leg",_docked("left_leg"))
 	_access({"8.4":1.0,"rear":1.0})
 	rail.active_assembly="left_leg";rail.lane="left";rail.engaged=false
-	var bay=float(rail.spec.bay_z);var home=float(rail.spec.home_z)
-	var chain=[{"tilt_deg":90.0,"travel_z":bay},{"tilt_deg":45.0,"travel_z":bay},{"tilt_deg":0.0,"travel_z":bay},{"tilt_deg":0.0,"travel_z":home},
+	var bay=float(rail.spec.bay_z);var home=float(rail.spec.home_z);var dock=float(rail.spec.dock_rise)
+	var chain=[{"tilt_deg":90.0,"rise_m":dock,"travel_z":bay},{"tilt_deg":90.0,"travel_z":bay},{"tilt_deg":45.0,"travel_z":bay},{"tilt_deg":0.0,"travel_z":bay},{"tilt_deg":0.0,"travel_z":home},
 		{"tilt_deg":0.0,"travel_z":home,"index_x":float(rail.spec.station_x)}]
 	var errors: Array=[]
 	for i in range(chain.size()-1):
@@ -489,15 +548,16 @@ func _empty_return_sweeps() -> void:
 		var b=_rail_state("left_leg",{"release":5.0,"engaged":false});b.merge(chain[i+1],true)
 		var error: String=rail.motion_error(a,b)
 		if not error.is_empty():errors.append(str(chain[i+1])+": "+error+" "+str(rail.motion_obstruction.get("collider","")))
-	# NEXT LEG engages the queued right leg; GRAB closes release 5 → 0.
+	# NEXT LEG switches the active hand; GRAB closes release 5 → 0 with the
+	# tailstock open and the pallet back on the foot rig (foot T06).
 	rail.active_assembly="right_leg";rail.lane="right";rail.engaged=true;rail.load_geometry.invalidate()
 	for release in [5.0,4.0,3.0,2.0,1.0]:
-		var values={"index_x":float(rail.spec.station_x),"foot_support":0.0}
+		var values=_station({"headstock":0.0,"tail_carriage":1.0,"tail_quill":0.0,"latched":false})
 		var a=_rail_state("right_leg",values);a.release=release
 		var b=_rail_state("right_leg",values);b.release=release-1
 		var error: String=rail.motion_error(a,b,true)
 		if not error.is_empty():errors.append("grab %d→%d: "%[int(release),int(release-1)]+error)
-	expect(errors.is_empty(),"the empty holder tilts back, drives home, indexes to the station and grips the queued right leg: "+str(errors))
+	expect(errors.is_empty(),"the empty holder lowers and tilts back, drives home, indexes to the station and the right hand grips the queued right leg: "+str(errors))
 	rail.active_assembly=saved.active;rail.lane=saved.lane;rail.engaged=saved.engaged
 	rail._pose()
 	_access({})
@@ -522,7 +582,7 @@ func _report() -> void:
 		if status=="FAIL":failures.append(row)
 	for kind in deferred_kinds:print("DEFERRED ",kind,": ",deferred_kinds[kind]," rows")
 	# The left foot no longer rides the crane (built on the foot jig): right foot only.
-	var expected={"leg rig":78,"gantry":6,"foot rig":4,"crane":15,"foot carrier":7,"heavy module rig":2}
+	var expected={"leg rig":107,"gantry":6,"foot rig":4,"crane":15,"foot carrier":7,"heavy module rig":2}
 	expect(expected.keys().all(func(id):return measured.get(id,0)>=expected[id]),"every equipment family is measured in its states: "+str(measured))
 	expect(failures.is_empty(),"every look-demo envelope clears posed equipment by its margin, apart from the deferred proposals: "+str(failures.size())+" failures")
 	_ratchet()

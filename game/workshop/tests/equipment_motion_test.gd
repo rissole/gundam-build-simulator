@@ -348,11 +348,13 @@ func rail_motion() -> void:
 	var rail = preload("res://scripts/indexed_leg_rail.gd").new();game.add_child(rail);rail.game = game;rail.layout = layout;rail.spec = definition;rail.equipment_id = "leg_rail";game.equipment.register(rail)
 	var payload = AnimatableBody3D.new();payload.sync_to_physics = false;game.add_child(payload);shape(payload,Vector3(.2,.2,.2));game.runtime.payload = payload
 	game.model.definitions = {"assemblies":{"leg":{"supplied_milestones":["structural_ready"],"slots":{}}}}
-	game.model.assemblies.left_leg = {"parent":"","location":"support:leg_holder","definition":"leg","slots":{}}
+	# One fitted member makes it a loaded leg (the empty-holder rule does not apply).
+	game.model.assemblies.left_leg = {"parent":"","location":"support:leg_holder","definition":"leg","slots":{"shin":"shin_1"}}
 	# The lever selects a notch and drives the real table until it stops.
-	rail.foot_support=1.0;rail.index_x=definition.station_x;rail._pose()
+	# Heads parked: the tailstock is open with no pallet at the station.
+	rail.tail_carriage=1.0;rail.index_x=definition.station_x;rail._pose()
 	var direction=signf(definition.lanes.parking-definition.station_x)
-	var blocker=obstacle(game,Vector3(definition.station_x+direction*2,definition.holder.bogie.y,definition.home_z),Vector3(.1,.3,.3),Motion.PARTS)
+	var blocker=obstacle(game,Vector3(definition.station_x+direction*3.5,(definition.holder.bogie.y[0]+definition.holder.bogie.y[1])/2,definition.home_z),Vector3(.1,.3,.3),Motion.PARTS)
 	await frames(2)
 	expect(rail.throw_lever(definition.lanes.parking).is_empty(),"table lever accepts a throw with a distant loose obstacle")
 	rail.physics(.1)
@@ -369,10 +371,11 @@ func rail_motion() -> void:
 	expect(not rail.moving and rail.index_x==definition.lanes.parking and rail.blocked_reason.is_empty(),"table automatically resumes to its selected notch after the obstacle clears")
 	# Exercise held longitudinal travel with the real holder and payload sweep.
 	var access=Access.new();game.add_child(access);access.equipment_id="workshop_access";game.equipment.register(access)
-	rail.index_x=definition.lanes.left;rail.travel_z=lerpf(definition.home_z,definition.bay_z,.2);rail._pose()
+	rail.index_x=definition.lanes.left;rail.gallery_l=0.0;rail.travel_z=lerpf(definition.home_z,definition.bay_z,.2);rail._pose()
 	payload.set_meta("collision_revision",0)
 	var resize_events: Array = []
-	for piece in layout.cradle.pieces.values():piece.shape.shape.changed.connect(func():resize_events.append(true))
+	for piece in layout.cradle.pieces.values():
+		if piece.has("shape"):piece.shape.shape.changed.connect(func():resize_events.append(true))
 	var forward=Vector3(0,0,signf(definition.bay_z-definition.home_z))
 	blocker=obstacle(game,payload.global_position+forward*.6,Vector3(.2,.2,.002),Motion.PARTS);await frames(2)
 	expect(rail.action_error("travel+").is_empty(),"lying leg on its track accepts TRAVEL +: "+rail.action_error("travel+"))
@@ -390,14 +393,16 @@ func rail_motion() -> void:
 	var saved_boxes: Dictionary=layout.cradle.query_boxes.duplicate()
 	blocker.free();await frames(2);until_settled(rail)
 	expect(rail.jog_settled() and rail.travel_z==definition.bay_z,"held TRAVEL resumes to its bay end stop after the obstacle clears")
-	expect(query_count==layout.cradle.pieces.size() and layout.cradle.query_boxes==saved_boxes,"holder queries reuse one box per member across travel ticks")
+	expect(query_count>0 and query_count<=layout.cradle.pieces.size() and layout.cradle.query_boxes==saved_boxes,"holder queries reuse one box per member across travel ticks")
 	rail.set_jog("")
 	var live_sizes: Dictionary={}
-	for id in layout.cradle.pieces:live_sizes[id]=layout.cradle.pieces[id].shape.shape.size
-	var holder_pose=rail.snapshot_pose(rail._state())
-	layout.cradle.query_geometry(holder_pose.frame,holder_pose.bogie_x,holder_pose.bogie_z,1,1,1)
-	var unchanged=true
 	for id in layout.cradle.pieces:
+		if layout.cradle.pieces[id].has("shape"):live_sizes[id]=layout.cradle.pieces[id].shape.shape.size
+	var holder_pose=rail.snapshot_pose(rail._state())
+	holder_pose.release=3.0;holder_pose.galleries=[2,2]
+	layout.cradle.query_geometry(holder_pose)
+	var unchanged=true
+	for id in live_sizes:
 		if layout.cradle.pieces[id].shape.shape.size!=live_sizes[id]:unchanged=false
 	expect(unchanged,"articulated look-ahead never resizes the live holder colliders")
 	game.free();await frames(1)

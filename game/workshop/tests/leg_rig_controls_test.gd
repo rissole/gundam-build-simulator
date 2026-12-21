@@ -1,7 +1,11 @@
 extends "res://tests/kit/harness.gd"
-## Operated leg rig contracts with the real holder geometry and a small supplied
-## model: v2 controls, interlocks, continuous child poses and at-rest saves. Mechanical
-## evidence only; panel readability and jog feel need a player.
+## The leg holder (design/game/leg-holder-and-gantry-grip.md, Revision 3.1) with
+## its real geometry and a small supplied model: physical controls, the
+## tailstock, headstock and gallery strokes, the empty-holder rule, the turnover
+## cycle on the heads, travel and the tower's tilt and rise, the empty return,
+## NEXT LEG, ghosts and at-rest saves. The foot rig is a stub here (its pallet
+## hand-off with the real rig is in foot_pallet_test). Mechanical evidence only;
+## control feel and readability need a player.
 const Rail = preload("res://scripts/indexed_leg_rail.gd")
 const Layout = preload("res://scripts/hangar_layout.gd")
 const RigTarget = preload("res://scripts/rig_target.gd")
@@ -32,21 +36,29 @@ class Gantry extends WorkshopEquipment:
 class Pins extends WorkshopEquipment:
 	var locked := false
 	func group_ready(_group: String, _data: Dictionary = {}) -> bool:return locked
+## The foot rig's pallet facts the rail reads (foot T04–T06).
+class Carrier extends WorkshopEquipment:
+	var bolted := false
+	var home := true
+	var frame := Transform3D.IDENTITY
+	var hardware: Array[RID] = []
+	func bolted_at_seat() -> bool:return bolted
+	func clear_of_leg() -> bool:return home
+	func pallet_frame() -> Transform3D:return frame
 var game: Game
 var rail
 var access: Access
+var carrier: Carrier
 
 func _initialize() -> void:run.call_deferred()
 
 func tick(count: int = 1, delta: float = .1) -> void:
 	for step in range(count):
 		rail.physics(delta)
-		# Match EquipmentRegistry.physics: observe every motion transition before
-		# asking save_capture for the last completed stop.
 		game.equipment._remember_rest([rail])
 
 ## Holds one arrow as Hold E does, until the jog reaches its stop.
-func hold(action: String, limit: int = 400) -> void:
+func hold(action: String, limit: int = 600) -> void:
 	rail.set_jog(action)
 	for step in range(limit):
 		tick()
@@ -56,404 +68,27 @@ func jog(action: String) -> void:
 	var error: String=rail.action_error(action)
 	expect(error.is_empty(),action+" is available: "+error)
 	hold(action)
-	expect(rail.jog_settled(),action+" reaches its stop")
+	expect(rail.jog_settled(),action+" reaches its stop: "+rail.blocked_reason)
 	rail.set_jog("")
 
 func refusal(action: String, contains: String, label: String) -> void:
 	var error: String=rail.action_error(action)
 	expect(error.contains(contains),label+", got "+error)
 
-## Today's path-based holder pose, kept only to prove the new joints reproduce it.
-func legacy(spec: Dictionary, state: Dictionary) -> Dictionary:
-	var p: float=state.path;var angle=PI/2*(1-clampf(p-1,0,1))
-	var z=lerpf(spec.home_z,spec.bay_z,clampf(p,0,1));var rise=spec.dock_rise*clampf(p-2,0,1)
-	var x: float=state.index_x
-	var lower=spec.delivery_lower*clampf((p-1)/spec.lower_during_turn,0,1)
-	var root=Vector3(x,spec.base_y+spec.lying_lift*pow(sin(angle),float(spec.get("lying_power",1)))-lower+rise,z-spec.pivot*sin(angle))
-	var basis=Basis(Vector3.RIGHT,angle)
-	if p==0 and state.engaged:
-		root.y=lerpf(spec.base_y+spec.lying_lift,spec.roll_axis_y,state.roll_height)
-		basis*=Basis(Vector3.UP,deg_to_rad(state.roll))
-	var release_value: float=state.release
-	if not state.engaged or release_value>0:
-		if p==3:root.y-=spec.holder.lower*clampf(release_value-1,0,1)
-		else:
-			var empty_y: float=spec.holder.empty_root_base+spec.holder.empty_root_lift*sin(angle)
-			root.y=lerpf(root.y,empty_y,clampf(release_value,0,1))
-		root+=basis*Vector3(0,0,spec.holder.withdrawal*clampf(release_value-2,0,1))
-		root.x+=(spec.holder.outboard if state.lane=="right" else -spec.holder.outboard)*clampf(release_value-4,0,1)
-	return {"frame":Transform3D(basis,root),"bogie_x":x,"bogie_z":z,"opening":clampf(release_value,0,1),"compact":clampf(release_value-3,0,1)}
-
-func run() -> void:
-	game=Game.new();root.add_child(game)
-	var data={"version":1,"parts":{"foot":{"family":"foot","carry_class":"hand"},"ring":{"family":"ring","carry_class":"hand"}},"assemblies":{
-		"leg":{"work_locations":["support:leg_holder","support:leg_queue_left","support:leg_queue_right"],"slots":{"foot":{"accepts":"foot"},"toe":{"assembly":"toe","milestone":"ready"}},"milestones":{"structural_ready":["foot"]}},
-		"toe":{"work_locations":["fixture"],"slots":{"nail":{"accepts":"ring"}},"milestones":{"ready":["nail"]}},
-		"pelvis":{"work_locations":["fixture"],"slots":{
-			"left_leg":{"assembly":"leg","milestone":"structural_ready","support_required":true,"source_supports":["leg_holder"],"snap_position":[0,1,0]},
-			"right_leg":{"assembly":"leg","milestone":"structural_ready","support_required":true,"source_supports":["leg_holder"],"snap_position":[2.2,1,0]},
-			"ring":{"accepts":"ring","requires":["left_leg"]}},
-			"milestones":{"left_leg_secured":["left_leg","ring"],"right_leg_secured":["right_leg"]}}}}
-	var scenario={"version":1,"parts":[{"instance_id":"lfoot","kind":"foot"},{"instance_id":"ring1","kind":"ring"}],
-		"supports":{"leg_holder":{"assemblies":["leg"]},"leg_queue_left":{"assemblies":["leg"]},"leg_queue_right":{"assemblies":["leg"]}},
-		"builds":[],
-		"parents":[{"id":"pelvis","definition":"pelvis"},{"id":"left_leg","definition":"leg","location":"support:leg_holder"},{"id":"toe","definition":"toe"},{"id":"right_leg","definition":"leg","location":"support:leg_queue_right"}]}
-	var errors: Array=game.model.configure(data,scenario)
-	expect(errors.is_empty(),"isolated legs and hip configure: "+str(errors))
-	if not errors.is_empty():game.free();quit(1);return
-	game.runtime=AssemblyRuntime.new(game.model,{})
-	game.zones=preload("res://scripts/zone_register.gd").new(["limb_station"])
-	var spec: Dictionary=Layout.layout().workshop.rail
-	# The hip slot frame sits exactly at the joint-coordinate seated pose.
-	var pelvis=Node3D.new();game.add_child(pelvis);pelvis.position=Vector3(spec.lanes.left,spec.base_y-spec.delivery_lower+spec.dock_rise-1,spec.bay_z);game.runtime.register_node("pelvis",pelvis)
-	for id in ["left_leg","right_leg"]:
-		var body=AnimatableBody3D.new();body.sync_to_physics=false;game.add_child(body);game.runtime.register_node(id,body)
-		var shape=CollisionShape3D.new();shape.shape=BoxShape3D.new();shape.shape.size=Vector3(.2,.2,.2);body.add_child(shape)
-		var mesh=MeshInstance3D.new();mesh.mesh=BoxMesh.new();body.add_child(mesh)
-	game.runtime.node("right_leg").position=Vector3(40,0,40)
-	# A supplied nested child: mounted children must follow every carried pose.
-	var toe=AnimatableBody3D.new();toe.sync_to_physics=false;game.runtime.node("left_leg").add_child(toe);toe.position=Vector3(0,1.5,0);game.runtime.register_node("toe",toe)
-	var toe_shape=CollisionShape3D.new();toe_shape.shape=BoxShape3D.new();toe_shape.shape.size=Vector3(.1,.1,.1);toe.add_child(toe_shape)
-	var toe_mesh=MeshInstance3D.new();toe_mesh.mesh=BoxMesh.new();toe_mesh.position=Vector3(.02,.03,.04);toe.add_child(toe_mesh)
-	game.model.assemblies.left_leg.slots.toe="toe";game.model.assemblies.toe.parent="left_leg";game.model.assemblies.toe.parent_slot="toe";game.model.assemblies.toe.location="parent"
-	var holder=Holder.new();game.add_child(holder);holder.cradle=preload("res://scripts/leg_cradle.gd").new();holder.add_child(holder.cradle);holder.cradle.setup(game,spec)
-	access=Access.new();access.equipment_id="workshop_access";game.add_child(access);game.equipment.register(access)
-	var braces=Braces.new();braces.equipment_id="joint_restraints";game.add_child(braces);game.equipment.register(braces)
-	var gantry=Gantry.new();gantry.equipment_id="module_supports";game.add_child(gantry);game.equipment.register(gantry)
-	var pins=Pins.new();pins.equipment_id="captive_controls";game.add_child(pins);game.equipment.register(pins)
-	rail=Rail.new();game.add_child(rail);rail.game=game;rail.layout=holder;rail.spec=spec;rail.equipment_id="leg_rail";game.equipment.register(rail)
-	rail.index_x=spec.station_x;rail.travel_z=spec.home_z
-	rail.build_controls()
-	rail.ghost=RigTarget.new(game.runtime);game.add_child(rail.ghost)
-	rail._pose()
-	await frames(2)
-
-	# Pose function: independent joints reproduce today's holder at every endpoint.
-	var pairs=[
-		[{"path":0.0,"index_x":14.0},{}],[{"path":0.0,"index_x":11.9},{"index_x":11.9}],
-		[{"path":.5,"index_x":11.9},{"index_x":11.9,"travel_z":20.25}],[{"path":1.0,"index_x":11.9},{"index_x":11.9,"travel_z":26.0}],
-		[{"path":1.1,"index_x":11.9},{"index_x":11.9,"travel_z":26.0,"tilt_deg":9.0}],[{"path":2.0,"index_x":11.9},{"index_x":11.9,"travel_z":26.0,"tilt_deg":90.0}],
-		[{"path":2.5,"index_x":11.9},{"index_x":11.9,"travel_z":26.0,"tilt_deg":90.0,"rise_m":.6}],[{"path":3.0,"index_x":11.9},{"index_x":11.9,"travel_z":26.0,"tilt_deg":90.0,"rise_m":1.2}],
-		[{"path":0.0,"index_x":14.0,"roll":90.0,"roll_height":1.0},{"roll_deg":90.0,"roll_height_m":rail._lift_max()}],
-		[{"path":3.0,"index_x":11.9,"release":2.5},{"index_x":11.9,"travel_z":26.0,"tilt_deg":90.0,"rise_m":1.2,"release":2.5}],
-		[{"path":2.0,"index_x":11.9,"release":5.0,"engaged":false},{"index_x":11.9,"travel_z":26.0,"tilt_deg":90.0,"release":5.0,"engaged":false}],
-		[{"path":1.0,"index_x":11.9,"release":5.0,"engaged":false},{"index_x":11.9,"travel_z":26.0,"release":5.0,"engaged":false}],
-		[{"path":0.0,"index_x":14.1,"release":5.0,"engaged":false,"lane":"right"},{"index_x":14.1,"release":5.0,"engaged":false,"lane":"right"}],
-		[{"path":0.0,"index_x":14.0,"release":5.0,"engaged":false},{"release":5.0,"engaged":false}]]
-	for pair in pairs:
-		var old_state={"path":0.0,"index_x":14.0,"roll":0.0,"roll_height":0.0,"release":0.0,"engaged":true,"lane":"left"};old_state.merge(pair[0],true)
-		var new_state=rail._state();new_state.merge({"index_x":14.0,"travel_z":14.5,"tilt_deg":0.0,"rise_m":0.0,"roll_deg":0.0,"roll_height_m":0.0,"release":0.0,"engaged":true,"lane":"left"},true);new_state.merge(pair[1],true)
-		var a=legacy(spec,old_state);var b=rail.snapshot_pose(new_state)
-		expect(a.frame.is_equal_approx(b.frame) and is_equal_approx(a.bogie_x,b.bogie_x) and is_equal_approx(a.bogie_z,b.bogie_z) and a.opening==b.opening and a.compact==b.compact,"joint pose reproduces legacy path "+str(pair[0]))
-	expect(rail.snapshot_pose(rail._state()).frame.is_equal_approx(Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3(spec.station_x,2.7,9.4))),"build home root matches the design target (look-demo lying axis 2.70 m)")
-	var seated_state=rail._state();seated_state.merge({"index_x":spec.lanes.left,"travel_z":spec.bay_z,"tilt_deg":90.0,"rise_m":spec.dock_rise},true)
-	expect(rail.snapshot_pose(seated_state).frame.is_equal_approx(game.runtime.mount_pose("pelvis","left_leg","left_leg")),"seated joints equal the runtime install pose")
-
-	# Physical controls are on their authored mechanisms, with one input each.
-	var actions: Dictionary={}
-	for entry in rail.buttons:
-		actions[entry.action]=int(actions.get(entry.action,0))+1
-		expect(EquipmentButton.hold_handler(entry).is_valid()==(entry.action in Rail.HOLDS or entry.action in Rail.DRAGS),entry.action+" has the correct hold/tap input")
-		if entry.action in ["travel+","travel-","rise+","rise-","next_leg"]:
-			expect(entry.node.get_meta("control_bank").position.is_equal_approx(AssemblyRuntime.vec(spec.controls.bogie_box)),entry.action+" is on the bogie box")
-		elif entry.action in ["lift+","lift-","roll+","roll-"]:
-			expect(entry.node.get_meta("control_bank").position.is_equal_approx(AssemblyRuntime.vec(spec.controls.turnover_box)),entry.action+" is on the turnover box")
-	for action in Rail.HOLDS+Rail.DRAGS+Rail.TAPS:expect(actions.get(action,0)==(2 if action=="support" else 1),action+" has exactly its specified controls")
-	expect(rail.lever_pivot.get_parent().position.is_equal_approx(AssemblyRuntime.vec(spec.controls.lever)),"lever stands at the layout position")
-	var stick=rail.lever_pivot.get_parent()
-	expect(is_zero_approx(stick.rotation.y) and spec.controls.lever[2]<9.4,"stick faces the sole from the foot end with +X to the viewer's left")
-	expect(stick.get_node_or_null("Gate")!=null,"stick has a physical gate plate")
-	var stick_text=stick.find_children("*","Label3D",true,false)
-	expect(stick_text.is_empty(),"the stick carries no text: no plates, sign or lamps")
-	expect(rail.manual_control_actions({"command":"table:park"}).is_empty(),"transfer stick never receives a manual glow")
-	for side in [-1,1]:
-		expect(rail.buttons.any(func(entry):return entry.action=="support" and entry.node==holder.cradle.pieces["BolsterPad_"+str(side)].visual),"support drag is attached to pad "+str(side))
-	refusal("clamps","seat the leg","unseated leg cannot release its clamps")
-	refusal("roll+","prepared foot","turnover needs the received foot")
-	game.model.items.lfoot.owner="left_leg";game.model.items.lfoot.slot="foot";game.model.set_item_location("lfoot","installed");game.model.assemblies.left_leg.slots.foot="lfoot"
-	refusal("next_leg","occupied","NEXT LEG cannot replace physical construction")
-	check_lamps(braces,gantry)
-	expect(rail.request("lift+").contains("Hold E"),"tap on a held arrow explains its input")
-	expect(rail.request("support").contains("hold E"),"tap on a support explains dragging")
-	refusal("roll+","Raise the turnover","roll needs raised turnover")
-	braces.missing="Engage both knee braces first."
-	refusal("support","knee braces","support needs locked braces")
-	refusal("lift+","knee braces","turnover needs locked braces")
-	braces.missing=""
-
-	# Drag a real pad by moving the supplied camera/hand along both path segments.
-	for stroke in [0.0,.15,float(spec.holder.bolster.spread_fraction),.7,1.0]:
-		var state=rail._state();state.foot_support=stroke
-		var at=rail.snapshot_pose(state)
-		for id in ["BolsterPad_1","BolsterPad_-1"]:
-			var pad=holder.cradle.geometry(at.frame,at.bogie_x,at.bogie_z,at.opening,at.compact,stroke).filter(func(record):return record.id==id)[0]
-			expect(is_equal_approx(rail._support_param(pad.pose.origin,id),stroke),id+" hand maps to spread/slide stroke "+str(stroke))
-	game.camera=Camera3D.new();game.add_child(game.camera)
-	var pad: Node3D=holder.cradle.pieces.BolsterPad_1.visual
-	game.camera.global_position=pad.global_position+Vector3(0,0,1.5)
-	var support_handler=EquipmentButton.hold_handler(rail.buttons.filter(func(entry):return entry.action=="support")[0])
-	support_handler.call(true,.1)
-	var clear=rail._state();clear.foot_support=1.0
-	var clear_pose=rail.snapshot_pose(clear)
-	var clear_pad=holder.cradle.geometry(clear_pose.frame,clear_pose.bogie_x,clear_pose.bogie_z,clear_pose.opening,clear_pose.compact,1.0).filter(func(record):return record.id=="BolsterPad_1")[0]
-	game.camera.global_position=clear_pad.pose.origin+Vector3(0,0,rail.drag.distance)
-	support_handler.call(true,.1);tick()
-	expect(is_equal_approx(rail.foot_support,Rail.SUPPORT_SPEED*.1),"drag follows the hand at the support speed limit")
-	support_handler.call(false,0.0)
-	var released_at: float=rail.foot_support;tick(3)
-	expect(not rail.moving and rail.foot_support==released_at,"release stops the support immediately")
-	pull(0)
-	# Either pad is a handle: the one in view follows the hand along its own path.
-	game.camera.global_position=holder.cradle.pieces["BolsterPad_-1"].visual.global_position+Vector3(0,0,1.5)
-	support_handler.call(true,.1)
-	expect(rail.drag.get("pad","")=="BolsterPad_-1","aiming at the other pad grabs that pad")
-	var other_pad=holder.cradle.geometry(clear_pose.frame,clear_pose.bogie_x,clear_pose.bogie_z,clear_pose.opening,clear_pose.compact,1.0).filter(func(record):return record.id=="BolsterPad_-1")[0]
-	game.camera.global_position=other_pad.pose.origin+Vector3(0,0,rail.drag.distance)
-	support_handler.call(true,.1);tick()
-	expect(is_equal_approx(rail.foot_support,Rail.SUPPORT_SPEED*.1),"dragging the other pad moves the support too")
-	support_handler.call(false,0.0)
-	pull(0)
-	jog("lift+")
-	expect(rail.roll_height_m==rail._lift_max(),"turnover reaches the raise end stop")
-	refusal("support","lower it","raised turnover locks the support")
-	jog("roll+");expect(rail.roll_deg==90,"roll stops at first quarter turn")
-	rail.set_jog("roll+");hold("roll+");var detent: float=rail.roll_deg;tick(5)
-	expect(detent==180 and rail.roll_deg==detent,"fresh press advances once and holding stays at the detent")
-	rail.set_jog("")
-	refusal("lift-","neutral","lowering needs neutral roll")
-	jog("roll-");jog("roll-");jog("roll-")
-	expect(rail.roll_deg==270,"negative roll wraps through neutral")
-	jog("roll+");expect(rail.roll_deg==0,"positive roll wraps to neutral")
-	refusal("lever","lower it","raised turnover locks the table")
-	jog("lift-");expect(rail.roll_height_m==0,"turnover reaches the lower end stop")
-	refusal("lever","foot support","table requires support away")
-	var locked_angle: float=rail.lever_angle
-	var lever_entry=rail.buttons.filter(func(entry):return entry.action=="lever")[0]
-	var lever_handler=EquipmentButton.hold_handler(lever_entry)
-	game.camera.global_position=lever_entry.node.global_position+Vector3(0,0,-1.5)
-	game.camera.look_at(lever_entry.node.global_position)
-	lever_handler.call(true,.1)
-	expect(rail.drag.is_empty() and rail.lever_angle==locked_angle and rail.table_goal<0,"hold E cannot drag a locked lever")
-	lamp("lever","FOOT SUPPORT AWAY",false)
-	lever_handler.call(false,0.0)
-	expect(not rail.throw_lever(spec.lanes.left).is_empty() and rail.lever_angle==locked_angle and rail.table_goal<0,"locked lever stays in its notch")
-	pull(1);expect(rail.foot_support==1 and rail.manual_state().support_away,"programmatic support pull finishes at the end stop")
-	refusal("lift+","support back","turnover needs support under the foot")
-	refusal("travel+","LEFT HIP","travel needs this leg's hip notch")
-	var notches: Array=rail.notches()
-	expect(notches.map(func(n):return n.x)==[float(spec.lanes.left),float(spec.station_x),float(spec.lanes.parking)],"lever has left, build/right and park notches")
-	expect(is_equal_approx(notches[2].offset-notches[1].offset,2*(notches[1].offset-notches[0].offset)),"physical gate has a long PARK gap exactly twice the HIP gap")
-	expect(notches[0].offset<notches[1].offset and notches[1].offset<notches[2].offset,"seen toward +Z: PARK, long gap, BUILD, short gap, LEFT HIP")
-	var gate_meshes=stick.get_node("Gate").find_children("*","MeshInstance3D",true,false)
-	for i in range(notches.size()-1):
-		var between=Vector3((notches[i].offset+notches[i+1].offset)/2,0,-.115)
-		expect(gate_meshes.any(func(mesh):return (mesh.transform*mesh.get_aabb()).has_point(between)),"plate teeth separate adjacent detent pockets")
-	for notch in notches:
-		var pocket=Vector3(notch.offset,0,-.115)
-		var slot_point=Vector3(notch.offset,0,0)
-		expect(not gate_meshes.any(func(mesh):return (mesh.transform*mesh.get_aabb()).has_point(pocket) or (mesh.transform*mesh.get_aabb()).has_point(slot_point)),"gate and detent opening are real gaps at "+notch.name)
-		expect(is_equal_approx(tan(deg_to_rad(notch.angle))*Rail.LEVER_GATE_HEIGHT,notch.offset),"stick intersects the gate at "+notch.name)
-		game.camera.global_position=lever_entry.node.global_position+Vector3(0,0,-1.5)
-		game.camera.look_at(lever_entry.node.global_position)
-		lever_handler.call(true,.1)
-		# Move the held hand to a point slightly off the notch, then release.
-		# Production drag math and callback choose the nearest mechanical stop.
-		var angle: float=notch.angle+(-1.0 if notch.offset>0 else 1.0)
-		var hand: Vector3=rail.lever_pivot.global_position+Vector3(sin(deg_to_rad(angle)),cos(deg_to_rad(angle)),0)*1.02
-		game.camera.global_position=hand+Vector3(0,0,-rail.drag.distance)
-		game.camera.look_at(hand)
-		lever_handler.call(true,.1)
-		expect(is_equal_approx(rail.lever_angle,angle) and is_zero_approx(rail.lever_pivot.position.z),"held stick follows the hand toward "+notch.name)
-		lever_handler.call(false,0.0)
-		expect(rail.drag.is_empty() and rail.table_goal==notch.x and is_equal_approx(rail.lever_angle,notch.angle) and is_equal_approx(rail.lever_pivot.position.z,Rail.LEVER_DETENT_DEPTH),"release snaps to nearest "+notch.name+" and drives its table X")
-		for tick_index in 160:
-			if not rail.moving:break
-			tick()
-		expect(is_equal_approx(rail.index_x,notch.x) and not rail.moving,"drag/release arrives at "+notch.name)
-		expect(is_equal_approx(rail.lever_pivot.rotation.z,-deg_to_rad(notch.angle)),"idle stick follows table notch "+notch.name)
-	lever(spec.station_x)
-	# The small fixture's ankle/toe misses head-end obstacles. Supply the actual
-	# LG-120 hip-ball dimensions for this full loaded table sweep (Y9.2, R0.45).
-	var hip_ball=CollisionShape3D.new();hip_ball.shape=SphereShape3D.new();hip_ball.shape.radius=.45
-	game.runtime.node("left_leg").add_child(hip_ball);hip_ball.position=Vector3(0,9.2,0)
-	var table_from=rail._state();table_from.index_x=float(spec.lanes.left)
-	var table_to=table_from.duplicate();table_to.index_x=float(spec.lanes.parking)
-	rail.load_geometry.invalidate()
-	var table_error: String=rail.motion_error(table_from,table_to)
-	expect(table_error.is_empty(),"loaded hip ball clears physical controls across every table notch: "+table_error)
-	hip_ball.free();rail.load_geometry.invalidate()
-	game.manual_control_guidance={"machine":rail,"objective":{"command":"travel:bay"}}
-	rail._refresh();var table_ghost: Transform3D=rail.ghost.global_transform
-	lever(spec.lanes.parking,false);tick(2)
-	var table_at: float=rail.index_x
-	expect(table_at>spec.station_x and rail.moving,"lever throw drives the table")
-	expect(rail.ghost.visible and rail.ghost.global_transform.is_equal_approx(table_ghost),"travel objective's ghost stays fixed while the table lever moves another mechanism")
-	lever(spec.lanes.left)
-	expect(rail.index_x==spec.lanes.left and not rail.moving,"moving table accepts a new notch and stops exactly")
-	refusal("support","middle detent (RIGHT HIP · BUILD)","support only operates at build")
-	for pair in [["tilt_deg",1.0,"flat"],["release",.5,"clamps"],["foot_support",0.0,"foot support"]]:
-		var before=rail.get(pair[0]);rail.set(pair[0],pair[1]);refusal("travel+",pair[2],"travel interlock "+pair[0]);rail.set(pair[0],before)
-	braces.missing="Lock the braces.";refusal("travel+","braces","travel requires braces");braces.missing=""
-	game.model.assemblies.left_leg.slots.foot=""
-	refusal("travel+","Complete the structural leg","TO BAY requires a complete leg")
-	expect(rail.action_error("travel-").is_empty(),"TO TABLE allows returning an incomplete leg")
-	game.model.assemblies.left_leg.slots.foot="lfoot"
-
-	# Ghost follows the objective, never the currently operated mechanism.
-	game.manual_control_guidance={"machine":rail,"objective":{"command":"travel:bay"}}
-	rail._refresh();var ghost_pose: Transform3D=rail.ghost.global_transform
-	expect(rail.ghost.visible and ghost_pose.is_equal_approx(rail.objective_target()),"manual objective exposes its fixed target")
-	game.manual_control_guidance.machine=access;rail._refresh()
-	expect(not rail.ghost.visible,"another machine's objective hides the leg ghost")
-	game.manual_control_guidance.machine=rail
-	# The real guidance announces each new objective; the ghost follows with no control input.
-	var fake_guide=game.manual_control_guidance
-	var guide=preload("res://scripts/manual_control_guidance.gd").new();game.add_child(guide)
-	guide.machine=rail;guide.objective={"command":"support:away"}
-	game.manual_control_guidance=guide;rail._follow_guidance()
-	expect(not rail.ghost.visible,"a support objective shows no ghost")
-	guide.objective={"command":"travel:bay"};guide.objective_changed.emit()
-	expect(rail.ghost.visible and rail.ghost.global_transform.is_equal_approx(rail.objective_target()),"the next objective's ghost appears as soon as it is current")
-	guide.objective_changed.disconnect(rail._refresh);game.manual_control_guidance=fake_guide;guide.free()
-	rail.set_jog("travel+");tick()
-	expect(rail.travel_z>spec.home_z and rail.blocked_reason.is_empty(),"travel starts immediately without crossing gates")
-	expect(rail.ghost.global_transform.is_equal_approx(ghost_pose),"ghost stays fixed while travel moves")
-	hold("travel+");rail.set_jog("")
-	expect(rail.travel_z==spec.bay_z,"TO BAY stops exactly")
-	refusal("lever","onto the table","off-table bogie locks the lever")
-	refusal("rise+","lower gantry","closed lower front refuses RISE even with the upper leaves open")
-	expect(rail.gantry_occupant("lower").is_empty() and rail.gantry_occupant("upper").is_empty(),"flat rig occupies neither gantry front")
-	access.opened=true;gantry.secured=false
-	refusal("rise+","on the gantry","RISE requires secured hip gantry");gantry.secured=true
-	game.manual_control_guidance.objective={"command":"rise"};rail._refresh()
-	expect(rail.ghost.visible and rail.ghost.global_transform.is_equal_approx(game.runtime.mount_pose("pelvis","left_leg","left_leg")),"RISE ghost equals the runtime mount pose")
-	game.manual_control_guidance.objective={"command":"support:away"};rail._refresh()
-	expect(not rail.ghost.visible,"non-pose objectives hide the ghost")
-	game.manual_control_guidance.objective={"command":"rise"}
-	var installs={"count":0,"parent":""}
-	game.model.changed.connect(func():
-		var parent: String=game.model.assemblies.left_leg.parent
-		if parent=="pelvis" and installs.parent!="pelvis":installs.count+=1
-		installs.parent=parent)
-	rail.set_jog("rise+")
-	var follows=true;var samples=0;var tilt_before_lift=true
-	for step in range(400):
-		tick()
-		if rail.tilt_deg>0 and rail.tilt_deg<90:
-			samples+=1
-			var state: Transform3D=PhysicsServer3D.body_get_state(toe.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM)
-			var expected: Transform3D=game.runtime.node("left_leg").global_transform*Transform3D(Basis.IDENTITY,Vector3(0,1.5,0))
-			follows=follows and state.is_equal_approx(expected) and toe.global_transform.is_equal_approx(expected) and toe_mesh.global_transform.is_equal_approx(expected*toe_mesh.transform)
-			tilt_before_lift=tilt_before_lift and rail.rise_m==0 and rail.gantry_occupant("lower")=="leg on the leg rig" and rail.gantry_occupant("upper").is_empty()
-		if rail.jog_settled():break
-	expect(samples>40 and follows,"nested child follows every intermediate tilt in node and physics poses ("+str(samples)+" samples)")
-	expect(tilt_before_lift and rail.tilt_deg==90 and rail.rise_m==spec.dock_rise,"RISE tilts before lifting to the exact top stop")
-	tick(5);rail.set_jog("")
-	expect(installs.count==1 and game.model.assemblies.left_leg.parent=="pelvis","held RISE installs exactly once")
-	expect(game.runtime.node("left_leg").global_transform.is_equal_approx(game.runtime.mount_pose("pelvis","left_leg","left_leg")),"installation mounts the exact runtime pose")
-	expect(not rail.ghost.visible and rail.gantry_occupant("lower").is_empty(),"mounted leg hides its ghost and no longer occupies the lower front as a rig load")
-	access.opened=false
-	refusal("rise-","lower gantry","loaded LOWER needs the lower front open")
-	access.opened=true
-	refusal("clamps","hip retention","RELEASE needs complete retention")
-	jog("rise-")
-	expect(game.model.assemblies.left_leg.parent.is_empty() and rail.tilt_deg==0 and rail.rise_m==0,"LOWER unseats without retention, lowers then lays flat")
-	jog("rise+")
-	game.model.items.ring1.owner="pelvis";game.model.items.ring1.slot="ring";game.model.set_item_location("ring1","installed");game.model.assemblies.pelvis.slots.ring="ring1"
-	game.model.assemblies.pelvis.history.append({"slot":"ring"})
-	refusal("rise-","Remove hip retention","retention refuses LOWER")
-	refusal("clamps","hip retention","ring without pins refuses RELEASE")
-	pins.locked=true
-	expect(rail.request("clamps").is_empty(),"complete retention permits RELEASE")
-	tick(3);var opening: float=rail.release
-	expect(opening>0 and opening<5 and rail.moving,"clamps move through the linkage")
-	expect(rail.request("clamps").is_empty(),"tap while moving reverses clamps")
-	settle();expect(rail.release==0 and rail.engaged,"reversed clamps return to closed")
-	clamps();expect(rail.release==5 and not rail.engaged and rail.rise_m==0,"RELEASE finishes and leaves the rig empty")
-	lamp("bogie","CLAMPS RELEASED",true)
-	rail.release=4;lamp("bogie","CLAMPS RELEASED",false);rail.release=5
-	clamps();expect(rail.release==0 and rail.supports_seated("left_leg"),"GRAB at dock restores leg support")
-	clamps();access.opened=false
-	jog("rise-");expect(rail.tilt_deg==0 and rail.rise_m==0,"empty LOWER only lays down with the lower front closed")
-	jog("rise+");expect(rail.tilt_deg==90 and rail.rise_m==0,"empty RISE only stands up")
-	jog("rise-");jog("travel-");expect(rail.travel_z==spec.home_z,"TO TABLE stops exactly")
-	lever(spec.station_x);clamps()
-	expect(not rail.engaged and rail.release==0 and rail.at_home(),"GRAB extends the empty rig at build")
-	# The shared API permits a closed OR fully released empty holder on the table.
-	expect(rail.action_error("lever").is_empty(),"closed empty clamps permit a table lever throw: "+rail.action_error("lever"))
-	expect(rail.request("next_leg").is_empty() and rail.active_assembly=="right_leg" and rail.engaged and rail.foot_support==0,"NEXT LEG selects the queued right leg")
-
-	# Save snapshots use the registry's last stop while motion is interrupted.
-	var saved: Dictionary=rail.capture()
-	expect(saved.version==3 and saved.has("clamps") and saved.has("foot_support") and not saved.has("moving") and not saved.has("release"),"v3 saves use at-rest coordinates and normalized clamps")
-	expect(rail.validate(saved).is_empty(),"at-rest save validates: "+str(rail.validate(saved)))
-	for version in [1,2]:
-		var old=saved.duplicate();old.version=version
-		expect(not rail.validate(old).is_empty(),"v"+str(version)+" saves are rejected")
-	game.equipment._remember_rest([rail]);pull(1)
-	game.equipment._remember_rest([rail]);var rest: Dictionary=rail.capture()
-	lever(spec.lanes.parking,false);tick(3)
-	var interrupted: Dictionary=game.equipment.save_capture().leg_rail
-	expect(rail.moving and rail.index_x!=rest.index_x and interrupted==rest,"interrupted table motion saves its last stop, never intermediate coordinates: rest X="+str(rest.index_x)+", live X="+str(rail.index_x)+", saved X="+str(interrupted.index_x))
-	rail.apply(saved)
-	expect(rail.capture()==saved and not rail.moving and rail.jog.is_empty() and rail.drag.is_empty(),"at-rest v3 save round-trips and clears transient inputs")
-	finish()
-
-## Check each interlock condition's data. No control box shows lamp text: a
-## refused control's E prompt names the first unmet condition.
-func lamp(box: String, label: String, ok: bool) -> void:
-	rail._refresh()
-	var needs: Array=rail._box_needs(box)
-	var row: int=needs.find_custom(func(need):return need.label==label)
-	var matches: bool=row>=0 and needs[row].ok==ok
-	expect(matches,box+" lamp "+label+" is "+("green" if ok else "red"))
-
-func check_lamps(braces: Braces, gantry: Gantry) -> void:
-	lamp("turnover","TABLE AT MIDDLE (RIGHT HIP · BUILD)",true)
-	rail.index_x=rail.spec.lanes.left;lamp("turnover","TABLE AT MIDDLE (RIGHT HIP · BUILD)",false);lamp("bogie","TABLE AT RIGHT END (LEFT HIP)",true)
-	rail.index_x=rail.spec.station_x;lamp("bogie","TABLE AT RIGHT END (LEFT HIP)",false)
-	lamp("turnover","FOOT RECEIVED",true);lamp("bogie","LEG COMPLETE",true)
-	game.model.assemblies.left_leg.slots.foot=""
-	lamp("turnover","FOOT RECEIVED",false);lamp("bogie","LEG COMPLETE",false)
-	game.model.assemblies.left_leg.slots.foot="lfoot"
-	lamp("turnover","FOOT SUPPORT UNDER FOOT",true)
-	for box in ["lever","bogie"]:lamp(box,"FOOT SUPPORT AWAY",false)
-	rail.foot_support=1
-	lamp("turnover","FOOT SUPPORT UNDER FOOT",false)
-	for box in ["lever","bogie"]:lamp(box,"FOOT SUPPORT AWAY",true)
-	rail.foot_support=0
-	for box in ["lever","bogie","turnover"]:lamp(box,"BRACES LOCKED",true)
-	braces.missing="Lock the braces."
-	for box in ["lever","bogie","turnover"]:lamp(box,"BRACES LOCKED",false)
-	braces.missing=""
-	lamp("turnover","TURNOVER RAISED",false);lamp("lever","TURNOVER LOWERED",true)
-	rail.roll_height_m=rail._lift_max()
-	lamp("turnover","TURNOVER RAISED",true);lamp("lever","TURNOVER LOWERED",false)
-	rail.roll_height_m=0
-	lamp("turnover","ROLL NEUTRAL",true)
-	rail.roll_deg=90;lamp("turnover","ROLL NEUTRAL",false);rail.roll_deg=0
-	lamp("lever","BOGIE ON TABLE",true);lamp("bogie","BOGIE AT BAY STOP",false)
-	rail.travel_z=rail.spec.bay_z
-	lamp("lever","BOGIE ON TABLE",false);lamp("bogie","BOGIE AT BAY STOP",true)
-	rail.travel_z=rail.spec.home_z
-	lamp("bogie","LEG LYING FLAT",true)
-	rail.tilt_deg=1;lamp("bogie","LEG LYING FLAT",false);rail.tilt_deg=0
-	lamp("bogie","CLAMPS CLOSED",true)
-	rail.release=.5;lamp("bogie","CLAMPS CLOSED",false);rail.release=0
-	lamp("bogie","LOWER GANTRY OPEN",false)
-	access.opened=true;access.upper_opened=false;lamp("bogie","LOWER GANTRY OPEN",true)
-	access.opened=false;access.upper_opened=true
-	lamp("bogie","HIP GANTRY SECURED",true)
-	gantry.secured=false;lamp("bogie","HIP GANTRY SECURED",false);gantry.secured=true
-	rail._pose()
-
 func settle() -> void:
-	for step in range(400):
+	for step in range(600):
 		if not rail.moving:break
 		tick()
 	expect(not rail.moving,"programmatic motion finishes: "+rail.blocked_reason)
-func pull(goal: float) -> void:
-	var error: String=rail.pull_support(goal);expect(error.is_empty(),"support pull accepted: "+error)
+
+func stroke(kind: String) -> void:
+	var error: String=rail.stroke_tailstock(kind);expect(error.is_empty(),"tailstock "+kind+" accepted: "+error)
+	settle()
+func head(kind: String) -> void:
+	var error: String=rail.stroke_headstock(kind);expect(error.is_empty(),"headstock "+kind+" accepted: "+error)
+	settle()
+func gallery(side: String, stop: int) -> void:
+	var error: String=rail.throw_gallery(side,stop);expect(error.is_empty(),side+" to "+str(stop)+" accepted: "+error)
 	settle()
 func lever(x: float, wait: bool = true) -> void:
 	var error: String=rail.throw_lever(x);expect(error.is_empty(),"lever throw accepted: "+error)
@@ -461,6 +96,219 @@ func lever(x: float, wait: bool = true) -> void:
 func clamps() -> void:
 	var error: String=rail.request("clamps");expect(error.is_empty(),"clamps tap accepted: "+error)
 	settle()
+
+func run() -> void:
+	game=Game.new();root.add_child(game)
+	var data={"version":1,"parts":{"foot":{"family":"foot","carry_class":"hand"},"spar":{"family":"spar","carry_class":"hand"},"ring":{"family":"ring","carry_class":"hand"}},"assemblies":{
+		"leg":{"work_locations":["support:leg_holder","support:leg_queue_left","support:leg_queue_right"],"slots":{"foot":{"accepts":"foot"},"spar":{"accepts":"spar"}},"milestones":{"structural_ready":["foot","spar"]}},
+		"pelvis":{"work_locations":["fixture"],"slots":{
+			"left_leg":{"assembly":"leg","milestone":"structural_ready","support_required":true,"source_supports":["leg_holder"],"snap_position":[0,1,0]},
+			"right_leg":{"assembly":"leg","milestone":"structural_ready","support_required":true,"source_supports":["leg_holder"],"snap_position":[2.2,1,0]},
+			"ring":{"accepts":"ring","requires":["left_leg"]}},
+			"milestones":{"left_leg_secured":["left_leg","ring"],"right_leg_secured":["right_leg"]}}}}
+	var scenario={"version":1,"parts":[{"instance_id":"lfoot","kind":"foot"},{"instance_id":"lspar","kind":"spar"},{"instance_id":"ring1","kind":"ring"}],
+		"supports":{"leg_holder":{"assemblies":["leg"]},"leg_queue_left":{"assemblies":["leg"]},"leg_queue_right":{"assemblies":["leg"]}},
+		"builds":[],
+		"parents":[{"id":"pelvis","definition":"pelvis"},{"id":"left_leg","definition":"leg","location":"support:leg_holder"},{"id":"right_leg","definition":"leg","location":"support:leg_queue_right"}]}
+	var errors: Array=game.model.configure(data,scenario)
+	expect(errors.is_empty(),"isolated legs and hip configure: "+str(errors))
+	if not errors.is_empty():game.free();quit(1);return
+	game.runtime=AssemblyRuntime.new(game.model,{})
+	game.zones=preload("res://scripts/zone_register.gd").new(["limb_station"])
+	var spec: Dictionary=Layout.layout().workshop.rail
+	var pelvis=Node3D.new();game.add_child(pelvis);game.runtime.register_node("pelvis",pelvis)
+	for id in ["left_leg","right_leg"]:
+		var body=AnimatableBody3D.new();body.sync_to_physics=false;game.add_child(body);game.runtime.register_node(id,body)
+		var shape=CollisionShape3D.new();shape.shape=BoxShape3D.new();shape.shape.size=Vector3(.2,.2,.2);body.add_child(shape)
+		var mesh=MeshInstance3D.new();mesh.mesh=BoxMesh.new();body.add_child(mesh)
+	game.runtime.node("right_leg").position=Vector3(40,0,40)
+	var holder=Holder.new();game.add_child(holder);holder.cradle=preload("res://scripts/leg_cradle.gd").new();holder.add_child(holder.cradle);holder.cradle.setup(game,spec)
+	access=Access.new();access.equipment_id="workshop_access";game.add_child(access);game.equipment.register(access)
+	var braces=Braces.new();braces.equipment_id="joint_restraints";game.add_child(braces);game.equipment.register(braces)
+	var gantry=Gantry.new();gantry.equipment_id="module_supports";game.add_child(gantry);game.equipment.register(gantry)
+	var pins=Pins.new();pins.equipment_id="captive_controls";game.add_child(pins);game.equipment.register(pins)
+	carrier=Carrier.new();carrier.equipment_id="foot_carrier";game.add_child(carrier);game.equipment.register(carrier)
+	rail=Rail.new();game.add_child(rail);rail.game=game;rail.layout=holder;rail.spec=spec;rail.equipment_id="leg_rail";game.equipment.register(rail)
+	rail.index_x=spec.station_x;rail.travel_z=spec.home_z
+	rail.build_controls()
+	rail.ghost=RigTarget.new(game.runtime);game.add_child(rail.ghost)
+	# The hip slot frame sits exactly at the docked joint pose.
+	var docked_state=rail._state();docked_state.merge({"index_x":spec.lanes.left,"travel_z":spec.bay_z,"tilt_deg":90.0,"rise_m":spec.dock_rise},true)
+	pelvis.global_transform=rail.snapshot_pose(docked_state).frame*Transform3D(Basis.IDENTITY,-Vector3(0,1,0))
+	rail._pose()
+	await frames(2)
+
+	# Fresh rig: the left strongback deployed at the build station, headstock
+	# parked, tailstock parked high and OPEN, both galleries LOW.
+	var lying=Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3(spec.station_x,2.35,9.4))
+	expect(rail.snapshot_pose(rail._state()).frame.is_equal_approx(lying),"build home root lies on the 2.35 m axis (Revision 3.1)")
+	expect(is_equal_approx(rail._lift_max(),1.25),"the turnover lifts the axis to 3.6 m")
+	expect(rail.at_home() and rail.can_construct() and rail.tailstock_state()=="open" and rail.headstock==0 and rail.gallery_l==1 and rail.gallery_r==1,"fresh rig awaits the foot")
+	expect(rail.snapshot_pose(docked_state).frame.is_equal_approx(game.runtime.mount_pose("pelvis","left_leg","left_leg")),"docked joints equal the runtime install pose")
+	var at=rail.snapshot_pose(rail._state())
+	var geometry: Array=holder.cradle.geometry(at)
+	var ids: Array=geometry.map(func(r):return r.id)
+	for id in ["CradleBeam_L","CradleBeam_R","CradleNose_L_shin","CradleNose_L_fork","TailstockFace","HeadstockCup","GalleryL_Deck","GalleryR_Deck","BayTowerColumn_left","BayTowerColumn_right","TransferTable"]:
+		expect(id in ids,"holder geometry has "+id)
+	expect(not ids.any(func(id):return id.begins_with("CradleMast") or id.begins_with("Bolster") or id.begins_with("CradleSide")),"superseded masts, bolster and side yokes are gone")
+	var stowed_beam=geometry.filter(func(r):return r.id=="CradleBeam_R")[0]
+	expect(stowed_beam.pose.origin.y<1.0,"the stowed right strongback lies low on the bogie")
+
+	# Physical controls: one input each, holds on held arrows, drags on handles.
+	var actions: Dictionary={}
+	for entry in rail.buttons:
+		actions[entry.action]=int(actions.get(entry.action,0))+1
+		var held: bool=Rail._base(entry.action) in Rail.HOLDS or entry.action in Rail.DRAGS
+		expect(EquipmentButton.hold_handler(entry).is_valid()==held,entry.action+" has the correct hold/tap input")
+	for action in ["lift+","lift-","roll+","roll-","travel+","travel-","rise+_left","rise-_left","rise+_right","rise-_right","lever","tailstock","headstock","gallery_l","gallery_r","clamps","next_leg"]:
+		expect(actions.get(action,0)==1,action+" has exactly one control, got "+str(actions.get(action,0)))
+	expect(rail.labels.size()<=3,"control boxes carry at most a short title each: "+str(rail.labels.map(func(l):return l.text)))
+
+	# The empty holder rule: nothing carried, every holder move needs release 5.
+	refusal("lever","RELEASE the empty clamps","empty holder at release 0 cannot index")
+	expect(rail.stroke_tailstock("in").contains("Nothing for the tailstock"),"an empty station gives the tailstock nothing to take")
+	expect(rail.stroke_headstock("grip").contains("Bring a leg"),"the headstock grips only a leg at the station")
+	expect(rail.throw_gallery("gallery_l",2).contains("HIGH only"),"HIGH needs the leg rolled to 180 and raised")
+	expect(rail.request("next_leg").contains("RELEASE") or not rail.action_error("next_leg").is_empty(),"NEXT LEG needs the empty clamps released")
+
+	# A leg with structure on the holder (the foot seated on the pallet, the
+	# beam fitted): the tailstock takes the pallet, the headstock the ball.
+	for pair in [["lfoot","foot"],["lspar","spar"]]:
+		game.model.items[pair[0]].owner="left_leg";game.model.items[pair[0]].slot=pair[1];game.model.set_item_location(pair[0],"installed");game.model.assemblies.left_leg.slots[pair[1]]=pair[0]
+	game.model.changed.emit()
+	carrier.home=false
+	expect(rail.stroke_tailstock("in").contains("Seat the foot"),"IN waits for the foot rig to seat the pallet")
+	carrier.bolted=true
+	carrier.frame=holder.cradle.spindle_frame(float(spec.lying_y),0.0,0.0)
+	expect(rail.manual_state().tailstock=="open","the tailstock starts open")
+	stroke("in")
+	expect(rail.tailstock_state()=="engaged" and rail.tail_latched and rail.manual_state().tailstock=="engaged","IN runs the carriage down and the quill onto the lug pins")
+	var pallet=holder.cradle.pieces.get("Pallet_toe",{})
+	expect(pallet.has("visual") and pallet.visual.visible,"the fork holds the pallet")
+	refusal("lift+","headstock","the turnover needs both heads gripping")
+	expect(rail.stroke_tailstock("away").contains("Withdraw the foot rig"),"AWAY waits for the foot rig to withdraw (T05)")
+	carrier.bolted=false
+	head("grip")
+	expect(rail.headstock==1 and rail._heads_gripping(),"the headstock closes its cup on the ball")
+	refusal("lift+","RELEASE","lift needs the clamps released")
+	refusal("lever","Park the headstock","the table needs the heads parked")
+	refusal("lift+","RELEASE","turnover before release is refused")
+	expect(rail.request("clamps").is_empty(),"RELEASE at the station with the heads gripping")
+	tick(3)
+	expect(rail.release>0 and rail.release<5 and rail.moving,"pins, noses and struts move through the linkage")
+	settle();expect(rail.release==5 and rail.engaged,"RELEASE folds the struts; the heads keep the leg")
+	expect(rail.supports_construction("left_leg"),"heads gripping at release 5 still support construction")
+	braces.missing="Engage both knee braces first."
+	refusal("lift+","knee braces","the turnover needs locked braces");braces.missing=""
+	carrier.home=false
+	refusal("lift+","foot rig","the turnover waits for the foot rig to go home")
+	carrier.home=true
+	jog("lift+")
+	expect(is_equal_approx(rail.roll_height_m,rail._lift_max()),"the heads lift the bare leg to the 3.6 m roll axis")
+	jog("roll+")
+	refusal("lift-","Roll back to 0","lowering needs the roll back at 0")
+	expect(rail.roll_deg==180,"ROLL runs to its 180 stop")
+	var rolled: Transform3D=rail.snapshot_pose(rail._state()).frame
+	expect(is_equal_approx(rolled.origin.y,lying.origin.y+1.25) and rolled.basis.is_equal_approx(Basis(Vector3.RIGHT,PI/2)*Basis(Vector3.UP,PI)),"rolled 180 about the leg axis at 3.6 m")
+	gallery("gallery_l",2);gallery("gallery_r",2)
+	expect(rail.gallery_l==2 and rail.gallery_r==2 and rail.manual_state().gallery_l=="high","galleries go HIGH with the rear open")
+	refusal("roll-","galleries from HIGH","HIGH galleries lock the roll")
+	gallery("gallery_l",1);gallery("gallery_r",1)
+	jog("roll-");jog("lift-")
+	expect(rail.roll_deg==0 and rail.roll_height_m==0,"the leg rolls back and lowers onto the holder")
+	clamps();expect(rail.release==0,"GRAB unfolds the struts and extends the noses")
+	head("park");stroke("away")
+	expect(rail.tailstock_state()=="hold" and rail._heads_parked() and rail.manual_state().tailstock=="hold","D01: the cup opens and backs off; AWAY takes the pallet to HOLD")
+	refusal("travel+","left-hip notch","travel needs this leg's hip notch")
+
+	# Table lever: three notches; the leg indexes with the galleries on the table.
+	var notches: Array=rail.notches()
+	expect(notches.map(func(n):return n.x)==[float(spec.lanes.left),float(spec.station_x),float(spec.lanes.parking)],"lever has left, build/right and park notches")
+	lever(spec.lanes.left)
+	expect(rail.index_x==spec.lanes.left and not rail.can_construct(),"the table indexes to the left hip")
+	var deck=holder.cradle.pieces.GalleryL_Deck.visual
+	expect(absf(deck.global_position.x-(spec.lanes.left-2.575))<.01,"the left gallery rides the table")
+	expect(not holder.cradle.pieces.Pallet_toe.visual.global_position.x==spec.lanes.left and absf(holder.cradle.pieces.Pallet_toe.visual.global_position.x-spec.station_x)<.01,"the pallet stays on the tailstock at the station")
+	refusal("travel+","Stow the left gallery","the strongback-side gallery must stow before travel")
+	gallery("gallery_l",0)
+	braces.missing="Lock the braces.";refusal("travel+","braces","travel requires braces");braces.missing=""
+
+	# Ghost follows the objective's target, green once it is reached.
+	game.manual_control_guidance={"machine":rail,"objective":{"command":"travel:bay"}}
+	rail._refresh();var ghost_pose: Transform3D=rail.ghost.global_transform
+	expect(rail.ghost.visible and ghost_pose.is_equal_approx(rail.objective_target()),"the travel objective shows its fixed target")
+	game.manual_control_guidance.machine=access;rail._refresh()
+	expect(not rail.ghost.visible,"another machine's objective hides the leg ghost")
+	game.manual_control_guidance={"machine":rail,"objective":{"command":"headstock:park"}};rail._refresh()
+	expect(rail.ghost.visible,"the headstock objective shows its target")
+	game.manual_control_guidance={"machine":rail,"objective":{"command":"travel:bay"}};rail._refresh()
+	rail.set_jog("travel+");tick()
+	expect(rail.travel_z>spec.home_z and rail.blocked_reason.is_empty(),"travel starts at once")
+	expect(rail.ghost.global_transform.is_equal_approx(ghost_pose),"the ghost stays fixed while travel moves")
+	hold("travel+");rail.set_jog("")
+	expect(rail.travel_z==spec.bay_z,"TO BAY stops exactly at the tower")
+	refusal("lever","onto the table","an off-table bogie locks the lever")
+	refusal("rise+_left","lower gantry","the closed lower front refuses RISE")
+	expect(rail.action_error("rise+_right")=="Use the left tower.","the other lane's tower refuses: "+rail.action_error("rise+_right"))
+	access.opened=true;gantry.secured=false
+	refusal("rise+","on the gantry","RISE requires the secured hip");gantry.secured=true
+	game.manual_control_guidance.objective={"command":"rise"};rail._refresh()
+	expect(rail.ghost.visible and rail.ghost.global_transform.is_equal_approx(game.runtime.mount_pose("pelvis","left_leg","left_leg")),"the RISE ghost equals the runtime mount pose")
+	var installs={"count":0,"parent":""}
+	game.model.changed.connect(func():
+		var parent: String=game.model.assemblies.left_leg.parent
+		if parent=="pelvis" and installs.parent!="pelvis":installs.count+=1
+		installs.parent=parent)
+	rail.set_jog("rise+_left")
+	var tilt_first=true;var samples=0
+	for step in range(800):
+		tick()
+		if rail.tilt_deg>0 and rail.tilt_deg<90:
+			samples+=1
+			tilt_first=tilt_first and rail.rise_m==0
+			var tower=holder.cradle.pieces.BayTowerCarriage_left.visual
+			tilt_first=tilt_first and absf(tower.global_position.y-rail.trunnion_y(rail.tilt_deg,0))<.3
+		if rail.jog_settled():break
+	expect(samples>20 and tilt_first and rail.tilt_deg==90 and rail.rise_m==spec.dock_rise,"the tower stands the leg up, then lifts it to the exact top stop: samples %d tilt_first %s tilt %.2f rise %.3f %s"%[samples,str(tilt_first),rail.tilt_deg,rail.rise_m,rail.blocked_reason])
+	tick(5);rail.set_jog("")
+	expect(installs.count==1 and game.model.assemblies.left_leg.parent=="pelvis","held RISE installs exactly once")
+	refusal("clamps","hip retention","RELEASE needs complete retention")
+	game.model.items.ring1.owner="pelvis";game.model.items.ring1.slot="ring";game.model.set_item_location("ring1","installed");game.model.assemblies.pelvis.slots.ring="ring1"
+	game.model.assemblies.pelvis.history.append({"slot":"ring"})
+	pins.locked=true
+	clamps();expect(rail.release==5 and not rail.engaged,"RELEASE at the dock leaves the holder empty")
+	access.opened=false
+	jog("rise-");expect(rail.tilt_deg==0 and rail.rise_m==0,"the empty holder lowers, then lies back on the bogie")
+	jog("travel-");lever(spec.station_x)
+	expect(rail.at_home() and rail.release==5,"the folded empty holder returns home (empty-holder rule)")
+	# Foot T06 returns the pallet to the foot rig: tailstock IN, rig bolted, OPEN.
+	stroke("in");carrier.bolted=true;stroke("open");carrier.bolted=false
+	expect(rail.tailstock_state()=="open" and not rail.tail_latched,"OPEN leaves the pallet on the foot rig")
+	expect(rail.request("next_leg").is_empty() and rail.active_assembly=="right_leg" and rail.lane=="right" and rail.release==5,"NEXT LEG switches to the right hand with the struts folded")
+	clamps();expect(rail.release==0 and rail.hand()==1,"GRAB deploys the right strongback")
+	var right=rail.snapshot_pose(rail._state())
+	var right_beam=holder.cradle.geometry(right).filter(func(r):return r.id=="CradleBeam_R")[0]
+	expect(right_beam.pose.origin.x>spec.station_x+1.5,"the right strongback grips from outboard (+x)")
+
+	# Saves: shape 4, at-rest coordinates, old shapes rejected, validate rules.
+	var saved: Dictionary=rail.capture()
+	expect(saved.version==4 and saved.has("tailstock") and saved.has("headstock") and saved.has("gallery_l") and not saved.has("foot_support") and not saved.has("moving"),"shape 4 saves the tailstock, headstock and galleries: "+str(saved.keys()))
+	expect(rail.validate(saved).is_empty(),"at-rest save validates: "+str(rail.validate(saved)))
+	var old=saved.duplicate();old.version=3
+	expect(not rail.validate(old).is_empty(),"shape 3 saves are rejected")
+	var high=saved.duplicate();high.gallery_l="high"
+	expect(not rail.validate(high).is_empty(),"HIGH galleries without the rolled leg are invalid")
+	var gripping=saved.duplicate();gripping.headstock="gripping"
+	expect(not rail.validate(gripping).is_empty(),"a gripping headstock with no leg at the station is invalid")
+	game.equipment._remember_rest([rail]);var rest: Dictionary=rail.capture()
+	gallery("gallery_r",0);game.equipment._remember_rest([rail]);rest=rail.capture()
+	expect(rail.throw_gallery("gallery_r",1).is_empty(),"gallery lever thrown");tick(2)
+	var interrupted: Dictionary=game.equipment.save_capture().leg_rail
+	expect(rail.moving and interrupted==rest,"interrupted motion saves its last stop")
+	rail.apply(saved)
+	expect(rail.capture()==saved and not rail.moving and rail.jog.is_empty() and rail.drag.is_empty(),"at-rest save round-trips and clears transient inputs")
+	finish()
+
 func finish() -> void:
 	var passed=checks.all(func(c):return c.passed)
 	print("LEG_RIG_CONTROLS ","PASS " if passed else "FAIL ",checks.size()," checks")

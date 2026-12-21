@@ -449,14 +449,21 @@
       "setup": [
         {
           "equipment": "leg_rail",
-          "call": "pull_support",
-          "value": 1,
+          "call": "tailstock",
+          "value": "away",
           "settle": true
         },
         {
           "equipment": "leg_rail",
           "call": "throw_lever",
           "value": 11.9,
+          "settle": true
+        },
+        {
+          "equipment": "leg_rail",
+          "call": "gallery",
+          "side": "gallery_l",
+          "value": 0,
           "settle": true
         }
       ],

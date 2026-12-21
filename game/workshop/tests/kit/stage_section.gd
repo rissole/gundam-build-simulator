@@ -43,9 +43,19 @@ func index_to(x: float) -> bool:
 	expect(error.is_empty(),"transfer table lever reaches X"+str(x)+": "+error)
 	return error.is_empty()
 
-func pull_support(goal: float) -> bool:
-	var error: String=stages.pull_support(rail,goal)
-	expect(error.is_empty(),"foot support reaches stroke "+str(goal)+": "+error)
+## One tailstock stroke (in, away, open) as the player's push or pull runs it.
+func tail_stroke(kind: String) -> bool:
+	var error: String=stages.tail_stroke(rail,kind)
+	expect(error.is_empty(),"tailstock "+kind+" completes: "+error)
+	return error.is_empty()
+
+## The old foot support (indexed_leg_rail_test, not yet ported to the
+## Revision 3.1 holder): 1 = tailstock AWAY, 0 = tailstock IN.
+func pull_support(goal: float) -> bool:return tail_stroke("away" if goal>=.5 else "in")
+
+func head_stroke(kind: String) -> bool:
+	var error: String=stages.head_stroke(rail,kind)
+	expect(error.is_empty(),"headstock "+kind+" completes: "+error)
 	return error.is_empty()
 
 ## Diagnostics operate the fronts explicitly; the crane and leg rig only query.

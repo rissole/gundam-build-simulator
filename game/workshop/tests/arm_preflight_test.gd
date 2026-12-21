@@ -16,7 +16,8 @@ func run() -> void:
 	game=await boot_workshop("pelvis")
 	var rail=game.equipment.get_equipment("leg_rail")
 	var stages=Stages.new(game)
-	expect(stages.pull_support(rail,1.0).is_empty(),"pull the actual foot support clear before parking the leg rig")
+	# The empty holder indexes only released (release 5).
+	expect(stages.command(rail,"clamps").is_empty(),"release the empty holder before parking the leg rig")
 	var index_error: String=stages.index_to(rail,rail.spec.lanes.parking)
 	expect(index_error.is_empty(),"transfer table lever reaches parking: "+index_error)
 	set_front("upper",true)

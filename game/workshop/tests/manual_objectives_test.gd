@@ -272,7 +272,7 @@ func run() -> void:
 	var right_deliver: Dictionary = definitions.right_leg.manual[1]
 	expect(str(right_deliver.objectives[0].task) == "right_foot","right foot pickup task, got "+str(right_deliver.objectives[0].get("task","")))
 	var dock := page_named(definitions[left_definition].manual,"Dock the prepared foot")
-	var rig = preload("res://scripts/foot_carrier.gd").new();game.add_child(rig);rig.equipment_id = "foot_carrier";game.equipment.register(rig)
+	var rig = preload("res://scripts/foot_carrier.gd").new();game.add_child(rig);rig.equipment_id = "foot_carrier";rig.game = game;game.equipment.register(rig)
 	rig.path = 1.0
 	var at_raise = Objectives.evaluate(game,"left_leg",dock)
 	expect(same_ticks(at_raise,[true,false,false]),"foot rig at 1 ticks the raise, got "+str(at_raise.ticked))
@@ -296,7 +296,10 @@ func run() -> void:
 	for id in pins.specs:pins.locked[id]=false
 	var rail = preload("res://scripts/indexed_leg_rail.gd").new();game.add_child(rail);rail.game=game;rail.equipment_id="leg_rail";game.equipment.register(rail)
 	rail.spec=layout.workshop.rail
-	rail.lane="left";rail.active_assembly="left_leg";rail.engaged=true;rail.foot_support=0.0;rail.release=0.0;rail.index_x=rail.spec.station_x;rail.travel_z=rail.spec.home_z;rail.tilt_deg=0.0;rail.rise_m=0.0
+	# The leg at the build station after the turnover: heads gripping
+	# (headstock on the ball, tailstock ENGAGED on the pallet), galleries LOW.
+	rail.lane="left";rail.active_assembly="left_leg";rail.engaged=true;rail.release=0.0;rail.index_x=rail.spec.station_x;rail.travel_z=rail.spec.home_z;rail.tilt_deg=0.0;rail.rise_m=0.0
+	rail.headstock=1.0;rail.tail_latched=true;rail.tail_carriage=0.0;rail.tail_quill=float(rail.spec.tailstock.quill.engaged)
 	crane.task="spar"
 	for owner in ["left_leg","right_leg","pelvis","chest","arm_cassette"]:
 		var parking_pages=0
@@ -307,49 +310,58 @@ func run() -> void:
 			expect(prose.contains("far left (PARK)") and not prose.contains("far right (PARK)"),owner+" parking guidance preserves the physical gate direction across mirrored manuals")
 		# The hip manual hands parking to the leg manual's own pages.
 		if owner!="pelvis":expect(parking_pages>0,owner+" has authored parking guidance")
+	# Leg S03 / foot T05: the tailstock takes the pallet, then the foot rig
+	# withdraws and goes home.
+	var handoff := page_named(definitions[left_definition].manual,"Hand the foot to the tailstock")
+	var handoff_text: Array[String] = []
+	for objective in handoff.objectives:handoff_text.append(Objectives.text(game,"left_leg",objective))
+	expect(handoff_text==["Tailstock: push it in","Foot rig: Next — backs it off the pallet and lowers it","Foot rig: Back — repeat until it is back at dispatch"],"hand-off text names each physical control, got "+str(handoff_text))
 	var seat := page_named(definitions.pelvis.manual,"Seat the leg in the hip assembly")
 	var seat_text: Array[String] = []
 	for objective in seat.objectives:seat_text.append(Objectives.text(game,"pelvis",objective))
-	expect(seat_text==["Foot support: pull it away from the foot","Transfer table lever: move it to the right end (LEFT HIP)","Bogie box: hold TO BAY","Lower gantry: Open — 8.4 m, left lift","Bogie box: hold RISE — until it seats in the hip to seat the structural left leg","Lower gantry: Close — 8.4 m, left lift"],"seat text names each physical control, got "+str(seat_text))
+	expect(seat_text==["Headstock: pull it back","Tailstock: pull it away","Transfer table lever: move it to the right end (LEFT HIP)","Gallery lever: set it to STOW","Bogie box: hold TO BAY","Lower gantry: Open — 8.4 m, left lift","Tower box: hold RISE — until it seats in the hip to seat the structural left leg","Lower gantry: Close — 8.4 m, left lift"],"seat text names each physical control, got "+str(seat_text))
 	var at_home = Objectives.evaluate(game,"pelvis",seat)
-	expect(same_ticks(at_home,[false,false,false,false,false,false]),"leg rig at home ticks nothing, got "+str(at_home.ticked))
-	rail.foot_support=1.0
-	var stowed = Objectives.evaluate(game,"pelvis",seat)
-	expect(same_ticks(stowed,[true,false,false,false,false,false]),"foot support away ticks the first control, got "+str(stowed.ticked))
+	expect(same_ticks(at_home,[false,false,false,false,false,false,false,false]),"leg rig gripping at the station ticks nothing, got "+str(at_home.ticked))
+	rail.headstock=0.0
+	expect(same_ticks(Objectives.evaluate(game,"pelvis",seat),[true,false,false,false,false,false,false,false]),"headstock parked ticks the first control")
+	rail.tail_quill=float(rail.spec.tailstock.quill.hold)
+	var held_away = Objectives.evaluate(game,"pelvis",seat)
+	expect(same_ticks(held_away,[true,true,false,false,false,false,false,false]),"tailstock AWAY (HOLD) ticks two, got "+str(held_away.ticked))
 	rail.index_x=rail.spec.lanes.left
 	var indexed = Objectives.evaluate(game,"pelvis",seat)
-	expect(same_ticks(indexed,[true,true,false,false,false,false]),"hip notch ticks two, got "+str(indexed.ticked))
+	expect(same_ticks(indexed,[true,true,true,false,false,false,false,false]),"hip notch ticks three, got "+str(indexed.ticked))
+	rail.gallery_l=0.0
+	var stowed = Objectives.evaluate(game,"pelvis",seat)
+	expect(same_ticks(stowed,[true,true,true,true,false,false,false,false]),"stowed gallery ticks four, got "+str(stowed.ticked))
 	rail.travel_z=(rail.spec.home_z+rail.spec.bay_z)/2.0
 	var traveling = Objectives.evaluate(game,"pelvis",seat)
-	expect(same_ticks(traveling,[true,true,false,false,false,false]),"travel part way keeps the hip notch, got "+str(traveling.ticked))
+	expect(same_ticks(traveling,[true,true,true,true,false,false,false,false]),"travel part way keeps the hip notch, got "+str(traveling.ticked))
 	rail.travel_z=rail.spec.bay_z
 	var at_bay = Objectives.evaluate(game,"pelvis",seat)
-	expect(same_ticks(at_bay,[true,true,true,false,false,false]),"bay end stop ticks travel, got "+str(at_bay.ticked))
+	expect(same_ticks(at_bay,[true,true,true,true,true,false,false,false]),"bay end stop ticks travel, got "+str(at_bay.ticked))
 	front.set_front("lower",0.0,1.0,true)
 	var held = Objectives.evaluate(game,"pelvis",seat)
-	expect(same_ticks(held,[true,true,true,false,false,false]),"an Open still held at its start does not tick, got "+str(held.ticked))
+	expect(same_ticks(held,[true,true,true,true,true,false,false,false]),"an Open still held at its start does not tick, got "+str(held.ticked))
 	front.set_front("lower",0.5,1.0,true)
 	var opening = Objectives.evaluate(game,"pelvis",seat)
-	expect(same_ticks(opening,[true,true,true,true,false,false]),"a gantry front ticks open as its leaves start to move, got "+str(opening.ticked))
+	expect(same_ticks(opening,[true,true,true,true,true,true,false,false]),"a gantry front ticks open as its leaves start to move, got "+str(opening.ticked))
 	front.set_front("lower",1.0)
-	var opened = Objectives.evaluate(game,"pelvis",seat)
-	expect(same_ticks(opened,[true,true,true,true,false,false]),"open gantry front ticks four, got "+str(opened.ticked))
 	rail.tilt_deg=50.0
 	var turning = Objectives.evaluate(game,"pelvis",seat)
-	expect(same_ticks(turning,[true,true,true,true,false,false]),"partial rise keeps front open without seating, got "+str(turning.ticked))
+	expect(same_ticks(turning,[true,true,true,true,true,true,false,false]),"partial rise keeps front open without seating, got "+str(turning.ticked))
 	rail.tilt_deg=90.0;rail.rise_m=rail.spec.dock_rise
 	var docked = Objectives.evaluate(game,"pelvis",seat)
-	expect(not docked.ticked[4],"dock pose alone does not mount the leg")
+	expect(not docked.ticked[6],"dock pose alone does not mount the leg")
 	game.model.assemblies.pelvis.slots.left_leg = "left_leg"
 	game.model.assemblies.left_leg.parent = "pelvis";game.model.assemblies.left_leg.parent_slot = "left_leg"
 	docked = Objectives.evaluate(game,"pelvis",seat)
-	expect(same_ticks(docked,[true,true,true,true,true,false]) and not docked.machine_complete,"actual mounting ticks seating but still requires closing the front, got "+str(docked.ticked))
+	expect(same_ticks(docked,[true,true,true,true,true,true,true,false]) and not docked.machine_complete,"actual mounting ticks seating but still requires closing the front, got "+str(docked.ticked))
 	front.set_front("lower",0.5,0.0,true)
 	var closing = Objectives.evaluate(game,"pelvis",seat)
-	expect(same_ticks(closing,[true,true,true,true,true,true]) and closing.machine_complete,"a gantry front ticks closed as its leaves start to move, got "+str(closing.ticked))
+	expect(same_ticks(closing,[true,true,true,true,true,true,true,true]) and closing.machine_complete,"a gantry front ticks closed as its leaves start to move, got "+str(closing.ticked))
 	front.set_front("lower",0.0)
 	var closed_front = Objectives.evaluate(game,"pelvis",seat)
-	expect(same_ticks(closed_front,[true,true,true,true,true,true]) and closed_front.machine_complete,"closed gantry front completes delivery, got "+str(closed_front.ticked))
+	expect(same_ticks(closed_front,[true,true,true,true,true,true,true,true]) and closed_front.machine_complete,"closed gantry front completes delivery, got "+str(closed_front.ticked))
 	var cylinders: Array = []
 	var releases: Array = []
 	for step in definitions.pelvis.manual:
@@ -360,35 +372,48 @@ func run() -> void:
 	expect(str(cylinders[1].objectives[2].command)=="lock:right_hip_1","right cylinder lock, got "+str(cylinders[1].objectives[2].command))
 	var release_text: Array[String] = []
 	for objective in releases[0].objectives:release_text.append(Objectives.text(game,"pelvis",objective))
-	expect(release_text==["Leg clamps switch: tap RELEASE — after hip retention and both lock pins","Bogie box: hold LOWER","Bogie box: hold TO TABLE","Transfer table lever: move it to the middle detent (RIGHT HIP · BUILD)","Leg clamps switch: tap GRAB — to extend the empty holder","Foot rig: Back — repeat until it is back at dispatch","Bogie box: tap NEXT LEG"],"release text names every physical control, got "+str(release_text))
+	expect(release_text==["Leg clamps switch: tap RELEASE — after hip retention and both lock pins","Tower box: hold LOWER","Bogie box: hold TO TABLE","Transfer table lever: move it to the middle detent (RIGHT HIP · BUILD)","Tailstock: push it in","Foot rig: Next — repeat until it bolts to the pallet","Tailstock: pull it open","Foot rig: Back — repeat until it is back at dispatch","Bogie box: tap NEXT LEG","Leg clamps switch: tap GRAB — to extend the empty holder"],"release text names every physical control, got "+str(release_text))
 	var has_next_leg := false
 	for objective in releases[1].objectives:
 		if str(objective.get("command",""))=="next_leg":has_next_leg=true
-	expect(not has_next_leg and releases[1].objectives.size()==6,"right release has six objectives and no next-leg objective")
+	expect(not has_next_leg and releases[1].objectives.size()==4 and not releases[1].objectives.any(func(o):return o.get("machine","")=="foot_carrier"),"right release has four objectives: no pallet recovery or next leg")
+	var none: Array=[false,false,false,false,false,false,false,false,false,false]
 	rail.engaged=false;rail.release=5.0;rail.rise_m=0.0
 	var let_go = Objectives.evaluate(game,"pelvis",releases[0])
-	expect(same_ticks(let_go,[true,false,false,false,false,false,false]),"release arrival ticks only the let-go, got "+str(let_go.ticked))
+	var want: Array=none.duplicate();want[0]=true
+	expect(same_ticks(let_go,want),"release arrival ticks only the let-go, got "+str(let_go.ticked))
 	rail.tilt_deg=30.0
-	var lying = Objectives.evaluate(game,"pelvis",releases[0])
-	expect(same_ticks(lying,[true,false,false,false,false,false,false]),"part tilt keeps the let-go, got "+str(lying.ticked))
+	expect(same_ticks(Objectives.evaluate(game,"pelvis",releases[0]),want),"part tilt keeps the let-go")
 	rail.tilt_deg=0.0;rail.travel_z=(rail.spec.home_z+rail.spec.bay_z)/2.0
-	var returning = Objectives.evaluate(game,"pelvis",releases[0])
-	expect(same_ticks(returning,[true,true,false,false,false,false,false]),"flat empty holder ticks LOWER while travel is part way, got "+str(returning.ticked))
+	var returning = Objectives.evaluate(game,"pelvis",releases[0]);want[1]=true
+	expect(same_ticks(returning,want),"flat empty holder ticks LOWER while travel is part way, got "+str(returning.ticked))
 	rail.travel_z=rail.spec.home_z
-	var table = Objectives.evaluate(game,"pelvis",releases[0])
-	expect(same_ticks(table,[true,true,true,false,false,false,false]),"table arrival ticks travel, got "+str(table.ticked))
+	var table = Objectives.evaluate(game,"pelvis",releases[0]);want[2]=true
+	expect(same_ticks(table,want),"table arrival ticks travel, got "+str(table.ticked))
 	rail.index_x=rail.spec.station_x
-	var station = Objectives.evaluate(game,"pelvis",releases[0])
-	expect(same_ticks(station,[true,true,true,true,false,false,false]),"build notch ticks table return, got "+str(station.ticked))
-	rail.release=0.0
-	var rig_home = Objectives.evaluate(game,"pelvis",releases[0])
-	expect(same_ticks(rig_home,[true,true,true,true,true,false,false]),"extended empty holder ticks the return, got "+str(rig_home.ticked))
+	var station = Objectives.evaluate(game,"pelvis",releases[0]);want[3]=true
+	expect(same_ticks(station,want),"build notch ticks table return, got "+str(station.ticked))
+	# Foot T06: the empty foot rig has left the pallet on the tailstock.
 	rig.path=0.0
-	var foot_home = Objectives.evaluate(game,"pelvis",releases[0])
-	expect(same_ticks(foot_home,[true,true,true,true,true,true,false]),"foot rig dispatch ticks its return, got "+str(foot_home.ticked))
-	rail.active_assembly="right_leg";rail.receiver_slot="right_leg";rail.engaged=true;rail.lane="right";rail.foot_support=0.0
-	var selected = Objectives.evaluate(game,"pelvis",releases[0])
-	expect(same_ticks(selected,[true,true,true,true,true,true,true]) and selected.machine_complete,"NEXT LEG selects the right leg, got "+str(selected.ticked)+" complete "+str(selected.machine_complete))
+	expect(same_ticks(Objectives.evaluate(game,"pelvis",releases[0]),want),"a foot rig home without its pallet ticks nothing more")
+	rail.tail_quill=float(rail.spec.tailstock.quill.engaged)
+	var tail_in = Objectives.evaluate(game,"pelvis",releases[0]);want[4]=true
+	expect(same_ticks(tail_in,want),"tailstock IN ticks the pallet's return to the seat, got "+str(tail_in.ticked))
+	rig.path=3.0
+	var bolted = Objectives.evaluate(game,"pelvis",releases[0]);want[5]=true
+	expect(same_ticks(bolted,want),"the foot rig bolted at the seat ticks the recovery, got "+str(bolted.ticked))
+	rail.tail_latched=false;rail.tail_quill=0.0;rail.tail_carriage=1.0
+	var opened_tail = Objectives.evaluate(game,"pelvis",releases[0]);want[6]=true
+	expect(same_ticks(opened_tail,want),"tailstock OPEN ticks, got "+str(opened_tail.ticked))
+	rig.path=0.0
+	var foot_home = Objectives.evaluate(game,"pelvis",releases[0]);want[7]=true
+	expect(same_ticks(foot_home,want),"the foot rig home with the pallet ticks its return, got "+str(foot_home.ticked))
+	rail.active_assembly="right_leg";rail.receiver_slot="right_leg";rail.lane="right"
+	var selected = Objectives.evaluate(game,"pelvis",releases[0]);want[8]=true
+	expect(same_ticks(selected,want),"NEXT LEG selects the right leg, got "+str(selected.ticked))
+	rail.engaged=true;rail.release=0.0
+	var gripped = Objectives.evaluate(game,"pelvis",releases[0])
+	expect(gripped.current==-1 and gripped.machine_complete,"GRAB with the right hand completes the release, got "+str(gripped.ticked))
 	var shoulder = preload("res://scripts/shoulder_support.gd").new();game.add_child(shoulder);shoulder.equipment_id="left_shoulder";game.equipment.register(shoulder)
 	var pauldron = preload("res://scripts/staged_receiver.gd").new();game.add_child(pauldron);pauldron.equipment_id="left_pauldron_receiver"
 	pauldron.spec={"title":"Prepared left pauldron carrier","operations":[{"id":"joint_restraints","label":"elbow / wrist restraints"},{"id":"digit_cradle","label":"digit cradle"}]}

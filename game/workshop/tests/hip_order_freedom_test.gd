@@ -37,10 +37,16 @@ class Rail extends RefCounted:
 	var game: Node
 	var spec={"station_x":0.0,"bay_z":0.0}
 	var active_assembly="left_leg"
-	var foot_support=0.0;var roll_deg=0.0;var roll_height_m=0.0;var index_x=0.0
+	var roll_deg=0.0;var roll_height_m=0.0;var index_x=0.0;var lane="left"
 	var tilt_deg=0.0;var rise_m=0.0;var release=0;var travel_z=0.0;var engaged=false
+	var gallery_l=0.0;var gallery_r=1.0
 	const EPS=.001
 	func _carrying() -> bool:return true
+	func _loaded() -> bool:return true
+	func _leg_at_station() -> bool:return false
+	func _heads_gripping() -> bool:return false
+	func _heads_parked() -> bool:return true
+	func _carrier_clear() -> bool:return true
 	func at_station() -> bool:return true
 	func on_table() -> bool:return true
 	func _lane_x() -> float:return 0.0

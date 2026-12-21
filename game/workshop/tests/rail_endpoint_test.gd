@@ -26,7 +26,8 @@ func run() -> void:
 		var body=Node3D.new();game.add_child(body);game.runtime.register_node(id,body)
 	var access=Access.new();access.equipment_id="workshop_access";game.add_child(access);game.equipment.register(access)
 	var rail=Rail.new();game.add_child(rail);rail.game=game;rail.spec=preload("res://scripts/hangar_layout.gd").layout().workshop.rail
-	rail.foot_support=1.0;rail.travel_z=rail.spec.bay_z;rail.tilt_deg=90.0
+	# Heads parked (tailstock away), bogie at the bay stop, leg tilted standing.
+	rail.tail_carriage=1.0;rail.travel_z=rail.spec.bay_z;rail.tilt_deg=90.0;rail.gallery_l=0.0
 	rail.index_x=rail.spec.lanes.left;rail.rise_m=rail.spec.dock_rise-.03
 	expect(rail.action_error("rise+").is_empty(),"supported leg just below the top permits held RISE: "+rail.action_error("rise+"))
 	expect(game.model.assemblies.left_leg.parent.is_empty(),"approaching the top installs nothing")

@@ -37,13 +37,14 @@ class ProgressVideoTests(unittest.TestCase):
                     self.assertEqual(shot["samples"][0], shot["first"])
                     self.assertEqual(shot["samples"][-1], shot["last"])
 
-    def test_leg_uses_support_lever_travel_and_explicit_lower_front(self):
+    def test_leg_uses_tailstock_lever_gallery_travel_and_explicit_lower_front(self):
         leg = self.document["sequences"]["leg"]
         layout = json.loads((video.PROJECT / "assets" / "workshop-layout.json").read_text())
         self.assertEqual(leg["setup"], [
-            {"equipment": "leg_rail", "call": "pull_support", "value": 1, "settle": True},
+            {"equipment": "leg_rail", "call": "tailstock", "value": "away", "settle": True},
             {"equipment": "leg_rail", "call": "throw_lever",
              "value": layout["workshop"]["rail"]["lanes"]["left"], "settle": True},
+            {"equipment": "leg_rail", "call": "gallery", "side": "gallery_l", "value": 0, "settle": True},
         ])
         operations = [operation for shot in leg["shots"]
                       for field in ("before", "start") for operation in shot.get(field, [])]

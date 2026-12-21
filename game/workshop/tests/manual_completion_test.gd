@@ -73,7 +73,9 @@ func run() -> void:
 	# The same stop must not count as mounting the other foot or leg.
 	foot.path=3.0;foot.receiving_assembly="left_leg"
 	expect(not evaluate("right_leg",2).started and not evaluate("right_leg",2).fits_complete,"left foot dock pose does not advance the right-foot page")
-	rail.foot_support=1.0;rail.index_x=rail.spec.lanes.left;rail.travel_z=rail.spec.bay_z;rail.tilt_deg=90.0;rail.rise_m=rail.spec.dock_rise
+	# Docked: heads parked (the tailstock AWAY holding the pallet), left gallery stowed.
+	rail.tail_latched=true;rail.tail_carriage=0.0;rail.tail_quill=float(rail.spec.tailstock.quill.hold);rail.gallery_l=0.0
+	rail.index_x=rail.spec.lanes.left;rail.travel_z=rail.spec.bay_z;rail.tilt_deg=90.0;rail.rise_m=rail.spec.dock_rise
 	expect(not evaluate("pelvis",13).started,"left leg dock pose does not advance the right-leg page")
 	game.model.assemblies.left_leg.slots.foot="foot"
 	game.model.assemblies.foot.parent="left_leg"
@@ -85,14 +87,21 @@ func run() -> void:
 	expect(reset.current==0 and not reset.machine_complete,"foot rig home cannot tick leg release")
 	rail.engaged=false;rail.release=5.0;rail.rise_m=0.0
 	reset=evaluate("pelvis",11)
-	expect(reset.ticked == [true,false,false,false,false,false,false],"released leg still requires the rail to return")
-	rail.tilt_deg=0.0;rail.travel_z=rail.spec.home_z;rail.index_x=rail.spec.station_x;rail.release=0.0;foot.path=3.0
+	expect(reset.ticked == [true,false,false,false,false,false,false,false,false,false],"released leg still requires the rail to return, got "+str(reset.ticked))
+	rail.tilt_deg=0.0;rail.travel_z=rail.spec.home_z;rail.index_x=rail.spec.station_x
 	reset=evaluate("pelvis",11)
-	expect(reset.ticked == [true,true,true,true,true,false,false],"home rail still requires foot reset and NEXT LEG")
-	rail.active_assembly="right_leg";rail.receiver_slot="right_leg";rail.lane="right";rail.engaged=true;rail.foot_support=0.0
-	expect(evaluate("pelvis",11).current != -1,"NEXT LEG cannot hide a foot rig left at docking")
+	expect(reset.ticked == [true,true,true,true,false,false,false,false,false,false],"the empty rig home still requires the pallet recovery and NEXT LEG, got "+str(reset.ticked))
+	# Foot T06: tailstock IN, the foot rig bolts on at the seat, tailstock OPEN.
+	rail.tail_quill=float(rail.spec.tailstock.quill.engaged);foot.path=3.0
+	rail.tail_latched=false;rail.tail_quill=0.0;rail.tail_carriage=1.0
+	reset=evaluate("pelvis",11)
+	expect(reset.ticked == [true,true,true,true,true,true,true,false,false,false],"the pallet back on the foot rig at the seat ticks the recovery, got "+str(reset.ticked))
+	rail.active_assembly="right_leg";rail.receiver_slot="right_leg";rail.lane="right"
+	expect(evaluate("pelvis",11).current != -1,"NEXT LEG cannot hide a foot rig left at the seat")
 	foot.path=0.0
-	expect(evaluate("pelvis",11).current == -1,"both resets and NEXT LEG complete release")
+	expect(evaluate("pelvis",11).current == 9,"the foot rig home and NEXT LEG leave only GRAB, got "+str(evaluate("pelvis",11).current))
+	rail.engaged=true;rail.release=0.0
+	expect(evaluate("pelvis",11).current == -1,"GRAB with the right hand completes release")
 	game.model.assemblies.right_foot.location="support:foot_carrier"
 	foot.receiving_assembly="right_leg";foot.path=1.5
 	expect(evaluate("pelvis",11).current == -1,"left reset stays complete while the next delivered foot moves")

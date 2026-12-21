@@ -40,14 +40,15 @@ func run() -> void:
 			lift.height = lerpf(lift.stops[0],lift.stops[-1],p);lift.moving = true;lift._pose()
 		var platform = game.equipment.get_equipment("mobile_platform")
 		platform.height = lerpf(.15,2.4,p);platform.moving = true;platform._pose()
+		# The leg holder releasing (struts folding) and the galleries rising.
 		var cradle = game.leg_layout.cradle
-		var rail_spec: Dictionary = game.equipment.get_equipment("leg_rail").spec
-		var station_x: float = rail_spec.station_x
-		var frame = Transform3D(Basis(Vector3.RIGHT,PI/2*(1-p)),Vector3(station_x,rail_spec.base_y+rail_spec.lying_lift,rail_spec.home_z-rail_spec.pivot))
-		cradle.apply_geometry(cradle.geometry(frame,station_x,14.5,p,p,p))
+		var leg_rail = game.equipment.get_equipment("leg_rail")
+		var state: Dictionary = leg_rail._state()
+		state.release = 5.0*p;state.gallery_l = 1.0+p;state.gallery_r = 1.0+p
+		cradle.apply_geometry(cradle.geometry(leg_rail.snapshot_pose(state)))
 		inspect_pose("equipment_%s" % p)
 	var meshes: Array[MeshInstance3D] = [];collect(game,meshes)
-	var original = blockout.pieces.transverse_table.visual
+	var original = blockout.pieces.foot_kit_table.visual
 	var duplicate = MeshInstance3D.new();duplicate.mesh = original.mesh;original.get_parent().add_child(duplicate);duplicate.transform = original.transform
 	meshes.append(duplicate)
 	expect(not Audit.inspect(meshes).is_empty(),"Injected duplicate floor insert is rejected")

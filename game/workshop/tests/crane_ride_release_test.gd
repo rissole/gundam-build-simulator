@@ -29,7 +29,8 @@ func release_and_leave() -> void:
 	# The side deck must also pass over the top of the installed hip on retreat.
 	game.scripted_controls[KEY_SPACE]=true;await frames(110);release_keys();await frames(2)
 	expect(ride.phase=="fly" and ride._deck_world().y>13.1,"Space lifts the empty hook off the hip")
-	var off: Vector3=Vector3(13,0,22.25)-ride._deck_offset()
+	# Set down on the station lane, clear of both leg rig galleries' end rails.
+	var off: Vector3=Vector3(14.6,0,22.25)-ride._deck_offset()
 	var at: Vector3=crane._beam_pose().origin
 	if not await fly_to(Vector3(off.x,at.y,off.z),false):return
 	if not await fly_to(Vector3(off.x,off.y+ride.DECK_REST+.3,off.z),false):return

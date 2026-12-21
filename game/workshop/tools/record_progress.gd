@@ -153,7 +153,8 @@ func operations(entries: Array) -> bool:
 		elif entry.has("front"):error=machine.request(str(entry.front)+("_open" if entry.open else "_close"))
 		elif entry.has("call"):
 			match str(entry.call):
-				"pull_support":error=machine.pull_support(float(entry.value))
+				"tailstock":error=machine.stroke_tailstock(str(entry.value))
+				"gallery":error=machine.throw_gallery(str(entry.side),int(entry.value))
 				"throw_lever":error=machine.throw_lever(float(entry.value))
 				_:error="Unknown recorder call: "+str(entry.call)
 		if not error.is_empty():die(entry.equipment+": "+error);return false

@@ -111,8 +111,12 @@ func mappings(node: Node3D) -> void:
 	var foot=preload("res://scripts/foot_carrier.gd").new();game.add_child(foot)
 	var rail=preload("res://scripts/indexed_leg_rail.gd").new();game.add_child(rail)
 	expect(foot.manual_control_actions({"command":"advance:2"}).is_empty() and foot.manual_control_actions({"command":"return:home"}).is_empty(),"Foot rig panel buttons have no cue")
-	# Small on-rig controls glow; the lever and bogie box buttons do not.
-	var rail_controls={"support:away":"support","table:hip":"","travel:bay":"","rise":"","clamps:release":"clamps","lower":"","travel:home":"","table:build":"","clamps:grab":"clamps","next_leg":"","table:park":""}
+	expect(foot.manual_control_actions({"command":"withdraw"}).is_empty() and foot.manual_control_actions({"command":"recover"}).is_empty(),"Foot rig pallet hand-off buttons have no cue")
+	# Small on-rig controls glow (tailstock and headstock grips, clamp switch);
+	# the lever, gallery levers and box buttons do not.
+	var rail_controls={"headstock:grip":"headstock","headstock:park":"headstock","support:under":"tailstock","support:away":"tailstock","support:open":"tailstock",
+		"lift:up":"","lift:down":"","roll:180":"","roll:0":"","gallery_l:stow":"","gallery_l:low":"","gallery_l:high":"","gallery_r:stow":"","gallery_r:low":"","gallery_r:high":"",
+		"table:hip":"","travel:bay":"","rise":"","clamps:release":"clamps","lower":"","travel:home":"","table:build":"","clamps:grab":"clamps","next_leg":"","table:park":""}
 	expect(rail_controls.size()==rail.MANUAL_COMMANDS.size(),"all leg rig manual commands have a cue expectation")
 	for command in rail_controls:
 		var want: Array=[] if rail_controls[command].is_empty() else [rail_controls[command]]
