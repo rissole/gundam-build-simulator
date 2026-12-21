@@ -1,3 +1,8 @@
+## Waist daylight fix (look checkpoint fixes 1, 2, 6)
+- [src/waist_daylight.py](src/waist_daylight.py) `build`/`check`/`render`: dark context stand-ins. Yaw: yoke deck, liner, tray, lean-arc bulkheads, cheeks, PV-312 caps. Lean: side webs, PV-404 arms and steel faces, wall liners. Fixed: floor liner. Cradle plate cut to Z 11.205–11.249 (spec 11.22–11.30) and widened to 5 mm from the band faces. Spreaders hidden from renders. Moving pairs keep ≥15.0 mm over ±25° yaw and ±10° lean.
+- Rays (5 mm grid, Z 10.6–11.3): 30° above-behind 0. Front/back 34 each, at X ±1.025–1.04, Z 10.70–10.73. Sides 358 each, at |Y| 0.70–0.74, Z 10.69–10.87: the front/back panels' lean sweep, which can't close at 15 mm. Each residual sits beside the band's own gap slot.
+- Side-skirt outer bolts 6407–08/6415–16 now at |X| 1.35, Z 9.10/10.30 on the ivory: old wells closed, 14Lc seat stock and drill, stand-offs rebuilt. Rear export PASS 85 / 12 meshes / 49,586 tris. Fit PASS: rear 85/85, front 63/63 with handed IDs. Logs in `work/qDaylight/`.
+
 ## Waist bands 14Lb
 
 Robot m (+X right, +Y forward, +Z up). GLB space “robot metres, Godot X robot right, Y up, −Z forward”. Eight panels, three recessed windows, 16 captive S-24090 + 16 W-24. Added yaw/lean stand-ins, removed both band keep-outs. Datums unchanged. Rear export PASS 85 instances / 12 meshes / 48,906 triangles. **Tag exception** — fixed group `armour_fixed` keeps `pelvis` render frame and `waist_fixed` motion. Shared export rejected `armour` spanning existing `pelvis` and new `waist_fixed` motions. Confirm grouping downstream.
