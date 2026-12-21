@@ -21,8 +21,9 @@ PATH = ASSETS / "workshop-layout.json"
 # are not anchored yet; trips to them read the robot entries.
 # Shared build/arm-parking centreline; hip tracks and fixed infrastructure stay put.
 LIMB_X = 14.1
-# Leg rig lying axis height (leg root). Was 1.85 before the look-demo calf.
-LYING_Y = 2.70
+# Leg rig lying axis height (leg root): 2.35 m for the one-sided holder
+# (design/game/leg-holder-and-gantry-grip.md, Revision 3.1; was 2.70 interim).
+LYING_Y = 2.35
 HEAVY_BAY = (3.25, 13)
 STORAGE = {"chest": (-7, 27.5), "core": (-7, 31.3), "backpack": (-7, 35)}
 FOOT_STORES = {"right_foot": (-7, 12.3)}
@@ -298,6 +299,52 @@ def orientation():
     )
 
 
+def leg_holder_rail():
+    """The leg rig (design/game/leg-holder-and-gantry-grip.md, Revision 3.1):
+    a transfer table carrying a mastless bogie and both galleries, one outboard
+    strongback per hand, a fixed tailstock portal and headstock cross-track at
+    the build station, and a fixed tower at each bay stop. Holder members are in
+    the left-hand leg frame (x lateral, outer side -x; y along the leg from the
+    sole; z toward the rear) and mirror in x for the right hand; table, gallery,
+    tailstock, headstock and tower entries are world metres."""
+    station = LIMB_X
+    return dict(station_x=station, lanes={"left":11.9, "right":station, "parking":22},
+        home_z=14.5, bay_z=27.65, lying_y=LYING_Y, roll_axis_y=3.6, roll_stops=[0,180], dock_rise=1.2,
+        # The tower carriage carries the trunnion from 0.70 (lying) to 5.30
+        # (standing) as low+(stand-low)*sin(tilt), then RISE adds dock_rise.
+        tilt=dict(low=.70, stand=5.30), gauge=4.20,
+        table=dict(half_width=3.0, z=[10.2,18.5], thickness=.012),
+        corridor=[9.5,16.5,18.5,32.4],
+        # One control beside each mechanism. The turnover box stands at the foot
+        # end beside the tailstock portal (south of the foot kit table, facing
+        # down the leg); the bogie box rides the table's hip-end edge; each tower
+        # carries its own RISE/LOWER box; the stick stays by the sole.
+        controls=dict(turnover_box=[11.6,0,8.6], turnover_yaw=-90, bogie_box_offset=[2.82,0,18.3], bogie_yaw=90,
+                      lever=[16.8,0,7.0], lever_yaw=0, tower_box=[-.62,0,-.62], clamp_switch=[2.10,0,-2.9]),
+        holder=dict(
+            stations=[2.80,6.10],
+            beam=[[1.90,2.30],[1.20,6.30],[1.45,1.85]],
+            trunnion=dict(y=5.10, z=1.65, box=[[2.30,2.60],[4.95,5.25],[1.50,1.80]]),
+            strut=dict(x=1.80, section=.24, root_z=1.40, pivot=[.125,1.525]),
+            head=dict(x=[1.68,1.95], half=.15),
+            noses=[dict(y=[2.69,2.91], z=[-.14,.14]), dict(y=[5.98,6.22], z=[-.17,.11])],
+            nose_x=[.80,1.68], retracted_x=[1.68,2.24],
+            bogie=dict(member=[1.95,2.25], y=[.05,.40], z=[-3.0,.9], cross=[.6,.9], cross_y=[.05,.30],
+                       wheel=dict(x=2.10, z=[-2.7,.3], size=[.16,.20,.28]),
+                       cradles=[[3.0,3.5],[4.2,4.6]], cradle_y=[.40,.50], wall=.08, wall_top=.70)),
+        # Fork advancing along the lane onto the pallet's lug pins (3.1). Legs
+        # are 0.24 m (|x| 1.60-1.84, design 1.90) to clear the foot kit table.
+        tailstock=dict(legs=[1.60,1.84], z=[6.8,7.6], top=6.4, crosshead=.4, carriage_half=.30, parked_axis=5.60,
+                       quill=dict(open=0.0, hold=.25, engaged=.85), face_open=6.75, arm=[.95,1.15], arm_length=1.85,
+                       arm_half=.12, face=dict(half_x=1.15, half_y=.25, depth=.20)),
+        headstock=dict(track_z=[19.6,20.6], parked_x=18.0, cup=dict(y=[9.00,9.75], half=.55), retract=.9),
+        pallet=dict(width=1.6, thickness=.15, length=3.5, centre=-.80, opening=.35, pins=[.80,1.05], pin=.12),
+        galleries=dict(deck=[2.15,3.00], z=[12.0,18.1], leaf=1.65, cuts=[[2.6,3.0],[4.5,6.3]], heights=[1.50,1.50,3.20],
+                       towers=[[12.0,12.4],[17.7,18.1]], tower_x=[2.60,3.00], tower_top=3.4, thickness=.2,
+                       stair=dict(x=[2.45,3.00], z=[10.25,12.0]), guard=1.1, lever=[2.55,0,17.2]),
+        towers=dict(x=[3.0,4.0], z=[27.15,28.15], top=7.4, base=[3.0,6.0], base_z=[26.15,29.15], carriage=[2.60,3.00], slew=[2.45,2.60]))
+
+
 def contract():
     bx, bz = HEAVY_BAY
     rack_x, rack_z = LEG_RACKS["x"], LEG_RACKS["z"]
@@ -318,51 +365,7 @@ def contract():
                    chest_seat=[13, 12.70, 26], core_axis=[13, 13.35, 26],
                    shoulders=[[10.8, 15.8, 26], [15.2, 15.8, 26]],
                    head_base=[13, 16.8, 26]),
-        rail=dict(station_x=LIMB_X, lanes={"left":11.9, "right":14.1, "parking":22},
-                  # Lying axis 2.70 m: the look-demo calf (rear Y−1.75 with
-                  # thrusters) clears the bogie and table by the 0.5 m margin.
-                  # lying_power 1.4 drops the raised axis early in the turn, so the
-                  # rising ball (Ø.90) passes under the gantry arms by 0.5 m.
-                  home_z=14.5, bay_z=26, pivot=5.1, base_y=.5, lying_lift=LYING_Y-.5, lying_power=1.4,
-                  delivery_lower=.30, lower_during_turn=.25, dock_rise=1.2, gauge=1.24, table_bounds=[10.5,23.4,13.25,15.75],
-                  # Turnover axis 3.6 m (leg build design R2): 0.90 m lift above
-                  # the lying axis; the armoured leg rolls clear of the floor.
-                  roll_axis_y=3.6, roll_stops=[0,90,180,270],
-                  corridor=[10.5,15.5,20.5,30.6],
-                  # One control beside each mechanism: bogie box where the old panel stood,
-                  # turnover box beyond the loaded head sweep and east of the right aisle;
-                  # PI yaw faces the operator back toward the build position.
-                  # Stick by the sole, outside the foot route and right walk aisle;
-                  # yaw 0 keeps +X hand travel toward PARK (left when facing +Z).
-                  controls=dict(bogie_box=[8.78,0,14.5],turnover_box=[19.5,0,19.8],lever=[16.8,0,7.0],lever_yaw=0),
-                  # Rear members stand 0.5 m behind the look-demo calf
-                  # (Z1.75 behind the leg axis, 2026-12-20 equipment clearance).
-                  holder=dict(spine=[0,4.45,2.35], spine_size=[.24,3.6,.20],
-                              contacts_y=[2.8,6.1], contact_x=.80,
-                              outer_x=1.05, jaw_stroke=.15, lower=.30,
-                              withdrawal=1.40, outboard=2.0, compact_width=2.0,
-                              # Withdrawn empty head lying at the loaded axis
-                              # (base + lift − withdrawal = LYING_Y): its rear
-                              # members clear a queued calf by 0.5 m and its
-                              # pivot bearing clears the floor and table.
-                              empty_root_base=1.1, empty_root_lift=r(LYING_Y+1.4-1.1),
-                              cross_slide_max_y=1.0,
-                              bogie=dict(y=.23,size=[1.5,.36,1.65]),
-                              wheel=dict(y=.11,z=.55,size=[.16,.20,.28]),
-                              crossbar=dict(z=2.35,size=[1.94,.22,.16]),
-                              yoke=dict(x=[.975,.92],rear=2.55,length=[2.60,.30],section=[.15,.26]),
-                              finger=dict(x=[.84,.90],z=[0,2.40],size=[.08,.24,.20]),
-                              bolster=dict(spread_fraction=.25,lift=2.8,x=[.17,.90],
-                                  pad=[-.035,.43],pad_size=[.18,.07,.66],
-                                  stop=[.07,.78],stop_size=[.18,.14,.04],
-                                  outrigger_x=.96,outrigger_z=1.44,section=.12,
-                                  crossarm=[-.14,1.13,.70],link=[-.14,.60,1.08]),
-                              slides=dict(y=.25,width=.25,height=.15),
-                              # Interim (2026-12-20 review): the knee bearing stays
-                              # 0.10 m above the floor lying; the mast column
-                              # stands 0.10 m further back, 0.5 m off a tilting calf.
-                              mast=dict(width=.20,min_height=.05,z=2.55),
-                              bearing=dict(z=2.45,size=[.40,.30,.30]))),
+        rail=leg_holder_rail(),
         foot_dispatch=dict(sole_source=pose([LIMB_X,SOLE_Y,7]),
                            sole_route=[pose([LIMB_X,SOLE_Y,7]),pose([LIMB_X,LYING_Y,7]),
                                        pose([LIMB_X,LYING_Y,9.4]),pose([LIMB_X,LYING_Y,9.4],[90,0,0])]),
@@ -503,10 +506,8 @@ def contract():
     box("crane_bridge",[6.4,23.15,0],[37.8,.3,.4],parent="crane_bridge")
     group("crane_trolley",parent="crane_bridge",at=[8.4,23,0])
     box("crane_trolley",[0,0,0],[.55,.25,.5],"yellow","crane_trolley")
-    for lane,x in data["rail"]["lanes"].items():
-        end=20.5 if lane=="parking" else 27
-        for side in [-1,1]:box(f"rail_{lane}_{side}",[x+side*.62,.008,(14.5+end)/2],[.1,.016,end-14.5],solid=False)
-    bounds("transverse_table",10.5,23.4,-.1,0,13.25,15.75,"dark")
+    # The leg rig's table, bogie, portal, headstock, galleries and towers are
+    # equipment (scripts/leg_cradle.gd); the floor carries no track marks.
     # The ring and the first forefoot rail start on this table beside the jig.
     jig=foot_jig()
     box("foot_kit_table",jig["kit_table"]["center"],jig["kit_table"]["size"],"dark")
@@ -514,7 +515,8 @@ def contract():
     # slotted floor plate with a yellow lip. The parked support sinks into it.
     pit=jig["pit"]
     px0,px1,pz0,pz1,depth=pit["x"][0],pit["x"][1],pit["z"][0],pit["z"][1],pit["depth"]
-    box("foot_sole_pit_plate",[(px0+px1)/2,.007,(pz0+pz1)/2],[px1-px0,.01,pz1-pz0],"dark",solid=False)
+    # The plate's underside sits 1 mm above the lip's: no coplanar sliver at the edges.
+    box("foot_sole_pit_plate",[r((px0+px1)/2),.0075,r((pz0+pz1)/2)],[r(px1-px0),.009,r(pz1-pz0)],"dark",solid=False)
     for name,at,size in [("w",[px0-.04,.009,(pz0+pz1)/2],[.08,.014,pz1-pz0+.16]),("e",[px1+.04,.009,(pz0+pz1)/2],[.08,.014,pz1-pz0+.16]),
                          ("n",[(px0+px1)/2,.009,pz0-.04],[px1-px0,.014,.08]),("s",[(px0+px1)/2,.009,pz1+.04],[px1-px0,.014,.08])]:
         box(f"foot_sole_pit_lip_{name}",at,size,"yellow",solid=False)
@@ -900,7 +902,7 @@ def contract():
             entry["visual_size"]=[sx,sy-.012,sz]
         elif name.startswith("bulky_backpack_crossbeam_"):
             entry["visual_size"]=[sx-.012,sy-.012,sz-.012]
-        if entry["id"]=="transverse_table" or entry["id"].startswith("arm_cassette_floor_pad_"):
+        if entry["id"].startswith("arm_cassette_floor_pad_"):
             entry["visual_offset"]=[0,.004,0]
     from author_pauldrons import stores
     stores(data)
@@ -1029,8 +1031,9 @@ def audit(data):
             assert record["parent"] not in ancestors, "Cyclic equipment frame"
             ancestors.add(record["parent"])
             record=data["groups"][record["parent"]]
-    assert data["rail"]["lying_lift"]+data["rail"]["base_y"]==LYING_Y
-    assert data["rail"]["holder"]["withdrawal"]==1.4
+    assert data["rail"]["lying_y"]==LYING_Y
+    # The trunnion lands at the bay z so the standing leg docks at the robot's Z.
+    assert abs(data["rail"]["bay_z"]-data["rail"]["holder"]["trunnion"]["z"]-data["robot"]["origin"][2])<1e-9
     assert len(data["elevators"])==2
     assert [key for key in data["bulky_fixture"]["templates"]
             if data["groups"]["bulky_insert_"+key]["enabled"]] == ["pelvis"]
@@ -1056,7 +1059,9 @@ def foot_jig():
         sweep=dict(half_width=1.25,z=[2.9,8.3],height=2.4),
         panel=[r(LIMB_X+2.3),0,5.6],
         kit_table=dict(center=[11.75,.4,5.5],size=[1.0,.8,3.2]),
-        pit=dict(x=[13.2,15.0],z=[5.9,8.9],depth=1.8))
+        # Rig-base pit: room for the parked sole support and sole pallet #1
+        # (|x| 1.10 for its lug pins, 3.5 m long under the foot), 1.8 m deep.
+        pit=dict(x=[r(LIMB_X-1.1),r(LIMB_X+1.1)],z=[4.35,8.95],depth=1.8))
 
 
 def cradle_task(data, carrier, park):
@@ -1121,7 +1126,9 @@ def hip_tasks(layout, data, park):
     # Every ridden route: the platform hangs behind the load, as on the hip delivery.
     ride = layout["crane"]["ride"]["routes"]
     for key,*_ in trips:
-        ride[key] = dict(side=[0,0,1],offset=3.3,deck_y=-1.72,boarding_offset=[1.4,.035,2.72],
+        # Boarding x 1.0 from the park point: the widest rig (the hip's, 2.98 m)
+        # hangs clear of the left leg gallery's outer edge (x 11.1 at the station).
+        ride[key] = dict(side=[0,0,1],offset=3.3,deck_y=-1.72,boarding_offset=[1.0,.035,2.72],
                          pickup_capture=dict(radius=.85,height=1.1),landing_capture=dict(radius=.65,height=.85),
                          lamp_offsets=[[-.65,.35,1.05],[.65,.35,1.05]])
     places = layout["crane"]["places"]
@@ -1154,8 +1161,12 @@ def delivery_inputs(layout, data):
                    sole_route=data["foot_dispatch"]["sole_route"],root_offset=[0,.8,-.7])
     carrier["end_stop"]=dict(centers=[[-.43,-.73,1.48],[.43,-.73,1.48]],size=[.18,.14,.04])
     # Parked, the whole sole support (cradle, mast and bogie) sinks into the rig-base
-    # pit, below the rolling foot's sweep; pad tops end .6 m under the floor.
-    carrier["park_drop"]=r(SOLE_Y+.6)
+    # pit, below the rolling foot's sweep; pad tops end .6 m under the floor,
+    # 0.205 m deeper with pallet #1 on top (leg-holder Revision 3.1).
+    carrier["park_drop"]=r(SOLE_Y+.6+.205)
+    # Sole pallet #1 rides the sole support: the support sits its thickness
+    # below the sole; the pallet carries the foot (leg-holder Revision 3.1).
+    carrier["pallet_offset"]=data["rail"]["pallet"]["thickness"]
     layout["foot_jig"]=foot_jig()
     for key in ["shin","fork","spar"]:
         mirrored=deepcopy(layout["crane"]["tasks"][key])
