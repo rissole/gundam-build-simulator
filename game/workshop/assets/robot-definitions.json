@@ -5554,7 +5554,7 @@
           "title": "Release the leg rig",
           "view": "components",
           "slots": [],
-          "goal": "Let the hip carry the leg, drive the empty rig home and recover the sole pallet.",
+          "goal": "Let the hip carry the leg, then drive the empty rig home for the next leg.",
           "objectives": [
             {
               "op": "operate",
@@ -5579,26 +5579,6 @@
             {
               "op": "operate",
               "machine": "leg_rail",
-              "command": "support:under"
-            },
-            {
-              "op": "operate",
-              "machine": "foot_carrier",
-              "command": "recover"
-            },
-            {
-              "op": "operate",
-              "machine": "leg_rail",
-              "command": "support:open"
-            },
-            {
-              "op": "operate",
-              "machine": "foot_carrier",
-              "command": "return:home"
-            },
-            {
-              "op": "operate",
-              "machine": "leg_rail",
               "command": "next_leg"
             },
             {
@@ -5607,10 +5587,6 @@
               "command": "clamps:grab"
             }
           ],
-          "note": {
-            "at": 4,
-            "text": "The right foot rides this pallet."
-          },
           "diagram_views": [
             {
               "title": "Release the leg rig",
@@ -30486,6 +30462,85 @@
             "view": "overview",
             "slots": [],
             "body": "To remove a part, attach the crane to it before Z takes out its hardware, newest first. Unplug FA-605-L before removing the shin. Detach the crane only once the part is back on its rig."
+          },
+          {
+            "title": "Recover the sole pallet",
+            "goal": "Hand sole pallet #1 back to the foot rig and send it home.",
+            "slots": [],
+            "objectives": [
+              {
+                "op": "operate",
+                "machine": "leg_rail",
+                "command": "support:under"
+              },
+              {
+                "op": "operate",
+                "machine": "foot_carrier",
+                "command": "recover"
+              },
+              {
+                "op": "operate",
+                "machine": "leg_rail",
+                "command": "support:open"
+              },
+              {
+                "op": "operate",
+                "machine": "foot_carrier",
+                "command": "return:home"
+              }
+            ],
+            "view": "components",
+            "context_sources": [],
+            "diagram_views": [
+              {
+                "title": "Recover the sole pallet",
+                "sources": [],
+                "context": [],
+                "offsets": {},
+                "direction": [
+                  1,
+                  1,
+                  1
+                ],
+                "up": [
+                  0,
+                  1,
+                  0
+                ],
+                "context_padding": 0.08
+              }
+            ],
+            "completed_by": {
+              "all": [
+                {
+                  "any": [
+                    {
+                      "machine": "service_crane",
+                      "task": "right_foot",
+                      "phase": "delivered"
+                    },
+                    {
+                      "all": [
+                        {
+                          "machine": "leg_rail",
+                          "state": {
+                            "active_assembly": "right_leg",
+                            "tailstock": "open"
+                          }
+                        },
+                        {
+                          "machine": "foot_carrier",
+                          "state": {
+                            "bolted": true,
+                            "stop": 0
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
           }
         ]
       },

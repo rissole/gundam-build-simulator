@@ -126,6 +126,12 @@ def bind(recipes, chapters):
                 proofs.append(dict(any=[dict(all=[state("leg_rail", active_assembly=owner, tailstock="engaged"), state("foot_carrier", bolted=False, stop=0)]),
                                         state("leg_rail", active_assembly=owner, tailstock="hold"),
                                         mounted("pelvis", owner)]))
+            if any(o.get("machine") == "foot_carrier" and o.get("command") == "recover" for o in objectives):
+                # Foot T06 (Revision 3.2): the fork is open and the foot rig is
+                # home bolted to pallet #1 with the right hand selected; the
+                # right foot's delivery onto it is durable proof.
+                proofs.append(dict(any=[transport("right_foot", "delivered"),
+                                        dict(all=[state("leg_rail", active_assembly="right_leg", tailstock="open"), state("foot_carrier", bolted=True, stop=0)])]))
             if "leg_rail" in machines and not seat:
                 commands = {o.get("command") for o in objectives if o.get("machine") == "leg_rail"}
                 if "clamps:release" in commands:

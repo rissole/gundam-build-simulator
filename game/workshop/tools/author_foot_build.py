@@ -671,10 +671,13 @@ def patch_chapters(text):
         out.append(line)
     text = '\n'.join(out)
     text = text.replace('"after": ["left_heel_pads", "left_pitch_actuator"]', '"after": ["left_foot_sole"]')
-    # The left leg's "Deliver the foot" page is retired (manual_removals).
-    leg_steps = json.dumps([['left_leg', n] for n in range(1, 12)])
-    text = text.replace('"steps": '+leg_steps, '"steps": '+json.dumps([['left_leg', n] for n in range(1, 11)]))
-    text = text.replace('["left_leg", 13, "Left leg: supported construction recovery"]', '["left_leg", 12, "Left leg: supported construction recovery"]')
+    # The left leg's "Deliver the foot" page is retired (manual_removals): every
+    # later left-leg page moves up one (the build, its recovery reference and
+    # the sole pallet's recovery after the docking).
+    leg_steps = json.dumps([['left_leg', n] for n in range(1, 13)])
+    text = text.replace('"steps": '+leg_steps, '"steps": '+json.dumps([['left_leg', n] for n in range(1, 12)]))
+    text = text.replace('["left_leg", 14, "Left leg: supported construction recovery"]', '["left_leg", 13, "Left leg: supported construction recovery"]')
+    text = text.replace('["pelvis", 11], ["left_leg", 15]]', '["pelvis", 11], ["left_leg", 14]]')
     return text
 
 def dump(path, data):

@@ -25,6 +25,11 @@ func fill(owner: String, slots: Array) -> void:
 		game.model.assemblies[owner].slots[sid] = str(spec.get("pose_source",spec.get("assembly","fixture")))
 
 func evaluate(owner: String, index: int) -> Dictionary:return Objectives.evaluate(game,owner,page(owner,index))
+func _page_index(owner: String, title: String) -> int:
+	var pages: Array=game.model.definitions.assemblies[game.model.assemblies[owner].definition].manual
+	for index in pages.size():
+		if str(pages[index].title)==title:return index
+	return -1
 
 func run() -> void:
 	game = preload("res://tests/kit/model_workshop.gd").new();root.add_child(game)
@@ -87,21 +92,24 @@ func run() -> void:
 	expect(reset.current==0 and not reset.machine_complete,"foot rig home cannot tick leg release")
 	rail.engaged=false;rail.release=5.0;rail.rise_m=0.0
 	reset=evaluate("pelvis",11)
-	expect(reset.ticked == [true,false,false,false,false,false,false,false,false,false],"released leg still requires the rail to return, got "+str(reset.ticked))
+	expect(reset.ticked == [true,false,false,false,false,false],"released leg still requires the rail to return, got "+str(reset.ticked))
 	rail.tilt_deg=0.0;rail.travel_z=rail.spec.home_z;rail.index_x=rail.spec.station_x
 	reset=evaluate("pelvis",11)
-	expect(reset.ticked == [true,true,true,true,false,false,false,false,false,false],"the empty rig home still requires the pallet recovery and NEXT LEG, got "+str(reset.ticked))
-	# Foot T06: tailstock IN, the foot rig bolts on at the seat, tailstock OPEN.
-	rail.tail_quill=float(rail.spec.tailstock.quill.engaged);foot.path=3.0
-	rail.tail_latched=false;rail.tail_quill=0.0;rail.tail_carriage=1.0
-	reset=evaluate("pelvis",11)
-	expect(reset.ticked == [true,true,true,true,true,true,true,false,false,false],"the pallet back on the foot rig at the seat ticks the recovery, got "+str(reset.ticked))
+	expect(reset.ticked == [true,true,true,true,false,false],"the empty rig home still requires NEXT LEG and GRAB, got "+str(reset.ticked))
 	rail.active_assembly="right_leg";rail.receiver_slot="right_leg";rail.lane="right"
-	expect(evaluate("pelvis",11).current != -1,"NEXT LEG cannot hide a foot rig left at the seat")
-	foot.path=0.0
-	expect(evaluate("pelvis",11).current == 9,"the foot rig home and NEXT LEG leave only GRAB, got "+str(evaluate("pelvis",11).current))
+	expect(evaluate("pelvis",11).current == 5,"NEXT LEG leaves only GRAB, got "+str(evaluate("pelvis",11).current))
 	rail.engaged=true;rail.release=0.0
 	expect(evaluate("pelvis",11).current == -1,"GRAB with the right hand completes release")
+	# Foot T06, its own page: tailstock IN, the foot rig bolts on at the seat,
+	# tailstock OPEN, the foot rig home with the pallet.
+	var recovery: int=_page_index("left_leg","Recover the sole pallet")
+	expect(evaluate("left_leg",recovery).current == 0,"the pallet on the tailstock leaves the recovery to do")
+	rail.tail_quill=float(rail.spec.tailstock.quill.engaged);foot.path=3.0
+	rail.tail_latched=false;rail.tail_quill=0.0;rail.tail_carriage=1.0
+	reset=evaluate("left_leg",recovery)
+	expect(reset.ticked == [true,true,true,false] and reset.current != -1,"the pallet back on the foot rig at the seat ticks the recovery but a rig left there keeps it open, got "+str(reset.ticked))
+	foot.path=0.0
+	expect(evaluate("left_leg",recovery).current == -1,"the foot rig home with the pallet completes the recovery")
 	game.model.assemblies.right_foot.location="support:foot_carrier"
 	foot.receiving_assembly="right_leg";foot.path=1.5
 	expect(evaluate("pelvis",11).current == -1,"left reset stays complete while the next delivered foot moves")

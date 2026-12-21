@@ -576,16 +576,17 @@ func _leg_dock(side: String) -> String:
 	if not error.is_empty():return error
 	if not rail.at_home():return side+" leg release: The empty leg rig did not return home."
 	if side=="right":return ""
+	error=command(rail,"next_leg")
+	if error.is_empty():error=command(rail,"clamps")
 	# Foot T06: the tailstock returns the pallet to the seat, the foot rig runs
-	# in low, bolts on, the fork opens and the rig carries the pallet home.
-	error=tail_stroke(rail,"in")
+	# in low, bolts on, the fork opens and the rig carries the pallet home,
+	# where the right foot lands on it.
+	if error.is_empty():error=tail_stroke(rail,"in")
 	for action in ["advance","advance","advance"]:
 		if error.is_empty():error=command(carrier,action)
 	if error.is_empty() and not carrier.bolted_at_seat():error=command(carrier,"advance")
 	if error.is_empty():error=tail_stroke(rail,"open")
 	if error.is_empty():error=_commands(carrier,["return","return","return"])
-	if error.is_empty():error=command(rail,"next_leg")
-	if error.is_empty():error=command(rail,"clamps")
 	return error
 
 func _chest() -> String:

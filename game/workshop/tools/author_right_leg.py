@@ -96,6 +96,8 @@ def extend(assets, trial, kinds, left_leg, pelvis, canonical_parts, source_recor
         if "collision_shapes" in kinds[key]:kinds[key]["collision_shapes"]=collision(kinds[key]["collision_shapes"])
 
     right_leg=reflect_recipe(left_leg,"Right leg · structural prototype")
+    # Pallet #1 stays on the tailstock under the right sole: no recovery page.
+    right_leg["manual"]=[page for page in right_leg["manual"] if page["title"]!="Recover the sole pallet"]
     right_foot=reflect_recipe(base["foot"],"Right foot · prepared")
     right_pad=reflect_recipe(base["heel_pad"],"Right heel pad · prepared")
     right_pitch=reflect_recipe(base["pitch_actuator"],"Right pitch actuator · prepared")
@@ -153,13 +155,12 @@ def extend(assets, trial, kinds, left_leg, pelvis, canonical_parts, source_recor
         if "objectives" in page:
             kept=[]
             # The right leg's strongback side is the right gallery. Its release
-            # ends with the empty rig home: no pallet recovery, NEXT LEG or GRAB
-            # (pallet #1 stays on the tailstock under the right sole).
+            # ends with the empty rig home: no NEXT LEG or GRAB.
             release=page["title"]=="Release the leg rig"
             for objective in page["objectives"]:
                 if objective.get("machine")=="leg_rail" and objective.get("command")=="next_leg":
                     continue
-                if release and objective.get("command") in ("support:under","recover","support:open","return:home","clamps:grab"):
+                if release and objective.get("command")=="clamps:grab":
                     continue
                 if objective.get("machine")=="leg_rail" and str(objective.get("command","")).startswith("gallery_l:"):
                     objective["command"]="gallery_r:"+objective["command"].split(":")[1]

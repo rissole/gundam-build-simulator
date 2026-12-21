@@ -372,12 +372,20 @@ func run() -> void:
 	expect(str(cylinders[1].objectives[2].command)=="lock:right_hip_1","right cylinder lock, got "+str(cylinders[1].objectives[2].command))
 	var release_text: Array[String] = []
 	for objective in releases[0].objectives:release_text.append(Objectives.text(game,"pelvis",objective))
-	expect(release_text==["Leg clamps switch: tap RELEASE — after hip retention and both lock pins","Tower box: hold LOWER","Bogie box: hold TO TABLE","Transfer table lever: move it to the middle detent (RIGHT HIP · BUILD)","Tailstock: push it in","Foot rig: Next — repeat until it bolts to the pallet","Tailstock: pull it open","Foot rig: Back — repeat until it is back at dispatch","Bogie box: tap NEXT LEG","Leg clamps switch: tap GRAB — to extend the empty holder"],"release text names every physical control, got "+str(release_text))
+	expect(release_text==["Leg clamps switch: tap RELEASE — after hip retention and both lock pins","Tower box: hold LOWER","Bogie box: hold TO TABLE","Transfer table lever: move it to the middle detent (RIGHT HIP · BUILD)","Bogie box: tap NEXT LEG","Leg clamps switch: tap GRAB — to extend the empty holder"],"release text names every physical control, got "+str(release_text))
+	# Foot T06 has its own page on the left leg, after the release.
+	var recovery: Dictionary = {}
+	for step in definitions.left_leg.manual:
+		if str(step.title)=="Recover the sole pallet":recovery=step
+	expect(not recovery.is_empty() and not definitions.right_leg.manual.any(func(step):return str(step.title)=="Recover the sole pallet"),"the left leg alone has the pallet recovery page")
+	var recovery_text: Array[String] = []
+	for objective in recovery.get("objectives",[]):recovery_text.append(Objectives.text(game,"left_leg",objective))
+	expect(recovery_text==["Tailstock: push it in","Foot rig: Next — repeat until it bolts to the pallet","Tailstock: pull it open","Foot rig: Back — repeat until it is back at dispatch"],"recovery text names every physical control, got "+str(recovery_text))
 	var has_next_leg := false
 	for objective in releases[1].objectives:
 		if str(objective.get("command",""))=="next_leg":has_next_leg=true
 	expect(not has_next_leg and releases[1].objectives.size()==4 and not releases[1].objectives.any(func(o):return o.get("machine","")=="foot_carrier"),"right release has four objectives: no pallet recovery or next leg")
-	var none: Array=[false,false,false,false,false,false,false,false,false,false]
+	var none: Array=[false,false,false,false,false,false]
 	rail.engaged=false;rail.release=5.0;rail.rise_m=0.0
 	var let_go = Objectives.evaluate(game,"pelvis",releases[0])
 	var want: Array=none.duplicate();want[0]=true
@@ -393,27 +401,28 @@ func run() -> void:
 	rail.index_x=rail.spec.station_x
 	var station = Objectives.evaluate(game,"pelvis",releases[0]);want[3]=true
 	expect(same_ticks(station,want),"build notch ticks table return, got "+str(station.ticked))
-	# Foot T06: the empty foot rig has left the pallet on the tailstock.
-	rig.path=0.0
-	expect(same_ticks(Objectives.evaluate(game,"pelvis",releases[0]),want),"a foot rig home without its pallet ticks nothing more")
-	rail.tail_quill=float(rail.spec.tailstock.quill.engaged)
-	var tail_in = Objectives.evaluate(game,"pelvis",releases[0]);want[4]=true
-	expect(same_ticks(tail_in,want),"tailstock IN ticks the pallet's return to the seat, got "+str(tail_in.ticked))
-	rig.path=3.0
-	var bolted = Objectives.evaluate(game,"pelvis",releases[0]);want[5]=true
-	expect(same_ticks(bolted,want),"the foot rig bolted at the seat ticks the recovery, got "+str(bolted.ticked))
-	rail.tail_latched=false;rail.tail_quill=0.0;rail.tail_carriage=1.0
-	var opened_tail = Objectives.evaluate(game,"pelvis",releases[0]);want[6]=true
-	expect(same_ticks(opened_tail,want),"tailstock OPEN ticks, got "+str(opened_tail.ticked))
-	rig.path=0.0
-	var foot_home = Objectives.evaluate(game,"pelvis",releases[0]);want[7]=true
-	expect(same_ticks(foot_home,want),"the foot rig home with the pallet ticks its return, got "+str(foot_home.ticked))
 	rail.active_assembly="right_leg";rail.receiver_slot="right_leg";rail.lane="right"
-	var selected = Objectives.evaluate(game,"pelvis",releases[0]);want[8]=true
+	var selected = Objectives.evaluate(game,"pelvis",releases[0]);want[4]=true
 	expect(same_ticks(selected,want),"NEXT LEG selects the right leg, got "+str(selected.ticked))
 	rail.engaged=true;rail.release=0.0
 	var gripped = Objectives.evaluate(game,"pelvis",releases[0])
 	expect(gripped.current==-1 and gripped.machine_complete,"GRAB with the right hand completes the release, got "+str(gripped.ticked))
+	# Foot T06: the empty foot rig has left the pallet on the tailstock.
+	rig.path=0.0
+	want=[false,false,false,false]
+	expect(same_ticks(Objectives.evaluate(game,"left_leg",recovery),want),"a foot rig home without its pallet ticks no recovery")
+	rail.tail_quill=float(rail.spec.tailstock.quill.engaged)
+	var tail_in = Objectives.evaluate(game,"left_leg",recovery);want[0]=true
+	expect(same_ticks(tail_in,want),"tailstock IN ticks the pallet's return to the seat, got "+str(tail_in.ticked))
+	rig.path=3.0
+	var bolted = Objectives.evaluate(game,"left_leg",recovery);want[1]=true
+	expect(same_ticks(bolted,want),"the foot rig bolted at the seat ticks the recovery, got "+str(bolted.ticked))
+	rail.tail_latched=false;rail.tail_quill=0.0;rail.tail_carriage=1.0
+	var opened_tail = Objectives.evaluate(game,"left_leg",recovery);want[2]=true
+	expect(same_ticks(opened_tail,want),"tailstock OPEN ticks, got "+str(opened_tail.ticked))
+	rig.path=0.0
+	var foot_home = Objectives.evaluate(game,"left_leg",recovery)
+	expect(foot_home.current==-1 and foot_home.machine_complete,"the foot rig home with the pallet completes the recovery, got "+str(foot_home.ticked))
 	var shoulder = preload("res://scripts/shoulder_support.gd").new();game.add_child(shoulder);shoulder.equipment_id="left_shoulder";game.equipment.register(shoulder)
 	var pauldron = preload("res://scripts/staged_receiver.gd").new();game.add_child(pauldron);pauldron.equipment_id="left_pauldron_receiver"
 	pauldron.spec={"title":"Prepared left pauldron carrier","operations":[{"id":"joint_restraints","label":"elbow / wrist restraints"},{"id":"digit_cradle","label":"digit cradle"}]}
