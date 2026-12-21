@@ -4958,12 +4958,22 @@
             {
               "op": "operate",
               "machine": "leg_rail",
+              "command": "headstock:park"
+            },
+            {
+              "op": "operate",
+              "machine": "leg_rail",
               "command": "support:away"
             },
             {
               "op": "operate",
               "machine": "leg_rail",
               "command": "table:hip"
+            },
+            {
+              "op": "operate",
+              "machine": "leg_rail",
+              "command": "gallery_l:stow"
             },
             {
               "op": "operate",
@@ -4999,10 +5009,6 @@
             "PV-C-H24090__003",
             "PV-C-H24090__004"
           ],
-          "note": {
-            "at": 0,
-            "text": "Reach the foot support from either side of the rig."
-          },
           "diagram_views": [
             {
               "title": "Seat the leg in the hip assembly",
@@ -5548,7 +5554,7 @@
           "title": "Release the leg rig",
           "view": "components",
           "slots": [],
-          "goal": "Let the hip carry the leg, then drive the empty rigs home.",
+          "goal": "Let the hip carry the leg, drive the empty rig home and recover the sole pallet.",
           "objectives": [
             {
               "op": "operate",
@@ -5573,7 +5579,17 @@
             {
               "op": "operate",
               "machine": "leg_rail",
-              "command": "clamps:grab"
+              "command": "support:under"
+            },
+            {
+              "op": "operate",
+              "machine": "foot_carrier",
+              "command": "recover"
+            },
+            {
+              "op": "operate",
+              "machine": "leg_rail",
+              "command": "support:open"
             },
             {
               "op": "operate",
@@ -5584,11 +5600,16 @@
               "op": "operate",
               "machine": "leg_rail",
               "command": "next_leg"
+            },
+            {
+              "op": "operate",
+              "machine": "leg_rail",
+              "command": "clamps:grab"
             }
           ],
           "note": {
-            "at": 1,
-            "text": "Bring the foot rig home before NEXT LEG."
+            "at": 4,
+            "text": "The right foot rides this pallet."
           },
           "diagram_views": [
             {
@@ -5637,7 +5658,7 @@
           "title": "Reacquire support and recover",
           "view": "overview",
           "slots": [],
-          "body": "To remove this leg, first bring the empty leg rig back under it (TO BAY, RISE) and tap GRAB. Then Z removes retention, newest first; pull both cylinder lock pins. Open the lower gantry and hold LOWER to unseat the leg."
+          "body": "To remove this leg, first bring the empty leg rig back under it (TO BAY, then RISE on the tower) and tap GRAB. Then Z removes retention, newest first; pull both cylinder lock pins. Open the lower gantry and hold LOWER to unseat the leg."
         },
         {
           "title": "Seat the leg in the hip assembly",
@@ -5649,12 +5670,22 @@
             {
               "op": "operate",
               "machine": "leg_rail",
+              "command": "headstock:park"
+            },
+            {
+              "op": "operate",
+              "machine": "leg_rail",
               "command": "support:away"
             },
             {
               "op": "operate",
               "machine": "leg_rail",
               "command": "table:hip"
+            },
+            {
+              "op": "operate",
+              "machine": "leg_rail",
+              "command": "gallery_r:stow"
             },
             {
               "op": "operate",
@@ -6235,7 +6266,7 @@
           "title": "Release the leg rig",
           "view": "components",
           "slots": [],
-          "goal": "Let the hip carry the leg, then drive the empty rigs home.",
+          "goal": "Let the hip carry the leg, then drive the empty rig home.",
           "objectives": [
             {
               "op": "operate",
@@ -6256,16 +6287,6 @@
               "op": "operate",
               "machine": "leg_rail",
               "command": "table:build"
-            },
-            {
-              "op": "operate",
-              "machine": "leg_rail",
-              "command": "clamps:grab"
-            },
-            {
-              "op": "operate",
-              "machine": "foot_carrier",
-              "command": "return:home"
             }
           ],
           "diagram_views": [
@@ -6328,7 +6349,7 @@
           "title": "Reacquire support and recover",
           "view": "overview",
           "slots": [],
-          "body": "To remove this leg, first bring the empty leg rig back under it (TO BAY, RISE) and tap GRAB. Then Z removes retention, newest first; pull both cylinder lock pins. Open the lower gantry and hold LOWER to unseat the leg."
+          "body": "To remove this leg, first bring the empty leg rig back under it (TO BAY, then RISE on the tower) and tap GRAB. Then Z removes retention, newest first; pull both cylinder lock pins. Open the lower gantry and hold LOWER to unseat the leg."
         },
         {
           "title": "Bring the chest to the heavy module rig",
@@ -24795,6 +24816,86 @@
           }
         },
         {
+          "title": "Hand the foot to the tailstock",
+          "goal": "Push the tailstock in, then withdraw the foot rig and send it home.",
+          "slots": [],
+          "objectives": [
+            {
+              "op": "operate",
+              "machine": "leg_rail",
+              "command": "support:under"
+            },
+            {
+              "op": "operate",
+              "machine": "foot_carrier",
+              "command": "withdraw"
+            },
+            {
+              "op": "operate",
+              "machine": "foot_carrier",
+              "command": "return:home"
+            }
+          ],
+          "view": "components",
+          "context_sources": [],
+          "diagram_views": [
+            {
+              "title": "Hand the foot to the tailstock",
+              "sources": [],
+              "context": [],
+              "offsets": {},
+              "direction": [
+                -1,
+                1,
+                1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.08
+            }
+          ],
+          "completed_by": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "machine": "leg_rail",
+                        "state": {
+                          "active_assembly": "right_leg",
+                          "tailstock": "engaged"
+                        }
+                      },
+                      {
+                        "machine": "foot_carrier",
+                        "state": {
+                          "bolted": false,
+                          "stop": 0
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "machine": "leg_rail",
+                    "state": {
+                      "active_assembly": "right_leg",
+                      "tailstock": "hold"
+                    }
+                  },
+                  {
+                    "owner": "pelvis",
+                    "slot": "right_leg"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
           "title": "Connect the shin disconnect",
           "goal": "Plug the shin harness into the foot socket and the shin.",
           "slots": [
@@ -25362,7 +25463,7 @@
           "title": "Structural leg ready",
           "view": "prepared",
           "slots": [],
-          "body": "To park, pull the foot support away and push the table lever to the far left (PARK), seen from the foot end. For rear work, use the turnover box: RAISE, ROLL, then ROLL back and LOWER."
+          "body": "To park, pull the tailstock away and push the table lever to the far left (PARK). For rear work: headstock on, RELEASE the clamps, RAISE and ROLL to 180; reverse it and GRAB."
         },
         {
           "title": "Supported construction recovery",
@@ -29731,6 +29832,86 @@
             }
           },
           {
+            "title": "Hand the foot to the tailstock",
+            "goal": "Push the tailstock in, then withdraw the foot rig and send it home.",
+            "slots": [],
+            "objectives": [
+              {
+                "op": "operate",
+                "machine": "leg_rail",
+                "command": "support:under"
+              },
+              {
+                "op": "operate",
+                "machine": "foot_carrier",
+                "command": "withdraw"
+              },
+              {
+                "op": "operate",
+                "machine": "foot_carrier",
+                "command": "return:home"
+              }
+            ],
+            "view": "components",
+            "context_sources": [],
+            "diagram_views": [
+              {
+                "title": "Hand the foot to the tailstock",
+                "sources": [],
+                "context": [],
+                "offsets": {},
+                "direction": [
+                  1,
+                  1,
+                  1
+                ],
+                "up": [
+                  0,
+                  1,
+                  0
+                ],
+                "context_padding": 0.08
+              }
+            ],
+            "completed_by": {
+              "all": [
+                {
+                  "any": [
+                    {
+                      "all": [
+                        {
+                          "machine": "leg_rail",
+                          "state": {
+                            "active_assembly": "left_leg",
+                            "tailstock": "engaged"
+                          }
+                        },
+                        {
+                          "machine": "foot_carrier",
+                          "state": {
+                            "bolted": false,
+                            "stop": 0
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "machine": "leg_rail",
+                      "state": {
+                        "active_assembly": "left_leg",
+                        "tailstock": "hold"
+                      }
+                    },
+                    {
+                      "owner": "pelvis",
+                      "slot": "left_leg"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
             "title": "Connect the shin disconnect",
             "goal": "Plug the shin harness into the foot socket and the shin.",
             "slots": [
@@ -30298,7 +30479,7 @@
             "title": "Structural leg ready",
             "view": "prepared",
             "slots": [],
-            "body": "To park, pull the foot support away and push the table lever to the far left (PARK), seen from the foot end. For rear work, use the turnover box: RAISE, ROLL, then ROLL back and LOWER."
+            "body": "To park, pull the tailstock away and push the table lever to the far left (PARK). For rear work: headstock on, RELEASE the clamps, RAISE and ROLL to 180; reverse it and GRAB."
           },
           {
             "title": "Supported construction recovery",

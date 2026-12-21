@@ -152,9 +152,17 @@ def extend(assets, trial, kinds, left_leg, pelvis, canonical_parts, source_recor
         page["slots"]=[slot_names[sid] for sid in page.get("slots",[])]
         if "objectives" in page:
             kept=[]
+            # The right leg's strongback side is the right gallery. Its release
+            # ends with the empty rig home: no pallet recovery, NEXT LEG or GRAB
+            # (pallet #1 stays on the tailstock under the right sole).
+            release=page["title"]=="Release the leg rig"
             for objective in page["objectives"]:
                 if objective.get("machine")=="leg_rail" and objective.get("command")=="next_leg":
                     continue
+                if release and objective.get("command") in ("support:under","recover","support:open","return:home","clamps:grab"):
+                    continue
+                if objective.get("machine")=="leg_rail" and str(objective.get("command","")).startswith("gallery_l:"):
+                    objective["command"]="gallery_r:"+objective["command"].split(":")[1]
                 if objective.get("slot") in slot_names:
                     objective["slot"]=slot_names[objective["slot"]]
                 if "slots" in objective:

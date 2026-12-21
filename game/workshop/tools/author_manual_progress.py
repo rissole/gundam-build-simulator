@@ -119,6 +119,13 @@ def bind(recipes, chapters):
                     for objective in objectives:
                         if objective.get("command") == "take_weight":
                             objective["completed_by"] = latched
+            if any(o.get("machine") == "foot_carrier" and o.get("command") == "withdraw" for o in objectives):
+                # Foot T05 (leg holder Revision 3.1): the tailstock holds the
+                # pallet and the foot rig is home. The tailstock's later HOLD
+                # (D01) and the docked leg are durable proof that it happened.
+                proofs.append(dict(any=[dict(all=[state("leg_rail", active_assembly=owner, tailstock="engaged"), state("foot_carrier", bolted=False, stop=0)]),
+                                        state("leg_rail", active_assembly=owner, tailstock="hold"),
+                                        mounted("pelvis", owner)]))
             if "leg_rail" in machines and not seat:
                 commands = {o.get("command") for o in objectives if o.get("machine") == "leg_rail"}
                 if "clamps:release" in commands:
