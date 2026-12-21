@@ -92,8 +92,8 @@ Deviations from the design, for decision:
 The hip is now built from parts on the heavy module rig before its crane delivery:
 stages `hip_frame`, `hip_waist` and `hip_armour`, then `pelvis` lifts only once the
 rig build is done (`rig_built`). The six hip cylinders are built on a floor jig:
-`hip_cylinders_a` after the left leg build, `hip_cylinders_b` after the right; the
-leg docks mount them. Design: [hip build](../torso/hip-build-design.md). Data:
+batch A (`hip_cylinders_a`) any time once the hip is open, batch B (`hip_cylinders_b`)
+once the left dock has mounted batch A and freed the jig; the leg docks mount them. Design: [hip build](../torso/hip-build-design.md). Data:
 `assets/hip-workshop.json` from `tools/author_hip_build.py`. Checked: routine suite
 (with `hip_build_content_test` and `hip_build_drive_test`) and the
 `stage_sequence_test`, `pelvis_delivery_test` and `indexed_leg_rail_test`
@@ -111,6 +111,9 @@ diagnostics. Not played. Rig equipment is coarse boxes, and nothing was looked a
 - [ ] The waist band windows (PV-540, PV-552-L/-R) are box placeholders: no cut-outs yet.
 - [ ] The cylinder lock pins are still worked at the gantry dock, not set at the jig.
 - [ ] The hip lifts and docks as before once it is built (same delivery page, without the lock-pin objective: the locks go in on the waist pages).
+- [ ] The baseplate needs the service couplings coupled ("Couple the services first."), and once fitted it holds them coupled, on the rig and on the gantry (review L6, 2026-12-21).
+- [ ] When no crane trip can go yet, the console names the load of the manual's current page if it waits in the same group (the ankle cradle while the foot is built), not the left hip socket (review, 2026-12-21).
+- [ ] The cylinder chapters: batch A opens with the hip, not after the left leg; batch B after the left dock (review L7, 2026-12-21). The manual still tracks them in page order.
 
 Deviations from the design, for decision:
 
@@ -118,8 +121,8 @@ Deviations from the design, for decision:
 - ~~PV-100 stays at its old 2.7 m length.~~ Done 2026-12-21: 3.60 m with horns, with the [gantry hip grip](#gantry-hip-grip--2026-12-21).
 - Socket, yoke and cradle crane trips have no undo. The keel root starts on its slide (no HF-20 page). The couplings are hip rig controls.
 - Out of scope here: the gantry docking pages (HL-*), the hip guards and the leg holder.
-- Batch A is held until after the left leg build only by chapter order. Nothing physically stops it from going earlier.
-- Two tests (`crane_policy_test`, `hip_order_freedom_test`) treat the rig trips as done. No test interleaves real rig trips with leg trips.
+- Two routine tests (`crane_policy_test`, `hip_order_freedom_test`) check the crane order with stubs and treat the rig trips as done. The `hip_order_probe_test` diagnostic interleaves the real rig trips: left leg first from the hip frame boundary, and hip first from a fresh hangar before any foot work.
+- The flying hip carries ~280 collision shapes and ~460 meshes. The crane now sweeps a coarse proxy first, but moving that many nodes each frame still costs ride FPS until the model-unification pass (same class as the 5 FPS foot roll the user accepted).
 
 ## Detailed models in the build — 2026-12-20
 

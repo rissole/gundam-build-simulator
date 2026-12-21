@@ -1119,6 +1119,15 @@ func _choose_route() -> String:
 		if waiting.is_empty():continue
 		for key in waiting:
 			if _ready_error(key).is_empty():return key
+		# Nothing in the group can go yet: name the load of the manual's current
+		# page if it is waiting here (the ankle cradle while the foot is built),
+		# else the first waiting load.
+		var progress: Variant = game.get("manual_progress")
+		var page: Dictionary = progress.tracked() if progress != null else {}
+		var owner: String = str(page.get("owner",""))
+		if not owner.is_empty():
+			for key in waiting:
+				if str(tasks[key].get("owner","")) == owner or str(tasks[key].get("load_uid","")) == owner:return key
 		return waiting[0]
 	return ""
 

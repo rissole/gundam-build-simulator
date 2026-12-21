@@ -11435,7 +11435,14 @@
       "brace_r/bolt_4"
      ],
      "label": "PV-103 · Rotary baseplate",
-     "merge_group": "waist-base"
+     "merge_group": "waist-base",
+     "requires_state": {
+      "machine": "hip_rig",
+      "state": {
+       "services": true
+      }
+     },
+     "state_refusal": "Couple the services first."
     },
     "baseplate/washer_1": {
      "accepts": "washer",

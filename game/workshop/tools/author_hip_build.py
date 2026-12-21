@@ -593,7 +593,9 @@ class Hip:
         doc = self.doc
         P = "pelvis"
         base = self.part(P, "baseplate", "PV-103", [0, 1.12, 0], [box([0, 0, 0], [1.0, .06, 1.0])], ["brace_l", "brace_r", "keel/bolt_4"] + [f"keel/bolt_{n}" for n in (1, 2, 3)] +
-                         [f"brace_{s}/bolt_{n}" for s in "lr" for n in (3, 4)], group="waist-base")
+                         [f"brace_{s}/bolt_{n}" for s in "lr" for n in (3, 4)], group="waist-base",
+                         # The waist runs on the coupled services: fitted, it holds them coupled.
+                         requires_state={"machine": "hip_rig", "state": {"services": True}}, state_refusal="Couple the services first.")
         ids = self.bolted(P, "baseplate", "PV-H24080", "W-24", circle(12, .42, 1.15, math.pi / 12), [base], group="waist-base")
         self.page("hip_waist", P, "Baseplate", "Bolt the baseplate over the pedestal box.", [base] + ids, step="HW-01")
         doc.kind("pv-300", "PV-300", *KINDS["PV-300"])
@@ -1233,10 +1235,13 @@ def chapter_document(data):
     insert_before("pelvis_delivery", chapter("hip_frame", delivery_after) +
                   chapter("hip_waist", ["hip_frame"]) + chapter("hip_armour", ["hip_waist"]))
     set_after("pelvis_delivery", ["hip_armour"])
-    insert_before("left_leg_dock", chapter("hip_cylinders_a", ["left_leg_build"]))
-    set_after("left_leg_dock", ["hip_cylinders_a"])
-    insert_before("right_leg_dock", chapter("hip_cylinders_b", ["right_leg_build"]))
-    set_after("right_leg_dock", ["hip_cylinders_b"])
+    # Batch A can be built any time once the hip is open; page order is not a
+    # dependency. Batch B needs the jig's three stations, free once the left
+    # dock has mounted batch A. Each dock needs its leg and its batch.
+    insert_before("left_leg_dock", chapter("hip_cylinders_a", delivery_after))
+    set_after("left_leg_dock", ["left_leg_build", "hip_cylinders_a"])
+    insert_before("right_leg_dock", chapter("hip_cylinders_b", ["left_leg_dock"]))
+    set_after("right_leg_dock", ["right_leg_build", "hip_cylinders_b"])
     return "\n".join(out)
 
 
