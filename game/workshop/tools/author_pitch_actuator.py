@@ -1,5 +1,5 @@
 """Author the pitch workshop from exact source identities; no mesh regeneration.
-Run from any directory. Prerequisites below follow access/closure, not animation phases.
+Run from any directory; --check compares without writing. Prerequisites below follow access/closure, not animation phases.
 """
 import json
 import sys
@@ -250,6 +250,10 @@ parent_pages[2]['diagram_views']=[diagram('Base • pin and keeper',[uid('FA-220
 
 # Overlay uses shared pad definitions and part types at load time.
 overlay=dict(version=1,parts=parts,assemblies=dict(pitch_actuator=actuator,foot=foot))
+# --check compares without writing.
+check='--check' in sys.argv[1:]
 for name,data in [('pitch-actuator-definitions.json',overlay),('pitch-workshop.json',base)]:
-    (ASSETS/name).write_text(json.dumps(data,indent=2,ensure_ascii=False)+'\n')
+    text=json.dumps(data,indent=2,ensure_ascii=False)+'\n'
+    if check:assert (ASSETS/name).read_text()==text,f'Regenerate {name} with author_pitch_actuator.py'
+    else:(ASSETS/name).write_text(text)
 print('Authored 91 actuator pieces + 18 mounting pieces + 26 pad pieces = 135')
