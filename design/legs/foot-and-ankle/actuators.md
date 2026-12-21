@@ -13,7 +13,7 @@ Coordinates use the [foot datums](dimensions.md#coordinates-and-movement). Posit
 | Detail | Pitch P | Roll R | Forefoot F |
 | --- | --- | --- | --- |
 | Parent → moving member | Cradle → ring | Ring → adapter | Rear frame → hinge beam |
-| Base eye | Foot coordinate (−540,800,480) | Ring coordinate relative to C: (500,−450,−150) | Foot coordinate (0,650,520) |
+| Base eye | Foot coordinate (−540,850,540) (moved 2026-12-21 from (−540,800,480): the old eye sat 14 mm into the FA-100-A rail top with no clevis seat) | Ring coordinate relative to C: (500,−450,−150) | Foot coordinate (0,650,520) |
 | Rod eye | Ring coordinate relative to C: (−540,300,0) | Adapter coordinate relative to C: (200,−450,320) | Forefoot coordinate relative to H: (0,60,220) |
 | Body outside diameter | 140 | 110 | 110 |
 | Barrel length | 460 | 380 | 365 |

@@ -57,7 +57,7 @@ listed connection lands but not separately stated local hinge ears/clevis arms.
 | FA-100-A/B rear rails, one each | Centres X±560; inner rail X470…650, outer rail X−650…−470; Y−785…1265, length2050 |
 | FA-101 rear crossmember | X−650…650; Y−660…−460; end seats at X±395 |
 | FA-102 front crossmember | X−650…650; body Y1020…1220; local fixed hinge supports extend toY1420 around H |
-| FA-103-L cradle feet / outriggers | Four feet centred X±395,Y±110; each land X centre±60,Y centre±40,Z390…430. Open arms reach the unchanged cheeks; integral outer truss reaches fixed pitch eye (−540,800,480). No solid underside block |
+| FA-103-L cradle feet / outriggers | Four feet centred X±395,Y±110; each land X centre±60,Y centre±40,Z390…430. Open arms reach the unchanged cheeks; integral outer truss reaches fixed pitch eye (−540,850,540) (was (−540,800,480); moved 2026-12-21), with a pad above the eye for a hanging FA-220-A clevis clear of the rail and the outrigger outside the actuator's swept envelope + 10 mm. No solid underside block |
 | FA-104-A/B forefoot rails, one each | X/Z as rear rails; Y1500…2440, length940 |
 | FA-105 toe crossmember | X−650…650; Y2270…2430; end seats at X±395 |
 | FA-106 hinge beam | Main beam X−450…450,Y1425…1545,Z220…480; mounting feet extend Y1500…1680 to seats X±395; moving lugs project rearward to H |
@@ -105,7 +105,7 @@ This is the only actuator placement exception to the default of fixed clevis eye
 
 | Drive | FA-02 neutral base eye | FA-02 neutral rod eye | Neutral eye-to-eye / change | Required range |
 | --- | --- | --- | --- | --- |
-| Pitch | (−540,800,480), cradle | (−540,300,1000), ring | 721.39 / 0.00 | 665.31…809.97 within640…860 |
+| Pitch | (−540,850,540), cradle (moved 2026-12-21; spans to re-measure — reviewer estimate 671 / 800 mm at the stroke ends) | (−540,300,1000), ring | to re-measure | within 640…860 |
 | Roll | (500,−450,850), ring | (200,−450,1320), adapter | 557.58 / 0.00 | 496.48…615.20 within480…640 |
 | Forefoot | (0,790,520), front-frame clevis | (0,1400,570), H+(0,60,220) | 612.05 / 0.00 | 494.55…612.05 within470…640 |
 
