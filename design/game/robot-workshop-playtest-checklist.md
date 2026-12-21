@@ -570,6 +570,7 @@ Check in play:
 - [ ] The arms: is the upend over the cassette readable from the platform?
 - [ ] The core: does holding C to drive it in feel like "driving it in with the crane"?
 - [ ] Fixed 2026-12-20 (hip before or after the first leg): the hip and the first leg's trips go in whichever order can go; every later trip keeps its turn. A fresh start (waist pins out) now hangs the foot's rig and platform at park, swapping to the hip's once the pins are in: is that first impression fine? The leg rig's HIP GANTRY SECURED lamp stays off until the hip is seated and secured on the gantry, not on the heavy module rig. Starting a chest trip, and fitting chest inserts, waits for both legs secured at the hip ("Secure both legs at the hip first."). The in-game manual still lists the hip delivery first. Play-check both orders.
+- [ ] Text left from the console flow (found 2026-12-22, kept unchanged by the content regeneration): the "Attach the backpack struts" note "Leave the crane lowered here; it closes the backpack later.", and the repeat-procedure links "Open the upper gantry and raise the released crane" and "Close the lower gantry, open the upper gantry and raise the released crane", whose crane steps the ride removed. Cut or reword them? They may be approved text, so this needs a yes.
 
 ## Crane hook ride: hip slice — 2026-12-19
 
