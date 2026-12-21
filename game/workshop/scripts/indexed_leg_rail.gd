@@ -272,7 +272,7 @@ func _strongback_gallery() -> String:return "gallery_l" if lane=="left" else "ga
 
 func _gallery_error(side: String, stop: int) -> String:
 	# The leaf cuts line up with the struts only with the bogie home on the table.
-	if side==_strongback_gallery() and stop!=0 and not on_table():return "Drive the bogie back onto the table first."
+	if side==_strongback_gallery() and stop!=0 and not on_table():return "Drive the leg cart back onto the table first."
 	if stop==2 and (absf(roll_deg-180)>EPS or roll_height_m<_lift_max()-EPS):return "HIGH only with the leg rolled to 180 and raised."
 	return ""
 
@@ -348,8 +348,8 @@ func controls() -> Array[Dictionary]:
 	for button in buttons:
 		var entry: Dictionary=button.duplicate();entry.point=entry.node.global_position
 		var action: String=_base(entry.action)
-		entry.label={"travel+":"Bogie: travel to the bay","travel-":"Bogie: travel to the table","rise+":"Tower: rise","rise-":"Tower: lower","next_leg":"Next leg: "+other,
-			"lift+":"Turnover: raise","lift-":"Turnover: lower","roll+":"Turnover: roll to 180","roll-":"Turnover: roll to 0","lever":"Transfer table lever",
+		entry.label={"travel+":"Leg cart: to the bay","travel-":"Leg cart: to the table","rise+":"Tower: rise","rise-":"Tower: lower","next_leg":"Next leg: "+other,
+			"lift+":"Turnover: raise","lift-":"Turnover: lower","roll+":"Turnover: roll to 180","roll-":"Turnover: roll to 0","lever":"Table lever",
 			"clamps":"Leg clamps: "+("grab" if release>=2.5 else "release"),"tailstock":"Foot clamp","headstock":"Hip clamp",
 			"gallery_l":"Walkway lever","gallery_r":"Walkway lever"}.get(action,action)
 		# The two clamp grips: their name, and the one stroke a tap runs.
@@ -380,7 +380,7 @@ func manual_subject(objective: Dictionary) -> String:
 	if command.begins_with("gallery_"):return "Walkway lever"
 	if command.begins_with("lift:") or command.begins_with("roll:"):return "Turnover box"
 	if command in ["rise","lower"]:return "Tower box"
-	return {"table:hip":"Transfer table lever","table:build":"Transfer table lever","table:park":"Transfer table lever","clamps:release":"Leg clamps switch","clamps:grab":"Leg clamps switch"}.get(command,"Bogie box")
+	return {"table:hip":"Table lever","table:build":"Table lever","table:park":"Table lever","clamps:release":"Leg clamps switch","clamps:grab":"Leg clamps switch"}.get(command,"Leg cart box")
 func manual_hint(objective: Dictionary) -> String:
 	return {"rise":"until it seats in the hip","clamps:release":"after hip retention and both lock pins",
 		"clamps:grab":"to extend the empty holder"}.get(str(objective.get("command","")),"")

@@ -319,7 +319,7 @@ func run() -> void:
 	var seat := page_named(definitions.pelvis.manual,"Seat the leg in the hip assembly")
 	var seat_text: Array[String] = []
 	for objective in seat.objectives:seat_text.append(Objectives.text(game,"pelvis",objective))
-	expect(seat_text==["Hip clamp: open it","Foot clamp: pull it back","Transfer table lever: move it to the right end (LEFT HIP)","Walkway lever: set it to STOW","Bogie box: hold TO BAY","Lower gantry: Open — 8.4 m, left lift","Tower box: hold RISE — until it seats in the hip to seat the structural left leg","Lower gantry: Close — 8.4 m, left lift"],"seat text names each physical control, got "+str(seat_text))
+	expect(seat_text==["Hip clamp: open it","Foot clamp: pull it back","Table lever: move it to the right end (LEFT HIP)","Walkway lever: set it to STOW","Leg cart box: hold TO BAY","Lower gantry: Open — 8.4 m, left lift","Tower box: hold RISE — until it seats in the hip to seat the structural left leg","Lower gantry: Close — 8.4 m, left lift"],"seat text names each physical control, got "+str(seat_text))
 	var at_home = Objectives.evaluate(game,"pelvis",seat)
 	expect(same_ticks(at_home,[false,false,false,false,false,false,false,false]),"leg rig gripping at the station ticks nothing, got "+str(at_home.ticked))
 	rail.headstock=0.0
@@ -372,7 +372,7 @@ func run() -> void:
 	expect(str(cylinders[1].objectives[2].command)=="lock:right_hip_1","right cylinder lock, got "+str(cylinders[1].objectives[2].command))
 	var release_text: Array[String] = []
 	for objective in releases[0].objectives:release_text.append(Objectives.text(game,"pelvis",objective))
-	expect(release_text==["Leg clamps switch: tap RELEASE — after hip retention and both lock pins","Tower box: hold LOWER","Bogie box: hold TO TABLE","Transfer table lever: move it to the middle detent (RIGHT HIP · BUILD)","Bogie box: tap NEXT LEG","Leg clamps switch: tap GRAB — to extend the empty holder"],"release text names every physical control, got "+str(release_text))
+	expect(release_text==["Leg clamps switch: tap RELEASE — after hip retention and both lock pins","Tower box: hold LOWER","Leg cart box: hold TO TABLE","Table lever: move it to the middle detent (RIGHT HIP · BUILD)","Leg cart box: tap NEXT LEG","Leg clamps switch: tap GRAB — to extend the empty holder"],"release text names every physical control, got "+str(release_text))
 	# Foot T06 has its own page on the left leg, after the release.
 	var recovery: Dictionary = {}
 	for step in definitions.left_leg.manual:
@@ -429,7 +429,7 @@ func run() -> void:
 	game.equipment.register(pauldron)
 	var arm_rig := page_named(definitions.chest.manual,"Bring the arm rig to the Limb Bay")
 	var arm_park := Objectives.text(game,"chest",arm_rig.objectives[0])
-	expect(arm_park=="Transfer table lever: push it to the far left (PARK)","left arm rig starts by parking the leg rig, got "+arm_park)
+	expect(arm_park=="Table lever: push it to the far left (PARK)","left arm rig starts by parking the leg rig, got "+arm_park)
 	var brakes := page_named(definitions.chest.manual,"Left shoulder: connect services")
 	# Releasing the ridden arm hands its weight to the shoulder (user, 2026-12-19).
 	expect(not brakes.objectives.any(func(o):return str(o.get("command","")) in ["check_brakes","transfer_weight","up"]),"shoulder services follow the release, got "+str(brakes.objectives))

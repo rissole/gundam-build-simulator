@@ -4,8 +4,8 @@ extends RefCounted
 ## Conditions are evaluated against the rail; peer facts (front open, hip
 ## secured, braces, the foot rig) are direct queries. The tailstock, headstock,
 ## clamps and gallery strokes have their own refusals in the rail. Players know
-## the tailstock as the foot clamp, the headstock as the hip clamp and the
-## galleries as walkways; refusals use those names.
+## the tailstock as the foot clamp, the headstock as the hip clamp, the
+## galleries as walkways and the bogie as the leg cart; refusals use those names.
 
 ## Per action, the condition names it needs in order. A dictionary picks a list
 ## by whether the holder carries a leg with structure on it (`loaded`) or the
@@ -53,10 +53,10 @@ static func conditions(rail) -> Dictionary:
 	result.foot_rig_clear=need("FOOT RIG CLEAR",not rail._leg_at_station() or rail._carrier_clear(),"Send the foot rig home first.")
 	result.strongback_stow=need("GALLERY STOWED",float(rail.get(side))<=rail.EPS,"Stow the "+("left" if rail.lane=="left" else "right")+" walkway first.")
 	result.galleries_not_high=need("GALLERIES NOT HIGH",rail.gallery_l<1+rail.EPS and rail.gallery_r<1+rail.EPS,"Lower the walkways from HIGH first.")
-	result.on=need("BOGIE ON TABLE",rail.on_table(),"Drive the bogie back onto the table first.")
+	result.on=need("LEG CART ON TABLE",rail.on_table(),"Drive the leg cart back onto the table first.")
 	result.at_hip=need("TABLE AT HIP",absf(rail.index_x-rail._lane_x())<=rail.EPS,"Move the table to the "+rail.lane+"-hip notch first.")
 	result.flat=need("LEG LYING FLAT",rail.tilt_deg<=rail.EPS and rail.rise_m<=rail.EPS,"Lower the leg on the tower first.")
-	result.bay=need("BOGIE AT BAY",absf(rail.travel_z-float(spec.bay_z))<=rail.EPS,"Drive the bogie to the bay stop first.")
+	result.bay=need("LEG CART AT BAY",absf(rail.travel_z-float(spec.bay_z))<=rail.EPS,"Drive the leg cart to the bay first.")
 	result.front=need("LOWER GANTRY OPEN",front_open,"Open the lower gantry first.")
 	result.hip=need("HIP GANTRY SECURED",gantry==null or gantry.gantry_secured(),"Secure the hip assembly on the gantry first.")
 	result.complete=need("LEG COMPLETE",game.model.milestone(rail.active_assembly,"structural_ready"),"Finish the leg first.")

@@ -129,7 +129,7 @@ func run() -> void:
 	await refused(rail,"headstock","Fit the upper-leg beam first.","right leg, empty: the hip clamp")
 	await refused(carrier,"advance","Crane the prepared foot onto the foot rig first.","pallet #1 home: foot rig Next")
 	await refused(rail,"rise+_left","Use the right tower.","right hand: the left tower")
-	await refused(rail,"rise+_right","Drive the bogie to the bay stop first.","right hand: the right tower at the table")
+	await refused(rail,"rise+_right","Drive the leg cart to the bay first.","right hand: the right tower at the table")
 	await refused(rail,"travel+","Stow the right walkway first.","right hand: TO BAY before stowing")
 	if not await drag("gallery_r",-UP,0.0,"right hand: right walkway lever to STOW"):finish("LEG_RIG_INPUT");return
 	await refused(rail,"travel+","RELEASE the empty clamps first.","right hand, stowed: TO BAY with the empty clamps closed")

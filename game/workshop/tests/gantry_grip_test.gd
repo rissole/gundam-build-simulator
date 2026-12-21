@@ -242,7 +242,7 @@ func interlock_checks() -> void:
 	expect(supports.seat_holds() and not supports.support_secured(),"the seated hip holds itself; it is not secured until the hooks close")
 	# Each aft hook works behind its closed fore hook; only fore hooks are cued.
 	for index in [1,3]:
-		expect(supports.request("jaw:"+str(index))=="Close the fore hook first." and not supports.moving,"aft hook %d waits for its fore hook"%index)
+		expect(supports.request("jaw:"+str(index))=="Close the front hook first." and not supports.moving,"aft hook %d waits for its fore hook"%index)
 	expect(supports.manual_control_actions({"command":"close_jaws"})==["jaw:0","jaw:2"],"the manual cues the fore hooks first: "+str(supports.manual_control_actions({"command":"close_jaws"})))
 	var error: String=supports.request("jaw:0")
 	expect(error.is_empty() and supports.moving,"the left fore handle starts its hook closing: "+error)
@@ -282,7 +282,7 @@ func interlock_checks() -> void:
 	error=supports.request("jaw:1")
 	tick()
 	expect(error.is_empty() and is_zero_approx(supports.jaws[1]) and supports.blocked_reason.is_empty(),"cleared, Resume finishes closing the aft hook: "+error)
-	expect(supports.request("jaw:0")=="Open the aft hook first.","a fore hook opens only behind its open aft hook")
+	expect(supports.request("jaw:0")=="Open the back hook first.","a fore hook opens only behind its open aft hook")
 	for index in [2,3]:
 		error=supports.request("jaw:"+str(index));tick()
 		expect(error.is_empty() and is_zero_approx(supports.jaws[index]),"hook %d closes"%index)

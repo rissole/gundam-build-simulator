@@ -6762,8 +6762,7 @@
                 "phase": "released"
               }
             ]
-          },
-          "procedure": "upper_return"
+          }
         },
         {
           "title": "Connect chest services",
@@ -18249,7 +18248,6 @@
               }
             ]
           },
-          "procedure": "upper_return",
           "note": {
             "at": 0,
             "text": "Use an exit-side rope from the right lift's ROPE ACCESS stop."
@@ -18647,10 +18645,6 @@
               "command": "lock_struts"
             }
           ],
-          "note": {
-            "at": 2,
-            "text": "Leave the crane lowered here; it closes the backpack later."
-          },
           "completed_by": {
             "all": [
               {
@@ -19382,8 +19376,7 @@
                 ]
               }
             ]
-          },
-          "procedure": "arm_return"
+          }
         },
         {
           "title": "Bring the right arm onto the arm rig",
@@ -19952,8 +19945,7 @@
                 ]
               }
             ]
-          },
-          "procedure": "arm_return"
+          }
         },
         {
           "title": "Left pauldron: deliver carrier",
@@ -20129,8 +20121,7 @@
                 "phase": "released"
               }
             ]
-          },
-          "procedure": "upper_return"
+          }
         },
         {
           "title": "Left pauldron: front closure",
@@ -20398,8 +20389,7 @@
                 "phase": "released"
               }
             ]
-          },
-          "procedure": "upper_return"
+          }
         },
         {
           "title": "Right pauldron: front closure",
@@ -20800,8 +20790,7 @@
                 "phase": "released"
               }
             ]
-          },
-          "procedure": "upper_return"
+          }
         },
         {
           "title": "Bring the left wraparound side to the heavy module rig",
@@ -21051,8 +21040,7 @@
                 "phase": "released"
               }
             ]
-          },
-          "procedure": "upper_return"
+          }
         },
         {
           "title": "Bring the right wraparound side to the heavy module rig",
@@ -21302,8 +21290,7 @@
                 "phase": "released"
               }
             ]
-          },
-          "procedure": "upper_return"
+          }
         },
         {
           "title": "Bring the structural head top to the heavy module rig",
@@ -21559,8 +21546,7 @@
                 "phase": "released"
               }
             ]
-          },
-          "procedure": "upper_return"
+          }
         },
         {
           "title": "Sensor carrier: slide onto guides",
@@ -22122,8 +22108,7 @@
                 "phase": "released"
               }
             ]
-          },
-          "procedure": "upper_return"
+          }
         }
       ]
     },

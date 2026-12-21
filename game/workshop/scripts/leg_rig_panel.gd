@@ -17,7 +17,7 @@ static func build(rail) -> void:
 	_key(rail,turnover,"roll-","ROLL 0",Vector3(-.09,.92,-.25))
 	# A slim post between the strongback's trunnion (lane ± 2.60) and the
 	# table edge, so neither hand's beam meets it in travel.
-	rail.bogie_box=_box(rail,Vector3.ZERO,deg_to_rad(float(at.bogie_yaw)),"BOGIE",.36)
+	rail.bogie_box=_box(rail,Vector3.ZERO,deg_to_rad(float(at.bogie_yaw)),"LEG CART",.36)
 	_key(rail,rail.bogie_box,"travel+","TO BAY",Vector3(-.09,1.25,0))
 	_key(rail,rail.bogie_box,"travel-","TO TABLE",Vector3(-.09,1.05,0))
 	_key(rail,rail.bogie_box,"next_leg","NEXT LEG",Vector3(-.09,.8,0))

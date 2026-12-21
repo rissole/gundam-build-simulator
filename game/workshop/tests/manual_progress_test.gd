@@ -74,7 +74,7 @@ func run() -> void:
 			var origin: Array=registry[procedure.id].first
 			expect(procedure.repeat==(step.owner!=origin[0] or step.page!=origin[1]),str(step.title)+" repeats only after its registered first use")
 			if procedure.repeat:expect(procedure.label.begins_with("Procedure: p.") and not procedure.step.is_empty(),str(step.title)+" links to its first-use page")
-	expect(registered.size()==6 and registry.size()==6,"all six authored leg and gantry procedures resolve")
+	expect(registered.size()==4 and registry.size()==4,"all four authored leg and gantry procedures resolve")
 	# Fixture metadata only: no crane page or control changes are imported.
 	var first_row: Dictionary=progress._order[0]
 	var repeat_row: Dictionary=progress._order[1]

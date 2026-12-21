@@ -8,11 +8,11 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 [archive](history/playtest-checklist-archive-20261218.md).
 
 - [Look-demo models: hip frame and right side — 2026-12-22](#look-demo-models-hip-frame-and-right-side--2026-12-22): 7 open
-- [Leg rig made playable, pass 1 — 2026-12-22](#leg-rig-made-playable-pass-1--2026-12-22): 6 open
-- [Hip armour on the PV-01 layout — 2026-12-22](#hip-armour-on-the-pv-01-layout--2026-12-22): 8 open
+- [Leg rig made playable, pass 1 — 2026-12-22](#leg-rig-made-playable-pass-1--2026-12-22): 4 open
+- [Hip armour on the PV-01 layout — 2026-12-22](#hip-armour-on-the-pv-01-layout--2026-12-22): 7 open
 - [Look-demo models in the game — 2026-12-21](#look-demo-models-in-the-game--2026-12-21): 6 open
-- [Gantry hip grip — 2026-12-21](#gantry-hip-grip--2026-12-21): 9 open
-- [Leg holder Revision 3.3, right-foot lifting pallet — 2026-12-21](#leg-holder-revision-33-right-foot-lifting-pallet--2026-12-21): 7 open
+- [Gantry hip grip — 2026-12-21](#gantry-hip-grip--2026-12-21): 10 open
+- [Leg holder Revision 3.3, right-foot lifting pallet — 2026-12-21](#leg-holder-revision-33-right-foot-lifting-pallet--2026-12-21): 6 open
 - [Leg holder Revision 3.1, leg side — 2026-12-21](#leg-holder-revision-31-leg-side--2026-12-21): 17 open (Revision 3.2 included)
 - [Frame-up hip build, rig side — 2026-12-20](#frame-up-hip-build-rig-side--2026-12-20): 12 open
 - [Detailed models in the build — 2026-12-20](#detailed-models-in-the-build--2026-12-20): 3 open
@@ -153,8 +153,8 @@ the misleading refusals listed below were reworded.
 
 - [ ] Foot clamp and hip clamp as E taps: does one tap per stroke read, and do the prompt verbs (Push in, Pull back, Open; Close, Open) say what will happen?
 - [ ] Table lever and walkway levers: hold E on the knob and look along the gate. Is that discoverable from the prompt "Hold E Use"? The walkway lever is easiest from the deck behind it.
-- [ ] The LEG CLAMPS switch is hidden behind the strongback-side walkway stair when seen from its face; it is reachable from the foot end (about 1.2 m toward the portal) or from beside it. Acceptable, or move it?
-- [ ] New and changed strings, awaiting approval (old → new):
+- [ ] The LEG CLAMPS switch is hidden behind the strongback-side walkway stair when seen from its face; it is reachable from the foot end (about 1.2 m toward the portal) or from beside it. The user (2026-12-22): keep it where it is and judge it in playtest. Is it easy enough to find and reach in play?
+- [x] New and changed strings (old → new): plain names, refusals and the manual page approved by the user 2026-12-22, as written:
   - Prompts: "Tailstock: in/away/open" (Hold E) → "Foot clamp" with E "Push in" / "Pull back" / "Open"; "Headstock: grip/park" → "Hip clamp" with E "Close" / "Open"; "Gallery lever" → "Walkway lever".
   - Manual objectives: "Tailstock: push it in" → "Foot clamp: push it in"; "Tailstock: pull it away" → "Foot clamp: pull it back"; "Tailstock: pull it open" → "Foot clamp: open it"; "Headstock: pull it back" → "Hip clamp: open it"; "Headstock: push it onto the ball" → "Hip clamp: close it" (no page uses it yet); "Gallery lever: set it to …" → "Walkway lever: set it to …".
   - Manual pages (both legs): title "Hand the foot to the tailstock" → "Clamp the foot"; goal "Push the tailstock in, then withdraw the foot rig and send it home." → "Push the foot clamp in, then withdraw the foot rig and send it home."; "Structural leg ready" body "To park, pull the tailstock away … For rear work: headstock on, RELEASE the clamps, …" → "To park, pull back the foot clamp … For rear work: close the hip clamp, RELEASE the leg clamps, …".
@@ -162,10 +162,10 @@ the misleading refusals listed below were reworded.
   - Existing strings in new places: "Finish the leg first." on the foot clamp and the table lever mid-build; "Fit the upper-leg beam first." on the hip clamp of an empty hand; "HIGH only with the leg rolled to 180 and raised." and "Drive the bogie back onto the table first." now toast when a walkway lever is released at a refused notch.
   - Review fixes (2026-12-22): the two-clamp refusals name only the clamp still in the wrong state — "Close the hip clamp first.", "Push the foot clamp in first.", "Open the hip clamp first.", "Pull back the foot clamp first." (the combined strings above show only when both are wrong); new "Return the leg to the build station first." on the foot clamp with a carried leg away from the station; foot rig Back at the clamp page (foot clamp in, later parts on) says "Press Next first." instead of "Remove the leg's later parts first.".
   - Code-only (no tap reaches them): "The foot clamp is already in.", "The foot clamp is not in.", "The hip clamp is already closed.", "The hip clamp is open.".
-- [ ] Approved strings left unchanged; proposals for your answer (they come from the leg rig v2 you accepted on 2026-10-28, and the BOGIE sign from the 2026-12-18 text cuts):
-  - "BOGIE" sign, "Bogie: travel to the bay/table", "Bogie box", "Drive the bogie back onto the table first.", "Drive the bogie to the bay stop first." → proposal "LEG CART", "Leg cart: to the bay/table", "Leg cart box", "Drive the leg cart back onto the table first.", "Drive the leg cart to the bay first.".
-  - "Transfer table lever" (prompt and manual) → proposal "Table lever" (the manual body already says "table lever").
-  - "TURNOVER" sign, "Turnover: raise/lower/roll to 180/roll to 0", "Turnover box" (and the newer "Lower the turnover first.", "Turn over a leg only.") → proposal: keep; "turnover" is plain English.
+- [x] Names approved before (leg rig v2, accepted 2026-10-28, and the BOGIE sign from the 2026-12-18 text cuts): the renames were approved by the user 2026-12-22 and are in the game:
+  - "BOGIE" sign → "LEG CART"; "Bogie: travel to the bay/table" → "Leg cart: to the bay/table"; "Bogie box" → "Leg cart box"; "Drive the bogie back onto the table first." → "Drive the leg cart back onto the table first."; "Drive the bogie to the bay stop first." → "Drive the leg cart to the bay first.".
+  - "Transfer table lever" (prompt and manual) → "Table lever" (the manual body already said "table lever").
+  - "TURNOVER" sign, "Turnover: raise/lower/roll to 180/roll to 0", "Turnover box" (and the newer "Lower the turnover first.", "Turn over a leg only.") stay exactly as they are.
   - Kept as they are: LEG CLAMPS, NEXT LEG, TO BAY, TO TABLE, RAISE, LOWER, RISE, ROLL 180/0, "Leg clamps: grab/release".
 - [ ] Step-cut candidates for pass 2 (not done):
   - Foot rig Next and Back move one stop per tap: the dock is 3 Next taps, every return home 3 Back taps, T06 4 Next taps. Let one tap run to the end (STOP still halts it).
@@ -199,7 +199,7 @@ not seen rendering. Supersedes the "6 mapped PV-01 parts" item below.
 - [ ] The front guards appearing on the hip after the right leg docks, without a crane step, is acceptable until the `hip_guards` stage exists.
 - [ ] The socket cap on its shelf overhangs the 0.54 m shelf by about 5 mm (its model is 0.55 m at its thinnest); acceptable, or give caps a floor stand.
 - [ ] Docking with the outer plate on: the leg holder, gantry leaves and hip grip don't foul PV-510 (its collision is a 0.10 m outer skin).
-- [ ] New strings, awaiting approval: part names "Rear side skirt, left/right" (PV-521-L/R) and "Outer plate, left/right" (PV-510-L/R); page titles "Left/Right rear side skirt" and "Left/Right outer plate"; goals "Lift the side skirt over the rear cylinder and fasten its captive screws." and "Hang the outer plate on its hinge."
+- [x] New strings, approved by the user 2026-12-22: part names "Rear side skirt, left/right" (PV-521-L/R) and "Outer plate, left/right" (PV-510-L/R); page titles "Left/Right rear side skirt" and "Left/Right outer plate"; goals "Lift the side skirt over the rear cylinder and fasten its captive screws." and "Hang the outer plate on its hinge."
 - [ ] Old saves are discarded by this change (the pelvis gained 20 slots); start from a stage.
 
 ## Look-demo models in the game — 2026-12-21
@@ -262,13 +262,14 @@ named in [workshop state](workshop-state.md). Not played; coarse boxes; nothing 
 looked at rendered.
 
 - [ ] Delivery: the hip rides in high over the gantry, then held C lowers it 1.30 m onto the noses (it was 0.2 m). Does the longer final descent feel right?
-- [ ] Hooks from the rear leaves: stand on the closed 8.4 m rear leaf under each arm and close its two hooks with the handles. Can you reach and aim at both handles and tell fore from aft? Review (2026-12-21) confirmed the hooks themselves are **not visible** from a 1.63 m eye there: the levers, bearing head and arm hide all eight hook targets. Options: a push-rod along the arm that visibly drives the hook; a lamp per hook at its lever; or accept the lever swing as the feedback.
+- [ ] Hooks from the rear leaves: stand on the closed 8.4 m rear leaf under each arm and close its two hooks with the handles. Can you reach and aim at both handles and tell the front hook from the back one? Review (2026-12-21) confirmed the hooks themselves are **not visible** from a 1.63 m eye there: the levers, bearing head and arm hide all eight hook targets. Options: a push-rod along the arm that visibly drives the hook; a lamp per hook at its lever; or accept the lever swing as the feedback.
 - [ ] The handle levers swing outboard as their hooks open, as feedback at the control. Readable?
 - [ ] Hook stroke: pin out, lift, swing, pin in, about 1.4 s. Too fast or too slow?
-- [ ] Hook order (added after review): open, a fore hook lies over its aft hook, so on each side the aft hook works only behind its closed fore hook, and the fore hook opens only once its aft hook is open (close fore → aft, open aft → fore). One hook moves at a time; a stopped one is resumed at its own handle first. The manual cues the fore hooks, then each aft hook once its fore hook is home. Does the order read from the hooks, or does it feel arbitrary?
+- [ ] Hook order (added after review): open, a front hook lies over its back hook, so on each side the back hook works only behind its closed front hook, and the front hook opens only once its back hook is open (close front → back, open back → front). One hook moves at a time; a stopped one is resumed at its own handle first. The manual cues the front hooks, then each back hook once its front hook is home. Does the order read from the hooks, or does it feel arbitrary?
 - [ ] The captive pins now drop 0.05 into keepers: a lug on each post under the closed hook and a block behind the post for the open hook (coarse boxes). Do they read as what holds the hook?
 - [ ] Horn ends in the rear corner windows (approved look): in the coarse blockout PV-100 is plain boxes in the default part material. Do they read as part of the hip, not the gantry?
-- [ ] Wording (with the user for approval): controls say "Gantry: Close hold-down hook" / "Open hold-down hook" and the manual "Close the hold-down hooks" (were "jaw"/"jaws"; the refusals changed the same way). New handle refusals: "Close the fore hook first.", "Open the aft hook first.", "Resume the stopped hook at its handle." (now also when another hook is pressed). Reworded: "Seat the hip on the gantry first." (was "Seat the hip bridge on the gantry bearings first.") and "Only the hip seats on these gantry bearings." (was "These gantry bearings receive the hip bridge."). Approve or reword.
+- [x] Wording, approved by the user 2026-12-22 with one change: front/back, never fore/aft. Controls say "Gantry: Close hold-down hook" / "Open hold-down hook" and the manual "Close the hold-down hooks" (were "jaw"/"jaws"; the refusals changed the same way). New handle refusals: "Close the front hook first." (proposed as "Close the fore hook first."), "Open the back hook first." (proposed as "Open the aft hook first."), "Resume the stopped hook at its handle." (now also when another hook is pressed). Reworded: "Seat the hip on the gantry first." (was "Seat the hip bridge on the gantry bearings first.") and "Only the hip seats on these gantry bearings." (was "These gantry bearings receive the hip bridge."). The hooks' internal ids keep fore/aft (`gantry_jaw_l_fore` …, `author_workshop_blockout.py` `GRIP`); no prompt, sign or manual text shows them (obstruction messages drop node names).
+- [ ] Proposal, front/back rule (not on the 2026-12-22 sheet; possibly approved text, so unchanged): other player text still says fore/aft. Core guide refusals (`core_guide.gd`): "Use Back at the core guide, or finish and stow the aft connector.", "Keep the aft connector on until the bolts and interlock are in.", "Refit the aft magnetic connector before changing core retention.", "Keep the aft magnetic connector attached through rear connection.", "Keep the aft magnetic connector attached during guided movement."; their pairs say "forward connector" ("Keep the forward connector on until the guides capture the core.", "Extend the forward connector at the captured stop first.", "Return to the captured-guide stop before refitting the forward magnetic connector."). The core trip's connector names "forward magnetic connector" / "aft magnetic connector" (`author_workshop_blockout.py` `endpoint_labels`) show on the connector prompt ("Detach … · E") and in "Detach and stow the aft magnetic connector"; `service_crane.gd` `_point_label` falls back to "aft"/"forward". Two save checks also say "aft" ("Core needs aft crane support …", "Deep core insertion requires the folded aft rig."), but those only reach the log when a save is discarded. Proposal: "aft" → "back" and "forward" → "front" throughout ("back connector", "front magnetic connector"). Approve or keep?
 - [ ] A hook stopped by something in its path offers Resume at its handle and finishes once it is clear.
 
 Deviations from the design, for decision:
@@ -277,7 +278,7 @@ Deviations from the design, for decision:
 - **Pins have no control or save field of their own.** One handle is one stroke (design), so a hook's stroke value (0 closed → 1 open) holds pin, lift and swing. Saves keep their shape; nothing is added to the leg holder's `SAVE_SHAPE` bump.
 - **The crane ignores the grip on the hip trip.** The service crane leaves receiver hardware out of its own sweeps (`service_crane.gd`, receiver exclusion), so the noses, heads, posts and hooks never stop the carried hip; only `equipment_clearance_test` samples the authored route. The pelvis landing capture (radius 0.65 around seat + 1.30 m, ±0.85 m) reaches down to seat + 0.45 m, below the post tops (seat + 0.85 m), so a capture glide begun low could pass the hip into the posts unchecked. Decide whether the crane should sweep the grip members or the capture should stay above the post tops.
 - **No 11.2 m fingers or 14.0 m level in game** (the gantry has decks at 8.4 and 20.6 m), so the design's re-plan check against them doesn't apply. The 11.9 m carry is swept by the crane and sampled every 10 % in `equipment_clearance_test`.
-- Open, the aft hook's boss reaches |X| 2.12, 0.02 past the 2.10 contact-zone rule; the captive pins rise to Z 10.10 mid-stroke (10.05 at rest).
+- Open, the back hook's boss reaches |X| 2.12, 0.02 past the 2.10 contact-zone rule; the captive pins rise to Z 10.10 mid-stroke (10.05 at rest).
 - The handle levers swing outboard rather than rearward, so they never move toward the hip (a rotated lever also measured under 0.5 m from the hip in the box-inflation test).
 - As before, the crane's own sweep ignores the gantry hardware on the hip trip; the clearance test covers the grip against the hip's coarse envelope.
 
@@ -298,10 +299,11 @@ crane and the derived table; `leg_rig_controls_test`, `manual_completion_test`;
 `equipment_clearance_test` measures both trips with the pallets), and the
 `stage_sequence_test` diagnostic. Not played; nothing was looked at rendered.
 
-- [ ] "Empty pallet" page (right leg, first in its construction chapter, before "Deliver the foot"): call the hook, take the empty pallet off the foot rig by its lift lugs, land it on the rest beside the right-foot store, release. The ride's landing ghost is the pallet on the rest. Page title and goal ("Crane the empty pallet from the foot rig to its rest in the Foot Bay.") are new manual text awaiting approval.
+- [ ] "Empty pallet" page (right leg, first in its construction chapter, before "Deliver the foot"): call the hook, take the empty pallet off the foot rig by its lift lugs, land it on the rest beside the right-foot store, release. The ride's landing ghost is the pallet on the rest.
+- [x] Page title "Empty pallet" and its goal "Crane the empty pallet from the foot rig to its rest in the Foot Bay.", approved by the user 2026-12-22.
 - [ ] The right foot on pallet #2: does the spreader read as lifting the pallet (legs outside the foot) and not the foot? The right foot's landing ghost shows the foot only, not its pallet.
 - [ ] Pallet stand and rest carry no signs (text rule). Can you tell the rest is where the empty pallet goes? The crane console names it with the store's place, "Right foot rig".
-- [ ] New refusal text awaiting approval: "Stow the empty pallet first." (the right foot's trip while pallet #1 is on the foot rig), "Detach the crane first." (SOLE UP/DOWN with the hook on the pallet), "The pallet stays on the tailstock." (foot rig Next once pallet #2 is on the fork), "The pallet rest is occupied.".
+- [x] New refusal text, approved by the user 2026-12-22: "Stow the empty pallet first." (the right foot's trip while pallet #1 is on the foot rig), "Detach the crane first." (SOLE UP/DOWN with the hook on the pallet), "The pallet stays on the foot clamp." (foot rig Next once pallet #2 is on the fork; listed here first as "…on the tailstock."), "The pallet rest is occupied.".
 - [ ] Ride lamps for the rest stand 1.2 m out from the pallet's centre line beside its pads: visible from the platform?
 - [ ] The empty pallet's console route follows the right foot's corridor reversed, then crosses 2.6 m over the store at 5 m. Riders fly free; is the pallet's swing over the stored foot acceptable?
 - [ ] The back bolts are not animated: the pallet simply leaves the foot rig when the hook takes it, and pallet #2 is bolted the moment the foot lands. Enough?
@@ -342,13 +344,13 @@ items. Not played; nothing was looked at rendered.
 - [ ] The turnover cycle for rear work, written only on the "Structural leg ready" page: headstock on, RELEASE (struts fold along the beam), RAISE, ROLL 180, galleries HIGH; then back down and GRAB. Is it discoverable enough without its own pages?
 - [ ] Galleries: one lever on each deck (STOW, LOW, HIGH). HIGH is only allowed rolled to 180 and raised. Reach from LOW and HIGH decks to the outer plates.
 - [ ] A roll or fold now waits while you stand on a gallery in its path ("Step out of the travel area.") and resumes when you step away. Is the pause obvious from where you stand?
-- [ ] New refusal on the strongback-side gallery lever with the bogie off the table: "Drive the bogie back onto the table first." (an existing string).
+- [ ] New refusal on the strongback-side gallery lever with the bogie off the table: "Drive the bogie back onto the table first." (an existing string; "Drive the leg cart back onto the table first." since 2026-12-22).
 - [ ] Gallery towers telescope with the deck (top 1.7 at LOW, 3.4 at HIGH) so the crane hook can board beside the left gallery.
 - [ ] Seat the leg: headstock park, tailstock AWAY, lever to the hip notch, stow that side's gallery, TO BAY, open the lower gantry, hold RISE on the tower box (tilt, then lift), close.
 - [ ] Tower boxes: RISE/LOWER on each tower's face toward the table. The other lane's tower refuses with "Use the left tower."
 - [ ] Release the leg rig (left) is now two pages (review: the ten-objective page alternated machines four times): "Release the leg rig" (RELEASE, LOWER on the tower, TO TABLE, lever to build, NEXT LEG, GRAB; the right leg's page stops at the lever) and "Recover the sole pallet" (tailstock IN, foot rig Next until it bolts on, tailstock OPEN, foot rig Back home). The note "The right foot rides this pallet." is gone. Does the order read, and does NEXT LEG before the recovery feel natural?
 - [ ] The empty holder always moves released (struts folded). GRAB at the station deploys the next hand.
-- [ ] Bogie box: a slim post at the table's hip-end corner (lane + 2.82); BOGIE title kept, three stacked keys.
+- [ ] Bogie box: a slim post at the table's hip-end corner (lane + 2.82); BOGIE title kept, three stacked keys (titled LEG CART since 2026-12-22).
 - [ ] Ghosts: the tailstock's left arm slide, the headstock cup, a gallery deck and (new) the empty holder's strongback beam for LOWER, TO TABLE and the lever show their targets; the foot rig's support shows its T05 and T06 targets.
 - [ ] Walk from the foot rig to the portal and the kit table (moved 1.70 m south): is the foot area still one readable place with the leg rig?
 - [ ] Frame rate while rolling the leg on the heads (each roll tick sweeps the bare leg against the parked holder and galleries).
@@ -722,7 +724,7 @@ Check in play:
 - [ ] The arms: is the upend over the cassette readable from the platform?
 - [ ] The core: does holding C to drive it in feel like "driving it in with the crane"?
 - [ ] Fixed 2026-12-20 (hip before or after the first leg): the hip and the first leg's trips go in whichever order can go; every later trip keeps its turn. A fresh start (waist pins out) now hangs the foot's rig and platform at park, swapping to the hip's once the pins are in: is that first impression fine? The leg rig's HIP GANTRY SECURED lamp stays off until the hip is seated and secured on the gantry, not on the heavy module rig. Starting a chest trip, and fitting chest inserts, waits for both legs secured at the hip ("Secure both legs at the hip first."). The in-game manual still lists the hip delivery first. Play-check both orders.
-- [ ] Text left from the console flow (found 2026-12-22, kept unchanged by the content regeneration): the "Attach the backpack struts" note "Leave the crane lowered here; it closes the backpack later.", and the repeat-procedure links "Open the upper gantry and raise the released crane" and "Close the lower gantry, open the upper gantry and raise the released crane", whose crane steps the ride removed. Cut or reword them? They may be approved text, so this needs a yes.
+- [x] Text left from the console flow (found 2026-12-22): cut by the user 2026-12-22. The "Attach the backpack struts" note "Leave the crane lowered here; it closes the backpack later." is gone. The repeat-procedure links "Open the upper gantry and raise the released crane" and "Close the lower gantry, open the upper gantry and raise the released crane" are gone with their procedures (`upper_return`, `arm_return`): the ridden release had already removed every crane and upper gantry step from those pages. On the eight later upper-return pages the link only opened the first page, with nothing hidden; on "Right shoulder: connect services" it hid just "Lower gantry: Close", which that page now shows itself, like the left shoulder's.
 
 ## Crane hook ride: hip slice — 2026-12-19
 

@@ -263,7 +263,7 @@ func run() -> void:
 	# Off the table the strongback-side leaf stays stowed (its cuts line up
 	# with the struts only at home), and the struts stay obstacles to it.
 	rail.travel_z=spec.home_z+1.0;rail._pose();await physics_frame
-	expect(rail.throw_gallery("gallery_l",1).contains("Drive the bogie back onto the table"),"the strongback-side gallery stays stowed with the bogie off the table")
+	expect(rail.throw_gallery("gallery_l",1).contains("Drive the leg cart back onto the table"),"the strongback-side gallery stays stowed with the bogie off the table")
 	var mid: Dictionary=rail._state();var deployed: Dictionary=mid.duplicate();deployed.gallery_l=1.0
 	expect(not rail.motion_error(mid,deployed).is_empty(),"a leaf deploying into the strongback's struts is obstructed")
 	rail.travel_z=spec.home_z;rail._pose();await physics_frame

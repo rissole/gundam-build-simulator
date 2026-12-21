@@ -29,7 +29,7 @@ def insert(page, index, objective):
 
 
 def bind_fronts(recipes, chapters):
-    groups = {key: [] for key in ("upper_delivery", "upper_return", "arm_delivery", "arm_return")}
+    groups = {key: [] for key in ("upper_delivery", "arm_delivery")}
     task = ""
     for chapter in chapters:
         for owner, index, *_ in chapter.get("steps", []):
@@ -76,13 +76,14 @@ def bind_fronts(recipes, chapters):
                 # differ from an ordinary delivery/release.
                 if delivery and not ret and task != "core":
                     groups["arm_delivery" if task in ARM_TASKS else "upper_delivery"].append([owner, index])
-                if ret and not delivery and task != "backpack":
-                    groups["arm_return" if task in ARM_TASKS else "upper_return"].append([owner, index])
+                # Return pages get no procedure link: the ridden release
+                # (author_crane_ride) drops their crane raise and upper
+                # gantry reopen, leaving nothing to repeat but an arm's
+                # lower gantry Close, which each shoulder page shows itself
+                # (the user cut the return link titles, 2026-12-22).
     titles = {
         "upper_delivery": "Crane a load through the upper gantry",
-        "upper_return": "Open the upper gantry and raise the released crane",
         "arm_delivery": "Open both gantries and crane the arm to its shoulder",
-        "arm_return": "Close the lower gantry, open the upper gantry and raise the released crane",
     }
     return {key: dict(title=titles[key], machines=["service_crane", "workshop_access"], pages=pages)
             for key, pages in groups.items()}
