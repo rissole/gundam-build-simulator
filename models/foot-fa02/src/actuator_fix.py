@@ -331,10 +331,10 @@ def remap(me, swap):
     idx = [keep.index(t) for t in target]
     mi = [0] * len(me.polygons)
     me.polygons.foreach_get('material_index', mi)
-    me.polygons.foreach_set('material_index', [idx[i] for i in mi])
-    me.materials.clear()
+    me.materials.clear()  # Blender 5 resets face material indices here, so set them after
     for n in keep:
         me.materials.append(D.materials[n])
+    me.polygons.foreach_set('material_index', [idx[i] for i in mi])
 
 
 seen = set()

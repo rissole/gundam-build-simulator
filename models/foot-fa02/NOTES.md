@@ -96,11 +96,19 @@ Review pending. The brief left the 06a review changes blank. Section fill masks 
 
 | Cable | Flexible length / stock (mm) | Min R (mm) | Free across joints (mm) |
 |---|---:|---:|---:|
-| Pitch | 1088.8 / 1800 | 107 | 377.5 |
-| Roll | 1700.6 / 2200 | 109 | 842.5 |
+| Pitch | 1439.6 / 1800 (07c fix) | 100 | 739 |
+| Roll | 2121.5 / 2200 (07c fix) | 100 | 646 |
 | Main | 1598.1 / 2200 | 108 | 323.2, 406.7 |
 | Forefoot | 763.1 / 900 | 105 | Fixed end |
 
 Harness PASS, 0 jaw/bare-top intrusions, under-plate max Z629.28. Pinch PASS at −10° / +10° with flex interpolated between ring and adapter clips, minimum jacket gaps 46.57 / 45.20 mm. Bench PASS 24 closed and 24 paths. Installed static PASS 28 seated, 0 interference, shell gaps 43.65 wiring / 45.04 box. Independent installed pulls FAIL 0/24 clear with armour and hardware retained. Released box as a unit PASS 1200 mm lift off bare rails. 06b actuator fit PASS 51 seated, 0 interference. Five views in output/frame/round-3.
 
-Open for coordinator — socket mating faces from 06b are pitch (−446, 671.8, 613.4), roll (426.5, −450, 1083.1), forefoot (63.5, 1025.2, 539.3) mm. LG-01 pitch proxy overlaps 2 mm. Current actuators.blend pitch face moved to (−446, 708.1, 658.7), above the Z640 limit. Resolve before integrating. Shin plug parks at (255, 103, 1410) pending 08a. Review clip motion on ring/adapter before animation, both retain the specified rear group.
+Open for coordinator — socket mating faces from 06b are pitch (−446, 671.8, 613.4), roll (426.5, −450, 1083.1), forefoot (63.5, 1025.2, 539.3) mm. LG-01 pitch proxy overlaps 2 mm. Pitch face, ring-rear clip and shin plug park: see 07c fix. Review clip motion on ring/adapter before animation, both retain the specified rear group.
+
+## 07c fix (Opus, 2026-12-22)
+
+- `src/pitch_plug_fix.py` on actuators.blend, then `src/wiring_fix.py` on the 07c foot scene (both refuse a fixed scene); `src/wiring_check.py` sweeps, shin gap and service pull; `src/wiring_fix_views.py` views. FA-530, FA-528__001 (+ screw) and their barrel lands clocked −25°: face (−454.8, 682.6, 628.2), axis (.906, −.271, −.324) in FA-530__001 extras; sensor-2 lead twists to the tray over Z216–300. It also restores face materials on 15 actuator meshes (FA-510/518/526/528/530) that the fix pass's remap left all on slot 0 (Blender 5 resets indices when slots are cleared; remap fixed in both scripts).
+- FA-606-A ends in a right-angle plug; its flex loop is an R110 U under the outrigger beam at Y672 (the plug faces the beam, so a run over it would move 26 mm in a 97 mm gap). FA-607__006 on a bonded shoe on the ring rear (190, −360, 1020); FA-607__005 moved to the rear-tie seat (front-tie seat filled) where the J loop starts. Shin plug parks along +Y at (343, 15…103, 1410).
+- part_id FA-605-L, FA-606-A/B/C. H-12040 K.Steel; K.Bronze → K.Steel and K.Ochre → K.Grey on box, board, sockets and plugs; one K.Red band (main input plug at the box). Sparse wear on box, lid and clips (mean edge R .74/.82/.89 → .24/.34/.35), and again on frame parts (07c's finish() had reset it).
+- Check PASS: pitch ±20° plate 28.0, frame 37.0, own parts 17.0, FA-530 to plate 23.5; roll ±20° × ±10° cradle 41.8, ring 37.0, roll actuator 50.0, plate 78.7; shin plug 43.1 off LG-100; service pull (armour off, reverse build order) 32/32 and box unit clear, replacing the independent installed pulls. Fit: bench 24/24, installed 28 seated / 0 (shells 41.6 / 45.0), harnesses 52 / 0, pitch actuator 91/91 paths.
+- Export PASS: frame 181 / 200,274 tris, actuators 273 / 293,946. Logs in `work/foot-07c-fix/`.
