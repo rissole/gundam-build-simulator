@@ -125,3 +125,87 @@ Renders (this folder):
 - Close-ups: `c_window*`, `c_hatch_*`, `c_rail`, `c_bridge`, `c_nozzles_low`, `c_top_*`, `c_shroud_top`, `c_side_rear_edge`, `c_slot_graze`, `c_ankle_*`, `c_floor_up_full`.
 - See-through: `h_*` (`_a` as-is, `_b` cradle hidden, `_c` stand-ins hidden; `_holes.jpg` marks enclosed background in green), `m_holes*.jpg`.
 - Colour-ID renders: `tools/cs_*.png`.
+
+---
+
+# Re-review (r2): calf round 3 (Astra 05Lb, d4e7565) and thigh round 13 (8bd457e)
+
+Same reviewer and same rules: I didn't open NOTES, src, work, briefs or logs.
+
+**Method**
+- I rendered a copy of `models/leg-3d02/leg-3d02.blend` at HEAD headless, with square pixels and the same lights and scripts as r1.
+- Renders are in `/private/tmp/claude-501/s/291210374913/scratchpad/reviews/calf-r2/`.
+- The calf GLB (165,890 triangles, Y −1.403…+0.620) and the thigh GLB (130,792 triangles, 99 meshes) match the blend.
+
+## Calf (round 3)
+
+**Measured**
+- **LG-420:** its rear face now sits at Y −1.253. The bells (context, tips at Y −1.631) project about 0.38 m out of one tall gunmetal recess with a chamfered ivory lip.
+- **LG-430:** Y −1.245…−1.170, inside the recess, centred between the bells at Z 3.26–3.50. All armour is inside Y −1.403, well clear of Y −1.75.
+- **Front-top chamfer:** the front recedes from Y 0.60 at Z 4.2 to 0.23 at Z 4.59.
+- **Lowest band:** unchanged and inside the ankle-guard table.
+- **Pad window:** unchanged aperture (Y ±0.16, Z 2.66–2.94). It is now framed in gunmetal, and the ochre no longer enters it.
+- **Visible colour share:** ochre **10.5%** overall (8.3–13.5% per view; the back view alone is 13.5%). Gunmetal (frame plus gap) is 12.3%, up from about 10%. The stand-in bronze adds 11–17% in rear views.
+- **See-through:** no background shows through the calf armour in the closed state. As before, the bell annulus shows the open top only with the knee and thigh removed.
+
+**Side silhouette, now 4.** The bounding-box fit on the sheet and the turnaround (`m_fit_side.jpg`, calf plus bells) shows the two-bell rear profile with the notch between, the front-top chamfer and the lower chamfers. The remaining difference is the stand-in bell shape: a flared trumpet where the references draw a cylindrical barrel. That is LG-450, not the armour.
+
+| | Silhouette | Part breakup | Colour | Detail density | Engineering | Whole-leg read | Game asset |
+|---|---|---|---|---|---|---|---|
+| r1 | 3 | 4 | 3 | 4 | 4 | 3 | 3 (note) |
+| **r2** | **4** | 4 | **4** | 4 | 4 | **4** | 3 (note only) |
+
+- **Silhouette, 4.** The side miss is fixed. Front and back are unchanged and still match.
+- **Part breakup, 4.**
+  - The bay is now a framed recess, and the bridge reads as an armoured bridge inside it (`m_rear.jpg`).
+  - The top-rear shell edges now read as the chamfered tops of the shells.
+- **Colour, 4.**
+  - The rails stay ochre. The bands are now edge strips on the shell edges and the lower chamfer, with no "C" notches or knock-outs. The window is gunmetal. The dark bay matches both references.
+  - Polish only: a lone ochre rectangle on each lower side shell sits mid-face rather than on an edge. It stands in for the sheet's small seam tab.
+- **Detail, 4.** As in r1, plus the recess lip, the caution bars and the bell clamps.
+- **Engineering, 4.**
+  - Hatches, pins, rails and bolting are unchanged. The pad window is per Q6.
+  - Note: the bridge centre is now Z 3.379, which is correct between the bells. `shin-and-calf.md` still says Z 3.305 from the LG-01 model, so the spec should follow.
+- **Whole-leg read, 4.**
+  - From the floor and the gantry the calf now reads as the thruster calf of the turnaround (`m_floor.jpg`, `m_leg_ortho.jpg`).
+  - The front-top chamfer eases the knee transition.
+  - Its ochre is now close to the thigh's in strength.
+- **Game asset, 3 (note only, not blocking).** 165,890 triangles. Clean geometry: closed, manifold, flat-shaded.
+
+**Calf verdict: accept for the look demo.**
+
+## Thigh (round 13): hip-cylinder reliefs
+
+See `m_relief.jpg`, `m_relief2.jpg`, `m_zoom.jpg`, `m_thigh_top*.jpg` and `m_thigh_ortho.jpg`.
+
+1. **Inner-rear (LG-225 / LG-215): reads as designed.**
+   - The diagonal slit is gone. The relief is a planar chamfer facet with a constant return and a small raised wing at the corner, the same language as the outer-front relief.
+   - The brim is gone: the rear-top profile is clean in both side views, and LG-225's rear extent is back to Y −0.987.
+   - The LG-215/225 seam measures 0.029–0.059 m between Z 6.2 and 8.4, matching LG-210/220 on the outer side to within 3 mm. Its taper is by design.
+   - Only the top 50 mm opens further (0.103 m against 0.070 m outer), at the relief. That is acceptable.
+2. **Inner-front (LG-200): reads as designed.**
+   - The V-dip facets are planar with crisp, flat-shaded creases. There is no blotching.
+   - It is a large scallop but reads as a deliberate chamfered saddle.
+   - The "empty" well beside it does have a head (S-36140__001). The well is cut along +Y through an angled facet, so from the inner-front quarter the head hides and the well reads empty (`zz_wells2.png`). That is polish.
+3. **Outer-front: unchanged, still good.**
+
+I didn't re-run the hip sweep. The commit reports 14/14 at a 21.9 mm minimum.
+
+| | Silhouette | Part breakup | Colour | Detail density | Engineering | Game asset |
+|---|---|---|---|---|---|---|
+| **Thigh r13** | 4 | **4** | 4 | 4 | **4** | 3 (note only) |
+
+**Thigh verdict: accept for the look demo.**
+
+## Whole leg
+
+**Accept for the look demo:** knee r8 (accepted), thigh r13 and calf round 3 together.
+
+The open item is the triangle pass. The armour totals about 385k: thigh 130,792, knee 88,708, calf 165,890.
+
+## Remaining fix lines (none blocking)
+
+1. Triangle pass: limited-dissolve coplanar skin and keep cuts local to each insert. Targets: thigh about 60–70k, calf about 80–90k. Refresh `triangles.csv`.
+2. `shin-and-calf.md`: record the bridge at Z 3.379, between the bells, and the shroud rear face at Y −1.253 with about 0.38 m of bell exposed.
+3. Calf polish: move the lone ochre rectangle on each lower side shell onto the panel seam as a small tab, or drop it. Keep 7–12%.
+4. Thigh polish: re-cut the well beside the LG-200 inner-front relief normal to its facet, or tilt its bolt to match, so the head shows from the inner-front quarter.

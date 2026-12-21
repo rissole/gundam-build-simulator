@@ -28,7 +28,7 @@ foot interface remain. The older sections are retained pending coordinated revis
   including mouths, is 2.231085; the rear limit remains Y−1.640.
 - Upper cradle crown ends at Z4.500. The front armor saddle is Z4.360 at
   X±0.280, with Z4.600 shoulders. Two separate 920 mm shroud apertures retain
-  a 900 × 220 mm bridge at Z3.305.
+  a 900 × 220 mm bridge at Z3.305 (look demo as modelled 2026-12-21: bridge centre Z3.379 inside a framed gunmetal rear recess; shroud rear face at Y−1.253, about 0.38 m of each bell showing in side view).
 - Shin flange is 0.540 × 0.440 × 0.030 at Z1.380…1.410, with foot-owned
   M36 bolts at X±0.200/Y±0.150. The beam stays 0.300 × 0.200 through Z2.100,
   then expands to 0.640 × 0.620 by Z2.420. Exposed support faces are
