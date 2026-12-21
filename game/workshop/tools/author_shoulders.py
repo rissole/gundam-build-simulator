@@ -172,7 +172,7 @@ def extend(trial, chest, arms, kinds, diagram):
             chest["manual"].append(dict(title="Bring the right arm onto the arm rig", goal="Crane the right arm onto the arm rig.",
                 slots=[], objectives=crane_to("right_arm_store")+park(), view="components"))
         chest["manual"] += [page("deliver the retained arm","Crane the arm from its rig and seat its shoulder ball.",[uid],
-                crane_to(uid, uid), dict(at=2, text="Keep all four connectors attached until the arm's services are connected.")),
+                crane_to(uid, uid)),
             page("retain the ball","Clamp both ring halves around the shoulder ball.",retention,
                 [dict(op="fit", slots=list(rings)), dict(op="fit", slots=list(retention[len(rings):]))],
                 dict(at=0, text="Work from a workshop-side rope off the left lift's ROPE ACCESS stop." if side=="left" else "The seam keys fit only one way round.")),
@@ -181,7 +181,7 @@ def extend(trial, chest, arms, kinds, diagram):
         for n,ids in enumerate(drive_pages,1):
             chest["manual"].append(page("drive "+str(n),"Fit drive "+str(n)+" between its clevis and eye, pinned at both ends.",ids,
                 [dict(op="fit", slots=[ids[0]]), dict(op="fit", slots=list(ids[1:]))]))
-        chest["manual"].append(page("connect services","Hand the arm's weight to the shoulder, plug in its services and release the crane.",[service],
+        chest["manual"].append(page("connect services","Plug in the arm's services.",[service],
             [operate(side+"_shoulder","check_brakes"), operate(side+"_shoulder","transfer_weight"), dict(op="fit", slots=[service])]+park(),
             dict(at=3, text="Leave the shoulder brace and the arm's joint restraints engaged.")))
         structure=[uid]+retention+bracing+drives

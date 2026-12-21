@@ -616,12 +616,12 @@ def robot_documents(check=False):
             dict(op="operate", machine=CRANE, command="up"),
             dict(op="operate", machine=CRANE, command="go:receiver", task=task),
             dict(op="seat", slot=task, via=dict(machine=CRANE, command="down")),
-        ], note=dict(at=2, text="Keep both connectors attached until this connection is bolted."))
+        ])
     def engage(group):
         return [dict(op="operate", machine="joint_restraints", command=f"engage:left_leg:{group}:{side}")
                 for side in ("outboard", "inboard")]
     delivery("Deliver the structural shin", "shin", "LG-100", "foot adapter")
-    page(pages, "Secure the ankle flange", "", flange_slots, ["LG-100__001", "FA-201__001"], goal="Bolt the shin flange, engage both ankle braces, then raise the crane.", objectives=[dict(op="fit", slots=list(flange_slots))] + engage("ankle") + deepcopy(RELEASE), note=dict(at=0, text="Insert the bolts from the knee side, toward the foot."))
+    page(pages, "Secure the ankle flange", "", flange_slots, ["LG-100__001", "FA-201__001"], goal="Bolt the shin flange and engage both ankle braces.", objectives=[dict(op="fit", slots=list(flange_slots))] + engage("ankle") + deepcopy(RELEASE), note=dict(at=0, text="Insert the bolts from the knee side, toward the foot."))
     # Leg S03 and foot T05 (leg holder Revision 3.1): the tailstock fork takes
     # sole pallet #1's lug pins, then the foot rig withdraws and goes home.
     page(pages, "Hand the foot to the tailstock", "", [], goal="Push the tailstock in, then withdraw the foot rig and send it home.", objectives=[
@@ -633,9 +633,9 @@ def robot_documents(check=False):
     delivery("Deliver the knee fork", "fork", "LG-110", "shin knee boss and thrust spacers")
     page(pages, "Insert the knee axle", "", ["axle"], ["LG-110__001"], goal="Slide the knee axle through the fork and bearings.", objectives=[dict(op="fit", slots=["axle"])], note=dict(at=0, text="Carry it lengthwise with both hands from the marked axle aisle."))
     assert cap_slots[0] == "cap"
-    page(pages, "Retain the knee axle", "", cap_slots, ["LG-110__001", "LG-140__001"], goal="Cap the axle, engage both knee braces, then raise the crane.", objectives=[dict(op="fit", slots=[cap_slots[0]]), dict(op="fit", slots=list(cap_slots[1:]))] + engage("knee") + deepcopy(RELEASE), note=dict(at=0, text="Work from the side opposite the axle aisle."))
+    page(pages, "Retain the knee axle", "", cap_slots, ["LG-110__001", "LG-140__001"], goal="Cap the axle and engage both knee braces.", objectives=[dict(op="fit", slots=[cap_slots[0]]), dict(op="fit", slots=list(cap_slots[1:]))] + engage("knee") + deepcopy(RELEASE), note=dict(at=0, text="Work from the side opposite the axle aisle."))
     delivery("Deliver the Upper-leg beam", "spar", "LG-120", "fork flange")
-    page(pages, "Fasten the Upper-leg beam flange", "", spar_slots[1:], ["LG-110__001", "LG-120__001"], goal="Bolt the beam flange, engage both flange braces, then raise the crane.", objectives=[dict(op="fit", slots=list(spar_slots[1:]))] + engage("beam") + deepcopy(RELEASE), note=dict(at=0, text="Bolt from the hip side with M24 × 100, not the hip's M24 × 140."))
+    page(pages, "Fasten the Upper-leg beam flange", "", spar_slots[1:], ["LG-110__001", "LG-120__001"], goal="Bolt the beam flange and engage both flange braces.", objectives=[dict(op="fit", slots=list(spar_slots[1:]))] + engage("beam") + deepcopy(RELEASE), note=dict(at=0, text="Bolt from the hip side with M24 × 100, not the hip's M24 × 140."))
     pages.append(dict(title="Structural leg ready", view="prepared", slots=[], body="To park, pull the tailstock away and push the table lever to the far left (PARK). For rear work: headstock on, RELEASE the clamps, RAISE and ROLL to 180; reverse it and GRAB."))
     pages.append(dict(title="Supported construction recovery", view="overview", slots=[], body="To remove a part, attach the crane to it before Z takes out its hardware, newest first. Unplug FA-605 before removing the shin. Detach the crane only once the part is back on its rig."))
     # Foot T06 (leg holder Revision 3.2: one pallet), after the left leg's
@@ -744,36 +744,68 @@ def robot_documents(check=False):
     arms=prepared_arms(trial,workshop_layout,chest)
     from author_cassette import extend as prepared_cassette
     cassette=prepared_cassette(trial,workshop_layout)
-    # Leg holder Revision 3.3: sole pallet #1 rides the crane to its rest.
-    from author_sole_pallets import extend as sole_pallet_content
-    sole_pallet=sole_pallet_content(trial,workshop_layout)
     from author_shoulders import extend as shoulder_connections
     shoulder_connections(trial,chest,arms,trial_parts,diagram)
     from author_pauldrons import extend as pauldrons_content
     pauldrons=pauldrons_content(trial,chest,arms,trial_parts,workshop_layout,diagram)
     from author_head import extend as head_content
     head=head_content(trial,chest,trial_parts,workshop_layout,diagram)
+    # Leg holder Revision 3.3: sole pallet #1 rides the crane to its rest.
+    from author_sole_pallets import extend as sole_pallet_content
+    sole_pallet=sole_pallet_content(trial,workshop_layout)
     from author_manual_progress import bind, bind_procedures
     chapter_document = json.loads((ASSETS / "manual-chapters.json").read_text())
     bound = {"left_leg": trial_leg, "pelvis": trial_pelvis, "chest": chest, **mirrored}
+    chapters, retired = generated_chapters(chapter_document["chapters"], bound)
     from author_gantry_manual import bind_fronts
-    gantry_procedures = bind_fronts(bound, chapter_document["chapters"])
-    bind(bound, chapter_document["chapters"])
+    gantry_procedures = bind_fronts(bound, chapters)
+    bind(bound, chapters)
+    # A page a later overlay retires is still bound on its own (its mirror is live).
+    bind(bound, [dict(steps=retired)])
     # The left leg teaches each physical control; the right leg repeats the goal
     # with a link back to that first procedure page.
     titled = lambda title: [["pelvis", i] for i, p in enumerate(trial_pelvis["manual"]) if p["title"] == title]
-    procedures = bind_procedures(bound, chapter_document["chapters"], {
+    procedures = bind_procedures(bound, chapters, {
         "leg_delivery": dict(title="Jog the leg to its hip", machines=["leg_rail", "workshop_access"], pages=titled("Seat the leg in the hip assembly")),
         "leg_return": dict(title="Release the leg rig and drive it home", machines=["leg_rail", "foot_carrier"], pages=titled("Release the leg rig")),
         **gantry_procedures,
     })
     assert chapter_document.get("procedures") == procedures, "Set manual-chapters.json procedures to " + json.dumps(procedures)
+    from author_crane_ride import ride_pages
+    ride_pages(bound)
+    # Crane trips of the foot and hip overlays (foot_cradle, hip_bearing) carry
+    # parts those overlays own; their stock positions are set there.
     for task in workshop_layout["crane"]["tasks"].values():
-        if task.get("payload")!="assembly":trial["equipment"]["parts"][task["load_uid"]]["stock_position"]=list(task["source_pose"]["position"])
+        if task.get("payload")!="assembly" and task["load_uid"] in trial["equipment"]["parts"]:
+            trial["equipment"]["parts"][task["load_uid"]]["stock_position"]=list(task["source_pose"]["position"])
     from part_numbers import apply as number_parts
     number_parts(trial_parts, trial["parts"], [trial_leg, trial_pelvis, chest, core, backpack, cassette, sole_pallet, arms, pauldrons, head, mirrored, trial])
     catalogue_images(check, {key: value for key,value in trial_parts.items() if key not in parts and "catalogue_image" not in value},trial["parts"],trial["sources"],trial["mirror_sources"])
-    return {"robot-definitions.json": dict(version=1, parts=trial_parts, assemblies={"pelvis": trial_pelvis,"chest":chest,"core":core,"backpack":backpack,"arm_cassette":cassette,"sole_pallet":sole_pallet,**arms,**pauldrons,**head,**mirrored}, assembly_patches={"left_leg": assembly_patch(leg, trial_leg)}), "robot-content.json": trial}
+    return {"robot-definitions.json": dict(version=1, parts=trial_parts, assemblies={"pelvis": trial_pelvis,"chest":chest,"core":core,"backpack":backpack,"arm_cassette":cassette,**arms,**pauldrons,**head,**mirrored,"sole_pallet":sole_pallet}, assembly_patches={"left_leg": assembly_patch(leg, trial_leg)}), "robot-content.json": trial}
+
+
+def generated_chapters(chapters, recipes):
+    """manual-chapters.json names pages as the runtime shows them. Map those
+    steps onto this chain's manuals: pages a later overlay retires by title
+    (foot-build-definitions.json `manual_removals`) shift the indices after
+    them, and pages it appends (the hip overlay's pelvis pages) are not here.
+    Returns the mapped chapters and the retired pages' steps."""
+    removals = json.loads((ASSETS / "foot-build-definitions.json").read_text()).get("manual_removals", {})
+    live, retired = {}, []
+    for owner, titles in removals.items():
+        manual = recipes[owner]["manual"]
+        live[owner] = [i for i, p in enumerate(manual) if p.get("title") not in titles]
+        retired += [[owner, i] for i, p in enumerate(manual) if p.get("title") in titles]
+    mapped = []
+    for chapter in chapters:
+        steps = []
+        for owner, index, *rest in chapter.get("steps", []):
+            if owner in recipes and index >= len(recipes[owner]["manual"]):
+                assert owner == "pelvis" and chapter["id"].startswith("hip_"), (chapter["id"], owner, index)
+                continue  # author_hip_build.py's manual_append
+            steps.append([owner, live[owner][index] if owner in live else index, *rest])
+        mapped.append(dict(chapter, steps=steps) if "steps" in chapter else chapter)
+    return mapped, retired
 
 
 def audit_robot(documents):

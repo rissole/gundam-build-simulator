@@ -8,13 +8,11 @@ the tailstock (scripts/sole_pallets.gd). leg_cradle.gd draws the pallet on the
 foot rig or the fork; this record's body is shown only on the crane and the
 rest. Geometry follows the rail's `pallet` spec, as leg_cradle.gd `_pallet`.
 
-robot-content.json and robot-definitions.json are edited in place (see
-author_hip_build.py); `apply()` writes this module's records into them.
+A step of author_leg_prototype.py's robot content chain (robot-content.json,
+robot-definitions.json); run that script, or this one, to regenerate or --check.
 """
-import json
 from pathlib import Path
 
-ASSETS = Path(__file__).resolve().parents[1] / "assets"
 PALLET = "sole_pallet"
 
 
@@ -65,31 +63,21 @@ def extend(trial, layout):
 def empty_pallet_page():
     """The right leg's crane page before the right foot's (`Deliver the foot`):
     the empty pallet rides the crane from the foot rig to its rest. The ride's
-    landing ghost is the pallet itself, at the rest."""
-    released = dict(machine="service_crane", task="empty_pallet", phase="released")
-    def ride(command, **extra):
-        return dict(op="operate", machine="service_crane", command=command, task="empty_pallet", **extra, completed_by=dict(released))
+    landing ghost is the pallet itself, at the rest. Authored as a console trip
+    like every crane page; author_crane_ride.py turns it into ride steps."""
+    crane = "service_crane"
     return dict(title="Empty pallet", goal="Crane the empty pallet from the foot rig to its rest in the Foot Bay.", slots=[],
-        objectives=[ride("ride_call"), ride("ride_pickup"),
-                    ride("ride_land", requires_state=dict(machine="service_crane", task="empty_pallet", phase="arrived")),
-                    ride("ride_release")],
+        objectives=[dict(op="operate", machine=crane, command="pickup", task="empty_pallet"),
+                    dict(op="operate", machine=crane, command="down"), dict(op="connect", machine=crane),
+                    dict(op="operate", machine=crane, command="up"),
+                    dict(op="operate", machine=crane, command="go:receiver", task="empty_pallet"),
+                    dict(op="operate", machine=crane, command="down"), dict(op="operate", machine=crane, command="up")],
         view="components", context_sources=[],
-        diagram_views=[dict(title="Empty pallet", sources=[], context=[], offsets={}, direction=[-1, 1, 1], up=[0, 1, 0], context_padding=.08)],
-        machine_scope=dict(service_crane=dict(task="empty_pallet")), completed_by=dict(all=[dict(released)]))
-
-
-def apply():
-    """Write pallet #1 and the right leg's page into the hand-edited assets."""
-    layout = json.loads((ASSETS/"workshop-layout.json").read_text())
-    content_path, definitions_path = ASSETS/"robot-content.json", ASSETS/"robot-definitions.json"
-    content = json.loads(content_path.read_text()); definitions = json.loads(definitions_path.read_text())
-    definitions["assemblies"][PALLET] = extend(content, layout)
-    manual = [p for p in definitions["assemblies"]["right_leg"]["manual"] if p["title"] != "Empty pallet"]
-    definitions["assemblies"]["right_leg"]["manual"] = manual+[empty_pallet_page()]
-    for path, document in ((content_path, content), (definitions_path, definitions)):
-        path.write_text(json.dumps(document, indent=2, ensure_ascii=False)+"\n")
+        diagram_views=[dict(title="Empty pallet", sources=[], context=[], offsets={}, direction=[-1, 1, 1], up=[0, 1, 0], context_padding=.08)])
 
 
 if __name__ == "__main__":
-    apply()
-    print("SOLE_PALLETS applied")
+    # A step of the robot content chain: regenerate (or --check) through it.
+    import subprocess, sys
+    here = Path(__file__).resolve().parent
+    sys.exit(subprocess.run([sys.executable, str(here/"author_leg_prototype.py")]+sys.argv[1:]).returncode)

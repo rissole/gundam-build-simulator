@@ -161,6 +161,8 @@ def extend(assets, trial, kinds, left_leg, pelvis, canonical_parts, source_recor
             # The right leg's strongback side is the right gallery. Its release
             # ends with the empty rig home: no NEXT LEG or GRAB.
             release=page["title"]=="Release the leg rig"
+            if release:
+                page["goal"]="Let the hip carry the leg, then drive the empty rig home."
             for objective in page["objectives"]:
                 if objective.get("machine")=="leg_rail" and objective.get("command")=="next_leg":
                     continue

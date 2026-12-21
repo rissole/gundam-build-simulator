@@ -153,7 +153,7 @@ def extend(trial, chest, layout, kinds, diagram):
         objective_page("Bring the backpack to the heavy module rig", "Fit the matching inserts, then crane it onto the rig.", [],
             [operate(rig, "template:backpack")] + crane_to("backpack_store") + park()),
         objective_page("Seat the open backpack", "Crane the open backpack onto the chest hinges.", ["backpack"],
-            crane_to("backpack", "backpack"), dict(at=2, text="Keep both connectors attached until the struts are locked.")),
+            crane_to("backpack", "backpack")),
         objective_page("Retain both backpack hinges", "Pin both hinges.", hinge,
             [dict(op="fit", slots=list(hinge))], dict(at=0, text="Insert each pin from the outboard side, then its keeper.")),
         objective_page("Attach the backpack struts", "Extend both struts, pin them and lock them open.", struts,
@@ -161,7 +161,7 @@ def extend(trial, chest, layout, kinds, diagram):
             dict(at=2, text="Leave the crane lowered here; it closes the backpack later.")),
         objective_page("Connect the supported backpack", "Plug in both backpack service runs.", services,
             [dict(op="fit", slots=list(services))]),
-        objective_page("Close and latch the backpack", "Close the backpack with the crane, latch it and shut the service covers.", [],
+        objective_page("Close and latch the backpack", "Close the backpack, latch it and shut the service covers.", [],
             [dict(op="connect", machine=crane),
              operate(pack, "take_weight"), operate(pack, "release_struts"), operate(pack, "close"),
              operate(pack, "engage_latches"), dict(op="detach", machine=crane)] + park() + [operate(pack, "close_covers")])]

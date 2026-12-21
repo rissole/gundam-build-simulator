@@ -5059,7 +5059,7 @@
                   },
                   {
                     "machine": "service_crane",
-                    "task": "right_foot",
+                    "task": "empty_pallet",
                     "phase": "delivered"
                   }
                 ]

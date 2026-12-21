@@ -190,8 +190,8 @@ def extend(trial, chest, arms, kinds, layout, diagram):
             if note is not None: record["note"] = note
             return record
         chest["manual"] += [page("deliver carrier","Crane the carrier onto the shoulder.",[uid],
-                crane_to(uid, uid), dict(at=2, text="Keep both connectors attached until the carrier is bolted.")),
-            page("retain carrier","Bolt the carrier to the arm, then raise the crane.",bolts,
+                crane_to(uid, uid)),
+            page("retain carrier","Bolt the carrier to the arm.",bolts,
                 [dict(op="fit", slots=list(bolts))]+park(),
                 dict(at=0, text="The long bolts go nearest the shoulder.")),
             page("front closure","Fit the front panel.",[panels[0]],

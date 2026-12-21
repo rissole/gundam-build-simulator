@@ -139,8 +139,8 @@ def extend(trial, kinds, pelvis, layout, diagram):
         objective_page("Bring the chest to the heavy module rig", "Fit the matching inserts, then crane it onto the rig.", [],
             [operate(rig, "template:chest")] + crane_to("chest_store") + park()),
         objective_page("Seat the prepared chest", "Crane the chest onto the waist.", ["chest"],
-            crane_to("chest", "chest"), dict(at=2, text="Keep all four connectors attached until the chest is bolted.")),
-        objective_page("Retain the chest on the waist", "Bolt the chest to the waist, then raise the crane.", hardware,
+            crane_to("chest", "chest")),
+        objective_page("Retain the chest on the waist", "Bolt the chest to the waist.", hardware,
             [dict(op="fit", slots=list(hardware))] + park(), dict(at=0, text="Insert the hardware downward from just above the waist flange.")),
         objective_page("Connect chest services", "Plug both chest service lines into the waist.", services,
             [dict(op="fit", slots=list(services))], dict(at=0, text="Keep both waist lock pins in."))]
