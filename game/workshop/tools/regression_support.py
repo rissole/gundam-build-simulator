@@ -94,11 +94,14 @@ def cases(diagnostic: bool = False) -> dict[str, Case]:
     return {name: replace(available[name], stage=STAGED.get(name, "")) for name in ROUTINE}
 
 
+INPUT_SUFFIXES = {".gd", ".gdshader", ".json", ".glb", ".py", ".png", ".svg", ".tscn", ".tres", ".import"}
+
+
 def fingerprints() -> dict[str, str]:
     paths = [PROJECT / "project.godot", ROOT / "play.command"]
-    for folder in [PROJECT / "scripts", PROJECT / "tests", PROJECT / "assets", PROJECT / "tools",
+    for folder in [PROJECT / "scripts", PROJECT / "scenes", PROJECT / "tests", PROJECT / "assets", PROJECT / "tools",
                    ROOT / "models/foot-fa01/src", ROOT / "models/foot-fa01/output"]:
-        paths.extend(p for p in folder.rglob("*") if p.suffix in {".gd", ".gdshader", ".json", ".glb", ".py", ".png", ".svg"})
+        paths.extend(p for p in folder.rglob("*") if p.suffix in INPUT_SUFFIXES)
     return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(paths)}
 
 
@@ -108,12 +111,24 @@ FIXTURE_SCRIPT = "tests/kit/stage_fixtures.gd"
 FIXTURE_JOB = "stage_fixtures"
 
 
-def fixture_key(hashes: dict[str, str]) -> str:
-    """The staged saves depend on what the game runs, not on suites or tools:
+def engine_version() -> str:
+    """The Godot build play.command runs; part of the staged saves' key."""
+    try:
+        result = subprocess.run([str(ROOT / "play.command"), "--headless", "--version"], cwd=ROOT, capture_output=True,
+                                text=True, timeout=30, env={**os.environ, "GUNDAM_SKIP_REFRESH": "1"})
+        return result.stdout.strip().splitlines()[-1] if result.stdout.strip() else "unknown"
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+
+
+def fixture_key(hashes: dict[str, str], engine: str = "") -> str:
+    """The staged saves depend on what the game runs (scripts, scenes, assets and
+    their import settings, the test kit, the engine), not on suites or tools:
     editing a test reuses the previous run's saves."""
     runtime = {path: digest for path, digest in hashes.items()
                if not path.startswith("game/workshop/tools/")
                and (not path.startswith("game/workshop/tests/") or path.startswith("game/workshop/tests/kit/"))}
+    runtime["engine"] = engine
     return hashlib.sha256(json.dumps(runtime, sort_keys=True).encode()).hexdigest()[:16]
 
 
@@ -383,7 +398,7 @@ def main(diagnostic: bool = False) -> int:
     fixtures = None
     staged = [available[name].stage for name in chosen if available[name].stage]
     if staged:
-        fixtures = StageFixtures.prepare(PROJECT / "verification" / "stage-fixtures", fixture_key(before),
+        fixtures = StageFixtures.prepare(PROJECT / "verification" / "stage-fixtures", fixture_key(before, engine_version()),
                                          list(dict.fromkeys(staged)))
         print(f"STAGE_FIXTURES {fixtures.folder.name}: " + (f"making {', '.join(fixtures.missing())}" if fixtures.missing() else "reused"), flush=True)
     results = run_pool(chosen, available, output, args.jobs, args.timeout, budget, fixtures)

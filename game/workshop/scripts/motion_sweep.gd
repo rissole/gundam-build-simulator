@@ -92,7 +92,10 @@ static func coarse_proxy(shapes: Array[Dictionary], max_boxes: int = 12, cell: f
 		if cells.size() <= max_boxes:break
 		size *= 1.5
 	for box in cells.values():
-		var shape := BoxShape3D.new();shape.size = (box as AABB).size.max(Vector3.ONE*.004)
+		# Jolt rounds a box's edges and corners by its margin without enlarging
+		# it; growing by the margin keeps every contained corner inside.
+		var shape := BoxShape3D.new()
+		shape.size = (box as AABB).grow(shape.margin).size.max(Vector3.ONE*.004)
 		result.append({"shape":shape,"transform":Transform3D(Basis.IDENTITY,(box as AABB).get_center())})
 	return result
 
@@ -217,7 +220,8 @@ static func _clear_shapes(space: PhysicsDirectSpaceState3D, groups: Array, plan:
 	for key in swept:
 		if unbounded.has(key):continue
 		# The detail check queries again with margin+0.001 at a cast contact.
-		var box: AABB = swept[key].grow(maxf(padding[key],0.0)+.003)
+		# Grown by the probe's own margin too: Jolt rounds its corners inward.
+		var box: AABB = swept[key].grow(maxf(padding[key],0.0)+.003+probe.margin)
 		probe.size = box.size
 		if overlap(space,probe,Transform3D(Basis.IDENTITY,box.get_center()),mask,common,0.0).is_empty():clear[key] = true
 	return clear

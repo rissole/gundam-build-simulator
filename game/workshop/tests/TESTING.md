@@ -30,8 +30,9 @@ stage sequence once and saves the workshop at every boundary the chosen cases
 need, into `verification/stage-fixtures/<key>/<stage>.json`. The runner prints
 `STAGE_FIXTURES <key>: making …` or `reused`.
 
-- The key hashes the runtime inputs (scripts, assets, models, `tests/kit`,
-  `project.godot`, `play.command`). Editing a suite or a tool reuses the saves;
+- The key hashes the runtime inputs (scripts, scenes, assets and their
+  `.import` settings, models, `tests/kit`, `project.godot`, `play.command`)
+  and the Godot version. Editing a suite or a tool reuses the saves;
   older keys are deleted.
 - A staged case starts as soon as its own stage's file exists; other cases run
   meanwhile. If the setup job fails, it fails the run and the staged cases stage
@@ -40,6 +41,12 @@ need, into `verification/stage-fixtures/<key>/<stage>.json`. The runner prints
   save slot, so nothing it does writes back. A save that does not restore to its
   stage boundary is a save bug: the test reports an error and stages from scratch.
 - Diagnostics and direct launches always stage from scratch.
+- The staged tests start from a restored save, not from the live state right
+  after staging. Their checks now also cover save fidelity at those boundaries,
+  but no longer runtime state a save does not keep (the crane's route memo,
+  the ride platform, listener caches, a pinned manual page). Staging itself is
+  still checked by the setup job on every cold run, and live by the
+  `stage_sequence_test` and `hip_order_probe_test` diagnostics.
 
 ### Known failing diagnostics — 2026-12-18
 

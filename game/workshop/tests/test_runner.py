@@ -108,6 +108,8 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(key, runner.fixture_key({**base, 'game/workshop/tests/b_test.gd': 'x', 'game/workshop/tools/c.py': 'y'}))
         self.assertNotEqual(key, runner.fixture_key({**base, 'game/workshop/scripts/a.gd': 'x'}))
         self.assertNotEqual(key, runner.fixture_key({**base, 'game/workshop/tests/kit/harness.gd': 'x'}))
+        self.assertNotEqual(key, runner.fixture_key(base, 'Godot 4.8'))
+        self.assertNotEqual(key, runner.fixture_key({**base, 'game/workshop/scenes/workshop.tscn': '5'}))
 
     def test_staged_cases_wait_for_their_fixture(self):
         with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):

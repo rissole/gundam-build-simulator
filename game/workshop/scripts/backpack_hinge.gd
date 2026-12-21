@@ -17,6 +17,9 @@ var moving=false
 var blocked_reason=""
 ## _pose_signature() at the last _pose.
 var _pose_key: Array=[]
+## The colliders' local poses (struts, covers, latches): a change bumps the
+## body's collision revision, so cached sweep geometry is collected again.
+var _collider_key: Array=[]
 var source_nodes: Dictionary={}
 var source_cols: Dictionary={}
 var lock_nodes: Array[Node3D]=[]
@@ -358,6 +361,10 @@ func _pose() -> void:
 			var line: MeshInstance3D=service_lines[n][i];line.visible=active and _has([spec.service_slots[n]])
 			var d=path[i+1]-path[i]
 			line.global_transform=Transform3D(Basis(Quaternion(Vector3.UP,d.normalized())),(path[i+1]+path[i])/2);line.scale=Vector3(1,maxf(.001,d.length()),1)
+	var colliders: Array=[active,struts,covers,latches]
+	if colliders!=_collider_key:
+		_collider_key=colliders.duplicate(true)
+		body.set_meta("collision_revision",int(body.get_meta("collision_revision",0))+1)
 	body.force_update_transform();PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
 	if _crane()!=null and _crane().task==_crane_task():_crane()._refresh()
 
