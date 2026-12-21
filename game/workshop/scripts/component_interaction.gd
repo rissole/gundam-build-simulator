@@ -136,6 +136,8 @@ func candidates(view: Object = null) -> Array[Dictionary]:
 		var discovered := -1
 		# A distant owner visits only articulated targets, not all its hardware.
 		for record in geometry.records if nearby else geometry.dynamic:
+			# Out of the cone on a workpiece the aim ray misses: nothing to read.
+			if discovered == 0 and not record.dynamic and reach[record.cell] == 0:continue
 			var sid: String = record.sid
 			var d: Dictionary = record.spec
 			if not a.slots[sid].is_empty():continue

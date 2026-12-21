@@ -15,7 +15,14 @@ func ray_hit(body: Node3D, origin: Vector3, direction: Vector3, maximum: float) 
 	var best: Dictionary = {}
 	var visuals: Array = _visuals(body)
 	for visual in visuals:
-		if not is_instance_valid(visual) or visual.mesh == null or not visual.is_visible_in_tree() or visual.has_meta("pickup_outline") or visual.has_meta("assembly_render_proxy"):continue
+		if not is_instance_valid(visual) or visual.mesh == null:continue
+		# The bounds test rejects nearly every mesh of a large assembly, so it runs
+		# before the tree walks below; all of these checks only filter.
+		var inverse: Transform3D = visual.global_transform.affine_inverse()
+		var local_origin: Vector3 = inverse*origin
+		var local_direction: Vector3 = inverse.basis*direction
+		if visual.mesh.get_aabb().intersects_ray(local_origin,local_direction) == null:continue
+		if not visual.is_visible_in_tree() or visual.has_meta("pickup_outline") or visual.has_meta("assembly_render_proxy"):continue
 		# Contour descendants also carry their source's mesh; skip their entire subtree.
 		var parent: Node = visual.get_parent()
 		var contour = false
@@ -23,10 +30,6 @@ func ray_hit(body: Node3D, origin: Vector3, direction: Vector3, maximum: float) 
 			if parent.has_meta("pickup_outline"):contour = true;break
 			parent = parent.get_parent()
 		if contour:continue
-		var inverse: Transform3D = visual.global_transform.affine_inverse()
-		var local_origin: Vector3 = inverse*origin
-		var local_direction: Vector3 = inverse.basis*direction
-		if visual.mesh.get_aabb().intersects_ray(local_origin,local_direction) == null:continue
 		var triangles: TriangleMesh = _triangles(visual.mesh)
 		if triangles == null:continue
 		queries += 1
