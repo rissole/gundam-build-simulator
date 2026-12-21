@@ -1,10 +1,10 @@
 {
   "nodes": 99,
   "unique_meshes": 16,
-  "triangles": 125830,
+  "triangles": 130792,
   "merge_groups": {
     "thigh_armour_brackets": 20072,
-    "thigh_armour_shell": 105758
+    "thigh_armour_shell": 110720
   },
   "materials": [
     "K.Steel",

@@ -15,11 +15,11 @@ H-24090__013,H-24090,LG-270-L__001,thigh_armour_brackets,240
 H-24090__014,H-24090,LG-270-L__001,thigh_armour_brackets,240
 H-24090__015,H-24090,LG-271-L__001,thigh_armour_brackets,240
 H-24090__016,H-24090,LG-271-L__001,thigh_armour_brackets,240
-LG-200__001,LG-200,,thigh_armour_shell,27120
-LG-210-L__001,LG-210-L,,thigh_armour_shell,26188
-LG-215-L__001,LG-215-L,,thigh_armour_shell,12004
+LG-200__001,LG-200,,thigh_armour_shell,29146
+LG-210-L__001,LG-210-L,,thigh_armour_shell,26662
+LG-215-L__001,LG-215-L,,thigh_armour_shell,13454
 LG-220-L__001,LG-220-L,,thigh_armour_shell,11940
-LG-225-L__001,LG-225-L,,thigh_armour_shell,11930
+LG-225-L__001,LG-225-L,,thigh_armour_shell,12942
 LG-260-A__001,LG-260-A,LG-120-L__001,thigh_armour_brackets,1684
 LG-260-B__001,LG-260-B,LG-120-L__001,thigh_armour_brackets,1684
 LG-265-L__001,LG-265-L,LG-120-L__001,thigh_armour_brackets,2636
@@ -127,8 +127,8 @@ LG-155__001,LG-155,LG-110-L__001,thigh_frame,384
 LG-155__002,LG-155,LG-110-L__001,thigh_frame,384
 LG-300__001,LG-300,LG-310__001,calf_armour_shell,13732
 LG-310__001,LG-310,LG-100-L__001,shin_frame,3716
-LG-320-L__001,LG-320-L,LG-110-L__001,knee_guards,3500
-LG-325-L__001,LG-325-L,LG-110-L__001,knee_guards,3500
+LG-320-L__001,LG-320-L,LG-110-L__001,knee_guards,4800
+LG-325-L__001,LG-325-L,LG-110-L__001,knee_guards,4800
 LG-330__001,LG-330,LG-110-L__001,knee_guards,5396
 LG-330__002,LG-330,LG-110-L__001,knee_guards,5396
 LG-H24100__001,LG-H24100,LG-110-L__001,thigh_frame,240
