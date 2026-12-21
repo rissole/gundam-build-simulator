@@ -801,8 +801,10 @@ def generated_chapters(chapters, recipes):
         steps = []
         for owner, index, *rest in chapter.get("steps", []):
             if owner in recipes and index >= len(recipes[owner]["manual"]):
-                assert owner == "pelvis" and chapter["id"].startswith("hip_"), (chapter["id"], owner, index)
-                continue  # author_hip_build.py's manual_append
+                # author_hip_build.py's manual_append: the hip chapters and its
+                # gantry-side armour pages at the end of each dock (HL/HR-19/20).
+                assert owner == "pelvis" and (chapter["id"].startswith("hip_") or chapter["id"] in ("left_leg_dock", "right_leg_dock")), (chapter["id"], owner, index)
+                continue
             steps.append([owner, live[owner][index] if owner in live else index, *rest])
         mapped.append(dict(chapter, steps=steps) if "steps" in chapter else chapter)
     return mapped, retired

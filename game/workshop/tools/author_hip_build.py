@@ -2,11 +2,13 @@
 
 Source of truth: design/torso/hip-build-design.md and hip-build-steps.csv.
 This authors the stages hip_frame, hip_waist, hip_armour, the pelvis delivery
-page and the cylinder jig batches (hip_cylinders_a/b). Gantry docking (HL-*),
-the guards (hip_guards) and the leg holder are not authored here.
+page, the cylinder jig batches (hip_cylinders_a/b) and the gantry-side armour
+pages at the end of each dock (HL/HR-19/20). The rest of gantry docking, the
+guards (hip_guards) and the leg holder are not authored here.
 
-robot-definitions.json is no longer regenerated (its ridden crane pages are
-edited in place), so the hip build is an overlay the runtime applies:
+robot-definitions.json comes from author_leg_prototype.py earlier in the chain
+(game/workshop README, data model); the hip build is an overlay on it that the
+runtime applies:
 - new part kinds and the child definitions (hip_socket_l/_r, hip_keel,
   hip_yaw, hip_lean, hip_cylinder);
 - `assembly_patches.pelvis`: the crossbeam root, the rig slots (`add_slots`),
@@ -208,6 +210,11 @@ HORN = dict(x=(1.35, 1.80), y=(-.80, -.47), z=(9.57, 9.83))
 PV100_SHAPES = [box([0, 0, 0], [2.7, .26, .30])] + [
     box([s * (HORN["x"][0] + HORN["x"][1]) / 2, 0, -(HORN["y"][0] + HORN["y"][1]) / 2 - .65],
         [HORN["x"][1] - HORN["x"][0], .26, HORN["y"][1] - HORN["y"][0]]) for s in (-1, 1)]
+
+# Skirt stand-offs in PV-100's frame (pelvis (0, .5, .65); back face local z
+# .15): columns 0.10 wide over the screw rows, out to each skirt's seat face.
+STANDOFFS = [box([s * x, 0, .15 + depth / 2], [.10, 1.30, depth]) for s in (-1, 1)
+             for x, depth in ((.52, .054), (.68, .074), (1.35, .074))]
 
 # Local frames of the child assemblies in their parents.
 SOCKET = {"l": [-1.1, 0, 0], "r": [1.1, 0, 0]}
@@ -469,7 +476,12 @@ class Hip:
         # X ±1.35..±1.80, Y −.47..−.80 (leg-holder-and-gantry-grip.md, Part 2).
         # The gantry noses bear on the horn undersides and its hooks close on
         # their tops; inboard of |X| 1.66 only the heavy module rig's pads.
-        doc.source("PV-100__001", "PV-100", R(0, -.65, 9.70), PV100_SHAPES)
+        # Coarse skirt stand-offs on its back face, behind each skirt screw
+        # column (PV-520 at |X| .52, PV-521 at .68 / 1.35; the models' screw rows
+        # at pelvis y -0.10 / 1.10), so the captive screws visibly land. Visual
+        # only: the crossbeam's collision stays the bar and its horns.
+        doc.source("PV-100__001", "PV-100", R(0, -.65, 9.70), PV100_SHAPES + STANDOFFS)
+        doc.parts["pv-100"]["collision_shapes"] = primitive_collision(PV100_SHAPES)
         doc.item("PV-100__001", "pv-100", "PV-100", "support:bulky_fixture")
         self.pelvis_slots["frame"] = dict(accepts="pv-100", requires=[], pose_source="PV-100__001",
                                           label="PV-100 · Rear crossbeam", merge_group="frame")
@@ -746,7 +758,7 @@ class Hip:
         screws = self.bolted(P, "front_plate", "S-24090", "W-24", [[dx, dy, -.928] for dx in (-.22, .22) for dy in (.40, 1.00)], [plate],
                              axis="z", sign=1, group="armour", captive=True)
         self.armour_page(P, "Front plate", "Hang the front plate on its standoffs and fasten it.", plate, screws, "HA-05")
-        skirt = self.part(P, "rear_skirt", "PV-520", [0, .50, .95], [box([0, 0, 0], [1.19, 1.50, .10])], ["frame"], group="armour")
+        skirt = self.part(P, "rear_skirt", "PV-520", [0, .50, .95], [box([0, 0, -.046], [1.19, 1.50, .10])], ["frame"], group="armour")
         screws = self.bolted(P, "rear_skirt", "S-24090", "W-24", [[dx, dy, .954] for dx in (-.52, .52) for dy in (-.10, 1.10)], [skirt],
                              axis="z", sign=-1, group="armour", captive=True)
         self.armour_page(P, "Rear centre skirt", "Fit the rear centre skirt to the crossbeam and fasten it.", skirt, screws, "HA-06")
@@ -803,7 +815,7 @@ class Hip:
             # Hung on its lift-off hinge; it swings, so it never batches.
             plate = self.part(P, f"outer_plate_{side}", f"PV-510-{side.upper()}", [s * 2.005, .475, -.033], [box([s * .13, 0, 0], [.10, 1.35, 1.0])],
                               [f"plate_hinge_{side}", "left_leg" if s < 0 else "right_leg"])
-            self.page(stage, P, f"{Side} outer plate", "Hang the outer plate on its hinge from the waist deck.", [plate], step=steps[1])
+            self.page(stage, P, f"{Side} outer plate", "Hang the outer plate on its hinge.", [plate], step=steps[1])
 
     # Cylinders ---------------------------------------------------------
     def cylinders(self):

@@ -47,7 +47,7 @@ func _initialize() -> void:
 			out.models[id][key] = _box(record.transform,record.mesh.get_aabb()).merged({"part_id":str(info.get("part_id","")),
 				"owner":str(info.get("owner","")),"merge_group":str(info.get(Models.MERGE_META,"")),
 				"motion_group":str(info.get("motion_group","")),"render_frame":str(info.get("render_frame","")),
-				"instance_id":str(info.get("instance_id",key))})
+				"instance_id":str(info.get("instance_id",key)),"assembly":str(info.get("assembly",""))})
 	var file := FileAccess.open(args.get("out",""),FileAccess.WRITE)
 	file.store_string(JSON.stringify(out))
 	file.close()

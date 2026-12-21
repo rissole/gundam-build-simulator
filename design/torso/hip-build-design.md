@@ -608,7 +608,9 @@ cylinder pins; outer plates by hand, gated on the hinge and the leg). Deviations
 gate, since LG-200 is visual-only), so the guards, their top panels and PV-503
 pins show visual-only on the pelvis once the right leg is docked; the frame and
 housings stay the older blockout, with coarse visual lugs for the PV-502 brackets
-and PV-511 hinges; the socket caps' blockout top is their screw seats.
+and PV-511 hinges and stand-off columns under the skirt screws; the socket caps'
+blockout top is their screw seats. The outer plates are reached from the 8.4 m
+deck (the game has no 11.20 waist deck).
 
 ### Data model
 

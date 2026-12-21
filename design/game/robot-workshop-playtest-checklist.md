@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Hip armour on the PV-01 layout — 2026-12-22](#hip-armour-on-the-pv-01-layout--2026-12-22): 6 open
+- [Hip armour on the PV-01 layout — 2026-12-22](#hip-armour-on-the-pv-01-layout--2026-12-22): 8 open
 - [Look-demo models in the game — 2026-12-21](#look-demo-models-in-the-game--2026-12-21): 6 open
 - [Gantry hip grip — 2026-12-21](#gantry-hip-grip--2026-12-21): 9 open
 - [Leg holder Revision 3.3, right-foot lifting pallet — 2026-12-21](#leg-holder-revision-33-right-foot-lifting-pallet--2026-12-21): 7 open
@@ -61,18 +61,21 @@ side skirt (PV-521, four captive screws, after that side's cylinder pins; it
 blocks a cylinder undo) and the outer plate (PV-510, hung by hand on its hinge).
 The front guards with their top panels and hinge pins show visual-only on the
 pelvis once the right leg is docked: their crane stage (HG-*) isn't built. The
+socket cap overhang allowance on shelves applies to the PV-530 caps only. The
 frame under the armour is still the older blockout, with coarse lugs carrying the
-brackets and hinges. Checked: routine suite, `hip_reach_audit_test` (cap screws
+brackets and hinges and coarse stand-offs on the crossbeam under the skirt screws. Checked: routine suite, `hip_reach_audit_test` (cap screws
 were hidden inside the cap's box; its blockout top is now the screw seats),
 `stage_sequence_test`, `pelvis_delivery_test`, `gantry_grip_test`; geometry only,
 not seen rendering. Supersedes the "6 mapped PV-01 parts" item below.
 
 - [ ] The PV-01 hip armour reads right on the rig and in the gantry: caps, brackets and hinges seated on the older housings, no floating parts.
 - [ ] The side skirts can be lifted onto the hip from the 8.4 m hip deck and their captive screws reached there (not covered by the reach audit, which stops at the rig).
-- [ ] The outer plates can be carried up to the 11.2 m waist deck and hung on their hinges; carrying a 1.35 m plate from the hip kit line to the gantry is acceptable for now (storage consolidation pass).
+- [ ] The outer plates can be carried up to the 8.4 m deck and hung on their hinges (reachable there at 1.4 m, review probe); carrying a 1.35 m plate from the hip kit line to the gantry is acceptable for now (storage consolidation pass).
 - [ ] The front guards appearing on the hip after the right leg docks, without a crane step, is acceptable until the `hip_guards` stage exists.
 - [ ] The socket cap on its shelf overhangs the 0.54 m shelf by about 5 mm (its model is 0.55 m at its thinnest); acceptable, or give caps a floor stand.
 - [ ] Docking with the outer plate on: the leg holder, gantry leaves and hip grip don't foul PV-510 (its collision is a 0.10 m outer skin).
+- [ ] New strings, awaiting approval: part names "Rear side skirt, left/right" (PV-521-L/R) and "Outer plate, left/right" (PV-510-L/R); page titles "Left/Right rear side skirt" and "Left/Right outer plate"; goals "Lift the side skirt over the rear cylinder and fasten its captive screws." and "Hang the outer plate on its hinge."
+- [ ] Old saves are discarded by this change (the pelvis gained 20 slots); start from a stage.
 
 ## Look-demo models in the game — 2026-12-21
 

@@ -72,7 +72,7 @@ the hip's front guards become a pelvis attachment (see below).
 
 | Model (source GLB) | Mapped parts | Visual-only | Unmapped |
 | --- | ---: | ---: | ---: |
-| `foot-pitch-actuator` (FA-02 06a, `foot-fa02-actuators.glb`) | 91 | 0 | 0 |
+| `foot-pitch-actuator` (FA-02 06a pitch + 06b roll and forefoot, `foot-fa02-actuators.glb`) | 91 (pitch) | 0 | 182 (06b, deferred) |
 | `foot-frame-left` (07a rear + 07b forefoot frame) | 25 | 0 | 84 |
 | `foot-shells-left` (FA-02 armour) | 25 | 0 | 140 |
 | `hip-cylinder` + `hip-cylinder-lod1` (PV-200) | 10 cartridge + 6 pins | 0 | 1 |
@@ -96,13 +96,16 @@ panels, screws and the PV-503 hinge pins, in their neutral pose. The guards are
 craned on in the design (HG-*); that stage, its guard racks and ridden route
 don't exist yet. The right leg and every `R-` mirrored source (right foot,
 right-side pelvis pins) keep their blockout. The roll and forefoot actuators are
-built from FA-01 copies and keep their blockout; only the pitch actuator has a
-model. The hangar look-review stand shows the r13 thigh.
+built from FA-01 copies and keep their blockout: their 06b models share the
+actuator GLB but stay unmapped (`DEFERRED` in the authoring script) until 06b's
+finish and washer-seat fixes land. The hangar look-review stand shows the r13 thigh.
 
 ### Unmapped (reasons)
 
 Per instance in `visual-models.json` → `unmapped`. By part number:
 
+- **foot-pitch-actuator**: all 182 instances of the 06b roll (FA-500-R) and
+  forefoot (FA-500-F) actuators: deferred until 06b's review fixes land.
 - **foot-frame-left**: FA-107 ×6, FA-211 ×2, FA-212 ×2: game keeps its FA-01
   parts, 0.14–1.16 m from the model's. Hardware H-12030 ×20, H-36140 ×10,
   H-24060 ×2, W-12 ×20, W-24 ×2, W-36 ×20: FA-01 hole layout.
@@ -120,9 +123,10 @@ Known issues of what is mapped:
 
 - Hip: the frame under the armour is still the older blockout (PV-100, pedestal,
   braces, housings; `hip-pv01-frame.glb`, Astra 11a-1, is not registered). Coarse
-  visual lugs on the housing carry the PV-502 brackets and PV-511 hinge, so the
-  brackets and caps no longer float, but the crown posts and skirt stand-offs the
-  models propose are not modelled.
+  visual lugs on the housing carry the PV-502 brackets and PV-511 hinge, and
+  coarse stand-off columns on the crossbeam's back face sit under the PV-520 and
+  PV-521 screw columns (visual only; the crossbeam's collision is unchanged). The
+  socket caps' crown posts are not modelled.
 
 - Foot: FA-02 is about 12% larger than FA-01. Mapped FA-02 parts render where
   FA-02 puts them (up to 0.21 m from the FA-01 blockout that still gives
@@ -131,7 +135,7 @@ Known issues of what is mapped:
   the game's install data today. The eye moves to (−540, 850, 540) (commit
   c7a3d4e); after the 06a/07a re-exports, rerun the authoring script. The
   installed actuator's pose then changes with the game's pitch install data.
-- `foot-frame-left` (07a) has pending review fixes and will be re-exported.
+- `foot-frame-left` now carries 07a and 07b (07b accepted 2026-12-22); rerun the authoring script after further foot re-exports.
 - PV-200: PV-203, PV-207, PV-208 and PV-402 extend up to 0.32 m beyond their
   simplified blockout, so a loose one in hand shows offset from its pickup box.
 

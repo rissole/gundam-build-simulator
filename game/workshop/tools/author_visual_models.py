@@ -43,8 +43,8 @@ SOURCES = {
     "thigh-armour-left": ("models/leg-3d02/output/leg-3d02-thigh-armour.glb", "leg", {"space": LEG_SPACE, "status": "accepted (r13)"}),
     "knee-left": ("models/leg-3d02/output/leg-3d02-knee.glb", "leg", {"space": LEG_SPACE, "status": "accepted (r8)"}),
     "calf-armour-left": ("models/leg-3d02/output/leg-3d02-calf-armour.glb", "leg", {"space": LEG_SPACE, "status": "accepted (r3)"}),
-    "foot-frame-left": ("models/foot-fa02/output/foot-fa02-frame.glb", "foot", {"space": "FA-02 left foot in leg-local metres (the FA-01 foot GLB source space)", "status": "07a rear frame; review fixes pending, re-export expected"}),
-    "foot-pitch-actuator": ("models/foot-fa02/output/foot-fa02-actuators.glb", "foot", {"space": "FA-02 foot space; installed pose with the old base eye (-540, 800, 480) mm", "status": "06a under review; re-pose to the new eye expected"}),
+    "foot-frame-left": ("models/foot-fa02/output/foot-fa02-frame.glb", "foot", {"space": "FA-02 left foot in leg-local metres (the FA-01 foot GLB source space)", "status": "07a rear frame + 07b forefoot frame and hinge (07b accepted 2026-12-22)"}),
+    "foot-pitch-actuator": ("models/foot-fa02/output/foot-fa02-actuators.glb", "foot", {"space": "FA-02 foot space: the pitch (FA-500-P), roll (-R) and forefoot (-F) actuators at their installed poses; pitch base eye still the old (-540, 800, 480) mm", "status": "06a pitch mapped; 06b roll/forefoot in the same GLB, unmapped until its fixes land; re-pose to the new eye expected"}),
     "foot-shells-left": ("models/foot-fa02/output/foot-fa02-shells.glb", "foot", {"space": "FA-02 left foot in leg-local metres (the FA-01 foot GLB source space)", "status": "FA-02 armour, accepted"}),
     "hip-cylinder": ("models/hip-pv01/output/hip-pv01-cylinder.glb", "hip", {"space": "PV-200 cartridge-local metres (the hip_cylinder source space)", "status": "accepted",
                                                                             "installed": {"source": "hip-cylinder-lod1", "in": "pelvis"}}),
@@ -68,6 +68,10 @@ LEG_ATTACHMENT = {"assembly": "left_leg", "milestone": "structural_ready", "pare
 ATTACH = {"thigh-armour-left": LEG_ATTACHMENT, "knee-left": LEG_ATTACHMENT, "calf-armour-left": LEG_ATTACHMENT,
           "hip-armour-front": {"assembly": "pelvis", "milestone": "right_leg_secured", "frame": "source"}}
 ATTACHMENT_IDS = {"hip-armour-front": "hip-front-guards"}
+# Model assemblies (glTF extras `assembly`) left unmapped until their review
+# lands: the 06b roll and forefoot actuators share the pitch actuator's GLB.
+DEFERRED = {"FA-500-R": "06b roll actuator: review fixes pending, not mapped yet",
+            "FA-500-F": "06b forefoot actuator: review fixes pending, not mapped yet"}
 # Each attachment follows the leg slot its parts move with: armour by source,
 # knee parts by their motion_group.
 FIXED_SLOT = {"thigh-armour-left": "spar", "calf-armour-left": "shin", "hip-armour-front": "frame"}
@@ -143,6 +147,10 @@ def classify(bounds):
         rows = {}
         for base, model in whole_parts(bounds["models"][sid]).items():
             pid = model["part_id"]
+            if model.get("assembly") in DEFERRED:
+                rows[base] = {"part_id": pid, "owner": model["owner"].split(".")[0], "motion": model["motion_group"],
+                              "status": "deferred", "why": DEFERRED[model["assembly"]]}
+                continue
             candidates = {uid for uid in by_family.get(pid, ()) if space[uid] == home}
             if base in families and space[base] == home:
                 candidates.add(base)
@@ -194,6 +202,8 @@ def reason(sid, base, row, rows):
         return "%s %s, %.2f m away" % (layout, row["near"], row["d"])
     if status == "owner":
         return "hardware of unmapped %s" % row["owner"]
+    if status == "deferred":
+        return row["why"]
     if status == "duplicate":
         return "same pin as %s (the six game pins use it; R- mirrored pins keep their blockout)" % row["near"]
     if home == "hip" and HARDWARE.match(row["part_id"]):

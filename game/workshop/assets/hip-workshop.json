@@ -3618,7 +3618,7 @@
      "position": [
       0.0,
       0.0,
-      0.0
+      -0.046
      ],
      "size": [
       1.19,
@@ -17157,7 +17157,7 @@
     },
     {
      "title": "Left outer plate",
-     "goal": "Hang the outer plate on its hinge from the waist deck.",
+     "goal": "Hang the outer plate on its hinge.",
      "slots": [
       "outer_plate_l"
      ],
@@ -17264,7 +17264,7 @@
     },
     {
      "title": "Right outer plate",
-     "goal": "Hang the outer plate on its hinge from the waist deck.",
+     "goal": "Hang the outer plate on its hinge.",
      "slots": [
       "outer_plate_r"
      ],
@@ -21024,6 +21024,84 @@
       0.45,
       0.26,
       0.33
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.52,
+      0.0,
+      0.177
+     ],
+     "size": [
+      0.1,
+      1.3,
+      0.054
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.68,
+      0.0,
+      0.187
+     ],
+     "size": [
+      0.1,
+      1.3,
+      0.074
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -1.35,
+      0.0,
+      0.187
+     ],
+     "size": [
+      0.1,
+      1.3,
+      0.074
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.52,
+      0.0,
+      0.177
+     ],
+     "size": [
+      0.1,
+      1.3,
+      0.054
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.68,
+      0.0,
+      0.187
+     ],
+     "size": [
+      0.1,
+      1.3,
+      0.074
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      1.35,
+      0.0,
+      0.187
+     ],
+     "size": [
+      0.1,
+      1.3,
+      0.074
      ]
     }
    ]
@@ -33946,7 +34024,7 @@
      "center": [
       0.0,
       0.0,
-      0.0
+      -0.046
      ],
      "size": [
       1.19,
