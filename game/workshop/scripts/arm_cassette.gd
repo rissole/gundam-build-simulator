@@ -170,10 +170,16 @@ func mass_properties() -> Dictionary:
 
 func rig_solids(frame: Transform3D,_amount: float=0) -> Array[Dictionary]:return Geometry.cassette_rig(frame,mass_properties().center)
 
+## Every crane change calls this. While the crane serves another load, nothing
+## the cassette's pose reads has moved unless this signature changed.
+var _rig_key: Array=[]
 func refresh_rig() -> void:
-	_pose()
 	var crane=_crane();var selected=crane!=null and crane.uid=="arm_cassette"
-	var center: Vector3=mass_properties().center
+	var key: Array=[selected,_record().location,floor_release,clamps,occupant(),body.global_transform if is_instance_valid(body) else null]
+	if not selected and key==_rig_key:return
+	_rig_key=key.duplicate(true)
+	_pose()
+	var center: Vector3=mass_properties().center if selected else Vector3.ZERO
 	for mesh in bars:
 		mesh.visible=selected
 		if selected:
