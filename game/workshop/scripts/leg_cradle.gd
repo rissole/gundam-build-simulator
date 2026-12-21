@@ -49,13 +49,16 @@ func rest_pose() -> Dictionary:
 func lying_frame(x: float, z: float) -> Transform3D:
 	return Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3(x,float(spec.lying_y),z-float(spec.holder.trunnion.y)))
 
-## The spindle (and pallet) frame for the tailstock: the leg frame at the build
-## station when ENGAGED, lowered and unrolled; quill `q` (m, 0 OPEN, 0.85
-## ENGAGED) slides it along the lane.
-func spindle_frame(axis: float, quill: float, roll_deg: float) -> Transform3D:
-	var engaged: float = spec.tailstock.quill.engaged
+## The tailstock spindle frame: the leg frame at the build station, on the
+## carriage's axis and rolled with it. The faceplate is fixed to it (3.2).
+func spindle_frame(axis: float, roll_deg: float) -> Transform3D:
 	return Transform3D(Basis(Vector3.RIGHT,PI/2)*Basis(Vector3.UP,deg_to_rad(roll_deg)),
-		Vector3(float(spec.station_x),axis,float(spec.home_z)-float(spec.holder.trunnion.y)-(engaged-quill)))
+		Vector3(float(spec.station_x),axis,float(spec.home_z)-float(spec.holder.trunnion.y)))
+
+## The pallet frame on the fork: the arm slides (`quill` m: 0 OPEN, 0.25 HOLD,
+## 0.85 ENGAGED) carry it along the lane; at ENGAGED it is the seat pose.
+func slide_frame(axis: float, quill: float, roll_deg: float) -> Transform3D:
+	return spindle_frame(axis,roll_deg)*Transform3D(Basis.IDENTITY,Vector3(0,quill-float(spec.tailstock.quill.engaged),0))
 
 ## Every member's record for one pose. Each mechanism's records depend on a
 ## few pose inputs only; a sweep that moves one mechanism rebuilds just that
@@ -216,14 +219,19 @@ func _tailstock(add: Callable, at: Dictionary) -> void:
 	add.call("TailstockCrosshead",world,Vector3(x-t.legs[1],t.top-t.crosshead,t.z[0]),Vector3(x+t.legs[1],t.top,t.z[1]))
 	var axis: float = at.tail.axis
 	add.call("TailstockCarriage",world,Vector3(x-t.legs[0],axis-t.carriage_half,t.z[0]),Vector3(x+t.legs[0],axis+t.carriage_half,t.z[1]))
-	var spindle := spindle_frame(axis,at.tail.quill,at.tail.roll)
+	# The faceplate is fixed at the carriage's north face; each arm is a sleeve
+	# and a slide telescoping 0.85 m along the lane, its tip slot on the lug pin.
+	var spindle := spindle_frame(axis,at.tail.roll)
 	var f: Dictionary = t.face
 	var back: float = -t.arm_length+.05
+	var sleeve_end: float = back+float(t.sleeve)
+	var tip: float = sleeve_end+float(at.tail.quill)
 	add.call("TailstockFace",spindle,Vector3(-f.half_x,back-f.depth,-f.half_y),Vector3(f.half_x,back,f.half_y))
-	add.call("TailstockQuill",spindle,Vector3(-.2,back-f.depth-float(t.quill.engaged),-.2),Vector3(.2,back-f.depth,.2))
 	for side in [-1,1]:
 		var arm := _span(side,t.arm[0],t.arm[1])
-		add.call("TailstockArm_%d"%side,spindle,Vector3(arm.x,back,-t.arm_half),Vector3(arm.y,.05,t.arm_half),"contact")
+		add.call("TailstockArmSleeve_%d"%side,spindle,Vector3(arm.x,back,-t.arm_half),Vector3(arm.y,sleeve_end,t.arm_half),"contact")
+		var slide := _span(side,t.arm[0]+.02,t.arm[1]-.02)
+		add.call("TailstockArm_%d"%side,spindle,Vector3(slide.x,tip-float(t.sleeve),-t.slide_half),Vector3(slide.y,tip,t.slide_half),"contact")
 
 ## Sole pallet #1 in its sole frame (`at.pallet`): a plate under the six pads
 ## with the centre opening and two lug pins at the axis.

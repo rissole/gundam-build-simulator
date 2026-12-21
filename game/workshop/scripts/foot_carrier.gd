@@ -56,7 +56,8 @@ func setup(workshop: Node3D, scene_layout: Node3D) -> void:
 	bogie = _support_box(self,"FootCarrierBogie",AssemblyRuntime.vec(spec.source_pose.position),Vector3(1.5,.28,1.4),steel)
 	mast = _support_box(self,"FootCarrierMast",AssemblyRuntime.vec(spec.source_pose.position),Vector3(.16,.6,.16),steel)
 	# Flush guides keep the dispatch-to-rail route clear for walking.
-	for side in [-1,1]:game.box(self,Vector3(spec.source_pose.position[0]+side*.62,.012,8.2),Vector3(.08,.024,5),steel)
+	var guide_z: Vector2=Vector2(float(spec.source_pose.position[2])-.6,10.7)
+	for side in [-1,1]:game.box(self,Vector3(spec.source_pose.position[0]+side*.62,.012,(guide_z.x+guide_z.y)/2),Vector3(.08,.024,guide_z.y-guide_z.x),steel)
 	var panel = Node3D.new();add_child(panel);panel.position = AssemblyRuntime.vec(spec.panel)
 	game.box(panel,Vector3(.1,.6,0),Vector3(.14,1.2,1.65),steel,true)
 	for index in range(2):
@@ -485,10 +486,10 @@ func undo(subject: String) -> Dictionary:
 	return {"handled":false,"error":""}
 
 func capture() -> Dictionary:
-	return {"version":3,"assembly":assembly_id,"receiver":receiving_assembly,"path":path,"goal":goal,"moving":moving,"blocked_reason":blocked_reason,"handoff":handoff,"withdrawal":withdrawal,"park":park}
+	return {"version":4,"assembly":assembly_id,"receiver":receiving_assembly,"path":path,"goal":goal,"moving":moving,"blocked_reason":blocked_reason,"handoff":handoff,"withdrawal":withdrawal,"park":park}
 
 func validate(data: Variant, candidate: AssemblyModel = null, world: Dictionary = {}) -> Array[String]:
-	if not Codec.same_keys(data,capture().keys()) or not Codec.number(data.version) or data.version != 3:return ["Invalid foot carrier state."]
+	if not Codec.same_keys(data,capture().keys()) or not Codec.number(data.version) or data.version != 4:return ["Invalid foot carrier state."]
 	if not Codec.number(data.park,1) or data.park < 0:return ["Invalid foot carrier sole support."]
 	if not data.assembly is String or not spec.assignments.has(data.assembly) or data.receiver!=spec.assignments[data.assembly]:return ["Unknown prepared-foot handoff."]
 	if not data.moving is bool or not data.blocked_reason is String or data.handoff not in ["","withdraw","capture"] or not Codec.number(data.withdrawal,1) or data.withdrawal < 0:return ["Invalid foot carrier flags."]

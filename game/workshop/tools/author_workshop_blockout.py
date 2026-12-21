@@ -31,12 +31,19 @@ FOOT_STORES = {"right_foot": (-7, 12.3)}
 # jig holds the sole datum SOLE_Y above the floor, the sole support's handover;
 # the Foot Bay pad is the ankle cradle's crane pickup and holds the foot kit racks.
 SOLE_Y = .55
+# The foot dispatch (jig, pit, kit table, panels, the foot rig's source and the
+# sole datum) sits 1.70 m south of its first place so the jig-held and rolled
+# foot stay 0.6 m short of the tailstock portal (leg holder Revision 3.2).
+FOOT_DZ = -1.70
 CRADLE_PAD = (-7, 7.3)
 # Left shin, fork and spar racks from X, one pitch apart; each right rack sits
 # right_x, right_z beyond its left one.
 LEG_RACKS = dict(x=-10.5, z=18.5, pitch=3.0, right_x=1.5, right_z=.7)
-ARM_PARKING_Z = -6.3
+ARM_PARKING_Z = -7.75
 ARM_STATION_Z = 9.9
+# The arm cassette crosses the tailstock portal (crosshead top 6.4) on its way
+# from parking to the station: its underside travels 0.6 m above it.
+CASSETTE_LIFT = 7.0
 RIGHT_ARM_STORE = (21, -6.3)
 # Empty and called hooks change lane in front of the gantry at Z, empty hooks
 # travel at empty_y and called platforms cross at call_y.
@@ -300,7 +307,7 @@ def orientation():
 
 
 def leg_holder_rail():
-    """The leg rig (design/game/leg-holder-and-gantry-grip.md, Revision 3.1):
+    """The leg rig (design/game/leg-holder-and-gantry-grip.md, Revision 3.2):
     a transfer table carrying a mastless bogie and both galleries, one outboard
     strongback per hand, a fixed tailstock portal and headstock cross-track at
     the build station, and a fixed tower at each bay stop. Holder members are in
@@ -332,11 +339,14 @@ def leg_holder_rail():
             bogie=dict(member=[1.95,2.25], y=[.05,.40], z=[-3.0,.9], cross=[.6,.9], cross_y=[.05,.30],
                        wheel=dict(x=2.10, z=[-2.7,.3], size=[.16,.20,.28]),
                        cradles=[[3.0,3.5],[4.2,4.6]], cradle_y=[.40,.50], wall=.08, wall_top=.70)),
-        # Fork advancing along the lane onto the pallet's lug pins (3.1). Legs
-        # are 0.24 m (|x| 1.60-1.84, design 1.90) to clear the foot kit table.
+        # Fork on the pallet's lug pins (3.1): the faceplate is fixed at the
+        # carriage's north face (z 7.40-7.60) and each arm telescopes, a 1.0 m
+        # sleeve and a slide whose tip is at z 8.60 / 8.85 / 9.45 for the
+        # `quill` stops OPEN / HOLD / ENGAGED (3.2). Legs are 0.24 m (|x|
+        # 1.60-1.84, design 1.90).
         tailstock=dict(legs=[1.60,1.84], z=[6.8,7.6], top=6.4, crosshead=.4, carriage_half=.30, parked_axis=5.60,
-                       quill=dict(open=0.0, hold=.25, engaged=.85), face_open=6.75, arm=[.95,1.15], arm_length=1.85,
-                       arm_half=.12, face=dict(half_x=1.15, half_y=.25, depth=.20)),
+                       quill=dict(open=0.0, hold=.25, engaged=.85), arm=[.95,1.15], arm_length=1.85, sleeve=1.0,
+                       arm_half=.12, slide_half=.10, face=dict(half_x=1.15, half_y=.25, depth=.20)),
         headstock=dict(track_z=[19.6,20.6], parked_x=18.0, cup=dict(y=[9.00,9.75], half=.55), retract=.9),
         pallet=dict(width=1.6, thickness=.15, length=3.5, centre=-.80, opening=.35, pins=[.80,1.05], pin=.12),
         galleries=dict(deck=[2.15,3.00], z=[12.0,18.1], leaf=1.65, cuts=[[2.6,3.0],[4.5,6.3]], heights=[1.50,1.50,3.20],
@@ -366,8 +376,8 @@ def contract():
                    shoulders=[[10.8, 15.8, 26], [15.2, 15.8, 26]],
                    head_base=[13, 16.8, 26]),
         rail=leg_holder_rail(),
-        foot_dispatch=dict(sole_source=pose([LIMB_X,SOLE_Y,7]),
-                           sole_route=[pose([LIMB_X,SOLE_Y,7]),pose([LIMB_X,LYING_Y,7]),
+        foot_dispatch=dict(sole_source=pose([LIMB_X,SOLE_Y,r(7+FOOT_DZ)]),
+                           sole_route=[pose([LIMB_X,SOLE_Y,r(7+FOOT_DZ)]),pose([LIMB_X,LYING_Y,r(7+FOOT_DZ)]),
                                        pose([LIMB_X,LYING_Y,9.4]),pose([LIMB_X,LYING_Y,9.4],[90,0,0])]),
         foot_storage={owner:pose([x,2,z]) for owner,(x,z) in FOOT_STORES.items()},
         chest_storage=pose([STORAGE["chest"][0],.85,STORAGE["chest"][1]]),
@@ -376,7 +386,7 @@ def contract():
         backpack=dict(closed_rotation=[90,0,0]),
         cassette=dict(size=[2,.2,9], source_shoulder=[LIMB_X,1.55,ARM_STATION_Z],
                       parked_shoulder=[LIMB_X,1.55,ARM_PARKING_Z], saddles=[1.35,4.05,6.05],
-                      transfer_bottom=4.8, folded_clamp_top=1.7),
+                      transfer_bottom=CASSETTE_LIFT, folded_clamp_top=1.7),
         arm_delivery=dict(source_shoulder=[LIMB_X,1.55,ARM_STATION_Z],upend_y=9.6,
                           approach_distance=1.13,head_height=1.35,rig_overhead=23.0,
                           right_store_shoulder=[RIGHT_ARM_STORE[0],1.55,RIGHT_ARM_STORE[1]]),
@@ -1044,24 +1054,25 @@ def foot_jig():
     1.2 m beyond the toe, two cantilevered clamp beams, rear and toe jaws, a toe
     carriage and a core prop. Coarse boxes; world metres. The foot body sits at
     the sole support's handover pose, axis at foot Z600."""
-    home=[LIMB_X,r(SOLE_Y+.8),6.3]
+    dz=FOOT_DZ
+    home=[LIMB_X,r(SOLE_Y+.8),r(6.3+dz)]
     axis_y=r(SOLE_Y+.6)
     return dict(home=pose(home),axis=[LIMB_X,axis_y,0],roll_speed=11.25,roll_tolerance=1.0,
-        head=dict(center=[LIMB_X,.75,3.2],size=[1.2,1.5,.5],disc=.45),
+        head=dict(center=[LIMB_X,.75,r(3.2+dz)],size=[1.2,1.5,.5],disc=.45),
         # Beam and jaw boxes in the roll frame: x across, y from the axis, z world.
-        beams=dict(x=.74,y=-.47,z=[3.45,7.9],size=[.12,.16]),
-        rear_jaws=dict(x=.66,y=-.26,z=[6.0,7.3],size=[.1,.22,.22]),
-        carriage=dict(z_joined=5.35,offsets={"build":.30,"joined":0.0,"stow":1.05},speed=.15,tolerance=.002,
+        beams=dict(x=.74,y=-.47,z=[r(3.45+dz),r(7.9+dz)],size=[.12,.16]),
+        rear_jaws=dict(x=.66,y=-.26,z=[r(6.0+dz),r(7.3+dz)],size=[.1,.22,.22]),
+        carriage=dict(z_joined=r(5.35+dz),offsets={"build":.30,"joined":0.0,"stow":1.05},speed=.15,tolerance=.002,
                       size=[1.56,.12,.36],y=-.47,jaw_x=.66,jaw_y=-.26),
-        prop=dict(z=7.0,stops={"retracted":0.0,"pin_line":r(home[1]+.109-.191),"prep":r(home[1]+.109-.191+.25)},
+        prop=dict(z=r(7.0+dz),stops={"retracted":0.0,"pin_line":r(home[1]+.109-.191),"prep":r(home[1]+.109-.191+.25)},
                   speed=.25,tolerance=.003,pad=[.7,.04,.7],column=.3),
         # The roll sweep (±0.95 m about the centreline) waits for the player to step out.
-        sweep=dict(half_width=1.25,z=[2.9,8.3],height=2.4),
-        panel=[r(LIMB_X+2.3),0,5.6],
-        kit_table=dict(center=[11.75,.4,5.5],size=[1.0,.8,3.2]),
+        sweep=dict(half_width=1.25,z=[r(2.9+dz),r(8.3+dz)],height=2.4),
+        panel=[r(LIMB_X+2.3),0,r(5.6+dz)],
+        kit_table=dict(center=[11.75,.4,r(5.5+dz)],size=[1.0,.8,3.2]),
         # Rig-base pit: room for the parked sole support and sole pallet #1
         # (|x| 1.10 for its lug pins, 3.5 m long under the foot), 1.8 m deep.
-        pit=dict(x=[r(LIMB_X-1.1),r(LIMB_X+1.1)],z=[4.35,8.95],depth=1.8))
+        pit=dict(x=[r(LIMB_X-1.1),r(LIMB_X+1.1)],z=[r(4.35+dz),r(8.95+dz)],depth=1.8))
 
 
 def cradle_task(data, carrier, park):
@@ -1153,9 +1164,11 @@ def delivery_inputs(layout, data):
     carrier=layout["foot_carrier"]
     # FA-01's scene origin is (0,.8,-.7) relative to its sole datum.
     # The receiver is the leg rig's lying root (LYING_Y) with that offset.
-    carrier.update(source_pose=pose([LIMB_X,r(SOLE_Y+.8),6.3]), receiver_pose=pose([LIMB_X,r(LYING_Y+.7),10.2],[90,0,0]),
-                   route=[pose([LIMB_X,r(SOLE_Y+.8),6.3]),pose([LIMB_X,r(LYING_Y+.8),6.3]),pose([LIMB_X,r(LYING_Y+.8),8.7]),pose([LIMB_X,r(LYING_Y+.7),10.2],[90,0,0])],
-                   durations=[10,5,8],panel=[LIMB_X-2.9,0,7],contacts=[[-.43,-.8,1.13],[.43,-.8,1.13]],
+    home_z=r(6.3+FOOT_DZ)
+    carrier.update(source_pose=pose([LIMB_X,r(SOLE_Y+.8),home_z]), receiver_pose=pose([LIMB_X,r(LYING_Y+.7),10.2],[90,0,0]),
+                   route=[pose([LIMB_X,r(SOLE_Y+.8),home_z]),pose([LIMB_X,r(LYING_Y+.8),home_z]),pose([LIMB_X,r(LYING_Y+.8),8.7]),pose([LIMB_X,r(LYING_Y+.7),10.2],[90,0,0])],
+                   # The level run from the dispatch to the portal is 4.1 m at the same speed.
+                   durations=[10,8.5,8],panel=[LIMB_X-2.9,0,r(7+FOOT_DZ)],contacts=[[-.43,-.8,1.13],[.43,-.8,1.13]],
                    sole_pad_size=[.18,.07,.66], assembly="foot",receiver_owner="left_leg",receiver_slot="foot",
                    assignments={"foot":"left_leg","right_foot":"right_leg"},
                    sole_route=data["foot_dispatch"]["sole_route"],root_offset=[0,.8,-.7])
@@ -1301,7 +1314,7 @@ def delivery_inputs(layout, data):
         rig_clearance=2.21,up_y=7.9,overhead_y=23.,rack_contacts=[],console_position=data["crane"]["console"],park_position=list(park),
         source_pose=pose([LIMB_X,0,ARM_PARKING_Z]),receiver_pose=pose([LIMB_X,0,ARM_STATION_Z]),
         # Landing target over the parking: the approach carries the rig down the bay.
-        **plan([LIMB_X,0,ARM_PARKING_Z],[LIMB_X,0,ARM_STATION_Z],lift=[up(4.8)],approach=[up(4.8),[0,0,0]]),
+        **plan([LIMB_X,0,ARM_PARKING_Z],[LIMB_X,0,ARM_STATION_Z],lift=[up(CASSETTE_LIFT)],approach=[up(CASSETTE_LIFT),[0,0,0]]),
         approach=dict(axis=[0,-1,0],distance=0))
     arm_station=data["arm_delivery"]["source_shoulder"]
     for side,sign in [("left",-1),("right",1)]:

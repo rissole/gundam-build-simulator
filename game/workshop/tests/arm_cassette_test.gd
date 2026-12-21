@@ -27,7 +27,7 @@ func run() -> void:
 	expect(matching,"all cassette source meshes and actual physics shapes agree during partial lock travel between physics ticks")
 	if not command(crane,"resume"):finish();return
 	expect(game.model.assemblies.arm_cassette.location=="support:crane_rigging","crane owns the lifted cassette")
-	expect(game.model.assemblies.left_arm.location=="support:arm_cassette" and is_equal_approx(game.runtime.node("left_arm").global_position.y,6.35),"retained arm follows its cassette above the foot crossing without changing owner")
+	expect(game.model.assemblies.left_arm.location=="support:arm_cassette" and is_equal_approx(game.runtime.node("left_arm").global_position.y,float(preload("res://scripts/hangar_layout.gd").layout().workshop.cassette.transfer_bottom)+1.55),"retained arm follows its cassette above the foot crossing without changing owner")
 	if not command(crane,"go:receiver"):finish();return
 	expect(crane.request("down").is_empty(),"crane starts lowering cassette into station")
 	crane.physics(4.75);crane.request("stop")

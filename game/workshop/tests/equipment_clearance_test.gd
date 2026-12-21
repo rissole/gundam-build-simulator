@@ -201,9 +201,10 @@ func measure(equipment: String, state: String, loads: Array, holder: Array = [],
 				_row(equipment,state,item.name+":"+box.id,hit.name,hit.clearance,_required(box.id,hit.name),hit.name)
 	for member in holder:
 		var mine: Array[RID]=[]
-		# The holder's noses pass through windows in the outer pads to the
-		# structure (user approval 2026-12-21): never an armour finding.
-		if member.id.begins_with("CradleNose"):continue
+		# Extended noses pass through windows in the outer pads to the structure
+		# (user approval 2026-12-21; _pad_windows checks they fit them): never an
+		# armour finding. Retracted noses are structure like the heads.
+		if member.id.begins_with("CradleNose") and member.contact:continue
 		for hit in _clearances(member.pose,member.size,ENV_LAYER,mine):
 			if member.contact:
 				# Contacts touch the structure by design; only armour plates
@@ -259,12 +260,8 @@ static func _state_family(state: String) -> String:
 ## P1 and P3 (the leg holder) are resolved by the one-sided outboard holder
 ## (design/game/leg-holder-and-gantry-grip.md, Revision 3.1): no leg rows defer.
 func _deferral(row: Dictionary) -> String:
-	var member: String=_family(row.member)
-	# R3.1-T: Revision 3.1 puts the tailstock portal (z 6.8–7.6, arms to 9.45)
-	# over the foot dispatch, where the jig rolls the foot and the crane lands
-	# the right foot (coarse envelopes; the real foot passes in the stage
-	# sequence). Open design item: move the dispatch or the portal.
-	if row.equipment in ["crane","foot rig"] and member.begins_with("Tailstock"):return "R3.1-T tailstock portal over the foot dispatch"
+	# R3.1-T (the tailstock portal over the foot dispatch) is resolved: the
+	# dispatch moved 1.70 m south and the fork telescopes (Revision 3.2).
 	# P2 (the gantry's hold through the rear skirts) is resolved: the grip
 	# takes the PV-100 horns in the rear outer windows (gantry grip, Part 2).
 	return ""
@@ -344,7 +341,21 @@ func _leg_rig_row(label: String, state: Dictionary, loads: Array) -> void:
 		for hit in _clearances(member.pose,member.size,PhysicsLayers.WORLD,own):
 			_row("leg rig",label,"holder:"+member.id,hit.name,hit.clearance,HOLDER_WORLD,member.id)
 
+## The outer pad windows (design: look change 2, approved 2026-12-21), leg
+## frame y from the sole: LG-410 mid-calf for the shin nose, LG-210's
+## lower-edge notch for the fork nose.
+const PAD_WINDOWS = {"shin":[2.69,2.91],"fork":[5.98,6.22]}
+
+## Each pickup nose lies inside its pad window along the leg.
+func _pad_windows() -> void:
+	var holder: Dictionary=rail.spec.holder
+	for i in holder.stations.size():
+		var station: String=["shin","fork"][i]
+		var band: Array=holder.noses[i].y;var window: Array=PAD_WINDOWS[station]
+		expect(float(band[0])>=float(window[0])-.001 and float(band[1])<=float(window[1])+.001,"the "+station+" nose (y "+str(band)+") lies inside its pad window "+str(window))
+
 func _leg_states() -> void:
+	_pad_windows()
 	var lift_max: float=rail._lift_max()
 	var q: Dictionary=rail.spec.tailstock.quill
 	for leg in ["left_leg","right_leg"]:

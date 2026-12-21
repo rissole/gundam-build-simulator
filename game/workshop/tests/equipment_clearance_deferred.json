@@ -1,13 +1,1 @@
-{
-  "R3.1-T tailstock portal over the foot dispatch | TailstockArm | right_foot:ankle_guards | right_foot crane trip": 0.22,
-  "R3.1-T tailstock portal over the foot dispatch | TailstockArm | right_foot:foot_shell | right_foot crane trip": 0.22,
-  "R3.1-T tailstock portal over the foot dispatch | TailstockCarriage | right_foot:ankle_guards | right_foot crane trip": -0.73,
-  "R3.1-T tailstock portal over the foot dispatch | TailstockCarriage | right_foot:foot_shell | right_foot crane trip": -0.35,
-  "R3.1-T tailstock portal over the foot dispatch | TailstockCrosshead | right_foot:ankle_guards | right_foot crane trip": -0.6,
-  "R3.1-T tailstock portal over the foot dispatch | TailstockCrosshead | right_foot:foot_shell | right_foot crane trip": 0.3,
-  "R3.1-T tailstock portal over the foot dispatch | TailstockFace | right_foot:ankle_guards | right_foot crane trip": -0.73,
-  "R3.1-T tailstock portal over the foot dispatch | TailstockFace | right_foot:foot_shell | right_foot crane trip": -0.35,
-  "R3.1-T tailstock portal over the foot dispatch | TailstockLeg | foot:ankle_guards | foot rolled  on the foot jig": 0.28,
-  "R3.1-T tailstock portal over the foot dispatch | TailstockQuill | right_foot:ankle_guards | right_foot crane trip": -0.55,
-  "R3.1-T tailstock portal over the foot dispatch | TailstockQuill | right_foot:foot_shell | right_foot crane trip": -0.3
-}
+{}

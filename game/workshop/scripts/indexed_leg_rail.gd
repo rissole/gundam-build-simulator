@@ -261,7 +261,12 @@ func throw_gallery(side: String, stop: int) -> String:
 	_sync_moving();_refresh()
 	return ""
 
-func _gallery_error(_side: String, stop: int) -> String:
+## The gallery on the active strongback's side (the leg's outer side).
+func _strongback_gallery() -> String:return "gallery_l" if lane=="left" else "gallery_r"
+
+func _gallery_error(side: String, stop: int) -> String:
+	# The leaf cuts line up with the struts only with the bogie home on the table.
+	if side==_strongback_gallery() and stop!=0 and not on_table():return "Drive the bogie back onto the table first."
 	if stop==2 and (absf(roll_deg-180)>EPS or roll_height_m<_lift_max()-EPS):return "HIGH only with the leg rolled to 180 and raised."
 	return ""
 
@@ -587,7 +592,7 @@ func snapshot_pose(state: Dictionary) -> Dictionary:
 	var towers: Dictionary={}
 	if absf(float(state.travel_z)-float(spec.bay_z))<=EPS:towers[state.lane]={"y":trunnion.y,"tilt":tilt}
 	var pallet: Variant=null
-	if state.get("latched",false):pallet=layout.cradle.spindle_frame(tail_axis,state.tail_quill,state.roll_deg)
+	if state.get("latched",false):pallet=layout.cradle.slide_frame(tail_axis,state.tail_quill,state.roll_deg)
 	else:
 		var carrier=_carrier()
 		if carrier!=null and carrier.has_method("pallet_frame"):pallet=carrier.pallet_frame()
@@ -732,8 +737,10 @@ func _moving_prefixes(fields: Array) -> Array:
 			"travel_z":result.append_array(["CradleBogie","CradleWheel","CradleSeat","CradleWall","CradleBeam","CradleTrunnion","CradleStrut","CradleHead","CradleNose"])
 			"tilt_deg","rise_m":result.append_array(strongback+["BayTowerCarriage_"+lane,"BayTowerSlew_"+lane])
 			"release":result.append_array(strongback.slice(2))
-			"roll_deg","roll_height_m":result.append_array(["TailstockCarriage","TailstockFace","TailstockQuill","TailstockArm","Pallet","HeadstockColumn","HeadstockArm","HeadstockCup"])
-			"tail_carriage","tail_quill":result.append_array(["TailstockCarriage","TailstockFace","TailstockQuill","TailstockArm"]+(["Pallet"] if tail_latched else []))
+			"roll_deg","roll_height_m":result.append_array(["TailstockCarriage","TailstockFace","TailstockArm","Pallet","HeadstockColumn","HeadstockArm","HeadstockCup"])
+			# The faceplate and arm sleeves ride the carriage; the slides carry the pallet.
+			"tail_carriage":result.append_array(["TailstockCarriage","TailstockFace","TailstockArm"]+(["Pallet"] if tail_latched else []))
+			"tail_quill":result.append_array(["TailstockArm_"]+(["Pallet"] if tail_latched else []))
 			"headstock":result.append_array(["HeadstockCarriage","HeadstockColumn","HeadstockArm","HeadstockCup"])
 			"gallery_l":result.append("GalleryL")
 			"gallery_r":result.append("GalleryR")
@@ -756,7 +763,15 @@ func motion_error(from: Dictionary, to: Dictionary, contact: bool = false) -> St
 		for id in layout.cradle.pieces:
 			var piece: Dictionary=layout.cradle.pieces[id]
 			if piece.solid and moves.call(str(id)):excluded.append(piece.body.get_rid())
-	else:excluded=layout.cradle.hardware.duplicate()
+	else:
+		excluded=layout.cradle.hardware.duplicate()
+		# A gallery leaf meets the active strongback's struts and heads: they
+		# stay obstacles to it.
+		if changed_fields.any(func(field):return field in ["gallery_l","gallery_r"]):
+			var strongback: String="Cradle%s_"+("L" if lane=="left" else "R")
+			for id in layout.cradle.pieces:
+				var piece: Dictionary=layout.cradle.pieces[id]
+				if piece.solid and ["Beam","Strut","Head","Nose","Trunnion"].any(func(part):return str(id).begins_with(strongback%part)):excluded.erase(piece.body.get_rid())
 	var shapes: Array[Dictionary]=[]
 	var carried: bool=game.model.assemblies[active_assembly].parent.is_empty() and from.engaged
 	var leg_moves: bool=carried and changed_fields.any(func(field):return field in ["index_x","travel_z","tilt_deg","rise_m","roll_deg","roll_height_m"])
@@ -791,7 +806,23 @@ func motion_error(from: Dictionary, to: Dictionary, contact: bool = false) -> St
 	var load_linear: bool=linear or (changed_fields==["rise_m"] and from.engaged and to.engaged and from.release==0 and to.release==0)
 	var groups=[{"shapes_at":rig,"linear":linear}]
 	if not shapes.is_empty():groups.append({"shapes":shapes,"margin":.001,"linear":load_linear})
-	return EquipmentRegistry.Motion.sweep(self,groups,maxi(1,samples),func(t):return state_at.call(t).frame,without_passengers(excluded)).get("error","")
+	return EquipmentRegistry.Motion.sweep(self,groups,maxi(1,samples),func(t):return state_at.call(t).frame,_with_moving_passengers(excluded,moves,changed_fields)).get("error","")
+
+## `excluded` plus the passengers this motion carries. A rider and their hand
+## load ride only when the motion moves the deck, leaf, stair or table under
+## them (index moves them all, a gallery lever its own gallery); loose parts
+## ride only a moving gallery or table. In a roll, fold, lift or stroke they
+## are in the way, and the motion waits for them.
+func _with_moving_passengers(excluded: Array[RID], moves: Callable, fields: Array) -> Array[RID]:
+	var result: Array[RID]=excluded.duplicate()
+	var floor=EquipmentRegistry.rider_floor(game)
+	if floor!=null and carries(floor) and moves.call(str(floor.get_meta("layout_piece",""))):
+		Sweep.collect_rids(game.player,result)
+		var held=carried_body()
+		if held!=null:Sweep.collect_rids(held,result)
+	if fields.any(func(field):return field in ["index_x","gallery_l","gallery_r"]) and game.get("equipment")!=null:
+		for body in game.equipment.loose_passengers(self):Sweep.collect_rids(body,result)
+	return result
 
 func _pose() -> void:
 	var at=snapshot_pose(_state())
@@ -815,6 +846,19 @@ func sync_pallet() -> void:
 func carries(body: CollisionObject3D) -> bool:
 	return is_ancestor_of(body) or (is_instance_valid(layout) and layout.cradle.walk_surface(body))
 
+## Loose parts resting on a gallery deck or leaf ride it (and the table's index).
+func cargo_decks() -> Array[Dictionary]:
+	var result: Array[Dictionary]=[]
+	if not is_instance_valid(layout) or layout.get("cradle")==null:return result
+	for id in layout.cradle.pieces:
+		var name: String=str(id)
+		if not name.begins_with("Gallery") or not (name.ends_with("_Deck") or name.contains("_Leaf_")):continue
+		var piece: Dictionary=layout.cradle.pieces[id]
+		if not piece.get("solid",false):continue
+		var size: Vector3=piece.shape.shape.size
+		result.append({"body":piece.body,"bounds":AABB(Vector3(-size.x/2,size.y/2-.01,-size.z/2),Vector3(size.x,.06,size.z))})
+	return result
+
 ## The ghost shows only the current manual objective's target, fixed until that
 ## objective is done, whatever control is pressed.
 func manual_target(_objective: Dictionary) -> Variant:
@@ -834,10 +878,15 @@ func objective_target() -> Variant:
 		"support:under","support:away","support:open":
 			var q: Dictionary=spec.tailstock.quill
 			state.tail_quill={"support:under":float(q.engaged),"support:away":float(q.hold),"support:open":float(q.open)}[command]
-			state.tail_carriage=1.0 if command=="support:open" else 0.0;member="TailstockFace"
+			state.tail_carriage=1.0 if command=="support:open" else 0.0;member="TailstockArm_-1"
 		"gallery_l:stow","gallery_l:low","gallery_l:high","gallery_r:stow","gallery_r:low","gallery_r:high":
 			var side: String=command.get_slice(":",0)
 			state[side]=float(GALLERY_STOPS.find(command.get_slice(":",1)));member=("GalleryL" if side=="gallery_l" else "GalleryR")+"_Deck"
+	# The empty holder's moves show its strongback beam at the next stop.
+	var empty: Dictionary={"lower":{"tilt_deg":0.0,"rise_m":0.0},"travel:home":{"travel_z":float(spec.home_z),"tilt_deg":0.0,"rise_m":0.0},
+		"travel:bay":{"travel_z":float(spec.bay_z)},"table:build":{"index_x":float(spec.station_x)},"table:hip":{"index_x":_lane_x()},"table:park":{"index_x":_parking_x()}}
+	if member.is_empty() and not _carrying() and empty.has(command):
+		state.merge(empty[command],true);member="CradleBeam_"+("L" if lane=="left" else "R")
 	if not member.is_empty():
 		var records: Array=layout.cradle.geometry(snapshot_pose(state))
 		for record in records:
@@ -962,6 +1011,7 @@ func validate(data: Variant, candidate: AssemblyModel = null, world: Dictionary 
 	if (data.roll_deg!=0 or data.roll_height_m!=0) and not at_build:return ["Turnover is only supported at the build station."]
 	if data.roll_deg!=0 and absf(data.roll_height_m-_lift_max())>EPS:return ["Raise the turnover before rolling."]
 	if (data.gallery_l=="high" or data.gallery_r=="high") and (data.roll_deg!=180 or absf(data.roll_height_m-_lift_max())>EPS):return ["A gallery is HIGH only at roll 180, raised."]
+	if not table and data.get("gallery_l" if str(data.assembly)=="left_leg" else "gallery_r")!="stow":return ["The strongback-side gallery is stowed while the bogie is off the table."]
 	var load: Dictionary=model.assemblies[data.assembly]
 	var occupant: String=model.support_occupant(support)
 	if not occupant.is_empty() and occupant!=data.assembly:return ["The leg rig carries a different selected leg."]

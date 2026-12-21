@@ -1,17 +1,19 @@
 extends "res://tests/kit/harness.gd"
-## The leg holder (design/game/leg-holder-and-gantry-grip.md, Revision 3.1) with
+## The leg holder (design/game/leg-holder-and-gantry-grip.md, Revision 3.2) with
 ## its real geometry and a small supplied model: physical controls, the
 ## tailstock, headstock and gallery strokes, the empty-holder rule, the turnover
-## cycle on the heads, travel and the tower's tilt and rise, the empty return,
-## NEXT LEG, ghosts and at-rest saves. The foot rig is a stub here (its pallet
-## hand-off with the real rig is in foot_pallet_test). Mechanical evidence only;
-## control feel and readability need a player.
+## cycle on the heads, riders who are in a stroke's way, travel and the tower's
+## tilt and rise, the empty return, NEXT LEG, ghosts and at-rest saves. The
+## foot rig is a stub here (its pallet hand-off with the real rig is in
+## foot_rig_test). Mechanical evidence only; control feel and readability need
+## a player.
 const Rail = preload("res://scripts/indexed_leg_rail.gd")
 const Layout = preload("res://scripts/hangar_layout.gd")
 const RigTarget = preload("res://scripts/rig_target.gd")
 const EquipmentButton = preload("res://scripts/equipment_button.gd")
 class Game extends "res://tests/kit/model_workshop.gd":
 	var camera: Camera3D
+	var player: CharacterBody3D
 	var manual_control_guidance = {"machine":null,"objective":{}}
 	var primitives = preload("res://scripts/primitives.gd").new()
 	func material(color: Color, metal: float = 0.0) -> Material:return primitives.material(color,metal)
@@ -179,7 +181,7 @@ func run() -> void:
 	carrier.home=false
 	expect(rail.stroke_tailstock("in").contains("Seat the foot"),"IN waits for the foot rig to seat the pallet")
 	carrier.bolted=true
-	carrier.frame=holder.cradle.spindle_frame(float(spec.lying_y),0.0,0.0)
+	carrier.frame=holder.cradle.spindle_frame(float(spec.lying_y),0.0)
 	expect(rail.manual_state().tailstock=="open","the tailstock starts open")
 	stroke("in")
 	expect(rail.tailstock_state()=="engaged" and rail.tail_latched and rail.manual_state().tailstock=="engaged","IN runs the carriage down and the quill onto the lug pins")
@@ -193,10 +195,24 @@ func run() -> void:
 	refusal("lift+","RELEASE","lift needs the clamps released")
 	refusal("lever","Park the headstock","the table needs the heads parked")
 	refusal("lift+","RELEASE","turnover before release is refused")
+	# A player on the left gallery deck, which the fold does not move, rides
+	# the rig but is in the struts' way: the fold waits, then resumes.
+	var player=CharacterBody3D.new();player.collision_layer=PhysicsLayers.PLAYER;player.collision_mask=0
+	var reach=CollisionShape3D.new();reach.shape=BoxShape3D.new();reach.shape.size=Vector3(.3,.3,.3);reach.position=Vector3(.7,.3,0)
+	player.add_child(reach);game.add_child(player);game.player=player
+	var g: Dictionary=spec.galleries
+	player.global_position=Vector3(spec.station_x-(g.deck[0]+g.deck[1])/2.0,float(g.heights[1]),float(spec.home_z)-float(spec.holder.trunnion.y)+float(spec.holder.stations[0])-.8)
+	await physics_frame;await physics_frame
+	expect(rail.rider()==player,"the player standing on the deck rides the rig")
 	expect(rail.request("clamps").is_empty(),"RELEASE at the station with the heads gripping")
 	tick(3)
 	expect(rail.release>0 and rail.release<5 and rail.moving,"pins, noses and struts move through the linkage")
-	settle();expect(rail.release==5 and rail.engaged,"RELEASE folds the struts; the heads keep the leg")
+	for step in range(300):
+		if not rail.blocked_reason.is_empty() or rail.release>=5-rail.EPS:break
+		tick()
+	expect(rail.release<5 and rail.release>=3.0-rail.EPS and rail.blocked_reason=="Step out of the travel area.","the strut fold waits for a rider on a deck it does not move: release %.2f %s"%[rail.release,rail.blocked_reason])
+	player.global_position=Vector3(0,-40,0);await physics_frame
+	settle();expect(rail.release==5 and rail.engaged,"RELEASE folds the struts once the rider steps away; the heads keep the leg")
 	expect(rail.supports_construction("left_leg"),"heads gripping at release 5 still support construction")
 	braces.missing="Engage both knee braces first."
 	refusal("lift+","knee braces","the turnover needs locked braces");braces.missing=""
@@ -232,6 +248,13 @@ func run() -> void:
 	refusal("travel+","Stow the left gallery","the strongback-side gallery must stow before travel")
 	gallery("gallery_l",0)
 	braces.missing="Lock the braces.";refusal("travel+","braces","travel requires braces");braces.missing=""
+	# Off the table the strongback-side leaf stays stowed (its cuts line up
+	# with the struts only at home), and the struts stay obstacles to it.
+	rail.travel_z=spec.home_z+1.0;rail._pose();await physics_frame
+	expect(rail.throw_gallery("gallery_l",1).contains("Drive the bogie back onto the table"),"the strongback-side gallery stays stowed with the bogie off the table")
+	var mid: Dictionary=rail._state();var deployed: Dictionary=mid.duplicate();deployed.gallery_l=1.0
+	expect(not rail.motion_error(mid,deployed).is_empty(),"a leaf deploying into the strongback's struts is obstructed")
+	rail.travel_z=spec.home_z;rail._pose();await physics_frame
 
 	# Ghost follows the objective's target, green once it is reached.
 	game.manual_control_guidance={"machine":rail,"objective":{"command":"travel:bay"}}
@@ -278,7 +301,16 @@ func run() -> void:
 	pins.locked=true
 	clamps();expect(rail.release==5 and not rail.engaged,"RELEASE at the dock leaves the holder empty")
 	access.opened=false
+	# The empty holder's moves still show a target: its strongback at the stop.
+	for command in ["lower","travel:home","table:build"]:
+		game.manual_control_guidance={"machine":rail,"objective":{"command":command}};rail._refresh()
+		var empty_target=rail.objective_target()
+		expect(empty_target is Dictionary and empty_target.member=="CradleBeam_L" and rail.ghost.visible,"the empty holder's "+command+" shows the strongback at its stop")
+	game.manual_control_guidance={"machine":rail,"objective":{"command":"lower"}};rail._refresh()
 	jog("rise-");expect(rail.tilt_deg==0 and rail.rise_m==0,"the empty holder lowers, then lies back on the bogie")
+	var lowered=rail.objective_target()
+	expect(lowered is Dictionary and holder.cradle.pieces.CradleBeam_L.visual.global_transform.origin.distance_to(lowered.pose.origin)<.01,"the lowered strongback meets its ghost")
+	game.manual_control_guidance={"machine":null,"objective":{}};rail._refresh()
 	jog("travel-");lever(spec.station_x)
 	expect(rail.at_home() and rail.release==5,"the folded empty holder returns home (empty-holder rule)")
 	# Foot T06 returns the pallet to the foot rig: tailstock IN, rig bolted, OPEN.
