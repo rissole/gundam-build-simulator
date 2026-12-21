@@ -89,3 +89,70 @@ Reviewer renders (temporary, in this folder):
 - **Assembled:** `a_front`, `a_side`, `a_low34`, `a_rear34`, `a_window`,
   `a_knuckle`.
 - **Guards off:** `s_front`, `s_side`, `s_34`.
+
+## Re-check (commit 622ecf8, snapshot-r2)
+
+**Verdict: accept.** Both required fixes hold and fix 3 is reproducible. All
+checks ran on `reviews/hip-11a/snapshot-r2.blend`.
+
+| Part breakup | Structural credibility | Kit finish | Match to sheet | Knuckle zone | Armour seats/removal | Game asset |
+| :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| 4 | 4 | 4 | 4 | **4** (was 3) | **4** (was 3) | 4 |
+
+**Removals.** I re-ran the same fit_check as r1: all front, rear and band armour
+as parts; frame, keel, sockets, context_hip and context_legs as context; full
+removal sequence.
+- 148/148 solids closed; 143 seated, 0 interfering.
+- **Paths 148/148.** PV-510-L/-R now lift clear, and both PV-511 hinges withdraw
+  outboard. In r1 these four were blocked at 140 mm and 18 mm.
+- PV-110 has no geometry left in the old keeper box (|X| 1.85–2.05, |Y| < 0.2,
+  Z 9.1–9.4).
+
+**Structure pull.** `knuckle_fix.py -- pull` (committed) gives 117/117 solids,
+120 seated, 0 interfering, paths 117/117 in the stand order. The chk_tubes
+clearance is 0.03 mm against a 0 requirement. That closes fix 3.
+
+**PV-510's catch still bears.** The catch is the block at |X| 1.997–2.106,
+Y ±0.07, Z 9.231–9.336.
+- Its underside rests on PV-511's latch top at Z 9.231, within 0.5 mm.
+- This is the same in the r1 and r2 snapshots. The removed keeper sat 18 mm
+  inboard and never touched the catch, so removing it took nothing away from the
+  seat.
+- The catch has nothing over it, so the plate lifts straight up (+Z, its
+  withdrawal).
+
+**Side knuckle view with the thigh** (`r2/r2_side_close`, `r2/r2_side`,
+`r2/r2_knuckle`). I traced rays along −X through the hip at |Y| ≤ 0.75 and counted
+how many pass through:
+
+| Z band | r1 | r2 |
+| --- | --- | --- |
+| 8.60–8.75 | 55% | 21% |
+| 8.75–8.90 | 15% | 1% |
+| 8.90–9.05 | 7% | 7% |
+
+- From Z 8.65 up, the only rays that pass are at the silhouette edge
+  (|Y| ≥ 0.6).
+- The daylight left is the strip under the skirt hem, Z 8.60–8.65. That strip is
+  the swing room for the cylinder eyes, and it reads as an intended shadow line,
+  not a hole.
+- The skirt reads as one continuous dark mass under the flat ring, as the sheet
+  draws it.
+- Minor look note, no action: the skirt is a plain smooth drum. Later detail could
+  facet it or add ribs toward the sheet's heavier cast look.
+
+**Not re-verified:** the claimed eye swing of ≥ 35.6 mm and pin lanes of 65.5 mm
+(`check` mode). The skirt stays inside r 0.60 and above Z 8.65, which is
+consistent with those claims. Skipping the hose loops is acceptable for this
+round.
+
+**Triangles:** the skirt adds about 2.9k per side. That's negligible against the
+306k total.
+
+Re-check renders (temporary): `reviews/hip-11a/r2/`, containing
+- `r2_side`
+- `r2_side_close`
+- `r2_knuckle`
+- `r2_low34`
+- `r2_latch`
+- `r2_latch_plateoff`
