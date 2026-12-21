@@ -69,6 +69,17 @@ func refused(machine: Node, action: String, reason: String, label: String) -> vo
 	driver.key(KEY_E);await frames(1);driver.key(KEY_E,false)
 	expect(not machine.moving and machine.capture()==before,label+": E there moves nothing")
 
+## Aims at a control whose prompt offers E (with `verb`, when given) and taps E.
+func press(machine: Node, action: String, label: String, verb: String = "") -> bool:
+	if not await approach(machine,action,label):return false
+	var p: Dictionary=prompt()
+	var offered: bool=p.key=="E" and p.detail.is_empty() and (verb.is_empty() or p.verb==verb)
+	expect(offered,label+": the prompt offers E"+(" "+verb if not verb.is_empty() else "")+", got "+_said(p))
+	if not offered:return false
+	driver.tap(KEY_E)
+	await frames(1)
+	return true
+
 ## Supplied finishes tick the machine without frames, so nobody rides it:
 ## the player steps off the rig first.
 func step_off() -> void:
@@ -80,14 +91,8 @@ func step_off() -> void:
 ## state is applied: motions the stage sequence completes). `moves` false: a
 ## switch with no motion (NEXT LEG); the caller checks its effect.
 func tap(machine: Node, action: String, label: String, verb: String = "", moves: bool = true, supplied: Dictionary = {}) -> bool:
-	if not await approach(machine,action,label):return false
-	var p: Dictionary=prompt()
-	var offered: bool=p.key=="E" and p.detail.is_empty() and (verb.is_empty() or p.verb==verb)
-	expect(offered,label+": the prompt offers E"+(" "+verb if not verb.is_empty() else "")+", got "+_said(p))
-	if not offered:return false
 	var before: Dictionary=machine.capture()
-	driver.tap(KEY_E)
-	await frames(1)
+	if not await press(machine,action,label,verb):return false
 	if not moves:
 		expect(machine.capture()!=before and not machine.moving,label+": the tap switches")
 		return machine.capture()!=before

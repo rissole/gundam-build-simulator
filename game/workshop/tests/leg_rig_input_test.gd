@@ -11,13 +11,18 @@ func run() -> void:
 	var waiting: String="Seat the foot on the leg rig first."
 	for action in ["tailstock","headstock","lever","clamps","travel+","next_leg","lift+","roll+","rise+_left","gallery_l"]:
 		await refused(rail,action,waiting,"fresh rig, foot on the foot rig: "+action)
-	await refused(rail,"rise+_right",  "Use the left tower.","fresh rig: the right tower")
+	await refused(rail,"rise+_right","Use the left tower.","fresh rig: the right tower")
 	await refused(carrier,"stop","The foot rig is stopped.","foot rig at dispatch: STOP")
 	await refused(carrier,"return","The foot rig is at dispatch.","foot rig at dispatch: BACK")
 	await refused(carrier,"sole+","The sole support is at handover.","foot rig at dispatch: SOLE UP")
 	await refused(carrier,"sole-","The sole support carries the foot.","foot rig at dispatch: SOLE DOWN")
 
 	# Leg pages 2-3: Next raises the foot, moves it to the leg rig and seats it.
+	# STOP halts it between stops; Next carries on.
+	if not await press(carrier,"advance","foot dock: Next"):finish("LEG_RIG_INPUT");return
+	expect(carrier.moving,"Next starts the foot rig")
+	if not await press(carrier,"stop","foot dock: STOP"):finish("LEG_RIG_INPUT");return
+	expect(not carrier.moving and carrier.path>0 and carrier.path<1,"STOP halts the foot rig between stops (%.3f)"%carrier.path)
 	for stop in range(3):
 		if not await tap(carrier,"advance","foot dock: Next "+str(stop+1)):finish("LEG_RIG_INPUT");return
 	expect(game.model.assemblies.foot.parent=="left_leg" and carrier.bolted_at_seat(),"three Next taps seat the foot on the left leg, the support still bolted to the pallet")
