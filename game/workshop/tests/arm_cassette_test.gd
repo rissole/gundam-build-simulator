@@ -43,8 +43,9 @@ func run() -> void:
 	supply_rig(crane,false)
 	if not command(crane,"up") or not command(crane,"go:park"):finish();return
 	expect(game.model.assemblies.left_arm.location=="support:arm_cassette" and cassette.occupant()=="left_arm","parking retains the same arm without rebuilding or replacing it")
+	# With both legs on the hip the empty holder stays released (struts folded).
 	if not index_to(rail.spec.station_x):finish();return
-	expect(rail.at_station() and rail.release==0 and not rail.moving,"leg cradle physically reclaims the cleared shared station")
+	expect(rail.at_station() and rail.release==5 and not rail.moving,"leg cradle physically reclaims the cleared shared station")
 	if not gantry_front("upper",false):finish();return
 	finish()
 
