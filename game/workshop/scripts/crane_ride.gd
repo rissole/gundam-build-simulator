@@ -246,8 +246,9 @@ func _pose() -> void:
 	if r.is_empty() != not visible:_configure_route()
 	if not visible:return
 	var frame := _deck_transform(crane._beam_pose())
-	root.global_transform = frame
-	body.global_transform = frame
+	# Crane refreshes can repeat within a tick; an unchanged pose is not re-set.
+	if root.global_transform != frame:root.global_transform = frame
+	if body.global_transform != frame:body.global_transform = frame
 	body.force_update_transform();PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
 	_update_cues()
 	_update_ghost()
@@ -348,7 +349,7 @@ func manual_target() -> Variant:
 	if not controls_ui.is_open:return null
 	var Marker = preload("res://scripts/manual_cue_marker.gd")
 	var box: Variant = Marker.bounds_of(ghost)
-	var load_box: Variant = Marker.bounds_of(load_ghost)
+	var load_box: Variant = load_ghost.bounds()
 	if box == null:return load_box
 	return box if load_box == null else box.merge(load_box)
 

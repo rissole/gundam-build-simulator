@@ -20,6 +20,10 @@ var runtime: AssemblyRuntime
 var assembly_id = ""
 var _dirty = true
 var material = ShaderMaterial.new()
+## Bumped when the copies are rebuilt or a copied mesh resource changes.
+var _revision := 0
+var _bounds_key: Array = []
+var _bounds: Variant = null
 
 func _init(shared: AssemblyRuntime) -> void:
 	runtime = shared
@@ -51,7 +55,10 @@ func show_target(id: String, target: Transform3D) -> void:
 		# Skip renderer proxies/outlines; batching keeps the originals at layer 0.
 		_copy_meshes(runtime.node(id),runtime.node(id).global_transform.affine_inverse())
 		_dirty = false
-	global_transform = target
+		_revision += 1
+	# Jogging re-sends the same pose most ticks; re-setting it would re-dirty
+	# every copied mesh.
+	if global_transform != target:global_transform = target
 	visible = get_child_count() > 0
 
 ## The same ghost for a machine part (a prop pad, a carriage) at its next stop.
@@ -64,8 +71,22 @@ func show_node(node: Node3D, key: String, target: Transform3D) -> void:
 		assembly_id = key
 		_copy_meshes(node,node.global_transform.affine_inverse())
 		_dirty = false
-	global_transform = target
+		_revision += 1
+	if global_transform != target:global_transform = target
 	visible = get_child_count() > 0
+
+## ManualCueMarker.bounds_of(self), reused while this ghost's pose, copies and
+## their mesh resources are unchanged (a payload ghost has ~1,000 copies).
+func bounds() -> Variant:
+	if not is_visible_in_tree():return null
+	var key: Array = [global_transform,_revision,get_child_count()]
+	if key != _bounds_key:
+		_bounds = preload("res://scripts/manual_cue_marker.gd").bounds_of(self)
+		_bounds_key = key
+	return _bounds
+
+func _mesh_changed() -> void:
+	_revision += 1
 
 func _copy_meshes(node: Node, inverse: Transform3D) -> void:
 	# Visual-only models (visual_models.gd) stay out of the ghost.
@@ -74,6 +95,8 @@ func _copy_meshes(node: Node, inverse: Transform3D) -> void:
 	if node is MeshInstance3D and node.mesh != null:
 		var copy = MeshInstance3D.new()
 		copy.mesh = node.mesh
+		# Captive hardware (brace boxes) resizes its shared mesh in place.
+		if not node.mesh.changed.is_connected(_mesh_changed):node.mesh.changed.connect(_mesh_changed)
 		copy.material_override = material
 		copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(copy)
