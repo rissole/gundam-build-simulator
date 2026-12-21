@@ -89,3 +89,18 @@ Review pending. The brief left the 06a review changes blank. Section fill masks 
 - Check PASS: pitch ≥ 10.5 to the cradle, 10.0 to the plate, 42.5 to the ring stand-in, 58 to the guard; plate lifts clear at −20/0/+20°; roll 52.4; forefoot 32.8; cradle ≥ 16 plate, ≥ 25 guards/heel except 10.5 at the outer vent and 8 at the heel flanges (accepted, static). FA-301 6.0 to the toe.
 - Fit: rear frame 59/59 paths; rear + shells 79 seated / 0 interfering; forefoot frame + shells 44 / 0; actuators 91/91 each, 0 interfering; parity overlap check finds no hardware inside a part (the 06b "rim overlaps" were nearest-normal artefacts). Shell paths unchanged from baseline (order-free run).
 - Export PASS: frame 109 / 110,564 tris, shells 165, actuators 273 / 289,708 (+3.4k from fills). Logs and baselines in `work/foot-fix/`.
+
+## Frame · junction box and wiring
+
+07c, left foot, +X inner, +Y forward, +Z up, C (0, 0, 1000) mm. GLB space “left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)”. Added 72 instances, removed lg01_electrical. FA-600–603 __001, FA-604 __001–004 (BJ01b after housing), FA-605 __001, FA-606 __001–003, FA-607 __001–012, H-12040 __3001–3012, H-12030 __3021–3032, W-12 __3021–3044. No renames. Stepped sump between Z534 ears, tapped clip seats in FA-102/103, bonded threaded shoes on reference ring and adapter. Export PASS 181 parts, 198,848 tris. FA-606 routes and FA-607 offsets vary.
+
+| Cable | Flexible length / stock (mm) | Min R (mm) | Free across joints (mm) |
+|---|---:|---:|---:|
+| Pitch | 1088.8 / 1800 | 107 | 377.5 |
+| Roll | 1700.6 / 2200 | 109 | 842.5 |
+| Main | 1598.1 / 2200 | 108 | 323.2, 406.7 |
+| Forefoot | 763.1 / 900 | 105 | Fixed end |
+
+Harness PASS, 0 jaw/bare-top intrusions, under-plate max Z629.28. Pinch PASS at −10° / +10° with flex interpolated between ring and adapter clips, minimum jacket gaps 46.57 / 45.20 mm. Bench PASS 24 closed and 24 paths. Installed static PASS 28 seated, 0 interference, shell gaps 43.65 wiring / 45.04 box. Independent installed pulls FAIL 0/24 clear with armour and hardware retained. Released box as a unit PASS 1200 mm lift off bare rails. 06b actuator fit PASS 51 seated, 0 interference. Five views in output/frame/round-3.
+
+Open for coordinator — socket mating faces from 06b are pitch (−446, 671.8, 613.4), roll (426.5, −450, 1083.1), forefoot (63.5, 1025.2, 539.3) mm. LG-01 pitch proxy overlaps 2 mm. Current actuators.blend pitch face moved to (−446, 708.1, 658.7), above the Z640 limit. Resolve before integrating. Shin plug parks at (255, 103, 1410) pending 08a. Review clip motion on ring/adapter before animation, both retain the specified rear group.
