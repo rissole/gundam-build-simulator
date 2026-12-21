@@ -59,8 +59,8 @@ SOURCES = {
     "thigh-armour-left": ("models/leg-3d02/output/leg-3d02-thigh-armour.glb", "leg", {"space": LEG_SPACE, "status": "accepted (r13)"}),
     "knee-left": ("models/leg-3d02/output/leg-3d02-knee.glb", "leg", {"space": LEG_SPACE, "status": "accepted (r8)"}),
     "calf-armour-left": ("models/leg-3d02/output/leg-3d02-calf-armour.glb", "leg", {"space": LEG_SPACE, "status": "accepted (r3)"}),
-    "foot-frame-left": ("models/foot-fa02/output/foot-fa02-frame.glb", "foot", {"space": "FA-02 left foot in leg-local metres (the FA-01 foot GLB source space)", "status": "07a rear frame + 07b forefoot frame and hinge (07b accepted 2026-12-22)"}),
-    "foot-pitch-actuator": ("models/foot-fa02/output/foot-fa02-actuators.glb", "foot", {"space": "FA-02 foot space: the pitch (FA-500-P), roll (-R) and forefoot (-F) actuators at their installed poses; pitch base eye still the old (-540, 800, 480) mm", "status": "06a pitch mapped; 06b roll/forefoot in the same GLB, unmapped until its fixes land; re-pose to the new eye expected"}),
+    "foot-frame-left": ("models/foot-fa02/output/foot-fa02-frame.glb", "foot", {"space": "FA-02 left foot in leg-local metres (the FA-01 foot GLB source space)", "status": "07a rear frame, 07b forefoot frame and hinge, 07c junction box and wiring (accepted 2026-12-22); ring and adapter motion groups on the moving clips"}),
+    "foot-pitch-actuator": ("models/foot-fa02/output/foot-fa02-actuators.glb", "foot", {"space": "FA-02 foot space: the pitch (FA-500-P), roll (-R) and forefoot (-F) actuators at their installed poses; pitch base eye (-540, 850, 540) mm", "status": "accepted (06a/06b after the 2026-12-22 fix pass, 07c re-clock); pitch mapped, the game's pitch sources posed to match (pitch-workshop.json source_poses); roll and forefoot deferred"}),
     "foot-shells-left": ("models/foot-fa02/output/foot-fa02-shells.glb", "foot", {"space": "FA-02 left foot in leg-local metres (the FA-01 foot GLB source space)", "status": "FA-02 armour, accepted"}),
     "hip-cylinder": ("models/hip-pv01/output/hip-pv01-cylinder.glb", "hip", {"space": "PV-200 cartridge-local metres (the hip_cylinder source space)", "status": "accepted",
                                                                             "installed": {"source": "hip-cylinder-lod1", "in": "pelvis"}}),
@@ -104,10 +104,11 @@ MIRROR_ASSEMBLIES = {"left_leg": "right_leg"}
 ATTACH = {"thigh-armour-left": LEG_ATTACHMENT, "knee-left": LEG_ATTACHMENT, "calf-armour-left": LEG_ATTACHMENT,
           "hip-armour-front": {"assembly": "pelvis", "milestone": "right_leg_secured", "frame": "source"}}
 ATTACHMENT_IDS = {"hip-armour-front": "hip-front-guards"}
-# Model assemblies (glTF extras `assembly`) left unmapped until their review
-# lands: the 06b roll and forefoot actuators share the pitch actuator's GLB.
-DEFERRED = {"FA-500-R": "06b roll actuator: model fixed 2026-12-22; worktop pose 9.5 mm off the model, not mapped yet",
-            "FA-500-F": "06b forefoot actuator: model fixed 2026-12-22; worktop pose 8.5 mm off the model, not mapped yet"}
+# Model assemblies (glTF extras `assembly`) left unmapped, {assembly: why}: the
+# 06b roll and forefoot actuators share the pitch actuator's GLB but not the
+# game's FA-01 part poses.
+DEFERRED = {"FA-500-R": "06b roll actuator: motor and 42 fasteners at other stations than the FA-01 roll parts; mapped, the motor floats 9.5 mm over its worktop",
+            "FA-500-F": "06b forefoot actuator: on the FA-02 forefoot line, 140 mm forward of the game's FA-01 forefoot drive"}
 # Each attachment follows the leg slot its parts move with: armour by source,
 # knee parts by their motion_group.
 FIXED_SLOT = {"thigh-armour-left": "spar", "calf-armour-left": "shin", "hip-armour-front": "frame"}

@@ -63,6 +63,7 @@ func setup() -> void:
 		var fields = node.name.split("__")
 		game.source[fields[0]+"__"+fields[1]] = {"mesh":node.mesh,"transform":node.transform,"family":fields[0]}
 	imported.free()
+	preload("res://scripts/workshop_content.gd").apply_source_poses(game.source,game.config.get("source_poses",{}))
 	for item in game.model.items.values():
 		if item.location!="bin" or game.type_sources.has(item.kind):continue
 		game.type_sources[item.kind] = item.source_id

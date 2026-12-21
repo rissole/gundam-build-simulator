@@ -103,7 +103,7 @@ Review pending. The brief left the 06a review changes blank. Section fill masks 
 
 Harness PASS, 0 jaw/bare-top intrusions, under-plate max Z629.28. Pinch PASS at −10° / +10° with flex interpolated between ring and adapter clips, minimum jacket gaps 46.57 / 45.20 mm. Bench PASS 24 closed and 24 paths. Installed static PASS 28 seated, 0 interference, shell gaps 43.65 wiring / 45.04 box. Independent installed pulls FAIL 0/24 clear with armour and hardware retained. Released box as a unit PASS 1200 mm lift off bare rails. 06b actuator fit PASS 51 seated, 0 interference. Five views in output/frame/round-3.
 
-Open for coordinator — socket mating faces from 06b are pitch (−446, 671.8, 613.4), roll (426.5, −450, 1083.1), forefoot (63.5, 1025.2, 539.3) mm. LG-01 pitch proxy overlaps 2 mm. Pitch face, ring-rear clip and shin plug park: see 07c fix. Required before the foot is animated (07c r2): motion group "ring" on FA-607__006/__010 with H-12030__3026/__3030 and W-12__3038/__3042; "adapter" on FA-607__011 with H-12030__3031 and W-12__3043. Neither group exists in the blends yet: add both in the FA-02 game-mapping pass (names from build-design.md).
+Open for coordinator — socket mating faces from 06b are pitch (−446, 671.8, 613.4), roll (426.5, −450, 1083.1), forefoot (63.5, 1025.2, 539.3) mm. LG-01 pitch proxy overlaps 2 mm. Pitch face, ring-rear clip and shin plug park: see 07c fix. Required before the foot is animated (07c r2): motion group "ring" on FA-607__006/__010 with H-12030__3026/__3030 and W-12__3038/__3042; "adapter" on FA-607__011 with H-12030__3031 and W-12__3043. Both groups added in the game-mapping pass (below).
 
 ## 07c fix (Opus, 2026-12-22)
 
@@ -112,3 +112,9 @@ Open for coordinator — socket mating faces from 06b are pitch (−446, 671.8, 
 - part_id FA-605-L, FA-606-A/B/C. H-12040 K.Steel; K.Bronze → K.Steel and K.Ochre → K.Grey on box, board, sockets and plugs; one K.Red band (main input plug at the box). Sparse wear on box, lid and clips (mean edge R .74/.82/.89 → .24/.34/.35), and again on frame parts (07c's finish() had reset it).
 - Check PASS: pitch ±20° plate 28.0, frame 37.0, own parts 17.0, FA-530 to plate 23.5; roll ±20° × ±10° cradle 41.8, ring 37.0, roll actuator 50.0, plate 78.7; shin plug 43.1 off LG-100; service pull (armour off, reverse build order) 32/32 and box unit clear, replacing the independent installed pulls. Fit: bench 24/24, installed 28 seated / 0 (shells 41.6 / 45.0), harnesses 52 / 0, pitch actuator 91/91 paths.
 - Export PASS: frame 181 / 200,274 tris, actuators 273 / 293,946. Logs in `work/foot-07c-fix/`.
+
+## Game mapping (2026-12-22)
+
+- `motion_group` "ring" on FA-607__006/__010, H-12030__3026/__3030, W-12__3038/__3042 and "adapter" on FA-607__011, H-12030__3031, W-12__3043 in foot-fa02.blend (they were "rear"). Frame re-exported (`blender_export.py --collection foot_frame`, which reproduced the previous GLB byte for byte first): only those nine extras changed; glb_audit PASS, triangles.csv unchanged.
+- The game re-poses its FA-01 pitch sources to this model (`game/workshop/tools/author_pitch_actuator.py`, `source_poses`): all 91 node origins agree within 0.001 mm.
+- Stale context in actuators.blend: FA-220-A.001 still sits at the old eye (−540, 800, 480), and FA-220-E.001 is the FA-01 clevis moved +140 Y with its seat at Z405.7, under the frame's new Z440 boss. No FA-02 clevis is modelled yet; FA-221 pitch pins exist only as FA-01 library objects.

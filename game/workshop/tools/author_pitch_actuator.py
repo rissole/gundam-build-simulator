@@ -1,7 +1,14 @@
 """Author the pitch workshop from exact source identities; no mesh regeneration.
 Run from any directory; --check compares without writing. Prerequisites below follow access/closure, not animation phases.
+
+The FA-01 meshes stay; their poses follow the accepted FA-02 actuator model
+(models/foot-fa02/actuators.blend, src/actuator_fix.py and pitch_plug_fix.py):
+`source_poses` in pitch-workshop.json re-poses the pitch actuator onto the
+FA-02 base eye and carries the cradle-end eye stack with it.
 """
 import json
+import math
+import struct
 import sys
 from pathlib import Path
 from standard_hardware import CATALOGUE, canonical_part, audit_standard_hardware
@@ -189,10 +196,84 @@ base['context_storage_families']=['FA-400','FA-401','FA-402','FA-403','FA-404','
 # Static receiving frames retain their actual openings for connection access.
 base['context_collision']={uid('FA-103'):'mesh',uid('FA-200'):'mesh'}
 assert len(base['parts'])==135 and len({p['instance_id'] for p in base['parts']})==135
+
+# ---------------------------------------------------------------- FA-02 poses
+# Foot coordinates in mm (+X inner, +Y forward, +Z up); the GLB is Godot metres
+# (X, Z, -Y). The FA-01 nodes carry translation only (vertices baked).
+def to_godot(p): return [p[0]/1000, p[2]/1000, -p[1]/1000]
+def v_add(a,b): return [a[i]+b[i] for i in range(3)]
+def v_sub(a,b): return [a[i]-b[i] for i in range(3)]
+def v_mul(a,s): return [x*s for x in a]
+def v_dot(a,b): return sum(a[i]*b[i] for i in range(3))
+def v_cross(a,b): return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
+def v_len(a): return math.sqrt(v_dot(a,a))
+def m_mul(a,b): return [[sum(a[i][k]*b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+def m_apply(m,v): return [v_dot(m[i],v) for i in range(3)]
+def rotation(axis_,angle):
+    x,y,z=v_mul(axis_,1/v_len(axis_)); c,s=math.cos(angle),math.sin(angle)
+    return [[c+x*x*(1-c),x*y*(1-c)-z*s,x*z*(1-c)+y*s],[y*x*(1-c)+z*s,c+y*y*(1-c),y*z*(1-c)-x*s],[z*x*(1-c)-y*s,z*y*(1-c)+x*s,c+z*z*(1-c)]]
+IDENTITY=[[1,0,0],[0,1,0],[0,0,1]]
+class Rigid:
+    """p -> r·p + t, foot mm."""
+    def __init__(self,r=IDENTITY,t=(0,0,0)): self.r=r; self.t=list(t)
+    def __matmul__(self,other): return Rigid(m_mul(self.r,other.r),v_add(m_apply(self.r,other.t),self.t))
+    def __call__(self,p): return v_add(m_apply(self.r,p),self.t)
+def turn(axis_,angle,through): r=rotation(axis_,angle); return Rigid(r,v_sub(through,m_apply(r,through)))
+def shift(v): return Rigid(IDENTITY,v)
+OLD_EYE,BASE_EYE,ROD_EYE=[-540,800,480],[-540,850,540],[-540,300,1000]   # actuators.md, dimensions.md
+old_span,new_span=v_sub(ROD_EYE,OLD_EYE),v_sub(ROD_EYE,BASE_EYE)
+X=[1,0,0]; Z=v_mul(new_span,1/v_len(new_span)); Y=v_cross(Z,X)   # actuator frame: pin, radial, axis
+tilt=math.atan2(v_dot(v_cross(old_span,new_span),X),v_dot(old_span,new_span))   # +6.2154° about X
+neutral_change=v_len(new_span)-v_len(old_span)   # 717.01 - 721.39 mm
+base_move=shift(BASE_EYE)@turn(X,tilt,[0,0,0])@shift(v_mul(OLD_EYE,-1))
+rod_move=shift(v_mul(Z,neutral_change))@base_move
+def owner(id): return '__'.join(by_id[id].get('owner_instance','').split('__')[:2])
+rod_ids={uid('FA-517'),uid('FA-518'),uid('FA-525',2),uid('FA-526',2),uid('FA-527',2)}
+rod_ids|={id for id in source_ids if owner(id) in rod_ids}
+moves={id:rod_move if id in rod_ids else base_move for id in (s['pose_source'] for s in slots.values())}
+assert len(moves)==91 and rod_ids<=set(moves) and len(rod_ids)==13
+# BP08: both FA-521 key screws turn over (heads out on the bracket land) about the
+# pin axis through the key's interface radius, then seat 1.95 mm out (actuator_fix 2).
+for station,pair in zip((430,490),pitch_pairs('guide')):
+    land=v_add(BASE_EYE,v_add(v_mul(Y,60.05),v_mul(Z,station)))
+    for id in pair: moves[id]=shift(v_mul(Y,1.95))@turn(X,math.pi,land)@moves[id]
+# 07c: socket FA-530 and sensor 1 with its screw clock -25° about the barrel axis (pitch_plug_fix).
+clock=turn(Z,math.radians(-25),BASE_EYE)
+assert pitch_pairs('rear-sensor')==[('H-12030__021','W-12__025')]
+for id in [uid('FA-530'),uid('FA-528')]+[i for pair in pitch_pairs('rear-sensor') for i in pair]:
+    moves[id]=clock@moves[id]
+# The cradle-end eye stack (clevis, its M24s, pin, keeper) rides the eye, level:
+# the FA-01 clevis bolts sideways, so it can't hang from the FA-02 pad; flipped
+# up, its arms would pass through the actuator's rear cap.
+for id in [uid('FA-220'),uid('FA-221'),uid('FA-222')]+[i for c in ('cradle','base-keeper') for pair in pitch_pairs(c) for i in pair]:
+    moves[id]=shift(v_sub(BASE_EYE,OLD_EYE))
+assert len(moves)==100
+def glb_translations(path):
+    raw=path.read_bytes(); size=struct.unpack_from('<I',raw,12)[0]
+    nodes={}
+    for node in json.loads(raw[20:20+size])['nodes']:
+        if 'mesh' not in node:continue
+        assert 'rotation' not in node and 'scale' not in node,node['name']
+        nodes['__'.join(node['name'].split('__')[:2])]=node.get('translation',[0,0,0])
+    return nodes
+FOOT_GLB=glb_translations(ASSETS/'foot-fa01.glb')
+def foot_of(p): return [p[0]*1000,-p[2]*1000,p[1]*1000]
+def quaternion(r):
+    """Godot (x, y, z, w) for a foot-frame rotation (the frame change is a proper rotation)."""
+    g=[[r[0][0],r[0][2],-r[0][1]],[r[2][0],r[2][2],-r[2][1]],[-r[1][0],-r[1][2],r[1][1]]]
+    w=math.sqrt(max(0,1+g[0][0]+g[1][1]+g[2][2]))/2
+    x=math.copysign(math.sqrt(max(0,1+g[0][0]-g[1][1]-g[2][2]))/2,g[2][1]-g[1][2])
+    y=math.copysign(math.sqrt(max(0,1-g[0][0]+g[1][1]-g[2][2]))/2,g[0][2]-g[2][0])
+    z=math.copysign(math.sqrt(max(0,1-g[0][0]-g[1][1]+g[2][2]))/2,g[1][0]-g[0][1])
+    return [round(v,7)+0.0 for v in (x,y,z,w)]
+base['source_poses']={id:dict(position=[round(v,7)+0.0 for v in to_godot(move(foot_of(FOOT_GLB[id])))],quaternion=quaternion(move.r))
+                      for id,move in sorted(moves.items())}
+pin=moves[uid('FA-221')](foot_of(FOOT_GLB[uid('FA-221')]))
+assert v_len(v_sub(v_add(pin,[5,0,0]),BASE_EYE))<1e-3   # FA-221 node sits 5 mm outboard of the eye (its head)
+assert v_len(v_sub(base_move(OLD_EYE),BASE_EYE))<1e-9 and v_len(v_sub(rod_move(ROD_EYE),ROD_EYE))<1e-9
 # Connection-scale diagrams. Receivers are visual context, never extra supplies.
 # Directions are authored in pitch-local coordinates and converted to Godot axes.
-import math
-axis=(0,-500/math.hypot(500,520),520/math.hypot(500,520))
+axis=(0,Z[1],Z[2])
 side=(0,axis[2],-axis[1])
 def godot_vector(p):
     x=p[0]; y=side[1]*p[1]+axis[1]*p[2]; z=side[2]*p[1]+axis[2]*p[2]
@@ -203,6 +284,7 @@ def diagram(title, sources, context=(), look=(1,1,1)):
         part=by_id[id]
         if 'insertion_axis' not in part:continue
         a=part['insertion_axis']; distance=.030 if id.startswith('H-') else .012
+        if id in moves:a=m_apply(moves[id].r,a)   # the FA-02 pose turns the axis too
         offsets[id]=[-a[0]*distance,-a[2]*distance,a[1]*distance]
     return dict(title=title,sources=list(sources),context=list(context),direction=godot_vector(look),up=godot_vector((0,0,1)),offsets=offsets)
 def fasts(*connections):
@@ -234,10 +316,10 @@ for n in (1,2):
 views[-1][0]['offsets']={}
 views[7][0]['offsets']={uid('FA-521'):godot_vector((0,.025,0))}
 views[7][0]['context_padding']=.05
-context_ranges=[[(145,220)],[(182,245),(245,274)],[(192,250)],[(250,290),(276,310)],[(330,380)],[(340,405)],[(85,125),(264,288)],[(410,510),(410,510)],[(80,140),(165,205)],[(530,574),(65,95)],[(65,95),(530,576)],[(-55,110),(-55,110)],[(math.hypot(500,520)-110,math.hypot(500,520)+55)]*2,[]]
+context_ranges=[[(145,220)],[(182,245),(245,274)],[(192,250)],[(250,290),(276,310)],[(330,380)],[(340,405)],[(85,125),(264,288)],[(410,510),(410,510)],[(80,140),(165,205)],[(530,574),(65,95)],[(65,95),(530,576)],[(-55,110),(-55,110)],[(v_len(new_span)-110,v_len(new_span)+55)]*2,[]]
 assert len(pages)==len(views)==len(context_ranges)==14
 clip_axis=godot_vector((0,0,1))
-clip_datum=sum(a*b for a,b in zip(clip_axis,[-.54,.48,-.8]))
+clip_datum=sum(a*b for a,b in zip(clip_axis,to_godot(BASE_EYE)))
 for page,diagrams,ranges in zip(pages,views,context_ranges):
     for view,(low,high) in zip(diagrams,ranges):
         view['clip_axis']=clip_axis

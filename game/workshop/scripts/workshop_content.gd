@@ -8,6 +8,17 @@ const FOOT_CONTENT = "res://assets/foot-build-content.json"
 ## by tools/author_hip_build.py from design/torso/hip-build-steps.csv.
 const HIP = "res://assets/hip-workshop.json"
 
+## Authored poses that replace the FA-01 GLB pose of named foot sources
+## (`source_poses` in pitch-workshop.json: {uid: {position, quaternion}}, Godot
+## x, y, z, w), so the pitch actuator sits where the FA-02 model has it. The mesh
+## is unchanged. Apply before R- sources are mirrored from these.
+static func apply_source_poses(source: Dictionary, poses: Dictionary) -> void:
+	for uid in poses:
+		if not source.has(uid):continue
+		var pose: Dictionary = poses[uid]
+		var q: Array = pose.quaternion
+		source[uid].transform = Transform3D(Basis(Quaternion(q[0],q[1],q[2],q[3])),Vector3(pose.position[0],pose.position[1],pose.position[2]))
+
 static func scenario() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://assets/heel-pads.json"))
 

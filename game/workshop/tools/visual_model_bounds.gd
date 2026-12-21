@@ -38,6 +38,7 @@ func _initialize() -> void:
 		if sections.size() < 2:continue
 		source[sections[0]+"__"+sections[1]] = {"mesh":node.mesh,"transform":node.transform,"family":sections[0],"space":"foot"}
 	foot.free()
+	preload("res://scripts/workshop_content.gd").apply_source_poses(source,loaded.scenario.get("source_poses",{}))
 	var leg := {}
 	preload("res://scripts/leg_source_geometry.gd").add_sources(leg,loaded.content)
 	for uid in leg:source[uid] = leg[uid]

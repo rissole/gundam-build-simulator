@@ -106,8 +106,8 @@ the right leg.
 
 | Model (source GLB) | Mapped parts | `R-` mirrored | Visual-only | Visual-only mirrored | Unmapped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `foot-pitch-actuator` (FA-02 06a pitch + 06b roll and forefoot, `foot-fa02-actuators.glb`) | 91 (pitch) | 91 | 0 | 0 | 182 (06b, deferred) |
-| `foot-frame-left` (07a rear + 07b forefoot frame) | 36 | 36 | 0 | 0 | 145 |
+| `foot-pitch-actuator` (FA-02 06a pitch + 06b roll and forefoot, `foot-fa02-actuators.glb`) | 91 (pitch, on the FA-02 eye) | 91 | 0 | 0 | 182 (06b, deferred) |
+| `foot-frame-left` (07a rear + 07b forefoot frame + 07c junction box and wiring) | 36 | 36 | 0 | 0 | 145 |
 | `foot-shells-left` (FA-02 armour) | 25 | 20 | 0 | 0 | 140 |
 | `hip-cylinder` + `hip-cylinder-lod1` (PV-200) | 10 cartridge + 6 pins | 6 pins | 0 | 0 | 1 |
 | `hip-armour-front` | 41 (PV-502 ×4, PV-505, PV-510-L/R, PV-511 ×2 and their hardware) | 0 | 22 (front guards) | 0 | 0 |
@@ -142,20 +142,29 @@ LG-410/415-L) mirrors with no right-hand part number anywhere yet; the leg model
 notes reserve LG-265/266/270/271-R, and LG-200's traced wrap is asymmetric, so a
 mirrored LG-200 is really a right-hand variant. Not mirrored: the FA-02 upper
 shells FA-400…404, which have no `R-` source (the right foot context has no
-armour). The roll and forefoot actuators are
-built from FA-01 copies and keep their blockout: their 06b models share the
-actuator GLB but stay unmapped (`DEFERRED` in the authoring script) until 06b's
-finish and washer-seat fixes land. The hangar look-review stand shows the r13 thigh.
+armour). The game's pitch sources take the
+FA-02 model's poses (`source_poses` in `pitch-workshop.json`, written by
+`tools/author_pitch_actuator.py`: base eye (−540, 850, 540) mm, the rod 4.38 mm
+in, BP08 screws heads-out, the 07c socket and sensor re-clock), so the pitch
+models sit on their own blockouts on the bench and in the foot. The roll and
+forefoot actuators are built from FA-01 copies and keep their blockout: their
+06b models share the actuator GLB but stay unmapped (`DEFERRED` in the
+authoring script) because the game's parts aren't where 06b puts them. The
+hangar look-review stand shows the r13 thigh.
 
 ### Unmapped (reasons)
 
 Per instance in `visual-models.json` → `unmapped`. By part number:
 
 - **foot-pitch-actuator**: all 182 instances of the 06b roll (FA-500-R) and
-  forefoot (FA-500-F) actuators: deferred until 06b's review fixes land.
-- **foot-frame-left**: FA-107 ×6, FA-211 ×2, FA-212 ×2: game keeps its FA-01
-  parts, 0.14–1.16 m from the model's. Hardware H-12030 ×20, H-36140 ×10,
-  H-24060 ×2, W-12 ×20, W-24 ×2, W-36 ×20: FA-01 hole layout.
+  forefoot (FA-500-F) actuators, deferred: roll internals and fasteners sit at
+  other stations than the FA-01 roll parts (mapped, its motor floats 9.5 mm over
+  the worktop); the forefoot drive is on the FA-02 forefoot line, 140 mm forward
+  of the game's.
+- **foot-frame-left**: FA-607 clips ×12, FA-107 ×6, FA-211 ×2, FA-212 ×2,
+  FA-604 ×1: game keeps its FA-01 parts and routing, 0.04–0.36 m from the
+  model's. Hardware H-12030 ×32, H-12040 ×12, H-36140 ×10, H-24060 ×2, W-12 ×44,
+  W-24 ×2, W-36 ×20: FA-01 hole layout.
 - **foot-shells-left**: FA-305 sleeves ×20 and FA-405 collars ×20 (FA-02
   renumbered them heel then plate): game keeps its FA-01 parts, 0.08–3.1 m away.
   Hardware H-24070 ×10, H-24120 ×20, S-12050 ×20 (game `H-12050-C` sources),
