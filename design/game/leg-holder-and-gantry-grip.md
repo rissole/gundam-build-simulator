@@ -583,11 +583,20 @@ clear of the gantry feet.
 | Bogie box `next_leg` | Hand switch | At build, empty, heads parked, release 5 |
 | Bay tower `rise±` (on each tower; moved from the bogie box) | Tower carriage and slew | At bay, lower gantry open. With a leg: hip secured, braced, clamps engaged. Empty (LOWER after the dock release): release 5 |
 | Clamps switch | Active strongback | At the station with a leg: heads gripping, roll 0, lowered. At build, empty: no head condition (the empty GRAB that deploys the next hand). At the dock: full hip retention. Fold and unfold are guarded for a player at a leaf cut |
-| Tailstock (drag) | Tailstock | IN: a leg at build, turnover lowered, and a pallet in the seat pose (foot rig at SEAT) or held at HOLD; or, with no leg at the station, a pallet held at HOLD (returned for T06). AWAY: clamps engaged. OPEN: no leg at the station, slides ENGAGED, the pallet's back bolted to the foot rig ("open, empty leg") |
-| Headstock (drag) | Headstock | Grip: carrying, at build, roll 0, lowered, spar fitted. Park: clamps engaged |
+| Tailstock ("Foot clamp", E tap) | Tailstock | IN: a leg at build, turnover lowered, and a pallet in the seat pose (foot rig at SEAT) or held at HOLD; or, with no leg at the station, a pallet held at HOLD (returned for T06). AWAY: clamps engaged. OPEN: no leg at the station, slides ENGAGED, the pallet's back bolted to the foot rig ("open, empty leg") |
+| Headstock ("Hip clamp", E tap) | Headstock | Grip: carrying, at build, roll 0, lowered, spar fitted. Park: clamps engaged |
 | Turnover box `lift±` | Lift | +: heads gripping, clamps released, braced including the ankle. −: roll 0 |
 | Turnover box `roll±` | Roll | Raised, heads gripping, galleries not HIGH, braced |
-| Gallery lever (per deck) | Gallery | HIGH only at roll 180, raised |
+| Gallery lever ("Walkway lever", per deck) | Gallery | HIGH only at roll 180, raised |
+
+**Playable pass 1 (2026-12-22, user feedback).** Players see plain names: the
+tailstock is the **foot clamp**, the headstock the **hip clamp**, a gallery a
+**walkway**. The two clamps are E taps, not drags: a tap runs the one stroke
+the state allows (tailstock IN; then AWAY, or OPEN where the pallet may leave;
+headstock grip, then park), and its refusal shows on the clamp's prompt. AWAY
+also needs a built leg at the station (the pallet holds the leg from S03 to D01).
+The table stick and gallery levers stay hold-E drags; the knob follows the aim
+along its gate.
 
 **Heads gripping** means the headstock cup closed on the ball and the tailstock IN
 on the pallet. **Heads parked** means the headstock on its cross-track and the

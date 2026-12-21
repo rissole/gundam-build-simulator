@@ -79,16 +79,17 @@ motion: `module_supports.gd` (`hook_frames`).
 **Leg rig.** The leg holder follows [leg holder and gantry grip](../../design/game/leg-holder-and-gantry-grip.md)
 Revision 3.3 (`scripts/indexed_leg_rail.gd`, geometry in `scripts/leg_cradle.gd`,
 interlocks in `scripts/leg_rig_interlocks.gd`, controls in `scripts/leg_rig_panel.gd`).
-Controls: drag the **tailstock** grip on the portal (push IN: the arm slides run
-onto the sole pallet's lug pins; pull AWAY, or OPEN once the foot rig is bolted to
-the pallet)
-and the **headstock** grip (push to grip the hip ball, pull to park); the
-**turnover box** (RAISE, LOWER, ROLL 180, ROLL 0); a lever on each **gallery**
-deck (STOW, LOW, HIGH); the **transfer table lever**; the **bogie box** (TO BAY,
+Controls: tap E on the tailstock grip on the portal (players see **Foot clamp**;
+each tap runs its one valid stroke: IN, the arm slides onto the sole pallet's lug
+pins; then AWAY, or OPEN once the foot rig is bolted to the pallet) and on the
+headstock grip (**Hip clamp**: grip the hip ball, then park); the
+**turnover box** (RAISE, LOWER, ROLL 180, ROLL 0); a lever on each gallery
+deck (**Walkway lever**: STOW, LOW, HIGH; hold E on the knob and look along its
+gate, as with the stick); the **transfer table lever**; the **bogie box** (TO BAY,
 TO TABLE, NEXT LEG); RISE/LOWER on each **bay tower**; and the **leg clamps**
 switch. The empty holder only moves released (struts folded). The foot rig's
 **Next** at the seat withdraws it from the pallet (foot T05); after the left leg
-docks, tailstock IN and **Next** from dispatch bring the pallet back (T06). The
+docks, the foot clamp IN and **Next** from dispatch bring the pallet back (T06). The
 crane's **Empty pallet** trip then takes it to its rest beside the right-foot
 store, and the right foot lands on the bare support on its own pallet #2
 (`scripts/sole_pallets.gd`: pallet places are derived, never saved). A player on a gallery, stair or the table rides only
@@ -242,7 +243,7 @@ and deliver the hip assembly first. The original leg-only journey's evidence is
 
 1. The finished foot rides the sole support (on sole pallet #1) from the foot
    jig. At the **foot rig**, **Next** raises it, turns it and seats it on the
-   horizontal holder. After the shin is bolted, push the **tailstock** in, then
+   horizontal holder. After the shin is bolted, tap the **foot clamp** in, then
    **Next** withdraws the foot rig and **Back** sends it home.
 2. At the **crane console**, choose **Move to pickup**. The crane brings the
    next leg part in build order (shin, knee fork, upper-leg beam) and says what
@@ -259,8 +260,8 @@ and deliver the hip assembly first. The original leg-only journey's evidence is
    Fit the harness from the side away from the crane racks, standing back toward
    the knee so its upright bundle has room to turn clear of the ankle brace.
 4. With every structural connection complete and the crane raised, follow the
-   hip manual: park the headstock, pull the tailstock away, move the table to
-   the hip notch, stow that side's gallery, hold **TO BAY**, open the lower
+   hip manual: open the hip clamp, pull back the foot clamp, move the table to
+   the hip notch, stow that side's walkway, hold **TO BAY**, open the lower
    gantry and hold **RISE** on the tower. The holder keeps supporting the leg.
 5. Carry either **PV-120** half onto a personnel lift, click the component shelf
    to store it, and ride **Up**. Retrieve and seat it, then fit its two washer/bolt

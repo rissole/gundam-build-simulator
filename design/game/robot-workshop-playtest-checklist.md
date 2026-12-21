@@ -8,6 +8,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 [archive](history/playtest-checklist-archive-20261218.md).
 
 - [Look-demo models: hip frame and right side — 2026-12-22](#look-demo-models-hip-frame-and-right-side--2026-12-22): 7 open
+- [Leg rig made playable, pass 1 — 2026-12-22](#leg-rig-made-playable-pass-1--2026-12-22): 6 open
 - [Hip armour on the PV-01 layout — 2026-12-22](#hip-armour-on-the-pv-01-layout--2026-12-22): 8 open
 - [Look-demo models in the game — 2026-12-21](#look-demo-models-in-the-game--2026-12-21): 6 open
 - [Gantry hip grip — 2026-12-21](#gantry-hip-grip--2026-12-21): 9 open
@@ -102,6 +103,68 @@ mesh surfaces before culling, no GPU timing): robot surfaces 492 → 513 at
 - [ ] Decide: where PV-101, PV-111 and PV-400 are stored so their models can show (bulky storage or deeper hip-kit shelves; turned 90° about Y, PV-400 is 0.50 m deep but 1.02 m long).
 - [ ] Bug: the prepared right foot's FA-300 context plate sits 1.06 m off its mirror (context sources ignore the parent's `frame_offset`); a fix moves its collision too, so it needs the assembly review.
 - [ ] Web build FPS at `chest` is still acceptable with about 115 more robot draw surfaces and 0.4 M more triangles.
+
+## Leg rig made playable, pass 1 — 2026-12-22
+
+**Player finding (2026-12-22):** "Why did you completely change the leg
+mechanism? Players don't know what a tailstock is. When I checked in game, I
+couldn't even move the tailstock back." Decision: keep the Revision 3 holder but
+make it playable, and iterate.
+
+Cause: the tailstock and headstock grips were hold-and-drag controls. The drag
+cleared itself without resyncing the rig's `moving` flag, so every stroke was
+refused with "Wait for the leg rig to stop."; the drag also started from the
+grip's centre rather than the hand, so the direction depended on where you
+stood, and the prompt never showed the refusal. The routine tests called the
+strokes directly, not through input.
+
+Done (routine suite and the `stage_sequence_test` diagnostic; nothing played
+or looked at rendered):
+
+- Foot clamp (was tailstock) and hip clamp (was headstock) are E taps that run
+  the one stroke the state allows: foot clamp Push in, then Pull back (or Open
+  at "Recover the sole pallet"); hip clamp Close, then Open. A refusal shows on
+  the clamp's own prompt. The foot clamp now refuses Pull back on an unbuilt leg
+  ("Finish the leg first."; it used to allow a state saves reject).
+- The table stick and walkway levers follow where you look along their gate,
+  from where you grabbed them, from any stand that sees the gate. A notch they
+  refuse now says why (it used to spring back silently). Refusals clear when
+  you let go of E, so a retry reports again.
+- New routine tests work every leg rig and foot rig control through desktop
+  input (`leg_rig_input_test`, `leg_rig_input_dock_test`; diagnostic
+  `leg_rig_input_right_test` for the right leg).
+
+Controls audited through input (stand, aim, E): table lever, both walkway
+levers (HIGH with the player riding the deck), turnover RAISE/LOWER/ROLL, bogie
+TO BAY/TO TABLE, both towers' RISE/LOWER, LEG CLAMPS, NEXT LEG, foot and hip
+clamps, foot rig Next/Stop/Back and SOLE UP/DOWN, across the left build, T05,
+mid-build, rear work, dock, release, T06, the right leg's start, the right
+foot's T05 and the right dock. Only the tailstock/headstock drags were broken;
+the misleading refusals listed below were reworded.
+
+- [ ] Foot clamp and hip clamp as E taps: does one tap per stroke read, and do the prompt verbs (Push in, Pull back, Open; Close, Open) say what will happen?
+- [ ] Table lever and walkway levers: hold E on the knob and look along the gate. Is that discoverable from the prompt "Hold E Use"? The walkway lever is easiest from the deck behind it.
+- [ ] The LEG CLAMPS switch is hidden behind the strongback-side walkway stair when seen from its face; it is reachable from the foot end (about 1.2 m toward the portal) or from beside it. Acceptable, or move it?
+- [ ] New and changed strings, awaiting approval (old → new):
+  - Prompts: "Tailstock: in/away/open" (Hold E) → "Foot clamp" with E "Push in" / "Pull back" / "Open"; "Headstock: grip/park" → "Hip clamp" with E "Close" / "Open"; "Gallery lever" → "Walkway lever".
+  - Manual objectives: "Tailstock: push it in" → "Foot clamp: push it in"; "Tailstock: pull it away" → "Foot clamp: pull it back"; "Tailstock: pull it open" → "Foot clamp: open it"; "Headstock: pull it back" → "Hip clamp: open it"; "Headstock: push it onto the ball" → "Hip clamp: close it" (no page uses it yet); "Gallery lever: set it to …" → "Walkway lever: set it to …".
+  - Manual pages (both legs): title "Hand the foot to the tailstock" → "Clamp the foot"; goal "Push the tailstock in, then withdraw the foot rig and send it home." → "Push the foot clamp in, then withdraw the foot rig and send it home."; "Structural leg ready" body "To park, pull the tailstock away … For rear work: headstock on, RELEASE the clamps, …" → "To park, pull back the foot clamp … For rear work: close the hip clamp, RELEASE the leg clamps, …".
+  - Refusals: "Nothing for the tailstock to take." → "Dock the foot first."; "Withdraw the foot rig first." and "Bolt the foot rig to the pallet first." → "Press Next on the foot rig first."; "Grip with the headstock and tailstock first." → "Close the hip and foot clamps first."; "Park the headstock and pull the tailstock away first." and "Park the headstock and tailstock first." → "Open the hip clamp and pull back the foot clamp first."; "Stow the left/right gallery first." → "Stow the left/right walkway first."; "Lower the galleries from HIGH first." → "Lower the walkways from HIGH first."; foot rig "Push the tailstock in first." → "Push the foot clamp in first.", "Pull the tailstock open first." → "Open the foot clamp first.", "The pallet stays on the tailstock." → "The pallet stays on the foot clamp." (that one was already awaiting approval, Revision 3.3).
+  - Existing strings in new places: "Finish the leg first." on the foot clamp and the table lever mid-build; "Fit the upper-leg beam first." on the hip clamp of an empty hand; "HIGH only with the leg rolled to 180 and raised." and "Drive the bogie back onto the table first." now toast when a walkway lever is released at a refused notch.
+  - Code-only (no tap reaches them): "The foot clamp is already in.", "The foot clamp is not in.", "The hip clamp is already closed.", "The hip clamp is open.".
+- [ ] Approved strings left unchanged; proposals for your answer (they come from the leg rig v2 you accepted on 2026-10-28, and the BOGIE sign from the 2026-12-18 text cuts):
+  - "BOGIE" sign, "Bogie: travel to the bay/table", "Bogie box", "Drive the bogie back onto the table first.", "Drive the bogie to the bay stop first." → proposal "LEG CART", "Leg cart: to the bay/table", "Leg cart box", "Drive the leg cart back onto the table first.", "Drive the leg cart to the bay first.".
+  - "Transfer table lever" (prompt and manual) → proposal "Table lever" (the manual body already says "table lever").
+  - "TURNOVER" sign, "Turnover: raise/lower/roll to 180/roll to 0", "Turnover box" (and the newer "Lower the turnover first.", "Turn over a leg only.") → proposal: keep; "turnover" is plain English.
+  - Kept as they are: LEG CLAMPS, NEXT LEG, TO BAY, TO TABLE, RAISE, LOWER, RISE, ROLL 180/0, "Leg clamps: grab/release".
+- [ ] Step-cut candidates for pass 2 (not done):
+  - Foot rig Next and Back move one stop per tap: the dock is 3 Next taps, every return home 3 Back taps, T06 4 Next taps. Let one tap run to the end (STOP still halts it).
+  - "Clamp the foot" (T05) is three controls on two machines (foot clamp in, Next to withdraw, Back home): Back could withdraw and go home in one.
+  - "Recover the sole pallet" (T06) is about ten presses for no new build progress (foot clamp in, Next ×4, foot clamp open, Back ×3), plus the empty-pallet crane trip on the right leg's first page. Could the left leg keep its pallet and the right foot arrive on its own, or the foot rig fetch and bolt on in one Next?
+  - The seat page's first objective, "Hip clamp: open it", is already done unless you did the optional rear work: drop it from the page.
+  - The release page: TO TABLE, lever to BUILD, NEXT LEG and GRAB are four controls on three panels for an empty holder; NEXT LEG could deploy the next hand itself (GRAB).
+  - Stowing the strongback-side walkway before TO BAY, every dock.
+  - The rear-work turnover cycle (about nine presses, written only on "Structural leg ready") stays optional; check whether anyone needs it before the armour pages exist.
 
 ## Hip armour on the PV-01 layout — 2026-12-22
 
@@ -263,9 +326,9 @@ of `foot_rig_test`), `stage_sequence_test` to `complete`, `equipment_clearance_t
 items. Not played; nothing was looked at rendered.
 
 - [ ] Hand the foot to the tailstock (new left- and right-leg page after the ankle flange): push the tailstock grip in, Next on the foot rig (it backs off the pallet and drops low), then Back home. Does the order read?
-- [ ] Tailstock grip: one handle on the portal's left leg. Push toward the leg = IN; pull = AWAY, or OPEN when the foot rig is bolted to the pallet. Is one grip with two pull results clear, or should OPEN be its own handle?
+- [ ] Tailstock grip: one handle on the portal's left leg. Push toward the leg = IN; pull = AWAY, or OPEN when the foot rig is bolted to the pallet. Is one grip with two pull results clear, or should OPEN be its own handle? *(Superseded 2026-12-22: the grip is the "Foot clamp", an E tap; see [pass 1](#leg-rig-made-playable-pass-1--2026-12-22).)*
 - [ ] Tailstock stroke (3.2): the faceplate stays at the carriage and only the arm slides run out and back. Does the fork still read as gripping the pallet?
-- [ ] Headstock grip on its column: push toward the leg to grip the ball, pull to park.
+- [ ] Headstock grip on its column: push toward the leg to grip the ball, pull to park. *(Superseded 2026-12-22: the "Hip clamp", an E tap.)*
 - [ ] The turnover cycle for rear work, written only on the "Structural leg ready" page: headstock on, RELEASE (struts fold along the beam), RAISE, ROLL 180, galleries HIGH; then back down and GRAB. Is it discoverable enough without its own pages?
 - [ ] Galleries: one lever on each deck (STOW, LOW, HIGH). HIGH is only allowed rolled to 180 and raised. Reach from LOW and HIGH decks to the outer plates.
 - [ ] A roll or fold now waits while you stand on a gallery in its path ("Step out of the travel area.") and resumes when you step away. Is the pause obvious from where you stand?
