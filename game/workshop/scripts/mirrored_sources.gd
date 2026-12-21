@@ -17,7 +17,8 @@ static func reflected(original: Mesh) -> ArrayMesh:
 	var key: String = original.resource_path if not original.resource_path.is_empty() else "id:"+str(original.get_instance_id())
 	var cached: Array = _reflections.get(key,[])
 	if not cached.is_empty() and (not key.begins_with("id:") or is_instance_valid(cached[1]) and cached[1] == original):return cached[0]
-	var mesh := reflect_mesh(original)
+	# A headless run never draws shadows: skip welding the shadow-pass mesh.
+	var mesh := reflect_mesh(original,DisplayServer.get_name() != "headless")
 	_reflections[key] = [mesh,original if key.begins_with("id:") else null]
 	return mesh
 
@@ -28,7 +29,7 @@ static func reverse_faces(indices: PackedInt32Array) -> PackedInt32Array:
 	result.reverse()
 	return result
 
-static func reflect_mesh(original: Mesh) -> ArrayMesh:
+static func reflect_mesh(original: Mesh, shadow: bool = true) -> ArrayMesh:
 	var mesh=ArrayMesh.new()
 	var imported=ImporterMesh.from_mesh(original)
 	for surface in range(original.get_surface_count()):
@@ -51,7 +52,7 @@ static func reflect_mesh(original: Mesh) -> ArrayMesh:
 			lods[imported.get_surface_lod_size(surface,level)]=reverse_faces(imported.get_surface_lod_indices(surface,level))
 		mesh.add_surface_from_arrays(imported.get_surface_primitive_type(surface),arrays,[],lods)
 		mesh.surface_set_material(surface,original.surface_get_material(surface))
-	mesh.shadow_mesh=make_shadow(mesh)
+	if shadow:mesh.shadow_mesh=make_shadow(mesh)
 	return mesh
 
 static func make_shadow(mesh: ArrayMesh) -> ArrayMesh:
