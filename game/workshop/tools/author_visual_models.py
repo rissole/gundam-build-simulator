@@ -106,7 +106,7 @@ ATTACH = {"thigh-armour-left": LEG_ATTACHMENT, "knee-left": LEG_ATTACHMENT, "cal
 ATTACHMENT_IDS = {"hip-armour-front": "hip-front-guards"}
 # Model assemblies (glTF extras `assembly`) left unmapped, {assembly: why}: the
 # 06b roll and forefoot actuators share the pitch actuator's GLB but not the
-# game's FA-01 part poses.
+# game's FA-01 part poses (design/game/fa02-game-foot-scope.md).
 DEFERRED = {"FA-500-R": "06b roll actuator: motor and 42 fasteners at other stations than the FA-01 roll parts; mapped, the motor floats 9.5 mm over its worktop",
             "FA-500-F": "06b forefoot actuator: on the FA-02 forefoot line, 140 mm forward of the game's FA-01 forefoot drive"}
 # Each attachment follows the leg slot its parts move with: armour by source,

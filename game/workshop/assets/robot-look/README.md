@@ -149,8 +149,9 @@ in, BP08 screws heads-out, the 07c socket and sensor re-clock), so the pitch
 models sit on their own blockouts on the bench and in the foot. The roll and
 forefoot actuators are built from FA-01 copies and keep their blockout: their
 06b models share the actuator GLB but stay unmapped (`DEFERRED` in the
-authoring script) because the game's parts aren't where 06b puts them. The
-hangar look-review stand shows the r13 thigh.
+authoring script) because the game's parts aren't where 06b puts them
+([scope](../../../../design/game/fa02-game-foot-scope.md)). The hangar
+look-review stand shows the r13 thigh.
 
 ### Unmapped (reasons)
 

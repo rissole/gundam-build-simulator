@@ -70,7 +70,7 @@ rendering.
 - [ ] Bench page "Guide key": both screws preview and fit from the bracket side.
 - [ ] The pitch models sit on their own outlines and ghosts on the bench and in the foot (no offset ghost).
 - [ ] The FA-01 cradle clevis under the FA-02 cradle reads acceptably until an FA-02 clevis exists (it overlaps the outer longeron by about 13 mm).
-- [ ] Decide: the roll and forefoot models stay unmapped until the FA-02 foot switch (their blockouts aren't where 06b puts them).
+- [ ] Decide: the roll and forefoot models stay unmapped until the FA-02 foot switch (their blockouts aren't where 06b puts them; [scope](fa02-game-foot-scope.md)).
 
 ## Look-demo models: hip frame and right side — 2026-12-22
 
