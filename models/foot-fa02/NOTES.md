@@ -58,3 +58,26 @@ Left foot, origin on ground under ankle, +X inner, +Y forward, +Z up. GLB space 
 Rails carry FA-301 spigot seats, pad access, toe risers and locator pockets. FA-106 has keyed clevis taps (±40,1485,480) and a stop face at X 220. For dimensions.md record the toe end Y 2440 → 2415, outer roof Z 400 from Y 2370, FA-102 fixed bores Ø120 → 120.7 and Ø126 relief through the stop support for the Ø120 journal. FA-107-C blank centres Y 1590/2335 → 1586/2331 to clear the nose, retaining all bolt and keeper axes. Coordinator to confirm these machining changes and review the six round-2 views.
 
 Export passed with 109 instances, 22 meshes and 112,066 triangles. Fit passed for 42 moving + 8 rear solids, 51 seated contacts, zero interferences, 8/8 removal paths over 1300 mm. BUILD +300 Y to JOINED at 5 mm intervals and 0–30° with toe and sole at 0.5° intervals passed with zero crossings and 10 mm minimum sampled free gap excluding bearing and thrust interfaces. Shell sample ≥25 mm outside 40 mm receiver zones, jaws clear, 116 seat and 20 bore probes within 0.001 mm. Logs in work/q7b/.
+
+## Actuators · roll and forefoot
+
+06b · Left foot, metres from ground under ankle, +X inner, +Y forward, +Z up. GLB space “left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)”. Added two seven-page builds to `actuators.blend` using the saved pitch finish and unscaled kit M12s. LG-01 stays in context. No joint moved. FA-221-B.001 and .002 both run along (0.842922, 0, 0.538036), .003 and .004 both along (1, 0, 0). Pin pairs agree.
+
+Neutral stations in mm from base eye along extension. Sleeve starts moved 40 → 60 to clear the neck. Twin extensions protect the recessed guide.
+
+| Station | Roll | Forefoot |
+|---|---:|---:|
+| Base eye / rear cap / barrel | 0 / 44–58 / 60–440 | 0 / 44–58 / 60–425 |
+| Motor / gearbox / coupling | 67–84 / 84–126 / 102–150 | same |
+| Bearing / plate / split collar | 151–159 / 154–166 / 170.1–187.9 | same |
+| Screw / nut | 126–415 / 248.08–290.58 | 126–400 / 312.55–355.05 |
+| Rod / rod eye | 270.58–507.58 / 557.58 | 335.05–562.05 / 612.05 |
+| Bushing / wiper / front cap | 400–421 / 421–429 / 402–429 | 385–406 / 406–414 / 387–414 |
+
+IDs PASS. Roll singles 002, pairs 003–004, hardware from 1001 per family. Forefoot singles 003, pairs 005–006, hardware from 2001. Each 27 parts + 64 hardware. BR/BF 07.3 and 07.4 order the rod bearing and ring after the eye bolts within page 7. Pitch retained. Export PASS, 273 instances / 286,352 triangles. FA-528 and FA-530 warn for multiple meshes across harness lengths and connector sizes. See `output/actuators/triangles.csv` and eight sheets in `round-2/`.
+
+Fit PASS R/F, each 91 closed, 91 clear pulls over 1,200 mm, 66/65 seated, zero interference. Clearances in mm for 103-L / 200 / 201 / 102 / 106 (10 minimum) R 113.36 / 34.82 / 193 / ≥200 / ≥200, F ≥200 / ≥200 / ≥200 / 43.30 / 56.45. Roll inner guard / heel cover 171.99 / ≥200 (25 minimum). Maximum step radii 316.48 / 343.66 (550 limit).
+
+Stroke PASS at R 480, 496.48, 615.20, 640 and F 470, 494.55, 612.05, 640 mm. No moving-to-fixed intersections at these endpoints. Nut engagement 20, bushing overlap 21, minimum measured axial gap 0.55 mm. Roll body X 232.53–532.89, Y −508.50 to −390.79 mm. Forefoot X −59.27 to 63.50, Y 753–1437 mm, top 610.23 / 618.43 mm at 0° / 30°. Rounded 30° eye gives 494.585 mm, checked 494.55 independently.
+
+Review pending. The brief left the 06a review changes blank. Section fill masks pin bores in the two cutaways only. Check the open bores on the exploded sheet. Logs and checkpoint in `work/q6b/`.
