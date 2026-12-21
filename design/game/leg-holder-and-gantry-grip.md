@@ -1,6 +1,6 @@
 # Leg holder and gantry grip (look demo)
 
-2026-12-21 · Revision 3.3 · Part 2 built coarse (below); Part 1 built to Revision 3.2 (one pallet) — the 3.3 right-foot lifting pallet and empty-pallet trip are not built yet · Look changes (horn ends, outer pad windows, galleries) **approved by the user 2026-12-21**
+2026-12-21 · Revision 3.3 · Part 2 built coarse (below); Part 1 built coarse to Revision 3.3 (2026-12-21: lifting pallet #2, the empty-pallet trip and the pallet rest; as-built notes under [Revision 3.3](#revision-33-the-right-foots-crane-lift)) · Look changes (horn ends, outer pad windows, galleries) **approved by the user 2026-12-21**
 
 **Built (coarse), 2026-12-21: Part 2, the gantry grip** — PV-100 horns, arms, noses, hooks, handles and the +1.30 m hip approach; deviations in the [playtest checklist](robot-workshop-playtest-checklist.md#gantry-hip-grip--2026-12-21). Part 1 (the leg holder) is a separate implementation.
 
@@ -37,6 +37,8 @@ pallet again.
 | Pallet #1 | After T06 the foot rig holds empty pallet #1, so **one new crane trip, "Empty pallet"**, stows it on a **pallet rest** beside the right-foot store. The rest is the only new equipment: four low pads, no mechanism. The foot rig waits at the dispatch with its sole support bare at HANDOVER |
 | Right-foot trip | Lands pallet #2 and the foot on the bare sole support. The capture shoots the back bolts (the locks are already shut). Gates: fork empty (T06) and sole support bare (empty-pallet trip delivered). From then on the right foot rides exactly as in 3.2. After the right leg leaves, pallet #2 stays on the fork |
 | Unchanged from 3.2 | One machine for the foot rig and carrier. The dispatch at sole datum z 5.30, the fixed faceplate and telescoping arms, the arm parking move, and every clearance number |
+
+**As built (2026-12-21, coarse).** The crane carries model records only, so pallet #1 is a model assembly (`sole_pallet`, supports `foot_rig_pallet` and `pallet_rest`) for its one trip alone; pallet #2 has no record and travels with the right foot (its plate, pins and lugs are the `right_foot` load's transport shapes). `scripts/sole_pallets.gd` derives the table below from the model and the saved `tailstock` (rows 0 and 2 differ only in progress; `validate()` refuses the rest), draws pallet #2 in the store and on the crane, shows pallet #1's body on the crane and its rest, and is both trips' spreader (`rig_adapter`, bar 2.1 m over the lug tops) and the rest's receiving station. `leg_cradle.gd` draws whichever pallet the foot rig or fork has, now with lift lugs. Deviations: the empty pallet is carried along the right foot's corridor reversed (a second lift point turns at the store's x, clear of the orientation balcony) and then 2.6 m across over the store; the stand and rest pads are 0.30 × 0.30 at x ±0.55, pallet z −2.0 and +0.4, and the stand's pad tops are 1.048 (the pallet top sits 2 mm under the sole datum); the rest joins the existing "Right foot rig" crane place; the back bolts are not animated (they follow the pallet's model location); a recovery of pallet #2 from the fork is refused. The empty-pallet page is the right leg's manual page 15, listed first in its construction chapter. Old saves are discarded (the model gains `sole_pallet`).
 
 ## Revision 3.2 (after the leg-side build)
 

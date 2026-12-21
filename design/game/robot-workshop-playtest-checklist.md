@@ -9,6 +9,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 
 - [Look-demo models in the game — 2026-12-21](#look-demo-models-in-the-game--2026-12-21): 6 open
 - [Gantry hip grip — 2026-12-21](#gantry-hip-grip--2026-12-21): 9 open
+- [Leg holder Revision 3.3, right-foot lifting pallet — 2026-12-21](#leg-holder-revision-33-right-foot-lifting-pallet--2026-12-21): 7 open
 - [Leg holder Revision 3.1, leg side — 2026-12-21](#leg-holder-revision-31-leg-side--2026-12-21): 17 open (Revision 3.2 included)
 - [Frame-up hip build, rig side — 2026-12-20](#frame-up-hip-build-rig-side--2026-12-20): 12 open
 - [Detailed models in the build — 2026-12-20](#detailed-models-in-the-build--2026-12-20): 3 open
@@ -128,6 +129,31 @@ Deviations from the design, for decision:
 - The handle levers swing outboard rather than rearward, so they never move toward the hip (a rotated lever also measured under 0.5 m from the hip in the box-inflation test).
 - As before, the crane's own sweep ignores the gantry hardware on the hip trip; the clearance test covers the grip against the hip's coarse envelope.
 
+## Leg holder Revision 3.3, right-foot lifting pallet — 2026-12-21
+
+[Leg holder and gantry grip](leg-holder-and-gantry-grip.md#revision-33-the-right-foots-crane-lift)
+Revision 3.3: the prepared right foot waits on sole pallet #2 on its store's
+pallet stand (the two sole masts are gone) and rides the crane by the pallet's
+four side lift lugs on a four-leg spreader whose legs hang outside the foot.
+After foot T06 a new crane trip takes empty pallet #1 off the foot rig at
+HANDOVER to a rest of four low pads beside the right-foot store; the right foot
+then lands on the bare sole support. Both pallets now have lift lugs. Pallet
+places are derived, never saved; old saves are discarded (new `sole_pallet`
+record). No world text was added.
+
+Checked: routine suite (`foot_rig_test` runs the empty-pallet trip on the real
+crane and the derived table; `leg_rig_controls_test`, `manual_completion_test`;
+`equipment_clearance_test` measures both trips with the pallets), and the
+`stage_sequence_test` diagnostic. Not played; nothing was looked at rendered.
+
+- [ ] "Empty pallet" page (right leg, first in its construction chapter, before "Deliver the foot"): call the hook, take the empty pallet off the foot rig by its lift lugs, land it on the rest beside the right-foot store, release. The ride's landing ghost is the pallet on the rest. Page title and goal ("Crane the empty pallet from the foot rig to its rest in the Foot Bay.") are new manual text awaiting approval.
+- [ ] The right foot on pallet #2: does the spreader read as lifting the pallet (legs outside the foot) and not the foot? The right foot's landing ghost shows the foot only, not its pallet.
+- [ ] Pallet stand and rest carry no signs (text rule). Can you tell the rest is where the empty pallet goes? The crane console names it with the store's place, "Right foot rig".
+- [ ] New refusal text awaiting approval: "Stow the empty pallet first." (the right foot's trip while pallet #1 is on the foot rig), "Detach the crane first." (SOLE UP/DOWN with the hook on the pallet), "The pallet stays on the tailstock." (foot rig Next once pallet #2 is on the fork), "The pallet rest is occupied.".
+- [ ] Ride lamps for the rest stand 1.2 m out from the pallet's centre line beside its pads: visible from the platform?
+- [ ] The empty pallet's console route follows the right foot's corridor reversed, then crosses 2.6 m over the store at 5 m. Riders fly free; is the pallet's swing over the stored foot acceptable?
+- [ ] The back bolts are not animated: the pallet simply leaves the foot rig when the hook takes it, and pallet #2 is bolted the moment the foot lands. Enough?
+
 ## Leg holder Revision 3.1, leg side — 2026-12-21
 
 The leg rig follows [leg holder and gantry grip](leg-holder-and-gantry-grip.md)
@@ -181,7 +207,7 @@ Open items:
 
 - **Boarding beside the indexed table (review 9):** at boarding, the hook rig hangs 3.3 m in front at about 1.75 m up; the hip's 2.98 m spreader spans x 7.91–10.89, 0.21 m from the left gallery's outer edge (x 11.1) with the table at the station. With the table at the left-hip notch the left gallery (x 8.9–9.75, z 12–18.1) sits under it, so any ridden crane call stalls until the table goes back. The manual never boards there. No clearance row covers that state yet.
 - **Rail sweeps ignore the foot rig's hardware (review 10, low):** the tailstock strokes' arm slides are never swept against the sole support; only the static clearance rows and the foot rig's own sweep cover them. Making the foot rig an obstacle to tailstock strokes may expose the mast under the lowered carriage (design: nothing above 1.0 m there); not done.
-- **Right foot crane contacts (designer's 3.2 risk):** with one pallet the prepared right foot is lifted by the four magnets on its FA-100 rail tops. A physics ray from 2 m above each point (prepared right foot in its store, armour on) first meets the coarse collision box of FA-300 (rear sole carrier) 0.56 m above the two front points, and FA-100's own box (it includes raised bosses) 0.23 m above the two rear points. Those are coarse proxies, so this neither shows nor rules out cover by the real armour meshes. The crane trip passes in the stage sequence (it doesn't aim at the points). Check aiming at them in play, or with `aim_point_audit_test` on request.
+- **Right foot crane contacts (designer's 3.2 risk)** *(superseded by Revision 3.3: the right foot is lifted by its pallet's lift lugs; the magnets on the FA-100 rail tops are gone)***:** with one pallet the prepared right foot is lifted by the four magnets on its FA-100 rail tops. A physics ray from 2 m above each point (prepared right foot in its store, armour on) first meets the coarse collision box of FA-300 (rear sole carrier) 0.56 m above the two front points, and FA-100's own box (it includes raised bosses) 0.23 m above the two rear points. Those are coarse proxies, so this neither shows nor rules out cover by the real armour meshes. The crane trip passes in the stage sequence (it doesn't aim at the points). Check aiming at them in play, or with `aim_point_audit_test` on request.
 - **Foot rig panel inside the kit table** (found while moving the dispatch, predates 3.2): the panel's box (x 11.23–11.37) overlaps the kit table (x 11.25–12.25) over z 4.48–5.40. Both moved together; part of the workshop layout pass.
 - Arm diagnostics after the parking move, against main (83336ee): `arm_cassette_test` passes (36; its station check now expects the released empty holder). `arm_preflight_test` fails 5 checks (10 on main): the transfer at 7.0 m and the saddles on the moved cassette pass; what remains is its own staging of the old holder (parking it at X22, the left foot on its support), which also fails on main. `arm_delivery_test` fails the same 4 shoulder checks as main ("cup seating alone never permits crane release", "complete pins still require brakes and deliberate load transfer").
 - `leg_rig_motion_test` (design Tests table) is not a separate suite: its chains (empty return, roll cycle, pallet, travel and dock) run in the `stage_sequence_test` diagnostic, and the interlocks and sweeps in `leg_rig_controls_test`.
