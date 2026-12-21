@@ -1,7 +1,7 @@
 instance,part_id,owner,merge_group,triangles
-PV-520__001,PV-520,,armour,5494
-PV-521-L__001,PV-521-L,,hip-L,4462
-PV-521-R__001,PV-521-R,,hip-R,4468
+PV-520__001,PV-520,,armour,4824
+PV-521-L__001,PV-521-L,,hip-L,3976
+PV-521-R__001,PV-521-R,,hip-R,3972
 PV-530-L__001,PV-530-L,,armour,4794
 PV-530-R__001,PV-530-R,,armour,4800
 S-24090__6401,S-24090,PV-520__001,armour,240

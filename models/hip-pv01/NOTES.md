@@ -1,3 +1,12 @@
+## Hip rear skirt fixes (14Lc)
+
+Robot metres, +X right, +Y forward, +Z up. GLB space `(X, Z, -Y)` in metres, Y up. Recut 12 M24 wells, reinforced the pocketed backs and folded both ochre ends forward 0.20 m with a horn relief. Slots, IDs, cap hardware and withdrawal axes unchanged.
+
+- S-24090 and W-24 seats stay at Y −0.954. In each range, lower then upper at each X. PV-520 6401–04 X {−0.450, +0.450} → {−0.520, +0.520}. PV-521-L 6405–08 and R 6413–16 signed |X| {0.890, 1.328} → {0.680, 1.490}. Z {9.610, 9.790} → {9.100, 10.300} except the outer pair on each wing at {9.215, 10.235} to keep the wells inside the bevels.
+- For 11a-1, proposed `ctx_so_<number>` in K.Frame, four per panel. Ø106 × 60 mm lands at seat X/Z, Y −0.900, Ø28 bores. 80 × 46 mm arms at Y −0.890…−0.844 jog to Ø92 × 88 mm feet on PV-100 at Y −0.800, Z 9.620/9.780, same sign |X| 0.465/0.875/1.490 respectively. No row fallback.
+- Export PASS 45 instances, 7 meshes, 30,366 triangles. Sweep PASS 231 poses per side ≥25 mm. Fit 45/45 closed, 62 seated, 0 interferences, 45/45 paths clear over 1,200 mm. Against 1 mm, rear PASS 5.00 mm and new mounts PASS ≥13.99 mm. Views in `output/armour-rear/round-2/`. Fresh review pending.
+- Context clearance FAIL 0.00 mm. Left 18 earlier stand-ins unchanged. Under `ctx_`, PV-101, PV-105, standoff_0.22_9.6, PV-100 and, for H = L/R, PV-100_horn_H, PV-110_H, PV-110_tongue_H, PV-110_crown_H, PV-104_eye_H_back, PV-104_bar_H_back and PV-104_bar_H_front. Individual gaps in `work/q14Lc/individual.log`.
+
 ## Hip front armour fixes (13Lb)
 
 Robot metres (+X right, +Y forward, +Z up), H = (±1.10, 0, 9.20). GLB space “robot metres, Godot X robot right, Y up, −Z forward”.
