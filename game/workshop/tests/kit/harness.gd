@@ -55,6 +55,12 @@ static func instantiate_workshop(tree: SceneTree, options: Dictionary = {}) -> N
 ## --stage launch flag does. "" keeps a fresh workshop in the orientation room;
 ## "foot" starts in the hangar with the robot manual.
 func boot_workshop(stage: String = "", settle_frames: int = 8, options: Dictionary = {}) -> Node:
+	if not stage.is_empty():
+		var loaded: Node = await boot_fixture(stage,settle_frames,options)
+		if loaded != null:
+			await frames(2)
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			return loaded
 	var workshop = instantiate_workshop(self,options)
 	await frames(settle_frames)
 	workshop.set_paused(false)
@@ -64,6 +70,39 @@ func boot_workshop(stage: String = "", settle_frames: int = 8, options: Dictiona
 		await frames(2)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	return workshop
+
+## The routine runner's staged-save fixtures (tests/kit/stage_fixtures.gd):
+## the folder holding one save per stage boundary, made once per run.
+const FIXTURE_ENV = "GUNDAM_STAGE_FIXTURES"
+
+## A workshop restored from the runner's save at `stage`, or null when this run
+## has none (diagnostics, a direct launch, options that name their own save).
+## Each test loads its own copy and drops the save slot afterwards, so nothing
+## it does writes back. A fixture that does not restore to a valid boundary is
+## a save bug: it reports an error, and the caller stages from scratch instead.
+func boot_fixture(stage: String, settle_frames: int = 8, options: Dictionary = {}) -> Node:
+	var folder: String = OS.get_environment(FIXTURE_ENV)
+	var source: String = folder.path_join(stage+".json")
+	if folder.is_empty() or options.has("save_path") or not FileAccess.file_exists(source):return null
+	var copy: String = "user://stage-fixture-%d-%s.json"%[OS.get_process_id(),stage]
+	var Save = load("res://scripts/workshop_save.gd")
+	Save.delete(copy)
+	if DirAccess.copy_absolute(source,ProjectSettings.globalize_path(copy)) != OK:return null
+	var with_save: Dictionary = options.duplicate()
+	with_save["save_path"] = copy
+	var workshop = instantiate_workshop(self,with_save)
+	await frames(settle_frames)
+	workshop.set_paused(false)
+	Save.delete(copy)
+	workshop.save.path = "";workshop.save_path = "";Save.notice = ""
+	var errors: Array[String] = load("res://scripts/build_stages.gd").new(workshop).stage_errors(stage)
+	if workshop.restored_save and errors.is_empty():
+		print("STAGE_FIXTURE_LOADED ",stage)
+		return workshop
+	push_error("Stage fixture "+stage+" did not restore to its boundary: "+("; ".join(errors) if workshop.restored_save else "save discarded"))
+	workshop.free()
+	await frames(2)
+	return null
 
 static func build_state(workshop: Node, owner: String) -> HeelAssemblyState:
 	# Explicitly bound compatibility view for historical pad assertions only.

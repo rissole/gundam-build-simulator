@@ -101,6 +101,46 @@ class RunnerTests(unittest.TestCase):
             self.assertFalse(report['inputs_unchanged'])
             self.assertFalse(report['passed'])
 
+    def test_fixture_key_ignores_suites_and_tools(self):
+        base = {'game/workshop/scripts/a.gd': '1', 'game/workshop/tests/kit/harness.gd': '2',
+                'game/workshop/tests/b_test.gd': '3', 'game/workshop/tools/c.py': '4'}
+        key = runner.fixture_key(base)
+        self.assertEqual(key, runner.fixture_key({**base, 'game/workshop/tests/b_test.gd': 'x', 'game/workshop/tools/c.py': 'y'}))
+        self.assertNotEqual(key, runner.fixture_key({**base, 'game/workshop/scripts/a.gd': 'x'}))
+        self.assertNotEqual(key, runner.fixture_key({**base, 'game/workshop/tests/kit/harness.gd': 'x'}))
+
+    def test_staged_cases_wait_for_their_fixture(self):
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
+            root = Path(folder)
+            (root / 'fixtures' / 'stale').mkdir(parents=True)
+            (root / 'fixtures' / 'stale' / 'pelvis.json').write_text('{}')
+            fixtures = runner.StageFixtures.prepare(root / 'fixtures', 'key', ['pelvis'])
+            self.assertFalse((root / 'fixtures' / 'stale').exists())
+            self.assertEqual(fixtures.missing(), ['pelvis'])
+            saved = fixtures.folder / 'pelvis.json'
+            # The setup job writes the save after a pause; the staged case checks it exists when it starts.
+            setup = runner.Case(['-c', f"import os, time; time.sleep(.3); os.makedirs({str(fixtures.folder)!r}, exist_ok=True); open({str(saved)!r}, 'w').write('{{}}'); print('Ran 1 test in 0.001s'); print('OK')"], 'python')
+            staged = runner.Case(['-c', f"import os; assert os.path.exists({str(saved)!r}); assert os.environ['{runner.FIXTURE_ENV}'] == {str(fixtures.folder)!r}; print('Ran 1 test in 0.001s'); print('OK')"], 'python', stage='pelvis')
+            plain = runner.Case(['-c', "print('Ran 1 test in 0.001s'); print('OK')"], 'python')
+            with patch.object(runner.StageFixtures, 'case', return_value=setup):
+                results = runner.run_pool(['staged', 'plain'], {'staged': staged, 'plain': plain}, root, 3, 5, None, fixtures)
+            self.assertEqual([r['name'] for r in results], [runner.FIXTURE_JOB, 'staged', 'plain'])
+            self.assertTrue(all(r['passed'] for r in results), results)
+            # Saves that exist are reused: no setup job.
+            with contextlib.redirect_stdout(io.StringIO()):
+                again = runner.run_pool(['staged'], {'staged': staged}, root, 1, 5, None, runner.StageFixtures.prepare(root / 'fixtures', 'key', ['pelvis']))
+            self.assertEqual([r['name'] for r in again], ['staged'])
+
+    def test_staged_cases_stage_themselves_when_setup_fails(self):
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
+            fixtures = runner.StageFixtures.prepare(Path(folder) / 'fixtures', 'key', ['pelvis'])
+            failing = runner.Case(['-c', 'raise SystemExit(1)'], 'python')
+            staged = runner.Case(['-c', "print('Ran 1 test in 0.001s'); print('OK')"], 'python', stage='pelvis')
+            with patch.object(runner.StageFixtures, 'case', return_value=failing):
+                results = runner.run_pool(['staged'], {'staged': staged}, Path(folder), 2, 5, None, fixtures)
+            self.assertFalse(results[0]['passed'])
+            self.assertTrue(results[1]['passed'])
+
 
 if __name__ == '__main__':
     unittest.main()

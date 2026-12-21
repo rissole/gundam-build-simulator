@@ -21,6 +21,26 @@ repeat that ~10 s refresh per case (2026-12-18: full routine run 112 s → ~50 s
 Tests that write saves use per-process `user://` file names, because parallel runs
 in other worktrees share one Godot user-data folder.
 
+## Staged-save fixtures
+
+Routine tests that start at a stage boundary (`STAGED` in
+`tools/test_inventory.py`) load a save of that boundary instead of each staging
+from scratch. One setup job, `tests/kit/stage_fixtures.gd`, runs the shared
+stage sequence once and saves the workshop at every boundary the chosen cases
+need, into `verification/stage-fixtures/<key>/<stage>.json`. The runner prints
+`STAGE_FIXTURES <key>: making …` or `reused`.
+
+- The key hashes the runtime inputs (scripts, assets, models, `tests/kit`,
+  `project.godot`, `play.command`). Editing a suite or a tool reuses the saves;
+  older keys are deleted.
+- A staged case starts as soon as its own stage's file exists; other cases run
+  meanwhile. If the setup job fails, it fails the run and the staged cases stage
+  themselves.
+- Each test copies the save to its own `user://` file, loads it, then drops the
+  save slot, so nothing it does writes back. A save that does not restore to its
+  stage boundary is a save bug: the test reports an error and stages from scratch.
+- Diagnostics and direct launches always stage from scratch.
+
 ### Known failing diagnostics — 2026-12-18
 
 These named diagnostics already failed before the 2026-12-18 cleanup and refactor

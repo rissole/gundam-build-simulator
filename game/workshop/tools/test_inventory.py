@@ -114,3 +114,13 @@ DIAGNOSTIC = (
     'wide_foundation_test',
 )
 
+
+# Routine tests that start at a stage boundary load the runner's staged save for
+# it (tests/kit/stage_fixtures.gd, made once per run) instead of each staging
+# from scratch. Name -> the stage they start at. Diagnostics always stage.
+STAGED = {
+    'crane_ride_test': 'pelvis',
+    'crane_ride_routes_test': 'left_leg_build',
+    'foot_rig_test': 'actuator',
+    'hip_build_drive_test': 'hip_frame',
+}

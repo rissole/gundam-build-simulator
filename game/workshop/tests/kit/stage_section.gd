@@ -9,10 +9,15 @@ var stages: RefCounted
 
 func _initialize() -> void:call_deferred("run")
 
+## Loads the runner's save at `stage` when it made one, else stages here.
 func start(stage: String) -> bool:
-	game=await boot_workshop();rail=game.equipment.get_equipment("leg_rail");carrier=game.equipment.get_equipment("foot_carrier")
-	stages=Stages.new(game)
-	var error: String=await stages.run_to(stage)
+	game=await boot_fixture(stage)
+	var error: String=""
+	if game==null:
+		game=await boot_workshop();stages=Stages.new(game)
+		error=await stages.run_to(stage)
+	else:stages=Stages.new(game)
+	rail=game.equipment.get_equipment("leg_rail");carrier=game.equipment.get_equipment("foot_carrier")
 	expect(error.is_empty(),"shared sequence reaches "+stage+": "+error)
 	return error.is_empty()
 

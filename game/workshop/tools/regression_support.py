@@ -4,7 +4,7 @@ expensive diagnostics require explicit case names through run_diagnostics.py.
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 import datetime as dt
 import hashlib
 import json
@@ -53,6 +53,8 @@ class Case:
     arguments: list[str]
     kind: str = "godot"
     timeout: float = 180.0
+    # The stage boundary whose staged-save fixture this case waits for.
+    stage: str = ""
 
 
 def discovered_cases() -> dict[str, Case]:
@@ -83,7 +85,13 @@ def cases(diagnostic: bool = False) -> dict[str, Case]:
     missing = (set(ROUTINE) | set(DIAGNOSTIC)) - available.keys()
     if overlap or unknown or missing:
         raise ValueError(f"Test inventory mismatch: overlap={sorted(overlap)}, unclassified={sorted(unknown)}, missing={sorted(missing)}")
-    return {name: available[name] for name in (DIAGNOSTIC if diagnostic else ROUTINE)}
+    if diagnostic:
+        return {name: available[name] for name in DIAGNOSTIC}
+    from test_inventory import STAGED
+    unknown_staged = set(STAGED) - set(ROUTINE)
+    if unknown_staged:
+        raise ValueError(f"Staged cases must be routine: {sorted(unknown_staged)}")
+    return {name: replace(available[name], stage=STAGED.get(name, "")) for name in ROUTINE}
 
 
 def fingerprints() -> dict[str, str]:
@@ -92,6 +100,51 @@ def fingerprints() -> dict[str, str]:
                    ROOT / "models/foot-fa01/src", ROOT / "models/foot-fa01/output"]:
         paths.extend(p for p in folder.rglob("*") if p.suffix in {".gd", ".gdshader", ".json", ".glb", ".py", ".png", ".svg"})
     return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(paths)}
+
+
+FIXTURE_ENV = "GUNDAM_STAGE_FIXTURES"
+FIXTURE_STAGES_ENV = "GUNDAM_STAGE_FIXTURE_STAGES"
+FIXTURE_SCRIPT = "tests/kit/stage_fixtures.gd"
+FIXTURE_JOB = "stage_fixtures"
+
+
+def fixture_key(hashes: dict[str, str]) -> str:
+    """The staged saves depend on what the game runs, not on suites or tools:
+    editing a test reuses the previous run's saves."""
+    runtime = {path: digest for path, digest in hashes.items()
+               if not path.startswith("game/workshop/tools/")
+               and (not path.startswith("game/workshop/tests/") or path.startswith("game/workshop/tests/kit/"))}
+    return hashlib.sha256(json.dumps(runtime, sort_keys=True).encode()).hexdigest()[:16]
+
+
+@dataclass
+class StageFixtures:
+    """One folder of staged saves per runtime-input key; older keys are removed.
+    A missing save is made by one setup job before the cases that wait for it."""
+    folder: Path
+    stages: list[str]
+
+    @classmethod
+    def prepare(cls, root: Path, key: str, stages: list[str]) -> "StageFixtures":
+        root.mkdir(parents=True, exist_ok=True)
+        for old in root.iterdir():
+            if old.name != key and old.is_dir():
+                for file in old.iterdir():
+                    file.unlink()
+                old.rmdir()
+        return cls(root / key, stages)
+
+    def ready(self, stage: str) -> bool:
+        return (self.folder / (stage + ".json")).is_file()
+
+    def missing(self) -> list[str]:
+        return [stage for stage in self.stages if not self.ready(stage)]
+
+    def case(self) -> Case:
+        return Case(["--script", FIXTURE_SCRIPT])
+
+    def environment(self) -> dict[str, str]:
+        return {FIXTURE_ENV: str(self.folder), FIXTURE_STAGES_ENV: ",".join(self.missing())}
 
 
 def command_for(case: Case, engine_log: Path) -> list[str]:
@@ -186,12 +239,12 @@ class Job:
                 "summaries": summaries, "errors": errors, "log": str(self.log_path)}
 
 
-def start_job(name: str, case: Case, output: Path) -> Job:
+def start_job(name: str, case: Case, output: Path, environment: dict[str, str] | None = None) -> Job:
     log_path = output / (name + ".log")
     log_file = log_path.open("wb")
     command = command_for(case, output / (name + ".engine.log"))
     process = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                               env={**os.environ, "GUNDAM_SKIP_REFRESH": "1"})
+                               env={**os.environ, "GUNDAM_SKIP_REFRESH": "1", **(environment or {})})
     assert process.stdout is not None
     os.set_blocking(process.stdout.fileno(), False)
     return Job(name, case, command, log_path, log_file, process, time.monotonic())
@@ -216,19 +269,41 @@ def settle_job(job: Job, now: float, timeout: float) -> dict | None:
     return job.result(code, timed_out)
 
 
-def run_pool(chosen: list[str], available: dict[str, Case], output: Path, jobs: int, timeout: float | None, budget=None) -> list[dict]:
+def run_pool(chosen: list[str], available: dict[str, Case], output: Path, jobs: int, timeout: float | None, budget=None,
+             fixtures: StageFixtures | None = None) -> list[dict]:
+    """Staged cases wait for their fixture's save (or for its setup job to end,
+    after which they stage themselves); every other case starts in order."""
     queue = list(chosen)
     active: list[Job] = []
     finished: dict[str, dict] = {}
+    available = dict(available)
+    environment: dict[str, str] = {}
+    if fixtures is not None:
+        environment = {FIXTURE_ENV: str(fixtures.folder)}
+        if fixtures.missing():
+            available[FIXTURE_JOB] = fixtures.case()
+            queue.insert(0, FIXTURE_JOB)
+            chosen = [FIXTURE_JOB, *chosen]
 
     def publish() -> None:
         ordered = [finished[name] for name in chosen if name in finished]
         (output / "results.json").write_text(json.dumps({"rendered": False, "cases": ordered}, indent=2) + "\n")
 
+    def startable(name: str) -> bool:
+        stage = available[name].stage
+        return (not stage or fixtures is None or fixtures.ready(stage)
+                or FIXTURE_JOB not in queue and not any(job.name == FIXTURE_JOB for job in active))
+
     while queue or active:
-        while queue and len(active) < jobs:
-            name = queue.pop(0)
-            active.append(start_job(name, available[name], output))
+        while len(active) < jobs:
+            # A staged case whose save is ready goes first: they are the long ones.
+            name = next((name for name in queue if available[name].stage and startable(name)), None) \
+                or next((name for name in queue if startable(name)), None)
+            if name is None:
+                break
+            queue.remove(name)
+            extra = fixtures.environment() if name == FIXTURE_JOB and fixtures is not None else environment
+            active.append(start_job(name, available[name], output, extra))
         streams = [job.process.stdout for job in active if job.process.stdout is not None]
         ready, _, _ = select.select(streams, [], [], 0.05)
         ready_ids = {id(stream) for stream in ready}
@@ -305,7 +380,13 @@ def main(diagnostic: bool = False) -> int:
     output.mkdir(parents=True)
     before = fingerprints()
     print("REGRESSION_OUTPUT " + str(output), flush=True)
-    results = run_pool(chosen, available, output, args.jobs, args.timeout, budget)
+    fixtures = None
+    staged = [available[name].stage for name in chosen if available[name].stage]
+    if staged:
+        fixtures = StageFixtures.prepare(PROJECT / "verification" / "stage-fixtures", fixture_key(before),
+                                         list(dict.fromkeys(staged)))
+        print(f"STAGE_FIXTURES {fixtures.folder.name}: " + (f"making {', '.join(fixtures.missing())}" if fixtures.missing() else "reused"), flush=True)
+    results = run_pool(chosen, available, output, args.jobs, args.timeout, budget, fixtures)
     unchanged = fingerprints() == before
     passed = all(case["passed"] for case in results) and unchanged
     elapsed = time.monotonic() - started
