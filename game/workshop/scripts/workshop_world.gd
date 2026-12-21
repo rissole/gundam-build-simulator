@@ -301,7 +301,7 @@ func make_leg_context() -> void:
 		var context=Node3D.new();context.name="PreparedStructure";body.add_child(context)
 		var steel=game.material(Color("617880"),.5)
 		for uid in sources:
-			if drawn.has(game.source_uid(uid)):continue
+			if drawn.has(game.model.source_uid(uid)):continue
 			var mesh=game._mesh(uid);context.add_child(mesh)
 			mesh.transform=game.source[uid].transform;mesh.material_override=steel
 			# Concave collision keeps exact circles; render tessellation varies by size.
