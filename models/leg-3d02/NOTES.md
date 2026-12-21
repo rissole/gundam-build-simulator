@@ -1,4 +1,17 @@
 ## Calf armour (look-first)
+## Calf armour fixes (05Lb)
+
+Left leg-local metres (+X inward, +Y forward, +Z up), knee axis X at Y 0, Z 5.10. GLB space `(X,Z,-Y)`, metres, Y up. IDs and motion groups unchanged.
+
+LG-420 now has a stepped crown and a shared chamfered ivory lip at Y −1.253 over K.Frame walls and a K.Gap floor. Both bells project 378 mm past the lip at their aft tips. The Ø0.922 throats follow the original 12° axes, now centred at (0, −1.180, 2.8087 / 3.9587) on the aft bore edges. Hanger lips unchanged. LG-430 sits inside the lip. Folded front crowns rise from Z 4.302 to 4.598, with the side returns trimmed to the shroud. K.Frame surrounds the original pad window and Ø0.10 bore. Ochre ends at folds clear of the window. Rails unchanged.
+
+Seat moves for 04a2, including washers, axes −Y (metres, both X signs)
+
+- LG-420 S-36140 lower (±0.473, −1.550, 2.296) → (±0.552, −1.218, 2.296), upper (±0.473, −1.550, 4.232) → (±0.552, −1.218, 4.354).
+- LG-430 S-24090 (±0.365, −1.740, 3.230 / 3.340) → (±0.365, −1.215, 3.324 / 3.434).
+
+Export PASS, 63 instances, 16 meshes, 165,890 triangles. Fit PASS, 63 closed, 57 seated, 0 interference, 63 clear pulls, 29.00 mm minimum to calf context. Chamfer slices PASS (384.518 / 745 mm, 5 mm at Z 2050 mm). Ankle minima 83.23 / 101.98 mm, 0–75° guard 13.10 mm and thigh 31.45 mm, 120° hatches 84.31 mm each, all PASS. Ochre PASS, seven-view mean 9.71% (7.94–10.30%). Outline IoU front 0.9327 and back 0.9289 PASS. Side 0.6630 improved from 0.617 but misses the 0.75 aim against the stretched trace. Closed-ray FAIL accepted with thrusters fitted. Eight views in `output/calf-armour/round-3/` await independent review.
+
 
 05L · Left leg local metres (+X inward, +Y forward, +Z up). GLB space `glTF metres (X,Z,-Y)`. Added `calf_armour` over excluded LG-01 copies. Drilled Ø100 × 65 mm at (−.800,0,2.800) on the local blank pad only. Original sources and joint datums unchanged.
 
