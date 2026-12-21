@@ -1,3 +1,13 @@
+## Waist bands 14Lb
+
+Robot m (+X right, +Y forward, +Z up). GLB space “robot metres, Godot X robot right, Y up, −Z forward”. Eight panels, three recessed windows, 16 captive S-24090 + 16 W-24. Added yaw/lean stand-ins, removed both band keep-outs. Datums unchanged. Rear export PASS 85 instances / 12 meshes / 48,906 triangles. **Tag exception** — fixed group `armour_fixed` keeps `pelvis` render frame and `waist_fixed` motion. Shared export rejected `armour` spanning existing `pelvis` and new `waist_fixed` motions. Confirm grouping downstream.
+
+12a/12b seat axes (m, outward, 54 mm release). In each pair take signs in order. Fixed 6451–52 (±0.67,+0.774,10.60) +Y, 53–54 (∓0.67,−0.774,10.60) −Y, 55–56 (−1.074,±0.545,10.60) −X, 57–58 (+1.074,∓0.545,10.60) +X. Moving 6459–60 (±0.878,+0.774,11.16) +Y, 61–62 (∓0.878,−0.774,11.16) −Y, 63–64 (−1.074,±0.605,11.16) −X, 65–66 (+1.074,∓0.605,11.16) +X. Resolve the 12b ±0.75 rim against ±0.74 inner faces at Z 11.22–11.25 (stand-in ±0.73).
+
+Sweep PASS 231 poses, minimum 21.022 mm at yaw 0°, lean ±10°, neutral side/front/rear 50/160/160 mm. PV-303 +Y pin lower/upper/lateral 30/0/130 mm (top tangent). PV-313 sill 100 mm to axis, 20 mm to head. PV-404 180 mm pull clear, head +5 mm, R100 hand **short 30 mm** above, no notch. Rails front 40/30, sides ≥32.258/30 mm.
+
+Fit 85 closed, 100 seated, 0 interfering. Clearances 50/20/5 mm PASS. Requested sequence **FAIL 82/85** — PV-541 hits PV-520 at 100 mm, PV-542-L/R touch caps at 200 mm. Insert PV-520, 521-L/R, 530-L/R after 540 before 541 for **PASS 85/85** over 1,200 mm. See `work/q14Lb/{fit,fit-order,sweep}.log`. Outline IoU front/side/back 0.838939/0.720663/0.828155. `output/armour-rear/round-2/whole-hip-board.png` shows stand-ins with open gaps pending structure. Look review pending.
+
 ## Hip rear skirt fixes (14Lc)
 
 Robot metres, +X right, +Y forward, +Z up. GLB space `(X, Z, -Y)` in metres, Y up. Recut 12 M24 wells, reinforced the pocketed backs and folded both ochre ends forward 0.20 m with a horn relief. Slots, IDs, cap hardware and withdrawal axes unchanged.
