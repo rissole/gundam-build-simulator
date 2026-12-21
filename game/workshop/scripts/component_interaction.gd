@@ -37,23 +37,48 @@ func candidate_geometry(owner: String) -> Dictionary:
 	var dynamic: Array[Dictionary] = []
 	var bounds = AABB()
 	var first = true
+	var cells: Dictionary = {}
 	var inverse: Transform3D = game.assembly_node(owner).global_transform.affine_inverse()
 	var root_slot: String = definition(owner).get("root_slot","")
 	for sid in game.model.assemblies[owner].slots:
 		var spec: Dictionary = game.model.slot_definition(owner,sid)
 		if spec.has("assembly") or sid == root_slot:continue
-		var record = {"sid":sid,"spec":spec,"radius":slot_presentation(owner,sid).get("target_radius",0.24)}
+		var presented: Dictionary = slot_presentation(owner,sid)
+		var record = {"sid":sid,"spec":spec,"radius":presented.get("target_radius",0.24),"child_target":spec.get("target_child",presented.get("target_child",""))}
 		# Child targets and articulated mounts cannot be frozen in this frame.
-		record.dynamic = spec.has("target_child") or slot_presentation(owner,sid).has("target_child") or game.runtime.mounted_poses.has(owner+"."+sid)
+		record.dynamic = spec.has("target_child") or presented.has("target_child") or game.runtime.mounted_poses.has(owner+"."+sid)
 		if record.dynamic:dynamic.append(record)
 		else:
 			record.point = inverse*slot_point(owner,sid)
 			bounds = AABB(record.point,Vector3.ZERO) if first else bounds.expand(record.point)
 			first = false
+			var key := Vector3i((record.point/VIEW_CELL).floor())
+			if not cells.has(key):cells[key] = {"index":cells.size(),"bounds":AABB(record.point,Vector3.ZERO),"reach":0.0}
+			var cell: Dictionary = cells[key]
+			cell.bounds = cell.bounds.expand(record.point)
+			cell.reach = maxf(cell.reach,float(record.radius))
+			record.cell = cell.index
 		records.append(record)
-	var result = {"records":records,"dynamic":dynamic,"bounds":bounds,"has_static":not first}
+	var result = {"records":records,"dynamic":dynamic,"bounds":bounds,"has_static":not first,"cells":cells.values()}
 	_candidate_geometry[owner] = result
 	return result
+
+## Static connection points grouped in owner-local cells, so a view can skip
+## every point of a cell the aim cone cannot reach.
+const VIEW_CELL = 0.4
+## Covers the component retry widening (at most 0.02) plus float rounding.
+const VIEW_MARGIN = 0.03
+
+## 1 for each cell whose points the aim cone might reach, 0 where every point
+## scores INF in Targeting.aim_score: the camera ray passes further than any
+## point's (widened) radius from the cell's world box.
+func _cells_in_view(geometry: Dictionary, pose: Transform3D, eye: Vector3, forward: Vector3) -> PackedByteArray:
+	var reach := PackedByteArray()
+	reach.resize(geometry.cells.size())
+	for cell in geometry.cells:
+		var box: AABB = (pose*cell.bounds).grow(cell.reach+VIEW_MARGIN)
+		reach[cell.index] = 1 if box.has_point(eye) or box.intersects_ray(eye,forward) != null else 0
+	return reach
 
 func slot_pose(owner: String, sid: String) -> Transform3D:
 	return game.slot_pose(owner,sid)
@@ -81,15 +106,24 @@ func selected_uid(kind: String) -> String:
 	if not held.is_empty():return held
 	return game.model.find_item(kind,"pocket")
 
-func candidates() -> Array[Dictionary]:
+## With a `view` (Targeting), owners and connections its scoring pass would
+## drop are skipped here: `view.component_owner(owner)` filters owners and
+## `view.component_in_view` / `view.discovered` keep only points inside the aim
+## cone or on a workpiece the aim ray finds. Order is the authored slot order.
+func candidates(view: Object = null) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var selected: String = game.selected_kind
 	var held: String = game.model.held_item()
 	if not held.is_empty():selected = game.model.items[held].kind
 	var eye: Vector3 = game.camera.global_position
 	var range_squared: float = game.SNAP_DISCOVERY_RANGE*game.SNAP_DISCOVERY_RANGE
+	# The cell cull measures true distance to the aim ray; Targeting.aim_score
+	# agrees only for a unit view axis, so any other camera scale visits all.
+	var axis: Vector3 = game.camera.global_basis.z
+	var cull: bool = view != null and absf(axis.length()-1.0) < 0.0001
 	for owner in game.model.assemblies:
 		if not game.interactable_assembly(owner):continue
+		if view != null and not view.component_owner(owner):continue
 		var a: Dictionary = game.model.assemblies[owner]
 		var geometry = candidate_geometry(owner)
 		var pose: Transform3D = game.assembly_node(owner).global_transform
@@ -97,17 +131,30 @@ func candidates() -> Array[Dictionary]:
 		if geometry.has_static:
 			var world_bounds: AABB = pose*geometry.bounds
 			nearby = eye.distance_squared_to(eye.clamp(world_bounds.position,world_bounds.end)) <= range_squared
+		var reach := PackedByteArray()
+		if cull and nearby:reach = _cells_in_view(geometry,pose,eye,-axis)
+		var discovered := -1
 		# A distant owner visits only articulated targets, not all its hardware.
 		for record in geometry.records if nearby else geometry.dynamic:
 			var sid: String = record.sid
 			var d: Dictionary = record.spec
 			if not a.slots[sid].is_empty():continue
-			# Empty connections remain discoverable when construction is blocked.
-			# A forwarded child target has no physical receiver until it is mounted.
-			var child_target: String = d.get("target_child",slot_presentation(owner,sid).get("target_child",""))
-			if not child_target.is_empty() and a.slots.get(child_target,"").is_empty():continue
-			var point: Vector3 = slot_point(owner,sid) if record.dynamic else pose*record.point
+			var point: Vector3
+			var aimed := true
+			if record.dynamic:
+				# Empty connections remain discoverable when construction is blocked.
+				# A forwarded child target has no physical receiver until it is mounted.
+				var child_target: String = record.child_target
+				if not child_target.is_empty() and a.slots.get(child_target,"").is_empty():continue
+				point = slot_point(owner,sid)
+			else:
+				if cull and reach[record.cell] == 0:
+					aimed = false
+					if discovered < 0:discovered = 1 if view.discovered(owner) else 0
+					if discovered == 0:continue
+				point = pose*record.point
 			if eye.distance_squared_to(point) > range_squared:continue
+			if view != null and aimed and not view.component_in_view(owner,point,record.radius):continue
 			# Preserve feedback for a wrong variant; selection only affects ranking.
 			result.append({"type":"component","owner":owner,"sid":sid,"point":point,"radius":record.radius,"compatible":d.accepts == selected})
 	return result

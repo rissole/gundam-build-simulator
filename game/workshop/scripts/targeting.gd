@@ -6,6 +6,11 @@ var pickup_bodies: Dictionary = {}
 ## The interact key the visible prompt offers ("E", "Hold E" or ""). E explains a
 ## failure only for an action its prompt offered.
 var offered_key := ""
+# One update_target pass: model and equipment state stay unchanged while it
+# scores, so discovery hits and connection checks are shared across candidates.
+var _discovery_hits: Dictionary = {}
+var _valid_memo: Dictionary = {}
+var _fitting_part := false
 
 func _init(workshop: Node) -> void:
 	game = workshop
@@ -52,16 +57,18 @@ func update_target() -> void:
 		if is_instance_valid(game.loose[uid]):candidates.append({"type":"loose","uid":uid,"pickup_body":game.loose[uid],"point":game.loose[uid].global_position,"radius":0.12})
 	if game.journey != null:candidates = game.journey.filter_candidates(candidates)
 	candidates.append_array(game.equipment.controls())
-	if held.is_empty():
-		for candidate in game.components.candidates():
-			# Fixed/mounted builds have no competing pickup action; retain their
-			# connection inspection even when no pocket is selected.
-			if fitting_part or not game.builds.has(game.model.top_level(candidate.owner)):candidates.append(candidate)
+	# Before component culling: discovery sightlines refine these bodies.
 	for candidate in candidates:
 		if candidate.has("pickup_body"):pickup_bodies[candidate.pickup_body] = true
+	_discovery_hits = {}
+	_valid_memo = {}
+	_fitting_part = fitting_part
+	# Connections the loop below would drop (outside the aim cone on a workpiece
+	# the aim ray misses) are never built; see component_in_view.
+	if held.is_empty():candidates.append_array(game.components.candidates(self))
 	var scored: Array[Dictionary] = []
 	var focused_connections: Dictionary = {}
-	var discovery_hits: Dictionary = {}
+	var discovery_hits: Dictionary = _discovery_hits
 	var precise_snap = false
 	for candidate in candidates:
 		var score: float
@@ -94,9 +101,9 @@ func update_target() -> void:
 			score = 0.75+minf(perpendicular,10.0)*0.01
 		if candidate.type == "component":
 			score -= 1.0 if candidate.get("compatible",false) else 0.12
-			if not snap_candidate_valid(candidate):score += 0.2
+			if not snap_candidate_valid(candidate,_valid_memo):score += 0.2
 			focused_connections[game.model.top_level(candidate.owner)] = true
-		if connection_visible and not candidate.get("discovery_only",false) and snap_candidate_valid(candidate):precise_snap = true
+		if connection_visible and not candidate.get("discovery_only",false) and snap_candidate_valid(candidate,_valid_memo):precise_snap = true
 		scored.append({"candidate":candidate,"score":score})
 	for entry in scored:
 		var candidate: Dictionary = entry.candidate
@@ -111,9 +118,28 @@ func update_target() -> void:
 			game.target = candidate
 	# Share one current access result between prompt and preview. Actual clicks
 	# always recheck access, and incompatible parts never run a placement sweep.
-	var access_error = access(target_receivers(),game.target.type == "prep" or snap_candidate_valid(game.target)) if not game.target.is_empty() else ""
+	var access_error = access(target_receivers(),game.target.type == "prep" or snap_candidate_valid(game.target,_valid_memo)) if not game.target.is_empty() else ""
+	_valid_memo = {}
 	present_target(access_error)
 	update_ghost(access_error)
+
+## Component candidates come only from owners this pass keeps: fixed/mounted
+## builds always, a loose workpiece's connections only with a part selected.
+func component_owner(owner: String) -> bool:
+	# Fixed/mounted builds have no competing pickup action; retain their
+	# connection inspection even when no pocket is selected.
+	return _fitting_part or not game.builds.has(game.model.top_level(owner))
+
+## A connection update_target can keep: a finite aim score (with its component
+## retry widening) or a workpiece the aim ray finds for discovery.
+func component_in_view(owner: String, point: Vector3, radius: float) -> bool:
+	if aim_score(point,radius) != INF or aim_score(point,radius+minf(0.02,radius*0.25)) != INF:return true
+	return discovered(owner)
+
+func discovered(owner: String) -> bool:
+	var top: String = game.model.top_level(owner)
+	if not _discovery_hits.has(top):_discovery_hits[top] = assembly_discovery_hit(top)
+	return _discovery_hits[top] != null
 
 func aim_score(point: Vector3, radius: float) -> float:
 	var offset = point-game.camera.global_position
@@ -177,16 +203,29 @@ func assembly_discovery_hit(owner: String) -> Variant:
 	# receiver collider. Unrelated stands, equipment and scenery remain solid.
 	return hit.point if can_see(hit.point,[body],true) else null
 
-func snap_candidate_valid(candidate: Dictionary) -> bool:
+## `memo` (one update_target pass, unchanged state) shares the owner's
+## equipment interlocks, the selected part and each connection's result.
+func snap_candidate_valid(candidate: Dictionary, memo: Variant = null) -> bool:
 	# Stock, pickups and controls cannot become attachment previews. Avoid
 	# querying every equipment interlock for these non-connection candidates.
-	if candidate.get("type","") not in ["component","mount"]:return false
+	var type: String = candidate.get("type","")
+	if type not in ["component","mount"]:return false
 	var owner: String = candidate.get("owner",candidate.get("build",""))
-	if not game.equipment_access_error(owner).is_empty():return false
-	if not EquipmentRegistry.gate_error(game,owner,str(candidate.get("sid",candidate.get("mount","")))).is_empty():return false
-	match candidate.get("type",""):
+	var sid := str(candidate.get("sid",candidate.get("mount","")))
+	if memo == null:return _snap_valid(candidate,type,owner,sid,{})
+	var key: String = type+"|"+owner+"|"+sid+"|"+str(candidate.get("build",""))
+	if not memo.has(key):memo[key] = _snap_valid(candidate,type,owner,sid,memo)
+	return memo[key]
+
+func _snap_valid(candidate: Dictionary, type: String, owner: String, sid: String, memo: Dictionary) -> bool:
+	var access_key := "access|"+owner
+	if not memo.has(access_key):memo[access_key] = game.equipment_access_error(owner)
+	if not memo[access_key].is_empty():return false
+	if not EquipmentRegistry.gate_error(game,owner,sid).is_empty():return false
+	match type:
 		"component":
-			var uid: String = game.components.selected_uid(game.selected_kind)
+			if not memo.has("uid|"):memo["uid|"] = game.components.selected_uid(game.selected_kind)
+			var uid: String = memo["uid|"]
 			return not uid.is_empty() and game.components.placement_error(owner,candidate.sid,uid).is_empty()
 		"mount":
 			return game.model.assemblies[candidate.build].location == "held" and game.model.placement_error(owner,candidate.mount,candidate.build).is_empty()

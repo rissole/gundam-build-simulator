@@ -265,6 +265,18 @@ func uids_at(location: String) -> Array:
 			reindex();found = _where.get(location,{});break
 	return found.keys()
 
+## The kinds of the items at `location`: one pass with uids_at's index check.
+func kinds_at(location: String) -> Dictionary:
+	if _where_count != items.size():reindex()
+	var kinds: Dictionary = {}
+	for uid in _where.get(location,{}):
+		if not items.has(uid) or items[uid].get("location","") != location:
+			reindex();kinds.clear()
+			for fresh in _where.get(location,{}):kinds[items[fresh].kind] = true
+			return kinds
+		kinds[items[uid].kind] = true
+	return kinds
+
 func selected_kind() -> String:
 	return pockets[selected_pocket]
 

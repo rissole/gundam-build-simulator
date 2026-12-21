@@ -13,8 +13,7 @@ func filter_candidates(candidates: Array[Dictionary]) -> Array[Dictionary]:
 	if not candidates.any(func(entry):return entry.type == "bin"):return candidates
 	# One inventory pass, not one full recount for every drawer. Build this from
 	# current state so collection, return and supplied staging need no cache invalidation.
-	var stocked: Dictionary = {}
-	for uid in game.model.uids_at("bin"):stocked[game.model.items[uid].kind] = true
+	var stocked: Dictionary = game.model.kinds_at("bin")
 	return candidates.filter(func(entry):return entry.type != "bin" or stocked.has(entry.kind))
 
 func undo_error(owner: String) -> String:
