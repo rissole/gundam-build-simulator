@@ -145,8 +145,13 @@ shells FA-400…404, which have no `R-` source (the right foot context has no
 armour). The game's pitch sources take the
 FA-02 model's poses (`source_poses` in `pitch-workshop.json`, written by
 `tools/author_pitch_actuator.py`: base eye (−540, 850, 540) mm, the rod 4.38 mm
-in, BP08 screws heads-out, the 07c socket and sensor re-clock), so the pitch
-models sit on their own blockouts on the bench and in the foot. The roll and
+in, BP08 screws heads-out, the 07c socket and sensor re-clock). Their node
+origins agree with the models within 0.001 mm. By whole-mesh box,
+`visual_models_test` holds the rest within 5 mm, except seven parts whose
+FA-02 meshes were re-made: FA-528 ×2 at 78–130 mm (captive wiring), FA-521 at
+20 mm and FA-516–519 at 5–9 mm. The pitch collar halves map crosswise
+(`CROSSED`): the model's FA-524__001 is the clearance half, the game's the
+receiver half. The roll and
 forefoot actuators are built from FA-01 copies and keep their blockout: their
 06b models share the actuator GLB but stay unmapped (`DEFERRED` in the
 authoring script) because the game's parts aren't where 06b puts them

@@ -14,7 +14,9 @@ whose models carry both hands):
   the model node's render_frame must also be the source's child assembly
   (sockets, keel, yaw, lean, cartridge; else the pelvis). Sources in
   TRUST_IDS keep the game's instance ids by design (the pitch bench, the PV-200
-  cartridge): there a same-id instance maps within 0.35 m.
+  cartridge): there a same-id instance maps within 0.35 m. CROSSED names
+  model nodes that pair with another game instance instead (the pitch collar
+  halves are numbered the other way round).
 - Otherwise it is unmapped with a reason: renamed (only a suffix/prefix
   differs), older (the game's part is elsewhere: FA-01 or pre-PV-01 layout),
   owner unmapped (hardware of an unmapped part) or new (no game part).
@@ -82,6 +84,11 @@ ORDER = ["foot-pitch-actuator", "foot-frame-left", "foot-shells-left", "hip-cyli
 # Hip child assemblies with their own source frame (render_frame in the GLBs).
 HIP_FRAMES = {"hip_socket_l", "hip_socket_r", "hip_keel", "hip_yaw", "hip_lean", "hip_cylinder"}
 TRUST_IDS = {"foot-pitch-actuator", "hip-cylinder"}
+# Model nodes that map onto another game instance of the same part, by design:
+# {source: {model node: game source}}. The pitch shaft-collar halves share one
+# origin; the model's FA-524__001 is the clearance half (FA-524-A in
+# foot-components.csv), the game's FA-524__001 the receiver half.
+CROSSED = {"foot-pitch-actuator": {"FA-524__001": "FA-524__002", "FA-524__002": "FA-524__001"}}
 # Fastener stacks (bolt and washer on one hole: glTF extras `seat` and `axis`)
 # map whole or not at all, so a model bolt never sits off its blockout washer.
 # The hip frame's holes mostly differ from the game's hip build.
@@ -107,7 +114,7 @@ ATTACHMENT_IDS = {"hip-armour-front": "hip-front-guards"}
 # Model assemblies (glTF extras `assembly`) left unmapped, {assembly: why}: the
 # 06b roll and forefoot actuators share the pitch actuator's GLB but not the
 # game's FA-01 part poses (design/game/fa02-game-foot-scope.md).
-DEFERRED = {"FA-500-R": "06b roll actuator: motor and 42 fasteners at other stations than the FA-01 roll parts; mapped, the motor floats 9.5 mm over its worktop",
+DEFERRED = {"FA-500-R": "06b roll actuator: 20 of its 27 parts sit 11-117 mm and its 64 fasteners 12-58 mm from the FA-01 roll parts; mapped, the motor floats 9.5 mm over its worktop",
             "FA-500-F": "06b forefoot actuator: on the FA-02 forefoot line, 140 mm forward of the game's FA-01 forefoot drive"}
 # Each attachment follows the leg slot its parts move with: armour by source,
 # knee parts by their motion_group.
@@ -296,9 +303,12 @@ def classify(bounds):
                 rows[base] = {"part_id": pid, "owner": model["owner"].split(".")[0], "motion": model["motion_group"],
                               "status": "deferred", "why": DEFERRED[model["assembly"]]}
                 continue
+            wanted = CROSSED.get(sid, {}).get(base, base)
             candidates = {uid for uid in by_family.get(pid, ()) if space[uid] == home}
-            if base in families and space[base] == home:
-                candidates.add(base)
+            if wanted in families and space[wanted] == home:
+                candidates.add(wanted)
+            if wanted != base:
+                candidates = {wanted}
             if home == "hip":
                 candidates = {uid for uid in candidates if game_frame(bounds, uid) == model_frame(model)}
             best = None
@@ -306,8 +316,8 @@ def classify(bounds):
                 game = bounds["game"][uid]
                 d = math.dist(model["c"], game["c"])
                 ok = (d <= tolerance(game) or (overlap(model, game) >= 0.5 and max(game["s"]) >= 0.2)
-                      or (sid in TRUST_IDS and uid == base and d <= 0.35))
-                score = (not ok, uid != base, round(d, 6), uid)
+                      or (sid in TRUST_IDS and uid == wanted and d <= 0.35))
+                score = (not ok, uid != wanted, round(d, 6), uid)
                 if best is None or score < best[0]:
                     best = (score, uid, d, ok)
             row = {"part_id": pid, "owner": model["owner"].split(".")[0], "motion": model["motion_group"]}

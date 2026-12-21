@@ -218,7 +218,10 @@ func load_foot() -> void:
 			col.set_meta("source_uid",uid)
 			col.set_meta("context_collision",collision_mode)
 			game.foot.add_child(col)
-	preload("res://scripts/workshop_content.gd").apply_source_poses(game.source,game.config.get("source_poses",{}))
+	# Posed sources must be stock: context nodes and colliders above keep the GLB pose.
+	var poses: Dictionary = game.config.get("source_poses",{})
+	for uid in poses:assert(items_by_source.has(uid),"Source pose for a non-stock foot source: "+uid)
+	preload("res://scripts/workshop_content.gd").apply_source_poses(game.source,poses)
 	assert(game.source.size() == 745,"Foot source must retain the full inventory.")
 
 func register_parent_fixtures() -> void:

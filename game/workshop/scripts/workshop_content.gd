@@ -14,7 +14,7 @@ const HIP = "res://assets/hip-workshop.json"
 ## is unchanged. Apply before R- sources are mirrored from these.
 static func apply_source_poses(source: Dictionary, poses: Dictionary) -> void:
 	for uid in poses:
-		if not source.has(uid):continue
+		assert(source.has(uid),"Source pose for an unknown source: "+uid)
 		var pose: Dictionary = poses[uid]
 		var q: Array = pose.quaternion
 		source[uid].transform = Transform3D(Basis(Quaternion(q[0],q[1],q[2],q[3])),Vector3(pose.position[0],pose.position[1],pose.position[2]))

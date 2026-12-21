@@ -18,8 +18,12 @@ after the pitch pass. The causes were measured against the booted sources
 | Model GLB | Unmapped | Different part list | Position mismatch | Missing game part | Fasteners on a different hole layout |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | foot-frame-left | 145 | 0 | 23 | 0 | 122 |
-| foot-pitch-actuator (roll and forefoot only, both deferred) | 182 | 8 (inside the other two columns) | 54 | 0 | 128 |
+| foot-pitch-actuator (roll and forefoot only, both deferred) | 182 | 8 (inside the other two columns) | 47 | 0 | 128 |
 | foot-shells-left | 140 | 40 (renumbered; also moved) | 40 | 0 | 100 |
+
+The actuator row leaves out 7 roll parts that already sit within 5 mm of their
+models: the eye bearings, the retaining rings, the eye housings and the motor.
+They wait only because their actuator is deferred.
 
 **Different part list.** No FA-02 part is missing from the game: every model
 family exists among the game's foot items, in the same count once two sets
@@ -31,7 +35,11 @@ ankle bolts with their W-36 washers. The differences are numbering only:
   counted under position mismatch too.
 - The roll and forefoot split collars and cap gaskets have their letters swapped:
   FA-524 and FA-529 are C/D (roll) and E/F (forefoot) in the model, D/C and F/E in
-  the game (8 parts).
+  the game (8 parts). The pitch collar halves are numbered the other way round
+  too. They map crosswise (`CROSSED` in `author_visual_models.py`), but the
+  game's drawer label still calls FA-524__001 "FA-524-A · Receiver collar half",
+  while foot-components.csv makes FA-524-A the clearance half. Renaming it is
+  player-visible.
 - FA-02 hardware has new ids (3001+ frame, 5001+ soles, 1001+ roll, 2001+
   forefoot). That doesn't stop a part mapping, which pairs by part number and
   position.
@@ -54,7 +62,7 @@ These keep their blockouts whatever the generator does.
   - the whole forefoot actuator: 27 parts 71–487 mm off.
 - *07c routing:* FA-607 clips ×12 sit 0.09–0.36 m from the FA-01 clips; FA-604 socket ×1 is 35 mm off.
 - *FA-107-A ×2:* 136 mm off.
-- *Roll actuator (06b):* the eyes are unchanged, but the re-model moved internal stations. 27 parts are 0–117 mm off (median 18 mm), and the FA-529 ids are swapped end for end.
+- *Roll actuator (06b):* the eyes are unchanged, but the re-model moved internal stations. 20 of its 27 parts sit 11–117 mm off (median 22 mm). The FA-529 gasket ids are also swapped end for end (362 mm), and the FA-524 halves look crossed, like the pitch's (31 mm).
 - *Shell collars FA-405 ×20:* follow the FA-02 shell screw lands.
 
 **Fasteners on a different hole layout.**

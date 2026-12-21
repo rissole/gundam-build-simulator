@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Pitch actuator on the FA-02 eye — 2026-12-22](#pitch-actuator-on-the-fa-02-eye--2026-12-22): 4 open
+- [Pitch actuator on the FA-02 eye — 2026-12-22](#pitch-actuator-on-the-fa-02-eye--2026-12-22): 5 open
 - [Look-demo models: hip frame and right side — 2026-12-22](#look-demo-models-hip-frame-and-right-side--2026-12-22): 7 open
 - [Leg rig made playable, pass 1 — 2026-12-22](#leg-rig-made-playable-pass-1--2026-12-22): 4 open
 - [Hip armour on the PV-01 layout — 2026-12-22](#hip-armour-on-the-pv-01-layout--2026-12-22): 7 open
@@ -57,19 +57,30 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 ## Pitch actuator on the FA-02 eye — 2026-12-22
 
 The pitch actuator's blockouts (aim points, ghosts, collision, manual drawings)
-now sit where its FA-02 models are drawn: the base eye moved to (−540, 850, 540),
+now sit where its FA-02 models are drawn. The base eye moved to (−540, 850, 540),
 the rod 4.38 mm in, the two BP08 key screws go in from the bracket side (heads
 out), and the socket and rear sensor are clocked 25° under the plate. The
 cradle-end stack (FA-220-A, its M24s, the base pin and keeper) moves 50 mm
 forward and 60 mm up with the eye. It is still the FA-01 side-bolted clevis, so
-it doesn't hang from the FA-02 cradle's pad; no FA-02 clevis is modelled. Checked
-by routine cases (pitch model and interface audits, eye-bearing access, foot rig,
-parts hall, visual models, save round trip) and `stage_sequence_test`. Not seen
-rendering.
+it doesn't hang from the FA-02 cradle's pad; no FA-02 clevis is modelled.
+
+Node origins agree with the model within 0.001 mm. Seven re-made meshes sit
+apart by whole-mesh box: the FA-528 sensors by 78–130 mm (captive wiring), the
+FA-521 key by 20 mm and FA-516–519 by 5–9 mm. Review fix: the FA-524 collar
+halves had been drawn swapped since the pitch was first mapped. On "Retain the
+shaft" and in the bench drawer, each showed the other half 28.5 mm off its
+ghost. They now map crosswise.
+
+Checked by routine cases. `visual_models_test` compares every posed blockout
+with its model: within 5 mm, with the seven listed as exceptions. Also
+eye-bearing access, foot rig, parts hall, save round trip and
+`stage_sequence_test`. The pitch model and interface audits read the raw FA-01
+GLB, so they don't see the poses. Not seen rendering.
 
 - [ ] Bench page "Guide key": both screws preview and fit from the bracket side.
-- [ ] The pitch models sit on their own outlines and ghosts on the bench and in the foot (no offset ghost).
-- [ ] The FA-01 cradle clevis under the FA-02 cradle reads acceptably until an FA-02 clevis exists (it overlaps the outer longeron by about 13 mm).
+- [ ] The pitch models sit on their own outlines and ghosts on the bench and in the foot (no offset ghost). FA-528, FA-521 and FA-516–519 are known to differ in shape.
+- [ ] "Retain the shaft": each collar half shows its own model on its ghost and in the drawer.
+- [ ] The FA-01 cradle clevis under the FA-02 cradle reads acceptably until an FA-02 clevis exists (review, 2026-12-22: it clears the FA-02 rear rail but touches the FA-103 cradle outrigger; 34 of 865 sampled vertices, on its outboard face at Z 482–510).
 - [ ] Decide: the roll and forefoot models stay unmapped until the FA-02 foot switch (their blockouts aren't where 06b puts them; [scope](fa02-game-foot-scope.md)).
 
 ## Look-demo models: hip frame and right side — 2026-12-22
