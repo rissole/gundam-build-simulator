@@ -56,7 +56,9 @@ limits above, point estimates only:
 - Outer plates: the thigh's outer top corner (about |X|2.11, Z8.5) reaches Z8.79
   at +15° splay, 0.21 m below the plate's lower edge.
 - Rear skirt: forward swing moves the thigh's rear top forward and down, away
-  from the skirt. Backward swing (−10°) moves it forward too.
+  from the skirt. Backward swing brings it closer: measured on the look-demo
+  armour (2026-12-21) the skirt–thigh gap is 0.444 m at rest, 0.281 m at −10°,
+  and 0.212 m worst over the full range — still ample.
 - Crotch block: the inner thigh faces stay at X±.10 below Z8.51; the block
   bottom is Z8.95.
 
