@@ -83,7 +83,7 @@ func mappings(node: Node3D) -> void:
 	var supports=Supports.new();game.add_child(supports)
 	for action in ["jaw:0","jaw:1","jaw:2","jaw:3","lock:yaw","lock:lean","advance","template:core"]:supports.entries.append(entry(supports,action,node))
 	supports.jaws.assign([0.0,1.0,1.0,0.0]);supports.jaw_goals.assign([0.0,1.0,0.0,0.0]);supports.locks={"yaw":true,"lean":false}
-	expect(selected(supports,"close_jaws")==["jaw:1","jaw:2"],"Grouped gantry jaws include stopped pending handles and exclude closed jaws")
+	expect(selected(supports,"close_jaws")==["jaw:2"],"A stopped gantry hook is cued alone: it is resumed before another moves")
 	supports.jaws[2]=.5;supports.moving=true
 	expect(selected(supports,"close_jaws")==["jaw:1"],"A jaw already closing is no longer cued")
 	supports.moving=false;supports.jaws[2]=1.0

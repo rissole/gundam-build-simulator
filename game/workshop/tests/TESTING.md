@@ -91,8 +91,10 @@ PV-100 horns is measured like other equipment, its noses, heads, posts and hooks
 as contacts (armour only) and its arms and handles at the margin, with the hip's
 slide toward the gantry and its 1.30 m descent sampled every 10 % and the hooks
 part-way through their stroke. `gantry_grip_test` (routine, one boot) checks the
-grip's positions against the design, the hook stroke, the approach, the hook
-interlocks, a paused and resumed hook and its saved stroke;
+grip's positions against the design, the hook stroke and pin keepers, every
+pair of strokes of each side's two hooks (reachable pairs never pass into each
+other), the approach, the hook interlocks (order, one stroke at a time, the
+opening resume gate), a paused and resumed hook and its saved stroke;
 `author_hip_build.py --check` audits the housing crown and horn zone in the hip
 data.
 

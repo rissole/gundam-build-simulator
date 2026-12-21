@@ -2,7 +2,9 @@ extends CraneParticipant
 ## Shared bulky support and the pelvis gantry's four pin-locked hold-down hooks
 ## (internally "jaws": controls, manual state and saves keep that id). One
 ## handle stroke per hook: pull its pin, lift it 0.10 m, swing it 90° rearward
-## about its post, drop the pin (design/game/leg-holder-and-gantry-grip.md).
+## about its post, drop the pin into the post's other keeper lug
+## (design/game/leg-holder-and-gantry-grip.md). One hook moves at a time, and
+## each side's aft hook works only behind its closed fore hook.
 ## Ownership remains in AssemblyModel throughout lift/contact/retention phases.
 const Codec=preload("res://scripts/pose_codec.gd")
 const Sweep=preload("res://scripts/motion_sweep.gd")
@@ -11,9 +13,10 @@ const MANUAL_COMMANDS=["insert_pins","close_jaws","lock:yaw","lock:lean"]
 const PIN_NAMES={"yaw":"twist","lean":"tilt"}
 ## The chest trips and the chest inserts wait for both legs (2026-12-20).
 const LEGS_FIRST="Secure both legs at the hip first."
-## Hook stroke: 0 closed (pin in, hook on the horn top) → 1 open.
+## Hook stroke: 0 closed (pin in, hook on the horn top) → 1 open. The pin
+## sits 0.05 m in a keeper lug and withdraws 0.07 m, 0.02 m clear of it.
 const HOOK_LIFT=.10
-const HOOK_PIN=.05
+const HOOK_PIN=.07
 const HOOK_SWING=PI/2
 const LEVER_SWING=PI/3
 var blockout: Node3D
@@ -84,8 +87,12 @@ func manual_control_actions(objective: Dictionary) -> Array:
 		for key in locks:
 			if not locks[key]:result.append("lock:"+str(key))
 	elif command=="close_jaws":
-		for i in jaws.size():
-			if not _jaw_closed(i):result.append("jaw:"+str(i))
+		# A stopped stroke is resumed before any other hook moves, and an aft
+		# hook follows its fore hook home (hook_order_error).
+		var hooks: Array=range(jaws.size())
+		var stopped: Array=hooks.filter(func(i):return not moving and not is_equal_approx(jaws[i],jaw_goals[i]))
+		for i in (stopped if not stopped.is_empty() else hooks):
+			if not _jaw_closed(i) and (not is_aft_hook(i) or _hook_home(i-1,0.0)):result.append("jaw:"+str(i))
 	# Rig panel buttons (UP/STOP/DOWN, INSERT) get no cue.
 	return result
 
@@ -142,6 +149,19 @@ func _closed_jaws() -> int:
 ## needs every jaw fully home.
 func _jaw_closed(index: int) -> bool:
 	return jaw_goals[index]==0 and (jaws[index]<=.0001 or (moving and jaws[index]<1))
+
+## Hook order (gantry grip): open, a fore hook's finger lies over its aft
+## hook's at the aft hook's lifted height, so the two would pass through each
+## other. An aft hook moves only while its fore hook is home closed; a fore hook
+## opens only while its aft hook is home open. Hooks are left fore, left aft,
+## right fore, right aft (jaw_groups order; gantry_grip_test checks it).
+static func is_aft_hook(index: int) -> bool:return index%2==1
+func _hook_home(index: int, stroke: float) -> bool:
+	return is_equal_approx(jaws[index],stroke) and is_equal_approx(jaw_goals[index],stroke)
+func hook_order_error(index: int, opening: bool) -> String:
+	if is_aft_hook(index):return "" if _hook_home(index-1,0.0) else "Close the fore hook first."
+	if opening and not _hook_home(index+1,1.0):return "Open the aft hook first."
+	return ""
 
 func _location(model: AssemblyModel=null) -> String:return (game.model if model==null else model).assemblies.pelvis.location
 
@@ -213,7 +233,7 @@ func receiving_error(assembly: String="pelvis", destination: String="pelvis_gant
 		return ""
 	if assembly=="chest":
 		return "" if support_secured() else "Secure the hip assembly and waist lock pins first."
-	if assembly!="pelvis":return "These gantry bearings receive the hip bridge."
+	if assembly!="pelvis":return "Only the hip seats on these gantry bearings."
 	if _location()=="support:"+spec.receiver_support:return ""
 	if not game.model.support_occupant(spec.receiver_support).is_empty():return "The gantry bearings are occupied."
 	if moving or not jaws.all(func(value):return is_equal_approx(value,1)):return "Open all four hold-down hooks first."
@@ -273,10 +293,16 @@ func action_error(action: String) -> String:
 		var index=action.get_slice(":",1).to_int()
 		if index<0 or index>=4:return "Unknown hold-down hook."
 		if moving:return "Stop or finish the current support movement first."
-		if _location()!="support:"+spec.receiver_support:return "Seat the hip bridge on the gantry bearings first."
-		# Opening, or resuming a stopped opening stroke, needs the crane back on.
+		if _location()!="support:"+spec.receiver_support:return "Seat the hip on the gantry first."
+		# One hook moves at a time: another stopped stroke is resumed first.
+		for other in jaws.size():
+			if other!=index and not is_equal_approx(jaws[other],jaw_goals[other]):return "Resume the stopped hook at its handle."
 		var pending=not is_equal_approx(jaws[index],jaw_goals[index])
-		if (jaw_goals[index]==1 if pending else jaws[index]<.5):
+		var opening: bool=jaw_goals[index]==1 if pending else jaws[index]<.5
+		var order=hook_order_error(index,opening)
+		if not order.is_empty():return order
+		# Opening, or resuming a stopped opening stroke, needs the crane back on.
+		if opening:
 			var crane=game.equipment.get_equipment("service_crane")
 			if crane.uid!="pelvis" or crane.attached_count()!=4 or crane.station!="receiver" or crane.raised or not crane.motion.is_empty():return "Reattach all four magnetic connectors first."
 			if gantry_work_fitted():return "Remove the parts fitted on the gantry first."

@@ -3,8 +3,9 @@ extends "res://tests/kit/harness.gd"
 ## the PV-100 horns seat on the bearing noses, four pin-locked hooks close on
 ## the horn tops from their posts, worked by handle levers under the arms; the
 ## hip rides in 1.30 m above its seat and descends vertically. Also the hook
-## interlocks, an obstruction pausing a hook until it is resumed, and a saved
-## stroke. One fresh workshop; the hip is placed on the gantry through the
+## interlocks (one stroke at a time; aft hooks behind closed fore hooks, so no
+## two hooks pass through each other), an obstruction pausing a hook until it
+## is resumed, and a saved stroke. One fresh workshop; the hip is placed on the gantry through the
 ## model. Mechanical evidence only: reach, sight and feel at the rear leaves
 ## are the user's playtest.
 const Layout=preload("res://scripts/hangar_layout.gd")
@@ -25,6 +26,7 @@ func run() -> void:
 	layout_checks()
 	horn_seat_checks()
 	hook_stroke_checks()
+	hook_pair_checks()
 	approach_checks()
 	await interlock_checks()
 	manual_checks()
@@ -116,12 +118,10 @@ func hook_stroke_checks() -> void:
 	for id in supports.jaw_groups:
 		var s: int=int(blockout.spec.groups[id].side)
 		var finger=robot_bounds(id+"_finger")
-		var post_y: float=(robot_bounds(id+"_post").y[0]+robot_bounds(id+"_post").y[1])/2
 		var over=minf(finger.y[1],-.47)-maxf(finger.y[0],-.80)
 		expect(near(finger.z[0],9.83) and near(minf(absf(finger.x[0]),absf(finger.x[1])),1.70) and over>=.06-EPS,id+" closed: the finger lies on the horn top to its tip at |X|1.70: "+str(finger))
 		expect(blockout.groups[id].transform.is_equal_approx(Layout.authored_pose(blockout.spec.groups[id])),id+" closed is its authored pose")
-		var pin=robot_bounds(id+"_pin_rod")
-		expect(near(pin.z[0],9.83) and pin.y[0]<post_y and pin.y[1]>post_y,id+" pin seated through the finger root")
+		expect(pin_engagement(id,"_keeper")>=.05-EPS,id+" closed: its pin passes through the finger root 0.05 into its keeper lug (%.3f)"%pin_engagement(id,"_keeper"))
 	blockout.apply_frames(supports.frames_at(0.0,0.0,[1.0,1.0,1.0,1.0]))
 	for id in supports.jaw_groups:
 		var post=robot_bounds(id+"_post")
@@ -132,12 +132,73 @@ func hook_stroke_checks() -> void:
 			top=maxf(top,b.z[1]);inner=minf(inner,minf(absf(b.x[0]),absf(b.x[1])))
 		expect(finger.y[1]<post.y[0]+EPS and finger.y[0]<post.y[0]-.15,id+" open: the finger points rearward from its post: "+str(finger))
 		expect(top<=10.05+EPS and inner>=1.85,id+" open: the hook stays within Z10.05 and outboard of the hip's |X|1.81 (top %.3f, inner |X| %.3f)"%[top,inner])
+		expect(pin_engagement(id,"_keeper_open")>=.05-EPS,id+" open: its pin drops 0.05 into the keeper behind the post, locking it open (%.3f)"%pin_engagement(id,"_keeper_open"))
+	# Pulled, the pin clears both keepers before the hook lifts or swings.
+	for stroke in [.25,.35,.6,.9]:
+		blockout.apply_frames(supports.frames_at(0.0,0.0,[stroke,stroke,stroke,stroke]))
+		for id in supports.jaw_groups:
+			var gap=minf(-pin_engagement(id,"_keeper"),-pin_engagement(id,"_keeper_open"))
+			expect(gap>=.02-EPS,id+" at %d%%: its pin is clear of both keepers (%s)"%[int(stroke*100),"%.3f m over one"%gap if gap<INF else "over neither"])
 	# The handle lever swings outboard with the stroke, never toward the hip.
 	blockout.apply_frames(supports.frames_at(0.0,0.0,[0.0,0.0,0.0,0.0]))
 	var closed=robot_bounds("gantry_jaw_l_fore_handle")
 	blockout.apply_frames(supports.frames_at(0.0,0.0,[1.0,1.0,1.0,1.0]))
 	var open=robot_bounds("gantry_jaw_l_fore_handle")
 	expect(open.x[0]<closed.x[0]-.1 and near(open.y[1],closed.y[1]),"the left fore handle swings outboard as its hook opens")
+	supports._pose()
+
+## The pin's depth into a keeper lug (negative: its clearance above it), with
+## the pin over the lug in plan.
+func pin_engagement(id: String, keeper: String) -> float:
+	var pin=robot_bounds(id+"_pin_rod");var lug=robot_bounds(id+keeper)
+	var over: bool=pin.x[0]>=lug.x[0]-EPS and pin.x[1]<=lug.x[1]+EPS and pin.y[0]>=lug.y[0]-EPS and pin.y[1]<=lug.y[1]+EPS
+	return lug.z[1]-pin.z[0] if over else -INF
+
+## Pieces of `ids` that a blockout piece passes into (boxes shrunk 2 mm a face,
+## so faces that only touch do not count).
+func passes_into(id: String, ids: Array) -> Array:
+	var piece: Dictionary=blockout.pieces[id]
+	var query=PhysicsShapeQueryParameters3D.new()
+	var box=BoxShape3D.new();box.size=piece.shape.shape.size-Vector3.ONE*.004
+	query.shape=box;query.transform=piece.shape.global_transform;query.collision_mask=0xFFFFFFFF
+	var bodies: Dictionary={}
+	for other in ids:
+		if other!=id and blockout.pieces[other].has("body"):bodies[blockout.pieces[other].body.get_rid()]=other
+	var result: Array=[]
+	for hit in game.get_world_3d().direct_space_state.intersect_shape(query,64):
+		if bodies.has(hit.rid):result.append(bodies[hit.rid])
+	return result
+
+## Each side's two hooks over every pair of strokes. Reachable pairs (fore hook
+## closed, or aft hook open: hook_order_error) never pass a hook, pin, post or
+## keeper into another; the pairs the order refuses are where they would.
+func hook_pair_checks() -> void:
+	var strokes: Array=range(11).map(func(i):return i/10.0)
+	for side in ["l","r"]:
+		var fore="gantry_jaw_"+side+"_fore";var aft="gantry_jaw_"+side+"_aft"
+		var moving: Dictionary={}
+		var fixed: Dictionary={}
+		for key in [fore,aft]:
+			moving[key]=[key+"_boss",key+"_finger",key+"_pin_rod"]
+			fixed[key]=[key+"_post",key+"_keeper",key+"_keeper_open"]
+		var clashes: Array=[]
+		var refused: Array=[]
+		for f in strokes:
+			for a in strokes:
+				var clamps: Array=[1.0,1.0,1.0,1.0]
+				clamps[supports.jaw_groups.find(fore)]=f;clamps[supports.jaw_groups.find(aft)]=a
+				blockout.apply_frames(supports.frames_at(0.0,0.0,clamps))
+				var hit: bool=false
+				for pair in [[fore,aft],[aft,fore]]:
+					for id in moving[pair[0]]:
+						# A hook's boss and finger rest on its own keeper lugs' tops.
+						var others: Array=moving[pair[1]]+fixed[pair[1]]+(fixed[pair[0]].slice(1) if not id.ends_with("_pin_rod") else [])
+						if not passes_into(id,others).is_empty():hit=true
+				if not hit:continue
+				if is_zero_approx(f) or is_equal_approx(a,1.0):clashes.append([f,a])
+				else:refused.append([f,a])
+		expect(clashes.is_empty(),side+" hooks never pass into each other in any reachable pair of strokes: "+str(clashes))
+		expect(not refused.is_empty() and refused.all(func(p):return p[0]>0 and p[1]<1),side+" with its fore hook open, the aft hook's stroke would run through it (%d refused pairs)"%refused.size())
 	supports._pose()
 
 ## The hip rides in 1.30 m above its seat, then descends vertically.
@@ -171,7 +232,7 @@ func tick(limit: int = 400) -> void:
 
 func interlock_checks() -> void:
 	game.set_paused(false)
-	expect(supports.request("jaw:0")=="Seat the hip bridge on the gantry bearings first.","a hook does not move with no hip on the gantry")
+	expect(supports.request("jaw:0")=="Seat the hip on the gantry first.","a hook does not move with no hip on the gantry")
 	# Seat the built hip as the crane leaves it: on the noses, waist locks in.
 	place_load(game.model,"pelvis","support:pelvis_gantry")
 	var state: Dictionary=supports.capture();state.locks={"yaw":true,"lean":true}
@@ -179,6 +240,10 @@ func interlock_checks() -> void:
 	await frames(2)
 	expect(game.runtime.node("pelvis").global_transform.is_equal_approx(Layout.authored_pose(supports.spec.receiver_pose)),"the hip sits at the gantry seat")
 	expect(supports.seat_holds() and not supports.support_secured(),"the seated hip holds itself; it is not secured until the hooks close")
+	# Each aft hook works behind its closed fore hook; only fore hooks are cued.
+	for index in [1,3]:
+		expect(supports.request("jaw:"+str(index))=="Close the fore hook first." and not supports.moving,"aft hook %d waits for its fore hook"%index)
+	expect(supports.manual_control_actions({"command":"close_jaws"})==["jaw:0","jaw:2"],"the manual cues the fore hooks first: "+str(supports.manual_control_actions({"command":"close_jaws"})))
 	var error: String=supports.request("jaw:0")
 	expect(error.is_empty() and supports.moving,"the left fore handle starts its hook closing: "+error)
 	tick()
@@ -188,7 +253,8 @@ func interlock_checks() -> void:
 	place_load(game.model,"pelvis","support:crane_rigging")
 	expect(supports.receiving_error("pelvis")=="Open all four hold-down hooks first.","a closed hook refuses a descending hip")
 	place_load(game.model,"pelvis","support:pelvis_gantry")
-	# An obstruction in the aft hook's swing pauses it; Resume finishes it.
+	# An obstruction on the horn top stops the aft hook as it lowers; Resume
+	# finishes it.
 	var block=StaticBody3D.new();block.collision_layer=PhysicsLayers.WORLD
 	var shape=CollisionShape3D.new();shape.shape=BoxShape3D.new();shape.shape.size=Vector3(.06,.06,.06);block.add_child(shape)
 	game.add_child(block);block.global_position=origin+Vector3(-1.86,9.88,.80)
@@ -201,6 +267,10 @@ func interlock_checks() -> void:
 	expect(labels==["Gantry: Resume hold-down hook"],"its handle offers Resume: "+str(labels))
 	expect(supports.manual_count({"command":"close_jaws"})==Vector2i(1,4),"a stopped hook is not counted closed")
 	expect(not supports.action_error("advance").is_empty(),"the rig waits for the stopped hook")
+	# One hook moves at a time: the others wait for the stopped one.
+	for index in [0,2]:
+		expect(supports.request("jaw:"+str(index))=="Resume the stopped hook at its handle." and not supports.moving and is_equal_approx(supports.jaws[1],stopped),"hook %d waits; the stopped hook does not move"%index)
+	expect(supports.manual_control_actions({"command":"close_jaws"})==["jaw:1"],"the manual cues only the stopped hook")
 	# A save keeps the stopped stroke and pose.
 	var saved: Dictionary=supports.capture()
 	expect(supports.validate(saved).is_empty(),"the stopped hook's save validates: "+str(supports.validate(saved)))
@@ -212,12 +282,24 @@ func interlock_checks() -> void:
 	error=supports.request("jaw:1")
 	tick()
 	expect(error.is_empty() and is_zero_approx(supports.jaws[1]) and supports.blocked_reason.is_empty(),"cleared, Resume finishes closing the aft hook: "+error)
+	expect(supports.request("jaw:0")=="Open the aft hook first.","a fore hook opens only behind its open aft hook")
 	for index in [2,3]:
 		error=supports.request("jaw:"+str(index));tick()
 		expect(error.is_empty() and is_zero_approx(supports.jaws[index]),"hook %d closes"%index)
 	expect(supports.support_secured() and supports.gantry_secured(),"four closed hooks and both waist pins secure the hip on the gantry")
 	labels=supports.controls().filter(func(entry):return entry.action.begins_with("jaw:")).map(func(entry):return entry.label)
 	expect(labels.all(func(label):return label=="Gantry: Open hold-down hook"),"closed hooks offer Open: "+str(labels))
+	# A stroke stopped while opening resumes only with the crane back on; the
+	# other hooks wait for it.
+	var secured: Dictionary=supports.capture()
+	var opening: Dictionary=secured.duplicate(true);opening.jaws=[0.0,0.0,0.0,.6];opening.jaw_goals=[0.0,0.0,0.0,1.0];opening.moving=false
+	supports.apply(opening)
+	expect(supports.action_error("jaw:3")=="Reattach all four magnetic connectors first.","resuming an opening stroke needs the crane back on the hip")
+	expect(supports.action_error("jaw:2")=="Resume the stopped hook at its handle.","the right fore hook waits for its stopped aft hook")
+	opening.jaws=[0.0,0.0,0.0,.4];opening.jaw_goals=[0.0,0.0,0.0,0.0]
+	supports.apply(opening)
+	expect(supports.action_error("jaw:3").is_empty(),"a stopped closing stroke resumes without the crane: "+supports.action_error("jaw:3"))
+	supports.apply(secured)
 	game.set_paused(true)
 
 func manual_checks() -> void:

@@ -83,7 +83,7 @@ smallest size, so a member fully inside reads about −0.07 to −0.15.
 | Gantry | Both legs docked, lower closed | thigh vs fingers | 0.50 | −0.05 | 0.50 | Fingers 0.55 m outboard, extend 1.1 |
 | Gantry | Both legs docked, lower closed | thigh vs lower leaves | 0.50 | 0.40 | 0.50 | Leaves 1.1 m deep |
 | Gantry | Both legs docked | thigh vs rear leaves | 0.50 | 0.35 | 0.50 | Rear leaves 1.05 m deep |
-| Gantry | Hip docked | jaw links vs socket caps | 0 | 0.05 | 0.05 | — |
+| Gantry | Hip docked | jaw links vs socket caps | 0 | 0.05 | 0.05 | Superseded 2026-12-21: the horn grip has no links; horn ↔ PV-530 cap 0.020 (`author_hip_build.py` horn audit) |
 | Gantry | Hip finished, jaws closed | arms vs rear centre and side skirts; jaw handles vs side skirts and outer plates | 0 | −0.15..−0.02 | same | **P2**, built 2026-12-21 (grip at the PV-100 horns) |
 | Gantry | Hip docked | jaw drives, rods and handles (structure) vs hip body | 0.50 | inside | same | **P2**, built 2026-12-21 (grip at the PV-100 horns) |
 | Heavy module rig | Lowered and raised | hip vs rig control panel | 0.50 | 0.12 | 0.52 | Panel X 1.25 → 0.85 |

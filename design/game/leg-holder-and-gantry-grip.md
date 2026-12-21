@@ -1,6 +1,6 @@
 # Leg holder and gantry grip (look demo)
 
-2026-12-21 · Revision 3.1 · Design only, nothing built or run in Godot · Look changes (horn ends, outer pad windows, galleries) **approved by the user 2026-12-21**
+2026-12-21 · Revision 3.1 · Part 2 built coarse (below); Part 1 design only · Look changes (horn ends, outer pad windows, galleries) **approved by the user 2026-12-21**
 
 **Built (coarse), 2026-12-21: Part 2, the gantry grip** — PV-100 horns, arms, noses, hooks, handles and the +1.30 m hip approach; deviations in the [playtest checklist](robot-workshop-playtest-checklist.md#gantry-hip-grip--2026-12-21). Part 1 (the leg holder) is a separate implementation.
 
@@ -681,6 +681,16 @@ gantry is the crossbeam's design case.** The hip spec must say so. The horns are
 | Arm structure | X ±1.66..±2.10, Y −1.50..−4.80, Z 9.25..9.57 | x 10.90–11.34 / 14.66–15.10, y 10.65–10.97, z 27.50–30.80 | structure |
 | Jaws (4): **pin-locked hooks on tension posts** | Posts at (±1.94, −0.62) and (±2.06, −0.80), each a tension rod anchored through the arm. **Closed:** the hook lies over the horn top (Z 9.83–9.93, tip at X 1.70) and a captive pin locks hook to post; rated for the pitch tension plus overturning. **Open:** the pin is withdrawn, the hook lifts 0.10 and swings 90° rearward | — | contact (declared rule change, ratchet) |
 | Handles (4) | Levers under each arm at Y −1.55 / −1.75, X ±1.90, Z 9.00–9.25. One stroke per handle: pull the pin, swing the hook, drop the pin | z 27.55 / 27.75, y 10.40–10.65 | structure |
+
+**Hook order and keepers (built 2026-12-21, after review):** open, a fore
+hook's finger lies over its aft hook's at the lifted height (both posts on one
+bracket), so on each side the **aft hook works only while its fore hook is
+closed**, and the **fore hook opens only while its aft hook is open**. Close
+fore then aft; open aft then fore. One hook moves at a time: a stopped stroke is
+resumed at its own handle before any other moves. The captive pin drops 0.05 into
+a **keeper**: a lug on the post under the closed finger root, and, open, a block
+on the bracket behind the post (top at the lifted hook's underside, clear of
+the closed boss). `gantry_grip_test` checks every pair of strokes per side.
 
 **Operating the handles:** from the closed 8.4 m rear leaves at world
 (11.1 / 14.9, 8.4, 28.0). Reach about 0.7 m; the levers are 0.3 m above a 1.70 m

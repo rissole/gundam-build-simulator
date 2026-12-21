@@ -22,7 +22,7 @@ func build(blockout: Node3D, lifts: Array = []) -> void:
 		var piece: Dictionary = blockout.pieces[id]
 		var visual: MeshInstance3D = piece.visual
 		var role: String = "deck" if piece.spec.material=="deck" else "rail" if piece.spec.material=="yellow" else "frame"
-		if id.begins_with("gantry_bearing_") or id.ends_with("_rod") or id.ends_with("_contact"):role="metal"
+		if id.begins_with("gantry_bearing_") or id.ends_with("_rod"):role="metal"
 		if id.begins_with("gantry_foot_"):role="foundation"
 		_replace(visual,id,role)
 	for lift: Node3D in lifts:_lift(lift)

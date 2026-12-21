@@ -929,6 +929,9 @@ GRIP = dict(
     # Hook posts (Ø.08, to Z 10.05) and the hold-down faces on the horn tops.
     hooks=[dict(name="fore", post=(1.94, -.62), handle_y=-1.55), dict(name="aft", post=(2.06, -.80), handle_y=-1.75)],
     post=.08, post_top=10.05, horn_top=9.83, hook_tip_x=1.70, hook_size=(.10, .12),
+    # The pin sits .08 from the post axis; keepers are .05 wide; the hook
+    # lifts .10 before it swings (module_supports.gd HOOK_LIFT).
+    pin_at=.08, keeper=.05, hook_lift=.10,
     handle_x=1.90, handle_top=9.25, handle_size=(.10, .25, .10),
 )
 
@@ -964,6 +967,12 @@ def gantry_grip(data, box, group):
             px, py = hook["post"]
             key = f"gantry_jaw_{side}_{hook['name']}"
             robot_box(key+"_post", dict(x=(px-half, px+half), y=(py+half, py-half), z=(GRIP["nose"]["z"][1], GRIP["post_top"])), s=s)
+            # Keepers take the captive pin: a lug on the post under the closed
+            # finger root, and a block on the bracket behind the post, clear of
+            # the closed boss and topped at the lifted, open hook's underside.
+            pin, lug, top = GRIP["pin_at"], GRIP["keeper"], GRIP["horn_top"]
+            robot_box(key+"_keeper", dict(x=(px-pin-lug/2, px-half), y=(py+lug/2, py-lug/2), z=(top-.10, top)), s=s)
+            robot_box(key+"_keeper_open", dict(x=(px-lug/2, px+lug/2), y=(py-GRIP["hook_size"][1]/2, py-pin-.02), z=(GRIP["nose"]["z"][1], top+GRIP["hook_lift"])), s=s)
             # Hook frame on the post axis at the hold-down face; the finger
             # points inboard over the horn top to its tip at |X| 1.70.
             group(key, at=[r(ox+s*px), r(oy+GRIP["horn_top"]), r(oz-py)], joint="clamp", side=s)
@@ -972,12 +981,12 @@ def gantry_grip(data, box, group):
             box(key+"_boss", [r(inboard*.01), r(height/2), 0], [.10, height, width], "yellow", key)
             reach = r(px-GRIP["hook_tip_x"]-.06)
             box(key+"_finger", [r(inboard*(.06+reach/2)), r(height/2), 0], [reach, height, width], "yellow", key)
-            # The captive pin drops through the finger root into the post.
-            group(key+"_pin", parent=key, at=[r(inboard*.10), 0, 0], hook_part="pin")
-            box(key+"_pin_rod", [0, .06, 0], [.03, .12, .03], "dark", key+"_pin")
+            # The captive pin drops through the finger root 0.05 into a keeper.
+            group(key+"_pin", parent=key, at=[r(inboard*GRIP["pin_at"]), 0, 0])
+            box(key+"_pin_rod", [0, .035, 0], [.03, .17, .03], "dark", key+"_pin")
             # The handle lever hangs under the arm and swings outboard with
             # the stroke; the closed rear 8.4 m leaves are its standing place.
-            group(key+"_lever", at=[r(ox+s*GRIP["handle_x"]), r(oy+GRIP["handle_top"]), r(oz-hook["handle_y"])], hook_part="lever")
+            group(key+"_lever", at=[r(ox+s*GRIP["handle_x"]), r(oy+GRIP["handle_top"]), r(oz-hook["handle_y"])])
             hx, hy, hz = GRIP["handle_size"]
             box(key+"_handle", [0, r(-hy/2), 0], [hx, hy, hz], "yellow", key+"_lever")
 

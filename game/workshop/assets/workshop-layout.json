@@ -10760,7 +10760,7 @@
       "gantry_jaw_l_fore_pin": {
         "parent": "gantry_jaw_l_fore",
         "position": [
-          0.1,
+          0.08,
           0,
           0
         ],
@@ -10768,8 +10768,7 @@
           0,
           0,
           0
-        ],
-        "hook_part": "pin"
+        ]
       },
       "gantry_jaw_l_fore_lever": {
         "parent": "",
@@ -10782,8 +10781,7 @@
           0,
           0,
           0
-        ],
-        "hook_part": "lever"
+        ]
       },
       "gantry_jaw_l_aft": {
         "parent": "",
@@ -10803,7 +10801,7 @@
       "gantry_jaw_l_aft_pin": {
         "parent": "gantry_jaw_l_aft",
         "position": [
-          0.1,
+          0.08,
           0,
           0
         ],
@@ -10811,8 +10809,7 @@
           0,
           0,
           0
-        ],
-        "hook_part": "pin"
+        ]
       },
       "gantry_jaw_l_aft_lever": {
         "parent": "",
@@ -10825,8 +10822,7 @@
           0,
           0,
           0
-        ],
-        "hook_part": "lever"
+        ]
       },
       "gantry_jaw_r_fore": {
         "parent": "",
@@ -10846,7 +10842,7 @@
       "gantry_jaw_r_fore_pin": {
         "parent": "gantry_jaw_r_fore",
         "position": [
-          -0.1,
+          -0.08,
           0,
           0
         ],
@@ -10854,8 +10850,7 @@
           0,
           0,
           0
-        ],
-        "hook_part": "pin"
+        ]
       },
       "gantry_jaw_r_fore_lever": {
         "parent": "",
@@ -10868,8 +10863,7 @@
           0,
           0,
           0
-        ],
-        "hook_part": "lever"
+        ]
       },
       "gantry_jaw_r_aft": {
         "parent": "",
@@ -10889,7 +10883,7 @@
       "gantry_jaw_r_aft_pin": {
         "parent": "gantry_jaw_r_aft",
         "position": [
-          -0.1,
+          -0.08,
           0,
           0
         ],
@@ -10897,8 +10891,7 @@
           0,
           0,
           0
-        ],
-        "hook_part": "pin"
+        ]
       },
       "gantry_jaw_r_aft_lever": {
         "parent": "",
@@ -10911,8 +10904,7 @@
           0,
           0,
           0
-        ],
-        "hook_part": "lever"
+        ]
       },
       "access_gate_left_8.4": {
         "parent": "",
@@ -16397,6 +16389,38 @@
         "solid": true
       },
       {
+        "id": "gantry_jaw_l_fore_keeper",
+        "parent": "",
+        "position": [
+          11.1325,
+          11.18,
+          26.62
+        ],
+        "size": [
+          0.065,
+          0.1,
+          0.05
+        ],
+        "material": "steel",
+        "solid": true
+      },
+      {
+        "id": "gantry_jaw_l_fore_keeper_open",
+        "parent": "",
+        "position": [
+          11.06,
+          11.15,
+          26.7
+        ],
+        "size": [
+          0.05,
+          0.36,
+          0.04
+        ],
+        "material": "steel",
+        "solid": true
+      },
+      {
         "id": "gantry_jaw_l_fore_boss",
         "parent": "gantry_jaw_l_fore",
         "position": [
@@ -16433,12 +16457,12 @@
         "parent": "gantry_jaw_l_fore_pin",
         "position": [
           0,
-          0.06,
+          0.035,
           0
         ],
         "size": [
           0.03,
-          0.12,
+          0.17,
           0.03
         ],
         "material": "dark",
@@ -16472,6 +16496,38 @@
           0.08,
           0.48,
           0.08
+        ],
+        "material": "steel",
+        "solid": true
+      },
+      {
+        "id": "gantry_jaw_l_aft_keeper",
+        "parent": "",
+        "position": [
+          11.0125,
+          11.18,
+          26.8
+        ],
+        "size": [
+          0.065,
+          0.1,
+          0.05
+        ],
+        "material": "steel",
+        "solid": true
+      },
+      {
+        "id": "gantry_jaw_l_aft_keeper_open",
+        "parent": "",
+        "position": [
+          10.94,
+          11.15,
+          26.88
+        ],
+        "size": [
+          0.05,
+          0.36,
+          0.04
         ],
         "material": "steel",
         "solid": true
@@ -16513,12 +16569,12 @@
         "parent": "gantry_jaw_l_aft_pin",
         "position": [
           0,
-          0.06,
+          0.035,
           0
         ],
         "size": [
           0.03,
-          0.12,
+          0.17,
           0.03
         ],
         "material": "dark",
@@ -16637,6 +16693,38 @@
         "solid": true
       },
       {
+        "id": "gantry_jaw_r_fore_keeper",
+        "parent": "",
+        "position": [
+          14.8675,
+          11.18,
+          26.62
+        ],
+        "size": [
+          0.065,
+          0.1,
+          0.05
+        ],
+        "material": "steel",
+        "solid": true
+      },
+      {
+        "id": "gantry_jaw_r_fore_keeper_open",
+        "parent": "",
+        "position": [
+          14.94,
+          11.15,
+          26.7
+        ],
+        "size": [
+          0.05,
+          0.36,
+          0.04
+        ],
+        "material": "steel",
+        "solid": true
+      },
+      {
         "id": "gantry_jaw_r_fore_boss",
         "parent": "gantry_jaw_r_fore",
         "position": [
@@ -16673,12 +16761,12 @@
         "parent": "gantry_jaw_r_fore_pin",
         "position": [
           0,
-          0.06,
+          0.035,
           0
         ],
         "size": [
           0.03,
-          0.12,
+          0.17,
           0.03
         ],
         "material": "dark",
@@ -16712,6 +16800,38 @@
           0.08,
           0.48,
           0.08
+        ],
+        "material": "steel",
+        "solid": true
+      },
+      {
+        "id": "gantry_jaw_r_aft_keeper",
+        "parent": "",
+        "position": [
+          14.9875,
+          11.18,
+          26.8
+        ],
+        "size": [
+          0.065,
+          0.1,
+          0.05
+        ],
+        "material": "steel",
+        "solid": true
+      },
+      {
+        "id": "gantry_jaw_r_aft_keeper_open",
+        "parent": "",
+        "position": [
+          15.06,
+          11.15,
+          26.88
+        ],
+        "size": [
+          0.05,
+          0.36,
+          0.04
         ],
         "material": "steel",
         "solid": true
@@ -16753,12 +16873,12 @@
         "parent": "gantry_jaw_r_aft_pin",
         "position": [
           0,
-          0.06,
+          0.035,
           0
         ],
         "size": [
           0.03,
-          0.12,
+          0.17,
           0.03
         ],
         "material": "dark",

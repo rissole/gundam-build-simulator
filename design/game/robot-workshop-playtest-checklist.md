@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Gantry hip grip — 2026-12-21](#gantry-hip-grip--2026-12-21): 7 open
+- [Gantry hip grip — 2026-12-21](#gantry-hip-grip--2026-12-21): 9 open
 - [Frame-up hip build, rig side — 2026-12-20](#frame-up-hip-build-rig-side--2026-12-20): 12 open
 - [Detailed models in the build — 2026-12-20](#detailed-models-in-the-build--2026-12-20): 3 open
 - [Frame-up foot build design — 2026-12-20](#frame-up-foot-build-design--2026-12-20): 4 open
@@ -66,17 +66,20 @@ named in [workshop state](workshop-state.md). Not played; coarse boxes; nothing 
 looked at rendered.
 
 - [ ] Delivery: the hip rides in high over the gantry, then held C lowers it 1.30 m onto the noses (it was 0.2 m). Does the longer final descent feel right?
-- [ ] Hooks from the rear leaves: stand on the closed 8.4 m rear leaf under each arm and close its two hooks with the handles. Can you reach and aim at both handles, tell fore from aft, and see the hook you work? The bearing head may hide the hooks from straight below.
+- [ ] Hooks from the rear leaves: stand on the closed 8.4 m rear leaf under each arm and close its two hooks with the handles. Can you reach and aim at both handles and tell fore from aft? Review (2026-12-21) confirmed the hooks themselves are **not visible** from a 1.63 m eye there: the levers, bearing head and arm hide all eight hook targets. Options: a push-rod along the arm that visibly drives the hook; a lamp per hook at its lever; or accept the lever swing as the feedback.
 - [ ] The handle levers swing outboard as their hooks open, as feedback at the control. Readable?
-- [ ] Hook stroke: pin out, lift, swing, pin in, about 1.4 s; one hook moves at a time, as before. Too fast or too slow?
+- [ ] Hook stroke: pin out, lift, swing, pin in, about 1.4 s. Too fast or too slow?
+- [ ] Hook order (added after review): open, a fore hook lies over its aft hook, so on each side the aft hook works only behind its closed fore hook, and the fore hook opens only once its aft hook is open (close fore → aft, open aft → fore). One hook moves at a time; a stopped one is resumed at its own handle first. The manual cues the fore hooks, then each aft hook once its fore hook is home. Does the order read from the hooks, or does it feel arbitrary?
+- [ ] The captive pins now drop 0.05 into keepers: a lug on each post under the closed hook and a block behind the post for the open hook (coarse boxes). Do they read as what holds the hook?
 - [ ] Horn ends in the rear corner windows (approved look): in the coarse blockout PV-100 is plain boxes in the default part material. Do they read as part of the hip, not the gantry?
-- [ ] Wording: controls say "Gantry: Close hold-down hook" / "Open hold-down hook" and the manual "Close the hold-down hooks" (were "jaw"/"jaws"; the refusals changed the same way). Approve or reword.
+- [ ] Wording (with the user for approval): controls say "Gantry: Close hold-down hook" / "Open hold-down hook" and the manual "Close the hold-down hooks" (were "jaw"/"jaws"; the refusals changed the same way). New handle refusals: "Close the fore hook first.", "Open the aft hook first.", "Resume the stopped hook at its handle." (now also when another hook is pressed). Reworded: "Seat the hip on the gantry first." (was "Seat the hip bridge on the gantry bearings first.") and "Only the hip seats on these gantry bearings." (was "These gantry bearings receive the hip bridge."). Approve or reword.
 - [ ] A hook stopped by something in its path offers Resume at its handle and finishes once it is clear.
 
 Deviations from the design, for decision:
 
 - **No HL-* docking pages in game yet.** The frame-up dock (HL-02…HL-21, including HL-19's rear side skirt) isn't authored; the old docking pages remain. HL-01 (the rise needs the hip secured on the gantry) and HL-18 (the release gate) are the existing leg rig gates. The grip leaves the rear windows open, so the skirts can go on uncut later.
 - **Pins have no control or save field of their own.** One handle is one stroke (design), so a hook's stroke value (0 closed → 1 open) holds pin, lift and swing. Saves keep their shape; nothing is added to the leg holder's `SAVE_SHAPE` bump.
+- **The crane ignores the grip on the hip trip.** The service crane leaves receiver hardware out of its own sweeps (`service_crane.gd`, receiver exclusion), so the noses, heads, posts and hooks never stop the carried hip; only `equipment_clearance_test` samples the authored route. The pelvis landing capture (radius 0.65 around seat + 1.30 m, ±0.85 m) reaches down to seat + 0.45 m, below the post tops (seat + 0.85 m), so a capture glide begun low could pass the hip into the posts unchecked. Decide whether the crane should sweep the grip members or the capture should stay above the post tops.
 - **No 11.2 m fingers or 14.0 m level in game** (the gantry has decks at 8.4 and 20.6 m), so the design's re-plan check against them doesn't apply. The 11.9 m carry is swept by the crane and sampled every 10 % in `equipment_clearance_test`.
 - Open, the aft hook's boss reaches |X| 2.12, 0.02 past the 2.10 contact-zone rule; the captive pins rise to Z 10.10 mid-stroke (10.05 at rest).
 - The handle levers swing outboard rather than rearward, so they never move toward the hip (a rotated lever also measured under 0.5 m from the hip in the box-inflation test).
