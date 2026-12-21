@@ -12,6 +12,7 @@ const RenderGroup = preload("res://scripts/assembly_render_group.gd")
 const MERGE_META = "merge_group"
 const VISUAL_ONLY_META = "visual_only"
 const ATTACHMENT_META = "visual_attachment"
+const INSTALLED_META = "visual_model_installed"
 const VisualModelsScript = preload("res://scripts/visual_models.gd")
 
 static var _registry = null
@@ -19,6 +20,7 @@ static var _scenes: Dictionary = {}
 static var _meshes: Dictionary = {}
 static var _merged: Dictionary = {}
 static var _merging: Dictionary = {}
+static var _wholes: Dictionary = {}
 
 ## The shipped registry, loaded once.
 static func registry() -> Dictionary:
@@ -38,6 +40,9 @@ static func errors(data: Dictionary) -> Array[String]:
 	for id in data.get("sources",{}):
 		var path: String = data.sources[id].get("path","")
 		if not ResourceLoader.exists(path):found.append("Missing model source: "+id)
+		var lod := installed_source(data,id)
+		if not lod.is_empty() and (not data.sources.has(lod) or installed_in(data,id).is_empty()):found.append("Installed variant needs a source and an assembly: "+id)
+		if data.sources[id].get("offset",[0,0,0]).size() != 3:found.append("Source offset needs x, y, z: "+id)
 	for table in ["parts","instances"]:
 		for key in data.get(table,{}):
 			var entry: Dictionary = data[table][key]
@@ -49,6 +54,9 @@ static func errors(data: Dictionary) -> Array[String]:
 		if entry.get("assembly","").is_empty() or entry.get("slot","").is_empty():found.append("Attachment needs an assembly slot: "+str(entry.get("id","")))
 		if not ["source","slot"].has(entry.get("frame","source")):found.append("Unknown attachment frame: "+str(entry.get("id","")))
 		if _selected(data,entry).is_empty():found.append("Attachment selects no model nodes: "+str(entry.get("id","")))
+		var nodes := source_nodes(data,entry.source)
+		for id in entry.get("nodes",[]):
+			if not nodes.has(id):found.append("Missing attachment node for "+str(entry.get("id",""))+": "+str(id))
 	return found
 
 ## Attachment references checked against assembly definitions
@@ -67,7 +75,13 @@ static func definition_errors(data: Dictionary, definitions: Dictionary) -> Arra
 	return found
 
 ## Model records of one source GLB, keyed by glTF extras instance_id (else
-## node name): {name, mesh, transform (GLB space), extras}. Loaded once.
+## node name): {name, mesh, transform, extras}. Loaded once. `transform` is in
+## the game's source space: the GLB pose, then the source's optional `offset`
+## ([x, y, z] metres, GLB space to the assembly's source space).
+## Split parts (`blender_export.py --split`): the instance node is an empty and
+## its pieces carry only merge/motion/render tags. A piece inherits the
+## instance's extras (its own keys win) and is keyed `<instance_id>.<piece>`;
+## the whole part is still found by its instance id (see model_node).
 static func source_nodes(data: Dictionary, source_id: String) -> Dictionary:
 	var path: String = data.get("sources",{}).get(source_id,{}).get("path","")
 	if path.is_empty() or not ResourceLoader.exists(path):return {}
@@ -77,19 +91,72 @@ static func source_nodes(data: Dictionary, source_id: String) -> Dictionary:
 		for node in scene.find_children("*","MeshInstance3D",true,false):
 			if node.mesh == null:continue
 			var info: Dictionary = node.get_meta("extras",{})
+			var key := str(info.get("instance_id",node.name))
 			var pose: Transform3D = node.transform
 			var parent: Node = node.get_parent()
+			var owner_node: Node = null
 			while parent is Node3D and parent != scene:
+				if owner_node == null and not info.has("instance_id") and parent.get_meta("extras",{}).has("instance_id"):owner_node = parent
 				pose = parent.transform*pose
 				parent = parent.get_parent()
-			index[str(info.get("instance_id",node.name))] = {"name":String(node.name),"mesh":node.mesh,"transform":pose,"extras":info}
+			if owner_node != null:
+				var inherited: Dictionary = owner_node.get_meta("extras",{}).duplicate()
+				inherited.merge(info,true)
+				info = inherited
+				var piece := String(node.name).trim_prefix(String(owner_node.name)+"_")
+				key = str(info.instance_id)+"."+piece
+				info["piece"] = piece
+			index[key] = {"name":String(node.name),"mesh":node.mesh,"transform":pose,"extras":info}
 		# Only the mesh resources are kept; the scene instance is not.
 		scene.free()
 		_scenes[path] = index
-	return _scenes[path]
+	var offset := source_offset(data,source_id)
+	if offset == Transform3D.IDENTITY:return _scenes[path]
+	var key := path+"|"+str(offset)
+	if not _scenes.has(key):
+		var moved: Dictionary = {}
+		for id in _scenes[path]:
+			var record: Dictionary = _scenes[path][id].duplicate()
+			record.transform = offset*record.transform
+			moved[id] = record
+		_scenes[key] = moved
+	return _scenes[key]
 
+## GLB space to the assembly's source space (`offset` on the source entry).
+static func source_offset(data: Dictionary, source_id: String) -> Transform3D:
+	var shift: Array = data.get("sources",{}).get(source_id,{}).get("offset",[0,0,0])
+	return Transform3D(Basis.IDENTITY,Vector3(shift[0],shift[1],shift[2]))
+
+## One model record by key. An instance id of a split part, whose pieces are
+## indexed as `<id>.<piece>`, resolves to all its pieces merged into one mesh
+## (built once, about the first piece's pose).
 static func model_node(data: Dictionary, source_id: String, node_name: String) -> Dictionary:
-	return source_nodes(data,source_id).get(node_name,{})
+	var nodes := source_nodes(data,source_id)
+	if nodes.has(node_name) or node_name.is_empty():return nodes.get(node_name,{})
+	var key := source_id+"|"+node_name
+	if _wholes.has(key):return _wholes[key]
+	var pieces: Array = []
+	for id in nodes:
+		if id.begins_with(node_name+".") and nodes[id].extras.has("piece"):pieces.append(nodes[id])
+	if pieces.is_empty():return {}
+	var base: Transform3D = pieces[0].transform
+	var meshes: Array[ImporterMesh] = []
+	var transforms: Array[Transform3D] = []
+	for piece in pieces:
+		meshes.append(RenderGroup.without_lods(finished_mesh(piece.mesh)))
+		transforms.append(base.affine_inverse()*piece.transform)
+	var merged := RenderGroup.merge_by_material(meshes,transforms)
+	merged.generate_lods(60,0,[])
+	var shadow: ImporterMesh = preload("res://scripts/mirrored_sources.gd").shadow_from_importer(merged)
+	var mesh := merged.get_mesh()
+	mesh.shadow_mesh = shadow.get_mesh()
+	mesh.resource_name = node_name
+	var extras: Dictionary = pieces[0].extras.duplicate()
+	extras.erase("piece")
+	# Pieces may move separately (motion_group); merged, the part is rigid.
+	extras[MERGE_META] = ""
+	_wholes[key] = {"name":node_name,"mesh":mesh,"transform":base,"extras":extras}
+	return _wholes[key]
 
 ## The model mesh with kit materials bound as surface materials (not overrides,
 ## so assembly render groups can merge it). Without an offset the imported mesh
@@ -131,20 +198,43 @@ static func has_part_models(data: Dictionary) -> bool:
 ## Swap a blockout visual's mesh for its registered model. `source_transform`
 ## is the part's source pose in the model's coordinates ("frame": "source").
 ## Returns false and leaves the blockout when no model is registered or found.
-static func apply_part(visual: MeshInstance3D, source_uid: String, part_id: String, source_transform: Transform3D, data: Dictionary = registry()) -> bool:
+## `installed`: the part sits in an assembly mounted in its source's
+## `installed.in` assembly (e.g. a cartridge in the pelvis), which then shows
+## the `installed.source` model (an authored LOD) when it has the same node.
+static func apply_part(visual: MeshInstance3D, source_uid: String, part_id: String, source_transform: Transform3D, data: Dictionary = registry(), installed := false) -> bool:
 	var entry := part_entry(data,source_uid,part_id)
 	if entry.is_empty():return false
-	var node := model_node(data,entry.get("source",""),entry.get("node",""))
+	var source_id: String = entry.get("source","")
+	var lod: String = installed_source(data,source_id) if installed else ""
+	var node := model_node(data,lod,entry.get("node","")) if not lod.is_empty() else {}
+	if node.is_empty():node = model_node(data,source_id,entry.get("node",""))
+	else:source_id = lod
 	if node.is_empty():return false
 	var offset := Transform3D.IDENTITY
 	if entry.get("frame","source") == "source":offset = source_transform.affine_inverse()*node.transform
 	visual.mesh = finished_mesh(node.mesh,offset)
-	_tag(visual,node,entry.source)
+	_tag(visual,node,source_id)
+	visual.set_meta(INSTALLED_META,not lod.is_empty() and source_id == lod)
 	return true
+
+## The installed-variant source of a model source, or "".
+static func installed_source(data: Dictionary, source_id: String) -> String:
+	return str(data.get("sources",{}).get(source_id,{}).get("installed",{}).get("source",""))
+
+## The assembly definition whose mounted parts use the installed variant, or "".
+static func installed_in(data: Dictionary, source_id: String) -> String:
+	return str(data.get("sources",{}).get(source_id,{}).get("installed",{}).get("in",""))
+
+## The installed-variant condition for a stock source (its registry entry's
+## source), or "" when it has no variant.
+static func variant_assembly(data: Dictionary, source_uid: String, part_id: String) -> String:
+	var entry := part_entry(data,source_uid,part_id)
+	return "" if entry.is_empty() else installed_in(data,entry.get("source",""))
 
 static func _tag(visual: MeshInstance3D, node: Dictionary, source_id: String) -> void:
 	var info: Dictionary = node.extras
-	visual.set_meta("visual_model",source_id+":"+str(info.get("instance_id",node.name)))
+	var piece := str(info.get("piece",""))
+	visual.set_meta("visual_model",source_id+":"+str(info.get("instance_id",node.name))+("" if piece.is_empty() else "."+piece))
 	if not str(info.get(MERGE_META,"")).is_empty():visual.set_meta(MERGE_META,str(info[MERGE_META]))
 
 static func _selected(data: Dictionary, entry: Dictionary) -> Array:
@@ -208,7 +298,7 @@ static func build_attachment(data: Dictionary, entry: Dictionary) -> Node3D:
 	return container
 
 static func merge_key(source_id: String, group: String, nodes: Array) -> String:
-	var ids: Array = nodes.map(func(node):return str(node.extras.get("instance_id",node.name)))
+	var ids: Array = nodes.map(func(node):return str(node.extras.get("instance_id",node.name))+"."+str(node.extras.get("piece","")))
 	return "%s|%s|%d" % [source_id,group,ids.hash()]
 
 static func merged_mesh(key: String) -> Mesh:

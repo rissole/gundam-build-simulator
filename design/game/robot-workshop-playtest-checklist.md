@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Look-demo models in the game — 2026-12-21](#look-demo-models-in-the-game--2026-12-21): 6 open
 - [Gantry hip grip — 2026-12-21](#gantry-hip-grip--2026-12-21): 9 open
 - [Leg holder Revision 3.1, leg side — 2026-12-21](#leg-holder-revision-31-leg-side--2026-12-21): 17 open (Revision 3.2 included)
 - [Frame-up hip build, rig side — 2026-12-20](#frame-up-hip-build-rig-side--2026-12-20): 12 open
@@ -47,6 +48,45 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Stages](#stages): 0 open
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
+
+## Look-demo models in the game — 2026-12-21
+
+The accepted look-demo GLBs are registered in the game
+([visual models](../../game/workshop/assets/robot-look/README.md), written by
+`tools/author_visual_models.py`). Parts the player handles show their real mesh
+where the game's item is the same part in the same place: the FA-02 pitch
+actuator (all 91 bench parts), 19 rear-frame and 25 shell parts of the FA-02
+foot, the PV-200 cartridge (10 parts; the authored LOD1 once the cartridge is in
+the pelvis) and the six left pelvis eye pins, 6 hip armour parts, and the knee's
+bearings, spacers, axle, cap and fork bolts. Leg armour with no game items is
+visual-only on the left leg once it is docked on the pelvis: thigh (r13), calf
+and the knee's new guards, stops and kneecap. Collision, slot ghosts, pickup and
+manuals still use the blockout. Checked: routine suite (incl. `visual_models_test`)
+and a headless geometry/CPU probe; not seen rendering.
+
+Not shown, keeping the blockout (full list with reasons in the README):
+FA-107-A ×2, FA-305 ×20 and FA-405 ×20 and most foot hardware (the game has the
+FA-01 parts and hole layout; FA-02 is about 12% larger); hip armour PV-502 ×4,
+PV-511 ×2, PV-530-L/R, PV-550, PV-551, PV-552-L/R (the game's hip build uses the
+pre-PV-01 layout, 0.5–1.7 m off); new hip parts PV-500-L/R, PV-501, PV-503,
+PV-510-L/R, PV-521-L/R (they mount on those older parts); the LG-110-L knee fork
+(renamed; the game has LG-110); the right leg, right foot and right-side pins
+(`R-` mirrored sources). Known: the pitch actuator and 07a frame GLBs will be
+re-exported (base eye moves to (−540, 850, 540) mm, frame review fixes); then
+rerun the authoring script, and the installed pitch actuator's pose changes.
+
+Headless cost at stage starts (before → after; draw calls estimated as visible
+mesh surfaces before culling, no GPU timing): robot surfaces 430 → 486 at
+`hip_frame`, 470 → 531 at `pelvis`, 571 → 725 at `left_leg_dock`, 594 → 791 at
+`right_leg_build`; robot triangles change −0.6% to +10%; CPU frame time
+unchanged within noise.
+
+- [ ] The FA-02 foot, pitch actuator, cartridge and knee render with paint, wear and grime, in the desktop game and the web build.
+- [ ] Mapped FA-02 foot parts sitting up to 0.2 m from their FA-01 pickup boxes and holes (and FA-01 bolts beside FA-02 shells) are acceptable until the foot is re-authored on FA-02.
+- [ ] A loose PV-203/207/208/402 in hand looks attached to the hand (their models extend up to 0.32 m past the blockout).
+- [ ] The docked left leg's calf armour and knee guards don't hide knee or ankle work the player still has to do there.
+- [ ] Web build FPS at the docked left leg is still acceptable with about 200 more robot draw surfaces.
+- [ ] Mixing the 6 mapped PV-01 armour parts with the older hip blockout reads acceptably, or the hip build should move to PV-01 geometry first.
 
 ## Gantry hip grip — 2026-12-21
 

@@ -1,22 +1,1367 @@
 {
-  "version": 1,
-  "sources": {
-    "thigh-armour-left": {
-      "path": "res://assets/robot-look/thigh-armour-left.glb",
-      "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)"
-    }
+ "version": 1,
+ "sources": {
+  "thigh-armour-left": {
+   "path": "res://assets/robot-look/thigh-armour-left.glb",
+   "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
+   "status": "accepted (r13)"
   },
-  "parts": {},
-  "instances": {},
-  "attachments": [
-    {
-      "id": "thigh-armour-left",
-      "source": "thigh-armour-left",
-      "assembly": "left_leg",
-      "slot": "spar",
-      "milestone": "structural_ready",
-      "parent_assembly": "pelvis",
-      "frame": "source"
-    }
-  ]
+  "knee-left": {
+   "path": "res://assets/robot-look/knee-left.glb",
+   "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
+   "status": "accepted (r8)"
+  },
+  "calf-armour-left": {
+   "path": "res://assets/robot-look/calf-armour-left.glb",
+   "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
+   "status": "accepted (r3)"
+  },
+  "foot-frame-left": {
+   "path": "res://assets/robot-look/foot-frame-left.glb",
+   "space": "FA-02 left foot in leg-local metres (the FA-01 foot GLB source space)",
+   "status": "07a rear frame; review fixes pending, re-export expected"
+  },
+  "foot-pitch-actuator": {
+   "path": "res://assets/robot-look/foot-pitch-actuator.glb",
+   "space": "FA-02 foot space; installed pose with the old base eye (-540, 800, 480) mm",
+   "status": "06a under review; re-pose to the new eye expected"
+  },
+  "foot-shells-left": {
+   "path": "res://assets/robot-look/foot-shells-left.glb",
+   "space": "FA-02 left foot in leg-local metres (the FA-01 foot GLB source space)",
+   "status": "FA-02 armour, accepted"
+  },
+  "hip-cylinder": {
+   "path": "res://assets/robot-look/hip-cylinder.glb",
+   "space": "PV-200 cartridge-local metres (the hip_cylinder source space)",
+   "status": "accepted",
+   "installed": {
+    "source": "hip-cylinder-lod1",
+    "in": "pelvis"
+   }
+  },
+  "hip-cylinder-lod1": {
+   "path": "res://assets/robot-look/hip-cylinder-lod1.glb",
+   "space": "as hip-cylinder (authored LOD1)",
+   "status": "accepted"
+  },
+  "hip-armour-front": {
+   "path": "res://assets/robot-look/hip-armour-front.glb",
+   "space": "robot metres; offset to pelvis-local [X, Z-9.2, -Y]",
+   "status": "accepted",
+   "offset": [
+    0,
+    -9.2,
+    0
+   ]
+  },
+  "hip-armour-rear": {
+   "path": "res://assets/robot-look/hip-armour-rear.glb",
+   "space": "robot metres; offset to pelvis-local [X, Z-9.2, -Y]",
+   "status": "accepted",
+   "offset": [
+    0,
+    -9.2,
+    0
+   ]
+  }
+ },
+ "parts": {},
+ "instances": {
+  "FA-100__001": {
+   "source": "foot-frame-left",
+   "node": "FA-100__001",
+   "frame": "source"
+  },
+  "FA-100__002": {
+   "source": "foot-frame-left",
+   "node": "FA-100__002",
+   "frame": "source"
+  },
+  "FA-101__001": {
+   "source": "foot-frame-left",
+   "node": "FA-101__001",
+   "frame": "source"
+  },
+  "FA-102__001": {
+   "source": "foot-frame-left",
+   "node": "FA-102__001",
+   "frame": "source"
+  },
+  "FA-103__001": {
+   "source": "foot-frame-left",
+   "node": "FA-103__001",
+   "frame": "source"
+  },
+  "FA-107__001": {
+   "source": "foot-frame-left",
+   "node": "FA-107__001",
+   "frame": "source"
+  },
+  "FA-107__002": {
+   "source": "foot-frame-left",
+   "node": "FA-107__005",
+   "frame": "source"
+  },
+  "FA-107__006": {
+   "source": "foot-frame-left",
+   "node": "FA-107__002",
+   "frame": "source"
+  },
+  "FA-107__007": {
+   "source": "foot-frame-left",
+   "node": "FA-107__006",
+   "frame": "source"
+  },
+  "FA-300__001": {
+   "source": "foot-shells-left",
+   "node": "FA-300__001",
+   "frame": "source"
+  },
+  "FA-301__001": {
+   "source": "foot-shells-left",
+   "node": "FA-301__001",
+   "frame": "source"
+  },
+  "FA-302__001": {
+   "source": "foot-shells-left",
+   "node": "FA-302__001",
+   "frame": "source"
+  },
+  "FA-302__002": {
+   "source": "foot-shells-left",
+   "node": "FA-302__002",
+   "frame": "source"
+  },
+  "FA-303__001": {
+   "source": "foot-shells-left",
+   "node": "FA-303__001",
+   "frame": "source"
+  },
+  "FA-303__002": {
+   "source": "foot-shells-left",
+   "node": "FA-303__002",
+   "frame": "source"
+  },
+  "FA-304__001": {
+   "source": "foot-shells-left",
+   "node": "FA-304__001",
+   "frame": "source"
+  },
+  "FA-304__002": {
+   "source": "foot-shells-left",
+   "node": "FA-304__002",
+   "frame": "source"
+  },
+  "FA-305__004": {
+   "source": "foot-shells-left",
+   "node": "FA-305__004",
+   "frame": "source"
+  },
+  "FA-305__006": {
+   "source": "foot-shells-left",
+   "node": "FA-305__008",
+   "frame": "source"
+  },
+  "FA-305__011": {
+   "source": "foot-shells-left",
+   "node": "FA-305__010",
+   "frame": "source"
+  },
+  "FA-305__013": {
+   "source": "foot-shells-left",
+   "node": "FA-305__014",
+   "frame": "source"
+  },
+  "FA-400__001": {
+   "source": "foot-shells-left",
+   "node": "FA-400__001",
+   "frame": "source"
+  },
+  "FA-401__001": {
+   "source": "foot-shells-left",
+   "node": "FA-401-L__001",
+   "frame": "source"
+  },
+  "FA-402__001": {
+   "source": "foot-shells-left",
+   "node": "FA-402__001",
+   "frame": "source"
+  },
+  "FA-403__001": {
+   "source": "foot-shells-left",
+   "node": "FA-403-L__001",
+   "frame": "source"
+  },
+  "FA-404__001": {
+   "source": "foot-shells-left",
+   "node": "FA-404-L__001",
+   "frame": "source"
+  },
+  "FA-510__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-510__001",
+   "frame": "source"
+  },
+  "FA-511__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-511__001",
+   "frame": "source"
+  },
+  "FA-512__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-512__001",
+   "frame": "source"
+  },
+  "FA-513__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-513__001",
+   "frame": "source"
+  },
+  "FA-514__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-514__001",
+   "frame": "source"
+  },
+  "FA-515__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-515__001",
+   "frame": "source"
+  },
+  "FA-516__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-516__001",
+   "frame": "source"
+  },
+  "FA-517__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-517__001",
+   "frame": "source"
+  },
+  "FA-518__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-518__001",
+   "frame": "source"
+  },
+  "FA-519__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-519__001",
+   "frame": "source"
+  },
+  "FA-520__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-520__001",
+   "frame": "source"
+  },
+  "FA-521__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-521__001",
+   "frame": "source"
+  },
+  "FA-522__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-522__001",
+   "frame": "source"
+  },
+  "FA-523__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-523__001",
+   "frame": "source"
+  },
+  "FA-524__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-524__001",
+   "frame": "source"
+  },
+  "FA-524__002": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-524__002",
+   "frame": "source"
+  },
+  "FA-525__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-525__001",
+   "frame": "source"
+  },
+  "FA-525__002": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-525__002",
+   "frame": "source"
+  },
+  "FA-526__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-526__001",
+   "frame": "source"
+  },
+  "FA-526__002": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-526__002",
+   "frame": "source"
+  },
+  "FA-527__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-527__001",
+   "frame": "source"
+  },
+  "FA-527__002": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-527__002",
+   "frame": "source"
+  },
+  "FA-528__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-528__001",
+   "frame": "source"
+  },
+  "FA-528__002": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-528__002",
+   "frame": "source"
+  },
+  "FA-529__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-529__001",
+   "frame": "source"
+  },
+  "FA-529__002": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-529__002",
+   "frame": "source"
+  },
+  "FA-530__001": {
+   "source": "foot-pitch-actuator",
+   "node": "FA-530__001",
+   "frame": "source"
+  },
+  "H-12030__021": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12030__021",
+   "frame": "source"
+  },
+  "H-12030__022": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12030__022",
+   "frame": "source"
+  },
+  "H-12030__023": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12030__023",
+   "frame": "source"
+  },
+  "H-12030__024": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12030__024",
+   "frame": "source"
+  },
+  "H-12030__025": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12030__025",
+   "frame": "source"
+  },
+  "H-12030__026": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12030__026",
+   "frame": "source"
+  },
+  "H-12030__027": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12030__027",
+   "frame": "source"
+  },
+  "H-12030__028": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12030__028",
+   "frame": "source"
+  },
+  "H-12040__001": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__001",
+   "frame": "source"
+  },
+  "H-12040__002": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__002",
+   "frame": "source"
+  },
+  "H-12040__003": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__003",
+   "frame": "source"
+  },
+  "H-12040__004": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__004",
+   "frame": "source"
+  },
+  "H-12040__005": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__005",
+   "frame": "source"
+  },
+  "H-12040__006": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__006",
+   "frame": "source"
+  },
+  "H-12040__007": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__007",
+   "frame": "source"
+  },
+  "H-12040__008": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__008",
+   "frame": "source"
+  },
+  "H-12040__009": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__009",
+   "frame": "source"
+  },
+  "H-12040__010": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__010",
+   "frame": "source"
+  },
+  "H-12040__011": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__011",
+   "frame": "source"
+  },
+  "H-12040__012": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__012",
+   "frame": "source"
+  },
+  "H-12040__013": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__013",
+   "frame": "source"
+  },
+  "H-12040__014": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__014",
+   "frame": "source"
+  },
+  "H-12040__015": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__015",
+   "frame": "source"
+  },
+  "H-12040__016": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12040__016",
+   "frame": "source"
+  },
+  "H-12050__001": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12050__001",
+   "frame": "source"
+  },
+  "H-12050__002": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12050__002",
+   "frame": "source"
+  },
+  "H-12050__003": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12050__003",
+   "frame": "source"
+  },
+  "H-12050__004": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12050__004",
+   "frame": "source"
+  },
+  "H-12050__005": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12050__005",
+   "frame": "source"
+  },
+  "H-12050__006": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12050__006",
+   "frame": "source"
+  },
+  "H-12050__007": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12050__007",
+   "frame": "source"
+  },
+  "H-12050__008": {
+   "source": "foot-pitch-actuator",
+   "node": "H-12050__008",
+   "frame": "source"
+  },
+  "H-24120__004": {
+   "source": "foot-shells-left",
+   "node": "H-24120__004",
+   "frame": "source"
+  },
+  "H-24120__006": {
+   "source": "foot-shells-left",
+   "node": "H-24120__008",
+   "frame": "source"
+  },
+  "H-24120__011": {
+   "source": "foot-shells-left",
+   "node": "H-24120__5002",
+   "frame": "source"
+  },
+  "H-24120__013": {
+   "source": "foot-shells-left",
+   "node": "H-24120__5006",
+   "frame": "source"
+  },
+  "H-36140__001": {
+   "source": "foot-frame-left",
+   "node": "H-36140__3001",
+   "frame": "source"
+  },
+  "H-36140__002": {
+   "source": "foot-frame-left",
+   "node": "H-36140__3002",
+   "frame": "source"
+  },
+  "H-36140__003": {
+   "source": "foot-frame-left",
+   "node": "H-36140__3003",
+   "frame": "source"
+  },
+  "H-36140__004": {
+   "source": "foot-frame-left",
+   "node": "H-36140__3004",
+   "frame": "source"
+  },
+  "H-36140__006": {
+   "source": "foot-frame-left",
+   "node": "H-36140__3005",
+   "frame": "source"
+  },
+  "H-36140__008": {
+   "source": "foot-frame-left",
+   "node": "H-36140__3007",
+   "frame": "source"
+  },
+  "H-36140__017": {
+   "source": "foot-frame-left",
+   "node": "H-36140__3009",
+   "frame": "source"
+  },
+  "H-36140__018": {
+   "source": "foot-frame-left",
+   "node": "H-36140__3010",
+   "frame": "source"
+  },
+  "H-36140__019": {
+   "source": "foot-frame-left",
+   "node": "H-36140__3011",
+   "frame": "source"
+  },
+  "H-36140__020": {
+   "source": "foot-frame-left",
+   "node": "H-36140__3012",
+   "frame": "source"
+  },
+  "LG-130__001": {
+   "source": "knee-left",
+   "node": "LG-130__001",
+   "frame": "source"
+  },
+  "LG-130__002": {
+   "source": "knee-left",
+   "node": "LG-130__002",
+   "frame": "source"
+  },
+  "LG-135__001": {
+   "source": "knee-left",
+   "node": "LG-135__001",
+   "frame": "source"
+  },
+  "LG-135__002": {
+   "source": "knee-left",
+   "node": "LG-135__002",
+   "frame": "source"
+  },
+  "LG-140__001": {
+   "source": "knee-left",
+   "node": "LG-140__001",
+   "frame": "source"
+  },
+  "LG-150__001": {
+   "source": "knee-left",
+   "node": "LG-150__001",
+   "frame": "source"
+  },
+  "LG-H24100__001": {
+   "source": "knee-left",
+   "node": "LG-H24100__002",
+   "frame": "source"
+  },
+  "LG-H24100__002": {
+   "source": "knee-left",
+   "node": "LG-H24100__001",
+   "frame": "source"
+  },
+  "LG-H24100__003": {
+   "source": "knee-left",
+   "node": "LG-H24100__004",
+   "frame": "source"
+  },
+  "LG-H24100__004": {
+   "source": "knee-left",
+   "node": "LG-H24100__003",
+   "frame": "source"
+  },
+  "LG-W24__001": {
+   "source": "knee-left",
+   "node": "W-24__026",
+   "frame": "source"
+  },
+  "LG-W24__002": {
+   "source": "knee-left",
+   "node": "W-24__025",
+   "frame": "source"
+  },
+  "LG-W24__003": {
+   "source": "knee-left",
+   "node": "W-24__028",
+   "frame": "source"
+  },
+  "LG-W24__004": {
+   "source": "knee-left",
+   "node": "W-24__027",
+   "frame": "source"
+  },
+  "PV-201__001": {
+   "source": "hip-cylinder",
+   "node": "PV-201__001",
+   "frame": "source"
+  },
+  "PV-202__001": {
+   "source": "hip-cylinder",
+   "node": "PV-202__001",
+   "frame": "source"
+  },
+  "PV-203__001": {
+   "source": "hip-cylinder",
+   "node": "PV-203__001",
+   "frame": "source"
+  },
+  "PV-204__001": {
+   "source": "hip-cylinder",
+   "node": "PV-204__001",
+   "frame": "source"
+  },
+  "PV-205__001": {
+   "source": "hip-cylinder",
+   "node": "PV-205__001",
+   "frame": "source"
+  },
+  "PV-206__001": {
+   "source": "hip-cylinder",
+   "node": "PV-206__001",
+   "frame": "source"
+  },
+  "PV-207__001": {
+   "source": "hip-cylinder",
+   "node": "PV-207__001",
+   "frame": "source"
+  },
+  "PV-208__001": {
+   "source": "hip-cylinder",
+   "node": "PV-208__001",
+   "frame": "source"
+  },
+  "PV-209__001": {
+   "source": "hip-cylinder",
+   "node": "PV-209__001",
+   "frame": "source"
+  },
+  "PV-402__001": {
+   "source": "hip-cylinder",
+   "node": "PV-402__001",
+   "frame": "source"
+  },
+  "PV-505__001": {
+   "source": "hip-armour-front",
+   "node": "PV-505__001",
+   "frame": "source"
+  },
+  "PV-520__001": {
+   "source": "hip-armour-rear",
+   "node": "PV-520__001",
+   "frame": "source"
+  },
+  "PV-540__001": {
+   "source": "hip-armour-rear",
+   "node": "PV-540__001",
+   "frame": "source"
+  },
+  "PV-541__001": {
+   "source": "hip-armour-rear",
+   "node": "PV-541__001",
+   "frame": "source"
+  },
+  "PV-542-L__001": {
+   "source": "hip-armour-rear",
+   "node": "PV-542-L__001",
+   "frame": "source"
+  },
+  "PV-542-R__001": {
+   "source": "hip-armour-rear",
+   "node": "PV-542-R__001",
+   "frame": "source"
+  },
+  "PV-P60220__001": {
+   "source": "hip-cylinder",
+   "node": "PV-P60220__001",
+   "frame": "local"
+  },
+  "PV-P60220__002": {
+   "source": "hip-cylinder",
+   "node": "PV-P60220__001",
+   "frame": "local"
+  },
+  "PV-P60220__003": {
+   "source": "hip-cylinder",
+   "node": "PV-P60220__001",
+   "frame": "local"
+  },
+  "PV-P60220__004": {
+   "source": "hip-cylinder",
+   "node": "PV-P60220__001",
+   "frame": "local"
+  },
+  "PV-P60220__005": {
+   "source": "hip-cylinder",
+   "node": "PV-P60220__001",
+   "frame": "local"
+  },
+  "PV-P60220__006": {
+   "source": "hip-cylinder",
+   "node": "PV-P60220__001",
+   "frame": "local"
+  },
+  "W-12__021": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__021",
+   "frame": "source"
+  },
+  "W-12__022": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__022",
+   "frame": "source"
+  },
+  "W-12__023": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__023",
+   "frame": "source"
+  },
+  "W-12__024": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__024",
+   "frame": "source"
+  },
+  "W-12__025": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__025",
+   "frame": "source"
+  },
+  "W-12__026": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__026",
+   "frame": "source"
+  },
+  "W-12__027": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__027",
+   "frame": "source"
+  },
+  "W-12__028": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__028",
+   "frame": "source"
+  },
+  "W-12__029": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__029",
+   "frame": "source"
+  },
+  "W-12__030": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__030",
+   "frame": "source"
+  },
+  "W-12__031": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__031",
+   "frame": "source"
+  },
+  "W-12__032": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__032",
+   "frame": "source"
+  },
+  "W-12__033": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__033",
+   "frame": "source"
+  },
+  "W-12__034": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__034",
+   "frame": "source"
+  },
+  "W-12__035": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__035",
+   "frame": "source"
+  },
+  "W-12__036": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__036",
+   "frame": "source"
+  },
+  "W-12__037": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__037",
+   "frame": "source"
+  },
+  "W-12__038": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__038",
+   "frame": "source"
+  },
+  "W-12__039": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__039",
+   "frame": "source"
+  },
+  "W-12__040": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__040",
+   "frame": "source"
+  },
+  "W-12__041": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__041",
+   "frame": "source"
+  },
+  "W-12__042": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__042",
+   "frame": "source"
+  },
+  "W-12__043": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__043",
+   "frame": "source"
+  },
+  "W-12__044": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__044",
+   "frame": "source"
+  },
+  "W-12__045": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__045",
+   "frame": "source"
+  },
+  "W-12__046": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__046",
+   "frame": "source"
+  },
+  "W-12__047": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__047",
+   "frame": "source"
+  },
+  "W-12__048": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__048",
+   "frame": "source"
+  },
+  "W-12__049": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__049",
+   "frame": "source"
+  },
+  "W-12__050": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__050",
+   "frame": "source"
+  },
+  "W-12__051": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__051",
+   "frame": "source"
+  },
+  "W-12__052": {
+   "source": "foot-pitch-actuator",
+   "node": "W-12__052",
+   "frame": "source"
+  },
+  "W-24__038": {
+   "source": "foot-shells-left",
+   "node": "W-24__038",
+   "frame": "source"
+  },
+  "W-24__040": {
+   "source": "foot-shells-left",
+   "node": "W-24__042",
+   "frame": "source"
+  },
+  "W-24__045": {
+   "source": "foot-shells-left",
+   "node": "W-24__5012",
+   "frame": "source"
+  },
+  "W-24__047": {
+   "source": "foot-shells-left",
+   "node": "W-24__5016",
+   "frame": "source"
+  }
+ },
+ "attachments": [
+  {
+   "id": "thigh-armour-left",
+   "source": "thigh-armour-left",
+   "assembly": "left_leg",
+   "milestone": "structural_ready",
+   "parent_assembly": "pelvis",
+   "frame": "source",
+   "slot": "spar"
+  },
+  {
+   "id": "calf-armour-left",
+   "source": "calf-armour-left",
+   "assembly": "left_leg",
+   "milestone": "structural_ready",
+   "parent_assembly": "pelvis",
+   "frame": "source",
+   "slot": "shin"
+  },
+  {
+   "id": "knee-left-shin",
+   "source": "knee-left",
+   "assembly": "left_leg",
+   "milestone": "structural_ready",
+   "parent_assembly": "pelvis",
+   "frame": "source",
+   "slot": "shin",
+   "nodes": [
+    "H-24090__017",
+    "H-24090__018",
+    "H-24090__019",
+    "H-24090__020",
+    "LG-300__001",
+    "LG-310__001",
+    "S-24090__013",
+    "S-24090__014",
+    "S-24090__015",
+    "S-24090__016",
+    "W-24__033",
+    "W-24__034",
+    "W-24__035",
+    "W-24__036",
+    "W-24__037",
+    "W-24__038",
+    "W-24__039",
+    "W-24__040"
+   ]
+  },
+  {
+   "id": "knee-left-thigh",
+   "source": "knee-left",
+   "assembly": "left_leg",
+   "milestone": "structural_ready",
+   "parent_assembly": "pelvis",
+   "frame": "source",
+   "slot": "spar",
+   "nodes": [
+    "H-12040__001",
+    "H-12040__002",
+    "H-12040__003",
+    "H-12040__004",
+    "H-12040__005",
+    "H-12040__006",
+    "H-12040__007",
+    "H-12040__008",
+    "H-24070__001",
+    "H-24070__002",
+    "H-24070__003",
+    "H-24070__004",
+    "LG-155__001",
+    "LG-155__002",
+    "LG-320-L__001",
+    "LG-325-L__001",
+    "LG-330__001",
+    "LG-330__002",
+    "S-24090__009",
+    "S-24090__010",
+    "S-24090__011",
+    "S-24090__012",
+    "W-12__003",
+    "W-12__004",
+    "W-12__005",
+    "W-12__006",
+    "W-12__007",
+    "W-12__008",
+    "W-12__009",
+    "W-12__010",
+    "W-24__029",
+    "W-24__030",
+    "W-24__031",
+    "W-24__032",
+    "W-24__041",
+    "W-24__042",
+    "W-24__043",
+    "W-24__044"
+   ]
+  }
+ ],
+ "unmapped": {
+  "foot-frame-left": {
+   "FA-107__003": "game uses the FA-01 part FA-107__003, 0.14 m away",
+   "FA-107__004": "game uses the FA-01 part FA-107__004, 0.79 m away",
+   "H-12030__3001": "game uses the FA-01 part H-12030__001, 0.16 m away",
+   "H-12030__3002": "game uses the FA-01 part H-12030__001, 0.05 m away",
+   "H-12030__3003": "game uses the FA-01 part H-12030__011, 0.05 m away",
+   "H-12030__3004": "game uses the FA-01 part H-12030__011, 0.16 m away",
+   "H-12030__3005": "game uses the FA-01 part H-12030__006, 0.17 m away",
+   "H-12030__3006": "game uses the FA-01 part H-12030__006, 0.07 m away",
+   "H-12030__3007": "game uses the FA-01 part H-12030__016, 0.07 m away",
+   "H-12030__3008": "game uses the FA-01 part H-12030__016, 0.17 m away",
+   "H-12030__3009": "game uses the FA-01 part H-12030__003, 0.20 m away",
+   "H-12030__3010": "game uses the FA-01 part H-12030__003, 0.13 m away",
+   "H-12030__3011": "game uses the FA-01 part H-12030__013, 0.13 m away",
+   "H-12030__3012": "game uses the FA-01 part H-12030__013, 0.20 m away",
+   "H-36140__3006": "game uses the FA-01 part H-36140__013, 0.21 m away",
+   "H-36140__3008": "game uses the FA-01 part H-36140__015, 0.21 m away",
+   "W-12__3001": "game uses the FA-01 part W-12__001, 0.16 m away",
+   "W-12__3002": "game uses the FA-01 part W-12__001, 0.05 m away",
+   "W-12__3003": "game uses the FA-01 part W-12__011, 0.05 m away",
+   "W-12__3004": "game uses the FA-01 part W-12__011, 0.16 m away",
+   "W-12__3005": "game uses the FA-01 part W-12__006, 0.17 m away",
+   "W-12__3006": "game uses the FA-01 part W-12__006, 0.07 m away",
+   "W-12__3007": "game uses the FA-01 part W-12__016, 0.07 m away",
+   "W-12__3008": "game uses the FA-01 part W-12__016, 0.17 m away",
+   "W-12__3009": "game uses the FA-01 part W-12__003, 0.20 m away",
+   "W-12__3010": "game uses the FA-01 part W-12__003, 0.13 m away",
+   "W-12__3011": "game uses the FA-01 part W-12__013, 0.13 m away",
+   "W-12__3012": "game uses the FA-01 part W-12__013, 0.20 m away",
+   "W-36__3001": "game uses the FA-01 part W-36__001, 0.08 m away",
+   "W-36__3002": "game uses the FA-01 part W-36__001, 0.06 m away",
+   "W-36__3003": "game uses the FA-01 part W-36__003, 0.08 m away",
+   "W-36__3004": "game uses the FA-01 part W-36__003, 0.06 m away",
+   "W-36__3005": "game uses the FA-01 part W-36__006, 0.05 m away",
+   "W-36__3006": "game uses the FA-01 part W-36__006, 0.13 m away",
+   "W-36__3007": "game uses the FA-01 part W-36__008, 0.05 m away",
+   "W-36__3008": "game uses the FA-01 part W-36__008, 0.13 m away",
+   "W-36__3009": "game uses the FA-01 part W-36__017, 0.05 m away",
+   "W-36__3010": "game uses the FA-01 part W-36__018, 0.05 m away",
+   "W-36__3011": "game uses the FA-01 part W-36__019, 0.05 m away",
+   "W-36__3012": "game uses the FA-01 part W-36__020, 0.05 m away"
+  },
+  "foot-shells-left": {
+   "FA-305__001": "game uses the FA-01 part FA-305__001, 0.12 m away",
+   "FA-305__002": "game uses the FA-01 part FA-305__002, 0.68 m away",
+   "FA-305__003": "game uses the FA-01 part FA-305__003, 0.65 m away",
+   "FA-305__005": "game uses the FA-01 part FA-305__005, 0.48 m away",
+   "FA-305__006": "game uses the FA-01 part FA-305__006, 0.55 m away",
+   "FA-305__007": "game uses the FA-01 part FA-305__007, 0.46 m away",
+   "FA-305__009": "game uses the FA-01 part FA-305__009, 0.08 m away",
+   "FA-305__011": "game uses the FA-01 part FA-305__010, 0.15 m away",
+   "FA-305__012": "game uses the FA-01 part FA-305__012, 0.13 m away",
+   "FA-305__013": "game uses the FA-01 part FA-305__013, 0.47 m away",
+   "FA-305__015": "game uses the FA-01 part FA-305__015, 1.08 m away",
+   "FA-305__016": "game uses the FA-01 part FA-305__016, 0.42 m away",
+   "FA-305__017": "game uses the FA-01 part FA-305__017, 0.18 m away",
+   "FA-305__018": "game uses the FA-01 part FA-305__018, 0.64 m away",
+   "FA-305__019": "game uses the FA-01 part FA-305__019, 1.03 m away",
+   "FA-305__020": "game uses the FA-01 part FA-305__020, 0.26 m away",
+   "FA-305__021": "game uses the FA-01 part FA-305__021, 0.50 m away",
+   "FA-305__022": "game uses the FA-01 part FA-305__022, 0.50 m away",
+   "FA-305__023": "game uses the FA-01 part FA-305__023, 0.92 m away",
+   "FA-305__024": "game uses the FA-01 part FA-305__024, 0.47 m away",
+   "FA-405__001": "game uses the FA-01 part FA-405__001, 2.36 m away",
+   "FA-405__002": "game uses the FA-01 part FA-405__002, 3.11 m away",
+   "FA-405__003": "game uses the FA-01 part FA-405__003, 2.64 m away",
+   "FA-405__004": "game uses the FA-01 part FA-405__004, 2.89 m away",
+   "FA-405__005": "game uses the FA-01 part FA-405__005, 0.67 m away",
+   "FA-405__006": "game uses the FA-01 part FA-405__006, 1.71 m away",
+   "FA-405__007": "game uses the FA-01 part FA-405__007, 1.33 m away",
+   "FA-405__008": "game uses the FA-01 part FA-405__008, 0.19 m away",
+   "FA-405__009": "game uses the FA-01 part FA-405__009, 2.25 m away",
+   "FA-405__010": "game uses the FA-01 part FA-405__010, 2.25 m away",
+   "FA-405__011": "game uses the FA-01 part FA-405__011, 3.08 m away",
+   "FA-405__012": "game uses the FA-01 part FA-405__012, 3.08 m away",
+   "FA-405__013": "game uses the FA-01 part FA-405__013, 0.21 m away",
+   "FA-405__014": "game uses the FA-01 part FA-405__014, 0.21 m away",
+   "FA-405__015": "game uses the FA-01 part FA-405__015, 0.26 m away",
+   "FA-405__016": "game uses the FA-01 part FA-405__016, 0.33 m away",
+   "FA-405__017": "game uses the FA-01 part FA-405__017, 0.21 m away",
+   "FA-405__018": "game uses the FA-01 part FA-405__018, 0.21 m away",
+   "FA-405__019": "game uses the FA-01 part FA-405__019, 0.26 m away",
+   "FA-405__020": "game uses the FA-01 part FA-405__020, 0.33 m away",
+   "H-24070__5001": "game uses the FA-01 part H-24070__025, 0.06 m away",
+   "H-24070__5002": "game uses the FA-01 part H-24070__028, 0.06 m away",
+   "H-24070__5003": "game uses the FA-01 part H-24070__026, 0.06 m away",
+   "H-24070__5004": "game uses the FA-01 part H-24070__029, 0.06 m away",
+   "H-24070__5005": "game uses the FA-01 part H-24070__027, 0.07 m away",
+   "H-24070__5006": "game uses the FA-01 part H-24070__030, 0.07 m away",
+   "H-24070__5007": "game uses the FA-01 part H-24070__031, 0.23 m away",
+   "H-24070__5008": "game uses the FA-01 part H-24070__033, 0.23 m away",
+   "H-24070__5009": "game uses the FA-01 part H-24070__032, 0.19 m away",
+   "H-24070__5010": "game uses the FA-01 part H-24070__034, 0.19 m away",
+   "H-24120__001": "game uses the FA-01 part H-24120__001, 0.12 m away",
+   "H-24120__002": "new instance; its FA-01 counterpart is already paired with another instance",
+   "H-24120__003": "new instance; its FA-01 counterpart is already paired with another instance",
+   "H-24120__005": "game uses the FA-01 part H-24120__005, 0.48 m away",
+   "H-24120__006": "new instance; its FA-01 counterpart is already paired with another instance",
+   "H-24120__007": "game uses the FA-01 part H-24120__007, 0.46 m away",
+   "H-24120__5001": "game uses the FA-01 part H-24120__009, 0.08 m away",
+   "H-24120__5003": "game uses the FA-01 part H-24120__010, 0.15 m away",
+   "H-24120__5004": "game uses the FA-01 part H-24120__012, 0.13 m away",
+   "H-24120__5005": "game uses the FA-01 part H-24120__015, 0.08 m away",
+   "H-24120__5007": "game uses the FA-01 part H-24120__016, 0.15 m away",
+   "H-24120__5008": "game uses the FA-01 part H-24120__014, 0.13 m away",
+   "H-24120__5009": "game uses the FA-01 part H-24120__017, 0.18 m away",
+   "H-24120__5010": "game uses the FA-01 part H-24120__019, 0.16 m away",
+   "H-24120__5011": "game uses the FA-01 part H-24120__018, 0.27 m away",
+   "H-24120__5012": "game uses the FA-01 part H-24120__020, 0.26 m away",
+   "H-24120__5013": "game uses the FA-01 part H-24120__023, 0.18 m away",
+   "H-24120__5014": "game uses the FA-01 part H-24120__021, 0.16 m away",
+   "H-24120__5015": "game uses the FA-01 part H-24120__024, 0.27 m away",
+   "H-24120__5016": "game uses the FA-01 part H-24120__022, 0.26 m away",
+   "S-12050__5001": "game uses the FA-01 part H-12050-C__011, 0.16 m away",
+   "S-12050__5002": "game uses the FA-01 part H-12050-C__012, 0.16 m away",
+   "S-12050__5003": "game uses the FA-01 part H-12050-C__011, 0.23 m away",
+   "S-12050__5004": "game uses the FA-01 part H-12050-C__012, 0.23 m away",
+   "S-12050__5005": "game uses the FA-01 part H-12050-C__017, 0.12 m away",
+   "S-12050__5006": "game uses the FA-01 part H-12050-C__013, 0.12 m away",
+   "S-12050__5007": "game uses the FA-01 part H-12050-C__006, 0.19 m away",
+   "S-12050__5008": "game uses the FA-01 part H-12050-C__008, 0.19 m away",
+   "S-12050__5009": "game uses the FA-01 part H-12050-C__001, 0.26 m away",
+   "S-12050__5010": "game uses the FA-01 part H-12050-C__003, 0.26 m away",
+   "S-12050__5011": "game uses the FA-01 part H-12050-C__002, 0.34 m away",
+   "S-12050__5012": "game uses the FA-01 part H-12050-C__004, 0.34 m away",
+   "S-12050__5013": "game uses the FA-01 part H-12050-C__013, 0.21 m away",
+   "S-12050__5014": "game uses the FA-01 part H-12050-C__014, 0.21 m away",
+   "S-12050__5015": "game uses the FA-01 part H-12050-C__015, 0.26 m away",
+   "S-12050__5016": "game uses the FA-01 part H-12050-C__016, 0.33 m away",
+   "S-12050__5017": "game uses the FA-01 part H-12050-C__017, 0.21 m away",
+   "S-12050__5018": "game uses the FA-01 part H-12050-C__018, 0.21 m away",
+   "S-12050__5019": "game uses the FA-01 part H-12050-C__019, 0.26 m away",
+   "S-12050__5020": "game uses the FA-01 part H-12050-C__020, 0.33 m away",
+   "W-12__5001": "game uses the FA-01 part W-12__157, 0.16 m away",
+   "W-12__5002": "game uses the FA-01 part W-12__158, 0.16 m away",
+   "W-12__5003": "game uses the FA-01 part W-12__157, 0.23 m away",
+   "W-12__5004": "game uses the FA-01 part W-12__158, 0.23 m away",
+   "W-12__5005": "game uses the FA-01 part W-12__163, 0.10 m away",
+   "W-12__5006": "game uses the FA-01 part W-12__159, 0.10 m away",
+   "W-12__5007": "game uses the FA-01 part W-12__152, 0.19 m away",
+   "W-12__5008": "game uses the FA-01 part W-12__154, 0.19 m away",
+   "W-12__5009": "game uses the FA-01 part W-12__147, 0.28 m away",
+   "W-12__5010": "game uses the FA-01 part W-12__149, 0.28 m away",
+   "W-12__5011": "game uses the FA-01 part W-12__010, 0.35 m away",
+   "W-12__5012": "game uses the FA-01 part W-12__020, 0.35 m away",
+   "W-12__5013": "game uses the FA-01 part W-12__159, 0.21 m away",
+   "W-12__5014": "game uses the FA-01 part W-12__160, 0.21 m away",
+   "W-12__5015": "game uses the FA-01 part W-12__161, 0.26 m away",
+   "W-12__5016": "game uses the FA-01 part W-12__162, 0.33 m away",
+   "W-12__5017": "game uses the FA-01 part W-12__163, 0.21 m away",
+   "W-12__5018": "game uses the FA-01 part W-12__164, 0.21 m away",
+   "W-12__5019": "game uses the FA-01 part W-12__165, 0.26 m away",
+   "W-12__5020": "game uses the FA-01 part W-12__166, 0.33 m away",
+   "W-24__035": "game uses the FA-01 part W-24__035, 0.12 m away",
+   "W-24__036": "new instance; its FA-01 counterpart is already paired with another instance",
+   "W-24__037": "new instance; its FA-01 counterpart is already paired with another instance",
+   "W-24__039": "game uses the FA-01 part W-24__039, 0.48 m away",
+   "W-24__040": "new instance; its FA-01 counterpart is already paired with another instance",
+   "W-24__041": "game uses the FA-01 part W-24__041, 0.46 m away",
+   "W-24__5001": "game uses the FA-01 part W-24__059, 0.06 m away",
+   "W-24__5002": "game uses the FA-01 part W-24__062, 0.06 m away",
+   "W-24__5003": "game uses the FA-01 part W-24__060, 0.06 m away",
+   "W-24__5004": "game uses the FA-01 part W-24__063, 0.06 m away",
+   "W-24__5005": "game uses the FA-01 part W-24__061, 0.07 m away",
+   "W-24__5006": "game uses the FA-01 part W-24__064, 0.07 m away",
+   "W-24__5007": "game uses the FA-01 part W-24__065, 0.23 m away",
+   "W-24__5008": "game uses the FA-01 part W-24__067, 0.23 m away",
+   "W-24__5009": "game uses the FA-01 part W-24__066, 0.19 m away",
+   "W-24__5010": "game uses the FA-01 part W-24__068, 0.19 m away",
+   "W-24__5011": "game uses the FA-01 part W-24__043, 0.08 m away",
+   "W-24__5013": "game uses the FA-01 part W-24__044, 0.15 m away",
+   "W-24__5014": "game uses the FA-01 part W-24__046, 0.13 m away",
+   "W-24__5015": "game uses the FA-01 part W-24__049, 0.08 m away",
+   "W-24__5017": "game uses the FA-01 part W-24__050, 0.15 m away",
+   "W-24__5018": "game uses the FA-01 part W-24__048, 0.13 m away",
+   "W-24__5019": "game uses the FA-01 part W-24__051, 0.18 m away",
+   "W-24__5020": "game uses the FA-01 part W-24__053, 0.16 m away",
+   "W-24__5021": "game uses the FA-01 part W-24__052, 0.27 m away",
+   "W-24__5022": "game uses the FA-01 part W-24__054, 0.26 m away",
+   "W-24__5023": "game uses the FA-01 part W-24__057, 0.18 m away",
+   "W-24__5024": "game uses the FA-01 part W-24__055, 0.16 m away",
+   "W-24__5025": "game uses the FA-01 part W-24__058, 0.27 m away",
+   "W-24__5026": "game uses the FA-01 part W-24__056, 0.26 m away"
+  },
+  "hip-cylinder": {
+   "PV-P60220__002": "same pin as PV-P60220__001 (the six game pins use it; R- mirrored pins keep their blockout)"
+  },
+  "hip-armour-front": {
+   "H-12040__6301": "fastener of PV-501__001, which is not shown",
+   "H-12040__6302": "fastener of PV-501__001, which is not shown",
+   "H-12040__6303": "fastener of PV-501__001, which is not shown",
+   "H-12040__6304": "fastener of PV-501__001, which is not shown",
+   "H-12040__6305": "fastener of PV-501__002, which is not shown",
+   "H-12040__6306": "fastener of PV-501__002, which is not shown",
+   "H-12040__6307": "fastener of PV-501__002, which is not shown",
+   "H-12040__6308": "fastener of PV-501__002, which is not shown",
+   "PV-500-L__001": "new part; mounts on pre-PV-01 game parts, not attached until the hip build uses PV-01 geometry",
+   "PV-500-R__001": "new part; mounts on pre-PV-01 game parts, not attached until the hip build uses PV-01 geometry",
+   "PV-501__001": "new part; mounts on pre-PV-01 game parts, not attached until the hip build uses PV-01 geometry",
+   "PV-501__002": "new part; mounts on pre-PV-01 game parts, not attached until the hip build uses PV-01 geometry",
+   "PV-502__001": "game uses the pre-PV-01 blockout PV-502__001, 1.01 m away",
+   "PV-502__002": "game uses the pre-PV-01 blockout PV-502__002, 0.90 m away",
+   "PV-502__003": "game uses the pre-PV-01 blockout PV-502__003, 0.73 m away",
+   "PV-502__004": "game uses the pre-PV-01 blockout PV-502__004, 0.67 m away",
+   "PV-503__001": "new part; mounts on pre-PV-01 game parts, not attached until the hip build uses PV-01 geometry",
+   "PV-503__002": "new part; mounts on pre-PV-01 game parts, not attached until the hip build uses PV-01 geometry",
+   "PV-510-L__001": "new part; mounts on pre-PV-01 game parts, not attached until the hip build uses PV-01 geometry",
+   "PV-510-R__001": "new part; mounts on pre-PV-01 game parts, not attached until the hip build uses PV-01 geometry",
+   "PV-511__001": "game uses the pre-PV-01 blockout PV-511__001, 0.64 m away",
+   "PV-511__002": "game uses the pre-PV-01 blockout PV-511__002, 0.64 m away",
+   "PV-H24080__6301": "game uses the pre-PV-01 blockout PV-H24080__048, 0.31 m away",
+   "PV-H24080__6302": "game uses the pre-PV-01 blockout PV-H24080__048, 0.29 m away",
+   "PV-H24080__6303": "fastener of PV-502__002, which is not shown",
+   "PV-H24080__6304": "fastener of PV-502__002, which is not shown",
+   "PV-H24080__6305": "fastener of PV-511__001, which is not shown",
+   "PV-H24080__6306": "fastener of PV-511__001, which is not shown",
+   "PV-H24080__6307": "game uses the pre-PV-01 blockout PV-H24080__053, 0.29 m away",
+   "PV-H24080__6308": "game uses the pre-PV-01 blockout PV-H24080__053, 0.31 m away",
+   "PV-H24080__6309": "fastener of PV-502__004, which is not shown",
+   "PV-H24080__6310": "fastener of PV-502__004, which is not shown",
+   "PV-H24080__6311": "fastener of PV-511__002, which is not shown",
+   "PV-H24080__6312": "fastener of PV-511__002, which is not shown",
+   "S-24090__6301": "game uses the pre-PV-01 blockout S-24090__009, 0.15 m away",
+   "S-24090__6302": "game uses the pre-PV-01 blockout S-24090__010, 0.15 m away",
+   "S-24090__6303": "game uses the pre-PV-01 blockout S-24090__011, 0.15 m away",
+   "S-24090__6304": "game uses the pre-PV-01 blockout S-24090__012, 0.15 m away",
+   "W-12__6301": "fastener of PV-501__001, which is not shown",
+   "W-12__6302": "fastener of PV-501__001, which is not shown",
+   "W-12__6303": "fastener of PV-501__001, which is not shown",
+   "W-12__6304": "fastener of PV-501__001, which is not shown",
+   "W-12__6305": "fastener of PV-501__002, which is not shown",
+   "W-12__6306": "fastener of PV-501__002, which is not shown",
+   "W-12__6307": "fastener of PV-501__002, which is not shown",
+   "W-12__6308": "fastener of PV-501__002, which is not shown",
+   "W-24__6301": "game uses the pre-PV-01 blockout W-24__H118, 0.33 m away",
+   "W-24__6302": "game uses the pre-PV-01 blockout W-24__H118, 0.26 m away",
+   "W-24__6303": "fastener of PV-502__002, which is not shown",
+   "W-24__6304": "fastener of PV-502__002, which is not shown",
+   "W-24__6305": "game uses the pre-PV-01 blockout W-24__H110, 0.48 m away",
+   "W-24__6306": "game uses the pre-PV-01 blockout W-24__H109, 0.48 m away",
+   "W-24__6307": "game uses the pre-PV-01 blockout W-24__H120, 0.26 m away",
+   "W-24__6308": "game uses the pre-PV-01 blockout W-24__H120, 0.33 m away",
+   "W-24__6309": "fastener of PV-502__004, which is not shown",
+   "W-24__6310": "fastener of PV-502__004, which is not shown",
+   "W-24__6311": "game uses the pre-PV-01 blockout W-24__H116, 0.48 m away",
+   "W-24__6312": "game uses the pre-PV-01 blockout W-24__H115, 0.48 m away",
+   "W-24__6313": "game uses the pre-PV-01 blockout W-24__H117, 0.14 m away",
+   "W-24__6314": "game uses the pre-PV-01 blockout W-24__H118, 0.14 m away",
+   "W-24__6315": "game uses the pre-PV-01 blockout W-24__H119, 0.14 m away",
+   "W-24__6316": "game uses the pre-PV-01 blockout W-24__H120, 0.14 m away"
+  },
+  "hip-armour-rear": {
+   "PV-521-L__001": "new part; mounts on pre-PV-01 game parts, not attached until the hip build uses PV-01 geometry",
+   "PV-521-R__001": "new part; mounts on pre-PV-01 game parts, not attached until the hip build uses PV-01 geometry",
+   "PV-530-L__001": "game uses the pre-PV-01 blockout PV-530-L__001, 0.53 m away",
+   "PV-530-R__001": "game uses the pre-PV-01 blockout PV-530-R__001, 0.53 m away",
+   "PV-550__001": "game uses the pre-PV-01 blockout PV-550__001, 1.71 m away",
+   "PV-551__001": "game uses the pre-PV-01 blockout PV-551__001, 1.71 m away",
+   "PV-552-L__001": "game uses the pre-PV-01 blockout PV-552-L__001, 1.65 m away",
+   "PV-552-R__001": "game uses the pre-PV-01 blockout PV-552-R__001, 1.65 m away",
+   "S-24090__6401": "game uses the pre-PV-01 blockout S-24090__013, 0.22 m away",
+   "S-24090__6402": "fastener of PV-520__001, which is not shown",
+   "S-24090__6403": "game uses the pre-PV-01 blockout S-24090__015, 0.22 m away",
+   "S-24090__6404": "fastener of PV-520__001, which is not shown",
+   "S-24090__6405": "game uses the pre-PV-01 blockout S-24090__013, 0.35 m away",
+   "S-24090__6406": "game uses the pre-PV-01 blockout S-24090__019, 0.45 m away",
+   "S-24090__6407": "fastener of PV-521-L__001, which is not shown",
+   "S-24090__6408": "fastener of PV-521-L__001, which is not shown",
+   "S-24090__6409": "game uses the pre-PV-01 blockout S-24090__022, 0.39 m away",
+   "S-24090__6410": "game uses the pre-PV-01 blockout S-24090__021, 0.39 m away",
+   "S-24090__6411": "fastener of PV-530-L__001, which is not shown",
+   "S-24090__6412": "fastener of PV-530-L__001, which is not shown",
+   "S-24090__6413": "game uses the pre-PV-01 blockout S-24090__015, 0.35 m away",
+   "S-24090__6414": "game uses the pre-PV-01 blockout S-24090__020, 0.45 m away",
+   "S-24090__6415": "fastener of PV-521-R__001, which is not shown",
+   "S-24090__6416": "fastener of PV-521-R__001, which is not shown",
+   "S-24090__6417": "game uses the pre-PV-01 blockout S-24090__024, 0.39 m away",
+   "S-24090__6418": "game uses the pre-PV-01 blockout S-24090__023, 0.39 m away",
+   "S-24090__6419": "fastener of PV-530-R__001, which is not shown",
+   "S-24090__6420": "fastener of PV-530-R__001, which is not shown",
+   "S-24090__6451": "game uses the pre-PV-01 blockout S-24090__018, 0.24 m away",
+   "S-24090__6452": "game uses the pre-PV-01 blockout S-24090__017, 0.24 m away",
+   "S-24090__6453": "game uses the pre-PV-01 blockout S-24090__019, 0.24 m away",
+   "S-24090__6454": "game uses the pre-PV-01 blockout S-24090__020, 0.24 m away",
+   "S-24090__6455": "game uses the pre-PV-01 blockout S-24090__021, 0.10 m away",
+   "S-24090__6456": "game uses the pre-PV-01 blockout S-24090__022, 0.10 m away",
+   "S-24090__6457": "game uses the pre-PV-01 blockout S-24090__024, 0.10 m away",
+   "S-24090__6458": "game uses the pre-PV-01 blockout S-24090__023, 0.10 m away",
+   "S-24090__6459": "fastener of PV-550__001, which is not shown",
+   "S-24090__6460": "fastener of PV-550__001, which is not shown",
+   "S-24090__6461": "fastener of PV-551__001, which is not shown",
+   "S-24090__6462": "fastener of PV-551__001, which is not shown",
+   "S-24090__6463": "fastener of PV-552-L__001, which is not shown",
+   "S-24090__6464": "fastener of PV-552-L__001, which is not shown",
+   "S-24090__6465": "fastener of PV-552-R__001, which is not shown",
+   "S-24090__6466": "fastener of PV-552-R__001, which is not shown",
+   "W-24__6401": "game uses the pre-PV-01 blockout W-24__H121, 0.22 m away",
+   "W-24__6402": "game uses the pre-PV-01 blockout W-24__H040, 0.36 m away",
+   "W-24__6403": "game uses the pre-PV-01 blockout W-24__H123, 0.22 m away",
+   "W-24__6404": "game uses the pre-PV-01 blockout W-24__H037, 0.36 m away",
+   "W-24__6405": "game uses the pre-PV-01 blockout W-24__H121, 0.35 m away",
+   "W-24__6406": "game uses the pre-PV-01 blockout W-24__H041, 0.43 m away",
+   "W-24__6407": "fastener of PV-521-L__001, which is not shown",
+   "W-24__6408": "game uses the pre-PV-01 blockout W-24__H007, 0.49 m away",
+   "W-24__6409": "game uses the pre-PV-01 blockout W-24__H130, 0.35 m away",
+   "W-24__6410": "game uses the pre-PV-01 blockout W-24__H129, 0.35 m away",
+   "W-24__6411": "game uses the pre-PV-01 blockout W-24__H130, 0.49 m away",
+   "W-24__6412": "game uses the pre-PV-01 blockout W-24__H129, 0.49 m away",
+   "W-24__6413": "game uses the pre-PV-01 blockout W-24__H123, 0.35 m away",
+   "W-24__6414": "game uses the pre-PV-01 blockout W-24__H036, 0.43 m away",
+   "W-24__6415": "fastener of PV-521-R__001, which is not shown",
+   "W-24__6416": "game uses the pre-PV-01 blockout W-24__H016, 0.49 m away",
+   "W-24__6417": "game uses the pre-PV-01 blockout W-24__H132, 0.35 m away",
+   "W-24__6418": "game uses the pre-PV-01 blockout W-24__H131, 0.35 m away",
+   "W-24__6419": "game uses the pre-PV-01 blockout W-24__H132, 0.49 m away",
+   "W-24__6420": "game uses the pre-PV-01 blockout W-24__H131, 0.49 m away",
+   "W-24__6451": "game uses the pre-PV-01 blockout W-24__H126, 0.25 m away",
+   "W-24__6452": "game uses the pre-PV-01 blockout W-24__H125, 0.25 m away",
+   "W-24__6453": "game uses the pre-PV-01 blockout W-24__H127, 0.25 m away",
+   "W-24__6454": "game uses the pre-PV-01 blockout W-24__H128, 0.25 m away",
+   "W-24__6455": "game uses the pre-PV-01 blockout W-24__H129, 0.10 m away",
+   "W-24__6456": "game uses the pre-PV-01 blockout W-24__H130, 0.10 m away",
+   "W-24__6457": "game uses the pre-PV-01 blockout W-24__H132, 0.10 m away",
+   "W-24__6458": "game uses the pre-PV-01 blockout W-24__H131, 0.10 m away",
+   "W-24__6459": "fastener of PV-550__001, which is not shown",
+   "W-24__6460": "fastener of PV-550__001, which is not shown",
+   "W-24__6461": "fastener of PV-551__001, which is not shown",
+   "W-24__6462": "fastener of PV-551__001, which is not shown",
+   "W-24__6463": "fastener of PV-552-L__001, which is not shown",
+   "W-24__6464": "fastener of PV-552-L__001, which is not shown",
+   "W-24__6465": "fastener of PV-552-R__001, which is not shown",
+   "W-24__6466": "fastener of PV-552-R__001, which is not shown"
+  },
+  "knee-left": {
+   "H-12050__001": "game uses the older leg part LG-H12050__001, 0.12 m away",
+   "H-12050__002": "game uses the older leg part LG-H12050__001, 0.12 m away",
+   "LG-110-L__001": "renamed id: game item LG-110__001 (LG-110) at 0.16 m; kept blockout",
+   "W-12__001": "game uses the older leg part LG-W12__001, 0.12 m away",
+   "W-12__002": "game uses the older leg part LG-W12__001, 0.12 m away"
+  }
+ }
 }

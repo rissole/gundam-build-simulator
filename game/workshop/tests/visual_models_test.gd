@@ -42,10 +42,11 @@ func run() -> void:
 	expect(instances > 0 and thigh.size() == instances,"thigh GLB indexes one record per physical instance (%d)" % instances)
 	expect(PLATES.all(func(part):return thigh.values().any(func(node):return node.extras.get("part_id","") == part)),"the five thigh plates are found by part number")
 	expect(thigh.values().all(func(node):return not str(node.extras.get("merge_group","")).is_empty()),"every thigh instance carries its merge group")
-	var attached: Array = Models.attachments(data,"left_leg")
+	var attached: Array = Models.attachments(data,"left_leg").filter(func(entry):return entry.id == "thigh-armour-left")
 	expect(attached.size() == 1 and attached[0].slot == "spar" and attached[0].parent_assembly == "pelvis","left leg shows the thigh armour on the spar only once mounted on the pelvis")
 	expect(Models.attachments(data,"right_leg").is_empty(),"the right leg has no attachment until its mirrored model exists")
 	var bad: Dictionary = data.duplicate(true)
+	bad.attachments = [bad.attachments[0]]
 	bad.attachments[0].merge({"slot":"nope","milestone":"never","parent_assembly":"nobody","frame":"sideways"},true)
 	expect(Models.errors(bad).has("Unknown attachment frame: thigh-armour-left") and Models.definition_errors(bad,definitions()).size() == 3,"validation names a bad attachment frame, slot, milestone and parent")
 
@@ -53,7 +54,7 @@ func run() -> void:
 	var plate: Dictionary = thigh["LG-200__001"]
 	var finished: Array = thigh.values().map(func(node):return Models.finished_mesh(node.mesh))
 	expect(finished.all(func(mesh):return kit_bound(mesh)),"every model surface binds the shared kit ShaderMaterial")
-	expect(Models.finished_mesh(plate.mesh) == plate.mesh and plate.mesh.get_surface_count() == 5 and names(plate.mesh) == ["K.Ivory","K.Gap","K.Frame","K.Steel","K.Red"],"the imported mesh is bound in place, keeping every surface and its kit material name")
+	expect(Models.finished_mesh(plate.mesh) == plate.mesh and plate.mesh.get_surface_count() > 1 and names(plate.mesh).all(func(kit):return Finish.FINISHES.has(kit)),"the imported mesh is bound in place, keeping every surface and its kit material name "+str(names(plate.mesh)))
 	expect(plate.mesh.shadow_mesh != null,"finished mesh keeps the imported shadow mesh")
 
 	# First build: individual pieces until the worker merge lands, then merged.
@@ -92,6 +93,7 @@ func run() -> void:
 
 	# Part replacement and blockout fallback.
 	var fixture: Dictionary = data.duplicate(true)
+	fixture.instances = {}
 	fixture.parts = {
 		"LG-120-L":{"source":"thigh-armour-left","node":"LG-200__001","frame":"source"},
 		"LG-999":{"source":"thigh-armour-left","node":"LG-999__404"},
@@ -142,6 +144,7 @@ func run() -> void:
 	expect(split.get_surface_count() == 2 and consistent,"one material with different vertex formats stays in separate, consistent surfaces")
 
 	# Attachment sync on a body.
+	data = data.duplicate();data.attachments = attached
 	var body := Node3D.new();root.add_child(body)
 	var hidden := func(_entry: Dictionary) -> bool:return false
 	var shown := func(_entry: Dictionary) -> bool:return true
@@ -155,8 +158,68 @@ func run() -> void:
 	await process_frame
 	expect(body.get_child_count() == 0,"removed attachment frees its models")
 	body.free()
+	look_demo_sources(Models.registry())
 	print("visual models fixture ",Time.get_ticks_msec()-started," ms")
 	finish()
+
+func vertices(mesh: Mesh) -> int:
+	var total := 0
+	for surface in mesh.get_surface_count():total += mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX].size()
+	return total
+
+## The look-demo models: every instance accounted for, split pieces, source
+## offsets, the installed LOD and local-frame pins (author_visual_models.py).
+func look_demo_sources(data: Dictionary) -> void:
+	var mapped: Dictionary = {}
+	for uid in data.instances:mapped[data.instances[uid].source+":"+data.instances[uid].node] = true
+	var attached: Dictionary = {}
+	for entry in data.attachments:
+		for node in Models._selected(data,entry):attached[entry.source+":"+node.name.replace("_","")] = true
+	var unaccounted: Array = []
+	for id in data.sources:
+		if not Models.installed_source(data,id).is_empty() or data.sources.values().any(func(source):return source.get("installed",{}).get("source","") == id):
+			if id.ends_with("lod1"):continue
+		var nodes := Models.source_nodes(data,id)
+		var whole: Dictionary = {}
+		for key in nodes:whole[key.get_slice(".",0)] = nodes[key]
+		for key in whole:
+			var listed: bool = data.get("unmapped",{}).get(id,{}).has(key) and not str(data.unmapped[id][key]).is_empty()
+			var shown: bool = mapped.has(id+":"+key) or attached.has(id+":"+str(whole[key].name).replace("_",""))
+			if listed == shown:unaccounted.append(id+":"+key)
+	expect(unaccounted.is_empty(),"every model instance is mapped, attached or listed unmapped with a reason, exactly once "+str(unaccounted.slice(0,6)))
+	expect(data.instances.keys().all(func(uid):return not uid.begins_with("R-")) and data.parts.is_empty(),"model mapping is per source instance; mirrored R- sources keep their blockout")
+
+	# Split parts: pieces inherit the instance's extras and are keyed <id>.<piece>.
+	var cylinder := Models.source_nodes(data,"hip-cylinder")
+	var rod: Dictionary = cylinder.get("PV-207__001.rod",{})
+	var collar: Dictionary = cylinder.get("PV-207__001.collar",{})
+	expect(not rod.is_empty() and not collar.is_empty() and not cylinder.has("PV-207__001_rod"),"split pieces are keyed <instance_id>.<piece>")
+	expect(rod.get("extras",{}).get("instance_id","") == "PV-207__001" and rod.extras.get("part_id","") == "PV-207" and rod.extras.get("motion_group","") == "pv200_rod" and collar.extras.get("motion_group","") == "pv200_body","pieces inherit the instance's extras; their own keys win")
+	var rail := Models.model_node(data,"hip-cylinder","PV-207__001")
+	expect(not rail.is_empty() and vertices(rail.mesh) == vertices(rod.mesh)+vertices(collar.mesh) and rail.mesh.shadow_mesh != null,"the instance id resolves to all its pieces merged into one mesh")
+	var blockout := BoxMesh.new()
+	var visual := MeshInstance3D.new();visual.mesh = blockout
+	expect(Models.apply_part(visual,"PV-207__001","PV-207",Transform3D(Basis.IDENTITY,Vector3(0.095,-0.6613,0)),data) and visual.mesh != blockout and visual.get_meta("visual_model","") == "hip-cylinder:PV-207__001","a split part maps onto its game item as one mesh")
+
+	# Installed variant: the cartridge in the pelvis shows the authored LOD1.
+	var barrel := MeshInstance3D.new();barrel.mesh = blockout
+	Models.apply_part(barrel,"PV-201__001","PV-201",Transform3D.IDENTITY,data,false)
+	var full: Mesh = barrel.mesh
+	Models.apply_part(barrel,"PV-201__001","PV-201",Transform3D.IDENTITY,data,true)
+	expect(barrel.get_meta(Models.INSTALLED_META,false) and barrel.get_meta("visual_model","").begins_with("hip-cylinder-lod1:") and vertices(barrel.mesh) < vertices(full),"an installed cartridge part shows the lighter LOD1 model")
+	expect(Models.variant_assembly(data,"PV-201__001","PV-201") == "pelvis" and Models.variant_assembly(data,"LG-130__001","LG-130").is_empty(),"the variant applies inside the pelvis only, and only to cartridge parts")
+
+	# Local-frame pins: the pelvis pins share the cartridge's pin model.
+	var pin := MeshInstance3D.new();pin.mesh = blockout
+	expect(Models.apply_part(pin,"PV-P60220__005","PV-P60220",Transform3D(Basis.IDENTITY,Vector3(5,5,5)),data) and pin.mesh.get_aabb().get_center().length() < 0.02 and pin.mesh.get_aabb().size.z > 0.2,"pelvis pins use the pin model about their own origin")
+
+	# Source offset: robot-metre hip armour lands in pelvis-local space.
+	var rear := Models.source_nodes(data,"hip-armour-rear")
+	var cover: Dictionary = rear.get("PV-520__001",{})
+	expect(not cover.is_empty() and absf((cover.transform*cover.mesh.get_aabb()).get_center().y-0.5) < 0.1,"hip armour is offset from robot metres into the pelvis source space")
+	var knee := MeshInstance3D.new();knee.mesh = blockout
+	expect(Models.apply_part(knee,"LG-130__001","LG-130",Transform3D(Basis.IDENTITY,Vector3(-0.21,5.1,0)),data) and absf(knee.mesh.get_aabb().get_center().length()) < 0.01,"a mapped knee bearing lands on its blockout's pose")
+	for node in [visual,barrel,pin,knee]:node.free()
 
 func finish() -> void:
 	print("VISUAL_MODELS ","PASS " if checks.all(func(c):return c.passed) else "FAIL ",checks.size()," checks")

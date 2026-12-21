@@ -129,8 +129,10 @@ marked in the scene. Exploded view and build viewer from the same file.
 
 ### 4. Game integration (Opus, with the assembly-review skill)
 
-Visual meshes keyed by part number; slots, aim points and manuals rebuilt on the
-new parts; rigs, cradles and gantry resized with coarse boxes plus about 0.5 m
+Visual meshes keyed by part number (first pass 2026-12-21: the accepted GLBs are
+registered on same-part items, leg armour visual-only; what doesn't map and why is in
+the [visual models README](../../game/workshop/assets/robot-look/README.md));
+slots, aim points and manuals rebuilt on the new parts; rigs, cradles and gantry resized with coarse boxes plus about 0.5 m
 margin; stage data; routine regressions; the user's playtest. Right leg mirrors
 the left.
 

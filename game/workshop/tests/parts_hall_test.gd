@@ -133,7 +133,8 @@ func stock() -> void:
 		if not drawer:
 			var prop: MeshInstance3D = node.get_node("ShelfPart")
 			if not prop.global_basis.get_scale().is_equal_approx(Vector3.ONE):scaled.append(part.family)
-			if prop.mesh!=game.source[game.type_sources[kind]].mesh:errors.append(kind)
+			# A part with a detailed model (visual_models.gd) shows that mesh instead.
+			if prop.mesh!=game.source[game.type_sources[kind]].mesh and not prop.has_meta("visual_model"):errors.append(kind)
 			var bounds := prop.transform*prop.mesh.get_aabb()
 			if bounds.position.z<-.271 or bounds.end.z>.271:errors.append(kind+" deeper than its shelf")
 		bins[kind] = true

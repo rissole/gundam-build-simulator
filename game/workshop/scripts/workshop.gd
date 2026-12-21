@@ -80,6 +80,7 @@ var config: Dictionary
 var source: Dictionary = {}
 # Scenario source -> part number, for visual models keyed by part number.
 var _part_numbers: Dictionary = {}
+var _variant_owner_ids = null
 var active_ids: Array[String] = []
 var part_defs: Dictionary = {}
 var type_sources: Dictionary = {}
@@ -312,6 +313,20 @@ func _start(flag: String) -> void:
 	# A player launch without --stage asks where to start; tests and tools never do.
 	elif flag.is_empty() and menu_start == null and save.enabled():
 		hud.stage_picker.open_picker(true)
+
+## Assemblies with a part whose model has an installed variant (found once).
+func _variant_owners() -> Array:
+	if _variant_owner_ids == null:
+		_variant_owner_ids = []
+		var data: Dictionary = VisualModels.registry()
+		for id in model.assemblies:
+			var slots: Dictionary = model.definitions.assemblies[model.assemblies[id].definition].get("slots",{})
+			for sid in slots:
+				var uid: String = slots[sid].get("pose_source","")
+				if not uid.is_empty() and not VisualModels.variant_assembly(data,uid,part_number(uid)).is_empty():
+					_variant_owner_ids.append(id)
+					break
+	return _variant_owner_ids
 
 ## Part number (definition family) of the item using a mesh source, or "".
 func part_number(source_id: String) -> String:
@@ -683,6 +698,7 @@ func _state_changed() -> void:
 	if hud:hud.refresh()
 	if components:
 		for id in VisualModels.attachment_owners(model,VisualModels.registry()):components.sync_attachments(id)
+		for id in _variant_owners():components.refresh_model_variants(id)
 	if storage:storage.refresh()
 	for id in builds:
 		if build_prepared(id) and not prepared_flags.get(id,false):_milestone(id)

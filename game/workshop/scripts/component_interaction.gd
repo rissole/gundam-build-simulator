@@ -311,10 +311,42 @@ func sync(owner: String) -> void:
 		RenderGroup.tag_slot_visual(mesh,d.slots[sid])
 		changed = true
 	sync_attachments(owner)
+	if refresh_model_variants(owner,false):changed = true
 	if changed:
 		node.set_meta("visual_revision",int(node.get_meta("visual_revision",0))+1)
 		game.refresh_assembly_collision(owner)
 	update_service_view()
+
+## Installed model variants (visual-models.json `installed`): a part whose
+## assembly is mounted, at any depth, in the variant's assembly shows that
+## model (the PV-200 cartridge's LOD1 in the pelvis). Also run on every model
+## change, since mounts don't all pass through sync(). Returns true on a swap.
+func refresh_model_variants(owner: String, refresh_view := true) -> bool:
+	var node: Node3D = game.assembly_node(owner)
+	if node == null:return false
+	var data: Dictionary = VisualModels.registry()
+	var changed := false
+	for child in node.get_children():
+		if not child is MeshInstance3D or not child.has_meta(VisualModels.INSTALLED_META):continue
+		var uid: String = child.get_meta("source_uid","")
+		var within := VisualModels.variant_assembly(data,uid,game.part_number(uid))
+		if within.is_empty():continue
+		var installed := _mounted_in(owner,within)
+		if installed == child.get_meta(VisualModels.INSTALLED_META):continue
+		VisualModels.apply_part(child,uid,game.part_number(uid),game.source[uid].transform,data,installed)
+		changed = true
+	if changed and refresh_view:
+		node.set_meta("visual_revision",int(node.get_meta("visual_revision",0))+1)
+		if node.has_meta("assembly_render_group"):node.get_meta("assembly_render_group").refresh()
+	return changed
+
+## Whether `owner` is, or is mounted at any depth in, an assembly of `definition_id`.
+func _mounted_in(owner: String, definition_id: String) -> bool:
+	var id := owner
+	while game.model.assemblies.has(id):
+		if game.model.assemblies[id].definition == definition_id:return true
+		id = game.model.assemblies[id].parent
+	return false
 
 ## Visual-only models (visual-models.json attachments). Also run on every model
 ## change, since mounts and unmounts don't all pass through sync().

@@ -3,17 +3,25 @@
 Detailed Blender exports (one glTF node per physical instance, glTF extras
 `instance_id`, `part_id`, `merge_group`, ...) and `visual-models.json`, which
 says where the game shows them. `scripts/visual_models.gd` reads it.
+`tools/author_visual_models.py` writes it (see Authoring below); don't hand-edit.
 
 - `sources`: id → GLB `path`. GLB space should match the game's source space for
   that assembly (the leg models share `leg-prototype-content.json` leg-local metres).
-- `parts`: part number (definition `family`, e.g. `LG-120-L`) → `{source, node, frame}`.
-  `instances` does the same per source id (`LG-120__001`) and wins over `parts`.
-  `node` is the GLB instance id. `frame: "source"` re-bases the GLB coordinates
-  onto the part's source pose; `"local"` uses the node's mesh as authored about
-  the part origin. Item identity, collision, slot poses and authored aim points
-  still come from the blockout source; see the open items below for what the
-  rendered mesh still feeds. Unlisted parts, and entries whose node is missing,
-  keep their blockout.
+  Optional `offset` `[x, y, z]` moves GLB coordinates into that space (the hip
+  armour is in robot metres; pelvis-local is `[X, Z-9.2, -Y]`, so `[0, -9.2, 0]`).
+  Optional `installed: {source, in}`: a part whose assembly is mounted, at any
+  depth, in an assembly of definition `in` shows the same node from `source`
+  instead (the PV-200 cartridge's authored LOD1 in the pelvis; loose and on the
+  cylinder jig it shows the full mesh). `space` and `status` are notes.
+- `parts`: part number (definition `family`) → `{source, node, frame}`. Unused:
+  families such as `W-24` are shared across the robot, and mirrored `R-` sources
+  share left families. `instances` maps one source uid (`FA-300__001`) and wins
+  over `parts`. `node` is the GLB instance id. `frame: "source"` re-bases the GLB
+  coordinates onto the part's source pose; `"local"` uses the node's mesh as
+  authored about the part origin (the PV-P60220 pins). Item identity, collision,
+  slot poses and authored aim points still come from the blockout source; see the
+  open items below for what the rendered mesh still feeds. Unlisted parts, and
+  entries whose node is missing, keep their blockout.
 - `attachments`: visual-only groups with no game parts yet. Shown on `assembly`'s
   `slot` once it is filled, `milestone` (if given) is met and the assembly is
   mounted in a `parent_assembly` (if given); `frame: "source"` (default) places
@@ -21,37 +29,109 @@ says where the game shows them. `scripts/visual_models.gd` reads it.
   pose. Optional `nodes` / `merge_groups` select a subset. No collision, outline,
   crane ghost or aim refinement. Rendered as one merged mesh per `merge_group`,
   cached for the session (the first build shows the pieces until the merge lands).
+- `unmapped`: source → instance → why it isn't shown (data only; the test checks
+  every instance is mapped, attached or listed here, exactly once).
 
-What the loader keeps (checked 2026-12-20 with Godot 4.7.2 GLTFDocument on
-`hip-pv01-cylinder.glb`): only nodes with a mesh are indexed. A mesh-less node
-(an empty) contributes its transform to the meshes below it and nothing else;
-its extras are dropped. Extra keys the game doesn't use, such as
-`pivot_origin` / `pivot_axis` on PV-310, PV-313, PV-320, PV-503 and PV-511,
-stay in each node's `extras` and are ignored, so they are harmless. Split parts
-(`blender_export.py --split`) are the exception: their instance node is an empty,
-so the game indexes the pieces under Godot's sanitised names
-(`PV-207__001_rod`, with `.` turned into `_`), with only `merge_group`,
-`motion_group` and `render_frame` and no `instance_id` or `part_id`. A `parts`
-or `instances` entry whose `node` is `PV-207__001` therefore finds nothing and
-keeps the blockout. Before mapping a split part, make `source_nodes()` give a
-piece without `instance_id` its parent's extras (the piece's own keys win) and
-key it as `<instance_id>.<piece>`.
+What the loader keeps (Godot 4.7.2 GLTFDocument): only nodes with a mesh are
+indexed; a mesh-less node contributes its transform to the meshes below it. Extra
+keys the game doesn't use (`pivot_origin`, `withdrawal`, ...) are ignored. Split
+parts (`blender_export.py --split`) have an empty instance node whose extras Godot
+keeps as metadata; its pieces (`PV-207__001_rod` in Godot) inherit those extras
+(the piece's own keys win) and are indexed as `<instance_id>.<piece>`
+(`PV-207__001.rod`). An entry whose `node` is the instance id (`PV-207__001`)
+gets all its pieces merged into one mesh, about the first piece's pose.
 
 Kit materials (`K.Ivory`, `K.Frame`, ...) are bound as surface materials on the
 imported meshes, in place (anything else loading the GLB gets them too), so
-assembly render groups merge them. Adding a model is data only: export the GLB
-here, import, add an entry. `tests/visual_models_test.gd` checks the registry
-resolves against the assembly definitions.
+assembly render groups merge them. Mapped parts carry their GLB `merge_group`;
+slot-authored merge groups override it, so finished subassemblies (foot sole,
+frame and actuator groups, cartridge `barrel`/`rod`, pelvis groups) still merge.
+The left leg has no render groups; its knee parts stay separate meshes and its
+attachments merge per GLB group. `tests/visual_models_test.gd` checks the
+registry, the split pieces, offsets, the installed LOD and the local pins.
 
-Current: the left thigh armour (round 8, from `models/leg-3d02/output/
-leg-3d02-thigh-armour.glb`) shows on the left leg's spar once the leg is mounted
-on the pelvis, and on the hangar look-review stand. It is not yet buildable parts.
+## Authoring
 
-Open before the first `parts` / `instances` entry (from review, 2026-12-20):
+`python3 game/workshop/tools/author_visual_models.py` copies each model GLB from
+`models/` here, dumps blockout and model bounds headlessly
+(`tools/visual_model_bounds.gd`) and pairs them. `--check` fails if a copy or the
+registry is stale. Import after new GLBs (`./play.command --headless --editor
+--import --quit`). Rules, in the script's docstring: a model instance maps onto a
+stock item in the same assembly space (never an `R-` source) when the part number
+or the instance id matches and the bounds agree (centre within half the
+blockout's longest side, 3–30 cm, or half-overlapping boxes for parts ≥ 0.2 m).
+The pitch actuator and the PV-200 cartridge keep the game's instance ids by
+design, so there a same-id instance maps within 0.35 m. New parts of the leg
+models (no game part) become left-leg attachments with the hardware they own.
+
+## Registered (2026-12-21)
+
+| Model (source GLB) | Mapped parts | Visual-only | Unmapped |
+| --- | ---: | ---: | ---: |
+| `foot-pitch-actuator` (FA-02 06a, `foot-fa02-actuators.glb`) | 91 | 0 | 0 |
+| `foot-frame-left` (07a rear frame) | 19 | 0 | 40 |
+| `foot-shells-left` (FA-02 armour) | 25 | 0 | 140 |
+| `hip-cylinder` + `hip-cylinder-lod1` (PV-200) | 10 cartridge + 6 pins | 0 | 1 |
+| `hip-armour-front` | 1 (PV-505) | 0 | 62 |
+| `hip-armour-rear` | 5 (PV-520, PV-540, PV-541, PV-542-L/R) | 0 | 80 |
+| `knee-left` (3D-02 knee r8) | 14 (LG-130, LG-135, LG-140, LG-150, fork bolts and washers) | 56 | 5 |
+| `thigh-armour-left` (r13) | 0 | 99 | 0 |
+| `calf-armour-left` (r3) | 0 | 63 | 0 |
+
+Visual-only attachments, all on the left leg once it is mounted on the pelvis
+(`structural_ready`): thigh armour on `spar`, calf armour on `shin`, and the
+knee's new parts split by motion group (LG-155, LG-320-L, LG-325-L, LG-330 on
+`spar`; LG-300, LG-310 on `shin`). The right leg and every `R-` mirrored source
+(right foot, right-side pelvis pins) keep their blockout. The roll and forefoot
+actuators are built from FA-01 copies (`FA-510__002`/`__003` ...) and keep their
+blockout; only the pitch actuator has a model. The hangar look-review stand shows
+the r13 thigh.
+
+### Unmapped (reasons)
+
+Per instance in `visual-models.json` → `unmapped`. By part number:
+
+- **foot-frame-left**: FA-107-A ×2 (`FA-107__003`, `__004`): game keeps its
+  FA-01 part, 0.14 and 0.79 m from the model's. Hardware H-12030 ×12, H-36140 ×2,
+  W-12 ×12, W-36 ×12: game keeps its own instances nearby (FA-01 hole layout).
+- **foot-shells-left**: FA-305 sleeves ×20 and FA-405 collars ×20 (FA-02
+  renumbered them heel then plate): game keeps its FA-01 parts, 0.08–3.1 m away.
+  Hardware H-24070 ×10, H-24120 ×20, S-12050 ×20 (game `H-12050-C` sources),
+  W-12 ×20, W-24 ×30: FA-01 hole layout.
+- **hip-cylinder**: `PV-P60220__002`, the second pin node (the six game pins all
+  use `__001`'s mesh).
+- **hip-armour-front**: PV-502 ×4 and PV-511 ×2: game keeps its pre-PV-01
+  blockout, 0.64–1.01 m away. New parts PV-500-L/R, PV-501 ×2, PV-503 ×2,
+  PV-510-L/R: not attached, because they mount on those older parts. Their
+  fasteners (H-12040 ×8, PV-H24080 ×8, W-12 ×8, W-24 ×4) follow them; the other
+  hardware (PV-H24080 ×4, S-24090 ×4, W-24 ×12): pre-PV-01 hole layout.
+- **hip-armour-rear**: PV-530-L/R (0.53 m), PV-550, PV-551, PV-552-L/R (band,
+  1.65–1.71 m): pre-PV-01 blockout. New PV-521-L/R service covers: not attached
+  (neighbouring caps are older parts). Hardware S-24090 ×36, W-24 ×36: fasteners
+  of parts not shown, or the pre-PV-01 hole layout.
+- **knee-left**: LG-110-L fork: renamed id (game LG-110, 0.16 m away), kept
+  blockout. Cap screw hardware H-12050 ×2, W-12 ×2 (game `LG-H12050`/`LG-W12`):
+  game instances nearby.
+
+Known issues of what is mapped:
+
+- Foot: FA-02 is about 12% larger than FA-01. Mapped FA-02 parts render where
+  FA-02 puts them (up to 0.21 m from the FA-01 blockout that still gives
+  collision, slot ghosts and pickup), while unmapped hardware stays at FA-01 holes.
+- Pitch actuator: the GLB has the old base eye (−540, 800, 480) mm, the same as
+  the game's install data today. The eye moves to (−540, 850, 540) (commit
+  c7a3d4e); after the 06a/07a re-exports, rerun the authoring script. The
+  installed actuator's pose then changes with the game's pitch install data.
+- `foot-frame-left` (07a) has pending review fixes and will be re-exported.
+- PV-200: PV-203, PV-207, PV-208 and PV-402 extend up to 0.32 m beyond their
+  simplified blockout, so a loose one in hand shows offset from its pickup box.
+
+Open (from review, 2026-12-20):
 - The rendered mesh still feeds pickup aim triangles, assembly ghosts and shelf
   display bounds; component ghosts and manual diagrams use the blockout.
-- `frame: "source"` re-bases synchronously on the main thread at a model's first spawn.
-- An `R-` mirrored part mapped to a left GLB node would render inside-out.
+- `frame: "source"` re-bases synchronously on the main thread at a model's first
+  spawn (measured 2026-12-21: 111 meshes, 0.22 s in all, at a foot stage boot).
+- An `R-` mirrored part mapped to a left GLB node would render inside-out (none is).
 - `workshop._part_numbers` is filled once and never invalidated.
 - `instances` lookups use the slot's `pose_source`, so a loose `__002` takes
   `__001`'s model once installed.
