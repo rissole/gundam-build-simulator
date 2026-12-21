@@ -243,6 +243,22 @@ func hip_frame(data: Dictionary) -> void:
 	var socket: Dictionary = data.instances.get("R-PV-110-L__001",{})
 	expect(socket.get("node","") == "PV-110-R__001" and not socket.get("mirror",false),"the right socket shows the authored PV-110-R, not a mirrored left")
 
+## Where the right leg's attachments land (component_interaction
+## _attachment_anchor: slot pose × pose source⁻¹, inside the leg mounted on the
+## pelvis): every slot pose and the pelvis mount use the R- mirror of the left
+## leg's pose source, which the workshop builds as its reflection, so a mirrored
+## attachment lands at the left one's mirror. Data only: a booted docked right
+## leg needs a staged fixture no routine case has.
+func right_leg_placement(data: Dictionary) -> void:
+	var loaded: Dictionary = preload("res://scripts/workshop_content.gd").load_workshop()
+	var assemblies: Dictionary = loaded.data.assemblies
+	var mirrors: Dictionary = loaded.content.get("mirror_sources",{})
+	var mirrored := func(left: String, right: String) -> bool:return not left.is_empty() and right == "R-"+left and mirrors.get(right,"") == left
+	var slots: Array = Models.attachments(data,"right_leg").map(func(entry):return entry.slot)
+	var odd: Array = slots.filter(func(slot):return not mirrored.call(str(assemblies.left_leg.slots[slot].get("pose_source","")),str(assemblies.right_leg.slots[slot].get("pose_source",""))))
+	var mount: bool = mirrored.call(str(assemblies.pelvis.slots.left_leg.get("pose_source","")),str(assemblies.pelvis.slots.right_leg.get("pose_source","")))
+	expect(not slots.is_empty() and odd.is_empty() and mount,"the right leg's attachment slots and its pelvis mount pose from the left's mirrored sources "+str(odd))
+
 func faces_agree(mesh: Mesh) -> float:
 	var agree := 0
 	var total := 0
@@ -257,6 +273,37 @@ func faces_agree(mesh: Mesh) -> float:
 			if face.length_squared() < 1e-14:continue
 			total += 1
 			if face.dot(normals[indices[i]]+normals[indices[i+1]]+normals[indices[i+2]]) > 0:agree += 1
+	return float(agree)/maxf(1,total)
+
+## Each LOD's indices reversed in the reflection, and its faces still agree
+## with the normals as often as the original's do.
+func lod_winding(original: Mesh, reflected: Mesh) -> bool:
+	var a := ImporterMesh.from_mesh(original)
+	var b := ImporterMesh.from_mesh(reflected)
+	var checked := 0
+	for surface in a.get_surface_count():
+		if a.get_surface_lod_count(surface) != b.get_surface_lod_count(surface):return false
+		var points: PackedVector3Array = a.get_surface_arrays(surface)[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = a.get_surface_arrays(surface)[Mesh.ARRAY_NORMAL]
+		var flipped: PackedVector3Array = b.get_surface_arrays(surface)[Mesh.ARRAY_VERTEX]
+		var flipped_normals: PackedVector3Array = b.get_surface_arrays(surface)[Mesh.ARRAY_NORMAL]
+		for level in a.get_surface_lod_count(surface):
+			var forward: PackedInt32Array = a.get_surface_lod_indices(surface,level)
+			var backward: PackedInt32Array = b.get_surface_lod_indices(surface,level).duplicate()
+			backward.reverse()
+			if forward != backward:return false
+			if absf(_agree(points,normals,forward)-_agree(flipped,flipped_normals,b.get_surface_lod_indices(surface,level))) > 0.001:return false
+			checked += 1
+	return checked > 0
+
+func _agree(points: PackedVector3Array, normals: PackedVector3Array, indices: PackedInt32Array) -> float:
+	var agree := 0
+	var total := 0
+	for i in range(0,indices.size(),3):
+		var face := (points[indices[i+2]]-points[indices[i]]).cross(points[indices[i+1]]-points[indices[i]])
+		if face.length_squared() < 1e-14:continue
+		total += 1
+		if face.dot(normals[indices[i]]+normals[indices[i+1]]+normals[indices[i+2]]) > 0:agree += 1
 	return float(agree)/maxf(1,total)
 
 func lod_counts(mesh: Mesh) -> Array:
@@ -276,16 +323,19 @@ func mirrored_models(data: Dictionary) -> void:
 	var expected: AABB = flip*left.mesh.get_aabb()
 	expect(right.mesh.get_aabb().position.is_equal_approx(expected.position) and right.mesh.get_aabb().size.is_equal_approx(expected.size),"the mirrored mesh is the left mesh reflected in the part's own frame")
 	var node: Dictionary = Models.model_node(data,"knee-left","LG-130__001")
-	var reflected: Dictionary = Models.mirrored(node)
-	expect(reflected.transform.basis.determinant() > 0.999 and reflected.transform.is_equal_approx(flip*node.transform*flip) and Models.mirrored(node).mesh == reflected.mesh,"the mirrored record keeps a rotation (conjugated pose) and shares one reflected mesh")
+	var record: Dictionary = Models.mirrored(node)
+	expect(record.transform.basis.determinant() > 0.999 and record.transform.is_equal_approx(flip*node.transform*flip) and record.mesh == node.mesh and record.get("mirror",false),"the mirrored record keeps a rotation (conjugated pose) and leaves the reflection to finished_mesh")
+	var reflected: Mesh = Models.finished_mesh(node.mesh,Transform3D.IDENTITY,true)
+	expect(Models.finished_mesh(node.mesh,Transform3D.IDENTITY,true) == reflected and reflected != node.mesh,"one reflected mesh per model mesh at the identity offset")
 	var before := faces_agree(node.mesh)
-	expect(before > 0.9 and absf(faces_agree(reflected.mesh)-before) < 0.001 and absf(faces_agree(right.mesh)-faces_agree(left.mesh)) < 0.001,"winding is reversed with the reflection, so faces still point along their normals (back-face culling unchanged) %.3f" % before)
+	expect(before > 0.9 and absf(faces_agree(reflected)-before) < 0.001 and absf(faces_agree(right.mesh)-faces_agree(left.mesh)) < 0.001,"winding is reversed with the reflection, so faces still point along their normals (back-face culling unchanged) %.3f" % before)
 	var arrays: Array = node.mesh.surface_get_arrays(0)
-	var mirrored_arrays: Array = reflected.mesh.surface_get_arrays(0)
+	var mirrored_arrays: Array = reflected.surface_get_arrays(0)
 	var normal: Vector3 = arrays[Mesh.ARRAY_NORMAL][0]
 	# Normals are stored octahedral-encoded, so they read back to about 1e-3.
 	expect((mirrored_arrays[Mesh.ARRAY_NORMAL][0] as Vector3).distance_to(Vector3(-normal.x,normal.y,normal.z)) < 0.01 and (mirrored_arrays[Mesh.ARRAY_VERTEX][0] as Vector3).distance_to(flip*(arrays[Mesh.ARRAY_VERTEX][0] as Vector3)) < 1e-5,"vertices and normals are reflected in X")
-	expect(lod_counts(reflected.mesh) == lod_counts(node.mesh) and lod_counts(node.mesh).any(func(count):return count > 0) and lod_counts(right.mesh).all(func(count):return count > 0),"imported LODs survive the reflection and the re-based copy builds its own "+str(lod_counts(node.mesh)))
+	expect(lod_counts(reflected) == lod_counts(node.mesh) and lod_counts(node.mesh).any(func(count):return count > 0) and lod_counts(right.mesh).all(func(count):return count > 0),"imported LODs survive the reflection and the re-based copy builds its own "+str(lod_counts(node.mesh)))
+	expect(lod_winding(node.mesh,reflected),"every LOD level's triangles are reversed too, so distant LODs cull like LOD0")
 	expect(kit_bound(right.mesh),"the mirrored part is kit finished")
 
 	# Installed variant: an R- pelvis pin shows the cartridge LOD1, mirrored.
@@ -316,7 +366,9 @@ func mirrored_models(data: Dictionary) -> void:
 	var mirrored_box: AABB = flip*bounds.call(merged[0])
 	expect(merged[1].size() == merged[0].size() and merged[1].all(func(piece):return not merged[0].any(func(other):return other.mesh == piece.mesh)),"the right leg's merged meshes are its own, not the left's cached merge")
 	expect(bounds.call(merged[1]).position.is_equal_approx(mirrored_box.position) and bounds.call(merged[1]).size.is_equal_approx(mirrored_box.size),"the right leg's merged attachment is the left's reflected")
+	expect(shin_r.get("nodes",[]).all(func(id):return not Models._meshes.has(Models._mesh_key(Models.source_nodes(data,"knee-left")[id].mesh,Transform3D.IDENTITY,true))),"the reflected stand-in pieces leave the mesh cache once the merge lands")
 	for container in built:container.free()
+	right_leg_placement(data)
 	var bad: Dictionary = data.duplicate(true)
 	bad.instances = {"LG-130__001":{"source":"knee-left","node":"LG-130__001","frame":"source","mirror":true}}
 	expect(Models.errors(bad).has("Mirrored model needs an R- source: LG-130__001"),"validation refuses a mirrored entry on a left-hand source")

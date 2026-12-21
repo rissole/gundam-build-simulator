@@ -44,8 +44,10 @@ the reflection is baked into the vertices (normals and tangents reflected,
 triangle winding and the imported LOD indices reversed) and the node pose is
 conjugated, so every transform stays a rotation and Godot never sees a negative
 determinant: culling, normals and the authored LOD1 (an `R-` pin in the pelvis)
-behave as on the left. One reflected mesh per model mesh, made on first use;
-mirrored attachments merge under their own cache key. The kit shader has no
+behave as on the left. A reflection is kept only where it is the shown mesh
+(local-frame pins; attachment pieces until their merge lands, then dropped); a
+re-based part keeps only its re-based copy. Mirrored attachments merge under
+their own cache key. The kit shader has no
 textures or tangent-space maps (screen-derivative grain only), and no registered
 GLB carries text, decals or images, so nothing reads backwards.
 
@@ -80,8 +82,14 @@ matches and the bounds agree (centre within half the blockout's longest side,
 `render_frame` must be the source's child assembly, and `R-` sources pair
 directly (the hip models carry both hands: the right socket is the authored
 PV-110-R). Elsewhere an `R-` source with no direct pair shows its original's
-node mirrored once the bounds dump confirms its blockout is the original's
-mirrored; `NOT_MIRRORED` lists the ones the workshop places elsewhere. Hip frame
+node mirrored, except a definition's context source that
+`workshop_world.make_leg_context` draws itself (steel override, its own
+placement); one the prepared right foot's mirrored context already shows
+(`R-FA-300__001`) is drawn there only, so it mirrors. The script's blockout-box
+comparison holds by construction (the bounds dump makes `R-` sources the way the
+workshop does) and only guards against an `R-` source authored directly; where
+the booted workshop puts `R-` visuals and right-leg attachments was checked once
+by hand at `chest` (2026-12-22). Hip frame
 only: a bolt and washer on one hole (`seat`/`axis` extras) map together or not
 at all, and a shelved part whose true-size model can't stand on its 0.54 m
 hip-kit shelf keeps its blockout.
@@ -100,7 +108,7 @@ the right leg.
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `foot-pitch-actuator` (FA-02 06a pitch + 06b roll and forefoot, `foot-fa02-actuators.glb`) | 91 (pitch) | 91 | 0 | 0 | 182 (06b, deferred) |
 | `foot-frame-left` (07a rear + 07b forefoot frame) | 36 | 36 | 0 | 0 | 145 |
-| `foot-shells-left` (FA-02 armour) | 25 | 19 | 0 | 0 | 140 |
+| `foot-shells-left` (FA-02 armour) | 25 | 20 | 0 | 0 | 140 |
 | `hip-cylinder` + `hip-cylinder-lod1` (PV-200) | 10 cartridge + 6 pins | 6 pins | 0 | 0 | 1 |
 | `hip-armour-front` | 41 (PV-502 ×4, PV-505, PV-510-L/R, PV-511 ×2 and their hardware) | 0 | 22 (front guards) | 0 | 0 |
 | `hip-armour-rear` | 85 (every panel and screw) | 0 | 0 | 0 | 0 |
@@ -132,9 +140,7 @@ which has no FA-103-R part (by design: `left_only_families`). The visual-only
 handed armour (LG-210/215/220/225/265/266/270/271-L, LG-320/325-L,
 LG-410/415-L) mirrors with no right-hand part number anywhere yet; the leg model
 notes reserve LG-265/266/270/271-R, and LG-200's traced wrap is asymmetric, so a
-mirrored LG-200 is really a right-hand variant. Not mirrored: `R-FA-300__001`
-(the prepared right foot's context plate is drawn without the right foot's
-`frame_offset` [0, -0.8, 0.7], 1.06 m from the left's mirror), and the FA-02 upper
+mirrored LG-200 is really a right-hand variant. Not mirrored: the FA-02 upper
 shells FA-400…404, which have no `R-` source (the right foot context has no
 armour). The roll and forefoot actuators are
 built from FA-01 copies and keep their blockout: their 06b models share the
@@ -158,7 +164,8 @@ Per instance in `visual-models.json` → `unmapped`. By part number:
   use `__001`'s mesh, and the six `R-` pins mirror it).
 - **hip-frame**: PV-101 pedestal, PV-111 liners ×2 and PV-400 manifold: the
   true-size models are 0.79–1.04 m deep on their 0.54 m hip-kit shelves, so they
-  keep the blockout. PV-115 catches ×4: game catches 7–8 cm away. Hardware: the
+  keep the blockout. PV-115 catches ×4: game catches 7–8 cm away, beyond their 6 cm match
+  distance (one catch per socket maps). Hardware: the
   game's hip hole layout differs from 11a's: socket H-12040/W-12 ×16 each at
   0.15 m (another bolt circle), PV-H36120 ×16 and W-36 ×16 at 0.05–0.18 m (12
   bolts would match but not their washers), PV-H24080 ×32 and W-24 ×32 at
@@ -198,7 +205,7 @@ Open (from review, 2026-12-20):
 - `frame: "source"` re-bases synchronously on the main thread at a model's first
   spawn (measured 2026-12-21: 111 meshes, 0.22 s in all, at a foot stage boot).
 - Mirrored `R-` parts re-base on the main thread at first spawn, like the left
-  ones, plus one reflection per model mesh.
+  ones, plus a reflection each.
 - `workshop._part_numbers` is filled once and never invalidated.
 - `instances` lookups use the slot's `pose_source`, so a loose `__002` takes
   `__001`'s model once installed.

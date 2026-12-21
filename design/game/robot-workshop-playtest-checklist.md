@@ -60,27 +60,35 @@ knuckle fixes) is registered as `hip-frame`, and the right side now shows the
 left models mirrored ([visual models](../../game/workshop/assets/robot-look/README.md)).
 Shown: crossbeam, braces, baseplate, the four outriggers with their vertical
 bolt stacks, keel housing, both socket housings (the right one is the authored
-PV-110-R), two catches per socket and the service blocks. Mirrored: the right
+PV-110-R), one catch per socket and the service blocks. Mirrored: the right
 pitch actuator (91), the prepared right foot's FA-02 frame (36) and heel parts
-(19), the right knee (14), the six right pelvis pins (LOD1 once in the pelvis),
+(20), the right knee (14), the six right pelvis pins (LOD1 once in the pelvis),
 and the left leg's visual-only armour on the docked right leg. Checked: routine
 `visual_models_test` (mirroring: reflected vertices and normals, reversed
-winding, kept LODs, the mirrored LOD1 pin, separate merged meshes) and
-`parts_hall_test`; a one-off booted-workshop probe at `chest` (789 `R-` visuals:
-784 sit exactly at their left original's mirror); a headless geometry/CPU probe.
-Not seen rendering.
+winding at every LOD, kept LODs, the mirrored LOD1 pin, separate merged meshes,
+the right leg's attachment slots and pelvis mount posed from mirrored sources),
+`test_visual_model_rules` (stack, shelf and mirror rules), `parts_hall_test`,
+and the context and foot-rig cases (`equipment_clearance_test`,
+`foot_rig_test`, `robot_content_test`, `workshop_smoke_test`,
+`staging_policy_test`); one-off booted probes at `chest` (789 `R-` visuals: all
+but the old FA-300 duplicate and heel pad 2's reused sleeve ids, below, at
+their left original's mirror; the right-leg attachments exactly at the left
+ones' mirror); a headless geometry/CPU probe. Not seen rendering.
 
 Kept blockout: PV-101 pedestal, PV-111 liners and PV-400 manifold (true-size
 models 0.79–1.04 m deep on 0.54 m hip-kit shelves); four catches 7–8 cm off;
 most frame fasteners (the game's hip hole layout differs from 11a's; a bolt and
 its washer map together or not at all); the FA-02 upper shells on the right foot
-(no `R-` sources); `R-FA-300__001` (below).
+(no `R-` sources).
 
-Not mirrors in the game (2026-12-22 probe): `R-FA-300__001`, the prepared right
-foot's context plate, is drawn without the right foot's `frame_offset`
-[0, −0.8, 0.7] (`workshop_world.make_leg_context`), 1.06 m from the left
-FA-300's mirror; it keeps its blockout. Right heel pad 2 reuses pad 1's sleeve
-sources `R-FA-305__001…004`; their poses do mirror the left's FA-305__005…008.
+Not mirrors in the game (2026-12-22 probe): the prepared right foot drew its
+FA-300 plate twice, once at the mirror (its mirrored FA-01 context) and once
+1.06 m off with steel paint and a mesh collider, because
+`workshop_world.make_leg_context` ignores the right foot's `frame_offset`
+[0, −0.8, 0.7]. Fixed: the context loop skips a source the body already shows,
+and context collision is built from the blockout source, never a swapped-in
+model; the plate now mirrors. Right heel pad 2 reuses pad 1's sleeve sources
+`R-FA-305__001…004`; their poses do mirror the left's FA-305__005…008.
 
 Handed parts: FA-605-L mirrors as the game's FA-605-R; FA-103-L mirrors into
 the prepared right foot's context, which has no -R part by design. The mirrored
@@ -94,14 +102,15 @@ mesh surfaces before culling, no GPU timing): robot surfaces 492 → 513 at
 `hip_frame`, 739 → 783 at `left_leg_dock`, 815 → 859 at `right_leg_build`,
 1040 → 1154 at `chest`; robot triangles 2.33 → 2.43 M, 2.71 → 2.87 M,
 2.78 → 2.93 M, 2.89 → 3.31 M (+4% to +14.5%). CPU frame time not comparable
-(machine load changed between runs).
+(machine load changed between runs). Not re-measured after the FA-300 fix (one
+duplicate mesh fewer, one plate shown as a model).
 
 - [ ] The hip frame models read acceptably beside the blockout pedestal, liners, manifold and the game-hole fasteners.
 - [ ] The right leg, right foot and right pitch actuator look like true mirrors of the left (paint, wear, shading, no inside-out faces), in the desktop game and the web build.
 - [ ] The docked right leg's mirrored armour doesn't hide right-leg work still to do there.
 - [ ] Decide: mirrored handed armour (no -R part numbers yet, asymmetric LG-200) is acceptable as visual-only until the right leg is authored.
 - [ ] Decide: where PV-101, PV-111 and PV-400 are stored so their models can show (bulky storage or deeper hip-kit shelves; turned 90° about Y, PV-400 is 0.50 m deep but 1.02 m long).
-- [ ] Bug: the prepared right foot's FA-300 context plate sits 1.06 m off its mirror (context sources ignore the parent's `frame_offset`); a fix moves its collision too, so it needs the assembly review.
+- [ ] The prepared right foot shows one FA-300 plate, at the mirror, and nothing blocks inside its ankle where the stray copy's collider was (fixed 2026-12-22).
 - [ ] Web build FPS at `chest` is still acceptable with about 115 more robot draw surfaces and 0.4 M more triangles.
 
 ## Leg rig made playable, pass 1 — 2026-12-22

@@ -5,7 +5,10 @@ extends SceneTree
 ## OUT: every stock item (source uid, part number), the blockout bounds of every
 ## source in its assembly's source space (mirrored R- sources made as the
 ## workshop makes them, listed in `mirrors` alias → original), the assembly
-## definitions whose slots pose each source (`frames`), and every model record's
+## definitions whose slots pose each source (`frames`), the definitions'
+## context sources (`context`; workshop_world.make_leg_context draws them, steel,
+## unless the prepared right foot's mirrored context, `foot_context`, already
+## holds them), and every model record's
 ## bounds in the same space (visual_models.gd indexing, split pieces included).
 const Models = preload("res://scripts/visual_models.gd")
 
@@ -23,7 +26,7 @@ func _initialize() -> void:
 	var loaded: Dictionary = preload("res://scripts/workshop_content.gd").load_workshop()
 	var model := AssemblyModel.new()
 	var errors := model.configure(loaded.data,loaded.scenario)
-	var out := {"errors":errors,"items":{},"game":{},"models":{},"mirrors":{},"frames":{}}
+	var out := {"errors":errors,"items":{},"game":{},"models":{},"mirrors":{},"frames":{},"context":[],"foot_context":[]}
 	for uid in model.items:
 		var item = model.items[uid]
 		out.items[uid] = {"source_id":item.source_id,"family":model.definitions.parts[item.kind].get("family","")}
@@ -40,10 +43,14 @@ func _initialize() -> void:
 	for uid in leg:source[uid] = leg[uid]
 	# The workshop's R- sources: authored aliases and the prepared right foot's context.
 	var mirrors: Dictionary = loaded.content.get("mirror_sources",{}).duplicate()
-	for uid in loaded.scenario.get("right_foot_context",[]):mirrors["R-"+uid] = uid
+	for uid in loaded.scenario.get("right_foot_context",[]):
+		mirrors["R-"+uid] = uid
+		out.foot_context.append("R-"+uid)
 	preload("res://scripts/mirrored_sources.gd").add(source,mirrors)
 	out.mirrors = mirrors
 	for definition in loaded.data.assemblies:
+		for uid in loaded.data.assemblies[definition].get("context_sources",[]):
+			if not out.context.has(uid):out.context.append(uid)
 		var slots: Dictionary = loaded.data.assemblies[definition].get("slots",{})
 		for sid in slots:
 			var uid := str(slots[sid].get("pose_source",""))

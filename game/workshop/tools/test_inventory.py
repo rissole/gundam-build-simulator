@@ -72,6 +72,7 @@ ROUTINE = (
     'test_play_command',
     'test_progress_video',
     'visual_models_test',
+    'test_visual_model_rules',
     'state_test',
     'supported_model_test',
     'wide_elevators_test',

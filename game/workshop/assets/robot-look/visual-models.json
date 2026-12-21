@@ -1177,6 +1177,12 @@
    "frame": "source",
    "mirror": true
   },
+  "R-FA-300__001": {
+   "source": "foot-shells-left",
+   "node": "FA-300__001",
+   "frame": "source",
+   "mirror": true
+  },
   "R-FA-301__001": {
    "source": "foot-shells-left",
    "node": "FA-301__001",
@@ -3481,10 +3487,10 @@
    "PV-101__001": "game item PV-101__001 (0.30 m away) is shelved: the true-size model is 1.04 m deep on its 0.54 m hip-kit shelf; kept blockout",
    "PV-111__001": "game item PV-111__001 (0.17 m away) is shelved: the true-size model is 0.79 m deep on its 0.54 m hip-kit shelf; kept blockout",
    "PV-111__002": "game item R-PV-111__001 (0.17 m away) is shelved: the true-size model is 0.79 m deep on its 0.54 m hip-kit shelf; kept blockout",
-   "PV-115__001": "game item PV-115__001, 0.08 m away",
-   "PV-115__003": "game item PV-115__003, 0.07 m away",
-   "PV-115__004": "game item R-PV-115__001, 0.08 m away",
-   "PV-115__006": "game item R-PV-115__003, 0.07 m away",
+   "PV-115__001": "game item PV-115__001 is 0.08 m away, beyond its 0.06 m match distance (half its blockout's longest side); kept blockout",
+   "PV-115__003": "game item PV-115__003 is 0.07 m away, beyond its 0.06 m match distance (half its blockout's longest side); kept blockout",
+   "PV-115__004": "game item R-PV-115__001 is 0.08 m away, beyond its 0.06 m match distance (half its blockout's longest side); kept blockout",
+   "PV-115__006": "game item R-PV-115__003 is 0.07 m away, beyond its 0.06 m match distance (half its blockout's longest side); kept blockout",
    "PV-400__001": "game item PV-400__001 (0.27 m away) is shelved: the true-size model is 1.02 m deep on its 0.54 m hip-kit shelf; kept blockout",
    "PV-H24080__001": "game hole layout differs: nearest game item PV-H24080__001 is 0.24 m away",
    "PV-H24080__002": "game hole layout differs: nearest game item PV-H24080__002 is 0.24 m away",

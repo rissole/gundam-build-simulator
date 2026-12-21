@@ -23,12 +23,17 @@ whose models carry both hands):
   the pelvis once both legs are docked.
 
 Mirroring: the workshop makes every R- source by reflecting its original
-across X (mirrored_sources.gd; the bounds dump makes them the same way). An R-
-source that wasn't paired directly shows its original's model node mirrored
-(`"mirror": true`) when its blockout box is the original's mirrored, unless
-NOT_MIRRORED lists it (placed elsewhere in the booted workshop). The left leg's
-attachments repeat on the right leg, mirrored. Hip frame only: fastener stacks
-map whole (STACKED) and shelved parts must fit their shelf (SHELF_CHECKED).
+across X (mirrored_sources.gd; the bounds dump makes them the same way, so the
+blockout-box comparison below only guards against an R- source authored
+directly). An R- source that wasn't paired directly shows its original's model
+node mirrored (`"mirror": true`), except a definition's context source that
+workshop_world.make_leg_context draws itself (steel override, its own
+placement); one the prepared right foot's mirrored context already holds
+(R-FA-300) is drawn there and mirrors. Where the booted workshop places R-
+visuals was checked once by hand (2026-12-22), not by this script. The left
+leg's attachments repeat on the right leg, mirrored. Hip frame only: fastener
+stacks map whole (STACKED) and shelved parts must fit their shelf
+(SHELF_CHECKED).
 
 python3 game/workshop/tools/author_visual_models.py [--check]
 """
@@ -94,10 +99,6 @@ LEG_ATTACHMENT = {"assembly": "left_leg", "milestone": "structural_ready", "pare
 # The right leg shows the left leg's attachments mirrored (its definition has
 # the same slots and milestone).
 MIRROR_ASSEMBLIES = {"left_leg": "right_leg"}
-# R- sources the workshop doesn't place at their original's mirror (checked in
-# a booted workshop with both legs docked, 2026-12-22): they keep the blockout.
-NOT_MIRRORED = {"R-FA-300__001": "right_foot context source drawn without the right foot's frame_offset [0, -0.8, 0.7] "
-                                 "(workshop_world.make_leg_context): 1.06 m from the left FA-300's mirror"}
 # The front guards (PV-500/501 with PV-503 pins) are craned on after both legs
 # dock (HG-*, no game stage yet): shown on the pelvis from then, visual-only.
 ATTACH = {"thigh-armour-left": LEG_ATTACHMENT, "knee-left": LEG_ATTACHMENT, "calf-armour-left": LEG_ATTACHMENT,
@@ -182,50 +183,89 @@ def model_frame(model):
     return model["render_frame"] if model.get("render_frame") in HIP_FRAMES else "pelvis"
 
 
+def hole_axis(model):
+    """A fastener's hole axis with its sign normalised (first non-zero component
+    positive), or None. `axis` is in the model's robot axes (Z up)."""
+    axis = model.get("axis") or []
+    if len(axis) != 3 or not any(abs(v) > 1e-6 for v in axis):
+        return None
+    sign = next(1 if v > 0 else -1 for v in axis if abs(v) > 1e-6)
+    return [sign * v for v in axis]
+
+
 def stacks(models):
     """Fastener instances grouped by hole (the seat projected along the axis)."""
     holes = collections.defaultdict(list)
     for base, model in models.items():
-        seat, axis = model.get("seat") or [], model.get("axis") or []
-        if len(seat) == 3 and len(axis) == 3:
+        seat, axis = model.get("seat") or [], hole_axis(model)
+        if len(seat) == 3 and axis:
             along = sum(seat[i] * axis[i] for i in range(3))
-            holes[tuple(round(seat[i] - along * axis[i], 3) for i in range(3)) + tuple(round(v, 3) for v in axis)].append(base)
+            holes[tuple(round(seat[i] - along * axis[i], 3) + 0.0 for i in range(3)) + tuple(round(v, 3) + 0.0 for v in axis)].append(base)
     return [sorted(v) for v in holes.values() if len(v) > 1]
 
 
-def unstack(rows, models, used):
+def off_axis(a, b, axis):
+    """Distance between two points across a hole axis given in robot axes
+    (Godot source space is [X, Z, -Y])."""
+    g = [axis[0], axis[2], -axis[1]]
+    d = [a[i] - b[i] for i in range(3)]
+    along = sum(d[i] * g[i] for i in range(3))
+    return math.dist(d, [along * g[i] for i in range(3)])
+
+
+def unstack(rows, models, used, game):
+    """Unmap every member of a hole unless all map, onto game parts that share
+    one hole themselves."""
     for hole in stacks(models):
         missing = [b for b in hole if rows[b]["status"] != "mapped"]
+        why = "partner"
         if not missing:
-            continue
+            axis = hole_axis(models[hole[0]])
+            centres = [game[rows[b]["source"]]["c"] for b in hole]
+            if all(off_axis(c, centres[0], axis) <= 0.005 for c in centres[1:]):
+                continue
+            missing, why = hole[1:], "split"
         for base in hole:
             row = rows[base]
             if row["status"] == "mapped":
                 used.discard(row["source"])
                 rows[base] = {k: row[k] for k in ("part_id", "owner", "motion")}
-                rows[base].update(status="stack", near=row["source"], d=row["d"], partner=missing[0])
+                rows[base].update(status="stack", near=row["source"], d=row["d"], partner=missing[0], why=why)
 
 
-def rotated_size(size, degrees):
-    """AABB size of a box rotated by Godot euler angles (YXZ order)."""
+def euler_basis(degrees):
+    """Godot Basis.from_euler (YXZ order) as rows."""
     x, y, z = (math.radians(v) for v in degrees)
     rx = [[1, 0, 0], [0, math.cos(x), -math.sin(x)], [0, math.sin(x), math.cos(x)]]
     ry = [[math.cos(y), 0, math.sin(y)], [0, 1, 0], [-math.sin(y), 0, math.cos(y)]]
     rz = [[math.cos(z), -math.sin(z), 0], [math.sin(z), math.cos(z), 0], [0, 0, 1]]
     mul = lambda a, b: [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
-    r = mul(mul(ry, rx), rz)
-    return [sum(abs(r[i][j]) * size[j] for j in range(3)) for i in range(3)]
+    return mul(mul(ry, rx), rz)
 
 
-def unshelve(rows, models, used):
-    hip = json.loads((PROJECT / "assets" / "hip-workshop.json").read_text())
+def box_size(basis, size):
+    """Axis-aligned size of a box of `size` turned by `basis`."""
+    return [sum(abs(basis[i][j]) * size[j] for j in range(3)) for i in range(3)]
+
+
+def shelf_depth(size, source_degrees, kit_degrees):
+    """Depth on the shelf of a model box measured in the assembly's source
+    space: into the part's own frame (the inverse, i.e. transposed, source
+    rotation), then turned by the shelf's kit rotation."""
+    source = euler_basis(source_degrees)
+    local = box_size([[source[j][i] for j in range(3)] for i in range(3)], size)
+    return box_size(euler_basis(kit_degrees), local)[2]
+
+
+def unshelve(rows, models, used, hip=None):
+    hip = hip or json.loads((PROJECT / "assets" / "hip-workshop.json").read_text())
     shelved = {hip["parts"][it["kind"]]["family"] for it in hip["items"]
                if it.get("location") == "bin" and hip["parts"].get(it["kind"], {}).get("carry_class") in ("hand", "two_hand")}
     for base, row in rows.items():
         if row["status"] != "mapped" or row["family"] not in shelved:
             continue
-        local = rotated_size(models[base]["s"], [-v for v in hip["sources"].get(row["source"], {}).get("rotation_degrees", [0, 0, 0])])
-        depth = rotated_size(local, hip.get("kit_rotations", {}).get(row["family"], [0, 0, 0]))[2]
+        depth = shelf_depth(models[base]["s"], hip["sources"].get(row["source"], {}).get("rotation_degrees", [0, 0, 0]),
+                            hip.get("kit_rotations", {}).get(row["family"], [0, 0, 0]))
         if depth > SHELF_DEPTH:
             used.discard(row["source"])
             rows[base] = {k: row[k] for k in ("part_id", "owner", "motion")}
@@ -274,7 +314,7 @@ def classify(bounds):
                 used[home].add(best[1])
                 row.update(status="mapped", source=best[1], d=round(best[2], 3), family=sorted(families[best[1]])[0])
             elif best and not (HARDWARE.match(pid) and best[2] > 0.5):
-                row.update(status="older", near=best[1], d=round(best[2], 3))
+                row.update(status="older", near=best[1], d=round(best[2], 3), tol=round(tolerance(bounds["game"][best[1]]), 3))
             else:
                 renamed = None
                 for uid, fams in families.items():
@@ -295,7 +335,7 @@ def classify(bounds):
         if sid in SHELF_CHECKED:
             unshelve(rows, whole_parts(bounds["models"][sid]), used[home])
         if sid in STACKED:
-            unstack(rows, whole_parts(bounds["models"][sid]), used[home])
+            unstack(rows, whole_parts(bounds["models"][sid]), used[home], bounds["game"])
         result[sid] = rows
     if LOCAL_PINS:
         pins = sorted(uid for uid in by_family.get(LOCAL_PINS["family"], ()) if space[uid] == "robot")
@@ -312,14 +352,16 @@ def reason(sid, base, row, rows):
     if status == "older":
         if sid in STACKED and HARDWARE.match(row["part_id"]):
             return "game hole layout differs: nearest game item %s is %.2f m away" % (row["near"], row["d"])
-        layout = {"foot": "game uses the FA-01 part", "hip": "game uses the pre-PV-01 blockout", "leg": "game uses the older leg part"}[home]
         if sid in STACKED:
-            layout = "game item"
+            return "game item %s is %.2f m away, beyond its %.2f m match distance (half its blockout's longest side); kept blockout" % (row["near"], row["d"], row["tol"])
+        layout = {"foot": "game uses the FA-01 part", "hip": "game uses the pre-PV-01 blockout", "leg": "game uses the older leg part"}[home]
         return "%s %s, %.2f m away" % (layout, row["near"], row["d"])
     if status == "owner":
         return "hardware of unmapped %s" % row["owner"]
     if status == "shelf":
         return "game item %s (%.2f m away) is shelved: the true-size model is %.2f m deep on its 0.54 m hip-kit shelf; kept blockout" % (row["near"], row["d"], row["depth"])
+    if status == "stack" and row.get("why") == "split":
+        return "game item %s is %.2f m away but the game parts of this hole are on different holes; kept blockout" % (row["near"], row["d"])
     if status == "stack":
         return "game item %s is %.2f m away but %s on the same hole has no game part there; kept blockout" % (row["near"], row["d"], row["partner"])
     if status == "deferred":
@@ -341,16 +383,17 @@ def mirror_box(box):
     return {"c": [-box["c"][0], box["c"][1], box["c"][2]], "s": list(box["s"])}
 
 
-def mirrored(bounds, instances):
+def mirrored(bounds, instances, space=None):
     """R- sources outside the hip with no direct pair whose original shows a
     model: the same node, mirrored. Returns (entries, refused {alias: why})."""
-    space = spaces(bounds)
+    space = space if space is not None else spaces(bounds)
+    context = set(bounds.get("context", [])) - set(bounds.get("foot_context", []))
     entries, refused = {}, {}
     for alias, original in sorted(bounds["mirrors"].items()):
         if alias in instances or original not in instances or space.get(alias) == "hip":
             continue
-        if alias in NOT_MIRRORED:
-            refused[alias] = NOT_MIRRORED[alias]
+        if alias in context:
+            refused[alias] = "context source drawn by workshop_world.make_leg_context (steel override, its own placement)"
             continue
         a, b = bounds["game"].get(alias), bounds["game"].get(original)
         if a is None or b is None:

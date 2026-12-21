@@ -27,7 +27,6 @@ static var _meshes: Dictionary = {}
 static var _merged: Dictionary = {}
 static var _merging: Dictionary = {}
 static var _wholes: Dictionary = {}
-static var _reflections: Dictionary = {}
 
 ## The shipped registry, loaded once.
 static func registry() -> Dictionary:
@@ -61,8 +60,7 @@ static func errors(data: Dictionary) -> Array[String]:
 		if not data.get("sources",{}).has(entry.get("source","")):found.append("Unknown attachment source: "+str(entry.get("id","")));continue
 		if entry.get("assembly","").is_empty() or entry.get("slot","").is_empty():found.append("Attachment needs an assembly slot: "+str(entry.get("id","")))
 		if not ["source","slot"].has(entry.get("frame","source")):found.append("Unknown attachment frame: "+str(entry.get("id","")))
-		# Selection only; a mirrored entry needn't build its reflections here.
-		if _selected(data,entry.merged({"mirror":false},true)).is_empty():found.append("Attachment selects no model nodes: "+str(entry.get("id","")))
+		if _selected(data,entry).is_empty():found.append("Attachment selects no model nodes: "+str(entry.get("id","")))
 		var nodes := source_nodes(data,entry.source)
 		for id in entry.get("nodes",[]):
 			if not nodes.has(id):found.append("Missing attachment node for "+str(entry.get("id",""))+": "+str(id))
@@ -178,10 +176,18 @@ static func model_node(data: Dictionary, source_id: String, node_name: String) -
 ## is bound in place: no copy and no GPU read-back; its placeholder K.* materials
 ## have no other use. `offset` re-bases the vertices into a new mesh.
 ## Cached: every instance of one model shares one mesh.
-static func finished_mesh(source: Mesh, offset := Transform3D.IDENTITY) -> Mesh:
-	var key := "%d|%s" % [source.get_instance_id(),offset]
+## `mirror` first reflects the source across X through mirrored_sources.gd
+## (vertices, normals and tangents reflected; winding and imported LOD indices
+## reversed). The reflection is kept only as the result at the identity offset;
+## a re-based copy keeps none of it.
+static func finished_mesh(source: Mesh, offset := Transform3D.IDENTITY, mirror := false) -> Mesh:
+	var key := _mesh_key(source,offset,mirror)
 	if _meshes.has(key):return _meshes[key]
 	var made: Mesh
+	if mirror:
+		var named := source.resource_name
+		source = Mirror.reflect_mesh(source,false)
+		source.resource_name = named
 	if offset.is_equal_approx(Transform3D.IDENTITY):
 		made = source
 		for surface in made.get_surface_count():made.surface_set_material(surface,_kit(source.surface_get_material(surface)))
@@ -196,6 +202,9 @@ static func finished_mesh(source: Mesh, offset := Transform3D.IDENTITY) -> Mesh:
 		made.resource_name = source.resource_name
 	_meshes[key] = made
 	return made
+
+static func _mesh_key(source: Mesh, offset: Transform3D, mirror: bool) -> String:
+	return "%d|%s|%s" % [source.get_instance_id(),offset,mirror]
 
 static func _kit(material: Material) -> Material:
 	if material != null and Finish.FINISHES.has(material.resource_name):return Finish.material(material.resource_name)
@@ -229,30 +238,23 @@ static func apply_part(visual: MeshInstance3D, source_uid: String, part_id: Stri
 	if mirror:node = mirrored(node)
 	var offset := Transform3D.IDENTITY
 	if entry.get("frame","source") == "source":offset = source_transform.affine_inverse()*node.transform
-	visual.mesh = finished_mesh(node.mesh,offset)
+	visual.mesh = finished_mesh(node.mesh,offset,mirror)
 	_tag(visual,node,source_id)
 	visual.set_meta(INSTALLED_META,not lod.is_empty() and source_id == lod)
 	visual.set_meta(MIRROR_META,mirror)
 	return true
 
-## A model record reflected across its source space's X = 0 plane: the mesh
-## through mirrored_sources.gd (vertices, normals and tangents reflected,
-## winding and imported LOD indices reversed), the pose conjugated so it stays
-## a rotation: an R- source's pose is its original's conjugated the same way.
-## The mesh is made once per model mesh; it gets no welded shadow mesh (the
-## re-based copy builds one, and a mesh without one shadows with itself).
+## A model record reflected across its source space's X = 0 plane: the pose
+## conjugated so it stays a rotation (an R- source's pose is its original's
+## conjugated the same way) and `mirror` set, so finished_mesh reflects the
+## mesh. A reflected mesh has no welded shadow mesh (a re-based copy builds
+## one, and a mesh without one shadows with itself).
 static func mirrored(node: Dictionary) -> Dictionary:
 	if node.is_empty():return node
-	var source: Mesh = node.mesh
-	var cached: Array = _reflections.get(source.get_instance_id(),[])
-	if cached.is_empty() or cached[0] != source:
-		cached = [source,Mirror.reflect_mesh(source,false)]
-		cached[1].resource_name = source.resource_name
-		_reflections[source.get_instance_id()] = cached
 	var flip := Transform3D(Basis.FLIP_X,Vector3.ZERO)
 	var record := node.duplicate()
-	record.mesh = cached[1]
 	record.transform = flip*node.transform*flip
+	record["mirror"] = true
 	return record
 
 ## The installed-variant source of a model source, or "".
@@ -322,7 +324,7 @@ static func build_attachment(data: Dictionary, entry: Dictionary) -> Node3D:
 		for node in groups[group]:
 			var visual := MeshInstance3D.new()
 			visual.name = node.name
-			visual.mesh = finished_mesh(node.mesh)
+			visual.mesh = finished_mesh(node.mesh,Transform3D.IDENTITY,node.get("mirror",false))
 			visual.transform = node.transform
 			_tag(visual,node,entry.source)
 			visual.set_meta(MIRROR_META,entry.get("mirror",false))
@@ -358,10 +360,14 @@ static func _request_merge(key: String, nodes: Array) -> void:
 	if _merged.has(key) or _merging.has(key):return
 	var meshes: Array[ImporterMesh] = []
 	var transforms: Array[Transform3D] = []
+	# Reflected pieces only stand in until the merge lands: dropped from the cache then.
+	var drop: Array[String] = []
 	for node in nodes:
-		meshes.append(RenderGroup.without_lods(finished_mesh(node.mesh)))
+		var mirror: bool = node.get("mirror",false)
+		meshes.append(RenderGroup.without_lods(finished_mesh(node.mesh,Transform3D.IDENTITY,mirror)))
 		transforms.append(node.transform)
-	var work := {"meshes":meshes,"transforms":transforms}
+		if mirror:drop.append(_mesh_key(node.mesh,Transform3D.IDENTITY,true))
+	var work := {"meshes":meshes,"transforms":transforms,"drop":drop}
 	_merging[key] = {"task":WorkerThreadPool.add_task(RenderGroup._compile.bind(work),false,"Visual model merge"),"work":work}
 
 ## Main thread: finish a completed merge into the cache. `wait` blocks.
@@ -372,6 +378,7 @@ static func _collect(key: String, wait := false) -> bool:
 	if not wait and not WorkerThreadPool.is_task_completed(job.task):return false
 	WorkerThreadPool.wait_for_task_completion(job.task)
 	_merging.erase(key)
+	for stale in job.work.drop:_meshes.erase(stale)
 	var mesh: ArrayMesh = job.work.mesh.get_mesh()
 	mesh.shadow_mesh = job.work.shadow.get_mesh()
 	_merged[key] = mesh

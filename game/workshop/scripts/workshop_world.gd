@@ -294,19 +294,34 @@ func make_leg_context() -> void:
 		var sources: Array=definition.get("context_sources",[])
 		if sources.is_empty():continue
 		var body=game.runtime.node(owner)
+		# A listed source the body already shows is not drawn twice: the prepared
+		# right foot's mirrored context (_mirror_foot_context) holds its R-FA-300,
+		# placed through the right foot's frame offset, which this loop doesn't use.
+		var drawn := _drawn_sources(body)
 		var context=Node3D.new();context.name="PreparedStructure";body.add_child(context)
 		var steel=game.material(Color("617880"),.5)
 		for uid in sources:
+			if drawn.has(game.source_uid(uid)):continue
 			var mesh=game._mesh(uid);context.add_child(mesh)
 			mesh.transform=game.source[uid].transform;mesh.material_override=steel
 			# Concave collision keeps exact circles; render tessellation varies by size.
+			# Always the blockout source, never a swapped-in detailed model (visual_models.gd).
 			var exact=LegSourceGeometry.exact_mesh(game.leg_content,mesh.get_meta("source_uid"))
-			var col=CollisionShape3D.new();col.shape=context_shape(mesh.mesh if exact==null else exact)
+			var col=CollisionShape3D.new();col.shape=context_shape(game.source[mesh.get_meta("source_uid")].mesh if exact==null else exact)
 			col.transform=mesh.transform
 			col.set_meta("source_uid",uid)
 			var descriptor: Dictionary=game.leg_content.sources.get(uid,{})
 			if descriptor.has("motion_shapes"):col.set_meta("motion_shapes",SolidHandling.authored_shapes(descriptor.motion_shapes,AABB()))
 			body.add_child(col)
+
+## Source uids already drawn on an assembly body (not inside other assembly bodies).
+static func _drawn_sources(body: Node) -> Dictionary:
+	var found: Dictionary = {}
+	for child in body.get_children():
+		if child.has_meta("assembly_id"):continue
+		if child is MeshInstance3D and child.has_meta("source_uid"):found[child.get_meta("source_uid")] = true
+		found.merge(_drawn_sources(child))
+	return found
 
 ## Render batching per assembly frame (assembly_render_group.gd): the foot
 ## builds, FA- parts and definitions authored `"render_groups": true`.
