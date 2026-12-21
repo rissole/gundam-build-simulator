@@ -977,8 +977,9 @@ def gantry_grip(data, box, group):
             # points inboard over the horn top to its tip at |X| 1.70.
             group(key, at=[r(ox+s*px), r(oy+GRIP["horn_top"]), r(oz-py)], joint="clamp", side=s)
             height, width = GRIP["hook_size"]
-            # The boss wraps the post's inboard side, flush with its outer face.
-            box(key+"_boss", [r(inboard*.01), r(height/2), 0], [.10, height, width], "yellow", key)
+            # The boss wraps the post's inboard side, 0.01 short of its outer
+            # face (a flush face would z-fight with the post's).
+            box(key+"_boss", [r(inboard*.015), r(height/2), 0], [.09, height, width], "yellow", key)
             reach = r(px-GRIP["hook_tip_x"]-.06)
             box(key+"_finger", [r(inboard*(.06+reach/2)), r(height/2), 0], [reach, height, width], "yellow", key)
             # The captive pin drops through the finger root 0.05 into a keeper.

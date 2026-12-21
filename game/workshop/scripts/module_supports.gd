@@ -2,7 +2,7 @@ extends CraneParticipant
 ## Shared bulky support and the pelvis gantry's four pin-locked hold-down hooks
 ## (internally "jaws": controls, manual state and saves keep that id). One
 ## handle stroke per hook: pull its pin, lift it 0.10 m, swing it 90° rearward
-## about its post, drop the pin into the post's other keeper lug
+## about its post, drop the pin into its other keeper
 ## (design/game/leg-holder-and-gantry-grip.md). One hook moves at a time, and
 ## each side's aft hook works only behind its closed fore hook.
 ## Ownership remains in AssemblyModel throughout lift/contact/retention phases.

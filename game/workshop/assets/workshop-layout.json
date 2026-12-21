@@ -16424,12 +16424,12 @@
         "id": "gantry_jaw_l_fore_boss",
         "parent": "gantry_jaw_l_fore",
         "position": [
-          0.01,
+          0.015,
           0.05,
           0
         ],
         "size": [
-          0.1,
+          0.09,
           0.1,
           0.12
         ],
@@ -16536,12 +16536,12 @@
         "id": "gantry_jaw_l_aft_boss",
         "parent": "gantry_jaw_l_aft",
         "position": [
-          0.01,
+          0.015,
           0.05,
           0
         ],
         "size": [
-          0.1,
+          0.09,
           0.1,
           0.12
         ],
@@ -16728,12 +16728,12 @@
         "id": "gantry_jaw_r_fore_boss",
         "parent": "gantry_jaw_r_fore",
         "position": [
-          -0.01,
+          -0.015,
           0.05,
           0
         ],
         "size": [
-          0.1,
+          0.09,
           0.1,
           0.12
         ],
@@ -16840,12 +16840,12 @@
         "id": "gantry_jaw_r_aft_boss",
         "parent": "gantry_jaw_r_aft",
         "position": [
-          -0.01,
+          -0.015,
           0.05,
           0
         ],
         "size": [
-          0.1,
+          0.09,
           0.1,
           0.12
         ],
