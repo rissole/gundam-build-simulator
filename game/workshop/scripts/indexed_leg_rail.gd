@@ -16,6 +16,7 @@ const RigPanel = preload("res://scripts/leg_rig_panel.gd")
 const Interlocks = preload("res://scripts/leg_rig_interlocks.gd")
 const RigTarget = preload("res://scripts/rig_target.gd")
 const LegCradle = preload("res://scripts/leg_cradle.gd")
+const SolePallets = preload("res://scripts/sole_pallets.gd")
 const SAVE_SHAPE = 4
 const LEGS = ["left_leg","right_leg"]
 ## Constant rates (per second).
@@ -591,11 +592,13 @@ func snapshot_pose(state: Dictionary) -> Dictionary:
 	var tail_axis: float=lerpf(axis,float(spec.tailstock.parked_axis),state.tail_carriage)
 	var towers: Dictionary={}
 	if absf(float(state.travel_z)-float(spec.bay_z))<=EPS:towers[state.lane]={"y":trunnion.y,"tilt":tilt}
+	# Whichever pallet the fork or the foot rig has (3.3: #1, then #2 under
+	# the right foot); none while the foot rig is bare.
 	var pallet: Variant=null
 	if state.get("latched",false):pallet=layout.cradle.slide_frame(tail_axis,state.tail_quill,state.roll_deg)
 	else:
 		var carrier=_carrier()
-		if carrier!=null and carrier.has_method("pallet_frame"):pallet=carrier.pallet_frame()
+		if carrier!=null and carrier.has_method("pallet_frame") and (not carrier.has_method("holds_pallet") or carrier.holds_pallet()):pallet=carrier.pallet_frame()
 	return {"frame":frame,"holder":holder,"hand":-1 if state.lane=="left" else 1,"release":state.release,"bogie_x":state.index_x,"bogie_z":state.travel_z,
 		"table_x":state.index_x if absf(float(state.travel_z)-float(spec.home_z))<=EPS else _table_x(state),"galleries":[state.gallery_l,state.gallery_r],
 		"tail":{"axis":tail_axis,"quill":state.tail_quill,"roll":state.roll_deg},"head":{"travel":state.headstock,"axis":axis,"roll":state.roll_deg},
@@ -988,7 +991,8 @@ func _state_from(data: Dictionary) -> Dictionary:
 	return state
 
 ## At-rest coordinates only: no held control, drag, goal or refusal text. The
-## pallet's place follows from `tailstock` and the foot rig (not saved).
+## pallets' places follow from `tailstock`, the foot rig and the model (not
+## saved; sole_pallets.gd).
 func capture() -> Dictionary:
 	return {"version":SAVE_SHAPE,"assembly":active_assembly,"receiver":receiver,"slot":receiver_slot,"index_x":index_x,"travel_z":travel_z,"tilt_deg":tilt_deg,"rise_m":rise_m,
 		"roll_deg":roll_deg,"roll_height_m":roll_height_m,"clamps":release/5.0,"engaged":engaged,"headstock":"gripping" if headstock>=.5 else "parked",
@@ -1040,6 +1044,9 @@ func validate(data: Variant, candidate: AssemblyModel = null, world: Dictionary 
 	if not load.parent.is_empty() and (not data.engaged or state.release>0) and retention_state(model,world.get("equipment",{}).get("captive_controls",{}),data.assembly)!="complete":return ["Leg clamp release requires full hip retention and lock pins."]
 	# `hold` only after that leg's D01: the pallet waits on the fork once the leg is built.
 	if data.tailstock=="hold" and loaded and at_build and not model.milestone(data.assembly,"structural_ready"):return ["The tailstock holds the pallet off a leg only once it is built."]
+	# Where the two sole pallets are follows from the model and `tailstock` (3.3).
+	var pallets: Array[String]=SolePallets.errors(model,data.tailstock)
+	if not pallets.is_empty():return pallets
 	if world.has("fixtures") and load.parent.is_empty() and not Codec.to_pose(world.fixtures[data.assembly]).is_equal_approx(snapshot_pose(state).frame):return ["Leg pose disagrees with its leg rig."]
 	return []
 

@@ -27,6 +27,15 @@ LYING_Y = 2.35
 HEAVY_BAY = (3.25, 13)
 STORAGE = {"chest": (-7, 27.5), "core": (-7, 31.3), "backpack": (-7, 35)}
 FOOT_STORES = {"right_foot": (-7, 12.3)}
+# Leg holder Revision 3.3: the right foot waits on sole pallet #2 on its store's
+# pallet stand, and empty pallet #1 goes to a rest of four low pads beside it,
+# aligned with the store (X, Z of a foot root, as FOOT_STORES). Its lug pins
+# clear the store pallet's by 0.50.
+PALLET_REST = (-9.6, 12.3)
+PALLET_REST_TOP = .30
+# Pad (stand and rest) centres under a pallet, in its sole frame (x, z): clear
+# of the centre opening, 1.2 m either side of the pallet's centre.
+PALLET_PADS = [(-.55, -2.0), (.55, -2.0), (-.55, .4), (.55, .4)]
 # The left foot is built on the foot rig (FA-02 build design, 2026-12-20). Its
 # jig holds the sole datum SOLE_Y above the floor, the sole support's handover;
 # the Foot Bay pad is the ankle cradle's crane pickup and holds the foot kit racks.
@@ -348,7 +357,10 @@ def leg_holder_rail():
                        quill=dict(open=0.0, hold=.25, engaged=.85), arm=[.95,1.15], arm_length=1.85, sleeve=1.0,
                        arm_half=.12, slide_half=.10, face=dict(half_x=1.15, half_y=.25, depth=.20)),
         headstock=dict(track_z=[19.6,20.6], parked_x=18.0, cup=dict(y=[9.00,9.75], half=.55), retract=.9),
-        pallet=dict(width=1.6, thickness=.15, length=3.5, centre=-.80, opening=.35, pins=[.80,1.05], pin=.12),
+        # Lift lugs (3.3): four eyes on the side edges at |x| 0.80-0.95, 1.45 m
+        # fore and aft of the centre, tops 0.10 above the top face.
+        pallet=dict(width=1.6, thickness=.15, length=3.5, centre=-.80, opening=.35, pins=[.80,1.05], pin=.12,
+                    lugs=dict(x=[.80,.95], z=1.45, top=.10, length=.12)),
         galleries=dict(deck=[2.15,3.00], z=[12.0,18.1], leaf=1.65, cuts=[[2.6,3.0],[4.5,6.3]], heights=[1.50,1.50,3.20],
                        towers=[[12.0,12.4],[17.7,18.1]], tower_x=[2.60,3.00], tower_top=3.4, thickness=.2,
                        stair=dict(x=[2.45,3.00], z=[10.25,12.0]), guard=1.1, lever=[2.55,0,17.2]),
@@ -380,6 +392,8 @@ def contract():
                            sole_route=[pose([LIMB_X,SOLE_Y,r(7+FOOT_DZ)]),pose([LIMB_X,LYING_Y,r(7+FOOT_DZ)]),
                                        pose([LIMB_X,LYING_Y,9.4]),pose([LIMB_X,LYING_Y,9.4],[90,0,0])]),
         foot_storage={owner:pose([x,2,z]) for owner,(x,z) in FOOT_STORES.items()},
+        # Empty pallet #1's sole frame on its rest (underside on the pad tops).
+        pallet_rest=pose([PALLET_REST[0],r(PALLET_REST_TOP+.152),r(PALLET_REST[1]+.7)]),
         chest_storage=pose([STORAGE["chest"][0],.85,STORAGE["chest"][1]]),
         core_storage=pose([STORAGE["core"][0],1.3,STORAGE["core"][1]]),
         backpack_storage=pose([STORAGE["backpack"][0],.85,STORAGE["backpack"][1]]),
@@ -535,11 +549,18 @@ def contract():
                          ("n",[(px0+px1)/2,-depth/2-.025,pz0],[px1-px0-.06,depth-.05,.05]),("s",[(px0+px1)/2,-depth/2-.025,pz1],[px1-px0-.06,depth-.05,.05]),
                          ("base",[(px0+px1)/2,-depth,(pz0+pz1)/2],[px1-px0,.05,pz1-pz0])]:
         box(f"foot_sole_pit_liner_{name}",at,size,"dark",solid=False)
+    # Revision 3.3: the store's pallet stand holds pallet #2 under the foot
+    # (sole datum 1.20, pallet underside 1.048); the rest beside it holds empty
+    # pallet #1 on four low pads.
     for owner,frame in data["foot_storage"].items():
-        for side in [-1,1]:
-            x=frame["position"][0]+side*.43;z=frame["position"][2]+1.13
-            box(f"{owner}_store_mast_{side}",[x,.58,z],[.12,1.16,.18])
-            box(f"{owner}_store_sole_{side}",[x,1.165,z],[.18,.07,.66],"yellow")
+        bottom=r(frame["position"][1]-.8-.152)
+        for n,(x,z) in enumerate(PALLET_PADS,1):
+            at=[r(frame["position"][0]+x),0,r(frame["position"][2]+.7+z)]
+            box(f"{owner}_store_mast_{n}",[at[0],r((bottom-.07)/2),at[2]],[.12,r(bottom-.07),.12])
+            box(f"{owner}_store_pad_{n}",[at[0],r(bottom-.035),at[2]],[.30,.07,.30],"yellow")
+    rest=data["pallet_rest"]["position"]
+    for n,(x,z) in enumerate(PALLET_PADS,1):
+        box(f"pallet_rest_pad_{n}",[r(rest[0]+x),r(PALLET_REST_TOP/2),r(rest[2]+z)],[.30,PALLET_REST_TOP,.30],"yellow")
 
     # The one adjustable bulky fixture, initially using pelvis bearing inserts.
     # Payload-specific contacts move with its frame; exchange is occupancy-gated
@@ -1216,19 +1237,51 @@ def delivery_inputs(layout, data):
     if "foot" in rides:rides["foot_cradle"]=rides.pop("foot")
     rides["foot_cradle"].update(side=[-1,0,0],offset=3.75,lamp_offsets=[[-.5,.75,.37],[.5,.75,.37]])
     layout["crane"]["places"]["left_foot_store"]["supports"]=["foot_cradle_pad"]
+    # Leg holder Revision 3.3: both pallet trips lift by the pallet's four lift
+    # lugs with a four-leg spreader (rig adapter `sole_pallets`) whose legs hang
+    # straight down outside the foot (|x| 0.875 against the foot's 0.73). The
+    # bar rides 2.1 m over the lug tops, 0.6 m over the coarse foot top.
+    pallet=data["rail"]["pallet"];lug=pallet["lugs"]
+    lug_x=r((lug["x"][0]+lug["x"][1])/2);lug_top=r(-.002+lug["top"])
+    lug_points={f"pallet_lug_{n}":[x,lug_top,r(pallet["centre"]+dz)] for n,(dz,x) in
+                enumerate([(dz,x) for dz in [-lug["z"],lug["z"]] for x in [-lug_x,lug_x]],1)}
+    root=carrier["root_offset"]
+    pallet_rig=dict(endpoint_ids=["magnet_a","magnet_b","magnet_c","magnet_d"],magnetic_normal=[0,1,0],rig_adapter="sole_pallets",
+                    rig_clearance=2.1,up_y=6.9,rack_contacts=[],console_position=data["crane"]["console"],overhead_y=23.0,
+                    park_position=list(park),secured=dict(milestone=""),support="crane_rigging",payload="assembly",slot="")
+    travel_y=5.0
     for owner,source in data["foot_storage"].items():
-        layout["crane"]["tasks"][owner]=dict(title="Prepared "+("left" if owner=="foot" else "right")+" foot",
-            payload="assembly",load_uid=owner,owner=owner,slot="",source_support=owner+"_store",support="crane_rigging",
+        # Pallet #2 under the prepared foot: its lugs in the foot's root frame.
+        points={key:[at[0],r(at[1]-root[1]),r(at[2]-root[2])] for key,at in lug_points.items()}
+        lift=r(travel_y-(source["position"][1]-root[1]))
+        layout["crane"]["tasks"][owner]=dict(**deepcopy(pallet_rig),title="Prepared "+("left" if owner=="foot" else "right")+" foot",
+            load_uid=owner,owner=owner,source_support=owner+"_store",
             receiver_support="foot_carrier",receiver_equipment="foot_carrier",follow_owner="left_leg" if owner=="foot" else "right_leg",
-            secured=dict(milestone=""),endpoint_ids=["magnet_a","magnet_b","magnet_c","magnet_d"],
-            # Four exposed top faces of the fixed FA-100 rails. Sole-local
-            # frame Z440 becomes root Y-.36; original fore/aft Y maps to -Z.
-            magnetic_points={"foot_front_left":[-.50,-.36,-.2],"foot_front_right":[.50,-.36,-.2],
-                             "foot_rear_left":[-.50,-.36,1.2],"foot_rear_right":[.50,-.36,1.2]},
+            magnetic_points=points,spreader_points=[[at[0],0,at[2]] for at in points.values()],
             source_pose=source,receiver_pose=carrier["source_pose"],
-            **plan(position(source),position(carrier["source_pose"]),lift=[up(3.8)],approach=[up(3.8),up(.08),[0,0,0]],order="zx"),
-            approach=dict(axis=[0,-1,0],distance=.08),rig_clearance=1.5,up_y=6.9,
-            rack_contacts=[],console_position=data["crane"]["console"],overhead_y=23.0,park_position=list(park))
+            **plan(position(source),position(carrier["source_pose"]),lift=[up(lift)],approach=[up(lift),up(.08),[0,0,0]],order="zx"),
+            approach=dict(axis=[0,-1,0],distance=.08))
+    # Empty pallet #1 from the foot rig at the dispatch (after foot T06) to its
+    # rest beside the right-foot store: the reverse of the right foot's carry,
+    # then across over the store to the rest. The lift's second point turns at
+    # the store's x, short of the orientation balcony (x -10.87); a ridden
+    # lift ends at the first point (crane_ride `lift_through`).
+    sole=data["foot_dispatch"]["sole_source"];rest=data["pallet_rest"]
+    rise=r(travel_y-sole["position"][1])
+    turn=[r(data["foot_storage"]["right_foot"]["position"][0]-sole["position"][0]),rise,0]
+    layout["crane"]["tasks"]["empty_pallet"]=dict(**deepcopy(pallet_rig),title="Empty pallet",
+        load_uid="sole_pallet",owner="sole_pallet",source_support="foot_rig_pallet",source_equipment="foot_carrier",
+        receiver_support="pallet_rest",receiver_equipment="sole_pallets",
+        magnetic_points=lug_points,spreader_points=[[at[0],0,at[2]] for at in lug_points.values()],
+        source_pose=sole,receiver_pose=rest,
+        **plan(position(sole),position(rest),lift=[up(rise),turn],
+               approach=[up(r(travel_y-rest["position"][1])),up(.08),[0,0,0]],order="zx"),
+        approach=dict(axis=[0,-1,0],distance=.08))
+    if "empty_pallet" not in order:order.insert(order.index("right_foot"),"empty_pallet")
+    # Its ride: the right foot's, with the receiver lamps beside the rest pads.
+    rides["empty_pallet"]=dict(deepcopy(rides["right_foot"]),lamp_offsets=[[1.2,-.25,r(pallet["centre"]+x)] for x in (-1.2,1.2)])
+    store_place=layout["crane"]["places"]["right_foot_store"]
+    if "pallet_rest" not in store_place["supports"]:store_place["supports"].append("pallet_rest")
     layout["crane"]["tasks"]["pelvis"]=dict(title="Hip assembly",payload="assembly",load_uid="pelvis",owner="pelvis",slot="",
         source_support="bulky_fixture",source_equipment="module_supports",support="crane_rigging",receiver_support="pelvis_gantry",receiver_equipment="module_supports",
         secured=dict(milestone=""),endpoint_ids=["magnet_a","magnet_b","magnet_c","magnet_d"],

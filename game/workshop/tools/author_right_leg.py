@@ -98,6 +98,10 @@ def extend(assets, trial, kinds, left_leg, pelvis, canonical_parts, source_recor
     right_leg=reflect_recipe(left_leg,"Right leg · structural prototype")
     # Pallet #1 stays on the tailstock under the right sole: no recovery page.
     right_leg["manual"]=[page for page in right_leg["manual"] if page["title"]!="Recover the sole pallet"]
+    # Revision 3.3: the empty pallet's crane trip, listed before the right
+    # foot's delivery in the right-leg construction chapter.
+    from author_sole_pallets import empty_pallet_page
+    right_leg["manual"].append(empty_pallet_page())
     right_foot=reflect_recipe(base["foot"],"Right foot · prepared")
     right_pad=reflect_recipe(base["heel_pad"],"Right heel pad · prepared")
     right_pitch=reflect_recipe(base["pitch_actuator"],"Right pitch actuator · prepared")

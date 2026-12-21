@@ -3,7 +3,9 @@ extends Node3D
 ## Revision 3.1): transfer table with both galleries, the mastless bogie and its
 ## cradles, one outboard strongback per hand (beam, trunnion, struts, heads and
 ## noses posed by the clamp release), the tailstock portal with its spindle
-## carriage and fork, the sole pallet, the headstock and the two bay towers.
+## carriage and fork, the sole pallet on the foot rig or the fork (either of
+## the two; sole_pallets.gd draws them elsewhere), the headstock and the two
+## bay towers.
 ## Holder members are written for the left hand in leg axes (x lateral with the
 ## outer side -x, y along the leg from the sole, z toward the rear) and mirror in
 ## x for the right hand. One record per member; motion records are shared by
@@ -233,8 +235,9 @@ func _tailstock(add: Callable, at: Dictionary) -> void:
 		var slide := _span(side,t.arm[0]+.02,t.arm[1]-.02)
 		add.call("TailstockArm_%d"%side,spindle,Vector3(slide.x,tip-float(t.sleeve),-t.slide_half),Vector3(slide.y,tip,t.slide_half),"contact")
 
-## Sole pallet #1 in its sole frame (`at.pallet`): a plate under the six pads
-## with the centre opening and two lug pins at the axis.
+## The sole pallet in its sole frame (`at.pallet`): a plate under the six pads
+## with the centre opening, two lug pins at the axis and four lift lugs on the
+## side edges (Revision 3.3). Hidden while no pallet is on the foot rig or fork.
 func _pallet(add: Callable, at: Dictionary) -> void:
 	var p: Dictionary = spec.pallet
 	var frame: Transform3D = at.pallet if at.pallet is Transform3D else Transform3D(Basis.IDENTITY,Vector3(0,-50,0))
@@ -249,6 +252,14 @@ func _pallet(add: Callable, at: Dictionary) -> void:
 		var pin := _span(side,p.pins[0],p.pins[1])
 		var mid: float = (top+bottom)/2
 		add.call("PalletPin_%d"%side,frame,Vector3(pin.x,mid-p.pin/2,-p.pin/2),Vector3(pin.y,mid+p.pin/2,p.pin/2),"contact",true,hidden)
+	var lug: Dictionary = p.get("lugs",{})
+	if lug.is_empty():return
+	var n := 0
+	for dz in [-float(lug.z),float(lug.z)]:
+		for side in [-1,1]:
+			n += 1
+			var lx := _span(side,lug.x[0],lug.x[1]);var z: float = float(p.centre)+dz;var half: float = float(lug.length)/2
+			add.call("PalletLug_%d"%n,frame,Vector3(lx.x,bottom,z-half),Vector3(lx.y,top+float(lug.top),z+half),"contact",true,hidden)
 
 ## Headstock: a carriage on its cross-track, a lifting column and an arm to the
 ## lined idler cup. `travel` 0 parked .. 0.7 at the lane (cup retracted) .. 1
@@ -295,11 +306,16 @@ static func grounded(id: String) -> bool:
 ## Query shapes for the sole pallet alone in a given sole frame (the foot rig
 ## sweeps the pallet it carries).
 func pallet_query(frame: Transform3D) -> Array[Dictionary]:
+	return _queries(pallet_records(frame))
+
+## The sole pallet's member records in a given sole frame: one pallet type,
+## so sole_pallets.gd draws the pallets off the rig from these.
+func pallet_records(frame: Transform3D) -> Array[Dictionary]:
 	var records: Array[Dictionary] = []
 	var add = func(id: String, f: Transform3D, lo: Vector3, hi: Vector3, kind: String = "steel", solid: bool = true, hidden: bool = false):
 		records.append({"id":id,"pose":f*Transform3D(Basis.IDENTITY,(lo+hi)/2),"size":(hi-lo).abs(),"contact":kind=="contact","kind":kind,"solid":solid,"hidden":hidden})
 	_pallet(add,{"pallet":frame})
-	return _queries(records)
+	return records
 
 func query_geometry(at: Dictionary, only: Callable = Callable()) -> Array[Dictionary]:
 	var records: Array[Dictionary] = []

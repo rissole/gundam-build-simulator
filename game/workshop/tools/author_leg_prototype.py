@@ -744,6 +744,9 @@ def robot_documents(check=False):
     arms=prepared_arms(trial,workshop_layout,chest)
     from author_cassette import extend as prepared_cassette
     cassette=prepared_cassette(trial,workshop_layout)
+    # Leg holder Revision 3.3: sole pallet #1 rides the crane to its rest.
+    from author_sole_pallets import extend as sole_pallet_content
+    sole_pallet=sole_pallet_content(trial,workshop_layout)
     from author_shoulders import extend as shoulder_connections
     shoulder_connections(trial,chest,arms,trial_parts,diagram)
     from author_pauldrons import extend as pauldrons_content
@@ -768,16 +771,16 @@ def robot_documents(check=False):
     for task in workshop_layout["crane"]["tasks"].values():
         if task.get("payload")!="assembly":trial["equipment"]["parts"][task["load_uid"]]["stock_position"]=list(task["source_pose"]["position"])
     from part_numbers import apply as number_parts
-    number_parts(trial_parts, trial["parts"], [trial_leg, trial_pelvis, chest, core, backpack, cassette, arms, pauldrons, head, mirrored, trial])
+    number_parts(trial_parts, trial["parts"], [trial_leg, trial_pelvis, chest, core, backpack, cassette, sole_pallet, arms, pauldrons, head, mirrored, trial])
     catalogue_images(check, {key: value for key,value in trial_parts.items() if key not in parts and "catalogue_image" not in value},trial["parts"],trial["sources"],trial["mirror_sources"])
-    return {"robot-definitions.json": dict(version=1, parts=trial_parts, assemblies={"pelvis": trial_pelvis,"chest":chest,"core":core,"backpack":backpack,"arm_cassette":cassette,**arms,**pauldrons,**head,**mirrored}, assembly_patches={"left_leg": assembly_patch(leg, trial_leg)}), "robot-content.json": trial}
+    return {"robot-definitions.json": dict(version=1, parts=trial_parts, assemblies={"pelvis": trial_pelvis,"chest":chest,"core":core,"backpack":backpack,"arm_cassette":cassette,"sole_pallet":sole_pallet,**arms,**pauldrons,**head,**mirrored}, assembly_patches={"left_leg": assembly_patch(leg, trial_leg)}), "robot-content.json": trial}
 
 
 def audit_robot(documents):
     overlay, trial = documents["robot-definitions.json"], documents["robot-content.json"]
     audit_standard_hardware({**parts, **overlay["parts"]})
     recipes = materialize_overlay(dict(parts=parts, assemblies={"left_leg": leg, "pelvis": pelvis}), overlay)["assemblies"]
-    assert set(overlay["assemblies"]) == {"pelvis","chest","core","backpack","arm_cassette","left_arm","right_arm","left_pauldron","right_pauldron","right_leg","right_foot","right_heel_pad","right_pitch_actuator","head_baseplate","head_left","head_right","head_top","head_crown"}
+    assert set(overlay["assemblies"]) == {"pelvis","chest","core","backpack","arm_cassette","sole_pallet","left_arm","right_arm","left_pauldron","right_pauldron","right_leg","right_foot","right_heel_pad","right_pitch_actuator","head_baseplate","head_left","head_right","head_top","head_crown"}
     for side in ["left","right"]:
         recipe=recipes[side+"_arm"]
         assert len(recipe["context_sources"])==22 and recipe["slots"]=={}

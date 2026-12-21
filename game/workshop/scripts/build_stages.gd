@@ -87,7 +87,7 @@ func stage_errors(stage: String) -> Array[String]:
 			for build in HIP_BUILDS:
 				var root: String=game.runtime.definition(build).get("root_slot","")
 				_need(errors,game.model.assemblies[build].slots.keys().all(func(sid):return sid==root or game.model.assemblies[build].slots[sid].is_empty()),"Fresh "+build+" must have no construction supplied.")
-			for pair in [["right_foot","right_foot_store"],["chest","chest_store"],["core","core_store"],["backpack","backpack_store"],["arm_cassette","cassette_park"],["left_arm","arm_cassette"],["right_arm","right_arm_store"],["left_leg","leg_holder"],["right_leg","leg_queue_right"]]:_location(errors,pair[0],"support:"+pair[1])
+			for pair in [["right_foot","right_foot_store"],["chest","chest_store"],["core","core_store"],["backpack","backpack_store"],["arm_cassette","cassette_park"],["left_arm","arm_cassette"],["right_arm","right_arm_store"],["left_leg","leg_holder"],["right_leg","leg_queue_right"],["sole_pallet","foot_rig_pallet"]]:_location(errors,pair[0],"support:"+pair[1])
 			for owner in ["left_leg","right_leg","pelvis"]:
 				var root: String=game.runtime.definition(owner).get("root_slot","")
 				_need(errors,model.assemblies[owner].slots.keys().all(func(sid):return sid==root or model.assemblies[owner].slots[sid].is_empty()),"Fresh "+owner+" must have no construction supplied.")
@@ -109,7 +109,7 @@ func stage_errors(stage: String) -> Array[String]:
 		"pelvis":
 			_location(errors,"pelvis","support:bulky_fixture")
 			_need(errors,fixture.rig_built() and fixture.waist_ready() and not fixture.gantry_work_fitted(),"Finish the hip on the rig with both waist locks in.")
-			for pair in [["right_foot","right_foot_store"],["chest","chest_store"],["core","core_store"],["backpack","backpack_store"],["arm_cassette","cassette_park"],["left_arm","arm_cassette"],["right_arm","right_arm_store"],["left_leg","leg_holder"],["right_leg","leg_queue_right"]]:_location(errors,pair[0],"support:"+pair[1])
+			for pair in [["right_foot","right_foot_store"],["chest","chest_store"],["core","core_store"],["backpack","backpack_store"],["arm_cassette","cassette_park"],["left_arm","arm_cassette"],["right_arm","right_arm_store"],["left_leg","leg_holder"],["right_leg","leg_queue_right"],["sole_pallet","foot_rig_pallet"]]:_location(errors,pair[0],"support:"+pair[1])
 			for owner in ["left_leg","right_leg"]:
 				var root: String=game.runtime.definition(owner).get("root_slot","")
 				_need(errors,model.assemblies[owner].slots.keys().all(func(sid):return sid==root or model.assemblies[owner].slots[sid].is_empty()),"Fresh "+owner+" must have no construction supplied.")
@@ -141,11 +141,15 @@ func stage_errors(stage: String) -> Array[String]:
 			_carrier_home(errors)
 			_need(errors,rail.active_assembly=="right_leg" and rail.can_construct(),"Select the right build on the returned leg rig.")
 			_location(errors,"right_foot","support:right_foot_store")
+			# Foot T06 brought pallet #1 home; its crane trip to the rest opens the stage.
+			_location(errors,"sole_pallet","support:foot_rig_pallet")
+			_need(errors,carrier.at_handover() and carrier.holds_pallet(),"Hold pallet #1 on the foot rig at HANDOVER.")
 		"chest":
 			for side in ["left","right"]:_leg_secured(errors,side)
 			_holder_home(errors)
 			_need(errors,not rail.engaged,"Release the leg rig from the retained legs.")
 			_carrier_home(errors)
+			_location(errors,"sole_pallet","support:pallet_rest")
 			_location(errors,"chest","support:chest_store")
 		"core":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
@@ -514,10 +518,13 @@ func _pelvis() -> String:
 
 func _leg_build(side: String) -> String:
 	var owner=side+"_leg";var crane=_equipment("service_crane")
-	# The left foot was built on the foot rig; only the right foot rides the crane.
+	# The left foot was built on the foot rig; only the right foot rides the
+	# crane, on pallet #2, once empty pallet #1 has gone to its rest (3.3).
 	var error=""
 	if side=="right":
-		error=_transfer("right_foot")
+		error=_transfer("empty_pallet")
+		if error.is_empty():error=_park()
+		if error.is_empty():error=_transfer("right_foot")
 		if not error.is_empty():return error
 		error=_park()
 		if not error.is_empty():return error
@@ -579,8 +586,8 @@ func _leg_dock(side: String) -> String:
 	error=command(rail,"next_leg")
 	if error.is_empty():error=command(rail,"clamps")
 	# Foot T06: the tailstock returns the pallet to the seat, the foot rig runs
-	# in low, bolts on, the fork opens and the rig carries the pallet home,
-	# where the right foot lands on it.
+	# in low, bolts on, the fork opens and the rig carries the pallet home; the
+	# right-leg stage then cranes it to its rest (3.3).
 	if error.is_empty():error=tail_stroke(rail,"in")
 	for action in ["advance","advance","advance"]:
 		if error.is_empty():error=command(carrier,action)

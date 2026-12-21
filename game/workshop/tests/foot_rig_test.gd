@@ -8,7 +8,9 @@ extends "res://tests/kit/harness.gd"
 ## Then sole pallet #1 between the foot rig and the leg rig's tailstock (foot
 ## T06, leg holder Revision 3.2; supplied rig states): the pallet is never
 ## nowhere, the rig runs in low under the portal carriage, bolts on at the seat
-## and carries the pallet home, where only then the right foot may land.
+## and carries the pallet home. Revision 3.3: the crane lifts empty pallet #1
+## by its lift lugs to its rest, and only then may the right foot land, on its
+## own pallet #2 (the pallets' places are derived, never saved).
 ## Supplied progress only; never playtest evidence. Left-leg docking and the
 ## right leg's start run in robot_workshop_test and `--stage=complete`.
 const Stages=preload("res://scripts/build_stages.gd")
@@ -96,6 +98,7 @@ func run() -> void:
 	expect(back.is_empty() and carrier.path==0.0 and not carrier.moving and carrier.carrying(),"Back before docking brings the foot to dispatch, through the sole support's pit "+back)
 	expect(jig.fold==1.0,"the empty jig has folded into its base")
 	pallet_recovery(game,carrier)
+	empty_pallet_trip(game,carrier)
 	var failed=checks.filter(func(check):return not check.passed).size()
 	print("FOOT_RIG ","PASS " if failed==0 else "FAIL ",checks.size()," checks")
 	quit(1 if failed else 0)
@@ -140,5 +143,54 @@ func pallet_recovery(game: Node, carrier: Node) -> void:
 	for stop in range(3):
 		if not operate(carrier,"return"):return
 	expect(carrier.path==0 and carrier.park==0.0 and carrier.holds_pallet() and carrier.pallet_frame().origin.distance_to(at_seat.origin)>1.0,"the foot rig carries the pallet home at HANDOVER: path %.2f holds %s %s"%[carrier.path,str(carrier.holds_pallet()),carrier.blocked_reason])
-	expect(carrier.receiving_error("right_foot")!="Recover the sole pallet first.","with the pallet home the right foot may land once the right leg is selected")
+	expect(carrier.receiving_error("right_foot")=="Stow the empty pallet first.","with pallet #1 home the right foot waits for its crane trip: "+carrier.receiving_error("right_foot"))
 	expect(carrier.validate(carrier.capture()).is_empty(),"the at-rest foot rig validates: "+str(carrier.validate(carrier.capture())))
+
+## Revision 3.3 after T06 (supplied: the left foot has left on its leg): the
+## crane takes empty pallet #1 by its four lift lugs off the foot rig at
+## HANDOVER (the back bolts draw as the hook takes it) to the rest beside the
+## right-foot store; the bare support then waits for the right foot on pallet #2.
+func empty_pallet_trip(game: Node, carrier: Node) -> void:
+	var stages=Stages.new(game)
+	var crane=game.equipment.get_equipment("service_crane")
+	var pallets=game.equipment.get_equipment("sole_pallets")
+	var rail=game.equipment.get_equipment("leg_rail")
+	var body: Node3D=game.runtime.node("sole_pallet")
+	var toe: MeshInstance3D=rail.layout.cradle.pieces.Pallet_toe.visual
+	var lug: MeshInstance3D=rail.layout.cradle.pieces.PalletLug_1.visual
+	expect(toe.visible and lug.visible and not body.visible and body.collision_layer==0,"the foot rig draws pallet #1 with its lift lugs; its crane body waits hidden")
+	expect(crane._ready_error("empty_pallet")=="Recover the sole pallet first.","the empty pallet waits for the left foot to leave on its leg: "+crane._ready_error("empty_pallet"))
+	var left: Dictionary=game.model.assemblies.foot
+	left.parent="left_leg";left.parent_slot="foot";left.location="parent";game.model.assemblies.left_leg.slots.foot="foot"
+	expect(crane._ready_error("empty_pallet").is_empty(),"after T06 the empty pallet is ready: "+crane._ready_error("empty_pallet"))
+	expect(pallets.state().get("pallet_1")=="foot rig" and pallets.state().get("pallet_2")=="store" and pallets.validate({}).is_empty(),"derived: pallet #1 on the foot rig, #2 in the store "+str(pallets.state()))
+	crane._select_route("empty_pallet")
+	var error: String=stages._commands(crane,["go:source","down"])
+	expect(error.is_empty(),"the spreader comes down over the foot rig: "+error)
+	stages.supply_rig(crane,true)
+	expect(carrier.sole_error("sole-")=="Detach the crane first.","the sole support holds still under the hooked pallet: "+carrier.sole_error("sole-"))
+	error=stages._commands(crane,["up"])
+	expect(error.is_empty() and game.model.assemblies.sole_pallet.location=="support:crane_rigging","the hook lifts pallet #1 off the foot rig: "+error)
+	expect(body.visible and body.collision_layer!=0 and not toe.visible and not carrier.holds_pallet() and not carrier.manual_state().bolted,"the back bolts drew: the crane carries the pallet's body and the support is bare")
+	error=stages._commands(crane,["go:receiver","down"])
+	expect(error.is_empty() and game.model.assemblies.sole_pallet.location=="support:pallet_rest","the crane sets pallet #1 on its rest: "+error)
+	expect(body.global_transform.is_equal_approx(pallets.rest_pose) and absf(body.global_position.x-(-9.6))<.001,"pallet #1 sits on the rest beside the right-foot store")
+	expect(pallets.state().get("row")==3 and pallets.validate({}).is_empty(),"derived: pallet #1 on its rest, #2 still in the store "+str(pallets.state()))
+	stages.supply_rig(crane,false)
+	error=stages._commands(crane,["up","go:park"])
+	expect(error.is_empty(),"the empty spreader parks: "+error)
+	expect(carrier.receiving_error("right_foot") not in ["Stow the empty pallet first.","Recover the sole pallet first."] and not carrier.holds_pallet(),"the bare support now waits only for the right leg's selection: "+carrier.receiving_error("right_foot"))
+	# Pallet #2 waits under the right foot on the store's stand and rides the crane with it.
+	var foot: Node3D=game.runtime.node("right_foot")
+	var piece: Dictionary=pallets.pieces[0]
+	var expected: Vector3=(foot.global_transform*pallets.root_to_sole*piece.local).origin
+	expect(piece.visual.visible and piece.body.collision_layer!=0 and piece.visual.global_position.distance_to(expected)<.001,"pallet #2 sits under the right foot in its store")
+	crane._select_route("right_foot")
+	expect(pallets.transport_shapes().size()==pallets.pieces.size() and crane.config.spec.rig_adapter=="sole_pallets","the right foot's crane load carries pallet #2's plate, pins and lugs")
+	expect(crane.points.all(func(point):return absf(absf(point.x)-.875)<.001 and absf(point.y+.702)<.001),"the spreader's four legs take the lift lugs outside the foot (|x| 0.875)")
+	# Combinations outside the table are refused.
+	game.model.assemblies.sole_pallet.location="support:foot_rig_pallet";game.model.assemblies.right_foot.location="support:foot_carrier"
+	expect(not pallets.validate({}).is_empty(),"the right foot's pallet never shares the foot rig with pallet #1")
+	game.model.assemblies.sole_pallet.location="support:pallet_rest"
+	expect(pallets.validate({}).is_empty() and pallets.state().get("row")==4,"the right foot lands on the bare support once pallet #1 is on its rest")
+	game.model.assemblies.right_foot.location="support:right_foot_store"

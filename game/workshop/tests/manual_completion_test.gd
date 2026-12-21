@@ -110,6 +110,16 @@ func run() -> void:
 	expect(reset.ticked == [true,true,true,false] and reset.current != -1,"the pallet back on the foot rig at the seat ticks the recovery but a rig left there keeps it open, got "+str(reset.ticked))
 	foot.path=0.0
 	expect(evaluate("left_leg",recovery).current == -1,"the foot rig home with the pallet completes the recovery")
+	# Revision 3.3: the crane takes empty pallet #1 to its rest and the support
+	# is bare (not bolted); the delivered trip keeps the recovery and the left
+	# reset done, and completes the right leg's "Empty pallet" page.
+	game.model.assemblies.sole_pallet.location="support:pallet_rest"
+	expect(not foot.manual_state().bolted,"the support is bare once pallet #1 is on its rest")
+	expect(evaluate("left_leg",recovery).current == -1,"pallet #1 on its rest keeps the recovery done")
+	expect(evaluate("pelvis",11).current == -1,"pallet #1 on its rest keeps the left reset done")
+	expect(evaluate("right_leg",_page_index("right_leg","Empty pallet")).current == -1,"pallet #1 on its rest completes the empty-pallet page")
+	game.model.assemblies.sole_pallet.location="support:foot_rig_pallet"
+	expect(evaluate("right_leg",_page_index("right_leg","Empty pallet")).current != -1,"pallet #1 still on the foot rig leaves the empty-pallet page to do")
 	game.model.assemblies.right_foot.location="support:foot_carrier"
 	foot.receiving_assembly="right_leg";foot.path=1.5
 	expect(evaluate("pelvis",11).current == -1,"left reset stays complete while the next delivered foot moves")
@@ -181,6 +191,7 @@ func run() -> void:
 	for id in pins.locked:pins.locked[id]=true
 	game.model.assemblies.arm_cassette.location="support:cassette_station"
 	game.model.assemblies.right_foot.parent="right_leg"
+	game.model.assemblies.sole_pallet.location="support:pallet_rest"
 	rail.active_assembly="right_leg";rail.engaged=false;rail.travel_z=rail.spec.home_z;rail.tilt_deg=0.0;rail.rise_m=0.0;rail.release=0.0;rail.index_x=rail.spec.lanes.parking
 	foot.path=0.0
 	crane.task="head_crown";crane.station="park";crane.raised=true

@@ -5618,9 +5618,18 @@
           "completed_by": {
             "all": [
               {
-                "machine": "service_crane",
-                "task": "right_foot",
-                "phase": "delivered"
+                "any": [
+                  {
+                    "machine": "service_crane",
+                    "task": "empty_pallet",
+                    "phase": "delivered"
+                  },
+                  {
+                    "machine": "service_crane",
+                    "task": "right_foot",
+                    "phase": "delivered"
+                  }
+                ]
               },
               {
                 "owner": "pelvis",
@@ -25446,6 +25455,97 @@
           "view": "overview",
           "slots": [],
           "body": "To remove a part, attach the crane to it before Z takes out its hardware, newest first. Unplug FA-605-R before removing the shin. Detach the crane only once the part is back on its rig."
+        },
+        {
+          "title": "Empty pallet",
+          "goal": "Crane the empty pallet from the foot rig to its rest in the Foot Bay.",
+          "slots": [],
+          "objectives": [
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_call",
+              "task": "empty_pallet",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "empty_pallet",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_pickup",
+              "task": "empty_pallet",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "empty_pallet",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_land",
+              "task": "empty_pallet",
+              "requires_state": {
+                "machine": "service_crane",
+                "task": "empty_pallet",
+                "phase": "arrived"
+              },
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "empty_pallet",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_release",
+              "task": "empty_pallet",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "empty_pallet",
+                "phase": "released"
+              }
+            }
+          ],
+          "view": "components",
+          "context_sources": [],
+          "diagram_views": [
+            {
+              "title": "Empty pallet",
+              "sources": [],
+              "context": [],
+              "offsets": {},
+              "direction": [
+                -1,
+                1,
+                1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.08
+            }
+          ],
+          "machine_scope": {
+            "service_crane": {
+              "task": "empty_pallet"
+            }
+          },
+          "completed_by": {
+            "all": [
+              {
+                "machine": "service_crane",
+                "task": "empty_pallet",
+                "phase": "released"
+              }
+            ]
+          }
         }
       ]
     },
@@ -29364,6 +29464,46 @@
           ]
         }
       ]
+    },
+    "sole_pallet": {
+      "title": "Sole pallet",
+      "carry_class": "equipment",
+      "bounds": [
+        2.1,
+        0.27,
+        3.5
+      ],
+      "work_locations": [
+        "support"
+      ],
+      "interaction": "components",
+      "context_sources": [
+        "SP-toe",
+        "SP-heel",
+        "SP-side_-1",
+        "SP-pin_-1",
+        "SP-side_1",
+        "SP-pin_1",
+        "SP-lug_1",
+        "SP-lug_2",
+        "SP-lug_3",
+        "SP-lug_4"
+      ],
+      "slots": {},
+      "supplied_milestones": [
+        "prepared"
+      ],
+      "milestones": {
+        "prepared": []
+      },
+      "manual": [
+        {
+          "title": "Sole pallet",
+          "view": "overview",
+          "slots": [],
+          "body": "Lift it by its four lift lugs."
+        }
+      ]
     }
   },
   "assembly_patches": {
@@ -30514,6 +30654,11 @@
               "all": [
                 {
                   "any": [
+                    {
+                      "machine": "service_crane",
+                      "task": "empty_pallet",
+                      "phase": "delivered"
+                    },
                     {
                       "machine": "service_crane",
                       "task": "right_foot",

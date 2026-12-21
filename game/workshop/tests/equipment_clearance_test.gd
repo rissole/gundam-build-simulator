@@ -224,8 +224,9 @@ const ARMOUR = ["skirt","plate","guard_","cap_","band","thigh","calf"]
 
 ## The sole is the robot's ground datum, exact in every model: a standing foot
 ## at the bottom of the rise keeps the rig's fixed 0.2 m above the floor.
+## A sole pallet under it is exact equipment geometry and keeps the same.
 func _required(box_id: String, collider: String) -> float:
-	if collider=="floor" and box_id in ["foot_shell","ankle_guards"]:return .15
+	if collider=="floor" and (box_id in ["foot_shell","ankle_guards"] or box_id.begins_with("pallet_")):return .15
 	return MARGIN
 
 func _row(equipment: String, state: String, load_box: String, other: String, clearance: float, required: float, member: String) -> void:
@@ -433,21 +434,39 @@ func _foot_states() -> void:
 	var foot_location: String=game.model.assemblies.foot.location
 	game.model.assemblies.foot.location="support:foot_carrier";fixture.rear_clamps_closed=false;fixture.fold=1.0;fixture._pose()
 	carrier.park=0.0;carrier._pose()
-	for task in ["right_foot"]:
+	# Leg holder Revision 3.3: the right foot rides the crane on pallet #2 (its
+	# plate, pins and lift lugs travel with it; its store bodies are the load's
+	# own), and empty pallet #1 rides from the foot rig to its rest.
+	var pallets=game.equipment.get_equipment("sole_pallets")
+	var root_to_sole: Vector3=-AssemblyRuntime.vec(game.leg_layout.layout().foot_carrier.root_offset)
+	var pallet_boxes: Array=[];var right_pallet: Array=[]
+	for record in cradle.pallet_records(Transform3D.IDENTITY):
+		var box={"id":"pallet_"+str(record.id).trim_prefix("Pallet").trim_prefix("_").to_lower(),"armour":false,"socket":false,"center":record.pose.origin,"size":record.size}
+		pallet_boxes.append(box);right_pallet.append(box.merged({"center":record.pose.origin+root_to_sole},true))
+	for task in ["right_foot","empty_pallet"]:
 		var route: Array=game.leg_layout.crane_contract(task).route
 		# The source store holds the foot at the first pose; the carrier
-		# receives it over the last two legs (approach and set-down).
+		# receives it over the last two legs (approach and set-down). Pallet #1
+		# leaves the foot rig and lands on the rest pads.
 		var source: Array[RID]=clamps.duplicate()
-		var store_prefix=task+"_store_"
-		for id in blockout.pieces:
-			if id.begins_with(store_prefix) and blockout.pieces[id].has("body"):source.append(blockout.pieces[id].body.get_rid())
+		var landing: Array[RID]=carrier_rids
+		var loads: Array=[{"name":task,"boxes":boxes},{"name":"pallet_2","boxes":right_pallet}]
+		if task=="right_foot":
+			var store_prefix=task+"_store_"
+			for id in blockout.pieces:
+				if id.begins_with(store_prefix) and blockout.pieces[id].has("body"):source.append(blockout.pieces[id].body.get_rid())
+			source.append_array(pallets.right_rids())
+		else:
+			source.append_array(carrier_rids)
+			landing=pallets.hardware
+			loads=[{"name":"pallet_1","boxes":pallet_boxes}]
 		for leg in range(route.size()-1):
 			for t in [0.0,.5]:
 				var pose: Transform3D=route[leg].interpolate_with(route[leg+1],t)
 				var rids: Array[RID]=clamps
 				if leg==0 and t==0.0:rids=source
-				elif leg>=route.size()-3:rids=carrier_rids
-				measure("crane",task+" crane trip, leg %d at %d%%"%[leg+1,int(t*100)],[{"name":task,"frame":pose,"boxes":boxes}],[],rids)
+				elif leg>=route.size()-3:rids=landing
+				measure("crane",task+" crane trip, leg %d at %d%%"%[leg+1,int(t*100)],loads.map(func(item):return item.merged({"frame":pose})),[],rids)
 	# The empty rig awaits the foot: strongback deployed, headstock parked,
 	# tailstock parked high and OPEN.
 	var awaiting=_rail_state("left_leg",_station({"headstock":0.0,"tail_carriage":1.0,"tail_quill":0.0,"latched":false}))

@@ -2725,6 +2725,17 @@
         -0.95,
         17.1
       ]
+    },
+    {
+      "id": "sole_pallet",
+      "definition": "sole_pallet",
+      "label": "Sole pallet",
+      "location": "support:foot_rig_pallet",
+      "home": [
+        14.1,
+        0.55,
+        5.3
+      ]
     }
   ],
   "supports": {
@@ -2770,7 +2781,8 @@
         "head_left",
         "head_right",
         "head_top",
-        "head_crown"
+        "head_crown",
+        "sole_pallet"
       ],
       "assembly_ids": [
         "foot",
@@ -2788,7 +2800,8 @@
         "head_left",
         "head_right",
         "head_top",
-        "head_crown"
+        "head_crown",
+        "sole_pallet"
       ]
     },
     "left_shelf_0": {
@@ -3172,6 +3185,22 @@
       ],
       "assembly_ids": [
         "head_crown"
+      ]
+    },
+    "foot_rig_pallet": {
+      "assemblies": [
+        "sole_pallet"
+      ],
+      "assembly_ids": [
+        "sole_pallet"
+      ]
+    },
+    "pallet_rest": {
+      "assemblies": [
+        "sole_pallet"
+      ],
+      "assembly_ids": [
+        "sole_pallet"
       ]
     }
   },
@@ -60360,6 +60389,496 @@
             1
           ]
         }
+      ]
+    },
+    "SP-toe": {
+      "family": "SP-PALLET",
+      "position": [
+        0.0,
+        -0.077,
+        -1.45
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "primitives": [
+        {
+          "shape": "box",
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            1.6,
+            0.15,
+            2.2
+          ]
+        }
+      ],
+      "motion_shapes": [
+        {
+          "type": "box",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            1.6,
+            0.15,
+            2.2
+          ]
+        }
+      ],
+      "mass_kg": 4118.4,
+      "mass_center": [
+        0.0,
+        -0.077,
+        -1.45
+      ]
+    },
+    "SP-heel": {
+      "family": "SP-PALLET",
+      "position": [
+        0.0,
+        -0.077,
+        0.65
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "primitives": [
+        {
+          "shape": "box",
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            1.6,
+            0.15,
+            0.6
+          ]
+        }
+      ],
+      "motion_shapes": [
+        {
+          "type": "box",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            1.6,
+            0.15,
+            0.6
+          ]
+        }
+      ],
+      "mass_kg": 1123.2,
+      "mass_center": [
+        0.0,
+        -0.077,
+        0.65
+      ]
+    },
+    "SP-side_-1": {
+      "family": "SP-PALLET",
+      "position": [
+        -0.575,
+        -0.077,
+        0.0
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "primitives": [
+        {
+          "shape": "box",
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.45,
+            0.15,
+            0.7
+          ]
+        }
+      ],
+      "motion_shapes": [
+        {
+          "type": "box",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.45,
+            0.15,
+            0.7
+          ]
+        }
+      ],
+      "mass_kg": 368.55,
+      "mass_center": [
+        -0.575,
+        -0.077,
+        0.0
+      ]
+    },
+    "SP-pin_-1": {
+      "family": "SP-PALLET",
+      "position": [
+        -0.925,
+        -0.077,
+        0.0
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "primitives": [
+        {
+          "shape": "box",
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.25,
+            0.12,
+            0.12
+          ]
+        }
+      ],
+      "motion_shapes": [
+        {
+          "type": "box",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.25,
+            0.12,
+            0.12
+          ]
+        }
+      ],
+      "mass_kg": 28.08,
+      "mass_center": [
+        -0.925,
+        -0.077,
+        0.0
+      ]
+    },
+    "SP-side_1": {
+      "family": "SP-PALLET",
+      "position": [
+        0.575,
+        -0.077,
+        0.0
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "primitives": [
+        {
+          "shape": "box",
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.45,
+            0.15,
+            0.7
+          ]
+        }
+      ],
+      "motion_shapes": [
+        {
+          "type": "box",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.45,
+            0.15,
+            0.7
+          ]
+        }
+      ],
+      "mass_kg": 368.55,
+      "mass_center": [
+        0.575,
+        -0.077,
+        0.0
+      ]
+    },
+    "SP-pin_1": {
+      "family": "SP-PALLET",
+      "position": [
+        0.925,
+        -0.077,
+        0.0
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "primitives": [
+        {
+          "shape": "box",
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.25,
+            0.12,
+            0.12
+          ]
+        }
+      ],
+      "motion_shapes": [
+        {
+          "type": "box",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.25,
+            0.12,
+            0.12
+          ]
+        }
+      ],
+      "mass_kg": 28.08,
+      "mass_center": [
+        0.925,
+        -0.077,
+        0.0
+      ]
+    },
+    "SP-lug_1": {
+      "family": "SP-PALLET",
+      "position": [
+        -0.875,
+        -0.027,
+        -2.25
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "primitives": [
+        {
+          "shape": "box",
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.15,
+            0.25,
+            0.12
+          ]
+        }
+      ],
+      "motion_shapes": [
+        {
+          "type": "box",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.15,
+            0.25,
+            0.12
+          ]
+        }
+      ],
+      "mass_kg": 35.1,
+      "mass_center": [
+        -0.875,
+        -0.027,
+        -2.25
+      ]
+    },
+    "SP-lug_2": {
+      "family": "SP-PALLET",
+      "position": [
+        0.875,
+        -0.027,
+        -2.25
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "primitives": [
+        {
+          "shape": "box",
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.15,
+            0.25,
+            0.12
+          ]
+        }
+      ],
+      "motion_shapes": [
+        {
+          "type": "box",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.15,
+            0.25,
+            0.12
+          ]
+        }
+      ],
+      "mass_kg": 35.1,
+      "mass_center": [
+        0.875,
+        -0.027,
+        -2.25
+      ]
+    },
+    "SP-lug_3": {
+      "family": "SP-PALLET",
+      "position": [
+        -0.875,
+        -0.027,
+        0.65
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "primitives": [
+        {
+          "shape": "box",
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.15,
+            0.25,
+            0.12
+          ]
+        }
+      ],
+      "motion_shapes": [
+        {
+          "type": "box",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.15,
+            0.25,
+            0.12
+          ]
+        }
+      ],
+      "mass_kg": 35.1,
+      "mass_center": [
+        -0.875,
+        -0.027,
+        0.65
+      ]
+    },
+    "SP-lug_4": {
+      "family": "SP-PALLET",
+      "position": [
+        0.875,
+        -0.027,
+        0.65
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "primitives": [
+        {
+          "shape": "box",
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.15,
+            0.25,
+            0.12
+          ]
+        }
+      ],
+      "motion_shapes": [
+        {
+          "type": "box",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.15,
+            0.25,
+            0.12
+          ]
+        }
+      ],
+      "mass_kg": 35.1,
+      "mass_center": [
+        0.875,
+        -0.027,
+        0.65
       ]
     }
   },

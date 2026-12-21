@@ -77,7 +77,7 @@ works only behind its closed fore hook (`hook_order_error`). Geometry: `GRIP` in
 motion: `module_supports.gd` (`hook_frames`).
 
 **Leg rig.** The leg holder follows [leg holder and gantry grip](../../design/game/leg-holder-and-gantry-grip.md)
-Revision 3.2 (`scripts/indexed_leg_rail.gd`, geometry in `scripts/leg_cradle.gd`,
+Revision 3.3 (`scripts/indexed_leg_rail.gd`, geometry in `scripts/leg_cradle.gd`,
 interlocks in `scripts/leg_rig_interlocks.gd`, controls in `scripts/leg_rig_panel.gd`).
 Controls: drag the **tailstock** grip on the portal (push IN: the arm slides run
 onto the sole pallet's lug pins; pull AWAY, or OPEN once the foot rig is bolted to
@@ -88,8 +88,10 @@ deck (STOW, LOW, HIGH); the **transfer table lever**; the **bogie box** (TO BAY,
 TO TABLE, NEXT LEG); RISE/LOWER on each **bay tower**; and the **leg clamps**
 switch. The empty holder only moves released (struts folded). The foot rig's
 **Next** at the seat withdraws it from the pallet (foot T05); after the left leg
-docks, tailstock IN and **Next** from dispatch bring the pallet back (T06), and
-the right foot lands on it. A player on a gallery, stair or the table rides only
+docks, tailstock IN and **Next** from dispatch bring the pallet back (T06). The
+crane's **Empty pallet** trip then takes it to its rest beside the right-foot
+store, and the right foot lands on the bare support on its own pallet #2
+(`scripts/sole_pallets.gd`: pallet places are derived, never saved). A player on a gallery, stair or the table rides only
 the motions that move it; any other stroke waits for them (`_with_moving_passengers`).
 Layout keys: `workshop.rail` from `tools/author_workshop_blockout.py`.
 
@@ -267,8 +269,8 @@ and deliver the hip assembly first. The original leg-only journey's evidence is
 6. Full hip retention lets the **leg clamps** switch RELEASE the holder. The
    secured leg stays mounted; the empty holder lowers, returns and switches to
    the right hand (NEXT LEG, GRAB), then the foot rig recovers the pallet. The
-   right leg follows the same steps with the supplied right foot, landed on that
-   pallet.
+   crane takes that empty pallet to its rest, and the right leg follows the
+   same steps with the supplied right foot, landed on its own pallet.
 
 Use **Z** to correct mistakes, subject to the existing support and dependency
 guards. Before undoing hip retention, bring the empty holder back under the leg

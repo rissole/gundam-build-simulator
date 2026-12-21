@@ -1,5 +1,5 @@
 extends "res://tests/kit/harness.gd"
-## The leg holder (design/game/leg-holder-and-gantry-grip.md, Revision 3.2) with
+## The leg holder (design/game/leg-holder-and-gantry-grip.md, Revision 3.3) with
 ## its real geometry and a small supplied model: physical controls, the
 ## tailstock, headstock and gallery strokes, the empty-holder rule, the turnover
 ## cycle on the heads, riders who are in a stroke's way, travel and the tower's
@@ -38,14 +38,18 @@ class Gantry extends WorkshopEquipment:
 class Pins extends WorkshopEquipment:
 	var locked := false
 	func group_ready(_group: String, _data: Dictionary = {}) -> bool:return locked
-## The foot rig's pallet facts the rail reads (foot T04–T06).
+## The foot rig's pallet facts the rail reads (foot T04–T06). `pallet`: the
+## support carries a pallet (3.3: bare between the empty pallet's trip and the
+## right foot's landing on pallet #2).
 class Carrier extends WorkshopEquipment:
 	var bolted := false
 	var home := true
+	var pallet := true
 	var frame := Transform3D.IDENTITY
 	var hardware: Array[RID] = []
 	func bolted_at_seat() -> bool:return bolted
 	func clear_of_leg() -> bool:return home
+	func holds_pallet() -> bool:return pallet
 	func pallet_frame() -> Transform3D:return frame
 var game: Game
 var rail
@@ -316,6 +320,16 @@ func run() -> void:
 	# Foot T06 returns the pallet to the foot rig: tailstock IN, rig bolted, OPEN.
 	stroke("in");carrier.bolted=true;stroke("open");carrier.bolted=false
 	expect(rail.tailstock_state()=="open" and not rail.tail_latched,"OPEN leaves the pallet on the foot rig")
+	# Revision 3.3: the rig draws whichever pallet the foot rig has, lift lugs
+	# included, and none while the support is bare (pallet #1 on its rest).
+	var pieces: Dictionary=holder.cradle.pieces
+	var lugs: Array=pieces.keys().filter(func(id):return str(id).begins_with("PalletLug_"))
+	expect(lugs.size()==4 and pieces.Pallet_toe.visual.visible and lugs.all(func(id):return pieces[id].visual.visible),"pallet #1 on the foot rig shows its plate and four lift lugs")
+	carrier.pallet=false;rail.sync_pallet()
+	expect(not pieces.Pallet_toe.visual.visible and pieces.Pallet_toe.body.collision_layer==0 and lugs.all(func(id):return not pieces[id].visual.visible),"the bare support shows no pallet")
+	carrier.frame=Transform3D(Basis.IDENTITY,Vector3(0,0,.5));carrier.pallet=true;rail.sync_pallet()
+	expect(pieces.Pallet_toe.visual.visible and pieces.Pallet_toe.body.collision_layer!=0 and holder.cradle.pallet_rids().size()==10,"pallet #2 under the right foot is the same pallet pieces, posed by the foot rig")
+	carrier.frame=Transform3D.IDENTITY;rail.sync_pallet()
 	expect(rail.request("next_leg").is_empty() and rail.active_assembly=="right_leg" and rail.lane=="right" and rail.release==5,"NEXT LEG switches to the right hand with the struts folded")
 	clamps();expect(rail.release==0 and rail.hand()==1,"GRAB deploys the right strongback")
 	var right=rail.snapshot_pose(rail._state())

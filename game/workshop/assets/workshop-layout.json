@@ -27,6 +27,7 @@
         "fork",
         "spar"
       ],
+      "empty_pallet",
       "right_foot",
       "right_shin",
       "right_fork",
@@ -1303,6 +1304,41 @@
               1.05
             ]
           ]
+        },
+        "empty_pallet": {
+          "side": [
+            1,
+            0,
+            0
+          ],
+          "offset": 4.55,
+          "deck_y": -1.72,
+          "boarding_offset": [
+            0.02,
+            0.035,
+            2.1
+          ],
+          "pickup_capture": {
+            "radius": 0.85,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.85,
+            "height": 0.85
+          },
+          "lamp_offsets": [
+            [
+              1.2,
+              -0.25,
+              -2.0
+            ],
+            [
+              1.2,
+              -0.25,
+              0.4
+            ]
+          ],
+          "call_lane": "front"
         }
       }
     },
@@ -1386,7 +1422,8 @@
       "right_foot_store": {
         "title": "Right foot rig",
         "supports": [
-          "right_foot_store"
+          "right_foot_store",
+          "pallet_rest"
         ]
       },
       "chest_store": {
@@ -2175,47 +2212,89 @@
         "receiver_equipment": "leg_rail"
       },
       "right_foot": {
-        "title": "Prepared right foot",
-        "payload": "assembly",
-        "load_uid": "right_foot",
-        "owner": "right_foot",
-        "slot": "",
-        "source_support": "right_foot_store",
-        "support": "crane_rigging",
-        "receiver_support": "foot_carrier",
-        "receiver_equipment": "foot_carrier",
-        "follow_owner": "right_leg",
-        "secured": {
-          "milestone": ""
-        },
         "endpoint_ids": [
           "magnet_a",
           "magnet_b",
           "magnet_c",
           "magnet_d"
         ],
+        "magnetic_normal": [
+          0,
+          1,
+          0
+        ],
+        "rig_adapter": "sole_pallets",
+        "rig_clearance": 2.1,
+        "up_y": 6.9,
+        "rack_contacts": [],
+        "console_position": [
+          7.8,
+          0,
+          22.8
+        ],
+        "overhead_y": 23.0,
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "secured": {
+          "milestone": ""
+        },
+        "support": "crane_rigging",
+        "payload": "assembly",
+        "slot": "",
+        "title": "Prepared right foot",
+        "load_uid": "right_foot",
+        "owner": "right_foot",
+        "source_support": "right_foot_store",
+        "receiver_support": "foot_carrier",
+        "receiver_equipment": "foot_carrier",
+        "follow_owner": "right_leg",
         "magnetic_points": {
-          "foot_front_left": [
-            -0.5,
-            -0.36,
-            -0.2
+          "pallet_lug_1": [
+            -0.875,
+            -0.702,
+            -1.55
           ],
-          "foot_front_right": [
-            0.5,
-            -0.36,
-            -0.2
+          "pallet_lug_2": [
+            0.875,
+            -0.702,
+            -1.55
           ],
-          "foot_rear_left": [
-            -0.5,
-            -0.36,
-            1.2
+          "pallet_lug_3": [
+            -0.875,
+            -0.702,
+            1.35
           ],
-          "foot_rear_right": [
-            0.5,
-            -0.36,
-            1.2
+          "pallet_lug_4": [
+            0.875,
+            -0.702,
+            1.35
           ]
         },
+        "spreader_points": [
+          [
+            -0.875,
+            0,
+            -1.55
+          ],
+          [
+            0.875,
+            0,
+            -1.55
+          ],
+          [
+            -0.875,
+            0,
+            1.35
+          ],
+          [
+            0.875,
+            0,
+            1.35
+          ]
+        ],
         "source_pose": {
           "position": [
             -7,
@@ -2284,21 +2363,7 @@
             0
           ],
           "distance": 0.08
-        },
-        "rig_clearance": 1.5,
-        "up_y": 6.9,
-        "rack_contacts": [],
-        "console_position": [
-          7.8,
-          0,
-          22.8
-        ],
-        "overhead_y": 23.0,
-        "park_position": [
-          8.4,
-          0,
-          18
-        ]
+        }
       },
       "pelvis": {
         "title": "Hip assembly",
@@ -6574,6 +6639,160 @@
           ]
         ],
         "mate_top_level": true
+      },
+      "empty_pallet": {
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b",
+          "magnet_c",
+          "magnet_d"
+        ],
+        "magnetic_normal": [
+          0,
+          1,
+          0
+        ],
+        "rig_adapter": "sole_pallets",
+        "rig_clearance": 2.1,
+        "up_y": 6.9,
+        "rack_contacts": [],
+        "console_position": [
+          7.8,
+          0,
+          22.8
+        ],
+        "overhead_y": 23.0,
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "secured": {
+          "milestone": ""
+        },
+        "support": "crane_rigging",
+        "payload": "assembly",
+        "slot": "",
+        "title": "Empty pallet",
+        "load_uid": "sole_pallet",
+        "owner": "sole_pallet",
+        "source_support": "foot_rig_pallet",
+        "source_equipment": "foot_carrier",
+        "receiver_support": "pallet_rest",
+        "receiver_equipment": "sole_pallets",
+        "magnetic_points": {
+          "pallet_lug_1": [
+            -0.875,
+            0.098,
+            -2.25
+          ],
+          "pallet_lug_2": [
+            0.875,
+            0.098,
+            -2.25
+          ],
+          "pallet_lug_3": [
+            -0.875,
+            0.098,
+            0.65
+          ],
+          "pallet_lug_4": [
+            0.875,
+            0.098,
+            0.65
+          ]
+        },
+        "spreader_points": [
+          [
+            -0.875,
+            0,
+            -2.25
+          ],
+          [
+            0.875,
+            0,
+            -2.25
+          ],
+          [
+            -0.875,
+            0,
+            0.65
+          ],
+          [
+            0.875,
+            0,
+            0.65
+          ]
+        ],
+        "source_pose": {
+          "position": [
+            14.1,
+            0.55,
+            5.3
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -9.6,
+            0.452,
+            13.0
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "route_positions": [
+          [
+            14.1,
+            0.55,
+            5.3
+          ],
+          [
+            14.1,
+            5.0,
+            5.3
+          ],
+          [
+            -7.0,
+            5.0,
+            5.3
+          ],
+          [
+            -7.0,
+            5.0,
+            13.0
+          ],
+          [
+            -9.6,
+            5.0,
+            13.0
+          ],
+          [
+            -9.6,
+            0.532,
+            13.0
+          ],
+          [
+            -9.6,
+            0.452,
+            13.0
+          ]
+        ],
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.08
+        }
       }
     }
   },
@@ -7765,7 +7984,16 @@
           0.8,
           1.05
         ],
-        "pin": 0.12
+        "pin": 0.12,
+        "lugs": {
+          "x": [
+            0.8,
+            0.95
+          ],
+          "z": 1.45,
+          "top": 0.1,
+          "length": 0.12
+        }
       },
       "galleries": {
         "deck": [
@@ -7930,6 +8158,18 @@
           0
         ]
       }
+    },
+    "pallet_rest": {
+      "position": [
+        -9.6,
+        0.452,
+        13.0
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ]
     },
     "chest_storage": {
       "position": [
@@ -13195,65 +13435,193 @@
         "solid": false
       },
       {
-        "id": "right_foot_store_mast_-1",
+        "id": "right_foot_store_mast_1",
         "parent": "",
         "position": [
-          -7.43,
-          0.58,
-          13.43
+          -7.55,
+          0.489,
+          11.0
         ],
         "size": [
           0.12,
-          1.16,
-          0.18
+          0.978,
+          0.12
         ],
         "material": "steel",
         "solid": true
       },
       {
-        "id": "right_foot_store_sole_-1",
+        "id": "right_foot_store_pad_1",
         "parent": "",
         "position": [
-          -7.43,
-          1.165,
-          13.43
+          -7.55,
+          1.013,
+          11.0
         ],
         "size": [
-          0.18,
+          0.3,
           0.07,
-          0.66
+          0.3
         ],
         "material": "yellow",
         "solid": true
       },
       {
-        "id": "right_foot_store_mast_1",
+        "id": "right_foot_store_mast_2",
         "parent": "",
         "position": [
-          -6.57,
-          0.58,
-          13.43
+          -6.45,
+          0.489,
+          11.0
         ],
         "size": [
           0.12,
-          1.16,
-          0.18
+          0.978,
+          0.12
         ],
         "material": "steel",
         "solid": true
       },
       {
-        "id": "right_foot_store_sole_1",
+        "id": "right_foot_store_pad_2",
         "parent": "",
         "position": [
-          -6.57,
-          1.165,
-          13.43
+          -6.45,
+          1.013,
+          11.0
         ],
         "size": [
-          0.18,
+          0.3,
           0.07,
-          0.66
+          0.3
+        ],
+        "material": "yellow",
+        "solid": true
+      },
+      {
+        "id": "right_foot_store_mast_3",
+        "parent": "",
+        "position": [
+          -7.55,
+          0.489,
+          13.4
+        ],
+        "size": [
+          0.12,
+          0.978,
+          0.12
+        ],
+        "material": "steel",
+        "solid": true
+      },
+      {
+        "id": "right_foot_store_pad_3",
+        "parent": "",
+        "position": [
+          -7.55,
+          1.013,
+          13.4
+        ],
+        "size": [
+          0.3,
+          0.07,
+          0.3
+        ],
+        "material": "yellow",
+        "solid": true
+      },
+      {
+        "id": "right_foot_store_mast_4",
+        "parent": "",
+        "position": [
+          -6.45,
+          0.489,
+          13.4
+        ],
+        "size": [
+          0.12,
+          0.978,
+          0.12
+        ],
+        "material": "steel",
+        "solid": true
+      },
+      {
+        "id": "right_foot_store_pad_4",
+        "parent": "",
+        "position": [
+          -6.45,
+          1.013,
+          13.4
+        ],
+        "size": [
+          0.3,
+          0.07,
+          0.3
+        ],
+        "material": "yellow",
+        "solid": true
+      },
+      {
+        "id": "pallet_rest_pad_1",
+        "parent": "",
+        "position": [
+          -10.15,
+          0.15,
+          11.0
+        ],
+        "size": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "material": "yellow",
+        "solid": true
+      },
+      {
+        "id": "pallet_rest_pad_2",
+        "parent": "",
+        "position": [
+          -9.05,
+          0.15,
+          11.0
+        ],
+        "size": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "material": "yellow",
+        "solid": true
+      },
+      {
+        "id": "pallet_rest_pad_3",
+        "parent": "",
+        "position": [
+          -10.15,
+          0.15,
+          13.4
+        ],
+        "size": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "material": "yellow",
+        "solid": true
+      },
+      {
+        "id": "pallet_rest_pad_4",
+        "parent": "",
+        "position": [
+          -9.05,
+          0.15,
+          13.4
+        ],
+        "size": [
+          0.3,
+          0.3,
+          0.3
         ],
         "material": "yellow",
         "solid": true

@@ -129,8 +129,9 @@ def bind(recipes, chapters):
             if any(o.get("machine") == "foot_carrier" and o.get("command") == "recover" for o in objectives):
                 # Foot T06 (Revision 3.2): the fork is open and the foot rig is
                 # home bolted to pallet #1 with the right hand selected; the
-                # right foot's delivery onto it is durable proof.
-                proofs.append(dict(any=[transport("right_foot", "delivered"),
+                # empty pallet's trip to its rest (3.3) and the right foot's
+                # delivery are durable proof.
+                proofs.append(dict(any=[transport("empty_pallet", "delivered"), transport("right_foot", "delivered"),
                                         dict(all=[state("leg_rail", active_assembly="right_leg", tailstock="open"), state("foot_carrier", bolted=True, stop=0)])]))
             if "leg_rail" in machines and not seat:
                 commands = {o.get("command") for o in objectives if o.get("machine") == "leg_rail"}
@@ -141,8 +142,9 @@ def bind(recipes, chapters):
                     if side == "left_leg":
                         # Receiving the next foot already requires both rigs
                         # reset and the right build selected. Keep that evidence
-                        # while the foot subsequently moves toward its leg.
-                        proofs.append(transport("right_foot", "delivered"))
+                        # while the foot subsequently moves toward its leg; the
+                        # empty pallet's trip before it (3.3) needs the same.
+                        proofs.append(dict(any=[transport("empty_pallet", "delivered"), transport("right_foot", "delivered")]))
                     else:
                         proofs.append(dict(all=[state("leg_rail", active_assembly="right_leg", engaged=False, parked=True),
                                                 state("foot_carrier", stop=0)]))

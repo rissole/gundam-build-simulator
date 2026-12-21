@@ -43,7 +43,7 @@
     {"id": "left_leg_dock", "title": "Left-leg docking", "after": ["left_leg_build", "hip_cylinders_a"],
      "steps": [["pelvis", 1], ["pelvis", 2], ["pelvis", 3], ["pelvis", 4], ["pelvis", 5], ["pelvis", 6], ["pelvis", 7], ["pelvis", 8], ["pelvis", 9], ["pelvis", 10], ["pelvis", 11], ["left_leg", 14]]},
     {"id": "right_leg_build", "title": "Right-leg construction", "after": ["left_leg_dock"],
-     "steps": [["right_leg", 1], ["right_leg", 2], ["right_leg", 3], ["right_leg", 4], ["right_leg", 5], ["right_leg", 6], ["right_leg", 7], ["right_leg", 8], ["right_leg", 9], ["right_leg", 10], ["right_leg", 11], ["right_leg", 12]]},
+     "steps": [["right_leg", 15], ["right_leg", 1], ["right_leg", 2], ["right_leg", 3], ["right_leg", 4], ["right_leg", 5], ["right_leg", 6], ["right_leg", 7], ["right_leg", 8], ["right_leg", 9], ["right_leg", 10], ["right_leg", 11], ["right_leg", 12]]},
     {"id": "hip_cylinders_b", "title": "Hip cylinders, right", "after": ["left_leg_dock"],
      "steps": [["cyl_4", 0], ["cyl_5", 0], ["cyl_6", 0], ["cyl_4", 1], ["cyl_5", 1], ["cyl_6", 1], ["cyl_4", 2], ["cyl_5", 2], ["cyl_6", 2], ["cyl_4", 3], ["cyl_5", 3], ["cyl_6", 3], ["cyl_4", 4], ["cyl_5", 4], ["cyl_6", 4], ["cyl_4", 5], ["cyl_5", 5], ["cyl_6", 5], ["cyl_4", 6], ["cyl_5", 6], ["cyl_6", 6], ["cyl_4", 7], ["cyl_5", 7], ["cyl_6", 7], ["cyl_4", 8], ["cyl_5", 8], ["cyl_6", 8]]},
     {"id": "right_leg_dock", "title": "Right-leg docking", "after": ["right_leg_build", "hip_cylinders_b"],

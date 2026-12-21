@@ -6,17 +6,23 @@ extends CraneParticipant
 ## bolted, then withdraws (foot T05) and returns low under the portal carriage,
 ## leaving the pallet on the fork. After the leg has left the station it runs
 ## back in low, rises to the pallet's back and bolts on (foot T06); once the
-## tailstock opens it carries the pallet home, where the right foot lands on it.
+## tailstock opens it carries the pallet home. Revision 3.3: the crane takes
+## empty pallet #1 off there to its rest (the back bolts draw as the hook takes
+## it: this is the `empty_pallet` trip's source station), and the right foot
+## then lands on the bare support on its own pallet #2 (sole_pallets.gd).
 signal changed
 const Layout = preload("res://scripts/hangar_layout.gd")
 const EquipmentMotion = preload("res://scripts/equipment_motion.gd")
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
+const SolePallets = preload("res://scripts/sole_pallets.gd")
 const MANUAL_COMMANDS = ["advance:1","advance:2","advance:3","return:home","sole:handover","withdraw","recover"]
 ## The sole support parks flush in the rig base while the foot jig builds the
 ## left foot (park 1), and rises to the handover pose (park 0), the dispatch stop.
 const SOLE_HOLDS = ["sole+","sole-"]
 const SOLE_SPEED = .25
+## Sole pallet #1's model record: the crane's empty_pallet load (Revision 3.3).
+const PALLET = "sole_pallet"
 var layout: Node3D
 var assembly_id = "foot"
 var receiving_assembly = "left_leg"
@@ -111,16 +117,27 @@ func _load_changed() -> void:
 	assembly_id=occupant;receiving_assembly=spec.assignments[occupant]
 	_pose()
 
+## A foot arrives on its own pallet (3.3): the sole support must be bare, the
+## empty pallet stowed and the fork empty.
 func can_receive(assembly: String) -> bool:
 	if not spec.assignments.has(assembly):return false
 	var rail=game.equipment.get_equipment("leg_rail")
-	return path==0 and withdrawal==0 and park==0 and not moving and handoff.is_empty() and holds_pallet() and game.model.support_occupant(spec.support).is_empty() and rail.can_construct() and rail.active_assembly==spec.assignments[assembly]
+	return path==0 and withdrawal==0 and park==0 and not moving and handoff.is_empty() and not _fork_holds() and _rig_pallet()==0 and game.model.support_occupant(spec.support).is_empty() and rail.can_construct() and rail.active_assembly==spec.assignments[assembly]
 
 ## The crane sets a foot on the empty carrier at dispatch, and lifts it off again only there.
 func receiving_error(uid: String = "", _destination: String = "") -> String:
 	if carrying(null,uid):return "" if path==0 and withdrawal==0 and not moving else "Return the receiving carrier to dispatch first."
-	if path==0 and not holds_pallet():return "Recover the sole pallet first."
+	if path==0 and _fork_holds():return "Recover the sole pallet first."
+	if path==0 and _rig_pallet()==1:return "Stow the empty pallet first."
 	return "" if can_receive(uid) else "Return the empty foot rig to dispatch first."
+
+## Empty pallet #1 leaves for its rest only after foot T06: the left foot is on
+## its leg and the foot rig is home at HANDOVER with the pallet bolted on.
+func source_error(uid: String = "") -> String:
+	if uid!=PALLET:return ""
+	if _rig_pallet()!=1 or _fork_holds() or game.model.assemblies.foot.parent!="left_leg":return "Recover the sole pallet first."
+	if carrying() or not at_handover():return "Return the empty foot rig to dispatch first."
+	return ""
 
 ## A crane still attached to the foot it set down holds the carrier at dispatch.
 func validate_crane(_crane_state: Dictionary, _model: AssemblyModel, state: Dictionary = {}) -> Array[String]:
@@ -183,8 +200,18 @@ func _fork_holds() -> bool:
 	return rail!=null and rail.get("tail_latched")==true
 ## The sole support is bolted to the pallet's back at the seat.
 func bolted_at_seat() -> bool:return path>=last_phase-.0001 and withdrawal<=.0001 and not moving and handoff.is_empty()
-## The sole support carries the pallet (bolted on): everywhere unless the fork took it.
-func holds_pallet() -> bool:return not _fork_holds() or (path>=last_phase-.0001 and withdrawal<=.0001)
+## Which pallet the foot rig or fork has: 1, 2 or 0 (bare; sole_pallets.gd).
+func _rig_pallet() -> int:return SolePallets.rig_pallet_of(game.model)
+## The sole support carries a pallet (bolted on): pallet #1 until the hook takes
+## it after T06, pallet #2 from the right foot's landing; never while the fork
+## has it, except bolted at the seat.
+func holds_pallet() -> bool:
+	if _fork_holds() and not (path>=last_phase-.0001 and withdrawal<=.0001):return false
+	return _rig_pallet()!=0
+## The crane is attached to empty pallet #1 on the support.
+func _pallet_on_hook() -> bool:
+	var crane=game.equipment.get_equipment("service_crane") if game!=null and game.get("equipment")!=null else null
+	return crane!=null and crane.uid==PALLET and crane.attached_count()>0 and _rig_pallet()==1
 ## Home at dispatch and stopped: clear of a leg at the build station.
 func clear_of_leg() -> bool:return path<=.0001 and not moving
 
@@ -224,8 +251,10 @@ func action_error(action: String) -> String:
 		if carrying():
 			if rail != null and (not rail.can_construct() or rail.active_assembly!=receiving_assembly):return "Bring the matching leg rig home first."
 			if path<.0001 and not game.model.milestone(assembly_id,"complete"):return "Finish the foot first."
-		elif not holds_pallet():
+		elif _fork_holds():
 			# T06: run in low under the portal carriage to take the pallet back.
+			# Pallet #2 stays on the fork to the end (3.3).
+			if _rig_pallet()==2:return "The pallet stays on the tailstock."
 			if not _fork_engaged():return "Push the tailstock in first."
 			if rail!=null and rail._leg_at_station():return "Take the leg off the station first."
 		else:return "Crane the prepared foot onto the foot rig first."
@@ -241,6 +270,7 @@ func action_error(action: String) -> String:
 ## SOLE UP/DOWN: one hold-E jog between parked (deep in the pit) and handover.
 func sole_error(action: String) -> String:
 	if path>.0001 or withdrawal!=0 or moving and sole_jog.is_empty() or not handoff.is_empty():return "Return the foot rig to dispatch first."
+	if _pallet_on_hook():return "Detach the crane first."
 	var jig=game.equipment.get_equipment("foot_jig")
 	if action=="sole+":
 		if park<=.0001:return "The sole support is at handover."
@@ -294,7 +324,7 @@ func request(action: String) -> String:
 		game.runtime.node(assembly_id).reparent(game);game.runtime.node(assembly_id).global_transform = previous;game.refresh_assembly_collision(receiving_assembly)
 	goal = minf(last_phase,floorf(path+.0001)+1) if action == "advance" else maxf(0,ceilf(path-.0001)-1)
 	# T06 runs in with the empty support low, below the lowered portal carriage.
-	if action=="advance" and path<=.0001 and not carrying() and not holds_pallet() and withdrawal<1:
+	if action=="advance" and path<=.0001 and not carrying() and _fork_holds() and withdrawal<1:
 		handoff = "withdraw";moving = true;goal = path;blocked_reason = "";_pose();return ""
 	moving = true;blocked_reason = "";_pose();return ""
 
@@ -445,8 +475,9 @@ func motion_error(from: float, to: float, pullback: float = -1, park_to: float =
 		ignored.append(layout.cradle.pieces.TransferTable.body.get_rid())
 	if carrying():Sweep.collect_shapes(game.runtime.node(assembly_id),game.runtime.node(assembly_id).global_transform.affine_inverse(),solids)
 	# The support sweeps the pallet only while it carries it alone; once the
-	# fork has it, its lug pins sit in the fork's slots by design.
-	var with_pallet: bool=not _fork_holds()
+	# fork has it, its lug pins sit in the fork's slots by design. Bare (3.3),
+	# there is none.
+	var with_pallet: bool=not _fork_holds() and _rig_pallet()!=0
 	var rig = func(_pose: Transform3D, weight: float) -> Array:
 		var w: float=withdrawal if pullback < 0 else lerpf(withdrawal,pullback,weight)
 		var p: float=park if park_to < 0 else lerpf(park,park_to,weight)
