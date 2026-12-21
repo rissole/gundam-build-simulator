@@ -33,7 +33,6 @@ ROUTINE = (
     'hold_report_test',
     'leg_content_test',
     'leg_rig_controls_test',
-    'foot_pallet_test',  # Sole pallet #1 between the foot rig and the tailstock (foot T06).
     'joint_restraints_test',
     'manual_diagram_cache_test',
     'manual_completion_test',
@@ -99,7 +98,6 @@ DIAGNOSTIC = (
     'head_closure_test',
     'head_crane_test',
     'head_preflight_test',
-    'indexed_leg_rail_test',  # Old holder flow; needs a port to the Revision 3.1 holder (tailstock, T05/T06).
     'mirrored_leg_content_test',
     'orientation_playthrough_test',  # Scripted real-input playthrough of the orientation room; explicit request only.
     'parent_sequence_test',

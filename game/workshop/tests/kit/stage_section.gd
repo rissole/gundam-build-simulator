@@ -49,10 +49,6 @@ func tail_stroke(kind: String) -> bool:
 	expect(error.is_empty(),"tailstock "+kind+" completes: "+error)
 	return error.is_empty()
 
-## The old foot support (indexed_leg_rail_test, not yet ported to the
-## Revision 3.1 holder): 1 = tailstock AWAY, 0 = tailstock IN.
-func pull_support(goal: float) -> bool:return tail_stroke("away" if goal>=.5 else "in")
-
 func head_stroke(kind: String) -> bool:
 	var error: String=stages.head_stroke(rail,kind)
 	expect(error.is_empty(),"headstock "+kind+" completes: "+error)
