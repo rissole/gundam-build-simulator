@@ -36,14 +36,14 @@ func size_of(uid: String, model: AssemblyModel = null) -> int:
 
 func capacity_error(uid: String) -> String:
 	if not game.model.items.has(uid) or game.model.items[uid].location != "held":return "Pick up a component before storing it on the shelf."
-	if game.model.definitions.parts[game.model.items[uid].kind].carry_class not in ["hand","two_hand"]:return "Small hardware stays in your pockets."
+	if game.model.definitions.parts[game.model.items[uid].kind].carry_class not in ["hand","two_hand"]:return "Keep small hardware in your pockets."
 	var used = 0
 	for occupant in occupants():
 		if not occupant.is_empty():used += size_of(occupant)
-	if used+size_of(uid)>2:return "Shelf full: it holds two one-hand components or one two-hand component."
+	if used+size_of(uid)>2:return "Take a part off the lift shelf first."
 	var bound = stow_bounds(uid)
 	var limit = AssemblyRuntime.vec(shelf.get("two_hand_capacity",[shelf.size[0],shelf.size[2],1.2]))
-	if size_of(uid)==2 and (bound.size.x>limit.x+.00001 or bound.size.z>limit.y+.00001 or bound.size.y>limit.z+.00001):return "This component does not fit the shelf."
+	if size_of(uid)==2 and (bound.size.x>limit.x+.00001 or bound.size.z>limit.y+.00001 or bound.size.y>limit.z+.00001):return "Carry the %s by hand instead." % preload("res://scripts/player_names.gd").inline(preload("res://scripts/player_names.gd").part(game.model,game.model.items[uid].kind))
 	return ""
 
 func stow_basis(uid: String) -> Basis:
@@ -116,7 +116,7 @@ func action_error(action: String) -> String:
 	if action not in ["take:0","take:1"]:return "Unknown shelf position."
 	var hand_error: String = game.hands.error(equipment_id)
 	if not hand_error.is_empty():return hand_error
-	return "" if not occupants()[int(action.get_slice(":",1))].is_empty() else "That shelf position is empty."
+	return "" if not occupants()[int(action.get_slice(":",1))].is_empty() else "Store a part on that shelf spot first."
 
 func request(action: String) -> String:
 	var error = action_error(action)

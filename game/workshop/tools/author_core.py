@@ -104,7 +104,7 @@ def extend(trial, chest, layout, diagram):
     # backpack covers it (author_backpack.py).
     trial["equipment"]["core_guide"]=dict(owner="chest",uid="core",slot="core",support="core_guide",travel=2.20,capture=.85,
         requires=[dict(milestone="pelvis:chest_secured",error="Retain the chest on the gantry with both waist lock pins in before core delivery.")],
-        clear_zones=[dict(zone="chest_rear_work",error="Initial core insertion and local correction require the backpack removed; the later full maintenance-guide workflow is not fitted.")],
+        clear_zones=[dict(zone="chest_rear_work",error="Remove the backpack before working on the core.")],
         claims=[dict(zone="chest_rear_work",**{"while":"unsecured"})],
         panel=[1.9,-.30,1.80],seat=[0,.65,0],bolts=bolts,connection=[.50,.88,1.16],isolation=[-.50,.88,1.16],
         front_point="core_front",aft_point="core_aft",rig=dict(full_center=[0,1.75,.60],aft_center=[0,1.39,1.35],

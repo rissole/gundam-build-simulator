@@ -176,7 +176,7 @@ func _reveal(button: Control) -> void:
 
 func _guidance() -> String:
 	if not crane.blocked_reason.is_empty():return crane.blocked_reason
-	if not crane.motion.is_empty():return "The crane stops automatically at its destination."
+	if not crane.motion.is_empty():return ""  # the moving crane shows itself
 	var next: String = crane.next_hint()
 	if not next.is_empty():return next
 	if crane.station == "park":

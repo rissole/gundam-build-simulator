@@ -9,6 +9,8 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 
 - [Hip cylinders on the workbench — 2026-12-23](#hip-cylinders-on-the-workbench--2026-12-23): 5 open (strings approved)
 - [Wording backlog from the text rules — 2026-12-23](#wording-backlog-from-the-text-rules--2026-12-23): 296 flagged strings by owner; 2 questions
+- [Wording backlog cleared — 2026-12-23](#wording-backlog-cleared--2026-12-23): 3 open (296 hits → 17; old → new by rig)
+- [Wording backlog from the text rules — 2026-12-23](#wording-backlog-from-the-text-rules--2026-12-23): cleared, see above; 2 questions
 - [Gantry mushroom stations — 2026-12-23](#gantry-mushroom-stations--2026-12-23): 8 open (key-face cut approved)
 - [F01 rail refused at its seat; errors name things — 2026-12-23](#f01-rail-refused-at-its-seat-errors-name-things--2026-12-23): 7 open (review fix strings await approval)
 - [Platform kit: galleries, walkways and lifts — 2026-12-23](#platform-kit-galleries-walkways-and-lifts--2026-12-23): 11 open
@@ -115,6 +117,76 @@ discarded. Not reviewed by eye: nobody has looked at a cartridge hanging over a 
 - [ ] **B11, later as its own small change** (coordinator, 2026-12-23, once the leg tracks settle): retire the six gantry "Insert lock pin" taps. That pin sits exactly where the cartridge's own PV-208 neutral index pin is, fitted on the bench, so it is the same pin twice. Building it changes the leg dock pages and two release gates (see the design).
 
 Cut with the jig: "Cylinder jig: Set neutral / Release neutral / Open clamps / Close clamps", "Set the jig to neutral first.", "Open the jig clamps first.", "The clamps are open." / "The clamps are closed.", "Unknown jig control.", "Fit every index rail first.", the manual rows "Set the jig to neutral" and "Open the jig clamps".
+## Wording backlog cleared — 2026-12-23
+
+The 296 text-rule hits are down to 17: 10 hip cylinder-jig strings the hip-cylinders branch removes on merge, and 7 menu and save notices (pause menu, stage picker, save notice) that are status, not instructions, kept as false positives for the lead to confirm. About 150 hits were developer diagnostics (save validation, model invariants, asserts, stage-runner checks) that no player sees: the rules now skip them (`tools/player_text.py` `DEV_FUNCS`), and they are not reworded. A question ("Restart this build from the beginning?") now counts as asking for a choice. Rewording follows AGENTS.md (one reason plus a next action, named things, no "aft"), so it needed no approval sheet (user, 2026-12-23); object in play to anything below. "‹…›" is a name filled in by the game.
+
+- [ ] Do the new refusals read right in play, and is each next action true where you meet it?
+- [ ] Silent now (nothing to do, so no text): Z with nothing to undo, Z on the supplied right foot and on the released orientation door lock (like S14); drop with empty hands; a Stop key with nothing moving (the press does nothing, no refusal); the pocket-return key (the pocket bar shows it). OK?
+- [ ] Cut as success toasts the result already shows: "Undid the last action in ‹manual›.", "Undid the last installation with equipment support.", "Returned %d pieces to their drawer.", and the crane console's "The crane stops automatically at its destination." OK?
+
+**Foot cradle and foot rig**
+- "The foot is on the sole support." → "The foot is on the sole support. Use the foot rig."
+- "The foot is on its side." / "The foot is upright." (D2, approved) → "The foot is on its side; roll it back upright." / "The foot is upright; roll it onto its side."
+- "The prop is at PREP." → "The prop is at PREP; lower it instead."; "The prop is retracted." → "The prop is retracted; raise it instead."
+- "The sole carrier is in the way." → "Remove the sole carrier to raise the prop."
+- "The ring is pinned." → "The ring is pinned; retract the prop."
+- "The carriage is at JOINED." → "The carriage is at JOINED; turn it out toward STOW."; "The carriage is stowed." → "The carriage is stowed; turn it in toward JOINED."
+- "The sole support carries the foot." → the lever's end-of-travel line, as for every other foot rig lever ("Move the foot rig lift up." or the next lever).
+- "The pallet stays on the foot clamp." (approved) → "Leave the pallet on the foot clamp."
+- Undo: "The prepared foot stays assembled." → "Turn the foot back first." on the leg, else "Drive the foot rig back to HANDOVER first."
+- Sole pallets: "This receiver is unavailable." → "Land only sole pallet #1 on the pallet rest."; "The pallet rest is occupied." → "Move the ‹load› off the pallet rest first."
+
+**Leg rig** (plain names from "Leg rig made playable")
+- "HIGH only with the leg rolled to 180 and raised." (approved) → "Roll the leg to 180 and raise it before HIGH."
+- Code-only (approved): "The foot clamp is already in." → "Pull back the foot clamp instead."; "The foot clamp is not in." → "Push the foot clamp in first."; "The hip clamp is already closed." → "Open the hip clamp instead."; "The hip clamp is open." → "Close the hip clamp first."
+- "The leg is already seated." → "The leg is seated; use LOWER instead."
+- Manual notes: "Reach it from the side away from the part rigs." → "Reach the harness from the side away from the part rigs."; "Carry it lengthwise with both hands from the marked axle aisle." → "Carry the knee axle lengthwise …"; "Insert it from the outward axle aisle." → "Insert the knee axle from the outward axle aisle."; sole pallet page "Lift it by its four lift lugs." → "Lift the pallet by its four lift lugs."
+
+**Hip rig and gantry**
+- "The stand is empty." → "Put the ‹socket› on the socket stand first."
+- "The slide is already out." / "… in." → "Run the keel slide in instead." / "Pull the keel slide out instead."
+- "The heavy module rig is occupied.", "The gantry bearings are occupied." → "Move the ‹load› off the ‹heavy module stand / gantry› first."
+- "Only the hip seats on these gantry bearings." → "Seat only the hip on the gantry bearings."
+- "The waist lock pins stay in while on the gantry." → "Keep the waist lock pins in while the hip is on the gantry."
+- "The rig is already at this height stop." → "Lower the heavy module rig instead." / "Raise the heavy module rig instead."
+
+**Crane, crane platform and receivers**
+- "The crane platform is away." → "Call the crane platform first."
+- "The platform control is obstructed.", "The central crane console is obstructed.", "The magnetic connection is obstructed." → "Move to see the platform control." / "… the crane console." / "… the magnetic connection."
+- "The crane is driven from its platform." → "Drive the crane from its platform."
+- "The crane is holding a load." and "The crane support is occupied." → "Land the crane's load first."
+- "The platform is here." → "Step onto the crane platform."
+- "Nothing is on the magnets." → "Engage the magnets on a load first."
+- "You are not holding a magnetic connector." → "Pick up a magnetic connector first."
+- "That magnetic connector is already attached." / "… is not attached." → "Detach that magnetic connector first." / "Attach that magnetic connector first."
+- "The load is not seated at this work location." → "Seat the ‹load› here first."
+- "The crane is already up." → "Press Down or choose a destination."; "The crane is already down." → "Raise the crane instead."; "The crane is already at this location." → "Choose another crane destination."
+- "No crane load is waiting." → "Finish the current manual page first."
+- "There is no stopped crane movement to resume." → "Choose a crane move first."
+- "The source rig is occupied.", "The receiving support is occupied." → "Move the ‹load› off ‹the support› first."
+- "This receiver is unavailable." (and the receiver defaults) → "Land the ‹load› at its own work place."; "… cannot release the magnetic connectors." → "Keep the magnetic connectors on here."; "… cannot release the crane." → "Keep the crane attached here."
+- Undo: "Lift it with Up at the crane console." → "Lift the ‹load› with Up at the crane console."
+- A machine held by scenery: "Waiting for the travel area to clear." → "The ‹machine› hits the ‹thing›. Send it back."
+
+**Torso, core, backpack, arms, head** (later stages)
+- Core guide: "aft connector" → "rear connector" in five lines; "Use Back at the core guide, …" → "Press Back on the core guide, or finish and stow the rear connector."; "The core already occupies this guide approach." → "Press Back on the core guide first."; "The core is seated." → "Fasten the four captive bolts next."; "The core is at its rear approach." → "Press Next on the core guide instead."; "Both magnetic connectors are required before guide capture." → "Fit both magnetic connectors before guide capture."; clear zone "Initial core insertion and local correction require the backpack removed; …" → "Remove the backpack before working on the core."
+- Backpack: "The crane already carries the backpack." → "The crane already holds the backpack. Close the backpack next."; "The backpack is already at this stop." → "Open the backpack instead." / "Close the backpack instead."
+- Arm rig: "There is no stopped clamp to resume." → "Choose an arm rig clamp to move first."
+- Head and pauldron pages: "Crane it onto the head." → "Crane the ‹head piece› onto the head."; "Bolt it down." → "Bolt the ‹head piece› down."; "From 1 m in front, slide it straight back." → "… slide the carrier straight back." (the faceplate's 18 cm note likewise); "Lower it onto the two hooks." → "Lower the mask onto the two hooks."; "Take it up on the left lift's shelf …, then carry it down …" → "Take the front panel up on the left lift's shelf to ROPE ACCESS, then carry the panel down a workshop-side rope."
+
+**Lifts, shelves, platform and ropes**
+- Lift: "The lift is already at this level." → "Step into the lift." (landing call) / "Choose another level." (car)
+- Lift shelf: "Small hardware stays in your pockets." → "Keep small hardware in your pockets."; "Shelf full: it holds two one-hand components or one two-hand component." → "Take a part off the lift shelf first."; "This component does not fit the shelf." → "Carry the ‹part› by hand instead."; "That shelf position is empty." → "Store a part on that shelf spot first."
+- Mobile platform: "The platform is already down." → "Ride the platform up first."
+- Ropes: "The rope is already stowed." → "Clip in to let out the rope."; "The rope is stowed." → "Clip in at the top to let out the rope."; "Already clipped in · Q unclips on a floor." → "Press Q on a floor to unclip first."; "The rope control is obstructed." → "Move to see the rope control."
+
+**Hands, drawers and building**
+- "This drawer is empty." → "The ‹part› drawer is empty: check your pockets."
+- "This component is carried from a shelf." → "Carry the ‹part› from its shelf."
+- "This fixture stays at its work station." → "Build on the ‹rig› where it stands." (also the model's "A fixed rig cannot be mounted.")
+- Model guards behind the machines (rarely seen): "The destination/output support is occupied." → "Move the ‹load› off ‹the support› first."; "The build/component is not available on that support." and "… is not on the selected support." → "Put the ‹build or part› on ‹the support› first."; "The build is not on that station." → "Set the ‹build› on its station first."; "This connection does not accept that support." → "Seat the ‹part› with the ‹machine›."; "Requires a compatible completed subassembly." → "Bring the ‹build› for this connection."; "That assembly already has a parent." → "Remove the ‹build› from the ‹parent› first."; "An assembly cannot be mounted inside itself." → "Mount the ‹build› on a different build."; "Only hand-carried components return to your hands." → "Remove the ‹part› with the ‹machine›."; "This action does not use an equipment support." → "Undo this step by hand."; "No build actions to undo in this manual." → "Fit a part before undoing." (the Z key itself is silent there).
+- Internal only: the bare "Blocked." sweep marker is now the lower-case id "blocked" (never shown); "Your hands are empty." (placement guard) → "Pick up a build first."
 
 ## Wording backlog from the text rules — 2026-12-23
 

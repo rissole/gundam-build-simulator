@@ -194,8 +194,8 @@ func refresh_rig() -> void:_pose()
 # --- Pallet rest (receiving station of the empty_pallet trip) ------------------
 
 func receiving_error(uid: String = "", _destination: String = "") -> String:
-	if uid!=PALLET:return "This receiver is unavailable."
+	if uid!=PALLET:return "Land only sole pallet #1 on the pallet rest."
 	var occupant: String=game.model.support_occupant("pallet_rest")
-	return "" if occupant.is_empty() or occupant==uid else "The pallet rest is occupied."
+	return "" if occupant.is_empty() or occupant==uid else game.model.occupied_error("pallet_rest")
 
 func seat_holds(_uid: String = "") -> bool:return true

@@ -201,16 +201,16 @@ func action_error(action: String) -> String:
 			if not stands.has(arg):return "Unknown stand."
 			if moving and not is_equal_approx(stands[arg],stand_goals[arg]):return "Wait for the stand to stop."
 			var owner: String=HOLDS[arg]
-			if game.model.assemblies[owner].location!="support:"+arg:return "The stand is empty."
+			if game.model.assemblies[owner].location!="support:"+arg:return "Put the %s on the socket stand first." % preload("res://scripts/player_names.gd").inline(preload("res://scripts/player_names.gd").assembly(game.model,owner))
 			var crane=game.equipment.get_equipment("service_crane")
 			if crane!=null and crane.task==owner and crane.attached_count()>0:return "Release the crane magnets first."
 			# Turning back bowl-up is always allowed, so a removed part can be refitted.
 			if stand_goals[arg]<.5 and not game.model.milestone(owner,"prepared"):return "Fit the liner and catches first."
 		"slide":
 			if moving:return "Wait for the rig to stop."
-			if arg=="out" and slide_goal>.5:return "The slide is already out."
+			if arg=="out" and slide_goal>.5:return "Run the keel slide in instead."
 			if arg=="in":
-				if slide_goal<.5:return "The slide is already in."
+				if slide_goal<.5:return "Pull the keel slide out instead."
 				if game.model.assemblies.keel.location=="support:keel_slide":
 					var error: String=game.model.placement_error("pelvis","keel","keel","keel_slide")
 					if not error.is_empty():return error

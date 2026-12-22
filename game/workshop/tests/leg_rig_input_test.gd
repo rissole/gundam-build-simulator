@@ -45,7 +45,7 @@ func run() -> void:
 	# The foot rig console at HANDOVER with the foot: one lever per mechanism.
 	await refused(carrier,"kit:drive","Lift the foot to travel height first.","foot rig at dispatch: drive")
 	await refused(carrier,"kit:turn","Drive to the leg rig first.","foot rig at dispatch: turn")
-	await lever_refused(carrier,"lift","foot rig at dispatch: lift down",-1.0,"The sole support carries the foot.")
+	await lever_refused(carrier,"lift","foot rig at dispatch: lift down",-1.0,"Move the foot rig lift up.")
 	var seat: float=float(carrier.last_phase)
 	# At frame-rate ticks and any throw, the lift lands exactly on TRAVEL and
 	# on HANDOVER, kicks back there, and never rolls on into the pit.
@@ -126,7 +126,7 @@ func run() -> void:
 	await refused(rail,"tailstock","GRAB the leg first.","clamps released: the foot clamp")
 	await refused(rail,"headstock","GRAB the leg first.","clamps released: the hip clamp")
 	if not await hold(rail,"lift+","roll_height_m","rear work: RAISE",{"roll_height_m":rail._lift_max()}):finish("LEG_RIG_INPUT");return
-	await drag_refused("gallery_l",UP,"HIGH only with the leg rolled to 180 and raised.","raised, not rolled: walkway lever to HIGH")
+	await drag_refused("gallery_l",UP,"Roll the leg to 180 and raise it before HIGH.","raised, not rolled: walkway lever to HIGH")
 	if not await hold(rail,"roll+","roll_deg","rear work: ROLL 180",{"roll_deg":180.0}):finish("LEG_RIG_INPUT");return
 	if not await drag("gallery_l",UP,2.0,"rear work: left walkway lever to HIGH",true):finish("LEG_RIG_INPUT");return
 	await refused(rail,"roll-","Lower the walkways from HIGH first.","a walkway HIGH: ROLL 0")

@@ -16,5 +16,6 @@ func filter_candidates(candidates: Array[Dictionary]) -> Array[Dictionary]:
 	var stocked: Dictionary = game.model.kinds_at("bin")
 	return candidates.filter(func(entry):return entry.type != "bin" or stocked.has(entry.kind))
 
-func undo_error(owner: String) -> String:
-	return "The supplied right foot stays assembled." if owner in RIGHT_FOOT else ""
+## The supplied right foot came built: nothing undoes it, so Z there is silent.
+func undo_locked(owner: String) -> bool:
+	return owner in RIGHT_FOOT

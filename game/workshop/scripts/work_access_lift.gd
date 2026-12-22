@@ -289,7 +289,7 @@ func _is_call(action: String) -> bool:
 func action_error(action: String) -> String:
 	if game.paused:return "Resume the workshop before operating the lift."
 	if moving:return "Wait for the lift to stop." if blocked_reason.is_empty() and not _is_call(action) else ""
-	if is_equal_approx(_target(action),height):return "The lift is already at this level."
+	if is_equal_approx(_target(action),height):return "Step into the lift." if _is_call(action) else "Choose another level."
 	return ""
 
 ## Obstructions never refuse a request: the trip waits until they clear, and

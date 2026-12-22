@@ -227,7 +227,7 @@ func run() -> void:
 	expect(game.manual_control_guidance.objective.get("command","")=="take:robot","the robot manual is cued")
 	expect(room.hidden_part()=="" and game.leg_layout.visible,"opening the door shows the hangar")
 	expect(room.controls().all(func(entry):return entry.action not in ["pin","lever"]),"a released lock offers no controls")
-	expect(room.undo("door_lock").get("error","")=="Door lock engaged","a released lock cannot be undone")
+	expect(room.undo("door_lock").handled and room.undo("door_lock").get("error","").is_empty(),"a released lock cannot be undone, silently")
 	var mid: Vector3=room._closed_leaf()
 	var annex_side: Vector3=mid+Vector3(-1.5,0,0)
 	var hangar_side: Vector3=mid+Vector3(1.5,0,0)

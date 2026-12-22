@@ -129,10 +129,10 @@ func assembly_access_error(assembly: String, slot: String = "") -> String:
 	var root: String = top_level(assembly)
 	if root.is_empty():return "Invalid assembly ownership."
 	var root_location: String = assemblies[root].location
-	if root_location in ["held","loose","parent"]:return "Put the %s on the %s first." % [Names.inline(Names.assembly(self,root)),Names.inline(Names.work_place(self,root))]
+	if root_location in ["held","loose","parent"]:return "Put the %s on %s first." % [Names.inline(Names.assembly(self,root)),Names.inline(Names.work_place(self,root))]
 	var locations: Array = d.get("work_locations",[])
 	var location: String = "station" if root_location.begins_with("station:") else "support" if root_location.begins_with("support:") else root_location
-	if not locations.is_empty() and not locations.has(location) and not locations.has(root_location):return "Put the %s on the %s first." % [Names.inline(Names.assembly(self,root)),Names.inline(Names.work_place(self,root))]
+	if not locations.is_empty() and not locations.has(location) and not locations.has(root_location):return "Put the %s on %s first." % [Names.inline(Names.assembly(self,root)),Names.inline(Names.work_place(self,root))]
 	return ""
 
 func _add_assembly(id: String, definition: String) -> void:
@@ -328,14 +328,14 @@ func clear_pocket(index: int = -1) -> int:
 	return returned
 
 func stock_pocket(kind: String) -> Dictionary:
-	if not definitions.parts.has(kind) or definitions.parts[kind].carry_class != "pocket":return {"ok":false,"error":"This component is carried from a shelf."}
+	if not definitions.parts.has(kind) or definitions.parts[kind].carry_class != "pocket":return {"ok":false,"error":"Carry the %s from its shelf." % _part_name(kind)}
 	var index = pocket_for(kind)
 	if index >= 0 and pocket_size(index) == STACK_LIMIT:
 		selected_pocket = index
 		changed.emit()
 		return {"ok":true,"index":index,"taken":0,"returned":0}
 	# Empty stock must never evict an unrelated stack.
-	if find_item(kind,"bin").is_empty():return {"ok":false,"error":"This drawer is empty."}
+	if find_item(kind,"bin").is_empty():return {"ok":false,"error":"The %s drawer is empty: check your pockets." % _part_name(kind)}
 	if index < 0:index = pockets.find("")
 	var returned = 0
 	if index < 0:
@@ -444,6 +444,17 @@ func support_occupants(support_ids: Array) -> Array[String]:
 		if not found.is_empty():result[index] = found[0]
 	return result
 
+## The machine or place a support stands for, with its article ("the toe carriage").
+func _support_name(support_id: String) -> String:
+	var name: String = Names.support(support_id)
+	return "the "+Names.inline(name) if not name.is_empty() else "its support"
+
+## "Move the ‹occupant› off the ‹support› first." for an occupied support.
+func occupied_error(support_id: String) -> String:
+	var occupant: String = support_occupant(support_id)
+	var what: String = Names.inline(Names.assembly(self,occupant)) if assemblies.has(occupant) else (_part_name(items[occupant].kind) if items.has(occupant) else "load")
+	return "Move the %s off %s first." % [what,_support_name(support_id)]
+
 func support_error(uid: String, support_id: String) -> String:
 	if not support_definitions.has(support_id):return "Unknown equipment support."
 	var support: Dictionary = support_definitions[support_id]
@@ -475,22 +486,22 @@ func carry_supported_item(uid: String, support_id: String) -> String:
 
 func transfer_supported_assembly(id: String, from_support: String, to_support: String) -> String:
 	if not assemblies.has(id):return "Unknown build."
-	if not assemblies[id].parent.is_empty() or assemblies[id].location != "support:"+from_support:return "The build is not available on that support."
+	if not assemblies[id].parent.is_empty() or assemblies[id].location != "support:"+from_support:return "Put the %s on %s first." % [Names.inline(Names.assembly(self,id)),_support_name(from_support)]
 	return _transfer_supported(id,from_support,to_support,true)
 
 ## A rig station that holds its build (the foot jig's prop and toe carriage)
 ## takes a build set on it onto the support of the same machine.
 func station_to_support(id: String, station: String, support_id: String) -> String:
-	if not assemblies.has(id) or assemblies[id].location != "station:"+station:return "The build is not on that station."
+	if not assemblies.has(id) or assemblies[id].location != "station:"+station:return "Set the %s on its station first." % Names.inline(Names.assembly(self,id))
 	var error = support_error(id,support_id)
 	if not error.is_empty():return error
-	if not support_occupant(support_id).is_empty():return "The destination support is occupied."
+	if not support_occupant(support_id).is_empty():return occupied_error(support_id)
 	assemblies[id].location = "support:"+support_id
 	changed.emit()
 	return ""
 
 func transfer_supported_item(uid: String, from_support: String, to_support: String) -> String:
-	if not items.has(uid) or items[uid].location != "support:"+from_support:return "The component is not available on that support."
+	if not items.has(uid) or items[uid].location != "support:"+from_support:return "Put the %s on %s first." % [_part_name(items[uid].kind) if items.has(uid) else "part",_support_name(from_support)]
 	return _transfer_supported(uid,from_support,to_support,false)
 
 func _transfer_supported(uid: String, from_support: String, to_support: String, assembly: bool) -> String:
@@ -498,7 +509,7 @@ func _transfer_supported(uid: String, from_support: String, to_support: String, 
 		var error = support_error(uid,support_id)
 		if not error.is_empty():return error
 	if from_support == to_support:return "Choose a different equipment support."
-	if not support_occupant(to_support).is_empty():return "The destination support is occupied."
+	if not support_occupant(to_support).is_empty():return occupied_error(to_support)
 	if assembly:assemblies[uid].location = "support:"+to_support
 	else:_set_location(uid,"support:"+to_support)
 	changed.emit()
@@ -532,7 +543,7 @@ func placement_error(assembly: String, slot: String, uid: String, support_id: St
 		if s.get("support_required",false) and Names.captive(s.get("source_supports",[])):return "Fasten the captive screw on the panel."
 		if s.get("support_required",false):return "Seat the %s with the %s." % [Names.inline(_slot_name(s)),Names.inline(Names.handler(self,str(s.get("accepts","")),str(s.get("assembly","")),s.get("source_supports",[])))]
 	else:
-		if not s.get("support_required",false) or not s.get("source_supports",[]).has(support_id):return "This connection does not accept that support."
+		if not s.get("support_required",false) or not s.get("source_supports",[]).has(support_id):return "Seat the %s with the %s." % [Names.inline(_slot_name(s)),Names.inline(Names.handler(self,str(s.get("accepts","")),str(s.get("assembly","")),s.get("source_supports",[])))]
 		var error = support_error(uid,support_id)
 		if not error.is_empty():return error
 	var a: Dictionary = assemblies[assembly]
@@ -544,19 +555,19 @@ func placement_error(assembly: String, slot: String, uid: String, support_id: St
 			var dependency = slot_definition(assembly,required)
 			return "Missing prerequisite: "+(dependency.get("label","prepared assembly on the carrier") if dependency.has("assembly") else definitions.parts[dependency.accepts].title)
 	if s.has("assembly"):
-		if not assemblies.has(uid) or assemblies[uid].definition != s.assembly:return "Requires a compatible completed subassembly."
-		if uid == assembly or top_level(assembly) == uid:return "An assembly cannot be mounted inside itself."
-		if not assemblies[uid].parent.is_empty():return "That assembly already has a parent."
-		if assemblies[uid].location == "fixture":return "A fixed rig cannot be mounted."
+		if not assemblies.has(uid) or assemblies[uid].definition != s.assembly:return "Bring the %s for this connection." % Names.inline(_slot_name(s))
+		if uid == assembly or top_level(assembly) == uid:return "Mount the %s on a different build." % Names.inline(Names.assembly(self,uid))
+		if not assemblies[uid].parent.is_empty():return "Remove the %s from the %s first." % [Names.inline(Names.assembly(self,uid)),Names.inline(Names.assembly(self,assemblies[uid].parent))]
+		if assemblies[uid].location == "fixture":return "Build on the %s where it stands." % Names.inline(Names.assembly(self,uid))
 		if support_id.is_empty():
 			if definitions.assemblies[assemblies[uid].definition].get("carry_class","") == "equipment":return "Move the %s with the %s." % [Names.inline(Names.assembly(self,uid)),Names.inline(Names.handler(self,"",assemblies[uid].definition,s.get("source_supports",[])))]
 			if assemblies[uid].location != "held":return "Pick up the %s first." % Names.inline(Names.assembly(self,uid))
-		elif assemblies[uid].location != "support:"+support_id:return "The assembly is not on the selected support."
+		elif assemblies[uid].location != "support:"+support_id:return "Put the %s on %s first." % [Names.inline(Names.assembly(self,uid)),_support_name(support_id)]
 		if not milestone(uid,s.milestone):return "Finish the %s first." % Names.inline(Names.assembly(self,uid))
 	else:
 		if not items.has(uid) or items[uid].kind != s.accepts:return "Compatible next component: "+definitions.parts[s.accepts].title
 		if not support_id.is_empty():
-			return "" if items[uid].location == "support:"+support_id else "The component is not on the selected support."
+			return "" if items[uid].location == "support:"+support_id else "Put the %s on %s first." % [_part_name(items[uid].kind),_support_name(support_id)]
 		if definitions.parts[s.accepts].carry_class == "equipment":return "Move the %s with the %s." % [Names.inline(Names.part(self,s.accepts)),Names.inline(Names.handler(self,s.accepts,"",s.get("source_supports",[])))]
 		var required_location = "pocket" if definitions.parts[s.accepts].carry_class == "pocket" else "held"
 		if items[uid].location != required_location:return ("Collect " if required_location == "pocket" else "Carry ")+definitions.parts[s.accepts].title+" first."
@@ -597,10 +608,10 @@ func undo(assembly: String, child_destination: String = "loose") -> Dictionary:
 ## Reverses the last step of a slot authored with "undo_to":"hands", returning
 ## that same identity straight into the player's free hands.
 func undo_to_hands(assembly: String) -> Dictionary:
-	if not assemblies.has(assembly) or assemblies[assembly].history.is_empty():return {"ok":false,"error":"No build actions to undo in this manual."}
+	if not assemblies.has(assembly) or assemblies[assembly].history.is_empty():return {"ok":false,"error":"Fit a part before undoing."}
 	var step: Dictionary = assemblies[assembly].history.back()
-	if step.action != "install" or slot_definition(assembly,step.slot).get("undo_to","") != "hands":return {"ok":false,"error":"This connection does not return its component to your hands."}
-	if definitions.parts[items[step.uid].kind].carry_class not in ["hand","two_hand"]:return {"ok":false,"error":"Only hand-carried components return to your hands."}
+	if step.action != "install" or slot_definition(assembly,step.slot).get("undo_to","") != "hands":return {"ok":false,"error":"Undo this step from the build manual."}
+	if definitions.parts[items[step.uid].kind].carry_class not in ["hand","two_hand"]:return {"ok":false,"error":_machine_move("Remove",items[step.uid].kind)}
 	if hands_occupied():return {"ok":false,"error":_set_down_first()}
 	var result: Dictionary = _undo(assembly,"loose","")
 	if not result.ok:return result
@@ -615,7 +626,7 @@ func undo_supported(assembly: String, support_id: String) -> Dictionary:
 func _undo(assembly: String, child_destination: String, support_id: String) -> Dictionary:
 	if not assemblies.has(assembly):return {"ok":false,"error":"Select a build manual first."}
 	var a: Dictionary = assemblies[assembly]
-	if a.history.is_empty():return {"ok":false,"error":"No build actions to undo in this manual."}
+	if a.history.is_empty():return {"ok":false,"error":"Fit a part before undoing."}
 	var step: Dictionary = a.history.back()
 	var slot = slot_definition(assembly,step.slot)
 	# The same policy that let the step happen (slot, else definition) lets it reverse.
@@ -625,8 +636,8 @@ func _undo(assembly: String, child_destination: String, support_id: String) -> D
 		if support_id.is_empty() or not slot.get("source_supports",[]).has(support_id):return {"ok":false,"error":"Reacquire an authorized support before removing this component."}
 		var error = support_error(step.uid,support_id)
 		if not error.is_empty():return {"ok":false,"error":error}
-		if not support_occupant(support_id).is_empty():return {"ok":false,"error":"The output support is occupied."}
-	elif not support_id.is_empty():return {"ok":false,"error":"This action does not use an equipment support."}
+		if not support_occupant(support_id).is_empty():return {"ok":false,"error":occupied_error(support_id)}
+	elif not support_id.is_empty():return {"ok":false,"error":"Undo this step by hand."}
 	if step.action == "mount" and support_id.is_empty() and child_destination != "loose" and not child_destination.begins_with("station:"):
 		return {"ok":false,"error":"Choose a free output station or loose destination."}
 	if step.action == "mount" and child_destination.begins_with("station:"):

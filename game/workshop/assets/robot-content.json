@@ -3493,7 +3493,7 @@
       "clear_zones": [
         {
           "zone": "chest_rear_work",
-          "error": "Initial core insertion and local correction require the backpack removed; the later full maintenance-guide workflow is not fitted."
+          "error": "Remove the backpack before working on the core."
         }
       ],
       "claims": [

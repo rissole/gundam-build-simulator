@@ -53,7 +53,10 @@ For a person: <what only play or the user can decide>
   chapters, `build_stages.gd` and staged fixtures name existing things; the
   player-text rules (axis words, "jig", machine-shop jargon, fore/aft, "it" or
   "this" with nothing named, instructions and refusals without a verb,
-  internal ids); the zone check; and the ratchets: layout limits, the clearance
+  internal ids; developer diagnostics are skipped: save validation and model
+  invariants (`validate`, `integrity_errors` and kin in `tools/player_text.py`
+  `DEV_FUNCS`), `assert` and `push_*` messages and the stage runner; a question
+  counts as asking for a choice); the zone check; and the ratchets: layout limits, the clearance
   ratchet, `workshop_zones.KNOWN` and the text exceptions may not grow. The
   generators whose inputs the diff touches run `--check` beside (b).
 - **(b) Regressions**: the routine cases that read a changed file (the res://
@@ -84,5 +87,6 @@ The text rules are heuristics. Their reviewed hits live in
 `game/workshop/tests/player_text_exceptions.json`, each with the owner of the
 fix; it only shrinks (`test_review_rules` fails on a new hit and on an entry
 no longer hit). A false positive goes in with the lead's yes; a true hit is
-reworded with the user's approval. `python3 game/workshop/tools/review_rules.py`
+reworded (rule-following rewording needs no approval sheet; record old → new
+in the playtest checklist). `python3 game/workshop/tools/review_rules.py`
 runs the rules alone; `--all-hits` lists every hit.

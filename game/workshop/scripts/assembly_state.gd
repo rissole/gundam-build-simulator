@@ -75,7 +75,7 @@ func complete() -> bool:return not mount_slot.is_empty() and model.milestone(par
 func compatible(index: int) -> String:
 	for kind in KINDS:
 		if slots[kind][index].is_empty():return TITLES[kind]
-	return "This mounting point is complete."
+	return "Choose another mounting point."
 func reason(kind: String, index: int) -> String:
 	if not KINDS.has(kind) or index < 0 or index >= slots.sleeve.size():return "Choose hardware and aim at a connection."
 	if not ["prep","foot"].has(pad_location):return "Put the %s on a workbench stand first." % preload("res://scripts/player_names.gd").inline(preload("res://scripts/player_names.gd").assembly(model,build_id))

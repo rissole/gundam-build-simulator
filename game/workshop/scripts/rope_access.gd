@@ -238,11 +238,11 @@ func action_error(action: String) -> String:
 	match parts[0]:
 		"recall":
 			if attachment==id:return "Unclip on a floor before recalling the rope."
-			return "" if ropes[id].deployed else "The rope is already stowed."
+			return "" if ropes[id].deployed else "Clip in to let out the rope."
 		"clip","end":
-			if attached():return "Already clipped in · Q unclips on a floor."
+			if attached():return "Press Q on a floor to unclip first."
 			if not on_floor():return "Stand on a floor before clipping in."
-			if parts[0]=="end":return "" if ropes[id].deployed else "The rope is stowed."
+			if parts[0]=="end":return "" if ropes[id].deployed else "Clip in at the top to let out the rope."
 			if absf(game.player.global_position.y-deck_height(id))>.12:return "Use the hanging rope end from below."
 			return ""
 	return "Unknown rope control."
@@ -254,7 +254,7 @@ func request(action: String) -> String:
 	var id: String=parts[1]
 	var node: Node3D=fixtures[id][{"clip":"clip","end":"end","recall":"recall"}[parts[0]]]
 	if game.camera.global_position.distance_to(node.global_position)>game.REACH:return "Move within reach of the rope control."
-	if not game.targeting.can_see(node.global_position,[node]):return "The rope control is obstructed."
+	if not game.targeting.can_see(node.global_position,[node]):return "Move to see the rope control."
 	if parts[0]=="recall":ropes[id]={"deployed":false,"length":MIN_LENGTH}
 	else:
 		reset_motion();reset_swing()

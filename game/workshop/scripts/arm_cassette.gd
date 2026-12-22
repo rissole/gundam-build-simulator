@@ -52,8 +52,8 @@ func controls() -> Array[Dictionary]:
 
 func action_error(action: String) -> String:
 	if game.paused:return "Resume before operating the arm rig."
-	if action=="stop":return "" if moving else "The arm rig clamp is stopped."
-	if action=="resume":return "" if clamp_index>=0 and not moving else "There is no stopped clamp to resume."
+	if action=="stop":return ""  # a stop with nothing moving does nothing
+	if action=="resume":return "" if clamp_index>=0 and not moving else "Choose an arm rig clamp to move first."
 	if clamp_index>=0:return "Finish the moving arm rig clamp first."
 	if not action.begins_with("clamp:") or not action.get_slice(":",1).is_valid_int():return "Unknown arm rig command."
 	var index=int(action.get_slice(":",1))

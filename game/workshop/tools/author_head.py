@@ -318,7 +318,7 @@ def extend(trial,chest,kinds,layout,diagram):
             "Lower 22 cm onto the roof ledges." if uid=="head_top" else "Lower 22 cm into the open side pockets.")
         page("Bring the "+name+" to the heavy module rig", "Fit the matching inserts, then crane it onto the rig.",
             [], [operate(fixture, "template:"+uid)]+crane_to(uid+"_to_fixture")+park())
-        page(title+": deliver", "Crane it onto the head.", [uid], crane_to(uid, uid), dict(at=5, text=deliver_note))
+        page(title+": deliver", "Crane the "+name+" onto the head.", [uid], crane_to(uid, uid), dict(at=5, text=deliver_note))
         hardware=[]
         if uid=="head_baseplate":
             for n,(x,y) in enumerate([(x,y) for x in [-.27,.27] for y in [-.27,.27]],1):
@@ -341,7 +341,7 @@ def extend(trial,chest,kinds,layout,diagram):
         # The baseplate loom is part of receiver retention, so the crane cannot
         # release until that page. Every other piece parks on its retain page.
         retain_steps=[dict(op="fit", slots=list(hardware))]
-        retain_goal="Bolt it down."
+        retain_goal="Bolt the "+name+" down."
         if uid!="head_baseplate": retain_steps+=park()
         page(title+": retain", retain_goal, hardware, retain_steps, dict(at=0, text=retain_note))
         if uid=="head_baseplate":
@@ -408,7 +408,7 @@ def hand_pieces(trial,chest,kinds,diagram,source,page):
     sid=add("hd-sensors","HD-SENSORS__001",[0,0,0],sensor,ready,"head_sensors")
     def fasten(slots):return dict(op="operate", machine="head_sensors_receiver", command="fasten", slots=list(slots))
     page("Sensor carrier: slide onto guides", "Fit the sensor carrier in the head.", [sid],
-        [dict(op="fit", slots=[sid])], dict(at=0, text="From 1 m in front, slide it straight back."))
+        [dict(op="fit", slots=[sid])], dict(at=0, text="From 1 m in front, slide the carrier straight back."))
     screws=[bolt("hd-m8",f"HD-M8__{n:03}",(x,.50,z),.04,[sid],True)
         for n,(x,z) in enumerate([(x,z) for x in [-.49,.49] for z in [16.52,17.08]],1)]
     page("Sensor carrier: retain", "Fasten the sensor carrier's captive bolts.", screws,
@@ -447,7 +447,7 @@ def hand_pieces(trial,chest,kinds,diagram,source,page):
     face=perforated(point(0,.68,16.655),[1.30,1.05,.08],holes)
     face_sid=add("hd-faceplate","HD-FACE__001",[0,0,0],face,chest["milestones"]["head_sensors_connected"],"head_faceplate")
     page("Front faceplate: seat", "Fit the front faceplate.", [face_sid],
-        [dict(op="fit", slots=[face_sid])], dict(at=0, text="From 18 cm in front, slide it straight back."))
+        [dict(op="fit", slots=[face_sid])], dict(at=0, text="From 18 cm in front, slide the faceplate straight back."))
     face_bolts=[bolt("hd-m10-80",f"HD-M10080__{n:03}",(x,.73,z),.08,[face_sid]) for n,(x,z) in enumerate([(x,z) for x in [-.55,.55] for z in [16.20,17.12]],1)]
     page("Front faceplate: retain", "Bolt the front faceplate down.", face_bolts, [dict(op="fit", slots=list(face_bolts))])
     chest["milestones"]["head_faceplate_retained"]=[face_sid]+face_bolts
@@ -462,7 +462,7 @@ def hand_pieces(trial,chest,kinds,diagram,source,page):
         mask += [box(point(x-.017,.74,16.53),[.006,.06,.08]),box(point(x+.017,.74,16.53),[.006,.06,.08]),box(point(x,.75,16.545),[.04,.01,.10])]
     mask_sid=add("hd-mask","HD-MASK__001",[0,0,0],mask,chest["milestones"]["head_faceplate_retained"],"head_mask")
     page("Samurai mask: hook", "Fit the samurai mask.", [mask_sid],
-        [dict(op="fit", slots=[mask_sid])], dict(at=0, text="Lower it onto the two hooks."))
+        [dict(op="fit", slots=[mask_sid])], dict(at=0, text="Lower the mask onto the two hooks."))
     mask_bolts=[bolt("hd-m10-160",f"HD-M10160__{n:03}",(x,.88,15.98),.16,[mask_sid]) for n,x in enumerate([-.56,.56],1)]
     page("Samurai mask: retain", "Bolt the samurai mask down.", mask_bolts, [dict(op="fit", slots=list(mask_bolts))])
     chest["milestones"]["head_mask_retained"]=[mask_sid]+mask_bolts

@@ -78,13 +78,13 @@ func _local_receiving_error() -> String:
 func accept() -> String:
 	var error=receiving_error()
 	if not error.is_empty():return error
-	if active:return "The core already occupies this guide approach."
+	if active:return "Press Back on the core guide first."
 	active=true;travel=0;goal=0;_pose();return ""
 func departure_error() -> String:
 	if moving:return "Stop the guided insertion before moving the crane."
 	if is_zero_approx(travel) and has_point(spec.front_point) and has_point(spec.aft_point):return ""
 	if is_equal_approx(travel,spec.travel) and retained() and _crane().attached_count()==0:return ""
-	return "Use Back at the core guide, or finish and stow the aft connector."
+	return "Press Back on the core guide, or finish and stow the rear connector."
 func depart() -> void:
 	if is_zero_approx(travel):
 		active=false
@@ -158,14 +158,14 @@ func rig_error(action: String, point: String) -> String:
 	if action=="detach":
 		if point==spec.front_point:
 			return "" if is_equal_approx(travel,spec.capture) and has_point(spec.aft_point) else "Keep the forward connector on until the guides capture the core."
-		return "" if (secured() or _ridden() and _seated()) and is_equal_approx(travel,spec.travel) else "Keep the aft connector on until the bolts and interlock are in."
+		return "" if (secured() or _ridden() and _seated()) and is_equal_approx(travel,spec.travel) else "Keep the rear connector on until the bolts and interlock are in."
 	if point==spec.front_point and rig>0:return "Extend the forward connector at the captured stop first."
 	if point==spec.front_point and travel>spec.capture+.0001:return "Return to the captured-guide stop before refitting the forward magnetic connector."
 	return ""
 
 func action_error(action: String) -> String:
 	if game.paused:return "Resume before operating the core guide."
-	if action=="stop":return "" if moving else "The core guide is stopped."
+	if action=="stop":return ""  # a stop with nothing moving does nothing
 	if not active:return "Deliver the core to its rear approach with both magnetic connectors first."
 	var receiving=receiving_error()
 	if not receiving.is_empty():return receiving
@@ -177,23 +177,23 @@ func action_error(action: String) -> String:
 		if index<0 or index>=4:return "Unknown captive bolt."
 		if _record().parent!=spec.owner:return "Seat the core flange before operating its bolts."
 		if bolts[index] and connected:return "Isolate the rear interface before releasing any captive bolt."
-		if not has_point(spec.aft_point) and not _ridden():return "Refit the aft magnetic connector before changing core retention."
+		if not has_point(spec.aft_point) and not _ridden():return "Refit the rear magnetic connector before changing core retention."
 		return ""
 	if action in ["connection","isolation"]:
 		if _record().parent!=spec.owner or not bolts.all(func(value):return value):return "Seat the core and secure all four captive bolts first."
-		if action=="connection" and not has_point(spec.aft_point) and not _ridden():return "Keep the aft magnetic connector attached through rear connection."
+		if action=="connection" and not has_point(spec.aft_point) and not _ridden():return "Keep the rear magnetic connector attached through rear connection."
 		return ""
 	if action not in ["advance","return"]:return "Unknown core guide command."
 	if connected or bolts.any(func(value):return value):return "Isolate the core and release its four bolts first."
 	var crane=_crane()
 	if crane.uid!=spec.uid or crane.task!=_crane_task() or crane.station!="receiver" or crane.raised or not crane.motion.is_empty():return "Lower the matching crane at the rear guide before operating insertion."
-	if not has_point(spec.aft_point):return "Keep the aft magnetic connector attached during guided movement."
+	if not has_point(spec.aft_point):return "Keep the rear magnetic connector attached during guided movement."
 	if action=="advance":
-		if is_equal_approx(travel,spec.travel):return "The core is seated."
-		if travel<spec.capture-.0001 and not has_point(spec.front_point):return "Both magnetic connectors are required before guide capture."
+		if is_equal_approx(travel,spec.travel):return "Fasten the four captive bolts next."
+		if travel<spec.capture-.0001 and not has_point(spec.front_point):return "Fit both magnetic connectors before guide capture."
 		if travel>=spec.capture-.0001 and (has_point(spec.front_point) or not crane.hand_payload().is_empty()):return "Stow the forward magnetic connector before advancing."
 	else:
-		if is_zero_approx(travel):return "The core is at its rear approach."
+		if is_zero_approx(travel):return "Press Next on the core guide instead."
 		if travel<=spec.capture+.0001 and rig==0 and not has_point(spec.front_point):return "Refit the forward magnetic connector before returning."
 	return receiving_error()
 

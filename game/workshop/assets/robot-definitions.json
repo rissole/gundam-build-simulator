@@ -20352,7 +20352,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "Take it up on the left lift's shelf to ROPE ACCESS, then carry it down a workshop-side rope."
+            "text": "Take the front panel up on the left lift's shelf to ROPE ACCESS, then carry the panel down a workshop-side rope."
           }
         },
         {
@@ -20642,7 +20642,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "Take it up on the left lift's shelf to ROPE ACCESS, then carry it down a workshop-side rope."
+            "text": "Take the front panel up on the left lift's shelf to ROPE ACCESS, then carry the panel down a workshop-side rope."
           }
         },
         {
@@ -20796,7 +20796,7 @@
         },
         {
           "title": "Head baseplate: deliver",
-          "goal": "Crane it onto the head.",
+          "goal": "Crane the head baseplate onto the head.",
           "slots": [
             "head_baseplate"
           ],
@@ -20934,7 +20934,7 @@
         },
         {
           "title": "Head baseplate: retain",
-          "goal": "Bolt it down.",
+          "goal": "Bolt the head baseplate down.",
           "slots": [
             "hd-w24/001",
             "hd-m24160/001",
@@ -21149,7 +21149,7 @@
         },
         {
           "title": "Left wraparound side: deliver",
-          "goal": "Crane it onto the head.",
+          "goal": "Crane the left wraparound side onto the head.",
           "slots": [
             "head_left"
           ],
@@ -21287,7 +21287,7 @@
         },
         {
           "title": "Left wraparound side: retain",
-          "goal": "Bolt it down.",
+          "goal": "Bolt the left wraparound side down.",
           "slots": [
             "hd-m12100/001",
             "hd-m12100/002"
@@ -21443,7 +21443,7 @@
         },
         {
           "title": "Right wraparound side: deliver",
-          "goal": "Crane it onto the head.",
+          "goal": "Crane the right wraparound side onto the head.",
           "slots": [
             "head_right"
           ],
@@ -21581,7 +21581,7 @@
         },
         {
           "title": "Right wraparound side: retain",
-          "goal": "Bolt it down.",
+          "goal": "Bolt the right wraparound side down.",
           "slots": [
             "hd-m12100/003",
             "hd-m12100/004"
@@ -21737,7 +21737,7 @@
         },
         {
           "title": "Structural head top: deliver",
-          "goal": "Crane it onto the head.",
+          "goal": "Crane the structural head top onto the head.",
           "slots": [
             "head_top"
           ],
@@ -21875,7 +21875,7 @@
         },
         {
           "title": "Structural head top: retain",
-          "goal": "Bolt it down.",
+          "goal": "Bolt the structural head top down.",
           "slots": [
             "hd-m12160/001",
             "hd-m12160/002",
@@ -21975,7 +21975,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "From 1 m in front, slide it straight back."
+            "text": "From 1 m in front, slide the carrier straight back."
           }
         },
         {
@@ -22109,7 +22109,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "From 18 cm in front, slide it straight back."
+            "text": "From 18 cm in front, slide the faceplate straight back."
           }
         },
         {
@@ -22196,7 +22196,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "Lower it onto the two hooks."
+            "text": "Lower the mask onto the two hooks."
           }
         },
         {
@@ -22349,7 +22349,7 @@
         },
         {
           "title": "Decorative head crown: deliver",
-          "goal": "Crane it onto the head.",
+          "goal": "Crane the decorative head crown onto the head.",
           "slots": [
             "head_crown"
           ],
@@ -22487,7 +22487,7 @@
         },
         {
           "title": "Decorative head crown: retain",
-          "goal": "Bolt it down.",
+          "goal": "Bolt the decorative head crown down.",
           "slots": [
             "hd-m12100/005",
             "hd-m12100/006"
@@ -25303,7 +25303,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "Reach it from the side away from the part rigs."
+            "text": "Reach the harness from the side away from the part rigs."
           },
           "diagram_views": [
             {
@@ -25534,7 +25534,7 @@
           ],
           "note": {
             "at": 0,
-            "text": "Insert it from the outward axle aisle."
+            "text": "Insert the knee axle from the outward axle aisle."
           },
           "diagram_views": [
             {
@@ -29969,7 +29969,7 @@
           "title": "Sole pallet",
           "view": "overview",
           "slots": [],
-          "body": "Lift it by its four lift lugs."
+          "body": "Lift the pallet by its four lift lugs."
         }
       ]
     }
@@ -30575,7 +30575,7 @@
             ],
             "note": {
               "at": 0,
-              "text": "Reach it from the side away from the part rigs."
+              "text": "Reach the harness from the side away from the part rigs."
             },
             "diagram_views": [
               {
@@ -30806,7 +30806,7 @@
             ],
             "note": {
               "at": 0,
-              "text": "Carry it lengthwise with both hands from the marked axle aisle."
+              "text": "Carry the knee axle lengthwise with both hands from the marked axle aisle."
             },
             "diagram_views": [
               {

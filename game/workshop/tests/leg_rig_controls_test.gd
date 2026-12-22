@@ -181,7 +181,7 @@ func run() -> void:
 	var tail_entry: Dictionary=rail.controls().filter(func(c):return c.action=="tailstock")[0]
 	expect(tail_entry.label=="Foot clamp" and tail_entry.verb=="Push in","the tailstock grip reads as the foot clamp with its one stroke: "+str([tail_entry.label,tail_entry.get("verb","")]))
 	expect(rail.stroke_headstock("grip")=="Fit the upper-leg beam first.","the empty hand at the station: the headstock waits for a leg with its beam")
-	expect(rail.throw_gallery("gallery_l",2).contains("HIGH only"),"HIGH needs the leg rolled to 180 and raised")
+	expect(rail.throw_gallery("gallery_l",2).contains("before HIGH"),"HIGH needs the leg rolled to 180 and raised")
 	expect(rail.request("next_leg").contains("RELEASE") or not rail.action_error("next_leg").is_empty(),"NEXT LEG needs the empty clamps released")
 
 	# A leg with structure on the holder (the foot seated on the pallet, the

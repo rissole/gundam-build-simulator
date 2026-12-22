@@ -409,7 +409,7 @@ func action_error(action: String) -> String:
 				if toe_clamp_closed and forefoot_joined():return "Open the toe clamp first."
 				if not roll_stop()=="0":return "Roll the foot upright first."
 				return ""
-			if not foot_on_jig():return "The foot is on the sole support."
+			if not foot_on_jig():return "The foot is on the sole support. Use the foot rig."
 			if not sole_parked():return "Park the sole support first."
 			if roll_stop()!="0":return "Roll the foot upright first."
 			if not _all_filled(FOOT,["FA-100__001","FA-100__002"]):return "Lay both rear rails first."
@@ -419,29 +419,29 @@ func action_error(action: String) -> String:
 				if forefoot_on_carriage():return "Join the forefoot first."
 				if forefoot_joined() and not _drives_pinned("toe_drive"):return "Pin the forefoot actuator first."
 				return ""
-			if not foot_on_jig():return "The foot is on the sole support."
+			if not foot_on_jig():return "The foot is on the sole support. Use the foot rig."
 			if carriage_stop() not in ["build","joined"]:return "Bring the carriage to the forefoot."
 			return ""
-	if not foot_on_jig() and not action.begins_with("carriage"):return "The foot is on the sole support."
+	if not foot_on_jig() and not action.begins_with("carriage"):return "The foot is on the sole support. Use the foot rig."
 	if action.begins_with("roll"):
 		if prop_stop()!="retracted":return "Retract the core prop first."
 		if carriage_stop()=="between":return "Bring the carriage to a stop."
 		if not sole_parked():return "Park the sole support first."
 		if _rear_rails() and not rear_clamps_closed:return "Close the rear clamps first."
 		if (forefoot_on_carriage() or (forefoot_joined() and not _forefoot_held())) and not toe_clamp_closed:return "Close the toe clamp first."
-		if action=="roll+" and roll_stop()=="90":return "The foot is on its side."
-		if action=="roll-" and roll_stop()=="0":return "The foot is upright."
+		if action=="roll+" and roll_stop()=="90":return "The foot is on its side; roll it back upright."
+		if action=="roll-" and roll_stop()=="0":return "The foot is upright; roll it onto its side."
 		return ""
 	if action.begins_with("prop"):
 		if roll_stop()!="0":return "Roll the foot upright first."
 		var stop := prop_stop()
 		if action=="prop+":
-			if stop=="prep":return "The prop is at PREP."
+			if stop=="prep":return "The prop is at PREP; lower it instead."
 			if not sole_parked():return "Park the sole support first."
-			if _filled(FOOT,"FA-300__001"):return "The sole carrier is in the way."
-			if ring_seated() and stop=="pin_line":return "The ring is pinned."
+			if _filled(FOOT,"FA-300__001"):return "Remove the sole carrier to raise the prop."
+			if ring_seated() and stop=="pin_line":return "The ring is pinned; retract the prop."
 			return ""
-		if stop=="retracted":return "The prop is retracted."
+		if stop=="retracted":return "The prop is retracted; raise it instead."
 		if ring_on_prop() and prop_y>float(spec.prop.stops.pin_line)+EPS:
 			if not game.model.milestone(RING,"prepared"):return "Fit both ring bushings first."
 			var error: String = game.model.placement_error(FOOT,RING,RING,"foot_prop")
@@ -453,14 +453,14 @@ func action_error(action: String) -> String:
 	# Toe carriage
 	if roll_stop()!="0":return "Roll the foot upright first."
 	if action=="carriage-":
-		if carriage<=EPS:return "The carriage is at JOINED."
+		if carriage<=EPS:return "The carriage is at JOINED; turn it out toward STOW."
 		if forefoot_on_carriage() and carriage<=float(spec.carriage.offsets.build)+EPS:
 			if not toe_clamp_closed:return "Close the toe clamp first."
 			if not game.model.milestone(FOREFOOT,"joinable"):return "Fit the forefoot bushings first."
 			var join_error: String = game.model.placement_error(FOOT,FOREFOOT,FOREFOOT,"foot_carriage")
 			if not join_error.is_empty():return join_error
 		return ""
-	if carriage>=float(spec.carriage.offsets.stow)-EPS:return "The carriage is stowed."
+	if carriage>=float(spec.carriage.offsets.stow)-EPS:return "The carriage is stowed; turn it in toward JOINED."
 	if forefoot_joined() and toe_clamp_closed:return "Open the toe clamp first."
 	return ""
 
@@ -701,7 +701,7 @@ func undo(owner: String) -> Dictionary:
 # ------------------------------------------------------------------ crane station role
 ## The cradle lands on the upright jig with nothing moving.
 func receiving_error(_uid: String = "", _destination: String = "") -> String:
-	if not foot_on_jig():return "The foot is on the sole support."
+	if not foot_on_jig():return "The foot is on the sole support. Use the foot rig."
 	if moving:return "Wait for the foot cradle to stop."
 	if roll_stop()!="0":return "Roll the foot upright first."
 	if prop_stop()!="retracted":return "Retract the core prop first."

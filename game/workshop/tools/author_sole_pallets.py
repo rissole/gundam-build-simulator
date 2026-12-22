@@ -57,7 +57,7 @@ def extend(trial, layout):
     return dict(title="Sole pallet", carry_class="equipment", bounds=[2.1, .27, 3.5], work_locations=["support"],
         interaction="components", context_sources=context, slots={}, supplied_milestones=["prepared"],
         milestones={"prepared": []}, manual=[dict(title="Sole pallet", view="overview", slots=[],
-        body="Lift it by its four lift lugs.")])
+        body="Lift the pallet by its four lift lugs.")])
 
 
 def empty_pallet_page():

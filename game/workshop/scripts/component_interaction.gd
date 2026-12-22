@@ -2,6 +2,7 @@ extends Node
 ## Desktop projection for arbitrary authored component slots and carrying profiles.
 const VisualModels = preload("res://scripts/visual_models.gd")
 const RenderGroup = preload("res://scripts/assembly_render_group.gd")
+const Names = preload("res://scripts/player_names.gd")
 var game: Node
 var held_body: WorkshopPart
 var presentation: Dictionary = {}
@@ -456,7 +457,7 @@ func interact(all_stock: bool = false) -> void:
 		return
 	if target.type == "component":
 		var owner: String = game.model.top_level(target.owner)
-		if not game.builds.has(owner):game.hud.toast("This fixture stays at its work station.");return
+		if not game.builds.has(owner):game.hud.toast("Build on the %s where it stands." % Names.inline(Names.assembly(game.model,owner)));return
 		var previous_target: Dictionary = target
 		game.target = {"type":"assembly","build":owner,"point":target.get("discovery_hit",target.point)}
 		interact(all_stock)

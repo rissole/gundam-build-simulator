@@ -47,7 +47,7 @@ func call_and_board() -> bool:
 	var deck: Vector3=ride._deck_world()
 	expect(Vector2(deck.x-console.x,deck.z-console.z).length()<3.0,"platform lands beside the console: "+str(deck))
 	rig_clear("at boarding")
-	expect(crane.menu_options().size()==1 and crane.action_error("ride:call")=="The platform is here.","the console's only option, Call platform, says the platform is here")
+	expect(crane.menu_options().size()==1 and crane.action_error("ride:call")=="Step onto the crane platform.","the console's only option, Call platform, says the platform is here")
 	expect(ride.phase=="fly" and deck.distance_to(AssemblyRuntime.vec(ride.route().boarding))<.02,"hook lowers the deck onto its boarding spot: "+str(deck))
 	expect(crane.task=="pelvis" and crane.station=="park","called crane serves the hip route")
 	expect(not ride.platform.has_node("Gate") and not ride.body.has_node("Collision_Gate"),"the platform has no gate: its outboard side is open")

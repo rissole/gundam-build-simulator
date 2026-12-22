@@ -457,6 +457,9 @@ def imperative(text: str) -> bool:
     clauses = re.split(r"(?<=[.!?;:])\s+|\s+[—–-]\s+|\(|\)|,\s+(?:then|and|or)\s+|\bthen\s+|\bor\s+", text)
     for clause in clauses:
         stripped = clause.strip()
+        # A yes/no or choice question asks the player to act ("Restart this build?").
+        if stripped.endswith("?"):
+            return True
         # A clause that opens with a filled-in phrase ("{} before refitting") may
         # carry its verb in the phrase: give it the benefit of the doubt.
         if re.match(r"^(?:\{\}|%s)\s+[a-z]", stripped):
@@ -675,7 +678,7 @@ def write_exceptions(owner_of=seed_owner) -> None:
     entries.sort(key=lambda e: (e["owner"], e["rule"], e["file"], e["text"]))
     about = ("Reviewed hits of the player-text rules (tools/review_rules.py); lower only. A new hit fails "
              "test_review_rules, and so does an entry no longer hit (drop it). Each entry names who owns the fix. "
-             "Rewording needs the user's approval: list old -> new in the playtest checklist.")
+             "Rule-following rewording needs no approval sheet; record old -> new in the playtest checklist.")
     lines = ",\n".join("  " + json.dumps(e, ensure_ascii=False) for e in entries)
     EXCEPTIONS.write_text(json.dumps({"about": about})[:-1] + ',\n "exceptions": [\n' + lines + "\n ]\n}\n",
                           encoding="utf-8")

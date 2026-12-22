@@ -230,13 +230,13 @@ func receiving_error(assembly: String="pelvis", destination: String="pelvis_gant
 	if destination=="bulky_fixture":
 		if template!=assembly or moving or height!=0:return "Fit matching inserts on the lowered, stopped empty heavy module rig."
 		var occupant=game.model.support_occupant("bulky_fixture")
-		if not occupant.is_empty() and occupant!=assembly:return "The heavy module rig is occupied."
+		if not occupant.is_empty() and occupant!=assembly:return game.model.occupied_error("bulky_fixture")
 		return ""
 	if assembly=="chest":
 		return "" if support_secured() else "Secure the hip assembly and waist lock pins first."
-	if assembly!="pelvis":return "Only the hip seats on these gantry bearings."
+	if assembly!="pelvis":return "Seat only the hip on the gantry bearings."
 	if _location()=="support:"+spec.receiver_support:return ""
-	if not game.model.support_occupant(spec.receiver_support).is_empty():return "The gantry bearings are occupied."
+	if not game.model.support_occupant(spec.receiver_support).is_empty():return game.model.occupied_error(spec.receiver_support)
 	if moving or not jaws.all(func(value):return is_equal_approx(value,1)):return "Open all four hold-down hooks first."
 	return ""
 
@@ -279,14 +279,14 @@ func action_error(action: String) -> String:
 		var crane=game.equipment.get_equipment("service_crane")
 		if crane.attached_count()>0 or not crane.motion.is_empty():return "Park the empty crane before exchanging inserts."
 		return game.hands.error(equipment_id)
-	if action=="stop":return "" if moving else "The rig is stopped."
+	if action=="stop":return ""  # a stop with nothing moving does nothing
 	if action.begins_with("lock:"):
 		var key=action.get_slice(":",1)
 		if not locks.has(key):return "Unknown waist lock."
 		if not locks[key] and not lock_fitted(key):return "Fit the yaw lock first." if key=="yaw" else "Seat the cradle on the lean pin first."
 		if moving or _location() not in ["support:"+spec.source_support,"support:"+spec.receiver_support]:return "Seat the hip assembly first."
 		if locks[key] and gantry_work_fitted():return "Keep the waist locked while dependent gantry construction is fitted."
-		if locks[key] and _location()=="support:"+spec.receiver_support:return "The waist lock pins stay in while on the gantry."
+		if locks[key] and _location()=="support:"+spec.receiver_support:return "Keep the waist lock pins in while the hip is on the gantry."
 		var crane=game.equipment.get_equipment("service_crane")
 		if crane!=null and crane.uid=="pelvis" and not crane.motion.is_empty():return "Finish the supported crane movement before changing a waist lock."
 		return game.hands.error(equipment_id)
@@ -314,7 +314,7 @@ func action_error(action: String) -> String:
 	if source_release!=0 and not game.model.support_occupant("bulky_fixture").is_empty():return "Close the rig clamps before adjusting the occupied rig."
 	var crane=game.equipment.get_equipment("service_crane")
 	if crane!=null and crane.uid==template and (crane.attached_count()>0 or not crane.motion.is_empty()):return "Stow the magnetic connectors before adjusting the occupied rig."
-	if (action=="advance" and height==1) or (action=="return" and height==0):return "The rig is already at this height stop."
+	if (action=="advance" and height==1) or (action=="return" and height==0):return "Lower the heavy module rig instead." if action=="advance" else "Raise the heavy module rig instead."
 	return ""
 
 func request(action: String) -> String:

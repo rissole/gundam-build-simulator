@@ -131,7 +131,7 @@ func controls() -> Array[Dictionary]:
 func operate_access_error() -> String:
 	if rider() == null:return "Step onto the platform to operate it."
 	if game.camera.global_position.distance_to(operate_button.global_position)>game.REACH:return "Move within reach of the platform control."
-	if not game._visible(operate_button.global_position,[deck]):return "The platform control is obstructed."
+	if not game._visible(operate_button.global_position,[deck]):return "Move to see the platform control."
 	return ""
 
 func hardware() -> Array[RID]:
@@ -145,7 +145,7 @@ func action_error(action: String) -> String:
 		if mode=="call":return "Wait for the platform to lower."
 		return operate_access_error()
 	if action=="call":
-		if height<=spec.heights[0]+.001:return "The platform is already down."
+		if height<=spec.heights[0]+.001:return "Ride the platform up first."
 		if drive_controls.is_open:return "Leave the controls before calling the platform."
 		return ""
 	return "Unknown work platform control."

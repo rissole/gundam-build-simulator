@@ -205,14 +205,14 @@ func _closed_stop() -> bool:
 func action_error(action: String) -> String:
 	if game.paused:return "Resume before operating the backpack."
 	if not active:return "Seat the open backpack with both magnetic connectors first."
-	if action=="stop":return "" if moving else "The backpack is stopped."
+	if action=="stop":return ""  # a stop with nothing moving does nothing
 	if action=="resume":return "" if not motion.is_empty() and not moving and (rigged() or _self_held()) else "Keep both magnetic connectors fitted to resume the stopped operation."
 	if not motion.is_empty():return "Stop/Resume the current backpack operation first."
 	var error=game.hands.error(equipment_id)
 	if not error.is_empty():return error
 	if action=="take_weight":
 		if not rigged():return "Refit both magnetic connectors with the matching crane down at the backpack."
-		return "" if tension<1 else "The crane already carries the backpack."
+		return "" if tension<1 else "The crane already holds the backpack. Close the backpack next."
 	if action.begins_with("cover:"):
 		var i=action.get_slice(":",1).to_int()
 		if i not in [0,1]:return "Unknown service cover."
@@ -239,7 +239,7 @@ func action_error(action: String) -> String:
 	if action in ["close","open"]:
 		if not _has(spec.hinge_slots+spec.strut_slots+spec.service_slots):return "Complete hinge/strut retention and both service connections before cover movement."
 		if locks.any(func(v):return v) or latches.any(func(v):return v):return "Release both positive open locks or lower latches before moving."
-		if (action=="close" and angle==1) or (action=="open" and angle==0):return "The backpack is already at this stop."
+		if (action=="close" and angle==1) or (action=="open" and angle==0):return "Open the backpack instead." if action=="close" else "Close the backpack instead."
 		return ""
 	return "Unknown backpack operation."
 

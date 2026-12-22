@@ -457,7 +457,7 @@ func jog_error(action: String) -> String:
 		"lift-":
 			if seat:return "Back off the pallet first." if withdrawal<.5-EPS else ""
 			if path>1+EPS:return "Drive home first."
-			if path<=EPS and withdrawal<=EPS and park<1-EPS and carrying():return "The sole support carries the foot."
+			if path<=EPS and withdrawal<=EPS and park<1-EPS and carrying():return _end_reason(action)
 		"drive+":
 			if seat:
 				if withdrawal>.5+EPS:return "Lift up to the pallet first."
@@ -495,7 +495,7 @@ func _travel_error() -> String:
 		return ""
 	if _fork_holds():
 		# Pallet #2 stays on the fork to the end (3.3).
-		if _rig_pallet()==2:return "The pallet stays on the foot clamp."
+		if _rig_pallet()==2:return "Leave the pallet on the foot clamp."
 		if not _fork_engaged():return "Push the foot clamp in first."
 		if rail!=null and rail._leg_at_station():return "Take the leg off the station first."
 		return ""
@@ -765,7 +765,7 @@ func undo(subject: String) -> Dictionary:
 	# The left foot is built on the jig and armoured on the sole support at
 	# dispatch; once it leaves dispatch for the leg, the prepared foot stays assembled.
 	var foot_parts: Array = ["foot","ring","forefoot","adapter","pitch","roll_drive","toe_drive","junction_box"]
-	if subject in foot_parts and assembly_id=="foot" and (path>EPS or mounted()):return {"handled":true,"error":"The prepared foot stays assembled."}
+	if subject in foot_parts and assembly_id=="foot" and (path>EPS or mounted()):return {"handled":true,"error":"Turn the foot back first." if mounted() else "Drive the foot rig back to HANDOVER first."}
 	if subject == receiving_assembly and not game.model.assemblies[receiving_assembly].history.is_empty() and game.model.assemblies[receiving_assembly].history.back().slot == "foot":return {"handled":true,"error":"Turn the foot back first."}
 	return {"handled":false,"error":""}
 

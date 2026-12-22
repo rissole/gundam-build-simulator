@@ -8,6 +8,7 @@ const Layout = preload("res://scripts/hangar_layout.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 const CraneRoute = preload("res://scripts/crane_route.gd")
 const CraneSave = preload("res://scripts/crane_save.gd")
+const PlayerNames = preload("res://scripts/player_names.gd")
 const VERSION = 2
 const UPPER_WAIT = "Open the upper gantry (UPPER GANTRY panel at 20.6 m beside the left lift)."
 var END_IDS: Array = []
@@ -225,7 +226,7 @@ func controls() -> Array[Dictionary]:
 
 func console_access_error() -> String:
 	if game.camera.global_position.distance_to(console_node.global_position)>game.REACH:return "Move within reach of the central crane console."
-	if not game._visible(console_node.global_position,[]):return "The central crane console is obstructed."
+	if not game._visible(console_node.global_position,[]):return "Move to see the crane console."
 	return ""
 
 func request_console(action: String) -> String:
@@ -238,7 +239,7 @@ func request_console(action: String) -> String:
 
 func _interaction_error(point: Vector3, allowed: Array = []) -> String:
 	if game.camera.global_position.distance_to(point)>game.REACH:return "Move within reach of the magnetic connection."
-	if not game._visible(point,allowed,true):return "The magnetic connection is obstructed."
+	if not game._visible(point,allowed,true):return "Move to see the magnetic connection."
 	return ""
 
 func manual_target(objective: Dictionary) -> Variant:
@@ -464,10 +465,10 @@ func action_error(action: String) -> String:
 		return ""
 	if action == "open_console":return console_access_error()
 	if action == "close_console":return ""
-	if action == "stop":return "" if moving else "The crane is stopped."
+	if action == "stop":return ""  # a stop with nothing moving does nothing
 	if action == "return":return "" if _can_return() else "Return works only while the crane is held."
-	if action == "resume":return "" if not moving and not motion.is_empty() else "There is no stopped crane movement to resume."
-	if action == "stow":return "" if not hand_payload().is_empty() else "You are not holding a magnetic connector."
+	if action == "resume":return "" if not moving and not motion.is_empty() else "Choose a crane move first."
+	if action == "stow":return "" if not hand_payload().is_empty() else "Pick up a magnetic connector first."
 	if action.begins_with("pick:") or action.begins_with("detach:"):
 		var id = action.get_slice(":",1)
 		if not END_IDS.has(id):return "Unknown magnetic connector."
@@ -475,7 +476,7 @@ func action_error(action: String) -> String:
 		if not hand_payload().is_empty():return "Attach or stow the magnetic connector already in your hand."
 		var error = game.hands.error(equipment_id)
 		if not error.is_empty():return error
-		if action.begins_with("pick:") and endpoints[id].state != "stowed":return "That magnetic connector is already attached."
+		if action.begins_with("pick:") and endpoints[id].state != "stowed":return "Detach that magnetic connector first."
 		if action.begins_with("detach:"):
 			var rule_error := _detach_rule_error(id)
 			if not rule_error.is_empty():return rule_error
@@ -494,7 +495,7 @@ func action_error(action: String) -> String:
 		if station == "receiver":
 			var receiver_error = _receiver_error()
 			if not receiver_error.is_empty():return receiver_error
-		if station=="source" and _record().location!="support:"+source_support or station=="receiver" and not _installed() and not _guided_live():return "The load is not seated at this work location."
+		if station=="source" and _record().location!="support:"+source_support or station=="receiver" and not _installed() and not _guided_live():return "Seat the %s here first." % _load_name()
 		for end in endpoints.values():
 			if end.point == point:return "That point is occupied. Aim at the other marked point."
 		return _interaction_error(handle_position(point),[load_body,receiver_mating_body()])
@@ -502,7 +503,7 @@ func action_error(action: String) -> String:
 	if not hand_payload().is_empty():return "Attach or Q-stow the held magnetic connector first."
 	if action == "up":
 		if _guided_live():return _guide().departure_error()
-		if raised:return "The crane is already up."
+		if raised:return "Press Down or choose a destination."
 		if attached_count()>0 and attached_count()!=required_ends:return "Attach all %d magnetic connectors first."%required_ends
 		if attached_count()==required_ends:
 			if station=="source" and config.spec.has("source_equipment"):
@@ -510,11 +511,11 @@ func action_error(action: String) -> String:
 				if not source_error.is_empty():return source_error
 			if hardware_count()>0:return _retention_block(true)
 			if _installed():return _beam_undo_error()
-			if not game.model.support_occupant(support).is_empty():return "The crane support is occupied."
+			if not game.model.support_occupant(support).is_empty():return "Land the crane's load first."
 		return ""
 	if action == "pickup":
 		var next: String = next_route() if _empty() else ""
-		if next.is_empty():return "No crane load is waiting." if _empty() else "Set the load down before collecting another."
+		if next.is_empty():return "Finish the current manual page first." if _empty() else "Set the load down before collecting another."
 		if next == task:return action_error("go:"+_pickup_role(next))
 		if not raised:return "Raise the crane before travelling to another location."
 		return "" if next == reacquire else _ready_error(next)
@@ -525,10 +526,10 @@ func action_error(action: String) -> String:
 		if station == "receiver":
 			var receiver_error = _receiver_error()
 			if not receiver_error.is_empty():return receiver_error
-		if not raised:return "The crane is already down."
+		if not raised:return "Raise the crane instead."
 		if station == "park":return "Go to a work location before lowering."
 		if _crane_owned():
-			if station == "source" and not game.model.support_occupant(source_support).is_empty():return "The source rig is occupied."
+			if station == "source" and not game.model.support_occupant(source_support).is_empty():return game.model.occupied_error(source_support)
 			if station == "receiver":
 				var error: String = _placement_error()
 				if not error.is_empty():return error
@@ -540,10 +541,10 @@ func action_error(action: String) -> String:
 			var rail_error = _receiver_error()
 			if not rail_error.is_empty():return rail_error
 		if not raised:return "Raise the crane before travelling to another location."
-		if destination == station:return "The crane is already at this location."
+		if destination == station:return "Choose another crane destination."
 		if _crane_owned():
 			if destination == "park":return "Set the beam on its rig or receiving connection before parking."
-			if destination == "source" and not game.model.support_occupant(source_support).is_empty():return "The source rig is occupied."
+			if destination == "source" and not game.model.support_occupant(source_support).is_empty():return game.model.occupied_error(source_support)
 			if destination == "receiver":
 				var error=_placement_error()
 				if not error.is_empty():return error
@@ -552,7 +553,7 @@ func action_error(action: String) -> String:
 
 ## Whether the load's support lets this attached connector go, ignoring reach.
 func _detach_rule_error(id: String) -> String:
-	if endpoints[id].state != "attached":return "That magnetic connector is not attached."
+	if endpoints[id].state != "attached":return "Attach that magnetic connector first."
 	if _guided_live():
 		var guide_error: String=_guide().rig_error("detach",endpoints[id].point)
 		if not guide_error.is_empty():return guide_error
@@ -649,7 +650,7 @@ func _placement_error() -> String:
 	if receiver_support.is_empty():return game.model.placement_error(load_owner,slot,uid,support)
 	var error: String=game.model.support_error(uid,receiver_support)
 	if not error.is_empty():return error
-	return "The receiving support is occupied." if not game.model.support_occupant(receiver_support).is_empty() else ""
+	return game.model.occupied_error(receiver_support) if not game.model.support_occupant(receiver_support).is_empty() else ""
 
 func _seat() -> String:
 	var gate: String = _slot_gate_error(config.spec)
@@ -1169,6 +1170,10 @@ func with_route_memo(work: Callable) -> Variant:
 func _pickup_role(key: String) -> String:
 	return "receiver" if not key.is_empty() and key == reacquire else "source"
 
+## The active load as a sentence names it: "knee fork".
+func _load_name() -> String:
+	return PlayerNames.inline(PlayerNames.short(_load_title(task))) if tasks.has(task) else "load"
+
 func _load_title(key: String) -> String:
 	var id: String = tasks[key].load_uid
 	return game.runtime.definition(id).get("title",tasks[key].title) if game.model.assemblies.has(id) else tasks[key].title
@@ -1250,7 +1255,7 @@ func _station_title(at: String) -> String:
 func _receiver_error(route: Dictionary = {}) -> String:
 	var spec: Dictionary = config.spec if route.is_empty() else route
 	var receiver := game.equipment.get_equipment(spec.get("receiver_equipment","")) as CraneParticipant
-	if receiver==null:return "This receiver is unavailable."
+	if receiver==null:return "Land the %s at its own work place." % _load_name()
 	return receiver.receiving_error(spec.load_uid,spec.get("receiver_support",""))
 
 ## A slot state gate on a route's receiving slot while it is still empty: it
@@ -1275,7 +1280,7 @@ func _journey_undo(subject: String) -> Dictionary:
 		return {"handled":true,"error":"Attach the crane before undoing this connection."}
 	if attached_count()!=required_ends or raised or not motion.is_empty() or station != "receiver" or not _receiver_error().is_empty():return {"handled":true,"error":"Attach the crane before removing retention."}
 	if assembly_payload and game.model.assemblies[uid].slots.values().any(func(value):return not value.is_empty()):return {"handled":true,"error":"Remove dependent construction before undoing this module’s structural retention."}
-	if sid == slot:return {"handled":true,"error":"Lift it with Up at the crane console."}
+	if sid == slot:return {"handled":true,"error":"Lift the %s with Up at the crane console." % _load_name()}
 	return {"handled":false,"error":""}
 
 func _configure_rig_bar() -> void:

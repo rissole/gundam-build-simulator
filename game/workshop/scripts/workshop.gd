@@ -623,7 +623,8 @@ func drop_selected() -> void:
 		return
 	if not model.held_item().is_empty():components.drop();return
 	var held = held_build()
-	if held.is_empty():hud.toast("Your hands are empty.");return
+	# Drop with empty hands offers nothing: silent, like E at a target with no E.
+	if held.is_empty():return
 	var body: WorkshopPart = bodies[held]
 	body.held = false
 	body.freeze = false
@@ -667,17 +668,20 @@ func _place_at_bin(item: WorkshopPart) -> void:
 	item.global_transform = bins[item.kind].global_transform*Transform3D(Basis.IDENTITY,center-bounds.get_center())
 
 func deposit() -> void:
-	var count = model.clear_pocket()
-	hud.toast("Returned %d pieces to their drawer."%count if count else "Selected pocket is empty.",count>0)
+	# The pocket bar shows the pieces go; an empty pocket offers nothing. No toast
+	# either way (AGENTS.md "Player-facing text", rules 4 and 5).
+	model.clear_pocket()
 
 func undo_build() -> void:
 	var owner: String = str(target.owner) if target.has("owner") and model.assemblies.has(str(target.owner)) else str(target.build) if target.has("build") and model.assemblies.has(str(target.build)) else hud.manual_id
 	var assisted: Dictionary = equipment.undo(owner)
+	# The undone part moving is the confirmation; a step nothing can undo is
+	# silent (user, 2026-12-23, S14: no status line on Z).
 	if assisted.handled:
-		hud.toast(assisted.error if not assisted.error.is_empty() else "Undid the last installation with equipment support.",assisted.error.is_empty())
+		if not assisted.error.is_empty():hud.toast(assisted.error)
 		return
-	var journey_error: String = journey.undo_error(owner) if journey != null else ""
-	if not journey_error.is_empty():hud.toast(journey_error);return
+	if journey != null and journey.undo_locked(owner):return
+	if model.assemblies.has(owner) and model.assemblies[owner].history.is_empty():return
 	var equipment_error = equipment_access_error(owner)
 	if not equipment_error.is_empty():hud.toast(equipment_error);return
 	if _undo_to_hands(owner):return
@@ -694,7 +698,6 @@ func undo_build() -> void:
 		var uid: String = result.step.uid
 		if model.items[uid].location == "loose":_spawn_loose(uid,true)
 	for id in model.assemblies:components.sync(id)
-	hud.toast("Undid the last action in "+hud.manual_title()+".",true)
 
 ## Slots authored with "undo_to":"hands" return the same identity to free hands,
 ## after the ordinary reach and sightline checks for that connection.

@@ -132,9 +132,26 @@ def script_templates(source: str):
 REFUSAL_CONTEXT = re.compile(r'"(?:error|refusal|state_refusal|reason)"\s*:\s*$|\btoast\s*\(\s*$')
 
 
+# Functions whose strings are developer diagnostics: save validation and model
+# invariants (logged with push_warning when a save is discarded, never shown),
+# and the stage runner's fresh-workshop checks (a failure is a bug).
+DEV_FUNCS = {"validate", "validate_crane", "validate_other_task", "integrity_errors", "state_gate_errors",
+             "_check", "stage_errors", "_foot_stage_errors", "derived", "claim"}
+# Files whose function bodies are all diagnostics: the stage runner reports a
+# failed supplied stage (a bug) in the stage notice; its titles stay player text.
+DEV_FILES = {"scripts/build_stages.gd"}
+FUNC = re.compile(r"^\s*(?:static\s+)?func\s+(\w+)")
+# A dev-only call opened earlier on the line: assert(cond, "message").
+DEV_CALL_OPEN = re.compile(r"\b(?:assert|push_error|push_warning|printerr|print|prints|print_debug)\s*\(")
+
+
 def _dev_context(before: str) -> bool:
     if DEV_CALLS.search(before):
         return True
+    for match in DEV_CALL_OPEN.finditer(before):
+        tail = before[match.end():]
+        if tail.count("(") >= tail.count(")"):
+            return True
     # A dictionary key ("error": ...) or a match pattern ("foo":) is not text itself.
     return False
 
@@ -174,7 +191,17 @@ def file_texts(rel: str, content: str):
             if prose(text):
                 yield Text(rel, where, text, key in INSTRUCTION_KEYS)
     elif rel.startswith("scripts/") and rel.endswith(".gd"):
+        funcs, current = {}, ""
+        for number, line in enumerate(content.splitlines(), 1):
+            match = FUNC.match(line)
+            if match:
+                current = match.group(1)
+            elif line[:1] not in ("", " ", "\t", "#"):
+                current = ""  # a top-level const, var or class ends the function
+            funcs[number] = current
         for number, text, before, after in script_templates(content):
+            if funcs.get(number) in DEV_FUNCS or (rel in DEV_FILES and funcs.get(number)):
+                continue
             if _dev_context(before) or _is_key(after) or not prose(text):
                 continue
             # A sentence in a script is a refusal, a toast or a prompt detail.

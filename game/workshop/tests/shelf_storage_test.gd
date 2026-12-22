@@ -68,7 +68,7 @@ func run():
 			var other= uids[1] if uid==uids[0] else uids[0]
 			expect(game.model.carry_item(other).is_empty(),"Hold a second bulky copy for capacity check")
 			game.components.hold_at(other,Transform3D(Basis.IDENTITY,Vector3(10,4,0)))
-			expect(shelf.request("store").begins_with("Shelf full") and game.model.held_item()==other and shelf.occupants().has(uid),"Full shelf rejects another two-hand part without losing either copy")
+			expect(shelf.request("store").begins_with("Take a part off the lift shelf") and game.model.held_item()==other and shelf.occupants().has(uid),"Full shelf rejects another two-hand part without losing either copy")
 			game.components.held_body.free();game.components.held_body=null;game.model.set_item_location(other,"bin")
 			await frames(2)
 			expect(shelf.travel_error(lift.equipment_id,lift.height,lift.height+.2).is_empty(),uid+" cargo and captive clamps do not obstruct their own lift")
@@ -91,7 +91,7 @@ func run():
 			var error: String=shelf.request("store")
 			if n<2:expect(error.is_empty(),"Two one-hand pins still fit the shelf independently: "+error)
 			else:
-				expect(error.begins_with("Shelf full") and game.model.held_item()==uid,"Third one-hand part is rejected without release")
+				expect(error.begins_with("Take a part off the lift shelf") and game.model.held_item()==uid,"Third one-hand part is rejected without release")
 				game.components.held_body.free();game.components.held_body=null;game.model.set_item_location(uid,"bin")
 		for n in 2:
 			var uid="PV-P60220__%03d"%(n+1)

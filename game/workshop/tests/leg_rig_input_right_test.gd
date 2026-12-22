@@ -40,7 +40,7 @@ func run() -> void:
 		await supply(carrier,{step[1]:step[2]})
 	expect(carrier.clear_of_leg() and rail.tailstock_state()=="engaged","the foot rig is home; the fork holds pallet #2")
 	await refused(rail,"tailstock","Finish the leg first.","right mid-build: the foot clamp")
-	await refused(carrier,"kit:lift","The pallet stays on the foot clamp.","right mid-build: foot rig lift")
+	await refused(carrier,"kit:lift","Leave the pallet on the foot clamp.","right mid-build: foot rig lift")
 	for task in ["right_fork","right_spar"]:
 		if not supply_member("right_leg",task):finish("LEG_RIG_INPUT_RIGHT");return
 	expect(game.model.milestone("right_leg","structural_ready"),"supplied: the right leg is built")
@@ -56,7 +56,7 @@ func run() -> void:
 	expect(stages.gantry_front("lower",false).is_empty(),"supplied: the lower gantry closes")
 	await refused(rail,"clamps","Fit the hip retention and lock pins first.","right seated: RELEASE before retention")
 	await refused(rail,"headstock","Bring a leg to the build station first.","right seated: the hip clamp")
-	await refused(carrier,"kit:lift","The pallet stays on the foot clamp.","right seated: foot rig lift")
+	await refused(carrier,"kit:lift","Leave the pallet on the foot clamp.","right seated: foot rig lift")
 	# Pallet #2 waits on the fork at HOLD; its tap would push in, never a dead end.
 	if await approach(rail,"tailstock","right seated: the foot clamp"):
 		var p: Dictionary=prompt()

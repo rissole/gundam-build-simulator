@@ -27,7 +27,7 @@ func run() -> void:
 	expect(game.model.milestone("right_foot","complete"),"right foot is still supplied complete")
 	expect(str(game.manual_progress.tracked().get("title",""))=="Outer rear rail","the first foot-frame step is tracked first")
 	expect(stages.stage_errors("foot").is_empty(),"fresh game starts at the foot stage: "+str(stages.stage_errors("foot")))
-	expect(game.journey.undo_error("roll_drive").is_empty() and not game.journey.undo_error("right_pad_1").is_empty(),"player-built foot work can be undone; the supplied right foot cannot")
+	expect(not game.journey.undo_locked("roll_drive") and game.journey.undo_locked("right_pad_1"),"player-built foot work can be undone; the supplied right foot cannot")
 	expect(jig.action_error("clamps")=="Lay both rear rails first.","the rear clamps name one reason before the rails are laid")
 
 	# The kit stands in the parts hall's foot aisles (reorganise 2026-12-22:

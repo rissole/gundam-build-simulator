@@ -745,10 +745,11 @@ func manual_control_actions(objective: Dictionary) -> Array:
 		"walk","jump","crouch":return []
 	return [command]
 
-## Undoing the seated cog needs the pin out first; a released lock stays.
+## Undoing the seated cog needs the pin out first; a released lock stays, and
+## Z there is silent (nothing undoes it).
 func undo(owner: String) -> Dictionary:
 	if owner not in ["door_lock","drive_cog"] or not cog_seated():return {"handled":false,"error":""}
-	if released:return {"handled":true,"error":"Door lock engaged"}
+	if released:return {"handled":true,"error":""}
 	if pin:return {"handled":true,"error":"Pull the lock pin first"}
 	return {"handled":false,"error":""}
 

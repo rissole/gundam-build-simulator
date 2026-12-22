@@ -89,7 +89,7 @@ static func sweep_contact(body: CollisionObject3D, from: Transform3D, to: Transf
 	var steps = sweep_steps(from,to,radius,travel)
 	var angle = from.basis.get_rotation_quaternion().angle_to(to.basis.get_rotation_quaternion())
 	var group = {"shapes":Sweep.body_shapes(body),"margin":margin if margin >= 0.0 else 0.001+radius*angle/steps*0.5,"cast":true,"linear":from.basis == to.basis,
-		"error":"Blocked."}
+		"error":"blocked"}  # internal marker, never shown
 	return Sweep.sweep(body.get_world_3d().direct_space_state,[group],steps,func(weight: float) -> Transform3D:return from.interpolate_with(to,weight),mask,excluded,"carried_body")
 
 ## The last stretch of an approach into a seat, in metres of travel, judged

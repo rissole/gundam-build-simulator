@@ -312,7 +312,7 @@ func run() -> void:
 	expect(rope.attached(),"E clips through the normal desktop and component interaction route")
 	expect(game.hud.message.is_empty() and rope.status_text().contains("Q unclip"),"Successful clip keeps permanent rope status without a duplicate temporary toast")
 	key(KEY_E,true);key(KEY_E,false)
-	expect(game.hud.message.contains("Already clipped"),"Quiet clip success still reports interaction errors")
+	expect(game.hud.message.contains("to unclip first"),"Quiet clip success still reports interaction errors")
 	expect(game.crouched,"Top clip uses the normal crouch shape beneath the authored davit")
 	expect(rope.gate_passable(FRONT) and not game.player.test_move(game.player.global_transform,Vector3(0,0,.8)),"Only the attached station opens its gate")
 	expect(not rope.gate_passable("front_l_10.8") and not rope.front_ropes_clear(),"Other gates remain guarded and occupied front line interlocks leaves")

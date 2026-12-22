@@ -2,6 +2,7 @@ extends RefCounted
 ## Shared guarded-motion policy. Controllers supply their actual load/rig shapes
 ## and intentional contact exclusions; this owns the horizon and obstacle feedback.
 const Sweep = preload("res://scripts/motion_sweep.gd")
+const Names = preload("res://scripts/player_names.gd")
 const LOOKAHEAD = 0.25
 const STRUCTURE = PhysicsLayers.WORLD
 const PARTS = PhysicsLayers.LOOSE_PARTS
@@ -61,8 +62,8 @@ static func describe(equipment: Node, hit: Dictionary) -> Dictionary:
 	if hit.is_empty():return {}
 	var body = hit.get("collider")
 	var kind = "structure"
-	var message = "Waiting for the travel area to clear."
 	var game: Node = equipment.game
+	var message = ""
 	if is_instance_valid(body):
 		if body == equipment.carried_body():
 			kind = "hand_load";message = "Move the component in your hands out of the travel area."
@@ -76,6 +77,11 @@ static func describe(equipment: Node, hit: Dictionary) -> Dictionary:
 		elif body is CollisionObject3D and body.collision_layer & (PARTS | ASSEMBLIES):
 			# Node names are internal ids, never player text.
 			kind = "part";message = "Move the component out of the travel area."
+	if kind == "structure":
+		# Scenery: name the machine and what it hits (player_names.gd), then the way out.
+		var machine: String = Names.EQUIPMENT.get(str(equipment.get("equipment_id")),"machine")
+		var hit_name: String = Names.obstacle(game.get("model"),body) if is_instance_valid(body) and game.get("model") is AssemblyModel else ""
+		message = ("The %s hits the %s. Send it back." % [Names.inline(machine),Names.inline(hit_name)]) if not hit_name.is_empty() else "The %s is blocked. Send it back." % Names.inline(machine)
 	var result = {"error":message,"kind":kind,"collider":body}
 	equipment.motion_obstruction = result
 	return result

@@ -406,7 +406,7 @@ func access(allowed: Array = [], check_approach: bool = true) -> String:
 func carry_placement_error(destination: Transform3D, carried: WorkshopPart = null, receiving: PhysicsBody3D = null) -> String:
 	if carried == null:
 		var held: String = game.held_build()
-		if held.is_empty():return "Your hands are empty."
+		if held.is_empty():return "Pick up a build first."
 		carried = game.bodies[held]
 	if carried.global_position.distance_to(game.camera.global_position) > game.REACH+0.75+maxf(0.0,SolidHandling.bounds(carried).size.length()-1.0)*0.7:
 		return "%s is caught. Step closer." % Names.body(game.model,carried)

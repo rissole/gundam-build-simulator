@@ -19,18 +19,18 @@ func _crane() -> Node:return game.equipment.get_equipment("service_crane")
 
 # Receiver role.
 ## Take ownership at the exact receiving contact pose, or return an error.
-func accept() -> String:return "This receiver cannot accept a load."
+func accept() -> String:return "Land the load at its own work place."
 ## True when the crane may release its ends.
 func secured(_state: Dictionary = {}, _model: AssemblyModel = null) -> bool:return false
 ## True when independent structural retention is complete.
 func retained(_state: Dictionary = {}, _model: AssemblyModel = null) -> bool:return false
 ## Reject lowering/travel before receiver prerequisites are satisfied. Stations
 ## name the support they receive on as `destination`.
-func receiving_error(_uid: String = "", _destination: String = "") -> String:return "This receiver is unavailable."
+func receiving_error(_uid: String = "", _destination: String = "") -> String:return "Land the load at its own work place."
 ## Reject attaching/detaching one crane end when support would be unsafe.
-func rig_error(_action: String, _point: String) -> String:return "This receiver cannot release the magnetic connectors."
+func rig_error(_action: String, _point: String) -> String:return "Keep the magnetic connectors on here."
 ## Reject raising the crane at this connection.
-func departure_error() -> String:return "This receiver cannot release the crane."
+func departure_error() -> String:return "Keep the crane attached here."
 ## Called before an allowed receiver departure.
 func depart() -> void:pass
 ## Extra console commands, using the existing guide: action prefix.

@@ -130,6 +130,15 @@ class TextCatch(unittest.TestCase):
         texts = [(n, t) for n, t, before, _ in player_text.script_templates(source) if not player_text._dev_context(before)]
         self.assertEqual(texts, [(2, "Close the {} first.")])
 
+    def test_diagnostics_and_questions_are_skipped(self):
+        # Save validation and asserts never reach a player; a question asks for a choice.
+        source = ('func validate(data):\n\treturn ["Idle crane has motion progress."]\n'
+                  'const X = "Stop the crane."\n'
+                  'func f():\n\tassert(ok,"Small items stay in drawers.")\n\treturn "The rig is stopped."\n')
+        texts = [t.text for t in player_text.file_texts("scripts/x.gd", source)]
+        self.assertEqual(texts, ["Stop the crane.", "The rig is stopped."])
+        self.assertEqual(hits("Restart this build from the beginning?"), [])
+
     def test_camel_case_node_names_are_not_prose(self):
         self.assertFalse(player_text.prose("TailstockFace"))
         self.assertTrue(player_text.prose("Tailstock"))

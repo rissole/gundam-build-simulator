@@ -107,7 +107,7 @@ def extend(assets, trial, kinds, left_leg, pelvis, canonical_parts, source_recor
     right_pitch=reflect_recipe(base["pitch_actuator"],"Right pitch actuator · prepared")
     right_leg["slots"]["foot"]["label"]="Prepared right foot"
     for page in right_leg["manual"]:
-        if page["title"]=="Insert the knee axle":page["note"]["text"]="Insert it from the outward axle aisle."
+        if page["title"]=="Insert the knee axle":page["note"]["text"]="Insert the knee axle from the outward axle aisle."
     # The left and right definitions share their manufactured hardware types,
     # but their placement geometry is reflected through X.
     original_stock=deepcopy(trial["parts"])

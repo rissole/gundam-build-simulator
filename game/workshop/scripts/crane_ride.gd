@@ -383,10 +383,10 @@ func action_error(action: String) -> String:
 		"call":return call_error()
 		"operate":return operate_error()
 		"upper":
-			if not visible:return "The crane platform is away."
+			if not visible:return "Call the crane platform first."
 			return _reach_error(upper_cap)
 		"magnets":
-			if not visible:return "The crane platform is away."
+			if not visible:return "Call the crane platform first."
 			var error := release_error() if crane.attached_count() > 0 else engage_error()
 			return error if not error.is_empty() else _reach_error(magnets_cap)
 	return "Unknown crane control."
@@ -408,7 +408,7 @@ func over_landing() -> bool:
 
 ## The magnets let go only of a load landed on its receiver, once it holds there.
 func release_error() -> String:
-	if crane.attached_count() == 0:return "Nothing is on the magnets."
+	if crane.attached_count() == 0:return "Engage the magnets on a load first."
 	if crane.station != "receiver" or crane.raised or not crane.motion.is_empty():return "Land the load first."
 	for id in crane.END_IDS:
 		if crane.endpoints[id].state == "attached":
@@ -443,28 +443,28 @@ func request(action: String) -> String:
 
 func _reach_error(cap: Node3D) -> String:
 	if game.camera.global_position.distance_to(cap.global_position)>game.REACH:return "Move within reach of the platform control."
-	if not game._visible(cap.global_position,[body]):return "The platform control is obstructed."
+	if not game._visible(cap.global_position,[body]):return "Move to see the platform control."
 	return ""
 
 func operate_error() -> String:
-	if not visible:return "The crane platform is away."
+	if not visible:return "Call the crane platform first."
 	if rider() == null:return "Step onto the crane platform first."
 	if phase == "call":return "Wait for the crane to arrive."
 	return _reach_error(operate_cap)
 
 ## Refusal for the console while the ride holds the crane.
 func console_error() -> String:
-	if phase in ["call","dock","lift","approach"] or carrying() or rider() != null or not held_motion.is_empty():return "The crane is driven from its platform."
+	if phase in ["call","dock","lift","approach"] or carrying() or rider() != null or not held_motion.is_empty():return "Drive the crane from its platform."
 	return ""
 
 func call_error() -> String:
 	var next: String = crane.next_route() if crane._empty() else crane.task
 	if not ridden(next):return "Use the crane console."
 	if crane.attached_count()>0:return "Release the magnets on the platform first."
-	if not crane._empty():return "The crane is holding a load."
+	if not crane._empty():return "Land the crane's load first."
 	if not crane.motion.is_empty() or phase in ["call","dock","lift","approach"]:return "Wait for the crane to stop."
 	if rider() != null:return "Step off the crane platform first."
-	if phase == "fly" and _deck_world().distance_to(_boarding(spec.routes[next]))<.05:return "The platform is here."
+	if phase == "fly" and _deck_world().distance_to(_boarding(spec.routes[next]))<.05:return "Step onto the crane platform."
 	# Only the empty platform comes; the pickup itself checks the source.
 	return ""
 
@@ -700,7 +700,7 @@ func _try_capture() -> bool:
 func _pickup_error() -> String:
 	var error: String = crane._ready_error(crane.task)
 	if error.is_empty() and crane.config.spec.has("source_equipment"):error = crane._source_station().source_error(crane.uid)
-	if error.is_empty() and not game.model.support_occupant(crane.support).is_empty():error = "The crane support is occupied."
+	if error.is_empty() and not game.model.support_occupant(crane.support).is_empty():error = "Land the crane's load first."
 	return error
 
 func _pickup_beam() -> Transform3D:return crane._station_beam("source",false)

@@ -158,7 +158,7 @@ func run() -> void:
 	jig_fit(game,jig)
 	rear_jaws_clear(game,jig,"with the frame and cradle in")
 	# Interlocks name one reason on the control.
-	expect(jig.action_error("prop-")=="The prop is retracted.","the prop refuses below its lowest stop")
+	expect(jig.action_error("prop-")=="The prop is retracted; raise it instead.","the prop refuses below its lowest stop")
 	expect(carrier.action_error("drive+")=="Lift the foot to travel height first.","the carrier refuses to travel while parked")
 	expect(carrier.action_error("lift+")=="Fit all six sole pads first.","the sole support waits for the pads under a framed foot")
 	expect(game.equipment.placement_error("foot","FA-300__001")=="Roll the foot onto its side.","underside work waits for the roll")
@@ -206,7 +206,7 @@ func run() -> void:
 	var heel: Array=SOLE_PARTS.map(func(uid):return part_box(game,"foot",uid))
 	expect(stops.size()==2 and nearest(stops,heel)>.005 and nearest(stops,heel)<.02 and stops.all(func(b):return heel.all(func(h):return b.position.z>=h.end.z)),"the sole end stops sit just behind the FA-02 heel, 5–20 mm off it (%.3f m)"%nearest(stops,heel))
 	expect(game.model.assemblies.foot.location=="support:foot_carrier" and carrier.park==0.0 and not jig.rear_clamps_closed,"opening the rear clamps over the raised sole support handed the foot over")
-	expect(jig.action_error("clamps")=="The foot is on the sole support.","the empty jig stays open")
+	expect(jig.action_error("clamps")=="The foot is on the sole support. Use the foot rig.","the empty jig stays open")
 	expect(game.model.milestone("foot","complete") and game.model.integrity_errors().is_empty(),"the finished foot is complete with valid ownership")
 	expect(game.runtime.node("foot").global_transform.is_equal_approx(carrier.pose_at(0)),"the sole support holds the foot exactly where the jig left it")
 	expect(stages.stage_errors("hip_frame").is_empty(),"the hip frame stage starts "+str(stages.stage_errors("hip_frame")))

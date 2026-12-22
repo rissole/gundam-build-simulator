@@ -110,7 +110,7 @@ func _weight_on_shoulder() -> bool:
 func action_error(action: String) -> String:
 	if game.paused:return "Resume before operating the shoulder support."
 	if not active:return "Seat the arm with its four magnetic connectors first."
-	if action=="stop":return "" if moving else "The shoulder load transfer is stopped."
+	if action=="stop":return ""  # a stop with nothing moving does nothing
 	if action=="resume":return "" if not motion.is_empty() and not moving and rigged() else "Refit all four magnetic connectors to resume this load transfer."
 	if not motion.is_empty():return "Finish or resume the current shoulder load transfer."
 	if not rigged():return "Lower the matching crane and attach all four magnetic connectors."

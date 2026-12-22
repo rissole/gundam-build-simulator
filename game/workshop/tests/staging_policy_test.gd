@@ -19,8 +19,8 @@ func run() -> void:
 	expect(policy.filter_candidates(candidates)==candidates.slice(0,3),"filter retains carry/station/mount and removes empty stock")
 	var carrier=preload("res://scripts/foot_carrier.gd").new();game.add_child(carrier);carrier.game=game
 	for owner in ["foot","ring","forefoot","pitch","junction_box"]:
-		expect(not carrier.undo(owner).handled and policy.undo_error(owner).is_empty(),"fixture permits local correction of "+owner)
-	for owner in policy.RIGHT_FOOT:expect(not policy.undo_error(owner).is_empty(),"supplied branch rejects undo: "+owner)
+		expect(not carrier.undo(owner).handled and not policy.undo_locked(owner),"fixture permits local correction of "+owner)
+	for owner in policy.RIGHT_FOOT:expect(policy.undo_locked(owner),"supplied branch rejects undo: "+owner)
 	# Handed to the sole support the foot is still armoured at dispatch; once it
 	# leaves for the leg its internal work stays done.
 	expect(game.model.transfer_supported_assembly("foot","foot_jig","foot_carrier").is_empty(),"the jig hands the foot to the sole support through the model")
