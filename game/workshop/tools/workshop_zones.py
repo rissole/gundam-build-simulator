@@ -41,12 +41,13 @@ ZONES = {
     "parts_hall": dict(title="Parts hall", rank=0, rects=[(-12.1, 12.2, -8.85, -.6)]),
     "staging": dict(title="Staging", rank=0, rects=[(12.6, 25.85, -8.85, .2)]),
     "stores": dict(title="Module stores", rank=0, rects=[(-11.4, -3.2, 1.2, 15.8)]),
+    "assembly_stores": dict(title="Assembly stores", rank=0, rects=[(-13.85, -2.1, 23.6, 38.85)]),
     "structural_stock": dict(title="Structural stock", rank=0, rects=[(-11.4, -2.1, 17.4, 23.6)]),
     "foot": dict(title="Foot Bay", rank=1, rects=[(8.85, 25.85, 1.2, 6.7), (8.85, 12.0, 6.7, 7.8), (17.6, 25.85, 6.7, 7.8)]),
     "module": dict(title="Heavy Module Bay", rank=1, rects=[(-2.1, 8.75, 1.2, 21.2)]),
     "limb": dict(title="Limb Bay", rank=2, rects=[(10.6, 18.8, 7.8, 21.2), (12.0, 17.6, 6.7, 7.8)]),
     "leg_parking": dict(title="Leg parking", rank=2, rects=[(18.8, 25.85, 7.8, 21.2)]),
-    "assembly": dict(title="Final Assembly Bay", rank=3, rects=[(-2.1, 25.85, 22.2, 38.85), (-13.85, -2.1, 23.6, 38.85)]),
+    "assembly": dict(title="Final Assembly Bay", rank=3, rects=[(-2.1, 25.85, 22.2, 38.85)]),
     "entrance": dict(title="Entrance", rank=0, rects=[(-13.85, -11.4, 1.2, 23.6), (-11.4, -9.4, 15.8, 17.4)]),
 }
 # Anchors (x, z): the point each zone's equipment is placed from, so moving or
@@ -61,9 +62,10 @@ ANCHORS = {
     "parts_hall": (-12.1, -8.85),      # the hall's west back corner, against the crane column
     "structural_stock": (-10.5, 18.5), # the left shin rack
     "arms": (14.1, -8.35),             # arm parking: the parked cassette's shoulder
-    "torso_stores": (-7, 27.5),        # the chest store
+    "module_stores": (-9.4, 2.1),      # the chest store; core and backpack east of it
+    "head_stores": (-4.6, 9.0),        # the head top store, clear of the backpack platform; the other head stores south of it
     "right_foot": (20.0, -6.0),        # the right foot's store, in the staging area
-    "pauldrons": (-6.5, 3.5),          # the left pauldron's stand
+    "pauldrons": (-7.25, 24.5),        # the left pauldron's stand; robot trips stay north of z 28.6
 }
 
 
@@ -91,32 +93,12 @@ ANYWHERE = {"crane_columns"}
 
 # Violations that stand today -> why. The list only shrinks.
 KNOWN: dict[str, str] = {
-    'flow backward: backpack_store': 'torso stores still by the gantry (pass pending)',
-    'flow backward: chest_store': 'torso stores still by the gantry (pass pending)',
-    'flow backward: core_store': 'torso stores still by the gantry (pass pending)',
-    'flow backward: empty_pallet': 'the empty pallet returns to its rest in staging',
-    'narrow gap: barrel_rack | cylinder_jig_cart': 'cylinder jig, cart and barrel rack crowd each other (pass pending)',
-    'narrow gap: bay_towers | gantry_access': 'fixed structure (hangar, gantry, lifts, entrance)',
-    'narrow gap: bay_towers | right_lift': 'fixed structure (hangar, gantry, lifts, entrance)',
-    'narrow gap: crane_columns | leg_rig_parked': 'fixed structure (hangar, gantry, lifts, entrance)',
-    'narrow gap: crane_columns | orientation_wreck': 'fixed structure (hangar, gantry, lifts, entrance)',
-    'narrow gap: cylinder_jig | cylinder_jig_cart': 'cylinder jig, cart and barrel rack crowd each other (pass pending)',
-    'narrow gap: head_baseplate_store | head_right_store': 'head stores still around the hip rig (pass pending)',
-    'narrow gap: head_baseplate_store | heavy_module_rig': 'head stores still around the hip rig (pass pending)',
-    'narrow gap: head_baseplate_store | hip_galleries': 'head stores still around the hip rig (pass pending)',
-    'narrow gap: head_top_store | hip_galleries': 'head stores still around the hip rig (pass pending)',
-    'narrow gap: head_top_store | socket_stands': 'head stores still around the hip rig (pass pending)',
-    'narrow gap: hip_galleries | module_supports_panel': 'supports panel beside the hip gallery (pass pending)',
-    'narrow gap: orientation_stair | orientation_wreck': 'fixed structure (hangar, gantry, lifts, entrance)',
-    'on the boarding strip: mobile_platform': 'parked platform beside the boarding spot (pass pending)',
-    'outside stores: backpack_store': 'torso stores still by the gantry (pass pending)',
-    'outside stores: chest_store': 'torso stores still by the gantry (pass pending)',
-    'outside stores: core_store': 'torso stores still by the gantry (pass pending)',
-    'outside stores: head_baseplate_store': 'head stores still around the hip rig (pass pending)',
-    'outside stores: head_crown_store': 'head stores still around the hip rig (pass pending)',
-    'outside stores: head_left_store': 'head stores still around the hip rig (pass pending)',
-    'outside stores: head_right_store': 'head stores still around the hip rig (pass pending)',
-    'outside stores: head_top_store': 'head stores still around the hip rig (pass pending)',
+    'flow backward: empty_pallet': 'the empty pallet goes back to its rest in staging after the right foot lands',
+    'narrow gap: bay_towers | gantry_access': 'fixed gantry structure',
+    'narrow gap: bay_towers | right_lift': 'fixed gantry structure: the lift runs beside its tower',
+    'narrow gap: crane_columns | leg_rig_parked': 'the parked leg rig ends beside a crane column',
+    'narrow gap: crane_columns | orientation_wreck': 'the orientation wreck stands against a crane column',
+    'narrow gap: orientation_stair | orientation_wreck': 'the orientation room: stair and wreck',
 }
 
 
@@ -210,7 +192,7 @@ SOLID_UNITS = [
     ("backpack_store", "backpack_store", "stores"),
     ("arm_cassette", "arm_cassette", "staging"), ("arm_park_pedestal_", "arm_cassette", "staging"),
     ("right_arm_store", "right_arm_store", "staging"),
-    ("left_pauldron_store", "pauldron_stores", "stores"), ("right_pauldron_store", "pauldron_stores", "stores"),
+    ("left_pauldron_store", "pauldron_stores", "assembly_stores"), ("right_pauldron_store", "pauldron_stores", "assembly_stores"),
     ("head_baseplate_store", "head_baseplate_store", "stores"), ("head_left_store", "head_left_store", "stores"),
     ("head_right_store", "head_right_store", "stores"), ("head_top_store", "head_top_store", "stores"),
     ("head_crown_store", "head_crown_store", "stores"),

@@ -31,7 +31,10 @@ LIMB_X = zones.ANCHORS["limb"][0]
 # (design/game/leg-holder-and-gantry-grip.md, Revision 3.1; was 2.70 interim).
 LYING_Y = 2.35
 HEAVY_BAY = zones.ANCHORS["module"]
-STORAGE = {"chest": at("torso_stores"), "core": at("torso_stores", 0, 3.8), "backpack": at("torso_stores", 0, 7.5)}
+# The prepared torso modules wait in the module stores west of the Heavy
+# Module Bay, the rig they feed (reorganise 2026-12-22: they stood behind the
+# Final Assembly Bay). Each crane platform hangs south of its load.
+STORAGE = {"chest": at("module_stores"), "core": at("module_stores", 2.5, 3.5), "backpack": at("module_stores", 4.9, -.84)}
 FOOT_STORES = {"right_foot": at("right_foot")}
 # Leg holder Revision 3.3: the right foot waits on sole pallet #2 on its store's
 # pallet stand, and empty pallet #1 goes to a rest of four low pads beside it
@@ -80,7 +83,7 @@ ARM_STATION_Z = round(zones.ANCHORS["limb"][1]-4.6, 6)
 CASSETTE_LIFT = 7.0
 RIGHT_ARM_STORE = at("arms", 9.3, 1.05)
 # The mobile work platform parks beside the Heavy Module Bay.
-MOBILE_PARKING = at("module", 3.45, 6.3)
+MOBILE_PARKING = at("module", 3.05, 6.3)  # west of the crane's boarding spot, a walkway east of the barrel rack
 # Empty and called hooks change lane in front of the gantry at Z, empty hooks
 # travel at empty_y and called platforms cross at call_y.
 TRANSFER_LANE = dict(z=13.0, empty_y=20.6, call_y=12.0)
@@ -495,7 +498,7 @@ def contract():
                            # armour |X|1.81, Y±1.00 over the existing lugs and yoke.
                            pelvis_envelope=[[-1.81,-.71,-1.0],[1.81,2.22,1.0]],
                            # Panel clears that envelope by the 0.5 m coarse margin.
-                           panel=[r(bx-3.45),0,r(bz-1)],source_support="bulky_fixture",source_pose=pose([bx,1.2,bz]),
+                           panel=[r(bx-3.4),0,r(bz-1)],source_support="bulky_fixture",source_pose=pose([bx,1.2,bz]),
                            receiver_support="pelvis_gantry",
                            locks={"yaw":[0,1.37,-.70],"lean":[.92,1.70,0]}),
         parts_hall=parts_hall(),
@@ -696,7 +699,7 @@ def contract():
         for z in [-.45,.45]:
             box(f"chest_store_pad_{x}_{z}",[r(cx+x),.80,r(cz+z)],[.24,.1,.24],"yellow")
             box(f"chest_store_leg_{x}_{z}",[r(cx+x),.375,r(cz+z)],[.18,.75,.18],"dark")
-    data["signs"].append(dict(text="PREPARED CHEST / CRANE TO EMPTY HEAVY MODULE RIG",position=[cx,1.7,r(cz-1.7)],width=3.2))
+    data["signs"].append(dict(text="CHEST",position=[cx,1.7,r(cz+1.55)],width=1.2))
 
     group("bulky_insert_core",parent="bulky_frame",enabled=False)
     group("core_store",at=[STORAGE["core"][0],0,STORAGE["core"][1]])
@@ -729,7 +732,7 @@ def contract():
                     box(key+"_back",[.24 if x>0 else -.24,-.36,0],[.10,.72,.10],parent=key)
     for z in [.50,2.40]:box(f"bulky_backpack_crossbeam_{z}",[0,.64,z],[2.46,.12,.16],parent="bulky_insert_backpack")
     for x in [-.65,.65]:box(f"bulky_backpack_spine_{x}",[x,.64,1.45],[.14,.12,2.06],parent="bulky_insert_backpack")
-    data["signs"].append(dict(text="PREPARED BACKPACK / TWO-END CRANE TO HEAVY MODULE RIG",position=[STORAGE["backpack"][0],1.65,r(STORAGE["backpack"][1]-.7)],width=3.4))
+    data["signs"].append(dict(text="BACKPACK",position=[STORAGE["backpack"][0],1.65,r(STORAGE["backpack"][1]+3.0)],width=1.6))
 
     # Passive arm parking and the single removable cassette start together.
     group("arm_cassette",at=[ARM_PARKING_X,0,ARM_PARKING_Z])
@@ -1883,7 +1886,21 @@ def delivery_inputs(layout, data):
     routes(layout)
     from author_head import routes as head_routes
     head_routes(layout)
+    module_store_rides(layout["crane"]["ride"]["routes"])
     return layout
+
+
+def module_store_rides(rides):
+    """Rides for the module stores (reorganise 2026-12-22). From a torso store
+    the platform hangs south of the load, over the walkway between the store
+    rows, and lands south of the heavy module rig where the chest's does. From
+    a head store, west of the load, over the lane between the stores, and west
+    of the rig. From the rig to the robot, the backpack's and head pieces'
+    platforms hang south of the rig at their old offsets: east of it they hung
+    over the hip gallery's east deck and stalled the pickup."""
+    for key in ["core_store", "backpack_store"]:rides[key].update(side=[0,0,1])
+    for key in ["head_top_to_fixture", "head_crown_to_fixture"]:rides[key].update(side=[-1,0,0],offset=5.25)
+    for key in ["backpack", "head_baseplate", "head_top", "head_crown"]:rides[key].update(side=[0,0,1])
 
 
 if __name__=="__main__":

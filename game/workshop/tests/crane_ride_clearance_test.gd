@@ -16,20 +16,12 @@ extends "res://tests/kit/crane_ride_check.gd"
 ## hip delivery is crane_ride_test's; every trip, the requested journey
 ## diagnostic's.
 ## Route end -> why it is blocked in this world. A listed end that comes up
-## clear fails, so the list only shrinks. All but the right shin's are out of
-## scope until the head, arms and backpack are built (the look demo covers the
-## foot, legs and hip).
+## clear fails, so the list only shrinks. The arms' are out of scope until the
+## arms are built (the look demo covers the foot, legs and hip).
 const KNOWN := {
 	"left_arm pickup":"the left leg gallery stands there until the legs are docked; clear in the right_arm stage",
 	"right_arm pickup":"the right leg gallery stands there until the legs are docked; clear in the right_arm stage",
 	"right_shin pickup":"the left spar waits on its rack until the left leg takes it; judged and ridden in right_leg_build (crane_ride_right_leg_test)",
-	"head_top_to_fixture pickup":"the left leg gallery's stair; clear in the right_arm stage",
-	"head_crown_to_fixture pickup":"the left leg gallery's deck; clear in the right_arm stage",
-	"backpack pickup":"open, out of scope until the backpack is built: the hip gallery's east deck (x 5.6-6.5, z 12-14.6) under the platform, in every stage",
-	"head_baseplate pickup":"open, out of scope until the head is built: the hip gallery's east deck under the platform, in every stage",
-	"head_top pickup":"open, out of scope until the head is built: the hip gallery's east deck under the platform, in every stage",
-	"head_crown pickup":"open, out of scope until the head is built: the hip gallery's east deck under the platform, in every stage",
-	"head_crown landing":"open, out of scope until the head is built: blocked at the start of its final approach, in every stage probed",
 }
 
 func run() -> void:

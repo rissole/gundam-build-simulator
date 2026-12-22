@@ -10,11 +10,22 @@ import sys
 from pathlib import Path
 from copy import deepcopy
 
-PIECES = [("head_baseplate", "Head baseplate", 15.40, .60, [.95,.60,15.6]),
-          ("head_left", "Left wraparound side", 15.52, .85, [1.4,.73,10.6]),
-          ("head_right", "Right wraparound side", 15.52, .85, [.8,.73,17.1]),
-          ("head_top", "Structural head top", 16.96, .85, [5.15,-.71,10.6]),
-          ("head_crown", "Decorative head crown", 17.20, .85, [5.15,-.95,17.1])]
+from workshop_zones import at as _at
+
+
+def _store(y, dx=0, dz=0):
+    x, z = _at("head_stores", dx, dz)
+    return [x, y, z]
+
+
+# The head stores stand in a line in the module stores, west of the Heavy
+# Module Bay (reorganise 2026-12-22: they stood around the hip rig): top,
+# the two sides back to back, baseplate, crown.
+PIECES = [("head_baseplate", "Head baseplate", 15.40, .60, _store(.60, 0, 4.8)),
+          ("head_left", "Left wraparound side", 15.52, .85, _store(.73, 0, 2.3)),
+          ("head_right", "Right wraparound side", 15.52, .85, _store(.73, .02, 2.3)),
+          ("head_top", "Structural head top", 16.96, .85, _store(-.71)),
+          ("head_crown", "Decorative head crown", 17.20, .85, _store(-.95, 0, 6.73))]
 
 
 def pose(at):return dict(position=list(at), rotation_degrees=[0,0,0])

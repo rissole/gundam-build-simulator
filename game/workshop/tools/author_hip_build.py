@@ -981,7 +981,7 @@ def kit_columns(parts, families):
     for module, families_ in kit_modules(parts, families, "cylinder"):
         width = 1.6 if module == "L" else .8
         columns.append(dict(section="hip_kit", face="back", type=module, families=families_, label="",
-                            x0=round(x, 3), x1=round(x + width, 3), z0=r(CYL[1] + 1.2), z1=r(CYL[1] + 1.8), facing="north"))
+                            x0=round(x, 3), x1=round(x + width, 3), z0=CART_Z[0], z1=CART_Z[1], facing="north"))
         x += width
     return columns, [[module, families_] for module, families_ in kit_modules(parts, families, "rig")]
 
@@ -1001,14 +1001,18 @@ STANDS = {"socket_stand_l": [r(BX - 2.2), 1.1, r(BZ - 4.4)], "socket_stand_r": [
 RACK = {"heavy_rack_bearing": ([r(BX - 1.85), .55, r(BZ - 8.6)], .40), "heavy_rack_yoke": ([r(BX), .30, r(BZ - 8.6)], .30),
         "heavy_rack_cradle": ([r(BX + 2.45), .45, r(BZ - 8.6)], .37)}
 # The cylinder jig's middle station (x, z), south of the rig: the bed, wheel,
-# barrel rack, barrels and kit cart are placed from it.
-CYL = (r(BX - 3.25), r(BZ + 6.3))
+# barrel rack, barrels and kit cart are placed from it. The kit cart stands a
+# walkway (0.75 m) south of the bed, and the barrel rack a walkway east of the
+# bed and north of the cart (reorganise 2026-12-22: 0.40 m and 0.30 m gaps).
+CYL = (r(BX - 3.25), r(BZ + 5.95))
+CART_Z = (r(CYL[1] + 1.55), r(CYL[1] + 2.15))
+BARREL_RACK = [r(CYL[0] + 4.02), .45, r(CYL[1] - .2)]
 JIG = dict(x=CYL[0], y=.95, z=(r(CYL[1] - .5), CYL[1], r(CYL[1] + .5)))
 # No rear deck: the backpack later rests on this rig and reaches back past
 # z 14.5, and the head baseplate's store stands at z 15.6 beyond the decks'
 # rear ends. The stair climbs west of the left deck, through a gap in the kit line.
 REAR_Z = r(BZ + .6)
-BARREL_HOMES = [[r(CYL[0] + 3.85), .99, r(CYL[1] + dz)] for dz in (-.6, -.3, 0, .3, .6, .9)]
+BARREL_HOMES = [[r(BARREL_RACK[0] - .55), .99, r(BARREL_RACK[2] + dz)] for dz in (-.75, -.45, -.15, .15, .45, .75)]
 
 
 def equipment_spec(hip):
@@ -1026,7 +1030,7 @@ def equipment_spec(hip):
         rack={sid: dict(position=at, rotation_degrees=[0, 0, 0], stand_height=h, stand_size=[1.0, 1.0]) for sid, (at, h) in RACK.items()},
         jig=dict(bed=dict(center=[r(CYL[0] + .9), .4, CYL[1]], size=[3.3, .8, 1.6]), wheel=[r(CYL[0] - .85), .95, CYL[1]], clamp=[r(CYL[0] + .6), 1.08, CYL[1]],
                  stations=[dict(id=f"jig_{n}", origin=[JIG["x"], JIG["y"], z]) for n, z in enumerate(JIG["z"], 1)],
-                 barrel_rack=dict(center=[r(CYL[0] + 4.4), .45, r(CYL[1] + .15)], size=[1.4, .9, 2.0])),
+                 barrel_rack=dict(center=BARREL_RACK, size=[1.4, .9, 2.0])),
         couplings=dict(
             services=dict(owner="pelvis", slot="service_r", offset=[0, .15, 0], label="Service couplings",
                           requires=[["pelvis", "service_l"], ["pelvis", "service_r"], ["pelvis", "keel"]]),
