@@ -136,6 +136,9 @@ func run() -> void:
 		await let_go()
 
 	# R01: the foot rig lift lever raises the sole support to the pads.
+	# Every handle glows when cued, the console's levers included (A6).
+	var cue: Array=carrier.manual_control_entries({"command":"lift:sole"})
+	expect(cue.size()==1 and cue[0].get("kit_id","")=="lift" and carrier.manual_control_entries({"command":"lift:handover"}).is_empty(),"R01: the manual cues the console's lift lever, only the way it can go")
 	if await take(carrier,"lift","R01 foot rig lift","Move"):
 		await throw(carrier,"lift",1.0,16)
 		expect(carrier.park<1.0 and carrier.moving,"R01: lifted, the sole support rises (%.3f)"%carrier.park)

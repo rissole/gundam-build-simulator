@@ -777,7 +777,7 @@ const FOOT_STAGE_STEPS = {
 func _foot_stage_errors(errors: Array[String], stage: String) -> void:
 	var model=game.model;var jig=_equipment("foot_jig");var carrier=_equipment("foot_carrier")
 	_location(errors,"foot","support:foot_jig")
-	_need(errors,jig!=null and not jig.moving and jig.roll_stop()=="0","Stop the foot jig upright.")
+	_need(errors,jig!=null and not jig.moving and jig.roll_stop()=="0","Roll the foot upright first.")
 	_need(errors,carrier.path<=carrier.EPS and carrier.park>=1-carrier.EPS and not carrier.moving,"Park the sole support at dispatch.")
 	if stage=="foot":
 		_need(errors,model.assemblies.foot.slots.values().all(func(uid):return str(uid).is_empty()),"The foot must be unbuilt.")
@@ -798,7 +798,7 @@ func _foot_handed_over(errors: Array[String]) -> void:
 	_location(errors,"foot","support:foot_carrier")
 	_need(errors,game.model.milestone("foot","complete"),"Finish the left foot.")
 	_need(errors,carrier.at_handover(),"Hold the foot on the sole support at dispatch.")
-	_need(errors,jig!=null and not jig.rear_clamps_closed and not jig.moving,"Open the foot jig.")
+	_need(errors,jig!=null and not jig.rear_clamps_closed and not jig.moving,"Open the rear clamps.")
 
 ## Slots of the pages whose step id starts with one of `prefixes`.
 func _step_slots(owner: String, prefixes: Array) -> Array:
@@ -906,6 +906,6 @@ func _foot_sole() -> String:
 		func():return jog(jig,"roll-"),
 		func():return jog(carrier,"lift+"),
 		func():return command(jig,"clamps"),
-		func():return "" if game.model.assemblies.foot.location=="support:foot_carrier" else "foot: the jig did not hand it to the sole support.",
+		func():return "" if game.model.assemblies.foot.location=="support:foot_carrier" else "foot: the foot cradle did not hand the foot to the sole support.",
 		func():return _foot_fill("foot",["A"]),
 	])

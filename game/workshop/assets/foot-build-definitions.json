@@ -6206,7 +6206,7 @@
     },
     {
      "title": "Roll the frame over",
-     "goal": "Roll the jig to 90°.",
+     "goal": "Roll the foot to 90°.",
      "slots": [],
      "objectives": [
       {
@@ -6418,7 +6418,7 @@
     },
     {
      "title": "Roll upright",
-     "goal": "Roll the jig back to 0°.",
+     "goal": "Roll the foot back to 0°.",
      "slots": [],
      "objectives": [
       {
@@ -8764,7 +8764,7 @@
     },
     {
      "title": "Roll onto its side",
-     "goal": "Roll the jig to 90°.",
+     "goal": "Roll the foot to 90°.",
      "slots": [],
      "objectives": [
       {
@@ -9460,7 +9460,7 @@
     },
     {
      "title": "Roll upright",
-     "goal": "Roll the jig back to 0°.",
+     "goal": "Roll the foot back to 0°.",
      "slots": [],
      "objectives": [
       {

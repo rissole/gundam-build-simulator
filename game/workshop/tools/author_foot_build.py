@@ -250,7 +250,7 @@ page(FORE, 'F04', 'Inner forefoot rail', 'Lay FA-104-B in the toe carriage jaws.
 # The first hand control: teach "hold E and move it" once (rig control kit pilot).
 rig_page('F05', 'Close the rear clamps', 'Clamp both rear rails.', [op('clamps:close')], filled('foot', uid('FA-101')))['note'] = dict(at=0, text='Hold E on a handle and move it.')
 rig_page('F06', 'Close the toe clamp', 'Clamp both forefoot rails.', [op('toe:close')], filled('foot', 'forefoot'))
-rig_page('F07', 'Roll the frame over', 'Roll the jig to 90°.', [op('roll:90')], filled('foot', uid('FA-107', 1)))
+rig_page('F07', 'Roll the frame over', 'Roll the foot to 90°.', [op('roll:90')], filled('foot', uid('FA-107', 1)))
 # Nut plates by part number; a plate belongs to the rail on its side (outer: -X).
 def plates_of(pn): return [p for p in fs.family_ids('FA-107') if fs.part_id(p) == pn]
 plates_a, plates_b, plates_c = plates_of('FA-107-A'), plates_of('FA-107-B'), plates_of('FA-107-C')
@@ -271,7 +271,7 @@ def plates(d, ids, step, title, goal, rail_slot=None):
 pa = plates(F, plates_a, 'F08', 'Crossmember nut plates', 'Fit four FA-107-A nut plates under the rear rail ledges.', rail_for)
 pb = plates(F, plates_b, 'F09', 'Cradle nut plates', 'Fit both FA-107-B nut plates under the rails at the cradle.', rail_for)
 pc = plates(FORE, plates_c, 'F10', 'Forefoot nut plates', 'Fit four FA-107-C nut plates under the forefoot rails.')
-rig_page('F11', 'Roll upright', 'Roll the jig back to 0°.', [op('roll:0')], filled('foot', uid('FA-101')))
+rig_page('F11', 'Roll upright', 'Roll the foot back to 0°.', [op('roll:0')], filled('foot', uid('FA-101')))
 def member(d, part, plates_req, step, title, goal, group):
     s = d.slot(part, requires=plates_req, group=group)
     hw = fastened(d, s, part, group=group)
@@ -638,7 +638,7 @@ rig_page('D08', 'Stow the toe carriage', 'Turn the carriage out to STOW.', [op('
 h_toe = harness('E05', uid('FA-606', 3), clips(uid('FA-606', 3)), [box, toe_mount], 'Forefoot branch', 'Route FA-606-C to the forefoot actuator and clip it.')
 
 # ------------------------------------------------- S9 sole
-rig_page('P01', 'Roll onto its side', 'Roll the jig to 90°.', [op('roll:90')], filled('foot', uid('FA-300')))
+rig_page('P01', 'Roll onto its side', 'Roll the foot to 90°.', [op('roll:90')], filled('foot', uid('FA-300')))
 carrier_r = F.slot(uid('FA-300'), requires=rails, group='rear-sole')
 carrier_r_hw = fastened(F, carrier_r, uid('FA-300'), group='rear-sole')
 page(F, 'P02', 'Rear sole carrier', 'Hang FA-300 on its spigots and bolt it up into the rails.', [carrier_r]+carrier_r_hw)
@@ -670,7 +670,7 @@ pad_page('P06', uid('FA-303', 1), carrier_r, carrier_r_hw, 'rear-sole', 'Outer m
 pad_page('P07', uid('FA-303', 2), carrier_r, carrier_r_hw, 'rear-sole', 'Inner midfoot pad')
 pad_page('P08', uid('FA-304', 1), carrier_f, carrier_f_hw, 'forefoot-sole', 'Outer forefoot pad')
 pad_page('P09', uid('FA-304', 2), carrier_f, carrier_f_hw, 'forefoot-sole', 'Inner forefoot pad')
-rig_page('P10', 'Roll upright', 'Roll the jig back to 0°.', [op('roll:0')], filled('foot', uid('FA-402')))
+rig_page('P10', 'Roll upright', 'Roll the foot back to 0°.', [op('roll:0')], filled('foot', uid('FA-402')))
 
 # ------------------------------------------------- S10 armour
 rig_page('R01', 'Sole support to handover', 'Raise the sole support under all six pads.', [op('lift:sole', 'foot_carrier')], filled('foot', uid('FA-402')))

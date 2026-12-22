@@ -154,9 +154,9 @@ func _hand_controls() -> void:
 	# the knob swings across your view the way the foot's top rolls (+x, your
 	# left). Its stand is off the head's west corner: straight in front, the
 	# 1.5 m head hides the beams (sight check, foot_jig_input_test).
-	kit.add({"id":"roll","type":"jog","label":"Jig roll","mount":self,"at":Vector3(head_west+.14,.62,face_z-.075),"length":.45,
+	kit.add({"id":"roll","type":"jog","label":"Foot roll","mount":self,"at":Vector3(head_west+.14,.62,face_z-.075),"length":.45,
 		"lamp":Vector3(head_west+.14,1.3,face_z),"lamp_normal":Vector3.FORWARD,"stand":Vector3(head_west-.45,.05,face_z-.8)})
-	game.sign_panel(self,"FOOT JIG",Vector3(axis.x+.25,1.22,face_z-.016),Vector2(.7,.16),26,.0015,PI)
+	game.sign_panel(self,"FOOT CRADLE",Vector3(axis.x+.25,1.22,face_z-.016),Vector2(.7,.16),26,.0015,PI)
 	# H2: the lever sticks out toward you from its post east of the pit: knob up,
 	# prop up. The post stands 0.5 m clear of the foot rolled 60° (equipment
 	# clearance) and over 0.75 m off the beams (layout limits).
@@ -225,7 +225,7 @@ func forefoot_pose(offset: float = carriage, degrees: float = roll_deg) -> Trans
 ## The prop takes the ring only at PREP; the carriage takes the forefoot only upright at BUILD.
 func station_error(build: String, station: String) -> String:
 	if station=="foot_prop":return "" if prop_stop()=="prep" and not moving else "Raise the core prop to PREP."
-	if roll_stop()!="0":return "Roll the jig upright first."
+	if roll_stop()!="0":return "Roll the foot upright first."
 	return "" if carriage_stop()=="build" and not moving else "Move the toe carriage to BUILD."
 
 func _location(id: String) -> String:return str(game.model.assemblies[id].location) if game.model.assemblies.has(id) else ""
@@ -289,7 +289,7 @@ func _command_control(objective: Dictionary) -> String:
 	return command.get_slice(":",0) if KIT.has(command.get_slice(":",0)) else ""
 func manual_subject(objective: Dictionary) -> String:
 	var id := _command_control(objective)
-	return str(kit.specs[id].label) if not id.is_empty() and kit!=null else "Foot jig"
+	return str(kit.specs[id].label) if not id.is_empty() and kit!=null else "Foot cradle"
 ## Every handle is an on-rig control: the manual cues the one its command uses.
 func manual_control_actions(objective: Dictionary) -> Array:
 	var id := _command_control(objective)
@@ -397,18 +397,18 @@ func jog_settled() -> bool:return not jog.is_empty() and jog_done and blocked_re
 func action_error(action: String) -> String:
 	if game.paused:return "Resume first."
 	if action.begins_with("kit:") and KIT.has(action.trim_prefix("kit:")):return kit_error(action.trim_prefix("kit:"),0)
-	if not (action in HOLDS or action in TAPS):return "Unknown foot jig control."
+	if not (action in HOLDS or action in TAPS):return "Unknown foot cradle control."
 	match action:
 		"clamps":
 			if rear_clamps_closed:
 				if not foot_on_jig():return ""
 				if _rear_rails() and not sole_at_handover():return "Raise the sole support first."
 				if toe_clamp_closed and forefoot_joined():return "Open the toe clamp first."
-				if not roll_stop()=="0":return "Roll the jig upright first."
+				if not roll_stop()=="0":return "Roll the foot upright first."
 				return ""
 			if not foot_on_jig():return "The foot is on the sole support."
 			if not sole_parked():return "Park the sole support first."
-			if roll_stop()!="0":return "Roll the jig upright first."
+			if roll_stop()!="0":return "Roll the foot upright first."
 			if not _all_filled(FOOT,["FA-100__001","FA-100__002"]):return "Lay both rear rails first."
 			return ""
 		"toe":
@@ -426,11 +426,11 @@ func action_error(action: String) -> String:
 		if not sole_parked():return "Park the sole support first."
 		if _rear_rails() and not rear_clamps_closed:return "Close the rear clamps first."
 		if (forefoot_on_carriage() or (forefoot_joined() and not _forefoot_held())) and not toe_clamp_closed:return "Close the toe clamp first."
-		if action=="roll+" and roll_stop()=="90":return "The jig is on its side."
-		if action=="roll-" and roll_stop()=="0":return "The jig is upright."
+		if action=="roll+" and roll_stop()=="90":return "The foot is on its side."
+		if action=="roll-" and roll_stop()=="0":return "The foot is upright."
 		return ""
 	if action.begins_with("prop"):
-		if roll_stop()!="0":return "Roll the jig upright first."
+		if roll_stop()!="0":return "Roll the foot upright first."
 		var stop := prop_stop()
 		if action=="prop+":
 			if stop=="prep":return "The prop is at PREP."
@@ -448,7 +448,7 @@ func action_error(action: String) -> String:
 			if ring_seated() and not (_drives_pinned("pitch") and _drives_pinned("roll_drive")):return "Pin both ankle drives first."
 		return ""
 	# Toe carriage
-	if roll_stop()!="0":return "Roll the jig upright first."
+	if roll_stop()!="0":return "Roll the foot upright first."
 	if action=="carriage-":
 		if carriage<=EPS:return "The carriage is at JOINED."
 		if forefoot_on_carriage() and carriage<=float(spec.carriage.offsets.build)+EPS:
@@ -683,28 +683,28 @@ func placement_error(owner: String, sid: String) -> String:
 	return ""
 
 func busy_reason(subject: String) -> String:
-	if subject in ["foot_transfer","crane",FOOT] and moving:return "Wait for the foot jig to stop."
+	if subject in ["foot_transfer","crane",FOOT] and moving:return "Wait for the foot cradle to stop."
 	return ""
 
 ## The rig holds the parts it joins; undo the work on them first.
 func undo(owner: String) -> Dictionary:
 	if owner==FOOT and not game.model.assemblies[FOOT].history.is_empty():
 		var sid: String = game.model.assemblies[FOOT].history.back().slot
-		if sid in [RING,FOREFOOT]:return {"handled":true,"error":"The jig holds the joined part."}
+		if sid in [RING,FOREFOOT]:return {"handled":true,"error":"The foot cradle holds the joined part."}
 	return {"handled":false,"error":""}
 
 # ------------------------------------------------------------------ crane station role
 ## The cradle lands on the upright jig with nothing moving.
 func receiving_error(_uid: String = "", _destination: String = "") -> String:
 	if not foot_on_jig():return "The foot is on the sole support."
-	if moving:return "Wait for the foot jig to stop."
-	if roll_stop()!="0":return "Roll the jig upright first."
+	if moving:return "Wait for the foot cradle to stop."
+	if roll_stop()!="0":return "Roll the foot upright first."
 	if prop_stop()!="retracted":return "Retract the core prop first."
 	return ""
 func seat_holds(_uid: String = "") -> bool:return true
 func validate_crane(_crane_state: Dictionary, _model: AssemblyModel, state: Dictionary = {}) -> Array[String]:
 	var data: Dictionary = capture() if state.is_empty() else state
-	if not is_zero_approx(float(data.roll_deg)):return ["Attached crane requires the foot jig upright."]
+	if not is_zero_approx(float(data.roll_deg)):return ["Attached crane requires the foot cradle upright."]
 	return []
 
 # ------------------------------------------------------------------ manual target
@@ -739,17 +739,17 @@ func _refresh() -> void:
 	RigTarget.show_ready(ghost.material,target[2])
 
 func status_text() -> String:
-	return "FOOT JIG / "+blocked_reason if not blocked_reason.is_empty() else ""
+	return "FOOT CRADLE / "+blocked_reason if not blocked_reason.is_empty() else ""
 
 # ------------------------------------------------------------------ save
 func capture() -> Dictionary:
 	return {"version":SAVE_SHAPE,"rear_clamps_closed":rear_clamps_closed,"toe_clamp_closed":toe_clamp_closed,"roll_deg":roll_deg,"prop_y":prop_y,"carriage":carriage}
 
 func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
-	if not Codec.same_keys(data,capture().keys()) or not Codec.number(data.version) or data.version!=SAVE_SHAPE:return ["Invalid foot jig state."]
-	if not data.rear_clamps_closed is bool or not data.toe_clamp_closed is bool:return ["Invalid foot jig switches."]
-	if not Codec.number(data.roll_deg,90) or data.roll_deg<0:return ["Invalid foot jig roll."]
-	if not Codec.number(data.prop_y,3) or not Codec.number(data.carriage,2):return ["Invalid foot jig stops."]
+	if not Codec.same_keys(data,capture().keys()) or not Codec.number(data.version) or data.version!=SAVE_SHAPE:return ["Invalid foot cradle state."]
+	if not data.rear_clamps_closed is bool or not data.toe_clamp_closed is bool:return ["Invalid foot cradle switches."]
+	if not Codec.number(data.roll_deg,90) or data.roll_deg<0:return ["Invalid foot cradle roll."]
+	if not Codec.number(data.prop_y,3) or not Codec.number(data.carriage,2):return ["Invalid foot cradle stops."]
 	# Saves are at rest: every jog stops at a stop.
 	var model: AssemblyModel = game.model if candidate==null else candidate
 	if model.assemblies[RING].location=="support:foot_prop" and _stop_name(data.prop_y,spec.prop.stops,EPS)=="retracted":return ["The prop holds the ring."]

@@ -110,7 +110,9 @@ func mappings(node: Node3D) -> void:
 	expect(selected(receiver,"release:shipping")==["release:shipping"],"Shared guided receiver resolves its local shipping-restraint handle")
 	var foot=preload("res://scripts/foot_carrier.gd").new();game.add_child(foot)
 	var rail=preload("res://scripts/indexed_leg_rail.gd").new();game.add_child(rail)
-	expect(foot.manual_control_actions({"command":"drive:in"}).is_empty() and foot.manual_control_actions({"command":"lift:travel"}).is_empty(),"the foot rig console's levers never glow")
+	# Every handle glows when cued, the console's levers included (rig redesign A6).
+	expect(foot.manual_control_actions({"command":"drive:in"})==["kit:drive"] and foot.manual_control_actions({"command":"lift:travel"})==["kit:lift"] and foot.manual_control_actions({"command":"turn:seat"})==["kit:turn"],"each foot rig row cues the console lever it moves")
+	expect(foot.MANUAL_COMMANDS.all(func(c):return foot.COMMAND_DIRECTION.has(c)),"every foot rig row names the way its lever goes")
 	# Small on-rig controls glow (tailstock and headstock grips, clamp switch);
 	# the lever, gallery levers and box buttons do not.
 	var rail_controls={"headstock:grip":"headstock","headstock:park":"headstock","support:under":"tailstock","support:away":"tailstock","support:open":"tailstock",

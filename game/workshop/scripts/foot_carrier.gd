@@ -224,9 +224,28 @@ func _support_box(parent: Node3D, id: String, at: Vector3, size: Vector3, mat: M
 
 func controls() -> Array[Dictionary]:return kit.controls()
 
-## The console's levers never glow (consoles and the table lever never do,
-## 2026-10-28): the ghost shows the support at each lever's stop instead.
-func manual_control_actions(_objective: Dictionary) -> Array:return []
+## Every handle glows when cued, the console's levers included (rig redesign
+## A6, 2026-12-23, replacing the 2026-10-28 exceptions): the lever the row's
+## command uses, once it can go the way the row needs. The cone still points
+## at the ghost of the support at that lever's stop.
+func manual_control_actions(objective: Dictionary) -> Array:
+	var id := _command_lever(objective)
+	return [] if id.is_empty() else ["kit:"+id]
+## The lever a row's command moves, and the way it moves it (+: up, toward the
+## leg rig, turned).
+func _command_lever(objective: Dictionary) -> String:
+	var command := str(objective.get("command",objective.get("via",{}).get("command","")))
+	return command.get_slice(":",0) if command in MANUAL_COMMANDS and KIT.has(command.get_slice(":",0)) else ""
+const COMMAND_DIRECTION = {"lift:sole":1,"lift:travel":1,"drive:rig":1,"turn:seat":1,"drive:back_off":-1,"lift:low":-1,"turn:upright":-1,
+	"drive:home":-1,"lift:home":-1,"turn:under":1,"lift:pallet":1,"drive:in":1,"lift:handover":-1}
+func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
+	var id := _command_lever(objective)
+	var result: Array[Dictionary] = []
+	var command := str(objective.get("command",objective.get("via",{}).get("command","")))
+	if id.is_empty() or not kit_error(id,int(COMMAND_DIRECTION.get(command,0))).is_empty():return result
+	var entry: Dictionary = kit.entry_for(id)
+	if not entry.is_empty():result.append(entry)
+	return result
 func manual_target(_objective: Dictionary) -> Variant:
 	return preload("res://scripts/manual_cue_marker.gd").bounds_of(ghost)
 
@@ -480,7 +499,7 @@ func _recover_error() -> String:
 func _rise_error() -> String:
 	var jig=game.equipment.get_equipment("foot_jig")
 	if jig!=null and jig.foot_on_jig() and jig._rear_rails():
-		if jig.roll_stop()!="0":return "Roll the jig upright first."
+		if jig.roll_stop()!="0":return "Roll the foot upright first."
 		if jig.prop_stop()!="retracted":return "Retract the core prop first."
 		if not game.model.milestone("foot","sole_complete"):return "Fit all six sole pads first."
 	return ""
