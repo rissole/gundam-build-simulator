@@ -166,7 +166,15 @@ About 4–5 agent-days, excluding new models:
 
 Each new clevis or ankle-core model is a separate Astra run.
 
-## Decisions needed (player-visible)
+## Decisions (user, 2026-12-22)
+
+1. **Forefoot equipment +140 mm: yes.** "Move anything but keep the workshop spacious and well organised." Equipment may move as far as needed. The result must stay spacious and organised, and new or moved storage joins the existing FA storage.
+2. **Cradle clevis page D01: yes, the bolts go upward** into the hanging FA-220-A pad.
+3. **Right-foot armour: yes, mirror the shells.**
+4. **Unmodelled parts:** Opus models the simple, well-known parts (fasteners, washers, pins, keepers, bushings, caps). Astra models the more complex parts that follow the concept image: the ankle core ring and adapter, the clevises and the stops (briefs 08a and 08b).
+5. **Route: rename everything now.** This is the identity switch: FA-02 ids and meshes become the foot's sources, and saves are discarded. It replaces the recommended pose overlay. The pose overlay built for the pitch actuator is an interim step; the switch supersedes it.
+
+## Decisions asked (2026-12-22, answered above)
 
 1. **Forefoot +140 mm on the jig and supports.** These are changes to
    equipment players have used:
