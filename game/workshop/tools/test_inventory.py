@@ -48,6 +48,7 @@ ROUTINE = (
     'manual_completion_test',
     'manual_control_guidance_test',
     'manual_placement_guidance_test',
+    'placement_approach_test',  # F01's rail reaches its green seat from stands round the Foot cradle; refusals name things (playtest 2026-12-23).
     'manual_pickup_cue_test',  # The cone points at the part's bin before pickup, then the destination (playtest 2026-12-22).
     'manual_objectives_test',
     'manual_panel_test',
@@ -152,6 +153,7 @@ STAGED = {
     'hip_build_drive_test': 'hip_frame',
     'leg_rig_input_test': 'left_leg_build',
     'manual_pickup_cue_test': 'foot',
+    'placement_approach_test': 'foot',
 }
 
 

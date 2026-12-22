@@ -2,6 +2,7 @@ class_name AssemblyModel
 extends RefCounted
 ## Input-independent ownership, compatibility, prerequisites and build history.
 signal changed
+const Names = preload("res://scripts/player_names.gd")
 var definitions: Dictionary = {}
 var items: Dictionary = {}
 var assemblies: Dictionary = {}
@@ -124,14 +125,14 @@ func assembly_access_error(assembly: String, slot: String = "") -> String:
 	var a: Dictionary = assemblies[assembly]
 	var d: Dictionary = definitions.assemblies[a.definition]
 	var policy: String = slot_definition(assembly,slot).get("access_policy",d.get("access_policy","independent"))
-	if not a.parent.is_empty() and policy != "mounted":return "Remove this assembly before changing its parts."
+	if not a.parent.is_empty() and policy != "mounted":return "Take the %s off before changing its parts." % Names.inline(Names.assembly(self,assembly))
 	var root: String = top_level(assembly)
 	if root.is_empty():return "Invalid assembly ownership."
 	var root_location: String = assemblies[root].location
-	if root_location in ["held","loose","parent"]:return "Suspend this build on a workbench stand first."
+	if root_location in ["held","loose","parent"]:return "Put the %s on a workbench stand first." % Names.inline(Names.assembly(self,root))
 	var locations: Array = d.get("work_locations",[])
 	var location: String = "station" if root_location.begins_with("station:") else "support" if root_location.begins_with("support:") else root_location
-	if not locations.is_empty() and not locations.has(location) and not locations.has(root_location):return "Suspend this build on a workbench stand first."
+	if not locations.is_empty() and not locations.has(location) and not locations.has(root_location):return "Put the %s on a workbench stand first." % Names.inline(Names.assembly(self,root))
 	return ""
 
 func _add_assembly(id: String, definition: String) -> void:
@@ -412,7 +413,7 @@ func move_assembly(id: String, location: String) -> String:
 			if other != id and assemblies[other].location == "held":return "Both hands are occupied. Set down the carried assembly first."
 	if location.begins_with("station:"):
 		for other in assemblies:
-			if other != id and assemblies[other].location == location:return "This station is occupied. Move its assembly first."
+			if other != id and assemblies[other].location == location:return "Move the %s off that stand first." % Names.inline(Names.assembly(self,other))
 	assemblies[id].location = location
 	changed.emit()
 	return ""
@@ -500,11 +501,17 @@ func _transfer_supported(uid: String, from_support: String, to_support: String, 
 	changed.emit()
 	return ""
 
+## What a connection takes, by name, for refusals.
+func _slot_name(s: Dictionary) -> String:
+	if s.has("label"):return Names.short(str(s.label))
+	if s.has("accepts"):return Names.part(self,s.accepts)
+	return Names.short(str(definitions.assemblies.get(s.get("assembly",""),{}).get("title","assembly")))
+
 func placement_error(assembly: String, slot: String, uid: String, support_id: String = "") -> String:
 	var s = slot_definition(assembly,slot)
 	if s.is_empty():return "Unknown attachment slot."
 	if support_id.is_empty():
-		if s.get("support_required",false):return "Use the specified handling equipment to seat this component."
+		if s.get("support_required",false):return "Seat the %s with its handling equipment." % Names.inline(_slot_name(s))
 	else:
 		if not s.get("support_required",false) or not s.get("source_supports",[]).has(support_id):return "This connection does not accept that support."
 		var error = support_error(uid,support_id)
@@ -523,15 +530,15 @@ func placement_error(assembly: String, slot: String, uid: String, support_id: St
 		if not assemblies[uid].parent.is_empty():return "That assembly already has a parent."
 		if assemblies[uid].location == "fixture":return "A fixed rig cannot be mounted."
 		if support_id.is_empty():
-			if definitions.assemblies[assemblies[uid].definition].get("carry_class","") == "equipment":return "Use handling equipment for this build."
-			if assemblies[uid].location != "held":return "Pick up the prepared assembly before mounting it."
+			if definitions.assemblies[assemblies[uid].definition].get("carry_class","") == "equipment":return "Move the %s with its handling equipment." % Names.inline(Names.assembly(self,uid))
+			if assemblies[uid].location != "held":return "Pick up the %s first." % Names.inline(Names.assembly(self,uid))
 		elif assemblies[uid].location != "support:"+support_id:return "The assembly is not on the selected support."
-		if not milestone(uid,s.milestone):return "Prepare this assembly first: "+s.milestone
+		if not milestone(uid,s.milestone):return "Finish the %s first." % Names.inline(Names.assembly(self,uid))
 	else:
 		if not items.has(uid) or items[uid].kind != s.accepts:return "Compatible next component: "+definitions.parts[s.accepts].title
 		if not support_id.is_empty():
 			return "" if items[uid].location == "support:"+support_id else "The component is not on the selected support."
-		if definitions.parts[s.accepts].carry_class == "equipment":return "Use handling equipment for this component."
+		if definitions.parts[s.accepts].carry_class == "equipment":return "Move the %s with its handling equipment." % Names.inline(Names.part(self,s.accepts))
 		var required_location = "pocket" if definitions.parts[s.accepts].carry_class == "pocket" else "held"
 		if items[uid].location != required_location:return ("Collect " if required_location == "pocket" else "Carry ")+definitions.parts[s.accepts].title+" first."
 	return ""

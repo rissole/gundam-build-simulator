@@ -211,7 +211,7 @@ func placement_error(owner: String, sid: String, uid: String) -> String:
 	if not equipment_error.is_empty():return equipment_error
 	var a: Dictionary = game.model.assemblies[owner]
 	if a.parent.is_empty() and game.model.items.has(uid) and game.model.items[uid].kind in presentation.get(a.definition,{}).get("parent_hardware",[]):
-		return "Mount the prepared assembly on its receiving carrier first."
+		return "Mount the %s on its carrier first." % preload("res://scripts/player_names.gd").inline(preload("res://scripts/player_names.gd").assembly(game.model,owner))
 	return game.model.placement_error(owner,sid,uid)
 
 func attach() -> void:

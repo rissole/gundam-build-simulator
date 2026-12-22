@@ -18,7 +18,7 @@ class ConnectionFixture extends Fixture:
 	func refresh_assembly_collision(_owner):pass
 	func _carry_placement_error(destination,carried,receiver):
 		var excluded: Array[RID] = [carried.get_rid(),player.get_rid(),receiver.get_rid()]
-		return SolidHandling.sweep_error(carried,destination,excluded,WORLD_MASK)
+		return preload("res://scripts/player_names.gd").blocked(model,carried,SolidHandling.sweep_contact(carried,carried.global_transform,destination,excluded,WORLD_MASK))
 func _initialize():run.call_deferred()
 func click(game: ConnectionFixture):
 	var event = InputEventMouseButton.new();event.button_index = MOUSE_BUTTON_LEFT;event.pressed = true;game.input.handle(event)
@@ -107,9 +107,9 @@ func run():
 	frame.rotation = Vector3.ZERO
 	await frames(2)
 	aim(game,Vector3(0,0,1),Vector3.ZERO)
-	expect(game.target.get("sid","") == "bar" and game.hud.caption.contains("approach is blocked") and not game.ghost.visible,"Clear visible target still explains a real blocked insertion sweep without a placement preview")
+	expect(game.target.get("sid","") == "bar" and game.hud.caption.contains("Bar is blocked. Try from another side.") and not game.ghost.visible,"Clear visible target still explains a real blocked insertion sweep without a placement preview")
 	click(game)
-	expect(game.model.assemblies.frame.slots.bar.is_empty() and game.hud.message.contains("approach is blocked"),"Click preserves insertion-path collision after forgiving connection discovery")
+	expect(game.model.assemblies.frame.slots.bar.is_empty() and game.hud.message.contains("Bar is blocked. Try from another side."),"Click preserves insertion-path collision after forgiving connection discovery")
 	obstruction.free()
 	var passed = checks.all(func(c):return c.passed)
 	print("CONNECTION_DISCOVERY ","PASS " if passed else "FAIL ",checks.size()," checks")

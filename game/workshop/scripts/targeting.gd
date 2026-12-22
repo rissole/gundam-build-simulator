@@ -1,6 +1,7 @@
 extends RefCounted
 ## Aim scoring, sightlines, discovery, access, prompts and placement previews.
 var game: Node
+const Names = preload("res://scripts/player_names.gd")
 var pickup_surfaces = preload("res://scripts/pickup_surfaces.gd").new()
 var pickup_bodies: Dictionary = {}
 ## The interact key the visible prompt offers ("E", "Hold E" or ""). E explains a
@@ -378,12 +379,12 @@ func access(allowed: Array = [], check_approach: bool = true) -> String:
 	if game.target.type == "equipment":return EquipmentRegistry.control_refusal(game,game.target.controller,game.target.action,game.target.get("performs",{}))
 	if game.target.type == "prep":
 		var station: Node3D = game.stations[game.target.get("station","prep")]
-		if not SolidHandling.fits_station(game.bodies[game.target.build],station):return "This assembly needs a larger work volume."
+		if not SolidHandling.fits_station(game.bodies[game.target.build],station):return "%s is too big for that stand." % Names.assembly(game.model,game.target.build)
 		if game.has_method("station_error"):
 			var refusal: String = game.station_error(game.target.get("station","prep"),game.target.build)
 			if not refusal.is_empty():return refusal
 		for id in game.builds:
-			if id != game.target.build and game.model.assemblies[id].location == "station:"+game.target.get("station","prep"):return "This station is occupied. Move its assembly first."
+			if id != game.target.build and game.model.assemblies[id].location == "station:"+game.target.get("station","prep"):return "Move the %s off that stand first." % Names.inline(Names.assembly(game.model,id))
 	if game.target.type in ["prep","mount"] and game.model.assemblies[game.target.build].location == "held" and check_approach:
 		return game._carry_placement_error(game.placement_destination(),game.bodies[game.target.build],game.assembly_node(game.target.owner) if game.target.has("owner") else null)
 	return ""
@@ -394,7 +395,7 @@ func carry_placement_error(destination: Transform3D, carried: WorkshopPart = nul
 		if held.is_empty():return "Your hands are empty."
 		carried = game.bodies[held]
 	if carried.global_position.distance_to(game.camera.global_position) > game.REACH+0.75+maxf(0.0,SolidHandling.bounds(carried).size.length()-1.0)*0.7:
-		return "The assembly is caught. Bring it alongside you."
+		return "%s is caught. Step closer." % Names.body(game.model,carried)
 	var excluded: Array[RID] = [carried.get_rid()]
 	for exception in carried.get_collision_exceptions():excluded.append(exception.get_rid())
 	if receiving:
@@ -407,7 +408,7 @@ func carry_placement_error(destination: Transform3D, carried: WorkshopPart = nul
 				var child_body: CollisionObject3D = game.assembly_node(member)
 				excluded.append(child_body.get_rid())
 	# Only actual receiving owners are excluded; other fixtures stay solid.
-	return SolidHandling.approach_contact(carried,destination,excluded,game.WORLD_MASK,game.camera.global_position).get("error","")
+	return Names.blocked(game.model,carried,SolidHandling.approach_contact(carried,destination,excluded,game.WORLD_MASK,game.camera.global_position))
 
 func update_ghost(access_result: Variant = null) -> void:
 	game.ghost.visible = false

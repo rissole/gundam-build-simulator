@@ -113,6 +113,8 @@ func _build() -> void:
 func _solid(parent: Node3D, id: String, at: Vector3, size: Vector3, mat: Material) -> MeshInstance3D:
 	var visual = game.box(parent,at,size,mat,true);visual.name = id
 	var body: StaticBody3D = parent.get_child(parent.get_child_count()-1);body.name = id+"Collision"
+	# Refusals name what a carried part hits (player_names.gd).
+	body.set_meta("player_name",{"ClampBeam":"rear clamp","ToeCarriageBar":"toe carriage"}.get(id,"Foot cradle"))
 	hardware.append(body.get_rid());solids.append(body)
 	return visual
 
