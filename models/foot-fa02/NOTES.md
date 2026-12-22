@@ -206,6 +206,6 @@ Opus to re-export frame and add pins, keepers and hardware. The Ø12.4 keeper dr
   - `wiring_check.py` (the mounts and the new hardware join the groups by motion) PASS: roll branch 37.0 to the ring (with C and its set), 44.3 to the rear hardware and mounts; service pull 32/32. E's +X clevis bolt head is 37.6 from FA-607`__012`'s clip set.
   - Pending set closed: core + mounts + hardware hold exactly the 118 unmodelled ids (42 parts, 76 fasteners), with no duplicates. `fa02_identity_map.py --check` OK; ACCEPTED_MODEL_GLBS untouched; nothing copied to the game.
 - Open:
-  - FA-500-R pin misalignment reaches 3.1° (base) and 7.3° (rod) in the grid. actuators.md asks only for "small" misalignment from the spherical bearings, with no rating. A rigid FA-526 tilted that far crosses its pin, so the sweep holds C's and D's pins to their eye housings without the bearing.
+  - FA-500-R pin misalignment reaches 3.1° (base) and 7.3° (rod) in the grid. A rigid FA-526 tilted that far crosses its pin, so the sweep holds C's and D's pins to their eye housings without the bearing. After review r1, actuators.md rates FA-526-B for ≥ ±8° tilt (inner ring wider than the housing, or ear spacers).
   - The 0.8 mm keeper-tap wall on A/B (08a) is unchanged.
-  - D03's step text needs no edit, but the manual should show C's pin going in from the inner (−axis) side.
+  - After review r1 (accepted at 4), the build steps were brought up to date: K07 −Z, K08 −Z;−Y (C lifts 15 onto its key), D03 C's pin from below (−axis) and D's from above, H02 without the lever, H06 −Z;+Z (stop E under the axle through the sole gap, F on FA-106's pad at 30°). The keeper hole records stay 30 deep: making them 25 (through) would re-export the accepted mounts and core GLBs.

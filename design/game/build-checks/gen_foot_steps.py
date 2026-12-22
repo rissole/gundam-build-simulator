@@ -81,10 +81,10 @@ s("K05", S, "rig", "rear-fittings", "place", "FA-206×2", tool="hand", access="+
   notes="Pitch thrust washers dropped into the ring/cheek gaps.")
 s("K06", S, "rig", "rear-fittings", "pin", "FA-202×2;FA-208×2", bw("H-24060", "W-24", 4), H24, "+X;-X", "K05", "rear-fittings",
   notes="Short pitch pins through the cheeks from outside (300 mm clear each side), caps two bolts each. No shaft crosses the ring opening. The prop keeps the ring level until both ankle drives are pinned. {uses: Ankle pin caps×4}")
-s("K07", S, "rig", "ring", "bolt", "FA-230-C×1;FA-230-D×1", bw("H-24070", "W-24", 4), H24, "+Z", "K02", "ring",
-  notes="Roll stops on the ring, reached through the empty ring opening. {uses: Mechanical stops×4}")
-s("K08", S, "rig", "ring", "bolt", "FA-220-C×1", bw("H-24070", "W-24", 2), H24, "-Y", "K02", "ring",
-  notes="Roll ring clevis (rear, behind the cheek). The pitch ring clevis B goes in with the pitch actuator at D02. {uses: Actuator clevis mounts×2}")
+s("K07", S, "rig", "ring", "bolt", "FA-230-C×1;FA-230-D×1", bw("H-24070", "W-24", 4), H24, "-Z", "K02", "ring",
+  notes="Roll stops under the ring ears, bolts up from below, reached through the empty ring opening. {uses: Mechanical stops×4}")
+s("K08", S, "rig", "ring", "bolt", "FA-220-C×1", bw("H-24070", "W-24", 2), H24, "-Z;-Y", "K02", "ring",
+  notes="Roll ring clevis under the rear ring land (behind the cheek): slides +Y under the land, lifts 15 mm onto its key, then two M24×70 up from below. The pitch ring clevis B goes in with the pitch actuator at D02. {uses: Actuator clevis mounts×2}")
 s("BA01", S, "bench", "adapter", "bench", "FA-201×1;FA-205×2;FA-220-D×1", bw("H-24070", "W-24", 2), "bushing driver, " + H24, "stand", group="adapter",
   notes="Adapter on a magnetic stand: press both roll bushings and bolt the roll adapter clevis (its open underside keeps the rear roll pin reachable). Must fit the 0.55 m stand sphere; check in the model. {uses: Actuator clevis mounts×2}")
 s("K09", S, "rig", "ankle-core", "place", "@adapter×1", tool=TWO, access="+Z", prereq="K07;BA01;K02",
@@ -132,15 +132,15 @@ S = "S5 hinge"
 s("H01", S, "rig", "forefoot-frame", "place", "FA-211×2", tool="bushing driver", access="+-X", prereq="F14", group="forefoot-frame",
   notes="Forefoot bushings into the moving lugs while the carriage is still at BUILD.")
 s("H02", S, "rig", "forefoot-frame", "bolt", "FA-220-F×1", bw("H-24070", "W-24", 2), H24, "+Z", "F14", "forefoot-frame",
-  notes="Forefoot lever clevis on the hinge beam (the lever the forefoot stops bear on), eye at H+(0,60,220). {uses: Actuator clevis mounts×2}")
+  notes="Forefoot lever clevis on the hinge beam, eye at H+(0,60,220). {uses: Actuator clevis mounts×2}")
 s("H03", S, "rig", "rig", "engage", tool=JOG, access="-", prereq="H01;F13;F15",
   notes="TOE CARRIAGE jog rearward to JOINED: moving lugs pass inside the fixed lugs; the ghost axle bore turns green at H=(0,1340,350) (+-2 mm, captured over the last 5 mm).")
 s("H04", S, "rig", "rear-fittings", "place", "FA-212×2", tool="hand", access="+Z", prereq="H03", group="rear-fittings",
   notes="Forefoot thrust washers dropped into the two 10 mm lug gaps.")
 s("H05", S, "rig", "rear-fittings", "pin", "FA-210×1;FA-213×1", bw("H-24060", "W-24", 2), H24, "-X;+X", "H04", "rear-fittings",
   notes="Continuous axle pushed in from the OUTER side through all four lugs, shoulder engaged; cap on the inner side. Keep the 1.3 m outer corridor clear. {uses: Forefoot axle cap×2}")
-s("H06", S, "rig", "rear-fittings", "bolt", "FA-230-E×1;FA-230-F×1", bw("H-24070", "W-24", 4), H24, "+Z", "H02;H05", "rear-fittings",
-  notes="Forefoot flat/raised stops on the rear frame, set against the lever on FA-220-F. {uses: Mechanical stops×4}")
+s("H06", S, "rig", "rear-fittings", "bolt", "FA-230-E×1;FA-230-F×1", bw("H-24070", "W-24", 4), H24, "-Z;+Z", "H02;H05", "rear-fittings",
+  notes="Forefoot stops on FA-102. Flat stop E bolts up from below through the sole gap and meets FA-106's lower rear face under the axle; raised stop F bolts down and meets FA-106's pad at 30° toe raise. {uses: Mechanical stops×4}")
 
 # ---------------- S6 roll drive ----------------
 S = "S6 roll drive"
@@ -168,7 +168,7 @@ repeat_actuator("BR", S, "roll-actuator", "B", "CD", "CD", "CD", "558",
                 "Bench interlude: repeat build of FA-500-R (same parts and order as the pitch pages, 7 pages).")
 s("D03", S, "rig", "drives", "pin", "@roll-actuator×1;FA-221-B×2;FA-222-B×2", bw("H-12030", "W-12", 2), "hand, " + H12, "-Y;+Z",
   "BR07;K08;K09;K11", "ring+adapter",
-  notes="Seat FA-500-R behind the ring between FA-220-C and FA-220-D; Ø40 pins and keepers. Base pin/keeper join ring, rod pin/keeper join adapter. {uses: Actuator attachment pin keepers×2}")
+  notes="Seat FA-500-R behind the ring between FA-220-C and FA-220-D; Ø40 pins and keepers. C's pin goes in upward from under the ring (-axis side); D's goes in downward from above (+axis side). Base pin/keeper join ring, rod pin/keeper join adapter. {uses: Actuator attachment pin keepers×2}")
 s("D04", S, "rig", "rig", "engage", tool=JOG, access="-", prereq="D02;D03",
   notes="CORE PROP retracts below the frame: both ankle drives now hold the ring and adapter at neutral. Required before ROLL and before the sole carrier.")
 

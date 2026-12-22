@@ -35,7 +35,7 @@ The pitch body runs outside the ring's outer side. The roll body sits behind the
 
 Each of the six clevises is a separately bolted component with two M24 × 70 mounting bolts, 30 mm mounting lands and locating keys. Pitch clevises have 35 mm ears around a 60 mm eye width and an approximately 132 mm pin working span. Roll/forefoot clevises use 25 mm ears around a 45 mm eye width and a 97 mm span. Leave 2 mm total visual axial clearance. Each pin has an integral head and a keyed keeper plate retained by one M12 × 30 screw.
 
-Bracket shapes are specific to the coordinates; the long adapter bracket is open underneath to preserve rear roll-pin access. Spherical bearings accommodate small mounting misalignments. They do not replace the defined hinge axes.
+Bracket shapes are specific to the coordinates; the long adapter bracket is open underneath to preserve rear roll-pin access. Spherical bearings take up the mounting misalignment; they do not replace the defined hinge axes. The pitch and forefoot actuators swing in the plane normal to their pins, so their eyes see no tilt. The roll eyes tilt up to 3.1° at the base (clevis C) and 7.3° at the rod (clevis D) over the ±20° pitch × ±10° roll range (08b sweep). FA-526-B, shared by the roll and forefoot eyes, is therefore rated for at least ±8° tilt, with an inner ring wider than the housing or with spacers against the clevis ears, so the tilted housing stays clear of the ears.
 
 ## Internal construction
 
