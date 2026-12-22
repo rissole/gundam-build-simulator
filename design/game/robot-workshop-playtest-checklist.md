@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Playtest 2026-12-23 (after the merges)](#playtest-2026-12-23-after-the-merges): 2 open
 - [Hip cylinders on the workbench — 2026-12-23](#hip-cylinders-on-the-workbench--2026-12-23): 5 open (strings approved)
 - [Wording backlog from the text rules — 2026-12-23](#wording-backlog-from-the-text-rules--2026-12-23): 296 flagged strings by owner; 2 questions
 - [Wording backlog cleared — 2026-12-23](#wording-backlog-cleared--2026-12-23): 3 open (296 hits → 17; old → new by rig)
@@ -76,6 +77,13 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Stages](#stages): 0 open
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
+
+## Playtest 2026-12-23 (after the merges)
+
+Player findings, verbatim:
+
+- [ ] **Batch pickups:** "when a step involves picking up more than 1 part, batch those together as highlights e.g. pick up washer and screws. today it goes pick up washer -> install washers -> pick up screws -> install screws". Being built (pickup batching).
+- [ ] **Leg dock blocked:** "i couldnt dock the leg because there was no leg control box, although i assume you are fixing that and will make sure the right thing gets highlighted for the manual step". First task of the leg controls work: find why, fix on main, and make sure the manual step highlights the control that docks.
 
 ## Hip cylinders on the workbench — 2026-12-23
 
