@@ -47,7 +47,87 @@
    "title": "FA-104-A · Forefoot rail with positive-X ledge",
    "short_title": "Forefoot rail with positive-X ledge",
    "carry_class": "two_hand",
-   "catalogue_image": "res://assets/part-images/fa-104-a.png"
+   "catalogue_image": "res://assets/part-images/fa-104-a.png",
+   "collision_shapes": [
+    {
+     "type": "box",
+     "position": [
+      -0.1315,
+      0.0025,
+      -0.1975
+     ],
+     "size": [
+      0.207,
+      0.245,
+      0.915
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.045,
+      0.05,
+      0.17
+     ],
+     "size": [
+      0.14,
+      0.05,
+      0.18
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.045,
+      0.05,
+      -0.57
+     ],
+     "size": [
+      0.14,
+      0.05,
+      0.17
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.12,
+      0.1737,
+      0.13
+     ],
+     "size": [
+      0.0676,
+      0.0974,
+      0.0676
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.12,
+      0.1435,
+      -0.55
+     ],
+     "size": [
+      0.0476,
+      0.037,
+      0.0476
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.2485,
+      0.1238,
+      -0.09
+     ],
+     "size": [
+      0.027,
+      0.0535,
+      0.036
+     ]
+    }
+   ]
   },
   "fa-104-b": {
    "family": "FA-104-B",
@@ -55,7 +135,87 @@
    "title": "FA-104-B · Forefoot rail with negative-X ledge",
    "short_title": "Forefoot rail with negative-X ledge",
    "carry_class": "two_hand",
-   "catalogue_image": "res://assets/part-images/fa-104-b.png"
+   "catalogue_image": "res://assets/part-images/fa-104-b.png",
+   "collision_shapes": [
+    {
+     "type": "box",
+     "position": [
+      0.1315,
+      0.0025,
+      -0.1975
+     ],
+     "size": [
+      0.207,
+      0.245,
+      0.915
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.045,
+      0.05,
+      0.17
+     ],
+     "size": [
+      0.14,
+      0.05,
+      0.18
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.045,
+      0.05,
+      -0.57
+     ],
+     "size": [
+      0.14,
+      0.05,
+      0.17
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.12,
+      0.1737,
+      0.13
+     ],
+     "size": [
+      0.0676,
+      0.0974,
+      0.0676
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.12,
+      0.1435,
+      -0.55
+     ],
+     "size": [
+      0.0476,
+      0.037,
+      0.0476
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2485,
+      0.1238,
+      -0.09
+     ],
+     "size": [
+      0.027,
+      0.0535,
+      0.036
+     ]
+    }
+   ]
   },
   "fa-107-a": {
    "family": "FA-107-A",
@@ -103,7 +263,61 @@
    "title": "FA-106 · Hinge beam with moving lugs",
    "short_title": "Hinge beam with moving lugs",
    "carry_class": "two_hand",
-   "catalogue_image": "res://assets/part-images/fa-106.png"
+   "catalogue_image": "res://assets/part-images/fa-106.png",
+   "collision_shapes": [
+    {
+     "type": "box",
+     "position": [
+      0.0,
+      0.0,
+      -0.185
+     ],
+     "size": [
+      0.66,
+      0.26,
+      0.16
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0,
+      0.06,
+      -0.3063
+     ],
+     "size": [
+      0.91,
+      0.05,
+      0.1425
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.3775,
+      0.0,
+      -0.0878
+     ],
+     "size": [
+      0.155,
+      0.26,
+      0.2943
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.3775,
+      0.0,
+      -0.0878
+     ],
+     "size": [
+      0.155,
+      0.26,
+      0.2943
+     ]
+    }
+   ]
   },
   "fa-105": {
    "family": "FA-105",
@@ -111,7 +325,74 @@
    "title": "FA-105 · Toe crossmember",
    "short_title": "Toe crossmember",
    "carry_class": "two_hand",
-   "catalogue_image": "res://assets/part-images/fa-105.png"
+   "catalogue_image": "res://assets/part-images/fa-105.png",
+   "collision_shapes": [
+    {
+     "type": "box",
+     "position": [
+      0.0,
+      0.0125,
+      0.0
+     ],
+     "size": [
+      0.69,
+      0.215,
+      0.16
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.405,
+      0.09,
+      0.0
+     ],
+     "size": [
+      0.12,
+      0.04,
+      0.16
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.5575,
+      0.0,
+      0.0
+     ],
+     "size": [
+      0.185,
+      0.24,
+      0.16
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.405,
+      0.09,
+      0.0
+     ],
+     "size": [
+      0.12,
+      0.04,
+      0.16
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.5575,
+      0.0,
+      0.0
+     ],
+     "size": [
+      0.185,
+      0.24,
+      0.16
+     ]
+    }
+   ]
   },
   "fa-103-l": {
    "family": "FA-103-L",
@@ -9591,7 +9872,12 @@
      ],
      "pose_source": "H-36140__3013",
      "label": "M36 × 140 bolt",
-     "merge_group": "forefoot-frame"
+     "merge_group": "forefoot-frame",
+     "target_offset": [
+      0.0,
+      0.011,
+      0.0
+     ]
     },
     "W-36__3014": {
      "accepts": "lg-w36",
@@ -9609,7 +9895,12 @@
      ],
      "pose_source": "H-36140__3014",
      "label": "M36 × 140 bolt",
-     "merge_group": "forefoot-frame"
+     "merge_group": "forefoot-frame",
+     "target_offset": [
+      0.0,
+      0.011,
+      0.0
+     ]
     },
     "W-36__3015": {
      "accepts": "lg-w36",
@@ -9627,7 +9918,12 @@
      ],
      "pose_source": "H-36140__3015",
      "label": "M36 × 140 bolt",
-     "merge_group": "forefoot-frame"
+     "merge_group": "forefoot-frame",
+     "target_offset": [
+      0.0,
+      0.011,
+      0.0
+     ]
     },
     "W-36__3016": {
      "accepts": "lg-w36",
@@ -9645,7 +9941,12 @@
      ],
      "pose_source": "H-36140__3016",
      "label": "M36 × 140 bolt",
-     "merge_group": "forefoot-frame"
+     "merge_group": "forefoot-frame",
+     "target_offset": [
+      0.0,
+      0.011,
+      0.0
+     ]
     },
     "FA-105__001": {
      "accepts": "fa-105",
@@ -9681,7 +9982,12 @@
      ],
      "pose_source": "H-36140__3017",
      "label": "M36 × 140 bolt",
-     "merge_group": "forefoot-frame"
+     "merge_group": "forefoot-frame",
+     "target_offset": [
+      0.0,
+      0.011,
+      0.0
+     ]
     },
     "W-36__3018": {
      "accepts": "lg-w36",
@@ -9699,7 +10005,12 @@
      ],
      "pose_source": "H-36140__3018",
      "label": "M36 × 140 bolt",
-     "merge_group": "forefoot-frame"
+     "merge_group": "forefoot-frame",
+     "target_offset": [
+      0.0,
+      0.011,
+      0.0
+     ]
     },
     "W-36__3019": {
      "accepts": "lg-w36",
@@ -9717,7 +10028,12 @@
      ],
      "pose_source": "H-36140__3019",
      "label": "M36 × 140 bolt",
-     "merge_group": "forefoot-frame"
+     "merge_group": "forefoot-frame",
+     "target_offset": [
+      0.0,
+      0.011,
+      0.0
+     ]
     },
     "W-36__3020": {
      "accepts": "lg-w36",
@@ -9735,7 +10051,12 @@
      ],
      "pose_source": "H-36140__3020",
      "label": "M36 × 140 bolt",
-     "merge_group": "forefoot-frame"
+     "merge_group": "forefoot-frame",
+     "target_offset": [
+      0.0,
+      0.011,
+      0.0
+     ]
     },
     "FA-211__001": {
      "accepts": "fa-211",

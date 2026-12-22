@@ -248,6 +248,13 @@ assert set(under(uid('FA-101'), plates_a)).isdisjoint(under(uid('FA-102'), plate
 beam = member(FORE, uid('FA-106'), plate_set(pc, under(uid('FA-106'), plates_c)), 'F14', 'Hinge beam', 'Bolt FA-106, moving lugs rearward.', 'forefoot-frame')
 toe_xm = member(FORE, uid('FA-105'), plate_set(pc, under(uid('FA-105'), plates_c)), 'F15', 'Toe crossmember', 'Bolt FA-105 to close the forefoot box.', 'forefoot-frame')
 assert set(under(uid('FA-106'), plates_c)).isdisjoint(under(uid('FA-105'), plates_c))
+# The hinge beam and toe crossmember bolts aim at their heads: an M36 x 140's
+# mesh centre lies 59 mm down the shank, inside the stacked plates, where few
+# views reach it (Phase 1 review, F14). FA-02 bolt frames sit on the head's
+# bearing face, with the head along +axis.
+for sid in beam+toe_xm:
+    if fs.fam(sid) == 'H-36140':
+        FORE.slots[sid]['target_offset'] = [round(.011*c, 4) for c in fs.frame_vector(sid, fs.axis(sid))]
 
 # ------------------------------------------------- S2 cradle
 cradle = F.slot(uid('FA-103'), requires=pb, group='rear-frame', label='FA-103-L · Ankle cradle', support_required=True, source_supports=['crane_rigging'])
@@ -634,6 +641,45 @@ for rec in new_items:
     if k in KINDS or k in ('pad',): kit.setdefault(KINDS[k]['family'] if k in KINDS else 'FA-302', KINDS.get(k, {}).get('carry_class', 'two_hand'))
 # The heel pads were the retired bench builds' roots; they are rack stock now.
 kit.setdefault('FA-302', 'two_hand')
+
+# Collision for parts whose bounds box would bury other connections' aim
+# points: the bounds-box fallback (workshop.gd) put the F10, F14 and F15
+# fasteners inside FA-104's box (Phase 1 review). Each box is the tight fit of
+# the part's own surface inside a coarse region of its part frame (metres,
+# foot_sources.fitted_box); a part not listed keeps its bounds box.
+# foot_aim_visibility_test checks every foot connection can be seen.
+def mirrored(regions):
+    return {name: ([-hi[0], lo[1], lo[2]], [-lo[0], hi[1], hi[2]]) for name, (lo, hi) in regions.items()}
+RAIL_REGIONS = {   # FA-104-A: the box-section rail, its inboard flanges, the fin, post and boss on top
+    'tube': ([-.235, -.13, -.67], [-.028, .125, .27]),
+    'rear_flange': ([-.028, .025, 0], [.13, .09, .27]),
+    'front_flange': ([-.028, .025, -.67], [.13, .09, -.4]),
+    'rear_fin': ([-.2, .125, 0], [-.05, .24, .27]),
+    'front_post': ([-.2, .125, -.67], [-.05, .24, -.4]),
+    'boss': ([-.3, -.13, -.2], [-.235, .24, 0]),
+}
+TOE_BEAM_ENDS = {   # FA-105, left end: the bolted plate over the rail's flange and the outer box
+    'plate_l': ([-.465, .06, -.1], [-.345, .13, .1]),
+    'outer_l': ([-.67, -.13, -.1], [-.465, .13, .1]),
+}
+HINGE_BEAM_END = {   # FA-106, left end: the hinge lug bracket behind the bolted plate
+    'bracket_l': ([-.47, -.14, -.235], [-.30, .14, .07]),
+}
+COLLISION_REGIONS = {
+    'FA-104__001': RAIL_REGIONS,
+    'FA-104__002': mirrored(RAIL_REGIONS),
+    'FA-105__001': {'middle': ([-.345, -.13, -.1], [.345, .13, .1]), **TOE_BEAM_ENDS,
+                    **{k.replace('_l', '_r'): v for k, v in mirrored(TOE_BEAM_ENDS).items()}},
+    'FA-106__001': {'beam': ([-.33, -.14, -.265], [.33, .14, -.105]), 'plate': ([-.47, .035, -.39], [.47, .085, -.235]), **HINGE_BEAM_END,
+                    **{k.replace('_l', '_r'): v for k, v in mirrored(HINGE_BEAM_END).items()}},
+}
+for source, regions in COLLISION_REGIONS.items():
+    shapes = []
+    for name, (lo, hi) in regions.items():
+        fit = fs.fitted_box(source, lo, hi)
+        assert fit is not None, (source, name)
+        shapes.append(dict(type='box', position=[round((a+b)/2, 4) for a, b in zip(*fit)], size=[round(b-a, 4) for a, b in zip(*fit)]))
+    KINDS[kind_of(source)]['collision_shapes'] = shapes
 
 definitions = dict(version=1, parts={k: {x: y for x, y in v.items() if x != 'image_source'} for k, v in KINDS.items()},
                    assemblies={d.id: d.out() for d in DEFS},

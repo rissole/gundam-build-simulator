@@ -114,3 +114,56 @@ def actuator_frame(act):
         q = [a - b for a, b in zip(p, base)]
         return [sum(a * b for a, b in zip(e, q)) for e in (x, y, z)]
     return local
+
+
+_GLB_CACHE = {}
+_TRIANGLES = {}
+
+
+def frame_triangles(uid):
+    """The source's mesh triangles in its part frame (metres), read from the
+    game's copy of its GLB."""
+    if uid not in _TRIANGLES:
+        from author_foot_sources import Glb
+        name = RECORDS[uid]['glb']
+        if name not in _GLB_CACHE:
+            _GLB_CACHE[name] = Glb(DIR / name)
+        _TRIANGLES[uid] = [tuple(to_frame(uid, p) for p in tri) for tri in _GLB_CACHE[name].triangles(uid)]
+    return _TRIANGLES[uid]
+
+
+def _clip(polygon, k, limit, keep_below):
+    """One Sutherland-Hodgman pass: the polygon's part on one side of a plane."""
+    out = []
+    for i, p in enumerate(polygon):
+        q = polygon[i - 1]
+        p_in = p[k] <= limit if keep_below else p[k] >= limit
+        q_in = q[k] <= limit if keep_below else q[k] >= limit
+        if p_in != q_in:
+            t = (limit - q[k]) / (p[k] - q[k])
+            out.append([q[j] + (p[j] - q[j]) * t for j in range(3)])
+        if p_in:
+            out.append(p)
+    return out
+
+
+def fitted_box(uid, lo, hi, source=False):
+    """The tight box of the source's own surface inside the region lo..hi of its
+    part frame (or, with `source`, of the foot's source space): each triangle is
+    clipped to the region, so the region's faces cut the part. None when
+    nothing lies inside."""
+    found_lo, found_hi = [math.inf] * 3, [-math.inf] * 3
+    triangles = frame_triangles(uid)
+    if source:
+        triangles = [tuple(from_frame(uid, p) for p in tri) for tri in triangles]
+    for tri in triangles:
+        if any(max(p[k] for p in tri) < lo[k] or min(p[k] for p in tri) > hi[k] for k in range(3)):
+            continue
+        polygon = [list(p) for p in tri]
+        for k in range(3):
+            polygon = _clip(_clip(polygon, k, lo[k], False), k, hi[k], True) if polygon else polygon
+        for p in polygon:
+            for k in range(3):
+                found_lo[k] = min(found_lo[k], p[k])
+                found_hi[k] = max(found_hi[k], p[k])
+    return None if found_lo[0] == math.inf else (found_lo, found_hi)
