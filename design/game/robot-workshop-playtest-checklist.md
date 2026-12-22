@@ -7,8 +7,9 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Crane ride clearance: foot, legs and hip — 2026-12-22](#crane-ride-clearance-foot-legs-and-hip--2026-12-22): 6 open
 - [Foot on FA-02, Phase 2: the 08a ankle core — 2026-12-22](#foot-on-fa-02-phase-2-the-08a-ankle-core--2026-12-22): 11 open
-- [Foot Bay tidy (FA-02 Phase 4) — 2026-12-22](#foot-bay-tidy-fa-02-phase-4--2026-12-22): 13 open (2 strings await approval, 3 pre-existing ride bugs)
+- [Foot Bay tidy (FA-02 Phase 4) — 2026-12-22](#foot-bay-tidy-fa-02-phase-4--2026-12-22): 13 open (2 strings await approval, 3 ride blockers out of scope until the head, arms and backpack are built)
 - [Foot on FA-02 identities, Phase 1 — 2026-12-22](#foot-on-fa-02-identities-phase-1--2026-12-22): 10 open
 - [Leg rig pass 2 — step cuts — 2026-12-22](#leg-rig-pass-2--step-cuts--2026-12-22): 7 open
 - [Pitch actuator on the FA-02 eye — 2026-12-22](#pitch-actuator-on-the-fa-02-eye--2026-12-22): 5 open
@@ -57,6 +58,65 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Stages](#stages): 0 open
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
+
+## Crane ride clearance: foot, legs and hip — 2026-12-22
+
+The crane ride check (`crane_ride_clearance_test`) found the ride platform
+blocked at eight ends of seven foot, leg and hip trips: the bearing and
+cradle pickups over the socket stands, the shin, fork and right shin seats on
+the walkways, and three socket ends over the stored head parts (the test had
+put those down to a hip part). Every foot, leg and hip trip is now judged in
+its own stage by a routine test, the changed ones ridden end to end. Only
+where the platform hangs changed (ride data); no equipment moved and no
+player strings were added. The out-of-scope blockers (head, arms, backpack)
+are listed in the [Foot Bay tidy](#foot-bay-tidy-fa-02-phase-4--2026-12-22)
+section.
+
+Where the platform hangs now:
+- **Sockets:** in front of the socket, 2.15 m out, turned slightly in toward
+  the hip's middle. You watch the socket slide back into its pocket from in
+  front of the hip. Before, it hung behind the load, over the stored head
+  parts. You board at the console spot the store trips use.
+- **Waist bearing, yoke, cradle:** still behind the load, 2.6 m out instead of
+  3.3. At the heavy-part rack it comes down between the loads and the socket
+  stands; before, it came down onto the stands and the bearing's descent
+  stopped.
+- **Left knee fork:** where the right fork's hangs, between the walkway
+  leaves just past the fork's seat. Before, the seated platform sat on a
+  right walkway leaf.
+- **Both shins:** 5.15 m out toward the right walkway's side and the hip end.
+  The seated platform stands just outside the right walkway, and at the racks
+  it comes down past the forks' short members. Before, the left shin's sat on
+  the left walkway and its cradle, the right shin's on the right walkway.
+- **Forefoot rail:** it rests on the kit table at the start; it had sunk 60 mm
+  into the top.
+
+Also fixed: the ride platform keeps up with the next trip as the empty crane
+parks (it had kept the last trip's offset for a moment, which stopped a stage
+run after the new shin trip).
+
+Found, not fixed: if you set the empty platform down within 5 cm of the next
+trip's boarding spot, the console says "The platform is here." while the hook
+still carries the last trip's rig, and the platform can't fly the next trip
+until it is moved and called again.
+
+Checked: the routine suite, `stage_sequence_test`, every generator `--check`,
+and the new routine tests `crane_ride_hip_frame_test` (both sockets) and
+`crane_ride_hip_waist_test` (bearing, yoke and cradle), each ridden end to
+end, `crane_ride_legs_test` (the left leg's members checked at their ends,
+the shin and fork ridden) and `crane_ride_right_leg_test` (the right leg's
+five trips checked at their ends, the right shin ridden). The tests fly the empty hook along the
+transfer lane: on a straight line from the console, the right shin's platform
+and the right spar's spreader catch the gantry's left lift guides. Not seen
+rendering.
+
+What to notice:
+- [ ] Sockets: ride both from their stands. Does watching from in front of the hip, as the socket slides back into its pocket, read well? The platform passes 0.2 m above the head-top store's end on the right socket.
+- [ ] Waist bearing, yoke and cradle: the platform comes down between the heavy-part rack and the socket stands without touching either.
+- [ ] Shins: ride both. Seated, the platform stands outside the right walkway, about 5 m from the shin's seat. Can you see the shin land on the foot from there?
+- [ ] Left fork: the seated platform sits between the walkway leaves beyond the fork, as on the right fork.
+- [ ] Shins and spars: crossing to the rig, does the long spreader catch the gantry's left lift guides unless you go round?
+- [ ] The forefoot rail sits on the kit table at the start of the foot build.
 
 ## Foot on FA-02, Phase 2: the 08a ankle core — 2026-12-22
 
@@ -167,12 +227,17 @@ bays. The empty pallet's pickup stalled ("Waiting for the travel area to
 clear."), and the right foot's seated deck stood in the shelves. Both now hang
 it 5.35 m east, in the middle of the first kit aisle, 0.45 m off each row.
 
-Ride blockers found by the new check (pre-existing, outside the Foot Bay;
-open, not fixed here). The check runs each ridden route's platform sweep where
-the glides end and at the seat:
-- [ ] Bug: the backpack, head baseplate, head top and head crown pickups put the platform into the hip gallery's east deck (x 5.6–6.5, z 12–14.6), in every stage probed.
-- [ ] Bug: hip_bearing and hip_lean put the platform over the socket stands (z 8.6). Flown in `hip_waist`, hip_bearing's descent stalls at deck height 1.16 m.
-- [ ] Bug: head_crown's landing approach is blocked, and the seated platform overlaps the left leg gallery and shin cradle (shin), a right gallery leaf (fork), the right gallery (right shin) and the hall's PV-111 shelf (head baseplate to the fixture). The crane's final approach doesn't sweep the platform, so those trips finish, through the structure.
+Ride blockers found by the new check (pre-existing, outside the Foot Bay).
+The check runs each ridden route's platform sweep where the glides end and at
+the seat. The foot, leg and hip ones are fixed
+([crane ride clearance](#crane-ride-clearance-foot-legs-and-hip--2026-12-22));
+the rest stay in the test's KNOWN table, out of scope until the head, arms
+and backpack are built (the look demo covers the foot, legs and hip):
+- [ ] Bug, out of scope until the backpack and head are built: the backpack, head baseplate, head top and head crown pickups put the platform into the hip gallery's east deck (x 5.6–6.5, z 12–14.6), in every stage probed.
+- [x] Bug: hip_bearing and hip_lean put the platform over the socket stands (z 8.6). Flown in `hip_waist`, hip_bearing's descent stalls at deck height 1.16 m. Fixed 2026-12-22: the platform hangs 2.6 m behind the load.
+- [x] Bug: the seated platform overlaps the left leg gallery and shin cradle (shin), a right gallery leaf (fork) and the right gallery (right shin). The crane's final approach doesn't sweep the platform, so those trips finish, through the structure. Fixed 2026-12-22: every leg member's seated deck stands outside the walkways.
+- [ ] Bug, out of scope until the head is built: head_crown's landing approach is blocked, and the seated platform of the head baseplate's trip to the fixture overlaps the hall's PV-111 shelf.
+- [ ] Out of scope until the arms and head are built: the arm pickups and the head top's and crown's store-to-fixture pickups are blocked in the foot world by the leg galleries, which are clear once the legs are docked; judged in the foot world only.
 
 Also removed: dead heel-pad code (`active_build = "pad_1"`, `PAD_HOME`).
 

@@ -923,7 +923,9 @@ it (`foot_bay_audit`).
   the backpack and three head pickups under the hip gallery's east deck,
   hip_bearing and hip_lean over the socket stands, the head crown's landing,
   and four seats (shin, fork, right shin, head baseplate to fixture). Its
-  other KNOWN entries are blocked only in this stage's world.
+  other KNOWN entries are blocked only in this stage's world. The foot, leg
+  and hip ones were fixed later the same day, each trip judged in its own
+  stage ([checklist](robot-workshop-playtest-checklist.md#crane-ride-clearance-foot-legs-and-hip--2026-12-22)).
 - **Dead pad code removed:** `active_build = "pad_1"` (`workshop.gd`,
   `supplied_progress.gd`) and `PAD_HOME` (`workshop_world.gd`).
 - **Unchanged:** Workbenches 1–2, all storage, the right-foot store and the
