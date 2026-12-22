@@ -91,7 +91,10 @@ func _jig(steel: Material, dark: Material, yellow: Material) -> void:
 	for station in spec.jig.stations:
 		var node=Node3D.new();node.name=station.id;add_child(node)
 		node.transform=Transform3D(Basis(Vector3(0,0,-1),Vector3(-1,0,0),Vector3(0,1,0)),_v(station.origin))
-		node.set_meta("work_volume",Vector3.ONE*1.6);node.set_meta("work_radius",.8)
+		# Room for a whole cartridge about its rod-eye origin: the bare barrel
+		# reaches 0.85 m and the finished cartridge 1.40 m (at .8 the jig
+		# refused the barrel, so the batch could not start).
+		node.set_meta("work_volume",Vector3.ONE*3.0);node.set_meta("work_radius",1.5)
 		game.stations[station.id]=node
 		for x in [.15,1.0]:game.box(self,_v(station.origin)+Vector3(x,-.11,0),Vector3(.12,.08,.20),dark)
 	jig_wheel=game.box(self,_v(spec.jig.wheel),Vector3(.06,.40,.40),yellow)
