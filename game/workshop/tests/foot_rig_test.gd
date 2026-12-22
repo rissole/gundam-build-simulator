@@ -63,6 +63,57 @@ func nearest(boxes: Array, parts: Array) -> float:
 		for b in parts:least=minf(least,gap(a,b))
 	return least
 
+## One Sutherland-Hodgman pass: the polygon's part on one side of a plane.
+func clip(polygon: Array, axis: int, limit: float, below: bool) -> Array:
+	var out: Array=[]
+	for i in polygon.size():
+		var p: Vector3=polygon[i];var q: Vector3=polygon[i-1]
+		var p_in: bool=p[axis]<=limit if below else p[axis]>=limit
+		var q_in: bool=q[axis]<=limit if below else q[axis]>=limit
+		if p_in!=q_in:out.append(q.lerp(p,(limit-q[axis])/(p[axis]-q[axis])))
+		if p_in:out.append(p)
+	return out
+
+## Installed foot parts whose mesh reaches into one of `boxes` (world): each
+## part's triangles in world space, clipped to each box. Every installed piece
+## of the foot and its mounted builds counts, hardware included.
+func intruding(game: Node, boxes: Array) -> Array:
+	var found: Array=[]
+	for owner in game.runtime.descendants("foot"):
+		var definition: Dictionary=game.model.definitions.assemblies[game.model.assemblies[owner].definition]
+		for sid in definition.slots:
+			var uid: String=str(game.model.assemblies[owner].slots[sid])
+			if uid.is_empty() or game.model.assemblies.has(uid) or definition.slots[sid].has("assembly"):continue
+			var source: String=game.source_uid(str(definition.slots[sid].pose_source))
+			if not game.source.has(source):continue
+			var pose: Transform3D=game.runtime.slot_pose(owner,sid)
+			var mesh: Mesh=game.source[source].mesh
+			var near: Array=boxes.filter(func(box):return (pose*mesh.get_aabb()).intersects(box))
+			if near.is_empty():continue
+			var hit:=false
+			for surface in mesh.get_surface_count():
+				var arrays: Array=mesh.surface_get_arrays(surface)
+				var vertices: PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+				var indices: PackedInt32Array=arrays[Mesh.ARRAY_INDEX]
+				for t in range(0,indices.size(),3):
+					var triangle: Array=[pose*vertices[indices[t]],pose*vertices[indices[t+1]],pose*vertices[indices[t+2]]]
+					for box in near:
+						var polygon: Array=triangle
+						for axis in 3:
+							if polygon.is_empty():break
+							polygon=clip(clip(polygon,axis,box.position[axis],false),axis,box.end[axis],true)
+						if not polygon.is_empty():hit=true;break
+					if hit:break
+				if hit:break
+			if hit:found.append(owner+"/"+sid)
+	return found
+
+## The closed rear jaws, grown by `margin`, against every installed part.
+func rear_jaws_clear(game: Node, jig: Node, when: String, margin: float = .002) -> void:
+	var jaws: Array=jig.find_children("RearJaw*","MeshInstance3D",true,false).map(func(node):return node_box(node).grow(margin))
+	var into: Array=intruding(game,jaws)
+	expect(jig.rear_clamps_closed and jaws.size()==4 and into.is_empty(),"the closed rear jaws clear every installed part "+when+" "+str(into.slice(0,4)))
+
 ## The jig's FA-02 fit with the frame clamped and the forefoot on the carriage
 ## at BUILD: the rear jaws clear the FA-100 rails, the toe jaws the FA-104 rails
 ## and the clamp beams every sole part's place.
@@ -105,6 +156,7 @@ func run() -> void:
 	var crane=game.equipment.get_equipment("service_crane")
 	expect(crane.station=="park" and crane.attached_count()==0 and crane.next_route()=="socket_l","the crane parked after the cradle trip; the hip rig's left socket is its next load")
 	jig_fit(game,jig)
+	rear_jaws_clear(game,jig,"with the frame and cradle in")
 	# Interlocks name one reason on the control.
 	expect(jig.action_error("prop-")=="The prop is retracted.","the prop refuses below its lowest stop")
 	expect(carrier.action_error("advance")=="Raise the sole support first.","the carrier refuses to travel while parked")
@@ -128,12 +180,14 @@ func run() -> void:
 	expect(jig.action_error("prop-")=="Pin both ankle drives first.","the prop holds the ring until both ankle drives are pinned")
 	expect(stages.stage_errors("foot_drives").is_empty(),"the drives stage starts "+str(stages.stage_errors("foot_drives")))
 	expect(stages.complete("foot_drives").is_empty(),"hinge, drives and wiring complete")
+	rear_jaws_clear(game,jig,"with the drives and wiring in")
 	expect(game.model.assemblies.forefoot.parent=="foot" and game.model.assemblies.roll_drive.parent=="foot" and game.model.assemblies.toe_drive.parent=="foot" and game.model.assemblies.junction_box.parent=="foot","the carriage joined the forefoot and every bench interlude mounted")
 	expect(jig.carriage_stop()=="stow" and not jig.toe_clamp_closed and jig.prop_stop()=="retracted","the carriage stowed open and the prop retracted")
 	expect(game.equipment.slot_state_error("foot","FA-402__001")=="Open the rear clamps first.","armour waits for the rear clamps to open")
 	expect(stages.stage_errors("foot_sole").is_empty(),"the sole stage starts "+str(stages.stage_errors("foot_sole")))
 	# The sole stage, step by step, with the sole support's rise pausing for whoever stands over its pit.
 	expect(stages.jog(jig,"roll+").is_empty() and stages._foot_fill("foot",["P"]).is_empty() and stages.jog(jig,"roll-").is_empty(),"the foot rolls for its sole pads and back")
+	rear_jaws_clear(game,jig,"with the sole in")
 	await stand(game,Vector3(14.1,0.05,float(carrier.spec.source_pose.position[2])+1.1))
 	hold(carrier,"sole+",true)
 	expect(carrier.park>0.0 and carrier.blocked_reason=="Step out of the travel area.","the rising sole support waits for the player over its pit: "+carrier.blocked_reason)
@@ -146,7 +200,7 @@ func run() -> void:
 	expect(stages.command(jig,"clamps").is_empty() and stages._foot_fill("foot",["A"]).is_empty(),"sole and armour complete")
 	var stops: Array=carrier.find_children("LocatedSoleEndStop*","MeshInstance3D",true,false).map(node_box)
 	var heel: Array=SOLE_PARTS.map(func(uid):return part_box(game,"foot",uid))
-	expect(stops.size()==2 and nearest(stops,heel)>.005 and stops.all(func(b):return heel.all(func(h):return b.position.z>=h.end.z)),"the sole end stops stand behind the FA-02 heel, clear of it (%.3f m)"%nearest(stops,heel))
+	expect(stops.size()==2 and nearest(stops,heel)>.005 and nearest(stops,heel)<.02 and stops.all(func(b):return heel.all(func(h):return b.position.z>=h.end.z)),"the sole end stops sit just behind the FA-02 heel, 5–20 mm off it (%.3f m)"%nearest(stops,heel))
 	expect(game.model.assemblies.foot.location=="support:foot_carrier" and carrier.park==0.0 and not jig.rear_clamps_closed,"opening the rear clamps over the raised sole support handed the foot over")
 	expect(jig.action_error("clamps")=="The foot is on the sole support.","the empty jig stays open")
 	expect(game.model.milestone("foot","complete") and game.model.integrity_errors().is_empty(),"the finished foot is complete with valid ownership")

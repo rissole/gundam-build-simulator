@@ -1092,7 +1092,7 @@ REAR_RAILS = ["FA-100__001", "FA-100__002"]
 FORE_RAILS = ["FA-104__001", "FA-104__002"]
 SOLE_PARTS = ["FA-300__001", "FA-301__001", "FA-302__001", "FA-302__002", "FA-303__001", "FA-303__002",
               "FA-304__001", "FA-304__002"]
-JAW_GAP = .012       # closed jaws stand this far off the rails' outer faces
+JAW_GAP = .012       # closed jaws stand this far off the outermost part in their boxes
 BEAM_GAP = .01       # beams' inner faces clear the sole carriers and pads by this
 STOW_CLEARANCE = .10  # the stowed carriage keeps this off the toe cap (A03)
 
@@ -1100,6 +1100,27 @@ STOW_CLEARANCE = .10  # the stowed carriage keeps this off the toe cap (A03)
 def half_width(ids):
     """Largest |x| of the parts' source boxes."""
     return max(max(-fs.bounds_source(u)[0][0], fs.bounds_source(u)[1][0]) for u in ids)
+
+
+# Families fitted after the rear clamps open (the armour); every other foot
+# part can be in the jig while the rear jaws are closed.
+OPEN_CLAMP_FAMILIES = ("FA-400", "FA-401-L", "FA-402", "FA-403-L", "FA-404-L", "FA-405")
+
+
+def reach_in(lo, hi):
+    """Largest |x| of any foot part's own surface (clipped mesh) inside the
+    source-space box lo..hi, taking parts fitted while the rear jaws are closed."""
+    reach = 0.0
+    for u in fs.ids():
+        if fs.fam(u) in OPEN_CLAMP_FAMILIES:
+            continue
+        bl, bh = fs.bounds_source(u)
+        if any(bh[k] < lo[k] or bl[k] > hi[k] for k in range(3)):
+            continue
+        fit = fs.fitted_box(u, lo, hi, source=True)
+        if fit:
+            reach = max(reach, -fit[0][0], fit[1][0])
+    return reach
 
 
 def foot_jig(data):
@@ -1118,7 +1139,17 @@ def foot_jig(data):
     home=[LIMB_X,r(SOLE_Y+.8),r(6.3+dz)]
     axis_y=r(SOLE_Y+.6)
     jaw_size=[.1,.22,.22]
-    rear_jaw_x=round(half_width(REAR_RAILS)+JAW_GAP+jaw_size[0]/2,3)
+    rear_jaw_y=-.26
+    rear_jaw_z=[r(6.0+dz),r(7.3+dz)]
+    # The closed rear jaws stand JAW_GAP off whatever reaches furthest out in
+    # their boxes while they are closed: the rails' outer faces, and at the
+    # forward station FA-102's end brackets (|x| 0.670 over Y 320-450).
+    sole_z=r(home[2]+.7)               # world z of the foot's source origin (root offset z -0.7)
+    jaw_lo_y=axis_y-SOLE_Y+rear_jaw_y-jaw_size[1]/2
+    reach=max(max(reach_in([sign*.4 if sign>0 else -1.2,jaw_lo_y,z-sole_z-jaw_size[2]/2],[1.2 if sign>0 else -.4,jaw_lo_y+jaw_size[1],z-sole_z+jaw_size[2]/2])
+                  for sign in (-1,1)) for z in rear_jaw_z)
+    assert reach>=half_width(REAR_RAILS)-1e-6, reach
+    rear_jaw_x=round(reach+JAW_GAP+jaw_size[0]/2,3)
     toe_jaw_x=round(half_width(FORE_RAILS)+JAW_GAP+jaw_size[0]/2,3)
     beam_in=half_width(SOLE_PARTS)+BEAM_GAP
     beam_out=data["rail"]["pallet"]["width"]/2
@@ -1134,7 +1165,6 @@ def foot_jig(data):
                   size=bar,y=-.47,jaw_x=toe_jaw_x,jaw_y=-.26)
     # STOW against the FA-02 toe cap (A03), carriage boxes against the cap's box
     # in world axes; and still clear of the roll head's disc.
-    sole_z=r(home[2]+.7)               # world z of the foot's source origin (root offset z -0.7)
     cap_lo,cap_hi=fs.bounds_source("FA-400__001")
     bar_z1=z_joined-stow+bar[2]/2
     bar_top=axis_y-.47+bar[1]/2-SOLE_Y  # bar top above the sole datum
@@ -1146,7 +1176,7 @@ def foot_jig(data):
         head=head,
         # Beam and jaw boxes in the roll frame: x across, y from the axis, z world.
         beams=dict(x=beam_x,y=-.47,z=[r(3.45+dz),r(7.9+dz)],size=beam_size),
-        rear_jaws=dict(x=rear_jaw_x,y=-.26,z=[r(6.0+dz),r(7.3+dz)],size=jaw_size),
+        rear_jaws=dict(x=rear_jaw_x,y=rear_jaw_y,z=rear_jaw_z,size=jaw_size),
         carriage=carriage,
         prop=dict(z=r(7.0+dz),stops={"retracted":0.0,"pin_line":r(home[1]+.109-.191),"prep":r(home[1]+.109-.191+.25)},
                   speed=.25,tolerance=.003,pad=[.7,.04,.7],column=.3),
@@ -1276,10 +1306,14 @@ def delivery_inputs(layout, data):
                    assignments={"foot":"left_leg","right_foot":"right_leg"},
                    sole_route=data["foot_dispatch"]["sole_route"],root_offset=[0,.8,-.7])
     # The located end stops bear on the FA-02 heel's end (foot Y -850; FA-01's
-    # was -760), outside the heel pads' contacts (sources.json bounds).
-    heel=max(fs.bounds_source(u)[1][2] for u in SOLE_PARTS)
+    # was -760), each on whatever ends furthest back in its own x band and
+    # height (clipped meshes): there the heel pads' flat rear faces, one quad
+    # each from X 117 to 603, so their vertices lie outside the band.
     stop=[.18,.14,.04]
-    carrier["end_stop"]=dict(centers=[[x,-.73,r(heel+stop[2]/2+.7)] for x in (-.43,.43)],size=stop)
+    def heel_in(x):
+        fits=[fs.fitted_box(u,[x-stop[0]/2,0,-3],[x+stop[0]/2,stop[1],3],source=True) for u in SOLE_PARTS]
+        return max(fit[1][2] for fit in fits if fit)
+    carrier["end_stop"]=dict(centers=[[x,-.73,r(heel_in(x)+stop[2]/2+.7)] for x in (-.43,.43)],size=stop)
     for x,_,z in carrier["contacts"]:   # each heel contact falls under an FA-02 heel pad
         assert any(lo[0]<=x<=hi[0] and lo[2]<=z-.7<=hi[2] for lo,hi in (fs.bounds_source(u) for u in ("FA-302__001","FA-302__002"))), (x,z)
     # Parked, the whole sole support (cradle, mast and bogie) sinks into the rig-base
