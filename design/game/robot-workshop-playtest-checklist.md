@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Playtest 2026-12-22 (evening, local build)](#playtest-2026-12-22-evening-local-build): 6 open
 - [Ankle braces resized for the FA-02 foot — 2026-12-22](#ankle-braces-resized-for-the-fa-02-foot--2026-12-22): 3 open (1 needs a design decision)
 - [Crane ride clearance: foot, legs and hip — 2026-12-22](#crane-ride-clearance-foot-legs-and-hip--2026-12-22): 6 open
 - [Foot on FA-02, Phase 3: right-foot shells — 2026-12-22](#foot-on-fa-02-phase-3-right-foot-shells--2026-12-22): 4 open
@@ -60,6 +61,19 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Stages](#stages): 0 open
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
+
+## Playtest 2026-12-22 (evening, local build)
+
+The user's findings from the first look-demo playtest, in their words where quoted.
+
+- [x] **Hip cylinder batch couldn't start** ("fit the piston pin… pick up an item but nowhere to put it"). The cylinder jig stations' work volume (0.8 m) was smaller than the bare PV-201 barrel (0.846 m), so the jig refused it and no station cue showed. Fixed 6ea7a9b (1.5 m stations); routine `hip_cylinder_aim_visibility_test` added. Note: placing from right beside the jig's south edge while the barrel still swings can be refused "Blocked. Pull it clear first."; from the wheel side or a step back it places cleanly. Recheck in play; the right batch uses the same stations but has no own test yet.
+- [ ] **Guide cone for parts:** "the yellow cone doesn't appear when you need to pick up an item off a shelf… if I need a W-24, it should point me to the W-24 parts bin." In progress.
+- [ ] **Crane engage magnets:** add an "engage magnets" control and step before lifting, mirroring release at landing. In progress.
+- [ ] **Crane manual order:** the step says hold C once magnets are engaged; it should first say to move the crane into position, then press C. In progress with the magnets change.
+- [ ] **Workshop cluttered:** "so cluttered and messy, it needs a full resize reorganize pass". Queued until the build path is clear; must follow [the organisation strategy](workshop-organisation-strategy.md).
+- [ ] **Rig look:** "the mecha model is BEAUTIFUL, but the rigs are diabolically ugly". Full model pass of rigs, holders and controls once the gameplay is clear.
+- [ ] **Rig feel:** the rig gameplay "devolved into just clicking next and pressing E on various latches". Redo toward the earlier hold-E-and-move-the-latch feel. Queued with the rig model pass.
+- [x] **Positive:** the FA-02 mecha model look.
 
 ## Ankle braces resized for the FA-02 foot — 2026-12-22
 
