@@ -247,7 +247,8 @@ def filled(owner, sid): return dict(owner=owner, slot=sid)
 rig_page('F03', 'Outer forefoot rail', 'Set FA-104-A in the toe carriage jaws.', [op('carriage:load')], filled('forefoot', uid('FA-104', 2)))
 fr_b = FORE.slot(uid('FA-104', 2), requires=['base'], group='forefoot-frame', label='FA-104-B · Inner forefoot rail')
 page(FORE, 'F04', 'Inner forefoot rail', 'Lay FA-104-B in the toe carriage jaws.', [fr_b])
-rig_page('F05', 'Close the rear clamps', 'Clamp both rear rails.', [op('clamps:close')], filled('foot', uid('FA-101')))
+# The first hand control: teach "hold E and move it" once (rig control kit pilot).
+rig_page('F05', 'Close the rear clamps', 'Clamp both rear rails.', [op('clamps:close')], filled('foot', uid('FA-101')))['note'] = dict(at=0, text='Hold E on a handle and move it.')
 rig_page('F06', 'Close the toe clamp', 'Clamp both forefoot rails.', [op('toe:close')], filled('foot', 'forefoot'))
 rig_page('F07', 'Roll the frame over', 'Roll the jig to 90°.', [op('roll:90')], filled('foot', uid('FA-107', 1)))
 # Nut plates by part number; a plate belongs to the rail on its side (outer: -X).
@@ -551,8 +552,9 @@ page(FORE, 'H02', 'Lever clevis', 'Bolt FA-220-F on the hinge beam.', [cf]+cfh)
 FORE.milestones['joinable'] = [s for s in FORE.slots if s not in [cf]+cfh]
 forefoot = F.mount('forefoot', 'forefoot', 'joinable', 'FA-104__001', requires=xm_front, label='Forefoot frame',
                    support_required=True, source_supports=['foot_carriage'])
-page(F, 'H03', 'Join the forefoot', 'Jog the toe carriage back until the lugs interleave.', [forefoot],
-     [dict(op='seat', slot=forefoot, via=dict(machine='foot_jig', command='carriage:joined'))])
+page(F, 'H03', 'Join the forefoot', 'Turn the toe carriage in until the lugs interleave.', [forefoot],
+     [dict(op='seat', slot=forefoot, via=dict(machine='foot_jig', command='carriage:joined'))],
+     note=dict(at=0, text='Hold E, then circle the mouse clockwise.'))
 fw = [F.slot(uid('FA-212', n), requires=[forefoot], group='rear-fittings') for n in (1, 2)]
 page(F, 'H04', 'Forefoot thrust washers', 'Drop both FA-212 washers into the lug gaps.', fw)
 axle = F.slot(uid('FA-210'), requires=fw, group='rear-fittings')
@@ -632,7 +634,7 @@ page(F, 'D06', 'Seat & pin the forefoot actuator', 'Seat FA-500-F on the centrel
      [dict(op='seat', slot=toe_mount), dict(op='fit', slots=toe_pins[:4], where='base end'), dict(op='fit', slots=toe_pins[4:], where='rod end')],
      diagram_views=eye_views(toe_pins, [uid('FA-220', 5), uid('FA-220', 6)], TOE_MAP))
 rig_page('D07', 'Open the toe clamp', 'Let the forefoot hang on its actuator.', [op('toe:open')], filled('foot', uid('FA-300')))
-rig_page('D08', 'Stow the toe carriage', 'Jog the carriage forward to STOW.', [op('carriage:stow')], filled('foot', uid('FA-300')))
+rig_page('D08', 'Stow the toe carriage', 'Turn the carriage out to STOW.', [op('carriage:stow')], filled('foot', uid('FA-300')))
 h_toe = harness('E05', uid('FA-606', 3), clips(uid('FA-606', 3)), [box, toe_mount], 'Forefoot branch', 'Route FA-606-C to the forefoot actuator and clip it.')
 
 # ------------------------------------------------- S9 sole

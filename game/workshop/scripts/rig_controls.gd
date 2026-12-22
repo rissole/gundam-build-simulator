@@ -45,8 +45,10 @@ const DEAD = .15
 const SLIP = .3
 ## Weight: speed cap at the grip, m/s (heavy grabs use 0.3 of their stroke per second).
 const WEIGHT = {"light":1.5,"medium":.6,"heavy":.35}
-const TOGGLE_SNAP = .82
-const TOGGLE_BREAK = .78
+const TOGGLE_SNAP = .85
+const TOGGLE_BREAK = .8
+## A wheel let go this close to one of its `settle` stops runs on exactly onto it.
+const SETTLE = .008
 const WHEEL_SLACK = deg_to_rad(12)
 const WHEEL_PLAY = deg_to_rad(10)
 const WHEEL_BREAKOUT = deg_to_rad(30)
@@ -58,6 +60,8 @@ var live: Dictionary = {}
 ## The control in hand: {id, distance, offset, spent, ...}; empty when none.
 var grab: Dictionary = {}
 var _materials: Dictionary = {}
+## Seconds of play time (physics ticks), for rate-limiting sounds.
+var clock := 0.0
 
 func setup(workshop: Node, owner: Node) -> void:
 	game = workshop;machine = owner;name = "RigControls"
@@ -76,7 +80,8 @@ func mat(color: Color, emissive: bool = false) -> Material:
 ## selector {notches: [{angle}], length}, grab {path: [Vector3], weight, lock}.
 func add(spec: Dictionary) -> void:
 	var id: String = spec.id
-	spec.merge({"length":.45,"throw":25.0,"weight":"medium","radius":.12,"basis":Basis.IDENTITY,"at":Vector3.ZERO},false)
+	# Toggles are light: you yank them; the resistance near the work is their weight.
+	spec.merge({"length":.45,"throw":25.0,"weight":"light" if spec.get("type","")=="toggle" else "medium","radius":.12,"basis":Basis.IDENTITY,"at":Vector3.ZERO},false)
 	specs[id] = spec
 	var mount: Node3D = spec.get("mount",machine)
 	var root := Node3D.new();root.name = "Kit_"+id;mount.add_child(root)
@@ -255,7 +260,7 @@ func _hold(held: bool, delta: float, id: String) -> void:
 	if grab.is_empty():_begin(id)
 	if held_id()!=id or grab.get("spent",false):return
 	# Walking out of reach lets go; so do pausing and menus (desktop input).
-	if game.camera.global_position.distance_to(grip_point(id))>float(game.get("REACH") if game.get("REACH")!=null else 2.35)+SLIP:
+	if game.camera.global_position.distance_to(grip_point(id))>float(game.REACH)+SLIP:
 		_release();grab = {"id":id,"spent":true};return
 	match str(specs[id].type):
 		"jog":_jog_tick(id,delta)
@@ -266,8 +271,11 @@ func _hold(held: bool, delta: float, id: String) -> void:
 
 func _begin(id: String) -> void:
 	var eye := _eye();var point := grip_point(id);var forward := -eye.basis.z
-	var depth := clampf((point-eye.origin).dot(forward),.35,1.4)
-	grab = {"id":id,"distance":depth,"offset":point-(eye.origin+forward*depth),"spent":false,"side":0,"latched":0,"told":false,"input":0.0}
+	# A toggle's grip travels toward your feet, out of a fixed arm's reach: its
+	# hand sits further out along the view (a longer arm), so the same looking
+	# and stepping sweep it further. The offset keeps the grab point where you aimed.
+	var depth := clampf((point-eye.origin).dot(forward),.35,1.4)*float(specs[id].get("reach_gain",1.6 if specs[id].type=="toggle" else 1.0))
+	grab = {"id":id,"distance":depth,"offset":point-(eye.origin+forward*depth),"spent":false,"side":0,"latched":0,"told":false,"input":0.0,"push":0.0}
 	var lv: Dictionary = live[id]
 	match str(specs[id].type):
 		"toggle":lv.p = 1.0 if _closed(id) else 0.0;grab["closing"] = not _closed(id)
@@ -285,7 +293,10 @@ func _release() -> void:
 		"selector":
 			if not grab.get("spent",false):_selector_release(id)
 		"wheel":
-			lv.target = float(machine.kit_value(id));machine.kit_goal(id,lv.target)
+			lv.target = float(machine.kit_value(id))
+			for stop in spec.get("settle",[]):
+				if absf(lv.target-float(stop))<=SETTLE:lv.target = float(stop)
+			machine.kit_goal(id,lv.target)
 			if game.get("hud")!=null and game.hud.has_method("show_grip"):game.hud.show_grip(Vector2(-1,-1))
 		"grab":machine.kit_goal(id,float(machine.kit_value(id)))
 	grab = {}
@@ -340,7 +351,7 @@ func _selector_tick(id: String, delta: float) -> void:
 	var current: int = _nearest_notch(id,lv.theta)
 	for k in angles.size():
 		if k==current or machine.kit_error(id,k+1).is_empty():continue
-		var edge: float = lerpf(angles[current],angles[k],.6)
+		var edge: float = lerpf(angles[current],angles[k],.45)
 		if (angles[k]>angles[current] and goal>edge) or (angles[k]<angles[current] and goal<edge):
 			goal = edge
 			if absf(lv.theta-edge)<1.0:_refuse(id,k+1,machine.kit_error(id,k+1))
@@ -357,9 +368,13 @@ func _nearest_notch(id: String, theta: float) -> int:
 
 func _selector_release(id: String) -> void:
 	var lv: Dictionary = live[id]
-	var notch := _nearest_notch(id,lv.theta)
-	var error: String = machine.kit_error(id,notch+1)
-	if error.is_empty():error = machine.kit_select(id,notch)
+	var notches: Array = specs[id].notches
+	var notch := -1
+	for k in notches.size():
+		if not machine.kit_error(id,k+1).is_empty():continue
+		if notch<0 or absf(float(notches[k].angle)-lv.theta)<absf(float(notches[notch].angle)-lv.theta):notch = k
+	if notch<0:return
+	var error: String = machine.kit_select(id,notch)
 	if not error.is_empty():_refuse(id,notch+1,error)
 
 # --- toggle: heavier as the pad meets the work, then over centre it snaps.
@@ -413,8 +428,9 @@ func drag(action: String, motion: Vector2, _reset: bool = false) -> void:
 		var inverse := func(p: Vector2) -> Vector2:return Vector2((sv.y*p.x-sv.x*p.y)/det,(-su.y*p.x+su.x*p.y)/det)
 		var a: Vector2 = inverse.call(cursor-hub);var b: Vector2 = inverse.call(next-hub)
 		if a.length()>.02 and b.length()>.02:swept = a.angle_to(b)
-		# The cursor stays on the rim, so circling never drifts into the hub.
-		var on_rim: Vector2 = b.normalized()*r*.85 if b.length()>.001 else Vector2(0,r*.85)
+		# The cursor stays near the rim (clamped along its radius, which keeps the
+		# angle), so circling never drifts into the hub or off the wheel.
+		var on_rim: Vector2 = b.normalized()*clampf(b.length(),r*.3,r*1.6) if b.length()>.001 else Vector2(0,r*.7)
 		next = hub+su*on_rim.x+sv*on_rim.y
 	grab.cursor = next
 	if game.get("hud")!=null and game.hud.has_method("show_grip"):game.hud.show_grip(next)
@@ -439,7 +455,7 @@ func _wheel_tick(id: String, delta: float) -> void:
 		# Three times stiffer over the last 5% before a stop.
 		var span: float = absf(float(limits[1])-float(limits[0])) if limits.size()==2 and is_finite(float(limits[0])) and is_finite(float(limits[1])) else 1.0
 		var ahead: float = float(limits[1]) if direction>0 else float(limits[0])
-		if absf(ahead-value)<span*.05:step /= 3.0
+		if absf(ahead-value)<float(spec.get("stiff",span*.05)):step /= 3.0
 		var refusal: String = machine.kit_error(id,direction)
 		if not refusal.is_empty():
 			# Ten degrees of free play, then it clacks.
@@ -447,24 +463,30 @@ func _wheel_tick(id: String, delta: float) -> void:
 			if absf(lv.target-value)>=WHEEL_PLAY*per_rad*.95:_refuse(id,direction,refusal)
 			_wheel_pose(id);return
 	var target: float = lv.target+step
-	# The wheel never gets far ahead of the screw: it turns as the member moves.
-	target = clampf(target,value-WHEEL_SLACK*per_rad,value+WHEEL_SLACK*per_rad)
+	# The wheel never gets far ahead of the screw (a quarter turn at most): it
+	# turns as the member moves, and spinning faster than it can go feels heavy.
+	var lead: float = maxf(WHEEL_SLACK,TAU/4)*per_rad
+	target = clampf(target,value-lead,value+lead)
 	if limits.size()==2:
 		var clamped := clampf(target,float(limits[0]),float(limits[1]))
 		if clamped!=target and not is_equal_approx(lv.target,clamped):_play(id,"clunk")
 		elif clamped!=target and absf(step)>0 and absf(value-clamped)<.0005 and grab.get("bumped",0.0)<=0:_play(id,"thud",-6);grab.bumped = .4
 		target = clamped
 	grab.bumped = maxf(0.0,float(grab.get("bumped",0.0))-delta)
-	# A detent holds the member until the wheel is pushed through it.
+	# A detent holds the member until the wheel is pushed on through it.
+	var resting := false
 	for detent in spec.get("detents",[]):
 		var at := float(detent)
-		var crossing: bool = (value<at-.0005 and target>at) or (value>at+.0005 and target<at) or (absf(value-at)<=.0005 and absf(target-at)>.0005)
-		if not crossing:continue
-		var push: float = absf(lv.target+step-at)/per_rad if absf(value-at)<=.0005 else 0.0
-		if push<WHEEL_BREAKOUT:
-			if absf(value-at)>.0005 and not is_equal_approx(lv.target,at):_play(id,"clunk",-4)
-			target = at
-		else:_play(id,"tick",2)
+		if absf(value-at)<=.0005:
+			resting = true
+			if direction==0:continue
+			grab.push = float(grab.push)+absf(step)/per_rad
+			if grab.push<WHEEL_BREAKOUT:target = at
+			elif grab.push-absf(step)/per_rad<WHEEL_BREAKOUT:_play(id,"tick",2)
+		elif (value<at and target>at) or (value>at and target<at):
+			target = at;grab.push = 0.0;resting = true
+			if not is_equal_approx(lv.target,at):_play(id,"clunk",-4)
+	if not resting:grab.push = 0.0
 	lv.target = target
 	machine.kit_goal(id,target)
 	_wheel_pose(id)
@@ -495,8 +517,10 @@ func _grab_tick(id: String, delta: float) -> void:
 	if direction!=0:
 		var refusal: String = machine.kit_error(id,direction)
 		if not refusal.is_empty():
-			# 2-3 mm of play, then the clack.
-			goal = clampf(goal,value-.003/total,value+.003/total);_refuse(id,direction,refusal)
+			# 2-3 mm of play from where it stopped, then the clack.
+			if not grab.has("anchor"):grab.anchor = value
+			goal = clampf(goal,float(grab.anchor)-.003/total,float(grab.anchor)+.003/total);_refuse(id,direction,refusal)
+		else:grab.erase("anchor")
 	var cap: float = (float(WEIGHT.get(str(spec.weight),.6))/maxf(.05,total)) if spec.weight!="heavy" else .3
 	var next := move_toward(value,goal,cap*delta)
 	machine.kit_goal(id,next)
@@ -508,6 +532,7 @@ func _grab_tick(id: String, delta: float) -> void:
 # ------------------------------------------------------------------ posing
 func _physics_process(delta: float) -> void:
 	if game==null or (game.get("paused")==true):return
+	clock += delta
 	for id in specs:
 		if held_id()==id and not grab.get("spent",false):_pose_held(id)
 		else:
@@ -594,9 +619,8 @@ func _hum(id: String, _delta: float) -> void:
 ## One-shots are rate-limited per control so a held stop does not machine-gun.
 func _play(id: String, sound: String, volume: float = 0.0) -> void:
 	var record: Dictionary = parts[id]
-	var now := Time.get_ticks_msec()
-	if now-int(record.played.get(sound,-1000))<90:return
-	record.played[sound] = now
+	if clock-float(record.played.get(sound,-1.0))<(.03 if sound=="tick" else .09):return
+	record.played[sound] = clock
 	live[id].cue[sound] = int(live[id].cue.get(sound,0))+1
 	var player: AudioStreamPlayer3D = record.players.one
 	player.stream = RigSounds.stream(sound);player.volume_db = volume;player.play()

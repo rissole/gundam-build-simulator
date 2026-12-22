@@ -36,6 +36,7 @@ ROUTINE = (
     'geometry_surface_audit_test',
     'interaction_outline_test',
     'held_control_test',
+    'rig_control_kit_test',  # The rig control kit's five handle types worked through real input (tactile controls pilot).
     'hip_build_content_test',
     'hip_build_drive_test',
     'hip_order_freedom_test',

@@ -37,6 +37,21 @@ func drag(motion: Vector2, steps: int = 12, button: MouseButton = MOUSE_BUTTON_L
 	click(button,false,false)
 	await frames(1)
 
+## Mouse motion around a circle on screen, `turns` times (negative:
+## anticlockwise), as a player circles the mouse to turn a held handwheel.
+## Screen y points down, so a positive turn is clockwise as the player sees it.
+## It starts at screen angle `start` (-PI/2: the top), where the hand is now.
+func circle(turns: float, radius_px: float = 90.0, steps_per_turn: int = 24, start: float = -PI/2) -> void:
+	var steps: int = maxi(1,roundi(absf(turns)*steps_per_turn))
+	var last := Vector2(cos(start),sin(start))*radius_px
+	for step in range(1,steps+1):
+		var angle: float = start+signf(turns)*TAU*absf(turns)*step/steps
+		var at := Vector2(cos(angle),sin(angle))*radius_px
+		var event = InputEventMouseMotion.new()
+		event.relative = at-last;last = at
+		game.automation.send(event)
+		await frames(1)
+
 func look(point: Vector3) -> void:
 	var direction = point-game.camera.global_position
 	var yaw = atan2(-direction.x,-direction.z)

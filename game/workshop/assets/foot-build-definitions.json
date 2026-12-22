@@ -6160,6 +6160,10 @@
      "completed_by": {
       "owner": "foot",
       "slot": "FA-101__001"
+     },
+     "note": {
+      "at": 0,
+      "text": "Hold E on a handle and move it."
      }
     },
     {
@@ -7681,7 +7685,7 @@
     },
     {
      "title": "Join the forefoot",
-     "goal": "Jog the toe carriage back until the lugs interleave.",
+     "goal": "Turn the toe carriage in until the lugs interleave.",
      "slots": [
       "forefoot"
      ],
@@ -7716,7 +7720,11 @@
        ],
        "context_padding": 0.08
       }
-     ]
+     ],
+     "note": {
+      "at": 0,
+      "text": "Hold E, then circle the mouse clockwise."
+     }
     },
     {
      "title": "Forefoot thrust washers",
@@ -8660,7 +8668,7 @@
     },
     {
      "title": "Stow the toe carriage",
-     "goal": "Jog the carriage forward to STOW.",
+     "goal": "Turn the carriage out to STOW.",
      "slots": [],
      "objectives": [
       {

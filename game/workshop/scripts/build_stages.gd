@@ -882,7 +882,6 @@ func _foot_drives() -> String:
 		func():return _foot_fill("foot",["D06"]),
 		func():return command(jig,"toe"),
 		func():return jog(jig,"carriage+"),
-		func():return jog(jig,"carriage+"),
 		func():return _foot_fill("foot",["E05"]),
 	])
 

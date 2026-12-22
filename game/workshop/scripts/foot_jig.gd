@@ -23,8 +23,8 @@ const SAVE_SHAPE = 1
 ## Hand controls and the actions (automation's and the manual's) each one works.
 const KIT = {"roll":["roll+","roll-"],"prop":["prop+","prop-"],"carriage":["carriage+","carriage-"],"clamps":["clamps"],"toe":["toe"]}
 ## Metres the toe carriage moves per turn of its handwheel, and its top speed under the wheel.
-const WHEEL_UNITS = .25
-const WHEEL_SPEED = .5
+const WHEEL_UNITS = .1
+const WHEEL_SPEED = .45
 const HOLDS = ["roll+","roll-","prop+","prop-","carriage+","carriage-"]
 const TAPS = ["clamps","toe"]
 const MANUAL_COMMANDS = ["carriage:load","clamps:close","toe:close","roll:90","roll:0","prop:prep","prop:load","prop:pin_line","prop:retract","carriage:joined","toe:open","carriage:stow","clamps:open"]
@@ -143,51 +143,64 @@ func _solid(parent: Node3D, id: String, at: Vector3, size: Vector3, mat: Materia
 	hardware.append(body.get_rid());solids.append(body)
 	return visual
 
-## The hand controls (rig design language A5, A9), each beside what it moves.
-## Stands are where a person works them; tests aim from there.
+## The hand controls (rig design language A5, A9; foot design H1-H5), each on or
+## beside what it moves. Stands are where a person works them; tests aim from there.
 func _hand_controls() -> void:
 	kit = RigControls.new();add_child(kit);kit.setup(game,self)
 	var head: Dictionary = spec.head
 	var face_z: float = float(head.center[2])-float(head.size[2])/2
-	# Seen from the toe end the knob moves the way the foot's top rolls (+x is the player's left).
-	kit.add({"id":"roll","type":"jog","label":"Roll lever","mount":self,"at":Vector3(axis.x+.35,.62,face_z-.075),"length":.45,
-		"lamp":Vector3(axis.x+.35,1.3,face_z),"lamp_normal":Vector3.FORWARD,"stand":Vector3(axis.x+.35,.05,face_z-.8)})
-	game.sign_panel(self,"FOOT JIG",Vector3(axis.x-.3,1.22,face_z-.016),Vector2(.7,.16),26,.0015,PI)
-	# The prop lever sticks out toward you from its post east of the pit: knob up, prop up.
+	var head_west: float = float(head.center[0])-float(head.size[0])/2
+	# H1 on the roll head's south face, at its west corner: seen from the toe end the
+	# knob swings across your view the way the foot's top rolls (+x, your left).
+	kit.add({"id":"roll","type":"jog","label":"Jig roll","mount":self,"at":Vector3(head_west+.14,.62,face_z-.075),"length":.45,
+		"lamp":Vector3(head_west+.14,1.3,face_z),"lamp_normal":Vector3.FORWARD,"stand":Vector3(head_west+.14,.05,face_z-.8)})
+	game.sign_panel(self,"FOOT JIG",Vector3(axis.x+.25,1.22,face_z-.016),Vector2(.7,.16),26,.0015,PI)
+	# H2: the lever sticks out toward you from its post east of the pit: knob up, prop up.
 	var prop_post := Vector3(15.8,1.0,float(spec.prop.z))
-	kit.add({"id":"prop","type":"jog","label":"Prop lever","mount":self,"at":prop_post,"basis":Basis(Vector3.UP,Vector3.RIGHT,Vector3.FORWARD),
-		"length":.4,"post":true,"post_gap":.1,"lamp":prop_post+Vector3(-.07,.08,0),"stand":Vector3(16.75,.05,prop_post.z)})
+	kit.add({"id":"prop","type":"jog","label":"Core prop","mount":self,"at":prop_post,"basis":Basis(Vector3.UP,Vector3.RIGHT,Vector3.FORWARD),
+		"length":.45,"post":true,"post_gap":.1,"lamp":prop_post+Vector3(-.07,.08,0),"stand":Vector3(16.75,.05,prop_post.z)})
 	var c: Dictionary = spec.carriage
-	var west: float = -float(c.size[0])/2
-	# The carriage's handwheel faces the kit table aisle; clockwise winds it toward JOINED (+z).
+	var b: Dictionary = spec.beams
+	var beam_x: float = -float(b.x)-float(b.size[0])/2
 	var aisle := Basis(Vector3.BACK,Vector3.UP,Vector3.LEFT)
-	kit.add({"id":"carriage","type":"wheel","label":"Toe carriage wheel","mount":carriage_node,"at":Vector3(west-.13,float(c.y)+.3,-.16),"basis":aisle,
-		"radius":.2,"units_per_turn":WHEEL_UNITS,"clockwise":-1.0,"range":[0.0,float(c.offsets.stow)],"detents":[float(c.offsets.build)],
-		"lamp":Vector3(west-.06,float(c.y)+.05,-.16),"lamp_normal":Vector3.LEFT,"stand_offset":Vector3(-.6,0,0)})
-	# Toggles: open with the handle up, closed pulled down toward the aisle.
 	var toward := Basis(Vector3.LEFT,Vector3.UP,Vector3.FORWARD)
-	kit.add({"id":"toe","type":"toggle","label":"Toe clamp","mount":carriage_node,"at":Vector3(west-.08,float(c.y)+.22,.2),"basis":toward,
-		"open":0.0,"closed":90.0,"length":.36,"lamp":Vector3(west-.06,float(c.y)+.07,.2),"lamp_normal":Vector3.LEFT,"stand_offset":Vector3(-.62,0,0)})
-	var beam_x: float = -float(spec.beams.x)-float(spec.beams.size[0])/2
+	# H3: the handwheel on a gearbox on the west beam faces the aisle; clockwise
+	# winds the carriage toward JOINED along the lead screw. The hinge stays in view.
+	var hub_z: float = float(c.z_joined)+.4-float(head.center[2])
+	var stops: Array = [0.0,float(c.offsets.build),float(c.offsets.stow)]
+	kit.add({"id":"carriage","type":"wheel","label":"Toe carriage","mount":beams,"at":Vector3(beam_x-.25,-.2,hub_z),"basis":aisle,
+		"radius":.2,"units_per_turn":WHEEL_UNITS,"clockwise":-1.0,"range":[0.0,float(c.offsets.stow)],"detents":[float(c.offsets.build)],
+		"settle":stops,"stiff":.015,"lamp":Vector3(beam_x-.085,-.1,hub_z+.07),"stand":Vector3(axis.x-1.55,.05,hub_z+float(head.center[2]))})
+	# H4, H5: toggles on L brackets, open with the handle up, closed 110° toward you.
+	kit.add({"id":"toe","type":"toggle","label":"Toe clamp","mount":carriage_node,"at":Vector3(-.9,-.05,0),"basis":toward,
+		"open":0.0,"closed":110.0,"length":.3,"lamp":Vector3(-.925,-.25,0),"lamp_normal":Vector3.LEFT,"stand_offset":Vector3(-.65,0,0)})
 	var shaft_z: float = (float(spec.rear_jaws.z[0])+float(spec.rear_jaws.z[1]))/2-float(head.center[2])
-	kit.add({"id":"clamps","type":"toggle","label":"Rear clamps","mount":beams,"at":Vector3(beam_x-.05,float(spec.beams.y)+.3,shaft_z),"basis":toward,
-		"open":0.0,"closed":90.0,"length":.38,"lamp":Vector3(beam_x-.045,float(spec.beams.y)+.05,shaft_z),"lamp_normal":Vector3.LEFT,
+	kit.add({"id":"clamps","type":"toggle","label":"Rear clamps","mount":beams,"at":Vector3(-.9,-.05,shaft_z),"basis":toward,
+		"open":0.0,"closed":110.0,"length":.3,"lamp":Vector3(-.925,-.25,shaft_z),"lamp_normal":Vector3.LEFT,
 		"stand":Vector3(axis.x-1.55,.05,shaft_z+float(head.center[2]))})
-	_mechanism_dressing(head,c,beam_x,shaft_z)
+	_mechanism_dressing(head,c,beam_x,shaft_z,hub_z)
 
-## What the handles drive, visible from their stands: the rear clamps' linkage
-## along the west beam to both jaws, the carriage's rack with its pinion bracket.
-func _mechanism_dressing(head: Dictionary, c: Dictionary, beam_x: float, shaft_z: float) -> void:
+## What the handles drive, visible from their stands: an L bracket under each
+## toggle, the rear clamps' linkage along the west beam to both jaws, the
+## wheel's gearbox and the lead screw to a nut block on the carriage.
+func _mechanism_dressing(head: Dictionary, c: Dictionary, beam_x: float, shaft_z: float, hub_z: float) -> void:
 	var steel = game.material(Color("b3b9bf"),.55)
 	var slate = game.material(Color("506971"))
+	var y: float = float(spec.beams.y)
+	var bar: float = -float(c.size[0])/2
+	# [parent, the face the arm bolts to, z, arm height]: the toe clamp's arm sits on
+	# top of the carriage bar, clear of the lead screw.
+	for pair in [[beams,beam_x,shaft_z,y,"RearClamp"],[carriage_node,bar,0.0,float(c.y)+.09,"ToeClamp"]]:
+		var face: float = pair[1];var arm: float = pair[3]
+		game.box(pair[0],Vector3((face-.93)/2,arm,pair[2]),Vector3(face+.93,.06,.1),slate).name = pair[4]+"Arm"
+		game.box(pair[0],Vector3(-.9,(arm-.03-.05)/2,pair[2]),Vector3(.05,-.05-arm+.03,.08),slate).name = pair[4]+"Bracket"
 	var jaw_z: Array = spec.rear_jaws.z.map(func(z):return float(z)-float(head.center[2]))
-	var link = game.box(beams,Vector3(beam_x-.015,float(spec.beams.y)+.1,shaft_z),Vector3(.03,.03,absf(jaw_z[1]-jaw_z[0])),steel);link.name = "RearClampLinkage"
-	game.box(beams,Vector3(beam_x-.02,float(spec.beams.y)+.12,shaft_z),Vector3(.05,.36,.1),slate).name = "RearClampBracket"
-	var rack_z: Vector2 = Vector2(float(c.z_joined)-float(c.offsets.stow)-.3,float(c.z_joined)+.3)-Vector2.ONE*float(head.center[2])
-	var rack = game.box(beams,Vector3(beam_x-.015,float(spec.beams.y),(rack_z.x+rack_z.y)/2),Vector3(.03,.04,rack_z.y-rack_z.x),steel);rack.name = "ToeCarriageRack"
-	var west: float = -float(c.size[0])/2
-	game.box(carriage_node,Vector3(west-.03,float(c.y)+.16,-.16),Vector3(.06,.3,.1),slate).name = "PinionBracket"
-	game.box(carriage_node,Vector3(west-.03,float(c.y)+.12,.2),Vector3(.06,.2,.1),slate).name = "ToeClampBracket"
+	game.box(beams,Vector3(beam_x-.015,y+.07,shaft_z),Vector3(.03,.03,absf(jaw_z[1]-jaw_z[0])),steel).name = "RearClampLinkage"
+	game.box(beams,Vector3(beam_x-.085,-.285,hub_z),Vector3(.17,.37,.24),slate).name = "CarriageGearbox"
+	var stow_z: float = float(c.z_joined)-float(c.offsets.stow)-float(head.center[2])
+	var screw := Vector2(stow_z-.18,hub_z-.12)
+	game.box(beams,Vector3(beam_x-.02,y+.02,(screw.x+screw.y)/2),Vector3(.036,.036,screw.y-screw.x),steel).name = "CarriageLeadScrew"
+	game.box(carriage_node,Vector3(bar-.03,float(c.y)+.02,-.1),Vector3(.07,.09,.12),slate).name = "CarriageNut"
 
 # ------------------------------------------------------------------ frames
 func roll_transform(degrees: float = roll_deg) -> Transform3D:
@@ -262,9 +275,9 @@ func action_effect(action: String) -> Dictionary:
 		"carriage+","carriage-":return {"carriage":null,"forefoot_joined":null}
 	return {}
 func command_label(action: String, _task: String = "") -> String:
-	return {"carriage:load":"set FA-104-A in the toe jaws","clamps:close":"pull the handle down","toe:close":"pull the handle down","roll:90":"roll the foot onto its side","roll:0":"roll the foot upright",
-		"prop:prep":"lift it","prop:load":"set FA-200 on the prop pads","prop:pin_line":"press it down","prop:retract":"press it down","carriage:joined":"turn it clockwise",
-		"toe:open":"lift the handle","carriage:stow":"turn it anticlockwise","clamps:open":"lift the handle"}.get(action,"")
+	return {"carriage:load":"set FA-104-A in the toe jaws","clamps:close":"close","toe:close":"close","roll:90":"push it over","roll:0":"pull it upright",
+		"prop:prep":"up to PREP","prop:load":"set FA-200 on the prop pads","prop:pin_line":"lower it","prop:retract":"all the way down","carriage:joined":"turn it in",
+		"toe:open":"open","carriage:stow":"turn it out to STOW","clamps:open":"open"}.get(action,"")
 ## The hand control a command uses (empty for placements).
 func _command_control(objective: Dictionary) -> String:
 	var command := str(objective.get("command",objective.get("via",{}).get("command","")))
@@ -277,6 +290,16 @@ func manual_subject(objective: Dictionary) -> String:
 func manual_control_actions(objective: Dictionary) -> Array:
 	var id := _command_control(objective)
 	return [] if id.is_empty() else ["kit:"+id]
+## The cue waits until the handle can go the way the objective needs.
+const COMMAND_DIRECTION = {"roll:90":1,"roll:0":-1,"prop:prep":1,"prop:pin_line":-1,"prop:retract":-1,"carriage:joined":-1,"carriage:stow":1,
+	"clamps:close":1,"clamps:open":-1,"toe:close":1,"toe:open":-1}
+func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
+	var id := _command_control(objective)
+	var result: Array[Dictionary] = []
+	if id.is_empty() or not kit_error(id,int(COMMAND_DIRECTION.get(str(objective.get("command","")),0))).is_empty():return result
+	var entry: Dictionary = kit.entry_for(id)
+	if not entry.is_empty():result.append(entry)
+	return result
 
 # ------------------------------------------------------------------ controls
 func controls() -> Array[Dictionary]:return kit.controls()
@@ -464,6 +487,8 @@ func _jog_plan(action: String) -> Array:
 			return ["prop_y",_next_stop(prop_y,stops,action.ends_with("+")),float(spec.prop.speed)]
 		"carriage+","carriage-":
 			var stops: Array = spec.carriage.offsets.values().map(func(v):return float(v));stops.sort()
+			# Out toward STOW the carriage runs straight there, as its wheel does.
+			if action=="carriage+":return ["carriage",float(spec.carriage.offsets.stow),float(spec.carriage.speed)]
 			return ["carriage",_next_stop(carriage,stops,action.ends_with("+")),float(spec.carriage.speed)]
 	return []
 
