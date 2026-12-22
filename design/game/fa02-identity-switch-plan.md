@@ -1,7 +1,7 @@
 # FA-02 foot: identity switch plan
 
-Plan, 2026-12-22; revised the same day after review. Phases 0–2 are built
-(§9 notes).
+Plan, 2026-12-22; revised the same day after review. Phases 0–4 are built
+(§9 notes); Phase 5 waits for 08b.
 It carries out the user's
 [decisions of 2026-12-22](fa02-game-foot-scope.md#decisions-user-2026-12-22):
 FA-02 ids and meshes become the foot's sources now. It replaces the scope doc's
@@ -549,7 +549,7 @@ The foot leaves the registry, because its sources now *are* the models.
    - STOW clears the toe cap;
    - the pallet plate covers every FA-02 pad.
 5. **Phase 3:** the right-foot context holds the mirrored shells and collars,
-   with shell collision.
+   with shell collision (built in `workshop_smoke_test`).
 
 ## 9. Phases
 
@@ -859,6 +859,56 @@ hardware, accepted at 4 in review r2) is in the game. Where it differs from
   discarded by the existing check.
 - **Player text awaiting approval** (checklist): K08's title and goal, the
   bench page's title and goal, its drawing title, and D02's goal.
+
+**Phase 3 built (2026-12-22), awaiting playtest.** The prepared right foot
+wears the FA-02 shells (user, 2026-12-22: "mirror the shells"). Where it
+differs from §7, or adds to it:
+- **Content.** `author_foot_build.py` drops the hidden-family filter:
+  `right_foot_context` now lists every foot source the right foot's own
+  slots don't hold, 576 → 601 ids: FA-400, FA-401-L, FA-402, FA-403-L,
+  FA-404-L and the 20 FA-405 collars (asserted). Their 20 S-12050 screws and
+  washers were already listed. No -R numbers: context, not stock.
+- **Look.** `_mirror_foot_context` needed no change: `MirroredSources`
+  reflects each finished FA-02 mesh in X, reverses its winding (every LOD
+  too) and keeps its kit surface materials. `workshop_smoke_test` checks
+  that all 25 are shown, each the left mesh reflected, in the same finish,
+  with its faces agreeing with their normals as on the left (no inside-out
+  faces).
+- **Collision.** The five shells take their mirrored bounds box
+  (`FOOT_COLLIDER_FAMILIES`, no authored shapes); the collars none
+  (smoke-tested). No shell box holds a right-leg aim point
+  (`leg_aim_visibility_right_test`). The boxes cost viewpoints, mostly the
+  ankle guards' (Y up to 1.6 at |X| 0.67–0.73) and the plate's: the W-36
+  seats score 0.43–0.62 (0.51–0.68 before), the bolts 0.53–0.66
+  (0.69–0.75), the plug 0.43 (0.65). The ankle brace handles stay at
+  0.77–0.83 (0.79–0.84), the magnetic connectors and toe clamp controls are
+  unchanged (scratch probe over every control and slot within 2.5 m, shells
+  on and off).
+- **Clearance** (scratch probe, grown-box ladder on the shell boxes; the
+  left foot's installed shells, measured the same way on the foot rig, the
+  leg rig seat, under the foot clamp and docked, give the same bands):
+  - pallet #2 at its store and on the spreader: lugs over 0.10 m, plate,
+    pins and stand over 0.20 m; lifted: nothing within 0.30 m;
+  - spreader: its legs (0.025 m cables at |x| 0.875) are 0.13 m outside
+    the shells' 0.73 m;
+  - foot rig, then the leg rig seat: lugs over 0.10 m, the sole end stops
+    over 0.20 m;
+  - foot clamp in: the tailstock arms over 0.20 m;
+  - docked (travel into the gantry, rise into the hip, lower front
+    closed): no gantry or hip-side solid within 0.30 m.
+  `crane_ride_clearance_test` still rides `right_foot` and `empty_pallet`.
+- **Found, pre-existing (checklist):** engaged, each ankle brace's upright
+  lock link (|x| 0.68, Y 0.28–1.92 in the leg frame) passes through the
+  upper foot plate, and on the docked right leg the outer ankle guard. The
+  left foot's installed shells have shown the same since Phase 1. Moving
+  the links outside 0.73 m changes accepted equipment, so it waits for the
+  user.
+- **Cost.** +26,128 triangles at LOD0 on the right foot (5 shells 21,008,
+  20 collars 5,120; the collars share one reflected mesh), +25 mesh
+  instances, batched with the rest of its context (`assembly_render_group`).
+  The right foot's context goes from about 496k to 522k triangles.
+- **Saves.** Context is not saved: no shape change, and old saves stay.
+- **Strings:** none.
 
 **Phase 4 built (2026-12-22), option A, awaiting playtest.** The user chose
 option A without a separate layout page; the coordinates below are the

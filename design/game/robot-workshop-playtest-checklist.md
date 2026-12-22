@@ -8,6 +8,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 [archive](history/playtest-checklist-archive-20261218.md).
 
 - [Crane ride clearance: foot, legs and hip — 2026-12-22](#crane-ride-clearance-foot-legs-and-hip--2026-12-22): 6 open
+- [Foot on FA-02, Phase 3: right-foot shells — 2026-12-22](#foot-on-fa-02-phase-3-right-foot-shells--2026-12-22): 5 open (1 pre-existing brace clash, needs a decision)
 - [Foot on FA-02, Phase 2: the 08a ankle core — 2026-12-22](#foot-on-fa-02-phase-2-the-08a-ankle-core--2026-12-22): 11 open
 - [Foot Bay tidy (FA-02 Phase 4) — 2026-12-22](#foot-bay-tidy-fa-02-phase-4--2026-12-22): 13 open (2 strings await approval, 3 ride blockers out of scope until the head, arms and backpack are built)
 - [Foot on FA-02 identities, Phase 1 — 2026-12-22](#foot-on-fa-02-identities-phase-1--2026-12-22): 10 open
@@ -117,6 +118,50 @@ What to notice:
 - [ ] Left fork: the seated platform sits between the walkway leaves beyond the fork, as on the right fork.
 - [ ] Shins and spars: crossing to the rig, does the long spreader catch the gantry's left lift guides unless you go round?
 - [ ] The forefoot rail sits on the kit table at the start of the foot build.
+
+## Foot on FA-02, Phase 3: right-foot shells — 2026-12-22
+
+The prepared right foot wears the same armour as the left foot you build,
+mirrored, as you decided ("mirror the shells"). [Plan](fa02-identity-switch-plan.md)
+(§9, Phase 3 notes).
+
+What you see change:
+- **The right foot is armoured:** on pallet #2 at its store, on the crane,
+  on the foot rig and on the right leg it shows the toe cap, upper foot
+  plate, heel cover, inner and outer ankle guards and the 20 captive
+  collars, mirrored, in the same finish as the left. It is supplied, not
+  built, so there are no new parts, drawers or part numbers, and no new
+  text.
+- **The shells are solid** (the collars aren't), as on the left foot.
+
+No save change: old saves load as before.
+
+Measured, not played: the pallet lugs pass more than 0.10 m from the shells,
+the spreader legs 0.13 m, the pallet, the foot rig's end stops and the foot
+clamp's arms more than 0.20 m, and nothing in the gantry comes within 0.30 m
+once the leg is docked. The left foot measures the same. The right leg's
+ankle washers, bolts and plug lose some viewpoints to the ankle guards and
+plate but stay well clear of the 5% limit: washers 0.43–0.62 (0.51–0.68
+before), bolts 0.53–0.66 (0.69–0.75), plug 0.43 (0.65). The ankle brace
+handles are almost unchanged (0.77–0.83).
+
+Found, pre-existing: an engaged ankle brace's upright lock link passes
+through the upper foot plate, on both feet. On the docked right leg it also
+passes through the outer ankle guard. The left foot has done this since
+Phase 1 put the FA-02 shells on it; this phase only made it visible on the
+right. Moving the links outside the shells (0.73 m from the centre line)
+changes accepted equipment, so it waits for you.
+
+Checked: the routine suite (`workshop_smoke_test` now checks the 25 mirrored
+parts, their collision and that their faces point outward;
+`leg_aim_visibility_right_test` and `crane_ride_clearance_test` pass) and
+`stage_sequence_test`. Not seen rendering.
+
+- [ ] The right foot's armour looks like the left foot's in a mirror: same colours, no see-through or inside-out panels from any side, nothing floating (the shell screws were already there).
+- [ ] Right leg, "Secure the ankle flange" and "Connect the shin disconnect": the four washers, four bolts and the plug can still be aimed at comfortably with the ankle guards in place.
+- [ ] The right foot's crane trip and the foot rig's hand-off to the leg rig: the spreader legs and the pallet lugs pass clear of the shells.
+- [ ] Decide: the ankle braces' lock links cut through the upper foot plate on both feet (pre-existing on the left). Move them outside the shells (an accepted-equipment change), or accept it until the braces are redesigned.
+- [ ] Frame rate with the right foot on screen: the armour adds about 26k triangles (5%) to it.
 
 ## Foot on FA-02, Phase 2: the 08a ankle core — 2026-12-22
 

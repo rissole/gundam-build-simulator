@@ -124,8 +124,10 @@ both routine and about 12–16 s alone, apply the same audit
 (`tests/kit/aim_visibility.gd`) to the leg pages' foot-side connections while
 that leg build runs: the ankle flange's four washers and four bolts and the
 shin disconnect's plug. Each must also lie outside every foot solid (`FA-`, and
-the prepared right foot's mirrored `R-FA-`): the sight check sees through a
-receiving body, so on the left leg a buried point would otherwise still pass.
+the prepared right foot's mirrored `R-FA-`, its shells included since FA-02
+Phase 3): the sight check sees through a receiving body, so on the left leg a
+buried point would otherwise still pass. The right foot's mirrored context is
+not the right leg's receiving body, so its shell boxes do block viewpoints there.
 
 ## Look-demo equipment clearance
 
