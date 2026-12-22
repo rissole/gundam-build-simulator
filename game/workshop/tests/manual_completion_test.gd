@@ -104,10 +104,10 @@ func run() -> void:
 	# tailstock OPEN, the foot rig home with the pallet.
 	var recovery: int=_page_index("left_leg","Recover the sole pallet")
 	expect(evaluate("left_leg",recovery).current == 0,"the pallet on the tailstock leaves the recovery to do")
-	rail.tail_quill=float(rail.spec.tailstock.quill.engaged);foot.path=3.0
+	rail.tail_quill=float(rail.spec.tailstock.quill.engaged);foot.path=3.0;foot.withdrawal=0.0;foot.park=0.0
 	rail.tail_latched=false;rail.tail_quill=0.0;rail.tail_carriage=1.0
 	reset=evaluate("left_leg",recovery)
-	expect(reset.ticked == [true,true,true,false] and reset.current != -1,"the pallet back on the foot rig at the seat ticks the recovery but a rig left there keeps it open, got "+str(reset.ticked))
+	expect(reset.ticked == [true,true,true,true,true,true,true,false,false,false] and reset.current != -1,"the pallet back on the foot rig at the seat ticks the recovery but a rig left there keeps it open, got "+str(reset.ticked))
 	foot.path=0.0
 	expect(evaluate("left_leg",recovery).current == -1,"the foot rig home with the pallet completes the recovery")
 	# Revision 3.3: the crane takes empty pallet #1 to its rest and the support

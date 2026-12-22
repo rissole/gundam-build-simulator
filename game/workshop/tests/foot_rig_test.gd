@@ -7,9 +7,9 @@ extends "res://tests/kit/harness.gd"
 ## the current leg rig and the empty carrier returns through its pit.
 ## Then sole pallet #1 between the foot rig and the leg rig's tailstock (foot
 ## T06, leg holder Revision 3.2; supplied rig states): the pallet is never
-## nowhere, one Next runs the rig in low under the portal carriage and bolts it
-## on at the seat, and one Back carries the pallet home (playable pass 2: one
-## tap per trip, each segment at its own duration). Revision 3.3: the crane lifts empty pallet #1
+## nowhere, the console's levers run the rig in low under the portal carriage
+## and bolt it on at the seat, then carry the pallet home (one lever per
+## mechanism, each segment at its own duration). Revision 3.3: the crane lifts empty pallet #1
 ## by its lift lugs to its rest, and only then may the right foot land, on its
 ## own pallet #2 (the pallets' places are derived, never saved).
 ## Supplied progress only; never playtest evidence. Left-leg docking and the
@@ -159,8 +159,8 @@ func run() -> void:
 	rear_jaws_clear(game,jig,"with the frame and cradle in")
 	# Interlocks name one reason on the control.
 	expect(jig.action_error("prop-")=="The prop is retracted.","the prop refuses below its lowest stop")
-	expect(carrier.action_error("advance")=="Raise the sole support first.","the carrier refuses to travel while parked")
-	expect(carrier.action_error("sole+")=="Fit all six sole pads first." or carrier.sole_error("sole+")=="Fit all six sole pads first.","the sole support waits for the pads under a framed foot")
+	expect(carrier.action_error("drive+")=="Lift the foot to travel height first.","the carrier refuses to travel while parked")
+	expect(carrier.action_error("lift+")=="Fit all six sole pads first.","the sole support waits for the pads under a framed foot")
 	expect(game.equipment.placement_error("foot","FA-300__001")=="Roll the foot onto its side.","underside work waits for the roll")
 	expect(game.station_error("foot_prop","ring")=="Raise the core prop to PREP." and game.station_error("foot_carriage","forefoot").is_empty(),"the prop refuses the ring below PREP; the carriage holds the forefoot at BUILD")
 	# Roll guard: the sweep waits for the player, then resumes.
@@ -193,10 +193,10 @@ func run() -> void:
 	var over_pit:=Vector3(14.1,0.2,6.42)
 	await stand(game,over_pit)
 	expect(game.player.global_position.distance_to(over_pit)<.1,"the player stands over the sole support's pit: "+str(game.player.global_position))
-	hold(carrier,"sole+",true)
+	hold(carrier,"lift+",true)
 	expect(carrier.park>0.0 and carrier.blocked_reason=="Step out of the travel area.","the rising sole support waits for the player over its pit: "+carrier.blocked_reason)
 	await stand(game,clear)
-	hold(carrier,"sole+",false)
+	hold(carrier,"lift+",false)
 	expect(carrier.park==0.0 and not carrier.moving,"it resumes once clear and reaches handover")
 	var stowed: Array=jig.carriage_node.find_children("*","MeshInstance3D",true,false).map(node_box)
 	var toe_cap: AABB=part_box(game,"foot","FA-400__001")
@@ -210,16 +210,20 @@ func run() -> void:
 	expect(game.model.milestone("foot","complete") and game.model.integrity_errors().is_empty(),"the finished foot is complete with valid ownership")
 	expect(game.runtime.node("foot").global_transform.is_equal_approx(carrier.pose_at(0)),"the sole support holds the foot exactly where the jig left it")
 	expect(stages.stage_errors("hip_frame").is_empty(),"the hip frame stage starts "+str(stages.stage_errors("hip_frame")))
-	# One Next rides the foot on the sole support onto the current leg rig
-	# through the raise and travel stops, each segment at its own duration; one
-	# Back before the shin brings the foot back through the sole support's pit.
+	# The console's levers ride the foot on the sole support onto the current
+	# leg rig, one mechanism each (lift to TRAVEL, drive, turn to seat), each
+	# segment at its own duration; before the shin, turning back, driving home
+	# and lowering bring the foot back to HANDOVER.
 	var whole: int=route_ticks(carrier)
-	var docked: int=operate(carrier,"advance")
-	expect(game.model.assemblies.foot.parent=="left_leg" and carrier.path==carrier.last_phase,"one Next rides the foot onto the current leg rig and seats it")
-	expect(absi(docked-whole)<=3,"the one tap runs each segment at its own duration: %d ticks for %d"%[docked,whole])
-	var back: int=operate(carrier,"return")
-	expect(carrier.path==0.0 and not carrier.moving and carrier.carrying(),"one Back before docking brings the foot to dispatch, through the sole support's pit")
-	expect(absi(back-whole)<=3,"Back runs each segment at its own duration too: %d ticks for %d"%[back,whole])
+	var docked: int=0
+	for action in ["lift+","drive+","turn+"]:docked+=operate(carrier,action)
+	expect(game.model.assemblies.foot.parent=="left_leg" and carrier.path==carrier.last_phase,"lift, drive and turn ride the foot onto the current leg rig and seat it")
+	expect(absi(docked-whole)<=4,"each lever runs its segment at its own duration: %d ticks for %d"%[docked,whole])
+	expect(carrier.action_error("drive-")=="Bolt the shin flange first.","seated, backing off waits for the shin: "+carrier.action_error("drive-"))
+	var back: int=0
+	for action in ["turn-","drive-","lift-"]:back+=operate(carrier,action)
+	expect(carrier.path==0.0 and not carrier.moving and carrier.carrying() and carrier.at_handover(),"turning back before the shin returns the foot to the support; driving home and lowering bring it to HANDOVER")
+	expect(absi(back-whole)<=4,"back too, each segment at its own duration: %d ticks for %d"%[back,whole])
 	expect(jig.fold==1.0,"the empty jig has folded into its base")
 	pallet_recovery(game,carrier)
 	empty_pallet_trip(game,carrier)
@@ -246,25 +250,30 @@ func pallet_recovery(game: Node, carrier: Node) -> void:
 	rail.tail_latched=true;rail.tail_carriage=0.0;rail.tail_quill=float(rail.spec.tailstock.quill.hold);rail._pose()
 	expect(not carrier.holds_pallet() and rail.tailstock_state()=="hold" and shown.call(),"the tailstock holds the pallet away from the foot rig")
 	expect(carrier.receiving_error("right_foot")=="Recover the sole pallet first.","the right foot cannot land on a bare sole support: "+carrier.receiving_error("right_foot"))
-	expect(carrier.action_error("advance")=="Push the foot clamp in first.","T06 waits for the tailstock to bring the pallet back: "+carrier.action_error("advance"))
+	# T05 left the empty support home low, backed off its pallet.
+	carrier.withdrawal=1.0;carrier._pose()
+	expect(carrier.action_error("lift+")=="Push the foot clamp in first.","T06 waits for the tailstock to bring the pallet back: "+carrier.action_error("lift+"))
 	expect(carrier.manual_state().bolted==false,"the bare sole support is not bolted to a pallet")
 	expect(rail.tap_stroke()=="in","the tailstock tap pushes in from HOLD")
 	if operate(rail,"tailstock")<0:return
 	expect(rail.tailstock_state()=="engaged","IN returns the pallet to the seat")
-	expect(rail.stroke_tailstock("open")=="Press Next on the foot rig first.","OPEN waits for the foot rig to bolt on")
+	expect(rail.stroke_tailstock("open")=="Drive the foot rig onto the pallet first.","OPEN waits for the foot rig to bolt on")
 	expect(rail.tap_stroke()=="away","before the foot rig bolts on, the tap would pull back to HOLD")
-	# T06: one Next drops the empty support low at dispatch, runs it in under
-	# the carriage and, at the seat, raises it to the pallet's back to bolt on.
-	expect(carrier.request("advance").is_empty() and carrier.handoff=="withdraw" and carrier.goal==carrier.last_phase,"Next drops the empty support low first, bound for the seat")
-	carrier.request("stop")
-	if operate(carrier,"advance")<0:return
-	expect(carrier.path==carrier.last_phase and carrier.withdrawal==0 and carrier.bolted_at_seat() and carrier.manual_state().bolted,"after STOP, one Next drops the support, runs it in and bolts it to the pallet's back at the seat")
-	expect(carrier.action_error("return")=="Open the foot clamp first.","the foot rig cannot leave with the fork still on the pins: "+carrier.action_error("return"))
+	# T06: the empty support runs in low under the carriage (lift, drive, turn),
+	# then lifts up to the pallet's back and drives onto it; the bolts shoot.
+	for action in ["lift+","drive+","turn+","lift+"]:
+		if operate(carrier,action)<0:return
+	expect(carrier.path==carrier.last_phase and is_equal_approx(carrier.withdrawal,.5) and not carrier.bolted_at_seat(),"turned in under the pallet and lifted up to it, still backed off")
+	expect(carrier.action_error("turn-")=="Lower the foot rig first.","backed off at travel height, it turns back only once lowered: "+carrier.action_error("turn-"))
+	if operate(carrier,"drive+")<0:return
+	expect(carrier.path==carrier.last_phase and carrier.withdrawal==0 and carrier.bolted_at_seat() and carrier.manual_state().bolted,"driven onto the pallet, the support bolts to its back at the seat")
+	expect(carrier.action_error("turn-")=="Open the foot clamp first.","the foot rig cannot leave with the fork still on the pins: "+carrier.action_error("turn-"))
 	expect(rail.tap_stroke()=="open","with the foot rig bolted on, the tap opens the fork")
 	if operate(rail,"tailstock")<0:return
 	expect(rail.tailstock_state()=="open" and not rail.tail_latched and carrier.holds_pallet() and shown.call(),"OPEN leaves the pallet on the foot rig at the seat")
 	var at_seat: Transform3D=carrier.pallet_frame()
-	if operate(carrier,"return")<0:return
+	for action in ["turn-","drive-","lift-"]:
+		if operate(carrier,action)<0:return
 	expect(carrier.path==0 and carrier.park==0.0 and carrier.holds_pallet() and carrier.pallet_frame().origin.distance_to(at_seat.origin)>1.0,"the foot rig carries the pallet home at HANDOVER: path %.2f holds %s %s"%[carrier.path,str(carrier.holds_pallet()),carrier.blocked_reason])
 	expect(carrier.receiving_error("right_foot")=="Stow the empty pallet first.","with pallet #1 home the right foot waits for its crane trip: "+carrier.receiving_error("right_foot"))
 	expect(carrier.validate(carrier.capture()).is_empty(),"the at-rest foot rig validates: "+str(carrier.validate(carrier.capture())))
@@ -291,7 +300,7 @@ func empty_pallet_trip(game: Node, carrier: Node) -> void:
 	var error: String=stages._commands(crane,["go:source","down"])
 	expect(error.is_empty(),"the spreader comes down over the foot rig: "+error)
 	stages.supply_rig(crane,true)
-	expect(carrier.sole_error("sole-")=="Detach the crane first.","the sole support holds still under the hooked pallet: "+carrier.sole_error("sole-"))
+	expect(carrier.action_error("lift-")=="Detach the crane first.","the sole support holds still under the hooked pallet: "+carrier.action_error("lift-"))
 	error=stages._commands(crane,["up"])
 	expect(error.is_empty() and game.model.assemblies.sole_pallet.location=="support:crane_rigging","the hook lifts pallet #1 off the foot rig: "+error)
 	expect(body.visible and body.collision_layer!=0 and not toe.visible and not carrier.holds_pallet() and not carrier.manual_state().bolted,"the back bolts drew: the crane carries the pallet's body and the support is bare")

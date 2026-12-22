@@ -673,7 +673,7 @@ pad_page('P09', uid('FA-304', 2), carrier_f, carrier_f_hw, 'forefoot-sole', 'Inn
 rig_page('P10', 'Roll upright', 'Roll the jig back to 0°.', [op('roll:0')], filled('foot', uid('FA-402')))
 
 # ------------------------------------------------- S10 armour
-rig_page('R01', 'Sole support to handover', 'Raise the sole support under all six pads.', [op('sole:handover', 'foot_carrier')], filled('foot', uid('FA-402')))
+rig_page('R01', 'Sole support to handover', 'Raise the sole support under all six pads.', [op('lift:sole', 'foot_carrier')], filled('foot', uid('FA-402')))
 rig_page('R02', 'Open the rear clamps', 'Hand the foot to the sole support.', [op('clamps:open')], filled('foot', uid('FA-402')))
 OPEN = dict(machine='foot_jig', state=dict(rear_clamps_closed=False))
 def shell(step, part, requires, group, title, goal, extra_gate=None):

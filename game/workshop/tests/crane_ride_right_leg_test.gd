@@ -19,6 +19,6 @@ func run() -> void:
 		if error.is_empty():error=stages._transfer(task)
 		if error.is_empty():error=stages._park()
 	expect(error.is_empty(),"the empty pallet and the right foot go by the console: "+error)
-	if error.is_empty() and command(carrier,"advance"):
+	if error.is_empty() and dock(carrier):
 		if await ride_route("right_shin",LANE_Z):secure_member("right_leg","shin")
 	finish_as("CRANE_RIDE_RIGHT_LEG")

@@ -32,6 +32,17 @@ func command(controller: Node, action: String) -> bool:
 
 func supply_rig(crane: Node, attached: bool) -> void:stages.supply_rig(crane,attached)
 
+## The foot rig's console levers held to their stops: lift, drive, turn (the
+## dock), or T05's back-off, lower, turn back, drive home and lower.
+func dock(carrier: Node) -> bool:
+	var error: String=stages.dock_foot(carrier)
+	expect(error.is_empty(),"the foot rig docks the foot (lift, drive, turn): "+error)
+	return error.is_empty()
+func send_home(carrier: Node) -> bool:
+	var error: String=stages._carrier_jogs(carrier,["drive-","lift-","turn-","drive-","lift-"])
+	expect(error.is_empty(),"the foot rig backs off, lowers and goes home: "+error)
+	return error.is_empty()
+
 ## Holds one leg rig arrow as Hold E does until it reaches its next stop.
 func jog(controller: Node, action: String) -> bool:
 	var error: String=stages.jog(controller,action)

@@ -24899,11 +24899,21 @@
           ],
           "objectives": [
             {
+              "op": "operate",
+              "machine": "foot_carrier",
+              "command": "lift:travel"
+            },
+            {
+              "op": "operate",
+              "machine": "foot_carrier",
+              "command": "drive:rig"
+            },
+            {
               "op": "seat",
               "slot": "foot",
               "via": {
                 "machine": "foot_carrier",
-                "command": "advance:3"
+                "command": "turn:seat"
               }
             }
           ],
@@ -25179,7 +25189,7 @@
         },
         {
           "title": "Clamp the foot",
-          "goal": "Push the foot clamp in, then withdraw the foot rig and send it home.",
+          "goal": "Push the foot clamp in, then back the foot rig off and send it home.",
           "slots": [],
           "objectives": [
             {
@@ -25190,7 +25200,27 @@
             {
               "op": "operate",
               "machine": "foot_carrier",
-              "command": "return:home"
+              "command": "drive:back_off"
+            },
+            {
+              "op": "operate",
+              "machine": "foot_carrier",
+              "command": "lift:low"
+            },
+            {
+              "op": "operate",
+              "machine": "foot_carrier",
+              "command": "turn:upright"
+            },
+            {
+              "op": "operate",
+              "machine": "foot_carrier",
+              "command": "drive:home"
+            },
+            {
+              "op": "operate",
+              "machine": "foot_carrier",
+              "command": "lift:home"
             }
           ],
           "view": "components",
@@ -30141,11 +30171,21 @@
             ],
             "objectives": [
               {
+                "op": "operate",
+                "machine": "foot_carrier",
+                "command": "lift:travel"
+              },
+              {
+                "op": "operate",
+                "machine": "foot_carrier",
+                "command": "drive:rig"
+              },
+              {
                 "op": "seat",
                 "slot": "foot",
                 "via": {
                   "machine": "foot_carrier",
-                  "command": "advance:3"
+                  "command": "turn:seat"
                 }
               }
             ],
@@ -30421,7 +30461,7 @@
           },
           {
             "title": "Clamp the foot",
-            "goal": "Push the foot clamp in, then withdraw the foot rig and send it home.",
+            "goal": "Push the foot clamp in, then back the foot rig off and send it home.",
             "slots": [],
             "objectives": [
               {
@@ -30432,7 +30472,27 @@
               {
                 "op": "operate",
                 "machine": "foot_carrier",
-                "command": "return:home"
+                "command": "drive:back_off"
+              },
+              {
+                "op": "operate",
+                "machine": "foot_carrier",
+                "command": "lift:low"
+              },
+              {
+                "op": "operate",
+                "machine": "foot_carrier",
+                "command": "turn:upright"
+              },
+              {
+                "op": "operate",
+                "machine": "foot_carrier",
+                "command": "drive:home"
+              },
+              {
+                "op": "operate",
+                "machine": "foot_carrier",
+                "command": "lift:home"
               }
             ],
             "view": "components",
@@ -31127,7 +31187,27 @@
               {
                 "op": "operate",
                 "machine": "foot_carrier",
-                "command": "recover"
+                "command": "lift:travel"
+              },
+              {
+                "op": "operate",
+                "machine": "foot_carrier",
+                "command": "drive:rig"
+              },
+              {
+                "op": "operate",
+                "machine": "foot_carrier",
+                "command": "turn:under"
+              },
+              {
+                "op": "operate",
+                "machine": "foot_carrier",
+                "command": "lift:pallet"
+              },
+              {
+                "op": "operate",
+                "machine": "foot_carrier",
+                "command": "drive:in"
               },
               {
                 "op": "operate",
@@ -31137,7 +31217,17 @@
               {
                 "op": "operate",
                 "machine": "foot_carrier",
-                "command": "return:home"
+                "command": "turn:upright"
+              },
+              {
+                "op": "operate",
+                "machine": "foot_carrier",
+                "command": "drive:home"
+              },
+              {
+                "op": "operate",
+                "machine": "foot_carrier",
+                "command": "lift:handover"
               }
             ],
             "view": "components",

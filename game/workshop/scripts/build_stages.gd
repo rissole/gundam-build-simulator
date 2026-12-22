@@ -331,6 +331,17 @@ func _location(errors: Array[String], owner: String, location: String) -> void:
 func _holder_home(errors: Array[String]) -> void:
 	var rail=_equipment("leg_rail")
 	_need(errors,rail.at_home(),"Return the leg rig home and finish its release motion.")
+## The foot rig docks the foot on its leg: lift to TRAVEL, drive to the leg
+## rig, turn to seat (the console's levers, each held to its stop).
+func dock_foot(carrier: Node) -> String:return _carrier_jogs(carrier,["lift+","drive+","turn+"])
+
+## The foot rig's console levers held one after another, each to its stop.
+func _carrier_jogs(carrier: Node, actions: Array) -> String:
+	for action in actions:
+		var error: String=jog(carrier,action)
+		if not error.is_empty():return error
+	return ""
+
 func _carrier_home(errors: Array[String]) -> void:
 	var carrier=_equipment("foot_carrier")
 	_need(errors,carrier.path==0 and not carrier.carrying() and not carrier.moving and carrier.handoff.is_empty(),"Return the empty foot carrier home.")
@@ -528,8 +539,7 @@ func _leg_build(side: String) -> String:
 		error=_park()
 		if not error.is_empty():return error
 	var carrier=_equipment("foot_carrier");var rail=_equipment("leg_rail")
-	# One Next runs the foot rig from dispatch to the seat.
-	error=command(carrier,"advance")
+	error=dock_foot(carrier)
 	if not error.is_empty():return error
 	for task in ["shin","fork","spar"]:
 		error=_transfer(task if side=="left" else "right_"+task)
@@ -544,10 +554,11 @@ func _leg_build(side: String) -> String:
 		error=_park()
 		if not error.is_empty():return error
 		if task=="shin":
-			# Leg S03 and foot T05: the tailstock takes the pallet; one Back
-			# withdraws the foot rig and returns it home under the portal carriage.
+			# Leg S03 and foot T05: the tailstock takes the pallet; the foot rig
+			# backs off it, lowers under the portal carriage, turns back, drives
+			# home and lowers at dispatch.
 			error=tail_stroke(rail,"in")
-			if error.is_empty():error=command(carrier,"return")
+			if error.is_empty():error=_carrier_jogs(carrier,["drive-","lift-","turn-","drive-","lift-"])
 			if not error.is_empty():return error
 	return ""
 
@@ -585,14 +596,16 @@ func _leg_dock(side: String) -> String:
 	if side=="right":return ""
 	error=command(rail,"next_leg")
 	if error.is_empty():error=command(rail,"clamps")
-	# Foot T06: the tailstock returns the pallet to the seat; one Next runs the
-	# foot rig in low and bolts it on; the fork opens and one Back carries the
-	# pallet home; the right-leg stage then cranes it to its rest (3.3).
+	# Foot T06: the tailstock returns the pallet to the seat; the foot rig runs
+	# in low (lift, drive, turn), lifts up to the pallet and drives onto it (the
+	# bolts shoot); the fork opens and it carries the pallet home (turn back,
+	# drive home, lift down to HANDOVER); the right-leg stage then cranes it to
+	# its rest (3.3).
 	if error.is_empty():error=tail_stroke(rail,"in")
-	if error.is_empty():error=command(carrier,"advance")
-	if error.is_empty() and not carrier.bolted_at_seat():error="foot_carrier advance: the foot rig did not bolt to the pallet."
+	if error.is_empty():error=_carrier_jogs(carrier,["lift+","drive+","turn+","lift+","drive+"])
+	if error.is_empty() and not carrier.bolted_at_seat():error="foot_carrier drive+: the foot rig did not bolt to the pallet."
 	if error.is_empty():error=tail_stroke(rail,"open")
-	if error.is_empty():error=command(carrier,"return")
+	if error.is_empty():error=_carrier_jogs(carrier,["turn-","drive-","lift-"])
 	return error
 
 func _chest() -> String:
@@ -891,7 +904,7 @@ func _foot_sole() -> String:
 		func():return jog(jig,"roll+"),
 		func():return _foot_fill("foot",["P"]),
 		func():return jog(jig,"roll-"),
-		func():return jog(carrier,"sole+"),
+		func():return jog(carrier,"lift+"),
 		func():return command(jig,"clamps"),
 		func():return "" if game.model.assemblies.foot.location=="support:foot_carrier" else "foot: the jig did not hand it to the sole support.",
 		func():return _foot_fill("foot",["A"]),

@@ -221,6 +221,27 @@ func turn(machine: Node, id: String, turns: float, steps: int = 32) -> void:
 	var rim: float=game.camera.unproject_position(handle_frame(machine,id)*Vector3(0,.17,0)).distance_to(hub)
 	await driver.circle(turns,maxf(at.length(),rim*.6),steps,at.angle())
 
+## A jog lever thrown `f` (+1 or -1) and let go: its mechanism (`field`)
+## moves while held, and stops when let go. True when it moved.
+func lever(machine: Node, id: String, label: String, f: float, field: String, ticks: int = 14) -> bool:
+	var before: float=float(machine.get(field))
+	if not await take(machine,id,label):return false
+	await throw(machine,id,f,ticks)
+	var after: float=float(machine.get(field))
+	var moved: bool=not is_equal_approx(after,before) and machine.moving
+	expect(moved,label+": thrown, it moves "+field+" (%.3f -> %.3f) %s"%[before,after,str(machine.blocked_reason)])
+	await let_go();await frames(24)
+	expect(not machine.moving,label+": let go, it stops")
+	return moved
+
+## A lever thrown into an interlock: it clacks, one reason shows, nothing moves.
+func lever_refused(machine: Node, id: String, label: String, f: float, reason: String) -> void:
+	var before: Dictionary=machine.capture()
+	if not await take(machine,id,label):return
+	await throw(machine,id,f,10)
+	expect(game.hud.toast_label.text==reason and machine.capture()==before and int(machine.kit.cues(id).get("clack",0))>0,label+": thrown, it clacks with \""+reason+"\" and nothing moves (got \""+game.hud.toast_label.text+"\")")
+	await let_go();await frames(2)
+
 ## Supplied end of a motion already shown to start: the machine's at-rest
 ## save state with `fields` changed, which must validate. `run_out`: the last
 ## stretch then runs on supplied ticks (an arrival that changes the model, as

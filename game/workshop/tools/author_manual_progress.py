@@ -120,15 +120,15 @@ def bind(recipes, chapters):
                         if objective.get("command") == "take_weight":
                             objective["completed_by"] = latched
             foot_commands = {o.get("command") for o in objectives if o.get("machine") == "foot_carrier"}
-            if "return:home" in foot_commands and "recover" not in foot_commands:
-                # Foot T05 (leg holder Revision 3.1; one Back withdraws and goes
-                # home since playable pass 2): the tailstock holds the pallet and
-                # the foot rig is home. The tailstock's later HOLD (D01) and the
-                # docked leg are durable proof that it happened.
+            if "drive:back_off" in foot_commands:
+                # Foot T05 (leg holder Revision 3.1; the console's levers back
+                # the foot rig off and send it home): the tailstock holds the
+                # pallet and the foot rig is home. The tailstock's later HOLD
+                # (D01) and the docked leg are durable proof that it happened.
                 proofs.append(dict(any=[dict(all=[state("leg_rail", active_assembly=owner, tailstock="engaged"), state("foot_carrier", bolted=False, stop=0)]),
                                         state("leg_rail", active_assembly=owner, tailstock="hold"),
                                         mounted("pelvis", owner)]))
-            if any(o.get("machine") == "foot_carrier" and o.get("command") == "recover" for o in objectives):
+            if "drive:in" in foot_commands:
                 # Foot T06 (Revision 3.2): the fork is open and the foot rig is
                 # home bolted to pallet #1 with the right hand selected; the
                 # empty pallet's trip to its rest (3.3) and the right foot's

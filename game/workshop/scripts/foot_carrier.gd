@@ -10,23 +10,42 @@ extends CraneParticipant
 ## empty pallet #1 off there to its rest (the back bolts draw as the hook takes
 ## it: this is the `empty_pallet` trip's source station), and the right foot
 ## then lands on the bare support on its own pallet #2 (sole_pallets.gd).
-## Hand controls (rig control kit, rig_controls.gd) on a pedestal west of the
-## pit: the foot rig lever is a spring-centred jog lever that drives the
-## carrier along its whole route while you hold it thrown (toward the leg rig
-## to the seat, back to dispatch; let go and it stops), and the sole support
-## lever lifts the support out of its pit. At the clamp page (T05) pulling back
-## withdraws the support, then carries on home. Automation keeps request().
+## Hand controls (rig control kit, rig_controls.gd, foot design decision 2):
+## three spring-centred jog levers on a console at the kit table's end, one
+## mechanism each (lift, drive, turn); see the hand controls section. The
+## route's segments are those mechanisms: path 0-1 the lift to TRAVEL, 1-2 the
+## bogie's drive to the leg rig, 2-3 the cradle's turn onto the leg.
+## Automation holds the same jogs (request() / set_jog()).
 signal changed
 const Layout = preload("res://scripts/hangar_layout.gd")
 const EquipmentMotion = preload("res://scripts/equipment_motion.gd")
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 const SolePallets = preload("res://scripts/sole_pallets.gd")
-const MANUAL_COMMANDS = ["advance:3","return:home","sole:handover","recover"]
+## Manual rows, by the state each leaves (manual_effect).
+const MANUAL_COMMANDS = ["lift:sole","lift:travel","drive:rig","turn:seat","drive:back_off","lift:low","turn:upright","drive:home","lift:home","turn:under","lift:pallet","drive:in","lift:handover"]
+const EFFECTS = {
+	"lift:sole":["handover","dispatch","upright"],"lift:handover":["handover","dispatch","upright"],
+	"lift:travel":["travel","dispatch","upright"],"drive:rig":["travel","rig","upright"],"turn:seat":["travel","rig","turned"],
+	"drive:back_off":["travel","back_off","turned"],"lift:low":["low","back_off","turned"],"turn:upright":["travel","rig","upright"],
+	"drive:home":["travel","dispatch","upright"],"lift:home":["home","dispatch","upright"],"turn:under":["low","back_off","turned"],
+	"lift:pallet":["travel","back_off","turned"],"drive:in":["travel","rig","turned"]}
+const LABELS = {"lift:sole":"up to the sole","lift:handover":"down to handover","lift:travel":"up","drive:rig":"to the leg rig","turn:seat":"tip it",
+	"drive:back_off":"back off","lift:low":"down under the clamp","turn:upright":"back","drive:home":"home","lift:home":"down",
+	"turn:under":"under the pallet","lift:pallet":"up to the pallet","drive:in":"onto the pallet"}
+## The console's three levers and the jogs each runs (+: up, toward the leg rig, turned).
+const KIT = {"lift":["lift+","lift-"],"drive":["drive+","drive-"],"turn":["turn+","turn-"]}
+const LEVER_LABELS = {"lift":"Foot rig lift","drive":"Foot rig drive","turn":"Foot rig turn"}
+const JOGS = ["lift+","lift-","drive+","drive-","turn+","turn-"]
 ## The sole support parks flush in the rig base while the foot jig builds the
 ## left foot (park 1), and rises to the handover pose (park 0), the dispatch stop.
-const SOLE_HOLDS = ["sole+","sole-"]
 const SOLE_SPEED = .25
+const EPS = .0001
+## The console: footprint corners, the operator's stand and the levers' z.
+## Joined to the kit table's south end (the old panel's place), so it adds no
+## island or narrow gap (layout limits); from the stand the seat shows past
+## the tailstock portal's north end and dispatch over the table.
+const CONSOLE = {"min":Vector3(11.2,0,5.43),"max":Vector3(11.55,0,6.03),"stand":Vector3(10.55,.05,5.73),"levers":[5.55,5.73,5.91]}
 ## Sole pallet #1's model record: the crane's empty_pallet load (Revision 3.3).
 const PALLET = "sole_pallet"
 var layout: Node3D
@@ -45,14 +64,17 @@ var moving_pieces: Array[Dictionary] = []
 var handoff = ""
 var withdrawal = 0.0
 var park = 1.0
-var sole_jog = ""
-var sole_done = false
 var kit: RigControls
-## The foot rig lever's throw while it drives the carrier (0: automation, full speed).
-var drive_rate := 0.0
-## The lever's run ended at a stop (dispatch, the seat, or a hand-off's end).
-var drive_done := false
-var sole_rate := 1.0
+## The jog held now (a lever, or automation), whether it reached its stop, and
+## the lever's throw (1 for automation).
+var jog := ""
+var jog_done := false
+var jog_rate := 1.0
+## A request()ed run lets go of its jog at the stop by itself.
+var jog_auto := false
+## The stop each mechanism last left, so the manual keeps a row ticked while
+## the next lever moves its own mechanism (and does not tick ahead mid-way).
+var departed := {}
 ## Drop that takes the withdrawn support's top below 1.0 m at the seat.
 var lower_m := 0.0
 var ghost: Node3D
@@ -82,24 +104,44 @@ func setup(workshop: Node3D, scene_layout: Node3D) -> void:
 	_pose()
 	_follow_guidance.call_deferred()
 
-## A slim pedestal where the panel stood, in line with the kit table's end:
-## the foot rig lever moves the way the rig drives (toward the leg rig, north),
-## the sole support lever sticks out toward you (knob up, support up).
+## The foot rig console (foot design, decision 2): a small slate pedestal
+## where the foot leaves the jig, its top sloped toward you. Three levers left
+## to right in the order you use them, each moving the way its mechanism goes
+## as you face the rig: lift (knob up/down), drive (tiller toward the leg rig
+## on your right) and turn (tips right to turn the foot toward the leg).
 func _hand_controls(slate: Material) -> void:
-	var at: Vector3 = AssemblyRuntime.vec(spec.panel)
-	var base := Vector3(at.x+.1,0,at.z-.475)
-	var pedestal := Node3D.new();pedestal.name = "FootRigPedestal";add_child(pedestal);pedestal.position = base
-	game.box(pedestal,Vector3(0,.375,0),Vector3(.2,.75,.7),slate,true).name = "Pedestal"
-	game.box(pedestal,Vector3(0,.01,0),Vector3(.32,.02,.82),game.material(Color("39464b"))).name = "PedestalPlinth"
-	game.sign_panel(pedestal,"FOOT RIG",Vector3(-.116,.55,0),Vector2(.62,.13),26,.0015,-PI/2)
+	var lo: Vector3 = CONSOLE.min;var hi: Vector3 = CONSOLE.max
+	var size := Vector3(hi.x-lo.x,0,hi.z-lo.z);var mid := (lo+hi)/2
+	var pedestal := Node3D.new();pedestal.name = "FootRigConsole";add_child(pedestal)
+	var body_top := .88
+	game.box(pedestal,Vector3(mid.x,body_top/2,mid.z),Vector3(size.x,body_top,size.z),slate,true).name = "ConsoleBody"
+	game.box(pedestal,Vector3(mid.x,.01,mid.z),Vector3(size.x+.1,.02,size.z+.1),game.material(Color("39464b"))).name = "ConsolePlinth"
+	# The sloped top: 15° down toward the operator (west), its low edge on the body.
+	var slope := deg_to_rad(15.0)
+	var normal := Vector3(-sin(slope),cos(slope),0)
+	var cap_mid := Vector3(mid.x,body_top+.02+size.x/2*tan(slope),mid.z)
+	var cap: MeshInstance3D = game.box(pedestal,cap_mid,Vector3(size.x/cos(slope),.04,size.z),slate);cap.name = "ConsoleTop"
+	cap.basis = Basis(Vector3.BACK,slope)
+	# Steps fill the wedge under the slope, so the top never floats over the body.
+	for k in range(1,6):
+		var x0: float = lo.x+size.x*k/6.0
+		var rise: float = (x0-lo.x)*tan(slope)
+		game.box(pedestal,Vector3((x0+hi.x)/2,body_top+rise/2,mid.z),Vector3(hi.x-x0,rise,size.z),slate).name = "ConsoleStep"
+	game.sign_panel(pedestal,"FOOT RIG",Vector3(mid.x,.55,hi.z+.016),Vector2(.3,.09),22,.0012)
 	kit = RigControls.new();add_child(kit);kit.setup(game,self)
-	var stand := Vector3(base.x-.95,.05,base.z)
-	kit.add({"id":"drive","type":"jog","label":"Foot rig lever","mount":self,"at":base+Vector3(0,.78,-.17),"basis":Basis(Vector3.BACK,Vector3.UP,Vector3.LEFT),
-		"length":.32,"lamp":base+Vector3(-.05,.75,-.31),"stand":stand})
-	# The sole support lever's valve block stands on a riser at the pedestal top.
-	game.box(pedestal,Vector3(.05,.835,.18),Vector3(.12,.17,.15),slate).name = "SoleLeverRiser"
-	kit.add({"id":"sole","type":"jog","label":"Sole support lever","mount":self,"at":base+Vector3(-.02,1.0,.18),"basis":Basis(Vector3.UP,Vector3.LEFT,Vector3.BACK),
-		"length":.34,"lamp":base+Vector3(-.05,.75,.31),"stand":stand})
+	var stand: Vector3 = CONSOLE.stand
+	var face_x: float = lo.x
+	var zs: Array = CONSOLE.levers
+	var top_at := func(z: float, x: float) -> Vector3:
+		return Vector3(x,cap_mid.y+.02/cos(slope)+(x-mid.x)*tan(slope),z)
+	# Lift and drive come out of the west face just under the top, pointing at you.
+	kit.add({"id":"lift","type":"jog","label":LEVER_LABELS.lift,"mount":self,"at":Vector3(face_x,.78,zs[0]),"basis":Basis(Vector3.UP,Vector3.LEFT,Vector3.BACK),
+		"length":.24,"lamp":top_at.call(zs[0],mid.x+.08),"lamp_normal":normal,"stand":stand})
+	kit.add({"id":"drive","type":"jog","label":LEVER_LABELS.drive,"mount":self,"at":Vector3(face_x,.78,zs[1]),"basis":Basis(Vector3.BACK,Vector3.LEFT,Vector3.DOWN),
+		"length":.24,"lamp":top_at.call(zs[1],mid.x+.08),"lamp_normal":normal,"stand":stand})
+	# Turn stands up out of the sloped top.
+	kit.add({"id":"turn","type":"jog","label":LEVER_LABELS.turn,"mount":self,"at":top_at.call(zs[2],mid.x-.06),"basis":Basis(Vector3.BACK,normal,Vector3.BACK.cross(normal)),
+		"length":.24,"lamp":top_at.call(zs[2],mid.x+.08),"lamp_normal":normal,"stand":stand})
 
 func _follow_guidance() -> void:
 	var guide = game.get("manual_control_guidance")
@@ -178,28 +220,44 @@ func _support_box(parent: Node3D, id: String, at: Vector3, size: Vector3, mat: M
 
 func controls() -> Array[Dictionary]:return kit.controls()
 
-## The lever each command uses: every handle is an on-rig control and is cued.
-func manual_control_actions(objective: Dictionary) -> Array:
-	return ["kit:sole"] if str(objective.get("command",""))=="sole:handover" else ["kit:drive"]
+## The console's levers never glow (consoles and the table lever never do,
+## 2026-10-28): the ghost shows the support at each lever's stop instead.
+func manual_control_actions(_objective: Dictionary) -> Array:return []
+func manual_target(_objective: Dictionary) -> Variant:
+	return preload("res://scripts/manual_cue_marker.gd").bounds_of(ghost)
 
 func manual_commands() -> Array:return MANUAL_COMMANDS
-func command_label(action: String, _task: String = "") -> String:
-	match action:
-		"advance:3","recover":return "push it toward the leg rig"
-		"return:home":return "pull it back"
-		"sole:handover":return "lift it"
-	return ""
+func command_label(action: String, _task: String = "") -> String:return str(LABELS.get(action,""))
 func manual_subject(objective: Dictionary) -> String:
-	return str(kit.specs["sole" if str(objective.get("command",objective.get("via",{}).get("command","")))=="sole:handover" else "drive"].label) if kit!=null else "Foot rig"
-# One tap runs each command to its end (pass 2): no "repeat" hints.
+	var command := str(objective.get("command",objective.get("via",{}).get("command","")))
+	var id := command.get_slice(":",0)
+	return str(LEVER_LABELS.get(id,"Foot rig"))
 func manual_hint(_objective: Dictionary) -> String:return ""
-func manual_state() -> Dictionary:return {"stop":int(floorf(path+.0001)),"receiver":receiving_assembly,"sole_up":park<=.0001,"bolted":holds_pallet() and withdrawal<=.0001 and handoff.is_empty()}
+func manual_state() -> Dictionary:
+	return {"stop":int(floorf(path+.0001)),"receiver":receiving_assembly,"sole_up":park<=.0001,"bolted":holds_pallet() and withdrawal<=.0001 and handoff.is_empty(),
+		"lift":_reading("lift"),"drive":_reading("drive"),"turn":_reading("turn")}
+## A mechanism mid-way reads as the stop it left.
+func _reading(id: String) -> String:
+	var stop := axis_stop(id)
+	if stop!="between":return stop
+	if departed.has(id):return str(departed[id])
+	# Not seen leaving (a loaded or supplied pose): the stop on the dock's side.
+	match id:
+		"lift":
+			if path<=EPS or (path>=1-EPS and path<last_phase-EPS):return "parked"
+			if path<1-EPS:return "handover" if withdrawal<=EPS else "home"
+			return "travel"
+		"drive":return "dispatch" if path<2-EPS else "rig"
+	return "upright"
+## Each row leaves all three mechanisms named, so rows tick in order.
 func manual_effect(objective: Dictionary) -> Dictionary:
-	var action: String=objective.get("command","")
-	if action=="return:home":return {"stop":0}
-	if action=="sole:handover":return {"sole_up":true}
-	if action=="recover":return {"bolted":true}
-	return {"stop":action.get_slice(":",1).to_int()} if action in MANUAL_COMMANDS else {}
+	var stops: Array = EFFECTS.get(str(objective.get("command","")),[])
+	return {} if stops.is_empty() else {"lift":stops[0],"drive":stops[1],"turn":stops[2]}
+## A lever's hold changes only its own mechanism's stop.
+func action_effect(action: String) -> Dictionary:
+	if action.begins_with("kit:") and KIT.has(action.trim_prefix("kit:")):return {action.trim_prefix("kit:"):null}
+	if action in JOGS:return {action.get_slice("+",0).get_slice("-",0):null}
+	return {}
 
 func mounted(model: AssemblyModel = null) -> bool:
 	return (game.model if model == null else model).assemblies[assembly_id].parent == receiving_assembly
@@ -246,8 +304,21 @@ func _fork_engaged() -> bool:
 	return rail!=null and rail.tailstock_state()=="engaged"
 
 # ------------------------------------------------------------------ hand controls (rig_controls.gd)
-## The foot rig lever: +1 drives toward the leg rig (Next's run), -1 back
-## (Back's run). Its own run never refuses it: the kit owns no moving flag.
+## The three console levers, one mechanism each, worked like any jog: held
+## thrown, its mechanism runs to the next stop and the lever kicks back there;
+## let go and it stops where it is.
+## - Foot rig lift (knob up/down): the support's height. At dispatch: PARKED in
+##   the pit, HANDOVER, then up to TRAVEL. At the seat: down to LOW once backed
+##   off the pallet, and back up to it.
+## - Foot rig drive (tiller toward the leg rig/back): the bogie, dispatch to the
+##   leg rig at TRAVEL; at the seat the 0.45 m back-off off the pallet's back
+##   and the advance onto it (the back bolts draw and shoot with it).
+## - Foot rig turn (tips toward the leg/back): the cradle's 90° turn; arriving
+##   turned seats a carried foot, and turning back before the shin returns it.
+
+## The jog a lever runs in its direction.
+func _kit_action(id: String, direction: int) -> String:return KIT[id][0 if direction>0 else 1]
+
 func kit_error(id: String, direction: int) -> String:
 	if direction==0:
 		var reasons: Array = []
@@ -257,88 +328,161 @@ func kit_error(id: String, direction: int) -> String:
 			if kit_at_end(id,d):reasons.append(reason)
 			else:reasons.push_front(reason)
 		return reasons[0]
-	if id=="sole":return sole_error("sole+" if direction>0 else "sole-")
-	if drive_rate!=0 and signf(drive_rate)==signf(direction) and moving:return ""
-	return action_error("advance" if direction>0 else "return")
+	var action := _kit_action(id,direction)
+	# Its own run never refuses the lever that holds it.
+	if jog==action and not jog_done:return ""
+	var reason := jog_error(action)
+	if not reason.is_empty():return reason
+	return _end_reason(action) if _jog_plan(action).is_empty() else ""
 
 func kit_at_end(id: String, direction: int) -> bool:
-	if id=="sole":return park<=.0001 if direction>0 else park>=1-.0001
-	if direction<0:return path<=.0001 and handoff.is_empty()
-	return path>=last_phase-.0001 and handoff.is_empty() and (withdrawal>0 or not _seat_holds_foot())
+	var action := _kit_action(id,direction)
+	return _jog_plan(action).is_empty() and (jog!=action or jog_done)
 
 func kit_rate(id: String, rate: float) -> void:
-	if id=="sole":
-		if is_zero_approx(rate):
-			if not sole_jog.is_empty():set_jog("")
-			return
-		var action := "sole+" if rate>0 else "sole-"
-		if sole_jog!=action:set_jog(action)
-		sole_rate = absf(rate)
-		return
 	if is_zero_approx(rate):
-		# Let go: the rig stops where it is (a stopped hand-off resumes on the next throw).
-		if drive_rate!=0:
-			drive_rate = 0.0
-			if moving:request("stop")
+		if jog in KIT[id]:set_jog("")
 		return
-	if drive_rate==0 or signf(drive_rate)!=signf(rate):
-		drive_done = false
-		var error := request("advance" if rate>0 else "return")
-		if not error.is_empty():drive_done = true;drive_rate = 0.0;return
-	drive_rate = rate
+	var action := _kit_action(id,1 if rate>0 else -1)
+	if jog!=action:set_jog(action)
+	jog_rate = absf(rate)
 
-func kit_status(id: String) -> String:
-	if id=="sole":return "stop" if not sole_jog.is_empty() and sole_done and blocked_reason.is_empty() else ""
-	return "stop" if drive_done else ""
-
+func kit_status(id: String) -> String:return "stop" if jog in KIT[id] and jog_settled() else ""
 func kit_value(_id: String) -> float:return 0.0
 
 func kit_lamp(id: String) -> int:
-	if not blocked_reason.is_empty() and (moving if id=="drive" else not sole_jog.is_empty()):return -1
-	if id=="sole":return 1 if (park<=.0001 or park>=1-.0001) and sole_jog.is_empty() else 0
-	return 1 if not moving and handoff.is_empty() and (path<=.0001 or path>=last_phase-.0001) else 0
+	if not blocked_reason.is_empty() and jog in KIT[id]:return -1
+	if jog in KIT[id] and not jog_done:return 0
+	return 0 if axis_stop(id)=="between" else 1
 
-func action_error(action: String) -> String:
+## Where each mechanism stands, by its named stops ("between" mid-way).
+func axis_stop(id: String) -> String:
+	var seat: bool = path>=last_phase-EPS
+	match id:
+		"lift":
+			if path<=EPS:
+				if park>=1-EPS:return "parked"
+				if park>EPS:return "between"
+				return "handover" if withdrawal<=EPS else "home"
+			if path<1-EPS:return "between"
+			if not seat:return "travel"
+			return "travel" if withdrawal<=.5+EPS else ("low" if withdrawal>=1-EPS else "between")
+		"drive":
+			if path<=1+EPS:return "dispatch"
+			if path<2-EPS:return "between"
+			if not seat:return "rig"
+			return "rig" if withdrawal<=EPS else ("back_off" if withdrawal>=.5-EPS else "between")
+		"turn":
+			if path<=2+EPS:return "upright"
+			return "turned" if seat else "between"
+	return ""
+
+## The motion a jog makes from here: [field, target, units a second], or []
+## where that lever is at its end of travel.
+func _jog_plan(action: String) -> Array:
+	var seat: bool = path>=last_phase-EPS
+	var lift_rate: float = 1.0/float(spec.durations[0])
+	match action:
+		"lift+":
+			if path<=EPS and park>EPS:return ["park",0.0,SOLE_SPEED/float(spec.get("park_drop",.45))]
+			if seat:return ["withdrawal",.5,.25] if withdrawal>.5+EPS else []
+			if path<1-EPS:return ["path",1.0,lift_rate]
+		"lift-":
+			if seat:return ["withdrawal",1.0,.25] if withdrawal<1-EPS else []
+			if path>EPS and path<=1+EPS:return ["path",0.0,lift_rate]
+			if path<=EPS and park<1-EPS and withdrawal<=EPS:return ["park",1.0,SOLE_SPEED/float(spec.get("park_drop",.45))]
+		"drive+":
+			if seat:return ["withdrawal",0.0,.25] if withdrawal>EPS and withdrawal<=.5+EPS else []
+			if path>=1-EPS and path<2-EPS:return ["path",2.0,1.0/float(spec.durations[1])]
+		"drive-":
+			if seat:return ["withdrawal",.5,.25] if withdrawal<.5-EPS else []
+			if path>1+EPS and path<=2+EPS:return ["path",1.0,1.0/float(spec.durations[1])]
+		"turn+":
+			if path>=2-EPS and path<last_phase-EPS:return ["path",float(last_phase),1.0/float(spec.durations[2])]
+		"turn-":
+			if path>2+EPS:return ["path",2.0,1.0/float(spec.durations[2])]
+	return []
+
+## A lever at its end of travel: the clack's reason (never toasted).
+func _end_reason(action: String) -> String:
+	if action.begins_with("lift"):return "The sole support is parked." if park>=1-EPS else "The sole support is at handover."
+	return "The foot rig is at dispatch." if action.ends_with("-") else "The foot rig is at the seat."
+
+## Why a jog may not run from here (empty: it may, or it is at its end).
+func jog_error(action: String) -> String:
 	if game.paused:return "Resume first."
-	if action=="kit:drive" or action=="kit:sole":return kit_error(action.trim_prefix("kit:"),0)
-	if action in SOLE_HOLDS:return sole_error(action)
-	if action not in ["advance","stop","return"]:return "Unknown foot rig command."
-	if park>0 and action!="stop":return "Raise the sole support first."
-	if action == "stop":return "" if moving else "The foot rig is stopped."
-	if moving:return "Stop the foot rig first."
-	var rail = _rail()
-	var at_seat: bool=path>=last_phase-.0001
-	# A stopped hand-off resumes on Next; a stopped T05 withdrawal also on Back.
-	if not handoff.is_empty():return "" if action == "advance" or (action=="return" and handoff=="withdraw" and at_seat) else "Drive toward the leg rig to finish."
-	if action=="advance":
-		if at_seat:
-			# T05: withdraw once the shin is bolted and the tailstock holds the pallet.
-			if not _seat_holds_foot():return "The foot rig is at the seat."
-			if withdrawal>0:return "The foot rig has withdrawn."
-			return _withdraw_error()
-		if carrying():
-			if rail != null and (not rail.can_construct() or rail.active_assembly!=receiving_assembly):return "Bring the matching leg rig home first."
-			if path<.0001 and not game.model.milestone(assembly_id,"complete"):return "Finish the foot first."
-		elif _fork_holds():
-			# T06: run in low under the portal carriage to take the pallet back.
-			# Pallet #2 stays on the fork to the end (3.3).
-			if _rig_pallet()==2:return "The pallet stays on the foot clamp."
-			if not _fork_engaged():return "Push the foot clamp in first."
-			if rail!=null and rail._leg_at_station():return "Take the leg off the station first."
-		else:return "Crane the prepared foot onto the foot rig first."
-	if action == "return":
-		if path <= .0001:return "The foot rig is at dispatch."
-		if at_seat and _seat_holds_foot():
-			# With the leg's later parts on and the foot clamp in (the clamp
-			# page, T05), Back withdraws the support and sends it home. Without
-			# the clamp, those parts come off before Back returns the foot.
-			if _later_parts():return _withdraw_error() if _fork_holds() else "Remove the leg's later parts first."
-			if _fork_holds():return "Open the foot clamp first."
-		elif at_seat and withdrawal<=.0001 and _fork_holds():return "Open the foot clamp first."
-	return game.equipment.busy_reason("foot_transfer",equipment_id)
+	if action not in JOGS:return "Unknown foot rig command."
+	if moving and jog!=action and not jog.is_empty():return "Wait for the foot rig to stop."
+	if _pallet_on_hook():return "Detach the crane first."
+	var seat: bool = path>=last_phase-EPS
+	match action:
+		"lift+":
+			if path<=EPS and park>EPS:return _rise_error()
+			if seat:return _recover_error() if withdrawal>.5+EPS else ""
+			if path<=EPS:return _travel_error()
+		"lift-":
+			if seat:return "Back off the pallet first." if withdrawal<.5-EPS else ""
+			if path>1+EPS:return "Drive home first."
+			if path<=EPS and withdrawal<=EPS and park<1-EPS and carrying():return "The sole support carries the foot."
+		"drive+":
+			if seat:
+				if withdrawal>.5+EPS:return "Lift up to the pallet first."
+				return _recover_error() if withdrawal>EPS else ""
+			if path<1-EPS:return "Lift the foot to travel height first."
+			if path<2-EPS:return _travel_error()
+			if path>2+EPS:return "Turn the foot back first."
+		"drive-":
+			if seat:
+				if withdrawal>=.5-EPS:return ""
+				if withdrawal<=EPS and mounted():return _withdraw_error()
+				return "" if _fork_holds() else "Push the foot clamp in first."
+			if path<1-EPS:return "Lift the foot to travel height first."
+			if path>2+EPS:return "Turn the foot back first."
+		"turn+":
+			if path<2-EPS:return "Drive to the leg rig first."
+			if not seat:return _travel_error()
+		"turn-":
+			if seat:
+				if withdrawal>EPS and withdrawal<1-EPS:return "Lower the foot rig first."
+				if withdrawal<=EPS:
+					if _seat_holds_foot():
+						if _later_parts():return "Back off the pallet first." if _fork_holds() else "Remove the leg's later parts first."
+						if _fork_holds():return "Open the foot clamp first."
+					elif _fork_holds():return "Open the foot clamp first."
+	return ""
 
-## T05's withdrawal (Next, or Back on the way home) needs the bolted shin and
-## the foot clamp in on the pallet.
+## Off HANDOVER toward the leg rig: a finished foot with its leg rig home, or
+## (T06) the empty support for pallet #1 once the leg has left the station.
+func _travel_error() -> String:
+	var rail = _rail()
+	if carrying():
+		if rail != null and (not rail.can_construct() or rail.active_assembly!=receiving_assembly):return "Bring the matching leg rig home first."
+		if path<EPS and not game.model.milestone(assembly_id,"complete"):return "Finish the foot first."
+		return ""
+	if _fork_holds():
+		# Pallet #2 stays on the fork to the end (3.3).
+		if _rig_pallet()==2:return "The pallet stays on the foot clamp."
+		if not _fork_engaged():return "Push the foot clamp in first."
+		if rail!=null and rail._leg_at_station():return "Take the leg off the station first."
+		return ""
+	return "Crane the prepared foot onto the foot rig first."
+
+## T06 at the seat: the fork has brought pallet #1 back in.
+func _recover_error() -> String:
+	if not _fork_holds() or not _fork_engaged():return "Push the foot clamp in first."
+	return ""
+
+## Out of the pit to HANDOVER under a foot on the jig: upright, prop down, pads on.
+func _rise_error() -> String:
+	var jig=game.equipment.get_equipment("foot_jig")
+	if jig!=null and jig.foot_on_jig() and jig._rear_rails():
+		if jig.roll_stop()!="0":return "Roll the jig upright first."
+		if jig.prop_stop()!="retracted":return "Retract the core prop first."
+		if not game.model.milestone("foot","sole_complete"):return "Fit all six sole pads first."
+	return ""
+
+## The lever-driven backing off the pallet (T05) needs the bolted shin and the
+## foot clamp in on the pallet.
 func _withdraw_error() -> String:
 	if not _shin_bolted():return "Bolt the shin flange first."
 	if not _fork_engaged():return "Push the foot clamp in first."
@@ -349,75 +493,67 @@ func _later_parts() -> bool:
 	var history: Array=game.model.assemblies[receiving_assembly].history
 	return history.is_empty() or history.back().slot!=slot
 
-## SOLE UP/DOWN: one hold-E jog between parked (deep in the pit) and handover.
-func sole_error(action: String) -> String:
-	if path>.0001 or withdrawal!=0 or moving and sole_jog.is_empty() or not handoff.is_empty():return "Return the foot rig to dispatch first."
-	if _pallet_on_hook():return "Detach the crane first."
-	var jig=game.equipment.get_equipment("foot_jig")
-	if action=="sole+":
-		if park<=.0001:return "The sole support is at handover."
-		if jig!=null and jig.foot_on_jig() and jig._rear_rails():
-			if jig.roll_stop()!="0":return "Roll the jig upright first."
-			if jig.prop_stop()!="retracted":return "Retract the core prop first."
-			if not game.model.milestone("foot","sole_complete"):return "Fit all six sole pads first."
-		return ""
-	if park>=1-.0001:return "The sole support is parked."
-	if carrying():return "The sole support carries the foot."
+func action_error(action: String) -> String:
+	if game.paused:return "Resume first."
+	if action.begins_with("kit:") and KIT.has(action.trim_prefix("kit:")):return kit_error(action.trim_prefix("kit:"),0)
+	if action in JOGS:
+		var reason := jog_error(action)
+		if reason.is_empty() and _jog_plan(action).is_empty():return _end_reason(action)
+		return reason
+	return "Unknown foot rig command."
+
+## Automation (and the kit) hold a jog; it runs to the next stop.
+func set_jog(action: String) -> void:
+	if action==jog:return
+	jog = action;jog_done = false;blocked_reason = "";jog_rate = 1.0;jog_auto = false
+	moving = not jog.is_empty()
+	goal = path
+	_sync_zone()
+func jog_settled() -> bool:return not jog.is_empty() and jog_done and blocked_reason.is_empty()
+
+## Automation keeps request(): a jog action holds that lever until its stop
+## (released by build_stages, which waits on jog_settled()).
+func request(action: String) -> String:
+	var error := action_error(action)
+	if not error.is_empty():blocked_reason = error;_pose();return error
+	set_jog("");set_jog(action);jog_auto = true
 	return ""
 
-func _sole_hold(held: bool, _delta: float, action: String) -> void:set_jog(action if held else "")
-func set_jog(action: String) -> void:
-	if action==sole_jog:return
-	sole_jog=action;sole_done=false;blocked_reason="";sole_rate=1.0
-	# The rising or sinking support is machine motion: others wait for it.
-	moving=not sole_jog.is_empty()
-func jog_settled() -> bool:return not sole_jog.is_empty() and sole_done and blocked_reason.is_empty()
-
-func _sole_tick(delta: float) -> void:
-	if sole_done:return
-	blocked_reason=sole_error(sole_jog)
+## One tick of the held jog: guarded, it pauses for obstructions and resumes.
+func _jog_tick(delta: float) -> void:
+	if jog_done:return
+	blocked_reason = jog_error(jog)
 	if not blocked_reason.is_empty():_pose();return
-	var goal: float=0.0 if sole_jog=="sole+" else 1.0
-	var next: float=move_toward(park,goal,delta*sole_rate*SOLE_SPEED/float(spec.get("park_drop",.45)))
-	# Obstructions pause the support; it resumes once they are cleared.
-	blocked_reason=motion_error(path,path,-1,next,true)
-	if not blocked_reason.is_empty():_pose();return
-	park=next
-	if is_equal_approx(park,goal):park=goal;sole_done=true;moving=false
-	_pose();changed.emit()
-
-func request(action: String) -> String:
-	if action in SOLE_HOLDS:
-		var refusal=sole_error(action)
-		if refusal.is_empty():set_jog(action)
-		return refusal
-	var error = action_error(action)
-	if not error.is_empty():blocked_reason = error;_pose();return error
-	if action == "stop":moving = false;goal = path;blocked_reason = "";_pose();return ""
-	var at_seat: bool=path>=last_phase-.0001
-	if not handoff.is_empty():
-		# Resuming a stopped hand-off: Back carries a T05 withdrawal on home,
-		# Next the T06 drop at dispatch on to the seat; otherwise it ends there.
-		goal = 0.0 if action=="return" else (last_phase if handoff=="withdraw" and path<=.0001 else path)
-		moving = true;blocked_reason = "";return ""
-	if action=="advance" and at_seat:
-		handoff = "withdraw";moving = true;goal = path;blocked_reason = "";_sync_zone();return ""
-	if action == "return" and at_seat and _seat_holds_foot():
-		if _later_parts():
-			# T05: withdraw off the pallet, then carry on home (see physics).
-			handoff = "withdraw";moving = true;goal = 0.0;blocked_reason = "";_sync_zone();_pose();return ""
-		# Back before the shin: the foot returns onto the still-bolted support.
+	var plan := _jog_plan(jog)
+	if plan.is_empty():jog_done = true;moving = false;_pose();return
+	# Turning back before the shin: the foot returns onto the still-bolted support.
+	if jog=="turn-" and path>=last_phase-EPS and _seat_holds_foot():
 		var previous: Transform3D = game.runtime.node(assembly_id).global_transform
 		var result: Dictionary = game.model.undo_supported(receiving_assembly,spec.support)
-		if not result.ok:blocked_reason = result.error;_pose();return result.error
+		if not result.ok:blocked_reason = result.error;_pose();return
 		game.runtime.node(assembly_id).reparent(game);game.runtime.node(assembly_id).global_transform = previous;game.refresh_assembly_collision(receiving_assembly)
-	# One tap runs to the end of the route: no page needs the raise or travel stop.
-	goal = last_phase if action == "advance" else 0.0
-	# T06 runs in with the empty support low, below the lowered portal carriage:
-	# the drop at dispatch first, then on to the seat in the same tap.
-	if action=="advance" and path<=.0001 and not carrying() and _fork_holds() and withdrawal<1:
-		handoff = "withdraw";moving = true;blocked_reason = "";_pose();return ""
-	moving = true;blocked_reason = "";_pose();return ""
+	var field: String = plan[0];var target: float = plan[1]
+	for id in KIT:
+		if axis_stop(id)!="between":departed[id] = axis_stop(id)
+	var current: float = float(get(field))
+	var next: float = move_toward(current,target,float(plan[2])*jog_rate*delta)
+	match field:
+		"path":blocked_reason = motion_error(path,next)
+		"withdrawal":blocked_reason = motion_error(path,path,next)
+		"park":blocked_reason = motion_error(path,path,-1,next,true)
+	if not blocked_reason.is_empty():_pose();return
+	set(field,next)
+	if is_equal_approx(next,target):
+		set(field,target);jog_done = true;moving = false
+		if jog_auto:jog = "";jog_auto = false
+		if field=="path" and path>=last_phase-EPS and carrying() and not mounted():
+			# SEAT: the foot joins the leg; the support stays bolted to the
+			# pallet until the tailstock is in and the shin is bolted (T05).
+			var result: Dictionary = game.model.install_supported(receiving_assembly,slot,assembly_id,spec.support)
+			if not result.ok:blocked_reason = result.error;_pose();return
+			game.runtime.mount(receiving_assembly,slot,assembly_id);game.refresh_assembly_collision(receiving_assembly)
+	goal = path
+	_pose();changed.emit()
 
 ## The foot's root pose riding the sole support at route position `value`.
 ## Every pose that carries the foot (the jig's handover home, travel and the leg
@@ -486,65 +622,32 @@ func _pose() -> void:
 	if rail!=null and rail.has_method("sync_pallet"):rail.sync_pallet()
 	_ghost()
 
-## The current objective's target, green once the support is there: at the
-## seat on the pallet's back (T06), or home at dispatch, low and bare after T05
-## or carrying the pallet after T06.
+## The current objective's target, green once the support is there: the
+## support at the stop the row's lever runs to.
 func _ghost() -> void:
 	if not is_instance_valid(ghost):return
 	var guide = game.get("manual_control_guidance")
-	var command: String = str(guide.objective.get("command","")) if guide is Object and guide.get("machine")==self else ""
+	var objective: Dictionary = guide.objective if guide is Object and guide.get("machine")==self else {}
+	var command: String = str(objective.get("command",objective.get("via",{}).get("command","")))
 	var target: Variant = null
 	match command:
-		"recover":target = support_frame(last_phase,0.0,0)
-		"return:home":target = support_frame(0.0,0.0 if _rig_pallet()!=0 and not _fork_holds() else 1.0,0)
+		"lift:sole","lift:handover":target = support_frame(0.0,0.0,0)
+		"lift:travel":target = support_frame(1.0,withdrawal,0)
+		"drive:rig","turn:upright":target = support_frame(2.0,withdrawal,0)
+		"turn:seat","drive:in":target = support_frame(last_phase,0.0,0)
+		"turn:under":target = support_frame(last_phase,withdrawal,0)
+		"drive:back_off","lift:pallet":target = support_frame(last_phase,.5,0)
+		"lift:low":target = support_frame(last_phase,1.0,0)
+		"drive:home":target = support_frame(1.0,withdrawal,0)
+		"lift:home":target = support_frame(0.0,withdrawal,0)
 	if target is Transform3D:
 		ghost.show_node(cradle,"sole_support",target)
 		preload("res://scripts/rig_target.gd").show_ready(ghost.material,cradle.global_transform.is_equal_approx(target))
 	else:ghost.clear()
 
-## A lever-driven run goes at its throw; programmatic runs at full speed.
-func _drive_scale() -> float:return absf(drive_rate) if drive_rate!=0 else 1.0
-
 func physics(delta: float) -> void:
 	if game.paused:return
-	if not sole_jog.is_empty():_sole_tick(delta);return
-	if not moving:
-		if drive_rate!=0:drive_done = true
-		return
-	if not handoff.is_empty():
-		var target = 1.0 if handoff == "withdraw" else 0.0
-		var next_withdrawal = move_toward(withdrawal,target,delta*_drive_scale()/4)
-		blocked_reason = motion_error(path,path,next_withdrawal)
-		# Held: under the lever it pauses and resumes once clear; a programmatic run ends here.
-		if not blocked_reason.is_empty():
-			if drive_rate==0:moving = false;goal = path
-			_pose();return
-		withdrawal = next_withdrawal
-		if is_equal_approx(withdrawal,target):
-			# A hand-off that began a longer tap carries on along the route.
-			withdrawal = target;handoff = "";moving = not is_equal_approx(path,goal)
-		_pose();changed.emit();return
-	# Each segment keeps its own duration, also when one tap crosses several.
-	var segment: int = floori(path+.0001) if goal > path else ceili(path-.0001)-1
-	var next = move_toward(path,goal,delta*_drive_scale()/float(spec.durations[clampi(segment,0,spec.durations.size()-1)]))
-	blocked_reason = motion_error(path,next)
-	if not blocked_reason.is_empty():
-		if drive_rate==0:moving = false;goal = path
-		_pose();return
-	path = next
-	if is_equal_approx(path,goal):
-		path = goal;moving = false
-		if path >= last_phase-.0001:
-			if carrying() and not mounted():
-				# SEAT: the foot joins the leg; the support stays bolted to the
-				# pallet until the tailstock is in and the shin is bolted (T05).
-				var result: Dictionary = game.model.install_supported(receiving_assembly,slot,assembly_id,spec.support)
-				if not result.ok:blocked_reason = result.error;_pose();return
-				game.runtime.mount(receiving_assembly,slot,assembly_id);game.refresh_assembly_collision(receiving_assembly)
-			elif not carrying() and withdrawal>0 and _fork_holds():
-				# T06 capture: rise to the pallet's back and shoot the bolts.
-				handoff = "capture";moving = true
-	_pose();changed.emit()
+	if not jog.is_empty():_jog_tick(delta)
 
 ## The rig's swept solids, posed exactly as _pose() poses them.
 func motion_geometry(value: float, pullback: float = -1, park_value: float = -1) -> Array[Dictionary]:
@@ -618,11 +721,13 @@ func undo(subject: String) -> Dictionary:
 	# dispatch; once it leaves dispatch for the leg, the prepared foot stays assembled.
 	var foot_parts: Array = ["foot","ring","forefoot","adapter","pitch","roll_drive","toe_drive","junction_box"]
 	if subject in foot_parts and assembly_id=="foot" and (path>0 or mounted()):return {"handled":true,"error":"The prepared foot stays assembled."}
-	if subject == receiving_assembly and not game.model.assemblies[receiving_assembly].history.is_empty() and game.model.assemblies[receiving_assembly].history.back().slot == "foot":return {"handled":true,"error":"Pull the foot rig lever back to return the foot."}
+	if subject == receiving_assembly and not game.model.assemblies[receiving_assembly].history.is_empty() and game.model.assemblies[receiving_assembly].history.back().slot == "foot":return {"handled":true,"error":"Turn the foot back first."}
 	return {"handled":false,"error":""}
 
+## Saved let go and stopped where it is (the save shape is unchanged: goal is
+## the position, no hand-off runs on its own any more).
 func capture() -> Dictionary:
-	return {"version":4,"assembly":assembly_id,"receiver":receiving_assembly,"path":path,"goal":goal,"moving":moving,"blocked_reason":blocked_reason,"handoff":handoff,"withdrawal":withdrawal,"park":park}
+	return {"version":4,"assembly":assembly_id,"receiver":receiving_assembly,"path":path,"goal":path,"moving":false,"blocked_reason":"","handoff":"","withdrawal":withdrawal,"park":park}
 
 func validate(data: Variant, candidate: AssemblyModel = null, world: Dictionary = {}) -> Array[String]:
 	if not Codec.same_keys(data,capture().keys()) or not Codec.number(data.version) or data.version != 4:return ["Invalid foot carrier state."]
@@ -657,5 +762,6 @@ func validate(data: Variant, candidate: AssemblyModel = null, world: Dictionary 
 
 func apply(data: Dictionary) -> void:
 	assembly_id=data.assembly;receiving_assembly=data.receiver
-	path = data.path;goal = data.goal;moving = data.moving;blocked_reason = data.blocked_reason;handoff = data.handoff;withdrawal = data.withdrawal;park = float(data.park);sole_jog = "";sole_done = false
-	drive_rate = 0.0;drive_done = false;sole_rate = 1.0;_pose()
+	# Levers drive every motion: a loaded rig stands where it was, let go.
+	path = data.path;goal = data.path;moving = false;blocked_reason = "";handoff = "";withdrawal = data.withdrawal;park = float(data.park)
+	jog = "";jog_done = false;jog_rate = 1.0;departed = {};_pose()

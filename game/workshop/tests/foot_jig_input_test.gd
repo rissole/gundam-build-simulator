@@ -7,7 +7,7 @@ extends "res://tests/kit/rig_input_section.gd"
 ## forefoot onto its hinge (H03) with the view held; the prop lever lowers the
 ## prop and kicks back at its stop (D04); the toe clamp opens and closes (D07);
 ## the wheel stows the carriage (D08); the roll lever rolls the foot over and
-## back (P01, P10); the foot rig's sole support lever lifts it (R01); the rear
+## back (P01, P10); the foot rig console's lift lever raises the sole support (R01); the rear
 ## clamps open and hand the foot over (R02). Long travel starts from the input,
 ## then its middle is supplied (the machine's at-rest state) and the last
 ## stretch is finished by hand again. Bench and part work is supplied. No check
@@ -20,6 +20,15 @@ func run() -> void:
 	var c: Dictionary=jig.spec.carriage
 	expect(jig.ring_seated() and jig.prop_stop()=="pin_line" and jig.carriage_stop()=="build" and jig.forefoot_on_carriage() and jig.toe_clamp_closed and jig.rear_clamps_closed,"foot_drives: the ring is pinned, the forefoot waits on the carriage at BUILD, both clamps shut")
 	expect(jig.controls().size()==5 and jig.controls().all(func(e):return str(e.action).begins_with("kit:")),"the jig offers its five hand controls and no panel keys")
+
+	# The roll lever's stand sees what the lever moves past the roll head
+	# (1.2 x 1.5 m): the west clamp beam along its length and the foot on it.
+	var eye: Vector3=jig.kit.stand("roll")+Vector3(0,1.63,0)
+	var beam_x: float=float(jig.axis.x)-.7525
+	# Points just off the beam's outer (west) face and its top.
+	var marks: Array=[Vector3(beam_x-.06,.68,2.6),Vector3(beam_x-.06,.68,4.0),Vector3(beam_x-.06,.68,5.6),Vector3(beam_x,.78,3.0),Vector3(beam_x,.78,5.0),game.runtime.node("foot").global_position+Vector3(0,.3,0)]
+	var seen: Array=marks.filter(func(m):return game.targeting.can_see(m,[],false,.065,eye))
+	expect(seen.size()==marks.size(),"from the roll lever's stand the west beam and the foot are in sight past the roll head (%d of %d)"%[seen.size(),marks.size()])
 
 	# Refusals name one reason on the prompt.
 	await refused(jig,"kit:roll","Retract the core prop first.","roll with the prop up",true)
@@ -126,16 +135,16 @@ func run() -> void:
 		expect(jig.roll_stop()=="0" and jig.kit.grab.get("spent",false),"P10: pulled upright, it stops at 0° and kicks back")
 		await let_go()
 
-	# R01: the foot rig's sole support lever lifts the support to the pads.
-	if await take(carrier,"sole","R01 sole support","Move"):
-		await throw(carrier,"sole",1.0,16)
+	# R01: the foot rig lift lever raises the sole support to the pads.
+	if await take(carrier,"lift","R01 foot rig lift","Move"):
+		await throw(carrier,"lift",1.0,16)
 		expect(carrier.park<1.0 and carrier.moving,"R01: lifted, the sole support rises (%.3f)"%carrier.park)
 		await let_go();await frames(24)
 		expect(not carrier.moving,"R01: let go, it stops")
 	await step_off()
 	await supply(carrier,{"park":.03})
-	if await take(carrier,"sole","R01 sole support, last stretch","Move"):
-		await throw(carrier,"sole",1.0,30)
+	if await take(carrier,"lift","R01 foot rig lift, last stretch","Move"):
+		await throw(carrier,"lift",1.0,30)
 		expect(carrier.at_handover() or (carrier.park<=.0001 and carrier.kit.grab.get("spent",false)),"R01: it reaches the pads and the lever kicks back")
 		await let_go();await frames(4)
 

@@ -150,15 +150,19 @@ func _hand_controls() -> void:
 	var head: Dictionary = spec.head
 	var face_z: float = float(head.center[2])-float(head.size[2])/2
 	var head_west: float = float(head.center[0])-float(head.size[0])/2
-	# H1 on the roll head's south face, at its west corner: seen from the toe end the
-	# knob swings across your view the way the foot's top rolls (+x, your left).
+	# H1 on the roll head's toe-end face, at its west corner: seen from the toe end
+	# the knob swings across your view the way the foot's top rolls (+x, your
+	# left). Its stand is off the head's west corner: straight in front, the
+	# 1.5 m head hides the beams (sight check, foot_jig_input_test).
 	kit.add({"id":"roll","type":"jog","label":"Jig roll","mount":self,"at":Vector3(head_west+.14,.62,face_z-.075),"length":.45,
-		"lamp":Vector3(head_west+.14,1.3,face_z),"lamp_normal":Vector3.FORWARD,"stand":Vector3(head_west+.14,.05,face_z-.8)})
+		"lamp":Vector3(head_west+.14,1.3,face_z),"lamp_normal":Vector3.FORWARD,"stand":Vector3(head_west-.45,.05,face_z-.8)})
 	game.sign_panel(self,"FOOT JIG",Vector3(axis.x+.25,1.22,face_z-.016),Vector2(.7,.16),26,.0015,PI)
-	# H2: the lever sticks out toward you from its post east of the pit: knob up, prop up.
-	var prop_post := Vector3(15.8,1.0,float(spec.prop.z))
+	# H2: the lever sticks out toward you from its post east of the pit: knob up,
+	# prop up. The post stands 0.5 m clear of the foot rolled 60° (equipment
+	# clearance) and over 0.75 m off the beams (layout limits).
+	var prop_post := Vector3(16.1,1.0,float(spec.prop.z))
 	kit.add({"id":"prop","type":"jog","label":"Core prop","mount":self,"at":prop_post,"basis":Basis(Vector3.UP,Vector3.RIGHT,Vector3.FORWARD),
-		"length":.45,"post":true,"post_gap":.1,"lamp":prop_post+Vector3(-.07,.08,0),"stand":Vector3(16.75,.05,prop_post.z)})
+		"length":.4,"post":true,"post_gap":.1,"lamp":prop_post+Vector3(-.07,.08,0),"stand":Vector3(17.0,.05,prop_post.z)})
 	var c: Dictionary = spec.carriage
 	var b: Dictionary = spec.beams
 	var beam_x: float = -float(b.x)-float(b.size[0])/2
@@ -514,6 +518,12 @@ func physics(delta: float) -> void:
 		return
 	if jog_done:return
 	motion_obstruction = {}
+	# Within EPS of its stop (a slow lever's last step) it arrives there: the
+	# stop's own interlock ("The prop is retracted.") never strands it short.
+	var landing := _jog_plan(jog)
+	if not landing.is_empty() and absf(float(get(landing[0]))-float(landing[1]))<=EPS and float(get(landing[0]))!=float(landing[1]):
+		set(landing[0],landing[1]);jog_done = true;blocked_reason = ""
+		_arrived(landing[0]);_pose();changed.emit();return
 	blocked_reason = action_error(jog);blocked_by = _mechanism(jog)
 	if not blocked_reason.is_empty():_refresh();return
 	var plan := _jog_plan(jog)

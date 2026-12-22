@@ -15,7 +15,7 @@ func run() -> void:
 	ends_clear(["shin","fork","spar"],"left_leg_build")
 	# Leg S03 and foot T05 after the shin: the tailstock takes the pallet and
 	# the foot rig goes home.
-	if command(carrier,"advance") and await ride_route("shin",LANE_Z) and secure_member("left_leg","shin") \
-			and tail_stroke("in") and command(carrier,"return") and await ride_route("fork",LANE_Z):
+	if dock(carrier) and await ride_route("shin",LANE_Z) and secure_member("left_leg","shin") \
+			and tail_stroke("in") and send_home(carrier) and await ride_route("fork",LANE_Z):
 		secure_member("left_leg","fork")
 	finish_as("CRANE_RIDE_LEGS")

@@ -1,9 +1,10 @@
 extends "res://tests/kit/rig_input_section.gd"
 ## Diagnostic: the right leg through the player's input (rig_input_section.gd),
 ## from the right_leg_build boundary (staged from scratch; explicit request
-## only). After the supplied empty-pallet and right-foot trips, one Next docks
-## the right foot on pallet #2, the foot clamp tap pushes in (T05), one Back
-## withdraws the foot rig and sends it home; after the supplied fork and beam the dock page
+## only). After the supplied empty-pallet and right-foot trips, the foot rig
+## console's levers dock the right foot on pallet #2 (lift, drive, turn), the
+## foot clamp tap pushes in (T05), and the levers back the foot rig off, lower
+## it and send it home; after the supplied fork and beam the dock page
 ## on the right lane (foot clamp back, right walkway stowed, TO BAY, the right
 ## tower's RISE) seats the leg, and the post-dock controls refuse or offer
 ## their one stroke. The routine leg_rig_input tests cover the left leg and the
@@ -21,14 +22,25 @@ func run() -> void:
 	expect(rail.active_assembly=="right_leg" and rail.hand()==1 and rail.tailstock_state()=="open","the empty right hand waits at the station; the foot clamp is open")
 	for task in ["empty_pallet","right_foot"]:
 		if not trip(task):finish("LEG_RIG_INPUT_RIGHT");return
-	if not await tap(carrier,"advance","right foot dock: Next","",true,{},{"goal":float(carrier.last_phase)}):finish("LEG_RIG_INPUT_RIGHT");return
-	expect(game.model.assemblies.right_foot.parent=="right_leg" and carrier.bolted_at_seat(),"one Next seats the right foot, pallet #2 bolted under it")
+	var seat: float=float(carrier.last_phase)
+	for step in [["lift",1.0,"right foot dock: lift"],["drive",2.0,"right foot dock: drive"],["turn",seat-.02,"right foot dock: turn"]]:
+		if not await lever(carrier,step[0],step[2],1.0,"path"):finish("LEG_RIG_INPUT_RIGHT");return
+		await step_off()
+		await supply(carrier,{"path":step[1]})
+	if await take(carrier,"turn","right foot dock: turn, last stretch","Move"):
+		await throw(carrier,"turn",1.0,40)
+		await let_go();await frames(4)
+	expect(game.model.assemblies.right_foot.parent=="right_leg" and carrier.bolted_at_seat(),"arriving turned seats the right foot, pallet #2 bolted under it")
 	if not supply_member("right_leg","right_shin"):finish("LEG_RIG_INPUT_RIGHT");return
 	if not await tap(rail,"tailstock","right T05: foot clamp","Push in"):finish("LEG_RIG_INPUT_RIGHT");return
-	if not await tap(carrier,"return","right T05: Back withdraws and goes home","",true,{},{"handoff":"withdraw","goal":0.0}):finish("LEG_RIG_INPUT_RIGHT");return
+	for step in [["drive","withdrawal",.5,"right T05: back off"],["lift","withdrawal",1.0,"right T05: lower"],["turn","path",2.0,"right T05: turn back"],
+			["drive","path",1.0,"right T05: drive home"],["lift","path",0.0,"right T05: lower at dispatch"]]:
+		if not await lever(carrier,step[0],step[3],-1.0,step[1]):finish("LEG_RIG_INPUT_RIGHT");return
+		await step_off()
+		await supply(carrier,{step[1]:step[2]})
 	expect(carrier.clear_of_leg() and rail.tailstock_state()=="engaged","the foot rig is home; the fork holds pallet #2")
 	await refused(rail,"tailstock","Finish the leg first.","right mid-build: the foot clamp")
-	await refused(carrier,"advance","The pallet stays on the foot clamp.","right mid-build: foot rig Next")
+	await refused(carrier,"kit:lift","The pallet stays on the foot clamp.","right mid-build: foot rig lift")
 	for task in ["right_fork","right_spar"]:
 		if not supply_member("right_leg",task):finish("LEG_RIG_INPUT_RIGHT");return
 	expect(game.model.milestone("right_leg","structural_ready"),"supplied: the right leg is built")
@@ -44,7 +56,7 @@ func run() -> void:
 	expect(stages.gantry_front("lower",false).is_empty(),"supplied: the lower gantry closes")
 	await refused(rail,"clamps","Fit the hip retention and lock pins first.","right seated: RELEASE before retention")
 	await refused(rail,"headstock","Bring a leg to the build station first.","right seated: the hip clamp")
-	await refused(carrier,"advance","The pallet stays on the foot clamp.","right seated: foot rig Next")
+	await refused(carrier,"kit:lift","The pallet stays on the foot clamp.","right seated: foot rig lift")
 	# Pallet #2 waits on the fork at HOLD; its tap would push in, never a dead end.
 	if await approach(rail,"tailstock","right seated: the foot clamp"):
 		var p: Dictionary=prompt()

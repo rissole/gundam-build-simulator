@@ -633,9 +633,12 @@ def robot_documents(check=False):
         dict(op="operate", machine=CRANE, command="go:receiver", task="foot"),
         dict(op="operate", machine=CRANE, command="down"),
         dict(op="operate", machine=CRANE, command="up")])
-    # One Next runs the foot rig from dispatch to the seat (playable pass 2).
+    # The foot rig console's three levers, one mechanism each (foot design,
+    # decision 2): lift to TRAVEL, drive to the leg rig, turn to seat.
     page(pages, "Dock the prepared foot", "", ["foot"], goal="Hand the foot from the foot rig to the leg rig.", objectives=[
-        dict(op="seat", slot="foot", via=dict(machine="foot_carrier", command="advance:3"))],
+        dict(op="operate", machine="foot_carrier", command="lift:travel"),
+        dict(op="operate", machine="foot_carrier", command="drive:rig"),
+        dict(op="seat", slot="foot", via=dict(machine="foot_carrier", command="turn:seat"))],
         note=dict(at=0, text="The leg rig must be home in the Limb Bay with neutral roll."))
     def delivery(title, task, uid, receiver):
         page(pages, title, "", [task], goal=f"Crane {uid} from its rig onto the {receiver}.", objectives=[
@@ -652,12 +655,16 @@ def robot_documents(check=False):
     delivery("Deliver the structural shin", "shin", "LG-100", "foot adapter")
     page(pages, "Secure the ankle flange", "", flange_slots, ["LG-100__001", "FA-201__001"], goal="Bolt the shin flange and engage both ankle braces.", objectives=[dict(op="fit", slots=list(flange_slots))] + engage("ankle") + deepcopy(RELEASE), note=dict(at=0, text="Insert the bolts from the knee side, toward the foot."))
     # Leg S03 and foot T05 (leg holder Revision 3.1): the tailstock fork takes
-    # sole pallet #1's lug pins, then the foot rig withdraws and goes home: one
-    # Back does both (playable pass 2).
+    # sole pallet #1's lug pins, then the foot rig backs off the pallet, lowers
+    # under the portal carriage and goes home, one lever per mechanism.
     # Players know the tailstock as the foot clamp, the headstock as the hip clamp.
-    page(pages, "Clamp the foot", "", [], goal="Push the foot clamp in, then withdraw the foot rig and send it home.", objectives=[
+    page(pages, "Clamp the foot", "", [], goal="Push the foot clamp in, then back the foot rig off and send it home.", objectives=[
         dict(op="operate", machine="leg_rail", command="support:under"),
-        dict(op="operate", machine="foot_carrier", command="return:home")])
+        dict(op="operate", machine="foot_carrier", command="drive:back_off"),
+        dict(op="operate", machine="foot_carrier", command="lift:low"),
+        dict(op="operate", machine="foot_carrier", command="turn:upright"),
+        dict(op="operate", machine="foot_carrier", command="drive:home"),
+        dict(op="operate", machine="foot_carrier", command="lift:home")])
     page(pages, "Connect the shin disconnect", "", ["main_input"], ["FA-604__001", "LG-100__001"], goal="Plug the shin harness into the foot socket and the shin.", objectives=[dict(op="fit", slots=["main_input"])], note=dict(at=0, text="Reach it from the side away from the part rigs."))
     page(pages, "Seat bearings and thrust spacers", "", bearings + thrust, ["LG-100__001"], goal="Fit both knee bearings, then a thrust spacer at each end of the knee boss.", objectives=[dict(op="fit", slots=list(bearings)), dict(op="fit", slots=list(thrust))], note=dict(at=0, text="Keep the marked knee axle aisle clear."))
     delivery("Deliver the knee fork", "fork", "LG-110", "shin knee boss and thrust spacers")
@@ -672,9 +679,15 @@ def robot_documents(check=False):
     # release page: the docking chapter lists it; the right leg drops it.
     page(pages, "Recover the sole pallet", "", [], goal="Hand sole pallet #1 back to the foot rig and send it home.", objectives=[
         dict(op="operate", machine="leg_rail", command="support:under"),
-        dict(op="operate", machine="foot_carrier", command="recover"),
+        dict(op="operate", machine="foot_carrier", command="lift:travel"),
+        dict(op="operate", machine="foot_carrier", command="drive:rig"),
+        dict(op="operate", machine="foot_carrier", command="turn:under"),
+        dict(op="operate", machine="foot_carrier", command="lift:pallet"),
+        dict(op="operate", machine="foot_carrier", command="drive:in"),
         dict(op="operate", machine="leg_rail", command="support:open"),
-        dict(op="operate", machine="foot_carrier", command="return:home")])
+        dict(op="operate", machine="foot_carrier", command="turn:upright"),
+        dict(op="operate", machine="foot_carrier", command="drive:home"),
+        dict(op="operate", machine="foot_carrier", command="lift:handover")])
     trial_leg["manual"] = pages
     pages = []
     page(pages, "Seat the leg in the hip assembly", "", ["left_leg"], context_sources,

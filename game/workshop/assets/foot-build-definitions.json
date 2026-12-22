@@ -9504,7 +9504,7 @@
       {
        "op": "operate",
        "machine": "foot_carrier",
-       "command": "sole:handover"
+       "command": "lift:sole"
       }
      ],
      "view": "components",

@@ -42,7 +42,7 @@ func run() -> void:
 	# having them.
 	driver.stage_pose("clear of the crane",rest)
 	await frames(2)
-	var error: String=stages.command(game.equipment.get_equipment("foot_carrier"),"advance")
+	var error: String=stages.dock_foot(game.equipment.get_equipment("foot_carrier"))
 	await frames(2)
 	# A crane page (the shin's delivery) keeps the crane's own cues: no source.
 	var crane_step: Dictionary=game.manual_progress.tracked()

@@ -311,12 +311,12 @@ func _tail_error(kind: String) -> String:
 			# It holds the pallet under the leg from S03 until the leg is
 			# built (D01); `hold` on an unbuilt leg is not a valid state.
 			if _leg_at_station() and not game.model.milestone(active_assembly,"structural_ready"):return "Finish the leg first."
-			if _carrier_bolted():return "Press Next on the foot rig first."
+			if _carrier_bolted():return "Back the foot rig off first."
 			if _leg_at_station() and release!=0:return "GRAB the leg first."
 			return ""
 		"open":
 			if not engaged_now:return "The foot clamp is not in."
-			if not _carrier_bolted():return "Press Next on the foot rig first."
+			if not _carrier_bolted():return "Drive the foot rig onto the pallet first."
 			if _leg_at_station() and not _foot_only():return "Take the leg off the station first."
 			return ""
 	return "Unknown foot clamp stroke."
