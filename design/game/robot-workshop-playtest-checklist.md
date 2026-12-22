@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Foot Bay tidy (FA-02 Phase 4) — 2026-12-22](#foot-bay-tidy-fa-02-phase-4--2026-12-22): 9 open (2 strings await approval)
+- [Foot Bay tidy (FA-02 Phase 4) — 2026-12-22](#foot-bay-tidy-fa-02-phase-4--2026-12-22): 13 open (2 strings await approval, 3 pre-existing ride bugs)
 - [Foot on FA-02 identities, Phase 1 — 2026-12-22](#foot-on-fa-02-identities-phase-1--2026-12-22): 11 open
 - [Leg rig pass 2 — step cuts — 2026-12-22](#leg-rig-pass-2--step-cuts--2026-12-22): 7 open
 - [Pitch actuator on the FA-02 eye — 2026-12-22](#pitch-actuator-on-the-fa-02-eye--2026-12-22): 5 open
@@ -64,7 +64,7 @@ Option A, as the user chose it: the Foot Bay is now where the foot is built.
 has a before/after plan image of the area (not committed).
 
 What moved:
-- Foot Bay floor pad, corner marks and its two roof lights: from x −11.5…−3.5,
+- Foot Bay floor pad, corner marks and its roof light: from x −11.5…−3.5,
   z 5…16 to x 8.85…24.95, z 1.15…7.7. That takes in the jig, the kit table,
   both foot panels, the cradle rack and the kit racks; Workbenches 3–4 stand
   just north of it.
@@ -74,7 +74,17 @@ What moved:
 - Ankle cradle rack (C01's source): from (−7.03, 7.3) to (9.55, 2.2), west of
   the kit table, with a 0.98 m walkway between them. C01's carry drops from
   23.5 m to 7.2 m; its landing on the rails is unchanged.
-- FOOT RIG panel: from z 5.3 to 6.7. Its base used to stand inside the kit table.
+- FOOT RIG panel: from z 5.3 to 6.255, in line with the kit table and 3 cm
+  past its end. Its base used to stand inside the table. Review fix: it first
+  went to z 6.7, which left a 0.475 m slot at the table's end (narrower than
+  the player) and made the walk round its south end to the tailstock's Foot
+  clamp pass through the LIMB sign plate. Now that walk is 1.8 m from the
+  panel's front to the clamp (1.5 m before the tidy) and passes 0.8 m clear
+  of the sign.
+- Foot kit racks (review fix for the right foot's ride): the two middle rows
+  now stand back to back (x 20.7–21.9; they were 20.0–20.6 and 22.4–23.0, with
+  1.8 m of dead floor between their backs). Both kit aisles are 2.5 m wide now
+  (they were 1.8 and 1.4 m).
 - The ring, the forefoot rail and the adapter start on the kit table again
   (z 2.75, 3.85, 4.9). Revision 3.2 moved the table 1.70 m but left them
   behind: the adapter fell off the table's end to the floor, and the forefoot
@@ -89,8 +99,22 @@ could not be ridden. The platform kept the old prepared-foot height and went
 cradle's post tops. Either one stalled the pickup ("Waiting for the travel area
 to clear."). Now the hook hangs 0.50 m over the two cheek-top pads at the
 pickup and the seat alike, and the deck stands 0.16 m up at the rack and
-0.80 m up at the jig, 0.23 m off the FOOT RIG panel. A scripted ride (call,
-clamp on, lift, land, seat) completes.
+0.80 m up at the jig, 0.23 m off the FOOT RIG panel. A routine test
+(`crane_ride_clearance_test`) now rides it end to end, flying every leg with
+the ride's swept moves.
+
+Right foot and empty pallet ride fix (review; it predates this tidy): both
+hung the platform 4.55 m east of the foot rig, inside the fa-102/fa-106 kit
+bays. The empty pallet's pickup stalled ("Waiting for the travel area to
+clear."), and the right foot's seated deck stood in the shelves. Both now hang
+it 5.35 m east, in the middle of the first kit aisle, 0.45 m off each row.
+
+Ride blockers found by the new check (pre-existing, outside the Foot Bay;
+open, not fixed here). The check runs each ridden route's platform sweep where
+the glides end and at the seat:
+- [ ] Bug: the backpack, head baseplate, head top and head crown pickups put the platform into the hip gallery's east deck (x 5.6–6.5, z 12–14.6), in every stage probed.
+- [ ] Bug: hip_bearing and hip_lean put the platform over the socket stands (z 8.6). Flown in `hip_waist`, hip_bearing's descent stalls at deck height 1.16 m.
+- [ ] Bug: head_crown's landing approach is blocked, and the seated platform overlaps the left leg gallery and shin cradle (shin), a right gallery leaf (fork), the right gallery (right shin) and the hall's PV-111 shelf (head baseplate to the fixture). The crane's final approach doesn't sweep the platform, so those trips finish, through the structure.
 
 Also removed: dead heel-pad code (`active_build = "pad_1"`, `PAD_HOME`).
 
@@ -102,20 +126,29 @@ place outside it. They are unchanged until the user decides:
 C01's own text ("Ride FA-103-L from the Foot Bay onto the rails.") and the
 crane's "Foot Bay" place name stay true.
 
-Checked: routine suite (78 of 79 cases; `workshop_surfaces_test` fails only
-its 5 s timing check under the suite's parallel load, as earlier runs on main
-did, and takes 2.5–3.4 s alone on either layout), `stage_sequence_test`, every
-generator `--check`, a headless sight and standing probe of every control in
-the area, and no new collision overlaps. Every clear standing spot around NEXT, STOP and BACK sees
-them; SOLE UP/DOWN are seen from 42 of 63 (the rest stand behind the panel).
-The turnover box keeps 34–36 standing spots that see it (38–42 before) and the
-tailstock's Foot clamp 29 (unchanged). Not seen rendering.
+Checked (review fixes): routine suite 79 of 81 under a machine load of ~25
+(`workshop_surfaces_test` failed only its 5 s timing check and passes alone;
+`test_foot_sources` failed on another agent's uncommitted FA-02 GLB export in
+the working tree), `stage_sequence_test`, the new `crane_ride_clearance_test`,
+the empty pallet and right foot each ridden once in `right_leg_build` (call,
+clamp, lift, land, seat, release), every generator `--check`, a headless sight and
+standing probe of every control in the area, a walk probe, and no new
+collision overlaps. Every clear standing spot around NEXT, STOP and BACK sees
+them; SOLE UP/DOWN are seen from 42 of 61 (the rest stand behind the panel).
+Re-measured in the leg stages (`left_leg_build`), standing spots that see each
+control, then clear eye points that see it:
+- Foot clamp: 33 of 64 and 256 (42 of 73 and 278 before the tidy; 29 of 60 and 242 with the panel at z 6.7).
+- Turnover box: 40 of 73 for raise and lower, 36 of 68 for the rolls (42 of 75 before; 36 of 69 and 34 of 66 at z 6.7).
+
+The panel still costs the clamp 9 standing spots, on the panel's side. Not seen
+rendering.
 
 What to notice:
 - [ ] Walking in from the hall or the orientation room, the FOOT sign on the cradle rack reads as the bay's entrance, and the jig, kit table, panels and kit racks read as one bay.
 - [ ] The ring, forefoot rail and adapter all start on the kit table and are easy to reach past the cradle rack.
-- [ ] FOOT RIG panel in its new place: the buttons are easy to reach, the sole support and the portal are in view, and the tailstock's Foot clamp and the turnover box beside it still have room to work.
+- [ ] FOOT RIG panel in its new place: the buttons are easy to reach, the sole support and the portal are in view, and the tailstock's Foot clamp and the turnover box beside it still have room to work. Walk from the panel round its south end to the Foot clamp without touching the LIMB sign.
 - [ ] C01 from the new rack: ride the cradle over, clamp on, lift and land it on the rails. The deck now lands 0.8 m up beside the kit table.
+- [ ] Right foot and empty pallet: ride both trips; the platform comes down in the middle of the first kit aisle without touching the racks. The wider aisles read as tidy, not empty.
 - [ ] The old Foot Bay floor now holds only the right-foot store and the pallet rest, with no bay roof lights. Is it bright and readable enough as right-foot staging?
 - [ ] A save made after Phase 1 but before this change keeps loose parts where they were saved (an adapter on the floor stays there). Nothing is migrated.
 - [ ] Is a FOOT sign on the bay's west edge right, or should it face into the bay as the other bay signs do?

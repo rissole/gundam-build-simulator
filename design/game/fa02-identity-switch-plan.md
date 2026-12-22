@@ -742,12 +742,13 @@ differs from the tasks above, or adds to them:
 option A without a separate layout page; the coordinates below are the
 layout. All of it is data in `author_workshop_blockout.py`, which asserts
 it (`foot_bay_audit`).
-- **Foot Bay** (`FOOT_BAY`): floor pad, corner marks and roof lights cover x
-  8.85–24.95, z 1.15–7.7, between the bays around it: bulky to x 8.75,
-  arm parking to z 1.05, limb from z 7.8. The east edge stops short of the
-  crane column base at x 24.9, so the kit rack at x 24.4–25.0 overhangs it by
-  5 cm. Before, the pad was x −11.5…−3.5, z 5…16. No two bay pads overlap
-  (asserted).
+- **Foot Bay** (`FOOT_BAY`): floor pad, corner marks and roof light (one:
+  `hangar_dressing` doubles a light only past 2.5:1) cover x 8.85–24.95, z
+  1.15–7.7, between the bays around it: bulky to x 8.75, arm parking to z
+  1.05, limb from z 7.8. The east edge runs 5 cm under the east crane
+  column's base (x 24.9–25.7, z 0.6–1.4), and the last kit rack (x 24.4–25.0)
+  overhangs it by 5 cm. Before, the pad was x −11.5…−3.5, z 5…16. No two bay
+  pads overlap (asserted).
 - **FOOT sign:** the cradle rack fills the bay's north-west corner, where the
   bay-sign rule (x0 + 0.9, z0 + 0.1, facing +z) would put the sign 0.3 m in
   front of the cradle. It stands instead on the rack's west face, facing west
@@ -757,10 +758,17 @@ it (`foot_bay_audit`).
   the jig sweep (x 12.85) and the carrier route, with 0.98 m to the kit
   table. C01's carry drops from 23.5 m to 7.2 m; the receiver is unchanged.
   The ride deck finds clear floor at the pickup, 0.5 m or more from the hip's
-  heavy-part rack (asserted).
-- **FOOT RIG panel:** z 5.3 → 6.7 (base z 5.875–7.525), 0.475 m off the kit
-  table's end; its buttons still face west over the sole support. The
-  turnover box's north face is 1.0 m south of it.
+  heavy-part rack stands and 0.25 m or more from the loads on them (the lean
+  cradle is 0.31 m away; asserted).
+- **FOOT RIG panel:** z 5.3 → 6.255 (base z 5.43–7.08), in line with the
+  kit table and 3 cm past its end, so no slot opens between them; its buttons
+  still face west over the sole support. Review fix: at first it stood at z
+  6.7, leaving a 0.475 m slot at the table's end (narrower than the 0.52 m
+  player) and putting the walk round its south end to the tailstock's Foot
+  clamp through the LIMB sign plate (z 7.9). Now that walk passes 0.8 m clear
+  of the sign: 1.8 m from the panel's front to the clamp (1.5 m before Phase
+  4). `foot_bay_audit` asserts every gap round the panels is closed (< 5 cm)
+  or a 0.75 m walkway, signs included.
 - **Kit-table homes:** `author_foot_build.py` places the ring, forefoot and
   adapter along the kit table from the layout (z 2.75, 3.85, 4.9). Revision
   3.2 had moved the table 1.70 m and left them at 4.45, 5.55 and 6.6, so the
@@ -774,7 +782,26 @@ it (`foot_bay_audit`).
   the pads, centred over them, at pickup and seat (0.88 m over the frame, as
   the receiver was). deck_y is −1.40, putting the deck 0.16 m up at the
   pickup and 0.80 m at the jig. Offset 3.9 keeps the landed deck 0.23 m off
-  the panel and 0.25 m off the kit table. A scripted ride completes.
+  the panel and 0.25 m off the kit table. `crane_ride_clearance_test`
+  (routine) rides it end to end, every free leg flown with swept moves.
+- **Right foot and empty pallet rides** (review; pre-existing): both hung the
+  platform 4.55 m east of the foot rig, into the fa-102/fa-106 kit bays (x
+  17.63–18.19), so the empty pallet's pickup stalled and the right foot's
+  seated deck stood in the shelves. The middle kit rows now stand back to
+  back (x 20.7–21.3 and 21.3–21.9; they were 20.0–20.6 and 22.4–23.0, with a
+  dead 1.8 m between their backs), which widens both kit aisles to 2.5 m
+  (x 18.2–20.7 and 21.9–24.4; they were 1.8 and 1.4 m). Both rides hang the
+  platform 5.35 m east, in the first aisle's middle, 0.45 m off each row
+  (`right_foot_ride` asserts 0.4 m). Each was ridden once in its stage.
+- **Ride clearance check** (review): `crane_ride_clearance_test` runs every
+  ridden route's platform sweep at the end of the dock glide, the end of the
+  landing glide and the seat, in the foot stage's world. It catches C01's
+  old data, the empty pallet and the right foot. It also found pre-existing
+  blocks outside the Foot Bay, listed in its KNOWN table and the checklist:
+  the backpack and three head pickups under the hip gallery's east deck,
+  hip_bearing and hip_lean over the socket stands, the head crown's landing,
+  and four seats (shin, fork, right shin, head baseplate to fixture). Its
+  other KNOWN entries are blocked only in this stage's world.
 - **Dead pad code removed:** `active_build = "pad_1"` (`workshop.gd`,
   `supplied_progress.gd`) and `PAD_HOME` (`workshop_world.gd`).
 - **Unchanged:** Workbenches 1–2, all storage, the right-foot store and the
