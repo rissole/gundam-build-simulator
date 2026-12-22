@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Foot Bay tidy (FA-02 Phase 4) — 2026-12-22](#foot-bay-tidy-fa-02-phase-4--2026-12-22): 9 open (2 strings await approval)
 - [Foot on FA-02 identities, Phase 1 — 2026-12-22](#foot-on-fa-02-identities-phase-1--2026-12-22): 11 open
 - [Leg rig pass 2 — step cuts — 2026-12-22](#leg-rig-pass-2--step-cuts--2026-12-22): 7 open
 - [Pitch actuator on the FA-02 eye — 2026-12-22](#pitch-actuator-on-the-fa-02-eye--2026-12-22): 5 open
@@ -19,7 +20,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Leg holder Revision 3.1, leg side — 2026-12-21](#leg-holder-revision-31-leg-side--2026-12-21): 17 open (Revision 3.2 included)
 - [Frame-up hip build, rig side — 2026-12-20](#frame-up-hip-build-rig-side--2026-12-20): 12 open
 - [Detailed models in the build — 2026-12-20](#detailed-models-in-the-build--2026-12-20): 3 open
-- [Frame-up foot build design — 2026-12-20](#frame-up-foot-build-design--2026-12-20): 4 open
+- [Frame-up foot build — 2026-12-20](#frame-up-foot-build--2026-12-20): 20 open
 - [Equipment resized for the look-demo parts — 2026-12-20](#equipment-resized-for-the-look-demo-parts--2026-12-20): 3 open
 - [Thigh armour look review — 2026-12-20](#thigh-armour-look-review--2026-12-20): 3 open
 - [Robot parts kit review — 2026-12-20](#robot-parts-kit-review--2026-12-20): 3 open
@@ -55,6 +56,69 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Stages](#stages): 0 open
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
+
+## Foot Bay tidy (FA-02 Phase 4) — 2026-12-22
+
+Option A, as the user chose it: the Foot Bay is now where the foot is built.
+[Plan](fa02-identity-switch-plan.md) §6 and the Phase 4 notes in §9. The user
+has a before/after plan image of the area (not committed).
+
+What moved:
+- Foot Bay floor pad, corner marks and its two roof lights: from x −11.5…−3.5,
+  z 5…16 to x 8.85…24.95, z 1.15…7.7. That takes in the jig, the kit table,
+  both foot panels, the cradle rack and the kit racks; Workbenches 3–4 stand
+  just north of it.
+- FOOT sign: now at the bay's west edge, on the cradle rack's west face, facing
+  west toward the walk in from the hall and the orientation room. Before, it
+  stood at the old bay's corner, facing into the bay.
+- Ankle cradle rack (C01's source): from (−7.03, 7.3) to (9.55, 2.2), west of
+  the kit table, with a 0.98 m walkway between them. C01's carry drops from
+  23.5 m to 7.2 m; its landing on the rails is unchanged.
+- FOOT RIG panel: from z 5.3 to 6.7. Its base used to stand inside the kit table.
+- The ring, the forefoot rail and the adapter start on the kit table again
+  (z 2.75, 3.85, 4.9). Revision 3.2 moved the table 1.70 m but left them
+  behind: the adapter fell off the table's end to the floor, and the forefoot
+  rail hung over it.
+- Not moved: Workbenches 1–2 (beside the pitch drawers until the storage pass),
+  all storage, and the right-foot store and empty-pallet rest. Those two are
+  right-foot staging now, with no bay dressing.
+
+C01 ride fix (found by the route check; it predates this tidy): the cradle trip
+could not be ridden. The platform kept the old prepared-foot height and went
+0.64 m under the floor at the pickup, and the empty spreader rested on the
+cradle's post tops. Either one stalled the pickup ("Waiting for the travel area
+to clear."). Now the hook hangs 0.50 m over the two cheek-top pads at the
+pickup and the seat alike, and the deck stands 0.16 m up at the rack and
+0.80 m up at the jig, 0.23 m off the FOOT RIG panel. A scripted ride (call,
+clamp on, lift, land, seat) completes.
+
+Also removed: dead heel-pad code (`active_build = "pad_1"`, `PAD_HOME`).
+
+No new player strings. Two existing page goals now name the Foot Bay for a
+place outside it. They are unchanged until the user decides:
+- [ ] Right leg, "Deliver the foot": "Crane the finished foot from the Foot Bay onto the foot rig." The right foot's store is no longer in the Foot Bay. Proposed: "Crane the finished foot from its store onto the foot rig."
+- [ ] Right leg, "Empty pallet" (approved 2026-12-22): "Crane the empty pallet from the foot rig to its rest in the Foot Bay." The rest is no longer in the Foot Bay. Proposed: "Crane the empty pallet from the foot rig to its rest beside the right foot."
+
+C01's own text ("Ride FA-103-L from the Foot Bay onto the rails.") and the
+crane's "Foot Bay" place name stay true.
+
+Checked: routine suite (78 of 79 cases; `workshop_surfaces_test` fails only
+its 5 s timing check under the suite's parallel load, as earlier runs on main
+did, and takes 2.5–3.4 s alone on either layout), `stage_sequence_test`, every
+generator `--check`, a headless sight and standing probe of every control in
+the area, and no new collision overlaps. Every clear standing spot around NEXT, STOP and BACK sees
+them; SOLE UP/DOWN are seen from 42 of 63 (the rest stand behind the panel).
+The turnover box keeps 34–36 standing spots that see it (38–42 before) and the
+tailstock's Foot clamp 29 (unchanged). Not seen rendering.
+
+What to notice:
+- [ ] Walking in from the hall or the orientation room, the FOOT sign on the cradle rack reads as the bay's entrance, and the jig, kit table, panels and kit racks read as one bay.
+- [ ] The ring, forefoot rail and adapter all start on the kit table and are easy to reach past the cradle rack.
+- [ ] FOOT RIG panel in its new place: the buttons are easy to reach, the sole support and the portal are in view, and the tailstock's Foot clamp and the turnover box beside it still have room to work.
+- [ ] C01 from the new rack: ride the cradle over, clamp on, lift and land it on the rails. The deck now lands 0.8 m up beside the kit table.
+- [ ] The old Foot Bay floor now holds only the right-foot store and the pallet rest, with no bay roof lights. Is it bright and readable enough as right-foot staging?
+- [ ] A save made after Phase 1 but before this change keeps loose parts where they were saved (an adapter on the floor stays there). Nothing is migrated.
+- [ ] Is a FOOT sign on the bay's west edge right, or should it face into the bay as the other bay signs do?
 
 ## Foot on FA-02 identities, Phase 1 — 2026-12-22
 
@@ -604,7 +668,7 @@ mispainted batches. The fix raises the foot's batch surfaces from about 120 to 2
 
 **Player findings 2026-12-21** (recorded, not actioned yet):
 
-- [ ] **Bug:** the old foot rigs and benches are still there — not replaced, removed, moved or reused.
+- [x] **Bug:** the old foot rigs and benches are still there — not replaced, removed, moved or reused. **Closed 2026-12-22 (FA-02 Phase 4, option A).** The frame-up commit had removed the turning fixture and the heel-pad benches. What still stood was the old Foot Bay's dressing (FOOT sign, corner marks, floor pad, roof lights) and the ankle cradle rack; both moved to the jig, and the FOOT RIG panel moved off the kit table ([details](#foot-bay-tidy-fa-02-phase-4--2026-12-22)). Workbenches 1–2 stay beside the pitch drawers until the storage pass (option A).
 - [ ] Rolling the complete unarmoured foot drops to ~5 FPS. Deferred to the model-unification/merge pass; no premature optimisation.
 - [ ] New kit racks are well organised but in a separate area from the existing FA items. Parts organisation matters: new shelves or drawers may need existing storage redesigned, expanded or consolidated. Fine for prototyping; a consolidation pass is owed (workshop state, Next 5).
 

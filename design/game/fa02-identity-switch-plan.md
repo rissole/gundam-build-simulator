@@ -738,6 +738,51 @@ differs from the tasks above, or adds to them:
   Foot Bay tidy (Phase 4, option A). No new player strings beyond §5. Old
   saves are discarded.
 
+**Phase 4 built (2026-12-22), option A, awaiting playtest.** The user chose
+option A without a separate layout page; the coordinates below are the
+layout. All of it is data in `author_workshop_blockout.py`, which asserts
+it (`foot_bay_audit`).
+- **Foot Bay** (`FOOT_BAY`): floor pad, corner marks and roof lights cover x
+  8.85–24.95, z 1.15–7.7, between the bays around it: bulky to x 8.75,
+  arm parking to z 1.05, limb from z 7.8. The east edge stops short of the
+  crane column base at x 24.9, so the kit rack at x 24.4–25.0 overhangs it by
+  5 cm. Before, the pad was x −11.5…−3.5, z 5…16. No two bay pads overlap
+  (asserted).
+- **FOOT sign:** the cradle rack fills the bay's north-west corner, where the
+  bay-sign rule (x0 + 0.9, z0 + 0.1, facing +z) would put the sign 0.3 m in
+  front of the cradle. It stands instead on the rack's west face, facing west
+  (layout signs take an optional `yaw`). The text is unchanged.
+- **Cradle rack** (`CRADLE_PAD`, the FA-103-L frame): (−7.03, 7.3) → (9.55,
+  2.2). Its footprint x 8.90–10.27, z 1.58–3.25 sits inside the bay, west of
+  the jig sweep (x 12.85) and the carrier route, with 0.98 m to the kit
+  table. C01's carry drops from 23.5 m to 7.2 m; the receiver is unchanged.
+  The ride deck finds clear floor at the pickup, 0.5 m or more from the hip's
+  heavy-part rack (asserted).
+- **FOOT RIG panel:** z 5.3 → 6.7 (base z 5.875–7.525), 0.475 m off the kit
+  table's end; its buttons still face west over the sole support. The
+  turnover box's north face is 1.0 m south of it.
+- **Kit-table homes:** `author_foot_build.py` places the ring, forefoot and
+  adapter along the kit table from the layout (z 2.75, 3.85, 4.9). Revision
+  3.2 had moved the table 1.70 m and left them at 4.45, 5.55 and 6.6, so the
+  adapter fell to the floor and the forefoot rail hung over the end.
+  `test_foot_sources` pins the new homes.
+- **C01 ride fix** (route check; it predates Phase 4): the trip could not be
+  ridden. The ride kept the prepared foot's deck_y −2.12, so the deck went
+  0.64 m under the floor at the pickup. The fixed 0.80 m source height of
+  routes without a rig clearance also rested the empty spreader on the post
+  tops. Now the task has `rig_clearance` 0.5, so the beam rides 0.50 m over
+  the pads, centred over them, at pickup and seat (0.88 m over the frame, as
+  the receiver was). deck_y is −1.40, putting the deck 0.16 m up at the
+  pickup and 0.80 m at the jig. Offset 3.9 keeps the landed deck 0.23 m off
+  the panel and 0.25 m off the kit table. A scripted ride completes.
+- **Dead pad code removed:** `active_build = "pad_1"` (`workshop.gd`,
+  `supplied_progress.gd`) and `PAD_HOME` (`workshop_world.gd`).
+- **Unchanged:** Workbenches 1–2, all storage, the right-foot store and the
+  empty-pallet rest (right-foot staging, no bay dressing).
+- **Strings:** none new. Two right-leg goals now name the Foot Bay for places
+  outside it ("Deliver the foot", "Empty pallet"). They await the user in the
+  checklist; C01's "from the Foot Bay" stays true.
+
 ## 10. Risks
 
 - **Part frames.**
