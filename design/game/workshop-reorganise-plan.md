@@ -63,7 +63,8 @@ author places its equipment from a zone anchor):
 
 Keep-clear walkways of at least 1 m: in front of the hall, in front of
 staging, the west spine beside the Heavy Module Bay, the middle spine and the
-walkway in front of the Final Assembly Bay.
+walkway in front of the Final Assembly Bay. A 2 m square around the hangar
+spawn (−6, 3.4) stays clear too.
 
 **Moves.**
 - The foot's frame-up kit (15 Foot Bay racks) and the hip rig's kit (the 26 m
@@ -78,8 +79,10 @@ walkway in front of the Final Assembly Bay.
   beam.
 - Head stores away from the hip rig; pauldron stands from the hall front.
 - Cylinder jig, cart and barrel rack a walkway apart; mobile platform off the
-  crane's boarding spot; supports panel closed on the hip gallery; table lever
-  closed on the tailstock.
+  crane's boarding spot; table lever closed on the tailstock. The supports
+  panel moved 5 cm toward the hip gallery, which closes the gap in the zone
+  check's footprints, but the game still measures 0.08 m between them (its
+  runtime collision differs): still a narrow gap.
 - Crane platforms: from a head store west of the load; from the rig to the
   robot (backpack, head baseplate, top, crown) south of the rig, off the hip
   gallery's east deck.

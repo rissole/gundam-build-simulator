@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Workshop reorganise — 2026-12-22](#workshop-reorganise--2026-12-22): 8 open (approval of the plan and the signs first)
+- [Workshop reorganise — 2026-12-22](#workshop-reorganise--2026-12-22): 9 open (approval of the plan and the signs first)
 - [Crane magnets engage and carry step — 2026-12-22](#crane-magnets-engage-and-carry-step--2026-12-22): 5 open
 - [Playtest 2026-12-22 (evening, local build)](#playtest-2026-12-22-evening-local-build): 6 open
 - [Cone points at the part's bin — 2026-12-22](#cone-points-at-the-parts-bin--2026-12-22): 4 open
@@ -73,8 +73,9 @@ pauldron stands beside the Heavy Module Bay ([plan and numbers](workshop-reorgan
 Automated checks pass; nothing here has been played.
 
 - [ ] **Approve the before/after plan** before the branch merges.
-- [ ] **Signs, awaiting approval.** Hall aisle headers renumbered: "1 FOOT" (FA), "2 FOOT" (FA), "3 HIP" (PV), "4 HIP" (PV), "5 LIMBS & TORSO" (LG · CH · BP · SH · PD), "6 HEAD" (HD); they were 1 FOOT, 2 HIP & LEGS, 3 TORSO, 4 ARMS, 5 HEAD. Torso store signs "CHEST" and "BACKPACK" (they showed "PREPARED CHEST" and "PREPARED BACKPACK" over a hidden sentence). Cut: the "Hip" column label in the hip aisle (the header says it). Kept: the "Foot kit" column label.
+- [ ] **Signs, awaiting approval.** Hall aisle headers renumbered: "1 FOOT" (FA), "2 FOOT" (FA), "3 HIP" (PV), "4 HIP" (PV), "5 LIMBS & TORSO" (LG · CH · BP · SH · PD), "6 HEAD" (HD); they were 1 FOOT, 2 HIP & LEGS, 3 TORSO, 4 ARMS, 5 HEAD. Torso store signs "CHEST" and "BACKPACK" (they showed "PREPARED CHEST" and "PREPARED BACKPACK" over a hidden sentence). Five column labels cut, each awaiting approval: "Hip" on the PV-120 bay and "Hip" on the PV-H12060 drawer column (the aisle header says HIP); the second "Legs", on the LG-140 bay; the second "Shoulders", on the SH-H24240 drawers; the second "Pauldrons", on the PD-100-A panel rack (each group keeps one label, on its first column). Kept: the "Foot kit" column label.
 - [ ] **Hip kit is farther from the rig:** with one parts hall its parts are a 17 m walk from the rig's front (5.4 m from the old kit line); the cone points at each bin. Judge in play.
+- [ ] **Entry to the foot parts is longer:** the walk from the orientation stair to the hall's foot aisle is 32.5 m (21.2 m before), because the foot aisles now stand at the hall's east end, nearest the Foot Bay.
 - [ ] **Pitch actuator bench:** Workbench 2 is now in the Foot Bay, a 14 m walk from the hall's foot aisle (6 m before) and 13 m from the foot kit table (18.5 m before).
 - [ ] **Chest, core and backpack stores stayed** behind the Final Assembly Bay (now the assembly stores zone): beside the Heavy Module Bay the 5.3 m chest would sit under the orientation balcony and on the hangar spawn. Decide whether that home is fine.
 - [ ] **Thigh look-review display left:** its removal condition ("when the thigh is integrated into the build") isn't met; remove it when you're done with the look review.
