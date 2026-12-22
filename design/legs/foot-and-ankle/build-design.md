@@ -237,8 +237,8 @@ their last member is in.
 | --- | ---: | ---: | --- | --- |
 | S1 Frame | 15 | 90 | Four rails into the jaws → clamps → ROLL 90 → 10 nut plates + 20 keepers from below → ROLL 0 → crossmembers, hinge beam, toe crossmember | The nut plates' keepers are driven upward under the ledges, while the underside is bare. Jig-located rails, squared by the crossmembers |
 | S2 Cradle | 3 | 19 | Crane ride with FA-103-L → 4 M36 → pitch stops | Cradle bolts before the ring. Stops while the interior is open |
-| S3 Ankle core | 12 | 59 | Prop to PREP → ring, pitch bushings → PIN LINE → pitch washers, pins, caps → roll stops, ring clevises → bench adapter → roll washers, pins, caps | Only the bushings need the ring above the cheeks. Roll stops go before the adapter |
-| S4 Pitch drive | 15 | 104 | Clevis A → **pitch actuator bench interlude** (13 pages) → seat and pin | Needs ring clevis B and the pitch pins |
+| S3 Ankle core | 12 | 54 | Prop to PREP → ring, pitch bushings → PIN LINE → pitch washers, pins, caps → roll stops, roll ring clevis C → bench adapter → roll washers, pins, caps | Only the bushings need the ring above the cheeks. Roll stops go before the adapter |
+| S4 Pitch drive | 15 | 109 | Clevis A (under the pad, bolts up) → **pitch actuator bench interlude** (13 pages) → ring clevis B pinned to the rod eye → seat: B drops onto its ring key and bolts down, base pin last through the Ø92 longeron port | B rides in on the rod eye: with B bolted first the actuator can't be seated or removed (review 08a r1). Needs the pitch pins |
 | S5 Hinge | 6 | 25 | Bushings, lever clevis F → carriage to JOINED → washers → axle from outside + cap → forefoot stops | Bushings before the lugs interleave. The lever exists before the stops are set against it |
 | S6 Roll drive | 9 | 99 | **Roll actuator interlude** → seat and pin → prop retracts | Both ankle drives now hold neutral, so the prop can go |
 | S7 Services | 7 | 68 | **Junction box interlude** → box on its ears → pitch branch, roll branch, main harness (each with its clips) | Wiring goes in before the upper plate closes over it |

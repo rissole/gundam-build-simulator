@@ -83,8 +83,8 @@ s("K06", S, "rig", "rear-fittings", "pin", "FA-202×2;FA-208×2", bw("H-24060", 
   notes="Short pitch pins through the cheeks from outside (300 mm clear each side), caps two bolts each. No shaft crosses the ring opening. The prop keeps the ring level until both ankle drives are pinned. {uses: Ankle pin caps×4}")
 s("K07", S, "rig", "ring", "bolt", "FA-230-C×1;FA-230-D×1", bw("H-24070", "W-24", 4), H24, "+Z", "K02", "ring",
   notes="Roll stops on the ring, reached through the empty ring opening. {uses: Mechanical stops×4}")
-s("K08", S, "rig", "ring", "bolt", "FA-220-B×1;FA-220-C×1", bw("H-24070", "W-24", 4), H24, "-X;-Y", "K02", "ring",
-  notes="Pitch ring clevis (outer side, ahead of the cheek) and roll ring clevis (rear, behind the cheek). {uses: Actuator clevis mounts×4}")
+s("K08", S, "rig", "ring", "bolt", "FA-220-C×1", bw("H-24070", "W-24", 2), H24, "-Y", "K02", "ring",
+  notes="Roll ring clevis (rear, behind the cheek). The pitch ring clevis B goes in with the pitch actuator at D02. {uses: Actuator clevis mounts×2}")
 s("BA01", S, "bench", "adapter", "bench", "FA-201×1;FA-205×2;FA-220-D×1", bw("H-24070", "W-24", 2), "bushing driver, " + H24, "stand", group="adapter",
   notes="Adapter on a magnetic stand: press both roll bushings and bolt the roll adapter clevis (its open underside keeps the rear roll pin reachable). Must fit the 0.55 m stand sphere; check in the model. {uses: Actuator clevis mounts×2}")
 s("K09", S, "rig", "ankle-core", "place", "@adapter×1", tool=TWO, access="+Z", prereq="K07;BA01;K02",
@@ -96,8 +96,8 @@ s("K11", S, "rig", "ring", "pin", "FA-203×2;FA-209×2", bw("H-24060", "W-24", 4
 
 # ---------------- S4 pitch drive ----------------
 S = "S4 pitch drive"
-s("D01", S, "rig", "rear-fittings", "bolt", "FA-220-A×1", bw("H-24070", "W-24", 2), H24, "-X", "C02", "rear-fittings",
-  notes="Pitch cradle clevis on the outer outrigger, eye at (-540,800,480). {uses: Actuator clevis mounts×2}")
+s("D01", S, "rig", "rear-fittings", "bolt", "FA-220-A×1", bw("H-24070", "W-24", 2), H24, "-Z", "C02", "rear-fittings",
+  notes="Pitch cradle clevis hung under the outer outrigger pad: slides +Y onto its key, then two M24×70 up from below into the pad. Eye at (-540,850,540). {uses: Actuator clevis mounts×2}")
 P = "pitch-actuator"
 pitch_pages = [
     ("BP01", "FA-513-A×1;FA-514-A×1", bw("H-12040", "W-12", 4), "Drive cartridge", "Gearbox flanges×4"),
@@ -121,9 +121,11 @@ for sid, parts, hw, title, uses in pitch_pages:
     s(sid, S, "bench", P, "bench", parts, hw, H12 if hw else "hand", "stand", prev, P,
       notes=f"{lead}Existing page '{title}'.{extra}" + (f" {{uses: {uses}}}" if uses else ""))
     prev = sid
-s("D02", S, "rig", "drives", "pin", "@pitch-actuator×1;FA-221-A×2;FA-222-A×2", bw("H-12030", "W-12", 2), "hand, " + H12, "-X",
+# Review 08a r1: B rides in on the rod eye. With B bolted first, the actuator can't be seated or removed.
+s("D02", S, "rig", "drives", "pin", "@pitch-actuator×1;FA-220-B×1;FA-221-A×2;FA-222-A×2",
+  bw("H-24070", "W-24", 2) + ";" + bw("H-12030", "W-12", 2), "hand, " + H12 + ", " + H24, "+Z;-X",
   "BP13;D01;K08;K06", "rear-fittings+ring",
-  notes="Seat FA-500-P between its clevises (outer side); both Ø50 eye pins, keeper + one screw each. Base pin/keeper join rear-fittings, rod pin/keeper join ring. {uses: Actuator attachment pin keepers×2}")
+  notes="On the bench, ring clevis B goes on the rod eye: rod Ø50 pin from -X, keeper + one screw. On the foot, FA-500-P comes down with B riding on its rod eye, slides 160 along its axis toward the base clevis, and B drops 12 onto its key on the ring land (a 0.74° tilt about the base eye); two M24×70 down through B into the ring. Last, the base Ø50 pin from -X through the Ø92 longeron port, keeper + one screw. With B bolted first the actuator can't be seated or removed. Base pin/keeper join rear-fittings; B, its bolts and the rod pin/keeper join ring. {uses: Actuator clevis mounts×2|Actuator attachment pin keepers×2}")
 
 # ---------------- S5 hinge ----------------
 S = "S5 hinge"

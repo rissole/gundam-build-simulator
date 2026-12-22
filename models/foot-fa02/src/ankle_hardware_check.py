@@ -5,22 +5,35 @@
 
 1 Seats and threads: every washer lies on its land (probe 0.5 mm under the seat hits the
   owner or the part it threads into) and every screw tip stays inside its tapped depth.
-2 Envelope: |X| <= 570 (plate notch 590) and |Y| <= 405, except the pitch-cap bolt heads
-  (reported against the notch and the spec's 595 hardware limit).
+2 Envelope: |X| <= 570 (plate notch 590) and |Y| <= 405, except FA-208's spot-faced 30 lands
+  and their recessed heads (<= 580).
 3 Pulls fit_check can't do, in the brief's removal order (armour on, everything not yet
   removed in place): FA-220-A -Y 150 then +Z 1200; adapter + both FA-205 as one unit +Z
   1200; ring + both FA-204 as one unit +Z 1200.
-4 Pitch eye-pin service with armour off: pins -X; keepers and their screws -X (A's leave
-  through the O76 longeron bore, which they can't do with the tap 32 below the pin axis).
-World mm in reports. Exits 1 on a failure in 1-3 (4 reports the known A-keeper limit).
+4 Pitch eye-pin service with armour off: keepers, their screws and the pins straight -X 1200
+  (A's through the O92 longeron port).
+5 Pitch actuator service with armour off (review 08a r1): A's pin set and B's bolts out, B riding
+  on the rod eye. Tilt 0.74 deg about the base eye with a 7.7 mm slide along the actuator axis
+  (B rises 12 mm off its 10 mm key, no Y motion), +160 along the axis, then +Z: clear >= 500 mm.
+World mm in reports. Exits 1 on any failure.
 """
-import sys
+import math, sys
 import bpy
 import numpy as np
 from mathutils import Vector as V, Matrix
 from mathutils.bvhtree import BVHTree
 
 D, O = bpy.data, bpy.data.objects
+
+
+def include(layer):
+    layer.exclude = False
+    for child in layer.children:
+        include(child)
+
+
+include(bpy.context.view_layer.layer_collection.children['context-actuators'])
+bpy.context.view_layer.update()
 dg = bpy.context.evaluated_depsgraph_get()
 fails = []
 
@@ -107,14 +120,17 @@ need('screw tips short of the hole bottom (>= 2 mm)', worst_tip >= .002, 'least 
 
 # ---------------------------------------------------------------- 2 envelope
 stacks = [o for o in hw if root(o)['part_id'] in ('FA-202', 'FA-203', 'FA-204', 'FA-205', 'FA-206', 'FA-207', 'FA-208', 'FA-209')]
-cap_bolts = [o for o in stacks if o.get('owner', '').startswith('FA-208')]
-rest = [o for o in stacks if o not in cap_bolts]
+caps = [o for o in stacks if root(o)['part_id'] == 'FA-208']
+cap_bolts = [o for o in caps if 'seat' in o]
+rest = [o for o in stacks if o not in caps]
 xmax = max(np.abs(S[o.name].p[:, 0]).max() for o in rest)
 ymax = max(np.abs(S[o.name].p[:, 1]).max() for o in stacks)
-need('pitch/roll stacks |X| <= 570 (pitch-cap bolts apart)', xmax <= .5701, '%.1f mm' % (xmax * 1000))
+need('pitch/roll stacks |X| <= 570 (FA-208 lands apart)', xmax <= .5701, '%.1f mm' % (xmax * 1000))
 need('pitch/roll stacks |Y| <= 405', ymax <= .4051, '%.1f mm' % (ymax * 1000))
+land = max(np.abs(S[n].p[:, 0]).max() for n in ('FA-208__001', 'FA-208__002'))
 cb = max(np.abs(S[o.name].p[:, 0]).max() for o in cap_bolts)
-need('pitch-cap bolt heads inside the plate notch 590 / spec 595', cb <= .590, '|X| %.1f mm (proud)' % (cb * 1000))
+need('FA-208 heads recessed in their 30 lands (<= 580)', cb < land <= .5801,
+     'heads |X| %.1f, land faces %.1f mm' % (cb * 1000, land * 1000))
 top = max(S[n].p[:, 2].max() for n in ('FA-208__001', 'FA-208__002'))
 over = cast(['FA-103__001'], (.560, 0, top), (0, 0, 1), .2)
 need('pitch cap top to the FA-103 overhang', over[0] > .008, 'cap top Z %.1f, %.1f mm free above' % (top * 1000, over[0] * 1000))
@@ -174,17 +190,84 @@ order = ['H-12030__029', 'W-12__053', 'FA-222__001', 'FA-221__001', 'H-12030__03
 gone = set()
 for n in order:
     r = sweep([n], (-1, 0, 0), 1200, [x for x in base if x not in gone and x != n])
-    print('  %-14s %s' % (n, 'clear' if not r else 'hits %s at %g mm' % r))
-    if n.startswith('FA-221'):
-        need('%s -X past the outer guard (armour off)' % n, not r, 'hits %s at %g mm' % r if r else 'clear')
+    need('  %s -X 1200 (armour off)' % n, not r, 'hits %s at %g mm' % r if r else 'clear')
     gone.add(n)
-# A's pin head and keeper against the O76 bore (r 38) through the longeron
 eye = V((-.540, .850, .540))
-for n in ('FA-221__001', 'FA-222__001', 'H-12030__029', 'W-12__053'):
-    p = S[n].p
-    rr = np.hypot(p[:, 1] - eye.y, p[:, 2] - eye.z).max()
-    print('  %-14s max radius about the A pin axis %.1f mm (bore 38, brief 36)' % (n, rr * 1000))
-d, hit = cast(['FA-103__001'], (S['H-12030__029'].p[:, 0].min() - .0001, .850, .508 - .0095), (-1, 0, 0), .1)
-print('  A keeper screw head (flat down, r 41.5) to the longeron along -X: %.1f mm' % (d * 1000))
+reach = max(np.hypot(S[n].p[:, 1] - eye.y, S[n].p[:, 2] - eye.z).max()
+            for n in ('FA-221__001', 'FA-222__001', 'H-12030__029', 'W-12__053'))
+port = min(cast(['FA-103__001'], (-.655, eye.y, eye.z), (0, math.cos(a), math.sin(a)), .1)[0]
+           for a in [k * math.pi / 8 for k in range(16)])
+need('A pin set passes the longeron port', reach < port, 'reaches r %.1f, port r %.1f mm' % (reach * 1000, port * 1000))
+
+# ---------------------------------------------------------------- 5 pitch actuator service, armour off
+UNIT = meshes('pitch-actuator_base', 'pitch-actuator_rod') + [O[n] for n in (
+    'FA-220__002', 'FA-221__002', 'FA-222__002', 'H-12030__030', 'W-12__054')]
+OUT = {'FA-221__001', 'FA-222__001', 'H-12030__029', 'W-12__053', 'H-24070__015', 'H-24070__016',
+       'W-24__025', 'W-24__026', 'FA-606__001'}
+names = {o.name for o in UNIT} | OUT
+ENV = {o.name: o for o in meshes('rear-frame', 'forefoot-frame', 'rear-fittings', 'junction-box', 'harnesses',
+                                 'ankle-core', 'ankle-hardware', 'lg01_calf', 'roll-actuator_base',
+                                 'roll-actuator_rod', 'forefoot-actuator_base', 'forefoot-actuator_rod')
+       if o.name not in names}
+
+
+def pack(objs):
+    vs, fs, own, n = [], [], [], 0
+    for o in objs:
+        me = o.evaluated_get(dg).to_mesh()
+        W = np.array(o.matrix_world)
+        v = np.array([tuple(x.co) for x in me.vertices])
+        vs.append(v @ W[:3, :3].T + W[:3, 3])
+        for p in me.polygons:
+            fs.append(tuple(i + n for i in p.vertices))
+            own.append(o.name)
+        n += len(me.vertices)
+        o.evaluated_get(dg).to_mesh_clear()
+    return np.vstack(vs), fs, own
+
+
+uv, uf, uo = pack(UNIT)
+ev, ef, eo = pack(ENV.values())
+T_env = BVHTree.FromPolygons(ev.tolist(), ef)
+bar = next(o for o in UNIT if o.get('part_id') == 'FA-510-A')
+Pe, Re = V(bar['base_eye']), V(bar['rod_eye'])
+U = (Re - Pe).normalized()
+
+
+def touching(M):
+    m = np.array(M)
+    t = BVHTree.FromPolygons((uv @ m[:3, :3].T + m[:3, 3]).tolist(), uf)
+    return {(uo[i], eo[j]) for i, j in t.overlap(T_env)}
+
+
+def swing(deg):
+    return Matrix.Translation(Pe) @ Matrix.Rotation(math.radians(deg), 4, 'X') @ Matrix.Translation(-Pe)
+
+
+rise = .012                                  # B's key is 10 deep
+a = rise * abs(U.y)                     # vertical lift = a along the swing normal + b along U
+b = rise * U.z
+beta = -math.degrees(a / (Re - Pe).length)
+steps = [(beta * k / 12, U * b * k / 12) for k in range(1, 13)]
+steps += [(beta, U * (b + .160 * k / 32)) for k in range(1, 33)]
+lift = [(beta, U * (b + .160) + V((0, 0, k / 100))) for k in range(1, 121)]
+h0 = touching(Matrix.Identity(4))
+blocked = None
+for i, (bt, d) in enumerate(steps):
+    h = touching(Matrix.Translation(d) @ swing(bt)) - (h0 if i < 2 else set())
+    if h:
+        blocked = (i, sorted(h)[:3])
+        break
+clear = 0
+if not blocked:
+    for bt, d in lift:
+        h = touching(Matrix.Translation(d) @ swing(bt))
+        if h:
+            print('  lift stops at %d mm: %s' % (round(d.z * 1000), sorted(h)[:3]))
+            break
+        clear = round(d.z * 1000)
+need('pitch actuator out with B: key lift (tilt %.2f deg, slide %.1f), +u 160' % (beta, b * 1000),
+     not blocked, 'blocked at step %d by %s' % blocked if blocked else 'clear')
+need('  then +Z (>= 500 mm)', not blocked and clear >= 500, '%d mm clear' % clear)
 print('FAIL %s' % fails if fails else 'PASS')
 sys.exit(1 if fails else 0)

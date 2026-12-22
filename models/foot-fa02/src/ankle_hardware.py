@@ -5,12 +5,22 @@
 
 Adds `ankle` > `ankle-hardware`: 20 parts (FA-202..209 x2, FA-221-A x2, FA-222-A x2)
 and 32 fasteners seated on the `holes` records Astra left on FA-200/201/220 (08a).
-Machining in the same pass (the script refuses a scene that already has it):
-  - FA-103 cheeks: four O26 x 45 cap taps along X at Y +-92, Z 942 (2 mm entry chamfers).
+Runs on the e7a216b blend (Astra 08a) and includes the review r1 fixes
+(output/core/review-08a-r1.md). Machining in the same pass (the script refuses a scene that
+already has it):
+  - FA-103 cheeks: four O26 x 50 cap taps along X at Y +-92, Z 942 (2 mm entry chamfers).
+  - FA-103 longeron: the pitch eye-pin port O76 -> O92 inside a lug r72 -> r80 (34 mm of steel
+    under the bore, 20 over the FA-100 rail; flush with both longeron faces), so A's keeper set
+    (r 44) leaves -X through it.
   - FA-200 roll bosses: O134 x 15 head counterbores, so the FA-203 head seats at Y +-360
     as the 08a spec places it (Astra's bosses end at +-375).
-  - FA-220-A/B keeper taps O12 -> O12.4 x 30: the kit M12 shank (r 6.00) crossed the
-    24-sided O12 bore.
+  - FA-220-A/B keeper taps O12 -> O12.4 x 30 (the kit M12 shank, r 6.00, crossed the 24-sided
+    O12 bore); B's moves from 41 to 32 above its pin axis (old hole plugged), so one round-hole
+    FA-222-A fits both. A 32 tap leaves 0.8 mm of (hidden) wall to the O50 pin bore.
+  - FA-401-L upper plate: the outer notch edge X -625 (Y 300..409) is opened to X -632 and
+    carried back to Y 170, so the plate lifts clear of clevis B, its eye pin, keeper and screw
+    at every pitch (the review asked for Y 220; at -20 deg B's land reaches back to Y 180).
+  - The shared kit mesh H-24070 (09La soles and these clevis bolts) gets K.Steel head faces.
   Hole records follow each cut. Saves the blend. Run src/ankle_hardware_check.py and the
   shared checks after it.
 World metres in code, mm in comments. Left foot, +X inner, +Y forward, +Z up, C (0,0,1).
@@ -36,11 +46,12 @@ O = D.objects
 sc = bpy.context.scene
 bpy.context.preferences.filepaths.save_version = 0
 
-lib = ast.parse((HERE / 'src' / 'polish.py').read_text())
-lib.body = [n for n in lib.body if (isinstance(n, ast.FunctionDef) and n.name in
-            '_hash _noise scatter planes refinish'.split())
-            or (isinstance(n, ast.Assign) and 'EDGE_MIN' in ast.unparse(n))]
-exec(compile(lib, 'polish', 'exec'))
+for source, names in [('soles_shells', 'activate apply'),
+                      ('polish', '_hash _noise scatter planes refinish plane_normals')]:
+    lib = ast.parse((HERE / 'src' / (source + '.py')).read_text())
+    lib.body = [n for n in lib.body if (isinstance(n, ast.FunctionDef) and n.name in names.split())
+                or (source == 'polish' and isinstance(n, ast.Assign) and 'EDGE_MIN' in ast.unparse(n))]
+    exec(compile(lib, source, 'exec'))
 
 if 'ankle-hardware' in D.collections and len(D.collections['ankle-hardware'].objects):
     sys.exit('FAIL ankle-hardware already built (refusing to build twice)')
@@ -177,16 +188,16 @@ def solid(me):
 
 # ---------------------------------------------------------------- part meshes (local, mm)
 def m_pitch_bushing():   # FA-204: 120/150 x 140, along X, centre at the bushing middle
-    c = 1.0
-    ri, ro, h = 60.0, 74.85, 70
+    c = 1.0                                     # 24 sides: ID corners r 60.4 put its flats 0.085 off the pin
+    ri, ro, h = 60.4, 74.85, 70
     loop = [(ri + c, -h), (ro - c, -h), (ro, -h + c), (ro, h - c), (ro - c, h), (ri + c, h), (ri, h - c), (ri, -h + c)]
-    return turned(revolve(loop, 64), ZtoX)
+    return turned(revolve(loop, 24), ZtoX)
 
 
 def m_pitch_washer():    # FA-206: 122/170 x 8
     ri, ro, h, c = 61.0, 85.0, 4.0, .5
     loop = [(ri + c, -h), (ro - c, -h), (ro, -h + c), (ro, h - c), (ro - c, h), (ri + c, h), (ri, h - c), (ri, -h + c)]
-    return turned(revolve(loop, 64), ZtoX)
+    return turned(revolve(loop, 24), ZtoX)
 
 
 def m_pitch_pin():       # FA-202 (-X copy): journal O120 X -300..-525, head O156 x 25 to -550, flat at Z -66
@@ -198,29 +209,36 @@ def m_pitch_pin():       # FA-202 (-X copy): journal O120 X -300..-525, head O15
 
 
 def m_pitch_cap():       # FA-208 (-X copy): plate X -570..-550 on the cheek face, tongue keys the head flat
-    out = polar([(0, 0, 100), (92, -58, 24), (-92, -58, 24)], 240)
+    """20 thick over the head; 30 mm lands (X -580..-550) at the two bolts with O46 x 20 spot faces,
+    so the washers seat at X -560 and the M24 x 60 heads end at -579.3 (recessed, as the spec says)."""
+    out = polar([(0, 0, 100), (92, -58, 30), (-92, -58, 30)], 96)
     me = mesh(turned(prism(out, -10, 10, bevel=1.5), YZ_ALONG_X), 'cap')
     zf, r = -66.4, 79.4
     a = asin(-zf / r)
-    seg = [(r * cos(-a - (pi - 2 * a) * i / 24), r * sin(-a - (pi - 2 * a) * i / 24)) for i in range(25)]
+    seg = [(r * cos(-a - (pi - 2 * a) * i / 12), r * sin(-a - (pi - 2 * a) * i / 12)) for i in range(13)]
     me = boolean(me, mesh(turned(prism(seg, 9.9, 25, bevel=.6), YZ_ALONG_X), 'tongue'), 'UNION')
     for y in (-92, 92):
-        hole = turned(revolve([(0, -12), (13, -12), (13, 12), (0, 12)], 24), ZtoX)
-        hole.transform(Matrix.Translation((0, y, -58)))
-        me = boolean(me, mesh(hole, 'hole'), 'DIFFERENCE')
+        boss = turned(revolve([(0, 9.9), (30, 9.9), (30, 18.5), (28.5, 20), (0, 20)], 32), ZtoNX)   # x -9.9..-20
+        boss.transform(Matrix.Translation((0, y, -58)))
+        me = boolean(me, mesh(boss, 'land'), 'UNION')
+        face = turned(revolve([(0, 0), (23, 0), (23, 21), (0, 21)], 24), ZtoNX)      # x 0..-21: floor X -560
+        thru = turned(revolve([(0, -11), (13, -11), (13, 1), (0, 1)], 24), ZtoNX)    # x +11..-1
+        for part in (face, thru):
+            part.transform(Matrix.Translation((0, y, -58)))
+            me = boolean(me, mesh(part, 'hole'), 'DIFFERENCE')
     return me
 
 
 def m_roll_bushing():    # FA-205: 100/130 x 100, along Y
-    ri, ro, h, c = 50.0, 64.8, 50, 1.0
+    ri, ro, h, c = 50.35, 64.8, 50, 1.0         # 24 sides: ID flats 0.07 off the pin
     loop = [(ri + c, -h), (ro - c, -h), (ro, -h + c), (ro, h - c), (ro - c, h), (ri + c, h), (ri, h - c), (ri, -h + c)]
-    return turned(revolve(loop, 64), ZtoY)
+    return turned(revolve(loop, 24), ZtoY)
 
 
 def m_roll_washer():     # FA-207: 102/150 x 8
     ri, ro, h, c = 51.0, 75.0, 4.0, .5
     loop = [(ri + c, -h), (ro - c, -h), (ro, -h + c), (ro, h - c), (ro - c, h), (ri + c, h), (ri, h - c), (ri, -h + c)]
-    return turned(revolve(loop, 64), ZtoY)
+    return turned(revolve(loop, 24), ZtoY)
 
 
 def m_roll_pin():        # FA-203 (-Y copy): journal O100 Y -110..-360, head O130 x 25 to -385, flat at X +55
@@ -232,15 +250,15 @@ def m_roll_pin():        # FA-203 (-Y copy): journal O100 Y -110..-360, head O13
 
 
 def m_roll_cap():        # FA-209 (-Y copy): Y -405..-375, head pocket O134 x 10 keyed at X +55.4, M24 counterbores
-    out = polar([(0, 0, 78), ('box', 34, 110), (0, 110, 34), (0, -110, 34)], 240)
+    out = polar([(0, 0, 78), ('box', 34, 110), (0, 110, 34), (0, -110, 34)], 96)
     me = mesh(turned(prism(out, -15, 15, bevel=1.5), XZ_ALONG_Y), 'cap')   # prism +w -> -Y: outer face at -15
     r, xf = 67.0, 55.4
     a = math.acos(xf / r)
-    d = [(r * cos(a + (2 * pi - 2 * a) * i / 56), r * sin(a + (2 * pi - 2 * a) * i / 56)) for i in range(57)]
+    d = [(r * cos(a + (2 * pi - 2 * a) * i / 32), r * sin(a + (2 * pi - 2 * a) * i / 32)) for i in range(33)]
     pocket = turned(prism(d, -5, -16), XZ_ALONG_Y)            # y +5..+16 toward the ring
     me = boolean(me, mesh(pocket, 'pocket'), 'DIFFERENCE')
     for z in (-110, 110):
-        cb = turned(revolve([(0, -5), (23, -5), (23, 16), (0, 16)], 32), ZtoNY)   # y +5..-16: floor at Y -385
+        cb = turned(revolve([(0, -5), (23, -5), (23, 16), (0, 16)], 24), ZtoNY)   # y +5..-16: floor at Y -385
         th = turned(revolve([(0, -16), (13, -16), (13, -4), (0, -4)], 24), ZtoNY)  # y +4..+16 into the land
         for part in (cb, th):
             part.transform(Matrix.Translation((0, 0, z)))
@@ -256,19 +274,19 @@ def m_eye_pin():         # FA-221-A (A copy): O50 from the tip X -470 to the ear
     return boolean(me, mesh(box(-74, -66, -40, 40, -40, -19), 'flat'), 'DIFFERENCE')   # keeper flat, r 19
 
 
-def m_keeper():          # FA-222-A (A copy): origin on A's tap (u 32 from the pin axis), mid-thickness X -611
+def m_keeper():          # FA-222-A (A copy): origin on its tap (u 32 from the pin axis), mid-thickness X -611
     """10 thick on the ear face (X -606..-616). Its edge sits 0.3 mm off the head flat (no turning) and a
-    4 mm lip flush with its outer face covers the head (X -612..-616, u 13..19.3), so the pin can't
-    back out -X while the keeper leaves straight -X. Slot u 32..41: one part fits A's tap (32 below
-    the axis) and B's (41 above)."""
+    4 mm lip flush with its outer face covers the head (X -612..-616, u 13..19.8), so the pin can't
+    back out -X while the keeper leaves straight -X. Round O13 hole at u 32 (A's and B's taps); the
+    keeper ends at u 44, so with its screw and washer it passes the O92 longeron port (r 46)."""
     edge = 12.7                                             # u 19.3
-    out = [(22, edge), (-22, edge), (-14, 2)] + [(-14 * cos(pi * i / 16), -9 - 14 * sin(pi * i / 16))
-                                                 for i in range(17)] + [(14, 2)]
+    out = [(22, edge), (-22, edge), (-12, 0)] + [(-12 * cos(pi * i / 16), -12 * sin(pi * i / 16))
+                                                 for i in range(1, 16)] + [(12, 0)]
     me = mesh(turned(prism(out, -5, 5, bevel=.8), YZ_ALONG_X), 'keeper')
     lip = turned(prism([(-16, edge - .5), (16, edge - .5), (16, 19), (-16, 19)], -5, -1, bevel=.4), YZ_ALONG_X)
     me = boolean(me, mesh(lip, 'lip'), 'UNION')
-    slot = turned(prism(stadium(0, 0, -9, 6.5), -7, 7), YZ_ALONG_X)
-    return boolean(me, mesh(slot, 'slot'), 'DIFFERENCE')
+    hole = turned(revolve([(0, -7), (6.5, -7), (6.5, 7), (0, 7)], 24), ZtoX)
+    return boolean(me, mesh(hole, 'hole'), 'DIFFERENCE')
 
 
 def finished(me, name, material):
@@ -351,10 +369,42 @@ def cheek_tapped():
 if cheek_tapped():
     sys.exit('FAIL FA-103 cheeks are already tapped (refusing to cut twice)')
 print('FA-103 verts before', len(cheek.data.vertices))
-edit_object(cheek, [('DIFFERENCE', tap_cutter(p, (1 if p[0] > 0 else -1, 0, 0), 13, 45, 2)) for p in CHEEK_TAPS])
+EYE_A = V((-540, 850, 540))
+
+
+def ring_x(x, r, n=48):  # circle about A's pin axis in the plane X = x (cradle_cuts phase)
+    return [(x, EYE_A.y + r * cos(2 * pi * i / n), EYE_A.z + r * sin(2 * pi * i / n)) for i in range(n)]
+
+
+def loft(rings, e=0):
+    """Closed solid through equal-count planar rings (capped ends), optional bevel (cradle_cuts)."""
+    n = len(rings[0])
+    bm = bmesh.new()
+    vs = [bm.verts.new(p) for r in rings for p in r]
+    bm.faces.new(vs[:n][::-1])
+    bm.faces.new(vs[-n:])
+    for k in range(len(rings) - 1):
+        a, b = k * n, (k + 1) * n
+        for i in range(n):
+            bm.faces.new((vs[a + i], vs[a + (i + 1) % n], vs[b + (i + 1) % n], vs[b + i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    if e:
+        bmesh.ops.bevel(bm, geom=bm.edges[:], offset=e, segments=1, affect='EDGES', clamp_overlap=True)
+    return mesh(bm, 'loft')
+
+
+# Taps 50 deep: the recessed M24 x 60 (washer at X +-560) ends at +-504, 4 short of the bottom.
+ops = [('DIFFERENCE', tap_cutter(p, (1 if p[0] > 0 else -1, 0, 0), 13, 50, 2)) for p in CHEEK_TAPS]
+# Port: lug r80 flush with the longeron faces (X -682..-627), O92 bore with 3 mm chamfers both faces.
+ops += [('UNION', loft([ring_x(-682, 80), ring_x(-627, 80)], e=3)),
+        ('DIFFERENCE', loft([ring_x(-700, 46), ring_x(-610, 46)])),
+        ('DIFFERENCE', loft([ring_x(-690, 57), ring_x(-676, 43)])),
+        ('DIFFERENCE', loft([ring_x(-633, 43), ring_x(-620, 56)]))]
+edit_object(cheek, ops)
 bm = bmesh.new()
 bm.from_mesh(cheek.data)
-zone = lambda v: abs(abs(v.co.x) - .53) < .03 and abs(abs(v.co.y) - .092) < .03 and abs(v.co.z - .942) < .03
+zone = lambda v: ((abs(abs(v.co.x) - .53) < .03 and abs(abs(v.co.y) - .092) < .03 and abs(v.co.z - .942) < .03)
+                  or (-.70 < v.co.x < -.61 and abs(v.co.y - .850) < .09 and abs(v.co.z - .540) < .09))
 bmesh.ops.dissolve_degenerate(bm, dist=2e-5, edges=[e for e in bm.edges if all(zone(v) for v in e.verts)])
 for f in bm.faces:
     f.smooth = True
@@ -365,11 +415,11 @@ print('FA-103 verts after', len(cheek.data.vertices), 'wear strips', refinish(ch
       'modifiers', [m.type for m in cheek.modifiers])
 assert not cheek.data.has_custom_normals
 
-def rework(o, cuts):
+def rework(o, cuts, solver='MANIFOLD'):
     """Boolean cuts on an 08a part whose weighted normals are baked: clear, cut, finish, re-bake."""
     with bpy.context.temp_override(object=o, active_object=o, selected_objects=[o]):
         bpy.ops.mesh.customdata_custom_splitnormals_clear()
-    edit_object(o, cuts)
+    edit_object(o, cuts, solver)
     for p in o.data.polygons:
         p.use_smooth = True
     finish(o.data)
@@ -398,14 +448,47 @@ ring['holes'] = holes
 print('FA-200 polys', len(ring.data.polygons), 'holes', len(holes) // 8)
 
 # FA-220-A/B keeper taps O12 -> O12.4 x 30: the kit M12 shank (r 6.00) crossed the O12 24-gon bore
-# (flats r 5.94). O12.4 clears it by 0.15 and leaves A 0.8 mm to its pin bore (O13 would leave 0.5).
-for o in (O['FA-220__001'], O['FA-220__002']):
+# (flats r 5.94); O12.4 clears it by 0.15. B's tap moves 41 -> 32 above its axis (the old hole is
+# plugged), so one round-hole FA-222-A fits both. A 32 tap leaves 0.8 mm to the O50 pin bore.
+for o, dz in ((O['FA-220__001'], 0.0), (O['FA-220__002'], -.009)):
     h = list(o['holes'])
     k = next(i for i in range(0, len(h), 8) if abs(h[i + 6] - .012) < 1e-6)
-    rework(o, [('DIFFERENCE', tap_cutter(h[k:k + 3], h[k + 3:k + 6], 6.2, 30, .2))])
-    h[k + 6] = .0124
+    old_p, axis = h[k:k + 3], h[k + 3:k + 6]
+    new_p = [old_p[0], old_p[1], old_p[2] + dz]
+    ops = []
+    if dz:
+        plug = turned(revolve([(0, 0), (6.6, 0), (6.6, 30.5), (0, 30.5)], 24), ZtoX)   # X -606..-575.5
+        plug.transform(Matrix.Translation(V(old_p) * 1000))
+        ops.append(('UNION', mesh(plug, 'plug')))
+    ops.append(('DIFFERENCE', tap_cutter(new_p, axis, 6.2, 30, .2)))
+    rework(o, ops, 'EXACT')
+    h[k:k + 3], h[k + 6] = new_p, .0124
     o['holes'] = h
-    print(o.name, 'keeper tap O12.4 at', [round(c * 1000, 1) for c in h[k:k + 3]])
+    print(o.name, 'keeper tap O12.4 at', [round(c * 1000, 1) for c in new_p])
+
+# FA-401-L: open the outer notch edge to X -632 from Y 170 to the relief at Y 409 (was -625 from Y 300;
+# at Y 170..300 the plate reached X -590). At pitch -20 B's land reaches back to Y 180 under the lift.
+# Plain vertical edge like the rest of the notch.
+plate = O['FA-401-L__001']
+with bpy.context.temp_override(object=plate, active_object=plate, selected_objects=[plate]):
+    bpy.ops.mesh.customdata_custom_splitnormals_clear()
+edit_object(plate, [('DIFFERENCE', mesh(box(-632, -585, 170, 415, 670, 710), 'notch'))])
+for p in plate.data.polygons:
+    p.use_smooth = True
+finish(plate.data)
+print('FA-401-L wear strips', refinish(plate.data), 'locked planes / faces', *plane_normals(plate))
+assert solid(plate.data)
+
+# Kit H-24070: head faces K.Frame (09La) -> K.Steel, one slot.
+hm = D.meshes['H-24070']
+steel = hm.materials.find('K.Steel')
+for p in hm.polygons:
+    p.material_index = steel
+while len(hm.materials) > 1:
+    hm.materials.pop(index=0 if hm.materials[0].name != 'K.Steel' else 1)
+for p in hm.polygons:
+    p.material_index = 0
+print('H-24070 materials', [m.name for m in hm.materials], 'users', hm.users)
 
 
 # ---------------------------------------------------------------- hole records
@@ -430,7 +513,7 @@ a_tap, = pick(A, .0124, (-1, 0, 0), 1)
 b_tap, = pick(B, .0124, (-1, 0, 0), 1)
 roll_taps = {s: sorted([x for x in pick(ring, .024, (0, s, 0), 2)], key=lambda x: x[0].z) for s in (-1, 1)}
 for name, got, want in [('A eye', a_eye[0], (-.606, .850, .540)), ('B eye', b_eye[0], (-.606, .300, 1.000)),
-                        ('A keeper tap', a_tap[0], (-.606, .850, .508)), ('B keeper tap', b_tap[0], (-.606, .300, 1.041))]:
+                        ('A keeper tap', a_tap[0], (-.606, .850, .508)), ('B keeper tap', b_tap[0], (-.606, .300, 1.032))]:
     assert (got - V(want)).length < 5e-4, (name, got)
 
 # ---------------------------------------------------------------- objects
@@ -442,10 +525,10 @@ if col.name not in anc.children:
 MESHES = {
     'FA-202': finished(m_pitch_pin(), 'FA-202', 'K.Steel'),
     'FA-203': finished(m_roll_pin(), 'FA-203', 'K.Steel'),
-    'FA-204': finished(mesh(m_pitch_bushing(), 'b'), 'FA-204', 'K.Bronze'),
-    'FA-205': finished(mesh(m_roll_bushing(), 'b'), 'FA-205', 'K.Bronze'),
-    'FA-206': finished(mesh(m_pitch_washer(), 'w'), 'FA-206', 'K.Bronze'),
-    'FA-207': finished(mesh(m_roll_washer(), 'w'), 'FA-207', 'K.Bronze'),
+    'FA-204': finished(mesh(m_pitch_bushing(), 'b'), 'FA-204', 'K.Steel'),
+    'FA-205': finished(mesh(m_roll_bushing(), 'b'), 'FA-205', 'K.Steel'),
+    'FA-206': finished(mesh(m_pitch_washer(), 'w'), 'FA-206', 'K.Steel'),
+    'FA-207': finished(mesh(m_roll_washer(), 'w'), 'FA-207', 'K.Steel'),
     'FA-208': finished(m_pitch_cap(), 'FA-208', 'K.Frame'),
     'FA-209': finished(m_roll_cap(), 'FA-209', 'K.Frame'),
     'FA-221-A': finished(m_eye_pin(), 'FA-221-A', 'K.Steel'),
@@ -489,7 +572,8 @@ for s, n in ((-1, '001'), (1, '002')):
     obj('FA-206__' + n, 'FA-206', V((s * .445, 0, 1)), r, 'rear-fittings', 'rear', Z,
         holes=rec(((s * .449, 0, 1), s * X, .122, .008)))
     obj('FA-208__' + n, 'FA-208', V((s * .560, 0, 1)), r, 'rear-fittings', 'rear', s * X,
-        holes=rec(*[((s * .570, y, .942), s * X, .026, .020) for y in (-.092, .092)]))
+        holes=rec(*[h for y in (-.092, .092) for h in (((s * .580, y, .942), s * X, .046, .020),
+                                                        ((s * .560, y, .942), s * X, .026, .010))]))
     obj('FA-203__' + n, 'FA-203', V((0, s * .2475, 1)), r, 'ring', 'ring', s * Y)
     obj('FA-205__' + n, 'FA-205', V((0, s * .160, 1)), r, 'adapter', 'adapter', Z, bench_step='BA01',
         holes=rec(((0, s * .210, 1), s * Y, .100, .100)))
@@ -504,8 +588,8 @@ eye_b = b_eye[0] + V((.066, 0, 0))
 obj('FA-221__001', 'FA-221-A', eye_a, I4, 'rear-fittings', 'rear', -X)
 obj('FA-221__002', 'FA-221-A', eye_b, RX, 'ring', 'ring', -X)
 obj('FA-222__001', 'FA-222-A', a_tap[0] + V((-.005, 0, 0)), I4, 'rear-fittings', 'rear', -X,
-    holes=rec((a_tap[0] + V((-.010, 0, 0)), -X, .013, .010)))       # the slot end its screw takes
-obj('FA-222__002', 'FA-222-A', b_tap[0] + V((-.005, 0, -.009)), RX, 'ring', 'ring', -X,
+    holes=rec((a_tap[0] + V((-.010, 0, 0)), -X, .013, .010)))
+obj('FA-222__002', 'FA-222-A', b_tap[0] + V((-.005, 0, 0)), RX, 'ring', 'ring', -X,
     holes=rec((b_tap[0] + V((-.010, 0, 0)), -X, .013, .010)))
 
 KIT = {'H-24060': ('H-24060 cap', 'M24 x 60 bolt - Ankle pin caps'), 'H-24070': ('H-24070', 'M24 x 70 bolt - Actuator clevis mounts'),
@@ -531,10 +615,10 @@ def stack(bolt_id, washer_id, kind, seat, axis, owner, merge, motion, **extra):
     obj(bolt_id, kind, seat + axis * t, axis_rot(axis), merge, motion, axis, D.meshes[bmesh_name], bname, **common)
 
 
-# Pitch caps: washers on the cap face X +-570 over the new cheek taps (lower id at -Y)
+# Pitch caps: washers on the spot-face floors X +-560 over the new cheek taps (lower id at -Y)
 for s, cap, ids in ((-1, 'FA-208__001', ('001', '002')), (1, 'FA-208__002', ('005', '006'))):
     for y, n in zip((-.092, .092), ids):
-        stack('H-24060__' + n, 'W-24__' + n, 'H-24060', (s * .570, y, .942), (s, 0, 0), cap, 'rear-fittings', 'rear')
+        stack('H-24060__' + n, 'W-24__' + n, 'H-24060', (s * .560, y, .942), (s, 0, 0), cap, 'rear-fittings', 'rear')
 # Roll caps: washers on the counterbore floors Y +-385 over the ring's cap-land taps (lower id at -Z)
 for s, cap, ids in ((-1, 'FA-209__001', ('003', '004')), (1, 'FA-209__002', ('007', '008'))):
     for rec, n in zip(roll_taps[s], ids):

@@ -4,7 +4,8 @@
       -P models/foot-fa02/src/foot_fix_check.py
 Reads the actuators from actuators.blend read-only. Distances in mm: nearest surface between
 vertex/face-centre samples and BVHs, both ways; overlap from BVH triangle tests. Exits 1 on a
-miss: pitch >= 10 to frame/ring/guards, >= 8 to the plate, plate +Z lift clear at -20/0/+20,
+miss: pitch >= 10 to frame/ring/guards, >= 8 to the plate, plate +Z lift clear at -20/0/+20 (past
+the actuator, clevis B with its pin set and bolts, and the rear ankle hardware),
 roll >= 10 to the cradle, forefoot >= 10 to FA-102 outside the bracket seat, cradle >= 16 to
 the plate and >= 25 to the guards outside 40 mm of receivers.
 """
@@ -126,10 +127,16 @@ for n, (d, phi, at) in worst.items():
     need('pitch vs %s (worst at %+d deg)' % (n, phi), d, 8 if n == 'FA-401-L__001' else 10)
 # plate +Z lift past the installed actuator
 pl = O['FA-401-L__001']
+# ... and past clevis B with its eye pin, keeper and bolts (ring) and the rear ankle hardware (review 08a r1)
+on_ring = [O['FA-220__002']] + [o for o in HW if o['motion_group'] == 'ring']
+static = [O['FA-220__001']] + [o for o in HW if o['motion_group'] == 'rear']
+ts = geo(static)[0]
 for phi in (-20, 0, 20):
     mv, _ = pose('pitch', Matrix.Identity(4), B, E, ring_m(phi) @ E)
     ta = geo(acts('pitch'), mv)[0]
-    hit = next((k for k in range(0, 500, 5) if geo([pl], lambda o, k=k: Matrix.Translation((0, 0, k / 1000)))[0].overlap(ta)), None)
+    tb = geo(on_ring, lambda o, M=ring_m(phi): M)[0]
+    hit = next((k for k in range(0, 500, 5) if any(geo([pl], lambda o, k=k: Matrix.Translation((0, 0, k / 1000)))[0].overlap(t)
+                                                   for t in (ta, tb, ts))), None)
     print('plate lift at %+d deg: %s' % (phi, 'clear 500 mm' if hit is None else 'hits at %d mm' % hit))
     if hit is not None:
         fails.append('plate lift %d' % phi)
