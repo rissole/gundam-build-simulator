@@ -1387,6 +1387,41 @@ def right_foot_ride(ride, receiver):
     assert deck-.8-near>=.4 and far-deck-.8>=.4, ("right foot ride platform in the kit aisle", deck, near, far)
 
 
+def leg_member_rides(rides, tasks, data):
+    """Where the leg members' ride platforms hang (crane ride clearance,
+    2026-12-22). Seated, each deck stands outside the leg rig's walkways in
+    plan, so a walkway at any stop leaves it room; the crane's own final
+    approach does not sweep the platform. The spars' decks already stood
+    outside the right walkway (side +x, 4.15 m) and the right fork's between
+    the walkway leaves beyond its seat (side +z, 3.7 m).
+    - The left fork takes the right fork's place: its old deck (3.85 m out,
+      14 degrees off +z toward +x) overlapped a right walkway leaf when seated.
+    - Both shins hang theirs 5.15 m out along +x turned 33.5 degrees toward
+      +z: seated outside the right walkway (0.15 m), and at the pickup in the
+      gap the racks leave beyond the forks' short members and between the
+      shin and spar members (0.15 m). The left shin's old deck (toward -x,
+      +z) stood on the left walkway and the shin cradle, the right shin's on
+      the right walkway. A deck further along +z would leave the crane park
+      and the boarding spot by the console hanging in the closed upper
+      leaves; one toward -z would put the hook's long spreader in them.
+    Every route is ridden end to end in its own stage by crane_ride_legs_test
+    (left) and crane_ride_right_leg_test (right)."""
+    turn=math.radians(33.5)
+    for key in ("shin","right_shin"):
+        rides[key].update(side=[r(math.cos(turn)),0,r(math.sin(turn))],offset=5.15)
+    rides["fork"].update(side=[0,0,1],offset=3.7)
+    galleries=data["rail"]["galleries"]
+    for key,ride in rides.items():
+        if key not in ("shin","fork","spar","right_shin","right_fork","right_spar"):continue
+        seat=tasks[key]["receiver_pose"]["position"]
+        side=ride["side"];length=math.hypot(side[0],side[2])
+        x=seat[0]+ride["offset"]*side[0]/length-LIMB_X
+        # The deck (crane_ride bounds: 1.6 m square, turned with the side)
+        # clears the walkways' outer edge, or sits between their leaves.
+        reach=.8*(abs(side[0])+abs(side[2]))/length
+        assert abs(x)-reach>=galleries["deck"][1]+.1 or abs(x)+reach<=galleries["leaf"], (key, "seated ride deck on a leg rig walkway", x)
+
+
 def foot_bay_audit(layout, data):
     """The Foot Bay tidy (FA-02 identity switch Phase 4): the bays' floor pads
     never overlap; the cradle rack and both foot panels stand inside the Foot
@@ -1596,6 +1631,7 @@ def delivery_inputs(layout, data):
         task["up_y"]=6.88;task["console_position"]=data["crane"]["console"]
         task["overhead_y"]=23.0
         task["park_position"]=list(park)
+    leg_member_rides(layout["crane"]["ride"]["routes"],layout["crane"]["tasks"],data)
     layout["crane"]["tasks"].pop("foot",None)
     layout["crane"]["tasks"]["foot_cradle"]=cradle_task(data,carrier,park)
     order=layout["crane"]["order"]

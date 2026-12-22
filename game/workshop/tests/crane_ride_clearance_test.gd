@@ -10,21 +10,20 @@ extends "res://tests/kit/crane_ride_check.gd"
 ## 2. C01 ridden end to end, every free leg flown with the ride's swept moves
 ##    as held keys fly it: call, board, down into the pickup zone, clamp, lift,
 ##    across, land, seat, release, lift away and step down.
-## The hip's rig trips are judged and ridden in their own stages
-## (crane_ride_hip_test); the hip delivery is crane_ride_test's; the shin,
-## crane_ride_routes_test's; every trip, the requested journey diagnostic's.
+## The hip's and the legs' trips are judged and ridden in their own stages
+## (crane_ride_hip_test, crane_ride_legs_test, crane_ride_right_leg_test); the
+## hip delivery is crane_ride_test's; every trip, the requested journey
+## diagnostic's.
 ## Route end -> why it is blocked in this world. A listed end that comes up
-## clear fails, so the list only shrinks. The arm, head and backpack entries
-## are out of scope until those are built (the look demo covers the foot,
-## legs and hip).
+## clear fails, so the list only shrinks. All but the right shin's are out of
+## scope until the head, arms and backpack are built (the look demo covers the
+## foot, legs and hip).
 const KNOWN := {
 	"left_arm pickup":"the left leg gallery stands there until the legs are docked; clear in the right_arm stage",
 	"right_arm pickup":"the right leg gallery stands there until the legs are docked; clear in the right_arm stage",
+	"right_shin pickup":"the left spar waits on its rack until the left leg takes it; judged and ridden in right_leg_build (crane_ride_right_leg_test)",
 	"head_top_to_fixture pickup":"the left leg gallery's stair; clear in the right_arm stage",
 	"head_crown_to_fixture pickup":"the left leg gallery's deck; clear in the right_arm stage",
-	"shin seat":"open, pre-existing: the seated platform overlaps the left leg gallery and the shin cradle",
-	"fork seat":"open, pre-existing: the seated platform overlaps a right leg gallery leaf",
-	"right_shin seat":"open, pre-existing: the seated platform overlaps the right leg gallery",
 	"head_baseplate_to_fixture seat":"open, out of scope until the head is built: the seated platform overlaps the hall's PV-111 shelf",
 	"backpack pickup":"open, out of scope until the backpack is built: the hip gallery's east deck (x 5.6-6.5, z 12-14.6) under the platform, in every stage",
 	"head_baseplate pickup":"open, out of scope until the head is built: the hip gallery's east deck under the platform, in every stage",
