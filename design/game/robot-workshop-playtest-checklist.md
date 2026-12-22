@@ -230,8 +230,11 @@ changes". The table of answers is in the design README.
 The shared Blender kit ([NOTES](../../models/rig-kit/NOTES.md)): 25 GLBs, models
 only, not wired into the game. Automated: `check.py` passes all 25 (one piece
 each, normals outward, metres). Inspected: the contact sheet and five close-ups
-from a 1.7 m eye in `models/rig-kit/output/renders/`. A fresh reviewer judges
-them against T1/T2 before any rig uses them. No player text.
+from a 1.7 m eye in `models/rig-kit/output/renders/`. Reviewed by a fresh
+agent (2026-12-23): fix first. Fixed: the wheel's lamp now stands above the rim
+(it was hidden from the stand), the jog lever's boot is fixed, the cylinder
+swings −20° to +90°, the selector's end notches are wide enough, rounder knobs,
+rim and lenses. No player text.
 
 - [ ] Look: the five hand controls, post, console and fittings against the T1 and
   T2 concepts, once they are in a rig.

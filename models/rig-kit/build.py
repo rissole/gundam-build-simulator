@@ -183,7 +183,8 @@ class Part:
             f.material_index = slot
         if bevel:
             bmesh.ops.recalc_face_normals(self.bm, faces=faces)
-            edges = list({e for f in faces for e in f.edges})
+            self.bm.edges.index_update()
+            edges = sorted({e for f in faces for e in f.edges}, key=lambda e: e.index)
             res = bmesh.ops.bevel(self.bm, geom=edges, offset=bevel, segments=1,
                                   affect='EDGES', clamp_overlap=True)
             for f in res["faces"]:
@@ -233,6 +234,16 @@ class Part:
         prof = [(-r*cos(pi*k/rings), max(r*sin(pi*k/rings), r*.18)) for k in range(rings+1)]
         self.lathe(mat, center, (0, 1, 0), prof, n)
 
+    def ring_solid(self, mat, base, axis, outer, inner_r, n=16):
+        """Closed solid of revolution with a through hole: `outer` is the (t, r)
+        profile from bottom to top, the hole a cylinder of radius inner_r."""
+        a, u, w = basis(axis)
+        b = Vector(base)
+        ring = lambda t, r: [b + a*t + r*(u*cos(tau*i/n) + w*sin(tau*i/n)) for i in range(n)]
+        t0, t1 = outer[0][0], outer[-1][0]
+        rings = [ring(t, r) for t, r in outer] + [ring(t1, inner_r), ring(t0, inner_r)]
+        self.loft(rings, mat, smooth=True, closed=True)
+
     def torus(self, mat, center, axis, R, r, nu=24, nv=8):
         a, u, w = basis(axis)
         c = Vector(center)
@@ -255,22 +266,10 @@ class Part:
             rings.append([p + r*(u*cos(tau*j/n) + w*sin(tau*j/n)) for j in range(n)])
         self.loft(rings, mat, smooth=True)
 
-    def lens(self, center, axis, r=.009, hood=False):
-        """Lamp bezel (graphite) and hood (slate); the lens itself is a separate part."""
+    def lens(self, center, axis, r=.009):
+        """Lamp bezel (graphite); the lens itself is a separate part (lens_part)."""
         a = Vector(axis).normalized()
-        c = Vector(center)
-        self.lathe("graphite", c - a*.001, a, [(0, r+.004), (.004, r+.004)], 8, phase=pi/8)
-        if hood:
-            up = V(0, 1, 0) if abs(a.y) < .9 else V(0, 0, -1)
-            side = a.cross(up).normalized()
-            w = 2*(r+.006)
-            m = Matrix((side, up, a)).transposed().to_4x4()
-            m.translation = c
-            with self.frame(m):
-                self.span("slate", (-w/2, r+.003, -.001), (w/2, r+.008, .02))
-                cheek = [(-.001, r+.003), (.02, r+.003), (-.001, -r*.3)]
-                self.prism("slate", cheek, 'x', w/2-.004, w/2)
-                self.prism("slate", cheek, 'x', -w/2, -w/2+.004)
+        self.lathe("graphite", Vector(center) - a*.001, a, [(0, r+.004), (.004, r+.004)], lens_sides(r))
 
     def mesh(self, name):
         bm = self.bm
@@ -287,12 +286,16 @@ class Part:
         return me
 
 
+def lens_sides(r):
+    return 16 if r < .012 else 28
+
+
 def lens_part(center, axis, r=.009):
     """The emissive lens, a separate node so the game can swap its material."""
     p = Part()
     a = Vector(axis).normalized()
     p.lathe("lamp", Vector(center) - a*.002, a,
-            [(0, r), (.007, r), (.0095, r*.6)], 8, phase=pi/8)
+            [(0, r), (.007, r), (.0085, r*.85), (.0098, r*.5)], lens_sides(r))
     return p
 
 
@@ -328,22 +331,20 @@ def duct_cover(p, z0, z1, w=.22):
     p.span("deep_slate", (-w/2-.02, 0, z1), (w/2+.02, .006, z0))
 
 
-def gate_plate(p, slot_lo, slot_hi, size, pockets=(), pocket_depth=0, t=.006):
-    """Plate in its own frame (u = X, v toward the operator, n = +Y up), built
-    from strips around a main slot along u plus notch pockets toward -v (away
-    from the operator, as the bars of the user's "|____|__|" gate)."""
+def gate_plate(p, pockets, back, size, w=.011, t=.006):
+    """Gate plate in its own frame (u = X, v toward the operator, n = +Y up):
+    strips around a main slot along u (half-width w across) and notch pockets
+    toward -v, away from the operator, as the bars of the user's "|____|__|"
+    gate. `pockets` lists (u, half-width in u); each pocket runs back to v = back."""
     (u0, u1), (v0, v1) = size
-    w = .011
-    a, b = slot_lo - w, slot_hi + w
-    back = -(pocket_depth + w) if pockets else -w
+    cuts = sorted(pockets)
+    a, b = cuts[0][0] - cuts[0][1], cuts[-1][0] + cuts[-1][1]
     p.span("steel", (u0, 0, w), (u1, t, v1))
     p.span("steel", (u0, 0, -w), (a, t, w))
     p.span("steel", (b, 0, -w), (u1, t, w))
-    if pockets:
-        cuts = sorted(pockets)
-        edges = [u0] + [c for u in cuts for c in (u-w, u+w)] + [u1]
-        for k in range(0, len(edges), 2):
-            p.span("steel", (edges[k], 0, back), (edges[k+1], t, -w))
+    edges = [u0] + [c for u, h in cuts for c in (u-h, u+h)] + [u1]
+    for k in range(0, len(edges), 2):
+        p.span("steel", (edges[k], 0, back), (edges[k+1], t, -w))
     p.span("steel", (u0, 0, v0), (u1, t, back))
     # Dark floor seen through the slot.
     p.span("graphite", (a-.002, -.006, back-.002), (b+.002, .001, w+.002))
@@ -375,16 +376,22 @@ def back_plate(p, w, y0, y1, bolts):
 
 
 def knob_ball(p, y, r=.025):
-    p.sphere("graphite", (0, y, 0), r, 10, 6)
+    p.sphere("graphite", (0, y, 0), r, 14, 9)
 
 
 def lever_shaft(p, y0, y1, r=.0105):
     p.lathe("yellow", (0, y0, 0), (0, 1, 0), [(0, r), (y1-y0, r)], 10)
 
 
-def boot(p, r0=.026, r1=.011, h=.05):
-    p.lathe("rubber", (0, -.004, 0), (0, 1, 0),
-            [(0, r0), (.012, r0), (.024, (r0+r1)/2*1.1), (.038, r1*1.3), (h, r1*1.05)], 10)
+BOOT_MOUTH = .0145   # boot hole radius; the lever's ball (r .0135) turns inside it
+
+
+def boot(p, base, r0, h):
+    """Fixed rubber bellows standing on `base`, height h, with a hole for the lever."""
+    k = (r0 - BOOT_MOUTH - .002)/3
+    prof = [(0, r0), (h*.2, r0), (h*.42, r0-k*1.8), (h*.62, r0-k*1.4), (h*.84, r0-k*2.8),
+            (h, BOOT_MOUTH+.0015)]
+    p.ring_solid("rubber", Vector(base) - V(0, .001, 0), (0, 1, 0), prof, BOOT_MOUTH, 12)
 
 
 # ------------------------------------------------------------- hand controls
@@ -467,34 +474,37 @@ def jog_lever(console=False):
     the block inside the cabinet and a shorter lever."""
     p = Part()
     if console:
-        top = .006
+        plate = .006
         p.span("deep_slate", (-.045, -.11, -.045), (.045, .0005, .045))
-        with p.frame(rot((0, 1, 0), 90)):
-            gate_plate(p, -.035, .035, ((-.055, .055), (-.05, .05)), t=top)
+        p.span("steel", (-.05, 0, -.055), (.05, plate, .055))
         arrow(p, -.032, 0, .06, .009)
         arrow(p, .032, 0, .06, .009)
-        pivot, shaft, knob = V(0, top, 0), .2, .222
+        c, h, r0, r_shaft, r_knob, knob = V(0, plate, 0), .026, .023, .0095, .024, .222
     else:
         back_plate(p, .15, -.115, .07, [(-.055, -.095), (.055, -.095)])
         p.span("deep_slate", (-.07, -.05, .011), (.07, .07, .142), .004)
         for s in (-1, 1):
             p.prism("slate", [(.011, -.05), (.011, -.1), (.1, -.05)], 'x', s*.05-.006, s*.05+.006)
-        top = .07
-        with p.frame(move(0, top, .077) @ rot((0, 1, 0), 90)):
-            gate_plate(p, -.045, .045, ((-.06, .06), (-.058, .058)))
-        with p.frame(move(0, top, .077)):
+        plate = .076
+        p.span("steel", (-.058, .07, .017), (.058, plate, .137))
+        with p.frame(move(0, .07, .077)):
             arrow(p, -.04, 0, .075, .011)
             arrow(p, .04, 0, .075, .011)
         side_ports(p, .07)
         p.lens((-.035, .025, .142), (0, 0, 1))
-        pivot, shaft, knob = V(0, top+.006, .077), .4, .42
+        c, h, r0, r_shaft, r_knob, knob = V(0, plate, .077), .032, .027, .0105, .025, .496 - .076
+    boot(p, c, r0, h)
     root = obj("JogLeverConsole" if console else "JogLever", p)
     if not console:
         obj("Lamp", lens_part((-.035, .025, .142), (0, 0, 1)), parent=root)
+    # The pivot is the ball's centre, 2 mm under the boot's mouth. Knob height is
+    # unchanged from the first build (post 0.496 m above the mount, console 0.228).
+    pivot = c + V(0, h - .002, 0)
+    knob -= h - .002
     q = Part()
-    boot(q, .024 if console else .026, .0105)
-    lever_shaft(q, .03, shaft, .0095 if console else .0105)
-    knob_ball(q, knob, .024 if console else .025)
+    q.sphere("rubber", (0, 0, 0), BOOT_MOUTH - .001, 12, 6)
+    lever_shaft(q, 0, knob - r_knob*.6, r_shaft)
+    knob_ball(q, knob, r_knob)
     lever = obj("Lever", q, pivot, root)
     obj("Hand", None, (0, knob, 0), lever)
 
@@ -505,6 +515,7 @@ def jog_lever_console():
 
 SEL_DEPTH = .12     # pivot depth under the gate plate
 SEL_POCKET = -12.0  # degrees from the main slot into a notch (negative: away from the operator)
+SEL_SHAFT_R = .0105
 
 
 def selector(notches, name):
@@ -520,20 +531,26 @@ def selector(notches, name):
     mid = V(0, (yb+yf)/2, (zf+.012)/2)
     n = V(0, cos(slope), sin(slope))
     gate = move(*mid) @ rot((1, 0, 0), degrees(slope))
-    us = [SEL_DEPTH*tan(radians(g)) for g in notches]
-    depth = max(SEL_DEPTH*tan(radians(abs(SEL_POCKET)))/cos(radians(g)) for g in notches)
+    # A shaft of radius r tilted by gamma crosses the plate as an ellipse r/cos(gamma)
+    # wide in u, and its centre moves t*tan(gamma) through the plate's thickness t.
+    r, t, clear = SEL_SHAFT_R, .006, .0005
+    tb = tan(radians(abs(SEL_POCKET)))
+    pockets = [(SEL_DEPTH*tan(radians(g)), max(.011, r/cos(radians(g)) + t*abs(tan(radians(g))) + clear))
+               for g in notches]
+    back = -max((SEL_DEPTH+t)*tb/cos(radians(g)) + r*sqrt(1 + (tb/cos(radians(g)))**2) + clear
+                for g in notches)
     with p.frame(gate):
-        gate_plate(p, min(us), max(us), ((-.075, .075), (-.065, .05)), us, depth)
+        gate_plate(p, pockets, back, ((-.075, .075), (-.065, .05)), t=t)
     root = obj(name, p)
     obj("Lamp", lens_part((.045, -.02, zf), (0, 0, 1)), parent=root)
     pivot_pt = mid - n*SEL_DEPTH
     piv = obj("Pivot", None, tuple(pivot_pt), root, rot((1, 0, 0), degrees(slope)))
     q = Part()
     q.sphere("steel", (0, 0, 0), .02, 10, 5)
-    lever_shaft(q, .0, .5, .0105)
+    lever_shaft(q, .0, .5, SEL_SHAFT_R)
     q.lathe("steel", (0, .495, 0), (0, 1, 0), [(0, .014), (.012, .014)], 10)
     q.lathe("graphite", (0, .505, 0), (0, 1, 0),
-            [(0, .017), (.01, .021), (.05, .024), (.064, .02), (.07, .012)], 10)
+            [(0, .017), (.01, .021), (.03, .0235), (.05, .024), (.06, .022), (.066, .018), (.07, .011)], 16)
     g, b = notches[1], SEL_POCKET
     lever = obj("Lever", q, (0, 0, 0), piv, rot((0, 0, 1), -g) @ rot((1, 0, 0), b))
     obj("Hand", None, (0, .54, 0), lever)
@@ -555,10 +572,14 @@ def hand_wheel(parent=None, at=(0, 0, 0), m=None):
     for sx in (-1, 1):
         for sy in (-1, 1):
             p.bolt((sx*.048, sy*.048, .016), (0, 0, 1))
-    p.lathe("deep_slate", (0, 0, .014), (0, 0, 1), [(0, .046), (.034, .046), (.046, .036)], 12)
-    p.lens((0, -.057, .016), (0, 0, 1), .0065, hood=False)
+    p.lathe("deep_slate", (0, 0, .014), (0, 0, 1), [(0, .046), (.034, .046), (.046, .036)], 16)
+    p.span("deep_slate", (-.018, .06, 0), (.018, .214, .014), .002)
+    p.bolt((0, .1, .014), (0, 0, 1), .007, .005)
+    p.span("slate", (-.024, .2, 0), (.024, .246, .036), .003)
+    lamp_c, lamp_a = V(0, .222, .036), V(0, sin(radians(15)), cos(radians(15)))
+    p.lens(lamp_c, lamp_a, .0075)
     root = obj("HandWheel", p, at, parent, m)
-    obj("Lamp", lens_part((0, -.057, .016), (0, 0, 1), .0065), parent=root)
+    obj("Lamp", lens_part(lamp_c, lamp_a, .0075), parent=root)
     q = Part()
     q.lathe("steel", (0, 0, -.1), (0, 0, 1), [(0, .018), (.11, .018)], 10)
     q.lathe("steel", (0, 0, -.035), (0, 0, 1), [(0, .028), (.006, .036), (.05, .036), (.06, .028)], 12)
@@ -568,10 +589,10 @@ def hand_wheel(parent=None, at=(0, 0, 0), m=None):
         t = tau*k/3 + pi/2
         d = V(cos(t), sin(t), 0)
         q.sweep("steel", [d*.03 + V(0, 0, 0), d*.11 + V(0, 0, .012), d*(rim-.004) + V(0, 0, .02)], .0105, 8)
-    q.torus("graphite", (0, 0, .02), (0, 0, 1), rim, .0175, 28, 6)
+    q.torus("graphite", (0, 0, .02), (0, 0, 1), rim, .0175, 36, 8)
     q.lathe("steel", (rim, 0, .02), (0, 0, 1), [(0, .0075), (.05, .0075)], 8)
     q.lathe("graphite", (rim, 0, .052), (0, 0, 1),
-            [(0, .012), (.008, .016), (.055, .017), (.068, .012)], 10)
+            [(0, .012), (.008, .016), (.03, .0175), (.055, .017), (.063, .015), (.068, .01)], 14)
     wheel = obj("Wheel", q, (0, 0, .135), root)
     obj("Hand", None, (rim, 0, .085), wheel)
     return root
@@ -667,7 +688,7 @@ def toggle_push():
     p.lathe("slate", (0, yp, -.262), (0, 0, 1), [(0, .02), (.015, .024), (.03, .024)], 12)
     pin_x(p, A[0], A[1], .036)
     p.span("slate", (.034, .014, -.02), (.058, .04, .02), .002)
-    p.lens((.046, .027, .02), (0, 0, 1), .006, hood=False)
+    p.lens((.046, .027, .02), (0, 0, 1), .006)
     root = obj("ToggleClamp", p)
     obj("Lamp", lens_part((.046, .027, .02), (0, 0, 1), .006), parent=root)
     q = Part()
@@ -705,7 +726,7 @@ def toggle_hold():
         p.prism("slate", cheek, 'x', .024 if s > 0 else -.036, .036 if s > 0 else -.024, .002)
     pin_x(p, A[0], A[1], .04)
     pin_x(p, D[0], D[1], .04)
-    p.lens((.0, .037, .105), (0, 0, 1), .006, hood=False)
+    p.lens((.0, .037, .105), (0, 0, 1), .006)
     root = obj("ToggleClampHold", p)
     obj("Lamp", lens_part((0, .037, .105), (0, 0, 1), .006), parent=root)
     q = Part()
@@ -831,29 +852,32 @@ def clevis_bracket_glb():
 
 
 CYL_L0, CYL_STROKE = .66, .25
+CYL_PIN = .10       # pin above the base clevis's underside: room to swing 15 degrees down
 
 
 def cylinder():
     """Hydraulic cylinder: base pin at the origin, rod toward -Z.
     BaseClevis is fixed; Barrel pivots about X; Barrel/Rod slides along -Z."""
     p = Part()
-    with p.frame(move(0, -.075, 0)):
-        clevis_bracket(p, .075)
+    with p.frame(move(0, -CYL_PIN, 0)):
+        clevis_bracket(p, CYL_PIN)
     obj("BaseClevis", p)
     q = Part()
     q.lathe("yellow", (-.022, 0, 0), (1, 0, 0), [(0, .03), (.044, .03)], 14)
-    q.span("yellow", (-.022, -.024, -.07), (.022, .024, -.012), .003)
-    q.span("yellow", (-.056, -.056, -.12), (.056, .056, -.065), .005)
-    q.lathe("yellow", (0, 0, -.121), (0, 0, -1), [(0, .046), (.272, .046)], 20)
-    q.span("yellow", (-.056, -.056, -.44), (.056, .056, -.39), .005)
-    q.hexa("steel", (0, 0, -.44), (0, 0, -1), .034, .015)
-    q.lathe("rubber", (0, 0, -.454), (0, 0, -1), [(0, .026), (.006, .026)], 12)
+    # The head starts 0.085 from the pin so its tie-rod nuts clear the cheeks at 15 degrees down.
+    h0 = -.085
+    q.span("yellow", (-.022, -.024, h0-.005), (.022, .024, -.012), .003)
+    q.span("yellow", (-.056, -.056, h0-.055), (.056, .056, h0), .005)
+    q.lathe("yellow", (0, 0, h0-.056), (0, 0, -1), [(0, .046), (.272, .046)], 20)
+    q.span("yellow", (-.056, -.056, h0-.375), (.056, .056, h0-.325), .005)
+    q.hexa("steel", (0, 0, h0-.375), (0, 0, -1), .034, .015)
+    q.lathe("rubber", (0, 0, h0-.389), (0, 0, -1), [(0, .026), (.006, .026)], 12)
     for sx in (-1, 1):
         for sy in (-1, 1):
-            q.lathe("steel", (sx*.046, sy*.046, -.068), (0, 0, -1), [(0, .006), (.37, .006)], 6)
-            q.hexa("steel", (sx*.046, sy*.046, -.065), (0, 0, 1), .009, .008)
-            q.hexa("steel", (sx*.046, sy*.046, -.44), (0, 0, -1), .009, .008)
-    for z in (-.0925, -.415):
+            q.lathe("steel", (sx*.046, sy*.046, h0-.003), (0, 0, -1), [(0, .006), (.37, .006)], 6)
+            q.hexa("steel", (sx*.046, sy*.046, h0), (0, 0, 1), .009, .008)
+            q.hexa("steel", (sx*.046, sy*.046, h0-.375), (0, 0, -1), .009, .008)
+    for z in (h0-.0275, h0-.35):
         q.hexa("steel", (0, .056, z), (0, 1, 0), .011, .014)
         q.lathe("steel", (-.004, .066, z), (1, 0, 0), [(0, .008), (.036, .008)], 8)
         q.hexa("steel", (.03, .066, z), (1, 0, 0), .0105, .02)
@@ -1040,7 +1064,7 @@ def status_lamp():
         p.prism("slate", [(.039, .086), (.062, .086), (.039, .045)], 'x', s*.044-.006, s*.044+.006)
     c = V(0, .047, .039)
     a = V(0, sin(radians(18)), cos(radians(18)))
-    p.lathe("graphite", c - a*.004, a, [(0, .03), (.008, .03), (.01, .027)], 16)
+    p.lathe("graphite", c - a*.004, a, [(0, .03), (.008, .03), (.01, .027)], 28)
     root = obj("StatusLamp", p)
     obj("Lens", lens_part(c + a*.006, a, .022), parent=root)
 

@@ -8,13 +8,17 @@ sessions wire them to `scripts/rig_controls.gd`, which is on the pilot branch.
 
 [Contact sheet](output/renders/contact-sheet.jpg) · close-ups from the player's eye (1.7 m, 0.8–1.4 m away):
 [grab handle](output/renders/closeup-grab-handle.jpg) · [jog lever](output/renders/closeup-jog-lever.jpg) ·
-[selector](output/renders/closeup-selector.jpg) · [hand wheel](output/renders/closeup-hand-wheel.jpg) ·
+[selector](output/renders/closeup-selector.jpg) · [hand wheel](output/renders/closeup-hand-wheel.jpg)
+([from its stand](output/renders/closeup-hand-wheel-stand.jpg)) ·
 [toggle clamps](output/renders/closeup-toggle-clamp.jpg) · [manifest](output/manifest.csv)
 
 ## Rebuild and check
 
-Run from the repository root with Blender 5.2. The build is deterministic: a
-rebuild gives byte-identical GLBs.
+Run from the repository root with Blender 5.2. A rebuild gives the same
+geometry, but not always the same bytes: in `clevis_bracket`, `cylinder` and
+`lead_screw` the glTF exporter writes one smooth lathe's triangles in a
+different order from run to run (18–60 bytes of one index buffer). Compare
+GLBs by geometry, not by checksum.
 
 ```sh
 blender -b --factory-startup --python-exit-code 1 --python models/rig-kit/build.py   # [-- name ...]
@@ -78,12 +82,12 @@ B4 budget in brackets where the language gives one.
 | `grab_handle` | 0.29 × 0.05 × 0.11 | 536 (300–900) | Centre of its two foot pads, on any face of the member it moves; the loop stands out along +Z | None: it rides on the member | `Hand` (0, 0, 0.095), grip along X |
 | `lock_pin` | 0.12 × 0.10 × 0.17 | 652 | Bottom of the lug's base plate (horizontal face) | `Pin` at (0, 0.07, 0.004): slides **+Z** 0 to 0.09 to pull out. Rest: home | `Hand` = ring, `Pin` + (0, 0, 0.06) |
 | `brace_slide` | 0.70 × 0.24 × 0.18 | 1,212 | Bottom of the two saddle base plates | `Slide` at the sleeve mouth (0.235, 0.10, 0): **+X** 0 to 0.30. `Pin` at (0.2175, 0.175, 0): **+Y** 0 to 0.05. Rest: slide in, pin home | `Hand` = slide handle (0.215, 0, 0) in `Slide`; `PinHand` = ring |
-| `jog_lever` | 0.20 × 0.64 × 0.15 | 776 (300–900) | Back face of the bracket, on a vertical face. Bolts to `control_post`'s `Mount_Control` | `Lever` at (0, 0.076, 0.077): `rotation.x` ±25°; positive tips the knob toward the player (+Z). Rest: 0 (spring centre) | `Hand` (0, 0.42, 0) in `Lever`, Ø50 knob |
-| `jog_lever_console` | 0.10 × 0.36 × 0.11 | 412 | Top of the console lid at a `Mount_i`. The valve block hangs below, inside the cabinet | `Lever` at (0, 0.006, 0): `rotation.x` ±25° | `Hand` (0, 0.222, 0) |
-| `selector_table`, `selector_3way` | 0.20 × 0.63 × 0.18 | 752 | Back face of the gate box's bracket, on a vertical face (`Mount_Control`) | `Pivot` at (0, −0.058, 0.058) is tilted 15.9° with the gate plate. `Lever.basis = Basis(Z, −γ) · Basis(X, β)` in `Pivot` space. γ is the notch angle, positive to the player's right. β = −12° seats the lever in a notch (away from the player), and β = 0 is the main slot. Rest: notch 2, seated | `Hand` (0, 0.54, 0) in `Lever` |
-| `hand_wheel` | 0.40 × 0.40 × 0.26 | 984 (300–900) | Back of the flange bearing, on a vertical face. The axis is +Z, toward the player | `Wheel` at (0, 0, 0.135): `rotation.z`. **Clockwise as the player sees it is negative.** The spinner sits at 3 o'clock at rest | `Hand` = spinner knob (0.185, 0, 0.085) in `Wheel` |
-| `toggle_clamp` (push) | 0.12 × 0.15 × 0.67 | 1,148 | Bottom of the base plate. The plunger pushes toward **−Z** | Over-centre slider-crank, see [Toggle clamps](#toggle-clamps). Rest: closed | `Hand` (0, −0.086, 0.235) in `Handle` |
-| `toggle_clamp_hold` (hold-down, T2) | 0.12 × 0.25 × 0.62 | 1,256 | Bottom of the base plate. The arm reaches toward −Z | Over-centre four-bar, see [Toggle clamps](#toggle-clamps). Rest: closed | `Hand` (0, −0.086, 0.235) in `Handle` |
+| `jog_lever` | 0.20 × 0.64 × 0.15 | 1,240 (300–900) | Back face of the bracket, on a vertical face. Bolts to `control_post`'s `Mount_Control` | `Lever` at (0, 0.106, 0.077), the centre of a rubber ball in the mouth of the fixed bellows boot: `rotation.x` ±25°; positive tips the knob toward the player (+Z). Rest: 0 (spring centre). The boot is part of the fixed mesh and never moves | `Hand` (0, 0.39, 0) in `Lever` (0.496 above the mount), Ø50 knob |
+| `jog_lever_console` | 0.10 × 0.36 × 0.11 | 764 | Top of the console lid at a `Mount_i`. The valve block hangs below, inside the cabinet | `Lever` at (0, 0.030, 0), in its boot's mouth: `rotation.x` ±25° | `Hand` (0, 0.198, 0) in `Lever` (0.228 above the lid) |
+| `selector_table`, `selector_3way` | 0.20 × 0.63 × 0.18 | 988 | Back face of the gate box's bracket, on a vertical face (`Mount_Control`) | `Pivot` at (0, −0.058, 0.058) is tilted 15.9° with the gate plate. `Lever.basis = Basis(Z, −γ) · Basis(X, β)` in `Pivot` space. γ is the notch angle, positive to the player's right. β = −12° seats the lever in a notch (away from the player), and β = 0 is the main slot. Each notch is r/cos γ + t·tan γ + 0.5 mm wide each side of its centre (shaft r 0.0105, plate t 0.006), so the shaft clears the plate in every notch and along the slot. Rest: notch 2, seated | `Hand` (0, 0.54, 0) in `Lever` |
+| `hand_wheel` | 0.40 × 0.45 × 0.26 | 1,556 (300–900) | Back of the flange bearing, on a vertical face. The axis is +Z, toward the player | `Wheel` at (0, 0, 0.135): `rotation.z`. **Clockwise as the player sees it is negative.** The spinner sits at 3 o'clock at rest. The pilot lamp stands on a bracket above the rim, at (0, 0.222, 0.036) tilted 15° up: a ray test sees it from 0.4–1.2 m on the axis and at 30° and 60° to it, with the wheel at rest or turned. The mount face needs no room above the flange: the bracket stands clear | `Hand` = spinner knob (0.185, 0, 0.085) in `Wheel` |
+| `toggle_clamp` (push) | 0.12 × 0.15 × 0.67 | 1,260 | Bottom of the base plate. The plunger pushes toward **−Z** | Over-centre slider-crank, see [Toggle clamps](#toggle-clamps). Rest: closed | `Hand` (0, −0.086, 0.235) in `Handle` |
+| `toggle_clamp_hold` (hold-down, T2) | 0.12 × 0.25 × 0.62 | 1,368 | Bottom of the base plate. The arm reaches toward −Z | Over-centre four-bar, see [Toggle clamps](#toggle-clamps). Rest: closed | `Hand` (0, −0.086, 0.235) in `Handle` |
 
 Notch angles for the selectors:
 - `selector_table`: **γ = −25°, +8.33°, +25°**. From the stand, left to right,
@@ -97,19 +101,19 @@ Notch angles for the selectors:
 | GLB | Size | Tris | Origin | Mount points and notes |
 |---|---|---|---|---|
 | `control_post` (P1) | 0.32 × 0.63 × 0.71 | 768 (400) | Floor, under the post | SHS 100 post, 0.63 m tall, on a 300 × 300 × 20 base plate with four anchors on a grout pad. **`Mount_Control` (0, 0.55, 0.05)** on the +Z face takes `jog_lever` or a selector. The `Hoses` node runs from the lever's port ferrules at (±0.09, 0.47, 0.13), clipped down the post's sides, into a floor duct cover that is open at z = −0.55 for the rig's duct run. Hide `Hoses` if no hydraulic lever is fitted. Assembled heights: jog-lever knob **1.05 m**, selector knob 1.03 m (seated) |
-| `console_pedestal` (P2) | 0.65 × 0.99 × 0.73 | 1,276 (1,200) | Floor, centre of the plinth | 0.60 × 0.35 cabinet on a plinth with a 0.06 m toe recess and four anchor tabs. The lid is sloped 15° toward the player, 0.90 m at its centre. Side door (+X) with two hinges and a latch; cable gland and conduit into a rear floor duct. **`Mount_1..3`** at x −0.17 / 0 / +0.17 sit on the lid, with the tilt in their basis; `jog_lever_console` knobs end at about 1.13 m. `Lamp_1..3` are on the back strip, 0.07 m right of each lever |
+| `console_pedestal` (P2) | 0.65 × 0.99 × 0.73 | 1,612 (1,200) | Floor, centre of the plinth | 0.60 × 0.35 cabinet on a plinth with a 0.06 m toe recess and four anchor tabs. The lid is sloped 15° toward the player, 0.90 m at its centre. Side door (+X) with two hinges and a latch; cable gland and conduit into a rear floor duct. **`Mount_1..3`** at x −0.17 / 0 / +0.17 sit on the lid, with the tilt in their basis; `jog_lever_console` knobs end at about 1.13 m. `Lamp_1..3` are on the back strip, 0.07 m right of each lever |
 
 ### Shared fittings
 
 | GLB | Size | Tris | Origin | Moving nodes and notes |
 |---|---|---|---|---|
-| `cylinder` | 0.16 × 0.15 × 0.76 | 1,380 (800) | **Base pin centre.** The pin axis is X and the rod points **−Z** | `BaseClevis` is fixed; the underside of its base plate is at y = −0.075. `Barrel` pivots about X at the origin: aim its −Z at the rod-end pin, which must lie in the root's YZ plane. `Barrel/Rod`: `position.z = −0.66 − e`, e from 0 to 0.25 (closed pin-to-pin 0.66 m, stroke 0.25 m). `RodPin` is the rod-eye pin centre. Scale uniformly for other sizes |
+| `cylinder` | 0.16 × 0.18 × 0.76 | 1,380 (800) | **Base pin centre.** The pin axis is X and the rod points **−Z** | `BaseClevis` is fixed; the underside of its base plate is at y = −0.10. `Barrel` pivots about X at the origin: aim its −Z at the rod-end pin, which must lie in the root's YZ plane. **`Barrel.rotation.x` from −20° to +90°** is clear of the base clevis (tested at −20, −15, −10, −5, 15, 30, 60 and 90°, closed and extended); below −20° the head meets the base plate. `Barrel/Rod`: `position.z = −0.66 − e`, e from 0 to 0.25 (closed pin-to-pin 0.66 m, stroke 0.25 m). `RodPin` is the rod-eye pin centre. Scale uniformly for other sizes |
 | `clevis_bracket` | 0.16 × 0.12 × 0.13 | 532 | Bottom of the base plate | `Pin` (0, 0.075, 0), axis X, with a 0.05 gap for a 0.044 eye. The T1 clevis tile: cheeks, pin and bolted keeper |
-| `lead_screw` | 0.88 × 0.13 × 0.16 | 872 (600) | Bottom of the slate bed. The screw runs along X at y = 0.075 | `Screw`: `rotation.x = 2π · travel / lead`; the lead is per rig, e.g. 0.10 m per turn for the foot's toe carriage. `Nut` (bronze block, yellow plate): `position.x` −0.30 to +0.30. **`Mount_Wheel` (0.414, 0.075, 0)** is the end bearing's face, with +Z mapped to +X: `hand_wheel` bolts here and its `Wheel` turns with `Screw` |
+| `lead_screw` | 0.88 × 0.13 × 0.16 | 872 (600) | Bottom of the slate bed. The screw runs along X at y = 0.075 | `Screw`: `rotation.x = 2π · travel / lead`; the lead is per rig, e.g. 0.10 m per turn for the foot's toe carriage. `Nut` (bronze block, yellow plate): `position.x` −0.27 to +0.27 (at ±0.30 the plate meets the bearing housings). **`Mount_Wheel` (0.414, 0.075, 0)** is the end bearing's face, with +Z mapped to +X: `hand_wheel` bolts here and its `Wheel` turns with `Screw` |
 | `slewing_ring` | 0.94 × 1.01 × 0.41 | 1,732 (1,200) | Centre of the mount face (vertical). The axis is +Z | `Rotor` (yellow, 36 teeth) turns about Z. `Pinion` at (0, 0.426, 0) turns about Z at **−3 ×** the rotor's angle (12 teeth). The motor and gearbox sit on two side plates on the fixed ring |
 | `rail_carriage` | 1.00 × 0.09 × 0.09 | 604 (200) | Bottom of the base bar. The rail runs along X | `Carriage`: `position.x` −0.32 to +0.32. `Mount_Member` is the top of the yellow plate. No drag chain (B4: procedural) |
 | `valve_block` | 0.24 × 0.11 × 0.16 | 572 | Bottom of the foot plate | Four port fittings on the +Z face (`Ports` empty, x = −0.05, −0.016, 0.016, 0.05). Hoses are procedural |
-| `status_lamp` | 0.12 × 0.09 × 0.11 | 348 (150) | Bottom of the foot plate (horizontal) | The T1 pilot lamp: a hood with a short visor over a `Lens` tilted 18° up, so it shows from a 1.7 m eye |
+| `status_lamp` | 0.12 × 0.09 × 0.11 | 596 (150) | Bottom of the foot plate (horizontal) | The T1 pilot lamp: a hood with a short visor over a `Lens` tilted 18° up, so it shows from a 1.7 m eye |
 
 ### Platform fittings
 
@@ -138,8 +142,11 @@ The link's origin follows the handle's crank pin C. All angles are about local
 X. B is the plunger pin (push clamp) or the arm's link pin (hold-down clamp).
 
 Shared rules:
+- angle(v) = atan2(v.y, v.z), in the clamp's (z, y) plane.
 - C = A + r·(cos φ, sin φ), in the clamp's (z, y) plane.
 - `Link.position` = C, in the clamp's (z, y) plane.
+- `Link.rotation.x` = −(angle(B − C) − angle(B0 − C0)), where C0 and B0 are
+  the closed pose's pins.
 
 | Clamp | A (handle pivot) | Crank pin C | Driven part |
 |---|---|---|---|
@@ -168,7 +175,7 @@ toward the player. Mount them on a bracket at an edge, as foot.md places H4/H5.
 - **Jog lever, horizontal, knob moving up and down** (foot H2, on a post cap):
   rotate it −90° about X, then 180° about Y. The bracket then lies on the cap
   and the lever points at the player.
-- **Side throw:** turn the GLB 90° about the face normal. The gate slot turns
+- **Side throw:** turn the GLB 90° about the face normal. The cast arrows turn
   with it.
 - **Stand points** are per placement. language.md P1 puts the stand 0.8 m in
   front of the post.
@@ -180,8 +187,9 @@ language.md B5 now records them.
 
 - **Lamps sit on the control (T2), not on a hood at 1.30 m** (P1). The approved
   T2 sheet and the foot hero put each pilot lamp on the valve block, gate box,
-  flange or base. A hood over a lamp on a block hid the lens from a 1.7 m eye,
-  so control lamps have no hood. `status_lamp` (T1, hooded) is the standalone
+  wheel or clamp base. A hood over a lamp on a block hid the lens from a 1.7 m
+  eye, so control lamps have no hood. The hand wheel's lamp stands on a bracket
+  above the rim: on the flange, the hub, spokes and rim hid it from the stand. `status_lamp` (T1, hooded) is the standalone
   lamp for structures.
 - **The console lid is at 0.90 m, not 0.95, with 0.20 m levers.** A 0.45 m
   lever on a 0.95 m top would put the knob at about 1.4 m, against A3's
@@ -196,26 +204,41 @@ language.md B5 now records them.
 
 ## Open items
 
-- **Triangles: 23.5k for all 25 GLBs.**
-  - Every hand control is 412–1,256, within or near B4's 300–900.
-  - The post plus the jog lever is **1,544**, against B9's 1,500. The four
-    anchors (192) are modelled here; as MultiMesh bolts (B9) they bring it
-    under.
-  - Over B4's line figures:
+- **Triangles: 26.1k for all 25 GLBs.** Most controls are over the language's
+  budgets:
 
-    | GLB | Tris | B4 figure |
-    |---|---:|---:|
-    | `cylinder` | 1,380 | 800 |
-    | `lead_screw` | 872 | 600 |
-    | `slewing_ring` | 1,732 | 1,200 |
-    | `rail_carriage` | 604 | 200 |
-    | `status_lamp` | 348 | 150 |
-    | `control_post` | 768 | 400 |
-    | `stair_flight` | 2,688 | 1,600–2,200 |
-    | `landing` | 3,124 | 400 + rails |
+  | GLB | Tris | Budget | Over |
+  |---|---:|---:|---:|
+  | `hand_wheel` | 1,556 | 900 (B4 handle) | 73% |
+  | `toggle_clamp_hold` | 1,368 | 900 | 52% |
+  | `toggle_clamp` | 1,260 | 900 | 40% |
+  | `jog_lever` | 1,240 | 900 | 38% |
+  | `brace_slide` | 1,212 | 900 | 35% |
+  | `selector_table`, `selector_3way` | 988 | 900 | 10% |
+  | `control_post` + `jog_lever` | 2,008 | 1,500 (B9) | 34% |
+  | `control_post` + selector | 1,756 | 1,500 (B9) | 17% |
+  | `console_pedestal` | 1,612 | 1,200 (B4) | 34% |
+  | `cylinder` | 1,380 | 800 | 73% |
+  | `lead_screw` | 872 | 600 | 45% |
+  | `slewing_ring` | 1,732 | 1,200 | 44% |
+  | `rail_carriage` | 604 | 200 | 202% |
+  | `status_lamp` | 596 | 150 | 297% |
+  | `control_post` | 768 | 400 | 92% |
 
-  - Bolt heads and anchors are about a third of most of these. Instancing
-    them, as B9 proposes, is the cheap fix if a rig's budget gets tight.
+  The review round added about 450 to the jog lever (its fixed boot and ball,
+  and a rounder knob), 570 to the wheel (rounder rim and spinner, the lamp
+  bracket) and about 110 per control lamp (16-sided lenses). The status lamp's
+  28-sided lens and bezel added 250: at 8 sides it read as a stop sign. Bolt heads and anchors are about a
+  third of the fittings; instancing them (B9) is the cheap fix if a rig gets
+  tight.
+- **The platform reference GLBs are over the platform-kit budgets:**
+  `stair_flight` 2,688 for six risers against S1's 1,600–2,200 for 7–12,
+  `landing` 3,124 against L's 400, `handrail_bay` 564 against R1's 250 per
+  1.5 m. They fix the look, not the density: **`platform_kit.gd` must not copy
+  their bolt and anchor count.** platform-kit.md still lists its Blender
+  fittings as not built (about 3k in all); `stair_tread` (112), `rail_post`
+  (204) and `stringer_foot_plate` (204) here can serve as those, while the
+  assembled flight and landing are reference only.
 - **Not built:**
   - the ride-on footplate F with its grab hoop. I read "foot plate" as the
     stringer foot plate;

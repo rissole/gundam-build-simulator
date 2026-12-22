@@ -460,7 +460,8 @@ turnover box, leg cart box and tower boxes go.
 [rig hardware kit](../../../models/rig-kit/NOTES.md) settled five points:
 
 - **Lamps on the control.** Each pilot lamp sits on its own valve block, gate
-  box, wheel flange or clamp base, as T2 and the foot hero show. A hood over a
+  box, wheel or clamp base, as T2 and the foot hero show. The hand wheel's lamp
+  stands on a bracket above the rim, where the hub, spokes and rim can't hide it. A hood over a
   lamp on a block hid the lens from a 1.7 m eye, so P1 has no lamp hood. The
   hooded `status_lamp` is only for structures with no control.
 - **Two toggle clamps.** The push clamp, whose plunger pushes a jaw (foot

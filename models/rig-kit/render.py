@@ -290,6 +290,9 @@ def closeups():
     place("hand_wheel", m=mount_matrix(ls, "Mount_Wheel"))
     camera((1.35, 1.7, .55), (.45, 1.0, 0), fov, res)
     render(REN/"closeup-hand-wheel.jpg")
+    # 4b The same wheel from its stand: on the axis, 0.8 m from the rim, 1.7 m eye.
+    camera((1.35, 1.7, 0), (.55, 1.0, 0), 45, (900, 700))
+    render(REN/"closeup-hand-wheel-stand.jpg")
     # 5 Toggle clamps on a jaw beam: hold-down (T2) left, push (foot H4/H5) right.
     reset()
     top = 1.0
