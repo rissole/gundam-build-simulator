@@ -249,10 +249,16 @@ func register_parent_fixtures() -> void:
 
 ## The prepared right foot shows the foot's context mirrored (the list is
 ## authored with the frame-up left foot, which now owns every one of those parts).
+## Its solids are the left parts' authored collision (fitted boxes, as on the
+## left foot) reflected in X like their meshes; a part without any keeps its
+## mirrored bounds box. The bounds box of the 08a FA-201 had buried the right
+## leg's ankle washers and parked plug (FA-02 Phase 2 review).
 func _mirror_foot_context(body: Node3D, _original: Node3D, offset: Array) -> void:
 	var Mirror=preload("res://scripts/mirrored_sources.gd")
 	var context=Node3D.new();context.name="MirroredPreparedFootContext";body.add_child(context)
 	var frame=Transform3D(Basis.IDENTITY,AssemblyRuntime.vec(offset))
+	var kinds: Dictionary={}
+	for item_uid in game.model.items:kinds[game.model.items[item_uid].source_id]=game.model.items[item_uid].kind
 	for source_id in game.config.get("right_foot_context",[]):
 		var alias="R-"+source_id
 		Mirror.ensure(game.source,alias,source_id)
@@ -260,14 +266,33 @@ func _mirror_foot_context(body: Node3D, _original: Node3D, offset: Array) -> voi
 		var family: String=source_id.get_slice("__",0).trim_suffix("-L")
 		if not FOOT_COLLIDER_FAMILIES.has(family):continue
 		var source: Dictionary=game.source[alias]
-		var collision=CollisionShape3D.new();collision.transform=frame*source.transform
 		var mode: String=game.config.get("context_collision",{}).get(source_id,"bounds")
+		var profile: Array=game.model.definitions.parts.get(kinds.get(source_id,""),{}).get("collision_shapes",[])
+		var solids: Array=[]
 		if mode=="mesh":
-			collision.shape=source.mesh.create_trimesh_shape();collision.shape.backface_collision=true
-		else:
+			var shape=source.mesh.create_trimesh_shape();shape.backface_collision=true
+			solids.append({"shape":shape,"transform":Transform3D.IDENTITY})
+		elif profile.is_empty():
 			var bounds: AABB=source.mesh.get_aabb();var box=BoxShape3D.new();box.size=bounds.size.max(Vector3.ONE*.02)
-			collision.shape=box;collision.position+=collision.basis*bounds.get_center()
-		collision.set_meta("source_uid",alias);collision.set_meta("context_collision",mode);body.add_child(collision)
+			solids.append({"shape":box,"transform":Transform3D(Basis.IDENTITY,bounds.get_center())})
+		else:
+			for entry in SolidHandling.authored_shapes(profile,AABB()):solids.append(_reflected_solid(entry))
+		for solid in solids:
+			var collision=CollisionShape3D.new();collision.shape=solid.shape
+			collision.transform=frame*source.transform*solid.transform
+			collision.set_meta("source_uid",alias);collision.set_meta("context_collision",mode);body.add_child(collision)
+
+## An authored solid of a left part, in its reflected (R-) source's frame: the
+## pose conjugated by the X reflection. Boxes, spheres, and Y-axis cylinders
+## and capsules are their own reflections; a convex hull's points are reflected.
+static func _reflected_solid(entry: Dictionary) -> Dictionary:
+	var flip:=Basis.FLIP_X;var at: Transform3D=entry.transform
+	var shape: Shape3D=entry.shape
+	if shape is ConvexPolygonShape3D:
+		var points:=PackedVector3Array()
+		for point in shape.points:points.append(flip*point)
+		shape.points=points
+	return {"shape":shape,"transform":Transform3D(flip*at.basis*flip,flip*at.origin)}
 
 ## The jig holds the foot body where the sole support's handover pose carries it.
 static func foot_jig_home() -> Transform3D:

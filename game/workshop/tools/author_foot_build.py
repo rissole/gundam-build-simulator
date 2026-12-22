@@ -768,8 +768,23 @@ CRADLE_REGIONS = {**{k+'_l': v for k, v in CRADLE_SIDE.items()},
                   **{k+'_r': (-x1, -x0, y0, y1, z0, z1) for k, (x0, x1, y0, y1, z0, z1) in CRADLE_SIDE.items()},
                   'beam_front': (-600, 600, 170, 350, 380, 700), 'beam_rear': (-600, 600, -430, -170, 380, 700),
                   'outrigger': (-600, -200, 350, 1000, 380, 700), 'front_r': (450, 600, 350, 800, 380, 700)}
+# FA-201, the 08a roll adapter (part frame, metres): its bounds box reached
+# 22-43 mm over the flange top to its roll tab and centre boss, so the leg's
+# W-36 seats on the shin flange and the parked FA-605 plug sat inside it.
+# The right foot's mirrored context uses these boxes too (Phase 2 review).
+ADAPTER_REGIONS = {
+    'stub': ([-.05, -.34, -.08], [.05, -.21, .07]),
+    'trunnions': ([-.1, -.22, -.23], [.1, .05, .23]),
+    'hub_flange': ([-.19, -.17, -.15], [.19, -.13, .15]),
+    'frame': ([-.19, -.13, -.15], [.19, .23, .15]),
+    'rear_bracket': ([.05, .02, .1], [.33, .3, .35]),
+    'plate': ([-.27, .23, -.23], [.29, .315, .23]),
+    'boss': ([-.11, .3, -.08], [.11, .34, .07]),
+    'tab': ([.29, .23, -.23], [.37, .36, -.1]),
+}
 COLLISION_REGIONS = {
     'FA-103__001': foot_regions('FA-103__001', CRADLE_REGIONS),
+    'FA-201__001': ADAPTER_REGIONS,
     'FA-104__001': RAIL_REGIONS,
     'FA-104__002': mirrored(RAIL_REGIONS),
     'FA-105__001': {'middle': ([-.345, -.13, -.1], [.345, .13, .1]), **TOE_BEAM_ENDS,
@@ -778,11 +793,18 @@ COLLISION_REGIONS = {
                     **{k.replace('_l', '_r'): v for k, v in mirrored(HINGE_BEAM_END).items()}},
 }
 for source, regions in COLLISION_REGIONS.items():
-    shapes = []
+    shapes, fits = [], []
     for name, (lo, hi) in regions.items():
         fit = fs.fitted_box(source, lo, hi)
         assert fit is not None, (source, name)
+        fits.append(fit)
         shapes.append(dict(type='box', position=[round((a+b)/2, 4) for a, b in zip(*fit)], size=[round(b-a, 4) for a, b in zip(*fit)]))
+    if source == 'FA-201__001':
+        # Every vertex of the adapter lies in one of its boxes (none of it left
+        # without collision).
+        left = [p for t in fs.frame_triangles(source) for p in t
+                if not any(all(lo[k]-1e-4 <= p[k] <= hi[k]+1e-4 for k in range(3)) for lo, hi in fits)]
+        assert not left, (source, left[:3])
     KINDS[kind_of(source)]['collision_shapes'] = shapes
 
 definitions = dict(version=1, parts={k: {x: y for x, y in v.items() if x != 'image_source'} for k, v in KINDS.items()},
