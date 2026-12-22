@@ -82,6 +82,14 @@ Two kinds of text are never cut, only shortened:
   Shorten an error to one reason and the next action; never cut it to silence.
   Exception (user decision, 2026-10-28): pressing E at a target whose prompt
   offers no E stays silent.
+- **Errors and instructions say what to do, and name it (user, 2026-12-23).**
+  Each one carries the verb the player should act on and names the part or
+  machine: "Open the toe clamp to take off the forefoot frame.", not "The foot
+  cradle holds the joined part." Never "it" or "this" without the thing named,
+  and no axis words (positive-X, +Z). The user's rule: "if this is just a
+  status update to the user, drop it; if this is a user instruction the ask
+  needs to have a verb". A line with nothing for the player to do is status:
+  show it with lamps or colour, or drop it.
 - **Text the user has approved stays.** Don't cut or reword a string the user
   has explicitly asked for or accepted without asking first. Record such
   approvals in the playtest checklist.
