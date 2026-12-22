@@ -89,6 +89,27 @@ static func sweep_contact(body: CollisionObject3D, from: Transform3D, to: Transf
 		"error":"Blocked."}
 	return Sweep.sweep(body.get_world_3d().direct_space_state,[group],steps,func(weight: float) -> Transform3D:return from.interpolate_with(to,weight),mask,excluded,"carried_body")
 
+## The last stretch of an approach into a seat, in metres of travel, judged
+## without the sweep's padding: a part coming to rest on a neighbour (the hip
+## pedestal on the parked keel right under it) is seated, while anything it
+## would pass through on the way, however thin, still blocks it.
+const SEAT_REST = 0.005
+
+## The part swept from `from` into its seat at `destination`: the padded sweep,
+## except that a contact only on the last SEAT_REST, with the seat itself
+## overlapping nothing, is resting contact. {} when clear, else the padded
+## sweep's contact.
+static func seat_contact(body: CollisionObject3D, from: Transform3D, destination: Transform3D, excluded: Array[RID], mask: int) -> Dictionary:
+	var hit: Dictionary = sweep_contact(body,from,destination,excluded,mask)
+	if hit.is_empty():return hit
+	var envelope := bounds(body)
+	var radius: float = envelope.get_center().length()+envelope.size.length()/2
+	var travel: float = from.origin.distance_to(destination.origin)+from.basis.get_rotation_quaternion().angle_to(destination.basis.get_rotation_quaternion())*radius
+	var short: Transform3D = from.interpolate_with(destination,1.0-minf(1.0,SEAT_REST/maxf(travel,.000001)))
+	if short != from and not sweep_contact(body,from,short,excluded,mask).is_empty():return hit
+	if not sweep_contact(body,short,destination,excluded,mask,0.025,0.0).is_empty():return hit
+	return {}
+
 ## Heights above a destination from which a carried part may be lowered
 ## straight in, lowest first.
 const LOWER_IN_HEIGHTS: Array[float] = [0.3,0.6,1.0]
@@ -120,11 +141,11 @@ static var _drop_cache: Dictionary = {}
 ## pose other than the hand's is only used when the part can be brought to it
 ## from the player's eye (the way a person pulls a part back and holds it up),
 ## and it is never closer than the seat. Every leg is swept; resting contact is
-## not a collision. Returns {} when an approach is clear, else the straight
+## not a collision, including the seat resting on another body (seat_contact). Returns {} when an approach is clear, else the straight
 ## path's contact.
 static func approach_contact(body: CollisionObject3D, destination: Transform3D, excluded: Array[RID], mask: int, eye: Variant = null) -> Dictionary:
 	var start: Transform3D = body.global_transform
-	var direct: Dictionary = sweep_contact(body,start,destination,excluded,mask)
+	var direct: Dictionary = seat_contact(body,start,destination,excluded,mask)
 	if direct.is_empty():return {}
 	var key := [body.get_instance_id(),destination,excluded]
 	var frame := Engine.get_physics_frames()
@@ -151,7 +172,7 @@ static func approach_contact(body: CollisionObject3D, destination: Transform3D, 
 		if not _clear_at(body,hand,excluded,mask):continue
 		# Any other pose is reached from the player's eye; nothing jumps a wall.
 		if hand != start and not sweep_contact(body,Transform3D(hand.basis,eye-hand.basis*local.get_center()),hand,excluded,mask,0.025,0.0).is_empty():continue
-		if hand != start and sweep_contact(body,hand,destination,excluded,mask).is_empty():result = {};break
+		if hand != start and seat_contact(body,hand,destination,excluded,mask).is_empty():result = {};break
 		if _lowered_in(body,hand,drops,excluded,mask):result = {};break
 	_approach_cache = {"key":key,"result":result,"start":start,"eye":eye,"frame":frame}
 	return result
@@ -166,7 +187,7 @@ static func _drops(body: CollisionObject3D, destination: Transform3D, excluded: 
 	var drops: Array[Transform3D] = []
 	for height in LOWER_IN_HEIGHTS:
 		var above := Transform3D(destination.basis,destination.origin+Vector3.UP*height)
-		if sweep_contact(body,above,destination,excluded,mask).is_empty():drops.append(above)
+		if seat_contact(body,above,destination,excluded,mask).is_empty():drops.append(above)
 	_drop_cache = {"key":key,"drops":drops,"frame":frame}
 	return drops
 

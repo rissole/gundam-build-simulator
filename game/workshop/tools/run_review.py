@@ -16,7 +16,7 @@ From a git range it works out what changed and runs, in order:
       (the author's routine run already covers them);
   (c) tools/geometry_review.py for the stages and pages the diff affects, when
       that tool exists (changed pages, pages that operate a changed machine,
-      and every stage for shared code or layout);
+      and every demo stage, foot to right_leg_dock, for shared code or layout);
   (d) the one scripted real-input check it recommends per changed page
       (tier 3: listed, never run here).
 It ends with a one-screen summary: pass/fail per tier, failures with a repro,
@@ -54,6 +54,10 @@ ASSET_STAGES = {
     "orientation-lights.json": ("orientation",), "orientation-wreck.json": ("orientation",),
     "manual-chapters.json": (), "build-stages.json": (),
 }
+# Shared code or layout reaches every stage, but the geometry review takes the
+# demo's: from the foot to the right leg docked under the hip (the stages before
+# the chest). Later stages are not played and some do not stage (TESTING.md).
+DEMO_FIRST, DEMO_END = "foot", "chest"
 DEFINITIONS = {"assembly-definitions.json", "pitch-actuator-definitions.json", "leg-prototype-definitions.json",
                "robot-definitions.json", "foot-build-definitions.json"}
 
@@ -380,6 +384,8 @@ def affected(changed: list[str], head_src: review_rules.Source, head: review_rul
     """({stage: page ids}, {stage: why}, changed pages, {machine: pages that work it}).
     An empty page set means the whole stage."""
     stage_ids = [s["id"] for s in head.stages["stages"]]
+    first = stage_ids.index(DEMO_FIRST) if DEMO_FIRST in stage_ids else 0
+    demo = stage_ids[first:stage_ids.index(DEMO_END)] if DEMO_END in stage_ids[first:] else stage_ids[first:]
     stages: dict[str, set[str]] = {}
     why: dict[str, str] = {}
     pages: set[tuple[str, int]] = set()
@@ -393,7 +399,7 @@ def affected(changed: list[str], head_src: review_rules.Source, head: review_rul
         return found
 
     def whole(reason: str, only=None) -> None:
-        for stage in (only if only is not None else stage_ids):
+        for stage in (only if only is not None else demo):
             stages.setdefault(stage, set())
             why.setdefault(stage, reason)
 

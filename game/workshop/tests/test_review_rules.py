@@ -196,6 +196,16 @@ class RunReviewPlan(unittest.TestCase):
         self.assertIn("pelvis", stages)
         self.assertTrue(all(":" in page for page in stages["pelvis"]))  # "<build>:<page index>"
 
+    def test_shared_code_takes_the_demo_stages_only(self):
+        source = rules.Source()
+        content = rules.compose(source)
+        stages, why, _, _ = self.review.affected(["game/workshop/scripts/solid_handling.gd"], source, content, content)
+        ids = [s["id"] for s in content.stages["stages"]]
+        self.assertEqual(sorted(stages), sorted(ids[ids.index("foot"):ids.index("chest")]))
+        self.assertTrue(all(pages == set() for pages in stages.values()))  # whole stages
+        self.assertNotIn("orientation", stages)
+        self.assertNotIn("head_sensors", stages)
+
     def test_geometry_review_is_called_per_stage_with_its_pages(self):
         with tempfile.TemporaryDirectory() as folder:
             fake = Path(folder) / "geometry_review.py"
