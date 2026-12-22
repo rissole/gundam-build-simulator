@@ -109,6 +109,15 @@ walk, ride or hang there. Foot chapters (supplied in one step), magnetic
 connectors (supplied rig state) and controls staging never operates are outside
 its scope; unmatched staged actions are listed as `AIM UNMATCHED`.
 
+The foot's connections have a cheap routine version:
+`python3 game/workshop/tools/run_regressions.py --only foot_aim_visibility_test`
+(about 8 s, staged from the `foot` boundary). It runs the four foot stages page
+by page, each page's structural parts and then its hardware, and audits every
+connection before it is filled from 96 viewpoints (48 directions at 0.6 and
+1.4 m). Under 5% fails; under 15% prints `NARROW`. Aim points buried before the
+FA-02 switch and fixed by a later phase are listed in its `KNOWN`, and it fails
+once one of them is visible, so the list only shrinks.
+
 ## Look-demo equipment clearance
 
 `python3 game/workshop/tools/run_regressions.py --only equipment_clearance_test`

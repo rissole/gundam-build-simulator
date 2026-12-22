@@ -116,7 +116,7 @@ Open for coordinator — socket mating faces from 06b are pitch (−446, 671.8, 
 ## Game mapping (2026-12-22)
 
 - `motion_group` "ring" on FA-607__006/__010, H-12030__3026/__3030, W-12__3038/__3042 and "adapter" on FA-607__011, H-12030__3031, W-12__3043 in foot-fa02.blend (they were "rear"). Frame re-exported (`blender_export.py --collection foot_frame`, which reproduced the previous GLB byte for byte first): only those nine extras changed; glb_audit PASS, triangles.csv unchanged.
-- The game re-poses its FA-01 pitch sources to this model (`game/workshop/tools/author_pitch_actuator.py`, `source_poses`): all 91 node origins agree within 0.001 mm.
+- The game re-posed its FA-01 pitch sources to this model (`source_poses`, all 91 node origins within 0.001 mm) until the FA-02 identity switch (Phase 1, 2026-12-22) made these GLBs the game's foot sources directly (`game/workshop/assets/foot-fa02/`, `sources.json`); the pose overlay is gone.
 - Stale context in actuators.blend: FA-220-A.001 still sits at the old eye (−540, 800, 480), and FA-220-E.001 is the FA-01 clevis moved +140 Y with its seat at Z405.7, under the frame's new Z440 boss. No FA-02 clevis is modelled yet; FA-221 pitch pins exist only as FA-01 library objects.
 
 ## Cradle cuts for FA-220-A (Opus, 2026-12-22)

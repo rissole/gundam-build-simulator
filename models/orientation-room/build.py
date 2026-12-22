@@ -64,7 +64,8 @@ def cog_sources():
         ring.append(tube(.001, .051, root, .173,
                          start_degrees=angle-half_angle, end_degrees=angle+half_angle))
 
-    # H-12030__001 in foot-fa01.glb is centred, shank along -Y.
+    # H-12030__001 in the old foot-fa01.glb (retired 2026-12-22) was centred,
+    # shank along -Y.
     # Supply a primitive fallback with the same local bounds and seat.
     bolt = [dict(tube(0, .012, 0, .009), axis="y", center=[0, .015, 0]),
             dict(tube(0, .03, 0, .006), axis="y", center=[0, -.006, 0])]

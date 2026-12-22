@@ -122,7 +122,8 @@ existing 20-piece stack limit. Existing catalogue PNGs are reused.
 Mechanical verification on 2026-10-26: generator `--check` passes;
 routine `part_variants_test` (414), `assembly_model_test` (52),
 `pockets_model_test` (26), `leg_content_test` (800), `robot_content_test` (454),
-`pitch_interface_test` (113), `source_assets` (13 Python cases) and
+`pitch_interface_test` (113; retired with the FA-02 identity switch,
+2026-12-22), `source_assets` (13 Python cases) and
 `workshop_smoke_test` (29) pass. No diagnostics or rendered review ran.
 Focused checks cover swapped copies across foot/actuator, leg and hip,
 wrong-size rejection at ready seats, exact-identity undo/reinstallation, source

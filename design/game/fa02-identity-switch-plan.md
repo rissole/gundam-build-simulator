@@ -652,9 +652,9 @@ differs from the tasks above, or adds to them:
   (the `robot-look/foot-*.glb` files moved there by `git mv`), and `--check`
   rejects any stray GLB there. `pending.glb` now rebuilds from itself.
   Records also carry each actuator's letter (P/R/F) and its eyes.
-- **Pitch.** Connections come from the FA-02 stacks by owner. FA-510's 8
-  stacks split by axial station: 4 at the base end hold the motor, the rest the
-  retainer. The slot graph is unchanged. The only differences from main are the
+- **Pitch.** Connections come from the FA-02 stacks by owner. FA-510's 6
+  stacks split by axial station: the 4 at the base end hold the motor, the 2
+  others the retainer. The slot graph is unchanged. The only differences from main are the
   §5 strings, the FA-524 Clearance/Receiver labels (now per FA-02), part
   families and instance order. `source_poses`, `apply_source_poses` and
   `context_storage_families` are gone. Diagram offsets follow each part's hole
@@ -666,13 +666,18 @@ differs from the tasks above, or adds to them:
   pinned in `foot_build_content_test`). Foot kit drawers keep their places; the
   letters on the roll and forefoot collar and eye drawers follow FA-02
   (FA-524/529 C–F), and S-12050 moves two drawers right, after H-36140.
-- **FA-605-L** follows the 07c route. The plug is parked at foot (343, 15…103,
-  1410) mm, looking rearward. The shin's socket follows it, and its stay now
-  leaves the inboard side (`leg_content_test` found the old stay crossing
-  the plug).
+- **FA-605-L** follows the 07c route, which the leg author reads from
+  `wiring_fix.py` (`fa02_identity_map.harness_route`; the script is parsed,
+  not run). The plug is parked at foot (343, 15…103, 1410) mm, looking
+  rearward. The shin's socket follows it, and its stay now leaves the inboard
+  side (`leg_content_test` found the old stay crossing the plug).
 - **Equipment** (§6; `author_workshop_blockout.py` asserts each):
-  - Rear jaws x 0.66 → 0.712, toe jaws 0.66 → 0.764 (12 mm off the FA-02
-    rails), toe carriage bar 1.56 → 1.585 m.
+  - Rear jaws x 0.66 → 0.732: 12 mm off whatever reaches furthest out in
+    their boxes while they are closed, measured on clipped meshes. At the
+    forward station that is FA-102's end brackets (|x| 0.670 over Y 320–450),
+    so the jaws stand 32 mm off the rails' outer faces (0.712 cut 5 mm into
+    FA-102; review). Toe jaws 0.66 → 0.764 (12 mm off the FA-104 rails), toe
+    carriage bar 1.56 → 1.585 m.
   - Clamp beams x 0.74 → 0.7525, width 0.12 → 0.095. Inner face 0.705 (10 mm
     off the sole parts), outer face 0.80, the sole pallet's edge. Moving them
     outboard whole put the beams in the path of the pallet's lift lugs when the
@@ -680,7 +685,9 @@ differs from the tasks above, or adds to them:
   - STOW 1.05 → 1.20 m. The toe cap clearance goes from 0.06 m to 0.21 m,
     and STOW still clears the roll head.
   - Sole support end stops 90 mm rearward (z 1.48 → 1.57), 10 mm behind the
-    FA-02 heel.
+    FA-02 heel, measured in each stop's own x band and height. There the heel
+    pads end in one flat quad each (X 117–603 at Y −850), so a vertex-only
+    measure misses it.
   - C01: the magnets moved from x −0.41 / +0.47, y 0.70 to the cheek-top pads
     at x −0.485 / +0.545, y 0.38 (cradle frame). The rack contacts moved under the four
     FA-02 feet (within 5 mm of the old ones). The ride lamps moved with the
@@ -695,16 +702,36 @@ differs from the tasks above, or adds to them:
 - **Registry.** The foot is out of `visual-models.json`
   (`TRUST_IDS = {"hip-cylinder"}`; `CROSSED`/`DEFERRED` gone).
 - **Part images.** 116 foot PNGs were re-rendered from the FA-02 meshes in
-  their frames. The 23 pending ones are unchanged.
-- **Tests.** Changed: `foot_build_content_test` (set equality, stacks, page
-  snapshot), `foot_rig_test` (jaws, beams, STOW, end stops, pallet),
+  their frames. A kind whose instance is still a placeholder draws a modelled
+  FA-02 instance of the same kind when there is one, so the shared hardware
+  drawers (H-12030, H-24060, H-24070, W-12, W-24) show FA-02 hardware. The
+  pending parts' own images are unchanged.
+- **Collision (review).** FA-104-A/B, FA-105 and FA-106 author `collision_shapes`:
+  a few boxes each, every box the tight fit of the part's own surface inside a
+  coarse region of its part frame (`foot_sources.fitted_box`). Their
+  bounds-box fallback buried the F10, F14 and F15 aim points (0–3 of about
+  450 viewpoints). The F14/F15 M36 × 140 bolts aim at their heads: their mesh
+  centre is 59 mm down the shank, and on main they were already buried.
+- **Heel pad sleeve targets** (`assembly-definitions.json`, mirrored into
+  `right_heel_pad`) sit on their own FA-02 sleeves' bores. They are unused
+  today.
+- **Tests.** New: `foot_aim_visibility_test` (routine, staged from the foot
+  boundary, about 8 s). It runs the four foot stages page by page, and before
+  each connection is filled it samples 96 viewpoints through the real sight
+  check; under 5 % fails. Before the collision fix it failed on exactly the
+  review's 21 F10, F14 and F15 aim points. On main's FA-01 foot it fails only
+  on the four F14 bolts. Known and listed: the FA-204 pitch-pin caps (FA-01
+  placeholders inside FA-103-L, buried on main too; Phase 2). Changed:
+  `foot_build_content_test` (set equality, stacks, page snapshot),
+  `foot_rig_test` (jaws, beams, STOW, end stops, pallet; the closed rear jaws
+  against every installed part's triangles at three points of the build),
   `workshop_smoke_test` (booted sources = `sources.json`, no pose overlay),
   `equipment_clearance_test` (coarse foot boxes hold every FA-02 source),
   `leg_content_test` (FA-02 washers, 43.2/23.5 mm across the flats of their
   polygonal rims, and FA-605-L in its frame), `part_variants_test` (part-frame
   geometry; the two FA-528 sensors differ in their routed cables and stay one
-  part), `parts_hall_test`, `visual_models_test`, `manual_objectives_test` and
-  `source_assets`. Retired: `pitch_interface_test`, `merge_pitch_meshes.py`,
+  part), `parts_hall_test`, `visual_models_test`, `manual_objectives_test`,
+  `source_assets` and `test_foot_sources` (continuity, heel pad targets). Retired: `pitch_interface_test`, `merge_pitch_meshes.py`,
   `pitch_visual_review.gd`, `build_pitch_review_gallery.py` and
   `tools/pitch_review.gd`.
 - **Not in Phase 1:** D01 upward (Phase 2), right-foot shells (Phase 3) and the

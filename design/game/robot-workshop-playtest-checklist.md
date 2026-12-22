@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Foot on FA-02 identities, Phase 1 — 2026-12-22](#foot-on-fa-02-identities-phase-1--2026-12-22): 9 open
+- [Foot on FA-02 identities, Phase 1 — 2026-12-22](#foot-on-fa-02-identities-phase-1--2026-12-22): 10 open
 - [Leg rig pass 2 — step cuts — 2026-12-22](#leg-rig-pass-2--step-cuts--2026-12-22): 7 open
 - [Pitch actuator on the FA-02 eye — 2026-12-22](#pitch-actuator-on-the-fa-02-eye--2026-12-22): 5 open
 - [Look-demo models: hip frame and right side — 2026-12-22](#look-demo-models-hip-frame-and-right-side--2026-12-22): 7 open
@@ -67,8 +67,9 @@ and 08b models land. Fasteners aim and preview along the FA-02 hole axes.
 [Plan](fa02-identity-switch-plan.md) (Phase 1 notes).
 
 Equipment moved to fit the larger FA-02 foot (no new controls, no new text):
-- foot jig rear jaws 52 mm and toe jaws 104 mm further out (12 mm off the
-  rails); the toe carriage bar 25 mm longer;
+- foot jig rear jaws 72 mm further out (12 mm off FA-102's end brackets at
+  the forward jaw, so 32 mm off the rails) and toe jaws 104 mm further out
+  (12 mm off the forefoot rails); the toe carriage bar 25 mm longer;
 - clamp beams 12.5 mm further out and 25 mm slimmer, their outer face on the
   sole pallet's edge;
 - toe carriage STOW 0.15 m further out: the toe cap now has 0.21 m of room
@@ -83,15 +84,26 @@ and the other -A numbers; FA-524-A/B and FA-529-A/B re-paired), and its drawer
 labels match. Page part lists keep their length. In the foot kit, the roll and
 forefoot collar and eye drawers show FA-02's letters (FA-524-C…F, FA-529-C…F)
 in the same places, and the S-12050 drawer moved two places along, after
-H-36140. FA-605-L follows the FA-02 route to a new parked plug, and the shin's
-socket moved to meet it.
+H-36140. The shared hardware drawers (H-12030, H-24060, H-24070, W-12, W-24)
+show FA-02 hardware. FA-605-L follows the FA-02 route to a new parked plug.
+For the user: that reroute moved the shin's disconnect socket and its stay
+(the stay now leaves the socket's inboard side) and `main_input`'s target with
+the plug; the aims check out.
+
+Review fixes (2026-12-22): the forefoot rails, hinge beam and toe crossmember
+got proper collision, so the F10 nut plates and screws and the F14/F15
+washers and bolts can be aimed at again (they had sunk inside the rails'
+coarse boxes). The F14 and F15 bolts aim at their heads. The F14 bolts were
+hard to reach before the switch too.
 
 Old saves are discarded: a save from before this switch names FA-01 ids the
 game no longer has, so the existing save check deletes it.
 
-Checked: routine suite, `stage_sequence_test` and `leg_rig_input_right_test`.
-Not seen rendering.
+Checked: the routine suite, including the new `foot_aim_visibility_test`
+(every foot connection is visible from enough of the space around it), plus
+`stage_sequence_test` and `leg_rig_input_right_test`. Not seen rendering.
 
+- [ ] Forefoot pages F10, F14 and F15: every nut plate, screw, washer and bolt can be aimed at and previews; the F14/F15 bolts aim at their heads.
 - [ ] Every foot part sits on its own outline and ghost on the benches, the jig and the finished foot. The FA-01 placeholders (ankle core, clevises, stops, pins) are expected to clash.
 - [ ] Fastener aims and previews on the FA-02 frame, shells and actuators feel right (hole axes, washer then bolt).
 - [ ] Pitch pages and drawers: the new part numbers read consistently; "Retain the shaft" shows each collar half on its own ghost.
