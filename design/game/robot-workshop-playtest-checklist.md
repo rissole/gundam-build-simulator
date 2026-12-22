@@ -10,6 +10,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Gantry mushroom stations — 2026-12-23](#gantry-mushroom-stations--2026-12-23): 8 open (key-face cut approved)
 - [F01 rail refused at its seat; errors name things — 2026-12-23](#f01-rail-refused-at-its-seat-errors-name-things--2026-12-23): 1 open (strings approved)
 - [Rig redesign decisions — 2026-12-23](#rig-redesign-decisions--2026-12-23): decided; the gantry item is built (see above)
+- [Tactile controls pilot (foot jig) — 2026-12-23](#tactile-controls-pilot-foot-jig--2026-12-23): 14 open (strings for approval; branch only)
 - [Hip gallery stairs — 2026-12-23](#hip-gallery-stairs--2026-12-23): 3 open
 - [Foot on FA-02, Phase 5: the 08b mounts and stops — 2026-12-23](#foot-on-fa-02-phase-5-the-08b-mounts-and-stops--2026-12-23): 7 open
 - [Workshop reorganise — 2026-12-22](#workshop-reorganise--2026-12-22): merged 2026-12-23; 6 open, judged in play
@@ -202,6 +203,118 @@ each stair; you haven't seen them.
 - [ ] Work the right-hand bolts of HF-04, HF-16, HW-01, HW-03 and HA-04 from the right gallery.
 - [ ] East of the hip, the right stair's foot is 0.2 m from the mid-spine aisle, so a walk from front to rear on that side goes round it through the aisle. Is that acceptable?
 - [x] **Yes (user, 2026-12-23, on the rig redesign page: "Hip east walkway can't be reached on foot → its own stair"):** the right stair is [hip rig redesign](rig-redesign/hip.md) decision 3, built here as a blockout fix for the playtest. Keep it, or take it out and work the right side from the mobile platform. Neither stair has rails yet: the platform kit's S1 stairs (rails both sides, foot plates, nosings) wait for the look pass.
+
+## Tactile controls pilot (foot jig) — 2026-12-23
+
+On branch `worktree-agent-a09d463ca8bb10879` only (not merged). The foot jig's
+8-key panel and the foot rig's NEXT / BACK / STOP / SOLE keys are gone: every
+foot-jig and foot-rig motion is a handle you hold E on and move, one handle per
+mechanism (design: [language](rig-redesign/language.md) Part A,
+[foot](rig-redesign/foot.md) controls and decision 2). Play it with
+`./play.command -- --stage=foot` (jig), `--stage=foot_sole` (sole support and
+hand-off) and `--stage=left_leg_build` (the foot rig docks the foot, then T05).
+
+What you do now:
+- **Jig roll** (lever on the roll head's toe-end face) and **Core prop**
+  (lever on a post east of the pit): hold E and push the knob the way the
+  mechanism goes. A part throw creeps, a full throw runs; let go and it
+  ramps down and stops where it is; at a stop it halts and the lever kicks
+  back with a clunk. Its lamp is green at a stop, red while something blocks
+  it (it waits and goes on once clear).
+- **Toe carriage** (hand wheel on the west beam): hold E and circle the
+  mouse; your view holds still and a grip ring shows. Clockwise winds the
+  forefoot in (about three turns to JOINED, a clunk at the BUILD detent on
+  the way out); spin it fast to run it out to STOW. Let go near a stop and it
+  settles onto it.
+- **Toe clamp** and **Rear clamps** (toggle clamps): pull the handle down
+  through its arc; it gets stiff near the end and snaps over centre, and the
+  jaws close with it (the rear jaws now visibly open 60 mm). Lift it hard to
+  break it open; let go before it breaks and it springs back.
+- **Foot rig console** at the kit table's end: three levers, left to right in
+  the order you use them. **Foot rig lift** (knob up/down): the sole support
+  out of the pit to HANDOVER, up to TRAVEL; at the seat, down under the clamp
+  and back up to the pallet. **Foot rig drive** (tiller toward the leg rig on
+  your right): to the leg rig; at the seat, backing off the pallet and driving
+  back onto it. **Foot rig turn** (tips right): the 90° turn that seats the
+  foot; turning back before the shin returns the foot. The console's levers
+  never glow (consoles don't); a ghost of the support shows each lever's stop
+  and turns green there.
+
+Presses, before → after: foot jig 15 key presses → 13 handle grabs; foot rig
+7 taps over both legs → 25 lever holds (left 17: R01 1, dock 3, T05 5, T06 8;
+right 8: dock 3, T05 5). The flow is today's: after T05 the rig goes home low
+and T06 recovers pallet #1 from there. Decision 2's "the rig waits at the seat
+between T05 and T06" would bring it to the designer's 16; not built (it moves
+stage boundaries and the Limb Bay zone hold).
+
+Deviations from the design, each for a measured reason:
+- The console stands where the FOOT RIG panel stood (x 11.20–11.55, z
+  5.43–6.03, stand 10.55, 5.73), not at x 12.45–12.80: there it added an
+  island and three narrow gaps (0.36 m to the kit table, 0.50 m to the clamp
+  beams and to the tailstock leg; layout limits 98 / 41 against 97 / 38) and
+  left only 0.3 m to stand back from levers that point at you. From the new
+  stand the seat shows past the tailstock portal's north end.
+- The roll lever is on the roll head's toe-end face (its knob swings across
+  your view); its stand is off the head's west corner (13.05, 0.45): straight
+  in front, the 1.5 m head hid the beams (sight check, 0 of 5 beam points).
+- The core prop post is at x 16.1: at 15.65 it made a 0.70 m gap to the beam,
+  at 15.8 it came within 0.32 m of the foot rolled 60° (needs 0.5).
+
+Strings awaiting approval (all new or changed; errors always show text):
+- [ ] Prompt names: "Jig roll", "Core prop", "Toe carriage", "Toe clamp",
+  "Rear clamps", "Foot rig lift", "Foot rig drive", "Foot rig turn". Verbs:
+  "Move", "Turn", "Close", "Open" (key "Hold E").
+- [ ] Foot jig manual rows (name: verb phrase): "Toe carriage: turn it in",
+  "Toe carriage: turn it out to STOW", "Jig roll: push it over", "Jig roll:
+  pull it upright", "Core prop: up to PREP", "Core prop: lower it", "Core
+  prop: all the way down", "Toe clamp: close" / "open", "Rear clamps: close"
+  / "open", "Foot jig: set FA-104-A in the toe jaws".
+- [ ] Foot jig manual text: F05 note "Hold E on a handle and move it."; H03
+  goal "Turn the toe carriage in until the lugs interleave." and note "Hold
+  E, then circle the mouse clockwise."; D08 goal "Turn the carriage out to
+  STOW."
+- [ ] Foot rig manual rows: "Foot rig lift: up to the sole" (R01); dock "Foot
+  rig lift: up", "Foot rig drive: to the leg rig", "Foot rig turn: tip it to
+  seat the prepared foot"; T05 "Foot rig drive: back off", "Foot rig lift:
+  down under the clamp", "Foot rig turn: back", "Foot rig drive: home", "Foot
+  rig lift: down"; T06 "Foot rig lift: up", "Foot rig drive: to the leg rig",
+  "Foot rig turn: under the pallet", "Foot rig lift: up to the pallet", "Foot
+  rig drive: onto the pallet", "Foot rig turn: back", "Foot rig drive: home",
+  "Foot rig lift: down to handover".
+- [ ] T05 page goal: "Push the foot clamp in, then back the foot rig off and
+  send it home." (was "…withdraw the foot rig…").
+- [ ] Refusals: "Lift the foot to travel height first.", "Drive to the leg rig
+  first.", "Turn the foot back first." (also the undo reason for the seated
+  foot), "Back off the pallet first.", "Lift up to the pallet first.",
+  "Lower the foot rig first.", "Drive home first."; the foot clamp's "Back the
+  foot rig off first." and "Drive the foot rig onto the pallet first."
+  (replacing "Press Next on the foot rig first."). "Stop the foot rig first."
+  is gone (one lever at a time; another machine still says "Wait for the foot
+  rig to stop.").
+- [ ] Stencils: "FOOT JIG" on the roll head's toe-end face and "FOOT RIG" on
+  the console's south side (approved names, off their floating boards).
+
+To judge in play (automated checks pass; feel is yours):
+- [ ] Do the levers feel like levers: the creep, the latch at full throw, the
+  kick-back at a stop? Is the 15% dead band right?
+- [ ] The toe carriage wheel: is circling the mouse comfortable, is three
+  turns right, is the BUILD detent's breakout (30°) too stiff or too soft?
+- [ ] The toggles: is the snap point (85% of the arc) and the stiffening near
+  the end readable without text?
+- [ ] The console: can you read which lever moves what from the stand, and
+  are 25 holds acceptable, or build decision 2's wait at the seat (→ 16)?
+- [ ] Looking down at the lift and drive levers (65° below level from the
+  stand): comfortable, or raise them?
+- [ ] Lamps: one per mechanism; are they visible from each stand?
+- [ ] Any handle that looks floating or clipped (the kit's parts were placed
+  against the visual audit; not render-reviewed at every pose).
+
+Checked: the routine suite with the new `rig_control_kit_test` (70 checks:
+all five handle types through desktop input only) and `foot_jig_input_test`
+(110 checks: every jig handle, the console's lift lever, refusals, the roll
+stand's sight check); `leg_rig_input_test` works the console's three levers
+through the dock, T05 and T06. `workshop_surfaces_test` missed only its 5 s
+timing check under heavy machine load (load average 16–28).
 
 ## Foot on FA-02, Phase 5: the 08b mounts and stops — 2026-12-23
 

@@ -58,6 +58,17 @@ Ridden routes and their numbers are `crane.ride` in `workshop-layout.json`
 on its own hinge drive (a lever beside the first strut's clevis).
 Stage setup (`--stage`) still drives the console's movement commands from code.
 
+**Rig control kit (tactile controls pilot).** The foot jig and the foot rig are
+worked by hand: `scripts/rig_controls.gd` builds data-driven handles (jog lever,
+selector, hand wheel, toggle clamp, grab handle) that you hold E on and move
+(the wheel: circle the mouse). The machine answers through `kit_error`,
+`kit_at_end`, `kit_rate`, `kit_status`, `kit_value`, `kit_goal`, `kit_set`,
+`kit_select`, `kit_lamp` and optionally `kit_pose`; its controls are
+`"kit:<id>"` entries. Sounds are synthesized in `scripts/rig_sounds.gd`.
+`rig_control_kit_test` works every handle type through desktop input only;
+`foot_jig_input_test` does the same for the foot jig and the console's lift.
+Design: [language](../../design/game/rig-redesign/language.md) Part A.
+
 **Hip rig.** The hip is built on the heavy module rig ([design](../../design/torso/hip-build-design.md)).
 Its equipment (`scripts/hip_rig.gd`) has these controls: each socket stand's wheel
 turns the stand over, a lever runs the keel slide out or in, couplings plug in the
