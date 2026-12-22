@@ -4,9 +4,10 @@ Runs fa02_identity_map.py --check and author_foot_sources.py --check, then
 checks sources.json against the GLBs on its own: every frame origin lies
 inside its part's bounds, frame · node_offset gives back the GLB node, every
 FA-02 instance is exactly one source, and pending.glb holds exactly the
-pending ids no model GLB supplies yet. Continuity pins hold the build homes,
-the C01 cradle receiver and the leg's foot dock within 5 mm of their FA-01
-values, and the bench actuators resting on their worktops.
+pending ids no model GLB supplies yet. Continuity pins hold the build homes
+(the kit-table three as moved with the table in Phase 4), the C01 cradle
+receiver and the leg's foot dock within 5 mm of their FA-01 values, and the
+bench actuators resting on their worktops.
 
 Run: python3 -B -m unittest discover -s game/workshop/tests -p test_foot_sources.py
 """
@@ -126,10 +127,12 @@ class Continuity(unittest.TestCase):
     """The identity switch keeps the foot where the workshop expects it
     (plan §9 Phase 1): every value below is the pre-switch (FA-01) one, and the
     FA-02 data must stay within 5 mm of it."""
-    # Build homes (world, m) and their turns, from main before the switch.
-    HOMES = {'ring': ([11.75, 0.86, 4.45], None), 'forefoot': ([11.75, 0.86, 5.55], [0, 0, 0]),
+    # Build homes (world, m) and their turns, from main before the switch. The
+    # ring, forefoot and adapter start on the kit table: Phase 4 moved them
+    # 1.70 m with it (Revision 3.2 had left them off the table's moved end).
+    HOMES = {'ring': ([11.75, 0.86, 2.75], None), 'forefoot': ([11.75, 0.86, 3.85], [0, 0, 0]),
              'roll_drive': ([19.5, 0.86177, 0.1], [0, 0, 90]), 'toe_drive': ([22.7, 0.86177, 0.1], [0, 0, 90]),
-             'junction_box': ([20.62, 0.86, -0.12], None), 'adapter': ([11.75, 1.12, 6.6], None),
+             'junction_box': ([20.62, 0.86, -0.12], None), 'adapter': ([11.75, 1.12, 4.9], None),
              'pitch': ([-5.45, 0.86177, 0.0], [0, 0, 90])}
     # FA-01 source origins (foot-fa01.glb, the pitch pose overlay for FA-513__001)
     # of the frames that place the foot on its equipment: the build roots, the

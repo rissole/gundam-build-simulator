@@ -34,7 +34,8 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 	for entry in spec.signs:
 		var at = AssemblyRuntime.vec(entry.position)
 		var width: float = minf(entry.width,2.4)
-		game.sign_panel(self,entry.text.split(" / ")[0],at,Vector2(width,.24),40,.0018)
+		# A sign faces +Z unless the layout turns it (`yaw`, degrees about Y).
+		game.sign_panel(self,entry.text.split(" / ")[0],at,Vector2(width,.24),40,.0018,deg_to_rad(float(entry.get("yaw",0.0))))
 		game.box(self,at-Vector3(0,at.y/2+.06,0),Vector3(.035,maxf(.1,at.y-.12),.035),materials.dark)
 	for id in spec.groups:
 		if not spec.groups[id].get("enabled",true):enable_group(id,false)

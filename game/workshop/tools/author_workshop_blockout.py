@@ -41,14 +41,28 @@ PALLET_REST_TOP = .30
 # of the centre opening, 1.2 m either side of the pallet's centre.
 PALLET_PADS = [(-.55, -2.0), (.55, -2.0), (-.55, .4), (.55, .4)]
 # The left foot is built on the foot rig (FA-02 build design, 2026-12-20). Its
-# jig holds the sole datum SOLE_Y above the floor, the sole support's handover;
-# the Foot Bay pad is the ankle cradle's crane pickup and holds the foot kit racks.
+# jig holds the sole datum SOLE_Y above the floor, the sole support's handover.
 SOLE_Y = .55
 # The foot dispatch (jig, pit, kit table, panels, the foot rig's source and the
 # sole datum) sits 1.70 m south of its first place so the jig-held and rolled
 # foot stay 0.6 m short of the tailstock portal (leg holder Revision 3.2).
 FOOT_DZ = -1.70
-CRADLE_PAD = (-7, 7.3)
+# The Foot Bay is where the foot is built (FA-02 identity switch Phase 4,
+# option A, 2026-12-22): its floor pad, corner marks, roof lights and FOOT sign
+# cover the jig, the kit table, the cradle rack, both foot panels and the kit
+# racks, between the bays around it (bulky x 8.75, arm parking z 1.05, limb z
+# 7.8) and short of the east crane column's base (x 24.9). The sign stands at
+# the bay's west edge in front of the cradle rack, facing the walk in from the
+# hall and the orientation room. The right foot's store and the empty pallet's
+# rest stay where the old Foot Bay was, as right-foot staging with no bay dressing.
+FOOT_BAY = (8.85, 24.95, 1.15, 7.7)
+# Ankle cradle rack (FA-103-L's four feet on 0.3 m posts): west of the kit
+# table, inside the Foot Bay, out of the jig sweep and off the carrier route,
+# with a walkway to the kit table. The C01 ride hangs its platform 3.75 m west
+# of the hook: at the pickup it stands on clear floor north of the hip's
+# heavy-part rack (z 3.68), and at the landing beside the jig it stays south of
+# this rack. Frame (x, z) of the cradle on the rack, its FA-01 origin.
+CRADLE_PAD = (9.55, 2.2)
 # Left shin, fork and spar racks from X, one pitch apart; each right rack sits
 # right_x, right_z beyond its left one.
 LEG_RACKS = dict(x=-10.5, z=18.5, pitch=3.0, right_x=1.5, right_z=.7)
@@ -386,7 +400,7 @@ def contract():
             "limb": dict(bounds=[LIMB_X-3.5, LIMB_X+3.5, 7.8, 20.8], datum=[LIMB_X, LYING_Y, 14.5]),
             "leg_parking": dict(bounds=[20, 24, 8, 20.5], datum=[22, LYING_Y, 14.5]),
             "arm_parking": dict(bounds=[LIMB_X-2.2, LIMB_X+2.2, r(ARM_PARKING_Z-.7), r(ARM_PARKING_Z+8.8)], datum=[LIMB_X, 1.55, ARM_PARKING_Z]),
-            "foot": dict(bounds=[-11.5, -3.5, 5, 16], datum=[-7, 1.2, 8]),
+            "foot": dict(bounds=list(FOOT_BAY), datum=[LIMB_X, r(SOLE_Y+.8), r(6.3+FOOT_DZ)]),
             "stock": dict(bounds=[-11.5, 8.75, -8.85, .65], height_limit=3.2),
             "structural_stock": dict(bounds=[r(rack_x-.75), r(rack_x+8.25), r(rack_z-1), r(rack_z+5)], datum=[r(rack_x+3.75),1.85,rack_z]),
         },
@@ -527,7 +541,13 @@ def contract():
                 box(f"{key}_mark_{ix}_{iz}_z",[x,.006,z+dz*.385],[.035,.012,.70],"yellow",solid=False)
         if key == "stock":continue
         bay_sign={"bulky":"HEAVY MODULE"}.get(key,key.replace("_"," ").upper())
-        data["signs"].append(dict(text=bay_sign,position=[x0+.9,1.12,z0+.1],width=1.6))
+        sign=dict(text=bay_sign,position=[x0+.9,1.12,z0+.1],width=1.6)
+        if key == "foot":
+            # The cradle rack fills the bay's north-west corner, so the sign
+            # stands just off the rack's west face, facing west (yaw degrees).
+            lo,hi=fs.bounds_local(CRADLE)
+            sign.update(position=[r(CRADLE_PAD[0]+lo[0]-.045),1.12,r(CRADLE_PAD[1]+(lo[2]+hi[2])/2)],yaw=-90)
+        data["signs"].append(sign)
     for x in data["crane"]["runways"]:
         for z in data["crane"]["columns"]:
             box(f"crane_base_{x}_{z}",[x,.12,z],[.8,.24,.8],"dark")
@@ -1205,15 +1225,15 @@ def cradle_points():
 
 
 def cradle_task(data, carrier, park):
-    """The foot's only crane trip: FA-103-L from the Foot Bay pad onto the rails.
-    The beam rides 0.88 m over the cradle's frame origin (no rig clearance), so
-    0.17 m over its post tops, and the cables drop 0.50 m to the cheek-top pads,
-    0.44 m clear of the posts."""
+    """The foot's only crane trip: FA-103-L from its rack in the Foot Bay onto
+    the rails, a short carry beside the kit table. The beam rides 0.88 m over
+    the cradle's frame origin (no rig clearance), so 0.17 m over its post tops,
+    and the cables drop 0.50 m to the cheek-top pads, 0.44 m clear of the posts."""
     from crane_routes import plan, up
     node=fs.position(CRADLE)          # FA-103-L's part frame (source metres)
     home=carrier["source_pose"]["position"]
     receiver=pose([r(home[0]+node[0]),r(home[1]+node[1]-.8),r(home[2]+node[2]+.7)])
-    source=pose([r(CRADLE_PAD[0]+node[0]),.68,CRADLE_PAD[1]])
+    source=pose([CRADLE_PAD[0],.68,CRADLE_PAD[1]])
     points,contacts=cradle_points()
     return dict(title="Ankle cradle",load_uid=CRADLE,owner="foot",slot=CRADLE,
         source_support="foot_cradle_pad",support="crane_rigging",receiver_equipment="foot_jig",
@@ -1225,6 +1245,47 @@ def cradle_task(data, carrier, park):
         approach=dict(axis=[0,-1,0],distance=.08),
         rack_contacts=contacts,
         up_y=6.9,console_position=data["crane"]["console"],overhead_y=23.0,park_position=list(park))
+
+
+def foot_bay_audit(layout, data):
+    """The Foot Bay tidy (FA-02 identity switch Phase 4): the bays' floor pads
+    never overlap; the cradle rack and both foot panels stand inside the Foot
+    Bay with walkways around them; and the C01 ride platform (a 1.5 m deck
+    hung `offset` west of the beam, which rides over the cradle's frame) finds
+    clear floor at the pickup and the landing."""
+    bays=data["bays"]
+    for a in bays:
+        for b in bays:
+            if a<b:
+                (ax0,ax1,az0,az1),(bx0,bx1,bz0,bz1)=bays[a]["bounds"][:4],bays[b]["bounds"][:4]
+                assert ax1<=bx0 or bx1<=ax0 or az1<=bz0 or bz1<=az0, ("bay floor pads overlap", a, b)
+    x0,x1,z0,z1=FOOT_BAY
+    jig=layout["foot_jig"];task=layout["crane"]["tasks"]["foot_cradle"]
+    table=[[jig["kit_table"]["center"][i]-jig["kit_table"]["size"][i]/2 for i in (0,2)],
+           [jig["kit_table"]["center"][i]+jig["kit_table"]["size"][i]/2 for i in (0,2)]]
+    def footprint(at,lo,hi):return [[at[0]+lo[0],at[2]+lo[2]],[at[0]+hi[0],at[2]+hi[2]]]
+    def gap(a,b):return max(b[0][0]-a[1][0],a[0][0]-b[1][0],b[0][1]-a[1][1],a[0][1]-b[1][1])
+    def inside(a):return x0<=a[0][0] and a[1][0]<=x1 and z0<=a[0][1] and a[1][1]<=z1
+    rack=footprint(task["source_pose"]["position"],*fs.bounds_local(CRADLE))
+    sweep_x0=LIMB_X-jig["sweep"]["half_width"]
+    assert inside(rack) and rack[1][0]<sweep_x0, ("cradle rack", rack)
+    assert table[0][0]-rack[1][0]>=.9, ("walkway between the cradle rack and the kit table", rack, table)
+    panels={}
+    for name,panel,base in [("FOOT RIG",layout["foot_carrier"]["panel"],[[.03,-.825],[.17,.825]]),
+                            ("FOOT JIG",jig["panel"],[[.03,-.95],[.17,.95]])]:
+        panels[name]=[[panel[0]+base[0][0],panel[2]+base[0][1]],[panel[0]+base[1][0],panel[2]+base[1][1]]]
+        assert inside(panels[name]) and gap(panels[name],table)>=.4 and gap(panels[name],rack)>=.4, (name, panels[name])
+    ride=layout["crane"]["ride"]["routes"]["foot_cradle"]
+    assert ride["side"]==[-1,0,0]
+    def deck(frame):return [[frame[0]-ride["offset"]-.75,frame[2]-.75],[frame[0]-ride["offset"]+.75,frame[2]+.75]]
+    landing=deck(task["receiver_pose"]["position"])
+    assert gap(landing,rack)>=.5 and gap(landing,table)>=.15, ("C01 landing deck", landing)
+    # At the pickup the deck stands clear of the hip's heavy-part rack and its loads.
+    hip=json.loads((ASSETS/"hip-workshop.json").read_text())["equipment"]["rack"]
+    pickup=deck(task["source_pose"]["position"])
+    for stand in hip.values():
+        at,size=stand["position"],stand["stand_size"]
+        assert gap(pickup,[[at[0]-size[0]/2,at[2]-size[1]/2],[at[0]+size[0]/2,at[2]+size[1]/2]])>=.5, ("C01 pickup deck", stand)
 
 
 def hip_tasks(layout, data, park):
@@ -1301,7 +1362,11 @@ def delivery_inputs(layout, data):
     carrier.update(source_pose=pose([LIMB_X,r(SOLE_Y+.8),home_z]), receiver_pose=pose([LIMB_X,r(LYING_Y+.7),10.2],[90,0,0]),
                    route=[pose([LIMB_X,r(SOLE_Y+.8),home_z]),pose([LIMB_X,r(LYING_Y+.8),home_z]),pose([LIMB_X,r(LYING_Y+.8),8.7]),pose([LIMB_X,r(LYING_Y+.7),10.2],[90,0,0])],
                    # The level run from the dispatch to the portal is 4.1 m at the same speed.
-                   durations=[10,8.5,8],panel=[LIMB_X-2.9,0,r(7+FOOT_DZ)],contacts=[[-.43,-.8,1.13],[.43,-.8,1.13]],
+                   # The FOOT RIG panel stands west of the jig past the kit
+                   # table's end (its base used to stand inside the table,
+                   # Phase 4): from its buttons the player looks east over the
+                   # sole support and the carrier's way through the portal.
+                   durations=[10,8.5,8],panel=[LIMB_X-2.9,0,r(7+FOOT_DZ+1.4)],contacts=[[-.43,-.8,1.13],[.43,-.8,1.13]],
                    sole_pad_size=[.18,.07,.66], assembly="foot",receiver_owner="left_leg",receiver_slot="foot",
                    assignments={"foot":"left_leg","right_foot":"right_leg"},
                    sole_route=data["foot_dispatch"]["sole_route"],root_offset=[0,.8,-.7])
@@ -1361,6 +1426,7 @@ def delivery_inputs(layout, data):
     lamps=[[r(at[0]+math.copysign(.06,at[0])),r(at[1]+.05),.37] for at in cradle_points()[0].values()]
     rides["foot_cradle"].update(side=[-1,0,0],offset=3.75,lamp_offsets=lamps)
     layout["crane"]["places"]["left_foot_store"]["supports"]=["foot_cradle_pad"]
+    foot_bay_audit(layout,data)
     # Leg holder Revision 3.3: both pallet trips lift by the pallet's four lift
     # lugs with a four-leg spreader (rig adapter `sole_pallets`) whose legs hang
     # straight down outside the foot (|x| 0.875 against the foot's 0.73). The
