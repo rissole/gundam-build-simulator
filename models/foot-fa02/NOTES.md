@@ -168,3 +168,13 @@ Left foot, +X inner, +Y forward, +Z up, pivot (0,0,1) m. GLB space “left leg-l
 - FA-200 opened four Ø16 × 34 → Ø24 × 42 at X ±103, Y −46 / 34, Z820, added 46 × 18 × 5 slots at Y −6. C land unchanged. FA-220-D keeper plugged and pad faced flush, Ø12 at eye +56 along pin axis +44 Y → Ø12.4 at +48.5 along axis +32 Y. Both roll keeper cuts run 30 through 25 ears.
 - PASS export 5 meshes / 5,096 triangles. All new and edited hole records clear at 0.5 face tolerance. Unchanged FA-200 tap (300,−161,982) sees the opposite rail 600 away. PASS 861 poses, four 0.50 gaps, shells ≥30.419, actuator bodies ≥11.500, P 671.16–799.53, R 496.48–615.20. PASS plate lift 500 at −20/0/+20, new mounts and pin envelope ≥32 inside notch.
 - Fit 62/62 closed, zero interference, straight pulls FAIL 55/62 clear. Six 08a exceptions (A, its fasteners and the two bushing pairs), C hits rear stop at 135. Service PASS with neighbours, R −Y80 then +Z1060, C −Z15 then −Y1200, pitch with B lifts 528. No need to carry C on the eye. Opus to fit hardware and re-export core/frame. Five views in output/mounts/ring await review.
+
+## Ankle mounts · forefoot
+
+Left foot in metres, origin on ground under ankle, +X inner, +Y forward, +Z up. Toe rotates about X at H (0, 1.340, 0.350). GLB space is “left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)”.
+
+Added FA-220-E/F and FA-230-E/F (__005/006 respectively) in ankle-mounts. FA-102 changes in mm at the E boss were X ±90 → ±105 and taps (±60,790,440) → (±75,790,440). Flat stop taps (220,1270/1350,450) filled → new underside (220,1288/1368,236), ear top 284. Raised tap (220,1200,550) depth 38 → 42. Both seats have 5 mm recesses at Y 1328 and 1240. FA-106 pad unchanged, added hole records.
+
+PASS export 9 objects / 10,124 triangles, 4 closed and seated with 4 clear 1200 mm pulls, hole faces within 0.5 mm and axes clear. Service +Z 1200 mm each for FA-500-F then E and F with branch and clip off. Sweep passed 861 pitch/roll and 31 toe poses. Both limits 0.500 mm, span 494.549–612.046, mount to shell ≥32.077, actuator outside forks ≥27.181, peak Z 621.073 mm. foot_fix passed, actuator to FA-102 outside seat 32.82 mm. Four views in output/mounts/forefoot.
+
+Opus to re-export frame and add pins, keepers and hardware. The Ø12.4 keeper drill paths are 30 mm through 25 mm ears. Limit screw penetration to the available ear thickness to protect the eye. Check +X E head beside FA-607__012. Fresh visual review pending.

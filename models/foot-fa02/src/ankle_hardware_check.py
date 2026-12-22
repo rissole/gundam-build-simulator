@@ -306,5 +306,17 @@ def walk(label, unit, neighbours, legs):
 back, up = V((0, -1, 0)), V((0, 0, 1))
 if walk('roll actuator', roll, fixed + [clevis], [(back, 80, 80), (up, 1200, 500)]):
     walk('C', [clevis], [o for o in fixed if root(o) != clevis], [(-up, 15, 15), (back, 1200, 1200)])
+# ---------------------------------------------------------------- 7 forefoot service
+# Pull the unpinned cylinder with both forks still bolted, then release
+# each mounting pair separately. Retain the pitch and roll branches.
+forks = [O['FA-220__005'], O['FA-220__006']]
+fixed = meshes('rear-frame', 'forefoot-frame', 'rear-fittings', 'junction-box', 'harnesses',
+               'ankle-core', 'ankle-hardware', 'ankle-mounts', 'lg01_calf',
+               'pitch-actuator', 'roll-actuator')
+fixed = [o for o in fixed if o.name not in ('FA-606__003', 'FA-607__012')
+         and root(o).get('part_id') not in ('FA-221-E', 'FA-222-E', 'FA-221-F', 'FA-222-F')]
+if walk('forefoot actuator', meshes('forefoot-actuator'), fixed, [(up, 1200, 500)]):
+    for fork in forks:
+        walk(fork['part_id'], [fork], [o for o in fixed if root(o) != fork], [(up, 1200, 1200)])
 print('FAIL %s' % fails if fails else 'PASS')
 sys.exit(1 if fails else 0)

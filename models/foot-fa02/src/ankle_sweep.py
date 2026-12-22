@@ -1,5 +1,5 @@
 """Run with blender --background models/foot-fa02/foot-fa02.blend --python-exit-code 1 -P models/foot-fa02/src/ankle_sweep.py
-Full pitch x roll grid, forefoot neutral. Reuse look_sweep's triangle BVH and edge minima.
+Full pitch x roll grid plus independent forefoot travel at neutral pitch and roll. Reuse look_sweep's triangle BVH and edge minima.
 Span limits per actuator: design/legs/foot-and-ankle/actuators.md "Nominal usable eye-to-eye
 limits" (pitch 640-860, roll 480-640; 08a applied the pitch limits to roll too).
 With `ankle-hardware` present (08a Opus) its parts join as groups by motion: hw-rear, hw-pitch,
@@ -24,11 +24,11 @@ def prepare():
         include(bpy.context.view_layer.layer_collection.children[n])
     bpy.context.view_layer.update()
     assert O['FA-510__001'].matrix_world.translation.length>.5
-def matrices(phi,rho):
-    m=pose(phi,rho,0)
+def matrices(phi,rho,theta=0):
+    m=pose(phi,rho,theta)
     m.update(ring=m['pitch'],adapter=m['roll'])
     stats={}
-    for k,num,parent,tip in [('P',1,I,m['pitch']),('R',2,m['pitch'],m['roll'])]:
+    for k,num,parent,tip in [('P',1,I,m['pitch']),('R',2,m['pitch'],m['roll']),('F',3,I,m['forefoot'])]:
         o=O['FA-510__00%d'%num]
         b,e,n=[V(o[j]) for j in ('base_eye','rod_eye','pin_axis')]
         r=parent.to_3x3()@(e-b)
@@ -45,7 +45,12 @@ def main():
     prepare()
     grid=list(itertools.product(range(-20,21),range(-10,11)))
     states={p:matrices(*p) for p in grid}
+    toe={t:matrices(0,0,t) for t in range(31)}
+    spans=[st['F'][0] for m,st in toe.values()]
     bad=[]
+    print('F span mm',round(min(spans),3),round(max(spans),3),'limits 470 640')
+    if min(spans)<470 or max(spans)>640 or abs(min(spans)-494.55)>.01 or abs(max(spans)-612.05)>.01:
+        bad.append('F span')
     for k,(lo,hi) in [('P',(640,860)),('R',(480,640))]:
         s=np.array([st[k] for m,st in states.values()])
         print(k,'span mm; base/rod pin misalignment; base/rod swing deg',s.min(0).round(3),s.max(0).round(3),'limits',lo,hi)
@@ -76,11 +81,11 @@ def main():
     motion.update({'hw-rear':'rear','pinA':'rear','hw-pitch':'pitch','pinB':'pitch','hw-roll':'roll'})
     # Each body has a separate transform. Only 525-527 and their housing hardware at the mating eye
     # may approach the inside of its own fork closer than ten mm.
-    for k,n in [('P','pitch'),('R','roll')]:
+    for k,n in [('P','pitch'),('R','roll'),('F','forefoot')]:
         for o in meshes(n+'-actuator'):
             side=o['motion_group'].split('_')[-1]
             key=k+side
-            label=key+('Eye' if o.name.startswith(('FA-525','FA-526','FA-527')) or o.get('owner','').startswith('FA-525') else '')
+            label=key+('Eye' if k!='F' and (o.name.startswith(('FA-525','FA-526','FA-527')) or o.get('owner','').startswith('FA-525')) else '')
             groups.setdefault(label,[]).append(o)
             motion[label]=key
     mounts={}
@@ -89,25 +94,40 @@ def main():
             label=o['part_id']
             mounts[label]=o
             groups[label]=[o]
-            motion[label]={'rear':'rear','ring':'pitch'}[o['motion_group']]
+            motion[label]={'rear':'rear','ring':'pitch','forefoot':'forefoot'}[o['motion_group']]
+    groups['fixed']=meshes('rear-frame')+meshes('rear-fittings')+meshes('junction-box')
+    groups['beam']=[O['FA-106__001']]
+    groups['moving']=meshes('forefoot-frame')
+    groups['other moving']=[o for o in groups['moving'] if o not in groups['beam']]
+    motion['fixed']='rear'
+    for k in ['beam','moving','other moving','toe-cap','forefoot-sole']:motion[k]='forefoot'
     surf={k:Surface(v) for k,v in groups.items()}
-    def minimum(a,b,req=0):
+    def minimum(a,b,req=0,*,travel=False):
         # Cancel common rotations. Prune blocks of samples using the maximum
         # displacement of B's bounding box corners relative to the centre pose.
         ma,mb=motion[a],motion[b]
         active={ma,mb}
-        ph=active.intersection(['Pbase','Prod']) or ('rear' in active and len(active)>1)
+        ph=active.intersection(['Pbase','Prod']) or (active.intersection(['rear','forefoot']) and len(active)>1)
         rh=active.intersection(['roll','Rbase','Rrod']) and len(active)>1
         sa,sb=surf[a],surf[b]
         corners=np.array(list(itertools.product(*zip(sb.lo,sb.hi))))
         trans=[];samples=[];bounds=[]
-        for p in itertools.product(range(-20,21) if ph else [0],range(-10,11) if rh else [0]):
-            m=states[p][0]
+        samples_grid=itertools.product(range(-20,21) if ph else [0],range(-10,11) if rh else [0])
+        if travel:
+            changes=active.intersection(['forefoot','Fbase','Frod']) and ma!=mb
+            samples_grid=range(31) if changes else [0]
+        for p in samples_grid:
+            m=(toe if travel else states)[p][0]
             t=m[ma].inverted()@m[mb] if ma!=mb else I
             trans.append(t);samples.append(p)
             bounds.append(corners@np.array(t)[:3,:3].T+np.array(t)[:3,3])
         bounds=np.array(bounds)
         lower=np.linalg.norm(np.maximum(0,np.maximum(sa.lo-bounds.max(1),bounds.min(1)-sa.hi)),axis=1)
+        # Very distant groups need only the conservative bound. Keep
+        # exact minima around any interface and report bounds explicitly.
+        if travel and lower.min()>max(req*.001,.1):
+            print('PASS',a,b,'>= %.3f mm (boxes)'%(lower.min()*1000),flush=True)
+            return lower.min()
         best=10.;at=None
         def visit(ix):
             nonlocal best,at
@@ -167,13 +187,52 @@ def main():
             ok=.0002<=d<=.001 and minimum(k,target)>=d-1e-6
             print('PASS' if ok else 'FAIL',k,'limit',phi,rho,round(d*1000,3),'mm')
             if not ok:bad.append(k+' limit')
-        host='frame' if motion[k]=='rear' else 'ring'
+        host='ring' if motion[k]=='pitch' else 'frame'
         for h in ['frame','shin',*parts,*new,*list(mounts)[:i]]:
             if h not in (host,target):minimum(k,h,1 if k in limits else 0)
         for h in shells:minimum(k,h,25)
         for h in groups:
             if h.startswith(('Pbase','Prod','Rbase','Rrod')):
                 minimum(h,k,0 if (h,k)==('RbaseEye','FA-220-C') else 10)
+    # The flange seats are tested by fit_check. Sweep only across the
+    # interface between bodies here. At the raised limit the nearest beam
+    # triangle must lie on the machined pad (in neutral beam coordinates).
+    def travel(a,b,req=0):return minimum(a,b,req,travel=True)
+    for k,t in [('FA-230-E',0),('FA-230-F',30)]:
+        rel=toe[t][0]['forefoot']
+        d=gap(surf[k],surf['beam'],rel,.01)
+        best=travel(k,'beam')
+        ok=.0002<=d<=.001 and best>=d-1e-6
+        if t==30:
+            # The nose is wider than the flat. Its corners land beyond
+            # the chamfers, so use the contact face centre as a witness.
+            pad=False
+            local=rel.inverted()@mounts[k].matrix_world
+            for face in mounts[k].data.polygons:
+                q,_,_,dist=surf['beam'].bvh.find_nearest(local@face.center)
+                if dist<=d+1e-6 and abs(q.y-1.440)<1e-5 and .188<=q.x<=.252 and .405<=q.z<=.466:
+                    pad=True
+                    break
+            ok=ok and pad
+        print('PASS' if ok else 'FAIL',k,'limit',t,round(d*1000,3),'mm')
+        if not ok:bad.append(k+' limit')
+        travel(k,'other moving',1)
+    e,f='FA-220-E','FA-220-F'
+    travel(e,'moving')
+    travel(f,'fixed')
+    travel('moving','fixed')
+    for k in [e,f,'FA-230-E','FA-230-F']:
+        z=max((surf[k].v@np.array(m[motion[k]])[2,:3]+m[motion[k]][2][3]).max()
+              for m,st in toe.values())
+        print('PASS' if z<=.640 else 'FAIL',k,'peak Z',round(z*1000,3),'mm')
+        if z>.640:bad.append(k+' height')
+        for shell in shells:travel(k,shell,25)
+    for k in [*parts,*new,*mounts,'shin']:
+        if k!=f:travel(f,k,1 if k.startswith('FA-230') else 0)
+    for k,mate in [('Fbase',e),('Frod',f)]:
+        for h in ['fixed','moving',*parts,*new,*mounts,*shells,'shin',*[g for g in groups if g.startswith(('Pbase','Prod','Rbase','Rrod'))]]:
+            travel(k,h,0 if h==mate else (25 if h in shells else 10))
+    print(len(toe),'forefoot poses')
     print(len(grid),'poses; failures',bad,flush=True)
     if bad:raise RuntimeError('ankle limits')
 if __name__=='__main__':main()
