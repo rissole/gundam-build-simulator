@@ -14,6 +14,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import foot_sources as fs  # noqa: E402  FA-02 foot frames, bounds and crane points
+import workshop_zones as zones  # noqa: E402  zone grid and anchors
+from workshop_zones import at  # noqa: E402
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 PATH = ASSETS / "workshop-layout.json"
@@ -24,18 +26,18 @@ PATH = ASSETS / "workshop-layout.json"
 # trip through the crane's collision sweep. The gantry and robot (data["robot"])
 # are not anchored yet; trips to them read the robot entries.
 # Shared build/arm-parking centreline; hip tracks and fixed infrastructure stay put.
-LIMB_X = 14.1
+LIMB_X = zones.ANCHORS["limb"][0]
 # Leg rig lying axis height (leg root): 2.35 m for the one-sided holder
 # (design/game/leg-holder-and-gantry-grip.md, Revision 3.1; was 2.70 interim).
 LYING_Y = 2.35
-HEAVY_BAY = (3.25, 13)
-STORAGE = {"chest": (-7, 27.5), "core": (-7, 31.3), "backpack": (-7, 35)}
-FOOT_STORES = {"right_foot": (-7, 12.3)}
+HEAVY_BAY = zones.ANCHORS["module"]
+STORAGE = {"chest": at("torso_stores"), "core": at("torso_stores", 0, 3.8), "backpack": at("torso_stores", 0, 7.5)}
+FOOT_STORES = {"right_foot": at("right_foot")}
 # Leg holder Revision 3.3: the right foot waits on sole pallet #2 on its store's
 # pallet stand, and empty pallet #1 goes to a rest of four low pads beside it,
 # aligned with the store (X, Z of a foot root, as FOOT_STORES). Its lug pins
 # clear the store pallet's by 0.50.
-PALLET_REST = (-9.6, 12.3)
+PALLET_REST = at("right_foot", -2.6)
 PALLET_REST_TOP = .30
 # Pad (stand and rest) centres under a pallet, in its sole frame (x, z): clear
 # of the centre opening, 1.2 m either side of the pallet's centre.
@@ -46,7 +48,8 @@ SOLE_Y = .55
 # The foot dispatch (jig, pit, kit table, panels, the foot rig's source and the
 # sole datum) sits 1.70 m south of its first place so the jig-held and rolled
 # foot stay 0.6 m short of the tailstock portal (leg holder Revision 3.2).
-FOOT_DZ = -1.70
+FOOT_DZ = round(zones.ANCHORS["foot"][1]-6.3, 6)
+assert zones.ANCHORS["foot"][0] == LIMB_X, "the foot dispatch stands on the limb lane"
 # The Foot Bay is where the foot is built (FA-02 identity switch Phase 4,
 # option A, 2026-12-22): its floor pad, corner marks, roof light and FOOT sign
 # cover the jig, the kit table, the cradle rack, both foot panels and the kit
@@ -57,23 +60,26 @@ FOOT_DZ = -1.70
 # at the bay's west edge in front of the cradle rack, facing the walk in from the
 # hall and the orientation room. The right foot's store and the empty pallet's
 # rest stay where the old Foot Bay was, as right-foot staging with no bay dressing.
-FOOT_BAY = (8.85, 24.95, 1.15, 7.7)
+FOOT_BAY = (*at("foot", -5.25, -3.45), *at("foot", 10.85, 3.1))
+FOOT_BAY = (FOOT_BAY[0], FOOT_BAY[2], FOOT_BAY[1], FOOT_BAY[3])
 # Ankle cradle rack (FA-103-L's four feet on 0.3 m posts): west of the kit
 # table, inside the Foot Bay, out of the jig sweep and off the carrier route,
 # with a walkway to the kit table. The C01 ride hangs its platform 3.75 m west
 # of the hook: at the pickup it stands on clear floor north of the hip's
 # heavy-part rack (z 3.68), and at the landing beside the jig it stays south of
 # this rack. Frame (x, z) of the cradle on the rack, its FA-01 origin.
-CRADLE_PAD = (9.55, 2.2)
+CRADLE_PAD = at("foot", -4.55, -2.4)
 # Left shin, fork and spar racks from X, one pitch apart; each right rack sits
 # right_x, right_z beyond its left one.
-LEG_RACKS = dict(x=-10.5, z=18.5, pitch=3.0, right_x=1.5, right_z=.7)
-ARM_PARKING_Z = -7.75
-ARM_STATION_Z = 9.9
+LEG_RACKS = dict(x=zones.ANCHORS["structural_stock"][0], z=zones.ANCHORS["structural_stock"][1], pitch=3.0, right_x=1.5, right_z=.7)
+ARM_PARKING_X, ARM_PARKING_Z = zones.ANCHORS["arms"]
+ARM_STATION_Z = round(zones.ANCHORS["limb"][1]-4.6, 6)
 # The arm cassette crosses the tailstock portal (crosshead top 6.4) on its way
 # from parking to the station: its underside travels 0.6 m above it.
 CASSETTE_LIFT = 7.0
-RIGHT_ARM_STORE = (21, -6.3)
+RIGHT_ARM_STORE = at("arms", 6.9, 1.45)
+# The mobile work platform parks beside the Heavy Module Bay.
+MOBILE_PARKING = at("module", 3.45, 6.3)
 # Empty and called hooks change lane in front of the gantry at Z, empty hooks
 # travel at empty_y and called platforms cross at call_y.
 TRANSFER_LANE = dict(z=13.0, empty_y=20.6, call_y=12.0)
@@ -88,11 +94,10 @@ def pose(position, rotation=(0, 0, 0)):
     return dict(position=list(position), rotation_degrees=list(rotation))
 
 
-WALL_Z = -8.85          # back wall inner face
-MOUTH_Z = -4.05         # front of all aisle shelving
+HALL_X0, WALL_Z = zones.ANCHORS["parts_hall"]  # west end; back wall inner face
+MOUTH_Z = round(WALL_Z+4.8, 6)  # front of all aisle shelving
 UNIT = 0.6              # single-sided shelving depth
 COL = 0.8               # one storage column
-HALL_X0 = -11.5
 
 SECTIONS = [  # build order, west -> east
     dict(id="foot", n=1, title="Foot", codes="FA", colour="#e0a85a", width=2.8),
@@ -206,7 +211,7 @@ def parts_hall():
     # Benches 3 and 4 stand just north of the Foot Bay, by the jig and the foot
     # kit racks, for the foot's bench interludes (roll and forefoot drives,
     # junction box).
-    out["benches"] = [bench(1,-11.4,"AB",["prep","prep2"]), bench(2,-7.8,"CD",["prep3","prep4"]),
+    out["benches"] = [bench(1,round(HALL_X0+.1,6),"AB",["prep","prep2"]), bench(2,round(HALL_X0+3.7,6),"CD",["prep3","prep4"]),
                       bench(3,FOOT_BENCH_X[0],"EF",["prep7","prep8"],FOOT_BENCH_DZ), bench(4,FOOT_BENCH_X[1],"GH",["prep9","prep10"],FOOT_BENCH_DZ)]
     # Keep the scenario homes and crane sources authoritative.
     from author_pauldrons import STORES
@@ -256,13 +261,19 @@ CABINET = 12
 # stand back to back. The right foot's ride platform lands in the first aisle
 # (`right_foot_ride`). Benches 3-4 close their -z end, clear of the right arm
 # store (x 20.3-21.7, z -6.3 to -2).
+def _kit_row(facing, x0, x1, start, end):
+    """A kit rack row from the foot anchor: x across, z along the run."""
+    x, z = zones.ANCHORS["foot"]
+    return (facing, (r(x+x0), r(x+x1)), r(z+start), r(z+end))
+
+
 KIT_ROWS = [  # facing, fixed coordinate range, run start, run end (metres along the free axis)
-    ("east", (17.6, 18.2), 1.3, 7.8),
-    ("west", (20.7, 21.3), 1.3, 7.6),
-    ("east", (21.3, 21.9), 1.3, 7.6),
-    ("west", (24.4, 25.0), 2.6, 7.6),
+    _kit_row("east", 3.5, 4.1, -3.3, 3.2),
+    _kit_row("west", 6.6, 7.2, -3.3, 3.0),
+    _kit_row("east", 7.2, 7.8, -3.3, 3.0),
+    _kit_row("west", 10.3, 10.9, -2.0, 3.0),
 ]
-FOOT_BENCH_X = (18.2, 21.4)
+FOOT_BENCH_X = (at("foot", 4.1)[0], at("foot", 7.3)[0])
 FOOT_BENCH_DZ = 0.0
 
 
@@ -438,9 +449,9 @@ def contract():
             "bulky": dict(bounds=[r(bx-5.5), r(bx+5.5), r(bz-7), r(bz+5)], datum=[bx, .85, bz]),
             "limb": dict(bounds=[LIMB_X-3.5, LIMB_X+3.5, 7.8, 20.8], datum=[LIMB_X, LYING_Y, 14.5]),
             "leg_parking": dict(bounds=[20, 24, 8, 20.5], datum=[22, LYING_Y, 14.5]),
-            "arm_parking": dict(bounds=[LIMB_X-2.2, LIMB_X+2.2, r(ARM_PARKING_Z-.7), r(ARM_PARKING_Z+8.8)], datum=[LIMB_X, 1.55, ARM_PARKING_Z]),
+            "arm_parking": dict(bounds=[ARM_PARKING_X-2.2, ARM_PARKING_X+2.2, r(ARM_PARKING_Z-.7), r(ARM_PARKING_Z+8.8)], datum=[ARM_PARKING_X, 1.55, ARM_PARKING_Z]),
             "foot": dict(bounds=list(FOOT_BAY), datum=[LIMB_X, r(SOLE_Y+.8), r(6.3+FOOT_DZ)]),
-            "stock": dict(bounds=[-11.5, 8.75, -8.85, .65], height_limit=3.2),
+            "stock": dict(bounds=[HALL_X0, 8.75, WALL_Z, r(WALL_Z+9.5)], height_limit=3.2),
             "structural_stock": dict(bounds=[r(rack_x-.75), r(rack_x+8.25), r(rack_z-1), r(rack_z+5)], datum=[r(rack_x+3.75),1.85,rack_z]),
         },
         robot=dict(origin=[13, 1.4, 26], hips=[11.9, 14.1], hip_y=10.6,
@@ -459,7 +470,7 @@ def contract():
         backpack_storage=pose([STORAGE["backpack"][0],.85,STORAGE["backpack"][1]]),
         backpack=dict(closed_rotation=[90,0,0]),
         cassette=dict(size=[2,.2,9], source_shoulder=[LIMB_X,1.55,ARM_STATION_Z],
-                      parked_shoulder=[LIMB_X,1.55,ARM_PARKING_Z], saddles=[1.35,4.05,6.05],
+                      parked_shoulder=[ARM_PARKING_X,1.55,ARM_PARKING_Z], saddles=[1.35,4.05,6.05],
                       transfer_bottom=CASSETTE_LIFT, folded_clamp_top=1.7),
         arm_delivery=dict(source_shoulder=[LIMB_X,1.55,ARM_STATION_Z],upend_y=9.6,
                           approach_distance=1.13,head_height=1.35,rig_overhead=23.0,
@@ -478,7 +489,7 @@ def contract():
         parts_hall=parts_hall(),
         orientation=orientation(),
         mobile_platform=dict(size=[1.6,3.6], deck_size=[1.2,2.2], heights=[.45,2.4],
-                             speed=.8, lift_speed=.5, parking=[6.7,0,19.3]),
+                             speed=.8, lift_speed=.5, parking=[MOBILE_PARKING[0],0,MOBILE_PARKING[1]]),
         crane=dict(runways=[-12.5,25.3], columns=[-7,1,19,37],
                    runway_y=23.4, bridge_y=23.15, runway_span=[-8,38],
                    console=[7.8,0,22.8], park=[8.4,20,18],
@@ -709,15 +720,15 @@ def contract():
     data["signs"].append(dict(text="PREPARED BACKPACK / TWO-END CRANE TO HEAVY MODULE RIG",position=[STORAGE["backpack"][0],1.65,r(STORAGE["backpack"][1]-.7)],width=3.4))
 
     # Passive arm parking and the single removable cassette start together.
-    group("arm_cassette",at=[LIMB_X,0,ARM_PARKING_Z])
+    group("arm_cassette",at=[ARM_PARKING_X,0,ARM_PARKING_Z])
     for t in data["cassette"]["saddles"]:
         if t==4.05:
-            for x in [-.7,.7]:box(f"arm_park_pedestal_{x}_{t}",[LIMB_X+x,.32,r(ARM_PARKING_Z+t)],[.3,.64,.4],"dark")
+            for x in [-.7,.7]:box(f"arm_park_pedestal_{x}_{t}",[ARM_PARKING_X+x,.32,r(ARM_PARKING_Z+t)],[.3,.64,.4],"dark")
         else:
             for x in [-.7,.7]:
                 box(f"arm_cassette_foot_{x}_{t}",[x,.32,t],[.16,.64,.24],"dark","arm_cassette")
                 # Flush bearing patches leave the leg bogie's wheel route open.
-                for z in [ARM_PARKING_Z,ARM_STATION_Z]:box(f"arm_cassette_floor_pad_{x}_{t}_{z}",[LIMB_X+x,-.025,r(z+t)],[.28,.05,.36],"yellow")
+                for lane,z in [(ARM_PARKING_X,ARM_PARKING_Z),(LIMB_X,ARM_STATION_Z)]:box(f"arm_cassette_floor_pad_{x}_{t}_{z}",[lane+x,-.025,r(z+t)],[.28,.05,.36],"yellow")
         box(f"arm_cassette_saddle_{t}",[0,.93,t],[1.4,.14,.24],"yellow","arm_cassette")
         box(f"arm_cassette_tie_{t}",[0,.74,t],[2,.2,.24],parent="arm_cassette")
         # Rails cover the ends of each tie. End the visual at their inner
@@ -1326,7 +1337,7 @@ def foot_jig(data):
         # The roll sweep (±0.95 m about the centreline) waits for the player to step out.
         sweep=dict(half_width=1.25,z=[r(2.9+dz),r(8.3+dz)],height=2.4),
         panel=[r(LIMB_X+2.3),0,r(5.6+dz)],
-        kit_table=dict(center=[11.75,.4,r(5.5+dz)],size=[1.0,.8,3.2]),
+        kit_table=dict(center=[r(LIMB_X-2.35),.4,r(5.5+dz)],size=[1.0,.8,3.2]),
         # Rig-base pit: room for the parked sole support and sole pallet #1
         # (|x| 1.10 for its lug pins, 3.5 m long under the foot), 1.8 m deep.
         pit=dict(x=[r(LIMB_X-1.1),r(LIMB_X+1.1)],z=[r(4.35+dz),r(8.95+dz)],depth=1.8))
@@ -1816,9 +1827,9 @@ def delivery_inputs(layout, data):
         magnetic_points={f"cassette_pad_{i}":[x,.89,t] for i,(t,x) in enumerate([(t,x) for t in [1.35,6.05] for x in [-.9,.9]],1)},
         magnetic_normal=[0,1,0],spreader_points=[[x,0,z] for z in [-2.35,2.35] for x in [-1.1,1.1]],
         rig_clearance=2.21,up_y=7.9,overhead_y=23.,rack_contacts=[],console_position=data["crane"]["console"],park_position=list(park),
-        source_pose=pose([LIMB_X,0,ARM_PARKING_Z]),receiver_pose=pose([LIMB_X,0,ARM_STATION_Z]),
+        source_pose=pose([ARM_PARKING_X,0,ARM_PARKING_Z]),receiver_pose=pose([LIMB_X,0,ARM_STATION_Z]),
         # Landing target over the parking: the approach carries the rig down the bay.
-        **plan([LIMB_X,0,ARM_PARKING_Z],[LIMB_X,0,ARM_STATION_Z],lift=[up(CASSETTE_LIFT)],approach=[up(CASSETTE_LIFT),[0,0,0]]),
+        **plan([ARM_PARKING_X,0,ARM_PARKING_Z],[LIMB_X,0,ARM_STATION_Z],lift=[up(CASSETTE_LIFT)],approach=[up(CASSETTE_LIFT),[0,0,0]]),
         approach=dict(axis=[0,-1,0],distance=0))
     arm_station=data["arm_delivery"]["source_shoulder"]
     for side,sign in [("left",-1),("right",1)]:

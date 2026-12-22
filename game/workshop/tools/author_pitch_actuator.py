@@ -236,7 +236,9 @@ foot['milestones']['pitch_secured']=brackets+group
 foot['milestones']['complete']=list(parent)
 base=json.loads((ASSETS/'heel-pads.json').read_text())
 base['parts']+=instances
-base['builds'].append(dict(id='pitch',definition='pitch_actuator',label='Pitch actuator',base=uid('FA-513'),home=[-5.45,0.86177,0.0],home_rotation_degrees=[0,0,90]))
+# The pitch actuator starts on Workbench 2, from its west and north edges.
+bench=next(b for b in json.loads((ASSETS/'workshop-layout.json').read_text())['workshop']['parts_hall']['benches'] if b['id']=='bench_2')
+base['builds'].append(dict(id='pitch',definition='pitch_actuator',label='Pitch actuator',base=uid('FA-513'),home=[round(bench['x0']+2.35,6),0.86177,round(bench['z0']+.3,6)],home_rotation_degrees=[0,0,90]))
 base['mounts'].append(dict(id='pitch',source=uid('FA-510'),label='Pitch actuator'))
 base['definitions']='res://assets/pitch-actuator-definitions.json'
 # Static receiving frames retain their actual openings for connection access.

@@ -49,6 +49,29 @@ ZONES = {
     "assembly": dict(title="Final Assembly Bay", rank=3, rects=[(-2.1, 25.85, 22.2, 38.85), (-13.85, -2.1, 23.6, 38.85)]),
     "entrance": dict(title="Entrance", rank=0, rects=[(-13.85, -11.4, 1.15, 23.6), (-11.4, -9.4, 15.8, 17.4)]),
 }
+# Anchors (x, z): the point each zone's equipment is placed from, so moving or
+# resizing a zone is a one-number change (rule 4). The authors place equipment
+# with at(anchor, dx, dz); the zone check then shows anything that leaves its
+# zone. The foot dispatch sits on the limb lane, where the leg rig takes the
+# foot, so the two share an x.
+ANCHORS = {
+    "module": (3.25, 13),              # heavy-module fixture datum
+    "limb": (14.1, 14.5),              # leg rig station x and home z
+    "foot": (14.1, 4.6),               # foot dispatch: the jig-held foot's root
+    "parts_hall": (-11.5, -8.85),      # the hall's west back corner
+    "structural_stock": (-10.5, 18.5), # the left shin rack
+    "arms": (14.1, -7.75),             # arm parking: the parked cassette's shoulder
+    "torso_stores": (-7, 27.5),        # the chest store
+    "right_foot": (-7, 12.3),          # the right foot's store
+}
+
+
+def at(anchor, dx=0, dz=0):
+    """A floor point (x, z) placed from a zone anchor."""
+    x, z = ANCHORS[anchor]
+    return tuple(int(v) if v == int(v) else v for v in (r(x + dx), r(z + dz)))
+
+
 # Keep-clear walkways (at least 1 m) between zones.
 AISLES = {
     "hall_front": (-12.1, 14.3, -1.05, 1.15),

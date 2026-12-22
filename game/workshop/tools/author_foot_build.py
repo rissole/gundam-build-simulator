@@ -699,7 +699,13 @@ assert len(new_items)+len(EXISTING) == len(everything)
 # table beside the jig (workshop-layout.json foot_jig.kit_table), as they did
 # before leg holder Revision 3.2 moved the table 1.70 m with the jig and left
 # them behind: the adapter fell off its end to the floor (FA-02 Phase 4).
-KIT = json.loads((ASSETS / 'workshop-layout.json').read_text())['foot_jig']['kit_table']
+LAYOUT = json.loads((ASSETS / 'workshop-layout.json').read_text())
+KIT = LAYOUT['foot_jig']['kit_table']
+BENCHES = {b['id']: b for b in LAYOUT['workshop']['parts_hall']['benches']}
+def on_bench(bench, y, dx, dz):
+    """A home on a workbench's top, from its west and north edges."""
+    b = BENCHES[bench]
+    return [round(b['x0'] + dx, 6), y, round(b['z0'] + dz, 6)]
 KIT_TABLE, KIT_TOP = KIT['center'], KIT['center'][1]+KIT['size'][1]/2
 def on_kit_table(y, along): return [KIT_TABLE[0], y, round(KIT_TABLE[2] + along, 6)]
 def resting(base):
@@ -710,9 +716,9 @@ def resting(base):
 BUILDS = [
     dict(id='ring', definition='ring', label='Ankle ring', base='FA-200__001', home=on_kit_table(resting('FA-200__001'), -1.05)),
     dict(id='forefoot', definition='forefoot', label='Forefoot frame', base='FA-104__001', home=on_kit_table(resting('FA-104__001'), .05), home_rotation_degrees=[0, 0, 0]),
-    dict(id='roll_drive', definition='roll_actuator', label='Roll actuator', base=ROLL_MAP['FA-513__001'], home=[19.5, .86177, .1], home_rotation_degrees=[0, 0, 90]),
-    dict(id='toe_drive', definition='forefoot_actuator', label='Forefoot actuator', base=TOE_MAP['FA-513__001'], home=[22.7, .86177, .1], home_rotation_degrees=[0, 0, 90]),
-    dict(id='junction_box', definition='junction_box', label='Junction box', base='FA-600__001', home=[20.62, .86, -.12]),
+    dict(id='roll_drive', definition='roll_actuator', label='Roll actuator', base=ROLL_MAP['FA-513__001'], home=on_bench('bench_3', .86177, 1.3, .4), home_rotation_degrees=[0, 0, 90]),
+    dict(id='toe_drive', definition='forefoot_actuator', label='Forefoot actuator', base=TOE_MAP['FA-513__001'], home=on_bench('bench_4', .86177, 1.3, .4), home_rotation_degrees=[0, 0, 90]),
+    dict(id='junction_box', definition='junction_box', label='Junction box', base='FA-600__001', home=on_bench('bench_3', .86, 2.42, .18)),
     # 0.15 m short of Phase 4's 1.1: the 08a adapter's clevis D bracket reaches
     # 0.34 m behind its frame, under C01's empty spreader bar as the ride steps
     # down beside the jig (crane_ride_clearance_test); now 4 cm clear of it.

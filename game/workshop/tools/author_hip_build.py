@@ -33,9 +33,11 @@ STEPS = ROOT / "design" / "torso" / "hip-build-steps.csv"
 SCOPE = ("hip_frame", "hip_waist", "hip_armour", "pelvis", "hip_cylinders_a", "hip_cylinders_b")
 # Gantry-side hip armour authored here (the rest of each dock is the robot's).
 GANTRY_STEPS = {"HL-19": "left_leg_dock", "HL-20": "left_leg_dock", "HR-19": "right_leg_dock", "HR-20": "right_leg_dock"}
-# Heavy Module Bay (author_workshop_blockout.HEAVY_BAY); the hip centre is
-# 1.2 m above the floor on the rig.
-BX, BZ, HIP_Y = 3.25, 13.0, 1.2
+# Heavy Module Bay (workshop_zones.ANCHORS["module"], the blockout's
+# HEAVY_BAY); the hip centre is 1.2 m above the floor on the rig.
+import workshop_zones  # noqa: E402
+BX, BZ = (float(v) for v in workshop_zones.ANCHORS["module"])
+HIP_Y = 1.2
 L = 1.3226  # hip cylinder eye-to-eye at neutral (spec 1.323)
 
 
@@ -975,23 +977,23 @@ def kit_columns(parts, families):
     columns = []
     # West rack: a line facing east (+X) at x -2.4..-1.8, from z 4.0 northward,
     # with a gap where the gallery stair comes down.
-    z = 4.0
+    x0, x1, z = r(BX - 5.65), r(BX - 5.05), r(BZ - 9.0)
     gap = (REAR_Z - .6, REAR_Z + .6)
     for module, families_ in kit_modules(parts, families, "rig"):
         width = 1.6 if module == "L" else .8
         if z < gap[1] and z + width > gap[0]:
             z = gap[1]
         columns.append(dict(section="hip_kit", face="east", type=module, families=families_, label="",
-                            x0=-2.4, x1=-1.8, z0=round(z, 3), z1=round(z + width, 3), facing="east"))
+                            x0=x0, x1=x1, z0=round(z, 3), z1=round(z + width, 3), facing="east"))
         z += width
     rig_end = z
     # Jig cart: a short line behind the jig, facing it (north). The head's
     # rear stores stand in front of the jig (z 16.4..18.0).
-    x = -.6
+    x = CYL[0] - .6
     for module, families_ in kit_modules(parts, families, "cylinder"):
         width = 1.6 if module == "L" else .8
         columns.append(dict(section="hip_kit", face="back", type=module, families=families_, label="",
-                            x0=round(x, 3), x1=round(x + width, 3), z0=20.5, z1=21.1, facing="north"))
+                            x0=round(x, 3), x1=round(x + width, 3), z0=r(CYL[1] + 1.2), z1=r(CYL[1] + 1.8), facing="north"))
         x += width
     return columns, rig_end
 
@@ -1005,17 +1007,20 @@ def pose(position, rotation=(0, 0, 0)):
 # the design put the gallery's inner edge 0.29 m off the rig envelope; the
 # workshop keeps fixed structure 0.5 m clear of the look-demo envelopes
 # (equipment_clearance_test), so the decks stand a little further out.
-STANDS = {"socket_stand_l": [1.05, 1.1, 8.6], "socket_stand_r": [5.45, 1.1, 8.6]}
+STANDS = {"socket_stand_l": [r(BX - 2.2), 1.1, r(BZ - 4.4)], "socket_stand_r": [r(BX + 2.2), 1.1, r(BZ - 4.4)]}
 # The heavy-part rack stands in the open floor north of the socket stands,
 # clear of the leg rail lanes and the parts hall (coarse; move freely).
-RACK = {"heavy_rack_bearing": ([1.4, .55, 4.4], .40), "heavy_rack_yoke": ([3.25, .30, 4.4], .30),
-        "heavy_rack_cradle": ([5.7, .45, 4.4], .37)}
-JIG = dict(x=0.0, y=.95, z=(18.8, 19.3, 19.8))
+RACK = {"heavy_rack_bearing": ([r(BX - 1.85), .55, r(BZ - 8.6)], .40), "heavy_rack_yoke": ([r(BX), .30, r(BZ - 8.6)], .30),
+        "heavy_rack_cradle": ([r(BX + 2.45), .45, r(BZ - 8.6)], .37)}
+# The cylinder jig's middle station (x, z), south of the rig: the bed, wheel,
+# barrel rack, barrels and kit cart are placed from it.
+CYL = (r(BX - 3.25), r(BZ + 6.3))
+JIG = dict(x=CYL[0], y=.95, z=(r(CYL[1] - .5), CYL[1], r(CYL[1] + .5)))
 # No rear deck: the backpack later rests on this rig and reaches back past
 # z 14.5, and the head baseplate's store stands at z 15.6 beyond the decks'
 # rear ends. The stair climbs west of the left deck, through a gap in the kit line.
-REAR_Z = 13.6
-BARREL_HOMES = [[3.85, .99, z] for z in (18.7, 19.0, 19.3, 19.6, 19.9, 20.2)]
+REAR_Z = r(BZ + .6)
+BARREL_HOMES = [[r(CYL[0] + 3.85), .99, r(CYL[1] + dz)] for dz in (-.6, -.3, 0, .3, .6, .9)]
 
 
 def equipment_spec(hip):
@@ -1023,17 +1028,17 @@ def equipment_spec(hip):
     stair = []
     for k in range(1, 7):
         top = deck_y - .17 * k
-        stair.append(dict(center=[r(.05 - .35 * (k - .5)), r(top / 2), REAR_Z], size=[.35, r(top), .9]))
+        stair.append(dict(center=[r(BX - 3.2 - .35 * (k - .5)), r(top / 2), REAR_Z], size=[.35, r(top), .9]))
     return dict(
         gallery=dict(deck_y=deck_y, decks=[
-            dict(center=[.45, r(deck_y - t / 2), 13.3], size=[.9, t, 2.6]),
-            dict(center=[6.05, r(deck_y - t / 2), 13.3], size=[.9, t, 2.6])], stair=stair),
-        slide=dict(keel=KEEL, travel=1.3, carriage_center=[BX, .90, 12.9], carriage_size=[.6, .1, .6], lever=[2.2, .9, 10.4]),
+            dict(center=[r(BX - 2.8), r(deck_y - t / 2), r(BZ + .3)], size=[.9, t, 2.6]),
+            dict(center=[r(BX + 2.8), r(deck_y - t / 2), r(BZ + .3)], size=[.9, t, 2.6])], stair=stair),
+        slide=dict(keel=KEEL, travel=1.3, carriage_center=[BX, .90, r(BZ - .1)], carriage_size=[.6, .1, .6], lever=[r(BX - 1.05), .9, r(BZ - 2.6)]),
         stands={sid: dict(center=c, half_span=1.05, wheel=[1.2, 0, 0]) for sid, c in STANDS.items()},
         rack={sid: dict(position=at, rotation_degrees=[0, 0, 0], stand_height=h, stand_size=[1.0, 1.0]) for sid, (at, h) in RACK.items()},
-        jig=dict(bed=dict(center=[.9, .4, 19.3], size=[3.3, .8, 1.6]), wheel=[-.85, .95, 19.3], clamp=[.6, 1.08, 19.3],
+        jig=dict(bed=dict(center=[r(CYL[0] + .9), .4, CYL[1]], size=[3.3, .8, 1.6]), wheel=[r(CYL[0] - .85), .95, CYL[1]], clamp=[r(CYL[0] + .6), 1.08, CYL[1]],
                  stations=[dict(id=f"jig_{n}", origin=[JIG["x"], JIG["y"], z]) for n, z in enumerate(JIG["z"], 1)],
-                 barrel_rack=dict(center=[4.4, .45, 19.45], size=[1.4, .9, 2.0])),
+                 barrel_rack=dict(center=[r(CYL[0] + 4.4), .45, r(CYL[1] + .15)], size=[1.4, .9, 2.0])),
         couplings=dict(
             services=dict(owner="pelvis", slot="service_r", offset=[0, .15, 0], label="Service couplings",
                           requires=[["pelvis", "service_l"], ["pelvis", "service_r"], ["pelvis", "keel"]]),
