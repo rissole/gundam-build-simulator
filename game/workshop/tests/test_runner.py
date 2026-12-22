@@ -101,6 +101,21 @@ class RunnerTests(unittest.TestCase):
             self.assertFalse(report['inputs_unchanged'])
             self.assertFalse(report['passed'])
 
+    def test_lean_meshes_except_full_mesh_cases(self):
+        from test_inventory import FULL_MESHES
+        routine = runner.cases()
+        self.assertTrue(FULL_MESHES and all(not routine[name].lean for name in FULL_MESHES))
+        self.assertTrue(all(case.lean for name, case in routine.items() if name not in FULL_MESHES))
+        self.assertTrue(all(not case.lean for case in runner.cases(True).values()))
+        self.assertTrue(runner.StageFixtures(Path('.'), []).case().lean)
+        probe = "import os; print('Ran 1 test in 0.001s'); print('OK'); raise SystemExit(os.environ['%s'] != '%s')"
+        cases = {'lean': runner.Case(['-c', probe % (runner.LEAN_ENV, '1')], 'python', lean=True),
+                 'full': runner.Case(['-c', probe % (runner.LEAN_ENV, '0')], 'python')}
+        with tempfile.TemporaryDirectory() as folder, patch.dict('os.environ', {runner.LEAN_ENV: '1'}), \
+             contextlib.redirect_stdout(io.StringIO()):
+            results = runner.run_pool(list(cases), cases, Path(folder), 2, 5)
+        self.assertTrue(all(r['passed'] for r in results), results)
+
     def test_fixture_key_ignores_suites_and_tools(self):
         base = {'game/workshop/scripts/a.gd': '1', 'game/workshop/tests/kit/harness.gd': '2',
                 'game/workshop/tests/b_test.gd': '3', 'game/workshop/tools/c.py': '4'}

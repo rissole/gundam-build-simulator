@@ -55,6 +55,8 @@ class Case:
     timeout: float = 180.0
     # The stage boundary whose staged-save fixture this case waits for.
     stage: str = ""
+    # Skip merged meshes' render-only LODs and shadow meshes (GUNDAM_LEAN_MESHES).
+    lean: bool = False
 
 
 def discovered_cases() -> dict[str, Case]:
@@ -87,11 +89,14 @@ def cases(diagnostic: bool = False) -> dict[str, Case]:
         raise ValueError(f"Test inventory mismatch: overlap={sorted(overlap)}, unclassified={sorted(unknown)}, missing={sorted(missing)}")
     if diagnostic:
         return {name: available[name] for name in DIAGNOSTIC}
-    from test_inventory import STAGED
+    from test_inventory import STAGED, FULL_MESHES
     unknown_staged = set(STAGED) - set(ROUTINE)
     if unknown_staged:
         raise ValueError(f"Staged cases must be routine: {sorted(unknown_staged)}")
-    return {name: replace(available[name], stage=STAGED.get(name, "")) for name in ROUTINE}
+    unknown_full = set(FULL_MESHES) - set(ROUTINE)
+    if unknown_full:
+        raise ValueError(f"Full-mesh cases must be routine: {sorted(unknown_full)}")
+    return {name: replace(available[name], stage=STAGED.get(name, ""), lean=name not in FULL_MESHES) for name in ROUTINE}
 
 
 INPUT_SUFFIXES = {".gd", ".gdshader", ".json", ".glb", ".py", ".png", ".svg", ".tscn", ".tres", ".import"}
@@ -106,6 +111,9 @@ def fingerprints() -> dict[str, str]:
 
 
 FIXTURE_ENV = "GUNDAM_STAGE_FIXTURES"
+# Headless cases that never draw skip merged meshes' LODs and shadow meshes
+# (assembly_render_group.gd `lean`); FULL_MESHES in test_inventory.py keep them.
+LEAN_ENV = "GUNDAM_LEAN_MESHES"
 FIXTURE_STAGES_ENV = "GUNDAM_STAGE_FIXTURE_STAGES"
 FIXTURE_SCRIPT = "tests/kit/stage_fixtures.gd"
 FIXTURE_JOB = "stage_fixtures"
@@ -156,7 +164,7 @@ class StageFixtures:
         return [stage for stage in self.stages if not self.ready(stage)]
 
     def case(self) -> Case:
-        return Case(["--script", FIXTURE_SCRIPT])
+        return Case(["--script", FIXTURE_SCRIPT], lean=True)
 
     def environment(self) -> dict[str, str]:
         return {FIXTURE_ENV: str(self.folder), FIXTURE_STAGES_ENV: ",".join(self.missing())}
@@ -259,7 +267,8 @@ def start_job(name: str, case: Case, output: Path, environment: dict[str, str] |
     log_file = log_path.open("wb")
     command = command_for(case, output / (name + ".engine.log"))
     process = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                               env={**os.environ, "GUNDAM_SKIP_REFRESH": "1", **(environment or {})})
+                               env={**os.environ, "GUNDAM_SKIP_REFRESH": "1", LEAN_ENV: "1" if case.lean else "0",
+                                    **(environment or {})})
     assert process.stdout is not None
     os.set_blocking(process.stdout.fileno(), False)
     return Job(name, case, command, log_path, log_file, process, time.monotonic())

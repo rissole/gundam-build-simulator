@@ -21,6 +21,13 @@ repeat that ~10 s refresh per case (2026-12-18: full routine run 112 s → ~50 s
 Tests that write saves use per-process `user://` file names, because parallel runs
 in other worktrees share one Godot user-data folder.
 
+Routine cases also run with `GUNDAM_LEAN_MESHES=1`: headless, they skip the
+render-only part of mesh merging (LODs and welded shadow meshes,
+`assembly_render_group.gd` `lean`); the merged surfaces are the same. The
+cases in `FULL_MESHES` (`tools/test_inventory.py`: `visual_models_test`,
+`parts_hall_test`) keep the full path, as do diagnostics and direct launches
+(2026-12-22: 201 → 162 s CPU over the routine cases run one at a time).
+
 ## Staged-save fixtures
 
 Routine tests that start at a stage boundary (`STAGED` in

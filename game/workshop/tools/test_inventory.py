@@ -132,3 +132,13 @@ STAGED = {
     'hip_build_drive_test': 'hip_frame',
     'leg_rig_input_test': 'left_leg_build',
 }
+
+
+# Routine cases that build merged meshes in full, with LODs and welded shadow
+# meshes. Every other routine case runs with GUNDAM_LEAN_MESHES=1 and skips that
+# render-only work (assembly_render_group.gd `lean`); the merged surfaces they
+# see are the same. Diagnostics and direct launches always build in full.
+FULL_MESHES = (
+    'parts_hall_test',
+    'visual_models_test',
+)

@@ -22,6 +22,11 @@ var inputs: Dictionary = {}
 var task: int = -1
 var job: Dictionary = {}
 var pending: Array[String] = []
+## Headless test runs that never draw skip a merge's render-only detail: its
+## LODs and welded shadow-pass mesh. The merged surfaces are the same. The
+## routine runner sets GUNDAM_LEAN_MESHES=1 for every case except those that
+## check that detail (test_inventory.py FULL_MESHES); a window never goes lean.
+static var lean: bool = DisplayServer.get_name() == "headless" and OS.get_environment("GUNDAM_LEAN_MESHES") == "1"
 
 func setup(parent: Node3D, separate: Array[MeshInstance3D] = [], group_closures: Dictionary = {}) -> void:
 	frame = parent
@@ -158,8 +163,7 @@ func _process(_delta: float) -> void:
 			var proxy := MeshInstance3D.new()
 			proxy.name = "RenderBatch"
 			proxy.set_meta(PROXY_META,true)
-			proxy.mesh = job.mesh.get_mesh()
-			proxy.mesh.shadow_mesh = job.shadow.get_mesh()
+			proxy.mesh = finished(job.mesh,job.shadow)
 			proxy.layers = group.pieces[0].get_meta("unbatched_layers")
 			proxy.cast_shadow = group.pieces[0].cast_shadow
 			frame.add_child(proxy)
@@ -196,8 +200,20 @@ static func _compile(work: Dictionary) -> void:
 	# by get_mesh() on the main thread after completion. Native merge discards
 	# input LODs, so regenerate them for the bounded merged groups.
 	work.mesh = merge_by_material(work.meshes,work.transforms)
-	work.mesh.generate_lods(60,0,[])
-	work.shadow = preload("res://scripts/mirrored_sources.gd").shadow_from_importer(work.mesh)
+	work.shadow = detail(work.mesh)
+
+## Adds LODs to a merged mesh and returns its welded shadow-pass mesh, or null
+## when `lean`. CPU-only: safe on a worker.
+static func detail(merged: ImporterMesh) -> ImporterMesh:
+	if lean:return null
+	merged.generate_lods(60,0,[])
+	return preload("res://scripts/mirrored_sources.gd").shadow_from_importer(merged)
+
+## The GPU mesh of a merge and its `detail` shadow. Main thread only.
+static func finished(merged: ImporterMesh, shadow: ImporterMesh) -> ArrayMesh:
+	var mesh := merged.get_mesh()
+	if shadow != null:mesh.shadow_mesh = shadow.get_mesh()
+	return mesh
 
 ## Native merging joins surface N of every input under the first input's
 ## material, so multi-material pieces with different surface layouts (kit-finished

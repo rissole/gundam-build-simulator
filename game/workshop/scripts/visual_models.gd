@@ -159,10 +159,7 @@ static func model_node(data: Dictionary, source_id: String, node_name: String) -
 		meshes.append(RenderGroup.without_lods(finished_mesh(piece.mesh)))
 		transforms.append(base.affine_inverse()*piece.transform)
 	var merged := RenderGroup.merge_by_material(meshes,transforms)
-	merged.generate_lods(60,0,[])
-	var shadow: ImporterMesh = preload("res://scripts/mirrored_sources.gd").shadow_from_importer(merged)
-	var mesh := merged.get_mesh()
-	mesh.shadow_mesh = shadow.get_mesh()
+	var mesh := RenderGroup.finished(merged,RenderGroup.detail(merged))
 	mesh.resource_name = node_name
 	var extras: Dictionary = pieces[0].extras.duplicate()
 	extras.erase("piece")
@@ -195,10 +192,7 @@ static func finished_mesh(source: Mesh, offset := Transform3D.IDENTITY, mirror :
 		var imported := RenderGroup.without_lods(source)
 		for surface in imported.get_surface_count():imported.set_surface_material(surface,_kit(imported.get_surface_material(surface)))
 		var placed := RenderGroup.merge_by_material([imported] as Array[ImporterMesh],[offset] as Array[Transform3D])
-		placed.generate_lods(60,0,[])
-		var shadow: ImporterMesh = preload("res://scripts/mirrored_sources.gd").shadow_from_importer(placed)
-		made = placed.get_mesh()
-		made.shadow_mesh = shadow.get_mesh()
+		made = RenderGroup.finished(placed,RenderGroup.detail(placed))
 		made.resource_name = source.resource_name
 	_meshes[key] = made
 	return made
@@ -379,8 +373,7 @@ static func _collect(key: String, wait := false) -> bool:
 	WorkerThreadPool.wait_for_task_completion(job.task)
 	_merging.erase(key)
 	for stale in job.work.drop:_meshes.erase(stale)
-	var mesh: ArrayMesh = job.work.mesh.get_mesh()
-	mesh.shadow_mesh = job.work.shadow.get_mesh()
+	var mesh: ArrayMesh = RenderGroup.finished(job.work.mesh,job.work.shadow)
 	_merged[key] = mesh
 	return true
 
