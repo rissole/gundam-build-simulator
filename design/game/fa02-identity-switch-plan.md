@@ -57,7 +57,8 @@ of any kind.
     washer partner, target GLB.
 - `game/workshop/tools/fa02_identity_map.py [--check]` builds it from
   `models/foot-fa01/output/parts-manifest.json` and the extras of the FA-02 GLBs
-  present. It asserts:
+  in `FOOT_GLBS`: frame, shells, actuators and each accepted model GLB
+  (`ACCEPTED_MODEL_GLBS`, §2). It asserts:
   - a bijection of 745 ↔ 745, where every FA-02 instance appears once and the
     pending rows are exactly the families above;
   - the normalised family is the same on both sides;
@@ -66,8 +67,8 @@ of any kind.
   - **each FA-01 stack maps to one FA-02 stack**;
   - no id sits in two GLBs, and every model-supplied pending id appears in the
     GLB its row names.
-- A model GLB that adds an id not in the map fails `--check`. Adding one takes a
-  deliberate map change (§2).
+- An accepted model GLB that adds an id not in the map fails `--check`. Adding
+  one takes a deliberate map change (§2).
 - After Phase 5 the test shrinks to the pending-id contract: model ids stay
   stable, and any pending ids that remain are listed.
 
@@ -128,9 +129,13 @@ game relies on.
   is a content change: the page counts change, and the brief must say so.
 
 **When a model lands, it is not a pure drop-in.**
-1. Add its GLB to `FOOT_GLBS` and regenerate.
-2. The pending set is the map's pending ids minus the ids found in model GLBs,
-   so `pending.glb` shrinks. Slot ids, stock and saves stay.
+1. Accept it in one reviewed commit. Add its GLB name to
+   `ACCEPTED_MODEL_GLBS` in `tools/fa02_identity_map.py`, then rerun
+   `author_foot_sources.py`. A model run may commit its GLB to
+   `models/foot-fa02/output/` before review. Until it is listed, the author
+   and both `--check`s ignore it and print a one-line note.
+2. The pending set is the map's pending ids minus the ids found in accepted
+   model GLBs, so `pending.glb` shrinks. Slot ids, stock and saves stay.
 3. Re-derive the data that depends on the new geometry:
    - **08a (Phase 2):**
      - FA-200 is the ring build's root: the prop pads and the `prep` and
@@ -578,7 +583,7 @@ leaves one identity and one pose representation.
 2. **`game/workshop/tools/author_foot_sources.py [--check]`** writes
    `game/workshop/assets/foot-fa02/sources.json` and `pending.glb`.
    - **Inputs:** `FOOT_GLBS` (the frame, shells and actuators GLBs; core, mounts
-     and hardware when present) and the map's pending ids.
+     and hardware once accepted, §2) and the map's pending ids.
    - **Part frames:** the §3.1 rule, with the bench-root bases and the
      origin-in-bounds assert.
    - **Data tables:** harness from `wiring_fix.py` `ORDER`; FA-103-L crane
@@ -596,6 +601,47 @@ leaves one identity and one pose representation.
    asserts the origins lie inside their bounds. Classify it ROUTINE in
    `tools/test_inventory.py`.
 4. Nothing else changes in Phase 0: no author, loader or content file.
+
+**Phase 0 built (2026-12-22).** `tools/fa02_identity_map.py`,
+`tools/author_foot_sources.py`, `models/foot-fa02/identity-map.csv`,
+`assets/foot-fa02/sources.json` and `pending.glb` (imported), routine
+`tests/test_foot_sources.py`, and the shared GLB reader and writer
+`tools/glb_io.py`, which `merge_pitch_meshes.py` now imports, so Phase 1 can
+retire that file freely. Where it differs from the tasks above:
+- **Placeholder meshes** come from `assets/foot-fa01.glb`, not
+  `foot-fa01-assembled.glb`. The assembled GLB is gitignored, and it predates
+  the pitch interface revision of FA-200 and the pitch clevis stacks (18
+  pending ids). After Phase 1 deletes `foot-fa01.glb`, the step rebuilds
+  `pending.glb` from itself: each node keeps its FA-01 translation in its
+  extras. `--check` proves the self-rebuild is byte-identical.
+- **Crane points** are FA-103-L's two cheek-top pads, flat 122 × 142 at Z 1150
+  over the pitch pins (X ±515). The four post tops at Z 1476 are open channel
+  sections, not pads. Phase 1 confirms the choice.
+- **Frames.** The origin test uses the part's own box in its frame basis. On
+  that test 552 FA-02 nodes keep their origin, 22 take the FA-01 origin and 45
+  the bounds centre. The 554 above used a looser world box.
+- **Hole pairing.** Within an (owner, kind) group, holes pair by least total
+  distance (0.1 mm steps). FA-02 turned several 4-bolt patterns 45°, and a
+  greedy pass split them.
+- **Heel-pad ids** stay `same` as §1 says, but FA-02 numbers each pad's holes
+  in another order. For example, H-24120`__002` moves from FA-01's front-outer
+  hole to FA-02's rear-inner one, and its sleeve follows.
+- **Model GLBs count only once accepted.** `ACCEPTED_MODEL_GLBS` starts empty:
+  none of core, mounts or hardware is accepted yet. Accepting one is the
+  single reviewed commit in §2, step 1.
+- **Placeholder clashes, expected until 08a and 08b land.** The FA-01
+  placeholders sit where FA-01 put them, so these pairs show interpenetrating
+  in game. 51 pairs reach more than 5 mm into each other (run
+  `author_foot_sources.py --overlaps` for the list):
+
+  | FA-02 part | Placeholders inside it | Pairs |
+  | --- | --- | ---: |
+  | FA-103-L cradle | clevis A, pitch pin caps ×2 and 4 cap bolts, stops A/B and 2 stop bolts, the A clevis bolts ×2, the A keeper bolt | 14 |
+  | Roll actuator, base end (barrel, rear cap, motor, gearbox, eye housing, bearing, ring, gasket, 6 fasteners) | roll clevis C | 14 |
+  | Roll eye housing FA-525`__004` | roll clevis D | 1 |
+  | Forefoot actuator, base end (barrel, rear cap, motor, gearbox, eye housing, bearing, gasket, 9 fasteners) | forefoot clevis E, moved +140 mm | 16 |
+  | FA-102 | stop E and 1 of its bolts, the E clevis bolts ×2 | 4 |
+  | FA-106 | the F clevis bolts ×2 | 2 |
 
 ## 10. Risks
 

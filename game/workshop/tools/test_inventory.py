@@ -69,6 +69,7 @@ ROUTINE = (
     'stage_picker_test',
     'staging_policy_test',
     'targeting_candidates_test',
+    'test_foot_sources',  # FA-02 identity map, part frames and placeholders (fa02-identity-switch-plan.md §8).
     'test_play_command',
     'test_progress_video',
     'visual_models_test',
