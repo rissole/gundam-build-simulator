@@ -48,11 +48,13 @@ SOLE_Y = .55
 # foot stay 0.6 m short of the tailstock portal (leg holder Revision 3.2).
 FOOT_DZ = -1.70
 # The Foot Bay is where the foot is built (FA-02 identity switch Phase 4,
-# option A, 2026-12-22): its floor pad, corner marks, roof lights and FOOT sign
+# option A, 2026-12-22): its floor pad, corner marks, roof light and FOOT sign
 # cover the jig, the kit table, the cradle rack, both foot panels and the kit
 # racks, between the bays around it (bulky x 8.75, arm parking z 1.05, limb z
-# 7.8) and short of the east crane column's base (x 24.9). The sign stands at
-# the bay's west edge in front of the cradle rack, facing the walk in from the
+# 7.8). The east edge runs 5 cm under the east crane column's base (x
+# 24.9-25.7, z 0.6-1.4); the last kit rack (x 24.4-25.0) overhangs it by 5 cm.
+# Workbenches 3-4 stand just north of the bay (z 0.5 and less). The sign stands
+# at the bay's west edge in front of the cradle rack, facing the walk in from the
 # hall and the orientation room. The right foot's store and the empty pallet's
 # rest stay where the old Foot Bay was, as right-foot staging with no bay dressing.
 FOOT_BAY = (8.85, 24.95, 1.15, 7.7)
@@ -201,8 +203,9 @@ def parts_hall():
         return dict(id=f"bench_{n}", title=f"Workbench {n}", x0=x0, x1=round(x0+2.6,3),
                     z0=round(-.3+dz,3), z1=round(.5+dz,3), top=.8, stations=stations)
 
-    # Benches 3 and 4 stand in the Foot Bay beside the foot jig, for the foot's
-    # bench interludes (roll and forefoot drives, junction box).
+    # Benches 3 and 4 stand just north of the Foot Bay, by the jig and the foot
+    # kit racks, for the foot's bench interludes (roll and forefoot drives,
+    # junction box).
     out["benches"] = [bench(1,-11.4,"AB",["prep","prep2"]), bench(2,-7.8,"CD",["prep3","prep4"]),
                       bench(3,FOOT_BENCH_X[0],"EF",["prep7","prep8"],FOOT_BENCH_DZ), bench(4,FOOT_BENCH_X[1],"GH",["prep9","prep10"],FOOT_BENCH_DZ)]
     # Keep the scenario homes and crane sources authoritative.
@@ -227,13 +230,15 @@ def parts_hall():
 # else sits in compact cabinets of 12 drawers (2 wide, 6 high).
 KIT_LARGE = [["FA-100-A","FA-100-B"],["FA-101","FA-102"],["FA-104-B","FA-106"],["FA-105","FA-210"],
              ["FA-300","FA-301"],["FA-401-L","FA-402"],["FA-403-L","FA-404-L"],["FA-400","FA-606-A"]]
-# Kit racks stand in the Foot Bay east of the foot jig, around two aisles
-# (x 18.2-20.0 and 23.0-24.4) a few metres from the jig panel. Benches 3-4 close
-# their south end, clear of the right arm store (x 20.3-21.7, z -6.3 to -2).
+# Kit racks stand in the Foot Bay east of the foot jig, around two 2.5 m aisles
+# (x 18.2-20.7 and 21.9-24.4) a few metres from the jig panel; the middle rows
+# stand back to back. The right foot's ride platform lands in the first aisle
+# (`right_foot_ride`). Benches 3-4 close their -z end, clear of the right arm
+# store (x 20.3-21.7, z -6.3 to -2).
 KIT_ROWS = [  # facing, fixed coordinate range, run start, run end (metres along the free axis)
     ("east", (17.6, 18.2), 1.3, 7.8),
-    ("west", (20.0, 20.6), 1.3, 7.6),
-    ("east", (22.4, 23.0), 1.3, 7.6),
+    ("west", (20.7, 21.3), 1.3, 7.6),
+    ("east", (21.3, 21.9), 1.3, 7.6),
     ("west", (24.4, 25.0), 2.6, 7.6),
 ]
 FOOT_BENCH_X = (18.2, 21.4)
@@ -1252,12 +1257,61 @@ def cradle_task(data, carrier, park):
         up_y=6.9,console_position=data["crane"]["console"],overhead_y=23.0,park_position=list(park))
 
 
+WALKWAY = .75   # the 0.52 m player and margin
+
+
+def euler_basis(degrees):
+    """Godot's Basis.from_euler (YXZ) as rows."""
+    x,y,z=[math.radians(a) for a in degrees]
+    def mul(a,b):return [[sum(a[i][k]*b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+    rx=[[1,0,0],[0,math.cos(x),-math.sin(x)],[0,math.sin(x),math.cos(x)]]
+    ry=[[math.cos(y),0,math.sin(y)],[0,1,0],[-math.sin(y),0,math.cos(y)]]
+    rz=[[math.cos(z),-math.sin(z),0],[math.sin(z),math.cos(z),0],[0,0,1]]
+    return mul(mul(ry,rx),rz)
+
+
+def shapes_box(shapes):
+    """Box around a part's authored collision shapes (boxes and cylinders), in its frame."""
+    lo,hi=[math.inf]*3,[-math.inf]*3
+    for shape in shapes:
+        half=[v/2 for v in shape["size"]] if shape["type"]=="box" else [shape["radius"],shape["height"]/2,shape["radius"]]
+        basis=euler_basis(shape.get("rotation_degrees",[0,0,0]))
+        for corner in [[sx*half[0],sy*half[1],sz*half[2]] for sx in (-1,1) for sy in (-1,1) for sz in (-1,1)]:
+            at=[shape["position"][i]+sum(basis[i][k]*corner[k] for k in range(3)) for i in range(3)]
+            lo=[min(lo[i],at[i]) for i in range(3)];hi=[max(hi[i],at[i]) for i in range(3)]
+    return lo,hi
+
+
+def rack_part(hip, support):
+    """The part a hip heavy-part rack stand holds: an assembly's root or a loose part."""
+    held=hip["supports"][support]
+    if "assemblies" in held:
+        assembly=hip["assemblies"][held["assemblies"][0]]
+        return assembly["slots"][assembly["root_slot"]]["accepts"]
+    return held["parts"][0]
+
+
+def right_foot_ride(ride, receiver):
+    """The right foot lands on the foot rig, and the empty pallet leaves it,
+    with the ride platform (1.6 m square) hanging east of the beam in the
+    middle of the first kit aisle, clear of both rack rows (FA-02 Phase 4
+    review: it hung into the fa-102/fa-106 bays and the empty pallet's pickup
+    stalled)."""
+    near,far=KIT_ROWS[0][1][1],KIT_ROWS[1][1][0]
+    ride.update(side=[1,0,0],offset=r((near+far)/2-receiver[0]))
+    deck=receiver[0]+ride["offset"]
+    assert deck-.8-near>=.4 and far-deck-.8>=.4, ("right foot ride platform in the kit aisle", deck, near, far)
+
+
 def foot_bay_audit(layout, data):
     """The Foot Bay tidy (FA-02 identity switch Phase 4): the bays' floor pads
     never overlap; the cradle rack and both foot panels stand inside the Foot
-    Bay with walkways around them; and the C01 ride platform finds room at the
-    pickup and the landing. Its deck (crane_ride bounds: 1.6 m square) hangs
-    `offset` west of the beam, which rides over the cradle's two pads."""
+    Bay, and every gap between them, the kit table and the signs is either
+    closed or a walkway the player fits through; and the C01 ride platform
+    finds room at the pickup and the landing. Its deck (crane_ride bounds: 1.6
+    m square) hangs `offset` west of the beam, which rides over the cradle's
+    two pads. Every ridden deck's clearance in the running game is
+    crane_ride_clearance_test's."""
     bays=data["bays"]
     for a in bays:
         for b in bays:
@@ -1274,12 +1328,19 @@ def foot_bay_audit(layout, data):
     rack=footprint(task["source_pose"]["position"],*fs.bounds_local(CRADLE))
     sweep_x0=LIMB_X-jig["sweep"]["half_width"]
     assert inside(rack) and rack[1][0]<sweep_x0, ("cradle rack", rack)
+    # A gap is closed (no one fits in) or a walkway: the 0.52 m player and margin.
+    def passable(g):return g<.05 or g>=WALKWAY
     assert table[0][0]-rack[1][0]>=.9, ("walkway between the cradle rack and the kit table", rack, table)
     panels={}
     for name,panel,base in [("FOOT RIG",layout["foot_carrier"]["panel"],[[.03,-.825],[.17,.825]]),
                             ("FOOT JIG",jig["panel"],[[.03,-.95],[.17,.95]])]:
         panels[name]=[[panel[0]+base[0][0],panel[2]+base[0][1]],[panel[0]+base[1][0],panel[2]+base[1][1]]]
-        assert inside(panels[name]) and gap(panels[name],table)>=.4 and gap(panels[name],rack)>=.4, (name, panels[name])
+        assert inside(panels[name]) and passable(gap(panels[name],table)) and gap(panels[name],rack)>=WALKWAY, (name, panels[name])
+    # Sign plates have no collision, so a walk must not cross one either.
+    for sign in data["signs"]:
+        (x,_,z),half=sign["position"],min(sign["width"],2.4)/2
+        plate=[[x-.015,z-half],[x+.015,z+half]] if sign.get("yaw",0) in (90,-90) else [[x-half,z-.015],[x+half,z+.015]]
+        assert gap(plate,panels["FOOT RIG"])>=WALKWAY, ("sign across the FOOT RIG panel's walk", sign["text"], plate)
     ride=layout["crane"]["ride"]["routes"]["foot_cradle"]
     assert ride["side"]==[-1,0,0]
     # The deck rests above the floor (crane_ride.DECK_REST) with the magnets on.
@@ -1292,12 +1353,16 @@ def foot_bay_audit(layout, data):
         return [[x-.8,z-.8],[x+.8,z+.8]]
     landing=deck(task["receiver_pose"]["position"])
     assert gap(landing,rack)>=.5 and gap(landing,table)>=.15 and gap(landing,panels["FOOT RIG"])>=.15, ("C01 landing deck", landing)
-    # At the pickup the deck stands clear of the hip's heavy-part rack and its loads.
-    hip=json.loads((ASSETS/"hip-workshop.json").read_text())["equipment"]["rack"]
+    # At the pickup the deck stands clear of the hip's heavy-part rack: its
+    # stands and the loads waiting on them (the lean cradle reaches 0.98 m
+    # out), whichever the player crane first.
+    hip=json.loads((ASSETS/"hip-workshop.json").read_text())
     pickup=deck(task["source_pose"]["position"])
-    for stand in hip.values():
+    for rid,stand in hip["equipment"]["rack"].items():
         at,size=stand["position"],stand["stand_size"]
-        assert gap(pickup,[[at[0]-size[0]/2,at[2]-size[1]/2],[at[0]+size[0]/2,at[2]+size[1]/2]])>=.5, ("C01 pickup deck", stand)
+        assert gap(pickup,[[at[0]-size[0]/2,at[2]-size[1]/2],[at[0]+size[0]/2,at[2]+size[1]/2]])>=.5, ("C01 pickup deck", rid)
+        lo,hi=shapes_box(hip["parts"][rack_part(hip,rid)]["collision_shapes"])
+        assert gap(pickup,footprint(at,lo,hi))>=.25, ("C01 pickup deck by the load on", rid)
 
 
 def hip_tasks(layout, data, park):
@@ -1374,11 +1439,14 @@ def delivery_inputs(layout, data):
     carrier.update(source_pose=pose([LIMB_X,r(SOLE_Y+.8),home_z]), receiver_pose=pose([LIMB_X,r(LYING_Y+.7),10.2],[90,0,0]),
                    route=[pose([LIMB_X,r(SOLE_Y+.8),home_z]),pose([LIMB_X,r(LYING_Y+.8),home_z]),pose([LIMB_X,r(LYING_Y+.8),8.7]),pose([LIMB_X,r(LYING_Y+.7),10.2],[90,0,0])],
                    # The level run from the dispatch to the portal is 4.1 m at the same speed.
-                   # The FOOT RIG panel stands west of the jig past the kit
-                   # table's end (its base used to stand inside the table,
-                   # Phase 4): from its buttons the player looks east over the
-                   # sole support and the carrier's way through the portal.
-                   durations=[10,8.5,8],panel=[LIMB_X-2.9,0,r(7+FOOT_DZ+1.4)],contacts=[[-.43,-.8,1.13],[.43,-.8,1.13]],
+                   # The FOOT RIG panel stands west of the jig in line with the
+                   # kit table, 3 cm past its +z end (5.5+dz+1.6), so no slot
+                   # opens between them (its base used to stand inside the
+                   # table, Phase 4). From its buttons the player looks east
+                   # over the sole support and the carrier's way through the
+                   # portal; the walk round its +z end to the tailstock's Foot
+                   # clamp passes 0.8 m clear of the LIMB sign.
+                   durations=[10,8.5,8],panel=[LIMB_X-2.9,0,r(5.5+FOOT_DZ+1.6+.03+.825)],contacts=[[-.43,-.8,1.13],[.43,-.8,1.13]],
                    sole_pad_size=[.18,.07,.66], assembly="foot",receiver_owner="left_leg",receiver_slot="foot",
                    assignments={"foot":"left_leg","right_foot":"right_leg"},
                    sole_route=data["foot_dispatch"]["sole_route"],root_offset=[0,.8,-.7])
@@ -1486,6 +1554,7 @@ def delivery_inputs(layout, data):
                approach=[up(r(travel_y-rest["position"][1])),up(.08),[0,0,0]],order="zx"),
         approach=dict(axis=[0,-1,0],distance=.08))
     if "empty_pallet" not in order:order.insert(order.index("right_foot"),"empty_pallet")
+    right_foot_ride(rides["right_foot"],position(carrier["source_pose"]))
     # Its ride: the right foot's, with the receiver lamps beside the rest pads.
     rides["empty_pallet"]=dict(deepcopy(rides["right_foot"]),lamp_offsets=[[1.2,-.25,r(pallet["centre"]+x)] for x in (-1.2,1.2)])
     store_place=layout["crane"]["places"]["right_foot_store"]
