@@ -44,8 +44,10 @@ offers **Call platform**, which brings the hook's platform down beside the conso
 for the next load in the layout's `crane.order` (the hip and the first leg's
 trips are one group: whichever can go first). Step on and press E on the red
 **Operate** cap. **W/A/S/D** move the hook where you look, **Space / C** raise and
-lower, and **E/Q** leave. Lowering over the load snaps the magnets on. Holding Space
-lifts it; the arms are upended over their rig first. Holding C over the receiver
+lower, and **E/Q** leave. Lowering over the load seats the spreader on its lifting
+points; the blue magnet switch then engages the magnets (Space is refused until it
+does, user decision 2026-12-22). Holding Space lifts the load; the arms are upended
+over their rig first. Holding C over the receiver
 lands it and seats it, and drives the core along its guide into the dock. The
 seat then holds the load, so the blue magnet switch releases it before any bolt
 goes in. Fasten afterwards, with the crane gone. The steel switch beside Operate

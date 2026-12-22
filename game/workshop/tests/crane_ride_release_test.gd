@@ -56,7 +56,7 @@ func release_and_leave() -> void:
 	var page: Dictionary=game.runtime.definition("pelvis").manual[0]
 	var Objectives=preload("res://scripts/manual_objectives.gd")
 	var before: Dictionary=Objectives.evaluate(game,"pelvis",page)
-	expect(before.ticked==[true,true,true,true,true,false],"crane work stays ticked while the jaws are open: "+str(before.ticked))
+	expect(before.ticked==[true,true,true,true,true,true,true,false],"crane work stays ticked while the jaws are open: "+str(before.ticked))
 	# Playtest 2026-12-19: closing the upper gantry once the hip is down sent
 	# the manual back to "Upper gantry: Open".
 	var access=game.equipment.get_equipment("workshop_access")

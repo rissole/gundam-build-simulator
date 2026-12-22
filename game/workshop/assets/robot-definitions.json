@@ -4801,8 +4801,30 @@
             },
             {
               "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_engage",
+              "task": "pelvis",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "pelvis",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
               "machine": "workshop_access",
               "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "pelvis",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_carry",
+              "task": "pelvis",
               "completed_by": {
                 "machine": "service_crane",
                 "task": "pelvis",
@@ -6299,6 +6321,28 @@
             {
               "op": "operate",
               "machine": "service_crane",
+              "command": "ride_engage",
+              "task": "chest_store",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "chest_store",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_carry",
+              "task": "chest_store",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "chest_store",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
               "command": "ride_land",
               "task": "chest_store",
               "requires_state": {
@@ -6371,8 +6415,30 @@
             },
             {
               "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_engage",
+              "task": "chest",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "chest",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
               "machine": "workshop_access",
               "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "chest",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_carry",
+              "task": "chest",
               "completed_by": {
                 "machine": "service_crane",
                 "task": "chest",
@@ -17944,6 +18010,28 @@
             {
               "op": "operate",
               "machine": "service_crane",
+              "command": "ride_engage",
+              "task": "core_store",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "core_store",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_carry",
+              "task": "core_store",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "core_store",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
               "command": "ride_land",
               "task": "core_store",
               "requires_state": {
@@ -18016,8 +18104,30 @@
             },
             {
               "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_engage",
+              "task": "core",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "core",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
               "machine": "workshop_access",
               "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "core",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_carry",
+              "task": "core",
               "completed_by": {
                 "machine": "service_crane",
                 "task": "core",
@@ -18216,6 +18326,28 @@
             {
               "op": "operate",
               "machine": "service_crane",
+              "command": "ride_engage",
+              "task": "backpack_store",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "backpack_store",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_carry",
+              "task": "backpack_store",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "backpack_store",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
               "command": "ride_land",
               "task": "backpack_store",
               "requires_state": {
@@ -18288,8 +18420,30 @@
             },
             {
               "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_engage",
+              "task": "backpack",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "backpack",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
               "machine": "workshop_access",
               "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "backpack",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_carry",
+              "task": "backpack",
               "completed_by": {
                 "machine": "service_crane",
                 "task": "backpack",
@@ -18756,6 +18910,28 @@
             {
               "op": "operate",
               "machine": "service_crane",
+              "command": "ride_engage",
+              "task": "cassette",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "cassette",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_carry",
+              "task": "cassette",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "cassette",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
               "command": "ride_land",
               "task": "cassette",
               "requires_state": {
@@ -18848,8 +19024,30 @@
             },
             {
               "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_engage",
+              "task": "left_arm",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "left_arm",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
               "machine": "workshop_access",
               "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "left_arm",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_carry",
+              "task": "left_arm",
               "completed_by": {
                 "machine": "service_crane",
                 "task": "left_arm",
@@ -19335,6 +19533,28 @@
             {
               "op": "operate",
               "machine": "service_crane",
+              "command": "ride_engage",
+              "task": "right_arm_store",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "right_arm_store",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_carry",
+              "task": "right_arm_store",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "right_arm_store",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
               "command": "ride_land",
               "task": "right_arm_store",
               "requires_state": {
@@ -19417,8 +19637,30 @@
             },
             {
               "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_engage",
+              "task": "right_arm",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "right_arm",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
               "machine": "workshop_access",
               "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "right_arm",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_carry",
+              "task": "right_arm",
               "completed_by": {
                 "machine": "service_crane",
                 "task": "right_arm",
@@ -19905,8 +20147,30 @@
             },
             {
               "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_engage",
+              "task": "left_pauldron",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "left_pauldron",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
               "machine": "workshop_access",
               "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "left_pauldron",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_carry",
+              "task": "left_pauldron",
               "completed_by": {
                 "machine": "service_crane",
                 "task": "left_pauldron",
@@ -20173,8 +20437,30 @@
             },
             {
               "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_engage",
+              "task": "right_pauldron",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "right_pauldron",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
               "machine": "workshop_access",
               "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "right_pauldron",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_carry",
+              "task": "right_pauldron",
               "completed_by": {
                 "machine": "service_crane",
                 "task": "right_pauldron",
@@ -20445,6 +20731,28 @@
             {
               "op": "operate",
               "machine": "service_crane",
+              "command": "ride_engage",
+              "task": "head_baseplate_to_fixture",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_baseplate_to_fixture",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_carry",
+              "task": "head_baseplate_to_fixture",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_baseplate_to_fixture",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
               "command": "ride_land",
               "task": "head_baseplate_to_fixture",
               "requires_state": {
@@ -20517,8 +20825,30 @@
             },
             {
               "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_engage",
+              "task": "head_baseplate",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_baseplate",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
               "machine": "workshop_access",
               "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_baseplate",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_carry",
+              "task": "head_baseplate",
               "completed_by": {
                 "machine": "service_crane",
                 "task": "head_baseplate",
@@ -20579,7 +20909,7 @@
             }
           ],
           "note": {
-            "at": 3,
+            "at": 5,
             "text": "Lower 24 cm; the front key rejects a reversed piece."
           },
           "machine_scope": {
@@ -20754,6 +21084,28 @@
             {
               "op": "operate",
               "machine": "service_crane",
+              "command": "ride_engage",
+              "task": "head_left_to_fixture",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_left_to_fixture",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_carry",
+              "task": "head_left_to_fixture",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_left_to_fixture",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
               "command": "ride_land",
               "task": "head_left_to_fixture",
               "requires_state": {
@@ -20826,8 +21178,30 @@
             },
             {
               "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_engage",
+              "task": "head_left",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_left",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
               "machine": "workshop_access",
               "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_left",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_carry",
+              "task": "head_left",
               "completed_by": {
                 "machine": "service_crane",
                 "task": "head_left",
@@ -20888,7 +21262,7 @@
             }
           ],
           "note": {
-            "at": 3,
+            "at": 5,
             "text": "Lower 22 cm into the open side pockets."
           },
           "machine_scope": {
@@ -21004,6 +21378,28 @@
             {
               "op": "operate",
               "machine": "service_crane",
+              "command": "ride_engage",
+              "task": "head_right_to_fixture",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_right_to_fixture",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_carry",
+              "task": "head_right_to_fixture",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_right_to_fixture",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
               "command": "ride_land",
               "task": "head_right_to_fixture",
               "requires_state": {
@@ -21076,8 +21472,30 @@
             },
             {
               "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_engage",
+              "task": "head_right",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_right",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
               "machine": "workshop_access",
               "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_right",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_carry",
+              "task": "head_right",
               "completed_by": {
                 "machine": "service_crane",
                 "task": "head_right",
@@ -21138,7 +21556,7 @@
             }
           ],
           "note": {
-            "at": 3,
+            "at": 5,
             "text": "Lower 22 cm into the open side pockets."
           },
           "machine_scope": {
@@ -21254,6 +21672,28 @@
             {
               "op": "operate",
               "machine": "service_crane",
+              "command": "ride_engage",
+              "task": "head_top_to_fixture",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_top_to_fixture",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_carry",
+              "task": "head_top_to_fixture",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_top_to_fixture",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
               "command": "ride_land",
               "task": "head_top_to_fixture",
               "requires_state": {
@@ -21326,8 +21766,30 @@
             },
             {
               "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_engage",
+              "task": "head_top",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_top",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
               "machine": "workshop_access",
               "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_top",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_carry",
+              "task": "head_top",
               "completed_by": {
                 "machine": "service_crane",
                 "task": "head_top",
@@ -21388,7 +21850,7 @@
             }
           ],
           "note": {
-            "at": 3,
+            "at": 5,
             "text": "Lower 22 cm onto the roof ledges."
           },
           "machine_scope": {
@@ -21822,6 +22284,28 @@
             {
               "op": "operate",
               "machine": "service_crane",
+              "command": "ride_engage",
+              "task": "head_crown_to_fixture",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_crown_to_fixture",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_carry",
+              "task": "head_crown_to_fixture",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_crown_to_fixture",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
               "command": "ride_land",
               "task": "head_crown_to_fixture",
               "requires_state": {
@@ -21894,8 +22378,30 @@
             },
             {
               "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_engage",
+              "task": "head_crown",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_crown",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
               "machine": "workshop_access",
               "command": "upper_open",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "head_crown",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_carry",
+              "task": "head_crown",
               "completed_by": {
                 "machine": "service_crane",
                 "task": "head_crown",
@@ -21956,7 +22462,7 @@
             }
           ],
           "note": {
-            "at": 3,
+            "at": 5,
             "text": "Lower 18 cm onto the two unequal keyed prongs."
           },
           "machine_scope": {
@@ -24302,6 +24808,28 @@
             {
               "op": "operate",
               "machine": "service_crane",
+              "command": "ride_engage",
+              "task": "right_foot",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "right_foot",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_carry",
+              "task": "right_foot",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "right_foot",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
               "command": "ride_land",
               "task": "right_foot",
               "requires_state": {
@@ -24442,6 +24970,28 @@
               "op": "operate",
               "machine": "service_crane",
               "command": "ride_pickup",
+              "task": "right_shin",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "right_shin",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_engage",
+              "task": "right_shin",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "right_shin",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_carry",
               "task": "right_shin",
               "completed_by": {
                 "machine": "service_crane",
@@ -24840,6 +25390,28 @@
               }
             },
             {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_engage",
+              "task": "right_fork",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "right_fork",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_carry",
+              "task": "right_fork",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "right_fork",
+                "phase": "released"
+              }
+            },
+            {
               "op": "seat",
               "slot": "fork",
               "task": "right_fork",
@@ -25089,6 +25661,28 @@
               }
             },
             {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_engage",
+              "task": "right_spar",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "right_spar",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_carry",
+              "task": "right_spar",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "right_spar",
+                "phase": "released"
+              }
+            },
+            {
               "op": "seat",
               "slot": "spar",
               "task": "right_spar",
@@ -25298,6 +25892,28 @@
               "op": "operate",
               "machine": "service_crane",
               "command": "ride_pickup",
+              "task": "empty_pallet",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "empty_pallet",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_engage",
+              "task": "empty_pallet",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "empty_pallet",
+                "phase": "released"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_carry",
               "task": "empty_pallet",
               "completed_by": {
                 "machine": "service_crane",
@@ -29434,6 +30050,28 @@
               {
                 "op": "operate",
                 "machine": "service_crane",
+                "command": "ride_engage",
+                "task": "foot",
+                "completed_by": {
+                  "machine": "service_crane",
+                  "task": "foot",
+                  "phase": "released"
+                }
+              },
+              {
+                "op": "operate",
+                "machine": "service_crane",
+                "command": "ride_carry",
+                "task": "foot",
+                "completed_by": {
+                  "machine": "service_crane",
+                  "task": "foot",
+                  "phase": "released"
+                }
+              },
+              {
+                "op": "operate",
+                "machine": "service_crane",
                 "command": "ride_land",
                 "task": "foot",
                 "requires_state": {
@@ -29574,6 +30212,28 @@
                 "op": "operate",
                 "machine": "service_crane",
                 "command": "ride_pickup",
+                "task": "shin",
+                "completed_by": {
+                  "machine": "service_crane",
+                  "task": "shin",
+                  "phase": "released"
+                }
+              },
+              {
+                "op": "operate",
+                "machine": "service_crane",
+                "command": "ride_engage",
+                "task": "shin",
+                "completed_by": {
+                  "machine": "service_crane",
+                  "task": "shin",
+                  "phase": "released"
+                }
+              },
+              {
+                "op": "operate",
+                "machine": "service_crane",
+                "command": "ride_carry",
                 "task": "shin",
                 "completed_by": {
                   "machine": "service_crane",
@@ -29972,6 +30632,28 @@
                 }
               },
               {
+                "op": "operate",
+                "machine": "service_crane",
+                "command": "ride_engage",
+                "task": "fork",
+                "completed_by": {
+                  "machine": "service_crane",
+                  "task": "fork",
+                  "phase": "released"
+                }
+              },
+              {
+                "op": "operate",
+                "machine": "service_crane",
+                "command": "ride_carry",
+                "task": "fork",
+                "completed_by": {
+                  "machine": "service_crane",
+                  "task": "fork",
+                  "phase": "released"
+                }
+              },
+              {
                 "op": "seat",
                 "slot": "fork",
                 "task": "fork",
@@ -30213,6 +30895,28 @@
                 "op": "operate",
                 "machine": "service_crane",
                 "command": "ride_pickup",
+                "task": "spar",
+                "completed_by": {
+                  "machine": "service_crane",
+                  "task": "spar",
+                  "phase": "released"
+                }
+              },
+              {
+                "op": "operate",
+                "machine": "service_crane",
+                "command": "ride_engage",
+                "task": "spar",
+                "completed_by": {
+                  "machine": "service_crane",
+                  "task": "spar",
+                  "phase": "released"
+                }
+              },
+              {
+                "op": "operate",
+                "machine": "service_crane",
+                "command": "ride_carry",
                 "task": "spar",
                 "completed_by": {
                   "machine": "service_crane",

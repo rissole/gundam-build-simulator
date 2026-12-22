@@ -6,9 +6,11 @@ author_manual_progress derive gantry fronts, procedures and completion evidence
 from that form. This last step of the robot content chain turns each bound page
 into ride steps:
 
-- a trip becomes ride_call, ride_pickup, its upper gantry Open, the landing
-  (ride_land, or the seat via ride_seat) and ride_release; each ends with the
-  trip's `released` phase. An arm's lower gantry Open comes first and ends at
+- a trip becomes ride_call, ride_pickup (the spreader onto the lifting points),
+  ride_engage (the magnet switch), its upper gantry Open, ride_carry (the load
+  over its landing), the landing (ride_land, or the seat via ride_seat) and
+  ride_release; each ends with the trip's `released` phase. The engage and
+  carry steps were requested by the user (playtest 2026-12-22). An arm's lower gantry Open comes first and ends at
   `delivered`. Work after the landing (the hip's jaws) follows the release.
 - every ridden seat holds its landed load, so the rider releases the magnets
   before fastening: the follow-up page loses its crane raise and the upper
@@ -45,6 +47,11 @@ def ride(command, task, **extra):
                 completed_by=phase(task, "released"))
 
 
+def ride_pickup(task):
+    """Call the platform, seat the spreader on the lifting points, engage the magnets."""
+    return [ride("ride_call", task), ride("ride_pickup", task), ride("ride_engage", task)]
+
+
 def trip(page):
     """The ridden objectives for a console trip page, and where its note goes."""
     objectives = page["objectives"]
@@ -64,9 +71,10 @@ def trip(page):
         out.append(dict(op="operate", machine=FRONTS, command=CLOSE_FIRST[task], completed_by=phase(task, "released")))
     if "lower_open" in fronts:
         out.append(dict(fronts["lower_open"], completed_by=phase(task, "delivered")))
-    out += [ride("ride_call", task), ride("ride_pickup", task)]
+    out += ride_pickup(task)
     if "upper_open" in fronts:
         out.append(dict(fronts["upper_open"], completed_by=phase(task, "released")))
+    out.append(ride("ride_carry", task))
     landing_at = len(out)
     out += [landing, ride("ride_release", task)]
     # Work after the landing that is neither crane nor guide motion.

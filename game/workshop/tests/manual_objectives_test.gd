@@ -193,8 +193,9 @@ func run() -> void:
 	var shin_page := page_named(definitions[left_definition].manual,"Deliver the structural shin")
 	var shin_text: Array[String] = []
 	for objective in shin_page.objectives:shin_text.append(Objectives.text(game,"left_leg",objective))
-	# Every crane trip is ridden (user, 2026-12-19): call, ride on, land, release.
-	expect(shin_text == ["Crane console: Call platform","Crane: Ride the hook onto the structural shin","Crane: Hold C to seat LG-100-L","Crane: Release the magnets"],"shin delivery text, got "+str(shin_text))
+	# Every crane trip is ridden (user, 2026-12-19): call, ride on, engage, carry
+	# into position, land, release (engage and carry: user, 2026-12-22).
+	expect(shin_text == ["Crane console: Call platform","Crane: Ride the hook onto the structural shin","Crane: Engage the magnets","Crane: Carry the load into position","Crane: Hold C to seat LG-100-L","Crane: Release the magnets"],"shin delivery text, got "+str(shin_text))
 	var right_shin := page_named(definitions.right_leg.manual,"Deliver the structural shin")
 	expect(str(right_shin.objectives[0].task) == "right_shin","right shin pickup task, got "+str(right_shin.objectives[0].task))
 	var cartridge := page_named(definitions.pitch_actuator.manual,"Drive cartridge")
@@ -256,13 +257,17 @@ func run() -> void:
 	# The waist locks went in on the rig (frame-up hip): the delivery starts at the console.
 	var pelvis_call := Objectives.text(game,"pelvis",pelvis_page.objectives[0])
 	var pelvis_pickup := Objectives.text(game,"pelvis",pelvis_page.objectives[1])
-	var pelvis_receiver := Objectives.text(game,"pelvis",pelvis_page.objectives[3])
-	var pelvis_release := Objectives.text(game,"pelvis",pelvis_page.objectives[4])
-	var pelvis_jaws := Objectives.text(game,"pelvis",pelvis_page.objectives[5])
+	var pelvis_engage := Objectives.text(game,"pelvis",pelvis_page.objectives[2])
+	var pelvis_carry := Objectives.text(game,"pelvis",pelvis_page.objectives[4])
+	var pelvis_receiver := Objectives.text(game,"pelvis",pelvis_page.objectives[5])
+	var pelvis_release := Objectives.text(game,"pelvis",pelvis_page.objectives[6])
+	var pelvis_jaws := Objectives.text(game,"pelvis",pelvis_page.objectives[7])
 	expect(pelvis_call == "Crane console: Call platform","first ridden objective calls the platform at the console, got "+pelvis_call)
-	expect(pelvis_page.objectives.size() == 6 and not pelvis_page.objectives.any(func(o):return o.get("command","") == "insert_pins"),"the hip delivery carries no lock-pin objective, got "+str(pelvis_page.objectives.size()))
+	expect(pelvis_page.objectives.size() == 8 and not pelvis_page.objectives.any(func(o):return o.get("command","") == "insert_pins"),"the hip delivery carries no lock-pin objective, got "+str(pelvis_page.objectives.size()))
 	expect(pelvis_pickup == "Crane: Ride the hook onto the hip assembly","ridden pelvis pickup objective, got "+pelvis_pickup)
-	expect(pelvis_receiver == "Crane: Hold C over the Final Assembly Bay to land it","ridden pelvis landing objective, got "+pelvis_receiver)
+	expect(pelvis_engage == "Crane: Engage the magnets","ridden pelvis engage objective, got "+pelvis_engage)
+	expect(pelvis_carry == "Crane: Carry the load into position","ridden pelvis carry objective, got "+pelvis_carry)
+	expect(pelvis_receiver == "Crane: Hold C to land it","ridden pelvis landing objective, got "+pelvis_receiver)
 	expect(pelvis_release == "Crane: Release the magnets","ridden pelvis release objective, got "+pelvis_release)
 	expect(pelvis_jaws == "Gantry: Close the hold-down hooks" and pelvis_jaws == "Gantry: "+supports.command_label("close_jaws"),"pelvis jaw objective, got "+pelvis_jaws)
 	# The left foot is built on the foot rig; its only crane trip is the ankle cradle.

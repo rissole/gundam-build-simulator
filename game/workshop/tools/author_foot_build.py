@@ -261,6 +261,8 @@ cradle = F.slot(uid('FA-103'), requires=pb, group='rear-frame', label='FA-103-L 
 crane = lambda task, sid: dict(
     objectives=[op('ride_call', 'service_crane', task=task, completed_by=dict(machine='service_crane', task=task, phase='released')),
                 op('ride_pickup', 'service_crane', task=task, completed_by=dict(machine='service_crane', task=task, phase='released')),
+                op('ride_engage', 'service_crane', task=task, completed_by=dict(machine='service_crane', task=task, phase='released')),
+                op('ride_carry', 'service_crane', task=task, completed_by=dict(machine='service_crane', task=task, phase='released')),
                 dict(op='seat', slot=sid, task=task, via=dict(machine='service_crane', command='ride_seat'),
                      requires_state=dict(machine='service_crane', task=task, phase='arrived'), completed_by=dict(machine='service_crane', task=task, phase='released')),
                 op('ride_release', 'service_crane', task=task, completed_by=dict(machine='service_crane', task=task, phase='released'))],

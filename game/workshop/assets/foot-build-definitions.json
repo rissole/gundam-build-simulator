@@ -6668,6 +6668,28 @@
        }
       },
       {
+       "op": "operate",
+       "machine": "service_crane",
+       "command": "ride_engage",
+       "task": "foot_cradle",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "foot_cradle",
+        "phase": "released"
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "service_crane",
+       "command": "ride_carry",
+       "task": "foot_cradle",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "foot_cradle",
+        "phase": "released"
+       }
+      },
+      {
        "op": "seat",
        "slot": "FA-103__001",
        "task": "foot_cradle",

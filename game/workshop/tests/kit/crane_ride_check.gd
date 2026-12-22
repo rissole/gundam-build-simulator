@@ -91,8 +91,8 @@ func fly_legs(legs: Array, label: String) -> bool:
 	return true
 
 ## Rides `key` end to end as the player does: call, board, across and down
-## into the pickup zone, clamp, lift, across, land, seat, release and lift
-## away; with `away`, the empty deck then moves that far and sets down on the
+## into the pickup zone, seat the spreader, engage the magnets with E at the
+## platform's switch, lift, across, land, seat, release and lift away; with `away`, the empty deck then moves that far and sets down on the
 ## floor. The rider steps off at the console; the next trip's call takes the
 ## empty platform home through its own sweep. With `via_z` the empty hook
 ## crosses along that z (the transfer lane), as a rider steers a long
@@ -117,9 +117,9 @@ func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO) -
 	if not await fly_legs(legs,label):return false
 	await board()
 	expect(ride.in_pickup_zone(),label+"the hook hangs in the pickup zone")
-	await hold(KEY_C,func():return crane.attached_count()==crane.required_ends and ride.phase=="")
-	expect(crane.attached_count()==crane.required_ends,label+"lowering in the zone clamps every magnet on: "+ride.blocked_reason)
-	if crane.attached_count()!=crane.required_ends:return false
+	await hold(KEY_C,func():return ride.docked())
+	expect(ride.docked(),label+"lowering in the zone seats the spreader on the lifting points: "+ride.blocked_reason)
+	if not ride.docked() or not await engage(label):return false
 	await hold(KEY_SPACE,func():return ride.phase=="fly",1500)
 	expect(ride.carrying(),label+"held Space lifts the load off its source: "+ride.blocked_reason+" "+crane.blocked_reason)
 	if not ride.carrying():return false
@@ -148,6 +148,16 @@ func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO) -
 	game.player.global_position=crane.console_node.global_position+Vector3(0,0,.9);game.player.velocity=Vector3.ZERO
 	await frames(3)
 	return true
+
+## E at the platform's magnet switch, aimed from the deck as the rider does:
+## the magnets clamp on and the drive stays open.
+func engage(label: String) -> bool:
+	var driver=PlayerDriver.new(game)
+	driver.look(ride.magnets_cap.global_position)
+	expect(game.target.get("action")=="ride:magnets" and game.target.get("label")=="Magnets · Engage",label+"the rider aims at the magnet switch's Engage: "+str(game.target.get("label")))
+	driver.tap(KEY_E);await frames(2)
+	expect(crane.attached_count()==crane.required_ends and ride.controls_ui.is_open,label+"E at the magnet switch clamps every magnet on: "+str(crane.attached_count()))
+	return crane.attached_count()==crane.required_ends
 
 ## A leg member's bolts, then its braces, as the leg build does after its seat.
 func secure_member(owner: String, task: String) -> bool:

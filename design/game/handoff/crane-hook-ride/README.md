@@ -81,7 +81,8 @@ The console and its Move, Lower and Raise flow are removed once the ride works.
 ## Open decisions (ask the user, or use the default and record it in the checklist)
 
 1. **Auto-attach magnets.** Default: yes, since the user asked to cut connector
-   chores.
+   chores. **Reversed by the user, 2026-12-22:** the seated spreader waits for the
+   platform's magnet switch (Engage), mirroring the release.
 2. **UPPER GANTRY switch in the platform.** The player still operates it, so
    "no machine operates another" holds. Default: add it.
 3. **Remote or call buttons on the rigs.** Default: the remote.

@@ -64,8 +64,17 @@ func ride_shin() -> bool:
 	# Placed above the pickup: lowering in the zone snaps onto the lifting points.
 	ride.hook=ride._pickup_beam().origin+Vector3.UP*.5;ride._pose();await board()
 	expect(ride.in_pickup_zone(),"the hook hangs in the shin's pickup zone: "+str(ride.hook)+" phase "+ride.phase+" task "+crane.task)
-	await hold(KEY_C,func():return crane.attached_count()==crane.required_ends and ride.phase=="")
-	expect(crane.attached_count()==crane.required_ends,"lowering in the zone clamps the magnets on: "+ride.blocked_reason+" phase "+ride.phase+" open "+str(ride.controls_ui.is_open)+" rider "+str(ride.rider()))
+	await hold(KEY_C,func():return ride.docked())
+	expect(ride.docked(),"lowering in the zone seats the spreader on the lifting points: "+ride.blocked_reason+" phase "+ride.phase+" open "+str(ride.controls_ui.is_open)+" rider "+str(ride.rider()))
+	# Nothing lifts until the magnets engage (user, 2026-12-22).
+	game.scripted_controls[KEY_SPACE]=true;await frames(20)
+	expect(ride.docked() and ride.blocked_reason=="Engage the magnets first.","Space before the engage lifts nothing and says why: "+ride.blocked_reason)
+	game.scripted_controls[KEY_SPACE]=false;await frames(2)
+	var driver=PlayerDriver.new(game)
+	driver.look(ride.magnets_cap.global_position)
+	expect(game.target.get("action")=="ride:magnets" and game.target.get("label")=="Magnets · Engage","the rider aims at the magnet switch's Engage: "+str(game.target.get("label")))
+	driver.tap(KEY_E);await frames(2)
+	expect(crane.attached_count()==crane.required_ends and ride.controls_ui.is_open,"E at the magnet switch clamps the magnets on: "+str(crane.attached_count()))
 	await hold(KEY_SPACE,func():return ride.phase=="fly")
 	expect(ride.carrying(),"held Space lifts the shin off its rack: "+ride.blocked_reason)
 	# Placed at the landing capture point: holding C lands it on the foot adapter.

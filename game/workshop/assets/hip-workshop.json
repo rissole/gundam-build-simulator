@@ -7575,6 +7575,28 @@
        }
       },
       {
+       "op": "operate",
+       "machine": "service_crane",
+       "command": "ride_engage",
+       "task": "hip_lean",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "hip_lean",
+        "phase": "released"
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "service_crane",
+       "command": "ride_carry",
+       "task": "hip_lean",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "hip_lean",
+        "phase": "released"
+       }
+      },
+      {
        "op": "seat",
        "slot": "cradle",
        "task": "hip_lean",
@@ -14943,8 +14965,30 @@
       },
       {
        "op": "operate",
+       "machine": "service_crane",
+       "command": "ride_engage",
+       "task": "pelvis",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "pelvis",
+        "phase": "released"
+       }
+      },
+      {
+       "op": "operate",
        "machine": "workshop_access",
        "command": "upper_open",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "pelvis",
+        "phase": "released"
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "service_crane",
+       "command": "ride_carry",
+       "task": "pelvis",
        "completed_by": {
         "machine": "service_crane",
         "task": "pelvis",
@@ -15248,6 +15292,28 @@
        }
       },
       {
+       "op": "operate",
+       "machine": "service_crane",
+       "command": "ride_engage",
+       "task": "socket_l",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "socket_l",
+        "phase": "released"
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "service_crane",
+       "command": "ride_carry",
+       "task": "socket_l",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "socket_l",
+        "phase": "released"
+       }
+      },
+      {
        "op": "seat",
        "slot": "socket_l",
        "task": "socket_l",
@@ -15480,6 +15546,28 @@
        "op": "operate",
        "machine": "service_crane",
        "command": "ride_pickup",
+       "task": "socket_r",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "socket_r",
+        "phase": "released"
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "service_crane",
+       "command": "ride_engage",
+       "task": "socket_r",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "socket_r",
+        "phase": "released"
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "service_crane",
+       "command": "ride_carry",
        "task": "socket_r",
        "completed_by": {
         "machine": "service_crane",
@@ -15969,6 +16057,28 @@
        "op": "operate",
        "machine": "service_crane",
        "command": "ride_pickup",
+       "task": "hip_bearing",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "hip_bearing",
+        "phase": "released"
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "service_crane",
+       "command": "ride_engage",
+       "task": "hip_bearing",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "hip_bearing",
+        "phase": "released"
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "service_crane",
+       "command": "ride_carry",
        "task": "hip_bearing",
        "completed_by": {
         "machine": "service_crane",
@@ -16467,6 +16577,28 @@
        "op": "operate",
        "machine": "service_crane",
        "command": "ride_pickup",
+       "task": "hip_yaw",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "hip_yaw",
+        "phase": "released"
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "service_crane",
+       "command": "ride_engage",
+       "task": "hip_yaw",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "hip_yaw",
+        "phase": "released"
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "service_crane",
+       "command": "ride_carry",
        "task": "hip_yaw",
        "completed_by": {
         "machine": "service_crane",

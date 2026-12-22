@@ -1,6 +1,7 @@
 extends "res://tests/kit/crane_ride_section.gd"
 ## Riding the crane hook on the hip delivery, first half: call, board,
-## camera-relative driving, pickup snap and the held lift into free flight.
+## camera-relative driving, pickup snap, the magnet switch's engage and the
+## held lift into free flight.
 ## crane_ride_landing_test continues from free flight. Mechanical: held keys
 ## are scripted and the rider is placed on the deck. The platform switches are
 ## aimed with mouse look and pressed with E through the desktop adapter while
@@ -88,13 +89,29 @@ func pick_up() -> bool:
 	if not await fly_to(target.origin+Vector3(0,.7,0),false):return false
 	expect(ride.ghost_material.get_shader_parameter("glow_color")==ride.GHOST_READY,"the ghost turns green inside the pickup zone")
 	expect(ride.in_pickup_zone() and crane.markers.values().any(func(marker):return marker.visible and marker.material_override==ride.glow),"lifting points glow inside the pickup zone")
+	expect(current_step()==PICKUP_STEP and ride.action_error("magnets")=="Lower onto the lifting points first.","above the hip, the manual is on the pickup and the magnet switch refuses to engage: "+ride.action_error("magnets"))
 	game.scripted_controls[KEY_C]=true
 	for tick in 300:
 		if ride.phase=="":break
 		await frames(1)
 	release_keys();await frames(2)
-	expect(crane.station=="source" and not crane.raised and crane.attached_count()==crane.required_ends,"lowering in the zone snaps all four magnets on: "+str(crane.attached_count()))
+	# Playtest 2026-12-22 (user): engaging the magnets is its own switch and step.
+	expect(crane.station=="source" and not crane.raised and crane.attached_count()==0 and ride.docked(),"lowering in the zone seats the spreader with the magnets off: "+str(crane.attached_count()))
 	expect(crane._beam_pose().origin.distance_to(target.origin)<.01,"spreader seats on the lifting points")
+	expect(current_step()==ENGAGE_STEP and cued(ride.magnets_cap),"the manual moves on to engaging the magnets and cues the magnet switch: step "+str(current_step()))
+	expect(crane.validate(crane.capture()).is_empty(),"a save with the spreader seated, magnets off, validates: "+str(crane.validate(crane.capture())))
+	game.scripted_controls[KEY_SPACE]=true;await frames(20)
+	expect(crane.attached_count()==0 and crane.station=="source" and not crane.raised and crane.motion.is_empty() and ride.blocked_reason=="Engage the magnets first.","Space before the magnets engage lifts nothing and says why: "+ride.blocked_reason)
+	expect(ride.controls_ui.panel.visible and ride.controls_ui.reason.text=="Engage the magnets first.","the drive panel shows the refusal")
+	release_keys();await frames(2)
+	driver.look(ride.magnets_cap.global_position)
+	expect(game.target.get("action")=="ride:magnets" and game.target.get("label")=="Magnets · Engage" and game.targeting.offered_key=="E","while driving, the magnet switch offers to engage: "+str(game.target.get("label")))
+	driver.tap(KEY_E)
+	await frames(2)
+	expect(crane.attached_count()==crane.required_ends and ride.controls_ui.is_open,"E at the magnet switch clamps all four magnets on without leaving the drive: "+str(crane.attached_count()))
+	expect(current_step()==UPPER_STEP,"the manual moves on past the engage: step "+str(current_step()))
+	game.automation.refresh_target()
+	expect(game.target.get("label")=="Magnets · Release","the engaged switch now offers the release: "+str(game.target.get("label")))
 	expect(ride.ghost.visible and ride.load_ghost.visible,"the landing ghost shows as soon as the magnets clamp on, before any lift")
 	rig_clear("at pickup")
 	game.scripted_controls[KEY_SPACE]=true

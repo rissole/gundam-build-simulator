@@ -21,7 +21,7 @@ var park_position: Vector3
 var approach_offset: Vector3
 const STATIONS = ["source","receiver","park"]
 const TITLES = {"source":"Limb Bay","receiver":"Limb Bay","park":"Parking bay"}
-const MANUAL_COMMANDS = ["pickup","down","up","go:source","go:receiver","go:park","connect","detach","ride_call","ride_pickup","ride_land","ride_seat","ride_release"]
+const MANUAL_COMMANDS = ["pickup","down","up","go:source","go:receiver","go:park","connect","detach","ride_call","ride_pickup","ride_engage","ride_carry","ride_land","ride_seat","ride_release"]
 var up_y: float
 var layout: Layout
 var config: Dictionary
@@ -273,7 +273,11 @@ func command_label(action: String, route: String = "") -> String:
 	match action:
 		"ride_call":return "Call platform"
 		"ride_pickup":return "Ride the hook onto the "+str(tasks.get(route if not route.is_empty() else task,{}).get("title","load")).to_lower()
-		"ride_land":return "Hold C over the "+Layout.place_title(place_of("receiver",route))+" to land it"
+		# Requested by the user (2026-12-22): seat the hook, engage the magnets,
+		# carry the load to where the ghost shows, then hold C.
+		"ride_engage":return "Engage the magnets"
+		"ride_carry":return "Carry the load into position"
+		"ride_land":return "Hold C to land it"
 		# Read as "Crane: Hold C to seat the …" on a seat objective.
 		"ride_seat":return "Hold C"
 		"ride_release":return "Release the magnets"
@@ -313,9 +317,21 @@ func manual_subject(objective: Dictionary) -> String:
 	return "Crane" if objective.get("op","") in ["connect","detach"] or command.begins_with("ride_") and command != "ride_call" else "Crane console"
 
 func manual_state() -> Dictionary:
-	var state := {"task":task,"station":station,"raised":raised,"attached":attached_count(),"loaded":attached_count()>0,"held":not hand_payload().is_empty(),"called":called()}
+	var state := {"task":task,"station":station,"raised":raised,"attached":attached_count(),"loaded":attached_count()>0,"held":not hand_payload().is_empty(),"called":called(),"hooked":_hooked(),"over":_over_landing()}
 	for id in POINT_IDS:state["point:"+str(id)] = _point_attached(str(id))
 	return state
+
+## The spreader sits on the waiting load's lifting points, or the load hangs on
+## the magnets: a ridden pickup stays done from the snap until the release.
+func _hooked() -> bool:
+	if attached_count() > 0:return true
+	if ride != null:return ride.docked()
+	return station == "source" and not raised and motion.is_empty() and tasks.has(task) and _waiting(task)
+
+## The carried load is over its landing, or on its way down to the seat.
+func _over_landing() -> bool:
+	if ride != null:return ride.over_landing()
+	return attached_count() > 0 and station == "receiver"
 
 ## Whether the rider has the crane: its platform was called and the hook has
 ## not been handed back to the console.
@@ -336,11 +352,14 @@ func manual_effect(objective: Dictionary) -> Dictionary:
 			return {"attached":0,"held":false}
 	var action: String = objective.get("command","")
 	match action:
-		# Riding: the spreader clamps on at the pickup, then lands at the receiver.
+		# Riding: the spreader seats on the lifting points, the magnets engage,
+		# the load flies over its landing, then lands at the receiver.
 		"ride_call":return {"task":objective.get("task",""),"called":true}
-		# No station: the load stays on the magnets while it flies and lands.
+		# No station: the spreader stays hooked while the load flies and lands.
+		"ride_pickup":return {"task":objective.get("task",""),"hooked":true}
 		# On the magnets, however many: a guided core lets its forward one go.
-		"ride_pickup":return {"task":objective.get("task",""),"loaded":true,"held":false}
+		"ride_engage":return {"loaded":true,"held":false}
+		"ride_carry":return {"over":true}
 		"ride_land","ride_seat":return {"station":"receiver","raised":false}
 		# The rider lets the landed load go with the platform's magnet switch.
 		"ride_release":return {"attached":0,"held":false}

@@ -81,7 +81,9 @@ static func run(h) -> void:
 			# authored goals and notes carry no repeated wayfinding.
 			h.expect(not (str(page.goal)+str(page.get("note",{}).get("text",""))).contains("UPPER GANTRY panel"),row.title+" leaves panel wayfinding to the objective and its cue")
 			var delivery=commands.find("service_crane:go:receiver")
-			# A ridden delivery crosses into the gantry when it lands.
+			# A ridden delivery crosses into the gantry as it carries the load into
+			# position over its landing (user, 2026-12-22).
+			if delivery<0:delivery=commands.find("service_crane:ride_carry")
 			if delivery<0:delivery=commands.find("service_crane:ride_land")
 			# …or seats its load with held C (a seat objective via ride_seat).
 			if delivery<0:delivery=commands.find("service_crane:seat")
@@ -153,8 +155,12 @@ static func sequence(h, game, crane, front, owner: String, authored: Dictionary,
 		elif action=="pickup":crane.station="source"
 		elif action=="ride_call":crane.station="source" # stands in for the platform's flight
 		elif action=="ride_pickup":
-			# The spreader snaps onto the lifting points at the source.
-			crane.station="source";crane.raised=false;connectors(crane,true)
+			# The spreader snaps onto the lifting points at the source, magnets off.
+			crane.station="source";crane.raised=false
+		elif action=="ride_engage":connectors(crane,true)
+		elif action=="ride_carry":
+			# Lifted and flown over the landing (stands in for the free flight).
+			crane.station="receiver";crane.raised=true
 		elif action in ["ride_land","ride_seat"]:
 			crane.station="receiver";crane.raised=false
 			load.location="support:"+str(spec.get("receiver_support","crane_rigging"))

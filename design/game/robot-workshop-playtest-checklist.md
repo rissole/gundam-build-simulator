@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Crane magnets engage and carry step — 2026-12-22](#crane-magnets-engage-and-carry-step--2026-12-22): 5 open
 - [Playtest 2026-12-22 (evening, local build)](#playtest-2026-12-22-evening-local-build): 6 open
 - [Ankle braces resized for the FA-02 foot — 2026-12-22](#ankle-braces-resized-for-the-fa-02-foot--2026-12-22): 3 open (1 needs a design decision)
 - [Crane ride clearance: foot, legs and hip — 2026-12-22](#crane-ride-clearance-foot-legs-and-hip--2026-12-22): 6 open
@@ -62,14 +63,79 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
 
+## Crane magnets engage and carry step — 2026-12-22
+
+User, live playtest 2026-12-22: "crane needs an 'engage magnets' button and
+step before taking off with a load, like there is a release magnets on
+landing." And: "the manual step says hold C once magnets are engaged, but it
+should say before that to move the crane into the right position; then press C."
+
+What changed for the player:
+- Holding C in the pickup zone still glides the spreader onto the lifting
+  points, but the magnets stay off: no clang, and the lifting points keep
+  glowing.
+- The blue magnet switch on the platform's control post now does both, like the
+  gantry switch: **Magnets · Engage** with nothing on, **Magnets · Release**
+  with a load on. E engages from the drive (clang, the connectors land on the
+  points). Away from the lifting points it refuses.
+- Space while seated with the magnets off lifts nothing; the drive panel says
+  why, as it does before the release.
+- Every ride page (foot, hip and robot authors) has two new steps. The engage
+  step cues the magnet switch. The carry step's marker points at the landing
+  ghost. It ticks once the load is in the landing zone (ghost green, lamps
+  amber) and stays ticked down to the seat. Then the hold-C step.
+- This reverses the hook ride brief's default (1), "magnets attach by
+  themselves" ([brief](handoff/crane-hook-ride/README.md)).
+
+Strings, **requested by the user 2026-12-22** (old → new):
+
+| Where | Old | New |
+| --- | --- | --- |
+| Manual, after "Ride the hook onto the …" | — | Crane: Engage the magnets |
+| Manual, before the landing | — | Crane: Carry the load into position |
+| Manual, landing on a rig or bay (ride_land) | Crane: Hold C over the *place* to land it | Crane: Hold C to land it |
+| Magnet switch prompt, nothing on | Magnets · Release | Magnets · Engage |
+| Space refused, seated with the magnets off | (nothing happened) | Engage the magnets first. |
+| Magnet switch refused, nothing on, not seated | Nothing is on the magnets. | Lower onto the lifting points first. |
+
+The landing step lost "over the *place*": the carry step and its ghost now say
+where, and the page title still names the destination. Unchanged: "Ride the
+hook onto the …" (already the step that moves the hook into position over the
+load; it now ticks when the spreader seats), "Hold C to seat …", "Release the
+magnets", "Release the magnets first." and the first ride's key note.
+
+Evidence, by kind:
+- **Mechanical:** the routine suite, `stage_sequence_test` and every generator
+  `--check`. `crane_ride_test`: the snap seats the spreader with the magnets
+  off; the manual moves to the engage step and cues the switch; a save there
+  validates; held Space lifts nothing and the drive panel shows the refusal;
+  aimed from the deck the switch offers Engage, E clamps all four magnets
+  without leaving the drive, then it offers Release. `crane_ride_landing_test`:
+  once the upper gantry starts opening the manual is on the carry step with its
+  marker on the ghost; in the landing zone it moves to the hold-C step and stays
+  there all the way down. `crane_ride_routes_test` (left shin): Space refused
+  before the engage, E at the switch. The clearance cases (`crane_ride_clearance_test`,
+  hip frame, hip waist, left and right legs) engage with E at the switch, aimed
+  from the deck, on every trip they ride.
+- **Not run:** the diagnostic `crane_ride_journey_test` (updated to engage
+  before the lift; needs your request to run).
+- **Not seen rendering, not played.**
+
+Check in play:
+- [ ] Pickup: hold C onto the lifting points, then E on the blue switch. Is the clang (and the connectors appearing) enough to tell the magnets are on? No lamp changes.
+- [ ] Space before engaging shows "Engage the magnets first." in the drive panel. Clear?
+- [ ] After engaging, "Carry the load into position" with the marker on the ghost; it ticks as the ghost turns green, then "Hold C to …". Does that read as move first, then press C?
+- [ ] Seated on the lifting points, you can't back off without engaging (Space is refused). Fine, or should Space lift the empty hook away?
+- [ ] The first ride's note still teaches only Operate and the drive keys; the switch is taught by its cue and prompt. Enough?
+
 ## Playtest 2026-12-22 (evening, local build)
 
 The user's findings from the first look-demo playtest, in their words where quoted.
 
 - [x] **Hip cylinder batch couldn't start** ("fit the piston pin… pick up an item but nowhere to put it"). The cylinder jig stations' work volume (0.8 m) was smaller than the bare PV-201 barrel (0.846 m), so the jig refused it and no station cue showed. Fixed 6ea7a9b (1.5 m stations); routine `hip_cylinder_aim_visibility_test` added. Note: placing from right beside the jig's south edge while the barrel still swings can be refused "Blocked. Pull it clear first."; from the wheel side or a step back it places cleanly. Recheck in play; the right batch uses the same stations but has no own test yet.
 - [ ] **Guide cone for parts:** "the yellow cone doesn't appear when you need to pick up an item off a shelf… if I need a W-24, it should point me to the W-24 parts bin." In progress.
-- [ ] **Crane engage magnets:** add an "engage magnets" control and step before lifting, mirroring release at landing. In progress.
-- [ ] **Crane manual order:** the step says hold C once magnets are engaged; it should first say to move the crane into position, then press C. In progress with the magnets change.
+- [ ] **Crane engage magnets:** add an "engage magnets" control and step before lifting, mirroring release at landing. Built, awaiting recheck: [Crane magnets engage and carry step](#crane-magnets-engage-and-carry-step--2026-12-22).
+- [ ] **Crane manual order:** the step says hold C once magnets are engaged; it should first say to move the crane into position, then press C. Built, awaiting recheck: the new "Carry the load into position" step comes before hold C ([same section](#crane-magnets-engage-and-carry-step--2026-12-22)).
 - [ ] **Workshop cluttered:** "so cluttered and messy, it needs a full resize reorganize pass". Queued until the build path is clear; must follow [the organisation strategy](workshop-organisation-strategy.md).
 - [ ] **Rig look:** "the mecha model is BEAUTIFUL, but the rigs are diabolically ugly". Full model pass of rigs, holders and controls once the gameplay is clear.
 - [ ] **Rig feel:** the rig gameplay "devolved into just clicking next and pressing E on various latches". Redo toward the earlier hold-E-and-move-the-latch feel. Queued with the rig model pass.

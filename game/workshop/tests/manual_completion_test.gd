@@ -177,11 +177,12 @@ func run() -> void:
 	crane.POINT_IDS.assign(["core_front","core_aft"])
 	crane.endpoints.a={"state":"attached","point":"core_front"};crane.endpoints.b={"state":"attached","point":"core_aft"}
 	# The ridden crane drives the core into its dock (user, 2026-12-19): the seat
-	# waits for the physical mounting, then the rider releases the magnets.
-	expect(evaluate("chest",2).current==3 and not evaluate("chest",2).fits_complete,"captured core waits for the crane to drive it into its seat")
+	# waits for the physical mounting, then the rider releases the magnets
+	# (call, ride on, engage, upper gantry, carry, seat, release).
+	expect(evaluate("chest",2).current==5 and not evaluate("chest",2).fits_complete,"captured core waits for the crane to drive it into its seat")
 	crane.endpoints.a={"state":"stowed","point":""}
 	game.model.assemblies.chest.slots.core="core";guide.travel=2.2
-	expect(evaluate("chest",2).current==4,"seated core waits for the rider to release the magnets")
+	expect(evaluate("chest",2).current==6,"seated core waits for the rider to release the magnets")
 	crane.endpoints.b={"state":"stowed","point":""}
 	expect(evaluate("chest",2).current == -1,"released seated core completes its delivery")
 	front.set_front("upper",0.0)

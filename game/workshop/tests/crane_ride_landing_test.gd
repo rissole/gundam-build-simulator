@@ -54,11 +54,14 @@ func carry_and_land() -> bool:
 		await frames(1)
 	# The step ticks and the hook may cross as soon as the leaves start to
 	# open, not when they stop (user decision, 2026-12-19).
-	expect(access.front_opened("upper") and not access.front_open("upper") and current_step()==LAND_STEP,"platform switch starts the upper gantry and the manual moves on at once: step "+str(current_step()))
+	expect(access.front_opened("upper") and not access.front_open("upper") and current_step()==CARRY_STEP,"platform switch starts the upper gantry and the manual moves on at once, to carrying the hip into position: step "+str(current_step()))
+	expect(not cued(ride.operate_cap) and crane.manual_target({"command":"ride_carry"}) is AABB,"while driving, the carry step's marker targets the landing ghost")
 	watch_crossing(access)
 	if not await fly_to(Vector3(high.x,lift,high.z),true):return false
 	expect(crossed_while_opening,"the hook crosses the band while the leaves are still opening")
 	expect(ride.in_landing_zone() and ride.lamp_state=="amber","receiver lamps go amber in the landing zone")
+	# Playtest 2026-12-22 (user): position first, then hold C.
+	expect(current_step()==LAND_STEP,"in the landing zone the carry step ticks and the manual asks to hold C: step "+str(current_step()))
 	expect(ride.ghost.visible and ride.load_ghost.visible and ride.ghost_material.get_shader_parameter("glow_color")==ride.GHOST_READY,"ghost platform and ghost hip mark the landing, green in the zone")
 	var target: Variant=crane.manual_target({"command":"ride_land"})
 	expect(target is AABB and target.has_point(ride.load_ghost.global_position),"while driving, the manual's marker targets the ghost, not a control")

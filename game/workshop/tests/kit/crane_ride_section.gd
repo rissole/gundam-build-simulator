@@ -66,10 +66,15 @@ func watch_crossing(access: Node) -> void:
 		if ride.load_frame.origin.z>=UPPER_BAND_Z:crossed_while_opening=true
 		await frames(1)
 
-const UPPER_STEP = 2
-const LAND_STEP = 3
-const RELEASE_STEP = 4
-const JAWS_STEP = 5
+## The hip delivery page: call, ride onto the hip, engage the magnets, open the
+## upper gantry, carry the hip into position, land, release, close the jaws.
+const PICKUP_STEP = 1
+const ENGAGE_STEP = 2
+const UPPER_STEP = 3
+const CARRY_STEP = 4
+const LAND_STEP = 5
+const RELEASE_STEP = 6
+const JAWS_STEP = 7
 
 func current_step() -> int:
 	return int(preload("res://scripts/manual_objectives.gd").evaluate(game,"pelvis",game.runtime.definition("pelvis").manual[0]).current)

@@ -98,7 +98,9 @@ func trip(task: String) -> String:
 	if not ride.controls_ui.is_open:ride.controls_ui.open()
 	if not ride.in_pickup_zone():return "hook placed outside the pickup zone"
 	await shot(task,"1-pickup",crane.load_pose().origin)
-	if not await hold(KEY_C,func():return crane.attached_count()==crane.required_ends and ride.phase=="",600):return "pickup snap: "+ride.blocked_reason
+	if not await hold(KEY_C,func():return ride.docked(),600):return "pickup snap: "+ride.blocked_reason
+	error=ride.request("magnets")
+	if not error.is_empty() or crane.attached_count()!=crane.required_ends:return "engage: "+error
 	if not await hold(KEY_SPACE,func():return ride.phase=="fly" and ride.carrying(),1500):return "lift: "+ride.blocked_reason+" "+crane.blocked_reason
 	# Placed at the landing capture point.
 	ride.load_frame=crane.route[crane.route.size()-3];ride.velocity=Vector3.ZERO;crane._refresh()

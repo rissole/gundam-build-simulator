@@ -2,8 +2,9 @@ extends Node3D
 ## The rider platform hung beside the service crane's hook block. On a ridden
 ## route (crane.ride.routes) the player calls the hook to a floor spot, steps on,
 ## and drives the hook freely. Lowering inside the pickup zone snaps the spreader
-## onto the lifting points; holding C inside the landing zone plays the route's
-## own final approach. Both ends hand over to the crane's existing up/down
+## onto the lifting points, where the platform's magnet switch engages the
+## magnets before Space may lift; holding C inside the landing zone plays the
+## route's own final approach. Both ends hand over to the crane's existing up/down
 ## motions, so ownership, seating and connector release stay the crane's.
 ## Other routes keep the console; the platform is put away while they run.
 const Model = preload("res://assets/crane-hook-platform.glb")
@@ -348,7 +349,8 @@ func controls() -> Array[Dictionary]:
 	if access != null:
 		var opening: bool = not access.front_open("upper") and access.channels["20.6"].goal < .5
 		result.append(crane.control_entry(upper_cap,"ride:upper","Upper gantry · "+("Open" if opening else "Close"),.12,{"point":upper_cap.global_position,"allowed":[body],"performs":{"machine":"workshop_access","action":"upper_open" if opening else "upper_close"}}))
-	result.append(crane.control_entry(magnets_cap,"ride:magnets","Magnets · Release",.12,{"point":magnets_cap.global_position,"allowed":[body]}))
+	# One switch, like the gantry's: it engages an empty spreader, releases a load.
+	result.append(crane.control_entry(magnets_cap,"ride:magnets","Magnets · "+("Release" if crane.attached_count() > 0 else "Engage"),.12,{"point":magnets_cap.global_position,"allowed":[body]}))
 	return result
 
 ## The ghost target while the rider drives (the Operate cap is cued before that).
@@ -361,12 +363,13 @@ func manual_target() -> Variant:
 	return box if load_box == null else box.merge(load_box)
 
 ## Manual cues for the ride's own steps: the Operate cap until the platform
-## controls are open, then the magnet switch for the release.
+## controls are open, then the magnet switch to engage and to release.
 func manual_control_entries(command: String) -> Array[Dictionary]:
 	# Like every manual cue this shows at any distance; pressing checks reach.
 	var wanted := ""
 	match command:
-		"ride_pickup","ride_land","ride_seat":if not controls_ui.is_open and phase != "call" and not game.paused:wanted = "ride:operate"
+		"ride_pickup","ride_carry","ride_land","ride_seat":if not controls_ui.is_open and phase != "call" and not game.paused:wanted = "ride:operate"
+		"ride_engage":if engage_error().is_empty():wanted = "ride:magnets"
 		"ride_release":if release_error().is_empty():wanted = "ride:magnets"
 	var result: Array[Dictionary] = []
 	for entry in controls():
@@ -383,9 +386,24 @@ func action_error(action: String) -> String:
 			return _reach_error(upper_cap)
 		"magnets":
 			if not visible:return "The crane platform is away."
-			var error := release_error()
+			var error := release_error() if crane.attached_count() > 0 else engage_error()
 			return error if not error.is_empty() else _reach_error(magnets_cap)
 	return "Unknown crane control."
+
+## The magnets engage only with the empty spreader seated on the waiting load's
+## lifting points, where the pickup glide leaves it (user, 2026-12-22).
+func engage_error() -> String:
+	if not docked():return "Lower onto the lifting points first."
+	return _pickup_error()
+
+## The empty spreader sits on the waiting load's lifting points, magnets off.
+func docked() -> bool:
+	return phase.is_empty() and crane.attached_count() == 0 and crane.station == "source" and not crane.raised and crane.motion.is_empty() and ridden(crane.task) and crane._waiting(crane.task)
+
+## The load is over its landing: in the capture zone, or past it on the
+## landing glide and the final approach, until the magnets let go.
+func over_landing() -> bool:
+	return crane.attached_count() > 0 and (crane.station == "receiver" or seating() or in_landing_zone())
 
 ## The magnets let go only of a load landed on its receiver, once it holds there.
 func release_error() -> String:
@@ -417,7 +435,9 @@ func request(action: String) -> String:
 		"upper":
 			var access = game.equipment.get_equipment("workshop_access")
 			return access.request("upper_close" if access.channels["20.6"].goal > .5 else "upper_open")
-		"magnets":_release()
+		"magnets":
+			if crane.attached_count() > 0:_release()
+			else:_attach()
 	return ""
 
 func _reach_error(cap: Node3D) -> String:
@@ -668,13 +688,19 @@ func _try_capture() -> bool:
 		weight = 0;phase = "approach";velocity = Vector3.ZERO
 		return true
 	if crane.attached_count()>0 or not crane._waiting(crane.task) or not in_pickup_zone():return false
-	var error: String = crane._ready_error(crane.task)
-	if error.is_empty() and crane.config.spec.has("source_equipment"):error = crane._source_station().source_error(crane.uid)
-	if error.is_empty() and not game.model.support_occupant(crane.support).is_empty():error = "The crane support is occupied."
+	var error := _pickup_error()
 	if not error.is_empty():blocked_reason = error;velocity = Vector3.ZERO;return true
 	glide_from = crane._beam_pose();glide_to = crane._station_beam("source",false)
 	weight = 0;phase = "dock";velocity = Vector3.ZERO
 	return true
+
+## Why the waiting load can't be taken now, checked at the snap and again as
+## the magnets engage.
+func _pickup_error() -> String:
+	var error: String = crane._ready_error(crane.task)
+	if error.is_empty() and crane.config.spec.has("source_equipment"):error = crane._source_station().source_error(crane.uid)
+	if error.is_empty() and not game.model.support_occupant(crane.support).is_empty():error = "The crane support is occupied."
+	return error
 
 func _pickup_beam() -> Transform3D:return crane._station_beam("source",false)
 
@@ -708,13 +734,20 @@ func _glide(lowering: bool, dt: float) -> void:
 	if not error.is_empty():blocked_reason = error;return
 	weight = next
 	if weight < 1:crane._refresh();return
-	if phase == "dock":_attach()
+	if phase == "dock":_dock()
 	else:_begin_landing()
 
-## The magnets clamp on: every connector to its lifting point.
-func _attach() -> void:
+## The spreader sits on the lifting points, magnets off: the crane is lowered
+## at the source and the platform's magnet switch engages them.
+func _dock() -> void:
 	phase = "";hook = glide_to.origin
 	crane.station = "source";crane.raised = false;crane.motion = "";crane.progress = 0;crane.moving = false;crane.travel_from = null
+	crane._refresh()
+	if is_instance_valid(game.get("hud")):game.hud.refresh()
+
+## The magnet switch engages: every connector clamps to its lifting point.
+func _attach() -> void:
+	hook = crane._beam_pose().origin
 	for index in crane.END_IDS.size():crane.endpoints[crane.END_IDS[index]] = {"state":"attached","point":crane.POINT_IDS[index]}
 	crane.release_pending = false
 	clang.play()
@@ -753,6 +786,8 @@ func _route_hold(input: Vector3, _dt: float) -> void:
 			blocked_reason = guide.ride_drive(input.y < 0)
 			return
 	if not crane.motion.is_empty() or input.y <= 0:return
+	# Seated on the lifting points: nothing lifts until the magnets engage.
+	if docked():blocked_reason = "Engage the magnets first.";return
 	if crane.station == "source" and not crane.raised and crane.attached_count() == crane.required_ends:
 		var error: String = crane.request("up")
 		if not error.is_empty():blocked_reason = error;return

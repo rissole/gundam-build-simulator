@@ -882,6 +882,8 @@ class Hip:
         objectives = [
             dict(op="operate", machine="service_crane", command="ride_call", task=task),
             dict(op="operate", machine="service_crane", command="ride_pickup", task=task),
+            dict(op="operate", machine="service_crane", command="ride_engage", task=task),
+            dict(op="operate", machine="service_crane", command="ride_carry", task=task),
             dict(op="seat", slot=sid, task=task, via=dict(machine="service_crane", command="ride_seat"),
                  requires_state=dict(machine="service_crane", task=task, phase="arrived")),
             dict(op="operate", machine="service_crane", command="ride_release", task=task),
