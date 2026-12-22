@@ -697,15 +697,20 @@ assert len(new_items)+len(EXISTING) == len(everything)
 # table beside the jig (workshop-layout.json foot_jig.kit_table), as they did
 # before leg holder Revision 3.2 moved the table 1.70 m with the jig and left
 # them behind: the adapter fell off its end to the floor (FA-02 Phase 4).
-KIT_TABLE = json.loads((ASSETS / 'workshop-layout.json').read_text())['foot_jig']['kit_table']['center']
+KIT = json.loads((ASSETS / 'workshop-layout.json').read_text())['foot_jig']['kit_table']
+KIT_TABLE, KIT_TOP = KIT['center'], KIT['center'][1]+KIT['size'][1]/2
 def on_kit_table(y, along): return [KIT_TABLE[0], y, round(KIT_TABLE[2] + along, 6)]
+def resting(base):
+    """Home height that rests a build's root on the kit table, 1 mm over (the
+    08a ring and adapter; their frames keep FA-01's origins)."""
+    return round(KIT_TOP - fs.bounds_local(base)[0][1] + .001, 3)
 BUILDS = [
-    dict(id='ring', definition='ring', label='Ankle ring', base='FA-200__001', home=on_kit_table(.86, -1.05)),
+    dict(id='ring', definition='ring', label='Ankle ring', base='FA-200__001', home=on_kit_table(resting('FA-200__001'), -1.05)),
     dict(id='forefoot', definition='forefoot', label='Forefoot frame', base='FA-104__001', home=on_kit_table(.86, .05), home_rotation_degrees=[0, 0, 0]),
     dict(id='roll_drive', definition='roll_actuator', label='Roll actuator', base=ROLL_MAP['FA-513__001'], home=[19.5, .86177, .1], home_rotation_degrees=[0, 0, 90]),
     dict(id='toe_drive', definition='forefoot_actuator', label='Forefoot actuator', base=TOE_MAP['FA-513__001'], home=[22.7, .86177, .1], home_rotation_degrees=[0, 0, 90]),
     dict(id='junction_box', definition='junction_box', label='Junction box', base='FA-600__001', home=[20.62, .86, -.12]),
-    dict(id='adapter', definition='ankle_adapter', label='Roll adapter', base='FA-201__001', home=on_kit_table(1.12, 1.1)),
+    dict(id='adapter', definition='ankle_adapter', label='Roll adapter', base='FA-201__001', home=on_kit_table(resting('FA-201__001'), 1.1)),
 ]
 # The right foot keeps the prepared FA-01 context it showed before this build existed.
 # The shells and their collars stay off it until Phase 3 mirrors them.

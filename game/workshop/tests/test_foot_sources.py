@@ -131,9 +131,11 @@ class Continuity(unittest.TestCase):
     # Build homes (world, m) and their turns, from main before the switch. The
     # ring, forefoot and adapter start on the kit table: Phase 4 moved them
     # 1.70 m with it (Revision 3.2 had left them off the table's moved end).
-    HOMES = {'ring': ([11.75, 0.86, 2.75], None), 'forefoot': ([11.75, 0.86, 3.85], [0, 0, 0]),
+    # Phase 2 (08a) rests the ring and adapter on its top (0.86 -> 0.958 and
+    # 1.12 -> 1.13 m; the ring had sunk 97 mm into it).
+    HOMES = {'ring': ([11.75, 0.958, 2.75], None), 'forefoot': ([11.75, 0.86, 3.85], [0, 0, 0]),
              'roll_drive': ([19.5, 0.86177, 0.1], [0, 0, 90]), 'toe_drive': ([22.7, 0.86177, 0.1], [0, 0, 90]),
-             'junction_box': ([20.62, 0.86, -0.12], None), 'adapter': ([11.75, 1.12, 4.9], None),
+             'junction_box': ([20.62, 0.86, -0.12], None), 'adapter': ([11.75, 1.13, 4.9], None),
              'pitch': ([-5.45, 0.86177, 0.0], [0, 0, 90])}
     # FA-01 source origins (foot-fa01.glb, the pitch pose overlay for FA-513__001)
     # of the frames that place the foot on its equipment: the build roots, the
@@ -170,6 +172,21 @@ class Continuity(unittest.TestCase):
         slot = json.loads((ASSETS / 'leg-prototype-definitions.json').read_text())['assemblies']['left_leg']['slots']['foot']
         self.assertEqual(slot['pose_source'], 'FA-201__001')
         self.assertLess(authoring.dist(slot['snap_position'], self.FOOT_DOCK['snap_position']), MM5)
+
+    def test_ring_and_adapter_rest_on_the_kit_table(self):
+        """The 08a ring and adapter start on the kit table's 0.80 m top (they
+        keep their frames, so their homes take their FA-02 undersides)."""
+        layout = json.loads((ASSETS / 'workshop-layout.json').read_text())['foot_jig']['kit_table']
+        top = layout['center'][1] + layout['size'][1] / 2
+        for build in ('ring', 'adapter'):
+            entry = self.builds[build]
+            lo, hi = self.sources[entry['base']]['bounds']['local']
+            bottom = entry['home'][1] + lo[1]
+            self.assertTrue(top - 1e-4 <= bottom <= top + .005, f'{build}: bottom {bottom:.4f}')
+            for k in (0, 2):
+                half = layout['size'][k] / 2
+                self.assertTrue(layout['center'][k] - half <= entry['home'][k] + lo[k] and
+                                entry['home'][k] + hi[k] <= layout['center'][k] + half, f'{build} off the table')
 
     def test_bench_actuators_rest_on_their_worktops(self):
         """Each actuator root, placed at its home turned 90° about Z (local X

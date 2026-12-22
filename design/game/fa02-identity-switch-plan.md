@@ -772,7 +772,7 @@ hardware, accepted at 4 in review r2) is in the game. Where it differs from
 - **Kit-table homes** (after Phase 4 put them back on the table): the ring and
   adapter now rest on its 0.80 m top, 1 mm over, from their FA-02 undersides.
   The ring moved 0.86 → 0.958 m (it had sunk 97 mm into the table, and FA-01's
-  131 mm); the adapter 1.12 → 1.13 m (FA-02's flange sits 14 mm lower). Their
+  131 mm); the adapter 1.12 → 1.13 m (it was 9 mm into the table). Their
   frames are unchanged; `test_foot_sources` checks they rest on the table.
 - **D01.** Clevis A aims at its mesh centre. Its bolts and washers aim half
   their height up their hole axes, heads down. All 18 mounting aims now come
