@@ -119,7 +119,8 @@ func run() -> void:
 	_mark("controls")
 	if "mechanism" in checks_wanted:await _sweep_mechanisms()
 	_mark("mechanisms")
-	if "structure" in checks_wanted:_structure()
+	# rig_support_chain_test describes the rigs at home, in the foot stage.
+	if "structure" in checks_wanted and stage == "foot":_structure()
 	_mark("structure")
 	# The walk check needs the pages' aim points too (which decks they use).
 	# The last stage has nothing left to complete.

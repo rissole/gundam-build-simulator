@@ -173,7 +173,9 @@ def check_placement(snap: dict) -> list[dict]:
         if lies:
             out.append(finding("placement", "fail", key + "|ghost", f"{label}: the ghost shows green but the click refuses from {len(lies)} stand(s), e.g. {stand_text(lies[0]['stand'])}: \"{lies[0].get('refusal', '')}\"", **stats))
         if not judged:
-            out.append(finding("placement", "fail" if placement.get("candidates", 0) else "info", key,
+            # No clear carry pose at any sampled stand is this tool's limit (big
+            # parts beside clutter), not the game's refusal: listed, not failed.
+            out.append(finding("placement", "warn" if placement.get("candidates", 0) else "info", key,
                                f"{label}: no stand in reach and sight to try" if placement.get("candidates", 0) == 0 else f"{label}: the part has nowhere clear to arrive at any stand", **stats))
         elif not accepted:
             out.append(finding("placement", "fail", key, f"{label}: refused from every stand ({len(judged)}); e.g. \"{refused[0].get('refusal', '')}\"", **stats))
@@ -391,6 +393,10 @@ def check_mechanism(snap: dict) -> list[dict]:
 def check_structure(snap: dict) -> list[dict]:
     """rig_support_chain_test's own checks, run in the snapshot batch."""
     structure = snap.get("structure", {})
+    # The test and its ratchet describe the rigs at home in the foot stage;
+    # later stages move couplings and walkways on purpose.
+    if snap.get("stage") != "foot":
+        return [finding("structure", "info", "structure|stage", "rig_support_chain_test judges the rigs at home (foot stage); run --stage foot")]
     if not structure.get("available"):
         return [finding("structure", "info", "structure|none", structure.get("reason", "not run"))]
     out = []

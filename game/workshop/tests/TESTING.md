@@ -134,7 +134,7 @@ once per change of inputs (`--no-refresh` skips it).
   `apply_carry_intent`, then the game's own `targeting.update_target`, ghost and
   `components.access` (the real `SolidHandling` approach) decide. Fails: no
   stand accepts, a green ghost the click refuses, or under half accepted
-  (warns under 90%). It reports the refused stands and their refusals.
+  (warns under 90%, and when the part has no clear carry pose at any stand). It reports the refused stands and their refusals.
 - **reach**: every seat of the judged pages, every control the stage operates
   (just before it does) and every kit handle the machine allows now has a
   walkable stand within `REACH` that passes `targeting.can_see` with the
@@ -153,7 +153,8 @@ once per change of inputs (`--no-refresh` skips it).
   its range hits nothing but its own post; a toggle's clamp arms (`kit_pose`)
   hit no hangar or equipment solid (the workpiece is excluded). Machine travel
   axes keep their own guarded sweeps and `equipment_clearance_test`.
-- **structure**: `rig_support_chain_test`'s own checks, run in the batch.
+- **structure**: `rig_support_chain_test`'s own checks, run in the batch; only
+  for `--stage foot`, the rigs-at-home state its ratchet describes.
 
 Known findings live in `tests/geometry_review_known.json` (stage -> finding key
 -> reason); a full-stage run fails when a listed one no longer fires, so the
