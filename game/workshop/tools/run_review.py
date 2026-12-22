@@ -311,22 +311,33 @@ def generators_to_check(changed: list[str]) -> list[str]:
     return chosen
 
 
-def start_generators(names: list[str], out: Path) -> list[tuple[str, subprocess.Popen, Path, float]]:
+def start_generators(names: list[str], out: Path) -> list[dict]:
+    """Start each generator's --check; a thread notes when it ends."""
+    import threading
     jobs = []
     for name in names:
         log = out / f"{name}-check.log"
-        handle = log.open("w")
-        jobs.append((name, subprocess.Popen([sys.executable, str(TOOLS / (name + ".py")), "--check"], cwd=ROOT,
-                                            stdout=handle, stderr=subprocess.STDOUT), log, time.monotonic()))
+        process = subprocess.Popen([sys.executable, str(TOOLS / (name + ".py")), "--check"], cwd=ROOT,
+                                   stdout=log.open("w"), stderr=subprocess.STDOUT)
+        job = {"name": name, "process": process, "log": log, "started": time.monotonic()}
+
+        def wait(job=job) -> None:
+            job["process"].wait()
+            job["ended"] = time.monotonic()
+        job["thread"] = threading.Thread(target=wait, daemon=True)
+        job["thread"].start()
+        jobs.append(job)
     return jobs
 
 
-def finish_generators(jobs) -> list[dict]:
+def finish_generators(jobs: list[dict]) -> list[dict]:
     results = []
-    for name, process, log, started in jobs:
-        code = process.wait()
-        results.append({"name": name, "passed": code == 0, "seconds": round(time.monotonic() - started, 1),
-                        "log": str(log), "errors": log.read_text(errors="replace").splitlines()[-3:] if code else []})
+    for job in jobs:
+        job["thread"].join()
+        code = job["process"].returncode
+        results.append({"name": job["name"], "passed": code == 0, "seconds": round(job["ended"] - job["started"], 1),
+                        "log": str(job["log"]),
+                        "errors": job["log"].read_text(errors="replace").splitlines()[-3:] if code else []})
     return results
 
 
@@ -470,6 +481,9 @@ def geometry_command(stage: str, pages: set[str]) -> list[str]:
 
 # --------------------------------------------------------------------------
 # (d) One scripted real-input check per changed page (tier 3: listed only).
+
+# Failures known to come from machine load, not the change (BRIEF-BUILD, TESTING.md).
+LOAD_NOISE = {"workshop_surfaces_test": "complete within 5 seconds"}
 
 RIG_MACHINES = {"leg_rail", "foot_carrier", "joint_restraints", "captive_controls"}
 ROUTINE = "python3 game/workshop/tools/run_regressions.py --only "
@@ -638,7 +652,7 @@ def summary(report: dict, why_case: dict, off_head: bool, dirty: list[str]) -> N
     a, b, c, d = tiers["a"], tiers["b"], tiers["c"], tiers["d"]
     gens = a.get("generators", [])
     print(f"(a) data rules   {a['status']:5s} {a['seconds']:>6} s  " + "; ".join(n.split(':')[0] for n in a["notes"])
-          + (f"; {len(gens)} generator --check ({max(g['seconds'] for g in gens)} s, beside (b))" if gens else ""))
+          + (f"; {len(gens)} generator --check (longest {max(g['seconds'] for g in gens)} s, beside (b))" if gens else ""))
     for item in a["failed"][:8]:
         print("      " + item["errors"][0][:150])
     if len(a["failed"]) > 8:
@@ -652,6 +666,13 @@ def summary(report: dict, why_case: dict, off_head: bool, dirty: list[str]) -> N
         print(f"      not run: {len(b['broad'])} cases that read the diff only through the workshop boot"
               " (the author's routine run covers them; --broad runs them)")
         for item in b["failed"][:6]:
+            noise = LOAD_NOISE.get(item["name"], "")
+            log_text = Path(item["log"]).read_text(errors="replace") if item.get("log") and Path(item["log"]).is_file() else ""
+            fails = [line for line in log_text.splitlines() if line.startswith("CHECK FAIL")]
+            if noise and fails and all(noise in line for line in fails):
+                item["load_noise"] = True
+                print(f"      {item['name']}: known load noise ({fails[0][11:90]}); rerun it alone, not a pass")
+                continue
             print(f"      {item['name']}: python3 game/workshop/tools/run_regressions.py --only {item['name']}"
                   f"  (log {item.get('log', '')})")
             for error in item.get("errors", [])[:2]:
