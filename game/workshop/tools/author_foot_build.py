@@ -710,7 +710,10 @@ BUILDS = [
     dict(id='roll_drive', definition='roll_actuator', label='Roll actuator', base=ROLL_MAP['FA-513__001'], home=[19.5, .86177, .1], home_rotation_degrees=[0, 0, 90]),
     dict(id='toe_drive', definition='forefoot_actuator', label='Forefoot actuator', base=TOE_MAP['FA-513__001'], home=[22.7, .86177, .1], home_rotation_degrees=[0, 0, 90]),
     dict(id='junction_box', definition='junction_box', label='Junction box', base='FA-600__001', home=[20.62, .86, -.12]),
-    dict(id='adapter', definition='ankle_adapter', label='Roll adapter', base='FA-201__001', home=on_kit_table(resting('FA-201__001'), 1.1)),
+    # 0.15 m short of Phase 4's 1.1: the 08a adapter's clevis D bracket reaches
+    # 0.34 m behind its frame, under C01's empty spreader bar as the ride steps
+    # down beside the jig (crane_ride_clearance_test); now 4 cm clear of it.
+    dict(id='adapter', definition='ankle_adapter', label='Roll adapter', base='FA-201__001', home=on_kit_table(resting('FA-201__001'), .95)),
 ]
 # The right foot keeps the prepared FA-01 context it showed before this build existed.
 # The shells and their collars stay off it until Phase 3 mirrors them.

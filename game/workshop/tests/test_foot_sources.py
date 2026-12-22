@@ -132,10 +132,12 @@ class Continuity(unittest.TestCase):
     # ring, forefoot and adapter start on the kit table: Phase 4 moved them
     # 1.70 m with it (Revision 3.2 had left them off the table's moved end).
     # Phase 2 (08a) rests the ring and adapter on its top (0.86 -> 0.958 and
-    # 1.12 -> 1.13 m; the ring had sunk 97 mm into it).
+    # 1.12 -> 1.13 m; the ring had sunk 97 mm into it) and moves the adapter
+    # 0.15 m along it (4.9 -> 4.75), its clevis D bracket clear of C01's empty
+    # spreader bar as the ride steps down beside the jig.
     HOMES = {'ring': ([11.75, 0.958, 2.75], None), 'forefoot': ([11.75, 0.86, 3.85], [0, 0, 0]),
              'roll_drive': ([19.5, 0.86177, 0.1], [0, 0, 90]), 'toe_drive': ([22.7, 0.86177, 0.1], [0, 0, 90]),
-             'junction_box': ([20.62, 0.86, -0.12], None), 'adapter': ([11.75, 1.13, 4.9], None),
+             'junction_box': ([20.62, 0.86, -0.12], None), 'adapter': ([11.75, 1.13, 4.75], None),
              'pitch': ([-5.45, 0.86177, 0.0], [0, 0, 90])}
     # FA-01 source origins (foot-fa01.glb, the pitch pose overlay for FA-513__001)
     # of the frames that place the foot on its equipment: the build roots, the
