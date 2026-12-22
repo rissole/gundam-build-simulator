@@ -1,0 +1,3 @@
+{
+  "about": "Findings of tools/geometry_review.py accepted for now: stage -> finding key -> reason. A full-stage run fails when a listed finding no longer fires, so this only shrinks."
+}

@@ -41,7 +41,7 @@ generators the diff touches; (b) the routine cases whose res://, class_name or
 import closure, or staged-save fixture, reads a changed file, through
 `run_regressions.py --only` (a test-kit `load()` inside one function, such as
 the harness's workshop boot, counts only for suites that call it); (c)
-`tools/geometry_review.py` per affected stage, when that tool exists; (d) a
+`tools/geometry_review.py` per affected stage ("Geometry review (tier 2)" below); (d) a
 list, never run, of one targeted real-input check per changed page or machine.
 Shared player-text extraction lives in `tools/player_text.py`
 (`test_player_text_axes` uses it too).
@@ -105,6 +105,75 @@ cannot select diagnostic cases. Do not enumerate the diagnostic inventory to
 simulate a run-all command. Diagnostics default to one worker. Files remain in
 place where useful to existing visual-review inheritance; classification, not
 filename suffix, determines which runner can execute them.
+
+## Geometry review (tier 2)
+
+```sh
+python3 game/workshop/tools/geometry_review.py --stage foot [--pages F01 F02] [--checks placement,reach,walk,mechanism,structure]
+```
+
+A reviewer's geometry pass for one stage, in place of probe scripts and
+walking a stage by hand. `--pages` takes a step (`F01`), a page title or
+`<owner>:<index>` as the manual chapters name pages (what `run_review.py`
+passes); without it, every page the stage fills. It exits 1 on a failing
+check, prints a short summary and writes a JSON report to
+`verification/geometry-review-<stage>-<time>.json`.
+
+One headless batch (`tools/geometry_snapshot.gd`) restores the stage's staged
+save (the runner's, made by its setup job if missing), writes a snapshot, and
+the Python checks read it. The snapshot is cached in
+`verification/geometry-snapshots/` by the runtime fingerprint the staged saves
+use plus the snapshot script, stage, pages and checks: a second run of an
+unchanged stage takes about a second. The script-class/import refresh runs
+once per change of inputs (`--no-refresh` skips it).
+
+- **placement**: each hand-carried part of the judged pages, in its fill-time
+  state, is taken in hand at walkable stands all round its seat (8 bearings,
+  2 rings, in reach and sight), with two natural held poses (walked up looking
+  level, then aimed; stepped in while aiming). The grip settles through
+  `apply_carry_intent`, then the game's own `targeting.update_target`, ghost and
+  `components.access` (the real `SolidHandling` approach) decide. Fails: no
+  stand accepts, a green ghost the click refuses, or under half accepted
+  (warns under 90%). It reports the refused stands and their refusals.
+- **reach**: every seat of the judged pages, every control the stage operates
+  (just before it does) and every kit handle the machine allows now has a
+  walkable stand within `REACH` that passes `targeting.can_see` with the
+  target's receivers and sight depth, standing or crouched. A point only the
+  mobile platform's deck reaches (hip_reach_audit_test's rule) warns. A kit
+  handle's declared stand must be walkable.
+- **walk**: a 0.25 m grid of places the player's capsule (the controller's
+  radius, height and floor angle) stands, flood-filled from the hangar spawn
+  over moves it can walk (level, up its 7.6 cm step plus the slope, down any
+  drop, capsule cast clear) and personnel lifts. Columns nudge sideways to fit
+  stairs barely wider than the player. Fails: a declared work deck (platform
+  kit `_Deck`, blockout walkways and landings, equipment `gallery.decks`) no
+  walk reaches when an aim point of the pages is within reach of it; a stair
+  ramp over 41° or more than 3 cm off the floor or deck at either end.
+- **mechanism**: each kit control's handle (`rig_controls.gd`) swept through
+  its range hits nothing but its own post; a toggle's clamp arms (`kit_pose`)
+  hit no hangar or equipment solid (the workpiece is excluded). Machine travel
+  axes keep their own guarded sweeps and `equipment_clearance_test`.
+- **structure**: `rig_support_chain_test`'s own checks, run in the batch.
+
+Known findings live in `tests/geometry_review_known.json` (stage -> finding key
+-> reason); a full-stage run fails when a listed one no longer fires, so the
+list only shrinks. `tests/test_geometry_review.py` (routine) checks the rules
+on hand-made snapshots.
+
+Proofs (2026-12-23, `git worktree` of the old commits with these two tools
+copied in): placement fails F01 at `46f8c62` (5 of 28 stand samples accepted,
+"Blocked. Pull it clear first.") and passes on main (28 of 28); walk fails
+`hip_frame` at `66e8ced` (both hip gallery decks unreached: the east had no
+stair, the west box steps) and passes them at `69385ca`, where it still fails
+the leg walkway stairs (a ram stub 0.2 m up through the stair head, fixed by
+the platform kit `cba7961`); mechanism reports a block injected into the foot
+roll handle's path (`--geo-inject=handle` on the snapshot script).
+
+It does not judge looks, feel, wording or design intent, whether a person
+would think to stand there, crane rides (their routine tests do), rope access
+or crane-ride stands, crouch-walking under low obstacles, or machine travel
+mid-motion. Staged positions, not walked ones: player evidence stays with
+real-input tests and playtests.
 
 ## Aim point audit
 

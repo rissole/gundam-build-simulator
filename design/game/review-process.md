@@ -63,7 +63,9 @@ For a person: <what only play or the user can decide>
   run covers them); `--broad` runs them too, which can take minutes.
 - **(c) Geometry**: `tools/geometry_review.py --stage NAME [--pages ...]` for
   each affected stage (changed pages, pages that work a changed machine; shared
-  code and layout mean every stage). Skipped while that tool is not on main.
+  code and layout mean every stage). About 10–20 s per stage when the stage
+  changed, a fraction of a second when it did not (cached); see
+  [TESTING.md](../../game/workshop/tests/TESTING.md#geometry-review-tier-2).
 - **(d) Tier 3**: one recommended real-input check per changed page or changed
   machine: listed, never run. "None scripted" means a person plays that page.
 
