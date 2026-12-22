@@ -14,7 +14,8 @@ works it through `player_driver.gd` (`leg_rig_input_test`, and the diagnostic
 `leg_rig_input_right_test`).
 
 `aim_visibility.gd` is the stage runner's observer for the aim-point visibility
-audits (`foot_aim_visibility_test`, `leg_aim_visibility_test`).
+audits (`foot_aim_visibility_test`, `leg_aim_visibility_test` and
+`leg_aim_visibility_right_test`).
 
 `player_driver.gd` sends keys, clicks and look motion through desktop input. Its
 `walk()` follows real character collision. Teleport setup must use `stage_pose()`

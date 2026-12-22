@@ -19,7 +19,8 @@ ROUTINE = (
     'foot_rig_test',
     'foot_build_content_test',
     'foot_aim_visibility_test',  # Foot pages' aim points visible (FA-02 Phase 1 review).
-    'leg_aim_visibility_test',  # Both legs' ankle and plug aims clear of the foot (FA-02 Phase 2 review).
+    'leg_aim_visibility_test',  # Left leg's ankle and plug aims clear of the foot (FA-02 Phase 2 review).
+    'leg_aim_visibility_right_test',  # The same for the right leg on the prepared right foot.
     'model_location_writes_test',
     'equipment_motion_test',
     'eye_bearing_access_test',
@@ -135,6 +136,7 @@ STAGED = {
     'foot_rig_test': 'actuator',
     'foot_aim_visibility_test': 'foot',
     'leg_aim_visibility_test': 'left_leg_build',
+    'leg_aim_visibility_right_test': 'right_leg_build',
     'hip_build_drive_test': 'hip_frame',
     'leg_rig_input_test': 'left_leg_build',
 }

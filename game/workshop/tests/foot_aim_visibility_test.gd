@@ -5,7 +5,7 @@ extends "res://tests/kit/harness.gd"
 ## (tests/kit/aim_visibility.gd) samples clear viewpoints around its aim point
 ## through the real sight check. FA-02 Phase 1 put the F10 and F15 fasteners
 ## inside FA-104's bounds box (review, 2026-12-22). The leg pages' ankle
-## connections are leg_aim_visibility_test's.
+## connections are leg_aim_visibility_test's (and its right-leg twin).
 const Stages=preload("res://scripts/build_stages.gd")
 const Audit=preload("res://tests/kit/aim_visibility.gd")
 const FOOT_STAGES=["foot","actuator","foot_drives","foot_sole"]
