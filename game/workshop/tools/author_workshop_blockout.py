@@ -1210,6 +1210,8 @@ def foot_jig(data):
 
 
 CRADLE = "FA-103__001"
+CRADLE_RIG_CLEARANCE = .5   # C01 beam over the cheek-top pads
+CRADLE_DECK_Y = -1.40       # C01 ride deck under the beam (crane_ride deck_y)
 
 
 def cradle_points():
@@ -1226,9 +1228,12 @@ def cradle_points():
 
 def cradle_task(data, carrier, park):
     """The foot's only crane trip: FA-103-L from its rack in the Foot Bay onto
-    the rails, a short carry beside the kit table. The beam rides 0.88 m over
-    the cradle's frame origin (no rig clearance), so 0.17 m over its post tops,
-    and the cables drop 0.50 m to the cheek-top pads, 0.44 m clear of the posts."""
+    the rails, a short carry beside the kit table. The beam rides 0.50 m over
+    the cheek-top pads (0.88 m over the cradle's frame origin, 0.17 m over its
+    post tops), centred over them, so the cables drop plumb to the pads, 0.44 m
+    clear of the posts. It hangs there at the pickup too (Phase 4: the fixed
+    0.80 m source height of routes without a rig clearance put the empty
+    spreader on the post tops, and the ride's pickup glide stalled)."""
     from crane_routes import plan, up
     node=fs.position(CRADLE)          # FA-103-L's part frame (source metres)
     home=carrier["source_pose"]["position"]
@@ -1243,16 +1248,16 @@ def cradle_task(data, carrier, park):
         source_pose=source,receiver_pose=receiver,
         **plan(source["position"],receiver["position"],lift=[up(3.8)],approach=[up(3.8),up(.08),[0,0,0]],order="zx"),
         approach=dict(axis=[0,-1,0],distance=.08),
-        rack_contacts=contacts,
+        rack_contacts=contacts,rig_clearance=CRADLE_RIG_CLEARANCE,
         up_y=6.9,console_position=data["crane"]["console"],overhead_y=23.0,park_position=list(park))
 
 
 def foot_bay_audit(layout, data):
     """The Foot Bay tidy (FA-02 identity switch Phase 4): the bays' floor pads
     never overlap; the cradle rack and both foot panels stand inside the Foot
-    Bay with walkways around them; and the C01 ride platform (a 1.5 m deck
-    hung `offset` west of the beam, which rides over the cradle's frame) finds
-    clear floor at the pickup and the landing."""
+    Bay with walkways around them; and the C01 ride platform finds room at the
+    pickup and the landing. Its deck (crane_ride bounds: 1.6 m square) hangs
+    `offset` west of the beam, which rides over the cradle's two pads."""
     bays=data["bays"]
     for a in bays:
         for b in bays:
@@ -1277,9 +1282,16 @@ def foot_bay_audit(layout, data):
         assert inside(panels[name]) and gap(panels[name],table)>=.4 and gap(panels[name],rack)>=.4, (name, panels[name])
     ride=layout["crane"]["ride"]["routes"]["foot_cradle"]
     assert ride["side"]==[-1,0,0]
-    def deck(frame):return [[frame[0]-ride["offset"]-.75,frame[2]-.75],[frame[0]-ride["offset"]+.75,frame[2]+.75]]
+    # The deck rests above the floor (crane_ride.DECK_REST) with the magnets on.
+    pads=list(cradle_points()[0].values())
+    centre=[sum(p[i] for p in pads)/len(pads) for i in range(3)]
+    pickup_beam=task["source_pose"]["position"][1]+centre[1]+task["rig_clearance"]
+    assert pickup_beam+ride["deck_y"]>=.035, ("C01 deck under the floor at the pickup", ride["deck_y"])
+    def deck(frame):
+        x,z=frame[0]+centre[0]-ride["offset"],frame[2]+centre[2]
+        return [[x-.8,z-.8],[x+.8,z+.8]]
     landing=deck(task["receiver_pose"]["position"])
-    assert gap(landing,rack)>=.5 and gap(landing,table)>=.15, ("C01 landing deck", landing)
+    assert gap(landing,rack)>=.5 and gap(landing,table)>=.15 and gap(landing,panels["FOOT RIG"])>=.15, ("C01 landing deck", landing)
     # At the pickup the deck stands clear of the hip's heavy-part rack and its loads.
     hip=json.loads((ASSETS/"hip-workshop.json").read_text())["equipment"]["rack"]
     pickup=deck(task["source_pose"]["position"])
@@ -1424,7 +1436,13 @@ def delivery_inputs(layout, data):
     if "foot" in rides:rides["foot_cradle"]=rides.pop("foot")
     # Receiver lamps stand just outboard of and above the cradle's two pads.
     lamps=[[r(at[0]+math.copysign(.06,at[0])),r(at[1]+.05),.37] for at in cradle_points()[0].values()]
-    rides["foot_cradle"].update(side=[-1,0,0],offset=3.75,lamp_offsets=lamps)
+    # The deck hangs CRADLE_DECK_Y under the beam. The magnets clamp on with the
+    # beam 0.88 m over the cradle's frame, so the deck must stay above the floor
+    # there: the prepared foot's -2.12, kept since the cradle replaced it, put
+    # it 0.64 m under the floor and the pickup glide stalled (Phase 4 route
+    # check). At the jig the deck lands 0.80 m up, 3.9 m out: clear of the kit
+    # table and the FOOT RIG panel beside it.
+    rides["foot_cradle"].update(side=[-1,0,0],offset=3.9,deck_y=CRADLE_DECK_Y,lamp_offsets=lamps)
     layout["crane"]["places"]["left_foot_store"]["supports"]=["foot_cradle_pad"]
     foot_bay_audit(layout,data)
     # Leg holder Revision 3.3: both pallet trips lift by the pallet's four lift

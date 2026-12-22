@@ -1107,7 +1107,7 @@
             0,
             0
           ],
-          "offset": 3.75,
+          "offset": 3.9,
           "deck_y": -1.4,
           "boarding_offset": [
             1.0,
@@ -6026,6 +6026,7 @@
             0.4838
           ]
         ],
+        "rig_clearance": 0.5,
         "up_y": 6.9,
         "console_position": [
           7.8,
