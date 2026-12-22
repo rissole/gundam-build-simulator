@@ -25507,9 +25507,9 @@
           "label": "Cradle clevis",
           "presentation": "components",
           "target_offset": [
-            0.083,
-            0,
-            0
+            -0.017,
+            0.0365,
+            -0.0465
           ]
         },
         "pitch/W-24__023": {
@@ -25521,9 +25521,9 @@
           "label": "M24 washer",
           "presentation": "components",
           "target_offset": [
+            -0.0,
             0.002,
-            0,
-            0
+            0.0
           ]
         },
         "pitch/H-24070__013": {
@@ -25535,9 +25535,9 @@
           "label": "M24 × 70 clevis bolt",
           "presentation": "components",
           "target_offset": [
-            0.047,
-            0,
-            0
+            -0.0,
+            0.00764,
+            0.0
           ]
         },
         "pitch/W-24__024": {
@@ -25549,9 +25549,9 @@
           "label": "M24 washer",
           "presentation": "components",
           "target_offset": [
+            -0.0,
             0.002,
-            0,
-            0
+            0.0
           ]
         },
         "pitch/H-24070__014": {
@@ -25563,9 +25563,9 @@
           "label": "M24 × 70 clevis bolt",
           "presentation": "components",
           "target_offset": [
-            0.047,
-            0,
-            0
+            -0.0,
+            0.00764,
+            0.0
           ]
         },
         "pitch/FA-220__002": {
@@ -25575,9 +25575,9 @@
           "label": "Ring clevis",
           "presentation": "components",
           "target_offset": [
-            0.156,
-            0,
-            0
+            0.0115,
+            0.0143,
+            0.0135
           ]
         },
         "pitch/W-24__025": {
@@ -25589,9 +25589,9 @@
           "label": "M24 washer",
           "presentation": "components",
           "target_offset": [
-            0,
+            -0.0,
             0.002,
-            0
+            0.0
           ]
         },
         "pitch/H-24070__015": {
@@ -25603,9 +25603,9 @@
           "label": "M24 × 70 clevis bolt",
           "presentation": "components",
           "target_offset": [
-            0,
-            0.047,
-            0
+            -0.0,
+            0.00764,
+            0.0
           ]
         },
         "pitch/W-24__026": {
@@ -25617,9 +25617,9 @@
           "label": "M24 washer",
           "presentation": "components",
           "target_offset": [
-            0,
+            -0.0,
             0.002,
-            0
+            0.0
           ]
         },
         "pitch/H-24070__016": {
@@ -25631,9 +25631,9 @@
           "label": "M24 × 70 clevis bolt",
           "presentation": "components",
           "target_offset": [
-            0,
-            0.047,
-            0
+            -0.0,
+            0.00764,
+            0.0
           ]
         },
         "pitch": {
@@ -25696,9 +25696,9 @@
           "label": "M12 washer",
           "presentation": "components",
           "target_offset": [
+            -0.0,
             0.00125,
-            0,
-            0
+            0.0
           ]
         },
         "pitch/H-12030__029": {
@@ -25710,9 +25710,9 @@
           "label": "M12 × 30 screw",
           "presentation": "components",
           "target_offset": [
-            0.021,
-            0,
-            0
+            -0.0,
+            0.00384,
+            0.0
           ]
         },
         "pitch/FA-221__002": {
@@ -25752,9 +25752,9 @@
           "label": "M12 washer",
           "presentation": "components",
           "target_offset": [
+            -0.0,
             0.00125,
-            0,
-            0
+            0.0
           ]
         },
         "pitch/H-12030__030": {
@@ -25766,9 +25766,9 @@
           "label": "M12 × 30 screw",
           "presentation": "components",
           "target_offset": [
-            0.021,
-            0,
-            0
+            -0.0,
+            0.00384,
+            0.0
           ]
         }
       },
@@ -26026,13 +26026,13 @@
               ],
               "direction": [
                 -1,
-                1.4086320706435158,
-                0.1255216696613034
+                -0.8,
+                1
               ],
               "up": [
                 0,
-                0.6415552004911061,
-                0.7670768701524096
+                1,
+                0
               ],
               "offsets": {
                 "R-W-24__023": [

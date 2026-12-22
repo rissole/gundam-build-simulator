@@ -12,15 +12,17 @@ const FOOT_CHAPTERS=["left_foot_frame","left_foot_core","left_foot_drives","left
 const OWNERS=["foot","ring","forefoot","adapter","junction_box","pitch","roll_drive","toe_drive"]
 ## Page slot counts per definition, taken from main before the FA-02 identity
 ## switch (fa02-identity-switch-plan.md §4: no page's part list changes length).
+## Phase 2 (08a): clevis B rides in on the pitch actuator, pinned to its rod eye
+## on the bench ("Ring clevis") and bolted to the ring at D02; K08 keeps C.
 const PAGE_SLOTS={
-	"foot":{"F01":1,"F02":1,"F03":0,"F05":0,"F06":0,"F07":0,"F08":20,"F09":10,"F11":0,"F12":9,"F13":9,"C01":1,"C02":8,"C03":10,"K01":0,"K02":0,"K04":1,"K05":2,"K06":12,"K07":10,"K08":10,"K09":1,"K10":2,"K11":17,"D01":5,"D02":9,"H03":1,"H04":2,"H05":6,"H06":10,"D03":9,"D04":0,"E01":9,"E02":10,"E03":10,"E04":15,"D05":5,"D06":9,"D07":0,"D08":0,"E05":4,"P01":0,"P02":13,"P03":9,"P04":13,"P05":13,"P06":13,"P07":13,"P08":13,"P09":13,"P10":0,"R01":0,"R02":0,"A01":13,"A02":13,"A03":13,"A04":13,"A05":13},
+	"foot":{"F01":1,"F02":1,"F03":0,"F05":0,"F06":0,"F07":0,"F08":20,"F09":10,"F11":0,"F12":9,"F13":9,"C01":1,"C02":8,"C03":10,"K01":0,"K02":0,"K04":1,"K05":2,"K06":12,"K07":10,"K08":5,"K09":1,"K10":2,"K11":17,"D01":5,"D02":9,"H03":1,"H04":2,"H05":6,"H06":10,"D03":9,"D04":0,"E01":9,"E02":10,"E03":10,"E04":15,"D05":5,"D06":9,"D07":0,"D08":0,"E05":4,"P01":0,"P02":13,"P03":9,"P04":13,"P05":13,"P06":13,"P07":13,"P08":13,"P09":13,"P10":0,"R01":0,"R02":0,"A01":13,"A02":13,"A03":13,"A04":13,"A05":13},
 	"ring":{"K03":2},
 	"forefoot":{"F04":1,"F10":20,"F14":9,"F15":9,"H01":2,"H02":5},
 	"ankle_adapter":{"BA01":2,"Ready to install":3},
 	"junction_box":{"BJ01":4,"BJ02":9,"BJ03":10,"Ready to install":24},
 	"roll_actuator":{"BR01":9,"BR02":14,"BR03":6,"BR04":18,"BR05":11,"BR06":18,"BR07":14,"Ready to install":91},
 	"forefoot_actuator":{"BF01":9,"BF02":14,"BF03":6,"BF04":18,"BF05":11,"BF06":18,"BF07":14,"Ready to install":91},
-	"pitch_actuator":{"Drive cartridge":9,"Coupling & bearing":2,"Lead screw":5,"Retain the shaft":7,"Travelling nut":1,"Output rod":5,"Enclose the drive":13,"Guide key":5,"End sensors":7,"Front guide & seals":4,"Close the housing":18,"Base eye":7,"Rod eye":7,"Ready to install":91},
+	"pitch_actuator":{"Drive cartridge":9,"Coupling & bearing":2,"Lead screw":5,"Retain the shaft":7,"Travelling nut":1,"Output rod":5,"Enclose the drive":13,"Guide key":5,"End sensors":7,"Front guide & seals":4,"Close the housing":18,"Base eye":7,"Rod eye":7,"Ring clevis":5,"Ready to install":96},
 }
 ## Foot sources the left leg owns (its flange bolts and the main input harness).
 const LEG_OWNED=["FA-605__001","H-36090__001","H-36090__002","H-36090__003","H-36090__004","W-36__021","W-36__022","W-36__023","W-36__024"]

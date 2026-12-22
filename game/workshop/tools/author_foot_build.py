@@ -296,23 +296,30 @@ caps = [F.slot(uid('FA-208', n), requires=[pins[n-1]], group='rear-fittings') fo
 pin_hw = fastened(F, caps[0], uid('FA-208', 1), group='rear-fittings') + fastened(F, caps[1], uid('FA-208', 2), group='rear-fittings')
 page(F, 'K06', 'Pitch pins', 'Push both short pitch pins in from outside, then cap them.', pins+caps+pin_hw)
 roll_stops = stops(F, [uid('FA-230', 3), uid('FA-230', 4)], [ring], 'K07', 'Roll stops', 'Bolt both roll stops on the ring.', 'ring')
-# Ring clevises: B for the pitch drive (existing slot ids), C for the roll drive.
 def copy_pitch_slot(sid, requires):
     s = dict(OLD_FOOT['slots'][sid]); s['requires'] = requires; s['merge_group'] = 'ring' if '__002' in sid or sid.endswith(('__015', '__016', '__025', '__026')) else 'rear-fittings'
     F.slots[sid] = s
     return sid
-clevis_b = [copy_pitch_slot('pitch/FA-220__002', [ring])] + [copy_pitch_slot(s, [prev]) for prev, s in []]
-for s in ['pitch/W-24__025', 'pitch/H-24070__015', 'pitch/W-24__026', 'pitch/H-24070__016']:
-    clevis_b.append(copy_pitch_slot(s, OLD_FOOT['slots'][s]['requires']))
+# The roll ring clevis C. The pitch ring clevis B rides in on the pitch
+# actuator's rod eye (08a review r1): it is pinned there on the bench and
+# bolted to the ring at D02, since with B bolted first the actuator can't be
+# seated or removed.
 clevis_c = [F.slot('roll_drive/'+uid('FA-220', 3), source=uid('FA-220', 3), requires=[ring], group='ring', label='FA-220-C · Roll ring clevis')]
 clevis_c += fastened(F, clevis_c[0], uid('FA-220', 3), group='ring', prefix='roll_drive/')
-page(F, 'K08', 'Ring clevises', 'Bolt the pitch ring clevis and the roll ring clevis.', clevis_b+clevis_c)
+page(F, 'K08', 'Roll ring clevis', 'Bolt FA-220-C behind the ring.', clevis_c)
 # Bench adapter (BA01)
 A = ADAPTER
 A.slot('base', source='FA-201__001', group='adapter', label='FA-201 · Roll adapter')
 ab = [A.slot(uid('FA-205', n), requires=['base'], group='adapter') for n in (1, 2)]
-# Clevis D bolts on at the pin line (K11): with it the adapter overhangs the
-# 0.55 m stand sphere (0.65 m from the FA-201 origin).
+# Clevis D bolts on at the pin line (K11), not on the stand (the design's
+# BA01): the station holds the FA-201 frame at its centre, and D would reach
+# past the 0.55 m stand sphere.
+def reach(sources, frame):
+    o = fs.position(frame)
+    return max(math.dist(fs.from_frame(u, p), o) for u in sources for tri in fs.frame_triangles(u) for p in tri)
+STAND_SPHERE = .55
+assert reach(['FA-201__001']+[uid('FA-205', n) for n in (1, 2)], 'FA-201__001') <= STAND_SPHERE
+assert reach([uid('FA-220', 4)], 'FA-201__001') > STAND_SPHERE
 page(A, 'BA01', 'Adapter on the stand', 'Press both roll bushings into the roll adapter.', ab)
 A.milestones['prepared'] = list(A.slots)
 A.pages.append(dict(title='Ready to install', body='The adapter is ready. Lower it into the ring.', slots=list(A.slots), view='prepared'))
@@ -336,12 +343,76 @@ def reuse_page(d, step, title, sids, requires_extra=None):
     p = json.loads(json.dumps(old_pages[title])); p['step'] = step; p['slots'] = sids
     d.pages.append(p); d.step_slots[step] = list(sids)
 reuse_page(F, 'D01', 'Cradle clevis', clevis_a)
-pitch = F.slots['pitch'] = dict(OLD_FOOT['slots']['pitch']); F.slots['pitch']['requires'] = clevis_a+clevis_b+pins+caps+pin_hw
+# The pitch actuator's bench gains clevis B on its rod eye (08a review r1):
+# the rod pin, keeper and screw go in there, so the prepared actuator carries
+# B into the foot. A patch on the pitch actuator: its slots, a page after the
+# rod eye, and the prepared milestone.
+ROD_CLEVIS = [uid('FA-220', 2), uid('FA-221', 2), uid('FA-222', 2), 'W-12__054', 'H-12030__030']
+rod_eye = PITCH['manual'][12]
+assert rod_eye['title'] == 'Rod eye' and PITCH['manual'][13]['title'] == 'Ready to install' and len(PITCH['manual']) == 14
+ROD_SLOTS = {}
+for n, src in enumerate(ROD_CLEVIS):
+    old = OLD_FOOT['slots']['pitch/'+src]
+    ROD_SLOTS[src] = dict(accepts=old['accepts'], requires=list(rod_eye['slots']) if n == 0 else [ROD_CLEVIS[n-1]], pose_source=src,
+                          label=old['label'], enclosed=False, merge_group='pitch-actuator-rod')
+    if n: ROD_SLOTS[src]['target_offset'] = old['target_offset']
+def capped_boxes(uid, frame, limit, depth=3, shave=.01):
+    """Collision boxes for `uid` (its part frame) that stay within `limit` of
+    `frame`'s origin: fitted boxes, split where they reach past it, and any box
+    still past it shaved on its far faces by at most `shave`."""
+    o = fs.position(frame)
+    corners = lambda lo, hi: [[(lo, hi)[i >> k & 1][k] for k in range(3)] for i in range(8)]
+    reach = lambda lo, hi: max(math.dist(fs.from_frame(uid, c), o) for c in corners(lo, hi))
+    def split(lo, hi, d):
+        fit = fs.fitted_box(uid, lo, hi)
+        if fit is None: return []
+        lo, hi = fit
+        if reach(lo, hi) <= limit or d == 0: return [(lo, hi)]
+        k = max(range(3), key=lambda a: hi[a]-lo[a]); mid = (lo[k]+hi[k])/2
+        return split(lo, [mid if a == k else hi[a] for a in range(3)], d-1)+split([mid if a == k else lo[a] for a in range(3)], hi, d-1)
+    out, here = [], fs.to_frame(uid, o)
+    for lo, hi in split(*fs.bounds_local(uid), depth):
+        lo, hi, start = list(lo), list(hi), list(lo)+list(hi)
+        while reach(lo, hi) > limit:
+            # Pull in the far corner's face along the axis it is farthest out on.
+            far = max(corners(lo, hi), key=lambda c: math.dist(fs.from_frame(uid, c), o))
+            k = max(range(3), key=lambda a: abs(far[a]-here[a]))
+            if far[k] > here[k]: hi[k] -= .0005
+            else: lo[k] += .0005
+            assert all(abs(a-b) <= shave for a, b in zip(lo+hi, start)), (uid, lo, hi)
+        out.append(dict(type='box', position=[round((a+b)/2, 4) for a, b in zip(lo, hi)], size=[round(b-a, 4) for a, b in zip(lo, hi)]))
+    return out
+# The prepared actuator must fit its bench stand's 0.55 m sphere about the
+# FA-510 frame: B's chamfered land corner reaches 0.549 m, its bounds box 0.569 m.
+ROD_SLOTS[uid('FA-220', 2)]['collision_shapes'] = capped_boxes(uid('FA-220', 2), PITCH['frame_source'], .5495)
+def offsets(sources):
+    """Exploded drawing: fasteners back out along their hole axis, the pin out of its bores."""
+    out = {}
+    for i in sources:
+        if fs.is_hardware(i) and fs.axis(i): out[i] = [round(c*(.03 if i.startswith('H-') else .012), 4)+0.0 for c in fs.axis(i)]
+        elif fam(i) in ('FA-221', 'FA-222'): out[i] = [-.09 if fam(i) == 'FA-221' else -.04, 0, 0]
+    return out
+rod_page = dict(title='Ring clevis', goal='Pin FA-220-B to the rod eye.', slots=list(ROD_CLEVIS),
+                objectives=[dict(op='fit', slots=[s]) for s in ROD_CLEVIS[:3]]+[dict(op='fit', slots=ROD_CLEVIS[3:])], view='components',
+                diagram_views=[dict(diagram('FA-220-B • rod eye', ROD_CLEVIS, [uid('FA-525', 2), uid('FA-526', 2), uid('FA-527', 2)]),
+                                    offsets=offsets(ROD_CLEVIS), direction=[-1, .6, -.8])])
+ready = dict(PITCH['manual'][13]); ready['slots'] = list(PITCH['slots'])+ROD_CLEVIS
+PITCH_MILESTONES = dict(PITCH['milestones']); PITCH_MILESTONES['prepared'] = list(PITCH['milestones']['prepared'])+ROD_CLEVIS
+pitch = F.slots['pitch'] = dict(OLD_FOOT['slots']['pitch']); F.slots['pitch']['requires'] = clevis_a+pins+caps+pin_hw
+# On the foot: B's two bolts down into the ring, then the base pin through the longeron port.
+ring_bolts = [copy_pitch_slot(s, ['pitch'] if s.startswith('pitch/W-') else ['pitch/W-24__025' if s.endswith('15') else 'pitch/W-24__026'])
+              for s in ['pitch/W-24__025', 'pitch/H-24070__015', 'pitch/W-24__026', 'pitch/H-24070__016']]
 pitch_pins = []
-for s in ['pitch/FA-221__001', 'pitch/FA-222__001', 'pitch/W-12__053', 'pitch/H-12030__029', 'pitch/FA-221__002', 'pitch/FA-222__002', 'pitch/W-12__054', 'pitch/H-12030__030']:
+for s in ['pitch/FA-221__001', 'pitch/FA-222__001', 'pitch/W-12__053', 'pitch/H-12030__029']:
     pitch_pins.append(copy_pitch_slot(s, OLD_FOOT['slots'][s]['requires']))
-    F.slots[s]['merge_group'] = 'rear-fittings' if '__001' in s or s.endswith(('__053', '__029')) else 'ring'
-reuse_page(F, 'D02', 'Seat & pin actuator', ['pitch']+pitch_pins)
+    F.slots[s]['merge_group'] = 'rear-fittings'
+seat_page = json.loads(json.dumps(old_pages['Seat & pin actuator']))
+ring_view = json.loads(json.dumps(old_pages['Ring clevis']['diagram_views'][0]))
+seat_page.update(goal='Seat the actuator, bolt the ring clevis down, then pin the base end.', slots=['pitch']+ring_bolts+pitch_pins,
+                 objectives=[dict(op='seat', slot='pitch'), dict(op='fit', slots=ring_bolts), dict(op='fit', slots=pitch_pins, where='base end')],
+                 diagram_views=[ring_view, seat_page['diagram_views'][0]], step='D02')
+assert seat_page['diagram_views'][1]['title'] == 'Base • pin and keeper'
+F.pages.append(seat_page); F.step_slots['D02'] = list(seat_page['slots'])
 
 # ------------------------------------------------- actuators: roll and forefoot repeat the pitch pages
 def role(i):
@@ -435,6 +506,8 @@ pitch_rod = {uid('FA-517'), uid('FA-518'), uid('FA-525', 2), uid('FA-526', 2), u
 pitch_rod |= {i for i in (s['pose_source'] for s in PITCH['slots'].values()) if fs.is_hardware(i) and fs.owner(i) in pitch_rod}
 PITCH_PATCH = {sid: dict(set=dict(merge_group='pitch-actuator-'+('rod' if s['pose_source'] in pitch_rod else 'base')))
                for sid, s in PITCH['slots'].items()}
+PITCH_ASSEMBLY_PATCH = dict(set=dict(milestones=PITCH_MILESTONES), slots=PITCH_PATCH, add_slots=ROD_SLOTS,
+                            manual_replace={'13': rod_page}, manual_append=[ready])
 
 # ------------------------------------------------- S5 hinge
 fb = [FORE.slot(uid('FA-211', n), requires=[beam[0]], group='forefoot-frame') for n in (1, 2)]
@@ -584,7 +657,7 @@ outer_guard = shell('A05', uid('FA-404-L'), [upper[0], 'pitch'], 'outer-guard', 
 F.milestones['complete'] = list(F.slots)
 F.milestones['cradle_secured'] = [cradle]+cradle_hw
 F.milestones['sole_complete'] = [s for s in F.slots if F.slots[s].get('merge_group') in ('rear-sole', 'forefoot-sole')]
-F.milestones['pitch_secured'] = clevis_a+['pitch']+pitch_pins
+F.milestones['pitch_secured'] = clevis_a+['pitch']+ring_bolts+pitch_pins
 F.milestones['frame'] = [s for s in F.slots if F.slots[s].get('merge_group') == 'rear-frame' and s not in [cradle]+cradle_hw]
 FORE.milestones['prepared'] = list(FORE.slots)
 for d in (F, FORE):   # roll the foot onto its side only for the underside work
@@ -594,7 +667,7 @@ PLACEMENT = dict(underside=[f'{o}/{s}' for o, s in UNDERSIDE])
 
 DEFS = [F, RING, FORE, ADAPTER, BOX, ROLL, TOE]
 installed = [d.slots[s]['pose_source'] for d in DEFS for s in d.slots if 'accepts' in d.slots[s]]
-pitch_sources = [s['pose_source'] for s in PITCH['slots'].values()]
+pitch_sources = [s['pose_source'] for s in PITCH['slots'].values()]+ROD_CLEVIS
 everything = installed+pitch_sources
 dupes = [i for i, n in collections.Counter(everything).items() if n > 1]
 assert not dupes, dupes
@@ -671,7 +744,27 @@ TOE_BEAM_ENDS = {   # FA-105, left end: the bolted plate over the rail's flange 
 HINGE_BEAM_END = {   # FA-106, left end: the hinge lug bracket behind the bolted plate
     'bracket_l': ([-.47, -.14, -.235], [-.30, .14, .07]),
 }
+def foot_regions(uid, regions):
+    """Regions given in foot mm (+X inner, +Y forward, +Z up; x0, x1, y0, y1,
+    z0, z1) as boxes in the part frame of `uid` (identity basis)."""
+    assert fs.quaternion(uid) == [0.0, 0.0, 0.0, 1.0], uid
+    o = fs.position(uid)
+    return {name: ([x0/1000-o[0], z0/1000-o[1], -y1/1000-o[2]], [x1/1000-o[0], z1/1000-o[1], -y0/1000-o[2]])
+            for name, (x0, x1, y0, y1, z0, z1) in regions.items()}
+# FA-103-L, the ankle cradle: its bounds box filled the space between the
+# cheeks, which buried the K03 bushings in the ring at PREP (Phase 2).
+CRADLE_SIDE = {   # left (-X) side, foot mm
+    'longeron': (-720, -600, -720, 1000, 380, 800),
+    'post_front': (-720, -600, 380, 600, 800, 1500), 'post_rear': (-720, -600, -660, -420, 800, 1500),
+    'cheek_base': (-640, -440, -200, 200, 380, 690), 'cheek': (-560, -440, -145, 145, 690, 1090),
+    'cheek_top': (-590, -440, -110, 110, 1090, 1160), 'inner_rail': (-450, -300, -170, 170, 330, 560),
+}
+CRADLE_REGIONS = {**{k+'_l': v for k, v in CRADLE_SIDE.items()},
+                  **{k+'_r': (-x1, -x0, y0, y1, z0, z1) for k, (x0, x1, y0, y1, z0, z1) in CRADLE_SIDE.items()},
+                  'beam_front': (-600, 600, 170, 350, 380, 700), 'beam_rear': (-600, 600, -430, -170, 380, 700),
+                  'outrigger': (-600, -200, 350, 1000, 380, 700), 'front_r': (450, 600, 350, 800, 380, 700)}
 COLLISION_REGIONS = {
+    'FA-103__001': foot_regions('FA-103__001', CRADLE_REGIONS),
     'FA-104__001': RAIL_REGIONS,
     'FA-104__002': mirrored(RAIL_REGIONS),
     'FA-105__001': {'middle': ([-.345, -.13, -.1], [.345, .13, .1]), **TOE_BEAM_ENDS,
@@ -689,7 +782,7 @@ for source, regions in COLLISION_REGIONS.items():
 
 definitions = dict(version=1, parts={k: {x: y for x, y in v.items() if x != 'image_source'} for k, v in KINDS.items()},
                    assemblies={d.id: d.out() for d in DEFS},
-                   assembly_patches=dict(pitch_actuator=dict(slots=PITCH_PATCH)),
+                   assembly_patches=dict(pitch_actuator=PITCH_ASSEMBLY_PATCH),
                    manual_removals=dict(left_leg=['Deliver the foot']))
 content = dict(version=1, parts=new_items, builds=BUILDS, remove_builds=['pad_1', 'pad_2'],
                supports=dict(foot_jig=dict(assemblies=['foot'], assembly_ids=['foot']),
@@ -713,11 +806,14 @@ for d in DEFS:
     for index, p in enumerate(d.pages):
         if 'step' in p: where[p['step']] = [OWNER[d.id], index]
 for n in range(1, 14): where[f'BP{n:02}'] = ['pitch', n-1]
+# The pitch bench's ring clevis page (part of D02 in the design) comes just before D02.
+BENCH_BEFORE = {'D02': ['pitch', 13]}
 CHAPTER_STAGES = [('left_foot_frame', 'Left-foot frame', ('S1', 'S2')), ('left_foot_core', 'Left-foot ankle and pitch drive', ('S3', 'S4')),
                   ('left_foot_drives', 'Left-foot hinge, drives and wiring', ('S5', 'S6', 'S7', 'S8')), ('left_foot_sole', 'Left-foot sole and armour', ('S9', 'S10'))]
 chapters = []
 for cid, title, stages in CHAPTER_STAGES:
-    steps = [where[r['step_id']] for r in STEPS if r['stage'].split()[0] in stages and r['step_id'] in where]
+    steps = [step for r in STEPS if r['stage'].split()[0] in stages and r['step_id'] in where
+             for step in ([BENCH_BEFORE[r['step_id']]] if r['step_id'] in BENCH_BEFORE else [])+[where[r['step_id']]]]
     chapters.append(dict(id=cid, title=title, after=[chapters[-1]['id']] if chapters else [], steps=steps))
 def patch_chapters(text):
     lines = text.split('\n')

@@ -16,10 +16,7 @@ const RADII=[.6,1.4]
 ## A viewpoint needs this much clearance, roughly a head's.
 const EYE_CLEARANCE=.15
 ## Buried before the FA-02 switch too, and fixed by a later phase: owner slot -> reason.
-const KNOWN={
-	"ring FA-204__001":"FA-01 placeholder pitch-pin cap inside FA-103-L's collision; its 08a model arrives in Phase 2",
-	"ring FA-204__002":"FA-01 placeholder pitch-pin cap inside FA-103-L's collision; its 08a model arrives in Phase 2",
-}
+const KNOWN={}
 var game: Node
 var directions: Array[Vector3]=[]
 var eye_probe:=PhysicsShapeQueryParameters3D.new()

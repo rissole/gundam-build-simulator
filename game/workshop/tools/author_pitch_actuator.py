@@ -174,23 +174,31 @@ foot = json.loads((ASSETS/'assembly-definitions.json').read_text())['assemblies'
 foot['title']='Foot · pads and pitch actuator'
 parent = foot['slots']
 parent_pages=[]
-# Exposed outboard connection points measured on the current imported meshes.
-# Coordinates are source-mesh-local; targeting offsets do not move snap geometry.
+# Aim points of the mounting pieces, in each source's part frame (the FA-02
+# models, 08a): the clevises at their mesh centres, the pins at their heads
+# (-X, where they go in), the keepers at their outer faces, and each bolt and
+# washer half its height up its hole axis, on the head side. The cradle bolts'
+# heads face down (they go up into the pad), the ring bolts' up.
+def frame_extent(id, direction):
+    """How far the source's box reaches along a part-frame direction."""
+    lo, hi = fs.bounds_local(id)
+    return max(sum(c*d for c, d in zip(corner, direction)) for corner in
+               ([x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])))
+def head_side(id):
+    a = fs.frame_vector(id, fs.axis(id))
+    return [round(c*frame_extent(id, a)/2, 5)+0.0 for c in a]
+def centre(id):
+    lo, hi = fs.bounds_local(id)
+    return [round((a+b)/2, 4)+0.0 for a, b in zip(lo, hi)]
 parent_target_offsets = {
-    uid('FA-220'): [-.083,0,0], uid('FA-220',2): [-.156,0,0],
-    **{uid('FA-221',n): [-.071,0,0] for n in (1,2)},
-    **{uid('FA-222',n): [-.005,0,0] for n in (1,2)},
+    uid('FA-220'): centre(uid('FA-220')), uid('FA-220',2): centre(uid('FA-220',2)),
+    **{uid('FA-221',n): [round(fs.bounds_local(uid('FA-221',n))[0][0]+.001, 4),0,0] for n in (1,2)},
+    **{uid('FA-222',n): [round(fs.bounds_local(uid('FA-222',n))[0][0], 4),0,0] for n in (1,2)},
 }
-# Cradle and keeper heads expose source -X; ring mounting heads expose +Y.
-for connection, screw_offset, washer_offset in [
-    ('cradle',[-.047,0,0],[-.002,0,0]),
-    ('ring',[0,.047,0],[0,.002,0]),
-    ('base-keeper',[-.021,0,0],[-.00125,0,0]),
-    ('rod-keeper',[-.021,0,0],[-.00125,0,0]),
-]:
+for connection in ('cradle', 'ring', 'base-keeper', 'rod-keeper'):
     for screw, washer in pitch_pairs(connection):
-        parent_target_offsets[screw] = screw_offset
-        parent_target_offsets[washer] = washer_offset
+        parent_target_offsets[screw] = head_side(screw)
+        parent_target_offsets[washer] = head_side(washer)
 assert len(parent_target_offsets) == 18
 def pslot(id, requires):
     sid='pitch/'+id
@@ -303,6 +311,9 @@ for page,diagrams,ranges in zip(pages,views,context_ranges):
 for n,page in enumerate(parent_pages[:2],1):
     receiver=uid('FA-103' if n==1 else 'FA-200')
     page['diagram_views']=[diagram(('FA-220-A • cradle' if n==1 else 'FA-220-B • ring'),[parent[s]['pose_source'] for s in page['slots']],[receiver],(1,1,1))]
+# Clevis A hangs under the cradle pad and its bolts go up from below: the
+# drawing looks up at it from inboard and behind (Godot axes).
+parent_pages[0]['diagram_views'][0].update(direction=[1,-.8,1],up=[0,1,0])
 parent_pages[2]['diagram_views']=[diagram('Base • pin and keeper',[uid('FA-220'),uid('FA-221'),uid('FA-222')]+fasts('base-keeper'),[uid('FA-525'),uid('FA-526'),uid('FA-527'),uid('FA-103')],(2,1,.5)),diagram('Rod • pin and keeper',[uid('FA-220',2),uid('FA-221',2),uid('FA-222',2)]+fasts('rod-keeper'),[uid('FA-525',2),uid('FA-526',2),uid('FA-527',2),uid('FA-200')],(2,1,.5))]
 
 # Overlay uses shared pad definitions and part types at load time.
