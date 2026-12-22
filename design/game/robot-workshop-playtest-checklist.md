@@ -7,8 +7,9 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Foot on FA-02, Phase 2: the 08a ankle core — 2026-12-22](#foot-on-fa-02-phase-2-the-08a-ankle-core--2026-12-22): 10 open
 - [Foot Bay tidy (FA-02 Phase 4) — 2026-12-22](#foot-bay-tidy-fa-02-phase-4--2026-12-22): 13 open (2 strings await approval, 3 pre-existing ride bugs)
-- [Foot on FA-02 identities, Phase 1 — 2026-12-22](#foot-on-fa-02-identities-phase-1--2026-12-22): 11 open
+- [Foot on FA-02 identities, Phase 1 — 2026-12-22](#foot-on-fa-02-identities-phase-1--2026-12-22): 10 open
 - [Leg rig pass 2 — step cuts — 2026-12-22](#leg-rig-pass-2--step-cuts--2026-12-22): 7 open
 - [Pitch actuator on the FA-02 eye — 2026-12-22](#pitch-actuator-on-the-fa-02-eye--2026-12-22): 5 open
 - [Look-demo models: hip frame and right side — 2026-12-22](#look-demo-models-hip-frame-and-right-side--2026-12-22): 7 open
@@ -56,6 +57,54 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Stages](#stages): 0 open
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
+
+## Foot on FA-02, Phase 2: the 08a ankle core — 2026-12-22
+
+The ankle core is the accepted 08a model now: ring, adapter, clevises A, B and
+D, the pitch and roll pins, bushings, thrust washers, caps, eye pins, keepers
+and their bolts. The 08b parts (clevises C, E and F and the six stops) and the
+leg's four flange bolts are still FA-01 placeholders. Their clashes remain,
+plus clevis C and one flange bolt against the new ring and adapter.
+[Plan](fa02-identity-switch-plan.md) (§9, Phase 2 notes).
+
+What you see change:
+- **D01, cradle clevis:** clevis A hangs under the cradle's outer pad and
+  slides forward onto its key; its two bolts go up into the pad from below.
+  The aim, the ghost and the drawing (looking up from inside and behind) show
+  that. The page text is unchanged.
+- **Clevis B travels with the pitch actuator:** the pitch bench has a new page
+  after the rod eye, where B is pinned to the rod eye (pin, keeper, washer,
+  screw). At D02 the actuator comes down with B on it; you bolt B's two bolts
+  down into the ring, then pin the base end through the port in the cradle's
+  side. K08 now fits only the roll ring clevis C.
+- **K03:** the two pitch bushings can be aimed at and fitted (the cradle's
+  coarse collision box had buried them; it now has fitted boxes).
+- **Core prop:** a yellow plate with five posts instead of one wide pad. It
+  rises between the cradle's cross beams; the ring sits on four posts (two
+  under its sides, two under the stop ears) and the adapter's tab on the
+  middle one. The pin line is 0.22 m higher on the prop because the posts
+  reach up to the ring.
+
+Old saves are discarded with the existing notice (the foot and pitch actuator
+slots changed).
+
+Checked: the routine suite (with `foot_aim_visibility_test` passing and no
+known exceptions, and a new clevis and pin bore check) and
+`stage_sequence_test`. Not seen rendering.
+
+- [ ] Awaiting approval (new or changed page text):
+  - K08 title "Ring clevises" → "Roll ring clevis"; goal "Bolt the pitch ring clevis and the roll ring clevis." → "Bolt FA-220-C behind the ring."
+  - New pitch bench page: title "Ring clevis", goal "Pin FA-220-B to the rod eye.", drawing title "FA-220-B • rod eye".
+  - D02 goal "Seat the prepared actuator between the clevises and pin both ends." → "Seat the actuator, bolt the ring clevis down, then pin the base end."
+- [ ] D01: clevis A and its upward bolts can be aimed at from beside or behind, and the drawing reads as "bolts go up from below".
+- [ ] Pitch bench "Ring clevis": B, the rod pin and keeper go on at the rod eye, and the finished actuator still turns on its stand.
+- [ ] D02: the actuator seats with B on its rod eye, B's bolts go down into the ring, and the base pin goes in through the cradle's side port.
+- [ ] K03: both pitch bushings preview and fit with the ring at PREP.
+- [ ] K08: only the roll clevis C is asked for.
+- [ ] Core prop: it rises and lowers without passing through the cradle, the ring sits on the posts at PREP and on the pin line, and the adapter's tab rests on the middle post.
+- [ ] The modelled ring, adapter, clevises, pins and caps sit on their ghosts; only the 08b placeholders (clevises C, E and F, the stops) and one flange bolt clash.
+- [ ] The ring and the adapter rest on the kit table at the start, not sunk into it (the ring had sat 97 mm into it).
+- [ ] A save from before Phase 2 is discarded with the existing notice, and a fresh start works.
 
 ## Foot Bay tidy (FA-02 Phase 4) — 2026-12-22
 
@@ -163,7 +212,7 @@ shapes where FA-01 put them, so 51 pairs visibly interpenetrate until the 08a
 and 08b models land. Fasteners aim and preview along the FA-02 hole axes.
 [Plan](fa02-identity-switch-plan.md) (Phase 1 notes).
 
-- [ ] **Known blocker until Phase 2:** the two pitch-pin caps on page K03 (FA-204__001/002) can't be fitted. Their FA-01 placeholders sit inside the FA-02 cradle, so the aim is obstructed (0 of about 400 viewpoints, on main before Phase 1 too). Phase 2 brings the accepted 08a models and fixes it; `foot_aim_visibility_test` lists them as its only known exception.
+- [x] *(Fixed by Phase 2, automated check only; play-check in [Phase 2](#foot-on-fa-02-phase-2-the-08a-ankle-core--2026-12-22).)* **Known blocker until Phase 2:** the two pitch-pin caps on page K03 (FA-204__001/002) can't be fitted. Their FA-01 placeholders sit inside the FA-02 cradle, so the aim is obstructed (0 of about 400 viewpoints, on main before Phase 1 too). Phase 2 brings the accepted 08a models and fixes it; `foot_aim_visibility_test` lists them as its only known exception.
 
 Equipment moved to fit the larger FA-02 foot (no new controls, no new text):
 - foot jig rear jaws 72 mm further out (12 mm off FA-102's end brackets at

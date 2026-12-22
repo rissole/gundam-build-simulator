@@ -1,6 +1,7 @@
 # FA-02 foot: identity switch plan
 
-Plan only, 2026-12-22; revised the same day after review. Nothing here is built.
+Plan, 2026-12-22; revised the same day after review. Phases 0–2 are built
+(§9 notes).
 It carries out the user's
 [decisions of 2026-12-22](fa02-game-foot-scope.md#decisions-user-2026-12-22):
 FA-02 ids and meshes become the foot's sources now. It replaces the scope doc's
@@ -737,6 +738,85 @@ differs from the tasks above, or adds to them:
 - **Not in Phase 1:** D01 upward (Phase 2), right-foot shells (Phase 3) and the
   Foot Bay tidy (Phase 4, option A). No new player strings beyond §5. Old
   saves are discarded.
+
+**Phase 2 built (2026-12-22), awaiting playtest.** 08a (Astra core and Opus
+hardware, accepted at 4 in review r2) is in the game. Where it differs from
+§2 and §4, or adds to them:
+- **Accepted.** `ACCEPTED_MODEL_GLBS` lists core and hardware: 57 ids, and
+  `pending.glb` drops from 126 to 69. The map is unchanged. FA-200, FA-201
+  and clevises A and B have their node origins at the foot origin, so they
+  take the FA-01 origin and their frames don't move; D takes its bounds centre
+  (101 mm from FA-01's). Homes, the C01 receiver and the leg's foot dock hold
+  (continuity test). Part numbers and drawer images ask
+  `foot_sources.placeholder()` (still drawn by `pending.glb`), not
+  `pending()` (pending at the switch). The numbers come out the same.
+- **Core prop.** The FA-02 cradle (since Phase 1) has two cross beams under the
+  ring (|Y| 0.18–0.43, top Z642), and the rear rails' inner lugs reach
+  |X| 0.325. The 0.7 m square pad crossed both and cut 9 mm into the roll stop
+  bolts' placeholders at the pin line. The prop is now a 0.63 × 0.265 m plate
+  on a 0.25 m column, with five posts:
+  - two under the ring's side members (Z940);
+  - two under the rear of its roll stop ears (Z820), clear of the stops that
+    bolt under the ears' front;
+  - one under FA-201's roll tab (Z756).
+
+  The design asks for three ring pads; inside that opening the ring offers only
+  those four spots, and the side posts are 20 mm wide. Pin line 1.268 → 1.49 m,
+  PREP 1.74 m. `author_workshop_blockout.py` asserts the contacts and sweeps:
+  from RETRACTED to the pin line, 10 mm off everything fitted while the prop
+  stands; on to PREP, clear of the frame, cradle and pitch stops.
+- **Adapter stand.** FA-201 and its bushings reach 0.541 m from the stand's
+  centre (the FA-201 frame); D reaches 0.596 m. D stays at K11 (asserted). The
+  design's BA01 puts D on the stand; 08a measured the fit as 539.67 mm of
+  radius about the adapter's axis, not about the stand's centre.
+- **Kit-table homes** (after Phase 4 put them back on the table): the ring and
+  adapter now rest on its 0.80 m top, 1 mm over, from their FA-02 undersides.
+  The ring moved 0.86 → 0.958 m (it had sunk 97 mm into the table, and FA-01's
+  131 mm); the adapter 1.12 → 1.13 m (FA-02's flange sits 14 mm lower). Their
+  frames are unchanged; `test_foot_sources` checks they rest on the table.
+- **D01.** Clevis A aims at its mesh centre. Its bolts and washers aim half
+  their height up their hole axes, heads down. All 18 mounting aims now come
+  from the models in `author_pitch_actuator.py`. The drawing looks up from
+  inboard and behind, and the bolts back out downward. The goal text stays.
+- **B rides in on the actuator.** The pitch bench gains a "Ring clevis" page
+  after the rod eye: B, the rod pin, keeper, washer and screw. It is a patch on
+  `pitch_actuator` in `foot-build-definitions.json` (`add_slots`,
+  `manual_replace`, `manual_append` and the prepared milestone). The manual
+  chapter puts it just before D02.
+  - K08 keeps clevis C only ("Roll ring clevis").
+  - D02: seat the actuator, bolt B down into the ring, then the base pin,
+    keeper and screw through the Ø92 port.
+  - The pitch mount no longer needs B first.
+  - B's slot has four collision boxes inside the bench stand's 0.55 m sphere.
+    Its bounds box reached 0.569 m; the boxes shave up to 7 mm off its
+    chamfered land corner.
+  - The prepared right foot keeps the old composition, because its recipe
+    reflects the unpatched pitch actuator.
+- **K03.** FA-103-L's bounds box filled the space between the cheeks and buried
+  the bushings at PREP. The cradle now has 18 fitted collision boxes
+  (`COLLISION_REGIONS`). `foot_aim_visibility_test` has no known exceptions.
+- **Bore check** (`test_foot_sources.PitchMountBores`, routine):
+  - each clevis's two Ø50 ear bores and its pin lie on one line through the
+    eye, and the shank (r 24.9) runs in them;
+  - the keeper screws sit on their Ø12.4 taps and keepers, the clevis bolts
+    on their Ø26 holes, and B's bolts on FA-200's Ø24 taps.
+
+  FA-103 carries no hole records, so A's bolts are checked only against A.
+- **Placeholder clashes.** The 08a pairs are gone (clevis A, the caps and cap
+  bolts, A's bolts and keeper bolt in FA-103-L; clevis D in FA-525`__004`).
+  44 pairs remain (`author_foot_sources.py --overlaps`):
+  - **08b, as listed in Phase 0:** stops A/B and two stop bolts in FA-103-L
+    (4); clevis C in the roll actuator's base end (14); clevis E in the
+    forefoot actuator's base end (16); stop E, one bolt and E's clevis bolts
+    in FA-102 (4); F's clevis bolts in FA-106 (2).
+  - **New, placeholders against the modelled core:** clevis C and its two
+    bolts in FA-200 (3, 08b). The leg-owned flange bolt H-36090`__003` in
+    FA-201 (1): FA-02's tap is 54 deep, and under that one hole the FA-01
+    M36 × 90 runs into solid adapter. It waits for the leg-owned Opus pass.
+- **Saves.** The foot and pitch actuator slots changed, so old saves are
+  discarded by the existing check.
+- **Player text awaiting approval** (checklist): K08's title and goal, the
+  bench page's title and goal, its drawing title, and D02's goal.
 
 **Phase 4 built (2026-12-22), option A, awaiting playtest.** The user chose
 option A without a separate layout page; the coordinates below are the
