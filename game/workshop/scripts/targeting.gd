@@ -407,7 +407,7 @@ func carry_placement_error(destination: Transform3D, carried: WorkshopPart = nul
 				var child_body: CollisionObject3D = game.assembly_node(member)
 				excluded.append(child_body.get_rid())
 	# Only actual receiving owners are excluded; other fixtures stay solid.
-	return SolidHandling.sweep_error(carried,destination,excluded,game.WORLD_MASK)
+	return SolidHandling.approach_contact(carried,destination,excluded,game.WORLD_MASK,game.camera.global_position).get("error","")
 
 func update_ghost(access_result: Variant = null) -> void:
 	game.ghost.visible = false
