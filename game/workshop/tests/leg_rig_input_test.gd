@@ -47,6 +47,21 @@ func run() -> void:
 	await refused(carrier,"kit:turn","Drive to the leg rig first.","foot rig at dispatch: turn")
 	await lever_refused(carrier,"lift","foot rig at dispatch: lift down",-1.0,"The sole support carries the foot.")
 	var seat: float=float(carrier.last_phase)
+	# At frame-rate ticks and any throw, the lift lands exactly on TRAVEL and
+	# on HANDOVER, kicks back there, and never rolls on into the pit.
+	for f in [.4,1.0]:
+		await step_off()
+		await supply(carrier,{"path":.985})
+		if await take(carrier,"lift","lift to TRAVEL, throw %.1f"%f,"Move"):
+			await throw(carrier,"lift",f,200)
+			expect(carrier.path==1.0 and carrier.kit.grab.get("spent",false),"throw %.1f: the lift lands exactly on TRAVEL and kicks back (path %.9f)"%[f,carrier.path])
+			await let_go();await frames(20)
+		await step_off()
+		await supply(carrier,{"path":.015})
+		if await take(carrier,"lift","lift to HANDOVER, throw %.1f"%f,"Move"):
+			await throw(carrier,"lift",-f,200)
+			expect(carrier.path==0.0 and carrier.park==0.0 and carrier.kit.grab.get("spent",false),"throw %.1f: the lift lands exactly on HANDOVER, not into the pit (path %.9f, park %.3f)"%[f,carrier.path,carrier.park])
+			await let_go();await frames(20)
 
 	# Leg pages 2-3: lift to TRAVEL, drive to the leg rig, turn to seat. Each
 	# lever moves its mechanism while held; the ends are supplied, but the turn

@@ -222,16 +222,21 @@ What you do now:
   back with a clunk. Its lamp is green at a stop, red while something blocks
   it (it waits and goes on once clear).
 - **Toe carriage** (hand wheel on the west beam): hold E and circle the
-  mouse; your view holds still and a grip ring shows. Clockwise winds the
+  mouse; your view holds still and a grip ring rides the wheel's spinner
+  knob. Any circle of any size anywhere on screen is one turn (the turn is
+  the mouse's own heading, not its angle round the hub). Clockwise winds the
   forefoot in (about three turns to JOINED, a clunk at the BUILD detent on
-  the way out); spin it fast to run it out to STOW. Let go near a stop and it
-  settles onto it.
+  the way out). Spinning faster than a turn a second gears it up, to 4× at
+  2.5 turns a second: out to STOW is ~3.7 turns spun fast (2.25–3 turns/s),
+  ~6 at 1.5 turns/s, 12 slowly. Let go near a stop and it settles onto it.
 - **Toe clamp** and **Rear clamps** (toggle clamps): pull the handle down
   through its arc; it gets stiff near the end and snaps over centre, and the
   jaws close with it (the rear jaws now visibly open 60 mm). Lift it hard to
   break it open; let go before it breaks and it springs back.
-- **Foot rig console** at the kit table's end: three levers, left to right in
-  the order you use them. **Foot rig lift** (knob up/down): the sole support
+- **Foot rig console** at the kit table's end: three 0.35 m levers, left to
+  right in the order you use them; lift and drive rake up out of the top's
+  front edge with their knobs at about 1.1 m, turn stands on the top behind
+  them. Each lever move takes 6 s (lift) or 5 s (drive, turn) at full throw. **Foot rig lift** (knob up/down): the sole support
   out of the pit to HANDOVER, up to TRAVEL; at the seat, down under the clamp
   and back up to the pallet. **Foot rig drive** (tiller toward the leg rig on
   your right): to the leg rig; at the seat, backing off the pallet and driving
@@ -249,7 +254,7 @@ stage boundaries and the Limb Bay zone hold).
 
 Deviations from the design, each for a measured reason:
 - The console stands where the FOOT RIG panel stood (x 11.20–11.55, z
-  5.43–6.03, stand 10.55, 5.73), not at x 12.45–12.80: there it added an
+  5.43–6.03, stand 10.37, 5.76, 0.63 m back from the knobs), not at x 12.45–12.80: there it added an
   island and three narrow gaps (0.36 m to the kit table, 0.50 m to the clamp
   beams and to the tailstock leg; layout limits 98 / 41 against 97 / 38) and
   left only 0.3 m to stand back from levers that point at you. From the new
@@ -303,13 +308,25 @@ To judge in play (automated checks pass; feel is yours):
   the end readable without text?
 - [ ] The console: can you read which lever moves what from the stand, and
   are 25 holds acceptable, or build decision 2's wait at the seat (→ 16)?
-- [ ] Looking down at the lift and drive levers (65° below level from the
-  stand): comfortable, or raise them?
+- [ ] Looking down at the lift and drive levers (now 36° below level from
+  the stand, was 62–64°): comfortable? The brief asked ~45° with the stand
+  0.6–0.65 m back; at that distance the eye-to-knob drop gives 36°. Moving the
+  stand ~0.15 m nearer would give ~45°.
+- [ ] Toggles now follow up to 3× your hand movement and run at 3 m/s: worst
+  lag 8.5° at a 1800 px/s yank (was 26°). Snappy enough, or too twitchy?
 - [ ] Lamps: one per mechanism; are they visible from each stand?
 - [ ] Any handle that looks floating or clipped (the kit's parts were placed
   against the visual audit; not render-reviewed at every pose).
 
-Checked: the routine suite with the new `rig_control_kit_test` (70 checks:
+Fix pass after a fresh reviewer's input-only play (2026-12-23): a lever-driven
+lift down to HANDOVER no longer stops a hair short and rolls on into the pit
+(at frame-rate ticks it lands exactly on each stop; `leg_rig_input_test`
+throws the lift at two speeds at 60 fps); a lever reaching its stop no longer
+toasts the next stop's interlock or clacks; small mouse circles turn the wheel;
+fast spins gear it up. The reviewer's T06 play-through now has 0 findings
+(94.8 s, was 148.4 s with a pit dive and a refused right-foot crane trip).
+
+Checked: the routine suite with the new `rig_control_kit_test` (72 checks:
 all five handle types through desktop input only) and `foot_jig_input_test`
 (110 checks: every jig handle, the console's lift lever, refusals, the roll
 stand's sight check); `leg_rig_input_test` works the console's three levers

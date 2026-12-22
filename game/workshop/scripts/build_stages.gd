@@ -344,7 +344,7 @@ func _carrier_jogs(carrier: Node, actions: Array) -> String:
 
 func _carrier_home(errors: Array[String]) -> void:
 	var carrier=_equipment("foot_carrier")
-	_need(errors,carrier.path==0 and not carrier.carrying() and not carrier.moving and carrier.handoff.is_empty(),"Return the empty foot carrier home.")
+	_need(errors,carrier.path<=carrier.EPS and not carrier.carrying() and not carrier.moving and carrier.handoff.is_empty(),"Return the empty foot carrier home.")
 func _leg_secured(errors: Array[String], side: String) -> void:
 	_need(errors,game.model.assemblies[side+"_leg"].parent=="pelvis","Mount the "+side+" leg at its hip.")
 	_need(errors,_equipment("joint_restraints").required_error(side+"_leg").is_empty(),"Keep the "+side+" leg transport braces engaged.")
@@ -778,7 +778,7 @@ func _foot_stage_errors(errors: Array[String], stage: String) -> void:
 	var model=game.model;var jig=_equipment("foot_jig");var carrier=_equipment("foot_carrier")
 	_location(errors,"foot","support:foot_jig")
 	_need(errors,jig!=null and not jig.moving and jig.roll_stop()=="0","Stop the foot jig upright.")
-	_need(errors,carrier.path==0 and carrier.park==1 and not carrier.moving,"Park the sole support at dispatch.")
+	_need(errors,carrier.path<=carrier.EPS and carrier.park>=1-carrier.EPS and not carrier.moving,"Park the sole support at dispatch.")
 	if stage=="foot":
 		_need(errors,model.assemblies.foot.slots.values().all(func(uid):return str(uid).is_empty()),"The foot must be unbuilt.")
 		_need(errors,not jig.rear_clamps_closed and not jig.toe_clamp_closed and jig.prop_stop()=="retracted" and jig.carriage_stop()=="build","Open both clamps, retract the prop, carriage at BUILD.")

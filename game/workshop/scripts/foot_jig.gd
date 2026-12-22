@@ -24,7 +24,7 @@ const SAVE_SHAPE = 1
 const KIT = {"roll":["roll+","roll-"],"prop":["prop+","prop-"],"carriage":["carriage+","carriage-"],"clamps":["clamps"],"toe":["toe"]}
 ## Metres the toe carriage moves per turn of its handwheel, and its top speed under the wheel.
 const WHEEL_UNITS = .1
-const WHEEL_SPEED = .45
+const WHEEL_SPEED = 1.0
 const HOLDS = ["roll+","roll-","prop+","prop-","carriage+","carriage-"]
 const TAPS = ["clamps","toe"]
 const MANUAL_COMMANDS = ["carriage:load","clamps:close","toe:close","roll:90","roll:0","prop:prep","prop:load","prop:pin_line","prop:retract","carriage:joined","toe:open","carriage:stow","clamps:open"]
@@ -174,7 +174,7 @@ func _hand_controls() -> void:
 	var stops: Array = [0.0,float(c.offsets.build),float(c.offsets.stow)]
 	kit.add({"id":"carriage","type":"wheel","label":"Toe carriage","mount":beams,"at":Vector3(beam_x-.25,-.2,hub_z),"basis":aisle,
 		"radius":.2,"units_per_turn":WHEEL_UNITS,"clockwise":-1.0,"range":[0.0,float(c.offsets.stow)],"detents":[float(c.offsets.build)],
-		"settle":stops,"stiff":.015,"lamp":Vector3(beam_x-.085,-.1,hub_z+.07),"stand":Vector3(axis.x-1.55,.05,hub_z+float(head.center[2]))})
+		"settle":stops,"stiff":.01,"lamp":Vector3(beam_x-.085,-.1,hub_z+.07),"stand":Vector3(axis.x-1.55,.05,hub_z+float(head.center[2]))})
 	# H4, H5: toggles on L brackets, open with the handle up, closed 110° toward you.
 	kit.add({"id":"toe","type":"toggle","label":"Toe clamp","mount":carriage_node,"at":Vector3(-.9,-.05,0),"basis":toward,
 		"open":0.0,"closed":110.0,"length":.3,"lamp":Vector3(-.925,-.25,0),"lamp_normal":Vector3.LEFT,"stand_offset":Vector3(-.65,0,0)})

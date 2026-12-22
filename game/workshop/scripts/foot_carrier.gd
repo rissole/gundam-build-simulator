@@ -45,7 +45,7 @@ const EPS = .0001
 ## Joined to the kit table's south end (the old panel's place), so it adds no
 ## island or narrow gap (layout limits); from the stand the seat shows past
 ## the tailstock portal's north end and dispatch over the table.
-const CONSOLE = {"min":Vector3(11.2,0,5.43),"max":Vector3(11.55,0,6.03),"stand":Vector3(10.55,.05,5.73),"levers":[5.55,5.73,5.91]}
+const CONSOLE = {"min":Vector3(11.2,0,5.43),"max":Vector3(11.55,0,6.03),"stand":Vector3(10.37,.05,5.76),"levers":[5.51,5.76,5.86]}
 ## Sole pallet #1's model record: the crane's empty_pallet load (Revision 3.3).
 const PALLET = "sole_pallet"
 var layout: Node3D
@@ -130,18 +130,22 @@ func _hand_controls(slate: Material) -> void:
 	game.sign_panel(pedestal,"FOOT RIG",Vector3(mid.x,.55,hi.z+.016),Vector2(.3,.09),22,.0012)
 	kit = RigControls.new();add_child(kit);kit.setup(game,self)
 	var stand: Vector3 = CONSOLE.stand
-	var face_x: float = lo.x
 	var zs: Array = CONSOLE.levers
 	var top_at := func(z: float, x: float) -> Vector3:
 		return Vector3(x,cap_mid.y+.02/cos(slope)+(x-mid.x)*tan(slope),z)
-	# Lift and drive come out of the west face just under the top, pointing at you.
-	kit.add({"id":"lift","type":"jog","label":LEVER_LABELS.lift,"mount":self,"at":Vector3(face_x,.78,zs[0]),"basis":Basis(Vector3.UP,Vector3.LEFT,Vector3.BACK),
-		"length":.24,"lamp":top_at.call(zs[0],mid.x+.08),"lamp_normal":normal,"stand":stand})
-	kit.add({"id":"drive","type":"jog","label":LEVER_LABELS.drive,"mount":self,"at":Vector3(face_x,.78,zs[1]),"basis":Basis(Vector3.BACK,Vector3.LEFT,Vector3.DOWN),
-		"length":.24,"lamp":top_at.call(zs[1],mid.x+.08),"lamp_normal":normal,"stand":stand})
-	# Turn stands up out of the sloped top.
-	kit.add({"id":"turn","type":"jog","label":LEVER_LABELS.turn,"mount":self,"at":top_at.call(zs[2],mid.x-.06),"basis":Basis(Vector3.BACK,normal,Vector3.BACK.cross(normal)),
-		"length":.24,"lamp":top_at.call(zs[2],mid.x+.08),"lamp_normal":normal,"stand":stand})
+	# Lift and drive stand out of the top's front edge, raised 30° toward you,
+	# their knobs at about 1.1 m: from the stand you look down about 45° and the
+	# knob moves across your view, not toward you.
+	var rake := deg_to_rad(30.0)
+	var shaft := Vector3(-cos(rake),sin(rake),0)
+	var pivot_x: float = lo.x+.1
+	kit.add({"id":"lift","type":"jog","label":LEVER_LABELS.lift,"mount":self,"at":top_at.call(zs[0],pivot_x),"basis":Basis(Vector3(sin(rake),cos(rake),0),shaft,Vector3.BACK),
+		"length":.35,"lamp":top_at.call(zs[0],mid.x+.12),"lamp_normal":normal,"stand":stand})
+	kit.add({"id":"drive","type":"jog","label":LEVER_LABELS.drive,"mount":self,"at":top_at.call(zs[1],pivot_x),"basis":Basis(Vector3.BACK,shaft,Vector3.BACK.cross(shaft)),
+		"length":.35,"lamp":top_at.call(zs[1],mid.x+.12),"lamp_normal":normal,"stand":stand})
+	# Turn stands up out of the sloped top, behind the other two.
+	kit.add({"id":"turn","type":"jog","label":LEVER_LABELS.turn,"mount":self,"at":top_at.call(zs[2],mid.x+.06),"basis":Basis(Vector3.BACK,normal,Vector3.BACK.cross(normal)),
+		"length":.35,"lamp":top_at.call(zs[2]+.12,mid.x+.12),"lamp_normal":normal,"stand":stand})
 
 func _follow_guidance() -> void:
 	var guide = game.get("manual_control_guidance")
@@ -160,7 +164,7 @@ func _seat_top() -> float:
 func _sync_zone() -> void:
 	# The cradle owns their intentional shared foot handoff. If it parks while
 	# the carrier remains out, the release signal transfers the occupancy claim.
-	if path>0 or moving or not handoff.is_empty():
+	if path>EPS or moving or not handoff.is_empty():
 		if game.zones.holder("limb_station") in ["",equipment_id]:game.zones.claim("limb_station",equipment_id)
 	else:game.zones.release("limb_station",equipment_id)
 
@@ -171,7 +175,7 @@ func carrying(model: AssemblyModel = null, selected: String = "") -> bool:
 func _load_changed() -> void:
 	var occupant: String=game.model.support_occupant(spec.support)
 	if occupant.is_empty() or occupant==assembly_id:return
-	if path!=0 or moving or withdrawal!=0:return
+	if path>EPS or moving or withdrawal>EPS:return
 	assembly_id=occupant;receiving_assembly=spec.assignments[occupant]
 	_pose()
 
@@ -180,18 +184,18 @@ func _load_changed() -> void:
 func can_receive(assembly: String) -> bool:
 	if not spec.assignments.has(assembly):return false
 	var rail=game.equipment.get_equipment("leg_rail")
-	return path==0 and withdrawal==0 and park==0 and not moving and handoff.is_empty() and not _fork_holds() and _rig_pallet()==0 and game.model.support_occupant(spec.support).is_empty() and rail.can_construct() and rail.active_assembly==spec.assignments[assembly]
+	return path<=EPS and withdrawal<=EPS and park<=EPS and not moving and handoff.is_empty() and not _fork_holds() and _rig_pallet()==0 and game.model.support_occupant(spec.support).is_empty() and rail.can_construct() and rail.active_assembly==spec.assignments[assembly]
 
 ## The crane sets a foot on the empty carrier at dispatch, and lifts it off again only there.
 func receiving_error(uid: String = "", _destination: String = "") -> String:
-	if carrying(null,uid):return "" if path==0 and withdrawal==0 and not moving else "Return the receiving carrier to dispatch first."
-	if path==0 and _fork_holds():return "Recover the sole pallet first."
-	if path==0 and _rig_pallet()==1:return "Stow the empty pallet first."
+	if carrying(null,uid):return "" if path<=EPS and withdrawal<=EPS and not moving else "Return the receiving carrier to dispatch first."
+	if path<=EPS and _fork_holds():return "Recover the sole pallet first."
+	if path<=EPS and _rig_pallet()==1:return "Stow the empty pallet first."
 	if can_receive(uid):return ""
 	# At dispatch, name the sole support's or the leg rig's next step.
 	var rail=_rail()
-	if spec.assignments.has(uid) and path==0 and withdrawal==0 and park>0 and not moving and handoff.is_empty():return "Raise the sole support first."
-	if spec.assignments.has(uid) and rail!=null and path==0 and withdrawal==0 and park==0 and not moving and handoff.is_empty():
+	if spec.assignments.has(uid) and path<=EPS and withdrawal<=EPS and park>EPS and not moving and handoff.is_empty():return "Raise the sole support first."
+	if spec.assignments.has(uid) and rail!=null and path<=EPS and withdrawal<=EPS and park<=EPS and not moving and handoff.is_empty():
 		if not rail.at_station() or rail.moving or rail.roll_deg!=0 or rail.roll_height_m!=0:return "Bring the leg rig home first."
 		var leg: String=spec.assignments[uid]
 		if rail.active_assembly!=leg:return "Use NEXT LEG to choose the "+leg.replace("_"," ")+" first."
@@ -209,7 +213,7 @@ func source_error(uid: String = "") -> String:
 ## A crane still attached to the foot it set down holds the carrier at dispatch.
 func validate_crane(_crane_state: Dictionary, _model: AssemblyModel, state: Dictionary = {}) -> Array[String]:
 	var data: Dictionary = capture() if state.is_empty() else state
-	if data.path!=0 or data.withdrawal!=0 or data.moving or not data.handoff.is_empty():return ["Attached crane requires the receiving carrier stopped at dispatch."]
+	if data.path>EPS or data.withdrawal>EPS or data.moving or not data.handoff.is_empty():return ["Attached crane requires the receiving carrier stopped at dispatch."]
 	return []
 
 func _support_box(parent: Node3D, id: String, at: Vector3, size: Vector3, mat: Material) -> MeshInstance3D:
@@ -537,6 +541,9 @@ func _jog_tick(delta: float) -> void:
 		if axis_stop(id)!="between":departed[id] = axis_stop(id)
 	var current: float = float(get(field))
 	var next: float = move_toward(current,target,float(plan[2])*jog_rate*delta)
+	# Within EPS of its stop it lands there (a slow lever's last step): it never
+	# rests a hair short and rolls on to the next leg (into the pit) in one hold.
+	if absf(next-target)<=EPS:next = target
 	match field:
 		"path":blocked_reason = motion_error(path,next)
 		"withdrawal":blocked_reason = motion_error(path,path,next)
@@ -720,7 +727,7 @@ func undo(subject: String) -> Dictionary:
 	# The left foot is built on the jig and armoured on the sole support at
 	# dispatch; once it leaves dispatch for the leg, the prepared foot stays assembled.
 	var foot_parts: Array = ["foot","ring","forefoot","adapter","pitch","roll_drive","toe_drive","junction_box"]
-	if subject in foot_parts and assembly_id=="foot" and (path>0 or mounted()):return {"handled":true,"error":"The prepared foot stays assembled."}
+	if subject in foot_parts and assembly_id=="foot" and (path>EPS or mounted()):return {"handled":true,"error":"The prepared foot stays assembled."}
 	if subject == receiving_assembly and not game.model.assemblies[receiving_assembly].history.is_empty() and game.model.assemblies[receiving_assembly].history.back().slot == "foot":return {"handled":true,"error":"Turn the foot back first."}
 	return {"handled":false,"error":""}
 
@@ -746,12 +753,12 @@ func validate(data: Variant, candidate: AssemblyModel = null, world: Dictionary 
 	var seated: bool=foot.parent==data.receiver
 	var occupant: String=model.support_occupant(spec.support)
 	if not occupant.is_empty() and occupant!=data.assembly:return ["Carrier load identity disagrees with ownership."]
-	if payload and (data.withdrawal!=0 or not data.handoff.is_empty()):return ["A carried foot requires extended sole pads."]
+	if payload and (data.withdrawal>EPS or not data.handoff.is_empty()):return ["A carried foot requires extended sole pads."]
 	if data.handoff=="withdraw" and data.path!=last_phase and data.path!=0:return ["The sole support withdraws only at the seat or dispatch."]
 	if data.handoff=="capture" and data.path!=last_phase:return ["The sole support bolts to the pallet only at the seat."]
 	# The pallet is never nowhere: a withdrawn support leaves it on the tailstock.
 	var tail: Variant = world.get("equipment",{}).get("leg_rail",{}).get("tailstock") if world.get("equipment",{}).get("leg_rail") is Dictionary else null
-	if tail is String and tail=="open" and data.withdrawal>0:return ["A withdrawn sole support leaves the pallet on the tailstock."]
+	if tail is String and tail=="open" and data.withdrawal>EPS:return ["A withdrawn sole support leaves the pallet on the tailstock."]
 	if world.has("equipment") and payload:
 		var peer = world.equipment.get("leg_rail")
 		if not peer is Dictionary or not ["index_x","travel_z","tilt_deg","rise_m","roll_deg","roll_height_m"].all(func(field):return Codec.number(peer.get(field),360)) or not peer.get("engaged") is bool:return ["Invalid peer leg rig state."]

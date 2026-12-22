@@ -44,7 +44,7 @@ const LAMP_OFF = Color("2f383c")
 const DEAD = .15
 const SLIP = .3
 ## Weight: speed cap at the grip, m/s (heavy grabs use 0.3 of their stroke per second).
-const WEIGHT = {"light":1.5,"medium":.6,"heavy":.35}
+const WEIGHT = {"snap":3.0,"light":1.5,"medium":.6,"heavy":.35}
 const TOGGLE_SNAP = .85
 const TOGGLE_BREAK = .8
 ## A wheel let go this close to one of its `settle` stops runs on exactly onto it.
@@ -80,8 +80,8 @@ func mat(color: Color, emissive: bool = false) -> Material:
 ## selector {notches: [{angle}], length}, grab {path: [Vector3], weight, lock}.
 func add(spec: Dictionary) -> void:
 	var id: String = spec.id
-	# Toggles are light: you yank them; the resistance near the work is their weight.
-	spec.merge({"length":.45,"throw":25.0,"weight":"light" if spec.get("type","")=="toggle" else "medium","radius":.12,"basis":Basis.IDENTITY,"at":Vector3.ZERO},false)
+	# Toggles snap: you yank them; the resistance near the work is their weight.
+	spec.merge({"length":.45,"throw":25.0,"weight":"snap" if spec.get("type","")=="toggle" else "medium","radius":.12,"basis":Basis.IDENTITY,"at":Vector3.ZERO},false)
 	specs[id] = spec
 	var mount: Node3D = spec.get("mount",machine)
 	var root := Node3D.new();root.name = "Kit_"+id;mount.add_child(root)
@@ -344,7 +344,9 @@ func _follow(id: String, theta: float, lo: float, hi: float) -> float:
 	var moved: float = now.distance_to(grab.get("hand_prev",now))
 	grab.hand_prev = now
 	var record_r: float = maxf(.05,Vector2(grab.arm_grip.x,grab.arm_grip.y).length())
-	var limit: float = rad_to_deg(2.0*moved/record_r)+.05
+	# A toggle you yank may run three times your hand; a lever twice.
+	var gain: float = 3.0 if specs[id].type=="toggle" else 2.0
+	var limit: float = rad_to_deg(gain*moved/record_r)+.05
 	var last: float = float(grab.get("goal",theta))
 	grab.goal = clampf(best,last-limit,last+limit)
 	return grab.goal
@@ -358,6 +360,10 @@ func _knob_cost(record: Dictionary, angle: float, theta: float, eye: Vector3, ai
 # --- jog lever: deflection creeps, full throw latches, stops kick it back.
 func _jog_tick(id: String, delta: float) -> void:
 	var spec: Dictionary = specs[id];var lv: Dictionary = live[id]
+	# At a stop the machine halts and the lever kicks back, before anything asks
+	# about the stop beyond (whose interlock is not this hold's business).
+	if machine.kit_status(id)=="stop":
+		lv.rate = 0.0;machine.kit_rate(id,0.0);grab.spent = true;_play(id,"clunk");return
 	var throw: float = spec.throw
 	var goal := _follow(id,lv.theta,-throw,throw)
 	if grab.latched!=0:goal = grab.latched*throw
@@ -448,52 +454,42 @@ func _toggle_tick(id: String, delta: float) -> void:
 func drag(action: String, motion: Vector2, _reset: bool = false) -> void:
 	var id := action.trim_prefix("kit:")
 	if held_id()!=id or grab.get("spent",false) or not grab.has("cursor"):return
-	var spec: Dictionary = specs[id];var root: Transform3D = parts[id].root.global_transform
-	var camera: Camera3D = game.camera
-	var hub: Vector2 = camera.unproject_position(root.origin)
-	var r: float = spec.get("radius",.2)
-	var su: Vector2 = (camera.unproject_position(root*Vector3(r,0,0))-hub)/r
-	var sv: Vector2 = (camera.unproject_position(root*Vector3(0,r,0))-hub)/r
-	var cursor: Vector2 = grab.cursor;var next: Vector2 = cursor+motion
-	var det := su.x*sv.y-su.y*sv.x
-	var swept := 0.0
-	# Seen nearly edge-on (the ellipse thinner than 0.3), drag along the rim instead.
-	var thin := absf(det)/maxf(.0001,maxf(su.length_squared(),sv.length_squared()))
-	if thin<.3:
-		var tangent: Vector2 = (sv if su.length()<sv.length() else su).normalized()
-		swept = -motion.dot(tangent)/maxf(8.0,r*maxf(su.length(),sv.length()))
-	else:
-		var inverse := func(p: Vector2) -> Vector2:return Vector2((sv.y*p.x-sv.x*p.y)/det,(-su.y*p.x+su.x*p.y)/det)
-		var a: Vector2 = inverse.call(cursor-hub);var b: Vector2 = inverse.call(next-hub)
-		if a.length()>.02 and b.length()>.02:swept = a.angle_to(b)
-		# The cursor stays near the rim (clamped along its radius, which keeps the
-		# angle), so circling never drifts into the hub or off the wheel.
-		var on_rim: Vector2 = b.normalized()*clampf(b.length(),r*.3,r*1.6) if b.length()>.001 else Vector2(0,r*.7)
-		next = hub+su*on_rim.x+sv*on_rim.y
-	grab.cursor = next
-	if game.get("hud")!=null and game.hud.has_method("show_grip"):game.hud.show_grip(next)
-	# Positive swept is about +z (anticlockwise seen from the face): clockwise for the player
-	# when the face looks at them.
-	var facing: bool = root.basis.z.dot(camera.global_position-root.origin)>0
-	grab.input = float(grab.input)+(-swept if facing else swept)
+	# The turn is the rotation of the mouse's own heading, so one circle of any
+	# size anywhere on screen is one turn (screen y points down: a heading
+	# turning positive is clockwise as you see it). Motion gathers until it is
+	# 2 px long, so a jittery hand reads as a heading, not noise.
+	grab.idle = 0.0
+	var pending: Vector2 = grab.get("pending",Vector2.ZERO)+motion
+	if pending.length()<2.0:grab.pending = pending;return
+	grab.pending = Vector2.ZERO
+	var heading: float = pending.angle()
+	# A heading flipping more than 120° is a reversal (a wiggle), not a turn.
+	if grab.has("heading"):
+		var turned: float = wrapf(heading-float(grab.heading),-PI,PI)
+		if absf(turned)<deg_to_rad(120.0):grab.input = float(grab.input)+turned
+	grab.heading = heading
 
 func _wheel_tick(id: String, delta: float) -> void:
 	var spec: Dictionary = specs[id];var lv: Dictionary = live[id]
 	var turn: float = grab.input;grab.input = 0.0
+	# A pause (a sixth of a second without circling) starts a fresh gesture: the
+	# next stroke's heading is not counted against the last one's.
+	grab.idle = float(grab.get("idle",0.0))+delta
+	if grab.idle>.16:grab.erase("heading");grab.pending = Vector2.ZERO
 	var per_rad: float = float(spec.units_per_turn)/TAU
 	var sense: float = spec.get("clockwise",1.0)
 	var value: float = machine.kit_value(id)
 	var limits: Array = spec.get("range",[-INF,INF])
-	# Spinning faster than 1.5 turns a second scales up to 3x.
+	# Spinning faster than a turn a second scales up, to 4x at 2.5 turns a second.
 	lv.rate = lerpf(lv.rate,absf(turn)/maxf(delta,.001)/TAU,clampf(delta*8,0,1))
-	var gain := 1.0+2.0*clampf((lv.rate-1.5)/1.5,0,1)
+	var gain := 1.0+3.0*clampf((lv.rate-1.0)/1.5,0,1)
 	var step := turn*gain*per_rad*sense
 	var direction := int(signf(step))
 	if direction!=0:
-		# Three times stiffer over the last 5% before a stop.
+		# Half again as stiff over the last stretch before an end (`stiff`, default 5%).
 		var span: float = absf(float(limits[1])-float(limits[0])) if limits.size()==2 and is_finite(float(limits[0])) and is_finite(float(limits[1])) else 1.0
 		var ahead: float = float(limits[1]) if direction>0 else float(limits[0])
-		if absf(ahead-value)<float(spec.get("stiff",span*.05)):step /= 3.0
+		if absf(ahead-value)<float(spec.get("stiff",span*.05)):step /= 1.5
 		var refusal: String = machine.kit_error(id,direction)
 		if not refusal.is_empty():
 			# Ten degrees of free play, then it clacks.
@@ -584,7 +580,12 @@ func _pose_held(id: String) -> void:
 	match str(spec.type):
 		"jog","selector":record.arm.basis = Basis(Vector3.BACK,-deg_to_rad(lv.theta))
 		"toggle":_pose_toggle(id)
-		"wheel":record.arm.basis = Basis(Vector3.BACK,-lv.angle)
+		"wheel":
+			record.arm.basis = Basis(Vector3.BACK,-lv.angle)
+			# The grip ring rides the spinner knob as the wheel turns.
+			if game.get("hud")!=null and game.hud.has_method("show_grip"):
+				var spinner: Vector3 = record.grip.global_transform*Vector3(0,float(spec.get("radius",.2)),.05)
+				game.hud.show_grip(game.camera.unproject_position(spinner))
 		"grab":record.arm.position = _path_point(id,float(machine.kit_value(id)))
 
 ## A toggle's handle and the clamp arms it drives (the machine's kit_pose),

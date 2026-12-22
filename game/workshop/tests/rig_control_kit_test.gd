@@ -109,7 +109,7 @@ class Dummy extends WorkshopEquipment:
 			notch = move_toward(notch,notch_goal,2.0*delta);moving = true
 			if is_equal_approx(notch,notch_goal):notch_goal = -1
 		if g_goal>=0 and not is_equal_approx(g,g_goal):g = move_toward(g,g_goal,3.0*delta);moving = true
-		if w_goal>=0 and not is_equal_approx(w,w_goal):w = move_toward(w,clampf(w_goal,0,.3),.45*delta);moving = not is_equal_approx(w,w_goal)
+		if w_goal>=0 and not is_equal_approx(w,w_goal):w = move_toward(w,clampf(w_goal,0,.3),1.0*delta);moving = not is_equal_approx(w,w_goal)
 	func capture() -> Dictionary:return {"x":x,"notch":notch,"g":g,"w":w,"closed":closed}
 	func apply(data: Dictionary) -> void:x = data.x;notch = data.notch;g = data.g;w = data.w;closed = data.closed
 
@@ -161,6 +161,9 @@ var driver
 func _initialize() -> void:call_deferred("run")
 
 func run() -> void:
+	# Nothing here collides: the physics server stays idle (under heavy machine
+	# load its job system once stalled this fixture), frames still tick.
+	PhysicsServer3D.set_active(false)
 	game = Fixture.new();root.add_child(game)
 	game.player_controller.game = game;game.automation.game = game
 	game.add_child(game.player);game.player.add_child(game.camera);game.camera.position.y = 1.63;game.camera.current = true
@@ -365,16 +368,27 @@ func wheel() -> void:
 	var view: Basis = game.camera.global_basis
 	await press()
 	expect(game.desktop_input.dragging() and game.hud.grip.x>=0,"wheel: E holds the view and shows the grip ring")
-	await spin(1.0,40)
+	await spin(1.03,80)
 	await frames(10)
 	expect(game.camera.global_basis.is_equal_approx(view),"wheel: circling the mouse does not turn your view")
 	expect(is_equal_approx(machine.w,.1) and cue("wheel","clunk")>=1,"wheel: one turn clockwise winds it 0.1 into its detent (%.3f)"%machine.w)
 	var ticks_before: int = cue("wheel","tick")
-	await spin(1.0,40);await frames(10)
+	await spin(1.0,80);await frames(10)
 	expect(machine.w>.1 and machine.w<.2 and cue("wheel","tick")>ticks_before+4,"wheel: pushed on, it breaks out of the detent and ratchets on (%.3f)"%machine.w)
 	var at_turn: float = machine.w
-	await spin(-.5,40);await frames(10)
+	await spin(-.5,80);await frames(10)
 	expect(machine.w<at_turn-.02,"wheel: anticlockwise turns it back (%.3f)"%machine.w)
+	# A small circle anywhere on screen, away from the hub, is one turn too.
+	var before_small: float = machine.w
+	await driver.circle(1.0,25.0,80,0.0);await frames(10)
+	expect(absf(machine.w-before_small-.1)<.01,"wheel: one small mouse circle off the hub winds it one turn (%.3f)"%(machine.w-before_small))
+	# A back-and-forth wiggle turns nothing.
+	var before_wiggle: float = machine.w
+	for k in 12:
+		for dx in [30.0,-30.0]:
+			var e := InputEventMouseMotion.new();e.relative = Vector2(dx,0);game.automation.send(e);await frames(1)
+	await frames(6)
+	expect(absf(machine.w-before_wiggle)<.002,"wheel: a side-to-side wiggle does not turn it (%.4f)"%(machine.w-before_wiggle))
 	await release()
 	expect(not game.desktop_input.dragging() and game.hud.grip.x<0,"wheel: let go of E, the view is yours again")
 	await settle()
@@ -385,11 +399,11 @@ func wheel() -> void:
 	if not await aim("wheel"):return
 	await press()
 	var slow_from: float = machine.w
-	await spin(.5,80);await frames(6)
-	var slow: float = machine.w-slow_from
+	await spin(-.5,80);await frames(6)
+	var slow: float = slow_from-machine.w
 	var fast_from: float = machine.w
-	await spin(.5,24);await frames(6)
-	var fast: float = machine.w-fast_from
+	await spin(-.5,12);await frames(6)
+	var fast: float = fast_from-machine.w
 	expect(fast>slow*1.3,"wheel: spun fast it travels further per turn (%.3f vs %.3f)"%[fast,slow])
 	# At its end it stops hard.
 	await spin(3.0,16);await frames(20)
@@ -421,7 +435,7 @@ func toggle() -> void:
 	if not await aim("clamp"):return
 	expect(game.target.verb=="Open","toggle: shut, the prompt offers Open")
 	var grip: Vector3 = knob("clamp")
-	await press();await sweep_to(grip+Vector3(0,.04,0),4);await frames(8)
+	await press();await sweep_to(grip+Vector3(0,.025,0),4);await frames(8)
 	var part: float = kit.live.clamp.p
 	await release();await frames(15)
 	expect(machine.closed and part<1.0 and part>.8 and kit.live.clamp.p>=.99,"toggle: lifted a little (%.2f) and let go, it springs back shut"%part)
@@ -443,3 +457,4 @@ func toggle() -> void:
 	expect(not machine.closed and kit.live.clamp.p<=.036 and cue("clamp","clack")>=1 and game.hud.messages.count("The clamp is locked.")==1,"toggle: locked while held, it moves 3° and clacks, saying why once")
 	await release()
 	machine.refuse_clamp = false
+
