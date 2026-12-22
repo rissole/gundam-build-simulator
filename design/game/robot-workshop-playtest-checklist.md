@@ -10,7 +10,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Gantry mushroom stations — 2026-12-23](#gantry-mushroom-stations--2026-12-23): 8 open (key-face cut approved)
 - [F01 rail refused at its seat; errors name things — 2026-12-23](#f01-rail-refused-at-its-seat-errors-name-things--2026-12-23): 1 open (strings approved)
 - [Rig redesign decisions — 2026-12-23](#rig-redesign-decisions--2026-12-23): decided; the gantry item is built (see above)
-- [Tactile controls pilot (foot jig) — 2026-12-23](#tactile-controls-pilot-foot-jig--2026-12-23): 10 open (D2 rewordings for approval; B2 waits on a decision; branch only)
+- [Tactile controls pilot (foot jig) — 2026-12-23](#tactile-controls-pilot-foot-jig--2026-12-23): 10 open (D2 rewordings for approval; B2 needs a choice; branch only)
 - [Hip gallery stairs — 2026-12-23](#hip-gallery-stairs--2026-12-23): 3 open
 - [Foot on FA-02, Phase 5: the 08b mounts and stops — 2026-12-23](#foot-on-fa-02-phase-5-the-08b-mounts-and-stops--2026-12-23): 7 open
 - [Workshop reorganise — 2026-12-22](#workshop-reorganise--2026-12-22): merged 2026-12-23; 6 open, judged in play
@@ -358,16 +358,18 @@ the leg track's. Checked: all eight generator `--check`s byte-identical, the
 zone check, and the routine suite (92 cases; only the known 60 s suite
 warning under six agents' load).
 
-- [ ] **B2 waits on a decision (overlooked constraint).** "The crane lifts
-  pallet #1 straight off the Foot clamp" (yes, 2026-12-23) isn't built: in the
-  Foot clamp the pallet stands on end (1.6 m wide, 3.5 m tall, on the leg
-  axis), its lift lugs facing the hip end, and the crane lifts only flat loads
-  from above (magnets on top faces) onto the flat pallet rest. Only the foot
-  rig turns it flat (T06). Options: (a) keep T06 as now (recommended for this
-  merge); (b) the crane takes it upright by two new lift eyes on its top end
-  into an upright rack in place of the flat rest (changes the Rev 3.3 pallet,
-  the rest's look and a crane ride; needs a look page); (c) decision 2's wait
-  at the seat, which cuts T06 from 10 rows to 7 without the crane.
+- [ ] **B2 needs the user's choice between (b) and (c).** B2 as approved ("the
+  crane lifts pallet #1 straight off the Foot clamp", 2026-12-23) wasn't
+  feasible: the pallet stands on end in the Foot clamp (1.6 m wide, 3.5 m
+  tall, on the leg axis, its lift lugs facing the hip end), and the crane lifts
+  only flat loads from above onto the flat pallet rest. Only the foot rig turns
+  it flat (T06). This merge keeps T06 as it is. (b) The crane takes it upright
+  by two new lift eyes on its top end into an upright rack in place of the flat
+  rest (changes the Rev 3.3 pallet, the rest's look and a crane ride; needs a
+  look page; about 1 session). (c) Decision 2's wait at the seat: the foot rig
+  stays backed off and low under the Foot clamp after T05, cutting T06 from 10
+  rows to 7 without the crane (moves stage boundaries and the Limb Bay zone
+  hold; about half a session).
 
 ## Foot on FA-02, Phase 5: the 08b mounts and stops — 2026-12-23
 
