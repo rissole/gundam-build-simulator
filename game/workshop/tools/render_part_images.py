@@ -5,7 +5,8 @@ Each part type bakes from one source instance (the pitch scenario's parts and
 foot-build-content.json `images`), drawn in its part frame: sources.json's
 node_offset re-bases the GLB mesh (fa02-identity-switch-plan.md §3.9). Kit
 materials (K.*) take the kit's base colours (robot_kit_finish.gd); the FA-01
-placeholders keep their own.
+placeholders keep their own. A kind whose instance is still a placeholder draws
+a modelled FA-02 instance of the same kind when there is one.
 """
 import json, math, struct, sys
 from pathlib import Path
@@ -40,7 +41,16 @@ look=unit((0.8,1.2,1.7));right=unit(cross((0,1,0),look));up=cross(look,right);li
 scenario=json.loads((ASSETS/'pitch-workshop.json').read_text())
 source={p['kind']:p['instance_id'] for p in scenario['parts']}
 # The frame-up foot's part types (author_foot_build.py) bake from their own source instance.
-source.update(json.loads((ASSETS/'foot-build-content.json').read_text())['images'])
+foot_content=json.loads((ASSETS/'foot-build-content.json').read_text())
+source.update(foot_content['images'])
+# A kind whose chosen instance is still an FA-01 placeholder draws a modelled
+# FA-02 instance of the same kind when one exists (the shared hardware drawers).
+by_kind={}
+for p in scenario['parts']+foot_content['parts']:by_kind.setdefault(p['kind'],[]).append(p.get('source_id',p['instance_id']))
+for kind,uid in source.items():
+    if fs.pending(uid):
+        modelled=sorted((u for u in by_kind.get(kind,[]) if u in fs.RECORDS and not fs.pending(u)),key=fs.natural)
+        if modelled:source[kind]=modelled[0]
 output=ASSETS/'part-images';output.mkdir(exist_ok=True)
 for kind,uid in source.items():
     name,node=nodes[uid];gltf,binary=glbs[name]
