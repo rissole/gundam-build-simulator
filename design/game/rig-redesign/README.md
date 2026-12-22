@@ -7,8 +7,7 @@ pilot on a branch (see the playtest checklist).
 
 The user's brief (2026-12-23): the jigs and jig controls look like "complete dogshit with
 floating cubes in the air"; "actually design them"; principles "tactile feeling, less
-buttons", and hold E and move it yourself (see [hands-on rig controls] in the playtest
-checklist's 2026-12-22 evening section).
+buttons", and hold E and move it yourself (playtest checklist, "Playtest 2026-12-22 (evening, local build)").
 
 | File | What |
 |---|---|
