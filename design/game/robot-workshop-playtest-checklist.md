@@ -102,8 +102,11 @@ mimic angle, lamp states, press only on the player's press, nothing new saved),
 through the motion), `rope_access_test` (real aim and E at both stations now
 also checks the press stroke, the lamp and the display); diagnostics
 `wide_access_test`, `wide_foundation_test`, `pelvis_delivery_test` and
-`stage_sequence_test`. The agent looked at one windowed screenshot of each
-station; you haven't seen them.
+`stage_sequence_test`. `save_roundtrip_stages_test` fails 4 reload checks (the
+foot stage's crane task, the foot carrier's goal read back as a float, the
+right leg's sole pallet), identically with main's gantry code, so they predate
+this change. The agent looked at one windowed screenshot of each station; you
+haven't seen them.
 
 **Strings (awaiting approval):** no new words.
 - [ ] Cut: the **OPEN** and **CLOSE** key faces on both panels. The prompt and
