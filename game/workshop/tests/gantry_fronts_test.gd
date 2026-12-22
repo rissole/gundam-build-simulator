@@ -148,11 +148,11 @@ func leaves_at(front: String, phase: float) -> bool:
 	return absf(leaves[0].rotation.z-PI/2*phase)<.002 and absf(leaves[1].rotation.z+PI/2*phase)<.002
 
 func lamp_shows(front: String, state: String) -> bool:
-	access._lamp_wait=0.0;access.physics(0.0)
 	return access.lamp_state(front)==state and access.stations[front].lamp.material_override==access._lamps[state]
 
 ## The mushroom stations: one toggling button, a mimic that follows the leaves,
-## a press stroke only for the player's own press, and one lamp.
+## a press stroke only for the player's own press, and one lamp that is red
+## only while a trip is held.
 func _check_stations() -> void:
 	for front in ["lower","upper"]:
 		if not access.front_closed(front):operate(front+"_close")
@@ -173,11 +173,32 @@ func _check_stations() -> void:
 		access.physics(access.PRESS_TIME)
 		expect(station.button.position==rest and entry_for(front).action==front+"_open",front+" the mushroom springs back and the button offers Open again")
 		game.target={};access.physics(6)
-		var occupant=Occupant.new();game.add_child(occupant);game.equipment.register(occupant);occupant.front=front
 		operate(front+"_open")
-		expect(lamp_shows(front,"red") and not access.action_error(entry_for(front).action).is_empty(),front+" refused Close: the lamp is red")
+		var occupant=Occupant.new();game.add_child(occupant);game.equipment.register(occupant);occupant.front=front
+		expect(lamp_shows(front,"green") and not access.action_error(entry_for(front).action).is_empty(),front+" a refused Close keeps its reason on the prompt; the lamp stays green")
 		occupant.free();game.equipment.all()
-		expect(lamp_shows(front,"green"),front+" the lamp turns green when the refusal clears")
+		# The occupant arrives after Close was accepted: the trip is held.
+		expect(access.request(front+"_close").is_empty(),front+" Close accepted while clear")
+		occupant=Occupant.new();game.add_child(occupant);game.equipment.register(occupant);occupant.front=front
+		access.physics(.1)
+		expect(lamp_shows(front,"red") and leaves_at(front,1.0) and access.front_phase(front)==1.0,front+" a held Close: the lamp is red and the leaves stay raised")
+		expect(entry_for(front).action==front+"_open",front+" a held Close offers Open, the way out")
+		occupant.free();game.equipment.all();access.physics(.1)
+		expect(lamp_shows(front,"dark") and access.front_phase(front)<1.0,front+" the hold clears: the leaves move and the lamp goes dark")
+		occupant=Occupant.new();game.add_child(occupant);game.equipment.register(occupant);occupant.front=front
+		access.physics(.1)
+		expect(lamp_shows(front,"red"),front+" held again partway")
+		expect(access.request(front+"_open").is_empty() and lamp_shows(front,"dark"),front+" reversing a held Close clears the red lamp at once")
+		occupant.free();game.equipment.all();access.physics(6)
 		operate(front+"_close")
+		expect(access.front_closed(front) and leaves_at(front,0.0) and lamp_shows(front,"green"),front+" closed: green again")
+		# At rest the stations write nothing; a load redraws them and drops a press in flight.
+		var leaf: Node3D=station.leaves[0]
+		leaf.rotation.z=1.0;access.physics(.1)
+		expect(is_equal_approx(leaf.rotation.z,1.0),front+" at rest, physics leaves the display alone")
+		var shut: Dictionary=access.capture()
+		game.target=entry_for(front);access.request(game.target.action);game.target={}
+		access.apply(shut)
+		expect(leaves_at(front,0.0) and station.press==0.0 and station.button.position==rest and not access.moving,front+" apply redraws the display and resets the press")
 	var saved: Dictionary=access.capture()
 	expect(saved.keys()==["version","channels","moving"],"the stations save nothing new")

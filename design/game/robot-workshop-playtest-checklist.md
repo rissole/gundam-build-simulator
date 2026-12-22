@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Gantry mushroom stations — 2026-12-23](#gantry-mushroom-stations--2026-12-23): 8 open (1 string approval)
+- [Gantry mushroom stations — 2026-12-23](#gantry-mushroom-stations--2026-12-23): 9 open (1 string approval)
 - [F01 rail refused at its seat; errors name things — 2026-12-23](#f01-rail-refused-at-its-seat-errors-name-things--2026-12-23): 1 open (strings approved)
 - [Rig redesign decisions — 2026-12-23](#rig-redesign-decisions--2026-12-23): decided; the gantry item is built (see above)
 - [Hip gallery stairs — 2026-12-23](#hip-gallery-stairs--2026-12-23): 3 open
@@ -83,11 +83,18 @@ raised when open, in between while it moves. [Model](../../models/gantry-button/
 - **One button per level** replaces OPEN and CLOSE. It offers Open while the
   front is shut or closing and Close while it is open or opening, so a press
   mid-travel reverses the trip, as the two keys did. The prompts are unchanged.
+  A held Open (clipped onto a front rope, standing on a leaf) keeps offering
+  Open and keeps the manual's Open cue, so once the cause is gone one more press
+  sends it, as with the old OPEN key. A held Close offers Open, because that is
+  the way out when the crane's cables hold it; while it is held the manual's
+  Close step loses its cue (the old CLOSE key kept it).
 - **Press:** the mushroom goes in 12 mm and springs back with a clunk, only on
   your own press. The crane ride's Upper gantry switch moves only the display.
 - **Lamp** (one, per language.md): green at rest, dark while the leaves move,
-  red while the trip is held (clipped rope, crane cables, a rider on the leaf)
-  or the button is refused (a load in the gantry). The reason stays on the prompt.
+  red only while a trip is held (clipped rope, crane cables, a rider on the
+  leaf, a load that moved into the gantry after Close). A refused press (Close
+  with a load in the gantry) keeps its reason on the prompt and the lamp stays
+  green, so normal leg and crane work never shows red.
 - **Display** turned 25° toward the lift doorway and tipped up 12°, so it reads
   from the car as well as from the apron.
 - Interlocks, saves, the manual and the crane are unchanged.
@@ -96,17 +103,23 @@ raised when open, in between while it moves. [Model](../../models/gantry-button/
   The mimic draws what the front does, needs no colour code and shows how far
   it has gone; the drum flag is the fallback if the leaves don't read.
 
-Checked: the routine suite; `gantry_fronts_test` (new station checks: toggle,
-mimic angle, lamp states, press only on the player's press, nothing new saved),
+Checked (the routine suite and the diagnostics ran before the review fix pass;
+the fix pass reran the four gantry tests named here): `gantry_fronts_test` (new station checks: toggle,
+mimic angle, lamp states, red only for a held trip, a held Close offering Open,
+nothing written at rest, a load redrawing the display, press only on the
+player's press, nothing new saved), `crane_gantry_test`,
 `gantry_layout_test` (hung on the rail, off the walkway, clear of every leaf
 through the motion), `rope_access_test` (real aim and E at both stations now
-also checks the press stroke, the lamp and the display); diagnostics
+also checks the press stroke, the lamp, the display, and a held Open that keeps
+offering Open and its cue and goes on one more press after unclipping); diagnostics
 `wide_access_test`, `wide_foundation_test`, `pelvis_delivery_test` and
 `stage_sequence_test`. `save_roundtrip_stages_test` fails 4 reload checks (the
 foot stage's crane task, the foot carrier's goal read back as a float, the
 right leg's sole pallet), identically with main's gantry code, so they predate
 this change. The agent looked at one windowed screenshot of each station; you
-haven't seen them.
+haven't seen them. Nobody has seen a station from inside the lift car in the
+game: that screenshot came out black (the orientation room hides the hangar
+until it is released); only a Blender render from the car's position exists.
 
 **Strings (awaiting approval):** no new words.
 - [ ] Cut: the **OPEN** and **CLOSE** key faces on both panels. The prompt and
@@ -116,12 +129,13 @@ haven't seen them.
   "Upper gantry · Close", which now alternate on the one button.
 
 Judge in play:
-- [ ] Do the leaves tell you the gantry's state at a glance, from the apron and from the lift car? Is "raised = open" obvious without words?
+- [ ] Do the leaves tell you the gantry's state at a glance, from the apron and from the lift car (not yet seen in game from the car)? Is "raised = open" obvious without words?
 - [ ] One button that toggles: right, or do you miss separate Open and Close?
 - [ ] Press feel: the 12 mm stroke and the clunk. Enough?
-- [ ] Lamp: green at rest, dark while moving, red when held or refused. Clear?
+- [ ] Lamp: green at rest, dark while moving, red only while a trip is held. Clear?
 - [ ] The station stands on the rail, 1.1–1.6 m up. Does it get in the way of your view of the near wing or the robot?
-- [ ] Look: slate box, black mushroom, yellow leaves. Industrial enough, and in the same family as the mobile platform?
+- [ ] Look: slate box, black mushroom, yellow leaves. Industrial enough, and in the same family as the mobile platform? Shut, the two yellow bars above the round button can read like a cartoon robot face: judge it in play (the drum flag is the fallback).
+- [ ] Found, not fixed (it predates the stations): unclip from a front rope away from its davit and the rope stays hanging, so the upper trip stays held and the reason still says "Unclip from the front rope before the upper gantry moves" although you are unclipped. One more press on the button stows the rope and the leaves go. The reason should name the hanging rope.
 - [ ] Later (crane rework, deferred): give the crane ride's Upper gantry switch a small mushroom and mimic too? Recommended, so both places that open the upper gantry look alike.
 
 ## F01 rail refused at its seat; errors name things — 2026-12-23

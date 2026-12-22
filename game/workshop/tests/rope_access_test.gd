@@ -261,6 +261,15 @@ func run() -> void:
 	key(KEY_E,true);key(KEY_E,false);access.physics(.1)
 	expect(access.blocked_reason==Rope.LEAF_REASON and game.hud.message==Rope.LEAF_REASON and access.channels["20.6"].value==0 and rope.ropes[FRONT].deployed,"Physical Open reports the named clipped-rope hold through normal interaction")
 	expect(access.lamp_state("upper")=="red" and is_zero_approx(access.stations.upper.leaves[0].rotation.z),"the held upper trip turns its lamp red with the leaves still shut")
+	expect(aim_panel("upper_open") and access.manual_control_entries({"command":"upper_open"}).size()==1,"a held Open keeps offering Open and keeps the manual's Open cue")
+	key(KEY_E,true);key(KEY_E,false);access.physics(.1)
+	expect(access.channels["20.6"].value==0 and game.hud.message==Rope.LEAF_REASON and access.lamp_state("upper")=="red","pressing again while clipped repeats the reason")
+	# Unclipped away from the davit, the rope still hangs and still holds the trip;
+	# one more press stows it and the leaves go.
+	rope.attachment="";access.physics(.1)
+	expect(access.channels["20.6"].value==0 and rope.ropes[FRONT].deployed and aim_panel("upper_open"),"unclipped, the hanging rope still holds the trip and the button still offers Open")
+	key(KEY_E,true);key(KEY_E,false);access.physics(.1)
+	expect(not rope.ropes[FRONT].deployed and access.channels["20.6"].value>0 and access.lamp_state("upper")=="dark","one press stows the free rope and the upper leaves start")
 	rope.attachment="";access.request("upper_close");access.physics(.1)
 	rope.ropes[FRONT]={"deployed":true,"length":6.0};rope.ropes["front_l_10.8"]={"deployed":true,"length":Rope.MIN_LENGTH}
 	expect(access.request("upper_open").is_empty() and not rope.ropes[FRONT].deployed and not rope.ropes["front_l_10.8"].deployed,"Moving the upper gantry stows every free front rope")

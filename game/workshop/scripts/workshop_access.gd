@@ -18,9 +18,6 @@ const PRESS_TRAVEL = .012
 const PRESS_TIME = .2
 ## The head's aim point, ahead of the button origin, in station metres.
 const HEAD = Vector3(0,0,.108)
-## The lamp only answers for refusals within sight; it rechecks five times a second.
-const LAMP_RANGE = 12.0
-const LAMP_PERIOD = .2
 var blockout: Node3D
 var spec: Dictionary
 var channels: Dictionary = {}
@@ -28,11 +25,11 @@ const FRONTS = {"upper":["20.6"],"lower":["8.4","rear"]}
 const MANUAL_COMMANDS = ["upper_open","upper_close","lower_open","lower_close"]
 var moving = false
 var blocked_reason = ""
-## Per front: button, rest, head, lamp, leaves, press, sound, refused.
+## Per front: button, rest, head, lamp, leaves, press, sound, shown (the
+## phase the leaves last drew).
 var stations: Dictionary = {}
-## Fronts whose motion the last tick held.
+## Fronts whose trip is held (rope, rider, occupant), as front: true.
 var held_fronts: Dictionary = {}
-var _lamp_wait := 0.0
 var _lamps: Dictionary = {}
 ## Moving blockout groups of each front, for the machine sweeps.
 var front_groups: Dictionary = {"upper":[],"lower":[]}
@@ -78,13 +75,16 @@ func _make_upper_controls() -> void:
 		var sound=AudioStreamPlayer3D.new();sound.stream=_clunk_stream();sound.unit_size=4;bank.add_child(sound);sound.position=button.position
 		var head: Vector3=bank.to_global(button.position+HEAD) if is_inside_tree() else transform*bank.transform*(button.position+HEAD)
 		stations[row[0]]={"button":button,"rest":button.position,"head":head,"lamp":model.get_node("Lamp"),
-			"leaves":[display.get_node("LeafLeft"),display.get_node("LeafRight")],"press":0.0,"sound":sound,"refused":false}
+			"leaves":[display.get_node("LeafLeft"),display.get_node("LeafRight")],"press":0.0,"sound":sound,"shown":-1.0}
 	_show_stations()
 
 ## The button toggles: Open while the front is shut or closing, Close while it is
-## open or opening, so a press mid-travel reverses it.
+## open or opening, so a press mid-travel reverses it. A held Open (a clipped
+## rope, a leaf rider) keeps offering Open and its manual cue: once the cause
+## is gone, one more press sends it. A held Close offers Open, the way out when
+## the crane's cables hold it.
 func button_action(front: String) -> String:
-	return front+("_open" if channels[FRONTS[front][0]].goal==0.0 else "_close")
+	return front+("_open" if channels[FRONTS[front][0]].goal==0.0 or held_fronts.has(front) else "_close")
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -102,30 +102,34 @@ func front_phase(front: String) -> float:
 func _front_moving(front: String) -> bool:
 	return FRONTS[front].any(func(key):return not is_equal_approx(channels[key].value,channels[key].goal))
 
-## green at a stop, dark while the leaves move, red while held or refused.
+## Green at a stop, dark while the leaves move, red while the trip is held
+## (language.md: red is held up). A refused press keeps its reason on the
+## prompt and leaves the lamp alone.
 func lamp_state(front: String) -> String:
-	if held_fronts.get(front,false) or stations[front].refused:return "red"
+	if held_fronts.has(front):return "red"
 	return "dark" if _front_moving(front) else "green"
 
-## Leaves, press stroke and lamp follow the live state each tick.
+## Leaves, press stroke and lamp follow the live state; each is written only
+## when it changes.
 func _show_stations(delta: float = 0.0) -> void:
-	_lamp_wait-=delta
-	var recheck := _lamp_wait<=0.0
-	if recheck:_lamp_wait=LAMP_PERIOD
-	var camera: Camera3D=get_viewport().get_camera_3d() if is_inside_tree() else null
 	for front in stations:
 		var station: Dictionary=stations[front]
 		var phase := front_phase(front)
-		station.leaves[0].rotation.z=PI/2*phase
-		station.leaves[1].rotation.z=-PI/2*phase
-		station.press=maxf(0.0,station.press-delta)
-		var stroke := minf(1.0,(PRESS_TIME-station.press)/.04)*minf(1.0,station.press/.08) if station.press>0.0 else 0.0
-		station.button.position=station.rest-Vector3(0,0,PRESS_TRAVEL*stroke)
-		if recheck:
-			var near := camera==null or camera.global_position.distance_to(station.head)<=LAMP_RANGE
-			station.refused=near and not EquipmentRegistry.control_refusal(game,self,button_action(front)).is_empty()
+		if phase!=station.shown:
+			station.shown=phase
+			station.leaves[0].rotation.z=PI/2*phase
+			station.leaves[1].rotation.z=-PI/2*phase
+		if station.press>0.0:
+			station.press=maxf(0.0,station.press-delta)
+			var stroke := minf(1.0,(PRESS_TIME-station.press)/.04)*minf(1.0,station.press/.08)
+			station.button.position=station.rest-Vector3(0,0,PRESS_TRAVEL*stroke)
 		var lens: Material=_lamps[lamp_state(front)]
 		if station.lamp.material_override!=lens:station.lamp.material_override=lens
+
+func _pressing() -> bool:
+	for front in stations:
+		if stations[front].press>0.0:return true
+	return false
 
 func _press(front: String) -> void:
 	stations[front].press=PRESS_TIME
@@ -220,7 +224,7 @@ func request(action: String) -> String:
 	var front := action.get_slice("_",0)
 	for key in FRONTS[front]:channels[key].goal=1.0 if action.ends_with("_open") else 0.0
 	moving=channels.values().any(func(channel):return not is_equal_approx(channel.value,channel.goal))
-	blocked_reason=rope_motion_error() if moving else ""
+	_update_holds()
 	# Only the player's own press moves the mushroom; a remote request (the
 	# crane ride's switch, stage setup) leaves it still and only the display moves.
 	var aimed: Variant=game.get("target")
@@ -245,22 +249,29 @@ func manual_effect(objective: Dictionary) -> Dictionary:
 	var front: String=command.get_slice("_",0)
 	return {front+"_open":command.ends_with("_open"),front+"_closed":command.ends_with("_close")}
 
+## At rest with no press in flight, nothing is written.
 func physics(delta: float) -> void:
-	if game.paused:return
+	if game.paused or not (moving or not held_fronts.is_empty() or _pressing()):return
 	if moving:_travel(delta)
 	else:held_fronts.clear()
 	_show_stations(delta)
 
-func _travel(delta: float) -> void:
+## Which fronts' trips are held now, and the reason shown for the first.
+func _update_holds() -> void:
+	held_fronts.clear();blocked_reason=""
+	if not moving:return
 	var upper_error = rope_motion_error()
-	blocked_reason = upper_error
 	var lower_error = _occupant_error("lower") if channels["8.4"].goal<channels["8.4"].value else ""
-	if blocked_reason.is_empty():blocked_reason=lower_error
-	held_fronts={"upper":not upper_error.is_empty(),"lower":not lower_error.is_empty()}
+	if not upper_error.is_empty():held_fronts.upper=true
+	if not lower_error.is_empty():held_fronts.lower=true
+	blocked_reason=upper_error if not upper_error.is_empty() else lower_error
+
+func _travel(delta: float) -> void:
+	_update_holds()
 	var next = values()
 	for key in channels:
-		if key=="20.6" and not upper_error.is_empty():continue
-		if key in FRONTS.lower and not lower_error.is_empty():continue
+		if key=="20.6" and held_fronts.has("upper"):continue
+		if key in FRONTS.lower and held_fronts.has("lower"):continue
 		next[key] = move_toward(channels[key].value,channels[key].goal,delta/spec.duration)
 	for key in channels:channels[key].value = next[key]
 	_pose()
@@ -317,4 +328,7 @@ func validate(data: Variant, _candidate: AssemblyModel = null, _world: Dictionar
 func apply(data: Dictionary) -> void:
 	if not validate(data).is_empty():return
 	channels = data.channels.duplicate(true);moving = data.moving
-	blocked_reason = "";held_fronts.clear();_pose();_show_stations()
+	blocked_reason = "";held_fronts.clear();_pose()
+	for front in stations:
+		stations[front].press=0.0;stations[front].shown=-1.0;stations[front].button.position=stations[front].rest
+	_show_stations()
