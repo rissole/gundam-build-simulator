@@ -177,6 +177,22 @@ class Continuity(unittest.TestCase):
             self.assertTrue(.8 - 1e-4 <= bottom <= .825, f'{build}: bottom {bottom:.4f}')
 
 
+class HeelPadTargets(unittest.TestCase):
+    """The heel pad's sleeve aim points (assembly-definitions.json, mirrored
+    into right_heel_pad) sit on their own FA-02 sleeves' bores, in the pad's
+    part frame, 11 mm under the pad."""
+
+    def test_sleeve_targets_follow_their_fa02_sleeves(self):
+        sys.path.insert(0, str(TOOLS))
+        import foot_sources as fs
+        slots = json.loads((ASSETS / 'assembly-definitions.json').read_text())['assemblies']['heel_pad']['slots']
+        for sid, slot in slots.items():
+            if not sid.startswith('sleeve_'):
+                continue
+            at = fs.to_frame('FA-302__001', fs.position(slot['pose_source']))
+            self.assertLess(abs(slot['target'][0] - at[0]) + abs(slot['target'][2] - at[2]), .001, sid)
+
+
 class AcceptedModels(unittest.TestCase):
     """A model GLB counts only once a reviewed commit lists it in
     ACCEPTED_MODEL_GLBS; until then every check ignores it."""
