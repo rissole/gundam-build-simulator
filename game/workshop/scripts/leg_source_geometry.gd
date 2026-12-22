@@ -55,9 +55,47 @@ static func exact_mesh(content: Dictionary, uid: String) -> Mesh:
 	var mesh = shared_mesh(sources[original], true)
 	return mesh if original == uid else preload("res://scripts/mirrored_sources.gd").reflected(mesh)
 
+## Unindexed triangles in build order, indexed by SurfaceTool on commit as if
+## each vertex had been added to it (same vertices, normals and indices).
+class Builder extends RefCounted:
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+
+	func triangle(a: Vector3, b: Vector3, c: Vector3, normal: Vector3) -> void:
+		var face := (b - a).cross(c - a)
+		if face.length_squared() < 1e-18:
+			return
+		# Godot's exterior winding is clockwise.
+		if face.dot(normal) > 0:
+			var temporary = b
+			b = c
+			c = temporary
+		vertices.append(a)
+		vertices.append(b)
+		vertices.append(c)
+		normals.append(normal)
+		normals.append(normal)
+		normals.append(normal)
+
+	func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, normal: Vector3) -> void:
+		triangle(a, b, c, normal)
+		triangle(a, c, d, normal)
+
+	func commit() -> ArrayMesh:
+		var surface = SurfaceTool.new()
+		if vertices.is_empty():
+			surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		else:
+			var arrays: Array = []
+			arrays.resize(Mesh.ARRAY_MAX)
+			arrays[Mesh.ARRAY_VERTEX] = vertices
+			arrays[Mesh.ARRAY_NORMAL] = normals
+			surface.create_from_arrays(arrays, Mesh.PRIMITIVE_TRIANGLES)
+		surface.index()
+		return surface.commit()
+
 static func make_mesh(descriptor: Dictionary, exact: bool = false) -> ArrayMesh:
-	var surface = SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var surface = Builder.new()
 	for shape in descriptor.primitives:
 		var center = vec(shape.get("center", [0, 0, 0]))
 		match shape.shape:
@@ -70,7 +108,7 @@ static func make_mesh(descriptor: Dictionary, exact: bool = false) -> ArrayMesh:
 				var faces = mesh.get_faces()
 				for i in range(0, faces.size(), 3):
 					var normal = -(faces[i + 1] - faces[i]).cross(faces[i + 2] - faces[i]).normalized()
-					_triangle(surface, center + faces[i], center + faces[i + 1], center + faces[i + 2], normal)
+					surface.triangle(center + faces[i], center + faces[i + 1], center + faces[i + 2], normal)
 			"sphere":
 				_sphere(surface, center, shape.radius, PI, false, segments(shape.radius, exact), exact)
 			"hemisphere_shell":
@@ -82,7 +120,7 @@ static func make_mesh(descriptor: Dictionary, exact: bool = false) -> ArrayMesh:
 				# The equatorial annulus closes the shell's material thickness.
 				for i in range(count):
 					var j = (i + 1) % count
-					_quad(surface, center + Vector3(outer[i].x, 0, outer[i].y), center + Vector3(outer[j].x, 0, outer[j].y), center + Vector3(inner[j].x, 0, inner[j].y), center + Vector3(inner[i].x, 0, inner[i].y), Vector3.DOWN)
+					surface.quad(center + Vector3(outer[i].x, 0, outer[i].y), center + Vector3(outer[j].x, 0, outer[j].y), center + Vector3(inner[j].x, 0, inner[j].y), center + Vector3(inner[i].x, 0, inner[i].y), Vector3.DOWN)
 			"tube", "ring_plate":
 				var start: float = shape.get("start_degrees", 0) * PI / 180.0
 				var end: float = shape.get("end_degrees", 360) * PI / 180.0
@@ -116,7 +154,6 @@ static func make_mesh(descriptor: Dictionary, exact: bool = false) -> ArrayMesh:
 				for opening in shape.get("rect_holes", []):
 					contours.append(_rectangle(Vector2(opening[0], opening[1]), Vector2(opening[2], opening[3])))
 				_extrude(surface, contours, size.y, _axis_basis(shape.get("axis", "y")), center)
-	surface.index()
 	return surface.commit()
 
 ## True when the axis is a named axis or a vector along one coordinate axis.
@@ -151,16 +188,27 @@ static func _add_holes(contours: Array[PackedVector2Array], shape: Dictionary, e
 		var count = HOLE_SEGMENTS if exact else mini(HOLE_SEGMENTS, segments(opening[2]))
 		contours.append(circle(opening[2], Vector2(opening[0], opening[1]), count))
 
-static func _extrude(surface: SurfaceTool, contours: Array[PackedVector2Array], length: float, basis: Basis, center: Vector3) -> void:
+static func _extrude(surface: Builder, contours: Array[PackedVector2Array], length: float, basis: Basis, center: Vector3) -> void:
 	var points = PackedVector2Array()
 	for contour in contours:
 		points.append_array(contour)
 	var triangles = Geometry2D.triangulate_delaunay(points)
+	# Every point's place on the two faces, posed once for the caps and walls.
+	var bottom = PackedVector3Array()
+	var top = PackedVector3Array()
+	bottom.resize(points.size())
+	top.resize(points.size())
+	for i in range(points.size()):
+		var p = points[i]
+		bottom[i] = center + basis * Vector3(p.x, -1.0 * length / 2.0, p.y)
+		top[i] = center + basis * Vector3(p.x, 1.0 * length / 2.0, p.y)
+	var down = basis * Vector3.UP * -1.0
+	var up = basis * Vector3.UP * 1.0
 	for i in range(0, triangles.size(), 3):
-		var a = points[triangles[i]]
-		var b = points[triangles[i + 1]]
-		var c = points[triangles[i + 2]]
-		var centroid = (a + b + c) / 3.0
+		var ia = triangles[i]
+		var ib = triangles[i + 1]
+		var ic = triangles[i + 2]
+		var centroid = (points[ia] + points[ib] + points[ic]) / 3.0
 		if not Geometry2D.is_point_in_polygon(centroid, contours[0]):
 			continue
 		var inside_hole = false
@@ -170,26 +218,21 @@ static func _extrude(surface: SurfaceTool, contours: Array[PackedVector2Array], 
 				break
 		if inside_hole:
 			continue
-		for sign_value in [-1.0, 1.0]:
-			var normal = basis * Vector3.UP * sign_value
-			_triangle(surface, center + basis * Vector3(a.x, sign_value * length / 2.0, a.y),
-				center + basis * Vector3(b.x, sign_value * length / 2.0, b.y),
-				center + basis * Vector3(c.x, sign_value * length / 2.0, c.y), normal)
+		surface.triangle(bottom[ia], bottom[ib], bottom[ic], down)
+		surface.triangle(top[ia], top[ib], top[ic], up)
+	var offset = 0
 	for contour_index in range(contours.size()):
 		var contour = contours[contour_index]
 		for i in range(contour.size()):
-			var a = contour[i]
-			var b = contour[(i + 1) % contour.size()]
-			var delta = b - a
+			var j = (i + 1) % contour.size()
+			var delta = contour[j] - contour[i]
 			var normal = basis * Vector3(delta.y, 0, -delta.x).normalized()
 			if contour_index > 0:
 				normal = -normal
-			_quad(surface, center + basis * Vector3(a.x, -length / 2, a.y),
-				center + basis * Vector3(b.x, -length / 2, b.y),
-				center + basis * Vector3(b.x, length / 2, b.y),
-				center + basis * Vector3(a.x, length / 2, a.y), normal)
+			surface.quad(bottom[offset + i], bottom[offset + j], top[offset + j], top[offset + i], normal)
+		offset += contour.size()
 
-static func _sphere(surface: SurfaceTool, center: Vector3, radius: float, end: float, inward: bool, count: int, exact: bool) -> void:
+static func _sphere(surface: Builder, center: Vector3, radius: float, end: float, inward: bool, count: int, exact: bool) -> void:
 	# Full spheres keep an even ring count so the equator (and bounds) stay exact.
 	var rings = 24 if end > PI * .75 else 12
 	if not exact:
@@ -205,23 +248,7 @@ static func _sphere(surface: SurfaceTool, center: Vector3, radius: float, end: f
 			var v2 = Vector3(sin(b) * cos(right), cos(b), sin(b) * sin(right))
 			var v3 = Vector3(sin(b) * cos(left), cos(b), sin(b) * sin(left))
 			var normal = (v0 + v1 + v2 + v3).normalized() * (-1 if inward else 1)
-			_quad(surface, center + v0 * radius, center + v1 * radius, center + v2 * radius, center + v3 * radius, normal)
-
-static func _triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, normal: Vector3) -> void:
-	if (b - a).cross(c - a).length_squared() < 1e-18:
-		return
-	# Godot's exterior winding is clockwise.
-	if (b - a).cross(c - a).dot(normal) > 0:
-		var temporary = b
-		b = c
-		c = temporary
-	for point in [a, b, c]:
-		surface.set_normal(normal)
-		surface.add_vertex(point)
-
-static func _quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, normal: Vector3) -> void:
-	_triangle(surface, a, b, c, normal)
-	_triangle(surface, a, c, d, normal)
+			surface.quad(center + v0 * radius, center + v1 * radius, center + v2 * radius, center + v3 * radius, normal)
 
 static func vec(values: Array) -> Vector3:
 	return Vector3(values[0], values[1], values[2])
