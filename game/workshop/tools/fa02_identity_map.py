@@ -270,6 +270,41 @@ def clip_harnesses(path=WIRING_FIX):
     return result
 
 
+def harness_route(harness, path=WIRING_FIX):
+    """One harness's centreline as wiring_fix.py forms it (parsed, not run),
+    in foot mm: `points` run from the box port's face, 49 mm straight out of
+    the port, through the route's points to the plug elbow's end; `radii` are
+    the bend radii at the interior points (0 where the run is straight); the
+    parked plug is (face, axis from the face along the plug, length)."""
+    text = Path(path).read_text()
+    values = {}
+    for node in ast.parse(text).body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            values[node.targets[0].id] = node.value
+    routes = {ast.literal_eval(k): v for k, v in zip(values['ROUTES'].keys, values['ROUTES'].values)}
+    port, points, radii, end = routes[harness].elts[:4]   # (port, points, radii, end, clips, codes, stock)
+    unit = {'X': (1, 0, 0), 'Y': (0, 1, 0), 'Z': (0, 0, 1)}
+    def vector(node):
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+            return tuple(-c for c in vector(node.operand))
+        return unit[node.id] if isinstance(node, ast.Name) else tuple(ast.literal_eval(node))
+    assert isinstance(end, ast.Call) and end.func.id == 'elbow', ast.dump(end)
+    face, axis, length, bend = tuple(ast.literal_eval(end.args[0])), vector(end.args[1]), ast.literal_eval(end.args[2]), vector(end.args[3])
+    # The script's own constants: the port face Y, the straight run out of the
+    # port, and how far the elbow's end drops from the plug.
+    import re
+    face_y = int(re.search(r'P = V\(\(u, (\d+), hgt\)\)', text).group(1))
+    lead = int(re.search(r'path\(\[P - (\d+) \* Y, \*points, last\], radii\)', text).group(1))
+    drop = int(re.search(r'return bits, e \+ V\(B\) \* (\d+)', text).group(1))
+    u, height = ast.literal_eval(values['PORTS'])[ast.literal_eval(port)]
+    elbow = [f + a * length for f, a in zip(face, axis)]
+    radii = ast.literal_eval(radii)
+    points = ast.literal_eval(points)
+    radii = radii if isinstance(radii, list) else [radii] * len(points)
+    route = [(u, face_y, height), (u, face_y - lead, height), *points, tuple(e + b * drop for e, b in zip(elbow, bend))]
+    return dict(points=route, radii=[0, *radii], plug=dict(face=face, axis=axis, length=length))
+
+
 # ----------------------------------------------------------------- helpers
 def nearest(sources, targets, metric):
     """Greedy global nearest pairing of two equal lists; deterministic ties."""

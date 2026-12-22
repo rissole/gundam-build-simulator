@@ -99,16 +99,18 @@ source("LG-100__001", "LG-100", [0, 1.395, 0], [
 # Cut the key through the bottom flange too; its top is closed by the beam above.
 sources["LG-100__001"]["primitives"][0]["rect_holes"] = [[0, 0, .182, .102]]
 item("LG-100__001", "lg-shin", "support:leg_shin_rack")
-# FA-605-L, the main input harness, from the FA-02 model (07c route,
-# models/foot-fa02/src/wiring_fix.py ROUTES['FA-605-L']; foot mm, +X inner,
-# +Y forward, +Z up): it leaves the box's port 0 and parks its shin plug along
-# +Y at (343, 15..103, 1410), face to the rear, 50 mm clear of the shin beam.
+# FA-605-L, the main input harness, from the FA-02 model (07c route, read from
+# models/foot-fa02/src/wiring_fix.py ROUTES['FA-605-L'] by
+# fa02_identity_map.harness_route; foot mm, +X inner, +Y forward, +Z up): it
+# leaves the box's port 0 and parks its shin plug along +Y at (343, 15..103,
+# 1410), face to the rear, 50 mm clear of the shin beam.
+import fa02_identity_map  # noqa: E402
 def godot_m(p): return [p[0]/1000, p[2]/1000, -p[1]/1000]
-INPUT_ROUTE = [(225, 628, 565), (225, 579, 565), (225, 540, 565), (225, 300, 700), (235, -160, 700),
-               (235, -160, 1066), (343, -160, 1224), (343, 103, 1224), (343, 103, 1376)]
-INPUT_RADII = [0, 115, 128, 117, 130, 108, 109]   # bend radii at the interior points (the first is straight)
-PLUG_FACE, PLUG_LENGTH = (343, 15, 1410), 88
-plug_axis = [0, 0, 1]                  # the parked plug's face looks rearward (foot -Y)
+_route = fa02_identity_map.harness_route('FA-605-L')
+INPUT_ROUTE, INPUT_RADII = _route['points'], _route['radii']   # radii at the interior points (0: straight)
+PLUG_FACE, PLUG_LENGTH = _route['plug']['face'], _route['plug']['length']
+PLUG_ALONG = _route['plug']['axis']      # from the plug's face along its body
+plug_axis = [-PLUG_ALONG[0], -PLUG_ALONG[2], PLUG_ALONG[1]]   # Godot axes; the face looks back along the plug (rearward)
 plug_center = godot_m(PLUG_FACE)
 socket_center = [p+.034*a for p, a in zip(plug_center, plug_axis)]
 # The socket's stay leaves its inboard side for the shin beam's outer face.
@@ -289,7 +291,7 @@ def fillet_path(points, radii, step=math.radians(15)):
     return out
 input_points = [godot_m(p) for p in fillet_path(INPUT_ROUTE, INPUT_RADII)]
 # The plug: up from the route's end to its body's rear end, then along it to the face.
-input_points += [godot_m((PLUG_FACE[0], PLUG_FACE[1]+PLUG_LENGTH, PLUG_FACE[2])), godot_m(PLUG_FACE)]
+input_points += [godot_m([f+a*PLUG_LENGTH for f, a in zip(PLUG_FACE, PLUG_ALONG)]), godot_m(PLUG_FACE)]
 sampled = input_points
 input_collision = []
 for begin, end in zip(sampled, sampled[1:]):
