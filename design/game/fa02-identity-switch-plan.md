@@ -1,7 +1,7 @@
 # FA-02 foot: identity switch plan
 
-Plan, 2026-12-22; revised the same day after review. Phases 0–4 are built
-(§9 notes); Phase 5 waits for 08b.
+Plan, 2026-12-22; revised the same day after review. Phases 0–5 are built
+(§9 notes); only the leg-owned flange washers and bolts are still placeholders.
 It carries out the user's
 [decisions of 2026-12-22](fa02-game-foot-scope.md#decisions-user-2026-12-22):
 FA-02 ids and meshes become the foot's sources now. It replaces the scope doc's
@@ -71,7 +71,8 @@ of any kind.
 - An accepted model GLB that adds an id not in the map fails `--check`. Adding
   one takes a deliberate map change (§2).
 - After Phase 5 the test shrinks to the pending-id contract: model ids stay
-  stable, and any pending ids that remain are listed.
+  stable, and any pending ids that remain are listed. (Done: `--check` is the
+  contract since Phase 5, and the FA-01 rebuild is `--audit`; §9.)
 
 The generators don't read the map. They build from FA-02 data (§3). The map is
 the transition audit, the guide for updating test fixtures, and the model runs'
@@ -93,7 +94,8 @@ transform, using the rigid-group motions the pose overlay would have applied:
 - **Forefoot group, +140 mm Y with H** (dimensions.md): FA-220-E/F, FA-230-E/F,
   FA-221/222 `__005/006` and their fasteners.
   - FA-220-E then holds the FA-02 base eye (0, 790, 520). Its seat stays 34 mm
-    under the Z440 boss until 08b, as in actuators.blend's stale context.
+    under the Z440 boss until 08b, as in actuators.blend's stale context. (Since
+    Phase 5 the 08b model sits on the boss.)
 - **Pitch cradle eye stack**: moves by FA-02 eye − FA-01 eye, as shipped today.
 - **Unchanged**: the ankle core, the ring clevis (FA-220-B), the roll clevises
   and pins (06b moved no eye), FA-230-A–D and the leg-owned bolts.
@@ -563,7 +565,7 @@ Each phase merges on its own with the routine suite green
 | 2. 08a arrival, with D01 upward | §2's 08a data: ring and adapter roots, prop stops, adapter stand, ring-clevis offsets. D01 upward with the modelled FA-220-A and the 08a Opus bolts. The bore check returns. **No interim block.** | 1–1.5 d | When 08a Astra and Opus are accepted (Astra 08a launches 2026-12-22). Awaiting playtest. |
 | 3. Right-foot shells | Mirrored FA-400–405 in the right-foot context; collision; spreader, pallet and store clearance. | 0.5 d | After Phase 1. Can ride with it. |
 | 4. Foot Bay tidy | Layout page, then §6's moves for the chosen option, and the pad-code cleanup. | 1–1.5 d | After question 2 and leg rig pass 2. User approval (accepted equipment). |
-| 5. 08b arrival | §2's 08b data. The identity test shrinks to the pending-id contract. | 0.5–1 d | When 08b Astra and Opus are accepted. |
+| 5. 08b arrival | §2's 08b data. The identity test shrinks to the pending-id contract. | 0.5–1 d | When 08b Astra and Opus are accepted. Built 2026-12-23; awaiting playtest. |
 
 Total: about 8.5–11.5 agent-days. Phases 0, 1, 3 and 4 are about 7–9; the two
 arrivals add 1.5–2.5. The pose overlay was 4–5 days. The switch costs more
@@ -989,6 +991,61 @@ it (`foot_bay_audit`).
   foot rig." and "Empty pallet" "Crane the empty pallet from the foot rig to
   its rest beside the right foot." C01's "from the Foot Bay" stays true.
 
+**Phase 5 built (2026-12-23), awaiting playtest.** 08b (Astra mounts,
+accepted at 4 in review r1; the Opus hardware came with the Phase 2 sync) is
+in the game. Where it differs from §2 and §4, or adds to them:
+- **Accepted.** `ACCEPTED_MODEL_GLBS` lists core, mounts and hardware: every
+  model GLB. `pending.glb` drops from 17 to 8 placeholders, all leg-owned:
+  W-36`__021–024` and H-36090`__001–004`, which wait for their own Opus pass.
+  The map is unchanged.
+- **Frames.** All nine 08b ids keep their node origins (inside their parts).
+  The frames move 21–266 mm from the placeholders': stop E most (it now hangs
+  under FA-102, below the axle), clevis E 157 mm (onto its Z440 boss). Part
+  numbers and titles are unchanged (the design list's letters equal the
+  models' `part_id`s). The nine part images are re-rendered from the models.
+  No home, kit slot, crane datum or layout value moves: the layout and the
+  other authors' outputs regenerate byte-identical, and `foot-build-content.json`
+  only gains the mounts GLB in `foot_glbs`. The core prop's sweep assert, which
+  runs against every part fitted while it stands, passes against the modelled
+  roll stops and clevis C.
+- **Identity test.** `fa02_identity_map.py --check` is the pending-id contract
+  over the checked-in table: every id a FOOT_GLBS GLB supplies is in it once,
+  in the GLB its row names, with its owner and stack partner; no row's id is
+  missing from its GLB; and the ids no GLB supplies are exactly
+  `STILL_PENDING`, drawn by `pending.glb`. It no longer reads the FA-01
+  manifest. The full FA-01 → FA-02 rebuild and its §1 asserts stay as
+  `--audit` (passes). `test_foot_sources` gains `PendingIdContract`: the
+  listed set, and refusals for a renamed, dropped, newly modelled or moved id.
+- **Pages** (the 08b doc fixes, a0ddfc6):
+  - **H06:** FA-220-F carries no lever, and the stops bear on FA-106 (E under
+    the axle, F on its pad at 30°). The stops no longer wait for the lever
+    clevis (their `requires_state` and refusal are gone; the forefoot actuator
+    keeps both at D06). `build-steps.csv` H06 follows H05 only (it listed
+    H02). New goal for approval: "Bolt both forefoot stops on FA-102." (it
+    said "against the lever").
+  - **K07, K08:** the roll stops and clevis C bolt up from below. Their
+    drawings look up from inboard and behind, as D01's does, with each washer
+    and bolt backed out down its hole. **H06**'s drawing looks in from
+    inboard, almost level: E's bolts back out downward, F's upward.
+  - **D03, D06:** each eye-pin set is drawn backed out toward its head, in
+    fitting order (pin, keeper, washer, screw), along the keeper screw's axis.
+    C's reversed pin (review r1) shows going in from below, D's from above.
+    D03 is seen from behind, D06 from above the outer side.
+  - Unchanged: C03, D05 (clevis E on FA-102's boss: the goal stays true) and
+    H02. Aims stay at each part's mesh centre: `foot_aim_visibility_test`
+    passes with no known exceptions (728 aim points). Its two NARROW notes,
+    the FA-211 forefoot bushings at 5/51 and 7/54, are the same on main.
+- **Placeholder clashes:** 1 pair (`author_foot_sources.py --overlaps`):
+  the leg-owned flange bolt H-36090`__003` in FA-201 (FA-02's tap is 54
+  deep; the FA-01 M36 × 90 runs into solid adapter). Before Phase 5: 45.
+- **Saves:** no slot or identity changed, so old saves load.
+- **Checked:** the routine suite and `stage_sequence_test` (46 checks).
+  `workshop_surfaces_test` missed only its 5 s timing check under heavy load:
+  6.2 s, the same as with main's foot assets in the same minute.
+- **Strings:** one changed goal for approval (H06, above); one refusal cut on
+  the H06 stops ("Fit the lever clevis first.", kept at D06). Drawing titles
+  unchanged.
+
 ## 10. Risks
 
 - **Part frames.**
@@ -1007,7 +1064,8 @@ it (`foot_bay_audit`).
     budget.
   - FPS is measured only on request. The 5 FPS foot roll stays deferred to the
     merge pass.
-- **Placeholders overlap FA-02 parts.**
+- **Placeholders overlap FA-02 parts.** (Since Phase 5 only the leg-owned
+  flange bolt H-36090`__003`, in FA-201.)
   - Pending FA-01 meshes sit where FA-01 put them: the stops near FA-02's new
     ears, the adapter near the rebuilt cradle, FA-220-E under its boss.
   - The Phase 0 report lists every overlap.

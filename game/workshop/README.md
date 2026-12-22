@@ -662,12 +662,13 @@ Manual selection never supplies construction permission or service access.
 
 The foot's game sources are the FA-02 model GLBs, copied byte for byte into
 `assets/foot-fa02/` by `tools/author_foot_sources.py`, which also writes each
-part's frame (`sources.json`) and the FA-01 placeholders of parts FA-02 has
-not modelled yet (`pending.glb`). The old `foot-fa01.glb` and its merge tool
+part's frame (`sources.json`) and the FA-01 placeholders of ids FA-02 has
+not modelled yet (`pending.glb`; since Phase 5 only the leg-owned flange
+washers and bolts). The old `foot-fa01.glb` and its merge tool
 are gone (design/game/fa02-identity-switch-plan.md). After an FA-02 re-export,
 rerun the author chain above, `render_part_images.py`, and the headless import.
 
-FA-01 source identities were allocated by the checked-in [semantic role registry](../../models/foot-fa01/src/source-identities.json), not generation order; `tools/fa02_identity_map.py` maps them onto the FA-02 ids. New roles need explicit unused IDs; existing IDs remain fixed. Hardware connections name their bolt/washer pairs. Scenario `instance_id` identifies a physical item, while optional `source_id` identifies reusable geometry (defaulting to `instance_id` for existing scenarios). Slot `pose_source` still selects the receiving geometry and orientation independently of the consumed item.
+FA-01 source identities were allocated by the checked-in [semantic role registry](../../models/foot-fa01/src/source-identities.json), not generation order; `tools/fa02_identity_map.py` maps them onto the FA-02 ids; its `--check` is the id contract (model ids keep their map rows, and the ids still pending are listed in `STILL_PENDING`), and `--audit` reruns the FA-01 rebuild. New roles need explicit unused IDs; existing IDs remain fixed. Hardware connections name their bolt/washer pairs. Scenario `instance_id` identifies a physical item, while optional `source_id` identifies reusable geometry (defaulting to `instance_id` for existing scenarios). Slot `pose_source` still selects the receiving geometry and orientation independently of the consumed item.
 
 Check identity stability and the foot sources independently of gameplay:
 
