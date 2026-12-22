@@ -22,6 +22,7 @@ const EquipmentMotion = preload("res://scripts/equipment_motion.gd")
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 const SolePallets = preload("res://scripts/sole_pallets.gd")
+const PlayerNames = preload("res://scripts/player_names.gd")
 ## Manual rows, by the state each leaves (manual_effect).
 const MANUAL_COMMANDS = ["lift:sole","lift:travel","drive:rig","turn:seat","drive:back_off","lift:low","turn:upright","drive:home","lift:home","turn:under","lift:pallet","drive:in","lift:handover"]
 const EFFECTS = {
@@ -427,9 +428,19 @@ func _jog_plan(action: String) -> Array:
 	return []
 
 ## A lever at its end of travel: the clack's reason (never toasted).
+## A lever at the end of its travel says what to do instead (user rule,
+## 2026-12-23: a verb and the thing): move it the other way if that runs,
+## otherwise use the next lever that can move, otherwise the foot clamp at
+## the seat or the foot cradle at dispatch.
+const WAYS = {"lift+":"up","lift-":"down","drive+":"toward the leg rig","drive-":"back","turn+":"over","turn-":"back"}
 func _end_reason(action: String) -> String:
-	if action.begins_with("lift"):return "The sole support is parked." if park>=1-EPS else "The sole support is at handover."
-	return "The foot rig is at dispatch." if action.ends_with("-") else "The foot rig is at the seat."
+	var id := action.left(-1)
+	var other: String = KIT[id][1] if action.ends_with("+") else KIT[id][0]
+	if _runs(other):return "Move the "+str(LEVER_LABELS[id]).to_lower()+" "+str(WAYS[other])+"."
+	for next in ["lift","drive","turn"]:
+		if next!=id and (_runs(KIT[next][0]) or _runs(KIT[next][1])):return "Use the "+str(LEVER_LABELS[next]).to_lower()+" next."
+	return "Use the foot clamp next." if axis_stop("drive") in ["rig","back_off"] else "Finish the foot cradle work first."
+func _runs(jog_action: String) -> bool:return jog_error(jog_action).is_empty() and not _jog_plan(jog_action).is_empty()
 
 ## Why a jog may not run from here (empty: it may, or it is at its end).
 func jog_error(action: String) -> String:
@@ -725,7 +736,15 @@ func motion_error(from: float, to: float, pullback: float = -1, park_to: float =
 		# Machine-motion wording for who or what is in the way (EquipmentMotion).
 		for group in groups:group.erase("error")
 		return str(EquipmentMotion.sweep(self,groups,samples+2,func(weight: float) -> Transform3D:return pose_at(lerpf(from,to,weight)),ignored).get("error",""))
-	return Sweep.sweep(get_world_3d().direct_space_state,groups,samples,func(weight: float) -> Transform3D:return pose_at(lerpf(from,to,weight)),PhysicsLayers.ALL,ignored,equipment_id).get("error","")
+	var hit: Dictionary = Sweep.sweep(get_world_3d().direct_space_state,groups,samples,func(weight: float) -> Transform3D:return pose_at(lerpf(from,to,weight)),PhysicsLayers.ALL,ignored,equipment_id)
+	# A part or build in the way is named, with what to do (user rule: a verb and the thing).
+	var collider: Variant = hit.get("collider")
+	if not str(hit.get("error","")).is_empty() and collider is Node:
+		var named: String = PlayerNames.body(game.model,collider)
+		if not named.is_empty():
+			named = PlayerNames.inline(named)
+			return "The "+named+" blocks the foot rig. Move the "+named+" clear."
+	return str(hit.get("error",""))
 
 ## The floor and the pit's own solids: the support passes through the slotted floor plate.
 func pit_rids() -> Array[RID]:

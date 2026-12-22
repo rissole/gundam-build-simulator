@@ -331,6 +331,9 @@ func kit_error(id: String, direction: int) -> String:
 			if not kit_at_end(id,d):reasons.push_front(reason)
 			else:reasons.append(reason)
 		return reasons[0]
+	# The toe carriage wheel and both clamps roll with the frame: on its side
+	# they ride on top, out of reach.
+	if id in ["carriage","toe","clamps"] and roll_stop()!="0":return "Roll the foot upright first."
 	if KIT[id].size()==1:
 		# A toggle only goes the other way from where it rests.
 		if (direction>0)==_kit_closed(id):return ""
@@ -686,11 +689,13 @@ func busy_reason(subject: String) -> String:
 	if subject in ["foot_transfer","crane",FOOT] and moving:return "Wait for the foot cradle to stop."
 	return ""
 
-## The rig holds the parts it joins; undo the work on them first.
+## The ring and forefoot, once joined, stay joined: no player action undoes
+## them, so Z there does nothing and says nothing (user rule, 2026-12-23: a
+## line with nothing for the player to do is dropped).
 func undo(owner: String) -> Dictionary:
 	if owner==FOOT and not game.model.assemblies[FOOT].history.is_empty():
 		var sid: String = game.model.assemblies[FOOT].history.back().slot
-		if sid in [RING,FOREFOOT]:return {"handled":true,"error":"The foot cradle holds the joined part."}
+		if sid in [RING,FOREFOOT]:return {"handled":true,"error":""}
 	return {"handled":false,"error":""}
 
 # ------------------------------------------------------------------ crane station role

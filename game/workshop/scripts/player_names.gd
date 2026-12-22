@@ -10,7 +10,7 @@ const EQUIPMENT = {
 	"foot_jig":"Foot cradle","module_supports":"module stand","core_guide":"core guide",
 	"backpack_hinge":"backpack hinge","arm_cassette":"arm cassette","left_shoulder":"shoulder stand",
 	"right_shoulder":"shoulder stand","leg_rail":"leg rail","left_lift":"work lift","right_lift":"work lift",
-	"left_shelf":"lift shelf","right_shelf":"lift shelf","service_crane":"crane","foot_carrier":"foot carrier",
+	"left_shelf":"lift shelf","right_shelf":"lift shelf","service_crane":"crane","foot_carrier":"foot rig",
 	"joint_restraints":"joint brace","workshop_access":"gantry","mobile_platform":"mobile platform",
 	"rope_access":"rope rig","work_stands":"workbench stand","hip_rig":"hip rig","sole_pallets":"sole pallet",
 }

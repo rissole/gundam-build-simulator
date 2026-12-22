@@ -127,6 +127,9 @@ func run() -> void:
 		await throw(jig,"roll",1.0,30)
 		expect(jig.roll_stop()=="90" and jig.kit.grab.get("spent",false),"P01: at 90° it stops and the lever kicks back")
 		await let_go()
+	# On its side, every handle riding the frame refuses with one reason (never a blank prompt).
+	for id in ["toe","clamps","carriage"]:
+		expect(jig.kit_error(id,0)=="Roll the foot upright first." and jig.action_error("kit:"+id)=="Roll the foot upright first.","at 90° the "+id+" handle says \"Roll the foot upright first.\" (got \""+jig.action_error("kit:"+id)+"\")")
 	expect(stages._foot_fill("foot",["P"]).is_empty(),"supplied sole pads")
 	await step_off()
 	await supply(jig,{"roll_deg":2.5})
@@ -138,6 +141,7 @@ func run() -> void:
 	# R01: the foot rig lift lever raises the sole support to the pads.
 	# Every handle glows when cued, the console's levers included (A6).
 	var cue: Array=carrier.manual_control_entries({"command":"lift:sole"})
+	expect(carrier.kit_error("lift",-1)=="Move the foot rig lift up.","R01: parked, the lift lever down says to move it up (got \""+carrier.kit_error("lift",-1)+"\")")
 	expect(cue.size()==1 and cue[0].get("kit_id","")=="lift" and carrier.manual_control_entries({"command":"lift:handover"}).is_empty(),"R01: the manual cues the console's lift lever, only the way it can go")
 	if await take(carrier,"lift","R01 foot rig lift","Move"):
 		await throw(carrier,"lift",1.0,16)
