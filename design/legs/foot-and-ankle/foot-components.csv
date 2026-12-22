@@ -1,11 +1,11 @@
 part_id,name,subassembly,category,qty_per_leg,handed,finish,visibility,status,source
-FA-100-A,Rear rail with positive-X ledge,foot-frame,structure,1,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/parts.md#frame
-FA-100-B,Rear rail with negative-X ledge,foot-frame,structure,1,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/parts.md#frame
+FA-100-A,Outer rear rail,foot-frame,structure,1,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/parts.md#frame
+FA-100-B,Inner rear rail,foot-frame,structure,1,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/parts.md#frame
 FA-101,Rear crossmember,foot-frame,structure,1,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/parts.md#frame
 FA-102,Front crossmember with fixed hinge supports,foot-frame,structure,1,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/parts.md#frame
 FA-103-L,Fixed ankle cradle with outer actuator outrigger,foot-frame,structure,1,yes,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/parts.md#frame
-FA-104-A,Forefoot rail with positive-X ledge,forefoot,structure,1,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/parts.md#frame
-FA-104-B,Forefoot rail with negative-X ledge,forefoot,structure,1,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/parts.md#frame
+FA-104-A,Outer forefoot rail,forefoot,structure,1,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/parts.md#frame
+FA-104-B,Inner forefoot rail,forefoot,structure,1,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/parts.md#frame
 FA-105,Toe crossmember,forefoot,structure,1,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/parts.md#frame
 FA-106,Hinge beam with moving lugs,forefoot,structure,1,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/parts.md#frame
 FA-107-A,Crossmember two-hole nut plate,foot-frame,structure,4,no,gunmetal,hidden,modelled (LG-01-3D-01),foot-and-ankle/parts.md#frame

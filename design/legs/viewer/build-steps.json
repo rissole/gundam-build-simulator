@@ -5,14 +5,14 @@
   "parts": {
     "FA-100-A.001": {
       "part_id": "FA-100-A",
-      "part_name": "Rear rail with positive-X ledge",
+      "part_name": "Outer rear rail",
       "subassembly": "foot-frame",
       "category": "structure",
       "armor": false
     },
     "FA-100-B.001": {
       "part_id": "FA-100-B",
-      "part_name": "Rear rail with negative-X ledge",
+      "part_name": "Inner rear rail",
       "subassembly": "foot-frame",
       "category": "structure",
       "armor": false
@@ -40,14 +40,14 @@
     },
     "FA-104-A.001": {
       "part_id": "FA-104-A",
-      "part_name": "Forefoot rail with positive-X ledge",
+      "part_name": "Outer forefoot rail",
       "subassembly": "forefoot",
       "category": "structure",
       "armor": false
     },
     "FA-104-B.001": {
       "part_id": "FA-104-B",
-      "part_name": "Forefoot rail with negative-X ledge",
+      "part_name": "Inner forefoot rail",
       "subassembly": "forefoot",
       "category": "structure",
       "armor": false

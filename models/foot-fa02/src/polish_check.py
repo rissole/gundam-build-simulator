@@ -69,8 +69,8 @@ for s in (-1, 1):
             if 1074 <= y <= 1126 and 280 <= z <= 640 and (hin[0] is None or abs(abs(hin[0].x) - .720) > .0005):
                 miss.append(('pocket', s, y, z, None if hin[0] is None else round(hin[0].x * 1000, 1)))
 print('fender skin rays: %d misses' % len(miss), miss[:6])
-for n in ('FA-100-A.001 Rear rail with positive-X ledge', 'FA-100-B.001 Rear rail with negative-X ledge'):
-    rail = bpy.data.objects[n]
+for pid in ('FA-100-A.001', 'FA-100-B.001'):
+    rail = next(o for o in bpy.data.objects if o.name.startswith(pid + ' '))
     oe = rail.evaluated_get(dg)
     me = oe.to_mesh()
     heads = [rail.matrix_world @ v.co for v in me.vertices]

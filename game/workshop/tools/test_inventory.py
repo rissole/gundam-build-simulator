@@ -84,6 +84,7 @@ ROUTINE = (
     'test_progress_video',
     'visual_models_test',
     'test_visual_model_rules',
+    'test_player_text_axes',  # No positive-X / -Z / X+ in player-facing titles, labels, goals, signs or script strings (playtest 2026-12-23).
     'test_workshop_layout',  # Zone grid, aisles, corridors, flow and fixed bin slots on the generated layout (organisation strategy).
     'state_test',
     'supported_model_test',

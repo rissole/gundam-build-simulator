@@ -28,24 +28,24 @@
   "fa-100-a": {
    "family": "FA-100-A",
    "variant": "foot",
-   "title": "FA-100-A · Rear rail with positive-X ledge",
-   "short_title": "Rear rail with positive-X ledge",
+   "title": "FA-100-A · Outer rear rail",
+   "short_title": "Outer rear rail",
    "carry_class": "two_hand",
    "catalogue_image": "res://assets/part-images/fa-100-a.png"
   },
   "fa-100-b": {
    "family": "FA-100-B",
    "variant": "foot",
-   "title": "FA-100-B · Rear rail with negative-X ledge",
-   "short_title": "Rear rail with negative-X ledge",
+   "title": "FA-100-B · Inner rear rail",
+   "short_title": "Inner rear rail",
    "carry_class": "two_hand",
    "catalogue_image": "res://assets/part-images/fa-100-b.png"
   },
   "fa-104-a": {
    "family": "FA-104-A",
    "variant": "foot",
-   "title": "FA-104-A · Forefoot rail with positive-X ledge",
-   "short_title": "Forefoot rail with positive-X ledge",
+   "title": "FA-104-A · Outer forefoot rail",
+   "short_title": "Outer forefoot rail",
    "carry_class": "two_hand",
    "catalogue_image": "res://assets/part-images/fa-104-a.png",
    "collision_shapes": [
@@ -132,8 +132,8 @@
   "fa-104-b": {
    "family": "FA-104-B",
    "variant": "foot",
-   "title": "FA-104-B · Forefoot rail with negative-X ledge",
-   "short_title": "Forefoot rail with negative-X ledge",
+   "title": "FA-104-B · Inner forefoot rail",
+   "short_title": "Inner forefoot rail",
    "carry_class": "two_hand",
    "catalogue_image": "res://assets/part-images/fa-104-b.png",
    "collision_shapes": [
