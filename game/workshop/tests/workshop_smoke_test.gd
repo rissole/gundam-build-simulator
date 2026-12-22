@@ -22,6 +22,7 @@ func run() -> void:
 	expect(off.is_empty(),"the booted foot sources are sources.json's %d part frames %s"%[records.size(),str(off.slice(0,4))])
 	var posed: Array=["robot-content.json","pitch-workshop.json","foot-build-content.json","leg-prototype-content.json"].filter(func(name):return JSON.parse_string(FileAccess.get_file_as_string("res://assets/"+name)).has("source_poses"))
 	expect(not game.config.has("source_poses") and posed.is_empty(),"no content carries a source pose overlay "+str(posed))
+	right_foot_armour(game)
 	var room=game.equipment.get_equipment("orientation")
 	expect(room.manual=="none" and not game.hud.manual.visible and game.model.integrity_errors().is_empty(),"a fresh workshop starts with no manual held and valid ownership")
 	# The closed orientation room hides the hangar; show it again so the checks
@@ -58,3 +59,44 @@ func run() -> void:
 	var passed=checks.all(func(c):return c.passed)
 	print("WORKSHOP_SMOKE ","PASS " if passed else "FAIL ",checks.size()," checks")
 	game.free();quit(0 if passed else 1)
+
+## FA-02 Phase 3: the prepared right foot shows the foot's shells and their
+## captive collars mirrored (context, not stock; no -R part numbers). The
+## shells collide (FOOT_COLLIDER_FAMILIES); the pocket-sized collars don't.
+## Each looks as the left part: its mesh reflected in X, the same surface
+## materials, and its winding reversed with the reflection, so its faces still
+## point along their normals (no inside-out faces).
+func right_foot_armour(game: Node) -> void:
+	const ARMOUR=["FA-400","FA-401","FA-402","FA-403","FA-404","FA-405"]
+	var body: Node=game.runtime.node("right_foot")
+	var shown: Dictionary={};var solid: Dictionary={}
+	for child in body.get_node("MirroredPreparedFootContext").get_children():
+		if child is MeshInstance3D:shown[String(child.get_meta("source_uid",""))]=child
+	for child in body.get_children():
+		if child is CollisionShape3D:solid[String(child.get_meta("source_uid",""))]=true
+	var armour: Array=game.config.get("right_foot_context",[]).filter(func(uid):return uid.get_slice("__",0).trim_suffix("-L") in ARMOUR)
+	expect(armour.size()==25 and armour.all(func(uid):return shown.has("R-"+uid)),"the prepared right foot shows the 5 shells and 20 collars, mirrored (%d)"%armour.size())
+	expect(armour.all(func(uid):return solid.has("R-"+uid)==not uid.begins_with("FA-405")),"its mirrored shells collide and their collars don't")
+	var flip:=Transform3D(Basis.FLIP_X,Vector3.ZERO)
+	var unlike: Array=[]
+	for uid in armour.filter(func(uid):return shown.has("R-"+uid)):
+		var left: Mesh=game.source[uid].mesh;var visual: MeshInstance3D=shown["R-"+uid];var right: Mesh=visual.mesh
+		var box: AABB=flip*left.get_aabb()
+		var same_finish: bool=visual.material_override==null and right.get_surface_count()==left.get_surface_count() and range(left.get_surface_count()).all(func(s):return right.surface_get_material(s)==left.surface_get_material(s))
+		var agree: float=faces_agree(left)
+		if not (same_finish and right.get_aabb().position.is_equal_approx(box.position) and right.get_aabb().size.is_equal_approx(box.size) and agree>0.9 and absf(faces_agree(right)-agree)<0.001):unlike.append(uid)
+	expect(unlike.is_empty(),"each mirrored shell and collar is its left part reflected, in the same finish, faces outward "+str(unlike))
+
+## Share of triangles whose clockwise winding agrees with their vertex normals.
+static func faces_agree(mesh: Mesh) -> float:
+	var agree:=0;var total:=0
+	for surface in mesh.get_surface_count():
+		var arrays: Array=mesh.surface_get_arrays(surface)
+		var points: PackedVector3Array=arrays[Mesh.ARRAY_VERTEX];var normals: PackedVector3Array=arrays[Mesh.ARRAY_NORMAL]
+		var indices: PackedInt32Array=arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX]!=null else PackedInt32Array(range(points.size()))
+		for i in range(0,indices.size(),3):
+			var face:=(points[indices[i+2]]-points[indices[i]]).cross(points[indices[i+1]]-points[indices[i]])
+			if face.length_squared()<1e-14:continue
+			total+=1
+			if face.dot(normals[indices[i]]+normals[indices[i+1]]+normals[indices[i+2]])>0:agree+=1
+	return float(agree)/maxf(1,total)

@@ -716,11 +716,13 @@ BUILDS = [
     # down beside the jig (crane_ride_clearance_test); now 4 cm clear of it.
     dict(id='adapter', definition='ankle_adapter', label='Roll adapter', base='FA-201__001', home=on_kit_table(resting('FA-201__001'), .95)),
 ]
-# The right foot keeps the prepared FA-01 context it showed before this build existed.
-# The shells and their collars stay off it until Phase 3 mirrors them.
+# The prepared right foot shows every foot source its own slots don't hold,
+# mirrored as R- (workshop_world.gd _mirror_foot_context), shells and collars
+# included (FA-02 Phase 3; user, 2026-12-22: "mirror the shells"). They are
+# context, not stock, so the left-only -L families need no -R numbers.
 old_items = {p.get('source_id', p['instance_id']) for p in CONFIG['parts']+LEG['parts']+ROBOT['parts']}
-hidden = {'FA-400', 'FA-401', 'FA-402', 'FA-403', 'FA-404', 'FA-405'}
-right_context = sorted((u for u in SOURCES if u not in old_items and base(u) not in hidden), key=fs.natural)
+right_context = sorted((u for u in SOURCES if u not in old_items), key=fs.natural)
+assert {base(u) for u in right_context} >= {'FA-400', 'FA-401', 'FA-402', 'FA-403', 'FA-404', 'FA-405'}
 # Foot kit families (the Foot Bay racks), big two-hand parts first.
 kit = collections.OrderedDict()
 for rec in new_items:
