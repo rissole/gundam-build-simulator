@@ -56,14 +56,8 @@ func setup() -> void:
 	game.add_child(game.hud)
 	game._make_ghost()
 	game.journey = preload("res://scripts/stock_policy.gd").new(game)
-	# Retain just mesh resources and source transforms from the imported foot.
-	var imported = load("res://assets/foot-fa01.glb").instantiate()
-	for node in imported.get_children():
-		if not node is MeshInstance3D:continue
-		var fields = node.name.split("__")
-		game.source[fields[0]+"__"+fields[1]] = {"mesh":node.mesh,"transform":node.transform,"family":fields[0]}
-	imported.free()
-	preload("res://scripts/workshop_content.gd").apply_source_poses(game.source,game.config.get("source_poses",{}))
+	# The foot's sources as the workshop loads them: FA-02 meshes in their part frames.
+	game.source.merge(preload("res://scripts/foot_sources.gd").load_sources(game.config.foot_glbs))
 	for item in game.model.items.values():
 		if item.location!="bin" or game.type_sources.has(item.kind):continue
 		game.type_sources[item.kind] = item.source_id
@@ -322,7 +316,7 @@ func collect_and_hang() -> void:
 	expect(game.model.assemblies.roll_drive.location=="station:prep7","Ordinary left click suspends the actuator at stand E, beside the foot jig")
 	# Its drive cartridge first (a hand part), then the first washer through the preview.
 	game.automation.fill("roll_drive",1)
-	var slot := "W-12__073"
+	var slot := "W-12__1001"  # BR01's first washer (FA-02 roll motor stack)
 	aim(game.components.slot_point("roll_drive",slot),1.3)
 	button(true)
 	button(false)
@@ -469,7 +463,7 @@ func run() -> void:
 	await frames(4)
 	builds()
 	recover_motor()
-	collect_from_shelf("FA-510","FA-510__001")
+	collect_from_shelf("FA-510-A","FA-510__001")
 	collect_from_shelf("HD-110","HD-MASK__001")
 	collect_and_hang()
 	finished_builds()

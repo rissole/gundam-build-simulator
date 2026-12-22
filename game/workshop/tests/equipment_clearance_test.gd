@@ -84,6 +84,7 @@ func run() -> void:
 	blockout=game.leg_layout.blockout
 	query.shape=probe;query.collide_with_areas=false
 	_leg_states()
+	_foot_envelope()
 	_foot_states()
 	_hip_states()
 	_empty_return_sweeps()
@@ -417,6 +418,23 @@ func _leg_states() -> void:
 	_cradle_records(rail._state())
 
 # --- Foot rig, crane and carrier ---------------------------------------------
+
+## The coarse foot boxes hold the FA-02 foot: every source in
+## assets/foot-fa02/sources.json (foot frame: x inner, y up from the sole, -z
+## forward) lies inside foot_shell or ankle_guards, the ankle at robot X −1.10.
+func _foot_envelope() -> void:
+	var boxes: Array=LEG_BOXES.filter(func(entry):return entry.id in ["foot_shell","ankle_guards"])
+	var outside: Array=[]
+	var records: Dictionary=preload("res://scripts/foot_sources.gd").data().sources
+	for uid in records:
+		var lo: Array=records[uid].bounds.source[0];var hi: Array=records[uid].bounds.source[1]
+		var held: bool=boxes.any(func(entry):
+			var e:=1e-4
+			return float(lo[0])-1.10>=float(entry.x[0])-e and float(hi[0])-1.10<=float(entry.x[1])+e \
+				and -float(hi[2])>=float(entry.y[0])-e and -float(lo[2])<=float(entry.y[1])+e \
+				and float(lo[1])>=float(entry.z[0])-e and float(hi[1])<=float(entry.z[1])+e)
+		if not held:outside.append(uid)
+	expect(outside.is_empty(),"the coarse foot boxes hold every FA-02 foot source "+str(outside.slice(0,4)))
 
 func _foot_states() -> void:
 	var boxes=foot_boxes()

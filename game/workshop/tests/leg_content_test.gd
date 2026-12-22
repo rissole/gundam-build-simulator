@@ -236,9 +236,11 @@ func geometry_checks() -> void:
 			expect(not hits("LG-120__001", Vector3(x + .0115, 5.915, z), Vector3(x + .0115, 5.965, z)), "Spar flange clears M24 shank above tapped fork")
 	for uid in ["LG-130__001", "LG-130__002"]:
 		expect(not hits(uid, Vector3(-.30, 5.1, 0), Vector3(.30, 5.1, 0)), "Bearing has clear journal: " + uid)
-	var plug = Vector3(.250, 1.400, -.100)
-	var plug_axis = Vector3(.080, .160, -.050).normalized()
-	var side = plug_axis.cross(Vector3.BACK).normalized()
+	# FA-605-L's parked shin plug (FA-02 07c): along foot +Y at (343, 15..103, 1410)
+	# mm, its face looking rearward (Godot +Z); the shin's socket sleeve takes it.
+	var plug = Vector3(.343, 1.410, -.015)
+	var plug_axis = Vector3(0, 0, 1)
+	var side = plug_axis.cross(Vector3.UP).normalized()
 	for offset in [Vector3.ZERO, side * .016, -side * .016]:
 		expect(not hits("LG-100__001", plug + plug_axis * .016 + offset, plug + plug_axis * .049 + offset), "Shin electrical sleeve clears actual source plug collar")
 	expect(hits("LG-100__001", plug + plug_axis * .016 + side * .022, plug + plug_axis * .049 + side * .022), "Electrical sleeve has surrounding receiver material")
@@ -261,22 +263,24 @@ func geometry_checks() -> void:
 		expect(not hits("PV-110__001", Vector3(x, -.36, z), Vector3(x, -.27, z)), "Socket flange has aligned receiver tap bore")
 		expect(hits("PV-110__001", Vector3(x + .0115, -.36, z), Vector3(x + .0115, -.27, z)), "Socket receiver retains tap-drill material for M24 threads")
 	expect(sources["PV-120__001"].mesh.get_faces() == sources["PV-120__002"].mesh.get_faces(), "Ring halves are geometrically identical manufactured copies")
-	var scene = load("res://assets/foot-fa01.glb").instantiate()
-	for node in scene.get_children():
-		if not node is MeshInstance3D: continue
-		var sections = String(node.name).split("__")
-		var uid = sections[0] + "__" + sections[1]
-		sources[uid] = {"mesh":node.mesh,"transform":node.transform}
-		if uid in ["W-24__035", "W-12__001"]:
-			var mesh_bounds: AABB = node.transform * node.mesh.get_aabb()
-			var expected = Vector3(.044,.004,.044) if uid.begins_with("W-24") else Vector3(.024,.0025,.024)
-			expect(mesh_bounds.size.is_equal_approx(expected), "Actual FA-01 washer mesh matches shared catalogue dimensions: " + uid)
-			var center = mesh_bounds.get_center()
-			var radius: float = .013 if uid.begins_with("W-24") else .0065
-			expect(not hits(uid,center+Vector3(radius-.0002,-.005,0),center+Vector3(radius-.0002,.005,0)), "Actual FA-01 washer clears canonical bore: " + uid)
-			expect(hits(uid,center+Vector3(radius+.001,-.005,0),center+Vector3(radius+.001,.005,0)), "Actual FA-01 washer has flat bearing annulus: " + uid)
-		if uid.begins_with("H-36090") or uid in ["W-36__021", "W-36__022", "W-36__023", "W-36__024"]:
-			var definition = data.assemblies.left_leg.slots["ankle/" + uid]
-			var position = Geometry.vec(definition.snap_position)
-			expect(position.is_equal_approx(node.position + Vector3(0, .03, 0)), "Reused source origin is corrected only for shin plate thickness: " + uid)
-	scene.free()
+	# The foot's sources, as the workshop loads them (FA-02 part frames).
+	var foot_glbs: Array = document("foot-build-content.json").foot_glbs
+	var foot: Dictionary = preload("res://scripts/foot_sources.gd").load_sources(foot_glbs)
+	for uid in foot:sources[uid] = foot[uid]
+	expect(hits("FA-605__001", Vector3(.30, 1.41, -.06), Vector3(.39, 1.41, -.06)), "FA-605-L's parked shin plug lies along +Y in its part frame")
+	expect(not hits("FA-605__001", plug + plug_axis * .010 + Vector3(-.03, 0, 0), plug + plug_axis * .010 + Vector3(.03, 0, 0)), "Nothing of FA-605-L sits past its plug face")
+	# FA-02 washers (W-12__001 is FA-02's W-12__3002): polygonal 44 / 24 mm rims
+	# (43.2 / 23.5 mm across the box), 4 / 2.5 mm thick; their bores clear the
+	# M24 / M12 shank and a flat annulus surrounds it.
+	for spec in [["W-24__035", .044, .004, .012, .014], ["W-12__3002", .024, .0025, .006, .0075]]:
+		var uid: String = spec[0]
+		var mesh_bounds: AABB = sources[uid].transform * sources[uid].mesh.get_aabb()
+		var rim: float = maxf(mesh_bounds.size.x, mesh_bounds.size.z)
+		expect(absf(mesh_bounds.size.y - spec[2]) < .00001 and rim > spec[1] * .97 and rim <= spec[1] + .00001, "Actual FA-02 washer mesh matches shared catalogue dimensions: " + uid)
+		var center = mesh_bounds.get_center()
+		expect(not hits(uid, center + Vector3(spec[3], -.005, 0), center + Vector3(spec[3], .005, 0)), "Actual FA-02 washer clears its bolt's shank: " + uid)
+		expect(hits(uid, center + Vector3(spec[4], -.005, 0), center + Vector3(spec[4], .005, 0)), "Actual FA-02 washer has flat bearing annulus: " + uid)
+	for uid in ["H-36090__001", "H-36090__002", "H-36090__003", "H-36090__004", "W-36__021", "W-36__022", "W-36__023", "W-36__024"]:
+		var definition = data.assemblies.left_leg.slots["ankle/" + uid]
+		var position = Geometry.vec(definition.snap_position)
+		expect(position.is_equal_approx(sources[uid].transform.origin + Vector3(0, .03, 0)), "Reused source origin is corrected only for shin plate thickness: " + uid)

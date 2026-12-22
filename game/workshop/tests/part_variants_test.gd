@@ -1,6 +1,10 @@
 extends "res://tests/kit/harness.gd"
 ## Exercise interchangeable stock with physical identities deliberately swapped.
 const SHARED_FAMILIES = ["FA-526", "FA-527", "FA-528", "FA-221", "FA-222"]
+## FA-02 models each pitch end sensor with its captive wiring routed in place
+## (07c re-clocked sensor 1), so the two FA-528 meshes differ in their cables.
+## They are one part (FA-02 numbers both FA-528) and stay interchangeable.
+const ROUTED_CABLES = ["FA-528"]
 const VARIANT_FAMILIES = ["FA-524", "FA-525", "FA-529", "FA-220"]
 var model = AssemblyModel.new()
 var swapped: Dictionary = {}
@@ -58,41 +62,31 @@ func install_slot(assembly: String, sid: String) -> void:
 		tested_swaps.append(source)
 	expect(model.integrity_errors().is_empty(), "Ownership and inventory remain valid after: " + sid)
 
+## Interchangeable copies are the same part: equal geometry in their own part
+## frames (the foot's sources are FA-02 meshes re-based into their frames, so
+## copies of one model share one mesh; any other pair is compared vertex by vertex).
 func audit_geometry() -> void:
-	var scene = load("res://assets/foot-fa01.glb").instantiate()
-	var sources: Dictionary = {}
-	for node in scene.get_children():
-		if node is MeshInstance3D:
-			var sections = String(node.name).split("__")
-			sources[sections[0] + "__" + sections[1]] = node
+	var glbs: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/foot-build-content.json")).foot_glbs
+	var sources: Dictionary = preload("res://scripts/foot_sources.gd").load_sources(glbs)
 	for family in SHARED_FAMILIES:
-		var first: MeshInstance3D = sources[family + "__001"]
-		var second: MeshInstance3D = sources[family + "__002"]
-		var a: PackedVector3Array = first.mesh.get_faces()
-		var b: PackedVector3Array = second.mesh.get_faces()
-		var equal: bool = not a.is_empty() and a.size() == b.size()
+		var first: Mesh = sources[family + "__001"].mesh
+		var second: Mesh = sources[family + "__002"].mesh
+		var a: PackedVector3Array = first.get_faces()
+		var b: PackedVector3Array = second.get_faces()
+		var equal: bool = first == second
 		var max_error = 0.0
-		if equal:
-			# Imported nodes can bake orientation into their vertices. Compare the
-			# actual transformed vertices after removing only their translation.
-			var a_bounds = AABB(first.transform * a[0], Vector3.ZERO)
-			var b_bounds = AABB(second.transform * b[0], Vector3.ZERO)
-			for i in range(a.size()):
-				a[i] = first.transform * a[i]
-				b[i] = second.transform * b[i]
-				a_bounds = a_bounds.expand(a[i])
-				b_bounds = b_bounds.expand(b[i])
-			for i in range(a.size()):
-				a[i] -= a_bounds.get_center()
-				b[i] -= b_bounds.get_center()
-				max_error = maxf(max_error, a[i].distance_to(b[i]))
+		if not equal and not a.is_empty() and a.size() == b.size():
+			for i in range(a.size()):max_error = maxf(max_error, a[i].distance_to(b[i]))
 			if max_error >= 0.00001:
 				# Boolean triangulation can reorder equivalent vertices. The fallback
 				# compares both directions so an extra feature cannot be overlooked.
 				max_error = maxf(vertex_set_distance(a, b), vertex_set_distance(b, a))
 			equal = max_error < 0.00001
-		expect(equal, "Shared kind has equivalent imported vertices up to translation: %s (max error %.8f m)" % [family, max_error])
-	scene.free()
+		if family in ROUTED_CABLES:
+			var records: Dictionary = preload("res://scripts/foot_sources.gd").data().sources
+			expect(records[family + "__001"].part_id == records[family + "__002"].part_id, "Shared kind with routed cables is one FA-02 part number: " + family)
+			continue
+		expect(equal, "Shared kind has equal geometry in its part frame: %s (max error %.8f m)" % [family, max_error])
 
 func vertex_set_distance(a: PackedVector3Array, b: PackedVector3Array) -> float:
 	var largest = 0.0

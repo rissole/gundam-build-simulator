@@ -161,42 +161,20 @@ func run() -> void:
 	expect(body.get_child_count() == 0,"removed attachment frees its models")
 	body.free()
 	await look_demo_sources(Models.registry())
-	posed_pitch(Models.registry())
+	foot_outside_registry(Models.registry())
 	print("visual models fixture ",Time.get_ticks_msec()-started," ms")
 	finish()
 
-## Pitch parts whose FA-02 mesh changed shape around the same origin, so their
-## whole-mesh boxes sit apart from the FA-01 blockout's (author_pitch_actuator.py).
-const POSE_EXCEPTIONS = {"FA-528__001":"captive wiring","FA-528__002":"captive wiring","FA-521__001":"key ears",
-	"FA-516__001":"screw length","FA-517__001":"nut","FA-518__001":"rod","FA-519__001":"guide"}
-
-## Every posed pitch blockout (pitch-workshop.json source_poses) against the model
-## it maps to: whole-mesh box centres within 5 mm, bar the listed exceptions.
-func posed_pitch(data: Dictionary) -> void:
-	var poses: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/pitch-workshop.json")).source_poses
-	var source := {}
-	var foot: Node = load("res://assets/foot-fa01.glb").instantiate()
-	for node in foot.get_children():
-		if not node is MeshInstance3D:continue
-		var sections := String(node.name).split("__")
-		if sections.size() >= 2:source[sections[0]+"__"+sections[1]] = {"mesh":node.mesh,"transform":node.transform}
-	foot.free()
-	preload("res://scripts/workshop_content.gd").apply_source_poses(source,poses)
-	var off: Array = []
-	var exceptions := {}
-	var checked := 0
-	for uid in poses:
-		var entry: Dictionary = data.instances.get(uid,{})
-		if entry.is_empty():continue
-		var node := Models.model_node(data,entry.source,entry.node)
-		var model_box: AABB = node.transform*node.mesh.get_aabb()
-		var blockout: AABB = source[uid].transform*source[uid].mesh.get_aabb()
-		var d := model_box.get_center().distance_to(blockout.get_center())
-		checked += 1
-		if POSE_EXCEPTIONS.has(uid):exceptions[uid] = snappedf(d*1000,.1)
-		elif d > .005:off.append("%s %.1f mm" % [uid,d*1000])
-	expect(checked == 91 and off.is_empty(),"posed pitch blockouts sit on their mapped models within 5 mm (%d checked) %s" % [checked,off])
-	expect(exceptions.size() == POSE_EXCEPTIONS.size() and exceptions.values().all(func(mm):return mm > 5 and mm < 140),"the known exceptions (re-made meshes) are still mapped, 5–140 mm off "+str(exceptions))
+## The foot is not in the registry: its FA-02 GLBs are its sources, read through
+## assets/foot-fa02/sources.json (scripts/foot_sources.gd), so no registry
+## instance names a foot source and no registry source reads a foot GLB.
+func foot_outside_registry(data: Dictionary) -> void:
+	var foot: Dictionary = preload("res://scripts/foot_sources.gd").data()
+	var named: Array = data.instances.keys().filter(func(uid):return foot.sources.has(uid) or foot.sources.has(uid.trim_prefix("R-")))
+	var glbs: Array = []
+	for name in foot.glbs:glbs.append(String(name).get_file())
+	var reading: Array = data.sources.keys().filter(func(id):return str(data.sources[id].get("path","")).get_file() in glbs or str(data.sources[id].get("path","")).contains("foot-"))
+	expect(named.is_empty() and reading.is_empty(),"the foot's sources stay out of the visual model registry "+str(named.slice(0,4))+str(reading))
 
 func vertices(mesh: Mesh) -> int:
 	var total := 0

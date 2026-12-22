@@ -38,6 +38,52 @@ func operate(machine: Node, action: String) -> int:
 	expect(error.is_empty() and not machine.moving,machine.equipment_id+" finishes "+action+": "+str(machine.blocked_reason))
 	return ticks if error.is_empty() and not machine.moving else -1
 
+## FA-02 sole parts: the clamp beams clear them and the sole pallet covers them.
+const SOLE_PARTS=["FA-300__001","FA-301__001","FA-302__001","FA-302__002","FA-303__001","FA-303__002","FA-304__001","FA-304__002"]
+
+## A foot part's world box through its slot (FA-02 meshes sit in their part frames).
+func part_box(game: Node, owner: String, uid: String) -> AABB:
+	var definition: Dictionary=game.model.definitions.assemblies[game.model.assemblies[owner].definition]
+	for sid in definition.slots:
+		if str(definition.slots[sid].get("pose_source",""))==uid:return game.runtime.slot_pose(owner,sid)*game.source[uid].mesh.get_aabb()
+	return AABB()
+
+func node_box(node: Node3D) -> AABB:
+	return node.global_transform*(node as MeshInstance3D).mesh.get_aabb()
+
+## Distance between two boxes; 0 when they touch or overlap.
+func gap(a: AABB, b: AABB) -> float:
+	var d:=Vector3.ZERO
+	for i in 3:d[i]=maxf(0.0,maxf(a.position[i]-b.end[i],b.position[i]-a.end[i]))
+	return d.length()
+
+func nearest(boxes: Array, parts: Array) -> float:
+	var least:=INF
+	for a in boxes:
+		for b in parts:least=minf(least,gap(a,b))
+	return least
+
+## The jig's FA-02 fit with the frame clamped and the forefoot on the carriage
+## at BUILD: the rear jaws clear the FA-100 rails, the toe jaws the FA-104 rails
+## and the clamp beams every sole part's place.
+func jig_fit(game: Node, jig: Node) -> void:
+	var rear: Array=jig.find_children("RearJaw*","MeshInstance3D",true,false).map(node_box)
+	var toe: Array=jig.find_children("ToeJaw*","MeshInstance3D",true,false).map(node_box)
+	var beams: Array=jig.find_children("ClampBeam*","MeshInstance3D",true,false).map(node_box)
+	var rails: Array=["FA-100__001","FA-100__002"].map(func(uid):return part_box(game,"foot",uid))
+	var fore: Array=["FA-104__001","FA-104__002"].map(func(uid):return part_box(game,"forefoot",uid))
+	var sole: Array=SOLE_PARTS.map(func(uid):return part_box(game,"foot",uid))
+	expect(jig.rear_clamps_closed and rear.size()==4 and nearest(rear,rails)>.005,"the closed rear jaws clear the FA-100 rails (%.3f m)"%nearest(rear,rails))
+	expect(toe.size()==2 and nearest(toe,fore)>.005,"the toe jaws clear the FA-104 rails (%.3f m)"%nearest(toe,fore))
+	expect(beams.size()==2 and nearest(beams,sole)>.005,"the clamp beams clear every FA-02 sole part (%.3f m)"%nearest(beams,sole))
+	# Sole pallet #1's plate covers every FA-02 sole part (sole frame: x, z).
+	var pallet: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://assets/workshop-layout.json")).workshop.rail.pallet
+	var records: Dictionary=preload("res://scripts/foot_sources.gd").data().sources
+	var outside: Array=SOLE_PARTS.filter(func(uid):
+		var box: Array=records[uid].bounds.source
+		return maxf(-float(box[0][0]),float(box[1][0]))>float(pallet.width)/2 or float(box[0][2])<float(pallet.centre)-float(pallet.length)/2 or float(box[1][2])>float(pallet.centre)+float(pallet.length)/2)
+	expect(outside.is_empty(),"the sole pallet's plate covers every FA-02 sole part "+str(outside))
+
 ## The whole route at its authored segment durations, in 0.1 s ticks.
 func route_ticks(carrier: Node) -> int:
 	var seconds: float=0.0
@@ -58,6 +104,7 @@ func run() -> void:
 	expect(game.model.milestone("foot","cradle_secured") and game.model.assemblies.foot.slots["FA-103__001"]=="FA-103__001","the cradle rode the crane and is bolted down")
 	var crane=game.equipment.get_equipment("service_crane")
 	expect(crane.station=="park" and crane.attached_count()==0 and crane.next_route()=="socket_l","the crane parked after the cradle trip; the hip rig's left socket is its next load")
+	jig_fit(game,jig)
 	# Interlocks name one reason on the control.
 	expect(jig.action_error("prop-")=="The prop is retracted.","the prop refuses below its lowest stop")
 	expect(carrier.action_error("advance")=="Raise the sole support first.","the carrier refuses to travel while parked")
@@ -93,7 +140,13 @@ func run() -> void:
 	await stand(game,clear)
 	hold(carrier,"sole+",false)
 	expect(carrier.park==0.0 and not carrier.moving,"it resumes once clear and reaches handover")
+	var stowed: Array=jig.carriage_node.find_children("*","MeshInstance3D",true,false).map(node_box)
+	var toe_cap: AABB=part_box(game,"foot","FA-400__001")
+	expect(nearest(stowed,[toe_cap])>=.10,"the stowed toe carriage stands 0.10 m or more off the FA-02 toe cap (%.3f m)"%nearest(stowed,[toe_cap]))
 	expect(stages.command(jig,"clamps").is_empty() and stages._foot_fill("foot",["A"]).is_empty(),"sole and armour complete")
+	var stops: Array=carrier.find_children("LocatedSoleEndStop*","MeshInstance3D",true,false).map(node_box)
+	var heel: Array=SOLE_PARTS.map(func(uid):return part_box(game,"foot",uid))
+	expect(stops.size()==2 and nearest(stops,heel)>.005 and stops.all(func(b):return heel.all(func(h):return b.position.z>=h.end.z)),"the sole end stops stand behind the FA-02 heel, clear of it (%.3f m)"%nearest(stops,heel))
 	expect(game.model.assemblies.foot.location=="support:foot_carrier" and carrier.park==0.0 and not jig.rear_clamps_closed,"opening the rear clamps over the raised sole support handed the foot over")
 	expect(jig.action_error("clamps")=="The foot is on the sole support.","the empty jig stays open")
 	expect(game.model.milestone("foot","complete") and game.model.integrity_errors().is_empty(),"the finished foot is complete with valid ownership")

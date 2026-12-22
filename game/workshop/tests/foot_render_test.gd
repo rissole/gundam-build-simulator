@@ -78,8 +78,8 @@ func run() -> void:
 	expect(outline.copies.size()==4,"outlines use physical pieces and exclude duplicate render proxies")
 	outline.free()
 	# Exercise real imported LODs/shadow topology without booting the workshop.
-	var scene=load("res://assets/foot-fa01.glb").instantiate()
-	var source: Mesh=scene.get_child(0).mesh
+	var scene=load("res://assets/foot-fa02/foot-fa02-frame.glb").instantiate()
+	var source: Mesh=scene.find_children("*","MeshInstance3D",true,false)[0].mesh
 	var mirrored: ArrayMesh=Mirror.reflect_mesh(source)
 	var original_lods=ImporterMesh.from_mesh(source);var reflected_lods=ImporterMesh.from_mesh(mirrored)
 	expect(mirrored.shadow_mesh!=null and vertices(mirrored)==vertices(source),"mirror preserves detailed geometry and optimized shadow mesh")

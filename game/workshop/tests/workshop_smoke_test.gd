@@ -15,6 +15,13 @@ func run() -> void:
 	expect(game.model.assemblies.foot.location=="support:foot_jig" and game.model.milestone("right_foot","complete"),"initial supports and supplied right foot are correct")
 	expect(["ring","forefoot","adapter","pitch","roll_drive","toe_drive","junction_box"].all(func(id):return game.model.assemblies[id].parent.is_empty()),"left foot subassemblies remain available to build")
 	expect(game.model.assemblies.foot.slots.values().all(func(uid):return str(uid).is_empty()),"the left foot starts as bare stock")
+	# The foot's sources are sources.json's part frames; no content poses them over.
+	var foot_sources=preload("res://scripts/foot_sources.gd")
+	var records: Dictionary=foot_sources.data().sources
+	var off: Array=records.keys().filter(func(uid):return not game.source.has(uid) or not game.source[uid].transform.is_equal_approx(foot_sources.frame(uid)))
+	expect(off.is_empty(),"the booted foot sources are sources.json's %d part frames %s"%[records.size(),str(off.slice(0,4))])
+	var posed: Array=["robot-content.json","pitch-workshop.json","foot-build-content.json","leg-prototype-content.json"].filter(func(name):return JSON.parse_string(FileAccess.get_file_as_string("res://assets/"+name)).has("source_poses"))
+	expect(not game.config.has("source_poses") and posed.is_empty(),"no content carries a source pose overlay "+str(posed))
 	var room=game.equipment.get_equipment("orientation")
 	expect(room.manual=="none" and not game.hud.manual.visible and game.model.integrity_errors().is_empty(),"a fresh workshop starts with no manual held and valid ownership")
 	# The closed orientation room hides the hangar; show it again so the checks

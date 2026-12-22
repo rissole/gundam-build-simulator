@@ -50,7 +50,6 @@ ROUTINE = (
     'part_variants_test',
     'parts_hall_test',
     'pickup_surfaces_test',
-    'pitch_interface_test',
     'pitch_model_test',
     'pockets_model_test',
     'rail_endpoint_test',

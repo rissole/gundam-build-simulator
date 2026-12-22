@@ -4,7 +4,9 @@ Runs fa02_identity_map.py --check and author_foot_sources.py --check, then
 checks sources.json against the GLBs on its own: every frame origin lies
 inside its part's bounds, frame · node_offset gives back the GLB node, every
 FA-02 instance is exactly one source, and pending.glb holds exactly the
-pending ids no model GLB supplies yet.
+pending ids no model GLB supplies yet. Continuity pins hold the build homes,
+the C01 cradle receiver and the leg's foot dock within 5 mm of their FA-01
+values, and the bench actuators resting on their worktops.
 
 Run: python3 -B -m unittest discover -s game/workshop/tests -p test_foot_sources.py
 """
@@ -114,6 +116,65 @@ class Sources(unittest.TestCase):
         self.assertEqual({h: sorted(n) for h, n in clips.items()},
                          {'FA-606__001': [1, 2, 3], 'FA-606__002': [4, 5, 6],
                           'FA-605__001': [7, 8, 9, 10, 11], 'FA-606__003': [12]})
+
+
+ASSETS = TOOLS.parent / 'assets'
+MM5 = .005
+
+
+class Continuity(unittest.TestCase):
+    """The identity switch keeps the foot where the workshop expects it
+    (plan §9 Phase 1): every value below is the pre-switch (FA-01) one, and the
+    FA-02 data must stay within 5 mm of it."""
+    # Build homes (world, m) and their turns, from main before the switch.
+    HOMES = {'ring': ([11.75, 0.86, 4.45], None), 'forefoot': ([11.75, 0.86, 5.55], [0, 0, 0]),
+             'roll_drive': ([19.5, 0.86177, 0.1], [0, 0, 90]), 'toe_drive': ([22.7, 0.86177, 0.1], [0, 0, 90]),
+             'junction_box': ([20.62, 0.86, -0.12], None), 'adapter': ([11.75, 1.12, 6.6], None),
+             'pitch': ([-5.45, 0.86177, 0.0], [0, 0, 90])}
+    # FA-01 source origins (foot-fa01.glb, the pitch pose overlay for FA-513__001)
+    # of the frames that place the foot on its equipment: the build roots, the
+    # C01 cradle and the adapter the leg docks on.
+    FA01 = {'FA-200__001': [0, .9091, 0], 'FA-104__001': [-.44, .32, -1.76], 'FA-600__001': [.3, .535, -.8],
+            'FA-201__001': [0, 1.085, 0], 'FA-103__001': [-.03, .77, -.37375],
+            'FA-513__001': [-.54, .62536, -.748], 'FA-513__002': [.45686, .91625, .45]}
+    CRADLE_RECEIVER = [14.07, 1.32, 4.92625]
+    FOOT_DOCK = {'snap_position': [0, .8, -.7], 'receiver': [14.1, 3.05, 10.2]}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.sources = json.loads(authoring.SOURCES_JSON.read_text())['sources']
+        cls.builds = {b['id']: b for name in ('foot-build-content.json', 'pitch-workshop.json')
+                      for b in json.loads((ASSETS / name).read_text())['builds']}
+
+    def test_build_homes_hold(self):
+        for build, (home, turn) in self.HOMES.items():
+            entry = self.builds[build]
+            self.assertLess(authoring.dist(entry['home'], home), MM5, build)
+            self.assertEqual(entry.get('home_rotation_degrees'), turn, build)
+            self.assertIn(entry['base'], self.sources, build)
+
+    def test_placing_frames_are_the_fa01_origins(self):
+        for uid, origin in self.FA01.items():
+            self.assertLess(authoring.dist(self.sources[uid]['frame']['position'], origin), MM5, uid)
+
+    def test_c01_cradle_receiver_and_leg_foot_dock_hold(self):
+        layout = json.loads((ASSETS / 'workshop-layout.json').read_text())
+        receiver = layout['crane']['tasks']['foot_cradle']['receiver_pose']
+        self.assertLess(authoring.dist(receiver['position'], self.CRADLE_RECEIVER), MM5)
+        self.assertEqual(receiver['rotation_degrees'], [0, 0, 0])
+        self.assertLess(authoring.dist(layout['foot_carrier']['receiver_pose']['position'], self.FOOT_DOCK['receiver']), MM5)
+        slot = json.loads((ASSETS / 'leg-prototype-definitions.json').read_text())['assemblies']['left_leg']['slots']['foot']
+        self.assertEqual(slot['pose_source'], 'FA-201__001')
+        self.assertLess(authoring.dist(slot['snap_position'], self.FOOT_DOCK['snap_position']), MM5)
+
+    def test_bench_actuators_rest_on_their_worktops(self):
+        """Each actuator root, placed at its home turned 90° about Z (local X
+        up), rests on the 0.80 m worktop: never below it, at most 25 mm over."""
+        for build in ('roll_drive', 'toe_drive', 'pitch'):
+            entry = self.builds[build]
+            lo, _ = self.sources[entry['base']]['bounds']['local']
+            bottom = entry['home'][1] + lo[0]
+            self.assertTrue(.8 - 1e-4 <= bottom <= .825, f'{build}: bottom {bottom:.4f}')
 
 
 class AcceptedModels(unittest.TestCase):
