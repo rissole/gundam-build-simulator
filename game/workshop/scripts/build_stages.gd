@@ -20,9 +20,10 @@ static var TITLES: Dictionary = _titles()
 const HIP_BUILDS = ["socket_l","socket_r","keel","yaw","lean"]
 ## Cartridge batches: built on the workbenches before each leg docks.
 const CYLINDERS = {"left":["cyl_1","cyl_2","cyl_3"],"right":["cyl_4","cyl_5","cyl_6"]}
-## Where stage setup hangs each batch: one cartridge per workbench, between its
-## two stands (the benches are free again once the left dock mounts batch A).
-const CYLINDER_BENCHES = ["bench_1_span","bench_2_span","bench_3_span"]
+## Where stage setup hangs each batch, first free first: one cartridge per
+## workbench, between its two stands (the benches are free again once the left
+## dock mounts batch A).
+const CYLINDER_BENCHES = ["bench_1_span","bench_2_span","bench_3_span","bench_4_span"]
 var game: Node
 ## Optional diagnostic observer, told before each staged control and given each
 ## fill, so an audit sees every control and connection in its working state.
@@ -492,7 +493,9 @@ func _hip_cylinders(side: String) -> String:
 	for index in range(3):
 		var build: String=CYLINDERS[side][index]
 		if not str(game.model.assemblies[build].location).begins_with("station:"):
-			var error: String=game.automation.suspend_at_station(build,CYLINDER_BENCHES[index])
+			var free: Array=CYLINDER_BENCHES.filter(func(span):return game.model.assemblies.values().all(func(a):return str(a.location)!="station:"+span))
+			if free.is_empty():return build+": every workbench is taken."
+			var error: String=game.automation.suspend_at_station(build,free[0])
 			if not error.is_empty():return build+": "+error
 		_fill(build)
 		if not game.model.milestone(build,"ready"):return build+": the supplied cartridge is not ready."

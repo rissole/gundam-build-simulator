@@ -35,7 +35,7 @@ func run() -> void:
 	var error: String=stages._hip_cylinders("left")
 	expect(error.is_empty() and ["cyl_1","cyl_2","cyl_3"].all(func(b):return game.model.milestone(b,"ready")),"batch A is ready: "+error)
 	var spans: Array=["cyl_1","cyl_2","cyl_3"].map(func(b):return game.model.assemblies[b].location)
-	expect(spans==Stages.CYLINDER_BENCHES.map(func(id):return "station:"+id),"one cartridge per workbench: "+str(spans))
+	expect(spans==Stages.CYLINDER_BENCHES.slice(0,3).map(func(id):return "station:"+id),"one cartridge per workbench: "+str(spans))
 	finish()
 
 ## A stage's runner; the hip stages resume after the steps this test drove.
