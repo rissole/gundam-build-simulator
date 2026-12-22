@@ -4,6 +4,7 @@ const Layout=preload("res://scripts/hangar_layout.gd")
 const Access=preload("res://scripts/workshop_access.gd")
 class World extends "res://tests/kit/model_workshop.gd":
 	var player: CharacterBody3D
+	var target: Dictionary = {}
 	var primitives=preload("res://scripts/primitives.gd").new()
 	func material(color: Color,metal: float=0.0) -> Material:return primitives.material(color,metal)
 	func box(parent: Node3D,at: Vector3,size: Vector3,mat: Material,solid: bool=false) -> MeshInstance3D:return primitives.box(parent,at,size,mat,solid)
@@ -36,7 +37,7 @@ func run() -> void:
 	var block=preload("res://scripts/workshop_blockout.gd").new();game.add_child(block)
 	block.spec={"access":Layout.layout().workshop.access,"elevators":Layout.layout().workshop.elevators,"groups":{}}
 	access=Access.new();game.add_child(access);access.setup(game,block);game.equipment.register(access)
-	expect(access.controls().size()==4 and access.get_child_count()==2,"one labelled row on each of two level banks")
+	expect(access.controls().size()==2 and access.get_child_count()==2,"one mushroom button on each of two level banks")
 	for bank in access.get_children():
 		var labels=[]
 		for node in bank.get_children():
@@ -44,7 +45,7 @@ func run() -> void:
 		var front="lower" if is_equal_approx(bank.position.y,8.4) else "upper"
 		expect(labels==[front.to_upper()+" GANTRY"],"each bank has only its own level’s row")
 		for action in Access.MANUAL_COMMANDS:
-			expect(access.controls().filter(func(entry):return bank.is_ancestor_of(entry.node) and entry.action==action).size()==(1 if action.begins_with(front) else 0),"bank exposes only its level’s action: "+action)
+			expect(access.controls().filter(func(entry):return bank.is_ancestor_of(entry.node) and entry.action==action).size()==(1 if action==front+"_open" else 0),"a shut bank's button offers only its level’s Open: "+action)
 	for front in ["upper","lower"]:
 		expect(access.front_closed(front) and not access.front_open(front),front+" starts fully closed")
 		expect(access.request(front+"_open").is_empty(),front+" opens by tap")
@@ -72,6 +73,7 @@ func run() -> void:
 		operate(other+"_close")
 		expect(access.front_closed(other),"occupant does not reserve the other front")
 	occupant.free();operate("upper_close");operate("lower_close")
+	_check_stations()
 	expect(access.manual_commands()==["upper_open","upper_close","lower_open","lower_close"],"manual commands follow panel order")
 	for action in access.manual_commands():
 		var front: String=action.get_slice("_",0);var open=action.ends_with("_open")
@@ -81,7 +83,8 @@ func run() -> void:
 		var stub=preload("res://tests/kit/manual_fronts.gd").new()
 		expect(stub.manual_effect(objective)==access.manual_effect(objective) and stub.manual_subject(objective)==access.manual_subject(objective) and stub.manual_hint(objective)==access.manual_hint(objective) and stub.command_label(action)==access.command_label(action),action+" manual stub matches the real fronts")
 		stub.free()
-		expect(access.manual_control_actions(objective)==[action] and access.manual_control_entries(objective).size()==1,action+" cues its one physical bank")
+		# Both fronts are shut here: each button offers Open, so only Open has a cue.
+		expect(access.manual_control_actions(objective)==[action] and access.manual_control_entries(objective).size()==(1 if open else 0),action+" cues its bank's button when the button offers it")
 		expect(access.manual_subject(objective)==("Upper gantry" if action.begins_with("upper") else "Lower gantry") and access.manual_hint(objective)==("20.6" if action.begins_with("upper") else "8.4")+" m, left lift",action+" names the panel")
 		expect(access.command_label(action)==("Open" if action.ends_with("open") else "Close"),action+" uses the panel's verb")
 	# A front reads open or closed as soon as its leaves start toward that goal.
@@ -134,3 +137,47 @@ func run() -> void:
 	var passed=checks.all(func(c):return c.passed)
 	print("GANTRY_FRONTS ","PASS " if passed else "FAIL ",checks.size()," checks")
 	game.free();quit(0 if passed else 1)
+
+func entry_for(front: String) -> Dictionary:
+	for entry in access.controls():
+		if entry.action.begins_with(front+"_"):return entry
+	return {}
+
+func leaves_at(front: String, phase: float) -> bool:
+	var leaves: Array=access.stations[front].leaves
+	return absf(leaves[0].rotation.z-PI/2*phase)<.002 and absf(leaves[1].rotation.z+PI/2*phase)<.002
+
+func lamp_shows(front: String, state: String) -> bool:
+	access._lamp_wait=0.0;access.physics(0.0)
+	return access.lamp_state(front)==state and access.stations[front].lamp.material_override==access._lamps[state]
+
+## The mushroom stations: one toggling button, a mimic that follows the leaves,
+## a press stroke only for the player's own press, and one lamp.
+func _check_stations() -> void:
+	for front in ["lower","upper"]:
+		if not access.front_closed(front):operate(front+"_close")
+		var station: Dictionary=access.stations[front]
+		expect(entry_for(front).action==front+"_open" and leaves_at(front,0.0) and lamp_shows(front,"green"),front+" shut: the button offers Open, the leaves lie across and the lamp is green")
+		access.request(front+"_open");access.physics(2.4)
+		var phase: float=access.front_phase(front)
+		expect(phase>.3 and phase<.5 and leaves_at(front,phase) and lamp_shows(front,"dark"),front+" moving: the leaves follow the front ("+str(phase)+") and the lamp is dark")
+		expect(entry_for(front).action==front+"_close" and entry_for(front).label==access.manual_subject({"command":front+"_close"})+" · Close",front+" opening: the same button now offers Close, which reverses the trip")
+		access.physics(6)
+		expect(access.front_open(front) and leaves_at(front,1.0) and lamp_shows(front,"green"),front+" open: the leaves stand raised and the lamp is green")
+		var rest: Vector3=station.rest
+		expect(station.button.position==rest,front+" a direct request never moves the mushroom")
+		game.target=entry_for(front)
+		expect(access.request(game.target.action).is_empty(),front+" the player's press is accepted")
+		access.physics(.05)
+		expect(station.button.position.z<rest.z-access.PRESS_TRAVEL*.9,front+" the player's press drives the mushroom in")
+		access.physics(access.PRESS_TIME)
+		expect(station.button.position==rest and entry_for(front).action==front+"_open",front+" the mushroom springs back and the button offers Open again")
+		game.target={};access.physics(6)
+		var occupant=Occupant.new();game.add_child(occupant);game.equipment.register(occupant);occupant.front=front
+		operate(front+"_open")
+		expect(lamp_shows(front,"red") and not access.action_error(entry_for(front).action).is_empty(),front+" refused Close: the lamp is red")
+		occupant.free();game.equipment.all()
+		expect(lamp_shows(front,"green"),front+" the lamp turns green when the refusal clears")
+		operate(front+"_close")
+	var saved: Dictionary=access.capture()
+	expect(saved.keys()==["version","channels","moving"],"the stations save nothing new")

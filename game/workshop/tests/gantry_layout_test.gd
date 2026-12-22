@@ -109,7 +109,7 @@ func panel_bounds(bank: Node3D) -> Array[AABB]:
 	return result
 
 func _check_panels() -> void:
-	expect(access.get_child_count()==2 and access.controls().size()==4,"two fixed banks with one Open/Close pair each")
+	expect(access.get_child_count()==2 and access.controls().size()==2,"two fixed banks with one mushroom button each")
 	for bank in access.get_children():
 		var lower=is_equal_approx(bank.position.y,8.4)
 		var tag="8.4" if lower else "20.6"
@@ -122,7 +122,7 @@ func _check_panels() -> void:
 		var clear=panel.all(func(box):return not box.intersects(walkway.grow(-.03)))
 		expect(is_equal_approx(bank.position.y,float(tag)) and hung and clear and bank.get_parent()==access,"bank hangs on its hinge front guard rail, off the apron walkway at "+tag)
 		var entries=access.controls().filter(func(entry):return bank.is_ancestor_of(entry.node))
-		expect(entries.map(func(entry):return entry.action)==[front+"_open",front+"_close"],"bank row matches its level at "+tag)
+		expect(entries.map(func(entry):return entry.action)==[front+"_open"],"bank button matches its level at "+tag)
 		var envelopes=panel_bounds(bank)
 		var collisions=[]
 		for step in 21:

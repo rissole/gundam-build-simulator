@@ -10,6 +10,17 @@ extends "res://scripts/equipment.gd"
 ## from the moment they start to close (user decision, 2026-12-19): the manual
 ## ticks, and machines may cross the swinging leaves, as the motion starts.
 const Codec = preload("res://scripts/pose_codec.gd")
+## One control station per level (models/gantry-button): a mushroom button and a
+## mimic display whose leaves show the front in plan view, across when closed
+## and raised when open, following the leaves live.
+const StationModel = preload("res://assets/gantry-button.glb")
+const PRESS_TRAVEL = .012
+const PRESS_TIME = .2
+## The head's aim point, ahead of the button origin, in station metres.
+const HEAD = Vector3(0,0,.108)
+## The lamp only answers for refusals within sight; it rechecks five times a second.
+const LAMP_RANGE = 12.0
+const LAMP_PERIOD = .2
 var blockout: Node3D
 var spec: Dictionary
 var channels: Dictionary = {}
@@ -17,7 +28,12 @@ const FRONTS = {"upper":["20.6"],"lower":["8.4","rear"]}
 const MANUAL_COMMANDS = ["upper_open","upper_close","lower_open","lower_close"]
 var moving = false
 var blocked_reason = ""
-var upper_controls: Array[Dictionary] = []
+## Per front: button, rest, head, lamp, leaves, press, sound, refused.
+var stations: Dictionary = {}
+## Fronts whose motion the last tick held.
+var held_fronts: Dictionary = {}
+var _lamp_wait := 0.0
+var _lamps: Dictionary = {}
 ## Moving blockout groups of each front, for the machine sweeps.
 var front_groups: Dictionary = {"upper":[],"lower":[]}
 
@@ -33,30 +49,99 @@ func setup(workshop: Node3D, geometry: Node3D) -> void:
 	_make_upper_controls()
 	_pose()
 
-## Single-row panels hung from the yellow front guard of each fixed left hinge
-## apron. They sit outside the apron edge, so nothing stands on the walkway, and
-## face the apron with the robot and the near wing beyond them.
+## A station saddle-clamped on the guard rail of each fixed left hinge apron,
+## beside the left lift. It stands over the rail, so nothing stands on the
+## walkway, and faces the apron with the robot and the near wing beyond it; its
+## display turns toward the lift doorway.
 func _make_upper_controls() -> void:
 	if not blockout.spec.has("elevators"):return
 	var origin=Codec.to_vector(blockout.spec.elevators.left.origin)
-	var steel=game.material(Color("485f68"),.6)
+	var colours := {"green":Color("7fd47a"),"red":Color("e0402f"),"dark":Color("2a2f33")}
+	for state in colours:
+		var lens=StandardMaterial3D.new();lens.albedo_color=colours[state];lens.roughness=.3
+		if state!="dark":lens.emission_enabled=true;lens.emission=colours[state];lens.emission_energy_multiplier=1.6
+		_lamps[state]=lens
 	for row in [["lower","LOWER GANTRY",8.4],["upper","UPPER GANTRY",20.6]]:
 		var bank=StaticBody3D.new();add_child(bank)
-		# The guard's top rail runs at X+2.11, Z-.79 from the lift, 1.06 m up.
-		# Panel back meets its apron-side face; the clamp wraps the rail. It stays
-		# west of X4.3, where the open lower wing's side rail lies along the guard.
+		# The rail's apron-side face, on the deck: the model's origin.
 		bank.position=Vector3(origin.x+2.02,row[2],origin.z-.75)
-		for member in [[Vector3(0,1.02,-.04),Vector3(.30,.12,.16)],[Vector3(0,.78,0),Vector3(.64,.48,.04)]]:
-			game.box(bank,member[0],member[1],steel)
-			var shape=CollisionShape3D.new();shape.shape=BoxShape3D.new();shape.shape.size=member[1];shape.position=member[0];bank.add_child(shape)
-		var label=Label3D.new();bank.add_child(label);label.position=Vector3(0,.87,.03)
-		label.text=row[1];label.font_size=32;label.pixel_size=.0018;label.outline_size=0
-		for control in [["open","OPEN",-.17],["close","CLOSE",.17]]:
-			var action: String=row[0]+"_"+control[0]
-			var key=preload("res://scripts/equipment_button.gd").make(game,bank,Vector3(control[2],.69,.055),control[1],0,control[0]=="close")
-			upper_controls.append(control_entry(key,action,manual_subject({"command":action})+" · "+control[1].capitalize(),.13,{"point":key.global_position}))
+		var model: Node3D=StationModel.instantiate();bank.add_child(model)
+		var display: Node3D=model.get_node("Display")
+		# The enclosure stands on the rail top; the display head swivels on it.
+		for member in [[Transform3D(Basis(),Vector3(0,1.26,-.04)),Vector3(.34,.32,.20)],[display.transform*Transform3D(Basis(),Vector3(0,.087,-.005)),Vector3(.31,.18,.08)]]:
+			var shape=CollisionShape3D.new();shape.shape=BoxShape3D.new();shape.shape.size=member[1];shape.transform=member[0];bank.add_child(shape)
+		var label=Label3D.new();bank.add_child(label);label.position=Vector3(0,1.1675,.0605)
+		label.text=row[1];label.font_size=32;label.pixel_size=.0011;label.outline_size=0;label.modulate=Color("c8cec4")
+		var button: MeshInstance3D=model.get_node("Button")
+		button.set_meta("control_bank",bank)
+		bank.set_meta("button_faces",[button,display.get_node("Housing")])
+		var sound=AudioStreamPlayer3D.new();sound.stream=_clunk_stream();sound.unit_size=4;bank.add_child(sound);sound.position=button.position
+		var head: Vector3=bank.to_global(button.position+HEAD) if is_inside_tree() else transform*bank.transform*(button.position+HEAD)
+		stations[row[0]]={"button":button,"rest":button.position,"head":head,"lamp":model.get_node("Lamp"),
+			"leaves":[display.get_node("LeafLeft"),display.get_node("LeafRight")],"press":0.0,"sound":sound,"refused":false}
+	_show_stations()
 
-func controls() -> Array[Dictionary]:return upper_controls
+## The button toggles: Open while the front is shut or closing, Close while it is
+## open or opening, so a press mid-travel reverses it.
+func button_action(front: String) -> String:
+	return front+("_open" if channels[FRONTS[front][0]].goal==0.0 else "_close")
+
+func controls() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for front in stations:
+		var action := button_action(front)
+		result.append(control_entry(stations[front].button,action,manual_subject({"command":action})+" · "+command_label(action),.11,{"point":stations[front].head}))
+	return result
+
+## How far the front is from closed (0) to open (1).
+func front_phase(front: String) -> float:
+	var total := 0.0
+	for key in FRONTS[front]:total+=channels[key].value
+	return total/FRONTS[front].size()
+
+func _front_moving(front: String) -> bool:
+	return FRONTS[front].any(func(key):return not is_equal_approx(channels[key].value,channels[key].goal))
+
+## green at a stop, dark while the leaves move, red while held or refused.
+func lamp_state(front: String) -> String:
+	if held_fronts.get(front,false) or stations[front].refused:return "red"
+	return "dark" if _front_moving(front) else "green"
+
+## Leaves, press stroke and lamp follow the live state each tick.
+func _show_stations(delta: float = 0.0) -> void:
+	_lamp_wait-=delta
+	var recheck := _lamp_wait<=0.0
+	if recheck:_lamp_wait=LAMP_PERIOD
+	var camera: Camera3D=get_viewport().get_camera_3d() if is_inside_tree() else null
+	for front in stations:
+		var station: Dictionary=stations[front]
+		var phase := front_phase(front)
+		station.leaves[0].rotation.z=PI/2*phase
+		station.leaves[1].rotation.z=-PI/2*phase
+		station.press=maxf(0.0,station.press-delta)
+		var stroke := minf(1.0,(PRESS_TIME-station.press)/.04)*minf(1.0,station.press/.08) if station.press>0.0 else 0.0
+		station.button.position=station.rest-Vector3(0,0,PRESS_TRAVEL*stroke)
+		if recheck:
+			var near := camera==null or camera.global_position.distance_to(station.head)<=LAMP_RANGE
+			station.refused=near and not EquipmentRegistry.control_refusal(game,self,button_action(front)).is_empty()
+		var lens: Material=_lamps[lamp_state(front)]
+		if station.lamp.material_override!=lens:station.lamp.material_override=lens
+
+func _press(front: String) -> void:
+	stations[front].press=PRESS_TIME
+	if stations[front].sound.is_inside_tree():stations[front].sound.play()
+
+## A short metallic click over a low thump: the button bottoming out.
+static func _clunk_stream() -> AudioStreamWAV:
+	var samples = PackedFloat32Array();samples.resize(5512)
+	for i in samples.size():
+		var t := float(i)/22050.0
+		samples[i] = (.55*sin(TAU*95*t)*exp(-t*28)+.35*sin(TAU*1840*t)*exp(-t*160)+.2*sin(TAU*3120*t)*exp(-t*220))*minf(1,t*900)*.5
+	var stream = AudioStreamWAV.new();stream.format = AudioStreamWAV.FORMAT_16_BITS;stream.mix_rate = 22050
+	var bytes = PackedByteArray();bytes.resize(samples.size()*2)
+	for i in samples.size():bytes.encode_s16(i*2,int(clampf(samples[i],-1,1)*32767))
+	stream.data = bytes
+	return stream
 
 func frames_at(values: Dictionary) -> Dictionary:
 	var result = {}
@@ -132,9 +217,15 @@ func request(action: String) -> String:
 	if not error.is_empty():return error
 	var rope = game.equipment.get_equipment("rope_access")
 	if action.begins_with("upper_") and rope!=null:rope.stow_free_front()
-	for key in FRONTS[action.get_slice("_",0)]:channels[key].goal=1.0 if action.ends_with("_open") else 0.0
+	var front := action.get_slice("_",0)
+	for key in FRONTS[front]:channels[key].goal=1.0 if action.ends_with("_open") else 0.0
 	moving=channels.values().any(func(channel):return not is_equal_approx(channel.value,channel.goal))
 	blocked_reason=rope_motion_error() if moving else ""
+	# Only the player's own press moves the mushroom; a remote request (the
+	# crane ride's switch, stage setup) leaves it still and only the display moves.
+	var aimed: Variant=game.get("target")
+	if stations.has(front) and aimed is Dictionary and aimed.get("controller")==self and aimed.get("action")==action:_press(front)
+	_show_stations()
 	return ""
 
 func manual_commands() -> Array:return MANUAL_COMMANDS
@@ -155,11 +246,17 @@ func manual_effect(objective: Dictionary) -> Dictionary:
 	return {front+"_open":command.ends_with("_open"),front+"_closed":command.ends_with("_close")}
 
 func physics(delta: float) -> void:
-	if game.paused or not moving:return
+	if game.paused:return
+	if moving:_travel(delta)
+	else:held_fronts.clear()
+	_show_stations(delta)
+
+func _travel(delta: float) -> void:
 	var upper_error = rope_motion_error()
 	blocked_reason = upper_error
 	var lower_error = _occupant_error("lower") if channels["8.4"].goal<channels["8.4"].value else ""
 	if blocked_reason.is_empty():blocked_reason=lower_error
+	held_fronts={"upper":not upper_error.is_empty(),"lower":not lower_error.is_empty()}
 	var next = values()
 	for key in channels:
 		if key=="20.6" and not upper_error.is_empty():continue
@@ -220,4 +317,4 @@ func validate(data: Variant, _candidate: AssemblyModel = null, _world: Dictionar
 func apply(data: Dictionary) -> void:
 	if not validate(data).is_empty():return
 	channels = data.channels.duplicate(true);moving = data.moving
-	blocked_reason = "";_pose()
+	blocked_reason = "";held_fronts.clear();_pose();_show_stations()

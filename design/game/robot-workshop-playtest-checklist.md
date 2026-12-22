@@ -7,8 +7,9 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Gantry mushroom stations — 2026-12-23](#gantry-mushroom-stations--2026-12-23): 8 open (1 string approval)
 - [F01 rail refused at its seat; errors name things — 2026-12-23](#f01-rail-refused-at-its-seat-errors-name-things--2026-12-23): 1 open (strings approved)
-- [Rig redesign decisions — 2026-12-23](#rig-redesign-decisions--2026-12-23): decided; 1 open
+- [Rig redesign decisions — 2026-12-23](#rig-redesign-decisions--2026-12-23): decided; the gantry item is built (see above)
 - [Hip gallery stairs — 2026-12-23](#hip-gallery-stairs--2026-12-23): 3 open
 - [Foot on FA-02, Phase 5: the 08b mounts and stops — 2026-12-23](#foot-on-fa-02-phase-5-the-08b-mounts-and-stops--2026-12-23): 7 open
 - [Workshop reorganise — 2026-12-22](#workshop-reorganise--2026-12-22): merged 2026-12-23; 6 open, judged in play
@@ -69,6 +70,57 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
 
+## Gantry mushroom stations — 2026-12-23
+
+User (rig redesign C2): "I'm also OK with gantry still being a button, but it
+should be a more industrial, mushroom-style button that also keeps its state in
+an industrial style display". The LOWER GANTRY (8.4 m) and UPPER GANTRY (20.6 m)
+panels are now one control station each, standing on the guard rail beside the
+left lift: a black mushroom button in a guarded collar with a lamp ring, and a
+display whose two yellow leaves draw the front from above: across when closed,
+raised when open, in between while it moves. [Model](../../models/gantry-button/README.md).
+
+- **One button per level** replaces OPEN and CLOSE. It offers Open while the
+  front is shut or closing and Close while it is open or opening, so a press
+  mid-travel reverses the trip, as the two keys did. The prompts are unchanged.
+- **Press:** the mushroom goes in 12 mm and springs back with a clunk, only on
+  your own press. The crane ride's Upper gantry switch moves only the display.
+- **Lamp** (one, per language.md): green at rest, dark while the leaves move,
+  red while the trip is held (clipped rope, crane cables, a rider on the leaf)
+  or the button is refused (a load in the gantry). The reason stays on the prompt.
+- **Display** turned 25° toward the lift doorway and tipped up 12°, so it reads
+  from the car as well as from the apron.
+- Interlocks, saves, the manual and the crane are unchanged.
+- Design options rendered (agent only): the mimic leaves (built), a needle
+  gauge, and a drum flag (bar across, hazard stripes in transit, two bars up).
+  The mimic draws what the front does, needs no colour code and shows how far
+  it has gone; the drum flag is the fallback if the leaves don't read.
+
+Checked: the routine suite; `gantry_fronts_test` (new station checks: toggle,
+mimic angle, lamp states, press only on the player's press, nothing new saved),
+`gantry_layout_test` (hung on the rail, off the walkway, clear of every leaf
+through the motion), `rope_access_test` (real aim and E at both stations now
+also checks the press stroke, the lamp and the display); diagnostics
+`wide_access_test`, `wide_foundation_test`, `pelvis_delivery_test` and
+`stage_sequence_test`. The agent looked at one windowed screenshot of each
+station; you haven't seen them.
+
+**Strings (awaiting approval):** no new words.
+- [ ] Cut: the **OPEN** and **CLOSE** key faces on both panels. The prompt and
+  the display carry them. Kept as they were: the **LOWER GANTRY** and **UPPER
+  GANTRY** names (now stencilled on the station's name plate) and the prompts
+  "Lower gantry · Open" / "Lower gantry · Close" / "Upper gantry · Open" /
+  "Upper gantry · Close", which now alternate on the one button.
+
+Judge in play:
+- [ ] Do the leaves tell you the gantry's state at a glance, from the apron and from the lift car? Is "raised = open" obvious without words?
+- [ ] One button that toggles: right, or do you miss separate Open and Close?
+- [ ] Press feel: the 12 mm stroke and the clunk. Enough?
+- [ ] Lamp: green at rest, dark while moving, red when held or refused. Clear?
+- [ ] The station stands on the rail, 1.1–1.6 m up. Does it get in the way of your view of the near wing or the robot?
+- [ ] Look: slate box, black mushroom, yellow leaves. Industrial enough, and in the same family as the mobile platform?
+- [ ] Later (crane rework, deferred): give the crane ride's Upper gantry switch a small mushroom and mimic too? Recommended, so both places that open the upper gantry look alike.
+
 ## F01 rail refused at its seat; errors name things — 2026-12-23
 
 Player finding (verbatim): "positive-x edge" is TERRIBLE wording ... When i try to put th rail in the glowing spot it just says "blocked. pull it clear first" what is "IT??"
@@ -98,7 +150,7 @@ changes". The table of answers is in the design README.
 - [x] **No cylinder jig:** "these should be built on the normal workbench, there should be no cylinder bench. sub-components should be built on the workbench." The hip cylinders move to the workbench stands; the cylinder jig, its rod stop and clamp, and their strings go. New strings for the bench pages come back for approval.
 - [x] **Stairs are ramps (user, 2026-12-23):** "make stairs just look visually like stairs, but actually be invisible ramps so you can easily climb up them."
 - [x] **Approved strings (user, 2026-12-23):** D1 verbs (Move, Turn, Push / Pull, Close / Open; screws keep Fasten); D3 names less the jig ones (Foot rig lift / drive / turn, Foot clamp lift, Left / Right leg clamps, Outer / Inner ankle, knee and beam flange braces, Service plug, Cassette plug, Twist lock, Tilt lock, Screw; Keel slide kept); D4 teaching lines "Hold E on a handle and move it." and "Hold E, then circle the mouse clockwise."; D5 plain-word manual rows; D6 refusals (foot rig ×5, "Back the foot rig off first.", "Drive the foot rig onto the pallet first.", "Let go of the foot rig lever first.", "Use the left leg clamps.", "Use the right leg clamps.", "Use the right leg clamps first.", "Lower the foot clamp lift first."); D7 retirements (TURNOVER and its prompts, RAISE, LOWER, ROLL 180 / 0, TO BAY, TO TABLE, NEXT LEG, RISE, LEG CLAMPS, the "… box" and "… switch" names, "Hip clamp: open it", the rear-work sentence, the old foot panel captions). The pilot's own strings are approved with "Jig roll" renamed.
-- [ ] Gantry mushroom button and state display: judge the look in play once built.
+- [x] Gantry mushroom button and state display: built 2026-12-23; judge it in [Gantry mushroom stations](#gantry-mushroom-stations--2026-12-23).
 - [x] **B2 (user, 2026-12-23): A, keep T06.** B2 as first approved wasn't feasible: in the Foot clamp pallet #1 stands on end and the crane only lifts flat loads from above.
 - [x] **Messages approved (user, 2026-12-23, "Rig redesign: first builds" page):** S1–S13 and S15–S23, i.e. the named placement errors, the rail names, the Foot cradle rewordings, the hip-bench text (including "Build the first hip cylinder on a workbench.", "Move the hip cylinder off that bench first.", "Move the ‹part› off stand C first.") and the gantry key-face cut. **S14 not approved:** "The foot cradle holds the joined part." (undo refused) "lacks context: if this is just a status update to the user, drop it; if this is a user instruction the ask needs to have a verb i.e. move the completed sub-assembly to the foot cradle".
 

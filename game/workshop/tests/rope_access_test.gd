@@ -242,19 +242,25 @@ func run() -> void:
 	# Real E/targeting route at the two fixed banks; supplied poses isolate the
 	# control contract rather than asserting workshop walking or readability.
 	place(Vector3(3.92,8.4,24.2));game.player_controller.update_crouch(false,1);await frames(1)
-	expect(access.controls().size()==4 and rope.on_floor() and aim_panel("lower_open"),"Lower Open is targetable from its supported 8.4 m landing at normal reach")
-	key(KEY_E,true);key(KEY_E,false);access.physics(1)
+	expect(access.controls().size()==2 and rope.on_floor() and aim_panel("lower_open"),"Lower Open is targetable from its supported 8.4 m landing at normal reach")
+	var lower: Dictionary=access.stations.lower
+	key(KEY_E,true);key(KEY_E,false);access.physics(.05)
+	expect(lower.button.position.z<lower.rest.z-access.PRESS_TRAVEL*.9 and access.lamp_state("lower")=="dark" and lower.leaves[0].rotation.z>0 and access.stations.upper.button.position==access.stations.upper.rest,"E drives the lower mushroom in; its lamp goes dark and its leaves start to rise")
+	access.physics(1)
 	expect(access.front_open("lower") and access.front_closed("upper"),"E at the 8.4 m panel opens only the lower front")
+	expect(lower.button.position==lower.rest and is_equal_approx(lower.leaves[0].rotation.z,PI/2) and is_equal_approx(lower.leaves[1].rotation.z,-PI/2) and access.lamp_state("lower")=="green" and is_zero_approx(access.stations.upper.leaves[0].rotation.z),"the lower display shows open with a green lamp; the upper display still shows shut")
 	expect(aim_panel("lower_close"),"Lower Close is targetable at normal reach")
 	game.paused=true;key(KEY_E,true);key(KEY_E,false);access.physics(1)
 	expect(access.front_open("lower") and access.request("lower_close").contains("Resume"),"Paused E and direct requests cannot move the lower front")
 	game.paused=false;key(KEY_E,true);key(KEY_E,false);access.physics(1)
 	expect(access.front_closed("lower") and access.front_closed("upper"),"Lower Close preserves the upper front")
+	expect(is_zero_approx(lower.leaves[0].rotation.z) and is_zero_approx(lower.leaves[1].rotation.z) and access.lamp_state("lower")=="green","the same button closed the lower front and its display shows shut")
 	place(Vector3(3.92,20.6,24.2));await frames(1)
 	expect(rope.on_floor() and aim_panel("upper_open"),"Upper panel stands beside a supported fixed landing and is normally targetable")
 	rope.ropes[FRONT].deployed=true;rope.attachment=FRONT
 	key(KEY_E,true);key(KEY_E,false);access.physics(.1)
 	expect(access.blocked_reason==Rope.LEAF_REASON and game.hud.message==Rope.LEAF_REASON and access.channels["20.6"].value==0 and rope.ropes[FRONT].deployed,"Physical Open reports the named clipped-rope hold through normal interaction")
+	expect(access.lamp_state("upper")=="red" and is_zero_approx(access.stations.upper.leaves[0].rotation.z),"the held upper trip turns its lamp red with the leaves still shut")
 	rope.attachment="";access.request("upper_close");access.physics(.1)
 	rope.ropes[FRONT]={"deployed":true,"length":6.0};rope.ropes["front_l_10.8"]={"deployed":true,"length":Rope.MIN_LENGTH}
 	expect(access.request("upper_open").is_empty() and not rope.ropes[FRONT].deployed and not rope.ropes["front_l_10.8"].deployed,"Moving the upper gantry stows every free front rope")
