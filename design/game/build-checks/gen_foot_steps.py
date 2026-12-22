@@ -139,7 +139,7 @@ s("H04", S, "rig", "rear-fittings", "place", "FA-212×2", tool="hand", access="+
   notes="Forefoot thrust washers dropped into the two 10 mm lug gaps.")
 s("H05", S, "rig", "rear-fittings", "pin", "FA-210×1;FA-213×1", bw("H-24060", "W-24", 2), H24, "-X;+X", "H04", "rear-fittings",
   notes="Continuous axle pushed in from the OUTER side through all four lugs, shoulder engaged; cap on the inner side. Keep the 1.3 m outer corridor clear. {uses: Forefoot axle cap×2}")
-s("H06", S, "rig", "rear-fittings", "bolt", "FA-230-E×1;FA-230-F×1", bw("H-24070", "W-24", 4), H24, "-Z;+Z", "H02;H05", "rear-fittings",
+s("H06", S, "rig", "rear-fittings", "bolt", "FA-230-E×1;FA-230-F×1", bw("H-24070", "W-24", 4), H24, "-Z;+Z", "H05", "rear-fittings",
   notes="Forefoot stops on FA-102. Flat stop E bolts up from below through the sole gap and meets FA-106's lower rear face under the axle; raised stop F bolts down and meets FA-106's pad at 30° toe raise. {uses: Mechanical stops×4}")
 
 # ---------------- S6 roll drive ----------------

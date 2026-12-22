@@ -1,10 +1,12 @@
 """FA-02 foot identity contracts (design/game/fa02-identity-switch-plan.md §8).
 
-Runs fa02_identity_map.py --check and author_foot_sources.py --check, then
-checks sources.json against the GLBs on its own: every frame origin lies
-inside its part's bounds, frame · node_offset gives back the GLB node, every
-FA-02 instance is exactly one source, and pending.glb holds exactly the
-pending ids no model GLB supplies yet. Continuity pins hold the build homes
+Runs fa02_identity_map.py --check (the pending-id contract since Phase 5:
+the GLBs' ids keep their identity-map rows, and only the listed leg-owned
+ids are still pending) and author_foot_sources.py --check, then checks
+sources.json against the GLBs on its own: every frame origin lies inside its
+part's bounds, frame · node_offset gives back the GLB node, every FA-02
+instance is exactly one source, and pending.glb holds exactly the pending ids
+no model GLB supplies yet. Continuity pins hold the build homes
 (the kit-table three as moved with the table in Phase 4), the C01 cradle
 receiver and the leg's foot dock within 5 mm of their FA-01 values, and the
 bench actuators resting on their worktops. The pitch drive's clevis and pin
@@ -33,7 +35,7 @@ class AuthorChecks(unittest.TestCase):
         result = subprocess.run([sys.executable, '-B', str(TOOLS / script), '--check'], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def test_identity_map_is_current(self):
+    def test_identity_contract_holds(self):
         self.run_check('fa02_identity_map.py')
 
     def test_sources_and_placeholders_are_current(self):
@@ -273,6 +275,33 @@ class PitchMountBores(unittest.TestCase):
                 self.assert_on_hole(bolt, [h for h in holes if abs(h[2] - 26) < .01], clevis + ' bolt holes')
         for bolt, _ in fs.stacks('FA-220__002'):
             self.assert_on_hole(bolt, [h for h in self.holes('FA-200__001') if abs(h[2] - 24) < .01], 'FA-200 ring taps')
+
+
+class PendingIdContract(unittest.TestCase):
+    """After Phase 5 (every model GLB accepted) the identity map is the id
+    contract (plan §1): a model id can't change, appear or vanish without a
+    deliberate map change, and the ids still pending are listed."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.rows = idmap.read_map()
+        cls.fa02 = idmap.load_fa02()
+
+    def test_only_the_leg_owned_flange_set_is_still_pending(self):
+        self.assertEqual(idmap.STILL_PENDING, {f'H-36090__{n:03d}' for n in range(1, 5)} | {f'W-36__{n:03d}' for n in range(21, 25)})
+        self.assertEqual(set(idmap.ACCEPTED_MODEL_GLBS), set(idmap.MODEL_GLBS))
+        self.assertEqual(set(authoring.Glb(authoring.PENDING_GLB).nodes), idmap.STILL_PENDING)
+
+    def test_the_contract_refuses_a_changed_id(self):
+        idmap.contract(self.rows, self.fa02)
+        renamed = dict(self.fa02)
+        renamed['FA-230__007'] = dict(renamed.pop('FA-230__006'), id='FA-230__007')
+        dropped = {u: r for u, r in self.fa02.items() if u != 'FA-220__003'}
+        modelled = dict(self.fa02, **{'W-36__021': dict(self.fa02['W-24__011'], id='W-36__021', glb='foot-fa02-hardware.glb')})
+        moved = dict(self.fa02, **{'FA-230__001': dict(self.fa02['FA-230__001'], glb='foot-fa02-core.glb')})
+        for case, fa02 in (('renamed', renamed), ('dropped', dropped), ('newly modelled', modelled), ('moved', moved)):
+            with self.assertRaises(AssertionError, msg=case):
+                idmap.contract(self.rows, fa02)
 
 
 class AcceptedModels(unittest.TestCase):

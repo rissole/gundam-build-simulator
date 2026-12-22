@@ -14,7 +14,8 @@ overlays loaded after the leg and robot data:
   author_workshop_blockout.py).
 
 Instance ids are the FA-02 identities (fa02-identity-switch-plan.md §1); the 126
-ids FA-02 has not modelled yet keep their FA-01 ids and show placeholders. The
+ids FA-02 had not modelled at the switch keep their FA-01 ids. Since the 08b
+mounts (Phase 5) only the leg-owned shin flange set still shows placeholders. The
 pitch actuator definition and its bench pages are not touched. FA-605-L stays
 a left-leg part (the leg build owns its slot today); every other foot source
 is installed here exactly once.
@@ -146,6 +147,38 @@ def KIND_TITLE(kind):
 def diagram(title, sources, context=()):
     return dict(title=title, sources=list(sources), context=list(context), offsets={}, direction=[1, 1, 1], up=[0, 1, 0], context_padding=.08)
 
+def offsets(sources):
+    """Exploded drawing: fasteners back out along their hole axis, the pin out of its bores."""
+    out = {}
+    for i in sources:
+        if fs.is_hardware(i) and fs.axis(i): out[i] = [round(c*(.03 if i.startswith('H-') else .012), 4)+0.0 for c in fs.axis(i)]
+        elif fam(i) in ('FA-221', 'FA-222'): out[i] = [-.09 if fam(i) == 'FA-221' else -.04, 0, 0]
+    return out
+
+# The 08b ring mounts and stop E bolt up from below (build-steps K07, K08, H06):
+# their drawings look up from inboard and behind, as D01's does, with each
+# washer and bolt backed out down its hole. H06 mixes stop E (bolts up) and
+# stop F (bolts down), so it looks in from inboard, almost level.
+FROM_BELOW, FROM_INBOARD = [1, -.8, 1], [1, -.2, .5]
+def drawn(d, sids, title, direction):
+    sources = [d.slots[s]['pose_source'] for s in sids if 'accepts' in d.slots[s]]
+    return dict(diagram(title, sources), offsets=offsets(sources), direction=direction)
+
+def pinned(d, sids, title, direction):
+    """The roll and forefoot drives' eye-pin sets drawn apart: each pin, its
+    keeper, washer and screw back out in fitting order along the keeper
+    screw's axis, which is the pin's head side. C's pin is reversed (08b
+    review r1), so its set backs out downward and D's upward."""
+    sources = [d.slots[s]['pose_source'] for s in sids if 'accepts' in d.slots[s]]
+    out = {}
+    for pin in [i for i in sources if fam(i) == 'FA-221']:
+        keeper = uid('FA-222', num(pin))
+        (screw, washer), = fixings(keeper)
+        for part, k in ((pin, .08), (keeper, .12), (washer, .14), (screw, .17)):
+            assert part in sources, (pin, part)
+            out[part] = [round(c*k, 4)+0.0 for c in fs.axis(screw)]
+    return dict(diagram(title, sources), offsets=out, direction=direction)
+
 def fit_objectives(d, sids, where=None):
     """One objective per part type, then hardware pairs, in slot order."""
     parts, hardware = [], []
@@ -273,11 +306,11 @@ c = crane('foot_cradle', cradle)
 page(F, 'C01', 'Crane in the ankle cradle', 'Ride FA-103-L from the Foot Bay onto the rails.', [cradle], c.pop('objectives'), **c)
 cradle_hw = fastened(F, cradle, cradle, group='rear-frame')
 page(F, 'C02', 'Bolt the cradle', 'Bolt the cradle feet into FA-107-B.', cradle_hw, where='down into the nut plates')
-def stops(d, ids, requires, step, title, goal, group):
+def stops(d, ids, requires, step, title, goal, group, direction=None):
     sids = [d.slot(i, requires=requires, group=group) for i in ids]
     hw = []
     for i in ids: hw += fastened(d, i, i, group=group)
-    page(d, step, title, goal, sids+hw)
+    page(d, step, title, goal, sids+hw, **(dict(diagram_views=[drawn(d, sids+hw, title, direction)]) if direction else {}))
     return sids+hw
 pitch_stops = stops(F, [uid('FA-230', 1), uid('FA-230', 2)], cradle_hw, 'C03', 'Pitch stops', 'Bolt both pitch stops inside the cradle.', 'rear-fittings')
 
@@ -298,7 +331,7 @@ pins = [F.slot(uid('FA-202', n), requires=[pw[n-1]], group='rear-fittings') for 
 caps = [F.slot(uid('FA-208', n), requires=[pins[n-1]], group='rear-fittings') for n in (1, 2)]
 pin_hw = fastened(F, caps[0], uid('FA-208', 1), group='rear-fittings') + fastened(F, caps[1], uid('FA-208', 2), group='rear-fittings')
 page(F, 'K06', 'Pitch pins', 'Push both short pitch pins in from outside, then cap them.', pins+caps+pin_hw)
-roll_stops = stops(F, [uid('FA-230', 3), uid('FA-230', 4)], [ring], 'K07', 'Roll stops', 'Bolt both roll stops on the ring.', 'ring')
+roll_stops = stops(F, [uid('FA-230', 3), uid('FA-230', 4)], [ring], 'K07', 'Roll stops', 'Bolt both roll stops on the ring.', 'ring', FROM_BELOW)
 def copy_pitch_slot(sid, requires):
     s = dict(OLD_FOOT['slots'][sid]); s['requires'] = requires; s['merge_group'] = 'ring' if '__002' in sid or sid.endswith(('__015', '__016', '__025', '__026')) else 'rear-fittings'
     F.slots[sid] = s
@@ -309,7 +342,7 @@ def copy_pitch_slot(sid, requires):
 # seated or removed.
 clevis_c = [F.slot('roll_drive/'+uid('FA-220', 3), source=uid('FA-220', 3), requires=[ring], group='ring', label='FA-220-C · Roll ring clevis')]
 clevis_c += fastened(F, clevis_c[0], uid('FA-220', 3), group='ring', prefix='roll_drive/')
-page(F, 'K08', 'Roll ring clevis', 'Bolt FA-220-C behind the ring.', clevis_c)
+page(F, 'K08', 'Roll ring clevis', 'Bolt FA-220-C behind the ring.', clevis_c, diagram_views=[drawn(F, clevis_c, 'Roll ring clevis', FROM_BELOW)])
 # Bench adapter (BA01)
 A = ADAPTER
 A.slot('base', source='FA-201__001', group='adapter', label='FA-201 · Roll adapter')
@@ -388,13 +421,6 @@ def capped_boxes(uid, frame, limit, depth=3, shave=.01):
 # The prepared actuator must fit its bench stand's 0.55 m sphere about the
 # FA-510 frame: B's chamfered land corner reaches 0.549 m, its bounds box 0.569 m.
 ROD_SLOTS[uid('FA-220', 2)]['collision_shapes'] = capped_boxes(uid('FA-220', 2), PITCH['frame_source'], .5495)
-def offsets(sources):
-    """Exploded drawing: fasteners back out along their hole axis, the pin out of its bores."""
-    out = {}
-    for i in sources:
-        if fs.is_hardware(i) and fs.axis(i): out[i] = [round(c*(.03 if i.startswith('H-') else .012), 4)+0.0 for c in fs.axis(i)]
-        elif fam(i) in ('FA-221', 'FA-222'): out[i] = [-.09 if fam(i) == 'FA-221' else -.04, 0, 0]
-    return out
 rod_page = dict(title='Ring clevis', goal='Pin FA-220-B to the rod eye.', slots=list(ROD_CLEVIS),
                 objectives=[dict(op='fit', slots=[s]) for s in ROD_CLEVIS[:3]]+[dict(op='fit', slots=ROD_CLEVIS[3:])], view='components',
                 diagram_views=[dict(diagram('FA-220-B • rod eye', ROD_CLEVIS, [uid('FA-525', 2), uid('FA-526', 2), uid('FA-527', 2)]),
@@ -530,8 +556,11 @@ acap = F.slot(uid('FA-213'), requires=[axle], group='rear-fittings')
 acap_hw = fastened(F, acap, uid('FA-213'), group='rear-fittings')
 page(F, 'H05', 'Forefoot axle', 'Push the axle in from the outer side, then cap it.', [axle, acap]+acap_hw)
 LEVER = {'all': [filled('forefoot', cf)]+[filled('forefoot', s) for s in cfh]}
-toe_stops = stops(F, [uid('FA-230', 5), uid('FA-230', 6)], acap_hw, 'H06', 'Forefoot stops', 'Bolt both forefoot stops against the lever.', 'rear-fittings')
-for s in toe_stops[:2]: F.slots[s].update(requires_state=LEVER, state_refusal='Fit the lever clevis first.')
+# The 08b stops bolt to FA-102 and bear on the hinge beam FA-106 (stop E under
+# the axle, F on its pad at 30°); FA-220-F carries no lever, so they no longer
+# wait for it (build-steps H06 follows the axle only). The forefoot actuator
+# still does (D06).
+toe_stops = stops(F, [uid('FA-230', 5), uid('FA-230', 6)], acap_hw, 'H06', 'Forefoot stops', 'Bolt both forefoot stops on FA-102.', 'rear-fittings', FROM_INBOARD)
 
 # ------------------------------------------------- S6 roll drive
 roll_mount = F.mount('roll_drive', 'roll_actuator', 'prepared', ROLL_MAP[PITCH['frame_source']], requires=clevis_c+[adapter, ad]+adh+rpins+rcaps+rpin_hw,
@@ -547,8 +576,10 @@ def drive_pins(prefix, mount_sid, n_base, n_rod, base_group, rod_group):
         out += [pin, keeper, w, b]
     return out
 roll_pins = drive_pins('roll_drive/', roll_mount, 3, 4, 'ring', 'adapter')
+# Seen from behind: both pin axes lie across the view.
 page(F, 'D03', 'Seat & pin the roll actuator', 'Seat FA-500-R behind the ring and pin both eyes.', [roll_mount]+roll_pins,
-     [dict(op='seat', slot=roll_mount), dict(op='fit', slots=roll_pins[:4], where='base end'), dict(op='fit', slots=roll_pins[4:], where='rod end')])
+     [dict(op='seat', slot=roll_mount), dict(op='fit', slots=roll_pins[:4], where='base end'), dict(op='fit', slots=roll_pins[4:], where='rod end')],
+     diagram_views=[pinned(F, roll_pins, 'Seat & pin the roll actuator', [.3, .3, 1])])
 rig_page('D04', 'Retract the core prop', 'Jog the prop down below the frame.', [op('prop:retract')], filled('foot', uid('FA-300')))
 
 # ------------------------------------------------- S7 services
@@ -590,8 +621,10 @@ toe_mount = F.mount('toe_drive', 'forefoot_actuator', 'prepared', TOE_MAP[PITCH[
                     label='FA-500-F · Forefoot actuator', service_access='assisted', connections=[uid('FA-220', 5), uid('FA-220', 6)],
                     requires_state=LEVER, state_refusal='Fit the lever clevis first.')
 toe_pins = drive_pins('toe_drive/', toe_mount, 5, 6, 'rear-fittings', 'forefoot-frame')
+# Seen from above the outer side, where both pins go in.
 page(F, 'D06', 'Seat & pin the forefoot actuator', 'Seat FA-500-F on the centreline and pin both eyes.', [toe_mount]+toe_pins,
-     [dict(op='seat', slot=toe_mount), dict(op='fit', slots=toe_pins[:4], where='base end'), dict(op='fit', slots=toe_pins[4:], where='rod end')])
+     [dict(op='seat', slot=toe_mount), dict(op='fit', slots=toe_pins[:4], where='base end'), dict(op='fit', slots=toe_pins[4:], where='rod end')],
+     diagram_views=[pinned(F, toe_pins, 'Seat & pin the forefoot actuator', [-.6, 1, .5])])
 rig_page('D07', 'Open the toe clamp', 'Let the forefoot hang on its actuator.', [op('toe:open')], filled('foot', uid('FA-300')))
 rig_page('D08', 'Stow the toe carriage', 'Jog the carriage forward to STOW.', [op('carriage:stow')], filled('foot', uid('FA-300')))
 h_toe = harness('E05', uid('FA-606', 3), clips(uid('FA-606', 3)), [box, toe_mount], 'Forefoot branch', 'Route FA-606-C to the forefoot actuator and clip it.')

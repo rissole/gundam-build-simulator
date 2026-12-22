@@ -123,8 +123,10 @@ func run() -> void:
 		var gate: Dictionary=model.slot_definition("foot",sid).get("requires_state",{})
 		expect(JSON.stringify(gate).contains("\"rear_clamps_closed\":false"),"armour "+sid+" waits for the rear clamps to open")
 	expect(JSON.stringify(model.slot_definition("foot","FA-400__001").requires_state).contains("\"carriage\":\"stow\""),"the toe cap waits for the stowed carriage")
-	for sid in ["toe_drive","FA-230__005","FA-230__006"]:
-		expect(JSON.stringify(model.slot_definition("foot",sid).get("requires_state",{})).contains("FA-220__006"),sid+" needs the forefoot lever clevis")
+	expect(JSON.stringify(model.slot_definition("foot","toe_drive").get("requires_state",{})).contains("FA-220__006"),"the forefoot actuator needs the forefoot lever clevis")
+	# The 08b forefoot stops bear on FA-106, not on FA-220-F (no lever): they follow the axle only.
+	for sid in ["FA-230__005","FA-230__006"]:
+		expect(not model.slot_definition("foot",sid).has("requires_state"),sid+" does not wait for the lever clevis")
 	expect(model.slot_definition("foot","ring").source_supports==["foot_prop"] and model.slot_definition("foot","forefoot").source_supports==["foot_carriage"],"the prop and the toe carriage seat the ring and the forefoot")
 	expect(model.slot_definition("foot","FA-103__001").get("support_required",false),"the cradle arrives by crane")
 	expect(foot_content.placement.underside.has("foot/FA-107__001") and foot_content.placement.underside.has("foot/FA-302__001") and not foot_content.placement.underside.has("foot/FA-101__001"),"underside work is placed rolled; the rest upright")

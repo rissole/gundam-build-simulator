@@ -1,14 +1,24 @@
 """FA-01 -> FA-02 foot identity map (design/game/fa02-identity-switch-plan.md §1).
 
-    python3 game/workshop/tools/fa02_identity_map.py [--check]
+    python3 game/workshop/tools/fa02_identity_map.py [--check | --audit]
 
 Builds models/foot-fa02/identity-map.csv from the FA-01 manifest
 (models/foot-fa01/output/parts-manifest.json) and the node extras of the
 FA-02 GLBs in FOOT_GLBS (models/foot-fa02/output/): the frame, shells and
-actuators, plus each model GLB listed in ACCEPTED_MODEL_GLBS. --check
-rebuilds it in memory, runs the asserts below and fails if the checked-in
-table differs. A model GLB that is present but not listed is ignored, with a
-one-line note.
+actuators, plus each model GLB listed in ACCEPTED_MODEL_GLBS. A model GLB
+that is present but not listed is ignored, with a one-line note.
+
+--check (routine, through tests/test_foot_sources.py) is the pending-id
+contract, since every model GLB was accepted (Phase 5, 2026-12-23): the
+checked-in table is the id contract. Every id a FOOT_GLBS GLB supplies is in
+it once, in the GLB its row names, with its row's owner and stack partner; no
+row's id is missing from its GLB; and the ids no GLB supplies yet are exactly
+STILL_PENDING, drawn by pending.glb. It doesn't read the FA-01 manifest.
+
+--audit is the transition audit the routine check ran until Phase 5: it
+rebuilds the table in memory from the FA-01 manifest, runs the asserts below
+and fails if the checked-in table differs. A run without a flag rebuilds and
+writes the table.
 
 Rules, in order (plan §1):
 - pending: the ankle core, clevises, pins, keepers and stops FA-02 has not
@@ -71,10 +81,14 @@ MODEL_GLBS = ['foot-fa02-core.glb', 'foot-fa02-mounts.glb', 'foot-fa02-hardware.
 # Model GLBs accepted into the foot's sources. A model run commits its GLB
 # before review; until a reviewed commit adds it here and reruns
 # author_foot_sources.py, every check ignores it (plan §2 "When a model lands").
-ACCEPTED_MODEL_GLBS = ['foot-fa02-core.glb', 'foot-fa02-hardware.glb']
+ACCEPTED_MODEL_GLBS = ['foot-fa02-core.glb', 'foot-fa02-mounts.glb', 'foot-fa02-hardware.glb']
 assert set(ACCEPTED_MODEL_GLBS) <= set(MODEL_GLBS), ACCEPTED_MODEL_GLBS
 FOOT_GLBS = ACCEPTED_GLBS + ACCEPTED_MODEL_GLBS
 PENDING_GLB = 'pending.glb'
+# The pending ids no model GLB supplies (plan §2): the leg-owned shin flange
+# washers and bolts, which wait for a leg-owned Opus pass. Every other pending
+# id is modelled since Phase 5 (08b accepted, 2026-12-23).
+STILL_PENDING = {f'H-36090__{n:03d}' for n in range(1, 5)} | {f'W-36__{n:03d}' for n in range(21, 25)}
 
 # Plan §1 "Pending, ids kept": these parts and every fastener they own.
 PENDING_PARTS = {'FA-200', 'FA-201', 'FA-202', 'FA-203', 'FA-204', 'FA-205', 'FA-206', 'FA-207',
@@ -709,6 +723,39 @@ def check(rows, fa01=None, fa02=None):
                 hardware_residual_max=hardware_residuals[-1])
 
 
+def contract(rows, fa02=None):
+    """The pending-id contract over the checked-in table (plan §1, after
+    Phase 5): the GLBs' ids stay the table's, and the pending ids that remain
+    are STILL_PENDING. Raises AssertionError; returns a summary dict."""
+    fa02 = fa02 if fa02 is not None else load_fa02()
+    by_id = {r['fa02_id']: r for r in rows.values()}
+    if len(by_id) != len(rows) or len(rows) != 745:
+        raise AssertionError(f'identity map: {len(rows)} rows, {len(by_id)} FA-02 ids (745 each)')
+    for uid, r in fa02.items():
+        row = by_id.get(uid)
+        if row is None:
+            raise AssertionError(f'{r["glb"]} adds {uid}, which is not in the identity map (plan §2)')
+        if row['glb'] != r['glb']:
+            raise AssertionError(f'{uid} is in {r["glb"]}, but the map names {row["glb"]}')
+        if is_hardware(uid) and r['owner'] != row['owner']:
+            raise AssertionError(f'{uid}: owner {r["owner"]} in {r["glb"]}, {row["owner"]} in the map')
+    for glb in FOOT_GLBS:
+        lost = sorted((u for u, row in by_id.items() if row['glb'] == glb and u not in fa02), key=natural)
+        if lost:
+            raise AssertionError(f'{glb} no longer supplies {", ".join(lost[:5])} (the map names it)')
+    left = set(by_id) - set(fa02)
+    if left != STILL_PENDING:
+        raise AssertionError(f'Ids no GLB supplies: {sorted(left, key=natural)}; STILL_PENDING lists '
+                             f'{sorted(STILL_PENDING, key=natural)}')
+    for uid in left:
+        if by_id[uid]['rule'] != 'pending' or by_id[uid]['glb'] != PENDING_GLB:
+            raise AssertionError(f'{uid} is still pending but the map names {by_id[uid]["glb"]} ({by_id[uid]["rule"]})')
+    for b, w in fa02_stacks(fa02).items():
+        if by_id[b]['partner'] != w or by_id[w]['partner'] != b:
+            raise AssertionError(f'{b}/{w} form one stack, but the map pairs {by_id[b]["partner"]}/{by_id[w]["partner"]}')
+    return dict(ids=len(fa02), glbs=len(FOOT_GLBS), still_pending=sorted(left, key=natural))
+
+
 def to_csv(rows):
     out = io.StringIO()
     writer = csv.DictWriter(out, COLUMNS, lineterminator='\n')
@@ -733,20 +780,28 @@ def pending_ids(path=MAP_CSV):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('--check', action='store_true', help='fail if identity-map.csv is out of date')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--check', action='store_true', help='the pending-id contract over identity-map.csv (routine)')
+    mode.add_argument('--audit', action='store_true', help='rebuild from the FA-01 manifest; fail if identity-map.csv differs')
     args = parser.parse_args()
     if ignored_note():
         print(ignored_note())
+    if args.check:
+        summary = contract(read_map())
+        print(f'identity contract OK: {summary["ids"]} ids in {summary["glbs"]} GLBs keep their map rows; '
+              f'still pending in {PENDING_GLB}: {", ".join(summary["still_pending"])}')
+        return 0
     fa01, fa02 = load_fa01(), load_fa02()
     rows = build(fa01, fa02)
     text = to_csv(rows)
     summary = check(rows, fa01, fa02)
-    if args.check:
+    if args.audit:
         if not MAP_CSV.exists() or MAP_CSV.read_text() != text:
             print(f'{MAP_CSV.relative_to(ROOT)} is out of date; run {Path(__file__).name}', file=sys.stderr)
             return 1
     else:
         MAP_CSV.write_text(text)
+    contract(rows, fa02)
     print(f'identity map OK: 745 <-> 745, rules {summary["rules"]}; pending {summary["pending"]} '
           f'({summary["modelled"]} modelled, {summary["still_pending"]} in {PENDING_GLB}); hardware residual '
           f'median {summary["hardware_residual_median"]:.1f} mm, max {summary["hardware_residual_max"]:.1f} mm')
