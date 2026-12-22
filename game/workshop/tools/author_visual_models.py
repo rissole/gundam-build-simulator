@@ -13,13 +13,15 @@ whose models carry both hands):
   30 cm), or the boxes overlap by half for parts 0.2 m and longer. In the hip
   the model node's render_frame must also be the source's child assembly
   (sockets, keel, yaw, lean, cartridge; else the pelvis). Sources in
-  TRUST_IDS keep the game's instance ids by design (the pitch bench, the PV-200
-  cartridge): there a same-id instance maps within 0.35 m. CROSSED names
-  model nodes that pair with another game instance instead (the pitch collar
-  halves are numbered the other way round).
+  TRUST_IDS keep the game's instance ids by design (the PV-200 cartridge):
+  there a same-id instance maps within 0.35 m.
 - Otherwise it is unmapped with a reason: renamed (only a suffix/prefix
-  differs), older (the game's part is elsewhere: FA-01 or pre-PV-01 layout),
+  differs), older (the game's part is elsewhere: the pre-PV-01 layout),
   owner unmapped (hardware of an unmapped part) or new (no game part).
+
+The foot is not here: since the FA-02 identity switch its sources are the
+FA-02 models themselves (assets/foot-fa02/, author_foot_sources.py), so its
+R- sources are those meshes mirrored (mirrored_sources.gd).
 - New parts of ATTACH sources become visual-only attachments with the
   hardware they own: leg armour and knee on the left leg, the front guards on
   the pelvis once both legs are docked.
@@ -30,8 +32,7 @@ blockout-box comparison below only guards against an R- source authored
 directly). An R- source that wasn't paired directly shows its original's model
 node mirrored (`"mirror": true`), except a definition's context source that
 workshop_world.make_leg_context draws itself (steel override, its own
-placement); one the prepared right foot's mirrored context already holds
-(R-FA-300) is drawn there and mirrors. Where the booted workshop places R-
+placement). Where the booted workshop places R-
 visuals was checked once by hand (2026-12-22), not by this script. The left
 leg's attachments repeat on the right leg, mirrored. Hip frame only: fastener
 stacks map whole (STACKED) and shelved parts must fit their shelf
@@ -61,9 +62,6 @@ SOURCES = {
     "thigh-armour-left": ("models/leg-3d02/output/leg-3d02-thigh-armour.glb", "leg", {"space": LEG_SPACE, "status": "accepted (r13)"}),
     "knee-left": ("models/leg-3d02/output/leg-3d02-knee.glb", "leg", {"space": LEG_SPACE, "status": "accepted (r8)"}),
     "calf-armour-left": ("models/leg-3d02/output/leg-3d02-calf-armour.glb", "leg", {"space": LEG_SPACE, "status": "accepted (r3)"}),
-    "foot-frame-left": ("models/foot-fa02/output/foot-fa02-frame.glb", "foot", {"space": "FA-02 left foot in leg-local metres (the FA-01 foot GLB source space)", "status": "07a rear frame, 07b forefoot frame and hinge, 07c junction box and wiring (accepted 2026-12-22); ring and adapter motion groups on the moving clips"}),
-    "foot-pitch-actuator": ("models/foot-fa02/output/foot-fa02-actuators.glb", "foot", {"space": "FA-02 foot space: the pitch (FA-500-P), roll (-R) and forefoot (-F) actuators at their installed poses; pitch base eye (-540, 850, 540) mm", "status": "accepted (06a/06b after the 2026-12-22 fix pass, 07c re-clock); pitch mapped, the game's pitch sources posed to match (pitch-workshop.json source_poses); roll and forefoot deferred"}),
-    "foot-shells-left": ("models/foot-fa02/output/foot-fa02-shells.glb", "foot", {"space": "FA-02 left foot in leg-local metres (the FA-01 foot GLB source space)", "status": "FA-02 armour, accepted"}),
     "hip-cylinder": ("models/hip-pv01/output/hip-pv01-cylinder.glb", "hip", {"space": "PV-200 cartridge-local metres (the hip_cylinder source space)", "status": "accepted",
                                                                             "installed": {"source": "hip-cylinder-lod1", "in": "pelvis"}}),
     "hip-cylinder-lod1": ("models/hip-pv01/output/hip-pv01-cylinder-lod1.glb", "hip", {"space": "as hip-cylinder (authored LOD1)", "status": "accepted"}),
@@ -79,16 +77,11 @@ SOURCES = {
                                                                        "status": "accepted 2026-12-22 (11a-1 frame and keel, 11a-2 sockets and services, knuckle fixes)",
                                                                        "offset": [0, -9.2, 0], "frame_offsets": {"hip_socket_l": [1.1, -9.2, 0], "hip_socket_r": [-1.1, -9.2, 0], "hip_keel": [0, -9.35, 0.1]}}),
 }
-ORDER = ["foot-pitch-actuator", "foot-frame-left", "foot-shells-left", "hip-cylinder", "hip-armour-front",
+ORDER = ["hip-cylinder", "hip-armour-front",
          "hip-armour-rear", "hip-frame", "knee-left", "thigh-armour-left", "calf-armour-left"]
 # Hip child assemblies with their own source frame (render_frame in the GLBs).
 HIP_FRAMES = {"hip_socket_l", "hip_socket_r", "hip_keel", "hip_yaw", "hip_lean", "hip_cylinder"}
-TRUST_IDS = {"foot-pitch-actuator", "hip-cylinder"}
-# Model nodes that map onto another game instance of the same part, by design:
-# {source: {model node: game source}}. The pitch shaft-collar halves share one
-# origin; the model's FA-524__001 is the clearance half (FA-524-A in
-# foot-components.csv), the game's FA-524__001 the receiver half.
-CROSSED = {"foot-pitch-actuator": {"FA-524__001": "FA-524__002", "FA-524__002": "FA-524__001"}}
+TRUST_IDS = {"hip-cylinder"}
 # Fastener stacks (bolt and washer on one hole: glTF extras `seat` and `axis`)
 # map whole or not at all, so a model bolt never sits off its blockout washer.
 # The hip frame's holes mostly differ from the game's hip build.
@@ -111,11 +104,6 @@ MIRROR_ASSEMBLIES = {"left_leg": "right_leg"}
 ATTACH = {"thigh-armour-left": LEG_ATTACHMENT, "knee-left": LEG_ATTACHMENT, "calf-armour-left": LEG_ATTACHMENT,
           "hip-armour-front": {"assembly": "pelvis", "milestone": "right_leg_secured", "frame": "source"}}
 ATTACHMENT_IDS = {"hip-armour-front": "hip-front-guards"}
-# Model assemblies (glTF extras `assembly`) left unmapped, {assembly: why}: the
-# 06b roll and forefoot actuators share the pitch actuator's GLB but not the
-# game's FA-01 part poses (design/game/fa02-game-foot-scope.md).
-DEFERRED = {"FA-500-R": "06b roll actuator: 20 of its 27 parts sit 11-117 mm and its 64 fasteners 12-58 mm from the FA-01 roll parts; mapped, the motor floats 9.5 mm over its worktop",
-            "FA-500-F": "06b forefoot actuator: on the FA-02 forefoot line, 140 mm forward of the game's FA-01 forefoot drive"}
 # Each attachment follows the leg slot its parts move with: armour by source,
 # knee parts by their motion_group.
 FIXED_SLOT = {"thigh-armour-left": "spar", "calf-armour-left": "shin", "hip-armour-front": "frame"}
@@ -177,8 +165,6 @@ def spaces(bounds):
     for alias, original in bounds["mirrors"].items():
         if original in space:
             space.setdefault(alias, space[original])
-    for uid in bounds["game"]:
-        space.setdefault(uid, "foot")
     return space
 
 
@@ -288,7 +274,8 @@ def classify(bounds):
         uid = item["source_id"]
         # R- sources pair directly only in the hip, whose models carry both
         # hands; elsewhere they show their original's model mirrored.
-        if (uid.startswith("R-") and space.get(uid) != "hip") or uid not in bounds["game"]:
+        # Foot sources have no space: the foot's models are its sources.
+        if (uid.startswith("R-") and space.get(uid) != "hip") or uid not in bounds["game"] or uid not in space:
             continue
         families[uid].add(item["family"])
         by_family[item["family"]].add(uid)
@@ -299,16 +286,10 @@ def classify(bounds):
         rows = {}
         for base, model in whole_parts(bounds["models"][sid]).items():
             pid = model["part_id"]
-            if model.get("assembly") in DEFERRED:
-                rows[base] = {"part_id": pid, "owner": model["owner"].split(".")[0], "motion": model["motion_group"],
-                              "status": "deferred", "why": DEFERRED[model["assembly"]]}
-                continue
-            wanted = CROSSED.get(sid, {}).get(base, base)
+            wanted = base
             candidates = {uid for uid in by_family.get(pid, ()) if space[uid] == home}
             if wanted in families and space[wanted] == home:
                 candidates.add(wanted)
-            if wanted != base:
-                candidates = {wanted}
             if home == "hip":
                 candidates = {uid for uid in candidates if game_frame(bounds, uid) == model_frame(model)}
             best = None
@@ -365,7 +346,7 @@ def reason(sid, base, row, rows):
             return "game hole layout differs: nearest game item %s is %.2f m away" % (row["near"], row["d"])
         if sid in STACKED:
             return "game item %s is %.2f m away, beyond its %.2f m match distance (half its blockout's longest side); kept blockout" % (row["near"], row["d"], row["tol"])
-        layout = {"foot": "game uses the FA-01 part", "hip": "game uses the pre-PV-01 blockout", "leg": "game uses the older leg part"}[home]
+        layout = {"hip": "game uses the pre-PV-01 blockout", "leg": "game uses the older leg part"}[home]
         return "%s %s, %.2f m away" % (layout, row["near"], row["d"])
     if status == "owner":
         return "hardware of unmapped %s" % row["owner"]
@@ -375,8 +356,6 @@ def reason(sid, base, row, rows):
         return "game item %s is %.2f m away but the game parts of this hole are on different holes; kept blockout" % (row["near"], row["d"])
     if status == "stack":
         return "game item %s is %.2f m away but %s on the same hole has no game part there; kept blockout" % (row["near"], row["d"], row["partner"])
-    if status == "deferred":
-        return row["why"]
     if status == "duplicate":
         return "same pin as %s (the six game pins use it, and the six R- pins mirrored)" % row["near"]
     if sid in STACKED and HARDWARE.match(row["part_id"]):
@@ -385,8 +364,6 @@ def reason(sid, base, row, rows):
         return "fastener of %s, which is not shown" % row["owner"]
     if home == "hip":
         return "new part; mounts on pre-PV-01 game parts, not attached until the hip build uses PV-01 geometry"
-    if home == "foot":
-        return "new instance; its FA-01 counterpart is already paired with another instance"
     return "new part"
 
 
