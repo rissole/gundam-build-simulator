@@ -133,6 +133,16 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(started.read_text().split(), ['d', 'b', 'c', 'a'])
             self.assertEqual([r['name'] for r in results], ['a', 'b', 'c', 'd'])
 
+    def test_expected_times_merge_across_only_runs(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for old, report in [('regressions-20260101T000000.000000Z', {'seconds': 9, 'cases': [{'name': 'a', 'seconds': 1}, {'name': 'b', 'seconds': 5}, {'name': 'c', 'seconds': 3}]}),
+                                ('regressions-20260102T000000.000000Z', {'seconds': 2, 'cases': [{'name': 'a', 'seconds': 7}]})]:
+                (root / old).mkdir()
+                (root / old / 'results.json').write_text(json.dumps(report))
+            self.assertEqual(runner.expected_seconds(root), {'a': 7.0, 'b': 5.0, 'c': 3.0})
+            self.assertEqual(runner.expected_seconds(root, runs=1), {'a': 7.0})
+
     def test_fixture_key_ignores_suites_and_tools(self):
         base = {'game/workshop/scripts/a.gd': '1', 'game/workshop/tests/kit/harness.gd': '2',
                 'game/workshop/tests/b_test.gd': '3', 'game/workshop/tools/c.py': '4'}

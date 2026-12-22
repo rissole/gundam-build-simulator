@@ -293,16 +293,26 @@ def settle_job(job: Job, now: float, timeout: float) -> dict | None:
     return job.result(code, timed_out)
 
 
-def expected_seconds(root: Path) -> dict[str, float]:
-    """Each case's time in the newest finished routine run (empty without one)."""
+def expected_seconds(root: Path, runs: int = 20) -> dict[str, float]:
+    """Each case's newest time across the last `runs` finished runs (empty
+    without one). Merged per case, so an `--only` run doesn't hide the other
+    cases' times from the next full run."""
+    times: dict[str, float] = {}
+    seen = 0
     for path in sorted(root.glob("regressions-*/results.json"), reverse=True):
+        if seen >= runs:
+            break
         try:
             report = json.loads(path.read_text())
         except (OSError, ValueError):
             continue
-        if "seconds" in report:
-            return {case["name"]: float(case["seconds"]) for case in report.get("cases", []) if "seconds" in case}
-    return {}
+        if "seconds" not in report:
+            continue
+        seen += 1
+        for case in report.get("cases", []):
+            if "seconds" in case:
+                times.setdefault(case["name"], float(case["seconds"]))
+    return times
 
 
 def run_pool(chosen: list[str], available: dict[str, Case], output: Path, jobs: int, timeout: float | None, budget=None,
