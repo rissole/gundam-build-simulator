@@ -96,9 +96,15 @@ func physics(delta: float) -> void:
 		release_control()
 		return
 	if dragging():
-		if not game.automated_test and not Input.is_mouse_button_pressed(_drag.button):
-			_end_drag()
-		return
+		# A wheel's spin ends with E; it also keeps its hold handler ticking.
+		if _drag.has("key"):
+			if not game.automated_test and not Input.is_physical_key_pressed(_drag.key):
+				release_control()
+				return
+		else:
+			if not game.automated_test and not Input.is_mouse_button_pressed(_drag.button):
+				_end_drag()
+			return
 	if _held_control.is_empty():return
 	if not is_instance_valid(_held_control.node) or not _held_control.handler.is_valid():
 		release_control()
@@ -115,6 +121,7 @@ func release_control() -> void:
 func _release_interact() -> void:
 	var previous = _held_control
 	_held_control = {}
+	if _drag.has("key"):_end_drag()
 	if not previous.is_empty() and previous.handler.is_valid():previous.handler.call(false,0.0)
 
 func handle(event: InputEvent) -> void:
@@ -125,7 +132,7 @@ func handle(event: InputEvent) -> void:
 		fresh_interact = event.pressed and not event.echo and not _interact_held
 		_interact_held = event.pressed
 		if not event.pressed:_release_interact()
-	if event is InputEventMouseButton and not event.pressed and dragging() and event.button_index==_drag.button:
+	if event is InputEventMouseButton and not event.pressed and dragging() and event.button_index==_drag.get("button",-1):
 		_end_drag()
 		return
 	if game.started and not game.paused and pointer_waiting() and (event is InputEventMouseMotion or event is InputEventMouseButton):
@@ -220,6 +227,10 @@ func _use_target(shift: bool) -> void:
 	game.hud.quiet_errors = game.targeting.offered_key.is_empty()
 	if EquipmentButton.hold_handler(game.target).is_valid():
 		_held_control = game.targeting.latch_control()
+		# A wheel turns with the view held: mouse motion goes to it while E is down.
+		if not _held_control.is_empty() and game.target.get("input","")=="spin":
+			game.jump_requested = false
+			_drag = {"controller":game.target.get("drag_target",game.target.controller),"action":game.target.action,"key":KEY_E}
 	else:game.interact(shift)
 	game.hud.quiet_errors = false
 

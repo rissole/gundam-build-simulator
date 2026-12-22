@@ -855,7 +855,7 @@ func _foot_core() -> String:
 func foot_core_to_pitch() -> String:
 	var jig=_equipment("foot_jig")
 	return _foot_steps([
-		func():return jog(jig,"prop+"),
+		# One lever throw lifts the empty prop past the pin line to PREP.
 		func():return jog(jig,"prop+"),
 		func():return game.automation.suspend_at_station("ring","foot_prop"),
 		func():return _foot_fill("ring",["K03"]),

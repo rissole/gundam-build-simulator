@@ -16,6 +16,7 @@ const GHOST_READY = RigTarget.GHOST_READY_COLOR
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const CraneRoute = preload("res://scripts/crane_route.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
+const RigSounds = preload("res://scripts/rig_sounds.gd")
 ## The GLB origin is the cable seat on top of the hook block; by default it hangs
 ## this far above the spreader bar the crane already draws. A route may hang the
 ## block higher on longer slings (`hook_above`) to clear a low receiver.
@@ -116,7 +117,7 @@ func setup(owner_crane: Node3D) -> void:
 	warm_materials.append(ghost_material)
 	ghost = Node3D.new();ghost.name = "CraneRideGhost";add_child(ghost);ghost.top_level = true;ghost.visible = false
 	load_ghost = RigTarget.new(game.runtime);load_ghost.name = "CraneRideLoadGhost";add_child(load_ghost);load_ghost.top_level = true
-	clang = _sound(_clang_stream());clunk = _sound(_clunk_stream())
+	clang = _sound(RigSounds.stream("clang"));clunk = _sound(RigSounds.stream("clunk"))
 	controls_ui = preload("res://scripts/crane_ride_controls.gd").new();add_child(controls_ui);controls_ui.setup(self)
 	crane.changed.connect(_pose)
 	_match_rig()
@@ -845,26 +846,3 @@ func apply(data: Dictionary) -> void:
 	elif data.has("load"):load_frame = Codec.to_pose(data.load);phase = "fly"
 	else:phase = ""
 	_configure_route()
-
-static func _wav(samples: PackedFloat32Array) -> AudioStreamWAV:
-	var stream = AudioStreamWAV.new();stream.format = AudioStreamWAV.FORMAT_16_BITS;stream.mix_rate = 22050
-	var bytes = PackedByteArray();bytes.resize(samples.size()*2)
-	for i in samples.size():bytes.encode_s16(i*2,int(clampf(samples[i],-1,1)*32767))
-	stream.data = bytes
-	return stream
-
-## Magnet clamp: a bright inharmonic strike with a quick ring.
-static func _clang_stream() -> AudioStreamWAV:
-	var samples = PackedFloat32Array();samples.resize(11025)
-	for i in samples.size():
-		var t := float(i)/22050.0
-		samples[i] = (sin(TAU*410*t)+.7*sin(TAU*1093*t)+.45*sin(TAU*2157*t)+.3*sin(TAU*3311*t))*exp(-t*9)*minf(1,t*600)*.22
-	return _wav(samples)
-
-## Seating: a low, damped thump.
-static func _clunk_stream() -> AudioStreamWAV:
-	var samples = PackedFloat32Array();samples.resize(8820)
-	for i in samples.size():
-		var t := float(i)/22050.0
-		samples[i] = (sin(TAU*(70+60*exp(-t*30))*t)+.4*sin(TAU*180*t)*exp(-t*40))*exp(-t*11)*minf(1,t*400)*.45
-	return _wav(samples)

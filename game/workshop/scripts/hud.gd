@@ -26,6 +26,7 @@ var toast_label: Label
 var toast_panel: PanelContainer
 var stage_picker: Control
 var crosshair: Label
+var grip_ring: Control
 var fps_label: Label
 var fps_estimate: float = 0.0
 var fps_refresh: float = 0.0
@@ -203,6 +204,8 @@ func _ready() -> void:
 	root.add_child(crosshair)
 	crosshair.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	crosshair.position -= Vector2(5,11)
+	grip_ring = preload("res://scripts/grip_ring.gd").new()
+	root.add_child(grip_ring)
 	toast_panel = panel_at(root,Vector2(0.5,1),Rect2(-250,-180,500,0))
 	toast_panel.add_theme_stylebox_override("panel",style(Color("101b2399"),Color("a6bac322"),8))
 	toast_label = label("",14,tone)
@@ -228,6 +231,14 @@ func _make_fps_counter() -> void:
 	fps_label.position = Vector2(4,1)
 	fps_label.z_index = 10
 	root.add_child(fps_label)
+
+## While E turns a wheel, the ring at `point` replaces the crosshair; a
+## negative point puts the crosshair back.
+func show_grip(point: Vector2) -> void:
+	if grip_ring == null:return
+	grip_ring.visible = point.x >= 0
+	crosshair.visible = not grip_ring.visible
+	if grip_ring.visible:grip_ring.position = point-grip_ring.size/2
 
 func present_target(text: String, action_key: String = "", action_label: String = "", screen_point: Vector2 = Vector2(-1,-1), valid: bool = false) -> void:
 	target_label.text = text

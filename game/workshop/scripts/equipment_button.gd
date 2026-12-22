@@ -16,7 +16,7 @@ static func make(game: Node, parent: Node3D, at: Vector3, caption: String, yaw: 
 ## once per physics tick and false once on release (delta = 0). Bind an action
 ## after those arguments if a controller shares one handler across its buttons.
 ## Controllers recheck motion interlocks on each tick; aim is checked only at latch.
-static func set_hold_handler(button: MeshInstance3D, handler: Callable) -> void:
+static func set_hold_handler(button: Node3D, handler: Callable) -> void:
 	button.set_meta("hold_handler",handler)
 
 static func hold_handler(target: Dictionary) -> Callable:

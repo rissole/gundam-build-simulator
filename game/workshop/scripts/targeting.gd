@@ -24,9 +24,20 @@ func latch_control() -> Dictionary:
 	if not error.is_empty():
 		game.hud.toast(error)
 		return {}
-	return {"node":game.target.node,"handler":handler,"controller":game.target.get("controller"),"action":game.target.get("action","")}
+	var latched := {"node":game.target.node,"handler":handler,"controller":game.target.get("controller"),"action":game.target.get("action","")}
+	if game.target.has("kit"):latched.merge({"kit":game.target.kit,"kit_id":game.target.kit_id})
+	return latched
 
 func update_target() -> void:
+	# A rig kit handle in hand keeps the aim and the prompt (its grip line)
+	# while you look and step to move it.
+	var in_hand: Dictionary = game.desktop_input.held_control() if game.get("desktop_input") != null else {}
+	if in_hand.has("kit") and is_instance_valid(in_hand.kit):
+		game.target = in_hand.kit.entry_for(str(in_hand.kit_id))
+		if not game.target.is_empty():
+			present_target("")
+			update_ghost("")
+			return
 	game.target = {}
 	pickup_bodies.clear()
 	var best: float = INF

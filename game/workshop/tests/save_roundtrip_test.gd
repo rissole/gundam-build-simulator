@@ -27,7 +27,7 @@ func run() -> void:
 	expect(not game.save.unsaved() and not game.save.snapshot().equipment.has("work_stands"),"Work angles stay transient without changing the machine schema")
 	var jig = game.equipment.get_equipment("foot_jig")
 	var jogged: String = Stages.new(game).jog(jig,"prop+")
-	expect(jogged.is_empty() and jig.prop_stop() == "pin_line","the foot jig core prop jogs to its next stop: "+jogged+" "+jig.prop_stop())
+	expect(jogged.is_empty() and jig.prop_stop() == "prep","the empty foot jig core prop jogs past the pin line to PREP: "+jogged+" "+jig.prop_stop())
 	await frames(2)
 	expect(Stages.new(game).gantry_front("lower",true).is_empty(),"player opens lower front before the snapshot")
 	var lift = game.equipment.get_equipment("left_lift")

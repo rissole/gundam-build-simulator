@@ -2,8 +2,11 @@ extends CraneParticipant
 ## The foot rig's build jig (FA-02 frame-up foot, design/legs/foot-and-ankle/build-design.md).
 ## An engine-stand roll head beyond the toe carries two clamp beams with the rear
 ## jaws and a toe carriage; a core prop rises through the frame centre. One
-## control per mechanism: two switches with lamps (REAR CLAMPS, TOE CLAMP) and
-## hold-E jogs (ROLL, PROP, TOE CARRIAGE) that stop at their stops. The sole
+## hand control per mechanism, beside it (rig control kit, rig_controls.gd): a
+## roll lever on the roll head and a prop lever on its post (spring-centred jog
+## levers that run to the next stop), the toe carriage's handwheel on the
+## carriage (rack and pinion: you are the motor), and toggle handles for the rear
+## clamps (one linkage for all four jaws) and the toe clamp. The sole
 ## support is the foot carrier's own mechanism; this jig only reads it.
 ## The prop and the carriage hold two subassemblies as stations while the player
 ## builds them (the ankle ring, the forefoot frame); reaching the pin line or
@@ -17,6 +20,11 @@ const Codec = preload("res://scripts/pose_codec.gd")
 const RigTarget = preload("res://scripts/rig_target.gd")
 const EquipmentButton = preload("res://scripts/equipment_button.gd")
 const SAVE_SHAPE = 1
+## Hand controls and the actions (automation's and the manual's) each one works.
+const KIT = {"roll":["roll+","roll-"],"prop":["prop+","prop-"],"carriage":["carriage+","carriage-"],"clamps":["clamps"],"toe":["toe"]}
+## Metres the toe carriage moves per turn of its handwheel, and its top speed under the wheel.
+const WHEEL_UNITS = .25
+const WHEEL_SPEED = .5
 const HOLDS = ["roll+","roll-","prop+","prop-","carriage+","carriage-"]
 const TAPS = ["clamps","toe"]
 const MANUAL_COMMANDS = ["carriage:load","clamps:close","toe:close","roll:90","roll:0","prop:prep","prop:load","prop:pin_line","prop:retract","carriage:joined","toe:open","carriage:stow","clamps:open"]
@@ -41,14 +49,21 @@ var jog := ""
 var jog_done := false
 var moving := false
 var blocked_reason := ""
+## Which mechanism the blocked_reason holds up (its lamp shows red).
+var blocked_by := ""
+## A jog lever's throw scales the jog's speed (1 for automation).
+var jog_rate := 1.0
+## The toe carriage chases its handwheel here (metres from JOINED); < 0 when idle.
+var carriage_goal := -1.0
+var kit: RigControls
+var rear_jaws: Array[Dictionary] = []
+var toe_jaws: Array[Dictionary] = []
 var roll_pivot: Node3D
 var beams: Node3D
 var carriage_node: Node3D
 var prop_node: Node3D
 var prop_station: Node3D
 var carriage_station: Node3D
-var lamps: Dictionary = {}
-var buttons: Array[Dictionary] = []
 var ghost: Node3D
 var placement_rules: Dictionary = {}
 var solids: Array[StaticBody3D] = []
@@ -90,11 +105,21 @@ func _build() -> void:
 		_solid(beams,"ClampBeam",Vector3(side*float(b.x),float(b.y),zc),Vector3(float(b.size[0]),float(b.size[1]),length),steel)
 		for z in spec.rear_jaws.z:
 			# Jaws are visual: they grip the rails' outer faces, where the cradle and pads mate.
-			game.box(beams,Vector3(side*float(spec.rear_jaws.x),float(spec.rear_jaws.y),float(z)-float(head.center[2])),AssemblyRuntime.vec(spec.rear_jaws.size),yellow).name = "RearJaw"
+			var jaw = game.box(beams,Vector3(side*float(spec.rear_jaws.x),float(spec.rear_jaws.y),float(z)-float(head.center[2])),AssemblyRuntime.vec(spec.rear_jaws.size),yellow);jaw.name = "RearJaw"
+			rear_jaws.append({"node":jaw,"closed":jaw.position,"out":Vector3(side*.06,0,0)})
+			# A slide block seats the jaw on its beam; it moves with the jaw.
+			var drop: float = float(spec.rear_jaws.y)-float(spec.rear_jaws.size[1])/2-(float(b.y)+float(b.size[1])/2)
+			game.box(jaw,Vector3(0,-float(spec.rear_jaws.size[1])/2-drop/2,0),Vector3(.09,drop+.002,.2),dark).name = "JawSlide"
+	# The beams hang from a yellow strongback plate bolted across the roll disc.
+	game.box(beams,Vector3(0,float(b.y)+.055,.39),Vector3(2*float(b.x)+float(b.size[0]),.25,.08),yellow).name = "BeamStrongback"
 	carriage_node = Node3D.new();carriage_node.name = "ToeCarriage";beams.add_child(carriage_node)
 	var c: Dictionary = spec.carriage
 	_solid(carriage_node,"ToeCarriageBar",Vector3(0,float(c.y),0),AssemblyRuntime.vec(c.size),steel)
-	for side in [-1,1]:game.box(carriage_node,Vector3(side*float(c.jaw_x),float(c.jaw_y),0),Vector3(.1,.22,.22),yellow).name = "ToeJaw"
+	for side in [-1,1]:
+		var jaw = game.box(carriage_node,Vector3(side*float(c.jaw_x),float(c.jaw_y),0),Vector3(.1,.22,.22),yellow);jaw.name = "ToeJaw"
+		toe_jaws.append({"node":jaw,"closed":jaw.position,"out":Vector3(side*.05,0,0)})
+		var lift: float = float(c.jaw_y)-.11-(float(c.y)+float(c.size[1])/2)
+		game.box(jaw,Vector3(0,-.11-lift/2,0),Vector3(.09,lift+.002,.2),dark).name = "JawSlide"
 	prop_node = Node3D.new();prop_node.name = "CoreProp";add_child(prop_node)
 	# Plate and posts: the posts' tops meet the ring's and adapter's undersides at the pin line.
 	var p: Dictionary = spec.prop
@@ -108,7 +133,7 @@ func _build() -> void:
 		pair[0].set_meta("station_error",station_error.bind(pair[1]))
 		pair[0].set_meta("work_volume",Vector3.ONE*3.0);pair[0].set_meta("work_radius",1.5)
 		game.stations[pair[1]] = pair[0]
-	_panel(dark)
+	_hand_controls()
 
 func _solid(parent: Node3D, id: String, at: Vector3, size: Vector3, mat: Material) -> MeshInstance3D:
 	var visual = game.box(parent,at,size,mat,true);visual.name = id
@@ -118,23 +143,51 @@ func _solid(parent: Node3D, id: String, at: Vector3, size: Vector3, mat: Materia
 	hardware.append(body.get_rid());solids.append(body)
 	return visual
 
-## One panel east of the foot, facing it: the two switches with lamps, then the jogs.
-func _panel(dark: Material) -> void:
-	var panel = Node3D.new();panel.name = "FootJigPanel";add_child(panel)
-	panel.position = AssemblyRuntime.vec(spec.panel)
-	game.box(panel,Vector3(.1,.75,0),Vector3(.14,1.5,1.9),dark,true)
-	game.sign_panel(panel,"FOOT JIG",Vector3(-.04,1.65,0),Vector2(1.6,.26),26,.0015,-PI/2)
-	var keys = [["clamps","REAR CLAMPS",Vector3(-.02,1.3,-.55)],["toe","TOE CLAMP",Vector3(-.02,1.3,.15)],
-		["roll+","ROLL ↻",Vector3(-.02,1.02,-.55)],["roll-","ROLL ↺",Vector3(-.02,.8,-.55)],
-		["prop+","PROP UP",Vector3(-.02,1.02,-.05)],["prop-","PROP DOWN",Vector3(-.02,.8,-.05)],
-		["carriage+","TOE FWD",Vector3(-.02,1.02,.55)],["carriage-","TOE BACK",Vector3(-.02,.8,.55)]]
-	for key in keys:
-		var button = EquipmentButton.make(game,panel,key[2],key[1],-PI/2,false)
-		if key[0] in HOLDS:EquipmentButton.set_hold_handler(button,_hold.bind(key[0]))
-		buttons.append(control_entry(button,key[0],key[0],.11))
-		if key[0] in TAPS:
-			var lamp: MeshInstance3D = game.box(panel,key[2]+Vector3(0,0,.2),Vector3(.04,.07,.07),game.material(Color("4b5a5f")))
-			lamp.name = "Lamp_"+key[0];lamps[key[0]] = lamp
+## The hand controls (rig design language A5, A9), each beside what it moves.
+## Stands are where a person works them; tests aim from there.
+func _hand_controls() -> void:
+	kit = RigControls.new();add_child(kit);kit.setup(game,self)
+	var head: Dictionary = spec.head
+	var face_z: float = float(head.center[2])-float(head.size[2])/2
+	# Seen from the toe end the knob moves the way the foot's top rolls (+x is the player's left).
+	kit.add({"id":"roll","type":"jog","label":"Roll lever","mount":self,"at":Vector3(axis.x+.35,.62,face_z-.075),"length":.45,
+		"lamp":Vector3(axis.x+.35,1.3,face_z),"lamp_normal":Vector3.FORWARD,"stand":Vector3(axis.x+.35,.05,face_z-.8)})
+	game.sign_panel(self,"FOOT JIG",Vector3(axis.x-.3,1.22,face_z-.016),Vector2(.7,.16),26,.0015,PI)
+	# The prop lever sticks out toward you from its post east of the pit: knob up, prop up.
+	var prop_post := Vector3(15.8,1.0,float(spec.prop.z))
+	kit.add({"id":"prop","type":"jog","label":"Prop lever","mount":self,"at":prop_post,"basis":Basis(Vector3.UP,Vector3.RIGHT,Vector3.FORWARD),
+		"length":.4,"post":true,"post_gap":.1,"lamp":prop_post+Vector3(-.07,.08,0),"stand":Vector3(16.75,.05,prop_post.z)})
+	var c: Dictionary = spec.carriage
+	var west: float = -float(c.size[0])/2
+	# The carriage's handwheel faces the kit table aisle; clockwise winds it toward JOINED (+z).
+	var aisle := Basis(Vector3.BACK,Vector3.UP,Vector3.LEFT)
+	kit.add({"id":"carriage","type":"wheel","label":"Toe carriage wheel","mount":carriage_node,"at":Vector3(west-.13,float(c.y)+.3,-.16),"basis":aisle,
+		"radius":.2,"units_per_turn":WHEEL_UNITS,"clockwise":-1.0,"range":[0.0,float(c.offsets.stow)],"detents":[float(c.offsets.build)],
+		"lamp":Vector3(west-.06,float(c.y)+.05,-.16),"lamp_normal":Vector3.LEFT,"stand_offset":Vector3(-.6,0,0)})
+	# Toggles: open with the handle up, closed pulled down toward the aisle.
+	var toward := Basis(Vector3.LEFT,Vector3.UP,Vector3.FORWARD)
+	kit.add({"id":"toe","type":"toggle","label":"Toe clamp","mount":carriage_node,"at":Vector3(west-.08,float(c.y)+.22,.2),"basis":toward,
+		"open":0.0,"closed":90.0,"length":.36,"lamp":Vector3(west-.06,float(c.y)+.07,.2),"lamp_normal":Vector3.LEFT,"stand_offset":Vector3(-.62,0,0)})
+	var beam_x: float = -float(spec.beams.x)-float(spec.beams.size[0])/2
+	var shaft_z: float = (float(spec.rear_jaws.z[0])+float(spec.rear_jaws.z[1]))/2-float(head.center[2])
+	kit.add({"id":"clamps","type":"toggle","label":"Rear clamps","mount":beams,"at":Vector3(beam_x-.05,float(spec.beams.y)+.3,shaft_z),"basis":toward,
+		"open":0.0,"closed":90.0,"length":.38,"lamp":Vector3(beam_x-.045,float(spec.beams.y)+.05,shaft_z),"lamp_normal":Vector3.LEFT,
+		"stand":Vector3(axis.x-1.55,.05,shaft_z+float(head.center[2]))})
+	_mechanism_dressing(head,c,beam_x,shaft_z)
+
+## What the handles drive, visible from their stands: the rear clamps' linkage
+## along the west beam to both jaws, the carriage's rack with its pinion bracket.
+func _mechanism_dressing(head: Dictionary, c: Dictionary, beam_x: float, shaft_z: float) -> void:
+	var steel = game.material(Color("b3b9bf"),.55)
+	var slate = game.material(Color("506971"))
+	var jaw_z: Array = spec.rear_jaws.z.map(func(z):return float(z)-float(head.center[2]))
+	var link = game.box(beams,Vector3(beam_x-.015,float(spec.beams.y)+.1,shaft_z),Vector3(.03,.03,absf(jaw_z[1]-jaw_z[0])),steel);link.name = "RearClampLinkage"
+	game.box(beams,Vector3(beam_x-.02,float(spec.beams.y)+.12,shaft_z),Vector3(.05,.36,.1),slate).name = "RearClampBracket"
+	var rack_z: Vector2 = Vector2(float(c.z_joined)-float(c.offsets.stow)-.3,float(c.z_joined)+.3)-Vector2.ONE*float(head.center[2])
+	var rack = game.box(beams,Vector3(beam_x-.015,float(spec.beams.y),(rack_z.x+rack_z.y)/2),Vector3(.03,.04,rack_z.y-rack_z.x),steel);rack.name = "ToeCarriageRack"
+	var west: float = -float(c.size[0])/2
+	game.box(carriage_node,Vector3(west-.03,float(c.y)+.16,-.16),Vector3(.06,.3,.1),slate).name = "PinionBracket"
+	game.box(carriage_node,Vector3(west-.03,float(c.y)+.12,.2),Vector3(.06,.2,.1),slate).name = "ToeClampBracket"
 
 # ------------------------------------------------------------------ frames
 func roll_transform(degrees: float = roll_deg) -> Transform3D:
@@ -200,6 +253,7 @@ func manual_effect(objective: Dictionary) -> Dictionary:
 		"carriage:stow":{"carriage":"stow"},"clamps:open":{"rear_clamps_closed":false}}.get(str(objective.get("command","")),{})
 ## Slot gates read the rear clamps (armour) and the carriage (toe cap).
 func action_effect(action: String) -> Dictionary:
+	if action.begins_with("kit:"):return action_effect(KIT.get(action.trim_prefix("kit:"),[""])[0])
 	match action:
 		"clamps":return {"rear_clamps_closed":null}
 		"toe":return {"toe_clamp_closed":null}
@@ -208,36 +262,114 @@ func action_effect(action: String) -> Dictionary:
 		"carriage+","carriage-":return {"carriage":null,"forefoot_joined":null}
 	return {}
 func command_label(action: String, _task: String = "") -> String:
-	return {"carriage:load":"set FA-104-A in the toe jaws","clamps:close":"tap REAR CLAMPS","toe:close":"tap TOE CLAMP","roll:90":"hold ROLL ↻","roll:0":"hold ROLL ↺",
-		"prop:prep":"hold PROP UP","prop:load":"set FA-200 on the prop pads","prop:pin_line":"hold PROP DOWN","prop:retract":"hold PROP DOWN","carriage:joined":"hold TOE BACK",
-		"toe:open":"tap TOE CLAMP","carriage:stow":"hold TOE FWD","clamps:open":"tap REAR CLAMPS"}.get(action,"")
-func manual_subject(_objective: Dictionary) -> String:return "Foot jig"
-## Every jig command is a panel key or a hand placement; panel keys get no cue.
-func manual_control_actions(_objective: Dictionary) -> Array:return []
+	return {"carriage:load":"set FA-104-A in the toe jaws","clamps:close":"pull the handle down","toe:close":"pull the handle down","roll:90":"roll the foot onto its side","roll:0":"roll the foot upright",
+		"prop:prep":"lift it","prop:load":"set FA-200 on the prop pads","prop:pin_line":"press it down","prop:retract":"press it down","carriage:joined":"turn it clockwise",
+		"toe:open":"lift the handle","carriage:stow":"turn it anticlockwise","clamps:open":"lift the handle"}.get(action,"")
+## The hand control a command uses (empty for placements).
+func _command_control(objective: Dictionary) -> String:
+	var command := str(objective.get("command",objective.get("via",{}).get("command","")))
+	if command in ["carriage:load","prop:load"]:return ""
+	return command.get_slice(":",0) if KIT.has(command.get_slice(":",0)) else ""
+func manual_subject(objective: Dictionary) -> String:
+	var id := _command_control(objective)
+	return str(kit.specs[id].label) if not id.is_empty() and kit!=null else "Foot jig"
+## Every handle is an on-rig control: the manual cues the one its command uses.
+func manual_control_actions(objective: Dictionary) -> Array:
+	var id := _command_control(objective)
+	return [] if id.is_empty() else ["kit:"+id]
 
 # ------------------------------------------------------------------ controls
-func controls() -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	var labels = {"clamps":"Rear clamps: "+("open" if rear_clamps_closed else "close"),"toe":"Toe clamp: "+("open" if toe_clamp_closed else "close"),
-		"roll+":"Jig: roll ↻","roll-":"Jig: roll ↺","prop+":"Core prop: up","prop-":"Core prop: down","carriage+":"Toe carriage: forward","carriage-":"Toe carriage: back"}
-	for button in buttons:
-		var entry: Dictionary = button.duplicate();entry.point = entry.node.global_position;entry.label = labels[str(entry.action)]
-		result.append(entry)
-	return result
+func controls() -> Array[Dictionary]:return kit.controls()
 
-func _hold(held: bool, _delta: float, action: String) -> void:set_jog(action if held else "")
-
-## The one held key. Automation drives the same input as Hold E.
+## Automation (stage setup, supplied progress) jogs exactly as a lever does, at full speed.
 func set_jog(action: String) -> void:
 	if action==jog:return
-	jog = action;jog_done = false;blocked_reason = "";motion_obstruction = {}
-	moving = not jog.is_empty()
+	jog = action;jog_done = false;blocked_reason = "";blocked_by = "";motion_obstruction = {};jog_rate = 1.0
+	if not jog.is_empty():carriage_goal = -1.0
+	_sync_moving()
 	_refresh()
+
+func _sync_moving() -> void:
+	moving = not jog.is_empty() or fold!=_fold_goal() or (carriage_goal>=0 and absf(carriage_goal-carriage)>EPS)
+
+# ------------------------------------------------------------------ hand controls (rig_controls.gd)
+## The interlock for one handle's direction (+1 roll over / prop up / carriage
+## toward STOW / clamp closing); 0: refused only if every way is.
+func kit_error(id: String, direction: int) -> String:
+	if direction==0:
+		var reasons: Array = []
+		for d in ([1,-1] if KIT[id].size()==2 else [1 if not _kit_closed(id) else -1]):
+			var reason := kit_error(id,d)
+			if reason.is_empty():return ""
+			if not kit_at_end(id,d):reasons.push_front(reason)
+			else:reasons.append(reason)
+		return reasons[0]
+	if KIT[id].size()==1:
+		# A toggle only goes the other way from where it rests.
+		if (direction>0)==_kit_closed(id):return ""
+		return game.equipment.control_error(self,KIT[id][0])
+	var action: String = KIT[id][0] if direction>0 else KIT[id][1]
+	# Its own motion never refuses it (the kit owns no moving flag).
+	return game.equipment.control_error(self,action)
+
+func kit_at_end(id: String, direction: int) -> bool:
+	match id:
+		"roll":return roll_stop()==("90" if direction>0 else "0")
+		"prop":return prop_stop()==("prep" if direction>0 else "retracted")
+		"carriage":return carriage>=float(spec.carriage.offsets.stow)-EPS if direction>0 else carriage<=EPS
+	return false
+
+func _kit_closed(id: String) -> bool:return rear_clamps_closed if id=="clamps" else toe_clamp_closed
+
+func kit_rate(id: String, rate: float) -> void:
+	var actions: Array = KIT[id]
+	if is_zero_approx(rate):
+		if jog in actions:set_jog("")
+		return
+	var action: String = actions[0] if rate>0 else actions[1]
+	if jog!=action:set_jog(action)
+	jog_rate = absf(rate)
+
+func kit_status(id: String) -> String:return "stop" if jog in KIT[id] and jog_done and blocked_reason.is_empty() else ""
+
+func kit_value(id: String) -> float:
+	match id:
+		"carriage":return carriage
+		"clamps":return 1.0 if rear_clamps_closed else 0.0
+		"toe":return 1.0 if toe_clamp_closed else 0.0
+	return 0.0
+
+## The handwheel's position: the carriage chases it through its guarded sweep.
+func kit_goal(id: String, value: float) -> void:
+	if id!="carriage" or not jog.is_empty():return
+	carriage_goal = clampf(value,0.0,float(spec.carriage.offsets.stow))
+	if is_equal_approx(carriage_goal,carriage) and blocked_by=="carriage":blocked_reason = "";blocked_by = ""
+	_sync_moving()
+
+func kit_set(id: String, closed: bool) -> String:
+	if closed==_kit_closed(id):return ""
+	var error: String = game.equipment.hold_error(self,KIT[id][0])
+	return error if not error.is_empty() else request(KIT[id][0])
+
+## The jaws close with their handles (0 open .. 1 closed): the kit poses them
+## every tick, following the throw in hand and the state at rest.
+func kit_pose(id: String, shut: float) -> void:
+	for jaw in (rear_jaws if id=="clamps" else toe_jaws if id=="toe" else []):jaw.node.position = jaw.closed+jaw.out*(1.0-shut)
+
+func kit_lamp(id: String) -> int:
+	if not blocked_reason.is_empty() and blocked_by==id:return -1
+	match id:
+		"clamps","toe":return 1 if _kit_closed(id) else 0
+		"roll":return 1 if roll_stop()!="between" and not jog in KIT.roll else 0
+		"prop":return 1 if prop_stop()!="between" and not jog in KIT.prop else 0
+		"carriage":return 1 if carriage_stop()!="between" and not moving else 0
+	return 0
 
 func jog_settled() -> bool:return not jog.is_empty() and jog_done and blocked_reason.is_empty()
 
 func action_error(action: String) -> String:
 	if game.paused:return "Resume first."
+	if action.begins_with("kit:") and KIT.has(action.trim_prefix("kit:")):return kit_error(action.trim_prefix("kit:"),0)
 	if not (action in HOLDS or action in TAPS):return "Unknown foot jig control."
 	match action:
 		"clamps":
@@ -314,7 +446,7 @@ func request(action: String) -> String:
 			if not rear_clamps_closed and foot_on_jig() and _rear_rails():
 				var transfer: String = _carrier().take_from("foot_jig")
 				if not transfer.is_empty():rear_clamps_closed = true;return transfer
-				moving = true
+				_sync_moving()
 		"toe":toe_clamp_closed = not toe_clamp_closed
 	_pose();changed.emit()
 	return ""
@@ -325,6 +457,10 @@ func _jog_plan(action: String) -> Array:
 		"roll-":return ["roll_deg",0.0,float(spec.roll_speed)]
 		"prop+","prop-":
 			var stops: Array = spec.prop.stops.values().map(func(v):return float(v));stops.sort()
+			# The pin line is a stop only with a ring to seat or a seated ring above:
+			# no pointless stop on the way to PREP or back down empty.
+			var pin: float = float(spec.prop.stops.pin_line)
+			if not (ring_on_prop() if action=="prop-" else ring_seated()) and not is_equal_approx(prop_y,pin):stops.erase(pin)
 			return ["prop_y",_next_stop(prop_y,stops,action.ends_with("+")),float(spec.prop.speed)]
 		"carriage+","carriage-":
 			var stops: Array = spec.carriage.offsets.values().map(func(v):return float(v));stops.sort()
@@ -346,16 +482,19 @@ func physics(delta: float) -> void:
 	var folded: float = _fold_goal()
 	if fold != folded:
 		fold = move_toward(fold,folded,delta*.5)
-		moving = fold != folded or not jog.is_empty()
+		_sync_moving()
 		_pose();changed.emit()
-	if jog.is_empty() or jog_done:return
+	if jog.is_empty():
+		if carriage_goal>=0:_wheel_tick(delta)
+		return
+	if jog_done:return
 	motion_obstruction = {}
-	blocked_reason = action_error(jog)
+	blocked_reason = action_error(jog);blocked_by = _mechanism(jog)
 	if not blocked_reason.is_empty():_refresh();return
 	var plan := _jog_plan(jog)
 	if plan.is_empty():jog_done = true;return
 	var current: float = get(plan[0])
-	var next: float = move_toward(current,plan[1],plan[2]*delta)
+	var next: float = move_toward(current,plan[1],plan[2]*jog_rate*delta)
 	# Every jog sweeps its real moving shapes a short way ahead: people, loose
 	# parts, builds and structure pause it; it resumes once they are cleared.
 	var ahead: float = move_toward(current,plan[1],maxf(absf(next-current),_lookahead(plan[0])))
@@ -365,6 +504,32 @@ func physics(delta: float) -> void:
 	if is_equal_approx(next,plan[1]):
 		set(plan[0],plan[1]);jog_done = true
 		_arrived(plan[0])
+	_pose();changed.emit()
+
+func _mechanism(action: String) -> String:
+	for id in KIT:
+		if action in KIT[id]:return id
+	return ""
+
+## The toe carriage follows its handwheel: at most WHEEL_SPEED, through the
+## same guarded sweep and interlocks as the jog; reaching JOINED seats the forefoot.
+func _wheel_tick(delta: float) -> void:
+	var direction := signf(carriage_goal-carriage)
+	if is_zero_approx(direction) or absf(carriage_goal-carriage)<=EPS:
+		carriage = carriage_goal if absf(carriage_goal-carriage)<=EPS and carriage_goal in [0.0,float(spec.carriage.offsets.stow)] else carriage
+		_sync_moving();return
+	motion_obstruction = {}
+	blocked_reason = action_error("carriage+" if direction>0 else "carriage-");blocked_by = "carriage"
+	if not blocked_reason.is_empty():_sync_moving();_refresh();return
+	var next: float = move_toward(carriage,carriage_goal,WHEEL_SPEED*delta)
+	var ahead: float = move_toward(carriage,carriage_goal,maxf(absf(next-carriage),_lookahead("carriage")))
+	var hit: Dictionary = motion_error("carriage",carriage,ahead)
+	if not hit.is_empty():blocked_reason = str(hit.error);_refresh();return
+	blocked_by = ""
+	var was := carriage_stop()
+	carriage = next
+	if carriage_stop()=="joined" and was!="joined":_arrived("carriage")
+	_sync_moving()
 	_pose();changed.emit()
 
 ## Look-ahead per unit: roll in degrees (about 1.9 m to the foot's far edge), stops in metres.
@@ -458,9 +623,7 @@ func _pose() -> void:
 	for body in solids:
 		body.force_update_transform()
 		PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
-	for key in lamps:
-		var on: bool = rear_clamps_closed if key=="clamps" else toe_clamp_closed
-		lamps[key].material_override = game.material(Color("7fd47a") if on else Color("4b5a5f"),0,on)
+	for id in ["clamps","toe"]:kit_pose(id,kit.param(id) if kit!=null else kit_value(id))
 	_refresh()
 
 func _place(id: String, pose: Transform3D, station: Node3D) -> void:
@@ -560,6 +723,6 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 func apply(data: Dictionary) -> void:
 	rear_clamps_closed = data.rear_clamps_closed;toe_clamp_closed = data.toe_clamp_closed
 	roll_deg = data.roll_deg;prop_y = data.prop_y;carriage = data.carriage
-	jog = "";jog_done = false;moving = false;blocked_reason = ""
+	jog = "";jog_done = false;moving = false;blocked_reason = "";blocked_by = "";jog_rate = 1.0;carriage_goal = -1.0
 	fold = _fold_goal()
 	_pose()
