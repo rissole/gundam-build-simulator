@@ -37874,65 +37874,62 @@
   ]
  },
  "equipment": {
-  "gallery": {
-   "deck_y": 1.2,
-   "decks": [
-    {
-     "center": [
-      0.45,
-      1.15,
-      13.3
-     ],
-     "size": [
-      0.9,
-      0.1,
-      2.6
-     ]
+  "platforms": [
+   {
+    "id": "hip_gallery_w",
+    "top": 1.2,
+    "deck": [
+     0.0,
+     0.9,
+     12.0,
+     14.6
+    ],
+    "support": "posts",
+    "edges": {
+     "x-": "rail",
+     "x+": "work",
+     "z-": "rail",
+     "z+": "rail"
     },
-    {
-     "center": [
-      6.05,
-      1.15,
-      13.3
-     ],
-     "size": [
-      0.9,
-      0.1,
-      2.6
-     ]
-    }
-   ],
-   "stairs": [
-    {
-     "center": [
-      -1.025,
-      0.6,
-      13.6
-     ],
-     "size": [
-      2.05,
-      1.2,
-      0.9
-     ],
-     "up": 1,
-     "risers": 7
+    "stairs": [
+     {
+      "edge": "x-",
+      "at": 13.6,
+      "width": 0.9,
+      "run": 2.05,
+      "risers": 7,
+      "rail_overrun": 0
+     }
+    ]
+   },
+   {
+    "id": "hip_gallery_e",
+    "top": 1.2,
+    "deck": [
+     5.6,
+     6.5,
+     12.0,
+     14.6
+    ],
+    "support": "posts",
+    "edges": {
+     "x+": "rail",
+     "x-": "work",
+     "z-": "rail",
+     "z+": "rail"
     },
-    {
-     "center": [
-      7.525,
-      0.6,
-      13.6
-     ],
-     "size": [
-      2.05,
-      1.2,
-      0.9
-     ],
-     "up": -1,
-     "risers": 7
-    }
-   ]
-  },
+    "stairs": [
+     {
+      "edge": "x+",
+      "at": 13.6,
+      "width": 0.9,
+      "run": 2.05,
+      "risers": 7,
+      "rail_overrun": 0
+     }
+    ]
+   }
+  ],
   "slide": {
    "keel": [
     0,

@@ -22,6 +22,12 @@ const KNOWN := {
 	"left_arm pickup":"the left leg gallery stands there until the legs are docked; clear in the right_arm stage",
 	"right_arm pickup":"the right leg gallery stands there until the legs are docked; clear in the right_arm stage",
 }
+## Ends where the hip galleries' rails and stairs stand. These trips come after
+## the hip is on the gantry, when the galleries are put away (hip_rig.gd
+## galleries_needed), so they are clear in their own stages.
+const HIP_GALLERIES := "the hip galleries stand there until the hip is on the gantry; put away by then"
+const KNOWN_HIP := ["core pickup","core_store seat","backpack_store seat","head_right pickup",
+	"head_baseplate_to_fixture seat","head_right_to_fixture seat","head_top_to_fixture seat"]
 ## Trips judged only in their own stage: their world never matches the foot
 ## stage's. The right shin's pickup platform hangs over the left spar's rack,
 ## and the left spar has left it by then (crane_ride_right_leg_test).
@@ -30,7 +36,9 @@ const OWN_STAGE := ["right_shin"]
 func run() -> void:
 	if not await start("foot"):finish_as("CRANE_RIDE_CLEARANCE");return
 	bind()
-	ends_clear(crane.tasks.keys().filter(func(key):return ride.ridden(key) and key not in OWN_STAGE),"foot",KNOWN)
+	var known: Dictionary=KNOWN.duplicate()
+	for end in KNOWN_HIP:known[end]=HIP_GALLERIES
+	ends_clear(crane.tasks.keys().filter(func(key):return ride.ridden(key) and key not in OWN_STAGE),"foot",known)
 	for key in ["foot_cradle","right_foot","empty_pallet"]:expect(ride.ridden(key),key+" is ridden")
 	if fill_to_cradle():await ride_route("foot_cradle",NAN,Vector3(-2.0,0,0))
 	finish_as("CRANE_RIDE_CLEARANCE")

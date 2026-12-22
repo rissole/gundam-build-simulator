@@ -11,6 +11,7 @@ extends "res://tests/kit/harness.gd"
 ## covered by their bolts. Crane rides and other machines' controls are out of scope.
 const Stages=preload("res://scripts/build_stages.gd")
 const Driver=preload("res://tests/kit/player_driver.gd")
+const PlatformKit=preload("res://scripts/platform_kit.gd")
 var game: Node
 var stages: RefCounted
 var stage:=""
@@ -49,21 +50,20 @@ func run() -> void:
 ## standing place; a deck no stair reaches, or a stair the capsule can't climb,
 ## fails here and is left out of the audit.
 func walk_decks() -> void:
-	var gallery: Dictionary=game.equipment.get_equipment("hip_rig").spec.gallery
+	var platforms: Array=game.equipment.get_equipment("hip_rig").spec.platforms
 	var driver=Driver.new(game)
 	var home: Vector3=game.player.global_position
-	for deck in gallery.decks:
-		var dc: Vector3=AssemblyRuntime.vec(deck.center);var ds: Vector3=AssemblyRuntime.vec(deck.size)
-		var top: float=dc.y+ds.y/2;var on:=false
-		for flight in gallery.stairs:
-			var fc: Vector3=AssemblyRuntime.vec(flight.center);var fs: Vector3=AssemblyRuntime.vec(flight.size);var up: float=flight.up
-			if absf(absf(fc.x+up*fs.x/2-dc.x)-ds.x/2)>.02 or absf(fc.z-dc.z)>ds.z/2:continue
-			driver.stage_pose("hip gallery stair foot",Vector3(fc.x-up*(fs.x/2+.6),.02,fc.z))
+	for p in platforms:
+		var d: Array=p.deck;var top: float=p.top;var on:=false
+		for flight in p.stairs:
+			var frame: Transform3D=PlatformKit.stair_frame(p,flight)
+			var depth: float=(d[1]-d[0]) if str(flight.edge).begins_with("x") else (d[3]-d[2])
+			driver.stage_pose("hip gallery stair foot",frame*Vector3(-.6,.02,0))
 			await driver.frames(10)
-			on=await driver.walk(Vector3(dc.x,0,fc.z),600) and absf(game.player.global_position.y-top)<.03
+			on=await driver.walk(frame*Vector3(float(flight.run)+depth/2,0,0),600) and absf(game.player.global_position.y-top)<.03
 			if on:break
-		expect(on,"the player walks up a stair onto the gallery deck at x "+str(dc.x))
-		if on:decks.append([dc.x-ds.x/2,dc.x+ds.x/2,dc.z-ds.z/2,dc.z+ds.z/2,top])
+		expect(on,"the player walks up a stair onto the gallery deck "+str(p.id))
+		if on:decks.append([d[0],d[1],d[2],d[3],top])
 	driver.stage_pose("hip reach audit start",home)
 	await driver.frames(10)
 func standing(at: Vector3) -> bool:

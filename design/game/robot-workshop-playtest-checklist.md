@@ -9,6 +9,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 
 - [Gantry mushroom stations — 2026-12-23](#gantry-mushroom-stations--2026-12-23): 8 open (key-face cut approved)
 - [F01 rail refused at its seat; errors name things — 2026-12-23](#f01-rail-refused-at-its-seat-errors-name-things--2026-12-23): 1 open (strings approved)
+- [Platform kit: galleries, walkways and lifts — 2026-12-23](#platform-kit-galleries-walkways-and-lifts--2026-12-23): 11 open
 - [Rig redesign decisions — 2026-12-23](#rig-redesign-decisions--2026-12-23): decided; the gantry item is built (see above)
 - [Tactile controls pilot (foot jig) — 2026-12-23](#tactile-controls-pilot-foot-jig--2026-12-23): 9 open (4 new strings for approval; feel to judge; branch only)
 - [Hip gallery stairs — 2026-12-23](#hip-gallery-stairs--2026-12-23): 3 open
@@ -157,6 +158,57 @@ New strings, **approved by the user 2026-12-23** on the "Rig redesign: first bui
 - [x] Part names: FA-100-A "Rear rail with positive-X ledge" → "Outer rear rail", FA-100-B "Rear rail with negative-X ledge" → "Inner rear rail", FA-104-A "Forefoot rail with positive-X ledge" → "Outer forefoot rail", FA-104-B "Forefoot rail with negative-X ledge" → "Inner forefoot rail" (outer is −X, checked against the part geometry). Obstacle words in refusals: "rear clamp", "toe carriage", "Foot cradle".
 - [ ] Recheck in play: F01–F04 place from wherever the glow is green, and F03 asks for the forefoot frame on the toe carriage. Still open, not fixed here: the held rail can wedge under a clamp beam and stay tilted while it touches it (the grip's turn sweep fails on its first sample); "Out of reach", "Obstructed" and "View obstructed" name nothing when they come up as a toast; "Roll the jig upright first." still says "jig" (the Foot cradle rename branches own it).
 
+## Platform kit: galleries, walkways and lifts — 2026-12-23
+
+Rig redesign step 2B. One builder (`scripts/platform_kit.gd`) draws every work deck from layout
+data, and every stair is open treads over a hidden ramp
+([platform kit](rig-redesign/platform-kit.md), [platforms](rig-redesign/platforms.md)).
+
+What changed:
+- **Hip galleries:** each deck stands on six posts with base plates. Ochre rails run on the outer
+  edge and both ends, and the edge facing the hip keeps a yellow nosing. Each stair has ochre
+  stringers on foot plates, open treads with yellow nosings, and rails on both sides. Heights,
+  footprints and the walk up are unchanged. The rails stop you (review 2026-12-23: at first they
+  were visual only and you walked through them and dropped 1.2 m). Once the hip is on the gantry
+  the galleries are put away: hidden, with no collision. Seven core, backpack and head crane trips
+  end where they stand, and those trips come later.
+- **Leg walkways:** a yellow deck frame stands on two telescopic rams (slate sleeve, chrome
+  stages), and the ram heads stay under the deck. The rails are yellow. The leaf slides out of the
+  deck with a yellow nosing; its toe board and knee rail show at HIGH, as before. The stair is 41°
+  in today's footprint (decision B14): 9 risers on open treads, with rails on both sides. Only the
+  rail on the table edge collides, because the stair is 0.55 m wide. Two drop bars close whenever
+  the walkway leaves LOW: the deck's end bar and a new stair-head bar on the stair's top posts.
+- **Fixed on the way:** a ram stub stood 0.2 m up through the stair head, so you couldn't walk onto
+  the deck. The deck's outer rail also stood inside the stair's line, leaving less room than the
+  0.52 m player needs. It now stands outside the deck edge, in line with the stair.
+- **Lifts (C3):** the landing call boxes sit on the guide mast (left lift, ground and 8.4 m) or on a
+  post standing on the landing (the masts stop at 20.2 m, and the right lift has no mast on its
+  east side). The car's wall and gate panels now reach the car floor.
+- No new strings, no save change, no control changes. Floating rig pieces in the foot stage went
+  from 67 to 55 (`rig_support_chain_test`: the leg stair and knee rails' 4 and the lifts' 8). The
+  rest belong to the other rig tracks; with the foot pilot merged (its hand controls replaced the foot
+  panels) the count is 29. The solid hip rails lower the layout limits to 96 islands and 37 gaps.
+
+Checked: the routine suite (91 of 92 pass; `workshop_surfaces_test` missed only its 5 s timing
+check under machine load, 5.9 s), including the new `platform_kit_test` (71 checks after the rebase onto
+32dd5b7, the real-input walks and the galleries put away) and `rig_support_chain_test`, and every crane ride clearance test. Diagnostics:
+`hip_reach_audit_test` (287 aim points, 4 from the mobile platform only, the same as main),
+`stage_sequence_test` and `leg_rig_input_right_test` pass. All generators are byte-identical, and the
+zone check passes. An agent looked at windowed screenshots; you haven't seen them.
+
+- [ ] Walk up and down both leg walkway stairs (41°, 0.55 m wide) and both hip stairs, walking and sprinting. Does each read as a stair, and does the walk feel like one?
+- [ ] Put a leg walkway at HIGH: both drop bars swing across. Do they read as closed? Walk up the stair: you stop at the bar. Does that feel right?
+- [ ] The leg stairs' inner rail is visual only (the kit's rule for stairs narrower than 0.7 m), so you can walk through it toward the leg. Is that acceptable, or should it collide too? With both rails colliding, a 0.55 m stair leaves the 0.52 m player 3 cm.
+- [ ] Ochre (fixed) and yellow (moving) rails look close under the hangar lights. Can you tell them apart, or should fixed rails be darker?
+- [ ] Find and press the call key at each lift landing: on the left lift's mast, and on posts at the right lift's landings and the left lift's 20.6 m landing.
+- [ ] The HEAVY MODULE RIG panel crowds the west gallery's front corner: it stands 2 cm from the corner rail. It doesn't intersect, and the panel moves with its own rig's redesign. Does it get in your way meanwhile?
+- [ ] The stair-head bar is a thin tube and hard to spot from a distance. Does a closed walkway stair read as closed before you reach it?
+- [ ] The **right** walkway's stair-head bar at HIGH has not been tested by anyone: `platform_kit_test` walks only the left one into its bar. Walk up the right stair with the right walkway at HIGH.
+- [ ] A diagonal approach to a leg walkway stair from the leg side stalls at the stair's foot (review 2026-12-23). Start 1.2 m toward the leg and 1 m before the foot, steer toward the deck, and you stop at about (11.86, 0, 10.34), beside the foot. Likely cause, not yet checked: you meet the low side face of the hidden ramp, because the inner rail there is visual only. Not fixed; walking straight at the foot works.
+- [ ] The rail fittings (clamps, elbows, cuffs, tread tiles, ram collars, bar hinges) are plain boxes and tubes until the Blender fittings are made. Do they read well enough at play distance?
+- [x] **Decided (coordinator, 2026-12-23):** at the end of seven core, backpack and head crane trips the ride platform lands where the hip galleries stand. Those trips come after the demo and the crane rework is deferred, so the hip galleries are put away (hidden, no collision) once the hip is on the gantry (`hip_rig.gd` `galleries_needed`, checked in `platform_kit_test`). Their rails collide; `crane_ride_clearance_test` lists those seven ends as blocked in the foot stage's world (`KNOWN_HIP`), where the galleries still stand.
+- [ ] Watch the hip galleries vanish once the hip has gone to the gantry. Is that acceptable, or should they stay up until something needs the space?
+
 ## Rig redesign decisions — 2026-12-23
 
 The user answered the [rig redesign](rig-redesign/README.md#decisions-2026-12-23) decision
@@ -202,7 +254,7 @@ each stair; you haven't seen them.
 - [ ] Walk up and down both gallery stairs without jumping, walking and sprinting. You walk on the hidden ramp, so the treads sit up to 9 cm above or below your feet. Does it feel like a stair?
 - [ ] Work the right-hand bolts of HF-04, HF-16, HW-01, HW-03 and HA-04 from the right gallery.
 - [ ] East of the hip, the right stair's foot is 0.2 m from the mid-spine aisle, so a walk from front to rear on that side goes round it through the aisle. Is that acceptable?
-- [x] **Yes (user, 2026-12-23, on the rig redesign page: "Hip east walkway can't be reached on foot → its own stair"):** the right stair is [hip rig redesign](rig-redesign/hip.md) decision 3, built here as a blockout fix for the playtest. Keep it, or take it out and work the right side from the mobile platform. Neither stair has rails yet: the platform kit's S1 stairs (rails both sides, foot plates, nosings) wait for the look pass.
+- [x] **Yes (user, 2026-12-23, on the rig redesign page: "Hip east walkway can't be reached on foot → its own stair"):** the right stair is [hip rig redesign](rig-redesign/hip.md) decision 3, built here as a blockout fix for the playtest. Keep it, or take it out and work the right side from the mobile platform. The platform kit's S1 stairs (rails both sides, foot plates, nosings) are built ([platform kit](#platform-kit-galleries-walkways-and-lifts--2026-12-23)).
 
 ## Tactile controls pilot (foot jig) — 2026-12-23
 

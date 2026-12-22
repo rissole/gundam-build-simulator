@@ -1,0 +1,260 @@
+extends "res://tests/kit/harness.gd"
+## Every rig piece is carried to the floor (design language B3; the 2026-12-23
+## visual audit found 64 floating pieces on the rigs). In the foot stage, where
+## every rig stands at home:
+## 1. Platform kit pieces: each names what carries it (`carried_by`), that
+##    carrier exists and touches it (within 6 mm), and every chain ends on the
+##    floor or on its host's structure (the leg rig's table). Checked again with
+##    both leg rig walkways at HIGH, so the rams stay joined at every height.
+## 2. Every visible mesh of the rigs: a group of touching pieces (within 2 cm)
+##    with no piece on the floor or on other world structure floats. Today's
+##    offenders are listed in tests/support_chain_known.json, per rig; the
+##    counts only go down. WRITE_SUPPORT_CHAIN=1 rewrites the list (refused if a
+##    count would rise). Robot parts touch but never support.
+const KNOWN_PATH := "res://tests/support_chain_known.json"
+const TOUCH := .02
+const KIT_TOUCH := .006
+## Rig -> equipment ids whose nodes make it up.
+const RIGS := {"foot_jig":["foot_jig"],"foot_rig":["foot_carrier"],"sole_pallets":["sole_pallets"],"leg_rig":["leg_rail"],
+	"hip_rig":["hip_rig"],"module_supports":["module_supports"],"lifts":["left_lift","right_lift"],"work_stands":["work_stands"]}
+var game: Node
+
+func _initialize() -> void:call_deferred("run")
+
+func run() -> void:
+	game=await boot_workshop("foot")
+	await frames(3)
+	var t0:=Time.get_ticks_msec()
+	var roots: Dictionary=_roots()
+	for rig in roots:kit_chains(rig,roots[rig],"at home")
+	var rail=game.equipment.get_equipment("leg_rail")
+	rail.gallery_l=2.0;rail.gallery_r=2.0;rail._pose()
+	await frames(2)
+	kit_chains("leg_rig",roots.leg_rig,"walkways HIGH")
+	rail.gallery_l=1.0;rail.gallery_r=1.0;rail._pose()
+	await frames(2)
+	var floating: Dictionary={}
+	for rig in roots:floating[rig]=float_check(rig,roots[rig])
+	ratchet(floating)
+	print("SUPPORT_CHAIN %d ms"%(Time.get_ticks_msec()-t0))
+	var passed=checks.all(func(check):return check.passed)
+	print("RIG_SUPPORT_CHAIN ","PASS " if passed else "FAIL ",checks.size()," checks")
+	game.free();quit(0 if passed else 1)
+
+func _roots() -> Dictionary:
+	var out: Dictionary={}
+	for rig in RIGS:
+		var nodes: Array=[]
+		for id in RIGS[rig]:
+			var eq=game.equipment.get_equipment(id)
+			if eq!=null:nodes.append(eq)
+		if rig=="leg_rig":nodes.append(game.equipment.get_equipment("leg_rail").layout.cradle)
+		if rig=="module_supports":
+			var fixture=game.find_child("bulky_fixture",true,false)
+			if fixture!=null:nodes.append(fixture)
+		out[rig]=nodes
+	return out
+
+# Pieces -------------------------------------------------------------------
+## An oriented box: {c: centre, a: [3 axes, unit], h: half extents, lo: min y}.
+static func obb(xf: Transform3D, size: Vector3) -> Dictionary:
+	var axes: Array=[];var half:=Vector3.ZERO
+	for i in 3:
+		var column: Vector3=xf.basis[i]
+		var length: float=column.length()
+		axes.append(column/length if length>1e-9 else Vector3.ZERO)
+		half[i]=size[i]*length/2
+	var lo:=xf.origin.y
+	for i in 3:lo-=absf(axes[i].y)*half[i]
+	var box:=AABB(xf.origin,Vector3.ZERO)
+	for sx in [-1,1]:
+		for sy in [-1,1]:
+			for sz in [-1,1]:box=box.expand(xf.origin+axes[0]*half.x*sx+axes[1]*half.y*sy+axes[2]*half.z*sz)
+	return {"c":xf.origin,"a":axes,"h":half,"lo":lo,"aabb":box}
+
+## Separating-axis test with a tolerance: true when no axis separates the two
+## boxes by more than `tol`.
+static func touching(p: Dictionary, q: Dictionary, tol: float) -> bool:
+	if not p.aabb.grow(tol).intersects(q.aabb):return false
+	var axes: Array=p.a.duplicate();axes.append_array(q.a)
+	for i in 3:
+		for j in 3:
+			var cross: Vector3=p.a[i].cross(q.a[j])
+			if cross.length_squared()>1e-8:axes.append(cross.normalized())
+	var d: Vector3=q.c-p.c
+	for axis in axes:
+		if axis==Vector3.ZERO:continue
+		var rp: float=0.0;var rq: float=0.0
+		for i in 3:
+			rp+=absf(p.a[i].dot(axis))*p.h[i]
+			rq+=absf(q.a[i].dot(axis))*q.h[i]
+		if absf(d.dot(axis))>rp+rq+tol:return false
+	return true
+
+## Kit pieces under `roots`, in world space: id -> [obb...] and a flat list.
+func _kit_pieces(roots: Array) -> Array:
+	var out: Array=[]
+	for root in roots:
+		for node in [root]+root.find_children("*","Node3D",true,false):
+			if not node.has_meta("platform_kit_pieces"):continue
+			for piece in node.get_meta("platform_kit_pieces"):
+				var box:=obb(node.global_transform*piece.xf,piece.size)
+				box.id=piece.id;box.carried_by=piece.carried_by;box.node=node
+				out.append(box)
+	return out
+
+## Whether `box` rests on world structure that is not this rig's own body (the
+## hangar, other equipment, a host table).
+func _on_structure(box: Dictionary, roots: Array, host_ok: bool) -> bool:
+	if box.lo<=TOUCH:return true
+	var shape:=BoxShape3D.new();shape.size=box.h*2+Vector3.ONE*TOUCH*2
+	var q:=PhysicsShapeQueryParameters3D.new();q.shape=shape;q.collision_mask=PhysicsLayers.WORLD
+	q.transform=Transform3D(Basis(box.a[0],box.a[1],box.a[2]),box.c)
+	for hit in game.get_world_3d().direct_space_state.intersect_shape(q,16):
+		var body: Node=hit.collider
+		if body==null or body.has_meta("platform_kit_collision"):continue
+		var own:=roots.any(func(r):return r==body or r.is_ancestor_of(body))
+		if own and not host_ok:continue
+		return true
+	return false
+
+func kit_chains(rig: String, roots: Array, state: String) -> void:
+	var pieces: Array=_kit_pieces(roots)
+	if pieces.is_empty():return
+	var by_id: Dictionary={}
+	for box in pieces:
+		if not by_id.has(box.id):by_id[box.id]=[]
+		by_id[box.id].append(box)
+	var bad: Array=[]
+	for box in pieces:
+		var carrier: String=box.carried_by
+		if carrier=="floor":
+			if box.lo>KIT_TOUCH:bad.append("%s is %.3f m above the floor"%[box.id,box.lo])
+		elif carrier=="host":
+			if not _on_structure(box,roots,true):bad.append(box.id+" rests on no structure")
+		elif not by_id.has(carrier):bad.append(box.id+" names a missing carrier "+carrier)
+		elif not by_id[carrier].any(func(c):return touching(box,c,KIT_TOUCH)):bad.append("%s does not touch its carrier %s"%[box.id,carrier])
+	# Every chain ends on the floor or a host, with no loops.
+	var ends: Dictionary={}
+	for box in pieces:
+		var seen: Dictionary={};var id: String=box.id;var ok:=false
+		while true:
+			if ends.has(id):ok=ends[id];break
+			if seen.has(id) or not by_id.has(id):break
+			seen[id]=true
+			var next: String=by_id[id][0].carried_by
+			if next in ["floor","host"]:ok=true;break
+			id=next
+		for s in seen:ends[s]=ok
+		if not ok:bad.append(box.id+"'s chain never reaches the floor")
+	bad=bad.reduce(func(acc,b):
+		if not b in acc:acc.append(b)
+		return acc,[])
+	expect(bad.is_empty(),"%s kit pieces (%s, %d) are each carried down to the floor%s"%[rig,state,pieces.size(),"" if bad.is_empty() else ": "+"; ".join(bad.slice(0,8))])
+
+# Floating pieces ----------------------------------------------------------
+func _visible_meshes(roots: Array) -> Array:
+	var out: Array=[]
+	for root in roots:
+		for node in root.find_children("*","MeshInstance3D",true,false):
+			if not node.is_visible_in_tree() or node.mesh==null or node.has_meta("platform_kit_mesh"):continue
+			if _overlay(node):continue
+			var aabb: AABB=node.mesh.get_aabb()
+			var xf: Transform3D=node.global_transform*Transform3D(Basis.IDENTITY,aabb.get_center())
+			var box:=obb(xf,aabb.size)
+			box.node=node;box.root=root
+			out.append(box)
+	return out
+
+## Ghosts, cue overlays and outlines are not hardware.
+static func _overlay(node: Node) -> bool:
+	var at: Node=node
+	while at!=null:
+		var script: Script=at.get_script()
+		if script!=null and (script.resource_path.ends_with("rig_target.gd") or script.resource_path.ends_with("interaction_outline.gd")):return true
+		if str(at.name).to_lower().contains("ghost"):return true
+		at=at.get_parent()
+	return false
+
+## Offender keys: "rig | path from its root (auto names plain) at [x, y, z]".
+func _key(rig: String, box: Dictionary) -> String:
+	var node: Node=box.node;var root: Node=box.root
+	var parts: Array=[]
+	var at: Node=node
+	while at!=null and at!=root:
+		var title: String=str(at.name)
+		if title.begins_with("@"):title=title.split("@",false)[0]
+		parts.push_front(title)
+		at=at.get_parent()
+	var p: Vector3=box.c.snapped(Vector3.ONE*.1)
+	return "%s | %s/%s at [%.1f, %.1f, %.1f]"%[rig,_root_name(root),"/".join(parts),p.x,p.y,p.z]
+
+## Equipment by its id; the leg rig's solids as "leg_cradle".
+static func _root_name(root: Node) -> String:
+	if root.get("equipment_id")!=null and not str(root.get("equipment_id")).is_empty():return str(root.get("equipment_id"))
+	var script: Script=root.get_script()
+	if script!=null and script.resource_path.ends_with("leg_cradle.gd"):return "leg_cradle"
+	return str(root.name)
+
+func float_check(rig: String, roots: Array) -> Array:
+	var boxes: Array=_visible_meshes(roots)
+	boxes.append_array(_kit_pieces(roots).map(func(b):
+		b.root=b.node;return b))
+	var n: int=boxes.size()
+	var parent: Array=range(n)
+	var find:=func(i: int) -> int:
+		while parent[i]!=i:
+			parent[i]=parent[parent[i]];i=parent[i]
+		return i
+	var order: Array=range(n)
+	order.sort_custom(func(a,b):return boxes[a].aabb.position.x<boxes[b].aabb.position.x)
+	for oi in n:
+		var i: int=order[oi]
+		var reach: float=boxes[i].aabb.end.x+TOUCH
+		for oj in range(oi+1,n):
+			var j: int=order[oj]
+			if boxes[j].aabb.position.x>reach:break
+			if touching(boxes[i],boxes[j],TOUCH):
+				var a: int=find.call(i);var b: int=find.call(j)
+				if a!=b:parent[a]=b
+	var grounded: Dictionary={}
+	for i in n:
+		var r: int=find.call(i)
+		if grounded.get(r,false):continue
+		if _on_structure(boxes[i],roots,false):grounded[r]=true
+	var out: Array=[]
+	for i in n:
+		if grounded.get(find.call(i),false):continue
+		if boxes[i].has("id"):out.append("%s | kit %s at [%.1f, %.1f, %.1f]"%[rig,boxes[i].id,boxes[i].c.x,boxes[i].c.y,boxes[i].c.z])
+		else:out.append(_key(rig,boxes[i]))
+	out.sort()
+	return out
+
+func ratchet(floating: Dictionary) -> void:
+	var counts: Dictionary={}
+	var lines: Array=[]
+	for rig in floating:
+		counts[rig]=floating[rig].size()
+		lines.append_array(floating[rig])
+	var known: Dictionary={}
+	if FileAccess.file_exists(KNOWN_PATH):known=JSON.parse_string(FileAccess.get_file_as_string(KNOWN_PATH))
+	var limits: Dictionary=known.get("counts",{})
+	if OS.get_environment("WRITE_SUPPORT_CHAIN")=="1":
+		var raised: Array=counts.keys().filter(func(rig):return limits.has(rig) and counts[rig]>int(limits[rig]))
+		if not raised.is_empty():
+			expect(false,"WRITE_SUPPORT_CHAIN refused: more floating pieces on "+", ".join(raised))
+			return
+		var file:=FileAccess.open(KNOWN_PATH,FileAccess.WRITE)
+		file.store_string(JSON.stringify({"about":"Floating rig pieces at home in the foot stage (tests/rig_support_chain_test.gd); counts only go down.","counts":counts,"floating":lines},"\t")+"\n")
+		file.close()
+		limits=counts.duplicate()
+		known={"floating":lines}
+	var listed: Dictionary={}
+	for line in known.get("floating",[]):listed[line]=true
+	for rig in counts:
+		var limit: int=int(limits.get(rig,0))
+		print("SUPPORT_CHAIN %s %d floating (limit %d)"%[rig,counts[rig],limit])
+		expect(counts[rig]<=limit,"%s: %d floating pieces, limit %d%s"%[rig,counts[rig],limit,"" if counts[rig]<=limit else ": "+"; ".join(floating[rig].filter(func(l):return not listed.has(l)).slice(0,6))])
+		if counts[rig]<limit:expect(false,"%s: %d floating pieces, under the limit %d: lower tests/support_chain_known.json (WRITE_SUPPORT_CHAIN=1)"%[rig,counts[rig],limit])
+	var new: Array=lines.filter(func(l):return not listed.has(l))
+	expect(new.is_empty(),"no new floating pieces"+("" if new.is_empty() else ": "+"; ".join(new.slice(0,8))))

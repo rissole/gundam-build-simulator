@@ -466,7 +466,7 @@ turnover box, leg cart box and tower boxes go.
 | Rail tube | Ø48 mm, posts no more than 1.5 m apart | |
 | Deck width | At least 0.85 m one-way; at least 1.2 m where two people pass | Existing galleries are 0.85 m |
 | Deck build | Grating (texture) on C150 edge beams, on brackets with 45° knee braces (cantilever up to 1.2 m) or on posts to the floor | Carried (B3) |
-| Stair | Riser 0.17 m, going 0.30–0.35 m, width 0.9 m, no steeper than 32° | Matches the hip rig's existing stair (0.17 m risers, 0.35 m goings, 0.9 m wide) |
+| Stair | Riser 0.17 m, going 0.30–0.35 m, width 0.9 m, no steeper than 32° | Matches the hip rig's existing stair (0.17 m risers, 0.35 m goings, 0.9 m wide). **Exception (decision B14):** the leg rig walkway stairs are 41° (9 risers of 0.167 m, 0.55 m wide) in today's footprint on the moving table, which can't grow |
 | Stair rails | Both sides, 0.9–1.0 m above the nosing, running 0.3 m past the top and bottom | |
 | Landings | Every 12 risers (about 2 m) and at every turn | |
 | Work edge | The edge facing the robot may drop its top rail only within 0.3 m of the work; the toe board and yellow nosing stay | |

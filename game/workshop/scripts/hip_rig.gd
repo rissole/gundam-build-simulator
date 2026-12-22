@@ -7,6 +7,7 @@ extends CraneParticipant
 ## Coarse boxes until the detailed equipment is modelled.
 const Codec = preload("res://scripts/pose_codec.gd")
 const Layout = preload("res://scripts/hangar_layout.gd")
+const PlatformKit = preload("res://scripts/platform_kit.gd")
 const STANDS = ["socket_stand_l","socket_stand_r"]
 const COUPLINGS = ["services","cassette_lower","cassette_upper"]
 const STAND_SPEED = .25
@@ -30,6 +31,7 @@ var jig_wheel: MeshInstance3D
 var jig_clamp: MeshInstance3D
 var coupling_nodes: Dictionary = {}
 var captive_nodes: Dictionary = {}
+var galleries: Node3D
 ## Cartridges on the jig last sync: a barrel laid in a cradle closes its clamp.
 var _on_jig: Array = []
 
@@ -38,7 +40,7 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 	var steel: Material=game.material(Color("526970"),.5)
 	var dark: Material=game.material(Color("263a43"),.4)
 	var yellow: Material=game.material(Color("e8b46b"),.25)
-	_gallery(steel,dark)
+	_galleries()
 	_slide(dark,yellow)
 	for id in STANDS:_stand(id,steel,dark,yellow)
 	_rack(dark)
@@ -58,28 +60,26 @@ func _hardware_box(at: Vector3, size: Vector3, mat: Material) -> MeshInstance3D:
 	if body is CollisionObject3D:hardware.append(body.get_rid())
 	return mesh
 
-func _gallery(steel: Material, dark: Material) -> void:
-	for deck in spec.gallery.decks:
-		game.box(self,_v(deck.center),_v(deck.size),steel,true)
-	for flight in spec.gallery.stairs:_stair(flight,steel,dark)
+## The side galleries and their stairs come from the platform kit, built from
+## `spec.platforms` (decks on posts, rails, stairs over hidden ramps).
+func _galleries() -> void:
+	galleries = Node3D.new();galleries.name = "Galleries";add_child(galleries)
+	var kit = PlatformKit.new();kit.begin(galleries)
+	for platform in spec.platforms:kit.deck_on_posts(platform,galleries)
+	kit.finish()
 
-## A blockout stair (platform kit S1): the player walks a hidden ramp, flush
-## with the floor at the foot and the deck at the top, under visual treads on
-## two stringers. Treads and stringers have no collision.
-func _stair(flight: Dictionary, steel: Material, dark: Material) -> void:
-	var center: Vector3=_v(flight.center);var size: Vector3=_v(flight.size);var up: float=flight.up
-	var pitch: float=atan2(size.y,size.x);var length: float=Vector2(size.x,size.y).length()
-	var basis:=Basis(Vector3.BACK,up*pitch);var normal: Vector3=basis*Vector3.UP
-	var ramp:=StaticBody3D.new();ramp.name="StairRamp";ramp.collision_layer=PhysicsLayers.WORLD
-	ramp.transform=Transform3D(basis,center-normal*.05);add_child(ramp)
-	var shape:=CollisionShape3D.new();var slab:=BoxShape3D.new();slab.size=Vector3(length,.1,size.z);shape.shape=slab;ramp.add_child(shape)
-	var risers: int=flight.risers;var going: float=size.x/risers;var foot: float=center.x-up*size.x/2
-	for k in range(1,risers):
-		var top: float=size.y*k/risers
-		game.box(self,Vector3(foot+up*going*k,top-.02,center.z),Vector3(going,.04,size.z-.04),dark)
-	for side in [-1,1]:
-		var stringer: MeshInstance3D=game.box(self,center-normal*.1+Vector3(0,0,side*(size.z/2+.03)),Vector3(length,.2,.06),steel)
-		stringer.basis=basis
+## The galleries serve the hip on the heavy module rig. Once the hip has left
+## for the gantry they are put away (hidden, no collision): later crane trips
+## (core, backpack, head) end where they stand (user decision, 2026-12-23).
+func galleries_needed() -> bool:
+	return not game.model.assemblies.has("pelvis") or game.model.assemblies.pelvis.location!="support:pelvis_gantry"
+
+func _sync_galleries() -> void:
+	var shown: bool = galleries_needed()
+	if galleries.visible==shown:return
+	galleries.visible = shown
+	for body in galleries.get_children():
+		if body is StaticBody3D:body.collision_layer = PhysicsLayers.WORLD if shown else 0
 
 func _slide(dark: Material, yellow: Material) -> void:
 	slide_node=Node3D.new();slide_node.name="KeelSlide";add_child(slide_node)
@@ -144,6 +144,7 @@ func sync() -> void:
 		body.global_transform=support_pose(support)
 		if body is CollisionObject3D:
 			body.force_update_transform();PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
+	_sync_galleries()
 	for id in STANDS:wheel_nodes[id].rotation.x=stands[id]*PI
 	slide_node.position=Vector3(0,0,-spec.slide.travel*slide)
 	slide_lever.rotation.x=-.6+1.2*slide

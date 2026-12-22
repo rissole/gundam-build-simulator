@@ -1015,23 +1015,28 @@ REAR_Z = r(BZ + .6)
 BARREL_HOMES = [[r(BARREL_RACK[0] - .55), .99, r(BARREL_RACK[2] + dz)] for dz in (-.75, -.45, -.15, .15, .45, .75)]
 
 
-def gallery_stair(side, deck_y, deck_half=.45, run=2.05, width=.9, risers=7):
-    """One straight flight from the floor to a gallery deck's outboard edge
-    (platform-kit.md S1, blockout): its plan box (center, size: run, rise,
-    width), `up` (+1 climbs toward +x) and riser count. The game walks a hidden
-    ramp from the floor at the foot to the deck edge (30°, kit limit 41°) under
-    visual treads; no solid steps."""
-    edge = BX + side * (2.8 + deck_half)
-    return dict(center=[r(edge + side * run / 2), r(deck_y / 2), REAR_Z], size=[run, deck_y, width], up=-side, risers=risers)
+def gallery_platform(side, deck_y=1.2, width=.9, length=2.6, run=2.05, risers=7):
+    """One side gallery in the platform kit's data (platform-kit.md): a deck on
+    posts (D1) 0.9 x 2.6 m at 1.2 m, rails (R1) on the outer edge and both
+    ends, a work edge (R2) facing the hip, and a straight stair (S1) from the
+    floor to its outer edge: 7 risers of 0.171 over a hidden 30 degree ramp
+    (kit limit 41). West of the left deck and, mirrored, east of the right.
+    The module zone ends at the stair foot, so the stair rails turn down there
+    (rail_overrun 0) instead of running 0.3 m past it. The rails collide. The
+    core, backpack and head trips' ride ends land where they stand, but those
+    trips come after the hip is on the gantry, when the galleries are put away
+    (hip_rig.gd galleries_needed; crane_ride_clearance_test KNOWN)."""
+    x0, x1 = r(BX + side * 2.8 - width / 2), r(BX + side * 2.8 + width / 2)
+    z0 = r(BZ + .3 - length / 2)
+    outer, inner = ("x-", "x+") if side < 0 else ("x+", "x-")
+    return dict(id="hip_gallery_" + ("w" if side < 0 else "e"), top=deck_y, deck=[x0, x1, z0, r(z0 + length)],
+                support="posts", edges={outer: "rail", inner: "work", "z-": "rail", "z+": "rail"},
+                stairs=[dict(edge=outer, at=REAR_Z, width=.9, run=run, risers=risers, rail_overrun=0)])
 
 
 def equipment_spec(hip):
-    deck_y, t = 1.2, .1
     return dict(
-        gallery=dict(deck_y=deck_y, decks=[
-            dict(center=[r(BX - 2.8), r(deck_y - t / 2), r(BZ + .3)], size=[.9, t, 2.6]),
-            dict(center=[r(BX + 2.8), r(deck_y - t / 2), r(BZ + .3)], size=[.9, t, 2.6])],
-            stairs=[gallery_stair(-1, deck_y), gallery_stair(1, deck_y)]),
+        platforms=[gallery_platform(-1), gallery_platform(1)],
         slide=dict(keel=KEEL, travel=1.3, carriage_center=[BX, .90, r(BZ - .1)], carriage_size=[.6, .1, .6], lever=[r(BX - 1.05), .9, r(BZ - 2.6)]),
         stands={sid: dict(center=c, half_span=1.05, wheel=[1.2, 0, 0]) for sid, c in STANDS.items()},
         rack={sid: dict(position=at, rotation_degrees=[0, 0, 0], stand_height=h, stand_size=[1.0, 1.0]) for sid, (at, h) in RACK.items()},

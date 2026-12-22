@@ -8,12 +8,11 @@
 		"0.61 m AnimatableBody3D | AnimatableBody3D at [4.4, 4.4]",
 		"0.22 m orientation/Balcony | wall at [-13.6, 8.9]",
 		"0.74 m AnimatableBody3D | head_top_store_0_1_saddleSolid at [-5.2, 10.3]",
-		"0.08 m hip_rig | module_supports at [0.0, 12.2]",
 		"0.05 m bulky_insert_head_top/bulky_insert_head_top_0_0_saddleSolid | bulky_insert_chest/bulky_chest_pad_-0_84_-0_45Solid at [2.5, 12.4]",
 		"0.05 m bulky_insert_head_top/bulky_insert_head_top_1_0_saddleSolid | bulky_insert_chest/bulky_chest_pad_0_84_-0_45Solid at [4.0, 12.4]",
 		"0.12 m orientation/Balcony | wall at [-13.7, 13.0]",
-		"0.55 m hip_rig | AnimatableBody3D at [1.2, 13.6]",
-		"0.55 m hip_rig | AnimatableBody3D at [5.3, 13.6]",
+		"0.55 m hip_rig/Galleries | AnimatableBody3D at [1.2, 13.6]",
+		"0.55 m hip_rig/Galleries | AnimatableBody3D at [5.3, 13.6]",
 		"0.08 m orientation/Balcony | wall at [-13.7, 17.1]",
 		"0.11 m Cyl2 | Cyl1 at [3.6, 18.1]",
 		"0.14 m leg_rail | GalleryR_Tower_1Collision at [16.9, 18.2]",
@@ -40,6 +39,6 @@
 		"0.13 m right_lift/FloorAnchoredLiftGuides | BayTowerBase_rightCollision at [18.1, 29.2]",
 		"0.15 m crane_base_25_3_37Solid | wall at [25.3, 37.0]"
 	],
-	"islands": 97,
-	"narrow_gaps": 38
+	"islands": 96,
+	"narrow_gaps": 37
 }

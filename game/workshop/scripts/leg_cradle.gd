@@ -20,7 +20,12 @@ var hardware: Array[RID] = []
 var query_boxes: Dictionary = {}
 var _materials: Dictionary = {}
 const HANDS = {"left":-1,"right":1}
-const KINDS = {"steel":"506971","contact":"e8b46b","deck":"6f7f86","dark":"263a43","guard":"d9a441"}
+const KINDS = {"steel":"506971","contact":"e8b46b","deck":"6f7f86","dark":"263a43","guard":"d9a441","collision":"263a43"}
+const PlatformKit = preload("res://scripts/platform_kit.gd")
+## The walkways' visuals (platform kit M): their collision records here are
+## kind "collision" (never drawn); the kit draws decks, rams, leaves, stairs
+## and bars, posed from those records in apply_geometry.
+var walkways: Dictionary = {}
 
 func setup(workshop: Node3D, definition: Dictionary) -> void:
 	game = workshop;spec = definition
@@ -37,6 +42,10 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 			body.set_meta("layout_piece",record.id)
 			piece.body = body;piece.shape = shape;hardware.append(body.get_rid())
 		pieces[record.id] = piece
+	var root := Node3D.new();root.name = "Walkways";add_child(root)
+	var kit = PlatformKit.new()
+	for side in [-1,1]:
+		walkways[side] = kit.walkway(root,"Gallery"+("L" if side<0 else "R")+"Kit",spec.galleries,side,spec.table,_leaf_segments())
 	apply_geometry(geometry(rest_pose()))
 
 ## The fresh rig: left hand active and gripping at the build station, galleries
@@ -108,7 +117,7 @@ func _table(add: Callable, at: Dictionary) -> void:
 		var deck: float = lerpf(g.heights[1],g.heights[2],clampf(value-1,0,1))
 		var thick: float = g.thickness
 		var d := _span(side,g.deck[0],g.deck[1])
-		add.call(name+"_Deck",world,Vector3(x+d.x,deck-thick,g.z[0]),Vector3(x+d.y,deck,g.z[1]),"deck")
+		add.call(name+"_Deck",world,Vector3(x+d.x,deck-thick,g.z[0]),Vector3(x+d.y,deck,g.z[1]),"collision")
 		# The leaf slides out to |x| 1.65, cut back over both fold sweeps.
 		var inner: float = lerpf(g.deck[0]+.02,g.leaf,out)
 		var leaf := _span(side,inner,inner+(g.deck[0]-g.leaf))
@@ -116,42 +125,44 @@ func _table(add: Callable, at: Dictionary) -> void:
 		var segments: Array = _leaf_segments()
 		for k in segments.size():
 			var seg: Vector2 = segments[k]
-			add.call(name+"_Leaf_%d"%k,world,Vector3(x+leaf.x,deck-thick+.01,seg.x),Vector3(x+leaf.y,deck-.01,seg.y),"deck")
+			add.call(name+"_Leaf_%d"%k,world,Vector3(x+leaf.x,deck-thick+.01,seg.x),Vector3(x+leaf.y,deck-.01,seg.y),"collision")
 			# HIGH work edge: a 0.10 toe board and a low rail at the leaf edge.
 			var edge := _span(side,inner,inner+.04)
-			add.call(name+"_ToeBoard_%d"%k,world,Vector3(x+edge.x,deck,seg.x),Vector3(x+edge.y,deck+.10,seg.y),"guard",true,not high)
-			add.call(name+"_LowRail_%d"%k,world,Vector3(x+edge.x,deck+.46,seg.x),Vector3(x+edge.y,deck+.50,seg.y),"guard",true,not high)
-		var outer := _span(side,g.deck[1]-.04,g.deck[1])
-		add.call(name+"_GuardRail",world,Vector3(x+outer.x,deck+g.guard-.08,g.z[0]),Vector3(x+outer.y,deck+g.guard,g.z[1]),"guard")
-		for k in 3:
-			var z: float = lerpf(g.z[0]+.5,g.z[1]-.5,k/2.0)
-			add.call(name+"_GuardPost_%d"%k,world,Vector3(x+outer.x,deck,z-.04),Vector3(x+outer.y,deck+g.guard-.08,z+.04),"guard")
+			add.call(name+"_ToeBoard_%d"%k,world,Vector3(x+edge.x,deck,seg.x),Vector3(x+edge.y,deck+.10,seg.y),"collision",true,not high)
+			add.call(name+"_LowRail_%d"%k,world,Vector3(x+edge.x,deck+.46,seg.x),Vector3(x+edge.y,deck+.50,seg.y),"collision",true,not high)
+		# The outer rail stands on side clamps outside the deck edge (kit R1), in
+		# line with the stair's outer rail: the stair's full 0.55 m reaches the
+		# deck (the 0.52 m player passes) and the walking surface stays clear.
+		var outer := _span(side,g.deck[1],g.deck[1]+.04)
+		add.call(name+"_GuardRail",world,Vector3(x+outer.x,deck+g.guard-.08,g.z[0]),Vector3(x+outer.y,deck+g.guard,g.z[1]),"collision")
 		var head_end := _span(side,g.deck[0],g.deck[1])
-		add.call(name+"_EndRail",world,Vector3(x+head_end.x,deck+g.guard-.08,g.z[1]-.04),Vector3(x+head_end.y,deck+g.guard,g.z[1]),"guard")
+		add.call(name+"_EndRail",world,Vector3(x+head_end.x,deck+g.guard-.08,g.z[1]-.04),Vector3(x+head_end.y,deck+g.guard,g.z[1]),"collision")
 		# Knee-high at the inner foot corner: the rolled calf passes over it.
 		var foot_end := _span(side,g.deck[0],g.stair.x[0])
-		add.call(name+"_FootRail",world,Vector3(x+foot_end.x,deck+.46,g.z[0]),Vector3(x+foot_end.y,deck+.50,g.z[0]+.04),"guard")
-		# The stair's top gate closes once the deck leaves LOW.
+		add.call(name+"_FootRail",world,Vector3(x+foot_end.x,deck+.46,g.z[0]),Vector3(x+foot_end.y,deck+.50,g.z[0]+.04),"collision")
+		# The deck's end bar closes once the deck leaves LOW, and so does the
+		# stair-head bar on the stair's top posts: the stair never leads into air.
 		var stair := _span(side,g.stair.x[0],g.stair.x[1])
-		add.call(name+"_Gate",world,Vector3(x+stair.x,deck,g.z[0]),Vector3(x+stair.y,deck+g.guard,g.z[0]+.05),"guard",true,deck<=g.heights[1]+.02)
+		var at_low: bool = deck<=g.heights[1]+.02
+		add.call(name+"_Gate",world,Vector3(x+stair.x,deck,g.z[0]),Vector3(x+stair.y,deck+g.guard,g.z[0]+.05),"collision",true,at_low)
+		var rise: float = g.heights[1]
+		add.call(name+"_StairBar",world,Vector3(x+stair.x,rise,g.stair.z[1]-.08),Vector3(x+stair.y,rise+g.guard,g.stair.z[1]-.04),"collision",true,at_low)
 		for k in g.towers.size():
 			var tz: Array = g.towers[k]
 			var tx := _span(side,g.tower_x[0],g.tower_x[1])
-			# Telescoping lift column: its top follows the deck (LOW 1.70, HIGH
-			# 3.40), clear of the crane hook boarding beside the left gallery.
-			add.call(name+"_Tower_%d"%k,world,Vector3(x+tx.x,t.thickness,tz[0]),Vector3(x+tx.y,minf(deck+.2,g.tower_top),tz[1]),"steel")
-		# Stair: a hidden walking ramp under visible treads, from the table edge
-		# to the LOW deck.
-		var run: float = g.stair.z[1]-g.stair.z[0];var rise: float = g.heights[1]
+			# Telescoping ram: it ends under the deck at every height (kit M).
+			add.call(name+"_Tower_%d"%k,world,Vector3(x+tx.x,t.thickness,tz[0]),Vector3(x+tx.y,deck-thick,tz[1]),"collision")
+		# Stair: a hidden walking ramp from the table edge to the LOW deck, under
+		# the kit's treads (41 degrees in today's footprint, decision B14).
+		var run: float = g.stair.z[1]-g.stair.z[0]
 		var pitch: float = atan2(rise,run);var length: float = sqrt(run*run+rise*rise)
 		var mid := Vector3(x+(stair.x+stair.y)/2,rise/2-.05*cos(pitch),(g.stair.z[0]+g.stair.z[1])/2+.05*sin(pitch))
 		var ramp := Transform3D(Basis(Vector3.RIGHT,-pitch),mid)
-		add.call(name+"_StairRamp",ramp,Vector3(-(stair.y-stair.x)/2,-.05,-length/2),Vector3((stair.y-stair.x)/2,.05,length/2),"dark")
-		var rail_x: float = (stair.x if side<0 else stair.y)
-		add.call(name+"_StairRail",ramp,Vector3(rail_x-(stair.x+stair.y)/2-.02,g.guard-.08,-length/2),Vector3(rail_x-(stair.x+stair.y)/2+.02,g.guard,length/2),"guard")
-		for k in 4:
-			var tread_z: float = g.stair.z[0]+run*(k+.5)/4.0;var tread_y: float = rise*(k+.5)/4.0
-			add.call(name+"_Tread_%d"%k,world,Vector3(x+stair.x,tread_y,tread_z-run/8),Vector3(x+stair.y,tread_y+.04,tread_z+run/8),"guard",false)
+		add.call(name+"_StairRamp",ramp,Vector3(-(stair.y-stair.x)/2,-.05,-length/2),Vector3((stair.y-stair.x)/2,.05,length/2),"collision")
+		# Only the open (table edge) side's rail collides (kit S2/S3, narrower
+		# than 0.7 m), just outside the ramp.
+		var rail_x: float = (stair.x-.02 if side<0 else stair.y+.02)
+		add.call(name+"_StairRail",ramp,Vector3(rail_x-(stair.x+stair.y)/2-.02,g.guard-.08,-length/2),Vector3(rail_x-(stair.x+stair.y)/2+.02,g.guard,length/2),"collision")
 
 ## Leaf segments in world z: the deck run with the two fold-sweep cuts removed.
 func _leaf_segments() -> Array:
@@ -338,7 +349,8 @@ func apply_geometry(records: Array[Dictionary]) -> void:
 	for record in records:
 		var piece: Dictionary = pieces[record.id]
 		var visual: MeshInstance3D = piece.visual
-		if visual.visible == record.hidden:visual.visible = not record.hidden
+		var shown_now: bool = not record.hidden and record.kind != "collision"
+		if visual.visible != shown_now:visual.visible = shown_now
 		var shown := Transform3D(record.pose.basis*Basis.from_scale(record.size),record.pose.origin)
 		if not visual.transform.is_equal_approx(shown):visual.transform = shown
 		if not piece.solid:continue
@@ -350,6 +362,28 @@ func apply_geometry(records: Array[Dictionary]) -> void:
 			body.global_transform = pose
 			body.force_update_transform();PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
 		if not piece.shape.shape.size.is_equal_approx(record.size):piece.shape.shape.size = record.size
+	_pose_walkways(records)
+
+## The kit's walkway visuals follow their collision records: the table's x,
+## each deck's walking height and its leaf's inner edge.
+func _pose_walkways(records: Array[Dictionary]) -> void:
+	if walkways.is_empty():return
+	var g: Dictionary = spec.galleries
+	var by_id: Dictionary = {}
+	for record in records:
+		var id: String = record.id
+		if id=="TransferTable" or id.ends_with("_Deck") or id.ends_with("_Leaf_0"):by_id[id] = record
+	if not by_id.has("TransferTable"):return
+	var table_x: float = by_id.TransferTable.pose.origin.x
+	for side in walkways:
+		var name: String = "Gallery"+("L" if side<0 else "R")
+		if not by_id.has(name+"_Deck"):continue
+		var deck: Dictionary = by_id[name+"_Deck"]
+		var top: float = deck.pose.origin.y+deck.size.y/2
+		var inner: float = g.deck[0]+.02
+		if by_id.has(name+"_Leaf_0"):
+			inner = (by_id[name+"_Leaf_0"].pose.origin.x-table_x)*side-(float(g.deck[0])-float(g.leaf))/2
+		PlatformKit.pose_walkway(walkways[side],table_x,top,inner)
 
 ## Bodies that move with the active leg's pallet or that the foot rig touches.
 func pallet_rids() -> Array[RID]:

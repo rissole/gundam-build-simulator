@@ -138,9 +138,30 @@ func _make_side_landings(steel: Material, yellow: Material) -> void:
 			var mesh = MeshInstance3D.new();mesh.mesh=ramp_shape.get_debug_mesh();mesh.material_override=steel;fixed.add_child(mesh)
 		for index in range(stops.size()):
 			if not _door_side(index) in [0,side]:continue
-			var at = Vector3(side*(deck_size.x/2+.22),stops[index]+1.0,center-width/2-float(layout_options.get("door_call_margin",.1)))
-			_solid(fixed,at,Vector3(.12,.30,.12),steel)
-			_button(self,at+Vector3(side*.08,0,.08),"stop"+str(index),yellow)
+			_call_station(fixed,side,index,center-width/2-float(layout_options.get("door_call_margin",.1)),steel,yellow)
+
+## A landing's call box (decision C3): bolted to the guide mast on the door's
+## side, on the mast's free face clear of the car's sleeve; where that side has
+## no mast, on a post standing on the landing. Its key faces the landing.
+func _call_station(fixed: StaticBody3D, side: int, index: int, door_edge: float, steel: Material, yellow: Material) -> void:
+	var h: float = stops[index]+1.0
+	var posts: Array = layout_options.get("call_posts",[])
+	var post = posts[index] if index<posts.size() else [side*(deck_size.x/2+.22),door_edge-.12]
+	var mast = null
+	if post==null:
+		for placement in layout_options.get("guide_positions",[]):
+			if signf(float(placement[0]))==side and (mast==null or float(placement[1])>float(mast[1])):mast = placement
+	var at: Vector3
+	if mast!=null:
+		# The mast is 0.16 m deep; the box sits on its +z face.
+		at = Vector3(float(mast[0]),h,float(mast[1])+.08+.12)
+		_solid(fixed,at,Vector3(.10,.30,.24),steel)
+	else:
+		at = Vector3(float(post[0]),h,float(post[1]))
+		_solid(fixed,at,Vector3(.10,.30,.24),steel)
+		var base: float = 0.0 if index==0 else stops[index]
+		_solid(fixed,Vector3(at.x,(base+h-.15)/2,at.z),Vector3(.08,h-.15-base,.08),steel)
+	_button(self,at+Vector3(side*(.05+.0275),0,0),"stop"+str(index),yellow,side*PI/2)
 
 ## Zero preserves the generic lift's two-door behavior; the workshop supplies
 ## one signed X side per stop. Doors stay closed if stopped between landings.
@@ -219,6 +240,10 @@ func _solid(parent: CollisionObject3D, at: Vector3, size: Vector3, mat: Material
 		visual.mesh.size.x -= .025
 	elif size.is_equal_approx(Vector3(.10,.20,.55)):
 		visual.mesh.size.x = .14
+	# Car wall and gate panels reach down to the car floor (decision C3); the
+	# accepted collision envelope stays as it is.
+	if is_equal_approx(size.y,1.0) and parent==deck:
+		visual.mesh.size.y = at.y+size.y/2;visual.position.y = visual.mesh.size.y/2
 	var shape = CollisionShape3D.new()
 	var box = BoxShape3D.new()
 	box.size = size
@@ -228,10 +253,11 @@ func _solid(parent: CollisionObject3D, at: Vector3, size: Vector3, mat: Material
 	shape.set_meta("visual",visual)
 	return shape
 
-func _button(parent: Node3D, at: Vector3, action: String, _mat: Material) -> void:
+func _button(parent: Node3D, at: Vector3, action: String, _mat: Material, yaw: float = NAN) -> void:
 	var caption = "↑ UP" if action == "up" else "↓ DOWN" if action == "down" else "CALL"
 	var title = lift_name.capitalize()+" lift · "+(action.capitalize() if action in ["up","down"] else "Call to this landing")
-	var node = preload("res://scripts/equipment_button.gd").make(game,parent,at,caption,-PI/2 if side_gates.is_empty() else 0,action == "up")
+	if is_nan(yaw):yaw = -PI/2 if side_gates.is_empty() else 0.0
+	var node = preload("res://scripts/equipment_button.gd").make(game,parent,at,caption,yaw,action == "up")
 	_buttons.append(control_entry(node,action,title,.11,{"equipment_id":equipment_id,"title":title}))
 
 func controls() -> Array[Dictionary]:

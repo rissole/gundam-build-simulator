@@ -448,8 +448,11 @@ def leg_holder_rail():
         pallet=dict(width=1.6, thickness=.15, length=3.5, centre=-.80, opening=.35, pins=[.80,1.05], pin=.12,
                     lugs=dict(x=[.80,.95], z=1.45, top=.10, length=.12)),
         galleries=dict(deck=[2.15,3.00], z=[12.0,18.1], leaf=1.65, cuts=[[2.6,3.0],[4.5,6.3]], heights=[1.50,1.50,3.20],
-                       towers=[[12.0,12.4],[17.7,18.1]], tower_x=[2.60,3.00], tower_top=3.4, thickness=.2,
-                       stair=dict(x=[2.45,3.00], z=[10.25,12.0]), guard=1.1, lever=[2.55,0,17.2]),
+                       # The walkways ride telescopic rams (towers) whose heads stay
+                       # under the deck; the stair is 41 degrees in today's footprint,
+                       # 9 risers on open treads over a hidden ramp (rig redesign B14).
+                       towers=[[12.0,12.4],[17.7,18.1]], tower_x=[2.60,3.00], thickness=.2,
+                       stair=dict(x=[2.45,3.00], z=[10.25,12.0], risers=9), guard=1.1, lever=[2.55,0,17.2]),
         towers=dict(x=[3.0,4.0], z=[27.15,28.15], top=7.4, base=[3.0,6.0], base_z=[26.15,29.15], carriage=[2.60,3.00], slew=[2.45,2.60]))
 
 
@@ -538,6 +541,11 @@ def contract():
             # right guides sit west of the car: the east shaft band overlaps
             # the retained 8.4 outer walk, so it cannot contain a through rail.
             guide_positions=[[-1.4,-1.45],[1.4,1.45]] if side=="left" else [[-1.45,-1.45],[-1.45,1.45]],
+            # Landing call boxes (rig redesign C3): on the door side's guide mast
+            # (None) where it reaches, else on a post standing on that landing's
+            # deck at [x, z]. The masts stop at 20.2; the left 20.6 landing
+            # lies north of its door, the right one south of it.
+            call_posts=[None,None,[1.7,1.65]] if side=="left" else [[1.52,-.93],[1.52,-.93],[-1.7,-.93]],
             shelf=dict(id=side+"_shelf",supports=[side+"_shelf_0",side+"_shelf_1"],
                        # Surface at +.65; the full panel tops out at +1.85.
                        position=[-.25 if side=="left" else .25,.61,-1],yaw_degrees=0,size=[1.5,.08,.4],

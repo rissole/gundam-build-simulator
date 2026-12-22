@@ -64,11 +64,13 @@ ROUTINE = (
     'parts_hall_test',
     'pickup_surfaces_test',
     'pitch_model_test',
+    'platform_kit_test',  # Every stair a hidden ramp, walked up and down with W and Shift+W; rails; walkway drop bars (rig redesign 2B).
     'pockets_model_test',
     'rail_endpoint_test',
     'receiver_contract_test',
     'render_separation_test',
     'rig_target_test',
+    'rig_support_chain_test',  # Every rig piece carried to the floor; floating pieces only go down (rig redesign 2B).
     'robot_content_test',
     'runner_contracts',
     'rope_access_test',
@@ -158,6 +160,8 @@ STAGED = {
     'foot_jig_input_test': 'foot_drives',
     'manual_pickup_cue_test': 'foot',
     'placement_approach_test': 'foot',
+    'platform_kit_test': 'foot',
+    'rig_support_chain_test': 'foot',
 }
 
 

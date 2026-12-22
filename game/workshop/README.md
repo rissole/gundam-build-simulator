@@ -74,7 +74,11 @@ Its equipment (`scripts/hip_rig.gd`) has these controls: each socket stand's whe
 turns the stand over, a lever runs the keel slide out or in, couplings plug in the
 services and the cassette ends, the cylinder jig has a neutral wheel and a clamp
 lever, and each fitted armour panel's captive screws are pressed one at a time.
-Each side gallery has a stair: visual treads over a hidden walking ramp.
+The side galleries come from the platform kit (`scripts/platform_kit.gd`, data
+`equipment.platforms`): decks on posts with base plates, ochre rails on the outer
+edge and both ends (the work edge facing the hip is open, with a yellow nosing),
+and a stair of open treads over a hidden walking ramp, railed on both sides. They are put away (hidden,
+no collision) once the hip is on the gantry.
 The socket, bearing, yoke and cradle are craned in from the stands and the
 heavy-part rack (`crane.order` puts these trips first). Data: `assets/hip-workshop.json`,
 written by `tools/author_hip_build.py` (`--check` compares) and applied over the
@@ -110,6 +114,11 @@ crane's **Empty pallet** trip then takes it to its rest beside the right-foot
 store, and the right foot lands on the bare support on its own pallet #2
 (`scripts/sole_pallets.gd`: pallet places are derived, never saved). A player on a gallery, stair or the table rides only
 the motions that move it; any other stroke waits for them (`_with_moving_passengers`).
+The walkways' collision stays in `leg_cradle.gd` (records of kind "collision");
+the platform kit draws them: yellow decks on telescopic rams whose heads stay
+under the deck, the sliding leaf, a 41° stair of open treads over the hidden
+ramp, and two drop bars (the deck's end bar and the stair-head bar) that close
+whenever the walkway is off LOW, so the stair never leads into air.
 Layout keys: `workshop.rail` from `tools/author_workshop_blockout.py`.
 
 **Moving things in the hangar.** The places the crane serves (Heavy Module Bay,

@@ -214,6 +214,26 @@ SOLID_UNITS = [
 ]
 
 
+def platform_rects(p, rail=.06):
+    """Plan rectangles of a platform-kit deck and its stairs (rails included):
+    the deck, and each flight's run (and rail overrun) out from its edge
+    (platform_kit.gd)."""
+    x0, x1, z0, z1 = p["deck"]
+    out = [(x0 - rail, x1 + rail, z0 - rail, z1 + rail)]
+    for f in p.get("stairs", []):
+        h = f["width"] / 2 + rail
+        run = f["run"] + f.get("rail_overrun", .3)
+        if f["edge"] == "x-":
+            out.append((x0 - run, x0, f["at"] - h, f["at"] + h))
+        elif f["edge"] == "x+":
+            out.append((x1, x1 + run, f["at"] - h, f["at"] + h))
+        elif f["edge"] == "z-":
+            out.append((f["at"] - h, f["at"] + h, z0 - run, z0))
+        else:
+            out.append((f["at"] - h, f["at"] + h, z1, z1 + run))
+    return out
+
+
 def units(layout, hip):
     """Coarse walk-band footprints of everything standing on the floor."""
     W = layout["workshop"]
@@ -253,8 +273,9 @@ def units(layout, hip):
 
     eq = hip["equipment"]
     galleries = unit("hip_galleries", "module")
-    for d in eq["gallery"]["decks"] + eq["gallery"]["stairs"]:
-        galleries.add(rect(d["center"][0], d["center"][2], d["size"][0], d["size"][2]), 1.2)
+    for p in eq["platforms"]:
+        for box in platform_rects(p):
+            galleries.add(box, p["top"])
     for sid, s in eq["stands"].items():
         unit("socket_stands", "module").add(rect(s["center"][0], s["center"][2], 2 * (s["half_span"] + .15), 1.56), 1.4)
     for sid, s in eq["rack"].items():

@@ -129,6 +129,19 @@ Phase 3): the sight check sees through a receiving body, so on the left leg a
 buried point would otherwise still pass. The right foot's mirrored context is
 not the right leg's receiving body, so its shell boxes do block viewpoints there.
 
+## Platforms and floating pieces
+
+`platform_kit_test` and `rig_support_chain_test` are routine, staged from the
+`foot` boundary. The first checks every stair the platform kit builds (each
+one a hidden ramp of 41° or less, flush at both ends), the rail heights and post
+spacing, and the leg walkways' drop bars. It walks the player up and down every
+stair by real input, with W held and with Shift+W. It takes about 25 s under
+load. The second checks every kit piece's `carried_by` chain down to the floor,
+with the walkways at home and at HIGH. It also lists every visible rig mesh
+whose touching group reaches neither the floor nor other structure, per rig, in
+`tests/support_chain_known.json`. Those counts only go down: rewrite the list
+with `WRITE_SUPPORT_CHAIN=1`, which refuses a rise.
+
 ## Look-demo equipment clearance
 
 `python3 game/workshop/tools/run_regressions.py --only equipment_clearance_test`

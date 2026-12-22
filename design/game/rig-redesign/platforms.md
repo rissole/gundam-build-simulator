@@ -1,7 +1,13 @@
 # Work platforms and access: design
 
-Phase 2, 2026-12-23. Research only; the repo is unchanged. The standard itself is in
+Phase 2, 2026-12-23. The standard itself is in
 [platform-kit.md](platform-kit.md). The sketch is [sketch.svg](sketch.svg).
+
+**Built 2026-12-23 (step 2B):** inventory #1–#4 (both hip galleries on posts with rails and their
+S1 stairs; both leg walkways on rams with yellow rails, 41° S3 stairs and stair-head bars) and #6
+(the call boxes on the guide mast or a post on the landing; the car panels down to the car floor).
+The stair tower is not built (C2: no). #5 (pit edge) waits for the foot cradle's look pass.
+Awaiting playtest ([checklist](../robot-workshop-playtest-checklist.md#platform-kit-galleries-walkways-and-lifts--2026-12-23)).
 
 ## Conclusion
 
