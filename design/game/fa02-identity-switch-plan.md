@@ -857,8 +857,9 @@ hardware, accepted at 4 in review r2) is in the game. Where it differs from
   the stop-bolt pairs.
 - **Saves.** The foot and pitch actuator slots changed, so old saves are
   discarded by the existing check.
-- **Player text awaiting approval** (checklist): K08's title and goal, the
-  bench page's title and goal, its drawing title, and D02's goal.
+- **Player text, approved by the user 2026-12-22** (checklist): K08's title
+  and goal, the bench page's title and goal, its drawing title, and D02's
+  goal.
 
 **Phase 3 built (2026-12-22), awaiting playtest.** The prepared right foot
 wears the FA-02 shells (user, 2026-12-22: "mirror the shells"). Where it
@@ -897,12 +898,14 @@ differs from §7, or adds to it:
   - docked (travel into the gantry, rise into the hip, lower front
     closed): no gantry or hip-side solid within 0.30 m.
   `crane_ride_clearance_test` still rides `right_foot` and `empty_pallet`.
-- **Found, pre-existing (checklist):** engaged, each ankle brace's upright
-  lock link (|x| 0.68, Y 0.28–1.92 in the leg frame) passes through the
-  upper foot plate, and on the docked right leg the outer ankle guard. The
-  left foot's installed shells have shown the same since Phase 1. Moving
-  the links outside 0.73 m changes accepted equipment, so it waits for the
-  user.
+- **Found, pre-existing, on both feet (checklist; corrected in review):**
+  the engaged ankle braces' lower contact pads, elbows and crossarms sit up
+  to 60 mm inside the FA-02 rear rails (FA-100, outer face 0.65) and
+  FA-101, and the upright lock link (|x| 0.68 in the leg frame) passes
+  through FA-103, the upper foot plate, the ankle guards and collar
+  FA-405__016/020 with its screw. The left foot has done this since
+  Phase 1. The user approved a resize (2026-12-22: pads out about 60 mm,
+  link and handle out about 90 mm), built on its own branch.
 - **Cost.** +26,128 triangles at LOD0 on the right foot (5 shells 21,008,
   20 collars 5,120; the collars share one reflected mesh), +25 mesh
   instances, batched with the rest of its context (`assembly_render_group`).
@@ -980,9 +983,11 @@ it (`foot_bay_audit`).
   `supplied_progress.gd`) and `PAD_HOME` (`workshop_world.gd`).
 - **Unchanged:** Workbenches 1–2, all storage, the right-foot store and the
   empty-pallet rest (right-foot staging, no bay dressing).
-- **Strings:** none new. Two right-leg goals now name the Foot Bay for places
-  outside it ("Deliver the foot", "Empty pallet"). They await the user in the
-  checklist; C01's "from the Foot Bay" stays true.
+- **Strings:** none new. Two right-leg goals named the Foot Bay for places
+  outside it. The user approved new ones (2026-12-22), now in the game:
+  "Deliver the foot" reads "Crane the finished foot from its store onto the
+  foot rig." and "Empty pallet" "Crane the empty pallet from the foot rig to
+  its rest beside the right foot." C01's "from the Foot Bay" stays true.
 
 ## 10. Risks
 

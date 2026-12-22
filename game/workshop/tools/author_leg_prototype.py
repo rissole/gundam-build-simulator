@@ -625,7 +625,7 @@ def robot_documents(check=False):
         trial_leg["slots"][sid]["undo_to"] = "hands"
     pages = []
     pages.append(dict(title="Prepared foot, empty leg rail", view="overview", slots=[], body="Build the leg on the finished foot. The hip assembly manual covers mounting it."))
-    page(pages, "Deliver the foot", "", [], goal="Crane the finished foot from the Foot Bay onto the foot rig.", objectives=[
+    page(pages, "Deliver the foot", "", [], goal="Crane the finished foot from its store onto the foot rig.", objectives=[
         dict(op="operate", machine=CRANE, command="pickup", task="foot"),
         dict(op="operate", machine=CRANE, command="down"),
         dict(op="connect", machine=CRANE),

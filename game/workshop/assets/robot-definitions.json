@@ -24274,7 +24274,7 @@
         },
         {
           "title": "Deliver the foot",
-          "goal": "Crane the finished foot from the Foot Bay onto the foot rig.",
+          "goal": "Crane the finished foot from its store onto the foot rig.",
           "slots": [],
           "objectives": [
             {
@@ -25280,7 +25280,7 @@
         },
         {
           "title": "Empty pallet",
-          "goal": "Crane the empty pallet from the foot rig to its rest in the Foot Bay.",
+          "goal": "Crane the empty pallet from the foot rig to its rest beside the right foot.",
           "slots": [],
           "objectives": [
             {
@@ -29406,7 +29406,7 @@
           },
           {
             "title": "Deliver the foot",
-            "goal": "Crane the finished foot from the Foot Bay onto the foot rig.",
+            "goal": "Crane the finished foot from its store onto the foot rig.",
             "slots": [],
             "objectives": [
               {

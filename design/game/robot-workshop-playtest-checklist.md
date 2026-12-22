@@ -8,9 +8,9 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 [archive](history/playtest-checklist-archive-20261218.md).
 
 - [Crane ride clearance: foot, legs and hip — 2026-12-22](#crane-ride-clearance-foot-legs-and-hip--2026-12-22): 6 open
-- [Foot on FA-02, Phase 3: right-foot shells — 2026-12-22](#foot-on-fa-02-phase-3-right-foot-shells--2026-12-22): 5 open (1 pre-existing brace clash, needs a decision)
-- [Foot on FA-02, Phase 2: the 08a ankle core — 2026-12-22](#foot-on-fa-02-phase-2-the-08a-ankle-core--2026-12-22): 11 open
-- [Foot Bay tidy (FA-02 Phase 4) — 2026-12-22](#foot-bay-tidy-fa-02-phase-4--2026-12-22): 13 open (2 strings await approval, 3 ride blockers out of scope until the head, arms and backpack are built)
+- [Foot on FA-02, Phase 3: right-foot shells — 2026-12-22](#foot-on-fa-02-phase-3-right-foot-shells--2026-12-22): 5 open (brace resize approved, on another branch)
+- [Foot on FA-02, Phase 2: the 08a ankle core — 2026-12-22](#foot-on-fa-02-phase-2-the-08a-ankle-core--2026-12-22): 10 open
+- [Foot Bay tidy (FA-02 Phase 4) — 2026-12-22](#foot-bay-tidy-fa-02-phase-4--2026-12-22): 11 open (3 ride blockers out of scope until the head, arms and backpack are built)
 - [Foot on FA-02 identities, Phase 1 — 2026-12-22](#foot-on-fa-02-identities-phase-1--2026-12-22): 10 open
 - [Leg rig pass 2 — step cuts — 2026-12-22](#leg-rig-pass-2--step-cuts--2026-12-22): 7 open
 - [Pitch actuator on the FA-02 eye — 2026-12-22](#pitch-actuator-on-the-fa-02-eye--2026-12-22): 5 open
@@ -145,12 +145,15 @@ plate but stay well clear of the 5% limit: washers 0.43–0.62 (0.51–0.68
 before), bolts 0.53–0.66 (0.69–0.75), plug 0.43 (0.65). The ankle brace
 handles are almost unchanged (0.77–0.83).
 
-Found, pre-existing: an engaged ankle brace's upright lock link passes
-through the upper foot plate, on both feet. On the docked right leg it also
-passes through the outer ankle guard. The left foot has done this since
-Phase 1 put the FA-02 shells on it; this phase only made it visible on the
-right. Moving the links outside the shells (0.73 m from the centre line)
-changes accepted equipment, so it waits for you.
+Found, pre-existing, on both feet (corrected by the review): the engaged
+ankle braces clash with the FA-02 foot. Their lower contact pads, elbows and
+crossarms sit up to 60 mm inside the rear rails (FA-100, outer face at
+0.65 m from the centre line) and FA-101. The upright lock link passes through
+FA-103, the upper foot plate, the ankle guards and collar FA-405__016/020
+with its screw. The left foot has done this since Phase 1; the shells only
+made more of it visible on the right. You approved a resize (2026-12-22):
+the pads move out about 60 mm, the link and handle about 90 mm. Another
+branch is doing it.
 
 Checked: the routine suite (`workshop_smoke_test` now checks the 25 mirrored
 parts, their collision and that their faces point outward;
@@ -160,7 +163,8 @@ parts, their collision and that their faces point outward;
 - [ ] The right foot's armour looks like the left foot's in a mirror: same colours, no see-through or inside-out panels from any side, nothing floating (the shell screws were already there).
 - [ ] Right leg, "Secure the ankle flange" and "Connect the shin disconnect": the four washers, four bolts and the plug can still be aimed at comfortably with the ankle guards in place.
 - [ ] The right foot's crane trip and the foot rig's hand-off to the leg rig: the spreader legs and the pallet lugs pass clear of the shells.
-- [ ] Decide: the ankle braces' lock links cut through the upper foot plate on both feet (pre-existing on the left). Move them outside the shells (an accepted-equipment change), or accept it until the braces are redesigned.
+- [x] Decide the ankle brace clash (pre-existing, both feet): resize approved by the user 2026-12-22 (pads out about 60 mm, link and handle out about 90 mm), built on another branch.
+- [ ] After the brace resize: an engaged ankle brace clears the rails, the cradle, the shells and the collars on both feet.
 - [ ] Frame rate with the right foot on screen: the armour adds about 26k triangles (5%) to it.
 
 ## Foot on FA-02, Phase 2: the 08a ankle core — 2026-12-22
@@ -205,7 +209,7 @@ known exceptions, the new `leg_aim_visibility_test` and
 clevis and pin bore check) and `stage_sequence_test`.
 Not seen rendering.
 
-- [ ] Awaiting approval (new or changed page text):
+- [x] New or changed page text, approved by the user 2026-12-22:
   - K08 title "Ring clevises" → "Roll ring clevis"; goal "Bolt the pitch ring clevis and the roll ring clevis." → "Bolt FA-220-C behind the ring."
   - New pitch bench page: title "Ring clevis", goal "Pin FA-220-B to the rod eye.", drawing title "FA-220-B • rod eye".
   - D02 goal "Seat the prepared actuator between the clevises and pin both ends." → "Seat the actuator, bolt the ring clevis down, then pin the base end."
@@ -286,10 +290,10 @@ and backpack are built (the look demo covers the foot, legs and hip):
 
 Also removed: dead heel-pad code (`active_build = "pad_1"`, `PAD_HOME`).
 
-No new player strings. Two existing page goals now name the Foot Bay for a
-place outside it. They are unchanged until the user decides:
-- [ ] Right leg, "Deliver the foot": "Crane the finished foot from the Foot Bay onto the foot rig." The right foot's store is no longer in the Foot Bay. Proposed: "Crane the finished foot from its store onto the foot rig."
-- [ ] Right leg, "Empty pallet" (approved 2026-12-22): "Crane the empty pallet from the foot rig to its rest in the Foot Bay." The rest is no longer in the Foot Bay. Proposed: "Crane the empty pallet from the foot rig to its rest beside the right foot."
+No new player strings. Two existing page goals named the Foot Bay for a
+place outside it; the user approved new goals (2026-12-22), now in the game:
+- [x] Right leg, "Deliver the foot": "Crane the finished foot from the Foot Bay onto the foot rig." → "Crane the finished foot from its store onto the foot rig." (the right foot's store is not in the Foot Bay), approved by the user 2026-12-22 and in the game.
+- [x] Right leg, "Empty pallet": "Crane the empty pallet from the foot rig to its rest in the Foot Bay." → "Crane the empty pallet from the foot rig to its rest beside the right foot." (the rest is not in the Foot Bay), approved by the user 2026-12-22 and in the game.
 
 C01's own text ("Ride FA-103-L from the Foot Bay onto the rails.") and the
 crane's "Foot Bay" place name stay true.
@@ -740,7 +744,7 @@ crane and the derived table; `leg_rig_controls_test`, `manual_completion_test`;
 `stage_sequence_test` diagnostic. Not played; nothing was looked at rendered.
 
 - [ ] "Empty pallet" page (right leg, first in its construction chapter, before "Deliver the foot"): call the hook, take the empty pallet off the foot rig by its lift lugs, land it on the rest beside the right-foot store, release. The ride's landing ghost is the pallet on the rest.
-- [x] Page title "Empty pallet" and its goal "Crane the empty pallet from the foot rig to its rest in the Foot Bay.", approved by the user 2026-12-22.
+- [x] Page title "Empty pallet" and its goal "Crane the empty pallet from the foot rig to its rest in the Foot Bay.", approved by the user 2026-12-22. The goal now reads "… to its rest beside the right foot." (approved 2026-12-22, [Foot Bay tidy](#foot-bay-tidy-fa-02-phase-4--2026-12-22)).
 - [ ] The right foot on pallet #2: does the spreader read as lifting the pallet (legs outside the foot) and not the foot? The right foot's landing ghost shows the foot only, not its pallet.
 - [ ] Pallet stand and rest carry no signs (text rule). Can you tell the rest is where the empty pallet goes? The crane console names it with the store's place, "Right foot rig".
 - [x] New refusal text, approved by the user 2026-12-22: "Stow the empty pallet first." (the right foot's trip while pallet #1 is on the foot rig), "Detach the crane first." (SOLE UP/DOWN with the hook on the pallet), "The pallet stays on the foot clamp." (foot rig Next once pallet #2 is on the fork; listed here first as "…on the tailstock."), "The pallet rest is occupied.".

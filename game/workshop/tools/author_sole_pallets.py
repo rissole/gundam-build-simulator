@@ -66,7 +66,7 @@ def empty_pallet_page():
     landing ghost is the pallet itself, at the rest. Authored as a console trip
     like every crane page; author_crane_ride.py turns it into ride steps."""
     crane = "service_crane"
-    return dict(title="Empty pallet", goal="Crane the empty pallet from the foot rig to its rest in the Foot Bay.", slots=[],
+    return dict(title="Empty pallet", goal="Crane the empty pallet from the foot rig to its rest beside the right foot.", slots=[],
         objectives=[dict(op="operate", machine=crane, command="pickup", task="empty_pallet"),
                     dict(op="operate", machine=crane, command="down"), dict(op="connect", machine=crane),
                     dict(op="operate", machine=crane, command="up"),
