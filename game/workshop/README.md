@@ -553,15 +553,8 @@ four-level assembly with a large hollow frame. Source geometry was unchanged by
 compaction: all 745 instances matched, while the GLB fell from 68.36 to 60.09 MB.
 Its detailed report and images are no longer kept in Git; these historical
 results do not establish current visual approval or whole-robot performance.
-
-Reproduce the actuator captures using the real renderer, then generate the review gallery (Pillow required):
-
-```sh
-./play.command --disable-render-loop --fixed-fps 60 --script tools/pitch_review.gd
-python3 game/workshop/tools/build_pitch_review_gallery.py --input /path/printed/as/REVIEW_OUTPUT
-```
-
-This opens a window and captures before/preview/after placements, opaque/service/exposed inspection angles, HUD pages and continuous rotation. `--headless` is rejected for this mode. Each run prints a unique `REVIEW_OUTPUT` directory under `verification/`; supply that path to the gallery command. Keep its hashes, page decisions and inspected images together locally for comparison until review is complete.
+The FA-01 review capture tools (`tools/pitch_review.gd`,
+`build_pitch_review_gallery.py`) were retired with the FA-02 identity switch.
 
 For a focused repair, append `-- --review-pages=pitch-04,foot-06` to the capture command, selecting the changed and dependent pages explicitly. Normal build/ownership checks still run, but only selected pages produce images. Include `pitch-14` or `foot-06` when preparation or mounted rotation needs review. Capture generation does not grant visual approval. Inspect and record the affected pages; without the archived images, prior visual decisions cannot serve as a verified comparison baseline. The remaining default-workshop pages and both compatible pad placements still need the [full review process](../../design/game/foot-prototype-plan.md#manual-and-assembly-visual-review).
 
@@ -581,7 +574,7 @@ The room and new structural parts are functional blockouts. Layout, lighting, ca
 - [supported_fixture.gd](scripts/supported_fixture.gd): foot support, guided working poses, platform, rail transfer and movement clearance.
 - [hangar_layout.gd](scripts/hangar_layout.gd), [indexed_leg_rail.gd](scripts/indexed_leg_rail.gd), [service_crane.gd](scripts/service_crane.gd), [lift_shelf.gd](scripts/lift_shelf.gd) and [work_access_lift.gd](scripts/work_access_lift.gd): hangar layout and its leg holder, crane, shelves and lifts.
 - [leg_source_geometry.gd](scripts/leg_source_geometry.gd): separate procedural source meshes for the leg and hip assembly, including real bores, bearing seats and split retaining rings.
-- [part_storage.gd](scripts/part_storage.gd): parts hall shelving, cached catalogue images and stock labels. Images are generated from the source GLB by `python3 game/workshop/tools/render_part_images.py` (Pillow required only for regeneration).
+- [part_storage.gd](scripts/part_storage.gd): parts hall shelving, cached catalogue images and stock labels. Images are generated from the foot's FA-02 GLBs (`assets/foot-fa02/`, in each part's frame) by `python3 game/workshop/tools/render_part_images.py` (Pillow required only for regeneration).
 - [build_stages.gd](scripts/build_stages.gd): the `--stage` flag, boundary checks and scripted progression; stage data from [build-stages.json](assets/build-stages.json).
 - [stage_picker.gd](scripts/stage_picker.gd) and [stage_diagram.gd](scripts/stage_diagram.gd): the launch / Reset to stage picker and its robot preview diagram.
 - [workshop.gd](scripts/workshop.gd), [player_controller.gd](scripts/player_controller.gd), [desktop_input.gd](scripts/desktop_input.gd), [targeting.gd](scripts/targeting.gd), [workshop_world.gd](scripts/workshop_world.gd) and [primitives.gd](scripts/primitives.gd): bootstrap, movement, modal input, targeting, layout construction and shared material palette.
@@ -600,10 +593,10 @@ The room and new structural parts are functional blockouts. Layout, lighting, ca
 - [interaction_outline.gd](scripts/interaction_outline.gd): depth-tested focus contours without changing source materials or assembly ownership.
 - [assembly-definitions.json](assets/assembly-definitions.json): part types, child and parent slots, prerequisites, milestone sets, work locations, geometry references, and manual steps.
 - [heel-pads.json](assets/heel-pads.json): 26 source identities, physical build instances, starting positions, and parent destinations.
-- [pitch-workshop.json](assets/pitch-workshop.json) and [pitch-actuator-definitions.json](assets/pitch-actuator-definitions.json): 135-piece scenario and the actuator/parent recipe overlay. Regenerate with `python3 game/workshop/tools/author_pitch_actuator.py`; the authoring script resolves the exact pitch block in the source manifest and explicitly authors prerequisites separately from animation phases.
-- [leg-prototype-content.json](assets/leg-prototype-content.json), [leg-prototype-definitions.json](assets/leg-prototype-definitions.json), [robot-content.json](assets/robot-content.json) and [robot-definitions.json](assets/robot-definitions.json): structural leg/hip assembly base and the robot's torso, arm and head extension, with support permissions, physical source descriptors and manuals. Regenerate and audit with `python3 game/workshop/tools/author_leg_prototype.py` (`--check` only compares). Never hand-edit them: component authors write crane pages as console trips, `author_manual_progress.py` and `author_gantry_manual.py` bind evidence and gantry fronts, and `author_crane_ride.py` turns them into ride steps. After a layout or part change, regenerate in this order: `author_workshop_blockout.py`, `author_pitch_actuator.py`, `author_leg_prototype.py`, `author_foot_build.py`, `author_hip_build.py` (it reads the robot files), `author_orientation.py`.
+- [pitch-workshop.json](assets/pitch-workshop.json) and [pitch-actuator-definitions.json](assets/pitch-actuator-definitions.json): 135-piece scenario and the actuator/parent recipe overlay. Regenerate with `python3 game/workshop/tools/author_pitch_actuator.py`; it reads the FA-02 foot sources (`assets/foot-fa02/sources.json`) and authors prerequisites separately from animation phases.
+- [leg-prototype-content.json](assets/leg-prototype-content.json), [leg-prototype-definitions.json](assets/leg-prototype-definitions.json), [robot-content.json](assets/robot-content.json) and [robot-definitions.json](assets/robot-definitions.json): structural leg/hip assembly base and the robot's torso, arm and head extension, with support permissions, physical source descriptors and manuals. Regenerate and audit with `python3 game/workshop/tools/author_leg_prototype.py` (`--check` only compares). Never hand-edit them: component authors write crane pages as console trips, `author_manual_progress.py` and `author_gantry_manual.py` bind evidence and gantry fronts, and `author_crane_ride.py` turns them into ride steps. After a layout or part change, regenerate in this order: `author_foot_sources.py` (the FA-02 foot sources: part frames, placeholders and the game's model GLB copies), `author_workshop_blockout.py`, `author_pitch_actuator.py`, `author_leg_prototype.py`, `author_foot_build.py`, `author_hip_build.py` (it reads the robot files), `author_orientation.py`, `author_visual_models.py`. The blockout reads the foot kit from `foot-build-content.json`, so a foot change can need a second pass; every `--check` then passes.
 - [heel-pad.json](assets/heel-pad.json): original 13-piece model-test scenario metadata.
-- [Original model package](../../models/foot-fa01/README.md), [game design](../../GAME_DESIGN.md), and [prototype plan](../../design/game/foot-prototype-plan.md).
+- [FA-02 foot sources](assets/foot-fa02/sources.json) ([identity switch plan](../../design/game/fa02-identity-switch-plan.md)), the [FA-01 model package](../../models/foot-fa01/README.md) (identity history only), [game design](../../GAME_DESIGN.md), and [prototype plan](../../design/game/foot-prototype-plan.md).
 
 A slot accepts one part-type key (which includes a specific variant) or a child assembly definition with a required milestone. `requires` lists local slot IDs. Slots refer to imported GLB transforms through `pose_source`; accessible targets are authored separately. Manual steps reference the same slot IDs. Root parts begin assigned to their child assembly; logical containers never create extra physical inventory. Child placement transfers that container into a parent slot while retaining all descendant identities.
 
@@ -643,34 +636,20 @@ adding a collider for every screw. Structural pieces supply carrying collision;
 hardware can opt into an authored proxy when it affects the outer envelope.
 Manual selection never supplies construction permission or service access.
 
-The game GLB preserves the original export except for the 109 pitch pieces and their FA-103/FA-200 receiving frames. `models/foot-fa01/src/pitch_interfaces.py` repairs those specific instances without changing shared hardware templates or the roll/forefoot actuators. The merge audit checks that all other node records and mesh bytes are preserved. Imported transforms govern placement; the source manifest's Blender-axis custom position metadata must not be applied directly as Godot coordinates. Animation phases are not gameplay dependencies.
+The foot's game sources are the FA-02 model GLBs, copied byte for byte into
+`assets/foot-fa02/` by `tools/author_foot_sources.py`, which also writes each
+part's frame (`sources.json`) and the FA-01 placeholders of parts FA-02 has
+not modelled yet (`pending.glb`). The old `foot-fa01.glb` and its merge tool
+are gone (design/game/fa02-identity-switch-plan.md). After an FA-02 re-export,
+rerun the author chain above, `render_part_images.py`, and the headless import.
 
-For source geometry revisions, regenerate the selected pieces from the current
-authoritative source before merging (substitute your Blender executable):
+FA-01 source identities were allocated by the checked-in [semantic role registry](../../models/foot-fa01/src/source-identities.json), not generation order; `tools/fa02_identity_map.py` maps them onto the FA-02 ids. New roles need explicit unused IDs; existing IDs remain fixed. Hardware connections name their bolt/washer pairs. Scenario `instance_id` identifies a physical item, while optional `source_id` identifies reusable geometry (defaulting to `instance_id` for existing scenarios). Slot `pose_source` still selects the receiving geometry and orientation independently of the consumed item.
 
-```sh
-blender --background --factory-startup --python-exit-code 1 --python models/foot-fa01/src/export_pitch_revision.py
-python3 game/workshop/tools/merge_pitch_meshes.py
-python3 game/workshop/tools/author_pitch_actuator.py
-python3 game/workshop/tools/render_part_images.py
-```
-
-The merger removes unreferenced mesh, material, accessor and buffer records.
-Repeating the same revision produces byte-identical output. Its audit compares
-retained transforms, metadata, material records and geometry bytes independently
-of their resource indices; it rejects unsupported animated/textured/extension
-formats before writing. `--base`, `--revision`, `--output` and `--audit` allow
-explicit inputs and a separate output for review. Always regenerate a revision
-before applying it: compaction does not make stale geometry current.
-
-Source identities are allocated by the checked-in [semantic role registry](../../models/foot-fa01/src/source-identities.json), not generation order. New roles need explicit unused IDs; existing IDs remain fixed. Hardware connections name their bolt/washer pairs. Scenario `instance_id` identifies a physical item, while optional `source_id` identifies reusable geometry (defaulting to `instance_id` for existing scenarios). Slot `pose_source` still selects the receiving geometry and orientation independently of the consumed item.
-
-The exporter retains all 745 inventory identities and updates the selected records in the JSON manifest; the full Blender scene, film, CSV and standalone exports remain historical until the full model build is rerun. The [pitch interface repair](../../design/game/pitch-interface-repair.md) records the revised packaging and connections. `pitch_interface_test.gd` checks actual imported triangles for receiving holes, surrounding material and key seat/access clearances; it complements the rendered review.
-
-Check identity stability and asset compaction independently of gameplay:
+Check identity stability and the foot sources independently of gameplay:
 
 ```sh
 python3 -B -m unittest discover -s game/workshop/tests -p 'test_source_assets.py'
+python3 -B -m unittest discover -s game/workshop/tests -p 'test_foot_sources.py'
 blender --background --factory-startup --python-exit-code 1 --python models/foot-fa01/src/verify_source_identity.py
 ```
 

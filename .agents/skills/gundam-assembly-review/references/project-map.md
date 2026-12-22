@@ -21,9 +21,13 @@ or page inventory.
   **Manual and assembly visual review** section. Read that section when planning
   or performing rendered review. Derive the current affected-page inventory from
   definitions rather than preserving the plan's historical page count.
-- `models/foot-fa01/output/parts-manifest.json`: physical source identities, family
-  IDs and metadata. Use the corresponding source package for another module.
-- `models/foot-fa01/README.md`: model provenance and export/import details.
+- `game/workshop/assets/foot-fa02/sources.json`: the foot's physical source
+  identities, part numbers, part frames, owners, stack partners and hole axes
+  (`tools/author_foot_sources.py`; Python reader `tools/foot_sources.py`).
+  `models/foot-fa02/identity-map.csv` maps the FA-01 ids onto them. Use the
+  corresponding source package for another module.
+- `models/foot-fa02/README.md`: FA-02 model provenance and export details;
+  `models/foot-fa01/` is identity history only.
 
 ## Authoring and runtime
 
@@ -36,7 +40,7 @@ The current desktop project is `game/workshop/`:
 | `assets/heel-pads.json`, `assets/pitch-workshop.json` | Scenario inventory, build instances and initial locations |
 | `assets/pitch-actuator-definitions.json` | Generated actuator/parent recipe overlay |
 | `tools/author_pitch_actuator.py` | Authoritative pitch recipe generator; edit before regenerating JSON |
-| `assets/foot-fa01.glb` | Imported mesh geometry and poses; preserve this export unless source-model work is in scope |
+| `assets/foot-fa02/` | The foot's sources: byte copies of the FA-02 model GLBs, `pending.glb` placeholders and `sources.json` part frames, all written by `tools/author_foot_sources.py`; loaded by `scripts/foot_sources.gd` |
 | `scripts/assembly_model.gd` | Input-independent slots, ownership, prerequisites, inventory and undo |
 | `scripts/workshop_content.gd` | Scenario loading and slot-level recipe patch materialization |
 | `scripts/component_interaction.gd` | Generic targeting, geometry projection and component carrying |
@@ -67,7 +71,7 @@ Run from the repository root, choosing the suites affected by the change:
 ```sh
 python3 game/workshop/tools/author_leg_prototype.py --check
 python3 game/workshop/tools/run_regressions.py --list
-python3 game/workshop/tools/run_regressions.py --only assembly_model_test pitch_interface_test staging_policy_test
+python3 game/workshop/tools/run_regressions.py --only assembly_model_test test_foot_sources staging_policy_test
 python3 game/workshop/tools/run_regressions.py
 ```
 
@@ -85,43 +89,14 @@ normal desktop adapter and actual targeting/physics. `tests/pitch_build_test.gd`
 compares installed mesh vertices with slot source geometry; `tests/pitch_build_test.gd`
 also checks station and foot rotation. Extend those paths
 or add a focused module runner when introducing new behavior.
-`tests/pitch_interface_test.gd` also checks actual triangles for receiving bores,
-surrounding material and seat/head clearance. Its ray tests use millimetres to
-avoid metre-scale triangle epsilon false negatives. These tests do not replace
-visual inspection or establish complete collision-free assembly paths.
+These tests do not replace visual inspection or establish complete
+collision-free assembly paths. The FA-01 bore check (`pitch_interface_test`)
+and its rendered review tools (`pitch_visual_review.gd`, `tools/pitch_review.gd`,
+`build_pitch_review_gallery.py`) were retired with the FA-02 identity switch;
+an FA-02 clevis and pin bore check returns with the 08a ankle core.
 
-`tests/pitch_visual_review.gd` extends the pitch build runner's page/placement
-checkpoints with real-renderer captures. From the repository root:
-
-```sh
-./play.command --disable-render-loop --fixed-fps 60 --script tools/pitch_review.gd
-python3 game/workshop/tools/build_pitch_review_gallery.py --input /path/printed/as/REVIEW_OUTPUT
-```
-
-Add `-- --review-pages=pitch-04,foot-06` after the review script path to
-capture only selected pages, including their placements and views. Choose dependent
-pages explicitly: filtering does not infer downstream impact. The runner still
-performs the normal build/ownership checks; it skips unrelated image capture.
-Rotation is captured when the selection includes `pitch-14` or `foot-06`.
-Each run prints `REVIEW_OUTPUT` with its unique local evidence directory; pass
-that path to the gallery helper. Keep targeted runs separate when comparing them.
-
-The capture mode rejects a headless dummy renderer. It records
-before/preview/after placements, two inspection angles, opaque/service/exposed
-views, actual HUD pages and continuous rotation. The gallery helper needs Pillow.
-Evidence, hashes and page decisions belong together in the run's ignored local
-`verification/` directory. The repaired 2026-10-21 pitch review historically
-passed all 14 child pages and three parent installation pages, including
-receiving frames and full assembly preview. Its inspected images and exact input
-hashes are no longer kept in Git. Recreate and inspect local evidence for the
-affected scope before granting fresh visual approval. A generated gallery alone
-is not approval. Within a local review, compare recorded hashes with current
-inputs and retain unchanged applicable evidence; report or skill changes alone
-do not invalidate unchanged rendered geometry.
-
-`tools/pitch_review.gd` and `tests/workshop_visual_review.gd` have rendered
-capture helpers. A generalized capture runner for all foot/pad pages remains to
-be implemented. Inspect
+`tests/workshop_visual_review.gd` has rendered capture helpers. A generalized
+capture runner for all foot pages remains to be implemented. Inspect
 current support before invoking any command; no `--review-manuals` flag exists.
 
 Keep generated project evidence under the ignored local

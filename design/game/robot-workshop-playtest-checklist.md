@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Foot on FA-02 identities, Phase 1 — 2026-12-22](#foot-on-fa-02-identities-phase-1--2026-12-22): 9 open
 - [Leg rig pass 2 — step cuts — 2026-12-22](#leg-rig-pass-2--step-cuts--2026-12-22): 7 open
 - [Pitch actuator on the FA-02 eye — 2026-12-22](#pitch-actuator-on-the-fa-02-eye--2026-12-22): 5 open
 - [Look-demo models: hip frame and right side — 2026-12-22](#look-demo-models-hip-frame-and-right-side--2026-12-22): 7 open
@@ -54,6 +55,52 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Stages](#stages): 0 open
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
+
+## Foot on FA-02 identities, Phase 1 — 2026-12-22
+
+The whole left foot now uses the FA-02 models as its parts: what you aim at,
+the ghost, collision and the drawing all come from the FA-02 mesh, and there is
+no offset between a model and its outline any more. Parts FA-02 hasn't modelled
+yet (126: the ankle core, clevises, stops, pins and some bolts) are still FA-01
+shapes where FA-01 put them, so 51 pairs visibly interpenetrate until the 08a
+and 08b models land. Fasteners aim and preview along the FA-02 hole axes.
+[Plan](fa02-identity-switch-plan.md) (Phase 1 notes).
+
+Equipment moved to fit the larger FA-02 foot (no new controls, no new text):
+- foot jig rear jaws 52 mm and toe jaws 104 mm further out (12 mm off the
+  rails); the toe carriage bar 25 mm longer;
+- clamp beams 12.5 mm further out and 25 mm slimmer, their outer face on the
+  sole pallet's edge;
+- toe carriage STOW 0.15 m further out: the toe cap now has 0.21 m of room
+  (0.06 m before);
+- sole support end stops 90 mm further back, behind the FA-02 heel;
+- C01 cradle trip: the magnets land on the cradle's two cheek-top pads (0.32 m
+  lower than before, just outboard of the pitch pins); the rack contacts sit
+  under its four feet; same route and heights.
+
+Pages: the pitch actuator's part numbers are the 40 approved strings (FA-510-A
+and the other -A numbers; FA-524-A/B and FA-529-A/B re-paired), and its drawer
+labels match. Page part lists keep their length. In the foot kit, the roll and
+forefoot collar and eye drawers show FA-02's letters (FA-524-C…F, FA-529-C…F)
+in the same places, and the S-12050 drawer moved two places along, after
+H-36140. FA-605-L follows the FA-02 route to a new parked plug, and the shin's
+socket moved to meet it.
+
+Old saves are discarded: a save from before this switch names FA-01 ids the
+game no longer has, so the existing save check deletes it.
+
+Checked: routine suite, `stage_sequence_test` and `leg_rig_input_right_test`.
+Not seen rendering.
+
+- [ ] Every foot part sits on its own outline and ghost on the benches, the jig and the finished foot. The FA-01 placeholders (ankle core, clevises, stops, pins) are expected to clash.
+- [ ] Fastener aims and previews on the FA-02 frame, shells and actuators feel right (hole axes, washer then bolt).
+- [ ] Pitch pages and drawers: the new part numbers read consistently; "Retain the shaft" shows each collar half on its own ghost.
+- [ ] Roll and forefoot actuator benches: the FA-02 parts build on stands E and F, and each motor rests on its worktop (roll 22 mm over, forefoot 13 mm over).
+- [ ] Foot jig: the jaws and beams no longer cut into the rails or sole; the toe carriage stows clear of the toe cap.
+- [ ] Sole stage: the sole support rises without stopping and its end stops sit just behind the heel.
+- [ ] C01 cradle trip: the magnets land on the cheek-top pads, the cables clear the cradle's posts, and it seats on the rails as before.
+- [ ] FA-605-L reaches the shin's socket on the left leg's disconnect page.
+- [ ] A save from before the switch is discarded with the existing notice ("Your saved workshop was from an older version and was discarded."), and a fresh start works.
 
 ## Leg rig pass 2 — step cuts — 2026-12-22
 

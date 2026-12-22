@@ -643,6 +643,74 @@ retire that file freely. Where it differs from the tasks above:
   | FA-102 | stop E and 1 of its bolts, the E clevis bolts ×2 | 4 |
   | FA-106 | the F clevis bolts ×2 | 2 |
 
+**Phase 1 built (2026-12-22), awaiting playtest.** The game's foot is FA-02:
+every author reads `assets/foot-fa02/sources.json` (Python `tools/foot_sources.py`,
+Godot `scripts/foot_sources.gd`), and `foot-fa01.glb` is deleted. Where it
+differs from the tasks above, or adds to them:
+- **Model copies.** `author_foot_sources.py` is the chain's first step. It copies
+  the frame, shells and actuator GLBs byte for byte into `assets/foot-fa02/`
+  (the `robot-look/foot-*.glb` files moved there by `git mv`), and `--check`
+  rejects any stray GLB there. `pending.glb` now rebuilds from itself.
+  Records also carry each actuator's letter (P/R/F) and its eyes.
+- **Pitch.** Connections come from the FA-02 stacks by owner. FA-510's 8
+  stacks split by axial station: 4 at the base end hold the motor, the rest the
+  retainer. The slot graph is unchanged. The only differences from main are the
+  §5 strings, the FA-524 Clearance/Receiver labels (now per FA-02), part
+  families and instance order. `source_poses`, `apply_source_poses` and
+  `context_storage_families` are gone. Diagram offsets follow each part's hole
+  axis; all 54 are within 2 mm of the old ones.
+- **Roll and forefoot twins** pair by role within each family, and their stacks
+  by order (axial band, then angle), not by nearest hole: FA-02 holes sit 25–160
+  mm off the pitch's. Every cloned slot is asserted onto its twin's page.
+- **Page part lists** match a snapshot taken from main before the switch (now
+  pinned in `foot_build_content_test`). Foot kit drawers keep their places; the
+  letters on the roll and forefoot collar and eye drawers follow FA-02
+  (FA-524/529 C–F), and S-12050 moves two drawers right, after H-36140.
+- **FA-605-L** follows the 07c route. The plug is parked at foot (343, 15…103,
+  1410) mm, looking rearward. The shin's socket follows it, and its stay now
+  leaves the inboard side (`leg_content_test` found the old stay crossing
+  the plug).
+- **Equipment** (§6; `author_workshop_blockout.py` asserts each):
+  - Rear jaws x 0.66 → 0.712, toe jaws 0.66 → 0.764 (12 mm off the FA-02
+    rails), toe carriage bar 1.56 → 1.585 m.
+  - Clamp beams x 0.74 → 0.7525, width 0.12 → 0.095. Inner face 0.705 (10 mm
+    off the sole parts), outer face 0.80, the sole pallet's edge. Moving them
+    outboard whole put the beams in the path of the pallet's lift lugs when the
+    sole support rises.
+  - STOW 1.05 → 1.20 m. The toe cap clearance goes from 0.06 m to 0.21 m,
+    and STOW still clears the roll head.
+  - Sole support end stops 90 mm rearward (z 1.48 → 1.57), 10 mm behind the
+    FA-02 heel.
+  - C01: the magnets moved from x −0.41 / +0.47, y 0.70 to the cheek-top pads
+    at x −0.485 / +0.545, y 0.38 (cradle frame). The rack contacts moved under the four
+    FA-02 feet (within 5 mm of the old ones). The ride lamps moved with the
+    pads. The beam rides 0.17 m over the post tops, and the cables are 0.44 m
+    clear of the posts. The lift and route heights are unchanged.
+  - The pallet, store and rest pads don't move (asserted).
+- **5 mm continuity** (`test_foot_sources.py`): build homes, the C01 receiver
+  pose (14.07, 1.32, 4.926), the leg's foot dock (snap (0, 0.8, −0.7) on
+  FA-201) and the frames that place them are unchanged (0 mm). The bench
+  actuator roots rest on their worktops: pitch 1 mm over, roll 22 mm, forefoot
+  13 mm (FA-01: 0, 16 and 22 mm).
+- **Registry.** The foot is out of `visual-models.json`
+  (`TRUST_IDS = {"hip-cylinder"}`; `CROSSED`/`DEFERRED` gone).
+- **Part images.** 116 foot PNGs were re-rendered from the FA-02 meshes in
+  their frames. The 23 pending ones are unchanged.
+- **Tests.** Changed: `foot_build_content_test` (set equality, stacks, page
+  snapshot), `foot_rig_test` (jaws, beams, STOW, end stops, pallet),
+  `workshop_smoke_test` (booted sources = `sources.json`, no pose overlay),
+  `equipment_clearance_test` (coarse foot boxes hold every FA-02 source),
+  `leg_content_test` (FA-02 washers, 43.2/23.5 mm across the flats of their
+  polygonal rims, and FA-605-L in its frame), `part_variants_test` (part-frame
+  geometry; the two FA-528 sensors differ in their routed cables and stay one
+  part), `parts_hall_test`, `visual_models_test`, `manual_objectives_test` and
+  `source_assets`. Retired: `pitch_interface_test`, `merge_pitch_meshes.py`,
+  `pitch_visual_review.gd`, `build_pitch_review_gallery.py` and
+  `tools/pitch_review.gd`.
+- **Not in Phase 1:** D01 upward (Phase 2), right-foot shells (Phase 3) and the
+  Foot Bay tidy (Phase 4, option A). No new player strings beyond §5. Old
+  saves are discarded.
+
 ## 10. Risks
 
 - **Part frames.**

@@ -30,19 +30,17 @@ The standalone-foot proposal reserves the shin interface for later leg assembly.
 Do not duplicate foot-owned adapter or connection hardware when moving to the
 shin; confirm the scenario boundary from current design and stock allocation.
 
-The repaired pitch branch has its own interface revision:
-`design/game/pitch-interface-repair.md` and
-`models/foot-fa01/src/pitch_interfaces.py`. The selective exporter
-`export_pitch_revision.py` updates the relevant JSON manifest records, and
-`game/workshop/tools/merge_pitch_meshes.py` merges the pitch pieces plus the
-cradle/ring receiving frames into the game GLB while auditing unrelated geometry.
-Read the game README before using this path. It keeps one pre-iteration base
-snapshot; repeatedly merging against newly merged assets accumulates unused data.
-
-After that selective repair, the full Blender scene, film, CSV and standalone
-exports remain historical until regenerated. Roll and forefoot actuators remain
-reference geometry awaiting their own gameplay/interface reviews. Reusing their
-structure does not inherit the pitch branch's visual approval.
+The repaired FA-01 pitch branch had its own interface revision
+(`design/game/pitch-interface-repair.md`). Since the FA-02 identity switch
+(`design/game/fa02-identity-switch-plan.md`) the game's foot sources are the
+FA-02 model GLBs, copied into `game/workshop/assets/foot-fa02/` with one part
+frame per id by `game/workshop/tools/author_foot_sources.py`; parts FA-02 has
+not modelled yet stay FA-01 placeholders in `pending.glb` until their models
+are accepted. The FA-01 merge tool and `foot-fa01.glb` are gone. A new FA-02
+model GLB counts only once a reviewed commit lists it in
+`fa02_identity_map.py` `ACCEPTED_MODEL_GLBS`; the roll and forefoot actuators'
+installed poses follow the FA-02 model, and none of them inherits the pitch
+branch's old visual approval.
 
 At inspection time the pitch review covered the child build and parent
 installation; remaining default-workshop/pad rendered review and save/resume were
