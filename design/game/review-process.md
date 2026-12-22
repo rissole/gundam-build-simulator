@@ -1,0 +1,77 @@
+# Branch review process
+
+Every branch gets one fresh reviewer before the lead merges it. The checks
+that code can do run as one command, in about a minute or two; the reviewer
+spends their own time on look, wording and design intent (user, 2026-12-23:
+"relies more on testing in-game than walking through every movement
+correctly; uses code/mathematical verification not launching the whole game").
+
+## Reviewer brief (the lead pastes this)
+
+```
+Review branch <branch> in <worktree> against main. Follow design/game/review-process.md.
+
+1. From the worktree, with the branch checked out:
+   python3 game/workshop/tools/run_review.py
+   (main...HEAD; about 1–2 minutes; headless). Keep its summary.
+2. Read the diff (git diff main...HEAD) and the author's report.
+3. Judge look from the author's screenshots, and every new or changed player
+   string run_review lists against AGENTS.md "Player-facing text". Propose
+   rewordings; never apply them: the user approves strings.
+4. Only if a doubt remains that only play can settle, run at most the tier-3
+   checks run_review lists (one per changed page), nothing wider.
+5. Report in the format in review-process.md.
+
+Don't play whole stages, run the full routine suite, rerun what run_review
+ran, or run stage_sequence_test or any other diagnostic: the lead runs
+stage_sequence_test once per merge batch.
+```
+
+## Report format
+
+```
+Verdict: merge | merge after fixes | don't merge: <one line why>
+Automated: (a) rules PASS/FAIL · (b) regressions PASS/FAIL, N cases · (c) geometry PASS/FAIL/SKIP · <total s>
+  <each failure: what, repro command>
+Blocking: 1. <file:line> <what is wrong> → <fix>
+Wording: "<string>": keep | cut | reword → "<proposal, for the user's approval>"
+Look: <judgement from screenshots, with paths> | not shown
+Tier 3: <check run and result> | none needed
+Non-blocking: <short list>
+For a person: <what only play or the user can decide>
+```
+
+## What run_review checks
+
+`python3 game/workshop/tools/run_review.py [RANGE] [--no-regressions] [--no-geometry]`
+
+- **(a) Data and text rules** (`tools/review_rules.py`, about 1 s, no Godot):
+  every manual page has a goal and an objective the game can ghost or cue,
+  and names existing slots, parts, assemblies, machines and commands; stages,
+  chapters, `build_stages.gd` and staged fixtures name existing things; the
+  player-text rules (axis words, "jig", machine-shop jargon, fore/aft, "it" or
+  "this" with nothing named, instructions and refusals without a verb,
+  internal ids); the zone check; and the ratchets: layout limits, the clearance
+  ratchet, `workshop_zones.KNOWN` and the text exceptions may not grow. The
+  generators whose inputs the diff touches run `--check` beside (b).
+- **(b) Regressions**: the routine cases that read a changed file (the res://
+  and class_name closure of each suite, its staged-save fixture, the tools a
+  Python suite imports), through `run_regressions.py --only`.
+- **(c) Geometry**: `tools/geometry_review.py --stage NAME [--pages ...]` for
+  each affected stage (changed pages, pages that work a changed machine; shared
+  code and layout mean every stage). Skipped while that tool is not on main.
+- **(d) Tier 3**: one recommended real-input check per changed page or changed
+  machine: listed, never run. "None scripted" means a person plays that page.
+
+It covers none of: how things look, how controls feel, whether wording reads
+well, whether the design matches intent. Those are the reviewer's and the
+user's.
+
+## Ratchets and exceptions
+
+The text rules are heuristics. Their reviewed hits live in
+`game/workshop/tests/player_text_exceptions.json`, each with the owner of the
+fix; it only shrinks (`test_review_rules` fails on a new hit and on an entry
+no longer hit). A false positive goes in with the lead's yes; a true hit is
+reworded with the user's approval. `python3 game/workshop/tools/review_rules.py`
+runs the rules alone; `--all-hits` lists every hit.

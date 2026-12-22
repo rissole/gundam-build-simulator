@@ -108,3 +108,10 @@ fall back to them after routine failures. Keep new tests isolated; classify ever
 runnable suite in `game/workshop/tools/test_inventory.py`. See
 [coverage migration](game/workshop/tests/TESTING.md). Retired old-room/access tests
 stay retired; human playtesting and optional requested visual review remain separate.
+
+Branch reviews start with `python3 game/workshop/tools/run_review.py` (default
+`main...HEAD`): data and text rules, the routine cases the diff touches, the
+geometry review of affected stages, and a list of targeted real-input checks.
+Reviewers follow the [review process](design/game/review-process.md) and judge
+look, wording and intent; they don't play whole stages or run the full suite or
+`stage_sequence_test`, which the lead runs once per merge batch.

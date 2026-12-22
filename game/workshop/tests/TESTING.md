@@ -30,6 +30,22 @@ cases in `FULL_MESHES` (`tools/test_inventory.py`: `visual_models_test`,
 `parts_hall_test`) keep the full path, as do diagnostics and direct launches
 (2026-12-22: 201 → 162 s CPU over the routine cases run one at a time).
 
+## Branch review: run_review.py
+
+`python3 game/workshop/tools/run_review.py [RANGE]` (default `main...HEAD`) is
+the reviewer's one command ([review process](../../../design/game/review-process.md)):
+(a) `tools/review_rules.py`, the data and player-text rules in about a second
+without Godot (the routine `test_review_rules` runs the same rules against
+`tests/player_text_exceptions.json`, which only shrinks), plus `--check` of the
+generators the diff touches; (b) the routine cases whose res://, class_name or
+import closure, or staged-save fixture, reads a changed file, through
+`run_regressions.py --only` (a test-kit `load()` inside one function, such as
+the harness's workshop boot, counts only for suites that call it); (c)
+`tools/geometry_review.py` per affected stage, when that tool exists; (d) a
+list, never run, of one targeted real-input check per changed page or machine.
+Shared player-text extraction lives in `tools/player_text.py`
+(`test_player_text_axes` uses it too).
+
 ## Staged-save fixtures
 
 Routine tests that start at a stage boundary (`STAGED` in

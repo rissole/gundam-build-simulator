@@ -52,6 +52,9 @@ automatic review of the entire workshop.
 - Use the fast routine runner for normal verification. Named expensive diagnostics
   require an explicit user request; never run them automatically as extra verification.
   A runtime warning calls for faster tests, not a larger performance budget.
+- Reviewing someone else's branch: follow the
+  [review process](../../../design/game/review-process.md) (`run_review.py`,
+  then judgement; no whole-stage play-throughs).
 - Stop when relevant checks for the requested scope pass.
   Report unrelated findings separately rather than extending the task. If work
   expands materially, explain the cause and revised scope in a short update.

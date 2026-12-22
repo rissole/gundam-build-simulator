@@ -6,71 +6,18 @@ model's axes. This scans the player-facing strings of every content asset
 (part and assembly titles, slot labels, manual page titles, goals, bodies and
 refusals, signs) and every string literal in the game scripts (prompts,
 refusals, toasts, signs), and fails on positive-X, negative-Z, +X, -Y, X+ and
-the like.
+the like. The pattern and the string sources live in tools/player_text.py,
+shared with the other wording rules (tools/review_rules.py,
+tests/test_review_rules.py); axis words have no exceptions.
 """
 import json
-import re
+import sys
 import unittest
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[1]
-# Keys whose string values are shown to the player.
-PLAYER_KEYS = {"title", "short_title", "label", "goal", "text", "where", "body", "state_refusal",
-               "you_do", "note", "notes", "caption", "prompt", "hint", "error", "message", "name_plate"}
-JARGON = re.compile(
-    r"\b(?:positive|negative|plus|minus)[\s-]?[XYZ]\b"      # positive-X, negative Z, minus-Y
-    r"|(?<![\w.])[+\-−±][XYZ](?![\w])"                     # +X, -Y, −Z
-    r"|(?<![\w.])[XYZ][+\-−](?![\w])"                       # X+, Z-
-    r"|\b[XYZ][\s-]?axis\b",                               # X axis, Z-axis
-    re.IGNORECASE)
-# A string literal in GDScript, outside comments.
-LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
-
-
-def jargon(text):
-    return [m.group(0) for m in JARGON.finditer(text) if not _code_token(text, m)]
-
-
-def _code_token(text, match):
-    """Signed single letters inside code-like tokens ("roll+", "x-") are not prose."""
-    token = match.group(0)
-    if re.fullmatch(r"[+\-−±][xyz]|[xyz][+\-−]", token):  # lower-case: code, never prose here
-        return True
-    return False
-
-
-def player_strings(node, path=""):
-    if isinstance(node, dict):
-        for key, value in node.items():
-            here = f"{path}.{key}"
-            if isinstance(value, str) and key in PLAYER_KEYS:
-                yield here, value
-            elif isinstance(value, list) and key in PLAYER_KEYS:
-                for i, item in enumerate(value):
-                    if isinstance(item, str):
-                        yield f"{here}[{i}]", item
-            yield from player_strings(value, here)
-    elif isinstance(node, list):
-        for i, item in enumerate(node):
-            yield from player_strings(item, f"{path}[{i}]")
-
-
-def script_literals(source):
-    for number, line in enumerate(source.splitlines(), 1):
-        code = line.split("#", 1)[0] if '"' not in line.split("#", 1)[0] else _strip_comment(line)
-        for match in LITERAL.finditer(code):
-            yield number, match.group(1)
-
-
-def _strip_comment(line):
-    """Cut a trailing comment, keeping "#" inside string literals."""
-    quoted = False
-    for i, char in enumerate(line):
-        if char == '"' and (i == 0 or line[i - 1] != "\\"):
-            quoted = not quoted
-        elif char == "#" and not quoted:
-            return line[:i]
-    return line
+sys.path.insert(0, str(PROJECT / "tools"))
+from player_text import asset_strings, axis_words as jargon, script_literals  # noqa: E402
 
 
 class PlayerTextAxes(unittest.TestCase):
@@ -85,7 +32,7 @@ class PlayerTextAxes(unittest.TestCase):
         found = []
         for path in sorted((PROJECT / "assets").glob("*.json")):
             data = json.loads(path.read_text(encoding="utf-8"))
-            for where, text in player_strings(data):
+            for where, _key, text in asset_strings(data):
                 if jargon(text):
                     found.append(f"{path.name}{where}: {text!r}")
         self.assertEqual(found, [], "axis jargon in player-facing content:\n" + "\n".join(found[:40]))

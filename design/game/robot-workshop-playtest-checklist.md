@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Wording backlog from the text rules — 2026-12-23](#wording-backlog-from-the-text-rules--2026-12-23): 325 flagged strings by owner; 2 questions
 - [Gantry mushroom stations — 2026-12-23](#gantry-mushroom-stations--2026-12-23): 8 open (key-face cut approved)
 - [F01 rail refused at its seat; errors name things — 2026-12-23](#f01-rail-refused-at-its-seat-errors-name-things--2026-12-23): 7 open (review fix strings await approval)
 - [Platform kit: galleries, walkways and lifts — 2026-12-23](#platform-kit-galleries-walkways-and-lifts--2026-12-23): 11 open
@@ -72,6 +73,16 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Stages](#stages): 0 open
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
+
+## Wording backlog from the text rules — 2026-12-23
+
+The new review rules (`game/workshop/tools/review_rules.py`, [review process](review-process.md)) check every player string against AGENTS.md "Player-facing text", including the user's rules from today (errors and instructions carry a verb and name the thing; no "it" with nothing named, no "jig", no machine-shop words, front/back not fore/aft, no axis words, no internal ids). Today's 325 hits are listed, each with an owner, in `game/workshop/tests/player_text_exceptions.json`; nothing was reworded. The file only shrinks: a fixed string must leave it, and a new hit fails `test_review_rules`.
+
+By owner: lead wording pass 194 (177 without a verb, 10 "it", 7 "aft"); foot controls pilot 52 (16 "jig", 2 "tailstock"); leg rig track 36 (5 tailstock/headstock/bogie/strongback; accepted equipment, so the user decides); structure and platform kit 19; hip cylinders on the workbench 16 (9 "jig"); gantry track 6; F01 placement follow-up 2 (incl. the bare "Blocked." fallback in `solid_handling.gd`).
+
+- [ ] Every reword needs the user's approval, old → new, as usual. Some flagged strings may already be user-approved: check before proposing a change.
+- [ ] Question: most "no verb" hits are refusals that state a reason with no next action ("This drawer is empty.", "The clamps are closed."). Recommendation: treat them as the user's S14 rule says (give the next action, or drop to a lamp), owner by owner, rather than in one sweep.
+- [ ] Question: manual notes and page bodies are checked for "it" with nothing named, but not for a verb (they teach facts, such as "The long bolts go nearest the shoulder."). Recommendation: keep it that way.
 
 ## Gantry mushroom stations — 2026-12-23
 

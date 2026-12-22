@@ -1,0 +1,169 @@
+"""Tier-1 review rules (tools/review_rules.py) on the shipped data, and the
+rules themselves catching what they exist to catch.
+
+- Every manual page has a goal and an objective the game can show, and names
+  existing slots, parts, assemblies and machines; the stages, chapters and
+  build_stages.gd name existing things.
+- The player-text rules pass against tests/player_text_exceptions.json: a new
+  hit fails, and so does an exception no longer hit (drop it), so the file
+  only shrinks. Axis words have their own zero-tolerance test
+  (test_player_text_axes).
+"""
+import copy
+import json
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import player_text  # noqa: E402
+import review_rules as rules  # noqa: E402
+
+
+def hits(text, instruction=True, file="scripts/x.gd"):
+    return sorted({f.rule for f in rules.text_findings(player_text.Text(file, "1", text, instruction))})
+
+
+class ShippedData(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.source = rules.Source()
+        cls.content = rules.compose(cls.source)
+
+    def test_pages(self):
+        found = rules.check_pages(self.source, self.content)
+        self.assertEqual([f.line() for f in found], [])
+
+    def test_stages(self):
+        found = rules.check_stages(self.source, self.content)
+        self.assertEqual([f.line() for f in found], [])
+
+    def test_player_text_against_the_exceptions(self):
+        new, stale = rules.ratchet_text(rules.check_text(), rules.load_exceptions())
+        self.assertEqual([f.line() for f in new], [], "new wording hits: reword (with the user's approval) "
+                         "or, if a false positive, add it to tests/player_text_exceptions.json with an owner")
+        self.assertEqual([json.dumps(e) for e in stale], [], "no longer hit: drop from player_text_exceptions.json")
+
+    def test_every_exception_names_an_owner(self):
+        for entry in rules.load_exceptions():
+            self.assertTrue(entry.get("owner"), entry)
+            self.assertTrue(entry["rule"].startswith("text."), entry)
+
+
+class PagesCatch(unittest.TestCase):
+    def setUp(self):
+        self.source = rules.Source()
+        self.content = copy.deepcopy(rules.compose(self.source))
+        self.foot = self.content.definitions["assemblies"]["foot"]
+
+    def lines(self):
+        return "\n".join(f.line() for f in rules.check_pages(self.source, self.content))
+
+    def test_a_page_without_objectives_or_goal(self):
+        self.foot["manual"][0]["objectives"] = []
+        self.foot["manual"][0]["goal"] = ""
+        found = self.lines()
+        self.assertIn("nothing for the game to ghost or cue", found)
+        self.assertIn("page has no goal", found)
+
+    def test_unknown_slot_part_and_machine(self):
+        page = self.foot["manual"][0]
+        page["objectives"] = [{"op": "fit", "slots": ["FA-999__001"]},
+                              {"op": "operate", "machine": "foot_jigg", "command": "clamps:close"},
+                              {"op": "operate", "machine": "foot_jig", "command": "clamps:fly"}]
+        self.foot["slots"]["FA-100__001"]["accepts"] = "fa-999-z"
+        found = self.lines()
+        for expected in ("FA-999__001", "unknown machine", "no such command", "unknown part"):
+            self.assertIn(expected, found)
+
+
+class StagesCatch(unittest.TestCase):
+    def test_unknown_group_module_and_chapter_step(self):
+        source = rules.Source()
+        content = copy.deepcopy(rules.compose(source))
+        content.stages["stages"][1]["group"] = "nowhere"
+        content.stages["stages"][1]["modules"] = ["left_tail"]
+        content.chapters[3]["steps"].append(["foot", 999])
+        content.chapters[3]["steps"].append(["no_such_build", 0])
+        found = "\n".join(f.line() for f in rules.check_stages(source, content))
+        for expected in ("unknown group", "left_tail", "page index past", "no_such_build"):
+            self.assertIn(expected, found)
+
+
+class TextCatch(unittest.TestCase):
+    def test_the_users_examples(self):
+        # 2026-12-23: "Blocked. Pull it clear first." and the S14 status line.
+        self.assertIn("text.pronoun", hits("Blocked. Pull it clear first."))
+        self.assertIn("text.verb", hits("The foot cradle holds the joined part."))
+        self.assertIn("text.verb", hits("Blocked."))
+        self.assertEqual(hits("Open the toe clamp to take off the forefoot frame."), [])
+        self.assertEqual(hits("The rail hits the rear clamp. Try from another side."), [])
+
+    def test_each_rule(self):
+        self.assertIn("text.jig", hits("Roll the jig to 90°."))
+        self.assertIn("text.jargon", hits("Park the tailstock."))
+        self.assertIn("text.jargon", hits("Move the bogie home."))
+        self.assertIn("text.fore-aft", hits("Fit the aft connector."))
+        self.assertIn("text.fore-aft", hits("Slide the bar fore and aft."))
+        self.assertIn("text.internal-id", hits("Seat the hip_frame on the rig."))
+        self.assertIn("text.internal-id", hits("Fit cyl_1 to the hip."))
+        self.assertIn("text.internal-id", hits("Fit FA-100__001 first."))
+        self.assertIn("text.axes", hits("Turn the rail to +X."))
+        self.assertIn("text.pronoun", hits("Use handling equipment for this."))
+
+    def test_plain_words_pass(self):
+        for good in ("Hang FA-300 on its spigots and bolt it up into the rails.", "Fit the forefoot rail.",
+                     "Collect this small piece into your pockets.", "Put the {} on a workbench stand first.",
+                     "Both hands are occupied. Set down the carried component first.",
+                     "Engage the magnets first."):
+            self.assertEqual(hits(good), [], good)
+        # Names and labels are not instructions: no verb needed.
+        self.assertEqual(hits("Outer rear rail", instruction=False), [])
+        self.assertEqual(hits("Rear rail with ledge", instruction=False), [])
+        # Developer diagnostics are not the player's reading.
+        self.assertEqual(hits("Unknown foot jig control."), [])
+        self.assertEqual(hits("leg_rail lever: {}"), [])
+
+    def test_script_templates_join_concatenation(self):
+        source = 'func f():\n\tgame.hud.toast("Close the "+name+" first.")  # a comment "x"\n\tget_node("Body")\n'
+        texts = [(n, t) for n, t, before, _ in player_text.script_templates(source) if not player_text._dev_context(before)]
+        self.assertEqual(texts, [(2, "Close the {} first.")])
+
+    def test_camel_case_node_names_are_not_prose(self):
+        self.assertFalse(player_text.prose("TailstockFace"))
+        self.assertTrue(player_text.prose("Tailstock"))
+
+
+class Ratchets(unittest.TestCase):
+    class Fake(rules.Source):
+        def __init__(self, files):
+            super().__init__()
+            self.files = files
+
+        def text(self, rel):
+            value = self.files.get(rel)
+            return value if value is None or isinstance(value, str) else json.dumps(value)
+
+    def test_text_exceptions_only_shrink(self):
+        finding = rules.Finding("text.verb", "scripts/x.gd", "1", "The clamps are closed.")
+        listed = {"rule": "text.verb", "file": "scripts/x.gd", "text": "Gone now.", "owner": "lead"}
+        new, stale = rules.ratchet_text([finding], [listed])
+        self.assertEqual([f.text for f in new], ["The clamps are closed."])
+        self.assertEqual(stale, [listed])
+
+    def test_known_lists_may_not_grow(self):
+        base = self.Fake({"tests/layout_limits.json": {"islands": 97, "narrow_gaps": 1, "gaps": ["a"]},
+                          "tests/player_text_exceptions.json": {"exceptions": []},
+                          "tests/equipment_clearance_deferred.json": {}})
+        head = self.Fake({"tests/layout_limits.json": {"islands": 98, "narrow_gaps": 2, "gaps": ["a", "b"]},
+                          "tests/player_text_exceptions.json": {"exceptions": [
+                              {"rule": "text.verb", "file": "f", "text": "t", "owner": "o"}]},
+                          "tests/equipment_clearance_deferred.json": {"P1": [1]}})
+        found = "\n".join(f.line() for f in rules.check_ratchets(base, head))
+        for expected in ("islands", "narrow_gaps", "new text exception", "clearance ratchet grew"):
+            self.assertIn(expected, found)
+        self.assertEqual(rules.check_ratchets(base, base), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

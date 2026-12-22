@@ -1,0 +1,688 @@
+"""One command for a branch review (design/game/review-process.md).
+
+    python3 game/workshop/tools/run_review.py                 # main...HEAD
+    python3 game/workshop/tools/run_review.py 698f287^..96f8e0a
+    python3 game/workshop/tools/run_review.py --no-regressions # data rules and the plan only
+
+From a git range it works out what changed and runs, in order:
+  (a) the data and text rules (tools/review_rules.py, seconds, no Godot), with
+      the known-issue ratchets against the range's base;
+  (b) the routine regression cases whose inputs the diff touches, through
+      run_regressions.py --only (a case's inputs: its script's res:// and
+      class_name closure, the staged-save fixture for staged cases, and for
+      Python suites their tools imports and the files they name);
+  (c) tools/geometry_review.py for the stages and pages the diff affects, when
+      that tool exists (changed pages, pages that operate a changed machine,
+      and every stage for shared code or layout);
+  (d) the one scripted real-input check it recommends per changed page
+      (tier 3: listed, never run here).
+It ends with a one-screen summary: pass/fail per tier, failures with a repro,
+and what a person still has to judge. Tests run on the working tree: check out
+the range's head first. Headless only; it never opens a window.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+import time
+from collections import defaultdict
+from pathlib import Path
+
+TOOLS = Path(__file__).resolve().parent
+PROJECT = TOOLS.parent
+ROOT = PROJECT.parents[1]
+PREFIX = "game/workshop/"
+sys.path.insert(0, str(TOOLS))
+import player_text  # noqa: E402
+import review_rules  # noqa: E402
+
+GEOMETRY = TOOLS / "geometry_review.py"
+# Scripts that only draw panels and menus: no stage's geometry depends on them.
+UI_ONLY = {"hud.gd", "manual_panel.gd", "manual_browser.gd", "pause_menu.gd", "stage_picker.gd", "loading_screen.gd",
+           "action_bar.gd", "manual_diagram.gd", "stage_diagram.gd", "manual_progress.gd", "manual_objectives.gd",
+           "manual_cue_marker.gd", "player_names.gd", "shader_warmup.gd"}
+# Content assets whose changes stay inside some stages (the rest touch every stage).
+ASSET_STAGES = {
+    "foot-build-content.json": ("foot", "actuator", "foot_drives", "foot_sole"),
+    "orientation-content.json": ("orientation",), "orientation-cog-sources.json": ("orientation",),
+    "orientation-lights.json": ("orientation",), "orientation-wreck.json": ("orientation",),
+    "manual-chapters.json": (), "build-stages.json": (),
+}
+DEFINITIONS = {"assembly-definitions.json", "pitch-actuator-definitions.json", "leg-prototype-definitions.json",
+               "robot-definitions.json", "foot-build-definitions.json"}
+
+
+def git(*args: str) -> str:
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+
+
+def resolve(spec: str) -> tuple[str, str]:
+    """(base, head) commits of a range: A...B uses the merge base, A..B uses A, X means X..HEAD."""
+    if "..." in spec:
+        a, b = spec.split("...", 1)
+        head = git("rev-parse", b or "HEAD").strip()
+        return git("merge-base", a or "HEAD", head).strip(), head
+    if ".." in spec:
+        a, b = spec.split("..", 1)
+        return git("rev-parse", a).strip(), git("rev-parse", b or "HEAD").strip()
+    return git("rev-parse", spec).strip(), git("rev-parse", "HEAD").strip()
+
+
+# --------------------------------------------------------------------------
+# (b) Which routine cases read the changed files.
+
+RES = re.compile(r"res://([^\"'\s)\]]+)")
+TEXT_SUFFIXES = {".gd", ".tscn", ".tres", ".gdshader", ".json", ".godot", ".cfg"}
+
+
+# A test-kit helper that load()s a file at run time inside one function (the
+# harness's workshop boot) passes it on only to suites that call the function.
+LAZY_KIT = "tests/kit/"
+
+
+class Graph:
+    """res:// and class_name references between the project's files. Edges from
+    a test-kit `load("res://...")` are lazy: they count for a suite only when
+    something in its closure calls the function that holds them."""
+
+    def __init__(self):
+        self.edges: dict[str, set[str]] = defaultdict(set)
+        self.lazy: dict[str, list[tuple[str, str]]] = defaultdict(list)  # kit file -> [(function, target)]
+        self.texts: dict[str, str] = {}
+        classes: dict[str, str] = {}
+        files = [p for p in PROJECT.rglob("*") if p.is_file() and p.suffix in TEXT_SUFFIXES
+                 and ".godot" not in p.relative_to(PROJECT).parts[:1] and "verification" not in p.parts]
+        texts = {}
+        for path in files:
+            rel = str(path.relative_to(PROJECT))
+            try:
+                texts[rel] = path.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                continue
+            if rel.startswith(LAZY_KIT) and rel.endswith(".gd"):
+                function = ""
+                for line in texts[rel].splitlines():
+                    header = re.match(r"^(?:static )?func (\w+)", line)
+                    if header:
+                        function = header.group(1)
+                    for target in RES.findall(line):
+                        if function and re.search(r'\bload\(\s*"res://' + re.escape(target), line):
+                            self.lazy[rel].append((function, target))
+                        else:
+                            self.edges[rel].add(target)
+            else:
+                for target in RES.findall(texts[rel]):
+                    self.edges[rel].add(target)
+            if path.suffix == ".gd":
+                match = re.search(r"^class_name\s+(\w+)", texts[rel], re.M)
+                if match:
+                    classes[match.group(1)] = rel
+        self.texts = texts
+        # The functions each script calls, for the lazy kit edges.
+        self.calls = {rel: set(re.findall(r"\b(\w+)\(", text)) for rel, text in texts.items() if rel.endswith(".gd")}
+        self._callers: dict[tuple[str, str], set[str]] = {}
+        if classes:
+            pattern = re.compile(r"\b(" + "|".join(sorted(classes, key=len, reverse=True)) + r")\b")
+            for rel, text in texts.items():
+                if rel.endswith(".gd"):
+                    for name in set(pattern.findall(text)):
+                        if classes[name] != rel:
+                            self.edges[rel].add(classes[name])
+
+    def callers(self, kit: str, function: str) -> set[str]:
+        """The function and every function of the kit file that calls it, transitively."""
+        if (kit, function) in self._callers:
+            return self._callers[kit, function]
+        bodies = dict(re.findall(r"^(?:static )?func (\w+)\(.*?\n(.*?)(?=^(?:static )?func |\Z)",
+                                 self.texts.get(kit, ""), re.S | re.M))
+        names, grown = {function}, True
+        while grown:
+            grown = False
+            for name, body in bodies.items():
+                if name not in names and any(re.search(r"\b" + n + r"\(", body) for n in names):
+                    names.add(name)
+                    grown = True
+        self._callers[kit, function] = names
+        return names
+
+    def closure(self, roots, opaque: frozenset = frozenset()) -> set[str]:
+        """Files reachable from roots; an opaque file is reached but not followed."""
+        seen: set[str] = set()
+        stack = list(roots)
+        while True:
+            while stack:
+                node = stack.pop()
+                if node in seen:
+                    continue
+                seen.add(node)
+                if node not in opaque:
+                    stack.extend(self.edges.get(node, ()))
+            # Lazy kit loads whose function (or a kit function calling it) a file in the closure calls.
+            for kit, entries in self.lazy.items():
+                if kit not in seen:
+                    continue
+                called = set().union(*(self.calls.get(f, set()) for f in seen if f != kit))
+                for function, target in entries:
+                    if target not in seen and self.callers(kit, function) & called:
+                        stack.append(target)
+            if not stack:
+                return seen
+
+
+def python_closure(test_file: Path) -> tuple[set[str], str]:
+    """(project files a Python suite imports, all of their source text)."""
+    seen: set[Path] = set()
+    stack = [test_file]
+    while stack:
+        path = stack.pop()
+        if path in seen or not path.is_file():
+            continue
+        seen.add(path)
+        for module in re.findall(r"^\s*(?:from|import)\s+(\w+)", path.read_text(encoding="utf-8"), re.M):
+            for folder in (TOOLS, PROJECT / "tests"):
+                if (folder / (module + ".py")).is_file():
+                    stack.append(folder / (module + ".py"))
+    source = "\n".join(p.read_text(encoding="utf-8") for p in seen)
+    return {str(p.relative_to(PROJECT)) for p in seen}, source
+
+
+# The whole workshop: a suite that boots it reads every runtime file through it.
+WORKSHOP_SCENE = frozenset({"scenes/workshop.tscn"})
+SMOKE = "workshop_smoke_test"
+
+
+def select_cases(changed: list[str]) -> tuple[list[str], list[str], dict[str, str], list[str]]:
+    """(direct cases, broad cases, case -> the changed file that selects it, changed inputs no case reads).
+    Direct cases read a changed file themselves (or are Python suites, or the
+    one startup smoke); broad cases read it only through the workshop boot."""
+    import regression_support
+    from test_inventory import STAGED
+    cases = regression_support.cases()
+    inputs = []
+    for path in changed:
+        if path == "play.command":
+            inputs.append(path)
+        elif path.startswith(PREFIX):
+            rel = path[len(PREFIX):]
+            if Path(rel).suffix in regression_support.INPUT_SUFFIXES and not rel.startswith("verification/"):
+                inputs.append(rel.removesuffix(".import"))
+        elif path.startswith("models/foot-fa01/"):
+            inputs.append(path)
+    graph = Graph()
+    global_inputs = {"project.godot", "play.command"}
+    fixture = graph.closure([regression_support.FIXTURE_SCRIPT])
+    fixture_direct = graph.closure([regression_support.FIXTURE_SCRIPT], WORKSHOP_SCENE)
+    chosen: dict[str, str] = {}
+    direct: set[str] = set()
+    read_by_some = set()
+    for name, case in cases.items():
+        if case.kind == "python":
+            test_file = Path(case.arguments[case.arguments.index("-p") + 1])
+            files, source = python_closure(PROJECT / "tests" / test_file)
+            all_assets = bool(re.search(r'"assets"\)?\.glob\(|/ "assets"\)\.glob', source))
+            all_scripts = bool(re.search(r'"scripts"\)?\.glob\(|/ "scripts"\)\.glob', source))
+            for rel in inputs:
+                hit = (rel in files or Path(rel).name in source
+                       or (all_assets and rel.startswith("assets/")) or (all_scripts and rel.startswith("scripts/"))
+                       or (rel.startswith("models/") and "models" in source))
+                if hit:
+                    chosen.setdefault(name, rel)
+                    direct.add(name)
+                    read_by_some.add(rel)
+            continue
+        roots = [case.arguments[case.arguments.index("--script") + 1]] if "--script" in case.arguments else []
+        staged = name in STAGED
+        closure = graph.closure(roots) | (fixture if staged else set())
+        near = graph.closure(roots, WORKSHOP_SCENE) | (fixture_direct if staged else set())
+        for rel in inputs:
+            if rel in closure or rel in global_inputs:
+                chosen.setdefault(name, rel)
+                read_by_some.add(rel)
+                if rel in near or rel in global_inputs or name == SMOKE:
+                    direct.add(name)
+    unread = [rel for rel in inputs if rel not in read_by_some]
+    ordered = [name for name in cases if name in chosen]
+    return ([n for n in ordered if n in direct], [n for n in ordered if n not in direct], chosen, unread)
+
+
+def run_regressions(names: list[str], log: Path) -> dict:
+    """Run the chosen cases through run_regressions.py; its own report decides."""
+    if not names:
+        return {"status": "SKIP", "note": "no routine case reads a changed file"}
+    started = time.monotonic()
+    command = [sys.executable, str(TOOLS / "run_regressions.py"), "--only", *names]
+    with log.open("w") as out:
+        process = subprocess.run(command, cwd=ROOT, stdout=out, stderr=subprocess.STDOUT)
+    text = log.read_text(errors="replace")
+    output = re.search(r"^REGRESSION_OUTPUT (.+)$", text, re.M)
+    results = {}
+    if output and (Path(output.group(1)) / "results.json").is_file():
+        results = json.loads((Path(output.group(1)) / "results.json").read_text())
+    failed = [c for c in results.get("cases", []) if not c.get("passed")]
+    warning = "WARNING: routine verification exceeded" in text
+    notes = []
+    if warning:
+        notes.append("the runner's 60 s warning fired (a speed note, not a pass)")
+    if results and not results.get("inputs_unchanged", True):
+        notes.append("inputs changed during the run")
+    if not results:
+        tail = "\n".join(text.splitlines()[-8:])
+        failed = [{"name": "run_regressions.py", "log": str(log), "errors": [tail]}]
+    return {"status": "PASS" if process.returncode == 0 and not failed else "FAIL",
+            "seconds": round(time.monotonic() - started, 1), "cases": len(names), "failed": failed,
+            "log": str(log), "notes": notes}
+
+
+# --------------------------------------------------------------------------
+# (a) Generated data stays byte-identical to its generator (README order).
+
+GENERATORS = ("author_foot_sources", "author_workshop_blockout", "author_pitch_actuator", "author_leg_prototype",
+              "author_foot_build", "author_hip_build", "author_orientation", "author_visual_models")
+
+
+def code_strings(path: Path) -> str:
+    """The string literals of a Python file's code, without its docstrings."""
+    import ast
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    docs = {id(node.body[0].value) for node in ast.walk(tree)
+            if isinstance(node, (ast.Module, ast.FunctionDef, ast.ClassDef, ast.AsyncFunctionDef)) and node.body
+            and isinstance(node.body[0], ast.Expr) and isinstance(node.body[0].value, ast.Constant)}
+    return "\n".join(node.value for node in ast.walk(tree)
+                     if isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in docs)
+
+
+def generators_to_check(changed: list[str]) -> list[str]:
+    """Generators whose source or tools imports changed, or whose code names a
+    changed asset or model folder in a string."""
+    chosen = []
+    for name in GENERATORS:
+        files, _ = python_closure(TOOLS / (name + ".py"))
+        named = code_strings(TOOLS / (name + ".py"))
+        for path in changed:
+            rel = path[len(PREFIX):] if path.startswith(PREFIX) else path
+            folder = path.split("/")[1] if path.startswith("models/") and path.count("/") > 1 else ""
+            if (rel in files or (rel.startswith("assets/") and Path(rel).name in named)
+                    or (folder and folder in named)):
+                chosen.append(name)
+                break
+    return chosen
+
+
+def start_generators(names: list[str], out: Path) -> list[tuple[str, subprocess.Popen, Path, float]]:
+    jobs = []
+    for name in names:
+        log = out / f"{name}-check.log"
+        handle = log.open("w")
+        jobs.append((name, subprocess.Popen([sys.executable, str(TOOLS / (name + ".py")), "--check"], cwd=ROOT,
+                                            stdout=handle, stderr=subprocess.STDOUT), log, time.monotonic()))
+    return jobs
+
+
+def finish_generators(jobs) -> list[dict]:
+    results = []
+    for name, process, log, started in jobs:
+        code = process.wait()
+        results.append({"name": name, "passed": code == 0, "seconds": round(time.monotonic() - started, 1),
+                        "log": str(log), "errors": log.read_text(errors="replace").splitlines()[-3:] if code else []})
+    return results
+
+
+# --------------------------------------------------------------------------
+# (c) Which stages and pages the diff affects.
+
+def changed_pages(base: review_rules.Content, head: review_rules.Content) -> set[tuple[str, int]]:
+    """(definition, page index) whose page, or a slot it names, differs between base and head."""
+    pages = set()
+    for aid, definition in head.definitions["assemblies"].items():
+        old = base.definitions["assemblies"].get(aid, {})
+        old_pages, new_pages = old.get("manual", []), definition.get("manual", [])
+        old_slots, new_slots = old.get("slots", {}), definition.get("slots", {})
+        changed_slots = {sid for sid in set(old_slots) | set(new_slots) if old_slots.get(sid) != new_slots.get(sid)}
+        for index, page in enumerate(new_pages):
+            named = set(page.get("slots", []))
+            for objective in page.get("objectives", []) or []:
+                named |= set(objective.get("slots", []) or []) | {objective.get("slot", "")}
+            if index >= len(old_pages) or old_pages[index] != page or named & changed_slots:
+                pages.add((aid, index))
+    return pages
+
+
+def operating(content: review_rules.Content, machines: set[str]) -> set[tuple[str, int]]:
+    """Pages with an objective that works one of the machines."""
+    pages = set()
+    for aid, index, page in content.pages():
+        for objective in page.get("objectives", []) or []:
+            via = objective.get("via") if isinstance(objective.get("via"), dict) else {}
+            if objective.get("machine") in machines or via.get("machine") in machines:
+                pages.add((aid, index))
+    return pages
+
+
+def affected(changed: list[str], head_src: review_rules.Source, head: review_rules.Content,
+             base: review_rules.Content):
+    """({stage: page ids}, {stage: why}, changed pages, {machine: pages that work it}).
+    An empty page set means the whole stage."""
+    stage_ids = [s["id"] for s in head.stages["stages"]]
+    stages: dict[str, set[str]] = {}
+    why: dict[str, str] = {}
+    pages: set[tuple[str, int]] = set()
+    worked: dict[str, set[tuple[str, int]]] = {}
+
+    def work(machines: set[str]) -> set[tuple[str, int]]:
+        found = set()
+        for machine in machines:
+            worked[machine] = operating(head, {machine})
+            found |= worked[machine]
+        return found
+
+    def whole(reason: str, only=None) -> None:
+        for stage in (only if only is not None else stage_ids):
+            stages.setdefault(stage, set())
+            why.setdefault(stage, reason)
+
+    rels = [p[len(PREFIX):] for p in changed if p.startswith(PREFIX)]
+    if any(Path(rel).name in DEFINITIONS or rel == "assets/hip-workshop.json" for rel in rels):
+        pages |= changed_pages(base, head)
+    direct = set(pages)
+    for rel in rels:
+        name = Path(rel).name
+        if rel.startswith("scripts/") and rel.endswith(".gd"):
+            if name in UI_ONLY:
+                continue
+            text = head_src.text(rel) or ""
+            machines = set(re.findall(r'equipment_id\s*=\s*"(\w+)"', text))
+            if machines:
+                found = work(machines)
+                pages |= found
+                if not found:
+                    whole(f"{name}: equipment no page operates")
+            else:
+                whole(f"{name}: shared code")
+        elif rel.startswith("assets/") and name.endswith(".json"):
+            if name in DEFINITIONS or name == "hip-workshop.json":
+                if name == "hip-workshop.json":
+                    whole("hip-workshop.json: hip rig and stores",
+                          [s for s in stage_ids if s.startswith("hip") or s == "pelvis"])
+                continue
+            if name in ASSET_STAGES:
+                whole(f"{name}", ASSET_STAGES[name])
+            else:
+                whole(f"{name}: layout or shared content")
+        elif rel.startswith(("scenes/", "project.godot")) or rel.endswith((".gdshader", ".tres")):
+            whole(f"{name}: shared scene or material")
+        elif rel.startswith("assets/") and name.endswith((".glb", ".glb.import", ".png", ".png.import")):
+            asset = rel.removesuffix(".import")
+            # The scripts and data that load it carry the change to their stages.
+            users = [str(p.relative_to(PROJECT)) for p in list((PROJECT / "scripts").glob("*.gd")) +
+                     list((PROJECT / "assets").glob("*.json")) if asset in (head_src.text(str(p.relative_to(PROJECT))) or "")]
+            for user in users:
+                if user.startswith("scripts/") and Path(user).name not in UI_ONLY:
+                    machines = set(re.findall(r'equipment_id\s*=\s*"(\w+)"', head_src.text(user) or ""))
+                    pages |= work(machines) if machines else set()
+                    if not machines:
+                        whole(f"{name}: loaded by {Path(user).name}")
+                elif user.startswith("assets/"):
+                    whole(f"{name}: named by {Path(user).name}", ASSET_STAGES.get(Path(user).name))
+    # Pages go to geometry_review as "<build instance>:<page index>", the
+    # manual chapters' own [owner, index] (scripts/manual_progress.gd).
+    places = review_rules.page_places(head)
+    for aid, index in sorted(pages):
+        for stage, instance in places.get((aid, index), []):
+            if stage in stages and not stages[stage] and stage in why:
+                continue  # already the whole stage
+            stages.setdefault(stage, set()).add(f"{instance}:{index}")
+            why.setdefault(stage, "changed pages")
+    return stages, why, sorted(direct), worked
+
+
+def run_geometry(stages: dict[str, set[str]], log: Path) -> dict:
+    if not stages:
+        return {"status": "SKIP", "note": "no stage affected"}
+    if not GEOMETRY.is_file():
+        return {"status": "SKIP", "note": "tools/geometry_review.py is not on this branch",
+                "planned": [geometry_command(s, p) for s, p in stages.items()]}
+    started = time.monotonic()
+    failed, outputs = [], []
+    with log.open("w") as out:
+        for stage, pages in stages.items():
+            command = geometry_command(stage, pages)
+            out.write("$ " + " ".join(command) + "\n")
+            out.flush()
+            process = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            out.write(process.stdout)
+            outputs.append(process.stdout)
+            if process.returncode != 0:
+                lines = [line for line in process.stdout.splitlines() if "FAIL" in line][:5]
+                failed.append({"name": stage, "repro": " ".join(command), "errors": lines or process.stdout.splitlines()[-5:]})
+    return {"status": "FAIL" if failed else "PASS", "seconds": round(time.monotonic() - started, 1),
+            "stages": len(stages), "failed": failed, "log": str(log)}
+
+
+def geometry_command(stage: str, pages: set[str]) -> list[str]:
+    command = [sys.executable, str(GEOMETRY.relative_to(ROOT)), "--stage", stage]
+    if pages:
+        command += ["--pages", *sorted(pages)]
+    return command
+
+
+# --------------------------------------------------------------------------
+# (d) One scripted real-input check per changed page (tier 3: listed only).
+
+RIG_MACHINES = {"leg_rail", "foot_carrier", "joint_restraints", "captive_controls"}
+ROUTINE = "python3 game/workshop/tools/run_regressions.py --only "
+
+
+def machine_name(machine: str) -> str:
+    """The player's name for a machine (scripts/player_names.gd EQUIPMENT)."""
+    text = (PROJECT / "scripts/player_names.gd").read_text(encoding="utf-8")
+    match = re.search(r'"' + re.escape(machine) + r'":"([^"]+)"', text)
+    return match.group(1) if match else machine
+
+
+def recommend(content: review_rules.Content, aid: str, index: int, stages: list[str], machine: str = "") -> str:
+    """The one scripted real-input check for a page (or for a machine at that page)."""
+    page = content.definitions["assemblies"][aid]["manual"][index]
+    objectives = page.get("objectives", []) or []
+    machines = {machine} if machine else {o.get("machine") or (o.get("via") or {}).get("machine") for o in objectives} - {None}
+    commands = {str(o.get("command", "")) for o in objectives if not machine or o.get("machine") == machine}
+    fits = not machine and any(o.get("op") in ("fit", "seat") for o in objectives)
+    stage = stages[0] if stages else ""
+    if machines & RIG_MACHINES and stage == "left_leg_build":
+        return ROUTINE + "leg_rig_input_test  (every leg and foot rig control by desktop input)"
+    if machines & RIG_MACHINES and stage == "right_leg_build":
+        return "leg_rig_input_right_test is a diagnostic (the user's request only); else by hand from --stage=right_leg_build"
+    if not machine and "FA-100__001" in page.get("slots", []):
+        return ROUTINE + "placement_approach_test  (the rail from its shelf to its seat from three stands)"
+    if "service_crane" in machines and any(c.startswith("ride_") for c in commands):
+        from test_inventory import STAGED
+        rides = [n for n, s in STAGED.items() if n.startswith("crane_ride") and s == stage]
+        if rides:
+            return ROUTINE + rides[0] + "  (the ridden trip, swept; not desktop input)"
+    if fits and stage in ("foot", "hip_frame", "left_leg_build"):
+        return ROUTINE + "manual_pickup_cue_test  (pickup by desktop input; placement itself by hand)"
+    where = f"./play.command -- --stage={stage}" if stage else "the game"
+    what = f"work the {machine_name(machine)} there" if machine else "this page only"
+    return f"none scripted: by hand from {where}, {what} (about 2 min)"
+
+
+# --------------------------------------------------------------------------
+# What changed in the player's words.
+
+def changed_strings(changed: list[str], base: str, head_src: review_rules.Source) -> list[tuple[str, str, str]]:
+    """(file, removed text, added text) for player strings in changed assets and scripts."""
+    result = []
+    for path in changed:
+        rel = path[len(PREFIX):] if path.startswith(PREFIX) else ""
+        if not (rel.startswith("assets/") and rel.endswith(".json") or rel.startswith("scripts/") and rel.endswith(".gd")):
+            continue
+        old_text = review_rules.Source(base).text(rel)
+        new_text = head_src.text(rel)
+        old = {t.text for t in player_text.file_texts(rel, old_text)} if old_text else set()
+        new = {t.text for t in player_text.file_texts(rel, new_text)} if new_text else set()
+        for text in sorted(old - new):
+            result.append((rel, text, ""))
+        for text in sorted(new - old):
+            result.append((rel, "", text))
+    return result
+
+
+# --------------------------------------------------------------------------
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("range", nargs="?", default="main...HEAD", help="git range (default main...HEAD)")
+    parser.add_argument("--no-regressions", action="store_true", help="skip tier (b)")
+    parser.add_argument("--broad", action="store_true",
+                        help="(b) also runs the cases that read the diff only through the workshop boot")
+    parser.add_argument("--no-geometry", action="store_true", help="skip tier (c)")
+    parser.add_argument("--json", help="also write the report here")
+    args = parser.parse_args(argv)
+    started = time.monotonic()
+    base, head = resolve(args.range)
+    changed = [line for line in git("diff", "--name-only", base, head).splitlines() if line]
+    dirty = [line[3:].split(" -> ")[-1] for line in git("status", "--porcelain").splitlines()
+             if line[3:].startswith(PREFIX) and "/verification/" not in line]
+    on_head = git("rev-parse", "HEAD").strip() == head
+    if on_head:
+        # Uncommitted work on the head is reviewed with it.
+        changed += [path for path in dirty if path not in changed]
+    head_src = review_rules.Source() if on_head else review_rules.Source(head)
+    stamp = time.strftime("%Y%m%dT%H%M%S")
+    out = PROJECT / "verification" / f"review-{stamp}"
+    out.mkdir(parents=True, exist_ok=True)
+    print(f"REVIEW {args.range}: base {base[:8]}, head {head[:8]}; {len(changed)} files changed; output {out}", flush=True)
+    report: dict = {"range": args.range, "base": base, "head": head, "changed": changed, "tiers": {}, "output": str(out)}
+
+    # (a)
+    t0 = time.monotonic()
+    rules = review_rules.run(base=base, head_revision=None if on_head else head)
+    a = {"status": "PASS" if rules.passed else "FAIL", "seconds": round(time.monotonic() - t0, 1),
+         "notes": [f"{rule}: {note}" for rule, note in rules.notes.items()],
+         "failed": [{"name": f.rule, "errors": [f.line()]} for items in rules.findings.values() for f in items]}
+    report["tiers"]["a"] = a
+    print(f"(a) data rules {a['status']} in {a['seconds']} s", flush=True)
+    # Generator checks run beside the regressions; they join tier (a).
+    generators = start_generators(generators_to_check(changed), out)
+
+    # (b)
+    direct, broad, why_case, unread = select_cases(changed)
+    names = direct + broad if args.broad else direct
+    if args.no_regressions:
+        b = {"status": "SKIP", "note": "--no-regressions", "selected": names}
+    else:
+        print(f"(b) running {len(names)} routine cases ...", flush=True)
+        b = run_regressions(names, out / "regressions.log")
+        b["selected"] = names
+    b["broad"] = [] if args.broad else broad
+    from test_inventory import DIAGNOSTIC
+    b["unread"] = [rel for rel in unread if Path(rel).stem not in DIAGNOSTIC]
+    b["diagnostics"] = [Path(rel).stem for rel in unread if Path(rel).stem in DIAGNOSTIC]
+    report["tiers"]["b"] = b
+    print(f"(b) regressions {b['status']}", flush=True)
+    a["generators"] = finish_generators(generators)
+    for job in a["generators"]:
+        if not job["passed"]:
+            a["status"] = "FAIL"
+            a["failed"].append({"name": job["name"], "errors": [f"{job['name']} --check failed: python3 game/workshop/"
+                                                                f"tools/{job['name']}.py --check  (log {job['log']})"]})
+
+    # (c)
+    head_content = review_rules.compose(head_src)
+    base_content = review_rules.compose(review_rules.Source(base))
+    stages, why_stage, pages, worked = affected(changed, head_src, head_content, base_content)
+    c = {"status": "SKIP", "note": "--no-geometry"} if args.no_geometry else run_geometry(stages, out / "geometry.log")
+    c["stages"] = {s: {"pages": sorted(p), "why": why_stage.get(s, "")} for s, p in stages.items()}
+    report["tiers"]["c"] = c
+
+    # (d)
+    # One check per changed page, and one per changed machine at the first page that works it.
+    page_stage = review_rules.page_stages(head_content)
+    order = {s["id"]: i for i, s in enumerate(head_content.stages["stages"])}
+    targets = [(page, "") for page in pages]
+    for machine, machine_pages in sorted(worked.items()):
+        staged = [p for p in machine_pages if page_stage.get(p)]
+        if staged:
+            first = min(staged, key=lambda p: (min(order.get(s, 99) for s in page_stage[p]), p))
+            if first not in pages:
+                targets.append((first, machine))
+    checks = defaultdict(list)
+    for (aid, index), machine in targets:
+        page = head_content.definitions["assemblies"][aid]["manual"][index]
+        label = review_rules.page_id(aid, index, page) + f" {page.get('title', '')}"
+        if machine:
+            label = f"{machine} (first worked on {label})"
+        checks[recommend(head_content, aid, index, page_stage.get((aid, index), []), machine)].append(label)
+    report["tiers"]["d"] = {"status": "LIST", "checks": checks}
+    strings = changed_strings(changed, base, head_src)
+    report["strings"] = strings
+    report["seconds"] = round(time.monotonic() - started, 1)
+    if args.json:
+        Path(args.json).write_text(json.dumps(report, indent=1, default=list) + "\n")
+    (out / "review.json").write_text(json.dumps(report, indent=1, default=list) + "\n")
+    summary(report, why_case, not on_head, dirty if on_head else [])
+    return 0 if all(t.get("status") in ("PASS", "SKIP", "LIST") for t in report["tiers"].values()) else 1
+
+
+def summary(report: dict, why_case: dict, off_head: bool, dirty: list[str]) -> None:
+    tiers = report["tiers"]
+    print("\n" + "=" * 78)
+    print(f"REVIEW SUMMARY  {report['range']}  ({len(report['changed'])} files, {report['seconds']} s)")
+    if off_head:
+        print("  NOTE: HEAD is not the range's head: rules (a) and tests (b) ran on the working tree;"
+              " the plan (c, d) and strings come from the head.")
+    if dirty:
+        print(f"  NOTE: {len(dirty)} uncommitted file(s) are reviewed with the head.")
+    a, b, c, d = tiers["a"], tiers["b"], tiers["c"], tiers["d"]
+    gens = a.get("generators", [])
+    print(f"(a) data rules   {a['status']:5s} {a['seconds']:>6} s  " + "; ".join(n.split(':')[0] for n in a["notes"])
+          + (f"; {len(gens)} generator --check ({max(g['seconds'] for g in gens)} s, beside (b))" if gens else ""))
+    for item in a["failed"][:8]:
+        print("      " + item["errors"][0][:150])
+    if len(a["failed"]) > 8:
+        print(f"      ... {len(a['failed']) - 8} more: python3 game/workshop/tools/review_rules.py --base {report['base'][:8]}")
+    if b["status"] == "SKIP":
+        print(f"(b) regressions  SKIP           {b.get('note', '')}; {len(b.get('selected', []))} cases would run")
+    else:
+        print(f"(b) regressions  {b['status']:5s} {b['seconds']:>6} s  {b['cases']} cases read the diff"
+              + ("; " + "; ".join(b["notes"]) if b.get("notes") else ""))
+    if b.get("broad"):
+        print(f"      not run: {len(b['broad'])} cases that read the diff only through the workshop boot"
+              " (the author's routine run covers them; --broad runs them)")
+        for item in b["failed"][:6]:
+            print(f"      {item['name']}: python3 game/workshop/tools/run_regressions.py --only {item['name']}"
+                  f"  (log {item.get('log', '')})")
+            for error in item.get("errors", [])[:2]:
+                print("        " + str(error)[:150])
+    if b.get("unread"):
+        print(f"      changed inputs no routine case reads: {', '.join(b['unread'][:6])}")
+    if b.get("diagnostics"):
+        print(f"      changed diagnostics (not run: the user's request only): {', '.join(b['diagnostics'][:6])}")
+    stage_list = ", ".join(f"{s}" + (f" [{len(v['pages'])} pages]" if v["pages"] else "") for s, v in c["stages"].items())
+    if c["status"] == "SKIP":
+        print(f"(c) geometry     SKIP           {c.get('note', '')}" + (f"; stages: {stage_list}" if stage_list else ""))
+    else:
+        print(f"(c) geometry     {c['status']:5s} {c['seconds']:>6} s  {stage_list}")
+        for item in c["failed"][:6]:
+            print(f"      {item['name']}: {item['repro']}")
+            for error in item["errors"][:2]:
+                print("        " + error[:150])
+    print(f"(d) tier 3       not run; one check per changed page ({sum(len(v) for v in d['checks'].values())} pages):")
+    for check, labels in list(d["checks"].items())[:6]:
+        print(f"      {check}")
+        print(f"        for {', '.join(labels[:3])}" + (f" and {len(labels) - 3} more" if len(labels) > 3 else ""))
+    strings = report["strings"]
+    print(f"For a person: look (the author's screenshots; none made here), feel, design intent,")
+    print(f"  and the wording of {sum(1 for s in strings if s[2])} new or changed player strings against AGENTS.md:")
+    for rel, old, new in [s for s in strings if s[2]][:8]:
+        print(f"      {Path(rel).name}: {new[:110]!r}")
+    print(f"Full report: {report['output']}/review.json")
+    print("=" * 78)
+    passed = all(t.get("status") in ("PASS", "SKIP", "LIST") for t in tiers.values())
+    print("REVIEW " + ("PASS" if passed else "FAIL") + " (automated tiers only; tier 3 and the person's judgement remain)")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

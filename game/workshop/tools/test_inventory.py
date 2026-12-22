@@ -90,6 +90,7 @@ ROUTINE = (
     'test_visual_model_rules',
     'test_player_text_axes',  # No positive-X / -Z / X+ in player-facing titles, labels, goals, signs or script strings (playtest 2026-12-23).
     'test_workshop_layout',  # Zone grid, aisles, corridors, flow and fixed bin slots on the generated layout (organisation strategy).
+    'test_review_rules',  # Tier-1 review rules: pages, stages and player-text rules against their shrinking exceptions (review process, 2026-12-23).
     'state_test',
     'supported_model_test',
     'wide_elevators_test',
