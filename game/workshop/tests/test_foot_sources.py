@@ -7,7 +7,8 @@ FA-02 instance is exactly one source, and pending.glb holds exactly the
 pending ids no model GLB supplies yet. Continuity pins hold the build homes
 (the kit-table three as moved with the table in Phase 4), the C01 cradle
 receiver and the leg's foot dock within 5 mm of their FA-01 values, and the
-bench actuators resting on their worktops.
+bench actuators resting on their worktops. The pitch drive's clevis and pin
+bores (08a) line up with the actuator's eyes, pins, keepers and bolts.
 
 Run: python3 -B -m unittest discover -s game/workshop/tests -p test_foot_sources.py
 """
@@ -194,6 +195,63 @@ class HeelPadTargets(unittest.TestCase):
                 continue
             at = fs.to_frame('FA-302__001', fs.position(slot['pose_source']))
             self.assertLess(abs(slot['target'][0] - at[0]) + abs(slot['target'][2] - at[2]), .001, sid)
+
+
+class PitchMountBores(unittest.TestCase):
+    """The 08a clevises and pins carry the pitch actuator's eyes (plan §2,
+    Phase 2; it replaces the retired FA-01 pitch_interface_test): each
+    clevis's two Ø50 ear bores and its eye pin share one line through the
+    actuator's eye, the pin's shank runs in them with under 0.5 mm of play,
+    and the keeper screw and clevis bolts sit on their taps and holes, B's
+    bolts on its ring taps too. Foot mm; 0.1 mm."""
+    TOL = .1
+
+    @classmethod
+    def setUpClass(cls):
+        import foot_sources as fs
+        cls.fs = fs
+
+    def holes(self, uid):
+        """[(point, unit axis, diameter)] in foot mm."""
+        return [(idmap.foot_mm(h[:3]), idmap.unit(idmap.foot_mm(h[3:6])), h[6] * 1000) for h in self.fs.record(uid)['holes']]
+
+    def off_line(self, point, origin, axis):
+        d = idmap.sub(point, origin)
+        along = idmap.dot(d, axis)
+        return idmap.length(idmap.sub(d, idmap.mul(axis, along)))
+
+    def assert_on_hole(self, fastener, holes, what):
+        seat, axis = idmap.foot_mm(self.fs.seat(fastener)), idmap.unit(idmap.foot_mm(self.fs.axis(fastener)))
+        hits = [h for h in holes if self.off_line(seat, h[0], h[1]) < self.TOL and abs(abs(idmap.dot(axis, h[1])) - 1) < 1e-6]
+        self.assertEqual(len(hits), 1, f'{fastener} on {what}: {hits}')
+
+    def test_clevis_bores_carry_the_eyes_pins_keepers_and_bolts(self):
+        fs = self.fs
+        eyes = {1: fs.ACTUATORS['P']['base_eye'], 2: fs.ACTUATORS['P']['rod_eye']}
+        for n, eye in eyes.items():
+            clevis, pin, keeper = f'FA-220__{n:03d}', f'FA-221__{n:03d}', f'FA-222__{n:03d}'
+            holes = self.holes(clevis)
+            bores = [h for h in holes if abs(h[2] - 50) < .01]
+            self.assertEqual(len(bores), 2, clevis)
+            line, axis = bores[0][0], bores[0][1]
+            self.assertLess(self.off_line(bores[1][0], line, axis), self.TOL, clevis)
+            self.assertLess(self.off_line(idmap.foot_mm(eye), line, axis), self.TOL, f'{clevis} off the eye')
+            # The pin lies along its frame's X axis, through the bores.
+            pin_x = idmap.unit(idmap.foot_mm(fs.rotate(fs.quaternion(pin), [1, 0, 0])))
+            self.assertAlmostEqual(abs(idmap.dot(pin_x, axis)), 1, 6, pin)
+            self.assertLess(self.off_line(idmap.foot_mm(fs.position(pin)), line, axis), self.TOL, pin)
+            # Its shank (the vertices past the head, towards the far end).
+            lo, hi = fs.bounds_local(pin)
+            shank = max((p[1] ** 2 + p[2] ** 2) ** .5 for t in fs.frame_triangles(pin) for p in t if p[0] > lo[0] + .01) * 1000
+            self.assertTrue(25 - .5 < shank <= 25, f'{pin} shank r {shank:.2f} in a Ø50 bore')
+            # The keeper screw on the clevis's keeper tap, through the keeper.
+            (screw, washer), = fs.stacks(keeper)
+            self.assert_on_hole(screw, [h for h in holes if abs(h[2] - 12.4) < .01], clevis + ' keeper tap')
+            self.assert_on_hole(screw, self.holes(keeper), keeper)
+            for bolt, _ in fs.stacks(clevis):
+                self.assert_on_hole(bolt, [h for h in holes if abs(h[2] - 26) < .01], clevis + ' bolt holes')
+        for bolt, _ in fs.stacks('FA-220__002'):
+            self.assert_on_hole(bolt, [h for h in self.holes('FA-200__001') if abs(h[2] - 24) < .01], 'FA-200 ring taps')
 
 
 class AcceptedModels(unittest.TestCase):
