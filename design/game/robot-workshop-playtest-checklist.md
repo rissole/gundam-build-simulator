@@ -214,7 +214,7 @@ The user's findings from the first look-demo playtest, in their words where quot
 - [ ] **Workshop cluttered:** "so cluttered and messy, it needs a full resize reorganize pass". Merged 2026-12-23 (user approved the plan), awaiting playtest: [Workshop reorganise](#workshop-reorganise--2026-12-22).
 - [ ] **Crane ride measuring cost (user, 2026-12-23):** "all this path measuring validation takes way too much time"; asked whether a high rider with a glass floor would remove it. Study: [platform-stop study](crane-hook-ride/platform-stop-study.md). A roof cab doesn't fit (0.15 m spare) and can't land by eye; recommended instead: the platform follows the hook down but stops at 4 m and the hook lowers alone (retires per-route platform data and five clearance tests, ~1.5 agent-days). User: "leave crane rework for now".
 - [ ] **Rig look:** "the mecha model is BEAUTIFUL, but the rigs are diabolically ugly". Full model pass of rigs, holders and controls once the gameplay is clear.
-- [ ] **Rig feel:** the rig gameplay "devolved into just clicking next and pressing E on various latches". Redo toward the earlier hold-E-and-move-the-latch feel. Queued with the rig model pass.
+- [ ] **Rig feel:** the rig gameplay "devolved into just clicking next and pressing E on various latches". Redo toward the earlier hold-E-and-move-the-latch feel. Queued with the rig model pass. Designed 2026-12-23 with the rig look (user: "tactile feeling, less buttons"): [rig redesign](rig-redesign/README.md), awaiting the user's decisions on the decision page; a foot jig pilot of the hand controls is on a branch.
 - [x] **Positive:** the FA-02 mecha model look.
 
 ## Cone points at the part's bin — 2026-12-22
