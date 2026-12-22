@@ -109,10 +109,9 @@ and lowers it", and the hints "— repeat until it bolts to the pallet" (T06 Nex
 and "— repeat until it is back at dispatch" (Back). No longer reachable: "Press
 Next to finish." on Back after a STOP mid-withdrawal (Back resumes).
 
+- [x] Approved by the user 2026-12-22: the new refusal "GRAB the empty clamps first." (the right foot's crane trip while the right hand is chosen but still folded; it matches the existing "RELEASE the empty clamps first."), and retiring "Press Next first." (foot rig Back at the clamp page), which can no longer show because Back now does the job there.
 - [ ] Awaiting approval:
-  - New refusal: "GRAB the empty clamps first." (the right foot's crane trip while the right hand is chosen but still folded; it matches the existing "RELEASE the empty clamps first.").
   - Existing refusals in new places, on the right foot's crane trip: "Bring the leg rig home first." and "Use NEXT LEG to choose the right leg first." (both from the leg rig's own crane refusals); "Bolt the shin flange first." on foot rig Back at the clamp page before the shin is bolted (Next already said it).
-  - Approved string retired by pass 2: "Press Next first." (foot rig Back at the clamp page, approved 2026-12-22) can no longer show, because Back now does the job there. OK?
 - [ ] Decide (proposal, not built): fold GRAB into NEXT LEG on the left release page, 6 → 5 presses. Against it: the "one control operates one mechanism; no machine operates another" rule (2026-10-27/28) and rig v2's accepted "NEXT LEG: active-hand switch; nothing moves". It would also need care so a lost GRAB (a save during the unfold, or LEG CLAMPS pressed during it) never leaves a page without a GRAB row. Keep GRAB separate, or fold it in?
 - [ ] Dock: one Next carries the foot all the way to the seat. Is the pace fine, and do STOP then Next read?
 - [ ] Clamp the foot: foot clamp in, then one Back. Does Back read as "withdraw and go home"?
@@ -573,7 +572,7 @@ the hip delivery and the current left-leg build). Not played.
 - [ ] The adapter's clevis D bolts on at the pin line (K11), not on the bench: with it the adapter exceeds the 0.55 m stand sphere.
 - [ ] The ring and forefoot cannot be lifted off the rig once seated (no undo past the prop seat and carriage join).
 - [ ] Releasing a jog between stops now saves and reloads there (prop, carriage, roll, sole support).
-- [ ] Design deviations to accept or revisit: roll head at the toe end (travel is heel-first); roll stops and ring clevises go on after the ring is seated; S11 uses the carrier's Next/Back (B5 RAISE/TRAVEL/TURN jogs deferred); the foot-complete merge is not implemented; FA-524/529 lettering kept on the pitch parts.
+- [ ] Design deviations to accept or revisit: roll head at the toe end (travel is heel-first); roll stops and ring clevises go on after the ring is seated; S11 uses the carrier's Next/Back (B5 RAISE/TRAVEL/TURN jogs deferred); the foot-complete merge is not implemented; FA-524/529 lettering kept on the pitch parts (the user approved the corrected pitch numbers 2026-12-22; the FA-02 identity switch Phase 1 applies them, see [plan §5](fa02-identity-switch-plan.md#5-player-facing-strings-for-approval)).
 - [ ] Leg-holder redesign (Revision 2) not implemented: the sole support poses all derive from one function, ready for a sole pallet and a lower T04 seat.
 - [ ] FPS: the model now keeps an item location index and the manual caches its tracked step. Headless per-frame `_process` at the hip stage is about 1.0 ms against 2.9 ms on main (targeting 0.65 vs 1.77, controls 0.26 vs 1.15); `crane_ride_test` 26 s vs 30 s. Check the web build near the foot rig.
 

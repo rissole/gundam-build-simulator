@@ -634,6 +634,8 @@ leaves one identity and one pose representation.
 
 ## 11. Questions for the user
 
+**Answered by the user 2026-12-22:** 1. part numbers: **approved** (all 40 strings in §5). 2. old benches: **option A**.
+
 1. **Part numbers (§5).** Approve the 40 string changes: the pitch -A numbers and
    the FA-524/529 A/B re-pairing. The alternative is to keep the game's old pitch
    numbers. Recommended: approve. They then match the models and the design
