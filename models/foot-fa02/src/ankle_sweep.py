@@ -5,7 +5,11 @@ limits" (pitch 640-860, roll 480-640; 08a applied the pitch limits to roll too).
 With `ankle-hardware` present (08a Opus) its parts join as groups by motion: hw-rear, hw-pitch,
 hw-roll and the eye-pin sets pinA (rear) / pinB (pitch); no crossings with core or frame (bearing
 and thrust interfaces have running clearance), >= 10 to the actuators outside their own eye pins,
->= 25 to every shell group.
+>= 25 to every shell group. 08b Opus adds pinC (pitch), pinD (roll), pinE (rear), pinF and hw-fore
+(forefoot): the same rules on the grid (pins C and D held 0 to their eyes without the spherical
+bearing, whose inner ring follows the pin while this rigid model tilts it with the housing), plus forefoot travel for F's sets against everything fixed
+and for the fixed sets against the moving forefoot. Hardware seated on a mount moves with it and
+is skipped against it (fit_check covers seats).
 """
 import bpy, sys, math, itertools
 from pathlib import Path
@@ -73,12 +77,14 @@ def main():
     new={}
     for o in hw:
         t=top(o)
-        if t.name in ('FA-221__001','FA-222__001'):k='pinA'
-        elif t.name in ('FA-221__002','FA-222__002'):k='pinB'
-        else:k={'rear':'hw-rear','ring':'hw-pitch','adapter':'hw-roll'}[o['motion_group']]
+        pin={'FA-221__%03d'%i:'pin'+'ABCDEF'[i-1] for i in range(1,7)}
+        pin.update({'FA-222__%03d'%i:'pin'+'ABCDEF'[i-1] for i in range(1,7)})
+        if t.name in pin:k=pin[t.name]
+        else:k={'rear':'hw-rear','ring':'hw-pitch','adapter':'hw-roll','forefoot':'hw-fore'}[o['motion_group']]
         new.setdefault(k,[]).append(o)
     groups.update(new)
-    motion.update({'hw-rear':'rear','pinA':'rear','hw-pitch':'pitch','pinB':'pitch','hw-roll':'roll'})
+    motion.update({'hw-rear':'rear','pinA':'rear','hw-pitch':'pitch','pinB':'pitch','hw-roll':'roll',
+                   'pinC':'pitch','pinD':'roll','pinE':'rear','pinF':'forefoot','hw-fore':'forefoot'})
     # Each body has a separate transform. Only 525-527 and their housing hardware at the mating eye
     # may approach the inside of its own fork closer than ten mm.
     for k,n in [('P','pitch'),('R','roll'),('F','forefoot')]:
@@ -95,6 +101,11 @@ def main():
             mounts[label]=o
             groups[label]=[o]
             motion[label]={'rear':'rear','ring':'pitch','forefoot':'forefoot'}[o['motion_group']]
+    # Roll eyes without the spherical bearing FA-526: its inner ring follows pins C and D, but the
+    # rigid model tilts it with the housing (R pin misalignment up to 3.1 base / 7.3 deg rod).
+    for k in ('Rbase','Rrod'):
+        groups['housing-'+k]=[o for o in groups.get(k+'Eye',[]) if not o.name.startswith('FA-526')]
+        motion['housing-'+k]=k
     groups['fixed']=meshes('rear-frame')+meshes('rear-fittings')+meshes('junction-box')
     groups['beam']=[O['FA-106__001']]
     groups['moving']=meshes('forefoot-frame')
@@ -168,9 +179,13 @@ def main():
                 done.add(frozenset((g,h)))
                 minimum(g,h)
         mates={('PbaseEye','pinA'),('ProdEye','pinB')}
+        ball={('RbaseEye','pinC'),('RrodEye','pinD')}
         for k in 'PR':
             for label in [n for n in groups if n.startswith(k) and n[1:4] in ('bas','rod')]:
-                for g in sorted(new):minimum(label,g,0 if (label,g) in mates else 10)
+                for g in sorted(new):
+                    if (label,g) not in ball:minimum(label,g,0 if (label,g) in mates else 10)
+        minimum('housing-Rbase','pinC')
+        minimum('housing-Rrod','pinD')
         for shell in shells:
             for g in sorted(new):minimum(shell,g,25)
     # Stops are tested against the complete casting carrying the tab. A
@@ -189,6 +204,7 @@ def main():
             if not ok:bad.append(k+' limit')
         host='ring' if motion[k]=='pitch' else 'frame'
         for h in ['frame','shin',*parts,*new,*list(mounts)[:i]]:
+            if h in new and motion[h]==motion[k]:continue
             if h not in (host,target):minimum(k,h,1 if k in limits else 0)
         for h in shells:minimum(k,h,25)
         for h in groups:
@@ -228,10 +244,23 @@ def main():
         if z>.640:bad.append(k+' height')
         for shell in shells:travel(k,shell,25)
     for k in [*parts,*new,*mounts,'shin']:
+        if k in new and motion[k]==motion[f]:continue
         if k!=f:travel(f,k,1 if k.startswith('FA-230') else 0)
-    for k,mate in [('Fbase',e),('Frod',f)]:
+    for k,mate in [('Fbase',(e,'pinE')),('Frod',(f,'pinF'))]:
         for h in ['fixed','moving',*parts,*new,*mounts,*shells,'shin',*[g for g in groups if g.startswith(('Pbase','Prod','Rbase','Rrod'))]]:
-            travel(k,h,0 if h==mate else (25 if h in shells else 10))
+            travel(k,h,0 if h in mate else (25 if h in shells else 10))
+    # 08b Opus hardware across forefoot travel: F's pin set and bolts against everything fixed,
+    # the fixed sets (E's pin set, stop and clevis bolts, the ankle hardware) against the forefoot.
+    fore=[g for g in new if motion[g]=='forefoot']
+    still=[g for g in new if motion[g]!='forefoot']
+    for g in fore:
+        for h in ['fixed',*parts,*still,*[k for k in mounts if motion[k]!='forefoot'],'shin']:travel(g,h)
+        for shell in shells:
+            if motion[shell]!='forefoot':travel(g,shell,25)
+    for g in still:
+        travel(g,'moving')
+        for shell in shells:
+            if motion[shell]=='forefoot':travel(g,shell,25)
     print(len(toe),'forefoot poses')
     print(len(grid),'poses; failures',bad,flush=True)
     if bad:raise RuntimeError('ankle limits')

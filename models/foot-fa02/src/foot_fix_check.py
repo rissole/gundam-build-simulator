@@ -133,18 +133,29 @@ static = [O['FA-220__001']] + [o for o in HW if o['motion_group'] == 'rear']
 if 'ankle-mounts' in D.collections:
     for o in D.collections['ankle-mounts'].objects:
         (on_ring if o['motion_group']=='ring' else static).append(o)
-    # X is invariant in pitch. Bound new castings against the narrowest
-    # notch. Even the forward extreme of C's pin head stays behind Y -275,
-    # where the measured inner edge of the notch is at least X 623.
-    mounts = D.collections['ankle-mounts'].objects
-    reach = max(abs((o.matrix_world @ v.co).x) for o in mounts
-                if o['motion_group'] == 'ring' for v in o.data.vertices)
-    axis = V((470, 0, 300)).normalized()
-    pin_x = .500 + .0735 * axis.x + .044 * axis.z
-    pin_y = (-.450 + .044) * math.cos(math.radians(20)) + (.150 + .044) * math.sin(math.radians(20))
-    dist.at = 'mounts or C pin set'
-    need('ring mounts and C pin set to lift notch',
-         1000 * min(.590 - reach, (.623 if pin_y <= -.275 else .590) - pin_x), 10)
+    # Plan margin of the 08b ring mounts, C's pin set and their bolts to the lift notch (08b Opus,
+    # measured): the lift must stay clear at -20/0/+20 with the set shifted r mm in any of eight plan
+    # directions. Reports the largest r (5 mm steps) that stays clear.
+    ring_mounts = [o for o in D.collections['ankle-mounts'].objects if o['motion_group'] == 'ring']
+    owners = {o.name for o in ring_mounts} | {'FA-221__003', 'FA-222__003'}
+    new_ring = ring_mounts + [o for o in HW if top(o).name in owners]
+    lifted = [geo([pl], lambda o, k=k: Matrix.Translation((0, 0, k / 1000)))[0] for k in range(0, 500, 5)]
+    margin, worst_at = None, None
+    for r in range(10, 45, 5):
+        for i in range(8):
+            off = V((math.cos(i * math.pi / 4), math.sin(i * math.pi / 4), 0)) * (r / 1000)
+            for phi in (-20, 0, 20):
+                t = geo(new_ring, lambda o, M=Matrix.Translation(off) @ ring_m(phi): M)[0]
+                if any(t.overlap(p) for p in lifted):
+                    worst_at = '%d mm toward %d deg at %+d pitch' % (r, i * 45, phi)
+                    break
+            if worst_at:
+                break
+        if worst_at:
+            break
+        margin = r
+    dist.at = worst_at
+    need('08b ring mounts, C pin set, bolts: notch margin', margin or 0, 10)
 ts = geo(static)[0]
 for phi in (-20, 0, 20):
     mv, _ = pose('pitch', Matrix.Identity(4), B, E, ring_m(phi) @ E)

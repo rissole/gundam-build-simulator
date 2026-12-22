@@ -176,13 +176,17 @@ def eyes(fam):
 
 
 frame = [O[n] for n in ('FA-103__001', 'FA-100__001', 'FA-100__002', 'FA-101__001', 'FA-102__001')]
-# 08a Opus hardware by motion: rear joins the frame, ring/adapter ride with their parts.
+# 08a/08b Opus hardware and the 08b mounts by motion: rear joins the frame, ring/adapter ride with
+# their parts; the forefoot ones (F, its pin set and bolts) join the frame at neutral toe (no branch
+# runs to the forefoot here).
 HW = [o for o in D.collections['ankle-hardware'].objects if o.type == 'MESH'] if 'ankle-hardware' in D.collections else []
-HW_REAR, HW_RING, HW_ADAPTER = ([o for o in HW if o['motion_group'] == g] for g in ('rear', 'ring', 'adapter'))
+MOUNTS = [o for o in D.collections['ankle-mounts'].objects if o.type == 'MESH'] if 'ankle-mounts' in D.collections else []
+HW_REAR, HW_RING, HW_ADAPTER, HW_FORE = ([o for o in HW + MOUNTS if o['motion_group'] == g]
+                                         for g in ('rear', 'ring', 'adapter', 'forefoot'))
 plate = O['FA-401-L__001']
 G_plate = geo([plate])
 G_cradle = geo([O['FA-103__001']])
-G_frame = geo(frame + HW_REAR)
+G_frame = geo(frame + HW_REAR + HW_FORE)
 G_sole = geo([O['FA-300__001']])
 
 # ---------------------------------------------------------------- 1 pitch branch
@@ -221,7 +225,7 @@ sock = V((.426549, -.45, 1.083095))
 ring, adapter = O['FA-200__001'], O['FA-201__001']
 static = {'cradle': G_cradle, 'plate': G_plate, 'heel cover': geo([O['FA-402__001']])}
 if HW_REAR:
-    static['rear ankle hardware'] = geo(HW_REAR)
+    static['rear ankle hardware and mounts'] = geo(HW_REAR)
 worst = {}
 for phi in range(-20, 21, 5):
     for rho in (-10, 0, 10):
@@ -267,7 +271,7 @@ mounts = [o for o in D.collections['rear-fittings'].objects if o.get('owner') ==
 context = [o for c in ('rear-frame', 'forefoot-frame', 'rear-fittings') for o in D.collections[c].objects if o.type == 'MESH' and o not in mounts]
 context += [o for o in D.collections['harnesses'].objects if o['part_id'][:2] in ('FA',) and o['part_id'] == 'FA-607'] + \
     [o for o in D.collections['harnesses'].objects if o.get('owner', '').startswith('FA-607')]
-context += ACT['pitch'] + ACT['roll'] + ACT['forefoot'] + [ring, adapter] + HW
+context += ACT['pitch'] + ACT['roll'] + ACT['forefoot'] + [ring, adapter] + HW + MOUNTS
 G_ctx = geo(context)
 by = {o.name: o for o in jb + mounts}
 SEQ = [['H-12040__%d' % i for i in range(3005, 3009)], ['W-12__%d' % i for i in range(3025, 3029)], ['FA-601__001'], ['FA-602__001'],
