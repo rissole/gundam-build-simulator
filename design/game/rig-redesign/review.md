@@ -176,6 +176,8 @@ rails. It costs about 1% of a 5-hour window.
 
 ## 7. Consolidated decision list
 
+**Decided 2026-12-23: the answers, including the changes to C2, D2, B8 and B10, are in the [README](README.md#decisions-2026-12-23).**
+
 "Blocks" names the step it holds up (§6); "wait" means it doesn't block the next step.
 Duplicates have been merged; the sources are in brackets.
 

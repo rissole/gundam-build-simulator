@@ -7,8 +7,9 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Hip gallery stairs — 2026-12-23](#hip-gallery-stairs--2026-12-23): 4 open (1 needs a yes)
-- [Foot on FA-02, Phase 5: the 08b mounts and stops — 2026-12-23](#foot-on-fa-02-phase-5-the-08b-mounts-and-stops--2026-12-23): 9 open (strings for approval)
+- [Rig redesign decisions — 2026-12-23](#rig-redesign-decisions--2026-12-23): decided; 1 open
+- [Hip gallery stairs — 2026-12-23](#hip-gallery-stairs--2026-12-23): 3 open
+- [Foot on FA-02, Phase 5: the 08b mounts and stops — 2026-12-23](#foot-on-fa-02-phase-5-the-08b-mounts-and-stops--2026-12-23): 7 open
 - [Workshop reorganise — 2026-12-22](#workshop-reorganise--2026-12-22): merged 2026-12-23; 6 open, judged in play
 - [Crane magnets engage and carry step — 2026-12-22](#crane-magnets-engage-and-carry-step--2026-12-22): 5 open
 - [Playtest 2026-12-22 (evening, local build)](#playtest-2026-12-22-evening-local-build): 6 open
@@ -67,6 +68,19 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
 
+## Rig redesign decisions — 2026-12-23
+
+The user answered the [rig redesign](rig-redesign/README.md#decisions-2026-12-23) decision
+page: "Go with your recommendations", except C2 and D2, "Otherwise I approve other string
+changes". The table of answers is in the design README.
+
+- [x] **C2, no stair tower:** "I dont want stairs up the gantry. I'm also OK with gantry still being a button, but it should be a more industrial, mushroom-style button that also keeps its state in an industrial style display". D8 (the hint without "left lift") is dropped.
+- [x] **D2, no "jig":** "I think we should avoid the name 'jig' I don't know what that is. Jig roll? Are you rolling the entire jig?" Chosen names (user, 2026-12-23): **Foot cradle** (sign FOOT CRADLE) for the foot machine and **Foot roll** for its roll handle; refusals about the roll name the foot, e.g. "Roll the foot upright first.". Every approved string with "jig" in it is reworded to drop the word (this covers the foot's "Roll the jig to 90°." and "Roll the jig back to 0°." goals and the jig refusals).
+- [x] **No cylinder jig:** "these should be built on the normal workbench, there should be no cylinder bench. sub-components should be built on the workbench." The hip cylinders move to the workbench stands; the cylinder jig, its rod stop and clamp, and their strings go. New strings for the bench pages come back for approval.
+- [x] **Stairs are ramps (user, 2026-12-23):** "make stairs just look visually like stairs, but actually be invisible ramps so you can easily climb up them."
+- [x] **Approved strings (user, 2026-12-23):** D1 verbs (Move, Turn, Push / Pull, Close / Open; screws keep Fasten); D3 names less the jig ones (Foot rig lift / drive / turn, Foot clamp lift, Left / Right leg clamps, Outer / Inner ankle, knee and beam flange braces, Service plug, Cassette plug, Twist lock, Tilt lock, Screw; Keel slide kept); D4 teaching lines "Hold E on a handle and move it." and "Hold E, then circle the mouse clockwise."; D5 plain-word manual rows; D6 refusals (foot rig ×5, "Back the foot rig off first.", "Drive the foot rig onto the pallet first.", "Let go of the foot rig lever first.", "Use the left leg clamps.", "Use the right leg clamps.", "Use the right leg clamps first.", "Lower the foot clamp lift first."); D7 retirements (TURNOVER and its prompts, RAISE, LOWER, ROLL 180 / 0, TO BAY, TO TABLE, NEXT LEG, RISE, LEG CLAMPS, the "… box" and "… switch" names, "Hip clamp: open it", the rear-work sentence, the old foot panel captions). The pilot's own strings are approved with "Jig roll" renamed.
+- [ ] Gantry mushroom button and state display: judge the look in play once built.
+
 ## Hip gallery stairs — 2026-12-23
 
 The hip rig's right (east) gallery deck is 1.2 m up and had no stair; a jump
@@ -97,7 +111,7 @@ each stair; you haven't seen them.
 - [ ] Walk up and down both gallery stairs without jumping, walking and sprinting. You walk on the hidden ramp, so the treads sit up to 9 cm above or below your feet. Does it feel like a stair?
 - [ ] Work the right-hand bolts of HF-04, HF-16, HW-01, HW-03 and HA-04 from the right gallery.
 - [ ] East of the hip, the right stair's foot is 0.2 m from the mid-spine aisle, so a walk from front to rear on that side goes round it through the aisle. Is that acceptable?
-- [ ] **Needs a yes:** the right stair is [hip rig redesign](rig-redesign/hip.md) decision 3, built here as a blockout fix for the playtest. Keep it, or take it out and work the right side from the mobile platform. Neither stair has rails yet: the platform kit's S1 stairs (rails both sides, foot plates, nosings) wait for the look pass.
+- [x] **Yes (user, 2026-12-23, on the rig redesign page: "Hip east walkway can't be reached on foot → its own stair"):** the right stair is [hip rig redesign](rig-redesign/hip.md) decision 3, built here as a blockout fix for the playtest. Keep it, or take it out and work the right side from the mobile platform. Neither stair has rails yet: the platform kit's S1 stairs (rails both sides, foot plates, nosings) wait for the look pass.
 
 ## Foot on FA-02, Phase 5: the 08b mounts and stops — 2026-12-23
 
@@ -142,8 +156,8 @@ load (6.2 s, and 6.2 s with main's foot assets in the same minute). The five
 changed drawings were rendered at game size in a windowed capture and looked
 at by the agent (review fix pass); you haven't seen them.
 
-- [ ] New page text, for approval: H06 goal, old "Bolt both forefoot stops against the lever." → proposed "Bolt both forefoot stops to FA-102." The lever is gone from the design, and both stops bolt to FA-102 (F on top, E hanging under its ear). The alternative is to keep the old text.
-- [ ] Drawing titles, for approval: D03 and D06 now have two views each, titled "Base • pin and keeper" and "Rod • pin and keeper". These are the pitch pages' titles (D02 uses the first), reused; before, each page had one view titled with the page title.
+- [x] **Approved (user, 2026-12-23):** H06 goal, old "Bolt both forefoot stops against the lever." → proposed "Bolt both forefoot stops to FA-102." The lever is gone from the design, and both stops bolt to FA-102 (F on top, E hanging under its ear). The alternative is to keep the old text.
+- [x] **Approved (user, 2026-12-23):** drawing titles: D03 and D06 now have two views each, titled "Base • pin and keeper" and "Rod • pin and keeper". These are the pitch pages' titles (D02 uses the first), reused; before, each page had one view titled with the page title.
 - [ ] Removed with the gate (no approval recorded for it): the H06 stops' refusal "Fit the lever clevis first.". The forefoot actuator (D06) still shows it, since it needs FA-220-F.
 - [ ] K07 and K08: with the ring on the prop at the pin line, the roll stops, clevis C and their bolts can be aimed at and fitted from below. Do the drawings read as "bolts go up from below"?
 - [ ] H06: stop E can be reached under FA-102 through the sole gap (before the sole carriers), stop F from above. Does the drawing make the two directions clear?
@@ -247,7 +261,7 @@ The user's findings from the first look-demo playtest, in their words where quot
 - [ ] **Workshop cluttered:** "so cluttered and messy, it needs a full resize reorganize pass". Merged 2026-12-23 (user approved the plan), awaiting playtest: [Workshop reorganise](#workshop-reorganise--2026-12-22).
 - [ ] **Crane ride measuring cost (user, 2026-12-23):** "all this path measuring validation takes way too much time"; asked whether a high rider with a glass floor would remove it. Study: [platform-stop study](crane-hook-ride/platform-stop-study.md). A roof cab doesn't fit (0.15 m spare) and can't land by eye; recommended instead: the platform follows the hook down but stops at 4 m and the hook lowers alone (retires per-route platform data and five clearance tests, ~1.5 agent-days). User: "leave crane rework for now".
 - [ ] **Rig look:** "the mecha model is BEAUTIFUL, but the rigs are diabolically ugly". Full model pass of rigs, holders and controls once the gameplay is clear.
-- [ ] **Rig feel:** the rig gameplay "devolved into just clicking next and pressing E on various latches". Redo toward the earlier hold-E-and-move-the-latch feel. Queued with the rig model pass. Designed 2026-12-23 with the rig look (user: "tactile feeling, less buttons"): [rig redesign](rig-redesign/README.md), awaiting the user's decisions on the decision page; a foot jig pilot of the hand controls is on a branch.
+- [ ] **Rig feel:** the rig gameplay "devolved into just clicking next and pressing E on various latches". Redo toward the earlier hold-E-and-move-the-latch feel. Queued with the rig model pass. Designed 2026-12-23 with the rig look (user: "tactile feeling, less buttons"): [rig redesign](rig-redesign/README.md), decided 2026-12-23 ([decisions](rig-redesign/README.md#decisions-2026-12-23)); being built.
 - [x] **Positive:** the FA-02 mecha model look.
 
 ## Cone points at the part's bin — 2026-12-22
