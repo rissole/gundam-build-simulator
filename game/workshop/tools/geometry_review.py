@@ -283,7 +283,9 @@ def ramps(snap: dict) -> list[tuple[dict, dict]]:
     out = []
     for body in snap["bodies"]:
         name = body["id"].split("/")[-1].lower()
-        if "ramp" not in name or body["owner"]["type"] in ("robot", "loose"):
+        # A put-away stair (no collision layer, like the hip galleries once the
+        # hip is on the gantry) is not walked.
+        if "ramp" not in name or body["owner"]["type"] in ("robot", "loose") or not body.get("layer", 1) & 7:
             continue
         for shape in body["shapes"]:
             if shape["type"] == "box":

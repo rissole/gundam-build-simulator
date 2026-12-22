@@ -51,6 +51,7 @@ ROUTINE = (
     'manual_control_guidance_test',
     'manual_placement_guidance_test',
     'placement_approach_test',  # F01's rail reaches its green seat from stands round the Foot cradle; refusals name things (playtest 2026-12-23).
+    'sole_placement_test',  # P04's heel pad clicks in with the foot rolled: parts pushed in level under a clamp (geometry review, 2026-12-23).
     'manual_pickup_cue_test',  # The cone points at the part's bin before pickup, then the destination (playtest 2026-12-22).
     'manual_objectives_test',
     'manual_panel_test',
@@ -162,6 +163,7 @@ STAGED = {
     'foot_jig_input_test': 'foot_drives',
     'manual_pickup_cue_test': 'foot',
     'placement_approach_test': 'foot',
+    'sole_placement_test': 'foot_sole',
     'platform_kit_test': 'foot',
     'rig_support_chain_test': 'foot',
 }

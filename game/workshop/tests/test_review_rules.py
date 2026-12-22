@@ -196,10 +196,12 @@ class RunReviewPlan(unittest.TestCase):
         self.assertIn("pelvis", stages)
         self.assertTrue(all(":" in page for page in stages["pelvis"]))  # "<build>:<page index>"
 
-    def test_shared_code_takes_the_demo_stages_only(self):
+    def test_shared_code_takes_the_foot_canary_or_with_broad_the_demo_stages(self):
         source = rules.Source()
         content = rules.compose(source)
-        stages, why, _, _ = self.review.affected(["game/workshop/scripts/solid_handling.gd"], source, content, content)
+        stages, _, _, _ = self.review.affected(["game/workshop/scripts/solid_handling.gd"], source, content, content)
+        self.assertEqual(sorted(stages), ["foot"])
+        stages, why, _, _ = self.review.affected(["game/workshop/scripts/solid_handling.gd"], source, content, content, True)
         ids = [s["id"] for s in content.stages["stages"]]
         self.assertEqual(sorted(stages), sorted(ids[ids.index("foot"):ids.index("chest")]))
         self.assertTrue(all(pages == set() for pages in stages.values()))  # whole stages

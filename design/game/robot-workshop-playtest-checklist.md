@@ -172,6 +172,10 @@ New strings, **approved by the user 2026-12-23** on the "Rig redesign: first bui
 
 - [ ] Carry the Central pedestal onto the crossbeam (HF-02) from a few sides: the green ghost shows and the click seats it.
 
+**Sole parts pushed in level (2026-12-23, found by the geometry review):** with the foot rolled on its side, P03, P04, P06 and P08's seats face sideways under the rear clamp, and the only approach the rule knew was lowering in from above, so they were refused from every stand ("Heel pad hits the rear clamp."). When nothing can come down onto a seat, placement now also lines the part up 0.3 m beside it and pushes it in level (every leg still swept; the sealed-box seat still refuses). `sole_placement_test` clicks the heel pad in through real input.
+
+- [ ] Fit the sole pages (P02–P09) with the foot rolled: each part clicks in from behind or beside the cradle.
+
 **Review fix pass (2026-12-23):**
 
 - **Hole closed:** with the eye within about 0.9 m of the seat (crouched beside the cradle, close workbench stands) the held-up pose clamped onto the seat and skipped its sweep, so a seat sealed in a closed box was accepted. A pose other than the hand's is now used only when the part can be brought to it from the player's eye, and never closer than the seat; every leg is swept. `placement_approach_test` seals the F01 seat in a box and refuses it at eye distances 0.5–1.3 m. Walked again: F01 32 of 32 in-reach stands accepted (4 out of reach).

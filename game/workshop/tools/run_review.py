@@ -16,7 +16,8 @@ From a git range it works out what changed and runs, in order:
       (the author's routine run already covers them);
   (c) tools/geometry_review.py for the stages and pages the diff affects, when
       that tool exists (changed pages, pages that operate a changed machine,
-      and every demo stage, foot to right_leg_dock, for shared code or layout);
+      and for shared code or layout the foot stage as a canary, or with
+      --broad every demo stage, foot to right_leg_dock);
   (d) the one scripted real-input check it recommends per changed page
       (tier 3: listed, never run here).
 It ends with a one-screen summary: pass/fail per tier, failures with a repro,
@@ -54,10 +55,13 @@ ASSET_STAGES = {
     "orientation-lights.json": ("orientation",), "orientation-wreck.json": ("orientation",),
     "manual-chapters.json": (), "build-stages.json": (),
 }
-# Shared code or layout reaches every stage, but the geometry review takes the
-# demo's: from the foot to the right leg docked under the hip (the stages before
-# the chest). Later stages are not played and some do not stage (TESTING.md).
+# Shared code or layout reaches every stage. The geometry review then takes the
+# stages whose own pages or machines changed plus the foot stage as a canary;
+# --broad takes the demo's stages: from the foot to the right leg docked under
+# the hip (the stages before the chest). Later stages are not played and some
+# do not stage (TESTING.md).
 DEMO_FIRST, DEMO_END = "foot", "chest"
+CANARY = "foot"
 DEFINITIONS = {"assembly-definitions.json", "pitch-actuator-definitions.json", "leg-prototype-definitions.json",
                "robot-definitions.json", "foot-build-definitions.json"}
 
@@ -380,7 +384,7 @@ def operating(content: review_rules.Content, machines: set[str]) -> set[tuple[st
 
 
 def affected(changed: list[str], head_src: review_rules.Source, head: review_rules.Content,
-             base: review_rules.Content):
+             base: review_rules.Content, broad: bool = False):
     """({stage: page ids}, {stage: why}, changed pages, {machine: pages that work it}).
     An empty page set means the whole stage."""
     stage_ids = [s["id"] for s in head.stages["stages"]]
@@ -399,7 +403,8 @@ def affected(changed: list[str], head_src: review_rules.Source, head: review_rul
         return found
 
     def whole(reason: str, only=None) -> None:
-        for stage in (only if only is not None else demo):
+        shared = demo if broad else [s for s in demo if s == CANARY]
+        for stage in (only if only is not None else shared):
             stages.setdefault(stage, set())
             why.setdefault(stage, reason)
 
@@ -615,7 +620,7 @@ def main(argv=None) -> int:
     # (c)
     head_content = review_rules.compose(head_src)
     base_content = review_rules.compose(review_rules.Source(base))
-    stages, why_stage, pages, worked = affected(changed, head_src, head_content, base_content)
+    stages, why_stage, pages, worked = affected(changed, head_src, head_content, base_content, args.broad)
     c = {"status": "SKIP", "note": "--no-geometry"} if args.no_geometry else run_geometry(stages, out / "geometry.log")
     c["stages"] = {s: {"pages": sorted(p), "why": why_stage.get(s, "")} for s, p in stages.items()}
     report["tiers"]["c"] = c

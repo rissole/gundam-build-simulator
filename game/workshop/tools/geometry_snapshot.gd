@@ -390,6 +390,8 @@ func _decks() -> void:
 		var id: String = str(record.get("blockout_id",record.id)).to_lower()
 		var leaf: String = id.get_slice("/",id.get_slice_count("/")-1)
 		if record.owner.type in ["robot","loose"] or record.shapes.size() != 1 or record.shapes[0].type != "box":continue
+		# Put away (no collision layer): not a deck while it is.
+		if not int(record.layer) & game.WORLD_MASK:continue
 		if not words.any(func(w):return leaf.contains(w)):continue
 		var shape: Dictionary = record.shapes[0]
 		var xf: Array = shape.xf;var size: Array = shape.size
@@ -639,6 +641,7 @@ func _placement(owner: String, sid: String, spec: Dictionary, passing: Array) ->
 	var body: WorkshopPart = game.components.held_body
 	var samples: Array = []
 	var t0 := Time.get_ticks_usec()
+	var seat := _seat_report(owner,sid,body)
 	for stand in picked:
 		var foot := Vector3(stand[0],stand[1],stand[2])
 		for arrival in ["walk","aim"]:samples.append(_sample(owner,sid,uid,body,foot,point,arrival))
@@ -651,7 +654,30 @@ func _placement(owner: String, sid: String, spec: Dictionary, passing: Array) ->
 	game.target = {}
 	game.player.global_transform = keep_player
 	game.camera.rotation.x = keep_pitch
-	return {"samples":samples,"candidates":passing.size(),"ms":(Time.get_ticks_usec()-t0)/1000.0}
+	return {"samples":samples,"candidates":passing.size(),"ms":(Time.get_ticks_usec()-t0)/1000.0,"seat":seat}
+
+## What a reviewer needs when a seat refuses from everywhere: what the part
+## overlaps sitting in its seat (unpadded, so resting contact is absent), and
+## how many of the lowered-in poses above it come down clear.
+func _seat_report(owner: String, sid: String, body: WorkshopPart) -> Dictionary:
+	var dest: Transform3D = game.components.slot_pose(owner,sid)
+	var excluded: Array[RID] = [body.get_rid(),game.player.get_rid()]
+	for exception in body.get_collision_exceptions():excluded.append(exception.get_rid())
+	var receiving: Node = game.assembly_node(game.model.top_level(owner))
+	excluded.append(receiving.get_rid())
+	for member in game.runtime.descendants(game.model.top_level(owner),false):excluded.append(game.assembly_node(member).get_rid())
+	var q := PhysicsShapeQueryParameters3D.new();q.collision_mask = game.WORLD_MASK;q.exclude = excluded;q.margin = 0.0
+	var overlaps: Dictionary = {}
+	for child in body.get_children():
+		if not child is CollisionShape3D or child.disabled:continue
+		q.shape = child.shape;q.transform = dest*child.transform
+		for hit in space.intersect_shape(q,4):
+			var rest: Dictionary = space.get_rest_info(q)
+			overlaps[_name(hit.collider)+" ("+(bodies[_body_of(hit.collider)].id if _body_of(hit.collider) >= 0 else str(hit.collider))+")"] = snappedf(float(rest.get("point",Vector3.ZERO).distance_to(dest.origin)),.001) if not rest.is_empty() else 0.0
+	var clear_drops := 0
+	for height in [0.3,0.6,1.0]:
+		if SolidHandling.sweep_contact(body,Transform3D(dest.basis,dest.origin+Vector3.UP*height),dest,excluded,game.WORLD_MASK,0.025,0.0).is_empty():clear_drops += 1
+	return {"overlaps":overlaps.keys(),"clear_drops":clear_drops}
 
 ## The uid the stage runner would install (its own source when free), when it
 ## waits in a bin to be carried.

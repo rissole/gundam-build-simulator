@@ -63,7 +63,8 @@ For a person: <what only play or the user can decide>
   run covers them); `--broad` runs them too, which can take minutes.
 - **(c) Geometry**: `tools/geometry_review.py --stage NAME [--pages ...]` for
   each affected stage (changed pages, pages that work a changed machine; shared
-  code and layout mean every demo stage, foot to right_leg_dock). About 10–20 s per stage when the stage
+  code and layout add the foot stage as a canary; `--broad`, every demo stage,
+  foot to right_leg_dock). About 10–20 s per stage when the stage
   changed, a fraction of a second when it did not (cached); see
   [TESTING.md](../../game/workshop/tests/TESTING.md#geometry-review-tier-2).
 - **(d) Tier 3**: one recommended real-input check per changed page or changed

@@ -113,6 +113,9 @@ static func seat_contact(body: CollisionObject3D, from: Transform3D, destination
 ## Heights above a destination from which a carried part may be lowered
 ## straight in, lowest first.
 const LOWER_IN_HEIGHTS: Array[float] = [0.3,0.6,1.0]
+## How far beside a seat a part is lined up before being pushed in level,
+## when nothing can come down onto the seat from above.
+const PUSH_IN = 0.3
 ## The least lift off whatever the held part rests on before carrying it over.
 const LIFT_OFF = 0.05
 ## Fractions of the way back from the held part toward the player's eye: where
@@ -181,18 +184,25 @@ static func approach_contact(body: CollisionObject3D, destination: Transform3D, 
 static func clear_approach_cache() -> void:
 	_approach_cache = {};_drop_cache = {}
 
-## Poses above `destination` the part can be lowered straight in from.
+## Poses the part can be brought straight into its seat from: above it
+## (lowered in), and, for a seat that faces sideways or down (a sole part with
+## the foot rolled on its side, under a clamp), lined up beside it and pushed in
+## level.
 static func _drops(body: CollisionObject3D, destination: Transform3D, excluded: Array[RID], mask: int, key: Array, frame: int) -> Array[Transform3D]:
 	if _drop_cache.get("key",[]) == key and frame-int(_drop_cache.frame) < DROP_CACHE_FRAMES:return _drop_cache.drops
 	var drops: Array[Transform3D] = []
 	for height in LOWER_IN_HEIGHTS:
 		var above := Transform3D(destination.basis,destination.origin+Vector3.UP*height)
 		if seat_contact(body,above,destination,excluded,mask).is_empty():drops.append(above)
+	if drops.is_empty():
+		for side in [Vector3.RIGHT,Vector3.LEFT,Vector3.BACK,Vector3.FORWARD]:
+			var beside := Transform3D(destination.basis,destination.origin+side*PUSH_IN)
+			if seat_contact(body,beside,destination,excluded,mask).is_empty():drops.append(beside)
 	_drop_cache = {"key":key,"drops":drops,"frame":frame}
 	return drops
 
 ## Whether the part, from `hand`, can be lifted and carried to one of `drops`
-## (poses above the destination it can be lowered straight in from).
+## (poses above or beside the destination it can be brought straight in from).
 static func _lowered_in(body: CollisionObject3D, hand: Transform3D, drops: Array[Transform3D], excluded: Array[RID], mask: int) -> bool:
 	for above in drops:
 		var lifted := Transform3D(hand.basis,Vector3(hand.origin.x,maxf(hand.origin.y+LIFT_OFF,above.origin.y),hand.origin.z))

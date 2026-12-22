@@ -157,6 +157,12 @@ class Walk(unittest.TestCase):
         # The leg walkways before the platform kit: a ram stub 0.2 m up through the stair head.
         self.assertIn("20 cm off", levels(self.ramp(41, 0.2), "fail")[0]["message"])
 
+    def test_put_away_ramp_is_not_judged(self):
+        body, rise = ramp_body("hip_gallery_w_stair0_StairRamp", 30, 0.0, 2.0)
+        body["layer"] = 0
+        found = review.check_walk(snapshot(bodies=[body], walk=grid([(-0.2, 0.0, 0.0, 1)])))
+        self.assertFalse([f for f in found if "ramp" in f["key"]])
+
     def test_ramp_geometry_matches_its_slab(self):
         body, rise = ramp_body("StairRamp", 30, 1.0, 2.0)
         g = review.ramp_geometry(body["shapes"][0])
