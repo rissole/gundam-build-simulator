@@ -33,8 +33,15 @@ reshaping them.
    - A rig earns a bespoke design only once its build step is settled. The
      queued rig model and feel pass happens then.
 4. **Place everything relative to its bay.**
-   - `author_workshop_blockout.py` places every piece of equipment relative to
-     its bay's origin, so moving or resizing a bay is a one-number change.
+   - Every generator places equipment relative to its bay's origin, so moving
+     or resizing a bay is a one-number change. That covers
+     `author_workshop_blockout.py`, and also `author_hip_build.py` (STANDS,
+     RACK, JIG, kit columns), the foot and leg authors and later chapters,
+     because hip equipment is placed outside the blockout author today.
+   - **Locked placements and fixed bin slots.** Placements are kept once made,
+     so adding equipment moves nothing else. Bins get append-only family →
+     slot assignments; today `kit_columns` (hip) and `foot_kit` chunk families,
+     so one new family shifts every later bin.
    - Manual pages name stations ("Foot Bay kit table"), never positions, so
      steps can be reordered without moving anything.
 5. **Automated guardrails catch clutter.** Each runs as a routine check:
@@ -43,8 +50,13 @@ reshaping them.
    - crane trips: pickup, landing and seat spots clear
      (`crane_ride_clearance_test`);
    - every build target visible (the aim visibility tests);
-   - **new: a per-bay clutter budget**, either a maximum equipment footprint or
-     a minimum share of open floor.
+   - **new: clutter limits as counts that can only go down,** not an area
+     budget. Walk-height equipment covers only ~14% of the floor, yet the
+     2026-12-22 measure found ~101–109 separate islands and 34–58 gaps of
+     0.05–0.75 m, too narrow to walk but not closed off. An area budget would
+     pass today's mess. Use `foot_bay_audit`'s rule: a gap is closed (under
+     0.05 m) or a walkway (at least 0.75 m). The runtime-built rigs and gantry
+     need one headless collision-dump check; Python alone can't see them.
 
    Then fast iteration can't quietly make the workshop worse.
 6. **Iterate through stages, not layout edits.**
@@ -71,3 +83,45 @@ reshaping them.
 4. Add the guardrails from rule 5 as routine checks.
 5. Re-run every build stage and the crane and aim checks, and show the user
    the final before/after plan.
+
+## Strategy review, 2026-12-22
+
+Five agents each argued for one strategy: zone grid, layout built from data,
+flow line, stage-scoped equipment, multiple halls. Four independently
+recommended the same combination, adopted here as layers on the zone grid:
+
+- **Frame:** the zone grid above. The heavy-module fixture (3.25, 13), the
+  limb lane (x 14.1) and the gantry stay put, so most crane receivers don't
+  move.
+- **Limits:** gap and island counts that can only go down (rule 5).
+- **Lock:** locked placements, fixed bin slots, and a layout check on every
+  build (rule 4). Hold off a full auto-placement solver until hand placement
+  proves to be the bottleneck.
+- **Over time (needs the user's yes):** equipment for later chapters (head
+  stands, chest/core/backpack stores, pauldron stands) appears on painted docks
+  when its chapter starts. Presence follows build progress, so saves don't
+  change. A probe showed that stowing the hip walkway outside the hip stages
+  clears 4 of the 11 blocked crane route ends; it is accepted equipment.
+- **Placement:** material moves toward the gantry. Stores sit before the
+  fixture they feed: the chest, core and backpack stores move southwest, saving
+  about 23 m of backtracking and freeing about 125 m² by the gantry.
+- **Future:** each later subassembly hands over at one pad. Separate halls only
+  if the grid shows the full robot won't fit; they conflict with the storage
+  rule.
+
+**Biggest single clutter source:** the hip parts shelf line, 19 columns at
+x −2.4 from z 4 to 30.2, a 26 m wall down the middle of the hangar.
+
+**Known limits:**
+- Central storage lengthens the foot build's walks unless the foot aisle sits
+  nearest the Foot Bay.
+- One shelf level may not hold the full robot (84.8 m of shelf face today).
+- The 9 m arm cassette blocks a south cross-aisle.
+- The leg bay is nearly full.
+
+**Open for the user:**
+1. One parts hall versus shelves in each bay.
+2. Stage-scoped equipment for later chapters, including the hip walkway.
+
+Reports are in the session scratchpad and were not kept. This section is the
+record.
