@@ -57,14 +57,13 @@ FOOT_DZ = round(zones.ANCHORS["foot"][1]-6.3, 6)
 assert zones.ANCHORS["foot"][0] == LIMB_X, "the foot dispatch stands on the limb lane"
 # The Foot Bay is where the foot is built (FA-02 identity switch Phase 4,
 # option A, 2026-12-22): its floor pad, corner marks, roof light and FOOT sign
-# cover the jig, the kit table, the cradle rack, both foot panels and the kit
-# racks, between the bays around it (bulky x 8.75, arm parking z 1.05, limb z
-# 7.8). The east edge runs 5 cm under the east crane column's base (x
-# 24.9-25.7, z 0.6-1.4); the last kit rack (x 24.4-25.0) overhangs it by 5 cm.
-# Workbenches 3-4 stand just north of the bay (z 0.5 and less). The sign stands
-# at the bay's west edge in front of the cradle rack, facing the walk in from the
-# hall and the orientation room. The right foot's store and the empty pallet's
-# rest stay where the old Foot Bay was, as right-foot staging with no bay dressing.
+# cover the jig, the kit table, the cradle rack, both foot panels and
+# Workbenches 1-4 (reorganise 2026-12-22), between the bays around it (bulky
+# x 8.75, staging z 0.2, limb z 7.8). The east edge runs 5 cm under the east
+# crane column's base (x 24.9-25.7, z 0.6-1.4). The sign stands at the bay's
+# west edge in front of the cradle rack, facing the walk in from the hall. The
+# foot's kit is in the hall's aisles 1-2; the right foot's store and the empty
+# pallet's rest are in staging.
 FOOT_BAY = (*at("foot", -5.25, -3.4), *at("foot", 10.85, 3.1))
 FOOT_BAY = (FOOT_BAY[0], FOOT_BAY[2], FOOT_BAY[1], FOOT_BAY[3])
 # Ankle cradle rack (FA-103-L's four feet on 0.3 m posts): west of the kit
@@ -465,9 +464,10 @@ def contract():
             "bulky": dict(bounds=[r(bx-5.5), r(bx+5.5), r(bz-7), r(bz+5)], datum=[bx, .85, bz]),
             "limb": dict(bounds=[LIMB_X-3.5, LIMB_X+3.5, 7.8, 20.8], datum=[LIMB_X, LYING_Y, 14.5]),
             "leg_parking": dict(bounds=[20, 24, 8, 20.5], datum=[22, LYING_Y, 14.5]),
-            "arm_parking": dict(bounds=[ARM_PARKING_X-2.2, ARM_PARKING_X+2.2, r(ARM_PARKING_Z-.7), r(ARM_PARKING_Z+8.8)], datum=[ARM_PARKING_X, 1.55, ARM_PARKING_Z]),
+            # Arm parking is the staging area's west end; the hall's floor is the stock bay.
+            "arm_parking": dict(bounds=[zones.ZONES["staging"]["rects"][0][0], r(ARM_PARKING_X+2.2), *zones.ZONES["staging"]["rects"][0][2:]], datum=[ARM_PARKING_X, 1.55, ARM_PARKING_Z]),
             "foot": dict(bounds=list(FOOT_BAY), datum=[LIMB_X, r(SOLE_Y+.8), r(6.3+FOOT_DZ)]),
-            "stock": dict(bounds=[HALL_X0, 8.75, WALL_Z, r(WALL_Z+9.5)], height_limit=3.2),
+            "stock": dict(bounds=list(zones.ZONES["parts_hall"]["rects"][0]), height_limit=3.2),
             "structural_stock": dict(bounds=[r(rack_x-.75), r(rack_x+8.25), r(rack_z-1), r(rack_z+5)], datum=[r(rack_x+3.75),1.85,rack_z]),
         },
         robot=dict(origin=[13, 1.4, 26], hips=[11.9, 14.1], hip_y=10.6,
@@ -608,6 +608,9 @@ def contract():
         if key == "stock":continue
         bay_sign={"bulky":"HEAVY MODULE"}.get(key,key.replace("_"," ").upper())
         sign=dict(text=bay_sign,position=[x0+.9,1.12,z0+.1],width=1.6)
+        if key == "arm_parking":
+            # On the open strip east of the cassette, facing the staging walkway.
+            sign.update(position=[r(ARM_PARKING_X+1.6),1.12,r(z1-.2)],width=1.2)
         if key == "foot":
             # The cradle rack fills the bay's north-west corner, so the sign
             # stands just off the rack's west face, facing west (yaw degrees).
@@ -1903,12 +1906,24 @@ def module_store_rides(rides):
     for key in ["backpack", "head_baseplate", "head_top", "head_crown"]:rides[key].update(side=[0,0,1])
 
 
+def shell_audit(data):
+    """Every bay floor inside the hangar interior, every sign 0.1 m or more off a wall."""
+    x0,x1,z0,z1=zones.INTERIOR
+    for key,bay in data["bays"].items():
+        b=bay["bounds"]
+        assert b[0]>=x0-1e-6 and b[1]<=x1+1e-6 and b[2]>=z0-1e-6 and b[3]<=z1+1e-6, ("bay outside the hangar", key, b)
+    for sign in data["signs"]:
+        x,_,z=sign["position"]
+        assert x0+.1-1e-6<=x<=x1-.1+1e-6 and z0+.1-1e-6<=z<=z1-.1+1e-6, ("sign in a wall", sign["text"], sign["position"])
+
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check",action="store_true")
     args=parser.parse_args()
     authored=contract()
     audit(authored)
+    shell_audit(authored)
     layout=json.loads(PATH.read_text())
     expected=delivery_inputs(json.loads(PATH.read_text()),authored)
     expected["workshop"]=authored

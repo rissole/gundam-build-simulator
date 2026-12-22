@@ -46,7 +46,7 @@ func run() -> void:
 	# A full press and release: a held E would swallow every later pickup.
 	driver.player_driver().tap(KEY_E)
 	await driver.frames(40)
-	await driver.aim(Vector3(-6.4,1.5,1.8))
+	await driver.aim(Vector3(19.3,1.5,5.9))  # clear floor south of Workbench 2, in the Foot Bay
 	await driver.frames(100)
 	await driver.aim(game.mount_point("pitch","foot","pitch"),2.0)
 	await driver.frames(100)

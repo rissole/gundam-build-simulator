@@ -21,7 +21,8 @@ def _store(y, dx=0, dz=0):
 # The head stores stand in a line in the module stores, west of the Heavy
 # Module Bay (reorganise 2026-12-22: they stood around the hip rig): top,
 # the two sides back to back, baseplate, crown.
-# Each piece a walkway (0.76 m) from the next.
+# Each piece a walkway from the next (the game measures 0.74 m at the
+# narrowest: the pieces' collision is a little wider than this spacing).
 PIECES = [("head_baseplate", "Head baseplate", 15.40, .60, _store(.60, 0, 4.68)),
           ("head_left", "Left wraparound side", 15.52, .85, _store(.73, 0, 2.24)),
           ("head_right", "Right wraparound side", 15.52, .85, _store(.73, .02, 2.24)),

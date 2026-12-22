@@ -30,11 +30,13 @@ func run() -> void:
 	expect(game.journey.undo_error("roll_drive").is_empty() and not game.journey.undo_error("right_pad_1").is_empty(),"player-built foot work can be undone; the supplied right foot cannot")
 	expect(jig.action_error("clamps")=="Lay both rear rails first.","the rear clamps name one reason before the rails are laid")
 
-	# The kit and the bench interludes are a short walk from the jig panel.
+	# The kit stands in the parts hall's foot aisles (reorganise 2026-12-22:
+	# one parts hall); the bench interludes are a short walk from the jig panel.
 	var panel: Vector3=AssemblyRuntime.vec(game.leg_layout.layout().foot_jig.panel)
-	var kit: Array=game.bins.values().filter(func(bin):return bin.get_meta("kit",false))
-	var far: Array=kit.filter(func(bin):return plan_distance(bin.global_position,panel)>KIT_WALK).map(func(bin):return str(bin.get_meta("bin_kind")))
-	expect(kit.size()>=90 and far.is_empty(),"every Foot Bay kit bin is within %.0f m of the jig panel: %s"%[KIT_WALK,str(far)])
+	var families: Array=JSON.parse_string(FileAccess.get_file_as_string("res://assets/foot-build-content.json")).kit.map(func(k):return k.family)
+	var kit: Array=families.map(func(f):return game.bins.get(game.storage.by_family.get(f,""))).filter(func(bin):return bin!=null)
+	var stray: Array=kit.filter(func(bin):return bin.get_meta("section","") not in ["foot_1","foot_2"]).map(func(bin):return str(bin.get_meta("bin_kind")))
+	expect(kit.size()>=90 and stray.is_empty(),"every foot kit bin stands in the hall's foot aisles: %s"%str(stray))
 	for station in ["prep7","prep8","prep9","prep10"]:
 		expect(game.stations.has(station) and plan_distance(game.stations[station].global_position,panel)<=KIT_WALK,station+" stands beside the jig")
 	for build in ["roll_drive","toe_drive","junction_box","adapter"]:

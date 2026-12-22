@@ -4,8 +4,8 @@ extends "res://tests/kit/harness.gd"
 ## points at the nearest stocked bin, drawer or shelf that holds it and the
 ## source glows; once E at that bin has taken the part, the cone moves to the
 ## part's destinations. From the foot stage's staged save: the foot's first rail
-## (a shelf at the foot kit racks), then by supplied stages the hip's pedestal
-## (a hip kit shelf), the forefoot's bushings (a drawer, into a pocket) and the
+## (a shelf in the hall's foot aisles), then by supplied stages the hip's pedestal
+## (a shelf in the hall's hip aisles), the forefoot's bushings (a drawer, into a pocket) and the
 ## left leg's ankle flange washers (a drawer). The pickups and pocket keys are
 ## desktop input; the stages between them are supplied progress.
 const Stages=preload("res://scripts/build_stages.gd")

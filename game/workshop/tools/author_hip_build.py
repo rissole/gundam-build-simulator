@@ -1009,8 +1009,7 @@ CART_Z = (r(CYL[1] + 1.55), r(CYL[1] + 2.15))
 BARREL_RACK = [r(CYL[0] + 4.02), .45, r(CYL[1] - .2)]
 JIG = dict(x=CYL[0], y=.95, z=(r(CYL[1] - .5), CYL[1], r(CYL[1] + .5)))
 # No rear deck: the backpack later rests on this rig and reaches back past
-# z 14.5, and the head baseplate's store stands at z 15.6 beyond the decks'
-# rear ends. The stair climbs west of the left deck, through a gap in the kit line.
+# z 14.5. The stair climbs west of the left deck.
 REAR_Z = r(BZ + .6)
 BARREL_HOMES = [[r(BARREL_RACK[0] - .55), .99, r(BARREL_RACK[2] + dz)] for dz in (-.75, -.45, -.15, .15, .45, .75)]
 

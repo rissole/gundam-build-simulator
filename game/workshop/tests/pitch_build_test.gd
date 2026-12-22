@@ -17,7 +17,7 @@ func fixture_pose(pose: String) -> bool:
 	if game.get("foot_fixture") == null:return true
 	if game.get("foot_fixture").work_pose == pose and not game.get("foot_fixture").moving:return true
 	# Leave the supported workpiece's swept volume before operating its drive.
-	game.player.global_position = Vector3(-0.4,0.025,-1.8)
+	game.player.global_position = Vector3(-0.4,0.025,0.3)
 	game.player.velocity = Vector3.ZERO
 	await frames(3)
 	var error: String = game.get("foot_fixture").request(pose)
@@ -116,12 +116,12 @@ func place_slot(owner: String, sid: String) -> bool:
 	if game.model.find_item(kind,"pocket").is_empty():await collect_kind(kind)
 	else:select_kind(kind)
 	if not game.model.held_item().is_empty():
-		# Travel through the open side aisle; teleporting the scripted camera straight
-		# through occupied stations correctly leaves a solid carried part behind.
-		await aim(Vector3(-9.5,1.4,-2.4),1.4)
-		await frames(100)
-		await aim(Vector3(-9.5,1.4,1.0),1.4)
-		await frames(100)
+		# Travel out of the hall's foot aisle 2 and along the walkways to the
+		# Foot Bay's benches; teleporting the scripted camera straight through
+		# occupied stations correctly leaves a solid carried part behind.
+		for waypoint in [Vector3(6.1,1.4,-2.4),Vector3(6.1,1.4,0.5),Vector3(17.2,1.4,0.6),Vector3(17.2,1.4,3.2)]:
+			await aim(waypoint,1.4)
+			await frames(100)
 		if owner == "foot":await travel_to_jig()
 	if owner == "pitch" and (sid in ["FA-525__002","FA-526__002","FA-527__002"] or sid in ["W-12__021","W-12__022","W-12__023","W-12__024","H-12040__001","H-12040__002","H-12040__003","H-12040__004"]):
 		await aim_exterior_eye(owner,sid)

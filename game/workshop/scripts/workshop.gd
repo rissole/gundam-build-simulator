@@ -252,10 +252,11 @@ func _place_player_and_stock() -> void:
 	# A fresh workshop starts in the orientation room behind the west wall.
 	var room = equipment.get_equipment("orientation")
 	if room != null and not room.released:player_controller.spawn(room.start_pose())
-	save.place_player()
 	storage = preload("res://scripts/part_storage.gd").new(self)
 	add_child(storage)
 	storage.setup()
+	# After the hall's shelving exists, so a saved spot it now fills is seen.
+	save.place_player()
 
 func _make_ghost() -> void:
 	milestone_material = primitives.new_material(Color(0.25,0.95,0.68,0.6),0,true)

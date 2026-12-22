@@ -129,7 +129,10 @@ Equipment is placed from zone anchors (`ANCHORS`, `at()`), so moving a zone's
 contents is one number. No crane store stands under an overhead deck (the
 orientation balcony): its load would strike it on the lift.
 The foot and hip kits keep fixed bin slots (`FOOT_KIT_SLOTS`, `HIP_KIT_SLOTS`):
-append-only, so a new family never moves another bin.
+append-only, so a new family never moves another bin. The blockout shelves the
+hip rig's kit from `hip-workshop.json` `hall_modules`, written by
+`author_hip_build.py`, so a hip kit change needs a second blockout pass. A
+2 m square around the hangar spawn stays clear (`KEEP_CLEAR`).
 
 Elevators have **Up / Down** onboard and **Call** at each landing. Each press
 travels to the next level and stops automatically.

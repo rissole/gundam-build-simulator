@@ -59,7 +59,9 @@ static func _aabb(shape_node: CollisionShape3D) -> AABB:
 		local = mesh.get_aabb()
 	return shape_node.global_transform*local
 
-## The body's equipment id when it has one, then its nearest named ancestors.
+## The body's equipment id when it has one, then its nearest named ancestors,
+## then its script; an unnamed body is named by its node path, each generated
+## name ("@Class@123") cut to its class so the name holds from run to run.
 static func _name(game: Node, body: Node, owners: Dictionary) -> String:
 	var names: Array[String] = []
 	var node: Node = body
@@ -69,7 +71,11 @@ static func _name(game: Node, body: Node, owners: Dictionary) -> String:
 		if names.size() < 2 and not str(node.name).begins_with("@"):names.push_front(str(node.name))
 		if script.is_empty() and node.get_script() != null:script = node.get_script().resource_path.get_file()
 		node = node.get_parent()
-	return "/".join(names) if not names.is_empty() else script
+	if not names.is_empty():return "/".join(names)
+	if not script.is_empty():return script
+	var path: Array[String] = []
+	for part in str(game.get_path_to(body)).split("/"):path.append(part.get_slice("@",1) if part.begins_with("@") else part)
+	return "/".join(path)
 
 static func gap(a: Array, b: Array) -> float:
 	var dx: float = maxf(maxf(b[0]-a[1],a[0]-b[1]),0.0)
@@ -172,25 +178,49 @@ static func _join(parent: PackedInt32Array, i: int, j: int) -> void:
 static func baseline() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(BASELINE_PATH))
 
-## The fresh boot against the baseline: [ok, message]. Equal passes; more
-## fails; fewer fails too until the baseline is lowered, so the counts only
-## go down. WRITE_LAYOUT_LIMITS=1 rewrites the baseline after a deliberate change.
+## A gap's identity: its two sides' names (in order) and where it is, to the
+## half metre, so a gap that moves or changes sides is a new gap.
+static func gap_key(a: String, b: String, at: Array) -> String:
+	var names := [a,b];names.sort()
+	return "%s | %s @ %.1f, %.1f"%[names[0],names[1],snappedf(float(at[0]),.5),snappedf(float(at[1]),.5)]
+
+static func _line(g: Dictionary) -> String:
+	return "%.2f m %s | %s at %s"%[g.d,g.a,g.b,str(g.at)]
+
+## A baseline line back to its key ("0.63 m a | b at [x, z]").
+static func _line_key(line: String) -> String:
+	var rest := line.substr(line.find(" m ")+3)
+	var at := rest.rfind(" at [")
+	var names := rest.substr(0,at).split(" | ")
+	var xz := rest.substr(at+5).trim_suffix("]").split(", ")
+	return gap_key(names[0],names[1] if names.size() > 1 else "",[float(xz[0]),float(xz[1])])
+
+## The fresh boot against the baseline: [ok, message]. Equal counts pass; more
+## fail, and fewer fail too until the baseline is lowered, so the counts only
+## go down. Any narrow gap not listed in the baseline fails, even when the
+## count holds (a gap swapped for another). WRITE_LAYOUT_LIMITS=1 rewrites the
+## baseline after a deliberate change, and refuses to raise a count.
 static func check(game: Node) -> Array:
 	var result: Dictionary = measure(obstacles(game))
 	var counts := {"islands":result.islands,"narrow_gaps":result.gaps.size()}
+	var limits: Dictionary = baseline()
 	if OS.get_environment("WRITE_LAYOUT_LIMITS") == "1":
+		var raised: Array = ["islands","narrow_gaps"].filter(func(k):return counts[k] > int(limits[k]))
+		if not raised.is_empty():
+			return [false,"layout limits: WRITE_LAYOUT_LIMITS refused: %s would rise (%d islands, %d narrow gaps)"%[", ".join(raised),counts.islands,counts.narrow_gaps]]
 		var file := FileAccess.open(BASELINE_PATH,FileAccess.WRITE)
 		file.store_string(JSON.stringify({"about":"Fresh-boot islands and narrow gaps (tests/kit/layout_limits.gd); lower only.","islands":counts.islands,"narrow_gaps":counts.narrow_gaps,
-			"gaps":result.gaps.map(func(g):return "%.2f m %s | %s at %s"%[g.d,g.a,g.b,str(g.at)])},"\t")+"\n")
+			"gaps":result.gaps.map(_line)},"\t")+"\n")
 		file.close()
-	var limits: Dictionary = baseline()
+		limits = baseline()
 	var notes: Array[String] = []
 	for key in ["islands","narrow_gaps"]:
 		if counts[key] > int(limits[key]):notes.append("%s %d over the limit %d"%[key,counts[key],int(limits[key])])
 		elif counts[key] < int(limits[key]):notes.append("%s %d under the limit %d: lower tests/layout_limits.json (WRITE_LAYOUT_LIMITS=1)"%[key,counts[key],int(limits[key])])
 	var listed: Dictionary = {}
-	for line in limits.get("gaps",[]):listed[str(line).get_slice(" at ",0).get_slice(" m ",1)] = true
-	var new: Array = result.gaps.filter(func(g):return not listed.has("%s | %s"%[g.a,g.b])).map(func(g):return "%.2f m %s | %s at %s"%[g.d,g.a,g.b,str(g.at)])
+	for line in limits.get("gaps",[]):listed[_line_key(str(line))] = true
+	var new: Array = result.gaps.filter(func(g):return not listed.has(gap_key(g.a,g.b,g.at))).map(_line)
+	if not new.is_empty():notes.append("new gaps: "+"; ".join(new))
 	var message := "layout limits: %d islands, %d narrow gaps"%[counts.islands,counts.narrow_gaps]
-	if not notes.is_empty():message += "; "+"; ".join(notes)+("; new gaps: "+"; ".join(new) if not new.is_empty() else "")
+	if not notes.is_empty():message += "; "+"; ".join(notes)
 	return [notes.is_empty(),message]

@@ -2,11 +2,11 @@ extends "res://tests/kit/crane_ride_check.gd"
 ## Ridden trips reach their lifting points and their landing (FA-02 Phase 4
 ## review, 2026-12-22: C01 hung its deck under the floor and its spreader bar
 ## on the rack posts; the right foot and the empty pallet hung theirs in the
-## foot kit racks; no routine test rode them).
+## then foot kit racks; no routine test rode them).
 ## 1. Every ridden route's platform is clear where its glides end and at its
 ##    seat (crane_ride_check.route_ends), in the foot stage's world, where
-##    fixed structure, kit racks and stores stand as in every stage; KNOWN
-##    lists routes blocked here, with why.
+##    fixed structure, the parts hall and the stores stand as in every stage;
+##    KNOWN lists routes blocked here, with why.
 ## 2. C01 ridden end to end, every free leg flown with the ride's swept moves
 ##    as held keys fly it: call, board, down into the pickup zone, clamp, lift,
 ##    across, land, seat, release, lift away and step down.

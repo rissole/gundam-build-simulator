@@ -109,13 +109,30 @@ func load_saved() -> bool:
 	_last = _signature()
 	return restored
 
-## After the player is spawned: stand them where they saved, if they did.
+## After the player is spawned: stand them where they saved, if they did. A
+## saved spot that equipment now fills (the workshop was rearranged since)
+## leaves them at the spawn.
 func place_player() -> void:
 	if _player.is_empty():return
+	var spawned: Transform3D = game.player.global_transform
 	game.player.global_position = Vector3(_player[0],_player[1],_player[2])
+	if _player_blocked():
+		game.player.global_transform = spawned
+		_player = []
+		return
 	game.player.rotation.y = _player[3]
 	game.camera.rotation.x = _player[4]
 	_player = []
+
+func _player_blocked() -> bool:
+	var shape: CollisionShape3D = game.get("player_collision")
+	if shape == null or not game.player.is_inside_tree():return false
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape.shape
+	query.transform = game.player.global_transform*shape.transform
+	query.collision_mask = game.player.collision_mask
+	query.exclude = [game.player.get_rid()]
+	return not game.player.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty()
 
 func _check(data: Variant) -> String:
 	if not data is Dictionary:return "unreadable file"

@@ -10,7 +10,8 @@ overlays loaded after the leg and robot data:
   a manual page, slot merge groups, state gates and render modes.
 - assets/foot-build-content.json: the new stock, the builds that start loose
   (rig subassemblies and bench interludes), supports, the foot rig's placement
-  rules and the Foot Bay kit rack families.
+  rules and the kit families (shelved in the parts hall's foot aisles by
+  author_workshop_blockout.py).
 
 Instance ids are the FA-02 identities (fa02-identity-switch-plan.md §1); the 126
 ids FA-02 has not modelled yet keep their FA-01 ids and show placeholders. The

@@ -3,7 +3,7 @@ extends Node3D
 ## Catalogue images are baked from source meshes, shared with the hotbar.
 const INK = Color("172c35")
 const YAW = {"east":PI/2, "west":-PI/2, "south":0.0, "north":PI}
-## Compact cabinet drawer centres (Foot Bay kit racks).
+## Compact cabinet drawer centres (the foot kit's cabinets in the hall).
 const COMPACT_CENTRES = [.3,.6,.9,1.2,1.5,1.8]
 var hall: Dictionary
 var by_family := {}
@@ -38,15 +38,9 @@ func setup() -> void:
 	for unit in hall.units:_unit(unit)
 	for section in hall.sections:_aisle(section)
 	for column in hall.columns:_column(column)
-	# Foot Bay kit racks: the stage's parts by the foot rig; compact drawers take
-	# small hand parts too, since pickup follows the part, not the furniture.
-	for column in hall.get("kit_columns",[]):
-		var before: Array = game.bins.keys()
-		_column(column)
-		for kind in game.bins:
-			if kind not in before:game.bins[kind].set_meta("kit",true)
-	# The hip kit racks beside the heavy module rig and the cylinder jig (hip
-	# overlay, section "hip_kit"); they keep the hall's drawer rule.
+	# The cylinder jig's kit cart (hip overlay, section "hip_kit"); it keeps the
+	# hall's drawer rule. Compact cabinets take small hand parts too, since
+	# pickup follows the part, not the furniture.
 	colours.hip_kit = game.material(Color("5f9bd1"))
 	var rotations: Dictionary = game.leg_content.get("hip_kit_rotations",{})
 	if not rotations.is_empty():

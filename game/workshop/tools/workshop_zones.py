@@ -91,6 +91,19 @@ CORRIDORS = {
 # Infrastructure stands where the hangar puts it.
 ANYWHERE = {"crane_columns"}
 
+
+def _spawn():
+    """The hangar spawn (x, z) from workshop.gd's SPAWN."""
+    import re
+    text = (ASSETS.parent / "scripts" / "workshop.gd").read_text()
+    x, _, z = re.search(r"const SPAWN = \[([-\d.]+),([-\d.]+),([-\d.]+)", text).groups()
+    return float(x), float(z)
+
+
+# Keep-clear spots inside zones: nothing stands on them.
+SX, SZ = _spawn()
+KEEP_CLEAR = {"hangar_spawn": (SX - 1.0, SX + 1.0, SZ - 1.0, SZ + 1.0)}
+
 # Violations that stand today -> why. The list only shrinks.
 KNOWN: dict[str, str] = {
     'flow backward: empty_pallet': 'the empty pallet goes back to its rest in staging after the right foot lands',
@@ -232,14 +245,11 @@ def units(layout, hip):
         shelving.add((c["x0"], c["x1"], c["z0"], c["z1"]), hall["height"])
     cap = hall["fasteners"]
     shelving.add((cap["x0"], cap["x1"], cap["z0"], cap["z1"]), 1.6)
-    for c in hall.get("kit_columns", []):
-        unit("foot_kit_racks", "parts_hall").add((c["x0"], c["x1"], c["z0"], c["z1"]), hall["height"])
     for b in hall["benches"]:
         bench = unit(b["id"], "foot", b["title"])
         bench.add((b["x0"], b["x1"], b["z0"], b["z1"]), b["top"])
     for c in hip["kit_columns"]:
-        uid = "hip_kit_line" if c["facing"] == "east" else "cylinder_jig_cart"
-        unit(uid, "parts_hall" if uid == "hip_kit_line" else "module").add((c["x0"], c["x1"], c["z0"], c["z1"]), 2.0)
+        unit("cylinder_jig_cart", "module").add((c["x0"], c["x1"], c["z0"], c["z1"]), 2.0)
 
     eq = hip["equipment"]
     galleries = unit("hip_galleries", "module")
@@ -366,6 +376,9 @@ def violations(layout, hip):
         for aid, q in AISLES.items():
             if any(overlap(a, q) for a in u.rects):
                 found[f"in aisle {aid}: {u.id}"] = ""
+        for kid, q in KEEP_CLEAR.items():
+            if any(overlap(a, q) for a in u.rects):
+                found[f"on the {kid}: {u.id}"] = ""
         if any(overlap(a, q) for a in u.rects for q in strip):
             found[f"on the boarding strip: {u.id}"] = ""
         for cid, (q, ceiling) in CORRIDORS.items():
