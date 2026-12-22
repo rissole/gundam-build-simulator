@@ -11,6 +11,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [F01 rail refused at its seat; errors name things — 2026-12-23](#f01-rail-refused-at-its-seat-errors-name-things--2026-12-23): 1 open (strings approved)
 - [Platform kit: galleries, walkways and lifts — 2026-12-23](#platform-kit-galleries-walkways-and-lifts--2026-12-23): 11 open
 - [Rig redesign decisions — 2026-12-23](#rig-redesign-decisions--2026-12-23): decided; the gantry item is built (see above)
+- [Rig hardware kit, models — 2026-12-23](#rig-hardware-kit-models--2026-12-23): 5 open, not in the game yet
 - [Tactile controls pilot (foot jig) — 2026-12-23](#tactile-controls-pilot-foot-jig--2026-12-23): 9 open (4 new strings for approval; feel to judge; branch only)
 - [Hip gallery stairs — 2026-12-23](#hip-gallery-stairs--2026-12-23): 3 open
 - [Foot on FA-02, Phase 5: the 08b mounts and stops — 2026-12-23](#foot-on-fa-02-phase-5-the-08b-mounts-and-stops--2026-12-23): 7 open
@@ -223,6 +224,25 @@ changes". The table of answers is in the design README.
 - [x] Gantry mushroom button and state display: built 2026-12-23; judge it in [Gantry mushroom stations](#gantry-mushroom-stations--2026-12-23).
 - [x] **B2 (user, 2026-12-23): A, keep T06.** B2 as first approved wasn't feasible: in the Foot clamp pallet #1 stands on end and the crane only lifts flat loads from above.
 - [x] **Messages approved (user, 2026-12-23, "Rig redesign: first builds" page):** S1–S13 and S15–S23, i.e. the named placement errors, the rail names, the Foot cradle rewordings, the hip-bench text (including "Build the first hip cylinder on a workbench.", "Move the hip cylinder off that bench first.", "Move the ‹part› off stand C first.") and the gantry key-face cut. **S14 not approved:** "The foot cradle holds the joined part." (undo refused) "lacks context: if this is just a status update to the user, drop it; if this is a user instruction the ask needs to have a verb i.e. move the completed sub-assembly to the foot cradle".
+
+## Rig hardware kit, models — 2026-12-23
+
+The shared Blender kit ([NOTES](../../models/rig-kit/NOTES.md)): 25 GLBs, models
+only, not wired into the game. Automated: `check.py` passes all 25 (one piece
+each, normals outward, metres). Inspected: the contact sheet and five close-ups
+from a 1.7 m eye in `models/rig-kit/output/renders/`. A fresh reviewer judges
+them against T1/T2 before any rig uses them. No player text.
+
+- [ ] Look: the five hand controls, post, console and fittings against the T1 and
+  T2 concepts, once they are in a rig.
+- [ ] Pilot lamps sit on each control (valve block, gate box, flange, base) as T2
+  shows, not on a hood at 1.30 m (language P1). Check they read from the stand.
+- [ ] Two toggle clamps: the push clamp (foot H4/H5, its plunger pushes the jaw)
+  and the hold-down clamp from T2. Keep both, or only the one the rigs use?
+- [ ] Selector notches point away from the player, like the bars of the user's
+  "|____|__|" gate, so the seated lever stands nearly upright. Judge it in play.
+- [ ] Console lid at 0.90 m with 0.20 m levers (knobs at about 1.13 m), not
+  0.95 m with full-length levers. Judge the reach in play.
 
 ## Hip gallery stairs — 2026-12-23
 

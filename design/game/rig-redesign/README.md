@@ -18,6 +18,7 @@ buttons", and hold E and move it yourself (playtest checklist, "Playtest 2026-12
 | [foot.md](foot.md), [leg.md](leg.md), [hip.md](hip.md), [platforms.md](platforms.md), [platform-kit.md](platform-kit.md) | Per-rig designs: controls before → after, look, modelling split, strings, effort |
 | [review.md](review.md) | Fresh cross-check: conflicts and resolutions, principles audit, sequencing (~24 Opus sessions), the consolidated decision list |
 | `concepts/` | Astra concept images (T1 hardware sheet, T2 hand controls, foot/leg/hip heroes) with their exact prompts |
+| [`models/rig-kit/`](../../../models/rig-kit/NOTES.md) | **Built 2026-12-23 (models only):** the one shared Blender kit, 25 GLBs: hand controls, post and console, shared fittings, platform fittings, with mount points and pivots |
 | `sketches/` | To-scale control placement sketches (the leg and hip ones predate the review: see their captions on the page) |
 
 The per-rig files still show the options as proposed; read them through the decisions below.

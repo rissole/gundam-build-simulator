@@ -1,0 +1,1341 @@
+"""Build the rig hardware kit as one GLB per part.
+
+Run from the repository root with Blender 5.2:
+
+    blender -b --factory-startup --python-exit-code 1 --python models/rig-kit/build.py [-- name ...]
+
+Coordinates are Godot's: metres, +Y up. A control faces +Z: the operator
+stands on its local +Z side, so +X is the operator's right. Each GLB's origin
+is its mount point; every moving node's origin is its pivot. NOTES.md lists
+the mount, pivot and hand points. Materials are named by palette colour
+(language.md B1). Nothing here is wired into the game.
+"""
+import sys
+from contextlib import contextmanager
+from math import acos, atan, atan2, cos, degrees, hypot, pi, radians, sin, sqrt, tan, tau
+from pathlib import Path
+
+import bmesh
+import bpy
+from mathutils import Matrix, Vector
+
+HERE = Path(__file__).resolve().parent
+OUT = HERE / "output"
+
+# name: (hex, metallic, roughness, emission strength). language.md B1.
+PALETTE = {
+    "slate": ("58666b", .2, .5, 0),        # structure (gantry role: frame)
+    "deep_slate": ("39464b", .2, .55, 0),  # base plates, valve blocks (foundation)
+    "deck": ("465359", .25, .7, 0),        # treads, landing deck, grout pads (deck)
+    "yellow": ("f6ad22", .05, .4, 0),      # moving members and nosings (moving)
+    "ochre": ("bb893b", .15, .45, 0),      # fixed rails (rail)
+    "steel": ("b3b9bf", .8, .32, 0),       # rods, screws, pins, bolts (metal)
+    "graphite": ("31363e", .1, .55, 0),    # grips, knobs, cuffs
+    "rubber": ("1c2025", 0, .85, 0),       # pads, boots, hoses
+    "bronze": ("a8783a", .75, .4, 0),      # lead-screw nut
+    "lamp": ("7fd47a", 0, .3, 1.2),        # pilot lens (game swaps green/red/dark)
+    "steel_thread": ("b3b9bf", .8, .32, 0),  # lead screw, with a packed thread normal map
+}
+MATS = {}
+C4 = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0))).to_4x4()
+C4I = C4.inverted()
+
+# Post-mounted controls share one mount point and one hose hand-off.
+POST_FACE = .05            # half of SHS 100
+POST_TOP = .63             # top of the cap plate
+POST_MOUNT_Y = .55         # Mount_Control height on the post's +Z face
+PORT_X, PORT_Y, PORT_Z = .09, -.08, .08   # hose ends below each control, mount space
+
+
+def xyz(p):
+    return (p[0], -p[2], p[1])
+
+
+def V(*a):
+    return Vector(a)
+
+
+def rot(axis, deg):
+    return Matrix.Rotation(radians(deg), 4, Vector(axis))
+
+
+def move(*v):
+    return Matrix.Translation(Vector(v))
+
+
+def reset():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    MATS.clear()
+    for name, (hx, metal, rough, glow) in PALETTE.items():
+        mat = bpy.data.materials.new(name)
+        rgba = tuple((int(hx[i:i+2], 16)/255)**2.2 for i in (0, 2, 4)) + (1,)
+        mat.diffuse_color = rgba
+        mat.metallic = metal
+        mat.roughness = rough
+        mat.use_backface_culling = True   # closed islands: export single-sided
+        mat.use_nodes = True
+        bsdf = mat.node_tree.nodes.get("Principled BSDF")
+        bsdf.inputs["Base Color"].default_value = rgba
+        bsdf.inputs["Metallic"].default_value = metal
+        bsdf.inputs["Roughness"].default_value = rough
+        bsdf.inputs["Emission Color"].default_value = rgba
+        bsdf.inputs["Emission Strength"].default_value = glow
+        MATS[name] = mat
+
+
+def basis(axis):
+    a = Vector(axis).normalized()
+    u = a.orthogonal().normalized()
+    return a, u, a.cross(u)
+
+
+def fillet(points, radius, seg=4):
+    """Round each interior corner of a polyline with an arc of `radius`."""
+    pts = [Vector(p) for p in points]
+    out = [pts[0]]
+    for i in range(1, len(pts)-1):
+        a, b, c = pts[i-1], pts[i], pts[i+1]
+        d1, d2 = (a-b).normalized(), (c-b).normalized()
+        ang = acos(max(-1, min(1, d1.dot(d2))))
+        if ang > pi - 1e-3:
+            out.append(b)
+            continue
+        t = min(radius/tan(ang/2), (a-b).length*.45, (c-b).length*.45)
+        p0, p1 = b + d1*t, b + d2*t
+        for k in range(seg+1):
+            s = k/seg
+            # Quadratic Bezier through the corner: close to an arc for these bends.
+            out.append(p0*(1-s)**2 + b*2*s*(1-s) + p1*s*s)
+    out.append(pts[-1])
+    return out
+
+
+def clip(poly, a, b, c):
+    """Keep the part of a 2D polygon where a*u + b*v + c >= 0."""
+    res = []
+    for i in range(len(poly)):
+        p, q = poly[i-1], poly[i]
+        fp, fq = a*p[0]+b*p[1]+c, a*q[0]+b*q[1]+c
+        if fq >= 0:
+            if fp < 0:
+                t = fp/(fp-fq)
+                res.append((p[0]+t*(q[0]-p[0]), p[1]+t*(q[1]-p[1])))
+            res.append(q)
+        elif fp >= 0:
+            t = fp/(fp-fq)
+            res.append((p[0]+t*(q[0]-p[0]), p[1]+t*(q[1]-p[1])))
+    return res
+
+
+def hull_circles(circles, n=10):
+    """Convex outline around (u, v, r) circles, for lever and link plates."""
+    pts = []
+    for u, v, r in circles:
+        pts += [(u+r*cos(tau*k/n), v+r*sin(tau*k/n)) for k in range(n)]
+    pts = sorted(set((round(x, 6), round(y, 6)) for x, y in pts))
+
+    def cross(o, a, b):
+        return (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0])
+    lower, upper = [], []
+    for p in pts:
+        while len(lower) >= 2 and cross(lower[-2], lower[-1], p) <= 0:
+            lower.pop()
+        lower.append(p)
+    for p in reversed(pts):
+        while len(upper) >= 2 and cross(upper[-2], upper[-1], p) <= 0:
+            upper.pop()
+        upper.append(p)
+    return lower[:-1] + upper[:-1]
+
+
+class Part:
+    """One mesh built from closed islands, written in Godot coordinates."""
+
+    def __init__(self):
+        self.bm = bmesh.new()
+        self.slots = []
+        self.stack = [Matrix.Identity(4)]
+
+    @contextmanager
+    def frame(self, m):
+        self.stack.append(self.stack[-1] @ m)
+        try:
+            yield
+        finally:
+            self.stack.pop()
+
+    def loft(self, rings, mat, smooth=False, closed=False, bevel=0):
+        if mat not in self.slots:
+            self.slots.append(mat)
+        slot = self.slots.index(mat)
+        m = self.stack[-1]
+        vs = [[self.bm.verts.new(xyz(m @ Vector(p))) for p in ring] for ring in rings]
+        faces = []
+        pairs = list(zip(vs, vs[1:] + vs[:1])) if closed else list(zip(vs, vs[1:]))
+        for a, b in pairs:
+            for i in range(len(a)):
+                f = self.bm.faces.new((a[i-1], a[i], b[i], b[i-1]))
+                f.smooth = smooth
+                faces.append(f)
+        if not closed:
+            faces += [self.bm.faces.new(vs[0][::-1]), self.bm.faces.new(vs[-1])]
+        for f in faces:
+            f.material_index = slot
+        if bevel:
+            bmesh.ops.recalc_face_normals(self.bm, faces=faces)
+            edges = list({e for f in faces for e in f.edges})
+            res = bmesh.ops.bevel(self.bm, geom=edges, offset=bevel, segments=1,
+                                  affect='EDGES', clamp_overlap=True)
+            for f in res["faces"]:
+                f.material_index = slot
+
+    def box(self, mat, center, size, bevel=0):
+        x, y, z = (s/2 for s in size)
+        c = Vector(center)
+        ring = lambda d: [c+V(u, v, d) for u, v in [(-x, -y), (x, -y), (x, y), (-x, y)]]
+        self.loft([ring(-z), ring(z)], mat, bevel=bevel)
+
+    def span(self, mat, lo, hi, bevel=0):
+        lo, hi = Vector(lo), Vector(hi)
+        self.box(mat, (lo+hi)/2, hi-lo, bevel)
+
+    def prism(self, mat, outline, axis, lo, hi, bevel=0):
+        """Extrude a 2D outline: axis 'x' takes (z, y), 'y' takes (x, z), 'z' takes (x, y)."""
+        def pt(u, v, d):
+            return {'x': (d, v, u), 'y': (u, d, v), 'z': (u, v, d)}[axis]
+        self.loft([[pt(u, v, d) for u, v in outline] for d in (lo, hi)], mat, bevel=bevel)
+
+    def lathe(self, mat, base, axis, profile, n=12, smooth=True, phase=0):
+        a, u, w = basis(axis)
+        b = Vector(base)
+        rings = [[b + a*t + r*(u*cos(tau*i/n+phase) + w*sin(tau*i/n+phase)) for i in range(n)]
+                 for t, r in profile]
+        self.loft(rings, mat, smooth=smooth and n > 6)
+
+    def rod(self, mat, a, b, r, n=10, smooth=True):
+        a, b = Vector(a), Vector(b)
+        self.lathe(mat, a, b-a, [(0, r), ((b-a).length, r)], n, smooth)
+
+    def hexa(self, mat, base, axis, r, h, embed=.001):
+        """Hex head, nut or fitting standing on `base`, height h along axis."""
+        a = Vector(axis).normalized()
+        self.lathe(mat, Vector(base)-a*embed, a, [(0, r), (h+embed, r)], 6, False, pi/6)
+
+    def bolt(self, base, axis, r=.011, h=.007):
+        self.hexa("steel", base, axis, r, h)
+
+    def anchor(self, x, y, z):
+        """Washer, nut and stud end of an anchor bolt on a plate top at height y."""
+        self.lathe("steel", (x, y-.001, z), (0, 1, 0), [(0, .024), (.005, .024)], 8, False)
+        self.hexa("steel", (x, y+.004, z), (0, 1, 0), .019, .018)
+
+    def sphere(self, mat, center, r, n=12, rings=7):
+        prof = [(-r*cos(pi*k/rings), max(r*sin(pi*k/rings), r*.18)) for k in range(rings+1)]
+        self.lathe(mat, center, (0, 1, 0), prof, n)
+
+    def torus(self, mat, center, axis, R, r, nu=24, nv=8):
+        a, u, w = basis(axis)
+        c = Vector(center)
+        rings = []
+        for i in range(nu):
+            t = tau*i/nu
+            radial = u*cos(t) + w*sin(t)
+            rings.append([c + radial*(R + r*cos(tau*j/nv)) + a*r*sin(tau*j/nv) for j in range(nv)])
+        self.loft(rings, mat, smooth=True, closed=True)
+
+    def sweep(self, mat, path, r, n=6):
+        pts = [Vector(p) for p in path]
+        t = (pts[1]-pts[0]).normalized()
+        u = t.orthogonal().normalized()
+        rings = []
+        for i, p in enumerate(pts):
+            t = (pts[min(i+1, len(pts)-1)] - pts[max(i-1, 0)]).normalized()
+            u = (u - t*u.dot(t)).normalized()
+            w = t.cross(u)
+            rings.append([p + r*(u*cos(tau*j/n) + w*sin(tau*j/n)) for j in range(n)])
+        self.loft(rings, mat, smooth=True)
+
+    def lens(self, center, axis, r=.009, hood=False):
+        """Lamp bezel (graphite) and hood (slate); the lens itself is a separate part."""
+        a = Vector(axis).normalized()
+        c = Vector(center)
+        self.lathe("graphite", c - a*.001, a, [(0, r+.004), (.004, r+.004)], 8, phase=pi/8)
+        if hood:
+            up = V(0, 1, 0) if abs(a.y) < .9 else V(0, 0, -1)
+            side = a.cross(up).normalized()
+            w = 2*(r+.006)
+            m = Matrix((side, up, a)).transposed().to_4x4()
+            m.translation = c
+            with self.frame(m):
+                self.span("slate", (-w/2, r+.003, -.001), (w/2, r+.008, .02))
+                cheek = [(-.001, r+.003), (.02, r+.003), (-.001, -r*.3)]
+                self.prism("slate", cheek, 'x', w/2-.004, w/2)
+                self.prism("slate", cheek, 'x', -w/2, -w/2+.004)
+
+    def mesh(self, name):
+        bm = self.bm
+        bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+        bad = [e for e in bm.edges if not e.is_manifold]
+        assert not bad, f"{name}: {len(bad)} non-manifold edges"
+        me = bpy.data.meshes.new(name)
+        for mat in self.slots:
+            me.materials.append(MATS[mat])
+        bm.to_mesh(me)
+        bm.free()
+        me.update()
+        assert not me.validate(), name
+        return me
+
+
+def lens_part(center, axis, r=.009):
+    """The emissive lens, a separate node so the game can swap its material."""
+    p = Part()
+    a = Vector(axis).normalized()
+    p.lathe("lamp", Vector(center) - a*.002, a,
+            [(0, r), (.007, r), (.0095, r*.6)], 8, phase=pi/8)
+    return p
+
+
+def obj(name, part=None, at=(0, 0, 0), parent=None, m=None):
+    data = part.mesh(name) if part else None
+    o = bpy.data.objects.new(name, data)
+    bpy.context.scene.collection.objects.link(o)
+    o.parent = parent
+    mat = move(*at) @ (m if m is not None else Matrix.Identity(4))
+    o.matrix_basis = C4 @ mat @ C4I
+    if part is None:
+        o.empty_display_type = 'PLAIN_AXES'
+        o.empty_display_size = .03
+    return o
+
+
+# ---------------------------------------------------------------- shared bits
+
+def base_plate(p, w, d, t=.02, grout=.02, ax=None, az=None, at=(0, 0)):
+    x0, z0 = at
+    p.span("deck", (x0-w/2-.01, 0, z0-d/2-.01), (x0+w/2+.01, grout, z0+d/2+.01))
+    p.span("deep_slate", (x0-w/2, grout-.001, z0-d/2), (x0+w/2, grout+t, z0+d/2), .003)
+    ax = w/2-.04 if ax is None else ax
+    az = d/2-.04 if az is None else az
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            p.anchor(x0+sx*ax, grout+t, z0+sz*az)
+    return grout + t
+
+
+def duct_cover(p, z0, z1, w=.22):
+    p.span("deep_slate", (-w/2, 0, z1), (w/2, .045, z0))
+    p.span("deep_slate", (-w/2-.02, 0, z1), (w/2+.02, .006, z0))
+
+
+def gate_plate(p, slot_lo, slot_hi, size, pockets=(), pocket_depth=0, t=.006):
+    """Plate in its own frame (u = X, v toward the operator, n = +Y up), built
+    from strips around a main slot along u plus notch pockets toward -v (away
+    from the operator, as the bars of the user's "|____|__|" gate)."""
+    (u0, u1), (v0, v1) = size
+    w = .011
+    a, b = slot_lo - w, slot_hi + w
+    back = -(pocket_depth + w) if pockets else -w
+    p.span("steel", (u0, 0, w), (u1, t, v1))
+    p.span("steel", (u0, 0, -w), (a, t, w))
+    p.span("steel", (b, 0, -w), (u1, t, w))
+    if pockets:
+        cuts = sorted(pockets)
+        edges = [u0] + [c for u in cuts for c in (u-w, u+w)] + [u1]
+        for k in range(0, len(edges), 2):
+            p.span("steel", (edges[k], 0, back), (edges[k+1], t, -w))
+    p.span("steel", (u0, 0, v0), (u1, t, back))
+    # Dark floor seen through the slot.
+    p.span("graphite", (a-.002, -.006, back-.002), (b+.002, .001, w+.002))
+
+
+def arrow(p, u, v, length, head, along=True):
+    """Double-headed arrow inlay along v (toward/away from the operator)."""
+    L, hw, sw = length/2, head, head*.35
+    outline = [(-sw, -L+head), (-hw, -L+head), (0, -L), (hw, -L+head), (sw, -L+head),
+               (sw, L-head), (hw, L-head), (0, L), (-hw, L-head), (-sw, L-head)]
+    if not along:
+        outline = [(y, x) for x, y in outline]
+    p.prism("graphite", [(u+x, v+y) for x, y in outline], 'y', .005, .0072)
+
+
+def side_ports(p, half_width, y=-.02, z=PORT_Z):
+    """Hex fittings on both sides of a valve body, turning down to the hose ends."""
+    for s in (-1, 1):
+        p.hexa("steel", (s*half_width, y, z), (s, 0, 0), .012, .017)
+        p.rod("steel", (s*PORT_X, y+.012, z), (s*PORT_X, PORT_Y+.02, z), .008, 8)
+        p.lathe("steel", (s*PORT_X, PORT_Y+.024, z), (0, -1, 0),
+                [(0, .0115), (.022, .0115), (.025, .0125)], 6, False, pi/6)
+
+
+def back_plate(p, w, y0, y1, bolts):
+    p.span("slate", (-w/2, y0, 0), (w/2, y1, .012), .003)
+    for bx, by in bolts:
+        p.bolt((bx, by, .012), (0, 0, 1))
+
+
+def knob_ball(p, y, r=.025):
+    p.sphere("graphite", (0, y, 0), r, 10, 6)
+
+
+def lever_shaft(p, y0, y1, r=.0105):
+    p.lathe("yellow", (0, y0, 0), (0, 1, 0), [(0, r), (y1-y0, r)], 10)
+
+
+def boot(p, r0=.026, r1=.011, h=.05):
+    p.lathe("rubber", (0, -.004, 0), (0, 1, 0),
+            [(0, r0), (.012, r0), (.024, (r0+r1)/2*1.1), (.038, r1*1.3), (h, r1*1.05)], 10)
+
+
+# ------------------------------------------------------------- hand controls
+
+def grab_handle():
+    """Bolt-on pull handle for any member moved by hand (the kit's grab handle)."""
+    p = Part()
+    for s in (-1, 1):
+        p.span("graphite", (s*.12-.026, -.026, 0), (s*.12+.026, .026, .012), .002)
+        for k in (-1, 1):
+            p.bolt((s*.12+k*.016, 0, .012), (0, 0, 1), .007, .005)
+    path = fillet([(-.12, 0, .008), (-.12, 0, .095), (.12, 0, .095), (.12, 0, .008)], .035, 5)
+    p.sweep("graphite", path, .014, 10)
+    p.lathe("rubber", (-.075, 0, .095), (1, 0, 0),
+            [(0, .015), (.006, .018), (.144, .018), (.15, .015)], 12)
+    root = obj("GrabHandle", p)
+    obj("Hand", None, (0, 0, .095), root)
+
+
+def lock_pin(parent=None, at=(0, 0, 0)):
+    """Lock pin in a bored lug: the grab handle's pin form. Pull along +Z."""
+    p = Part()
+    p.span("deep_slate", (-.06, 0, -.045), (.06, .012, .035), .002)
+    for sx in (-1, 1):
+        for sz in (-.03, .022):
+            p.bolt((sx*.045, .012, sz), (0, 1, 0), .008, .005)
+    p.prism("slate", [(-.03, .011), (.012, .011), (.012, .06), (-.03, .06)], 'x', -.03, .03, .002)
+    p.lathe("slate", (0, .07, -.032), (0, 0, 1), [(0, .028), (.046, .028)], 14)
+    p.lathe("steel", (0, .07, .013), (0, 0, 1), [(0, .02), (.006, .02)], 12)
+    base = obj("LockPinLug", p, at, parent)
+    q = Part()
+    q.lathe("steel", (0, 0, -.08), (0, 0, 1), [(0, .012), (.004, .015), (.095, .015)], 12)
+    q.lathe("steel", (0, 0, .015), (0, 0, 1), [(0, .021), (.008, .021), (.01, .018)], 12)
+    q.span("steel", (-.004, -.01, .024), (.004, .01, .046))
+    q.torus("graphite", (0, 0, .06), (1, 0, 0), .024, .0055, 20, 6)
+    pin = obj("Pin", q, (0, .07, .004), base)
+    obj("Hand", None, (0, 0, .06), pin)
+    return base
+
+
+def lock_pin_glb():
+    lock_pin()
+
+
+def brace_slide():
+    """T2's grab handle: a slide in a fixed sleeve, pulled by its handle and
+    held by a lock pin. Sample mechanism; the handle node is reusable."""
+    p = Part()
+    y = .1
+    p.span("slate", (-.23, y-.05, -.05), (.2, y+.05, .05), .006)
+    p.span("slate", (.2, y-.06, -.06), (.235, y+.06, .06), .004)
+    for x in (-.15, .1):
+        p.span("slate", (x-.03, .01, -.045), (x+.03, y-.049, .045), .003)
+        p.span("deep_slate", (x-.045, 0, -.075), (x+.045, .012, .075), .002)
+        for sz in (-1, 1):
+            p.bolt((x, .012, sz*.06), (0, 1, 0), .008, .005)
+    p.lathe("steel", (.2175, y+.059, 0), (0, 1, 0), [(0, .018), (.022, .018)], 12)
+    base = obj("Sleeve", p)
+    q = Part()
+    q.span("yellow", (-.44, -.038, -.038), (.12, .038, .038), .004)
+    q.span("yellow", (.12, -.048, -.048), (.132, .048, .048), .003)
+    q.span("yellow", (.128, -.024, -.09), (.142, .024, .09), .003)
+    path = fillet([(.138, 0, -.075), (.215, 0, -.075), (.215, 0, .075), (.138, 0, .075)], .03, 5)
+    q.sweep("graphite", path, .014, 10)
+    q.lathe("rubber", (.215, 0, -.05), (0, 0, 1), [(0, .015), (.006, .018), (.094, .018), (.1, .015)], 12)
+    slide = obj("Slide", q, (.235, y, 0), base)
+    obj("Hand", None, (.215, 0, 0), slide)
+    r = Part()
+    r.lathe("steel", (0, -.06, 0), (0, 1, 0), [(0, .009), (.075, .009)], 10)
+    r.lathe("steel", (0, .012, 0), (0, 1, 0), [(0, .014), (.006, .014)], 10)
+    r.span("steel", (-.01, .015, -.004), (.01, .034, .004))
+    r.torus("graphite", (0, .042, 0), (0, 0, 1), .022, .005, 20, 6)
+    pin = obj("Pin", r, (.2175, y+.075, 0), base)
+    obj("PinHand", None, (0, .042, 0), pin)
+
+
+def jog_lever(console=False):
+    """Spring-centred valve lever. Post version: valve block on a back plate
+    bolted to a vertical face. Console version: gate plate on a sloped top with
+    the block inside the cabinet and a shorter lever."""
+    p = Part()
+    if console:
+        top = .006
+        p.span("deep_slate", (-.045, -.11, -.045), (.045, .0005, .045))
+        with p.frame(rot((0, 1, 0), 90)):
+            gate_plate(p, -.035, .035, ((-.055, .055), (-.05, .05)), t=top)
+        arrow(p, -.032, 0, .06, .009)
+        arrow(p, .032, 0, .06, .009)
+        pivot, shaft, knob = V(0, top, 0), .2, .222
+    else:
+        back_plate(p, .15, -.115, .07, [(-.055, -.095), (.055, -.095)])
+        p.span("deep_slate", (-.07, -.05, .011), (.07, .07, .142), .004)
+        for s in (-1, 1):
+            p.prism("slate", [(.011, -.05), (.011, -.1), (.1, -.05)], 'x', s*.05-.006, s*.05+.006)
+        top = .07
+        with p.frame(move(0, top, .077) @ rot((0, 1, 0), 90)):
+            gate_plate(p, -.045, .045, ((-.06, .06), (-.058, .058)))
+        with p.frame(move(0, top, .077)):
+            arrow(p, -.04, 0, .075, .011)
+            arrow(p, .04, 0, .075, .011)
+        side_ports(p, .07)
+        p.lens((-.035, .025, .142), (0, 0, 1))
+        pivot, shaft, knob = V(0, top+.006, .077), .4, .42
+    root = obj("JogLeverConsole" if console else "JogLever", p)
+    if not console:
+        obj("Lamp", lens_part((-.035, .025, .142), (0, 0, 1)), parent=root)
+    q = Part()
+    boot(q, .024 if console else .026, .0105)
+    lever_shaft(q, .03, shaft, .0095 if console else .0105)
+    knob_ball(q, knob, .024 if console else .025)
+    lever = obj("Lever", q, pivot, root)
+    obj("Hand", None, (0, knob, 0), lever)
+
+
+def jog_lever_console():
+    jog_lever(True)
+
+
+SEL_DEPTH = .12     # pivot depth under the gate plate
+SEL_POCKET = -12.0  # degrees from the main slot into a notch (negative: away from the operator)
+
+
+def selector(notches, name):
+    """Gated selector lever on a sloped gate box, bolted to a vertical face.
+    Notch angles are degrees to the operator's right (+X)."""
+    p = Part()
+    back_plate(p, .17, -.115, .08, [(-.06, -.098), (.06, -.098)])
+    zf, yb, yf = .17, .08, .035
+    slope = atan2(yb-yf, zf-.012)
+    p.prism("slate", [(.011, -.06), (zf, -.06), (zf, yf), (.011, yb)], 'x', -.08, .08, .004)
+    side_ports(p, .08)
+    p.lens((.045, -.02, zf), (0, 0, 1))
+    mid = V(0, (yb+yf)/2, (zf+.012)/2)
+    n = V(0, cos(slope), sin(slope))
+    gate = move(*mid) @ rot((1, 0, 0), degrees(slope))
+    us = [SEL_DEPTH*tan(radians(g)) for g in notches]
+    depth = max(SEL_DEPTH*tan(radians(abs(SEL_POCKET)))/cos(radians(g)) for g in notches)
+    with p.frame(gate):
+        gate_plate(p, min(us), max(us), ((-.075, .075), (-.065, .05)), us, depth)
+    root = obj(name, p)
+    obj("Lamp", lens_part((.045, -.02, zf), (0, 0, 1)), parent=root)
+    pivot_pt = mid - n*SEL_DEPTH
+    piv = obj("Pivot", None, tuple(pivot_pt), root, rot((1, 0, 0), degrees(slope)))
+    q = Part()
+    q.sphere("steel", (0, 0, 0), .02, 10, 5)
+    lever_shaft(q, .0, .5, .0105)
+    q.lathe("steel", (0, .495, 0), (0, 1, 0), [(0, .014), (.012, .014)], 10)
+    q.lathe("graphite", (0, .505, 0), (0, 1, 0),
+            [(0, .017), (.01, .021), (.05, .024), (.064, .02), (.07, .012)], 10)
+    g, b = notches[1], SEL_POCKET
+    lever = obj("Lever", q, (0, 0, 0), piv, rot((0, 0, 1), -g) @ rot((1, 0, 0), b))
+    obj("Hand", None, (0, .54, 0), lever)
+
+
+def selector_table():
+    # The user's table gate seen from the stand: PARK, a long gap, BUILD, a short gap, LEFT HIP.
+    selector([-25.0, 25.0/3, 25.0], "SelectorTable")
+
+
+def selector_3way():
+    selector([-25.0, 0.0, 25.0], "Selector3Way")
+
+
+def hand_wheel(parent=None, at=(0, 0, 0), m=None):
+    """Ø0.40 handwheel with a spinner on a flange bearing; bolts to a vertical face."""
+    p = Part()
+    p.span("deep_slate", (-.065, -.065, 0), (.065, .065, .016), .003)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            p.bolt((sx*.048, sy*.048, .016), (0, 0, 1))
+    p.lathe("deep_slate", (0, 0, .014), (0, 0, 1), [(0, .046), (.034, .046), (.046, .036)], 12)
+    p.lens((0, -.057, .016), (0, 0, 1), .0065, hood=False)
+    root = obj("HandWheel", p, at, parent, m)
+    obj("Lamp", lens_part((0, -.057, .016), (0, 0, 1), .0065), parent=root)
+    q = Part()
+    q.lathe("steel", (0, 0, -.1), (0, 0, 1), [(0, .018), (.11, .018)], 10)
+    q.lathe("steel", (0, 0, -.035), (0, 0, 1), [(0, .028), (.006, .036), (.05, .036), (.06, .028)], 12)
+    q.hexa("steel", (0, 0, .025), (0, 0, 1), .017, .012)
+    rim = .185
+    for k in range(3):
+        t = tau*k/3 + pi/2
+        d = V(cos(t), sin(t), 0)
+        q.sweep("steel", [d*.03 + V(0, 0, 0), d*.11 + V(0, 0, .012), d*(rim-.004) + V(0, 0, .02)], .0105, 8)
+    q.torus("graphite", (0, 0, .02), (0, 0, 1), rim, .0175, 28, 6)
+    q.lathe("steel", (rim, 0, .02), (0, 0, 1), [(0, .0075), (.05, .0075)], 8)
+    q.lathe("graphite", (rim, 0, .052), (0, 0, 1),
+            [(0, .012), (.008, .016), (.055, .017), (.068, .012)], 10)
+    wheel = obj("Wheel", q, (0, 0, .135), root)
+    obj("Hand", None, (rim, 0, .085), wheel)
+    return root
+
+
+def hand_wheel_glb():
+    hand_wheel()
+
+
+# Toggle clamps: handle open = straight up, closed = 110° toward the operator,
+# 20° below horizontal (foot.md H4/H5). Angles below are atan2(y, z) in the
+# clamp's side plane.
+HANDLE_CLOSED, HANDLE_OPEN, HANDLE_LEN = -20.0, 90.0, .30
+PUSH = dict(A=(0.0, .10), axis_y=.05, r=.04, l=.12)
+HOLD = dict(A=(.05, .10), D=(0.0, .18), b=(.06, .03), r=.06)
+
+
+def push_kinematics(psi):
+    """Push clamp: handle rotation psi (deg, 0 = closed) -> crank pin C, plunger pin B."""
+    A, yp, r, l = PUSH["A"], PUSH["axis_y"], PUSH["r"], PUSH["l"]
+    dy = yp - A[1]
+    c0 = pi + atan2(-dy, sqrt((r+l)**2 - dy*dy))  # crank toward -Z, collinear with the link
+    phi = c0 + radians(psi)
+    C = (A[0] + r*cos(phi), A[1] + r*sin(phi))
+    B = (C[0] - sqrt(l*l - (C[1]-yp)**2), yp)
+    return C, B, degrees(c0)
+
+
+def hold_kinematics(psi):
+    """Hold-down clamp: handle rotation psi -> C, B and arm opening (deg)."""
+    A, D, b, r = HOLD["A"], HOLD["D"], HOLD["b"], HOLD["r"]
+    B0 = (D[0]+b[0], D[1]+b[1])
+    l = hypot(B0[0]-A[0], B0[1]-A[1]) - r
+    c0 = atan2(B0[1]-A[1], B0[0]-A[0])
+    phi = c0 + radians(psi)
+    C = (A[0] + r*cos(phi), A[1] + r*sin(phi))
+    # B on its circle about D at distance l from C: circle-circle intersection.
+    rb = hypot(*b)
+    dx, dy = C[0]-D[0], C[1]-D[1]
+    d = hypot(dx, dy)
+    a = (rb*rb - l*l + d*d)/(2*d)
+    h = sqrt(max(rb*rb - a*a, 0))
+    mx, my = D[0] + a*dx/d, D[1] + a*dy/d
+    cands = [(mx + h*dy/d, my - h*dx/d), (mx - h*dy/d, my + h*dx/d)]
+    B = min(cands, key=lambda q: (q[0]-B0[0])**2 + (q[1]-B0[1])**2) if psi < 1 else \
+        min(cands, key=lambda q: (q[0]-hold_kinematics.prev[0])**2 + (q[1]-hold_kinematics.prev[1])**2)
+    hold_kinematics.prev = B
+    th = degrees(atan2(B[1]-D[1], B[0]-D[0]) - atan2(b[1], b[0]))
+    return C, B, -th, l, degrees(c0)
+
+
+hold_kinematics.prev = (0, 0)
+
+
+def handle_plates(q, A, C, x0, x1, grip_dir):
+    """Handle as a pair of yellow plates (A to C) yoked into one round bar."""
+    gd = V(0, sin(radians(grip_dir)), cos(radians(grip_dir)))
+    h1 = gd*.075
+    circles = [(0, 0, .018), (C[0]-A[0], C[1]-A[1], .013), (h1.z, h1.y, .015)]
+    outline = hull_circles(circles)
+    for s in (-1, 1):
+        q.prism("yellow", outline, 'x', s*x0 if s > 0 else -x1, s*x1 if s > 0 else -x0)
+    q.lathe("yellow", h1 - gd*.012, gd, [(0, .015), (.02, .015), (.03, .012), (HANDLE_LEN-.06, .012)], 10)
+    q.lathe("yellow", h1 + V(-x1, 0, 0), (1, 0, 0), [(0, .016), (2*x1, .016)], 10)
+    q.lathe("graphite", gd*(HANDLE_LEN-.11), gd,
+            [(0, .015), (.005, .018), (.115, .018), (.122, .015)], 10)
+    return gd*(HANDLE_LEN-.05)
+
+
+def pin_x(p, z, y, half, r=.0065, head=True):
+    """Pin along X through (y, z), with a head on each end."""
+    p.lathe("steel", (-half, y, z), (1, 0, 0), [(0, r), (2*half, r)], 8)
+    if head:
+        for s in (-1, 1):
+            p.lathe("steel", (s*half, y, z), (s, 0, 0), [(-.001, r*1.7), (.004, r*1.7)], 8, False)
+
+
+def toggle_push():
+    """Push toggle clamp: the handle drives a plunger toward -Z through an
+    over-centre link (foot.md H4/H5: its plunger pushes the jaw)."""
+    A, yp = PUSH["A"], PUSH["axis_y"]
+    C0, B0, c0 = push_kinematics(0)
+    p = Part()
+    p.span("deep_slate", (-.06, 0, -.25), (.06, .015, .045), .003)
+    for sx in (-1, 1):
+        for sz in (-.225, .02):
+            p.bolt((sx*.045, .015, sz), (0, 1, 0), .009, .006)
+    cheek = [(-.25, .014), (.035, .014), (.035, A[1]), (.02, A[1]+.03), (-.02, A[1]+.032),
+             (-.06, A[1]+.012), (-.25, .085)]
+    for s in (-1, 1):
+        p.prism("slate", cheek, 'x', .022 if s > 0 else -.032, .032 if s > 0 else -.022, .002)
+    p.span("slate", (-.022, .014, -.25), (.022, .085, -.19), .003)
+    p.lathe("slate", (0, yp, -.262), (0, 0, 1), [(0, .02), (.015, .024), (.03, .024)], 12)
+    pin_x(p, A[0], A[1], .036)
+    p.span("slate", (.034, .014, -.02), (.058, .04, .02), .002)
+    p.lens((.046, .027, .02), (0, 0, 1), .006, hood=False)
+    root = obj("ToggleClamp", p)
+    obj("Lamp", lens_part((.046, .027, .02), (0, 0, 1), .006), parent=root)
+    q = Part()
+    hand = handle_plates(q, A, C0, .016, .021, HANDLE_CLOSED)
+    pin_x(q, C0[0]-A[0], C0[1]-A[1], .021, .005, head=False)
+    handle = obj("Handle", q, (0, A[1], A[0]), root)
+    obj("Hand", None, tuple(hand), handle)
+    r = Part()
+    outline = hull_circles([(0, 0, .011), (B0[0]-C0[0], B0[1]-C0[1], .011)])
+    for s in (-1, 1):
+        r.prism("yellow", outline, 'x', .010 if s > 0 else -.015, .015 if s > 0 else -.010)
+    obj("Link", r, (0, C0[1], C0[0]), root)
+    s_ = Part()
+    s_.span("yellow", (-.009, -.012, -.012), (.009, .012, .016))
+    pin_x(s_, 0, 0, .016, .005, head=False)
+    s_.lathe("steel", (0, 0, -.01), (0, 0, -1), [(0, .011), (.205, .011)], 10)
+    s_.hexa("steel", (0, 0, -.19), (0, 0, -1), .016, .012)
+    s_.lathe("rubber", (0, 0, -.2), (0, 0, -1), [(0, .026), (.018, .026), (.022, .022)], 10)
+    obj("Plunger", s_, (0, B0[1], B0[0]), root)
+
+
+def toggle_hold():
+    """Hold-down toggle clamp (T2): the handle swings an arm with a pad."""
+    A, D, b = HOLD["A"], HOLD["D"], HOLD["b"]
+    C0, B0, _, l, c0 = hold_kinematics(0)
+    p = Part()
+    p.span("deep_slate", (-.06, 0, -.07), (.06, .015, .13), .003)
+    for sx in (-1, 1):
+        for sz in (-.05, .11):
+            p.bolt((sx*.045, .015, sz), (0, 1, 0), .009, .006)
+    p.span("slate", (-.04, .014, -.055), (.04, .06, .105), .003)
+    cheek = [(-.045, .058), (.105, .058), (.105, .1), (.075, .13), (.03, .2), (.0, .21),
+             (-.03, .2), (-.045, .17)]
+    for s in (-1, 1):
+        p.prism("slate", cheek, 'x', .024 if s > 0 else -.036, .036 if s > 0 else -.024, .002)
+    pin_x(p, A[0], A[1], .04)
+    pin_x(p, D[0], D[1], .04)
+    p.lens((.0, .037, .105), (0, 0, 1), .006, hood=False)
+    root = obj("ToggleClampHold", p)
+    obj("Lamp", lens_part((0, .037, .105), (0, 0, 1), .006), parent=root)
+    q = Part()
+    hand = handle_plates(q, A, C0, .015, .021, HANDLE_CLOSED)
+    pin_x(q, C0[0]-A[0], C0[1]-A[1], .021, .005, head=False)
+    handle = obj("Handle", q, (0, A[1], A[0]), root)
+    obj("Hand", None, tuple(hand), handle)
+    r = Part()
+    outline = hull_circles([(0, 0, .01), (B0[0]-C0[0], B0[1]-C0[1], .01)])
+    for s in (-1, 1):
+        r.prism("yellow", outline, 'x', .009 if s > 0 else -.014, .014 if s > 0 else -.009)
+    obj("Link", r, (0, C0[1], C0[0]), root)
+    a = Part()
+    a.prism("yellow", hull_circles([(0, 0, .02), (b[0], b[1], .015)]), 'x', -.008, .008)
+    a.prism("yellow", [(.0, -.016), (-.265, -.016), (-.275, -.006), (-.275, .012), (-.26, .018), (0, .018)],
+            'x', -.008, .008, .002)
+    pin_x(a, b[0], b[1], .014, .005, head=False)
+    tip = -.25
+    a.lathe("steel", (0, .045, tip), (0, -1, 0), [(0, .008), (.155, .008)], 8)
+    a.hexa("steel", (0, .018, tip), (0, 1, 0), .013, .01)
+    a.hexa("steel", (0, -.016, tip), (0, -1, 0), .013, .01)
+    a.lathe("rubber", (0, -.094, tip), (0, -1, 0), [(0, .022), (.018, .022), (.022, .018)], 10)
+    obj("Arm", a, (0, D[1], D[0]), root)
+
+
+# -------------------------------------------------------------------- mounts
+
+def control_post():
+    """P1 post for one lever (jog or selector) with its hose pair to a floor duct."""
+    p = Part()
+    top = base_plate(p, .3, .3, ax=.11, az=.11)
+    p.span("slate", (-.05, top-.001, -.05), (.05, POST_TOP-.011, .05), .006)
+    p.span("slate", (-.062, POST_TOP-.012, -.062), (.062, POST_TOP, .062))
+    for s in (-1, 1):
+        p.prism("slate", [(s*.049, top-.001), (s*.13, top-.001), (s*.049, top+.1)], 'x', -.006, .006)
+    for y in (.2,):
+        for s in (-1, 1):
+            p.span("steel", (s*.049 if s > 0 else -.088, y-.011, -.017), (.088 if s > 0 else -.049, y+.011, .017))
+    duct_cover(p, -.16, -.55)
+    root = obj("ControlPost", p)
+    h = Part()
+    for s in (-1, 1):
+        x = s*PORT_X
+        path = fillet([(x, POST_MOUNT_Y+PORT_Y+.003, POST_FACE+PORT_Z), (x, .41, POST_FACE+PORT_Z),
+                       (s*.07, .29, .0), (s*.07, .11, 0), (s*.07, .062, -.06), (s*.07, .062, -.15),
+                       (s*.07, .025, -.22)], .05, 2)
+        h.sweep("rubber", path, .012, 6)
+    obj("Hoses", h, parent=root)
+    obj("Mount_Control", None, (0, POST_MOUNT_Y, POST_FACE), root)
+
+
+CONSOLE_TILT = 15.0
+CONSOLE_TOP = .90
+CONSOLE_SLOTS = (-.17, 0.0, .17)
+
+
+def console_pedestal():
+    """P2 console for up to three console jog levers, one lamp each."""
+    p = Part()
+    w, d = .6, .35
+    yf = CONSOLE_TOP - d/2*tan(radians(CONSOLE_TILT))
+    yb = CONSOLE_TOP + d/2*tan(radians(CONSOLE_TILT))
+    p.span("deep_slate", (-w/2+.02, 0, -d/2+.02), (w/2-.02, .1, d/2-.06), .004)
+    for sx in (-1, 1):
+        for sz in (-.1, .06):
+            p.span("deep_slate", (sx*(w/2-.03)-.035, 0, sz-.035), (sx*(w/2-.03)+.035, .012, sz+.035), .002)
+            p.anchor(sx*(w/2-.005), .012, sz)
+    p.prism("slate", [(-d/2, .099), (d/2, .099), (d/2, yf), (-d/2, yb)], 'x', -w/2, w/2, .006)
+    lid = move(0, CONSOLE_TOP, 0) @ rot((1, 0, 0), CONSOLE_TILT)
+    with p.frame(lid):
+        p.span("slate", (-w/2-.01, -.004, -d/2-.012), (w/2+.01, .012, d/2+.012), .003)
+        p.span("slate", (-w/2+.01, .011, -d/2), (w/2-.01, .05, -d/2+.05), .003)
+        for u in CONSOLE_SLOTS:
+            p.lens((u+.07, .03, -d/2+.05), (0, 0, 1), .009)
+        for su in (-w/2+.02, w/2-.02):
+            for sv in (-d/2+.075, d/2-.01):
+                p.lathe("steel", (su, .011, sv), (0, 1, 0), [(0, .006), (.003, .006)], 6, False)
+    # Side door with hinges and latch on +X.
+    p.span("slate", (w/2-.001, .17, -.135), (w/2+.004, .78, .135), .002)
+    for y in (.25, .7):
+        p.lathe("steel", (w/2+.008, y-.03, -.14), (0, 1, 0), [(0, .009), (.06, .009)], 8)
+        p.span("steel", (w/2-.001, y-.022, -.14), (w/2+.006, y+.022, -.12))
+    p.span("graphite", (w/2+.003, .45, .09), (w/2+.016, .53, .112), .002)
+    p.span("graphite", (w/2+.014, .485, .07), (w/2+.026, .497, .112), .002)
+    # Cable gland at the base, conduit down into the floor duct.
+    p.hexa("steel", (.06, .18, -d/2), (0, 0, -1), .022, .016)
+    p.lathe("steel", (.06, .18, -d/2-.015), (0, 0, -1), [(0, .016), (.012, .014), (.016, .01)], 10)
+    p.sweep("rubber", fillet([(.06, .18, -d/2-.02), (.06, .18, -.25), (.06, .02, -.25)], .05, 5), .011, 8)
+    duct_cover(p, -d/2+.02, -.55)
+    root = obj("ConsolePedestal", p)
+    for i, u in enumerate(CONSOLE_SLOTS, 1):
+        obj(f"Lamp_{i}", lens_part(lid @ V(u+.07, .03, -d/2+.05), lid.to_3x3() @ V(0, 0, 1), .009), parent=root)
+        obj(f"Mount_{i}", None, tuple(lid @ V(u, .012, .02)), root, rot((1, 0, 0), CONSOLE_TILT))
+
+
+# ------------------------------------------------------------ shared fittings
+
+def clevis_bracket(p, pin_y, gap=.05, t=.016, plate=(.16, .016, .13)):
+    """Fixed clevis (T1): base plate, two cheeks, pin and bolted keeper plate.
+    The base plate's underside is y = 0; the pin axis is X at pin_y."""
+    pw, pt, pd = plate
+    p.span("deep_slate", (-pw/2, 0, -pd/2), (pw/2, pt, pd/2), .003)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            p.bolt((sx*(pw/2-.018), pt, sz*(pd/2-.018)), (0, 1, 0), .01, .007)
+    R = .045
+    outline = [(-R, pt-.001), (R, pt-.001)] + [(R*cos(pi*k/8), pin_y + R*sin(pi*k/8)) for k in range(9)]
+    for s in (-1, 1):
+        x0 = gap/2 if s > 0 else -gap/2-t
+        p.prism("slate", outline, 'x', x0, x0+t, .002)
+    half = gap/2 + t
+    p.lathe("steel", (-half-.006, pin_y, 0), (1, 0, 0), [(0, .016), (2*half+.012, .016)], 12)
+    p.lathe("steel", (-half-.006, pin_y, 0), (-1, 0, 0), [(-.001, .025), (.006, .025)], 12)
+    p.span("steel", (half-.001, pin_y-.045, -.016), (half+.006, pin_y+.02, .016), .001)
+    p.bolt((half+.006, pin_y-.032, 0), (1, 0, 0), .007, .005)
+
+
+def clevis_bracket_glb():
+    p = Part()
+    clevis_bracket(p, .075)
+    root = obj("ClevisBracket", p)
+    obj("Pin", None, (0, .075, 0), root)
+
+
+CYL_L0, CYL_STROKE = .66, .25
+
+
+def cylinder():
+    """Hydraulic cylinder: base pin at the origin, rod toward -Z.
+    BaseClevis is fixed; Barrel pivots about X; Barrel/Rod slides along -Z."""
+    p = Part()
+    with p.frame(move(0, -.075, 0)):
+        clevis_bracket(p, .075)
+    obj("BaseClevis", p)
+    q = Part()
+    q.lathe("yellow", (-.022, 0, 0), (1, 0, 0), [(0, .03), (.044, .03)], 14)
+    q.span("yellow", (-.022, -.024, -.07), (.022, .024, -.012), .003)
+    q.span("yellow", (-.056, -.056, -.12), (.056, .056, -.065), .005)
+    q.lathe("yellow", (0, 0, -.121), (0, 0, -1), [(0, .046), (.272, .046)], 20)
+    q.span("yellow", (-.056, -.056, -.44), (.056, .056, -.39), .005)
+    q.hexa("steel", (0, 0, -.44), (0, 0, -1), .034, .015)
+    q.lathe("rubber", (0, 0, -.454), (0, 0, -1), [(0, .026), (.006, .026)], 12)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            q.lathe("steel", (sx*.046, sy*.046, -.068), (0, 0, -1), [(0, .006), (.37, .006)], 6)
+            q.hexa("steel", (sx*.046, sy*.046, -.065), (0, 0, 1), .009, .008)
+            q.hexa("steel", (sx*.046, sy*.046, -.44), (0, 0, -1), .009, .008)
+    for z in (-.0925, -.415):
+        q.hexa("steel", (0, .056, z), (0, 1, 0), .011, .014)
+        q.lathe("steel", (-.004, .066, z), (1, 0, 0), [(0, .008), (.036, .008)], 8)
+        q.hexa("steel", (.03, .066, z), (1, 0, 0), .0105, .02)
+    barrel = obj("Barrel", q)
+    r = Part()
+    r.lathe("steel", (0, 0, .03), (0, 0, 1), [(0, .022), (.52, .022)], 14)
+    r.span("yellow", (-.02, -.024, .012), (.02, .024, .055), .003)
+    r.lathe("yellow", (-.022, 0, 0), (1, 0, 0), [(0, .03), (.044, .03)], 14)
+    rod = obj("Rod", r, (0, 0, -CYL_L0), barrel)
+    obj("RodPin", None, (0, 0, 0), rod)
+
+
+THREAD_PITCH = .012
+
+
+def thread_map(o):
+    """Thread look on the lead screw without modelling threads (B8): a packed
+    16 x 64 normal map of V-ridges, UV u along the axis at one pitch per tile."""
+    img = bpy.data.images.new("Thread", width=64, height=4)
+    img.colorspace_settings.name = 'Non-Color'   # before the pixels: changing it reloads the image
+    px = []
+    for j in range(4):
+        for i in range(64):
+            u = i/64
+            slope = 1.6 if u < .5 else -1.6       # flank of a V thread
+            n = Vector((-slope, 0, 1)).normalized()
+            px += [n.x*.5+.5, n.y*.5+.5, n.z*.5+.5, 1]
+    img.pixels[:] = px
+    img.update()
+    img.file_format = 'PNG'
+    img.pack()
+    mat = MATS["steel_thread"]
+    nt = mat.node_tree
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = img
+    nm = nt.nodes.new("ShaderNodeNormalMap")
+    nm.inputs["Strength"].default_value = .8
+    nt.links.new(tex.outputs["Color"], nm.inputs["Color"])
+    nt.links.new(nm.outputs["Normal"], nt.nodes["Principled BSDF"].inputs["Normal"])
+    me = o.data
+    uv = me.uv_layers.new(name="UVMap")
+    for loop in me.loops:
+        co = me.vertices[loop.vertex_index].co
+        uv.data[loop.index].uv = (co.x/THREAD_PITCH, (atan2(co.z, co.y)/tau) % 1)
+
+
+def lead_screw(parent=None, at=(0, 0, 0)):
+    """Lead screw, bronze nut block with a yellow carriage plate, two bearing
+    blocks on a slate bed. Screw along X at y = 0.075."""
+    p = Part()
+    ya = .075
+    p.span("slate", (-.43, 0, -.08), (.43, .02, .08), .004)
+    for x in (-.38, .38):
+        p.span("deep_slate", (x-.03, .019, -.07), (x+.03, .035, .07), .002)
+        p.prism("deep_slate", [(-.05, .034), (.05, .034), (.05, ya), (.035, ya+.035), (-.035, ya+.035), (-.05, ya)],
+                'x', x-.028, x+.028, .003)
+        p.lathe("deep_slate", (x-.034, ya, 0), (1, 0, 0), [(0, .034), (.068, .034)], 14)
+        for sz in (-1, 1):
+            p.bolt((x, .035, sz*.058), (0, 1, 0), .009, .006)
+    for x in (-.25, -.08, .08, .25):
+        for sz in (-1, 1):
+            p.lathe("graphite", (x, .019, sz*.06), (0, 1, 0), [(0, .007), (.002, .007)], 6, False)
+    root = obj("LeadScrew", p, at, parent)
+    q = Part()
+    q.lathe("steel_thread", (-.44, 0, 0), (1, 0, 0), [(0, .016), (.01, .019), (.87, .019), (.88, .016)], 12)
+    screw = obj("Screw", q, (0, ya, 0), root)
+    thread_map(screw)
+    r = Part()
+    r.span("bronze", (-.04, -.035, -.035), (.04, .035, .035), .004)
+    r.span("yellow", (-.07, .034, -.07), (.07, .048, .07), .003)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            r.bolt((sx*.05, .048, sz*.05), (0, 1, 0), .008, .006)
+    obj("Nut", r, (0, ya, 0), root)
+    obj("Mount_Wheel", None, (.414, ya, 0), root, rot((0, 1, 0), 90))
+    return root
+
+
+def lead_screw_glb():
+    lead_screw()
+
+
+def slewing_ring():
+    """Slewing ring with an external gear on the yellow rotor, driven by a
+    pinion from a motor and gearbox on the fixed ring. Axis +Z, mount face z = 0."""
+    p = Part()
+    n = 36
+    outer = [(.47*cos(tau*k/n), .47*sin(tau*k/n)) for k in range(n)]
+    inner = [(.30*cos(tau*k/n), .30*sin(tau*k/n)) for k in range(n)]
+    ring_rings = [[V(x, y, 0) for x, y in outer], [V(x, y, .05) for x, y in outer],
+                  [V(x, y, .05) for x, y in inner], [V(x, y, 0) for x, y in inner]]
+    p.loft(ring_rings, "slate", closed=True)
+    for k in range(8):
+        t = tau*(k+.5)/8
+        if abs(t - pi/2) < .5:
+            continue
+        p.bolt((.44*cos(t), .44*sin(t), .05), (0, 0, 1), .012, .008)
+    # Motor bracket at the top of the fixed ring.
+    for s in (-1, 1):
+        p.span("slate", (min(s*.045, s*.062), .40, .049), (max(s*.045, s*.062), .52, .136), .003)
+    p.span("slate", (-.075, .39, .135), (.075, .52, .235), .006)
+    p.lathe("graphite", (0, .455, .234), (0, 0, 1), [(0, .055), (.17, .055), (.18, .045)], 16)
+    p.span("graphite", (-.03, .505, .28), (.03, .54, .34), .004)
+    root = obj("SlewingRing", p)
+    q = Part()
+    ro, ri = .37, .24
+    rr = [[V(ro*cos(tau*k/n), ro*sin(tau*k/n), z) for k in range(n)] for z in (.05, .1)]
+    ri_ = [[V(ri*cos(tau*k/n), ri*sin(tau*k/n), z) for k in range(n)] for z in (.1, .02)]
+    q.loft(rr + ri_, "yellow", closed=True)
+    for k in range(n):
+        t = tau*k/n
+        m = move(0, 0, 0) @ rot((0, 0, 1), degrees(t))
+        with q.frame(m):
+            q.prism("yellow", [(ro-.002, -.011), (ro+.022, -.006), (ro+.022, .006), (ro-.002, .011)], 'z', .055, .095)
+    for k in range(6):
+        t = tau*k/6
+        q.bolt((.305*cos(t), .305*sin(t), .1), (0, 0, 1), .012, .008)
+    rotor = obj("Rotor", q, (0, 0, 0), root)
+    r = Part()
+    r.lathe("steel", (0, 0, .045), (0, 0, 1), [(0, .028), (.06, .028)], 12)
+    for k in range(12):
+        with r.frame(rot((0, 0, 1), 30*k)):
+            r.prism("steel", [(.026, -.006), (.039, -.004), (.039, .004), (.026, .006)], 'z', .05, .1)
+    r.lathe("steel", (0, 0, .1), (0, 0, 1), [(0, .014), (.04, .014)], 8)
+    obj("Pinion", r, (0, .37+.022+.034, 0), root)
+
+
+def rail_carriage():
+    """Linear rail on a slate base with a carriage of two blocks and a yellow plate."""
+    p = Part()
+    p.span("slate", (-.5, 0, -.045), (.5, .03, .045), .004)
+    p.prism("steel", [(-.0125, .029), (.0125, .029), (.0125, .038), (.009, .042), (.0125, .046),
+                      (.0125, .055), (-.0125, .055), (-.0125, .046), (-.009, .042), (-.0125, .038)],
+            'x', -.48, .48)
+    for k in range(4):
+        x = -.36 + k*.24
+        p.lathe("graphite", (x, .054, 0), (0, 1, 0), [(0, .005), (.0015, .005)], 6, False)
+    for s in (-1, 1):
+        p.span("deep_slate", (min(s*.48, s*.5), .029, -.03), (max(s*.48, s*.5), .07, .03), .003)
+        p.lathe("rubber", (s*.48, .055, 0), (-s, 0, 0), [(0, .012), (.014, .012)], 8)
+        p.bolt((s*.49, .07, 0), (0, 1, 0), .006, .004)
+    root = obj("RailCarriage", p)
+    q = Part()
+    for x in (-.09, .09):
+        q.span("slate", (x-.035, -.017, -.035), (x+.035, .016, .035), .003)
+        q.span("graphite", (x-.04, -.012, -.03), (x-.034, .012, .03))
+        q.span("graphite", (x+.034, -.012, -.03), (x+.04, .012, .03))
+    q.span("yellow", (-.15, .015, -.045), (.15, .029, .045), .003)
+    for x in (-.09, .09):
+        for sz in (-1, 1):
+            q.bolt((x, .029, sz*.025), (0, 1, 0), .006, .004)
+    car = obj("Carriage", q, (0, .055, 0), root)
+    obj("Mount_Member", None, (0, .029, 0), car)
+
+
+def valve_block():
+    """Standalone valve block (manifold) with two port pairs, on a foot plate."""
+    p = Part()
+    p.span("deep_slate", (-.11, 0, -.07), (.11, .012, .07), .002)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            p.bolt((sx*.095, .012, sz*.055), (0, 1, 0), .008, .005)
+    p.span("deep_slate", (-.08, .011, -.05), (.08, .11, .05), .004)
+    for sx in (-.06, .06):
+        for sz in (-.032, .032):
+            p.lathe("steel", (sx, .109, sz), (0, 1, 0), [(0, .007), (.003, .007)], 6, False)
+    for x in (-.05, -.016, .016, .05):
+        p.hexa("steel", (x, .07, .05), (0, 0, 1), .011, .015)
+        p.lathe("steel", (x, .07, .064), (0, 0, 1), [(0, .008), (.02, .008), (.022, .0105)], 8)
+    p.lathe("graphite", (-.081, .06, 0), (-1, 0, 0), [(0, .022), (.04, .022), (.044, .018)], 12)
+    root = obj("ValveBlock", p)
+    obj("Ports", None, (0, .07, .086), root)
+
+
+def status_lamp():
+    """Pilot lamp under a hood (T1), on a small foot plate."""
+    p = Part()
+    p.span("deep_slate", (-.06, 0, -.05), (.06, .008, .05), .002)
+    for sx in (-1, 1):
+        p.bolt((sx*.045, .008, -.03), (0, 1, 0), .007, .004)
+    p.prism("slate", [(-.04, .007), (.03, .007), (.04, .06), (.04, .085), (-.04, .085)], 'x', -.04, .04, .004)
+    p.prism("slate", [(.02, .087), (.062, .087), (.062, .081), (.04, .072), (.02, .072)], 'x', -.05, .05, .002)
+    for s in (-1, 1):
+        p.prism("slate", [(.039, .086), (.062, .086), (.039, .045)], 'x', s*.044-.006, s*.044+.006)
+    c = V(0, .047, .039)
+    a = V(0, sin(radians(18)), cos(radians(18)))
+    p.lathe("graphite", c - a*.004, a, [(0, .03), (.008, .03), (.01, .027)], 16)
+    root = obj("StatusLamp", p)
+    obj("Lens", lens_part(c + a*.006, a, .022), parent=root)
+
+
+# ---------------------------------------------------------- platform fittings
+
+RAIL_R = .024
+RAIL_TOP, RAIL_MID = 1.10, .55
+POST_OFF = .035     # rail post centre from the edge beam's outer face
+
+
+def cuff(p, center, axis, length=.05):
+    a = Vector(axis).normalized()
+    p.lathe("graphite", Vector(center) - a*length/2, a, [(0, RAIL_R+.004), (length, RAIL_R+.004)], 8)
+
+
+def rail_post(p, x=0.0, top=RAIL_TOP, mid=RAIL_MID, rails=(1, 0, 0)):
+    """Ø48 post on a side clamp bolted to an edge beam's outer face (z = 0,
+    walking surface y = 0); tees at mid and top rail."""
+    z = POST_OFF
+    p.span("slate", (x-.045, -.14, -.001), (x+.045, -.01, .01))
+    for by, bx in ((-.03, -.033), (-.12, .033)):
+        p.bolt((x+bx, by, .01), (0, 0, 1), .008, .005)
+    for y in (-.05, -.10):
+        p.span("slate", (x-.032, y-.012, .005), (x+.032, y+.012, z+.034))
+    p.lathe("ochre", (x, -.13, z), (0, 1, 0), [(0, RAIL_R), (top+.13, RAIL_R)], 8)
+    p.lathe("graphite", (x, top-.02, z), (0, 1, 0), [(0, RAIL_R+.004), (.03, RAIL_R+.004), (.04, RAIL_R*.6)], 8)
+    for y in (mid, top):
+        cuff(p, (x, y, z), rails, .07)
+
+
+def rail_post_glb():
+    p = Part()
+    rail_post(p)
+    root = obj("RailPost", p)
+    obj("TopRail", None, (0, RAIL_TOP, POST_OFF), root)
+    obj("MidRail", None, (0, RAIL_MID, POST_OFF), root)
+
+
+def handrail_bay():
+    """One 1.5 m R1 bay: two posts, top and mid rails, toe board."""
+    p = Part()
+    for x in (-.75, .75):
+        rail_post(p, x)
+        p.span("slate", (x-.02, .04, -.009), (x+.02, .1, POST_OFF-RAIL_R+.002), .001)
+    for y in (RAIL_TOP, RAIL_MID):
+        p.lathe("ochre", (-.78, y, POST_OFF), (1, 0, 0), [(0, RAIL_R), (1.56, RAIL_R)], 8)
+    p.span("slate", (-.78, 0, -.008), (.78, .15, 0))
+    root = obj("HandrailBay", p)
+    obj("Mount_Beam", None, (0, 0, 0), root)
+
+
+# Stair S1: riser 0.17, going 0.30, C200 stringers, 0.90 between webs.
+RISE, GOING, STEPS = .17, .30, 6
+WEB_X, WEB_T, FLANGE = .45, .008, .075
+TREAD_T = .03
+SLOPE = RISE/GOING
+STR_TOP = .025                 # stringer top edge above the nosing line (vertical)
+STR_DEPTH = .20/cos(atan(SLOPE))
+
+
+def nosing_y(z):
+    return RISE + SLOPE*(-z)
+
+
+def stair_tread(p, x0=0, y0=0, z0=0):
+    """Open grating tread with a yellow nosing, on two angle cleats; local
+    origin at the nosing's top front edge, centre of width."""
+    with p.frame(move(x0, y0, z0)):
+        p.span("deck", (-WEB_X, -TREAD_T, -GOING), (WEB_X, 0, -.05))
+        p.span("yellow", (-WEB_X, -TREAD_T, -.05), (WEB_X, .001, 0))
+        for s in (-1, 1):
+            xi = s*WEB_X
+            p.span("slate", (min(xi, xi-s*.006), -.1, -.27), (max(xi, xi-s*.006), -TREAD_T, -.03))
+            p.span("slate", (min(xi, xi-s*.06), -TREAD_T-.006, -.27), (max(xi, xi-s*.06), -TREAD_T, -.03))
+            p.bolt((xi-s*.006, -.065, -.15), (-s, 0, 0), .009, .006)
+
+
+def stair_tread_glb():
+    p = Part()
+    stair_tread(p)
+    obj("StairTread", p)
+
+
+def foot_plate(p, x):
+    """Stringer foot plate 200 x 150 x 15 with two anchors and a cleat."""
+    s = 1 if x > 0 else -1
+    xc = x
+    p.span("deep_slate", (xc-.08, 0, -.095), (xc+.08, .015, .115), .002)
+    for dx in (-.055, .055):
+        p.anchor(xc+dx, .015, .065)
+    p.span("slate", (xc-s*.004-(.012 if s > 0 else 0), .014, -.06), (xc-s*.004+(0 if s > 0 else .012), .08, -.0), .001)
+    p.bolt((xc-s*.016, .05, -.03), (-s, 0, 0), .008, .005)
+
+
+def stringer_foot_plate_glb():
+    p = Part()
+    foot_plate(p, 0.0)
+    obj("StringerFootPlate", p)
+
+
+def stringer(p, s, z_top_end):
+    """One C200 stringer: web against the treads, flanges outward."""
+    top = lambda z: nosing_y(z) + STR_TOP
+    band = lambda off0, off1: [(.6, top(.6)-off0), (-2.0, top(-2.0)-off0), (-2.0, top(-2.0)-off1), (.6, top(.6)-off1)]
+    cuts = [(0, 1, -.015), (1, 0, -z_top_end), (0, -1, STEPS*RISE-.04), (-1, 0, .12)]
+
+    def clipped(poly):
+        for c in cuts:
+            poly = clip(poly, *c)
+        return poly
+    web = clipped(band(0, STR_DEPTH))
+    x0 = s*WEB_X
+    p.prism("slate", web, 'x', min(x0, x0+s*WEB_T), max(x0, x0+s*WEB_T))
+    ft = .008/cos(atan(SLOPE))
+    xo = x0 + s*WEB_T
+    for o0, o1 in ((0, ft), (STR_DEPTH-ft, STR_DEPTH)):
+        poly = clipped(band(o0, o1))
+        if len(poly) >= 3:
+            p.prism("slate", poly, 'x', min(xo, xo+s*FLANGE), max(xo, xo+s*FLANGE))
+    return web
+
+
+def stair_rail_side(p, s):
+    """R3 rail on one side: posts on brackets off the stringer web, top rail
+    0.95 over the nosing line running 0.3 m past the bottom nosing with a
+    downturn, mid rail at 0.50."""
+    x = s*(WEB_X + WEB_T + FLANGE + .035)
+    posts = [-.02, -.74, -1.42]
+    for z in posts:
+        yb = nosing_y(z) + STR_TOP - STR_DEPTH/2
+        xw = s*(WEB_X+WEB_T)
+        p.span("slate", (min(xw, x+s*.03)-.0, yb-.03, z-.035), (max(xw, x+s*.03), yb+.03, z+.035), .003)
+        p.lathe("ochre", (x, yb-.02, z), (0, 1, 0), [(0, RAIL_R), (nosing_y(z)+.95-yb+.02+.01, RAIL_R)], 8)
+        for h in (.50, .95):
+            cuff(p, (x, nosing_y(z)+h, z), (0, SLOPE, -1), .06)
+    yb0 = nosing_y(0) + .95
+    path = fillet([(x, yb0-.12, .32), (x, yb0, .32), (x, yb0, 0), (x, nosing_y(-1.55)+.95, -1.55)], .08, 5)
+    p.sweep("ochre", path, RAIL_R, 8)
+    p.lathe("graphite", (x, yb0-.12, .32), (0, -1, 0), [(-.001, RAIL_R+.003), (.012, RAIL_R+.003)], 8)
+    cuff(p, (x, nosing_y(-1.55)+.95, -1.55), (0, SLOPE, -1), .03)
+    p.lathe("ochre", (x, nosing_y(posts[0])+.5, posts[0]), (0, SLOPE, -1),
+            [(0, RAIL_R), ((posts[0]-posts[-1])*sqrt(1+SLOPE*SLOPE), RAIL_R)], 8)
+
+
+def stair_flight():
+    """Reference S1 flight: 6 risers (1.02 m) at 0.30 goings, rising toward -Z.
+    Origin on the floor at the bottom nosing line, centre of width; the top
+    nosing (the landing edge) is at (0, 1.02, -1.50)."""
+    p = Part()
+    z_top = -(STEPS-1)*GOING
+    for s in (-1, 1):
+        stringer(p, s, z_top)
+        foot_plate(p, s*(WEB_X+WEB_T/2))
+        xo = s*(WEB_X+WEB_T)
+        p.span("slate", (min(xo, xo+s*.008), .84, z_top+.002), (max(xo, xo+s*.008), .96, z_top+.08), .001)
+        p.span("slate", (min(xo, xo+s*.07), .84, z_top), (max(xo, xo+s*.07), .96, z_top+.008), .001)
+        for y in (.87, .93):
+            p.bolt((xo+s*.045, y, z_top+.008), (0, 0, 1), .008, .005)
+        stair_rail_side(p, s)
+    for k in range(1, STEPS):
+        stair_tread(p, 0, k*RISE, -(k-1)*GOING)
+    root = obj("StairFlight", p)
+    obj("Mount_Landing", None, (0, STEPS*RISE, z_top), root)
+
+
+def landing():
+    """Landing L: 1.05 x 1.0 deck at 1.02 m on four SHS 100 posts; front
+    (stair) edge at z = 0 with a yellow nosing, R1 rails on the other sides."""
+    p = Part()
+    top, w, d = STEPS*RISE, .525, 1.0
+    beam_bot = top - .04 - .15
+    p.span("deck", (-w, top-.04, -d), (w, top, -.05), .002)
+    p.span("yellow", (-w, top-.04, -.05), (w, top+.001, 0), .002)
+
+    def channel(axis, lo, hi, web_at, flange_dir):
+        # C150: web plane at web_at on the cross axis, flanges toward flange_dir.
+        if axis == 'x':
+            z0, z1 = sorted((web_at, web_at+flange_dir*.008))
+            p.span("slate", (lo, beam_bot, z0), (hi, top-.04, z1))
+            z2 = web_at + flange_dir*.075
+            for y0, y1 in ((beam_bot, beam_bot+.009), (top-.049, top-.04)):
+                p.span("slate", (lo, y0, min(web_at, z2)), (hi, y1, max(web_at, z2)))
+        else:
+            x0, x1 = sorted((web_at, web_at+flange_dir*.008))
+            p.span("slate", (x0, beam_bot, lo), (x1, top-.04, hi))
+            x2 = web_at + flange_dir*.075
+            for y0, y1 in ((beam_bot, beam_bot+.009), (top-.049, top-.04)):
+                p.span("slate", (min(web_at, x2), y0, lo), (max(web_at, x2), y1, hi))
+    channel('x', -w-.008, w+.008, 0, -1)
+    channel('x', -w-.008, w+.008, -d, 1)
+    for s in (-1, 1):
+        channel('z', -d+.008, -.008, s*(w+.008), -s)
+    for x in (-.45, .45):
+        for z in (-.07, -.93):
+            p.span("slate", (x-.05, .039, z-.05), (x+.05, beam_bot-.011, z+.05), .006)
+            p.span("slate", (x-.06, beam_bot-.012, z-.06), (x+.06, beam_bot+.001, z+.06), .002)
+            base_plate(p, .3, .3, at=(x, z), ax=.11, az=.11)
+    # Rails on the open sides: posts on the side beams, corner posts on brackets.
+    for s in (-1, 1):
+        xb = s*(w+.008)
+        for z, corner in ((-.05, False), (-1.04, True)):
+            with p.frame(move(xb, top, z) @ rot((0, 1, 0), 90*s)):
+                rail_post(p, 0, rails=(1, 0, 0))
+            p.span("slate", (min(xb, xb+s*.013), top+.05, z-.02), (max(xb, xb+s*.013), top+.1, z+.02), .001)
+            if corner:
+                p.span("slate", (min(xb, xb+s*.07), top-.18, -1.07), (max(xb, xb+s*.07), top-.06, -.95), .002)
+        xp = s*(w+.008+POST_OFF)
+        for y in (RAIL_TOP, RAIL_MID):
+            path = fillet([(xp, top+y, -.03), (xp, top+y, -1.04), (0, top+y, -1.04)], .08, 4)
+            p.sweep("ochre", path, RAIL_R, 8)
+        p.span("slate", (min(xb, xb-s*.008), top-.04, -d), (max(xb, xb-s*.008), top+.15, -.05))
+    p.span("slate", (-w-.008, top-.04, -d-.008), (w+.008, top+.15, -d))
+    root = obj("Landing", p)
+    obj("Mount_Stair", None, (0, top, 0), root)
+
+
+# ------------------------------------------------------------------ registry
+
+PARTS = [
+    ("grab_handle", grab_handle),
+    ("lock_pin", lock_pin_glb),
+    ("brace_slide", brace_slide),
+    ("jog_lever", jog_lever),
+    ("jog_lever_console", jog_lever_console),
+    ("selector_table", selector_table),
+    ("selector_3way", selector_3way),
+    ("hand_wheel", hand_wheel_glb),
+    ("toggle_clamp", toggle_push),
+    ("toggle_clamp_hold", toggle_hold),
+    ("control_post", control_post),
+    ("console_pedestal", console_pedestal),
+    ("cylinder", cylinder),
+    ("clevis_bracket", clevis_bracket_glb),
+    ("lead_screw", lead_screw_glb),
+    ("slewing_ring", slewing_ring),
+    ("rail_carriage", rail_carriage),
+    ("valve_block", valve_block),
+    ("status_lamp", status_lamp),
+    ("rail_post", rail_post_glb),
+    ("handrail_bay", handrail_bay),
+    ("stair_tread", stair_tread_glb),
+    ("stringer_foot_plate", stringer_foot_plate_glb),
+    ("stair_flight", stair_flight),
+    ("landing", landing),
+]
+
+
+def export(name):
+    OUT.mkdir(exist_ok=True)
+    bpy.ops.export_scene.gltf(filepath=str(OUT/f"{name}.glb"), export_format='GLB', export_yup=True,
+                              export_animations=False, export_cameras=False, export_lights=False,
+                              export_extras=False)
+
+
+def triangles():
+    total = 0
+    for o in bpy.context.scene.objects:
+        if o.type == 'MESH':
+            o.data.calc_loop_triangles()
+            total += len(o.data.loop_triangles)
+    return total
+
+
+def kinematics_tables():
+    rows = ["Push toggle (toggle_clamp): handle psi -> plunger z offset from closed (m), link angle (deg)"]
+    C0, B0, c0 = push_kinematics(0)
+    for psi in range(0, 111, 10):
+        C, B, _ = push_kinematics(psi)
+        link = degrees(atan2(B[1]-C[1], B[0]-C[0]) - atan2(B0[1]-C0[1], B0[0]-C0[0]))
+        rows.append(f"  psi {psi:3d}: plunger dz {B[0]-B0[0]:+.4f}, link rot.x {-link:+.2f}")
+    rows.append("Hold toggle (toggle_clamp_hold): handle psi -> arm rot.x (deg), link rot.x (deg)")
+    hold_kinematics(0)
+    _, B0h, _, _, _ = hold_kinematics(0)
+    C0h = hold_kinematics(0)[0]
+    for psi in range(0, 111, 10):
+        C, B, arm, l, _ = hold_kinematics(psi)
+        link = degrees(atan2(B[1]-C[1], B[0]-C[0]) - atan2(B0h[1]-C0h[1], B0h[0]-C0h[0]))
+        rows.append(f"  psi {psi:3d}: arm rot.x {arm:+.2f}, link rot.x {-link:+.2f}")
+    return rows
+
+
+def main():
+    argv = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
+    for name, build in PARTS:
+        if argv and name not in argv:
+            continue
+        reset()
+        build()
+        bpy.context.view_layer.update()
+        tris = triangles()
+        export(name)
+        print(f"BUILT {name:22s} {tris:6d} tris")
+    for row in kinematics_tables():
+        print(row)
+
+
+main()
