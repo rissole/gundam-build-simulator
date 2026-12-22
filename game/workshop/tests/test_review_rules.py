@@ -12,6 +12,7 @@ rules themselves catching what they exist to catch.
 import copy
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -163,6 +164,56 @@ class Ratchets(unittest.TestCase):
         for expected in ("islands", "narrow_gaps", "new text exception", "clearance ratchet grew"):
             self.assertIn(expected, found)
         self.assertEqual(rules.check_ratchets(base, base), [])
+
+
+class RunReviewPlan(unittest.TestCase):
+    """run_review.py's selection: which routine cases and stages a diff reaches."""
+
+    @classmethod
+    def setUpClass(cls):
+        import run_review
+        cls.review = run_review
+
+    def test_a_gantry_script_reaches_its_suites_not_the_model_ones(self):
+        direct, broad, _, _ = self.review.select_cases(["game/workshop/scripts/workshop_access.gd"])
+        for name in ("gantry_fronts_test", "workshop_smoke_test", "test_review_rules"):
+            self.assertIn(name, direct)
+        self.assertIn("crane_ride_test", broad)  # boots the workshop: read only through it
+        self.assertNotIn("assembly_model_test", direct + broad)  # never loads the workshop
+
+    def test_a_changed_suite_runs_alone(self):
+        direct, broad, _, _ = self.review.select_cases(["game/workshop/tests/rig_target_test.gd"])
+        # (Python suites that name the file, like this one, may come along: they take a second.)
+        self.assertEqual(([n for n in direct if n.endswith("_test")], broad), (["rig_target_test"], []))
+
+    def test_a_machine_script_maps_to_the_pages_that_work_it(self):
+        source = rules.Source()
+        content = rules.compose(source)
+        stages, _, pages, worked = self.review.affected(["game/workshop/scripts/workshop_access.gd"], source, content,
+                                                        content)
+        self.assertEqual(pages, [])
+        self.assertTrue(worked["workshop_access"])
+        self.assertIn("pelvis", stages)
+        self.assertTrue(all(":" in page for page in stages["pelvis"]))  # "<build>:<page index>"
+
+    def test_geometry_review_is_called_per_stage_with_its_pages(self):
+        with tempfile.TemporaryDirectory() as folder:
+            fake = Path(folder) / "geometry_review.py"
+            fake.write_text("import sys\nprint('ARGS', sys.argv[1:])\nif 'foot' in sys.argv:\n"
+                            "    print('FAIL F01 seat unreachable'); sys.exit(1)\n")
+            saved = self.review.GEOMETRY
+            self.review.GEOMETRY = fake
+            try:
+                original = self.review.geometry_command
+                self.review.geometry_command = lambda stage, pages: [sys.executable, str(fake), "--stage", stage,
+                                                                     *(["--pages", *sorted(pages)] if pages else [])]
+                result = self.review.run_geometry({"foot": {"foot:0"}, "pelvis": set()}, Path(folder) / "log")
+            finally:
+                self.review.GEOMETRY = saved
+                self.review.geometry_command = original
+        self.assertEqual(result["status"], "FAIL")
+        self.assertEqual([f["name"] for f in result["failed"]], ["foot"])
+        self.assertIn("--pages foot:0", result["failed"][0]["repro"])
 
 
 if __name__ == "__main__":

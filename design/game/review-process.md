@@ -1,7 +1,9 @@
 # Branch review process
 
 Every branch gets one fresh reviewer before the lead merges it. The checks
-that code can do run as one command, in about a minute or two; the reviewer
+that code can do run as one command (under a minute for a script or equipment
+change; a content-data change reaches most of the routine suite, about 3
+minutes on a busy machine); the reviewer
 spends their own time on look, wording and design intent (user, 2026-12-23:
 "relies more on testing in-game than walking through every movement
 correctly; uses code/mathematical verification not launching the whole game").
@@ -13,7 +15,7 @@ Review branch <branch> in <worktree> against main. Follow design/game/review-pro
 
 1. From the worktree, with the branch checked out:
    python3 game/workshop/tools/run_review.py
-   (main...HEAD; about 1–2 minutes; headless). Keep its summary.
+   (main...HEAD; headless; usually under a minute). Keep its summary.
 2. Read the diff (git diff main...HEAD) and the author's report.
 3. Judge look from the author's screenshots, and every new or changed player
    string run_review lists against AGENTS.md "Player-facing text". Propose
@@ -43,7 +45,7 @@ For a person: <what only play or the user can decide>
 
 ## What run_review checks
 
-`python3 game/workshop/tools/run_review.py [RANGE] [--no-regressions] [--no-geometry]`
+`python3 game/workshop/tools/run_review.py [RANGE] [--broad] [--no-regressions] [--no-geometry]`
 
 - **(a) Data and text rules** (`tools/review_rules.py`, about 1 s, no Godot):
   every manual page has a goal and an objective the game can ghost or cue,
@@ -56,7 +58,9 @@ For a person: <what only play or the user can decide>
   generators whose inputs the diff touches run `--check` beside (b).
 - **(b) Regressions**: the routine cases that read a changed file (the res://
   and class_name closure of each suite, its staged-save fixture, the tools a
-  Python suite imports), through `run_regressions.py --only`.
+  Python suite imports), through `run_regressions.py --only`. Cases that read
+  it only through the workshop boot are listed, not run (the author's routine
+  run covers them); `--broad` runs them too, which can take minutes.
 - **(c) Geometry**: `tools/geometry_review.py --stage NAME [--pages ...]` for
   each affected stage (changed pages, pages that work a changed machine; shared
   code and layout mean every stage). Skipped while that tool is not on main.

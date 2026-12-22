@@ -10,7 +10,10 @@ From a git range it works out what changed and runs, in order:
   (b) the routine regression cases whose inputs the diff touches, through
       run_regressions.py --only (a case's inputs: its script's res:// and
       class_name closure, the staged-save fixture for staged cases, and for
-      Python suites their tools imports and the files they name);
+      Python suites their tools imports and the files they name). By default
+      only the cases that read a changed file themselves, plus the startup
+      smoke; --broad adds those that read it only through the workshop boot
+      (the author's routine run already covers them);
   (c) tools/geometry_review.py for the stages and pages the diff affects, when
       that tool exists (changed pages, pages that operate a changed machine,
       and every stage for shared code or layout);
