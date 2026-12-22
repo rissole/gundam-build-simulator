@@ -78,6 +78,9 @@ var glow: StandardMaterial3D
 ## Lamp and glow materials, made up front so the browser warm-up compiles them.
 var warm_materials: Array = []
 var was_seated = false
+## The route data the platform was last laid out for; route() moves on to the
+## next trip's once the empty crane parks.
+var configured: Dictionary = {}
 
 func setup(owner_crane: Node3D) -> void:
 	crane = owner_crane;game = crane.game;name = "CraneRide"
@@ -185,6 +188,7 @@ func _yaw(data: Dictionary = {}) -> Basis:
 
 func _configure_route() -> void:
 	var r := route()
+	configured = r
 	visible = not r.is_empty()
 	body.collision_layer = 1 if visible else 0;body.collision_mask = 0
 	for lamp in lamps:lamp.queue_free()
@@ -243,7 +247,10 @@ func _deck_transform(beam: Transform3D) -> Transform3D:
 func _pose() -> void:
 	if not is_instance_valid(body):return
 	var r := route()
-	if r.is_empty() != not visible:_configure_route()
+	# Laid out again whenever the route changes, so the platform's place and
+	# shapes always match route()'s side and offset: a stage runner closes the
+	# upper gantry before the next physics tick re-rigs a parked crane.
+	if r.is_empty() != configured.is_empty() or not r.is_empty() and not is_same(r,configured):_configure_route()
 	if not visible:return
 	var frame := _deck_transform(crane._beam_pose())
 	# Crane refreshes can repeat within a tick; an unchanged pose is not re-set.
