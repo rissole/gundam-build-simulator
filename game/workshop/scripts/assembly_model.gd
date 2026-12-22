@@ -129,10 +129,10 @@ func assembly_access_error(assembly: String, slot: String = "") -> String:
 	var root: String = top_level(assembly)
 	if root.is_empty():return "Invalid assembly ownership."
 	var root_location: String = assemblies[root].location
-	if root_location in ["held","loose","parent"]:return "Put the %s on %s first." % [Names.inline(Names.assembly(self,root)),Names.inline(Names.work_place(self,root))]
+	if root_location in ["held","loose","parent"]:return "Put the %s on the %s first." % [Names.inline(Names.assembly(self,root)),Names.inline(Names.work_place(self,root))]
 	var locations: Array = d.get("work_locations",[])
 	var location: String = "station" if root_location.begins_with("station:") else "support" if root_location.begins_with("support:") else root_location
-	if not locations.is_empty() and not locations.has(location) and not locations.has(root_location):return "Put the %s on %s first." % [Names.inline(Names.assembly(self,root)),Names.inline(Names.work_place(self,root))]
+	if not locations.is_empty() and not locations.has(location) and not locations.has(root_location):return "Put the %s on the %s first." % [Names.inline(Names.assembly(self,root)),Names.inline(Names.work_place(self,root))]
 	return ""
 
 func _add_assembly(id: String, definition: String) -> void:
