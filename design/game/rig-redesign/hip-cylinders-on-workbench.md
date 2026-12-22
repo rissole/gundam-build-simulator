@@ -1,7 +1,7 @@
 # Hip cylinders on the workbench (2026-12-23)
 
 **Status: built 2026-12-23** on a branch (the long holds, the jig removed, the cart and
-barrel rack moved, pages in a row). Strings approved (three new ones await approval); B11 comes
+barrel rack moved, pages in a row). Strings approved; B11 comes
 later as its own change. Checks and
 open items: [playtest checklist](../robot-workshop-playtest-checklist.md#hip-cylinders-on-the-workbench--2026-12-23).
 
@@ -112,9 +112,9 @@ names the thing; build ids (cyl_1) never reach player text.
 | Stand refusal, cartridge spans the bench; also a long hold another cartridge takes | – | Move the hip cylinder off that bench first. |
 | Long-hold refusal, a stand is in use | – | Move the ‹part› off stand C first. (the work's name, the stand's letter) |
 | Stage-start refusal | Build cyl_1 on the cylinder jig. | Build the first hip cylinder on a workbench. (second … sixth) |
-| Stage-start refusal (**awaiting approval**) | cyl_1 must be a bare barrel on its rack. | Put the first hip cylinder's bare barrel back on its rack. |
-| Stage-setup failure (**awaiting approval**) | cyl_1: every workbench is taken. | Clear a workbench for the first hip cylinder. |
-| Undo a mounted cartridge, no long hold free (**awaiting approval**) | Clear a workbench stand before undoing the mount. | Clear a workbench before undoing the mount. (other builds unchanged) |
+| Stage-start refusal (approved, M20–M22) | cyl_1 must be a bare barrel on its rack. | Put the first hip cylinder's bare barrel back on its rack. |
+| Stage-setup failure (approved, M20–M22) | cyl_1: every workbench is taken. | Clear a workbench for the first hip cylinder. |
+| Undo a mounted cartridge, no long hold free (approved, M20–M22) | Clear a workbench stand before undoing the mount. | Clear a workbench before undoing the mount. (other builds unchanged) |
 | Model refusal (approved template, new place word) | Put the hip cylinder on the workbench stand first. | Put the hip cylinder on the workbench first. |
 | Cut | Cylinder jig: Set neutral / Release neutral / Open clamps / Close clamps; Set the jig to neutral first.; Open the jig clamps first.; The clamps are open. / closed.; Unknown jig control.; Fit every index rail first.; Set the jig to neutral; Open the jig clamps | – |
 
