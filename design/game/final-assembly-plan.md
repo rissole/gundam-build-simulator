@@ -153,15 +153,26 @@ nodes follow the leg, including intermediate rotations, hip mounting and rig
 withdrawal. They never become loose inventory or appear on an empty leg.
 
 The prototype uses captive sliding shoes and telescoping links, one handle on
-each side; paired operation is deliberately independent. Handles sit at
-X±0.74, Z−0.50 beside each fixed contact and remain within X±0.80. The measured
-solid stow/deployment bounds below include both sides. Z is depth in this table.
+each side; paired operation is deliberately independent. Handles sit 60 mm
+outside their lock links at Z−0.50 beside each fixed contact: X±0.74 on the knee
+and beam bridges, X±0.829 on the ankle bridges. The measured solid
+stow/deployment bounds below include both sides. Z is depth in this table.
 The telescoping path is monotonic, so the full swept bounds equal the deployed
-bounds. Handles stay inside that cross-section. No rail/crane route was changed.
+bounds. The ankle handles reach X±0.889, beyond that cross-section; handles
+carry no collision. No rail/crane route was changed.
+
+The ankle bridge is sized to the FA-02 foot (phase 3 review, 2026-12-22): its
+shoes bear 5 mm off the rear rails' outer faces (X±0.650) below the upper
+plate's skirt (Y0.467) and ahead of the heel cover (Z+0.50); its lock link runs
+9 mm outside the shells (X±0.730); it parks 10 mm above the ankle guards
+(Y1.600). Stowed and engaged it clears every foot mesh by at least 4.9 mm
+(`leg_aim_visibility_test`, both legs). The slide between those stops still
+passes the shells' side walls, cradle and guard screws: the guarded sweep ignores
+the leg's own parts (playtest checklist, 2026-12-22).
 
 | Bridge | Persistent attachment | Parked Y | Deployed / swept Y | X / Z in every pose |
 | --- | --- | --- | --- | --- |
-| Ankle | Shin upper contact | 1.520..1.920 | 0.280..1.920 | ±0.710 / −0.530..0.625 |
+| Ankle | Shin upper contact | 1.610..1.920 | 0.280..1.920 | ±0.799 / −0.530..0.490 |
 | Knee | Shin lower contact | 4.380..4.780 | 4.380..5.680 | ±0.710 / −0.530..0.130 |
 | Beam flange | Fork cheek | 5.440..5.740 | 5.440..6.420 | ±0.710 / −0.530..0.130 |
 

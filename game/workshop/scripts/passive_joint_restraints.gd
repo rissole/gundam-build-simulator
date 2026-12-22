@@ -35,6 +35,9 @@ func setup(workshop: Node) -> void:
 				var handle = preload("res://scripts/equipment_button.gd").make(game,root,Vector3.ZERO,"BRACE",PI,true)
 				handle.mesh.size=Vector3(.12,.12,.055)
 				fixture["handle"]=handle
+				# The handle rides 60 mm outside its lock link (left-leg frame).
+				for piece in spec.pieces:
+					if piece.id=="RigidLockLink":fixture["handle_x"]=absf(float(piece.position[0]))+.06
 				fixtures.append(fixture)
 	game.model.changed.connect(sync)
 	sync()
@@ -89,7 +92,7 @@ func _pose(fixture: Dictionary) -> void:
 		piece.body.collision_layer=PhysicsLayers.WORLD if fixture.node.visible else 0
 	var side = -1.0 if fixture.side=="outboard" else 1.0
 	if fixture.owner=="right_leg":side=-side
-	fixture.handle.get_parent().position=Vector3(side*.74,float(fixture.spec.fixed_y),-.5)
+	fixture.handle.get_parent().position=Vector3(side*float(fixture.handle_x),float(fixture.spec.fixed_y),-.5)
 	fixture.handle.rotation.x=lerpf(0,PI/2,fixture.progress)
 
 func sync_pose() -> void:

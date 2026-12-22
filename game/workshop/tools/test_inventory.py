@@ -23,7 +23,7 @@ ROUTINE = (
     'foot_rig_test',
     'foot_build_content_test',
     'foot_aim_visibility_test',  # Foot pages' aim points visible (FA-02 Phase 1 review).
-    'leg_aim_visibility_test',  # Left leg's ankle and plug aims clear of the foot (FA-02 Phase 2 review).
+    'leg_aim_visibility_test',  # Left leg's ankle and plug aims clear of the foot (FA-02 Phase 2 review); its ankle braces clear the foot (phase 3 review).
     'leg_aim_visibility_right_test',  # The same for the right leg on the prepared right foot.
     'model_location_writes_test',
     'equipment_motion_test',

@@ -113,7 +113,7 @@ func run() -> void:
 	expect(not fixture.locked and fixture.progress==0,"correction leaves the brace attached and parked")
 	var blocker=StaticBody3D.new();game.add_child(blocker);blocker.name="Brace obstruction"
 	var shape=CollisionShape3D.new();shape.shape=BoxShape3D.new();shape.shape.size=Vector3(.16,.12,.16);blocker.add_child(shape)
-	blocker.global_position=fixture.node.global_transform*Vector3(-.615,1.0,.5)
+	blocker.global_position=fixture.node.global_transform*Vector3(-.68,1.0,.365)
 	await frames(2)
 	expect(braces.request("engage:"+fixture.id).is_empty(),"an obstructed brace accepts its request")
 	for tick in range(20):braces.physics(.1)
@@ -129,7 +129,7 @@ func run() -> void:
 	for tick in range(20):braces.physics(.1)
 	var auto_blocker=StaticBody3D.new();game.add_child(auto_blocker);auto_blocker.name="Temporary loose blocker"
 	var auto_shape=CollisionShape3D.new();auto_shape.shape=BoxShape3D.new();auto_shape.shape.size=Vector3(.16,.12,.16);auto_blocker.add_child(auto_shape)
-	auto_blocker.global_position=fixture.node.global_transform*Vector3(-.615,1.0,.5)
+	auto_blocker.global_position=fixture.node.global_transform*Vector3(-.68,1.0,.365)
 	await frames(2)
 	expect(braces.request("engage:"+fixture.id).is_empty(),"automatic resume fixture starts engagement")
 	for tick in range(20):braces.physics(.1)

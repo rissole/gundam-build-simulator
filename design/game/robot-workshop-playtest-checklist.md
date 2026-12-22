@@ -7,8 +7,9 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Ankle braces resized for the FA-02 foot — 2026-12-22](#ankle-braces-resized-for-the-fa-02-foot--2026-12-22): 3 open (1 needs a design decision)
 - [Crane ride clearance: foot, legs and hip — 2026-12-22](#crane-ride-clearance-foot-legs-and-hip--2026-12-22): 6 open
-- [Foot on FA-02, Phase 3: right-foot shells — 2026-12-22](#foot-on-fa-02-phase-3-right-foot-shells--2026-12-22): 5 open (brace resize approved, on another branch)
+- [Foot on FA-02, Phase 3: right-foot shells — 2026-12-22](#foot-on-fa-02-phase-3-right-foot-shells--2026-12-22): 4 open
 - [Foot on FA-02, Phase 2: the 08a ankle core — 2026-12-22](#foot-on-fa-02-phase-2-the-08a-ankle-core--2026-12-22): 10 open
 - [Foot Bay tidy (FA-02 Phase 4) — 2026-12-22](#foot-bay-tidy-fa-02-phase-4--2026-12-22): 11 open (3 ride blockers out of scope until the head, arms and backpack are built)
 - [Foot on FA-02 identities, Phase 1 — 2026-12-22](#foot-on-fa-02-identities-phase-1--2026-12-22): 10 open
@@ -59,6 +60,35 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Stages](#stages): 0 open
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
+
+## Ankle braces resized for the FA-02 foot — 2026-12-22
+
+User-approved resize (no redesign). Sized for FA-01, the engaged ankle braces
+sat up to 60 mm inside the FA-02 rear rails, and the lock link ran through the
+cradle, upper plate, ankle guards and two collars. Per side, from the meshes:
+the shoes and their fore-aft bars moved out 65 mm (X 0.68) to bear 5 mm off the
+rail outer faces (X 0.65); the shoes are half as tall (0.12 m) to stay under the
+upper plate's skirt (Y 0.467) and end 10 mm ahead of the heel cover (Z 0.49);
+the lock link moved out 89 mm (X 0.739–0.799, 9 mm outside the shells); the
+crossarms were lengthened to meet it; the handle moved out with the link
+(X 0.74 → 0.829); the parked stop rose 30 mm (Y 1.64 → 1.67) to clear the
+ankle guards' tops. Stowed and engaged, each brace clears every foot mesh by at
+least 4.9 mm. Checked by `leg_aim_visibility_test` and its right-leg twin.
+Before engaging, the handles are seen from 74–81% of clear viewpoints
+(77–82% with the old braces; the right outboard handle, 0.74, is the lowest).
+Through both leg builds (every staged rig, crane and brace control, and the
+leg docked at the gantry), the braces and handles stay more than 0.10 m from
+all rig and gantry equipment (scratch probe). Nothing else moved.
+
+- [ ] **Design decision:** between its stops the brace slides straight down
+  through the foot's armour. On the way from parked to engaged, the shoe and
+  its bar pass through the ankle guards, the cradle and the guard screws. The
+  guarded slide ignores the leg's own parts, so nothing stops it. Fixing this
+  changes the mechanism (for example, the shoes swing in under the shells after
+  the slide), so it needs a yes first.
+- [ ] Engage both ankle braces on each leg: the handles are easy to find and
+  reach from the rig, beside the foot, outside the armour.
+- [ ] Engaged, the shoes read as resting on the rails below the shells.
 
 ## Crane ride clearance: foot, legs and hip — 2026-12-22
 
@@ -163,8 +193,8 @@ parts, their collision and that their faces point outward;
 - [ ] The right foot's armour looks like the left foot's in a mirror: same colours, no see-through or inside-out panels from any side, nothing floating (the shell screws were already there).
 - [ ] Right leg, "Secure the ankle flange" and "Connect the shin disconnect": the four washers, four bolts and the plug can still be aimed at comfortably with the ankle guards in place.
 - [ ] The right foot's crane trip and the foot rig's hand-off to the leg rig: the spreader legs and the pallet lugs pass clear of the shells.
-- [x] Decide the ankle brace clash (pre-existing, both feet): resize approved by the user 2026-12-22 (pads out about 60 mm, link and handle out about 90 mm), built on another branch.
-- [ ] After the brace resize: an engaged ankle brace clears the rails, the cradle, the shells and the collars on both feet.
+- [x] Decide the ankle brace clash (pre-existing, both feet): resize approved by the user 2026-12-22 (pads out about 60 mm, link and handle out about 90 mm); built, see [Ankle braces resized](#ankle-braces-resized-for-the-fa-02-foot--2026-12-22).
+- [x] After the brace resize: an engaged ankle brace clears the rails, the cradle, the shells and the collars on both feet (≥ 4.9 mm, stowed too; `leg_aim_visibility_test` and its right twin). The slide between the stops does not: see [Ankle braces resized](#ankle-braces-resized-for-the-fa-02-foot--2026-12-22).
 - [ ] Frame rate with the right foot on screen: the armour adds about 26k triangles (5%) to it.
 
 ## Foot on FA-02, Phase 2: the 08a ankle core — 2026-12-22
