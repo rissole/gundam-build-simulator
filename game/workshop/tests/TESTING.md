@@ -118,6 +118,14 @@ connection before it is filled from 96 viewpoints (48 directions at 0.6 and
 FA-02 switch and fixed by a later phase are listed in its `KNOWN`, and it fails
 once one of them is visible, so the list only shrinks.
 
+`leg_aim_visibility_test` (routine, about 16 s, staged from `left_leg_build`)
+applies the same audit (`tests/kit/aim_visibility.gd`) to the leg pages'
+foot-side connections on both legs: the ankle flange's four washers and four
+bolts and the shin disconnect's plug, through to the end of the right leg
+build. Each must also lie outside every foot solid (`FA-`, and the prepared
+right foot's mirrored `R-FA-`): the sight check sees through a receiving body,
+so on the left leg a buried point would otherwise still pass.
+
 ## Look-demo equipment clearance
 
 `python3 game/workshop/tools/run_regressions.py --only equipment_clearance_test`
