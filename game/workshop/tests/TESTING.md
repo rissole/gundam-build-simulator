@@ -2,8 +2,10 @@
 
 The default command is `python3 game/workshop/tools/run_regressions.py`.
 It runs the explicit routine inventory in `tools/test_inventory.py`, with four
-workers. `--only NAME ...` narrows it; `--list` lists routine cases only. New
-runnable suites must be classified or discovery fails before starting anything.
+workers, starting the cases that took longest in the newest finished routine run
+first (cases without a time first of all), so no long case starts last.
+`--only NAME ...` narrows it; `--list` lists routine cases only. New runnable
+suites must be classified or discovery fails before starting anything.
 
 A run exceeding 60 seconds prints a warning immediately and continues. Improve
 the slow tests; increasing a timeout does not resolve a performance warning.

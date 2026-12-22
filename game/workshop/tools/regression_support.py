@@ -293,11 +293,27 @@ def settle_job(job: Job, now: float, timeout: float) -> dict | None:
     return job.result(code, timed_out)
 
 
+def expected_seconds(root: Path) -> dict[str, float]:
+    """Each case's time in the newest finished routine run (empty without one)."""
+    for path in sorted(root.glob("regressions-*/results.json"), reverse=True):
+        try:
+            report = json.loads(path.read_text())
+        except (OSError, ValueError):
+            continue
+        if "seconds" in report:
+            return {case["name"]: float(case["seconds"]) for case in report.get("cases", []) if "seconds" in case}
+    return {}
+
+
 def run_pool(chosen: list[str], available: dict[str, Case], output: Path, jobs: int, timeout: float | None, budget=None,
-             fixtures: StageFixtures | None = None) -> list[dict]:
+             fixtures: StageFixtures | None = None, expected: dict[str, float] | None = None) -> list[dict]:
     """Staged cases wait for their fixture's save (or for its setup job to end,
-    after which they stage themselves); every other case starts in order."""
+    after which they stage themselves); every other case starts in order, the
+    longest first when `expected` has their last times (unknown cases first),
+    so no long case starts last. Results keep the chosen order."""
     queue = list(chosen)
+    if expected:
+        queue.sort(key=lambda name: -expected.get(name, float("inf")))
     active: list[Job] = []
     finished: dict[str, dict] = {}
     available = dict(available)
@@ -400,6 +416,7 @@ def main(diagnostic: bool = False) -> int:
     started = time.monotonic()
     budget = None if diagnostic else RuntimeBudget(started)
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
+    expected = expected_seconds(PROJECT / "verification")
     output = PROJECT / "verification" / (("diagnostics-" if diagnostic else "regressions-") + stamp)
     output.mkdir(parents=True)
     before = fingerprints()
@@ -410,7 +427,8 @@ def main(diagnostic: bool = False) -> int:
         fixtures = StageFixtures.prepare(PROJECT / "verification" / "stage-fixtures", fixture_key(before, engine_version()),
                                          list(dict.fromkeys(staged)))
         print(f"STAGE_FIXTURES {fixtures.folder.name}: " + (f"making {', '.join(fixtures.missing())}" if fixtures.missing() else "reused"), flush=True)
-    results = run_pool(chosen, available, output, args.jobs, args.timeout, budget, fixtures)
+    results = run_pool(chosen, available, output, args.jobs, args.timeout, budget, fixtures,
+                       None if diagnostic else expected)
     unchanged = fingerprints() == before
     passed = all(case["passed"] for case in results) and unchanged
     elapsed = time.monotonic() - started
