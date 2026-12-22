@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Foot on FA-02, Phase 2: the 08a ankle core — 2026-12-22](#foot-on-fa-02-phase-2-the-08a-ankle-core--2026-12-22): 10 open
+- [Foot on FA-02, Phase 2: the 08a ankle core — 2026-12-22](#foot-on-fa-02-phase-2-the-08a-ankle-core--2026-12-22): 11 open
 - [Foot Bay tidy (FA-02 Phase 4) — 2026-12-22](#foot-bay-tidy-fa-02-phase-4--2026-12-22): 13 open (2 strings await approval, 3 pre-existing ride bugs)
 - [Foot on FA-02 identities, Phase 1 — 2026-12-22](#foot-on-fa-02-identities-phase-1--2026-12-22): 10 open
 - [Leg rig pass 2 — step cuts — 2026-12-22](#leg-rig-pass-2--step-cuts--2026-12-22): 7 open
@@ -88,9 +88,16 @@ What you see change:
 Old saves are discarded with the existing notice (the foot and pitch actuator
 slots changed).
 
+Review fix: the 08a adapter's coarse collision box had buried the right leg's
+ankle washers and its shin disconnect plug on the prepared right foot (aims
+seen from 2–7% of the space around them). The adapter now has fitted boxes,
+and the right foot's mirrored parts use the same fitted collision as the left
+foot's.
+
 Checked: the routine suite (with `foot_aim_visibility_test` passing and no
-known exceptions, and a new clevis and pin bore check) and
-`stage_sequence_test`. Not seen rendering.
+known exceptions, the new `leg_aim_visibility_test` for both legs' ankle
+connections, and a new clevis and pin bore check) and `stage_sequence_test`.
+Not seen rendering.
 
 - [ ] Awaiting approval (new or changed page text):
   - K08 title "Ring clevises" → "Roll ring clevis"; goal "Bolt the pitch ring clevis and the roll ring clevis." → "Bolt FA-220-C behind the ring."
@@ -100,6 +107,7 @@ known exceptions, and a new clevis and pin bore check) and
 - [ ] Pitch bench "Ring clevis": B, the rod pin and keeper go on at the rod eye, and the finished actuator still turns on its stand.
 - [ ] D02: the actuator seats with B on its rod eye, B's bolts go down into the ring, and the base pin goes in through the cradle's side port.
 - [ ] K03: both pitch bushings preview and fit with the ring at PREP.
+- [ ] Right leg, "Secure the ankle flange" and "Connect the shin disconnect": the four washers, four bolts and the plug can be aimed at and preview on the prepared right foot.
 - [ ] K08: only the roll clevis C is asked for.
 - [ ] Core prop: it rises and lowers without passing through the cradle, the ring sits on the posts at PREP and on the pin line, and the adapter's tab rests on the middle post.
 - [ ] The modelled ring, adapter, clevises, pins and caps sit on their ghosts; only the 08b placeholders (clevises C, E and F, the stops) and one flange bolt clash.
