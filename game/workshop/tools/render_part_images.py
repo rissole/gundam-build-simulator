@@ -1,15 +1,29 @@
-"""Bake small catalogue images from the unchanged GLB, without opening a window.
+"""Bake small catalogue images from the foot's source meshes, without opening a window.
 Pure Python + Pillow; orthographic triangle rendering, shared by drawers and HUD.
+
+Each part type bakes from one source instance (the pitch scenario's parts and
+foot-build-content.json `images`), drawn in its part frame: sources.json's
+node_offset re-bases the GLB mesh (fa02-identity-switch-plan.md §3.9). Kit
+materials (K.*) take the kit's base colours (robot_kit_finish.gd); the FA-01
+placeholders keep their own.
 """
-import json, math, struct
+import json, math, struct, sys
 from pathlib import Path
 from PIL import Image, ImageDraw
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import foot_sources as fs  # noqa: E402
+from glb_io import read  # noqa: E402
 ASSETS = Path(__file__).resolve().parents[1] / 'assets'
-raw = (ASSETS/'foot-fa01.glb').read_bytes()
-length, kind = struct.unpack_from('<II',raw,12)
-gltf = json.loads(raw[20:20+length])
-binary = raw[28+length:]
-def accessor(index):
+# robot_kit_finish.gd FINISHES base colours (sRGB), as linear factors.
+KIT = {'K.Ivory': 'd2c8bc', 'K.Frame': '4c4c4b', 'K.Ochre': 'd4861d', 'K.Red': 'c2332a', 'K.Chrome': 'd6d4d0',
+       'K.Steel': '898881', 'K.Bronze': 'b97a39', 'K.Rubber': '202024', 'K.Gap': '111116', 'K.Grey': '777674'}
+def linear(hex_colour): return [(int(hex_colour[i:i+2], 16)/255)**2.2 for i in (0, 2, 4)]
+glbs = {name: read(fs.DIR/name) for name in fs.GLBS}
+nodes = {}
+for name, (gltf, _) in glbs.items():
+    for n in gltf['nodes']:
+        if 'mesh' in n:nodes[n.get('extras', {}).get('instance_id') or '__'.join(n['name'].split('__')[:2])] = (name, n)
+def accessor(gltf, binary, index):
     a=gltf['accessors'][index];v=gltf['bufferViews'][a['bufferView']]
     n={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4}[a['type']]
     fmt={5121:'B',5123:'H',5125:'I',5126:'f'}[a['componentType']]
@@ -27,15 +41,18 @@ scenario=json.loads((ASSETS/'pitch-workshop.json').read_text())
 source={p['kind']:p['instance_id'] for p in scenario['parts']}
 # The frame-up foot's part types (author_foot_build.py) bake from their own source instance.
 source.update(json.loads((ASSETS/'foot-build-content.json').read_text())['images'])
-nodes={'__'.join(n.get('name','').split('__')[:2]):n for n in gltf['nodes'] if 'mesh' in n}
 output=ASSETS/'part-images';output.mkdir(exist_ok=True)
 for kind,uid in source.items():
+    name,node=nodes[uid];gltf,binary=glbs[name]
+    offset=fs.record(uid)['node_offset']
+    def placed(p):return tuple(a+b for a,b in zip(fs.rotate(offset['quaternion'],p),offset['position']))
     triangles=[]; all_points=[]
-    for prim in gltf['meshes'][nodes[uid]['mesh']]['primitives']:
-        points=accessor(prim['attributes']['POSITION']);indices=[x[0] for x in accessor(prim['indices'])]
+    for prim in gltf['meshes'][node['mesh']]['primitives']:
+        points=[placed(p) for p in accessor(gltf,binary,prim['attributes']['POSITION'])];indices=[x[0] for x in accessor(gltf,binary,prim['indices'])]
         projected=[(dot(p,right),dot(p,up),dot(p,look)) for p in points]
         all_points+=projected
-        color=gltf.get('materials',[])[prim.get('material',0)].get('pbrMetallicRoughness',{}).get('baseColorFactor',[0.65,0.75,0.80,1])
+        material=gltf.get('materials',[])[prim.get('material',0)]
+        color=linear(KIT[material['name']]) if material.get('name') in KIT else material.get('pbrMetallicRoughness',{}).get('baseColorFactor',[0.65,0.75,0.80,1])
         for i in range(0,len(indices),3):
             a,b,c=[indices[i+j] for j in range(3)];normal=unit(cross(sub(points[b],points[a]),sub(points[c],points[a])))
             # Keep back faces too, so washers and other open surfaces stay legible.
