@@ -1489,12 +1489,32 @@ def hip_tasks(layout, data, park):
         if front:task["approach"] = dict(axis=[0,0,1],distance=-front)
         if owner != "pelvis":task["mate_top_level"] = True
         tasks[key] = task
-    # Every ridden route: the platform hangs behind the load, as on the hip delivery.
+    # Every ridden route (crane ride clearance, 2026-12-22: each ridden end to
+    # end in its own stage, crane_ride_hip_test):
+    # - From the heavy-part rack the platform hangs behind the load, as on the
+    #   hip delivery, 2.6 m back: at the rack its deck (z 6.2-7.8) stands
+    #   between the loads and the socket stands' bases (0.5 m), and behind the
+    #   hip at the seat. At 3.3 m it hung over the stands, and the bearing's
+    #   descent stalled at deck height 1.16 m.
+    # - A socket's hangs in front of it, 2.15 m out, turned 10 degrees in toward
+    #   the hip's centreline: at the stand between the rack's loads and the
+    #   socket (0.4 m), at the seat in front of the hip, where the rider watches
+    #   the socket slide back into its pocket, 0.2 m clear of the head-left
+    #   store and 0.2 m above the head-top store's end. Behind the load it hung
+    #   over the stored head left side, right side and crown. It boards at the
+    #   console spot the store trips use, 1.16 m nearer the park than the
+    #   other rig trips' spot, so the hook, which hangs behind the deck, keeps
+    #   the socket spreader out of the closed upper leaves.
     ride = layout["crane"]["ride"]["routes"]
+    turn = math.radians(10)
     for key,*_ in trips:
         # Boarding x 1.0 from the park point: the widest rig (the hip's, 2.98 m)
         # hangs clear of the left leg gallery's outer edge (x 11.1 at the station).
-        ride[key] = dict(side=[0,0,1],offset=3.3,deck_y=-1.72,boarding_offset=[1.0,.035,2.72],
+        place = dict(side=[0,0,1],offset=2.6,boarding_offset=[1.0,.035,2.72])
+        if key.startswith("socket"):
+            inward = 1 if key == "socket_l" else -1
+            place = dict(side=[r(inward*math.sin(turn)),0,r(-math.cos(turn))],offset=2.15,boarding_offset=[.02,.035,2.1])
+        ride[key] = dict(side=place["side"],offset=place["offset"],deck_y=-1.72,boarding_offset=place["boarding_offset"],
                          pickup_capture=dict(radius=.85,height=1.1),landing_capture=dict(radius=.65,height=.85),
                          lamp_offsets=[[-.65,.35,1.05],[.65,.35,1.05]])
     places = layout["crane"]["places"]

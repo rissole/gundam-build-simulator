@@ -1,0 +1,171 @@
+extends "res://tests/kit/stage_section.gd"
+## Shared by the crane ride clearance cases (crane_ride_clearance_test,
+## crane_ride_hip_test, crane_ride_legs_test, crane_ride_right_leg_test): a
+## ridden route's platform sweep where its glides end, and a ride flown end to
+## end with the ride's own swept moves as held keys fly it. Each case starts
+## from its own stage's fixture, so every route is judged in its own world.
+## Flight step per frame, metres: held keys at full speed, coarser for time.
+const STEP := .15
+## Empty flights cross at this height.
+const CRUISE := 7.5
+## Where the empty deck sets down after a ride, from its boarding spot: off
+## the spot, so the next call is not "The platform is here." with this rig.
+const BESIDE := Vector3(.3,0,0)
+var crane: Node
+var ride: Node3D
+
+func bind() -> void:
+	crane=game.equipment.get_equipment("service_crane");ride=crane.ride
+
+func _raised(beam: Transform3D) -> Transform3D:
+	var from:=beam;from.origin+=Vector3.UP*.3
+	return from
+
+## The platform's own sweep (crane_ride._platform_sweep, as the glides run it)
+## over the last 0.3 m of the dock glide (the beam on the lifting points, the
+## empty spreader bar under the hook) and of the landing glide (the start of
+## the final approach), and to the seat, which the crane's own final approach
+## reaches without sweeping the platform. End -> why it is blocked ("" clear).
+func route_ends(key: String) -> Dictionary:
+	var keep: String=crane.task;var station: String=crane.station;var phase: String=ride.phase
+	crane._select_route(key);crane.station="source";ride._configure_route()
+	ride.phase="dock"
+	var pickup: Transform3D=crane._station_beam("source",false)
+	var ends: Dictionary={"pickup":ride._platform_sweep(_raised(pickup),pickup)}
+	ride.phase="approach"
+	var landing: Transform3D=crane._load_beam(crane.route[crane.route.size()-3])
+	ends["landing"]=ride._platform_sweep(_raised(landing),landing)
+	var seat: Transform3D=crane._station_beam("receiver",false)
+	ends["seat"]=ride._platform_sweep(_raised(seat),seat)
+	ride.phase=phase
+	crane._select_route(keep);crane.station=station;ride._configure_route();crane._refresh()
+	return ends
+
+## Every listed route is clear at its ends, except the `known` ones (route end
+## -> why), which must still be blocked, so the list only shrinks. Run with
+## the crane parked.
+func ends_clear(keys: Array, world: String, known: Dictionary = {}) -> void:
+	var blocked: Array[String]=[]
+	for key in keys:
+		expect(ride.ridden(key),key+" is ridden")
+		if not ride.ridden(key):continue
+		var ends: Dictionary=route_ends(key)
+		for end in ends:
+			var name: String=key+" "+end
+			if known.has(name):expect(not ends[end].is_empty(),name+" is clear now: drop it from KNOWN")
+			elif not ends[end].is_empty():blocked.append(name+": "+ends[end])
+	expect(blocked.is_empty(),"in the "+world+" world, ridden platforms are clear at their pickup, landing approach and seat: "+"; ".join(blocked))
+
+func hold(code: int, until: Callable, limit: int = 900) -> bool:
+	game.scripted_controls[code]=true
+	for tick in limit:
+		if until.call():break
+		await frames(1)
+	game.scripted_controls[code]=false;await frames(2)
+	return until.call()
+
+func keep_aboard() -> void:
+	game.player.global_position=ride._deck_world()+Vector3(0,.05,0);game.player.velocity=Vector3.ZERO
+
+func board() -> void:
+	keep_aboard();await frames(3)
+	if not ride.controls_ui.is_open:ride.controls_ui.open()
+
+## Flies the hook (empty) or the load frame (loaded) to `goal` in straight
+## steps, each swept by the ride as a held key's step is.
+func fly_to(goal: Vector3, leg: String) -> bool:
+	for i in 2000:
+		var at: Vector3=ride.load_frame.origin if crane._crane_owned() else ride.hook
+		if at.distance_to(goal)<.01:return true
+		var error: String=ride._move((goal-at).limit_length(STEP))
+		if not error.is_empty():
+			expect(false,leg+" is clear: "+error+" at "+str(at));return false
+		keep_aboard();await frames(1)
+	expect(false,leg+" arrives");return false
+
+func fly_legs(legs: Array, label: String) -> bool:
+	for leg in legs:
+		if not await fly_to(leg[0],label+leg[1]):return false
+	return true
+
+## Rides `key` end to end as the player does: call, board, across and down
+## into the pickup zone, clamp, lift, across, land, seat, release and lift
+## away; then the empty deck sets down on the floor, `away` from where it
+## lifted off or else beside its boarding spot, and the rider steps off at
+## the console. With `via_z` the empty hook crosses along that z (the
+## transfer lane), as a rider steers a long member's spreader round the
+## gantry's lift guides.
+func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO) -> bool:
+	var label: String=key+" ride: "
+	expect(crane.next_route()==key,label+"it is the next pickup: "+crane.next_route())
+	var error: String=crane.request("ride:call")
+	expect(error.is_empty(),label+"Call platform sends the platform: "+error)
+	for tick in 1500:
+		if ride.phase!="call":break
+		await frames(1)
+	expect(ride.phase=="fly" and crane.task==key,label+"the platform lands beside the console: "+ride.blocked_reason)
+	if ride.phase!="fly" or crane.task!=key:return false
+	await board()
+	ride.request("operate")
+	var pickup: Vector3=ride._pickup_beam().origin
+	var legs: Array=[[Vector3(ride.hook.x,CRUISE,ride.hook.z),"the rise"]]
+	if not is_nan(via_z):
+		legs+=[[Vector3(ride.hook.x,CRUISE,via_z),"the turn into the lane"],[Vector3(pickup.x,CRUISE,via_z),"the crossing along the lane"]]
+	legs+=[[Vector3(pickup.x,CRUISE,pickup.z),"the crossing to the pickup"],[Vector3(pickup.x,pickup.y+.5,pickup.z),"the descent to the pickup zone"]]
+	if not await fly_legs(legs,label):return false
+	await board()
+	expect(ride.in_pickup_zone(),label+"the hook hangs in the pickup zone")
+	await hold(KEY_C,func():return crane.attached_count()==crane.required_ends and ride.phase=="")
+	expect(crane.attached_count()==crane.required_ends,label+"lowering in the zone clamps every magnet on: "+ride.blocked_reason)
+	if crane.attached_count()!=crane.required_ends:return false
+	await hold(KEY_SPACE,func():return ride.phase=="fly",1500)
+	expect(ride.carrying(),label+"held Space lifts the load off its source: "+ride.blocked_reason+" "+crane.blocked_reason)
+	if not ride.carrying():return false
+	var land: Vector3=crane.route[crane.route.size()-3].origin
+	var at: Vector3=ride.load_frame.origin
+	var high: float=maxf(land.y,at.y)
+	if not await fly_legs([[Vector3(at.x,high,at.z),"the loaded rise"],[Vector3(land.x,high,land.z),"the loaded crossing"],
+			[land,"the loaded descent to the landing"]],label):return false
+	await board()
+	expect(ride.in_landing_zone(),label+"the load hangs in its landing zone")
+	await hold(KEY_C,func():return crane._installed() and crane.motion.is_empty(),1500)
+	expect(crane._installed(),label+"held C seats the load: "+ride.blocked_reason+" "+crane.blocked_reason)
+	if not crane._installed():return false
+	error=ride.request("magnets")
+	expect(error.is_empty() and crane.attached_count()==0,label+"the platform's magnet switch lets the load go: "+error)
+	var seat_y: float=ride._deck_world().y
+	await hold(KEY_SPACE,func():return ride.phase=="fly" and ride._deck_world().y>seat_y+1.0,400)
+	expect(ride.phase=="fly",label+"the empty hook lifts away: "+ride.blocked_reason)
+	if ride.phase!="fly":return false
+	var floor_y: float=ride.DECK_REST-ride._deck_offset().y
+	if away!=Vector3.ZERO:
+		var off: Vector3=ride.hook+away
+		legs=[[off,"the empty move away"],[Vector3(off.x,floor_y,off.z),"the empty descent to the floor"]]
+	else:
+		var home: Vector3=ride._boarding_beam(ride.route()).origin+BESIDE
+		legs=[[Vector3(ride.hook.x,CRUISE,ride.hook.z),"the empty rise"]]
+		if not is_nan(via_z):
+			legs+=[[Vector3(ride.hook.x,CRUISE,via_z),"the empty turn into the lane"],[Vector3(home.x,CRUISE,via_z),"the empty way back along the lane"]]
+		legs+=[[Vector3(home.x,CRUISE,home.z),"the empty way back"],[Vector3(home.x,floor_y,home.z),"the empty descent beside the boarding spot"]]
+	if not await fly_legs(legs,label):return false
+	expect(absf(ride._deck_world().y-ride.DECK_REST)<.01,label+"the empty deck rests on the floor: "+str(ride._deck_world()))
+	# Step off at the console.
+	ride.controls_ui.shut()
+	game.player.global_position=crane.console_node.global_position+Vector3(0,0,.9);game.player.velocity=Vector3.ZERO
+	await frames(3)
+	return true
+
+## A leg member's bolts, then its braces, as the leg build does after its seat.
+func secure_member(owner: String, task: String) -> bool:
+	stages._fill(owner,game.runtime.definition(owner).slots.keys().filter(func(sid):return sid not in ["shin","fork","spar"]))
+	expect(crane.secured(),owner+" "+task+": the supplied bolts secure it")
+	var braces=game.equipment.get_equipment("joint_restraints")
+	for fixture in braces.fixtures:
+		if fixture.owner==owner and fixture.spec.milestone==task+"_secured" and not command(braces,"engage:"+fixture.id):return false
+	return crane.secured()
+
+func finish_as(summary: String) -> void:
+	var passed=checks.all(func(check):return check.passed)
+	print(summary," ","PASS " if passed else "FAIL ",checks.size()," checks")
+	if game!=null:game.free()
+	quit(0 if passed else 1)
