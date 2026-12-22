@@ -16,6 +16,7 @@ buttons", and hold E and move it yourself (playtest checklist, "Playtest 2026-12
 | [controls-audit.md](controls-audit.md) | Every rig control in the demo today, with press counts, history of how the hands-on feel was lost, and bugs |
 | [visual-audit.md](visual-audit.md) | Floating and blockout defects per rig (64 unsupported pieces) |
 | [foot.md](foot.md), [leg.md](leg.md), [hip.md](hip.md), [platforms.md](platforms.md), [platform-kit.md](platform-kit.md) | Per-rig designs: controls before → after, look, modelling split, strings, effort |
+| [hip-cylinders-on-workbench.md](hip-cylinders-on-workbench.md) | The hip cylinders on the workbenches instead of a cylinder jig (built 2026-12-23), and the B11 recommendation |
 | [review.md](review.md) | Fresh cross-check: conflicts and resolutions, principles audit, sequencing (~24 Opus sessions), the consolidated decision list |
 | `concepts/` | Astra concept images (T1 hardware sheet, T2 hand controls, foot/leg/hip heroes) with their exact prompts |
 | [`models/rig-kit/`](../../../models/rig-kit/NOTES.md) | **Built 2026-12-23 (models only):** the one shared Blender kit, 25 GLBs: hand controls, post and console, shared fittings, platform fittings, with mount points and pivots |
@@ -51,6 +52,9 @@ User: "Go with your recommendations, except C2 … D2 … Otherwise I approve ot
   there should be no cylinder bench. sub-components should be built on the workbench." The
   hip cylinders are built on the workbench stands, like the foot's actuators; the cylinder
   jig is removed. This replaces hip design §4, decision B10, the rod stop and the jig clamp.
+  **Built 2026-12-23** on a branch: each cartridge hangs between a bench's two stands
+  ([hip-cylinders-on-workbench.md](hip-cylinders-on-workbench.md)); its new strings await
+  approval and B11 is recommended there, not built.
 - **Stairs are ramps:** "make stairs just look visually like stairs, but actually be
   invisible ramps so you can easily climb up them." Every stair has visual treads and
   stringers over a hidden collision ramp, flush with the floor and the landing (as the hip

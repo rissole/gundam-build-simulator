@@ -476,9 +476,21 @@ func slot_pose(owner: String, sid: String) -> Transform3D:
 	return runtime.slot_pose(owner,sid)
 
 ## Rig stations accept only the builds they hold (the foot jig's prop and carriage).
+## A bench's long hold takes only `bench_span` builds, and its stands never do.
 func station_accepts(station: String, build: String) -> bool:
 	var node: Node3D = stations.get(station)
-	return node != null and (not node.has_meta("accepts_builds") or build in node.get_meta("accepts_builds"))
+	if node == null:return false
+	if node.has_meta("bench_span") and bool(node.get_meta("bench_span")) != bool(runtime.definition(build).get("bench_span",false)):return false
+	return not node.has_meta("accepts_builds") or build in node.get_meta("accepts_builds")
+
+## Where `build` hangs in its station's frame: the definition's `station_hold`
+## (the hip cylinder is held at mid-length, lying along the bench), else at its
+## own origin.
+func station_hold(build: String) -> Transform3D:
+	if not model.assemblies.has(build):return Transform3D.IDENTITY
+	var hold: Dictionary = runtime.definition(build).get("station_hold",{})
+	if hold.is_empty():return Transform3D.IDENTITY
+	return Transform3D(Basis.from_euler(AssemblyRuntime.vec(hold.rotation_degrees)*PI/180.0),AssemblyRuntime.vec(hold.position))
 
 ## A rig station's state reason for refusing a build it holds (prop not at PREP).
 func station_error(station: String, build: String) -> String:
@@ -511,7 +523,7 @@ func mount_point(slot: String, owner: String, child: String) -> Vector3:
 	return mount_transform(slot,owner,child)*AssemblyRuntime.vec(offset)
 
 func placement_destination() -> Transform3D:
-	return stations[target.get("station","prep")].global_transform if target.type == "prep" else mount_transform()
+	return stations[target.get("station","prep")].global_transform*station_hold(target.get("build",held_build())) if target.type == "prep" else mount_transform()
 
 func apply_carry_intent(body: WorkshopPart, delta: float) -> void:
 	var profile: Dictionary = model.definitions.assemblies[model.assemblies[body.get_meta("assembly_id")].definition].get("handling",{}).duplicate() if body.has_meta("assembly_id") else model.definitions.parts[body.kind].get("handling",{}).duplicate()
@@ -585,7 +597,7 @@ func suspend_build(owner: String, station: String) -> void:
 	body.linear_velocity = Vector3.ZERO
 	body.angular_velocity = Vector3.ZERO
 	body.reparent(stations[station])
-	body.transform = Transform3D.IDENTITY
+	body.transform = station_hold(owner)
 	refresh_assembly_collision(owner)
 
 func mount_build(owner: String) -> void:

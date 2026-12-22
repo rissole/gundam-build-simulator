@@ -141,6 +141,10 @@ slots off the pelvis, which ends at about 370 slots against 71 today.
 
 ### Cylinder jig (new, beside the gantry lift)
 
+> **Superseded (user, 2026-12-23): there is no cylinder jig.** The cartridges are built on
+> the workbenches, each between a bench's two stands; the index pin in its rail is still
+> the neutral lock ([hip cylinders on the workbench](../game/rig-redesign/hip-cylinders-on-workbench.md)).
+
 PV-200 is about 1.5 m long, far beyond the magnetic stands' 0.55 m sphere. The jig
 is floor-standing, at 0.9 m working height, with three V-cradle positions. It has:
 

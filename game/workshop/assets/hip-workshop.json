@@ -8847,7 +8847,12 @@
       "base_eye"
      ],
      "label": "PV-209 · Clockable end collar",
-     "merge_group": "barrel"
+     "merge_group": "barrel",
+     "target_offset": [
+      0,
+      0,
+      0.096
+     ]
     },
     "valve": {
      "accepts": "pv-206",
@@ -8875,21 +8880,7 @@
       "rail"
      ],
      "label": "PV-208 · Captive neutral index pin",
-     "render": "separate",
-     "requires_state": {
-      "any": [
-       {
-        "machine": "hip_rig",
-        "state": {
-         "jig_neutral": true
-        }
-       },
-       {
-        "mounted": "@self"
-       }
-      ]
-     },
-     "state_refusal": "Set the jig to neutral first."
+     "render": "separate"
     },
     "hoses": {
      "accepts": "pv-402",
@@ -9178,20 +9169,12 @@
     },
     {
      "title": "Index pin",
-     "goal": "Set the jig to neutral, then drop the index pin into the rail.",
+     "goal": "Drop the index pin into the rail.",
      "slots": [
       "index_pin"
      ],
      "view": "components",
      "objectives": [
-      {
-       "op": "operate",
-       "machine": "hip_rig",
-       "command": "jig:neutral",
-       "completed_by": {
-        "mounted": "@self"
-       }
-      },
       {
        "op": "fit",
        "slots": [
@@ -9234,14 +9217,6 @@
        "slots": [
         "hoses"
        ]
-      },
-      {
-       "op": "operate",
-       "machine": "hip_rig",
-       "command": "jig:release",
-       "completed_by": {
-        "mounted": "@self"
-       }
       }
      ],
      "diagram_views": [
@@ -9269,6 +9244,19 @@
    ],
    "handling": {
     "distance": 0.9
+   },
+   "bench_span": true,
+   "station_hold": {
+    "rotation_degrees": [
+     90,
+     0,
+     90
+    ],
+    "position": [
+     -0.6613,
+     0,
+     0
+    ]
    }
   }
  },
@@ -36788,9 +36776,9 @@
    "label": "Hip cylinder",
    "base": "PV-201__001",
    "home": [
-    3.47,
-    0.99,
-    18.0
+    24.63,
+    0.9561,
+    6.3
    ],
    "home_rotation_degrees": [
     0,
@@ -36804,9 +36792,9 @@
    "label": "Hip cylinder",
    "base": "PV-201__002",
    "home": [
-    3.47,
-    0.99,
-    18.3
+    24.63,
+    0.9561,
+    6.54
    ],
    "home_rotation_degrees": [
     0,
@@ -36820,9 +36808,9 @@
    "label": "Hip cylinder",
    "base": "PV-201__003",
    "home": [
-    3.47,
-    0.99,
-    18.6
+    24.63,
+    0.9561,
+    6.78
    ],
    "home_rotation_degrees": [
     0,
@@ -36836,9 +36824,9 @@
    "label": "Hip cylinder",
    "base": "PV-201__004",
    "home": [
-    3.47,
-    0.99,
-    18.9
+    24.63,
+    0.9561,
+    7.02
    ],
    "home_rotation_degrees": [
     0,
@@ -36852,9 +36840,9 @@
    "label": "Hip cylinder",
    "base": "PV-201__005",
    "home": [
-    3.47,
-    0.99,
-    19.2
+    24.63,
+    0.9561,
+    7.26
    ],
    "home_rotation_degrees": [
     0,
@@ -36868,9 +36856,9 @@
    "label": "Hip cylinder",
    "base": "PV-201__006",
    "home": [
-    3.47,
-    0.99,
-    19.5
+    24.63,
+    0.9561,
+    7.5
    ],
    "home_rotation_degrees": [
     0,
@@ -37600,11 +37588,11 @@
     "PV-205"
    ],
    "label": "",
-   "x0": -0.6,
-   "x1": 0.2,
-   "z0": 20.5,
-   "z1": 21.1,
-   "facing": "north"
+   "x0": 25.23,
+   "x1": 25.83,
+   "z0": 2.15,
+   "z1": 2.95,
+   "facing": "west"
   },
   {
    "section": "hip_kit",
@@ -37616,11 +37604,11 @@
     "PV-207"
    ],
    "label": "",
-   "x0": 0.2,
-   "x1": 1.0,
-   "z0": 20.5,
-   "z1": 21.1,
-   "facing": "north"
+   "x0": 25.23,
+   "x1": 25.83,
+   "z0": 2.95,
+   "z1": 3.75,
+   "facing": "west"
   },
   {
    "section": "hip_kit",
@@ -37632,11 +37620,11 @@
     null
    ],
    "label": "",
-   "x0": 1.0,
-   "x1": 1.8,
-   "z0": 20.5,
-   "z1": 21.1,
-   "facing": "north"
+   "x0": 25.23,
+   "x1": 25.83,
+   "z0": 3.75,
+   "z1": 4.55,
+   "facing": "west"
   },
   {
    "section": "hip_kit",
@@ -37647,11 +37635,11 @@
     null
    ],
    "label": "",
-   "x0": 1.8,
-   "x1": 3.4,
-   "z0": 20.5,
-   "z1": 21.1,
-   "facing": "north"
+   "x0": 25.23,
+   "x1": 25.83,
+   "z0": 4.55,
+   "z1": 6.15,
+   "facing": "west"
   }
  ],
  "hall_modules": [
@@ -38034,67 +38022,67 @@
     ]
    }
   },
-  "jig": {
-   "bed": {
-    "center": [
-     0.9,
-     0.4,
-     18.95
+  "barrel_rack": {
+   "center": [
+    25.13,
+    0.43,
+    6.9
+   ],
+   "size": [
+    1.4,
+    0.86,
+    1.5
+   ],
+   "saddles": [
+    [
+     -0.25,
+     -0.6
     ],
-    "size": [
-     3.3,
-     0.8,
-     1.6
-    ]
-   },
-   "wheel": [
-    -0.85,
-    0.95,
-    18.95
-   ],
-   "clamp": [
-    0.6,
-    1.08,
-    18.95
-   ],
-   "stations": [
-    {
-     "id": "jig_1",
-     "origin": [
-      0.0,
-      0.95,
-      18.45
-     ]
-    },
-    {
-     "id": "jig_2",
-     "origin": [
-      0.0,
-      0.95,
-      18.95
-     ]
-    },
-    {
-     "id": "jig_3",
-     "origin": [
-      0.0,
-      0.95,
-      19.45
-     ]
-    }
-   ],
-   "barrel_rack": {
-    "center": [
-     4.02,
-     0.45,
-     18.75
+    [
+     0.15,
+     -0.6
     ],
-    "size": [
-     1.4,
-     0.9,
-     2.0
+    [
+     -0.25,
+     -0.36
+    ],
+    [
+     0.15,
+     -0.36
+    ],
+    [
+     -0.25,
+     -0.12
+    ],
+    [
+     0.15,
+     -0.12
+    ],
+    [
+     -0.25,
+     0.12
+    ],
+    [
+     0.15,
+     0.12
+    ],
+    [
+     -0.25,
+     0.36
+    ],
+    [
+     0.15,
+     0.36
+    ],
+    [
+     -0.25,
+     0.6
+    ],
+    [
+     0.15,
+     0.6
     ]
-   }
+   ]
   },
   "couplings": {
    "services": {
@@ -38235,6 +38223,226 @@
   }
  },
  "chapters": {
+  "hip_cylinders_a": [
+   [
+    "cyl_1",
+    0
+   ],
+   [
+    "cyl_1",
+    1
+   ],
+   [
+    "cyl_1",
+    2
+   ],
+   [
+    "cyl_1",
+    3
+   ],
+   [
+    "cyl_1",
+    4
+   ],
+   [
+    "cyl_1",
+    5
+   ],
+   [
+    "cyl_1",
+    6
+   ],
+   [
+    "cyl_1",
+    7
+   ],
+   [
+    "cyl_1",
+    8
+   ],
+   [
+    "cyl_2",
+    0
+   ],
+   [
+    "cyl_2",
+    1
+   ],
+   [
+    "cyl_2",
+    2
+   ],
+   [
+    "cyl_2",
+    3
+   ],
+   [
+    "cyl_2",
+    4
+   ],
+   [
+    "cyl_2",
+    5
+   ],
+   [
+    "cyl_2",
+    6
+   ],
+   [
+    "cyl_2",
+    7
+   ],
+   [
+    "cyl_2",
+    8
+   ],
+   [
+    "cyl_3",
+    0
+   ],
+   [
+    "cyl_3",
+    1
+   ],
+   [
+    "cyl_3",
+    2
+   ],
+   [
+    "cyl_3",
+    3
+   ],
+   [
+    "cyl_3",
+    4
+   ],
+   [
+    "cyl_3",
+    5
+   ],
+   [
+    "cyl_3",
+    6
+   ],
+   [
+    "cyl_3",
+    7
+   ],
+   [
+    "cyl_3",
+    8
+   ]
+  ],
+  "hip_cylinders_b": [
+   [
+    "cyl_4",
+    0
+   ],
+   [
+    "cyl_4",
+    1
+   ],
+   [
+    "cyl_4",
+    2
+   ],
+   [
+    "cyl_4",
+    3
+   ],
+   [
+    "cyl_4",
+    4
+   ],
+   [
+    "cyl_4",
+    5
+   ],
+   [
+    "cyl_4",
+    6
+   ],
+   [
+    "cyl_4",
+    7
+   ],
+   [
+    "cyl_4",
+    8
+   ],
+   [
+    "cyl_5",
+    0
+   ],
+   [
+    "cyl_5",
+    1
+   ],
+   [
+    "cyl_5",
+    2
+   ],
+   [
+    "cyl_5",
+    3
+   ],
+   [
+    "cyl_5",
+    4
+   ],
+   [
+    "cyl_5",
+    5
+   ],
+   [
+    "cyl_5",
+    6
+   ],
+   [
+    "cyl_5",
+    7
+   ],
+   [
+    "cyl_5",
+    8
+   ],
+   [
+    "cyl_6",
+    0
+   ],
+   [
+    "cyl_6",
+    1
+   ],
+   [
+    "cyl_6",
+    2
+   ],
+   [
+    "cyl_6",
+    3
+   ],
+   [
+    "cyl_6",
+    4
+   ],
+   [
+    "cyl_6",
+    5
+   ],
+   [
+    "cyl_6",
+    6
+   ],
+   [
+    "cyl_6",
+    7
+   ],
+   [
+    "cyl_6",
+    8
+   ]
+  ],
   "hip_frame": [
    [
     "pelvis",
@@ -38407,226 +38615,6 @@
    [
     "lean",
     2
-   ]
-  ],
-  "hip_cylinders_a": [
-   [
-    "cyl_1",
-    0
-   ],
-   [
-    "cyl_2",
-    0
-   ],
-   [
-    "cyl_3",
-    0
-   ],
-   [
-    "cyl_1",
-    1
-   ],
-   [
-    "cyl_2",
-    1
-   ],
-   [
-    "cyl_3",
-    1
-   ],
-   [
-    "cyl_1",
-    2
-   ],
-   [
-    "cyl_2",
-    2
-   ],
-   [
-    "cyl_3",
-    2
-   ],
-   [
-    "cyl_1",
-    3
-   ],
-   [
-    "cyl_2",
-    3
-   ],
-   [
-    "cyl_3",
-    3
-   ],
-   [
-    "cyl_1",
-    4
-   ],
-   [
-    "cyl_2",
-    4
-   ],
-   [
-    "cyl_3",
-    4
-   ],
-   [
-    "cyl_1",
-    5
-   ],
-   [
-    "cyl_2",
-    5
-   ],
-   [
-    "cyl_3",
-    5
-   ],
-   [
-    "cyl_1",
-    6
-   ],
-   [
-    "cyl_2",
-    6
-   ],
-   [
-    "cyl_3",
-    6
-   ],
-   [
-    "cyl_1",
-    7
-   ],
-   [
-    "cyl_2",
-    7
-   ],
-   [
-    "cyl_3",
-    7
-   ],
-   [
-    "cyl_1",
-    8
-   ],
-   [
-    "cyl_2",
-    8
-   ],
-   [
-    "cyl_3",
-    8
-   ]
-  ],
-  "hip_cylinders_b": [
-   [
-    "cyl_4",
-    0
-   ],
-   [
-    "cyl_5",
-    0
-   ],
-   [
-    "cyl_6",
-    0
-   ],
-   [
-    "cyl_4",
-    1
-   ],
-   [
-    "cyl_5",
-    1
-   ],
-   [
-    "cyl_6",
-    1
-   ],
-   [
-    "cyl_4",
-    2
-   ],
-   [
-    "cyl_5",
-    2
-   ],
-   [
-    "cyl_6",
-    2
-   ],
-   [
-    "cyl_4",
-    3
-   ],
-   [
-    "cyl_5",
-    3
-   ],
-   [
-    "cyl_6",
-    3
-   ],
-   [
-    "cyl_4",
-    4
-   ],
-   [
-    "cyl_5",
-    4
-   ],
-   [
-    "cyl_6",
-    4
-   ],
-   [
-    "cyl_4",
-    5
-   ],
-   [
-    "cyl_5",
-    5
-   ],
-   [
-    "cyl_6",
-    5
-   ],
-   [
-    "cyl_4",
-    6
-   ],
-   [
-    "cyl_5",
-    6
-   ],
-   [
-    "cyl_6",
-    6
-   ],
-   [
-    "cyl_4",
-    7
-   ],
-   [
-    "cyl_5",
-    7
-   ],
-   [
-    "cyl_6",
-    7
-   ],
-   [
-    "cyl_4",
-    8
-   ],
-   [
-    "cyl_5",
-    8
-   ],
-   [
-    "cyl_6",
-    8
    ]
   ],
   "left_leg_dock": [

@@ -53,20 +53,23 @@ static func bounds(body: CollisionObject3D) -> AABB:
 
 ## Bound each solid separately about the rotation pivot. The corners of
 ## one combined box can lie well beyond a diagonal actuator's actual sweep.
-static func fits_station(body: CollisionObject3D, station: Node3D) -> bool:
+## `hold` is where the build hangs in the station's frame (game.station_hold):
+## the work turns about the station point, so its sweep radius is measured there.
+static func fits_station(body: CollisionObject3D, station: Node3D, hold := Transform3D.IDENTITY) -> bool:
 	var volume: Vector3 = station.get_meta("work_volume")
 	var size := bounds(body).size
 	if size.x>volume.x or size.y>volume.y or size.z>volume.z:return false
 	if not station.has_meta("work_radius"):return true
 	var revision: int = body.get_meta("collision_revision",0)
-	if body.get_meta("sweep_radius_revision",-1)!=revision:
+	if body.get_meta("sweep_radius_revision",-1)!=revision or body.get_meta("sweep_radius_hold",Transform3D.IDENTITY)!=hold:
 		var radius := 0.0
 		for col in shapes(body):
 			var box := col.shape.get_debug_mesh().get_aabb()
 			for corner in 8:
-				radius = maxf(radius,(col.transform*box.get_endpoint(corner)).length())
+				radius = maxf(radius,(hold*col.transform*box.get_endpoint(corner)).length())
 		body.set_meta("sweep_radius",radius)
 		body.set_meta("sweep_radius_revision",revision)
+		body.set_meta("sweep_radius_hold",hold)
 	return body.get_meta("sweep_radius")<=station.get_meta("work_radius")
 
 static func sweep_steps(from: Transform3D, to: Transform3D, radius: float, max_travel: float = 0.025) -> int:

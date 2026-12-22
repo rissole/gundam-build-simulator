@@ -25,10 +25,9 @@ func run() -> void:
 		expect(error.is_empty(),stage+" completes: "+error)
 		if not error.is_empty():break
 		if stage=="left_leg_dock":
-			# The dock mounts the jig's batch A; the hip_build_drive_test covers the jig itself.
-			var hip=game.equipment.get_equipment("hip_rig")
+			# The dock mounts batch A off the workbenches, which batch B then uses.
 			expect(["cyl_1","cyl_2","cyl_3"].all(func(b):return game.model.assemblies[b].parent=="pelvis") and game.model.milestone("pelvis","left_leg_secured"),"the dock mounts batch A and secures the left leg")
-			expect(game.equipment.hold_error(hip,"jig:neutral").is_empty(),"with batch A mounted the neutral wheel is free for batch B")
+			expect(Stages.CYLINDER_BENCHES.all(func(span):return game.model.assemblies.values().all(func(a):return str(a.location)!="station:"+span)),"batch A has left the workbenches free for batch B")
 		if stage==Stages.STAGES.front():expect(not (await stages.run_to("chest")).is_empty(),"stage runner rejects a non-fresh workshop")
 		await process_frame
 	var passed=checks.all(func(check):return check.passed)

@@ -4,6 +4,11 @@ extends WorkshopEquipment
 const INK = Color("eef5f4")
 const SENSITIVITY = .006
 var stands := {}
+## A bench's long hold -> {"stands", "turn", "tilt"}. Either of its two
+## stands' pods turns the long work while it hangs there
+## (workshop_world._make_span).
+var spans := {}
+var span_of := {}
 var entries: Array[Dictionary] = []
 var brass: Material
 var dark: Material
@@ -20,6 +25,9 @@ func setup(workshop: Node) -> void:
 	mark = game.material(INK)
 	for bench in preload("res://scripts/workshop_world.gd").benches():
 		for spec in bench.stations:_stand(spec,bench.top)
+		if bench.has("span"):
+			spans[bench.span.id] = {"stands":bench.stations.map(func(spec):return spec.id),"turn":0.0,"tilt":0.0}
+			for spec in bench.stations:span_of[spec.id] = bench.span.id
 
 func _disc(at: Vector3, radius: float, height: float, mat: Material) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
@@ -72,10 +80,19 @@ func controls() -> Array[Dictionary]:
 func action_error(action: String) -> String:
 	return "" if stands.has(action.get_slice(":",1)) and action.get_slice(":",0) in ["turn","tilt"] else "Unknown stand control."
 
+## The station a stand's pods turn: its bench's long hold while long work hangs
+## there, else the stand itself.
+func driven(id: String) -> String:
+	var span: String = span_of.get(id,"")
+	if span.is_empty():return id
+	for build in game.model.assemblies:
+		if str(game.model.assemblies[build].location) == "station:"+span:return span
+	return id
+
 func drag(action: String, motion: Vector2, reset := false) -> void:
-	var id := action.get_slice(":",1)
+	var id := driven(action.get_slice(":",1))
 	var axis := action.get_slice(":",0)
-	var stand: Dictionary = stands[id]
+	var stand: Dictionary = spans[id] if spans.has(id) else stands[id]
 	if axis in ["turn","both"]:
 		stand.turn = 0.0 if reset else wrapf(stand.turn+motion.x*SENSITIVITY,-PI,PI)
 	if axis in ["tilt","both"]:
@@ -84,16 +101,18 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 
 ## Poses the table, dial and wheel.
 func _pose(id: String) -> void:
-	var stand: Dictionary = stands[id]
+	var stand: Dictionary = spans[id] if spans.has(id) else stands[id]
 	var turn := Basis(Vector3.UP,stand.turn)
 	var tilt := Basis(Vector3.RIGHT,stand.tilt)
 	# The fixed bench axle tilts the entire rotating table.
 	game.stations[id].basis = tilt*turn*game.PREP_BASIS
-	stand.dial.basis = turn
-	stand.wheel.basis = tilt*Basis(Vector3.BACK,PI/2)
+	for pod in (spans[id].stands if spans.has(id) else [id]):
+		stands[pod].dial.basis = turn
+		stands[pod].wheel.basis = tilt*Basis(Vector3.BACK,PI/2)
 
 ## The control entry of stand `id`'s TURN dial, or {}.
 func turn_control(id: String) -> Dictionary:
+	if spans.has(id):id = spans[id].stands[0]
 	for entry in entries:
 		if entry.action == "turn:"+id:return entry
 	return {}
@@ -103,7 +122,8 @@ func turn_control(id: String) -> Dictionary:
 func turn_axis(id: String) -> Vector3:
 	var station: Node3D = game.stations[id]
 	var bench: Basis = station.get_parent().global_basis if station.get_parent() is Node3D else Basis.IDENTITY
-	return (bench*(Basis(Vector3.RIGHT,stands[id].tilt)*Vector3.UP)).normalized()
+	var tilt: float = spans[id].tilt if spans.has(id) else stands[id].tilt
+	return (bench*(Basis(Vector3.RIGHT,tilt)*Vector3.UP)).normalized()
 
 ## Which way TURN brings `points` on stand `id`'s work round to face `eye`: the
 ## sine of the angle about the turn axis from their mean outward direction to

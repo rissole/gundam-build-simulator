@@ -18,8 +18,11 @@ static var STAGES: Array = ALL.filter(func(id):return id not in FOOT_STAGES and 
 static var TITLES: Dictionary = _titles()
 ## The hip's child assemblies built on the heavy module rig (hip-build-design.md).
 const HIP_BUILDS = ["socket_l","socket_r","keel","yaw","lean"]
-## Cartridge batches: built on the jig before each leg docks.
+## Cartridge batches: built on the workbenches before each leg docks.
 const CYLINDERS = {"left":["cyl_1","cyl_2","cyl_3"],"right":["cyl_4","cyl_5","cyl_6"]}
+## Where stage setup hangs each batch: one cartridge per workbench, between its
+## two stands (the benches are free again once the left dock mounts batch A).
+const CYLINDER_BENCHES = ["bench_1_span","bench_2_span","bench_3_span"]
 var game: Node
 ## Optional diagnostic observer, told before each staged control and given each
 ## fill, so an audit sees every control and connection in its working state.
@@ -83,7 +86,7 @@ func stage_errors(stage: String) -> Array[String]:
 			_location(errors,"pelvis","support:bulky_fixture")
 			for pair in [["socket_l","socket_stand_l"],["socket_r","socket_stand_r"],["keel","keel_slide"],["yaw","heavy_rack_yoke"],["lean","heavy_rack_cradle"]]:_location(errors,pair[0],"support:"+pair[1])
 			var hip=_equipment("hip_rig")
-			_need(errors,hip!=null and hip.stands.values().all(func(v):return v==0.0) and hip.slide==0.0 and not hip.moving and not hip.jig_neutral and hip.coupled.values().all(func(v):return not v),"Fresh hip rig: stands bowl-up, slide in, nothing coupled.")
+			_need(errors,hip!=null and hip.stands.values().all(func(v):return v==0.0) and hip.slide==0.0 and not hip.moving and hip.coupled.values().all(func(v):return not v),"Fresh hip rig: stands bowl-up, slide in, nothing coupled.")
 			for build in HIP_BUILDS:
 				var root: String=game.runtime.definition(build).get("root_slot","")
 				_need(errors,game.model.assemblies[build].slots.keys().all(func(sid):return sid==root or game.model.assemblies[build].slots[sid].is_empty()),"Fresh "+build+" must have no construction supplied.")
@@ -129,7 +132,7 @@ func stage_errors(stage: String) -> Array[String]:
 			var batch: Array=CYLINDERS["left" if owner=="left_leg" else "right"]
 			for build in batch:
 				if stage.begins_with("hip_cylinders"):_need(errors,model.assemblies[build].location=="loose" and model.assemblies[build].history.is_empty(),build+" must be a bare barrel on its rack.")
-				else:_need(errors,model.assemblies[build].location.begins_with("station:jig_") and model.milestone(build,"ready"),"Build "+build+" on the cylinder jig.")
+				else:_need(errors,model.assemblies[build].location.begins_with("station:") and model.milestone(build,"ready"),"Build "+build+" on a workbench.")
 			var foot="foot" if owner=="left_leg" else "right_foot"
 			_need(errors,model.milestone(owner,"structural_ready"),"Complete "+owner+" structural construction.")
 			_need(errors,_equipment("joint_restraints").required_error(owner).is_empty(),"Engage every transport brace on "+owner+".")
@@ -483,24 +486,19 @@ func _hip_armour() -> String:
 	var fixture=_equipment("module_supports")
 	return "" if fixture.rig_built() else "hip_armour: the supplied hip is not built."
 
-## One batch of three cartridges built on the cylinder jig, clamps opened.
+## One batch of three cartridges, each built on its own workbench. A cartridge
+## the player already hung on a bench stays there.
 func _hip_cylinders(side: String) -> String:
 	for index in range(3):
 		var build: String=CYLINDERS[side][index]
-		if game.model.assemblies[build].location!="station:jig_"+str(index+1):
-			var error: String=game.automation.suspend_at_station(build,"jig_"+str(index+1))
+		if not str(game.model.assemblies[build].location).begins_with("station:"):
+			var error: String=game.automation.suspend_at_station(build,CYLINDER_BENCHES[index])
 			if not error.is_empty():return build+": "+error
 		_fill(build)
-	var hip=_equipment("hip_rig")
-	if not hip.jig_neutral:
-		var error=_rig("jig:neutral")
-		if not error.is_empty():return error
-	for build in CYLINDERS[side]:
-		_fill(build)
 		if not game.model.milestone(build,"ready"):return build+": the supplied cartridge is not ready."
-	return _rig("jig:release") if hip.jig_clamped else ""
+	return ""
 
-## Each ready cartridge carried from the jig into its hip slot (the dock runner
+## Each ready cartridge carried from its bench into its hip slot (the dock runner
 ## mounts prepared cartridges; supplied progress never mounts assemblies).
 func _mount_cylinders(side: String) -> String:
 	var prefix: String="" if side=="left" else "right/"

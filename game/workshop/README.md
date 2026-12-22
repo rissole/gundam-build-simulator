@@ -72,8 +72,11 @@ Design: [language](../../design/game/rig-redesign/language.md) Part A.
 **Hip rig.** The hip is built on the heavy module rig ([design](../../design/torso/hip-build-design.md)).
 Its equipment (`scripts/hip_rig.gd`) has these controls: each socket stand's wheel
 turns the stand over, a lever runs the keel slide out or in, couplings plug in the
-services and the cassette ends, the cylinder jig has a neutral wheel and a clamp
-lever, and each fitted armour panel's captive screws are pressed one at a time.
+services and the cassette ends, and each fitted armour panel's captive screws are
+pressed one at a time. The six hip cylinders are built on the workbenches: a
+1.49 m cartridge hangs between a bench's two stands (the bench's long hold,
+`bench_N_span`), and either stand's pods turn it. Its kit cart and barrel rack
+stand beside the benches ([design](../../design/game/rig-redesign/hip-cylinders-on-workbench.md)).
 The side galleries come from the platform kit (`scripts/platform_kit.gd`, data
 `equipment.platforms`): decks on posts with base plates, ochre rails on the outer
 edge and both ends (the work edge facing the hip is open, with a yellow nosing),

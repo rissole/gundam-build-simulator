@@ -247,7 +247,7 @@ func _free_station(build: String) -> String:
 		var node: Node3D = game.stations[station]
 		if game.has_method("station_accepts") and not game.station_accepts(station,build):continue
 		if game.has_method("station_error") and not game.station_error(station,build).is_empty():continue
-		if not SolidHandling.fits_station(game.bodies[build],node):continue
+		if not SolidHandling.fits_station(game.bodies[build],node,game.station_hold(build) if game.has_method("station_hold") else Transform3D.IDENTITY):continue
 		if game.model.assemblies.keys().any(func(id):return id!=build and game.model.assemblies[id].location=="station:"+station):continue
 		var distance: float = game.camera.global_position.distance_squared_to(node.global_position)
 		if distance<best_distance:
@@ -419,6 +419,6 @@ func _show_assembly(placement: Dictionary) -> void:
 		var visual = child.get_meta("body_visual")
 		child.visible = is_instance_valid(visual) and visual.visible
 	if placement.has("pickup"):assembly_ghost.global_transform = game.assembly_node(build).global_transform
-	elif placement.has("station"):assembly_ghost.global_transform = game.stations[placement.station].global_transform
+	elif placement.has("station"):assembly_ghost.global_transform = game.stations[placement.station].global_transform*(game.station_hold(build) if game.has_method("station_hold") else Transform3D.IDENTITY)
 	else:assembly_ghost.global_transform = game.runtime.mount_pose(placement.owner,placement.sid,build)
 	assembly_ghost.visible = true

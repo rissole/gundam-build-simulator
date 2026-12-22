@@ -1,5 +1,11 @@
 # Hip rig, cylinder jig and module supports: redesign
 
+> **Superseded in part (user, 2026-12-23): there is no cylinder jig.** The hip cylinders
+> are built on the workbenches ([hip-cylinders-on-workbench.md](hip-cylinders-on-workbench.md),
+> built 2026-12-23). Everything below about the jig, its rod stop and clamp, the barrel
+> rack beside it and its kit cart (rows 7–8, needs-a-yes 2 and 4, the P2 prompt, the jig
+> strings and manual rows) no longer applies.
+
 Phase 2, 2026-12-23. Research and design only; nothing built. Follows
 [language.md](../language/language.md) (binding). Positions are on main after the
 reorganise merge (`9894676`). Sketch: [sketch.svg](sketch.svg).

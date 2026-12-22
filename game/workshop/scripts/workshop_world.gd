@@ -157,6 +157,49 @@ func _make_preparation_area() -> void:
 			station.set_meta("work_radius",spec.radius)
 			frame.add_child(station)
 			game.stations[spec.id] = station
+			station.set_meta("bench_span",false)
+		if bench.has("span"):_make_span(frame,bench)
+
+## A bench's long hold (author_workshop_blockout.bench): work too long for one
+## stand (a `bench_span` build, the hip cylinder) hangs between both stands,
+## centred on the bench, and nowhere else. It and the bench's stands exclude
+## each other: each refuses while the other holds work.
+func _make_span(frame: Node3D, bench: Dictionary) -> void:
+	var spec: Dictionary = bench.span
+	var station := Node3D.new()
+	station.name = spec.id
+	station.position = Vector3(spec.x,spec.y,spec.z)
+	station.basis = PREP_BASIS
+	station.set_meta("work_volume",Vector3.ONE*(2*spec.radius))
+	station.set_meta("work_radius",spec.radius)
+	station.set_meta("bench_span",true)
+	var stands: Array = []
+	for stand in bench.stations:stands.append([stand.id,stand.letter])
+	station.set_meta("station_error",_span_error.bind(spec.id,stands))
+	frame.add_child(station)
+	game.stations[spec.id] = station
+	for stand in stands:game.stations[stand[0]].set_meta("station_error",_stand_error.bind(spec.id))
+
+## The long hold refuses while it or either of its bench's stands holds work,
+## naming what is in the way.
+func _span_error(build: String, span: String, stands: Array) -> String:
+	var error := _stand_error(build,span)
+	if not error.is_empty():return error
+	for stand in stands:
+		if not _work_on(stand[0],build).is_empty():return "Clear stand %s first."%stand[1]
+	return ""
+
+## A stand refuses while long work spans its bench.
+func _stand_error(build: String, span: String) -> String:
+	var held := _work_on(span,build)
+	if held.is_empty():return ""
+	return "Lift the %s off this bench first."%str(game.builds[held].get("label","hip cylinder") if game.builds.has(held) else "hip cylinder").to_lower()
+
+## The build other than `build` hanging on `station`, or "".
+func _work_on(station: String, build: String) -> String:
+	for id in game.model.assemblies:
+		if id != build and str(game.model.assemblies[id].location) == "station:"+station:return id
+	return ""
 
 ## The foot's sources are the FA-02 GLBs read through their part frames
 ## (foot_sources.gd). Stock pieces become their own bodies; any other source

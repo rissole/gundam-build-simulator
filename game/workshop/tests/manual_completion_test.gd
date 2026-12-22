@@ -207,12 +207,11 @@ func run() -> void:
 		receiver.spec=game.leg_content.equipment.receivers[id]
 		for operation in receiver.spec.get("operations",[]):receiver.released_operations[str(operation.id)]=true
 	for fixture in braces.fixtures:fixture.locked=true
-	# The hip rig as the built hip left it: the jig on neutral
-	# and every coupling made (the next batch re-clamped the jig).
+	# The hip rig as the built hip left it: stands upright and every
+	# coupling made.
 	var hip_rig=machine(preload("res://scripts/hip_rig.gd"),"hip_rig")
 	hip_rig.spec=game.leg_content.equipment.hip_rig
 	for id in hip_rig.stands:hip_rig.stands[id]=1.0
-	hip_rig.jig_neutral=true;hip_rig.jig_clamped=true
 	for id in hip_rig.coupled:hip_rig.coupled[id]=true
 	for index in 6:game.model.assemblies["cyl_"+str(index+1)].parent="pelvis"
 	for child in ["socket_l","socket_r","keel","yaw"]:game.model.assemblies[child].parent="pelvis"

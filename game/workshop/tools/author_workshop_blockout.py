@@ -254,8 +254,12 @@ def parts_hall():
             pod = dict(x0=round(x-.18,3), x1=round(x+.18,3), z0=round(z0+.7,3), z1=round(z0+.8,3), top=.84,
                        turn=round(x-.09,3), tilt=round(x+.09,3))
             stations.append(dict(id=uid, letter=letter, x=x, z=round(z0+.4,3), y=1.45, radius=.55, pod=pod))
+        # The long hold: work too long for one stand (the 1.49 m hip cylinder)
+        # hangs between both, centred on the bench, while neither stand holds
+        # anything. Its sphere clears the pads: top 0.80 + pad 0.05 + 0.80.
+        span = dict(id=f"bench_{n}_span", x=round(x0+1.3,3), z=round(z0+.4,3), y=1.65, radius=.8)
         return dict(id=f"bench_{n}", title=f"Workbench {n}", x0=x0, x1=round(x0+2.6,3),
-                    z0=z0, z1=round(z0+.8,3), top=.8, stations=stations)
+                    z0=z0, z1=round(z0+.8,3), top=.8, stations=stations, span=span)
 
     # All four benches stand in the Foot Bay east of the jig, in two rows: the
     # foot's bench interludes (pitch actuator on 2, roll and forefoot drives and

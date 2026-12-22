@@ -472,7 +472,7 @@ func interact(all_stock: bool = false) -> void:
 			var assembly: Dictionary = game.model.assemblies[owner]
 			if not assembly.parent.is_empty():game.hud.toast("The assembly is mounted. Undo its installation in the parent manual.");return
 			if assembly.location == "held":return
-			# A fixture may hold a build on its station (the cylinder jig's clamps).
+			# A fixture may hold a build on its station.
 			var held_by: String = game.equipment.busy_reason("build:"+owner)
 			if not held_by.is_empty():game.hud.toast(held_by);return
 			var carry_error: String = game.model.move_assembly(owner,"held")

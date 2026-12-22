@@ -38,7 +38,7 @@ func run() -> void:
 	for st in ["pelvis","left_leg_build"]:expect(stages.complete(st).is_empty(),st+" completes")
 	stages.observer=self
 	stage="hip_cylinders_a"
-	expect(stages._hip_cylinders("left").is_empty(),"batch A builds on the jig")
+	expect(stages._hip_cylinders("left").is_empty(),"batch A builds on the workbenches")
 	for b in bad:expect(false,"reachable: "+b)
 	for p in platform_only:print("HIP_REACH PLATFORM ",p)
 	expect(total>250,"the audit saw the hip's work ("+str(total)+" aim points)")

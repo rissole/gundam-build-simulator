@@ -100,8 +100,8 @@ func stock() -> void:
 	var bins := {}
 	var errors := []
 	var scaled := []
-	# The cylinder jig's own parts stock its kit cart (hip-workshop.json
-	# kit_columns); the hip rig's kit is in the hall's hip aisles.
+	# The hip cylinders' parts stock their kit cart by the workbenches
+	# (hip-workshop.json kit_columns); the hip rig's kit is in the hall's hip aisles.
 	var kit := {}
 	for column in game.leg_content.get("hip_kit_columns",[]):
 		for family in column.families:

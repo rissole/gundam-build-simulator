@@ -390,7 +390,7 @@ func access(allowed: Array = [], check_approach: bool = true) -> String:
 	if game.target.type == "equipment":return EquipmentRegistry.control_refusal(game,game.target.controller,game.target.action,game.target.get("performs",{}))
 	if game.target.type == "prep":
 		var station: Node3D = game.stations[game.target.get("station","prep")]
-		if not SolidHandling.fits_station(game.bodies[game.target.build],station):return "%s is too big for that stand." % Names.assembly(game.model,game.target.build)
+		if not SolidHandling.fits_station(game.bodies[game.target.build],station,game.station_hold(game.target.build)):return "%s is too big for that stand." % Names.assembly(game.model,game.target.build)
 		if game.has_method("station_error"):
 			var refusal: String = game.station_error(game.target.get("station","prep"),game.target.build)
 			if not refusal.is_empty():return refusal

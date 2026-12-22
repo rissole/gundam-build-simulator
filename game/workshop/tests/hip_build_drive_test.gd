@@ -5,7 +5,7 @@ extends "res://tests/kit/stage_section.gd"
 ## its stand flies only once the stand is turned upright; the yoke waits for
 ## its gates and the cradle mounts into the mounted yoke by crane; the hip
 ## cannot leave before it is built, then flies to the gantry. Cartridges are
-## built on the jig, gated by its neutral wheel.
+## built on the workbenches, each hung between a bench's two stands.
 ## Mechanical evidence only; reach, pacing and feel are the user's playtest.
 var crane: Node
 var hip: Node
@@ -28,12 +28,14 @@ func run() -> void:
 	expect(not game.equipment.hold_error(hip,"couple:cassette_upper").is_empty(),"the fitted moving band holds the cassette tails coupled")
 	if not stage("pelvis"):finish();return
 	expect(fixture.gantry_secured() and game.model.assemblies.socket_l.parent=="pelvis" and game.model.assemblies.lean.parent=="yaw","the built hip is secured on the gantry with its children")
-	# The cylinder jig, driven straight after the delivery; the leg build and
-	# the dock that mounts the batch are stage_sequence_test's (diagnostic).
-	jig_batch()
+	# The cartridges on the workbenches, driven straight after the delivery;
+	# the leg build and the dock that mounts the batch are
+	# stage_sequence_test's (diagnostic).
+	bench_batch()
 	var error: String=stages._hip_cylinders("left")
-	expect(error.is_empty() and ["cyl_1","cyl_2","cyl_3"].all(func(b):return game.model.milestone(b,"ready")) and not hip.jig_clamped,"batch A is ready on the opened jig: "+error)
-	expect(not game.equipment.hold_error(hip,"jig:neutral").is_empty(),"index pins on the jig hold the neutral wheel")
+	expect(error.is_empty() and ["cyl_1","cyl_2","cyl_3"].all(func(b):return game.model.milestone(b,"ready")),"batch A is ready: "+error)
+	var spans: Array=["cyl_1","cyl_2","cyl_3"].map(func(b):return game.model.assemblies[b].location)
+	expect(spans==Stages.CYLINDER_BENCHES.map(func(id):return "station:"+id),"one cartridge per workbench: "+str(spans))
 	finish()
 
 ## A stage's runner; the hip stages resume after the steps this test drove.
@@ -106,12 +108,33 @@ func waist_built() -> void:
 	expect(game.model.assemblies.yaw.parent=="pelvis" and game.model.assemblies.lean.parent=="yaw","the yoke mounts on the hip and the cradle in the yoke, by crane")
 	expect(game.model.milestone("yaw","rig_ready") and not game.equipment.hold_error(fixture,"lock:yaw").is_empty(),"the fitted yoke holds the yaw lock in")
 
-## Index pins wait for the jig's neutral wheel.
-func jig_batch() -> void:
-	expect(game.automation.suspend_at_station("cyl_1","jig_1").is_empty() and hip.jig_clamped,"a barrel laid in a cradle is clamped")
+## A cartridge hangs between a bench's two stands, centred on the bench and
+## lying along it; the stands and the long hold exclude each other; the pods
+## turn the long work; the index pin needs only its rail; nothing holds the
+## finished cartridge on the bench.
+func bench_batch() -> void:
+	expect(not game.station_accepts("prep","cyl_1") and game.station_accepts("bench_1_span","cyl_1") and not game.station_accepts("bench_1_span","roll_drive"),"only the long hold takes a cartridge, and it takes nothing else")
+	expect(game.automation.suspend_at_station("cyl_1","bench_1_span").is_empty(),"the bare barrel hangs between bench 1's stands")
+	var body: Node3D=game.bodies.cyl_1;var span: Node3D=game.stations.bench_1_span
+	var axis: Vector3=(body.global_transform.basis*Vector3.DOWN).normalized()
+	expect(absf(axis.x)>.999 and (body.global_transform*Vector3(0,-1.3226/2,0)).distance_to(span.global_position)<.01,"held at mid-length, lying along the bench: axis "+str(axis))
+	expect(game.station_error("prep","roll_drive")=="Lift the hip cylinder off this bench first.","stand A refuses work while the cartridge spans its bench: "+game.station_error("prep","roll_drive"))
+	expect(game.station_error("prep3","roll_drive").is_empty(),"the next bench's stands are free")
+	expect(game.station_error("bench_1_span","cyl_2")=="Lift the hip cylinder off this bench first.","a taken long hold names the cartridge on it: "+game.station_error("bench_1_span","cyl_2"))
+	expect(game.model.move_assembly("cyl_3","station:prep3").is_empty(),"(model) cyl_3 set on stand C")
+	expect(game.station_error("bench_2_span","cyl_2")=="Clear stand C first.","bench 2's long hold waits for stand C: "+game.station_error("bench_2_span","cyl_2"))
+	expect(game.model.move_assembly("cyl_3","loose").is_empty(),"(model) cyl_3 back on its rack")
+	var stands=game.equipment.get_equipment("work_stands")
+	expect(stands.driven("prep2")=="bench_1_span" and stands.driven("prep3")=="prep3","bench 1's pods turn the cartridge; bench 2's turn their own stands")
+	stands.drag("tilt:prep2",Vector2(0,120))
+	expect((span.global_transform.basis*Vector3.UP).distance_to(game.PREP_BASIS*Vector3.UP)>.1 and (body.global_transform.basis*Vector3.DOWN).normalized().distance_to(axis)<.001,"tilting rolls the cartridge about its own axis")
+	stands.drag("tilt:prep2",Vector2.ZERO,true)
+	stages._fill("cyl_1",game.runtime.definition("cyl_1").slots.keys().filter(func(sid):return sid not in ["root","index_pin","hoses"]))
+	expect(game.model.assemblies.cyl_1.slots.index_pin.is_empty() and game.equipment.slot_state_error("cyl_1","index_pin").is_empty(),"no machine gates the index pin: "+game.equipment.slot_state_error("cyl_1","index_pin"))
+	stages._fill("cyl_1",["index_pin"])
+	expect(not game.model.assemblies.cyl_1.slots.index_pin.is_empty(),"the index pin goes in once its rail is fitted")
 	stages._fill("cyl_1")
-	expect(game.model.assemblies.cyl_1.slots.index_pin.is_empty() and not game.equipment.slot_state_error("cyl_1","index_pin").is_empty(),"the index pin waits for neutral")
-	expect(game.equipment.busy_reason("build:cyl_1")=="Open the jig clamps first.","the clamped jig holds the cartridge")
+	expect(game.model.milestone("cyl_1","ready") and game.equipment.busy_reason("build:cyl_1").is_empty() and SolidHandling.fits_station(body,span,game.station_hold("cyl_1")),"the finished cartridge is free to lift and still fits its hold")
 
 func finish() -> void:
 	var passed=checks.all(func(check):return check.passed)

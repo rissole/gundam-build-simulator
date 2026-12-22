@@ -268,8 +268,9 @@ def units(layout, hip):
     for b in hall["benches"]:
         bench = unit(b["id"], "foot", b["title"])
         bench.add((b["x0"], b["x1"], b["z0"], b["z1"]), b["top"])
+    # The hip cylinders' kit cart and barrel rack, beside the benches.
     for c in hip["kit_columns"]:
-        unit("cylinder_jig_cart", "module").add((c["x0"], c["x1"], c["z0"], c["z1"]), 2.0)
+        unit("cylinder_kit_cart", "foot").add((c["x0"], c["x1"], c["z0"], c["z1"]), 2.0)
 
     eq = hip["equipment"]
     galleries = unit("hip_galleries", "module")
@@ -280,10 +281,8 @@ def units(layout, hip):
         unit("socket_stands", "module").add(rect(s["center"][0], s["center"][2], 2 * (s["half_span"] + .15), 1.56), 1.4)
     for sid, s in eq["rack"].items():
         unit("heavy_part_rack", "module").add(rect(s["position"][0], s["position"][2], 1.0, 1.0), s["stand_height"])
-    bed = eq["jig"]["bed"]
-    unit("cylinder_jig", "module").add(rect(bed["center"][0], bed["center"][2], bed["size"][0], bed["size"][2]), .8)
-    rack = eq["jig"]["barrel_rack"]
-    unit("barrel_rack", "module").add(rect(rack["center"][0], rack["center"][2], rack["size"][0], rack["size"][2]), .9)
+    rack = eq["barrel_rack"]
+    unit("barrel_rack", "foot").add(rect(rack["center"][0], rack["center"][2], rack["size"][0], rack["size"][2]), 1.05)
     lever = eq["slide"]["lever"]
     unit("heavy_module_rig", "module").add(rect(lever[0], lever[2], .2, .2), 1.0)
     panel = W["bulky_fixture"]["panel"]

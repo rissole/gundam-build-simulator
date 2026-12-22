@@ -40,7 +40,7 @@ func setup() -> void:
 	for unit in hall.units:_unit(unit)
 	for section in hall.sections:_aisle(section)
 	for column in hall.columns:_column(column)
-	# The cylinder jig's kit cart (hip overlay, section "hip_kit"); it keeps the
+	# The hip cylinders' kit cart (hip overlay, section "hip_kit"); it keeps the
 	# hall's drawer rule. Compact cabinets take small hand parts too, since
 	# pickup follows the part, not the furniture.
 	colours.hip_kit = game.material(Color("5f9bd1"))

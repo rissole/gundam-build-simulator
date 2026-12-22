@@ -84,7 +84,7 @@
       "title": "Hip cylinders, left",
       "group": "legs",
       "modules": ["hip"],
-      "you_do": "Build three hip cylinders on the cylinder jig."
+      "you_do": "Build three hip cylinders on the workbenches."
     },
     {
       "id": "left_leg_dock",
@@ -105,7 +105,7 @@
       "title": "Hip cylinders, right",
       "group": "legs",
       "modules": ["hip"],
-      "you_do": "Build three more hip cylinders on the jig."
+      "you_do": "Build three more hip cylinders on the workbenches."
     },
     {
       "id": "right_leg_dock",

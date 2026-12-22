@@ -1,8 +1,9 @@
 extends CraneParticipant
 ## The heavy module rig's frame-up hip equipment (design/torso/hip-build-design.md):
 ## the side galleries and their stairs, the keel slide, two socket
-## turnover stands, the heavy-part rack, the cylinder jig and the hip's captive
-## couplings and captive armour screws. One control operates one mechanism.
+## turnover stands, the heavy-part rack, the hip cylinders' barrel rack (by the
+## workbenches they are built on) and the hip's captive couplings and captive
+## armour screws. One control operates one mechanism.
 ## Builds on its supports stay owned by the model; this only poses them.
 ## Coarse boxes until the detailed equipment is modelled.
 const Codec = preload("res://scripts/pose_codec.gd")
@@ -18,8 +19,6 @@ var stands := {"socket_stand_l":0.0,"socket_stand_r":0.0}
 var stand_goals := {"socket_stand_l":0.0,"socket_stand_r":0.0}
 var slide: float = 0.0
 var slide_goal: float = 0.0
-var jig_neutral := false
-var jig_clamped := true
 var coupled := {"services":false,"cassette_lower":false,"cassette_upper":false}
 var moving := false
 var blocked_reason := ""
@@ -27,13 +26,9 @@ var stand_nodes: Dictionary = {}
 var wheel_nodes: Dictionary = {}
 var slide_node: Node3D
 var slide_lever: MeshInstance3D
-var jig_wheel: MeshInstance3D
-var jig_clamp: MeshInstance3D
 var coupling_nodes: Dictionary = {}
 var captive_nodes: Dictionary = {}
 var galleries: Node3D
-## Cartridges on the jig last sync: a barrel laid in a cradle closes its clamp.
-var _on_jig: Array = []
 
 func setup(workshop: Node3D, definition: Dictionary) -> void:
 	game=workshop;spec=definition;equipment_id="hip_rig"
@@ -44,7 +39,7 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 	_slide(dark,yellow)
 	for id in STANDS:_stand(id,steel,dark,yellow)
 	_rack(dark)
-	_jig(steel,dark,yellow)
+	_barrel_rack(dark)
 	for id in COUPLINGS:
 		var node: MeshInstance3D=game.box(self,Vector3.ZERO,Vector3(.08,.08,.08),yellow)
 		node.name="Coupling_"+id;coupling_nodes[id]=node
@@ -102,20 +97,16 @@ func _rack(dark: Material) -> void:
 		var at: Vector3=_v(pose.position)
 		_hardware_box(Vector3(at.x,pose.stand_height/2,at.z),Vector3(pose.stand_size[0],pose.stand_height,pose.stand_size[1]),dark)
 
-func _jig(steel: Material, dark: Material, yellow: Material) -> void:
-	var bed: Dictionary=spec.jig.bed
-	game.box(self,_v(bed.center),_v(bed.size),steel,true)
-	for station in spec.jig.stations:
-		var node=Node3D.new();node.name=station.id;add_child(node)
-		node.transform=Transform3D(Basis(Vector3(0,0,-1),Vector3(-1,0,0),Vector3(0,1,0)),_v(station.origin))
-		# Room for a whole cartridge about its rod-eye origin: the bare barrel
-		# reaches 0.85 m and the finished cartridge 1.40 m (at .8 the jig
-		# refused the barrel, so the batch could not start).
-		node.set_meta("work_volume",Vector3.ONE*3.0);node.set_meta("work_radius",1.5)
-		game.stations[station.id]=node
-		for x in [.15,1.0]:game.box(self,_v(station.origin)+Vector3(x,-.11,0),Vector3(.12,.08,.20),dark)
-	jig_wheel=game.box(self,_v(spec.jig.wheel),Vector3(.06,.40,.40),yellow)
-	jig_clamp=game.box(self,_v(spec.jig.clamp),Vector3(.10,.06,1.3),yellow)
+## The six bare barrels lie across a slate rack beside the workbenches, each in
+## a pair of black saddles that its tube rests between (blockout: one solid
+## body to the floor; the saddles collide so the barrels stay put).
+func _barrel_rack(black: Material) -> void:
+	var rack: Dictionary=spec.barrel_rack
+	var center: Vector3=_v(rack.center);var size: Vector3=_v(rack.size)
+	game.box(self,center,size,game.material(Color("3d4f57"),.5),true)
+	for at in rack.saddles:
+		for side in [-1,1]:
+			game.box(self,Vector3(center.x+at[0],size.y+.03,center.z+at[1]+side*.08),Vector3(.06,.06,.04),black,true)
 
 # Poses -----------------------------------------------------------------
 func _pelvis_frame() -> Transform3D:return game.runtime.node("pelvis").global_transform
@@ -131,11 +122,6 @@ func support_pose(support: String) -> Transform3D:
 	return Layout.authored_pose(spec.rack[support]) if spec.rack.has(support) else Transform3D.IDENTITY
 
 func sync() -> void:
-	var present: Array=[]
-	for owner in game.model.assemblies:
-		if str(game.model.assemblies[owner].location).begins_with("station:jig_"):present.append(owner)
-	if present.any(func(owner):return owner not in _on_jig):jig_clamped=true
-	_on_jig=present
 	for support in HOLDS:
 		var owner: String=HOLDS[support]
 		if not game.model.assemblies.has(owner) or game.model.assemblies[owner].location!="support:"+support:continue
@@ -148,8 +134,6 @@ func sync() -> void:
 	for id in STANDS:wheel_nodes[id].rotation.x=stands[id]*PI
 	slide_node.position=Vector3(0,0,-spec.slide.travel*slide)
 	slide_lever.rotation.x=-.6+1.2*slide
-	jig_wheel.rotation.x=PI/2 if jig_neutral else 0.0
-	jig_clamp.position=_v(spec.jig.clamp)+Vector3(0,0 if jig_clamped else .12,0)
 	for id in COUPLINGS:
 		var data: Dictionary=spec.couplings[id]
 		var node: MeshInstance3D=coupling_nodes[id]
@@ -190,8 +174,6 @@ func controls() -> Array[Dictionary]:
 		if game.model.assemblies[HOLDS[id]].location!="support:"+id:continue
 		result.append(control_entry(wheel_nodes[id],"turn:"+id,"Socket stand: "+("Turn bowl-up" if stand_goals[id]>.5 else "Turn upright"),.22,{"point":wheel_nodes[id].global_position}))
 	result.append(control_entry(slide_lever,"slide:"+("in" if slide_goal>.5 else "out"),"Keel slide: "+("Run in" if slide_goal>.5 else "Pull out"),.16,{"point":slide_lever.global_position}))
-	result.append(control_entry(jig_wheel,"jig:neutral","Cylinder jig: "+("Release neutral" if jig_neutral else "Set neutral"),.22,{"point":jig_wheel.global_position}))
-	result.append(control_entry(jig_clamp,"jig:"+("release" if jig_clamped else "clamp"),"Cylinder jig: "+("Open clamps" if jig_clamped else "Close clamps"),.30,{"point":jig_clamp.global_position}))
 	for id in COUPLINGS:
 		if not coupling_nodes[id].visible:continue
 		result.append(control_entry(coupling_nodes[id],"couple:"+id,str(spec.couplings[id].label)+": "+("Uncouple" if coupled[id] else "Couple"),.10,{"point":coupling_nodes[id].global_position,"allowed":[game.runtime.node(game.model.top_level(spec.couplings[id].owner))],"allow_body_hit":true}))
@@ -227,15 +209,6 @@ func action_error(action: String) -> String:
 					if not error.is_empty():return error
 					if not game.model.milestone("keel","prepared"):return "Fit the manifold first."
 			if arg=="out" and not game.model.assemblies.keel.parent.is_empty() and _keel_bolted():return "Remove the keel bolts first."
-		"jig":
-			if arg=="neutral":
-				if moving:return "Wait for the rig to stop."
-				if not jig_neutral and not _jig_ready():return "Fit every index rail first."
-			elif arg=="release":
-				if not jig_clamped:return "The clamps are open."
-			elif arg=="clamp":
-				if jig_clamped:return "The clamps are closed."
-			else:return "Unknown jig control."
 		"couple":
 			if not coupled.has(arg):return "Unknown coupling."
 			if not _coupling_available(arg):return "Fit both ends first."
@@ -249,16 +222,6 @@ func action_error(action: String) -> String:
 
 func _keel_bolted() -> bool:
 	return game.runtime.definition("pelvis").slots.keys().any(func(sid):return sid.begins_with("keel/") and not game.model.assemblies.pelvis.slots[sid].is_empty())
-
-## Every cartridge on the jig has its index rail.
-func _jig_ready() -> bool:
-	var found := false
-	for station in spec.jig.stations:
-		for owner in game.model.assemblies:
-			if game.model.assemblies[owner].location!="station:"+station.id:continue
-			found=true
-			if game.model.assemblies[owner].slots.get("rail","").is_empty():return false
-	return found
 
 func request(action: String) -> String:
 	var error: String=action_error(action)
@@ -275,9 +238,6 @@ func request(action: String) -> String:
 					if not result.ok:return result.error
 				slide_goal=1.0
 			moving=true
-		"jig":
-			if arg=="neutral":jig_neutral=not jig_neutral
-			else:jig_clamped=arg=="clamp"
 		"couple":coupled[arg]=not coupled[arg]
 		"fasten":
 			var owner: String=arg;var sid: String=action.get_slice(":",2)
@@ -307,7 +267,7 @@ func manual_commands() -> Array:return command_ids(spec)
 
 ## Manual commands for a rig spec (also the authoring check's vocabulary).
 static func command_ids(rig_spec: Dictionary) -> Array:
-	var result: Array=["slide:out","slide:in","jig:neutral","jig:release"]
+	var result: Array=["slide:out","slide:in"]
 	for group in rig_spec.fasten_groups:result.append("fasten:"+group)
 	for id in STANDS:result.append("turn:"+id)
 	for id in COUPLINGS:result.append("couple:"+id)
@@ -335,7 +295,6 @@ func command_label(action: String, _task: String = "") -> String:
 	match action.get_slice(":",0):
 		"turn":return "Turn the socket stand upright"
 		"slide":return "Run the keel slide in" if action.ends_with(":in") else "Pull the keel slide out"
-		"jig":return "Set the jig to neutral" if action.ends_with("neutral") else "Open the jig clamps"
 		"couple":return "Couple the "+str(spec.couplings.get(action.get_slice(":",1),{}).get("label","coupling")).to_lower()
 		"fasten":return "Fasten the captive screws"
 	return ""
@@ -343,8 +302,7 @@ func command_label(action: String, _task: String = "") -> String:
 func manual_subject(_objective: Dictionary) -> String:return "Hip rig"
 
 func manual_state() -> Dictionary:
-	var state := {"slide":"out" if slide_goal>.5 and is_equal_approx(slide,1.0) else "in" if slide<=0.0 else "moving",
-		"jig_neutral":jig_neutral,"jig_clamped":jig_clamped}
+	var state := {"slide":"out" if slide_goal>.5 and is_equal_approx(slide,1.0) else "in" if slide<=0.0 else "moving"}
 	for id in STANDS:state[id]="upright" if is_equal_approx(stands[id],1.0) else "inverted" if stands[id]<=0.0 else "moving"
 	for id in COUPLINGS:state[id]=coupled[id]
 	for group in spec.fasten_groups:
@@ -357,21 +315,19 @@ func manual_effect(objective: Dictionary) -> Dictionary:
 	match command.get_slice(":",0):
 		"turn":return {command.get_slice(":",1):"upright"}
 		"slide":return {"slide":command.get_slice(":",1)}
-		"jig":return {"jig_neutral":true} if command.ends_with("neutral") else {"jig_clamped":false}
 		"couple":return {command.get_slice(":",1):true}
 		"fasten":return {command:spec.fasten_groups.get(command.trim_prefix("fasten:"),[]).size()}
 	return {}
 
 func manual_proves(condition: Dictionary) -> bool:return false
 
-## Slot gates read the couplings and the jig wheel: they toggle.
+## Slot gates read the couplings: they toggle.
 func action_effect(action: String) -> Dictionary:
 	var verb: String=action.get_slice(":",0);var arg: String=action.get_slice(":",1)
 	if verb=="couple" and coupled.has(arg):return {arg:not coupled[arg]}
-	if action=="jig:neutral":return {"jig_neutral":not jig_neutral}
 	return {}
 func neutral_action(action: String) -> bool:
-	return action.get_slice(":",0) in ["turn","slide","fasten"] or action in ["jig:release","jig:clamp"]
+	return action.get_slice(":",0) in ["turn","slide","fasten"]
 
 # Placement rules on its supports ----------------------------------------
 func placement_error(owner: String, sid: String) -> String:
@@ -379,13 +335,6 @@ func placement_error(owner: String, sid: String) -> String:
 		var stand: String="socket_stand_"+owner.get_slice("_",1)
 		if game.model.assemblies[owner].location=="support:"+stand and not stands[stand]<=0.0:return "Turn the stand bowl-up first."
 	if owner=="keel" and game.model.assemblies.keel.location=="support:keel_slide" and not (slide_goal>.5 and is_equal_approx(slide,1.0)):return "Pull the keel slide out first."
-	return ""
-
-func busy_reason(subject: String) -> String:
-	# A clamped jig holds its cartridges.
-	if subject.begins_with("build:") and jig_clamped:
-		var owner: String=subject.trim_prefix("build:")
-		if game.model.assemblies.has(owner) and spec.jig.stations.any(func(s):return game.model.assemblies[owner].location=="station:"+s.id):return "Open the jig clamps first."
 	return ""
 
 func undo(owner: String) -> Dictionary:
@@ -414,11 +363,12 @@ func seat_holds(_uid: String = "") -> bool:return true
 func capture() -> Dictionary:
 	# A stand is saved at its goal. The slide is saved out until it is fully in:
 	# the keel installs only at the end of the run in.
-	return {"version":1,"stands":stand_goals.duplicate(),"slide":1.0 if slide>0.0 or slide_goal>.5 else 0.0,"jig_neutral":jig_neutral,"jig_clamped":jig_clamped,"coupled":coupled.duplicate()}
+	# Version 2: the cylinder jig's wheel and clamp are gone (2026-12-23).
+	return {"version":2,"stands":stand_goals.duplicate(),"slide":1.0 if slide>0.0 or slide_goal>.5 else 0.0,"coupled":coupled.duplicate()}
 
 ## Saved at rest: a moving stand or slide is saved at its goal.
 func validate(data: Variant, _candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
-	if not Codec.same_keys(data,capture().keys()) or data.version!=1:return ["Invalid hip rig state."]
+	if not Codec.same_keys(data,capture().keys()) or data.version!=2:return ["Invalid hip rig state."]
 	if not Codec.same_keys(data.stands,STANDS) or not Codec.same_keys(data.coupled,COUPLINGS):return ["Invalid hip rig state."]
 	if not data.slide in [0,0.0,1,1.0]:return ["Hip rig motion must rest at an end stop."]
 	return []
@@ -426,5 +376,5 @@ func validate(data: Variant, _candidate: AssemblyModel = null, _world: Dictionar
 func apply(data: Dictionary) -> void:
 	for id in STANDS:stands[id]=1.0 if float(data.stands[id])>.5 else 0.0;stand_goals[id]=stands[id]
 	slide=float(data.slide);slide_goal=slide
-	jig_neutral=data.jig_neutral;jig_clamped=data.jig_clamped;coupled=data.coupled.duplicate();moving=false;blocked_reason=""
+	coupled=data.coupled.duplicate();moving=false;blocked_reason=""
 	sync()

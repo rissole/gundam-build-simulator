@@ -48,11 +48,11 @@ func _stage_slot(model: AssemblyModel, owner: String, sid: String) -> bool:
 	if not model.assemblies[owner].slots[sid].is_empty(): return true
 	var spec: Dictionary = model.slot_definition(owner, sid)
 	if spec.has("assembly") and spec.assembly == "hip_cylinder":
-		# Any cartridge in any slot: the first free one, built on a jig station.
+		# Any cartridge in any slot: the first free one, built on a workbench.
 		for child in ["cyl_1","cyl_2","cyl_3","cyl_4","cyl_5","cyl_6"]:
 			if not model.assemblies[child].parent.is_empty():continue
 			if not model.milestone(child,"ready"):
-				model.move_assembly(child,"station:jig_1")
+				model.move_assembly(child,"station:bench_1_span")
 				for child_sid in model.assemblies[child].slots:_stage_slot(model,child,child_sid)
 			model.move_assembly(child,"held")
 			return model.install(owner,sid,child).ok
@@ -219,7 +219,7 @@ func complete_retention(t: Dictionary) -> void:
 	expect(model.milestone("pelvis", "left_ring_secured") and not model.milestone("pelvis", "left_leg_secured"), "Both halves and every pair secure the ring; stop cage and cylinders remain necessary")
 	expect(fill(model,"pelvis",t.data.assemblies.pelvis.milestones.left_leg_secured), "Remaining left hip cage and pinned cylinders fit")
 	expect(model.milestone("pelvis", "left_leg_secured"), "Complete left hip retention establishes structural security")
-	# The three hip cylinders are now cartridges built on the jig: 27 parts in place of three PV-200s.
+	# The three hip cylinders are now cartridges built on the workbenches: 27 parts in place of three PV-200s.
 	expect(owned(model)==954, "Both prepared feet (871) and completed left leg/hip own 954 physical identities; wider stock remains available: "+str(owned(model)))
 	expect(model.integrity_errors().is_empty(), "Complete mounted child graph preserves physical ownership")
 	for sid in t.data.assemblies.pelvis.milestones.left_leg_secured:

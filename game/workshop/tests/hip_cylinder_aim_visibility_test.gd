@@ -1,22 +1,25 @@
 extends "res://tests/kit/harness.gd"
-## The left cartridge batch (hip_cylinders_a) can start, and its connections
-## can be seen. From the stage's boundary (staged save) the player carries each
-## bare barrel from its rack onto its jig station through real input: E on the
-## barrel, a click on the station, with the manual's cue pointing at the barrel
-## and then the station. The jig's work radius had been smaller than the bare
-## barrel's, so the station refused it, no cue showed where it went and the
-## first page ("Fit Rod with piston") could not be done (playtest, 2026-12-22).
-## With the first barrel on the jig, a carried rod is cued at its connection.
-## Then the shared stage sequence builds the batch and the audit
-## (tests/kit/aim_visibility.gd) checks every cartridge connection just before
-## it is filled. Last, each finished cartridge still fits its station, so it
-## can be lifted off and set back.
+## The left cartridge batch (hip_cylinders_a) is built on the workbenches (user,
+## 2026-12-23: no cylinder bench). From the stage's boundary (staged save) the
+## player carries each bare barrel from its rack and hangs it between a bench's
+## two stands through real input: E on the barrel, a click on the bench's long
+## hold, with the manual's cue on the barrel and then the hold. (On the jig, a
+## work radius smaller than the barrel had refused it: playtest, 2026-12-22.)
+## Then cyl_1's nine pages are worked through real input: E at each part's bin
+## on the kit cart, then a click on its connection from a standing place
+## around the bench, so every cyl_1 connection is in sight and in reach of a
+## player on the floor. The shared stage sequence builds cyl_2 and cyl_3 and
+## the audit (tests/kit/aim_visibility.gd) checks each of their connections
+## just before it is filled. Last, each finished cartridge still fits its hold,
+## so it can be lifted off and hung back.
 const Stages=preload("res://scripts/build_stages.gd")
 const Audit=preload("res://tests/kit/aim_visibility.gd")
+const WorkStands=preload("res://scripts/work_stands.gd")
 const BATCH=["cyl_1","cyl_2","cyl_3"]
-## A cartridge's nine connections after its barrel, each audited once.
+## A cartridge's nine connections after its barrel.
 const PER_CARTRIDGE=9
 var game: Node
+var driver: PlayerDriver
 var audit: RefCounted
 
 func _initialize() -> void:call_deferred("run")
@@ -24,66 +27,130 @@ func _initialize() -> void:call_deferred("run")
 func run() -> void:
 	var started:=Time.get_ticks_msec()
 	game=await boot_workshop("hip_cylinders_a")
-	var driver:=PlayerDriver.new(game)
+	driver=PlayerDriver.new(game)
 	var cue: Node3D=game.manual_placement_guidance
 	var step: Dictionary=game.manual_progress.tracked()
 	expect(str(step.get("owner",""))=="cyl_1" and int(step.get("page",-1))==0,"the batch opens on cyl_1's first page: "+str(step.get("owner",""))+" "+str(step.get("page","")))
+	await driver.frames(30)
+	for build in ["cyl_1","cyl_2","cyl_3","cyl_4","cyl_5","cyl_6"]:
+		var body: Node3D=game.bodies[build]
+		expect(body.global_position.distance_to(game.home_position(build))<.02 and absf((body.global_basis*Vector3.UP).normalized().x)>.999,build+": the bare barrel lies in its saddles on the rack, %.3f m from home"%body.global_position.distance_to(game.home_position(build)))
 	cue.update()
 	expect(cue.placements()==[{"pickup":"cyl_1","build":"cyl_1"}],"the manual cues the first bare barrel where it lies: "+str(cue.placements()))
 	for index in BATCH.size():
-		await carry_to_jig(driver,cue,BATCH[index],"jig_"+str(index+1))
-	await rod_cued(cue)
+		await carry_to_bench(cue,BATCH[index],Stages.CYLINDER_BENCHES[index])
+	await pages_by_input(cue,"cyl_1")
 	audit=Audit.new(game,func(owner,_sid):return owner in BATCH)
 	var stages=Stages.new(game);stages.observer=audit
 	var error: String=stages._hip_cylinders("left")
-	expect(error.is_empty(),"the batch builds on the jig: "+error)
+	expect(error.is_empty(),"the batch builds on the workbenches: "+error)
 	var keys: Array=audit.audited.keys()
-	expect(keys.size()==PER_CARTRIDGE*BATCH.size(),"every cartridge connection is audited (%d of %d)"%[keys.size(),PER_CARTRIDGE*BATCH.size()])
+	expect(keys.size()==PER_CARTRIDGE*2,"every cyl_2 and cyl_3 connection is audited (%d of %d)"%[keys.size(),PER_CARTRIDGE*2])
 	print("cartridge aims ",", ".join(keys.map(func(key):return "%s %.2f"%[key,audit.audited[key]])))
 	expect(audit.buried.is_empty(),"no cartridge aim point is buried (seen from under %d%% of clear viewpoints): %s"%[int(Audit.BURIED*100),"; ".join(audit.buried.keys().map(func(key):return key+" "+audit.buried[key]))])
 	if not audit.narrow.is_empty():print("NARROW (under 15%, not failing): ",", ".join(audit.narrow))
 	for index in BATCH.size():
 		var build: String=BATCH[index]
+		var span: String=Stages.CYLINDER_BENCHES[index]
 		game.refresh_assembly_collision(build)
-		expect(game.model.milestone(build,"ready") and SolidHandling.fits_station(game.bodies[build],game.stations["jig_"+str(index+1)]),build+": the finished cartridge still fits its jig station")
+		expect(game.model.milestone(build,"ready") and game.model.assemblies[build].location=="station:"+span and SolidHandling.fits_station(game.bodies[build],game.stations[span],game.station_hold(build)),build+": the finished cartridge still fits its hold on "+span)
 	var failed=checks.filter(func(check):return not check.passed).size()
 	print("HIP_CYLINDER_AIM_VISIBILITY ","PASS " if failed==0 else "FAIL ",checks.size()," checks, %d aim points, %.1f s"%[audit.audited.size(),(Time.get_ticks_msec()-started)/1000.0])
 	game.free()
 	quit(1 if failed else 0)
 
-## E on the barrel at its rack, then a click on its jig station, as the player.
-func carry_to_jig(driver: PlayerDriver, cue: Node3D, build: String, station: String) -> void:
+## The bench a long hold belongs to.
+func bench_of(span: String) -> Dictionary:
+	for bench in preload("res://scripts/workshop_world.gd").benches():
+		if bench.get("span",{}).get("id","")==span:return bench
+	return {}
+
+## E on the barrel at its rack, then a click on the bench's long hold, as the
+## player, from in front of the rack and of the bench.
+func carry_to_bench(cue: Node3D, build: String, span: String) -> void:
 	var body: Node3D=game.bodies[build]
 	var at: Vector3=body.global_transform*SolidHandling.bounds(body).get_center()
-	driver.stage_aim("beside the barrel rack, at "+build,at,Vector3(3.2,0,at.z))
+	await driver.stage_aim("in front of the barrel rack, at "+build,at,Vector3(at.x-1.3,0,at.z))
 	await driver.frames(3)
 	var target: Dictionary=game.automation.refresh_target()
 	expect(target.get("type","")=="assembly" and target.get("build","")==build,build+": aiming at the barrel targets it: "+str(target.get("type",""))+" "+str(target.get("build","")))
 	driver.tap(KEY_E)
 	await driver.frames(3)
 	expect(game.model.assemblies[build].location=="held",build+": E picks up the bare barrel")
-	var point: Vector3=game.stations[station].global_position
-	driver.stage_aim("west of the cylinder jig, by its wheel, at "+station,point,Vector3(point.x-1.2,0,point.z))
+	var bench: Dictionary=bench_of(span)
+	var point: Vector3=game.stations[span].global_position
+	await driver.stage_aim("in front of "+str(bench.title)+", at its long hold",point,Vector3(point.x,0,float(bench.z1)+.7))
 	# The staged step leaves the barrel behind; it catches up as on a walk.
 	for tick in 60:
 		await driver.frames(1)
 		if body.global_position.distance_to(body.carry_target)<.02:break
 	cue.update()
-	if build=="cyl_1":expect(cue.placements()==[{"station":station,"build":build}],build+": carried, the manual cues "+station+": "+str(cue.placements()))
-	else:expect(cue._free_station(build)==station,build+": "+station+" is the free station with room for it: "+cue._free_station(build))
+	if build=="cyl_1":expect(cue.placements()==[{"station":span,"build":build}],build+": carried, the manual cues "+span+": "+str(cue.placements()))
+	else:expect(cue._free_station(build)==span,build+": "+span+" is the free hold nearest: "+cue._free_station(build))
 	target=game.automation.refresh_target()
-	expect(target.get("type","")=="prep" and target.get("station","")==station,build+": aiming at "+station+" targets it: "+str(target.get("type",""))+" "+str(target.get("station","")))
-	expect(game.automation.access_error().is_empty(),build+": "+station+" accepts the barrel: "+game.automation.access_error())
+	expect(target.get("type","")=="prep" and target.get("station","")==span,build+": aiming at the bench targets its long hold: "+str(target.get("type",""))+" "+str(target.get("station","")))
+	expect(game.automation.access_error().is_empty(),build+": "+span+" accepts the barrel: "+game.automation.access_error())
 	driver.click();driver.click(MOUSE_BUTTON_LEFT,false,false)
 	await driver.frames(3)
-	expect(game.model.assemblies[build].location=="station:"+station,build+": a click sets the barrel on "+station+": "+game.model.assemblies[build].location)
+	expect(game.model.assemblies[build].location=="station:"+span,build+": a click hangs the barrel on "+span+": "+game.model.assemblies[build].location)
 
-## The first page's rod, carried, glows at cyl_1's rod connection.
-func rod_cued(cue: Node3D) -> void:
-	game.components.collect("pv-203")
-	await frames(2)
-	cue.update()
-	expect(cue.placements()==[{"owner":"cyl_1","sid":"rod"}] and cue.component_ghosts[0].visible,"a carried rod is cued at cyl_1's rod connection: "+str(cue.placements()))
-	game.drop_selected()
-	await frames(2)
-	expect(game.model.held_item().is_empty(),"the rod is set down again")
+## Every page of `build`, as the player: on each tracked page, E at the part's
+## bin on the kit cart, then a click on its connection from the first standing
+## place around the bench (front, ends, back) where it is targeted, in sight
+## and in reach. Records where each connection was worked from.
+func pages_by_input(cue: Node3D, build: String) -> void:
+	var span: String=game.model.assemblies[build].location.trim_prefix("station:")
+	var bench: Dictionary=bench_of(span)
+	var mid: Vector3=game.stations[span].global_position
+	var places: Array=[["front",Vector3(mid.x,0,float(bench.z1)+.45)],["front left",Vector3(mid.x-.7,0,float(bench.z1)+.45)],["front right",Vector3(mid.x+.7,0,float(bench.z1)+.45)],
+		["west end",Vector3(float(bench.x0)-.45,0,mid.z)],["east end",Vector3(float(bench.x1)+.45,0,mid.z)],["back",Vector3(mid.x,0,float(bench.z0)-.45)]]
+	var worked: Array=[]
+	var turned: Array=[]
+	var stands=game.equipment.get_equipment("work_stands")
+	for page in PER_CARTRIDGE:
+		var step: Dictionary=game.manual_progress.tracked()
+		if str(step.get("owner",""))!=build:
+			expect(false,build+": page %d is tracked (got %s p%s)"%[page,step.get("owner",""),step.get("page","")])
+			return
+		var sid: String=game.runtime.definition(build).manual[int(step.page)].slots[0]
+		var kind: String=str(game.model.slot_definition(build,sid).accepts)
+		var bin: Node3D=game.bins.get(kind)
+		expect(bin!=null,build+" "+sid+": the "+kind+" bin stands on the kit cart")
+		if bin==null:return
+		var front: Vector3=bin.global_transform*Vector3(0,.13,.27)
+		var feet: Vector3=front+bin.global_basis.z*1.25;feet.y=.025
+		await driver.stage_aim("at the "+kind+" bin on the cylinder kit cart",front,feet)
+		driver.tap(KEY_E)
+		await driver.frames(3)
+		var held: String=game.model.held_item()
+		expect(not held.is_empty() and game.model.items[held].kind==kind,build+" "+sid+": E at the bin takes a "+kind)
+		if held.is_empty():return
+		var from:=""
+		var tried: Array=[]
+		# Facing away, the cue says "Turn the stand": the player drags a pod
+		# (TURN half a turn, then TILT a quarter and a half) and looks again.
+		for turn in [Vector2.ZERO,Vector2(PI/WorkStands.SENSITIVITY,0),Vector2(0,PI/2/WorkStands.SENSITIVITY),Vector2(0,PI/WorkStands.SENSITIVITY)]:
+			if turn!=Vector2.ZERO:
+				if not tried.any(func(t):return t.ends_with("Turn the stand")):break
+				var control: Dictionary=stands.turn_control(span)
+				var axis: String="turn" if turn.x!=0 else "tilt"
+				var node: Node3D=control.node if axis=="turn" else game.find_child(str(control.node.name).replace("_turn","_tilt"),true,false)
+				await driver.stage_aim("in front of "+str(bench.title)+", at its stand "+axis+" control",node.global_position,places[0][1])
+				await driver.drag(turn,12)
+				turned.append(sid+" "+axis)
+			for place in places:
+				await driver.stage_aim("by "+str(bench.title)+" ("+str(place[0])+"), at "+build+" "+sid,game.components.slot_point(build,sid),place[1])
+				await driver.frames(2)
+				var target: Dictionary=game.automation.refresh_target()
+				if target.get("type","")=="component" and target.get("owner","")==build and target.get("sid","")==sid and game.automation.access_error().is_empty():
+					from=place[0];break
+				tried.append("%s: %s %s %s"%[place[0],target.get("type",""),target.get("sid",target.get("build","")),game.automation.access_error()])
+			if not from.is_empty():break
+		expect(not from.is_empty(),build+" "+sid+": the connection is targeted, in sight and in reach from a standing place by the bench ("+"; ".join(tried)+")")
+		if from.is_empty():return
+		driver.click();driver.click(MOUSE_BUTTON_LEFT,false,false)
+		await driver.frames(3)
+		expect(not game.model.assemblies[build].slots[sid].is_empty(),build+" "+sid+": a click fits the "+kind+" (from the "+from+")")
+		worked.append(sid+" from the "+from)
+	print(build+" worked by input: ",", ".join(worked),"; stand turned for: ",", ".join(turned))
+	expect(game.model.milestone(build,"ready"),build+": every page done by input leaves the cartridge ready")

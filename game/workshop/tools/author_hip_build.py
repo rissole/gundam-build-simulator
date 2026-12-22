@@ -2,7 +2,8 @@
 
 Source of truth: design/torso/hip-build-design.md and hip-build-steps.csv.
 This authors the stages hip_frame, hip_waist, hip_armour, the pelvis delivery
-page, the cylinder jig batches (hip_cylinders_a/b) and the gantry-side armour
+page, the hip cylinder batches (hip_cylinders_a/b, built on the workbenches)
+and the gantry-side armour
 pages at the end of each dock (HL/HR-19/20). The rest of gantry docking, the
 guards (hip_guards) and the leg holder are not authored here.
 
@@ -825,7 +826,13 @@ class Hip:
         C = "hip_cylinder"
         definition = self.assembly(C, "Hip cylinder", "PV-201", "PV-201__001",
                                    [tube([0, -.46, 0], .07, 0, .76), tube([0, -.085, 0], .095, 0, .03)], "two_hand", ["station"])
-        definition.update(handling=dict(distance=.9))
+        # Built on the workbench (user, 2026-12-23: no cylinder bench). At
+        # 1.49 m it is too long for one stand, so it hangs between a bench's two
+        # (bench_span), held at mid-length and lying along the bench: rail and
+        # index pin up, valve and hoses toward the worker (station_hold, in the
+        # stand's frame; design/game/rig-redesign/hip-cylinders-on-workbench.md).
+        definition.update(handling=dict(distance=.9), bench_span=True,
+                          station_hold=dict(rotation_degrees=[90, 0, 90], position=[r(-L / 2), 0, 0]))
         root_item = None
         S = self.defs[C]["slots"]
         rod = self.part(C, "rod", "PV-203", [0, -(L + .84) / 2, 0], [tube([0, 0, 0], .035, 0, L - .84)], ["root"], group="rod")
@@ -833,14 +840,15 @@ class Hip:
         rod_eye = self.part(C, "rod_eye", "PV-204", [0, -L, 0], [tube([0, 0, 0], .08, .031, .09, "z"), tube([0, .07, 0], .03, 0, .08)], [gland], group="rod")
         base_eye = self.part(C, "base_eye", "PV-205", [0, 0, 0], [tube([0, 0, 0], .08, .031, .09, "z"),
                              dict(shape="sphere", center=[-.11, 0, 0], radius=.02), dict(shape="sphere", center=[.11, 0, 0], radius=.02)], ["root"], group="barrel")
-        collar = self.part(C, "collar", "PV-209", [0, -.11, 0], [tube([0, 0, 0], .095, .072, .04)], [base_eye], group="barrel")
+        # Aimed at its outer face (toward the worker on the bench): its centre
+        # lies on the axis, inside the barrel and flange, seen from nowhere.
+        collar = self.part(C, "collar", "PV-209", [0, -.11, 0], [tube([0, 0, 0], .095, .072, .04)], [base_eye], group="barrel",
+                           target_offset=[0, 0, .096])
         valve = self.part(C, "valve", "PV-206", [0, -.30, .09], [box([0, 0, 0], [.08, .12, .06])], ["root"], group="barrel")
         rail = self.part(C, "rail", "PV-207", [.095, -L / 2, 0], [box([0, 0, 0], [.025, L - .18, .035])], [rod_eye, collar])
-        # Neutral holds only while the cartridge is on the jig: once it is
-        # mounted, the wheel is free for the next batch.
-        index = self.part(C, "index_pin", "PV-208", [.125, -L / 2, 0], [tube([0, 0, 0], .012, 0, .06, "x")], [rail],
-                          requires_state={"any": [{"machine": "hip_rig", "state": {"jig_neutral": True}}, {"mounted": "@self"}]},
-                          state_refusal="Set the jig to neutral first.")
+        # The rail is the neutral gauge (it fits collar to rod eye only at L),
+        # and the pin through it is the cylinder's neutral lock (hip design M6).
+        index = self.part(C, "index_pin", "PV-208", [.125, -L / 2, 0], [tube([0, 0, 0], .012, 0, .06, "x")], [rail])
         hoses = self.part(C, "hoses", "PV-402", [0, -.45, .13], [box([0, 0, 0], [.03, .30, .03])], [valve, index])
         definition["milestones"]["ready"] = list(S)
         # Six physical cartridges: the root stock and every part copy.
@@ -853,11 +861,11 @@ class Hip:
                 doc.item(uid, record["kind"], family, "bin", record["source_id"])
         for n in range(1, 7):
             doc.item(f"PV-201__{n:03}", "pv-201", "PV-201", "loose", "PV-201__001")
-        titles = [("Barrels", "Lay the barrel in its jig cradle, flange to the headstock."),
-                  ("Rod", "Slide the rod into the barrel."), ("Gland nut", "Run the gland nut onto the barrel mouth."),
+        # The barrel itself is hung on its bench by the cue (no page).
+        titles = [None, ("Rod", "Slide the rod into the barrel."), ("Gland nut", "Run the gland nut onto the barrel mouth."),
                   ("Rod eye", "Thread the rod eye onto the rod, bore horizontal."), ("Base eye", "Fit the base eye to the flange, lugs level."),
                   ("End collar", "Lock the base eye's clocking with its collar."), ("Valve block", "Fit the valve block to the barrel port."),
-                  ("Index rail", "Fit the index rail from collar to rod eye."), ("Index pin", "Set the jig to neutral, then drop the index pin into the rail."),
+                  ("Index rail", "Fit the index rail from collar to rod eye."), ("Index pin", "Drop the index pin into the rail."),
                   ("Hoses", "Fit the hose pair, cap the ends, clip them to the collar.")]
         order = [None, rod, gland, rod_eye, base_eye, collar, valve, rail, index, hoses]
         for k, sid in enumerate(order):
@@ -865,14 +873,6 @@ class Hip:
                 continue
             title, goal = titles[k]
             self.page("hip_cylinders", C, title, goal, [sid])
-        # Bench rows ride on the batch's pages (CSV conventions).
-        manual = definition["manual"]
-        # The next batch re-clamps the jig: a mounted cartridge's jig steps stay done.
-        mounted = {"mounted": "@self"}
-        # Neutral comes on the index-pin page: the batch's three rail pages come
-        # first in the chapter, so every rail is fitted by then.
-        manual[7]["objectives"].insert(0, dict(op="operate", machine="hip_rig", command="jig:neutral", completed_by=mounted))
-        manual[8]["objectives"].append(dict(op="operate", machine="hip_rig", command="jig:release", completed_by=mounted))
         self.cylinder_builds = []
         for n in range(1, 7):
             uid = "PV-201__001" if n == 1 else f"PV-201__{n:03}"
@@ -974,15 +974,17 @@ def kit_modules(parts, families, line):
 def kit_columns(parts, families):
     """The hip's kit: the rig parts' modules go to the parts hall's hip aisles
     (author_workshop_blockout.py places them, user decision 2026-12-22: one
-    parts hall); the cylinder parts stand on the jig's kit cart, facing the jig
-    (north). Same column records as the parts hall."""
+    parts hall; its hip run has no room left for these); the cylinder parts
+    stand on their kit cart beside the workbenches they are built on, against
+    the Foot Bay's east wall and facing west. Same column records as the parts
+    hall."""
     columns = []
-    x = CYL[0] - .6
+    z = CART_Z0
     for module, families_ in kit_modules(parts, families, "cylinder"):
         width = 1.6 if module == "L" else .8
         columns.append(dict(section="hip_kit", face="back", type=module, families=families_, label="",
-                            x0=round(x, 3), x1=round(x + width, 3), z0=CART_Z[0], z1=CART_Z[1], facing="north"))
-        x += width
+                            x0=CART_X[0], x1=CART_X[1], z0=round(z, 3), z1=round(z + width, 3), facing="west"))
+        z += width
     return columns, [[module, families_] for module, families_ in kit_modules(parts, families, "rig")]
 
 
@@ -1000,19 +1002,26 @@ STANDS = {"socket_stand_l": [r(BX - 2.2), 1.1, r(BZ - 4.4)], "socket_stand_r": [
 # clear of the leg rail lanes and the parts hall (coarse; move freely).
 RACK = {"heavy_rack_bearing": ([r(BX - 1.85), .55, r(BZ - 8.6)], .40), "heavy_rack_yoke": ([r(BX), .30, r(BZ - 8.6)], .30),
         "heavy_rack_cradle": ([r(BX + 2.45), .45, r(BZ - 8.6)], .37)}
-# The cylinder jig's middle station (x, z), south of the rig: the bed, wheel,
-# barrel rack, barrels and kit cart are placed from it. The kit cart stands a
-# walkway (0.75 m) south of the bed, and the barrel rack a walkway east of the
-# bed and north of the cart (reorganise 2026-12-22: 0.40 m and 0.30 m gaps).
-CYL = (r(BX - 3.25), r(BZ + 5.95))
-CART_Z = (r(CYL[1] + 1.55), r(CYL[1] + 2.15))
-BARREL_RACK = [r(CYL[0] + 4.02), .45, r(CYL[1] - .2)]
-JIG = dict(x=CYL[0], y=.95, z=(r(CYL[1] - .5), CYL[1], r(CYL[1] + .5)))
+# The hip cylinders are built on the workbenches (user, 2026-12-23: "there
+# should be no cylinder bench"), so their kit cart and barrel rack stand in the
+# Foot Bay's east strip, between benches 1 and 4 and the east wall: the cart
+# against the wall from a walkway (0.75 m) south of the crane column, facing
+# west, and the rack against the wall just south of the cart. Both touch the
+# wall and each other, so they leave no narrow gap.
+WALL_X = workshop_zones.INTERIOR[1]
+CART_X = (r(WALL_X - .62), r(WALL_X - .02))
+CART_Z0 = 2.15
+BARREL_RACK = dict(center=[r(WALL_X - .72), .43, 6.9], size=[1.4, .86, 1.5])
 # No rear deck: the backpack later rests on this rig and reaches back past
 # z 14.5. Each gallery's stair climbs from the floor outboard of its deck: west
 # of the left deck and, mirrored, east of the right one.
 REAR_Z = r(BZ + .6)
-BARREL_HOMES = [[r(BARREL_RACK[0] - .55), .99, r(BARREL_RACK[2] + dz)] for dz in (-.75, -.45, -.15, .15, .45, .75)]
+# Each barrel lies across the rack (along x, base eye to the west, so its
+# flange end faces the walkway) in a pair of black saddles; its tube rests on
+# the saddles' inner edges, 0.06 m either side of its axis.
+BARREL_PITCH = .24
+BARREL_AXIS_Y = r(BARREL_RACK["size"][1] + .06 + math.sqrt(.07 ** 2 - .06 ** 2))
+BARREL_HOMES = [[r(BARREL_RACK["center"][0] - .5), BARREL_AXIS_Y, r(BARREL_RACK["center"][2] + BARREL_PITCH * (k - 2.5))] for k in range(6)]
 
 
 def gallery_platform(side, deck_y=1.2, width=.9, length=2.6, run=2.05, risers=7):
@@ -1040,9 +1049,8 @@ def equipment_spec(hip):
         slide=dict(keel=KEEL, travel=1.3, carriage_center=[BX, .90, r(BZ - .1)], carriage_size=[.6, .1, .6], lever=[r(BX - 1.05), .9, r(BZ - 2.6)]),
         stands={sid: dict(center=c, half_span=1.05, wheel=[1.2, 0, 0]) for sid, c in STANDS.items()},
         rack={sid: dict(position=at, rotation_degrees=[0, 0, 0], stand_height=h, stand_size=[1.0, 1.0]) for sid, (at, h) in RACK.items()},
-        jig=dict(bed=dict(center=[r(CYL[0] + .9), .4, CYL[1]], size=[3.3, .8, 1.6]), wheel=[r(CYL[0] - .85), .95, CYL[1]], clamp=[r(CYL[0] + .6), 1.08, CYL[1]],
-                 stations=[dict(id=f"jig_{n}", origin=[JIG["x"], JIG["y"], z]) for n, z in enumerate(JIG["z"], 1)],
-                 barrel_rack=dict(center=BARREL_RACK, size=[1.4, .9, 2.0])),
+        barrel_rack=dict(BARREL_RACK, saddles=[[r(h[0] + dx - BARREL_RACK["center"][0]), r(h[2] - BARREL_RACK["center"][2])]
+                                                 for h in BARREL_HOMES for dx in (.25, .65)]),
         couplings=dict(
             services=dict(owner="pelvis", slot="service_r", offset=[0, .15, 0], label="Service couplings",
                           requires=[["pelvis", "service_l"], ["pelvis", "service_r"], ["pelvis", "keel"]]),
@@ -1120,10 +1128,13 @@ def document():
     columns, hall_modules = kit_columns(doc.parts, families)
     # Page order per stage, for the manual chapters and the checks.
     chapters = {}
+    # Each cartridge's pages run in a row on its own bench (on the jig they
+    # alternated between its three stations).
+    pages = [index for stage, _owner, index in hip.order if stage == "hip_cylinders"]
+    for batch, builds in (("hip_cylinders_a", (1, 2, 3)), ("hip_cylinders_b", (4, 5, 6))):
+        chapters[batch] = [[f"cyl_{n}", index] for n in builds for index in pages]
     for stage, owner, index in hip.order:
         if stage == "hip_cylinders":
-            for batch, builds in (("hip_cylinders_a", (1, 2, 3)), ("hip_cylinders_b", (4, 5, 6))):
-                chapters.setdefault(batch, []).extend([f"cyl_{n}", index] for n in builds)
             continue
         offset = len(pelvis["manual"]) if owner == "pelvis" else 0
         chapters.setdefault(stage, []).append([INSTANCE[owner], index + offset])
@@ -1346,8 +1357,8 @@ def chapter_document(data):
                   chapter("hip_waist", ["hip_frame"]) + chapter("hip_armour", ["hip_waist"]))
     set_after("pelvis_delivery", ["hip_armour"])
     # Batch A can be built any time once the hip is open; page order is not a
-    # dependency. Batch B needs the jig's three stations, free once the left
-    # dock has mounted batch A. Each dock needs its leg and its batch.
+    # dependency. Batch B is built on the workbenches once the left dock has
+    # mounted batch A off them. Each dock needs its leg and its batch.
     insert_before("left_leg_dock", chapter("hip_cylinders_a", delivery_after))
     set_after("left_leg_dock", ["left_leg_build", "hip_cylinders_a"])
     insert_before("right_leg_dock", chapter("hip_cylinders_b", ["left_leg_dock"]))

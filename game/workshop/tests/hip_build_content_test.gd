@@ -114,7 +114,7 @@ func targets(model: AssemblyModel, data: Dictionary, pages: Array) -> void:
 ## manual effects (fit objectives first, as a page reads).
 func gates(model: AssemblyModel, hip: Dictionary, pages: Array) -> void:
 	var rig := HipRig.new();rig.spec=hip.equipment
-	var state: Dictionary = {"hip_rig":{"slide":"in","jig_neutral":false,"jig_clamped":true,
+	var state: Dictionary = {"hip_rig":{"slide":"in",
 		"socket_stand_l":"inverted","socket_stand_r":"inverted","services":false,"cassette_lower":false,"cassette_upper":false},
 		"module_supports":{"yaw":false,"lean":false}}
 	var refused: Array = []
@@ -139,7 +139,7 @@ func gates(model: AssemblyModel, hip: Dictionary, pages: Array) -> void:
 			if objective.get("op","")=="operate" and not objective in before:_apply(rig,state,objective,held,undone)
 		for objective in page.get("after",[]):_apply(rig,state,objective,held,undone)
 	rig.free()
-	expect(gated.size()>=13+48+1,"the hip authors its slot gates: six index pins, the yoke and its ring bolts, the cradle, the lean cartridges and the band ("+str(gated.size())+")")
+	expect(gated.size()>=7+48+1,"the hip authors its slot gates: the yoke and its ring bolts, the cradle, the lean cartridges and the band ("+str(gated.size())+")")
 	expect(refused.is_empty(),"each gated slot is fitted after its state is set: "+str(refused.slice(0,6)))
 	expect(undone.is_empty(),"no later objective undoes a state a fitted slot holds: "+str(undone.slice(0,6)))
 
@@ -164,7 +164,7 @@ func _apply(rig: Node, state: Dictionary, objective: Dictionary, held: Array, un
 	for condition in held:
 		if not _holds(state,condition):undone.append(str(objective.get("command",""))+" breaks "+str(condition))
 
-## Slots fitted so far in the walk ("owner/slot"); cartridges are still on the jig.
+## Slots fitted so far in the walk ("owner/slot"); cartridges are still on their benches.
 var fitted: Dictionary = {}
 func _names_slot(condition: Dictionary) -> bool:
 	if condition.has("slot"):return true

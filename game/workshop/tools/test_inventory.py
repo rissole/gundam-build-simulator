@@ -25,7 +25,7 @@ ROUTINE = (
     'foot_aim_visibility_test',  # Foot pages' aim points visible (FA-02 Phase 1 review).
     'leg_aim_visibility_test',  # Left leg's ankle and plug aims clear of the foot (FA-02 Phase 2 review); its ankle braces clear the foot (phase 3 review).
     'leg_aim_visibility_right_test',  # The same for the right leg on the prepared right foot.
-    'hip_cylinder_aim_visibility_test',  # Barrels carried onto the cylinder jig by the player; cartridge aims visible (playtest, 2026-12-22).
+    'hip_cylinder_aim_visibility_test',  # Barrels carried onto the workbenches' long holds by the player; cartridge aims visible and in reach (playtest, 2026-12-22).
     'model_location_writes_test',
     'equipment_motion_test',
     'eye_bearing_access_test',
