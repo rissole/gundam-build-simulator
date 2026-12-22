@@ -196,6 +196,21 @@ class RunReviewPlan(unittest.TestCase):
         self.assertIn("pelvis", stages)
         self.assertTrue(all(":" in page for page in stages["pelvis"]))  # "<build>:<page index>"
 
+    def test_a_widely_read_script_narrows_to_its_namers_the_stage_cases_and_the_smoke(self):
+        changed = ["game/workshop/scripts/solid_handling.gd"]
+        direct, _, _, _ = self.review.select_cases(changed)
+        words = {"solid_handling.gd", "SolidHandling", "approach_contact", "seat_contact", "_drops"}
+        kept, rest = self.review.narrow(direct, changed, {"foot": set()}, words)
+        import regression_support
+        cases = regression_support.cases()
+        godot = [n for n in kept if cases[n].kind != "python"]
+        self.assertLessEqual(len(godot), self.review.CAP)
+        self.assertTrue(rest)
+        for name in ("placement_approach_test", "workshop_smoke_test"):
+            self.assertIn(name, kept)
+        self.assertNotIn("crane_ride_hip_waist_test", kept)  # neither names it nor is staged at foot
+        self.assertEqual(sorted(kept + rest), sorted(direct))
+
     def test_shared_code_takes_the_foot_canary_or_with_broad_the_demo_stages(self):
         source = rules.Source()
         content = rules.compose(source)

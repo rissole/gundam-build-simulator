@@ -259,6 +259,63 @@ def select_cases(changed: list[str]) -> tuple[list[str], list[str], dict[str, st
     return ([n for n in ordered if n in direct], [n for n in ordered if n not in direct], chosen, unread)
 
 
+# Above this many Godot cases, (b) narrows to the cases that name what changed,
+# the cases staged at the stages geometry chose, and the startup smoke; the
+# rest are listed for --broad.
+CAP = 15
+
+
+def touched_names(changed: list[str], base: str, head: str | None) -> set[str]:
+    """Words a suite would use for what the diff touched: each changed file's
+    name and class_name, and the functions whose bodies or signatures changed."""
+    words: set[str] = set()
+    for path in changed:
+        if not path.startswith(PREFIX):
+            continue
+        rel = path[len(PREFIX):]
+        words.add(Path(rel).name)
+        if not rel.endswith(".gd"):
+            continue
+        text = (PROJECT / rel).read_text(errors="replace") if (PROJECT / rel).is_file() else ""
+        declared = re.search(r"^class_name\s+(\w+)", text, re.M)
+        if declared:
+            words.add(declared.group(1))
+        diff = git("diff", "-U0", base, *([head] if head else []), "--", path)
+        for line in diff.splitlines():
+            if line.startswith("@@") or (line[:1] in "+-" and not line.startswith(("+++", "---"))):
+                words.update(re.findall(r"\bfunc\s+(\w+)", line))
+    return words
+
+
+def narrow(direct: list[str], changed: list[str], stages: dict, words: set[str]) -> tuple[list[str], list[str]]:
+    """(cases to run, cases left for --broad) when more than CAP Godot cases
+    read the diff: changed suites, suites naming a touched file, class or
+    function, the cases staged at the geometry stages, and the smoke."""
+    import regression_support
+    from test_inventory import STAGED
+    cases = regression_support.cases()
+    godot = [n for n in direct if cases[n].kind != "python"]
+    if len(godot) <= CAP:
+        return direct, []
+    changed_suites = {Path(p).stem for p in changed if p.startswith(PREFIX + "tests/")}
+
+    def names_it(name: str) -> bool:
+        case = cases[name]
+        if "--script" not in case.arguments:
+            return False
+        text = (PROJECT / case.arguments[case.arguments.index("--script") + 1]).read_text(errors="replace")
+        return any(re.search(r"\b" + re.escape(word) + (r"\(" if "." not in word and word[:1].islower() else r"\b"), text)
+                   for word in words)
+
+    ranked = ([n for n in godot if n in changed_suites] + [n for n in godot if n == SMOKE]
+              + [n for n in godot if names_it(n)] + [n for n in godot if STAGED.get(n, "").split("_flight")[0] in stages])
+    keep = list(dict.fromkeys(ranked))[:CAP]
+    if SMOKE in godot and SMOKE not in keep:
+        keep[-1:] = [SMOKE]
+    kept = [n for n in direct if n in keep or cases[n].kind == "python"]
+    return kept, [n for n in godot if n not in keep]
+
+
 def run_regressions(names: list[str], log: Path) -> dict:
     """Run the chosen cases through run_regressions.py; its own report decides."""
     if not names:
@@ -596,8 +653,14 @@ def main(argv=None) -> int:
     generators = start_generators(generators_to_check(changed), out)
 
     # (b)
+    head_content = review_rules.compose(head_src)
+    base_content = review_rules.compose(review_rules.Source(base))
+    stages, why_stage, pages, worked = affected(changed, head_src, head_content, base_content, args.broad)
     direct, broad, why_case, unread = select_cases(changed)
-    names = direct + broad if args.broad else direct
+    narrowed: list[str] = []
+    if not args.broad:
+        direct, narrowed = narrow(direct, changed, stages, touched_names(changed, base, None if on_head else head))
+    names = direct + broad + narrowed if args.broad else direct
     if args.no_regressions:
         b = {"status": "SKIP", "note": "--no-regressions", "selected": names}
     else:
@@ -605,6 +668,7 @@ def main(argv=None) -> int:
         b = run_regressions(names, out / "regressions.log")
         b["selected"] = names
     b["broad"] = [] if args.broad else broad
+    b["narrowed"] = narrowed
     from test_inventory import DIAGNOSTIC
     b["unread"] = [rel for rel in unread if Path(rel).stem not in DIAGNOSTIC]
     b["diagnostics"] = [Path(rel).stem for rel in unread if Path(rel).stem in DIAGNOSTIC]
@@ -618,9 +682,6 @@ def main(argv=None) -> int:
                                                                 f"tools/{job['name']}.py --check  (log {job['log']})"]})
 
     # (c)
-    head_content = review_rules.compose(head_src)
-    base_content = review_rules.compose(review_rules.Source(base))
-    stages, why_stage, pages, worked = affected(changed, head_src, head_content, base_content, args.broad)
     c = {"status": "SKIP", "note": "--no-geometry"} if args.no_geometry else run_geometry(stages, out / "geometry.log")
     c["stages"] = {s: {"pages": sorted(p), "why": why_stage.get(s, "")} for s, p in stages.items()}
     report["tiers"]["c"] = c
@@ -676,6 +737,8 @@ def summary(report: dict, why_case: dict, off_head: bool, dirty: list[str]) -> N
     else:
         print(f"(b) regressions  {b['status']:5s} {b['seconds']:>6} s  {b['cases']} cases read the diff"
               + ("; " + "; ".join(b["notes"]) if b.get("notes") else ""))
+    if b.get("narrowed"):
+        print(f"      not run: {len(b['narrowed'])} more cases read a shared file; `--broad` runs them")
     if b.get("broad"):
         print(f"      not run: {len(b['broad'])} cases that read the diff only through the workshop boot"
               " (the author's routine run covers them; --broad runs them)")

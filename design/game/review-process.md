@@ -60,7 +60,11 @@ For a person: <what only play or the user can decide>
   and class_name closure of each suite, its staged-save fixture, the tools a
   Python suite imports), through `run_regressions.py --only`. Cases that read
   it only through the workshop boot are listed, not run (the author's routine
-  run covers them); `--broad` runs them too, which can take minutes.
+  run covers them); `--broad` runs them too, which can take minutes. When more
+  than 15 Godot cases read the diff (a shared script), it runs the changed
+  suites, the suites that name a touched file, class or function, the cases
+  staged at the stages (c) chose, and the startup smoke, up to 15; the rest
+  are listed for `--broad`.
 - **(c) Geometry**: `tools/geometry_review.py --stage NAME [--pages ...]` for
   each affected stage (changed pages, pages that work a changed machine; shared
   code and layout add the foot stage as a canary; `--broad`, every demo stage,
