@@ -35,10 +35,13 @@ func run() -> void:
 	var refusals: Array=stages.stage_errors("left_leg_dock")
 	expect("Build the first hip cylinder on a workbench." in refusals and not refusals.any(func(e):return e.contains("cyl_")),"the dock's stage start names an unbuilt cartridge without its id: "+"; ".join(refusals.filter(func(e):return e.contains("cylinder") or e.contains("cyl_"))))
 	bench_batch()
+	# Stand C (bench 2) holds work, so the runner skips bench 2.
+	expect(game.model.move_assembly("cyl_4","station:prep3").is_empty(),"(model) work set on stand C")
 	var error: String=stages._hip_cylinders("left")
 	expect(error.is_empty() and ["cyl_1","cyl_2","cyl_3"].all(func(b):return game.model.milestone(b,"ready")),"batch A is ready: "+error)
 	var spans: Array=["cyl_1","cyl_2","cyl_3"].map(func(b):return game.model.assemblies[b].location)
-	expect(spans==Stages.CYLINDER_BENCHES.slice(0,3).map(func(id):return "station:"+id),"one cartridge per workbench: "+str(spans))
+	expect(spans==["station:bench_1_span","station:bench_3_span","station:bench_4_span"],"one cartridge per free workbench, skipping the bench whose stand holds work: "+str(spans))
+	expect(game.model.move_assembly("cyl_4","loose").is_empty(),"(model) stand C cleared")
 	finish()
 
 ## A stage's runner; the hip stages resume after the steps this test drove.

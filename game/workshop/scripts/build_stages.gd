@@ -497,7 +497,9 @@ func _hip_cylinders(side: String) -> String:
 	for index in range(3):
 		var build: String=CYLINDERS[side][index]
 		if not str(game.model.assemblies[build].location).begins_with("station:"):
-			var free: Array=CYLINDER_BENCHES.filter(func(span):return game.model.assemblies.values().all(func(a):return str(a.location)!="station:"+span))
+			# A long hold is free when nothing hangs there and neither of its
+			# bench's stands holds work (the hold's own refusal).
+			var free: Array=CYLINDER_BENCHES.filter(func(span):return game.model.assemblies.values().all(func(a):return str(a.location)!="station:"+span) and game.station_error(span,build).is_empty())
 			if free.is_empty():return "Clear a workbench for the "+CYLINDER_ORDINALS[build]+" hip cylinder."
 			var error: String=game.automation.suspend_at_station(build,free[0])
 			if not error.is_empty():return build+": "+error

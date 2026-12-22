@@ -48,7 +48,10 @@ func update_target() -> void:
 		var location: String = game.model.assemblies[id].location
 		if location == "loose" or location.begins_with("station:"):
 			var body: WorkshopPart = game.bodies[id]
-			var point: Vector3 = body.global_transform*SolidHandling.bounds(body).get_center() if location=="loose" else body.global_position
+			# A build hung off its own origin (a station_hold, the hip cylinder
+			# held at mid-length) is aimed at its middle, where its ghost was.
+			var centred: bool = location=="loose" or (game.has_method("station_hold") and game.station_hold(id)!=Transform3D.IDENTITY)
+			var point: Vector3 = body.global_transform*SolidHandling.bounds(body).get_center() if centred else body.global_position
 			candidates.append({"type":"assembly","build":id,"point":point,"radius":0.40})
 	if not held.is_empty():
 		for station in game.stations:

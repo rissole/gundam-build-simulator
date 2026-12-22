@@ -54,6 +54,7 @@ func run() -> void:
 		var span: String=Stages.CYLINDER_BENCHES[index]
 		game.refresh_assembly_collision(build)
 		expect(game.model.milestone(build,"ready") and game.model.assemblies[build].location=="station:"+span and SolidHandling.fits_station(game.bodies[build],game.stations[span],game.station_hold(build)),build+": the finished cartridge still fits its hold on "+span)
+	await lift_off_and_back("cyl_1",Stages.CYLINDER_BENCHES[0])
 	var failed=checks.filter(func(check):return not check.passed).size()
 	print("HIP_CYLINDER_AIM_VISIBILITY ","PASS " if failed==0 else "FAIL ",checks.size()," checks, %d aim points, %.1f s"%[audit.audited.size(),(Time.get_ticks_msec()-started)/1000.0])
 	game.free()
@@ -93,6 +94,30 @@ func carry_to_bench(cue: Node3D, build: String, span: String) -> void:
 	driver.click();driver.click(MOUSE_BUTTON_LEFT,false,false)
 	await driver.frames(3)
 	expect(game.model.assemblies[build].location=="station:"+span,build+": a click hangs the barrel on "+span+": "+game.model.assemblies[build].location)
+
+## The finished cartridge, aimed at its middle (where its ghost was, 0.66 m
+## from its rod-eye origin) from in front of the bench: E lifts it off, and a
+## click hangs it back on the same long hold.
+func lift_off_and_back(build: String, span: String) -> void:
+	var body: Node3D=game.bodies[build]
+	var middle: Vector3=body.global_transform*SolidHandling.bounds(body).get_center()
+	var bench: Dictionary=bench_of(span)
+	await driver.stage_aim("1.1 m in front of "+str(bench.title)+", at the middle of the finished "+build,middle,Vector3(middle.x,0,game.stations[span].global_position.z+1.1))
+	await driver.frames(2)
+	var target: Dictionary=game.automation.refresh_target()
+	expect(target.get("type","")=="assembly" and target.get("build","")==build,build+": aiming at the middle of the hung cartridge targets it: "+str(target.get("type",""))+" "+str(target.get("build","")))
+	driver.tap(KEY_E)
+	await driver.frames(3)
+	expect(game.model.assemblies[build].location=="held",build+": E lifts the finished cartridge off its bench: "+game.model.assemblies[build].location)
+	for tick in 60:
+		await driver.frames(1)
+		if body.global_position.distance_to(body.carry_target)<.02:break
+	await driver.stage_aim("in front of "+str(bench.title)+", at its long hold",game.stations[span].global_position,Vector3(middle.x,0,float(bench.z1)+.7))
+	target=game.automation.refresh_target()
+	expect(target.get("type","")=="prep" and target.get("station","")==span and game.automation.access_error().is_empty(),build+": the empty long hold takes it back: "+str(target.get("station",""))+" "+game.automation.access_error())
+	driver.click();driver.click(MOUSE_BUTTON_LEFT,false,false)
+	await driver.frames(3)
+	expect(game.model.assemblies[build].location=="station:"+span,build+": a click hangs it back on "+span+": "+game.model.assemblies[build].location)
 
 ## Every page of `build`, as the player: on each tracked page, E at the part's
 ## bin on the kit cart, then a click on its connection from the first standing

@@ -15,8 +15,8 @@ says where the game shows them. `scripts/visual_models.gd` reads it.
   sockets sit at pelvis x ∓1.1 and its keel at (0, 0.15, -0.1)).
   Optional `installed: {source, in}`: a part whose assembly is mounted, at any
   depth, in an assembly of definition `in` shows the same node from `source`
-  instead (the PV-200 cartridge's authored LOD1 in the pelvis; loose and on the
-  cylinder jig it shows the full mesh). `space` and `status` are notes.
+  instead (the PV-200 cartridge's authored LOD1 in the pelvis; loose and on its
+  workbench it shows the full mesh). `space` and `status` are notes.
 - `parts`: part number (definition `family`) → `{source, node, frame}`. Unused:
   families such as `W-24` are shared across the robot, and mirrored `R-` sources
   share left families. `instances` maps one source uid (`LG-130__001`) and wins
