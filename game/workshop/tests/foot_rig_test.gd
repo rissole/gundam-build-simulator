@@ -188,7 +188,11 @@ func run() -> void:
 	# The sole stage, step by step, with the sole support's rise pausing for whoever stands over its pit.
 	expect(stages.jog(jig,"roll+").is_empty() and stages._foot_fill("foot",["P"]).is_empty() and stages.jog(jig,"roll-").is_empty(),"the foot rolls for its sole pads and back")
 	rear_jaws_clear(game,jig,"with the sole in")
-	await stand(game,Vector3(14.1,0.05,float(carrier.spec.source_pose.position[2])+1.1))
+	# Just behind the FA-02 heel (z 6.15), over the support's rear end: a spot
+	# clear of the foot, so the player is not pushed out of it onto something.
+	var over_pit:=Vector3(14.1,0.2,6.42)
+	await stand(game,over_pit)
+	expect(game.player.global_position.distance_to(over_pit)<.1,"the player stands over the sole support's pit: "+str(game.player.global_position))
 	hold(carrier,"sole+",true)
 	expect(carrier.park>0.0 and carrier.blocked_reason=="Step out of the travel area.","the rising sole support waits for the player over its pit: "+carrier.blocked_reason)
 	await stand(game,clear)

@@ -71,7 +71,7 @@ MODEL_GLBS = ['foot-fa02-core.glb', 'foot-fa02-mounts.glb', 'foot-fa02-hardware.
 # Model GLBs accepted into the foot's sources. A model run commits its GLB
 # before review; until a reviewed commit adds it here and reruns
 # author_foot_sources.py, every check ignores it (plan §2 "When a model lands").
-ACCEPTED_MODEL_GLBS = []
+ACCEPTED_MODEL_GLBS = ['foot-fa02-core.glb', 'foot-fa02-hardware.glb']
 assert set(ACCEPTED_MODEL_GLBS) <= set(MODEL_GLBS), ACCEPTED_MODEL_GLBS
 FOOT_GLBS = ACCEPTED_GLBS + ACCEPTED_MODEL_GLBS
 PENDING_GLB = 'pending.glb'

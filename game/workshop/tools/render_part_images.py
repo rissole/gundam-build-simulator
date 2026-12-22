@@ -48,8 +48,8 @@ source.update(foot_content['images'])
 by_kind={}
 for p in scenario['parts']+foot_content['parts']:by_kind.setdefault(p['kind'],[]).append(p.get('source_id',p['instance_id']))
 for kind,uid in source.items():
-    if fs.pending(uid):
-        modelled=sorted((u for u in by_kind.get(kind,[]) if u in fs.RECORDS and not fs.pending(u)),key=fs.natural)
+    if fs.placeholder(uid):
+        modelled=sorted((u for u in by_kind.get(kind,[]) if u in fs.RECORDS and not fs.placeholder(u)),key=fs.natural)
         if modelled:source[kind]=modelled[0]
 output=ASSETS/'part-images';output.mkdir(exist_ok=True)
 for kind,uid in source.items():

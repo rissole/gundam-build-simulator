@@ -4,8 +4,8 @@ Run from any directory; --check compares without writing. Prerequisites below fo
 Sources are the FA-02 pitch actuator (foot_sources.py: part frames, part
 numbers, owners and fastener stacks). Its pieces keep their FA-01 ids; part
 numbers follow FA-02 (fa02-identity-switch-plan.md §5), titles stay the
-game's. The mounting pieces (both clevis stacks, the pins and keepers) are
-pending ids: placeholders in pending.glb, already posed on the FA-02 eye.
+game's. The mounting pieces (both clevis stacks, the pins and keepers) keep
+the FA-01 ids the identity map gave them; the 08a models supply them.
 """
 import json
 import sys
@@ -70,15 +70,17 @@ variant_names = {
     uid('FA-220'): ('Cradle clevis', 'Cradle'),
     uid('FA-220',2): ('Ring clevis', 'Ring'),
 }
-# Pending ids (no FA-02 model yet): the clevises A/B in source order, and the
-# design list's FA-221-A/FA-222-A for the pitch pins and keepers.
+# Ids still drawn by placeholders: the clevises A/B in source order, and the
+# design list's FA-221-A/FA-222-A for the pitch pins and keepers (since 08a all
+# of these are modelled and carry those numbers).
 PENDING_NUMBERS = {uid('FA-220'): 'FA-220-A', uid('FA-220', 2): 'FA-220-B'}
 def part_number(id):
     family = fs.fam(id)
     if fs.is_hardware(id): return family
+    if not fs.placeholder(id): return fs.part_id(id)
     if id in PENDING_NUMBERS: return PENDING_NUMBERS[id]
-    if fs.pending(id): return family+'-A'
-    return fs.part_id(id)
+    return family+'-A'
+
 parts = {}
 instances = []
 kinds = {}

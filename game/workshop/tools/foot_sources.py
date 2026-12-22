@@ -34,7 +34,8 @@ def part_id(uid): return RECORDS[uid]['part_id']
 def part_name(uid): return RECORDS[uid]['part_name']
 def owner(uid): return RECORDS[uid]['owner']
 def partner(uid): return RECORDS[uid]['partner']
-def pending(uid): return RECORDS[uid]['pending']
+def pending(uid): return RECORDS[uid]['pending']                  # an id FA-02 had not modelled at the switch (identity map)
+def placeholder(uid): return RECORDS[uid]['glb'] == 'pending.glb'  # still drawn by its FA-01 placeholder
 def position(uid): return list(RECORDS[uid]['frame']['position'])
 def quaternion(uid): return list(RECORDS[uid]['frame']['quaternion'])
 def seat(uid): return RECORDS[uid]['seat']
@@ -118,6 +119,7 @@ def actuator_frame(act):
 
 _GLB_CACHE = {}
 _TRIANGLES = {}
+_SOURCE_TRIANGLES = {}
 
 
 def frame_triangles(uid):
@@ -130,6 +132,17 @@ def frame_triangles(uid):
             _GLB_CACHE[name] = Glb(DIR / name)
         _TRIANGLES[uid] = [tuple(to_frame(uid, p) for p in tri) for tri in _GLB_CACHE[name].triangles(uid)]
     return _TRIANGLES[uid]
+
+
+def source_triangles(uid):
+    """The source's mesh triangles in foot source space (metres)."""
+    if uid not in _SOURCE_TRIANGLES:
+        q, origin = quaternion(uid), position(uid)
+        m = quat_matrix(q)
+        def place(p):
+            return tuple(sum(m[i][k] * p[k] for k in range(3)) + origin[i] for i in range(3))
+        _SOURCE_TRIANGLES[uid] = [tuple(place(p) for p in tri) for tri in frame_triangles(uid)]
+    return _SOURCE_TRIANGLES[uid]
 
 
 def _clip(polygon, k, limit, keep_below):
@@ -153,9 +166,7 @@ def fitted_box(uid, lo, hi, source=False):
     clipped to the region, so the region's faces cut the part. None when
     nothing lies inside."""
     found_lo, found_hi = [math.inf] * 3, [-math.inf] * 3
-    triangles = frame_triangles(uid)
-    if source:
-        triangles = [tuple(from_frame(uid, p) for p in tri) for tri in triangles]
+    triangles = source_triangles(uid) if source else frame_triangles(uid)
     for tri in triangles:
         if any(max(p[k] for p in tri) < lo[k] or min(p[k] for p in tri) > hi[k] for k in range(3)):
             continue

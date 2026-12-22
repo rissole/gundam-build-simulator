@@ -62,10 +62,10 @@ HAND = {'FA-202', 'FA-203', 'FA-204', 'FA-205', 'FA-208', 'FA-209', 'FA-211', 'F
         'FA-526', 'FA-511', 'FA-512', 'FA-513', 'FA-514', 'FA-517', 'FA-519', 'FA-521', 'FA-601', 'FA-603'}
 
 def part_number(i):
-    """FA-02's part number; the parts it has not modelled keep the design list's:
-    clevises and stops lettered in source order, the pitch pins and keepers -A,
-    the roll and forefoot ones -B."""
-    if not fs.pending(i): return fs.part_id(i)
+    """FA-02's part number; the parts still drawn by placeholders keep the design
+    list's: clevises and stops lettered in source order, the pitch pins and
+    keepers -A, the roll and forefoot ones -B."""
+    if not fs.placeholder(i): return fs.part_id(i)
     f = fam(i); n = num(i)
     if f in ('FA-220', 'FA-230'): return f+'-'+LETTER[n-1]
     if f in ('FA-221', 'FA-222'): return f+('-B' if n > 2 else '-A')
