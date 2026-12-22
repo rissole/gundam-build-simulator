@@ -97,11 +97,14 @@ recommended the same combination, adopted here as layers on the zone grid:
 - **Lock:** locked placements, fixed bin slots, and a layout check on every
   build (rule 4). Hold off a full auto-placement solver until hand placement
   proves to be the bottleneck.
-- **Over time (needs the user's yes):** equipment for later chapters (head
-  stands, chest/core/backpack stores, pauldron stands) appears on painted docks
-  when its chapter starts. Presence follows build progress, so saves don't
-  change. A probe showed that stowing the hip walkway outside the hip stages
-  clears 4 of the 11 blocked crane route ends; it is accepted equipment.
+- **Over time: rejected by the user 2026-12-22.** "I understand the concern
+  but I think it's simpler to have everything present from the start." All
+  equipment stays present in every stage. Equipment for later chapters (head
+  stands, chest/core/backpack stores, pauldron stands) therefore needs a proper
+  home in its zone, never in another bay's working area: the head stands leave
+  the hip rig's surroundings. The hip walkway stays. The 4 crane pickups it
+  blocks (backpack, head baseplate/top/crown) are fixed by ride-deck side and
+  offset, or by moving their stores.
 - **Placement:** material moves toward the gantry. Stores sit before the
   fixture they feed: the chest, core and backpack stores move southwest, saving
   about 23 m of backtracking and freeing about 125 m² by the gantry.
@@ -119,9 +122,12 @@ x −2.4 from z 4 to 30.2, a 26 m wall down the middle of the hangar.
 - The 9 m arm cassette blocks a south cross-aisle.
 - The leg bay is nearly full.
 
-**Open for the user:**
-1. One parts hall versus shelves in each bay.
-2. Stage-scoped equipment for later chapters, including the hip walkway.
+**User decisions, 2026-12-22:**
+1. **One parts hall, well organised.** The hip kit shelf wall and the foot kit
+   racks fold into a deepened central parts hall, sorted by family in build
+   order, with the foot aisle nearest the Foot Bay and the hip aisle nearest
+   the hip fixture.
+2. **Everything present from the start** (no stage-scoped equipment).
 
 Reports are in the session scratchpad and were not kept. This section is the
 record.
