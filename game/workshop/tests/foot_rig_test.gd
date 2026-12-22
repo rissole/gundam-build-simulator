@@ -200,6 +200,9 @@ func empty_pallet_trip(game: Node, carrier: Node) -> void:
 	expect(carrier.receiving_error("right_foot")=="GRAB the empty clamps first.","the right hand chosen but still folded: "+carrier.receiving_error("right_foot"))
 	rail.release=0.0
 	expect(carrier.receiving_error("right_foot").is_empty(),"the deployed right hand takes the right foot: "+carrier.receiving_error("right_foot"))
+	carrier.park=1.0
+	expect(carrier.receiving_error("right_foot")=="Raise the sole support first.","the sole support lowered at dispatch: "+carrier.receiving_error("right_foot"))
+	carrier.park=0.0
 	rail.active_assembly="left_leg"
 	# Pallet #2 waits under the right foot on the store's stand and rides the crane with it.
 	var foot: Node3D=game.runtime.node("right_foot")

@@ -354,6 +354,12 @@ func _remember_rest(items: Array) -> void:
 		if not moving and _was_moving.get(id,true):_rest[id] = equipment.capture()
 		_was_moving[id] = moving
 
+## Records a stopped machine's state change that moved nothing (a switch at
+## rest), which `_remember_rest` never sees.
+func record_rest(equipment: Node) -> void:
+	if equipment.get("moving") == true:return
+	_rest[equipment.equipment_id] = equipment.capture()
+
 ## Errors always show text: a machine that becomes held by an obstruction or an
 ## unmet condition says why once, as a toast. Its first tick after start or load
 ## only records, so a restored hold stays quiet until it changes. Machines that

@@ -339,6 +339,21 @@ func run() -> void:
 	expect(pieces.Pallet_toe.visual.visible and pieces.Pallet_toe.body.collision_layer!=0 and holder.cradle.pallet_rids().size()==10,"pallet #2 under the right foot is the same pallet pieces, posed by the foot rig")
 	carrier.frame=Transform3D.IDENTITY;rail.sync_pallet()
 	expect(rail.request("next_leg").is_empty() and rail.active_assembly=="right_leg" and rail.lane=="right" and rail.release==5,"NEXT LEG switches to the right hand with the struts folded")
+	# NEXT LEG moves nothing, so a save during the GRAB after it must still
+	# keep the right hand as the rest, and reload as a valid rig.
+	expect(rail.request("clamps").is_empty(),"GRAB on the right hand accepted");tick(2)
+	var grabbing: Dictionary=game.equipment.save_capture()
+	expect(rail.moving and grabbing.leg_rail.assembly=="right_leg" and grabbing.leg_rail.engaged and grabbing.leg_rail.clamps==1.0,"a save during GRAB keeps the switched hand at rest: "+str([grabbing.leg_rail.assembly,grabbing.leg_rail.engaged,grabbing.leg_rail.clamps]))
+	game.equipment.apply_saved(grabbing)
+	var reloaded: Array[String]=rail.validate(rail.capture())
+	expect(reloaded.is_empty() and rail.active_assembly=="right_leg" and rail.engaged and rail.release==5 and not rail.moving,"the reloaded rig validates on the right hand: "+str(reloaded))
+	# The stale rest such a save used to keep (the left hand, empty, with the
+	# right leg on the holder): NEXT LEG refuses and changes nothing.
+	var stale: Dictionary=grabbing.leg_rail.duplicate();stale.assembly="left_leg";stale.slot="left_leg";stale.engaged=false
+	rail.apply(stale)
+	var refused: String=rail.request("next_leg")
+	expect(not refused.is_empty() and rail.active_assembly=="left_leg" and not rail.engaged and game.model.assemblies.right_leg.location=="support:leg_holder","a refused NEXT LEG leaves the hand and the legs as they were: "+refused)
+	rail.apply(grabbing.leg_rail)
 	clamps();expect(rail.release==0 and rail.hand()==1,"GRAB deploys the right strongback")
 	var right=rail.snapshot_pose(rail._state())
 	var right_beam=holder.cradle.geometry(right).filter(func(r):return r.id=="CradleBeam_R")[0]

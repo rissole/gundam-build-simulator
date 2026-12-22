@@ -588,16 +588,22 @@ func request(action: String) -> String:
 			elif release>=2.5:service_goal=0.0
 			else:service_goal=5.0
 		"next_leg":
-			var current: Dictionary=game.model.assemblies[active_assembly]
-			if current.parent.is_empty():
-				error=game.model.transfer_supported_assembly(active_assembly,support,"leg_queue_"+active_assembly.trim_suffix("_leg"))
+			# Both transfers first: a refused switch leaves the hand and the model as they were.
+			var next: String="right_leg" if active_assembly=="left_leg" else "left_leg"
+			var queue: String="leg_queue_"+active_assembly.trim_suffix("_leg")
+			var parks: bool=game.model.assemblies[active_assembly].parent.is_empty()
+			var loads: bool=game.model.assemblies[next].parent.is_empty()
+			if parks:
+				error=game.model.transfer_supported_assembly(active_assembly,support,queue)
 				if not error.is_empty():return error
-			active_assembly="right_leg" if active_assembly=="left_leg" else "left_leg"
-			receiver_slot=active_assembly;lane=active_assembly.trim_suffix("_leg")
-			engaged=game.model.assemblies[active_assembly].parent.is_empty()
-			if engaged:
-				error=game.model.transfer_supported_assembly(active_assembly,"leg_queue_"+lane,support)
-				if not error.is_empty():return error
+			if loads:
+				error=game.model.transfer_supported_assembly(next,"leg_queue_"+next.trim_suffix("_leg"),support)
+				if not error.is_empty():
+					if parks:game.model.transfer_supported_assembly(active_assembly,queue,support)
+					return error
+			active_assembly=next;receiver_slot=next;lane=next.trim_suffix("_leg");engaged=loads
+			# Nothing moves, so the registry would keep the other hand as this rig's rest.
+			game.equipment.record_rest(self)
 	_sync_moving();_pose();changed.emit()
 	return ""
 

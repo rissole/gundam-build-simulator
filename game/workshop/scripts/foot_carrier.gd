@@ -133,8 +133,9 @@ func receiving_error(uid: String = "", _destination: String = "") -> String:
 	if path==0 and _fork_holds():return "Recover the sole pallet first."
 	if path==0 and _rig_pallet()==1:return "Stow the empty pallet first."
 	if can_receive(uid):return ""
-	# The foot rig is ready but its leg's hand is not: name the leg rig's next step.
+	# At dispatch, name the sole support's or the leg rig's next step.
 	var rail=_rail()
+	if spec.assignments.has(uid) and path==0 and withdrawal==0 and park>0 and not moving and handoff.is_empty():return "Raise the sole support first."
 	if spec.assignments.has(uid) and rail!=null and path==0 and withdrawal==0 and park==0 and not moving and handoff.is_empty():
 		if not rail.at_station() or rail.moving or rail.roll_deg!=0 or rail.roll_height_m!=0:return "Bring the leg rig home first."
 		var leg: String=spec.assignments[uid]
