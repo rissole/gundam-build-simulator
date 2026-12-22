@@ -242,7 +242,9 @@ def rig_page(step, title, goal, objectives, completed_by=None, d=F, slots=()):
 def op(command, machine='foot_jig', **extra): return dict(op='operate', machine=machine, command=command, **extra)
 def filled(owner, sid): return dict(owner=owner, slot=sid)
 
-rig_page('F03', 'Outer forefoot rail', 'Set FA-104-A in the toe carriage jaws.', [op('carriage:load')], filled('forefoot', 'base'))
+# The forefoot's root rail is always filled, so the page is done once the
+# carriage holds it or, after that, once F04's rail is in.
+rig_page('F03', 'Outer forefoot rail', 'Set FA-104-A in the toe carriage jaws.', [op('carriage:load')], filled('forefoot', uid('FA-104', 2)))
 fr_b = FORE.slot(uid('FA-104', 2), requires=['base'], group='forefoot-frame', label='FA-104-B · Inner forefoot rail')
 page(FORE, 'F04', 'Inner forefoot rail', 'Lay FA-104-B in the toe carriage jaws.', [fr_b])
 rig_page('F05', 'Close the rear clamps', 'Clamp both rear rails.', [op('clamps:close')], filled('foot', uid('FA-101')))
