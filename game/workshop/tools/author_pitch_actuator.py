@@ -1,27 +1,56 @@
-"""Author the pitch workshop from exact source identities; no mesh regeneration.
+"""Author the pitch workshop from the FA-02 foot sources; no mesh regeneration.
 Run from any directory; --check compares without writing. Prerequisites below follow access/closure, not animation phases.
 
-The FA-01 meshes stay; their poses follow the accepted FA-02 actuator model
-(models/foot-fa02/actuators.blend, src/actuator_fix.py and pitch_plug_fix.py):
-`source_poses` in pitch-workshop.json re-poses the pitch actuator onto the
-FA-02 base eye and carries the cradle-end eye stack with it.
+Sources are the FA-02 pitch actuator (foot_sources.py: part frames, part
+numbers, owners and fastener stacks). Its pieces keep their FA-01 ids; part
+numbers follow FA-02 (fa02-identity-switch-plan.md §5), titles stay the
+game's. The mounting pieces (both clevis stacks, the pins and keepers) are
+pending ids: placeholders in pending.glb, already posed on the FA-02 eye.
 """
 import json
-import math
-import struct
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from standard_hardware import CATALOGUE, canonical_part, audit_standard_hardware
+import foot_sources as fs
 ROOT = Path(__file__).resolve().parents[3]
 ASSETS = ROOT / 'game/workshop/assets'
-sys.path.insert(0, str(ROOT / 'models/foot-fa01/src'))
-from source_connections import pitch_pairs, pitch_instance_ids
-manifest = json.loads((ROOT / 'models/foot-fa01/output/parts-manifest.json').read_text())['parts']
-source_ids = pitch_instance_ids()
-source = [p for p in manifest if p['instance_id'] in source_ids]
-assert len(source) == 109
-by_id = {p['instance_id']: p for p in source}
 def uid(family, n=1): return f'{family}__{n:03}'
+# Connections are FA-02 fastener stacks by owner. The barrel owns both the
+# motor-flange and the retainer screws: the motor flange is the four at the
+# base end of the actuator axis.
+CONNECTIONS = {
+    'base-eye': uid('FA-525'), 'rod-eye': uid('FA-525', 2), 'rear-sensor': uid('FA-528'), 'front-sensor': uid('FA-528', 2),
+    'rear-cap': uid('FA-512'), 'front-cap': uid('FA-511'), 'motor': uid('FA-510'), 'gearbox': uid('FA-514'),
+    'coupling': uid('FA-515'), 'rod': uid('FA-518'), 'retainer': uid('FA-510'), 'collar': uid('FA-524'),
+    'guide': uid('FA-521'), 'cradle': uid('FA-220'), 'ring': uid('FA-220', 2), 'base-keeper': uid('FA-222'),
+    'rod-keeper': uid('FA-222', 2),
+}
+def pitch_pairs(connection):
+    """[(screw, washer)] of one connection, in screw id order."""
+    owner = CONNECTIONS[connection]
+    pairs = fs.stacks(owner)
+    if owner == uid('FA-510'):
+        station = fs.actuator_frame('P')
+        by_station = sorted(pairs, key=lambda pair: station(fs.seat(pair[1]))[2])
+        pairs = sorted(by_station[:4] if connection == 'motor' else by_station[4:], key=lambda pair: fs.natural(pair[0]))
+    return pairs
+ACTUATOR = sorted((u for u, r in fs.RECORDS.items() if r.get('actuator') == 'P'), key=fs.natural)
+assert len(ACTUATOR) == 91
+MOUNTING = [uid(f, n) for n in (1, 2) for f in ('FA-220', 'FA-221', 'FA-222')]
+MOUNTING += [i for c in ('cradle', 'ring', 'base-keeper', 'rod-keeper') for pair in pitch_pairs(c) for i in pair]
+assert len(MOUNTING) == 18 and all(fs.pending(u) for u in MOUNTING)
+source_ids = set(ACTUATOR) | set(MOUNTING)
+assert len(source_ids) == 109
+# Game titles (unchanged by the switch) for the single-variant pitch parts.
+titles = {
+    'FA-510': 'Barrel', 'FA-511': 'Front cap', 'FA-512': 'Rear cap', 'FA-513': 'Motor with encoder',
+    'FA-514': 'Reduction gearbox', 'FA-515': 'Clamp coupling', 'FA-516': 'Lead screw', 'FA-517': 'Travelling nut',
+    'FA-518': 'Hollow output rod', 'FA-519': 'Front guide bushing', 'FA-520': 'Rod wiper', 'FA-521': 'Antirotation key',
+    'FA-522': 'Thrust bearing cartridge', 'FA-523': 'Bearing retainer', 'FA-530': 'Keyed connector',
+}
+hardware_titles = {'W-12': 'M12 washer', 'W-24': 'M24 washer', 'H-12030': 'M12 × 30 screw', 'H-12040': 'M12 × 40 screw',
+                   'H-12050': 'M12 × 50 cap screw', 'H-24070': 'M24 × 70 clevis bolt'}
 # Compatibility describes manufactured parts, not their numbered source instances.
 # These pitch pairs have the same shape/fit at both endpoints (pitch_interfaces.py).
 # Keep their physical identities and each slot's source mesh/pose independently.
@@ -29,9 +58,11 @@ shared_titles = {
     'FA-526': 'Spherical eye bearing', 'FA-527': 'Eye retaining ring',
     'FA-528': 'End sensor', 'FA-221': 'Eye pin', 'FA-222': 'Pin keeper',
 }
+# FA-02 numbers the collar halves and gaskets by function: FA-524-A is the
+# clearance half, FA-529-B the rear (motor) cap gasket.
 variant_names = {
-    uid('FA-524'): ('Receiver collar half', 'Receiver'),
-    uid('FA-524',2): ('Clearance collar half', 'Clearance'),
+    uid('FA-524'): ('Clearance collar half', 'Clearance'),
+    uid('FA-524',2): ('Receiver collar half', 'Receiver'),
     uid('FA-525'): ('Base eye housing', 'Base'),
     uid('FA-525',2): ('Rod eye housing', 'Rod'),
     uid('FA-529'): ('Rear cap gasket', 'Rear'),
@@ -39,35 +70,42 @@ variant_names = {
     uid('FA-220'): ('Cradle clevis', 'Cradle'),
     uid('FA-220',2): ('Ring clevis', 'Ring'),
 }
+# Pending ids (no FA-02 model yet): the clevises A/B in source order, and the
+# design list's FA-221-A/FA-222-A for the pitch pins and keepers.
+PENDING_NUMBERS = {uid('FA-220'): 'FA-220-A', uid('FA-220', 2): 'FA-220-B'}
+def part_number(id):
+    family = fs.fam(id)
+    if fs.is_hardware(id): return family
+    if id in PENDING_NUMBERS: return PENDING_NUMBERS[id]
+    if fs.pending(id): return family+'-A'
+    return fs.part_id(id)
 parts = {}
 instances = []
-for p in source:
-    family = p['part_id']
-    kind = p['instance_id'].lower() if family.startswith('FA-') else family.lower()
+kinds = {}
+def kind_of(id):
+    """Part type for a source, registered (with its instance) on first use."""
+    if id in kinds: return kinds[id]
+    family = fs.fam(id)
+    kind = id.lower() if family.startswith('FA-') else family.lower()
     if family in shared_titles: kind = family.lower()+'-pitch'
     if family == 'W-24': kind = 'washer'
-    # A real variant (own name and drawer) gets its own part number: -A, -B in
-    # source order. L/R suffixes are reserved for left/right hand.
-    if p['instance_id'] in variant_names:
-        part_number = family+'-'+'AB'[int(p['instance_id'].split('__')[1])-1]
-    else:
-        part_number = family
+    pn = part_number(id)
     if kind not in parts:
-        title = p['label'].removeprefix('P ') if family.startswith('FA-') else {'W-12':'M12 washer','W-24':'M24 washer','H-12030':'M12 × 30 screw','H-12040':'M12 × 40 screw','H-12050':'M12 × 50 cap screw','H-24070':'M24 × 70 clevis bolt'}[family]
+        title = titles.get(family) or hardware_titles.get(family)
         title = shared_titles.get(family,title)
-        title, variant_label = variant_names.get(p['instance_id'],(title,''))
+        title, variant_label = variant_names.get(id,(title,''))
         variant = ('pitch-'+variant_label.lower() if variant_label else 'pitch') if family.startswith('FA-') else 'standard'
-        parts[kind] = dict(family=part_number, variant=variant, title=part_number+' · '+title, short_title=title, carry_class='two_hand' if family in ['FA-510','FA-516','FA-518','FA-220'] else ('hand' if family in ['FA-511','FA-512','FA-513','FA-514','FA-517','FA-519','FA-521','FA-525','FA-526','FA-221'] else 'pocket'))
+        parts[kind] = dict(family=pn, variant=variant, title=pn+' · '+title, short_title=title, carry_class='two_hand' if family in ['FA-510','FA-516','FA-518','FA-220'] else ('hand' if family in ['FA-511','FA-512','FA-513','FA-514','FA-517','FA-519','FA-521','FA-525','FA-526','FA-221'] else 'pocket'))
         if variant_label: parts[kind]['variant_label'] = variant_label
-    instances.append(dict(instance_id=p['instance_id'],part_id=part_number,kind=kind))
-for standard in CATALOGUE:
-    parts[standard] = canonical_part(standard)
-audit_standard_hardware(parts)
-kinds = {p['instance_id']: p['kind'] for p in instances}
+    assert parts[kind]['family'] == pn or kind in CATALOGUE, (id, pn, parts[kind]['family'])
+    kinds[id] = kind
+    instances.append(dict(instance_id=id,part_id=pn,kind=kind))
+    return kind
+
 slots = {}; pages = []; last = ['base']
 def slot(id, requires):
     sid = 'base' if id == uid('FA-513') else id
-    slots[sid] = dict(accepts=kinds[id],requires=requires,pose_source=id,label=parts[kinds[id]]['short_title'])
+    slots[sid] = dict(accepts=kind_of(id),requires=requires,pose_source=id,label=parts[kind_of(id)]['short_title'])
     return sid
 slot(uid('FA-513'), [])
 def page(title, goal, components, hardware=(), where={}, note=None):
@@ -82,8 +120,7 @@ def page(title, goal, components, hardware=(), where={}, note=None):
     for connection in hardware:
         created = []
         for screw, washer in pitch_pairs(connection):
-            assert by_id[screw]['paired_instance_id'] == washer
-            assert by_id[washer]['paired_instance_id'] == screw
+            assert fs.partner(screw) == washer and fs.partner(washer) == screw
             w = slot(washer,list(current[:len(components)]) or list(last))
             s = slot(screw,[w])
             current += [w,s]
@@ -107,8 +144,8 @@ def page(title, goal, components, hardware=(), where={}, note=None):
     if note: record['note'] = note
     pages.append(record)
     last = current
-page('Drive cartridge','Put FA-513 (motor) in the preparation C fixture and mount the gearbox on it.',[uid('FA-514')],['gearbox'],{'gearbox':'upper holes'})
-page('Coupling & bearing','Fit the coupling on the gearbox shaft and position the bearing.',[uid('FA-515'),uid('FA-522')],note={'at':0,'text':'Leave FA-515 unclamped for now.'})
+page('Drive cartridge','Put FA-513-A (motor) in the preparation C fixture and mount the gearbox on it.',[uid('FA-514')],['gearbox'],{'gearbox':'upper holes'})
+page('Coupling & bearing','Fit the coupling on the gearbox shaft and position the bearing.',[uid('FA-515'),uid('FA-522')],note={'at':0,'text':'Leave FA-515-A unclamped for now.'})
 page('Lead screw','Slide the lead screw into the bearing and clamp the coupling.',[uid('FA-516')],['coupling'],{'coupling':'coupling clamp'})
 page('Retain the shaft','Lock the lead screw in place with the retainer and collar.',[uid('FA-523'),uid('FA-524'),uid('FA-524',2)],['collar'],{'collar':'through the clearance half'})
 page('Travelling nut','Thread the travelling nut onto the lead screw.',[uid('FA-517')])
@@ -155,7 +192,7 @@ for connection, screw_offset, washer_offset in [
 assert len(parent_target_offsets) == 18
 def pslot(id, requires):
     sid='pitch/'+id
-    parent[sid]=dict(accepts=kinds[id],requires=requires,pose_source=id,label=parts[kinds[id]]['short_title'],presentation="components",target_offset=parent_target_offsets[id])
+    parent[sid]=dict(accepts=kind_of(id),requires=requires,pose_source=id,label=parts[kind_of(id)]['short_title'],presentation="components",target_offset=parent_target_offsets[id])
     return sid
 brackets=[]
 for end,n in [('base',1),('rod',2)]:
@@ -192,87 +229,24 @@ base['parts']+=instances
 base['builds'].append(dict(id='pitch',definition='pitch_actuator',label='Pitch actuator',base=uid('FA-513'),home=[-5.45,0.86177,0.0],home_rotation_degrees=[0,0,90]))
 base['mounts'].append(dict(id='pitch',source=uid('FA-510'),label='Pitch actuator'))
 base['definitions']='res://assets/pitch-actuator-definitions.json'
-base['context_storage_families']=['FA-400','FA-401','FA-402','FA-403','FA-404','FA-405']
 # Static receiving frames retain their actual openings for connection access.
 base['context_collision']={uid('FA-103'):'mesh',uid('FA-200'):'mesh'}
+assert len(instances)==109 and {p['instance_id'] for p in instances}==source_ids
+for standard in CATALOGUE:
+    parts[standard] = canonical_part(standard)
+audit_standard_hardware(parts)
 assert len(base['parts'])==135 and len({p['instance_id'] for p in base['parts']})==135
 
-# ---------------------------------------------------------------- FA-02 poses
-# Foot coordinates in mm (+X inner, +Y forward, +Z up); the GLB is Godot metres
-# (X, Z, -Y). The FA-01 nodes carry translation only (vertices baked).
-def to_godot(p): return [p[0]/1000, p[2]/1000, -p[1]/1000]
-def v_add(a,b): return [a[i]+b[i] for i in range(3)]
-def v_sub(a,b): return [a[i]-b[i] for i in range(3)]
-def v_mul(a,s): return [x*s for x in a]
-def v_dot(a,b): return sum(a[i]*b[i] for i in range(3))
-def v_cross(a,b): return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
-def v_len(a): return math.sqrt(v_dot(a,a))
-def m_mul(a,b): return [[sum(a[i][k]*b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
-def m_apply(m,v): return [v_dot(m[i],v) for i in range(3)]
-def rotation(axis_,angle):
-    x,y,z=v_mul(axis_,1/v_len(axis_)); c,s=math.cos(angle),math.sin(angle)
-    return [[c+x*x*(1-c),x*y*(1-c)-z*s,x*z*(1-c)+y*s],[y*x*(1-c)+z*s,c+y*y*(1-c),y*z*(1-c)-x*s],[z*x*(1-c)-y*s,z*y*(1-c)+x*s,c+z*z*(1-c)]]
-IDENTITY=[[1,0,0],[0,1,0],[0,0,1]]
-class Rigid:
-    """p -> r·p + t, foot mm."""
-    def __init__(self,r=IDENTITY,t=(0,0,0)): self.r=r; self.t=list(t)
-    def __matmul__(self,other): return Rigid(m_mul(self.r,other.r),v_add(m_apply(self.r,other.t),self.t))
-    def __call__(self,p): return v_add(m_apply(self.r,p),self.t)
-def turn(axis_,angle,through): r=rotation(axis_,angle); return Rigid(r,v_sub(through,m_apply(r,through)))
-def shift(v): return Rigid(IDENTITY,v)
-OLD_EYE,BASE_EYE,ROD_EYE=[-540,800,480],[-540,850,540],[-540,300,1000]   # actuators.md, dimensions.md
-old_span,new_span=v_sub(ROD_EYE,OLD_EYE),v_sub(ROD_EYE,BASE_EYE)
-X=[1,0,0]; Z=v_mul(new_span,1/v_len(new_span)); Y=v_cross(Z,X)   # actuator frame: pin, radial, axis
-tilt=math.atan2(v_dot(v_cross(old_span,new_span),X),v_dot(old_span,new_span))   # +6.2154° about X
-neutral_change=v_len(new_span)-v_len(old_span)   # 717.01 - 721.39 mm
-base_move=shift(BASE_EYE)@turn(X,tilt,[0,0,0])@shift(v_mul(OLD_EYE,-1))
-rod_move=shift(v_mul(Z,neutral_change))@base_move
-def owner(id): return '__'.join(by_id[id].get('owner_instance','').split('__')[:2])
-rod_ids={uid('FA-517'),uid('FA-518'),uid('FA-525',2),uid('FA-526',2),uid('FA-527',2)}
-rod_ids|={id for id in source_ids if owner(id) in rod_ids}
-moves={id:rod_move if id in rod_ids else base_move for id in (s['pose_source'] for s in slots.values())}
-assert len(moves)==91 and rod_ids<=set(moves) and len(rod_ids)==13
-# BP08: both FA-521 key screws turn over (heads out on the bracket land) about the
-# pin axis through the key's interface radius, then seat 1.95 mm out (actuator_fix 2).
-for station,pair in zip((430,490),pitch_pairs('guide')):
-    land=v_add(BASE_EYE,v_add(v_mul(Y,60.05),v_mul(Z,station)))
-    for id in pair: moves[id]=shift(v_mul(Y,1.95))@turn(X,math.pi,land)@moves[id]
-# 07c: socket FA-530 and sensor 1 with its screw clock -25° about the barrel axis (pitch_plug_fix).
-clock=turn(Z,math.radians(-25),BASE_EYE)
-assert pitch_pairs('rear-sensor')==[('H-12030__021','W-12__025')]
-for id in [uid('FA-530'),uid('FA-528')]+[i for pair in pitch_pairs('rear-sensor') for i in pair]:
-    moves[id]=clock@moves[id]
-# The cradle-end eye stack (clevis, its M24s, pin, keeper) rides the eye, level:
-# the FA-01 clevis bolts sideways, so it can't hang from the FA-02 pad; flipped
-# up, its arms would pass through the actuator's rear cap.
-for id in [uid('FA-220'),uid('FA-221'),uid('FA-222')]+[i for c in ('cradle','base-keeper') for pair in pitch_pairs(c) for i in pair]:
-    moves[id]=shift(v_sub(BASE_EYE,OLD_EYE))
-assert len(moves)==100
-def glb_translations(path):
-    raw=path.read_bytes(); size=struct.unpack_from('<I',raw,12)[0]
-    nodes={}
-    for node in json.loads(raw[20:20+size])['nodes']:
-        if 'mesh' not in node:continue
-        assert 'rotation' not in node and 'scale' not in node,node['name']
-        nodes['__'.join(node['name'].split('__')[:2])]=node.get('translation',[0,0,0])
-    return nodes
-FOOT_GLB=glb_translations(ASSETS/'foot-fa01.glb')
-def foot_of(p): return [p[0]*1000,-p[2]*1000,p[1]*1000]
-def quaternion(r):
-    """Godot (x, y, z, w) for a foot-frame rotation (the frame change is a proper rotation)."""
-    g=[[r[0][0],r[0][2],-r[0][1]],[r[2][0],r[2][2],-r[2][1]],[-r[1][0],-r[1][2],r[1][1]]]
-    w=math.sqrt(max(0,1+g[0][0]+g[1][1]+g[2][2]))/2
-    x=math.copysign(math.sqrt(max(0,1+g[0][0]-g[1][1]-g[2][2]))/2,g[2][1]-g[1][2])
-    y=math.copysign(math.sqrt(max(0,1-g[0][0]+g[1][1]-g[2][2]))/2,g[0][2]-g[2][0])
-    z=math.copysign(math.sqrt(max(0,1-g[0][0]-g[1][1]+g[2][2]))/2,g[1][0]-g[0][1])
-    return [round(v,7)+0.0 for v in (x,y,z,w)]
-base['source_poses']={id:dict(position=[round(v,7)+0.0 for v in to_godot(move(foot_of(FOOT_GLB[id])))],quaternion=quaternion(move.r))
-                      for id,move in sorted(moves.items())}
-pin=moves[uid('FA-221')](foot_of(FOOT_GLB[uid('FA-221')]))
-assert v_len(v_sub(v_add(pin,[5,0,0]),BASE_EYE))<1e-3   # FA-221 node sits 5 mm outboard of the eye (its head)
-assert v_len(v_sub(base_move(OLD_EYE),BASE_EYE))<1e-9 and v_len(v_sub(rod_move(ROD_EYE),ROD_EYE))<1e-9
 # Connection-scale diagrams. Receivers are visual context, never extra supplies.
 # Directions are authored in pitch-local coordinates and converted to Godot axes.
+# The pitch axis runs from the FA-02 base eye to the rod eye (foot mm: +X
+# inner, +Y forward, +Z up; Godot is X, Z, -Y in metres).
+def foot_mm(g): return [g[0]*1000, -g[2]*1000, g[1]*1000]
+def to_godot(p): return [p[0]/1000, p[2]/1000, -p[1]/1000]
+BASE_EYE, ROD_EYE = foot_mm(fs.ACTUATORS['P']['base_eye']), foot_mm(fs.ACTUATORS['P']['rod_eye'])
+span = [b-a for a,b in zip(BASE_EYE, ROD_EYE)]
+span_length = sum(c*c for c in span)**.5   # 717.01 mm at neutral
+Z = [c/span_length for c in span]
 axis=(0,Z[1],Z[2])
 side=(0,axis[2],-axis[1])
 def godot_vector(p):
@@ -281,11 +255,10 @@ def godot_vector(p):
 def diagram(title, sources, context=(), look=(1,1,1)):
     offsets={}
     for id in sources:
-        part=by_id[id]
-        if 'insertion_axis' not in part:continue
-        a=part['insertion_axis']; distance=.030 if id.startswith('H-') else .012
-        if id in moves:a=m_apply(moves[id].r,a)   # the FA-02 pose turns the axis too
-        offsets[id]=[-a[0]*distance,-a[2]*distance,a[1]*distance]
+        # Fasteners back out along their hole axis (sources.json `axis`, toward the head).
+        if not fs.is_hardware(id) or fs.axis(id) is None:continue
+        distance=.030 if id.startswith('H-') else .012
+        offsets[id]=[round(c*distance,7)+0.0 for c in fs.axis(id)]
     return dict(title=title,sources=list(sources),context=list(context),direction=godot_vector(look),up=godot_vector((0,0,1)),offsets=offsets)
 def fasts(*connections):
     return [id for connection in connections for screw, washer in pitch_pairs(connection) for id in (washer, screw)]
@@ -295,19 +268,19 @@ barrel=uid('FA-510')
 enclosed_sources=[uid(f) for f in ['FA-513','FA-514','FA-515','FA-516','FA-517','FA-519','FA-522','FA-523','FA-524']]+[uid('FA-524',2)]+fasts('motor','gearbox','rod')+fasts('coupling','collar')
 for d in slots.values():d['enclosed']=d['pose_source'] in enclosed_sources
 views=[
-    [diagram('FA-514 → FA-513',pages[0]['slots'],[uid('FA-513')],(1,1,2))],
-    [diagram('FA-515 • output shaft',[uid('FA-515')],[uid('FA-514')],(1,1,1)),diagram('FA-522 • fixture position',[uid('FA-522')],[uid('FA-514')],(1,1,2))],
-    [diagram('FA-516 into FA-515 • two clamps',[uid('FA-515')]+fasts('coupling'),[uid('FA-516'),uid('FA-514'),uid('FA-522')],(1,2,.5))],
-    [diagram('FA-523 • bearing face',[uid('FA-523')],[uid('FA-522'),uid('FA-516')],(1,1,2)),diagram('FA-524-A / FA-524-B • split collar',[uid('FA-524'),uid('FA-524',2)]+fasts('collar'),[uid('FA-516'),uid('FA-523')],(1,2,.5))],
-    [diagram('FA-517 onto FA-516',[uid('FA-517')],[uid('FA-516')],(1,1,1))],
-    [diagram('FA-518 → FA-517 • open screw pockets',fasts('rod'),[uid('FA-518'),uid('FA-517')],(1,1,2))],
-    [diagram('FA-513 • rear fastening',fasts('motor'),[barrel,uid('FA-513')],(1,1,-2)),diagram('FA-523 • external screws',fasts('retainer'),[barrel,uid('FA-523')],(1,2,2))],
-    [diagram('FA-521 • rod slot',[uid('FA-521')],[uid('FA-518')],(2,1,.4)),diagram('FA-521 • housing ears',fasts('guide'),[uid('FA-521'),barrel],(2,-1,.3))],
+    [diagram('FA-514-A → FA-513-A',pages[0]['slots'],[uid('FA-513')],(1,1,2))],
+    [diagram('FA-515-A • output shaft',[uid('FA-515')],[uid('FA-514')],(1,1,1)),diagram('FA-522-A • fixture position',[uid('FA-522')],[uid('FA-514')],(1,1,2))],
+    [diagram('FA-516-A into FA-515-A • two clamps',[uid('FA-515')]+fasts('coupling'),[uid('FA-516'),uid('FA-514'),uid('FA-522')],(1,2,.5))],
+    [diagram('FA-523-A • bearing face',[uid('FA-523')],[uid('FA-522'),uid('FA-516')],(1,1,2)),diagram('FA-524-A / FA-524-B • split collar',[uid('FA-524'),uid('FA-524',2)]+fasts('collar'),[uid('FA-516'),uid('FA-523')],(1,2,.5))],
+    [diagram('FA-517-A onto FA-516-A',[uid('FA-517')],[uid('FA-516')],(1,1,1))],
+    [diagram('FA-518-A → FA-517-A • open screw pockets',fasts('rod'),[uid('FA-518'),uid('FA-517')],(1,1,2))],
+    [diagram('FA-513-A • rear fastening',fasts('motor'),[barrel,uid('FA-513')],(1,1,-2)),diagram('FA-523-A • external screws',fasts('retainer'),[barrel,uid('FA-523')],(1,2,2))],
+    [diagram('FA-521-A • rod slot',[uid('FA-521')],[uid('FA-518')],(2,1,.4)),diagram('FA-521-A • housing ears',fasts('guide'),[uid('FA-521'),barrel],(2,-1,.3))],
     [diagram('FA-528 • both ends',[uid('FA-528')]+fasts('rear-sensor'),[barrel],(2,1,.5)),diagram('FA-530 • barrel port',[uid('FA-530')],[barrel],(2,1,.5))],
-    [diagram('FA-519 / FA-520',[uid('FA-519'),uid('FA-520'),uid('FA-529',2)],[barrel,uid('FA-518')],(1,1,1)),diagram('FA-529-A • rear gasket',[uid('FA-529')],[barrel],(1,1,-1))],
-    [diagram('FA-512 • rear cap',[uid('FA-512')]+fasts('rear-cap'),[barrel,uid('FA-529')],(1,1,-2)),diagram('FA-511 • front cap',[uid('FA-511')]+fasts('front-cap'),[barrel,uid('FA-519'),uid('FA-520'),uid('FA-529',2)],(1,1,2))],
-    [diagram('FA-525-A • screws',[uid('FA-525')]+fasts('base-eye'),[uid('FA-512')],(2,1,-.8)),diagram('FA-526 / FA-527',[uid('FA-525'),uid('FA-526'),uid('FA-527')],[],(2,1,.3))],
-    [diagram('FA-525-B • screws',[uid('FA-525',2)]+fasts('rod-eye'),[uid('FA-518')],(2,1,.8)),diagram('FA-526 / FA-527',[uid('FA-525',2),uid('FA-526',2),uid('FA-527',2)],[],(2,1,.3))],
+    [diagram('FA-519-A / FA-520-A',[uid('FA-519'),uid('FA-520'),uid('FA-529',2)],[barrel,uid('FA-518')],(1,1,1)),diagram('FA-529-B • rear gasket',[uid('FA-529')],[barrel],(1,1,-1))],
+    [diagram('FA-512-A • rear cap',[uid('FA-512')]+fasts('rear-cap'),[barrel,uid('FA-529')],(1,1,-2)),diagram('FA-511-A • front cap',[uid('FA-511')]+fasts('front-cap'),[barrel,uid('FA-519'),uid('FA-520'),uid('FA-529',2)],(1,1,2))],
+    [diagram('FA-525-A • screws',[uid('FA-525')]+fasts('base-eye'),[uid('FA-512')],(2,1,-.8)),diagram('FA-526-A / FA-527-A',[uid('FA-525'),uid('FA-526'),uid('FA-527')],[],(2,1,.3))],
+    [diagram('FA-525-B • screws',[uid('FA-525',2)]+fasts('rod-eye'),[uid('FA-518')],(2,1,.8)),diagram('FA-526-A / FA-527-A',[uid('FA-525',2),uid('FA-526',2),uid('FA-527',2)],[],(2,1,.3))],
     [diagram('FA-500-P • prepared',list(slots_source['pose_source'] for slots_source in slots.values()),[],(1,1,.25))]
 ]
 for n in (1,2):
@@ -316,7 +289,7 @@ for n in (1,2):
 views[-1][0]['offsets']={}
 views[7][0]['offsets']={uid('FA-521'):godot_vector((0,.025,0))}
 views[7][0]['context_padding']=.05
-context_ranges=[[(145,220)],[(182,245),(245,274)],[(192,250)],[(250,290),(276,310)],[(330,380)],[(340,405)],[(85,125),(264,288)],[(410,510),(410,510)],[(80,140),(165,205)],[(530,574),(65,95)],[(65,95),(530,576)],[(-55,110),(-55,110)],[(v_len(new_span)-110,v_len(new_span)+55)]*2,[]]
+context_ranges=[[(145,220)],[(182,245),(245,274)],[(192,250)],[(250,290),(276,310)],[(330,380)],[(340,405)],[(85,125),(264,288)],[(410,510),(410,510)],[(80,140),(165,205)],[(530,574),(65,95)],[(65,95),(530,576)],[(-55,110),(-55,110)],[(span_length-110,span_length+55)]*2,[]]
 assert len(pages)==len(views)==len(context_ranges)==14
 clip_axis=godot_vector((0,0,1))
 clip_datum=sum(a*b for a,b in zip(clip_axis,to_godot(BASE_EYE)))

@@ -1,5 +1,5 @@
 """Author the structural left-leg extension and the robot workshop content
-without regenerating the FA-01 GLB.
+without regenerating the foot's models.
 
 Run with Python 3 from any directory; --check audits and byte-compares every
 generated asset without writing. This script authors parts and interfaces;
@@ -9,15 +9,16 @@ not claim a powered or armored leg.
 import json
 import math
 import argparse
+import sys
 from copy import deepcopy
 from collections import Counter
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from standard_hardware import CATALOGUE, canonical_part, audit_standard_hardware
+import foot_sources as fs  # the FA-02 foot sources (sources.json): ids, frames, stacks
 
 ROOT = Path(__file__).resolve().parents[3]
 ASSETS = ROOT / "game/workshop/assets"
-MANIFEST = {p["instance_id"]: p for p in json.loads(
-    (ROOT / "models/foot-fa01/output/parts-manifest.json").read_text())["parts"]}
 parts, stock, sources = {}, [], {}
 # Shared layout authority: authoring and runtime read the same declared data.
 LAYOUT = json.loads((ASSETS / "workshop-layout.json").read_text())
@@ -98,13 +99,21 @@ source("LG-100__001", "LG-100", [0, 1.395, 0], [
 # Cut the key through the bottom flange too; its top is closed by the beam above.
 sources["LG-100__001"]["primitives"][0]["rect_holes"] = [[0, 0, .182, .102]]
 item("LG-100__001", "lg-shin", "support:leg_shin_rack")
-# Source-authoritative main harness endpoint, converted Blender -> Godot.
-plug_axis = [.080, .160, -.050]
-plug_axis = [v/math.sqrt(sum(x*x for x in plug_axis)) for v in plug_axis]
-plug_center = [.250, 1.400, -.100]
+# FA-605-L, the main input harness, from the FA-02 model (07c route,
+# models/foot-fa02/src/wiring_fix.py ROUTES['FA-605-L']; foot mm, +X inner,
+# +Y forward, +Z up): it leaves the box's port 0 and parks its shin plug along
+# +Y at (343, 15..103, 1410), face to the rear, 50 mm clear of the shin beam.
+def godot_m(p): return [p[0]/1000, p[2]/1000, -p[1]/1000]
+INPUT_ROUTE = [(225, 628, 565), (225, 579, 565), (225, 540, 565), (225, 300, 700), (235, -160, 700),
+               (235, -160, 1066), (343, -160, 1224), (343, 103, 1224), (343, 103, 1376)]
+INPUT_RADII = [0, 115, 128, 117, 130, 108, 109]   # bend radii at the interior points (the first is straight)
+PLUG_FACE, PLUG_LENGTH = (343, 15, 1410), 88
+plug_axis = [0, 0, 1]                  # the parked plug's face looks rearward (foot -Y)
+plug_center = godot_m(PLUG_FACE)
 socket_center = [p+.034*a for p, a in zip(plug_center, plug_axis)]
-bracket_start = [socket_center[0], socket_center[1], socket_center[2]+.030]
-bracket_end = [.145, 1.46, -.04]
+# The socket's stay leaves its inboard side for the shin beam's outer face.
+bracket_start = [socket_center[0]-.030, socket_center[1], socket_center[2]]
+bracket_end = [.145, 1.46, socket_center[2]]
 bracket_axis = [b-a for a, b in zip(bracket_start, bracket_end)]
 bracket_center = [(a+b)/2 for a, b in zip(bracket_start, bracket_end)]
 disconnect = [tube(socket_center, .024, .017, .032, plug_axis),
@@ -235,40 +244,59 @@ page(leg_pages, "Lower the structural shin", "Use the shin rack to lower LG-100 
 flange_slots = []
 for n in range(1, 5):
     bolt_uid = f"H-36090__{n:03}"
-    washer_uid = MANIFEST[bolt_uid]["paired_instance_id"]
+    washer_uid = fs.partner(bolt_uid)
     assert washer_uid == f"W-36__{n+20:03}"
     for uid, key in ((washer_uid, "lg-w36"), (bolt_uid, "lg-m36-90")):
         item(uid, key)
         # Preserve source-local geometry and its baked orientation. Only the
         # source origin moves +30mm to accommodate the real 30mm shin flange.
-        p = MANIFEST[uid]["assembled_position_m"]
-        pose = [p[0], p[2]+.03, -p[1]]
+        p = fs.position(uid)
+        pose = [p[0], p[1]+.03, p[2]]
         sid = f"ankle/{uid}"
         required = ["shin"] if uid == washer_uid else [f"ankle/{washer_uid}"]
         slot(leg_slots, sid, key, uid, required, snap_position=pose,
              target_offset=[0, .065 if uid == bolt_uid else .004, 0])
         flange_slots.append(sid)
 page(leg_pages, "Secure the ankle flange", "Fit four W-36 washers, then four H-36090 bolts downward into FA-201.", flange_slots, ["LG-100__001", "FA-201__001"])
-input_position = MANIFEST["FA-605__001"]["assembled_position_m"]
-input_origin = [input_position[0], input_position[2], -input_position[1]]
-# Copy the source generator's Catmull-Rom centerline sampling. Narrow capsules
-# preserve the real cable route instead of treating its enclosing air as solid.
-input_points = [[.210, .550, -.646], [.210, .550, -.590], [.470, .510, -.500],
-                [.540, .650, -.150], [.530, .850, .120], [.400, 1.100, .170],
-                [.200, 1.160, .170], [.170, 1.240, -.050], [.250, 1.400, -.100]]
-extended = [input_points[0], *input_points, input_points[-1]]
-sampled = []
-for index in range(1, len(extended)-2):
-    a, b, c, d = extended[index-1:index+3]
-    for sample in range(5):
-        t = sample/5
-        sampled.append([.5*(2*b[j]+(-a[j]+c[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+
-                            (-a[j]+3*b[j]-3*c[j]+d[j])*t*t*t) for j in range(3)])
-sampled.append(input_points[-1])
+input_position = fs.position("FA-605__001")   # its part frame (the FA-01 origin, identity basis)
+input_origin = list(input_position)
+# The harness centreline: the route's straight runs joined by its bends (the
+# model's fillets), sampled every 15°. Narrow capsules preserve the real cable
+# route instead of treating its enclosing air as solid.
+def fillet_path(points, radii, step=math.radians(15)):
+    def sub(a, b): return [x-y for x, y in zip(a, b)]
+    def unit(a): n = math.sqrt(sum(x*x for x in a)); return [x/n for x in a]
+    def dot(a, b): return sum(x*y for x, y in zip(a, b))
+    out = [list(points[0])]
+    for i in range(1, len(points)-1):
+        a, v, c = points[i-1], points[i], points[i+1]
+        u, d = unit(sub(v, a)), unit(sub(c, v))
+        theta = math.acos(max(-1.0, min(1.0, dot(u, d))))
+        if radii[i-1] == 0 or theta < 1e-6:
+            out.append(list(v)); continue
+        inset = radii[i-1]*math.tan(theta/2)
+        start = [v[k]-u[k]*inset for k in range(3)]
+        end = [v[k]+d[k]*inset for k in range(3)]
+        steps = max(1, math.ceil(theta/step))
+        # Circular arc from start to end (tangent to both runs).
+        normal = unit(sub(d, [dot(d, u)*x for x in u]))
+        centre = [start[k]+normal[k]*radii[i-1] for k in range(3)]
+        r0 = sub(start, centre)
+        for j in range(steps+1):
+            t = theta*j/steps
+            out.append([centre[k]+r0[k]*math.cos(t)+u[k]*radii[i-1]*math.sin(t) for k in range(3)])
+    out.append(list(points[-1]))
+    return out
+input_points = [godot_m(p) for p in fillet_path(INPUT_ROUTE, INPUT_RADII)]
+# The plug: up from the route's end to its body's rear end, then along it to the face.
+input_points += [godot_m((PLUG_FACE[0], PLUG_FACE[1]+PLUG_LENGTH, PLUG_FACE[2])), godot_m(PLUG_FACE)]
+sampled = input_points
 input_collision = []
 for begin, end in zip(sampled, sampled[1:]):
     delta = [b-a for a, b in zip(begin, end)]
     length = math.sqrt(sum(v*v for v in delta))
+    if length < 1e-9:
+        continue
     direction = [v/length for v in delta]
     input_collision.append(dict(type="capsule", radius=.011, height=length+.022,
         position=[(a+b)/2-o for a, b, o in zip(begin, end, input_origin)],
@@ -279,8 +307,8 @@ for endpoint in (input_points[0], input_points[-1]):
                                 position=[p-o for p, o in zip(endpoint, input_origin)]))
 parts["lg-main-input"]["collision_shapes"] = input_collision
 slot(leg_slots, "main_input", "lg-main-input", "FA-605__001", flange_slots,
-     snap_position=[input_position[0], input_position[2], -input_position[1]],
-     target_offset=[a-b for a, b in zip(plug_center, [input_position[0], input_position[2], -input_position[1]])])
+     snap_position=list(input_position),
+     target_offset=[a-b for a, b in zip(plug_center, input_position)])
 page(leg_pages, "Connect the shin disconnect", "Seat FA-605 in the FA-604 socket and plug its upper end into LG-100. Undo it before separating foot and shin.", ["main_input"], ["LG-V-DISCONNECT", "FA-604__001"])
 bearings = []
 for n in (1, 2):
@@ -525,7 +553,7 @@ def audit():
                 resolved.add(sid)
     base = json.loads((ASSETS / "pitch-workshop.json").read_text())
     assert not set(ids) & {p["instance_id"] for p in base["parts"]}
-    assert all(p["source_id"] in sources or p["source_id"] in MANIFEST for p in stock)
+    assert all(p["source_id"] in sources or p["source_id"] in fs.RECORDS for p in stock)
     for definition in (leg, pelvis):
         for spec in definition["slots"].values():
             assert all(sid in supports for sid in spec.get("source_supports", []))

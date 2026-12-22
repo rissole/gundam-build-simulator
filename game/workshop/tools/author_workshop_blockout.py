@@ -9,7 +9,11 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import foot_sources as fs  # noqa: E402  FA-02 foot frames, bounds and crane points
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 PATH = ASSETS / "workshop-layout.json"
@@ -89,10 +93,13 @@ FASTENER_COLOUR = "#aab6b8"
 # ("P", [panel]) upright panel rack, 2 columns wide, low deck only.
 FACES = {
  "foot": {
-   "west": [("L",["FA-605-L","FA-605-R"],"Main input harness"),("d",["FA-305","H-24120","FA-222"],"Heel pads + foot fitting"),("d",["H-24070"],None),("s",["FA-220-A","FA-220-B","FA-221"],None)],
-   "back": [("d",["FA-527","FA-528","FA-529-A"],"Pitch actuator"),("d",["FA-529-B","FA-530","H-12040"],None),("s",["FA-525-A","FA-525-B","FA-526"],None)],
-   "east": [("s",["FA-510","FA-511","FA-512"],"Pitch actuator"),("s",["FA-514","FA-516","FA-517"],None),("s",["FA-518","FA-519","FA-521"],None),
-            ("d",["FA-515","FA-520","FA-522"],None),("d",["FA-523","FA-524-A","FA-524-B"],None)],
+   "west": [("L",["FA-605-L","FA-605-R"],"Main input harness"),("d",["FA-305","H-24120","FA-222-A"],"Heel pads + foot fitting"),("d",["H-24070"],None),("s",["FA-220-A","FA-220-B","FA-221-A"],None)],
+   # FA-02 part numbers (fa02-identity-switch-plan.md §5): each pitch part keeps
+   # its drawer, so the rear gasket (now FA-529-B) and the receiver collar half
+   # (now FA-524-B) stay where they were.
+   "back": [("d",["FA-527-A","FA-528","FA-529-B"],"Pitch actuator"),("d",["FA-529-A","FA-530","H-12040"],None),("s",["FA-525-A","FA-525-B","FA-526-A"],None)],
+   "east": [("s",["FA-510-A","FA-511-A","FA-512-A"],"Pitch actuator"),("s",["FA-514-A","FA-516-A","FA-517-A"],None),("s",["FA-518-A","FA-519-A","FA-521-A"],None),
+            ("d",["FA-515-A","FA-520-A","FA-522-A"],None),("d",["FA-523-A","FA-524-B","FA-524-A"],None)],
  },
  "hip_legs": {
    "west": [("L",["PV-120",None],"Hip"),("L",["PV-130",None],None),("s",["PV-P60220"],None)],
@@ -128,7 +135,7 @@ def parts_hall():
                    "SH-100-A": [0,0,90], "SH-100-B": [0,0,90],
                    "SH-110-L": [90,0,0], "SH-110-R": [90,0,0],
                    "PD-100-B": [90,0,0], "HD-120": [0,0,0],
-                   "FA-510": [0,0,90], "FA-518": [0,0,90], "FA-516": [0,0,90],
+                   "FA-510-A": [0,0,90], "FA-518-A": [0,0,90], "FA-516-A": [0,0,90],
                })
     x = HALL_X0
     out["units"].append(dict(id="outer_west", x0=x, x1=x+UNIT, z0=WALL_Z, z1=MOUTH_Z))
@@ -533,7 +540,7 @@ def contract():
     # The leg rig's table, bogie, portal, headstock, galleries and towers are
     # equipment (scripts/leg_cradle.gd); the floor carries no track marks.
     # The ring and the first forefoot rail start on this table beside the jig.
-    jig=foot_jig()
+    jig=foot_jig(data)
     box("foot_kit_table",jig["kit_table"]["center"],jig["kit_table"]["size"],"dark")
     # The sole support's rig-base pit under the jig: a lined well under a
     # slotted floor plate with a yellow lip. The parked support sinks into it.
@@ -1051,6 +1058,15 @@ def gantry_bands(data):
 
 
 def audit(data):
+    # Sole pallet #1 carries the FA-02 foot: its plate covers every sole pad,
+    # and the store's stand and the rest's pads sit under the plate (plan §6).
+    pallet=data["rail"]["pallet"]
+    half_x,half_z,centre=pallet["width"]/2,pallet["length"]/2,pallet["centre"]
+    for u in SOLE_PARTS:
+        lo,hi=fs.bounds_source(u)
+        assert -half_x<=lo[0] and hi[0]<=half_x and centre-half_z<=lo[2] and hi[2]<=centre+half_z, ("pallet plate", u)
+    for x,z in PALLET_PADS:
+        assert abs(x)<half_x and centre-half_z<z<centre+half_z, ("pallet pad", x, z)
     ids=[record["id"] for record in data["solids"]]
     assert len(ids)==len(set(ids)), "Duplicate geometry identity"
     for record in data["solids"]:
@@ -1070,21 +1086,68 @@ def audit(data):
             if data["groups"]["bulky_insert_"+key]["enabled"]] == ["pelvis"]
 
 
-def foot_jig():
+# FA-02 foot parts the jig's clamps and the sole support work against
+# (sources.json bounds, source space; the plan's §6 data).
+REAR_RAILS = ["FA-100__001", "FA-100__002"]
+FORE_RAILS = ["FA-104__001", "FA-104__002"]
+SOLE_PARTS = ["FA-300__001", "FA-301__001", "FA-302__001", "FA-302__002", "FA-303__001", "FA-303__002",
+              "FA-304__001", "FA-304__002"]
+JAW_GAP = .012       # closed jaws stand this far off the rails' outer faces
+BEAM_GAP = .01       # beams' inner faces clear the sole carriers and pads by this
+STOW_CLEARANCE = .10  # the stowed carriage keeps this off the toe cap (A03)
+
+
+def half_width(ids):
+    """Largest |x| of the parts' source boxes."""
+    return max(max(-fs.bounds_source(u)[0][0], fs.bounds_source(u)[1][0]) for u in ids)
+
+
+def foot_jig(data):
     """The foot rig's build jig (FA-02 build design): an engine-stand roll head
     1.2 m beyond the toe, two cantilevered clamp beams, rear and toe jaws, a toe
     carriage and a core prop. Coarse boxes; world metres. The foot body sits at
-    the sole support's handover pose, axis at foot Z600."""
+    the sole support's handover pose, axis at foot Z600.
+
+    The jaws and beams stand off the FA-02 frame (fa02-identity-switch-plan.md
+    §6): the closed rear and toe jaws JAW_GAP off the rear and forefoot rails'
+    outer faces, the beams BEAM_GAP outside the sole carriers and pads and no
+    wider than sole pallet #1, whose lift lugs rise beside them at handover. The
+    carriage's JOINED and BUILD stops are unchanged; STOW keeps STOW_CLEARANCE
+    off the FA-02 toe cap, which reaches 0.26 m further forward than FA-01's."""
     dz=FOOT_DZ
     home=[LIMB_X,r(SOLE_Y+.8),r(6.3+dz)]
     axis_y=r(SOLE_Y+.6)
+    jaw_size=[.1,.22,.22]
+    rear_jaw_x=round(half_width(REAR_RAILS)+JAW_GAP+jaw_size[0]/2,3)
+    toe_jaw_x=round(half_width(FORE_RAILS)+JAW_GAP+jaw_size[0]/2,3)
+    beam_in=half_width(SOLE_PARTS)+BEAM_GAP
+    beam_out=data["rail"]["pallet"]["width"]/2
+    assert beam_out-beam_in>=.08, ("clamp beams too narrow between the sole and the pallet lugs", beam_in, beam_out)
+    beam_size=[round(beam_out-beam_in,3),.16]
+    beam_x=round((beam_in+beam_out)/2,4)
+    # The carriage bar spans the beams, ending 0.04 beyond their centrelines.
+    bar=[round(2*(beam_x+.04),3),.12,.36]
+    head=dict(center=[LIMB_X,.75,r(3.2+dz)],size=[1.2,1.5,.5],disc=.45)
+    z_joined=r(5.35+dz)
+    stow=1.20
+    carriage=dict(z_joined=z_joined,offsets={"build":.30,"joined":0.0,"stow":stow},speed=.15,tolerance=.002,
+                  size=bar,y=-.47,jaw_x=toe_jaw_x,jaw_y=-.26)
+    # STOW against the FA-02 toe cap (A03), carriage boxes against the cap's box
+    # in world axes; and still clear of the roll head's disc.
+    sole_z=r(home[2]+.7)               # world z of the foot's source origin (root offset z -0.7)
+    cap_lo,cap_hi=fs.bounds_source("FA-400__001")
+    bar_z1=z_joined-stow+bar[2]/2
+    bar_top=axis_y-.47+bar[1]/2-SOLE_Y  # bar top above the sole datum
+    gap_z=sole_z+cap_lo[2]-bar_z1
+    gap_y=max(0.0,cap_lo[1]-bar_top)
+    assert math.hypot(gap_z,gap_y)>=STOW_CLEARANCE, ("STOW too close to the toe cap", gap_z, gap_y)
+    assert z_joined-stow-bar[2]/2>head["center"][2]+.3+.05+.25, "STOW runs into the roll head"
     return dict(home=pose(home),axis=[LIMB_X,axis_y,0],roll_speed=11.25,roll_tolerance=1.0,
-        head=dict(center=[LIMB_X,.75,r(3.2+dz)],size=[1.2,1.5,.5],disc=.45),
+        head=head,
         # Beam and jaw boxes in the roll frame: x across, y from the axis, z world.
-        beams=dict(x=.74,y=-.47,z=[r(3.45+dz),r(7.9+dz)],size=[.12,.16]),
-        rear_jaws=dict(x=.66,y=-.26,z=[r(6.0+dz),r(7.3+dz)],size=[.1,.22,.22]),
-        carriage=dict(z_joined=r(5.35+dz),offsets={"build":.30,"joined":0.0,"stow":1.05},speed=.15,tolerance=.002,
-                      size=[1.56,.12,.36],y=-.47,jaw_x=.66,jaw_y=-.26),
+        beams=dict(x=beam_x,y=-.47,z=[r(3.45+dz),r(7.9+dz)],size=beam_size),
+        rear_jaws=dict(x=rear_jaw_x,y=-.26,z=[r(6.0+dz),r(7.3+dz)],size=jaw_size),
+        carriage=carriage,
         prop=dict(z=r(7.0+dz),stops={"retracted":0.0,"pin_line":r(home[1]+.109-.191),"prep":r(home[1]+.109-.191+.25)},
                   speed=.25,tolerance=.003,pad=[.7,.04,.7],column=.3),
         # The roll sweep (±0.95 m about the centreline) waits for the player to step out.
@@ -1096,22 +1159,41 @@ def foot_jig():
         pit=dict(x=[r(LIMB_X-1.1),r(LIMB_X+1.1)],z=[r(4.35+dz),r(8.95+dz)],depth=1.8))
 
 
+CRADLE = "FA-103__001"
+
+
+def cradle_points():
+    """FA-103-L's crane data in its part frame (sources.json): the two cheek-top
+    pads (122 x 142 mm at Z1150, X ±515; author_foot_sources.py CRANE_POINTS)
+    and the rack contacts under its four bolted feet."""
+    pads=fs.DATA["crane_points"][CRADLE]
+    points={name:[round(c,4) for c in pads[name]["local"]] for name in ("cradle_outer","cradle_inner")}
+    foot_y=round(fs.bounds_local(CRADLE)[0][1],4)
+    feet=[fs.to_frame(CRADLE,fs.seat(washer)) for _,washer in fs.stacks(CRADLE)]
+    contacts=sorted([round(f[0],4),foot_y,round(f[2],4)] for f in feet)
+    return points,contacts
+
+
 def cradle_task(data, carrier, park):
-    """The foot's only crane trip: FA-103-L from the Foot Bay pad onto the rails."""
+    """The foot's only crane trip: FA-103-L from the Foot Bay pad onto the rails.
+    The beam rides 0.88 m over the cradle's frame origin (no rig clearance), so
+    0.17 m over its post tops, and the cables drop 0.50 m to the cheek-top pads,
+    0.44 m clear of the posts."""
     from crane_routes import plan, up
-    node=[-.03,.77,-.37375]          # FA-01 source frame of FA-103__001 (GLB, metres)
+    node=fs.position(CRADLE)          # FA-103-L's part frame (source metres)
     home=carrier["source_pose"]["position"]
     receiver=pose([r(home[0]+node[0]),r(home[1]+node[1]-.8),r(home[2]+node[2]+.7)])
     source=pose([r(CRADLE_PAD[0]+node[0]),.68,CRADLE_PAD[1]])
-    return dict(title="Ankle cradle",load_uid="FA-103__001",owner="foot",slot="FA-103__001",
+    points,contacts=cradle_points()
+    return dict(title="Ankle cradle",load_uid=CRADLE,owner="foot",slot=CRADLE,
         source_support="foot_cradle_pad",support="crane_rigging",receiver_equipment="foot_jig",
         secured=dict(milestone="cradle_secured"),endpoint_ids=["magnet_a","magnet_b"],
         # Flat pads on both cheek tops.
-        magnetic_points={"cradle_outer":[-.41,.70,.374],"cradle_inner":[.47,.70,.374]},
+        magnetic_points=points,
         source_pose=source,receiver_pose=receiver,
         **plan(source["position"],receiver["position"],lift=[up(3.8)],approach=[up(3.8),up(.08),[0,0,0]],order="zx"),
         approach=dict(axis=[0,-1,0],distance=.08),
-        rack_contacts=[[x,-.38,z] for x in (-.37,.43) for z in (.264,.484)],
+        rack_contacts=contacts,
         up_y=6.9,console_position=data["crane"]["console"],overhead_y=23.0,park_position=list(park))
 
 
@@ -1193,7 +1275,13 @@ def delivery_inputs(layout, data):
                    sole_pad_size=[.18,.07,.66], assembly="foot",receiver_owner="left_leg",receiver_slot="foot",
                    assignments={"foot":"left_leg","right_foot":"right_leg"},
                    sole_route=data["foot_dispatch"]["sole_route"],root_offset=[0,.8,-.7])
-    carrier["end_stop"]=dict(centers=[[-.43,-.73,1.48],[.43,-.73,1.48]],size=[.18,.14,.04])
+    # The located end stops bear on the FA-02 heel's end (foot Y -850; FA-01's
+    # was -760), outside the heel pads' contacts (sources.json bounds).
+    heel=max(fs.bounds_source(u)[1][2] for u in SOLE_PARTS)
+    stop=[.18,.14,.04]
+    carrier["end_stop"]=dict(centers=[[x,-.73,r(heel+stop[2]/2+.7)] for x in (-.43,.43)],size=stop)
+    for x,_,z in carrier["contacts"]:   # each heel contact falls under an FA-02 heel pad
+        assert any(lo[0]<=x<=hi[0] and lo[2]<=z-.7<=hi[2] for lo,hi in (fs.bounds_source(u) for u in ("FA-302__001","FA-302__002"))), (x,z)
     # Parked, the whole sole support (cradle, mast and bogie) sinks into the rig-base
     # pit, below the rolling foot's sweep; pad tops end .6 m under the floor,
     # 0.205 m deeper with pallet #1 on top (leg-holder Revision 3.1).
@@ -1201,7 +1289,7 @@ def delivery_inputs(layout, data):
     # Sole pallet #1 rides the sole support: the support sits its thickness
     # below the sole; the pallet carries the foot (leg-holder Revision 3.1).
     carrier["pallet_offset"]=data["rail"]["pallet"]["thickness"]
-    layout["foot_jig"]=foot_jig()
+    layout["foot_jig"]=foot_jig(data)
     for key in ["shin","fork","spar"]:
         mirrored=deepcopy(layout["crane"]["tasks"][key])
         mirrored.update(load_uid="R-"+mirrored["load_uid"],owner="right_leg",source_support=mirrored["source_support"]+"_right",title="Right "+mirrored["title"])
@@ -1235,7 +1323,9 @@ def delivery_inputs(layout, data):
     if "foot_cradle" not in order[0]:order[0].insert(1,"foot_cradle")
     rides=layout["crane"]["ride"]["routes"]
     if "foot" in rides:rides["foot_cradle"]=rides.pop("foot")
-    rides["foot_cradle"].update(side=[-1,0,0],offset=3.75,lamp_offsets=[[-.5,.75,.37],[.5,.75,.37]])
+    # Receiver lamps stand just outboard of and above the cradle's two pads.
+    lamps=[[r(at[0]+math.copysign(.06,at[0])),r(at[1]+.05),.37] for at in cradle_points()[0].values()]
+    rides["foot_cradle"].update(side=[-1,0,0],offset=3.75,lamp_offsets=lamps)
     layout["crane"]["places"]["left_foot_store"]["supports"]=["foot_cradle_pad"]
     # Leg holder Revision 3.3: both pallet trips lift by the pallet's four lift
     # lugs with a four-leg spreader (rig adapter `sole_pallets`) whose legs hang

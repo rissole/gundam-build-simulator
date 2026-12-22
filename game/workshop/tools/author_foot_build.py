@@ -1,7 +1,9 @@
-"""Author the frame-up left foot (FA-02 build design) from the FA-01 source identities.
+"""Author the frame-up left foot (FA-02 build design) from the FA-02 source identities.
 
 Reads design/legs/foot-and-ankle/build-steps.csv (the reviewed step list) and the
-FA-01 parts manifest; writes two overlays loaded after the leg and robot data:
+FA-02 foot sources (assets/foot-fa02/sources.json through foot_sources.py: ids,
+part numbers, owners, fastener stacks, harnesses and frames); writes two
+overlays loaded after the leg and robot data:
 
 - assets/foot-build-definitions.json: part types and assemblies (foot, ring,
   forefoot frame, adapter, junction box, roll and forefoot actuators), each step
@@ -10,20 +12,22 @@ FA-01 parts manifest; writes two overlays loaded after the leg and robot data:
   (rig subassemblies and bench interludes), supports, the foot rig's placement
   rules and the Foot Bay kit rack families.
 
-Instance ids are the FA-01 source identities, so detailed models drop in by id.
-The pitch actuator definition and its bench pages are not touched. FA-605-L stays
-a left-leg part (the leg build owns its slot today); every other one of the
-design's 737 objects is installed here exactly once.
+Instance ids are the FA-02 identities (fa02-identity-switch-plan.md §1); the 126
+ids FA-02 has not modelled yet keep their FA-01 ids and show placeholders. The
+pitch actuator definition and its bench pages are not touched. FA-605-L stays
+a left-leg part (the leg build owns its slot today); every other foot source
+is installed here exactly once.
 Run: python3 game/workshop/tools/author_foot_build.py [--check]
 """
-import argparse, collections, csv, json, re, struct, sys
+import argparse, collections, csv, json, math, re, sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import foot_sources as fs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 ASSETS = ROOT / 'game/workshop/assets'
 DESIGN = ROOT / 'design/legs/foot-and-ankle'
-MANIFEST = json.loads((ROOT / 'models/foot-fa01/output/parts-manifest.json').read_text())['parts']
-BY_ID = {p['instance_id']: p for p in MANIFEST}
 STEPS = list(csv.DictReader(open(DESIGN / 'build-steps.csv')))
 NAMES = {r['part_id']: r['name'] for r in csv.DictReader(open(DESIGN / 'foot-components.csv'))}
 PITCH_DEF = json.loads((ASSETS / 'pitch-actuator-definitions.json').read_text())
@@ -32,43 +36,25 @@ OLD_FOOT = json.loads((ASSETS / 'leg-prototype-definitions.json').read_text())['
 CONFIG = json.loads((ASSETS / 'pitch-workshop.json').read_text())
 LEG = json.loads((ASSETS / 'leg-prototype-content.json').read_text())
 ROBOT = json.loads((ASSETS / 'robot-content.json').read_text())
-FOOT_CENTER = (0, .8, -.7)   # workshop_world.gd: foot body origin in GLB coordinates
-
-def glb_nodes():
-    raw = (ASSETS / 'foot-fa01.glb').read_bytes()
-    length = struct.unpack_from('<I', raw, 12)[0]
-    gltf = json.loads(raw[20:20+length])
-    nodes = {}
-    for n in gltf['nodes']:
-        uid = '__'.join(n['name'].split('__')[:2])
-        acc = gltf['accessors'][gltf['meshes'][n['mesh']]['primitives'][0]['attributes']['POSITION']]
-        nodes[uid] = dict(t=n.get('translation', [0, 0, 0]), lo=acc['min'], hi=acc['max'])
-    return nodes
-NODES = glb_nodes()
-assert len(NODES) == 745
+FOOT_CENTER = (0, .8, -.7)   # workshop_world.gd: foot body origin in source coordinates
+SOURCES = fs.ids()
 
 def uid(family, n=1): return f'{family}__{n:03}'
-def owner_of(p): return '__'.join(p.get('owner_instance', '').split('__')[:2])
 def fam(i): return i.split('__')[0]
 def num(i): return int(i.split('__')[1])
+def base(i): return fs.base_family(fam(i))   # FA-401-L -> FA-401: families match without the hand suffix
 
 # ---------------------------------------------------------------- identities
 LEG_OWNED = {'FA-605__001'} | {uid('H-36090', n) for n in range(1, 5)} | {uid('W-36', n) for n in range(21, 25)}
 EXISTING = {p['instance_id']: p for p in CONFIG['parts']}          # heel pads + pitch, kept as they are
 LETTER = 'ABCDEF'
-ACT = {'P': 'A', 'R': 'B', 'F': 'C'}
-PAIRED = {  # per-actuator paired families: instance number -> design letter
-    'FA-524': {3: 'D', 4: 'C', 5: 'F', 6: 'E'},   # clearance half first (C, E), as the design CSV numbers them
-    'FA-525': {3: 'C', 4: 'D', 5: 'E', 6: 'F'},   # base eye, rod eye
-    'FA-529': {3: 'D', 4: 'C', 5: 'F', 6: 'E'},   # gasket 1 is at the rear (motor) cap
-}
 SHARED_PITCH_KIND = {'FA-528': 'fa-528-pitch', 'FA-530': 'fa-530__001'}
 HARDWARE = {'H-36140': ('h-36140', 'H-36140', 'M36 × 140 bolt'), 'W-36': ('lg-w36', 'W-36', None),
             'H-24060': ('h-24060', 'H-24060', 'M24 × 60 bolt'), 'H-24070': ('h-24070', 'H-24070', None),
             'H-24120': ('bolt', 'H-24120', None), 'W-24': ('washer', 'W-24', None),
             'H-12030': ('h-12030', 'H-12030', None), 'H-12040': ('h-12040', 'H-12040', None),
             'H-12050': ('h-12050', 'H-12050', None), 'W-12': ('w-12', 'W-12', None),
-            'H-12050-C': ('s-12050', 'S-12050', 'M12 × 50 captive screw')}
+            'S-12050': ('s-12050', 'S-12050', 'M12 × 50 captive screw')}
 TWO_HAND = {'FA-100', 'FA-101', 'FA-102', 'FA-103', 'FA-104', 'FA-105', 'FA-106', 'FA-200', 'FA-201', 'FA-210',
             'FA-300', 'FA-301', 'FA-302', 'FA-303', 'FA-304', 'FA-400', 'FA-401', 'FA-402', 'FA-403', 'FA-404',
             'FA-600', 'FA-606', 'FA-510', 'FA-516', 'FA-518', 'FA-220'}
@@ -76,15 +62,13 @@ HAND = {'FA-202', 'FA-203', 'FA-204', 'FA-205', 'FA-208', 'FA-209', 'FA-211', 'F
         'FA-526', 'FA-511', 'FA-512', 'FA-513', 'FA-514', 'FA-517', 'FA-519', 'FA-521', 'FA-601', 'FA-603'}
 
 def part_number(i):
-    f = fam(i); n = num(i); p = BY_ID[i]
-    if f in ('FA-100', 'FA-104', 'FA-606'): return f+'-'+LETTER[n-1]
-    if f in ('FA-103', 'FA-401', 'FA-403', 'FA-404'): return f+'-L'
-    if f == 'FA-107': return 'FA-107-'+('A' if n in (1, 3, 6, 8) else 'B' if n in (2, 7) else 'C')
+    """FA-02's part number; the parts it has not modelled keep the design list's:
+    clevises and stops lettered in source order, the pitch pins and keepers -A,
+    the roll and forefoot ones -B."""
+    if not fs.pending(i): return fs.part_id(i)
+    f = fam(i); n = num(i)
     if f in ('FA-220', 'FA-230'): return f+'-'+LETTER[n-1]
-    if f in ('FA-221', 'FA-222', 'FA-526', 'FA-527') and n > 2: return f+'-B'
-    if f in PAIRED and n > 2: return f+'-'+PAIRED[f][n]
-    if p.get('actuator') in ('R', 'F') and f.startswith('FA-5') and f not in SHARED_PITCH_KIND and f not in ('FA-526', 'FA-527'):
-        return f+'-'+ACT[p['actuator']]
+    if f in ('FA-221', 'FA-222'): return f+('-B' if n > 2 else '-A')
     return f
 
 # Bin labels and prompts stay short names (AGENTS.md "Player-facing text").
@@ -103,34 +87,26 @@ def kind_of(i):
     if f == 'FA-305': return 'sleeve'
     if f == 'FA-220' and num(i) <= 2: return uid('FA-220', num(i)).lower()
     pn = part_number(i)
-    if pn in ('FA-221', 'FA-222', 'FA-526', 'FA-527'): return pn.lower()+'-pitch'
+    if pn in ('FA-221-A', 'FA-222-A', 'FA-526-A', 'FA-527-A'): return f.lower()+'-pitch'
     key = pn.lower()
     if key not in KINDS:
-        title = NAMES.get(pn) or NAMES.get(f) or BY_ID[i]['label']
+        title = NAMES.get(pn) or NAMES[base(i)]
         title = re.sub(r'^(Pitch|Roll|Forefoot) (?=(cylindrical|front|rear|motor|reduction|clamp|lead|travelling|hollow|rod|anti|bearing|clearance|threaded|base|spherical|eye))', '', title) if pn.endswith(('-B', '-C', '-D', '-E', '-F')) and f.startswith('FA-5') else title
         title = SHORT_TITLES.get(pn, title)
-        carry = 'two_hand' if f in TWO_HAND else 'hand' if f in HAND else 'pocket'
+        carry = 'two_hand' if base(i) in TWO_HAND else 'hand' if base(i) in HAND else 'pocket'
         KINDS[key] = dict(family=pn, variant='foot', title=pn+' · '+title[0].upper()+title[1:], short_title=title[0].upper()+title[1:],
                           carry_class=carry, catalogue_image=f'res://assets/part-images/{key}.png', image_source=i)
+    assert KINDS[key]['family'] == pn, (i, pn, KINDS[key]['family'])
     return key
 NEW_HW = {'h-36140': ('H-36140', 'M36 × 140 bolt'), 'h-24060': ('H-24060', 'M24 × 60 bolt'), 's-12050': ('S-12050', 'M12 × 50 captive screw')}
 for key, (pn, title) in NEW_HW.items():
-    src = {'h-36140': 'H-36140__001', 'h-24060': 'H-24060__001', 's-12050': 'H-12050-C__001'}[key]
+    src = fs.family_ids(pn)[0]
     KINDS[key] = dict(family=pn, variant='standard', title=pn+' · '+title, short_title=title, carry_class='pocket',
                       catalogue_image=f'res://assets/part-images/{key}.png', image_source=src)
 
-# Hardware by owner (fastened part) and, for actuator internals, by use and actuator.
-BY_OWNER = collections.defaultdict(list)
-BY_USE = collections.defaultdict(list)
-for p in MANIFEST:
-    if 'hardware_use' not in p or not p['part_id'].startswith(('H-', 'S-')): continue
-    pair = (p['instance_id'], p['paired_instance_id'])
-    if owner_of(p): BY_OWNER[owner_of(p)].append(pair)
-    else: BY_USE[(p['hardware_use'], p['actuator'])].append(pair)
-
+# Hardware by owner: every FA-02 fastener has one, in bolt-and-washer stacks.
 def fixings(owner, n=None):
-    pairs = BY_OWNER[owner]
-    assert pairs, owner
+    pairs = fs.stacks(owner)
     return pairs if n is None else pairs[:n]
 
 # ---------------------------------------------------------------- definitions
@@ -236,15 +212,17 @@ page(FORE, 'F04', 'Inner forefoot rail', 'Lay FA-104-B in the toe carriage jaws.
 rig_page('F05', 'Close the rear clamps', 'Clamp both rear rails.', [op('clamps:close')], filled('foot', uid('FA-101')))
 rig_page('F06', 'Close the toe clamp', 'Clamp both forefoot rails.', [op('toe:close')], filled('foot', 'forefoot'))
 rig_page('F07', 'Roll the frame over', 'Roll the jig to 90°.', [op('roll:90')], filled('foot', uid('FA-107', 1)))
-plates_a = [uid('FA-107', n) for n in (1, 3, 6, 8)]
-plates_b = [uid('FA-107', n) for n in (2, 7)]
-plates_c = [uid('FA-107', n) for n in (4, 5, 9, 10)]
-def rail_for(plate): return rails[0] if num(plate) <= 5 else rails[1]
+# Nut plates by part number; a plate belongs to the rail on its side (outer: -X).
+def plates_of(pn): return [p for p in fs.family_ids('FA-107') if fs.part_id(p) == pn]
+plates_a, plates_b, plates_c = plates_of('FA-107-A'), plates_of('FA-107-B'), plates_of('FA-107-C')
+assert (len(plates_a), len(plates_b), len(plates_c)) == (4, 2, 4)
+def outer(part): return fs.position(part)[0] < 0
+def rail_for(plate): return rails[0] if outer(plate) else rails[1]
 UNDERSIDE = []   # slots placed with the jig rolled to 90°
 def plates(d, ids, step, title, goal, rail_slot=None):
     sids = []
     for p in ids:
-        s = d.slot(p, requires=[rail_slot(p)] if rail_slot else [fr_b] if num(p) > 5 else ['base'], group='rear-frame' if d is F else 'forefoot-frame')
+        s = d.slot(p, requires=[rail_slot(p)] if rail_slot else ['base'] if outer(p) else [fr_b], group='rear-frame' if d is F else 'forefoot-frame')
         sids.append(s)
     hw = []
     for p in ids: hw += fastened(d, p, p, group='rear-frame' if d is F else 'forefoot-frame')
@@ -260,11 +238,16 @@ def member(d, part, plates_req, step, title, goal, group):
     hw = fastened(d, s, part, group=group)
     page(d, step, title, goal, [s]+hw, where='down into the nut plates')
     return [s]+hw
-def plate_set(sids, ids): return [s for s in sids if any(i in s for i in ids) or BY_ID.get(s.split('/')[-1], {}).get('owner_instance', '').split('__')[:2] and owner_of(BY_ID[s.split('/')[-1]]) in ids]
-xm_rear = member(F, uid('FA-101'), plate_set(pa, [uid('FA-107', 1), uid('FA-107', 6)]), 'F12', 'Rear crossmember', 'Bolt FA-101 across both rear rails.', 'rear-frame')
-xm_front = member(F, uid('FA-102'), plate_set(pa, [uid('FA-107', 3), uid('FA-107', 8)]), 'F13', 'Front crossmember', 'Bolt FA-102 with its hinge lugs.', 'rear-frame')
-beam = member(FORE, uid('FA-106'), plate_set(pc, [uid('FA-107', 4), uid('FA-107', 9)]), 'F14', 'Hinge beam', 'Bolt FA-106, moving lugs rearward.', 'forefoot-frame')
-toe_xm = member(FORE, uid('FA-105'), plate_set(pc, [uid('FA-107', 5), uid('FA-107', 10)]), 'F15', 'Toe crossmember', 'Bolt FA-105 to close the forefoot box.', 'forefoot-frame')
+def under(part, plates):
+    """The two plates nearest the member's Y station (source z), with their screws."""
+    return sorted(plates, key=lambda p: abs(fs.position(p)[2]-fs.position(part)[2]))[:2]
+def plate_set(sids, ids): return [s for s in sids if s in ids or (fs.is_hardware(s) and fs.owner(s) in ids)]
+xm_rear = member(F, uid('FA-101'), plate_set(pa, under(uid('FA-101'), plates_a)), 'F12', 'Rear crossmember', 'Bolt FA-101 across both rear rails.', 'rear-frame')
+xm_front = member(F, uid('FA-102'), plate_set(pa, under(uid('FA-102'), plates_a)), 'F13', 'Front crossmember', 'Bolt FA-102 with its hinge lugs.', 'rear-frame')
+assert set(under(uid('FA-101'), plates_a)).isdisjoint(under(uid('FA-102'), plates_a))
+beam = member(FORE, uid('FA-106'), plate_set(pc, under(uid('FA-106'), plates_c)), 'F14', 'Hinge beam', 'Bolt FA-106, moving lugs rearward.', 'forefoot-frame')
+toe_xm = member(FORE, uid('FA-105'), plate_set(pc, under(uid('FA-105'), plates_c)), 'F15', 'Toe crossmember', 'Bolt FA-105 to close the forefoot box.', 'forefoot-frame')
+assert set(under(uid('FA-106'), plates_c)).isdisjoint(under(uid('FA-105'), plates_c))
 
 # ------------------------------------------------- S2 cradle
 cradle = F.slot(uid('FA-103'), requires=pb, group='rear-frame', label='FA-103-L · Ankle cradle', support_required=True, source_supports=['crane_rigging'])
@@ -354,29 +337,40 @@ for s in ['pitch/FA-221__001', 'pitch/FA-222__001', 'pitch/W-12__053', 'pitch/H-
 reuse_page(F, 'D02', 'Seat & pin actuator', ['pitch']+pitch_pins)
 
 # ------------------------------------------------- actuators: roll and forefoot repeat the pitch pages
-PITCH_HW_GROUP = {}
-for (use, act), pairs in BY_USE.items():
-    for rank, pair in enumerate(pairs): PITCH_HW_GROUP[(use, act, rank)] = pair
+def role(i):
+    """An actuator part's role: its FA-02 name without the actuator words."""
+    return re.sub(r'^(Pitch|Roll and forefoot|Roll|Forefoot) ', '', fs.part_name(i))
 def actuator_map(act):
-    """Pitch instance -> the same piece in actuator `act`, by family order or (use, rank)."""
+    """Pitch source -> the same piece in actuator `act` (fa02-identity-switch-plan.md
+    §1, twin rule): parts by family and role, fasteners stack by stack within the
+    twin owner, in the same order in each actuator's frame."""
+    pitch = [i for i in SOURCES if fs.record(i).get('actuator') == 'P']
     mapping = {}
-    for p in MANIFEST:
-        if p.get('actuator') != 'P' or p['part_id'].startswith(('H-', 'W-')): continue
-        f, n = fam(p['instance_id']), num(p['instance_id'])
-        twins = sorted(q['instance_id'] for q in MANIFEST if fam(q['instance_id']) == f and q.get('actuator') == act)
-        pitch_twins = sorted(q['instance_id'] for q in MANIFEST if fam(q['instance_id']) == f and q.get('actuator') == 'P')
-        mapping[p['instance_id']] = twins[pitch_twins.index(p['instance_id'])]
-    for (use, a), pairs in BY_USE.items():
-        if a != 'P': continue
-        for rank, (bolt, washer) in enumerate(pairs):
-            tb, tw = BY_USE[(use, act)][rank]; mapping[bolt] = tb; mapping[washer] = tw
-    for p in MANIFEST:   # owned hardware (eye housings, sensors, nut-to-rod)
-        if p.get('actuator') != 'P' or not owner_of(p) or 'hardware_use' not in p: continue
-        o = owner_of(p)
-        if o not in mapping: continue
-        mine = [i for pair in BY_OWNER[o] for i in pair]
-        twins = [i for pair in BY_OWNER[mapping[o]] for i in pair]
-        mapping[p['instance_id']] = twins[mine.index(p['instance_id'])]
+    for i in pitch:
+        if fs.is_hardware(i): continue
+        # The same role in the same family (FA-02 numbers the roll gaskets front
+        # first), copies of one role in id order.
+        twins = [j for j in SOURCES if fam(j) == fam(i) and fs.record(j).get('actuator') == act and role(j) == role(i)]
+        pitch_twins = [j for j in SOURCES if fam(j) == fam(i) and fs.record(j).get('actuator') == 'P' and role(j) == role(i)]
+        assert len(twins) == len(pitch_twins), (i, twins, pitch_twins)
+        mapping[i] = twins[pitch_twins.index(i)]
+    # Stacks of one owner pair in the same order in each actuator's frame: by
+    # axial station (10 mm bands), then by angle about the axis. The roll and
+    # forefoot actuators are larger than the pitch, so their holes sit 25-160 mm
+    # from the pitch's; only the order carries over.
+    def ordered(pairs, frame):
+        def key(pair):
+            x, y, z = frame(fs.seat(pair[1]))
+            return (round(z/.01), round(math.degrees(math.atan2(y, x))) % 360)
+        return sorted(pairs, key=key)
+    here, there = fs.actuator_frame('P'), fs.actuator_frame(act)
+    for owner in sorted({fs.owner(i) for i in pitch if fs.is_hardware(i)}, key=fs.natural):
+        mine, twins = ordered(fixings(owner), here), ordered(fixings(mapping[owner]), there)
+        assert len(mine) == len(twins), owner
+        for (bolt, washer), (tb, tw) in zip(mine, twins):
+            assert fam(tb) == fam(bolt) and fam(tw) == fam(washer), (bolt, tb)
+            mapping[bolt], mapping[washer] = tb, tw
+    assert len(mapping) == len(pitch) == 91
     return mapping
 ROD_FAMILIES = {'FA-517', 'FA-518'}
 def actuator_definition(id, act, title, pn, steps, group):
@@ -386,7 +380,7 @@ def actuator_definition(id, act, title, pn, steps, group):
                    service_access='open_station', work_locations=['station'], part_id=pn, render_groups=True)
     rod_eye = {m[x] for x in [uid('FA-525', 2), uid('FA-526', 2), uid('FA-527', 2)]}
     rod_sources = {i for i in m.values() if fam(i) in ROD_FAMILIES} | rod_eye
-    rod_sources |= {i for i in m.values() if owner_of(BY_ID[i]) in rod_eye or owner_of(BY_ID[i]) in {m[uid('FA-517')]}}
+    rod_sources |= {i for i in m.values() if fs.is_hardware(i) and fs.owner(i) in rod_eye | {m[uid('FA-517')], m[uid('FA-518')]}}
     def sid_of(pitch_sid):
         return 'base' if pitch_sid == 'base' else m[pitch_sid]
     for psid, s in PITCH['slots'].items():
@@ -402,6 +396,9 @@ def actuator_definition(id, act, title, pn, steps, group):
     for step, (title_, pages_, goal) in zip(steps, CHUNKS):
         sids = [sid_of(x) for i in pages_ for x in PITCH['manual'][i]['slots']]
         objs = [dict(o, slots=[sid_of(x) for x in o['slots']]) for i in pages_ for o in PITCH['manual'][i].get('objectives', [])]
+        # Each cloned piece is on its twin's FA-02 bench page.
+        for x in sids:
+            assert (fs.record(d.slots[x]['pose_source'])['bench_step'] or '').split('.')[0] == step, (step, x)
         p = dict(title=title_, goal=goal, slots=sids, objectives=objs, view='components', step=step,
                  diagram_views=[diagram(title_, [d.slots[x]['pose_source'] for x in sids], [])])
         d.pages.append(p); d.step_slots[step] = sids
@@ -415,17 +412,20 @@ CHUNKS = [('Drive cartridge', [0], 'Mount the gearbox on the motor.'),
           ('Close the housing', [10], 'Fit both end caps and bolt them shut.'),
           ('Both eyes', [11, 12], 'Build the base eye and the rod eye. Leave the rod at neutral.')]
 def bounds_of(sources, frame):
-    o = NODES[frame]['t']; lo = [9]*3; hi = [-9]*3
+    """Size of the sources' boxes in the frame source's part frame."""
+    lo = [9]*3; hi = [-9]*3
     for s in sources:
-        n = NODES[s]
-        for k in range(3):
-            lo[k] = min(lo[k], n['t'][k]+n['lo'][k]-o[k]); hi[k] = max(hi[k], n['t'][k]+n['hi'][k]-o[k])
+        a, b = fs.bounds_source(s)
+        for corner in ([x, y, z] for x in (a[0], b[0]) for y in (a[1], b[1]) for z in (a[2], b[2])):
+            p = fs.to_frame(frame, corner)
+            for k in range(3):
+                lo[k] = min(lo[k], p[k]); hi[k] = max(hi[k], p[k])
     return [round(hi[k]-lo[k], 3) for k in range(3)]
 ROLL, ROLL_MAP = actuator_definition('roll_actuator', 'R', 'FA-500-R · Roll actuator', 'FA-500-R', [f'BR0{n}' for n in range(1, 8)], 'roll-actuator')
 TOE, TOE_MAP = actuator_definition('forefoot_actuator', 'F', 'FA-500-F · Forefoot actuator', 'FA-500-F', [f'BF0{n}' for n in range(1, 8)], 'forefoot-actuator')
 # The pitch actuator keeps its pages and ids; only its rigid bodies are named for merging.
 pitch_rod = {uid('FA-517'), uid('FA-518'), uid('FA-525', 2), uid('FA-526', 2), uid('FA-527', 2)}
-pitch_rod |= {i for i in (s['pose_source'] for s in PITCH['slots'].values()) if owner_of(BY_ID[i]) in pitch_rod}
+pitch_rod |= {i for i in (s['pose_source'] for s in PITCH['slots'].values()) if fs.is_hardware(i) and fs.owner(i) in pitch_rod}
 PITCH_PATCH = {sid: dict(set=dict(merge_group='pitch-actuator-'+('rod' if s['pose_source'] in pitch_rod else 'base')))
                for sid, s in PITCH['slots'].items()}
 
@@ -492,9 +492,11 @@ def harness(step, harness_uid, clip_ids, requires, title, goal):
         sids.append(cs); sids += fastened(F, cs, c)
     page(F, step, title, goal, sids)
     return sids
-h_pitch = harness('E02', uid('FA-606', 1), [uid('FA-607', n) for n in (6, 7, 8)], [box, 'pitch'], 'Pitch branch', 'Route FA-606-A to the pitch actuator and clip it.')
-h_roll = harness('E03', uid('FA-606', 2), [uid('FA-607', n) for n in (9, 10, 11)], [box, roll_mount], 'Roll branch', 'Route FA-606-B to the roll actuator and clip it.')
-h_main = harness('E04', None, [uid('FA-607', n) for n in range(1, 6)], [box, adapter], 'Main input clips', 'Fit the five main-input clips along its route.')
+def clips(harness_uid): return [c for c in fs.family_ids('FA-607') if fs.record(c)['harness'] == harness_uid]
+h_pitch = harness('E02', uid('FA-606', 1), clips(uid('FA-606', 1)), [box, 'pitch'], 'Pitch branch', 'Route FA-606-A to the pitch actuator and clip it.')
+h_roll = harness('E03', uid('FA-606', 2), clips(uid('FA-606', 2)), [box, roll_mount], 'Roll branch', 'Route FA-606-B to the roll actuator and clip it.')
+assert len(clips(uid('FA-605'))) == 5
+h_main = harness('E04', None, clips(uid('FA-605')), [box, adapter], 'Main input clips', 'Fit the five main-input clips along its route.')
 F.pages[-1]['note'] = dict(at=0, text='FA-605-L lays into these clips during the leg build.')
 
 # ------------------------------------------------- S8 forefoot drive
@@ -509,7 +511,7 @@ page(F, 'D06', 'Seat & pin the forefoot actuator', 'Seat FA-500-F on the centrel
      [dict(op='seat', slot=toe_mount), dict(op='fit', slots=toe_pins[:4], where='base end'), dict(op='fit', slots=toe_pins[4:], where='rod end')])
 rig_page('D07', 'Open the toe clamp', 'Let the forefoot hang on its actuator.', [op('toe:open')], filled('foot', uid('FA-300')))
 rig_page('D08', 'Stow the toe carriage', 'Jog the carriage forward to STOW.', [op('carriage:stow')], filled('foot', uid('FA-300')))
-h_toe = harness('E05', uid('FA-606', 3), [uid('FA-607', 12)], [box, toe_mount], 'Forefoot branch', 'Route FA-606-C to the forefoot actuator and clip it.')
+h_toe = harness('E05', uid('FA-606', 3), clips(uid('FA-606', 3)), [box, toe_mount], 'Forefoot branch', 'Route FA-606-C to the forefoot actuator and clip it.')
 
 # ------------------------------------------------- S9 sole
 rig_page('P01', 'Roll onto its side', 'Roll the jig to 90°.', [op('roll:90')], filled('foot', uid('FA-300')))
@@ -520,10 +522,16 @@ carrier_f = F.slot(uid('FA-301'), requires=[forefoot, axle], group='forefoot-sol
 carrier_f_hw = fastened(F, carrier_f, uid('FA-301'), group='forefoot-sole')
 page(F, 'P03', 'Forefoot sole carrier', 'Hang FA-301 on its spigots and bolt it to the forefoot rails.', [carrier_f]+carrier_f_hw)
 UNDERSIDE.extend(('foot', s) for s in [carrier_r]+carrier_r_hw+[carrier_f]+carrier_f_hw)
+def on_axis(part, washer, reach):
+    """Whether a part's frame origin lies on a fastener stack's hole line."""
+    d = [a-b for a, b in zip(fs.position(part), fs.seat(washer))]
+    along = sum(a*b for a, b in zip(d, fs.axis(washer)))
+    return math.sqrt(max(0.0, sum(c*c for c in d)-along*along)) < .001 and abs(along) < reach
 def sleeves_for(pad):
-    # The manifest lists each pad's four sleeves after it: heel, midfoot, forefoot, outer then inner.
-    index = {'FA-302': 0, 'FA-303': 2, 'FA-304': 4}[fam(pad)]+num(pad)-1
-    return [uid('FA-305', 4*index+k) for k in range(1, 5)]
+    """The sleeves on the pad's four bolt holes, in bolt order."""
+    out = [[v for v in fs.family_ids('FA-305') if on_axis(v, washer, .1)] for _, washer in fixings(pad)]
+    assert len(out) == 4 and all(len(v) == 1 for v in out), (pad, out)
+    return [v[0] for v in out]
 def pad_page(step, pad, carrier_sid, carrier_hw, group, title):
     s = F.slot(pad, requires=[carrier_sid]+carrier_hw, group=group)
     sl = [F.slot(x, requires=[s], group=group) for x in sleeves_for(pad)]
@@ -546,8 +554,10 @@ rig_page('R02', 'Open the rear clamps', 'Hand the foot to the sole support.', [o
 OPEN = dict(machine='foot_jig', state=dict(rear_clamps_closed=False))
 def shell(step, part, requires, group, title, goal, extra_gate=None):
     s = F.slot(part, requires=requires, group=group, requires_state={'all': [OPEN, extra_gate]} if extra_gate else OPEN, state_refusal='Open the rear clamps first.')
-    collars = [q['instance_id'] for q in MANIFEST if fam(q['instance_id']) == 'FA-405' and q['label'].lower().startswith(BY_ID[part]['label'].lower()[:8])]
-    assert len(collars) == 4, (part, collars)
+    # Each captive screw's collar lies on its stack's axis.
+    collars = [[v for v in fs.family_ids('FA-405') if on_axis(v, washer, .05)] for _, washer in fixings(part)]
+    assert len(collars) == 4 and all(len(v) == 1 for v in collars), (part, collars)
+    collars = [v[0] for v in collars]
     hw = []
     for (screw, washer), collar in zip(fixings(part), collars):
         w = F.slot(washer, requires=[s], group=group); sc = F.slot(screw, requires=[w], group=group); co = F.slot(collar, requires=[sc], group=group)
@@ -556,12 +566,12 @@ def shell(step, part, requires, group, title, goal, extra_gate=None):
     page(F, step, title, goal, [s]+hw, [dict(op='fit', slots=[s]), dict(op='fit', slots=screws, where='captive screws'), dict(op='fit', slots=collar_slots)])
     return [s]+hw
 heel = shell('A01', uid('FA-402'), rails+xm_rear, 'heel-cover', 'Heel cover', 'Slide FA-402 forward onto the rear frame and screw it on.')
-upper = shell('A02', uid('FA-401'), xm_front+h_pitch+h_roll+h_main+h_toe, 'upper-plate', 'Upper plate', 'Lower FA-401-L around the adapter and screw it down.')
+upper = shell('A02', uid('FA-401-L'), xm_front+h_pitch+h_roll+h_main+h_toe, 'upper-plate', 'Upper plate', 'Lower FA-401-L around the adapter and screw it down.')
 STOWED = dict(machine='foot_jig', state=dict(carriage='stow'))
 toecap = shell('A03', uid('FA-400'), [carrier_f], 'toe-cap', 'Toe cap', 'Lower FA-400 onto the forefoot and screw it down.', STOWED)
 F.slots[uid('FA-400')]['state_refusal'] = 'Open the clamps, stow the carriage.'
-inner = shell('A04', uid('FA-403'), [upper[0]]+pins, 'inner-guard', 'Inner guard', 'Fit FA-403-L above the plate skirt.')
-outer = shell('A05', uid('FA-404'), [upper[0], 'pitch'], 'outer-guard', 'Outer guard', 'Fit FA-404-L from the outer aisle.')
+inner = shell('A04', uid('FA-403-L'), [upper[0]]+pins, 'inner-guard', 'Inner guard', 'Fit FA-403-L above the plate skirt.')
+outer_guard = shell('A05', uid('FA-404-L'), [upper[0], 'pitch'], 'outer-guard', 'Outer guard', 'Fit FA-404-L from the outer aisle.')
 
 # ------------------------------------------------- milestones, checks, outputs
 F.milestones['complete'] = list(F.slots)
@@ -581,9 +591,8 @@ pitch_sources = [s['pose_source'] for s in PITCH['slots'].values()]
 everything = installed+pitch_sources
 dupes = [i for i, n in collections.Counter(everything).items() if n > 1]
 assert not dupes, dupes
-missing = set(NODES) - set(everything) - LEG_OWNED
-assert not missing, sorted(missing)
-assert len(everything) == 736, len(everything)
+# Every foot source is installed exactly once, except the leg-owned ones.
+assert set(everything) == set(SOURCES) - LEG_OWNED, sorted(set(everything) ^ (set(SOURCES) - LEG_OWNED))[:10]
 
 # Every step in the design CSV has a page (bench pitch steps are the existing 13 pages).
 step_pages = {s for d in DEFS for s in d.step_slots}
@@ -602,7 +611,7 @@ def item(i, location='bin'):
     return rec
 ROOTS = {'FA-200__001', 'FA-104__001', 'FA-201__001', 'FA-600__001', ROLL_MAP['FA-513__001'], TOE_MAP['FA-513__001']}
 new_items = [item(i, 'support:foot_cradle_pad' if i == 'FA-103__001' else 'bin') for i in sorted(installed) if i not in EXISTING]
-assert len(new_items)+len(EXISTING) == 736
+assert len(new_items)+len(EXISTING) == len(everything)
 
 BUILDS = [
     dict(id='ring', definition='ring', label='Ankle ring', base='FA-200__001', home=[11.75, .86, 4.45]),
@@ -613,9 +622,10 @@ BUILDS = [
     dict(id='adapter', definition='ankle_adapter', label='Roll adapter', base='FA-201__001', home=[11.75, 1.12, 6.6]),
 ]
 # The right foot keeps the prepared FA-01 context it showed before this build existed.
+# The shells and their collars stay off it until Phase 3 mirrors them.
 old_items = {p.get('source_id', p['instance_id']) for p in CONFIG['parts']+LEG['parts']+ROBOT['parts']}
-hidden = set(CONFIG['context_storage_families'])
-right_context = sorted(u for u in NODES if u not in old_items and fam(u) not in hidden)
+hidden = {'FA-400', 'FA-401', 'FA-402', 'FA-403', 'FA-404', 'FA-405'}
+right_context = sorted((u for u in SOURCES if u not in old_items and base(u) not in hidden), key=fs.natural)
 # Foot kit families (the Foot Bay racks), big two-hand parts first.
 kit = collections.OrderedDict()
 for rec in new_items:
@@ -638,7 +648,10 @@ content = dict(version=1, parts=new_items, builds=BUILDS, remove_builds=['pad_1'
                foot_location='support:foot_jig', placement=PLACEMENT, right_foot_context=right_context,
                kit=[dict(family=f, carry_class=c) for f, c in kit.items()],
                left_only_families=sorted(v['family'] for v in KINDS.values() if v['family'].endswith('-L')),
-               images={k: v['image_source'] for k, v in KINDS.items()})
+               images={k: v['image_source'] for k, v in KINDS.items()},
+               # The foot's source GLBs, loaded by workshop_world.gd through the
+               # part frames in sources.json.
+               foot_glbs=[fs.RES_DIR+name for name in fs.GLBS])
 
 # Robot manual chapters: every step in the design's order, by owner page.
 OWNER = {'foot': 'foot', 'ring': 'ring', 'forefoot': 'forefoot', 'ankle_adapter': 'adapter',

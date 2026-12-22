@@ -1,148 +1,19 @@
 {
   "version": 1,
   "parts": {
-    "fa-510__001": {
-      "family": "FA-510",
-      "variant": "pitch",
-      "title": "FA-510 · Barrel",
-      "short_title": "Barrel",
-      "carry_class": "two_hand"
-    },
-    "fa-511__001": {
-      "family": "FA-511",
-      "variant": "pitch",
-      "title": "FA-511 · Front cap",
-      "short_title": "Front cap",
-      "carry_class": "hand"
-    },
-    "fa-512__001": {
-      "family": "FA-512",
-      "variant": "pitch",
-      "title": "FA-512 · Rear cap",
-      "short_title": "Rear cap",
-      "carry_class": "hand"
-    },
     "fa-513__001": {
-      "family": "FA-513",
+      "family": "FA-513-A",
       "variant": "pitch",
-      "title": "FA-513 · Motor with encoder",
+      "title": "FA-513-A · Motor with encoder",
       "short_title": "Motor with encoder",
       "carry_class": "hand"
     },
     "fa-514__001": {
-      "family": "FA-514",
+      "family": "FA-514-A",
       "variant": "pitch",
-      "title": "FA-514 · Reduction gearbox",
+      "title": "FA-514-A · Reduction gearbox",
       "short_title": "Reduction gearbox",
       "carry_class": "hand"
-    },
-    "fa-515__001": {
-      "family": "FA-515",
-      "variant": "pitch",
-      "title": "FA-515 · Clamp coupling",
-      "short_title": "Clamp coupling",
-      "carry_class": "pocket"
-    },
-    "fa-522__001": {
-      "family": "FA-522",
-      "variant": "pitch",
-      "title": "FA-522 · Thrust bearing cartridge",
-      "short_title": "Thrust bearing cartridge",
-      "carry_class": "pocket"
-    },
-    "fa-523__001": {
-      "family": "FA-523",
-      "variant": "pitch",
-      "title": "FA-523 · Bearing retainer",
-      "short_title": "Bearing retainer",
-      "carry_class": "pocket"
-    },
-    "fa-516__001": {
-      "family": "FA-516",
-      "variant": "pitch",
-      "title": "FA-516 · Lead screw",
-      "short_title": "Lead screw",
-      "carry_class": "two_hand"
-    },
-    "fa-517__001": {
-      "family": "FA-517",
-      "variant": "pitch",
-      "title": "FA-517 · Travelling nut",
-      "short_title": "Travelling nut",
-      "carry_class": "hand"
-    },
-    "fa-518__001": {
-      "family": "FA-518",
-      "variant": "pitch",
-      "title": "FA-518 · Hollow output rod",
-      "short_title": "Hollow output rod",
-      "carry_class": "two_hand"
-    },
-    "fa-519__001": {
-      "family": "FA-519",
-      "variant": "pitch",
-      "title": "FA-519 · Front guide bushing",
-      "short_title": "Front guide bushing",
-      "carry_class": "hand"
-    },
-    "fa-520__001": {
-      "family": "FA-520",
-      "variant": "pitch",
-      "title": "FA-520 · Rod wiper",
-      "short_title": "Rod wiper",
-      "carry_class": "pocket"
-    },
-    "fa-521__001": {
-      "family": "FA-521",
-      "variant": "pitch",
-      "title": "FA-521 · Antirotation key",
-      "short_title": "Antirotation key",
-      "carry_class": "hand"
-    },
-    "fa-524__001": {
-      "family": "FA-524-A",
-      "variant": "pitch-receiver",
-      "title": "FA-524-A · Receiver collar half",
-      "short_title": "Receiver collar half",
-      "carry_class": "pocket",
-      "variant_label": "Receiver"
-    },
-    "fa-524__002": {
-      "family": "FA-524-B",
-      "variant": "pitch-clearance",
-      "title": "FA-524-B · Clearance collar half",
-      "short_title": "Clearance collar half",
-      "carry_class": "pocket",
-      "variant_label": "Clearance"
-    },
-    "fa-525__001": {
-      "family": "FA-525-A",
-      "variant": "pitch-base",
-      "title": "FA-525-A · Base eye housing",
-      "short_title": "Base eye housing",
-      "carry_class": "hand",
-      "variant_label": "Base"
-    },
-    "fa-526-pitch": {
-      "family": "FA-526",
-      "variant": "pitch",
-      "title": "FA-526 · Spherical eye bearing",
-      "short_title": "Spherical eye bearing",
-      "carry_class": "hand"
-    },
-    "fa-527-pitch": {
-      "family": "FA-527",
-      "variant": "pitch",
-      "title": "FA-527 · Eye retaining ring",
-      "short_title": "Eye retaining ring",
-      "carry_class": "pocket"
-    },
-    "h-12040": {
-      "family": "H-12040",
-      "variant": "standard",
-      "title": "H-12040 · M12 × 40 screw",
-      "short_title": "M12 × 40 screw",
-      "carry_class": "pocket"
     },
     "w-12": {
       "family": "W-12",
@@ -158,20 +29,33 @@
         "material": "steel"
       }
     },
-    "fa-525__002": {
-      "family": "FA-525-B",
-      "variant": "pitch-rod",
-      "title": "FA-525-B · Rod eye housing",
-      "short_title": "Rod eye housing",
-      "carry_class": "hand",
-      "variant_label": "Rod"
-    },
-    "fa-528-pitch": {
-      "family": "FA-528",
-      "variant": "pitch",
-      "title": "FA-528 · End sensor",
-      "short_title": "End sensor",
+    "h-12040": {
+      "family": "H-12040",
+      "variant": "standard",
+      "title": "H-12040 · M12 × 40 screw",
+      "short_title": "M12 × 40 screw",
       "carry_class": "pocket"
+    },
+    "fa-515__001": {
+      "family": "FA-515-A",
+      "variant": "pitch",
+      "title": "FA-515-A · Clamp coupling",
+      "short_title": "Clamp coupling",
+      "carry_class": "pocket"
+    },
+    "fa-522__001": {
+      "family": "FA-522-A",
+      "variant": "pitch",
+      "title": "FA-522-A · Thrust bearing cartridge",
+      "short_title": "Thrust bearing cartridge",
+      "carry_class": "pocket"
+    },
+    "fa-516__001": {
+      "family": "FA-516-A",
+      "variant": "pitch",
+      "title": "FA-516-A · Lead screw",
+      "short_title": "Lead screw",
+      "carry_class": "two_hand"
     },
     "h-12030": {
       "family": "H-12030",
@@ -180,21 +64,63 @@
       "short_title": "M12 × 30 screw",
       "carry_class": "pocket"
     },
-    "fa-529__001": {
-      "family": "FA-529-A",
-      "variant": "pitch-rear",
-      "title": "FA-529-A · Rear cap gasket",
-      "short_title": "Rear cap gasket",
-      "carry_class": "pocket",
-      "variant_label": "Rear"
+    "fa-523__001": {
+      "family": "FA-523-A",
+      "variant": "pitch",
+      "title": "FA-523-A · Bearing retainer",
+      "short_title": "Bearing retainer",
+      "carry_class": "pocket"
     },
-    "fa-529__002": {
-      "family": "FA-529-B",
-      "variant": "pitch-front",
-      "title": "FA-529-B · Front cap gasket",
-      "short_title": "Front cap gasket",
+    "fa-524__001": {
+      "family": "FA-524-A",
+      "variant": "pitch-clearance",
+      "title": "FA-524-A · Clearance collar half",
+      "short_title": "Clearance collar half",
       "carry_class": "pocket",
-      "variant_label": "Front"
+      "variant_label": "Clearance"
+    },
+    "fa-524__002": {
+      "family": "FA-524-B",
+      "variant": "pitch-receiver",
+      "title": "FA-524-B · Receiver collar half",
+      "short_title": "Receiver collar half",
+      "carry_class": "pocket",
+      "variant_label": "Receiver"
+    },
+    "fa-517__001": {
+      "family": "FA-517-A",
+      "variant": "pitch",
+      "title": "FA-517-A · Travelling nut",
+      "short_title": "Travelling nut",
+      "carry_class": "hand"
+    },
+    "fa-518__001": {
+      "family": "FA-518-A",
+      "variant": "pitch",
+      "title": "FA-518-A · Hollow output rod",
+      "short_title": "Hollow output rod",
+      "carry_class": "two_hand"
+    },
+    "fa-510__001": {
+      "family": "FA-510-A",
+      "variant": "pitch",
+      "title": "FA-510-A · Barrel",
+      "short_title": "Barrel",
+      "carry_class": "two_hand"
+    },
+    "fa-521__001": {
+      "family": "FA-521-A",
+      "variant": "pitch",
+      "title": "FA-521-A · Antirotation key",
+      "short_title": "Antirotation key",
+      "carry_class": "hand"
+    },
+    "fa-528-pitch": {
+      "family": "FA-528",
+      "variant": "pitch",
+      "title": "FA-528 · End sensor",
+      "short_title": "End sensor",
+      "carry_class": "pocket"
     },
     "fa-530__001": {
       "family": "FA-530",
@@ -202,6 +128,50 @@
       "title": "FA-530 · Keyed connector",
       "short_title": "Keyed connector",
       "carry_class": "pocket"
+    },
+    "fa-519__001": {
+      "family": "FA-519-A",
+      "variant": "pitch",
+      "title": "FA-519-A · Front guide bushing",
+      "short_title": "Front guide bushing",
+      "carry_class": "hand"
+    },
+    "fa-520__001": {
+      "family": "FA-520-A",
+      "variant": "pitch",
+      "title": "FA-520-A · Rod wiper",
+      "short_title": "Rod wiper",
+      "carry_class": "pocket"
+    },
+    "fa-529__001": {
+      "family": "FA-529-B",
+      "variant": "pitch-rear",
+      "title": "FA-529-B · Rear cap gasket",
+      "short_title": "Rear cap gasket",
+      "carry_class": "pocket",
+      "variant_label": "Rear"
+    },
+    "fa-529__002": {
+      "family": "FA-529-A",
+      "variant": "pitch-front",
+      "title": "FA-529-A · Front cap gasket",
+      "short_title": "Front cap gasket",
+      "carry_class": "pocket",
+      "variant_label": "Front"
+    },
+    "fa-511__001": {
+      "family": "FA-511-A",
+      "variant": "pitch",
+      "title": "FA-511-A · Front cap",
+      "short_title": "Front cap",
+      "carry_class": "hand"
+    },
+    "fa-512__001": {
+      "family": "FA-512-A",
+      "variant": "pitch",
+      "title": "FA-512-A · Rear cap",
+      "short_title": "Rear cap",
+      "carry_class": "hand"
     },
     "h-12050": {
       "family": "H-12050",
@@ -219,6 +189,36 @@
         "material": "steel"
       }
     },
+    "fa-525__001": {
+      "family": "FA-525-A",
+      "variant": "pitch-base",
+      "title": "FA-525-A · Base eye housing",
+      "short_title": "Base eye housing",
+      "carry_class": "hand",
+      "variant_label": "Base"
+    },
+    "fa-526-pitch": {
+      "family": "FA-526-A",
+      "variant": "pitch",
+      "title": "FA-526-A · Spherical eye bearing",
+      "short_title": "Spherical eye bearing",
+      "carry_class": "hand"
+    },
+    "fa-527-pitch": {
+      "family": "FA-527-A",
+      "variant": "pitch",
+      "title": "FA-527-A · Eye retaining ring",
+      "short_title": "Eye retaining ring",
+      "carry_class": "pocket"
+    },
+    "fa-525__002": {
+      "family": "FA-525-B",
+      "variant": "pitch-rod",
+      "title": "FA-525-B · Rod eye housing",
+      "short_title": "Rod eye housing",
+      "carry_class": "hand",
+      "variant_label": "Rod"
+    },
     "fa-220__001": {
       "family": "FA-220-A",
       "variant": "pitch-cradle",
@@ -226,13 +226,6 @@
       "short_title": "Cradle clevis",
       "carry_class": "two_hand",
       "variant_label": "Cradle"
-    },
-    "h-24070": {
-      "family": "H-24070",
-      "variant": "standard",
-      "title": "H-24070 · M24 × 70 clevis bolt",
-      "short_title": "M24 × 70 clevis bolt",
-      "carry_class": "pocket"
     },
     "washer": {
       "family": "W-24",
@@ -248,18 +241,11 @@
         "material": "steel"
       }
     },
-    "fa-221-pitch": {
-      "family": "FA-221",
-      "variant": "pitch",
-      "title": "FA-221 · Eye pin",
-      "short_title": "Eye pin",
-      "carry_class": "hand"
-    },
-    "fa-222-pitch": {
-      "family": "FA-222",
-      "variant": "pitch",
-      "title": "FA-222 · Pin keeper",
-      "short_title": "Pin keeper",
+    "h-24070": {
+      "family": "H-24070",
+      "variant": "standard",
+      "title": "H-24070 · M24 × 70 clevis bolt",
+      "short_title": "M24 × 70 clevis bolt",
       "carry_class": "pocket"
     },
     "fa-220__002": {
@@ -269,6 +255,20 @@
       "short_title": "Ring clevis",
       "carry_class": "two_hand",
       "variant_label": "Ring"
+    },
+    "fa-221-pitch": {
+      "family": "FA-221-A",
+      "variant": "pitch",
+      "title": "FA-221-A · Eye pin",
+      "short_title": "Eye pin",
+      "carry_class": "hand"
+    },
+    "fa-222-pitch": {
+      "family": "FA-222-A",
+      "variant": "pitch",
+      "title": "FA-222-A · Pin keeper",
+      "short_title": "Pin keeper",
+      "carry_class": "pocket"
     }
   },
   "assemblies": {
@@ -479,7 +479,7 @@
             "H-12030__024"
           ],
           "pose_source": "FA-524__001",
-          "label": "Receiver collar half",
+          "label": "Clearance collar half",
           "enclosed": true
         },
         "FA-524__002": {
@@ -492,7 +492,7 @@
             "H-12030__024"
           ],
           "pose_source": "FA-524__002",
-          "label": "Clearance collar half",
+          "label": "Receiver collar half",
           "enclosed": true
         },
         "W-12__049": {
@@ -1419,7 +1419,7 @@
       "manual": [
         {
           "title": "Drive cartridge",
-          "goal": "Put FA-513 (motor) in the preparation C fixture and mount the gearbox on it.",
+          "goal": "Put FA-513-A (motor) in the preparation C fixture and mount the gearbox on it.",
           "slots": [
             "FA-514__001",
             "W-12__039",
@@ -1456,7 +1456,7 @@
           "view": "components",
           "diagram_views": [
             {
-              "title": "FA-514 → FA-513",
+              "title": "FA-514-A → FA-513-A",
               "sources": [
                 "FA-514__001",
                 "W-12__039",
@@ -1483,44 +1483,44 @@
               ],
               "offsets": {
                 "W-12__039": [
-                  -0.0,
-                  0.0076986623571385256,
-                  0.00920492269262784
+                  0.0,
+                  0.0076987,
+                  0.0092049
                 ],
                 "H-12040__009": [
-                  -0.0,
-                  0.019246655892846312,
-                  0.023012306731569596
+                  0.0,
+                  0.0192467,
+                  0.0230123
                 ],
                 "W-12__040": [
-                  -0.0,
-                  0.0076986623571385256,
-                  0.00920492269262784
+                  0.0,
+                  0.0076987,
+                  0.0092049
                 ],
                 "H-12040__010": [
-                  -0.0,
-                  0.019246655892846312,
-                  0.023012306731569596
+                  0.0,
+                  0.0192467,
+                  0.0230123
                 ],
                 "W-12__041": [
-                  -0.0,
-                  0.0076986623571385256,
-                  0.00920492269262784
+                  0.0,
+                  0.0076987,
+                  0.0092049
                 ],
                 "H-12040__011": [
-                  -0.0,
-                  0.019246655892846312,
-                  0.023012306731569596
+                  0.0,
+                  0.0192467,
+                  0.0230123
                 ],
                 "W-12__042": [
-                  -0.0,
-                  0.0076986623571385256,
-                  0.00920492269262784
+                  0.0,
+                  0.0076987,
+                  0.0092049
                 ],
                 "H-12040__012": [
-                  -0.0,
-                  0.019246655892846312,
-                  0.023012306731569596
+                  0.0,
+                  0.0192467,
+                  0.0230123
                 ]
               },
               "clip_axis": [
@@ -1559,11 +1559,11 @@
           "view": "components",
           "note": {
             "at": 0,
-            "text": "Leave FA-515 unclamped for now."
+            "text": "Leave FA-515-A unclamped for now."
           },
           "diagram_views": [
             {
-              "title": "FA-515 • output shaft",
+              "title": "FA-515-A • output shaft",
               "sources": [
                 "FA-515__001"
               ],
@@ -1592,7 +1592,7 @@
               ]
             },
             {
-              "title": "FA-522 • fixture position",
+              "title": "FA-522-A • fixture position",
               "sources": [
                 "FA-522__001"
               ],
@@ -1653,7 +1653,7 @@
           "view": "components",
           "diagram_views": [
             {
-              "title": "FA-516 into FA-515 • two clamps",
+              "title": "FA-516-A into FA-515-A • two clamps",
               "sources": [
                 "FA-515__001",
                 "W-12__043",
@@ -1678,24 +1678,24 @@
               ],
               "offsets": {
                 "W-12__043": [
-                  -0.0,
-                  0.00920492269262784,
-                  -0.0076986623571385256
+                  0.0,
+                  0.0092049,
+                  -0.0076987
                 ],
                 "H-12030__023": [
-                  -0.0,
-                  0.023012306731569596,
-                  -0.019246655892846312
+                  0.0,
+                  0.0230123,
+                  -0.0192467
                 ],
                 "W-12__044": [
-                  -0.0,
-                  0.00920492269262784,
-                  -0.0076986623571385256
+                  0.0,
+                  0.0092049,
+                  -0.0076987
                 ],
                 "H-12030__024": [
-                  -0.0,
-                  0.023012306731569596,
-                  -0.019246655892846312
+                  0.0,
+                  0.0230123,
+                  -0.0192467
                 ]
               },
               "clip_axis": [
@@ -1755,7 +1755,7 @@
           "view": "components",
           "diagram_views": [
             {
-              "title": "FA-523 • bearing face",
+              "title": "FA-523-A • bearing face",
               "sources": [
                 "FA-523__001"
               ],
@@ -1810,24 +1810,24 @@
               ],
               "offsets": {
                 "W-12__049": [
-                  -0.0,
-                  0.00920492269262784,
-                  -0.0076986623571385256
+                  0.0,
+                  0.0092049,
+                  -0.0076987
                 ],
                 "H-12030__025": [
-                  -0.0,
-                  0.023012306731569596,
-                  -0.019246655892846312
+                  0.0,
+                  0.0230123,
+                  -0.0192467
                 ],
                 "W-12__050": [
-                  -0.0,
-                  0.00920492269262784,
-                  -0.0076986623571385256
+                  0.0,
+                  0.0092049,
+                  -0.0076987
                 ],
                 "H-12030__026": [
-                  -0.0,
-                  0.023012306731569596,
-                  -0.019246655892846312
+                  0.0,
+                  0.0230123,
+                  -0.0192467
                 ]
               },
               "clip_axis": [
@@ -1859,7 +1859,7 @@
           "view": "components",
           "diagram_views": [
             {
-              "title": "FA-517 onto FA-516",
+              "title": "FA-517-A onto FA-516-A",
               "sources": [
                 "FA-517__001"
               ],
@@ -1919,7 +1919,7 @@
           "view": "components",
           "diagram_views": [
             {
-              "title": "FA-518 → FA-517 • open screw pockets",
+              "title": "FA-518-A → FA-517-A • open screw pockets",
               "sources": [
                 "W-12__045",
                 "H-12040__013",
@@ -1942,24 +1942,24 @@
               ],
               "offsets": {
                 "W-12__045": [
-                  -0.0,
-                  0.0076986623571385256,
-                  0.00920492269262784
+                  0.0,
+                  0.0076987,
+                  0.0092049
                 ],
                 "H-12040__013": [
-                  -0.0,
-                  0.019246655892846312,
-                  0.023012306731569596
+                  0.0,
+                  0.0192467,
+                  0.0230123
                 ],
                 "W-12__046": [
-                  -0.0,
-                  0.0076986623571385256,
-                  0.00920492269262784
+                  0.0,
+                  0.0076987,
+                  0.0092049
                 ],
                 "H-12040__014": [
-                  -0.0,
-                  0.019246655892846312,
-                  0.023012306731569596
+                  0.0,
+                  0.0192467,
+                  0.0230123
                 ]
               },
               "clip_axis": [
@@ -2027,7 +2027,7 @@
           "view": "components",
           "diagram_views": [
             {
-              "title": "FA-513 • rear fastening",
+              "title": "FA-513-A • rear fastening",
               "sources": [
                 "W-12__035",
                 "H-12040__005",
@@ -2054,44 +2054,44 @@
               ],
               "offsets": {
                 "W-12__035": [
-                  -0.0,
-                  -0.0076986623571385256,
-                  -0.00920492269262784
+                  0.0,
+                  -0.0076987,
+                  -0.0092049
                 ],
                 "H-12040__005": [
-                  -0.0,
-                  -0.019246655892846312,
-                  -0.023012306731569596
+                  0.0,
+                  -0.0192467,
+                  -0.0230123
                 ],
                 "W-12__036": [
-                  -0.0,
-                  -0.0076986623571385256,
-                  -0.00920492269262784
+                  0.0,
+                  -0.0076987,
+                  -0.0092049
                 ],
                 "H-12040__006": [
-                  -0.0,
-                  -0.019246655892846312,
-                  -0.023012306731569596
+                  0.0,
+                  -0.0192467,
+                  -0.0230123
                 ],
                 "W-12__037": [
-                  -0.0,
-                  -0.0076986623571385256,
-                  -0.00920492269262784
+                  0.0,
+                  -0.0076987,
+                  -0.0092049
                 ],
                 "H-12040__007": [
-                  -0.0,
-                  -0.019246655892846312,
-                  -0.023012306731569596
+                  0.0,
+                  -0.0192467,
+                  -0.0230123
                 ],
                 "W-12__038": [
-                  -0.0,
-                  -0.0076986623571385256,
-                  -0.00920492269262784
+                  0.0,
+                  -0.0076987,
+                  -0.0092049
                 ],
                 "H-12040__008": [
-                  -0.0,
-                  -0.019246655892846312,
-                  -0.023012306731569596
+                  0.0,
+                  -0.0192467,
+                  -0.0230123
                 ]
               },
               "clip_axis": [
@@ -2105,7 +2105,7 @@
               ]
             },
             {
-              "title": "FA-523 • external screws",
+              "title": "FA-523-A • external screws",
               "sources": [
                 "W-12__047",
                 "H-12040__015",
@@ -2128,24 +2128,24 @@
               ],
               "offsets": {
                 "W-12__047": [
-                  -0.0,
-                  -0.00920492269262784,
-                  0.0076986623571385256
+                  0.0,
+                  -0.0092049,
+                  0.0076987
                 ],
                 "H-12040__015": [
-                  -0.0,
-                  -0.023012306731569596,
-                  0.019246655892846312
+                  0.0,
+                  -0.0230123,
+                  0.0192467
                 ],
                 "W-12__048": [
-                  -0.0,
-                  0.00920492269262784,
-                  -0.0076986623571385256
+                  0.0,
+                  0.0092049,
+                  -0.0076987
                 ],
                 "H-12040__016": [
-                  -0.0,
-                  0.023012306731569596,
-                  -0.019246655892846312
+                  0.0,
+                  0.0230123,
+                  -0.0192467
                 ]
               },
               "clip_axis": [
@@ -2191,7 +2191,7 @@
           "view": "components",
           "diagram_views": [
             {
-              "title": "FA-521 • rod slot",
+              "title": "FA-521-A • rod slot",
               "sources": [
                 "FA-521__001"
               ],
@@ -2227,7 +2227,7 @@
               ]
             },
             {
-              "title": "FA-521 • housing ears",
+              "title": "FA-521-A • housing ears",
               "sources": [
                 "W-12__051",
                 "H-12030__027",
@@ -2250,24 +2250,24 @@
               ],
               "offsets": {
                 "W-12__051": [
-                  -0.0,
-                  0.009204922692627838,
-                  -0.0076986623571385256
+                  0.0,
+                  0.0092049,
+                  -0.0076987
                 ],
                 "H-12030__027": [
-                  -0.0,
-                  0.023012306731569593,
-                  -0.019246655892846312
+                  0.0,
+                  0.0230123,
+                  -0.0192467
                 ],
                 "W-12__052": [
-                  -0.0,
-                  0.009204922692627838,
-                  -0.0076986623571385256
+                  0.0,
+                  0.0092049,
+                  -0.0076987
                 ],
                 "H-12030__028": [
-                  -0.0,
-                  0.023012306731569593,
-                  -0.019246655892846312
+                  0.0,
+                  0.0230123,
+                  -0.0192467
                 ]
               },
               "clip_axis": [
@@ -2349,14 +2349,14 @@
               ],
               "offsets": {
                 "W-12__025": [
-                  0.0108756934444398,
-                  -0.0038901683218236904,
-                  0.0032535953237070865
+                  0.0108757,
+                  -0.0038902,
+                  0.0032536
                 ],
                 "H-12030__021": [
-                  0.027189233611099498,
-                  -0.009725420804559225,
-                  0.008133988309267716
+                  0.0271892,
+                  -0.0097254,
+                  0.008134
                 ]
               },
               "clip_axis": [
@@ -2442,7 +2442,7 @@
           },
           "diagram_views": [
             {
-              "title": "FA-519 / FA-520",
+              "title": "FA-519-A / FA-520-A",
               "sources": [
                 "FA-519__001",
                 "FA-520__001",
@@ -2474,7 +2474,7 @@
               ]
             },
             {
-              "title": "FA-529-A • rear gasket",
+              "title": "FA-529-B • rear gasket",
               "sources": [
                 "FA-529__001"
               ],
@@ -2572,7 +2572,7 @@
           "view": "components",
           "diagram_views": [
             {
-              "title": "FA-512 • rear cap",
+              "title": "FA-512-A • rear cap",
               "sources": [
                 "FA-512__001",
                 "W-12__027",
@@ -2600,44 +2600,44 @@
               ],
               "offsets": {
                 "W-12__027": [
-                  -0.0,
-                  -0.0076986623571385256,
-                  -0.00920492269262784
+                  0.0,
+                  -0.0076987,
+                  -0.0092049
                 ],
                 "H-12050__001": [
-                  -0.0,
-                  -0.019246655892846312,
-                  -0.023012306731569596
+                  0.0,
+                  -0.0192467,
+                  -0.0230123
                 ],
                 "W-12__028": [
-                  -0.0,
-                  -0.0076986623571385256,
-                  -0.00920492269262784
+                  0.0,
+                  -0.0076987,
+                  -0.0092049
                 ],
                 "H-12050__002": [
-                  -0.0,
-                  -0.019246655892846312,
-                  -0.023012306731569596
+                  0.0,
+                  -0.0192467,
+                  -0.0230123
                 ],
                 "W-12__029": [
-                  -0.0,
-                  -0.0076986623571385256,
-                  -0.00920492269262784
+                  0.0,
+                  -0.0076987,
+                  -0.0092049
                 ],
                 "H-12050__003": [
-                  -0.0,
-                  -0.019246655892846312,
-                  -0.023012306731569596
+                  0.0,
+                  -0.0192467,
+                  -0.0230123
                 ],
                 "W-12__030": [
-                  -0.0,
-                  -0.0076986623571385256,
-                  -0.00920492269262784
+                  0.0,
+                  -0.0076987,
+                  -0.0092049
                 ],
                 "H-12050__004": [
-                  -0.0,
-                  -0.019246655892846312,
-                  -0.023012306731569596
+                  0.0,
+                  -0.0192467,
+                  -0.0230123
                 ]
               },
               "clip_axis": [
@@ -2651,7 +2651,7 @@
               ]
             },
             {
-              "title": "FA-511 • front cap",
+              "title": "FA-511-A • front cap",
               "sources": [
                 "FA-511__001",
                 "W-12__031",
@@ -2681,44 +2681,44 @@
               ],
               "offsets": {
                 "W-12__031": [
-                  -0.0,
-                  0.0076986623571385256,
-                  0.00920492269262784
+                  0.0,
+                  0.0076987,
+                  0.0092049
                 ],
                 "H-12050__005": [
-                  -0.0,
-                  0.019246655892846312,
-                  0.023012306731569596
+                  0.0,
+                  0.0192467,
+                  0.0230123
                 ],
                 "W-12__032": [
-                  -0.0,
-                  0.0076986623571385256,
-                  0.00920492269262784
+                  0.0,
+                  0.0076987,
+                  0.0092049
                 ],
                 "H-12050__006": [
-                  -0.0,
-                  0.019246655892846312,
-                  0.023012306731569596
+                  0.0,
+                  0.0192467,
+                  0.0230123
                 ],
                 "W-12__033": [
-                  -0.0,
-                  0.0076986623571385256,
-                  0.00920492269262784
+                  0.0,
+                  0.0076987,
+                  0.0092049
                 ],
                 "H-12050__007": [
-                  -0.0,
-                  0.019246655892846312,
-                  0.023012306731569596
+                  0.0,
+                  0.0192467,
+                  0.0230123
                 ],
                 "W-12__034": [
-                  -0.0,
-                  0.0076986623571385256,
-                  0.00920492269262784
+                  0.0,
+                  0.0076987,
+                  0.0092049
                 ],
                 "H-12050__008": [
-                  -0.0,
-                  0.019246655892846312,
-                  0.023012306731569596
+                  0.0,
+                  0.0192467,
+                  0.0230123
                 ]
               },
               "clip_axis": [
@@ -2810,7 +2810,7 @@
               ]
             },
             {
-              "title": "FA-526 / FA-527",
+              "title": "FA-526-A / FA-527-A",
               "sources": [
                 "FA-525__001",
                 "FA-526__001",
@@ -2928,7 +2928,7 @@
               ]
             },
             {
-              "title": "FA-526 / FA-527",
+              "title": "FA-526-A / FA-527-A",
               "sources": [
                 "FA-525__002",
                 "FA-526__002",
@@ -3845,22 +3845,22 @@
               "offsets": {
                 "W-24__023": [
                   -0.012,
-                  -0.0,
+                  0.0,
                   0.0
                 ],
                 "H-24070__013": [
                   -0.03,
-                  -0.0,
+                  0.0,
                   0.0
                 ],
                 "W-24__024": [
                   -0.012,
-                  -0.0,
+                  0.0,
                   0.0
                 ],
                 "H-24070__014": [
                   -0.03,
-                  -0.0,
+                  0.0,
                   0.0
                 ]
               }
@@ -3926,22 +3926,22 @@
                 "W-24__025": [
                   0.0,
                   0.012,
-                  -0.0
+                  0.0
                 ],
                 "H-24070__015": [
                   0.0,
                   0.03,
-                  -0.0
+                  0.0
                 ],
                 "W-24__026": [
                   0.0,
                   0.012,
-                  -0.0
+                  0.0
                 ],
                 "H-24070__016": [
                   0.0,
                   0.03,
-                  -0.0
+                  0.0
                 ]
               }
             }
@@ -4022,12 +4022,12 @@
               "offsets": {
                 "W-12__053": [
                   -0.012,
-                  -0.0,
+                  0.0,
                   0.0
                 ],
                 "H-12030__029": [
                   -0.03,
-                  -0.0,
+                  0.0,
                   0.0
                 ]
               }
@@ -4060,12 +4060,12 @@
               "offsets": {
                 "W-12__054": [
                   -0.012,
-                  -0.0,
+                  0.0,
                   0.0
                 ],
                 "H-12030__030": [
                   -0.03,
-                  -0.0,
+                  0.0,
                   0.0
                 ]
               }
