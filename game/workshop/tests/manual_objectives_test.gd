@@ -375,8 +375,7 @@ func run() -> void:
 	expect(str(cylinders[1].objectives[2].command)=="lock:right_hip_1","right cylinder lock, got "+str(cylinders[1].objectives[2].command))
 	var release_text: Array[String] = []
 	for objective in releases[0].objectives:release_text.append(Objectives.text(game,"pelvis",objective))
-	# NEXT LEG deploys the right hand itself (playable pass 2): no GRAB row.
-	expect(release_text==["Leg clamps switch: tap RELEASE — after hip retention and both lock pins","Tower box: hold LOWER","Leg cart box: hold TO TABLE","Table lever: move it to the middle detent (RIGHT HIP · BUILD)","Leg cart box: tap NEXT LEG"],"release text names every physical control, got "+str(release_text))
+	expect(release_text==["Leg clamps switch: tap RELEASE — after hip retention and both lock pins","Tower box: hold LOWER","Leg cart box: hold TO TABLE","Table lever: move it to the middle detent (RIGHT HIP · BUILD)","Leg cart box: tap NEXT LEG","Leg clamps switch: tap GRAB — to extend the empty holder"],"release text names every physical control, got "+str(release_text))
 	# Foot T06 has its own page on the left leg, after the release.
 	var recovery: Dictionary = {}
 	for step in definitions.left_leg.manual:
@@ -389,7 +388,7 @@ func run() -> void:
 	for objective in releases[1].objectives:
 		if str(objective.get("command",""))=="next_leg":has_next_leg=true
 	expect(not has_next_leg and releases[1].objectives.size()==4 and not releases[1].objectives.any(func(o):return o.get("machine","")=="foot_carrier"),"right release has four objectives: no pallet recovery or next leg")
-	var none: Array=[false,false,false,false,false]
+	var none: Array=[false,false,false,false,false,false]
 	rail.engaged=false;rail.release=5.0;rail.rise_m=0.0
 	var let_go = Objectives.evaluate(game,"pelvis",releases[0])
 	var want: Array=none.duplicate();want[0]=true
@@ -405,15 +404,12 @@ func run() -> void:
 	rail.index_x=rail.spec.station_x
 	var station = Objectives.evaluate(game,"pelvis",releases[0]);want[3]=true
 	expect(same_ticks(station,want),"build notch ticks table return, got "+str(station.ticked))
-	rail.active_assembly="right_leg";rail.receiver_slot="right_leg";rail.lane="right";rail.engaged=true
+	rail.active_assembly="right_leg";rail.receiver_slot="right_leg";rail.lane="right"
 	var selected = Objectives.evaluate(game,"pelvis",releases[0]);want[4]=true
-	expect(same_ticks(selected,want) and selected.current==-1,"NEXT LEG selects the right leg and completes the release, got "+str(selected.ticked))
-	rail.release=2.5
-	var deploying = Objectives.evaluate(game,"pelvis",releases[0])
-	expect(same_ticks(deploying,want) and deploying.machine_complete,"the release stays done while NEXT LEG's GRAB unfolds the right hand, got "+str(deploying.ticked))
-	rail.release=0.0
+	expect(same_ticks(selected,want),"NEXT LEG selects the right leg, got "+str(selected.ticked))
+	rail.engaged=true;rail.release=0.0
 	var gripped = Objectives.evaluate(game,"pelvis",releases[0])
-	expect(gripped.current==-1 and gripped.machine_complete,"the deployed right hand keeps the release done, got "+str(gripped.ticked))
+	expect(gripped.current==-1 and gripped.machine_complete,"GRAB with the right hand completes the release, got "+str(gripped.ticked))
 	# Foot T06: the empty foot rig has left the pallet on the tailstock.
 	rig.path=0.0
 	want=[false,false,false,false]

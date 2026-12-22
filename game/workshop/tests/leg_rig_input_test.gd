@@ -6,13 +6,33 @@ extends "res://tests/kit/rig_input_section.gd"
 ## clamp tap pushes in (T05) and one Back withdraws the foot rig and sends it
 ## home (STOP halts it, Back resumes); mid-build refusals; after the supplied
 ## fork, beam and hip cylinders, the rear-work turnover cycle (a real walkway
-## ride), the dock page, the release page (NEXT LEG also deploys the right hand)
-## and "Recover the sole pallet" (one Next, one Back), ending at the right leg's
+## ride), the dock page (the hip clamp row hidden while the clamp is open), the
+## release page and "Recover the sole pallet" (one Next, one Back), ending at the right leg's
 ## start. Each control must start its motion from the input; its end is
 ## supplied (the T05 Back runs out on supplied ticks, so its withdrawal is seen
 ## to carry on home). Mechanical evidence only.
-const Objectives = preload("res://scripts/manual_objectives.gd")
 const UP = Vector3(0,0,.4)
+
+## The hip page "Seat the leg" as the player reads it, pinned for the check:
+## the step panel's rows and the manual view's numbered rows.
+func seat_page_rows() -> Dictionary:
+	var manual: Array=game.runtime.definition("pelvis").manual
+	var index: int=-1
+	for i in manual.size():
+		if index<0 and str(manual[i].get("title",""))=="Seat the leg in the hip assembly":index=i
+	game.manual_progress.pin("pelvis",index)
+	game.manual_progress.refresh();game.hud._refresh_step_panel()
+	var panel: Array=[]
+	for row in game.hud.objective_rows.get_children():
+		if row.has_meta("objective_text"):panel.append(str(row.get_meta("objective_text")))
+	game.hud.browser.open_browser()
+	var listed: Array=[]
+	for row in game.hud.browser.detail_box.get_children():
+		if row is PanelContainer:listed.append(row.get_child(0).get_child(0).text+" "+row.get_child(0).get_child(2).text)
+	game.hud.browser.close_browser()
+	var status: String=game.manual_progress.status("pelvis",index)
+	game.manual_progress.unpin()
+	return {"status":status,"panel":panel,"browser":listed}
 
 func run() -> void:
 	if not await begin("left_leg_build"):finish("LEG_RIG_INPUT");return
@@ -88,8 +108,14 @@ func run() -> void:
 	await refused(rail,"lever","Open the hip clamp and pull back the foot clamp first.","clamps closed: the lever waits for the heads")
 
 	# Hip page "Seat the leg": hip clamp open, foot clamp back, lever to the
-	# left hip, left walkway stowed, TO BAY, lower gantry open, RISE.
+	# left hip, left walkway stowed, TO BAY, lower gantry open, RISE. Its hip
+	# clamp row shows while the clamp is closed and hides once it is open.
+	var closed_rows: Dictionary=seat_page_rows()
+	expect(closed_rows.panel.size()==8 and closed_rows.panel[0]=="Hip clamp: open it" and closed_rows.browser.size()==8 and closed_rows.browser[0]=="1. Hip clamp: open it","hip clamp closed: the panel and the manual list its row first: "+str(closed_rows))
 	if not await tap(rail,"headstock","dock: hip clamp","Open",true,{"headstock":"parked"}):finish("LEG_RIG_INPUT");return
+	var open_rows: Dictionary=seat_page_rows()
+	expect(open_rows.status=="in_progress" and open_rows.panel.size()==7 and open_rows.panel[0]=="Foot clamp: pull it back" and not open_rows.panel.has("Hip clamp: open it"),"hip clamp open: the step panel drops its row: "+str(open_rows.panel)+" ("+open_rows.status+")")
+	expect(open_rows.browser.size()==7 and open_rows.browser[0]=="1. Foot clamp: pull it back","the manual view drops it too and numbers from 1: "+str(open_rows.browser))
 	if not await tap(rail,"tailstock","dock: foot clamp","Pull back",true,{"tailstock":"hold"}):finish("LEG_RIG_INPUT");return
 	if not await drag("lever",Vector3(-.45,0,0),float(rail.spec.lanes.left),"dock: lever to LEFT HIP"):finish("LEG_RIG_INPUT");return
 	await refused(rail,"tailstock","Return the leg to the build station first.","dock: lever to LEFT HIP, the foot clamp stays back")
@@ -119,17 +145,10 @@ func run() -> void:
 	if not await hold(rail,"travel-","travel_z","release: TO TABLE",{"travel_z":float(rail.spec.home_z)}):finish("LEG_RIG_INPUT");return
 	if not await drag("lever",Vector3(.37,0,0),float(rail.spec.station_x),"release: lever to BUILD"):finish("LEG_RIG_INPUT");return
 	expect(rail.at_home(),"the empty rig is home")
-	# NEXT LEG switches hands and deploys the right strongback (the empty GRAB).
-	var release_page: Dictionary={}
-	for step in game.runtime.definition("pelvis").manual:
-		if release_page.is_empty() and str(step.get("title",""))=="Release the leg rig":release_page=step
-	if not await press(rail,"next_leg","release: NEXT LEG"):finish("LEG_RIG_INPUT");return
-	expect(rail.active_assembly=="right_leg" and rail.moving and rail.service_goal==0.0 and rail.blocked_reason.is_empty(),"NEXT LEG brings the right leg's hand and starts deploying it ("+rail.blocked_reason+")")
-	var deploying: Dictionary=Objectives.evaluate(game,"pelvis",release_page)
-	expect(int(deploying.current)==-1 and deploying.machine_complete,"the release page is done while the right strongback unfolds: "+str(deploying.ticked))
-	await step_off()
-	await supply(rail,{"clamps":0.0})
-	expect(rail.release==0 and rail.hand()==1,"NEXT LEG deploys the right strongback")
+	if not await tap(rail,"next_leg","release: NEXT LEG","",false):finish("LEG_RIG_INPUT");return
+	expect(rail.active_assembly=="right_leg","NEXT LEG brings the right leg's hand")
+	if not await tap(rail,"clamps","release: LEG CLAMPS grab","",true,{"clamps":0.0}):finish("LEG_RIG_INPUT");return
+	expect(rail.release==0 and rail.hand()==1,"GRAB deploys the right strongback")
 
 	# Foot T06: foot clamp in, Next runs in and bolts on, foot clamp open, Back.
 	await refused(carrier,"advance","Push the foot clamp in first.","recovery: Next before the foot clamp")

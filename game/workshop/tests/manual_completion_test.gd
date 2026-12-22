@@ -92,16 +92,14 @@ func run() -> void:
 	expect(reset.current==0 and not reset.machine_complete,"foot rig home cannot tick leg release")
 	rail.engaged=false;rail.release=5.0;rail.rise_m=0.0
 	reset=evaluate("pelvis",11)
-	expect(reset.ticked == [true,false,false,false,false],"released leg still requires the rail to return, got "+str(reset.ticked))
+	expect(reset.ticked == [true,false,false,false,false,false],"released leg still requires the rail to return, got "+str(reset.ticked))
 	rail.tilt_deg=0.0;rail.travel_z=rail.spec.home_z;rail.index_x=rail.spec.station_x
 	reset=evaluate("pelvis",11)
-	expect(reset.ticked == [true,true,true,true,false],"the empty rig home still requires NEXT LEG, got "+str(reset.ticked))
-	# NEXT LEG also deploys the right hand (playable pass 2): the switch completes
-	# the release, and the GRAB it starts keeps it complete.
-	rail.active_assembly="right_leg";rail.receiver_slot="right_leg";rail.lane="right";rail.engaged=true
-	expect(evaluate("pelvis",11).current == -1,"NEXT LEG completes release, got "+str(evaluate("pelvis",11).current))
-	rail.release=0.0
-	expect(evaluate("pelvis",11).current == -1,"the deployed right hand keeps release complete")
+	expect(reset.ticked == [true,true,true,true,false,false],"the empty rig home still requires NEXT LEG and GRAB, got "+str(reset.ticked))
+	rail.active_assembly="right_leg";rail.receiver_slot="right_leg";rail.lane="right"
+	expect(evaluate("pelvis",11).current == 5,"NEXT LEG leaves only GRAB, got "+str(evaluate("pelvis",11).current))
+	rail.engaged=true;rail.release=0.0
+	expect(evaluate("pelvis",11).current == -1,"GRAB with the right hand completes release")
 	# Foot T06, its own page: tailstock IN, the foot rig bolts on at the seat,
 	# tailstock OPEN, the foot rig home with the pallet.
 	var recovery: int=_page_index("left_leg","Recover the sole pallet")

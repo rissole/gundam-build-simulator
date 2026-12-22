@@ -7,8 +7,9 @@ const MACHINE_OPS = ["operate","connect","detach"]
 ## complete typed objectives. Repeated procedures hide only their machine work;
 ## independent hardware and other equipment instructions remain explicit. An
 ## objective authored `hide_when_met` (a state that is usually already right,
-## such as the hip clamp open before the dock) shows only while `ticked`, the
-## page's live evaluation, says it is not met.
+## such as the hip clamp open before the dock) hides while `ticked` says it is
+## met. Callers pass `ticked` only for the step in progress, so previews and
+## finished steps keep every row.
 static func display_indices(page: Dictionary, procedure: Dictionary, ticked: Array = []) -> Array[int]:
 	var result: Array[int]=[]
 	var objectives: Array=page.get("objectives",[])

@@ -5560,13 +5560,7 @@
             {
               "op": "operate",
               "machine": "leg_rail",
-              "command": "clamps:release",
-              "completed_by": {
-                "machine": "leg_rail",
-                "state": {
-                  "active_assembly": "right_leg"
-                }
-              }
+              "command": "clamps:release"
             },
             {
               "op": "operate",
@@ -5587,6 +5581,11 @@
               "op": "operate",
               "machine": "leg_rail",
               "command": "next_leg"
+            },
+            {
+              "op": "operate",
+              "machine": "leg_rail",
+              "command": "clamps:grab"
             }
           ],
           "diagram_views": [

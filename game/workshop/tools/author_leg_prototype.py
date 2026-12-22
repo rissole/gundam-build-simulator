@@ -673,9 +673,8 @@ def robot_documents(check=False):
              goal=f"Bolt the {ordinal} half to the socket flange from underneath.",
              objectives=[dict(op="fit", slots=list(ids))],
              note=fasten_note)
-    # Empty return: NEXT LEG switches to the other hand and deploys it (the
-    # empty GRAB; playable pass 2). Foot T06 (the sole pallet's recovery)
-    # follows on the left leg's last page.
+    # Empty return: NEXT LEG, then GRAB deploys the other hand. Foot T06 (the
+    # sole pallet's recovery) follows on the left leg's last page.
     pages.append(dict(title="Release the leg rig", view="components", slots=[],
         goal="Let the hip carry the leg, then drive the empty rig home for the next leg.",
         objectives=[
@@ -684,6 +683,7 @@ def robot_documents(check=False):
             dict(op="operate", machine="leg_rail", command="travel:home"),
             dict(op="operate", machine="leg_rail", command="table:build"),
             dict(op="operate", machine="leg_rail", command="next_leg"),
+            dict(op="operate", machine="leg_rail", command="clamps:grab"),
         ]))
     pages.append(dict(title="Reacquire support and recover", view="overview", slots=[], body="To remove this leg, first bring the empty leg rig back under it (TO BAY, then RISE on the tower) and tap GRAB. Then Z removes retention, newest first; pull both cylinder lock pins. Open the lower gantry and hold LOWER to unseat the leg."))
     trial_pelvis["manual"] = pages

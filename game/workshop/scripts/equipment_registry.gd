@@ -346,12 +346,6 @@ func capture() -> Dictionary:
 	for equipment in all():result[equipment.equipment_id] = equipment.capture()
 	return result
 
-## A control that changes the model at rest and then starts a motion in the same
-## press (NEXT LEG switching hands, then unfolding the new one) records that rest
-## first, so a save during the motion matches the model.
-func record_rest(equipment) -> void:
-	_rest[equipment.equipment_id] = equipment.capture()
-
 ## Captures a machine only when it comes to rest (and on its first tick), never every frame.
 func _remember_rest(items: Array) -> void:
 	for equipment in items:

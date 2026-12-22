@@ -583,9 +583,8 @@ func _leg_dock(side: String) -> String:
 	if not error.is_empty():return error
 	if not rail.at_home():return side+" leg release: The empty leg rig did not return home."
 	if side=="right":return ""
-	# NEXT LEG switches to the right hand and deploys it (the empty GRAB).
 	error=command(rail,"next_leg")
-	if error.is_empty() and rail.release!=0:error="leg_rail next_leg: the right hand did not deploy."
+	if error.is_empty():error=command(rail,"clamps")
 	# Foot T06: the tailstock returns the pallet to the seat; one Next runs the
 	# foot rig in low and bolts it on; the fork opens and one Back carries the
 	# pallet home; the right-leg stage then cranes it to its rest (3.3).

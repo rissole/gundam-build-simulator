@@ -147,13 +147,6 @@ def bind(recipes, chapters):
                         # while the foot subsequently moves toward its leg; the
                         # empty pallet's trip before it (3.3) needs the same.
                         proofs.append(dict(any=[transport("empty_pallet", "delivered"), transport("right_foot", "delivered")]))
-                        # NEXT LEG deploys the right hand itself (playable pass
-                        # 2): once the hand has switched, the left release no
-                        # longer needs the clamps reading released, so the page
-                        # stays ticked while the new strongback unfolds.
-                        for objective in objectives:
-                            if objective.get("machine") == "leg_rail" and objective.get("command") == "clamps:release":
-                                objective["completed_by"] = state("leg_rail", active_assembly="right_leg")
                     else:
                         proofs.append(dict(all=[state("leg_rail", active_assembly="right_leg", engaged=False, parked=True),
                                                 state("foot_carrier", stop=0)]))

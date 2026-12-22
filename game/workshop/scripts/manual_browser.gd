@@ -461,7 +461,8 @@ func _show_detail() -> void:
 	var state: Dictionary = {} if bool(_selected.get("reference",false)) else hud.game.manual_progress.evaluation(owner,at)
 	var current := int(state.get("current",-1))
 	# Only a started step has a live objective; locked/ready pages show all as pending.
-	if bool(_selected.get("reference",false)) or hud.game.manual_progress.status(owner,at) != "in_progress":current = -1
+	var live: bool = not bool(_selected.get("reference",false)) and hud.game.manual_progress.status(owner,at) == "in_progress"
+	if not live:current = -1
 	if objectives.is_empty():
 		detail_heading.visible = false
 		var body = hud.label(str(definition.get("body","")),14,Color("e0e7e7"))
@@ -471,7 +472,9 @@ func _show_detail() -> void:
 		detail_box.add_child(body)
 	else:
 		detail_heading.visible = true
-		var indices=Objectives.display_indices(definition,hud.game.manual_progress.procedure(owner,at),state.get("ticked",[]) if state.get("ticked") is Array else [])
+		# A met `hide_when_met` row hides only on the step in progress; previews
+		# and finished steps list every row, numbered as authored.
+		var indices=Objectives.display_indices(definition,hud.game.manual_progress.procedure(owner,at),state.get("ticked",[]) if live and state.get("ticked") is Array else [])
 		detail_heading.visible=not indices.is_empty()
 		detail_heading.text = "OBJECTIVES (%d)"%indices.size()
 		for i in indices:

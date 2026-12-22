@@ -328,7 +328,9 @@ func _fill_step_panel(step: Dictionary) -> void:
 	if has_objectives:
 		objective_rows.visible = true
 		body_scroll.visible = false
-		for i in ManualObjectives.display_indices(definition,game.manual_progress.procedure(owner,page_index),state.get("ticked",[]) if state.get("ticked") is Array else []):
+		# A met `hide_when_met` row hides only while this step is in progress.
+		var live: bool = game.manual_progress.status(owner,page_index) == "in_progress" and state.get("ticked") is Array
+		for i in ManualObjectives.display_indices(definition,game.manual_progress.procedure(owner,page_index),state.ticked if live else []):
 			var objective = objectives[i]
 			if not objective is Dictionary:
 				continue

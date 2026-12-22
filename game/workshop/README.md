@@ -87,8 +87,7 @@ headstock grip (**Hip clamp**: grip the hip ball, then park); the
 deck (**Walkway lever**: STOW, LOW, HIGH; hold E on the knob and look along its
 gate, as with the stick); the **transfer table lever**; the **bogie box** (TO BAY,
 TO TABLE, NEXT LEG); RISE/LOWER on each **bay tower**; and the **leg clamps**
-switch. The empty holder only moves released (struts folded); **NEXT LEG** also
-unfolds the new hand's empty strongback (the empty GRAB). The foot rig's **Next**
+switch. The empty holder only moves released (struts folded). The foot rig's **Next**
 runs to the seat and **Back** to dispatch in one tap (**Stop** halts either). At
 the seat, **Back** withdraws it from the pallet and carries on home (foot T05);
 after the left leg docks, the foot clamp IN and one **Next** from dispatch bring
@@ -272,7 +271,7 @@ and deliver the hip assembly first. The original leg-only journey's evidence is
    shelf holds one two-hand component, so the halves make separate trips.
 6. Full hip retention lets the **leg clamps** switch RELEASE the holder. The
    secured leg stays mounted; the empty holder lowers, returns and switches to
-   the right hand (NEXT LEG also unfolds it), then the foot rig recovers the pallet. The
+   the right hand (NEXT LEG, GRAB), then the foot rig recovers the pallet. The
    crane takes that empty pallet to its rest, and the right leg follows the
    same steps with the supplied right foot, landed on its own pallet.
 
