@@ -297,7 +297,7 @@ func empty_pallet_trip(game: Node, carrier: Node) -> void:
 	expect(body.visible and body.collision_layer!=0 and not toe.visible and not carrier.holds_pallet() and not carrier.manual_state().bolted,"the back bolts drew: the crane carries the pallet's body and the support is bare")
 	error=stages._commands(crane,["go:receiver","down"])
 	expect(error.is_empty() and game.model.assemblies.sole_pallet.location=="support:pallet_rest","the crane sets pallet #1 on its rest: "+error)
-	expect(body.global_transform.is_equal_approx(pallets.rest_pose) and absf(body.global_position.x-(-9.6))<.001,"pallet #1 sits on the rest beside the right-foot store")
+	expect(body.global_transform.is_equal_approx(pallets.rest_pose) and absf(body.global_position.x-float(game.leg_layout.layout().workshop.pallet_rest.position[0]))<.001,"pallet #1 sits on the rest beside the right-foot store")
 	expect(pallets.state().get("row")==3 and pallets.validate({}).is_empty(),"derived: pallet #1 on its rest, #2 still in the store "+str(pallets.state()))
 	stages.supply_rig(crane,false)
 	error=stages._commands(crane,["up","go:park"])

@@ -201,11 +201,11 @@
         },
         "right_foot": {
           "side": [
-            1,
+            -1,
             0,
             0
           ],
-          "offset": 5.35,
+          "offset": 3.9,
           "deck_y": -1.72,
           "boarding_offset": [
             0.02,
@@ -1307,11 +1307,11 @@
         },
         "empty_pallet": {
           "side": [
-            1,
+            -1,
             0,
             0
           ],
-          "offset": 5.35,
+          "offset": 3.9,
           "deck_y": -1.72,
           "boarding_offset": [
             0.02,
@@ -2297,9 +2297,9 @@
         ],
         "source_pose": {
           "position": [
-            -7,
+            20,
             2,
-            12.3
+            -6
           ],
           "rotation_degrees": [
             0,
@@ -2321,17 +2321,17 @@
         },
         "route_positions": [
           [
-            -7.0,
+            20.0,
             2.0,
-            12.3
+            -6.0
           ],
           [
-            -7.0,
+            20.0,
             5.8,
-            12.3
+            -6.0
           ],
           [
-            -7.0,
+            20.0,
             5.8,
             4.6
           ],
@@ -3483,7 +3483,7 @@
           "position": [
             14.1,
             0,
-            -7.75
+            -8.35
           ],
           "rotation_degrees": [
             0,
@@ -3507,12 +3507,12 @@
           [
             14.1,
             0.0,
-            -7.75
+            -8.35
           ],
           [
             14.1,
             7.0,
-            -7.75
+            -8.35
           ],
           [
             14.1,
@@ -4055,9 +4055,9 @@
         ],
         "source_pose": {
           "position": [
-            21,
+            23.4,
             1.55,
-            -6.3
+            -7.3
           ],
           "rotation_degrees": [
             0,
@@ -4079,19 +4079,19 @@
         },
         "route_positions": [
           [
-            21.0,
+            23.4,
             1.55,
-            -6.3
+            -7.3
           ],
           [
-            21.0,
+            23.4,
             4.8,
-            -6.3
+            -7.3
           ],
           [
             14.1,
             4.8,
-            -7.75
+            -8.35
           ],
           [
             14.1,
@@ -4199,9 +4199,9 @@
         ],
         "source_pose": {
           "position": [
-            -0.2,
+            -6.5,
             1.45,
-            0.0
+            3.5
           ],
           "rotation_degrees": [
             0,
@@ -4223,17 +4223,17 @@
         },
         "route_positions": [
           [
-            -0.2,
+            -6.5,
             1.45,
-            0.0
+            3.5
           ],
           [
-            -0.2,
+            -6.5,
             18.7,
-            0.0
+            3.5
           ],
           [
-            -0.2,
+            -6.5,
             18.7,
             13.0
           ],
@@ -4339,9 +4339,9 @@
         ],
         "source_pose": {
           "position": [
-            4.2,
+            -9.5,
             1.45,
-            0.0
+            7
           ],
           "rotation_degrees": [
             0,
@@ -4363,17 +4363,17 @@
         },
         "route_positions": [
           [
-            4.2,
+            -9.5,
             1.45,
-            0.0
+            7.0
           ],
           [
-            4.2,
+            -9.5,
             18.7,
-            0.0
+            7.0
           ],
           [
-            4.2,
+            -9.5,
             18.7,
             13.0
           ],
@@ -6739,9 +6739,9 @@
         },
         "receiver_pose": {
           "position": [
-            -9.6,
+            20,
             0.452,
-            13.0
+            -1.1
           ],
           "rotation_degrees": [
             0,
@@ -6761,29 +6761,24 @@
             5.3
           ],
           [
-            -7.0,
+            20.0,
             5.0,
             5.3
           ],
           [
-            -7.0,
+            20.0,
             5.0,
-            13.0
+            -1.1
           ],
           [
-            -9.6,
-            5.0,
-            13.0
-          ],
-          [
-            -9.6,
+            20.0,
             0.532,
-            13.0
+            -1.1
           ],
           [
-            -9.6,
+            20.0,
             0.452,
-            13.0
+            -1.1
           ]
         ],
         "approach": {
@@ -7645,20 +7640,20 @@
         "bounds": [
           11.899999999999999,
           16.3,
-          -8.45,
-          1.05
+          -9.05,
+          0.45
         ],
         "datum": [
           14.1,
           1.55,
-          -7.75
+          -8.35
         ]
       },
       "foot": {
         "bounds": [
           8.85,
           24.95,
-          1.15,
+          1.2,
           7.7
         ],
         "datum": [
@@ -7669,7 +7664,7 @@
       },
       "stock": {
         "bounds": [
-          -11.5,
+          -12.1,
           8.75,
           -8.85,
           0.65
@@ -7778,7 +7773,7 @@
         ],
         "bogie_yaw": 90,
         "lever": [
-          16.8,
+          16.58,
           0,
           7.0
         ],
@@ -8149,9 +8144,9 @@
     "foot_storage": {
       "right_foot": {
         "position": [
-          -7,
+          20,
           2,
-          12.3
+          -6
         ],
         "rotation_degrees": [
           0,
@@ -8162,9 +8157,9 @@
     },
     "pallet_rest": {
       "position": [
-        -9.6,
+        20,
         0.452,
-        13.0
+        -1.1
       ],
       "rotation_degrees": [
         0,
@@ -8266,7 +8261,7 @@
       "parked_shoulder": [
         14.1,
         1.55,
-        -7.75
+        -8.35
       ],
       "saddles": [
         1.35,
@@ -8287,9 +8282,9 @@
       "head_height": 1.35,
       "rig_overhead": 23.0,
       "right_store_shoulder": [
-        21,
+        23.4,
         1.55,
-        -6.3
+        -7.3
       ],
       "forward_z": 19.5
     },
@@ -8488,153 +8483,471 @@
     "parts_hall": {
       "sections": [
         {
-          "id": "foot",
+          "id": "head",
+          "n": 6,
+          "title": "Head",
+          "codes": "HD",
+          "colour": "#9c86cc",
+          "width": 2.85,
+          "x0": -11.5,
+          "x1": -8.65,
+          "z0": -8.25,
+          "z1": -1.05,
+          "cx": -10.075
+        },
+        {
+          "id": "limbs_torso",
+          "n": 5,
+          "title": "Limbs & torso",
+          "codes": "LG · CH · BP · SH · PD",
+          "colour": "#6fb39d",
+          "width": 2.85,
+          "x0": -7.45,
+          "x1": -4.6,
+          "z0": -8.25,
+          "z1": -1.05,
+          "cx": -6.025
+        },
+        {
+          "id": "hip_2",
+          "n": 4,
+          "title": "Hip",
+          "codes": "PV",
+          "colour": "#5f9bd1",
+          "width": 2.85,
+          "x0": -3.4,
+          "x1": -0.55,
+          "z0": -8.25,
+          "z1": -1.05,
+          "cx": -1.975
+        },
+        {
+          "id": "hip_1",
+          "n": 3,
+          "title": "Hip",
+          "codes": "PV",
+          "colour": "#5f9bd1",
+          "width": 2.85,
+          "x0": 0.65,
+          "x1": 3.5,
+          "z0": -8.25,
+          "z1": -1.05,
+          "cx": 2.075
+        },
+        {
+          "id": "foot_2",
+          "n": 2,
+          "title": "Foot",
+          "codes": "FA",
+          "colour": "#e0a85a",
+          "width": 2.85,
+          "x0": 4.7,
+          "x1": 7.55,
+          "z0": -8.25,
+          "z1": -1.05,
+          "cx": 6.125
+        },
+        {
+          "id": "foot_1",
           "n": 1,
           "title": "Foot",
           "codes": "FA",
           "colour": "#e0a85a",
-          "width": 2.8,
-          "x0": -10.9,
-          "x1": -8.1,
+          "width": 2.85,
+          "x0": 8.75,
+          "x1": 11.6,
           "z0": -8.25,
-          "z1": -4.05,
-          "cx": -9.5
-        },
-        {
-          "id": "hip_legs",
-          "n": 2,
-          "title": "Hip & legs",
-          "codes": "PV · LG",
-          "colour": "#5f9bd1",
-          "width": 3.0,
-          "x0": -6.9,
-          "x1": -3.9,
-          "z0": -8.25,
-          "z1": -4.05,
-          "cx": -5.4
-        },
-        {
-          "id": "torso",
-          "n": 3,
-          "title": "Torso",
-          "codes": "CH · BP",
-          "colour": "#6fb39d",
-          "width": 2.0,
-          "x0": -2.7,
-          "x1": -0.7,
-          "z0": -8.25,
-          "z1": -4.05,
-          "cx": -1.7
-        },
-        {
-          "id": "arms",
-          "n": 4,
-          "title": "Arms",
-          "codes": "SH · PD",
-          "colour": "#d8735e",
-          "width": 3.0,
-          "x0": 0.5,
-          "x1": 3.5,
-          "z0": -8.25,
-          "z1": -4.05,
-          "cx": 2.0
-        },
-        {
-          "id": "head",
-          "n": 5,
-          "title": "Head",
-          "codes": "HD",
-          "colour": "#9c86cc",
-          "width": 3.0,
-          "x0": 4.7,
-          "x1": 7.7,
-          "z0": -8.25,
-          "z1": -4.05,
-          "cx": 6.2
+          "z1": -1.05,
+          "cx": 10.175
         }
       ],
       "units": [
         {
           "id": "outer_west",
-          "x0": -11.5,
-          "x1": -10.9,
+          "x0": -12.1,
+          "x1": -11.5,
           "z0": -8.85,
-          "z1": -4.05
+          "z1": -1.05
         },
         {
-          "id": "foot_back",
-          "x0": -10.9,
-          "x1": -8.100000000000001,
+          "id": "head_back",
+          "x0": -11.5,
+          "x1": -8.65,
           "z0": -8.85,
           "z1": -8.25
         },
         {
           "id": "divider_1",
-          "x0": -8.100000000000001,
-          "x1": -6.900000000000001,
+          "x0": -8.65,
+          "x1": -7.45,
           "z0": -8.85,
-          "z1": -4.05
+          "z1": -1.05
         },
         {
-          "id": "hip_legs_back",
-          "x0": -6.900000000000001,
-          "x1": -3.9000000000000012,
+          "id": "limbs_torso_back",
+          "x0": -7.45,
+          "x1": -4.6,
           "z0": -8.85,
           "z1": -8.25
         },
         {
           "id": "divider_2",
-          "x0": -3.9000000000000012,
-          "x1": -2.700000000000001,
+          "x0": -4.6,
+          "x1": -3.4,
           "z0": -8.85,
-          "z1": -4.05
+          "z1": -1.05
         },
         {
-          "id": "torso_back",
-          "x0": -2.700000000000001,
-          "x1": -0.7000000000000011,
+          "id": "hip_2_back",
+          "x0": -3.4,
+          "x1": -0.55,
           "z0": -8.85,
           "z1": -8.25
         },
         {
           "id": "divider_3",
-          "x0": -0.7000000000000011,
-          "x1": 0.4999999999999989,
+          "x0": -0.55,
+          "x1": 0.65,
           "z0": -8.85,
-          "z1": -4.05
+          "z1": -1.05
         },
         {
-          "id": "arms_back",
-          "x0": 0.4999999999999989,
-          "x1": 3.499999999999999,
+          "id": "hip_1_back",
+          "x0": 0.65,
+          "x1": 3.5,
           "z0": -8.85,
           "z1": -8.25
         },
         {
           "id": "divider_4",
-          "x0": 3.499999999999999,
-          "x1": 4.699999999999999,
+          "x0": 3.5,
+          "x1": 4.7,
           "z0": -8.85,
-          "z1": -4.05
+          "z1": -1.05
         },
         {
-          "id": "head_back",
-          "x0": 4.699999999999999,
-          "x1": 7.699999999999999,
+          "id": "foot_2_back",
+          "x0": 4.7,
+          "x1": 7.55,
+          "z0": -8.85,
+          "z1": -8.25
+        },
+        {
+          "id": "divider_5",
+          "x0": 7.55,
+          "x1": 8.75,
+          "z0": -8.85,
+          "z1": -1.05
+        },
+        {
+          "id": "foot_1_back",
+          "x0": 8.75,
+          "x1": 11.6,
           "z0": -8.85,
           "z1": -8.25
         },
         {
           "id": "outer_east",
-          "x0": 7.699999999999999,
-          "x1": 8.299999999999999,
+          "x0": 11.6,
+          "x1": 12.2,
           "z0": -8.85,
-          "z1": -4.05
+          "z1": -1.05
         }
       ],
       "columns": [
         {
-          "section": "foot",
+          "section": "foot_1",
+          "face": "east",
+          "type": "L",
+          "families": [
+            "FA-100-A",
+            "FA-100-B"
+          ],
+          "label": "Foot kit",
+          "x0": 11.6,
+          "x1": 12.2,
+          "z0": -2.65,
+          "z1": -1.05,
+          "facing": "west"
+        },
+        {
+          "section": "foot_1",
+          "face": "east",
+          "type": "L",
+          "families": [
+            "FA-101",
+            "FA-102"
+          ],
+          "label": null,
+          "x0": 11.6,
+          "x1": 12.2,
+          "z0": -4.25,
+          "z1": -2.65,
+          "facing": "west"
+        },
+        {
+          "section": "foot_1",
+          "face": "east",
+          "type": "L",
+          "families": [
+            "FA-104-B",
+            "FA-301"
+          ],
+          "label": null,
+          "x0": 11.6,
+          "x1": 12.2,
+          "z0": -5.85,
+          "z1": -4.25,
+          "facing": "west"
+        },
+        {
+          "section": "foot_1",
+          "face": "east",
+          "type": "L",
+          "families": [
+            "FA-106",
+            "FA-300"
+          ],
+          "label": null,
+          "x0": 11.6,
+          "x1": 12.2,
+          "z0": -7.45,
+          "z1": -5.85,
+          "facing": "west"
+        },
+        {
+          "section": "foot_1",
+          "face": "back",
+          "type": "L",
+          "families": [
+            "FA-105",
+            "FA-401-L"
+          ],
+          "label": null,
+          "x0": 9.9,
+          "x1": 11.5,
+          "z0": -8.85,
+          "z1": -8.25,
+          "facing": "south"
+        },
+        {
+          "section": "foot_1",
+          "face": "west",
+          "type": "L",
+          "families": [
+            "FA-210",
+            "FA-403-L"
+          ],
+          "label": null,
+          "x0": 8.15,
+          "x1": 8.75,
+          "z0": -8.25,
+          "z1": -6.65,
+          "facing": "east"
+        },
+        {
+          "section": "foot_1",
+          "face": "west",
+          "type": "L",
+          "families": [
+            "FA-402",
+            "FA-404-L"
+          ],
+          "label": null,
+          "x0": 8.15,
+          "x1": 8.75,
+          "z0": -6.65,
+          "z1": -5.05,
+          "facing": "east"
+        },
+        {
+          "section": "foot_1",
+          "face": "west",
+          "type": "L",
+          "families": [
+            "FA-606-A",
+            "FA-400"
+          ],
+          "label": null,
+          "x0": 8.15,
+          "x1": 8.75,
+          "z0": -5.05,
+          "z1": -3.45,
+          "facing": "east"
+        },
+        {
+          "section": "foot_1",
+          "face": "west",
+          "type": "c",
+          "families": [
+            "FA-107-A",
+            "FA-107-B",
+            "FA-107-C",
+            "FA-202",
+            "FA-203",
+            "FA-204",
+            "FA-205",
+            "FA-206",
+            "FA-207",
+            "FA-208",
+            "FA-209",
+            "FA-211"
+          ],
+          "label": null,
+          "x0": 8.15,
+          "x1": 8.75,
+          "z0": -3.45,
+          "z1": -2.65,
+          "facing": "east"
+        },
+        {
+          "section": "foot_1",
+          "face": "west",
+          "type": "c",
+          "families": [
+            "FA-212",
+            "FA-213",
+            "FA-220-C",
+            "FA-220-D",
+            "FA-220-E",
+            "FA-220-F",
+            "FA-221-B",
+            "FA-222-B",
+            "FA-230-A",
+            "FA-230-B",
+            "FA-230-C",
+            "FA-230-D"
+          ],
+          "label": null,
+          "x0": 8.15,
+          "x1": 8.75,
+          "z0": -2.65,
+          "z1": -1.85,
+          "facing": "east"
+        },
+        {
+          "section": "foot_1",
+          "face": "west",
+          "type": "c",
+          "families": [
+            "FA-230-E",
+            "FA-230-F",
+            "FA-303",
+            "FA-304",
+            "FA-405",
+            "FA-510-B",
+            "FA-510-C",
+            "FA-511-B",
+            "FA-511-C",
+            "FA-512-B",
+            "FA-512-C",
+            "FA-514-B"
+          ],
+          "label": null,
+          "x0": 8.15,
+          "x1": 8.75,
+          "z0": -1.85,
+          "z1": -1.05,
+          "facing": "east"
+        },
+        {
+          "section": "foot_2",
+          "face": "east",
+          "type": "c",
+          "families": [
+            "FA-514-C",
+            "FA-515-B",
+            "FA-515-C",
+            "FA-516-B",
+            "FA-516-C",
+            "FA-517-B",
+            "FA-517-C",
+            "FA-518-B",
+            "FA-518-C",
+            "FA-519-B",
+            "FA-519-C",
+            "FA-520-B"
+          ],
+          "label": null,
+          "x0": 7.55,
+          "x1": 8.15,
+          "z0": -1.85,
+          "z1": -1.05,
+          "facing": "west"
+        },
+        {
+          "section": "foot_2",
+          "face": "east",
+          "type": "c",
+          "families": [
+            "FA-520-C",
+            "FA-521-B",
+            "FA-521-C",
+            "FA-522-B",
+            "FA-522-C",
+            "FA-523-B",
+            "FA-523-C",
+            "FA-524-C",
+            "FA-524-D",
+            "FA-524-E",
+            "FA-524-F",
+            "FA-525-C"
+          ],
+          "label": null,
+          "x0": 7.55,
+          "x1": 8.15,
+          "z0": -2.65,
+          "z1": -1.85,
+          "facing": "west"
+        },
+        {
+          "section": "foot_2",
+          "face": "east",
+          "type": "c",
+          "families": [
+            "FA-525-D",
+            "FA-525-E",
+            "FA-525-F",
+            "FA-526-B",
+            "FA-527-B",
+            "FA-529-C",
+            "FA-529-D",
+            "FA-529-E",
+            "FA-529-F",
+            "FA-601",
+            "FA-602",
+            "FA-603"
+          ],
+          "label": null,
+          "x0": 7.55,
+          "x1": 8.15,
+          "z0": -3.45,
+          "z1": -2.65,
+          "facing": "west"
+        },
+        {
+          "section": "foot_2",
+          "face": "east",
+          "type": "c",
+          "families": [
+            "FA-604",
+            "FA-606-B",
+            "FA-606-C",
+            "FA-607",
+            "H-24060",
+            "H-36140",
+            "S-12050",
+            "FA-302"
+          ],
+          "label": null,
+          "x0": 7.55,
+          "x1": 8.15,
+          "z0": -4.25,
+          "z1": -3.45,
+          "facing": "west"
+        },
+        {
+          "section": "foot_2",
           "face": "west",
           "type": "L",
           "families": [
@@ -8642,14 +8955,14 @@
             "FA-605-R"
           ],
           "label": "Main input harness",
-          "x0": -11.5,
-          "x1": -10.9,
-          "z0": -5.65,
-          "z1": -4.05,
+          "x0": 4.1,
+          "x1": 4.7,
+          "z0": -2.65,
+          "z1": -1.05,
           "facing": "east"
         },
         {
-          "section": "foot",
+          "section": "foot_2",
           "face": "west",
           "type": "d",
           "families": [
@@ -8658,28 +8971,28 @@
             "FA-222-A"
           ],
           "label": "Heel pads + foot fitting",
-          "x0": -11.5,
-          "x1": -10.9,
-          "z0": -6.45,
-          "z1": -5.65,
+          "x0": 4.1,
+          "x1": 4.7,
+          "z0": -3.45,
+          "z1": -2.65,
           "facing": "east"
         },
         {
-          "section": "foot",
+          "section": "foot_2",
           "face": "west",
           "type": "d",
           "families": [
             "H-24070"
           ],
           "label": null,
-          "x0": -11.5,
-          "x1": -10.9,
-          "z0": -7.25,
-          "z1": -6.45,
+          "x0": 4.1,
+          "x1": 4.7,
+          "z0": -4.25,
+          "z1": -3.45,
           "facing": "east"
         },
         {
-          "section": "foot",
+          "section": "foot_2",
           "face": "west",
           "type": "s",
           "families": [
@@ -8688,15 +9001,15 @@
             "FA-221-A"
           ],
           "label": null,
-          "x0": -11.5,
-          "x1": -10.9,
-          "z0": -8.05,
-          "z1": -7.25,
+          "x0": 4.1,
+          "x1": 4.7,
+          "z0": -5.05,
+          "z1": -4.25,
           "facing": "east"
         },
         {
-          "section": "foot",
-          "face": "back",
+          "section": "foot_2",
+          "face": "west",
           "type": "d",
           "families": [
             "FA-527-A",
@@ -8704,15 +9017,15 @@
             "FA-529-B"
           ],
           "label": "Pitch actuator",
-          "x0": -10.8,
-          "x1": -10.0,
-          "z0": -8.85,
-          "z1": -8.25,
-          "facing": "south"
+          "x0": 4.1,
+          "x1": 4.7,
+          "z0": -5.85,
+          "z1": -5.05,
+          "facing": "east"
         },
         {
-          "section": "foot",
-          "face": "back",
+          "section": "foot_2",
+          "face": "west",
           "type": "d",
           "families": [
             "FA-529-A",
@@ -8720,15 +9033,15 @@
             "H-12040"
           ],
           "label": null,
-          "x0": -10.0,
-          "x1": -9.2,
-          "z0": -8.85,
-          "z1": -8.25,
-          "facing": "south"
+          "x0": 4.1,
+          "x1": 4.7,
+          "z0": -6.65,
+          "z1": -5.85,
+          "facing": "east"
         },
         {
-          "section": "foot",
-          "face": "back",
+          "section": "foot_2",
+          "face": "west",
           "type": "s",
           "families": [
             "FA-525-A",
@@ -8736,15 +9049,15 @@
             "FA-526-A"
           ],
           "label": null,
-          "x0": -9.2,
-          "x1": -8.4,
-          "z0": -8.85,
-          "z1": -8.25,
-          "facing": "south"
+          "x0": 4.1,
+          "x1": 4.7,
+          "z0": -7.45,
+          "z1": -6.65,
+          "facing": "east"
         },
         {
-          "section": "foot",
-          "face": "east",
+          "section": "foot_2",
+          "face": "west",
           "type": "s",
           "families": [
             "FA-510-A",
@@ -8752,15 +9065,15 @@
             "FA-512-A"
           ],
           "label": "Pitch actuator",
-          "x0": -8.1,
-          "x1": -7.5,
-          "z0": -4.85,
-          "z1": -4.05,
-          "facing": "west"
+          "x0": 4.1,
+          "x1": 4.7,
+          "z0": -8.25,
+          "z1": -7.45,
+          "facing": "east"
         },
         {
-          "section": "foot",
-          "face": "east",
+          "section": "foot_2",
+          "face": "back",
           "type": "s",
           "families": [
             "FA-514-A",
@@ -8768,15 +9081,15 @@
             "FA-517-A"
           ],
           "label": null,
-          "x0": -8.1,
-          "x1": -7.5,
-          "z0": -5.65,
-          "z1": -4.85,
-          "facing": "west"
+          "x0": 4.8,
+          "x1": 5.6,
+          "z0": -8.85,
+          "z1": -8.25,
+          "facing": "south"
         },
         {
-          "section": "foot",
-          "face": "east",
+          "section": "foot_2",
+          "face": "back",
           "type": "s",
           "families": [
             "FA-518-A",
@@ -8784,15 +9097,15 @@
             "FA-521-A"
           ],
           "label": null,
-          "x0": -8.1,
-          "x1": -7.5,
-          "z0": -6.45,
-          "z1": -5.65,
-          "facing": "west"
+          "x0": 5.6,
+          "x1": 6.4,
+          "z0": -8.85,
+          "z1": -8.25,
+          "facing": "south"
         },
         {
-          "section": "foot",
-          "face": "east",
+          "section": "foot_2",
+          "face": "back",
           "type": "d",
           "families": [
             "FA-515-A",
@@ -8800,14 +9113,14 @@
             "FA-522-A"
           ],
           "label": null,
-          "x0": -8.1,
-          "x1": -7.5,
-          "z0": -7.25,
-          "z1": -6.45,
-          "facing": "west"
+          "x0": 6.4,
+          "x1": 7.2,
+          "z0": -8.85,
+          "z1": -8.25,
+          "facing": "south"
         },
         {
-          "section": "foot",
+          "section": "foot_2",
           "face": "east",
           "type": "d",
           "families": [
@@ -8816,29 +9129,321 @@
             "FA-524-A"
           ],
           "label": null,
-          "x0": -8.1,
-          "x1": -7.5,
-          "z0": -8.05,
-          "z1": -7.25,
+          "x0": 7.55,
+          "x1": 8.15,
+          "z0": -8.25,
+          "z1": -7.45,
           "facing": "west"
         },
         {
-          "section": "hip_legs",
+          "section": "hip_1",
+          "face": "east",
+          "type": "d",
+          "families": [
+            "PV-H36120",
+            "PV-H36160",
+            "PV-H24080"
+          ],
+          "label": null,
+          "x0": 3.5,
+          "x1": 4.1,
+          "z0": -1.85,
+          "z1": -1.05,
+          "facing": "west"
+        },
+        {
+          "section": "hip_1",
+          "face": "east",
+          "type": "d",
+          "families": [
+            "PV-P40120",
+            null,
+            null
+          ],
+          "label": null,
+          "x0": 3.5,
+          "x1": 4.1,
+          "z0": -2.65,
+          "z1": -1.85,
+          "facing": "west"
+        },
+        {
+          "section": "hip_1",
+          "face": "east",
+          "type": "s",
+          "families": [
+            "PV-115",
+            "PV-104",
+            "PV-401"
+          ],
+          "label": null,
+          "x0": 3.5,
+          "x1": 4.1,
+          "z0": -3.45,
+          "z1": -2.65,
+          "facing": "west"
+        },
+        {
+          "section": "hip_1",
+          "face": "east",
+          "type": "s",
+          "families": [
+            "PV-301",
+            "PV-302",
+            "PV-303"
+          ],
+          "label": null,
+          "x0": 3.5,
+          "x1": 4.1,
+          "z0": -4.25,
+          "z1": -3.45,
+          "facing": "west"
+        },
+        {
+          "section": "hip_1",
+          "face": "east",
+          "type": "s",
+          "families": [
+            "PV-311",
+            "PV-314",
+            "PV-313"
+          ],
+          "label": null,
+          "x0": 3.5,
+          "x1": 4.1,
+          "z0": -5.05,
+          "z1": -4.25,
+          "facing": "west"
+        },
+        {
+          "section": "hip_1",
+          "face": "east",
+          "type": "s",
+          "families": [
+            "PV-312",
+            "PV-321",
+            "PV-404"
+          ],
+          "label": null,
+          "x0": 3.5,
+          "x1": 4.1,
+          "z0": -5.85,
+          "z1": -5.05,
+          "facing": "west"
+        },
+        {
+          "section": "hip_1",
+          "face": "east",
+          "type": "s",
+          "families": [
+            "PV-502",
+            "PV-511",
+            null
+          ],
+          "label": null,
+          "x0": 3.5,
+          "x1": 4.1,
+          "z0": -6.65,
+          "z1": -5.85,
+          "facing": "west"
+        },
+        {
+          "section": "hip_1",
+          "face": "east",
+          "type": "L",
+          "families": [
+            "PV-101",
+            "PV-102-L"
+          ],
+          "label": null,
+          "x0": 3.5,
+          "x1": 4.1,
+          "z0": -8.25,
+          "z1": -6.65,
+          "facing": "west"
+        },
+        {
+          "section": "hip_1",
+          "face": "back",
+          "type": "L",
+          "families": [
+            "PV-102-R",
+            "PV-111"
+          ],
+          "label": null,
+          "x0": 1.8,
+          "x1": 3.4,
+          "z0": -8.85,
+          "z1": -8.25,
+          "facing": "south"
+        },
+        {
+          "section": "hip_1",
+          "face": "west",
+          "type": "L",
+          "families": [
+            "PV-400",
+            "PV-103"
+          ],
+          "label": null,
+          "x0": 0.05,
+          "x1": 0.65,
+          "z0": -8.25,
+          "z1": -6.65,
+          "facing": "east"
+        },
+        {
+          "section": "hip_1",
+          "face": "west",
+          "type": "L",
+          "families": [
+            "PV-403",
+            "PV-330"
+          ],
+          "label": null,
+          "x0": 0.05,
+          "x1": 0.65,
+          "z0": -6.65,
+          "z1": -5.05,
+          "facing": "east"
+        },
+        {
+          "section": "hip_1",
+          "face": "west",
+          "type": "L",
+          "families": [
+            "PV-530-L",
+            "PV-530-R"
+          ],
+          "label": null,
+          "x0": 0.05,
+          "x1": 0.65,
+          "z0": -5.05,
+          "z1": -3.45,
+          "facing": "east"
+        },
+        {
+          "section": "hip_1",
+          "face": "west",
+          "type": "L",
+          "families": [
+            "PV-505",
+            "PV-520"
+          ],
+          "label": null,
+          "x0": 0.05,
+          "x1": 0.65,
+          "z0": -3.45,
+          "z1": -1.85,
+          "facing": "east"
+        },
+        {
+          "section": "hip_2",
+          "face": "east",
+          "type": "L",
+          "families": [
+            "PV-540",
+            "PV-541"
+          ],
+          "label": null,
+          "x0": -0.55,
+          "x1": 0.05,
+          "z0": -2.65,
+          "z1": -1.05,
+          "facing": "west"
+        },
+        {
+          "section": "hip_2",
+          "face": "east",
+          "type": "L",
+          "families": [
+            "PV-542-L",
+            "PV-542-R"
+          ],
+          "label": null,
+          "x0": -0.55,
+          "x1": 0.05,
+          "z0": -4.25,
+          "z1": -2.65,
+          "facing": "west"
+        },
+        {
+          "section": "hip_2",
+          "face": "east",
+          "type": "L",
+          "families": [
+            "PV-550",
+            "PV-551"
+          ],
+          "label": null,
+          "x0": -0.55,
+          "x1": 0.05,
+          "z0": -5.85,
+          "z1": -4.25,
+          "facing": "west"
+        },
+        {
+          "section": "hip_2",
+          "face": "east",
+          "type": "L",
+          "families": [
+            "PV-552-L",
+            "PV-552-R"
+          ],
+          "label": null,
+          "x0": -0.55,
+          "x1": 0.05,
+          "z0": -7.45,
+          "z1": -5.85,
+          "facing": "west"
+        },
+        {
+          "section": "hip_2",
+          "face": "back",
+          "type": "L",
+          "families": [
+            "PV-521-L",
+            "PV-510-L"
+          ],
+          "label": null,
+          "x0": -2.25,
+          "x1": -0.65,
+          "z0": -8.85,
+          "z1": -8.25,
+          "facing": "south"
+        },
+        {
+          "section": "hip_2",
+          "face": "west",
+          "type": "L",
+          "families": [
+            "PV-521-R",
+            "PV-510-R"
+          ],
+          "label": null,
+          "x0": -4.0,
+          "x1": -3.4,
+          "z0": -8.25,
+          "z1": -6.65,
+          "facing": "east"
+        },
+        {
+          "section": "hip_2",
           "face": "west",
           "type": "L",
           "families": [
             "PV-120",
             null
           ],
-          "label": "Hip",
-          "x0": -7.5,
-          "x1": -6.9,
-          "z0": -5.65,
-          "z1": -4.05,
+          "label": null,
+          "x0": -4.0,
+          "x1": -3.4,
+          "z0": -2.65,
+          "z1": -1.05,
           "facing": "east"
         },
         {
-          "section": "hip_legs",
+          "section": "hip_2",
           "face": "west",
           "type": "L",
           "families": [
@@ -8846,44 +9451,44 @@
             null
           ],
           "label": null,
-          "x0": -7.5,
-          "x1": -6.9,
-          "z0": -7.25,
-          "z1": -5.65,
+          "x0": -4.0,
+          "x1": -3.4,
+          "z0": -4.25,
+          "z1": -2.65,
           "facing": "east"
         },
         {
-          "section": "hip_legs",
+          "section": "hip_2",
           "face": "west",
           "type": "s",
           "families": [
             "PV-P60220"
           ],
           "label": null,
-          "x0": -7.5,
-          "x1": -6.9,
-          "z0": -8.05,
-          "z1": -7.25,
+          "x0": -4.0,
+          "x1": -3.4,
+          "z0": -5.05,
+          "z1": -4.25,
           "facing": "east"
         },
         {
-          "section": "hip_legs",
-          "face": "back",
+          "section": "hip_2",
+          "face": "west",
           "type": "d",
           "families": [
             "PV-H12060",
             "PV-H24140"
           ],
-          "label": "Hip",
-          "x0": -6.8,
-          "x1": -6.0,
-          "z0": -8.85,
-          "z1": -8.25,
-          "facing": "south"
+          "label": null,
+          "x0": -4.0,
+          "x1": -3.4,
+          "z0": -5.85,
+          "z1": -5.05,
+          "facing": "east"
         },
         {
-          "section": "hip_legs",
-          "face": "back",
+          "section": "limbs_torso",
+          "face": "west",
           "type": "d",
           "families": [
             "LG-H24100",
@@ -8891,15 +9496,15 @@
             "W-36"
           ],
           "label": "Legs",
-          "x0": -6.0,
-          "x1": -5.2,
-          "z0": -8.85,
-          "z1": -8.25,
-          "facing": "south"
+          "x0": -8.05,
+          "x1": -7.45,
+          "z0": -1.85,
+          "z1": -1.05,
+          "facing": "east"
         },
         {
-          "section": "hip_legs",
-          "face": "back",
+          "section": "limbs_torso",
+          "face": "west",
           "type": "s",
           "families": [
             "LG-130",
@@ -8907,29 +9512,29 @@
             "LG-150"
           ],
           "label": null,
-          "x0": -5.2,
-          "x1": -4.4,
-          "z0": -8.85,
-          "z1": -8.25,
-          "facing": "south"
+          "x0": -8.05,
+          "x1": -7.45,
+          "z0": -2.65,
+          "z1": -1.85,
+          "facing": "east"
         },
         {
-          "section": "hip_legs",
-          "face": "east",
+          "section": "limbs_torso",
+          "face": "west",
           "type": "L",
           "families": [
             "LG-140",
             null
           ],
-          "label": "Legs",
-          "x0": -3.9,
-          "x1": -3.3,
-          "z0": -5.65,
-          "z1": -4.05,
-          "facing": "west"
+          "label": null,
+          "x0": -8.05,
+          "x1": -7.45,
+          "z0": -4.25,
+          "z1": -2.65,
+          "facing": "east"
         },
         {
-          "section": "torso",
+          "section": "limbs_torso",
           "face": "west",
           "type": "d",
           "families": [
@@ -8938,15 +9543,15 @@
             "CH-W36"
           ],
           "label": "Chest",
-          "x0": -3.3,
-          "x1": -2.7,
-          "z0": -4.85,
-          "z1": -4.05,
+          "x0": -8.05,
+          "x1": -7.45,
+          "z0": -5.05,
+          "z1": -4.25,
           "facing": "east"
         },
         {
-          "section": "torso",
-          "face": "east",
+          "section": "limbs_torso",
+          "face": "west",
           "type": "d",
           "families": [
             "BP-100",
@@ -8954,29 +9559,29 @@
             "BP-K60"
           ],
           "label": "Backpack",
-          "x0": -0.7,
-          "x1": -0.1,
-          "z0": -4.85,
-          "z1": -4.05,
-          "facing": "west"
+          "x0": -8.05,
+          "x1": -7.45,
+          "z0": -5.85,
+          "z1": -5.05,
+          "facing": "east"
         },
         {
-          "section": "torso",
-          "face": "east",
+          "section": "limbs_torso",
+          "face": "west",
           "type": "d",
           "families": [
             "BP-P40",
             "BP-P60"
           ],
           "label": null,
-          "x0": -0.7,
-          "x1": -0.1,
-          "z0": -5.65,
-          "z1": -4.85,
-          "facing": "west"
+          "x0": -8.05,
+          "x1": -7.45,
+          "z0": -6.65,
+          "z1": -5.85,
+          "facing": "east"
         },
         {
-          "section": "arms",
+          "section": "limbs_torso",
           "face": "west",
           "type": "L",
           "families": [
@@ -8984,103 +9589,103 @@
             "SH-130"
           ],
           "label": "Shoulders",
-          "x0": -0.1,
-          "x1": 0.5,
-          "z0": -5.65,
-          "z1": -4.05,
+          "x0": -8.05,
+          "x1": -7.45,
+          "z0": -8.25,
+          "z1": -6.65,
           "facing": "east"
         },
         {
-          "section": "arms",
-          "face": "west",
+          "section": "limbs_torso",
+          "face": "back",
           "type": "L",
           "families": [
             "SH-100-A",
             "SH-100-B"
           ],
           "label": null,
-          "x0": -0.1,
-          "x1": 0.5,
-          "z0": -7.25,
-          "z1": -5.65,
-          "facing": "east"
+          "x0": -7.35,
+          "x1": -5.75,
+          "z0": -8.85,
+          "z1": -8.25,
+          "facing": "south"
         },
         {
-          "section": "arms",
-          "face": "west",
+          "section": "limbs_torso",
+          "face": "back",
           "type": "s",
           "families": [
             "SH-110-L",
             "SH-110-R"
           ],
           "label": null,
-          "x0": -0.1,
-          "x1": 0.5,
-          "z0": -8.05,
-          "z1": -7.25,
-          "facing": "east"
+          "x0": -5.75,
+          "x1": -4.95,
+          "z0": -8.85,
+          "z1": -8.25,
+          "facing": "south"
         },
         {
-          "section": "arms",
-          "face": "back",
+          "section": "limbs_torso",
+          "face": "east",
           "type": "d",
           "families": [
             "SH-H24240",
             "SH-P40",
             "SH-K40"
           ],
-          "label": "Shoulders",
-          "x0": 0.6,
-          "x1": 1.4,
-          "z0": -8.85,
-          "z1": -8.25,
-          "facing": "south"
+          "label": null,
+          "x0": -4.6,
+          "x1": -4.0,
+          "z0": -8.25,
+          "z1": -7.45,
+          "facing": "west"
         },
         {
-          "section": "arms",
-          "face": "back",
+          "section": "limbs_torso",
+          "face": "east",
           "type": "d",
           "families": [
             "SH-W24"
           ],
           "label": null,
-          "x0": 1.4,
-          "x1": 2.2,
-          "z0": -8.85,
-          "z1": -8.25,
-          "facing": "south"
+          "x0": -4.6,
+          "x1": -4.0,
+          "z0": -7.45,
+          "z1": -6.65,
+          "facing": "west"
         },
         {
-          "section": "arms",
-          "face": "back",
+          "section": "limbs_torso",
+          "face": "east",
           "type": "d",
           "families": [
             "PD-H20120-A",
             "PD-H20120-B"
           ],
           "label": "Pauldrons",
-          "x0": 2.2,
-          "x1": 3.0,
-          "z0": -8.85,
-          "z1": -8.25,
-          "facing": "south"
+          "x0": -4.6,
+          "x1": -4.0,
+          "z0": -6.65,
+          "z1": -5.85,
+          "facing": "west"
         },
         {
-          "section": "arms",
+          "section": "limbs_torso",
           "face": "east",
           "type": "P",
           "families": [
             "PD-100-A"
           ],
-          "label": "Pauldrons",
-          "x0": 3.5,
-          "x1": 4.1,
-          "z0": -5.65,
-          "z1": -4.05,
+          "label": null,
+          "x0": -4.6,
+          "x1": -4.0,
+          "z0": -5.85,
+          "z1": -4.25,
           "facing": "west"
         },
         {
-          "section": "arms",
+          "section": "limbs_torso",
           "face": "east",
           "type": "L",
           "families": [
@@ -9088,10 +9693,10 @@
             null
           ],
           "label": null,
-          "x0": 3.5,
-          "x1": 4.1,
-          "z0": -7.25,
-          "z1": -5.65,
+          "x0": -4.6,
+          "x1": -4.0,
+          "z0": -4.25,
+          "z1": -2.65,
           "facing": "west"
         },
         {
@@ -9102,10 +9707,10 @@
             "HD-110"
           ],
           "label": "Head shells",
-          "x0": 4.1,
-          "x1": 4.7,
-          "z0": -5.65,
-          "z1": -4.05,
+          "x0": -12.1,
+          "x1": -11.5,
+          "z0": -2.65,
+          "z1": -1.05,
           "facing": "east"
         },
         {
@@ -9116,30 +9721,30 @@
             "HD-100"
           ],
           "label": null,
-          "x0": 4.1,
-          "x1": 4.7,
-          "z0": -7.25,
-          "z1": -5.65,
+          "x0": -12.1,
+          "x1": -11.5,
+          "z0": -4.25,
+          "z1": -2.65,
           "facing": "east"
         },
         {
           "section": "head",
-          "face": "east",
+          "face": "west",
           "type": "L",
           "families": [
             "HD-120",
             null
           ],
           "label": "Sensors",
-          "x0": 7.7,
-          "x1": 8.3,
-          "z0": -5.65,
-          "z1": -4.05,
-          "facing": "west"
+          "x0": -12.1,
+          "x1": -11.5,
+          "z0": -5.85,
+          "z1": -4.25,
+          "facing": "east"
         },
         {
           "section": "head",
-          "face": "back",
+          "face": "west",
           "type": "d",
           "families": [
             "HD-130",
@@ -9147,15 +9752,15 @@
             "HD-M24160"
           ],
           "label": "Head hardware",
-          "x0": 4.8,
-          "x1": 5.6,
-          "z0": -8.85,
-          "z1": -8.25,
-          "facing": "south"
+          "x0": -12.1,
+          "x1": -11.5,
+          "z0": -6.65,
+          "z1": -5.85,
+          "facing": "east"
         },
         {
           "section": "head",
-          "face": "back",
+          "face": "west",
           "type": "d",
           "families": [
             "HD-M10080",
@@ -9163,26 +9768,26 @@
             "HD-M12100"
           ],
           "label": null,
-          "x0": 5.6,
-          "x1": 6.4,
-          "z0": -8.85,
-          "z1": -8.25,
-          "facing": "south"
+          "x0": -12.1,
+          "x1": -11.5,
+          "z0": -7.45,
+          "z1": -6.65,
+          "facing": "east"
         },
         {
           "section": "head",
-          "face": "back",
+          "face": "west",
           "type": "d",
           "families": [
             "HD-M12160",
             "HD-W24"
           ],
           "label": null,
-          "x0": 6.4,
-          "x1": 7.2,
-          "z0": -8.85,
-          "z1": -8.25,
-          "facing": "south"
+          "x0": -12.1,
+          "x1": -11.5,
+          "z0": -8.25,
+          "z1": -7.45,
+          "facing": "east"
         }
       ],
       "panel_lean_degrees": 9,
@@ -9292,6 +9897,216 @@
           0,
           90
         ],
+        "FA-100-A": [
+          0,
+          90,
+          0
+        ],
+        "FA-100-B": [
+          0,
+          90,
+          0
+        ],
+        "FA-101": [
+          0,
+          0,
+          0
+        ],
+        "FA-102": [
+          90,
+          0,
+          0
+        ],
+        "FA-104-B": [
+          0,
+          90,
+          0
+        ],
+        "FA-301": [
+          90,
+          0,
+          0
+        ],
+        "FA-106": [
+          0,
+          0,
+          0
+        ],
+        "FA-300": [
+          0,
+          90,
+          90
+        ],
+        "FA-105": [
+          0,
+          0,
+          0
+        ],
+        "FA-401-L": [
+          90,
+          0,
+          0
+        ],
+        "FA-210": [
+          0,
+          0,
+          0
+        ],
+        "FA-403-L": [
+          0,
+          90,
+          0
+        ],
+        "FA-402": [
+          0,
+          0,
+          0
+        ],
+        "FA-404-L": [
+          0,
+          90,
+          0
+        ],
+        "FA-606-A": [
+          0,
+          0,
+          0
+        ],
+        "FA-400": [
+          90,
+          0,
+          0
+        ],
+        "PV-104": [
+          0,
+          90,
+          0
+        ],
+        "PV-511": [
+          0,
+          90,
+          0
+        ],
+        "PV-101": [
+          0,
+          90,
+          0
+        ],
+        "PV-102-L": [
+          0,
+          90,
+          0
+        ],
+        "PV-102-R": [
+          0,
+          90,
+          0
+        ],
+        "PV-111": [
+          90,
+          0,
+          0
+        ],
+        "PV-400": [
+          0,
+          0,
+          0
+        ],
+        "PV-103": [
+          90,
+          0,
+          0
+        ],
+        "PV-403": [
+          0,
+          0,
+          0
+        ],
+        "PV-330": [
+          0,
+          0,
+          0
+        ],
+        "PV-530-L": [
+          90,
+          0,
+          0
+        ],
+        "PV-530-R": [
+          90,
+          0,
+          0
+        ],
+        "PV-505": [
+          0,
+          0,
+          0
+        ],
+        "PV-520": [
+          0,
+          0,
+          0
+        ],
+        "PV-540": [
+          0,
+          0,
+          0
+        ],
+        "PV-541": [
+          0,
+          0,
+          0
+        ],
+        "PV-542-L": [
+          0,
+          90,
+          0
+        ],
+        "PV-542-R": [
+          0,
+          90,
+          0
+        ],
+        "PV-550": [
+          0,
+          0,
+          0
+        ],
+        "PV-551": [
+          0,
+          0,
+          0
+        ],
+        "PV-552-L": [
+          0,
+          90,
+          0
+        ],
+        "PV-552-R": [
+          0,
+          90,
+          0
+        ],
+        "PV-521-L": [
+          0,
+          0,
+          0
+        ],
+        "PV-510-L": [
+          0,
+          90,
+          0
+        ],
+        "PV-521-R": [
+          0,
+          0,
+          0
+        ],
+        "PV-510-R": [
+          0,
+          90,
+          0
+        ],
         "PD-100-A": [
           9,
           180,
@@ -9306,99 +10121,19 @@
           9,
           180,
           0
-        ],
-        "FA-100-A": [
-          0,
-          90,
-          0
-        ],
-        "FA-100-B": [
-          0,
-          90,
-          0
-        ],
-        "FA-101": [
-          0,
-          90,
-          0
-        ],
-        "FA-102": [
-          0,
-          90,
-          0
-        ],
-        "FA-104-B": [
-          0,
-          90,
-          0
-        ],
-        "FA-106": [
-          0,
-          90,
-          0
-        ],
-        "FA-105": [
-          0,
-          90,
-          0
-        ],
-        "FA-210": [
-          0,
-          90,
-          0
-        ],
-        "FA-300": [
-          0,
-          90,
-          0
-        ],
-        "FA-301": [
-          0,
-          90,
-          0
-        ],
-        "FA-401-L": [
-          0,
-          90,
-          0
-        ],
-        "FA-402": [
-          0,
-          90,
-          0
-        ],
-        "FA-403-L": [
-          0,
-          90,
-          0
-        ],
-        "FA-404-L": [
-          0,
-          90,
-          0
-        ],
-        "FA-400": [
-          0,
-          90,
-          0
-        ],
-        "FA-606-A": [
-          0,
-          90,
-          0
         ]
       },
       "hall": {
-        "x0": -11.5,
-        "x1": 8.3,
+        "x0": -12.1,
+        "x1": 12.2,
         "z0": -8.85,
-        "z1": -4.05
+        "z1": -1.05
       },
       "fasteners": {
-        "x0": -8.100000000000001,
-        "x1": -6.900000000000001,
-        "z0": -4.05,
-        "z1": -3.6999999999999997,
+        "x0": 3.5,
+        "x1": 4.7,
+        "z0": -1.05,
+        "z1": -0.7,
         "families": [
           "W-12",
           "W-24",
@@ -9411,44 +10146,44 @@
         {
           "id": "bench_1",
           "title": "Workbench 1",
-          "x0": -11.4,
-          "x1": -8.8,
-          "z0": -0.3,
-          "z1": 0.5,
+          "x0": 20.6,
+          "x1": 23.2,
+          "z0": 4,
+          "z1": 4.8,
           "top": 0.8,
           "stations": [
             {
               "id": "prep",
               "letter": "A",
-              "x": -10.75,
-              "z": 0.1,
+              "x": 21.25,
+              "z": 4.4,
               "y": 1.45,
               "radius": 0.55,
               "pod": {
-                "x0": -10.93,
-                "x1": -10.57,
-                "z0": 0.4,
-                "z1": 0.5,
+                "x0": 21.07,
+                "x1": 21.43,
+                "z0": 4.7,
+                "z1": 4.8,
                 "top": 0.84,
-                "turn": -10.84,
-                "tilt": -10.66
+                "turn": 21.16,
+                "tilt": 21.34
               }
             },
             {
               "id": "prep2",
               "letter": "B",
-              "x": -9.45,
-              "z": 0.1,
+              "x": 22.55,
+              "z": 4.4,
               "y": 1.45,
               "radius": 0.55,
               "pod": {
-                "x0": -9.63,
-                "x1": -9.27,
-                "z0": 0.4,
-                "z1": 0.5,
+                "x0": 22.37,
+                "x1": 22.73,
+                "z0": 4.7,
+                "z1": 4.8,
                 "top": 0.84,
-                "turn": -9.54,
-                "tilt": -9.36
+                "turn": 22.46,
+                "tilt": 22.64
               }
             }
           ]
@@ -9456,44 +10191,44 @@
         {
           "id": "bench_2",
           "title": "Workbench 2",
-          "x0": -7.8,
-          "x1": -5.2,
-          "z0": -0.3,
-          "z1": 0.5,
+          "x0": 18,
+          "x1": 20.6,
+          "z0": 4,
+          "z1": 4.8,
           "top": 0.8,
           "stations": [
             {
               "id": "prep3",
               "letter": "C",
-              "x": -7.15,
-              "z": 0.1,
+              "x": 18.65,
+              "z": 4.4,
               "y": 1.45,
               "radius": 0.55,
               "pod": {
-                "x0": -7.33,
-                "x1": -6.97,
-                "z0": 0.4,
-                "z1": 0.5,
+                "x0": 18.47,
+                "x1": 18.83,
+                "z0": 4.7,
+                "z1": 4.8,
                 "top": 0.84,
-                "turn": -7.24,
-                "tilt": -7.06
+                "turn": 18.56,
+                "tilt": 18.74
               }
             },
             {
               "id": "prep4",
               "letter": "D",
-              "x": -5.85,
-              "z": 0.1,
+              "x": 19.95,
+              "z": 4.4,
               "y": 1.45,
               "radius": 0.55,
               "pod": {
-                "x0": -6.03,
-                "x1": -5.67,
-                "z0": 0.4,
-                "z1": 0.5,
+                "x0": 19.77,
+                "x1": 20.13,
+                "z0": 4.7,
+                "z1": 4.8,
                 "top": 0.84,
-                "turn": -5.94,
-                "tilt": -5.76
+                "turn": 19.86,
+                "tilt": 20.04
               }
             }
           ]
@@ -9501,44 +10236,44 @@
         {
           "id": "bench_3",
           "title": "Workbench 3",
-          "x0": 18.2,
-          "x1": 20.8,
-          "z0": -0.3,
-          "z1": 0.5,
+          "x0": 18,
+          "x1": 20.6,
+          "z0": 1.35,
+          "z1": 2.15,
           "top": 0.8,
           "stations": [
             {
               "id": "prep7",
               "letter": "E",
-              "x": 18.85,
-              "z": 0.1,
+              "x": 18.65,
+              "z": 1.75,
               "y": 1.45,
               "radius": 0.55,
               "pod": {
-                "x0": 18.67,
-                "x1": 19.03,
-                "z0": 0.4,
-                "z1": 0.5,
+                "x0": 18.47,
+                "x1": 18.83,
+                "z0": 2.05,
+                "z1": 2.15,
                 "top": 0.84,
-                "turn": 18.76,
-                "tilt": 18.94
+                "turn": 18.56,
+                "tilt": 18.74
               }
             },
             {
               "id": "prep8",
               "letter": "F",
-              "x": 20.15,
-              "z": 0.1,
+              "x": 19.95,
+              "z": 1.75,
               "y": 1.45,
               "radius": 0.55,
               "pod": {
-                "x0": 19.97,
-                "x1": 20.33,
-                "z0": 0.4,
-                "z1": 0.5,
+                "x0": 19.77,
+                "x1": 20.13,
+                "z0": 2.05,
+                "z1": 2.15,
                 "top": 0.84,
-                "turn": 20.06,
-                "tilt": 20.24
+                "turn": 19.86,
+                "tilt": 20.04
               }
             }
           ]
@@ -9546,44 +10281,44 @@
         {
           "id": "bench_4",
           "title": "Workbench 4",
-          "x0": 21.4,
-          "x1": 24.0,
-          "z0": -0.3,
-          "z1": 0.5,
+          "x0": 20.6,
+          "x1": 23.2,
+          "z0": 1.35,
+          "z1": 2.15,
           "top": 0.8,
           "stations": [
             {
               "id": "prep9",
               "letter": "G",
-              "x": 22.05,
-              "z": 0.1,
+              "x": 21.25,
+              "z": 1.75,
               "y": 1.45,
               "radius": 0.55,
               "pod": {
-                "x0": 21.87,
-                "x1": 22.23,
-                "z0": 0.4,
-                "z1": 0.5,
+                "x0": 21.07,
+                "x1": 21.43,
+                "z0": 2.05,
+                "z1": 2.15,
                 "top": 0.84,
-                "turn": 21.96,
-                "tilt": 22.14
+                "turn": 21.16,
+                "tilt": 21.34
               }
             },
             {
               "id": "prep10",
               "letter": "H",
-              "x": 23.35,
-              "z": 0.1,
+              "x": 22.55,
+              "z": 1.75,
               "y": 1.45,
               "radius": 0.55,
               "pod": {
-                "x0": 23.17,
-                "x1": 23.53,
-                "z0": 0.4,
-                "z1": 0.5,
+                "x0": 22.37,
+                "x1": 22.73,
+                "z0": 2.05,
+                "z1": 2.15,
                 "top": 0.84,
-                "turn": 23.26,
-                "tilt": 23.44
+                "turn": 22.46,
+                "tilt": 22.64
               }
             }
           ]
@@ -9592,332 +10327,39 @@
       "starts": [
         {
           "build": "pitch",
-          "x": -5.45,
-          "z": 0.0
+          "x": 20.35,
+          "z": 4.3
         },
         {
           "build": "roll_drive",
-          "x": 19.5,
-          "z": 0.1
+          "x": 19.3,
+          "z": 1.75
         },
         {
           "build": "toe_drive",
-          "x": 22.7,
-          "z": 0.1
+          "x": 21.9,
+          "z": 1.75
         },
         {
           "build": "junction_box",
-          "x": 20.62,
-          "z": -0.12
+          "x": 20.42,
+          "z": 1.53
         }
       ],
       "stands": [
         {
           "id": "left_pauldron_store",
-          "x": -0.2,
-          "z": 0.0,
+          "x": -6.5,
+          "z": 3.5,
           "w": 1.2,
           "d": 1.3
         },
         {
           "id": "right_pauldron_store",
-          "x": 4.2,
-          "z": 0.0,
+          "x": -9.5,
+          "z": 7,
           "w": 1.2,
           "d": 1.3
-        }
-      ],
-      "kit_columns": [
-        {
-          "section": "foot",
-          "face": "west",
-          "type": "L",
-          "families": [
-            "FA-100-A",
-            "FA-100-B"
-          ],
-          "label": "Foot kit",
-          "x0": 17.6,
-          "x1": 18.2,
-          "z0": 1.3,
-          "z1": 2.9,
-          "facing": "east"
-        },
-        {
-          "section": "foot",
-          "face": "west",
-          "type": "L",
-          "families": [
-            "FA-101",
-            "FA-102"
-          ],
-          "label": null,
-          "x0": 17.6,
-          "x1": 18.2,
-          "z0": 2.9,
-          "z1": 4.5,
-          "facing": "east"
-        },
-        {
-          "section": "foot",
-          "face": "west",
-          "type": "L",
-          "families": [
-            "FA-104-B",
-            "FA-106"
-          ],
-          "label": null,
-          "x0": 17.6,
-          "x1": 18.2,
-          "z0": 4.5,
-          "z1": 6.1,
-          "facing": "east"
-        },
-        {
-          "section": "foot",
-          "face": "west",
-          "type": "L",
-          "families": [
-            "FA-105",
-            "FA-210"
-          ],
-          "label": null,
-          "x0": 17.6,
-          "x1": 18.2,
-          "z0": 6.1,
-          "z1": 7.7,
-          "facing": "east"
-        },
-        {
-          "section": "foot",
-          "face": "east",
-          "type": "L",
-          "families": [
-            "FA-300",
-            "FA-301"
-          ],
-          "label": null,
-          "x0": 20.7,
-          "x1": 21.3,
-          "z0": 1.3,
-          "z1": 2.9,
-          "facing": "west"
-        },
-        {
-          "section": "foot",
-          "face": "east",
-          "type": "L",
-          "families": [
-            "FA-401-L",
-            "FA-402"
-          ],
-          "label": null,
-          "x0": 20.7,
-          "x1": 21.3,
-          "z0": 2.9,
-          "z1": 4.5,
-          "facing": "west"
-        },
-        {
-          "section": "foot",
-          "face": "east",
-          "type": "L",
-          "families": [
-            "FA-403-L",
-            "FA-404-L"
-          ],
-          "label": null,
-          "x0": 20.7,
-          "x1": 21.3,
-          "z0": 4.5,
-          "z1": 6.1,
-          "facing": "west"
-        },
-        {
-          "section": "foot",
-          "face": "east",
-          "type": "c",
-          "families": [
-            "FA-107-A",
-            "FA-107-B",
-            "FA-107-C",
-            "FA-202",
-            "FA-203",
-            "FA-204",
-            "FA-205",
-            "FA-206",
-            "FA-207",
-            "FA-208",
-            "FA-209",
-            "FA-211"
-          ],
-          "label": null,
-          "x0": 20.7,
-          "x1": 21.3,
-          "z0": 6.1,
-          "z1": 6.9,
-          "facing": "west"
-        },
-        {
-          "section": "foot",
-          "face": "west",
-          "type": "L",
-          "families": [
-            "FA-400",
-            "FA-606-A"
-          ],
-          "label": null,
-          "x0": 21.3,
-          "x1": 21.9,
-          "z0": 1.3,
-          "z1": 2.9,
-          "facing": "east"
-        },
-        {
-          "section": "foot",
-          "face": "west",
-          "type": "c",
-          "families": [
-            "FA-212",
-            "FA-213",
-            "FA-220-C",
-            "FA-220-D",
-            "FA-220-E",
-            "FA-220-F",
-            "FA-221-B",
-            "FA-222-B",
-            "FA-230-A",
-            "FA-230-B",
-            "FA-230-C",
-            "FA-230-D"
-          ],
-          "label": null,
-          "x0": 21.3,
-          "x1": 21.9,
-          "z0": 2.9,
-          "z1": 3.7,
-          "facing": "east"
-        },
-        {
-          "section": "foot",
-          "face": "west",
-          "type": "c",
-          "families": [
-            "FA-230-E",
-            "FA-230-F",
-            "FA-303",
-            "FA-304",
-            "FA-405",
-            "FA-510-B",
-            "FA-510-C",
-            "FA-511-B",
-            "FA-511-C",
-            "FA-512-B",
-            "FA-512-C",
-            "FA-514-B"
-          ],
-          "label": null,
-          "x0": 21.3,
-          "x1": 21.9,
-          "z0": 3.7,
-          "z1": 4.5,
-          "facing": "east"
-        },
-        {
-          "section": "foot",
-          "face": "west",
-          "type": "c",
-          "families": [
-            "FA-514-C",
-            "FA-515-B",
-            "FA-515-C",
-            "FA-516-B",
-            "FA-516-C",
-            "FA-517-B",
-            "FA-517-C",
-            "FA-518-B",
-            "FA-518-C",
-            "FA-519-B",
-            "FA-519-C",
-            "FA-520-B"
-          ],
-          "label": null,
-          "x0": 21.3,
-          "x1": 21.9,
-          "z0": 4.5,
-          "z1": 5.3,
-          "facing": "east"
-        },
-        {
-          "section": "foot",
-          "face": "west",
-          "type": "c",
-          "families": [
-            "FA-520-C",
-            "FA-521-B",
-            "FA-521-C",
-            "FA-522-B",
-            "FA-522-C",
-            "FA-523-B",
-            "FA-523-C",
-            "FA-524-C",
-            "FA-524-D",
-            "FA-524-E",
-            "FA-524-F",
-            "FA-525-C"
-          ],
-          "label": null,
-          "x0": 21.3,
-          "x1": 21.9,
-          "z0": 5.3,
-          "z1": 6.1,
-          "facing": "east"
-        },
-        {
-          "section": "foot",
-          "face": "west",
-          "type": "c",
-          "families": [
-            "FA-525-D",
-            "FA-525-E",
-            "FA-525-F",
-            "FA-526-B",
-            "FA-527-B",
-            "FA-529-C",
-            "FA-529-D",
-            "FA-529-E",
-            "FA-529-F",
-            "FA-601",
-            "FA-602",
-            "FA-603"
-          ],
-          "label": null,
-          "x0": 21.3,
-          "x1": 21.9,
-          "z0": 6.1,
-          "z1": 6.9,
-          "facing": "east"
-        },
-        {
-          "section": "foot",
-          "face": "east",
-          "type": "c",
-          "families": [
-            "FA-604",
-            "FA-606-B",
-            "FA-606-C",
-            "FA-607",
-            "H-24060",
-            "H-36140",
-            "S-12050",
-            "FA-302"
-          ],
-          "label": null,
-          "x0": 24.4,
-          "x1": 25.0,
-          "z0": 2.6,
-          "z1": 3.4,
-          "facing": "west"
         }
       ]
     },
@@ -11018,7 +11460,7 @@
         "position": [
           14.1,
           0,
-          -7.75
+          -8.35
         ],
         "rotation_degrees": [
           0,
@@ -11125,9 +11567,9 @@
       "right_arm_store": {
         "parent": "",
         "position": [
-          21,
+          23.4,
           0,
-          -6.3
+          -7.3
         ],
         "rotation_degrees": [
           0,
@@ -12433,7 +12875,7 @@
         "position": [
           12.349999999999998,
           0.006,
-          -8.35
+          -8.950000000000001
         ],
         "size": [
           0.7,
@@ -12449,7 +12891,7 @@
         "position": [
           11.999999999999998,
           0.006,
-          -7.965
+          -8.565000000000001
         ],
         "size": [
           0.035,
@@ -12465,7 +12907,7 @@
         "position": [
           12.349999999999998,
           0.006,
-          0.9500000000000001
+          0.35
         ],
         "size": [
           0.7,
@@ -12481,7 +12923,7 @@
         "position": [
           11.999999999999998,
           0.006,
-          0.5650000000000001
+          -0.03500000000000003
         ],
         "size": [
           0.035,
@@ -12497,7 +12939,7 @@
         "position": [
           15.85,
           0.006,
-          -8.35
+          -8.950000000000001
         ],
         "size": [
           0.7,
@@ -12513,7 +12955,7 @@
         "position": [
           16.2,
           0.006,
-          -7.965
+          -8.565000000000001
         ],
         "size": [
           0.035,
@@ -12529,7 +12971,7 @@
         "position": [
           15.85,
           0.006,
-          0.9500000000000001
+          0.35
         ],
         "size": [
           0.7,
@@ -12545,7 +12987,7 @@
         "position": [
           16.2,
           0.006,
-          0.5650000000000001
+          -0.03500000000000003
         ],
         "size": [
           0.035,
@@ -12561,7 +13003,7 @@
         "position": [
           9.299999999999999,
           0.006,
-          1.25
+          1.3
         ],
         "size": [
           0.7,
@@ -12577,7 +13019,7 @@
         "position": [
           8.95,
           0.006,
-          1.635
+          1.685
         ],
         "size": [
           0.035,
@@ -12625,7 +13067,7 @@
         "position": [
           24.499999999999996,
           0.006,
-          1.25
+          1.3
         ],
         "size": [
           0.7,
@@ -12641,7 +13083,7 @@
         "position": [
           24.849999999999998,
           0.006,
-          1.635
+          1.685
         ],
         "size": [
           0.035,
@@ -12687,7 +13129,7 @@
         "id": "stock_mark_0_0_x",
         "parent": "",
         "position": [
-          -11.05,
+          -11.65,
           0.006,
           -8.75
         ],
@@ -12703,7 +13145,7 @@
         "id": "stock_mark_0_0_z",
         "parent": "",
         "position": [
-          -11.4,
+          -12.0,
           0.006,
           -8.365
         ],
@@ -12719,7 +13161,7 @@
         "id": "stock_mark_0_1_x",
         "parent": "",
         "position": [
-          -11.05,
+          -11.65,
           0.006,
           0.55
         ],
@@ -12735,7 +13177,7 @@
         "id": "stock_mark_0_1_z",
         "parent": "",
         "position": [
-          -11.4,
+          -12.0,
           0.006,
           0.16500000000000004
         ],
@@ -13439,9 +13881,9 @@
         "id": "right_foot_store_mast_1",
         "parent": "",
         "position": [
-          -7.55,
+          19.45,
           0.489,
-          11.0
+          -7.3
         ],
         "size": [
           0.12,
@@ -13455,9 +13897,9 @@
         "id": "right_foot_store_pad_1",
         "parent": "",
         "position": [
-          -7.55,
+          19.45,
           1.013,
-          11.0
+          -7.3
         ],
         "size": [
           0.3,
@@ -13471,9 +13913,9 @@
         "id": "right_foot_store_mast_2",
         "parent": "",
         "position": [
-          -6.45,
+          20.55,
           0.489,
-          11.0
+          -7.3
         ],
         "size": [
           0.12,
@@ -13487,9 +13929,9 @@
         "id": "right_foot_store_pad_2",
         "parent": "",
         "position": [
-          -6.45,
+          20.55,
           1.013,
-          11.0
+          -7.3
         ],
         "size": [
           0.3,
@@ -13503,9 +13945,9 @@
         "id": "right_foot_store_mast_3",
         "parent": "",
         "position": [
-          -7.55,
+          19.45,
           0.489,
-          13.4
+          -4.9
         ],
         "size": [
           0.12,
@@ -13519,9 +13961,9 @@
         "id": "right_foot_store_pad_3",
         "parent": "",
         "position": [
-          -7.55,
+          19.45,
           1.013,
-          13.4
+          -4.9
         ],
         "size": [
           0.3,
@@ -13535,9 +13977,9 @@
         "id": "right_foot_store_mast_4",
         "parent": "",
         "position": [
-          -6.45,
+          20.55,
           0.489,
-          13.4
+          -4.9
         ],
         "size": [
           0.12,
@@ -13551,9 +13993,9 @@
         "id": "right_foot_store_pad_4",
         "parent": "",
         "position": [
-          -6.45,
+          20.55,
           1.013,
-          13.4
+          -4.9
         ],
         "size": [
           0.3,
@@ -13567,9 +14009,9 @@
         "id": "pallet_rest_pad_1",
         "parent": "",
         "position": [
-          -10.15,
+          19.45,
           0.15,
-          11.0
+          -3.1
         ],
         "size": [
           0.3,
@@ -13583,9 +14025,9 @@
         "id": "pallet_rest_pad_2",
         "parent": "",
         "position": [
-          -9.05,
+          20.55,
           0.15,
-          11.0
+          -3.1
         ],
         "size": [
           0.3,
@@ -13599,9 +14041,9 @@
         "id": "pallet_rest_pad_3",
         "parent": "",
         "position": [
-          -10.15,
+          19.45,
           0.15,
-          13.4
+          -0.7
         ],
         "size": [
           0.3,
@@ -13615,9 +14057,9 @@
         "id": "pallet_rest_pad_4",
         "parent": "",
         "position": [
-          -9.05,
+          20.55,
           0.15,
-          13.4
+          -0.7
         ],
         "size": [
           0.3,
@@ -15542,12 +15984,12 @@
         "solid": true
       },
       {
-        "id": "arm_cassette_floor_pad_-0.7_1.35_-7.75",
+        "id": "arm_cassette_floor_pad_-0.7_1.35_-8.35",
         "parent": "",
         "position": [
           13.4,
           -0.025,
-          -6.4
+          -7.0
         ],
         "size": [
           0.28,
@@ -15600,12 +16042,12 @@
         "solid": true
       },
       {
-        "id": "arm_cassette_floor_pad_0.7_1.35_-7.75",
+        "id": "arm_cassette_floor_pad_0.7_1.35_-8.35",
         "parent": "",
         "position": [
           14.799999999999999,
           -0.025,
-          -6.4
+          -7.0
         ],
         "size": [
           0.28,
@@ -15800,7 +16242,7 @@
         "position": [
           13.4,
           0.32,
-          -3.7
+          -4.3
         ],
         "size": [
           0.3,
@@ -15816,7 +16258,7 @@
         "position": [
           14.799999999999999,
           0.32,
-          -3.7
+          -4.3
         ],
         "size": [
           0.3,
@@ -15996,12 +16438,12 @@
         "solid": true
       },
       {
-        "id": "arm_cassette_floor_pad_-0.7_6.05_-7.75",
+        "id": "arm_cassette_floor_pad_-0.7_6.05_-8.35",
         "parent": "",
         "position": [
           13.4,
           -0.025,
-          -1.7
+          -2.3
         ],
         "size": [
           0.28,
@@ -16054,12 +16496,12 @@
         "solid": true
       },
       {
-        "id": "arm_cassette_floor_pad_0.7_6.05_-7.75",
+        "id": "arm_cassette_floor_pad_0.7_6.05_-8.35",
         "parent": "",
         "position": [
           14.799999999999999,
           -0.025,
-          -1.7
+          -2.3
         ],
         "size": [
           0.28,
@@ -21309,9 +21751,9 @@
         "id": "left_pauldron_store_post_0",
         "parent": "",
         "position": [
-          -0.7749999999999999,
+          -7.075,
           0.345,
-          -0.43
+          3.07
         ],
         "size": [
           0.18,
@@ -21325,9 +21767,9 @@
         "id": "left_pauldron_store_saddle_0",
         "parent": "",
         "position": [
-          -0.7749999999999999,
+          -7.075,
           0.72,
-          -0.43
+          3.07
         ],
         "size": [
           0.22,
@@ -21341,9 +21783,9 @@
         "id": "left_pauldron_store_post_1",
         "parent": "",
         "position": [
-          -0.7749999999999999,
+          -7.075,
           0.345,
-          0.43
+          3.93
         ],
         "size": [
           0.18,
@@ -21357,9 +21799,9 @@
         "id": "left_pauldron_store_saddle_1",
         "parent": "",
         "position": [
-          -0.7749999999999999,
+          -7.075,
           0.72,
-          0.43
+          3.93
         ],
         "size": [
           0.22,
@@ -21373,9 +21815,9 @@
         "id": "right_pauldron_store_post_0",
         "parent": "",
         "position": [
-          4.775,
+          -8.925,
           0.345,
-          -0.43
+          6.57
         ],
         "size": [
           0.18,
@@ -21389,9 +21831,9 @@
         "id": "right_pauldron_store_saddle_0",
         "parent": "",
         "position": [
-          4.775,
+          -8.925,
           0.72,
-          -0.43
+          6.57
         ],
         "size": [
           0.22,
@@ -21405,9 +21847,9 @@
         "id": "right_pauldron_store_post_1",
         "parent": "",
         "position": [
-          4.775,
+          -8.925,
           0.345,
-          0.43
+          7.43
         ],
         "size": [
           0.18,
@@ -21421,9 +21863,9 @@
         "id": "right_pauldron_store_saddle_1",
         "parent": "",
         "position": [
-          4.775,
+          -8.925,
           0.72,
-          0.43
+          7.43
         ],
         "size": [
           0.22,
@@ -22523,7 +22965,7 @@
         "position": [
           12.799999999999999,
           1.12,
-          -8.35
+          -8.950000000000001
         ],
         "width": 1.6
       },

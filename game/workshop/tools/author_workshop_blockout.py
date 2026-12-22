@@ -34,10 +34,11 @@ HEAVY_BAY = zones.ANCHORS["module"]
 STORAGE = {"chest": at("torso_stores"), "core": at("torso_stores", 0, 3.8), "backpack": at("torso_stores", 0, 7.5)}
 FOOT_STORES = {"right_foot": at("right_foot")}
 # Leg holder Revision 3.3: the right foot waits on sole pallet #2 on its store's
-# pallet stand, and empty pallet #1 goes to a rest of four low pads beside it,
-# aligned with the store (X, Z of a foot root, as FOOT_STORES). Its lug pins
-# clear the store pallet's by 0.50.
-PALLET_REST = at("right_foot", -2.6)
+# pallet stand, and empty pallet #1 goes to a rest of four low pads beside it
+# (X, Z of a foot root, as FOOT_STORES). Both stand in the staging area north
+# of the Foot Bay (reorganise 2026-12-22), the rest south of the store, so
+# both trips to the foot rig are short.
+PALLET_REST = at("right_foot", 0, 4.2)
 PALLET_REST_TOP = .30
 # Pad (stand and rest) centres under a pallet, in its sole frame (x, z): clear
 # of the centre opening, 1.2 m either side of the pallet's centre.
@@ -60,7 +61,7 @@ assert zones.ANCHORS["foot"][0] == LIMB_X, "the foot dispatch stands on the limb
 # at the bay's west edge in front of the cradle rack, facing the walk in from the
 # hall and the orientation room. The right foot's store and the empty pallet's
 # rest stay where the old Foot Bay was, as right-foot staging with no bay dressing.
-FOOT_BAY = (*at("foot", -5.25, -3.45), *at("foot", 10.85, 3.1))
+FOOT_BAY = (*at("foot", -5.25, -3.4), *at("foot", 10.85, 3.1))
 FOOT_BAY = (FOOT_BAY[0], FOOT_BAY[2], FOOT_BAY[1], FOOT_BAY[3])
 # Ankle cradle rack (FA-103-L's four feet on 0.3 m posts): west of the kit
 # table, inside the Foot Bay, out of the jig sweep and off the carrier route,
@@ -77,7 +78,7 @@ ARM_STATION_Z = round(zones.ANCHORS["limb"][1]-4.6, 6)
 # The arm cassette crosses the tailstock portal (crosshead top 6.4) on its way
 # from parking to the station: its underside travels 0.6 m above it.
 CASSETTE_LIFT = 7.0
-RIGHT_ARM_STORE = at("arms", 6.9, 1.45)
+RIGHT_ARM_STORE = at("arms", 9.3, 1.05)
 # The mobile work platform parks beside the Heavy Module Bay.
 MOBILE_PARKING = at("module", 3.45, 6.3)
 # Empty and called hooks change lane in front of the gantry at Z, empty hooks
@@ -95,54 +96,87 @@ def pose(position, rotation=(0, 0, 0)):
 
 
 HALL_X0, WALL_Z = zones.ANCHORS["parts_hall"]  # west end; back wall inner face
-MOUTH_Z = round(WALL_Z+4.8, 6)  # front of all aisle shelving
 UNIT = 0.6              # single-sided shelving depth
 COL = 0.8               # one storage column
+SIDE = 9*COL            # an aisle side holds nine columns
+MOUTH_Z = round(WALL_Z+UNIT+SIDE, 6)  # front of all aisle shelving
 
-SECTIONS = [  # build order, west -> east
-    dict(id="foot", n=1, title="Foot", codes="FA", colour="#e0a85a", width=2.8),
-    dict(id="hip_legs", n=2, title="Hip & legs", codes="PV · LG", colour="#5f9bd1", width=3.0),
-    dict(id="torso", n=3, title="Torso", codes="CH · BP", colour="#6fb39d", width=2.0),
-    dict(id="arms", n=4, title="Arms", codes="SH · PD", colour="#d8735e", width=3.0),
-    dict(id="head", n=5, title="Head", codes="HD", colour="#9c86cc", width=3.0),
+# The one parts hall (user decision 2026-12-22): every stocked part, sorted by
+# family in build order. Aisle 1 (the foot) stands nearest the Foot Bay's jig,
+# the hip aisles nearest the heavy-module rig. West -> east; n is build order.
+SECTIONS = [
+    dict(id="head", n=6, title="Head", codes="HD", colour="#9c86cc", width=2.85),
+    dict(id="limbs_torso", n=5, title="Limbs & torso", codes="LG · CH · BP · SH · PD", colour="#6fb39d", width=2.85),
+    dict(id="hip_2", n=4, title="Hip", codes="PV", colour="#5f9bd1", width=2.85),
+    dict(id="hip_1", n=3, title="Hip", codes="PV", colour="#5f9bd1", width=2.85),
+    dict(id="foot_2", n=2, title="Foot", codes="FA", colour="#e0a85a", width=2.85),
+    dict(id="foot_1", n=1, title="Foot", codes="FA", colour="#e0a85a", width=2.85),
 ]
 FASTENER_COLOUR = "#aab6b8"
+# Aisle groups share one run of shelving: up the east side from the mouth,
+# across the back, down the west side, then on into the next aisle. A kit fed
+# by its author (the foot's frame-up kit, the hip rig's kit) fills the run
+# from its start and the hall's own stock from its end, so neither moves a
+# bin when the other gains or loses a family (fixed bin slots). The fasteners
+# cap stands on the mouth of the divider between the foot and hip aisles.
+GROUPS = [("foot", ["foot_1", "foot_2"]), ("hip", ["hip_1", "hip_2"]), ("limbs_torso", ["limbs_torso"]), ("head", ["head"])]
+FASTENER_DIVIDER = ("foot_2", "hip_1")
 
-# Columns are listed mouth -> back on side faces, west -> east on the back wall.
-# ("d", [families]) drawer column, 3 tiers; ("s", [families]) open shelf column, 3 tiers;
-# ("L", [low, high]) large-part bay, 2 columns wide, 2 decks.
-# ("P", [panel]) upright panel rack, 2 columns wide, low deck only.
-FACES = {
- "foot": {
-   "west": [("L",["FA-605-L","FA-605-R"],"Main input harness"),("d",["FA-305","H-24120","FA-222-A"],"Heel pads + foot fitting"),("d",["H-24070"],None),("s",["FA-220-A","FA-220-B","FA-221-A"],None)],
-   # FA-02 part numbers (fa02-identity-switch-plan.md §5): each pitch part keeps
-   # its drawer, so the rear gasket (now FA-529-B) and the receiver collar half
-   # (now FA-524-B) stay where they were.
-   "back": [("d",["FA-527-A","FA-528","FA-529-B"],"Pitch actuator"),("d",["FA-529-A","FA-530","H-12040"],None),("s",["FA-525-A","FA-525-B","FA-526-A"],None)],
-   "east": [("s",["FA-510-A","FA-511-A","FA-512-A"],"Pitch actuator"),("s",["FA-514-A","FA-516-A","FA-517-A"],None),("s",["FA-518-A","FA-519-A","FA-521-A"],None),
-            ("d",["FA-515-A","FA-520-A","FA-522-A"],None),("d",["FA-523-A","FA-524-B","FA-524-A"],None)],
- },
- "hip_legs": {
-   "west": [("L",["PV-120",None],"Hip"),("L",["PV-130",None],None),("s",["PV-P60220"],None)],
-   "back": [("d",["PV-H12060","PV-H24140"],"Hip"),("d",["LG-H24100","H-36090","W-36"],"Legs"),("s",["LG-130","LG-135","LG-150"],None)],
-   "east": [("L",["LG-140",None],"Legs")],
- },
- "torso": {
-   "west": [("d",["CH-100","CH-H36160","CH-W36"],"Chest")],
-   "east": [("d",["BP-100","BP-K40","BP-K60"],"Backpack"),("d",["BP-P40","BP-P60"],None)],
- },
- "arms": {
-   "west": [("L",["SH-120","SH-130"],"Shoulders"),("L",["SH-100-A","SH-100-B"],None),("s",["SH-110-L","SH-110-R"],None)],
-   "back": [("d",["SH-H24240","SH-P40","SH-K40"],"Shoulders"),("d",["SH-W24"],None),("d",["PD-H20120-A","PD-H20120-B"],"Pauldrons")],
-   "east": [("P",["PD-100-A"],"Pauldrons"),("L",["PD-100-B",None],None)],
- },
- "head": {
-   "west": [("P",["HD-110"],"Head shells"),("P",["HD-100"],None)],
-   "east": [("L",["HD-120",None],"Sensors")],
-   "back": [("d",["HD-130","HD-140","HD-M24160"],"Head hardware"),("d",["HD-M10080","HD-M10160","HD-M12100"],None),("d",["HD-M12160","HD-W24"],None)],
- },
+# The hall's own stock, per group, in its fixed slot order from the run's end.
+# (module, families, label): ("d", [families]) drawer column, 3 tiers;
+# ("s", [families]) open shelf column, 3 tiers; ("c", [families]) compact
+# cabinet of 12 drawers; ("L", [low, high]) large-part bay, 2 columns wide, 2
+# decks; ("P", [panel]) upright panel rack, 2 columns wide, low deck only.
+HALL_STOCK = {
+ "foot": [("L",["FA-605-L","FA-605-R"],"Main input harness"),("d",["FA-305","H-24120","FA-222-A"],"Heel pads + foot fitting"),("d",["H-24070"],None),("s",["FA-220-A","FA-220-B","FA-221-A"],None),
+          # FA-02 part numbers (fa02-identity-switch-plan.md §5).
+          ("d",["FA-527-A","FA-528","FA-529-B"],"Pitch actuator"),("d",["FA-529-A","FA-530","H-12040"],None),("s",["FA-525-A","FA-525-B","FA-526-A"],None),
+          ("s",["FA-510-A","FA-511-A","FA-512-A"],"Pitch actuator"),("s",["FA-514-A","FA-516-A","FA-517-A"],None),("s",["FA-518-A","FA-519-A","FA-521-A"],None),
+          ("d",["FA-515-A","FA-520-A","FA-522-A"],None),("d",["FA-523-A","FA-524-B","FA-524-A"],None)],
+ "hip": [("L",["PV-120",None],None),("L",["PV-130",None],None),("s",["PV-P60220"],None),("d",["PV-H12060","PV-H24140"],None)],
+ "limbs_torso": [("d",["LG-H24100","H-36090","W-36"],"Legs"),("s",["LG-130","LG-135","LG-150"],None),("L",["LG-140",None],None),
+                 ("d",["CH-100","CH-H36160","CH-W36"],"Chest"),("d",["BP-100","BP-K40","BP-K60"],"Backpack"),("d",["BP-P40","BP-P60"],None),
+                 ("L",["SH-120","SH-130"],"Shoulders"),("L",["SH-100-A","SH-100-B"],None),("s",["SH-110-L","SH-110-R"],None),
+                 ("d",["SH-H24240","SH-P40","SH-K40"],None),("d",["SH-W24"],None),
+                 ("d",["PD-H20120-A","PD-H20120-B"],"Pauldrons"),("P",["PD-100-A"],None),("L",["PD-100-B",None],None)],
+ "head": [("P",["HD-110"],"Head shells"),("P",["HD-100"],None),("L",["HD-120",None],"Sensors"),
+          ("d",["HD-130","HD-140","HD-M24160"],"Head hardware"),("d",["HD-M10080","HD-M10160","HD-M12100"],None),("d",["HD-M12160","HD-W24"],None)],
 }
 FASTENERS = ["W-12","W-24","H-12030","H-12050"]
+
+
+def _runs(aisles, reverse=False):
+    """A group's shelving run as faces: (aisle, face, length, place) where
+    place(pos, w) gives the column rectangle `pos` metres along the face."""
+    faces = []
+    for a in aisles:
+        a0, a1 = a["x0"], a["x1"]
+        # East side, mouth -> back; facing west into the aisle.
+        faces.append((a, "east", SIDE, lambda p, w, a1=a1: dict(x0=round(a1,3), x1=round(a1+UNIT,3), z0=round(MOUTH_Z-p-w,3), z1=round(MOUTH_Z-p,3), facing="west")))
+        # Back wall, east -> west; facing south.
+        back = a1-a0-.2
+        faces.append((a, "back", back, lambda p, w, a1=a1: dict(x0=round(a1-.1-p-w,3), x1=round(a1-.1-p,3), z0=WALL_Z, z1=round(WALL_Z+UNIT,3), facing="south")))
+        # West side, back -> mouth; facing east.
+        faces.append((a, "west", SIDE, lambda p, w, a0=a0: dict(x0=round(a0-UNIT,3), x1=round(a0,3), z0=round(WALL_Z+UNIT+p,3), z1=round(WALL_Z+UNIT+p+w,3), facing="east")))
+    if reverse:
+        faces = [(a, face, length, (lambda place, length: lambda p, w: place(length-p-w, w))(place, length)) for a, face, length, place in reversed(faces)]
+    return faces
+
+
+def _fill(faces, modules):
+    """Columns for modules laid along the faces in order: (face index, start, end, column)."""
+    out = []
+    i, pos = 0, 0.0
+    for module, families, label in modules:
+        w = 2*COL if module in ("L", "P") else COL
+        while i < len(faces) and pos+w > faces[i][2]+1e-6:
+            i, pos = i+1, 0.0
+        assert i < len(faces), ("parts hall run full", faces[0][0]["id"], families)
+        a, face, length, place = faces[i]
+        out.append((i, pos, pos+w, dict(section=a["id"], face=face, type=module, families=list(families), label=label, **place(pos, w))))
+        pos += w
+    return out
+
 
 def parts_hall():
     out = dict(sections=[], units=[], columns=[], panel_lean_degrees=9, height=2.1,
@@ -159,80 +193,92 @@ def parts_hall():
                    "FA-510-A": [0,0,90], "FA-518-A": [0,0,90], "FA-516-A": [0,0,90],
                })
     x = HALL_X0
-    out["units"].append(dict(id="outer_west", x0=x, x1=x+UNIT, z0=WALL_Z, z1=MOUTH_Z))
+    out["units"].append(dict(id="outer_west", x0=x, x1=round(x+UNIT,3), z0=WALL_Z, z1=MOUTH_Z))
     x += UNIT
+    aisles = {}
     for i, s in enumerate(SECTIONS):
-        a0, a1 = x, x+s["width"]
-        sec = dict(s, x0=round(a0,3), x1=round(a1,3), z0=WALL_Z+UNIT, z1=MOUTH_Z, cx=round((a0+a1)/2,3))
+        a0, a1 = round(x,3), round(x+s["width"],3)
+        sec = dict(s, x0=a0, x1=a1, z0=round(WALL_Z+UNIT,3), z1=MOUTH_Z, cx=round((a0+a1)/2,3))
         out["sections"].append(sec)
-        out["units"].append(dict(id=s["id"]+"_back", x0=a0, x1=a1, z0=WALL_Z, z1=WALL_Z+UNIT))
+        aisles[s["id"]] = sec
+        out["units"].append(dict(id=s["id"]+"_back", x0=a0, x1=a1, z0=WALL_Z, z1=round(WALL_Z+UNIT,3)))
         x = a1
         last = i == len(SECTIONS)-1
         d = UNIT if last else 2*UNIT
-        out["units"].append(dict(id=("outer_east" if last else "divider_%d"%(i+1)), x0=x, x1=x+d, z0=WALL_Z, z1=MOUTH_Z))
+        out["units"].append(dict(id=("outer_east" if last else "divider_%d"%(i+1)), x0=round(x,3), x1=round(x+d,3), z0=WALL_Z, z1=MOUTH_Z))
         x += d
-        faces = FACES.get(s["id"], {})
-        for face, cols in faces.items():
-            pos = 0.0
-            for module, families, label in cols:
-                if module == "P":
-                    assert len(families) == 1 and families[0]
-                    # Panel fronts face source -Z. Turn them toward the aisle and lean back.
-                    out["rotations"][families[0]] = [out["panel_lean_degrees"],180,0]
-                w = 2*COL if module in ("L","P") else COL
-                if face == "back":
-                    c0, c1 = a0+0.1+pos, a0+0.1+pos+w
-                    rect = dict(x0=c0, x1=c1, z0=WALL_Z, z1=WALL_Z+UNIT, facing="south")
-                    assert c1 <= a1+1e-6, (s["id"], face, "overfull")
-                else:
-                    z1, z0 = MOUTH_Z-pos, MOUTH_Z-pos-w
-                    assert z0 >= WALL_Z+UNIT-1e-6, (s["id"], face, "overfull", z0)
-                    if face == "west": rect = dict(x0=a0-UNIT, x1=a0, z0=z0, z1=z1, facing="east")
-                    else: rect = dict(x0=a1, x1=a1+UNIT, z0=z0, z1=z1, facing="west")
-                column = dict(section=s["id"], face=face, type=module, families=families, label=label)
-                column.update({k:round(v,3) if isinstance(v,float) else v for k,v in rect.items()})
-                out["columns"].append(column)
-                pos += w
     out["hall"] = dict(x0=HALL_X0, x1=round(x,3), z0=WALL_Z, z1=MOUTH_Z)
-    # Fasteners end cap on divider 1's mouth end, facing south.
-    d1 = next(u for u in out["units"] if u["id"] == "divider_1")
-    out["fasteners"] = dict(x0=d1["x0"], x1=d1["x1"], z0=MOUTH_Z, z1=MOUTH_Z+0.35, families=FASTENERS, colour=FASTENER_COLOUR)
-    # Workbenches: worker stands south (+Z) of the bench, facing the aisles.
-    def bench(n, x0, letters, ids, dz=0.0):
+    # Kits from their authors: the foot's frame-up kit (foot-build-content.json)
+    # and the hip rig's (hip-workshop.json hall_modules).
+    foot = [k["family"] for k in json.loads((ASSETS / "foot-build-content.json").read_text())["kit"]]
+    hip = json.loads((ASSETS / "hip-workshop.json").read_text())
+    kits = {"foot": [(t, fams, "Foot kit" if i == 0 else None) for i, (t, fams) in enumerate(kit_modules(foot))],
+            # The aisle header already names the hip; no kit label.
+            "hip": [(t, fams, None) for t, fams in hip.get("hall_modules", [])]}
+    for group, ids in GROUPS:
+        run = [aisles[i] for i in ids]
+        faces = _runs(run)
+        ahead = _fill(faces, kits.get(group, []))
+        behind = _fill(_runs(run, reverse=True), HALL_STOCK[group])
+        # The two fills meet only when the run is full.
+        n = len(faces)
+        for i, a0, a1, _ in ahead:
+            for j, b0, b1, _ in behind:
+                k, length = n-1-j, faces[n-1-j][2]
+                assert not (i == k and a0 < length-b0-1e-6 and length-b1 < a1-1e-6), ("parts hall run full", group)
+        out["columns"] += [c[3] for c in ahead]+[c[3] for c in behind]
+    for t, fams, _ in kits["foot"]:
+        if t == "L":
+            for f in fams:
+                if f:out["rotations"].setdefault(f, FOOT_KIT_ROTATIONS.get(f, [0, 90, 0]))
+    rotations = hip.get("kit_rotations", {})
+    for t, fams in hip.get("hall_modules", []):
+        for f in fams:
+            if f and (t == "L" or f in rotations):out["rotations"].setdefault(f, rotations.get(f, [0, 0, 0]))
+    for column in out["columns"]:
+        if column["type"] == "P":
+            # Panel fronts face source -Z. Turn them toward the aisle and lean back.
+            out["rotations"][column["families"][0]] = [out["panel_lean_degrees"],180,0]
+    # Fasteners end cap on the mouth of the divider between the foot and hip aisles, facing south.
+    west, east = (aisles[i] for i in FASTENER_DIVIDER)
+    d1 = next(u for u in out["units"] if u["x0"] == east["x1"] and u["x1"] == west["x0"])
+    out["fasteners"] = dict(x0=d1["x0"], x1=d1["x1"], z0=MOUTH_Z, z1=round(MOUTH_Z+0.35,3), families=FASTENERS, colour=FASTENER_COLOUR)
+    # Workbenches: the worker stands south (+Z) of the bench, facing north.
+    def bench(n, x0, z0, letters, ids):
         stations = []
         for uid, letter, offset in zip(ids, letters, (.65, 1.95)):
             x = round(x0+offset, 3)
-            pod = dict(x0=round(x-.18,3), x1=round(x+.18,3), z0=round(.40+dz,3), z1=round(.50+dz,3), top=.84,
+            pod = dict(x0=round(x-.18,3), x1=round(x+.18,3), z0=round(z0+.7,3), z1=round(z0+.8,3), top=.84,
                        turn=round(x-.09,3), tilt=round(x+.09,3))
-            stations.append(dict(id=uid, letter=letter, x=x, z=round(.1+dz,3), y=1.45, radius=.55, pod=pod))
+            stations.append(dict(id=uid, letter=letter, x=x, z=round(z0+.4,3), y=1.45, radius=.55, pod=pod))
         return dict(id=f"bench_{n}", title=f"Workbench {n}", x0=x0, x1=round(x0+2.6,3),
-                    z0=round(-.3+dz,3), z1=round(.5+dz,3), top=.8, stations=stations)
+                    z0=z0, z1=round(z0+.8,3), top=.8, stations=stations)
 
-    # Benches 3 and 4 stand just north of the Foot Bay, by the jig and the foot
-    # kit racks, for the foot's bench interludes (roll and forefoot drives,
-    # junction box).
-    out["benches"] = [bench(1,round(HALL_X0+.1,6),"AB",["prep","prep2"]), bench(2,round(HALL_X0+3.7,6),"CD",["prep3","prep4"]),
-                      bench(3,FOOT_BENCH_X[0],"EF",["prep7","prep8"],FOOT_BENCH_DZ), bench(4,FOOT_BENCH_X[1],"GH",["prep9","prep10"],FOOT_BENCH_DZ)]
+    # All four benches stand in the Foot Bay east of the jig, in two rows: the
+    # foot's bench interludes (pitch actuator on 2, roll and forefoot drives and
+    # junction box on 3 and 4); bench 1 holds the right foot's prepared heel
+    # pads and pitch actuator while it is supplied.
+    out["benches"] = [bench(n, *BENCHES[n], letters, ids) for n, letters, ids in
+                      [(1, "AB", ["prep","prep2"]), (2, "CD", ["prep3","prep4"]), (3, "EF", ["prep7","prep8"]), (4, "GH", ["prep9","prep10"])]]
     # Keep the scenario homes and crane sources authoritative.
     from author_pauldrons import STORES
     builds = json.loads((ASSETS / "pitch-workshop.json").read_text())["builds"]
     # The frame-up foot retires the bench heel pads; its bench interludes start here too.
-    foot = json.loads((ASSETS / "foot-build-content.json").read_text())
-    builds = [b for b in builds if b["id"] not in foot["remove_builds"]]+[b for b in foot["builds"] if b["id"] in ("roll_drive","toe_drive","junction_box")]
+    foot_content = json.loads((ASSETS / "foot-build-content.json").read_text())
+    builds = [b for b in builds if b["id"] not in foot_content["remove_builds"]]+[b for b in foot_content["builds"] if b["id"] in ("roll_drive","toe_drive","junction_box")]
     out["starts"] = [dict(build=b["id"], x=b["home"][0], z=b["home"][2]) for b in builds]
     out["stands"] = [dict(id=side+"_pauldron_store", x=x, z=z, w=1.2, d=1.3)
                      for side, (x,z) in STORES.items()]
-    out["kit_columns"] = foot_kit(out)
-    families = [f for col in out["columns"]+out["kit_columns"] for f in col["families"] if f]+FASTENERS
+    families = [f for col in out["columns"] for f in col["families"] if f]+FASTENERS
     assert len(set(families)) == len(families), "Duplicate parts hall family"
-    assert all(f in out["rotations"] for col in out["columns"]+out["kit_columns"] if col["type"]=="L"
+    assert all(f in out["rotations"] for col in out["columns"] if col["type"]=="L"
                for f in col["families"] if f), "Missing large-part storage rotation"
     return out
 
 
-# Foot kit racks in the Foot Bay: the frame-up foot's parts that the hall's
-# foot aisle cannot hold. Long two-hand parts lie in large bays; everything
-# else sits in compact cabinets of 12 drawers (2 wide, 6 high).
+# The foot's frame-up kit in the hall's foot aisles. Long two-hand parts lie in
+# large bays; everything else sits in compact cabinets of 12 drawers (2 wide,
+# 6 high).
 # Fixed bin slots (organisation strategy rule 4): module by module, each
 # family's drawer or deck. Append-only: a family no longer in the kit leaves
 # its slot empty, and a new one takes the next drawer of the last cabinet (or a
@@ -241,12 +287,12 @@ def parts_hall():
 FOOT_KIT_SLOTS = [
     ('L', ['FA-100-A', 'FA-100-B']),
     ('L', ['FA-101', 'FA-102']),
-    ('L', ['FA-104-B', 'FA-106']),
-    ('L', ['FA-105', 'FA-210']),
-    ('L', ['FA-300', 'FA-301']),
-    ('L', ['FA-401-L', 'FA-402']),
-    ('L', ['FA-403-L', 'FA-404-L']),
-    ('L', ['FA-400', 'FA-606-A']),
+    ('L', ['FA-104-B', 'FA-301']),
+    ('L', ['FA-106', 'FA-300']),
+    ('L', ['FA-105', 'FA-401-L']),
+    ('L', ['FA-210', 'FA-403-L']),
+    ('L', ['FA-402', 'FA-404-L']),
+    ('L', ['FA-606-A', 'FA-400']),
     ('c', ['FA-107-A', 'FA-107-B', 'FA-107-C', 'FA-202', 'FA-203', 'FA-204', 'FA-205', 'FA-206', 'FA-207', 'FA-208', 'FA-209', 'FA-211']),
     ('c', ['FA-212', 'FA-213', 'FA-220-C', 'FA-220-D', 'FA-220-E', 'FA-220-F', 'FA-221-B', 'FA-222-B', 'FA-230-A', 'FA-230-B', 'FA-230-C', 'FA-230-D']),
     ('c', ['FA-230-E', 'FA-230-F', 'FA-303', 'FA-304', 'FA-405', 'FA-510-B', 'FA-510-C', 'FA-511-B', 'FA-511-C', 'FA-512-B', 'FA-512-C', 'FA-514-B']),
@@ -256,25 +302,20 @@ FOOT_KIT_SLOTS = [
     ('c', ['FA-604', 'FA-606-B', 'FA-606-C', 'FA-607', 'H-24060', 'H-36140', 'S-12050', 'FA-302']),
 ]
 CABINET = 12
-# Kit racks stand in the Foot Bay east of the foot jig, around two 2.5 m aisles
-# (x 18.2-20.7 and 21.9-24.4) a few metres from the jig panel; the middle rows
-# stand back to back. The right foot's ride platform lands in the first aisle
-# (`right_foot_ride`). Benches 3-4 close their -z end, clear of the right arm
-# store (x 20.3-21.7, z -6.3 to -2).
-def _kit_row(facing, x0, x1, start, end):
-    """A kit rack row from the foot anchor: x across, z along the run."""
-    x, z = zones.ANCHORS["foot"]
-    return (facing, (r(x+x0), r(x+x1)), r(z+start), r(z+end))
-
-
-KIT_ROWS = [  # facing, fixed coordinate range, run start, run end (metres along the free axis)
-    _kit_row("east", 3.5, 4.1, -3.3, 3.2),
-    _kit_row("west", 6.6, 7.2, -3.3, 3.0),
-    _kit_row("east", 7.2, 7.8, -3.3, 3.0),
-    _kit_row("west", 10.3, 10.9, -2.0, 3.0),
-]
-FOOT_BENCH_X = (at("foot", 4.1)[0], at("foot", 7.3)[0])
-FOOT_BENCH_DZ = 0.0
+# Each large part lies along its bay, no deeper than the shelf; a part taller
+# than the low deck's clearance stands on the top deck (reorganise 2026-12-22:
+# in the Foot Bay racks they stuck out into the aisle). The two 2 m rails and
+# the sole plate are longer than a bay and overhang its ends.
+FOOT_KIT_ROTATIONS = {
+    "FA-100-A": [0,90,0], "FA-100-B": [0,90,0], "FA-101": [0,0,0], "FA-102": [90,0,0],
+    "FA-104-B": [0,90,0], "FA-301": [90,0,0], "FA-106": [0,0,0], "FA-300": [0,90,90],
+    "FA-105": [0,0,0], "FA-401-L": [90,0,0], "FA-210": [0,0,0], "FA-403-L": [0,90,0],
+    "FA-402": [0,0,0], "FA-404-L": [0,90,0], "FA-606-A": [0,0,0], "FA-400": [90,0,0],
+}
+# Benches (x0, z0) in the Foot Bay east of the jig, from the foot anchor: 3 and
+# 4 side by side in the north row, 2 and 1 in the south row, each worker's
+# metre to the south.
+BENCHES = {3: at("foot", 3.9, -3.25), 4: at("foot", 6.5, -3.25), 2: at("foot", 3.9, -.6), 1: at("foot", 6.5, -.6)}
 
 
 def kit_modules(families, slots=FOOT_KIT_SLOTS, cabinet=CABINET):
@@ -287,35 +328,6 @@ def kit_modules(families, slots=FOOT_KIT_SLOTS, cabinet=CABINET):
         if last[0] == "c" and len(last[1]) < cabinet:last[1].append(f)
         else:modules.append(("c", [f]))
     return modules
-
-
-def foot_kit(hall):
-    kit = json.loads((ASSETS / "foot-build-content.json").read_text())["kit"]
-    families = [k["family"] for k in kit]
-    slots = kit_modules(families)
-    large = [fams for t, fams in slots if t == "L"]
-    modules = [(t, fams, None) for t, fams in slots]
-    columns = []
-    for facing, (a, b), start, end in KIT_ROWS:
-        step = 1 if end > start else -1
-        pos = start
-        while modules:
-            fits = [m for m in modules if (end-pos)*step >= (2*COL if m[0] == "L" else COL)-1e-6]
-            if not fits:break
-            module, fams, label = fits[0]
-            w = 2*COL if module == "L" else COL
-            modules.remove(fits[0])
-            lo, hi = sorted((pos, pos+step*w))
-            if facing in ("south", "north"):rect = dict(x0=round(lo,3), x1=round(hi,3), z0=a, z1=b, facing=facing)
-            else:rect = dict(x0=a, x1=b, z0=round(lo,3), z1=round(hi,3), facing=facing)
-            columns.append(dict(section="foot", face="back" if facing in ("south", "north") else ("west" if facing == "east" else "east"),
-                                type=module, families=list(fams), label="Foot kit" if not columns else None, **rect))
-            pos += step*w
-    assert not modules, "Foot kit racks are full: "+str(len(modules))+" modules left"
-    for pair in large:
-        for f in pair:
-            if f:hall["rotations"].setdefault(f, [0, 90, 0])
-    return columns
 
 
 def orientation():
@@ -407,7 +419,7 @@ def leg_holder_rail():
         # down the leg); the bogie box rides the table's hip-end edge; each tower
         # carries its own RISE/LOWER box; the stick stays by the sole.
         controls=dict(turnover_box=[11.6,0,8.6], turnover_yaw=-90, bogie_box_offset=[2.82,0,18.3], bogie_yaw=90,
-                      lever=[16.8,0,7.0], lever_yaw=0, tower_box=[-.62,0,-.62], clamp_switch=[2.10,0,-2.9]),
+                      lever=[16.58,0,7.0], lever_yaw=0, tower_box=[-.62,0,-.62], clamp_switch=[2.10,0,-2.9]),
         holder=dict(
             stations=[2.80,6.10],
             beam=[[1.90,2.30],[1.20,6.30],[1.45,1.85]],
@@ -1420,16 +1432,21 @@ def rack_part(hip, support):
     return held["parts"][0]
 
 
+RIGHT_FOOT_DECK = 3.9   # the right foot's and empty pallet's platform, west of the beam
+
+
 def right_foot_ride(ride, receiver):
     """The right foot lands on the foot rig, and the empty pallet leaves it,
-    with the ride platform (1.6 m square) hanging east of the beam in the
-    middle of the first kit aisle, clear of both rack rows (FA-02 Phase 4
-    review: it hung into the fa-102/fa-106 bays and the empty pallet's pickup
-    stalled)."""
-    near,far=KIT_ROWS[0][1][1],KIT_ROWS[1][1][0]
-    ride.update(side=[1,0,0],offset=r((near+far)/2-receiver[0]))
-    deck=receiver[0]+ride["offset"]
-    assert deck-.8-near>=.4 and far-deck-.8>=.4, ("right foot ride platform in the kit aisle", deck, near, far)
+    with the ride platform (1.6 m square) hanging west of the beam where C01's
+    lands, between the cradle rack and the kit table; at the staging area it
+    hangs on the clear floor between the arm cassette and the store and rest
+    (reorganise 2026-12-22; the benches now stand east of the jig)."""
+    ride.update(side=[-1,0,0],offset=RIGHT_FOOT_DECK)
+    deck=receiver[0]-RIGHT_FOOT_DECK
+    table=LIMB_X-2.35-.5
+    assert deck+.8<=table-.2, ("right foot ride platform on the kit table", deck)
+    for x in (FOOT_STORES["right_foot"][0], PALLET_REST[0]):
+        assert x-RIGHT_FOOT_DECK-.8>=ARM_PARKING_X+1.0+.15, ("right foot ride platform on the arm cassette", x)
 
 
 def leg_member_rides(rides, tasks, data):

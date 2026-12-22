@@ -38,16 +38,16 @@ CLOSED, WALKWAY = .05, .75
 # Zones: id -> title, flow rank (material moves to equal or higher ranks) and
 # floor rectangles. Ranks: 0 storage, 1 module build, 2 limbs, 3 final assembly.
 ZONES = {
-    "parts_hall": dict(title="Parts hall", rank=0, rects=[(-12.1, 14.3, -8.85, -1.05)]),
-    "arms": dict(title="Arm stores", rank=0, rects=[(15.0, 25.85, -8.85, .15)]),
-    "stores": dict(title="Module stores", rank=0, rects=[(-11.4, -3.2, 1.15, 15.8)]),
+    "parts_hall": dict(title="Parts hall", rank=0, rects=[(-12.1, 12.2, -8.85, -.6)]),
+    "staging": dict(title="Staging", rank=0, rects=[(12.6, 25.85, -8.85, .2)]),
+    "stores": dict(title="Module stores", rank=0, rects=[(-11.4, -3.2, 1.2, 15.8)]),
     "structural_stock": dict(title="Structural stock", rank=0, rects=[(-11.4, -2.1, 17.4, 23.6)]),
-    "foot": dict(title="Foot Bay", rank=1, rects=[(8.85, 25.85, 1.15, 6.7), (8.85, 12.0, 6.7, 7.8), (17.6, 25.85, 6.7, 7.8)]),
-    "module": dict(title="Heavy Module Bay", rank=1, rects=[(-2.1, 8.75, 1.15, 21.2)]),
+    "foot": dict(title="Foot Bay", rank=1, rects=[(8.85, 25.85, 1.2, 6.7), (8.85, 12.0, 6.7, 7.8), (17.6, 25.85, 6.7, 7.8)]),
+    "module": dict(title="Heavy Module Bay", rank=1, rects=[(-2.1, 8.75, 1.2, 21.2)]),
     "limb": dict(title="Limb Bay", rank=2, rects=[(10.6, 18.8, 7.8, 21.2), (12.0, 17.6, 6.7, 7.8)]),
     "leg_parking": dict(title="Leg parking", rank=2, rects=[(18.8, 25.85, 7.8, 21.2)]),
     "assembly": dict(title="Final Assembly Bay", rank=3, rects=[(-2.1, 25.85, 22.2, 38.85), (-13.85, -2.1, 23.6, 38.85)]),
-    "entrance": dict(title="Entrance", rank=0, rects=[(-13.85, -11.4, 1.15, 23.6), (-11.4, -9.4, 15.8, 17.4)]),
+    "entrance": dict(title="Entrance", rank=0, rects=[(-13.85, -11.4, 1.2, 23.6), (-11.4, -9.4, 15.8, 17.4)]),
 }
 # Anchors (x, z): the point each zone's equipment is placed from, so moving or
 # resizing a zone is a one-number change (rule 4). The authors place equipment
@@ -58,11 +58,12 @@ ANCHORS = {
     "module": (3.25, 13),              # heavy-module fixture datum
     "limb": (14.1, 14.5),              # leg rig station x and home z
     "foot": (14.1, 4.6),               # foot dispatch: the jig-held foot's root
-    "parts_hall": (-11.5, -8.85),      # the hall's west back corner
+    "parts_hall": (-12.1, -8.85),      # the hall's west back corner, against the crane column
     "structural_stock": (-10.5, 18.5), # the left shin rack
-    "arms": (14.1, -7.75),             # arm parking: the parked cassette's shoulder
+    "arms": (14.1, -8.35),             # arm parking: the parked cassette's shoulder
     "torso_stores": (-7, 27.5),        # the chest store
-    "right_foot": (-7, 12.3),          # the right foot's store
+    "right_foot": (20.0, -6.0),        # the right foot's store, in the staging area
+    "pauldrons": (-6.5, 3.5),          # the left pauldron's stand
 }
 
 
@@ -74,9 +75,9 @@ def at(anchor, dx=0, dz=0):
 
 # Keep-clear walkways (at least 1 m) between zones.
 AISLES = {
-    "hall_front": (-12.1, 14.3, -1.05, 1.15),
-    "foot_north": (14.3, 25.85, .15, 1.15),
-    "west_spine": (-3.2, -2.1, 1.15, 17.4),
+    "hall_front": (-12.1, 12.2, -.6, 1.2),
+    "staging_front": (12.2, 25.85, .2, 1.2),
+    "west_spine": (-3.2, -2.1, 1.2, 17.4),
     "mid_spine": (8.75, 10.6, 7.8, 21.2),
     "assembly_front": (-2.1, 25.85, 21.2, 22.2),
 }
@@ -90,60 +91,32 @@ ANYWHERE = {"crane_columns"}
 
 # Violations that stand today -> why. The list only shrinks.
 KNOWN: dict[str, str] = {
-    'flow backward: backpack_store': 'torso store north of the fixture it feeds',
-    'flow backward: chest_store': 'torso store north of the fixture it feeds',
-    'flow backward: core_store': 'torso store north of the fixture it feeds',
-    'flow backward: empty_pallet': 'pallet rest on the old Foot Bay floor',
-    'in aisle assembly_front: hip_kit_line': 'the 26 m hip kit line, not yet in the parts hall',
-    'in aisle foot_north: arm_cassette': 'arm parking in line with the jig',
-    'in aisle foot_north: bench_3': 'benches in front of the hall and outside the Foot Bay',
-    'in aisle foot_north: bench_4': 'benches in front of the hall and outside the Foot Bay',
-    'in aisle hall_front: arm_cassette': 'arm parking in line with the jig',
-    'in aisle hall_front: bench_1': 'benches in front of the hall and outside the Foot Bay',
-    'in aisle hall_front: bench_2': 'benches in front of the hall and outside the Foot Bay',
-    'in aisle hall_front: pauldron_stores': 'pauldron stands in front of the hall',
-    'in aisle west_spine: hip_kit_line': 'the 26 m hip kit line, not yet in the parts hall',
-    'narrow gap: arm_cassette | foot_jig': 'arm parking in line with the jig',
-    'narrow gap: barrel_rack | cylinder_jig_cart': 'cylinder jig, cart and barrel rack crowd each other',
+    'flow backward: backpack_store': 'torso stores still by the gantry (pass pending)',
+    'flow backward: chest_store': 'torso stores still by the gantry (pass pending)',
+    'flow backward: core_store': 'torso stores still by the gantry (pass pending)',
+    'flow backward: empty_pallet': 'the empty pallet returns to its rest in staging',
+    'narrow gap: barrel_rack | cylinder_jig_cart': 'cylinder jig, cart and barrel rack crowd each other (pass pending)',
     'narrow gap: bay_towers | gantry_access': 'fixed structure (hangar, gantry, lifts, entrance)',
     'narrow gap: bay_towers | right_lift': 'fixed structure (hangar, gantry, lifts, entrance)',
-    'narrow gap: bench_1 | crane_columns': 'benches in front of the hall and outside the Foot Bay',
-    'narrow gap: bench_3 | bench_4': 'benches in front of the hall and outside the Foot Bay',
     'narrow gap: crane_columns | leg_rig_parked': 'fixed structure (hangar, gantry, lifts, entrance)',
     'narrow gap: crane_columns | orientation_wreck': 'fixed structure (hangar, gantry, lifts, entrance)',
-    'narrow gap: crane_columns | parts_hall': 'fixed structure (hangar, gantry, lifts, entrance)',
-    'narrow gap: cylinder_jig | cylinder_jig_cart': 'cylinder jig, cart and barrel rack crowd each other',
-    'narrow gap: foot_kit_racks | leg_rig_controls': 'foot kit racks in the Foot Bay, not yet in the parts hall',
-    'narrow gap: head_baseplate_store | head_right_store': 'head stores around the hip rig',
-    'narrow gap: head_baseplate_store | heavy_module_rig': 'head stores around the hip rig',
-    'narrow gap: head_baseplate_store | hip_galleries': 'head stores around the hip rig',
-    'narrow gap: head_top_store | hip_galleries': 'head stores around the hip rig',
-    'narrow gap: head_top_store | socket_stands': 'head stores around the hip rig',
-    'narrow gap: hip_galleries | hip_kit_line': 'the 26 m hip kit line, not yet in the parts hall',
-    'narrow gap: hip_galleries | module_supports_panel': 'supports panel beside the hip gallery',
-    'narrow gap: leg_rig_controls | tailstock': 'table lever beside the tailstock leg',
+    'narrow gap: cylinder_jig | cylinder_jig_cart': 'cylinder jig, cart and barrel rack crowd each other (pass pending)',
+    'narrow gap: head_baseplate_store | head_right_store': 'head stores still around the hip rig (pass pending)',
+    'narrow gap: head_baseplate_store | heavy_module_rig': 'head stores still around the hip rig (pass pending)',
+    'narrow gap: head_baseplate_store | hip_galleries': 'head stores still around the hip rig (pass pending)',
+    'narrow gap: head_top_store | hip_galleries': 'head stores still around the hip rig (pass pending)',
+    'narrow gap: head_top_store | socket_stands': 'head stores still around the hip rig (pass pending)',
+    'narrow gap: hip_galleries | module_supports_panel': 'supports panel beside the hip gallery (pass pending)',
     'narrow gap: orientation_stair | orientation_wreck': 'fixed structure (hangar, gantry, lifts, entrance)',
-    'on the boarding strip: mobile_platform': 'parked platform beside the boarding spot',
-    'outside arms: arm_cassette': 'arm parking in line with the jig',
-    'outside arms: pauldron_stores': 'pauldron stands in front of the hall',
-    'outside foot: bench_1': 'benches in front of the hall and outside the Foot Bay',
-    'outside foot: bench_2': 'benches in front of the hall and outside the Foot Bay',
-    'outside foot: bench_3': 'benches in front of the hall and outside the Foot Bay',
-    'outside foot: bench_4': 'benches in front of the hall and outside the Foot Bay',
-    'outside foot: pallet_rest': 'right-foot staging on the old Foot Bay floor',
-    'outside foot: right_foot_store': 'right-foot staging on the old Foot Bay floor',
-    'outside parts_hall: foot_kit_racks': 'foot kit racks in the Foot Bay, not yet in the parts hall',
-    'outside parts_hall: hip_kit_line': 'the 26 m hip kit line, not yet in the parts hall',
-    'outside stores: backpack_store': 'torso stores by the gantry',
-    'outside stores: chest_store': 'torso stores by the gantry',
-    'outside stores: core_store': 'torso stores by the gantry',
-    'outside stores: head_baseplate_store': 'head stores around the hip rig',
-    'outside stores: head_crown_store': 'head stores around the hip rig',
-    'outside stores: head_left_store': 'head stores around the hip rig',
-    'outside stores: head_right_store': 'head stores around the hip rig',
-    'outside stores: head_top_store': 'head stores around the hip rig',
-    'trip end outside every zone: left_pauldron': 'pauldron stands in front of the hall',
-    'trip end outside every zone: right_pauldron': 'pauldron stands in front of the hall',
+    'on the boarding strip: mobile_platform': 'parked platform beside the boarding spot (pass pending)',
+    'outside stores: backpack_store': 'torso stores still by the gantry (pass pending)',
+    'outside stores: chest_store': 'torso stores still by the gantry (pass pending)',
+    'outside stores: core_store': 'torso stores still by the gantry (pass pending)',
+    'outside stores: head_baseplate_store': 'head stores still around the hip rig (pass pending)',
+    'outside stores: head_crown_store': 'head stores still around the hip rig (pass pending)',
+    'outside stores: head_left_store': 'head stores still around the hip rig (pass pending)',
+    'outside stores: head_right_store': 'head stores still around the hip rig (pass pending)',
+    'outside stores: head_top_store': 'head stores still around the hip rig (pass pending)',
 }
 
 
@@ -229,15 +202,15 @@ class Unit:
 SOLID_UNITS = [
     ("crane_base_", "crane_columns", None), ("crane_column_", "crane_columns", None),
     ("foot_kit_table", "foot_kit_table", "foot"),
-    ("right_foot_store_", "right_foot_store", "foot"),
-    ("pallet_rest_pad_", "pallet_rest", "foot"),
+    ("right_foot_store_", "right_foot_store", "staging"),
+    ("pallet_rest_pad_", "pallet_rest", "staging"),
     ("bulky_", "heavy_module_rig", "module"),
     ("chest_store_", "chest_store", "stores"),
     ("core_store", "core_store", "stores"),
     ("backpack_store", "backpack_store", "stores"),
-    ("arm_cassette", "arm_cassette", "arms"), ("arm_park_pedestal_", "arm_cassette", "arms"),
-    ("right_arm_store", "right_arm_store", "arms"),
-    ("left_pauldron_store", "pauldron_stores", "arms"), ("right_pauldron_store", "pauldron_stores", "arms"),
+    ("arm_cassette", "arm_cassette", "staging"), ("arm_park_pedestal_", "arm_cassette", "staging"),
+    ("right_arm_store", "right_arm_store", "staging"),
+    ("left_pauldron_store", "pauldron_stores", "stores"), ("right_pauldron_store", "pauldron_stores", "stores"),
     ("head_baseplate_store", "head_baseplate_store", "stores"), ("head_left_store", "head_left_store", "stores"),
     ("head_right_store", "head_right_store", "stores"), ("head_top_store", "head_top_store", "stores"),
     ("head_crown_store", "head_crown_store", "stores"),

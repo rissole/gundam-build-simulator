@@ -708,9 +708,9 @@
       "label": "Pitch actuator",
       "base": "FA-513__001",
       "home": [
-        -5.45,
+        20.35,
         0.86177,
-        0.0
+        4.3
       ],
       "home_rotation_degrees": [
         0,

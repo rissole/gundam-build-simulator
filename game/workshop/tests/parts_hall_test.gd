@@ -2,8 +2,10 @@ extends "res://tests/kit/harness.gd"
 ## Build only the hall and loose builds. No hangar, other equipment or stage replay.
 const Layout = preload("res://scripts/hangar_layout.gd")
 const Mirror = preload("res://scripts/mirrored_sources.gd")
-const WIDTHS = {"foot":2.8,"hip_legs":3.0,"torso":2.0,"arms":3.0,"head":3.0}
-const PREFIX = {"FA":"foot","PV":"hip_legs","LG":"hip_legs","CH":"torso","BP":"torso","SH":"arms","PD":"arms","HD":"head"}
+## One parts hall (reorganise 2026-12-22): six aisles in build order from the
+## Foot Bay end, each at least this wide; a family's aisles by its prefix.
+const WIDTH = 2.85
+const PREFIX = {"FA":["foot_1","foot_2"],"PV":["hip_1","hip_2"],"LG":["limbs_torso"],"CH":["limbs_torso"],"BP":["limbs_torso"],"SH":["limbs_torso"],"PD":["limbs_torso"],"HD":["head"]}
 
 class Fixture extends "res://scripts/workshop.gd":
 	func _ready() -> void:pass
@@ -82,18 +84,24 @@ func setup() -> void:
 	game.started = true
 	game.paused = false
 
-func section_of(family: String) -> String:
-	if family in ["W-12","W-24","H-12030","H-12050"]:return "fasteners"
-	if family in ["H-12040","H-24070","H-24120"]:return "foot"
-	if family in ["H-36090","W-36"]:return "hip_legs"
-	return PREFIX.get(family.get_slice("-",0),"")
+func sections_of(family: String) -> Array:
+	if family in ["W-12","W-24","H-12030","H-12050"]:return ["fasteners"]
+	if family in ["H-12040","H-24060","H-24070","H-24120","H-36140","S-12050"]:return PREFIX.FA
+	if family in ["H-36090","W-36"]:return PREFIX.LG
+	return PREFIX.get(family.get_slice("-",0),[])
+
+## The hall or cart column that holds a family.
+func column_of(family: String) -> Dictionary:
+	for column in hall.columns+game.leg_content.get("hip_kit_columns",[]):
+		if family in column.families:return column
+	return {}
 
 func stock() -> void:
 	var bins := {}
 	var errors := []
 	var scaled := []
-	# The frame-up hip's own parts stock its kit line beside the heavy module
-	# rig (hip-workshop.json kit_columns), not the hall.
+	# The cylinder jig's own parts stock its kit cart (hip-workshop.json
+	# kit_columns); the hip rig's kit is in the hall's hip aisles.
 	var kit := {}
 	for column in game.leg_content.get("hip_kit_columns",[]):
 		for family in column.families:
@@ -102,25 +110,22 @@ func stock() -> void:
 		if not node.has_meta("bin_kind"):continue
 		var kind: String = node.get_meta("bin_kind")
 		var part: Dictionary = game.model.definitions.parts[kind]
-		var section := "hip_kit" if kit.has(part.family) else section_of(part.family)
-		var foot_kit: bool = node.get_meta("kit",false)
-		var drawer: bool = part.carry_class=="pocket" or foot_kit and node.name.begins_with("Drawer_")
-		if foot_kit:
-			# Foot Bay kit racks stand by the foot rig, not in the hall's foot aisle.
-			var rect: Array = hall.kit_columns.filter(func(c):return node.global_position.x>=c.x0-.01 and node.global_position.x<=c.x1+.01 and node.global_position.z>=c.z0-.01 and node.global_position.z<=c.z1+.01)
-			if rect.is_empty() or bins.has(kind) or game.bins.get(kind)!=node:errors.append(kind)
-			bins[kind]=true
-			continue
-		if bins.has(kind) or game.bins.get(kind)!=node or node.get_meta("section")!=section or section.is_empty():errors.append(kind)
+		var allowed: Array = ["hip_kit"] if kit.has(part.family) else sections_of(part.family)
+		var section: String = node.get_meta("section")
+		# Compact cabinets keep small hand parts in drawers too; elsewhere a
+		# drawer holds exactly the pocket parts.
+		var column: Dictionary = column_of(part.family)
+		var drawer: bool = part.carry_class=="pocket" or column.get("type","")=="c"
+		if bins.has(kind) or game.bins.get(kind)!=node or section not in allowed:errors.append(kind)
 		if node.get_meta("drawer")!=drawer or node.has_node("ShelfPart")==drawer or not node.has_meta("cabinet"):errors.append(kind+" drawer")
 		if node.get_node("PartID").text!=part.family or node.find_children("*","Label3D",true,false).any(func(l):return l.text.ends_with("available")):errors.append(kind)
 		var aim: Vector3 = node.global_transform*Vector3(0,.13,.27)
 		if section=="hip_kit":
-			var column: Dictionary = kit[part.family]
+			var cart: Dictionary = kit[part.family]
 			var at: Vector3 = node.global_position
-			if at.x<column.x0-.05 or at.x>column.x1+.05 or at.z<column.z0-.05 or at.z>column.z1+.05:errors.append(kind+" outside its kit column")
+			if at.x<cart.x0-.05 or at.x>cart.x1+.05 or at.z<cart.z0-.05 or at.z>cart.z1+.05:errors.append(kind+" outside its kit column")
 		elif section=="fasteners":
-			if not node.global_basis.z.is_equal_approx(Vector3.BACK) or absf(aim.z+3.73)>.001:errors.append(kind)
+			if not node.global_basis.z.is_equal_approx(Vector3.BACK) or absf(aim.z-(hall.fasteners.z1-.03))>.001:errors.append(kind)
 		else:
 			var aisle: Dictionary = hall.sections.filter(func(a):return a.id==section).front()
 			var inside: Vector3 = aim+node.global_basis.z*.1
@@ -147,11 +152,11 @@ func stock() -> void:
 	expect(errors.is_empty(),"Family, facing, section, label, count and drawer/shelf contract: "+str(errors))
 
 func panel_racks() -> void:
-	var locations := {
-		"PD-100-A":Vector3(3.8,.35,-4.85), "PD-100-B":Vector3(3.8,.35,-6.45),
-		"HD-110":Vector3(4.4,.35,-4.85), "HD-100":Vector3(4.4,.35,-6.45),
-		"HD-120":Vector3(8,.35,-4.85),
-	}
+	# Each on its column's low deck, at the column's centre.
+	var locations := {}
+	for family in ["PD-100-A","PD-100-B","HD-110","HD-100","HD-120"]:
+		var column: Dictionary = column_of(family)
+		locations[family] = Vector3((column.x0+column.x1)/2,.35,(column.z0+column.z1)/2)
 	expect(game.storage.find_children("PanelRail","MeshInstance3D",true,false).size()==3,"Three single-panel racks")
 	for family in locations:
 		var bin: Node3D = game.bins[game.storage.by_family[family]]
@@ -211,18 +216,19 @@ func geometry() -> void:
 	expect(errors.is_empty(),"All hall meshes and solids respect 3.2 m height and stand spheres: "+str(errors))
 	for aisle in hall.sections:
 		var region := AABB(Vector3(aisle.x0,.02,aisle.z0),Vector3(aisle.x1-aisle.x0,2.36,aisle.z1-aisle.z0)).grow(-.0001)
-		expect(aisle.x1-aisle.x0>=WIDTHS[aisle.id]-.0001 and not obstacles.any(func(box):return box.intersects(region)),aisle.title+" has its full clear width")
+		expect(aisle.x1-aisle.x0>=WIDTH-.0001 and not obstacles.any(func(box):return box.intersects(region)),aisle.title+" has its full clear width")
 	for id in ["left_pauldron","right_pauldron"]:
 		var task: Dictionary = layout.crane.tasks[id]
-		var at := Vector3(-.2 if id=="left_pauldron" else 4.2,1.45,0)
+		var stand: Dictionary = hall.stands.filter(func(s):return s.id==id+"_store").front()
+		var at := Vector3(stand.x,1.45,stand.z)
 		var record: Dictionary = game.config.parents.filter(func(p):return p.id==id).front()
 		var correct := AssemblyRuntime.vec(record.home).is_equal_approx(at) and AssemblyRuntime.vec(task.source_pose.position).is_equal_approx(at)
 		var supports := 0
 		for solid in layout.workshop.solids:
 			if not solid.id.begins_with(id+"_store_"):continue
 			supports += 1
-			correct = correct and is_equal_approx(solid.position[0],at.x+(-.575 if id=="left_pauldron" else .575)) and is_equal_approx(absf(solid.position[2]),.43)
-		expect(correct and supports==4 and AssemblyRuntime.vec(task.route_positions[0]).is_equal_approx(at) and AssemblyRuntime.vec(task.route_positions[1]).is_equal_approx(Vector3(at.x,18.7,0)),id+" home, posts, saddles, source and lift agree")
+			correct = correct and is_equal_approx(solid.position[0],at.x+(-.575 if id=="left_pauldron" else .575)) and is_equal_approx(absf(solid.position[2]-at.z),.43)
+		expect(correct and supports==4 and AssemblyRuntime.vec(task.route_positions[0]).is_equal_approx(at) and AssemblyRuntime.vec(task.route_positions[1]).is_equal_approx(Vector3(at.x,18.7,at.z)),id+" home, posts, saddles, source and lift agree")
 		# Conservative swept boxes include the two spreader ends and cables.
 		var clear := true
 		for i in task.route_positions.size()-1:
@@ -232,7 +238,11 @@ func geometry() -> void:
 		expect(clear and is_equal_approx(task.sweep_radius,1.2),id+" route clears hall and benches")
 
 func builds() -> void:
-	var homes := {"pitch":Vector2(-5.45,0),"roll_drive":Vector2(19.5,.1),"toe_drive":Vector2(22.7,.1),"junction_box":Vector2(20.62,-.12)}
+	# Each from its bench's west and north edges (author_pitch_actuator.py, author_foot_build.py).
+	var on_bench := func(id: String, dx: float, dz: float) -> Vector2:
+		var b: Dictionary = hall.benches.filter(func(b):return b.id==id).front()
+		return Vector2(b.x0+dx,b.z0+dz)
+	var homes := {"pitch":on_bench.call("bench_2",2.35,.3),"roll_drive":on_bench.call("bench_3",1.3,.4),"toe_drive":on_bench.call("bench_4",1.3,.4),"junction_box":on_bench.call("bench_3",2.42,.18)}
 	expect(hall.starts.size()==4,"The pitch motor and the foot bench interludes start on benches")
 	for start in hall.starts:
 		var bench: Dictionary = hall.benches.filter(func(b):return start.x>b.x0 and start.x<b.x1 and start.z>b.z0 and start.z<b.z1).front()
@@ -345,7 +355,7 @@ func recover_motor() -> void:
 		motor.angular_velocity.is_zero_approx(),"Recovered motor returns flat to its workbench")
 
 func controls() -> void:
-	expect(game.stations.keys().filter(func(id):return id.begins_with("prep"))==["prep","prep2","prep3","prep4","prep7","prep8","prep9","prep10","prep5","prep6"] and stands.controls().size()==20,"Four hall stands, four Foot Bay stands and the orientation room's two, each with two controls")
+	expect(game.stations.keys().filter(func(id):return id.begins_with("prep"))==["prep","prep2","prep3","prep4","prep7","prep8","prep9","prep10","prep5","prep6"] and stands.controls().size()==20,"Eight Foot Bay stands and the orientation room's two, each with two controls")
 	var station: Node3D = game.stations.prep4
 	expect(game.automation.suspend_at_station("junction_box","prep4").is_empty(),"The junction box fits the fourth stand")
 	var input := InputEventMouseMotion.new()

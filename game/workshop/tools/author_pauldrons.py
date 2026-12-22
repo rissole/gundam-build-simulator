@@ -6,7 +6,13 @@ The chest owns the mounting recipe; the prepared arm owns the threaded bosses.
 import math
 
 
-STORES = {"left": (-.2, 0.), "right": (4.2, 0.)}
+import workshop_zones
+
+# Both stands in the module stores, west of the Heavy Module Bay (reorganise
+# 2026-12-22: they stood in front of the parts hall).
+# Each ride platform hangs outboard of its pauldron (left west, right east),
+# so the stands stand apart in x and z.
+STORES = {"left": workshop_zones.at("pauldrons"), "right": workshop_zones.at("pauldrons", -3.0, 3.5)}
 
 
 def pose(at):

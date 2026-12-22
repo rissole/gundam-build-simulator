@@ -37592,298 +37592,6 @@
  "kit_columns": [
   {
    "section": "hip_kit",
-   "face": "east",
-   "type": "d",
-   "families": [
-    "PV-H36120",
-    "PV-H36160",
-    "PV-H24080"
-   ],
-   "label": "",
-   "x0": -2.4,
-   "x1": -1.8,
-   "z0": 4.0,
-   "z1": 4.8,
-   "facing": "east"
-  },
-  {
-   "section": "hip_kit",
-   "face": "east",
-   "type": "d",
-   "families": [
-    "PV-P40120",
-    null,
-    null
-   ],
-   "label": "",
-   "x0": -2.4,
-   "x1": -1.8,
-   "z0": 4.8,
-   "z1": 5.6,
-   "facing": "east"
-  },
-  {
-   "section": "hip_kit",
-   "face": "east",
-   "type": "s",
-   "families": [
-    "PV-115",
-    "PV-104",
-    "PV-401"
-   ],
-   "label": "",
-   "x0": -2.4,
-   "x1": -1.8,
-   "z0": 5.6,
-   "z1": 6.4,
-   "facing": "east"
-  },
-  {
-   "section": "hip_kit",
-   "face": "east",
-   "type": "s",
-   "families": [
-    "PV-301",
-    "PV-302",
-    "PV-303"
-   ],
-   "label": "",
-   "x0": -2.4,
-   "x1": -1.8,
-   "z0": 6.4,
-   "z1": 7.2,
-   "facing": "east"
-  },
-  {
-   "section": "hip_kit",
-   "face": "east",
-   "type": "s",
-   "families": [
-    "PV-311",
-    "PV-314",
-    "PV-313"
-   ],
-   "label": "",
-   "x0": -2.4,
-   "x1": -1.8,
-   "z0": 7.2,
-   "z1": 8.0,
-   "facing": "east"
-  },
-  {
-   "section": "hip_kit",
-   "face": "east",
-   "type": "s",
-   "families": [
-    "PV-312",
-    "PV-321",
-    "PV-404"
-   ],
-   "label": "",
-   "x0": -2.4,
-   "x1": -1.8,
-   "z0": 8.0,
-   "z1": 8.8,
-   "facing": "east"
-  },
-  {
-   "section": "hip_kit",
-   "face": "east",
-   "type": "s",
-   "families": [
-    "PV-502",
-    "PV-511",
-    null
-   ],
-   "label": "",
-   "x0": -2.4,
-   "x1": -1.8,
-   "z0": 8.8,
-   "z1": 9.6,
-   "facing": "east"
-  },
-  {
-   "section": "hip_kit",
-   "face": "east",
-   "type": "L",
-   "families": [
-    "PV-101",
-    "PV-102-L"
-   ],
-   "label": "",
-   "x0": -2.4,
-   "x1": -1.8,
-   "z0": 9.6,
-   "z1": 11.2,
-   "facing": "east"
-  },
-  {
-   "section": "hip_kit",
-   "face": "east",
-   "type": "L",
-   "families": [
-    "PV-102-R",
-    "PV-111"
-   ],
-   "label": "",
-   "x0": -2.4,
-   "x1": -1.8,
-   "z0": 11.2,
-   "z1": 12.8,
-   "facing": "east"
-  },
-  {
-   "section": "hip_kit",
-   "face": "east",
-   "type": "L",
-   "families": [
-    "PV-400",
-    "PV-103"
-   ],
-   "label": "",
-   "x0": -2.4,
-   "x1": -1.8,
-   "z0": 14.2,
-   "z1": 15.8,
-   "facing": "east"
-  },
-  {
-   "section": "hip_kit",
-   "face": "east",
-   "type": "L",
-   "families": [
-    "PV-403",
-    "PV-330"
-   ],
-   "label": "",
-   "x0": -2.4,
-   "x1": -1.8,
-   "z0": 15.8,
-   "z1": 17.4,
-   "facing": "east"
-  },
-  {
-   "section": "hip_kit",
-   "face": "east",
-   "type": "L",
-   "families": [
-    "PV-530-L",
-    "PV-530-R"
-   ],
-   "label": "",
-   "x0": -2.4,
-   "x1": -1.8,
-   "z0": 17.4,
-   "z1": 19.0,
-   "facing": "east"
-  },
-  {
-   "section": "hip_kit",
-   "face": "east",
-   "type": "L",
-   "families": [
-    "PV-505",
-    "PV-520"
-   ],
-   "label": "",
-   "x0": -2.4,
-   "x1": -1.8,
-   "z0": 19.0,
-   "z1": 20.6,
-   "facing": "east"
-  },
-  {
-   "section": "hip_kit",
-   "face": "east",
-   "type": "L",
-   "families": [
-    "PV-540",
-    "PV-541"
-   ],
-   "label": "",
-   "x0": -2.4,
-   "x1": -1.8,
-   "z0": 20.6,
-   "z1": 22.2,
-   "facing": "east"
-  },
-  {
-   "section": "hip_kit",
-   "face": "east",
-   "type": "L",
-   "families": [
-    "PV-542-L",
-    "PV-542-R"
-   ],
-   "label": "",
-   "x0": -2.4,
-   "x1": -1.8,
-   "z0": 22.2,
-   "z1": 23.8,
-   "facing": "east"
-  },
-  {
-   "section": "hip_kit",
-   "face": "east",
-   "type": "L",
-   "families": [
-    "PV-550",
-    "PV-551"
-   ],
-   "label": "",
-   "x0": -2.4,
-   "x1": -1.8,
-   "z0": 23.8,
-   "z1": 25.4,
-   "facing": "east"
-  },
-  {
-   "section": "hip_kit",
-   "face": "east",
-   "type": "L",
-   "families": [
-    "PV-552-L",
-    "PV-552-R"
-   ],
-   "label": "",
-   "x0": -2.4,
-   "x1": -1.8,
-   "z0": 25.4,
-   "z1": 27.0,
-   "facing": "east"
-  },
-  {
-   "section": "hip_kit",
-   "face": "east",
-   "type": "L",
-   "families": [
-    "PV-521-L",
-    "PV-510-L"
-   ],
-   "label": "",
-   "x0": -2.4,
-   "x1": -1.8,
-   "z0": 27.0,
-   "z1": 28.6,
-   "facing": "east"
-  },
-  {
-   "section": "hip_kit",
-   "face": "east",
-   "type": "L",
-   "families": [
-    "PV-521-R",
-    "PV-510-R"
-   ],
-   "label": "",
-   "x0": -2.4,
-   "x1": -1.8,
-   "z0": 28.6,
-   "z1": 30.2,
-   "facing": "east"
-  },
-  {
-   "section": "hip_kit",
    "face": "back",
    "type": "s",
    "families": [
@@ -37945,6 +37653,148 @@
    "z1": 21.1,
    "facing": "north"
   }
+ ],
+ "hall_modules": [
+  [
+   "d",
+   [
+    "PV-H36120",
+    "PV-H36160",
+    "PV-H24080"
+   ]
+  ],
+  [
+   "d",
+   [
+    "PV-P40120",
+    null,
+    null
+   ]
+  ],
+  [
+   "s",
+   [
+    "PV-115",
+    "PV-104",
+    "PV-401"
+   ]
+  ],
+  [
+   "s",
+   [
+    "PV-301",
+    "PV-302",
+    "PV-303"
+   ]
+  ],
+  [
+   "s",
+   [
+    "PV-311",
+    "PV-314",
+    "PV-313"
+   ]
+  ],
+  [
+   "s",
+   [
+    "PV-312",
+    "PV-321",
+    "PV-404"
+   ]
+  ],
+  [
+   "s",
+   [
+    "PV-502",
+    "PV-511",
+    null
+   ]
+  ],
+  [
+   "L",
+   [
+    "PV-101",
+    "PV-102-L"
+   ]
+  ],
+  [
+   "L",
+   [
+    "PV-102-R",
+    "PV-111"
+   ]
+  ],
+  [
+   "L",
+   [
+    "PV-400",
+    "PV-103"
+   ]
+  ],
+  [
+   "L",
+   [
+    "PV-403",
+    "PV-330"
+   ]
+  ],
+  [
+   "L",
+   [
+    "PV-530-L",
+    "PV-530-R"
+   ]
+  ],
+  [
+   "L",
+   [
+    "PV-505",
+    "PV-520"
+   ]
+  ],
+  [
+   "L",
+   [
+    "PV-540",
+    "PV-541"
+   ]
+  ],
+  [
+   "L",
+   [
+    "PV-542-L",
+    "PV-542-R"
+   ]
+  ],
+  [
+   "L",
+   [
+    "PV-550",
+    "PV-551"
+   ]
+  ],
+  [
+   "L",
+   [
+    "PV-552-L",
+    "PV-552-R"
+   ]
+  ],
+  [
+   "L",
+   [
+    "PV-521-L",
+    "PV-510-L"
+   ]
+  ],
+  [
+   "L",
+   [
+    "PV-521-R",
+    "PV-510-R"
+   ]
+  ]
  ],
  "kit_rotations": {
   "PV-101": [

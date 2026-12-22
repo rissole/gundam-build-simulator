@@ -124,7 +124,7 @@ def extend(assets, trial, kinds, left_leg, pelvis, canonical_parts, source_recor
     trial["parents"] += [dict(id="right_leg",definition="right_leg",label="Structural right leg",
         location="support:leg_queue_right",home=list(layout["workshop"]["foot_dispatch"]["sole_route"][-1]["position"]),rotation_degrees=[90,0,0]),
         dict(id="right_foot",definition="right_foot",label="Prepared right foot",location="support:right_foot_store",
-             home=[-7,2,12.3],frame_offset=[0,-.8,.7],mirror_context_of="foot")]
+             home=list(layout["workshop"]["foot_storage"]["right_foot"]["position"]),frame_offset=[0,-.8,.7],mirror_context_of="foot")]
     trial["builds"]=[]
     for build in foot_scenario["builds"]:
         record=deepcopy(build);record["id"]=assembly_ids[build["id"]];record["definition"]=definitions[build["definition"]]

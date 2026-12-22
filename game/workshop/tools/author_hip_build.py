@@ -972,30 +972,18 @@ def kit_modules(parts, families, line):
 
 
 def kit_columns(parts, families):
-    """Free-standing hip kit racks: rig parts west of the Heavy Module Bay,
-    cylinder parts beside the cylinder jig. Same column records as the parts hall."""
+    """The hip's kit: the rig parts' modules go to the parts hall's hip aisles
+    (author_workshop_blockout.py places them, user decision 2026-12-22: one
+    parts hall); the cylinder parts stand on the jig's kit cart, facing the jig
+    (north). Same column records as the parts hall."""
     columns = []
-    # West rack: a line facing east (+X) at x -2.4..-1.8, from z 4.0 northward,
-    # with a gap where the gallery stair comes down.
-    x0, x1, z = r(BX - 5.65), r(BX - 5.05), r(BZ - 9.0)
-    gap = (REAR_Z - .6, REAR_Z + .6)
-    for module, families_ in kit_modules(parts, families, "rig"):
-        width = 1.6 if module == "L" else .8
-        if z < gap[1] and z + width > gap[0]:
-            z = gap[1]
-        columns.append(dict(section="hip_kit", face="east", type=module, families=families_, label="",
-                            x0=x0, x1=x1, z0=round(z, 3), z1=round(z + width, 3), facing="east"))
-        z += width
-    rig_end = z
-    # Jig cart: a short line behind the jig, facing it (north). The head's
-    # rear stores stand in front of the jig (z 16.4..18.0).
     x = CYL[0] - .6
     for module, families_ in kit_modules(parts, families, "cylinder"):
         width = 1.6 if module == "L" else .8
         columns.append(dict(section="hip_kit", face="back", type=module, families=families_, label="",
                             x0=round(x, 3), x1=round(x + width, 3), z0=r(CYL[1] + 1.2), z1=r(CYL[1] + 1.8), facing="north"))
         x += width
-    return columns, rig_end
+    return columns, [[module, families_] for module, families_ in kit_modules(parts, families, "rig")]
 
 
 # ---------------------------------------------------------------- equipment
@@ -1113,7 +1101,7 @@ def document():
         group = "cylinder" if record["part_id"] in {"PV-202", "PV-203", "PV-204", "PV-205", "PV-206", "PV-207", "PV-208", "PV-209", "PV-402"} else "rig"
         if record["part_id"] not in families[group]:
             families[group].append(record["part_id"])
-    columns, _ = kit_columns(doc.parts, families)
+    columns, hall_modules = kit_columns(doc.parts, families)
     # Page order per stage, for the manual chapters and the checks.
     chapters = {}
     for stage, owner, index in hip.order:
@@ -1152,6 +1140,9 @@ def document():
         crane_rigging=dict(assemblies=["hip_socket_l", "hip_socket_r", "hip_yaw", "hip_lean"],
                            assembly_ids=["socket_l", "socket_r", "yaw", "lean"], parts=["pv-300"], item_ids=["PV-300__001"]),
         kit_columns=columns,
+        # The rig parts' kit modules, in their fixed slot order, for the parts
+        # hall's hip aisles (author_workshop_blockout.parts_hall places them).
+        hall_modules=hall_modules,
         # Long parts lie across their shelf and plates stand on edge, so each
         # sits within the 0.54 m shelf depth.
         kit_rotations={**{f: [0, 90, 0] for f in ("PV-101", "PV-102-L", "PV-102-R", "PV-104", "PV-542-L", "PV-542-R", "PV-552-L", "PV-552-R",

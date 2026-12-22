@@ -136,10 +136,11 @@ class Continuity(unittest.TestCase):
     # 0.15 m along it (4.9 -> 4.75), its clevis D bracket clear of C01's empty
     # spreader bar as the ride steps down beside the jig. The forefoot's first
     # rail rests there too (0.86 -> 0.921 m; it had sunk 60 mm into the top).
+    # The bench builds follow their benches into the Foot Bay (reorganise 2026-12-22).
     HOMES = {'ring': ([11.75, 0.958, 2.75], None), 'forefoot': ([11.75, 0.921, 3.85], [0, 0, 0]),
-             'roll_drive': ([19.5, 0.86177, 0.1], [0, 0, 90]), 'toe_drive': ([22.7, 0.86177, 0.1], [0, 0, 90]),
-             'junction_box': ([20.62, 0.86, -0.12], None), 'adapter': ([11.75, 1.13, 4.75], None),
-             'pitch': ([-5.45, 0.86177, 0.0], [0, 0, 90])}
+             'roll_drive': ([19.3, 0.86177, 1.75], [0, 0, 90]), 'toe_drive': ([21.9, 0.86177, 1.75], [0, 0, 90]),
+             'junction_box': ([20.42, 0.86, 1.53], None), 'adapter': ([11.75, 1.13, 4.75], None),
+             'pitch': ([20.35, 0.86177, 4.3], [0, 0, 90])}
     # FA-01 source origins (foot-fa01.glb, the pitch pose overlay for FA-513__001)
     # of the frames that place the foot on its equipment: the build roots, the
     # C01 cradle and the adapter the leg docks on.

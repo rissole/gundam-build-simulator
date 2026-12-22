@@ -46,8 +46,9 @@ func run() -> void:
 	var pose: Transform3D = game.components.slot_pose("pitch","FA-526__001")
 	await expect_bearing(game,"FA-526__001",point+Vector3(0.9,0.35,0.55),"Standing view from the open side of stand C previews the base eye bearing")
 	# The old +X stance put the player inside the new bench at Z .481.
-	# Keep the capsule (.26 m) beyond the front edge at Z .5 for both sides.
-	var front := Vector3(0,0,.8-point.z)
+	# Keep the capsule (.26 m) beyond the bench's front edge for both sides.
+	var bench: Dictionary = preload("res://scripts/hangar_layout.gd").layout().workshop.parts_hall.benches.filter(func(b):return b.id=="bench_2").front()
+	var front := Vector3(0,0,bench.z1+.3-point.z)
 	await expect_bearing(game,"FA-526__001",point+pose.basis.x*.9+front,"Looking into one bore opening previews the base eye bearing")
 	await expect_bearing(game,"FA-526__001",point-pose.basis.x*.9+front,"Looking into the other bore opening previews the base eye bearing")
 	var barrel: Vector3 = point+pose.basis.y*1.2

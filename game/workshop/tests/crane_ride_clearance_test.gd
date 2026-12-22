@@ -25,7 +25,6 @@ const KNOWN := {
 	"right_shin pickup":"the left spar waits on its rack until the left leg takes it; judged and ridden in right_leg_build (crane_ride_right_leg_test)",
 	"head_top_to_fixture pickup":"the left leg gallery's stair; clear in the right_arm stage",
 	"head_crown_to_fixture pickup":"the left leg gallery's deck; clear in the right_arm stage",
-	"head_baseplate_to_fixture seat":"open, out of scope until the head is built: the seated platform overlaps the hall's PV-111 shelf",
 	"backpack pickup":"open, out of scope until the backpack is built: the hip gallery's east deck (x 5.6-6.5, z 12-14.6) under the platform, in every stage",
 	"head_baseplate pickup":"open, out of scope until the head is built: the hip gallery's east deck under the platform, in every stage",
 	"head_top pickup":"open, out of scope until the head is built: the hip gallery's east deck under the platform, in every stage",
