@@ -15,6 +15,8 @@
 5 Pitch actuator service with armour off (review 08a r1): A's pin set and B's bolts out, B riding
   on the rod eye. Tilt 0.74 deg about the base eye with a 7.7 mm slide along the actuator axis
   (B rises 12 mm off its 10 mm key, no Y motion), +160 along the axis, then +Z: clear >= 500 mm.
+6 Roll actuator service with armour off, both pin sets and FA-606__002 out. Slide -Y 80,
+  lift >= 500, then unbolt C, drop 15 and slide -Y 1200.
 World mm in reports. Exits 1 on any failure.
 """
 import math, sys
@@ -68,7 +70,7 @@ core = meshes('ankle-core')
 context = meshes('rear-frame', 'forefoot-frame', 'rear-fittings', 'junction-box')
 shells = meshes('shells')
 S = {o.name: Skin(o) for o in hw + core + context + shells}
-by_id = {o.name: o for o in hw + core}
+by_id = {o.name: o for o in hw + core + meshes('ankle-mounts')}
 
 
 def cast(names, p, d, far):
@@ -206,7 +208,7 @@ OUT = {'FA-221__001', 'FA-222__001', 'H-12030__029', 'W-12__053', 'H-24070__015'
        'W-24__025', 'W-24__026', 'FA-606__001'}
 names = {o.name for o in UNIT} | OUT
 ENV = {o.name: o for o in meshes('rear-frame', 'forefoot-frame', 'rear-fittings', 'junction-box', 'harnesses',
-                                 'ankle-core', 'ankle-hardware', 'lg01_calf', 'roll-actuator_base',
+                                 'ankle-core', 'ankle-hardware', 'ankle-mounts', 'lg01_calf', 'roll-actuator_base',
                                  'roll-actuator_rod', 'forefoot-actuator_base', 'forefoot-actuator_rod')
        if o.name not in names}
 
@@ -234,7 +236,7 @@ Pe, Re = V(bar['base_eye']), V(bar['rod_eye'])
 U = (Re - Pe).normalized()
 
 
-def touching(M):
+def touching(M, uv=uv, uf=uf, uo=uo, eo=eo, T_env=T_env):
     m = np.array(M)
     t = BVHTree.FromPolygons((uv @ m[:3, :3].T + m[:3, 3]).tolist(), uf)
     return {(uo[i], eo[j]) for i, j in t.overlap(T_env)}
@@ -269,5 +271,40 @@ if not blocked:
 need('pitch actuator out with B: key lift (tilt %.2f deg, slide %.1f), +u 160' % (beta, b * 1000),
      not blocked, 'blocked at step %d by %s' % blocked if blocked else 'clear')
 need('  then +Z (>= 500 mm)', not blocked and clear >= 500, '%d mm clear' % clear)
+# ---------------------------------------------------------------- 6 roll actuator and C, armour off
+# Leave pitch, forefoot and their plumbing installed. Release the roll
+# branch, both eye pins and their retainers. The C bolts come off after R.
+roll = meshes('roll-actuator')
+clevis = O['FA-220__003']
+fixed = meshes('rear-frame', 'forefoot-frame', 'rear-fittings', 'junction-box', 'harnesses',
+               'ankle-core', 'ankle-hardware', 'ankle-mounts', 'lg01_calf',
+               'forefoot-actuator', 'pitch-actuator')
+fixed = [o for o in fixed if o.name != 'FA-606__002' and o != clevis
+         and root(o).get('part_id') not in ('FA-221-B', 'FA-222-B')]
+
+
+def walk(label, unit, neighbours, legs):
+    uv, uf, uo = pack(unit)
+    ev, ef, eo = pack(neighbours)
+    T_env = BVHTree.FromPolygons(ev.tolist(), ef)
+    pos = V((0, 0, 0))
+    for direction, distance, required in legs:
+        clear = 0
+        for mm in [s for s in SAMPLES if s <= distance]:
+            hits = touching(Matrix.Translation(pos + direction * (mm / 1000)), uv, uf, uo, eo, T_env)
+            if hits:
+                break
+            clear = mm
+        need(label + ' ' + str(tuple(direction)), clear >= required,
+             '%g mm clear' % clear + (' then %s' % sorted(hits)[:3] if hits else ''))
+        if clear < distance:
+            return clear >= required
+        pos += direction * (distance / 1000)
+    return True
+
+
+back, up = V((0, -1, 0)), V((0, 0, 1))
+if walk('roll actuator', roll, fixed + [clevis], [(back, 80, 80), (up, 1200, 500)]):
+    walk('C', [clevis], [o for o in fixed if root(o) != clevis], [(-up, 15, 15), (back, 1200, 1200)])
 print('FAIL %s' % fails if fails else 'PASS')
 sys.exit(1 if fails else 0)

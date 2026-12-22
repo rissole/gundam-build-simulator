@@ -5,7 +5,7 @@
 Reads the actuators from actuators.blend read-only. Distances in mm: nearest surface between
 vertex/face-centre samples and BVHs, both ways; overlap from BVH triangle tests. Exits 1 on a
 miss: pitch >= 10 to frame/ring/guards, >= 8 to the plate, plate +Z lift clear at -20/0/+20 (past
-the actuator, clevis B with its pin set and bolts, and the rear ankle hardware),
+the actuator, ankle mounts, clevis B with its pin set and bolts, and rear ankle hardware),
 roll >= 10 to the cradle, forefoot >= 10 to FA-102 outside the bracket seat, cradle >= 16 to
 the plate and >= 25 to the guards outside 40 mm of receivers.
 """
@@ -130,6 +130,21 @@ pl = O['FA-401-L__001']
 # ... and past clevis B with its eye pin, keeper and bolts (ring) and the rear ankle hardware (review 08a r1)
 on_ring = [O['FA-220__002']] + [o for o in HW if o['motion_group'] == 'ring']
 static = [O['FA-220__001']] + [o for o in HW if o['motion_group'] == 'rear']
+if 'ankle-mounts' in D.collections:
+    for o in D.collections['ankle-mounts'].objects:
+        (on_ring if o['motion_group']=='ring' else static).append(o)
+    # X is invariant in pitch. Bound new castings against the narrowest
+    # notch. Even the forward extreme of C's pin head stays behind Y -275,
+    # where the measured inner edge of the notch is at least X 623.
+    mounts = D.collections['ankle-mounts'].objects
+    reach = max(abs((o.matrix_world @ v.co).x) for o in mounts
+                if o['motion_group'] == 'ring' for v in o.data.vertices)
+    axis = V((470, 0, 300)).normalized()
+    pin_x = .500 + .0735 * axis.x + .044 * axis.z
+    pin_y = (-.450 + .044) * math.cos(math.radians(20)) + (.150 + .044) * math.sin(math.radians(20))
+    dist.at = 'mounts or C pin set'
+    need('ring mounts and C pin set to lift notch',
+         1000 * min(.590 - reach, (.623 if pin_y <= -.275 else .590) - pin_x), 10)
 ts = geo(static)[0]
 for phi in (-20, 0, 20):
     mv, _ = pose('pitch', Matrix.Identity(4), B, E, ring_m(phi) @ E)

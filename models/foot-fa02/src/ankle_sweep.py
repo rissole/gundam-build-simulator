@@ -83,6 +83,13 @@ def main():
             label=key+('Eye' if o.name.startswith(('FA-525','FA-526','FA-527')) or o.get('owner','').startswith('FA-525') else '')
             groups.setdefault(label,[]).append(o)
             motion[label]=key
+    mounts={}
+    if 'ankle-mounts' in C:
+        for o in meshes('ankle-mounts'):
+            label=o['part_id']
+            mounts[label]=o
+            groups[label]=[o]
+            motion[label]={'rear':'rear','ring':'pitch'}[o['motion_group']]
     surf={k:Surface(v) for k,v in groups.items()}
     def minimum(a,b,req=0):
         # Cancel common rotations. Prune blocks of samples using the maximum
@@ -146,6 +153,27 @@ def main():
                 for g in sorted(new):minimum(label,g,0 if (label,g) in mates else 10)
         for shell in shells:
             for g in sorted(new):minimum(shell,g,25)
+    # Stops are tested against the complete casting carrying the tab. A
+    # separate limit sample prevents an early minimum hiding a missed stop.
+    limits={'FA-230-A':('ring',20,0),'FA-230-B':('ring',-20,0),
+            'FA-230-C':('adapter',0,10),'FA-230-D':('adapter',0,-10)}
+    for i,k in enumerate(mounts):
+        target=None
+        if k in limits:
+            target,phi,rho=limits[k]
+            trans=states[phi,rho][0]
+            rel=trans[motion[k]].inverted()@trans[motion[target]]
+            d=gap(surf[k],surf[target],rel,.01)
+            ok=.0002<=d<=.001 and minimum(k,target)>=d-1e-6
+            print('PASS' if ok else 'FAIL',k,'limit',phi,rho,round(d*1000,3),'mm')
+            if not ok:bad.append(k+' limit')
+        host='frame' if motion[k]=='rear' else 'ring'
+        for h in ['frame','shin',*parts,*new,*list(mounts)[:i]]:
+            if h not in (host,target):minimum(k,h,1 if k in limits else 0)
+        for h in shells:minimum(k,h,25)
+        for h in groups:
+            if h.startswith(('Pbase','Prod','Rbase','Rrod')):
+                minimum(h,k,0 if (h,k)==('RbaseEye','FA-220-C') else 10)
     print(len(grid),'poses; failures',bad,flush=True)
     if bad:raise RuntimeError('ankle limits')
 if __name__=='__main__':main()
