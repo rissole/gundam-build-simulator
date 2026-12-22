@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Foot on FA-02 identities, Phase 1 — 2026-12-22](#foot-on-fa-02-identities-phase-1--2026-12-22): 10 open
+- [Foot on FA-02 identities, Phase 1 — 2026-12-22](#foot-on-fa-02-identities-phase-1--2026-12-22): 11 open
 - [Leg rig pass 2 — step cuts — 2026-12-22](#leg-rig-pass-2--step-cuts--2026-12-22): 7 open
 - [Pitch actuator on the FA-02 eye — 2026-12-22](#pitch-actuator-on-the-fa-02-eye--2026-12-22): 5 open
 - [Look-demo models: hip frame and right side — 2026-12-22](#look-demo-models-hip-frame-and-right-side--2026-12-22): 7 open
@@ -65,6 +65,8 @@ yet (126: the ankle core, clevises, stops, pins and some bolts) are still FA-01
 shapes where FA-01 put them, so 51 pairs visibly interpenetrate until the 08a
 and 08b models land. Fasteners aim and preview along the FA-02 hole axes.
 [Plan](fa02-identity-switch-plan.md) (Phase 1 notes).
+
+- [ ] **Known blocker until Phase 2:** the two pitch-pin caps on page K03 (FA-204__001/002) can't be fitted. Their FA-01 placeholders sit inside the FA-02 cradle, so the aim is obstructed (0 of about 400 viewpoints, on main before Phase 1 too). Phase 2 brings the accepted 08a models and fixes it; `foot_aim_visibility_test` lists them as its only known exception.
 
 Equipment moved to fit the larger FA-02 foot (no new controls, no new text):
 - foot jig rear jaws 72 mm further out (12 mm off FA-102's end brackets at
