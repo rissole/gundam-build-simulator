@@ -9,6 +9,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 
 - [Crane magnets engage and carry step — 2026-12-22](#crane-magnets-engage-and-carry-step--2026-12-22): 5 open
 - [Playtest 2026-12-22 (evening, local build)](#playtest-2026-12-22-evening-local-build): 6 open
+- [Cone points at the part's bin — 2026-12-22](#cone-points-at-the-parts-bin--2026-12-22): 4 open
 - [Ankle braces resized for the FA-02 foot — 2026-12-22](#ankle-braces-resized-for-the-fa-02-foot--2026-12-22): 3 open (1 needs a design decision)
 - [Crane ride clearance: foot, legs and hip — 2026-12-22](#crane-ride-clearance-foot-legs-and-hip--2026-12-22): 6 open
 - [Foot on FA-02, Phase 3: right-foot shells — 2026-12-22](#foot-on-fa-02-phase-3-right-foot-shells--2026-12-22): 4 open
@@ -133,13 +134,56 @@ Check in play:
 The user's findings from the first look-demo playtest, in their words where quoted.
 
 - [x] **Hip cylinder batch couldn't start** ("fit the piston pin… pick up an item but nowhere to put it"). The cylinder jig stations' work volume (0.8 m) was smaller than the bare PV-201 barrel (0.846 m), so the jig refused it and no station cue showed. Fixed 6ea7a9b (1.5 m stations); routine `hip_cylinder_aim_visibility_test` added. Note: placing from right beside the jig's south edge while the barrel still swings can be refused "Blocked. Pull it clear first."; from the wheel side or a step back it places cleanly. Recheck in play; the right batch uses the same stations but has no own test yet.
-- [ ] **Guide cone for parts:** "the yellow cone doesn't appear when you need to pick up an item off a shelf… if I need a W-24, it should point me to the W-24 parts bin." In progress.
+- [ ] **Guide cone for parts:** "the yellow cone doesn't appear when you need to pick up an item off a shelf… if I need a W-24, it should point me to the W-24 parts bin." Built, awaiting playtest: [Cone points at the part's bin](#cone-points-at-the-parts-bin--2026-12-22).
 - [ ] **Crane engage magnets:** add an "engage magnets" control and step before lifting, mirroring release at landing. Built, awaiting recheck: [Crane magnets engage and carry step](#crane-magnets-engage-and-carry-step--2026-12-22).
 - [ ] **Crane manual order:** the step says hold C once magnets are engaged; it should first say to move the crane into position, then press C. Built, awaiting recheck: the new "Carry the load into position" step comes before hold C ([same section](#crane-magnets-engage-and-carry-step--2026-12-22)).
 - [ ] **Workshop cluttered:** "so cluttered and messy, it needs a full resize reorganize pass". Queued until the build path is clear; must follow [the organisation strategy](workshop-organisation-strategy.md).
 - [ ] **Rig look:** "the mecha model is BEAUTIFUL, but the rigs are diabolically ugly". Full model pass of rigs, holders and controls once the gameplay is clear.
 - [ ] **Rig feel:** the rig gameplay "devolved into just clicking next and pressing E on various latches". Redo toward the earlier hold-E-and-move-the-latch feel. Queued with the rig model pass.
 - [x] **Positive:** the FA-02 mecha model look.
+
+## Cone points at the part's bin — 2026-12-22
+
+Player finding (live playtest, 2026-12-22): "the arrow to guide players, the
+yellow cone, doesn't appear when you need to pick up an item off a shelf ...
+if I need a W-24, it should point me to the W-24 parts bin." Before, the cone
+only pointed at a held part's destinations and at cued controls; with empty
+hands a fitting step cued nothing.
+
+Built (`manual_placement_guidance.gd`, `pickup_source()`): while the tracked
+step's current fitting objective takes a part the player has in neither hand
+nor pocket, the cone (and the off-screen edge arrow) points at the nearest
+place stocking it: a bin, drawer or shelf with stock (parts hall, foot and hip
+kit racks), a part lying loose, or a build lying loose or on a stand (a kit
+table's ring or adapter, a bench's actuator, once prepared). Only parts whose
+connections the recipe would take now count (prerequisites fitted, no handling
+equipment). Empty bins are never cued. Once the part is in hand, or in any
+pocket even when another pocket is selected, the cue moves to its
+destinations as before. Aiming at the source hands over to its pickup outline
+and hides the cone, as aiming at a destination does. Crane and machine seats
+keep their control cues. No new text; no save change. The manual names no
+source, so "nearest" decides between places.
+
+Checked: `manual_placement_guidance_test` (stub: nearest, empty bin, waiting
+prerequisite, loose part, pocket, build, aim hand-over) and the new routine
+`manual_pickup_cue_test`: from the foot stage's save, through desktop input
+(E at the bin, pocket keys, Q), the foot's first rail (shelf), a forefoot
+bushing (compact kit drawer), the hip's pedestal (hip kit shelf) and the left
+leg's ankle washers (drawer, pocket): the cone over the bin with empty hands,
+over the destinations once taken; a dropped rail is the source when nearer, and
+its empty bin is never cued.
+
+- [ ] Empty-handed on a fitting step, the cone leads to the right bin from
+  anywhere in the hangar; taking the part moves it to where the part goes.
+- [ ] **Question (added without asking):** the cued bin also glows amber, as a
+  cued control does, because the cone hides within reach and a wall of drawers
+  then gives no clue which one. Keep the glow, or cone only?
+- [ ] Steps with several parts (a plate, then its washers and bolts) lead to
+  the nearest part that fits now; check that the order reads naturally, or
+  whether the cue should follow the manual's part order instead.
+- [ ] Holding the wrong carried part, the cone leads to the right bin; taking
+  a hand part there is refused with "Both hands are occupied" until the held
+  one is set down. Is that clear enough?
 
 ## Ankle braces resized for the FA-02 foot — 2026-12-22
 

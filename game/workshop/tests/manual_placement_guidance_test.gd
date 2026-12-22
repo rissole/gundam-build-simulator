@@ -13,11 +13,24 @@ class Progress extends RefCounted:
 	func evaluation(_owner: String,_page: int) -> Dictionary:return {"current":current}
 class Model extends RefCounted:
 	var assemblies={"frame":{"definition":"frame","slots":{"bolt_a":"","bolt_b":"","pin":"","arm":""}},"arm":{"definition":"arm","location":"loose","slots":{}}}
-	var items={"b1":{"kind":"bolt"},"p1":{"kind":"pin"}}
+	var items={"b1":{"kind":"bolt","location":"pocket"},"p1":{"kind":"pin","location":"pocket"}}
 	var blocked: Array=[]
 	var slots={"bolt_a":{"accepts":"bolt","pose_source":"bolt"},"bolt_b":{"accepts":"bolt","pose_source":"bolt"},"pin":{"accepts":"pin","pose_source":"pin"},"arm":{"assembly":"arm"}}
+	var pockets: Array[String]=["","","",""]
+	var held=""
+	var prepared=true
+	var definitions={"assemblies":{"arm":{},"frame":{}}}
 	func slot_definition(_owner: String,sid: String) -> Dictionary:return slots[sid]
 	func placement_error(_owner: String,sid: String,_what: String) -> String:return "Blocked" if sid in blocked else ""
+	func held_item() -> String:return held
+	func find_item(kind: String,location: String) -> String:
+		for uid in items:
+			if items[uid].kind==kind and items[uid].location==location:return uid
+		return ""
+	func count_at(kind: String,location: String) -> int:return items.values().filter(func(item):return item.kind==kind and item.location==location).size()
+	func milestone(_owner: String,_name: String) -> bool:return prepared
+	## The stub's own items, moved without an index to keep.
+	func put(uid: String,location: String) -> void:items[uid]["location"]=location
 class Components extends RefCounted:
 	var model: Model
 	var uid=""
@@ -62,6 +75,8 @@ class World extends Node3D:
 	var bodies={}
 	var stations={}
 	var builds={}
+	var bins={}
+	var loose={}
 	var targeting: RefCounted
 	var equipment: RefCounted
 	func held_build() -> String:return held
@@ -152,6 +167,7 @@ func run() -> void:
 	expect(not cue.assembly_ghost.visible,"Aiming at the build to pick it up hands over to its pickup outline")
 	game.target={}
 	turn_cue(cue)
+	pickup_cue(cue)
 	var passed=checks.all(func(check):return check.passed)
 	print("MANUAL_PLACEMENT_GUIDANCE ","PASS" if passed else "FAIL"," ",checks.size()," checks")
 	quit(0 if passed else 1)
@@ -192,3 +208,57 @@ func turn_cue(cue) -> void:
 	expect(cue.cue_marker.arc.visible,"Pointing the cone leaves the turn arc alone")
 	cue.cue_marker.clear()
 	expect(not cue.cue_marker.arc.visible,"Clearing the marker hides the arc too")
+
+## With nothing the objective takes in hand or pocket, the cue points at the
+## nearest place stocking it: a bin with stock, a loose part or a loose build.
+func pickup_cue(cue) -> void:
+	game.targeting=null;game.equipment=null;game.builds={};game.held=""
+	game.manual_progress.current=0;game.components.uid=""
+	game.model.assemblies.frame.slots.bolt_a="";game.model.assemblies.frame.slots.bolt_b="";game.model.assemblies.frame.slots.pin=""
+	game.model.items={"b1":{"kind":"bolt","location":"bin"},"b2":{"kind":"bolt","location":"bin"},"p1":{"kind":"pin","location":"bin"}}
+	for kind in ["bolt","pin"]:
+		var bin=StaticBody3D.new();game.add_child(bin);game.bins[kind]=bin
+		var face=MeshInstance3D.new();face.mesh=BoxMesh.new();face.mesh.size=Vector3(.4,.3,.5);bin.add_child(face)
+	game.bins.bolt.position=Vector3(10,0,0);game.bins.pin.position=Vector3(-10,0,0)
+	game.camera.position=Vector3(6,1,0);cue.update()
+	expect(cue.source.get("bin","")=="bolt" and cue.source.node==game.bins.bolt and cue.placements().is_empty(),"Empty hands: the cue's source is the nearest bin stocking a part the objective takes")
+	expect(cue.cue_marker.marker.visible and Vector2(cue.cue_marker.marker.global_position.x,cue.cue_marker.marker.global_position.z).is_equal_approx(Vector2(10,0)),"From afar, the cone hovers over that bin")
+	expect(cue.source_outline.focused==game.bins.bolt,"The bin glows as a cued control does")
+	game.camera.position=Vector3(-6,1,0);cue.update()
+	expect(cue.source.get("bin","")=="pin","The nearest of the bins stocking any part the objective takes")
+	game.model.put("p1","installed");cue.update()
+	expect(cue.source.get("bin","")=="bolt","An empty bin is never cued")
+	game.model.slots.pin["requires"]=["bolt_a"];game.model.put("p1","bin");cue.update()
+	expect(cue.source.get("bin","")=="bolt","A part whose connection waits on another is not fetched yet")
+	game.model.slots.pin.erase("requires")
+	var part=RigidBody3D.new();game.add_child(part);part.position=Vector3(-4,0,0)
+	var mesh=MeshInstance3D.new();mesh.mesh=BoxMesh.new();part.add_child(mesh)
+	game.model.items["b3"]={"kind":"bolt","location":"loose"};game.loose={"b3":part};cue.update()
+	expect(cue.source.get("loose","")=="b3","A loose part nearer than any bin is the source")
+	game.loose={};game.model.items.erase("b3");part.queue_free()
+	game.target={"type":"bin","kind":"pin"};cue.update()
+	expect(cue.source.get("bin","")=="pin" and cue.source_outline.focused==null and not cue.cue_marker.marker.visible,"Aiming at the cued bin hands over to its pickup outline")
+	game.target={}
+	game.model.put("b1","pocket");game.model.pockets[2]="bolt";cue.update()
+	expect(cue.source.is_empty() and sids(cue)==["bolt_a","bolt_b"],"A part the objective takes in a pocket, though another is selected, counts as in hand: its destinations glow")
+	game.model.put("b1","bin");game.model.pockets[2]=""
+	game.model.put("b1","held");game.model.held="b1";game.components.uid="b1";cue.update()
+	expect(cue.source.is_empty() and sids(cue)==["bolt_a","bolt_b"],"Holding the part, the cue is on its destinations")
+	game.model.put("b1","bin");game.model.held="";game.components.uid=""
+	game.model.blocked=["bolt_a","bolt_b","pin"];game.model.put("b1","held");game.model.held="b1";cue.update()
+	expect(cue.source.is_empty(),"A held part the objective takes is never fetched again, even where its seat refuses it now")
+	game.model.blocked=[];game.model.put("b1","bin");game.model.held=""
+	game.manual_progress.current=1;game.model.assemblies.arm.location="loose";game.builds={"arm":{}};game.model.slots.arm["milestone"]="prepared"
+	var arm_body=Node3D.new();game.add_child(arm_body);arm_body.position=Vector3(0,0,-8);game.bodies.arm=arm_body
+	cue.update()
+	expect(cue.source.get("build","")=="arm" and cue.assembly_ghost.visible and cue.source.point==Vector3(0,0,-8),"A build the objective mounts is the source and glows where it lies")
+	game.model.prepared=false;cue.update()
+	expect(cue.source.is_empty(),"An unprepared build is not fetched")
+	game.model.prepared=true;game.model.assemblies.arm.location="fixture";cue.update()
+	expect(cue.source.is_empty(),"A build held by a fixture is not fetched")
+	game.manual_progress.current=2;game.model.assemblies.arm.location="loose";cue.update()
+	expect(cue.source.is_empty(),"Machine-guided seats rely on their control cues")
+	game.manual_progress.current=0;game.manual_progress.locked=true;cue.update()
+	expect(cue.source.is_empty(),"A locked step fetches nothing")
+	game.manual_progress.locked=false
+	game.model.slots.arm.erase("milestone")

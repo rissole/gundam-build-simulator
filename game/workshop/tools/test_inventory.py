@@ -48,6 +48,7 @@ ROUTINE = (
     'manual_completion_test',
     'manual_control_guidance_test',
     'manual_placement_guidance_test',
+    'manual_pickup_cue_test',  # The cone points at the part's bin before pickup, then the destination (playtest 2026-12-22).
     'manual_objectives_test',
     'manual_panel_test',
     'manual_progress_test',
@@ -149,6 +150,7 @@ STAGED = {
     'hip_cylinder_aim_visibility_test': 'hip_cylinders_a',
     'hip_build_drive_test': 'hip_frame',
     'leg_rig_input_test': 'left_leg_build',
+    'manual_pickup_cue_test': 'foot',
 }
 
 
