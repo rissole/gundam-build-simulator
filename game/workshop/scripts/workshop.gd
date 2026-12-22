@@ -56,7 +56,7 @@ var gantry_dressing: RefCounted
 var builds: Dictionary = {}
 var bodies: Dictionary = {}
 var stations: Dictionary = {}
-var active_build: String = "pad_1"
+var active_build: String = ""
 var prepared_flags: Dictionary = {}
 var completed_flags: Dictionary = {}
 var automated_test: bool = false
@@ -445,7 +445,8 @@ func build_complete(owner: String) -> bool:
 func home_position(id: String) -> Vector3:
 	for build in config.builds:
 		if build.id == id:return Vector3(build.home[0],build.home[1],build.home[2])
-	return World.PAD_HOME
+	push_error("No home for build "+id)
+	return Vector3.ZERO
 
 func build_label(id: String) -> String:
 	for build in config.builds:

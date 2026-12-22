@@ -4,7 +4,6 @@ const FOOT_CENTER = Vector3(0,0.8,-0.7)
 const FOOT_POSITION = Vector3(2.3,2.0,-1.8)
 const PREP_BASIS = Basis(Vector3.RIGHT,-PI/2)
 const FOOT_BASIS = Basis(Vector3.BACK,PI) * Basis(Vector3.RIGHT,-PI/2)
-const PAD_HOME = Vector3(-10.1,.87,.1)
 ## Foot, pitch-actuator and pad families that keep their own collision proxies
 ## (base families: FA-401-L matches FA-401).
 const FOOT_COLLIDER_FAMILIES = ["FA-100","FA-101","FA-102","FA-103","FA-104","FA-105","FA-106","FA-200","FA-201","FA-300","FA-301","FA-302","FA-303","FA-304","FA-400","FA-401","FA-402","FA-403","FA-404"]

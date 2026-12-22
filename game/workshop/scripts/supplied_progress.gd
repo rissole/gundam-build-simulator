@@ -74,7 +74,6 @@ static func prepare(game: Node) -> void:
 			game.runtime.mount(owner,sid,children[index])
 		fill(game,owner)
 		game.refresh_assembly_collision(owner)
-	game.active_build = "pad_1"
 
 static func _check(error: String, label: String) -> void:
 	if not error.is_empty():push_error("Scenario staging could not "+label+": "+error)
