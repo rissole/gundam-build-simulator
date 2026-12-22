@@ -750,6 +750,12 @@ hardware, accepted at 4 in review r2) is in the game. Where it differs from
   (continuity test). Part numbers and drawer images ask
   `foot_sources.placeholder()` (still drawn by `pending.glb`), not
   `pending()` (pending at the switch). The numbers come out the same.
+- **Synced to the 08b simple parts** (c605995, Opus: re-exported frame, core
+  and hardware). The accepted hardware GLB now also brings the 08b eye pins,
+  keepers and fasteners: 109 pending ids are modelled. `pending.glb` holds 17
+  placeholders: clevises C, E and F, the six stops, and the leg-owned flange
+  washers and bolts (W-36, H-36090). `foot-fa02-mounts.glb` stays unaccepted,
+  and no id is in both `pending.glb` and an accepted GLB (`test_foot_sources`).
 - **Core prop.** The FA-02 cradle (since Phase 1) has two cross beams under the
   ring (|Y| 0.18–0.43, top Z642), and the rear rails' inner lugs reach
   |X| 0.325. The 0.7 m square pad crossed both and cut 9 mm into the roll stop
@@ -774,6 +780,12 @@ hardware, accepted at 4 in review r2) is in the game. Where it differs from
   The ring moved 0.86 → 0.958 m (it had sunk 97 mm into the table, and FA-01's
   131 mm); the adapter 1.12 → 1.13 m (it was 9 mm into the table). Their
   frames are unchanged; `test_foot_sources` checks they rest on the table.
+  The adapter also moves 0.15 m along the table (z 4.9 → 4.75). Its clevis D
+  bracket reaches 0.34 m behind its frame (z 5.24, top 1.43 m), where C01's
+  empty spreader bar steps down beside the jig (from z about 5.13, down to
+  1.36 m): `crane_ride_clearance_test` stopped on it. Now 4 cm clear; the
+  forefoot rail ends at z 4.11. Not changed: the forefoot rail's home (y 0.86)
+  still sinks it 60 mm into the table (Phase 1/4 value).
 - **D01.** Clevis A aims at its mesh centre. Its bolts and washers aim half
   their height up their hole axes, heads down. All 18 mounting aims now come
   from the models in `author_pitch_actuator.py`. The drawing looks up from
@@ -828,15 +840,21 @@ hardware, accepted at 4 in review r2) is in the game. Where it differs from
   FA-103 carries no hole records, so A's bolts are checked only against A.
 - **Placeholder clashes.** The 08a pairs are gone (clevis A, the caps and cap
   bolts, A's bolts and keeper bolt in FA-103-L; clevis D in FA-525`__004`).
-  44 pairs remain (`author_foot_sources.py --overlaps`):
-  - **08b, as listed in Phase 0:** stops A/B and two stop bolts in FA-103-L
-    (4); clevis C in the roll actuator's base end (14); clevis E in the
-    forefoot actuator's base end (16); stop E, one bolt and E's clevis bolts
-    in FA-102 (4); F's clevis bolts in FA-106 (2).
-  - **New, placeholders against the modelled core:** clevis C and its two
-    bolts in FA-200 (3, 08b). The leg-owned flange bolt H-36090`__003` in
-    FA-201 (1): FA-02's tap is 54 deep, and under that one hole the FA-01
-    M36 × 90 runs into solid adapter. It waits for the leg-owned Opus pass.
+  After the 08b simple-parts sync, 45 pairs remain
+  (`author_foot_sources.py --overlaps`), each with one of the 17
+  placeholders:
+  - clevis C (16): the roll actuator's base end, FA-200 and C's keeper
+    screw;
+  - clevis E (17): the forefoot actuator's base end and E's keeper screw;
+  - clevis F (3): its keeper screw and its two modelled bolts;
+  - the stops (8): FA-103-L and FA-102, and the modelled stop bolts now in
+    their FA-02 holes;
+  - the leg-owned flange bolt H-36090`__003` in FA-201 (1): FA-02's tap is
+    54 deep, and under that one hole the FA-01 M36 × 90 runs into solid
+    adapter. It waits for the leg-owned Opus pass.
+
+  Before the sync it was 44, with C's two bolts against FA-200 instead of
+  the stop-bolt pairs.
 - **Saves.** The foot and pitch actuator slots changed, so old saves are
   discarded by the existing check.
 - **Player text awaiting approval** (checklist): K08's title and goal, the

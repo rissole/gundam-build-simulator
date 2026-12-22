@@ -62,9 +62,9 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 
 The ankle core is the accepted 08a model now: ring, adapter, clevises A, B and
 D, the pitch and roll pins, bushings, thrust washers, caps, eye pins, keepers
-and their bolts. The 08b parts (clevises C, E and F and the six stops) and the
-leg's four flange bolts are still FA-01 placeholders. Their clashes remain,
-plus clevis C and one flange bolt against the new ring and adapter.
+and their bolts, and the 08b eye pins, keepers and fasteners. The 08b
+clevises C, E and F, the six stops and the leg's four flange washers and
+bolts are still FA-01 placeholders, and their clashes remain.
 [Plan](fa02-identity-switch-plan.md) (§9, Phase 2 notes).
 
 What you see change:
@@ -112,7 +112,7 @@ Not seen rendering.
 - [ ] K08: only the roll clevis C is asked for.
 - [ ] Core prop: it rises and lowers without passing through the cradle, the ring sits on the posts at PREP and on the pin line, and the adapter's tab rests on the middle post.
 - [ ] The modelled ring, adapter, clevises, pins and caps sit on their ghosts; only the 08b placeholders (clevises C, E and F, the stops) and one flange bolt clash.
-- [ ] The ring and the adapter rest on the kit table at the start, not sunk into it (the ring had sat 97 mm into it).
+- [ ] The ring and the adapter rest on the kit table at the start, not sunk into it (the ring had sat 97 mm into it). The adapter sits 0.15 m nearer the forefoot rail, clear of C01's empty spreader bar when you ride down beside the jig.
 - [ ] A save from before Phase 2 is discarded with the existing notice, and a fresh start works.
 
 ## Foot Bay tidy (FA-02 Phase 4) — 2026-12-22
