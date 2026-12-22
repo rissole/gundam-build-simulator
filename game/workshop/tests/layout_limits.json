@@ -34,6 +34,6 @@
 		"0.13 m right_lift/FloorAnchoredLiftGuides | BayTowerBase_rightCollision at [18.1, 29.2]",
 		"0.15 m crane_base_25_3_37Solid | wall at [25.3, 37.0]"
 	],
-	"islands": 96,
-	"narrow_gaps": 37
+	"islands": 93,
+	"narrow_gaps": 32
 }

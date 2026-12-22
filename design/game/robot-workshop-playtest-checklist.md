@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Hip cylinders on the workbench — 2026-12-23](#hip-cylinders-on-the-workbench--2026-12-23): 8 open (4 strings await approval)
+- [Hip cylinders on the workbench — 2026-12-23](#hip-cylinders-on-the-workbench--2026-12-23): 6 open (strings approved; 2 new for approval)
 - [Wording backlog from the text rules — 2026-12-23](#wording-backlog-from-the-text-rules--2026-12-23): 296 flagged strings by owner; 2 questions
 - [Gantry mushroom stations — 2026-12-23](#gantry-mushroom-stations--2026-12-23): 8 open (key-face cut approved)
 - [F01 rail refused at its seat; errors name things — 2026-12-23](#f01-rail-refused-at-its-seat-errors-name-things--2026-12-23): 7 open (review fix strings await approval)
@@ -89,27 +89,31 @@ neutral" and "Open the jig clamps" rows are gone: −2 presses per batch. The ki
 new barrel rack (the six barrels used to lie on the floor) stand against the Foot Bay's east
 wall beside benches 1 and 4. Design: [hip-cylinders-on-workbench.md](rig-redesign/hip-cylinders-on-workbench.md).
 
-Checked (automated): `hip_cylinder_aim_visibility_test` carries all three barrels from the
-rack onto benches 1–3 by real input and works all nine cyl_1 pages by real input (E at each
-bin on the cart, a click on the connection): every page from in front of the bench, no
-turning needed; cyl_2 and cyl_3's 18 connections are not buried; the barrels rest in
-their saddles (1 mm from home); finished cartridges still fit their holds.
-`hip_build_drive_test` covers the hold, the stand exclusion both ways, the pods turning the
-cartridge and the index pin without a machine gate. Layout limits went down: 97 → 94
-islands, 38 → 33 narrow gaps (the floor barrels' five gaps). Save shape: the hip rig's
-state lost the jig fields (version 2), so old saves are discarded. Not reviewed by eye:
-nobody has looked at a cartridge hanging over a bench or at the rack.
+Checked (automated, after the rebase onto cba7961): `hip_cylinder_aim_visibility_test` carries all
+three barrels from the rack onto benches 1–3 by real input and works all nine pages of the first
+cartridge by real input (E at each bin on the cart, a click on the connection): every page from in
+front of the bench, no turning needed; the other two cartridges' 18 connections are not buried; the
+barrels rest in their saddles (1 mm from home); finished cartridges still fit their holds.
+`hip_build_drive_test` covers the hold, the stand exclusion both ways with both refusals, the pods
+turning the cartridge, the index pin without a machine gate, the dock's stage-start refusal without
+a build id, and collision refusals naming the rack "barrel rack" (it is built by the hip rig but
+stands by the benches). Layout limits went down to 93 islands and 32 narrow gaps (from 96 and 37 on
+main: the floor barrels' five gaps), and floating hip rig pieces from 6 to 4 (the jig wheel and
+clamp bar). Save shape: the hip rig's state lost the jig fields (version 2), so old saves are
+discarded. Not reviewed by eye: nobody has looked at a cartridge hanging over a bench or at the rack.
 
 - [ ] Hang a barrel on a bench: does aiming between the two stands read as the place for it, and does the cartridge look held, 0.8 m over the pads?
 - [ ] Build a cartridge's nine pages on the bench. The parts come from the cart against the east wall (2–5 m away).
-- [ ] Carry the finished cartridges to the hip at each dock. From the benches to a lift is about 26 m, against 5.5 m from the jig: about 90 s more walking over the six (56 s sprinting). Acceptable, or should a cart carry them?
+- [ ] Carry the finished cartridges to the hip at each dock. From the benches to a lift is about 26 m, against 5.5 m from the jig: about 90 s more walking over the six (56 s sprinting). Accepted for now (coordinator, 2026-12-23); judge it in play.
 - [ ] TURN and TILT on either stand's pod turn the cartridge. Both pods' dials follow it.
-- [ ] **String, awaiting approval:** index pin page goal "Set the jig to neutral, then drop the index pin into the rail." → "Drop the index pin into the rail."
-- [ ] **Strings, awaiting approval:** stage picker "Build three hip cylinders on the cylinder jig." → "Build three hip cylinders on the workbenches."; "Build three more hip cylinders on the jig." → "Build three more hip cylinders on the workbenches."
-- [ ] **New refusals, awaiting approval:** on a stand while a cartridge spans the bench, and on a long hold another cartridge already takes: "Lift the hip cylinder off this bench first."; on a long hold while one of the bench's stands holds work: "Clear stand C first." (that stand's letter). Stage-start refusal "Build cyl_1 on the cylinder jig." → "Build cyl_1 on a workbench."
-- [ ] **B11, recommended, not built:** retire the six gantry "Insert lock pin" taps. That pin sits exactly where the cartridge's own PV-208 neutral index pin is, fitted on the bench, so it is the same pin twice. Building it changes the leg dock pages and two release gates (see the design).
+- [x] **Approved (user, 2026-12-23):** index pin page goal "Set the jig to neutral, then drop the index pin into the rail." → "Drop the index pin into the rail."
+- [x] **Approved (user, 2026-12-23):** stage picker "Build three hip cylinders on the cylinder jig." → "Build three hip cylinders on the workbenches."; "Build three more hip cylinders on the jig." → "Build three more hip cylinders on the workbenches."
+- [x] **Approved (user, 2026-12-23):** stage-start refusal "Build cyl_1 on the cylinder jig." → "Build the first hip cylinder on a workbench." (no build id in player text; the second to sixth say "second" … "sixth").
+- [x] **Approved (user, 2026-12-23):** on a stand while a cartridge spans the bench, and on a long hold another cartridge already takes: "Move the hip cylinder off that bench first."; on a long hold while one of the bench's stands holds work: "Move the ‹part› off stand C first." (the work's name and that stand's letter).
+- [ ] **New, awaiting approval** (same rule: a verb, and no build id): stage-start refusal "cyl_1 must be a bare barrel on its rack." → "Put the first hip cylinder's bare barrel back on its rack."; stage-setup failure "cyl_1: every workbench is taken." → "Clear a workbench for the first hip cylinder."
+- [ ] **B11, later as its own small change** (coordinator, 2026-12-23, once the leg tracks settle): retire the six gantry "Insert lock pin" taps. That pin sits exactly where the cartridge's own PV-208 neutral index pin is, fitted on the bench, so it is the same pin twice. Building it changes the leg dock pages and two release gates (see the design).
 
-Cut with the jig: "Cylinder jig: Set neutral / Release neutral / Open clamps / Close clamps", "Set the jig to neutral first.", "Open the jig clamps first.", "The clamps are open." / "The clamps are closed.", "Unknown jig control.", "Fit every index rail first.", the manual rows "Set the jig to neutral" and "Open the jig clamps". Found, not changed: the generic stand refusal "This station is occupied. Move its assembly first." doesn't name the work on the stand (a bench stand holding, say, the roll actuator); the long holds name it instead.
+Cut with the jig: "Cylinder jig: Set neutral / Release neutral / Open clamps / Close clamps", "Set the jig to neutral first.", "Open the jig clamps first.", "The clamps are open." / "The clamps are closed.", "Unknown jig control.", "Fit every index rail first.", the manual rows "Set the jig to neutral" and "Open the jig clamps".
 
 ## Wording backlog from the text rules — 2026-12-23
 

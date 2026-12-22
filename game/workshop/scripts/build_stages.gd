@@ -24,6 +24,9 @@ const CYLINDERS = {"left":["cyl_1","cyl_2","cyl_3"],"right":["cyl_4","cyl_5","cy
 ## workbench, between its two stands (the benches are free again once the left
 ## dock mounts batch A).
 const CYLINDER_BENCHES = ["bench_1_span","bench_2_span","bench_3_span","bench_4_span"]
+## Player words for each cartridge in refusals ("the first hip cylinder"):
+## build ids never reach player text.
+const CYLINDER_ORDINALS = {"cyl_1":"first","cyl_2":"second","cyl_3":"third","cyl_4":"fourth","cyl_5":"fifth","cyl_6":"sixth"}
 var game: Node
 ## Optional diagnostic observer, told before each staged control and given each
 ## fill, so an audit sees every control and connection in its working state.
@@ -132,8 +135,9 @@ func stage_errors(stage: String) -> Array[String]:
 			var owner="left_leg" if stage in ["hip_cylinders_a","left_leg_dock"] else "right_leg"
 			var batch: Array=CYLINDERS["left" if owner=="left_leg" else "right"]
 			for build in batch:
-				if stage.begins_with("hip_cylinders"):_need(errors,model.assemblies[build].location=="loose" and model.assemblies[build].history.is_empty(),build+" must be a bare barrel on its rack.")
-				else:_need(errors,model.assemblies[build].location.begins_with("station:") and model.milestone(build,"ready"),"Build "+build+" on a workbench.")
+				var named: String="the "+CYLINDER_ORDINALS[build]+" hip cylinder"
+				if stage.begins_with("hip_cylinders"):_need(errors,model.assemblies[build].location=="loose" and model.assemblies[build].history.is_empty(),"Put "+named+"'s bare barrel back on its rack.")
+				else:_need(errors,model.assemblies[build].location.begins_with("station:") and model.milestone(build,"ready"),"Build "+named+" on a workbench.")
 			var foot="foot" if owner=="left_leg" else "right_foot"
 			_need(errors,model.milestone(owner,"structural_ready"),"Complete "+owner+" structural construction.")
 			_need(errors,_equipment("joint_restraints").required_error(owner).is_empty(),"Engage every transport brace on "+owner+".")
@@ -494,7 +498,7 @@ func _hip_cylinders(side: String) -> String:
 		var build: String=CYLINDERS[side][index]
 		if not str(game.model.assemblies[build].location).begins_with("station:"):
 			var free: Array=CYLINDER_BENCHES.filter(func(span):return game.model.assemblies.values().all(func(a):return str(a.location)!="station:"+span))
-			if free.is_empty():return build+": every workbench is taken."
+			if free.is_empty():return "Clear a workbench for the "+CYLINDER_ORDINALS[build]+" hip cylinder."
 			var error: String=game.automation.suspend_at_station(build,free[0])
 			if not error.is_empty():return build+": "+error
 		_fill(build)

@@ -1,7 +1,8 @@
 # Hip cylinders on the workbench (2026-12-23)
 
 **Status: built 2026-12-23** on a branch (the long holds, the jig removed, the cart and
-barrel rack moved, pages in a row). Strings await approval; B11 is not built. Checks and
+barrel rack moved, pages in a row). Strings approved (two new ones await approval); B11 comes
+later as its own change. Checks and
 open items: [playtest checklist](../robot-workshop-playtest-checklist.md#hip-cylinders-on-the-workbench--2026-12-23).
 
 User decision (2026-12-23): "these should be built on the normal workbench, there should
@@ -98,14 +99,22 @@ editing, and the captive-controls save shape. It is a small follow-up of its own
     (it was in the hip design but never built: the barrels lay on the floor).
 - A walkway of at least 1.2 m stays between the benches and the cart and rack.
 
-## Strings (awaiting the user's approval)
+## Strings
+
+Approved by the user 2026-12-23 unless marked. Every error or instruction carries a verb and
+names the thing; build ids (cyl_1) never reach player text.
 
 | Where | Old | New |
 |---|---|---|
 | Index pin page goal | Set the jig to neutral, then drop the index pin into the rail. | Drop the index pin into the rail. |
 | Stage `hip_cylinders_a` | Build three hip cylinders on the cylinder jig. | Build three hip cylinders on the workbenches. |
 | Stage `hip_cylinders_b` | Build three more hip cylinders on the jig. | Build three more hip cylinders on the workbenches. |
-| Stand refusal (new), cartridge spans the bench; also a long hold another cartridge takes | – | Lift the hip cylinder off this bench first. |
-| Long-hold refusal (new), a stand is in use | – | Clear stand C first. (the stand's letter) |
-| Stage-start refusal | Build cyl_1 on the cylinder jig. | Build cyl_1 on a workbench. |
+| Stand refusal, cartridge spans the bench; also a long hold another cartridge takes | – | Move the hip cylinder off that bench first. |
+| Long-hold refusal, a stand is in use | – | Move the ‹part› off stand C first. (the work's name, the stand's letter) |
+| Stage-start refusal | Build cyl_1 on the cylinder jig. | Build the first hip cylinder on a workbench. (second … sixth) |
+| Stage-start refusal (**awaiting approval**) | cyl_1 must be a bare barrel on its rack. | Put the first hip cylinder's bare barrel back on its rack. |
+| Stage-setup failure (**awaiting approval**) | cyl_1: every workbench is taken. | Clear a workbench for the first hip cylinder. |
 | Cut | Cylinder jig: Set neutral / Release neutral / Open clamps / Close clamps; Set the jig to neutral first.; Open the jig clamps first.; The clamps are open. / closed.; Unknown jig control.; Fit every index rail first.; Set the jig to neutral; Open the jig clamps | – |
+
+Collision refusals name the barrel rack "barrel rack" (`player_name`): the hip rig builds it, but
+it stands by the benches.

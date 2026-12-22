@@ -53,8 +53,8 @@ User: "Go with your recommendations, except C2 … D2 … Otherwise I approve ot
   hip cylinders are built on the workbench stands, like the foot's actuators; the cylinder
   jig is removed. This replaces hip design §4, decision B10, the rod stop and the jig clamp.
   **Built 2026-12-23** on a branch: each cartridge hangs between a bench's two stands
-  ([hip-cylinders-on-workbench.md](hip-cylinders-on-workbench.md)); its new strings await
-  approval and B11 is recommended there, not built.
+  ([hip-cylinders-on-workbench.md](hip-cylinders-on-workbench.md)); its strings are approved
+  and B11 comes later as its own change.
 - **Stairs are ramps:** "make stairs just look visually like stairs, but actually be
   invisible ramps so you can easily climb up them." Every stair has visual treads and
   stringers over a hidden collision ramp, flush with the floor and the landing (as the hip

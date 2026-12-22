@@ -3,6 +3,7 @@ extends RefCounted
 const FOOT_CENTER = Vector3(0,0.8,-0.7)
 const FOOT_POSITION = Vector3(2.3,2.0,-1.8)
 const PREP_BASIS = Basis(Vector3.RIGHT,-PI/2)
+const Names = preload("res://scripts/player_names.gd")
 const FOOT_BASIS = Basis(Vector3.BACK,PI) * Basis(Vector3.RIGHT,-PI/2)
 ## Foot, pitch-actuator and pad families that keep their own collision proxies
 ## (base families: FA-401-L matches FA-401).
@@ -181,19 +182,20 @@ func _make_span(frame: Node3D, bench: Dictionary) -> void:
 	for stand in stands:game.stations[stand[0]].set_meta("station_error",_stand_error.bind(spec.id))
 
 ## The long hold refuses while it or either of its bench's stands holds work,
-## naming what is in the way.
+## naming what is in the way (player_names.gd).
 func _span_error(build: String, span: String, stands: Array) -> String:
 	var error := _stand_error(build,span)
 	if not error.is_empty():return error
 	for stand in stands:
-		if not _work_on(stand[0],build).is_empty():return "Clear stand %s first."%stand[1]
+		var held := _work_on(stand[0],build)
+		if not held.is_empty():return "Move the %s off stand %s first."%[Names.inline(Names.assembly(game.model,held)),stand[1]]
 	return ""
 
 ## A stand refuses while long work spans its bench.
 func _stand_error(build: String, span: String) -> String:
 	var held := _work_on(span,build)
 	if held.is_empty():return ""
-	return "Lift the %s off this bench first."%str(game.builds[held].get("label","hip cylinder") if game.builds.has(held) else "hip cylinder").to_lower()
+	return "Move the %s off that bench first."%Names.inline(Names.assembly(game.model,held))
 
 ## The build other than `build` hanging on `station`, or "".
 func _work_on(station: String, build: String) -> String:

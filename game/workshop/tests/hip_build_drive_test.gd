@@ -7,6 +7,7 @@ extends "res://tests/kit/stage_section.gd"
 ## cannot leave before it is built, then flies to the gantry. Cartridges are
 ## built on the workbenches, each hung between a bench's two stands.
 ## Mechanical evidence only; reach, pacing and feel are the user's playtest.
+const Names=preload("res://scripts/player_names.gd")
 var crane: Node
 var hip: Node
 var fixture: Node
@@ -31,6 +32,8 @@ func run() -> void:
 	# The cartridges on the workbenches, driven straight after the delivery;
 	# the leg build and the dock that mounts the batch are
 	# stage_sequence_test's (diagnostic).
+	var refusals: Array=stages.stage_errors("left_leg_dock")
+	expect("Build the first hip cylinder on a workbench." in refusals and not refusals.any(func(e):return e.contains("cyl_")),"the dock's stage start names an unbuilt cartridge without its id: "+"; ".join(refusals.filter(func(e):return e.contains("cylinder") or e.contains("cyl_"))))
 	bench_batch()
 	var error: String=stages._hip_cylinders("left")
 	expect(error.is_empty() and ["cyl_1","cyl_2","cyl_3"].all(func(b):return game.model.milestone(b,"ready")),"batch A is ready: "+error)
@@ -118,12 +121,14 @@ func bench_batch() -> void:
 	var body: Node3D=game.bodies.cyl_1;var span: Node3D=game.stations.bench_1_span
 	var axis: Vector3=(body.global_transform.basis*Vector3.DOWN).normalized()
 	expect(absf(axis.x)>.999 and (body.global_transform*Vector3(0,-1.3226/2,0)).distance_to(span.global_position)<.01,"held at mid-length, lying along the bench: axis "+str(axis))
-	expect(game.station_error("prep","roll_drive")=="Lift the hip cylinder off this bench first.","stand A refuses work while the cartridge spans its bench: "+game.station_error("prep","roll_drive"))
+	expect(game.station_error("prep","roll_drive")=="Move the hip cylinder off that bench first.","stand A refuses work while the cartridge spans its bench: "+game.station_error("prep","roll_drive"))
 	expect(game.station_error("prep3","roll_drive").is_empty(),"the next bench's stands are free")
-	expect(game.station_error("bench_1_span","cyl_2")=="Lift the hip cylinder off this bench first.","a taken long hold names the cartridge on it: "+game.station_error("bench_1_span","cyl_2"))
+	expect(game.station_error("bench_1_span","cyl_2")=="Move the hip cylinder off that bench first.","a taken long hold names the cartridge on it: "+game.station_error("bench_1_span","cyl_2"))
 	expect(game.model.move_assembly("cyl_3","station:prep3").is_empty(),"(model) cyl_3 set on stand C")
-	expect(game.station_error("bench_2_span","cyl_2")=="Clear stand C first.","bench 2's long hold waits for stand C: "+game.station_error("bench_2_span","cyl_2"))
+	expect(game.station_error("bench_2_span","cyl_2")=="Move the hip cylinder off stand C first.","bench 2's long hold waits for stand C and names its work: "+game.station_error("bench_2_span","cyl_2"))
 	expect(game.model.move_assembly("cyl_3","loose").is_empty(),"(model) cyl_3 back on its rack")
+	var rack: Array=game.equipment.get_equipment("hip_rig").find_children("*","StaticBody3D",false,false).filter(func(b):return b.has_meta("player_name"))
+	expect(rack.size()==1+2*game.equipment.get_equipment("hip_rig").spec.barrel_rack.saddles.size() and rack.all(func(b):return Names.obstacle(game.model,b)=="barrel rack"),"refusals name the rack and its saddles \"barrel rack\", not the hip rig (%d bodies)"%rack.size())
 	var stands=game.equipment.get_equipment("work_stands")
 	expect(stands.driven("prep2")=="bench_1_span" and stands.driven("prep3")=="prep3","bench 1's pods turn the cartridge; bench 2's turn their own stands")
 	stands.drag("tilt:prep2",Vector2(0,120))

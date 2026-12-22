@@ -3,7 +3,7 @@
 	"counts": {
 		"foot_jig": 0,
 		"foot_rig": 0,
-		"hip_rig": 6,
+		"hip_rig": 4,
 		"leg_rig": 10,
 		"lifts": 0,
 		"module_supports": 13,
@@ -22,8 +22,6 @@
 		"leg_rig | leg_rail/Node3D/SignPanel/MeshInstance3D at [16.9, 1.6, 18.4]",
 		"leg_rig | leg_rail/TailstockGrip/MeshInstance3D at [12.2, 1.1, 7.2]",
 		"hip_rig | hip_rig/KeelSlide/MeshInstance3D at [3.2, 0.9, 12.9]",
-		"hip_rig | hip_rig/MeshInstance3D at [-0.9, 0.9, 19.0]",
-		"hip_rig | hip_rig/MeshInstance3D at [0.6, 1.1, 19.0]",
 		"hip_rig | hip_rig/MeshInstance3D at [2.2, 0.9, 10.4]",
 		"hip_rig | hip_rig/MeshInstance3D at [2.2, 1.1, 8.6]",
 		"hip_rig | hip_rig/MeshInstance3D at [6.6, 1.1, 8.6]",

@@ -103,10 +103,17 @@ func _rack(dark: Material) -> void:
 func _barrel_rack(black: Material) -> void:
 	var rack: Dictionary=spec.barrel_rack
 	var center: Vector3=_v(rack.center);var size: Vector3=_v(rack.size)
-	game.box(self,center,size,game.material(Color("3d4f57"),.5),true)
+	_named(game.box(self,center,size,game.material(Color("3d4f57"),.5),true))
 	for at in rack.saddles:
 		for side in [-1,1]:
-			game.box(self,Vector3(center.x+at[0],size.y+.03,center.z+at[1]+side*.08),Vector3(.06,.06,.04),black,true)
+			_named(game.box(self,Vector3(center.x+at[0],size.y+.03,center.z+at[1]+side*.08),Vector3(.06,.06,.04),black,true))
+
+## The rack stands by the workbenches, not at the hip rig: refusals name it
+## "barrel rack" (player_names.gd), on its mesh and the body game.box made.
+func _named(mesh: MeshInstance3D) -> void:
+	mesh.set_meta("player_name","barrel rack")
+	var body: Node=get_child(get_child_count()-1)
+	if body is CollisionObject3D:body.set_meta("player_name","barrel rack")
 
 # Poses -----------------------------------------------------------------
 func _pelvis_frame() -> Transform3D:return game.runtime.node("pelvis").global_transform
