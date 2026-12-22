@@ -14,6 +14,7 @@ ROUTINE = (
     'crane_ride_landing_test',
     'crane_ride_release_test',
     'crane_ride_routes_test',
+    'crane_ride_clearance_test',  # Every ridden route's glide ends; C01 flown end to end (FA-02 Phase 4 review).
     'equipment_clearance_test',
     'foot_rig_test',
     'foot_build_content_test',
@@ -129,6 +130,7 @@ STAGED = {
     'crane_ride_landing_test': 'pelvis_flight',
     'crane_ride_release_test': 'pelvis_seated',
     'crane_ride_routes_test': 'left_leg_build',
+    'crane_ride_clearance_test': 'foot',
     'foot_rig_test': 'actuator',
     'foot_aim_visibility_test': 'foot',
     'hip_build_drive_test': 'hip_frame',
