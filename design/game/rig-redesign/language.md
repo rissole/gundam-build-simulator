@@ -447,14 +447,31 @@ becomes a test failure.
 
 | Archetype | Use | Build |
 | --- | --- | --- |
-| **P1 Post** | One control | SHS 100 post with the control's axis at 1.0 m. Base plate 300 × 300 × 20 with four anchors. A cap plate carries the valve block or bearing housing, with the lamp on a hood at 1.30 m. Hoses run down the back into a floor duct cover. The stand is 0.8 m in front |
-| **P2 Console** | 2–3 controls of one machine, worked from one stand (turnover lift and roll) | Cabinet 0.6 m wide × 0.35 m deep. Top at 0.95 m, sloped 15° toward you, on a plinth with a 100 mm toe recess. Side door with two hinges and a latch; cable gland at the base. One lamp per control along the back edge |
+| **P1 Post** | One control | SHS 100 post with the control's axis at 1.0 m. Base plate 300 × 300 × 20 with four anchors. A cap plate carries the valve block or bearing housing. The pilot lamp sits on the control itself, with no hood (decided, lead, 2026-12-23). Hoses run down the post into a floor duct cover; a post with no hydraulic lever shows none. The stand is 0.8 m in front |
+| **P2 Console** | 2–3 controls of one machine, worked from one stand (turnover lift and roll) | Cabinet 0.6 m wide × 0.35 m deep. Top at 0.90 m at its centre, sloped 15° toward you, with short 0.20 m levers so the knobs end at about 1.13 m (decided, lead, 2026-12-23), on a plinth with a 100 mm toe recess. Side door with two hinges and a latch; cable gland at the base. One lamp per control along the back edge |
 | **P3 On the mechanism** (preferred where it can be reached) | Toggles, wheels, pins, braces | Toggle on its jaw, wheel on its slide's end bearing, pin in its bore. Its bracket bolts to the member |
 | **P4 On a deck** | Walkway levers | Lever block bolted to the deck's edge beam inside the rail; knob 1.0 m above the deck |
 | **P5 Ride-on** | Foot rig drive, leg cart | On the frame of the machine you ride, with a grab rail beside it. You ride while you work it (riding rule) |
 
 A control never stands on a free-standing panel box. Today's FOOT JIG panel,
 turnover box, leg cart box and tower boxes go.
+
+**Decided after the kit build (lead, 2026-12-23).** The
+[rig hardware kit](../../../models/rig-kit/NOTES.md) settled five points:
+
+- **Lamps on the control.** Each pilot lamp sits on its own valve block, gate
+  box, wheel flange or clamp base, as T2 and the foot hero show. A hood over a
+  lamp on a block hid the lens from a 1.7 m eye, so P1 has no lamp hood. The
+  hooded `status_lamp` is only for structures with no control.
+- **Two toggle clamps.** The push clamp, whose plunger pushes a jaw (foot
+  H4/H5), and the hold-down clamp, whose arm presses a pad (T2). Both share one
+  handle: open straight up, closed 110° toward you.
+- **Selector notches point away from you,** like the bars of the user's
+  "|____|__|" gate, so a seated lever stands nearly upright.
+- **Console top at 0.90 m with 0.20 m levers** (P2 above). A 0.45 m lever on a
+  0.95 m top would put the knob at about 1.4 m, above A3's 1.0–1.1 m.
+- **A bare post shows no hoses.** The integrator hides the post's `Hoses` node
+  when no hydraulic lever is fitted.
 
 ### B6. Platforms
 

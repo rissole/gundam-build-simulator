@@ -173,7 +173,10 @@ toward the player. Mount them on a bracket at an edge, as foot.md places H4/H5.
 - **Stand points** are per placement. language.md P1 puts the stand 0.8 m in
   front of the post.
 
-## Departures from language.md, and open items
+## Decided (lead, 2026-12-23)
+
+These departed from language.md; the lead chose the kit's version, and
+language.md B5 now records them.
 
 - **Lamps sit on the control (T2), not on a hood at 1.30 m** (P1). The approved
   T2 sheet and the foot hero put each pilot lamp on the valve block, gate box,
@@ -183,11 +186,16 @@ toward the player. Mount them on a bracket at an edge, as foot.md places H4/H5.
 - **The console lid is at 0.90 m, not 0.95, with 0.20 m levers.** A 0.45 m
   lever on a 0.95 m top would put the knob at about 1.4 m, against A3's
   1.0–1.1 m. The console knobs end at about 1.13 m.
-- **There are two toggle clamps.** The push clamp is what foot.md H4/H5
-  specify ("its plunger pushes the jaw"). The hold-down clamp is T2's picture.
-  Both share the handle convention.
-- **Selector notches point away from the player.** They read as the bars of the
-  user's "|____|__|" drawing, and the seated lever leans only 4°.
+- **Both toggle clamps stay.** The push clamp is what foot.md H4/H5 specify
+  ("its plunger pushes the jaw"). The hold-down clamp is T2's picture. Both
+  share the handle convention.
+- **Selector notches point away from the player,** as built. They read as the
+  bars of the user's "|____|__|" drawing, and the seated lever leans only 4°.
+- **The integrator hides `Hoses` on a bare post.** The hose tops end beside the
+  mount and meet the lever's ferrules only when a lever is fitted.
+
+## Open items
+
 - **Triangles: 23.5k for all 25 GLBs.**
   - Every hand control is 412–1,256, within or near B4's 300–900.
   - The post plus the jog lever is **1,544**, against B9's 1,500. The four
@@ -215,8 +223,6 @@ toward the player. Mount them on a bracket at an edge, as foot.md places H4/H5.
   - drag chain and hoses (B4: procedural);
   - hazard stripes (a shader band, B2);
   - the T1 gusset and pinch-edge tiles, which belong to the structure kit.
-- **The bare post's hose tops end beside the mount.** They meet the lever's
-  ferrules only when a lever is fitted; hide `Hoses` otherwise.
 - **The thread normal map** is a 12 mm visual pitch, separate from any game
   lead. It survives only if the integrator keeps `steel_thread` instead of
   overriding it with the gantry finish.
