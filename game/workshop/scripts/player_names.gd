@@ -75,10 +75,12 @@ static func support(id: String) -> String:
 	return ""
 
 ## Where a build is worked on, for "Put the ‹build› on the ‹place› first.":
-## the rig support that holds it, else a workbench stand.
+## the rig support that holds it, else a workbench stand; a build too long for
+## one stand (`bench_span`, the hip cylinder) hangs across a workbench.
 static func work_place(model, id: String) -> String:
 	if not model.assemblies.has(id):return "workbench stand"
 	var definition: String = model.assemblies[id].definition
+	if model.definitions.assemblies.get(definition,{}).get("bench_span",false):return "workbench"
 	var locations: Array = model.definitions.assemblies.get(definition,{}).get("work_locations",[])
 	if "support" in locations:
 		var named: Array[String] = []

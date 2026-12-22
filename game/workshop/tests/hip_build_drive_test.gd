@@ -138,6 +138,8 @@ func bench_batch() -> void:
 	expect(game.model.assemblies.cyl_1.slots.index_pin.is_empty() and game.equipment.slot_state_error("cyl_1","index_pin").is_empty(),"no machine gates the index pin: "+game.equipment.slot_state_error("cyl_1","index_pin"))
 	stages._fill("cyl_1",["index_pin"])
 	expect(not game.model.assemblies.cyl_1.slots.index_pin.is_empty(),"the index pin goes in once its rail is fitted")
+	expect(Names.work_place(game.model,"cyl_2")=="workbench" and game.model.assembly_access_error("cyl_2","rod")=="Put the hip cylinder on the workbench first.","a loose cartridge's refusal names the workbench, not a stand: "+game.model.assembly_access_error("cyl_2","rod"))
+	expect(game.undo_station("cyl_2").ends_with("_span") and game.undo_station("cyl_2")!="bench_1_span" and not game.undo_station("roll_drive").ends_with("_span") and game.undo_station("roll_drive") not in ["prep","prep2"],"an unmounted cartridge goes back to a free long hold, other work to a free stand on another bench: %s, %s"%[game.undo_station("cyl_2"),game.undo_station("roll_drive")])
 	stages._fill("cyl_1")
 	expect(game.model.milestone("cyl_1","ready") and game.equipment.busy_reason("build:cyl_1").is_empty() and SolidHandling.fits_station(body,span,game.station_hold("cyl_1")),"the finished cartridge is free to lift and still fits its hold")
 

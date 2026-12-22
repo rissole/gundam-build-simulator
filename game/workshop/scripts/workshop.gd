@@ -483,6 +483,17 @@ func station_accepts(station: String, build: String) -> bool:
 	if node.has_meta("bench_span") and bool(node.get_meta("bench_span")) != bool(runtime.definition(build).get("bench_span",false)):return false
 	return not node.has_meta("accepts_builds") or build in node.get_meta("accepts_builds")
 
+## The free workbench station an unmounted `build` goes back to: one that takes
+## it (a hip cylinder only a bench's long hold, other work only a stand) and is
+## not refused while a cartridge or the bench's stands are busy. "" if none.
+func undo_station(build: String) -> String:
+	for station in stations:
+		if stations[station].has_meta("accepts_builds"):continue
+		if not build.is_empty() and (not station_accepts(station,build) or not station_error(station,build).is_empty()):continue
+		if model.assemblies.values().any(func(a):return a.location == "station:"+station):continue
+		return station
+	return ""
+
 ## Where `build` hangs in its station's frame: the definition's `station_hold`
 ## (the hip cylinder is held at mid-length, lying along the bench), else at its
 ## own origin.
@@ -670,15 +681,10 @@ func undo_build() -> void:
 	var equipment_error = equipment_access_error(owner)
 	if not equipment_error.is_empty():hud.toast(equipment_error);return
 	if _undo_to_hands(owner):return
-	var destination = ""
-	for station in stations:
-		if stations[station].has_meta("accepts_builds"):continue
-		var occupied = false
-		for a in model.assemblies.values():
-			if a.location == "station:"+station:occupied = true
-		if not occupied:destination = station;break
-	if model.assemblies.has(owner) and not model.assemblies[owner].history.is_empty() and model.assemblies[owner].history.back().action == "mount" and destination.is_empty():
-		hud.toast("Clear a workbench stand before undoing the mount.");return
+	var mounted: String = model.assemblies[owner].history.back().uid if model.assemblies.has(owner) and not model.assemblies[owner].history.is_empty() and model.assemblies[owner].history.back().action == "mount" else ""
+	var destination = undo_station(mounted)
+	if not mounted.is_empty() and destination.is_empty():
+		hud.toast("Clear a %s before undoing the mount." % ("workbench" if runtime.definition(mounted).get("bench_span",false) else "workbench stand"));return
 	var result = model.undo(owner,"station:"+destination)
 	if not result.ok:hud.toast(result.error);return
 	if result.step.action == "mount":
