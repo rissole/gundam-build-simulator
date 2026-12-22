@@ -9,6 +9,10 @@ poses through `source_poses` (authored in `author_pitch_actuator.py`, applied
 where the foot GLB sources load). This document scopes doing the same for the
 rest of the foot, and for the right foot's context.
 
+**Superseded route:** the user chose the identity switch (decisions below). Its
+implementation plan is [fa02-identity-switch-plan.md](fa02-identity-switch-plan.md).
+The pose-overlay proposal below is kept for its measurements.
+
 ## What is unmapped, and why
 
 Counts come from the committed registry (`visual-models.json` → `unmapped`)
@@ -172,7 +176,7 @@ Each new clevis or ankle-core model is a separate Astra run.
 2. **Cradle clevis page D01: yes, the bolts go upward** into the hanging FA-220-A pad.
 3. **Right-foot armour: yes, mirror the shells.**
 4. **Unmodelled parts:** Opus models the simple, well-known parts (fasteners, washers, pins, keepers, bushings, caps). Astra models the more complex parts that follow the concept image: the ankle core ring and adapter, the clevises and the stops (briefs 08a and 08b).
-5. **Route: rename everything now.** This is the identity switch: FA-02 ids and meshes become the foot's sources, and saves are discarded. It replaces the recommended pose overlay. The pose overlay built for the pitch actuator is an interim step; the switch supersedes it.
+5. **Route: rename everything now.** This is the identity switch: FA-02 ids and meshes become the foot's sources, and saves are discarded. It replaces the recommended pose overlay. The pose overlay built for the pitch actuator is an interim step; the switch supersedes it. Plan: [fa02-identity-switch-plan.md](fa02-identity-switch-plan.md).
 
 ## Decisions asked (2026-12-22, answered above)
 

@@ -93,7 +93,11 @@ the manual "Deploy web build" action.
 5. Workshop storage consolidation pass (user, 2026-12-21): bring the foot kit racks, the FA shelves and any later kit (hip, legs) into one organised parts layout; redesign or expand existing storage rather than adding separate areas. Remove the old foot rigs and benches (bug above). Not before the look-demo prototyping settles. Two options from the hip review: **A** grow the parts hall into stage-ordered Foot, Hip and Legs sections and remove the kit lines; **B** one compact parts bay at each rig (≤8 m of shelving at the hip rig) holding all of that module's parts including dock parts, retiring the matching hall columns. Either way each part code lives in one place; remove the empty PV-200 shelf level in the hall's Hip column.
 6. Playtest holder Revision 3.3 (built 2026-12-21): the right foot on lifting pallet #2 and the `empty_pallet` crane trip ([checklist](robot-workshop-playtest-checklist.md#leg-holder-revision-33-right-foot-lifting-pallet--2026-12-21)).
 7. Generator drift: **fixed 2026-12-22.** `robot-definitions.json` and `robot-content.json` regenerate byte-identically from `author_leg_prototype.py` again (order and `--check` in the [workshop README](../../game/workshop/README.md#data-model-and-project-structure)); every crane page's ride steps come from `author_crane_ride.py`, and the sole pallet is a chain step. The visual-models check and `author_hip_build.py`'s header were brought up to date on 2026-12-22 (07b registered; 06b copied but deferred: its roll and forefoot don't match the game's FA-01 parts).
-8. Pick from the deferred items below only after a decision.
+8. Switch the in-game foot to FA-02 identities (user decisions 2026-12-22): follow the [identity switch plan](fa02-identity-switch-plan.md).
+   - Phase 0 (data and contracts) can start now.
+   - Phase 1 waits for leg rig pass 2 to merge.
+   - Two user questions are open: the pitch part-number corrections and the old benches (plan §11).
+9. Pick from the deferred items below only after a decision.
 
 ## Active rules
 
@@ -264,7 +268,7 @@ Read only what the task needs. Specific sections are linked from the rules above
 | [leg-prototype-interface.md](leg-prototype-interface.md) | Touching structural-leg parts, ownership or manual dependencies |
 | [foot-prototype-plan.md](foot-prototype-plan.md) | Changing the shared assembly architecture, or doing a requested rendered review |
 | [pitch-interface-repair.md](pitch-interface-repair.md) | Touching the pitch actuator |
-| [fa02-game-foot-scope.md](fa02-game-foot-scope.md) | Switching the in-game foot (poses, mapping, right-foot context) to the FA-02 models |
+| [fa02-game-foot-scope.md](fa02-game-foot-scope.md) and [fa02-identity-switch-plan.md](fa02-identity-switch-plan.md) | Switching the in-game foot to FA-02 identities: the measurements and decisions, then the phased plan |
 | [Workshop README](../../game/workshop/README.md) | Launch commands, controls and the test runner |
 | [history/](history/) | Archives only. Open a file there only when a current document links to it |
 
