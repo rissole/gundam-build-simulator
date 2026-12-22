@@ -915,39 +915,84 @@ class Hip:
 
 
 # ---------------------------------------------------------------- storage
+# Fixed bin slots (organisation strategy rule 4): each kit line's modules in
+# order, with each family's drawer or shelf. Append-only: a family no longer in
+# the kit leaves its slot empty; a new one takes a free slot in the last module
+# of its carry class (pocket drawers, hand shelves, two-hand decks), or a new
+# module at the end of the line, so no other bin moves.
+HIP_KIT_SLOTS = dict(
+    rig=[
+        ('d', ['PV-H36120', 'PV-H36160', 'PV-H24080']),
+        ('d', ['PV-P40120', None, None]),
+        ('s', ['PV-115', 'PV-104', 'PV-401']),
+        ('s', ['PV-301', 'PV-302', 'PV-303']),
+        ('s', ['PV-311', 'PV-314', 'PV-313']),
+        ('s', ['PV-312', 'PV-321', 'PV-404']),
+        ('s', ['PV-502', 'PV-511', None]),
+        ('L', ['PV-101', 'PV-102-L']),
+        ('L', ['PV-102-R', 'PV-111']),
+        ('L', ['PV-400', 'PV-103']),
+        ('L', ['PV-403', 'PV-330']),
+        ('L', ['PV-530-L', 'PV-530-R']),
+        ('L', ['PV-505', 'PV-520']),
+        ('L', ['PV-540', 'PV-541']),
+        ('L', ['PV-542-L', 'PV-542-R']),
+        ('L', ['PV-550', 'PV-551']),
+        ('L', ['PV-552-L', 'PV-552-R']),
+        ('L', ['PV-521-L', 'PV-510-L']),
+        ('L', ['PV-521-R', 'PV-510-R']),
+    ],
+    cylinder=[
+        ('s', ['PV-202', 'PV-204', 'PV-205']),
+        ('s', ['PV-209', 'PV-206', 'PV-207']),
+        ('s', ['PV-208', 'PV-402', None]),
+        ('L', ['PV-203', None]),
+    ],
+)
+CARRY_MODULE = {"pocket": ("d", 3), "hand": ("s", 3), "two_hand": ("L", 2)}
+
+
+def kit_modules(parts, families, line):
+    """The line's slot table filled with its families: [(type, families)]."""
+    table = HIP_KIT_SLOTS[line]
+    placed = {f for _, fams in table for f in fams if f}
+    modules = [(t, [f if f in families[line] else None for f in fams]) for t, fams in table]
+    for f in families[line]:
+        if f in placed:
+            continue
+        t, n = CARRY_MODULE[parts[key_of(f)]["carry_class"]]
+        last = next((m for m in reversed(modules) if m[0] == t), None)
+        if last is not None and None in last[1]:
+            last[1][last[1].index(None)] = f
+        else:
+            modules.append((t, [f] + [None] * (n - 1)))
+    return modules
+
+
 def kit_columns(parts, families):
     """Free-standing hip kit racks: rig parts west of the Heavy Module Bay,
     cylinder parts beside the cylinder jig. Same column records as the parts hall."""
-    pocket = [f for f in families["rig"] if parts[key_of(f)]["carry_class"] == "pocket"]
-    hand = [f for f in families["rig"] if parts[key_of(f)]["carry_class"] == "hand"]
-    large = [f for f in families["rig"] if parts[key_of(f)]["carry_class"] == "two_hand"]
     columns = []
-
-    def chunks(values, n):
-        return [values[i:i + n] + [None] * (n - len(values[i:i + n])) for i in range(0, len(values), n)]
-
     # West rack: a line facing east (+X) at x -2.4..-1.8, from z 4.0 northward,
     # with a gap where the gallery stair comes down.
     z = 4.0
     gap = (REAR_Z - .6, REAR_Z + .6)
-    for module, groups, width in (("d", chunks(pocket, 3), .8), ("s", chunks(hand, 3), .8), ("L", chunks(large, 2), 1.6)):
-        for families_ in groups:
-            if z < gap[1] and z + width > gap[0]:
-                z = gap[1]
-            columns.append(dict(section="hip_kit", face="east", type=module, families=families_, label="",
-                                x0=-2.4, x1=-1.8, z0=round(z, 3), z1=round(z + width, 3), facing="east"))
-            z += width
+    for module, families_ in kit_modules(parts, families, "rig"):
+        width = 1.6 if module == "L" else .8
+        if z < gap[1] and z + width > gap[0]:
+            z = gap[1]
+        columns.append(dict(section="hip_kit", face="east", type=module, families=families_, label="",
+                            x0=-2.4, x1=-1.8, z0=round(z, 3), z1=round(z + width, 3), facing="east"))
+        z += width
     rig_end = z
     # Jig cart: a short line behind the jig, facing it (north). The head's
     # rear stores stand in front of the jig (z 16.4..18.0).
     x = -.6
-    cyl_hand = [f for f in families["cylinder"] if parts[key_of(f)]["carry_class"] == "hand"]
-    cyl_large = [f for f in families["cylinder"] if parts[key_of(f)]["carry_class"] == "two_hand"]
-    for module, groups, width in (("s", chunks(cyl_hand, 3), .8), ("L", chunks(cyl_large, 2), 1.6)):
-        for families_ in groups:
-            columns.append(dict(section="hip_kit", face="back", type=module, families=families_, label="",
-                                x0=round(x, 3), x1=round(x + width, 3), z0=20.5, z1=21.1, facing="north"))
-            x += width
+    for module, families_ in kit_modules(parts, families, "cylinder"):
+        width = 1.6 if module == "L" else .8
+        columns.append(dict(section="hip_kit", face="back", type=module, families=families_, label="",
+                            x0=round(x, 3), x1=round(x + width, 3), z0=20.5, z1=21.1, facing="north"))
+        x += width
     return columns, rig_end
 
 
@@ -1325,6 +1370,9 @@ def main():
         PATH.write_text(encoded)
         CHAPTERS.write_text(chapters)
     print(f"HIP_BUILD PASS: {len(data['items'])} items, {objects} CSV objects in scope; byte equality={args.check}")
+    # The hip rig's equipment and kit stand in their zones (workshop_zones.py).
+    import workshop_zones
+    workshop_zones.audit(json.loads((ASSETS / "workshop-layout.json").read_text()), data)
 
 
 if __name__ == "__main__":

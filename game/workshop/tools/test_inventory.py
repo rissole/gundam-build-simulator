@@ -83,6 +83,7 @@ ROUTINE = (
     'test_progress_video',
     'visual_models_test',
     'test_visual_model_rules',
+    'test_workshop_layout',  # Zone grid, aisles, corridors, flow and fixed bin slots on the generated layout (organisation strategy).
     'state_test',
     'supported_model_test',
     'wide_elevators_test',

@@ -42,6 +42,11 @@ func run() -> void:
 		var words:=Array(node.text.split(" ",false)).filter(func(w):return w not in ["·","/","×","—","+","&"])
 		if node.is_visible_in_tree() and (words.size()>6 or node.text.contains(". ") or node.text.ends_with(".")):wordy.append(node.text.replace("\n"," ⏎ "))
 	expect(wordy.is_empty(),"world labels are short names, not sentences: "+str(wordy))
+	# Layout limits (organisation strategy rule 5): this boot has every piece
+	# of equipment at home; its islands and narrow gaps only go down.
+	var limits: Array=preload("res://tests/kit/layout_limits.gd").check(game)
+	print("LAYOUT_LIMITS ",limits[1])
+	expect(limits[0],limits[1])
 	# Browser shader warm-up: never on automated boots; its samples cover cues that only draw on interaction.
 	var warmup=preload("res://scripts/shader_warmup.gd")
 	expect(not warmup.needed(game),"automated boots skip the browser shader warm-up")

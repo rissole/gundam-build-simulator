@@ -112,6 +112,22 @@ that now hits something stops there. A detailed load (the built hip carries
 touch something do its own shapes decide, and name, the obstruction. The
 gantry and robot are not anchored yet.
 
+**Layout guardrails** ([organisation strategy](../../design/game/workshop-organisation-strategy.md)).
+[workshop_zones.py](tools/workshop_zones.py) holds the zone grid, keep-clear
+aisles, crane corridors and the boarding strip by the console; the blockout and
+hip authors run its check after every write and `--check` (and
+`test_workshop_layout` runs it routinely): every unit inside its zone, nothing
+in an aisle or on the strip, nothing tall under a corridor, no trip carrying
+material to a lower-ranked zone, and no gap of 0.05–0.75 m between units. Its
+`KNOWN` list only shrinks. The running game's collision is measured by
+[layout_limits.gd](tests/kit/layout_limits.gd) in `workshop_smoke_test`'s fresh
+boot: islands and narrow gaps, held at or under
+[layout_limits.json](tests/layout_limits.json) (lower it with
+`WRITE_LAYOUT_LIMITS=1` when they fall). Any stage, with each gap named:
+`LAYOUT_STAGE=<id> ./play.command --headless --script tools/layout_limits_report.gd`.
+The foot and hip kits keep fixed bin slots (`FOOT_KIT_SLOTS`, `HIP_KIT_SLOTS`):
+append-only, so a new family never moves another bin.
+
 Elevators have **Up / Down** onboard and **Call** at each landing. Each press
 travels to the next level and stops automatically.
 

@@ -1,0 +1,196 @@
+extends RefCounted
+## Layout limits (design/game/workshop-organisation-strategy.md, rule 5):
+## clutter measured as counts that can only go down, on the running game's
+## collision shapes, so runtime-built rigs, shelving and the gantry count too.
+##
+## Method (fixed 2026-12-22; record any change with a new baseline):
+## - Obstacles are the plan rectangles of every enabled collision shape of a
+##   physics body (not areas, not the player) in the walk band, WALK_LO to
+##   WALK_HI above the floor, clipped to the hangar's interior. Rectangles are
+##   exact shape bounds: no raster, so no resolution to argue about.
+## - An island is a group of obstacles joined where they are under CLOSED
+##   apart; one body's shapes are always one island.
+## - A narrow gap is a pair of neighbouring islands (or an island and the
+##   wall) CLOSED to WALKWAY apart: too narrow to walk through, yet not closed
+##   (foot_bay_audit's rule). Neighbouring: no third island (or the wall) lies
+##   nearer to both, so a row of parts counts the gaps between neighbours only.
+## workshop_smoke_test measures its fresh boot, where every piece of
+## equipment stands at home; tools/layout_limits_report.gd measures any stage.
+const X0 := -13.85
+const X1 := 25.85
+const Z0 := -8.85
+const Z1 := 38.85
+const WALK_LO := .05
+const WALK_HI := 1.8
+const CLOSED := .05
+const WALKWAY := .75
+const CELL := 1.0
+const BASELINE_PATH := "res://tests/layout_limits.json"
+
+## Walk-band rectangles: [{rect: [x0, x1, z0, z1], body: int, name: String}].
+static func obstacles(game: Node) -> Array:
+	var out: Array = []
+	var owners: Dictionary = {}
+	if game.get("equipment") != null:
+		for eq in game.equipment.all():owners[eq] = str(eq.equipment_id)
+	var stack: Array = [game]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		for child in node.get_children():stack.append(child)
+		if not node is CollisionShape3D or node.shape == null or node.disabled:continue
+		var body := node.get_parent() as CollisionObject3D
+		if body == null or body is Area3D or body is CharacterBody3D:continue
+		var box := _aabb(node)
+		if not (box.end.y > WALK_LO and box.position.y < WALK_HI):continue
+		if box.size.x > 30 or box.size.z > 30:continue
+		var x0: float = maxf(box.position.x,X0);var x1: float = minf(box.end.x,X1)
+		var z0: float = maxf(box.position.z,Z0);var z1: float = minf(box.end.z,Z1)
+		if x1-x0 <= 1e-4 or z1-z0 <= 1e-4:continue
+		out.append({"rect":[x0,x1,z0,z1],"body":body.get_instance_id(),"name":_name(game,body,owners)})
+	return out
+
+static func _aabb(shape_node: CollisionShape3D) -> AABB:
+	var shape: Shape3D = shape_node.shape
+	var local: AABB
+	if shape is BoxShape3D:local = AABB(-shape.size/2,shape.size)
+	else:
+		var mesh: Mesh = shape.get_debug_mesh()
+		if mesh == null:return AABB()
+		local = mesh.get_aabb()
+	return shape_node.global_transform*local
+
+## The body's equipment id when it has one, then its nearest named ancestors.
+static func _name(game: Node, body: Node, owners: Dictionary) -> String:
+	var names: Array[String] = []
+	var node: Node = body
+	var script := ""
+	while node != null and node != game:
+		if owners.has(node):return owners[node]+("/"+"/".join(names.slice(0,1)) if not names.is_empty() else "")
+		if names.size() < 2 and not str(node.name).begins_with("@"):names.push_front(str(node.name))
+		if script.is_empty() and node.get_script() != null:script = node.get_script().resource_path.get_file()
+		node = node.get_parent()
+	return "/".join(names) if not names.is_empty() else script
+
+static func gap(a: Array, b: Array) -> float:
+	var dx: float = maxf(maxf(b[0]-a[1],a[0]-b[1]),0.0)
+	var dz: float = maxf(maxf(b[2]-a[3],a[2]-b[3]),0.0)
+	return sqrt(dx*dx+dz*dz)
+
+static func _wall(a: Array) -> float:
+	return minf(minf(a[0]-X0,X1-a[1]),minf(a[2]-Z0,Z1-a[3]))
+
+## {islands, gaps: [{a, b, d, at}], counts} for the given obstacles.
+static func measure(rects: Array) -> Dictionary:
+	var n: int = rects.size()
+	var parent: PackedInt32Array = PackedInt32Array()
+	parent.resize(n)
+	for i in n:parent[i] = i
+	var grid: Dictionary = {}
+	for i in n:
+		var r: Array = rects[i].rect
+		for gx in range(floori((r[0]-WALKWAY)/CELL),floori((r[1]+WALKWAY)/CELL)+1):
+			for gz in range(floori((r[2]-WALKWAY)/CELL),floori((r[3]+WALKWAY)/CELL)+1):
+				var key := Vector2i(gx,gz)
+				if not grid.has(key):grid[key] = PackedInt32Array()
+				grid[key].append(i)
+	var seen: Dictionary = {}
+	var near: Array = []
+	for ids in grid.values():
+		for a in ids.size():
+			for b in range(a+1,ids.size()):
+				var i: int = mini(ids[a],ids[b]);var j: int = maxi(ids[a],ids[b])
+				var key: int = i*n+j
+				if seen.has(key):continue
+				seen[key] = true
+				var d: float = gap(rects[i].rect,rects[j].rect)
+				if d < CLOSED:_join(parent,i,j)
+				elif d < WALKWAY:near.append([d,i,j])
+	var by_body: Dictionary = {}
+	for i in n:
+		var body: int = rects[i].body
+		if by_body.has(body):_join(parent,i,by_body[body])
+		else:by_body[body] = i
+	var members: Dictionary = {}
+	for i in n:
+		var root: int = _find(parent,i)
+		if not members.has(root):members[root] = []
+		members[root].append(i)
+	# Island pairs under WALKWAY apart, nearest rectangles kept.
+	var pairs: Dictionary = {}
+	var near_d: Dictionary = {}
+	for entry in near:
+		var a: int = _find(parent,entry[1]);var b: int = _find(parent,entry[2])
+		if a == b:continue
+		var key := Vector2i(mini(a,b),maxi(a,b))
+		if not pairs.has(key) or entry[0] < pairs[key][0]:pairs[key] = entry
+		for p in [[a,b],[b,a]]:
+			if not near_d.has(p[0]):near_d[p[0]] = {}
+			near_d[p[0]][p[1]] = minf(near_d[p[0]].get(p[1],INF),entry[0])
+	var walls: Dictionary = {}
+	for root in members:
+		var best: Array = [INF,-1]
+		for i in members[root]:
+			var d: float = _wall(rects[i].rect)
+			if d < best[0]:best = [d,i]
+		if best[0] < WALKWAY:walls[root] = best
+	var gaps: Array = []
+	for key in pairs:
+		var entry: Array = pairs[key]
+		if _neighbours(key.x,key.y,entry[0],near_d,walls):gaps.append(_gap_record(rects,entry[0],entry[1],entry[2]))
+	for root in walls:
+		var best: Array = walls[root]
+		if best[0] < CLOSED:continue
+		var hidden := false
+		for c in near_d.get(root,{}):
+			if near_d[root][c] < best[0] and walls.has(c) and walls[c][0] < best[0]:hidden = true;break
+		if not hidden:gaps.append(_gap_record(rects,best[0],best[1],-1))
+	gaps.sort_custom(func(p,q):return p.at[1] < q.at[1] if p.at[1] != q.at[1] else p.at[0] < q.at[0])
+	return {"islands":members.size(),"gaps":gaps}
+
+static func _neighbours(a: int, b: int, d: float, near_d: Dictionary, walls: Dictionary) -> bool:
+	for c in near_d.get(a,{}):
+		if c != b and near_d[a][c] < d and near_d.get(b,{}).get(c,INF) < d:return false
+	if walls.has(a) and walls.has(b) and walls[a][0] < d and walls[b][0] < d:return false
+	return true
+
+static func _gap_record(rects: Array, d: float, i: int, j: int) -> Dictionary:
+	var a: Array = rects[i].rect
+	if j < 0:return {"d":snappedf(d,.01),"a":rects[i].name,"b":"wall","at":[snappedf((a[0]+a[1])/2,.1),snappedf((a[2]+a[3])/2,.1)]}
+	var b: Array = rects[j].rect
+	var x: float = (maxf(a[0],b[0])+minf(a[1],b[1]))/2;var z: float = (maxf(a[2],b[2])+minf(a[3],b[3]))/2
+	return {"d":snappedf(d,.01),"a":rects[i].name,"b":rects[j].name,"at":[snappedf(x,.1),snappedf(z,.1)]}
+
+static func _find(parent: PackedInt32Array, i: int) -> int:
+	while parent[i] != i:
+		parent[i] = parent[parent[i]]
+		i = parent[i]
+	return i
+
+static func _join(parent: PackedInt32Array, i: int, j: int) -> void:
+	parent[_find(parent,i)] = _find(parent,j)
+
+static func baseline() -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string(BASELINE_PATH))
+
+## The fresh boot against the baseline: [ok, message]. Equal passes; more
+## fails; fewer fails too until the baseline is lowered, so the counts only
+## go down. WRITE_LAYOUT_LIMITS=1 rewrites the baseline after a deliberate change.
+static func check(game: Node) -> Array:
+	var result: Dictionary = measure(obstacles(game))
+	var counts := {"islands":result.islands,"narrow_gaps":result.gaps.size()}
+	if OS.get_environment("WRITE_LAYOUT_LIMITS") == "1":
+		var file := FileAccess.open(BASELINE_PATH,FileAccess.WRITE)
+		file.store_string(JSON.stringify({"about":"Fresh-boot islands and narrow gaps (tests/kit/layout_limits.gd); lower only.","islands":counts.islands,"narrow_gaps":counts.narrow_gaps,
+			"gaps":result.gaps.map(func(g):return "%.2f m %s | %s at %s"%[g.d,g.a,g.b,str(g.at)])},"\t")+"\n")
+		file.close()
+	var limits: Dictionary = baseline()
+	var notes: Array[String] = []
+	for key in ["islands","narrow_gaps"]:
+		if counts[key] > int(limits[key]):notes.append("%s %d over the limit %d"%[key,counts[key],int(limits[key])])
+		elif counts[key] < int(limits[key]):notes.append("%s %d under the limit %d: lower tests/layout_limits.json (WRITE_LAYOUT_LIMITS=1)"%[key,counts[key],int(limits[key])])
+	var listed: Dictionary = {}
+	for line in limits.get("gaps",[]):listed[str(line).get_slice(" at ",0).get_slice(" m ",1)] = true
+	var new: Array = result.gaps.filter(func(g):return not listed.has("%s | %s"%[g.a,g.b])).map(func(g):return "%.2f m %s | %s at %s"%[g.d,g.a,g.b,str(g.at)])
+	var message := "layout limits: %d islands, %d narrow gaps"%[counts.islands,counts.narrow_gaps]
+	if not notes.is_empty():message += "; "+"; ".join(notes)+("; new gaps: "+"; ".join(new) if not new.is_empty() else "")
+	return [notes.is_empty(),message]

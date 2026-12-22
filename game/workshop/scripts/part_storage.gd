@@ -131,6 +131,8 @@ func _column(column: Dictionary, parent: Node3D = self) -> void:
 	if column.type=="c":
 		# A compact cabinet: two drawers per level, six levels.
 		for i in column.families.size():
+			# A family that left the kit keeps its drawer empty (fixed bin slots).
+			if column.families[i] == null:continue
 			_bin(frame,column.families[i],column.section,Vector3((i%2-.5)*width/2,levels[i/2],0),width/2,"c")
 		return
 	for i in levels.size():

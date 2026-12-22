@@ -5,6 +5,44 @@ the [organisation strategy](workshop-organisation-strategy.md). It records the
 facts that the strategy proposals and the zone grid are judged against. The
 zone grid and its options are not in this document. No game file was changed.
 
+## Guardrails (built)
+
+Built before anything moves (organisation strategy rules 4 and 5); the
+[workshop README](../../game/workshop/README.md#equipment-controls) says how to
+run them.
+
+- **Zone check** (`tools/workshop_zones.py`, inside the blockout and hip
+  generators and `test_workshop_layout`): zones, keep-clear aisles, the
+  boarding strip by the console, crane corridors, flow rank, and gaps between
+  units, from the generated data. Today's violations sit in its `KNOWN` list,
+  which only shrinks.
+- **Layout limits** (`tests/kit/layout_limits.gd`, in `workshop_smoke_test`):
+  islands and narrow gaps in the running game, at or under
+  `tests/layout_limits.json`. It shares the smoke test's fresh boot, so it
+  costs no extra boot (the smoke case stays near 3 s).
+- **Fixed bin slots:** `FOOT_KIT_SLOTS` and `HIP_KIT_SLOTS`, append-only.
+
+**Measuring method.** The survey (raster, below) found 72–74 islands and 63–73
+gaps; the strategy review (rectangle union) found 101–109 and 34–58. The
+guardrail uses exact shape rectangles, no raster:
+- obstacles are the plan bounds of every enabled collision shape of a body in
+  the walk band (0.05–1.8 m), clipped to the hangar interior;
+- islands join where shapes are under 0.05 m apart, and one body's shapes are
+  always one island;
+- a narrow gap is a pair of neighbouring islands, or an island and the wall,
+  0.05–0.75 m apart. Neighbouring means no third island is nearer to both, so
+  a row of six barrels counts five gaps, not fifteen.
+
+Why this one: it is `foot_bay_audit`'s rule applied pairwise, it has no grid
+resolution to argue about, the same code runs in Python and GDScript, and
+every failure names both sides of the gap. The raster method merged things
+within 0.1 m and dropped small loads, and the review counted every pair of
+islands within 0.75 m, including pairs with a third island between them.
+
+**Baseline (fresh boot, 2026-12-22): 103 islands, 58 narrow gaps.** By stage,
+with the same method: `hip_frame` 103 / 57, `left_leg_build` 107 / 57,
+`right_leg_build` 101 / 49, `complete` 115 / 50.
+
 ## Survey
 
 ### How it was measured

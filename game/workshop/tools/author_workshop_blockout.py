@@ -228,8 +228,29 @@ def parts_hall():
 # Foot kit racks in the Foot Bay: the frame-up foot's parts that the hall's
 # foot aisle cannot hold. Long two-hand parts lie in large bays; everything
 # else sits in compact cabinets of 12 drawers (2 wide, 6 high).
-KIT_LARGE = [["FA-100-A","FA-100-B"],["FA-101","FA-102"],["FA-104-B","FA-106"],["FA-105","FA-210"],
-             ["FA-300","FA-301"],["FA-401-L","FA-402"],["FA-403-L","FA-404-L"],["FA-400","FA-606-A"]]
+# Fixed bin slots (organisation strategy rule 4): module by module, each
+# family's drawer or deck. Append-only: a family no longer in the kit leaves
+# its slot empty, and a new one takes the next drawer of the last cabinet (or a
+# new cabinet at the end), so no other bin moves. A new large pair is appended
+# here by hand.
+FOOT_KIT_SLOTS = [
+    ('L', ['FA-100-A', 'FA-100-B']),
+    ('L', ['FA-101', 'FA-102']),
+    ('L', ['FA-104-B', 'FA-106']),
+    ('L', ['FA-105', 'FA-210']),
+    ('L', ['FA-300', 'FA-301']),
+    ('L', ['FA-401-L', 'FA-402']),
+    ('L', ['FA-403-L', 'FA-404-L']),
+    ('L', ['FA-400', 'FA-606-A']),
+    ('c', ['FA-107-A', 'FA-107-B', 'FA-107-C', 'FA-202', 'FA-203', 'FA-204', 'FA-205', 'FA-206', 'FA-207', 'FA-208', 'FA-209', 'FA-211']),
+    ('c', ['FA-212', 'FA-213', 'FA-220-C', 'FA-220-D', 'FA-220-E', 'FA-220-F', 'FA-221-B', 'FA-222-B', 'FA-230-A', 'FA-230-B', 'FA-230-C', 'FA-230-D']),
+    ('c', ['FA-230-E', 'FA-230-F', 'FA-303', 'FA-304', 'FA-405', 'FA-510-B', 'FA-510-C', 'FA-511-B', 'FA-511-C', 'FA-512-B', 'FA-512-C', 'FA-514-B']),
+    ('c', ['FA-514-C', 'FA-515-B', 'FA-515-C', 'FA-516-B', 'FA-516-C', 'FA-517-B', 'FA-517-C', 'FA-518-B', 'FA-518-C', 'FA-519-B', 'FA-519-C', 'FA-520-B']),
+    ('c', ['FA-520-C', 'FA-521-B', 'FA-521-C', 'FA-522-B', 'FA-522-C', 'FA-523-B', 'FA-523-C', 'FA-524-C', 'FA-524-D', 'FA-524-E', 'FA-524-F', 'FA-525-C']),
+    ('c', ['FA-525-D', 'FA-525-E', 'FA-525-F', 'FA-526-B', 'FA-527-B', 'FA-529-C', 'FA-529-D', 'FA-529-E', 'FA-529-F', 'FA-601', 'FA-602', 'FA-603']),
+    ('c', ['FA-604', 'FA-606-B', 'FA-606-C', 'FA-607', 'H-24060', 'H-36140', 'S-12050', 'FA-302']),
+]
+CABINET = 12
 # Kit racks stand in the Foot Bay east of the foot jig, around two 2.5 m aisles
 # (x 18.2-20.7 and 21.9-24.4) a few metres from the jig panel; the middle rows
 # stand back to back. The right foot's ride platform lands in the first aisle
@@ -245,12 +266,24 @@ FOOT_BENCH_X = (18.2, 21.4)
 FOOT_BENCH_DZ = 0.0
 
 
+def kit_modules(families, slots=FOOT_KIT_SLOTS, cabinet=CABINET):
+    """The fixed slot table filled with the kit's families: [(type, families)]."""
+    placed = {f for _, fams in slots for f in fams}
+    modules = [(t, [f if f in families else None for f in fams]) for t, fams in slots]
+    for f in families:
+        if f in placed:continue
+        last = modules[-1]
+        if last[0] == "c" and len(last[1]) < cabinet:last[1].append(f)
+        else:modules.append(("c", [f]))
+    return modules
+
+
 def foot_kit(hall):
     kit = json.loads((ASSETS / "foot-build-content.json").read_text())["kit"]
     families = [k["family"] for k in kit]
-    large = [pair for pair in KIT_LARGE if all(f in families for f in pair)]
-    small = [f for f in families if not any(f in pair for pair in large)]
-    modules = [("L", pair, None) for pair in large]+[("c", small[i:i+12], None) for i in range(0, len(small), 12)]
+    slots = kit_modules(families)
+    large = [fams for t, fams in slots if t == "L"]
+    modules = [(t, fams, None) for t, fams in slots]
     columns = []
     for facing, (a, b), start, end in KIT_ROWS:
         step = 1 if end > start else -1
@@ -269,7 +302,8 @@ def foot_kit(hall):
             pos += step*w
     assert not modules, "Foot kit racks are full: "+str(len(modules))+" modules left"
     for pair in large:
-        for f in pair:hall["rotations"].setdefault(f, [0, 90, 0])
+        for f in pair:
+            if f:hall["rotations"].setdefault(f, [0, 90, 0])
     return columns
 
 
@@ -1838,3 +1872,6 @@ if __name__=="__main__":
     else:
         PATH.write_text(json.dumps(expected,indent=2,ensure_ascii=False)+"\n")
     print(f"WORKSHOP_BLOCKOUT PASS: {len(authored['solids'])} solids, {len(authored['groups'])} equipment frames; byte equality={args.check}")
+    # The zone grid, aisles, corridors and flow (organisation strategy rule 5).
+    import workshop_zones
+    workshop_zones.audit(expected, json.loads((ASSETS/"hip-workshop.json").read_text()))
