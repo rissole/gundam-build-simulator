@@ -75,6 +75,7 @@ const VisualModels = preload("res://scripts/visual_models.gd")
 func _look_review_display() -> void:
 	var body := StaticBody3D.new()
 	body.name = "LookReviewThigh"
+	body.set_meta("player_name","thigh model")
 	body.collision_layer = PhysicsLayers.WORLD
 	game.add_child(body)
 	# The armour is in leg-local metres (glTF: +X inner, +Y up, -Z forward,

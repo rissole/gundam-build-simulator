@@ -16,13 +16,31 @@ const EQUIPMENT = {
 }
 ## Scenery by the first word its id contains; order matters ("gantry_jaw" is gantry).
 const SCENERY = [
+	["tailstock","foot clamp"],["headstock","hip clamp"],["baytower","bay tower"],["gallery","gallery"],
+	["cradle","leg cradle"],["sole_pit_plate","floor plate"],["sole_pit_liner","pit wall"],["sole_pit","pit edge"],
+	["outer_inner","railing"],["wreck","wreck"],["lectern","lectern"],["lockhousing","lock housing"],
+	["ceiling","ceiling"],["landing","landing"],
 	["gantry","gantry"],["wing","gantry"],["crane","crane"],["lift","lift"],["elevator","lift"],
 	["shelf","shelf"],["drawer","parts drawer"],["table","table"],["bench","workbench"],["stand","stand"],
 	["pallet","pallet"],["cassette","arm cassette"],["rope","rope rig"],["davit","rope rig"],["boom","rope rig"],
-	["stair","stairs"],["ramp","ramp"],["door","door"],["wall","wall"],["roof","roof"],["truss","roof"],
+	["stair","stairs"],["case","display case"],["ramp","ramp"],["door","door"],["wall","wall"],["roof","roof"],["truss","roof"],
 	["floor","floor"],["rail","railing"],["guard","railing"],["post","railing"],["store","storage rack"],
 	["saddle","storage rack"],["pad","storage rack"],["bulky","storage rack"],["jaw","storage rack"],
+	["access_gate","access gate"],["gate","access gate"],["arm_park_pedestal","arm parking stand"],["pedestal","stand"],
+	["deck","deck"],
 ]
+## Equipment supports by id (or id prefix ending "_"), as the player knows the
+## machine or place: the crane carries, the toe carriage holds the forefoot.
+const SUPPORTS = [
+	["crane_rigging","crane"],["foot_jig","Foot cradle"],["foot_cradle_pad","Foot cradle"],["foot_prop","core prop"],
+	["foot_carriage","toe carriage"],["foot_carrier","foot rig"],["foot_rig_pallet","sole pallet"],
+	["pallet_rest","pallet rest"],["leg_holder","leg holder"],["keel_slide","keel slide"],["socket_stand_","socket stand"],
+	["core_guide","core guide"],["arm_cassette","arm rig"],["cassette_","arm rig park"],["bulky_fixture","heavy module stand"],
+	["heavy_rack_","heavy-part rack"],["leg_queue_","leg parking"],["leg_","leg rack"],["pelvis_gantry","gantry"],
+	["left_","lift shelf"],["right_arm_store","arm store"],["right_","lift shelf"],
+]
+## Supports that only store or carry a build; a refusal names a work place first.
+const NOT_WORK_PLACES = ["crane","heavy-part rack","leg parking","leg rack","pallet rest","arm rig park","lift shelf","arm store"]
 
 ## "FA-100-A · Outer rear rail" -> "Outer rear rail"; "Left foot · frame-up build" -> "Left foot".
 static func short(title: String) -> String:
@@ -47,6 +65,51 @@ static func assembly(model, id: String) -> String:
 	if not model.assemblies.has(id):return id
 	var definition: Dictionary = model.definitions.assemblies.get(model.assemblies[id].definition,{})
 	return str(definition.get("short_title",short(str(definition.get("title",id)))))
+
+## The machine or place a support id stands for ("crane", "toe carriage").
+static func support(id: String) -> String:
+	for entry in SUPPORTS:
+		var key: String = entry[0]
+		if id == key or (key.ends_with("_") and id.begins_with(key)):return entry[1]
+	if id.ends_with("_store"):return inline(id.trim_suffix("_store").replace("_"," "))+" store"
+	return ""
+
+## Where a build is worked on, for "Put the ‹build› on the ‹place› first.":
+## the rig support that holds it, else a workbench stand.
+static func work_place(model, id: String) -> String:
+	if not model.assemblies.has(id):return "workbench stand"
+	var definition: String = model.assemblies[id].definition
+	var locations: Array = model.definitions.assemblies.get(definition,{}).get("work_locations",[])
+	if "support" in locations:
+		var named: Array[String] = []
+		for support_id in model.support_definitions:
+			var held: Dictionary = model.support_definitions[support_id]
+			if not held.get("assemblies",[]).has(definition):continue
+			if held.has("assembly_ids") and not held.assembly_ids.has(id):continue
+			var name: String = support(support_id)
+			if not name.is_empty():named.append(name)
+		for name in named:
+			if name not in NOT_WORK_PLACES:return name
+		if not named.is_empty() and "station" not in locations:return named[0]
+	return "workbench stand"
+
+## Hip armour washers and screws captive in their panel (supports "captive_…"):
+## the player fastens them with the panel's "Captive screw: Fasten" control.
+static func captive(source_supports: Array) -> bool:
+	return source_supports.any(func(id):return str(id).begins_with("captive_"))
+
+## The machine that moves a part kind or a build that hands cannot carry.
+static func handler(model, kind: String = "", definition: String = "", source_supports: Array = []) -> String:
+	for support_id in source_supports:
+		var name: String = support(str(support_id))
+		if not name.is_empty():return name
+	var found: Array[String] = []
+	for support_id in model.support_definitions:
+		var held: Dictionary = model.support_definitions[support_id]
+		if (not kind.is_empty() and held.get("parts",[]).has(kind)) or (not definition.is_empty() and held.get("assemblies",[]).has(definition)):
+			found.append(support(support_id))
+	# Equipment-class loads go to and from their stores on the crane.
+	return "crane" if found.is_empty() or "crane" in found or found.all(func(name):return name.ends_with("store") or name.ends_with("rack")) else found[0]
 
 ## A carried or loose body: its part, or the assembly it belongs to.
 static func body(model, node: Node) -> String:
@@ -74,12 +137,17 @@ static func scenery(id: String) -> String:
 		if lower.contains(entry[0]):return entry[1]
 	return ""
 
+## The next action for a carried part refused on its way to a seat the player
+## can approach from anywhere.
+const ANOTHER_SIDE = "Try from another side."
+
 ## One short refusal for a carried body that cannot reach its destination:
-## what is carried, what it hits, and what to do next.
-static func blocked(model, carried: Node, contact: Dictionary) -> String:
+## what is carried, what it hits, and what to do next (`next`).
+static func blocked(model, carried: Node, contact: Dictionary, next: String = ANOTHER_SIDE) -> String:
 	if contact.is_empty():return ""
 	var moving: String = body(model,carried)
 	if moving.is_empty():moving = "The part"
 	var hit: String = obstacle(model,contact.get("collider"))
-	if hit.is_empty() or hit == moving:return "%s is blocked. Try from another side." % moving
-	return "%s hits the %s. Try from another side." % [moving,inline(hit)]
+	if hit.is_empty():return "%s is blocked. %s" % [moving,next]
+	if hit == moving:return "%s hits the other %s. %s" % [moving,inline(hit),next]
+	return "%s hits the %s. %s" % [moving,inline(hit),next]

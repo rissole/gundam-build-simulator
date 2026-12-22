@@ -31,6 +31,7 @@ func setup(workshop: Node) -> void:
 					var visual = game.box(root,Vector3.ZERO,AssemblyRuntime.vec(piece.size),yellow if piece.get("contact",false) else steel,true)
 					var body = root.get_child(root.get_child_count()-1)
 					body.set_meta("brace_id",fixture.id)
+					body.set_meta("player_name",str(spec.key)+" brace")
 					fixture.pieces.append({"spec":piece,"visual":visual,"body":body})
 				var handle = preload("res://scripts/equipment_button.gd").make(game,root,Vector3.ZERO,"BRACE",PI,true)
 				handle.mesh.size=Vector3(.12,.12,.055)

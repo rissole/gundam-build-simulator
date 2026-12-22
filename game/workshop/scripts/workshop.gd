@@ -525,7 +525,8 @@ func apply_carry_intent(body: WorkshopPart, delta: float) -> void:
 	var was_waiting = body.recovery_waiting
 	body.update_grip(delta)
 	if body.recovery_waiting and not was_waiting:
-		hud.toast("Your component is caught. Move into clear space.")
+		var caught: String = preload("res://scripts/player_names.gd").body(model,body)
+		hud.toast("%s is caught. Step back into clear space." % ("The part" if caught.is_empty() else caught))
 
 func refresh_assembly_collision(owner: String) -> void:
 	if not runtime or not runtime.nodes.has(owner):return

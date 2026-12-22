@@ -101,51 +101,74 @@ const WITHDRAW_FRACTIONS: Array[float] = [0.2,0.4,0.6]
 ## the part may be held up in front of the player instead.
 const HOLD_DISTANCES: Array[float] = [0.6,0.9]
 ## A refused approach is up to a dozen sweeps: it is reused for a few frames
-## while the held part barely moves.
+## while the held part and the eye barely move.
 const CACHE_FRAMES = 6
 const CACHE_TRAVEL = 0.01
 static var _approach_cache: Dictionary = {}
+## The lowered-in drops depend only on the part and the seat, not the hand:
+## kept per seat for half a second (moving equipment can change them).
+const DROP_CACHE_FRAMES = 30
+static var _drop_cache: Dictionary = {}
 
 ## A green ghost is a promise: placing succeeds whenever a person could get the
 ## part there. The straight path from the hand is tried first. But aiming at a
 ## seat pulls the hand into the fixture around it, so the held part is often
 ## pressed against, or tucked under, a jaw, clamp or frame member. Then the part
 ## may be drawn back toward the player, or held up in front of them on their
-## line of sight to the destination (the part is in their hands, so that move is
-## not swept; where it ends must be clear), and from there or where it is, go
-## straight in, or be lifted, carried over the destination and lowered straight
-## in. Every leg after the draw-back is swept, and resting contact is not a
-## collision. Returns {} when an approach is clear, else the straight path's
-## contact.
+## line of sight to the destination, and from there or where it is, go straight
+## in, or be lifted, carried over the destination and lowered straight in. A
+## pose other than the hand's is only used when the part can be brought to it
+## from the player's eye (the way a person pulls a part back and holds it up),
+## and it is never closer than the seat. Every leg is swept; resting contact is
+## not a collision. Returns {} when an approach is clear, else the straight
+## path's contact.
 static func approach_contact(body: CollisionObject3D, destination: Transform3D, excluded: Array[RID], mask: int, eye: Variant = null) -> Dictionary:
 	var start: Transform3D = body.global_transform
 	var direct: Dictionary = sweep_contact(body,start,destination,excluded,mask)
 	if direct.is_empty():return {}
 	var key := [body.get_instance_id(),destination,excluded]
-	if _approach_cache.get("key",[]) == key and Engine.get_physics_frames()-int(_approach_cache.frame) < CACHE_FRAMES \
-			and _approach_cache.start.origin.distance_to(start.origin) < CACHE_TRAVEL and _approach_cache.start.basis.is_equal_approx(start.basis):
+	var frame := Engine.get_physics_frames()
+	if _approach_cache.get("key",[]) == key and frame-int(_approach_cache.frame) < CACHE_FRAMES \
+			and _approach_cache.start.origin.distance_to(start.origin) < CACHE_TRAVEL and _approach_cache.start.basis.is_equal_approx(start.basis) \
+			and (eye is Vector3) == (_approach_cache.eye is Vector3) and (not eye is Vector3 or _approach_cache.eye.distance_to(eye) < CACHE_TRAVEL):
 		return _approach_cache.result
 	var result: Dictionary = direct
+	var local: AABB = bounds(body)
 	var hands: Array[Transform3D] = [start]
 	if eye is Vector3:
-		var centre: Vector3 = bounds(body).get_center()
+		var centre: Vector3 = local.get_center()
 		var aim: Vector3 = destination*centre
 		var held: Variant = body.get("carry_basis")
 		var basis: Basis = held if held is Basis else start.basis
 		for distance in HOLD_DISTANCES:
-			var at: Vector3 = eye+(aim-eye).normalized()*minf(distance,eye.distance_to(aim))
+			# Never closer than the seat: a hold pose at the seat would skip its sweep.
+			if distance >= eye.distance_to(aim):continue
+			var at: Vector3 = eye+(aim-eye).normalized()*distance
 			hands.append(Transform3D(basis,at-basis*centre))
 		for fraction in WITHDRAW_FRACTIONS:hands.append(Transform3D(start.basis,start.origin.lerp(eye,fraction)))
+	var drops: Array[Transform3D] = _drops(body,destination,excluded,mask,key,frame)
+	for hand in hands:
+		if not _clear_at(body,hand,excluded,mask):continue
+		# Any other pose is reached from the player's eye; nothing jumps a wall.
+		if hand != start and not sweep_contact(body,Transform3D(hand.basis,eye-hand.basis*local.get_center()),hand,excluded,mask,0.025,0.0).is_empty():continue
+		if hand != start and sweep_contact(body,hand,destination,excluded,mask).is_empty():result = {};break
+		if _lowered_in(body,hand,drops,excluded,mask):result = {};break
+	_approach_cache = {"key":key,"result":result,"start":start,"eye":eye,"frame":frame}
+	return result
+
+## Forget cached approaches (tests that move the world under a held part).
+static func clear_approach_cache() -> void:
+	_approach_cache = {};_drop_cache = {}
+
+## Poses above `destination` the part can be lowered straight in from.
+static func _drops(body: CollisionObject3D, destination: Transform3D, excluded: Array[RID], mask: int, key: Array, frame: int) -> Array[Transform3D]:
+	if _drop_cache.get("key",[]) == key and frame-int(_drop_cache.frame) < DROP_CACHE_FRAMES:return _drop_cache.drops
 	var drops: Array[Transform3D] = []
 	for height in LOWER_IN_HEIGHTS:
 		var above := Transform3D(destination.basis,destination.origin+Vector3.UP*height)
 		if sweep_contact(body,above,destination,excluded,mask).is_empty():drops.append(above)
-	for hand in hands:
-		if not _clear_at(body,hand,excluded,mask):continue
-		if hand != start and sweep_contact(body,hand,destination,excluded,mask).is_empty():result = {};break
-		if _lowered_in(body,hand,drops,excluded,mask):result = {};break
-	_approach_cache = {"key":key,"result":result,"start":start,"frame":Engine.get_physics_frames()}
-	return result
+	_drop_cache = {"key":key,"drops":drops,"frame":frame}
+	return drops
 
 ## Whether the part, from `hand`, can be lifted and carried to one of `drops`
 ## (poses above the destination it can be lowered straight in from).

@@ -128,7 +128,9 @@ func request(action: String) -> String:
 		var destination = _pose(uid,index)
 		var excluded: Array[RID] = [body.get_rid(),game.player.get_rid(),lift.deck.get_rid()]
 		Sweep.collect_rids(self,excluded)
-		error = preload("res://scripts/player_names.gd").blocked(game.model,body,SolidHandling.sweep_contact(body,body.global_transform,destination,excluded,game.WORLD_MASK))
+		# The shelf position is fixed, so the next action moves the part, not the player.
+		var Names = preload("res://scripts/player_names.gd")
+		error = Names.blocked(game.model,body,SolidHandling.sweep_contact(body,body.global_transform,destination,excluded,game.WORLD_MASK),"Hold the %s clear and store again." % Names.inline(Names.body(game.model,body)))
 		if not error.is_empty():return error
 		error = game.model.store_carried_item(uid,support_ids[index])
 		if not error.is_empty():return error

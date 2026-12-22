@@ -29,6 +29,8 @@ func picture(kind: String) -> Texture2D:
 
 func setup() -> void:
 	name = "PartsHall"
+	# Refusals name what a carried part hits (player_names.gd).
+	set_meta("player_name","parts shelf")
 	hall = preload("res://scripts/hangar_layout.gd").layout().workshop.parts_hall
 	steel = game.material(Color("49626a"),.35)
 	dark = game.material(Color("253b45"))
