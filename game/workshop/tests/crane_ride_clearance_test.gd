@@ -21,13 +21,16 @@ extends "res://tests/kit/crane_ride_check.gd"
 const KNOWN := {
 	"left_arm pickup":"the left leg gallery stands there until the legs are docked; clear in the right_arm stage",
 	"right_arm pickup":"the right leg gallery stands there until the legs are docked; clear in the right_arm stage",
-	"right_shin pickup":"the left spar waits on its rack until the left leg takes it; judged and ridden in right_leg_build (crane_ride_right_leg_test)",
 }
+## Trips judged only in their own stage: their world never matches the foot
+## stage's. The right shin's pickup platform hangs over the left spar's rack,
+## and the left spar has left it by then (crane_ride_right_leg_test).
+const OWN_STAGE := ["right_shin"]
 
 func run() -> void:
 	if not await start("foot"):finish_as("CRANE_RIDE_CLEARANCE");return
 	bind()
-	ends_clear(crane.tasks.keys().filter(func(key):return ride.ridden(key)),"foot",KNOWN)
+	ends_clear(crane.tasks.keys().filter(func(key):return ride.ridden(key) and key not in OWN_STAGE),"foot",KNOWN)
 	for key in ["foot_cradle","right_foot","empty_pallet"]:expect(ride.ridden(key),key+" is ridden")
 	if fill_to_cradle():await ride_route("foot_cradle",NAN,Vector3(-2.0,0,0))
 	finish_as("CRANE_RIDE_CLEARANCE")
