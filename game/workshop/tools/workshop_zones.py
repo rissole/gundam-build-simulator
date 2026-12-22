@@ -62,10 +62,10 @@ ANCHORS = {
     "parts_hall": (-12.1, -8.85),      # the hall's west back corner, against the crane column
     "structural_stock": (-10.5, 18.5), # the left shin rack
     "arms": (14.1, -8.35),             # arm parking: the parked cassette's shoulder
-    "module_stores": (-9.4, 2.1),      # the chest store; core and backpack east of it
-    "head_stores": (-4.6, 9.0),        # the head top store, clear of the backpack platform; the other head stores south of it
+    "torso_stores": (-7, 27.5),        # the chest store (5.3 m wide, 5.2 m tall); core and backpack south of it
+    "head_stores": (-4.6, 9.05),        # the head top store, clear of the right pauldron's platform; the other head stores south of it
     "right_foot": (20.0, -6.0),        # the right foot's store, in the staging area
-    "pauldrons": (-7.25, 24.5),        # the left pauldron's stand; robot trips stay north of z 28.6
+    "pauldrons": (-5.5, 5.5),          # the left pauldron's stand, clear of the hangar spawn (-6, 3.4)
 }
 
 
@@ -187,12 +187,12 @@ SOLID_UNITS = [
     ("right_foot_store_", "right_foot_store", "staging"),
     ("pallet_rest_pad_", "pallet_rest", "staging"),
     ("bulky_", "heavy_module_rig", "module"),
-    ("chest_store_", "chest_store", "stores"),
-    ("core_store", "core_store", "stores"),
-    ("backpack_store", "backpack_store", "stores"),
+    ("chest_store_", "chest_store", "assembly_stores"),
+    ("core_store", "core_store", "assembly_stores"),
+    ("backpack_store", "backpack_store", "assembly_stores"),
     ("arm_cassette", "arm_cassette", "staging"), ("arm_park_pedestal_", "arm_cassette", "staging"),
     ("right_arm_store", "right_arm_store", "staging"),
-    ("left_pauldron_store", "pauldron_stores", "assembly_stores"), ("right_pauldron_store", "pauldron_stores", "assembly_stores"),
+    ("left_pauldron_store", "pauldron_stores", "stores"), ("right_pauldron_store", "pauldron_stores", "stores"),
     ("head_baseplate_store", "head_baseplate_store", "stores"), ("head_left_store", "head_left_store", "stores"),
     ("head_right_store", "head_right_store", "stores"), ("head_top_store", "head_top_store", "stores"),
     ("head_crown_store", "head_crown_store", "stores"),
@@ -387,7 +387,27 @@ def violations(layout, hip):
             found[f"trip end outside every zone: {key}"] = f"{za} -> {zb}"
         elif ZONES[za]["rank"] > ZONES[zb]["rank"]:
             found[f"flow backward: {key}"] = f"{za} -> {zb}"
+    # Overhead decks: a crane lifts each load straight up from its store, so a
+    # store stands clear of decks overhead (the orientation balcony, 5 m up,
+    # held the chest's lift, stage sequence 2026-12-22).
+    for oid, deck in overhead(layout).items():
+        for key, task in layout["crane"]["tasks"].items():
+            p = task["source_pose"]["position"]
+            d = gap((p[0], p[0], p[2], p[2]), deck)
+            if d < LOAD_RADIUS.get(key, LOAD_RADIUS[""]) + .2:
+                found[f"under {oid}: {key}"] = "%.2f m" % d
     return found
+
+
+# A crane load's half-width in plan, from the store trips' loads as the game
+# builds them (the chest module is 5.3 m across).
+LOAD_RADIUS = {"": 1.0, "chest_store": 2.7, "backpack_store": 1.25}
+
+
+def overhead(layout):
+    """Decks overhead that a lifted load could strike, as plan rectangles."""
+    deck = layout["workshop"]["orientation"]["balcony"]["deck"]
+    return {"orientation balcony": tuple(deck)}
 
 
 def load():

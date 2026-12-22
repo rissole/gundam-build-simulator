@@ -21,11 +21,12 @@ def _store(y, dx=0, dz=0):
 # The head stores stand in a line in the module stores, west of the Heavy
 # Module Bay (reorganise 2026-12-22: they stood around the hip rig): top,
 # the two sides back to back, baseplate, crown.
-PIECES = [("head_baseplate", "Head baseplate", 15.40, .60, _store(.60, 0, 4.8)),
-          ("head_left", "Left wraparound side", 15.52, .85, _store(.73, 0, 2.3)),
-          ("head_right", "Right wraparound side", 15.52, .85, _store(.73, .02, 2.3)),
+# Each piece a walkway (0.76 m) from the next.
+PIECES = [("head_baseplate", "Head baseplate", 15.40, .60, _store(.60, 0, 4.68)),
+          ("head_left", "Left wraparound side", 15.52, .85, _store(.73, 0, 2.24)),
+          ("head_right", "Right wraparound side", 15.52, .85, _store(.73, .02, 2.24)),
           ("head_top", "Structural head top", 16.96, .85, _store(-.71)),
-          ("head_crown", "Decorative head crown", 17.20, .85, _store(-.95, 0, 6.73))]
+          ("head_crown", "Decorative head crown", 17.20, .85, _store(-.95, 0, 6.74))]
 
 
 def pose(at):return dict(position=list(at), rotation_degrees=[0,0,0])

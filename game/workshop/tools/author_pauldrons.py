@@ -8,11 +8,12 @@ import math
 
 import workshop_zones
 
-# Both stands in the assembly stores west of the Final Assembly Bay, the
-# robot they feed (reorganise 2026-12-22: they stood in front of the parts
-# hall). Each ride platform hangs outboard of its pauldron (left west, right
-# east), clear of the other stand.
-STORES = {"left": workshop_zones.at("pauldrons"), "right": workshop_zones.at("pauldrons", 0, 3.0)}
+# Both stands in the module stores west of the Heavy Module Bay (reorganise
+# 2026-12-22: they stood in front of the parts hall). Each ride platform hangs
+# outboard of its pauldron (left west, right east), clear of the other stand
+# and of the head stores; the walk from the orientation stair to the hangar
+# spawn passes west and north of them.
+STORES = {"left": workshop_zones.at("pauldrons"), "right": workshop_zones.at("pauldrons", -3.3, 1.8)}
 
 
 def pose(at):
