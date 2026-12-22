@@ -118,10 +118,17 @@ static func collect_rids(node: Node, output: Array[RID]) -> void:
 ## cannot report a contact, so it skips its detailed queries; the first reported
 ## contact is unchanged. Callers never opt in: every sweep pays per detailed
 ## shape only near obstacles, however many members or samples it has.
+## A group's own "shapes" are read once and posed per sample only where needed;
+## a detailed group's shapes are first bounded a few cells at a time (_cells),
+## and a cell that touches nothing clears all its shapes at once.
 static func sweep(space: PhysicsDirectSpaceState3D, groups: Array, sample_count: int, pose_at: Callable, mask: int, exclude: Array[RID], label: String = "", exclusions_at: Callable = Callable()) -> Dictionary:
 	var previous_shapes: Dictionary = {}
 	if not exclusions_at.is_valid() and groups.all(func(group):return group.get("linear",false) and group.get("cast",false)):
 		sample_count = 1
+	# Groups without shapes_at keep their shapes in one frame: read them once and
+	# keep only that frame per sample (null where a linear cast skips a sample).
+	var fixed: Array = []
+	for group in groups:fixed.append(null if group.has("shapes_at") else _local_shapes(group))
 	var plan: Array[Dictionary] = []
 	for index in range(sample_count+1):
 		var fraction = float(index)/sample_count
@@ -132,16 +139,19 @@ static func sweep(space: PhysicsDirectSpaceState3D, groups: Array, sample_count:
 			var group: Dictionary = groups[group_index]
 			if index > 0 and index < sample_count and not exclusions_at.is_valid() and group.get("linear",false) and group.get("cast",false):
 				posed.append(null);continue
-			posed.append(_posed_shapes(group,pose,fraction))
+			if fixed[group_index] != null:posed.append(group.frame.call(pose) if group.has("frame") else pose)
+			else:posed.append(_posed_shapes(group,pose,fraction))
 		plan.append({"pose":pose,"fraction":fraction,"ignored":ignored,"groups":posed})
-	var clear: Dictionary = _clear_shapes(space,groups,plan,mask)
+	var clear: Dictionary = _clear_shapes(space,groups,plan,mask,fixed)
 	for index in range(plan.size()):
 		var step: Dictionary = plan[index]
 		var ignored: Array[RID] = step.ignored
 		for group_index in groups.size():
 			var group: Dictionary = groups[group_index]
-			var shapes = step.groups[group_index]
-			if shapes == null:continue
+			var posed = step.groups[group_index]
+			if posed == null:continue
+			var local = fixed[group_index]
+			var shapes: Array = posed if local == null else local
 			var pending := false
 			for shape_index in shapes.size():
 				if not clear.has(Vector2i(group_index,shape_index)):pending = true;break
@@ -150,7 +160,7 @@ static func sweep(space: PhysicsDirectSpaceState3D, groups: Array, sample_count:
 			if group.has("shapes_at"):shapes = _posed_shapes(group,step.pose,step.fraction)
 			for shape_index in shapes.size():
 				if clear.has(Vector2i(group_index,shape_index)):continue
-				var entry: Dictionary = shapes[shape_index]
+				var entry: Dictionary = shapes[shape_index] if local == null else _pose_local(local[shape_index],posed)
 				var at: Transform3D = entry.at
 				var margin: float = entry.margin
 				var hit = overlap(space,entry.shape,at,mask,ignored,margin)
@@ -182,14 +192,85 @@ static func _posed_shapes(group: Dictionary, pose: Transform3D, fraction: float)
 		result.append({"shape":entry.shape,"at":at,"margin":float(entry.get("margin",group.get("margin",0.001))),"bounds":local_bounds(entry.shape)})
 	return result
 
+## A group's own shapes with their margins and local bounds, read once a sweep.
+static func _local_shapes(group: Dictionary) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for entry in group.shapes:
+		result.append({"entry":entry,"margin":float(entry.get("margin",group.get("margin",0.001))),"bounds":local_bounds(entry.shape)})
+	return result
+
+## One of a group's own shapes posed in the group frame `frame`, as _posed_shapes poses it.
+static func _pose_local(item: Dictionary, frame: Transform3D) -> Dictionary:
+	var entry: Dictionary = item.entry
+	var at: Transform3D = entry.world if entry.has("world") else frame*entry.transform
+	return {"shape":entry.shape,"at":at,"margin":item.margin,"bounds":item.bounds}
+
+## A first pass for a group with many shapes in its frame: up to `max_boxes`
+## cells, each the merged group-frame bounds of the shapes whose centres share a
+## grid cell, with the largest member margin and `reach`, the farthest a
+## member's bounds extend from its own origin. Shapes in "world" or without
+## cheap bounds stay out. Empty when the group is already this simple.
+static func _cells(local: Array[Dictionary], max_boxes: int = 12, size: float = .8) -> Array[Dictionary]:
+	var boxes: Dictionary = {}
+	for index in local.size():
+		var item: Dictionary = local[index]
+		if item.bounds == null or item.entry.has("world"):continue
+		boxes[index] = (item.entry.transform as Transform3D)*(item.bounds as AABB)
+	if boxes.size() <= max_boxes:return []
+	var cells: Dictionary = {}
+	while true:
+		cells.clear()
+		for index in boxes:
+			var box: AABB = boxes[index]
+			var key := Vector3i((box.get_center()/size).floor())
+			if not cells.has(key):cells[key] = {"box":box,"members":[],"reach":0.0,"margin":0.0}
+			var cell: Dictionary = cells[key]
+			cell.box = (cell.box as AABB).merge(box)
+			cell.members.append(index)
+		if cells.size() <= max_boxes:break
+		size *= 1.5
+	var result: Array[Dictionary] = []
+	for cell in cells.values():
+		for index in cell.members:
+			var item: Dictionary = local[index]
+			var basis: Basis = (item.entry.transform as Transform3D).basis
+			var bounds: AABB = item.bounds
+			for corner in 8:cell.reach = maxf(cell.reach,(basis*bounds.get_endpoint(corner)).length())
+			cell.margin = maxf(cell.margin,item.margin)
+		result.append(cell)
+	return result
+
+## True when a cell's bounds over every frame of the sweep touch nothing, so no
+## member's own swept bounds can (each lies inside: a member's cast keeps the
+## previous basis while it travels to the next origin, which strays from the
+## cell's posed bounds by at most the basis change times the member's reach).
+## Grown by the probe's margin twice: once as a member's probe is, once because
+## Jolt rounds this probe's own corners inward.
+static func _cell_clear(space: PhysicsDirectSpaceState3D, cell: Dictionary, frames: Array, cast: bool, mask: int, common: Array[RID]) -> bool:
+	var swept := AABB()
+	var last := Basis()
+	for index in frames.size():
+		var frame: Transform3D = frames[index]
+		var box: AABB = frame*(cell.box as AABB)
+		if cast and index > 0:
+			var turn := sqrt((frame.basis.x-last.x).length_squared()+(frame.basis.y-last.y).length_squared()+(frame.basis.z-last.z).length_squared())
+			box = box.grow(turn*float(cell.reach))
+		swept = box if index == 0 else swept.merge(box)
+		last = frame.basis
+	var probe := BoxShape3D.new()
+	var bounds: AABB = swept.grow(maxf(float(cell.margin),0.0)+.003+2*probe.margin+.0001)
+	probe.size = bounds.size
+	return overlap(space,probe,Transform3D(Basis.IDENTITY,bounds.get_center()),mask,common,0.0).is_empty()
+
 ## Shape keys whose complete swept bounds overlap nothing outside the RIDs
 ## excluded at every sample. Bounds cover each sampled pose and, for cast
 ## groups, the translation from the previous checked pose that the cast tests.
-static func _clear_shapes(space: PhysicsDirectSpaceState3D, groups: Array, plan: Array[Dictionary], mask: int) -> Dictionary:
+static func _clear_shapes(space: PhysicsDirectSpaceState3D, groups: Array, plan: Array[Dictionary], mask: int, fixed: Array = []) -> Dictionary:
 	var swept: Dictionary = {}
 	var padding: Dictionary = {}
 	var unbounded: Dictionary = {}
 	var previous: Dictionary = {}
+	var clear: Dictionary = {}
 	var common: Array[RID] = plan[0].ignored
 	for step in plan:
 		if step.ignored == common:continue
@@ -197,8 +278,35 @@ static func _clear_shapes(space: PhysicsDirectSpaceState3D, groups: Array, plan:
 		for rid in common:
 			if step.ignored.has(rid):kept.append(rid)
 		common = kept
+	# A group's own shapes: cells first, then each shape no clear cell covers.
+	for group_index in groups.size():
+		var local = fixed[group_index] if group_index < fixed.size() else null
+		if local == null:continue
+		var cast: bool = groups[group_index].get("cast",false)
+		var frames: Array = []
+		for step in plan:
+			if step.groups[group_index] != null:frames.append(step.groups[group_index])
+		for cell in _cells(local):
+			if _cell_clear(space,cell,frames,cast,mask,common):
+				for shape_index in cell.members:clear[Vector2i(group_index,shape_index)] = true
+		for shape_index in local.size():
+			var key = Vector2i(group_index,shape_index)
+			if clear.has(key):continue
+			var item: Dictionary = local[shape_index]
+			if item.bounds == null:unbounded[key] = true;continue
+			var bounds: AABB = item.bounds
+			for frame in frames:
+				var at: Transform3D = _pose_local(item,frame).at
+				var box: AABB = at*bounds
+				if cast and previous.has(key):
+					var from: Transform3D = previous[key]
+					box = box.merge(from*bounds).merge(Transform3D(from.basis,at.origin)*bounds)
+				if cast:previous[key] = at
+				swept[key] = swept[key].merge(box) if swept.has(key) else box
+				padding[key] = maxf(padding.get(key,0.0),item.margin)
 	for step in plan:
 		for group_index in groups.size():
+			if group_index < fixed.size() and fixed[group_index] != null:continue
 			var shapes = step.groups[group_index]
 			if shapes == null:continue
 			var cast: bool = groups[group_index].get("cast",false)
@@ -215,7 +323,6 @@ static func _clear_shapes(space: PhysicsDirectSpaceState3D, groups: Array, plan:
 				if cast:previous[key] = at
 				swept[key] = swept[key].merge(box) if swept.has(key) else box
 				padding[key] = maxf(padding.get(key,0.0),entry.margin)
-	var clear: Dictionary = {}
 	var probe := BoxShape3D.new()
 	for key in swept:
 		if unbounded.has(key):continue

@@ -133,6 +133,26 @@ func linear_queries() -> void:
 	var arc_blocker = obstacle(game,Vector3(0,1,0),Vector3(.1,.1,.1));await frames(2)
 	var curved = {"shapes_at":func(_at,p):return [{"shape":box,"world":Transform3D(Basis.IDENTITY,Vector3(sin(p*TAU),1-cos(p*TAU),0)*.5)}],"margin":0.0}
 	expect(Motion.sweep(equipment,[curved],10,func(_p):return Transform3D.IDENTITY,[]).get("collider")==arc_blocker,"articulated path with identical endpoint frames still checks its curved middle")
+	arc_blocker.free();await frames(1)
+	# A many-shape group is cleared a few cells at a time first; a turning cast
+	# that clips a small obstacle between samples still reports it exactly as
+	# that one shape does alone.
+	var cube = BoxShape3D.new();cube.size=Vector3.ONE*.05
+	var grid: Array[Dictionary] = []
+	for x in [-.4,0.0,.4]:
+		for y in [-.4,0.0,.4]:
+			for z in [-.4,0.0,.4]:grid.append({"shape":cube,"transform":Transform3D(Basis.IDENTITY,Vector3(x,y,z))})
+	var turning = func(p):return Transform3D(Basis(Vector3.UP,.6*p),Vector3(0,2,0))
+	var corner: Array[Dictionary] = [grid.filter(func(entry):return entry.transform.origin==Vector3(.4,0,.4)).front()]
+	# Between the corner's first two samples (0 and 0.3 rad), on its chord only.
+	var chord = obstacle(game,Vector3(0,2,0)+(Basis(Vector3.UP,0)*Vector3(.4,0,.4)+Basis(Vector3.UP,.3)*Vector3(.4,0,.4))/2,Vector3.ONE*.02);await frames(2)
+	var space = equipment.get_world_3d().direct_space_state
+	var swept = func(shapes):return Motion.Sweep.sweep(space,[{"shapes":shapes,"margin":0.0,"cast":true,"error":"x"}],2,turning,Motion.ALL,[] as Array[RID])
+	var whole: Dictionary = swept.call(grid)
+	var alone: Dictionary = swept.call(corner)
+	expect(grid.size()>12 and whole.get("collider")==chord and alone.get("collider")==chord and whole.get("index")==1 and alone.get("index")==1,"a 27-shape group's turning cast reports the obstacle one corner clips between samples, as that shape alone does: "+str([whole.get("index"),alone.get("index")]))
+	chord.position.y+=1.0;PhysicsServer3D.body_set_state(chord.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,chord.global_transform)
+	expect(swept.call(grid).is_empty(),"the same group clears once the obstacle is out of its path")
 	game.free();await frames(1)
 
 func rigid_geometry_cache() -> void:
