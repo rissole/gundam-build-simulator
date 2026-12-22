@@ -71,7 +71,7 @@ func _make_upper_controls() -> void:
 		for member in [[Transform3D(Basis(),Vector3(0,1.26,-.04)),Vector3(.34,.32,.20)],[display.transform*Transform3D(Basis(),Vector3(0,.087,-.005)),Vector3(.31,.18,.08)]]:
 			var shape=CollisionShape3D.new();shape.shape=BoxShape3D.new();shape.shape.size=member[1];shape.transform=member[0];bank.add_child(shape)
 		var label=Label3D.new();bank.add_child(label);label.position=Vector3(0,1.1675,.0605)
-		label.text=row[1];label.font_size=32;label.pixel_size=.0011;label.outline_size=0;label.modulate=Color("c8cec4")
+		label.text=row[1];label.font_size=32;label.pixel_size=.0008;label.outline_size=0;label.modulate=Color("c8cec4")
 		var button: MeshInstance3D=model.get_node("Button")
 		button.set_meta("control_bank",bank)
 		bank.set_meta("button_faces",[button,display.get_node("Housing")])
