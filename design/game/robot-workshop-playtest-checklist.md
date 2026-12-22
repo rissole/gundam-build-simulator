@@ -71,7 +71,8 @@ Merged 2026-12-23 after the user approved the before/after page ("i approve the
 new workshop layout"): one parts hall in build order, benches in the
 Foot Bay, a staging area for the arms and the right foot, head stores and
 pauldron stands beside the Heavy Module Bay ([plan and numbers](workshop-reorganise-plan.md#reorganise-built)).
-Automated checks pass; nothing here has been played.
+Automated checks pass, including `stage_sequence_test` on main after the merge
+(46 checks, 2026-12-23); nothing here has been played.
 
 - [x] **Approve the before/after plan:** approved 2026-12-23.
 - [x] **Signs, approved 2026-12-23** with the before/after page, which listed each change. Hall aisle headers renumbered: "1 FOOT" (FA), "2 FOOT" (FA), "3 HIP" (PV), "4 HIP" (PV), "5 LIMBS & TORSO" (LG · CH · BP · SH · PD), "6 HEAD" (HD); they were 1 FOOT, 2 HIP & LEGS, 3 TORSO, 4 ARMS, 5 HEAD. Torso store signs "CHEST" and "BACKPACK" (they showed "PREPARED CHEST" and "PREPARED BACKPACK" over a hidden sentence). Five column labels cut: "Hip" on the PV-120 bay and "Hip" on the PV-H12060 drawer column (the aisle header says HIP); the second "Legs", on the LG-140 bay; the second "Shoulders", on the SH-H24240 drawers; the second "Pauldrons", on the PD-100-A panel rack (each group keeps one label, on its first column). Kept: the "Foot kit" column label.
