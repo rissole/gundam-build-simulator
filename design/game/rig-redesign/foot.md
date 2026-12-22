@@ -6,8 +6,8 @@ below), the foot rig's three console levers (B1), the D2 names (sign FOOT CRADLE
 roll; no "jig" in player text) and A6 (the console levers glow when cued). A4 and A5 hold:
 one lamp per handle, no camera kick. **Not built:** B2 (crane pallet #1 straight off the
 Foot clamp) wasn't feasible as approved: pallet #1 stands on end in the Foot clamp and the
-crane lifts only flat loads from above. T06 stays; the user chooses between an upright lift
-and rack, or the wait at the seat (playtest checklist); the
+crane lifts only flat loads from above. The user chose A, keep T06 (2026-12-23). Also not
+built: the
 beam fold (B3) and the look, for the foot look pass.
 
 Phase 2 design, 2026-12-23. Research only when written. Binding inputs:

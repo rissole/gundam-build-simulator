@@ -10,7 +10,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Gantry mushroom stations — 2026-12-23](#gantry-mushroom-stations--2026-12-23): 8 open (key-face cut approved)
 - [F01 rail refused at its seat; errors name things — 2026-12-23](#f01-rail-refused-at-its-seat-errors-name-things--2026-12-23): 1 open (strings approved)
 - [Rig redesign decisions — 2026-12-23](#rig-redesign-decisions--2026-12-23): decided; the gantry item is built (see above)
-- [Tactile controls pilot (foot jig) — 2026-12-23](#tactile-controls-pilot-foot-jig--2026-12-23): 10 open (D2 rewordings for approval; B2 needs a choice; branch only)
+- [Tactile controls pilot (foot jig) — 2026-12-23](#tactile-controls-pilot-foot-jig--2026-12-23): 9 open (4 new strings for approval; feel to judge; branch only)
 - [Hip gallery stairs — 2026-12-23](#hip-gallery-stairs--2026-12-23): 3 open
 - [Foot on FA-02, Phase 5: the 08b mounts and stops — 2026-12-23](#foot-on-fa-02-phase-5-the-08b-mounts-and-stops--2026-12-23): 7 open
 - [Workshop reorganise — 2026-12-22](#workshop-reorganise--2026-12-22): merged 2026-12-23; 6 open, judged in play
@@ -302,13 +302,13 @@ below, with the D2 renames applied:
 - [x] Stencils: "FOOT CRADLE" (user's name, D2; was "FOOT JIG") on the roll
   head's toe-end face, on the same 0.7 m plate, and "FOOT RIG" on the
   console's south side.
-- [ ] **D2 rewordings, awaiting approval.** The user chose "Foot cradle", "Foot
+- [x] **D2 rewordings, approved (user, 2026-12-23) except S14.** The user chose "Foot cradle", "Foot
   roll" and the pattern "Roll the foot upright first." / "Roll the foot to
   90°."; these follow it (old → new):
   - "Roll the jig upright first." (refusal, 7 places) → "Roll the foot upright first."
   - "Stop the foot jig upright." (stage start) → "Roll the foot upright first."
   - "The jig is on its side." / "The jig is upright." (at a stop) → "The foot is on its side." / "The foot is upright."
-  - "The jig holds the joined part." (undo) → "The foot cradle holds the joined part."
+  - ~~"The jig holds the joined part." (undo) → "The foot cradle holds the joined part."~~ S14, rejected: "if this is just a status update to the user, drop it". Nothing undoes a joined ring or forefoot, so Z there is now silent.
   - "Wait for the foot jig to stop." (×2) → "Wait for the foot cradle to stop."
   - "Open the foot jig." (stage start) → "Open the rear clamps." (the condition it checks)
   - F07 / P01 goal "Roll the jig to 90°." → "Roll the foot to 90°."; F11 / P10 goal "Roll the jig back to 0°." → "Roll the foot back to 0°."
@@ -358,18 +358,16 @@ the leg track's. Checked: all eight generator `--check`s byte-identical, the
 zone check, and the routine suite (92 cases; only the known 60 s suite
 warning under six agents' load).
 
-- [ ] **B2 needs the user's choice between (b) and (c).** B2 as approved ("the
-  crane lifts pallet #1 straight off the Foot clamp", 2026-12-23) wasn't
-  feasible: the pallet stands on end in the Foot clamp (1.6 m wide, 3.5 m
-  tall, on the leg axis, its lift lugs facing the hip end), and the crane lifts
-  only flat loads from above onto the flat pallet rest. Only the foot rig turns
-  it flat (T06). This merge keeps T06 as it is. (b) The crane takes it upright
-  by two new lift eyes on its top end into an upright rack in place of the flat
-  rest (changes the Rev 3.3 pallet, the rest's look and a crane ride; needs a
-  look page; about 1 session). (c) Decision 2's wait at the seat: the foot rig
-  stays backed off and low under the Foot clamp after T05, cutting T06 from 10
-  rows to 7 without the crane (moves stage boundaries and the Limb Bay zone
-  hold; about half a session).
+- [ ] **New strings after the review (awaiting approval):**
+  - A foot rig lever at the end of its travel (was "The sole support is parked." / "… is at handover." / "The foot rig is at dispatch." / "… at the seat.", wrong at travel height): "Move the foot rig lift up." / "down.", "Move the foot rig drive toward the leg rig." / "back.", "Move the foot rig turn over." / "back." when the other way runs; otherwise "Use the foot rig lift / drive / turn next.", or "Use the foot clamp next." at the leg rig, or "Finish the foot cradle work first." at dispatch.
+  - The toe carriage wheel, toe clamp and rear clamps with the foot on its side (was a blank prompt): the approved "Roll the foot upright first.".
+  - The foot rig's route blocked by a part or build (was "Clear the foot rig route."): "The ‹part› blocks the foot rig. Move the ‹part› clear." Scenery and people keep "Clear the foot rig route.".
+  - In "hits the …" refusals, the foot rig is now "foot rig" (was "foot carrier").
+- [x] **B2 (user, 2026-12-23): A, keep T06.** B2 as first approved ("the crane
+  lifts pallet #1 straight off the Foot clamp") wasn't feasible: the pallet
+  stands on end in the Foot clamp and the crane lifts only flat loads from
+  above. T06 stays as built. The other options, not chosen: an upright lift
+  into an upright rack, or the foot rig waiting at the seat.
 
 ## Foot on FA-02, Phase 5: the 08b mounts and stops — 2026-12-23
 
