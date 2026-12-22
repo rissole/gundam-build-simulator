@@ -91,12 +91,13 @@ slots changed).
 Review fix: the 08a adapter's coarse collision box had buried the right leg's
 ankle washers and its shin disconnect plug on the prepared right foot (aims
 seen from 2–7% of the space around them). The adapter now has fitted boxes,
-and the right foot's mirrored parts use the same fitted collision as the left
-foot's.
+and the right foot's mirrored parts use the left foot's fitted collision
+(the cradle and ring keep their exact mesh collision).
 
 Checked: the routine suite (with `foot_aim_visibility_test` passing and no
-known exceptions, the new `leg_aim_visibility_test` for both legs' ankle
-connections, and a new clevis and pin bore check) and `stage_sequence_test`.
+known exceptions, the new `leg_aim_visibility_test` and
+`leg_aim_visibility_right_test` for the legs' ankle connections, and a new
+clevis and pin bore check) and `stage_sequence_test`.
 Not seen rendering.
 
 - [ ] Awaiting approval (new or changed page text):

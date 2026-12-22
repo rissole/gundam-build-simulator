@@ -805,16 +805,20 @@ hardware, accepted at 4 in review r2) is in the game. Where it differs from
   receiving body, which the sight check sees through.
   - FA-201 has eight fitted boxes that hold every vertex (asserted).
   - `_mirror_foot_context` (`workshop_world.gd`) uses each left part's authored
-    `collision_shapes`, reflected in X, so the right foot's FA-103, 104, 105,
-    106 and 201 match the left. Parts without authored shapes keep their
-    mirrored bounds box: FA-100, 101, 102, 200, 300, 301, 303 and 304. The
-    review's audit of all 27 right-leg connections found none of them
+    `collision_shapes`, reflected in X, so the right foot's FA-104, 105, 106
+    and 201 get the left's fitted boxes. FA-103 and FA-200 keep their exact
+    mesh colliders (`context_collision` "mesh"; commit 1e35d5e's message
+    wrongly lists FA-103 among the fitted ones). Parts without authored shapes
+    keep their mirrored bounds box: FA-100, 101, 102, 300, 301, 303 and 304.
+    The review's audit of all 27 right-leg connections found none of them
     enclosing an aim.
-  - New routine `leg_aim_visibility_test`: both legs' ankle washers and bolts
-    and the plug, which must also lie outside every foot solid. After the fix
-    the right leg's W-36 seats score 0.51–0.68, its bolts 0.69–0.75 and the
-    plug 0.65; the left leg's connections 0.83–0.96. Without the fix it fails
-    on all ten washers and plugs, left and right.
+  - New routine tests `leg_aim_visibility_test` (left leg, staged from
+    `left_leg_build`) and `leg_aim_visibility_right_test` (right leg, staged
+    from `right_leg_build`): the ankle washers and bolts and the plug, which
+    must be seen from at least 5% of clear viewpoints and lie outside every
+    foot solid. After the fix the right leg's W-36 seats score 0.51–0.68, its
+    bolts 0.69–0.75 and the plug 0.65; the left leg's connections 0.83–0.96.
+    Without the fix they fail on all ten washers and plugs, left and right.
 - **Bore check** (`test_foot_sources.PitchMountBores`, routine):
   - each clevis's two Ø50 ear bores and its pin lie on one line through the
     eye, and the shank (r 24.9) runs in them;

@@ -251,8 +251,9 @@ func register_parent_fixtures() -> void:
 ## authored with the frame-up left foot, which now owns every one of those parts).
 ## Its solids are the left parts' authored collision (fitted boxes, as on the
 ## left foot) reflected in X like their meshes; a part without any keeps its
-## mirrored bounds box. The bounds box of the 08a FA-201 had buried the right
-## leg's ankle washers and parked plug (FA-02 Phase 2 review).
+## mirrored bounds box, and a `context_collision` "mesh" part (FA-103, FA-200)
+## its exact mesh. The bounds box of the 08a FA-201 had buried the right leg's
+## ankle washers and parked plug (FA-02 Phase 2 review).
 func _mirror_foot_context(body: Node3D, _original: Node3D, offset: Array) -> void:
 	var Mirror=preload("res://scripts/mirrored_sources.gd")
 	var context=Node3D.new();context.name="MirroredPreparedFootContext";body.add_child(context)
