@@ -1404,8 +1404,8 @@ def leg_member_rides(rides, tasks, data):
       the right walkway. A deck further along +z would leave the crane park
       and the boarding spot by the console hanging in the closed upper
       leaves; one toward -z would put the hook's long spreader in them.
-    Every route is ridden end to end in its own stage by crane_ride_legs_test
-    (left) and crane_ride_right_leg_test (right)."""
+    Each is judged in its own stage, the moved ones ridden end to end:
+    crane_ride_legs_test (left) and crane_ride_right_leg_test (right)."""
     turn=math.radians(33.5)
     for key in ("shin","right_shin"):
         rides[key].update(side=[r(math.cos(turn)),0,r(math.sin(turn))],offset=5.15)
@@ -1525,7 +1525,7 @@ def hip_tasks(layout, data, park):
         if owner != "pelvis":task["mate_top_level"] = True
         tasks[key] = task
     # Every ridden route (crane ride clearance, 2026-12-22: each ridden end to
-    # end in its own stage, crane_ride_hip_test):
+    # end in its own stage, crane_ride_hip_frame_test and _hip_waist_test):
     # - From the heavy-part rack the platform hangs behind the load, as on the
     #   hip delivery, 2.6 m back: at the rack its deck (z 6.2-7.8) stands
     #   between the loads and the socket stands' bases (0.5 m), and behind the

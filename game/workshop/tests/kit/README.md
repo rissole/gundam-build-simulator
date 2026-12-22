@@ -13,6 +13,12 @@ identity; this setup is distinct from player-input evidence.
 works it through `player_driver.gd` (`leg_rig_input_test`, and the diagnostic
 `leg_rig_input_right_test`).
 
+`crane_ride_check.gd` checks a ridden crane route's platform where its glides
+end and rides a route end to end with the ride's own swept moves
+(`crane_ride_clearance_test`, `crane_ride_hip_frame_test`,
+`crane_ride_hip_waist_test`, `crane_ride_legs_test` and
+`crane_ride_right_leg_test`, each from its own stage's fixture).
+
 `aim_visibility.gd` is the stage runner's observer for the aim-point visibility
 audits (`foot_aim_visibility_test`, `leg_aim_visibility_test` and
 `leg_aim_visibility_right_test`).

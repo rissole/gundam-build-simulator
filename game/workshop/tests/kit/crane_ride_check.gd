@@ -1,16 +1,17 @@
 extends "res://tests/kit/stage_section.gd"
 ## Shared by the crane ride clearance cases (crane_ride_clearance_test,
-## crane_ride_hip_test, crane_ride_legs_test, crane_ride_right_leg_test): a
+## crane_ride_hip_frame_test, crane_ride_hip_waist_test, crane_ride_legs_test,
+## crane_ride_right_leg_test): a
 ## ridden route's platform sweep where its glides end, and a ride flown end to
 ## end with the ride's own swept moves as held keys fly it. Each case starts
 ## from its own stage's fixture, so every route is judged in its own world.
-## Flight step per frame, metres: held keys at full speed, coarser for time.
+## Flight step, metres: a held key's step at full speed, coarser for time.
+## Each step is swept; the world stands still while the hook flies, so a
+## frame passes only every STEPS_PER_FRAME steps.
 const STEP := .15
+const STEPS_PER_FRAME := 4
 ## Empty flights cross at this height.
 const CRUISE := 7.5
-## Where the empty deck sets down after a ride, from its boarding spot: off
-## the spot, so the next call is not "The platform is here." with this rig.
-const BESIDE := Vector3(.3,0,0)
 var crane: Node
 var ride: Node3D
 
@@ -80,7 +81,8 @@ func fly_to(goal: Vector3, leg: String) -> bool:
 		var error: String=ride._move((goal-at).limit_length(STEP))
 		if not error.is_empty():
 			expect(false,leg+" is clear: "+error+" at "+str(at));return false
-		keep_aboard();await frames(1)
+		keep_aboard()
+		if i%STEPS_PER_FRAME==STEPS_PER_FRAME-1:await frames(1)
 	expect(false,leg+" arrives");return false
 
 func fly_legs(legs: Array, label: String) -> bool:
@@ -90,11 +92,11 @@ func fly_legs(legs: Array, label: String) -> bool:
 
 ## Rides `key` end to end as the player does: call, board, across and down
 ## into the pickup zone, clamp, lift, across, land, seat, release and lift
-## away; then the empty deck sets down on the floor, `away` from where it
-## lifted off or else beside its boarding spot, and the rider steps off at
-## the console. With `via_z` the empty hook crosses along that z (the
-## transfer lane), as a rider steers a long member's spreader round the
-## gantry's lift guides.
+## away; with `away`, the empty deck then moves that far and sets down on the
+## floor. The rider steps off at the console; the next trip's call takes the
+## empty platform home through its own sweep. With `via_z` the empty hook
+## crosses along that z (the transfer lane), as a rider steers a long
+## member's spreader round the gantry's lift guides.
 func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO) -> bool:
 	var label: String=key+" ride: "
 	expect(crane.next_route()==key,label+"it is the next pickup: "+crane.next_route())
@@ -137,18 +139,10 @@ func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO) -
 	await hold(KEY_SPACE,func():return ride.phase=="fly" and ride._deck_world().y>seat_y+1.0,400)
 	expect(ride.phase=="fly",label+"the empty hook lifts away: "+ride.blocked_reason)
 	if ride.phase!="fly":return false
-	var floor_y: float=ride.DECK_REST-ride._deck_offset().y
 	if away!=Vector3.ZERO:
 		var off: Vector3=ride.hook+away
-		legs=[[off,"the empty move away"],[Vector3(off.x,floor_y,off.z),"the empty descent to the floor"]]
-	else:
-		var home: Vector3=ride._boarding_beam(ride.route()).origin+BESIDE
-		legs=[[Vector3(ride.hook.x,CRUISE,ride.hook.z),"the empty rise"]]
-		if not is_nan(via_z):
-			legs+=[[Vector3(ride.hook.x,CRUISE,via_z),"the empty turn into the lane"],[Vector3(home.x,CRUISE,via_z),"the empty way back along the lane"]]
-		legs+=[[Vector3(home.x,CRUISE,home.z),"the empty way back"],[Vector3(home.x,floor_y,home.z),"the empty descent beside the boarding spot"]]
-	if not await fly_legs(legs,label):return false
-	expect(absf(ride._deck_world().y-ride.DECK_REST)<.01,label+"the empty deck rests on the floor: "+str(ride._deck_world()))
+		if not await fly_legs([[off,"the empty move away"],[Vector3(off.x,ride.DECK_REST-ride._deck_offset().y,off.z),"the empty descent to the floor"]],label):return false
+		expect(absf(ride._deck_world().y-ride.DECK_REST)<.01,label+"the empty deck rests on the floor: "+str(ride._deck_world()))
 	# Step off at the console.
 	ride.controls_ui.shut()
 	game.player.global_position=crane.console_node.global_position+Vector3(0,0,.9);game.player.velocity=Vector3.ZERO

@@ -11,7 +11,8 @@ extends "res://tests/kit/crane_ride_check.gd"
 ##    as held keys fly it: call, board, down into the pickup zone, clamp, lift,
 ##    across, land, seat, release, lift away and step down.
 ## The hip's and the legs' trips are judged and ridden in their own stages
-## (crane_ride_hip_test, crane_ride_legs_test, crane_ride_right_leg_test); the
+## (crane_ride_hip_frame_test, crane_ride_hip_waist_test, crane_ride_legs_test,
+## crane_ride_right_leg_test); the
 ## hip delivery is crane_ride_test's; every trip, the requested journey
 ## diagnostic's.
 ## Route end -> why it is blocked in this world. A listed end that comes up
