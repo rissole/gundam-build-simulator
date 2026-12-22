@@ -1,12 +1,16 @@
 extends "res://tests/kit/harness.gd"
 ## Expensive audit of the frame-up hip's reach: before each hip connection is
-## fitted and each hip rig control used (in the state the stage runners reach),
-## is its aim point within reach (2.35 m) and in sight from a place a person can
-## stand: the floor, the side galleries and their stair, or the mobile
-## platform's deck (base fitted on the floor, deck 0.45-2.4 m), standing or
-## crouching? Geometric only: it does not walk or drive there. Washers are
+## fitted and each hip rig control or waist lock pin used (in the state the
+## stage runners reach), is its aim point within reach (2.35 m) and in sight
+## from a place a person can stand: the floor, a side gallery deck the player
+## walked onto, or the mobile platform's deck (base fitted on the floor, deck
+## 0.45-2.4 m with room for its rails), standing or crouching? A deck counts
+## only after the player, with real input and no jump, has walked up its stair
+## onto it (walk_decks); every gallery deck must be walkable. Reach and sight
+## are otherwise geometric: it does not drive the platform. Washers are
 ## covered by their bolts. Crane rides and other machines' controls are out of scope.
 const Stages=preload("res://scripts/build_stages.gd")
+const Driver=preload("res://tests/kit/player_driver.gd")
 var game: Node
 var stages: RefCounted
 var stage:=""
@@ -14,7 +18,8 @@ var capsule:=PhysicsShapeQueryParameters3D.new()
 var bad: Array=[]
 var platform_only: Array=[]
 var total:=0
-var surfaces:=[0.0,1.2,1.03,.86,.69,.52,.35,.18]
+## Walked-onto gallery decks: [x0, x1, z0, z1, top y].
+var decks: Array=[]
 func _initialize() -> void:call_deferred("run")
 func run() -> void:
 	game=await boot_workshop()
@@ -22,6 +27,7 @@ func run() -> void:
 	var error: String=await stages.run_to("hip_frame")
 	expect(error.is_empty(),"shared sequence reaches hip_frame: "+error)
 	var c:=CapsuleShape3D.new();c.radius=.26;c.height=1.7;capsule.shape=c;capsule.collision_mask=game.WORLD_MASK;capsule.exclude=[game.player.get_rid()]
+	await walk_decks()
 	stages.observer=self
 	for st in ["hip_frame","hip_waist","hip_armour"]:
 		stage=st;platform_cells()
@@ -38,8 +44,34 @@ func run() -> void:
 	var passed=checks.all(func(check):return check.passed)
 	print("HIP_REACH_AUDIT ","PASS " if passed else "FAIL ",checks.size()," checks; ",total," aim points, ",platform_only.size()," from the mobile platform only")
 	game.free();quit(0 if passed else 1)
+## Each gallery stair, walked from 0.6 m beyond its foot to the middle of the
+## deck it serves (W held, no jump). A deck the walk reaches counts as a
+## standing place; a deck no stair reaches, or a stair the capsule can't climb,
+## fails here and is left out of the audit.
+func walk_decks() -> void:
+	var gallery: Dictionary=game.equipment.get_equipment("hip_rig").spec.gallery
+	var driver=Driver.new(game)
+	var home: Vector3=game.player.global_position
+	for deck in gallery.decks:
+		var dc: Vector3=AssemblyRuntime.vec(deck.center);var ds: Vector3=AssemblyRuntime.vec(deck.size)
+		var top: float=dc.y+ds.y/2;var on:=false
+		for flight in gallery.stairs:
+			var fc: Vector3=AssemblyRuntime.vec(flight.center);var fs: Vector3=AssemblyRuntime.vec(flight.size);var up: float=flight.up
+			if absf(absf(fc.x+up*fs.x/2-dc.x)-ds.x/2)>.02 or absf(fc.z-dc.z)>ds.z/2:continue
+			driver.stage_pose("hip gallery stair foot",Vector3(fc.x-up*(fs.x/2+.6),.02,fc.z))
+			await driver.frames(10)
+			on=await driver.walk(Vector3(dc.x,0,fc.z),600) and absf(game.player.global_position.y-top)<.03
+			if on:break
+		expect(on,"the player walks up a stair onto the gallery deck at x "+str(dc.x))
+		if on:decks.append([dc.x-ds.x/2,dc.x+ds.x/2,dc.z-ds.z/2,dc.z+ds.z/2,top])
+	driver.stage_pose("hip reach audit start",home)
+	await driver.frames(10)
+func standing(at: Vector3) -> bool:
+	if absf(at.y)<.012:return true
+	return decks.any(func(d):return at.x>=d[0] and at.x<=d[1] and at.z>=d[2] and at.z<=d[3] and absf(at.y-d[4])<.012)
 ## Mobile platform deck spots (x,z,h) where its 1.6 x 3.6 base fits on the
-## floor with the spot on the deck edge (either orientation), and a person fits above.
+## floor with the spot on the deck edge (either orientation), its 1.2 x 2.2
+## deck and 1.1 m rails fit above the base, and a person fits on the deck.
 var cells: Array=[]
 func platform_cells() -> void:
 	cells.clear()
@@ -52,16 +84,20 @@ func platform_cells() -> void:
 			var x:=-.6+ix*.3;var z:=8.6+iz*.3
 			for h in [.45,.9,1.4,1.9,2.4]:
 				var ok:=false
-				for placement in [[Vector3(1.6,0,3.6),Vector3(.5,0,0)],[Vector3(1.6,0,3.6),Vector3(-.5,0,0)],[Vector3(3.6,0,1.6),Vector3(0,0,.5)],[Vector3(3.6,0,1.6),Vector3(0,0,-.5)]]:
-					box.size=Vector3(placement[0].x,h,placement[0].z);q.shape=box
-					q.transform=Transform3D(Basis.IDENTITY,Vector3(x,h/2+.03,z)+placement[1])
+				# [base, deck and rails, offset to the base centre]
+				for placement in [[Vector3(1.6,h,3.6),Vector3(1.2,1.1,2.2),Vector3(.5,0,0)],[Vector3(1.6,h,3.6),Vector3(1.2,1.1,2.2),Vector3(-.5,0,0)],[Vector3(3.6,h,1.6),Vector3(2.2,1.1,1.2),Vector3(0,0,.5)],[Vector3(3.6,h,1.6),Vector3(2.2,1.1,1.2),Vector3(0,0,-.5)]]:
+					box.size=placement[0];q.shape=box
+					q.transform=Transform3D(Basis.IDENTITY,Vector3(x,h/2+.03,z)+placement[2])
+					if not space.intersect_shape(q,1).is_empty():continue
+					box.size=placement[1]
+					q.transform=Transform3D(Basis.IDENTITY,Vector3(x,h+.6,z)+placement[2])
 					if space.intersect_shape(q,1).is_empty():ok=true;break
 				if not ok:continue
 				capsule.transform=Transform3D(Basis.IDENTITY,Vector3(x,h+.9,z))
 				if space.intersect_shape(capsule,1).is_empty():cells.append(Vector3(x,h,z));n+=1
 
 func before_control(controller: Node, action: String) -> void:
-	if controller.equipment_id!="hip_rig":return
+	if controller.equipment_id!="hip_rig" and not (controller.equipment_id=="module_supports" and action.begins_with("lock:")):return
 	for entry in controller.controls().filter(func(e):return e.action==action):
 		check("control "+action,entry.get("point",entry.node.global_position),entry.get("allowed",[]),entry.get("allow_body_hit",false),.065)
 func fill(owner: String, permitted: Array) -> void:
@@ -92,8 +128,7 @@ func check(label: String, point: Vector3, allowed: Array, body_hit: bool, depth:
 				var hit: Dictionary=space.intersect_ray(ray)
 				if hit.is_empty():break
 				var y: float=hit.position.y
-				var ok: bool=surfaces.any(func(s):return absf(s-y)<.012) and hit.normal.y>.9
-				if ok:
+				if hit.normal.y>.9 and standing(hit.position):
 					var stand:=Vector3(x,y,z)
 					capsule.transform=Transform3D(Basis.IDENTITY,stand+Vector3(0,.88,0))
 					if space.intersect_shape(capsule,1).is_empty():

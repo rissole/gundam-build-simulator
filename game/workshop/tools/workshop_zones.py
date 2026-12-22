@@ -253,7 +253,7 @@ def units(layout, hip):
 
     eq = hip["equipment"]
     galleries = unit("hip_galleries", "module")
-    for d in eq["gallery"]["decks"] + eq["gallery"]["stair"]:
+    for d in eq["gallery"]["decks"] + eq["gallery"]["stairs"]:
         galleries.add(rect(d["center"][0], d["center"][2], d["size"][0], d["size"][2]), 1.2)
     for sid, s in eq["stands"].items():
         unit("socket_stands", "module").add(rect(s["center"][0], s["center"][2], 2 * (s["half_span"] + .15), 1.56), 1.4)

@@ -63,6 +63,7 @@ Its equipment (`scripts/hip_rig.gd`) has these controls: each socket stand's whe
 turns the stand over, a lever runs the keel slide out or in, couplings plug in the
 services and the cassette ends, the cylinder jig has a neutral wheel and a clamp
 lever, and each fitted armour panel's captive screws are pressed one at a time.
+Each side gallery has a stair: visual treads over a hidden walking ramp.
 The socket, bearing, yoke and cradle are craned in from the stands and the
 heavy-part rack (`crane.order` puts these trips first). Data: `assets/hip-workshop.json`,
 written by `tools/author_hip_build.py` (`--check` compares) and applied over the

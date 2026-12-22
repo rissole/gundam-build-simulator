@@ -1,6 +1,6 @@
 extends CraneParticipant
 ## The heavy module rig's frame-up hip equipment (design/torso/hip-build-design.md):
-## the side galleries and their stair, the keel slide, two socket
+## the side galleries and their stairs, the keel slide, two socket
 ## turnover stands, the heavy-part rack, the cylinder jig and the hip's captive
 ## couplings and captive armour screws. One control operates one mechanism.
 ## Builds on its supports stay owned by the model; this only poses them.
@@ -61,8 +61,25 @@ func _hardware_box(at: Vector3, size: Vector3, mat: Material) -> MeshInstance3D:
 func _gallery(steel: Material, dark: Material) -> void:
 	for deck in spec.gallery.decks:
 		game.box(self,_v(deck.center),_v(deck.size),steel,true)
-	for step in spec.gallery.stair:
-		game.box(self,_v(step.center),_v(step.size),dark,true)
+	for flight in spec.gallery.stairs:_stair(flight,steel,dark)
+
+## A blockout stair (platform kit S1): the player walks a hidden ramp, flush
+## with the floor at the foot and the deck at the top, under visual treads on
+## two stringers. Treads and stringers have no collision.
+func _stair(flight: Dictionary, steel: Material, dark: Material) -> void:
+	var center: Vector3=_v(flight.center);var size: Vector3=_v(flight.size);var up: float=flight.up
+	var pitch: float=atan2(size.y,size.x);var length: float=Vector2(size.x,size.y).length()
+	var basis:=Basis(Vector3.BACK,up*pitch);var normal: Vector3=basis*Vector3.UP
+	var ramp:=StaticBody3D.new();ramp.name="StairRamp";ramp.collision_layer=PhysicsLayers.WORLD
+	ramp.transform=Transform3D(basis,center-normal*.05);add_child(ramp)
+	var shape:=CollisionShape3D.new();var slab:=BoxShape3D.new();slab.size=Vector3(length,.1,size.z);shape.shape=slab;ramp.add_child(shape)
+	var risers: int=flight.risers;var going: float=size.x/risers;var foot: float=center.x-up*size.x/2
+	for k in range(1,risers):
+		var top: float=size.y*k/risers
+		game.box(self,Vector3(foot+up*going*k,top-.02,center.z),Vector3(going,.04,size.z-.04),dark)
+	for side in [-1,1]:
+		var stringer: MeshInstance3D=game.box(self,center-normal*.1+Vector3(0,0,side*(size.z/2+.03)),Vector3(length,.2,.06),steel)
+		stringer.basis=basis
 
 func _slide(dark: Material, yellow: Material) -> void:
 	slide_node=Node3D.new();slide_node.name="KeelSlide";add_child(slide_node)

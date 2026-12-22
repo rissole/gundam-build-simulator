@@ -55,7 +55,9 @@ reorganise merge (`9894676`). Sketch: [sketch.svg](sketch.svg).
    - Alternative: cut the clamp entirely (−2 presses), losing the jig's best
      tactile moment.
 3. **A stair for the right gallery,** mirroring the left one, to the east
-   (x 6.5–8.55). It fixes the unreachable deck.
+   (x 6.5–8.55). It fixes the unreachable deck. *Built 2026-12-23 as a
+   blockout (hidden ramp, visual treads, no rails) for the playtest; the yes
+   is still open ([checklist](../robot-workshop-playtest-checklist.md#hip-gallery-stairs--2026-12-23)).*
 4. **Cylinder jig layout:**
    - the bed shortens 0.8 m (x −0.45…2.05);
    - both handles move to its north side;

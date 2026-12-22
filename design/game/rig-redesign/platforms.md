@@ -256,7 +256,9 @@ OPEN row, is rejected.
    layer would fix it, but loose parts would then need that layer too. Not proposed now.
 7. **The hip reach audit over-counts today.** `hip_reach_audit_test` counts the east walkway and the
    box-step tops as places to stand. Until the stairs exist, "all 285 aim points reachable" overstates
-   reach. The hip designer should know.
+   reach. The hip designer should know. *Fixed 2026-12-23: both hip stairs are blockout ramps, and the
+   audit counts a deck only after walking up its stair.*
 8. **East hip stair and crane rides:** the crane KNOWN table already lists head and backpack pickups
    that land in the east walkway. The new stair extends that zone; judge it when the head and backpack
-   are built.
+   are built. *2026-12-23: with the blockout east stair, every ridden route's ends are clear in
+   `crane_ride_clearance_test` (that KNOWN list no longer names them).*

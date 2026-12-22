@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Hip gallery stairs — 2026-12-23](#hip-gallery-stairs--2026-12-23): 4 open (1 needs a yes)
 - [Foot on FA-02, Phase 5: the 08b mounts and stops — 2026-12-23](#foot-on-fa-02-phase-5-the-08b-mounts-and-stops--2026-12-23): 9 open (strings for approval)
 - [Workshop reorganise — 2026-12-22](#workshop-reorganise--2026-12-22): merged 2026-12-23; 6 open, judged in play
 - [Crane magnets engage and carry step — 2026-12-22](#crane-magnets-engage-and-carry-step--2026-12-22): 5 open
@@ -65,6 +66,38 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Stages](#stages): 0 open
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
+
+## Hip gallery stairs — 2026-12-23
+
+The hip rig's right (east) gallery deck is 1.2 m up and had no stair; a jump
+lands on ledges up to about 1.1 m, so it couldn't be reached on foot. The left
+stair was six solid 0.17 m box steps, which the player had to hop: walking
+stopped at the first step. Both galleries now have a blockout stair: a hidden
+30° ramp, flush with the floor and the deck, under visual treads on two
+stringers. The right one mirrors the left, east of its deck (x 6.5–8.55).
+Decks, rails and the platform kit look are unchanged.
+
+No demo page strictly needed the right deck: all 287 hip aim points are in
+reach and sight from the floor, the left deck or the mobile platform. But the
+right-hand bolts of HF-04, HF-16, HW-01, HW-03 and HA-04 (20 aim points) were
+reachable only from the right deck or the platform. The cassette's upper
+coupling (HW-20) and the tilt lock pin (HW-15) are also reachable from the floor.
+
+Checked: a scripted walk (W held, no jump) goes up each stair onto its deck,
+walking and sprinting. The `hip_reach_audit_test` diagnostic now walks up each
+stair first and counts a deck only when the walk reaches it; box-step tops no
+longer count. It also checks the waist lock pins now: 287 aim points, 4 from
+the mobile platform only, the same 4 as main. Also checked: the routine suite,
+`stage_sequence_test`, the zone check and the layout limits (97 islands, 38
+gaps, unchanged). Every ridden crane trip's ends stay clear. `workshop_surfaces_test`
+missed only its 5 s timing check, under heavy machine load (6.0–6.2 s); that
+test doesn't build the hip rig. The agent looked at one windowed screenshot of
+each stair; you haven't seen them.
+
+- [ ] Walk up and down both gallery stairs without jumping, walking and sprinting. You walk on the hidden ramp, so the treads sit up to 9 cm above or below your feet. Does it feel like a stair?
+- [ ] Work the right-hand bolts of HF-04, HF-16, HW-01, HW-03 and HA-04 from the right gallery.
+- [ ] East of the hip, the right stair's foot is 0.2 m from the mid-spine aisle, so a walk from front to rear on that side goes round it through the aisle. Is that acceptable?
+- [ ] **Needs a yes:** the right stair is [hip rig redesign](rig-redesign/hip.md) decision 3, built here as a blockout fix for the playtest. Keep it, or take it out and work the right side from the mobile platform. Neither stair has rails yet: the platform kit's S1 stairs (rails both sides, foot plates, nosings) wait for the look pass.
 
 ## Foot on FA-02, Phase 5: the 08b mounts and stops — 2026-12-23
 
@@ -1055,7 +1088,7 @@ once the left dock has mounted batch A and freed the jig; the leg docks mount th
 diagnostics. Not played. Rig equipment is coarse boxes, and nothing was looked at rendered.
 
 - [ ] The hip frame reads clearly: crossbeam on the rig, sockets built bowl-up on their stands, turned upright and craned on, keel run in on its slide.
-- [ ] Reach without the front bridge or rear deck. The `hip_reach_audit_test` diagnostic finds every one of 285 hip aim points in reach and in sight from the floor, the side galleries, their stair or the mobile platform's deck. Seven need the mobile platform: the baseplate, four of its bolts, the cassette and the front fixed band panel. Is driving the platform in front of the hip acceptable, or should there be a removable front step? The audit is geometric: it doesn't walk or drive there.
+- [ ] Reach without the front bridge or rear deck. The `hip_reach_audit_test` diagnostic finds every one of 287 hip aim points in reach and in sight from the floor, a gallery deck the player walks onto up its stair, or the mobile platform's deck. Four need the mobile platform (2026-12-23): the baseplate, its bolts 3 and 4, and the cassette (seven when first written). Is driving the platform in front of the hip acceptable, or should there be a removable front step? The audit walks the gallery stairs but doesn't drive the platform ([gallery stairs](#hip-gallery-stairs--2026-12-23)).
 - [ ] A socket part removed after its stand is turned upright: turning the stand back bowl-up lets it be refitted. Is that clear?
 - [ ] Heavy-part rack north of the socket stands (bearing, yoke, cradle): is it a good place? Each trip runs about 9 m.
 - [ ] Kit line: the hip's parts sit on a shelf line about 21 m long west of the rig, with a gap at the stair. The cylinder parts sit on a cart line behind the jig. Is that too long or too far? The design's kit trays aren't built.

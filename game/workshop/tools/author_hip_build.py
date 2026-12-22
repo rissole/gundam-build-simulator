@@ -1009,21 +1009,29 @@ CART_Z = (r(CYL[1] + 1.55), r(CYL[1] + 2.15))
 BARREL_RACK = [r(CYL[0] + 4.02), .45, r(CYL[1] - .2)]
 JIG = dict(x=CYL[0], y=.95, z=(r(CYL[1] - .5), CYL[1], r(CYL[1] + .5)))
 # No rear deck: the backpack later rests on this rig and reaches back past
-# z 14.5. The stair climbs west of the left deck.
+# z 14.5. Each gallery's stair climbs from the floor outboard of its deck: west
+# of the left deck and, mirrored, east of the right one.
 REAR_Z = r(BZ + .6)
 BARREL_HOMES = [[r(BARREL_RACK[0] - .55), .99, r(BARREL_RACK[2] + dz)] for dz in (-.75, -.45, -.15, .15, .45, .75)]
 
 
+def gallery_stair(side, deck_y, deck_half=.45, run=2.05, width=.9, risers=7):
+    """One straight flight from the floor to a gallery deck's outboard edge
+    (platform-kit.md S1, blockout): its plan box (center, size: run, rise,
+    width), `up` (+1 climbs toward +x) and riser count. The game walks a hidden
+    ramp from the floor at the foot to the deck edge (30°, kit limit 41°) under
+    visual treads; no solid steps."""
+    edge = BX + side * (2.8 + deck_half)
+    return dict(center=[r(edge + side * run / 2), r(deck_y / 2), REAR_Z], size=[run, deck_y, width], up=-side, risers=risers)
+
+
 def equipment_spec(hip):
     deck_y, t = 1.2, .1
-    stair = []
-    for k in range(1, 7):
-        top = deck_y - .17 * k
-        stair.append(dict(center=[r(BX - 3.2 - .35 * (k - .5)), r(top / 2), REAR_Z], size=[.35, r(top), .9]))
     return dict(
         gallery=dict(deck_y=deck_y, decks=[
             dict(center=[r(BX - 2.8), r(deck_y - t / 2), r(BZ + .3)], size=[.9, t, 2.6]),
-            dict(center=[r(BX + 2.8), r(deck_y - t / 2), r(BZ + .3)], size=[.9, t, 2.6])], stair=stair),
+            dict(center=[r(BX + 2.8), r(deck_y - t / 2), r(BZ + .3)], size=[.9, t, 2.6])],
+            stairs=[gallery_stair(-1, deck_y), gallery_stair(1, deck_y)]),
         slide=dict(keel=KEEL, travel=1.3, carriage_center=[BX, .90, r(BZ - .1)], carriage_size=[.6, .1, .6], lever=[r(BX - 1.05), .9, r(BZ - 2.6)]),
         stands={sid: dict(center=c, half_span=1.05, wheel=[1.2, 0, 0]) for sid, c in STANDS.items()},
         rack={sid: dict(position=at, rotation_degrees=[0, 0, 0], stand_height=h, stand_size=[1.0, 1.0]) for sid, (at, h) in RACK.items()},
