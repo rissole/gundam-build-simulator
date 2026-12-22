@@ -1,9 +1,10 @@
 # Workshop reorganise plan
 
-Status: **survey only** (2026-12-22). This is step 1 of the reorganise pass in
-the [organisation strategy](workshop-organisation-strategy.md). It records the
-facts that the strategy proposals and the zone grid are judged against. The
-zone grid and its options are not in this document. No game file was changed.
+Status: **built on a branch, awaiting the user's approval of the before/after
+plan** (2026-12-22). Step 1 (survey) and the guardrails are below; the result
+is in [Reorganise (built)](#reorganise-built). It follows the
+[organisation strategy](workshop-organisation-strategy.md) and its two user
+decisions: one parts hall, and everything present from the start.
 
 ## Guardrails (built)
 
@@ -42,6 +43,89 @@ islands within 0.75 m, including pairs with a third island between them.
 **Baseline (fresh boot, 2026-12-22): 103 islands, 58 narrow gaps.** By stage,
 with the same method: `hip_frame` 103 / 57, `left_leg_build` 107 / 57,
 `right_leg_build` 101 / 49, `complete` 115 / 50.
+
+## Reorganise (built)
+
+Zone grid (`tools/workshop_zones.py` `ZONES`, `AISLES`, `ANCHORS`; every
+author places its equipment from a zone anchor):
+
+| Zone | Holds |
+|---|---|
+| Parts hall (north wall, x −12.1…12.2) | six 2.85 m aisles in build order from the Foot Bay end: 1–2 foot, 3–4 hip, 5 limbs and torso, 6 head; fasteners cap between aisles 2 and 3 |
+| Staging (north-east) | arm cassette, right arm store, right foot store and pallet rest |
+| Foot Bay | foot jig, cradle rack, kit table, Workbenches 1–4 (two closed pairs east of the jig) |
+| Module stores (west of the Heavy Module Bay) | both pauldron stands, the five head stores in one line |
+| Heavy Module Bay | hip rig, galleries, socket stands, heavy-part rack, cylinder jig with its cart and barrel rack |
+| Limb Bay, leg parking | leg rig (unchanged) |
+| Structural stock | leg member racks (unchanged) |
+| Assembly stores (west of the Final Assembly Bay) | chest, core and backpack stores (unchanged place), thigh look-review display |
+| Final Assembly Bay | gantry, lifts, bay towers (unchanged) |
+
+Keep-clear walkways of at least 1 m: in front of the hall, in front of
+staging, the west spine beside the Heavy Module Bay, the middle spine and the
+walkway in front of the Final Assembly Bay.
+
+**Moves.**
+- The foot's frame-up kit (15 Foot Bay racks) and the hip rig's kit (the 26 m
+  kit line) fold into the hall: each kit fills its aisles' run from the start
+  and the hall's own stock from the end, so a family joining or leaving moves
+  no other bin. The foot kit's large parts lie along their bays instead of
+  sticking out into the aisle; the two 2.1 m rails and the 2.1 m sole plate
+  overhang their 1.6 m bays' ends.
+- Workbenches 1–4 into the Foot Bay; the bench builds' homes follow.
+- Arm cassette, right arm store, right foot store and pallet rest into
+  staging; the right foot's and empty pallet's platform hangs west of the
+  beam.
+- Head stores away from the hip rig; pauldron stands from the hall front.
+- Cylinder jig, cart and barrel rack a walkway apart; mobile platform off the
+  crane's boarding spot; supports panel closed on the hip gallery; table lever
+  closed on the tailstock.
+- Crane platforms: from a head store west of the load; from the rig to the
+  robot (backpack, head baseplate, top, crown) south of the rig, off the hip
+  gallery's east deck.
+- Signs: torso stores read CHEST and BACKPACK; hall headers renumbered
+  (awaiting approval in the
+  [playtest checklist](robot-workshop-playtest-checklist.md#workshop-reorganise--2026-12-22)).
+
+**Not moved, and why.**
+- Chest, core and backpack stores: the module stores beside the rig can't
+  take them. The chest module is 5.3 m wide and 5.2 m tall, the orientation
+  balcony overhangs the zone's north-west corner (the stage sequence stalled
+  lifting the chest under it), and the hangar spawn (−6, 3.4) stands in the
+  zone. Their zone is now a stores zone, so no trip runs to a lower rank.
+- Thigh look-review display: its removal condition ("when the thigh is
+  integrated into the build") is not met; the armour is visual only.
+- Workbench 1: the right foot's supplied heel pads and pitch actuator use
+  its stands (`supplied_progress.gd`).
+
+**Before → after** (fresh boot unless named; same methods as the survey and
+the guardrails):
+
+| Measure | Before | After |
+|---|---|---|
+| Islands / narrow gaps, fresh | 103 / 58 | 97 / 38 |
+| `hip_frame` | 103 / 57 | 97 / 37 |
+| `left_leg_build` | 107 / 57 | 101 / 38 |
+| `right_leg_build` | 101 / 49 | 95 / 30 |
+| `complete` | 115 / 50 | 110 / 36 |
+| Zone check `KNOWN` | 54 | 6 (fixed structure and the empty pallet's return) |
+| Crane ride clearance `KNOWN` | 11 | 2 (the arm pickups; the right shin is judged in its own stage) |
+| Foot kit table → foot kit parts | 15.2 / 18.0 m | 8.7 / 10.9 m |
+| Foot kit table → Workbench 3 | 17.0 m (22.4 on 1 m walkways) | 11.4 m |
+| Hall foot aisle → foot kit table | 23.2 m | 7.3 m |
+| Hip kit → hip rig front | 5.4 m | 17.1 m (one parts hall) |
+| Hip kit → cylinder jig | 28.6 m | 25.3 m |
+| Leg member racks → crane boarding | 32.5 m | 18.3 m |
+| Entry stair → hall foot aisle | 21.2 m | 32.5 m |
+
+Walks: the survey's grid method (0.1 m grid, walk band, 0.27 m player radius);
+its "before" figures reproduce the survey's exactly.
+
+Checked: routine suite (90 cases) on the final layout. `stage_sequence_test`
+ran once, before the store correction: every stage through `right_leg_dock`
+completed and it stopped at `chest` (the balcony, above). After the fix each
+stage from `chest` to `head_sensors` completed from its boundary (scratch
+probes, not committed); `stage_sequence_test` has not been rerun.
 
 ## Survey
 

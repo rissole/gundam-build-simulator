@@ -27,7 +27,7 @@ Sound and console screens remain deferred.
 base foot build: **two heel pads and the 91-piece pitch actuator**, secured to the
 left foot. That is **135 playable physical identities** from the preserved
 745-piece source inventory. The foot rests in a turning fixture in the hangar's
-foot bay, standing in for the left foot's store. Two workbenches with four magnetic stands face the five aisles of the parts hall. Once the upright foot is complete, the build continues in the
+foot bay, standing in for the left foot's store. Four workbenches with magnetic stands stand in the Foot Bay; the parts hall's six aisles run in build order from the Foot Bay end. Once the upright foot is complete, the build continues in the
 same session: hip assembly → both legs → chest → core → backpack → both arms →
 pauldrons → head → crown. The right foot stays supplied complete.
 
@@ -125,6 +125,9 @@ boot: islands and narrow gaps, held at or under
 [layout_limits.json](tests/layout_limits.json) (lower it with
 `WRITE_LAYOUT_LIMITS=1` when they fall). Any stage, with each gap named:
 `LAYOUT_STAGE=<id> ./play.command --headless --script tools/layout_limits_report.gd`.
+Equipment is placed from zone anchors (`ANCHORS`, `at()`), so moving a zone's
+contents is one number. No crane store stands under an overhead deck (the
+orientation balcony): its load would strike it on the lift.
 The foot and hip kits keep fixed bin slots (`FOOT_KIT_SLOTS`, `HIP_KIT_SLOTS`):
 append-only, so a new family never moves another bin.
 
@@ -300,7 +303,7 @@ off **Suggested only**.
 
 ## Collecting and building
 
-1. Follow the numbered aisles from **Foot** through **Hip & legs**, **Torso**, **Arms** and **Head**. Each drawer and shelf shows its part ID, image, name and count. The **Fasteners** cabinet between aisles 1 and 2 holds W-12, W-24, H-12030 and H-12050.
+1. Follow the numbered aisles from **Foot** (1–2, nearest the Foot Bay) through **Hip** (3–4), **Limbs & torso** (5) and **Head** (6). Each kit (the foot's frame-up parts, the hip rig's parts) starts at its first aisle's mouth. Each drawer and shelf shows its part ID, image, name and count. The **Fasteners** cabinet between aisles 2 and 3 holds W-12, W-24, H-12030 and H-12050.
 2. Press **E** on a drawer to fill a pocket with up to **20 copies** from the available stock. A matching pocket is topped up; otherwise an empty pocket is used and selected. When all ten pockets are occupied, E replaces the selected stack and returns the displaced pieces to their drawer. An empty drawer never evicts stock.
 3. The **ten persistent pockets** are hotkeyed to **1 2 3 4 5 6 7 8 9 0**. Their images, IDs and quantities show what you actually have. Switching manuals or pages never changes the bar. There is no shared item-count limit.
 4. **B clears the selected pocket anywhere**, returning the whole stack to its drawer. Small parts never become loose world objects. **Q** sets down a carried shelf component or assembly. Hands operate separately from the hotbar; no numbered key is reserved for hands.

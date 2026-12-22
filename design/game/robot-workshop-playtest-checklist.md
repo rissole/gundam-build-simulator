@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Workshop reorganise — 2026-12-22](#workshop-reorganise--2026-12-22): 8 open (approval of the plan and the signs first)
 - [Crane magnets engage and carry step — 2026-12-22](#crane-magnets-engage-and-carry-step--2026-12-22): 5 open
 - [Playtest 2026-12-22 (evening, local build)](#playtest-2026-12-22-evening-local-build): 6 open
 - [Cone points at the part's bin — 2026-12-22](#cone-points-at-the-parts-bin--2026-12-22): 4 open
@@ -63,6 +64,22 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Stages](#stages): 0 open
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
+
+## Workshop reorganise — 2026-12-22
+
+Built on a branch, not merged: one parts hall in build order, benches in the
+Foot Bay, a staging area for the arms and the right foot, head stores and
+pauldron stands beside the Heavy Module Bay ([plan and numbers](workshop-reorganise-plan.md#reorganise-built)).
+Automated checks pass; nothing here has been played.
+
+- [ ] **Approve the before/after plan** before the branch merges.
+- [ ] **Signs, awaiting approval.** Hall aisle headers renumbered: "1 FOOT" (FA), "2 FOOT" (FA), "3 HIP" (PV), "4 HIP" (PV), "5 LIMBS & TORSO" (LG · CH · BP · SH · PD), "6 HEAD" (HD); they were 1 FOOT, 2 HIP & LEGS, 3 TORSO, 4 ARMS, 5 HEAD. Torso store signs "CHEST" and "BACKPACK" (they showed "PREPARED CHEST" and "PREPARED BACKPACK" over a hidden sentence). Cut: the "Hip" column label in the hip aisle (the header says it). Kept: the "Foot kit" column label.
+- [ ] **Hip kit is farther from the rig:** with one parts hall its parts are a 17 m walk from the rig's front (5.4 m from the old kit line); the cone points at each bin. Judge in play.
+- [ ] **Pitch actuator bench:** Workbench 2 is now in the Foot Bay, a 14 m walk from the hall's foot aisle (6 m before) and 13 m from the foot kit table (18.5 m before).
+- [ ] **Chest, core and backpack stores stayed** behind the Final Assembly Bay (now the assembly stores zone): beside the Heavy Module Bay the 5.3 m chest would sit under the orientation balcony and on the hangar spawn. Decide whether that home is fine.
+- [ ] **Thigh look-review display left:** its removal condition ("when the thigh is integrated into the build") isn't met; remove it when you're done with the look review.
+- [ ] **Workbench 1 kept:** the right foot's supplied heel pads and pitch actuator stand on it; it moved into the Foot Bay with the others.
+- [ ] **Walk it:** spawn → hall → Foot Bay; foot kit table → aisles 1–2 (8.7 and 10.9 m, from 15.2 and 18 m); benches; the right foot and empty pallet crane trips to and from staging. The foot kit's longest parts (the 2.1 m rails and sole plate) overhang their bays' ends.
 
 ## Crane magnets engage and carry step — 2026-12-22
 
@@ -137,7 +154,7 @@ The user's findings from the first look-demo playtest, in their words where quot
 - [ ] **Guide cone for parts:** "the yellow cone doesn't appear when you need to pick up an item off a shelf… if I need a W-24, it should point me to the W-24 parts bin." Built, awaiting playtest: [Cone points at the part's bin](#cone-points-at-the-parts-bin--2026-12-22).
 - [ ] **Crane engage magnets:** add an "engage magnets" control and step before lifting, mirroring release at landing. Built, awaiting recheck: [Crane magnets engage and carry step](#crane-magnets-engage-and-carry-step--2026-12-22).
 - [ ] **Crane manual order:** the step says hold C once magnets are engaged; it should first say to move the crane into position, then press C. Built, awaiting recheck: the new "Carry the load into position" step comes before hold C ([same section](#crane-magnets-engage-and-carry-step--2026-12-22)).
-- [ ] **Workshop cluttered:** "so cluttered and messy, it needs a full resize reorganize pass". Queued until the build path is clear; must follow [the organisation strategy](workshop-organisation-strategy.md).
+- [ ] **Workshop cluttered:** "so cluttered and messy, it needs a full resize reorganize pass". Built on a branch, awaiting approval of the before/after plan: [Workshop reorganise](#workshop-reorganise--2026-12-22).
 - [ ] **Rig look:** "the mecha model is BEAUTIFUL, but the rigs are diabolically ugly". Full model pass of rigs, holders and controls once the gameplay is clear.
 - [ ] **Rig feel:** the rig gameplay "devolved into just clicking next and pressing E on various latches". Redo toward the earlier hold-E-and-move-the-latch feel. Queued with the rig model pass.
 - [x] **Positive:** the FA-02 mecha model look.
