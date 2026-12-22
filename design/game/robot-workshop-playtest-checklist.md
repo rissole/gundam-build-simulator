@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Gantry mushroom stations — 2026-12-23](#gantry-mushroom-stations--2026-12-23): 9 open (1 string approval)
+- [Gantry mushroom stations — 2026-12-23](#gantry-mushroom-stations--2026-12-23): 8 open (key-face cut approved)
 - [F01 rail refused at its seat; errors name things — 2026-12-23](#f01-rail-refused-at-its-seat-errors-name-things--2026-12-23): 1 open (strings approved)
 - [Rig redesign decisions — 2026-12-23](#rig-redesign-decisions--2026-12-23): decided; the gantry item is built (see above)
 - [Hip gallery stairs — 2026-12-23](#hip-gallery-stairs--2026-12-23): 3 open
@@ -121,8 +121,8 @@ haven't seen them. Nobody has seen a station from inside the lift car in the
 game: that screenshot came out black (the orientation room hides the hangar
 until it is released); only a Blender render from the car's position exists.
 
-**Strings (awaiting approval):** no new words.
-- [ ] Cut: the **OPEN** and **CLOSE** key faces on both panels. The prompt and
+**Strings:** no new words.
+- [x] **Approved (user, 2026-12-23, "Rig redesign: first builds" page; see [Rig redesign decisions](#rig-redesign-decisions--2026-12-23)):** cut the **OPEN** and **CLOSE** key faces on both panels. The prompt and
   the display carry them. Kept as they were: the **LOWER GANTRY** and **UPPER
   GANTRY** names (now stencilled on the station's name plate) and the prompts
   "Lower gantry · Open" / "Lower gantry · Close" / "Upper gantry · Open" /
