@@ -702,11 +702,12 @@ KIT_TABLE, KIT_TOP = KIT['center'], KIT['center'][1]+KIT['size'][1]/2
 def on_kit_table(y, along): return [KIT_TABLE[0], y, round(KIT_TABLE[2] + along, 6)]
 def resting(base):
     """Home height that rests a build's root on the kit table, 1 mm over (the
-    08a ring and adapter; their frames keep FA-01's origins)."""
+    08a ring and adapter, whose frames keep FA-01's origins, and the forefoot's
+    first rail, whose Phase 1/4 height of 0.86 m sank it 60 mm into the top)."""
     return round(KIT_TOP - fs.bounds_local(base)[0][1] + .001, 3)
 BUILDS = [
     dict(id='ring', definition='ring', label='Ankle ring', base='FA-200__001', home=on_kit_table(resting('FA-200__001'), -1.05)),
-    dict(id='forefoot', definition='forefoot', label='Forefoot frame', base='FA-104__001', home=on_kit_table(.86, .05), home_rotation_degrees=[0, 0, 0]),
+    dict(id='forefoot', definition='forefoot', label='Forefoot frame', base='FA-104__001', home=on_kit_table(resting('FA-104__001'), .05), home_rotation_degrees=[0, 0, 0]),
     dict(id='roll_drive', definition='roll_actuator', label='Roll actuator', base=ROLL_MAP['FA-513__001'], home=[19.5, .86177, .1], home_rotation_degrees=[0, 0, 90]),
     dict(id='toe_drive', definition='forefoot_actuator', label='Forefoot actuator', base=TOE_MAP['FA-513__001'], home=[22.7, .86177, .1], home_rotation_degrees=[0, 0, 90]),
     dict(id='junction_box', definition='junction_box', label='Junction box', base='FA-600__001', home=[20.62, .86, -.12]),

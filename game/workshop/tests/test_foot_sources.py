@@ -134,8 +134,9 @@ class Continuity(unittest.TestCase):
     # Phase 2 (08a) rests the ring and adapter on its top (0.86 -> 0.958 and
     # 1.12 -> 1.13 m; the ring had sunk 97 mm into it) and moves the adapter
     # 0.15 m along it (4.9 -> 4.75), its clevis D bracket clear of C01's empty
-    # spreader bar as the ride steps down beside the jig.
-    HOMES = {'ring': ([11.75, 0.958, 2.75], None), 'forefoot': ([11.75, 0.86, 3.85], [0, 0, 0]),
+    # spreader bar as the ride steps down beside the jig. The forefoot's first
+    # rail rests there too (0.86 -> 0.921 m; it had sunk 60 mm into the top).
+    HOMES = {'ring': ([11.75, 0.958, 2.75], None), 'forefoot': ([11.75, 0.921, 3.85], [0, 0, 0]),
              'roll_drive': ([19.5, 0.86177, 0.1], [0, 0, 90]), 'toe_drive': ([22.7, 0.86177, 0.1], [0, 0, 90]),
              'junction_box': ([20.62, 0.86, -0.12], None), 'adapter': ([11.75, 1.13, 4.75], None),
              'pitch': ([-5.45, 0.86177, 0.0], [0, 0, 90])}
