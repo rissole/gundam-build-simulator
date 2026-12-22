@@ -90,6 +90,12 @@ Two kinds of text are never cut, only shortened:
   status update to the user, drop it; if this is a user instruction the ask
   needs to have a verb". A line with nothing for the player to do is status:
   show it with lamps or colour, or drop it.
+- **Rewording to these rules needs no approval sheet (user, 2026-12-23):**
+  "dont do a sheet for each wording, looks like youve got it now". Rewrites
+  that only bring existing text in line with the rules above can go in
+  without asking. List old → new in the playtest checklist so the user can
+  object in play. New player text (new signs, prompts, step goals) still goes
+  to the user.
 - **Text the user has approved stays.** Don't cut or reword a string the user
   has explicitly asked for or accepted without asking first. Record such
   approvals in the playtest checklist.
