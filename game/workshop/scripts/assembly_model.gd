@@ -175,20 +175,29 @@ static func validate_definitions(data: Dictionary) -> Array[String]:
 		for step in definition.get("manual",[]):
 			for sid in step.get("slots",[]):
 				if not slots.has(sid): errors.append("Unknown manual slot: "+sid)
-		var resolved: Array = []
-		for pass_index in range(slots.size()):
+		# Resolve prerequisites pass by pass until a pass adds nothing.
+		var resolved: Dictionary = {}
+		var progress := true
+		while progress and resolved.size() < slots.size():
+			progress = false
 			for sid in slots:
-				if not resolved.has(sid) and slots[sid].get("requires",[]).all(func(r):return resolved.has(r)): resolved.append(sid)
+				if resolved.has(sid):continue
+				var ready := true
+				for required in slots[sid].get("requires",[]):
+					if not resolved.has(required):ready = false;break
+				if ready:resolved[sid] = true;progress = true
 		if resolved.size() != slots.size(): errors.append("Cyclic or unreachable prerequisites: "+id)
 	# Child definitions must also form an acyclic ownership hierarchy.
-	var resolved_defs: Array = []
-	for pass_index in range(data.assemblies.size()):
+	var resolved_defs: Dictionary = {}
+	var growing := true
+	while growing and resolved_defs.size() < data.assemblies.size():
+		growing = false
 		for id in data.assemblies:
 			if resolved_defs.has(id): continue
 			var ready = true
 			for slot in data.assemblies[id].get("slots",{}).values():
-				if slot.has("assembly") and not resolved_defs.has(slot.assembly): ready = false
-			if ready: resolved_defs.append(id)
+				if slot.has("assembly") and not resolved_defs.has(slot.assembly): ready = false;break
+			if ready: resolved_defs[id] = true;growing = true
 	if resolved_defs.size() != data.assemblies.size(): errors.append("Cyclic assembly definitions.")
 	return errors
 
