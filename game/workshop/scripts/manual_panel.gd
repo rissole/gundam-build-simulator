@@ -328,7 +328,7 @@ func _fill_step_panel(step: Dictionary) -> void:
 	if has_objectives:
 		objective_rows.visible = true
 		body_scroll.visible = false
-		for i in ManualObjectives.display_indices(definition,game.manual_progress.procedure(owner,page_index)):
+		for i in ManualObjectives.display_indices(definition,game.manual_progress.procedure(owner,page_index),state.get("ticked",[]) if state.get("ticked") is Array else []):
 			var objective = objectives[i]
 			if not objective is Dictionary:
 				continue

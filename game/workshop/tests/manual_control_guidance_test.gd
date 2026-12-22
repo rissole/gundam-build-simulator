@@ -110,8 +110,8 @@ func mappings(node: Node3D) -> void:
 	expect(selected(receiver,"release:shipping")==["release:shipping"],"Shared guided receiver resolves its local shipping-restraint handle")
 	var foot=preload("res://scripts/foot_carrier.gd").new();game.add_child(foot)
 	var rail=preload("res://scripts/indexed_leg_rail.gd").new();game.add_child(rail)
-	expect(foot.manual_control_actions({"command":"advance:2"}).is_empty() and foot.manual_control_actions({"command":"return:home"}).is_empty(),"Foot rig panel buttons have no cue")
-	expect(foot.manual_control_actions({"command":"withdraw"}).is_empty() and foot.manual_control_actions({"command":"recover"}).is_empty(),"Foot rig pallet hand-off buttons have no cue")
+	expect(foot.manual_control_actions({"command":"advance:3"}).is_empty() and foot.manual_control_actions({"command":"return:home"}).is_empty(),"Foot rig panel buttons have no cue")
+	expect(foot.manual_control_actions({"command":"recover"}).is_empty(),"Foot rig pallet hand-off buttons have no cue")
 	# Small on-rig controls glow (tailstock and headstock grips, clamp switch);
 	# the lever, gallery levers and box buttons do not.
 	var rail_controls={"headstock:grip":"headstock","headstock:park":"headstock","support:under":"tailstock","support:away":"tailstock","support:open":"tailstock",

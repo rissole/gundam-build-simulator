@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Leg rig pass 2 — step cuts — 2026-12-22](#leg-rig-pass-2--step-cuts--2026-12-22): 8 open
 - [Pitch actuator on the FA-02 eye — 2026-12-22](#pitch-actuator-on-the-fa-02-eye--2026-12-22): 5 open
 - [Look-demo models: hip frame and right side — 2026-12-22](#look-demo-models-hip-frame-and-right-side--2026-12-22): 7 open
 - [Leg rig made playable, pass 1 — 2026-12-22](#leg-rig-made-playable-pass-1--2026-12-22): 4 open
@@ -53,6 +54,90 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Stages](#stages): 0 open
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
+
+## Leg rig pass 2 — step cuts — 2026-12-22
+
+Pass 1's [step-cut candidates](#leg-rig-made-playable-pass-1--2026-12-22), done
+where checking showed them safe. Machines, layout and geometry are unchanged.
+No new player text. Saves keep their shape, so no save is discarded. Checked:
+the routine suite (`leg_rig_input_test` works every cut through desktop input;
+`foot_rig_test` runs the one-tap trips on real ticks, each segment at its own
+speed) and the `stage_sequence_test` diagnostic. Nothing was played or seen
+rendered.
+
+Presses per page (E taps, holds and drags; crane trips and fastening not
+counted), before → after:
+
+| Page | Before | After |
+| --- | --- | --- |
+| Dock the prepared foot (both legs) | 3: Next ×3 | 1: Next |
+| Clamp the foot, T05 (both legs) | 5: foot clamp, Next, Back ×3 | 2: foot clamp, Back |
+| Seat the leg in the hip assembly (left) | 7 presses; 8 rows, the hip clamp row usually already ticked | 7 presses; 7 rows (the row shows only while the hip clamp is closed) |
+| Release the leg rig (left) | 6: RELEASE, LOWER, TO TABLE, lever, NEXT LEG, GRAB | 5: GRAB comes with NEXT LEG |
+| Recover the sole pallet, T06 (left) | 8: foot clamp, Next ×3, foot clamp, Back ×3 (9 if the rig came home without T05's withdrawal) | 4: foot clamp, Next, foot clamp, Back |
+| These pages over both legs | 30 | 15 |
+
+What changed:
+
+- **Foot rig Next and Back:** one tap runs to the seat (Next) or to dispatch
+  (Back); STOP halts either, and Next or Back carries on to the same end. No
+  page needs the rig parked at the raise stop (1) or the travel stop (2): the
+  jig hand-off, crane landings, SOLE UP/DOWN and the empty-pallet trip work at
+  dispatch, the foot clamp at the seat. Each segment keeps its own speed (one
+  Next takes about 27 s).
+- **Clamp the foot (T05):** Back withdraws the sole support off the pallet, then
+  carries on home. Next still withdraws alone, so the old route works too. The
+  page reads "Foot clamp: push it in", "Foot rig: Back" (the approved goal is
+  unchanged). The foot rig's ghost for Back is the support home at dispatch
+  (low after T05, with the pallet after T06); it replaces T05's withdrawn ghost.
+- **Recover the sole pallet (T06):** one Next drops the empty support, runs it in
+  and bolts it on at the seat; one Back carries the pallet home.
+- **Seat page:** the manual already ticked an objective that was met, but still
+  showed it. "Hip clamp: open it" now shows only while the hip clamp is closed
+  (after the optional rear work). It is a display rule (`hide_when_met` in
+  `manual_objectives.gd`); completion and the glow cue are unchanged.
+- **Release page:** NEXT LEG switches hands and unfolds the new hand's empty
+  strongback (the empty GRAB) in one press, when the new hand's leg is on the
+  holder; switching to a docked leg's hand stays a plain switch. The page
+  completes when NEXT LEG is pressed and stays complete while the strongback
+  unfolds. A save taken during the unfold keeps the switched hand at rest
+  (`EquipmentRegistry.record_rest`).
+
+Text: no new strings. Cut: the dock rows "Foot rig: Next — raises the foot" and
+"Foot rig: Next — moves it to the leg rig"; the T05 row "Foot rig: Next — backs
+it off the pallet and lowers it"; the release row "Leg clamps switch: tap GRAB —
+to extend the empty holder"; the hints "— repeat until it bolts to the pallet"
+(T06 Next) and "— repeat until it is back at dispatch" (Back). No longer
+reachable: "Press Next first." on Back at the clamp page (Back now does the
+job), and "Press Next to finish." on Back after a STOP mid-withdrawal (Back
+resumes).
+
+- [ ] Awaiting approval, existing refusals in new places: "Bolt the shin flange first." on foot rig Back at the clamp page before the shin is bolted (Next already said it); "RELEASE the empty clamps first." on NEXT LEG straight after a switch (switching back now needs the new hand released again; before, NEXT LEG toggled freely while released).
+- [ ] Decide: the "one control operates one mechanism" rule (2026-10-27/28). NEXT LEG now also unfolds a strongback. The hand switch itself moves nothing, so the press still works one mechanism, the new hand. Acceptable, or keep GRAB separate?
+- [ ] Dock: one Next carries the foot all the way to the seat. Is the pace fine, and do STOP then Next read?
+- [ ] Clamp the foot: foot clamp in, then one Back. Does Back read as "withdraw and go home"?
+- [ ] Recover the sole pallet: foot clamp in, one Next, foot clamp open, one Back.
+- [ ] Seat page: the list starts at "Foot clamp: pull it back"; after rear work it starts at "Hip clamp: open it". Does either confuse?
+- [ ] NEXT LEG unfolding the right strongback: readable, or surprising?
+- [ ] The foot rig's home ghost for Back: can you see it from the foot rig panel?
+
+Not done (for the user to choose), before → after:
+
+- **Stowing the strongback-side walkway before every TO BAY.** Before: one
+  walkway lever drag to STOW on every dock; TO BAY refuses "Stow the left
+  walkway first." until then. Possible after: the walkways rest at STOW and rise
+  only for work, or TO BAY stows its own side; one drag fewer per dock. Not done:
+  it changes the walkways' rest state or lets one control work two mechanisms.
+- **Pallet recovery (T06) redesign.** Before (after this pass): the T06 page's 4
+  presses, plus the right leg's "Empty pallet" crane trip (call, pick up, land,
+  release). Possible after: the left leg keeps pallet #1 and the right foot comes
+  on its own pallet with no T06 and no empty-pallet trip; about 8 actions fewer.
+  Not done: it changes the accepted Revision 3.3 hand-off.
+- **The rear-work roll.** Before: about 9 presses (hip clamp close, RELEASE,
+  RAISE, ROLL 180, walkway HIGH and back, ROLL 0, LOWER, GRAB, then the hip clamp
+  open on the seat page), optional and written only on "Structural leg ready".
+  Possible after: drop it until the armour pages need rear work. Not done: no
+  page uses it yet; the user decides.
 
 ## Pitch actuator on the FA-02 eye — 2026-12-22
 
@@ -197,7 +282,7 @@ the misleading refusals listed below were reworded.
   - "Transfer table lever" (prompt and manual) → "Table lever" (the manual body already said "table lever").
   - "TURNOVER" sign, "Turnover: raise/lower/roll to 180/roll to 0", "Turnover box" (and the newer "Lower the turnover first.", "Turn over a leg only.") stay exactly as they are.
   - Kept as they are: LEG CLAMPS, NEXT LEG, TO BAY, TO TABLE, RAISE, LOWER, RISE, ROLL 180/0, "Leg clamps: grab/release".
-- [ ] Step-cut candidates for pass 2 (not done):
+- [ ] Step-cut candidates for pass 2 (pass 2 did the foot rig taps, T05, the seat page and the release page; the walkway stow, the T06 redesign and the rear-work roll are listed there as not done: [Leg rig pass 2](#leg-rig-pass-2--step-cuts--2026-12-22)):
   - Foot rig Next and Back move one stop per tap: the dock is 3 Next taps, every return home 3 Back taps, T06 4 Next taps. Let one tap run to the end (STOP still halts it).
   - "Clamp the foot" (T05) is three controls on two machines (foot clamp in, Next to withdraw, Back home): Back could withdraw and go home in one.
   - "Recover the sole pallet" (T06) is about ten presses for no new build progress (foot clamp in, Next ×4, foot clamp open, Back ×3), plus the empty-pallet crane trip on the right leg's first page. Could the left leg keep its pallet and the right foot arrive on its own, or the foot rig fetch and bolt on in one Next?

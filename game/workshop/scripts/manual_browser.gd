@@ -471,7 +471,7 @@ func _show_detail() -> void:
 		detail_box.add_child(body)
 	else:
 		detail_heading.visible = true
-		var indices=Objectives.display_indices(definition,hud.game.manual_progress.procedure(owner,at))
+		var indices=Objectives.display_indices(definition,hud.game.manual_progress.procedure(owner,at),state.get("ticked",[]) if state.get("ticked") is Array else [])
 		detail_heading.visible=not indices.is_empty()
 		detail_heading.text = "OBJECTIVES (%d)"%indices.size()
 		for i in indices:
@@ -488,7 +488,8 @@ func _show_detail() -> void:
 			line.add_theme_constant_override("separation",8)
 			line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			row.add_child(line)
-			var number = hud.label("%d."%(i+1),14,hud.muted if ticked else Color("e0e7e7"))
+			# Numbered as shown: a hidden objective leaves no gap.
+			var number = hud.label("%d."%(indices.find(i)+1),14,hud.muted if ticked else Color("e0e7e7"))
 			number.custom_minimum_size.x = 22
 			line.add_child(number)
 			line.add_child(_circle(kind))

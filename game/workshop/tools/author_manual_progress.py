@@ -119,10 +119,12 @@ def bind(recipes, chapters):
                     for objective in objectives:
                         if objective.get("command") == "take_weight":
                             objective["completed_by"] = latched
-            if any(o.get("machine") == "foot_carrier" and o.get("command") == "withdraw" for o in objectives):
-                # Foot T05 (leg holder Revision 3.1): the tailstock holds the
-                # pallet and the foot rig is home. The tailstock's later HOLD
-                # (D01) and the docked leg are durable proof that it happened.
+            foot_commands = {o.get("command") for o in objectives if o.get("machine") == "foot_carrier"}
+            if "return:home" in foot_commands and "recover" not in foot_commands:
+                # Foot T05 (leg holder Revision 3.1; one Back withdraws and goes
+                # home since playable pass 2): the tailstock holds the pallet and
+                # the foot rig is home. The tailstock's later HOLD (D01) and the
+                # docked leg are durable proof that it happened.
                 proofs.append(dict(any=[dict(all=[state("leg_rail", active_assembly=owner, tailstock="engaged"), state("foot_carrier", bolted=False, stop=0)]),
                                         state("leg_rail", active_assembly=owner, tailstock="hold"),
                                         mounted("pelvis", owner)]))
@@ -145,6 +147,13 @@ def bind(recipes, chapters):
                         # while the foot subsequently moves toward its leg; the
                         # empty pallet's trip before it (3.3) needs the same.
                         proofs.append(dict(any=[transport("empty_pallet", "delivered"), transport("right_foot", "delivered")]))
+                        # NEXT LEG deploys the right hand itself (playable pass
+                        # 2): once the hand has switched, the left release no
+                        # longer needs the clamps reading released, so the page
+                        # stays ticked while the new strongback unfolds.
+                        for objective in objectives:
+                            if objective.get("machine") == "leg_rail" and objective.get("command") == "clamps:release":
+                                objective["completed_by"] = state("leg_rail", active_assembly="right_leg")
                     else:
                         proofs.append(dict(all=[state("leg_rail", active_assembly="right_leg", engaged=False, parked=True),
                                                 state("foot_carrier", stop=0)]))

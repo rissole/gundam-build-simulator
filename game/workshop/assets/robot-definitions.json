@@ -4958,7 +4958,8 @@
             {
               "op": "operate",
               "machine": "leg_rail",
-              "command": "headstock:park"
+              "command": "headstock:park",
+              "hide_when_met": true
             },
             {
               "op": "operate",
@@ -5559,7 +5560,13 @@
             {
               "op": "operate",
               "machine": "leg_rail",
-              "command": "clamps:release"
+              "command": "clamps:release",
+              "completed_by": {
+                "machine": "leg_rail",
+                "state": {
+                  "active_assembly": "right_leg"
+                }
+              }
             },
             {
               "op": "operate",
@@ -5580,11 +5587,6 @@
               "op": "operate",
               "machine": "leg_rail",
               "command": "next_leg"
-            },
-            {
-              "op": "operate",
-              "machine": "leg_rail",
-              "command": "clamps:grab"
             }
           ],
           "diagram_views": [
@@ -5655,7 +5657,8 @@
             {
               "op": "operate",
               "machine": "leg_rail",
-              "command": "headstock:park"
+              "command": "headstock:park",
+              "hide_when_met": true
             },
             {
               "op": "operate",
@@ -24519,16 +24522,6 @@
           ],
           "objectives": [
             {
-              "op": "operate",
-              "machine": "foot_carrier",
-              "command": "advance:1"
-            },
-            {
-              "op": "operate",
-              "machine": "foot_carrier",
-              "command": "advance:2"
-            },
-            {
               "op": "seat",
               "slot": "foot",
               "via": {
@@ -24794,11 +24787,6 @@
               "op": "operate",
               "machine": "leg_rail",
               "command": "support:under"
-            },
-            {
-              "op": "operate",
-              "machine": "foot_carrier",
-              "command": "withdraw"
             },
             {
               "op": "operate",
@@ -29666,16 +29654,6 @@
             ],
             "objectives": [
               {
-                "op": "operate",
-                "machine": "foot_carrier",
-                "command": "advance:1"
-              },
-              {
-                "op": "operate",
-                "machine": "foot_carrier",
-                "command": "advance:2"
-              },
-              {
                 "op": "seat",
                 "slot": "foot",
                 "via": {
@@ -29941,11 +29919,6 @@
                 "op": "operate",
                 "machine": "leg_rail",
                 "command": "support:under"
-              },
-              {
-                "op": "operate",
-                "machine": "foot_carrier",
-                "command": "withdraw"
               },
               {
                 "op": "operate",

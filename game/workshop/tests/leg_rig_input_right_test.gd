@@ -1,9 +1,9 @@
 extends "res://tests/kit/rig_input_section.gd"
 ## Diagnostic: the right leg through the player's input (rig_input_section.gd),
 ## from the right_leg_build boundary (staged from scratch; explicit request
-## only). After the supplied empty-pallet and right-foot trips, Next taps dock
-## the right foot on pallet #2, the foot clamp tap pushes in (T05), Next and
-## Back send the foot rig home; after the supplied fork and beam the dock page
+## only). After the supplied empty-pallet and right-foot trips, one Next docks
+## the right foot on pallet #2, the foot clamp tap pushes in (T05), one Back
+## withdraws the foot rig and sends it home; after the supplied fork and beam the dock page
 ## on the right lane (foot clamp back, right walkway stowed, TO BAY, the right
 ## tower's RISE) seats the leg, and the post-dock controls refuse or offer
 ## their one stroke. The routine leg_rig_input tests cover the left leg and the
@@ -21,14 +21,11 @@ func run() -> void:
 	expect(rail.active_assembly=="right_leg" and rail.hand()==1 and rail.tailstock_state()=="open","the empty right hand waits at the station; the foot clamp is open")
 	for task in ["empty_pallet","right_foot"]:
 		if not trip(task):finish("LEG_RIG_INPUT_RIGHT");return
-	for stop in range(3):
-		if not await tap(carrier,"advance","right foot dock: Next "+str(stop+1)):finish("LEG_RIG_INPUT_RIGHT");return
-	expect(game.model.assemblies.right_foot.parent=="right_leg" and carrier.bolted_at_seat(),"three Next taps seat the right foot, pallet #2 bolted under it")
+	if not await tap(carrier,"advance","right foot dock: Next","",true,{},{"goal":float(carrier.last_phase)}):finish("LEG_RIG_INPUT_RIGHT");return
+	expect(game.model.assemblies.right_foot.parent=="right_leg" and carrier.bolted_at_seat(),"one Next seats the right foot, pallet #2 bolted under it")
 	if not supply_member("right_leg","right_shin"):finish("LEG_RIG_INPUT_RIGHT");return
 	if not await tap(rail,"tailstock","right T05: foot clamp","Push in"):finish("LEG_RIG_INPUT_RIGHT");return
-	if not await tap(carrier,"advance","right T05: Next withdraws"):finish("LEG_RIG_INPUT_RIGHT");return
-	for stop in range(3):
-		if not await tap(carrier,"return","right T05: Back "+str(stop+1)):finish("LEG_RIG_INPUT_RIGHT");return
+	if not await tap(carrier,"return","right T05: Back withdraws and goes home","",true,{},{"handoff":"withdraw","goal":0.0}):finish("LEG_RIG_INPUT_RIGHT");return
 	expect(carrier.clear_of_leg() and rail.tailstock_state()=="engaged","the foot rig is home; the fork holds pallet #2")
 	await refused(rail,"tailstock","Finish the leg first.","right mid-build: the foot clamp")
 	await refused(carrier,"advance","The pallet stays on the foot clamp.","right mid-build: foot rig Next")

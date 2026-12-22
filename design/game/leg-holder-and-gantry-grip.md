@@ -449,8 +449,8 @@ With no masts and an open bogie there is nothing under the calf, so 2.35 holds.
 | **Rise and dock** (1.2) | Carriage to 6.50 | Holder top at world **7.70**, 0.50 under the 8.4 deck's underside | |
 | **Release at the dock** | Pins, noses, fold | ≥ 0.53 to the docked leg | Full hip retention (as today) |
 | **Empty return** | Tower lowers and tilts back; the beam drops into the bogie cradles; the carriage unlatches; travel home; lever to build | Folded holder ≥ 0.53 from the docked leg. The beam lands at 0.50 | Empty-holder rule: release 5. Fixes review finding 1 and P3 |
-| **NEXT LEG** | Active-hand switch; nothing moves | — | At build, empty, heads parked, release 5 |
-| **GRAB, empty** (the new hand, before the right foot) | Struts unfold and noses extend, with no leg | Through the leaf cuts | At build, empty. Guarded as release |
+| **NEXT LEG** | Active-hand switch; then (playable pass 2) the empty GRAB below runs on the new hand in the same press | — | At build, empty, heads parked, release 5 |
+| **GRAB, empty** (the new hand, before the right foot) | Struts unfold and noses extend, with no leg | Through the leaf cuts | At build, empty. Guarded as release. Started by NEXT LEG since pass 2; the clamps switch still works it |
 
 **P3, item by item:**
 
@@ -580,7 +580,7 @@ clear of the gantry feet.
 | --- | --- | --- |
 | Transfer table lever | Table | On table, turnover lowered, heads parked. With a leg: clamps engaged, braced. Empty: release 5 |
 | Bogie box `travel±` | Bogie | Hip notch, flat, heads parked, the strongback-side gallery at STOW. With a leg: clamps engaged, braced, `dock_ready` (+). Empty: release 5 |
-| Bogie box `next_leg` | Hand switch | At build, empty, heads parked, release 5 |
+| Bogie box `next_leg` | Hand switch, then the new hand's empty GRAB (pass 2) | At build, empty, heads parked, release 5 |
 | Bay tower `rise±` (on each tower; moved from the bogie box) | Tower carriage and slew | At bay, lower gantry open. With a leg: hip secured, braced, clamps engaged. Empty (LOWER after the dock release): release 5 |
 | Clamps switch | Active strongback | At the station with a leg: heads gripping, roll 0, lowered. At build, empty: no head condition (the empty GRAB that deploys the next hand). At the dock: full hip retention. Fold and unfold are guarded for a player at a leaf cut |
 | Tailstock ("Foot clamp", E tap) | Tailstock | IN: a leg at build, turnover lowered, and a pallet in the seat pose (foot rig at SEAT) or held at HOLD; or, with no leg at the station, a pallet held at HOLD (returned for T06). AWAY ("Pull back"): clamps engaged and the leg built (structural ready; an unbuilt leg keeps its pallet) or no leg at the station; IN is refused with a carried leg away from the station. OPEN: no leg at the station, slides ENGAGED, the pallet's back bolted to the foot rig ("open, empty leg") |
@@ -598,6 +598,17 @@ also needs a built leg at the station (the pallet holds the leg from S03 to D01)
 The table stick and gallery levers stay hold-E drags; the knob follows the aim
 along its gate.
 
+**Playable pass 2 (2026-12-22): fewer presses.** The mechanism and layout are
+unchanged. The foot rig's Next runs to the seat and Back to dispatch in one tap
+(STOP halts either; Next or Back resumes). No page needs the rig parked at the
+raise or travel stop. At the clamp page (T05) Back withdraws the sole support
+off the pallet, then carries on home (Next still withdraws alone). T06 is one
+Next (drop low, run in, bolt on at the seat) and one Back. NEXT LEG also runs
+the new hand's empty GRAB when that hand's leg is on the holder; switching to a
+docked leg's hand stays a plain switch. The seat page's "Hip clamp: open it"
+shows only while the hip clamp is closed (after the optional rear work). Press
+counts are in the [playtest checklist](robot-workshop-playtest-checklist.md#leg-rig-pass-2--step-cuts--2026-12-22).
+
 **Heads gripping** means the headstock cup closed on the ball and the tailstock IN
 on the pallet. **Heads parked** means the headstock on its cross-track and the
 tailstock off the leg (HOLD or OPEN, or ENGAGED on a pallet with no leg at the
@@ -614,7 +625,7 @@ chain is:
 2. Tower LOWER and tilt back; the beam drops into the cradles.
 3. Travel home; lever to build.
 4. NEXT LEG.
-5. GRAB (empty) deploys the right strongback.
+5. GRAB (empty) deploys the right strongback (since pass 2, NEXT LEG runs it).
 6. Empty-pallet trip, then the right-foot trip (pallet #2) onto the foot rig; RAISE, TRAVEL, TURN,
    SEAT; then S01-R.
 

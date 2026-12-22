@@ -598,6 +598,12 @@ func request(action: String) -> String:
 			if engaged:
 				error=game.model.transfer_supported_assembly(active_assembly,"leg_queue_"+lane,support)
 				if not error.is_empty():return error
+				# Playable pass 2: the switch also deploys the new hand's empty
+				# strongback (the empty GRAB), exactly as the clamps switch would.
+				# The switched hand at rest is what a save during the unfold keeps.
+				if _clamp_error().is_empty():
+					if game.get("equipment")!=null and game.equipment.has_method("record_rest"):game.equipment.record_rest(self)
+					service_goal=0.0
 	_sync_moving();_pose();changed.emit()
 	return ""
 

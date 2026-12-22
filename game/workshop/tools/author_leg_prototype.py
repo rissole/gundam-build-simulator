@@ -603,9 +603,8 @@ def robot_documents(check=False):
         dict(op="operate", machine=CRANE, command="go:receiver", task="foot"),
         dict(op="operate", machine=CRANE, command="down"),
         dict(op="operate", machine=CRANE, command="up")])
+    # One Next runs the foot rig from dispatch to the seat (playable pass 2).
     page(pages, "Dock the prepared foot", "", ["foot"], goal="Hand the foot from the foot rig to the leg rig.", objectives=[
-        dict(op="operate", machine="foot_carrier", command="advance:1"),
-        dict(op="operate", machine="foot_carrier", command="advance:2"),
         dict(op="seat", slot="foot", via=dict(machine="foot_carrier", command="advance:3"))],
         note=dict(at=0, text="The leg rig must be home in the Limb Bay with neutral roll."))
     def delivery(title, task, uid, receiver):
@@ -623,11 +622,11 @@ def robot_documents(check=False):
     delivery("Deliver the structural shin", "shin", "LG-100", "foot adapter")
     page(pages, "Secure the ankle flange", "", flange_slots, ["LG-100__001", "FA-201__001"], goal="Bolt the shin flange and engage both ankle braces.", objectives=[dict(op="fit", slots=list(flange_slots))] + engage("ankle") + deepcopy(RELEASE), note=dict(at=0, text="Insert the bolts from the knee side, toward the foot."))
     # Leg S03 and foot T05 (leg holder Revision 3.1): the tailstock fork takes
-    # sole pallet #1's lug pins, then the foot rig withdraws and goes home.
+    # sole pallet #1's lug pins, then the foot rig withdraws and goes home: one
+    # Back does both (playable pass 2).
     # Players know the tailstock as the foot clamp, the headstock as the hip clamp.
     page(pages, "Clamp the foot", "", [], goal="Push the foot clamp in, then withdraw the foot rig and send it home.", objectives=[
         dict(op="operate", machine="leg_rail", command="support:under"),
-        dict(op="operate", machine="foot_carrier", command="withdraw"),
         dict(op="operate", machine="foot_carrier", command="return:home")])
     page(pages, "Connect the shin disconnect", "", ["main_input"], ["FA-604__001", "LG-100__001"], goal="Plug the shin harness into the foot socket and the shin.", objectives=[dict(op="fit", slots=["main_input"])], note=dict(at=0, text="Reach it from the side away from the part rigs."))
     page(pages, "Seat bearings and thrust spacers", "", bearings + thrust, ["LG-100__001"], goal="Fit both knee bearings, then a thrust spacer at each end of the knee boss.", objectives=[dict(op="fit", slots=list(bearings)), dict(op="fit", slots=list(thrust))], note=dict(at=0, text="Keep the marked knee axle aisle clear."))
@@ -651,7 +650,9 @@ def robot_documents(check=False):
     page(pages, "Seat the leg in the hip assembly", "", ["left_leg"], context_sources,
          goal="Raise the finished leg into the left hip.",
          objectives=[
-             dict(op="operate", machine="leg_rail", command="headstock:park"),
+             # The hip clamp is open unless the optional rear work closed it:
+             # the row shows only then (playable pass 2).
+             dict(op="operate", machine="leg_rail", command="headstock:park", hide_when_met=True),
              dict(op="operate", machine="leg_rail", command="support:away"),
              dict(op="operate", machine="leg_rail", command="table:hip"),
              dict(op="operate", machine="leg_rail", command="gallery_l:stow"),
@@ -672,8 +673,9 @@ def robot_documents(check=False):
              goal=f"Bolt the {ordinal} half to the socket flange from underneath.",
              objectives=[dict(op="fit", slots=list(ids))],
              note=fasten_note)
-    # Empty return: NEXT LEG, then GRAB deploys the other hand. Foot T06 (the
-    # sole pallet's recovery) follows on the left leg's last page.
+    # Empty return: NEXT LEG switches to the other hand and deploys it (the
+    # empty GRAB; playable pass 2). Foot T06 (the sole pallet's recovery)
+    # follows on the left leg's last page.
     pages.append(dict(title="Release the leg rig", view="components", slots=[],
         goal="Let the hip carry the leg, then drive the empty rig home for the next leg.",
         objectives=[
@@ -682,7 +684,6 @@ def robot_documents(check=False):
             dict(op="operate", machine="leg_rail", command="travel:home"),
             dict(op="operate", machine="leg_rail", command="table:build"),
             dict(op="operate", machine="leg_rail", command="next_leg"),
-            dict(op="operate", machine="leg_rail", command="clamps:grab"),
         ]))
     pages.append(dict(title="Reacquire support and recover", view="overview", slots=[], body="To remove this leg, first bring the empty leg rig back under it (TO BAY, then RISE on the tower) and tap GRAB. Then Z removes retention, newest first; pull both cylinder lock pins. Open the lower gantry and hold LOWER to unseat the leg."))
     trial_pelvis["manual"] = pages

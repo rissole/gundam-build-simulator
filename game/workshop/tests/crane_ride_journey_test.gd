@@ -141,7 +141,7 @@ func pelvis() -> String:
 func leg_build(side: String) -> String:
 	var owner=side+"_leg"
 	var error: String=await trip("foot" if side=="left" else "right_foot")
-	if error.is_empty():error=stages._commands(equipment("foot_carrier"),["advance","advance","advance"])
+	if error.is_empty():error=stages.command(equipment("foot_carrier"),"advance")
 	if not error.is_empty():return error
 	for member in ["shin","fork","spar"]:
 		error=await trip(member if side=="left" else "right_"+member)

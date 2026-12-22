@@ -28,7 +28,7 @@ func pickup_and_deliver() -> bool:
 	if not command(crane,"up"):return false
 	expect(crane.next_route()=="shin" and not crane.next_hint().is_empty(),"shin waits for the fitted foot: "+crane.next_hint())
 	expect(not crane.action_error("pickup").is_empty(),"blocked pickup explains itself instead of travelling")
-	if not command(carrier,"advance") or not command(carrier,"advance") or not command(carrier,"advance"):return false
+	if not command(carrier,"advance"):return false
 	expect(crane.next_hint().is_empty(),"fitted foot releases the shin pickup")
 	var before: Transform3D=crane._beam_pose()
 	var error: String=crane.request("pickup")

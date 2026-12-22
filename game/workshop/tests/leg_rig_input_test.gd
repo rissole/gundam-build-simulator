@@ -2,12 +2,16 @@ extends "res://tests/kit/rig_input_section.gd"
 ## The left leg's rig work through the player's input (rig_input_section.gd),
 ## from the left_leg_build boundary: every leg rig and foot rig control is aimed
 ## from its stand; the fresh rig refuses while the foot rig carries the foot;
-## Next docks the foot (STOP halts it); after the supplied shin the foot clamp
-## tap pushes in (T05), Next withdraws and Back sends the foot rig home; mid-build
-## refusals; after the supplied fork, beam and hip cylinders, the rear-work
-## turnover cycle (a real walkway ride), the dock page, the release page and
-## "Recover the sole pallet", ending at the right leg's start. Each control must
-## start its motion from the input; its end is supplied. Mechanical evidence only.
+## one Next docks the foot (STOP halts it); after the supplied shin the foot
+## clamp tap pushes in (T05) and one Back withdraws the foot rig and sends it
+## home (STOP halts it, Back resumes); mid-build refusals; after the supplied
+## fork, beam and hip cylinders, the rear-work turnover cycle (a real walkway
+## ride), the dock page, the release page (NEXT LEG also deploys the right hand)
+## and "Recover the sole pallet" (one Next, one Back), ending at the right leg's
+## start. Each control must start its motion from the input; its end is
+## supplied (the T05 Back runs out on supplied ticks, so its withdrawal is seen
+## to carry on home). Mechanical evidence only.
+const Objectives = preload("res://scripts/manual_objectives.gd")
 const UP = Vector3(0,0,.4)
 
 func run() -> void:
@@ -22,13 +26,14 @@ func run() -> void:
 	await refused(carrier,"sole-","The sole support carries the foot.","foot rig at dispatch: SOLE DOWN")
 	var seat: float=float(carrier.last_phase)
 
-	# Leg pages 2-3: Next starts the foot rig, STOP halts it, Next seats the foot.
+	# Leg pages 2-3: one Next runs the foot rig to the seat, STOP halts it, Next
+	# carries on to the seat.
 	if not await press(carrier,"advance","foot dock: Next"):finish("LEG_RIG_INPUT");return
-	expect(carrier.moving,"Next starts the foot rig")
+	expect(carrier.moving and carrier.goal==seat,"one Next runs the foot rig to the seat (goal %.1f)"%carrier.goal)
 	if not await press(carrier,"stop","foot dock: STOP"):finish("LEG_RIG_INPUT");return
-	expect(not carrier.moving and carrier.path>0 and carrier.path<1,"STOP halts the foot rig between stops (%.3f)"%carrier.path)
+	expect(not carrier.moving and carrier.path>0 and carrier.path<1 and carrier.goal==carrier.path,"STOP halts the foot rig between stops (%.3f)"%carrier.path)
 	if not await press(carrier,"advance","foot dock: Next again"):finish("LEG_RIG_INPUT");return
-	expect(carrier.moving,"Next carries on")
+	expect(carrier.moving and carrier.goal==seat,"Next carries on to the seat")
 	await step_off()
 	await supply(carrier,{"path":seat-.02,"goal":seat,"moving":true},true)
 	expect(game.model.assemblies.foot.parent=="left_leg" and carrier.bolted_at_seat(),"arriving at the seat seats the foot on the left leg, the support still bolted to the pallet")
@@ -40,10 +45,16 @@ func run() -> void:
 	await refused(rail,"headstock","Fit the upper-leg beam first.","shin bolted: the hip clamp")
 	if not await tap(rail,"tailstock","T05: foot clamp","Push in",true,{"tailstock":"engaged"}):finish("LEG_RIG_INPUT");return
 	await refused(rail,"tailstock","Finish the leg first.","T05: the foot clamp holds the leg until it is built")
-	await refused(carrier,"return","Press Next first.","T05: Back while the foot clamp holds the pallet")
-	if not await tap(carrier,"advance","T05: Next withdraws the foot rig","",true,{"withdrawal":1.0}):finish("LEG_RIG_INPUT");return
-	if not await tap(carrier,"return","T05: Back","",true,{"path":0.0,"goal":0.0}):finish("LEG_RIG_INPUT");return
-	expect(carrier.clear_of_leg() and rail.tail_latched,"the foot rig is home; the fork keeps the pallet")
+	# One Back withdraws the support off the pallet and carries on home.
+	if not await press(carrier,"return","T05: Back"):finish("LEG_RIG_INPUT");return
+	expect(carrier.moving and carrier.handoff=="withdraw" and carrier.goal==0.0,"T05: Back withdraws the foot rig, bound for dispatch (%s, goal %.1f)"%[carrier.handoff,carrier.goal])
+	if not await press(carrier,"stop","T05: STOP"):finish("LEG_RIG_INPUT");return
+	expect(not carrier.moving and carrier.handoff=="withdraw" and carrier.goal==carrier.path,"STOP halts the withdrawal")
+	if not await press(carrier,"return","T05: Back again"):finish("LEG_RIG_INPUT");return
+	expect(carrier.moving and carrier.handoff=="withdraw" and carrier.goal==0.0,"Back resumes the withdrawal, still bound for dispatch")
+	await step_off()
+	await supply(carrier,{"withdrawal":.97,"handoff":"withdraw","moving":true,"goal":0.0},true)
+	expect(carrier.path==0.0 and carrier.withdrawal==1.0 and carrier.clear_of_leg() and rail.tail_latched and game.model.assemblies.foot.parent=="left_leg","the withdrawn foot rig runs on home; the fork keeps the pallet, the foot stays on the leg")
 	await refused(carrier,"return","The foot rig is at dispatch.","foot rig home: BACK")
 
 	# Mid-build: the rig's controls name what is really missing.
@@ -108,19 +119,26 @@ func run() -> void:
 	if not await hold(rail,"travel-","travel_z","release: TO TABLE",{"travel_z":float(rail.spec.home_z)}):finish("LEG_RIG_INPUT");return
 	if not await drag("lever",Vector3(.37,0,0),float(rail.spec.station_x),"release: lever to BUILD"):finish("LEG_RIG_INPUT");return
 	expect(rail.at_home(),"the empty rig is home")
-	if not await tap(rail,"next_leg","release: NEXT LEG","",false):finish("LEG_RIG_INPUT");return
-	expect(rail.active_assembly=="right_leg","NEXT LEG brings the right leg's hand")
-	if not await tap(rail,"clamps","release: LEG CLAMPS grab","",true,{"clamps":0.0}):finish("LEG_RIG_INPUT");return
-	expect(rail.release==0 and rail.hand()==1,"GRAB deploys the right strongback")
+	# NEXT LEG switches hands and deploys the right strongback (the empty GRAB).
+	var release_page: Dictionary={}
+	for step in game.runtime.definition("pelvis").manual:
+		if release_page.is_empty() and str(step.get("title",""))=="Release the leg rig":release_page=step
+	if not await press(rail,"next_leg","release: NEXT LEG"):finish("LEG_RIG_INPUT");return
+	expect(rail.active_assembly=="right_leg" and rail.moving and rail.service_goal==0.0 and rail.blocked_reason.is_empty(),"NEXT LEG brings the right leg's hand and starts deploying it ("+rail.blocked_reason+")")
+	var deploying: Dictionary=Objectives.evaluate(game,"pelvis",release_page)
+	expect(int(deploying.current)==-1 and deploying.machine_complete,"the release page is done while the right strongback unfolds: "+str(deploying.ticked))
+	await step_off()
+	await supply(rail,{"clamps":0.0})
+	expect(rail.release==0 and rail.hand()==1,"NEXT LEG deploys the right strongback")
 
 	# Foot T06: foot clamp in, Next runs in and bolts on, foot clamp open, Back.
 	await refused(carrier,"advance","Push the foot clamp in first.","recovery: Next before the foot clamp")
 	if not await tap(rail,"tailstock","recovery: foot clamp","Push in",true,{"tailstock":"engaged"}):finish("LEG_RIG_INPUT");return
-	if not await tap(carrier,"advance","recovery: Next","",true,{"path":seat,"goal":seat,"withdrawal":0.0,"handoff":""}):finish("LEG_RIG_INPUT");return
+	if not await tap(carrier,"advance","recovery: Next","",true,{"path":seat,"goal":seat,"withdrawal":0.0,"handoff":""},{"goal":seat}):finish("LEG_RIG_INPUT");return
 	expect(carrier.bolted_at_seat(),"the support bolts to the pallet at the seat")
 	await refused(carrier,"return","Open the foot clamp first.","recovery: Back while the fork holds the pallet")
 	if not await tap(rail,"tailstock","recovery: foot clamp","Open",true,{"tailstock":"open"}):finish("LEG_RIG_INPUT");return
-	if not await tap(carrier,"return","recovery: Back","",true,{"path":0.0,"goal":0.0}):finish("LEG_RIG_INPUT");return
+	if not await tap(carrier,"return","recovery: Back","",true,{"path":0.0,"goal":0.0},{"goal":0.0}):finish("LEG_RIG_INPUT");return
 	expect(carrier.at_handover() and carrier.holds_pallet() and rail.tailstock_state()=="open","the foot rig carries pallet #1 home")
 
 	# The right leg's start: the empty right hand, pallet #1 on the foot rig.

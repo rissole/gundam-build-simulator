@@ -91,15 +91,17 @@ func step_off() -> void:
 
 ## Taps E on a control whose prompt offers E (with `verb`, when given); the
 ## motion must start, then runs to its end (or, `supplied`, jumps to that end
-## state of the machine). `moves` false: a switch with no motion (NEXT LEG);
-## the caller checks its effect.
-func tap(machine: Node, action: String, label: String, verb: String = "", moves: bool = true, supplied: Dictionary = {}) -> bool:
+## state of the machine). `moves` false: a switch with no motion; the caller
+## checks its effect. `plan`: machine fields the started motion must be aiming
+## for (one foot rig tap runs to the seat or home: `goal`).
+func tap(machine: Node, action: String, label: String, verb: String = "", moves: bool = true, supplied: Dictionary = {}, plan: Dictionary = {}) -> bool:
 	var before: Dictionary=machine.capture()
 	if not await press(machine,action,label,verb):return false
 	if not moves:
 		expect(machine.capture()!=before and not machine.moving,label+": the tap switches")
 		return machine.capture()!=before
 	expect(machine.moving and str(machine.blocked_reason).is_empty(),label+": the tap starts the motion ("+str(machine.blocked_reason)+")")
+	for key in plan:expect(machine.get(key)==plan[key],label+": the one tap aims for "+key+" "+str(plan[key])+", got "+str(machine.get(key)))
 	await step_off()
 	if not supplied.is_empty():
 		await supply(machine,supplied)

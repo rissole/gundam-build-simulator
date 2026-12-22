@@ -87,9 +87,12 @@ headstock grip (**Hip clamp**: grip the hip ball, then park); the
 deck (**Walkway lever**: STOW, LOW, HIGH; hold E on the knob and look along its
 gate, as with the stick); the **transfer table lever**; the **bogie box** (TO BAY,
 TO TABLE, NEXT LEG); RISE/LOWER on each **bay tower**; and the **leg clamps**
-switch. The empty holder only moves released (struts folded). The foot rig's
-**Next** at the seat withdraws it from the pallet (foot T05); after the left leg
-docks, the foot clamp IN and **Next** from dispatch bring the pallet back (T06). The
+switch. The empty holder only moves released (struts folded); **NEXT LEG** also
+unfolds the new hand's empty strongback (the empty GRAB). The foot rig's **Next**
+runs to the seat and **Back** to dispatch in one tap (**Stop** halts either). At
+the seat, **Back** withdraws it from the pallet and carries on home (foot T05);
+after the left leg docks, the foot clamp IN and one **Next** from dispatch bring
+the pallet back (T06). The
 crane's **Empty pallet** trip then takes it to its rest beside the right-foot
 store, and the right foot lands on the bare support on its own pallet #2
 (`scripts/sole_pallets.gd`: pallet places are derived, never saved). A player on a gallery, stair or the table rides only
@@ -242,9 +245,9 @@ and deliver the hip assembly first. The original leg-only journey's evidence is
 [archived](../../design/game/history/leg-workshop-m3-plan.md).
 
 1. The finished foot rides the sole support (on sole pallet #1) from the foot
-   jig. At the **foot rig**, **Next** raises it, turns it and seats it on the
+   jig. At the **foot rig**, one **Next** raises it, turns it and seats it on the
    horizontal holder. After the shin is bolted, tap the **foot clamp** in, then
-   **Next** withdraws the foot rig and **Back** sends it home.
+   one **Back** withdraws the foot rig and sends it home.
 2. At the **crane console**, choose **Move to pickup**. The crane brings the
    next leg part in build order (shin, knee fork, upper-leg beam) and says what
    is missing if that part isn't ready yet. **Lower crane**, then Q to leave the console. E-pick and aim/click each magnetic
@@ -269,7 +272,7 @@ and deliver the hip assembly first. The original leg-only journey's evidence is
    shelf holds one two-hand component, so the halves make separate trips.
 6. Full hip retention lets the **leg clamps** switch RELEASE the holder. The
    secured leg stays mounted; the empty holder lowers, returns and switches to
-   the right hand (NEXT LEG, GRAB), then the foot rig recovers the pallet. The
+   the right hand (NEXT LEG also unfolds it), then the foot rig recovers the pallet. The
    crane takes that empty pallet to its rest, and the right leg follows the
    same steps with the supplied right foot, landed on its own pallet.
 

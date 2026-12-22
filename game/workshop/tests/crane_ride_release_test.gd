@@ -75,7 +75,7 @@ func release_and_leave() -> void:
 	expect(settle(fixture) and fixture.support_secured(),"the jaws finish closing")
 	# The left foot was built on the foot rig; driving it to the leg opens the shin trip.
 	var carrier=game.equipment.get_equipment("foot_carrier")
-	var docked: String=preload("res://scripts/build_stages.gd").new(game)._commands(carrier,["advance","advance","advance"])
+	var docked: String=preload("res://scripts/build_stages.gd").new(game).command(carrier,"advance")
 	expect(docked.is_empty() and crane.next_route()=="shin" and crane.menu_options().size()==1 and crane.menu_options()[0].action=="ride:call","the console calls the platform for the next load: "+docked)
 	# Stage setup still drives the console's movement commands from code.
 	var error: String=crane.request("pickup")

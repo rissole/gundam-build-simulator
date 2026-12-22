@@ -528,7 +528,8 @@ func _leg_build(side: String) -> String:
 		error=_park()
 		if not error.is_empty():return error
 	var carrier=_equipment("foot_carrier");var rail=_equipment("leg_rail")
-	error=_commands(carrier,["advance","advance","advance"])
+	# One Next runs the foot rig from dispatch to the seat.
+	error=command(carrier,"advance")
 	if not error.is_empty():return error
 	for task in ["shin","fork","spar"]:
 		error=_transfer(task if side=="left" else "right_"+task)
@@ -543,10 +544,10 @@ func _leg_build(side: String) -> String:
 		error=_park()
 		if not error.is_empty():return error
 		if task=="shin":
-			# Leg S03 and foot T05: the tailstock takes the pallet, the foot rig
-			# withdraws and returns home under the portal carriage.
+			# Leg S03 and foot T05: the tailstock takes the pallet; one Back
+			# withdraws the foot rig and returns it home under the portal carriage.
 			error=tail_stroke(rail,"in")
-			if error.is_empty():error=_commands(carrier,["advance","return","return","return"])
+			if error.is_empty():error=command(carrier,"return")
 			if not error.is_empty():return error
 	return ""
 
@@ -582,17 +583,17 @@ func _leg_dock(side: String) -> String:
 	if not error.is_empty():return error
 	if not rail.at_home():return side+" leg release: The empty leg rig did not return home."
 	if side=="right":return ""
+	# NEXT LEG switches to the right hand and deploys it (the empty GRAB).
 	error=command(rail,"next_leg")
-	if error.is_empty():error=command(rail,"clamps")
-	# Foot T06: the tailstock returns the pallet to the seat, the foot rig runs
-	# in low, bolts on, the fork opens and the rig carries the pallet home; the
-	# right-leg stage then cranes it to its rest (3.3).
+	if error.is_empty() and rail.release!=0:error="leg_rail next_leg: the right hand did not deploy."
+	# Foot T06: the tailstock returns the pallet to the seat; one Next runs the
+	# foot rig in low and bolts it on; the fork opens and one Back carries the
+	# pallet home; the right-leg stage then cranes it to its rest (3.3).
 	if error.is_empty():error=tail_stroke(rail,"in")
-	for action in ["advance","advance","advance"]:
-		if error.is_empty():error=command(carrier,action)
-	if error.is_empty() and not carrier.bolted_at_seat():error=command(carrier,"advance")
+	if error.is_empty():error=command(carrier,"advance")
+	if error.is_empty() and not carrier.bolted_at_seat():error="foot_carrier advance: the foot rig did not bolt to the pallet."
 	if error.is_empty():error=tail_stroke(rail,"open")
-	if error.is_empty():error=_commands(carrier,["return","return","return"])
+	if error.is_empty():error=command(carrier,"return")
 	return error
 
 func _chest() -> String:

@@ -10,13 +10,16 @@ extends CraneParticipant
 ## empty pallet #1 off there to its rest (the back bolts draw as the hook takes
 ## it: this is the `empty_pallet` trip's source station), and the right foot
 ## then lands on the bare support on its own pallet #2 (sole_pallets.gd).
+## Playable pass 2: Next runs to the seat and Back to dispatch in one tap (no
+## page needs the rig parked at the raise or travel stops); STOP halts either.
+## At the clamp page (T05) Back withdraws the support, then carries on home.
 signal changed
 const Layout = preload("res://scripts/hangar_layout.gd")
 const EquipmentMotion = preload("res://scripts/equipment_motion.gd")
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 const SolePallets = preload("res://scripts/sole_pallets.gd")
-const MANUAL_COMMANDS = ["advance:1","advance:2","advance:3","return:home","sole:handover","withdraw","recover"]
+const MANUAL_COMMANDS = ["advance:3","return:home","sole:handover","recover"]
 ## The sole support parks flush in the rig base while the foot jig builds the
 ## left foot (park 1), and rises to the handover pose (park 0), the dispatch stop.
 const SOLE_HOLDS = ["sole+","sole-"]
@@ -164,25 +167,18 @@ func manual_control_actions(_objective: Dictionary) -> Array:
 func manual_commands() -> Array:return MANUAL_COMMANDS
 func command_label(action: String, _task: String = "") -> String:
 	match action:
-		"advance:1","advance:2","advance:3","withdraw","recover":return "Next"
+		"advance:3","recover":return "Next"
 		"return:home":return "Back"
 		"sole:handover":return "hold SOLE UP"
 	return ""
 func manual_subject(_objective: Dictionary) -> String:return "Foot rig"
-func manual_hint(objective: Dictionary) -> String:
-	match str(objective.get("command","")):
-		"advance:1":return "raises the foot"
-		"advance:2":return "moves it to the leg rig"
-		"withdraw":return "backs it off the pallet and lowers it"
-		"recover":return "repeat until it bolts to the pallet"
-		"return:home":return "repeat until it is back at dispatch"
-	return ""
+# One tap runs each command to its end (pass 2): no "repeat" hints.
+func manual_hint(_objective: Dictionary) -> String:return ""
 func manual_state() -> Dictionary:return {"stop":int(floorf(path+.0001)),"receiver":receiving_assembly,"sole_up":park<=.0001,"bolted":holds_pallet() and withdrawal<=.0001 and handoff.is_empty()}
 func manual_effect(objective: Dictionary) -> Dictionary:
 	var action: String=objective.get("command","")
 	if action=="return:home":return {"stop":0}
 	if action=="sole:handover":return {"sole_up":true}
-	if action=="withdraw":return {"bolted":false}
 	if action=="recover":return {"bolted":true}
 	return {"stop":action.get_slice(":",1).to_int()} if action in MANUAL_COMMANDS else {}
 
@@ -237,17 +233,16 @@ func action_error(action: String) -> String:
 	if park>0 and action!="stop":return "Raise the sole support first."
 	if action == "stop":return "" if moving else "The foot rig is stopped."
 	if moving:return "Stop the foot rig first."
-	if not handoff.is_empty():return "" if action == "advance" else "Press Next to finish."
 	var rail = _rail()
 	var at_seat: bool=path>=last_phase-.0001
+	# A stopped hand-off resumes on Next; a stopped T05 withdrawal also on Back.
+	if not handoff.is_empty():return "" if action == "advance" or (action=="return" and handoff=="withdraw" and at_seat) else "Press Next to finish."
 	if action=="advance":
 		if at_seat:
 			# T05: withdraw once the shin is bolted and the tailstock holds the pallet.
 			if not _seat_holds_foot():return "The foot rig is at the seat."
 			if withdrawal>0:return "The foot rig has withdrawn."
-			if not _shin_bolted():return "Bolt the shin flange first."
-			if not _fork_engaged():return "Push the foot clamp in first."
-			return ""
+			return _withdraw_error()
 		if carrying():
 			if rail != null and (not rail.can_construct() or rail.active_assembly!=receiving_assembly):return "Bring the matching leg rig home first."
 			if path<.0001 and not game.model.milestone(assembly_id,"complete"):return "Finish the foot first."
@@ -261,13 +256,25 @@ func action_error(action: String) -> String:
 	if action == "return":
 		if path <= .0001:return "The foot rig is at dispatch."
 		if at_seat and _seat_holds_foot():
-			# Later parts come off before the clamp can let the pallet go. With
-			# them on and the foot clamp in (the clamp page), Next withdraws.
-			var history: Array=game.model.assemblies[receiving_assembly].history
-			if history.is_empty() or history.back().slot!=slot:return "Press Next first." if _fork_holds() else "Remove the leg's later parts first."
+			# With the leg's later parts on and the foot clamp in (the clamp
+			# page, T05), Back withdraws the support and sends it home. Without
+			# the clamp, those parts come off before Back returns the foot.
+			if _later_parts():return _withdraw_error() if _fork_holds() else "Remove the leg's later parts first."
 			if _fork_holds():return "Open the foot clamp first."
 		elif at_seat and withdrawal<=.0001 and _fork_holds():return "Open the foot clamp first."
 	return game.equipment.busy_reason("foot_transfer",equipment_id)
+
+## T05's withdrawal (Next, or Back on the way home) needs the bolted shin and
+## the foot clamp in on the pallet.
+func _withdraw_error() -> String:
+	if not _shin_bolted():return "Bolt the shin flange first."
+	if not _fork_engaged():return "Push the foot clamp in first."
+	return ""
+
+## The seated foot's leg has parts installed after the foot.
+func _later_parts() -> bool:
+	var history: Array=game.model.assemblies[receiving_assembly].history
+	return history.is_empty() or history.back().slot!=slot
 
 ## SOLE UP/DOWN: one hold-E jog between parked (deep in the pit) and handover.
 func sole_error(action: String) -> String:
@@ -314,20 +321,29 @@ func request(action: String) -> String:
 	var error = action_error(action)
 	if not error.is_empty():blocked_reason = error;_pose();return error
 	if action == "stop":moving = false;goal = path;blocked_reason = "";_pose();return ""
-	if not handoff.is_empty():moving = true;blocked_reason = "";return ""
 	var at_seat: bool=path>=last_phase-.0001
+	if not handoff.is_empty():
+		# Resuming a stopped hand-off: Back carries a T05 withdrawal on home,
+		# Next the T06 drop at dispatch on to the seat; otherwise it ends there.
+		goal = 0.0 if action=="return" else (last_phase if handoff=="withdraw" and path<=.0001 else path)
+		moving = true;blocked_reason = "";return ""
 	if action=="advance" and at_seat:
 		handoff = "withdraw";moving = true;goal = path;blocked_reason = "";_sync_zone();return ""
 	if action == "return" and at_seat and _seat_holds_foot():
+		if _later_parts():
+			# T05: withdraw off the pallet, then carry on home (see physics).
+			handoff = "withdraw";moving = true;goal = 0.0;blocked_reason = "";_sync_zone();_pose();return ""
 		# Back before the shin: the foot returns onto the still-bolted support.
 		var previous: Transform3D = game.runtime.node(assembly_id).global_transform
 		var result: Dictionary = game.model.undo_supported(receiving_assembly,spec.support)
 		if not result.ok:blocked_reason = result.error;_pose();return result.error
 		game.runtime.node(assembly_id).reparent(game);game.runtime.node(assembly_id).global_transform = previous;game.refresh_assembly_collision(receiving_assembly)
-	goal = minf(last_phase,floorf(path+.0001)+1) if action == "advance" else maxf(0,ceilf(path-.0001)-1)
-	# T06 runs in with the empty support low, below the lowered portal carriage.
+	# One tap runs to the end of the route: no page needs the raise or travel stop.
+	goal = last_phase if action == "advance" else 0.0
+	# T06 runs in with the empty support low, below the lowered portal carriage:
+	# the drop at dispatch first, then on to the seat in the same tap.
 	if action=="advance" and path<=.0001 and not carrying() and _fork_holds() and withdrawal<1:
-		handoff = "withdraw";moving = true;goal = path;blocked_reason = "";_pose();return ""
+		handoff = "withdraw";moving = true;blocked_reason = "";_pose();return ""
 	moving = true;blocked_reason = "";_pose();return ""
 
 ## The foot's root pose riding the sole support at route position `value`.
@@ -397,16 +413,17 @@ func _pose() -> void:
 	if rail!=null and rail.has_method("sync_pallet"):rail.sync_pallet()
 	_ghost()
 
-## The current objective's target: the support at the seat (T06) or backed off
-## and lowered (T05), green once it is there.
+## The current objective's target, green once the support is there: at the
+## seat on the pallet's back (T06), or home at dispatch, low and bare after T05
+## or carrying the pallet after T06.
 func _ghost() -> void:
 	if not is_instance_valid(ghost):return
 	var guide = game.get("manual_control_guidance")
 	var command: String = str(guide.objective.get("command","")) if guide is Object and guide.get("machine")==self else ""
 	var target: Variant = null
 	match command:
-		"withdraw":target = support_frame(last_phase,1.0,0)
 		"recover":target = support_frame(last_phase,0.0,0)
+		"return:home":target = support_frame(0.0,0.0 if _rig_pallet()!=0 and not _fork_holds() else 1.0,0)
 	if target is Transform3D:
 		ghost.show_node(cradle,"sole_support",target)
 		preload("res://scripts/rig_target.gd").show_ready(ghost.material,cradle.global_transform.is_equal_approx(target))
@@ -420,12 +437,16 @@ func physics(delta: float) -> void:
 		var target = 1.0 if handoff == "withdraw" else 0.0
 		var next_withdrawal = move_toward(withdrawal,target,delta/4)
 		blocked_reason = motion_error(path,path,next_withdrawal)
-		if not blocked_reason.is_empty():moving = false;_pose();return
+		# Held, the tap ends here; Next or Back picks the hand-off up again.
+		if not blocked_reason.is_empty():moving = false;goal = path;_pose();return
 		withdrawal = next_withdrawal
 		if is_equal_approx(withdrawal,target):
-			withdrawal = target;moving = false;handoff = ""
+			# A hand-off that began a longer tap carries on along the route.
+			withdrawal = target;handoff = "";moving = not is_equal_approx(path,goal)
 		_pose();changed.emit();return
-	var next = move_toward(path,goal,delta/float(spec.durations[clampi(floori(minf(path,goal)),0,spec.durations.size()-1)]))
+	# Each segment keeps its own duration, also when one tap crosses several.
+	var segment: int = floori(path+.0001) if goal > path else ceili(path-.0001)-1
+	var next = move_toward(path,goal,delta/float(spec.durations[clampi(segment,0,spec.durations.size()-1)]))
 	blocked_reason = motion_error(path,next)
 	if not blocked_reason.is_empty():moving = false;goal = path;_pose();return
 	path = next
@@ -529,7 +550,9 @@ func validate(data: Variant, candidate: AssemblyModel = null, world: Dictionary 
 	for key in ["path","goal"]:
 		if not Codec.number(data[key],last_phase) or data[key] < 0:return ["Invalid foot carrier progress."]
 	if not data.moving and absf(data.path-data.goal)>.0001:return ["Stopped foot carrier has a target."]
-	if data.handoff.is_empty() and data.moving and (is_equal_approx(data.path,data.goal) or data.goal != floorf(data.goal) or absf(data.path-data.goal)>1.001):return ["Invalid guided carrier motion."]
+	# One tap may cross several stops (pass 2); a moving goal is still a stop.
+	if data.handoff.is_empty() and data.moving and (is_equal_approx(data.path,data.goal) or data.goal != floorf(data.goal)):return ["Invalid guided carrier motion."]
+	if not data.handoff.is_empty() and data.moving and data.goal != floorf(data.goal):return ["Invalid guided carrier motion."]
 	var model: AssemblyModel = game.model if candidate == null else candidate
 	var foot: Dictionary = model.assemblies[data.assembly]
 	var payload=carrying(model,data.assembly)

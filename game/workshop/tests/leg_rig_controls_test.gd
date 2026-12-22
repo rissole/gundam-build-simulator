@@ -338,8 +338,14 @@ func run() -> void:
 	carrier.frame=Transform3D(Basis.IDENTITY,Vector3(0,0,.5));carrier.pallet=true;rail.sync_pallet()
 	expect(pieces.Pallet_toe.visual.visible and pieces.Pallet_toe.body.collision_layer!=0 and holder.cradle.pallet_rids().size()==10,"pallet #2 under the right foot is the same pallet pieces, posed by the foot rig")
 	carrier.frame=Transform3D.IDENTITY;rail.sync_pallet()
-	expect(rail.request("next_leg").is_empty() and rail.active_assembly=="right_leg" and rail.lane=="right" and rail.release==5,"NEXT LEG switches to the right hand with the struts folded")
-	clamps();expect(rail.release==0 and rail.hand()==1,"GRAB deploys the right strongback")
+	# Playable pass 2: NEXT LEG also runs the empty GRAB on the new hand.
+	game.equipment._remember_rest([rail])
+	expect(rail.request("next_leg").is_empty() and rail.active_assembly=="right_leg" and rail.lane=="right" and rail.release==5 and rail.service_goal==0.0 and rail.moving,"NEXT LEG switches to the right hand, struts folded, and starts deploying it")
+	tick(2)
+	var unfolding: Dictionary=game.equipment.save_capture().leg_rail
+	expect(rail.moving and unfolding.assembly=="right_leg" and unfolding.clamps==1.0 and rail.validate(unfolding).is_empty(),"a save during the unfold keeps the switched hand at rest, matching the model: "+str(rail.validate(unfolding)))
+	settle();expect(rail.release==0 and rail.hand()==1 and rail.engaged,"NEXT LEG deploys the right strongback (the empty GRAB)")
+	expect(rail.action_error("next_leg")=="RELEASE the empty clamps first.","switching back needs the deployed hand released first")
 	var right=rail.snapshot_pose(rail._state())
 	var right_beam=holder.cradle.geometry(right).filter(func(r):return r.id=="CradleBeam_R")[0]
 	expect(right_beam.pose.origin.x>spec.station_x+1.5,"the right strongback grips from outboard (+x)")

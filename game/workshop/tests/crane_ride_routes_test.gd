@@ -14,7 +14,7 @@ func run() -> void:
 	crane=game.equipment.get_equipment("service_crane");ride=crane.ride
 	route_data()
 	# The left foot was built on the foot rig and waits on the sole support.
-	var error: String=stages._commands(carrier,["advance","advance","advance"])
+	var error: String=stages.command(carrier,"advance")
 	expect(error.is_empty(),"the foot is on the leg rig: "+error)
 	await frames(3)
 	if error.is_empty() and await ride_shin():await bolt_shin()
