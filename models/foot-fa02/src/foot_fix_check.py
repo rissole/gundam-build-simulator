@@ -15,17 +15,21 @@ from mathutils.bvhtree import BVHTree
 
 HERE = Path(__file__).resolve().parents[1]
 D = bpy.data
-with D.libraries.load(str(HERE / 'actuators.blend')) as (src, dst):
-    dst.collections = ['pitch-actuator', 'roll-actuator', 'forefoot-actuator']
-for c in dst.collections:
-    bpy.context.scene.collection.children.link(c)
+def include(layer):
+    layer.exclude = False
+    for child in layer.children:
+        include(child)
+
+
+include(bpy.context.view_layer.layer_collection.children['context-actuators'])
+actuator_collections = D.collections['context-actuators'].children
 bpy.context.view_layer.update()
 C = V((0, 0, 1))
 fails = []
 
 
 def acts(fam):
-    return [o for c in dst.collections if c.name == fam + '-actuator' for o in c.all_objects if o.type == 'MESH']
+    return [o for c in actuator_collections if c.name == fam + '-actuator' for o in c.all_objects if o.type == 'MESH']
 
 
 def geo(objs, M=lambda o: Matrix.Identity(4)):
@@ -66,8 +70,8 @@ def need(label, value, limit):
 
 
 O = D.objects
-ring = O['FA-200.001 Angular pitch ring']
-adapter = O['FA-201.001 Roll adapter with keyed shin flange']
+ring = O['FA-200__001']
+adapter = O['FA-201__001']
 
 
 def ring_m(phi):

@@ -1,0 +1,118 @@
+"""Run with blender --background models/foot-fa02/foot-fa02.blend --python-exit-code 1 -P models/foot-fa02/src/ankle_sweep.py
+Full pitch x roll grid, forefoot neutral. Reuse look_sweep's triangle BVH and edge minima.
+"""
+import bpy, sys, math, itertools
+from pathlib import Path
+import numpy as np
+from mathutils import Matrix as M,Vector as V
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from look_sweep import Surface, gap, pose
+C=bpy.data.collections
+O=bpy.data.objects
+I=M.Identity(4)
+def include(layer):
+    layer.exclude=False
+    for child in layer.children:include(child)
+def prepare():
+    for n in ['context','context-actuators']:
+        include(bpy.context.view_layer.layer_collection.children[n])
+    bpy.context.view_layer.update()
+    assert O['FA-510__001'].matrix_world.translation.length>.5
+def matrices(phi,rho):
+    m=pose(phi,rho,0)
+    m.update(ring=m['pitch'],adapter=m['roll'])
+    stats={}
+    for k,num,parent,tip in [('P',1,I,m['pitch']),('R',2,m['pitch'],m['roll'])]:
+        o=O['FA-510__00%d'%num]
+        b,e,n=[V(o[j]) for j in ('base_eye','rod_eye','pin_axis')]
+        r=parent.to_3x3()@(e-b)
+        s=tip@e-parent@b
+        rot=r.rotation_difference(s).to_matrix().to_4x4()
+        t=M.Translation(parent@b)
+        base=t@rot@t.inverted()@parent
+        m[k+'base']=base
+        m[k+'rod']=M.Translation(s.normalized()*(s.length-r.length))@base
+        stats[k]=(s.length*1000,*[math.degrees((base.to_3x3()@n).angle(a.to_3x3()@n)) for a in (parent,tip)],
+                  *[math.degrees((a.to_3x3()@(e-b)).angle(s)) for a in (parent,tip)])
+    return m,stats
+def main():
+    prepare()
+    grid=list(itertools.product(range(-20,21),range(-10,11)))
+    states={p:matrices(*p) for p in grid}
+    bad=[]
+    for k in 'PR':
+        s=np.array([st[k] for m,st in states.values()])
+        print(k,'span mm; base/rod pin misalignment; base/rod swing deg',s.min(0).round(3),s.max(0).round(3))
+        if s[:,0].min()<640 or s[:,0].max()>860:bad.append(k+' span')
+    def meshes(n):return [o for o in C[n].all_objects if o.type=='MESH']
+    shells=[c.name for c in C['shells'].children]
+    groups={k:meshes(k) for k in shells}
+    groups['frame']=sum([meshes(n) for n in ('rear-frame','forefoot-frame','rear-fittings','junction-box')],[])
+    groups['shin']=[o for o in meshes('lg01_calf') if o.name.startswith('LG-100')]
+    parts=dict(zip(['A','B','D','ring','adapter'],[O['FA-220__00'+n] for n in '124']+[O['FA-200__001'],O['FA-201__001']]))
+    groups.update({k:[o] for k,o in parts.items()})
+    groups['pitch']=groups['ring']+groups['B']
+    groups['roll']=groups['adapter']+groups['D']
+    motion={k:'rear' for k in groups}
+    motion.update(shin='roll',roll='roll',pitch='pitch',B='pitch',D='roll',ring='pitch',adapter='roll')
+    # Each body has a separate transform. Only 525-527 and their housing hardware at the mating eye
+    # may approach the inside of its own fork closer than ten mm.
+    for k,n in [('P','pitch'),('R','roll')]:
+        for o in meshes(n+'-actuator'):
+            side=o['motion_group'].split('_')[-1]
+            key=k+side
+            label=key+('Eye' if o.name.startswith(('FA-525','FA-526','FA-527')) or o.get('owner','').startswith('FA-525') else '')
+            groups.setdefault(label,[]).append(o)
+            motion[label]=key
+    surf={k:Surface(v) for k,v in groups.items()}
+    def minimum(a,b,req=0):
+        # Cancel common rotations. Prune blocks of samples using the maximum
+        # displacement of B's bounding box corners relative to the centre pose.
+        ma,mb=motion[a],motion[b]
+        active={ma,mb}
+        ph=active.intersection(['Pbase','Prod']) or ('rear' in active and len(active)>1)
+        rh=active.intersection(['roll','Rbase','Rrod']) and len(active)>1
+        sa,sb=surf[a],surf[b]
+        corners=np.array(list(itertools.product(*zip(sb.lo,sb.hi))))
+        trans=[];samples=[];bounds=[]
+        for p in itertools.product(range(-20,21) if ph else [0],range(-10,11) if rh else [0]):
+            m=states[p][0]
+            t=m[ma].inverted()@m[mb] if ma!=mb else I
+            trans.append(t);samples.append(p)
+            bounds.append(corners@np.array(t)[:3,:3].T+np.array(t)[:3,3])
+        bounds=np.array(bounds)
+        lower=np.linalg.norm(np.maximum(0,np.maximum(sa.lo-bounds.max(1),bounds.min(1)-sa.hi)),axis=1)
+        best=10.;at=None
+        def visit(ix):
+            nonlocal best,at
+            ix=ix[lower[ix]<best]
+            if not len(ix):return
+            j=ix[len(ix)//2]
+            delta=np.linalg.norm(bounds[ix]-bounds[j],axis=2).max(1)
+            cap=best+delta.max()+1e-6
+            d=gap(sa,sb,trans[j],cap)
+            if d<best:best,at=d,samples[j]
+            if best==0:return
+            rest=ix[(delta+best+1e-6>d)&(ix!=j)]
+            if len(rest):
+                mid=len(rest)//2
+                visit(rest[:mid]);visit(rest[mid:])
+        visit(np.arange(len(samples)))
+        if best<=0 or best*1000<req:bad.append(a+'/'+b)
+        print('FAIL' if a+'/'+b in bad else 'PASS',a,b,'%.3f mm'% (best*1000),at,flush=True)
+        return best
+    minimum('pitch','roll')
+    for a in ('pitch','roll','A'):
+        minimum('frame',a)
+        if a!='roll':minimum('shin',a)
+    # Designed flange contact at Z=1.380, probe for crossings with 0.01 mm release.
+    if not gap(surf['shin'],surf['roll'],M.Translation((0,0,-.00001)),.001):bad.append('shin seat')
+    for k in 'PR':
+        for label in [n for n in groups if n.startswith(k)]:
+            mate={'PbaseEye':'A','ProdEye':'B','RrodEye':'D'}.get(label)
+            for part in parts:minimum(label,part,0 if mate==part else 10)
+    for shell in shells:
+        for part in ('A','pitch','roll'):minimum(shell,part,25)
+    print(len(grid),'poses; failures',bad,flush=True)
+    if bad:raise RuntimeError('ankle limits')
+if __name__=='__main__':main()

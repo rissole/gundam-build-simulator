@@ -28,12 +28,16 @@ from mathutils.bvhtree import BVHTree
 HERE = Path(__file__).resolve().parents[1]
 D = bpy.data
 O = D.objects
-with D.libraries.load(str(HERE / 'actuators.blend')) as (src, dst):
-    dst.collections = ['pitch-actuator', 'roll-actuator', 'forefoot-actuator']
-for c in dst.collections:
-    bpy.context.scene.collection.children.link(c)
+def include(layer):
+    layer.exclude = False
+    for child in layer.children:
+        include(child)
+
+
+include(bpy.context.view_layer.layer_collection.children['context-actuators'])
+actuator_collections = D.collections['context-actuators'].children
 bpy.context.view_layer.update()
-ACT = {c.name.split('-')[0]: [o for o in c.all_objects if o.type == 'MESH'] for c in dst.collections}
+ACT = {c.name.split('-')[0]: [o for o in c.all_objects if o.type == 'MESH'] for c in actuator_collections}
 ROUTES = json.loads(D.texts['wiring_routes.json'].as_string())
 C = V((0, 0, 1))
 fails = []
@@ -211,7 +215,7 @@ harn = O['FA-606__002']
 rt = ROUTES['FA-606-B']
 s5, s6, sE = rt['stations'][1], rt['stations'][2], rt['length']
 sock = V((.426549, -.45, 1.083095))
-ring, adapter = O['FA-200.001 Angular pitch ring'], O['FA-201.001 Roll adapter with keyed shin flange']
+ring, adapter = O['FA-200__001'], O['FA-201__001']
 static = {'cradle': G_cradle, 'plate': G_plate, 'heel cover': geo([O['FA-402__001']])}
 worst = {}
 for phi in range(-20, 21, 5):
