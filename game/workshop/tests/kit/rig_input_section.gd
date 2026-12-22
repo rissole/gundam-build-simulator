@@ -27,6 +27,8 @@ func control(machine: Node, action: String) -> Dictionary:
 ## stick, on the deck behind a gallery lever, at the foot end of the clamps
 ## switch.
 func stand_for(machine: Node, action: String) -> Vector3:
+	# A kit handle declares where a person stands to work it.
+	if action.begins_with("kit:") and machine.get("kit")!=null:return machine.kit.stand(action.trim_prefix("kit:"))
 	var entry: Dictionary=control(machine,action)
 	var at: Vector3=entry.point
 	match action:
@@ -165,6 +167,59 @@ func drag(action: String, shift: Vector3, goal: float, label: String, ride: bool
 	await step_off()
 	await supply(rail,{"index_x":goal} if action=="lever" else {action:rail.GALLERY_STOPS[int(goal)]})
 	return is_equal_approx(rail.index_x,goal) if action=="lever" else is_equal_approx(float(rail.get(action)),goal)
+
+# ------------------------------------------------------------------ kit handles
+## A rig kit handle (rig_controls.gd) worked by hand: stand, aim, hold E, then a
+## gesture, all through desktop input. Nothing here calls the machine's kit_*
+## interface: what the handle did is read back from the machine.
+
+## Aims at handle `id` from its stand: the prompt names it and offers Hold E
+## with `verb`; then E takes it.
+func take(machine: Node, id: String, label: String, verb: String = "") -> bool:
+	if not await approach(machine,"kit:"+id,label):return false
+	var p: Dictionary=prompt()
+	var offered: bool=p.key=="Hold E" and p.detail.is_empty() and (verb.is_empty() or p.verb==verb)
+	expect(offered,label+": the prompt offers Hold E"+(" "+verb if not verb.is_empty() else "")+", got "+_said(p))
+	if not offered:return false
+	driver.key(KEY_E);await frames(1)
+	var held: bool=game.desktop_input.held_control().get("kit_id","")==id
+	expect(held,label+": E takes the handle")
+	return held
+
+func let_go() -> void:
+	driver.key(KEY_E,false);await frames(1)
+
+## Moves the aim to `point` over `steps` frames, as a player looks there.
+func look_to(point: Vector3, steps: int = 6) -> void:
+	var eye: Vector3=game.camera.global_position
+	var start: Vector3=eye-game.camera.global_basis.z*eye.distance_to(point)
+	for step in range(1,steps+1):
+		driver.look(start.lerp(point,float(step)/steps))
+		await frames(1)
+
+## The handle's pivot frame and grip, as the player sees them.
+func handle_frame(machine: Node, id: String) -> Transform3D:return machine.kit.parts[id].root.global_transform
+func grip(machine: Node, id: String) -> Vector3:return machine.kit.grip_point(id)
+
+## A lever thrown `f` of the way along its +x (negative: the other way) and held
+## for `ticks` frames, still in hand.
+func throw(machine: Node, id: String, f: float, ticks: int = 20) -> void:
+	await look_to(grip(machine,id)+handle_frame(machine,id).basis.x*f*.5,6)
+	await frames(ticks)
+
+## A toggle pulled through its arc: closed (toward you and down) or open (up).
+func snap(machine: Node, id: String, close: bool, ticks: int = 40) -> void:
+	var frame: Transform3D=handle_frame(machine,id)
+	await look_to(frame.origin+(frame.basis.x*.35-frame.basis.y*.2 if close else frame.basis.y*.35+frame.basis.x*.05),10)
+	await frames(ticks)
+
+## A held wheel turned `turns` times (negative: anticlockwise) by circling the
+## mouse from where the hand is on its rim, `steps` frames a turn.
+func turn(machine: Node, id: String, turns: float, steps: int = 32) -> void:
+	var hub: Vector2=game.camera.unproject_position(handle_frame(machine,id).origin)
+	var at: Vector2=machine.kit.grab.get("cursor",hub+Vector2(0,-1))-hub
+	var rim: float=game.camera.unproject_position(handle_frame(machine,id)*Vector3(0,.17,0)).distance_to(hub)
+	await driver.circle(turns,maxf(at.length(),rim*.6),steps,at.angle())
 
 ## Supplied end of a motion already shown to start: the machine's at-rest
 ## save state with `fields` changed, which must validate. `run_out`: the last

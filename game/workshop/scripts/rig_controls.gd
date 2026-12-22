@@ -271,14 +271,16 @@ func _hold(held: bool, delta: float, id: String) -> void:
 
 func _begin(id: String) -> void:
 	var eye := _eye();var point := grip_point(id);var forward := -eye.basis.z
-	# A toggle's grip travels toward your feet, out of a fixed arm's reach: its
-	# hand sits further out along the view (a longer arm), so the same looking
-	# and stepping sweep it further. The offset keeps the grab point where you aimed.
-	var depth := clampf((point-eye.origin).dot(forward),.35,1.4)*float(specs[id].get("reach_gain",1.6 if specs[id].type=="toggle" else 1.0))
+	# The offset keeps the grab point where you aimed, not at the grip's centre.
+	var depth := clampf((point-eye.origin).dot(forward),.35,1.4)
 	grab = {"id":id,"distance":depth,"offset":point-(eye.origin+forward*depth),"spent":false,"side":0,"latched":0,"told":false,"input":0.0,"push":0.0}
 	var lv: Dictionary = live[id]
+	grab["goal"] = lv.theta
 	match str(specs[id].type):
-		"toggle":lv.p = 1.0 if _closed(id) else 0.0;grab["closing"] = not _closed(id)
+		"toggle":
+			# Taken from where it is (still easing to rest after a change elsewhere).
+			grab["closing"] = not _closed(id)
+			grab.goal = lerpf(float(specs[id].get("open",0.0)),float(specs[id].get("closed",90.0)),lv.p)
 		"wheel":
 			lv.target = float(machine.kit_value(id))
 			grab["cursor"] = game.camera.unproject_position(point)
@@ -312,16 +314,52 @@ func _refuse(id: String, direction: int, reason: String) -> void:
 
 func _cap(id: String, radius: float) -> float:return float(WEIGHT.get(str(specs[id].weight),.6))/maxf(.05,radius)
 
-## The hand's angle about the handle's pivot, in its frame (from +y toward +x).
-func _hand_angle(id: String) -> float:
-	var local: Vector3 = parts[id].root.global_transform.affine_inverse()*hand()
-	return rad_to_deg(atan2(local.x,local.y))
+## Hand-follow on an arc: the handle goes to the angle whose knob sits under
+## the crosshair (where your hand is), so a lever you look down on swings as
+## far as your aim moves, from either side. Where the knob's path runs along
+## your view its distance decides instead, so such a throw is worked by
+## stepping into it or back. Searched near the handle's angle, so it never
+## jumps to a far branch of its arc; and the knob never moves more than twice
+## as far as your hand, so a knob whose path runs at your eye (a toggle you
+## pull toward you) does not leap at a small nudge.
+func _follow(id: String, theta: float, lo: float, hi: float) -> float:
+	var record: Dictionary = parts[id]
+	if not grab.has("arm_grip"):grab.arm_grip = record.arm.global_transform.affine_inverse()*record.grip.global_position
+	var eye := _eye().origin
+	var to_hand: Vector3 = hand()-eye
+	var reach: float = maxf(to_hand.length(),.01)
+	var aim: Vector3 = to_hand/reach
+	var from := maxf(lo,theta-60.0);var to := minf(hi,theta+60.0)
+	var best := clampf(theta,lo,hi);var best_cost := INF
+	var count: int = maxi(1,ceili(to-from))
+	for k in count+1:
+		var angle: float = lerpf(from,to,float(k)/count)
+		var cost := _knob_cost(record,angle,theta,eye,aim,reach)
+		if cost<best_cost:best_cost = cost;best = angle
+	for k in 21:
+		var angle: float = clampf(best+(k-10)*.1,from,to)
+		var cost := _knob_cost(record,angle,theta,eye,aim,reach)
+		if cost<best_cost:best_cost = cost;best = angle
+	var now := hand()
+	var moved: float = now.distance_to(grab.get("hand_prev",now))
+	grab.hand_prev = now
+	var record_r: float = maxf(.05,Vector2(grab.arm_grip.x,grab.arm_grip.y).length())
+	var limit: float = rad_to_deg(2.0*moved/record_r)+.05
+	var last: float = float(grab.get("goal",theta))
+	grab.goal = clampf(best,last-limit,last+limit)
+	return grab.goal
+
+func _knob_cost(record: Dictionary, angle: float, theta: float, eye: Vector3, aim: Vector3, reach: float) -> float:
+	var knob: Vector3 = record.root.global_transform*(Transform3D(Basis(Vector3.BACK,-deg_to_rad(angle)),record.arm.position)*grab.arm_grip)
+	var to_knob: Vector3 = knob-eye
+	var distance: float = maxf(to_knob.length(),.01)
+	return (to_knob/distance-aim).length_squared()+.05*pow(distance-reach,2)+.0001*pow((angle-theta)/60.0,2)
 
 # --- jog lever: deflection creeps, full throw latches, stops kick it back.
 func _jog_tick(id: String, delta: float) -> void:
 	var spec: Dictionary = specs[id];var lv: Dictionary = live[id]
 	var throw: float = spec.throw
-	var goal := clampf(_hand_angle(id),-throw,throw)
+	var goal := _follow(id,lv.theta,-throw,throw)
 	if grab.latched!=0:goal = grab.latched*throw
 	# One direction per grab: once thrown, the lever won't cross centre.
 	if grab.side!=0:goal = maxf(goal,0.0) if grab.side>0 else minf(goal,0.0)
@@ -346,7 +384,7 @@ func _jog_tick(id: String, delta: float) -> void:
 func _selector_tick(id: String, delta: float) -> void:
 	var spec: Dictionary = specs[id];var lv: Dictionary = live[id]
 	var angles: Array = spec.notches.map(func(n):return float(n.angle))
-	var goal := clampf(_hand_angle(id),angles.min(),angles.max())
+	var goal := _follow(id,lv.theta,angles.min(),angles.max())
 	# A locked notch blocks the lever at the gate edge.
 	var current: int = _nearest_notch(id,lv.theta)
 	for k in angles.size():
@@ -381,7 +419,7 @@ func _selector_release(id: String) -> void:
 func _toggle_tick(id: String, delta: float) -> void:
 	var spec: Dictionary = specs[id];var lv: Dictionary = live[id]
 	var open: float = spec.get("open",0.0);var closed: float = spec.get("closed",90.0)
-	var goal := clampf(inverse_lerp(open,closed,_hand_angle(id)),0.0,1.0)
+	var goal := inverse_lerp(open,closed,_follow(id,lerpf(open,closed,lv.p),minf(open,closed),maxf(open,closed)))
 	var closing: bool = grab.closing
 	var direction := 1 if closing else -1
 	var refusal: String = machine.kit_error(id,direction)
@@ -545,9 +583,18 @@ func _pose_held(id: String) -> void:
 	var spec: Dictionary = specs[id];var lv: Dictionary = live[id];var record: Dictionary = parts[id]
 	match str(spec.type):
 		"jog","selector":record.arm.basis = Basis(Vector3.BACK,-deg_to_rad(lv.theta))
-		"toggle":record.arm.basis = Basis(Vector3.BACK,-deg_to_rad(lerpf(float(spec.get("open",0.0)),float(spec.get("closed",90.0)),lv.p)))
+		"toggle":_pose_toggle(id)
 		"wheel":record.arm.basis = Basis(Vector3.BACK,-lv.angle)
 		"grab":record.arm.position = _path_point(id,float(machine.kit_value(id)))
+
+## A toggle's handle and the clamp arms it drives (the machine's kit_pose),
+## posed only when its throw changed.
+func _pose_toggle(id: String) -> void:
+	var spec: Dictionary = specs[id];var lv: Dictionary = live[id]
+	if is_equal_approx(float(lv.get("posed",-1.0)),float(lv.p)):return
+	lv.posed = lv.p
+	parts[id].arm.basis = Basis(Vector3.BACK,-deg_to_rad(lerpf(float(spec.get("open",0.0)),float(spec.get("closed",90.0)),lv.p)))
+	if machine.has_method("kit_pose"):machine.kit_pose(id,lv.p)
 
 ## Let go: a jog lever springs to centre and its machine ramps down; a
 ## selector shows its notch; a toggle springs to its state; a wheel and a grab
@@ -567,7 +614,7 @@ func _ease_rest(id: String, delta: float) -> void:
 			record.arm.basis = Basis(Vector3.BACK,-deg_to_rad(lv.theta))
 		"toggle":
 			lv.p = move_toward(lv.p,1.0 if _closed(id) else 0.0,delta/.2)
-			record.arm.basis = Basis(Vector3.BACK,-deg_to_rad(lerpf(float(spec.get("open",0.0)),float(spec.get("closed",90.0)),lv.p)))
+			_pose_toggle(id)
 		"wheel":
 			lv.target = float(machine.kit_value(id))
 			_wheel_pose(id)

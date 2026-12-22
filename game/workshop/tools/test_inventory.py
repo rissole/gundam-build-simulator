@@ -36,6 +36,7 @@ ROUTINE = (
     'geometry_surface_audit_test',
     'interaction_outline_test',
     'held_control_test',
+    'foot_jig_input_test',  # The foot jig's hand controls by real input, foot_drives to the hand-off (tactile controls pilot).
     'rig_control_kit_test',  # The rig control kit's five handle types worked through real input (tactile controls pilot).
     'hip_build_content_test',
     'hip_build_drive_test',
@@ -154,6 +155,7 @@ STAGED = {
     'hip_cylinder_aim_visibility_test': 'hip_cylinders_a',
     'hip_build_drive_test': 'hip_frame',
     'leg_rig_input_test': 'left_leg_build',
+    'foot_jig_input_test': 'foot_drives',
     'manual_pickup_cue_test': 'foot',
     'placement_approach_test': 'foot',
 }
