@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Foot on FA-02, Phase 5: the 08b mounts and stops — 2026-12-23](#foot-on-fa-02-phase-5-the-08b-mounts-and-stops--2026-12-23): 8 open (1 string for approval)
+- [Foot on FA-02, Phase 5: the 08b mounts and stops — 2026-12-23](#foot-on-fa-02-phase-5-the-08b-mounts-and-stops--2026-12-23): 9 open (strings for approval)
 - [Workshop reorganise — 2026-12-22](#workshop-reorganise--2026-12-22): merged 2026-12-23; 6 open, judged in play
 - [Crane magnets engage and carry step — 2026-12-22](#crane-magnets-engage-and-carry-step--2026-12-22): 5 open
 - [Playtest 2026-12-22 (evening, local build)](#playtest-2026-12-22-evening-local-build): 6 open
@@ -77,19 +77,21 @@ placeholders; they wait for their own modelling job.
 What you see change:
 - **K07 roll stops and K08 clevis C** hang under the ring's ears and rear
   land, and their bolts go up from below. Both drawings now look up from
-  below, with the bolts backed out downward.
+  below, with the bolts backed out downward and the ring faint above them.
 - **H06 forefoot stops:** stop E hangs under FA-102 below the axle and bolts
   up through the sole gap; stop F bolts down on FA-102 and meets the hinge
   beam's pad at full toe raise. They no longer wait for the lever clevis
   FA-220-F, which has no lever for them to bear on. The drawing looks in from
-  the inner side: E's bolts drop, F's rise.
+  the inner side, with FA-102 faint between the stops: E's bolts drop, F's
+  rise.
 - **D05 clevis E** sits on FA-102's boss (the placeholder sat 34 mm under
   it). **C03 pitch stops** and **H02 clevis F** are modelled; their pages are
   unchanged.
-- **D03 and D06 drawings:** each pin set (pin, keeper, washer, screw) is
-  drawn backed out toward its head. Clevis C's pin goes in from below, as the
-  review accepted; D's goes in from above, and E's and F's from the outer
-  side.
+- **D03 and D06 drawings:** two views each, one per eye, as D02 has: each
+  pin set (pin, keeper, washer, screw) is drawn backed out toward its head,
+  with its clevis and the actuator's eye faint around it. Clevis C's pin goes
+  in from below, as the review accepted; D's goes in from above, and E's and
+  F's from the outer side.
 - **Drawer images** of FA-220-C, E and F and FA-230-A to F show the models.
   Part numbers are unchanged.
 
@@ -104,14 +106,16 @@ contract; `foot_aim_visibility_test` passes with no known exceptions, and its
 two narrow FA-211 bushings are the same on main) and `stage_sequence_test`.
 `workshop_surfaces_test` missed only its 5 s timing check, under heavy machine
 load (6.2 s, and 6.2 s with main's foot assets in the same minute). The five
-changed drawings were not seen rendering.
+changed drawings were rendered at game size in a windowed capture and looked
+at by the agent (review fix pass); you haven't seen them.
 
-- [ ] New page text, for approval: H06 goal "Bolt both forefoot stops against the lever." → "Bolt both forefoot stops on FA-102." The lever is gone from the design. The alternative is to keep the old text.
+- [ ] New page text, for approval: H06 goal, old "Bolt both forefoot stops against the lever." → proposed "Bolt both forefoot stops to FA-102." The lever is gone from the design, and both stops bolt to FA-102 (F on top, E hanging under its ear). The alternative is to keep the old text.
+- [ ] Drawing titles, for approval: D03 and D06 now have two views each, titled "Base • pin and keeper" and "Rod • pin and keeper". These are the pitch pages' titles (D02 uses the first), reused; before, each page had one view titled with the page title.
 - [ ] Removed with the gate (no approval recorded for it): the H06 stops' refusal "Fit the lever clevis first.". The forefoot actuator (D06) still shows it, since it needs FA-220-F.
 - [ ] K07 and K08: with the ring on the prop at the pin line, the roll stops, clevis C and their bolts can be aimed at and fitted from below. Do the drawings read as "bolts go up from below"?
 - [ ] H06: stop E can be reached under FA-102 through the sole gap (before the sole carriers), stop F from above. Does the drawing make the two directions clear?
 - [ ] D03: clevis C's pin goes in from below, D's from above, and the drawing shows it. D06's drawing shows E's and F's pins going in from the outer side.
-- [ ] D05: clevis E sits on its boss with no gap.
+- [ ] D05: clevis E sits on its boss with no gap. Its goal "Bolt FA-220-E reaching back from FA-102." is unchanged: it was written for the old placeholder and is still roughly true (E sits on the boss at FA-102's rear end, reaching back toward the ankle).
 - [ ] Every mount and stop sits on its ghost, and nothing clashes except the one flange bolt in the adapter.
 - [ ] The nine new drawer images look like their parts.
 

@@ -1021,18 +1021,27 @@ in the game. Where it differs from §2 and §4, or adds to them:
     the axle, F on its pad at 30°). The stops no longer wait for the lever
     clevis (their `requires_state` and refusal are gone; the forefoot actuator
     keeps both at D06). `build-steps.csv` H06 follows H05 only (it listed
-    H02). New goal for approval: "Bolt both forefoot stops on FA-102." (it
-    said "against the lever").
+    H02). New goal for approval: "Bolt both forefoot stops to FA-102." (it
+    said "against the lever"). Both stops bolt to FA-102: F on top, E under
+    its ear.
   - **K07, K08:** the roll stops and clevis C bolt up from below. Their
     drawings look up from inboard and behind, as D01's does, with each washer
-    and bolt backed out down its hole. **H06**'s drawing looks in from
-    inboard, almost level: E's bolts back out downward, F's upward.
-  - **D03, D06:** each eye-pin set is drawn backed out toward its head, in
-    fitting order (pin, keeper, washer, screw), along the keeper screw's axis.
-    C's reversed pin (review r1) shows going in from below, D's from above.
-    D03 is seen from behind, D06 from above the outer side.
-  - Unchanged: C03, D05 (clevis E on FA-102's boss: the goal stays true) and
-    H02. Aims stay at each part's mesh centre: `foot_aim_visibility_test`
+    and bolt backed out down its hole and the ring FA-200 faint above them.
+    **H06**'s drawing looks in from inboard, almost level, with FA-102 faint
+    between the stops: E's bolts back out downward, F's upward.
+  - **D03, D06:** one view per eye, as D02 draws the pitch base, titled
+    "Base • pin and keeper" and "Rod • pin and keeper" (the pitch pages'
+    titles, reused; listed for approval). Each draws its pin set backed out
+    toward the head, in fitting order (pin, keeper, washer, screw) along the
+    keeper screw's axis, with the clevis and the actuator's eye housing faint
+    around it. Seen from behind, across the pin, leaning toward the side it
+    goes in from: C's reversed pin (review r1) from below, D's from above,
+    E's and F's from the outer side. (The first version drew both sets in one
+    view across eyes 0.5–0.6 m apart, with no clevis: the review found the
+    keepers and screws 10 px blobs and the direction unreadable.)
+  - Unchanged: C03, D05 and H02. D05's goal ("Bolt FA-220-E reaching back
+    from FA-102.") was written for the placeholder; E sits on the boss at
+    FA-102's rear end, so it is still roughly true. Aims stay at each part's mesh centre: `foot_aim_visibility_test`
     passes with no known exceptions (728 aim points). Its two NARROW notes,
     the FA-211 forefoot bushings at 5/51 and 7/54, are the same on main.
 - **Placeholder clashes:** 1 pair (`author_foot_sources.py --overlaps`):
@@ -1041,10 +1050,14 @@ in the game. Where it differs from §2 and §4, or adds to them:
 - **Saves:** no slot or identity changed, so old saves load.
 - **Checked:** the routine suite and `stage_sequence_test` (46 checks).
   `workshop_surfaces_test` missed only its 5 s timing check under heavy load:
-  6.2 s, the same as with main's foot assets in the same minute.
+  6.2 s, the same as with main's foot assets in the same minute. After the
+  review fix pass: the drawings K07, K08, H06, D03 and D06 were rendered at
+  game size (600 × 420; 300 px per view on the two-view pages) in a windowed
+  capture through `manual_diagram.gd`, and inspected by the agent (not the
+  user).
 - **Strings:** one changed goal for approval (H06, above); one refusal cut on
-  the H06 stops ("Fit the lever clevis first.", kept at D06). Drawing titles
-  unchanged.
+  the H06 stops ("Fit the lever clevis first.", kept at D06); two drawing
+  titles reused from the pitch pages on D03 and D06, for approval.
 
 ## 10. Risks
 
