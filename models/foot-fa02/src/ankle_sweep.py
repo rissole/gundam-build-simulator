@@ -1,5 +1,11 @@
 """Run with blender --background models/foot-fa02/foot-fa02.blend --python-exit-code 1 -P models/foot-fa02/src/ankle_sweep.py
 Full pitch x roll grid, forefoot neutral. Reuse look_sweep's triangle BVH and edge minima.
+Span limits per actuator: design/legs/foot-and-ankle/actuators.md "Nominal usable eye-to-eye
+limits" (pitch 640-860, roll 480-640; 08a applied the pitch limits to roll too).
+With `ankle-hardware` present (08a Opus) its parts join as groups by motion: hw-rear, hw-pitch,
+hw-roll and the eye-pin sets pinA (rear) / pinB (pitch); no crossings with core or frame (bearing
+and thrust interfaces have running clearance), >= 10 to the actuators outside their own eye pins,
+>= 25 to every shell group.
 """
 import bpy, sys, math, itertools
 from pathlib import Path
@@ -40,10 +46,10 @@ def main():
     grid=list(itertools.product(range(-20,21),range(-10,11)))
     states={p:matrices(*p) for p in grid}
     bad=[]
-    for k in 'PR':
+    for k,(lo,hi) in [('P',(640,860)),('R',(480,640))]:
         s=np.array([st[k] for m,st in states.values()])
-        print(k,'span mm; base/rod pin misalignment; base/rod swing deg',s.min(0).round(3),s.max(0).round(3))
-        if s[:,0].min()<640 or s[:,0].max()>860:bad.append(k+' span')
+        print(k,'span mm; base/rod pin misalignment; base/rod swing deg',s.min(0).round(3),s.max(0).round(3),'limits',lo,hi)
+        if s[:,0].min()<lo or s[:,0].max()>hi:bad.append(k+' span')
     def meshes(n):return [o for o in C[n].all_objects if o.type=='MESH']
     shells=[c.name for c in C['shells'].children]
     groups={k:meshes(k) for k in shells}
@@ -55,6 +61,19 @@ def main():
     groups['roll']=groups['adapter']+groups['D']
     motion={k:'rear' for k in groups}
     motion.update(shin='roll',roll='roll',pitch='pitch',B='pitch',D='roll',ring='pitch',adapter='roll')
+    hw=meshes('ankle-hardware') if 'ankle-hardware' in C else []
+    def top(o):
+        while 'seat' in o.keys() and o.get('owner','') in O:o=O[o['owner']]
+        return o
+    new={}
+    for o in hw:
+        t=top(o)
+        if t.name in ('FA-221__001','FA-222__001'):k='pinA'
+        elif t.name in ('FA-221__002','FA-222__002'):k='pinB'
+        else:k={'rear':'hw-rear','ring':'hw-pitch','adapter':'hw-roll'}[o['motion_group']]
+        new.setdefault(k,[]).append(o)
+    groups.update(new)
+    motion.update({'hw-rear':'rear','pinA':'rear','hw-pitch':'pitch','pinB':'pitch','hw-roll':'roll'})
     # Each body has a separate transform. Only 525-527 and their housing hardware at the mating eye
     # may approach the inside of its own fork closer than ten mm.
     for k,n in [('P','pitch'),('R','roll')]:
@@ -113,6 +132,20 @@ def main():
             for part in parts:minimum(label,part,0 if mate==part else 10)
     for shell in shells:
         for part in ('A','pitch','roll'):minimum(shell,part,25)
+    if new:
+        cores=['frame','A','pitch','roll','shin']+sorted(new)
+        done=set()
+        for g in sorted(new):
+            for h in cores:
+                if h==g or motion[h]==motion[g] or frozenset((g,h)) in done:continue
+                done.add(frozenset((g,h)))
+                minimum(g,h)
+        mates={('PbaseEye','pinA'),('ProdEye','pinB')}
+        for k in 'PR':
+            for label in [n for n in groups if n.startswith(k) and n[1:4] in ('bas','rod')]:
+                for g in sorted(new):minimum(label,g,0 if (label,g) in mates else 10)
+        for shell in shells:
+            for g in sorted(new):minimum(shell,g,25)
     print(len(grid),'poses; failures',bad,flush=True)
     if bad:raise RuntimeError('ankle limits')
 if __name__=='__main__':main()

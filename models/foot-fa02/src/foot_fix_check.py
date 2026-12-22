@@ -72,6 +72,20 @@ def need(label, value, limit):
 O = D.objects
 ring = O['FA-200__001']
 adapter = O['FA-201__001']
+# 08a Opus hardware: rear-mounted parts join the frame, ring-mounted ones the ring, except the
+# pitch actuator's own eye pins and keepers (they sit in its eyes).
+HW = [o for o in D.collections['ankle-hardware'].objects if o.type == 'MESH'] if 'ankle-hardware' in D.collections else []
+
+
+def top(o):
+    while 'seat' in o.keys() and o.get('owner', '') in O:
+        o = O[o['owner']]
+    return o
+
+
+PINS = {'FA-221__001', 'FA-222__001', 'FA-221__002', 'FA-222__002'}
+hw_rear = [o for o in HW if o['motion_group'] == 'rear' and top(o).name not in PINS]
+hw_ring = [o for o in HW if o['motion_group'] == 'ring' and top(o).name not in PINS]
 
 
 def ring_m(phi):
@@ -92,6 +106,8 @@ bar = next(o for o in acts('pitch') if o['part_id'] == 'FA-510-A')
 B, E = V(bar['base_eye']), V(bar['rod_eye'])
 assert (B - V((-.54, .85, .54))).length < 1e-6, 'actuators.blend not re-posed'
 frame = {n: geo([O[n]]) for n in ('FA-103__001', 'FA-100__001', 'FA-100__002', 'FA-101__001', 'FA-102__001')}
+if hw_rear:
+    frame['ankle hardware (rear)'] = geo(hw_rear)
 shells = {n: geo([O[n]]) for n in ('FA-401-L__001', 'FA-404-L__001', 'FA-403-L__001')}
 worst = {}
 spans = {}
@@ -100,7 +116,7 @@ for phi in range(-20, 21, 2):
     mv, span = pose('pitch', Matrix.Identity(4), B, E, M @ E)
     spans[phi] = span
     a = geo(acts('pitch'), mv)
-    for n, g in list(frame.items()) + list(shells.items()) + [('ring', geo([ring], lambda o: M))]:
+    for n, g in list(frame.items()) + list(shells.items()) + [('ring', geo([ring] + hw_ring, lambda o: M))]:
         d = dist(a, g)
         if d < worst.get(n, (1e9,))[0]:
             worst[n] = (d, phi, dist.at)

@@ -176,10 +176,13 @@ def eyes(fam):
 
 
 frame = [O[n] for n in ('FA-103__001', 'FA-100__001', 'FA-100__002', 'FA-101__001', 'FA-102__001')]
+# 08a Opus hardware by motion: rear joins the frame, ring/adapter ride with their parts.
+HW = [o for o in D.collections['ankle-hardware'].objects if o.type == 'MESH'] if 'ankle-hardware' in D.collections else []
+HW_REAR, HW_RING, HW_ADAPTER = ([o for o in HW if o['motion_group'] == g] for g in ('rear', 'ring', 'adapter'))
 plate = O['FA-401-L__001']
 G_plate = geo([plate])
 G_cradle = geo([O['FA-103__001']])
-G_frame = geo(frame)
+G_frame = geo(frame + HW_REAR)
 G_sole = geo([O['FA-300__001']])
 
 # ---------------------------------------------------------------- 1 pitch branch
@@ -217,6 +220,8 @@ s5, s6, sE = rt['stations'][1], rt['stations'][2], rt['length']
 sock = V((.426549, -.45, 1.083095))
 ring, adapter = O['FA-200__001'], O['FA-201__001']
 static = {'cradle': G_cradle, 'plate': G_plate, 'heel cover': geo([O['FA-402__001']])}
+if HW_REAR:
+    static['rear ankle hardware'] = geo(HW_REAR)
 worst = {}
 for phi in range(-20, 21, 5):
     for rho in (-10, 0, 10):
@@ -239,8 +244,8 @@ for phi in range(-20, 21, 5):
         g = flexed(harn, rt, flex)
         near_sock = lambda p, M=M: (p - (M @ sock)).length < .07
         others = dict(static)
-        others['ring'] = geo([ring], lambda o, M=M: M)
-        others['adapter'] = geo([adapter], lambda o, Ma=Ma: Ma)
+        others['ring'] = geo([ring] + HW_RING, lambda o, M=M: M)
+        others['adapter'] = geo([adapter] + HW_ADAPTER, lambda o, Ma=Ma: Ma)
         others['pitch actuator'] = geo(ACT['pitch'], pose(ACT['pitch'], Matrix.Identity(4), Bp, Ep, M @ Ep)[0])
         for name, other in others.items():
             d = dist(g, other)
@@ -262,7 +267,7 @@ mounts = [o for o in D.collections['rear-fittings'].objects if o.get('owner') ==
 context = [o for c in ('rear-frame', 'forefoot-frame', 'rear-fittings') for o in D.collections[c].objects if o.type == 'MESH' and o not in mounts]
 context += [o for o in D.collections['harnesses'].objects if o['part_id'][:2] in ('FA',) and o['part_id'] == 'FA-607'] + \
     [o for o in D.collections['harnesses'].objects if o.get('owner', '').startswith('FA-607')]
-context += ACT['pitch'] + ACT['roll'] + ACT['forefoot'] + [ring, adapter]
+context += ACT['pitch'] + ACT['roll'] + ACT['forefoot'] + [ring, adapter] + HW
 G_ctx = geo(context)
 by = {o.name: o for o in jb + mounts}
 SEQ = [['H-12040__%d' % i for i in range(3005, 3009)], ['W-12__%d' % i for i in range(3025, 3029)], ['FA-601__001'], ['FA-602__001'],
