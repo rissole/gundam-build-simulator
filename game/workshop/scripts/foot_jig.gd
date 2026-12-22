@@ -96,9 +96,10 @@ func _build() -> void:
 	_solid(carriage_node,"ToeCarriageBar",Vector3(0,float(c.y),0),AssemblyRuntime.vec(c.size),steel)
 	for side in [-1,1]:game.box(carriage_node,Vector3(side*float(c.jaw_x),float(c.jaw_y),0),Vector3(.1,.22,.22),yellow).name = "ToeJaw"
 	prop_node = Node3D.new();prop_node.name = "CoreProp";add_child(prop_node)
+	# Plate and posts: the posts' tops meet the ring's and adapter's undersides at the pin line.
 	var p: Dictionary = spec.prop
-	game.box(prop_node,Vector3(0,-float(p.pad[1])/2,0),AssemblyRuntime.vec(p.pad),yellow)
-	game.box(prop_node,Vector3(0,-1.0,0),Vector3(float(p.column),2.0,float(p.column)),steel)
+	for pad in p.pads:game.box(prop_node,AssemblyRuntime.vec(pad.center),AssemblyRuntime.vec(pad.size),yellow)
+	game.box(prop_node,Vector3(0,float(p.column_top)-1.0,0),Vector3(float(p.column),2.0,float(p.column)),steel)
 	# Stations hold the subassemblies the player builds on the rig.
 	prop_station = Node3D.new();prop_station.name = "FootPropStation";add_child(prop_station)
 	carriage_station = Node3D.new();carriage_station.name = "FootCarriageStation";add_child(carriage_station)
@@ -389,8 +390,9 @@ func _moving_shapes(field: String, current: float) -> Array[Dictionary]:
 			if foot_on_jig():nodes.append(game.runtime.node(FOOT))
 			if forefoot_on_carriage():nodes.append(game.runtime.node(FOREFOOT))
 		"prop_y":
-			var pad := BoxShape3D.new();pad.size = AssemblyRuntime.vec(spec.prop.pad)
-			shapes.append({"shape":pad,"transform":inverse*prop_node.global_transform*Transform3D(Basis.IDENTITY,Vector3(0,-float(spec.prop.pad[1])/2,0))})
+			for pad in spec.prop.pads:
+				var box := BoxShape3D.new();box.size = AssemblyRuntime.vec(pad.size)
+				shapes.append({"shape":box,"transform":inverse*prop_node.global_transform*Transform3D(Basis.IDENTITY,AssemblyRuntime.vec(pad.center))})
 			if ring_on_prop():nodes.append(game.runtime.node(RING))
 		"carriage":
 			nodes.append(carriage_node)

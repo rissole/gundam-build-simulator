@@ -1132,6 +1132,86 @@ def half_width(ids):
 OPEN_CLAMP_FAMILIES = ("FA-400", "FA-401-L", "FA-402", "FA-403-L", "FA-404-L", "FA-405")
 
 
+# The core prop (build design: "three flat pads under the ring and one under
+# the adapter"), in the prop's frame: x and z across the foot (source axes,
+# centred under the ring), y up from the highest post top. It rises through
+# FA-103-L's two cross beams under the ring (|z| < 0.18) and between the rear
+# rails' inner lugs (|x| < 0.325), so every piece stays inside that opening. Two posts land on
+# the ring's side members (Z940) and two on the rear of its roll stop ears
+# (Z820), clear of the stops that bolt under the ears' front; the centre post
+# lands under FA-201's roll tab, between the stops. Posts (x, z, size x, size z):
+RING = "FA-200__001"
+ADAPTER = "FA-201__001"
+RING_POSTS = [(-.305, -.1, .02, .04), (.305, -.1, .02, .04), (-.1, .12, .03, .03), (.1, .12, .03, .03)]
+ADAPTER_POST = (0, 0, .03, .06)
+PROP_PLATE = dict(center=(0, .0075), size=(.63, .04, .265))   # x and z of its centre; size
+PROP_PLATE_TOP = .695         # foot source y of the plate top at the pin line
+PROP_COLUMN = .25
+PROP_CLEAR = .01              # the prop stays this far off every other part
+PROP_PREP = .25               # PREP is this far above the pin line
+FOOT_CENTER_Y = .8            # workshop_world.gd FOOT_CENTER: the foot body origin in source space
+# Parts fitted only after the prop retracts (D04): the sole, armour, junction box and wiring.
+AFTER_PROP = ("FA-3", "FA-40", "FA-6")
+# Parts in the foot when the prop first rises to PREP (K01): the frame, cradle and pitch stops.
+BEFORE_RING = ("FA-100", "FA-101", "FA-102", "FA-103", "FA-107")
+
+
+def lowest_in(uid, x, z, sx, sz):
+    """Lowest source y of a part's own surface over the column x±sx/2, z±sz/2."""
+    fit = fs.fitted_box(uid, [x-sx/2, -1.0, z-sz/2], [x+sx/2, 3.0, z+sz/2], source=True)
+    assert fit, (uid, x, z)
+    return fit[0][1]
+
+
+def prop_pads(home_y):
+    """(post-top height in foot source space at the pin line, the prop's boxes
+    in its frame, the column's top): each post's top meets the underside it
+    holds."""
+    tops = [lowest_in(RING, *post) for post in RING_POSTS]
+    contact = max(tops)
+    adapter_top = lowest_in(ADAPTER, *ADAPTER_POST)
+    plate_top = PROP_PLATE_TOP-contact
+    (px, pz), (sx, sy, sz) = PROP_PLATE["center"], PROP_PLATE["size"]
+    pads = [dict(center=[px, r(plate_top-sy/2), pz], size=[sx, sy, sz])]
+    for (x, z, wx, wz), top in [*zip(RING_POSTS, tops), (ADAPTER_POST, adapter_top)]:
+        top -= contact
+        assert top-plate_top > .02, ("post too short", x, z)
+        assert abs(x)+wx/2 <= px+sx/2 and abs(z-pz)+wz/2 <= sz/2, ("post off the plate", x, z)
+        pads.append(dict(center=[x, r((top+plate_top)/2), z], size=[wx, r(top-plate_top), wz]))
+    column_top = r(plate_top-sy)
+    column = dict(center=[0, column_top-1.0, 0], size=[PROP_COLUMN, 2.0, PROP_COLUMN])
+    # Swept from RETRACTED to the pin line (and back at D04), the prop meets
+    # only the undersides it holds: every other part fitted while it stands
+    # stays PROP_CLEAR away. Swept on up to PREP (K01), it clears the frame,
+    # cradle and pitch stops already in the foot.
+    retracted = -home_y+FOOT_CENTER_Y   # foot source y of the frame at RETRACTED (prop height 0)
+    def owner_family(u):
+        return fs.fam(fs.owner(u)) if fs.is_hardware(u) and fs.owner(u) else fs.fam(u)
+    def meets(lo, hi, ids):
+        lo, hi = [c-PROP_CLEAR for c in lo], [c+PROP_CLEAR for c in hi]
+        for u in ids:
+            bl, bh = fs.bounds_source(u)
+            if any(bh[k] < lo[k] or bl[k] > hi[k] for k in range(3)):
+                continue
+            if fs.fitted_box(u, lo, hi, source=True):
+                return u
+        return None
+    standing = [u for u in fs.ids() if u not in (RING, ADAPTER) and not owner_family(u).startswith(AFTER_PROP)]
+    early = [u for u in fs.ids() if owner_family(u).startswith(BEFORE_RING) or owner_family(u) == "FA-230" and fs.num(fs.owner(u) or u) <= 2]
+    for pad in pads+[column]:
+        lo = [pad["center"][k]-pad["size"][k]/2 for k in range(3)]
+        hi = [pad["center"][k]+pad["size"][k]/2 for k in range(3)]
+        down = ([lo[0], lo[1]+retracted, lo[2]], [hi[0], hi[1]+contact, hi[2]])
+        hit = meets(*down, standing)
+        assert hit is None, ("core prop meets", hit, pad)
+        for u in (RING, ADAPTER):
+            fit = fs.fitted_box(u, down[0], [down[1][0], down[1][1]-.001, down[1][2]], source=True)
+            assert fit is None, ("core prop cuts into", u, pad, fit)
+        hit = meets([lo[0], lo[1]+contact, lo[2]], [hi[0], hi[1]+contact+PROP_PREP, hi[2]], early)
+        assert hit is None, ("core prop meets on its way to PREP", hit, pad)
+    return contact, pads, column_top
+
+
 def reach_in(lo, hi):
     """Largest |x| of any foot part's own surface (clipped mesh) inside the
     source-space box lo..hi, taking parts fitted while the rear jaws are closed."""
@@ -1197,14 +1277,18 @@ def foot_jig(data):
     gap_y=max(0.0,cap_lo[1]-bar_top)
     assert math.hypot(gap_z,gap_y)>=STOW_CLEARANCE, ("STOW too close to the toe cap", gap_z, gap_y)
     assert z_joined-stow-bar[2]/2>head["center"][2]+.3+.05+.25, "STOW runs into the roll head"
+    # The ring sits on the pin line when the prop's ring posts reach its
+    # underside: the prop height is the posts' top in world y.
+    contact,pads,column_top=prop_pads(home[1])
+    pin_line=r(home[1]+contact-FOOT_CENTER_Y)
     return dict(home=pose(home),axis=[LIMB_X,axis_y,0],roll_speed=11.25,roll_tolerance=1.0,
         head=head,
         # Beam and jaw boxes in the roll frame: x across, y from the axis, z world.
         beams=dict(x=beam_x,y=-.47,z=[r(3.45+dz),r(7.9+dz)],size=beam_size),
         rear_jaws=dict(x=rear_jaw_x,y=rear_jaw_y,z=rear_jaw_z,size=jaw_size),
         carriage=carriage,
-        prop=dict(z=r(7.0+dz),stops={"retracted":0.0,"pin_line":r(home[1]+.109-.191),"prep":r(home[1]+.109-.191+.25)},
-                  speed=.25,tolerance=.003,pad=[.7,.04,.7],column=.3),
+        prop=dict(z=r(7.0+dz),stops={"retracted":0.0,"pin_line":pin_line,"prep":r(pin_line+PROP_PREP)},
+                  speed=.25,tolerance=.003,pads=pads,column=PROP_COLUMN,column_top=column_top),
         # The roll sweep (±0.95 m about the centreline) waits for the player to step out.
         sweep=dict(half_width=1.25,z=[r(2.9+dz),r(8.3+dz)],height=2.4),
         panel=[r(LIMB_X+2.3),0,r(5.6+dz)],
