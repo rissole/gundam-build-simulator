@@ -30,15 +30,8 @@ func _initialize() -> void:
 	for uid in model.items:
 		var item = model.items[uid]
 		out.items[uid] = {"source_id":item.source_id,"family":model.definitions.parts[item.kind].get("family","")}
-	var source := {}
-	var foot: Node = load("res://assets/foot-fa01.glb").instantiate()
-	for node in foot.get_children():
-		if not node is MeshInstance3D:continue
-		var sections := String(node.name).split("__")
-		if sections.size() < 2:continue
-		source[sections[0]+"__"+sections[1]] = {"mesh":node.mesh,"transform":node.transform,"family":sections[0],"space":"foot"}
-	foot.free()
-	preload("res://scripts/workshop_content.gd").apply_source_poses(source,loaded.scenario.get("source_poses",{}))
+	# The foot's sources as the workshop loads them (FA-02 part frames).
+	var source: Dictionary = preload("res://scripts/foot_sources.gd").load_sources(loaded.scenario.foot_glbs)
 	var leg := {}
 	preload("res://scripts/leg_source_geometry.gd").add_sources(leg,loaded.content)
 	for uid in leg:source[uid] = leg[uid]

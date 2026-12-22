@@ -1,6 +1,6 @@
 """Read and write binary glTF (GLB 2.0): the JSON chunk and the one binary chunk.
 
-Shared by the GLB tools (merge_pitch_meshes.py, author_foot_sources.py).
+Used by author_foot_sources.py (pending.glb) and render_part_images.py.
 """
 import json
 import struct

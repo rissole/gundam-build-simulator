@@ -5,7 +5,8 @@ const FOOT_POSITION = Vector3(2.3,2.0,-1.8)
 const PREP_BASIS = Basis(Vector3.RIGHT,-PI/2)
 const FOOT_BASIS = Basis(Vector3.BACK,PI) * Basis(Vector3.RIGHT,-PI/2)
 const PAD_HOME = Vector3(-10.1,.87,.1)
-## Foot, pitch-actuator and pad families that keep their own collision proxies.
+## Foot, pitch-actuator and pad families that keep their own collision proxies
+## (base families: FA-401-L matches FA-401).
 const FOOT_COLLIDER_FAMILIES = ["FA-100","FA-101","FA-102","FA-103","FA-104","FA-105","FA-106","FA-200","FA-201","FA-300","FA-301","FA-302","FA-303","FA-304","FA-400","FA-401","FA-402","FA-403","FA-404"]
 
 var game: Node
@@ -157,6 +158,9 @@ func _make_preparation_area() -> void:
 			frame.add_child(station)
 			game.stations[spec.id] = station
 
+## The foot's sources are the FA-02 GLBs read through their part frames
+## (foot_sources.gd). Stock pieces become their own bodies; any other source
+## stays a visual in the foot body, with a collider if its family takes one.
 func load_foot() -> void:
 	game.foot = AnimatableBody3D.new()
 	game.foot.name = "FootStation"
@@ -166,7 +170,9 @@ func load_foot() -> void:
 	game.add_child(game.foot)
 	game.foot.position = FOOT_POSITION
 	game.foot.basis = FOOT_BASIS
-	var visual = load("res://assets/foot-fa01.glb").instantiate()
+	var sources: Dictionary = preload("res://scripts/foot_sources.gd").load_sources(game.config.foot_glbs)
+	var visual := Node3D.new()
+	visual.name = "FootSources"
 	game.foot.add_child(visual)
 	visual.position = -FOOT_CENTER
 	# Stock items by source node, indexed once (not one scan of every item per node).
@@ -175,54 +181,42 @@ func load_foot() -> void:
 		var source_id: String = game.model.items[item_uid].source_id
 		if not items_by_source.has(source_id):items_by_source[source_id] = []
 		items_by_source[source_id].append(item_uid)
-	for node in visual.get_children():
-		if not node is MeshInstance3D: continue
-		var sections = String(node.name).split("__")
-		if sections.size() < 2: continue
-		var uid: String = sections[0]+"__"+sections[1]
-		game.source[uid] = {"mesh": node.mesh, "transform": node.transform, "family": sections[0]}
+	var uids: Array = sources.keys()
+	uids.sort()
+	for uid in uids:
+		var entry: Dictionary = sources[uid]
+		game.source[uid] = entry
+		var family: String = entry.family
 		if items_by_source.has(uid):
 			for item_uid in items_by_source[uid]:
-				if sections[0] != "FA-302":game.type_sources[game.model.items[item_uid].kind] = uid
-			visual.remove_child(node)
-			node.free()
+				if family != "FA-302":game.type_sources[game.model.items[item_uid].kind] = uid
 			continue
-		var family: String = sections[0]
-		if game.config.get("context_storage_families",[]).has(family):
-			var stored = Node3D.new()
-			game.add_child(stored)
-			stored.position = Vector3(7,2,7.0)
-			node.reparent(stored,false)
-			node.position -= FOOT_CENTER
-			# Hide staged armor until supported storage exists; otherwise it floats
-			# distractingly in the base workshop and shared milestone scenes.
-			node.hide()
-			continue
-		if FOOT_COLLIDER_FAMILIES.has(family):
+		var node := MeshInstance3D.new()
+		node.name = uid
+		node.mesh = entry.mesh
+		node.transform = entry.transform
+		visual.add_child(node)
+		if FOOT_COLLIDER_FAMILIES.has(family.trim_suffix("-L")):
 			var collision_mode: String = game.config.get("context_collision",{}).get(uid,"bounds")
 			var col = CollisionShape3D.new()
-			col.transform = node.transform
+			col.transform = entry.transform
 			if collision_mode == "mesh":
 				# Explicit fixed receiving frames need their actual openings. Concave
 				# source triangles are confined to context fixtures, never carried bodies.
-				var shape = node.mesh.create_trimesh_shape()
+				var shape = entry.mesh.create_trimesh_shape()
 				shape.backface_collision = true
 				col.shape = shape
-				col.position -= FOOT_CENTER
 			else:
-				var aabb: AABB = node.mesh.get_aabb()
+				var aabb: AABB = entry.mesh.get_aabb()
 				var shape = BoxShape3D.new()
 				shape.size = aabb.size.max(Vector3(0.02,0.02,0.02))
 				col.shape = shape
-				col.position += aabb.get_center()-FOOT_CENTER
+				col.position += col.basis*aabb.get_center()
+			col.position -= FOOT_CENTER
 			col.set_meta("source_uid",uid)
 			col.set_meta("context_collision",collision_mode)
 			game.foot.add_child(col)
-	# Posed sources must be stock: context nodes and colliders above keep the GLB pose.
-	var poses: Dictionary = game.config.get("source_poses",{})
-	for uid in poses:assert(items_by_source.has(uid),"Source pose for a non-stock foot source: "+uid)
-	preload("res://scripts/workshop_content.gd").apply_source_poses(game.source,poses)
-	assert(game.source.size() == 745,"Foot source must retain the full inventory.")
+	assert(game.source.size() >= sources.size() and uids.size() == preload("res://scripts/foot_sources.gd").data().sources.size(),"Foot source must retain the full inventory.")
 
 func register_parent_fixtures() -> void:
 	var index = 0
@@ -254,7 +248,7 @@ func register_parent_fixtures() -> void:
 			game.refresh_assembly_collision(record.id)
 		index += 1
 
-## The prepared right foot shows the FA-01 context it always had (the list is
+## The prepared right foot shows the foot's context mirrored (the list is
 ## authored with the frame-up left foot, which now owns every one of those parts).
 func _mirror_foot_context(body: Node3D, _original: Node3D, offset: Array) -> void:
 	var Mirror=preload("res://scripts/mirrored_sources.gd")
@@ -264,7 +258,7 @@ func _mirror_foot_context(body: Node3D, _original: Node3D, offset: Array) -> voi
 		var alias="R-"+source_id
 		Mirror.ensure(game.source,alias,source_id)
 		var visual=game._mesh(alias);context.add_child(visual);visual.transform=frame*game.source[alias].transform
-		var family: String=source_id.get_slice("__",0)
+		var family: String=source_id.get_slice("__",0).trim_suffix("-L")
 		if not FOOT_COLLIDER_FAMILIES.has(family):continue
 		var source: Dictionary=game.source[alias]
 		var collision=CollisionShape3D.new();collision.transform=frame*source.transform

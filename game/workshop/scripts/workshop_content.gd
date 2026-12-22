@@ -8,17 +8,6 @@ const FOOT_CONTENT = "res://assets/foot-build-content.json"
 ## by tools/author_hip_build.py from design/torso/hip-build-steps.csv.
 const HIP = "res://assets/hip-workshop.json"
 
-## Authored poses that replace the FA-01 GLB pose of named foot sources
-## (`source_poses` in pitch-workshop.json: {uid: {position, quaternion}}, Godot
-## x, y, z, w), so the pitch actuator sits where the FA-02 model has it. The mesh
-## is unchanged. Apply before R- sources are mirrored from these.
-static func apply_source_poses(source: Dictionary, poses: Dictionary) -> void:
-	for uid in poses:
-		assert(source.has(uid),"Source pose for an unknown source: "+uid)
-		var pose: Dictionary = poses[uid]
-		var q: Array = pose.quaternion
-		source[uid].transform = Transform3D(Basis(Quaternion(q[0],q[1],q[2],q[3])),Vector3(pose.position[0],pose.position[1],pose.position[2]))
-
 static func scenario() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://assets/heel-pads.json"))
 
@@ -117,6 +106,7 @@ static func load_workshop() -> Dictionary:
 	config.supports.crane_rigging.parts.append_array(foot.rigging_parts)
 	config.supports.crane_rigging.item_ids.append_array(foot.rigging_items)
 	config.foot_placement = foot.placement
+	config.foot_glbs = foot.foot_glbs
 	config.right_foot_context = foot.right_foot_context
 	leg_content.left_only_families = foot.left_only_families
 	config.parent.location = foot.foot_location

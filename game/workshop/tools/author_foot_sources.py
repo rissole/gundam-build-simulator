@@ -1,12 +1,14 @@
-"""FA-02 foot sources: one part frame per id, and the placeholder GLB.
+"""FA-02 foot sources: one part frame per id, the placeholder GLB and the
+game's copies of the model GLBs.
 
     python3 game/workshop/tools/author_foot_sources.py [--check] [--overlaps]
 
-Phase 0 of design/game/fa02-identity-switch-plan.md (§2, §3.1). Writes
-game/workshop/assets/foot-fa02/sources.json and pending.glb; --check rebuilds
-both in memory and fails if either differs. Nothing in the game reads them
-yet: Phase 1 moves the foot authors and the loader onto them, and the chain
-then runs this step first.
+The first step of the author chain (design/game/fa02-identity-switch-plan.md
+§2, §3.1). Writes game/workshop/assets/foot-fa02/: sources.json, pending.glb
+and a byte copy of every FOOT_GLBS model GLB, which the game loads
+(workshop_world.gd load_foot). --check rebuilds all of them in memory and
+fails if any differs. Every foot author reads sources.json through
+tools/foot_sources.py.
 
 Inputs:
 - FOOT_GLBS in models/foot-fa02/output/: frame, shells and actuators, plus the
@@ -16,10 +18,9 @@ Inputs:
 - models/foot-fa02/identity-map.csv (fa02_identity_map.py): the pending ids,
   their owners and stack partners, and each FA-02 id's FA-01 uid and rule;
 - models/foot-fa01/output/parts-manifest.json for FA-01 origins;
-- the FA-01 meshes of the pending ids: game/workshop/assets/foot-fa01.glb
-  (the meshes the game shows today, including the pitch interface revision of
-  FA-200 and the pitch clevis stacks) or, once that file is gone (Phase 1),
-  pending.glb itself, which keeps each node's FA-01 translation in its extras.
+- the FA-01 meshes of the pending ids: pending.glb itself, which keeps each
+  node's FA-01 translation in its extras (game/workshop/assets/foot-fa01.glb,
+  the source of the first build, is gone since Phase 1).
 
 Part frame per id (plan §3.1), in Godot source space (the GLBs' space:
 metres, X robot right, Y up, -Z forward):
@@ -33,8 +34,16 @@ metres, X robot right, Y up, -Z forward):
 pending.glb holds the pending ids not yet supplied by a model GLB: FA-01
 meshes and materials, nodes named by bare id, each pose baked into the node
 translation (plan §2): the forefoot group +140 mm Y with H, and the pitch
-cradle eye stack by the FA-02 eye less the FA-01 eye, as shipped in
-pitch-workshop.json `source_poses`. Everything else stays where FA-01 put it.
+cradle eye stack by the FA-02 eye less the FA-01 eye. Everything else stays
+where FA-01 put it.
+
+A fastener's `axis` points out of its hole, toward the head (FA-02 extras;
+for a pending fastener, FA-01's insertion axis reversed where the manifest
+has one: the pitch clevis and keeper stacks).
+
+Each actuator record carries its actuator (P, R or F), and `actuators` holds
+each barrel's base eye, rod eye and pin axis, so the authors can pair the
+roll and forefoot pieces with their pitch twins in each actuator's frame.
 
 A normal run also prints the overlap report (or --overlaps alone): pending
 parts against FA-02 parts wherever one reaches more than 5 mm inside the
@@ -58,7 +67,6 @@ OUT_DIR = ASSETS / 'foot-fa02'
 SOURCES_JSON = OUT_DIR / 'sources.json'
 PENDING_GLB = OUT_DIR / idmap.PENDING_GLB
 FA01_GLB = ASSETS / 'foot-fa01.glb'
-PITCH_WORKSHOP = ASSETS / 'pitch-workshop.json'
 FOOT_GLBS = idmap.FOOT_GLBS
 EPS = 1e-6           # metres: an origin on a face is inside
 ROUND = 7
@@ -67,7 +75,7 @@ IDENTITY_Q = [0.0, 0.0, 0.0, 1.0]
 # Bench roots with an explicit basis: the roll and forefoot roots carry 32.5°
 # and 85.3° node rotations and take FA-01's identity basis, so the current
 # homes (`home_rotation_degrees`) stay valid. The pitch root keeps its node
-# basis (the 6.2° tilt shipped through source_poses).
+# basis (the 6.2° tilt the pose overlay used to ship).
 BENCH_BASES = {'FA-513__002': IDENTITY_Q, 'FA-513__003': IDENTITY_Q,
                'FA-510__002': IDENTITY_Q, 'FA-510__003': IDENTITY_Q}
 
@@ -323,18 +331,13 @@ def build_pending_glb(ids, poses, source):
 
 
 def check_pitch_eye(poses, translations):
-    """The pitch eye stack lands where pitch-workshop.json ships it today."""
-    if not PITCH_WORKSHOP.exists():
+    """The pitch eye stack sits on the FA-02 base eye: the FA-221 pin's node 5 mm
+    outboard of it (its head), as the pose overlay shipped it."""
+    if 'FA-221__001' not in translations or poses.get('FA-221__001') != 'pitch-eye':
         return 0
-    shipped = json.loads(PITCH_WORKSHOP.read_text()).get('source_poses', {})
-    stack = [u for u, p in poses.items() if p == 'pitch-eye' and u in translations]   # not yet modelled
-    if not shipped:
-        return 0
-    assert set(stack) <= set(shipped), (stack, sorted(shipped))
-    for u in stack:
-        assert shipped[u]['quaternion'] == [0.0, 0.0, 0.0, 1.0], u
-        assert dist(shipped[u]['position'], translations[u]) < 1e-9, (u, shipped[u]['position'], translations[u])
-    return len(stack)
+    pin = foot_mm(translations['FA-221__001'])
+    assert dist(add(pin, [5, 0, 0]), FA02_PITCH_EYE) < 1e-3, pin
+    return sum(1 for u, p in poses.items() if p == 'pitch-eye' and u in translations)
 
 
 # ----------------------------------------------------------------- crane pads
@@ -399,7 +402,7 @@ def build(rows=None, glbs=None, mesh_source=None):
     pending_data, pending_binary = build_pending_glb(pending_left, poses, source)
     pending_bytes = encode_glb(pending_data, pending_binary)
     placeholder = Glb(PENDING_GLB, data=pending_data, binary=pending_binary)
-    shipped_eye = check_pitch_eye(poses, {u: placeholder.nodes[u]['translation'] for u in pending_left})
+    eye_stack = check_pitch_eye(poses, {u: placeholder.nodes[u]['translation'] for u in pending_left})
 
     stacks = idmap.fa02_stacks({u: dict(owner=g.nodes[u]['extras'].get('owner'), seat=idmap.extra_mm(g.nodes[u]['extras']['seat']),
                                         axis=idmap.unit(g.nodes[u]['extras']['axis']))
@@ -432,11 +435,15 @@ def build(rows=None, glbs=None, mesh_source=None):
                 owner=extras.get('owner') or row['owner'] or None,
                 partner=partner.get(uid) or row['partner'] or None,
                 seat=rnd(godot(seat)) if seat else None,
-                axis=rnd(godot(extras['axis'])) if seat else None,
+                axis=(rnd(godot(extras['axis'])) if seat else
+                      rnd(godot([-c for c in manifest_part['insertion_axis']])) if is_pending and 'insertion_axis' in manifest_part
+                      else None),
                 motion_group=extras.get('motion_group'), merge_group=extras.get('merge_group'),
                 bench_step=extras.get('bench_step'), harness=harness.get(uid) if idmap.fam(uid) == 'FA-607' else None,
                 holes=[rnd(godot(holes[i:i + 3]) + godot(holes[i + 3:i + 6]) + holes[i + 6:i + 8]) for i in range(0, len(holes), 8)],
                 bounds=dict(local=[rnd(local[0]), rnd(local[1])], source=[rnd(src_box[0]), rnd(src_box[1])]))
+            if extras.get('assembly') in idmap.ASSEMBLY_ACTUATOR:
+                records[uid]['actuator'] = idmap.ASSEMBLY_ACTUATOR[extras['assembly']]
             assert inside([0, 0, 0], *local), (uid, local)
     assert set(records) == set(by_fa02), sorted(set(records) ^ set(by_fa02))[:10]
     assert len(records) == 745
@@ -450,6 +457,14 @@ def build(rows=None, glbs=None, mesh_source=None):
                                  local=rnd(q_rot(q_conj(frame['quaternion']), sub(godot_m(centre), frame['position']))),
                                  size_mm=list(size))
                       for name, (centre, size) in points.items()}
+    # Each barrel's eyes and pin axis (FA-510 extras, foot metres) in source space.
+    actuators = {}
+    for uid, r in records.items():
+        if idmap.fam(uid) == 'FA-510' and 'actuator' in r:
+            e = by_name[r['glb']].nodes[uid]['extras']
+            actuators[r['actuator']] = dict(base_eye=rnd(godot(e['base_eye'])), rod_eye=rnd(godot(e['rod_eye'])),
+                                            pin_axis=rnd(godot(e['pin_axis'])))
+    assert sorted(actuators) == ['F', 'P', 'R'], sorted(actuators)
     sources = dict(
         about='FA-02 foot sources (tools/author_foot_sources.py; design/game/fa02-identity-switch-plan.md §3.1). '
               'Per id: the part frame (position, quaternion), the mesh transform inside it (node_offset = '
@@ -458,10 +473,11 @@ def build(rows=None, glbs=None, mesh_source=None):
         glbs=[g.name for g in glbs] + ([PENDING_GLB.name] if pending_left else []),
         bench_bases={u: list(q) for u, q in sorted(BENCH_BASES.items())},
         crane_points=crane,
+        actuators=actuators,
         sources={u: records[u] for u in sorted(records, key=idmap.natural)})
     summary = dict(frame_rules=count(r['frame_rule'] for r in records.values()),
                    pending=len(poses), placeholders=len(pending_left), modelled=len(model_ids & set(poses)),
-                   posed=count(p for u, p in poses.items() if p and u in pending_left), shipped_eye=shipped_eye,
+                   posed=count(p for u, p in poses.items() if p and u in pending_left), eye_stack=eye_stack,
                    placeholder_source=Path(source[0].path).name)
     return sources, pending_bytes, summary, by_name, placeholder
 
@@ -578,12 +594,18 @@ def main():
         print(idmap.ignored_note())
     sources, pending_bytes, summary, glbs, placeholder = build()
     text = to_json(sources)
+    # The game loads its own byte copies of the model GLBs.
+    copies = {OUT_DIR / g.name: g.path.read_bytes() for g in glbs.values()}
     if args.overlaps:
         print_overlaps(sources, glbs, placeholder)
         return 0
     if args.check:
-        stale = [p.name for p, want in ((SOURCES_JSON, text.encode()), (PENDING_GLB, pending_bytes))
+        stale = [p.name for p, want in ((SOURCES_JSON, text.encode()), (PENDING_GLB, pending_bytes), *copies.items())
                  if not p.exists() or p.read_bytes() != want]
+        extra = sorted(p.name for p in OUT_DIR.glob('*.glb') if p not in copies and p != PENDING_GLB)
+        if extra:
+            print(f'Not a foot source: {", ".join(extra)} in {OUT_DIR.name}/; run {Path(__file__).name}', file=sys.stderr)
+            return 1
         if stale:
             print(f'Out of date: {", ".join(stale)}; run {Path(__file__).name}', file=sys.stderr)
             return 1
@@ -596,10 +618,17 @@ def main():
         OUT_DIR.mkdir(parents=True, exist_ok=True)
         SOURCES_JSON.write_text(text)
         PENDING_GLB.write_bytes(pending_bytes)
+        for path, data in copies.items():
+            if not path.exists() or path.read_bytes() != data:
+                path.write_bytes(data)
+        for path in OUT_DIR.glob('*.glb'):
+            if path not in copies and path != PENDING_GLB:
+                path.unlink()
+                Path(str(path) + '.import').unlink(missing_ok=True)
     print(f'foot sources OK: {len(sources["sources"])} ids, frames {summary["frame_rules"]}; '
           f'{summary["placeholders"]} placeholders in {PENDING_GLB.name} from {summary["placeholder_source"]} '
-          f'(posed {summary["posed"]}; pitch eye stack matches source_poses: {summary["shipped_eye"]}), '
-          f'{summary["modelled"]} pending ids modelled')
+          f'(posed {summary["posed"]}; pitch eye stack on the FA-02 eye: {summary["eye_stack"]}), '
+          f'{summary["modelled"]} pending ids modelled; {len(copies)} model GLBs copied')
     if not args.check:
         print_overlaps(sources, glbs, placeholder)
     return 0
