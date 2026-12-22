@@ -10,7 +10,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Gantry mushroom stations — 2026-12-23](#gantry-mushroom-stations--2026-12-23): 8 open (key-face cut approved)
 - [F01 rail refused at its seat; errors name things — 2026-12-23](#f01-rail-refused-at-its-seat-errors-name-things--2026-12-23): 1 open (strings approved)
 - [Rig redesign decisions — 2026-12-23](#rig-redesign-decisions--2026-12-23): decided; the gantry item is built (see above)
-- [Tactile controls pilot (foot jig) — 2026-12-23](#tactile-controls-pilot-foot-jig--2026-12-23): 14 open (strings for approval; branch only)
+- [Tactile controls pilot (foot jig) — 2026-12-23](#tactile-controls-pilot-foot-jig--2026-12-23): 10 open (D2 rewordings for approval; B2 waits on a decision; branch only)
 - [Hip gallery stairs — 2026-12-23](#hip-gallery-stairs--2026-12-23): 3 open
 - [Foot on FA-02, Phase 5: the 08b mounts and stops — 2026-12-23](#foot-on-fa-02-phase-5-the-08b-mounts-and-stops--2026-12-23): 7 open
 - [Workshop reorganise — 2026-12-22](#workshop-reorganise--2026-12-22): merged 2026-12-23; 6 open, judged in play
@@ -215,7 +215,7 @@ mechanism (design: [language](rig-redesign/language.md) Part A,
 hand-off) and `--stage=left_leg_build` (the foot rig docks the foot, then T05).
 
 What you do now:
-- **Jig roll** (lever on the roll head's toe-end face) and **Core prop**
+- **Foot roll** (lever on the roll head's toe-end face) and **Core prop**
   (lever on a post east of the pit): hold E and push the knob the way the
   mechanism goes. A part throw creeps, a full throw runs; let go and it
   ramps down and stops where it is; at a stop it halts and the lever kicks
@@ -241,9 +241,10 @@ What you do now:
   and back up to the pallet. **Foot rig drive** (tiller toward the leg rig on
   your right): to the leg rig; at the seat, backing off the pallet and driving
   back onto it. **Foot rig turn** (tips right): the 90° turn that seats the
-  foot; turning back before the shin returns the foot. The console's levers
-  never glow (consoles don't); a ghost of the support shows each lever's stop
-  and turns green there.
+  foot; turning back before the shin returns the foot. The lever for the
+  manual's row glows, like every handle (decision A6), and only once it can
+  go the way the row needs; the cone points at a ghost of the support at that
+  lever's stop, which turns green there.
 
 Presses, before → after: foot jig 15 key presses → 13 handle grabs; foot rig
 7 taps over both legs → 25 lever holds (left 17: R01 1, dock 3, T05 5, T06 8;
@@ -265,20 +266,22 @@ Deviations from the design, each for a measured reason:
 - The core prop post is at x 16.1: at 15.65 it made a 0.70 m gap to the beam,
   at 15.8 it came within 0.32 m of the foot rolled 60° (needs 0.5).
 
-Strings awaiting approval (all new or changed; errors always show text):
-- [ ] Prompt names: "Jig roll", "Core prop", "Toe carriage", "Toe clamp",
+Strings: the user approved the pilot's own strings on 2026-12-23 (decisions
+D1, D3–D7), with "Jig roll" renamed **Foot roll** (D2). Approved as listed
+below, with the D2 renames applied:
+- [x] Prompt names: "Foot roll" (was "Jig roll"), "Core prop", "Toe carriage", "Toe clamp",
   "Rear clamps", "Foot rig lift", "Foot rig drive", "Foot rig turn". Verbs:
   "Move", "Turn", "Close", "Open" (key "Hold E").
-- [ ] Foot jig manual rows (name: verb phrase): "Toe carriage: turn it in",
-  "Toe carriage: turn it out to STOW", "Jig roll: push it over", "Jig roll:
+- [x] Foot cradle manual rows (name: verb phrase): "Toe carriage: turn it in",
+  "Toe carriage: turn it out to STOW", "Foot roll: push it over", "Foot roll:
   pull it upright", "Core prop: up to PREP", "Core prop: lower it", "Core
   prop: all the way down", "Toe clamp: close" / "open", "Rear clamps: close"
-  / "open", "Foot jig: set FA-104-A in the toe jaws".
-- [ ] Foot jig manual text: F05 note "Hold E on a handle and move it."; H03
+  / "open", "Foot cradle: set FA-104-A in the toe jaws" (was "Foot jig: …").
+- [x] Foot cradle manual text: F05 note "Hold E on a handle and move it."; H03
   goal "Turn the toe carriage in until the lugs interleave." and note "Hold
   E, then circle the mouse clockwise."; D08 goal "Turn the carriage out to
   STOW."
-- [ ] Foot rig manual rows: "Foot rig lift: up to the sole" (R01); dock "Foot
+- [x] Foot rig manual rows: "Foot rig lift: up to the sole" (R01); dock "Foot
   rig lift: up", "Foot rig drive: to the leg rig", "Foot rig turn: tip it to
   seat the prepared foot"; T05 "Foot rig drive: back off", "Foot rig lift:
   down under the clamp", "Foot rig turn: back", "Foot rig drive: home", "Foot
@@ -286,9 +289,9 @@ Strings awaiting approval (all new or changed; errors always show text):
   "Foot rig turn: under the pallet", "Foot rig lift: up to the pallet", "Foot
   rig drive: onto the pallet", "Foot rig turn: back", "Foot rig drive: home",
   "Foot rig lift: down to handover".
-- [ ] T05 page goal: "Push the foot clamp in, then back the foot rig off and
+- [x] T05 page goal: "Push the foot clamp in, then back the foot rig off and
   send it home." (was "…withdraw the foot rig…").
-- [ ] Refusals: "Lift the foot to travel height first.", "Drive to the leg rig
+- [x] Refusals: "Lift the foot to travel height first.", "Drive to the leg rig
   first.", "Turn the foot back first." (also the undo reason for the seated
   foot), "Back off the pallet first.", "Lift up to the pallet first.",
   "Lower the foot rig first.", "Drive home first."; the foot clamp's "Back the
@@ -296,8 +299,21 @@ Strings awaiting approval (all new or changed; errors always show text):
   (replacing "Press Next on the foot rig first."). "Stop the foot rig first."
   is gone (one lever at a time; another machine still says "Wait for the foot
   rig to stop.").
-- [ ] Stencils: "FOOT JIG" on the roll head's toe-end face and "FOOT RIG" on
-  the console's south side (approved names, off their floating boards).
+- [x] Stencils: "FOOT CRADLE" (user's name, D2; was "FOOT JIG") on the roll
+  head's toe-end face, on the same 0.7 m plate, and "FOOT RIG" on the
+  console's south side.
+- [ ] **D2 rewordings, awaiting approval.** The user chose "Foot cradle", "Foot
+  roll" and the pattern "Roll the foot upright first." / "Roll the foot to
+  90°."; these follow it (old → new):
+  - "Roll the jig upright first." (refusal, 7 places) → "Roll the foot upright first."
+  - "Stop the foot jig upright." (stage start) → "Roll the foot upright first."
+  - "The jig is on its side." / "The jig is upright." (at a stop) → "The foot is on its side." / "The foot is upright."
+  - "The jig holds the joined part." (undo) → "The foot cradle holds the joined part."
+  - "Wait for the foot jig to stop." (×2) → "Wait for the foot cradle to stop."
+  - "Open the foot jig." (stage start) → "Open the rear clamps." (the condition it checks)
+  - F07 / P01 goal "Roll the jig to 90°." → "Roll the foot to 90°."; F11 / P10 goal "Roll the jig back to 0°." → "Roll the foot back to 0°."
+  - Status line "FOOT JIG / …" → "FOOT CRADLE / …"
+  - Save and stage texts: "Invalid foot jig state / switches / roll / stops." → "Invalid foot cradle …"; "Attached crane requires the foot jig upright." → "… the foot cradle upright."; "Unknown foot jig control." → "Unknown foot cradle control."; "foot: the jig did not hand it to the sole support." → "foot: the foot cradle did not hand the foot to the sole support."
 
 To judge in play (automated checks pass; feel is yours):
 - [ ] Do the levers feel like levers: the creep, the latch at full throw, the
@@ -332,6 +348,26 @@ all five handle types through desktop input only) and `foot_jig_input_test`
 stand's sight check); `leg_rig_input_test` works the console's three levers
 through the dock, T05 and T06. `workshop_surfaces_test` missed only its 5 s
 timing check under heavy machine load (load average 16–28).
+
+Merge prep (2026-12-23, after the decisions): rebased onto main; the D2 renames
+above; A6 built (the console's levers glow when cued, only the way the row's
+lever can go; `manual_control_guidance_test` and `foot_jig_input_test` check
+it); A4 and A5 audited, no change needed (8 handles, 8 lamps, the refusal on
+the prompt; no camera kick anywhere). The leg rig's table lever (also A6) is
+the leg track's. Checked: all eight generator `--check`s byte-identical, the
+zone check, and the routine suite (92 cases; only the known 60 s suite
+warning under six agents' load).
+
+- [ ] **B2 waits on a decision (overlooked constraint).** "The crane lifts
+  pallet #1 straight off the Foot clamp" (yes, 2026-12-23) isn't built: in the
+  Foot clamp the pallet stands on end (1.6 m wide, 3.5 m tall, on the leg
+  axis), its lift lugs facing the hip end, and the crane lifts only flat loads
+  from above (magnets on top faces) onto the flat pallet rest. Only the foot
+  rig turns it flat (T06). Options: (a) keep T06 as now (recommended for this
+  merge); (b) the crane takes it upright by two new lift eyes on its top end
+  into an upright rack in place of the flat rest (changes the Rev 3.3 pallet,
+  the rest's look and a crane ride; needs a look page); (c) decision 2's wait
+  at the seat, which cuts T06 from 10 rows to 7 without the crane.
 
 ## Foot on FA-02, Phase 5: the 08b mounts and stops — 2026-12-23
 

@@ -1,6 +1,15 @@
 # Foot dispatch redesign: foot jig, foot rig, sole pallets, kit table
 
-Phase 2 design, 2026-12-23. Research only; nothing built. Binding inputs:
+**Built (2026-12-23, branch `worktree-agent-a09d463ca8bb10879`, read with the
+[decisions](README.md#decisions-2026-12-23)):** the foot jig's five handles (the pilot spec
+below), the foot rig's three console levers (B1), the D2 names (sign FOOT CRADLE, Foot
+roll; no "jig" in player text) and A6 (the console levers glow when cued). A4 and A5 hold:
+one lamp per handle, no camera kick. **Not built:** B2 (crane pallet #1 straight off the
+Foot clamp): pallet #1 stands on end in the Foot clamp and the crane lifts only flat loads
+from above, so it waits on a decision (playtest checklist); the wait at the seat; the
+beam fold (B3) and the look, for the foot look pass.
+
+Phase 2 design, 2026-12-23. Research only when written. Binding inputs:
 `../language/language.md` (kit, rules, palette), `../controls/controls.md`.
 Sketch: [sketch.svg](sketch.svg).
 
