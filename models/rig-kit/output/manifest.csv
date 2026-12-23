@@ -6,7 +6,7 @@ console_pedestal.glb,1612,38,1,0.645,0.993,0.733,-0.319,0.000,-0.550,deep_slate 
 control_post.glb,768,20,1,0.320,0.630,0.710,-0.160,0.000,-0.550,deck deep_slate rubber slate steel,"ControlPost@(+0.000,+0.000,-0.000) Duct@(+0.000,+0.000,-0.000) Hoses@(+0.000,+0.000,-0.000) Mount_Control*@(+0.000,+0.550,+0.050)"
 cylinder.glb,1380,39,1,0.160,0.176,0.755,-0.080,-0.100,-0.690,deep_slate rubber slate steel yellow,"Barrel@(+0.000,+0.000,-0.000) BaseClevis@(+0.000,+0.000,-0.000) Rod@(+0.000,+0.000,-0.660) RodPin*@(+0.000,+0.000,-0.660)"
 grab_handle.glb,536,8,1,0.292,0.052,0.112,-0.146,-0.026,-0.000,graphite rubber steel,"GrabHandle@(+0.000,+0.000,-0.000) Hand*@(+0.000,+0.000,+0.095)"
-hand_wheel.glb,1492,20,1,0.405,0.448,0.255,-0.202,-0.202,-0.000,deep_slate graphite lamp slate steel,"Hand*@(+0.185,+0.000,+0.220) HandWheel@(+0.000,+0.000,-0.000) Lamp@(+0.000,+0.000,-0.000) Wheel@(+0.000,+0.000,+0.135)"
+hand_wheel.glb,1492,20,1,0.405,0.448,0.255,-0.202,-0.202,-0.000,deep_slate graphite lamp slate steel,"Hand*@(+0.185,+0.000,+0.220) HandWheel@(+0.000,+0.000,-0.000) Lamp@(+0.000,+0.000,-0.000) Shaft@(+0.000,+0.000,+0.135) Wheel@(+0.000,+0.000,+0.135)"
 handrail_bay.glb,564,23,1,1.590,1.268,0.078,-0.795,-0.140,-0.009,graphite ochre slate steel,"HandrailBay@(+0.000,+0.000,-0.000) Mount_Beam*@(+0.000,+0.000,-0.000)"
 jog_lever.glb,1152,21,1,0.204,0.636,0.150,-0.102,-0.115,-0.000,deep_slate graphite lamp rubber slate steel yellow,"Hand*@(+0.000,+0.496,+0.077) JogLever@(+0.000,+0.000,-0.000) Lamp@(+0.000,+0.000,-0.000) Lever@(+0.000,+0.106,+0.077)"
 jog_lever_console.glb,676,8,1,0.100,0.362,0.110,-0.050,-0.110,-0.055,deep_slate graphite rubber steel yellow,"Hand*@(+0.000,+0.228,-0.000) JogLeverConsole@(+0.000,+0.000,-0.000) Lever@(+0.000,+0.030,-0.000)"

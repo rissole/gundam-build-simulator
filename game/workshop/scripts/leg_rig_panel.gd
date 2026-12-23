@@ -32,10 +32,12 @@ static func build(rail) -> void:
 	var t: Dictionary=spec.tailstock
 	var back: float=-float(t.arm_length)+.05
 	# Its frame: +x along the arm (the path), +y out of the sleeve's outer face,
-	# so the D-handle stands out from the slot and runs along the arm.
+	# so the D-handle stands out from the slot. Its bar stands square to the
+	# arm, fitted to the sleeve's height: along the arm its home end would be
+	# inside the carriage.
 	var arm_x: float=-float(t.arm[1])-.04
 	kit.add({"id":"clamp","type":"grab","label":"Foot clamp","mount":clamp_mount,"at":Vector3(arm_x,back+.05,0),"basis":Basis(Vector3(0,1,0),Vector3(-1,0,0),Vector3(0,0,1)),
-		"weight":"heavy","radius":.13,"path":[Vector3.ZERO,Vector3(float(t.quill.engaged),0,0)],"lock":1.0,
+		"weight":"heavy","radius":.13,"path":[Vector3.ZERO,Vector3(float(t.quill.engaged),0,0)],"lock":1.0,"across":true,"span":float(t.arm_half)*2-.02,
 		"stand":Vector3(float(spec.station_x)-1.85,.05,8.1),"lamp":Vector3(-float(t.arm[1])+.05,back+.03,-float(t.arm_half)),"lamp_normal":Vector3(0,0,-1)})
 	# ② On a bracket bolted to the portal's left leg, its west face at 0.88 m;
 	# the shaft rakes toward you, so the knob goes up to raise and down to lower.

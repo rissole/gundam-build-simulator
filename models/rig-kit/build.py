@@ -619,7 +619,6 @@ def hand_wheel(parent=None, at=(0, 0, 0), m=None):
     root = obj("HandWheel", p, at, parent, m)
     obj("Lamp", lens_part(lamp_c, lamp_a, .0075), parent=root)
     q = Part()
-    q.lathe("steel", (0, 0, -.1), (0, 0, 1), [(0, .018), (.11, .018)], 10)
     q.lathe("steel", (0, 0, -.035), (0, 0, 1), [(0, .028), (.006, .036), (.05, .036), (.06, .028)], 12)
     q.hexa("steel", (0, 0, .025), (0, 0, 1), .017, .012)
     rim = .185
@@ -632,6 +631,11 @@ def hand_wheel(parent=None, at=(0, 0, 0), m=None):
     q.lathe("graphite", (rim, 0, .052), (0, 0, 1),
             [(0, .012), (.008, .016), (.03, .0175), (.055, .017), (.063, .015), (.068, .01)], 14)
     wheel = obj("Wheel", q, (0, 0, .135), root)
+    # The shaft into the bearing is its own node: a wheel set closer to its
+    # face than the kit's 0.155 m (hub against the housing) leaves it out.
+    sh = Part()
+    sh.lathe("steel", (0, 0, -.1), (0, 0, 1), [(0, .018), (.11, .018)], 10)
+    obj("Shaft", sh, parent=wheel)
     obj("Hand", None, (rim, 0, .085), wheel)
     return root
 

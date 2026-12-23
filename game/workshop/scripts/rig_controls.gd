@@ -59,16 +59,20 @@ const SELECTOR_PLATE_TOP = .08
 const TOGGLE_HAND = .3
 const TOGGLE_THROW = 110.0
 const TOGGLE_PIVOT = Vector3(0,.1,0)
-## Handwheel: the rim, its plane ahead of the flange's face and of the hub's
-## own origin, the spinner's hand out of that plane.
+## Handwheel: the rim, its plane ahead of the flange's face (the kit's depth,
+## the least a spec's `face` may ask, and the depth from which the shaft
+## shows) and of the hub's own origin, the spinner's hand out of that plane.
 const WHEEL_RIM = .185
 const WHEEL_FACE = .155
+const WHEEL_FACE_MIN = .06
+const WHEEL_SHAFT = .12
 const WHEEL_HUB = .02
 const WHEEL_SPINNER = .065
-## Hands off their mounts: the D-handle's bar above its feet, the pin's ring
-## from its origin, the brace handle's bar and its plate's back from its
-## origin; the kit T-bar's length.
+## Hands off their mounts: the D-handle's bar above its feet (and its
+## length over the feet), the pin's ring from its origin, the brace handle's
+## bar and its plate's back from its origin; the kit T-bar's length.
 const GRAB_HAND = .095
+const GRAB_SPAN = .292
 const PIN_HAND = .06
 const PIN_OUT = .03
 const BRACE_HAND = .215
@@ -284,25 +288,31 @@ func _pose_linkage(record: Dictionary, p: float) -> void:
 
 ## A handwheel (kit hand_wheel): flange bearing with its lamp bracket, the
 ## spoked wheel and its spinner. The root is the middle of the rim's plane;
-## the flange's mounting face is WHEEL_FACE behind it. Given `screw`, a steel
-## lead screw runs on from the flange along -z to the moving member.
+## the flange's mounting face is WHEEL_FACE behind it, or `face` where the
+## machine's face is closer. Given `screw`, a steel lead screw runs on from
+## the flange along -z to the moving member.
 func _build_wheel(spec: Dictionary, record: Dictionary) -> void:
 	var root: Node3D = record.root
-	var face := Transform3D(Basis.IDENTITY,Vector3(0,0,-WHEEL_FACE))
+	# The flange bolts to the face `face` behind the rim's plane: the kit's
+	# depth, or closer where the machine's face is (the hub then runs against
+	# the bearing and the shaft is left out).
+	var depth: float = clampf(float(spec.get("face",WHEEL_FACE)),WHEEL_FACE_MIN,WHEEL_FACE)
+	var face := Transform3D(Basis.IDENTITY,Vector3(0,0,-depth))
 	RigKit.add(root,"hand_wheel","HandWheel",face)
 	_lens(spec,record,root,"hand_wheel","Lamp",face)
-	if float(spec.get("screw",0.0))>WHEEL_FACE:
+	if float(spec.get("screw",0.0))>depth:
 		var screw := RigShape.new()
-		screw.rod(Vector3(0,0,-WHEEL_FACE+.004),Vector3(0,0,-float(spec.screw)),.018,"steel")
+		screw.rod(Vector3(0,0,-depth+.004),Vector3(0,0,-float(spec.screw)),.018,"steel")
 		screw.commit(root,"LeadScrew")
 	# The grip is the whole wheel: the rim is what you hold; the spinner starts at the top.
 	record.grip.position = Vector3.ZERO
-	RigKit.add(record.grip,"hand_wheel","Wheel",Transform3D(Basis(Vector3.BACK,PI/2),Vector3(0,0,-WHEEL_HUB)))
+	RigKit.add(record.grip,"hand_wheel",["Wheel","Shaft"] if depth>=WHEEL_SHAFT else "Wheel",Transform3D(Basis(Vector3.BACK,PI/2),Vector3(0,0,-WHEEL_HUB)))
 	record.wheel = record.grip
 
 ## A grab handle: the part you move yourself along its one path. The kit
 ## D-handle (grab_handle) stands off its face on a steel guide (`guide`
-## false: none, the machine shows its own); you hold its bar. `form` "pin":
+## false: none, the machine shows its own); you hold its bar, which runs
+## along the path or, with `across`, square to it, `span` long. `form` "pin":
 ## a robot-side plug or lock pin (kit lock_pin's pin), steel reaching into
 ## its bore (from path[0] toward path[1] is out) with a black pull ring, its
 ## flat face along `ring`; nothing yellow touches the robot. `form` "brace": a brace shoe's pull
@@ -338,9 +348,13 @@ func _build_grab(spec: Dictionary, record: Dictionary, mount: Node3D) -> void:
 			record.grip.position = out*(BRACE_HAND-BRACE_PLATE-face)
 			RigKit.add(record.grip,"brace_slide","Handle",Transform3D(Basis(out,bar_axis.cross(out),bar_axis),-out*BRACE_HAND))
 		_:
-			# The feet stand on the face; the bar runs along the path.
+			# The feet stand on the face. The bar runs along the path, or square
+			# to it (`across`) where the member's end leaves no room for its
+			# length; `span` fits that length to the face.
+			var bar_axis := out.cross(along).normalized() if spec.get("across",false) else along
+			var stretch := Basis.from_scale(Vector3(float(spec.get("span",GRAB_SPAN))/GRAB_SPAN,1,1))
 			record.grip.position = out*(GRAB_HAND-face)
-			RigKit.add(record.grip,"grab_handle","GrabHandle",Transform3D(Basis(along,out.cross(along).normalized(),out),-out*GRAB_HAND))
+			RigKit.add(record.grip,"grab_handle","GrabHandle",Transform3D(Basis(bar_axis,out.cross(bar_axis).normalized(),out)*stretch,-out*GRAB_HAND))
 	if spec.has("lamp"):_build_lamp(spec,record,spec.get("lamp_mount",mount))
 
 ## The slate seat under a raked or lying valve block: its back plate's

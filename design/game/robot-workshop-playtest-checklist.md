@@ -98,8 +98,9 @@ higher on the console's front). Play any rig stage, for example
 Automated: `foot_jig_input_test`, `foot_rig_test`, `leg_clamp_cue_test`, `leg_dock_cue_test`,
 `brace_slide_input_test`, `hip_rig_cue_test`, `leg_rig_input_test`, `leg_rig_controls_test`,
 `rig_control_kit_test`, the foot, leg and hip cylinder aim visibility tests and
-`workshop_smoke_test` pass unchanged; rig floating pieces stay 0 (`rig_support_chain_test`); the kit's `check.py`
-passes all 29 GLBs. New routine `rig_handle_models_test`: each handle's moving part hangs
+`workshop_smoke_test` pass unchanged; rig floating pieces stay 0 (`rig_support_chain_test`); `run_review.py`
+passes its data rules, the cases reading the diff and the geometry review of nine stages
+(handle sweeps included); the kit's `check.py` passes all 29 GLBs. New routine `rig_handle_models_test`: each handle's moving part hangs
 under its grip (so the cue glow shows on it), its grip point is on that part, and the handle
 with its post and lamp is within 1,500 triangles and 4 draw calls. Inspected: close-ups from
 each handle's stand, at rest, held and cued, against the T2 concept. Not played by a person.
@@ -109,7 +110,9 @@ What changed where the kit's shapes differ from the placeholders:
   was at the middle of the gate; at the end notches it is up to 3.6 cm further out. At rest
   the lever leans 12° back into its notch; grabbing it brings it forward into the slot.
 - **Fork grab handle and brace handles:** you hold the handle's bar, 5.5 cm (fork) and
-  3.5 cm (braces) out from the old point. The braces' clearance box follows the new handle.
+  3.5 cm (braces) out from the old point. The fork's D-handle stands square to the arm,
+  fitted to the sleeve's height (0.22 m): along the arm its home end would sit inside the
+  carriage. The braces' clearance box follows the new handle.
 - **Plug and lock pins:** a ring pull whose middle is 3 cm out from the old knob; the pin's
   line and snap are unchanged. The plugs' rings face their stands.
 - **Posts:** a post stands behind the valve block's back plate, not under the pivot: Core
@@ -117,6 +120,9 @@ What changed where the kit's shapes differ from the placeholders:
   collision.
 - **Foot rig console:** the kit cabinet (a variant with the game's long raked levers) on the
   old footprint and collision box.
+- **Hip socket stands:** the wheel's flange bolts to the pedestal's outboard face, 7 cm
+  behind the rim (the kit's bearing is 15.5 cm deep; the hub runs against the housing). The
+  lamp post on the pedestal is gone: the wheel carries its lamp on a bracket above the rim.
 - **Hip keel:** the T-bar is a kit model and its lamp the kit's status lamp (it was a
   4,200-triangle ball).
 
@@ -151,7 +157,8 @@ To judge in play:
 - [ ] Hand wheels: the spinner knob and the lamp on its bracket above the rim read from the
   stand; the toe carriage's screw is still a plain steel rod.
 - [ ] Toggle clamps: the link and plunger move with the handle and the plunger meets the jaw.
-- [ ] Fork grab handle: the black D-handle on the fork arm is easy to find and hold.
+- [ ] Fork grab handle: the black D-handle on the fork arm, upright across the guide rod, is
+  easy to find and reads as something you slide along the arm.
 - [ ] Brace handles: the yellow plate with its black pull bar on each lock link is easy to
   find against the leg, both sides.
 - [ ] Plug and lock pins: the ring pulls read as something to hold. In the close-ups the
@@ -174,8 +181,9 @@ Edits outside `rig_controls.gd`, for the sessions rebuilding the rigs' structure
 invisible body; the three lever specs take `"seat":"console"` and a `lamp_node`);
 `leg_rig_panel.gd` (the lift shelf and the clamps' short post now sit under each lever's
 kit seat; the walkway and tower lever blocks are the kit's, walkway specs take
-`"post":true`); `hip_rig.gd` (the keel's lamp is a spec line; the wheel lamp posts are
-gone, the wheel carries its own; the plugs take `"ring"`); `passive_joint_restraints.gd`
+`"post":true`; the fork handle takes `"across"` and `"span"`); `hip_rig.gd` (the keel's
+lamp is a spec line; the wheel lamp posts are gone and the wheel specs take `"face"`; the
+plugs take `"ring"`); `passive_joint_restraints.gd`
 (the brace spec takes `"form":"brace"`; `handle_box` is the new handle's size).
 
 ## Foot rig and sole pallets look — 2026-12-23

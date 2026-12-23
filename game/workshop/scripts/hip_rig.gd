@@ -148,8 +148,9 @@ func _keel_stand() -> Vector3:
 ## A socket turnover stand: two pedestals on a base, the socket's pivot on the
 ## trunnion line, and the hand wheel on its bearing at the trunnion's end,
 ## outboard of the +x pedestal and facing the aisle (clockwise turns the
-## socket upright, three turns from bowl-up). The stand's lamp stands on a
-## post on that pedestal's cap, above the rim.
+## socket upright, three turns from bowl-up). Its flange bolts to that
+## pedestal's outboard face; the stand's lamp is the wheel's own, on its
+## bracket above the rim.
 func _stand(id: String, steel: Material, dark: Material) -> void:
 	var data: Dictionary=spec.stands[id]
 	var center: Vector3=_v(data.center)
@@ -162,7 +163,7 @@ func _stand(id: String, steel: Material, dark: Material) -> void:
 	var pedestal: float=center.x+float(data.half_span)
 	var post_top: float=center.y+.32
 	kit.add({"id":"stand_"+id.get_slice("_",2),"type":"wheel","label":"Socket stand","mount":self,"at":at,
-		"basis":Basis(Vector3.FORWARD,Vector3.UP,Vector3.RIGHT),"radius":.2,"units_per_turn":1.0/3.0,"clockwise":1.0,
+		"basis":Basis(Vector3.FORWARD,Vector3.UP,Vector3.RIGHT),"radius":.2,"units_per_turn":1.0/3.0,"clockwise":1.0,"face":at.x-pedestal-.08,
 		"range":[0.0,1.0],"settle":[0.0,1.0],"lamp":Vector3(pedestal,post_top,center.z-.11),"stand":Vector3(at.x+.8,.05,at.z)})
 
 func _rack(dark: Material) -> void:
