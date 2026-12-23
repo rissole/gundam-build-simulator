@@ -45,6 +45,7 @@ ROUTINE = (
     'leg_content_test',
     'leg_rig_controls_test',
     'leg_rig_input_test',
+    'leg_holder_look_test',  # The drawn strongbacks, bay towers, hip clamp and braces pass through nothing in any state, both hands (rig look pass).
     'leg_station_look_test',  # The leg rig's drawn station clears the leg, foot rig, strongbacks and itself in every state; its budget (rig look).
     'leg_station_look_right_test',  # The same with the right leg on the rig.
     'leg_dock_cue_test',  # Every rig row of the left leg's docking chapter cues a control the player can find and aim at (playtest 2026-12-23).
@@ -168,6 +169,7 @@ STAGED = {
     'hip_build_drive_test': 'hip_frame',
     'leg_rig_input_test': 'left_leg_build',
     'leg_dock_cue_test': 'left_leg_dock',
+    'leg_holder_look_test': 'left_leg_dock',
     'leg_station_look_test': 'left_leg_dock',
     'leg_station_look_right_test': 'right_leg_dock',
     'leg_clamp_cue_test': 'left_leg_build',

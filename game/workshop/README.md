@@ -93,6 +93,15 @@ walks each to the floor at both ends of every travel; `foot_rig_test` reads ever
 piece on the roll frame against the foot's collision boxes and against sole
 pallet #1 at HANDOVER, so a new piece under or beside the beams must clear both.
 
+**Leg holding equipment look.** `scripts/leg_holder_look.gd` draws the leg rig's
+strongbacks, bay towers and hip clamp, and the joint braces. `leg_cradle.gd` keeps the
+solids (its `UNDRAWN` kinds) and calls `pose(records)` with each new pose;
+`drawn(member)` is what a cued stop's ghost copies. `passive_joint_restraints.gd` calls
+`dress_brace` once and `pose_brace` per stroke. Both hands draw the same meshes, the
+right one mirrored. `leg_holder_look_test` reads every piece against the other moving
+groups, the solids and the leg's triangles in every machine state and along each brace's
+stroke, so a new piece must clear them all.
+
 **Leg station look.** `scripts/leg_station_look.gd` draws the leg rig's foot clamp,
 table, walkways and leg cart, and the brackets their levers stand on.
 `leg_cradle.gd` keeps the solids (its `UNDRAWN` kinds) and calls `pose(records)`

@@ -229,6 +229,13 @@ whose touching group reaches neither the floor nor other structure, per rig, in
 `tests/support_chain_known.json`. Those counts only go down: rewrite the list
 with `WRITE_SUPPORT_CHAIN=1`, which refuses a rise.
 
+`leg_holder_look_test` (routine, staged from `left_leg_dock`) poses the leg rig through
+its machine states, left and right, and allows no drawn piece of the strongbacks, towers
+or hip clamp more than 2 mm into another moving group or any part into a solid or the leg
+(`FITS` and `ON_SOLID` list the pairs that share space by design). It also slides each
+brace along its stroke against the leg, the other braces and the handles, and holds the
+mesh sharing and the triangle and draw-call budget.
+
 `leg_station_look_test` (routine, staged from `left_leg_dock`) poses the leg rig
 through its machine states and allows no drawn piece of the station more than 1 mm
 into another moving group, the leg, the pallet, the foot rig or the strongbacks

@@ -1161,10 +1161,10 @@ func _refresh() -> void:
 			ghost.show_target(active_assembly,target)
 			RigTarget.show_ready(ghost.material,game.runtime.node(active_assembly).global_transform.is_equal_approx(target))
 		elif target is Dictionary:
-			# The ghost copies the drawn part, moved as far as its solid still has to go.
+			# The ghost copies the drawn part, moved and turned as far as its solid still has to go.
 			var visual: MeshInstance3D=layout.cradle.pieces[target.member].visual
 			var drawn: Node3D=layout.cradle.drawn(target.member)
-			ghost.show_node(drawn,target.member,target.pose if drawn==visual else drawn.global_transform.translated(target.pose.origin-visual.global_position))
+			ghost.show_node(drawn,target.member,target.pose if drawn==visual else target.pose.orthonormalized()*visual.global_transform.orthonormalized().affine_inverse()*drawn.global_transform)
 			RigTarget.show_ready(ghost.material,visual.global_transform.origin.distance_to(target.pose.origin)<.01)
 		else:ghost.clear()
 

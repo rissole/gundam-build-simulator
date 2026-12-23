@@ -2,7 +2,7 @@
 
 2026-12-23 · Leg rig designer · Research only: nothing in the repo is changed, built, run or approved.
 
-**Built 2026-12-23 (controls, step 3):** ①–⑦ as kit handles (`scripts/leg_rig_panel.gd`), NEXT LEG cut, turnover and hip clamp parked, heavy module rig UP/STOP/DOWN hidden and its panel gone until INSERT (B9), walkways resting at STOW (B7), `lowered` tailstock state, clevis lugs under the struts (leg rig floating pieces 0), stairs kept at 41° (B14). ⑧ the 12 braces as grab slides on their shoes (snap home over the last 5 cm). The handles are the rig-kit models since 2026-12-23 ([checklist](../robot-workshop-playtest-checklist.md#handle-kit-models--2026-12-23)). **Station look built 2026-12-23** (see [as built](#station-as-built-2026-12-23)): foot clamp, table, walkways, leg cart and the brackets their levers stand on. **Not built here:** the strongbacks, towers, hip clamp and braces' look, the Astra heroes. Deviations and strings: [checklist](../robot-workshop-playtest-checklist.md#leg-rig-hand-controls--2026-12-23).
+**Built 2026-12-23 (controls, step 3):** ①–⑦ as kit handles (`scripts/leg_rig_panel.gd`), NEXT LEG cut, turnover and hip clamp parked, heavy module rig UP/STOP/DOWN hidden and its panel gone until INSERT (B9), walkways resting at STOW (B7), `lowered` tailstock state, clevis lugs under the struts (leg rig floating pieces 0), stairs kept at 41° (B14). ⑧ the 12 braces as grab slides on their shoes (snap home over the last 5 cm). The handles are the rig-kit models since 2026-12-23 ([checklist](../robot-workshop-playtest-checklist.md#handle-kit-models--2026-12-23)). **Holding equipment look built 2026-12-23** (see [as built](#holding-equipment-as-built-2026-12-23)): strongbacks, bay towers, hip clamp and braces. **Station look built 2026-12-23** (see [as built](#station-as-built-2026-12-23)): foot clamp, table, walkways, leg cart and the brackets their levers stand on. **Not built yet:** the Astra heroes. Deviations and strings: [checklist](../robot-workshop-playtest-checklist.md#leg-rig-hand-controls--2026-12-23).
 Plan view: [sketch.svg](sketch.svg) (to scale; the numbers match the controls table).
 Follows `language/language.md` (binding), `controls/controls.md` and `visual/floating.json`.
 
@@ -117,6 +117,23 @@ The kit types and feel come from language A1–A3. "Presses" counts the demo's m
 | **Total** | **≈ 97k triangles, about 60 draw calls** |
 
 Static structure is merged per material, and each moving group is one mesh.
+
+### Holding equipment, as built (2026-12-23)
+
+`scripts/leg_holder_look.gd` draws the strongbacks, bay towers, hip clamp and braces, posed from `leg_cradle.gd`'s records and the braces' strokes. No solid, control or stop moved. 38.8k triangles in 35 draw calls with one leg's braces (budget 55k in 40); the other leg's braces add 4.8k in 13. `leg_holder_look_test` holds the budget and the clearances. Differences from the table:
+
+| Table | Built | Why |
+| --- | --- | --- |
+| Trunnion socket and latch | One square locking sleeve that slides out of the slew drive over the first 2° of tilt | The trunnion arrives sideways; an open socket would point down once the leg stands |
+| Hose festoon from the strongback to ⑦ | Hose couplings at the beam's foot end | ⑦ stays on the cart when the strongback lifts |
+| Nose drawn back through the beam (the solid) | Five stages that close inside the head | A drawn nose would cut the beam. The closed pad stands 0.08 m further out than its solid |
+| 12 anchors, 4 gussets per tower | 10 and 6 | The guide rails' feet take two anchor places; two gussets back the column outboard |
+| Hip clamp track buffers | At the parked end only | The leg cart's lane crosses the other end |
+| Hip clamp rails on the plinth | 16 mm high, broken where the lane rails cross | Both treads level, so either's wheels roll across |
+| Handle on the hip clamp | A stowed crank on its clip | Parked, no control |
+| Brace pads and the ankle brace's arm where the solids are | Knee and beam pads on plungers that come in over the last 5 cm; the ankle arm outside the foot's side armour | The solids pass through the knee cap, the hip flange and the armour on their stroke |
+
+Drawn with no solid: the parked hip clamp's ram stands about 0.95 m out behind its mast at 2.35 m; the parked braces' rods stand past their fixed half.
 
 ### Station, as built (2026-12-23)
 

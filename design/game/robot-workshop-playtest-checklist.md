@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Leg holding equipment look — 2026-12-23](#leg-holding-equipment-look--2026-12-23): 7 open (no text changes; look to judge)
 - [Handle kit models — 2026-12-23](#handle-kit-models--2026-12-23): 11 open (look and feel to judge; no text changes; 2 questions)
 - [Leg station look — 2026-12-23](#leg-station-look--2026-12-23): 7 open (no text changes; look to judge)
 - [Foot rig and sole pallets look — 2026-12-23](#foot-rig-and-sole-pallets-look--2026-12-23): 13 open (no text changes; 4 questions; look to judge)
@@ -217,6 +218,35 @@ the wheel specs take `"standoff"` and a bearing block stands on the pedestal; th
 `"ring"`); `passive_joint_restraints.gd` (the brace spec takes `"form":"brace"` and
 `"inset"`; `handle_box` is the new handle's size).
 
+## Leg holding equipment look — 2026-12-23
+
+Rig look pass ([leg rig table](rig-redesign/leg.md#structure-and-look), palette B13;
+[what differs from it](rig-redesign/leg.md#holding-equipment-as-built-2026-12-23)). The boxes of the
+strongbacks, bay towers, hip clamp and joint braces are replaced by drawn structure. Controls,
+stops, solids, text and saves are as they were.
+
+- **Strongbacks:** yellow box beams with a flanged trunnion, struts on clevis lugs, a cylinder that
+  folds each strut, and heads whose steel noses telescope behind black pads. A steel pin lifts out
+  of each head as the clamps release.
+- **Bay towers:** slate columns on anchored base plates with guide rails, a lead screw and its motor;
+  a yellow carriage with a slewing ring. A square sleeve slides out over the trunnion as the tilt
+  starts. A conduit runs from the Tower lever up the column.
+- **Hip clamp:** a striped carriage on floor rails, a telescoping mast, a ram and a black-lined cup.
+- **Braces:** a slate lock half, two steel rods, a yellow shoe with the pull handle, black pads. The
+  knee and beam pads come in over the last 5 cm, as the lock snaps.
+- **Ghosts:** the empty strongback's and the cup's ghosts copy the drawn part.
+- No new or changed strings.
+
+Checked by tests: clearances in every machine state for both hands, support to the floor, budget. An
+agent looked at screenshots at 1.7 m from each control's stand, and from the walkways and the bay. To
+judge in play:
+- [ ] Do the strongbacks and towers read as real machines, and as the same family as the foot rig?
+- [ ] Does it look convincing that the tower takes the strongback (the sleeve sliding over the trunnion)?
+- [ ] Do the noses and folding struts read clearly while the clamps lever is held?
+- [ ] Do the brace pads coming in at the end help the snap, or look like a glitch?
+- [ ] Are the dark towers too dark against the bay wall?
+- [ ] Does the parked hip clamp's ram, 2.35 m up, look like something you should bump into (it has no collision)?
+- [ ] Any flicker or frame drop at the bay with both strongbacks in view?
 ## Leg station look — 2026-12-23
 
 Rig look pass ([leg rig table](rig-redesign/leg.md#structure-and-look), palette B13;

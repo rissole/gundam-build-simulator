@@ -7,6 +7,8 @@ extends "res://scripts/equipment.gd"
 ## engage:/stow: strokes.
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
+## Draws each brace; the pieces here are its solids only.
+const HolderLook = preload("res://scripts/leg_holder_look.gd")
 var fixtures: Array[Dictionary] = []
 var moving = false
 var active = ""
@@ -30,8 +32,7 @@ static func command_ids(specs: Array) -> Array:
 
 func setup(workshop: Node) -> void:
 	game = workshop;equipment_id = "joint_restraints"
-	var steel = game.material(Color("506971"),.45)
-	var yellow = game.material(Color("e8b46b"),.3)
+	var look := HolderLook.new()
 	kit = RigControls.new();add_child(kit);kit.setup(game,self)
 	for owner in ["left_leg","right_leg"]:
 		if not game.model.assemblies.has(owner):continue
@@ -42,11 +43,11 @@ func setup(workshop: Node) -> void:
 				var fixture = {"id":owner+":"+spec.key+":"+side,"owner":owner,"spec":spec,"side":side,"node":root,"pieces":[],"progress":0.0,"goal":0.0,"locked":false,"posed":-1.0,"physics_pose":null,"dirty":true}
 				for piece in spec.pieces:
 					if signf(piece.position[0])!=sign_x:continue
-					var visual = game.box(root,Vector3.ZERO,AssemblyRuntime.vec(piece.size),yellow if piece.get("contact",false) else steel,true)
-					var body = root.get_child(root.get_child_count()-1)
+					var body := StaticBody3D.new();root.add_child(body)
+					var shape := CollisionShape3D.new();shape.shape = BoxShape3D.new();shape.shape.size = AssemblyRuntime.vec(piece.size);body.add_child(shape)
 					body.set_meta("brace_id",fixture.id)
 					body.set_meta("player_name",str(spec.key)+" brace")
-					fixture.pieces.append({"spec":piece,"visual":visual,"body":body})
+					fixture.pieces.append({"spec":piece,"body":body})
 				# The handle rides on the sliding shoe, its plate bolted to the lock
 				# link's outer face (left-leg frame): its path runs the shoe's stroke
 				# 0.06 off that face.
@@ -57,6 +58,7 @@ func setup(workshop: Node) -> void:
 				mount.position = Vector3(out_x*float(fixture.handle_x),0,-.5)
 				fixture["mount"] = mount
 				fixture["kit_id"] = "brace_"+owner+"_"+str(spec.key)+"_"+side
+				look.dress_brace(fixture)
 				fixtures.append(fixture)
 				kit.add({"id":fixture.kit_id,"type":"grab","form":"brace","out":Vector3(out_x,0,0),"inset":.06,"label":_label(fixture),"mount":mount,"weight":"light","radius":.11,
 					"path":[Vector3(0,float(spec.parked_y),0),Vector3(0,float(spec.moving_y),0)],"lock":1.0,
@@ -103,6 +105,7 @@ func _piece_pose(fixture: Dictionary, piece: Dictionary, progress: float) -> Dic
 	return {"point":point,"size":size}
 
 func _pose(fixture: Dictionary) -> void:
+	HolderLook.pose_brace(fixture)
 	for piece in fixture.pieces:
 		var layer=1 if fixture.node.visible else 0
 		if piece.body.collision_layer!=layer:piece.body.collision_layer=layer
@@ -110,7 +113,6 @@ func _pose(fixture: Dictionary) -> void:
 	fixture.posed=fixture.progress;fixture.dirty=true
 	for piece in fixture.pieces:
 		var at = _piece_pose(fixture,piece.spec,fixture.progress)
-		piece.visual.position=at.point;piece.visual.mesh.size=at.size
 		piece.body.position=at.point;piece.body.get_child(0).shape.size=at.size
 		piece.body.collision_layer=PhysicsLayers.WORLD if fixture.node.visible else 0
 

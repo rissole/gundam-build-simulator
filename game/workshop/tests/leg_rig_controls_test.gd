@@ -319,7 +319,10 @@ func run() -> void:
 		var empty_target=rail.objective_target()
 		expect(empty_target is Dictionary and empty_target.member=="CradleBeam_L" and rail.ghost.visible,"the empty holder's "+command+" shows the strongback at its stop")
 	game.manual_control_guidance={"machine":rail,"objective":{"command":"lower"}};rail._refresh()
+	var shown: Transform3D=rail.ghost.global_transform;var stood: Transform3D=holder.cradle.drawn("CradleBeam_L").global_transform
 	jog("rise-");expect(rail.tilt_deg==0 and rail.rise_m==0,"the empty holder lowers, then lies back on the bogie")
+	var lies: Transform3D=holder.cradle.drawn("CradleBeam_L").global_transform
+	expect(not lies.is_equal_approx(stood) and lies.origin.distance_to(shown.origin)<.01 and lies.basis.is_equal_approx(shown.basis),"the drawn strongback lies down where its ghost showed it")
 	var lowered=rail.objective_target()
 	expect(lowered is Dictionary and holder.cradle.pieces.CradleBeam_L.visual.global_transform.origin.distance_to(lowered.pose.origin)<.01,"the lowered strongback meets its ghost")
 	game.manual_control_guidance={"machine":null,"objective":{}};rail._refresh()
