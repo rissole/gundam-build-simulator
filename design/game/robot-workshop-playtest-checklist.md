@@ -8,6 +8,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 [archive](history/playtest-checklist-archive-20261218.md).
 
 - [Playtest 2026-12-23 (after the merges)](#playtest-2026-12-23-after-the-merges): 2 open
+- [Pickups in one trip — 2026-12-23](#pickups-in-one-trip--2026-12-23): 4 open (no text changes; 1 question)
 - [Hip cylinders on the workbench — 2026-12-23](#hip-cylinders-on-the-workbench--2026-12-23): 5 open (strings approved)
 - [Wording backlog from the text rules — 2026-12-23](#wording-backlog-from-the-text-rules--2026-12-23): 296 flagged strings by owner; 2 questions
 - [Wording backlog cleared — 2026-12-23](#wording-backlog-cleared--2026-12-23): 3 open (296 hits → 17; old → new by rig)
@@ -23,7 +24,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Workshop reorganise — 2026-12-22](#workshop-reorganise--2026-12-22): merged 2026-12-23; 6 open, judged in play
 - [Crane magnets engage and carry step — 2026-12-22](#crane-magnets-engage-and-carry-step--2026-12-22): 5 open
 - [Playtest 2026-12-22 (evening, local build)](#playtest-2026-12-22-evening-local-build): 6 open
-- [Cone points at the part's bin — 2026-12-22](#cone-points-at-the-parts-bin--2026-12-22): 4 open
+- [Cone points at the part's bin — 2026-12-22](#cone-points-at-the-parts-bin--2026-12-22): 3 open
 - [Ankle braces resized for the FA-02 foot — 2026-12-22](#ankle-braces-resized-for-the-fa-02-foot--2026-12-22): 3 open (1 needs a design decision)
 - [Crane ride clearance: foot, legs and hip — 2026-12-22](#crane-ride-clearance-foot-legs-and-hip--2026-12-22): 6 open
 - [Foot on FA-02, Phase 3: right-foot shells — 2026-12-22](#foot-on-fa-02-phase-3-right-foot-shells--2026-12-22): 4 open
@@ -82,9 +83,66 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 
 Player findings, verbatim:
 
-- [ ] **Batch pickups:** "when a step involves picking up more than 1 part, batch those together as highlights e.g. pick up washer and screws. today it goes pick up washer -> install washers -> pick up screws -> install screws". Being built (pickup batching).
+- [ ] **Batch pickups:** "when a step involves picking up more than 1 part, batch those together as highlights e.g. pick up washer and screws. today it goes pick up washer -> install washers -> pick up screws -> install screws". Built, awaiting playtest: [Pickups in one trip](#pickups-in-one-trip--2026-12-23).
 - [ ] **Leg dock blocked:** "i couldnt dock the leg because there was no leg control box, although i assume you are fixing that and will make sure the right thing gets highlighted for the manual step". First task of the leg controls work: find why, fix on main, and make sure the manual step highlights the control that docks.
   **Cause and fix (2026-12-23, leg controls branch):** the boxes were there (LEG CART on the table's hip-end edge, a RISE/LOWER box on each tower), but nothing on the page pointed at them. The leg rig still followed the 2026-10-28 rule that only the foot clamp, hip clamp and LEG CLAMPS switch glow, so "Leg cart box: hold TO BAY", the table lever, the walkway lever, RISE, LOWER, TO TABLE and NEXT LEG never glowed, and the cone pointed at the leg's ghost 13 m down the lane at the bay, where only the tower boxes stand. Now every leg rig row glows its control (decision A6), and on the leg rig and the foot rig console the cone points at the cued control until you aim at it, then at the ghost. `leg_dock_cue_test` walks every rig row of the docking chapter (seat, release, pallet recovery) and checks the glow, the cone and an E prompt from the stand. The geometry review's reach check now also judges the tower keys and the foot rig levers before each use (it missed them before). **Judge in play:** from the Seat page, does the glow and then the cone take you to each control in turn? Is it too much glow now that the table lever and walkway levers glow too (they did not by your 2026-10-28 choice; A6 replaced it)?
+
+## Pickups in one trip — 2026-12-23
+
+Player finding: [Batch pickups](#playtest-2026-12-23-after-the-merges). Why it happened: each
+screw's connection requires its washer, and the cue fetched only parts whose connection could take
+them now, for the current objective only, and stopped as soon as any of its parts was in a pocket.
+So the screws' drawer lit only after the washers were in, and a page of nut plates, then washers
+and screws, took three trips.
+
+Old → new behaviour (`manual_placement_guidance.gd` `pickup_sources()`):
+
+- **Old:** one bin at a time, the nearest bin of a part the current objective could take now. Once
+  any of that objective's parts was in hand or a pocket, the cone went to the destinations; the next
+  kind's bin lit only after those were fitted.
+- **New:** one trip per stretch of hand work: the current objective and the hand-fitting objectives
+  straight after it on the same page, up to the next machine objective still to do. Every bin of the
+  trip glows at once and the cone points at the nearest. A bin stops glowing once its part is
+  carried (the pocket holds what the trip fits, or a full stack of 20). With everything carried, the
+  cone moves to the destinations as before.
+- **Carry rules (the game's own):** every pocket kind at once (10 pockets); one hand part or build
+  at a time, one-hand and two-hand alike, and pockets still fill while the hands are full. Nothing
+  comes out of a pocket while the hands are full, so the trip's hand part is the current objective's,
+  and only once its connection could take it (it goes in first); a later objective's hand part is
+  the next trip. With every pocket full, taking a new kind swaps out the selected stack, so one new
+  kind comes then, never in place of a stack the trip could fit now.
+
+On the real pages: leg ankle flange, 4 washers + 4 bolts: one trip, two drawers (was two trips; the
+braces after them are machine work). Hip pedestal + 8 washers + 8 bolts: one trip (was three). Foot
+crossmember nut plates, then washers and screws: one trip, three drawers (was three). Each sole pad
+with its sleeves, washers and bolts: one trip (was four). Pitch stops: stop A with the washers and
+screws, then stop B (two trips, was four). Knee axle cap with its washers and screws: one trip (was
+three).
+
+Text: none changed, none added. The step panel already lists every objective of the page with its
+parts, so it matches the trip, and the approved page goals still read right.
+
+Checked (automated): `manual_placement_guidance_test` (stub, 68 checks: both bins glow, cone over the
+nearest, a screw behind its washer comes on the same trip, the trip stops at a machine objective still
+to do but not at one already right, a later objective's hand part waits its turn, a short stack tops
+up, full pockets, everything carried moves the cue to the destinations) and `manual_pickup_cue_test`
+(73 checks, desktop input from the foot stage's save: the hip pedestal with its washers and bolts, the
+pocket parts taken while holding the pedestal; the leg ankle washers and bolts. Every bin glows at
+once, each drops out once its part is taken, then the cone hovers over the destinations). Not seen
+by eye: several drawers glowing at once.
+
+- [ ] On a washers-and-screws page, both drawers glow at once, the cone goes to the nearer, and
+  after taking both the cone goes to the build.
+- [ ] Several glowing drawers on one rack: readable, or too much amber? The cone marks only the
+  nearest.
+- [ ] Holding the pedestal (or a sole pad) with the bolts not yet taken, its ghost doesn't glow
+  until you have them all. Right, or should the held part's ghost glow too?
+- [ ] **Question:** the hip splits two joints over two pages each, a fitting page then a fastening
+  page ("Carry retaining half 1" → "Fasten retaining half 1", twice a side; "Fit the hip stop cage"
+  → "Secure the cage seams", once a side). The trip stays within a page, so each pair is still a trip
+  per page (one fewer than before). Batching across pages would light drawers that the step on
+  screen doesn't list. Recommendation: if you want one trip there, merge each pair into one page in
+  the hip author tool. That needs new page goals, which would come to you for approval.
 
 ## Hip cylinders on the workbench — 2026-12-23
 
@@ -763,7 +821,8 @@ if I need a W-24, it should point me to the W-24 parts bin." Before, the cone
 only pointed at a held part's destinations and at cued controls; with empty
 hands a fitting step cued nothing.
 
-Built (`manual_placement_guidance.gd`, `pickup_source()`): while the tracked
+Built (`manual_placement_guidance.gd`, `pickup_source()`, now `pickup_sources()`, see
+[Pickups in one trip](#pickups-in-one-trip--2026-12-23)): while the tracked
 step's current fitting objective takes a part the player has in neither hand
 nor pocket, the cone (and the off-screen edge arrow) points at the nearest
 place stocking it: a bin, drawer or shelf with stock (parts hall, foot and hip
@@ -791,9 +850,11 @@ its empty bin is never cued.
 - [ ] **Question (added without asking):** the cued bin also glows amber, as a
   cued control does, because the cone hides within reach and a wall of drawers
   then gives no clue which one. Keep the glow, or cone only?
-- [ ] Steps with several parts (a plate, then its washers and bolts) lead to
+- [x] ~~Steps with several parts (a plate, then its washers and bolts) lead to
   the nearest part that fits now; check that the order reads naturally, or
-  whether the cue should follow the manual's part order instead.
+  whether the cue should follow the manual's part order instead.~~ Superseded
+  2026-12-23: every bin of the step's hand work glows at once
+  ([Pickups in one trip](#pickups-in-one-trip--2026-12-23)).
 - [ ] Holding the wrong carried part, the cone leads to the right bin; taking
   a hand part there is refused with "Both hands are occupied" until the held
   one is set down. Is that clear enough?

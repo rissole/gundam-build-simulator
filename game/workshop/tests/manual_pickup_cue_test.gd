@@ -1,13 +1,14 @@
 extends "res://tests/kit/harness.gd"
-## The manual cue's pickup source (manual_placement_guidance.gd pickup_source()):
-## with nothing the tracked objective takes in hand or in a pocket, the cone
-## points at the nearest stocked bin, drawer or shelf that holds it and the
-## source glows; once E at that bin has taken the part, the cone moves to the
-## part's destinations. From the foot stage's staged save: the foot's first rail
-## (a shelf in the hall's foot aisles), then by supplied stages the hip's pedestal
-## (a shelf in the hall's hip aisles), the forefoot's bushings (a drawer, into a pocket) and the
-## left leg's ankle flange washers (a drawer). The pickups and pocket keys are
-## desktop input; the stages between them are supplied progress.
+## The manual cue's pickup sources (manual_placement_guidance.gd pickup_sources()):
+## until the player carries what the step's next stretch of hand work takes,
+## every stocked bin, drawer or shelf holding a part of it glows at once and the
+## cone points at the nearest; E at each takes its part, and once everything is
+## carried the cone moves to the destinations. From the foot stage's staged save:
+## the foot's first rail (a shelf in the hall's foot aisles), then by supplied
+## stages the forefoot's bushings (a drawer), the hip's pedestal with its washers
+## and bolts (a shelf and two drawers, one trip) and the left leg's ankle flange
+## washers and bolts (two drawers, into pockets, one trip). The pickups and
+## pocket keys are desktop input; the stages between them are supplied progress.
 const Stages=preload("res://scripts/build_stages.gd")
 const Driver=preload("res://tests/kit/player_driver.gd")
 const Marker=preload("res://scripts/manual_cue_marker.gd")
@@ -26,15 +27,16 @@ func run() -> void:
 	# Where the stage left the player, clear of the supplied crane trips.
 	var rest: Vector3=game.player.global_position
 	# Foot: the outer rear rail, carried from its shelf, then dropped loose.
-	if await pickup("foot rail","foot","fa-100-a"):await loose_source("fa-100-a")
+	if await pickup("foot rail","foot",["fa-100-a"]):await loose_source("fa-100-a")
 	await put_back()
 	if not await advance(stages,["foot","actuator"]):return finish(started)
 	# Forefoot: a bushing, carried from its compact kit drawer.
-	await pickup("forefoot bushings","forefoot","fa-211")
+	await pickup("forefoot bushings","forefoot",["fa-211"])
 	await put_back()
 	if not await advance(stages,["foot_drives","foot_sole"]):return finish(started)
-	# Hip: the pedestal from the hip kit shelf.
-	await pickup("hip pedestal","pelvis","pv-101")
+	# Hip: the pedestal from the hip kit shelf, and its washers and bolts into
+	# pockets while holding it: one trip.
+	await pickup("hip pedestal","pelvis",["pv-101","lg-w36","pv-h36120"])
 	await put_back()
 	if not await advance(stages,["hip_frame","hip_waist","hip_armour","pelvis"]):return finish(started)
 	# Left leg: dock the foot and deliver the shin (supplied), then the ankle
@@ -51,11 +53,12 @@ func run() -> void:
 	if error.is_empty():error=stages._park()
 	await frames(2)
 	expect(error.is_empty(),"the left leg's foot docks and its shin is delivered (supplied): "+error)
-	if error.is_empty() and await pickup("leg ankle washers","left_leg","lg-w36"):
+	# Both pocket kinds of the ankle flange, washers and bolts, in one trip.
+	if error.is_empty() and await pickup("leg ankle washers and bolts","left_leg",["lg-w36","lg-m36-90"]):
 		var empty: int=game.model.pockets.find("")
 		driver.tap([KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8,KEY_9,KEY_0][empty])
 		await frames(2)
-		expect(game.selected_kind.is_empty() and cue.source.is_empty() and not cue.placements().is_empty(),"leg ankle washers: with another pocket selected, the washers in a pocket still cue their destinations, not the drawer")
+		expect(game.selected_kind.is_empty() and cue.source.is_empty() and not cue.placements().is_empty(),"leg ankle washers and bolts: with another pocket selected, the washers in a pocket still cue their destinations, not the drawer")
 	finish(started)
 
 func finish(started: int) -> void:
@@ -94,31 +97,56 @@ func destination_bounds() -> Variant:
 		box=part if box==null else box.merge(part)
 	return box
 
-## On `owner`'s tracked step with empty hands, the cone and glow are on the
-## `kind` bin; E there takes the part, and the cone moves to its destinations.
-func pickup(label: String, owner: String, kind: String) -> bool:
-	var pocket: bool=game.model.definitions.parts[kind].carry_class=="pocket"
+## The bin kinds the cue's sources are, sorted.
+func source_kinds() -> Array:
+	var kinds: Array=cue.sources.map(func(found):return str(found.get("bin",found.get("loose",found.get("build","?")))))
+	kinds.sort()
+	return kinds
+
+func glow_of(kind: String) -> Node3D:
+	var bin: Node3D=game.bins[kind]
+	return bin.get_node("ShelfPart") if bin.has_node("ShelfPart") else bin
+
+## Whether the cue glows on the `kind` bin as one of the trip's sources.
+func glows(kind: String) -> bool:
+	for i in mini(cue.sources.size(),cue.source_outlines.size()):
+		if cue.sources[i].get("bin","")==kind:return cue.source_outlines[i].focused==glow_of(kind)
+	return false
+
+## One fetching trip on `owner`'s tracked step (playtest 2026-12-23, "pick up
+## washer and screws" together): with empty hands every bin in `kinds` glows at
+## once and the cone hovers over the nearest; E at each in turn takes its part
+## (a hand part first, the pocket parts while holding it), and each bin stops
+## glowing once its part is carried while the others keep glowing. With
+## everything carried, the cone moves to the destinations.
+func pickup(label: String, owner: String, kinds: Array) -> bool:
 	var step: Dictionary=game.manual_progress.tracked()
 	expect(str(step.get("owner",""))==owner,label+": the tracked step is "+owner+"'s (%s p%s)"%[step.get("owner",""),step.get("page","")])
-	var bin: Node3D=game.bins[kind]
-	var front: Vector3=bin.global_transform*Vector3(0,.13,.27)
-	var facing: Vector3=bin.global_basis.z
-	var glow: Node3D=bin.get_node("ShelfPart") if bin.has_node("ShelfPart") else bin
-	await view_from(label+": above the aisle, away from the "+kind+" bin",front+facing*4+Vector3.UP*4)
-	expect(cue.source.get("bin","")==kind,label+": with empty hands the cue's source is the "+kind+" bin (got "+str(cue.source.get("bin",cue.source.get("loose",cue.source.get("build","none"))))+")")
-	expect(marker_over(Marker.bounds_of(glow)),label+": the cone hovers over the "+kind+" bin")
-	expect(cue.source_outline.focused==glow,label+": the "+kind+" bin glows")
-	var feet: Vector3=front+facing*1.25;feet.y=.025
-	await driver.stage_aim(label+": at the "+kind+" bin",front,feet)
-	await frames(2)
-	expect(game.target.get("type","")=="bin" and game.target.get("kind","")==kind,label+": aiming at the "+kind+" bin targets it")
-	expect(not cue.cue_marker.marker.visible and cue.source_outline.focused==null,label+": aimed at, the bin's pickup outline replaces the cue")
-	driver.tap(KEY_E)
-	await frames(3)
-	var held: String=game.model.find_item(kind,"pocket") if pocket else game.model.held_item()
-	expect(not held.is_empty() and game.model.items[held].kind==kind,label+": E at the bin takes a "+kind)
-	if held.is_empty():return false
-	expect(cue.source.is_empty() and not cue.placements().is_empty(),label+": holding it, the cue leaves the bin for the destinations")
+	var first: Node3D=game.bins[kinds[0]]
+	var wanted: Array=kinds.duplicate();wanted.sort()
+	await view_from(label+": above the aisle, away from the "+kinds[0]+" bin",first.global_transform*Vector3(0,.13,.27)+first.global_basis.z*4+Vector3.UP*4)
+	expect(source_kinds()==wanted,label+": with empty hands the cue's sources are the bins of "+", ".join(kinds)+" (got "+", ".join(source_kinds())+")")
+	expect(kinds.all(glows),label+": every bin of the trip glows at once")
+	expect(not cue.source.is_empty() and marker_over(Marker.bounds_of(cue.source.get("node"))),label+": the cone hovers over the nearest of them")
+	for n in kinds.size():
+		var kind: String=kinds[n]
+		var pocket: bool=game.model.definitions.parts[kind].carry_class=="pocket"
+		var bin: Node3D=game.bins[kind]
+		var front: Vector3=bin.global_transform*Vector3(0,.13,.27)
+		var feet: Vector3=front+bin.global_basis.z*1.25;feet.y=.025
+		await driver.stage_aim(label+": at the "+kind+" bin",front,feet)
+		await frames(2)
+		expect(game.target.get("type","")=="bin" and game.target.get("kind","")==kind,label+": aiming at the "+kind+" bin targets it")
+		expect(not cue.cue_marker.marker.visible and not glows(kind),label+": aimed at, the "+kind+" bin's pickup outline replaces the cue")
+		driver.tap(KEY_E)
+		await frames(3)
+		var held: String=game.model.find_item(kind,"pocket") if pocket else game.model.held_item()
+		expect(not held.is_empty() and game.model.items[held].kind==kind,label+": E at the bin takes a "+kind)
+		if held.is_empty():return false
+		var rest: Array=kinds.slice(n+1);rest.sort()
+		expect(source_kinds()==rest,label+": carrying the "+kind+", the cue's sources are "+(", ".join(rest) if not rest.is_empty() else "none")+" (got "+", ".join(source_kinds())+")")
+		if not rest.is_empty():expect(rest.all(glows),label+": the trip's other bins still glow")
+	expect(cue.source.is_empty() and not cue.placements().is_empty(),label+": carrying everything, the cue leaves the bins for the destinations")
 	var box: Variant=destination_bounds()
 	expect(box is AABB,label+": the destinations glow")
 	if not box is AABB:return false

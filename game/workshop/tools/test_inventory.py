@@ -53,7 +53,7 @@ ROUTINE = (
     'manual_placement_guidance_test',
     'placement_approach_test',  # F01's rail reaches its green seat from stands round the Foot cradle; refusals name things (playtest 2026-12-23).
     'sole_placement_test',  # P04's heel pad clicks in with the foot rolled: parts pushed in level under a clamp (geometry review, 2026-12-23).
-    'manual_pickup_cue_test',  # The cone points at the part's bin before pickup, then the destination (playtest 2026-12-22).
+    'manual_pickup_cue_test',  # Every bin of a step's hand work glows at once, the cone at the nearest, then the destination (playtests 2026-12-22, 2026-12-23).
     'manual_objectives_test',
     'manual_panel_test',
     'manual_progress_test',

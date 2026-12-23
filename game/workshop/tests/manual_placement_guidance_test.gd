@@ -6,20 +6,22 @@ const Guidance = preload("res://scripts/manual_placement_guidance.gd")
 const Marker = preload("res://scripts/manual_cue_marker.gd")
 class Progress extends RefCounted:
 	var current=0
+	var ticked=[]
 	var locked=false
 	var definition={"objectives":[{"op":"fit","slots":["bolt_a","bolt_b","pin"]},{"op":"seat","slot":"arm"},{"op":"seat","slot":"arm","via":{"machine":"crane","command":"lower"}}]}
 	func tracked() -> Dictionary:return {"owner":"frame","page":0,"definition":definition}
 	func status(_owner: String,_page: int) -> String:return "locked" if locked else "ready"
-	func evaluation(_owner: String,_page: int) -> Dictionary:return {"current":current}
+	func evaluation(_owner: String,_page: int) -> Dictionary:return {"current":current,"ticked":ticked}
 class Model extends RefCounted:
 	var assemblies={"frame":{"definition":"frame","slots":{"bolt_a":"","bolt_b":"","pin":"","arm":""}},"arm":{"definition":"arm","location":"loose","slots":{}}}
 	var items={"b1":{"kind":"bolt","location":"pocket"},"p1":{"kind":"pin","location":"pocket"}}
 	var blocked: Array=[]
 	var slots={"bolt_a":{"accepts":"bolt","pose_source":"bolt"},"bolt_b":{"accepts":"bolt","pose_source":"bolt"},"pin":{"accepts":"pin","pose_source":"pin"},"arm":{"assembly":"arm"}}
 	var pockets: Array[String]=["","","",""]
+	var selected_pocket=0
 	var held=""
 	var prepared=true
-	var definitions={"assemblies":{"arm":{},"frame":{}}}
+	var definitions={"assemblies":{"arm":{},"frame":{}},"parts":{"bolt":{"carry_class":"pocket"},"nut":{"carry_class":"pocket"},"pin":{"carry_class":"hand"}}}
 	func slot_definition(_owner: String,sid: String) -> Dictionary:return slots[sid]
 	func placement_error(_owner: String,sid: String,_what: String) -> String:return "Blocked" if sid in blocked else ""
 	func held_item() -> String:return held
@@ -209,45 +211,82 @@ func turn_cue(cue) -> void:
 	cue.cue_marker.clear()
 	expect(not cue.cue_marker.arc.visible,"Clearing the marker hides the arc too")
 
-## With nothing the objective takes in hand or pocket, the cue points at the
-## nearest place stocking it: a bin with stock, a loose part or a loose build.
+## The kinds (or loose parts and builds) the trip fetches from, sorted.
+func fetched(cue) -> Array:
+	var names: Array=cue.sources.map(func(found):return str(found.get("bin",found.get("loose",found.get("build","")))))
+	names.sort()
+	return names
+## The nodes the pickup glows are on, in the order of the cue's sources.
+func glowing(cue) -> Array:
+	return cue.source_outlines.map(func(outline):return outline.focused).filter(func(node):return node!=null)
+
+## With what the step's next stretch of hand work takes not all carried, the
+## cue points at where to get it, in one trip (playtest 2026-12-23): every short
+## pocket kind and one hand part glow at once, the marker over the nearest.
+## Here a bolt is a pocket part and the pin a hand part.
 func pickup_cue(cue) -> void:
 	game.targeting=null;game.equipment=null;game.builds={};game.held=""
 	game.manual_progress.current=0;game.components.uid=""
 	game.model.assemblies.frame.slots.bolt_a="";game.model.assemblies.frame.slots.bolt_b="";game.model.assemblies.frame.slots.pin=""
 	game.model.items={"b1":{"kind":"bolt","location":"bin"},"b2":{"kind":"bolt","location":"bin"},"p1":{"kind":"pin","location":"bin"}}
-	for kind in ["bolt","pin"]:
+	for kind in ["bolt","pin","nut"]:
 		var bin=StaticBody3D.new();game.add_child(bin);game.bins[kind]=bin
 		var face=MeshInstance3D.new();face.mesh=BoxMesh.new();face.mesh.size=Vector3(.4,.3,.5);bin.add_child(face)
-	game.bins.bolt.position=Vector3(10,0,0);game.bins.pin.position=Vector3(-10,0,0)
+	game.bins.bolt.position=Vector3(10,0,0);game.bins.pin.position=Vector3(-10,0,0);game.bins.nut.position=Vector3(0,0,12)
 	game.camera.position=Vector3(6,1,0);cue.update()
-	expect(cue.source.get("bin","")=="bolt" and cue.source.node==game.bins.bolt and cue.placements().is_empty(),"Empty hands: the cue's source is the nearest bin stocking a part the objective takes")
-	expect(cue.cue_marker.marker.visible and Vector2(cue.cue_marker.marker.global_position.x,cue.cue_marker.marker.global_position.z).is_equal_approx(Vector2(10,0)),"From afar, the cone hovers over that bin")
-	expect(cue.source_outline.focused==game.bins.bolt,"The bin glows as a cued control does")
+	expect(fetched(cue)==["bolt","pin"] and cue.source.get("bin","")=="bolt" and cue.source.node==game.bins.bolt and cue.placements().is_empty(),"Empty hands: every bin stocking a part of the trip is a source; the cue's is the nearest")
+	expect(glowing(cue)==[game.bins.bolt,game.bins.pin] and cue.source_outline.focused==game.bins.bolt,"Both bins glow at once, as cued controls do")
+	expect(cue.cue_marker.marker.visible and Vector2(cue.cue_marker.marker.global_position.x,cue.cue_marker.marker.global_position.z).is_equal_approx(Vector2(10,0)),"From afar, the cone hovers over the nearest bin, not between them")
 	game.camera.position=Vector3(-6,1,0);cue.update()
-	expect(cue.source.get("bin","")=="pin","The nearest of the bins stocking any part the objective takes")
+	expect(cue.source.get("bin","")=="pin" and glowing(cue)==[game.bins.pin,game.bins.bolt],"The cone follows the nearest; both still glow")
 	game.model.put("p1","installed");cue.update()
-	expect(cue.source.get("bin","")=="bolt","An empty bin is never cued")
+	expect(fetched(cue)==["bolt"],"An empty bin is never cued")
 	game.model.slots.pin["requires"]=["bolt_a"];game.model.put("p1","bin");cue.update()
-	expect(cue.source.get("bin","")=="bolt","A part whose connection waits on another is not fetched yet")
+	expect(fetched(cue)==["bolt"],"A hand part whose connection waits on another is not fetched yet: no pocket part comes out while the hands are full")
 	game.model.slots.pin.erase("requires")
+	# A pocket part behind another connection of the trip (a screw behind its washer).
+	game.model.slots["nut"]={"accepts":"nut","pose_source":"bolt","requires":["bolt_a"]};game.model.assemblies.frame.slots["nut"]=""
+	game.model.items["n1"]={"kind":"nut","location":"bin"}
+	var objectives: Array=game.manual_progress.definition.objectives
+	objectives[0].slots.append("nut");cue.update()
+	expect(fetched(cue)==["bolt","nut","pin"] and glowing(cue).size()==3,"A pocket part whose connection waits on another of the trip comes on the same trip")
+	# The trip ends at the page's next machine objective, unless its state is already right.
+	var page: Array=objectives.duplicate()
+	game.manual_progress.definition.objectives=[{"op":"fit","slots":["bolt_a","bolt_b"]},{"op":"operate","machine":"crane","command":"lower"},{"op":"fit","slots":["pin","nut"]}]
+	cue.update()
+	expect(fetched(cue)==["bolt"],"The trip stops at a machine objective still to do")
+	game.manual_progress.ticked=[false,true,false];cue.update()
+	expect(fetched(cue)==["bolt","nut"],"A machine state already right is no step between; a later objective's hand part waits for its turn")
+	game.manual_progress.definition.objectives=page;game.manual_progress.ticked=[]
 	var part=RigidBody3D.new();game.add_child(part);part.position=Vector3(-4,0,0)
 	var mesh=MeshInstance3D.new();mesh.mesh=BoxMesh.new();part.add_child(mesh)
 	game.model.items["b3"]={"kind":"bolt","location":"loose"};game.loose={"b3":part};cue.update()
-	expect(cue.source.get("loose","")=="b3","A loose part nearer than any bin is the source")
+	expect(fetched(cue)==["b3","nut","pin"],"A loose part nearer than its bin is that kind's source")
 	game.loose={};game.model.items.erase("b3");part.queue_free()
 	game.target={"type":"bin","kind":"pin"};cue.update()
-	expect(cue.source.get("bin","")=="pin" and cue.source_outline.focused==null and not cue.cue_marker.marker.visible,"Aiming at the cued bin hands over to its pickup outline")
+	expect(cue.source.get("bin","")=="pin" and cue.source_outline.focused==null and not cue.cue_marker.marker.visible and game.bins.bolt in glowing(cue),"Aiming at the cued bin hands over to its pickup outline; the trip's other bins keep glowing")
 	game.target={}
 	game.model.put("b1","pocket");game.model.pockets[2]="bolt";cue.update()
-	expect(cue.source.is_empty() and sids(cue)==["bolt_a","bolt_b"],"A part the objective takes in a pocket, though another is selected, counts as in hand: its destinations glow")
-	game.model.put("b1","bin");game.model.pockets[2]=""
-	game.model.put("b1","held");game.model.held="b1";game.components.uid="b1";cue.update()
-	expect(cue.source.is_empty() and sids(cue)==["bolt_a","bolt_b"],"Holding the part, the cue is on its destinations")
-	game.model.put("b1","bin");game.model.held="";game.components.uid=""
-	game.model.blocked=["bolt_a","bolt_b","pin"];game.model.put("b1","held");game.model.held="b1";cue.update()
-	expect(cue.source.is_empty(),"A held part the objective takes is never fetched again, even where its seat refuses it now")
-	game.model.blocked=[];game.model.put("b1","bin");game.model.held=""
+	expect(fetched(cue)==["bolt","nut","pin"],"A stack short of what the trip fits is topped up on the same trip")
+	game.model.put("b2","pocket");cue.update()
+	expect(fetched(cue)==["nut","pin"],"A kind stops glowing once the pocket holds all the trip fits")
+	game.model.put("n1","pocket");game.model.pockets[1]="nut";cue.update()
+	expect(fetched(cue)==["pin"],"Every pocket kind carried: only the hand part is left")
+	game.model.put("p1","held");game.model.held="p1";game.components.uid="p1";cue.update()
+	expect(cue.sources.is_empty() and cue.source.is_empty() and sids(cue)==["pin"] and shown(cue)==1,"Carrying everything, the cue moves to the destinations")
+	game.model.blocked=["bolt_a","bolt_b","pin"];cue.update()
+	expect(cue.sources.is_empty(),"A held part the objective takes is never fetched again, even where its seat refuses it now")
+	game.model.blocked=[];game.model.put("p1","bin");game.model.held="";game.components.uid=""
+	# Pockets full: taking a new kind swaps out the selected stack.
+	for uid in ["b1","b2","n1"]:game.model.put(uid,"bin")
+	for i in 4:game.model.pockets[i]=["x","y","z","w"][i]
+	game.model.selected_pocket=0;cue.update()
+	expect(fetched(cue)==["bolt","pin"],"With every pocket full, one new kind comes, swapping out the selected stack")
+	game.model.pockets[0]="bolt";game.model.put("b1","pocket");game.model.put("b2","pocket");cue.update()
+	expect(fetched(cue)==["pin"],"but never in place of a stack the trip could fit now")
+	for i in 4:game.model.pockets[i]=""
+	for uid in ["b1","b2"]:game.model.put(uid,"bin")
+	objectives[0].slots.erase("nut");game.model.slots.erase("nut");game.model.assemblies.frame.slots.erase("nut");game.model.items.erase("n1")
 	game.manual_progress.current=1;game.model.assemblies.arm.location="loose";game.builds={"arm":{}};game.model.slots.arm["milestone"]="prepared"
 	var arm_body=Node3D.new();game.add_child(arm_body);arm_body.position=Vector3(0,0,-8);game.bodies.arm=arm_body
 	cue.update()
