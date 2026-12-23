@@ -342,11 +342,11 @@ Colours follow language B1.
 | Kit table | Steel parts table: SHS 60 legs on base plates with levelling feet, an apron, a deck top with a black rubber mat, and a lower shelf. Footprint and 0.80 top unchanged | Floor | Slate frame, deck grey top |
 
 **As built (look pass, 2026-12-23).** `scripts/foot_cradle_look.gd` draws every row from the
-`foot_jig` layout data with the platform kit's builder: merged per finish, one mesh per group
+`foot_jig` layout data with the shared rig builder (`scripts/rig_builder.gd`): one mesh per group
 that moves as one (fixed frame, ring rotor with the yoke's hub plate, beam frame, each rear jaw
-bar, toe carriage, core prop), bolt heads merged into the steel finish. The slewing ring and the
-head's guide rails are the rig kit GLBs, merged into the same meshes. Measured: 12.3k triangles
-and 26 draw calls (24, plus the FOOT CRADLE sign's 2), against 50k and 30; the handles are
+bar, toe carriage, core prop), bolt heads included. The slewing ring and the
+head's guide rails are the rig kit GLBs, merged into the same meshes. Measured: 12.4k triangles
+and 12 draw calls (10, plus the FOOT CRADLE sign's 2), against 50k and 30; the handles are
 counted separately (language B9). Collision is unchanged: the roll head, both beams, the toe
 carriage bar, and the kit table's box. `rig_support_chain_test` requires the pieces and walks
 each to the floor at home, rolled 90° with the carriage at STOW and the prop up, and at JOINED

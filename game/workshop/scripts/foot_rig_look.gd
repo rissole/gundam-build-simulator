@@ -6,7 +6,7 @@ extends RefCounted
 ## pose: rig_support_chain_test walks the chains parked, at handover,
 ## travelling and turned at the leg rig.
 ##
-## Moving groups, one draw call each (tinted_kit.gd):
+## Moving groups, one draw call each (rig_builder.gd):
 ## - PitLiftDeck: the deck with rail stubs on four screws; it carries the
 ##   bogie, mast and cradle down into the pit (park).
 ## - FootRigBogie: side sills on four flanged wheels, plated over from the
@@ -22,10 +22,8 @@ extends RefCounted
 ## Sizes come from the layout (the bogie's envelope, the pit, the route, the
 ## foot cradle's clamp beams, the console); the constants below are this
 ## drawing's own sections and offsets, none of them a place in the hangar.
-const Kit = preload("res://scripts/tinted_kit.gd")
+const Kit = preload("res://scripts/rig_builder.gd")
 const Layout = preload("res://scripts/hangar_layout.gd")
-const CYLINDER = preload("res://assets/rig-kit/cylinder.glb")
-const VALVE_BLOCK = preload("res://assets/rig-kit/valve_block.glb")
 
 ## Guides: centres from the route's centre line, section, the sole plates'
 ## pitch, and how far they run past the bogie's front at the leg rig.
@@ -298,7 +296,7 @@ func _bogie(kit: Kit) -> void:
 	kit.block("tank_gauge",Vector3(.255,top+.055,mz-.113),Vector3(.03,.05,.006),"chrome","tank")
 	# The valve block's ports face the mast, flush over the gearbox's front.
 	var valve := Vector3(-.17,box_top,mz-.02)
-	kit.fitting("valve_block",VALVE_BLOCK,Transform3D(Basis(Vector3.UP,PI),valve),"drive_gearbox")
+	kit.fitting("valve_block","valve_block",Transform3D(Basis(Vector3.UP,PI),valve),"drive_gearbox")
 	# Hose pairs from its ports down the gearbox's front and along the plating,
 	# clipped, to a bulkhead beside each cylinder (language B3 rule 6). The
 	# lift pair runs straight on; the tilt pair crosses to the east, the hose
@@ -356,7 +354,7 @@ func _mast(kit: Kit) -> void:
 				var s: float = TILT.scale;var base_y: float = HEAD-float(TILT.drop)
 				kit.span("tilt_hanger",Vector3(ear-.03,base_y-.083,-.03),Vector3(ear,0,.03),"moving","mast_head")
 				kit.span("tilt_shelf",Vector3(ear-.03,base_y-.1*s-.02,-.05),Vector3(float(TILT.x)+.065,base_y-.1*s,.05),"moving","tilt_hanger")
-				kit.fitting("tilt_base",CYLINDER,Transform3D(Basis.from_scale(Vector3.ONE*s),Vector3(TILT.x,base_y,0)),"tilt_shelf",["BaseClevis"])
+				kit.fitting("tilt_base","cylinder",Transform3D(Basis.from_scale(Vector3.ONE*s),Vector3(TILT.x,base_y,0)),"tilt_shelf",["BaseClevis"])
 
 # Cradle ---------------------------------------------------------------------
 ## In the support's frame (the carrier's GuidedSoleCradle node): a torque tube
@@ -413,22 +411,15 @@ func _cradle(kit: Kit, node: Node3D, spec: Dictionary) -> void:
 func _tilt() -> void:
 	tilt_root = Node3D.new();tilt_root.name = "TiltCylinder";stages[2].add_child(tilt_root)
 	tilt_root.transform = Transform3D(Basis.from_scale(Vector3.ONE*float(TILT.scale)),Vector3(TILT.x,HEAD-float(TILT.drop),0))
-	tilt_barrel = Kit.fused(CYLINDER,"Barrel");tilt_root.add_child(tilt_barrel)
-	tilt_rod = Kit.fused(CYLINDER,"Rod");tilt_barrel.add_child(tilt_rod)
-	_declare(tilt_barrel,"tilt_barrel","tilt_base")
-	_declare(tilt_rod,"tilt_rod","tilt_barrel")
-
-## One piece for a fused kit node: its mesh bounds, in its own frame.
-static func _declare(node: MeshInstance3D, id: String, carried_by: String) -> void:
-	var bounds: AABB = node.mesh.get_aabb()
-	node.set_meta("platform_kit_pieces",[{"id":id,"xf":Transform3D(Basis.IDENTITY,bounds.get_center()),"size":bounds.size,"carried_by":carried_by,"role":"frame"}])
+	tilt_barrel = Kit.moving_part(tilt_root,"cylinder","Barrel","tilt_barrel","tilt_base")
+	tilt_rod = Kit.moving_part(tilt_barrel,"cylinder","Rod","tilt_rod","tilt_barrel")
 
 # Drag chain -----------------------------------------------------------------
 func _chain() -> void:
 	chain = MultiMeshInstance3D.new();chain.name = "DragChain";rig.add_child(chain)
 	var links := MultiMesh.new();links.transform_format = MultiMesh.TRANSFORM_3D
-	links.mesh = Kit.tinted(Kit.plain_box(CHAIN.link),0,"grip");links.instance_count = int(CHAIN.count)
-	chain.multimesh = links;chain.material_override = Kit.rig_material()
+	links.mesh = Kit.painted(Kit.plain_box(CHAIN.link),"grip");links.instance_count = int(CHAIN.count)
+	chain.multimesh = links
 	chain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 ## The upper run's length with the tow point at `tow_z` and the chain flat:

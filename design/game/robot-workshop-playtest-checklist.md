@@ -370,7 +370,9 @@ points), `run_review.py` (data rules, the cases the diff touches, the geometry r
 four foot stages). `foot_rig_test` also reads every drawn piece of the roll frame against the
 foot's collision boxes, and against sole pallet #1 (plate, lift lugs, pins) and the drawn foot
 rig raised to HANDOVER.
-Measured 12.3k triangles and 26 draw calls (budget 50k and 30). An agent looked at windowed
+Measured 12.4k triangles and 12 draw calls (budget 50k and 30; 26 before the shared rig
+builder, which also made the pit and stow bands safety yellow, the hoses and grips a little
+flatter black, and lets hoses, bolts and jaws cast shadows). An agent looked at windowed
 screenshots beside the concept; you haven't seen them.
 
 Fix pass after review (same day): the shafts moved under the beams, clear of the pallet's lift

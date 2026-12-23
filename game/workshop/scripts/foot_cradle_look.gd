@@ -1,38 +1,23 @@
-extends "res://scripts/platform_kit.gd"
+extends "res://scripts/rig_builder.gd"
 ## The Foot cradle's structure and look (design/game/rig-redesign/foot.md,
 ## "Foot jig" table; language Part B): the roll head column on its base plate,
 ## the head carriage on guide rails with the slewing ring, the beam yoke, the
 ## clamp beams with their haunch and rail, the rear jaw bars, the toe carriage,
 ## the lead screw, the core prop, the pit plate with its nosing and the kit
-## table. Drawn from the foot_jig layout data and merged per finish into one
-## mesh per group that moves as one (the fixed frame, the ring's rotor, the
-## beam frame, each rear jaw bar, the toe carriage, the core prop). Every piece
+## table. Drawn from the foot_jig layout data with rig_builder.gd, one mesh per
+## group that moves as one (the fixed frame, the ring's rotor, the beam frame,
+## each rear jaw bar, the toe carriage, the core prop). Every piece
 ## names what carries it, so rig_support_chain_test walks each chain to the
 ## floor, and records its box, so foot_rig_test reads every piece of the roll
 ## frame against the foot and the sole pallet. Standard fittings (the slewing
 ## ring, the head's guide rails) are rig kit GLBs merged into the same meshes.
 ## Nothing here collides: the cradle keeps its own solids (foot_jig.gd).
-const Dressing = preload("res://scripts/hangar_dressing.gd")
+
 ## The foot rig's drawing: its guides, wheel flanges and chain tray cross the pit's edge.
 const RigLook = preload("res://scripts/foot_rig_look.gd")
-## The handle kit's models: where the roll lever's valve block has its ports.
-const RigKit = preload("res://scripts/rig_kit.gd")
-const KIT_DIR := "res://assets/rig-kit/"
-## Rig kit paint names -> finish roles.
-const PAINT := {"slate":"frame","deep_slate":"foundation","deck":"deck","yellow":"moving","ochre":"rail",
-	"steel":"metal","steel_thread":"metal","bronze":"metal","graphite":"grip","rubber":"grip"}
-## Rig kit node -> the part of its fitting it belongs to (file names, never shown).
-const PARTS := {"SlewingRing":"stator","Pinion":"stator","Rotor":"rotor","RailCarriage":"rail","Carriage":"block"}
 const HOSE := .0125
-## One hazard tile: two 100 mm bands at 45 degrees (language B1).
-const BAND_TILE := .2828
-
-static var _fittings: Dictionary = {}
-static var _hazard: StandardMaterial3D
-static var _rubber_paint: StandardMaterial3D
-static var _bolt: ArrayMesh
-var _stripes: SurfaceTool
-var _rubber: SurfaceTool
+## Hazard stripes this long on a band's edge are 100 mm wide (language B2).
+const BAND := .1414
 
 # Shared dimensions (world unless noted; "local" is the beam frame, whose
 # origin is the roll pivot).
@@ -61,7 +46,7 @@ func build(jig: Node3D) -> void:
 	_kit_table()
 	finish()
 	begin(jig.roll_pivot,"FootCradleRotor")
-	fitting("ring_rotor","slewing_ring",Transform3D(Basis.IDENTITY,Vector3(0,0,mount-z0)),"ring_stator","rotor",["steel"])
+	fitting("ring_rotor","slewing_ring",Transform3D(Basis.IDENTITY,Vector3(0,0,mount-z0)),"ring_stator",["Rotor"],["steel"])
 	# The yoke's hub plate is the rotor's face: it stays when the beams fold away.
 	tube("yoke_hub",Vector3(0,0,rotor_face),Vector3(0,0,rotor_face+.03),.34,"moving","ring_rotor",20)
 	finish()
@@ -69,135 +54,6 @@ func build(jig: Node3D) -> void:
 	_jaw_bars(jig)
 	_toe_carriage(jig)
 	_prop(jig)
-
-# Groups -------------------------------------------------------------------
-## Commit the group, with its rubber and its hazard faces.
-func finish() -> void:
-	if group == null:return
-	var node := group
-	super()
-	if _rubber != null:
-		node.add_child(_drawn("Kit_rubber",_rubber.commit(),rubber()));_rubber = null
-	if _stripes != null:
-		_stripes.index()
-		node.add_child(_drawn("Kit_hazard",_stripes.commit(),hazard()));_stripes = null
-
-static func _drawn(title: String, mesh: Mesh, paint: Material) -> MeshInstance3D:
-	var node := MeshInstance3D.new();node.name = title;node.mesh = mesh;node.material_override = paint
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;node.set_meta("platform_kit_mesh",true)
-	return node
-
-## Rubber (hoses, the table mat, the prop's well) is plain matte black: the
-## painted finishes mottle thin dark pieces.
-func _add(role: String, mesh: Mesh, xf: Transform3D) -> void:
-	if role != "rubber":
-		super(role,mesh,xf);return
-	if _rubber == null:
-		_rubber = SurfaceTool.new();_rubber.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_rubber.append_from(mesh,0,xf)
-
-static func rubber() -> StandardMaterial3D:
-	if _rubber_paint == null:
-		_rubber_paint = StandardMaterial3D.new();_rubber_paint.albedo_color = Color("24272b");_rubber_paint.roughness = .92
-	return _rubber_paint
-
-## A hex bolt head standing on a face at `at`, its axis along `normal`:
-## machined steel, or painted over with the member it holds (`role`).
-func bolt(at: Vector3, normal: Vector3, scale: float = 1.0, role: String = "metal") -> void:
-	var y := normal.normalized()
-	var x := (Vector3.UP.cross(y) if absf(y.y) < .99 else Vector3.RIGHT).normalized()
-	if _bolt == null:_bolt = _tube_mesh(.012,.013,6)
-	_add(role,_bolt,Transform3D(Basis(x,y,x.cross(y).normalized())*Basis.from_scale(Vector3.ONE*scale),at+y*.006*scale))
-
-## Black and yellow bands on one face: a quad at `xf` (its x and y span the
-## face, +z faces out), `size` metres.
-func stripes(xf: Transform3D, size: Vector2) -> void:
-	if _stripes == null:
-		_stripes = SurfaceTool.new();_stripes.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var h := size/2
-	var corners: Array[Vector2] = [Vector2(-h.x,-h.y),Vector2(h.x,-h.y),Vector2(h.x,h.y),Vector2(-h.x,h.y)]
-	var normal := xf.basis.z.normalized()
-	for tri: Array in [[0,1,2],[0,2,3]]:
-		var order: Array = tri
-		var p: Array = order.map(func(i):return xf*Vector3(corners[i].x,corners[i].y,0))
-		# Godot's front winding is clockwise.
-		if (p[1]-p[0]).cross(p[2]-p[0]).dot(normal) > 0:order = [tri[0],tri[2],tri[1]]
-		for i: int in order:
-			_stripes.set_normal(normal);_stripes.set_uv(corners[i]/BAND_TILE)
-			_stripes.add_vertex(xf*Vector3(corners[i].x,corners[i].y,0))
-
-## The hangar's hazard bands (hangar_dressing.gd), on this look's metric face UVs.
-static func hazard() -> StandardMaterial3D:
-	if _hazard != null:return _hazard
-	_hazard = StandardMaterial3D.new();_hazard.albedo_texture = Dressing.hazard_texture()
-	_hazard.roughness = .6;_hazard.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	return _hazard
-
-## A deck plate (tread on its top face), with shallow pockets in the top face
-## (slots) if any. It leaves out the deck finish's painted border, which the
-## shader draws from each face's half-extents: on the cradle that ochre stays
-## with the nosing.
-func deck_plate(id: String, center: Vector3, size: Vector3, carried_by: String, pockets: Array = [], bevel: float = .002) -> void:
-	var xf := Transform3D(Basis.IDENTITY,center)
-	var arrays: Array = Geometry.box(size,bevel,{} if pockets.is_empty() else {"1+":pockets}).surface_get_arrays(0)
-	var half: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
-	for i in half.size():half[i] += Vector2.ONE
-	arrays[Mesh.ARRAY_TEX_UV2] = half
-	var mesh := ArrayMesh.new();mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-	_add("deck",mesh,xf)
-	_piece(id,xf,size,carried_by,"deck")
-
-## A rig kit GLB merged into this group's finishes at `xf`: one `part` of it
-## (PARTS: its fixed body, or one moving part), less the paints in `drop`.
-## One piece, the box round what was taken.
-func fitting(id: String, file: String, xf: Transform3D, carried_by: String, part: String, drop: Array = []) -> void:
-	var bounds := AABB();var found := false
-	for surface: Dictionary in _fitting(file):
-		if PARTS.get(surface.node,"") != part or surface.paint in drop:continue
-		_add(PAINT[surface.paint],surface.mesh,xf*surface.xf)
-		var box: AABB = surface.xf*surface.mesh.get_aabb()
-		bounds = bounds.merge(box) if found else box
-		found = true
-	if not found:
-		push_error("Rig kit %s has no %s"%[file,part]);return
-	_piece(id,xf*Transform3D(Basis.IDENTITY,bounds.get_center()),bounds.size,carried_by,"frame")
-
-static func _fitting(file: String) -> Array:
-	if _fittings.has(file):return _fittings[file]
-	var scene: Node = (load(KIT_DIR+file+".glb") as PackedScene).instantiate()
-	var parts: Array = []
-	_collect(scene,Transform3D.IDENTITY,parts)
-	scene.free()
-	_fittings[file] = parts
-	return parts
-
-static func _collect(node: Node, xf: Transform3D, parts: Array) -> void:
-	var here: Transform3D = xf*(node as Node3D).transform if node is Node3D else xf
-	if node is MeshInstance3D and node.mesh != null:
-		for s in node.mesh.get_surface_count():
-			var paint: Material = node.mesh.surface_get_material(s)
-			var paint_name := str(paint.resource_name) if paint != null else ""
-			parts.append({"node":str(node.name),"paint":paint_name if PAINT.has(paint_name) else "slate","xf":here,"mesh":_finished(node.mesh,s)})
-	for child in node.get_children():_collect(child,here,parts)
-
-## One kit surface in the finish shader's vertex format: metric UVs, no
-## flange lines (small UV2), no chips (alpha 0), tangents for its grain.
-static func _finished(mesh: Mesh, s: int) -> ArrayMesh:
-	var arrays: Array = mesh.surface_get_arrays(s)
-	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-	var indices: Variant = arrays[Mesh.ARRAY_INDEX]
-	var count: int = indices.size() if indices != null else vertices.size()
-	var surface := SurfaceTool.new();surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for k in count:
-		var i: int = indices[k] if indices != null else k
-		var p := vertices[i];var n := normals[i]
-		var axis := n.abs().max_axis_index()
-		surface.set_normal(n);surface.set_color(Color(1,1,1,0))
-		surface.set_uv(Vector2(p[(axis+1)%3],p[(axis+2)%3]));surface.set_uv2(Vector2(.05,.05))
-		surface.add_vertex(p)
-	surface.index();surface.generate_tangents()
-	return surface.commit()
 
 ## A lead screw along z about its own axis: a core with one raised thread of
 ## `lead` metres per turn, so it reads as turning.
@@ -222,8 +78,8 @@ static func screw_mesh(length: float, radius: float, lead: float) -> ArrayMesh:
 	return surface.commit()
 
 func _mesh(parent: Node3D, title: String, mesh: Mesh, role: String, at: Vector3) -> MeshInstance3D:
-	var node := MeshInstance3D.new();node.name = title;node.mesh = mesh;node.material_override = material(role)
-	if role in ["metal","grip"]:node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var node := MeshInstance3D.new();node.name = title;node.mesh = painted(mesh,role)
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Readable sibling names (ToeJaw, ToeJaw2): tests find them by name.
 	node.position = at;parent.add_child(node,true)
 	return node
@@ -266,7 +122,7 @@ func _roll_head(jig: Node3D) -> void:
 		var port := lever+Vector3(-from.x,from.y,-from.z)
 		var y: float = lever.y-.26+.032*k;var z: float = face-.04-.032*k;var x: float = ax-.045+.032*k
 		polyline("roll_hose%d"%k,[port,Vector3(port.x,y,port.z),Vector3(hx,y,port.z),Vector3(hx,y,z),Vector3(hx,hy,z),Vector3(x,hy,z),
-			Vector3(x,hy,face+.045),Vector3(x,ay+.585,face+.045),Vector3(x,ay+.585,motor),Vector3(x,ay+.54,motor)],HOSE,"rubber","head_column",3)
+			Vector3(x,hy,face+.045),Vector3(x,ay+.585,face+.045),Vector3(x,ay+.585,motor),Vector3(x,ay+.54,motor)],HOSE,"pad","head_column",3)
 	for y: float in [.9,1.25]:box("roll_hose_clip_%d"%int(y*100),Vector3(west-.016,y,face-.056),Vector3(.032,.03,.085),"frame","head_column")
 	box("roll_hose_clip_top",Vector3((west+ax)/2,top+.016,face-.056),Vector3(.03,.032,.085),"frame","head_column")
 	# Guide rails and carriage blocks (kit) on the south face. Kept inside the
@@ -274,10 +130,10 @@ func _roll_head(jig: Node3D) -> void:
 	var along := Basis(Vector3(0,1,0),Vector3(0,0,1),Vector3(1,0,0))
 	for side: int in [-1,1]:
 		var name := "w" if side < 0 else "e";var x: float = ax+side*.40
-		fitting("head_rail_"+name,"rail_carriage",Transform3D(along*Basis.from_scale(Vector3(.94,1,1)),Vector3(x,.99,face)),"head_column","rail")
-		for k in 2:fitting("head_block_%s%d"%[name,k],"rail_carriage",Transform3D(along,Vector3(x,.74+.56*k,face)),"head_rail_"+name,"block")
+		fitting("head_rail_"+name,"rail_carriage",Transform3D(along*Basis.from_scale(Vector3(.94,1,1)),Vector3(x,.99,face)),"head_column",["RailCarriage"])
+		for k in 2:fitting("head_block_%s%d"%[name,k],"rail_carriage",Transform3D(along,Vector3(x,.74+.56*k,face)),"head_rail_"+name,["Carriage"])
 	box("head_plate",Vector3(ax,(.62+ay+.55)/2,face+.106),Vector3(1.0,ay+.55-.62,.04),"frame","head_block_w0",Basis.IDENTITY,.006)
-	fitting("ring_stator","slewing_ring",Transform3D(Basis.IDENTITY,Vector3(ax,ay,mount)),"head_plate","stator")
+	fitting("ring_stator","slewing_ring",Transform3D(Basis.IDENTITY,Vector3(ax,ay,mount)),"head_plate",["SlewingRing","Pinion"])
 
 ## The pit under the cradle: a slotted floor plate in four panels inside a
 ## 50 mm yellow nosing, striped bands on the floor at both ends, the core
@@ -295,13 +151,15 @@ func _pit(jig: Node3D) -> void:
 		var slots: Array = []
 		for ix in 4:
 			for iz in 4:slots.append({"rect":Rect2(Vector2(size.z*((iz+.5)/4-.5)-.0175,size.x*((ix+.5)/4-.5)-.15),Vector2(.035,.30)),"depth":.005})
-		deck_plate("pit_plate_%d"%k,Vector3((x0+x1)/2,.0065,pz0+run*(k+.5)),size,"floor",slots)
+		var plate := Transform3D(Basis.IDENTITY,Vector3((x0+x1)/2,.0065,pz0+run*(k+.5)))
+		_add("deck",Geometry.box(size,.002,{"1+":slots}),plate)
+		_piece("pit_plate_%d"%k,plate,size,"floor","deck")
 	for side: int in [-1,1]:
 		var name := "w" if side < 0 else "e";var edge: float = x0 if side < 0 else x1
 		span("pit_nosing_"+name,Vector3(edge,.003,pz0-.05),Vector3(edge+side*.05,.016,pz1+.05),"moving","floor")
 		var end: float = pz0 if side < 0 else pz1
 		if side < 0:span("pit_nosing_n",Vector3(x0,.003,end),Vector3(x1,.016,end+side*.05),"moving","floor")
-		stripes(Transform3D(Basis(Vector3.RIGHT,Vector3.FORWARD,Vector3.UP),Vector3((x0+x1)/2,.0045,end+side*.12)),Vector2(x1-x0+.1,.1))
+		stripes("pit_band_"+name,Vector3((x0+x1)/2,.0045,end+side*.12),Vector3(0,0,-.05),Vector3((x0-x1)/2-.05,0,0),BAND,"floor")
 	# The south nosing stops either side of what the foot rig runs across it:
 	# the chain tray, and each guide with the wheel flange inside it.
 	var tray: float = ax+float(RigLook.CHAIN.x);var gauge: float = RigLook.GAUGE;var rail: float = RigLook.RAIL.x/2
@@ -327,7 +185,7 @@ func _pit(jig: Node3D) -> void:
 	box("prop_collar_s",Vector3(mid.x,mid.y,hi.z+wall/2),Vector3(hi.x-lo.x+2*wall,tall,wall),"foundation","floor",Basis.IDENTITY,.002)
 	box("prop_collar_w",Vector3(lo.x-wall/2,mid.y,mid.z),Vector3(wall,tall,hi.z-lo.z),"foundation","floor",Basis.IDENTITY,.002)
 	box("prop_collar_e",Vector3(hi.x+wall/2,mid.y,mid.z),Vector3(wall,tall,hi.z-lo.z),"foundation","floor",Basis.IDENTITY,.002)
-	box("prop_well",Vector3(mid.x,.0085,mid.z),Vector3(hi.x-lo.x,.011,hi.z-lo.z),"rubber","floor",Basis.IDENTITY,.001)
+	box("prop_well",Vector3(mid.x,.0085,mid.z),Vector3(hi.x-lo.x,.011,hi.z-lo.z),"graphite","floor",Basis.IDENTITY,.001)
 	span("prop_cylinder",Vector3(ax-.13,lo.y-.22,lo.z-.005),Vector3(ax+.13,lo.y,pz+.13),"foundation","prop_collar_n")
 	# The duct runs to the base plate of the prop lever's post (the handle
 	# kit's column: its hose pair comes down its west face into the duct).
@@ -353,9 +211,9 @@ func _kit_table() -> void:
 	for iz in 2:
 		var z: float = [tz0+.05,tz1-.05][iz]
 		span("table_end_apron_%d"%iz,Vector3(x0+.02,height-.125,z-.03),Vector3(x1-.02,height-.045,z+.03),"frame","table_leg_0%d"%(iz*2))
-	deck_plate("table_shelf",Vector3(c.x,.21,c.z),Vector3(s.x-.05,.02,s.z-.05),"table_stretcher_0")
-	deck_plate("table_top",Vector3(c.x,height-.024,c.z),Vector3(s.x,.042,s.z),"table_leg_00",[],.003)
-	box("table_mat",Vector3(c.x,height-.0015,c.z),Vector3(s.x-.06,.003,s.z-.06),"rubber","table_top",Basis.IDENTITY,.001)
+	box("table_shelf",Vector3(c.x,.21,c.z),Vector3(s.x-.05,.02,s.z-.05),"deck","table_stretcher_0")
+	box("table_top",Vector3(c.x,height-.024,c.z),Vector3(s.x,.042,s.z),"deck","table_leg_00",Basis.IDENTITY,.003)
+	box("table_mat",Vector3(c.x,height-.0015,c.z),Vector3(s.x-.06,.003,s.z-.06),"graphite","table_top",Basis.IDENTITY,.001)
 
 # Beam frame -----------------------------------------------------------------
 ## Everything that rolls with the beams: the yoke on the rotor, both beams
@@ -406,7 +264,7 @@ func _beam_frame(jig: Node3D) -> void:
 		var joined: float = float(c.z_joined)-z0+float(c.size[2])/2
 		span("beam_rail_"+name,Vector3(side*bx-.017,beam_top,stow-.07),Vector3(side*bx+.017,beam_top+.016,joined+.07),"metal","beam_"+name)
 		span("stow_stop_"+name,Vector3(side*inner+side*.005,beam_top,stow-.05),Vector3(side*outer-side*.005,beam_top+.08,stow-.002),"frame","beam_"+name)
-		stripes(Transform3D(Basis.IDENTITY,Vector3(side*bx,beam_top+.04,stow-.001)),Vector2(bw-.014,.074))
+		stripes("stow_band_"+name,Vector3(side*bx,beam_top+.04,stow-.001),Vector3(0,.037,0),Vector3(.007-bw/2,0,0),BAND,"stow_stop_"+name)
 		# A wear plate under each rear jaw; the jaw slides out across it.
 		for k in spec.rear_jaws.z.size():
 			var z: float = float(spec.rear_jaws.z[k])-z0

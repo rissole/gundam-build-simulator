@@ -69,13 +69,25 @@ selector, hand wheel, toggle clamp, grab handle) that you hold E on and move
 `foot_jig_input_test` does the same for the foot jig and the console's lift.
 Design: [language](../../design/game/rig-redesign/language.md) Part A.
 
+**Rig look.** A rig's drawn structure is a `scripts/<rig>_look.gd` over the shared
+builder, `scripts/rig_builder.gd` (the platform kit, merged). For each group that
+moves as one: `kit.begin(node)`, then pieces in the node's own space, then
+`kit.finish()`; the group is one draw call whatever its colours.
+- Every piece takes an id, a palette role (`ROLES` in `platform_kit.gd`: `frame`,
+  `foundation`, `moving`, `metal`, `pad`…) and what carries it (another piece's id
+  or `"floor"`). `box` / `span` are chamfered, `block` / `block_span` plain; also
+  `tube`, `polyline` (hoses), `prism`, `gusset`, `bolt`, `stripes`, `base_plate`.
+- Rig kit models: `kit.fitting(id, "slewing_ring", at, carried_by, ["Rotor"])` folds
+  nodes into the group; `Kit.moving_part(parent, "cylinder", "Rod", id, carried_by)`
+  is a node you pose yourself; `Kit.painted(mesh, role)` paints a mesh of your own.
+- `scripts/rig_kit.gd` loads the GLBs and holds the one material of structure,
+  kit models and handles (`rig_finish.gdshader`, painted by vertex colour). A new
+  colour is a line in `ROLES`; a new kit material name also one in `MATERIALS`.
+
 **Foot cradle look.** `scripts/foot_cradle_look.gd` draws the Foot cradle from the
-`foot_jig` layout data with the platform kit's builder: the roll head on its base
+`foot_jig` layout data: the roll head on its base
 plate, the slewing ring, the yoke and clamp beams, the rear jaw bars, the toe
-carriage and its lead screw, the core prop, the pit plate and the kit table. It
-merges per finish, one mesh per group that moves as one, bolt heads included, and
-merges the rig kit GLBs it uses from `assets/rig-kit/` (copies of
-`models/rig-kit/output/`). It adds no collision: `foot_jig.gd` keeps the cradle's
+carriage and its lead screw, the core prop, the pit plate and the kit table. It adds no collision: `foot_jig.gd` keeps the cradle's
 solids and builds the handles. `rig_support_chain_test` requires its pieces and
 walks each to the floor at both ends of every travel; `foot_rig_test` reads every
 piece on the roll frame against the foot's collision boxes and against sole

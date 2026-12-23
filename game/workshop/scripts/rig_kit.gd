@@ -1,37 +1,41 @@
 extends RefCounted
 ## The rig kit's models (models/rig-kit, the GLBs the game uses copied to
-## assets/rig-kit). Each mesh node of a kit GLB is folded into one surface
-## whose vertex colour carries the kit palette, so every part of every handle
-## draws with one shared material (rig_kit_finish.gdshader): a body, its
-## moving part and its post are three draw calls. Lamp lenses stay their own
+## assets/rig-kit), and the one paint of everything drawn for a rig. Each mesh
+## node of a kit GLB is folded into one surface whose vertex colour carries the
+## palette, so kit models, handles and built structure (rig_builder.gd) all draw
+## with one shared material (rig_finish.gdshader). Lamp lenses stay their own
 ## meshes: the owner swaps their material. Models keep the kit's conventions:
 ## metres, +Y up, the control's face on +Z, the origin at its mount point.
 const DIR := "res://assets/rig-kit/"
 const Surfaces = preload("res://scripts/hangar_surfaces.gd")
-const FINISH = preload("res://scripts/rig_kit_finish.gdshader")
-## Kit palette (models/rig-kit/NOTES.md): colour and finish (0 coated paint,
-## 0.5 rubber and grips, 1 bare steel).
-const PALETTE := {"slate":["58666b",0.0],"deep_slate":["39464b",0.0],"deck":["465359",0.0],"yellow":["f6ad22",0.0],
-	"ochre":["bb893b",0.0],"steel":["b3b9bf",1.0],"steel_thread":["b3b9bf",1.0],"bronze":["a9793a",1.0],
-	"graphite":["31363e",.5],"rubber":["1c2025",.5]}
+const FINISH = preload("res://scripts/rig_finish.gdshader")
+## The palette: colour, finish and chamfer by role.
+const ROLES = preload("res://scripts/platform_kit.gd").ROLES
+## The kit's material names (models/rig-kit/NOTES.md) by role.
+const MATERIALS := {"slate":"frame","deep_slate":"foundation","deck":"deck","yellow":"moving","ochre":"rail",
+	"steel":"metal","steel_thread":"metal","bronze":"bronze","graphite":"graphite","rubber":"pad"}
+## rig_finish.gdshader's vertex alpha for each of the palette's finishes.
+const CODES := [.8,0.0,.6,.4,.2]
 static var _models: Dictionary = {}
 static var _meshes: Dictionary = {}
 static var _material: ShaderMaterial
 
-## The one material of every kit part.
+## The one material of every rig mesh.
 static func material() -> ShaderMaterial:
 	if _material == null:
 		var maps: Dictionary = Surfaces.maps()
 		_material = ShaderMaterial.new();_material.shader = FINISH
 		_material.set_shader_parameter("grain_map",maps.paint)
 		_material.set_shader_parameter("rough_map",maps.roughness)
+		_material.set_shader_parameter("normal_map",maps.normal)
 	return _material
 
-## A finish as a vertex colour.
-static func color(finish: String) -> Color:
-	var spec: Array = PALETTE.get(finish,PALETTE.slate)
-	var result := Color(str(spec[0]));result.a = float(spec[1])
-	return result
+## A role, or a kit material by its own name, as a vertex colour.
+static func color(paint: String) -> Color:
+	var role: String = MATERIALS.get(paint,paint)
+	if not ROLES.has(role):push_error("Rig palette has no "+paint)
+	var spec: Array = ROLES.get(role,ROLES.frame)
+	return Color(Color(str(spec[0])),CODES[spec[1]])
 
 static func _model(model: String) -> Dictionary:
 	if _models.has(model):return _models[model]
@@ -52,6 +56,10 @@ static func _walk(node: Node, xform: Transform3D, nodes: Dictionary) -> void:
 ## Whether `model` has a node called `node`.
 static func has(model: String, node: String) -> bool:
 	return _model(model).has(node)
+
+## The names of `model`'s mesh nodes.
+static func parts(model: String) -> Array:
+	return _model(model).keys().filter(func(node):return _model(model)[node].mesh != null)
 
 ## Where `node` sits in its model at rest (the model's own frame).
 static func at(model: String, node: String) -> Transform3D:
@@ -104,11 +112,3 @@ static func lens(parent: Node3D, model: String, node: String, xform: Transform3D
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(instance)
 	return instance
-
-## Triangles of a kit model's nodes (for the budget report).
-static func triangles(model: String, nodes: Array) -> int:
-	var total := 0
-	for name in nodes:
-		var source: Mesh = _model(model)[name].mesh
-		for surface in source.get_surface_count():total += (source.surface_get_arrays(surface)[Mesh.ARRAY_INDEX] as PackedInt32Array).size()/3
-	return total

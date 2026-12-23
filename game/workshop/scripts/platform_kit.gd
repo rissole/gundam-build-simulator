@@ -16,7 +16,9 @@ const Geometry = preload("res://scripts/gantry_mesh.gd")
 const Surfaces = preload("res://scripts/hangar_surfaces.gd")
 const FINISH = preload("res://scripts/gantry_finish.gdshader")
 
-## Finishes (language B1, decision B13): paint, gantry shader finish, chamfer.
+## The one palette of rigs and platforms (language B1, decision B13): colour,
+## finish (gantry_finish.gdshader's; 4, matte rubber, is rig_finish.gdshader's
+## alone), chamfer. From graphite down they are for rigs (rig_builder.gd, rig_kit.gd).
 const ROLES := {
 	"frame": ["58666b",0,.012],      # slate structure
 	"foundation": ["39464b",0,.006], # base plates, foot plates, grout pads
@@ -24,7 +26,12 @@ const ROLES := {
 	"rail": ["bb893b",1,.005],       # ochre: fixed rails and stairs
 	"moving": ["f6ad22",1,.005],     # safety yellow: everything that moves, nosings
 	"metal": ["b3b9bf",3,.002],      # ram stages, anchors
-	"grip": ["31363e",0,.002],       # rail clamps, collars
+	"grip": ["31363e",0,.002],       # rail clamps, collars, jaws
+	"graphite": ["31363e",4,.002],   # soft grips: knobs, rims, sleeves, mats
+	"pad": ["1c2025",4,.004],        # rubber: pads, hoses
+	"chrome": ["d5d9dc",3,.001],     # ground rods
+	"bronze": ["a9793a",3,.001],     # nuts and bushes
+	"stripe": ["222526",1,.001],     # the black of a hazard stripe
 }
 ## Platform dimensions (language B6, kit R1/R3/S1/D1).
 const RAIL_TOP := 1.10
@@ -66,9 +73,17 @@ func begin(node: Node3D, name_prefix: String = "") -> void:
 	if group != null:finish()
 	group = node;_surfaces = {};_pieces = [];_group_name = name_prefix if not name_prefix.is_empty() else str(node.name)
 
-## Commit the current group: one MeshInstance3D per finish, pieces as meta.
+## Commit the current group: its meshes, and its pieces as meta.
 func finish() -> void:
 	if group == null:return
+	_draw()
+	var held: Array = group.get_meta("platform_kit_pieces",[])
+	held.append_array(_pieces)
+	group.set_meta("platform_kit_pieces",held)
+	group = null;_surfaces = {};_pieces = []
+
+## One MeshInstance3D per finish.
+func _draw() -> void:
 	for role in _surfaces:
 		var surface: SurfaceTool = _surfaces[role]
 		var mesh := MeshInstance3D.new();mesh.name = "Kit_"+role
@@ -76,10 +91,6 @@ func finish() -> void:
 		mesh.set_meta("platform_kit_mesh",true)
 		if role in ["metal","grip"]:mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		group.add_child(mesh)
-	var held: Array = group.get_meta("platform_kit_pieces",[])
-	held.append_array(_pieces)
-	group.set_meta("platform_kit_pieces",held)
-	group = null;_surfaces = {};_pieces = []
 
 func _add(role: String, mesh: Mesh, xf: Transform3D) -> void:
 	if not _surfaces.has(role):
@@ -145,12 +156,12 @@ func prism(id: String, outline: PackedVector2Array, xf: Transform3D, width: floa
 	var center := Vector3((lo.x+hi.x)/2,(lo.y+hi.y)/2,0)
 	_piece(id,xf*Transform3D(Basis.IDENTITY,center),Vector3(hi.x-lo.x,hi.y-lo.y,width),carried_by,role)
 
-static func _tri(surface: SurfaceTool, points: Array, normal: Vector3) -> void:
+static func _tri(surface: SurfaceTool, points: Array, normal: Vector3, half: Vector2 = Vector2.ONE) -> void:
 	if (points[1]-points[0]).cross(points[2]-points[0]).dot(normal) > 0:points.reverse()
 	var axis := normal.abs().max_axis_index();var u := (axis+1)%3;var v := (axis+2)%3
 	for p: Vector3 in points:
 		surface.set_normal(normal);surface.set_color(Color(1,1,1,0))
-		surface.set_uv(Vector2(p[u],p[v]));surface.set_uv2(Vector2(1,1))
+		surface.set_uv(Vector2(p[u],p[v]));surface.set_uv2(half)
 		surface.add_vertex(p)
 
 static func _tube_mesh(length: float, radius: float, sides: int) -> ArrayMesh:

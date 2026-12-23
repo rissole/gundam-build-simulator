@@ -4,7 +4,7 @@ extends RefCounted
 ## drawn, the pallet rest's frame and the right-foot store stand. Visual only,
 ## bar the collision slabs of the new rails and braces: seats, pad heights,
 ## twist locks and crane pick points stay where they were.
-const Kit = preload("res://scripts/tinted_kit.gd")
+const Kit = preload("res://scripts/rig_builder.gd")
 const FootSources = preload("res://scripts/foot_sources.gd")
 ## The foot's six grip pads (assets/foot-fa02/sources.json, whose source space
 ## is the pallet's sole frame): each seats in a black inlay on the pallet's
@@ -77,7 +77,7 @@ static func dress_body(body: Node3D, records: Array) -> MeshInstance3D:
 
 static func _instance(records: Array) -> MeshInstance3D:
 	var look := MeshInstance3D.new();look.name = "SolePalletLook"
-	look.mesh = pallet_mesh(records);look.material_override = Kit.rig_material()
+	look.mesh = pallet_mesh(records)
 	return look
 
 ## The pallet rest: two rails on four short legs with base plates, each leg

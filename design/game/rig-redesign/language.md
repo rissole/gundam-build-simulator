@@ -334,7 +334,8 @@ Its structural model pass is separate.
 
 The colours come from the accepted gantry finishes (`gantry_dressing.gd`) and
 the approved mobile platform (`models/mobile-platform/build.py`). Rigs use the
-gantry's finish shader (`gantry_finish.gdshader`) and surface maps.
+gantry's finish and surface maps, painted by vertex colour (`rig_finish.gdshader`);
+the table in code is `ROLES` in `platform_kit.gd`.
 
 | Role | Colour | Hex | From | Where |
 | --- | --- | --- | --- | --- |

@@ -205,10 +205,10 @@ its hand to the spec's own point, and something solid under every base.
   the models' nodes (`Lever`, `Pivot`, `Hand`), not copied into the game.
 
 - **One material.** Each mesh node is folded into one surface whose vertex
-  colour carries its palette material (RGB the colour; alpha the finish: 0
-  paint, 0.5 `graphite` and `rubber`, 1 `steel`), drawn by
-  `rig_kit_finish.gdshader` with the hangar's grain. A new palette material
-  needs a line in `rig_kit.gd` `PALETTE`. Lamp lenses stay separate meshes;
+  colour carries its palette material (RGB the colour, alpha the finish), drawn
+  by `rig_finish.gdshader` with the hangar's grain, the same material as the
+  rigs' built structure. A new palette material needs a line in `rig_kit.gd`
+  `MATERIALS`, naming its role in `platform_kit.gd` `ROLES`. Lamp lenses stay separate meshes;
   the game swaps their material (green, red, dark).
 - **What draws what** (`rig_controls.gd`; the moving node hangs under the
   handle's grip, so the cue glow outlines it; a lever's `Knob` alone hangs
@@ -293,7 +293,7 @@ language.md B5 now records them.
     stringer foot plate;
   - crank and T-handle sizes of the wheel (A8);
   - drag chain and hoses (B4: procedural);
-  - hazard stripes (a shader band, B2);
+  - hazard stripes (geometry: `rig_builder.gd` `stripes`);
   - the T1 gusset and pinch-edge tiles, which belong to the structure kit.
 - **The thread normal map** is a 12 mm visual pitch, separate from any game
   lead. It survives only if the integrator keeps `steel_thread` instead of
