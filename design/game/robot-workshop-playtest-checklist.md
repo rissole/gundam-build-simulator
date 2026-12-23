@@ -86,6 +86,9 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 
 ## Handle kit models — 2026-12-23
 
+After the merge the full suite found the core prop's kit post 0.44 m from the foot rolled
+60° (0.50 m needed): its lever, post and stand moved 0.10 m away from the pit together.
+
 Every hand control is drawn from the rig kit's Blender models
 ([NOTES, In the game](../../models/rig-kit/NOTES.md#in-the-game)) instead of placeholder
 boxes and cylinders: 38 handles on the foot cradle, the foot rig's console, the leg rig, the

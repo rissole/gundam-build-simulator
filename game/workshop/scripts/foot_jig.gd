@@ -142,7 +142,7 @@ func roll_lever() -> Vector3:
 	var head: Dictionary = spec.head
 	return Vector3(float(head.center[0])-float(head.size[0])/2+.14,.62,float(head.center[2])-float(head.size[2])/2-.075)
 ## H2's pivot, on its post east of the pit (world).
-func prop_post() -> Vector3:return Vector3(16.1,1.0,float(spec.prop.z))
+func prop_post() -> Vector3:return Vector3(16.2,1.0,float(spec.prop.z))
 ## H3's hub, off the west beam's outer face (beam frame).
 func wheel_hub() -> Vector3:
 	return Vector3(-float(spec.beams.x)-float(spec.beams.size[0])/2-.25,-.2,float(spec.carriage.z_joined)+.4-float(spec.head.center[2]))
@@ -166,11 +166,12 @@ func _hand_controls() -> void:
 		"lamp":true,"stand":Vector3(head_west-.45,.05,face_z-.8)})
 	game.sign_panel(self,"FOOT CRADLE",Vector3(axis.x+.25,1.22,face_z-.016),Vector2(.7,.16),26,.0015,PI)
 	# H2: the lever sticks out toward you from its post east of the pit: knob up,
-	# prop up. The post stands 0.5 m clear of the foot rolled 60° (equipment
-	# clearance) and over 0.75 m off the beams (layout limits).
+	# prop up. The kit column stands 0.13 m pit-side of the pivot, and still
+	# 0.5 m clear of the foot rolled 60° (equipment clearance) and over
+	# 0.75 m off the beams (layout limits).
 	var post := prop_post()
 	kit.add({"id":"prop","type":"jog","label":"Core prop","mount":self,"at":post,"basis":Basis(Vector3.UP,Vector3.RIGHT,Vector3.FORWARD),
-		"length":.4,"post":true,"hoses":true,"duct":false,"lamp":true,"stand":Vector3(17.0,.05,post.z)})
+		"length":.4,"post":true,"hoses":true,"duct":false,"lamp":true,"stand":Vector3(post.x+.9,.05,post.z)})
 	var c: Dictionary = spec.carriage
 	var beam_x: float = -float(spec.beams.x)-float(spec.beams.size[0])/2
 	var aisle := Basis(Vector3.BACK,Vector3.UP,Vector3.LEFT)
