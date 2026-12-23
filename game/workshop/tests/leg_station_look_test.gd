@@ -87,10 +87,10 @@ func run() -> void:
 	for x in stops:check("the table at %.2f"%x,{"index_x":x},false)
 	rail.index_x=float(s.station_x)
 	for value in [1.0,1.05,1.5,2.0]:check("walkways at %.2f"%value,{"gallery_l":value,"gallery_r":value},false)
-	# Release 4.1 to 4.9 is left out: there the strongbacks' fork nose passes up
-	# to 90 mm through the walkway deck at STOW and LOW, and did before this look
-	# (found in its review, 2026-12-23). The strongbacks' own fix adds it.
-	for value in [1.0,2.0,3.0,3.5,4.0,5.0]:check("clamps at release %.1f"%value,{"gallery_l":0.0,"gallery_r":0.0,"release":value},false)
+	# The struts fold past the deck's edge. The retracted noses' undrawn solids
+	# reach into the deck on the way; the drawn noses close inside their heads.
+	for walk in [1.0,0.0]:
+		for value in [1.0,2.0,3.0,3.5]+range(20).map(func(k):return 4.0+k*.05)+[5.0]:check("walkways at %.0f, clamps at release %.2f"%[walk,value],{"gallery_l":walk,"gallery_r":walk,"release":value},false)
 	handles("at home",{})
 	handles("carriage down, fork open",{"tail_carriage":0.0,"tail_quill":0.0})
 	handles("fork at HOLD, walkways between stops",{"tail_quill":.25,"gallery_l":.5,"gallery_r":1.5})
@@ -178,7 +178,7 @@ func _live(from: Array) -> Array:
 	for g in from:
 		if not g.node.is_visible_in_tree():continue
 		var boxes: Array=[]
-		for piece in g.node.get_meta("platform_kit_pieces"):
+		for piece in Chain.PlatformKit.pieces_of(g.node):
 			var box: Dictionary=Chain.obb(g.node.global_transform*piece.xf,piece.size)
 			box.id=str(piece.id);box.by=str(piece.carried_by);boxes.append(box)
 		out.append(_group(str(g.node.name),boxes))
@@ -242,13 +242,17 @@ func seats() -> void:
 		var under: AABB=kit.parts[id].under;var seat: Array=RigPanel.WALKWAY_SEAT[-1 if id=="walkway_l" else 1]
 		expect(absf(under.position.y-seat[2])<.002 and Vector2(under.get_center().x-seat[0],under.get_center().z-seat[1]).length()<.002,id+"'s block stands under its gate box "+str(under))
 
-## The thread's crests, read from the drawn mesh at two carriage heights: at any
-## one bearing they must move exactly as far as the carriage.
 func threads() -> void:
-	var points: PackedVector3Array=station.screws.multimesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-	var lead: float=station.SCREW.lead;var crest: float=float(station.SCREW.r)*1.25
+	var note:=thread_rides(station.screws.multimesh.mesh,float(station.SCREW.r)*1.25,station.SCREW.lead,station.screw_turn)
+	expect(note.is_empty(),"the lead screws' thread moves with the carriage"+note)
+
+## A lead screw's crests, read from the drawn mesh at two carriage heights: at
+## any one bearing they must move exactly as far as the carriage. Empty, or what
+## was found.
+static func thread_rides(mesh: Mesh, crest: float, lead: float, turned: Callable) -> String:
+	var points: PackedVector3Array=mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	var rows:=func(axis: float) -> Array:
-		var turn: Basis=station.screw_turn(axis);var found: Dictionary={}
+		var turn: Basis=turned.call(axis);var found: Dictionary={}
 		for p in points:
 			if absf(Vector2(p.x,p.y).length()-crest)>.0005:continue
 			var at: Vector3=turn*p
@@ -258,7 +262,8 @@ func threads() -> void:
 	var low: Array=rows.call(2.35);var high: Array=rows.call(2.35+lead*.2)
 	low.sort();high.sort()
 	var near:=func(value: float, among: Array) -> bool:return among.any(func(v):return minf(fposmod(v-value,lead),fposmod(value-v,lead))<.0011)
-	expect(low.size() in [2,3,4] and low.all(func(v):return near.call(v+lead*.2,high)) and not low.all(func(v):return near.call(v-lead*.2,high)),"the lead screws' thread moves with the carriage: %s, %.3f m up %s"%[str(low),lead*.2,str(high)])
+	if low.size() in [2,3,4] and low.all(func(v):return near.call(v+lead*.2,high)) and not low.all(func(v):return near.call(v-lead*.2,high)):return ""
+	return ": %s, %.3f m up %s"%[str(low),lead*.2,str(high)]
 
 var _handle_faces: Dictionary={}
 ## Every drawn handle mesh against every drawn piece, its levers at rest and

@@ -164,6 +164,11 @@ static func screw_mesh(length: float, radius: float, lead: float, per_turn := 8)
 	surface.index();surface.generate_tangents()
 	return surface.commit()
 
+## The turn of a screw_mesh() standing upright in a nut at height `y`: a
+## right-hand thread, whose crests climb with the nut.
+static func screw_turn(y: float, lead: float) -> Basis:
+	return Basis(Vector3.UP,-TAU*y/lead)*Basis(Vector3.RIGHT,-PI/2)
+
 # Rig kit models --------------------------------------------------------------
 ## Fold a rig kit model into the group at `xf` (its mount frame) as one piece:
 ## the mesh nodes `nodes` (all of them when empty), less the kit materials in

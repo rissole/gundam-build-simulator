@@ -100,7 +100,8 @@ solids (its `UNDRAWN` kinds) and calls `pose(records)` with each new pose;
 `dress_brace` once and `pose_brace` per stroke. Both hands draw the same meshes, the
 right one mirrored. `leg_holder_look_test` reads every piece against the other moving
 groups, the solids and the leg's triangles in every machine state and along each brace's
-stroke, so a new piece must clear them all.
+stroke, so a new piece must clear them all. A MultiMesh whose instances move lists its
+pieces through `platform_kit.gd` `pieces_of(node)`, which builds them only when a test asks.
 
 **Leg station look.** `scripts/leg_station_look.gd` draws the leg rig's foot clamp,
 table, walkways and leg cart, and the brackets their levers stand on.

@@ -120,16 +120,16 @@ Static structure is merged per material, and each moving group is one mesh.
 
 ### Holding equipment, as built (2026-12-23)
 
-`scripts/leg_holder_look.gd` draws the strongbacks, bay towers, hip clamp and braces, posed from `leg_cradle.gd`'s records and the braces' strokes. No solid, control or stop moved. 38.8k triangles in 35 draw calls with one leg's braces (budget 55k in 40); the other leg's braces add 4.8k in 13. `leg_holder_look_test` holds the budget and the clearances. Differences from the table:
+`scripts/leg_holder_look.gd` draws the strongbacks, bay towers, hip clamp and braces, posed from `leg_cradle.gd`'s records and the braces' strokes. No solid, control or stop moved. 43.7k triangles in 34 draw calls with one leg's braces locked (budget 55k in 40). A brace pad is its own draw until its brace locks, so the other leg's open braces add 4.8k in 13. The rig's drawn structure is 78k in 55 with one leg braced, 83k in 68 with both; the handles are extra. `leg_holder_look_test` holds the budget and the clearances. Differences from the table:
 
 | Table | Built | Why |
 | --- | --- | --- |
-| Trunnion socket and latch | One square locking sleeve that slides out of the slew drive over the first 2° of tilt | The trunnion arrives sideways; an open socket would point down once the leg stands |
+| Trunnion socket and latch | One square locking sleeve that slides out of the slew drive over the first 5.5° of tilt (about half a second) | The trunnion arrives sideways; an open socket would point down once the leg stands |
 | Hose festoon from the strongback to ⑦ | Hose couplings at the beam's foot end | ⑦ stays on the cart when the strongback lifts |
 | Nose drawn back through the beam (the solid) | Five stages that close inside the head | A drawn nose would cut the beam. The closed pad stands 0.08 m further out than its solid |
 | 12 anchors, 4 gussets per tower | 10 and 6 | The guide rails' feet take two anchor places; two gussets back the column outboard |
 | Hip clamp track buffers | At the parked end only | The leg cart's lane crosses the other end |
-| Hip clamp rails on the plinth | 16 mm high, broken where the lane rails cross | Both treads level, so either's wheels roll across |
+| Hip clamp rails on a flush plinth | Plinth 13.5 mm high over the floor's bay marks, rails 16 mm, both broken where the lane rails cross | Both treads level, so either's wheels roll across |
 | Handle on the hip clamp | A stowed crank on its clip | Parked, no control |
 | Brace pads and the ankle brace's arm where the solids are | Knee and beam pads on plungers that come in over the last 5 cm; the ankle arm outside the foot's side armour | The solids pass through the knee cap, the hip flange and the armour on their stroke |
 

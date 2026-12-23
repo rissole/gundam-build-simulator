@@ -657,10 +657,8 @@ func _pose_screws(axis: float) -> void:
 	for k in 2:
 		screws.multimesh.set_instance_transform(k,Transform3D(screw_turn(axis),held[k].xf.origin))
 
-## A lead screw's turn with the carriage at `axis`: both have the same
-## right-hand thread, which stays in the nut as it climbs. The mesh's axis is z.
-static func screw_turn(axis: float) -> Basis:
-	return Basis(Vector3.UP,-TAU*axis/float(SCREW.lead))*Basis(Vector3.RIGHT,-PI/2)
+## A lead screw's turn with the carriage at `axis`.
+static func screw_turn(axis: float) -> Basis:return Kit.screw_turn(axis,SCREW.lead)
 
 ## The chain hangs in one loop between its anchor on the leg and the carriage.
 func _pose_chain(axis: float) -> void:

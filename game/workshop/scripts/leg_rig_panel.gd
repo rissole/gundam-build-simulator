@@ -20,6 +20,11 @@ const CART_POST = Vector3(2.82,0,18.42)
 const CLAMP_POST = Vector3(2.1,0,-4.15)
 const WALKWAY_LEVER = Vector3(2.27,0,12.32)
 const TABLE_POST = Vector3(16.95,0,7.0)
+## Each tower's lever: outward from its lane, its height, and in from the base
+## plate's edge. TOWER_POST is its post's axis in from that edge, behind the
+## raked lever (leg_holder_look.gd leads the conduit down it).
+const TOWER_LEVER = Vector3(3.5,.7,.42)
+const TOWER_POST = .4928
 ## Where the valve blocks sit on what carries them, which leg_station_look.gd
 ## draws: the height of the lift's shelf and of the clamp levers' arms; per
 ## walkway side the block's x and z from the lever, and its height off the deck.
@@ -78,8 +83,8 @@ static func build(rail) -> void:
 	var towers: Dictionary=spec.towers
 	for lane in ["left","right"]:
 		var side: float=LANE_SIDE[lane]
-		var x: float=float(spec.lanes[lane])+side*3.5
-		var root=Vector3(x,.7,float(towers.base_z[0])+.42)
+		var x: float=float(spec.lanes[lane])+side*TOWER_LEVER.x
+		var root=Vector3(x,TOWER_LEVER.y,float(towers.base_z[0])+TOWER_LEVER.z)
 		kit.add({"id":"tower_"+lane,"type":"jog","label":"Tower","mount":rail,"at":root,"basis":_raked(Vector3(0,0,-1)),"post":true,
 			"stand":Vector3(x,.05,float(towers.base_z[0])-.4),"lamp":true})
 	# ⑦ One jog lever per strongback, raked toward you at the cart's foot end

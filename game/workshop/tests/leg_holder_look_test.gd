@@ -22,6 +22,7 @@ const FITS := [["nose_stage","nose_stage"],["nose_stage","head_"],["nose_stage",
 	["shoe_rod","brace_sleeve"],["plunger","plunger_bush"],["plunger","shoe_bar"]]
 ## Drawn over a solid it belongs with: the beam's doublers lie on the cart's
 ## seats, the tower lever's post goes through the base plate, the hip clamp's floor track is flush under the cart's wheels.
+const StationTest = preload("res://tests/leg_station_look_test.gd")
 const ON_SOLID := {"tower_conduit":["PostCollision"],"track_":["floor","CradleWheel"],"beam":["CradleSeat"],"tower_grout":["floor","PostCollision"],"tower_base":["floor","PostCollision"],"clamp_wheel":["floor"]}
 const LYING := {"travel_z":14.5,"tilt_deg":0.0,"rise_m":0.0,"release":0.0,"headstock":0.0,"roll_height_m":0.0,"roll_deg":0.0,"gallery_l":0.0,"gallery_r":0.0}
 var rail: Node
@@ -36,7 +37,7 @@ func states() -> Array:
 	for release in [3.0,3.5,4.0,4.5]:out.append(["released %.1f at the station"%release,{"headstock":1.0,"release":release}])
 	for release in [3.5,4.0,4.5]:out.append(["released %.1f under the LOW walkways"%release,{"headstock":1.0,"release":release,"gallery_l":1.0,"gallery_r":1.0}])
 	for z in [20.1,bay-1.5,bay-.5,bay-.05,bay]:out.append(["cart at z %.2f"%z,{"travel_z":z}])
-	for tilt in [1.0,2.0,15.0,45.0,75.0,90.0]:out.append(["tilted %.0f"%tilt,{"travel_z":bay,"tilt_deg":tilt}])
+	for tilt in [1.0,2.0,3.5,5.0,6.0,15.0,45.0,75.0,90.0]:out.append(["tilted %.0f"%tilt,{"travel_z":bay,"tilt_deg":tilt}])
 	for rise in [.5,1.0]:out.append(["raised %.1f"%rise,{"travel_z":bay,"tilt_deg":90.0,"rise_m":rise*float(rail.spec.dock_rise)}])
 	for release in [.5,1.0,1.5,2.0,2.5,3.0,3.25,3.5,4.0,4.5,5.0]:out.append(["released %.2f"%release,{"travel_z":bay,"tilt_deg":90.0,"rise_m":float(rail.spec.dock_rise),"release":release}])
 	out.append(["folded, half down",{"travel_z":bay,"tilt_deg":45.0,"release":5.0}])
@@ -97,7 +98,7 @@ func drawn_groups(nodes: Array=[]) -> Array:
 	for node in nodes:
 		if not node.has_meta("platform_kit_pieces") or not node.is_visible_in_tree():continue
 		var group: Array=[]
-		for piece in node.get_meta("platform_kit_pieces"):
+		for piece in PlatformKit.pieces_of(node):
 			var box:=obb(node.global_transform*piece.xf,piece.size)
 			box.id=str(piece.id);box.hollow=piece.get("hollow",false);box.xf=node.global_transform*piece.xf;box.size=piece.size
 			group.append(box)
@@ -282,15 +283,22 @@ func unjoined(fixtures: Array, title: String) -> Array:
 func expect_shared() -> void:
 	var nodes: Dictionary=cradle.holder_look._nodes
 	expect(nodes.beam_L.mesh==nodes.beam_R.mesh and nodes.strut_L_shin.mesh==nodes.strut_R_fork.mesh,"both hands' strongbacks draw the same meshes")
+	var screws: MultiMeshInstance3D=nodes.screws
+	var note: String=StationTest.thread_rides(screws.multimesh.mesh,.024*1.25,Look.SCREW_LEAD,Look.screw_turn.bind(Look.SCREW_LEAD))
+	expect(note.is_empty(),"the towers' lead screws turn in their nuts as the carriage climbs"+note)
+	for lane in ["left","right"]:
+		var post: float=(rail.kit.parts["tower_"+lane].post as Node3D).global_position.z-float(rail.spec.towers.base_z[0])
+		expect(absf(post-Look.RigPanel.TOWER_POST)<.002,"the %s Tower lever's post stands at TOWER_POST (%.4f)"%[lane,post])
 	var calls:=0;var triangles:=0;var by_name: Dictionary={}
 	var drawn: Array=cradle.holder_look.root.find_children("*","GeometryInstance3D",true,false)
 	for fixture in braces.fixtures:
 		if fixture.owner=="left_leg":drawn.append_array(fixture.node.find_children("Rig_*","MeshInstance3D",true,false))
 	for node in drawn:
+		if not node.is_visible_in_tree():continue
 		var mesh: Mesh=node.multimesh.mesh if node is MultiMeshInstance3D else node.mesh
 		var count: int=mesh.get_faces().size()/3*(node.multimesh.instance_count if node is MultiMeshInstance3D else 1)
 		calls+=1;triangles+=count
 		var title: String=str(node.name).rstrip("0123456789")
 		by_name[title]=[by_name.get(title,[0,0])[0]+1,by_name.get(title,[0,0])[1]+count]
-	print("LEG_HOLDER_LOOK_COST ",JSON.stringify(by_name))
+	print("LEG_HOLDER_LOOK_COST ",JSON.stringify(by_name)," braces locked: ",braces.fixtures.map(func(fixture):return fixture.locked).count(true))
 	expect(calls<=40 and triangles<=55000,"the holding equipment stays in its budget (%d draws, %d triangles)"%[calls,triangles])

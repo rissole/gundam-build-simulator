@@ -13,6 +13,7 @@ extends "res://scripts/rig_builder.gd"
 ## Strongback coordinates are the left hand's leg axes: x = -u (u outward from
 ## the leg's centre line), y along the leg from the sole, z toward the rear.
 
+const RigPanel = preload("res://scripts/leg_rig_panel.gd")
 const HOSE := .011
 
 # The strongback, where its drawing needs more than the layout's boxes.
@@ -32,18 +33,20 @@ const ANCHOR := Vector2(-.82,-.17)
 const CYLINDER_U := 2.02
 const CYLINDER := 1.055
 ## The trunnion's square end and the tower's locking sleeve round it: drawn
-## back into the slew drive's bore until the tilt starts.
+## back into the slew drive's bore until the tilt starts, home at SLEEVE_DEG.
 const SLEEVE_OUT := .155
-const SLEEVE_DEG := 2.0
+## A tower's lead screw: its axis in from the column's face, metres per turn.
+const SCREW_IN := .05
+const SCREW_LEAD := .14
+const SLEEVE_DEG := 5.5
 ## The hip clamp's idler: ball radius .45 centred 9.2 m along the leg.
 const BALL := Vector2(9.2,.45)
 const RAM := 1.38
 const RAM_R := .10
-## The tower lever's post axis in from the base plate's edge (leg_rig_panel.gd).
-const LEVER_POST := .4928
 ## The hip clamp's rails: tread height, as the leg cart's lane rails, and the
-## half gap left where one crosses.
+## half gap left where one crosses. The plinth covers the floor's 12 mm bay marks.
 const TREAD := .016
+const PLINTH := .0135
 const CROSSING := .085
 
 var root: Node3D
@@ -57,7 +60,7 @@ var _spots: Dictionary = {}
 func setup(host: Node3D) -> void:
 	cradle = host;spec = host.spec
 	root = Node3D.new();root.name = "HolderLook";host.add_child(root)
-	_statics()
+	_statics();_screws()
 	for lane in ["left","right"]:
 		_tower_carriage(lane);_tower_slew(lane)
 	_hip_clamp()
@@ -126,10 +129,18 @@ func turned(id: String, xf: Transform3D, profile: Array, role: String, carried_b
 	_piece(id,xf*Transform3D(Basis.IDENTITY,Vector3(0,(lo+hi)/2,0)),Vector3(r*2,hi-lo,r*2),carried_by,role)
 	if hollow:_pieces[-1].hollow = true
 
-## A chamfered box with shallow panels pressed into its faces: a fabricated member.
-func panelled(id: String, lo: Vector3, hi: Vector3, panels: Dictionary, role: String, carried_by: String, bevel: float = .012) -> void:
+## A chamfered box with shallow panels pressed into its faces: a fabricated
+## member. `shade` is the recesses' share of the paint's light.
+func panelled(id: String, lo: Vector3, hi: Vector3, panels: Dictionary, role: String, carried_by: String, bevel: float = .012, shade: float = .5) -> void:
 	var xf := Transform3D(Basis.IDENTITY,(lo+hi)/2)
-	_add(role,Geometry.box(hi-lo,bevel,panels),xf)
+	var mesh := Geometry.box(hi-lo,bevel,panels)
+	if shade != .5:
+		var arrays: Array = mesh.surface_get_arrays(0);var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		for i in colors.size():
+			if colors[i].r < 1:colors[i] = Color(shade,shade,shade,colors[i].a)
+		arrays[Mesh.ARRAY_COLOR] = colors
+		mesh = ArrayMesh.new();mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	_add(role,mesh,xf)
 	_piece(id,xf,hi-lo,carried_by,role)
 
 ## `count` panels along one face. `along` is their pitch direction in the
@@ -178,12 +189,14 @@ func _beam() -> Dictionary:
 ## The trunnion shaft in its flanged housing, square at the end the tower holds.
 func _trunnion(u: Vector2, t: Dictionary) -> void:
 	var y: float = t.y;var z: float = t.z;var tip: float = t.box[0][1]
-	_s("trunnion_flange",Vector2(u.y-.012,u.y+.025),Vector2(y-.19,y+.19),Vector2(z-.19,z+.19),"moving","beam")
-	for k in 8:
-		var a := TAU*(k+.5)/8
-		bolt(Vector3(-u.y-.025,y+cos(a)*.165,z+sin(a)*.165),Vector3.LEFT,1.7)
+	_s("trunnion_flange",Vector2(u.y-.012,u.y+.04),Vector2(y-.30,y+.30),Vector2(z-.19,z+.19),"moving","beam")
+	for dy: float in [-.265,-.175,.175,.265]:
+		for dz: float in [-.155,.155]:bolt(Vector3(-u.y-.04,y+dy,z+dz),Vector3.LEFT,1.7)
+	# Two gussets above and two below carry the leg's weight into the flange.
+	for side: float in [-1.0,1.0]:
+		for dz: float in [-.075,.075]:gusset("trunnion_gusset",Vector3(-u.y-.038,y+side*.12,z+dz),Vector3(0,side,0),Vector3.LEFT,.165,.075,.024,"moving","trunnion_flange")
 	var out := Transform3D(Basis(Vector3.UP,Vector3.LEFT,Vector3.BACK),Vector3(-u.y,y,z))
-	turned("trunnion_housing",out,[Vector2(0,.02),Vector2(.142,.02),Vector2(.142,.095),Vector2(.128,.11),Vector2(0,.11)],"moving","trunnion_flange",20)
+	turned("trunnion_housing",out,[Vector2(0,.03),Vector2(.168,.03),Vector2(.168,.06),Vector2(.142,.085),Vector2(.142,.10),Vector2(.130,.11),Vector2(0,.11)],"moving","trunnion_flange",20)
 	turned("trunnion_shaft",out,[Vector2(0,.10),Vector2(.10,.10),Vector2(.10,.145),Vector2(0,.145)],"metal","trunnion_housing",16)
 	box("trunnion_end",Vector3(-(u.y+.142+tip)/2,y,z),Vector3(tip-u.y-.142-.002,.196,.196),"metal","trunnion_shaft",Basis.IDENTITY,.012)
 
@@ -275,11 +288,10 @@ func _strut() -> Dictionary:
 func _noses() -> void:
 	var stage := _shared(func() -> void:
 		box("stage",Vector3(0,0,0),Vector3(STAGE_LENGTH,.14,.125),"metal","",Basis.IDENTITY,.006)
-		block("lip",Vector3(STAGE_LENGTH/2-.0035,0,0),Vector3(.007,.148,.133),"grip","stage"))
+		block("lip",Vector3(STAGE_LENGTH/2-.0025,0,0),Vector3(.007,.148,.133),"grip","stage"))
 	var pad := _shared(func() -> void:
 		box("plate",Vector3(-.018,0,0),Vector3(.014,.21,.27),"metal","",Basis.IDENTITY,.003)
-		box("pad",Vector3(.007,0,0),Vector3(.036,.22,.28),"pad","plate",Basis.IDENTITY,.008)
-		for k in 4:block("rib",Vector3(.0,-.0825+.055*k,0),Vector3(.0495,.03,.27),"pad","pad"))
+		box("pad",Vector3(.007,0,0),Vector3(.036,.22,.28),"pad","plate",Basis.IDENTITY,.008))
 	var pin := _shared(func() -> void:
 		tube("pin",Vector3(0,-.10,0),Vector3(0,.022,0),.016,"metal","",10)
 		tube("knob",Vector3(0,.02,0),Vector3(0,.034,0),.026,"grip","pin",10))
@@ -289,13 +301,18 @@ func _noses() -> void:
 		node.multimesh = many;node.set_meta("platform_kit_mesh",true)
 		if entry[0] == "pin":node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_nodes[entry[0]] = node
+		node.set_meta("platform_kit_pieces",[]);node.set_meta("platform_kit_refresh",_nose_pieces.bind(entry[0]))
 
 # Bay towers and the hip clamp's track ----------------------------------------
-## Everything that never moves, in one mesh: both towers' base plates, columns,
-## guide rails, lead screws and gearmotors, and the hip clamp's floor track.
+## What never moves: a mesh per tower (the web renderer limits the lights on
+## one object, and the bays stand apart), the right one mirrored, and one for
+## the hip clamp's floor track.
 func _statics() -> void:
-	begin(root,"HolderFixed")
-	for lane in ["left","right"]:_tower(lane)
+	var tower := _shared(_tower)
+	for lane in ["left","right"]:
+		var node := _place(tower,"Tower_"+lane)
+		node.transform = Transform3D(Basis.from_scale(Vector3(1.0 if lane=="left" else -1.0,1,1)),Vector3(float(spec.lanes[lane]),0,0))
+	begin(root,"HipClampTrack")
 	var hs: Dictionary = spec.headstock
 	var x := Vector2(float(spec.station_x)-.62,float(hs.parked_x)+.72)
 	# Open where the leg cart's lane rails cross (leg_station_look.gd), both
@@ -307,19 +324,21 @@ func _statics() -> void:
 			if cross > x.x and cross < x.y:runs.append_array([cross-CROSSING,cross+CROSSING])
 	runs.append(x.y);runs.sort()
 	for i in range(0,runs.size(),2):
-		block_span("track_plinth",Vector3(runs[i],-.03,float(hs.track_z[0])-.02),Vector3(runs[i+1],.002,float(hs.track_z[1])+.02),"foundation","floor")
+		block_span("track_plinth",Vector3(runs[i],-.03,float(hs.track_z[0])-.02),Vector3(runs[i+1],PLINTH,float(hs.track_z[1])+.02),"foundation","floor")
 	for k in 2:
 		var z: float = float(hs.track_z[0])+.17 if k==0 else float(hs.track_z[1])-.17
 		for i in range(0,runs.size(),2):
 			block_span("track_rail_%d"%k,Vector3(runs[i]+(.05 if i==0 else 0.0),-.02,z-.03),Vector3(runs[i+1]-(.05 if i==runs.size()-2 else 0.0),TREAD,z+.03),"metal","track_plinth")
-		span("track_buffer_%d"%k,Vector3(float(hs.parked_x)+.57,.002,z-.09),Vector3(float(hs.parked_x)+.67,.17,z+.09),"frame","track_plinth")
+		span("track_buffer_%d"%k,Vector3(float(hs.parked_x)+.57,PLINTH,z-.09),Vector3(float(hs.parked_x)+.67,.17,z+.09),"frame","track_plinth")
 		span("track_buffer_pad_%d"%k,Vector3(float(hs.parked_x)+.505,.07,z-.05),Vector3(float(hs.parked_x)+.575,.15,z+.05),"pad","track_buffer_%d"%k)
 	finish()
 
-func _tower(lane: String) -> void:
-	var tw: Dictionary = spec.towers;var s := -1.0 if lane=="left" else 1.0
-	var x0: float = float(spec.lanes[lane]);var z: float = (float(tw.z[0])+float(tw.z[1]))/2
-	var at := func(u: float, y: float, dz: float) -> Vector3:return Vector3(x0+s*u,y,z+dz)
+## The left tower about its lane's centre line: base plate, column, guide
+## rails, screw bearings and gearmotor. The lead screws turn: _screws.
+func _tower() -> void:
+	var tw: Dictionary = spec.towers;var s := -1.0
+	var z: float = (float(tw.z[0])+float(tw.z[1]))/2
+	var at := func(u: float, y: float, dz: float) -> Vector3:return Vector3(s*u,y,z+dz)
 	var face: float = tw.x[0];var back: float = tw.x[1];var top: float = tw.top
 	var half: float = (float(tw.z[1])-float(tw.z[0]))/2
 	span("tower_grout",at.call(tw.base[0],0,-1.5),at.call(tw.base[1],.012,1.5),"foundation","floor")
@@ -332,7 +351,7 @@ func _tower(lane: String) -> void:
 				bolt(at.call(float(tw.base[0])+.15+.9*ix,.05,dz),Vector3.UP,2.4)
 	var panel := _panels(4,top-.09,half*2,true,.12,.014);var cross := _panels(4,top-.09,back-face,false,.12,.014)
 	var lo: Vector3 = at.call(face if s>0 else back,.05,-half);var hi: Vector3 = at.call(back if s>0 else face,top-.04,half)
-	panelled("tower_column",lo,hi,{"0"+("+" if s>0 else "-"):panel,"2-":cross,"2+":cross},"frame","tower_base",.02)
+	panelled("tower_column",lo,hi,{"0"+("+" if s>0 else "-"):panel,"2-":cross,"2+":cross},"frame","tower_base",.02,.78)
 	span("tower_cap",at.call(face+.01,top-.04,-half+.01),at.call(back-.01,top,half-.01),"foundation","tower_column")
 	for dz: float in [-half,half]:
 		for u: float in [face+.12,back-.12]:
@@ -348,13 +367,10 @@ func _tower(lane: String) -> void:
 		while y < rail_top:
 			for e: float in [-.032,.032]:bolt(at.call(face-.014,y,dz+e),Vector3(-s,0,0),.7)
 			y += .6
-	var screw_u := face-.05
+	var screw_u := face-SCREW_IN
 	for end: Array in [["foot",.05,.13],["head",top-.16,top-.08]]:
 		span("screw_bearing_"+str(end[0]),at.call(face-.10,end[1],-.10),at.call(face,end[2],.10),"frame","tower_column")
 		for dz: float in [-.075,.075]:bolt(at.call(face-.10,(float(end[1])+float(end[2]))/2,dz),Vector3(-s,0,0),1.2)
-	var length := top-.16-.13
-	_add("metal",screw_mesh(length,.024,.14),Transform3D(Basis(Vector3.RIGHT,PI/2),at.call(screw_u,.13+length/2,0)))
-	_piece("lift_screw",Transform3D(Basis.IDENTITY,at.call(screw_u,.13+length/2,0)),Vector3(.06,length,.06),"screw_bearing_foot","metal")
 	# The gearmotor over the column's cap turns the screw.
 	tube("screw_drive",at.call(screw_u,top-.09,0),at.call(screw_u,top+.03,0),.024,"metal","screw_bearing_head")
 	box("lift_gearbox",at.call(face+.10,top+.15,0),Vector3(.40,.30,.34),"frame","tower_cap",Basis.IDENTITY,.02)
@@ -365,11 +381,23 @@ func _tower(lane: String) -> void:
 	span("lift_motor_box",at.call(face+.42,top+.27,-.05),at.call(face+.58,top+.35,.05),"grip","lift_motor")
 	# The tower lever's conduit: down the back of its post, over the base plate
 	# and up the column's front face to the gearmotor.
-	var r := .016;var post: float = float(tw.base_z[0])+LEVER_POST-z+.05+r
-	var cu := face+.5;var cz := -half-r
+	var r := .016;var post: float = float(tw.base_z[0])+RigPanel.TOWER_POST-z+.05+r
+	var cu: float = RigPanel.TOWER_LEVER.x;var cz := -half-r
 	polyline("tower_conduit",[at.call(cu,.49,post),at.call(cu,.05+r,post),at.call(cu,.05+r,cz),at.call(cu,top+r,cz),at.call(cu,top+r,-.10)],r,"metal","tower_base",1)
 	span("tower_conduit_band",at.call(cu-.055,.29,post-.03),at.call(cu+.055,.315,post+.022),"frame","tower_conduit_0")
 	for y: float in [.5,1.3,2.1,2.9,3.7,4.5,5.3,6.1,6.9]:_clip_at("tower_conduit_clip",at.call(cu,y,-half-.018),Vector3(.09,.035,.04))
+
+## Both towers' lead screws, turning in their carriages' nuts.
+func _screws() -> void:
+	var tw: Dictionary = spec.towers;var foot := .13;var length: float = float(tw.top)-.16-foot
+	var node := MultiMeshInstance3D.new();node.name = "Rig_TowerScrews";root.add_child(node);_nodes.screws = node
+	var many := MultiMesh.new();many.transform_format = MultiMesh.TRANSFORM_3D;many.mesh = painted(screw_mesh(length,.024,SCREW_LEAD),"screw");many.instance_count = 2
+	node.multimesh = many;node.set_meta("platform_kit_mesh",true);node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var held: Array = []
+	for lane in ["left","right"]:
+		var x: float = float(spec.lanes[lane])+(-1.0 if lane=="left" else 1.0)*(float(tw.x[0])-SCREW_IN)
+		held.append({"id":"lift_screw","xf":Transform3D(Basis.IDENTITY,Vector3(x,foot+length/2,(float(tw.z[0])+float(tw.z[1]))/2)),"size":Vector3(.06,length,.06),"carried_by":"screw_bearing_foot","role":"screw"})
+	node.set_meta("platform_kit_pieces",held)
 
 func _clip_at(id: String, at: Vector3, size: Vector3) -> void:block(id,at,size,"frame","tower_column")
 
@@ -502,17 +530,19 @@ func pose(records: Array[Dictionary]) -> void:
 	for record in records:
 		if owns(record.id):by_id[record.id] = record
 	if by_id.has("CradleBeam_L"):
-		var moved := false
 		for hand in ["L","R"]:
 			var key: Array = [by_id["CradleBeam_"+hand].pose,by_id["CradleStrut_%s_shin"%hand].pose,by_id["CradleNose_%s_shin"%hand].pose,by_id["CradleHead_%s_shin"%hand].travel]
 			if _last.get(hand) == key:continue
-			_last[hand] = key;moved = true
+			_last[hand] = key
 			_pose_strongback(hand,by_id)
-		if moved:_nose_pieces()
 	for lane in ["left","right"]:
 		if not by_id.has("BayTowerCarriage_"+lane):continue
 		var carriage: Dictionary = by_id["BayTowerCarriage_"+lane];var slew: Dictionary = by_id["BayTowerSlew_"+lane]
 		var at := Vector3(float(spec.lanes[lane]),carriage.pose.origin.y,carriage.pose.origin.z)
+		if _last.get("screw_"+lane) != at.y:
+			_last["screw_"+lane] = at.y
+			var k := 0 if lane=="left" else 1
+			_nodes.screws.multimesh.set_instance_transform(k,Transform3D(screw_turn(at.y,SCREW_LEAD),_nodes.screws.get_meta("platform_kit_pieces")[k].xf.origin))
 		_nodes["carriage_"+lane].position = at
 		_nodes["slew_"+lane].transform = Transform3D(slew.pose.basis,at)
 		var tilt := 90.0-rad_to_deg(atan2(slew.pose.basis.y.z,slew.pose.basis.y.y))
@@ -563,27 +593,27 @@ func _put(kind: String, index: int, xf: Transform3D) -> void:
 	_spots["%s/%d"%[kind,index]] = xf
 	(_nodes[kind] as MultiMeshInstance3D).multimesh.set_instance_transform(index,xf)
 
-## The MultiMeshes' pieces, where their instances stand now.
-func _nose_pieces() -> void:
+## A MultiMesh's pieces, where its instances stand now: built only when a test
+## reads them (platform_kit.gd pieces_of).
+func _nose_pieces(kind: String) -> Array:
 	var parts: Dictionary = {"stage":[Vector3.ZERO,Vector3(STAGE_LENGTH,.14,.125),"metal"],"pad":[Vector3.ZERO,Vector3(PAD,.22,.28),"pad"],"pin":[Vector3(0,-.033,0),Vector3(.052,.134,.052),"metal"]}
 	for entry: Array in [["barrel","Barrel"],["rod","Rod"]]:
 		var bounds: AABB = RigKit.mesh("cylinder",[entry[1]]).get_aabb()
 		parts[entry[0]] = [bounds.get_center(),bounds.size,"metal"]
-	for kind: String in parts:
-		var node: MultiMeshInstance3D = _nodes[kind];var pieces: Array = [];var part: Array = parts[kind]
-		for i in node.multimesh.instance_count:
-			var id := "nose_"+kind;var carrier := "head_roof"
-			match kind:
-				"stage":
-					id = "nose_stage_%d"%(i%STAGES);carrier = "head_roof" if i%STAGES==0 else "nose_stage_%d"%(i%STAGES-1)
-				"pad":carrier = "nose_stage_%d"%(STAGES-1)
-				"pin":carrier = "pin_housing"
-				"barrel":
-					id = "fold_barrel";carrier = "cylinder_base"
-				"rod":
-					id = "fold_rod";carrier = "crank_pin"
-			pieces.append({"id":id,"xf":(_spots["%s/%d"%[kind,i]] as Transform3D)*Transform3D(Basis.IDENTITY,part[0]),"size":part[1],"carried_by":carrier,"role":part[2]})
-		node.set_meta("platform_kit_pieces",pieces)
+	var pieces: Array = [];var part: Array = parts[kind]
+	for i in _nodes[kind].multimesh.instance_count:
+		var id := "nose_"+kind;var carrier := "head_roof"
+		match kind:
+			"stage":
+				id = "nose_stage_%d"%(i%STAGES);carrier = "head_roof" if i%STAGES==0 else "nose_stage_%d"%(i%STAGES-1)
+			"pad":carrier = "nose_stage_%d"%(STAGES-1)
+			"pin":carrier = "pin_housing"
+			"barrel":
+				id = "fold_barrel";carrier = "cylinder_base"
+			"rod":
+				id = "fold_rod";carrier = "crank_pin"
+		pieces.append({"id":id,"xf":(_spots["%s/%d"%[kind,i]] as Transform3D)*Transform3D(Basis.IDENTITY,part[0]),"size":part[1],"carried_by":carrier,"role":part[2]})
+	return pieces
 
 # Joint braces ---------------------------------------------------------------
 ## The braces' drawing inside their solids (passive_joint_restraints.gd): each
@@ -618,7 +648,10 @@ func dress_brace(fixture: Dictionary) -> void:
 		half.position.y = fixture.spec.fixed_y
 	var shoe := _place(_brace("%s/shoe/%d"%[key,x],_brace_shoe.bind(fixture.spec,x,false)),"BraceShoe",fixture.node)
 	fixture["shoe"] = shoe
-	fixture["shoe_meshes"] = [shoe.mesh,_brace("%s/pinned/%d"%[key,x],_brace_shoe.bind(fixture.spec,x,true)).mesh]
+	# Locked, the seated pad is part of the shoe's mesh: one draw, not two.
+	fixture["shoe_looks"] = [_brace("%s/shoe/%d"%[key,x],Callable()),_brace("%s/pinned/%d"%[key,x],func() -> void:
+		_brace_shoe(fixture.spec,x,true)
+		if BRACES[key].has("contact"):_brace_plunger(key,x))]
 	if BRACES[key].has("contact"):fixture["plunger"] = _place(_brace("%s/pad/%d"%[key,x],_brace_plunger.bind(key,x)),"BracePlunger",shoe)
 
 func _brace(key: String, build: Callable) -> Dictionary:
@@ -632,9 +665,12 @@ static func pose_brace(fixture: Dictionary) -> void:
 	var spec: Dictionary = fixture.spec
 	var y: float = lerpf(spec.parked_y,spec.moving_y,fixture.progress)
 	fixture.shoe.position = Vector3(0,y,0)
-	var mesh: Mesh = fixture.shoe_meshes[1 if fixture.locked else 0]
-	if fixture.shoe.mesh != mesh:fixture.shoe.mesh = mesh
-	if fixture.has("plunger"):fixture.plunger.position.z = -PLUNGE*(1-smoothstep(0,1,1-clampf(absf(float(spec.moving_y)-y)/.05,0,1)))
+	var look: Dictionary = fixture.shoe_looks[1 if fixture.locked else 0]
+	if fixture.shoe.mesh != look.mesh:
+		fixture.shoe.mesh = look.mesh;fixture.shoe.set_meta("platform_kit_pieces",look.pieces)
+	if fixture.has("plunger"):
+		fixture.plunger.visible = not fixture.locked
+		fixture.plunger.position.z = -PLUNGE*(1-smoothstep(0,1,1-clampf(absf(float(spec.moving_y)-y)/.05,0,1)))
 
 ## The joint's link and contact numbers from the layout's pieces.
 static func _brace_place(spec: Dictionary, at_y: float) -> Dictionary:
@@ -667,7 +703,9 @@ func _brace_shoe(spec: Dictionary, s: float, pinned: bool) -> void:
 	span("shoe_block",at.call(link-.03,b.block[0],BRACE_Z-b.grip),at.call(link+.03,b.block[1],BRACE_Z+b.grip),"moving","shoe_rod")
 	var mid: float = (float(b.block[0])+float(b.block[1]))/2
 	for z: float in b.rods:
-		tube("shoe_rod",at.call(link,mid,BRACE_Z+z),at.call(link,mid+b.reach,BRACE_Z+z),b.rod,"chrome","brace_sleeve",10)
+		# Its rubber stop closes the rod's end, 5 mm past it.
+		var short: float = .005*signf(b.reach) if b.rods.size()==1 else 0.0
+		tube("shoe_rod",at.call(link,mid,BRACE_Z+z),at.call(link,mid+b.reach-short,BRACE_Z+z),b.rod,"chrome","brace_sleeve",10)
 		if b.rods.size()==1:tube("shoe_rod_stop",at.call(link,mid+b.reach-.02*signf(b.reach),BRACE_Z+z),at.call(link,mid+b.reach,BRACE_Z+z),.027,"grip","shoe_rod",10)
 	var pin := Vector2(link,0)
 	if spec.key=="ankle":

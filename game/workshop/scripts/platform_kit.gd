@@ -74,6 +74,11 @@ func begin(node: Node3D, name_prefix: String = "") -> void:
 	if group != null:finish()
 	group = node;_surfaces = {};_pieces = [];_group_name = name_prefix if not name_prefix.is_empty() else str(node.name)
 
+## `node`'s pieces as they stand now. A MultiMesh whose instances move lists
+## them only here: its "platform_kit_refresh" builds them when a test asks.
+static func pieces_of(node: Node) -> Array:
+	return node.get_meta("platform_kit_refresh").call() if node.has_meta("platform_kit_refresh") else node.get_meta("platform_kit_pieces",[])
+
 ## Commit the current group: its meshes, and its pieces as meta.
 func finish() -> void:
 	if group == null:return

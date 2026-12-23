@@ -24,6 +24,7 @@ const KIT_TOUCH := .006
 ## Rig -> equipment ids whose nodes make it up.
 const RIGS := {"foot_jig":["foot_jig"],"foot_rig":["foot_carrier"],"sole_pallets":["sole_pallets"],"leg_rig":["leg_rail"],
 	"hip_rig":["hip_rig"],"module_supports":["module_supports"],"lifts":["left_lift","right_lift"],"work_stands":["work_stands"]}
+const PlatformKit = preload("res://scripts/platform_kit.gd")
 ## Rig -> piece ids it must declare (the Foot cradle: every row of its
 ## structure table, design/game/rig-redesign/foot.md; the leg rig: its holding
 ## equipment, leg.md, which leg_holder_look_test walks in its other states).
@@ -168,7 +169,7 @@ func _kit_pieces(roots: Array) -> Array:
 	for root in roots:
 		for node in [root]+root.find_children("*","Node3D",true,false):
 			if not node.has_meta("platform_kit_pieces"):continue
-			for piece in node.get_meta("platform_kit_pieces"):
+			for piece in PlatformKit.pieces_of(node):
 				var box:=obb(node.global_transform*piece.xf,piece.size)
 				box.id=piece.id;box.carried_by=piece.carried_by;box.node=node
 				out.append(box)

@@ -228,9 +228,9 @@ stops, solids, text and saves are as they were.
 - **Strongbacks:** yellow box beams with a flanged trunnion, struts on clevis lugs, a cylinder that
   folds each strut, and heads whose steel noses telescope behind black pads. A steel pin lifts out
   of each head as the clamps release.
-- **Bay towers:** slate columns on anchored base plates with guide rails, a lead screw and its motor;
-  a yellow carriage with a slewing ring. A square sleeve slides out over the trunnion as the tilt
-  starts. A conduit runs from the Tower lever up the column.
+- **Bay towers:** slate columns on anchored base plates with guide rails, a motor and a lead
+  screw that turns as the carriage climbs; a yellow carriage with a slewing ring. A square sleeve
+  slides out over the trunnion as the tilt starts. A conduit runs from the Tower lever up the column.
 - **Hip clamp:** a striped carriage on floor rails, a telescoping mast, a ram and a black-lined cup.
 - **Braces:** a slate lock half, two steel rods, a yellow shoe with the pull handle, black pads. The
   knee and beam pads come in over the last 5 cm, as the lock snaps.
@@ -244,7 +244,7 @@ judge in play:
 - [ ] Does it look convincing that the tower takes the strongback (the sleeve sliding over the trunnion)?
 - [ ] Do the noses and folding struts read clearly while the clamps lever is held?
 - [ ] Do the brace pads coming in at the end help the snap, or look like a glitch?
-- [ ] Are the dark towers too dark against the bay wall?
+- [ ] Do the towers stand out from the bay wall now that their panels are lighter?
 - [ ] Does the parked hip clamp's ram, 2.35 m up, look like something you should bump into (it has no collision)?
 - [ ] Any flicker or frame drop at the bay with both strongbacks in view?
 ## Leg station look — 2026-12-23
