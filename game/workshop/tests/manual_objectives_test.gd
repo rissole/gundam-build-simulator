@@ -194,16 +194,22 @@ func run() -> void:
 	var shin_text: Array[String] = []
 	for objective in shin_page.objectives:shin_text.append(Objectives.text(game,"left_leg",objective))
 	# Every crane trip is ridden (user, 2026-12-19): call, ride on, engage, carry
-	# into position, land, release (engage and carry: user, 2026-12-22).
-	expect(shin_text == ["Crane console: Call platform","Crane: Ride the hook onto the structural shin","Crane: Engage the magnets","Crane: Carry the load into position","Crane: Hold C to seat LG-100-L","Crane: Release the magnets"],"shin delivery text, got "+str(shin_text))
+	# into position, land (engage and carry: user, 2026-12-22). A leg member
+	# hangs on the crane until its joint is fastened and braced, so its release
+	# ends the bracing page (review 2026-12-23) and the delivery page is done at
+	# the seat.
+	expect(shin_text == ["Crane console: Call platform","Crane: Ride the hook onto the structural shin","Crane: Engage the magnets","Crane: Carry the load into position","Crane: Hold C to seat LG-100-L"],"shin delivery text, got "+str(shin_text))
+	expect(shin_page.objectives.all(func(o):return str(o.get("completed_by",{}).get("phase","delivered"))=="delivered"),"the shin delivery page completes once the shin is delivered")
 	var right_shin := page_named(definitions.right_leg.manual,"Deliver the structural shin")
 	expect(str(right_shin.objectives[0].task) == "right_shin","right shin pickup task, got "+str(right_shin.objectives[0].task))
 	var cartridge := page_named(definitions.pitch_actuator.manual,"Drive cartridge")
 	var cartridge_text := Objectives.text(game,"pitch",cartridge.objectives[1])
 	expect(cartridge_text == "Fasten 4 × W-12 + H-12040 · upper holes","drive cartridge fasteners, got "+cartridge_text)
 	var ankle := page_named(definitions[left_definition].manual,"Secure the ankle flange")
-	# The seat held the shin and the rider released it before the bolts.
-	expect(not ankle.objectives.any(func(o):return o.get("machine","")=="service_crane"),"ankle retention needs no crane, got "+str(ankle.objectives))
+	# The crane holds the shin through the bolts and both braces; its magnets
+	# are released last, on this page.
+	var ankle_last: Dictionary=ankle.objectives.back()
+	expect(ankle_last.get("command","")=="ride_release" and ankle.objectives.filter(func(o):return o.get("machine","")=="service_crane").size()==1,"the ankle flange page ends with the magnets' release, got "+str(ankle.objectives.map(func(o):return o.get("command",o.get("op","")))))
 	crane.task = "pelvis";crane.uid = "pelvis";crane.config = {"spec":crane.tasks.pelvis};crane.reacquire = ""
 	crane.station = "park";crane.raised = true;crane.motion = "";crane.moving = false
 	crane.endpoints.a.state = "stowed";crane.endpoints.b.state = "stowed"

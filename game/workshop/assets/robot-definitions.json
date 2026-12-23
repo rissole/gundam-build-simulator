@@ -24953,7 +24953,7 @@
               "completed_by": {
                 "machine": "service_crane",
                 "task": "right_shin",
-                "phase": "released"
+                "phase": "delivered"
               }
             },
             {
@@ -24964,7 +24964,7 @@
               "completed_by": {
                 "machine": "service_crane",
                 "task": "right_shin",
-                "phase": "released"
+                "phase": "delivered"
               }
             },
             {
@@ -24975,7 +24975,7 @@
               "completed_by": {
                 "machine": "service_crane",
                 "task": "right_shin",
-                "phase": "released"
+                "phase": "delivered"
               }
             },
             {
@@ -24986,7 +24986,7 @@
               "completed_by": {
                 "machine": "service_crane",
                 "task": "right_shin",
-                "phase": "released"
+                "phase": "delivered"
               }
             },
             {
@@ -25005,18 +25005,7 @@
               "completed_by": {
                 "machine": "service_crane",
                 "task": "right_shin",
-                "phase": "released"
-              }
-            },
-            {
-              "op": "operate",
-              "machine": "service_crane",
-              "command": "ride_release",
-              "task": "right_shin",
-              "completed_by": {
-                "machine": "service_crane",
-                "task": "right_shin",
-                "phase": "released"
+                "phase": "delivered"
               }
             }
           ],
@@ -25057,14 +25046,14 @@
               {
                 "machine": "service_crane",
                 "task": "right_shin",
-                "phase": "released"
+                "phase": "delivered"
               }
             ]
           }
         },
         {
           "title": "Secure the ankle flange",
-          "goal": "Bolt the shin flange and engage both ankle braces.",
+          "goal": "Bolt the shin flange, slide both ankle braces home, then release the magnets.",
           "slots": [
             "ankle/W-36__021",
             "ankle/H-36090__001",
@@ -25098,6 +25087,17 @@
               "op": "operate",
               "machine": "joint_restraints",
               "command": "engage:right_leg:ankle:inboard"
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_release",
+              "task": "right_shin",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "right_shin",
+                "phase": "released"
+              }
             }
           ],
           "view": "components",
@@ -25390,7 +25390,7 @@
               "completed_by": {
                 "machine": "service_crane",
                 "task": "right_fork",
-                "phase": "released"
+                "phase": "delivered"
               }
             },
             {
@@ -25401,7 +25401,7 @@
               "completed_by": {
                 "machine": "service_crane",
                 "task": "right_fork",
-                "phase": "released"
+                "phase": "delivered"
               }
             },
             {
@@ -25412,7 +25412,7 @@
               "completed_by": {
                 "machine": "service_crane",
                 "task": "right_fork",
-                "phase": "released"
+                "phase": "delivered"
               }
             },
             {
@@ -25423,7 +25423,7 @@
               "completed_by": {
                 "machine": "service_crane",
                 "task": "right_fork",
-                "phase": "released"
+                "phase": "delivered"
               }
             },
             {
@@ -25442,18 +25442,7 @@
               "completed_by": {
                 "machine": "service_crane",
                 "task": "right_fork",
-                "phase": "released"
-              }
-            },
-            {
-              "op": "operate",
-              "machine": "service_crane",
-              "command": "ride_release",
-              "task": "right_fork",
-              "completed_by": {
-                "machine": "service_crane",
-                "task": "right_fork",
-                "phase": "released"
+                "phase": "delivered"
               }
             }
           ],
@@ -25494,7 +25483,7 @@
               {
                 "machine": "service_crane",
                 "task": "right_fork",
-                "phase": "released"
+                "phase": "delivered"
               }
             ]
           }
@@ -25547,7 +25536,7 @@
         },
         {
           "title": "Retain the knee axle",
-          "goal": "Cap the axle and engage both knee braces.",
+          "goal": "Cap the axle, slide both knee braces home, then release the magnets.",
           "slots": [
             "cap",
             "cap/washer_1",
@@ -25580,6 +25569,17 @@
               "op": "operate",
               "machine": "joint_restraints",
               "command": "engage:right_leg:knee:inboard"
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_release",
+              "task": "right_fork",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "right_fork",
+                "phase": "released"
+              }
             }
           ],
           "view": "components",
@@ -25661,7 +25661,7 @@
               "completed_by": {
                 "machine": "service_crane",
                 "task": "right_spar",
-                "phase": "released"
+                "phase": "delivered"
               }
             },
             {
@@ -25672,7 +25672,7 @@
               "completed_by": {
                 "machine": "service_crane",
                 "task": "right_spar",
-                "phase": "released"
+                "phase": "delivered"
               }
             },
             {
@@ -25683,7 +25683,7 @@
               "completed_by": {
                 "machine": "service_crane",
                 "task": "right_spar",
-                "phase": "released"
+                "phase": "delivered"
               }
             },
             {
@@ -25694,7 +25694,7 @@
               "completed_by": {
                 "machine": "service_crane",
                 "task": "right_spar",
-                "phase": "released"
+                "phase": "delivered"
               }
             },
             {
@@ -25713,18 +25713,7 @@
               "completed_by": {
                 "machine": "service_crane",
                 "task": "right_spar",
-                "phase": "released"
-              }
-            },
-            {
-              "op": "operate",
-              "machine": "service_crane",
-              "command": "ride_release",
-              "task": "right_spar",
-              "completed_by": {
-                "machine": "service_crane",
-                "task": "right_spar",
-                "phase": "released"
+                "phase": "delivered"
               }
             }
           ],
@@ -25765,14 +25754,14 @@
               {
                 "machine": "service_crane",
                 "task": "right_spar",
-                "phase": "released"
+                "phase": "delivered"
               }
             ]
           }
         },
         {
           "title": "Fasten the Upper-leg beam flange",
-          "goal": "Bolt the beam flange and engage both flange braces.",
+          "goal": "Bolt the beam flange, slide both flange braces home, then release the magnets.",
           "slots": [
             "fork/washer_1",
             "fork/bolt_1",
@@ -25806,6 +25795,17 @@
               "op": "operate",
               "machine": "joint_restraints",
               "command": "engage:right_leg:beam:inboard"
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_release",
+              "task": "right_spar",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "right_spar",
+                "phase": "released"
+              }
             }
           ],
           "view": "components",
@@ -30230,7 +30230,7 @@
                 "completed_by": {
                   "machine": "service_crane",
                   "task": "shin",
-                  "phase": "released"
+                  "phase": "delivered"
                 }
               },
               {
@@ -30241,7 +30241,7 @@
                 "completed_by": {
                   "machine": "service_crane",
                   "task": "shin",
-                  "phase": "released"
+                  "phase": "delivered"
                 }
               },
               {
@@ -30252,7 +30252,7 @@
                 "completed_by": {
                   "machine": "service_crane",
                   "task": "shin",
-                  "phase": "released"
+                  "phase": "delivered"
                 }
               },
               {
@@ -30263,7 +30263,7 @@
                 "completed_by": {
                   "machine": "service_crane",
                   "task": "shin",
-                  "phase": "released"
+                  "phase": "delivered"
                 }
               },
               {
@@ -30282,18 +30282,7 @@
                 "completed_by": {
                   "machine": "service_crane",
                   "task": "shin",
-                  "phase": "released"
-                }
-              },
-              {
-                "op": "operate",
-                "machine": "service_crane",
-                "command": "ride_release",
-                "task": "shin",
-                "completed_by": {
-                  "machine": "service_crane",
-                  "task": "shin",
-                  "phase": "released"
+                  "phase": "delivered"
                 }
               }
             ],
@@ -30334,14 +30323,14 @@
                 {
                   "machine": "service_crane",
                   "task": "shin",
-                  "phase": "released"
+                  "phase": "delivered"
                 }
               ]
             }
           },
           {
             "title": "Secure the ankle flange",
-            "goal": "Bolt the shin flange and engage both ankle braces.",
+            "goal": "Bolt the shin flange, slide both ankle braces home, then release the magnets.",
             "slots": [
               "ankle/W-36__021",
               "ankle/H-36090__001",
@@ -30375,6 +30364,17 @@
                 "op": "operate",
                 "machine": "joint_restraints",
                 "command": "engage:left_leg:ankle:inboard"
+              },
+              {
+                "op": "operate",
+                "machine": "service_crane",
+                "command": "ride_release",
+                "task": "shin",
+                "completed_by": {
+                  "machine": "service_crane",
+                  "task": "shin",
+                  "phase": "released"
+                }
               }
             ],
             "view": "components",
@@ -30667,7 +30667,7 @@
                 "completed_by": {
                   "machine": "service_crane",
                   "task": "fork",
-                  "phase": "released"
+                  "phase": "delivered"
                 }
               },
               {
@@ -30678,7 +30678,7 @@
                 "completed_by": {
                   "machine": "service_crane",
                   "task": "fork",
-                  "phase": "released"
+                  "phase": "delivered"
                 }
               },
               {
@@ -30689,7 +30689,7 @@
                 "completed_by": {
                   "machine": "service_crane",
                   "task": "fork",
-                  "phase": "released"
+                  "phase": "delivered"
                 }
               },
               {
@@ -30700,7 +30700,7 @@
                 "completed_by": {
                   "machine": "service_crane",
                   "task": "fork",
-                  "phase": "released"
+                  "phase": "delivered"
                 }
               },
               {
@@ -30719,18 +30719,7 @@
                 "completed_by": {
                   "machine": "service_crane",
                   "task": "fork",
-                  "phase": "released"
-                }
-              },
-              {
-                "op": "operate",
-                "machine": "service_crane",
-                "command": "ride_release",
-                "task": "fork",
-                "completed_by": {
-                  "machine": "service_crane",
-                  "task": "fork",
-                  "phase": "released"
+                  "phase": "delivered"
                 }
               }
             ],
@@ -30771,7 +30760,7 @@
                 {
                   "machine": "service_crane",
                   "task": "fork",
-                  "phase": "released"
+                  "phase": "delivered"
                 }
               ]
             }
@@ -30824,7 +30813,7 @@
           },
           {
             "title": "Retain the knee axle",
-            "goal": "Cap the axle and engage both knee braces.",
+            "goal": "Cap the axle, slide both knee braces home, then release the magnets.",
             "slots": [
               "cap",
               "cap/washer_1",
@@ -30857,6 +30846,17 @@
                 "op": "operate",
                 "machine": "joint_restraints",
                 "command": "engage:left_leg:knee:inboard"
+              },
+              {
+                "op": "operate",
+                "machine": "service_crane",
+                "command": "ride_release",
+                "task": "fork",
+                "completed_by": {
+                  "machine": "service_crane",
+                  "task": "fork",
+                  "phase": "released"
+                }
               }
             ],
             "view": "components",
@@ -30938,7 +30938,7 @@
                 "completed_by": {
                   "machine": "service_crane",
                   "task": "spar",
-                  "phase": "released"
+                  "phase": "delivered"
                 }
               },
               {
@@ -30949,7 +30949,7 @@
                 "completed_by": {
                   "machine": "service_crane",
                   "task": "spar",
-                  "phase": "released"
+                  "phase": "delivered"
                 }
               },
               {
@@ -30960,7 +30960,7 @@
                 "completed_by": {
                   "machine": "service_crane",
                   "task": "spar",
-                  "phase": "released"
+                  "phase": "delivered"
                 }
               },
               {
@@ -30971,7 +30971,7 @@
                 "completed_by": {
                   "machine": "service_crane",
                   "task": "spar",
-                  "phase": "released"
+                  "phase": "delivered"
                 }
               },
               {
@@ -30990,18 +30990,7 @@
                 "completed_by": {
                   "machine": "service_crane",
                   "task": "spar",
-                  "phase": "released"
-                }
-              },
-              {
-                "op": "operate",
-                "machine": "service_crane",
-                "command": "ride_release",
-                "task": "spar",
-                "completed_by": {
-                  "machine": "service_crane",
-                  "task": "spar",
-                  "phase": "released"
+                  "phase": "delivered"
                 }
               }
             ],
@@ -31042,14 +31031,14 @@
                 {
                   "machine": "service_crane",
                   "task": "spar",
-                  "phase": "released"
+                  "phase": "delivered"
                 }
               ]
             }
           },
           {
             "title": "Fasten the Upper-leg beam flange",
-            "goal": "Bolt the beam flange and engage both flange braces.",
+            "goal": "Bolt the beam flange, slide both flange braces home, then release the magnets.",
             "slots": [
               "fork/washer_1",
               "fork/bolt_1",
@@ -31083,6 +31072,17 @@
                 "op": "operate",
                 "machine": "joint_restraints",
                 "command": "engage:left_leg:beam:inboard"
+              },
+              {
+                "op": "operate",
+                "machine": "service_crane",
+                "command": "ride_release",
+                "task": "spar",
+                "completed_by": {
+                  "machine": "service_crane",
+                  "task": "spar",
+                  "phase": "released"
+                }
               }
             ],
             "view": "components",

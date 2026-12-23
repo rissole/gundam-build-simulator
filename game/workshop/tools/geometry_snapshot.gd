@@ -519,6 +519,12 @@ func _control_record(entry: Dictionary, when: String) -> Dictionary:
 	if kit != null and kit.has_method("stand"):
 		var kit_id := str(entry.get("kit_id",""))
 		var foot: Vector3 = kit.stand(kit_id)
+		if not foot.is_finite():
+			# The machine found nowhere a person can work it (Vector3.INF).
+			record["stand"] = []
+			record["stand_walkable"] = false
+			record["stand_why"] = "its machine found no place to stand"
+			return record
 		record["stand"] = _v(foot)
 		var rides: bool = kit.get("specs") is Dictionary and bool(kit.specs.get(kit_id,{}).get("stand_on_mount",false))
 		if rides:

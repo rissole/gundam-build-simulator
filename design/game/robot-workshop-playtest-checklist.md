@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Leg rig hand controls — 2026-12-23](#leg-rig-hand-controls--2026-12-23): 16 open (new strings await approval; feel to judge)
+- [Leg rig hand controls — 2026-12-23](#leg-rig-hand-controls--2026-12-23): 11 open (4 new strings await approval; feel to judge)
 - [Playtest 2026-12-23 (after the merges)](#playtest-2026-12-23-after-the-merges): 3 open
 - [Pickups in one trip — 2026-12-23](#pickups-in-one-trip--2026-12-23): 4 open (no text changes; 1 question)
 - [Hip cylinders on the workbench — 2026-12-23](#hip-cylinders-on-the-workbench--2026-12-23): 5 open (strings approved)
@@ -135,33 +135,33 @@ Deviations and not built, with reasons:
 - Saves: the tailstock gains `lowered` (carriage down, fork open); save shape 4 kept, so no
   save is discarded. A fork let go mid-way saves at the nearest stop.
 
-New player text, **awaiting your approval** (most are leg.md's proposals):
-- [ ] LEG CART stencilled on the cart's side member: the approved box sign, moved onto the
+New player text, **approved by the user 2026-12-23** ("approve leg text"; most are leg.md's proposals):
+- [x] LEG CART stencilled on the cart's side member: the approved box sign, moved onto the
   machine now that the box is gone.
-- [ ] Prompt names: "Foot clamp lift", "Leg cart", "Tower", "Left leg clamps", "Right leg
+- [x] Prompt names: "Foot clamp lift", "Leg cart", "Tower", "Left leg clamps", "Right leg
   clamps" (with the approved "Foot clamp", "Table lever", "Walkway lever"). Verbs: "Push" /
   "Pull" (foot clamp), "Move" (levers).
-- [ ] Manual rows (as reworded in the follow-up below): "Foot clamp lift: lower it", "Foot
+- [x] Manual rows (as reworded in the follow-up below): "Foot clamp lift: lower it", "Foot
   clamp lift: raise it", "Leg cart: drive it to the bay", "Leg cart: drive it to the table",
   "Tower: raise it to seat the structural left leg", "Tower: lower it", "Left leg clamps:
   release — after hip retention and both lock pins", "Right leg clamps: close them" (were "Leg cart box: hold TO BAY", "Tower box: hold
   RISE", "Leg clamps switch: tap RELEASE", "Leg cart box: tap NEXT LEG" + "Leg clamps
   switch: tap GRAB").
-- [ ] Refusals: "Use the left leg clamps." / "Use the right leg clamps." (as the approved "Use
+- [x] Refusals: "Use the left leg clamps." / "Use the right leg clamps." (as the approved "Use
   the left tower."), "Lower the foot clamp lift first.", "Open the foot clamp first." (the
   lift while the fork holds the pallet), "Dock the leg in the hip first." (the clamps on a
   carried leg at the station). End-stop lines on a prompt: "Lower the foot clamp lift
   instead." / "Raise …", "Drive the leg cart to the table instead." / "Drive the leg cart to
   the bay instead.", "Lower the tower instead." / "Raise the tower instead.", "Release the leg clamps
   instead." / "Close the leg clamps instead.".
-- [ ] "Reacquire support and recover" text (follow-up wording): "To take this leg off: drive the
+- [x] "Reacquire support and recover" text (follow-up wording): "To take this leg off: drive the
   empty leg cart to the bay, raise the tower and close the leg clamps. Press Z to take off the
   hip retention, newest first, and pull both cylinder lock pins. Then open the lower gantry
   and lower the tower." (was "… (TO BAY, then RISE on the tower) and tap GRAB … hold LOWER …").
-- [ ] "Clamp the foot" goal: "Lower the foot clamp lift, push the foot clamp in, then back the
+- [x] "Clamp the foot" goal: "Lower the foot clamp lift, push the foot clamp in, then back the
   foot rig off and send it home." (was "Push the foot clamp in, then back the foot rig off
   and send it home.").
-- [ ] Refusal "Raise the foot clamp lift first.": on the next leg's clamps lever (and NEXT
+- [x] Refusal "Raise the foot clamp lift first.": on the next leg's clamps lever (and NEXT
   LEG's old check) when the fork is open but still down, and on the foot rig's turn lever at
   T06 before the lift raises the fork (it said "Clear the foot rig route." there).
 - Retired with the boxes (decision B4–B7 retires the approved captions): TURNOVER, RAISE,
@@ -234,7 +234,8 @@ Braces as hand slides (⑧, 2026-12-23):
 - The 12 BRACE keys are gone. Each brace has a black pull handle on its sliding shoe (rig kit
   grab, light): hold E, then carry it along the joint (look where it goes and walk with it;
   the ankle brace runs 1.27 m). Over the last 5 cm it snaps home and its lock pin pops in.
-  Pull draws a locked or part-slid shoe back and unlocks it at once. No lamps (leg.md: the
+  Pull draws a locked shoe back and unlocks it at once (the prompt says Pull only while
+  locked; a part-slid shoe offers Push, and it stays where you let go). No lamps (leg.md: the
   pin you see pop in is enough). The row's handle glows only once it can slide home (A6),
   and the cone finds the handle; while you hold it, the marker moves to the shoe's engaged
   stop. There is no separate ghost mesh for the shoe.
@@ -245,10 +246,10 @@ Braces as hand slides (⑧, 2026-12-23):
   a walkway deck (never a cart or beam top) with the handle in reach and sight. The geometry
   review judges all 12 from there; a brace still parked with its member in the crane racks
   isn't swept there (its rack overlaps neighbouring stock's braces), only where it's fitted.
-- New player text, **awaiting your approval** (leg.md's proposals):
-  - [ ] Prompt names "Outer ankle brace", "Inner ankle brace", "Outer knee brace", "Inner knee
+- New player text, **approved by the user 2026-12-23** ("approve leg text"; leg.md's proposals):
+  - [x] Prompt names "Outer ankle brace", "Inner ankle brace", "Outer knee brace", "Inner knee
     brace", "Outer beam flange brace", "Inner beam flange brace"; verbs Push / Pull.
-  - [ ] Manual rows "Outer ankle brace: slide it home" and the same for each brace (6 per
+  - [x] Manual rows "Outer ankle brace: slide it home" and the same for each brace (6 per
     leg; were "Left ankle brace · outboard handle: Engage brace — use the handle beside the
     joint").
 - Retired: the BRACE key caption, "Engage brace", "Stow brace", "· outboard handle" /
@@ -262,6 +263,43 @@ Braces as hand slides (⑧, 2026-12-23):
     (ankle) and from beside the leg (knee, beam flange)?
 
 Screenshots (2026-12-23, blockout): `/private/tmp/claude-501/s/291210374913/scratchpad/legctl/shots/`.
+
+Brace review fixes (2026-12-23, before merge):
+- **The brace rows are now tracked in normal play.** A leg member hangs on the crane until
+  its joint is fastened and both braces lock, but each delivery page ended with "Crane:
+  Release the magnets", so the manual stuck there: no glow or cone, and the hardware and
+  brace rows were never tracked. The release now ends each bracing page (Secure the ankle
+  flange, Retain the knee axle, Fasten the Upper-leg beam flange) for both legs, and the
+  delivery page is done at the seat. The flange bolts, the knee axle and its cap and screws
+  get the pickup cue (bins glow), then each brace, then the release
+  (`brace_slide_input_test`, with no page pinned).
+- New page goals, **awaiting your approval** (the old ones left out the release):
+  - [ ] Secure the ankle flange: "Bolt the shin flange, slide both ankle braces home, then
+    release the magnets." (was "Bolt the shin flange and engage both ankle braces.")
+  - [ ] Retain the knee axle: "Cap the axle, slide both knee braces home, then release the
+    magnets." (was "Cap the axle and engage both knee braces.")
+  - [ ] Fasten the Upper-leg beam flange: "Bolt the beam flange, slide both flange braces
+    home, then release the magnets." (was "Bolt the beam flange and engage both flange
+    braces.")
+- No lock chatter: once locked, a hand wavering inside the last 5 cm leaves the shoe locked
+  (it had locked and unlocked 14–21 times in 24 ticks). Pulling past that zone unlocks it.
+- Pull is refused while the leg is on its way to the hip or docked, so an accidental unlock
+  can't leave the cart and tower refusing with nothing cued. At the build station with the
+  foot clamp pulled back: "Push the foot clamp in first." (an existing line). Off the
+  station or docked: [ ] "Return the left leg to the build station first." (new, **awaiting
+  approval**). After a reacquire, back at the station with the foot clamp in, the braces can be
+  pulled back to undo parts.
+- Rewording to the rules, old → new:
+  - "Engage the outer ankle brace before releasing support or moving the leg." → "Slide the
+    outer ankle brace home first." (crane release and leg moves).
+  - "Secure this joint's retaining hardware before engaging its brace." → "Fasten the ankle
+    flange first." / "Fasten the knee axle cap first." / "Fasten the beam flange first.".
+  - "Stow the joint's braces first." (undo) → "Pull back the ankle braces first." / "… knee
+    braces …" / "… beam flange braces …".
+- Also: letting go clears a held slide's obstruction message; a brace whose stand finder
+  finds nowhere to stand reports none rather than guessing (the geometry review flags it); a
+  branch touching the braces now reviews both dock stages too.
+
 
 ## Playtest 2026-12-23 (after the merges)
 

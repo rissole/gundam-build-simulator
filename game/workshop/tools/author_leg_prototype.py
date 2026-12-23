@@ -34,6 +34,40 @@ CRANE = "service_crane"
 RELEASE = [dict(op="operate", machine=CRANE, command="up")]
 
 
+# A leg member hangs on the crane until its joint is fastened and both its
+# braces lock (joint_restraints.detach_error): the magnets are released at the
+# end of that bracing page, not at the seat. The delivery page completes once
+# the member is delivered; its ride_release row moves to the bracing page.
+BRACING_PAGE = {"shin": "Secure the ankle flange", "fork": "Retain the knee axle", "spar": "Fasten the Upper-leg beam flange"}
+
+
+def release_after_braces(recipes):
+    for recipe in recipes.values():
+        manual = recipe.get("manual", [])
+        titles = [page.get("title") for page in manual]
+        for page in manual:
+            release = next((o for o in page.get("objectives", []) if o.get("command") == "ride_release"), None)
+            if release is None:
+                continue
+            task = release["task"]
+            member = task.removeprefix("right_")
+            if member not in BRACING_PAGE or BRACING_PAGE[member] not in titles or page.get("title") == BRACING_PAGE[member]:
+                continue
+            bracing = manual[titles.index(BRACING_PAGE[member])]
+            released = dict(machine=CRANE, task=task, phase="released")
+            page["objectives"].remove(release)
+            for objective in page["objectives"]:
+                if objective.get("completed_by") == released:
+                    objective["completed_by"] = dict(released, phase="delivered")
+            # Replaced, not edited: the bracing page may share this proof's dict.
+            proofs = page.get("completed_by", {}).get("all", [])
+            for k, proof in enumerate(proofs):
+                if proof == released:
+                    proofs[k] = dict(released, phase="delivered")
+            bracing["objectives"].append(release)
+            assert released in bracing.get("completed_by", {}).get("all", []), (bracing["title"], task, bracing.get("completed_by"))
+
+
 def kind(key, family, title, carry="hand", variant="structural"):
     parts[key] = dict(family=family, variant=variant, title=f"{family} · {title}",
                       short_title=title, carry_class=carry)
@@ -653,7 +687,7 @@ def robot_documents(check=False):
         return [dict(op="operate", machine="joint_restraints", command=f"engage:left_leg:{group}:{side}")
                 for side in ("outboard", "inboard")]
     delivery("Deliver the structural shin", "shin", "LG-100", "foot adapter")
-    page(pages, "Secure the ankle flange", "", flange_slots, ["LG-100__001", "FA-201__001"], goal="Bolt the shin flange and engage both ankle braces.", objectives=[dict(op="fit", slots=list(flange_slots))] + engage("ankle") + deepcopy(RELEASE), note=dict(at=0, text="Insert the bolts from the knee side, toward the foot."))
+    page(pages, "Secure the ankle flange", "", flange_slots, ["LG-100__001", "FA-201__001"], goal="Bolt the shin flange, slide both ankle braces home, then release the magnets.", objectives=[dict(op="fit", slots=list(flange_slots))] + engage("ankle") + deepcopy(RELEASE), note=dict(at=0, text="Insert the bolts from the knee side, toward the foot."))
     # Leg S03 and foot T05 (leg holder Revision 3.1): the tailstock fork takes
     # sole pallet #1's lug pins, then the foot rig backs off the pallet, lowers
     # under the portal carriage and goes home, one lever per mechanism.
@@ -673,9 +707,9 @@ def robot_documents(check=False):
     delivery("Deliver the knee fork", "fork", "LG-110", "shin knee boss and thrust spacers")
     page(pages, "Insert the knee axle", "", ["axle"], ["LG-110__001"], goal="Slide the knee axle through the fork and bearings.", objectives=[dict(op="fit", slots=["axle"])], note=dict(at=0, text="Carry the knee axle lengthwise with both hands from the marked axle aisle."))
     assert cap_slots[0] == "cap"
-    page(pages, "Retain the knee axle", "", cap_slots, ["LG-110__001", "LG-140__001"], goal="Cap the axle and engage both knee braces.", objectives=[dict(op="fit", slots=[cap_slots[0]]), dict(op="fit", slots=list(cap_slots[1:]))] + engage("knee") + deepcopy(RELEASE), note=dict(at=0, text="Work from the side opposite the axle aisle."))
+    page(pages, "Retain the knee axle", "", cap_slots, ["LG-110__001", "LG-140__001"], goal="Cap the axle, slide both knee braces home, then release the magnets.", objectives=[dict(op="fit", slots=[cap_slots[0]]), dict(op="fit", slots=list(cap_slots[1:]))] + engage("knee") + deepcopy(RELEASE), note=dict(at=0, text="Work from the side opposite the axle aisle."))
     delivery("Deliver the Upper-leg beam", "spar", "LG-120", "fork flange")
-    page(pages, "Fasten the Upper-leg beam flange", "", spar_slots[1:], ["LG-110__001", "LG-120__001"], goal="Bolt the beam flange and engage both flange braces.", objectives=[dict(op="fit", slots=list(spar_slots[1:]))] + engage("beam") + deepcopy(RELEASE), note=dict(at=0, text="Bolt from the hip side with M24 × 100, not the hip's M24 × 140."))
+    page(pages, "Fasten the Upper-leg beam flange", "", spar_slots[1:], ["LG-110__001", "LG-120__001"], goal="Bolt the beam flange, slide both flange braces home, then release the magnets.", objectives=[dict(op="fit", slots=list(spar_slots[1:]))] + engage("beam") + deepcopy(RELEASE), note=dict(at=0, text="Bolt from the hip side with M24 × 100, not the hip's M24 × 140."))
     # The turnover is parked with no control (rig redesign B4-B7): no rear work.
     pages.append(dict(title="Structural leg ready", view="prepared", slots=[], body="To park, pull back the foot clamp and push the table lever to the far left (PARK)."))
     pages.append(dict(title="Supported construction recovery", view="overview", slots=[], body="To remove a part, attach the crane to it before Z takes out its hardware, newest first. Unplug FA-605 before removing the shin. Detach the crane only once the part is back on its rig."))
@@ -822,6 +856,7 @@ def robot_documents(check=False):
     assert chapter_document.get("procedures") == procedures, "Set manual-chapters.json procedures to " + json.dumps(procedures)
     from author_crane_ride import ride_pages
     ride_pages(bound)
+    release_after_braces(bound)
     # Crane trips of the foot and hip overlays (foot_cradle, hip_bearing) carry
     # parts those overlays own; their stock positions are set there.
     for task in workshop_layout["crane"]["tasks"].values():

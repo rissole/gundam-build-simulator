@@ -17,6 +17,9 @@ const SNAP_M := .05
 ## Stroke fractions per second while a hand carries a shoe (the kit caps the
 ## hand itself at its light speed).
 const HAND_RATE := 3.0
+## Each joint's hardware a brace waits for, and its braces' name in plurals.
+const FASTEN := {"ankle":"Fasten the ankle flange first.","knee":"Fasten the knee axle cap first.","beam":"Fasten the beam flange first."}
+const PAIR := {"ankle":"ankle braces","knee":"knee braces","beam":"beam flange braces"}
 
 static func command_ids(specs: Array) -> Array:
 	var result: Array = []
@@ -129,7 +132,7 @@ func controls() -> Array[Dictionary]:
 		var entry: Dictionary=kit.entry_for(fixture.kit_id)
 		if entry.is_empty():continue
 		entry.control_id=fixture.id
-		entry.verb="Pull" if fixture.locked or float(fixture.progress)>=.5 else "Push"
+		entry.verb="Pull" if fixture.locked else "Push"
 		result.append(entry)
 	return result
 
@@ -190,8 +193,15 @@ func _brace_error(action: String, hand: bool) -> String:
 	if game.paused:return "Resume before operating a brace."
 	var carrying: bool=hand and active==fixture.id
 	if moving and not carrying and (active!=fixture.id or blocked_reason.is_empty()):return "Wait for the brace to reach its stop."
+	var rail = game.equipment.get_equipment("leg_rail")
+	if action.begins_with("stow:"):
+		# The braces carry the joint to the hip and back: only the leg back at
+		# its build station, its foot clamp in, lets them go (an unlock on the
+		# way to the dock would leave the cart and tower refusing).
+		if not _supported(fixture.owner):return "Return the "+fixture.owner.replace("_"," ")+" to the build station first."
+		if rail!=null and rail.tailstock_state()=="hold":return "Push the foot clamp in first."
 	if not _supported(fixture.owner):return "Return the leg rig to build height first."
-	if action.begins_with("engage:") and not game.model.milestone(fixture.owner,fixture.spec.milestone):return "Secure this joint's retaining hardware before engaging its brace."
+	if action.begins_with("engage:") and not game.model.milestone(fixture.owner,fixture.spec.milestone):return FASTEN.get(str(fixture.spec.key),"Fasten the joint first.")
 	var crane = game.equipment.get_equipment("service_crane")
 	if crane!=null and crane.moving:return "Stop the crane before operating a brace."
 	# The upper yoke contacts the beam at Y6.10; a bare fork stops at Y5.92.
@@ -243,7 +253,7 @@ func motion_error(fixture: Dictionary, from: float, to: float) -> String:
 func required_error(owner: String, milestone: String="") -> String:
 	for fixture in fixtures:
 		if fixture.owner!=owner or (not milestone.is_empty() and fixture.spec.milestone!=milestone):continue
-		if game.model.milestone(owner,fixture.spec.milestone) and not fixture.locked:return "Engage the "+_subject(fixture).to_lower()+" before releasing support or moving the leg."
+		if game.model.milestone(owner,fixture.spec.milestone) and not fixture.locked:return "Slide the "+_subject(fixture).to_lower()+" home first."
 	return ""
 
 ## A retained joint keeps crane support until its braces lock.
@@ -262,7 +272,7 @@ func undo(owner: String) -> Dictionary:
 		if fixture.owner!=owner or (not fixture.locked and fixture.progress==0):continue
 		var protected: Array=game.runtime.definition(owner).milestones[fixture.spec.milestone].duplicate()
 		protected.append(fixture.spec.attachment)
-		if history.back().slot in protected:return {"handled":true,"error":"Stow the joint's braces first."}
+		if history.back().slot in protected:return {"handled":true,"error":"Pull back the "+str(PAIR.get(str(fixture.spec.key),"braces"))+" first."}
 	return {"handled":false,"error":""}
 func status_text() -> String:return blocked_reason
 
@@ -304,9 +314,16 @@ func kit_goal(id: String, value: float) -> void:
 	var stroke: float=maxf(absf(float(fixture.spec.moving_y)-float(fixture.spec.parked_y)),.01)
 	var progress: float=float(fixture.progress)
 	var goal: float=clampf(value,0.0,1.0)
-	if goal>=1.0-SNAP_M/stroke and goal>=progress-.001:goal=1.0
+	# Inside the last 5 cm the shoe runs home and stays: a locked shoe ignores a
+	# hand that wavers within that zone (no lock chatter). The kit steps its goal
+	# from the shoe at the hand's speed, so the hand's own place decides.
+	var snap: float=1.0-SNAP_M/stroke
+	var want: float=float(kit.grab.get("want",goal)) if kit.held_id()==id else goal
+	if fixture.locked and want>=snap:return
+	if goal>=snap and not fixture.locked:goal=1.0
 	if absf(goal-progress)<=.0005:
-		if active==fixture.id and fixture.get("hand",false):fixture.goal=progress;moving=false;active="";fixture.hand=false
+		# Let go (or held still): the shoe stops where it is, any hold cleared.
+		if active==fixture.id and fixture.get("hand",false):fixture.goal=progress;moving=false;active="";fixture.hand=false;blocked_reason=""
 		return
 	if not kit_error(id,1 if goal>progress else -1).is_empty():return
 	if goal<progress:fixture.locked=false
@@ -341,7 +358,8 @@ func _brace_stand(fixture: Dictionary) -> Vector3:
 				var from: Vector3=foot+Vector3(0,eye,0)
 				if from.distance_to(grip)<=float(game.REACH) and game.targeting.can_see(grip,[game.runtime.node(fixture.owner)],true,.065,from):
 					return foot+Vector3(0,.05,0)
-	return Vector3(grip.x+outward.x*.7,.05,grip.z+outward.z*.7)
+	# None found: no fallback guess (the geometry review and tests see INF).
+	return Vector3.INF
 
 ## Where a person walks: the hangar floor, the transfer table and the leg rig's
 ## walkway decks, leaves and stairs (not a cart, beam or leg top).

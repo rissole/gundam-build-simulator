@@ -71,6 +71,13 @@ func run() -> void:
 		var error: String=supply_row[command].call()
 		expect(error.is_empty(),row.title+" · "+command+": supplied: "+error)
 		if not error.is_empty():break
+		# The braces carry the leg to the hip: no Pull once it is on its way.
+		var braces=game.equipment.get_equipment("joint_restraints")
+		var outer: Dictionary=braces._fixture(side+"_leg:ankle:outboard")
+		if command=="support:away":
+			expect(braces.kit_error(outer.kit_id,-1)=="Push the foot clamp in first.","foot clamp back for the dock: the outer ankle brace refuses Pull: "+braces.kit_error(outer.kit_id,-1))
+		elif command=="rise":
+			expect(braces.kit_error(outer.kit_id,-1)=="Return the "+side+" leg to the build station first.","seated in the hip: the outer ankle brace refuses Pull: "+braces.kit_error(outer.kit_id,-1))
 	for title in ["Seat the leg in the hip assembly","Release the leg rig","Recover the sole pallet"]:
 		expect(pages_done.has(title),"the chapter's rig page \""+title+"\" was cued row by row")
 	# T06: the fork opens low, then the foot clamp lift's own row raises it.

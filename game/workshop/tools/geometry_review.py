@@ -144,7 +144,7 @@ def seat_label(seat: dict) -> str:
 
 
 def stand_text(stand: list) -> str:
-    return "[%.2f, %.2f, %.2f]" % tuple(stand[:3])
+    return "[%.2f, %.2f, %.2f]" % tuple(stand[:3]) if len(stand) >= 3 else "(none)"
 
 
 # ------------------------------------------------------------------ placement

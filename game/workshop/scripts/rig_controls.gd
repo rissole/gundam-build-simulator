@@ -552,6 +552,9 @@ func _grab_tick(id: String, delta: float) -> void:
 		if d<best:best = d;goal = (walked+u*lengths[k])/maxf(.0001,total)
 		walked += lengths[k]
 	var value: float = machine.kit_value(id)
+	# Where the hand is on the path, before the weight's speed cap: a machine
+	# with a latch (a brace's snap zone) tells a wavering hand from a pull.
+	grab["want"] = goal
 	var direction := int(signf(goal-value)) if absf(goal-value)>.002 else 0
 	if direction!=0:
 		var refusal: String = machine.kit_error(id,direction)

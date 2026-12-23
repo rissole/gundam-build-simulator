@@ -61,6 +61,10 @@ ASSET_STAGES = {
 # the hip (the stages before the chest). Later stages are not played and some
 # do not stage (TESTING.md).
 DEMO_FIRST, DEMO_END = "foot", "chest"
+# Machines whose parts ride a build beyond the pages that work them: the
+# braces stay on each leg through its dock (their handles are swept, and
+# their refusals read, only where the leg is fitted and moved).
+MACHINE_STAGES = {"joint_restraints": ("left_leg_dock", "right_leg_dock")}
 CANARY = "foot"
 DEFINITIONS = {"assembly-definitions.json", "pitch-actuator-definitions.json", "leg-prototype-definitions.json",
                "robot-definitions.json", "foot-build-definitions.json"}
@@ -481,6 +485,9 @@ def affected(changed: list[str], head_src: review_rules.Source, head: review_rul
                 pages |= found
                 if not found:
                     whole(f"{name}: equipment no page operates")
+                for machine in sorted(machines):
+                    if machine in MACHINE_STAGES:
+                        whole(f"{name}: {machine} rides the build to its dock", MACHINE_STAGES[machine])
             else:
                 whole(f"{name}: shared code")
         elif rel.startswith("assets/") and name.endswith(".json"):
