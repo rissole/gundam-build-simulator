@@ -22,7 +22,8 @@ func run() -> void:
 	expect(jig!=null and carrier.park==1.0 and not jig.rear_clamps_closed and jig.roll_stop()=="0" and jig.prop_stop()=="retracted" and jig.carriage_stop()=="build","the jig starts open and upright over the parked sole support")
 	var pieces: Dictionary=game.leg_layout.blockout.pieces
 	expect(not pieces.keys().any(func(id):return id.begins_with("foot_store_")),"the Foot Bay turning fixture and its left store are gone")
-	expect(pieces.keys().filter(func(id):return id.begins_with("right_foot_store_")).all(func(id):return pieces[id].visual.visible and pieces[id].body.collision_layer==1),"right foot store is unchanged")
+	var stand: Node=game.equipment.get_equipment("sole_pallets").find_child("RightFootStoreStand",true,false)
+	expect(pieces.keys().filter(func(id):return id.begins_with("right_foot_store_")).all(func(id):return pieces[id].body.collision_layer==1) and stand!=null and stand.is_visible_in_tree(),"right foot store is unchanged: the same solids, drawn as its stand")
 	expect(["ring","forefoot","adapter","pitch","roll_drive","toe_drive","junction_box"].all(func(owner):return game.model.assemblies[owner].parent.is_empty()),"the foot's subassemblies start unbuilt")
 	expect(game.model.milestone("right_foot","complete"),"right foot is still supplied complete")
 	expect(str(game.manual_progress.tracked().get("title",""))=="Outer rear rail","the first foot-frame step is tracked first")

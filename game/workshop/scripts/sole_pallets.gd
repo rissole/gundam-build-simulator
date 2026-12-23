@@ -10,6 +10,7 @@ extends CraneParticipant
 ## It is the rig adapter of both pallet trips (right_foot, empty_pallet) and
 ## the receiving station of the pallet rest.
 const Layout = preload("res://scripts/hangar_layout.gd")
+const Look = preload("res://scripts/sole_pallet_look.gd")
 const PALLET = "sole_pallet"
 const RIGHT_FOOT = "right_foot"
 const ON_RIG = "support:foot_rig_pallet"
@@ -38,22 +39,34 @@ func setup(workshop: Node3D, scene_layout: Node3D) -> void:
 	root_to_sole=Transform3D(Basis.IDENTITY,-AssemblyRuntime.vec(data.foot_carrier.root_offset))
 	rest_pose=Layout.authored_pose(spec.receiver_pose)
 	var blockout=layout.blockout
+	var rest_pads: Array=[];var store_masts: Array=[];var store_pads: Array=[]
 	for id in blockout.pieces:
 		var piece: Dictionary=blockout.pieces[id]
 		if not piece.has("body"):continue
-		if str(id).begins_with("pallet_rest_pad_"):hardware.append(piece.body.get_rid())
-		elif str(id).begins_with("right_foot_store_pad_"):store_rids.append(piece.body.get_rid())
-	var paint=game.material(Color("e8b46b"),.4)
-	var unit:=BoxMesh.new()
-	for record in layout.cradle.pallet_records(Transform3D.IDENTITY):
-		var visual:=MeshInstance3D.new();visual.mesh=unit;visual.material_override=paint;visual.name="RightFoot"+str(record.id);add_child(visual)
+		if str(id).begins_with("pallet_rest_pad_"):hardware.append(piece.body.get_rid());rest_pads.append(piece.spec)
+		elif str(id).begins_with("right_foot_store_pad_"):store_rids.append(piece.body.get_rid());store_pads.append(piece.spec)
+		elif str(id).begins_with("right_foot_store_mast_"):store_masts.append(piece.spec)
+		else:continue
+		# The blockout boxes stay as the solids; the frames below are what is drawn.
+		piece.visual.visible=false
+	for body in Look.rest(self,rest_pads):hardware.append(body.get_rid())
+	for body in Look.store(self,store_masts,store_pads):store_rids.append(body.get_rid())
+	# Every pallet is drawn as one mesh (sole_pallet_look.gd) riding its plain
+	# boxes, which stay as its pose, visibility and collision.
+	var records: Array=layout.cradle.pallet_records(Transform3D.IDENTITY)
+	for record in records:
+		var visual:=MeshInstance3D.new();visual.name="RightFoot"+str(record.id);add_child(visual)
 		var body:=StaticBody3D.new();body.name=visual.name+"Collision";body.collision_layer=0;add_child(body)
 		var shape:=CollisionShape3D.new();shape.shape=BoxShape3D.new();shape.shape.size=record.size;body.add_child(shape)
 		pieces.append({"visual":visual,"body":body,"local":record.pose,"size":record.size})
 		_shapes.append({"shape":shape.shape,"transform":root_to_sole*record.pose})
+	Look.dress_scaled(pieces.map(func(piece):return piece.visual),pieces[0].visual,records[0],records)
 	if game.runtime.nodes.has(PALLET):
 		pallet_body=game.runtime.node(PALLET)
-		for mesh in pallet_body.find_children("*","MeshInstance3D",true,false):mesh.material_override=paint
+		Look.dress_body(pallet_body,records)
+	# The pallet the leg rig draws on the foot rig or the Foot clamp.
+	var rig_visuals: Array=records.map(func(record):return layout.cradle.pieces[record.id].visual)
+	Look.dress_scaled(rig_visuals,rig_visuals[0],records[0],records)
 	game.model.changed.connect(_model_changed)
 	_connect_crane.call_deferred()
 	_pose()

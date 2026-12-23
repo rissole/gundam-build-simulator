@@ -473,7 +473,7 @@ func _foot_states() -> void:
 			var store_prefix=task+"_store_"
 			for id in blockout.pieces:
 				if id.begins_with(store_prefix) and blockout.pieces[id].has("body"):source.append(blockout.pieces[id].body.get_rid())
-			source.append_array(pallets.right_rids())
+			source.append_array(pallets.right_rids());source.append_array(pallets.store_rids)
 		else:
 			source.append_array(carrier_rids)
 			landing=pallets.hardware

@@ -23,6 +23,7 @@ const Sweep = preload("res://scripts/motion_sweep.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 const SolePallets = preload("res://scripts/sole_pallets.gd")
 const PlayerNames = preload("res://scripts/player_names.gd")
+const Look = preload("res://scripts/foot_rig_look.gd")
 ## Manual rows, by the state each leaves (manual_effect).
 const MANUAL_COMMANDS = ["lift:sole","lift:travel","drive:rig","turn:seat","drive:back_off","lift:low","turn:upright","drive:home","lift:home","turn:under","lift:pallet","drive:in","lift:handover"]
 const EFFECTS = {
@@ -79,6 +80,8 @@ var departed := {}
 ## Drop that takes the withdrawn support's top below 1.0 m at the seat.
 var lower_m := 0.0
 var ghost: Node3D
+## The rig's drawn structure (foot_rig_look.gd), posed from the solids.
+var look: RefCounted
 
 func setup(workshop: Node3D, scene_layout: Node3D) -> void:
 	game = workshop;layout = scene_layout;equipment_id = "foot_carrier";spec = Layout.layout().foot_carrier
@@ -91,12 +94,14 @@ func setup(workshop: Node3D, scene_layout: Node3D) -> void:
 		_support_box(cradle,"SolePad",at,AssemblyRuntime.vec(spec.sole_pad_size),yellow)
 	for at in spec.end_stop.centers:
 		_support_box(cradle,"LocatedSoleEndStop",AssemblyRuntime.vec(at),AssemblyRuntime.vec(spec.end_stop.size),yellow)
-	_support_box(cradle,"SoleCrossbar",AssemblyRuntime.vec(spec.bearing),Vector3(1.4,.16,.18),steel)
-	bogie = _support_box(self,"FootCarrierBogie",AssemblyRuntime.vec(spec.source_pose.position),Vector3(1.5,.28,1.4),steel)
+	_support_box(cradle,"SoleCrossbar",AssemblyRuntime.vec(spec.bearing),Vector3(Look.BOGIE.x,.16,.18),steel)
+	bogie = _support_box(self,"FootCarrierBogie",AssemblyRuntime.vec(spec.source_pose.position),Look.BOGIE,steel)
 	mast = _support_box(self,"FootCarrierMast",AssemblyRuntime.vec(spec.source_pose.position),Vector3(.16,.6,.16),steel)
-	# Flush guides keep the dispatch-to-rail route clear for walking.
-	var guide_z: Vector2=Vector2(float(spec.source_pose.position[2])-.6,10.7)
-	for side in [-1,1]:game.box(self,Vector3(spec.source_pose.position[0]+side*.62,.012,(guide_z.x+guide_z.y)/2),Vector3(.08,.024,guide_z.y-guide_z.x),steel)
+	# The boxes above are the rig's swept solids (collision and clearance) and
+	# are not drawn: foot_rig_look.gd draws the structure, posed from them. Its
+	# flush guides keep the dispatch-to-rail route clear for walking.
+	for piece in moving_pieces:piece.visual.visible = false
+	look = Look.new();look.build(self)
 	_hand_controls(steel)
 	game.model.changed.connect(_load_changed)
 	game.zones.changed.connect(func(_zone):_sync_zone())
@@ -661,6 +666,7 @@ func _pose() -> void:
 	bogie.global_position = Vector3(bearing.x,.152-sink,bearing.z)
 	mast.global_position = Vector3(bearing.x,(maxf(.30-sink,bearing.y)+.28-sink)/2,bearing.z)
 	mast.scale.y = maxf(.02,bearing.y-.28+sink)/.6
+	look.pose(cradle.global_transform,sink)
 	for piece in moving_pieces:
 		piece.body.transform = Transform3D(piece.visual.basis.orthonormalized(),piece.visual.position)
 		piece.body.get_child(0).shape.size = piece.size*piece.visual.scale

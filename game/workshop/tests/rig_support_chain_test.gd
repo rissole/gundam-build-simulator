@@ -5,7 +5,9 @@ extends "res://tests/kit/harness.gd"
 ## 1. Platform kit pieces: each names what carries it (`carried_by`), that
 ##    carrier exists and touches it (within 6 mm), and every chain ends on the
 ##    floor or on its host's structure (the leg rig's table). Checked again with
-##    both leg rig walkways at HIGH, so the rams stay joined at every height.
+##    both leg rig walkways at HIGH, so the rams stay joined at every height,
+##    and with the foot rig at ten poses of its three levers (FOOT_RIG_POSES),
+##    where its visible meshes are checked for floating again too.
 ## 2. Every visible mesh of the rigs: a group of touching pieces (within 2 cm)
 ##    with no piece on the floor or on other world structure floats. Today's
 ##    offenders are listed in tests/support_chain_known.json, per rig; the
@@ -36,10 +38,30 @@ func run() -> void:
 	var floating: Dictionary={}
 	for rig in roots:floating[rig]=float_check(rig,roots[rig])
 	ratchet(floating)
+	await foot_rig_poses(roots.foot_rig)
 	print("SUPPORT_CHAIN %d ms"%(Time.get_ticks_msec()-t0))
 	var passed=checks.all(func(check):return check.passed)
 	print("RIG_SUPPORT_CHAIN ","PASS " if passed else "FAIL ",checks.size()," checks")
 	game.free();quit(0 if passed else 1)
+
+## The foot rig parks in its pit, where anything below the floor counts as
+## standing on it: its pieces are walked again out of the pit, at every stop
+## of its three levers and half way between (the mast's stages telescope, the
+## cradle turns on its trunnion, the bogie leaves the pit lift's deck).
+const FOOT_RIG_POSES := [["half way out of the pit",0.0,0.0,.5],["at handover",0.0,0.0,0.0],["half raised",.5,0.0,0.0],["raised at dispatch",1.0,0.0,0.0],
+	["travelling",1.5,0.0,0.0],["at the leg rig",2.0,0.0,0.0],["half turned",2.5,0.0,0.0],["turned at the leg rig",3.0,0.0,0.0],
+	["backed off the pallet",3.0,.5,0.0],["low at the leg rig",3.0,1.0,0.0]]
+func foot_rig_poses(roots: Array) -> void:
+	var carrier=game.equipment.get_equipment("foot_carrier")
+	var home: Array=[carrier.path,carrier.withdrawal,carrier.park]
+	for pose in FOOT_RIG_POSES:
+		carrier.path=pose[1];carrier.withdrawal=pose[2];carrier.park=pose[3];carrier._pose()
+		await frames(1)
+		kit_chains("foot_rig",roots,pose[0])
+		var loose: Array=float_check("foot_rig",roots)
+		expect(loose.is_empty(),"foot_rig (%s): no piece floats%s"%[pose[0],"" if loose.is_empty() else ": "+"; ".join(loose.slice(0,6))])
+	carrier.path=home[0];carrier.withdrawal=home[1];carrier.park=home[2];carrier._pose()
+	await frames(1)
 
 func _roots() -> Dictionary:
 	var out: Dictionary={}

@@ -10,6 +10,16 @@ crane lifts only flat loads from above. The user chose A, keep T06 (2026-12-23).
 built: the
 beam fold (B3) and the look, for the foot look pass.
 
+**Look built (2026-12-23, branch `worktree-agent-afc7b98faf7830361`):** every row of the
+[foot rig](#foot-rig) and [sole pallets](#sole-pallets) tables, drawn by
+`scripts/foot_rig_look.gd` and `scripts/sole_pallet_look.gd` and posed from the unchanged
+mechanism. Not as the tables say: the pit stays covered (the lift and the parked rig are under
+the floor), the lift's posts stand in two pairs at the dispatch end, the mast's collapsed stages
+hang below the bogie, the cradle turns on the mast head (the bogie still creeps in the turn),
+and the pit end's floor band is the foot cradle's own. Reasons and what to judge:
+[checklist](../robot-workshop-playtest-checklist.md#foot-rig-and-sole-pallets-look--2026-12-23).
+The console's body, levers and lamps are the handle kit pass's.
+
 Phase 2 design, 2026-12-23. Research only when written. Binding inputs:
 `../language/language.md` (kit, rules, palette), `../controls/controls.md`.
 Sketch: [sketch.svg](sketch.svg).
