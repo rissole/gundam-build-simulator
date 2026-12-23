@@ -40,7 +40,8 @@ func ticks(game: Node) -> Array:
 ## Holds one `kind` from the pockets, aims at the cog's `sid` from the aisle and
 ## returns [turn station, arc shown, stand E's dial cued] once the cue settles.
 func turn_cue(game: Node, kind: String, sid: String) -> Array:
-	if game.model.pocket_for(kind) < 0:game.model.transfer(kind,"bin","pocket")
+	# The whole stack, as E at its drawer takes it.
+	if game.model.pocket_for(kind) < 0:game.model.stock_pocket(kind)
 	game.selected_kind = kind
 	var feet := Vector3(-21.65,game.equipment.get_equipment("orientation").spec.annex.floor+.03,2.3)
 	await preload("res://tests/kit/player_driver.gd").new(game).stage_aim(sid,game.components.slot_point("drive_cog",sid),feet,20)
@@ -152,9 +153,11 @@ func run() -> void:
 	expect(game.automation.fill("drive_cog",1)==1 and not game.model.assemblies.drive_cog.slots["OR-110__001"].is_empty(),"the gear ring fits first")
 	await frames(2)
 	expect(seen.call("OR-120__001") and not seen.call("H-12025__001") and not seen.call("H-12025__002"),"from the aisle the cell bore faces the player and the screw seats face the wall: "+str([seen.call("OR-120__001"),seen.call("H-12025__001"),seen.call("H-12025__002")]))
-	# The turn cue (game-wide): with a screw in hand every screw seat faces away,
+	# The turn cue (game-wide): with the screws in hand every screw seat faces away,
 	# so an arc shows under the work and stand E's TURN dial is cued; clicking the
-	# hidden seat fits nothing and leaves the stand still.
+	# hidden seat fits nothing and leaves the stand still. The cell comes on the
+	# same trip (the cue shows destinations once the trip is carried).
+	game.model.stock_pocket("or-120")
 	var screw_cue: Array=await turn_cue(game,"h-12025","H-12025__001")
 	expect(screw_cue==["prep5",true,true],"a screw in hand, every seat facing away: turn arc and the TURN dial cued: "+str(screw_cue))
 	expect(await refused_click_holds(game) and game.model.assemblies.drive_cog.slots["H-12025__001"].is_empty(),"clicking the hidden screw seat fits nothing and leaves the stand still")

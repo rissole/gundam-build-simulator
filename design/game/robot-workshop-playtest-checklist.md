@@ -128,8 +128,10 @@ to do but not at one already right, a later objective's hand part waits its turn
 up, full pockets, everything carried moves the cue to the destinations) and `manual_pickup_cue_test`
 (73 checks, desktop input from the foot stage's save: the hip pedestal with its washers and bolts, the
 pocket parts taken while holding the pedestal; the leg ankle washers and bolts. Every bin glows at
-once, each drops out once its part is taken, then the cone hovers over the destinations). Not seen
-by eye: several drawers glowing at once.
+once, each drops out once its part is taken, then the cone hovers over the destinations). Full
+routine suite: 98 of 99 passed; `orientation_test` had moved one drive-cog screw into a pocket by hand
+and expected the screw seats' turn cue, so it now carries the trip as E at the drawers does (both
+screws and the cell) and passes. Not seen by eye: several drawers glowing at once.
 
 - [ ] On a washers-and-screws page, both drawers glow at once, the cone goes to the nearer, and
   after taking both the cone goes to the build.
