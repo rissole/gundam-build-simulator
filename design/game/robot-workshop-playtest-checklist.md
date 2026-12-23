@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Playtest 2026-12-24 (rig looks)](#playtest-2026-12-24-rig-looks): 3 open (not started: the user is still planning next steps)
 - [Hip rig look — 2026-12-23](#hip-rig-look--2026-12-23): 7 open (no text changes; 2 questions; look to judge)
 - [Leg holding equipment look — 2026-12-23](#leg-holding-equipment-look--2026-12-23): 7 open (no text changes; look to judge)
 - [Handle kit models — 2026-12-23](#handle-kit-models--2026-12-23): 11 open (look and feel to judge; no text changes; 2 questions)
@@ -86,6 +87,33 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Stages](#stages): 0 open
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
+
+
+## Playtest 2026-12-24 (rig looks)
+
+The user, on `main` at `cb0e45c`: "the new rigs and models look amazing." Nothing below
+is started; the user is still planning next steps.
+
+- [x] Positive: the new rig structure and models.
+- [ ] **Foot armour: the last "spacer" goes in before the screw.** "when adding the foot armor
+  you add a w-12 and a screw then a final spacer/washer, but i feel like the spacer actually
+  should go in first because the screw holds it in place." Checked, and right: the spacer is
+  FA-405, the retaining collar. It sits on the screw's shank about 30 mm in from the W-12's seat,
+  so it can't go on after the screw. `shell()` in `author_foot_build.py` requires the
+  screw before the collar, on all five shells (20 collars). Fix: collar, W-12, screw; also
+  the step order in the manual, `build-steps.csv` and its generator.
+- [ ] **Too many levers.** "players actually want a bit more novelty"; "Just having like 3
+  levels in a row isn't very interesting game design." The lever that docks the leg into the hip
+  should be something else, "maybe just a button". Wanted: a varied set of controls to plug in.
+  Now a [design rule](rig-redesign/language.md#a4-rules) (12). Counted from the manual:
+  docking a leg uses the table, walkway, leg cart and tower levers; releasing the leg rig is
+  five lever moves in a row; the foot rig's whole console is three identical levers.
+  The unmerged tip-up clamp beams add one more lever to the Foot cradle.
+- [ ] **Leg armour pops on when the leg docks.** The user assumes there is a task to finish the
+  leg properly. The armour is a visual-only attachment shown on docking. The build is
+  designed ([leg build design](../legs/build-design.md), 34 armour steps in
+  [build-steps.csv](../legs/build-steps.csv)) but not in the game and was not listed as a
+  next step; it is now, in the [workshop state](workshop-state.md#next).
 
 ## Handle kit models — 2026-12-23
 

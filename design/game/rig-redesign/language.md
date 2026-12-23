@@ -156,6 +156,14 @@ base moves with you.
     cycle contact inserts) is flagged for its rig's redesign.
 11. **Every handle is an on-rig control.** It takes the manual's glow when cued,
     and the glow rests while E holds it (existing rule).
+12. **Vary the controls in a sequence** (user, 2026-12-24). "For multi-step
+    processes, try to keep most of the steps different": players want novelty,
+    and three levers in a row isn't interesting. Don't default to the control
+    the last rig used. List the control for each step of the whole process,
+    across machines, before building. Jog and selector levers both count as
+    levers. A button is allowed where it suits the moment, such as docking the
+    leg into the hip. This wins over rules 2 and 10 and the "zero buttons"
+    aim where they conflict. The wider control set is not designed yet.
 
 ### A5. What replaces what (starting point for the per-rig designers)
 

@@ -128,7 +128,11 @@ the manual "Deploy web build" action.
    - Phases 0, 1, 2 (08a arrival, D01 bolts upward), 3 (right-foot shells), 4 (Foot Bay tidy, option A) and 5 (08b arrival) are built and await playtest.
    - Left: the leg-owned flange washers and bolts (W-36, H-36090) stay placeholders until their own Opus modelling job.
 9. Crane ride blockers found by `crane_ride_clearance_test` (2026-12-22): the foot, leg and hip ones are fixed and judged in their own stages (see above). Left in the test's KNOWN table, out of scope until the head, arms and backpack are built: the backpack and three head pickups (the hip gallery's east deck), head_crown's landing approach, the head baseplate's seat at the fixture (the hall's PV-111 shelf), and, judged in the foot world only, the arm pickups and two head store-to-fixture pickups (leg galleries, clear once the legs dock). The right shin's pickup is listed there too: the left spar still waits on its rack in that world; `crane_ride_right_leg_test` judges it in its own stage ([checklist](robot-workshop-playtest-checklist.md#foot-bay-tidy-fa-02-phase-4--2026-12-22)).
-10. Pick from the deferred items below only after a decision.
+10. From the [2026-12-24 playtest](robot-workshop-playtest-checklist.md#playtest-2026-12-24-rig-looks), not started; the user is still planning the order:
+    - Foot armour: fit the FA-405 collar before its washer and screw.
+    - Design a wider set of hand controls, then replace repeated levers, starting with docking the leg into the hip.
+    - Finish the leg build in the game ([leg build design](../legs/build-design.md)), so its armour is fitted by hand instead of appearing at docking.
+11. Pick from the deferred items below only after a decision.
 
 ## Active rules
 
@@ -157,6 +161,9 @@ the manual "Deploy web build" action.
   controls (pins, latches, handles, the foot support, the leg clamps switch). Panel
   buttons, consoles and the transfer stick never glow, and a control's glow rests
   while E holds it. E reports a refusal only for an action its prompt offered.
+- **Vary the controls (user, 2026-12-24):** in a multi-step process, most steps use a
+  different kind of control. Don't reuse a lever because the last rig had one
+  ([rule 12](rig-redesign/language.md#a4-rules)).
 - **Player language:** the component is **Hip assembly** (lowercase in prose); `pelvis` remains its internal ID. A bay is a crane destination (Heavy Module Bay, Limb Bay, Foot Bay, Final Assembly Bay, Parking bay). Every holder except the gantry is a rig. The gantry is the only named machine. Crane lines are crane cables; the ends are magnetic connectors. Internal ids stay as they are.
 - **The user owns playtesting** of walking, visibility, reach and connection access.
   Automated checks cover content, equipment movement, support ownership and
