@@ -53,7 +53,8 @@ ROUTINE = (
     'brace_slide_input_test',  # Both ankle braces slid home by hand (grab handle, snap and lock), cued row by row (rig redesign ⑧).
     'hip_rig_cue_test',  # Every hip rig row on the normal path cued and worked by hand: wheels, keel slide, plugs, waist locks, screws (rig redesign step 4).
     'hip_rig_look_test',  # The hip rig's drawn structure passes through nothing along every stroke: sockets turned and lifted, keel on the drawer, handles, coplanar faces, budget (rig look).
-    'hip_rig_look_built_test',  # The same against the hip built on the rig, and lifted off it.
+    'hip_rig_look_built_test',  # The same against the finished hip on the rig, and lifted off it.
+    'hip_rig_look_inserts_test',  # The same with each later module's insert on the rig, each standing on a drawn seat.
     'joint_restraints_test',
     'manual_diagram_cache_test',
     'manual_completion_test',
@@ -178,7 +179,8 @@ STAGED = {
     'brace_slide_input_test': 'left_leg_build',
     'hip_rig_cue_test': 'hip_frame',
     'hip_rig_look_test': 'hip_frame',
-    'hip_rig_look_built_test': 'hip_armour',
+    'hip_rig_look_built_test': 'pelvis',
+    'hip_rig_look_inserts_test': 'pelvis',
     'foot_jig_input_test': 'foot_drives',
     'manual_pickup_cue_test': 'foot',
     'placement_approach_test': 'foot',

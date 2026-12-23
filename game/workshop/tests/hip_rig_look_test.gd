@@ -27,6 +27,11 @@ const MOUNTS := {"keel":["pull_arm"],"stand_l":["wheel_plate"],"stand_r":["wheel
 ## Lifted out or turned, a socket passes these only below the floor line: its
 ## lugs reach 0.065 m under the floor with the pivot 1.1 m up.
 const WELL := ["well_floor"]
+## Where the shared kit's models may lie in one plane, in one paint: a deck's two
+## edge beams, rail posts (with their clamps and rails) and toe boards meeting at
+## a corner, and the kit cylinder's pin with its keeper.
+const CORNERS := [["_beam_x","_beam_z"],["_rail_x","_rail_z"],["jaw_barrel","jaw_clevis"]]
+const AT_CORNERS := ["_beam_","_rail_","_post_","_plate","_nosing_","jaw_barrel","jaw_clevis"]
 const CELL := .12
 var hip: Node3D
 var supports: Node
@@ -276,7 +281,7 @@ func _meshes() -> Array:
 
 func coplanar() -> void:
 	var found: Dictionary={};var corners:=0
-	var cylinders: Array=drawn_groups([roots[1]]).reduce(func(all,g):return all+g,[]).filter(func(b):return b.id.begins_with("jaw_clevis") or b.id.begins_with("jaw_barrel")).map(func(b):return b.aabb.grow(.001))
+	var kit: Array=drawn_groups().reduce(func(all,g):return all+g,[]).filter(func(b):return b.id.contains("gallery") or b.id.begins_with("jaw_clevis") or b.id.begins_with("jaw_barrel"))
 	for t in [0.0,1.0]:
 		pose(t,t,t)
 		var planes: Dictionary={}
@@ -309,13 +314,42 @@ func coplanar() -> void:
 					for p in overlap.polygon:middle+=p/overlap.polygon.size()
 					if _covered(middle,a.normal,planes):continue
 					var key: String="%s %s facing %s near %s"%[a.path,"itself" if a.path==b.path else b.path,str(a.normal.snappedf(.1)),str((middle-Look.ORIGIN).snappedf(.02))]
-					# Shared models in one paint: the platform kit's edge beams meet at
-					# every deck corner, and the kit cylinder's pin and keeper are one steel.
-					if a.path==b.path and a.paint.is_equal_approx(b.paint) and (a.path.contains("gallery") or cylinders.any(func(c):return c.has_point(middle))):corners+=1;continue
+					# Two pieces of one paint sharing a corner of the kit's own models.
+					if a.path==b.path and a.paint.is_equal_approx(b.paint) and _kit_corner(kit,middle):corners+=1;continue
 					found[key]="%.1f cm2"%(overlap.area*10000)
 	hip.sync();supports._pose()
 	print("HIP_RIG_LOOK shared kit faces in one plane and one paint: ",corners)
 	expect(found.is_empty(),"no two drawn faces lie in one plane"+brief(found))
+
+static func _kit_corner(kit: Array, at: Vector3) -> bool:
+	var ids: Array=kit.filter(func(box):return box.aabb.grow(.002).has_point(at) and _holds(box,at)).map(func(box):return box.id)
+	return ids.all(func(id):return AT_CORNERS.any(func(word):return id.contains(word))) and CORNERS.any(func(pair):return ids.any(func(id):return id.contains(pair[0])) and ids.any(func(id):return id.contains(pair[1])))
+
+static func _holds(box: Dictionary, at: Vector3) -> bool:
+	var d: Vector3=at-box.c
+	return range(3).all(func(k):return absf(d.dot(box.a[k]))<=box.h[k]+.002)
+
+## Rig faces lying in the plane of a robot face, facing the same way.
+func flush(robot: Dictionary, frame: Transform3D) -> Dictionary:
+	var found: Dictionary={};var inverse:=frame.affine_inverse()
+	for mesh in _meshes():
+		if not (inverse*mesh.global_transform*mesh.mesh.get_aabb()).intersects(robot.reach):continue
+		var faces: PackedVector3Array=(inverse*mesh.global_transform)*mesh.mesh.get_faces()
+		for t in range(0,faces.size(),3):
+			var a: Vector3=faces[t];var b: Vector3=faces[t+1];var c: Vector3=faces[t+2]
+			var n:=(b-a).cross(c-a).normalized();var lo:=a.min(b).min(c);var box:=AABB(lo,a.max(b).max(c)-lo).grow(.0005)
+			if n==Vector3.ZERO or not box.intersects(robot.reach):continue
+			var from:=Vector3i((box.position/CELL).floor());var to:=Vector3i((box.end/CELL).floor())
+			for x in range(from.x,to.x+1):
+				for y in range(from.y,to.y+1):
+					for z in range(from.z,to.z+1):
+						for tri in robot.cells.get(Vector3i(x,y,z),[]):
+							if absf(n.dot(tri[1]-a))>.0005 or not box.intersects(tri[0]):continue
+							var m: Vector3=(tri[2]-tri[1]).cross(tri[3]-tri[1]).normalized()
+							if m.dot(n)<.9999:continue
+							var overlap: Dictionary=Audit._intersection(PackedVector3Array([a,b,c]),PackedVector3Array([tri[1],tri[2],tri[3]]),n)
+							if overlap.area>.00002:found["%s near %s"%[str(mesh.name),str((frame*a-Look.ORIGIN).snappedf(.02))]]="%.1f cm2"%(overlap.area*10000)
+	return found
 
 ## Whether a face lying against this plane from the other side hides `at`: the
 ## end of one piece on the face of the next.

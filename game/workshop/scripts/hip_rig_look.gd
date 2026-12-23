@@ -169,7 +169,7 @@ func _insert_seats(groups: Dictionary) -> void:
 			# A corbel on the crossbeam's front, out under the rail's back end.
 			_s("chest_corbel"+tag,s,Vector2(.62,.80),Vector2(.38,BEAM_TOP),Vector2(.516,.54),"frame","crossbeam")
 			_s("chest_seat"+tag,s,Vector2(.66,.92),Vector2(.575,.60),Vector2(.30,.575),"foundation","chest_web"+tag)
-			for x: float in [.68,.775]:_b("chest_web"+tag,s,Vector2(x-.009,x+.009),Vector2(BEAM_TOP-.002,.575),Vector2(.42,.575),"frame","chest_knee"+tag)
+			for x: float in [.68,.775]:_b("chest_web"+tag,s,Vector2(x-.009,x+.009),Vector2(BEAM_TOP,.575),Vector2(.42,.575),"frame","chest_knee"+tag)
 			for x: float in [.68,.775]:gusset("chest_knee"+tag,Vector3(s*x,BEAM_TOP,.516),Vector3.FORWARD,Vector3.DOWN,.20,.15,.018,"frame","chest_corbel"+tag)
 		finish()
 	if groups.has("bulky_insert_core"):
@@ -290,10 +290,11 @@ func _hose(id: String, points: Array, carried_by: String, bend: float = .045) ->
 ## The slide bed between the rig's feet (fixed), the middle rails, and the
 ## carriage with its pull arm to `handle` (rig coordinates).
 func drawer(bed: Node3D, middle: Node3D, carriage: Node3D, handle: Vector3) -> void:
-	var z := Vector2(-.49,.41)
+	# Short of the backpack insert's crossbeam (0.42) and the crown's posts (-0.48).
+	var z := Vector2(-.45,.395)
 	begin(_node(bed,"SlideBedLook",ORIGIN));_bed(z,handle);finish()
 	begin(_node(middle,"SlideMiddleLook",ORIGIN))
-	for side in SIDES:_s("slide_middle"+side[1],side[0],Vector2(.172,.228),Vector2(.75,.80),z,"metal","slide_rail"+side[1])
+	for side in SIDES:_s("slide_middle"+side[1],side[0],Vector2(.172,.228),Vector2(.75,.80),Vector2(z.x,z.y-.01),"metal","slide_rail"+side[1])
 	block_span("slide_middle_tie",Vector3(-.172,.752,z.x+.01),Vector3(.172,.774,z.x+.05),"foundation","slide_middle_l")
 	finish()
 	begin(_node(carriage,"CarriageLook",ORIGIN));_carriage(z,handle);finish()
@@ -319,11 +320,12 @@ func _bed(z: Vector2, handle: Vector3) -> void:
 	for tie in [["f",z.x+.02],["m",.23],["b",z.y-.02]]:block_span("bed_tie_"+tie[0],Vector3(-.168,.60,tie[1]-.02),Vector3(.168,.68,tie[1]+.02),"frame","bed_channel_l_web")
 	block_span("bed_tie_low",Vector3(-.172,.10,z.x+.02),Vector3(.172,.17,z.x+.05),"frame","bed_leg_f_l")
 	# The stop the carriage runs in against, seen with the drawer out.
-	# Under the modules that sit low here (the core hangs to 0.83).
-	block_span("drawer_stop",Vector3(-.10,.66,.216),Vector3(.10,.82,.236),"frame","bed_tie_m")
-	gusset("drawer_stop_rib",Vector3(0,.66,.236),Vector3.BACK,Vector3.UP,.10,.14,.02,"frame","drawer_stop")
-	block_span("drawer_buffer",Vector3(-.045,.784,.2005),Vector3(.045,.816,.216),"pad","drawer_stop")
-	for s: float in [-1.0,1.0]:stripes("drawer_stop_stripes",Vector3(s*.073,.75,.2145),Vector3.LEFT*.025,Vector3.UP*.06,.04,"drawer_stop")
+	# The rails run in against a buffered stop on the end of each channel, under
+	# the modules that sit low here (the core hangs to 0.83).
+	for side in SIDES:
+		_s("drawer_stop"+side[1],side[0],Vector2(.16,.25),Vector2(.56,.82),Vector2(z.y,z.y+.014),"frame","bed_channel%s_web"%side[1])
+		_b("drawer_buffer"+side[1],side[0],Vector2(.176,.224),Vector2(.757,.815),Vector2(z.y-.01,z.y),"pad","drawer_stop"+side[1])
+		for y: float in [.60,.65]:bolt(Vector3(side[0]*.22,y,z.y+.014),Vector3.BACK,1.0)
 	# Floor bands where the drawer comes out: the hip's front to its full reach.
 	var out := Vector2(-2.40,-1.10)
 	for side in SIDES:
@@ -334,16 +336,13 @@ func _bed(z: Vector2, handle: Vector3) -> void:
 func _carriage(z: Vector2, handle: Vector3) -> void:
 	for side in SIDES:
 		var s: float = side[0];var tag: String = side[1]
-		_s("carriage_rail"+tag,s,Vector2(.179,.221),Vector2(.80,.85),z,"metal","slide_middle"+tag)
+		_s("carriage_rail"+tag,s,Vector2(.179,.221),Vector2(.80,.85),Vector2(z.x,z.y-.01),"metal","slide_middle"+tag)
 		_s("carriage_beam"+tag,s,Vector2(.16,.24),Vector2(.85,.91),Vector2(-.385,.185),"moving","carriage_rail"+tag)
 		_s("carriage_edge"+tag,s,Vector2(.275,.30),Vector2(.865,.91),Vector2(-.40,.20),"moving","carriage_plate")
 		for at: float in [-.30,-.10,.10]:_b("carriage_rib",s,Vector2(.24,.275),Vector2(.87,.91),Vector2(at-.008,at+.008),"moving","carriage_plate")
 		# The keel stands on its two skirts.
 		_s("keel_saddle"+tag,s,Vector2(.185,.298),Vector2(.93,.95),Vector2(-.38,.18),"pad","carriage_plate")
 	for at: float in [-.40,.18]:_b("carriage_end_"+("f" if at<0 else "b"),1.0,Vector2(-.275,.275),Vector2(.865,.91),Vector2(at,at+.02),"moving","carriage_plate")
-	# The dog under its back end that meets the stop.
-	block_span("carriage_dog",Vector3(-.06,.785,.176),Vector3(.06,.865,.20),"moving","carriage_end_b")
-	gusset("carriage_dog_rib",Vector3(0,.865,.176),Vector3.FORWARD,Vector3.DOWN,.09,.07,.02,"moving","carriage_dog")
 	# Between the saddles: a bolted tread panel with a slot at either end.
 	span("carriage_panel",Vector3(-.155,.93,-.34),Vector3(.155,.938,.14),"deck","carriage_plate")
 	for z_: float in [-.31,-.10,.11]:

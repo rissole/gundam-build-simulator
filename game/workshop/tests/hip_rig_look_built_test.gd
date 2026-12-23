@@ -1,5 +1,5 @@
 extends "res://tests/hip_rig_look_test.gd"
-## hip_rig_look_test with the hip built on the heavy module rig: the drawn rig,
+## hip_rig_look_test with the finished hip on the heavy module rig: the drawn rig,
 ## its top jaws at every height, the drawer pushed in and along its way out, and
 ## the hip lifted straight up by the crane. The hip's own parts are read by their
 ## drawn triangles.
@@ -9,7 +9,7 @@ extends "res://tests/hip_rig_look_test.gd"
 const LIFTED := ["bracket","saddle_","jaw_"]
 
 func run() -> void:
-	game=await boot_workshop("hip_armour")
+	game=await boot_workshop("pelvis")
 	await _ready_rig()
 	var body: Node3D=game.runtime.node("pelvis")
 	var frame:=body.global_transform
@@ -19,7 +19,7 @@ func run() -> void:
 	for k in 26:
 		pose(1.0,0.0,k/25.0)
 		into(drawn_groups(),robot,frame,"jaws at %.2f"%(k/25.0),still)
-	expect(still.is_empty(),"the built hip clears the rig with its jaws at every height"+brief(still))
+	expect(still.is_empty(),"the finished hip clears the rig with its jaws at every height"+brief(still))
 	var out: Dictionary={}
 	for k in 27:
 		pose(1.0,k/26.0,0.0);into(drawn_groups([hip.slide_node,hip.slide_middle]),robot,frame,"drawer at %.2f"%(k/26.0),out)
@@ -32,5 +32,9 @@ func run() -> void:
 		into(drawn_groups([roots[1]]),robot,at,"lifted %.2f m"%(k*.05),through,["sill","jack","crossbeam","beam_shoe","column","hose"])
 	expect(lift.is_empty(),"the hip lifts clear of the rig's feet, crossbeam and columns, and of the galleries"+brief(lift))
 	print("HIP_RIG_LOOK lifted through (as its solids are): ",brief(through))
+	pose(1.0,0.0,0.0)
+	var flat:=flush(robot,frame)
+	expect(flat.is_empty(),"no rig face lies in the plane of a hip face"+brief(flat))
+	coplanar()
 	hip.sync();supports._pose()
 	_end("HIP_RIG_LOOK_BUILT")
