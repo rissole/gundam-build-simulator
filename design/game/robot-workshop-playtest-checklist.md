@@ -225,7 +225,7 @@ clamp, table, walkways and leg cart are replaced by drawn structure. Controls, s
 text and saves are as they were.
 
 - **Foot clamp:** two channel legs on anchored base plates, a crosshead with its motor and line
-  shafts, two lead screws that turn as the carriage travels, a yellow girder carriage, and a fork
+  shafts, two heavy lead screws in bronze nuts that turn as the carriage travels, a yellow girder carriage, and a fork
   of open sleeves with steel tips. A latch bolt stands across each tip's slot while the pallet's
   pin is in it. A drag chain follows the carriage.
 - **Table:** tread plate in a yellow edge, in two striped floor slots with end stops.
@@ -238,9 +238,14 @@ text and saves are as they were.
 - **Also changed:** the foot cradle's lead screw now shows its thread (it was a plain rod by
   mistake). The last half metre of the foot rig's guides rides the table. The foot clamp's lamp
   moved 45 mm along its arm, out of the faceplate.
+- **Stair rails:** on the walkway stairs and the hip gallery stairs, both rails now end on a post
+  at the foot. They ended in a short stub in mid-air.
+- **Known:** the lift motor stands 0.30 m above the crosshead's solid, so a freely flown crane load
+  can pass through it.
 - No new or changed strings.
 
-Checked by tests: clearances in every machine state, support to the floor, budget. An agent looked
+Checked by tests: clearances through the machines' travel with either leg (all but one stretch of
+the strongbacks' fold, left to their own fix), support to the floor, budget. An agent looked
 at screenshots at 1.7 m from each control's stand and from above. To judge in play:
 - [ ] Does the station read as one real machine beside the leg, not as boxes?
 - [ ] Do the lead screws and the drag chain look right while the foot clamp travels?

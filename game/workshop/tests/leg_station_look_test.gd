@@ -10,16 +10,28 @@ extends "res://tests/kit/harness.gd"
 ## 3. A latch bolt stands across each slot exactly while a pallet's pin is in it.
 ## 4. The blocks drawn for the levers meet their valve blocks.
 ## 5. The budget: 40k triangles in 30 draw calls.
-## 6. A cued stop's ghost copies the drawn part and stands at the stop.
+## 6. The lead screws' thread stays in the nut: its crests rise and fall with
+##    the carriage.
+## 7. No piece passes through a control's drawn handle but those it is bolted
+##    to or plugged into (MOUNTS), each lever thrown both ways.
+## leg_station_look_right_test reads the states with a leg on the rig again,
+## with the right leg.
+## 8. A cued stop's ghost copies the drawn part and stands at the stop.
 const Chain = preload("res://tests/rig_support_chain_test.gd")
 const RigPanel = preload("res://scripts/leg_rig_panel.gd")
 const DEPTH := .001
+## Control -> the pieces it is mounted on: the lift's seat bolted to its pad, the
+## gate boxes let into their blocks (the lever's tail swings inside), the cart
+## post's plate standing on the floor through the table, hoses in their ports.
+const MOUNTS := [["lift","lift_pad"],["lift","lift_hose0_1"],["walkway_l","GalleryL_lever_block"],["walkway_r","GalleryR_lever_block"],
+	["cart","table_edge_n"],["cart","table_base"],["cart","table_deck23"],["cart","cart_conduit"],
+	["clamps_left","clamp_hose0_w_1"],["clamps_left","clamp_hose1_w_1"],["clamps_right","clamp_hose0_e_1"],["clamps_right","clamp_hose1_e_1"]]
 const TRIANGLES := 40000
 const DRAWS := 30
 ## Pairs of one mechanism that share space: telescoping stages in their
 ## sleeves, the nuts round the lead screws, a drop bar's hinge in the rail post
 ## it hangs on.
-const NESTED := [["_ram0_","_ram0_"],["_ram1_","_ram1_"],["lead_screw_","carriage_bronze_"],
+const NESTED := [["_ram0_","_ram0_"],["_ram1_","_ram1_"],["lead_screw_","carriage_bronze_"],["lead_screw_","carriage_barrel_"],
 	["_endbar","_outer_post0"],["_endbar","_outer_rail110"],["_headbar","_stair_toppost"],["_headbar","_stair_rail"]]
 var game: Node
 var rail: Node
@@ -31,16 +43,19 @@ var others: Array=[]
 func _initialize() -> void:call_deferred("run")
 
 func run() -> void:
-	game=await boot_workshop("left_leg_dock")
+	game=await boot_workshop(side()+"_leg_dock")
 	await frames(3)
 	rail=game.equipment.get_equipment("leg_rail");carrier=game.equipment.get_equipment("foot_carrier")
 	station=rail.layout.cradle.station
 	groups=_groups(station.root,[])
 	others=_groups(carrier,[])
 	others.append_array(_groups(rail.layout.cradle,[station.root]))
-	budget()
-	seats()
-	ghosts()
+	if side()=="left":
+		budget()
+		seats()
+		ghosts()
+		threads()
+	else:expect(rail.active_assembly=="right_leg" and not _robot().is_empty(),"the right leg lies on the rig (%d boxes)"%_robot().size())
 	var s: Dictionary=rail.spec
 	var pieces:=0
 	for g in groups:pieces+=g.pieces.size()
@@ -58,15 +73,33 @@ func run() -> void:
 	# Turned over on the heads (parked, but its code can run).
 	check("lifted and rolled 45",home.merged({"release":5.0,"roll_height_m":1.25,"roll_deg":45.0}))
 	check("rolled 90",{"roll_deg":90.0});check("rolled 180",{"roll_deg":180.0})
+	if side()=="right":
+		finish();return
 	# No leg on the rig: the bare fork, table and walkways through their travel.
 	home.merge({"release":0.0,"roll_height_m":0.0,"roll_deg":0.0,"tail_latched":false,"engaged":false})
 	for value in [0.0,.25,.5,.75,1.0]:check("the carriage at %.2f of its travel, fork open"%value,home.merged({"tail_carriage":value,"tail_quill":0.0}),false)
 	expect(_latches()==0.0,"the latch bolts are drawn back with no pallet in the fork")
-	for x in [float(s.lanes.left),float(s.station_x),lerpf(s.station_x,s.lanes.parking,.5),float(s.lanes.parking)]:
-		check("the table at %.1f"%x,{"index_x":x},false)
+	# Along its whole run, with the foot rig's guide ends over the table lever's
+	# duct on their way to parking.
+	var over: float=RigPanel.TABLE_POST.x
+	var stops: Array=[float(s.lanes.left),float(s.station_x),over-.62,over,over+.62,float(s.lanes.parking)]
+	for k in 16:stops.append(lerpf(s.lanes.left,s.lanes.parking,(k+.5)/16))
+	for x in stops:check("the table at %.2f"%x,{"index_x":x},false)
 	rail.index_x=float(s.station_x)
 	for value in [1.0,1.05,1.5,2.0]:check("walkways at %.2f"%value,{"gallery_l":value,"gallery_r":value},false)
-	for value in [1.0,3.0,4.0,5.0]:check("clamps at release %.0f"%value,{"gallery_l":0.0,"gallery_r":0.0,"release":value},false)
+	# Release 4.1 to 4.9 is left out: there the strongbacks' fork nose passes up
+	# to 90 mm through the walkway deck at STOW and LOW, and did before this look
+	# (found in its review, 2026-12-23). The strongbacks' own fix adds it.
+	for value in [1.0,2.0,3.0,3.5,4.0,5.0]:check("clamps at release %.1f"%value,{"gallery_l":0.0,"gallery_r":0.0,"release":value},false)
+	handles("at home",{})
+	handles("carriage down, fork open",{"tail_carriage":0.0,"tail_quill":0.0})
+	handles("fork at HOLD, walkways between stops",{"tail_quill":.25,"gallery_l":.5,"gallery_r":1.5})
+	handles("fork engaged, walkways LOW",{"tail_quill":.85,"gallery_l":1.0,"gallery_r":1.0})
+	handles("carriage half way, walkways HIGH",{"tail_carriage":.5,"tail_quill":0.0,"gallery_l":2.0,"gallery_r":2.0})
+	for lane in ["left","right"]:
+		for z in [float(s.home_z),lerpf(s.home_z,s.bay_z,.5),float(s.bay_z)]:handles("cart in the %s lane at %.1f"%[lane,z],{"tail_carriage":1.0,"gallery_l":0.0,"gallery_r":0.0,"index_x":float(s.lanes[lane]),"travel_z":z})
+	for x in stops:handles("table at %.2f"%x,{"index_x":x,"travel_z":float(s.home_z)})
+	rail.index_x=float(s.station_x)
 	# The foot rig brings the pallet: along its route, turned, seated, backed off.
 	var was: Array=[carrier.path,carrier.withdrawal,carrier.park]
 	for quill in [0.0,.85]:
@@ -76,8 +109,13 @@ func run() -> void:
 				carrier.path=step;carrier.withdrawal=back;carrier.park=0.0;carrier._pose()
 				check("the foot rig at %.1f, back %.1f, fork at %.2f"%[step,back,quill],{"release":5.0,"tail_carriage":0.0 if step>=3 else 1.0,"tail_quill":quill},false)
 	carrier.path=was[0];carrier.withdrawal=was[1];carrier.park=was[2];carrier._pose()
+	finish()
+
+func side() -> String:return "left"
+
+func finish() -> void:
 	var passed=checks.all(func(c):return c.passed)
-	print("LEG_STATION_LOOK ","PASS " if passed else "FAIL ",checks.size()," checks")
+	print("LEG_STATION_LOOK","_RIGHT " if side()=="right" else " ","PASS " if passed else "FAIL ",checks.size()," checks")
 	game.free();quit(0 if passed else 1)
 
 ## Pose the rig (and the leg on it), then judge every group against every
@@ -164,7 +202,7 @@ func _members() -> Array:
 func _robot() -> Array:
 	var out: Array=[]
 	for body in game.find_children("*","CollisionObject3D",true,false):
-		if not body.has_meta("assembly_id") or str(game.model.top_level(str(body.get_meta("assembly_id"))))!="left_leg":continue
+		if not body.has_meta("assembly_id") or str(game.model.top_level(str(body.get_meta("assembly_id"))))!=side()+"_leg":continue
 		for child in body.get_children():
 			if not child is CollisionShape3D or child.disabled or child.shape==null:continue
 			var bounds: AABB=child.shape.get_debug_mesh().get_aabb()
@@ -203,6 +241,80 @@ func seats() -> void:
 	for id in ["walkway_l","walkway_r"]:
 		var under: AABB=kit.parts[id].under;var seat: Array=RigPanel.WALKWAY_SEAT[-1 if id=="walkway_l" else 1]
 		expect(absf(under.position.y-seat[2])<.002 and Vector2(under.get_center().x-seat[0],under.get_center().z-seat[1]).length()<.002,id+"'s block stands under its gate box "+str(under))
+
+## The thread's crests, read from the drawn mesh at two carriage heights: at any
+## one bearing they must move exactly as far as the carriage.
+func threads() -> void:
+	var points: PackedVector3Array=station.screws.multimesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var lead: float=station.SCREW.lead;var crest: float=float(station.SCREW.r)*1.25
+	var rows:=func(axis: float) -> Array:
+		var turn: Basis=station.screw_turn(axis);var found: Dictionary={}
+		for p in points:
+			if absf(Vector2(p.x,p.y).length()-crest)>.0005:continue
+			var at: Vector3=turn*p
+			# The height of this thread edge at bearing 0, within one lead.
+			found[snappedf(fposmod(at.y-lead*atan2(-at.z,at.x)/TAU,lead),.0005)]=true
+		return found.keys()
+	var low: Array=rows.call(2.35);var high: Array=rows.call(2.35+lead*.2)
+	low.sort();high.sort()
+	var near:=func(value: float, among: Array) -> bool:return among.any(func(v):return minf(fposmod(v-value,lead),fposmod(value-v,lead))<.0011)
+	expect(low.size() in [2,3,4] and low.all(func(v):return near.call(v+lead*.2,high)) and not low.all(func(v):return near.call(v-lead*.2,high)),"the lead screws' thread moves with the carriage: %s, %.3f m up %s"%[str(low),lead*.2,str(high)])
+
+var _handle_faces: Dictionary={}
+## Every drawn handle mesh against every drawn piece, its levers at rest and
+## thrown both ways.
+func handles(when: String, values: Dictionary) -> void:
+	for key in values:rail.set(key,values[key])
+	rail._pose()
+	var hits: Dictionary={};var count:=0
+	for thrown in [0.0,-1.0,1.0]:
+		var held: Dictionary={}
+		for id in rail.kit.specs:
+			var spec: Dictionary=rail.kit.specs[id];var arm: Node3D=rail.kit.parts[id].get("arm")
+			if arm==null or not str(spec.type) in ["jog","selector"]:continue
+			held[arm]=arm.basis
+			var reach: float=float(spec.throw) if spec.type=="jog" else float(spec.notches[-1].angle)
+			if thrown!=0:arm.basis=Basis(Vector3.BACK,-deg_to_rad(thrown*reach))
+		var mine: Array=_live(groups)
+		for id in rail.kit.parts:
+			for mesh in _handle_meshes(rail.kit.parts[id]):
+				count+=1
+				if not _handle_faces.has(mesh.mesh):_handle_faces[mesh.mesh]=mesh.mesh.get_faces()
+				var bounds: AABB=mesh.mesh.get_aabb()
+				var box: Dictionary=Chain.obb(mesh.global_transform*Transform3D(Basis.IDENTITY,bounds.get_center()),bounds.size)
+				for g in mine:
+					if not g.aabb.intersects(box.aabb):continue
+					for piece in g.boxes:
+						if sunk(piece,box)<=DEPTH:continue
+						var key: String="%s in %s"%[piece.id,id]
+						if hits.has(key) or MOUNTS.any(func(m):return id==m[0] and str(piece.id)==m[1]):continue
+						if _pierced(piece,mesh.global_transform,_handle_faces[mesh.mesh]):hits[key]=true
+		for arm in held:arm.basis=held[arm]
+	expect(count>=30 and hits.is_empty(),"%s: no drawn piece passes through a handle, thrown either way (%d meshes) %s"%[when,count,str(hits.keys().slice(0,12))])
+
+func _handle_meshes(record: Dictionary) -> Array:
+	var root: Node3D=record.root
+	return ([root]+root.find_children("*","MeshInstance3D",true,false)).filter(func(m):return m is MeshInstance3D and m.mesh!=null and m.is_visible_in_tree() and not m.has_meta("pickup_outline"))
+
+## A triangle reaches more than DEPTH inside the piece's box.
+static func _pierced(piece: Dictionary, xf: Transform3D, faces: PackedVector3Array) -> bool:
+	var frame:=Transform3D(Basis(piece.a[0],piece.a[1],piece.a[2]),piece.c).affine_inverse()*xf
+	var h:=Vector3(piece.h[0],piece.h[1],piece.h[2])-Vector3.ONE*DEPTH
+	if minf(h.x,minf(h.y,h.z))<=0:return false
+	for t in range(0,faces.size(),3):
+		var polygon: Array=[frame*faces[t],frame*faces[t+1],frame*faces[t+2]]
+		for axis in 3:
+			for way in [1.0,-1.0]:
+				if polygon.is_empty():break
+				var kept: Array=[]
+				for i in polygon.size():
+					var p: Vector3=polygon[i];var q: Vector3=polygon[i-1]
+					var dp: float=h[axis]-way*p[axis];var dq: float=h[axis]-way*q[axis]
+					if (dp>=0)!=(dq>=0):kept.append(q.lerp(p,dq/(dq-dp)))
+					if dp>=0:kept.append(p)
+				polygon=kept
+		if not polygon.is_empty():return true
+	return false
 
 ## The carriage, the fork and a walkway deck cued to their next stops.
 func ghosts() -> void:

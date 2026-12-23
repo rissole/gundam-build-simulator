@@ -142,12 +142,12 @@ static func _clip(poly: Array, lo: float, hi: float) -> Array:
 
 ## A lead screw along z about its own axis: a core with one raised thread of
 ## `lead` metres per turn, so it reads as turning.
-static func screw_mesh(length: float, radius: float, lead: float) -> ArrayMesh:
+static func screw_mesh(length: float, radius: float, lead: float, per_turn := 8) -> ArrayMesh:
 	var surface := SurfaceTool.new();surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	surface.append_from(_tube_mesh(length,radius,10),0,Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3.ZERO))
+	surface.append_from(_tube_mesh(length,radius,maxi(10,per_turn)),0,Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3.ZERO))
 	# The core comes indexed; loose thread triangles after it would be dropped.
 	surface.deindex()
-	var crest := radius*1.25;var half := lead*.2;var per_turn := 8
+	var crest := radius*1.25;var half := lead*.2
 	var steps := int((length-2*half)/(lead/per_turn))
 	for k in steps:
 		var a0 := TAU*k/per_turn;var a1 := TAU*(k+1)/per_turn

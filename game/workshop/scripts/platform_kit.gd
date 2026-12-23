@@ -29,6 +29,7 @@ const ROLES := {
 	"grip": ["31363e",0,.002],       # rail clamps, collars, jaws
 	"graphite": ["31363e",4,.002],   # soft grips: knobs, rims, sleeves, mats
 	"pad": ["1c2025",4,.004],        # rubber: pads, hoses
+	"screw": ["969da3",3,.002],      # oiled lead screws
 	"chrome": ["d5d9dc",3,.001],     # ground rods
 	"bronze": ["a9793a",3,.001],     # nuts and bushes
 	"stripe": ["222526",1,.001],     # the black of a hazard stripe
@@ -407,13 +408,17 @@ func stair(id: String, frame: Transform3D, spec: Dictionary) -> Dictionary:
 		elif not top.is_empty():
 			box(sid+"_cleat",frame*Vector3(run-.006,floor_y+rise-.1,side*stringer_z),Vector3(.012,.16,thick+.02),"frame",top,frame.basis)
 	# Rails (R3) on both sides: posts on the stringer tops at most 1.5 m apart,
-	# top rail 0.95 m over the nosing line running 0.3 m past the foot with a
-	# downturn, mid rail 0.5 m. At the head they end on the stair's own top
+	# top rail 0.95 m over the nosing line, mid rail 0.5 m. The top rail runs
+	# 0.3 m past the foot with a downturn (`overrun`); where the footprint can't
+	# grow, both rails end on a post at the stringer's toe. At the head they end on the stair's own top
 	# posts, or on the deck rail's opening posts (which the deck draws).
 	var end_x: float = post_x if top=="posts" else run-(TUBE+.012)
-	var stations: Array = [.2]
-	var bays := maxi(1,ceili((end_x-.2)/POST_GAP-.001))
-	for k in range(1,bays+1):stations.append(lerpf(.2,end_x,float(k)/bays))
+	var overrun: float = spec.get("overrun",.3)
+	var past := overrun > .01
+	var foot_x: float = .2 if past else TUBE+.006
+	var stations: Array = [foot_x]
+	var bays := maxi(1,ceili((end_x-foot_x)/POST_GAP-.001))
+	for k in range(1,bays+1):stations.append(lerpf(foot_x,end_x,float(k)/bays))
 	var collide: Array = spec.get("collide",[false,false])
 	var head_top: float = floor_y+rise+(STAIR_RAIL_TOP if top=="posts" else RAIL_TOP)
 	var head_mid: float = floor_y+rise+(STAIR_RAIL_MID if top=="posts" else RAIL_MID)
@@ -423,12 +428,11 @@ func stair(id: String, frame: Transform3D, spec: Dictionary) -> Dictionary:
 		for k in stations.size()-1:
 			var s: float = stations[k]
 			tube("%s_rail%d_post%d"%[id,side,k],frame*Vector3(s,floor_y+slope*s+over-.01,z),frame*Vector3(s,floor_y+slope*s+STAIR_RAIL_TOP,z),TUBE,role,"%s_stringer%d"%[id,side])
-		# R3 runs 0.3 m past the foot with a downturn where the floor allows
-		# (`overrun`); where the footprint can't grow, the downturn is at the foot.
-		var overrun: float = spec.get("overrun",.3)
-		polyline("%s_rail%d_top"%[id,side],[frame*Vector3(-overrun,floor_y+STAIR_RAIL_TOP-.15,z),frame*Vector3(-overrun,floor_y+STAIR_RAIL_TOP,z),frame*Vector3(.0 if overrun>.01 else .2,floor_y+STAIR_RAIL_TOP+(slope*.2 if overrun<=.01 else .0),z),
-			frame*Vector3(end_x-.12,floor_y+slope*(end_x-.12)+STAIR_RAIL_TOP,z),frame*Vector3(end_x,head_top,z)],TUBE,role,first,2)
-		tube("%s_rail%d_mid"%[id,side],frame*Vector3(.2,floor_y+slope*.2+STAIR_RAIL_MID,z),frame*Vector3(end_x,head_mid,z),TUBE,role,first)
+		var top_rail: Array = [frame*Vector3(end_x-.12,floor_y+slope*(end_x-.12)+STAIR_RAIL_TOP,z),frame*Vector3(end_x,head_top,z)]
+		if past:top_rail = [frame*Vector3(-overrun,floor_y+STAIR_RAIL_TOP-.15,z),frame*Vector3(-overrun,floor_y+STAIR_RAIL_TOP,z),frame*Vector3(0,floor_y+STAIR_RAIL_TOP,z)]+top_rail
+		else:top_rail.push_front(frame*Vector3(foot_x-TUBE,floor_y+slope*(foot_x-TUBE)+STAIR_RAIL_TOP,z))
+		polyline("%s_rail%d_top"%[id,side],top_rail,TUBE,role,first,2 if past else 0)
+		tube("%s_rail%d_mid"%[id,side],frame*Vector3(foot_x,floor_y+slope*foot_x+STAIR_RAIL_MID,z),frame*Vector3(end_x,head_mid,z),TUBE,role,first)
 		if collide[0 if side<0 else 1]:
 			var n_side := Vector3(-sin(pitch),cos(pitch),0)
 			var c := Vector3(run/2,floor_y+rise/2,side*(width/2+.03))+n_side*.5

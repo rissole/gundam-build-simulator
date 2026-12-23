@@ -344,7 +344,7 @@ the table in code is `ROLES` in `platform_kit.gd`.
 | Deck | Deck grey with grip plate | `#465359` | Gantry deck | Decks, treads, landings |
 | Moving member | Safety yellow | `#F6AD22` | Mobile platform | Carriages, arms, props, cradles, turnover rings, quills, lever shafts, toggle arms |
 | Fixed rail | Rail ochre | `#BB893B` | Gantry rail | Handrails, guard rails, stair rails |
-| Machined metal | Machined steel | `#B3B9BF` | Mobile platform | Piston rods, screws, pins, linear rails, wheel spokes |
+| Machined metal | Machined steel | `#B3B9BF` | Mobile platform | Piston rods, screws, pins, linear rails, wheel spokes. The foot clamp's lead screws are a darker oiled steel, `#969DA3` |
 | Grip and contact | Graphite / rubber | `#31363E` / `#1C2025` | Mobile platform | Every grip (knob, rim, sleeve, pin ring); every pad, jaw face, saddle and cup that touches the robot; hoses; drag chains |
 | Lamp: at a stop or locked | Green | `#7FD47A` (emissive) | Foot jig lamps | One per mechanism |
 | Lamp: held up | Red | `#E0402F` (emissive) | New | Same lamp |

@@ -24,6 +24,7 @@ extends RefCounted
 ## drawing's own sections and offsets, none of them a place in the hangar.
 const Kit = preload("res://scripts/rig_builder.gd")
 const Layout = preload("res://scripts/hangar_layout.gd")
+const Station = preload("res://scripts/leg_station_look.gd")
 
 ## Guides: centres from the route's centre line, section, the sole plates'
 ## pitch, and how far they run past the bogie's front at the leg rig.
@@ -126,7 +127,7 @@ func build(carrier: Node3D) -> void:
 	_statics(kit,carrier,pit)
 	guide_ends = _node("GuideEnds")
 	kit.begin(guide_ends,"guide_ends")
-	_guides(kit,_ends.x,_ends.y,_ends.z)
+	_guides(kit,_ends.x,_ends.y,_ends.z,Station.UNDERSIDE)
 	_deck(kit,pit)
 	_bogie(kit)
 	_mast(kit)
@@ -199,8 +200,9 @@ func _statics(kit: Kit, carrier: Node3D, pit: Dictionary) -> void:
 	kit.block_span("chain_slot",Vector3(tray_x-.05,bed,tow0-.33),Vector3(tray_x+.05,bed+.0015,tow0+.09),"stripe","chain_tray")
 	kit.span("chain_terminal",Vector3(tray_x-.05,bed,chain_fixed+.01),Vector3(tray_x+.05,.10,chain_fixed+.17),"frame","chain_tray")
 
-## Both guides from `from` to `to` on their sole plates, set out from `z0`.
-func _guides(kit: Kit, from: float, to: float, z0: float) -> void:
+## Both guides from `from` to `to` on their sole plates, set out from `z0`. The
+## ends on the table lie `lift` up, as it does, to pass over the table lever's duct.
+func _guides(kit: Kit, from: float, to: float, z0: float, lift := 0.0) -> void:
 	for side in [-1,1]:
 		var x: float = x0+side*GAUGE;var id := "guide_"+_side(side);var held := ""
 		var z := z0+.20;var k := 0
@@ -208,10 +210,11 @@ func _guides(kit: Kit, from: float, to: float, z0: float) -> void:
 			if z-.06 > from:
 				var plate := "%s_sole%d"%[id,k]
 				if held.is_empty():held = plate
-				kit.block_span(plate,Vector3(x-.085,0,z-.06),Vector3(x+.085,.008,z+.06),"foundation","floor")
+				kit.block_span(plate,Vector3(x-.085,lift,z-.06),Vector3(x+.085,.008,z+.06),"foundation","floor")
 				for dx in [-.062,.062]:kit.block(id+"_anchor",Vector3(x+dx,.0115,z),Vector3(.02,.007,.02),"metal",plate)
 			z += SOLE_PITCH;k += 1
-		kit.box(id,Vector3(x,.004+(RAIL.y-.004)/2,(from+to)/2),Vector3(RAIL.x,RAIL.y-.004,to-from-.004),"metal",held,Basis.IDENTITY,.003)
+		var low := maxf(.004,lift)
+		kit.box(id,Vector3(x,(low+RAIL.y)/2,(from+to)/2),Vector3(RAIL.x,RAIL.y-low,to-from-.004),"metal",held,Basis.IDENTITY,.003)
 
 # Pit lift deck --------------------------------------------------------------
 ## Local = world with the deck up. Side beams under the rail stubs, tied

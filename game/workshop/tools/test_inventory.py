@@ -46,6 +46,7 @@ ROUTINE = (
     'leg_rig_controls_test',
     'leg_rig_input_test',
     'leg_station_look_test',  # The leg rig's drawn station clears the leg, foot rig, strongbacks and itself in every state; its budget (rig look).
+    'leg_station_look_right_test',  # The same with the right leg on the rig.
     'leg_dock_cue_test',  # Every rig row of the left leg's docking chapter cues a control the player can find and aim at (playtest 2026-12-23).
     'leg_clamp_cue_test',  # Clamp the foot (T05): the foot clamp lift's row and every rig row after it cue their control.
     'brace_slide_input_test',  # Both ankle braces slid home by hand (grab handle, snap and lock), cued row by row (rig redesign ⑧).
@@ -168,6 +169,7 @@ STAGED = {
     'leg_rig_input_test': 'left_leg_build',
     'leg_dock_cue_test': 'left_leg_dock',
     'leg_station_look_test': 'left_leg_dock',
+    'leg_station_look_right_test': 'right_leg_dock',
     'leg_clamp_cue_test': 'left_leg_build',
     'brace_slide_input_test': 'left_leg_build',
     'hip_rig_cue_test': 'hip_frame',

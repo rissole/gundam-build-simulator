@@ -25,8 +25,7 @@ const KINDS = {"steel":"506971","contact":"e8b46b","deck":"6f7f86","dark":"263a4
 const UNDRAWN = ["collision","collision_contact"]
 const StationLook = preload("res://scripts/leg_station_look.gd")
 ## The station's drawn structure (foot clamp, table, walkways, leg cart): its
-## records here are UNDRAWN kinds and pose it in
-## apply_geometry.
+## records here are UNDRAWN kinds, and apply_geometry poses it from them.
 var station: RefCounted
 var walkways: Dictionary = {}
 

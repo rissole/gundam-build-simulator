@@ -15,7 +15,7 @@ chain, and a floating-piece list that only shrinks, `tests/support_chain_known.j
 Not built: the Blender fittings (clamps, elbows, cuffs, tread tiles, cleats, ram collars, hinged
 bars and hoops are procedural boxes and tubes for now), L (no stair needs a landing), T (rejected,
 C2), P (the foot pit, with the foot cradle's look pass) and F. Deviations, all footprint-driven:
-the hip and leg stair rails turn down at the foot instead of running 0.3 m past it (the module
+the hip and leg stair rails end on a post at the stringer's toe instead of running 0.3 m past it (the module
 zone and the table end there); treads are centred on the ramp line (within half a riser of the
 walk); posts and tubes have no collision (kit rule 7); the leg stairs' inner rail is visual only
 (S2/S3, narrower than 0.7 m).

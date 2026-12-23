@@ -24,8 +24,15 @@ const Kit = preload("res://scripts/rig_builder.gd")
 const PlatformKit = preload("res://scripts/platform_kit.gd")
 const RigPanel = preload("res://scripts/leg_rig_panel.gd")
 
-## Lead screws: distance from the lane's centre, radius, metres per turn.
-const SCREW := {"x":1.69,"r":.045,"lead":.11}
+## Lead screws, as heavy as the legs' channels take: distance from the lane's
+## centre, core radius (the thread stands out to 1.25 of it), metres per turn.
+const SCREW := {"x":1.665,"r":.065,"lead":.11}
+## What lies in the floor shows over the 3 mm bay floor (hangar_dressing.gd) and
+## stays under the table's drawn underside: sheet tops, stripes, steel lips.
+const BED := .0045
+const PAINT := .0050
+const LIP := .0054
+const UNDERSIDE := .0058
 ## The carriage's drag chain on the right leg's south face: its fixed and
 ## moving runs (|x|), depth, fixed height, link size, pitch and count.
 const CHAIN := {"fixed":1.78,"moving":1.62,"z":-.045,"top":4.10,"link":Vector3(.03,.078,.05),"pitch":.09,"count":28}
@@ -128,9 +135,9 @@ func _portal() -> void:
 			# Pinch faces where the carriage comes down between the legs.
 			kit.stripes("leg_pinch_"+s,Vector3(x0+side*(a-.0015),low-.02,z0+.035 if k == 0 else z1-.035),Vector3(0,.32,0),Vector3(0,0,-side*.033),.09,flange)
 		var sx: float = x0+side*float(SCREW.x)
-		_s("screw_foot_"+s,x0,side,Vector2(SCREW.x-.08,SCREW.x+.08),Vector2(.05,.17),Vector2(zc-.10,zc+.10),"foundation","leg_base_"+s)
-		kit.tube("screw_foot_seal_"+s,Vector3(sx,.17,zc),Vector3(sx,.20,zc),.07,"metal","screw_foot_"+s,12)
-		_s("screw_head_"+s,x0,side,Vector2(SCREW.x-.08,SCREW.x+.08),Vector2(under-.14,under-.02),Vector2(zc-.10,zc+.10),"foundation","head_cap_"+s)
+		_s("screw_foot_"+s,x0,side,Vector2(SCREW.x-.10,SCREW.x+.10),Vector2(.05,.17),Vector2(zc-.10,zc+.10),"foundation","leg_base_"+s)
+		kit.tube("screw_foot_seal_"+s,Vector3(sx,.17,zc),Vector3(sx,.20,zc),.092,"bronze","screw_foot_"+s,12)
+		_s("screw_head_"+s,x0,side,Vector2(SCREW.x-.10,SCREW.x+.10),Vector2(under-.14,under-.02),Vector2(zc-.10,zc+.10),"foundation","head_cap_"+s)
 		# The crosshead's corner casting: bolted flanges down the leg.
 		_s("head_cap_"+s,x0,side,Vector2(a-.05,b+.02),Vector2(under-.02,top+.02),Vector2(z0-.02,z1+.02),"frame","leg_flange_s_"+s)
 		for z: float in [z0-.02,z1+.02]:
@@ -153,7 +160,7 @@ func _portal() -> void:
 	for y: Vector2 in [Vector2(under+.02,under+.05),Vector2(top-.03,top)]:
 		kit.span("head_plate",Vector3(x0-a+.05,y.x,z0),Vector3(x0+a-.05,y.y,z1),"frame","head_beam")
 	for x: float in [-1.05,-.35,.35,1.05]:
-		for z: float in [z0+.025,z1-.025]:kit.block("head_rib",Vector3(x0+x,(under+.05+top-.03)/2,z),Vector3(.025,.32-.0,.05),"frame","head_beam")
+		for z: float in [z0+.025,z1-.025]:kit.block("head_rib",Vector3(x0+x,(under+.05+top-.03)/2,z),Vector3(.025,.32,.05),"frame","head_beam")
 	# Gearmotor over the middle: gearbox, finned motor beside its shaft.
 	kit.box("gearbox",Vector3(x0,top+.15,zc-.04),Vector3(.36,.30,.42),"frame","head_plate",Basis.IDENTITY,.02)
 	kit.tube("gearbox_cover",Vector3(x0,top+.15,zc-.25),Vector3(x0,top+.15,zc-.275),.10,"foundation","gearbox",14)
@@ -175,9 +182,9 @@ func _portal() -> void:
 	_floor()
 	kit.finish()
 	var length := under-.14-.20
-	screws = _multi(portal,"LeadScrews",Kit.painted(Kit.screw_mesh(length,SCREW.r,SCREW.lead),"metal"),2)
+	screws = _multi(portal,"LeadScrews",Kit.painted(Kit.screw_mesh(length,SCREW.r,SCREW.lead,12),"screw"),2)
 	var held: Array = []
-	for side in [-1,1]:held.append({"id":"lead_screw_"+_tag(side),"xf":Transform3D(Basis.IDENTITY,Vector3(x0+side*SCREW.x,.20+length/2,zc)),"size":Vector3(SCREW.r*2.5,length,SCREW.r*2.5),"carried_by":"screw_foot_seal_"+_tag(side),"role":"metal"})
+	for side in [-1,1]:held.append({"id":"lead_screw_"+_tag(side),"xf":Transform3D(Basis.IDENTITY,Vector3(x0+side*SCREW.x,.20+length/2,zc)),"size":Vector3(SCREW.r*2.5,length,SCREW.r*2.5),"carried_by":"screw_foot_seal_"+_tag(side),"role":"screw"})
 	screws.set_meta("platform_kit_pieces",held)
 
 ## Lever ② on the left leg: a bolted pad, the shelf under its valve block, its
@@ -197,9 +204,9 @@ func _lift_lever(a: float, b: float, zc: float, under: float, top: float) -> voi
 		var cx := x0-b-.037;var cy := top+.058
 		kit.polyline("conduit%d"%k,[Vector3(cx,1.40,z),Vector3(cx,cy-.05,z),Vector3(cx+.05,cy,z),Vector3(x0-.12,cy,z),Vector3(x0-.08,top+.10,z)],.014,"pad","lift_gland")
 	for y: float in [1.9,3.0,4.1,5.2]:
-		_s("conduit_clip",x0,-1,Vector2(b-.025,b+.055),Vector2(y,y+.035),Vector2(zc+.15,zc+.232),"metal","leg_web_w",true)
+		_s("conduit_clip",x0,-1,Vector2(b-.025,b+.055),Vector2(y,y+.035),Vector2(zc+.15,zc+.232),"grip","leg_web_w",true)
 	for x: float in [1.2,.55]:
-		kit.block("conduit_clip",Vector3(x0-x,top+.036,zc+.191),Vector3(.035,.072,.082),"metal","head_plate")
+		kit.block("conduit_clip",Vector3(x0-x,top+.036,zc+.191),Vector3(.035,.072,.082),"grip","head_plate")
 
 ## What lies in the floor: the table's two slots, the lane rails to the bay
 ## with their end stops, and the table lever's duct to the nearer slot.
@@ -209,12 +216,12 @@ func _floor() -> void:
 	var lo: float = xs.min()-w-SLOT_PAST;var hi: float = xs.max()+w+SLOT_PAST
 	for k in SLOTS_Z.size():
 		var z: float = SLOTS_Z[k];var id := "slot%d"%k
-		kit.block_span(id,Vector3(lo,0,z-.12),Vector3(hi,.0024,z+.12),"foundation","floor")
-		for d: float in [-.035,.035]:kit.block_span(id+"_lip",Vector3(lo,.0024,z+d-.012),Vector3(hi,.0038,z+d+.012),"metal",id)
-		for d: float in [-.088,.088]:kit.stripes(id+"_edge",Vector3((lo+hi)/2,.0034,z+d),Vector3((hi-lo)/2,0,0),Vector3(0,0,-.03),.24,id)
+		kit.block_span(id,Vector3(lo,0,z-.12),Vector3(hi,BED,z+.12),"foundation","floor")
+		for d: float in [-.035,.035]:kit.block_span(id+"_lip",Vector3(lo,BED,z+d-.012),Vector3(hi,LIP,z+d+.012),"metal",id)
+		for d: float in [-.088,.088]:kit.stripes(id+"_edge",Vector3((lo+hi)/2,PAINT,z+d),Vector3((hi-lo)/2,0,0),Vector3(0,0,-.03),.24,id)
 		for end in [-1,1]:
 			var x := lo if end < 0 else hi
-			kit.span(id+"_stop",Vector3(minf(x,x-end*.10),.0024,z-.10),Vector3(maxf(x,x-end*.10),.075,z+.10),"frame",id)
+			kit.span(id+"_stop",Vector3(minf(x,x-end*.10),BED,z-.10),Vector3(maxf(x,x-end*.10),.075,z+.10),"frame",id)
 			kit.block_span(id+"_buffer",Vector3(minf(x-end*.10,x-end*.16),.02,z-.05),Vector3(maxf(x-end*.10,x-end*.16),.06,z+.05),"pad",id+"_stop")
 	var rail: float = spec.holder.bogie.wheel.x
 	var from: float = float(spec.table.z[1])+TABLE_PAST+.008
@@ -236,7 +243,7 @@ func _floor() -> void:
 	for z: float in [post.z+.80,edge-.95,edge-.42]:
 		for d: float in [-.05,.05]:kit.block("table_duct_screw",Vector3(post.x+d,.0175,z),Vector3(.014,.003,.014),"metal","table_duct")
 	kit.span("table_junction",Vector3(post.x-.13,.003,edge-.30),Vector3(post.x+.13,.075,edge-.08),"foundation","floor")
-	kit.block_span("table_cover",Vector3(post.x-.07,0,edge-.08),Vector3(post.x+.07,.0022,SLOTS_Z[0]-.12),"foundation","floor")
+	kit.block_span("table_cover",Vector3(post.x-.07,0,edge-.08),Vector3(post.x+.07,BED,SLOTS_Z[0]-.12),"foundation","floor")
 
 func _multi(parent: Node3D, title: String, mesh: Mesh, count: int) -> MultiMeshInstance3D:
 	var out := MultiMeshInstance3D.new();out.name = title;parent.add_child(out)
@@ -257,18 +264,24 @@ func _carriage() -> void:
 	for x: float in [-1.0,-.6,.6,1.0]:kit.block("carriage_rib",Vector3(x,0,zc-.16),Vector3(.022,.32,.06),"moving","carriage_beam")
 	for side in [-1,1]:
 		var s := _tag(side)
-		# The end plate carries a shoe on each guide and the nut round the screw.
-		_s("carriage_end_"+s,0,side,Vector2(a-.07,a-.02),Vector2(-.28,.28),Vector2(z0+.105,z1-.105),"moving","carriage_nut_"+s)
-		_s("carriage_block_"+s,0,side,Vector2(a-.22,a-.07),Vector2(-.24,.24),Vector2(zc-.24,zc+.07),"moving","carriage_end_"+s)
+		# The end plate carries a shoe on each guide and the nut round the screw,
+		# cut away over and under the nut so its bronze shows.
+		_s("carriage_end_"+s,0,side,Vector2(a-.07,a-.02),Vector2(-.13,.13),Vector2(z0+.105,z1-.105),"moving","carriage_nut_"+s)
+		for z: Vector2 in [Vector2(z0+.105,zc-.125),Vector2(zc+.125,z1-.105)]:
+			_s("carriage_stile_"+s,0,side,Vector2(a-.07,a-.02),Vector2(-.28,.28),z,"moving","carriage_end_"+s)
+		_s("carriage_block_"+s,0,side,Vector2(a-.22,a-.07),Vector2(-.16,.16),Vector2(zc-.24,zc+.07),"moving","carriage_end_"+s)
 		for z: float in [zc-.24]:
-			for y: float in [-.19,0,.19]:
+			for y: float in [-.11,0,.11]:
 				for x: float in [a-.18,a-.11]:kit.bolt(Vector3(side*x,y,z),Vector3.FORWARD,1.3)
 		for k in 2:
 			var z := Vector2(z0+.105,z0+.165) if k == 0 else Vector2(z1-.165,z1-.105)
-			for y: float in [-.19,.19]:_s("carriage_shoe_"+s,0,side,Vector2(a-.02,a+.13),Vector2(y-.07,y+.07),z,"grip","carriage_end_"+s)
+			for y: float in [-.19,.19]:_s("carriage_shoe_"+s,0,side,Vector2(a-.02,a+.13),Vector2(y-.07,y+.07),z,"grip","carriage_stile_"+s)
 		_s("carriage_nut_"+s,0,side,Vector2(a-.02,a+.165),Vector2(-.11,.11),Vector2(zc-.10,zc+.10),"moving","lead_screw_"+s)
 		var sx: float = side*float(SCREW.x)
-		for y: float in [-.16,.16]:kit.tube("carriage_bronze_"+s,Vector3(sx,y-.05,zc),Vector3(sx,y+.05,zc),.072,"bronze","carriage_nut_"+s,12)
+		# The bronze nut's flange on each face of its block, and its long barrel
+		# below, where it is seen from the floor.
+		for y: Vector2 in [Vector2(.11,.15),Vector2(-.15,-.11)]:kit.tube("carriage_bronze_"+s,Vector3(sx,y.x,zc),Vector3(sx,y.y,zc),.10,"bronze","carriage_nut_"+s,16)
+		for y: Vector2 in [Vector2(.15,.24),Vector2(-.36,-.15)]:kit.tube("carriage_barrel_"+s,Vector3(sx,y.x,zc),Vector3(sx,y.y,zc),.09,"bronze","carriage_bronze_"+s,16)
 	# The spindle housing, its slewing ring and the roll drive on top.
 	kit.box("spindle_housing",Vector3(0,0,zc-.04),Vector3(.74,.56,.30),"moving","carriage_beam",Basis.IDENTITY,.02)
 	kit.span("spindle_back",Vector3(-.26,-.20,zc-.215),Vector3(.26,.20,zc-.19),"frame","spindle_housing")
@@ -353,11 +366,11 @@ func _table() -> void:
 	# Its yellow edge; the foot rig's guide ends lie in the two gaps in front.
 	var gap: Vector2 = Vector2(.53,.71)
 	for x: Vector2 in [Vector2(-w,-gap.y),Vector2(-gap.x,gap.x),Vector2(gap.y,w)]:
-		kit.block_span("table_edge_s",Vector3(x.x,.0045,z0),Vector3(x.y,.0135,z0+.06),"moving","floor")
-		kit.block_span("table_front",Vector3(maxf(x.x,-w+.06),.0045,z0+.06),Vector3(minf(x.y,w-.06),top,z0+.52),"deck","floor")
-	kit.block_span("table_edge_n",Vector3(-w,.0045,z1-.06),Vector3(w,.0135,z1),"moving","floor")
-	for side in [-1,1]:_s("table_edge_"+_tag(side),0,side,Vector2(w-.06,w),Vector2(.0045,.0135),Vector2(z0+.06,z1-.06),"moving","floor",true)
-	kit.block_span("table_base",Vector3(-w+.06,.0045,z0+.52),Vector3(w-.06,.008,z1-.06),"foundation","floor")
+		kit.block_span("table_edge_s",Vector3(x.x,UNDERSIDE,z0),Vector3(x.y,.0135,z0+.06),"moving","floor")
+		kit.block_span("table_front",Vector3(maxf(x.x,-w+.06),UNDERSIDE,z0+.06),Vector3(minf(x.y,w-.06),top,z0+.52),"deck","floor")
+	kit.block_span("table_edge_n",Vector3(-w,UNDERSIDE,z1-.06),Vector3(w,.0135,z1),"moving","floor")
+	for side in [-1,1]:_s("table_edge_"+_tag(side),0,side,Vector2(w-.06,w),Vector2(UNDERSIDE,.0135),Vector2(z0+.06,z1-.06),"moving","floor",true)
+	kit.block_span("table_base",Vector3(-w+.06,UNDERSIDE,z0+.52),Vector3(w-.06,.008,z1-.06),"foundation","floor")
 	var cols := [-w+.06,-1.0,1.0,w-.06];var rows := [z0+.525,z0+2.5,z0+4.5,z0+6.5,z1-.06]
 	for i in 3:
 		for k in 4:
@@ -423,7 +436,7 @@ func _walkway(side: int, segments: Array) -> void:
 		kit.block(title+"_knee_foot",Vector3(side*p[0],.006,z0+.04),Vector3(.10,.012,.07),"moving",title+"_plate")
 	kit.block(title+"_bar_rest",Vector3(side*stair_x,rest-.006,z0+.04),Vector3(.07,.012,.07),"pad",title+"_knee_post")
 	kit.tube(title+"_knee",Vector3(side*(d0+.03),.476,z0+.04),Vector3(side*stair_x,.476,z0+.04),Kit.TUBE,"moving",title+"_knee_post")
-	kit.block(title+"_nosing_stair",Vector3(side*(stair_x+d1)/2,-.0194,z0+.025),Vector3(d1-stair_x,.042,.05),"moving",title+"_plate")
+	kit.block(title+"_nosing_stair",Vector3(side*(stair_x+d1)/2,-.0194,z0+.024),Vector3(d1-stair_x,.042,.052),"moving",title+"_plate")
 	# The walkway lever's block, bolted down under its gate box, and its hoses
 	# out through the girder and along to both rams.
 	var seat: Array = RigPanel.WALKWAY_SEAT[side]
@@ -437,7 +450,7 @@ func _walkway(side: int, segments: Array) -> void:
 	for k in 2:
 		var y := pocket-.20-k*.036
 		kit.tube(title+"_hose%d"%k,Vector3(side*(d1+.022),y,float(g.towers[0][1])+.15),Vector3(side*(d1+.022),y,float(g.towers[1][0])-.15),.012,"pad",title+"_gland")
-	for z: float in [13.6,14.8,16.0,17.0]:_s(title+"_hose_clip",0,side,Vector2(d1,d1+.038),Vector2(pocket-.258,pocket-.178),Vector2(z-.012,z+.012),"metal",gird,true)
+	for z: float in [13.6,14.8,16.0,17.0]:_s(title+"_hose_clip",0,side,Vector2(d1,d1+.038),Vector2(pocket-.258,pocket-.178),Vector2(z-.012,z+.012),"grip",gird,true)
 	kit.finish()
 	var end_pivot := Node3D.new();end_pivot.name = "EndBar"
 	var axis := Vector3(side,0,0)
@@ -471,7 +484,8 @@ func _walkway(side: int, segments: Array) -> void:
 		var r: float = .122 if j == 1 else .092
 		for k in g.towers.size():
 			var c := _ram(side,k);var id := "%s_ram%d_stage%d"%[title,k,j]
-			kit.tube(id,c+Vector3(0,-1.02,0),c,r,"moving" if j == 1 else "chrome",("%s_ram%d_collar" if j == 1 else "%s_ram%d_stage1")%[title,k],16)
+			# The outer stage ends just under its collar's top face.
+			kit.tube(id,c+Vector3(0,-1.02,0),c-Vector3(0,.002 if j == 1 else 0.0,0),r,"moving" if j == 1 else "chrome",("%s_ram%d_collar" if j == 1 else "%s_ram%d_stage1")%[title,k],16)
 			if j == 1:kit.tube(id+"_collar",c+Vector3(0,-.035,0),c,r+.014,"grip",id,16)
 		kit.finish()
 		walkways[side].stages.append(stage)
@@ -499,7 +513,7 @@ func _table_walkway(side: int) -> void:
 		var x := side*(float(g.tower_x[1])-.05-k*.04)
 		kit.tube(title+"_ram_hose%d"%k,Vector3(x,top+.014,float(g.towers[0][1])-.01),Vector3(x,top+.014,float(g.towers[1][0])+.01),.012,"pad",title+"_ram0_base")
 	for z: float in [13.5,15.0,16.5]:
-		_s(title+"_ram_clip",0,side,Vector2(float(g.tower_x[1])-.115,float(g.tower_x[1])-.065+.04),Vector2(top,top+.03),Vector2(z-.012,z+.012),"metal","table_deck%d%d"%[0 if side < 0 else 2,1 if z < 14.0 else 2 if z < 16.6 else 3],true)
+		_s(title+"_ram_clip",0,side,Vector2(float(g.tower_x[1])-.115,float(g.tower_x[1])-.065+.04),Vector2(top,top+.03),Vector2(z-.012,z+.012),"grip","table_deck%d%d"%[0 if side < 0 else 2,1 if z < 14.0 else 2 if z < 16.6 else 3],true)
 	# The stair (41 degrees, decision B14) over the owner's hidden ramp: slate
 	# stringers, open treads with yellow nosings, ochre rails, its own top posts.
 	var frame := Transform3D(Basis(Vector3.BACK,Vector3.UP,Vector3.LEFT),Vector3(side*(float(g.stair.x[0])+float(g.stair.x[1]))/2,0,g.stair.z[0]))
@@ -641,9 +655,12 @@ func _pose_latches(at: Dictionary) -> void:
 func _pose_screws(axis: float) -> void:
 	var held: Array = screws.get_meta("platform_kit_pieces")
 	for k in 2:
-		# The mesh's axis is z; both screws have the same hand and turn together.
-		var turn := Basis(Vector3.UP,TAU*axis/float(SCREW.lead))*Basis(Vector3.RIGHT,-PI/2)
-		screws.multimesh.set_instance_transform(k,Transform3D(turn,held[k].xf.origin))
+		screws.multimesh.set_instance_transform(k,Transform3D(screw_turn(axis),held[k].xf.origin))
+
+## A lead screw's turn with the carriage at `axis`: both have the same
+## right-hand thread, which stays in the nut as it climbs. The mesh's axis is z.
+static func screw_turn(axis: float) -> Basis:
+	return Basis(Vector3.UP,-TAU*axis/float(SCREW.lead))*Basis(Vector3.RIGHT,-PI/2)
 
 ## The chain hangs in one loop between its anchor on the leg and the carriage.
 func _pose_chain(axis: float) -> void:

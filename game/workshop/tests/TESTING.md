@@ -233,7 +233,9 @@ with `WRITE_SUPPORT_CHAIN=1`, which refuses a rise.
 through its machine states and allows no drawn piece of the station more than 1 mm
 into another moving group, the leg, the pallet, the foot rig or the strongbacks
 (`NESTED` lists the pairs that share space by design). It also checks that the
-drawing follows its solids, the ghosts, the lever seats and the triangle budget.
+drawing follows its solids, the lead screws' thread, the handles thrown both ways,
+the ghosts, the lever seats and the triangle budget. `leg_station_look_right_test`
+repeats the states with a leg on the rig from `right_leg_dock`.
 
 ## Look-demo equipment clearance
 

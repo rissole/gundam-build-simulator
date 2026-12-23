@@ -120,7 +120,7 @@ Static structure is merged per material, and each moving group is one mesh.
 
 ### Station, as built (2026-12-23)
 
-`scripts/leg_station_look.gd` draws the foot clamp, table, walkways with their stairs, leg cart and lever brackets from the `workshop.rail` layout data, posed from `leg_cradle.gd`'s records. Those solids are unchanged and no longer drawn. 32.5k triangles in 23 draw calls (budget 40k in 30); `leg_station_look_test` holds the budget and the clearances. Differences from the table:
+`scripts/leg_station_look.gd` draws the foot clamp, table, walkways with their stairs, leg cart and lever brackets from the `workshop.rail` layout data, posed from `leg_cradle.gd`'s records. Those solids are unchanged and no longer drawn. 35.2k triangles in 23 draw calls (budget 40k in 30); `leg_station_look_test` (and its right-leg twin) holds the budget and the clearances. Differences from the table:
 
 | Table | Built | Why |
 | --- | --- | --- |
