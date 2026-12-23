@@ -14,6 +14,12 @@ is listed under it). **Not built: the beam fold (B3).** Neither the swing beside
 nor option A fits today's pallet #1, so the fold stays automatic until the user chooses
 again ([finding](#look-pass-finding-2026-12-23-neither-fold-fits-pallet-1)).
 
+**Handle models (2026-12-23):** the five cradle handles and the foot rig's console with its
+three levers are the rig-kit models
+([checklist](../robot-workshop-playtest-checklist.md#handle-kit-models--2026-12-23)). The
+toe carriage wheel is fitted alone: the kit's `lead_screw` (a 0.88 m bed) waits for the
+cradle's structure, and a plain steel rod stands for the screw.
+
 **Look built 2026-12-23:** every row of the
 [foot rig](#foot-rig) and [sole pallets](#sole-pallets) tables, drawn by
 `scripts/foot_rig_look.gd` and `scripts/sole_pallet_look.gd` and posed from the unchanged

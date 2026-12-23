@@ -76,6 +76,7 @@ ROUTINE = (
     'render_separation_test',
     'rig_target_test',
     'rig_support_chain_test',  # Every rig piece carried to the floor; floating pieces only go down (rig redesign 2B).
+    'rig_handle_models_test',  # Every rig handle is a kit model: moving part under its grip, triangle and draw-call budget (handle kit).
     'robot_content_test',
     'runner_contracts',
     'rope_access_test',
@@ -174,6 +175,7 @@ STAGED = {
     'sole_placement_test': 'foot_sole',
     'platform_kit_test': 'foot',
     'rig_support_chain_test': 'foot',
+    'rig_handle_models_test': 'foot',
 }
 
 

@@ -3,8 +3,10 @@
 The shared Blender kit from the [rig redesign](../../design/game/rig-redesign/README.md)
 ("one Blender `build.py`", language.md B4/B5 and Part C). It holds the five hand
 controls, their post and console, the shared fittings and the platform fittings.
-These are models only. Nothing is wired into the game yet. The integrating
-sessions wire them to `scripts/rig_controls.gd`, which is on the pilot branch.
+**The hand controls are in the game** (2026-12-23): `scripts/rig_controls.gd`
+draws every handle from these GLBs through `scripts/rig_kit.gd`; see
+[In the game](#in-the-game). The fittings and platform modules are still
+models only.
 
 [Contact sheet](output/renders/contact-sheet.jpg) · close-ups from the player's eye (1.7 m, 0.8–1.4 m away):
 [grab handle](output/renders/closeup-grab-handle.jpg) · [jog lever](output/renders/closeup-jog-lever.jpg) ·
@@ -80,14 +82,16 @@ B4 budget in brackets where the language gives one.
 | GLB | Size | Tris | Origin (mount) | Moving nodes: pivot, motion, rest | Hand point |
 |---|---|---|---|---|---|
 | `grab_handle` | 0.29 × 0.05 × 0.11 | 536 (300–900) | Centre of its two foot pads, on any face of the member it moves; the loop stands out along +Z | None: it rides on the member | `Hand` (0, 0, 0.095), grip along X |
+| `t_bar` | 0.33 × 0.08 × 0.08 | 400 | Centre of the bar, at the end face of a 50 mm square pull arm that comes from −Z | None: it rides on the arm. A clamp block on the arm's end, the bar through it along X with a rubber grip each side. Scale X for another length | `Hand` (0, 0, 0), a hand on each grip |
 | `lock_pin` | 0.12 × 0.10 × 0.17 | 652 | Bottom of the lug's base plate (horizontal face) | `Pin` at (0, 0.07, 0.004): slides **+Z** 0 to 0.09 to pull out. Rest: home | `Hand` = ring, `Pin` + (0, 0, 0.06) |
-| `brace_slide` | 0.70 × 0.24 × 0.18 | 1,212 | Bottom of the two saddle base plates | `Slide` at the sleeve mouth (0.235, 0.10, 0): **+X** 0 to 0.30. `Pin` at (0.2175, 0.175, 0): **+Y** 0 to 0.05. Rest: slide in, pin home | `Hand` = slide handle (0.215, 0, 0) in `Slide`; `PinHand` = ring |
-| `jog_lever` | 0.20 × 0.64 × 0.15 | 1,240 (300–900) | Back face of the bracket, on a vertical face. Bolts to `control_post`'s `Mount_Control` | `Lever` at (0, 0.106, 0.077), the centre of a rubber ball in the mouth of the fixed bellows boot: `rotation.x` ±25°; positive tips the knob toward the player (+Z). Rest: 0 (spring centre). The boot is part of the fixed mesh and never moves | `Hand` (0, 0.39, 0) in `Lever` (0.496 above the mount), Ø50 knob |
-| `jog_lever_console` | 0.10 × 0.36 × 0.11 | 764 | Top of the console lid at a `Mount_i`. The valve block hangs below, inside the cabinet | `Lever` at (0, 0.030, 0), in its boot's mouth: `rotation.x` ±25° | `Hand` (0, 0.198, 0) in `Lever` (0.228 above the lid) |
+| `brace_slide` | 0.70 × 0.24 × 0.18 | 1,212 | Bottom of the two saddle base plates | `Slide` at the sleeve mouth (0.235, 0.10, 0): **+X** 0 to 0.30. `Slide/Handle` is the yellow end plate with its black pull handle (456 triangles): the game bolts it alone to a brace's lock link. `Pin` at (0.2175, 0.175, 0): **+Y** 0 to 0.05. Rest: slide in, pin home | `Hand` = slide handle (0.215, 0, 0) in `Handle`; `PinHand` = ring |
+| `jog_lever` | 0.20 × 0.64 × 0.15 | 1,152 (300–900) | Back face of the bracket, on a vertical face. Bolts to `control_post`'s `Mount_Control` | `Lever` at (0, 0.106, 0.077), the centre of a rubber ball in the mouth of the fixed bellows boot: `rotation.x` ±25°; positive tips the knob toward the player (+Z). Rest: 0 (spring centre). The boot is part of the fixed mesh and never moves | `Hand` (0, 0.39, 0) in `Lever` (0.496 above the mount), Ø50 knob |
+| `jog_lever_side`, `jog_lever_top` | as `jog_lever` | 1,152 | As `jog_lever` | The same lever. `_side`: the top plate's arrows run across (X), for a lever thrown along the face it bolts to. `_top`: the pilot lamp sits on the top plate behind the boot instead of on the front face, for a block seen from above or lying on its back plate. The game uses these two | As `jog_lever` |
+| `jog_lever_console` | 0.10 × 0.36 × 0.11 | 676 | Top of the console lid at a `Mount_i`. The valve block hangs below, inside the cabinet | `Lever` at (0, 0.030, 0), in its boot's mouth: `rotation.x` ±25° | `Hand` (0, 0.198, 0) in `Lever` (0.228 above the lid) |
 | `selector_table`, `selector_3way` | 0.20 × 0.63 × 0.18 | 988 | Back face of the gate box's bracket, on a vertical face (`Mount_Control`) | `Pivot` at (0, −0.058, 0.058) is tilted 15.9° with the gate plate. `Lever.basis = Basis(Z, −γ) · Basis(X, β)` in `Pivot` space. γ is the notch angle, positive to the player's right. β = −12° seats the lever in a notch (away from the player), and β = 0 is the main slot. Each notch is r/cos γ + t·tan γ + 0.5 mm wide each side of its centre (shaft r 0.0105, plate t 0.006), so the shaft clears the plate in every notch and along the slot. Rest: notch 2, seated | `Hand` (0, 0.54, 0) in `Lever` |
-| `hand_wheel` | 0.40 × 0.45 × 0.26 | 1,556 (300–900) | Back of the flange bearing, on a vertical face. The axis is +Z, toward the player | `Wheel` at (0, 0, 0.135): `rotation.z`. **Clockwise as the player sees it is negative.** The spinner sits at 3 o'clock at rest. The pilot lamp stands on a bracket above the rim, at (0, 0.222, 0.036) tilted 15° up: a ray test sees it from 0.4–1.2 m on the axis and at 30° and 60° to it, with the wheel at rest or turned. The mount face needs no room above the flange: the bracket stands clear | `Hand` = spinner knob (0.185, 0, 0.085) in `Wheel` |
-| `toggle_clamp` (push) | 0.12 × 0.15 × 0.67 | 1,260 | Bottom of the base plate. The plunger pushes toward **−Z** | Over-centre slider-crank, see [Toggle clamps](#toggle-clamps). Rest: closed | `Hand` (0, −0.086, 0.235) in `Handle` |
-| `toggle_clamp_hold` (hold-down, T2) | 0.12 × 0.25 × 0.62 | 1,368 | Bottom of the base plate. The arm reaches toward −Z | Over-centre four-bar, see [Toggle clamps](#toggle-clamps). Rest: closed | `Hand` (0, −0.086, 0.235) in `Handle` |
+| `hand_wheel` | 0.40 × 0.45 × 0.26 | 1,492 (300–900) | Back of the flange bearing, on a vertical face. The axis is +Z, toward the player | `Wheel` at (0, 0, 0.135): `rotation.z`. **Clockwise as the player sees it is negative.** The spinner sits at 3 o'clock at rest. The pilot lamp stands on a bracket above the rim, at (0, 0.222, 0.036) tilted 15° up: a ray test sees it from 0.4–1.2 m on the axis and at 30° and 60° to it, with the wheel at rest or turned. The mount face needs no room above the flange: the bracket stands clear | `Hand` = spinner knob (0.185, 0, 0.085) in `Wheel` |
+| `toggle_clamp` (push) | 0.12 × 0.17 × 0.72 | 1,260 | Bottom of the base plate. The plunger pushes toward **−Z** | Over-centre slider-crank, see [Toggle clamps](#toggle-clamps). Rest: closed | `Hand` (0, −0.103, 0.282) in `Handle`, 0.30 m from the pivot |
+| `toggle_clamp_hold` (hold-down, T2) | 0.12 × 0.26 × 0.67 | 1,368 | Bottom of the base plate. The arm reaches toward −Z | Over-centre four-bar, see [Toggle clamps](#toggle-clamps). Rest: closed | `Hand` (0, −0.103, 0.282) in `Handle` |
 
 Notch angles for the selectors:
 - `selector_table`: **γ = −25°, +8.33°, +25°**. From the stand, left to right,
@@ -100,8 +104,9 @@ Notch angles for the selectors:
 
 | GLB | Size | Tris | Origin | Mount points and notes |
 |---|---|---|---|---|
-| `control_post` (P1) | 0.32 × 0.63 × 0.71 | 768 (400) | Floor, under the post | SHS 100 post, 0.63 m tall, on a 300 × 300 × 20 base plate with four anchors on a grout pad. **`Mount_Control` (0, 0.55, 0.05)** on the +Z face takes `jog_lever` or a selector. The `Hoses` node runs from the lever's port ferrules at (±0.09, 0.47, 0.13), clipped down the post's sides, into a floor duct cover that is open at z = −0.55 for the rig's duct run. Hide `Hoses` if no hydraulic lever is fitted. Assembled heights: jog-lever knob **1.05 m**, selector knob 1.03 m (seated) |
-| `console_pedestal` (P2) | 0.65 × 0.99 × 0.73 | 1,612 (1,200) | Floor, centre of the plinth | 0.60 × 0.35 cabinet on a plinth with a 0.06 m toe recess and four anchor tabs. The lid is sloped 15° toward the player, 0.90 m at its centre. Side door (+X) with two hinges and a latch; cable gland and conduit into a rear floor duct. **`Mount_1..3`** at x −0.17 / 0 / +0.17 sit on the lid, with the tilt in their basis; `jog_lever_console` knobs end at about 1.13 m. `Lamp_1..3` are on the back strip, 0.07 m right of each lever |
+| `control_post` (P1) | 0.32 × 0.63 × 0.71 | 768 (400) | Floor, under the post | SHS 100 post, 0.63 m tall, on a 300 × 300 × 20 base plate with four anchors on a grout pad. **`Mount_Control` (0, 0.55, 0.05)** on the +Z face takes `jog_lever` or a selector. The post alone (`ControlPost`) is 320 triangles. The `Hoses` node (436) runs from the lever's port ferrules at (±0.09, 0.47, 0.13), clipped down the post's sides by two clamps that belong to it, into the floor duct cover (`Duct`, its own node), which is open at z = −0.55 for the rig's duct run. Hide `Hoses` if no hydraulic lever is fitted, and `Duct` where no duct runs. Assembled heights: jog-lever knob **1.05 m**, selector knob 1.03 m (seated) |
+| `console_pedestal` (P2) | 0.65 × 0.99 × 0.73 | 1,612 (1,200) | Floor, centre of the plinth | 0.60 × 0.35 cabinet on a plinth with a 0.06 m toe recess and four anchor tabs. The lid is sloped 15° toward the player, 0.90 m at its centre. Side door (+X) with two hinges and a latch; cable gland and conduit into a rear floor duct. **`Mount_1..3`** at x −0.17 / 0 / +0.17 sit on the lid, with the tilt in their basis; `jog_lever_console` knobs end at about 1.13 m. `Lamp_1..3` are on the back strip, 0.07 m right of each lever. The rear floor duct is its own node (`Duct`) |
+| `console_foot_rig` | 0.65 × 0.97 × 0.73 | 1,720 | As `console_pedestal` | The same cabinet as the game's foot rig has its three levers (`console_pedestal(top=.85, riser=.025, lamps=…, slots=…)`): lid 0.85 m at its centre, two pods at the lid's front that rake **`Mount_1`** (−0.22, 0.913, 0.014) and **`Mount_2`** (0.03, 0.913, 0.014) 60° toward the player (lift, drive), and a boss carrying **`Mount_3`** (0.13, 0.916, −0.078) square to the lid (turn). `Lamp_1..3` at x −0.22 / 0.03 / 0.25 |
 
 ### Shared fittings
 
@@ -135,7 +140,8 @@ the look and supply the fittings.
 Both clamps share one handle convention, taken from the foot's H4/H5:
 - **open** = the handle points straight up;
 - **closed** = the handle has swung 110° toward the player and points 20°
-  below horizontal; the grip is 0.30 m from the pivot.
+  below horizontal; the hand (the grip's middle) is 0.30 m from the pivot
+  (`HANDLE_LEN` 0.35, so the game's hand point sits on the grip).
 
 The handle turns as `Handle.rotation.x = −ψ`, with ψ = 0 closed and 110° open.
 The link's origin follows the handle's crank pin C. All angles are about local
@@ -165,7 +171,7 @@ The dead band near closed is the over-centre lock.
 | 80 | +0.0382 | +13.2 | +78.6 | +71.8 |
 | 110 | +0.0582 | +9.3 | +91.3 | +41.4 |
 
-In the closed pose both grips dip 21 mm below the base plane, 0.33 m out
+In the closed pose both grips dip 38 mm below the base plane, 0.35–0.40 m out
 toward the player. Mount them on a bracket at an edge, as foot.md places H4/H5.
 
 ## Placement recipes
@@ -179,6 +185,38 @@ toward the player. Mount them on a bracket at an edge, as foot.md places H4/H5.
   with it.
 - **Stand points** are per placement. language.md P1 puts the stand 0.8 m in
   front of the post.
+
+## In the game
+
+`game/workshop/scripts/rig_kit.gd` loads the GLBs the game uses from
+`game/workshop/assets/rig-kit/` (copies of `output/`): after a rebuild, copy
+the changed ones there and run `./play.command --headless --editor --import --quit`
+from the repository root. `rig_handle_models_test` (routine) holds every handle
+with its post and lamp to 1,500 triangles and 4 draw calls (a toggle clamp: 5).
+
+- **One material.** Each mesh node is folded into one surface whose vertex
+  colour carries its palette material (RGB the colour; alpha the finish: 0
+  paint, 0.5 `graphite` and `rubber`, 1 `steel`), drawn by
+  `rig_kit_finish.gdshader` with the hangar's grain. A new palette material
+  needs a line in `rig_kit.gd` `PALETTE`. Lamp lenses stay separate meshes;
+  the game swaps their material (green, red, dark).
+- **What draws what** (`rig_controls.gd`; the moving node hangs under the
+  handle's grip, so the cue glow outlines it):
+
+  | Handle | GLB nodes | Seat |
+  |---|---|---|
+  | jog lever | `jog_lever_top` (thrown toward the operator) or `jog_lever_side` (operator beside the throw); `Lever` | upright: back plate on the machine's face or on `control_post` (`ControlPost` only, stretched up to ±15%); raked or lying: on a slate wedge the kit builds, with a plain column when it needs a post |
+  | console lever | `jog_lever_console` (plate and boot only) on `console_foot_rig`; lamps `Lamp_1..3` | the console's mounts |
+  | selector | `selector_table` (8.33° middle notch) or `selector_3way`; `Lever` seats −12° at rest | `control_post` or the machine's own bracket |
+  | hand wheel | `hand_wheel`; `Wheel` | the flange on the machine's face; a plain steel rod stands for the screw |
+  | toggle | `toggle_clamp` with `Handle`, `Link`, `Plunger` posed from the table above | the base on the machine's block |
+  | grab | `grab_handle`; `brace_slide`'s `Handle` on a leg brace; `lock_pin`'s `Pin` on the hip's plugs and lock pins; `t_bar` on the hip keel drawer's pull arm; `status_lamp` where the handle has a lamp | the member it moves |
+
+- **Not used yet:** `jog_lever` (its lamp sits where a standing operator does
+  not see it), `console_pedestal` (the foot rig's levers are longer and
+  raked), `toggle_clamp_hold`, `lead_screw`, `Hoses` and `Duct` (a post with
+  its hoses is 1,900 triangles, over the 1,500 budget), and `lock_pin`'s and
+  `brace_slide`'s fixed parts (the robot and the braces draw their own).
 
 ## Decided (lead, 2026-12-23)
 
@@ -204,19 +242,19 @@ language.md B5 now records them.
 
 ## Open items
 
-- **Triangles: 26.1k for all 25 GLBs.** Most controls are over the language's
+- **Triangles: 30.3k for all 29 GLBs.** Most controls are over the language's
   budgets:
 
   | GLB | Tris | Budget | Over |
   |---|---:|---:|---:|
-  | `hand_wheel` | 1,556 | 900 (B4 handle) | 73% |
+  | `hand_wheel` | 1,492 | 900 (B4 handle) | 66% |
   | `toggle_clamp_hold` | 1,368 | 900 | 52% |
   | `toggle_clamp` | 1,260 | 900 | 40% |
-  | `jog_lever` | 1,240 | 900 | 38% |
+  | `jog_lever` and its variants | 1,152 | 900 | 28% |
   | `brace_slide` | 1,212 | 900 | 35% |
   | `selector_table`, `selector_3way` | 988 | 900 | 10% |
-  | `control_post` + `jog_lever` | 2,008 | 1,500 (B9) | 34% |
-  | `control_post` + selector | 1,756 | 1,500 (B9) | 17% |
+  | `control_post` + `jog_lever` | 1,920 (1,472 without `Hoses` and `Duct`, as the game draws it) | 1,500 (B9) | 28% |
+  | `control_post` + selector | 1,756 (1,308 as the game draws it) | 1,500 (B9) | 17% |
   | `console_pedestal` | 1,612 | 1,200 (B4) | 34% |
   | `cylinder` | 1,380 | 800 | 73% |
   | `lead_screw` | 872 | 600 | 45% |

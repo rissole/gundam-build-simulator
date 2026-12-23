@@ -47,9 +47,9 @@ func setup(workshop: Node) -> void:
 					body.set_meta("brace_id",fixture.id)
 					body.set_meta("player_name",str(spec.key)+" brace")
 					fixture.pieces.append({"spec":piece,"visual":visual,"body":body})
-				# The handle rides on the sliding shoe just outside its lock link
-				# (left-leg frame): the link's half width, the handle's half width
-				# (0.05) and 10 mm clear. Its path runs the shoe's stroke.
+				# The handle rides on the sliding shoe, its plate bolted to the lock
+				# link's outer face (left-leg frame): its path runs the shoe's stroke
+				# 0.06 off that face.
 				for piece in spec.pieces:
 					if piece.id=="RigidLockLink":fixture["handle_x"]=absf(float(piece.position[0]))+float(piece.size[0])/2+.06
 				var mount := Node3D.new();mount.name = "BraceHandleMount";root.add_child(mount)
@@ -58,7 +58,7 @@ func setup(workshop: Node) -> void:
 				fixture["mount"] = mount
 				fixture["kit_id"] = "brace_"+owner+"_"+str(spec.key)+"_"+side
 				fixtures.append(fixture)
-				kit.add({"id":fixture.kit_id,"type":"grab","label":_label(fixture),"mount":mount,"weight":"light","radius":.11,
+				kit.add({"id":fixture.kit_id,"type":"grab","form":"brace","out":Vector3(out_x,0,0),"face":.06,"label":_label(fixture),"mount":mount,"weight":"light","radius":.11,
 					"path":[Vector3(0,float(spec.parked_y),0),Vector3(0,float(spec.moving_y),0)],"lock":1.0,
 					"manual_command":"engage:"+fixture.id,"allowed":[game.runtime.node(owner)],"allow_body_hit":true,
 					"stand_fn":_brace_stand.bind(fixture)})
@@ -301,11 +301,13 @@ func kit_lamp(_id: String) -> int:return 0
 func kit_sweepable(id: String) -> bool:
 	var fixture=_by_kit(id)
 	return not fixture.is_empty() and fixture.node.get_parent()==game.runtime.node(fixture.owner)
-## The handle (slide block and pull bar, rig kit grab) at `progress`, in the
-## brace root's frame: for clearance checks against the leg and foot.
+## The handle (rig kit brace pull handle) at `progress`, in the brace root's
+## frame: for clearance checks against the leg and foot. Its plate's back is on
+## the lock link's face (0.06 inboard of the path), its bar 0.053 outboard and
+## 0.18 tall across the stroke.
 func handle_box(fixture: Dictionary, progress: float) -> AABB:
 	var at: Vector3=(fixture.mount as Node3D).position+Vector3(0,lerpf(float(fixture.spec.parked_y),float(fixture.spec.moving_y),progress),0)
-	return AABB(at+Vector3(-.05,-.03,-.035),Vector3(.1,.106,.07))
+	return AABB(at+Vector3(-.06 if (fixture.mount as Node3D).position.x>0 else -.053,-.048,-.09),Vector3(.113,.096,.18))
 ## The hand's place along the stroke: the shoe chases it through its guarded
 ## sweep. Within 5 cm of home it runs on and locks; drawn back, it unlocks.
 func kit_goal(id: String, value: float) -> void:

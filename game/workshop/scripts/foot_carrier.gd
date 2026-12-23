@@ -120,21 +120,18 @@ func _hand_controls(slate: Material) -> void:
 	var lo: Vector3 = CONSOLE.min;var hi: Vector3 = CONSOLE.max
 	var size := Vector3(hi.x-lo.x,0,hi.z-lo.z);var mid := (lo+hi)/2
 	var pedestal := Node3D.new();pedestal.name = "FootRigConsole";add_child(pedestal)
+	# The kit's foot rig console on the same footprint, its panel toward the
+	# operator (west); its solid body is the box it always was.
 	var body_top := .88
-	game.box(pedestal,Vector3(mid.x,body_top/2,mid.z),Vector3(size.x,body_top,size.z),slate,true).name = "ConsoleBody"
-	game.box(pedestal,Vector3(mid.x,.01,mid.z),Vector3(size.x+.1,.02,size.z+.1),game.material(Color("39464b"))).name = "ConsolePlinth"
-	# The sloped top: 15° down toward the operator (west), its low edge on the body.
+	var body := StaticBody3D.new();body.name = "ConsoleBody";pedestal.add_child(body);body.position = Vector3(mid.x,body_top/2,mid.z)
+	var body_shape := CollisionShape3D.new();body_shape.shape = BoxShape3D.new();body_shape.shape.size = Vector3(size.x,body_top,size.z);body.add_child(body_shape)
+	var lamps: Array = RigControls.console(pedestal,"console_foot_rig","ConsoleFootRig",Transform3D(Basis(Vector3.BACK,Vector3.UP,Vector3.LEFT),Vector3(mid.x,0,mid.z)))
+	# The levers' places are the lid the console was drawn with: 15° down toward
+	# the operator, 0.04 m thick over a 0.88 m body (the kit console is built to them).
 	var slope := deg_to_rad(15.0)
 	var normal := Vector3(-sin(slope),cos(slope),0)
 	var cap_mid := Vector3(mid.x,body_top+.02+size.x/2*tan(slope),mid.z)
-	var cap: MeshInstance3D = game.box(pedestal,cap_mid,Vector3(size.x/cos(slope),.04,size.z),slate);cap.name = "ConsoleTop"
-	cap.basis = Basis(Vector3.BACK,slope)
-	# Steps fill the wedge under the slope, so the top never floats over the body.
-	for k in range(1,6):
-		var x0: float = lo.x+size.x*k/6.0
-		var rise: float = (x0-lo.x)*tan(slope)
-		game.box(pedestal,Vector3((x0+hi.x)/2,body_top+rise/2,mid.z),Vector3(hi.x-x0,rise,size.z),slate).name = "ConsoleStep"
-	game.sign_panel(pedestal,"FOOT RIG",Vector3(mid.x,.55,hi.z+.016),Vector2(.3,.09),22,.0012)
+	game.sign_panel(pedestal,"FOOT RIG",Vector3(mid.x,.63,hi.z+.016),Vector2(.3,.09),22,.0012)
 	kit = RigControls.new();add_child(kit);kit.setup(game,self)
 	var stand: Vector3 = CONSOLE.stand
 	var zs: Array = CONSOLE.levers
@@ -147,12 +144,12 @@ func _hand_controls(slate: Material) -> void:
 	var shaft := Vector3(-cos(rake),sin(rake),0)
 	var pivot_x: float = lo.x+.1
 	kit.add({"id":"lift","type":"jog","label":LEVER_LABELS.lift,"mount":self,"at":top_at.call(zs[0],pivot_x),"basis":Basis(Vector3(sin(rake),cos(rake),0),shaft,Vector3.BACK),
-		"length":.35,"lamp":top_at.call(zs[0],mid.x+.12),"lamp_normal":normal,"stand":stand})
+		"length":.35,"seat":"console","lamp":true,"lamp_node":lamps[0],"stand":stand})
 	kit.add({"id":"drive","type":"jog","label":LEVER_LABELS.drive,"mount":self,"at":top_at.call(zs[1],pivot_x),"basis":Basis(Vector3.BACK,shaft,Vector3.BACK.cross(shaft)),
-		"length":.35,"lamp":top_at.call(zs[1],mid.x+.12),"lamp_normal":normal,"stand":stand})
+		"length":.35,"seat":"console","lamp":true,"lamp_node":lamps[1],"stand":stand})
 	# Turn stands up out of the sloped top, behind the other two.
 	kit.add({"id":"turn","type":"jog","label":LEVER_LABELS.turn,"mount":self,"at":top_at.call(zs[2],mid.x+.06),"basis":Basis(Vector3.BACK,normal,Vector3.BACK.cross(normal)),
-		"length":.35,"lamp":top_at.call(zs[2]+.12,mid.x+.12),"lamp_normal":normal,"stand":stand})
+		"length":.35,"seat":"console","lamp":true,"lamp_node":lamps[2],"stand":stand})
 
 func _follow_guidance() -> void:
 	var guide = game.get("manual_control_guidance")

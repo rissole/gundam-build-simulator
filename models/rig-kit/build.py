@@ -411,6 +411,24 @@ def grab_handle():
     obj("Hand", None, (0, 0, .095), root)
 
 
+def t_bar():
+    """T-bar pull handle across the end of a pull arm (the hip keel drawer's):
+    a clamp block on the arm's end and a 0.32 m bar through it with a rubber
+    grip each side. The arm (50 square) comes from -Z and ends at the origin;
+    you pull toward +Z. Scale X for another bar length."""
+    p = Part()
+    p.span("deep_slate", (-.04, -.036, -.05), (.04, .036, .026), .003)
+    for s in (-1, 1):
+        p.bolt((s*.024, .036, -.022), (0, 1, 0), .008, .005)
+    p.lathe("graphite", (-.16, 0, 0), (1, 0, 0), [(0, .016), (.32, .016)], 12)
+    for x0 in (-.15, .05):
+        p.lathe("rubber", (x0, 0, 0), (1, 0, 0), [(0, .018), (.006, .021), (.094, .021), (.1, .018)], 12)
+    for x0 in (-.164, .158):
+        p.lathe("steel", (x0, 0, 0), (1, 0, 0), [(0, .02), (.006, .02)], 12)
+    root = obj("TBar", p)
+    obj("Hand", None, (0, 0, 0), root)
+
+
 def lock_pin(parent=None, at=(0, 0, 0)):
     """Lock pin in a bored lug: the grab handle's pin form. Pull along +Z."""
     p = Part()
@@ -452,13 +470,17 @@ def brace_slide():
     base = obj("Sleeve", p)
     q = Part()
     q.span("yellow", (-.44, -.038, -.038), (.12, .038, .038), .004)
-    q.span("yellow", (.12, -.048, -.048), (.132, .048, .048), .003)
-    q.span("yellow", (.128, -.024, -.09), (.142, .024, .09), .003)
-    path = fillet([(.138, 0, -.075), (.215, 0, -.075), (.215, 0, .075), (.138, 0, .075)], .03, 5)
-    q.sweep("graphite", path, .014, 10)
-    q.lathe("rubber", (.215, 0, -.05), (0, 0, 1), [(0, .015), (.006, .018), (.094, .018), (.1, .015)], 12)
     slide = obj("Slide", q, (.235, y, 0), base)
-    obj("Hand", None, (.215, 0, 0), slide)
+    # The end plates and pull handle are their own node, so the game can bolt
+    # the handle to any slide (the leg braces' shoes).
+    g = Part()
+    g.span("yellow", (.12, -.048, -.048), (.132, .048, .048), .003)
+    g.span("yellow", (.128, -.024, -.09), (.142, .024, .09), .003)
+    path = fillet([(.138, 0, -.075), (.215, 0, -.075), (.215, 0, .075), (.138, 0, .075)], .03, 5)
+    g.sweep("graphite", path, .014, 10)
+    g.lathe("rubber", (.215, 0, -.05), (0, 0, 1), [(0, .015), (.006, .018), (.094, .018), (.1, .015)], 12)
+    handle = obj("Handle", g, parent=slide)
+    obj("Hand", None, (.215, 0, 0), handle)
     r = Part()
     r.lathe("steel", (0, -.06, 0), (0, 1, 0), [(0, .009), (.075, .009)], 10)
     r.lathe("steel", (0, .012, 0), (0, 1, 0), [(0, .014), (.006, .014)], 10)
@@ -468,10 +490,14 @@ def brace_slide():
     obj("PinHand", None, (0, .042, 0), pin)
 
 
-def jog_lever(console=False):
+def jog_lever(console=False, side=False, top_lamp=False, name="JogLever"):
     """Spring-centred valve lever. Post version: valve block on a back plate
     bolted to a vertical face. Console version: gate plate on a sloped top with
-    the block inside the cabinet and a shorter lever."""
+    the block inside the cabinet and a shorter lever. `side`: the arrows run
+    across (X), for a lever thrown along the face it is bolted to. `top_lamp`:
+    the pilot lamp sits on the top plate behind the boot, for a lever that
+    lies on its back plate or is raked toward the operator, whose top plate is
+    the face the operator sees."""
     p = Part()
     if console:
         plate = .006
@@ -488,21 +514,25 @@ def jog_lever(console=False):
         plate = .076
         p.span("steel", (-.058, .07, .017), (.058, plate, .137))
         with p.frame(move(0, .07, .077)):
-            arrow(p, -.04, 0, .075, .011)
-            arrow(p, .04, 0, .075, .011)
+            for s in (-1, 1):
+                if side:
+                    arrow(p, 0, s*.04, .075, .011, along=False)
+                else:
+                    arrow(p, s*.04, 0, .075, .011)
         side_ports(p, .07)
-        p.lens((-.035, .025, .142), (0, 0, 1))
+        lamp_c, lamp_a = (V(0, plate, .077 + .044), V(0, 1, 0)) if top_lamp else (V(-.035, .025, .142), V(0, 0, 1))
+        p.lens(lamp_c, lamp_a)
         c, h, r0, r_shaft, r_knob, knob = V(0, plate, .077), .032, .027, .0105, .025, .496 - .076
     boot(p, c, r0, h)
-    root = obj("JogLeverConsole" if console else "JogLever", p)
+    root = obj("JogLeverConsole" if console else name, p)
     if not console:
-        obj("Lamp", lens_part((-.035, .025, .142), (0, 0, 1)), parent=root)
+        obj("Lamp", lens_part(lamp_c, lamp_a), parent=root)
     # The pivot is the ball's centre, 2 mm under the boot's mouth. Knob height is
     # unchanged from the first build (post 0.496 m above the mount, console 0.228).
     pivot = c + V(0, h - .002, 0)
     knob -= h - .002
     q = Part()
-    q.sphere("rubber", (0, 0, 0), BOOT_MOUTH - .001, 12, 6)
+    q.sphere("rubber", (0, 0, 0), BOOT_MOUTH - .001, 8, 4)
     lever_shaft(q, 0, knob - r_knob*.6, r_shaft)
     knob_ball(q, knob, r_knob)
     lever = obj("Lever", q, pivot, root)
@@ -511,6 +541,14 @@ def jog_lever(console=False):
 
 def jog_lever_console():
     jog_lever(True)
+
+
+def jog_lever_side():
+    jog_lever(side=True, name="JogLeverSide")
+
+
+def jog_lever_top():
+    jog_lever(top_lamp=True, name="JogLeverTop")
 
 
 SEL_DEPTH = .12     # pivot depth under the gate plate
@@ -589,7 +627,7 @@ def hand_wheel(parent=None, at=(0, 0, 0), m=None):
         t = tau*k/3 + pi/2
         d = V(cos(t), sin(t), 0)
         q.sweep("steel", [d*.03 + V(0, 0, 0), d*.11 + V(0, 0, .012), d*(rim-.004) + V(0, 0, .02)], .0105, 8)
-    q.torus("graphite", (0, 0, .02), (0, 0, 1), rim, .0175, 36, 8)
+    q.torus("graphite", (0, 0, .02), (0, 0, 1), rim, .0175, 32, 8)
     q.lathe("steel", (rim, 0, .02), (0, 0, 1), [(0, .0075), (.05, .0075)], 8)
     q.lathe("graphite", (rim, 0, .052), (0, 0, 1),
             [(0, .012), (.008, .016), (.03, .0175), (.055, .017), (.063, .015), (.068, .01)], 14)
@@ -605,7 +643,9 @@ def hand_wheel_glb():
 # Toggle clamps: handle open = straight up, closed = 110° toward the operator,
 # 20° below horizontal (foot.md H4/H5). Angles below are atan2(y, z) in the
 # clamp's side plane.
-HANDLE_CLOSED, HANDLE_OPEN, HANDLE_LEN = -20.0, 90.0, .30
+# HANDLE_LEN puts the hand (the grip's middle) 0.30 m from the pivot, where the
+# game's foot cradle toggles have it.
+HANDLE_CLOSED, HANDLE_OPEN, HANDLE_LEN = -20.0, 90.0, .35
 PUSH = dict(A=(0.0, .10), axis_y=.05, r=.04, l=.12)
 HOLD = dict(A=(.05, .10), D=(0.0, .18), b=(.06, .03), r=.06)
 
@@ -762,12 +802,14 @@ def control_post():
     p.span("slate", (-.062, POST_TOP-.012, -.062), (.062, POST_TOP, .062))
     for s in (-1, 1):
         p.prism("slate", [(s*.049, top-.001), (s*.13, top-.001), (s*.049, top+.1)], 'x', -.006, .006)
-    for y in (.2,):
-        for s in (-1, 1):
-            p.span("steel", (s*.049 if s > 0 else -.088, y-.011, -.017), (.088 if s > 0 else -.049, y+.011, .017))
-    duct_cover(p, -.16, -.55)
     root = obj("ControlPost", p)
+    d = Part()
+    duct_cover(d, -.16, -.55)
+    obj("Duct", d, parent=root)
     h = Part()
+    for y in (.2,):  # the hose clamps go with the hoses
+        for s in (-1, 1):
+            h.span("steel", (s*.049 if s > 0 else -.088, y-.011, -.017), (.088 if s > 0 else -.049, y+.011, .017))
     for s in (-1, 1):
         x = s*PORT_X
         path = fillet([(x, POST_MOUNT_Y+PORT_Y+.003, POST_FACE+PORT_Z), (x, .41, POST_FACE+PORT_Z),
@@ -783,27 +825,57 @@ CONSOLE_TOP = .90
 CONSOLE_SLOTS = (-.17, 0.0, .17)
 
 
-def console_pedestal():
-    """P2 console for up to three console jog levers, one lamp each."""
+def console_pedestal(name="ConsolePedestal", top=CONSOLE_TOP, riser=.05, lamps=None, slots=None):
+    """P2 console for up to three console jog levers, one lamp each. `slots`
+    lists each lever's seat: a float is a place on the lid (u); ("pod", u, z, y)
+    is a raked pod whose panel carries the gate plate centred at (z, y), its
+    shaft POD_RAKE from vertical toward the operator; ("boss", u, v, h) is a
+    boss on the lid with the gate plate centred at lid (u, v), h above it."""
     p = Part()
     w, d = .6, .35
-    yf = CONSOLE_TOP - d/2*tan(radians(CONSOLE_TILT))
-    yb = CONSOLE_TOP + d/2*tan(radians(CONSOLE_TILT))
+    slots = CONSOLE_SLOTS if slots is None else slots
+    lamps = [u+.07 for u in slots] if lamps is None else lamps
+    k = tan(radians(CONSOLE_TILT))
+    yf = top - d/2*k
+    yb = top + d/2*k
     p.span("deep_slate", (-w/2+.02, 0, -d/2+.02), (w/2-.02, .1, d/2-.06), .004)
     for sx in (-1, 1):
         for sz in (-.1, .06):
             p.span("deep_slate", (sx*(w/2-.03)-.035, 0, sz-.035), (sx*(w/2-.03)+.035, .012, sz+.035), .002)
             p.anchor(sx*(w/2-.005), .012, sz)
     p.prism("slate", [(-d/2, .099), (d/2, .099), (d/2, yf), (-d/2, yb)], 'x', -w/2, w/2, .006)
-    lid = move(0, CONSOLE_TOP, 0) @ rot((1, 0, 0), CONSOLE_TILT)
+    lid = move(0, top, 0) @ rot((1, 0, 0), CONSOLE_TILT)
+    mounts = []
     with p.frame(lid):
         p.span("slate", (-w/2-.01, -.004, -d/2-.012), (w/2+.01, .012, d/2+.012), .003)
-        p.span("slate", (-w/2+.01, .011, -d/2), (w/2-.01, .05, -d/2+.05), .003)
-        for u in CONSOLE_SLOTS:
-            p.lens((u+.07, .03, -d/2+.05), (0, 0, 1), .009)
+        p.span("slate", (-w/2+.01, .011, -d/2), (w/2-.01, .05, -d/2+riser), .003)
+        for u in lamps:
+            p.lens((u, .03, -d/2+riser), (0, 0, 1), .009)
         for su in (-w/2+.02, w/2-.02):
             for sv in (-d/2+.075, d/2-.01):
                 p.lathe("steel", (su, .011, sv), (0, 1, 0), [(0, .006), (.003, .006)], 6, False)
+        for slot in slots:
+            if isinstance(slot, tuple) and slot[0] == "boss":
+                _, u, v, h = slot
+                p.span("slate", (u-.054, .010, v-.058), (u+.054, h, v+.058), .003)
+                mounts.append((tuple(lid @ V(u, h, v)), CONSOLE_TILT))
+            elif not isinstance(slot, tuple):
+                mounts.append((tuple(lid @ V(slot, .012, .02)), CONSOLE_TILT))
+            else:
+                mounts.append(None)
+    # Raked pods: a wedge standing on the lid, its panel square to the shaft.
+    s0 = top + .012/cos(radians(CONSOLE_TILT))   # the lid's top surface is y = s0 - k z
+    ez, ey = -cos(radians(POD_RAKE)), sin(radians(POD_RAKE))
+    for i, slot in enumerate(slots):
+        if not (isinstance(slot, tuple) and slot[0] == "pod"):
+            continue
+        _, u, zc, yc = slot
+        t0 = (s0 - k*zc - yc)/(ey + k*ez)
+        front = (zc + ez*t0, yc + ey*t0 - .006)
+        crest = (zc + ez*.068, yc + ey*.068)
+        back = (crest[0], s0 - k*crest[0] - .006)
+        p.prism("slate", [front, crest, back], 'x', u-.058, u+.058, .003)
+        mounts[i] = ((u, yc, zc), POD_RAKE)
     # Side door with hinges and latch on +X.
     p.span("slate", (w/2-.001, .17, -.135), (w/2+.004, .78, .135), .002)
     for y in (.25, .7):
@@ -815,11 +887,26 @@ def console_pedestal():
     p.hexa("steel", (.06, .18, -d/2), (0, 0, -1), .022, .016)
     p.lathe("steel", (.06, .18, -d/2-.015), (0, 0, -1), [(0, .016), (.012, .014), (.016, .01)], 10)
     p.sweep("rubber", fillet([(.06, .18, -d/2-.02), (.06, .18, -.25), (.06, .02, -.25)], .05, 5), .011, 8)
-    duct_cover(p, -d/2+.02, -.55)
-    root = obj("ConsolePedestal", p)
-    for i, u in enumerate(CONSOLE_SLOTS, 1):
-        obj(f"Lamp_{i}", lens_part(lid @ V(u+.07, .03, -d/2+.05), lid.to_3x3() @ V(0, 0, 1), .009), parent=root)
-        obj(f"Mount_{i}", None, tuple(lid @ V(u, .012, .02)), root, rot((1, 0, 0), CONSOLE_TILT))
+    root = obj(name, p)
+    dp = Part()
+    duct_cover(dp, -d/2+.02, -.55)
+    obj("Duct", dp, parent=root)
+    for i, u in enumerate(lamps, 1):
+        obj(f"Lamp_{i}", lens_part(lid @ V(u, .03, -d/2+riser), lid.to_3x3() @ V(0, 0, 1), .009), parent=root)
+    for i, (at, tilt) in enumerate(mounts, 1):
+        obj(f"Mount_{i}", None, at, root, rot((1, 0, 0), tilt))
+
+
+POD_RAKE = 60.0
+
+
+def console_foot_rig():
+    """The foot rig's console as the game has its three levers (foot_carrier.gd,
+    hands 0.39 m from each pivot): lift and drive rake 30 degrees above level
+    out of two pods at the lid's front, turn stands square to the lid on a
+    boss behind drive. X is the game's +Z, Z its -X (toward the operator)."""
+    console_pedestal("ConsoleFootRig", top=.85, riser=.025, lamps=(-.22, .03, .25),
+                     slots=(("pod", -.22, .014, .913), ("pod", .03, .014, .913), ("boss", .13, -.0923, .0436)))
 
 
 # ------------------------------------------------------------ shared fittings
@@ -1286,10 +1373,13 @@ def landing():
 
 PARTS = [
     ("grab_handle", grab_handle),
+    ("t_bar", t_bar),
     ("lock_pin", lock_pin_glb),
     ("brace_slide", brace_slide),
     ("jog_lever", jog_lever),
     ("jog_lever_console", jog_lever_console),
+    ("jog_lever_side", jog_lever_side),
+    ("jog_lever_top", jog_lever_top),
     ("selector_table", selector_table),
     ("selector_3way", selector_3way),
     ("hand_wheel", hand_wheel_glb),
@@ -1297,6 +1387,7 @@ PARTS = [
     ("toggle_clamp_hold", toggle_hold),
     ("control_post", control_post),
     ("console_pedestal", console_pedestal),
+    ("console_foot_rig", console_foot_rig),
     ("cylinder", cylinder),
     ("clevis_bracket", clevis_bracket_glb),
     ("lead_screw", lead_screw_glb),

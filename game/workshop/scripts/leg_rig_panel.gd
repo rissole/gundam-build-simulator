@@ -43,7 +43,9 @@ static func build(rail) -> void:
 	var lift_at=Vector3(leg_face-.15,.88,(float(t.z[0])+float(t.z[1]))/2)
 	kit.add({"id":"lift","type":"jog","label":"Foot clamp lift","mount":rail,"at":lift_at,"basis":_raked(Vector3(-1,0,0)),"length":.42,
 		"stand":Vector3(leg_face-.95,.05,lift_at.z),"lamp":Vector3(leg_face-.1,lift_at.y-.01,lift_at.z+.1)})
-	_bracket(rail,Vector3(leg_face-.15,lift_at.y-.08,lift_at.z),Vector3(leg_face,lift_at.y-.08,lift_at.z),Vector3(.2,.14,.24),slate)
+	# A shelf off the leg under the valve block's seat.
+	var lift_seat: AABB=kit.parts.lift.wedge
+	_bracket(rail,Vector3(lift_seat.position.x,lift_seat.position.y-.03,lift_at.z),Vector3(leg_face,lift_seat.position.y-.03,lift_at.z),Vector3(.2,.06,.2),slate)
 	# ③ The table's selector on a post by the sole: PARK on your left, a long
 	# gap, BUILD, a short gap, LEFT HIP on your right (|____|__|).
 	var table_root=TABLE_POST+Vector3(0,.58,0)
@@ -60,9 +62,7 @@ static func build(rail) -> void:
 		var root=Vector3(0,.55,0)
 		kit.add({"id":side,"type":"selector","label":"Walkway lever","mount":deck_mount,"at":root,"basis":Basis(Vector3(0,0,1),Vector3.UP,Vector3(-1,0,0)),
 			"notches":[{"angle":-25.0},{"angle":0.0},{"angle":25.0}],"stand_offset":Vector3(s*.35,0,0),"stand_on_mount":true,
-			"lamp":Vector3(0,root.y-.13,-.11)})
-		# The lever block: deep slate, bolted to the deck.
-		_bracket(deck_mount,Vector3(0,0,0),Vector3(0,root.y-.13,0),Vector3(.16,0,.3),game.material(RigControls.DEEP,.0),true)
+			"post":true,"lamp":Vector3(0,root.y-.13,-.11)})
 	# ⑤ The leg cart's jog lever on a post at the table's hip-end edge: push the
 	# knob toward the bay. You stand beside it, off the table's edge.
 	var cart_mount=_mount(rail,"LegCartLeverMount")
@@ -77,7 +77,6 @@ static func build(rail) -> void:
 		var root=Vector3(x,.7,float(towers.base_z[0])+.42)
 		kit.add({"id":"tower_"+lane,"type":"jog","label":"Tower","mount":rail,"at":root,"basis":_raked(Vector3(0,0,-1)),"post":true,"post_gap":.2,
 			"stand":Vector3(x,.05,float(towers.base_z[0])-.4),"lamp":Vector3(x,.38,root.z-.05),"lamp_normal":Vector3(0,0,-1)})
-		_bracket(rail,root+Vector3(0,-.11,.02),root+Vector3(0,-.19,0),Vector3(.12,.0,.14),slate,true)
 	# ⑦ One jog lever per strongback, raked toward you at the cart's foot end
 	# (it rides the cart): up grabs, down releases and folds.
 	for lane in ["left","right"]:
@@ -88,7 +87,9 @@ static func build(rail) -> void:
 			"stand_offset":Vector3(0,0,-.85),"lamp":Vector3(0,.47,-.05),"lamp_normal":Vector3(0,0,-1)})
 		# A cantilever bracket from the cart's side member and a short post.
 		_bracket(clamp_post,Vector3(0,.3,1.16),Vector3(0,.4,-.08),Vector3(.14,0,0),slate,true)
-		_bracket(clamp_post,Vector3(0,.4,0),Vector3(0,root.y-.11,0),Vector3(.1,0,.1),slate,true)
+		var seat: AABB=kit.parts["clamps_"+lane].wedge
+		var seat_z: float=seat.get_center().z
+		_bracket(clamp_post,Vector3(0,.4,seat_z),Vector3(0,seat.position.y,seat_z),Vector3(.1,0,.1),slate,true)
 	# LEG CART (approved name) stencilled on the cart's right side member,
 	# facing the table lever's side of the hangar; it rides the cart.
 	var cart_side: Node3D=rail.get_meta("clamps_right")

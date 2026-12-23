@@ -15,7 +15,9 @@
 > screws stay taps, A7); row 13 (INSERT stays a key, hidden until both legs dock, B9); the
 > right wheel's move inboard (part of B10, superseded with the jig). **Not built, out of this
 > step's scope:** the §3 structure and look pass (ring cradles, sills, jack towers, galleries
-> already done by the platform kit), the kit GLBs, and the Astra heroes.
+> already done by the platform kit) and the Astra heroes. The handles are the rig-kit
+> models since 2026-12-23 (wheels, T-bar, plug and lock pins, the keel's lamp:
+> [checklist](../robot-workshop-playtest-checklist.md#handle-kit-models--2026-12-23)).
 
 Phase 2, 2026-12-23. Research and design only; nothing built. Follows
 [language.md](../language/language.md) (binding). Positions are on main after the

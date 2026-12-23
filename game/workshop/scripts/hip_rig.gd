@@ -134,15 +134,11 @@ func _slide() -> void:
 	var handle: Vector3=_v(s.handle)
 	var front: float=center.z-size.z/2
 	game.box(slide_node,Vector3(handle.x,handle.y,(front+handle.z)/2),Vector3(.05,.05,front-handle.z),kit.mat(RigControls.YELLOW)).name="PullArm"
-	var lamp_at:=Vector3(handle.x,handle.y+.025,handle.z+.14)
-	game.box(slide_node,lamp_at+Vector3(0,.025,0),Vector3(.06,.05,.06),kit.mat(RigControls.DEEP))
+	# The drawer's one lamp rides its arm, facing the person at the T-bar; the
+	# kit lights it (kit_lamp).
 	kit.add({"id":"keel","type":"grab","form":"tbar","guide":false,"label":"Keel slide","mount":self,"at":handle,"bar":.32,
-		"path":[Vector3.ZERO,Vector3(0,0,-float(s.travel))],"weight":"heavy","quiet_end":0.0,"radius":.15,"stand_fn":_keel_stand})
-	# The drawer's one lamp rides its arm; the kit lights it (kit_lamp).
-	var lens:=MeshInstance3D.new();var ball:=SphereMesh.new();ball.radius=.02;ball.height=.04;lens.mesh=ball
-	lens.material_override=kit.mat(RigControls.LAMP_OFF);lens.position=lamp_at+Vector3(0,.07,0);lens.name="Lamp_keel"
-	lens.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;slide_node.add_child(lens)
-	kit.parts.keel.lamp=lens
+		"path":[Vector3.ZERO,Vector3(0,0,-float(s.travel))],"weight":"heavy","quiet_end":0.0,"radius":.15,"stand_fn":_keel_stand,
+		"lamp":Vector3(handle.x,handle.y+.025,handle.z+.14),"lamp_mount":slide_node,"lamp_toward":Vector3.FORWARD})
 
 ## Where a person works the T-bar: in front of it, stepping back as the drawer follows.
 func _keel_stand() -> Vector3:
@@ -165,7 +161,6 @@ func _stand(id: String, steel: Material, dark: Material) -> void:
 	var at: Vector3=center+_v(data.wheel)
 	var pedestal: float=center.x+float(data.half_span)
 	var post_top: float=center.y+.32
-	game.box(self,Vector3(pedestal,(center.y+post_top)/2,center.z-.11),Vector3(.04,post_top-center.y,.04),kit.mat(RigControls.SLATE)).name="LampPost_"+id
 	kit.add({"id":"stand_"+id.get_slice("_",2),"type":"wheel","label":"Socket stand","mount":self,"at":at,
 		"basis":Basis(Vector3.FORWARD,Vector3.UP,Vector3.RIGHT),"radius":.2,"units_per_turn":1.0/3.0,"clockwise":1.0,
 		"range":[0.0,1.0],"settle":[0.0,1.0],"lamp":Vector3(pedestal,post_top,center.z-.11),"stand":Vector3(at.x+.8,.05,at.z)})
@@ -204,7 +199,7 @@ func _plugs() -> void:
 	for kit_id in PLUGS:
 		var key: String=PLUGS[kit_id]
 		kit.add({"id":kit_id,"type":"grab","form":"pin","label":str(spec.couplings[key].label),"mount":hip if hip!=null else self,
-			"path":[Vector3.ZERO,Vector3(0,PLUG_STROKE,0)],"weight":"light","lock":0.0,"radius":.1,
+			"path":[Vector3.ZERO,Vector3(0,PLUG_STROKE,0)],"weight":"light","lock":0.0,"radius":.1,"ring":Vector3.BACK,
 			"manual_command":"couple:"+key,"allow_body_hit":true,"stand_fn":_plug_stand.bind(kit_id)})
 
 ## Where a person works a plug.
