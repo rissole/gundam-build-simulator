@@ -337,13 +337,15 @@ Colours follow language B1.
 **As built (look pass, 2026-12-23).** `scripts/foot_cradle_look.gd` draws every row from the
 `foot_jig` layout data with the platform kit's builder: merged per finish, one mesh per group
 that moves as one (fixed frame, ring rotor with the yoke's hub plate, beam frame, each rear jaw
-bar, toe carriage, core prop), bolt heads as one MultiMesh per group. The slewing ring and the
-head's guide rails are the rig kit GLBs, merged into the same meshes. Measured: 11.3k triangles
-and 30 draw calls (28, plus the FOOT CRADLE sign's 2), against 50k and 30; the handles are
+bar, toe carriage, core prop), bolt heads merged into the steel finish. The slewing ring and the
+head's guide rails are the rig kit GLBs, merged into the same meshes. Measured: 12.4k triangles
+and 26 draw calls (24, plus the FOOT CRADLE sign's 2), against 50k and 30; the handles are
 counted separately (language B9). Collision is unchanged: the roll head, both beams, the toe
 carriage bar, and the kit table's box. `rig_support_chain_test` requires the pieces and walks
 each to the floor at home, rolled 90° with the carriage at STOW and the prop up, and at JOINED
-with the jaws open. What differs from the table:
+with the jaws open. `foot_rig_test` reads every piece on the roll frame against the foot's
+collision boxes and against sole pallet #1 (plate, four lift lugs, two pins) at HANDOVER, at
+each toe carriage stop. What differs from the table:
 
 - **Column 1.2 m wide, not 0.9.** The table also says "the same solid", and the solid is
   1.2 × 1.5 × 0.5 with H1 on its toe-end face at the west corner. The base plate is the
@@ -351,10 +353,21 @@ with the jaws open. What differs from the table:
 - **Head carriage slate, not yellow.** It is locked (decision 1A isn't built), and language B1
   keeps yellow for what moves. Its rails and four carriage blocks sit behind the plate; only
   the rails' lower 0.1 m shows.
-- **Rear clamp linkage is drawn, not animated.** A torque shaft runs along each beam's outer
-  lower corner, with a lever arm at each end and a tie rod across at the yoke (the table's
-  push rods and bell crank). The jaw bars, shoes and the west bar's plunger move with H5; the
-  shafts and arms don't turn.
+- **Rear clamp linkage is drawn, not animated.** A Ø22 torque shaft hangs in two hangers under
+  each beam's outer half (the table's push rods), with a crank at each end that comes out under
+  the beam and up its outer face: to the jaw bar's pin, and to a rod across the yoke. The two
+  rods meet at a bell crank on the cross member. The jaw bars, shoes and the west bar's plunger
+  move with H5; the shafts, cranks and rods don't turn.
+- **Room round pallet #1 at HANDOVER.** The pallet's lift lugs stand against the beams' outer
+  faces, 48 mm higher than the beams' undersides, and its plate is 52 mm under the beams. So
+  the shafts and hangers stay inside the beams' width (17 mm inboard of the lugs, 12 mm or more
+  over the plate), the root haunch is under the beam's inner half only (42 mm wide), and the
+  gearbox, lead screw and nut on the west face ride 22 mm or more over the lugs.
+- **Beam yoke is a tapered box**, 0.10 m deep, from the hub plate down to the cross member, with
+  a cap plate and a wing gusset each side of its foot (not an RHS cross-yoke alone).
+- **Toe carriage is a cross-member**, not today's bar: two tubes and three ribs between end
+  plates, inside the bar's collision box. The end plates stand 13 mm outside the forefoot's
+  collision box. Its bolt heads are painted yellow with it.
 - **The ring's pinion doesn't spin** and the rotor's own bolts are left out (the yoke's hub
   plate covers them).
 - **The pit is a slotted plate, not an open pit.** The hangar floor is opaque and continuous,
@@ -362,9 +375,17 @@ with the jaws open. What differs from the table:
   plate as it passes through the floor today. The plate is four deck panels inside the 50 mm
   nosing (y 0.003–0.016 over x 13.0–15.2, z 2.65–7.25). If the foot rig's lift deck is drawn
   at floor level it will coincide with it.
-- **No prop cylinder.** It would sit under the opaque plate, and a 1.74 m stroke doesn't fit a
-  single-stage cylinder in a 1.8 m pit. The column runs in a deep slate coaming round the pads
-  (its north wall is the guide), through a dark well.
+- **The prop is a round steel ram (Ø160) with a yellow crosshead** under the pad plate, not a
+  0.25 square yellow column: the ram is the prop's visible actuator (language B3 rule 5). It
+  comes up through a dark well inside a deep slate coaming round the pads. Only the head of its
+  cylinder is drawn, hung under the coaming below the floor where it can't be seen: a 1.74 m
+  stroke doesn't fit a single-stage cylinder in a 1.8 m pit.
+- **Finishes:** hoses, the table mat and the prop's well are plain matte rubber (the painted
+  finishes mottle thin dark pieces). The pit plates, the table top and its shelf keep the deck
+  tread without the deck finish's ochre border, so ochre stays with the nosing. The hazard bands
+  are the hangar's own.
+- **Blockout boxes:** the kit table's and the pit's blockout pieces are `"hidden"` in the layout
+  (the table's still collides).
 - **Prop post hoses:** the look draws the floor duct cover from the pit nosing to the post's
   base. The post body and the hoses down its back belong to the handle kit's post.
 - **Jaw and pad faces are whole black blocks** in yellow holders (the jaws keep their exact

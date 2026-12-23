@@ -73,11 +73,13 @@ Design: [language](../../design/game/rig-redesign/language.md) Part A.
 `foot_jig` layout data with the platform kit's builder: the roll head on its base
 plate, the slewing ring, the yoke and clamp beams, the rear jaw bars, the toe
 carriage and its lead screw, the core prop, the pit plate and the kit table. It
-merges per finish, one mesh per group that moves as one, with bolt heads as a
-MultiMesh, and merges the rig kit GLBs it uses from `assets/rig-kit/` (copies of
+merges per finish, one mesh per group that moves as one, bolt heads included, and
+merges the rig kit GLBs it uses from `assets/rig-kit/` (copies of
 `models/rig-kit/output/`). It adds no collision: `foot_jig.gd` keeps the cradle's
 solids and builds the handles. `rig_support_chain_test` requires its pieces and
-walks each to the floor at both ends of every travel.
+walks each to the floor at both ends of every travel; `foot_rig_test` reads every
+piece on the roll frame against the foot's collision boxes and against sole
+pallet #1 at HANDOVER, so a new piece under or beside the beams must clear both.
 
 **Hip rig.** The hip is built on the heavy module rig ([design](../../design/torso/hip-build-design.md)).
 Its equipment (`scripts/hip_rig.gd`) has these controls: each socket stand's wheel
