@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Hip rig hand controls — 2026-12-23](#hip-rig-hand-controls--2026-12-23): 6 open (7 manual rows and 1 refusal await approval; feel to judge)
+- [Hip rig hand controls — 2026-12-23](#hip-rig-hand-controls--2026-12-23): 7 open (7 manual rows and 1 refusal await approval; feel to judge)
 - [Leg rig hand controls — 2026-12-23](#leg-rig-hand-controls--2026-12-23): 11 open (4 new strings await approval; feel to judge)
 - [Playtest 2026-12-23 (after the merges)](#playtest-2026-12-23-after-the-merges): 3 open
 - [Pickups in one trip — 2026-12-23](#pickups-in-one-trip--2026-12-23): 4 open (no text changes; 1 question)
@@ -159,6 +159,35 @@ Not built, with reasons:
 Evidence: `hip_rig_cue_test` (new, routine) walks every hip rig row of the three hip chapters
 from the hip_frame boundary with no page pinned, cueing and working each by real input
 (172 checks). Geometry review hip_frame, hip_waist, hip_armour and pelvis: 0 failing.
+
+Review follow-up (same day, after the merge):
+- **The keel slide can't leave the keel unseated at the in end.** A pull on the seated keel
+  now checks the drawer's first step before it takes the keel off its seat, so a blocked
+  pull leaves it seated (lamp red with the reason). If the keel ever sits on the carriage at
+  the in end, the T-bar's prompt says Push and a push seats it. The keel's ghost on "Run the
+  keel in" goes green only once the keel is seated.
+- **The manual no longer flips back while you push the keel in.** Walking the T-bar in used to
+  send the manual back to "Manifold into the keel: Keel slide: pull it out" (its row only
+  counted with the drawer out) until the keel seated. That page now counts as done once the
+  manifold is in.
+- **One clunk when the keel seats** (it could clunk twice: the handle's lock and the seat).
+- **The plugs ride the hip** on its gantry crane trip (they hung where the rig left them).
+- [ ] Judge in play: the T-bar's "Push" at the in end, and the red lamp on a blocked pull.
+
+Rewording to the rules (follow-up), old → new:
+- Slot-gate refusals drop the part number and read as a sentence: "Remove the PV-401 · Hip
+  service block first." → "Remove the hip service block first." (the keel slide's pull,
+  any hip part); the older gate refusals the same way, e.g. "Remove the PV-103 · Rotary
+  baseplate first." → "Remove the rotary baseplate first.", "Remove the PV-330 · Lean
+  cartridge first." → "Remove the lean cartridge first.", "Remove the PV-H24080 · M24 × 80
+  bolt first." → "Remove the M24 × 80 bolt first.", "Remove the PV-550 · Moving band, front
+  first." → "Remove the moving band, front first.", "Remove the FA-500-F · Forefoot
+  actuator first." → "Remove the forefoot actuator first.". A name that is a part number
+  ("LG-200 cover") keeps its case.
+- Z on a part a machine seated (the keel, a crane-delivered socket): "Reacquire an
+  authorized support before removing this component." → "Take off the ‹part› with the
+  ‹machine›." (e.g. "Take off the hip keel with the keel slide."). Captive screws keep the
+  old line: they have no take-off action, so there's no true next step to name yet.
 
 ## Leg rig hand controls — 2026-12-23
 
