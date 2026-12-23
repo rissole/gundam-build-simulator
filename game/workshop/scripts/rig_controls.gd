@@ -39,24 +39,18 @@ const EquipmentButton = preload("res://scripts/equipment_button.gd")
 const RigSounds = preload("res://scripts/rig_sounds.gd")
 const RigKit = preload("res://scripts/rig_kit.gd")
 const RigShape = preload("res://scripts/rig_kit_shape.gd")
-## The kit models' own measures (models/rig-kit/NOTES.md), metres and degrees.
-## Jog lever: pivot to hand; the pivot in the valve block's frame (origin on
-## its back plate) and in the console gate plate's; the back plate's corners
-## and its top edge above the mount point.
-const LEVER = .39
-const JOG_PIVOT = Vector3(0,.106,.077)
-const JOG_CONSOLE_PIVOT = Vector3(0,.03,0)
+## The kit models' own measures (models/rig-kit/NOTES.md), metres and degrees;
+## pivots and hand points are read from the models' own nodes.
+## Jog lever: the valve block's back plate (corners, and its top edge above
+## the mount point) in the block's frame, its origin on the plate's back.
 const JOG_PLATE = [Vector3(-.075,-.115,0),Vector3(.075,-.115,0),Vector3(.075,.07,0),Vector3(-.075,.07,0)]
 const JOG_PLATE_TOP = .07
 const SEAT_DROP = .03
-## Selector: pivot to hand, the gate's tip toward the operator and the
-## lever's seat back into a notch.
-const SELECTOR_LEVER = .54
-const SELECTOR_TILT = 15.9
-const SELECTOR_SEAT = -12.0
+## Selector: its back plate's top edge above the mount point, and the gate
+## box's underside (what a machine's block carries it by), in the box's frame.
 const SELECTOR_PLATE_TOP = .08
-## Push toggle: pivot to hand, the handle's throw, the pivot above the base.
-const TOGGLE_HAND = .3
+const SELECTOR_UNDER = AABB(Vector3(-.07,-.06,.012),Vector3(.14,0,.158))
+## Push toggle: the handle's throw, the pivot above the base.
 const TOGGLE_THROW = 110.0
 const TOGGLE_PIVOT = Vector3(0,.1,0)
 ## Handwheel: the rim, its plane ahead of the flange's face (the kit's depth,
@@ -125,9 +119,9 @@ func mat(color: Color, emissive: bool = false) -> Material:
 ## stand (world, where a person works it), lamp (the handle has a lamp: the
 ## kit model's own; a grab handle's stands at this offset in the mount frame),
 ## post (true: a post from the floor, or from the mount's deck with
-## stand_on_mount), radius (aim). `at` and `length` place the hand as the
-## machine wants it; the kit models have their own lever lengths, so the
-## handle's root (its true pivot) moves along the shaft to keep the hand there.
+## stand_on_mount), radius (aim). `at` is the pivot and `length` the hand's
+## distance from it: a kit lever's shaft is drawn to that length, so the hand
+## and its arc are the machine's own. The kit keeps its own copy of the spec.
 ## Per type: jog {throw, length, weight, seat ("face": the valve block bolts
 ## by its back plate to an upright face behind the lever, the default for an
 ## upright shaft; "wedge": it lies on a slate seat, the default for a raked or
@@ -140,6 +134,7 @@ func mat(color: Color, emissive: bool = false) -> Material:
 ## 1: no end thud there; the machine sounds its own seat)}.
 func add(spec: Dictionary) -> void:
 	var id: String = spec.id
+	spec = spec.duplicate()
 	# Toggles snap: you yank them; the resistance near the work is their weight.
 	spec.merge({"length":.45,"throw":25.0,"weight":"snap" if spec.get("type","")=="toggle" else "medium","radius":.12,"basis":Basis.IDENTITY,"at":Vector3.ZERO},false)
 	specs[id] = spec
@@ -148,7 +143,7 @@ func add(spec: Dictionary) -> void:
 	root.transform = Transform3D(spec.basis,spec.at)
 	var arm := Node3D.new();arm.name = "Arm";root.add_child(arm)
 	var grip := Node3D.new();grip.name = "Grip";arm.add_child(grip)
-	var record := {"root":root,"arm":arm,"grip":grip,"lamp":null,"lamp_state":99,"wheel":null,"home":spec.at}
+	var record := {"root":root,"arm":arm,"grip":grip,"lamp":null,"lamp_state":99,"wheel":null}
 	parts[id] = record
 	live[id] = {"theta":0.0,"p":0.0,"angle":0.0,"target":0.0,"rate":0.0,"cue":{},"ticks":0.0,"seat":0.0}
 	match str(spec.type):
@@ -181,15 +176,41 @@ func _operator(id: String) -> Vector3:
 func _floor(spec: Dictionary) -> float:
 	return (spec.mount as Node3D).global_position.y if spec.get("stand_on_mount",false) else 0.0
 
+## A kit lever drawn to the machine's own length: the model's `Lever` (ball
+## and shaft) under `parent`, stretched along the shaft to end in the knob;
+## its `Knob`, the part you hold and the only part a cue lights, under the
+## grip at the spec's `length` from the pivot.
+func _lever(spec: Dictionary, record: Dictionary, model: String, parent: Node3D) -> void:
+	var length: float = spec.length
+	var hand: float = (RigKit.at(model,"Lever").affine_inverse()*RigKit.at(model,"Hand")).origin.y
+	var top: float = RigKit.mesh(model,"Lever").get_aabb().end.y
+	RigKit.add(parent,model,"Lever",Transform3D(Basis.from_scale(Vector3(1,(length-(hand-top))/top,1)),Vector3.ZERO))
+	record.grip.position = Vector3(0,length,0)
+	_mark_hand(record,RigKit.add(record.grip,model,"Knob"),model,"Knob")
+
+## Marks where the kit model's `Hand` falls on `part` (its node `node`, just
+## added under the grip): the record's `hand`, which tests hold to the aim point.
+func _mark_hand(record: Dictionary, part: Node3D, model: String, node: String) -> void:
+	var hand := Node3D.new();hand.name = "Hand";record.grip.add_child(hand)
+	hand.transform = part.transform*(RigKit.at(model,node).affine_inverse()*RigKit.at(model,"Hand"))
+	record["hand"] = hand
+
+## Marks the underside a control stands on (a post's foot, a seat's or a gate
+## box's underside) at `at` in `parent`, `footprint` wide and deep: the
+## record's `base`, which tests hold to something solid under it.
+func _base(record: Dictionary, parent: Node3D, at: Vector3, footprint: Vector2) -> void:
+	var base := Node3D.new();base.name = "Base";parent.add_child(base);base.position = at
+	base.set_meta("footprint",footprint)
+	record["base"] = base
+
 ## A spring-centred valve lever (kit jog_lever): the valve block with its
 ## arrows, ports and lamp, the yellow lever in its boot. Upright, the block
 ## bolts by its back plate to the face behind it (a kit post, or the
 ## machine's own face); raked or lying, it lies on a slate seat with its top
 ## plate, arrows and lamp toward the operator; on a console only its gate
-## plate and boot show.
+## plate and boot show. The block and what carries it are one piece.
 func _build_jog(spec: Dictionary, record: Dictionary) -> void:
 	var root: Node3D = record.root
-	root.position += (spec.basis as Basis).y*(float(spec.length)-LEVER);spec.length = LEVER
 	var seat := str(spec.get("seat",""))
 	if seat.is_empty():seat = "face" if absf(root.global_basis.y.normalized().y)>.95 else "wedge"
 	# The kit model's axes in the handle frame (model +y is the shaft).
@@ -206,62 +227,62 @@ func _build_jog(spec: Dictionary, record: Dictionary) -> void:
 				model = "jog_lever_side";node = "JogLeverSide"
 				body = Basis.IDENTITY if toward.z>0 else Basis(Vector3(-1,0,0),Vector3.UP,Vector3(0,0,-1))
 			else:body = back_down if toward.x>0 else back_up
-	var pivot: Vector3 = JOG_CONSOLE_PIVOT if seat=="console" else JOG_PIVOT
-	var face := Transform3D(body,-(body*pivot))
+	# The root is the lever's pivot: the model's own, in its boot's mouth.
+	var face := Transform3D(body,-(body*RigKit.at(model,"Lever").origin))
+	var fixed := RigShape.new();var holder: Node3D = root
+	match seat:
+		"wedge":holder = _build_seat(spec,record,fixed,JOG_PLATE.map(func(corner):return face*corner))
+		"face":
+			if spec.get("post",false):holder = _build_post(spec,record,fixed,face,JOG_PLATE_TOP)
+	fixed.frame = holder.global_transform.affine_inverse()*root.global_transform
 	# On a console the valve block hangs inside the cabinet: only the plate and boot show.
-	RigKit.add(root,model,node,face,["deep_slate"] if seat=="console" else [])
+	fixed.mesh(RigKit.mesh(model,node,["deep_slate"] if seat=="console" else []),face)
+	fixed.commit(holder,node)
 	if seat=="console":
 		if spec.get("lamp_node") is MeshInstance3D:
 			record.lamp = spec.lamp_node;record.lamp.material_override = mat(LAMP_OFF)
 	else:_lens(spec,record,root,model,"Lamp",face)
-	record.grip.position = Vector3(0,LEVER,0)
-	RigKit.add(record.grip,"jog_lever_top","Lever",Transform3D(Basis.IDENTITY,Vector3(0,-LEVER,0)))
-	match seat:
-		"wedge":_build_seat(spec,record,JOG_PLATE.map(func(corner):return face*corner))
-		"face":
-			if spec.get("post",false):_build_post(spec,record,face,JOG_PLATE_TOP)
+	_lever(spec,record,"jog_lever_top",record.arm)
 
-## A gated selector (kit selector_table, selector_3way): the gate box with
-## its notches cut away from the operator, the steel lever in its slot. The
-## root is the lever's pivot, tipped toward the operator as the gate is; at
-## rest in a notch the lever seats back into it.
+## A gated selector (kit selector_3way, or selector_table with `gate`
+## "table"): the gate box stands upright, its raked gate toward the operator
+## and its notches cut away from them; the steel lever in its slot. The root
+## is the lever's pivot. At rest the lever hangs upright in its notch, the
+## hand on the spec's own arc; held or on its way it leans out into the slot
+## by the gate's slope.
 func _build_selector(spec: Dictionary, record: Dictionary) -> void:
 	var root: Node3D = record.root;var id := str(spec.id)
-	# The gate faces +z: an operator on the other side gets the same lever turned round.
-	if _operator(id).z<0:
-		spec.basis = (spec.basis as Basis)*Basis(Vector3.UP,PI)
-		for notch in spec.notches:notch.angle = -float(notch.angle)
-	var angles: Array = spec.notches.map(func(n):return float(n.angle))
-	angles.sort()
-	var uneven: bool = angles.size()==3 and absf(angles[1]-8.33)<.5
-	var model := "selector_table" if uneven else "selector_3way"
-	# Seated at centre, the hand is where the spec's own lever would have it.
-	var lean := deg_to_rad(SELECTOR_TILT+SELECTOR_SEAT)
-	root.transform = Transform3D((spec.basis as Basis)*Basis(Vector3.RIGHT,deg_to_rad(SELECTOR_TILT)),
-		(spec.at as Vector3)+(spec.basis as Basis)*Vector3(0,float(spec.length)-SELECTOR_LEVER*cos(lean),-SELECTOR_LEVER*sin(lean)))
-	spec.length = SELECTOR_LEVER
-	var face: Transform3D = RigKit.at(model,"Pivot").affine_inverse()
-	RigKit.add(root,model,"SelectorTable" if uneven else "Selector3Way",face)
+	var table: bool = str(spec.get("gate",""))=="table"
+	var model := "selector_table" if table else "selector_3way"
+	var pivot: Transform3D = RigKit.at(model,"Pivot")
+	# The gate faces the model's +z: for an operator on the other side the box turns round.
+	var away: bool = _operator(id).z<0
+	if away and table:push_warning("RigControls: %s's table gate faces away from its stand"%id)
+	var turn := Basis(Vector3.UP,PI) if away else Basis.IDENTITY
+	var face := Transform3D(turn,-(turn*pivot.origin))
+	var fixed := RigShape.new();var holder: Node3D = root
+	if spec.get("post",false):holder = _build_post(spec,record,fixed,face,SELECTOR_PLATE_TOP)
+	else:
+		var under: AABB = face*SELECTOR_UNDER
+		record["under"] = root.transform*under
+		_base(record,root,under.get_center(),Vector2(under.size.x,under.size.z))
+	fixed.frame = holder.global_transform.affine_inverse()*root.global_transform
+	fixed.mesh(RigKit.mesh(model,"SelectorTable" if table else "Selector3Way"),face)
+	fixed.commit(holder,"Selector")
 	_lens(spec,record,root,model,"Lamp",face)
 	var seat := Node3D.new();seat.name = "Seat";record.arm.add_child(seat)
 	record.arm.remove_child(record.grip);seat.add_child(record.grip)
 	record["seat"] = seat
-	record.grip.position = Vector3(0,SELECTOR_LEVER,0)
-	RigKit.add(record.grip,model,"Lever",Transform3D(Basis.IDENTITY,Vector3(0,-SELECTOR_LEVER,0)))
-	if spec.get("post",false):_build_post(spec,record,face,SELECTOR_PLATE_TOP)
+	record["lift"] = rad_to_deg(atan2(pivot.basis.y.z,pivot.basis.y.y))*(-1.0 if away else 1.0)
+	_lever(spec,record,model,seat)
 
 ## An over-centre push clamp (kit toggle_clamp): base and cheeks, the yellow
 ## handle, and the link and plunger it drives. The root is the handle's
 ## pivot; the base plate's underside is 0.10 m below it and the plunger
-## pushes away from the operator.
+## pushes away from the operator. The handle is drawn to the spec's `length`.
 func _build_toggle(spec: Dictionary, record: Dictionary) -> void:
 	var root: Node3D = record.root
-	var open: float = spec.get("open",0.0);var closed: float = spec.get("closed",90.0)
-	# The kit handle's hand is TOGGLE_HAND from its pivot: a different length
-	# moves the pivot along the middle of the throw.
-	var mid := deg_to_rad((open+closed)/2)
-	root.position += (spec.basis as Basis)*Vector3(sin(mid),cos(mid),0)*(float(spec.length)-TOGGLE_HAND)*cos(deg_to_rad(absf(closed-open)/2))
-	spec.length = TOGGLE_HAND
+	var closed: float = spec.get("closed",90.0)
 	# The model closes TOGGLE_THROW from upright toward its +z.
 	var forward := Basis(Vector3(0,0,-1),Vector3.UP,Vector3(1,0,0))
 	var body := Basis(Vector3.BACK,-deg_to_rad(closed-TOGGLE_THROW))*forward
@@ -269,8 +290,11 @@ func _build_toggle(spec: Dictionary, record: Dictionary) -> void:
 	_lens(spec,record,base,"toggle_clamp","Lamp",Transform3D.IDENTITY)
 	record["link"] = RigKit.add(base,"toggle_clamp","Link",RigKit.at("toggle_clamp","Link"))
 	record["plunger"] = RigKit.add(base,"toggle_clamp","Plunger",RigKit.at("toggle_clamp","Plunger"))
-	record.grip.position = Vector3(0,TOGGLE_HAND,0)
-	RigKit.add(record.grip,"toggle_clamp","Handle",Transform3D(Basis(Vector3.BACK,deg_to_rad(TOGGLE_THROW))*forward,Vector3(0,-TOGGLE_HAND,0)))
+	var length: float = spec.length
+	var reach: float = (RigKit.at("toggle_clamp","Handle").affine_inverse()*RigKit.at("toggle_clamp","Hand")).origin.length()
+	record.grip.position = Vector3(0,length,0)
+	var handle := RigKit.add(record.grip,"toggle_clamp","Handle",Transform3D((Basis(Vector3.BACK,deg_to_rad(TOGGLE_THROW))*forward).scaled(Vector3.ONE*length/reach),Vector3(0,-length,0)))
+	_mark_hand(record,handle,"toggle_clamp","Handle")
 
 ## The push clamp's link and plunger for the handle's travel `p` (0 open, 1
 ## closed): crank pin C about the handle pivot, plunger pin B on its axis
@@ -336,17 +360,17 @@ func _build_grab(spec: Dictionary, record: Dictionary, mount: Node3D) -> void:
 			# The ring's flat face looks along `ring` (toward where the pin is worked).
 			var ring: Vector3 = spec.get("ring",Vector3.RIGHT if absf(along.y)>.9 else along.cross(Vector3.UP))
 			ring = (ring-along*ring.dot(along)).normalized()
-			RigKit.add(record.grip,"lock_pin","Pin",Transform3D(Basis(ring,along.cross(ring),along),along*(PIN_OUT-PIN_HAND)))
+			_mark_hand(record,RigKit.add(record.grip,"lock_pin","Pin",Transform3D(Basis(ring,along.cross(ring),along),along*(PIN_OUT-PIN_HAND))),"lock_pin","Pin")
 		"tbar":
 			# The clamp block takes the end of the pull arm the machine draws.
 			var across := (Vector3.UP.cross(along) if absf(along.y)<.9 else Vector3.RIGHT).normalized()
 			var stretch := Basis.from_scale(Vector3(float(spec.get("bar",TBAR))/TBAR,1,1))
-			RigKit.add(record.grip,"t_bar","TBar",Transform3D(Basis(across,along.cross(across),along)*stretch,Vector3.ZERO))
+			_mark_hand(record,RigKit.add(record.grip,"t_bar","TBar",Transform3D(Basis(across,along.cross(across),along)*stretch,Vector3.ZERO)),"t_bar","TBar")
 		"brace":
 			# The plate's back is on the link's face; the bar stands square to the stroke.
 			var bar_axis := out.cross(along).normalized()
 			record.grip.position = out*(BRACE_HAND-BRACE_PLATE-face)
-			RigKit.add(record.grip,"brace_slide","Handle",Transform3D(Basis(out,bar_axis.cross(out),bar_axis),-out*BRACE_HAND))
+			_mark_hand(record,RigKit.add(record.grip,"brace_slide","Handle",Transform3D(Basis(out,bar_axis.cross(out),bar_axis),-out*BRACE_HAND)),"brace_slide","Handle")
 		_:
 			# The feet stand on the face. The bar runs along the path, or square
 			# to it (`across`) where the member's end leaves no room for its
@@ -354,16 +378,17 @@ func _build_grab(spec: Dictionary, record: Dictionary, mount: Node3D) -> void:
 			var bar_axis := out.cross(along).normalized() if spec.get("across",false) else along
 			var stretch := Basis.from_scale(Vector3(float(spec.get("span",GRAB_SPAN))/GRAB_SPAN,1,1))
 			record.grip.position = out*(GRAB_HAND-face)
-			RigKit.add(record.grip,"grab_handle","GrabHandle",Transform3D(Basis(bar_axis,out.cross(bar_axis).normalized(),out)*stretch,-out*GRAB_HAND))
+			_mark_hand(record,RigKit.add(record.grip,"grab_handle","GrabHandle",Transform3D(Basis(bar_axis,out.cross(bar_axis).normalized(),out)*stretch,-out*GRAB_HAND)),"grab_handle","GrabHandle")
 	if spec.has("lamp"):_build_lamp(spec,record,spec.get("lamp_mount",mount))
 
-## The slate seat under a raked or lying valve block: its back plate's
-## outline carried straight down to a level underside, SEAT_DROP below the
-## plate's low edge. With `post`, a column from the floor to that underside.
-## `plate` is the plate's four corners in the root frame. The seat's box (in
-## the mount's frame) is the record's `wedge`: the machine bolts its own
+## The slate seat under a raked or lying valve block, gathered into `shape`:
+## the block's back plate's outline carried straight down to a level
+## underside, SEAT_DROP below the plate's low edge. With `post`, a column from
+## the floor to that underside. `plate` is the plate's four corners in the
+## root frame. Returns the upright node that carries the piece. The seat's box
+## (in the mount's frame) is the record's `wedge`: the machine bolts its own
 ## bracket under it.
-func _build_seat(spec: Dictionary, record: Dictionary, plate: Array) -> void:
+func _build_seat(spec: Dictionary, record: Dictionary, shape: RigShape, plate: Array) -> Node3D:
 	var root: Node3D = record.root
 	var corners: Array = plate.map(func(corner):return root.global_transform*corner)
 	var low := INF;var middle := Vector3.ZERO
@@ -374,13 +399,13 @@ func _build_seat(spec: Dictionary, record: Dictionary, plate: Array) -> void:
 	var carrier := Node3D.new();carrier.name = "Post" if post else "Seat";root.add_child(carrier)
 	carrier.global_transform = Transform3D(Basis.IDENTITY,Vector3(middle.x,floor_y,middle.z))
 	var top: Array = corners.map(func(corner):return corner-carrier.global_position)
-	var shape := RigShape.new()
 	shape.loft(top.map(func(corner):return Vector3(corner.x,under,corner.z)),top,"slate")
 	var box := AABB(top[0],Vector3.ZERO)
 	for corner in top:box = box.expand(corner).expand(Vector3(corner.x,under,corner.z))
 	record["wedge"] = (root.get_parent() as Node3D).global_transform.affine_inverse()*(carrier.global_transform*box)
 	if post:_column(shape,carrier,record,under)
-	shape.commit(carrier,"Carrier")
+	else:_base(record,carrier,Vector3(box.get_center().x,under,box.get_center().z),Vector2(box.size.x,box.size.z))
+	return carrier
 
 ## A slate SHS 100 column from the carrier's foot up to `top`, on a deep-slate
 ## base plate with four anchors, a cap plate under what it carries. Solid.
@@ -396,25 +421,25 @@ func _post_body(parent: Node3D, record: Dictionary, at: Transform3D, height: flo
 	var body := StaticBody3D.new();body.name = "PostCollision";parent.add_child(body);body.transform = at
 	var shape := CollisionShape3D.new();shape.shape = BoxShape3D.new();shape.shape.size = Vector3(.1,height,.1);body.add_child(shape)
 	record["post"] = body
+	_base(record,parent,Vector3.ZERO,Vector2(.1,.1))
 
-## The post behind an upright control (kit control_post): the control's back
-## plate bolts to its face. `face` is the control's kit frame in the root
-## frame, its origin the mount point on the post's face. The kit post is
-## stretched a little to the mount's height; far off its own height, a plain
-## column stands behind the plate instead, up to `plate_top` above the mount.
-func _build_post(spec: Dictionary, record: Dictionary, face: Transform3D, plate_top: float) -> void:
+## The post behind an upright control (kit control_post), gathered into
+## `shape`: the control's back plate bolts to its face. `face` is the
+## control's kit frame in the root frame, its origin the mount point on the
+## post's face. The kit post is stretched a little to the mount's height; far
+## off its own height, a plain column stands behind the plate instead, up to
+## `plate_top` above the mount. Returns the post's node.
+func _build_post(spec: Dictionary, record: Dictionary, shape: RigShape, face: Transform3D, plate_top: float) -> Node3D:
 	var root: Node3D = record.root
 	var height: float = (root.global_transform*face).origin.y-_floor(spec)
 	var stretch: float = height/POST_MOUNT.y
 	var post := Node3D.new();post.name = "Post";root.add_child(post)
 	post.transform = face*Transform3D(Basis.IDENTITY,Vector3(0,-height,-POST_MOUNT.z))
-	if stretch>.85 and stretch<1.15:
-		RigKit.add(post,"control_post",["ControlPost","Hoses"] if POST_HOSES else "ControlPost",Transform3D(Basis.IDENTITY.scaled(Vector3(1,stretch,1)),Vector3.ZERO))
+	if stretch>.8 and stretch<1.2:
+		shape.mesh(RigKit.mesh("control_post",["ControlPost","Hoses"] if POST_HOSES else "ControlPost"),Transform3D(Basis.from_scale(Vector3(1,stretch,1)),Vector3.ZERO))
 		_post_body(post,record,Transform3D(Basis.IDENTITY,Vector3(0,height*.5+.04,0)),height+.08)
-	else:
-		var shape := RigShape.new()
-		_column(shape,post,record,height+plate_top)
-		shape.commit(post,"Carrier")
+	else:_column(shape,post,record,height+plate_top)
+	return post
 
 ## A grab handle's lamp (kit status_lamp): its housing stands on the surface
 ## at `lamp` (the face's outward `lamp_normal`, default up), its hooded lens
@@ -452,8 +477,7 @@ func stand(id: String) -> Vector3:
 	# A handle on a part that moves with the build (a brace on its leg): the
 	# machine finds the stand where it is now.
 	if spec.has("stand_fn"):return (spec.stand_fn as Callable).call()
-	# From the handle's place as the machine gave it (the root is the kit model's pivot).
-	var at: Vector3 = (parts[id].root.get_parent() as Node3D).to_global(parts[id].home)+spec.get("stand_offset",Vector3.ZERO)
+	var at: Vector3 = parts[id].root.global_position+spec.get("stand_offset",Vector3.ZERO)
 	# A handle on a deck you ride (a walkway lever): you stand on that deck.
 	if spec.get("stand_on_mount",false):return Vector3(at.x,(spec.mount as Node3D).global_position.y+.05,at.z)
 	return Vector3(at.x,.05,at.z)
@@ -835,7 +859,7 @@ func _pose_held(id: String) -> void:
 		"jog":record.arm.basis = Basis(Vector3.BACK,-deg_to_rad(lv.theta))
 		"selector":
 			record.arm.basis = Basis(Vector3.BACK,-deg_to_rad(lv.theta))
-			_seat(id,0.0,get_physics_process_delta_time())
+			_seat(id,float(record.lift),get_physics_process_delta_time())
 		"toggle":_pose_toggle(id)
 		"wheel":
 			record.arm.basis = Basis(Vector3.BACK,-lv.angle)
@@ -871,7 +895,7 @@ func _ease_rest(id: String, delta: float) -> void:
 			var notch: int = clampi(int(machine.kit_value(id)),0,spec.notches.size()-1)
 			lv.theta = move_toward(lv.theta,float(spec.notches[notch].angle),120.0*delta)
 			record.arm.basis = Basis(Vector3.BACK,-deg_to_rad(lv.theta))
-			_seat(id,SELECTOR_SEAT if is_equal_approx(lv.theta,float(spec.notches[notch].angle)) else 0.0,delta)
+			_seat(id,0.0 if is_equal_approx(lv.theta,float(spec.notches[notch].angle)) else float(record.lift),delta)
 		"toggle":
 			lv.p = move_toward(lv.p,1.0 if _closed(id) else 0.0,delta/.2)
 			_pose_toggle(id)
@@ -881,8 +905,9 @@ func _ease_rest(id: String, delta: float) -> void:
 			record.arm.basis = Basis(Vector3.BACK,-lv.angle)
 		"grab":record.arm.position = _path_point(id,float(machine.kit_value(id)))
 
-## A selector's lever lifts out of its notch into the slot while held or on
-## its way, and seats back into the notch it rests at.
+## A selector's lever leans out of its notch into the slot (the record's
+## `lift`, toward the operator) while held or on its way, and seats back
+## upright in the notch it rests at.
 func _seat(id: String, goal: float, delta: float) -> void:
 	var lv: Dictionary = live[id]
 	if is_equal_approx(float(lv.seat),goal):return

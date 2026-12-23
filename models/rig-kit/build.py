@@ -383,6 +383,16 @@ def lever_shaft(p, y0, y1, r=.0105):
     p.lathe("yellow", (0, y0, 0), (0, 1, 0), [(0, r), (y1-y0, r)], 10)
 
 
+def lever_knob(lever, hand, build):
+    """A lever's knob as its own node at the hand, `Hand` at its origin: the
+    game lights only the knob as the thing to hold, and stretches `Lever`
+    (ball and shaft) along Y to each machine's own lever length."""
+    k = Part()
+    build(k)
+    knob = obj("Knob", k, (0, hand, 0), lever)
+    obj("Hand", None, (0, 0, 0), knob)
+
+
 BOOT_MOUTH = .0145   # boot hole radius; the lever's ball (r .0135) turns inside it
 
 
@@ -534,9 +544,8 @@ def jog_lever(console=False, side=False, top_lamp=False, name="JogLever"):
     q = Part()
     q.sphere("rubber", (0, 0, 0), BOOT_MOUTH - .001, 8, 4)
     lever_shaft(q, 0, knob - r_knob*.6, r_shaft)
-    knob_ball(q, knob, r_knob)
     lever = obj("Lever", q, pivot, root)
-    obj("Hand", None, (0, knob, 0), lever)
+    lever_knob(lever, knob, lambda k: knob_ball(k, 0, r_knob))
 
 
 def jog_lever_console():
@@ -552,8 +561,16 @@ def jog_lever_top():
 
 
 SEL_DEPTH = .12     # pivot depth under the gate plate
-SEL_POCKET = -12.0  # degrees from the main slot into a notch (negative: away from the operator)
+SEL_BOX = (.17, .08, .035)   # gate box: front face z, top edge y at the back and at the front
+SEL_SLOPE = degrees(atan2(SEL_BOX[1]-SEL_BOX[2], SEL_BOX[0]-.012))   # the gate plate's tilt toward the operator, 15.9
+# Degrees from the main slot into a notch (negative: away from the operator):
+# the gate's own slope, so a lever seated in a notch stands upright.
+SEL_POCKET = -SEL_SLOPE
 SEL_SHAFT_R = .0105
+# The game swings the lever in the upright plane (seated) and leans it out of
+# the notch about its own swung axis, not in the gate's tilted plane: at the
+# end notches it crosses the plate up to 3 mm off the true cut.
+SEL_PLAY = .0035
 
 
 def selector(notches, name):
@@ -561,8 +578,8 @@ def selector(notches, name):
     Notch angles are degrees to the operator's right (+X)."""
     p = Part()
     back_plate(p, .17, -.115, .08, [(-.06, -.098), (.06, -.098)])
-    zf, yb, yf = .17, .08, .035
-    slope = atan2(yb-yf, zf-.012)
+    zf, yb, yf = SEL_BOX
+    slope = radians(SEL_SLOPE)
     p.prism("slate", [(.011, -.06), (zf, -.06), (zf, yf), (.011, yb)], 'x', -.08, .08, .004)
     side_ports(p, .08)
     p.lens((.045, -.02, zf), (0, 0, 1))
@@ -571,14 +588,14 @@ def selector(notches, name):
     gate = move(*mid) @ rot((1, 0, 0), degrees(slope))
     # A shaft of radius r tilted by gamma crosses the plate as an ellipse r/cos(gamma)
     # wide in u, and its centre moves t*tan(gamma) through the plate's thickness t.
-    r, t, clear = SEL_SHAFT_R, .006, .0005
+    r, t, clear = SEL_SHAFT_R, .006, SEL_PLAY
     tb = tan(radians(abs(SEL_POCKET)))
     pockets = [(SEL_DEPTH*tan(radians(g)), max(.011, r/cos(radians(g)) + t*abs(tan(radians(g))) + clear))
                for g in notches]
     back = -max((SEL_DEPTH+t)*tb/cos(radians(g)) + r*sqrt(1 + (tb/cos(radians(g)))**2) + clear
                 for g in notches)
     with p.frame(gate):
-        gate_plate(p, pockets, back, ((-.075, .075), (-.065, .05)), t=t)
+        gate_plate(p, pockets, back, ((-.075, .075), (-.068, .05)), w=r+clear, t=t)
     root = obj(name, p)
     obj("Lamp", lens_part((.045, -.02, zf), (0, 0, 1)), parent=root)
     pivot_pt = mid - n*SEL_DEPTH
@@ -586,12 +603,14 @@ def selector(notches, name):
     q = Part()
     q.sphere("steel", (0, 0, 0), .02, 10, 5)
     lever_shaft(q, .0, .5, SEL_SHAFT_R)
-    q.lathe("steel", (0, .495, 0), (0, 1, 0), [(0, .014), (.012, .014)], 10)
-    q.lathe("graphite", (0, .505, 0), (0, 1, 0),
-            [(0, .017), (.01, .021), (.03, .0235), (.05, .024), (.06, .022), (.066, .018), (.07, .011)], 16)
     g, b = notches[1], SEL_POCKET
     lever = obj("Lever", q, (0, 0, 0), piv, rot((0, 0, 1), -g) @ rot((1, 0, 0), b))
-    obj("Hand", None, (0, .54, 0), lever)
+
+    def knob(k):
+        k.lathe("steel", (0, -.045, 0), (0, 1, 0), [(0, .014), (.012, .014)], 10)
+        k.lathe("graphite", (0, -.035, 0), (0, 1, 0),
+                [(0, .017), (.01, .021), (.03, .0235), (.05, .024), (.06, .022), (.066, .018), (.07, .011)], 16)
+    lever_knob(lever, .54, knob)
 
 
 def selector_table():
@@ -904,13 +923,38 @@ def console_pedestal(name="ConsolePedestal", top=CONSOLE_TOP, riser=.05, lamps=N
 POD_RAKE = 60.0
 
 
+# The foot rig console's levers as the game places them (foot_carrier.gd
+# _hand_controls; rig_handle_models_test holds the two together). The game's
+# lid: a 0.35 m deep body 0.88 m high, a 0.04 m lid sloped 15 degrees down
+# toward the operator. Lift and drive pivot 0.10 m in from the front edge and
+# rake 30 degrees above level; turn pivots 0.06 m behind the middle, square to
+# the lid. Along the console (the game's z from its middle): -0.22, 0.03, 0.13.
+FOOT_RIG_LEVERS = (-.22, .03, .13)
+FOOT_RIG_PIVOT = .030    # a console lever's pivot above its gate plate's mount (its boot's mouth)
+
+
+def foot_rig_lid(z):
+    """Height of the game's lid surface at kit z (toward the operator)."""
+    k = tan(radians(CONSOLE_TILT))
+    return .88 + .02 + .175*k + .02/cos(radians(CONSOLE_TILT)) - z*k
+
+
 def console_foot_rig():
-    """The foot rig's console as the game has its three levers (foot_carrier.gd,
-    hands 0.39 m from each pivot): lift and drive rake 30 degrees above level
-    out of two pods at the lid's front, turn stands square to the lid on a
-    boss behind drive. X is the game's +Z, Z its -X (toward the operator)."""
-    console_pedestal("ConsoleFootRig", top=.85, riser=.025, lamps=(-.22, .03, .25),
-                     slots=(("pod", -.22, .014, .913), ("pod", .03, .014, .913), ("boss", .13, -.0923, .0436)))
+    """The foot rig's console as the game has its three levers: lift and
+    drive rake 30 degrees above level out of two pods at the lid's front, turn
+    stands square to the lid on a boss behind drive. Each `Mount_i` is its
+    lever's pivot less FOOT_RIG_PIVOT along the shaft. X is the game's +Z, Z
+    its -X (toward the operator)."""
+    rake, tilt = radians(POD_RAKE), radians(CONSOLE_TILT)
+    top = .85
+    # Pods: pivot on the lid 0.10 m in from the front edge (kit z 0.075).
+    pz, py = .075 - FOOT_RIG_PIVOT*sin(rake), foot_rig_lid(.075) - FOOT_RIG_PIVOT*cos(rake)
+    # Boss: pivot on the lid at kit z -0.06, the mount in the kit lid's own (v, h).
+    bz, by = -.06 - FOOT_RIG_PIVOT*sin(tilt), foot_rig_lid(-.06) - FOOT_RIG_PIVOT*cos(tilt) - top
+    v, h = bz*cos(tilt) - by*sin(tilt), by*cos(tilt) + bz*sin(tilt)
+    u = FOOT_RIG_LEVERS
+    console_pedestal("ConsoleFootRig", top=top, riser=.025, lamps=(-.22, .03, .25),
+                     slots=(("pod", u[0], pz, py), ("pod", u[1], pz, py), ("boss", u[2], v, h)))
 
 
 # ------------------------------------------------------------ shared fittings

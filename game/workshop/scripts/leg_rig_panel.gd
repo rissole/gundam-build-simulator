@@ -52,7 +52,7 @@ static func build(rail) -> void:
 	# gap, BUILD, a short gap, LEFT HIP on your right (|____|__|).
 	var table_root=TABLE_POST+Vector3(0,.58,0)
 	kit.add({"id":"table","type":"selector","label":"Table lever","mount":rail,"at":table_root,"basis":Basis(Vector3(-1,0,0),Vector3.UP,Vector3(0,0,-1)),
-		"post":true,"notches":[{"angle":-25.0},{"angle":8.33},{"angle":25.0}],"stand":Vector3(TABLE_POST.x,.05,TABLE_POST.z-.85),
+		"post":true,"gate":"table","notches":[{"angle":-25.0},{"angle":8.33},{"angle":25.0}],"stand":Vector3(TABLE_POST.x,.05,TABLE_POST.z-.85),
 		"lamp":Vector3(TABLE_POST.x,.33,TABLE_POST.z-.05),"lamp_normal":Vector3(0,0,-1)})
 	# ④ A selector on a block bolted to each deck just past the stair head; you
 	# stand on the deck beside it, between the block and the outer rail (0.85 m
@@ -64,7 +64,11 @@ static func build(rail) -> void:
 		var root=Vector3(0,.55,0)
 		kit.add({"id":side,"type":"selector","label":"Walkway lever","mount":deck_mount,"at":root,"basis":Basis(Vector3(0,0,1),Vector3.UP,Vector3(-1,0,0)),
 			"notches":[{"angle":-25.0},{"angle":0.0},{"angle":25.0}],"stand_offset":Vector3(s*.35,0,0),"stand_on_mount":true,
-			"post":true,"lamp":Vector3(0,root.y-.13,-.11)})
+			"lamp":Vector3(0,root.y-.13,-.11)})
+		# The lever block: deep slate, bolted to the deck under the gate box.
+		var under: AABB=kit.parts[side].under
+		var foot: Vector3=Vector3(under.get_center().x,0,under.get_center().z)
+		_bracket(deck_mount,foot,foot+Vector3(0,under.position.y,0),Vector3(under.size.x,0,under.size.z),game.material(RigControls.DEEP,.0),true)
 	# ⑤ The leg cart's jog lever on a post at the table's hip-end edge: push the
 	# knob toward the bay. You stand beside it, off the table's edge.
 	var cart_mount=_mount(rail,"LegCartLeverMount")

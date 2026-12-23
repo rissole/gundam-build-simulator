@@ -20,8 +20,10 @@ var visible_controls: Array[Node3D] = []
 ## The workshop's shared marker, or this cue's own when it runs alone (tests).
 var cue_marker: Node3D
 var owns_marker := false
-## The control the marker points at, if any.
+## The control the marker points at, if any, and where it is aimed at when it
+## is a kit handle (rig_controls.gd).
 var marked: Node3D
+var marked_point: Variant = null
 
 func setup(workshop: Node) -> void:
 	game = workshop
@@ -128,7 +130,9 @@ func update() -> void:
 		# at or holding a cued control means it has been found.
 		if _aimed(entry,held):found = true
 		var distance: float = game.camera.global_position.distance_to(entry.get("point",node.global_position))
-		if distance < nearest:nearest = distance;marked = node
+		if distance < nearest:
+			nearest = distance;marked = node
+			marked_point = entry.get("point") if entry.has("kit") else null
 		# Offscreen controls would only take a slot from visible ones.
 		if not game.camera.is_position_in_frustum(entry.get("point",node.global_position)):continue
 		# The cue rests while E holds this control, so the player knows they found it.
@@ -143,12 +147,19 @@ func update() -> void:
 	# A ghost target (where to bring the load) wins over the control that moves it.
 	var target: Variant = machine.manual_target(objective) if is_instance_valid(machine) else null
 	if target is AABB:marked = null;cue_marker.point_at(target)
-	elif marked != null:
-		var box: Variant = Marker.bounds_of(marked)
-		cue_marker.point_at(box if box is AABB else AABB(marked.global_position,Vector3.ZERO))
+	elif marked != null:cue_marker.point_at(marker_bounds(marked,marked_point))
 	for i in outlines.size():
 		if i<eligible.size():outlines[i].focus(eligible[i])
 		else:outlines[i].clear()
+
+## What the cone stands over for a cued control: its meshes' box. A kit handle
+## is aimed at one point (its knob, its rim, the middle of its bar), so there
+## the cone stands over that point, above the top of the part that glows.
+static func marker_bounds(node: Node3D, point: Variant = null) -> AABB:
+	var box: Variant = Marker.bounds_of(node)
+	var bounds: AABB = box if box is AABB else AABB(node.global_position,Vector3.ZERO)
+	if point is Vector3:return AABB(point,Vector3(0,maxf(0.0,bounds.end.y-(point as Vector3).y),0))
+	return bounds
 
 func _aimed(entry: Dictionary, held: Dictionary) -> bool:
 	var target: Dictionary = game.target
