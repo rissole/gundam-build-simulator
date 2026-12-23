@@ -90,15 +90,16 @@ Two kinds of text are never cut, only shortened:
   status update to the user, drop it; if this is a user instruction the ask
   needs to have a verb". A line with nothing for the player to do is status:
   show it with lamps or colour, or drop it.
-- **Rewording to these rules needs no approval sheet (user, 2026-12-23):**
-  "dont do a sheet for each wording, looks like youve got it now". Rewrites
-  that only bring existing text in line with the rules above can go in
-  without asking. List old → new in the playtest checklist so the user can
-  object in play. New player text (new signs, prompts, step goals) still goes
-  to the user.
+- **Player text needs no approval (user, 2026-12-23):** "dont do a sheet for
+  each wording, looks like youve got it now", then "stop asking for working
+  approvals, you have learned from my feedback". This covers new text (signs,
+  prompts, refusals, step goals) as well as rewording. Hold it to the rules
+  above, ship it, and list it (old → new, or "new") in the playtest checklist
+  so the user can object in play. Don't ask, and don't mark it as awaiting
+  approval.
 - **Text the user has approved stays.** Don't cut or reword a string the user
-  has explicitly asked for or accepted without asking first. Record such
-  approvals in the playtest checklist.
+  has explicitly asked for or accepted, unless a later decision requires it.
+  Record such acceptances in the playtest checklist.
 
 # Routine verification
 

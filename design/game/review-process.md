@@ -19,7 +19,7 @@ Review branch <branch> in <worktree> against main. Follow design/game/review-pro
 2. Read the diff (git diff main...HEAD) and the author's report.
 3. Judge look from the author's screenshots, and every new or changed player
    string run_review lists against AGENTS.md "Player-facing text". Propose
-   rewordings; never apply them: the user approves strings.
+   rewordings; the author applies them. Strings don't go to the user.
 4. Only if a doubt remains that only play can settle, run at most the tier-3
    checks run_review lists (one per changed page), nothing wider.
 5. Report in the format in review-process.md.
@@ -36,7 +36,7 @@ Verdict: merge | merge after fixes | don't merge: <one line why>
 Automated: (a) rules PASS/FAIL · (b) regressions PASS/FAIL, N cases · (c) geometry PASS/FAIL/SKIP · <total s>
   <each failure: what, repro command>
 Blocking: 1. <file:line> <what is wrong> → <fix>
-Wording: "<string>": keep | cut | reword → "<proposal, for the user's approval>"
+Wording: "<string>": keep | cut | reword → "<proposal, for the author to apply>"
 Look: <judgement from screenshots, with paths> | not shown
 Tier 3: <check run and result> | none needed
 Non-blocking: <short list>

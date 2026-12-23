@@ -7,16 +7,16 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Hip rig hand controls — 2026-12-23](#hip-rig-hand-controls--2026-12-23): 7 open (7 manual rows and 1 refusal await approval; feel to judge)
-- [Leg rig hand controls — 2026-12-23](#leg-rig-hand-controls--2026-12-23): 11 open (4 new strings await approval; feel to judge)
-- [Playtest 2026-12-23 (after the merges)](#playtest-2026-12-23-after-the-merges): 3 open
+- [Hip rig hand controls — 2026-12-23](#hip-rig-hand-controls--2026-12-23): feel to judge
+- [Leg rig hand controls — 2026-12-23](#leg-rig-hand-controls--2026-12-23): feel to judge
+- [Playtest 2026-12-23 (after the merges)](#playtest-2026-12-23-after-the-merges): 4 open
 - [Pickups in one trip — 2026-12-23](#pickups-in-one-trip--2026-12-23): 4 open (no text changes; 1 question)
 - [Hip cylinders on the workbench — 2026-12-23](#hip-cylinders-on-the-workbench--2026-12-23): 5 open (strings approved)
 - [Wording backlog from the text rules — 2026-12-23](#wording-backlog-from-the-text-rules--2026-12-23): 296 flagged strings by owner; 2 questions
 - [Wording backlog cleared — 2026-12-23](#wording-backlog-cleared--2026-12-23): 3 open (296 hits → 17; old → new by rig)
 - [Wording backlog from the text rules — 2026-12-23](#wording-backlog-from-the-text-rules--2026-12-23): cleared, see above; 2 questions
 - [Gantry mushroom stations — 2026-12-23](#gantry-mushroom-stations--2026-12-23): 8 open (key-face cut approved)
-- [F01 rail refused at its seat; errors name things — 2026-12-23](#f01-rail-refused-at-its-seat-errors-name-things--2026-12-23): 7 open (review fix strings await approval)
+- [F01 rail refused at its seat; errors name things — 2026-12-23](#f01-rail-refused-at-its-seat-errors-name-things--2026-12-23): open items to judge in play
 - [Platform kit: galleries, walkways and lifts — 2026-12-23](#platform-kit-galleries-walkways-and-lifts--2026-12-23): 11 open
 - [Rig redesign decisions — 2026-12-23](#rig-redesign-decisions--2026-12-23): decided; the gantry item is built (see above)
 - [Rig hardware kit, models — 2026-12-23](#rig-hardware-kit-models--2026-12-23): 4 decided (lead); 1 open, not in the game yet
@@ -116,15 +116,15 @@ To judge in play:
 - [ ] The robot-side pins have no lamp (the coupling or lock state shows on the part);
   say if one is wanted.
 
-New player text, **awaiting approval** (names and verbs are D1/D3; goals are D5):
-- [ ] Manual rows, in the leg's approved "name: verb it" form: "Socket stand: turn it
+New player text (no approval needed, user 2026-12-23; names and verbs are D1/D3; goals are D5):
+- [x] Manual rows, in the leg's approved "name: verb it" form: "Socket stand: turn it
   upright" (was "Hip rig: Turn the socket stand upright"), "Keel slide: pull it out", "Keel
   slide: push it in to seat the hip keel" (were "Hip rig: Pull the keel slide out" / "Run the
   keel slide in"), "Service plug: push it in", "Cassette plug: push it in" (were "Hip rig:
   Couple the service couplings / cassette lower end / cassette upper tails"), "Twist lock:
   push it in", "Tilt lock: push it in" (were blank). hip.md §7 proposed "Push the service
   plug in" etc.; the leg form was used so both rigs read alike.
-- [ ] Refusal on the keel slide's T-bar when the keel isn't the pelvis's newest step:
+- [x] Refusal on the keel slide's T-bar when the keel isn't the pelvis's newest step:
   "Remove the ‹part› first." (the newest step's part, as Z would take it off).
 
 Approved by decision and built (D1, D3, D5):
@@ -382,12 +382,12 @@ Brace review fixes (2026-12-23, before merge):
   delivery page is done at the seat. The flange bolts, the knee axle and its cap and screws
   get the pickup cue (bins glow), then each brace, then the release
   (`brace_slide_input_test`, with no page pinned).
-- New page goals, **awaiting your approval** (the old ones left out the release):
-  - [ ] Secure the ankle flange: "Bolt the shin flange, slide both ankle braces home, then
+- New page goals (no approval needed, user 2026-12-23; the old ones left out the release):
+  - [x] Secure the ankle flange: "Bolt the shin flange, slide both ankle braces home, then
     release the magnets." (was "Bolt the shin flange and engage both ankle braces.")
-  - [ ] Retain the knee axle: "Cap the axle, slide both knee braces home, then release the
+  - [x] Retain the knee axle: "Cap the axle, slide both knee braces home, then release the
     magnets." (was "Cap the axle and engage both knee braces.")
-  - [ ] Fasten the Upper-leg beam flange: "Bolt the beam flange, slide both flange braces
+  - [x] Fasten the Upper-leg beam flange: "Bolt the beam flange, slide both flange braces
     home, then release the magnets." (was "Bolt the beam flange and engage both flange
     braces.")
 - No lock chatter: once locked, a hand wavering inside the last 5 cm leaves the shoe locked
@@ -395,8 +395,7 @@ Brace review fixes (2026-12-23, before merge):
 - Pull is refused while the leg is on its way to the hip or docked, so an accidental unlock
   can't leave the cart and tower refusing with nothing cued. At the build station with the
   foot clamp pulled back: "Push the foot clamp in first." (an existing line). Off the
-  station or docked: [ ] "Return the left leg to the build station first." (new, **awaiting
-  approval**). After a reacquire, back at the station with the foot clamp in, the braces can be
+  station or docked: [x] "Return the left leg to the build station first." (new). After a reacquire, back at the station with the foot clamp in, the braces can be
   pulled back to undo parts.
 - Rewording to the rules, old → new:
   - "Engage the outer ankle brace before releasing support or moving the leg." → "Slide the
@@ -417,7 +416,8 @@ Player findings, verbatim:
 - [ ] **Batch pickups:** "when a step involves picking up more than 1 part, batch those together as highlights e.g. pick up washer and screws. today it goes pick up washer -> install washers -> pick up screws -> install screws". Built, awaiting playtest: [Pickups in one trip](#pickups-in-one-trip--2026-12-23).
 - [ ] **Backpack reach (found by the geometry review, post-demo):** `geometry_review.py --stage backpack --pages chest:4` fails reach on 7 controls (backpack_hinge strut 0/1, lock 0/1, close and cover 0/1: "no walkable stand reaches and sees it"). Present on main since the tool landed; may be rope-access or platform stands the tool doesn't model. Owner needed before the backpack is next played.
 - [ ] **Leg dock blocked:** "i couldnt dock the leg because there was no leg control box, although i assume you are fixing that and will make sure the right thing gets highlighted for the manual step". First task of the leg controls work: find why, fix on main, and make sure the manual step highlights the control that docks.
-  **Cause and fix (2026-12-23, leg controls branch):** the boxes were there (LEG CART on the table's hip-end edge, a RISE/LOWER box on each tower), but nothing on the page pointed at them. The leg rig still followed the 2026-10-28 rule that only the foot clamp, hip clamp and LEG CLAMPS switch glow, so "Leg cart box: hold TO BAY", the table lever, the walkway lever, RISE, LOWER, TO TABLE and NEXT LEG never glowed, and the cone pointed at the leg's ghost 13 m down the lane at the bay, where only the tower boxes stand. Now every leg rig row glows its control (decision A6), and on the leg rig and the foot rig console the cone points at the cued control until you aim at it, then at the ghost. `leg_dock_cue_test` walks every rig row of the docking chapter (seat, release, pallet recovery) and checks the glow, the cone and an E prompt from the stand. The geometry review's reach check now also judges the tower keys and the foot rig levers before each use (it missed them before). **Judge in play:** from the Seat page, does the glow and then the cone take you to each control in turn? Is it too much glow now that the table lever and walkway levers glow too (they did not by your 2026-10-28 choice; A6 replaced it)?
+  **Cause and fix (2026-12-23, leg controls branch):** the boxes were there (LEG CART on the table's hip-end edge, a RISE/LOWER box on each tower), but nothing on the page pointed at them. The leg rig still followed the 2026-10-28 rule that only the foot clamp, hip clamp and LEG CLAMPS switch glow, so "Leg cart box: hold TO BAY", the table lever, the walkway lever, RISE, LOWER, TO TABLE and NEXT LEG never glowed, and the cone pointed at the leg's ghost 13 m down the lane at the bay, where only the tower boxes stand. Now every leg rig row glows its control (decision A6), and on the leg rig and the foot rig console the cone points at the cued control until you aim at it, then at the ghost. `leg_dock_cue_test` walks every rig row of the docking chapter (seat, release, pallet recovery) and checks the glow, the cone and an E prompt from the stand. The geometry review's reach check now also judges the tower keys and the foot rig levers before each use (it missed them before).   **Judge in play:** from the Seat page, does the glow and then the cone take you to each control in turn? Is it too much glow now that the table lever and walkway levers glow too (they did not by your 2026-10-28 choice; A6 replaced it)?
+- [ ] **Launch menu, evening:** "i cant select anything in the menu using mouse or arrow keys. i suspect corrupt save". The save is intact and restored as Continue your workshop (left-leg docking). The launch picker opened on that row. In that session the stage list was scrolled to the later stages while Continue stayed selected, so the list had moved without the selection changing. A fresh boot of a copy of the same save moved the selection with Down and Up. No save discard and no code change. The stuck game window is closed. Relaunch with `./play.command`, click the game window once, then choose Continue.
 
 ## Pickups in one trip — 2026-12-23
 
@@ -598,7 +598,7 @@ The new review rules (`game/workshop/tools/review_rules.py`, [review process](re
 
 By owner: lead wording pass 188 (171 without a verb, 10 "it", 7 "aft"); leg rig track 36 (5 tailstock/headstock/bogie/strongback; accepted equipment, so the user decides); foot controls pilot 27 (2 "tailstock"); structure and platform kit 19; hip cylinders on the workbench 16 (9 "jig"); gantry track 6; F01 placement follow-up 2 (incl. the bare "Blocked." fallback in `solid_handling.gd`); and 2 user-approved D2 lines ("The foot is on its side." / "The foot is upright.") kept as they are.
 
-- [ ] Every reword needs the user's approval, old → new, as usual. Some flagged strings may already be user-approved: check before proposing a change.
+- [x] Rewording needs no approval (user, 2026-12-23): list old → new here. Leave strings the user has accepted as they are.
 - [ ] Question: most "no verb" hits are refusals that state a reason with no next action ("This drawer is empty.", "The clamps are closed."). Recommendation: treat them as the user's S14 rule says (give the next action, or drop to a lamp), owner by owner, rather than in one sweep.
 - [ ] Question: manual notes and page bodies are checked for "it" with nothing named, but not for a verb (they teach facts, such as "The long bolts go nearest the shoulder."). Recommendation: keep it that way.
 
@@ -1605,7 +1605,7 @@ and "— repeat until it is back at dispatch" (Back). No longer reachable: "Pres
 Next to finish." on Back after a STOP mid-withdrawal (Back resumes).
 
 - [x] Approved by the user 2026-12-22: the new refusal "GRAB the empty clamps first." (the right foot's crane trip while the right hand is chosen but still folded; it matches the existing "RELEASE the empty clamps first."), and retiring "Press Next first." (foot rig Back at the clamp page), which can no longer show because Back now does the job there.
-- [ ] Awaiting approval:
+- [x] In the game (no approval needed, user 2026-12-23):
   - Existing refusals in new places, on the right foot's crane trip: "Bring the leg rig home first." and "Use NEXT LEG to choose the right leg first." (both from the leg rig's own crane refusals); "Bolt the shin flange first." on foot rig Back at the clamp page before the shin is bolted (Next already said it).
 - [ ] Decide (proposal, not built): fold GRAB into NEXT LEG on the left release page, 6 → 5 presses. Against it: the "one control operates one mechanism; no machine operates another" rule (2026-10-27/28) and rig v2's accepted "NEXT LEG: active-hand switch; nothing moves". It would also need care so a lost GRAB (a save during the unfold, or LEG CLAMPS pressed during it) never leaves a page without a GRAB row. Keep GRAB separate, or fold it in?
 - [ ] Dock: one Next carries the foot all the way to the seat. Is the pace fine, and do STOP then Next read?
