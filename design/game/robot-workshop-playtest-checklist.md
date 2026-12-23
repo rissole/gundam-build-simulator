@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Hip rig hand controls — 2026-12-23](#hip-rig-hand-controls--2026-12-23): 6 open (7 manual rows and 1 refusal await approval; feel to judge)
 - [Leg rig hand controls — 2026-12-23](#leg-rig-hand-controls--2026-12-23): 11 open (4 new strings await approval; feel to judge)
 - [Playtest 2026-12-23 (after the merges)](#playtest-2026-12-23-after-the-merges): 3 open
 - [Pickups in one trip — 2026-12-23](#pickups-in-one-trip--2026-12-23): 4 open (no text changes; 1 question)
@@ -79,6 +80,85 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Stages](#stages): 0 open
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
+
+## Hip rig hand controls — 2026-12-23
+
+Rig redesign step 4 ([hip.md](rig-redesign/hip.md) §2, less the jig; decisions A1–A7, B9,
+D1, D3, D5). The hip rig's taps and cubes are gone: each mechanism has one handle you hold
+E on and move, and the row's handle glows when the manual needs it, only once it can go
+that way (A6). Play it from `./play.command -- --stage=hip_frame` (then hip_waist, hip_armour).
+
+What you do now:
+- **Socket stand** (a hand wheel on each stand's outboard trunnion, lamp on a post on the
+  pedestal): hold E and circle the mouse clockwise, three turns stands the socket upright;
+  anticlockwise turns it back. The socket's ghost upright shows where it goes.
+- **Keel slide** (a black T-bar on the drawer's yellow pull arm, at the hip's front): hold
+  E and step back to draw the carriage out 1.3 m; walk it in and it goes stiff over the
+  last 50 mm and seats the keel. The drawer runs on three-stage rails over a slide bed
+  between the heavy module rig's feet; its lamp rides the arm.
+- **Service plug, Cassette plug ×2** (pin handles on the robot): push home along the line,
+  the last 15 mm snaps; let go part-way, it springs back out. A seated plug held near home
+  stays seated.
+- **Twist lock, Tilt lock** (pin handles on the waist): the same. Their manual rows were
+  blank and never glowed before; now they cue their pin. The tilt lock row also never
+  tracked, because the lean cradle's crane page counted as done without it: the page now
+  waits for the lock.
+- **Captive screws** stay taps (A7): "Captive screw: Fasten", E per screw.
+- **Heavy module rig:** UP / STOP / DOWN are cut (B9); INSERT stays hidden until both legs
+  dock. Hip rig floating pieces 4 → 0 (`rig_support_chain_test`).
+
+To judge in play:
+- [ ] The socket stand wheel: three turns, its place on each stand (the right wheel stays
+  outboard; the inboard move was part of B10, superseded with the jig).
+- [ ] Walking the keel T-bar out and in: speed, the stiff last 50 mm, whether you lose it.
+- [ ] Plug and pin feel: the snap home, the spring back, whether the short line is easy to
+  hit. The tilt lock's stand on the right gallery looks steeply up at the pin.
+- [ ] The robot-side pins have no lamp (the coupling or lock state shows on the part);
+  say if one is wanted.
+
+New player text, **awaiting approval** (names and verbs are D1/D3; goals are D5):
+- [ ] Manual rows, in the leg's approved "name: verb it" form: "Socket stand: turn it
+  upright" (was "Hip rig: Turn the socket stand upright"), "Keel slide: pull it out", "Keel
+  slide: push it in to seat the hip keel" (were "Hip rig: Pull the keel slide out" / "Run the
+  keel slide in"), "Service plug: push it in", "Cassette plug: push it in" (were "Hip rig:
+  Couple the service couplings / cassette lower end / cassette upper tails"), "Twist lock:
+  push it in", "Tilt lock: push it in" (were blank). hip.md §7 proposed "Push the service
+  plug in" etc.; the leg form was used so both rigs read alike.
+- [ ] Refusal on the keel slide's T-bar when the keel isn't the pelvis's newest step:
+  "Remove the ‹part› first." (the newest step's part, as Z would take it off).
+
+Approved by decision and built (D1, D3, D5):
+- [x] Prompt names "Service plug", "Cassette plug" (both ends), "Twist lock", "Tilt lock";
+  "Socket stand", "Keel slide" kept. Verbs "Turn", "Push" / "Pull" after "Hold E".
+- [x] Goals: "Push the slide in under the pedestal." (was "Run the slide in …"); "Fit a
+  service block to each housing front and plug them in." (was "… and couple them."); "Fit a
+  coupling set to each side of the cradle, then plug in the cassette's upper end." (was
+  "… then couple the cassette's upper tails.").
+- [x] Cut: "Turn upright" / "Turn bowl-up", "Pull out" / "Run in", "Couple" / "Uncouple",
+  "Waist: Insert / Pull out twist / tilt lock pin" prompts; UP, STOP, DOWN and "Raise heavy
+  module rig" / "Stop rig" / "Lower heavy module rig" (B9).
+
+Rewording to the rules (no sheet needed; object in play), old → new:
+- "Wait for the stand to stop." → "Wait for the socket stand to stop."
+- "Wait for the rig to stop." → "Wait for the keel slide to stop."
+- "Run the keel slide in instead." → "Push the keel slide in instead."
+- "Turn the stand bowl-up first." → "Turn the socket stand bowl-up first."
+- "Hip rig: Fasten the captive screws" → "Fasten the captive screws" (the row names no
+  machine; the screws are the thing).
+
+Not built, with reasons:
+- Screws as hold-to-drive (hip.md row 9) and the "Screw · Tighten" prompt: A7 keeps captive
+  screws as taps and D1 keeps "Fasten", so the D3 name "Screw" wasn't applied either.
+- INSERT as a handle (row 13): B9 keeps it a key, hidden until both legs dock.
+- The §3 look pass (ring cradles, sills, jack towers), the kit GLBs and the Astra heroes:
+  separate look sessions. Handles are rig_controls' procedural models; rig_controls gains
+  "pin" and "tbar" grab forms.
+- Fit-then-fasten pages stay separate pages (the open cross-page question in "Pickups in
+  one trip").
+
+Evidence: `hip_rig_cue_test` (new, routine) walks every hip rig row of the three hip chapters
+from the hip_frame boundary with no page pinned, cueing and working each by real input
+(172 checks). Geometry review hip_frame, hip_waist, hip_armour and pelvis: 0 failing.
 
 ## Leg rig hand controls — 2026-12-23
 

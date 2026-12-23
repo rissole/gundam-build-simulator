@@ -6,6 +6,17 @@
 > rack beside it and its kit cart (rows 7–8, needs-a-yes 2 and 4, the P2 prompt, the jig
 > strings and manual rows) no longer applies.
 
+> **Controls built 2026-12-23** (rig redesign step 4,
+> [checklist](../robot-workshop-playtest-checklist.md#hip-rig-hand-controls--2026-12-23)):
+> rows 1–6 and 10–12 of §2 (two hand wheels on the socket stands, the keel drawer's T-bar
+> grab, three plug grabs, two waist pin grabs, the height keys cut), with ghosts, guarded
+> sweeps for the stands and the drawer, and the drawer's slide bed and telescopic rails so
+> nothing floats (hip rig floating pieces 4 → 0). **Not built, by decision:** row 9 (the
+> screws stay taps, A7); row 13 (INSERT stays a key, hidden until both legs dock, B9); the
+> right wheel's move inboard (part of B10, superseded with the jig). **Not built, out of this
+> step's scope:** the §3 structure and look pass (ring cradles, sills, jack towers, galleries
+> already done by the platform kit), the kit GLBs, and the Astra heroes.
+
 Phase 2, 2026-12-23. Research and design only; nothing built. Follows
 [language.md](../language/language.md) (binding). Positions are on main after the
 reorganise merge (`9894676`). Sketch: [sketch.svg](sketch.svg).
