@@ -8,6 +8,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 [archive](history/playtest-checklist-archive-20261218.md).
 
 - [Foot rig and sole pallets look — 2026-12-23](#foot-rig-and-sole-pallets-look--2026-12-23): 13 open (no text changes; 4 questions; look to judge)
+- [Foot cradle look — 2026-12-23](#foot-cradle-look--2026-12-23): 11 open (no new strings; the beam fold, B3, isn't built and needs a decision; branch only)
 - [Hip rig hand controls — 2026-12-23](#hip-rig-hand-controls--2026-12-23): feel to judge
 - [Leg rig hand controls — 2026-12-23](#leg-rig-hand-controls--2026-12-23): feel to judge
 - [Playtest 2026-12-23 (after the merges)](#playtest-2026-12-23-after-the-merges): 4 open
@@ -191,6 +192,59 @@ Questions (recommendations in the branch report): open the pit over the lift dec
 covered; move the cradle's pivot to the sole datum so the bogie stands still in the turn (the
 low turn through the bogie goes with it); whether the chain tray clashes with the folded clamp
 beams (B3); the rest's solid rails.
+
+## Foot cradle look — 2026-12-23
+
+Rig look pass, the Foot cradle ([design](rig-redesign/foot.md#foot-jig), with what differs from
+its table listed under it). The cradle's boxes are replaced by real structure, drawn from the
+layout data by `scripts/foot_cradle_look.gd`.
+
+What changed:
+- **Roll head:** a slate column on a base plate with six anchors and a grout pad; the head
+  carriage plate on two guide rails; the slewing ring with its gearbox and motor; a bracket
+  under the Foot roll lever's valve block and a hose pair clipped up the column to the motor.
+- **Beam frame:** the ring's yellow rotor carries a hub plate, the yoke and both clamp beams
+  (root haunch, gussets, a steel rail on top). The rear jaws are black blocks in yellow holders
+  on a jaw bar per side; the bars slide 60 mm with the Rear clamps handle. A shaft along each
+  beam and a tie rod at the yoke join the two sides. STOW stops carry striped faces.
+- **Toe carriage:** the bar rides four blocks on the beam rails, with a slide and backstop for
+  each black toe jaw. A lead screw runs along the west beam from the handwheel's gearbox to a
+  bearing block and turns with the wheel; the carriage's nut rides it.
+- **Core prop:** a yellow column through a deep slate coaming, with black caps on its pads.
+- **Pit:** four slotted floor plates inside a 50 mm yellow nosing, striped bands on the floor
+  at both ends, and a duct cover from the pit to the Core prop's post.
+- **Kit table:** a steel parts table (legs on foot plates, aprons, a lower shelf, a black mat).
+  Same footprint, same 0.80 m top, same collision.
+- No new strings, none reworded or removed (old → new: nothing). No save change, no manual
+  change, no control changes. Collision is unchanged: the roll head, both beams, the toe
+  carriage bar and the kit table's box. The handles, lamps and the prop's post are still the
+  pilot's and are swapped by the handle kit.
+- **Not built: the beam fold (B3).** Neither the swing beside the pallet nor option A fits
+  pallet #1: the pallet is 1.60 m wide and the beams are 1.41 m apart, 52 mm above it, and its
+  lift lugs are flush with the beams' outer faces
+  ([numbers and options](rig-redesign/foot.md#look-pass-finding-2026-12-23-neither-fold-fits-pallet-1)).
+  The fold stays automatic. The designed strings "Clamp beams", "Clamp beams: lower" and "Lower
+  the clamp beams first." were **not** added.
+
+Checked: routine `foot_jig_input_test`, `foot_rig_test`, `rig_support_chain_test` (the cradle
+must now declare its pieces; each is walked to the floor at home, rolled 90° with the carriage
+at STOW and the prop up, and at JOINED with the jaws open; 0 floating), `workshop_smoke_test`,
+`placement_approach_test`, `workshop_surfaces_test`, `foot_aim_visibility_test` (728 aim
+points), `run_review.py` (data rules, the cases the diff touches, the geometry review of the
+four foot stages). Measured 11.3k triangles and 30 draw calls (budget 50k and 30). An agent
+looked at windowed screenshots beside the concept; you haven't seen them.
+
+- [ ] Walk round the cradle from the kit table side, the heel end and the east. Does it read as one machine standing on the floor? Compare with `rig-redesign/concepts/hero-foot.jpg`: the beams are today's slim 95 × 160 section, so the frame is lighter than the picture.
+- [ ] Roll the foot to 90° and back. The rotor, hub plate, yoke and beams turn together; the ring's small pinion stays still. Does the roll read as driven by the ring?
+- [ ] Turn the toe carriage wheel. The screw turns and the carriage rides its rails between the striped STOW stops and JOINED. Does the screw read as what moves it?
+- [ ] Open and close the Rear clamps and the Toe clamp. The jaw bars slide 60 mm and the toe jaws 50 mm. The shafts and arms that join the two sides don't turn. Is that enough, or should the linkage move?
+- [ ] Raise the Core prop. Does the column read as coming up through the floor, or does it want a visible cylinder?
+- [ ] The pit is a slotted plate at floor level, not an open pit: the hangar floor is solid and you walk across it, and the sole support still passes through it. Acceptable, or should the pit become a real hole (a floor cut-out and collision change)?
+- [ ] The head carriage plate is slate, where the design table said yellow: it never moves, and yellow means it moves. Agree?
+- [ ] The roll head column is 1.2 m wide (its collision box), not the 0.9 m in the design table. Does it look too heavy?
+- [ ] Stand at the wheel and at each toggle in the west aisle. The gearbox, shafts and jaw bars are new bulk on the west beam with no collision. Does anything pass through you or hide a handle, at 0° and rolled?
+- [ ] Open the rear clamps with the sole support raised. The beam frame still drops through the pallet and floor (B3 isn't built), and the head keeps a bare yellow faceplate. The ring, the head plate and the faceplate don't collide, so you can walk into them. Choose for B3: a narrower pallet #1 (then option A as designed), a beam frame that tips up like a drawbridge (mock: an agent screenshot), or keep it automatic.
+- [ ] Take a part from the kit table and put one back. Same top height and the same collision box; the shelf underneath is visual only. Anything in the way?
 
 ## Hip rig hand controls — 2026-12-23
 

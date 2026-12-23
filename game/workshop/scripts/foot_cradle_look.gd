@@ -15,6 +15,8 @@ const KIT_DIR := "res://assets/rig-kit/"
 ## Rig kit paint names -> finish roles.
 const PAINT := {"slate":"frame","deep_slate":"foundation","deck":"deck","yellow":"moving","ochre":"rail",
 	"steel":"metal","steel_thread":"metal","bronze":"metal","graphite":"grip","rubber":"grip"}
+## Rig kit node -> the part of its fitting it belongs to (file names, never shown).
+const PARTS := {"SlewingRing":"stator","Pinion":"stator","Rotor":"rotor","RailCarriage":"rail","Carriage":"block"}
 const HOSE := .0125
 ## One hazard tile: two 100 mm bands at 45 degrees (language B1).
 const BAND_TILE := .2828
@@ -55,7 +57,9 @@ func build(jig: Node3D) -> void:
 	_kit_table()
 	finish()
 	begin(jig.roll_pivot,"FootCradleRotor")
-	fitting("ring_rotor","slewing_ring",Transform3D(Basis.IDENTITY,Vector3(0,0,mount-z0)),"ring_stator",["Rotor"],["steel"])
+	fitting("ring_rotor","slewing_ring",Transform3D(Basis.IDENTITY,Vector3(0,0,mount-z0)),"ring_stator","rotor",["steel"])
+	# The yoke's hub plate is the rotor's face: it stays when the beams fold away.
+	tube("yoke_hub",Vector3(0,0,rotor_face),Vector3(0,0,rotor_face+.03),.34,"moving","ring_rotor",20)
 	finish()
 	_beam_frame(jig)
 	_jaw_bars(jig)
@@ -123,19 +127,19 @@ func plate(id: String, center: Vector3, size: Vector3, role: String, carried_by:
 	_add(role,Geometry.box(size,ROLES[role][2],{"1+":pockets}),xf)
 	_piece(id,xf,size,carried_by,role)
 
-## A rig kit GLB merged into this group's finishes at `xf`: the kit nodes
-## named in `only` (its fixed body, or one moving part), less the paints in
-## `drop`. One piece, the box round what was taken.
-func fitting(id: String, file: String, xf: Transform3D, carried_by: String, only: Array, drop: Array = []) -> void:
+## A rig kit GLB merged into this group's finishes at `xf`: one `part` of it
+## (PARTS: its fixed body, or one moving part), less the paints in `drop`.
+## One piece, the box round what was taken.
+func fitting(id: String, file: String, xf: Transform3D, carried_by: String, part: String, drop: Array = []) -> void:
 	var bounds := AABB();var found := false
-	for part: Dictionary in _fitting(file):
-		if not part.node in only or part.paint in drop:continue
-		_add(PAINT[part.paint],part.mesh,xf*part.xf)
-		var part_box: AABB = part.xf*part.mesh.get_aabb()
-		bounds = bounds.merge(part_box) if found else part_box
+	for surface: Dictionary in _fitting(file):
+		if PARTS.get(surface.node,"") != part or surface.paint in drop:continue
+		_add(PAINT[surface.paint],surface.mesh,xf*surface.xf)
+		var box: AABB = surface.xf*surface.mesh.get_aabb()
+		bounds = bounds.merge(box) if found else box
 		found = true
 	if not found:
-		push_error("Rig kit %s has none of %s"%[file,str(only)]);return
+		push_error("Rig kit %s has no %s"%[file,part]);return
 	_piece(id,xf*Transform3D(Basis.IDENTITY,bounds.get_center()),bounds.size,carried_by,"frame")
 
 static func _fitting(file: String) -> Array:
@@ -246,10 +250,10 @@ func _roll_head(jig: Node3D) -> void:
 	var along := Basis(Vector3(0,1,0),Vector3(0,0,1),Vector3(1,0,0))
 	for side: int in [-1,1]:
 		var name := "w" if side < 0 else "e";var x: float = ax+side*.40
-		fitting("head_rail_"+name,"rail_carriage",Transform3D(along*Basis.from_scale(Vector3(.94,1,1)),Vector3(x,.99,face)),"head_column",["RailCarriage"])
-		for k in 2:fitting("head_block_%s%d"%[name,k],"rail_carriage",Transform3D(along,Vector3(x,.74+.56*k,face)),"head_rail_"+name,["Carriage"])
+		fitting("head_rail_"+name,"rail_carriage",Transform3D(along*Basis.from_scale(Vector3(.94,1,1)),Vector3(x,.99,face)),"head_column","rail")
+		for k in 2:fitting("head_block_%s%d"%[name,k],"rail_carriage",Transform3D(along,Vector3(x,.74+.56*k,face)),"head_rail_"+name,"block")
 	box("head_plate",Vector3(ax,(.62+ay+.55)/2,face+.106),Vector3(1.0,ay+.55-.62,.04),"frame","head_block_w0",Basis.IDENTITY,.006)
-	fitting("ring_stator","slewing_ring",Transform3D(Basis.IDENTITY,Vector3(ax,ay,mount)),"head_plate",["SlewingRing","Pinion"])
+	fitting("ring_stator","slewing_ring",Transform3D(Basis.IDENTITY,Vector3(ax,ay,mount)),"head_plate","stator")
 
 ## The pit under the cradle: a slotted floor plate in four panels inside a
 ## 50 mm yellow nosing, striped bands on the floor at both ends, the core
@@ -320,9 +324,9 @@ func _beam_frame(jig: Node3D) -> void:
 	var beam_top := by+bh/2;var beam_low := by-bh/2;var outer := bx+bw/2;var inner := bx-bw/2
 	var r := rotor_face
 	begin(jig.beams,"FootCradleBeams")
-	# Yoke: hub plate on the rotor, a web down to the cross member. It stays
-	# clear of the ring's gearbox and motor through the whole 90 degree roll.
-	tube("yoke_hub",Vector3(0,0,r),Vector3(0,0,r+.03),.34,"moving","ring_rotor",20)
+	# Yoke: bolted to the hub plate on the rotor, a web down to the cross
+	# member. It stays clear of the ring's gearbox and motor through the whole
+	# 90 degree roll.
 	for k in 12:bolt(Vector3(cos(TAU*k/12)*.29,sin(TAU*k/12)*.29,r+.03),Vector3.BACK)
 	prism("yoke_web",PackedVector2Array([Vector2(-.22,-.2),Vector2(.22,-.2),Vector2(.45,beam_top+.02),Vector2(-.45,beam_top+.02)]),Transform3D(Basis.IDENTITY,Vector3(0,0,r+.045)),.03,"moving","yoke_hub")
 	box("yoke_cross",Vector3(0,by,r+.09),Vector3(2*outer,.20,.12),"moving","yoke_web",Basis.IDENTITY,.008)

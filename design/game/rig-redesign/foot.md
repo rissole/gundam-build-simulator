@@ -6,9 +6,13 @@ below), the foot rig's three console levers (B1), the D2 names (sign FOOT CRADLE
 roll; no "jig" in player text) and A6 (the console levers glow when cued). A4 and A5 hold:
 one lamp per handle, no camera kick. **Not built:** B2 (crane pallet #1 straight off the
 Foot clamp) wasn't feasible as approved: pallet #1 stands on end in the Foot clamp and the
-crane lifts only flat loads from above. The user chose A, keep T06 (2026-12-23). Also not
-built: the
-beam fold (B3) and the look, for the foot look pass.
+crane lifts only flat loads from above. The user chose A, keep T06 (2026-12-23).
+
+**Built in the look pass (2026-12-23):** the Foot cradle's structure and look, every row of
+the [Foot jig table](#foot-jig) (`scripts/foot_cradle_look.gd`; what differs from the table
+is listed under it). **Not built: the beam fold (B3).** Neither the swing beside the pallet
+nor option A fits today's pallet #1, so the fold stays automatic until the user chooses
+again ([finding](#look-pass-finding-2026-12-23-neither-fold-fits-pallet-1)).
 
 **Look built 2026-12-23:** every row of the
 [foot rig](#foot-rig) and [sole pallets](#sole-pallets) tables, drawn by
@@ -253,6 +257,42 @@ All are kept. "Today" is how the mechanism works now; "Proposed" is the change, 
    - Rejected: no fold at all. The shells' lowest edge (0.20 m above the sole datum)
      would clear the beams only if they dropped 25 mm. But the west handles at hip height
      would then bury the outer guard's aims.
+   <a id="look-pass-finding-2026-12-23-neither-fold-fits-pallet-1"></a>
+   **Look pass finding (2026-12-23): neither fold fits pallet #1.** Decision B3 was "A, in the
+   foot look pass; first try the beams swinging down beside the pallet". Neither was built.
+   Distances are from the cradle's centreline (x 14.10), from `foot_jig.beams` and
+   `workshop.rail.pallet` in `assets/workshop-layout.json`:
+
+   | | Across | Height | Along |
+   |---|---|---|---|
+   | Clamp beams | 0.705–0.80 | 0.60–0.76 | z 1.75–6.2 |
+   | Pallet #1 at HANDOVER | 0–0.80 | 0.398–0.548 | z 2.75–6.25 |
+   | Its lift lugs | 0.80–0.95 | top 0.648 | z 2.99–3.11 and 5.89–6.01 |
+   | Its pins | 0.80–1.05 | | z 5.24–5.36 |
+   | Pit | 0–1.10 | | |
+   | West aisle | kit table edge 1.85, stand 1.55 | | |
+
+   - **The swing.** Each beam lies over the pallet's outer 95 mm, 52 mm above it. The lugs are
+     flush with the beams' outer faces and stand 48 mm above their undersides, so a beam that
+     turns outward or down meets them at once. To hang beside the pallet a beam has to end
+     outside the pins (past 1.05), but the pit ends at 1.10 and a beam is 0.095 wide before
+     its jaws, and the west beam carries the handwheel, gearbox and both toggles 0.25–0.30 m
+     outboard. West of the pit is the 1.05 m aisle the player stands in. The toe carriage bar
+     and the lead screw also tie the two beams together.
+   - **Option A.** The CLEAR lift raises pallet #1 0.3 m "so pallet #1 rises above the beams",
+     but the pallet is 1.60 m wide and the beams are 1.41 m apart: it meets their undersides
+     after 52 mm. Lowering the beams first meets the pallet the same way. The CLEAR stop and
+     the Clamp beams lever (and its three strings) were therefore not added, and
+     `foot_carrier.gd` wasn't touched.
+   - **What would work, each needing a yes:**
+     1. *Narrow pallet #1* to under 1.41 m, with its lugs and pins inboard. Then A works as
+        designed. It changes the sole pallets, the foot rig's cradle, the leg rig's Foot
+        clamp, the stores and the crane points.
+     2. *Tip the beam frame up* about the yoke, like a drawbridge (one lever on the roll
+        head). On paper it clears the pallet, lugs, pins, bogie, pit and kit table; the tips
+        reach about 5 m, and the right-arm store crane trip passes between the raised beams
+        with only 25–45 mm. A new mechanism, worked out on paper and not checked in a test.
+     3. *Keep it automatic* (B), as now.
 2. **Foot rig reworked to three axes,** with each lever driving one axis:
    - lift H: PARKED −1.355 / HANDOVER 0 / TRAVEL +1.8 / LOW at the seat;
    - drive D: 0 / BACK-OFF 3.65 / LEG RIG 4.1;
@@ -293,6 +333,47 @@ Colours follow language B1.
 | Prop post (H2) | P1 post. A hose pair runs down its back into a floor duct cover to the pit lip, then to the prop cylinder | Floor | Slate |
 | Pit | Liner, slotted grating plate, **50 mm yellow nosing** (replaces the lip strips), striped floor bands at both ends (the roll sweep ends) | Floor | Deep slate |
 | Kit table | Steel parts table: SHS 60 legs on base plates with levelling feet, an apron, a deck top with a black rubber mat, and a lower shelf. Footprint and 0.80 top unchanged | Floor | Slate frame, deck grey top |
+
+**As built (look pass, 2026-12-23).** `scripts/foot_cradle_look.gd` draws every row from the
+`foot_jig` layout data with the platform kit's builder: merged per finish, one mesh per group
+that moves as one (fixed frame, ring rotor with the yoke's hub plate, beam frame, each rear jaw
+bar, toe carriage, core prop), bolt heads as one MultiMesh per group. The slewing ring and the
+head's guide rails are the rig kit GLBs, merged into the same meshes. Measured: 11.3k triangles
+and 30 draw calls (28, plus the FOOT CRADLE sign's 2), against 50k and 30; the handles are
+counted separately (language B9). Collision is unchanged: the roll head, both beams, the toe
+carriage bar, and the kit table's box. `rig_support_chain_test` requires the pieces and walks
+each to the floor at home, rolled 90° with the carriage at STOW and the prop up, and at JOINED
+with the jaws open. What differs from the table:
+
+- **Column 1.2 m wide, not 0.9.** The table also says "the same solid", and the solid is
+  1.2 × 1.5 × 0.5 with H1 on its toe-end face at the west corner. The base plate is the
+  column's footprint plus 0.10 m all round, on a 20 mm grout pad.
+- **Head carriage slate, not yellow.** It is locked (decision 1A isn't built), and language B1
+  keeps yellow for what moves. Its rails and four carriage blocks sit behind the plate; only
+  the rails' lower 0.1 m shows.
+- **Rear clamp linkage is drawn, not animated.** A torque shaft runs along each beam's outer
+  lower corner, with a lever arm at each end and a tie rod across at the yoke (the table's
+  push rods and bell crank). The jaw bars, shoes and the west bar's plunger move with H5; the
+  shafts and arms don't turn.
+- **The ring's pinion doesn't spin** and the rotor's own bolts are left out (the yoke's hub
+  plate covers them).
+- **The pit is a slotted plate, not an open pit.** The hangar floor is opaque and continuous,
+  so the liner and anything under y 0 can't be seen; the sole support still passes through the
+  plate as it passes through the floor today. The plate is four deck panels inside the 50 mm
+  nosing (y 0.003–0.016 over x 13.0–15.2, z 2.65–7.25). If the foot rig's lift deck is drawn
+  at floor level it will coincide with it.
+- **No prop cylinder.** It would sit under the opaque plate, and a 1.74 m stroke doesn't fit a
+  single-stage cylinder in a 1.8 m pit. The column runs in a deep slate coaming round the pads
+  (its north wall is the guide), through a dark well.
+- **Prop post hoses:** the look draws the floor duct cover from the pit nosing to the post's
+  base. The post body and the hoses down its back belong to the handle kit's post.
+- **Jaw and pad faces are whole black blocks** in yellow holders (the jaws keep their exact
+  layout size, which the clearance tests read).
+- **Kit fittings used:** `slewing_ring` and `rail_carriage` only. The lead screw (one raised
+  thread, turning with the wheel), its gearbox, bearing block and nut, and the valve block's
+  bracket are drawn here; the valve block itself is the lever's.
+- **Folded (still automatic):** the beam frame sinks under the floor as before. The rotor and
+  the yoke's hub plate stay on the ring, so the head reads as an empty faceplate.
 
 ### Foot rig
 

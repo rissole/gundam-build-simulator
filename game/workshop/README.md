@@ -69,6 +69,16 @@ selector, hand wheel, toggle clamp, grab handle) that you hold E on and move
 `foot_jig_input_test` does the same for the foot jig and the console's lift.
 Design: [language](../../design/game/rig-redesign/language.md) Part A.
 
+**Foot cradle look.** `scripts/foot_cradle_look.gd` draws the Foot cradle from the
+`foot_jig` layout data with the platform kit's builder: the roll head on its base
+plate, the slewing ring, the yoke and clamp beams, the rear jaw bars, the toe
+carriage and its lead screw, the core prop, the pit plate and the kit table. It
+merges per finish, one mesh per group that moves as one, with bolt heads as a
+MultiMesh, and merges the rig kit GLBs it uses from `assets/rig-kit/` (copies of
+`models/rig-kit/output/`). It adds no collision: `foot_jig.gd` keeps the cradle's
+solids and builds the handles. `rig_support_chain_test` requires its pieces and
+walks each to the floor at both ends of every travel.
+
 **Hip rig.** The hip is built on the heavy module rig ([design](../../design/torso/hip-build-design.md)).
 Its equipment (`scripts/hip_rig.gd`) has these controls: each socket stand's wheel
 turns the stand over, a lever runs the keel slide out or in, couplings plug in the
