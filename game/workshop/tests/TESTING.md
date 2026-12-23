@@ -248,7 +248,9 @@ repeats the states with a leg on the rig from `right_leg_dock`.
 every stroke and allows no piece more than 2 mm into another moving group, a handle, a
 person at a handle, a full socket (turned every 5°, lifted out, landing on the hip), the keel on the
 drawer or the rack's loads. It also searches for same-facing coplanar faces and holds the budget.
-`hip_rig_look_built_test` (staged from `hip_armour`) reads the rig against the built hip and its lift.
+`hip_rig_look_built_test` (staged from `pelvis`) reads the rig against the finished hip and its lift, and
+`hip_rig_look_inserts_test` (from `pelvis`) with each later module's insert fitted. Each prints, without failing,
+the clashes that need a mechanism or layout change.
 
 ## Look-demo equipment clearance
 

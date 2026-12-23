@@ -115,7 +115,8 @@ and the other members in every machine state, so a new piece must clear them all
 keeps their solids), and for `hip_rig.gd` the keel drawer, both socket stands and the
 heavy-part rack. `turn` and `pose_jaws` follow the strokes. The hip's columns and jaws hang under
 `bulky_insert_pelvis`, so they go when another insert is fitted. `hip_rig_look_test` (sockets, keel, rack, handles,
-coplanar faces, budget) and `hip_rig_look_built_test` (the built hip) read every piece along every stroke.
+coplanar faces, budget) and `hip_rig_look_built_test` (the finished hip) read every piece along every stroke;
+`hip_rig_look_inserts_test` reads the rig with each later module's insert, whose seats are drawn with it.
 
 **Hip rig.** The hip is built on the heavy module rig ([design](../../design/torso/hip-build-design.md)).
 Its equipment (`scripts/hip_rig.gd`) has these controls: each socket stand's wheel

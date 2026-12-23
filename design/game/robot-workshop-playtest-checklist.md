@@ -224,29 +224,31 @@ the wheel specs take `"standoff"` and a bearing block stands on the pedestal; th
 Rig look pass ([hip rig members](rig-redesign/hip.md#members-by-machine), palette B13;
 [what differs from it](rig-redesign/hip.md#structure-as-built-2026-12-23)). The boxes of the heavy
 module rig, keel drawer, socket stands and heavy-part rack are replaced by drawn structure.
-Controls, travel, solids, text and saves are as they were.
+Controls, travel, text and saves are as they were, and the solids but one: the slab under each socket stand
+is 13.5 mm high, not 80.
 
-- **Heavy module rig:** sills on anchored plates, two screw jacks under a crossbeam, a column behind
+- **Heavy module rig:** sills on anchored plates, a yellow crossbeam on two screw jacks, a column behind
   each side with a bracket and black saddle, yellow top jaws on rails, each side on a cylinder.
 - **Keel drawer:** a braced slide bed, steel telescopic rails, a yellow carriage with black saddles,
-  a striped stop, floor bands along its way out.
-- **Socket stands:** slate A-frames with bearings; a yellow ring cradle turns with the socket.
+  floor bands along its way out.
+- **Socket stands:** slate A-frames with bearings; a yellow ring cradle turns with the socket, over a
+  shallow dark well.
 - **Heavy-part rack:** welded stands with black pads; the lean cradle now stands on four posts.
 - **Every kit deck and stair:** nosings stand 1 mm proud, so yellow and grey no longer flicker.
 - No new or changed strings.
 
-Checked by tests: clearances along every stroke, against the sockets, the keel, the built hip and the
-handles; support to the floor; coplanar faces; budget. An agent looked at screenshots at eye height from
+Checked by tests: clearances along every stroke, against the sockets, the keel, the finished hip, the
+later modules' inserts and the handles; support to the floor; coplanar faces; budget. An agent looked at screenshots at eye height from
 each control's stand, both galleries and all round. To judge in play:
 - [ ] Do the rig, stands and drawer read as real machines, and as the same family as the leg rig?
 - [ ] Bowl-up, the cradle's ring stands 1.8 m up over the bowl. Is it in your way when fitting the liner?
 - [ ] Does the cradle convince you that it holds the socket while it turns?
-- [ ] Does the black mat under each stand look right with the lugs swinging down into it?
+- [ ] Do the lugs look like they turn down into the well under each stand, rather than into the floor?
 - [ ] Any flicker or frame drop between the galleries with the hip on the rig?
-- [ ] **Question:** the hip lifts off through its saddles and top jaws, as before. Should they draw back
-  first (about 0.55 m, a mechanism change)?
-- [ ] **Question:** the socket's lugs dip 0.065 m into the floor as it turns, as before. Raise the stands'
-  pivot (at least 0.07 m, moving the wheel with it)?
+- [ ] **Question:** the hip lifts off through its saddles and top jaws, as before. Drawing them
+  straight back does not clear it. Change how the rig holds it?
+- [ ] **Question:** the socket's lugs are 25 mm under the floor bowl-up, and up to 65 mm as it turns, as before.
+  Is the drawn well enough, or raise the stands' pivot (at least 0.07 m, moving the wheel with it)?
 
 ## Leg holding equipment look — 2026-12-23
 

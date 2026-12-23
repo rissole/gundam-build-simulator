@@ -217,16 +217,19 @@ last seated at, as the slide already does.
 
 ### Structure, as built (2026-12-23)
 
-`scripts/hip_rig_look.gd`, look only: solids, travel, handles, prompts and saves are unchanged.
-29.4k triangles in 14 draw calls. Where it differs from the list above, and why:
+`scripts/hip_rig_look.gd`, look only: travel, handles, prompts and saves are unchanged. One solid
+changed: the slab under each socket stand went from 80 to 13.5 mm, the floor of the well drawn there.
+41.5k triangles in 14 draw calls. Where it differs from the list above, and why:
 
 | Design | Built | Why |
 | --- | --- | --- |
 | Insert posts under the crossbeam's pads, on the jacks' crossbeam | A box column behind each side, bolted and gusseted to the sill, with a deep bracket reaching in to the saddle | The hip's sockets fill the space under the pads from y 0.55 to 1.3 |
-| Crossbeam 0.20 m deep | 0.16 m (top at 0.54), with two seats at 0.58 for the other modules' inserts | The hip's lower lugs hang to 0.545 |
+| Crossbeam 0.20 m deep, slate | 0.16 m (top at 0.54), yellow | The hip's lower lugs hang to 0.545; it is what the jacks lift, and slate was too dark under the hip |
+| Jack towers under the crossbeam | Screw jacks outside its ends (deck to 0.62), nuts on the beam's ends, one cross shaft | 0.14 m is all there is between deck and beam; outside, the hip's lugs hang to 0.65 |
+| Seats for the other inserts on the crossbeam | Drawn with each insert (chest, core, backpack) | They stand where the hip's lugs hang |
 | Four jaws, a cylinder each | Each side's two pads on one yellow arm, one cylinder a side | The pair always moves together, and the hip's rear links leave one 0.12 m gap to reach through |
-| Stand pedestals on a shared C150 base frame | Each pedestal on its own anchored footing, a black mat between | The socket's lugs swing through where the frame would be |
-| Ring cradle at trunnion height | Ring 0.7 m below the socket (over the bowl when bowl-up), on two arms, four posts up to pads under the bolt flange | A ring at the trunnions would trap the lugs when the crane lifts the socket out |
+| Stand pedestals on a shared C150 base frame | Each pedestal on its own anchored footing, a shallow dark well with a rim between | The socket's lugs swing through where the frame would be |
+| Ring cradle at trunnion height | A 0.10 m deep channel ring 0.7 m below the socket (over the bowl when bowl-up), on two arms, four posts up to pads under the bolt flange | A ring at the trunnions would trap the lugs when the crane lifts the socket out |
 | Stencil on the west sill | Left off | No new text; the machine's sign shows with its INSERT key |
 | Spigot ring under the bearing | Four black pads | The bearing's plate is flat underneath |
 
@@ -234,9 +237,15 @@ Two clashes are older than the look and need a mechanism change, so they stay:
 
 - **Lifting the hip off:** it goes straight up through the saddle brackets and the raised top
   jaws, as it went through their solids (the crane's sweep leaves the rig's own hardware out).
-  The rear links and socket lugs are in the way; saddles and jaws would have to draw back about 0.55 m.
-- **Turning a socket:** its lugs reach 1.17 m from the pivot and the pivot is 1.10 m up, so they pass 0.065 m
-  under the floor (over the mat). The pivot would have to be at least 0.07 m higher.
+  The rear links and socket lugs are in the way. Drawing the saddles and jaws straight back does not
+  clear it (tried to 0.7 m).
+- **Turning a socket:** its lugs reach 1.17 m from the pivot and the pivot is 1.10 m up. Bowl up, at
+  rest, they are already 25 mm under the floor; 20° into the turn they are 65 mm under, and they come
+  clear at about 38°. They go down into the drawn well. To clear the floor the pivot would have to be at
+  least 0.07 m higher.
+
+The keel drawer, pushed in, stands where the chest, core, head baseplate and crown need to be on this rig.
+That is older than the look too, and after the demo; `hip_rig_look_inserts_test` prints what meets.
 
 ### Today's defects and how each goes away
 
