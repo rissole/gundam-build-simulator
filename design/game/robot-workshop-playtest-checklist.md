@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Foot rig and sole pallets look — 2026-12-23](#foot-rig-and-sole-pallets-look--2026-12-23): 11 open (no text changes; 5 questions; look to judge)
+- [Foot rig and sole pallets look — 2026-12-23](#foot-rig-and-sole-pallets-look--2026-12-23): 13 open (no text changes; 4 questions; look to judge)
 - [Hip rig hand controls — 2026-12-23](#hip-rig-hand-controls--2026-12-23): feel to judge
 - [Leg rig hand controls — 2026-12-23](#leg-rig-hand-controls--2026-12-23): feel to judge
 - [Playtest 2026-12-23 (after the merges)](#playtest-2026-12-23-after-the-merges): 4 open
@@ -92,14 +92,21 @@ as they were.
 What changed:
 - **Bogie:** a yellow frame 1.30 m wide (was 1.5; its solid box and the cradle's crossbar are
   narrowed with it) on four flanged steel wheels with bearing caps, striped end beams with rubber
-  buffers, and the drive motor, gearbox, hydraulic tank and valve block in the rear bay. The
-  front bay stays open: the core prop comes up through it. Nothing between the wheels hangs
-  lower than 60 mm, so the bogie clears the core prop's 50 mm coaming (foot cradle look pass).
-- **Mast:** three yellow stages (0.20, 0.16, 0.12 m) that telescope as the lift moves, with a
-  lift cylinder beside them. On the top stage: two bearing blocks for the cradle, and a tilt
-  cylinder (the kit's) that strokes as the cradle turns.
-- **Cradle:** a tube on the turning axis, a side member under each black sole pad, black end
-  stops on risers, a rear tie with two back-bolt housings.
+  buffers, and skirts between the wheels. It is plated over round the mast and over the rear
+  bay, where the drive motor, gearbox, hydraulic tank and valve block sit, with two clipped hose
+  pairs from the valve block to the lift and tilt cylinders. A short bracket tows the drag chain
+  (the long tow arm is gone). The front bay stays open: the core prop comes up through it.
+  Nothing between the wheels hangs lower than 60 mm, so the bogie clears the core prop's 50 mm
+  coaming (foot cradle look pass).
+- **Mast:** three yellow stages (0.30, 0.24, 0.18 m; the table's 0.20 m mast read as a lollipop
+  under the pallet) that telescope as the lift moves, with a 0.10 m lift cylinder beside them.
+  On the top stage: two bearing blocks for the cradle, and a tilt cylinder (the kit's) that
+  strokes as the cradle turns. Only the drawing is thicker; the mast's solid is as it was.
+- **Cradle:** a tube on the turning axis that ends inside the bogie's side plates, a side member
+  under each black sole pad clamped to it, black end stops on risers, a tie toward the toe with
+  two back-bolt housings. Gussets at the clamps, the tie and the mast's guide.
+- **Finish:** the black pads, buffers and pallet inlays are matte rubber; the lift deck and the
+  cable duct have the deck tread.
 - **Floor:** steel guides on anchored sole plates every 0.6 m, a striped band across them at the
   leg rig, a cable duct from the console's base to a chain tray beside the west guide, and a drag
   chain that follows the bogie.
@@ -107,11 +114,12 @@ What changed:
   with lifting screws in the pit. It goes down 1.355 m with the rig when the rig parks.
 - **Sole pallets #1 and #2:** one chamfered yellow plate with six black seat inlays, a rim round
   the centre opening, two steel lug pins and four steel lift-lug eyes.
-- **Pallet rest:** two slate rails on four legs with base plates, two cross ties, black pads at
+- **Pallet rest:** two slate rails on four legs with base plates and cap plates, gussets under
+  the rails, two cross ties on end plates, black pads at
   the old pad places and height. The rails are solid, so you walk round the rest (layout limits:
   93 islands to 91).
 - **Right-foot store stand:** base plates under the four masts, cap plates, black pads, crossed
-  braces along both long sides (solid) and a tie across each end.
+  braces along both long sides (solid, on tabs) and a tie across each end on end plates.
 - No new or changed strings. The FOOT RIG stencil and the console are untouched (the handle kit
   pass owns them).
 
@@ -132,25 +140,45 @@ Not as the table says, and why:
   deck). A second one beside it was dropped.
 - **Bolts and anchors** are merged into each group's mesh (one draw call a group), not a
   MultiMesh. The back bolts are drawn but don't move.
+- **The hoses stop at a bulkhead beside each cylinder.** Both cylinders move against the bogie
+  (the lift cylinder rises with the first stage, the tilt cylinder rides the mast head), so a
+  hose drawn all the way would need a moving loop.
+- **The drawn cradle leaves its solids in two places.** Turning low at the leg rig (under the
+  pallet, and back upright), a cradle drawn on its solids would swing through the bogie's
+  plating and 0.11 m under the floor. The drawing keeps it in the mast head's bearings and
+  above the plating: up to 0.23 m above its solids mid-turn, back on them at both ends. And at
+  "home" (lowered at dispatch, bare) the mechanism holds the support 1.75 m down in the pit, as
+  on main, where the cradle used to vanish under the floor; it is now drawn on its mast at
+  handover height. Nothing rides the support in either case. The real fix for the turn is the
+  pivot question below.
 
-Checked (automated): the routine suite, 103 of 103 cases pass (148 s, over the 60 s budget: the
-known load warning, not a pass of the budget). `rig_support_chain_test` now walks the foot rig's
-pieces at ten poses (half way out of the pit, handover, half raised, raised, travelling, at the
-leg rig, half turned, turned, backed off, low): 217 pieces, each carried to the floor, none
-floating; `foot_rig` and `sole_pallets` stay 0. `geometry_review.py --stage foot` 0 failing of
-156; the zone check passes; `run_review.py` passes. `stage_sequence_test` passes (46 checks, run
-once, before a last drawing-only change to the bogie). Not run: `robot_workshop_test` (a
-diagnostic), whose store-stand line changed; that one condition was checked on its own.
+Checked (automated), after the review fixes: the named cases pass (`rig_support_chain_test`,
+`foot_rig_test`, `foot_jig_input_test`, `crane_ride_clearance_test`, `equipment_clearance_test`,
+`workshop_smoke_test`, `leg_rig_controls_test`, `stage_contract_test`, `test_review_rules`).
+`rig_support_chain_test` walks the foot rig's pieces at ten poses (half way out of the pit,
+handover, half raised, raised, travelling, at the leg rig, half turned, turned, backed off,
+low): 269 pieces, each carried to the floor, none floating; `foot_rig` and `sole_pallets` stay
+0. `geometry_review.py --stage foot` 0 failing of 156; the zone check passes; `run_review.py`
+passes. A scratch audit of the drawn pieces against each other at 28 poses finds no piece of
+the cradle in the bogie or under the rails' floor (before the fixes: the tube in both sills,
+the rear tie through the mast at the seat, the heel risers in the bolster at the low stop).
+Before the
+fixes the full routine suite passed (103 of 103, 148 s, over the 60 s budget: the known load
+warning, not a pass of the budget) and so did `stage_sequence_test` (46 checks); neither was
+rerun after them. Not run: `robot_workshop_test` (a diagnostic), whose store-stand line
+changed; that one condition was checked on its own.
 Inspected by an agent (windowed screenshots, you haven't seen them): every state below.
-Triangles and draw calls (visible mesh surfaces): foot rig 8,449 triangles in 10 draw calls
+Triangles and draw calls (visible mesh surfaces): foot rig 9,649 triangles in 10 draw calls
 without the console and levers (budget 20,000 and 15; today's console, levers and lamps add
-2,232 and 28 until the handle kit pass replaces them); pallets, rest and stand 3,616 triangles
+2,232 and 28 until the handle kit pass replaces them); pallets, rest and stand 4,560 triangles
 in 4 draw calls with two pallets in view (budget about 5,000).
 
 - [ ] Finish the foot (R01) and raise the foot rig. Does the bogie on its deck read as a rail trolley on a lift, though the pit stays covered?
-- [ ] Stand at the console and look at the bogie at handover. Do the wheels, buffers, motor and tank read from there?
+- [ ] Stand at the console and look at the bogie at handover. Do the wheels, buffers, plating, motor and tank read from there?
+- [ ] After T05 the rig waits low at the leg rig. Look down at the bogie: the plating hides the mast going into the floor. Does it read as closed?
+- [ ] In T06, watch the bare cradle turn under the pallet and back. It rides up over the bogie and settles at the end of the turn. Does that read as wrong?
 - [ ] After the foot cradle look pass merges: drive the bogie out over the core prop's coaming. The drawn bogie clears it by 10 mm; does anything clip?
-- [ ] Lift to the top. The mast is the table's 0.20 m at its base. Does it look strong enough under the foot? Thicker stages are a design change.
+- [ ] Lift to the top. The mast is 0.30 m at its base now (was 0.20). Does it look strong enough under the foot?
 - [ ] Drive to the leg rig and back. Does the chain in its tray read as the rig's cable? Its upper run floats over the tray on the long run.
 - [ ] Turn the foot at the leg rig. Does the tilt cylinder read as what turns the cradle?
 - [ ] Park the rig. It sinks through the pit plate as before, and the chain's end drops through a painted slot. Acceptable until the pit is opened?
@@ -160,9 +188,9 @@ in 4 draw calls with two pallets in view (budget about 5,000).
 - [ ] The cable duct from the console to the chain tray lies across the floor west of the pit (13 mm high, not solid). Does it look right where you walk?
 
 Questions (recommendations in the branch report): open the pit over the lift deck or keep it
-covered; move the cradle's pivot to the sole datum so the bogie stands still in the turn; thicker
-mast stages; whether the chain tray clashes with the folded clamp beams (B3); the rest's solid
-rails.
+covered; move the cradle's pivot to the sole datum so the bogie stands still in the turn (the
+low turn through the bogie goes with it); whether the chain tray clashes with the folded clamp
+beams (B3); the rest's solid rails.
 
 ## Hip rig hand controls — 2026-12-23
 

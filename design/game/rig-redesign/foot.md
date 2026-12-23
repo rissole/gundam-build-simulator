@@ -10,13 +10,14 @@ crane lifts only flat loads from above. The user chose A, keep T06 (2026-12-23).
 built: the
 beam fold (B3) and the look, for the foot look pass.
 
-**Look built (2026-12-23, branch `worktree-agent-afc7b98faf7830361`):** every row of the
+**Look built 2026-12-23:** every row of the
 [foot rig](#foot-rig) and [sole pallets](#sole-pallets) tables, drawn by
 `scripts/foot_rig_look.gd` and `scripts/sole_pallet_look.gd` and posed from the unchanged
 mechanism. Not as the tables say: the pit stays covered (the lift and the parked rig are under
 the floor), the lift's posts stand in two pairs at the dispatch end, the mast's collapsed stages
 hang below the bogie, the cradle turns on the mast head (the bogie still creeps in the turn),
-and the pit end's floor band is the foot cradle's own. Reasons and what to judge:
+the mast is thicker than the table first said, and the pit end's floor band is the foot
+cradle's own. Reasons and what to judge:
 [checklist](../robot-workshop-playtest-checklist.md#foot-rig-and-sole-pallets-look--2026-12-23).
 The console's body, levers and lamps are the handle kit pass's.
 
@@ -298,10 +299,10 @@ Colours follow language B1.
 | Member | Build | Carried by | Colour |
 |---|---|---|---|
 | Floor guides | Today's two rails (x ±0.62), on sole plates anchored every 0.6 m; floor bands at both route ends | Floor | Machined steel, deep slate |
-| Bogie | Chassis **1.30** × 0.28 × 1.4 (narrowed from 1.5, so a beam fold clears it), four flanged wheels in truck frames, a drive motor and gearbox (kit), striped buffers at both ends | Guides | Yellow |
+| Bogie | Chassis **1.30** × 0.28 × 1.4 (narrowed from 1.5, so a beam fold clears it), four flanged wheels in truck frames, a drive motor and gearbox (kit), striped buffers at both ends. Plated over the mast slot and the rear bay (drive, tank and valve block on the plate, hose pairs clipped to it), skirts between the wheels, a bracket for the drag chain; the front bay stays open for the core prop. The size is the layout's `foot_carrier.bogie` | Guides | Yellow |
 | Pit lift (new, explains today's sinking bogie) | Four posts in the pit corners and a deck with rail stubs that line up with the floor guides when up. It carries the bogie, mast and cradle down 1.355 m (park) | Pit floor | Posts deep slate, deck yellow |
-| Mast | A 3-stage telescopic square mast (0.20 / 0.16 / 0.12) with a lift cylinder (replaces the one box that scales to nothing) | Bogie | Yellow |
-| Cradle | A frame (crossbar 1.30 m, two side members) on a **tilt trunnion** at the sole-datum axis, with a tilt cylinder from the mast head. Black sole pads and end stops. Two back-bolt housings on its back face | Mast head | Yellow, black pads |
+| Mast | A 3-stage telescopic square mast (**0.30 / 0.24 / 0.18**, was 0.20 / 0.16 / 0.12: the 0.20 mast read as a lollipop under a 1.6 × 3.5 m pallet) with a 0.10 m lift cylinder to match (replaces the one box that scales to nothing). Drawn only: the mast's solid is as it was | Bogie | Yellow |
+| Cradle | A frame (a torque tube drawn 1.04 m long, inside the bogie's side plates, under the 1.30 m crossbar solid; two side members) on a **tilt trunnion** at the sole-datum axis, with a tilt cylinder from the mast head. Black sole pads and end stops. Two back-bolt housings on a tie toward the toe, clear of the mast once turned | Mast head | Yellow, black pads |
 | Console | P2 (controls section). The **FOOT RIG** stencil moves from the floating board to its side. A cable festoon from its base runs in a floor duct to the guides, then a drag chain along the west guide to the bogie | Floor | Slate |
 
 ### Sole pallets
