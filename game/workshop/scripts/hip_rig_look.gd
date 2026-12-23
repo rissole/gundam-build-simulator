@@ -384,20 +384,21 @@ static func _place(shared: Dictionary, title: String, parent: Node3D) -> MeshIns
 ## Two A-frame pedestals on their own footings, with the bearings the cradle
 ## turns in; the +x one carries the gearbox the hand wheel is bolted to. Between
 ## them a shallow dark well with a rim: the socket's lugs turn down into it.
-const WELL_RIM := .042
+## The rim of the well under a socket stand, and the top of the stand's slab.
+const WELL_RIM := .052
 
 ## The rim's section, from the well outward.
 static func _rim() -> PackedVector2Array:
-	return PackedVector2Array([Vector2(0,0),Vector2(.07,0),Vector2(.07,.006),Vector2(.034,WELL_RIM),Vector2(0,WELL_RIM)])
+	return PackedVector2Array([Vector2(0,0),Vector2(.07,0),Vector2(.07,.006),Vector2(.030,WELL_RIM),Vector2(0,WELL_RIM)])
 
 func _stand() -> void:
-	block_span("well_floor",Vector3(-.75,0,-.87),Vector3(.75,.0135,.87),"pad","floor")
+	block_span("well_floor",Vector3(-.75,0,-.90),Vector3(.75,.0135,.90),"pad","floor")
 	for s: float in [-1.0,1.0]:
 		# The rim: a black inner wall, a steel angle and a slope down to the floor.
-		block_span("well_wall",Vector3(s*.715,.0135,-.83),Vector3(s*.722,WELL_RIM-.001,.83),"pad","well_floor")
-		block_span("well_wall",Vector3(-.715,.0135,s*.823),Vector3(.715,WELL_RIM-.001,s*.83),"pad","well_floor")
-		prism("well_rim",_rim(),Transform3D(Basis(Vector3(s,0,0),Vector3.UP,Vector3(0,0,s)),Vector3(s*.722,0,0)),1.80,"frame","floor")
-		prism("well_rim",_rim(),Transform3D(Basis(Vector3(0,0,s),Vector3.UP,Vector3(-s,0,0)),Vector3(0,0,s*.83)),1.444,"frame","floor")
+		block_span("well_wall",Vector3(s*.715,.0135,-.86),Vector3(s*.722,WELL_RIM-.001,.86),"pad","well_floor")
+		block_span("well_wall",Vector3(-.715,.0135,s*.853),Vector3(.715,WELL_RIM-.001,s*.86),"pad","well_floor")
+		prism("well_rim",_rim(),Transform3D(Basis(Vector3(s,0,0),Vector3.UP,Vector3(0,0,s)),Vector3(s*.722,0,0)),1.86,"frame","floor")
+		prism("well_rim",_rim(),Transform3D(Basis(Vector3(0,0,s),Vector3.UP,Vector3(-s,0,0)),Vector3(0,0,s*.86)),1.444,"frame","floor")
 	for side in SIDES:
 		var s: float = side[0];var tag: String = side[1]
 		_s("stand_plate"+tag,s,Vector2(.93,1.17),Vector2(0,.02),Vector2(-.33,.33),"foundation","floor")

@@ -225,7 +225,7 @@ Rig look pass ([hip rig members](rig-redesign/hip.md#members-by-machine), palett
 [what differs from it](rig-redesign/hip.md#structure-as-built-2026-12-23)). The boxes of the heavy
 module rig, keel drawer, socket stands and heavy-part rack are replaced by drawn structure.
 Controls, travel, text and saves are as they were, and the solids but one: the slab under each socket stand
-is 13.5 mm high, not 80.
+is 52 mm high, not 80, so you can walk over it.
 
 - **Heavy module rig:** sills on anchored plates, a yellow crossbeam on two screw jacks, a column behind
   each side with a bracket and black saddle, yellow top jaws on rails, each side on a cylinder.

@@ -218,7 +218,8 @@ last seated at, as the slide already does.
 ### Structure, as built (2026-12-23)
 
 `scripts/hip_rig_look.gd`, look only: travel, handles, prompts and saves are unchanged. One solid
-changed: the slab under each socket stand went from 80 to 13.5 mm, the floor of the well drawn there.
+changed: the slab under each socket stand went from 80 to 52 mm, the rim of the well drawn there, which a
+person walks over.
 41.5k triangles in 14 draw calls. Where it differs from the list above, and why:
 
 | Design | Built | Why |

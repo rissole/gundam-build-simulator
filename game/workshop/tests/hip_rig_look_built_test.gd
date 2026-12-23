@@ -37,4 +37,19 @@ func run() -> void:
 	expect(flat.is_empty(),"no rig face lies in the plane of a hip face"+brief(flat))
 	coplanar()
 	hip.sync();supports._pose()
+	await over_the_wells()
 	_end("HIP_RIG_LOOK_BUILT")
+
+## The stands are empty here: a person walks over each well, its rim no kerb.
+func over_the_wells() -> void:
+	game.automated_test=true
+	for id in hip.stands:
+		var center: Vector3=hip._socket_pose(id,1.0).origin
+		game.player.rotation.y=0.0;game.player.velocity=Vector3.ZERO
+		game.player.global_position=Vector3(center.x,.05,center.z-1.4);await frames(5)
+		game.scripted_controls={KEY_S:true}
+		for k in 120:
+			await frames(1)
+			if game.player.global_position.z>center.z+1.2:break
+		game.scripted_controls={}
+		expect(game.player.global_position.z>center.z+1.2,"a person walks over the well of %s (reached %.2f of it)"%[id,game.player.global_position.z-center.z])
