@@ -156,23 +156,24 @@ func _carried() -> void:
 			if kit==null or (machine!=rail and str(state[0])!="STOW"):continue
 			var solids: Array=[]
 			_meshes(machine,solids)
+			var drawn: Array=_station_pieces(rail) if machine==rail else []
 			for id in kit.specs:
 				var record: Dictionary=kit.parts[id]
 				var base=record.get("base") as Node3D
 				if base==null:continue
 				var tag: String="%s %s"%[machine.equipment_id,id]+((", walkways "+str(state[0])) if machine==rail else "")
-				expect(_under(base,record,solids),tag+": something solid is under its base at %s"%str(base.global_position.snappedf(.001)))
+				expect(_under(base,record,solids,drawn),tag+": something solid is under its base at %s"%str(base.global_position.snappedf(.001)))
 	# The check can fail: the same base lifted clear of its block is carried by nothing.
 	var probe: Dictionary=rail.kit.parts.walkway_l
 	var base: Node3D=probe.base
 	base.position.y+=1.0
-	expect(not _under(base,probe,_all_meshes(rail)),"a base with nothing under it is found")
+	expect(not _under(base,probe,_all_meshes(rail),_station_pieces(rail)),"a base with nothing under it is found")
 	base.position.y-=1.0
 	rail.gallery_l=home[0];rail.gallery_r=home[1];rail._pose()
 	await frames(2)
 
-## The floor, a solid body or another piece's mesh under the middle of `base`.
-func _under(base: Node3D, record: Dictionary, solids: Array) -> bool:
+## The floor, a solid body, another piece's mesh or a drawn piece under the middle of `base`.
+func _under(base: Node3D, record: Dictionary, solids: Array, drawn: Array) -> bool:
 	var at: Vector3=base.global_position
 	if at.y<=.03:return true
 	var footprint: Vector2=base.get_meta("footprint")
@@ -187,7 +188,15 @@ func _under(base: Node3D, record: Dictionary, solids: Array) -> bool:
 		if record.root.is_ancestor_of(mesh) or not mesh.is_visible_in_tree():continue
 		var box: AABB=mesh.mesh.get_aabb()
 		if Chain.touching(slab,Chain.obb(mesh.global_transform*Transform3D(Basis.IDENTITY,box.get_center()),box.size),0.0):return true
-	return false
+	return drawn.any(func(piece):return Chain.touching(slab,piece,0.0))
+
+## The leg rig's drawn station (leg_station_look.gd), piece by piece.
+func _station_pieces(rail: Node) -> Array:
+	var out: Array=[];var root: Node3D=rail.layout.cradle.station.root
+	for node in [root]+root.find_children("*","Node3D",true,false):
+		if node.is_visible_in_tree():
+			for piece in node.get_meta("platform_kit_pieces",[]):out.append(Chain.obb(node.global_transform*piece.xf,piece.size))
+	return out
 
 func _all_meshes(node: Node) -> Array:
 	var out: Array=[]

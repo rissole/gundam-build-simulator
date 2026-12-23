@@ -1063,6 +1063,9 @@ func _pose() -> void:
 	var body: Node3D=game.runtime.node(active_assembly)
 	if game.model.assemblies[active_assembly].location=="support:"+support:body.global_transform=at.frame
 	layout.cradle.apply_geometry(layout.cradle.geometry(at))
+	# The foot rig's guides run on over the table's foot edge: those ends ride it.
+	var foot_rig=game.equipment.get_equipment("foot_carrier")
+	if foot_rig!=null and foot_rig.get("look")!=null:foot_rig.look.ride_table(at.table_x)
 	for id in game.runtime.descendants(active_assembly):
 		var node: CollisionObject3D=game.runtime.node(id)
 		if node is AnimatableBody3D:PhysicsServer3D.body_set_mode(node.get_rid(),PhysicsServer3D.BODY_MODE_STATIC)
@@ -1158,8 +1161,10 @@ func _refresh() -> void:
 			ghost.show_target(active_assembly,target)
 			RigTarget.show_ready(ghost.material,game.runtime.node(active_assembly).global_transform.is_equal_approx(target))
 		elif target is Dictionary:
+			# The ghost copies the drawn part, moved as far as its solid still has to go.
 			var visual: MeshInstance3D=layout.cradle.pieces[target.member].visual
-			ghost.show_node(visual,target.member,target.pose)
+			var drawn: Node3D=layout.cradle.drawn(target.member)
+			ghost.show_node(drawn,target.member,target.pose if drawn==visual else drawn.global_transform.translated(target.pose.origin-visual.global_position))
 			RigTarget.show_ready(ghost.material,visual.global_transform.origin.distance_to(target.pose.origin)<.01)
 		else:ghost.clear()
 

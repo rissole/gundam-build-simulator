@@ -8,6 +8,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 [archive](history/playtest-checklist-archive-20261218.md).
 
 - [Handle kit models — 2026-12-23](#handle-kit-models--2026-12-23): 11 open (look and feel to judge; no text changes; 2 questions)
+- [Leg station look — 2026-12-23](#leg-station-look--2026-12-23): 7 open (no text changes; look to judge)
 - [Foot rig and sole pallets look — 2026-12-23](#foot-rig-and-sole-pallets-look--2026-12-23): 13 open (no text changes; 4 questions; look to judge)
 - [Foot cradle look — 2026-12-23](#foot-cradle-look--2026-12-23): 13 open (no new strings; the beam fold, B3, isn't built and needs a decision; branch only)
 - [Hip rig hand controls — 2026-12-23](#hip-rig-hand-controls--2026-12-23): feel to judge
@@ -215,6 +216,39 @@ and `"span"`); `hip_rig.gd` (the keel's lamp is a spec line; the wheel lamp post
 the wheel specs take `"standoff"` and a bearing block stands on the pedestal; the plugs take
 `"ring"`); `passive_joint_restraints.gd` (the brace spec takes `"form":"brace"` and
 `"inset"`; `handle_box` is the new handle's size).
+
+## Leg station look — 2026-12-23
+
+Rig look pass ([leg rig table](rig-redesign/leg.md#structure-and-look), palette B13;
+[what differs from it](rig-redesign/leg.md#station-as-built-2026-12-23)). The boxes of the foot
+clamp, table, walkways and leg cart are replaced by drawn structure. Controls, stops, solids,
+text and saves are as they were.
+
+- **Foot clamp:** two channel legs on anchored base plates, a crosshead with its motor and line
+  shafts, two lead screws that turn as the carriage travels, a yellow girder carriage, and a fork
+  of open sleeves with steel tips. A latch bolt stands across each tip's slot while the pallet's
+  pin is in it. A drag chain follows the carriage.
+- **Table:** tread plate in a yellow edge, in two striped floor slots with end stops.
+- **Walkways:** yellow girder decks on telescoping rams that end under the deck, a leaf with a
+  black bumper, slate stairs with ochre rails.
+- **Leg cart:** a yellow frame on flanged wheels and lane rails, a motor to each rear wheel, and
+  four lined seats for the strongbacks.
+- **Ghosts:** the cued stop's ghost copies the drawn part. The walkway deck's ghost was empty
+  before; it shows now.
+- **Also changed:** the foot cradle's lead screw now shows its thread (it was a plain rod by
+  mistake). The last half metre of the foot rig's guides rides the table. The foot clamp's lamp
+  moved 45 mm along its arm, out of the faceplate.
+- No new or changed strings.
+
+Checked by tests: clearances in every machine state, support to the floor, budget. An agent looked
+at screenshots at 1.7 m from each control's stand and from above. To judge in play:
+- [ ] Does the station read as one real machine beside the leg, not as boxes?
+- [ ] Do the lead screws and the drag chain look right while the foot clamp travels?
+- [ ] Is the yellow walkway rail against the ochre stair rail right, or a mismatch?
+- [ ] Can you still see the foot clamp's handle easily inside the open sleeve?
+- [ ] Do the walkway deck's ghosts help, or get in the way?
+- [ ] Do the lane rails and floor slots read as flush when you walk over them (they have no collision)?
+- [ ] Any flicker or frame drop at the leg rig?
 
 ## Foot rig and sole pallets look — 2026-12-23
 

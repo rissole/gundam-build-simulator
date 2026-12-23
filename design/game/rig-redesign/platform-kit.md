@@ -6,8 +6,9 @@ adds dimensions, not a new style.
 
 **Built 2026-12-23 (step 2B), awaiting playtest:** `game/workshop/scripts/platform_kit.gd` builds
 D1, N, R1, R2, R3, S1, S3 and M from layout data: the hip galleries (`equipment.platforms` in
-`hip-workshop.json`) and the leg rig walkways (`workshop.rail.galleries`, whose collision records
-stay in `leg_cradle.gd`). Tests: `platform_kit_test` (routine: every stair's ramp ≤ 41° and flush,
+`hip-workshop.json`) and the leg rig walkways' stairs. Since the station look pass the walkways'
+decks, rams, leaves and bars are drawn by `leg_station_look.gd` with this kit's pieces
+(`workshop.rail.galleries`; collision records stay in `leg_cradle.gd`). Tests: `platform_kit_test` (routine: every stair's ramp ≤ 41° and flush,
 rail heights and post spacing, a real-input walk up and down every stair, walking and sprinting,
 and the walkway drop bars) and `rig_support_chain_test` (routine: every kit piece's `carried_by`
 chain, and a floating-piece list that only shrinks, `tests/support_chain_known.json`).

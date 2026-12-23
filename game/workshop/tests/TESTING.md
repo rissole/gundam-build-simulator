@@ -223,10 +223,17 @@ one a hidden ramp of 41° or less, flush at both ends), the rail heights and pos
 spacing, and the leg walkways' drop bars. It walks the player up and down every
 stair by real input, with W held and with Shift+W. It takes about 25 s under
 load. The second checks every kit piece's `carried_by` chain down to the floor,
-with the walkways at home and at HIGH. It also lists every visible rig mesh
+with the walkways at home and at HIGH, and with the leg rig's carriage, fork, table
+and cart at and between their stops. It also lists every visible rig mesh
 whose touching group reaches neither the floor nor other structure, per rig, in
 `tests/support_chain_known.json`. Those counts only go down: rewrite the list
 with `WRITE_SUPPORT_CHAIN=1`, which refuses a rise.
+
+`leg_station_look_test` (routine, staged from `left_leg_dock`) poses the leg rig
+through its machine states and allows no drawn piece of the station more than 1 mm
+into another moving group, the leg, the pallet, the foot rig or the strongbacks
+(`NESTED` lists the pairs that share space by design). It also checks that the
+drawing follows its solids, the ghosts, the lever seats and the triangle budget.
 
 ## Look-demo equipment clearance
 

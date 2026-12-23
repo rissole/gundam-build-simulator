@@ -20,11 +20,14 @@ var hardware: Array[RID] = []
 var query_boxes: Dictionary = {}
 var _materials: Dictionary = {}
 const HANDS = {"left":-1,"right":1}
-const KINDS = {"steel":"506971","contact":"e8b46b","deck":"6f7f86","dark":"263a43","guard":"d9a441","collision":"263a43"}
-const PlatformKit = preload("res://scripts/platform_kit.gd")
-## The walkways' visuals (platform kit M): their collision records here are
-## kind "collision" (never drawn); the kit draws decks, rams, leaves, stairs
-## and bars, posed from those records in apply_geometry.
+const KINDS = {"steel":"506971","contact":"e8b46b","deck":"6f7f86","dark":"263a43","guard":"d9a441","collision":"263a43","collision_contact":"263a43"}
+## Solids the station look draws; the second kind touches the robot by design.
+const UNDRAWN = ["collision","collision_contact"]
+const StationLook = preload("res://scripts/leg_station_look.gd")
+## The station's drawn structure (foot clamp, table, walkways, leg cart): its
+## records here are UNDRAWN kinds and pose it in
+## apply_geometry.
+var station: RefCounted
 var walkways: Dictionary = {}
 
 func setup(workshop: Node3D, definition: Dictionary) -> void:
@@ -42,10 +45,8 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 			body.set_meta("layout_piece",record.id)
 			piece.body = body;piece.shape = shape;hardware.append(body.get_rid())
 		pieces[record.id] = piece
-	var root := Node3D.new();root.name = "Walkways";add_child(root)
-	var kit = PlatformKit.new()
-	for side in [-1,1]:
-		walkways[side] = kit.walkway(root,"Gallery"+("L" if side<0 else "R")+"Kit",spec.galleries,side,spec.table,_leaf_segments())
+	station = StationLook.new();station.build(self,spec,_leaf_segments())
+	walkways = station.walkways
 	apply_geometry(geometry(rest_pose()))
 
 ## The fresh rig: left hand active and gripping at the build station, walkways
@@ -97,7 +98,7 @@ func _section(name: String, key: Array, build: Callable) -> Array[Dictionary]:
 	if not hit.is_empty() and hit.key == key:return hit.records
 	var records: Array[Dictionary] = []
 	var add = func(id: String, frame: Transform3D, lo: Vector3, hi: Vector3, kind: String = "steel", solid: bool = true, hidden: bool = false):
-		records.append({"id":id,"pose":frame*Transform3D(Basis.IDENTITY,(lo+hi)/2),"size":(hi-lo).abs(),"contact":kind=="contact","kind":kind,"solid":solid,"hidden":hidden})
+		records.append({"id":id,"pose":frame*Transform3D(Basis.IDENTITY,(lo+hi)/2),"size":(hi-lo).abs(),"contact":kind in ["contact","collision_contact"],"kind":kind,"solid":solid,"hidden":hidden})
 	build.call(add)
 	_sections[name] = {"key":key.duplicate(true),"records":records}
 	return records
@@ -108,7 +109,7 @@ static func _span(hand: float, a: float, b: float) -> Vector2:
 func _table(add: Callable, at: Dictionary) -> void:
 	var t: Dictionary = spec.table;var x: float = at.table_x;var w: float = t.half_width
 	var world := Transform3D.IDENTITY
-	add.call("TransferTable",world,Vector3(x-w,0,t.z[0]),Vector3(x+w,t.thickness,t.z[1]),"dark")
+	add.call("TransferTable",world,Vector3(x-w,0,t.z[0]),Vector3(x+w,t.thickness,t.z[1]),"collision")
 	var g: Dictionary = spec.galleries
 	for side in [-1,1]:
 		var name: String = "Gallery"+("L" if side<0 else "R")
@@ -181,22 +182,22 @@ func _bogie(add: Callable, at: Dictionary) -> void:
 	var world := Transform3D.IDENTITY
 	for side in [-1,1]:
 		var m := _span(side,b.member[0],b.member[1])
-		add.call("CradleBogie_%d"%side,world,Vector3(x+m.x,b.y[0],z+b.z[0]),Vector3(x+m.y,b.y[1],z+b.z[1]))
+		add.call("CradleBogie_%d"%side,world,Vector3(x+m.x,b.y[0],z+b.z[0]),Vector3(x+m.y,b.y[1],z+b.z[1]),"collision")
 		for k in b.wheel.z.size():
 			var w: Vector3 = AssemblyRuntime.vec(b.wheel.size)
 			var c := Vector3(x+side*float(b.wheel.x),w.y/2,z+float(b.wheel.z[k]))
-			add.call("CradleWheel_%d_%d"%[side,k],world,c-w/2,c+w/2,"contact")
+			add.call("CradleWheel_%d_%d"%[side,k],world,c-w/2,c+w/2,"collision_contact")
 		# Snug open-top cradles under each strongback's beam (beam bottom 0.50).
 		var beam: Array = spec.holder.beam[0]
 		var sole: float = z-float(spec.holder.trunnion.y)
 		for k in b.cradles.size():
 			var cz: Array = b.cradles[k]
 			var base := _span(side,float(beam[0])-b.wall,float(beam[1])+b.wall)
-			add.call("CradleSeat_%d_%d"%[side,k],world,Vector3(x+base.x,b.y[1],sole+cz[0]),Vector3(x+base.y,b.cradle_y[1],sole+cz[1]))
+			add.call("CradleSeat_%d_%d"%[side,k],world,Vector3(x+base.x,b.y[1],sole+cz[0]),Vector3(x+base.y,b.cradle_y[1],sole+cz[1]),"collision")
 			for wall in [0,1]:
 				var wx := _span(side,float(beam[0])-b.wall,float(beam[0])) if wall==0 else _span(side,float(beam[1]),float(beam[1])+b.wall)
-				add.call("CradleWall_%d_%d_%d"%[side,k,wall],world,Vector3(x+wx.x,b.cradle_y[1],sole+cz[0]),Vector3(x+wx.y,b.wall_top,sole+cz[1]))
-	add.call("CradleBogie_rear",world,Vector3(x-b.member[1],b.cross_y[0],z+b.cross[0]),Vector3(x+b.member[1],b.cross_y[1],z+b.cross[1]))
+				add.call("CradleWall_%d_%d_%d"%[side,k,wall],world,Vector3(x+wx.x,b.cradle_y[1],sole+cz[0]),Vector3(x+wx.y,b.wall_top,sole+cz[1]),"collision")
+	add.call("CradleBogie_rear",world,Vector3(x-b.member[1],b.cross_y[0],z+b.cross[0]),Vector3(x+b.member[1],b.cross_y[1],z+b.cross[1]),"collision")
 
 ## One strongback in its frame: release 0 gripping, 0-1 pins out, 1-3 noses
 ## retract into the head sleeves, 3-5 struts fold down beside the beam.
@@ -231,10 +232,10 @@ func _tailstock(add: Callable, at: Dictionary) -> void:
 	var world := Transform3D.IDENTITY
 	for side in [-1,1]:
 		var leg := _span(side,t.legs[0],t.legs[1])
-		add.call("TailstockLeg_%d"%side,world,Vector3(x+leg.x,0,t.z[0]),Vector3(x+leg.y,t.top,t.z[1]))
-	add.call("TailstockCrosshead",world,Vector3(x-t.legs[1],t.top-t.crosshead,t.z[0]),Vector3(x+t.legs[1],t.top,t.z[1]))
+		add.call("TailstockLeg_%d"%side,world,Vector3(x+leg.x,0,t.z[0]),Vector3(x+leg.y,t.top,t.z[1]),"collision")
+	add.call("TailstockCrosshead",world,Vector3(x-t.legs[1],t.top-t.crosshead,t.z[0]),Vector3(x+t.legs[1],t.top,t.z[1]),"collision")
 	var axis: float = at.tail.axis
-	add.call("TailstockCarriage",world,Vector3(x-t.legs[0],axis-t.carriage_half,t.z[0]),Vector3(x+t.legs[0],axis+t.carriage_half,t.z[1]))
+	add.call("TailstockCarriage",world,Vector3(x-t.legs[0],axis-t.carriage_half,t.z[0]),Vector3(x+t.legs[0],axis+t.carriage_half,t.z[1]),"collision")
 	# The faceplate is fixed at the carriage's north face; each arm is a sleeve
 	# and a slide telescoping 0.85 m along the lane, its tip slot on the lug pin.
 	var spindle := spindle_frame(axis,at.tail.roll)
@@ -242,12 +243,12 @@ func _tailstock(add: Callable, at: Dictionary) -> void:
 	var back: float = -t.arm_length+.05
 	var sleeve_end: float = back+float(t.sleeve)
 	var tip: float = sleeve_end+float(at.tail.quill)
-	add.call("TailstockFace",spindle,Vector3(-f.half_x,back-f.depth,-f.half_y),Vector3(f.half_x,back,f.half_y))
+	add.call("TailstockFace",spindle,Vector3(-f.half_x,back-f.depth,-f.half_y),Vector3(f.half_x,back,f.half_y),"collision")
 	for side in [-1,1]:
 		var arm := _span(side,t.arm[0],t.arm[1])
-		add.call("TailstockArmSleeve_%d"%side,spindle,Vector3(arm.x,back,-t.arm_half),Vector3(arm.y,sleeve_end,t.arm_half),"contact")
+		add.call("TailstockArmSleeve_%d"%side,spindle,Vector3(arm.x,back,-t.arm_half),Vector3(arm.y,sleeve_end,t.arm_half),"collision_contact")
 		var slide := _span(side,t.arm[0]+.02,t.arm[1]-.02)
-		add.call("TailstockArm_%d"%side,spindle,Vector3(slide.x,tip-float(t.sleeve),-t.slide_half),Vector3(slide.y,tip,t.slide_half),"contact")
+		add.call("TailstockArm_%d"%side,spindle,Vector3(slide.x,tip-float(t.sleeve),-t.slide_half),Vector3(slide.y,tip,t.slide_half),"collision_contact")
 
 ## The sole pallet in its sole frame (`at.pallet`): a plate under the six pads
 ## with the centre opening, two lug pins at the axis and four lift lugs on the
@@ -327,7 +328,7 @@ func pallet_query(frame: Transform3D) -> Array[Dictionary]:
 func pallet_records(frame: Transform3D) -> Array[Dictionary]:
 	var records: Array[Dictionary] = []
 	var add = func(id: String, f: Transform3D, lo: Vector3, hi: Vector3, kind: String = "steel", solid: bool = true, hidden: bool = false):
-		records.append({"id":id,"pose":f*Transform3D(Basis.IDENTITY,(lo+hi)/2),"size":(hi-lo).abs(),"contact":kind=="contact","kind":kind,"solid":solid,"hidden":hidden})
+		records.append({"id":id,"pose":f*Transform3D(Basis.IDENTITY,(lo+hi)/2),"size":(hi-lo).abs(),"contact":kind in ["contact","collision_contact"],"kind":kind,"solid":solid,"hidden":hidden})
 	_pallet(add,{"pallet":frame})
 	return records
 
@@ -352,7 +353,7 @@ func apply_geometry(records: Array[Dictionary]) -> void:
 	for record in records:
 		var piece: Dictionary = pieces[record.id]
 		var visual: MeshInstance3D = piece.visual
-		var shown_now: bool = not record.hidden and record.kind != "collision"
+		var shown_now: bool = not record.hidden and not record.kind in UNDRAWN
 		if visual.visible != shown_now:visual.visible = shown_now
 		var shown := Transform3D(record.pose.basis*Basis.from_scale(record.size),record.pose.origin)
 		if not visual.transform.is_equal_approx(shown):visual.transform = shown
@@ -365,28 +366,13 @@ func apply_geometry(records: Array[Dictionary]) -> void:
 			body.global_transform = pose
 			body.force_update_transform();PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
 		if not piece.shape.shape.size.is_equal_approx(record.size):piece.shape.shape.size = record.size
-	_pose_walkways(records)
+	if station != null:station.pose(records)
 
-## The kit's walkway visuals follow their collision records: the table's x,
-## each deck's walking height and its leaf's inner edge.
-func _pose_walkways(records: Array[Dictionary]) -> void:
-	if walkways.is_empty():return
-	var g: Dictionary = spec.galleries
-	var by_id: Dictionary = {}
-	for record in records:
-		var id: String = record.id
-		if id=="TransferTable" or id.ends_with("_Deck") or id.ends_with("_Leaf_0"):by_id[id] = record
-	if not by_id.has("TransferTable"):return
-	var table_x: float = by_id.TransferTable.pose.origin.x
-	for side in walkways:
-		var name: String = "Gallery"+("L" if side<0 else "R")
-		if not by_id.has(name+"_Deck"):continue
-		var deck: Dictionary = by_id[name+"_Deck"]
-		var top: float = deck.pose.origin.y+deck.size.y/2
-		var inner: float = g.deck[0]+.02
-		if by_id.has(name+"_Leaf_0"):
-			inner = (by_id[name+"_Leaf_0"].pose.origin.x-table_x)*side-(float(g.deck[0])-float(g.leaf))/2
-		PlatformKit.pose_walkway(walkways[side],table_x,top,inner)
+## The drawn part a ghost of `member`'s next stop copies: its own box when the
+## station does not draw it.
+func drawn(member: String) -> Node3D:
+	var node: Node3D = station.drawn(member)
+	return node if node != null else pieces[member].visual
 
 ## Bodies that move with the active leg's pallet or that the foot rig touches.
 func pallet_rids() -> Array[RID]:

@@ -140,6 +140,30 @@ static func _clip(poly: Array, lo: float, hi: float) -> Array:
 		if poly.is_empty():break
 	return poly
 
+## A lead screw along z about its own axis: a core with one raised thread of
+## `lead` metres per turn, so it reads as turning.
+static func screw_mesh(length: float, radius: float, lead: float) -> ArrayMesh:
+	var surface := SurfaceTool.new();surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.append_from(_tube_mesh(length,radius,10),0,Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3.ZERO))
+	# The core comes indexed; loose thread triangles after it would be dropped.
+	surface.deindex()
+	var crest := radius*1.25;var half := lead*.2;var per_turn := 8
+	var steps := int((length-2*half)/(lead/per_turn))
+	for k in steps:
+		var a0 := TAU*k/per_turn;var a1 := TAU*(k+1)/per_turn
+		var za := -length/2+half+lead*k/per_turn;var zb := za+lead/per_turn
+		var d0 := Vector3(cos(a0),sin(a0),0);var d1 := Vector3(cos(a1),sin(a1),0)
+		var out := (d0+d1).normalized()
+		var quads: Array = [
+			[[d0*crest+Vector3(0,0,za-half),d1*crest+Vector3(0,0,zb-half),d1*crest+Vector3(0,0,zb+half),d0*crest+Vector3(0,0,za+half)],out],
+			[[d0*radius+Vector3(0,0,za-half),d1*radius+Vector3(0,0,zb-half),d1*crest+Vector3(0,0,zb-half),d0*crest+Vector3(0,0,za-half)],Vector3(0,0,-1)],
+			[[d0*radius+Vector3(0,0,za+half),d1*radius+Vector3(0,0,zb+half),d1*crest+Vector3(0,0,zb+half),d0*crest+Vector3(0,0,za+half)],Vector3(0,0,1)]]
+		for quad: Array in quads:
+			var q: Array = quad[0]
+			_tri(surface,[q[0],q[1],q[2]],quad[1]);_tri(surface,[q[0],q[2],q[3]],quad[1])
+	surface.index();surface.generate_tangents()
+	return surface.commit()
+
 # Rig kit models --------------------------------------------------------------
 ## Fold a rig kit model into the group at `xf` (its mount frame) as one piece:
 ## the mesh nodes `nodes` (all of them when empty), less the kit materials in

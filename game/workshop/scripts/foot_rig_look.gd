@@ -88,6 +88,10 @@ var pit_floor := 0.0
 var rows: Array = []
 var chain_fixed := 0.0
 var statics: Node3D
+## The guides' last half metre: cut at the leg rig's table's foot edge, it lies
+## on the table and indexes with it. `_ends`: from, to, the first sole's datum.
+var guide_ends: Node3D
+var _ends := Vector3.ZERO
 var deck: Node3D
 var bogie: Node3D
 var stages: Array[Node3D] = []
@@ -120,6 +124,9 @@ func build(carrier: Node3D) -> void:
 	chain_fixed = float(pit.z[1])+float(CHAIN.past)
 	var kit := Kit.new()
 	_statics(kit,carrier,pit)
+	guide_ends = _node("GuideEnds")
+	kit.begin(guide_ends,"guide_ends")
+	_guides(kit,_ends.x,_ends.y,_ends.z)
 	_deck(kit,pit)
 	_bogie(kit)
 	_mast(kit)
@@ -151,15 +158,8 @@ func _statics(kit: Kit, carrier: Node3D, pit: Dictionary) -> void:
 	var rig_z: float = (carrier.support_frame(last-1,0.0,0.0)*bearing).z
 	var seat_z: float = (carrier.support_frame(last,0.0,0.0)*bearing).z
 	var z0: float = pit.z[1];var z1: float = rig_z+body.z/2+GUIDE_PAST
-	for side in [-1,1]:
-		var x: float = x0+side*GAUGE;var id := "guide_"+_side(side)
-		var z := z0+.20;var k := 0
-		while z < z1-.05:
-			var plate := "%s_sole%d"%[id,k]
-			kit.block_span(plate,Vector3(x-.085,0,z-.06),Vector3(x+.085,.008,z+.06),"foundation","floor")
-			for dx in [-.062,.062]:kit.block(id+"_anchor",Vector3(x+dx,.0115,z),Vector3(.02,.007,.02),"metal",plate)
-			z += SOLE_PITCH;k += 1
-		kit.box(id,Vector3(x,.004+(RAIL.y-.004)/2,(z0+z1)/2),Vector3(RAIL.x,RAIL.y-.004,z1-z0),"metal",id+"_sole0",Basis.IDENTITY,.003)
+	_guides(kit,z0,Layout.layout().workshop.rail.table.z[0],z0)
+	_ends = Vector3(Layout.layout().workshop.rail.table.z[0],z1,z0)
 	# The bogie's stop at the leg rig: a striped band across the guides.
 	var band_z: float = seat_z+body.z/2+float(BAND.past)
 	kit.stripes("band_rig",Vector3(x0,.0046,band_z),Vector3(BAND.reach,0,0),Vector3(0,0,-float(BAND.half)),.10,"floor")
@@ -198,6 +198,20 @@ func _statics(kit: Kit, carrier: Node3D, pit: Dictionary) -> void:
 	# Parked, the chain's end follows the bogie down through a slot in the tray.
 	kit.block_span("chain_slot",Vector3(tray_x-.05,bed,tow0-.33),Vector3(tray_x+.05,bed+.0015,tow0+.09),"stripe","chain_tray")
 	kit.span("chain_terminal",Vector3(tray_x-.05,bed,chain_fixed+.01),Vector3(tray_x+.05,.10,chain_fixed+.17),"frame","chain_tray")
+
+## Both guides from `from` to `to` on their sole plates, set out from `z0`.
+func _guides(kit: Kit, from: float, to: float, z0: float) -> void:
+	for side in [-1,1]:
+		var x: float = x0+side*GAUGE;var id := "guide_"+_side(side);var held := ""
+		var z := z0+.20;var k := 0
+		while z < to-.05:
+			if z-.06 > from:
+				var plate := "%s_sole%d"%[id,k]
+				if held.is_empty():held = plate
+				kit.block_span(plate,Vector3(x-.085,0,z-.06),Vector3(x+.085,.008,z+.06),"foundation","floor")
+				for dx in [-.062,.062]:kit.block(id+"_anchor",Vector3(x+dx,.0115,z),Vector3(.02,.007,.02),"metal",plate)
+			z += SOLE_PITCH;k += 1
+		kit.box(id,Vector3(x,.004+(RAIL.y-.004)/2,(from+to)/2),Vector3(RAIL.x,RAIL.y-.004,to-from-.004),"metal",held,Basis.IDENTITY,.003)
 
 # Pit lift deck --------------------------------------------------------------
 ## Local = world with the deck up. Side beams under the rail stubs, tied
@@ -466,6 +480,10 @@ func _pose_chain(tow_z: float, drop: float) -> void:
 		{"id":"chain_upper","xf":Transform3D(Basis(Vector3.RIGHT,Vector3.RIGHT.cross(along)*-1.0,along),mid),"size":Vector3(CHAIN.link.x,CHAIN.link.y,hang),"carried_by":"chain_loop","role":"grip"}])
 
 # Pose -----------------------------------------------------------------------
+## The guides' ends lie on the leg rig's table: they index with it.
+func ride_table(table_x: float) -> void:
+	if not is_equal_approx(guide_ends.position.x,table_x-x0):guide_ends.position.x = table_x-x0
+
 ## Follow the mechanism: `frame` is the support's frame (the cradle's
 ## transform), `sink` how far the pit lift is down.
 func pose(frame: Transform3D, sink: float) -> void:

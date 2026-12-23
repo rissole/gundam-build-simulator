@@ -93,6 +93,13 @@ walks each to the floor at both ends of every travel; `foot_rig_test` reads ever
 piece on the roll frame against the foot's collision boxes and against sole
 pallet #1 at HANDOVER, so a new piece under or beside the beams must clear both.
 
+**Leg station look.** `scripts/leg_station_look.gd` draws the leg rig's foot clamp,
+table, walkways and leg cart, and the brackets their levers stand on.
+`leg_cradle.gd` keeps the solids (its `UNDRAWN` kinds) and calls `pose(records)`
+with each new pose; `drawn(member)` is what a cued stop's ghost copies.
+`leg_station_look_test` reads every piece against the leg, the pallet, the foot rig
+and the other members in every machine state, so a new piece must clear them all.
+
 **Hip rig.** The hip is built on the heavy module rig ([design](../../design/torso/hip-build-design.md)).
 Its equipment (`scripts/hip_rig.gd`) has these controls: each socket stand's wheel
 turns the stand over, a lever runs the keel slide out or in, couplings plug in the

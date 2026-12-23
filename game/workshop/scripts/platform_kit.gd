@@ -343,7 +343,8 @@ func stair_on_edge(id: String, data: Dictionary, flight: Dictionary, bodies: Nod
 
 ## One flight in `frame` (see stair_frame). `spec`: run, rise, width, risers;
 ## top: the piece its stringer tops bolt to, or "posts" (its own top posts
-## carry it, for a stair to a moving deck); rails: finish; collide: [low z
+## carry it, for a stair to a moving deck); rails: finish; stringers: theirs, when
+## not the rails'; collide: [low z
 ## side, high z side] rail collision; inside: stringers within the width
 ## (narrow S2/S3 stairs); ramp: false when the owner keeps its own ramp;
 ## bodies: collision parent; base: what the feet stand on ("floor"/"host");
@@ -354,6 +355,9 @@ func stair(id: String, frame: Transform3D, spec: Dictionary) -> Dictionary:
 	var run: float = spec.run;var rise: float = spec.rise;var width: float = spec.width;var n: int = spec.risers
 	var floor_y: float = spec.get("floor_y",0.0);var base: String = spec.get("base","floor")
 	var role: String = spec.get("rails","rail");var inside: bool = spec.get("inside",false)
+	var stringer_role: String = spec.get("stringers",role)
+	# Inside the width, foot and post plates reach inward only.
+	var reach := Vector2(-.10,.025) if inside else Vector2(-.075,.075)
 	var pitch := atan2(rise,run);var slope := rise/run;var length := Vector2(run,rise).length()
 	var result := {}
 	if spec.get("ramp",true):
@@ -375,9 +379,9 @@ func stair(id: String, frame: Transform3D, spec: Dictionary) -> Dictionary:
 		var plate := "%s_foot%d"%[id,side]
 		# The toe is cut plumb at the foot of the ramp: nothing passes the foot.
 		var fx := maxf(x_bot/2,.1)
-		span(plate,frame*Vector3(fx-.1,floor_y,side*stringer_z-.075),frame*Vector3(fx+.1,floor_y+.015,side*stringer_z+.075),"foundation",base)
+		span(plate,frame*Vector3(fx-.1,floor_y,side*(stringer_z+reach.x)),frame*Vector3(fx+.1,floor_y+.015,side*(stringer_z+reach.y)),"foundation",base)
 		var outline := PackedVector2Array([Vector2(0,foot),Vector2(x_bot,foot),Vector2(top_cut,floor_y+slope*top_cut+over-dv),Vector2(top_cut,floor_y+slope*top_cut+over),Vector2(0,floor_y+over)])
-		prism(sid,outline,frame*Transform3D(Basis.IDENTITY,Vector3(0,0,side*stringer_z)),thick,role,plate)
+		prism(sid,outline,frame*Transform3D(Basis.IDENTITY,Vector3(0,0,side*stringer_z)),thick,stringer_role,plate)
 	# Treads centred on the ramp line (the walk never leaves them by more than
 	# half a riser), open with no risers, each with a yellow nosing.
 	var going := run/n
@@ -395,7 +399,9 @@ func stair(id: String, frame: Transform3D, spec: Dictionary) -> Dictionary:
 		var sid := "%s_stringer%d"%[id,side]
 		if top=="posts":
 			var pid := "%s_toppost%d"%[id,side]
-			var plate := base_plate(pid+"_base",frame*Vector3(post_x,floor_y,side*rail_z),.16,base)
+			var plate := pid+"_base"
+			if inside:span(plate,frame*Vector3(post_x-.10,floor_y,side*(rail_z+reach.x)),frame*Vector3(post_x+.07,floor_y+.04,side*(rail_z+.04)),"foundation",base)
+			else:base_plate(plate,frame*Vector3(post_x,floor_y,side*rail_z),.16,base)
 			span(pid,frame*Vector3(post_x-.04,floor_y+.04,side*rail_z-.04),frame*Vector3(post_x+.04,floor_y+rise+STAIR_RAIL_TOP,side*rail_z+.04),role,plate)
 			top_posts[side] = pid
 		elif not top.is_empty():
@@ -457,144 +463,3 @@ func drop_bar(id: String, pivot: Node3D, length: float, carried_by: String) -> v
 	box(id+"_end",Vector3(0,0,-length),Vector3(.05,.05,.03),"grip",id)
 	finish()
 	group = held_group;_surfaces = held_surfaces;_pieces = held_pieces;_group_name = held_name
-
-# Moving decks ---------------------------------------------------------------
-## A walkway that rides two telescopic rams on a sliding table (kit M), with
-## its sliding leaf, its steep stair (S3) and the two drop bars: the deck's end
-## bar and the stair-head bar, both closed whenever the deck is off its
-## lowest working height, so the stair never leads into air. Visual only: the
-## owner keeps the walkway's collision records (sweeps, riding, cargo).
-## `g`: the owner's gallery data; side -1 (left) or 1; `segments`: the leaf's
-## z runs. Nodes are in table space (x from the table centre, world y and z);
-## pose them with pose_walkway.
-func walkway(root: Node3D, title: String, g: Dictionary, side: int, table: Dictionary, segments: Array) -> Dictionary:
-	var s := float(side)
-	var d0: float = g.deck[0];var d1: float = g.deck[1];var z0: float = g.z[0];var z1: float = g.z[1]
-	var low: float = g.heights[1];var high: float = g.heights[2]
-	var table_top: float = table.thickness
-	var off := TUBE+.012
-	var nodes := {}
-	var table_node := Node3D.new();table_node.name = title;root.add_child(table_node)
-	var deck_node := Node3D.new();deck_node.name = "Deck";table_node.add_child(deck_node)
-	var leaf_node := Node3D.new();leaf_node.name = "Leaf";deck_node.add_child(leaf_node)
-	var edge_node := Node3D.new();edge_node.name = "WorkEdge";leaf_node.add_child(edge_node)
-	nodes.merge({"table":table_node,"deck":deck_node,"leaf":leaf_node,"work_edge":edge_node,"stages":[],"low":low,"high":high,"side":side})
-	var x := func(a: float) -> float:return s*a
-	var lo := func(a: float, b: float) -> float:return minf(s*a,s*b)
-	var hi := func(a: float, b: float) -> float:return maxf(s*a,s*b)
-	# Deck frame (y 0 at the walking surface): plate, a 300 mm outer girder for
-	# the 5.3 m span between rams, an inner channel, end and cross members.
-	begin(deck_node)
-	var gird := title+"_girder"
-	span(title+"_plate",Vector3(lo.call(d0,d1),-PLATE,z0),Vector3(hi.call(d0,d1),0,z1),"deck",gird)
-	span(gird,Vector3(lo.call(d1-.1,d1),-PLATE-.30,z0),Vector3(hi.call(d1-.1,d1),-PLATE,z1),"moving",title+"_ram0_head")
-	span(title+"_inner",Vector3(lo.call(d0,d0+.075),-PLATE-BEAM,z0),Vector3(hi.call(d0,d0+.075),-PLATE,z1),"moving",title+"_cross0")
-	var bays := maxi(1,ceili((z1-z0)/1.2-.001))
-	for k in bays+1:
-		# The end members run the full width: the end rails' clamps bolt to them.
-		var z := lerpf(z0+.035,z1-.035,float(k)/bays)
-		var wide: bool = k==0 or k==bays
-		span("%s_cross%d"%[title,k],Vector3(lo.call(d0 if wide else d0+.075,d1 if wide else d1-.1),-PLATE-.12,z-.035),Vector3(hi.call(d0 if wide else d0+.075,d1 if wide else d1-.1),-PLATE,z+.035),"moving",gird)
-	var ram_x := [lo.call(g.tower_x[0],g.tower_x[1]),hi.call(g.tower_x[0],g.tower_x[1])]
-	for k in g.towers.size():
-		var tz: Array = g.towers[k]
-		span("%s_ram%d_bolster"%[title,k],Vector3(lo.call(g.tower_x[0],d1-.1),-PLATE-.30,tz[0]),Vector3(hi.call(g.tower_x[0],d1-.1),-PLATE,tz[1]),"moving",title+"_ram%d_head"%k)
-		span("%s_ram%d_head"%[title,k],Vector3(ram_x[0]-.01,-.37,tz[0]-.01),Vector3(ram_x[1]+.01,-PLATE-.30,tz[1]+.01),"moving",title+"_ram%d_stage2"%k)
-	# Rails (yellow: the deck moves): outer edge, head end, a knee rail at the
-	# inner foot corner (the rolled calf passes over it) and the stair opening.
-	rail_run(title+"_outer",Vector3(x.call(d1+off),0,z0+.04),Vector3(x.call(d1+off),0,z1+off),0.0,Vector3(-s,0,0),"moving",gird,"moving")
-	rail_run(title+"_head",Vector3(x.call(d0),0,z1+off),Vector3(x.call(d1+off),0,z1+off),0.0,Vector3(0,0,-1),"moving","%s_cross%d"%[title,bays],"moving")
-	var knee_a := Vector3(x.call(d0+.03),0,z0+.03);var stair_x: float = g.stair.x[0]
-	var knee_b := Vector3(x.call(stair_x),0,z0+.03)
-	for p in [knee_a,knee_b]:
-		tube(title+"_knee_post",p+Vector3(0,-BEAM,0),p+Vector3(0,.5 if p==knee_a else RAIL_TOP,0),TUBE,"moving",title+"_cross0")
-	tube(title+"_knee",knee_a+Vector3(0,.48,0),knee_b+Vector3(0,.48,0),TUBE,"moving",title+"_knee_post")
-	_nosing(title+"_nosing_stair",Vector3(x.call(stair_x),0,z0+.025),Vector3(x.call(d1),0,z0+.025),title+"_plate")
-	finish()
-	var end_pivot := Node3D.new();end_pivot.name = "EndBar"
-	var z_axis := Vector3(s,0,0)
-	end_pivot.transform = Transform3D(Basis(Vector3.UP.cross(z_axis),Vector3.UP,z_axis),Vector3(x.call(d1+off),STAIR_RAIL_TOP,z0+.04))
-	end_pivot.set_meta("rest",end_pivot.transform)
-	deck_node.add_child(end_pivot)
-	drop_bar(title+"_endbar",end_pivot,d1+off-stair_x,title+"_outer_post0")
-	nodes.end_bar = end_pivot
-	# The leaf: a plate that slides out of the deck's plate toward the leg, a
-	# yellow nosing on its front edge, and at HIGH a toe board and knee rail.
-	begin(leaf_node)
-	for k in segments.size():
-		var seg: Vector2 = segments[k]
-		span("%s_leaf%d"%[title,k],Vector3(lo.call(0,.8),-.035,seg.x),Vector3(hi.call(0,.8),-.005,seg.y),"deck",title+"_plate")
-		span("%s_leaf%d_nosing"%[title,k],Vector3(lo.call(0,.05),-.045,seg.x),Vector3(hi.call(0,.05),-.003,seg.y),"moving","%s_leaf%d"%[title,k])
-	finish()
-	begin(edge_node)
-	for k in segments.size():
-		var seg: Vector2 = segments[k]
-		span("%s_toe%d"%[title,k],Vector3(lo.call(0,.04),-.005,seg.x),Vector3(hi.call(0,.04),.10,seg.y),"moving","%s_leaf%d"%[title,k])
-		var posts := maxi(1,ceili((seg.y-seg.x-.1)/POST_GAP-.001))
-		for j in posts+1:
-			var pz := lerpf(seg.x+.05,seg.y-.05,float(j)/posts)
-			tube("%s_edge%d_post"%[title,k],Vector3(x.call(.07),-.005,pz),Vector3(x.call(.07),.5,pz),TUBE,"moving","%s_leaf%d"%[title,k])
-		tube("%s_edge%d_rail"%[title,k],Vector3(x.call(.07),.48,seg.x+.03),Vector3(x.call(.07),.48,seg.y-.03),TUBE,"moving","%s_edge%d_post"%[title,k])
-	finish()
-	# Rams: a slate sleeve on a base plate on the table, two chromed stages with
-	# collars; the head plate stays under the deck at every height.
-	begin(table_node)
-	var table_x: float = table.half_width
-	for k in g.towers.size():
-		var tz: Array = g.towers[k]
-		var plate := "%s_ram%d_base"%[title,k]
-		var pz0: float = maxf(float(tz[0])-.025,float(g.stair.z[1]));var pz1: float = minf(float(tz[1])+.025,float(table.z[1]))
-		span(plate,Vector3(maxf(ram_x[0]-.025,-table_x),table_top,pz0),Vector3(minf(ram_x[1]+.025,table_x),table_top+.025,pz1),"foundation","host")
-		span("%s_ram%d_sleeve"%[title,k],Vector3(ram_x[0],table_top+.025,tz[0]),Vector3(ram_x[1],1.05,tz[1]),"frame",plate)
-	finish()
-	for k in g.towers.size():
-		var tz: Array = g.towers[k]
-		var c := Vector3((ram_x[0]+ram_x[1])/2,0,(float(tz[0])+float(tz[1]))/2)
-		var pair: Array = []
-		for j in [1,2]:
-			var stage := Node3D.new();stage.name = "Ram%dStage%d"%[k,j];table_node.add_child(stage)
-			begin(stage)
-			var r: float = .14 if j==1 else .10
-			var carrier: String = ("%s_ram%d_sleeve" if j==1 else "%s_ram%d_stage1")%[title,k]
-			tube("%s_ram%d_stage%d"%[title,k,j],c+Vector3(0,-1.05,0),c,r,"metal",carrier,12)
-			tube("%s_ram%d_collar%d"%[title,k,j],c+Vector3(0,-.035,0),c,r+.018,"grip","%s_ram%d_stage%d"%[title,k,j],12)
-			finish()
-			pair.append(stage)
-		nodes.stages.append(pair)
-	# The stair (S3, 41 degrees, decision B14): ochre stringers inside its 0.55 m,
-	# open treads with yellow nosings over the owner's hidden ramp, rails both
-	# sides, its own top posts to the table and the stair-head bar on them.
-	var sx: float = (g.stair.x[0]+g.stair.x[1])/2
-	var frame := Transform3D(Basis(Vector3.BACK,Vector3.UP,Vector3.BACK.cross(Vector3.UP)),Vector3(x.call(sx),0,g.stair.z[0]))
-	begin(table_node)
-	var flight := stair(title+"_stair",frame,{"run":float(g.stair.z[1])-float(g.stair.z[0]),"rise":low-table_top,"width":float(g.stair.x[1])-float(g.stair.x[0]),
-		"risers":int(g.stair.get("risers",9)),"floor_y":table_top,"base":"host","rails":"rail","inside":true,"top":"posts","ramp":false,
-		"head_bar":true,"bar_side":-side,"overrun":0.0})
-	finish()
-	drop_bar(title+"_headbar",flight.head_bar,flight.head_bar_length,flight.head_bar_carrier)
-	nodes.head_bar = flight.head_bar
-	return nodes
-
-## Pose a walkway's nodes from its owner's state: the table's x, the deck's
-## walking height and the leaf's inner edge (|x| from the table centre).
-static func pose_walkway(nodes: Dictionary, table_x: float, deck: float, inner: float) -> void:
-	var table_node: Node3D = nodes.table
-	if not is_equal_approx(table_node.position.x,table_x):table_node.position.x = table_x
-	var deck_node: Node3D = nodes.deck
-	if not is_equal_approx(deck_node.position.y,deck):deck_node.position.y = deck
-	var leaf: Node3D = nodes.leaf
-	var lx: float = float(nodes.side)*inner
-	if not is_equal_approx(leaf.position.x,lx):leaf.position.x = lx
-	var low: float = nodes.low;var high: float = nodes.high
-	var edge: Node3D = nodes.work_edge
-	if edge.visible != (deck > low+.001):edge.visible = deck > low+.001
-	# The stages share the stroke: the inner stage's head stays under the deck.
-	var f := clampf((deck-low)/maxf(high-low,.001),0,1)
-	var tops := [lerpf(low-.41,high-1.26,f),deck-.37]
-	for pair in nodes.stages:
-		for j in 2:
-			var stage: Node3D = pair[j]
-			if not is_equal_approx(stage.position.y,tops[j]):stage.position.y = tops[j]
-	# Both bars close as soon as the deck leaves its lowest working height.
-	var raised := 1.0-clampf((deck-low-.02)/.08,0,1)
-	pose_bar(nodes.end_bar,raised);pose_bar(nodes.head_bar,raised)

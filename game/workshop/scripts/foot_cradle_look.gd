@@ -55,28 +55,6 @@ func build(jig: Node3D) -> void:
 	_toe_carriage(jig)
 	_prop(jig)
 
-## A lead screw along z about its own axis: a core with one raised thread of
-## `lead` metres per turn, so it reads as turning.
-static func screw_mesh(length: float, radius: float, lead: float) -> ArrayMesh:
-	var surface := SurfaceTool.new();surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	surface.append_from(_tube_mesh(length,radius,10),0,Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3.ZERO))
-	var crest := radius*1.25;var half := lead*.2;var per_turn := 8
-	var steps := int((length-2*half)/(lead/per_turn))
-	for k in steps:
-		var a0 := TAU*k/per_turn;var a1 := TAU*(k+1)/per_turn
-		var za := -length/2+half+lead*k/per_turn;var zb := za+lead/per_turn
-		var d0 := Vector3(cos(a0),sin(a0),0);var d1 := Vector3(cos(a1),sin(a1),0)
-		var out := (d0+d1).normalized()
-		var quads: Array = [
-			[[d0*crest+Vector3(0,0,za-half),d1*crest+Vector3(0,0,zb-half),d1*crest+Vector3(0,0,zb+half),d0*crest+Vector3(0,0,za+half)],out],
-			[[d0*radius+Vector3(0,0,za-half),d1*radius+Vector3(0,0,zb-half),d1*crest+Vector3(0,0,zb-half),d0*crest+Vector3(0,0,za-half)],Vector3(0,0,-1)],
-			[[d0*radius+Vector3(0,0,za+half),d1*radius+Vector3(0,0,zb+half),d1*crest+Vector3(0,0,zb+half),d0*crest+Vector3(0,0,za+half)],Vector3(0,0,1)]]
-		for quad: Array in quads:
-			var q: Array = quad[0]
-			_tri(surface,[q[0],q[1],q[2]],quad[1]);_tri(surface,[q[0],q[2],q[3]],quad[1])
-	surface.index();surface.generate_tangents()
-	return surface.commit()
-
 func _mesh(parent: Node3D, title: String, mesh: Mesh, role: String, at: Vector3) -> MeshInstance3D:
 	var node := MeshInstance3D.new();node.name = title;node.mesh = painted(mesh,role)
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

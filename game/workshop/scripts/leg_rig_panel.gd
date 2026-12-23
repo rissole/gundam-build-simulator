@@ -20,14 +20,20 @@ const CART_POST = Vector3(2.82,0,18.42)
 const CLAMP_POST = Vector3(2.1,0,-4.15)
 const WALKWAY_LEVER = Vector3(2.27,0,12.32)
 const TABLE_POST = Vector3(16.95,0,7.0)
+## Where the valve blocks sit on what carries them, which leg_station_look.gd
+## draws: the height of the lift's shelf and of the clamp levers' arms; per
+## walkway side the block's x and z from the lever, and its height off the deck.
+const LIFT_SEAT = .673
+const CLAMP_SEAT = .4528
+const WALKWAY_SEAT = {-1:[-.033,0.0,.548],1:[.033,0.0,.548]}
 
 static func build(rail) -> void:
 	var game=rail.game
 	var kit=RigControls.new();rail.add_child(kit);kit.setup(game,rail)
 	rail.kit=kit
 	var spec: Dictionary=rail.spec
-	var slate: Material=game.material(RigControls.SLATE,.0)
-	# ① On the left arm: its handle runs in a slot along the sleeve's outer face.
+	# ① On the left arm: its handle stands on the slide's follower, in the
+	# sleeve's open outer side.
 	var clamp_mount=_mount(rail,"FootClampMount")
 	var t: Dictionary=spec.tailstock
 	var back: float=-float(t.arm_length)+.05
@@ -37,17 +43,14 @@ static func build(rail) -> void:
 	# inside the carriage.
 	var arm_x: float=-float(t.arm[1])-.04
 	kit.add({"id":"clamp","type":"grab","label":"Foot clamp","mount":clamp_mount,"at":Vector3(arm_x,back+.05,0),"basis":Basis(Vector3(0,1,0),Vector3(-1,0,0),Vector3(0,0,1)),
-		"weight":"heavy","radius":.13,"path":[Vector3.ZERO,Vector3(float(t.quill.engaged),0,0)],"lock":1.0,"across":true,"span":float(t.arm_half)*2-.02,
-		"stand":Vector3(float(spec.station_x)-1.85,.05,8.1),"lamp":Vector3(-float(t.arm[1])+.05,back+.03,-float(t.arm_half)),"lamp_normal":Vector3(0,0,-1)})
-	# ② On a bracket bolted to the portal's left leg, its west face at 0.88 m;
+		"weight":"heavy","radius":.13,"guide":false,"path":[Vector3.ZERO,Vector3(float(t.quill.engaged),0,0)],"lock":1.0,"across":true,"span":float(t.arm_half)*2-.02,
+		"stand":Vector3(float(spec.station_x)-1.85,.05,8.1),"lamp":Vector3(-float(t.arm[1])+.05,back+.075,-float(t.arm_half)),"lamp_normal":Vector3(0,0,-1)})
+	# ② On a shelf bolted to the portal's left leg, its west face at 0.88 m;
 	# the shaft rakes toward you, so the knob goes up to raise and down to lower.
 	var leg_face: float=float(spec.station_x)-float(t.legs[1])
 	var lift_at=Vector3(leg_face-.15,.88,(float(t.z[0])+float(t.z[1]))/2)
 	kit.add({"id":"lift","type":"jog","label":"Foot clamp lift","mount":rail,"at":lift_at,"basis":_raked(Vector3(-1,0,0)),"length":.42,
 		"stand":Vector3(leg_face-.95,.05,lift_at.z),"lamp":true})
-	# A shelf off the leg under the valve block's seat.
-	var lift_seat: AABB=kit.parts.lift.wedge
-	_bracket(rail,Vector3(lift_seat.position.x,lift_seat.position.y-.03,lift_at.z),Vector3(leg_face,lift_seat.position.y-.03,lift_at.z),Vector3(.2,.06,.2),slate)
 	# ③ The table's selector on a post by the sole: PARK on your left, a long
 	# gap, BUILD, a short gap, LEFT HIP on your right (|____|__|).
 	var table_root=TABLE_POST+Vector3(0,.58,0)
@@ -65,10 +68,6 @@ static func build(rail) -> void:
 		kit.add({"id":side,"type":"selector","label":"Walkway lever","mount":deck_mount,"at":root,"basis":Basis(Vector3(0,0,1),Vector3.UP,Vector3(-1,0,0)),
 			"notches":[{"angle":-25.0},{"angle":0.0},{"angle":25.0}],"stand_offset":Vector3(s*.35,0,0),"stand_on_mount":true,
 			"lamp":true})
-		# The lever block: deep slate, bolted to the deck under the gate box.
-		var under: AABB=kit.parts[side].under
-		var foot: Vector3=Vector3(under.get_center().x,0,under.get_center().z)
-		_bracket(deck_mount,foot,foot+Vector3(0,under.position.y,0),Vector3(under.size.x,0,under.size.z),game.material(RigControls.DEEP,.0),true)
 	# ⑤ The leg cart's jog lever on a post at the table's hip-end edge: push the
 	# knob toward the bay. You stand beside it, off the table's edge.
 	var cart_mount=_mount(rail,"LegCartLeverMount")
@@ -91,11 +90,6 @@ static func build(rail) -> void:
 		var root=Vector3(0,.66,0)
 		kit.add({"id":"clamps_"+lane,"type":"jog","label":lane.capitalize()+" leg clamps","mount":clamp_post,"at":root,"basis":_raked(Vector3(0,0,-1)),"length":.42,
 			"stand_offset":Vector3(0,0,-.85),"lamp":true})
-		# A cantilever bracket from the cart's side member and a short post.
-		_bracket(clamp_post,Vector3(0,.3,1.16),Vector3(0,.4,-.08),Vector3(.14,0,0),slate,true)
-		var seat: AABB=kit.parts["clamps_"+lane].wedge
-		var seat_z: float=seat.get_center().z
-		_bracket(clamp_post,Vector3(0,.4,seat_z),Vector3(0,seat.position.y,seat_z),Vector3(.1,0,.1),slate,true)
 	# LEG CART (approved name) stencilled on the cart's right side member,
 	# facing the table lever's side of the hangar; it rides the cart.
 	var cart_side: Node3D=rail.get_meta("clamps_right")
@@ -115,18 +109,6 @@ static func _raked(toward: Vector3) -> Basis:
 static func _mount(rail, name: String) -> Node3D:
 	var node=Node3D.new();node.name=name;rail.add_child(node)
 	return node
-
-## A slate block spanning `a` to `b` (its two other sizes from `size`), so the
-## handle's valve block is bolted to what carries it.
-static func _bracket(parent: Node3D, a: Vector3, b: Vector3, size: Vector3, mat: Material, along_y: bool = false) -> MeshInstance3D:
-	var extent: Vector3=(b-a).abs()
-	var box: Vector3=Vector3(maxf(extent.x,size.x),maxf(extent.y,size.y),maxf(extent.z,size.z))
-	if along_y:box=Vector3(maxf(extent.x,size.x),maxf(extent.y,.02),maxf(extent.z,size.z))
-	var mesh=MeshInstance3D.new();var shape=BoxMesh.new();shape.size=box;mesh.mesh=shape
-	mesh.material_override=mat;mesh.position=(a+b)/2;mesh.name="Bracket"
-	mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(mesh)
-	return mesh
 
 ## Moves the mounts that ride a mechanism.
 static func sync(rail) -> void:
