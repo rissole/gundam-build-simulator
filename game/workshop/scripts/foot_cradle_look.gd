@@ -15,6 +15,8 @@ extends "res://scripts/platform_kit.gd"
 const Dressing = preload("res://scripts/hangar_dressing.gd")
 ## The foot rig's drawing: its guides, wheel flanges and chain tray cross the pit's edge.
 const RigLook = preload("res://scripts/foot_rig_look.gd")
+## The handle kit's models: where the roll lever's valve block has its ports.
+const RigKit = preload("res://scripts/rig_kit.gd")
 const KIT_DIR := "res://assets/rig-kit/"
 ## Rig kit paint names -> finish roles.
 const PAINT := {"slate":"frame","deep_slate":"foundation","deck":"deck","yellow":"moving","ochre":"rail",
@@ -233,7 +235,7 @@ static func _out(at: Vector3, away: Vector3) -> Transform3D:
 # Fixed frame ----------------------------------------------------------------
 ## The roll head: the column on its base plate, grout pad and anchors; the
 ## head carriage on two guide rails with the slewing ring, its gearbox and
-## motor; the roll lever's bracket and its hose pair to the motor.
+## motor; the roll lever's mounting plate and its hose pair to the motor.
 func _roll_head(jig: Node3D) -> void:
 	begin(jig,"FootCradle")
 	span("head_grout",Vector3(west-.12,0,north-.12),Vector3(east+.12,.02,face+.12),"foundation","floor")
@@ -250,17 +252,21 @@ func _roll_head(jig: Node3D) -> void:
 	for k in 2:prism("head_gusset_n%d"%k,gusset,_out(Vector3(ax+(-.38 if k==0 else .38),.05,north),Vector3.FORWARD),.016,"frame","head_base")
 	prism("head_gusset_w",gusset,_out(Vector3(west,.05,z0),Vector3.LEFT),.016,"frame","head_base")
 	prism("head_gusset_e",gusset,_out(Vector3(east,.05,z0),Vector3.RIGHT),.016,"frame","head_base")
-	# The roll lever's valve block sits on a bracket on the toe-end face.
+	# The roll lever's valve block (rig kit: its own back plate and gussets)
+	# bolts to a mounting plate on the toe-end face.
 	var lever: Vector3 = jig.roll_lever()
-	span("roll_bracket",Vector3(lever.x-.10,lever.y-.155,north-.17),Vector3(lever.x+.10,lever.y-.13,north),"foundation","head_column")
-	prism("roll_bracket_web",PackedVector2Array([Vector2(0,0),Vector2(.15,0),Vector2(0,-.12)]),_out(Vector3(lever.x,lever.y-.155,north),Vector3.FORWARD),.012,"foundation","roll_bracket")
-	# Its hose pair: round the corner, up the aisle face in clips, over the top
-	# and the head plate to the motor.
+	span("roll_bracket",Vector3(lever.x-.10,lever.y-.225,north-.006),Vector3(lever.x+.10,lever.y-.015,north),"foundation","head_column")
+	# Its hose pair, from the block's two ports: under the block, round the
+	# corner, up the aisle face in clips, over the top and the head plate to the motor.
 	var hx := west-HOSE;var hy := top+HOSE;var motor := mount+.324
+	var pivot: Vector3 = RigKit.at("jog_lever_side","Lever").origin
 	for k in 2:
-		var y: float = lever.y-.07+.032*k;var z: float = face-.04-.032*k;var x: float = ax-.045+.032*k
-		polyline("roll_hose%d"%k,[Vector3(lever.x-.08,y,north-.06),Vector3(hx,y,north-.06),Vector3(hx,y,z),Vector3(hx,hy,z),Vector3(x,hy,z),
-			Vector3(x,hy,face+.045),Vector3(x,ay+.585,face+.045),Vector3(x,ay+.585,motor),Vector3(x,ay+.54,motor)],HOSE,"rubber","head_column",2)
+		# The kit block faces the toe end: its right is the cradle's west.
+		var from: Vector3 = (RigControls.JOG_PORTS[k] as Vector3)-pivot
+		var port := lever+Vector3(-from.x,from.y,-from.z)
+		var y: float = lever.y-.26+.032*k;var z: float = face-.04-.032*k;var x: float = ax-.045+.032*k
+		polyline("roll_hose%d"%k,[port,Vector3(port.x,y,port.z),Vector3(hx,y,port.z),Vector3(hx,y,z),Vector3(hx,hy,z),Vector3(x,hy,z),
+			Vector3(x,hy,face+.045),Vector3(x,ay+.585,face+.045),Vector3(x,ay+.585,motor),Vector3(x,ay+.54,motor)],HOSE,"rubber","head_column",3)
 	for y: float in [.9,1.25]:box("roll_hose_clip_%d"%int(y*100),Vector3(west-.016,y,face-.056),Vector3(.032,.03,.085),"frame","head_column")
 	box("roll_hose_clip_top",Vector3((west+ax)/2,top+.016,face-.056),Vector3(.03,.032,.085),"frame","head_column")
 	# Guide rails and carriage blocks (kit) on the south face. Kept inside the
@@ -323,8 +329,10 @@ func _pit(jig: Node3D) -> void:
 	box("prop_collar_e",Vector3(hi.x+wall/2,mid.y,mid.z),Vector3(wall,tall,hi.z-lo.z),"foundation","floor",Basis.IDENTITY,.002)
 	box("prop_well",Vector3(mid.x,.0085,mid.z),Vector3(hi.x-lo.x,.011,hi.z-lo.z),"rubber","floor",Basis.IDENTITY,.001)
 	span("prop_cylinder",Vector3(ax-.13,lo.y-.22,lo.z-.005),Vector3(ax+.13,lo.y,pz+.13),"foundation","prop_collar_n")
-	var post: Vector3 = jig.prop_post()
-	span("prop_duct",Vector3(x1+.05,0,pz-.07),Vector3(post.x-.15,.025,pz+.07),"foundation","floor")
+	# The duct runs to the base plate of the prop lever's post (the handle
+	# kit's column: its hose pair comes down its west face into the duct).
+	var post: Vector3 = (jig.kit.parts.prop.base as Node3D).global_position
+	span("prop_duct",Vector3(x1+.05,0,pz-.07),Vector3(post.x-RigControls.POST_BASE/2,.025,pz+.07),"foundation","floor")
 
 ## The kit table: SHS 60 legs on foot plates with levelling feet, an apron, a
 ## deck top with a rubber mat (its top is the table's), a lower shelf.

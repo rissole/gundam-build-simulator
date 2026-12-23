@@ -16,9 +16,10 @@ again ([finding](#look-pass-finding-2026-12-23-neither-fold-fits-pallet-1)).
 
 **Handle models (2026-12-23):** the five cradle handles and the foot rig's console with its
 three levers are the rig-kit models
-([checklist](../robot-workshop-playtest-checklist.md#handle-kit-models--2026-12-23)). The
-toe carriage wheel is fitted alone: the kit's `lead_screw` (a 0.88 m bed) waits for the
-cradle's structure, and a plain steel rod stands for the screw.
+([checklist](../robot-workshop-playtest-checklist.md#handle-kit-models--2026-12-23)), each
+bolted to what the cradle's look draws for it: the roll lever's block on its mounting plate,
+the wheel's flange on the gearbox's face, the toggles on their posts, the prop's post at the
+end of its floor duct, the console's conduit in the floor duct's gland box.
 
 **Look built 2026-12-23:** every row of the
 [foot rig](#foot-rig) and [sole pallets](#sole-pallets) tables, drawn by
@@ -399,12 +400,15 @@ the foot rig's drawn pieces, at each toe carriage stop. What differs from the ta
 - **Blockout boxes:** the kit table's and the pit's blockout pieces are `"hidden"` in the layout
   (the table's still collides).
 - **Prop post hoses:** the look draws the floor duct cover from the pit nosing to the post's
-  base. The post body and the hoses down its back belong to the handle kit's post.
+  base plate. The post body and the hoses down its back belong to the handle kit's post, which
+  stands under the lever's valve block, 0.13 m west of the pivot: the look reads the base
+  from the kit, so the handles are built first.
 - **Jaw and pad faces are whole black blocks** in yellow holders (the jaws keep their exact
   layout size, which the clearance tests read).
 - **Kit fittings used:** `slewing_ring` and `rail_carriage` only. The lead screw (one raised
   thread, turning with the wheel), its gearbox, bearing block and nut, and the valve block's
-  bracket are drawn here; the valve block itself is the lever's.
+  mounting plate are drawn here; the valve block itself, with its back plate and gussets, is
+  the lever's (rig kit), and the roll hoses start at its two ports.
 - **Folded (still automatic):** the beam frame sinks under the floor as before. The rotor and
   the yoke's hub plate stay on the ring, so the head reads as an empty faceplate.
 

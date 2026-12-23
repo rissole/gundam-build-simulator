@@ -49,6 +49,10 @@ static func _walk(node: Node, xform: Transform3D, nodes: Dictionary) -> void:
 		nodes[str(child.name)] = {"at":at,"mesh":(child as MeshInstance3D).mesh if child is MeshInstance3D else null}
 		_walk(child,at,nodes)
 
+## Whether `model` has a node called `node`.
+static func has(model: String, node: String) -> bool:
+	return _model(model).has(node)
+
 ## Where `node` sits in its model at rest (the model's own frame).
 static func at(model: String, node: String) -> Transform3D:
 	return _model(model)[node].at

@@ -125,8 +125,9 @@ func _build() -> void:
 		game.stations[pair[1]] = pair[0]
 	# The look draws the pit plate and the kit table; the layout keeps their
 	# blockout boxes undrawn ("hidden"), as the table's collision and the pit's records.
-	Look.new().build(self)
+	# The handles first: the look runs the prop's floor duct to its post's base.
 	_hand_controls()
+	Look.new().build(self)
 
 func _solid(parent: Node3D, id: String, at: Vector3, size: Vector3) -> void:
 	var body := StaticBody3D.new();parent.add_child(body);body.name = id+"Collision";body.position = at
@@ -169,7 +170,7 @@ func _hand_controls() -> void:
 	# clearance) and over 0.75 m off the beams (layout limits).
 	var post := prop_post()
 	kit.add({"id":"prop","type":"jog","label":"Core prop","mount":self,"at":post,"basis":Basis(Vector3.UP,Vector3.RIGHT,Vector3.FORWARD),
-		"length":.4,"post":true,"lamp":true,"stand":Vector3(17.0,.05,post.z)})
+		"length":.4,"post":true,"hoses":true,"duct":false,"lamp":true,"stand":Vector3(17.0,.05,post.z)})
 	var c: Dictionary = spec.carriage
 	var beam_x: float = -float(spec.beams.x)-float(spec.beams.size[0])/2
 	var aisle := Basis(Vector3.BACK,Vector3.UP,Vector3.LEFT)
@@ -180,7 +181,7 @@ func _hand_controls() -> void:
 	var stops: Array = [0.0,float(c.offsets.build),float(c.offsets.stow)]
 	kit.add({"id":"carriage","type":"wheel","label":"Toe carriage","mount":beams,"at":hub,"basis":aisle,
 		"radius":.2,"units_per_turn":WHEEL_UNITS,"clockwise":-1.0,"range":[0.0,float(c.offsets.stow)],"detents":[float(c.offsets.build)],
-		"settle":stops,"stiff":.01,"lamp":true,"stand":Vector3(axis.x-1.55,.05,hub.z+float(head.center[2]))})
+		"settle":stops,"stiff":.01,"standoff":.08,"lamp":true,"stand":Vector3(axis.x-1.55,.05,hub.z+float(head.center[2]))})
 	# H4, H5: toggles on their posts, open with the handle up, closed 110° toward you.
 	var toe := toe_toggle();var rear := rear_toggle()
 	kit.add({"id":"toe","type":"toggle","label":"Toe clamp","mount":carriage_node,"at":toe,"basis":toward,

@@ -128,6 +128,21 @@ func _console(machine, kit, id: String, console: Node3D, lamp: MeshInstance3D, l
 	var seat: Vector3=mount*RigKit.at("jog_lever_console","Lever").origin
 	var square: float=mount.basis.y.normalized().dot(root.global_basis.y.normalized())
 	expect(seat.distance_to(root.global_position)<=.002 and square>.9995,label+": the console's seat is at the lever's pivot (%.4f m off, shafts %.4f)"%[seat.distance_to(root.global_position),square])
+	# The console's conduit ends inside a piece the machine draws (the floor
+	# duct's gland box): something of the machine's is over its end.
+	if str(lamp.name)!="Lamp_1" or not RigKit.has(model,"Conduit"):return
+	var end: Vector3=console.global_transform*RigKit.at(model,"Conduit").origin
+	var over:=INF
+	for mesh in _all_meshes(machine):
+		if console.is_ancestor_of(mesh) or not mesh.is_visible_in_tree():continue
+		var to_mesh: Transform3D=mesh.global_transform.affine_inverse()
+		var from: Vector3=to_mesh*(end+Vector3(0,.06,0));var dir: Vector3=(to_mesh.basis*Vector3.DOWN).normalized()
+		if not mesh.mesh.get_aabb().grow(.01).has_point(to_mesh*end):continue
+		var faces: PackedVector3Array=mesh.mesh.get_faces()
+		for k in range(0,faces.size(),3):
+			var hit=Geometry3D.ray_intersects_triangle(from,dir,faces[k],faces[k+1],faces[k+2])
+			if hit!=null:over=minf(over,(hit as Vector3).distance_to(from))
+	expect(over<=.06,"foot rig console: the conduit ends inside the floor duct's gland (the gland's top %.3f m over its end)"%(over-.06))
 
 ## Something solid under every base, in each state of its mount.
 func _carried() -> void:

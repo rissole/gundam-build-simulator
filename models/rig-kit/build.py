@@ -850,12 +850,15 @@ CONSOLE_TOP = .90
 CONSOLE_SLOTS = (-.17, 0.0, .17)
 
 
-def console_pedestal(name="ConsolePedestal", top=CONSOLE_TOP, riser=.05, lamps=None, slots=None):
+def console_pedestal(name="ConsolePedestal", top=CONSOLE_TOP, riser=.05, lamps=None, slots=None, gland=None):
     """P2 console for up to three console jog levers, one lamp each. `slots`
     lists each lever's seat: a float is a place on the lid (u); ("pod", u, z, y)
     is a raked pod whose panel carries the gate plate centred at (z, y), its
     shaft POD_RAKE from vertical toward the operator; ("boss", u, v, h) is a
-    boss on the lid with the gate plate centred at lid (u, v), h above it."""
+    boss on the lid with the gate plate centred at lid (u, v), h above it.
+    `gland` (x, y, out, end): the machine has its own floor duct, so the cable
+    gland sits at (x, y) on the back and the conduit drops `out` behind the
+    cabinet to height `end` (the node `Conduit`), and there is no `Duct`."""
     p = Part()
     w, d = .6, .35
     slots = CONSOLE_SLOTS if slots is None else slots
@@ -909,13 +912,21 @@ def console_pedestal(name="ConsolePedestal", top=CONSOLE_TOP, riser=.05, lamps=N
     p.span("graphite", (w/2+.003, .45, .09), (w/2+.016, .53, .112), .002)
     p.span("graphite", (w/2+.014, .485, .07), (w/2+.026, .497, .112), .002)
     # Cable gland at the base, conduit down into the floor duct.
-    p.hexa("steel", (.06, .18, -d/2), (0, 0, -1), .022, .016)
-    p.lathe("steel", (.06, .18, -d/2-.015), (0, 0, -1), [(0, .016), (.012, .014), (.016, .01)], 10)
-    p.sweep("rubber", fillet([(.06, .18, -d/2-.02), (.06, .18, -.25), (.06, .02, -.25)], .05, 5), .011, 8)
+    gx, gy = (.06, .18) if gland is None else gland[:2]
+    p.hexa("steel", (gx, gy, -d/2), (0, 0, -1), .022, .016)
+    p.lathe("steel", (gx, gy, -d/2-.015), (0, 0, -1), [(0, .016), (.012, .014), (.016, .01)], 10)
+    if gland is None:
+        p.sweep("rubber", fillet([(gx, gy, -d/2-.02), (gx, gy, -.25), (gx, .02, -.25)], .05, 5), .011, 8)
+    else:
+        out, end = gland[2:]
+        p.sweep("rubber", fillet([(gx, gy, -d/2-.02), (gx, gy, -d/2-out), (gx, end, -d/2-out)], out-.022, 5), .011, 8)
     root = obj(name, p)
-    dp = Part()
-    duct_cover(dp, -d/2+.02, -.55)
-    obj("Duct", dp, parent=root)
+    if gland is None:
+        dp = Part()
+        duct_cover(dp, -d/2+.02, -.55)
+        obj("Duct", dp, parent=root)
+    else:
+        obj("Conduit", None, (gx, gland[3], -d/2-gland[2]), root)
     for i, u in enumerate(lamps, 1):
         obj(f"Lamp_{i}", lens_part(lid @ V(u, .03, -d/2+riser), lid.to_3x3() @ V(0, 0, 1), .009), parent=root)
     for i, (at, tilt) in enumerate(mounts, 1):
@@ -955,8 +966,12 @@ def console_foot_rig():
     bz, by = -.06 - FOOT_RIG_PIVOT*sin(tilt), foot_rig_lid(-.06) - FOOT_RIG_PIVOT*cos(tilt) - top
     v, h = bz*cos(tilt) - by*sin(tilt), by*cos(tilt) + bz*sin(tilt)
     u = FOOT_RIG_LEVERS
+    # The foot rig draws its own floor duct, from a gland box 0.06 deep and
+    # 0.16 high against the middle of the cabinet's back (foot_rig_look.gd):
+    # the conduit drops into the box's top.
     console_pedestal("ConsoleFootRig", top=top, riser=.025, lamps=(-.22, .03, .25),
-                     slots=(("pod", u[0], pz, py), ("pod", u[1], pz, py), ("boss", u[2], v, h)))
+                     slots=(("pod", u[0], pz, py), ("pod", u[1], pz, py), ("boss", u[2], v, h)),
+                     gland=(0, .30, .04, .14))
 
 
 # ------------------------------------------------------------ shared fittings

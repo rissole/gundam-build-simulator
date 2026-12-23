@@ -126,11 +126,17 @@ Where the kit's shapes differ from the placeholders:
   (the cart's and the table's); a raked or lying block lies on a bolted slate seat (Core
   prop, towers, leg lift, strongback clamps).
 - **Hoses:** the Core prop's post and the table lever's post carry a hose pair down their
-  back into a floor duct cover that runs 0.55 m out, away from where you stand. The cart's
-  post rides the table, so it has none; levers seated on machines get theirs with the
-  structure passes.
+  back, away from where you stand: the prop's into the cradle's own floor duct to the pit,
+  the table lever's into a duct cover that runs 0.55 m out. The cart's post rides the
+  table, so it has none; levers seated on machines get theirs with the structure passes.
 - **Foot rig console:** the kit cabinet (a variant with the game's long raked levers) on the
-  old footprint and collision box.
+  old footprint and collision box. Its conduit drops from the back into the gland box of the
+  foot rig's floor duct.
+- **Foot cradle:** each handle bolts to what the cradle's look draws for it. The roll
+  lever's valve block has its own back plate and gussets, so the look's shelf under it
+  became a mounting plate on the head's face, and the roll hoses start at the block's two
+  ports. The wheel's flange sits on the gearbox's face (8 cm behind the rim), its lamp on
+  the bracket above. The toggles sit on their posts.
 - **Hip socket stands:** the wheel's flange bolts to the pedestal's outboard face and to a
   bearing block on its cap, 7 cm behind the rim (the kit's bearing is 15.5 cm deep; the hub
   runs against the housing). The lamp post on the pedestal is gone: the wheel carries its
@@ -145,7 +151,7 @@ Triangles and draw calls, each handle with its post, seat and lamp:
 | Jog lever on a face (Foot roll) | 1,152 | 4 |
 | Jog lever on a seat (leg lift, strongback clamps) | 1,296 | 4 |
 | Jog lever on a seat and column (towers) | 1,428 | 4 |
-| Core prop: seat, column, hoses and duct | 1,704 (hose exception: 1,900) | 4 |
+| Core prop: seat, column and hoses | 1,680 (hose exception: 1,900) | 4 |
 | Jog lever on the kit post (leg cart) | 1,472 | 4 |
 | Console lever (foot rig, ×3) | 788 each, plus one 1,324 cabinet | 4 each, plus 1 |
 | Table selector on its post with hoses and duct | 1,756 (hose exception: 1,900) | 4 |
@@ -164,8 +170,8 @@ To judge in play:
 - [ ] Jog levers: the slate valve block, its arrows and the lamp on its top plate read from
   the stand on every rig, also on the dark roll head and under the towers; the Foot roll
   block's arrows run across.
-- [ ] Hoses and ducts: the two duct covers (Core prop toward the pit, table lever toward the
-  rig) lie where nobody needs to walk.
+- [ ] Hoses and ducts: the table lever's duct cover (toward the rig) lies where nobody needs
+  to walk; the prop's hoses meet the cradle's duct.
 - [ ] Foot rig console: lift and drive rake toward you out of two pods, turn stands behind;
   the three lamps on the back strip pair up with their levers.
 - [ ] Selectors: the lever leaning toward you out of its notch when you grab it, and
@@ -195,8 +201,11 @@ Edits outside `rig_controls.gd`, for the sessions rebuilding the rigs' structure
 `manual_control_guidance.gd` (the cue cone stands over a kit handle's aim point);
 `foot_carrier.gd` `_hand_controls` (console boxes replaced by the kit console and an
 invisible body; the three lever specs take `"seat":"console"` and a `lamp_node`);
-`foot_jig.gd` (handle spec lines only: `lamp` is a flag, the dead `post_gap` and
-`lamp_normal` are gone, Core prop takes `"hoses"`); `leg_rig_panel.gd` (the lift shelf and
+`foot_jig.gd` (handle spec lines: `lamp` is a flag, the dead `post_gap` and `lamp_normal`
+are gone, Core prop takes `"hoses"` with `"duct":false`, the wheel `"standoff":.08`; the
+handles are built before the look); `foot_cradle_look.gd` (the roll lever's shelf and web
+became a mounting plate, the roll hoses start at the kit block's ports, the prop duct ends
+at the kit post's base plate); `leg_rig_panel.gd` (the lift shelf and
 the clamps' short post sit under each lever's kit seat; the walkway block sits under the
 gate box; the table takes `"gate":"table"` and `"hoses"`; the fork handle takes `"across"`
 and `"span"`); `hip_rig.gd` (the keel's lamp is a spec line; the wheel lamp posts are gone,

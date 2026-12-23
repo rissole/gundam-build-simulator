@@ -106,7 +106,7 @@ Notch angles for the selectors:
 |---|---|---|---|---|
 | `control_post` (P1) | 0.32 × 0.63 × 0.71 | 768 (400) | Floor, under the post | SHS 100 post, 0.63 m tall, on a 300 × 300 × 20 base plate with four anchors on a grout pad. **`Mount_Control` (0, 0.55, 0.05)** on the +Z face takes `jog_lever` or a selector. The post alone (`ControlPost`) is 320 triangles. The `Hoses` node (436) runs from the lever's port ferrules at (±0.09, 0.47, 0.13), clipped down the post's sides by two clamps that belong to it, into the floor duct cover (`Duct`, its own node), which is open at z = −0.55 for the rig's duct run. Hide `Hoses` if no hydraulic lever is fitted, and `Duct` where no duct runs. Assembled heights: jog-lever knob **1.05 m**, selector knob 1.03 m (seated) |
 | `console_pedestal` (P2) | 0.65 × 0.99 × 0.73 | 1,612 (1,200) | Floor, centre of the plinth | 0.60 × 0.35 cabinet on a plinth with a 0.06 m toe recess and four anchor tabs. The lid is sloped 15° toward the player, 0.90 m at its centre. Side door (+X) with two hinges and a latch; cable gland and conduit into a rear floor duct. **`Mount_1..3`** at x −0.17 / 0 / +0.17 sit on the lid, with the tilt in their basis; `jog_lever_console` knobs end at about 1.13 m. `Lamp_1..3` are on the back strip, 0.07 m right of each lever. The rear floor duct is its own node (`Duct`) |
-| `console_foot_rig` | 0.65 × 0.99 × 0.73 | 1,720 | As `console_pedestal` | The same cabinet as the game's foot rig has its three levers (`console_pedestal(top=.85, riser=.025, lamps=…, slots=…)`): lid 0.85 m at its centre, two pods at the lid's front that rake **`Mount_1`** (−0.22, 0.933, 0.049) and **`Mount_2`** (0.03, 0.933, 0.049) 60° toward the player (lift, drive), and a boss carrying **`Mount_3`** (0.13, 0.955, −0.068) square to the lid (turn). `build.py` derives the three from the game's lever places (`foot_rig_lid`, `FOOT_RIG_LEVERS`); `rig_handle_models_test` holds each mount to its lever's pivot. `Lamp_1..3` at x −0.22 / 0.03 / 0.25 |
+| `console_foot_rig` | 0.65 × 0.99 × 0.41 | 1,696 | As `console_pedestal` | The same cabinet as the game's foot rig has its three levers (`console_pedestal(top=.85, riser=.025, lamps=…, slots=…)`): lid 0.85 m at its centre, two pods at the lid's front that rake **`Mount_1`** (−0.22, 0.933, 0.049) and **`Mount_2`** (0.03, 0.933, 0.049) 60° toward the player (lift, drive), and a boss carrying **`Mount_3`** (0.13, 0.955, −0.068) square to the lid (turn). `build.py` derives the three from the game's lever places (`foot_rig_lid`, `FOOT_RIG_LEVERS`); `rig_handle_models_test` holds each mount to its lever's pivot. `Lamp_1..3` at x −0.22 / 0.03 / 0.25. No `Duct`: the foot rig draws its own floor duct, and the conduit drops from a gland in the middle of the back, 0.04 m behind the cabinet, to `Conduit` (0, 0.14, −0.215), inside the duct's gland box (the test holds that too) |
 
 ### Shared fittings
 
@@ -197,7 +197,8 @@ its hand to the spec's own point, and something solid under every base.
 
 - **Budget exception (lead, 2026-12-23): a floor post with its hose pair and
   duct may reach 1,900 triangles.** Two have them: the foot cradle's Core prop
-  (1,704) and the leg rig's table lever (1,756).
+  (1,680; its duct is the cradle's own, spec `"duct":false`) and the leg rig's
+  table lever (1,756).
 - **The machine's lever length wins.** A spec's `at` is the pivot and `length`
   the hand's distance from it; the kit's `Lever` is stretched to end in the
   `Knob`, which sits at that length. Pivots and hand points are read from

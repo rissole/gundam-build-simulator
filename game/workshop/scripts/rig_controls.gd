@@ -48,6 +48,8 @@ const JOG_PLATE_TOP = .07
 const JOG_PORTS = [Vector3(-.09,-.078,.08),Vector3(.09,-.078,.08)]
 const SEAT_DROP = .03
 const SEAT_EAR = .028
+## A floor column's square base plate.
+const POST_BASE = .3
 ## Selector: its back plate's top edge above the mount point, and the gate
 ## box's underside (what a machine's block carries it by), in the box's frame.
 const SELECTOR_PLATE_TOP = .08
@@ -120,7 +122,8 @@ func mat(color: Color, emissive: bool = false) -> Material:
 ## lamp is this handle's; on a grab handle, where its lamp stands in the
 ## mount frame), post (true: a post from the floor, or from the mount's deck
 ## with stand_on_mount), hoses (true: a floor post's hose pair runs down it
-## into a duct cover 0.55 m out behind it), radius (aim). `at` is the pivot and `length` the hand's
+## into a duct cover 0.55 m out behind it; with duct false the machine draws
+## the duct, from the base plate's edge), radius (aim). `at` is the pivot and `length` the hand's
 ## distance from it: a kit lever's shaft is drawn to that length, so the hand
 ## and its arc are the machine's own. The kit keeps its own copy of the spec.
 ## Per type: jog {throw, length, weight, seat ("plate": the valve block bolts
@@ -423,7 +426,7 @@ func _build_seat(spec: Dictionary, record: Dictionary, shape: RigShape, plate: A
 		if spec.get("hoses",false):
 			var to_carrier: Transform3D = carrier.global_transform.affine_inverse()*root.global_transform
 			var away: Vector3 = carrier.global_position-stand(str(spec.id));away.y = 0
-			_hoses(shape,ports.map(func(port):return to_carrier*port),to_carrier.basis*port_out,away.normalized(),under)
+			_hoses(shape,ports.map(func(port):return to_carrier*port),to_carrier.basis*port_out,away.normalized(),under,spec.get("duct",true))
 	else:_base(record,carrier,Vector3(box.get_center().x,under,box.get_center().z),Vector2(box.size.x,box.size.z))
 	return carrier
 
@@ -431,16 +434,19 @@ func _build_seat(spec: Dictionary, record: Dictionary, shape: RigShape, plate: A
 ## can follow a handle to its actuator): from the valve block's two `ports`
 ## (leaving along `out`) down the column's back, the side `away` from the
 ## operator, under a band clamp, into a floor duct cover that runs 0.55 m out
-## from the column's axis. All in the column's own upright frame, `top` its height.
-func _hoses(shape: RigShape, ports: Array, out: Vector3, away: Vector3, top: float) -> void:
+## from the column's axis; without `duct` they dive into the machine's own
+## duct at the base plate's edge. All in the column's own upright frame, `top` its height.
+func _hoses(shape: RigShape, ports: Array, out: Vector3, away: Vector3, top: float, duct: bool) -> void:
 	var across := Vector3.UP.cross(away)
 	for k in ports.size():
 		var port: Vector3 = ports[k]
 		var side: float = signf(port.dot(across)) if absf(port.dot(across))>.01 else float(k*2-1)
 		var back: Vector3 = away*.068+across*side*.03
-		shape.tube([port,port+out*.05,back+Vector3(0,minf(port.y,top)-.14,0),back+Vector3(0,.2,0),
-			away*.17+across*side*.06+Vector3(0,.07,0),away*.26+across*side*.06+Vector3(0,.03,0)],.012,"rubber")
+		var run: Array = [away*.17+across*side*.06+Vector3(0,.07,0),away*.26+across*side*.06+Vector3(0,.03,0)]
+		if not duct:run = [away*(POST_BASE/2-.02)+across*side*.03+Vector3(0,.06,0),away*(POST_BASE/2+.05)+across*side*.03+Vector3(0,.01,0)]
+		shape.tube([port,port+out*.05,back+Vector3(0,minf(port.y,top)-.14,0),back+Vector3(0,.2,0)]+run,.012,"rubber")
 	shape.box(Transform3D(Basis(across,Vector3.UP,away),away*.066+Vector3(0,.3,0)),Vector3(.11,.022,.036),"steel")
+	if not duct:return
 	shape.box(Transform3D(Basis(across,Vector3.UP,away),away*.355+Vector3(0,.0225,0)),Vector3(.22,.045,.39),"deep_slate")
 	shape.box(Transform3D(Basis(across,Vector3.UP,away),away*.355+Vector3(0,.003,0)),Vector3(.26,.006,.39),"deep_slate")
 
@@ -448,7 +454,7 @@ func _hoses(shape: RigShape, ports: Array, out: Vector3, away: Vector3, top: flo
 ## base plate with four anchors, a cap plate under what it carries. Solid.
 func _column(shape: RigShape, carrier: Node3D, record: Dictionary, top: float) -> void:
 	shape.box(Transform3D(Basis.IDENTITY,Vector3(0,top/2,0)),Vector3(.1,top,.1),"slate")
-	shape.box(Transform3D(Basis.IDENTITY,Vector3(0,.01,0)),Vector3(.3,.02,.3),"deep_slate")
+	shape.box(Transform3D(Basis.IDENTITY,Vector3(0,.01,0)),Vector3(POST_BASE,.02,POST_BASE),"deep_slate")
 	shape.box(Transform3D(Basis.IDENTITY,Vector3(0,top-.011,0)),Vector3(.16,.02,.16),"deep_slate")
 	for x in [-1,1]:
 		for z in [-1,1]:shape.rod(Vector3(x*.11,.018,z*.11),Vector3(x*.11,.036,z*.11),.012,"steel",6)
