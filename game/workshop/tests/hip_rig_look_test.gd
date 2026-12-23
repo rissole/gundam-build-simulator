@@ -21,12 +21,12 @@ const SINK := .002
 const TRIANGLES := 100000
 const DRAWS := 60
 ## Sliding fits and shafts in their bearings, by the piece ids' starts.
-const FITS := [["jaw_rod","jaw_barrel"],["jaw_block","jaw_rail"],["jaw_pin","jaw_rod"],["trunnion_","bearing"],["trunnion_","gearbox"],["trunnion_","stop_plate"],["trunnion_","stand_cap"],["trunnion_","wheel_plate"],["jack_screw","jack_"],["jack_bellows","beam_shoe"],["jaw_hose","jaw_barrel"]]
+const FITS := [["jaw_rod","jaw_barrel"],["jaw_block","jaw_rail"],["jaw_pin","jaw_rod"],["trunnion_","bearing"],["trunnion_","gearbox"],["trunnion_","stop_plate"],["trunnion_","stand_cap"],["trunnion_","wheel_plate"],["jack_screw","jack_"],["jack_nut","jack_screw"],["jaw_hose","jaw_barrel"]]
 ## Handle -> the pieces it is bolted to.
 const MOUNTS := {"keel":["pull_arm"],"stand_l":["wheel_plate"],"stand_r":["wheel_plate"]}
 ## Lifted out or turned, a socket passes these only below the floor line: its
 ## lugs reach 0.065 m under the floor with the pivot 1.1 m up.
-const FLOOR_MAT := ["stand_mat","stand_mat_edge"]
+const WELL := ["well_floor"]
 const CELL := .12
 var hip: Node3D
 var supports: Node
@@ -224,7 +224,7 @@ func sockets() -> void:
 		var turning: Dictionary={};var lifted: Dictionary={}
 		for k in 37:
 			var t: float=k/36.0;pose(t,0.0,0.0)
-			into(drawn_groups([hip]),robot,hip._socket_pose(stand,t),"turned %d°"%(k*5),turning,FLOOR_MAT)
+			into(drawn_groups([hip]),robot,hip._socket_pose(stand,t),"turned %d°"%(k*5),turning,WELL)
 		for k in range(1,41):into(drawn_groups([hip]),robot,hip._socket_pose(stand,1.0).translated(Vector3.UP*k*.05),"lifted %.2f m"%(k*.05),lifted)
 		# The crane sets it down in front of the crossbeam and slides it home.
 		var landing: Dictionary={};var route: Array=game.leg_layout.crane_contract(owner).route
@@ -285,6 +285,7 @@ func coplanar() -> void:
 			for tri in Audit._extract(mesh).triangles:
 				tri.paint=paint[order[tri.triangle*3]]
 				var n: Vector3=tri.normal;var d: float=n.dot(tri.vertices[0])
+				if n.y<-.99 and tri.vertices[0].y<.002:continue # what stands on the floor
 				var key:=Vector4i(roundi(n.x*200),roundi(n.y*200),roundi(n.z*200),roundi(d*2000))
 				tri.path=str(mesh.name).trim_prefix("Rig_")
 				for side in [0,1]:

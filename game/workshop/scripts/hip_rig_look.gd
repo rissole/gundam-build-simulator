@@ -26,15 +26,18 @@ const BEAM_TOP := .54
 const JAW_PIN := Vector2(.64,1.32)
 const JAW_EYE := .66
 const JAW_X := .75
+## A screw jack's axis (x outward, z).
+const JACK := Vector2(.925,.665)
 # The socket stand, from its pivot ----------------------------------------------
 const PIVOT_Y := 1.1
 ## Cradle pads, degrees about the socket's axis: between its lugs on either hand.
 const PADS := [30.0,90.0,150.0,270.0]
-const RING := Vector2(.685,.765)
-const RING_Y := Vector2(-.755,-.70)
-## The housing's bolt flange: its underside and rim.
+## The cradle's ring: under the lugs, which hang to -0.70, and clear of the floor
+## as it swings past (its corner reaches 1.07 of the pivot's 1.1 m).
+const RING := Vector2(.63,.71)
+const RING_Y := Vector2(-.80,-.70)
+## The housing's bolt flange: its underside.
 const FLANGE_Y := -.35
-const FLANGE_R := .685
 
 var jaws: Node3D
 
@@ -45,13 +48,15 @@ func heavy_rig(blockout: Node3D) -> void:
 		if UNDRAWN.any(func(prefix):return id.begins_with(prefix)) and (not id.begins_with("bulky_insert_") or blockout.pieces[id].spec.parent=="bulky_insert_pelvis"):blockout.pieces[id].visual.visible = false
 	begin(_node(blockout.groups.bulky_fixture,"HeavyBase"))
 	for side in SIDES:_foot(side[0],side[1])
-	_jaw_hoses()
+	_jack_shaft()
 	finish()
 	begin(_node(blockout.groups.bulky_frame,"HeavyBeam"));_crossbeam();finish()
 	var insert: Node3D = blockout.groups.bulky_insert_pelvis
 	begin(_node(insert,"HipColumns"))
 	for side in SIDES:_column(side[0],side[1])
+	_jaw_hoses()
 	finish()
+	_insert_seats(blockout.groups)
 	jaws = _node(insert,"HipJaws")
 	begin(jaws)
 	for side in SIDES:_jaw(side[0],side[1])
@@ -100,34 +105,81 @@ func _foot(side: float, tag: String) -> void:
 		for z: float in [-.10,.30,.65,1.0,1.40]:_b(id+"_stiffener",side,Vector2(minf(out,(x.x+x.y)/2),maxf(out,(x.x+x.y)/2)) if out==x.x else Vector2((x.x+x.y)/2,out-.004),Vector2(.038,.204),Vector2(z-.007,z+.007),"frame",id+"_web")
 	for z in [Vector2(-.25,-.232),Vector2(.40,.42),Vector2(.88,.90),Vector2(1.532,1.55)]:_b("sill_tie"+tag,side,Vector2(.395,.905),Vector2(.04,.222),z,"frame","sill_in"+tag)
 	_s("sill_deck"+tag,side,Vector2(.285,1.015),Vector2(.222,.24),Vector2(-.24,1.54),"deck","sill_in%s_top"%tag)
-	# The screw jack: a round body bolted down, its screw in black bellows.
-	var at := Vector3(side*.65,.24,.65)
-	_s("jack_foot"+tag,side,Vector2(.56,.74),Vector2(.24,.258),Vector2(.56,.74),"foundation","sill_deck"+tag)
-	for x: float in [-.07,.07]:
-		for z: float in [-.07,.07]:bolt(at+Vector3(x,.018,z),Vector3.UP,1.1)
-	_turned("jack_body"+tag,Transform3D(Basis.IDENTITY,at),[Vector2(0,.018),Vector2(.066,.018),Vector2(.066,.07),Vector2(.05,.085),Vector2(0,.085)],"foundation","jack_foot"+tag)
-	_turned("jack_bellows"+tag,Transform3D(Basis.IDENTITY,at),[Vector2(0,.085),Vector2(.06,.085),Vector2(.045,.093),Vector2(.06,.101),Vector2(.045,.109),Vector2(.06,.117),Vector2(.05,.124),Vector2(0,.124)],"pad","jack_body"+tag,16)
-	tube("jack_screw"+tag,at+Vector3(0,.08,0),at+Vector3(0,.126,0),.035,"screw","jack_body"+tag)
+	_jack(side,tag)
 
-## The crossbeam on the jacks' screws: a flanged box beam with end plates,
-## stiffened over the jacks. Under the hip's lower lugs, which hang to 0.545.
+## A screw jack outside the crossbeam's end: a gearbox bolted to the deck, a
+## thick steel screw standing in it with a black cap. The crossbeam's nut rides
+## the screw. Its cap stays under the hip's lower lugs, which hang to 0.65 here.
+func _jack(side: float, tag: String) -> void:
+	var at := JACK
+	_s("jack_foot"+tag,side,Vector2(at.x-.105,1.012),Vector2(.24,.262),Vector2(at.y-.125,at.y+.125),"foundation","sill_deck"+tag)
+	for x: float in [at.x-.088,1.0]:
+		for z: float in [at.y-.110,at.y+.110]:bolt(Vector3(side*x,.262,z),Vector3.UP,1.2)
+	box("jack_body"+tag,Vector3(side*at.x,.308,at.y),Vector3(.176,.092,.196),"frame","jack_foot"+tag,Basis.IDENTITY,.014)
+	for z: float in [-1.0,1.0]:
+		_turned("jack_cover"+tag,Transform3D(Basis(Vector3.RIGHT,z*PI/2),Vector3(side*at.x,.306,at.y+z*.098)),[Vector2(0,0),Vector2(.038,0),Vector2(.038,.006),Vector2(.018,.011),Vector2(0,.011)],"grip","jack_body"+tag,16)
+	var up := Transform3D(Basis.IDENTITY,Vector3(side*at.x,0,at.y))
+	_turned("jack_collar"+tag,up,[Vector2(0,.354),Vector2(.080,.354),Vector2(.080,.366),Vector2(.068,.378),Vector2(0,.378)],"grip","jack_body"+tag,24)
+	var lo := .37;var hi := .602
+	_add("chrome",screw_mesh(hi-lo,.050,.028,16),Transform3D(screw_turn(0.0,.028),Vector3(side*at.x,(lo+hi)/2,at.y)))
+	_piece("jack_screw"+tag,up*Transform3D(Basis.IDENTITY,Vector3(0,(lo+hi)/2,0)),Vector3(.125,hi-lo,.125),"jack_collar"+tag,"chrome")
+	_turned("jack_cap"+tag,up,[Vector2(0,.602),Vector2(.063,.602),Vector2(.063,.614),Vector2(.052,.624),Vector2(0,.624)],"pad","jack_screw"+tag,20)
+
+## The cross shaft that turns both jacks together, with its couplings and the
+## gearmotor on the left deck.
+func _jack_shaft() -> void:
+	var y := .306;var z := JACK.y;var inner := JACK.x-.088
+	tube("jack_shaft",Vector3(-inner,y,z),Vector3(inner,y,z),.017,"chrome","jack_body_l",12)
+	for side in SIDES:tube("jack_coupling"+side[1],Vector3(side[0]*(inner-.02),y,z),Vector3(side[0]*(inner-.085),y,z),.032,"grip","jack_shaft",14)
+	block_span("jack_gear_foot",Vector3(-.50,.24,z-.075),Vector3(-.36,.262,z+.075),"foundation","sill_deck_l")
+	box("jack_gear",Vector3(-.43,y+.001,z),Vector3(.10,.088,.12),"frame","jack_gear_foot",Basis.IDENTITY,.012)
+	tube("jack_motor",Vector3(-.43,y,z+.06),Vector3(-.43,y,z+.215),.038,"moving","jack_gear",16)
+	tube("jack_motor_end",Vector3(-.43,y,z+.215),Vector3(-.43,y,z+.24),.033,"grip","jack_motor",16)
+
+## The crossbeam between the jacks: a flanged box beam, yellow since it is what
+## the jacks lift, its bolted end plates on the bronze-lined nuts that ride the
+## screws. Under the hip's lower lugs, which hang to 0.545.
 func _crossbeam() -> void:
 	var z := Vector2(.54,.76)
-	for side in SIDES:
-		_s("beam_shoe"+side[1],side[0],Vector2(.565,.735),Vector2(.366,.38),Vector2(.565,.735),"foundation","jack_screw"+side[1])
-	block_span("crossbeam",Vector3(-.81,.38,z.x),Vector3(.81,.398,z.y),"frame","beam_shoe_l")
+	block_span("crossbeam",Vector3(-.81,.38,z.x),Vector3(.81,.398,z.y),"moving","crossbeam_end_l")
 	for k in 2:
 		var at: float = [.575,.71][k]
-		block_span("crossbeam_web%d"%k,Vector3(-.81,.398,at),Vector3(.81,BEAM_TOP-.018,at+.015),"frame","crossbeam")
-	block_span("crossbeam_top",Vector3(-.81,BEAM_TOP-.018,z.x),Vector3(.81,BEAM_TOP,z.y),"frame","crossbeam_web0")
+		block_span("crossbeam_web%d"%k,Vector3(-.81,.398,at),Vector3(.81,BEAM_TOP-.018,at+.015),"moving","crossbeam")
+	block_span("crossbeam_top",Vector3(-.81,BEAM_TOP-.018,z.x),Vector3(.81,BEAM_TOP,z.y),"moving","crossbeam_web0")
 	for side in SIDES:
-		_s("crossbeam_end"+side[1],side[0],Vector2(.81,.83),Vector2(.37,BEAM_TOP),Vector2(.53,.77),"frame","crossbeam")
-		for y: float in [.41,.50]:
-			for dz: float in [.57,.73]:bolt(Vector3(side[0]*.83,y,dz),Vector3(side[0],0,0),1.3)
-		# Where the other modules' inserts sit, inboard of the hip's lugs.
-		_s("crossbeam_seat"+side[1],side[0],Vector2(.44,.62),Vector2(BEAM_TOP,.58),Vector2(.56,.74),"foundation","crossbeam_top")
-		for x: float in [.06,.35,.56,.74]:
-			for edge: Vector2 in [Vector2(.544,.575),Vector2(.725,.756)]:_b("crossbeam_stiffener",side[0],Vector2(x-.007,x+.007),Vector2(.398,BEAM_TOP-.018),edge,"frame","crossbeam")
+		var s: float = side[0];var tag: String = side[1]
+		_s("crossbeam_end"+tag,s,Vector2(.81,.834),Vector2(.38,BEAM_TOP),Vector2(.535,.765),"moving","jack_nut"+tag)
+		box("jack_nut"+tag,Vector3(s*JACK.x,.478,JACK.y),Vector3(.182,.092,.196),"moving","jack_screw"+tag,Basis.IDENTITY,.016)
+		var up := Transform3D(Basis.IDENTITY,Vector3(s*JACK.x,0,JACK.y))
+		for ring: Vector2 in [Vector2(.420,.432),Vector2(.524,.536)]:
+			_turned("jack_nut_flange"+tag,up,[Vector2(.064,ring.x),Vector2(.080,ring.x),Vector2(.080,ring.y),Vector2(.064,ring.y)],"bronze","jack_nut"+tag,24)
+		for dz: float in [-.080,.080]:
+			for x: float in [.850,1.0]:bolt(Vector3(s*x,.524,JACK.y+dz),Vector3.UP,1.0)
+			for y: float in [.41,.51]:bolt(Vector3(s*.81,y,JACK.y+dz*1.32),Vector3(-s,0,0),1.1)
+		for x: float in [.20,.50,.74]:
+			for edge: Vector2 in [Vector2(.544,.575),Vector2(.725,.756)]:_b("crossbeam_stiffener",s,Vector2(x-.007,x+.007),Vector2(.398,BEAM_TOP-.018),edge,"moving","crossbeam")
+
+## What the other modules' inserts stand on, drawn with each insert: the hip's
+## lugs hang where these are. The heads' posts stand on the floor.
+func _insert_seats(groups: Dictionary) -> void:
+	if groups.has("bulky_insert_chest"):
+		begin(_node(groups.bulky_insert_chest,"ChestSeats"))
+		for side in SIDES:
+			var s: float = side[0];var tag: String = side[1]
+			# A corbel on the crossbeam's front, out under the rail's back end.
+			_s("chest_corbel"+tag,s,Vector2(.62,.80),Vector2(.38,BEAM_TOP),Vector2(.516,.54),"frame","crossbeam")
+			_s("chest_seat"+tag,s,Vector2(.66,.92),Vector2(.575,.60),Vector2(.30,.575),"foundation","chest_web"+tag)
+			for x: float in [.68,.775]:_b("chest_web"+tag,s,Vector2(x-.009,x+.009),Vector2(BEAM_TOP-.002,.575),Vector2(.42,.575),"frame","chest_knee"+tag)
+			for x: float in [.68,.775]:gusset("chest_knee"+tag,Vector3(s*x,BEAM_TOP,.516),Vector3.FORWARD,Vector3.DOWN,.20,.15,.018,"frame","chest_corbel"+tag)
+		finish()
+	if groups.has("bulky_insert_core"):
+		begin(_node(groups.bulky_insert_core,"CoreSeats"))
+		for side in SIDES:_s("core_seat"+side[1],side[0],Vector2(.28,.42),Vector2(BEAM_TOP,.59),Vector2(.56,.74),"foundation","crossbeam_top")
+		finish()
+	if groups.has("bulky_insert_backpack"):
+		begin(_node(groups.bulky_insert_backpack,"BackpackSeats"))
+		for side in SIDES:_s("backpack_seat"+side[1],side[0],Vector2(.57,.73),Vector2(BEAM_TOP,.58),Vector2(.56,.74),"foundation","crossbeam_top")
+		finish()
 
 ## One saddle column behind the hip: a box post bolted and gusseted to the foot,
 ## a deep bracket reaching in between the hip's links to the saddle under the
@@ -172,47 +224,77 @@ func _jaw(side: float, tag: String) -> void:
 	var plate := "jaw_carriage"+tag
 	for x: float in [.70,.80]:
 		for y: float in [1.27,1.42]:_s("jaw_block"+tag,side,Vector2(x-.024,x+.024),Vector2(y-.045,y+.045),Vector2(1.2375,1.256),"grip","jaw_rail"+tag)
-	_s(plate,side,Vector2(.609,.832),Vector2(1.215,1.90),Vector2(1.256,1.28),"moving","jaw_block"+tag)
+	_s(plate,side,Vector2(.609,.832),Vector2(1.215,1.945),Vector2(1.256,1.28),"moving","jaw_block"+tag)
 	for x: float in [.70,.80]:
 		for y: float in [1.245,1.295,1.395,1.445]:bolt(Vector3(side*(x+(.03 if x>.75 else -.03)),y,1.28),Vector3.BACK,1.1)
-	for x: float in [.622,.819]:_b("jaw_rib"+tag,side,Vector2(x-.008,x+.008),Vector2(1.40,1.89),Vector2(1.28,1.325),"moving",plate)
+	for x: float in [.622,.819]:_b("jaw_rib"+tag,side,Vector2(x-.008,x+.008),Vector2(1.40,1.935),Vector2(1.28,1.325),"moving",plate)
 	var y := JAW_PIN.x+JAW_EYE;var z := JAW_PIN.y
 	for x: float in [.705,.795]:_b("jaw_lug"+tag,side,Vector2(x-.011,x+.011),Vector2(y-.04,y+.045),Vector2(1.28,z+.032),"moving",plate)
 	tube("jaw_pin"+tag,Vector3(side*.69,y,z),Vector3(side*.81,y,z),.014,"metal","jaw_lug"+tag,10)
 	fitting("jaw_rod"+tag,"cylinder",_jaw_cylinder(side),"jaw_pin"+tag,["Rod"])
-	# Cut in the side view (toward the back, up); the front bar runs on from it.
-	var arm := "jaw_arm"+tag
-	prism(arm,PackedVector2Array([Vector2(.848,1.70),Vector2(1.256,1.56),Vector2(1.256,1.93),Vector2(.848,1.93)]),Transform3D(Basis(Vector3.BACK,Vector3.UP,Vector3.LEFT),Vector3(side*.630,0,0)),.042,"moving",plate)
-	_s("jaw_bar"+tag,side,Vector2(.609,.651),Vector2(1.885,1.93),Vector2(.47,.848),"moving",arm)
+	# The arm: a deep plate over the bracket, boxed above the column's cap as wide
+	# as the gap between the hip's links lets it be with the jaws raised; cut in
+	# the side view (toward the back, up). The front bar runs on over the crossbeam.
+	var arm := "jaw_arm"+tag;var across := Basis(Vector3.BACK,Vector3.UP,Vector3.LEFT)
+	prism(arm,PackedVector2Array([Vector2(.848,1.70),Vector2(1.256,1.56),Vector2(1.256,1.945),Vector2(.848,1.945)]),Transform3D(across,Vector3(side*.630,0,0)),.042,"moving",plate)
+	_b("jaw_arm_low"+tag,side,Vector2(.651,.683),Vector2(1.746,1.762),Vector2(.858,1.256),"moving",arm)
+	_b("jaw_arm_web"+tag,side,Vector2(.683,.699),Vector2(1.746,1.85),Vector2(.858,1.256),"moving","jaw_arm_low"+tag)
+	_b("jaw_arm_top"+tag,side,Vector2(.651,.683),Vector2(1.834,1.85),Vector2(.858,1.256),"moving",arm)
+	for z_: float in [.862,.99,1.12]:_b("jaw_arm_rib"+tag,side,Vector2(.651,.683),Vector2(1.762,1.834),Vector2(z_,z_+.014),"moving",arm)
+	gusset("jaw_arm_root"+tag,Vector3(side*.666,1.85,1.256),Vector3.FORWARD,Vector3.UP,.20,.085,.024,"moving",plate)
+	for z_: float in [.92,1.055,1.19]:bolt(Vector3(side*.699,1.798,z_),Vector3(side,0,0),.9)
+	prism("jaw_bar"+tag,PackedVector2Array([Vector2(.47,1.885),Vector2(.848,1.885),Vector2(.848,1.945),Vector2(.80,1.972),Vector2(.60,1.972),Vector2(.47,1.922)]),Transform3D(across,Vector3(side*.630,0,0)),.042,"moving",arm)
 	_s("jaw_head"+tag,side,Vector2(.609,.812),Vector2(1.86,1.885),Vector2(.468,.832),"moving","jaw_bar"+tag)
 	for at: float in [.55,.75]:
-		gusset("jaw_head_rib"+tag,Vector3(side*.651,1.885,at),Vector3(side,0,0),Vector3.UP,.15,.043,.018,"moving","jaw_head"+tag)
+		gusset("jaw_head_rib"+tag,Vector3(side*.651,1.885,at),Vector3(side,0,0),Vector3.UP,.15,.075,.02,"moving","jaw_head"+tag)
 		_s("jaw_pad"+tag,side,Vector2(.632,.808),Vector2(1.83,1.86),Vector2(at-.077,at+.077),"pad","jaw_head"+tag)
 
-## The jaw cylinders' valve block on the left foot, a hose pair to each: the
-## right pair crosses the gap between the feet in a low duct on the floor.
+## The jaw cylinders' valve block on the left foot, a hose pair to each, clipped
+## along the deck and up the column's outer face. The right pair crosses the gap
+## between the feet in a low duct, ahead of where a person stands at the back.
 func _jaw_hoses() -> void:
 	fitting("jaw_valves","valve_block",Transform3D(Basis.IDENTITY,Vector3(-.46,.24,1.36)),"sill_deck_l",[],["lamp"])
-	block_span("hose_duct",Vector3(-.262,0,1.45),Vector3(.262,.045,1.55),"foundation","floor")
-	var back := JAW_PIN.y+.076
+	block_span("hose_duct",Vector3(-.236,0,1.065),Vector3(.236,.045,1.155),"foundation","floor")
+	var y := .24+.045
 	for k in 2:
-		var port: float = JAW_PIN.x+[.11,.43][k];var lane: float = 1.47+.026*k;var floor_y: float = .24+HOSE
-		# Left: from the block's outer ports along the deck and up to the barrel.
-		var x := -.51-.03*k;var up := -JAW_X-.02+.04*k
-		polyline("jaw_hose_l%d"%k,[Vector3(x,.31,1.43),Vector3(x,.31,1.50+.026*k),Vector3(x,floor_y+.03,1.50+.026*k),Vector3(up,floor_y+.03,1.50+.026*k),Vector3(up,port,1.50+.026*k-.02),Vector3(-JAW_X,port,back)],HOSE,"pad","jaw_valves")
-		# Right: over the inner edge, through the duct and across the right deck.
-		x = -.41+.03*k;up = JAW_X-.02+.04*k
-		polyline("jaw_hose_r%d"%k,[Vector3(x,.31,1.43),Vector3(x,.31,lane+.03),Vector3(-.262+.013,.31,lane+.03),Vector3(-.262+.013,.03,lane+.03),Vector3(.262-.013,.03,lane+.03),Vector3(.262-.013,floor_y+.03,lane+.03),Vector3(up,floor_y+.03,lane+.03),Vector3(up,port,lane+.01),Vector3(JAW_X,port,back)],HOSE,"pad","jaw_valves")
+		var port: float = JAW_PIN.x+[.11,.43][k];var lane: float = [1.516,1.488][k];var up: float = [.888,.858][k]
+		var rise := func(side: float) -> Array:return [Vector3(side*up,y,lane),Vector3(side*up,y,1.205),Vector3(side*up,port,1.205),Vector3(side*up,port,1.45),Vector3(side*JAW_X,port,1.45),Vector3(side*JAW_X,port,JAW_PIN.y+.076)]
+		var x := -.51-.03*k
+		_hose("jaw_hose_l%d"%k,[Vector3(x,.31,1.43),Vector3(x,.31,lane),Vector3(x,y,lane)]+rise.call(-1.0),"jaw_valves")
+		x = -.41+.03*k
+		var inner: float = [-.315,-.343][k];var gap: float = [1.125,1.095][k];var turn_: float = [.42,.448][k]
+		_hose("jaw_hose_r%d"%k,[Vector3(x,.31,1.43),Vector3(x,.31,lane),Vector3(inner,.31,lane),Vector3(inner,y,lane-.10),Vector3(inner,y,gap),Vector3(-.249,y,gap),Vector3(-.249,.026,gap),Vector3(.249,.026,gap),Vector3(.249,y,gap),Vector3(turn_,y,gap),Vector3(turn_,y,lane)]+rise.call(1.0),"jaw_valves")
+	for side in SIDES:
+		var s: float = side[0];var tag: String = side[1]
+		for at: Vector2 in [Vector2(.61,.27)] if s<0 else [Vector2(.56,.27)]:_hose_clip("hose_clip"+tag,Vector3(s*at.x,.24,1.502),Vector3(.018,.066,.074),"sill_deck"+tag)
+		_hose_clip("hose_clip_foot"+tag,Vector3(s*.873,.262,1.36),Vector3(.078,.044,.018),"column_foot"+tag)
+		for at: float in [.40,.60,.92]:block_span("hose_clip_up"+tag,Vector3(s*.83,at,1.189),Vector3(s*(.905 if at<.75 else .876),at+.018,1.221),"metal","column"+tag)
+	_hose_clip("hose_clip_edge_l",Vector3(-.329,.24,1.27),Vector3(.074,.066,.018),"sill_deck_l")
+	_hose_clip("hose_clip_edge_r",Vector3(.434,.24,1.30),Vector3(.074,.066,.018),"sill_deck_r")
+
+## A clip standing on the deck, over a pair of hoses.
+func _hose_clip(id: String, at: Vector3, size: Vector3, carried_by: String) -> void:
+	block(id,at+Vector3(0,size.y/2,0),size,"metal",carried_by)
+
+## A hose through `points`, its corners bent round `bend` or as far as the runs allow.
+func _hose(id: String, points: Array, carried_by: String, bend: float = .045) -> void:
+	var path: Array = [points[0]]
+	for i in range(1,points.size()-1):
+		var p: Vector3 = points[i];var a: Vector3 = points[i-1]-p;var b: Vector3 = points[i+1]-p
+		var r := minf(bend,minf(a.length(),b.length())*.48)
+		for t: float in [0.0,.25,.5,.75,1.0]:path.append(p+a.normalized()*r*(1-t)*(1-t)+b.normalized()*r*t*t)
+	path.append(points.back())
+	polyline(id,path,HOSE,"pad",carried_by)
 
 # Keel drawer -----------------------------------------------------------------
 ## The slide bed between the rig's feet (fixed), the middle rails, and the
 ## carriage with its pull arm to `handle` (rig coordinates).
 func drawer(bed: Node3D, middle: Node3D, carriage: Node3D, handle: Vector3) -> void:
-	var z := Vector2(-.45,.50)
+	var z := Vector2(-.49,.41)
 	begin(_node(bed,"SlideBedLook",ORIGIN));_bed(z,handle);finish()
 	begin(_node(middle,"SlideMiddleLook",ORIGIN))
 	for side in SIDES:_s("slide_middle"+side[1],side[0],Vector2(.172,.228),Vector2(.75,.80),z,"metal","slide_rail"+side[1])
-	block_span("slide_middle_tie",Vector3(-.172,.757,-.44),Vector3(.172,.793,-.40),"foundation","slide_middle_l")
+	block_span("slide_middle_tie",Vector3(-.172,.752,z.x+.01),Vector3(.172,.774,z.x+.05),"foundation","slide_middle_l")
 	finish()
 	begin(_node(carriage,"CarriageLook",ORIGIN));_carriage(z,handle);finish()
 
@@ -237,10 +319,11 @@ func _bed(z: Vector2, handle: Vector3) -> void:
 	for tie in [["f",z.x+.02],["m",.23],["b",z.y-.02]]:block_span("bed_tie_"+tie[0],Vector3(-.168,.60,tie[1]-.02),Vector3(.168,.68,tie[1]+.02),"frame","bed_channel_l_web")
 	block_span("bed_tie_low",Vector3(-.172,.10,z.x+.02),Vector3(.172,.17,z.x+.05),"frame","bed_leg_f_l")
 	# The stop the carriage runs in against, seen with the drawer out.
-	block_span("drawer_stop",Vector3(-.10,.66,.216),Vector3(.10,.93,.236),"frame","bed_tie_m")
-	gusset("drawer_stop_rib",Vector3(0,.66,.236),Vector3.BACK,Vector3.UP,.10,.24,.02,"frame","drawer_stop")
-	block_span("drawer_buffer",Vector3(-.045,.865,.2005),Vector3(.045,.915,.216),"pad","drawer_stop")
-	for s: float in [-1.0,1.0]:stripes("drawer_stop_stripes",Vector3(s*.073,.80,.2145),Vector3.LEFT*.025,Vector3.UP*.12,.04,"drawer_stop")
+	# Under the modules that sit low here (the core hangs to 0.83).
+	block_span("drawer_stop",Vector3(-.10,.66,.216),Vector3(.10,.82,.236),"frame","bed_tie_m")
+	gusset("drawer_stop_rib",Vector3(0,.66,.236),Vector3.BACK,Vector3.UP,.10,.14,.02,"frame","drawer_stop")
+	block_span("drawer_buffer",Vector3(-.045,.784,.2005),Vector3(.045,.816,.216),"pad","drawer_stop")
+	for s: float in [-1.0,1.0]:stripes("drawer_stop_stripes",Vector3(s*.073,.75,.2145),Vector3.LEFT*.025,Vector3.UP*.06,.04,"drawer_stop")
 	# Floor bands where the drawer comes out: the hip's front to its full reach.
 	var out := Vector2(-2.40,-1.10)
 	for side in SIDES:
@@ -258,6 +341,14 @@ func _carriage(z: Vector2, handle: Vector3) -> void:
 		# The keel stands on its two skirts.
 		_s("keel_saddle"+tag,s,Vector2(.185,.298),Vector2(.93,.95),Vector2(-.38,.18),"pad","carriage_plate")
 	for at: float in [-.40,.18]:_b("carriage_end_"+("f" if at<0 else "b"),1.0,Vector2(-.275,.275),Vector2(.865,.91),Vector2(at,at+.02),"moving","carriage_plate")
+	# The dog under its back end that meets the stop.
+	block_span("carriage_dog",Vector3(-.06,.785,.176),Vector3(.06,.865,.20),"moving","carriage_end_b")
+	gusset("carriage_dog_rib",Vector3(0,.865,.176),Vector3.FORWARD,Vector3.DOWN,.09,.07,.02,"moving","carriage_dog")
+	# Between the saddles: a bolted tread panel with a slot at either end.
+	span("carriage_panel",Vector3(-.155,.93,-.34),Vector3(.155,.938,.14),"deck","carriage_plate")
+	for z_: float in [-.31,-.10,.11]:
+		for s: float in [-1.0,1.0]:bolt(Vector3(s*.135,.938,z_),Vector3.UP,.8)
+	for z_: float in [-.375,.172]:block_span("carriage_slot",Vector3(-.13,.93,z_-.011),Vector3(.13,.9315,z_+.011),"grip","carriage_plate")
 	span("carriage_plate",Vector3(-.30,.91,-.40),Vector3(.30,.93,.20),"moving","carriage_beam_l")
 	# The pull arm to the T-bar, haunched where it leaves the carriage.
 	span("pull_arm",Vector3(handle.x-.025,handle.y-.025,handle.z),Vector3(handle.x+.025,handle.y+.025,-.40),"moving","carriage_end_f")
@@ -293,11 +384,21 @@ static func _place(shared: Dictionary, title: String, parent: Node3D) -> MeshIns
 
 ## Two A-frame pedestals on their own footings, with the bearings the cradle
 ## turns in; the +x one carries the gearbox the hand wheel is bolted to. Between
-## them the floor is left clear: the socket's lugs swing down to it, over a mat.
+## them a shallow dark well with a rim: the socket's lugs turn down into it.
+const WELL_RIM := .042
+
+## The rim's section, from the well outward.
+static func _rim() -> PackedVector2Array:
+	return PackedVector2Array([Vector2(0,0),Vector2(.07,0),Vector2(.07,.006),Vector2(.034,WELL_RIM),Vector2(0,WELL_RIM)])
+
 func _stand() -> void:
-	block_span("stand_mat",Vector3(-.72,0,-.84),Vector3(.72,.0135,.84),"pad","floor")
-	for x: float in [-.74,.74]:block_span("stand_mat_edge",Vector3(x-.02,0,-.86),Vector3(x+.02,.017,.86),"foundation","floor")
-	for z: float in [-.85,.85]:block_span("stand_mat_edge",Vector3(-.72,0,z-.01),Vector3(.72,.017,z+.01),"foundation","floor")
+	block_span("well_floor",Vector3(-.75,0,-.87),Vector3(.75,.0135,.87),"pad","floor")
+	for s: float in [-1.0,1.0]:
+		# The rim: a black inner wall, a steel angle and a slope down to the floor.
+		block_span("well_wall",Vector3(s*.715,.0135,-.83),Vector3(s*.722,WELL_RIM-.001,.83),"pad","well_floor")
+		block_span("well_wall",Vector3(-.715,.0135,s*.823),Vector3(.715,WELL_RIM-.001,s*.83),"pad","well_floor")
+		prism("well_rim",_rim(),Transform3D(Basis(Vector3(s,0,0),Vector3.UP,Vector3(0,0,s)),Vector3(s*.722,0,0)),1.80,"frame","floor")
+		prism("well_rim",_rim(),Transform3D(Basis(Vector3(0,0,s),Vector3.UP,Vector3(-s,0,0)),Vector3(0,0,s*.83)),1.444,"frame","floor")
 	for side in SIDES:
 		var s: float = side[0];var tag: String = side[1]
 		_s("stand_plate"+tag,s,Vector2(.93,1.17),Vector2(0,.02),Vector2(-.33,.33),"foundation","floor")
@@ -340,16 +441,17 @@ func _cradle() -> void:
 		tube("trunnion"+tag,Vector3(s*.93,0,0),Vector3(s*(1.18 if s<0 else 1.06),0,0),.045,"metal","bearing"+tag,16)
 		_turned("trunnion_hub"+tag,axis,[Vector2(0,.90),Vector2(.095,.90),Vector2(.095,.952),Vector2(.075,.962),Vector2(0,.962)],"moving","trunnion"+tag,20)
 		prism("cradle_arm"+tag,PackedVector2Array([Vector2(-.085,.06),Vector2(.085,.06),Vector2(.15,RING_Y.y),Vector2(.15,RING_Y.x),Vector2(-.15,RING_Y.x),Vector2(-.15,RING_Y.y)]),Transform3D(Basis(Vector3.BACK,Vector3.UP,Vector3.LEFT),Vector3(s*.925,0,0)),.036,"moving","trunnion_hub"+tag)
-		_s("cradle_foot"+tag,s,Vector2(.75,.907),Vector2(RING_Y.x-.003,RING_Y.y+.003),Vector2(-.145,.145),"moving","cradle_arm"+tag)
-		for z: float in [-.10,.10]:gusset("cradle_gusset"+tag,Vector3(s*.907,RING_Y.x-.003,z),Vector3(-s,0,0),Vector3.DOWN,.19,.07,.018,"moving","cradle_foot"+tag)
+		_s("cradle_foot"+tag,s,Vector2(.69,.907),Vector2(RING_Y.x-.003,RING_Y.y+.003),Vector2(-.145,.145),"moving","cradle_arm"+tag)
+		for z: float in [-.10,.10]:gusset("cradle_gusset"+tag,Vector3(s*.907,RING_Y.x-.003,z),Vector3(-s,0,0),Vector3.DOWN,.20,.09,.02,"moving","cradle_foot"+tag)
+		_s("cradle_rib"+tag,s,Vector2(.943,.957),Vector2(-.66,-.08),Vector2(-.022,.022),"moving","cradle_arm"+tag)
 	_ring()
 	for angle: float in PADS:
 		var a := deg_to_rad(angle);var out := Vector3(cos(a),0,sin(a));var along := Vector3(-sin(a),0,cos(a))
 		var turn_ := Basis(out,Vector3.UP,out.cross(Vector3.UP));var tag := "_%d"%int(angle)
 		var at := func(r: float, y: float) -> Vector3:return out*r+Vector3(0,y,0)
-		box("cradle_post"+tag,at.call(.725,(RING_Y.y+FLANGE_Y-.055)/2),Vector3(.05,FLANGE_Y-.055-RING_Y.y,.07),"moving","cradle_ring_%d"%roundi(angle/30.0),turn_)
-		for way: float in [-1.0,1.0]:gusset("post_gusset"+tag,at.call(.725,RING_Y.y)+along*way*.035,along*way,Vector3.UP,.06,.13,.016,"moving","cradle_post"+tag)
-		box("pad_seat"+tag,at.call(.711,FLANGE_Y-.0425),Vector3(.112,.025,.10),"moving","cradle_post"+tag,turn_)
+		box("cradle_post"+tag,at.call(.695,(RING_Y.y+FLANGE_Y-.055)/2),Vector3(.10,FLANGE_Y-.055-RING_Y.y,.09),"moving","cradle_ring_%d"%roundi(angle/30.0),turn_)
+		for way: float in [-1.0,1.0]:gusset("post_gusset"+tag,at.call(.68,RING_Y.y)+along*way*.045,along*way,Vector3.UP,.10,.21,.02,"moving","cradle_post"+tag)
+		box("pad_seat"+tag,at.call(.700,FLANGE_Y-.0425),Vector3(.135,.025,.12),"moving","cradle_post"+tag,turn_)
 		box("cradle_pad"+tag,at.call(.670,FLANGE_Y-.0155),Vector3(.026,.029,.09),"pad","pad_seat"+tag,turn_)
 		# The horn that locates the flange's rim.
 		box("cradle_horn"+tag,at.call(.7125,FLANGE_Y-.0025),Vector3(.045,.055,.05),"metal","pad_seat"+tag,turn_)
@@ -358,10 +460,10 @@ func _cradle() -> void:
 	_turned("dog_hub",axis,[Vector2(0,1.146),Vector2(.07,1.146),Vector2(.07,1.182),Vector2(0,1.182)],"moving","trunnion_l",16)
 	block_span("stop_dog",Vector3(-1.180,.05,-.025),Vector3(-1.148,.205,.025),"moving","dog_hub")
 
-## The ring, one square section all round, recorded as twelve chords.
+## The ring: a rolled channel, open outward, recorded as twelve chords.
 func _ring() -> void:
-	var y := RING_Y
-	_add("moving",HolderLook._lathe([Vector2(RING.y,y.x),Vector2(RING.y,y.y),Vector2(RING.x,y.y),Vector2(RING.x,y.x),Vector2(RING.y,y.x)],36),Transform3D.IDENTITY)
+	var y := RING_Y;var web := RING.y-.018;var lip := .018
+	_add("moving",HolderLook._lathe([Vector2(RING.x,y.x),Vector2(RING.y,y.x),Vector2(RING.y,y.x+lip),Vector2(web,y.x+lip),Vector2(web,y.y-lip),Vector2(RING.y,y.y-lip),Vector2(RING.y,y.y),Vector2(RING.x,y.y),Vector2(RING.x,y.x)],72),Transform3D.IDENTITY)
 	for k in 12:
 		var a := TAU*k/12;var out := Vector3(cos(a),0,sin(a));var inner := RING.x*cos(PI/12)
 		var by: String = "cradle_foot_r" if k==0 else "cradle_foot_l" if k==6 else "cradle_ring_%d"%(k-1 if k<6 else (k+1)%12)

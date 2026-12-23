@@ -156,7 +156,8 @@ func _stand(id: String) -> void:
 	var center: Vector3=_v(data.center)
 	for side in [-1,1]:
 		_hardware_box(center+Vector3(side*data.half_span,-center.y/2,0),Vector3(.16,center.y,.30))
-	_hardware_box(Vector3(center.x,.04,center.z),Vector3(data.half_span*2+.3,.08,.6))
+	# As high as the floor of the well drawn between them.
+	_hardware_box(Vector3(center.x,.00675,center.z),Vector3(data.half_span*2+.3,.0135,.6))
 	var pivot=Node3D.new();pivot.name=id;add_child(pivot);pivot.position=center
 	stand_nodes[id]=pivot
 	var at: Vector3=center+_v(data.wheel)
