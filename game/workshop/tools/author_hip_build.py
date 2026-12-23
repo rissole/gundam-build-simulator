@@ -598,10 +598,13 @@ class Hip:
         definition = self.assembly("hip_keel", "Hip keel", "PV-105", "PV-105__001", [box([0, 0, 0], [.40, .80, .45])], "equipment", ["support"])
         doc.item("PV-105__001", "pv-105", "PV-105", "support:keel_slide")
         manifold = self.part("hip_keel", "manifold", "PV-400", [0, .30, 0], [box([0, 0, 0], [.26, .14, .30])], ["root"], group="keel")
-        # The keel run in on the slide retires the slide-out stop.
-        self.page("hip_frame", "hip_keel", "Manifold into the keel", "Pull the slide out and drop the manifold into the keel.", [manifold], step="HF-21",
-                  objectives=[dict(op="operate", machine="hip_rig", command="slide:out", completed_by=dict(owner="pelvis", slot="keel")),
-                              dict(op="fit", slots=[manifold])])
+        # The keel run in on the slide retires the slide-out stop. With the
+        # manifold in, the page is done wherever the drawer is, so pushing it
+        # back in tracks "Run the keel in", not this page's "pull it out".
+        record = self.page("hip_frame", "hip_keel", "Manifold into the keel", "Pull the slide out and drop the manifold into the keel.", [manifold], step="HF-21",
+                           objectives=[dict(op="operate", machine="hip_rig", command="slide:out", completed_by=dict(owner="pelvis", slot="keel")),
+                                       dict(op="fit", slots=[manifold])])
+        record["completed_by"] = dict(owner="@self", slot=manifold)
         definition["milestones"]["prepared"] = list(definition["slots"])
         P = "pelvis"
         keel = self.child(P, "keel", "hip_keel", "prepared", KEEL, ["pedestal"], "Hip keel",

@@ -20,6 +20,7 @@ extends Node3D
 ## shapes do not change. Machine interface (only what its handle types use):
 ##   kit_error(id, direction) -> String    interlock refusal; direction 0 = any
 ##   kit_at_end(id, direction) -> bool     an end stop (clack, no toast)
+##   kit_verb(id) -> String                 optional: the prompt verb, "" for the kit's
 ##   kit_rate(id, rate)                    jog: -1..1, 0 stops
 ##   kit_status(id) -> String              jog: "stop" once it reached a stop
 ##   kit_value(id) -> float                wheel/grab position, toggle 0/1, selector notch
@@ -78,7 +79,8 @@ func mat(color: Color, emissive: bool = false) -> Material:
 ## radius (aim). Per type: jog {throw, length, weight}, toggle {open, closed,
 ## length}, wheel {radius, units_per_turn, clockwise, range, detents, screw},
 ## selector {notches: [{angle}], length}, grab {path: [Vector3], weight, lock,
-## form ("pin", "tbar"), guide}.
+## form ("pin", "tbar"), guide, quiet_end (0 or 1: no end thud there; the
+## machine sounds its own seat)}.
 func add(spec: Dictionary) -> void:
 	var id: String = spec.id
 	# Toggles snap: you yank them; the resistance near the work is their weight.
@@ -255,6 +257,9 @@ func grip_point(id: String) -> Vector3:
 
 func verb(id: String) -> String:
 	var spec: Dictionary = specs[id]
+	# A machine may name the way its handle goes now (the keel slide pushes at
+	# its in end while the keel still waits to seat).
+	if machine.has_method("kit_verb") and not str(machine.kit_verb(id)).is_empty():return str(machine.kit_verb(id))
 	match str(spec.type):
 		"wheel":return "Turn"
 		"toggle":return "Open" if _closed(id) else "Close"
@@ -583,7 +588,7 @@ func _grab_tick(id: String, delta: float) -> void:
 	machine.kit_goal(id,next)
 	var lock = spec.get("lock",null)
 	if lock!=null and absf(next-float(lock))<.01 and absf(value-float(lock))>=.01:_play(id,"clunk")
-	elif (next<=0.0 or next>=1.0) and absf(value-next)>.0005:_play(id,"thud",-6)
+	elif (next<=0.0 or next>=1.0) and absf(value-next)>.0005 and next!=float(spec.get("quiet_end",-1.0)):_play(id,"thud",-6)
 	elif absf(next-value)>.001:_play(id,"scrape",-14)
 
 # ------------------------------------------------------------------ posing

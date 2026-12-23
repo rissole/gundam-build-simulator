@@ -16,8 +16,11 @@ extends "res://tests/leg_dock_cue_test.gd"
 ##   side skirts' screws come after the legs dock, outside these chapters).
 ## Each row must tick after its control is worked. On the way: a plug let go
 ## part-way springs back out; a seated plug held 5 mm short stays seated (no
-## chatter), nor does the seated keel's T-bar held 20 mm out; the keel slide
-## refuses Push with the manifold missing.
+## chatter), nor does the seated keel's T-bar held 20 mm out; a pull stopped
+## at its first step leaves the keel seated; a keel left on the carriage at the
+## in end seats when pushed (ghost not green till then); seating clunks once;
+## the keel slide refuses Push with the manifold missing; the plugs ride the
+## hip's gantry crane trip.
 const CHAPTERS = ["hip_frame","hip_waist","hip_armour"]
 const Objectives=preload("res://scripts/manual_objectives.gd")
 var hip: Node
@@ -52,7 +55,7 @@ func run() -> void:
 		var machine: String=str(objective.get("machine",""))
 		var command: String=str(objective.get("command",""))
 		if str(row.raw.get("op",""))=="fit":
-			await fit(row)
+			fit(row)
 		elif machine=="service_crane":
 			await step_off()
 			# The trip's own slot as its retention: nothing else is filled.
@@ -79,6 +82,7 @@ func run() -> void:
 	expect(screws.size()==groups.size(),"every captive screw row of the hip chapters was cued and a screw fastened by E: %d of %d"%[screws.size(),groups.size()])
 	expect(unglowing.is_empty(),"every hardware row's bins glow before it is supplied (the pickup trip): "+", ".join(unglowing))
 	expect(supports.rig_built(),"the hip is finished on the rig")
+	await plugs_ride_the_trip()
 	finish("HIP_RIG_CUE")
 
 ## The tracked row while it is one of the hip chapters' pages, or {}.
@@ -98,7 +102,6 @@ func tracked_row() -> Dictionary:
 
 ## A hardware row: its bins glow, then the runner fits it.
 func fit(row: Dictionary) -> void:
-	await frames(2)
 	var cue=game.manual_placement_guidance
 	cue.update()
 	if cue.pickup_sources().is_empty():unglowing.append(row.title)
@@ -133,10 +136,14 @@ func work(row: Dictionary, text: String) -> bool:
 			if not out:await push_refused()
 			var target: Dictionary=hip.objective_target()
 			expect(not target.is_empty() and hip.ghost.visible and not target.ready,text+": the keel's ghost waits at the drawer's "+arg+" end")
+			var clunks: int=int(hip.kit.cues("keel").get("clunk",0))
 			if not await walk_keel(1.0 if out else 0.0,text,"Pull" if out else "Push"):return false
 			if not out:
 				expect(game.model.assemblies.keel.parent=="pelvis",text+": run in, the keel seats in the pedestal")
+				expect(int(hip.kit.cues("keel").get("clunk",0))-clunks==1,text+": seating the keel clunks once, got %d"%(int(hip.kit.cues("keel").get("clunk",0))-clunks))
 				await keel_held_short(text)
+				await stopped_pull(text)
+				await reseat_at_in_end(text)
 			return true
 		"couple":
 			var id: String=hip._command_kit(command)
@@ -176,7 +183,12 @@ func walk_keel(to: float, label: String, verb: String) -> bool:
 	if not await take(hip,"keel",label,verb):return false
 	var arrived:=false
 	var held: Dictionary={KEY_S:false,KEY_W:false}
+	var page: String=str(game.manual_progress.tracked().get("definition",{}).get("title",""))
+	var pages_seen: Dictionary={page:true}
 	for tick in 900:
+		if tick%15==0:
+			game.manual_progress.refresh()
+			pages_seen[str(game.manual_progress.tracked().get("definition",{}).get("title",""))]=true
 		var grip: Vector3=hip.kit.grip_point("keel")
 		driver.look(grip)
 		var gap: float=game.camera.global_position.distance_to(grip)
@@ -188,6 +200,10 @@ func walk_keel(to: float, label: String, verb: String) -> bool:
 		if game.desktop_input.held_control().get("kit_id","")!="keel":break
 	driver.key(KEY_S,false);driver.key(KEY_W,false)
 	expect(arrived,label+": walked, the drawer follows the T-bar to %.0f (%.3f -> %.3f) %s"%[to,before,hip.slide,hip.blocked_reason])
+	# The manual stays on its page while the drawer travels (pushing in used
+	# to flip it back to "Manifold into the keel: pull it out" until the seat).
+	pages_seen.erase(page)
+	if to<=0.0:expect(pages_seen.keys().all(func(t):return t.is_empty()),label+": the manual stays on '%s' all the way in, saw %s"%[page,str(pages_seen.keys())])
 	await let_go();await frames(4)
 	return arrived
 
@@ -229,6 +245,73 @@ func keel_held_short(label: String) -> void:
 		if seated!=was:flips+=1;was=seated
 	expect(flips==0 and was and hip.slide<=0.0,label+": the seated keel's T-bar held 20 mm out leaves it seated: %d flips"%flips)
 	await let_go();await frames(4)
+
+## A pull on the seated keel stopped by something in the drawer's way leaves
+## the keel seated (it used to come off the carriage's seat and stay there).
+func stopped_pull(label: String) -> void:
+	await step_off()
+	if not await take(hip,"keel",label+": blocked pull","Pull"):return
+	var grip_at: Vector3=hip.kit.grip_point("keel")
+	var box:=StaticBody3D.new();box.collision_layer=PhysicsLayers.WORLD
+	var shape:=CollisionShape3D.new();shape.shape=BoxShape3D.new();(shape.shape as BoxShape3D).size=Vector3(.6,.4,.04)
+	box.add_child(shape);game.add_child(box);box.global_position=grip_at+Vector3(0,0,-.14)
+	await frames(2)
+	for tick in 40:
+		driver.look(handle_frame(hip,"keel")*hip.kit._path_point("keel",.2))
+		await frames(1)
+	expect(game.model.assemblies.keel.parent=="pelvis" and hip.slide<=0.0 and hip.blocked_by=="keel" and not hip.blocked_reason.is_empty(),label+": a pull blocked at the first step leaves the keel seated, the lamp red with a reason: '%s'"%hip.blocked_reason)
+	await let_go()
+	box.queue_free();await frames(4)
+
+## The keel left on the carriage at the in end (a seat refused, say): the
+## ghost is not green, and pushing the T-bar in seats it with one clunk.
+func reseat_at_in_end(label: String) -> void:
+	await step_off()
+	var result: Dictionary=game.model.undo_supported("pelvis","keel_slide")
+	expect(result.ok,label+": the keel comes off its seat for the check: "+str(result.get("error","")))
+	if not result.ok:return
+	hip.sync();await frames(4)
+	var row: Dictionary=await tracked_row()
+	var guide=game.manual_control_guidance
+	guide.refresh()
+	var on_row: bool=guide.get("machine")==hip and str(guide.objective.get("command",""))=="slide:in"
+	var target: Dictionary=hip.objective_target()
+	expect(on_row and not target.is_empty() and not target.ready and hip.ghost.visible,label+": in but not seated, the manual is back on '%s' and the keel's ghost is not green"%str(row.get("title","")))
+	var clunks: int=int(hip.kit.cues("keel").get("clunk",0))
+	if not await take(hip,"keel",label+": unseated at the in end","Push"):return
+	for tick in 20:
+		driver.look(handle_frame(hip,"keel")*Vector3(0,0,.3))
+		await frames(1)
+		if game.model.assemblies.keel.parent=="pelvis":break
+	expect(game.model.assemblies.keel.parent=="pelvis",label+": pushed in at the in end, the keel left on the carriage seats")
+	expect(int(hip.kit.cues("keel").get("clunk",0))-clunks==1,label+": one clunk as it seats")
+	await let_go();await frames(4)
+
+## The hip lifted by the gantry crane: every plug rides its coupling mid-trip,
+## with no sync from the hip rig (they used to hang where the rig left them).
+func plugs_ride_the_trip() -> void:
+	await step_off()
+	var route: String=crane.next_route()
+	expect(route=="pelvis",'the crane\'s next pickup after the hip chapters is the hip: "'+route+'"')
+	if route!="pelvis":return
+	var error: String=stages.gantry_front("upper",true)
+	if error.is_empty():error=stages._commands(crane,(["pickup"] if crane.task!=route or crane.station!="source" else [])+["down"])
+	if error.is_empty():stages.supply_rig(crane,true);error=stages._commands(crane,["up"])
+	expect(error.is_empty(),"the crane lifts the hip: "+error)
+	if not error.is_empty():return
+	var start: Vector3=game.runtime.node("pelvis").global_position
+	crane.request("go:receiver")
+	for tick in 300:
+		crane.physics(.1)
+		if game.runtime.node("pelvis").global_position.distance_to(start)>.5 or not crane.moving:break
+	await frames(1)
+	var moved: float=game.runtime.node("pelvis").global_position.distance_to(start)
+	var worst:=0.0
+	for kit_id in hip.PLUGS:
+		var data: Dictionary=hip.spec.couplings[hip.PLUGS[kit_id]]
+		var at: Vector3=game.runtime.slot_pose(data.owner,data.slot).translated_local(hip._v(data.offset)).origin
+		worst=maxf(worst,hip.kit.parts[kit_id].root.global_position.distance_to(at))
+	expect(moved>.2 and worst<.002,"mid-trip (the hip %.2f m along), every plug rides its coupling: worst %.4f m off"%[moved,worst])
 
 ## A seated plug held 5 mm short of home for 30 frames stays coupled.
 func held_short(machine: Node, id: String, label: String) -> void:

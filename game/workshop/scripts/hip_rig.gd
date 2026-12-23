@@ -51,6 +51,8 @@ var moving := false
 var blocked_reason := ""
 ## The hand control whose mechanism blocked_reason holds up (its lamp shows red).
 var blocked_by := ""
+## A push at the in end has tried to seat a keel left on the carriage.
+var seat_tried := false
 var stand_nodes: Dictionary = {}
 var slide_node: Node3D
 var slide_middle: Node3D
@@ -135,7 +137,7 @@ func _slide() -> void:
 	var lamp_at:=Vector3(handle.x,handle.y+.025,handle.z+.14)
 	game.box(slide_node,lamp_at+Vector3(0,.025,0),Vector3(.06,.05,.06),kit.mat(RigControls.DEEP))
 	kit.add({"id":"keel","type":"grab","form":"tbar","guide":false,"label":"Keel slide","mount":self,"at":handle,"bar":.32,
-		"path":[Vector3.ZERO,Vector3(0,0,-float(s.travel))],"weight":"heavy","lock":0.0,"radius":.15,"stand_fn":_keel_stand})
+		"path":[Vector3.ZERO,Vector3(0,0,-float(s.travel))],"weight":"heavy","quiet_end":0.0,"radius":.15,"stand_fn":_keel_stand})
 	# The drawer's one lamp rides its arm; the kit lights it (kit_lamp).
 	var lens:=MeshInstance3D.new();var ball:=SphereMesh.new();ball.radius=.02;ball.height=.04;lens.mesh=ball
 	lens.material_override=kit.mat(RigControls.LAMP_OFF);lens.position=lamp_at+Vector3(0,.07,0);lens.name="Lamp_keel"
@@ -196,9 +198,12 @@ func _named(mesh: MeshInstance3D) -> void:
 ## coupling's slot and offset): a steel pin with a black ring, out 80 mm above
 ## its seat, pushed down home. Shown once both ends are fitted.
 func _plugs() -> void:
+	# The plugs ride the hip (as the waist pins do), so they go where it goes,
+	# the gantry crane trip included; sync() sets their place on the build.
+	var hip: Node3D=game.runtime.node("pelvis")
 	for kit_id in PLUGS:
 		var key: String=PLUGS[kit_id]
-		kit.add({"id":kit_id,"type":"grab","form":"pin","label":str(spec.couplings[key].label),"mount":self,
+		kit.add({"id":kit_id,"type":"grab","form":"pin","label":str(spec.couplings[key].label),"mount":hip if hip!=null else self,
 			"path":[Vector3.ZERO,Vector3(0,PLUG_STROKE,0)],"weight":"light","lock":0.0,"radius":.1,
 			"manual_command":"couple:"+key,"allow_body_hit":true,"stand_fn":_plug_stand.bind(kit_id)})
 
@@ -406,12 +411,16 @@ func request(action: String) -> String:
 	match verb:
 		"turn":stand_goals[arg]=0.0 if stand_goals[arg]>.5 else 1.0;moving=true
 		"slide":
-			if arg=="in":slide_goal=0.0
+			if arg=="in":
+				slide_goal=0.0
+				# Already in with the keel on the carriage (a stopped pull, a
+				# refused seat): running in again seats it.
+				if slide<=0.0 and _keel_on_carriage() and not _seat_keel():return blocked_reason
 			else:
 				# The keel comes back onto the carriage before the slide pulls out.
 				if not game.model.assemblies.keel.parent.is_empty():
-					var result: Dictionary=game.model.undo_supported("pelvis","keel_slide")
-					if not result.ok:return result.error
+					var unseat: String=_unseat_keel()
+					if not unseat.is_empty():return unseat
 				slide_goal=1.0
 			moving=true
 		"couple":coupled[arg]=not coupled[arg];plug_p[arg]=0.0 if coupled[arg] else 1.0
@@ -450,12 +459,7 @@ func physics(delta: float) -> void:
 			var was_in: bool=slide<=0.0
 			slide=next
 			# Running in is the supported install of the keel into the pelvis.
-			if slide<=0.0 and slide_goal==0.0 and not was_in and game.model.assemblies.keel.location=="support:keel_slide":
-				var result: Dictionary=game.model.install_supported("pelvis","keel","keel","keel_slide")
-				if result.ok:
-					game.runtime.mount("pelvis","keel","keel");game.refresh_assembly_collision("pelvis")
-					kit._play("keel","clunk")
-				else:blocked_reason=result.error;blocked_by="keel"
+			if slide<=0.0 and slide_goal==0.0 and not was_in and _keel_on_carriage():_seat_keel()
 	_sync_moving()
 	sync()
 
@@ -493,7 +497,7 @@ func _stand_hit(stand: String, from: float, to: float) -> Dictionary:
 ## Guarded drawer: the carriage, its arm and T-bar and the keel on it swept
 ## from `from` to `to`. The keel blind-mates into the hip and the slide runs
 ## through the heavy module rig by design; the player holding the T-bar leads it.
-func _slide_hit(from: float, to: float) -> Dictionary:
+func _slide_hit(from: float, to: float, with_keel: bool = false) -> Dictionary:
 	if is_equal_approx(from,to):return {}
 	var s: Dictionary=spec.slide
 	var center: Vector3=_v(s.carriage_center);var size: Vector3=_v(s.carriage_size);var handle: Vector3=_v(s.handle)
@@ -506,7 +510,7 @@ func _slide_hit(from: float, to: float) -> Dictionary:
 	shapes.append({"shape":arm,"transform":Transform3D(Basis.IDENTITY,Vector3(handle.x,handle.y,(front+handle.z)/2-.02))})
 	var excluded: Array[RID]=hardware.duplicate()
 	var keel: Node3D=game.runtime.node("keel")
-	if keel!=null and game.model.assemblies.keel.location=="support:keel_slide":
+	if keel!=null and (with_keel or _keel_on_carriage()):
 		Sweep.collect_shapes(keel,frame.call(from).affine_inverse(),shapes)
 	if keel!=null:Sweep.collect_rids(keel,excluded)
 	if game.runtime.node("pelvis")!=null:Sweep.collect_rids(game.runtime.node("pelvis"),excluded)
@@ -524,6 +528,16 @@ func kit_value(id: String) -> float:
 	if id=="keel":return slide
 	if PLUGS.has(id):return float(plug_p[PLUGS[id]])
 	return 0.0
+
+## In at its end with the keel still on the carriage, the T-bar pushes: the
+## push seats the keel.
+func kit_verb(id: String) -> String:
+	return "Push" if id=="keel" and _keel_waits_in() else ""
+
+## In at the in end with a finished keel still on the carriage (a pull that
+## was stopped, a seat that was refused): a push seats it.
+func _keel_waits_in() -> bool:
+	return slide<=0.0 and _keel_on_carriage() and _slide_error(-1).is_empty()
 
 func kit_at_end(id: String, direction: int) -> bool:
 	var value: float=kit_value(id)
@@ -568,6 +582,12 @@ func kit_goal(id: String, value: float) -> void:
 
 func _keel_goal(value: float) -> void:
 	var goal: float=clampf(value,0.0,1.0)
+	if goal<=EPS and _keel_waits_in():
+		# The hand pushing in at the in end seats a keel left on the carriage,
+		# once per push, not every frame.
+		if not seat_tried:seat_tried=true;_seat_keel()
+		slide_goal=slide;_sync_moving();return
+	seat_tried=false
 	if absf(goal-slide)<=EPS:
 		# Held still or let go: the drawer stays where it is, any hold cleared.
 		slide_goal=slide
@@ -577,9 +597,29 @@ func _keel_goal(value: float) -> void:
 		# A seated keel ignores a hand wavering inside the seat's 50 mm (the
 		# kit's `want`: no chatter); a real pull takes it back onto the carriage.
 		if kit.held_id()=="keel" and float(kit.grab.get("want",goal))<SEAT_M/float(spec.slide.travel):return
-		var result: Dictionary=game.model.undo_supported("pelvis","keel_slide")
-		if not result.ok:blocked_reason=str(result.error);blocked_by="keel";return
+		var error: String=_unseat_keel()
+		if not error.is_empty():blocked_reason=error;blocked_by="keel";return
 	slide_goal=goal;moving=true
+
+func _keel_on_carriage() -> bool:return game.model.assemblies.keel.location=="support:keel_slide"
+
+## Running in is the supported install of the keel into the pelvis: one clunk.
+func _seat_keel() -> bool:
+	var result: Dictionary=game.model.install_supported("pelvis","keel","keel","keel_slide")
+	if not result.ok:blocked_reason=str(result.error);blocked_by="keel";return false
+	game.runtime.mount("pelvis","keel","keel");game.refresh_assembly_collision("pelvis")
+	if blocked_by=="keel":blocked_reason="";blocked_by=""
+	kit._play("keel","clunk")
+	return true
+
+## A seated keel comes back onto the carriage only when the drawer can move:
+## the first step out is swept with the keel aboard first, so a pull that is
+## stopped never leaves the keel unseated at the in end.
+func _unseat_keel() -> String:
+	var hit: Dictionary=_slide_hit(0.0,EquipmentMotion.ahead(0.0,1.0,SLIDE_SPEED/60.0,float(spec.slide.travel)),true)
+	if not hit.is_empty():return str(hit.error)
+	var result: Dictionary=game.model.undo_supported("pelvis","keel_slide")
+	return "" if result.ok else str(result.error)
 
 ## Home, a plug couples; drawn past its last 15 mm it uncouples. A seated
 ## plug ignores a hand wavering inside that zone (no chatter): the kit's
@@ -725,9 +765,13 @@ func objective_target() -> Dictionary:
 			if not stands.has(arg) or game.model.assemblies[HOLDS[arg]].location!="support:"+arg:return {}
 			return {"id":HOLDS[arg],"pose":_socket_pose(arg,1.0),"ready":stands[arg]>=1.0}
 		"slide":
-			var to: float=0.0 if arg=="in" else 1.0
-			if game.model.assemblies.keel.location!="support:keel_slide":return {}
-			return {"id":"keel","pose":_keel_pose(to),"ready":is_equal_approx(slide,to)}
+			if arg=="in":
+				# Green once the keel is seated in the pedestal, not merely run in.
+				if game.model.assemblies.keel.parent=="pelvis":return {"id":"keel","pose":_keel_pose(0.0),"ready":true}
+				if not _keel_on_carriage():return {}
+				return {"id":"keel","pose":_keel_pose(0.0),"ready":false}
+			if not _keel_on_carriage():return {}
+			return {"id":"keel","pose":_keel_pose(1.0),"ready":is_equal_approx(slide,1.0)}
 		"couple":
 			var kit_id: String="plug_"+arg
 			if not coupled.has(arg) or not kit.parts[kit_id].root.is_visible_in_tree():return {}

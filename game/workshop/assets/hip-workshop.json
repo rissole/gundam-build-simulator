@@ -5688,7 +5688,11 @@
        ],
        "context_padding": 0.08
       }
-     ]
+     ],
+     "completed_by": {
+      "owner": "@self",
+      "slot": "manifold"
+     }
     }
    ]
   },
