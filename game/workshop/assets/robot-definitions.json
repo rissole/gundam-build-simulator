@@ -4915,7 +4915,8 @@
             {
               "op": "operate",
               "machine": "leg_rail",
-              "command": "gallery_l:stow"
+              "command": "gallery_l:stow",
+              "hide_when_met": true
             },
             {
               "op": "operate",
@@ -5575,7 +5576,7 @@
           "title": "Reacquire support and recover",
           "view": "overview",
           "slots": [],
-          "body": "To remove this leg, drive the empty leg cart to the bay, raise the tower and close the leg clamps. Then Z removes retention, newest first; pull both cylinder lock pins. Open the lower gantry and lower the tower to unseat the leg."
+          "body": "To take this leg off: drive the empty leg cart to the bay, raise the tower and close the leg clamps. Press Z to take off the hip retention, newest first, and pull both cylinder lock pins. Then open the lower gantry and lower the tower."
         },
         {
           "title": "Seat the leg in the hip assembly",
@@ -5597,7 +5598,8 @@
             {
               "op": "operate",
               "machine": "leg_rail",
-              "command": "gallery_r:stow"
+              "command": "gallery_r:stow",
+              "hide_when_met": true
             },
             {
               "op": "operate",
@@ -6261,7 +6263,7 @@
           "title": "Reacquire support and recover",
           "view": "overview",
           "slots": [],
-          "body": "To remove this leg, drive the empty leg cart to the bay, raise the tower and close the leg clamps. Then Z removes retention, newest first; pull both cylinder lock pins. Open the lower gantry and lower the tower to unseat the leg."
+          "body": "To take this leg off: drive the empty leg cart to the bay, raise the tower and close the leg clamps. Press Z to take off the hip retention, newest first, and pull both cylinder lock pins. Then open the lower gantry and lower the tower."
         },
         {
           "title": "Bring the chest to the heavy module rig",
@@ -25167,7 +25169,7 @@
         },
         {
           "title": "Clamp the foot",
-          "goal": "Push the foot clamp in, then back the foot rig off and send it home.",
+          "goal": "Lower the foot clamp lift, push the foot clamp in, then back the foot rig off and send it home.",
           "slots": [],
           "objectives": [
             {
@@ -30444,7 +30446,7 @@
           },
           {
             "title": "Clamp the foot",
-            "goal": "Push the foot clamp in, then back the foot rig off and send it home.",
+            "goal": "Lower the foot clamp lift, push the foot clamp in, then back the foot rig off and send it home.",
             "slots": [],
             "objectives": [
               {

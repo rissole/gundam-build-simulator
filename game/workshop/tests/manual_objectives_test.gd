@@ -327,7 +327,7 @@ func run() -> void:
 	var seat := page_named(definitions.pelvis.manual,"Seat the leg in the hip assembly")
 	var seat_text: Array[String] = []
 	for objective in seat.objectives:seat_text.append(Objectives.text(game,"pelvis",objective))
-	expect(seat_text==["Foot clamp: pull it back","Table lever: move it to the right end (LEFT HIP)","Walkway lever: set it to STOW","Leg cart: to the bay","Lower gantry: Open — 8.4 m, left lift","Tower: rise — until it seats in the hip to seat the structural left leg","Lower gantry: Close — 8.4 m, left lift"],"seat text names each physical control, got "+str(seat_text))
+	expect(seat_text==["Foot clamp: pull it back","Table lever: move it to the right end (LEFT HIP)","Walkway lever: set it to STOW","Leg cart: drive it to the bay","Lower gantry: Open — 8.4 m, left lift","Tower: raise it to seat the structural left leg","Lower gantry: Close — 8.4 m, left lift"],"seat text names each physical control, got "+str(seat_text))
 	# The hip clamp is parked with no control (rig redesign B4-B7): no row.
 	var at_home = Objectives.evaluate(game,"pelvis",seat)
 	expect(same_ticks(at_home,[false,false,false,false,false,false,false]),"leg rig gripping at the station ticks nothing, got "+str(at_home.ticked))
@@ -339,7 +339,13 @@ func run() -> void:
 	expect(same_ticks(held_away,[true,false,false,false,false,false,false]),"tailstock AWAY (HOLD) ticks one, got "+str(held_away.ticked))
 	rail.index_x=rail.spec.lanes.left
 	var indexed = Objectives.evaluate(game,"pelvis",seat)
-	expect(same_ticks(indexed,[true,true,false,false,false,false,false]),"hip notch ticks two, got "+str(indexed.ticked))
+	# The walkway rests at STOW (B7): its row is met with the hip notch, and
+	# hides (hide_when_met); moved to LOW, it unticks and shows again.
+	expect(same_ticks(indexed,[true,true,true,false,false,false,false]),"hip notch ticks three with the walkway resting at STOW, got "+str(indexed.ticked))
+	expect(bool(seat.objectives[2].get("hide_when_met",false)),"the stow row hides while met")
+	rail.gallery_l=1.0
+	var raised = Objectives.evaluate(game,"pelvis",seat)
+	expect(same_ticks(raised,[true,true,false,false,false,false,false]),"the walkway at LOW leaves its stow row to do, got "+str(raised.ticked))
 	rail.gallery_l=0.0
 	var stowed = Objectives.evaluate(game,"pelvis",seat)
 	expect(same_ticks(stowed,[true,true,true,false,false,false,false]),"stowed gallery ticks three, got "+str(stowed.ticked))
@@ -382,7 +388,7 @@ func run() -> void:
 	expect(str(cylinders[1].objectives[2].command)=="lock:right_hip_1","right cylinder lock, got "+str(cylinders[1].objectives[2].command))
 	var release_text: Array[String] = []
 	for objective in releases[0].objectives:release_text.append(Objectives.text(game,"pelvis",objective))
-	expect(release_text==["Left leg clamps: release — after hip retention and both lock pins","Tower: lower","Leg cart: to the table","Table lever: move it to the middle detent (RIGHT HIP · BUILD)","Right leg clamps: grab — to extend the empty holder"],"release text names every physical control, got "+str(release_text))
+	expect(release_text==["Left leg clamps: release — after hip retention and both lock pins","Tower: lower it","Leg cart: drive it to the table","Table lever: move it to the middle detent (RIGHT HIP · BUILD)","Right leg clamps: close them"],"release text names every physical control, got "+str(release_text))
 	# Foot T06 has its own page on the left leg, after the release.
 	var recovery: Dictionary = {}
 	for step in definitions.left_leg.manual:

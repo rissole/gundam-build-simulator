@@ -6,7 +6,7 @@
 		"hip_rig": 4,
 		"leg_rig": 0,
 		"lifts": 0,
-		"module_supports": 13,
+		"module_supports": 12,
 		"sole_pallets": 0,
 		"work_stands": 0
 	},
@@ -26,7 +26,6 @@
 		"module_supports | bulky_fixture/bulky_frame/bulky_insert_pelvis/bulky_jaw_pelvis_0_72_0_55/bulky_jaw_pelvis_0_72_0_55_link at [4.0, 1.9, 13.7]",
 		"module_supports | bulky_fixture/bulky_frame/bulky_insert_pelvis/bulky_jaw_pelvis_0_72_0_75/bulky_jaw_pelvis_0_72_0_75_back at [4.0, 1.6, 13.9]",
 		"module_supports | bulky_fixture/bulky_frame/bulky_insert_pelvis/bulky_jaw_pelvis_0_72_0_75/bulky_jaw_pelvis_0_72_0_75_contact at [4.0, 1.9, 13.7]",
-		"module_supports | bulky_fixture/bulky_frame/bulky_insert_pelvis/bulky_jaw_pelvis_0_72_0_75/bulky_jaw_pelvis_0_72_0_75_link at [4.0, 1.9, 13.8]",
-		"module_supports | module_supports/Node3D/SignPanel/MeshInstance3D at [-0.2, 1.7, 12.0]"
+		"module_supports | bulky_fixture/bulky_frame/bulky_insert_pelvis/bulky_jaw_pelvis_0_72_0_75/bulky_jaw_pelvis_0_72_0_75_link at [4.0, 1.9, 13.8]"
 	]
 }

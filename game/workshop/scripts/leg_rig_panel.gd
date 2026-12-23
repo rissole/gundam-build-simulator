@@ -51,14 +51,15 @@ static func build(rail) -> void:
 		"post":true,"notches":[{"angle":-25.0},{"angle":8.33},{"angle":25.0}],"stand":Vector3(TABLE_POST.x,.05,TABLE_POST.z-.85),
 		"lamp":Vector3(TABLE_POST.x,.33,TABLE_POST.z-.05),"lamp_normal":Vector3(0,0,-1)})
 	# ④ A selector on a block bolted to each deck just past the stair head; you
-	# stand on the deck facing the leg. Back STOW, upright LOW, forward HIGH.
+	# stand on the deck beside it, between the block and the outer rail (0.85 m
+	# of deck: the stand clears both). Back STOW, upright LOW, forward HIGH.
 	for side in ["walkway_l","walkway_r"]:
 		var s: float=-1.0 if side=="walkway_l" else 1.0
 		var deck_mount=_mount(rail,"WalkwayLeverMount_"+side.right(1))
 		rail.set_meta(side,deck_mount)
 		var root=Vector3(0,.55,0)
 		kit.add({"id":side,"type":"selector","label":"Walkway lever","mount":deck_mount,"at":root,"basis":Basis(Vector3(0,0,1),Vector3.UP,Vector3(-1,0,0)),
-			"notches":[{"angle":-25.0},{"angle":0.0},{"angle":25.0}],"stand_offset":Vector3(s*.5,0,0),"stand_on_mount":true,
+			"notches":[{"angle":-25.0},{"angle":0.0},{"angle":25.0}],"stand_offset":Vector3(s*.35,0,0),"stand_on_mount":true,
 			"lamp":Vector3(0,root.y-.13,-.11)})
 		# The lever block: deep slate, bolted to the deck.
 		_bracket(deck_mount,Vector3(0,0,0),Vector3(0,root.y-.13,0),Vector3(.16,0,.3),game.material(RigControls.DEEP,.0),true)

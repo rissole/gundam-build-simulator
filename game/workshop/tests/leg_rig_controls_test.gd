@@ -152,7 +152,7 @@ func run() -> void:
 	var lying=Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3(spec.station_x,2.35,9.4))
 	expect(rail.snapshot_pose(rail._state()).frame.is_equal_approx(lying),"build home root lies on the 2.35 m axis (Revision 3.1)")
 	expect(is_equal_approx(rail._lift_max(),1.25),"the turnover lifts the axis to 3.6 m")
-	expect(rail.at_home() and rail.can_construct() and rail.tailstock_state()=="open" and rail.headstock==0 and rail.gallery_l==1 and rail.gallery_r==1,"fresh rig awaits the foot")
+	expect(rail.at_home() and rail.can_construct() and rail.tailstock_state()=="open" and rail.headstock==0 and rail.gallery_l==0 and rail.gallery_r==0,"fresh rig awaits the foot, both walkways at STOW (B7)")
 	expect(rail.snapshot_pose(docked_state).frame.is_equal_approx(game.runtime.mount_pose("pelvis","left_leg","left_leg")),"docked joints equal the runtime install pose")
 	var at=rail.snapshot_pose(rail._state())
 	var geometry: Array=holder.cradle.geometry(at)
@@ -327,7 +327,11 @@ func run() -> void:
 	expect(rail.at_home() and rail.release==5,"the folded empty holder returns home (empty-holder rule)")
 	# Foot T06 returns the pallet to the foot rig: tailstock IN, rig bolted, OPEN.
 	stroke("in");carrier.bolted=true;stroke("open");carrier.bolted=false
-	expect(rail.tailstock_state()=="open" and not rail.tail_latched,"OPEN leaves the pallet on the foot rig")
+	expect(rail.tailstock_state()=="lowered" and not rail.tail_latched,"OPEN leaves the pallet on the foot rig, the fork open and low")
+	expect(rail.action_error("next_leg")=="Raise the foot clamp lift first.","open and low, the next leg waits for the foot clamp lift, not another pull: "+rail.action_error("next_leg"))
+	expect(rail.kit_error("clamps_right",1)=="Raise the foot clamp lift first.","the right leg clamps lever at the empty station names that step, not \"Use the left leg clamps.\": "+rail.kit_error("clamps_right",1))
+	jog("carriage+")
+	expect(rail.tailstock_state()=="open","the foot clamp lift raises the open fork")
 	# Revision 3.3: the rig draws whichever pallet the foot rig has, lift lugs
 	# included, and none while the support is bare (pallet #1 on its rest).
 	var pieces: Dictionary=holder.cradle.pieces

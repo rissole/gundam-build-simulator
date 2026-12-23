@@ -2,7 +2,7 @@
 
 2026-12-23 · Leg rig designer · Research only: nothing in the repo is changed, built, run or approved.
 
-**Built 2026-12-23 (controls, step 3):** ①–⑦ as kit handles (`scripts/leg_rig_panel.gd`), NEXT LEG cut, turnover and hip clamp parked, heavy module rig UP/STOP/DOWN hidden (B9), `lowered` tailstock state, clevis lugs under the struts (leg rig floating pieces 0), stairs kept at 41° (B14). **Not built yet:** ⑧ brace slides (still BRACE taps), the rig-kit GLBs (handles are the kit's procedural models), the structure and look pass, the Astra heroes. Deviations and strings: [checklist](../robot-workshop-playtest-checklist.md#leg-rig-hand-controls--2026-12-23).
+**Built 2026-12-23 (controls, step 3):** ①–⑦ as kit handles (`scripts/leg_rig_panel.gd`), NEXT LEG cut, turnover and hip clamp parked, heavy module rig UP/STOP/DOWN hidden and its panel gone until INSERT (B9), walkways resting at STOW (B7), `lowered` tailstock state, clevis lugs under the struts (leg rig floating pieces 0), stairs kept at 41° (B14). **Not built yet:** ⑧ brace slides (still BRACE taps), the rig-kit GLBs (handles are the kit's procedural models), the structure and look pass, the Astra heroes. Deviations and strings: [checklist](../robot-workshop-playtest-checklist.md#leg-rig-hand-controls--2026-12-23).
 Plan view: [sketch.svg](sketch.svg) (to scale; the numbers match the controls table).
 Follows `language/language.md` (binding), `controls/controls.md` and `visual/floating.json`.
 

@@ -48,12 +48,12 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 		walkways[side] = kit.walkway(root,"Gallery"+("L" if side<0 else "R")+"Kit",spec.galleries,side,spec.table,_leaf_segments())
 	apply_geometry(geometry(rest_pose()))
 
-## The fresh rig: left hand active and gripping at the build station, galleries
-## LOW, tailstock open with its carriage parked high, headstock parked.
+## The fresh rig: left hand active and gripping at the build station, walkways
+## at STOW (B7), tailstock open with its carriage parked high, headstock parked.
 func rest_pose() -> Dictionary:
 	var station: float = spec.station_x
 	return {"hand":-1,"release":0.0,"holder":lying_frame(station,float(spec.home_z)),"bogie_x":station,"bogie_z":float(spec.home_z),
-		"table_x":station,"galleries":[1.0,1.0],"tail":{"axis":float(spec.tailstock.parked_axis),"quill":0.0,"roll":0.0},
+		"table_x":station,"galleries":[0.0,0.0],"tail":{"axis":float(spec.tailstock.parked_axis),"quill":0.0,"roll":0.0},
 		"head":{"travel":0.0,"axis":float(spec.lying_y),"roll":0.0},"towers":{},"pallet":null}
 
 ## The holder frame lying on the bogie with its trunnion at `z`.

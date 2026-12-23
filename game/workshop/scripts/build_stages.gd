@@ -572,7 +572,9 @@ func _leg_build(side: String) -> String:
 			# Leg S03 and foot T05: the tailstock takes the pallet; the foot rig
 			# backs off it, lowers under the portal carriage, turns back, drives
 			# home and lowers at dispatch.
-			error=tail_stroke(rail,"in")
+			# The player's way: the foot clamp lift down, then the fork in.
+			error=jog(rail,"carriage-")
+			if error.is_empty():error=tail_stroke(rail,"in")
 			if error.is_empty():error=_carrier_jogs(carrier,["drive-","lift-","turn-","drive-","lift-"])
 			if not error.is_empty():return error
 	return ""
@@ -618,7 +620,9 @@ func _leg_dock(side: String) -> String:
 	if error.is_empty():error=tail_stroke(rail,"in")
 	if error.is_empty():error=_carrier_jogs(carrier,["lift+","drive+","turn+","lift+","drive+"])
 	if error.is_empty() and not carrier.bolted_at_seat():error="foot_carrier drive+: the foot rig did not bolt to the pallet."
+	# The fork opens and stops low (`lowered`); the foot clamp lift raises it.
 	if error.is_empty():error=tail_stroke(rail,"open")
+	if error.is_empty():error=jog(rail,"carriage+")
 	if error.is_empty():error=_carrier_jogs(carrier,["turn-","drive-","lift-"])
 	return error
 

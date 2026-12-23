@@ -660,7 +660,7 @@ def robot_documents(check=False):
     # Players know the tailstock as the foot clamp, the headstock as the hip clamp.
     # Rig redesign (leg.md): the foot clamp lift lowers the carriage first, its
     # own lever; then the fork's handle pushes it onto the pallet's pins.
-    page(pages, "Clamp the foot", "", [], goal="Push the foot clamp in, then back the foot rig off and send it home.", objectives=[
+    page(pages, "Clamp the foot", "", [], goal="Lower the foot clamp lift, push the foot clamp in, then back the foot rig off and send it home.", objectives=[
         dict(op="operate", machine="leg_rail", command="carriage:lower"),
         dict(op="operate", machine="leg_rail", command="support:under"),
         dict(op="operate", machine="foot_carrier", command="drive:back_off"),
@@ -701,7 +701,8 @@ def robot_documents(check=False):
              # The hip clamp is parked with no control (rig redesign B4-B7).
              dict(op="operate", machine="leg_rail", command="support:away"),
              dict(op="operate", machine="leg_rail", command="table:hip"),
-             dict(op="operate", machine="leg_rail", command="gallery_l:stow"),
+             # The walkway rests at STOW (B7): the row shows only if moved.
+             dict(op="operate", machine="leg_rail", command="gallery_l:stow", hide_when_met=True),
              dict(op="operate", machine="leg_rail", command="travel:bay"),
              dict(op="operate", machine="workshop_access", command="lower_open"),
              dict(op="seat", slot="left_leg", via=dict(machine="leg_rail", command="rise")),
@@ -731,7 +732,7 @@ def robot_documents(check=False):
             dict(op="operate", machine="leg_rail", command="table:build"),
             dict(op="operate", machine="leg_rail", command="clamps:grab_right"),
         ]))
-    pages.append(dict(title="Reacquire support and recover", view="overview", slots=[], body="To remove this leg, drive the empty leg cart to the bay, raise the tower and close the leg clamps. Then Z removes retention, newest first; pull both cylinder lock pins. Open the lower gantry and lower the tower to unseat the leg."))
+    pages.append(dict(title="Reacquire support and recover", view="overview", slots=[], body="To take this leg off: drive the empty leg cart to the bay, raise the tower and close the leg clamps. Press Z to take off the hip retention, newest first, and pull both cylinder lock pins. Then open the lower gantry and lower the tower."))
     trial_pelvis["manual"] = pages
     for definition in (trial_leg, trial_pelvis):
         for step in definition["manual"]:

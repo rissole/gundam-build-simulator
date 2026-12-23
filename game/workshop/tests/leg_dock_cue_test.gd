@@ -29,6 +29,7 @@ func run() -> void:
 		"clamps:grab_right":func():return stages.grab_next_leg(rail),
 		"support:under":func():return stages.tail_stroke(rail,"in"),
 		"support:open":func():return stages.tail_stroke(rail,"open"),
+		"carriage:raise":func():return stages.jog(rail,"carriage+"),
 		"lift:travel":func():return stages.jog(carrier,"lift+"),
 		"drive:rig":func():return stages.jog(carrier,"drive+"),
 		"turn:under":func():return stages.jog(carrier,"turn+"),
@@ -39,6 +40,7 @@ func run() -> void:
 		"lift:handover":func():return stages.jog(carrier,"lift-"),
 	}
 	var pages_done: Array=[]
+	var cued_commands: Array=[]
 	var hip_work_done: bool=false
 	for guard in 80:
 		var row: Dictionary=await tracked_row()
@@ -64,12 +66,16 @@ func run() -> void:
 			expect(false,row.title+": no supplied motion for the row "+command)
 			break
 		await check_cue(row,row.title+" · "+command)
+		cued_commands.append(command)
 		await step_off()
 		var error: String=supply_row[command].call()
 		expect(error.is_empty(),row.title+" · "+command+": supplied: "+error)
 		if not error.is_empty():break
 	for title in ["Seat the leg in the hip assembly","Release the leg rig","Recover the sole pallet"]:
 		expect(pages_done.has(title),"the chapter's rig page \""+title+"\" was cued row by row")
+	# T06: the fork opens low, then the foot clamp lift's own row raises it.
+	var open_at: int=cued_commands.find("support:open")
+	expect(open_at>=0 and cued_commands.find("carriage:raise")==open_at+1,"the recovery cues the foot clamp lift up right after the fork opens: "+str(cued_commands))
 	finish("LEG_DOCK_CUE")
 
 ## A control on a raised deck (the LOWER GANTRY station at 8.4 m): the shared

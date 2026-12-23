@@ -33,6 +33,9 @@ var locks={"yaw":false,"lean":false}
 var lock_nodes: Dictionary={}
 var buttons: Array[Dictionary]=[]
 var label: Label3D
+## The rig panel post: out of the hangar (hidden, no collision) until it has
+## a key to offer (decision B9: INSERT once both legs dock).
+var rig_panel: Node3D
 
 func setup(workshop: Node3D, geometry: Node3D) -> void:
 	game=workshop;blockout=geometry;spec=geometry.spec.bulky_fixture;equipment_id="module_supports"
@@ -41,7 +44,7 @@ func setup(workshop: Node3D, geometry: Node3D) -> void:
 	hardware=blockout.rids_for_groups(["bulky_fixture"]+jaw_groups)
 	for id in blockout.pieces:
 		if (id.begins_with("gantry_bearing_") or id.begins_with("gantry_arm_") or id.begins_with("gantry_jaw_")) and blockout.pieces[id].has("body"):hardware.append(blockout.pieces[id].body.get_rid())
-	var panel=Node3D.new();add_child(panel);panel.position=AssemblyRuntime.vec(spec.panel)
+	var panel=Node3D.new();add_child(panel);panel.position=AssemblyRuntime.vec(spec.panel);rig_panel=panel
 	game.box(panel,Vector3(0,.65,0),Vector3(.14,1.3,.7),game.material(Color("263a43")),true)
 	for i in range(3):
 		var button=preload("res://scripts/equipment_button.gd").make(game,panel,Vector3(-.10,1.2,-.26+i*.26),["↑ UP","STOP","↓ DOWN"][i],-PI/2,i == 0)
@@ -83,11 +86,16 @@ func controls() -> Array[Dictionary]:
 func _legs_docked() -> bool:
 	return ["left_leg","right_leg"].all(func(leg):return game.model.assemblies.has(leg) and game.model.assemblies[leg].parent=="pelvis")
 
-## The panel shows only the keys it offers.
+## The panel shows only the keys it offers, and stands only once it offers
+## one: hidden, its post and sign are also out of the physics world.
 func _sync_keys() -> void:
+	var docked: bool=_legs_docked()
 	for entry in buttons:
 		if entry.action in ["advance","stop","return"]:entry.node.visible=false
-		elif entry.get("cycle_templates",false):entry.node.visible=_legs_docked()
+		elif entry.get("cycle_templates",false):entry.node.visible=docked
+	if rig_panel!=null and rig_panel.visible!=docked:
+		rig_panel.visible=docked
+		rig_panel.process_mode=Node.PROCESS_MODE_INHERIT if docked else Node.PROCESS_MODE_DISABLED
 
 static func template_commands(names) -> Array:
 	var result: Array=[]

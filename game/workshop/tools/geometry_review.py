@@ -225,7 +225,10 @@ def check_reach(snap: dict) -> list[dict]:
         else:
             out.append(finding("reach", "pass", key, label))
         if "stand" in control and not control.get("stand_walkable", True):
-            out.append(finding("reach", "fail", key + "|stand", f"{label}: its declared stand {stand_text(control['stand'])} is not on the walkable floor"))
+            why = f" ({control['stand_why']})" if control.get("stand_why") else ""
+            out.append(finding("reach", "fail", key + "|stand", f"{label}: its declared stand {stand_text(control['stand'])} is not on the walkable floor{why}"))
+        if not control.get("stand_sees", True):
+            out.append(finding("reach", "fail", key + "|stand-sight", f"{label}: from its declared stand {stand_text(control['stand'])} it is out of reach or out of sight"))
     unreached = [c for c in snap["controls"] if "stand" not in c and c["reach"]["passing"] == 0]
     if unreached:
         out.append(finding("reach", "info", "reach|other-controls", f"{len(unreached)} other controls are not reached by walking or lifts (rides, rope, other rooms): "

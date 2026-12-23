@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Leg rig hand controls — 2026-12-23](#leg-rig-hand-controls--2026-12-23): 10 open (new strings await approval; feel to judge)
+- [Leg rig hand controls — 2026-12-23](#leg-rig-hand-controls--2026-12-23): 12 open (new strings await approval; feel to judge)
 - [Playtest 2026-12-23 (after the merges)](#playtest-2026-12-23-after-the-merges): 3 open
 - [Pickups in one trip — 2026-12-23](#pickups-in-one-trip--2026-12-23): 4 open (no text changes; 1 question)
 - [Hip cylinders on the workbench — 2026-12-23](#hip-cylinders-on-the-workbench--2026-12-23): 5 open (strings approved)
@@ -99,9 +99,10 @@ What you do now:
   lift: lower it" before the push in (T05), "raise it" after the fork opens (T06).
 - **Table lever** (selector on a post by the sole, from the same stand): PARK on your left, a
   long gap, BUILD, a short gap, LEFT HIP on your right.
-- **Walkway lever** (selector on a block on each deck, just past the stair head, so the
-  stow before the leg cart no longer needs the 5 m deck walk): back STOW, upright LOW,
-  forward HIGH.
+- **Walkway lever** (selector on a block on each deck, just past the stair head): back STOW,
+  upright LOW, forward HIGH. **Both walkways now rest at STOW** (B7, follow-up below): the
+  seat page's stow row is met and hidden; moved to LOW, the row comes back and the leg cart
+  waits for it.
 - **Leg cart** (jog lever on a post at the table's hip-end edge; stand beside it, off the
   table): push the knob toward the bay. LEG CART is stencilled on the cart's side.
 - **Tower** (jog lever on a post on each tower's base plate): up stands the leg up and seats
@@ -113,7 +114,7 @@ What you do now:
 - **Parked, no control** (B4–B7): the turnover and the hip clamp. Their code and commands
   stay; the hidden "Hip clamp: open it" row and the rear-work sentence on "Structural leg
   ready" are gone. **Heavy module rig** (B9): UP / STOP / DOWN are hidden; INSERT shows once
-  both legs are docked.
+  both legs are docked; until then the whole panel post and its sign are gone.
 - Struts now sit on bolted clevis lugs; leg rig floating pieces 10 → 0
   (`rig_support_chain_test`).
 
@@ -140,23 +141,29 @@ New player text, **awaiting your approval** (most are leg.md's proposals):
 - [ ] Prompt names: "Foot clamp lift", "Leg cart", "Tower", "Left leg clamps", "Right leg
   clamps" (with the approved "Foot clamp", "Table lever", "Walkway lever"). Verbs: "Push" /
   "Pull" (foot clamp), "Move" (levers).
-- [ ] Manual rows: "Foot clamp lift: lower it", "Foot clamp lift: raise it", "Leg cart: to the
-  bay", "Leg cart: to the table", "Tower: rise — until it seats in the hip", "Tower: lower",
-  "Left leg clamps: release — after hip retention and both lock pins", "Right leg clamps:
-  grab — to extend the empty holder" (were "Leg cart box: hold TO BAY", "Tower box: hold
+- [ ] Manual rows (as reworded in the follow-up below): "Foot clamp lift: lower it", "Foot
+  clamp lift: raise it", "Leg cart: drive it to the bay", "Leg cart: drive it to the table",
+  "Tower: raise it to seat the structural left leg", "Tower: lower it", "Left leg clamps:
+  release — after hip retention and both lock pins", "Right leg clamps: close them" (were "Leg cart box: hold TO BAY", "Tower box: hold
   RISE", "Leg clamps switch: tap RELEASE", "Leg cart box: tap NEXT LEG" + "Leg clamps
   switch: tap GRAB").
 - [ ] Refusals: "Use the left leg clamps." / "Use the right leg clamps." (as the approved "Use
   the left tower."), "Lower the foot clamp lift first.", "Open the foot clamp first." (the
   lift while the fork holds the pallet), "Dock the leg in the hip first." (the clamps on a
   carried leg at the station). End-stop lines on a prompt: "Lower the foot clamp lift
-  instead." / "Raise …", "Drive the leg cart back instead." / "Drive the leg cart to the bay
-  instead.", "Lower the tower instead." / "Raise the tower instead.", "Release the leg clamps
+  instead." / "Raise …", "Drive the leg cart to the table instead." / "Drive the leg cart to
+  the bay instead.", "Lower the tower instead." / "Raise the tower instead.", "Release the leg clamps
   instead." / "Close the leg clamps instead.".
-- [ ] "Reacquire support and recover" text: "To remove this leg, drive the empty leg cart to
-  the bay, raise the tower and close the leg clamps. Then Z removes retention, newest first;
-  pull both cylinder lock pins. Open the lower gantry and lower the tower to unseat the leg."
-  (was "… (TO BAY, then RISE on the tower) and tap GRAB … hold LOWER …").
+- [ ] "Reacquire support and recover" text (follow-up wording): "To take this leg off: drive the
+  empty leg cart to the bay, raise the tower and close the leg clamps. Press Z to take off the
+  hip retention, newest first, and pull both cylinder lock pins. Then open the lower gantry
+  and lower the tower." (was "… (TO BAY, then RISE on the tower) and tap GRAB … hold LOWER …").
+- [ ] "Clamp the foot" goal: "Lower the foot clamp lift, push the foot clamp in, then back the
+  foot rig off and send it home." (was "Push the foot clamp in, then back the foot rig off
+  and send it home.").
+- [ ] Refusal "Raise the foot clamp lift first.": on the next leg's clamps lever (and NEXT
+  LEG's old check) when the fork is open but still down, and on the foot rig's turn lever at
+  T06 before the lift raises the fork (it said "Clear the foot rig route." there).
 - Retired with the boxes (decision B4–B7 retires the approved captions): TURNOVER, RAISE,
   LOWER, ROLL 180, ROLL 0, TO BAY, TO TABLE, NEXT LEG, RISE, LEG CLAMPS, the box sign LEG
   CART (now the stencil), "Next leg: right", "Leg cart box", "Tower box", "Turnover box",
@@ -173,6 +180,45 @@ Rewording to the rules (no sheet needed; object in play), old → new:
   hip retention."
 - "Use NEXT LEG to choose the right leg first." (crane and foot rig) → "Grab with the right
   leg clamps first."; "GRAB the empty clamps first." → "Close the empty leg clamps first."
+  (both reworded again in the follow-up below).
+
+Follow-up after the review (2026-12-23), verb-rule rewording, old → new. The first three
+rows were approved in their old form (leg.md's text table); they gain the verb the rule asks
+for. Object in play if any reads worse:
+- "Tower: rise — until it seats in the hip to seat the …" → "Tower: raise it to seat the …"
+  (the rise hint is dropped).
+- "Tower: lower" → "Tower: lower it".
+- "Leg cart: to the bay" / "to the table" → "Leg cart: drive it to the bay" / "drive it to
+  the table".
+- "Right leg clamps: grab — to extend the empty holder" → "Right leg clamps: close them".
+- "Grab with the right leg clamps first." and "Close the empty leg clamps first." (crane and
+  foot rig) → "Close the right leg clamps first." (the left leg's crane trips name the left).
+- "Drive the leg cart back instead." → "Drive the leg cart to the table instead.".
+- "Pull back the foot clamp first." when the fork is already open and only its carriage is
+  down (a loop: there was nothing to pull) → "Raise the foot clamp lift first.".
+- The other leg's clamps lever at the build station with the holder empty (its leg docked)
+  now names the real next step (the next leg's own check) instead of "Use the left leg
+  clamps."; on the fresh rig, where the empty left holder is still the left build's, it keeps
+  "Use the left leg clamps.".
+
+Also in the follow-up:
+- **The stage runner opens the fork the way you do:** the pull stops with the fork open and
+  low (`lowered`), and the foot clamp lift raises it as its own step; at T05 the runner lowers
+  the lift before pushing in. `leg_clamp_cue_test` (T05) and `leg_dock_cue_test` (T06) check
+  that both lift rows glow their lever and take the cone.
+- **B7 built: the walkways rest at STOW.** STOW and LOW are the same 1.5 m deck; only the leaf
+  is in, so the stair still leads onto the deck. Reach from STOW holds: the geometry review of
+  the left and right leg build and dock stages passes with the same placement results as
+  before. −1 drag per dock (−2 over both legs).
+- **Heavy module rig panel:** the post, keys and HEAVY MODULE RIG sign are hidden and out of
+  the physics world until INSERT shows (both legs docked).
+- **Geometry review:** a walkway lever's stand is now judged on the deck under it (the same
+  deck body the walk from the spawn reached, a person fits, the lever in reach and sight)
+  rather than assumed. That found the stand 0.03 m from the outer rail; it moved 0.15 m
+  inboard.
+- **Old saves, accepted soft lock (no migrations):** a save made before the hip clamp was
+  parked, with the hip clamp gripping, has no control left to open it, so that leg can't go
+  on. Start a new game; no migration is written (save decisions: no migrations).
 
 To judge in play (automated checks pass; feel is yours):
 - [ ] The foot clamp handle: is pushing the fork onto the pins by hand (0.25 m/s) right, and

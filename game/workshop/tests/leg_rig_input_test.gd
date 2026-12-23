@@ -144,8 +144,14 @@ func run() -> void:
 	await step_off()
 	await supply(rail,{"index_x":float(rail.spec.lanes.left)})
 	await refused(rail,"kit:clamp","Return the leg to the build station first.","dock: at the left hip, the foot clamp stays back")
-	await refused(rail,"kit:cart","Stow the left walkway first.","at the left hip: the leg cart before stowing")
-	if not await select(rail,"walkway_l",0,"dock: left walkway lever to STOW"):finish("LEG_RIG_INPUT");return
+	# The walkway rests at STOW (B7). Moved to LOW, it holds the leg cart and
+	# its stow row comes back; the lever stows it again.
+	expect(rail.gallery_l==0.0 and rail.gallery_r==0.0,"both walkways rest at STOW")
+	if not await select(rail,"walkway_l",1,"dock: left walkway lever to LOW"):finish("LEG_RIG_INPUT");return
+	await step_off()
+	await supply(rail,{"gallery_l":"low"})
+	await refused(rail,"kit:cart","Stow the left walkway first.","at the left hip, the walkway at LOW: the leg cart")
+	if not await select(rail,"walkway_l",0,"dock: left walkway lever back to STOW"):finish("LEG_RIG_INPUT");return
 	await step_off()
 	await supply(rail,{"gallery_l":"stow"})
 	if not await lever(rail,"cart","dock: leg cart to the bay",1.0,"travel_z"):finish("LEG_RIG_INPUT");return
@@ -221,9 +227,5 @@ func run() -> void:
 	await lever_refused(carrier,"lift","pallet #1 home: lift",1.0,"Crane the prepared foot onto the foot rig first.")
 	await refused(rail,"kit:tower_left","Use the right tower.","right hand: the left tower")
 	await refused(rail,"kit:tower_right","Drive the leg cart to the bay first.","right hand: the right tower at the table")
-	await refused(rail,"kit:cart","Stow the right walkway first.","right hand: the leg cart before stowing")
-	if not await select(rail,"walkway_r",0,"right hand: right walkway lever to STOW"):finish("LEG_RIG_INPUT");return
-	await step_off()
-	await supply(rail,{"gallery_r":"stow"})
-	await refused(rail,"kit:cart","Release the empty leg clamps first.","right hand, stowed: the leg cart with the empty clamps closed")
+	await refused(rail,"kit:cart","Release the empty leg clamps first.","right hand, walkway resting at STOW: the leg cart with the empty clamps closed")
 	finish("LEG_RIG_INPUT")

@@ -517,14 +517,49 @@ func _control_record(entry: Dictionary, when: String) -> Dictionary:
 		record["refusal"] = str(EquipmentRegistry.control_refusal(game,controller,str(entry.get("action","")),entry.get("performs",{})))
 	var kit: Object = entry.get("kit")
 	if kit != null and kit.has_method("stand"):
-		var foot: Vector3 = kit.stand(str(entry.get("kit_id","")))
-		var cell := cell_at(foot+Vector3(0,.1,0),.4)
+		var kit_id := str(entry.get("kit_id",""))
+		var foot: Vector3 = kit.stand(kit_id)
 		record["stand"] = _v(foot)
-		# A stand on a deck that rides its machine (a walkway lever) moves with
-		# it; the walk grid is the stage start's, so it is not judged here.
-		var rides: bool = kit.get("specs") is Dictionary and bool(kit.specs.get(str(entry.get("kit_id","")),{}).get("stand_on_mount",false))
-		record["stand_walkable"] = rides or (cell >= 0 and creach[cell] == 1)
+		var rides: bool = kit.get("specs") is Dictionary and bool(kit.specs.get(kit_id,{}).get("stand_on_mount",false))
+		if rides:
+			var judged := _riding_stand(foot,point,entry.get("allowed",[]),bool(entry.get("allow_body_hit",false)))
+			record["stand_walkable"] = judged.walkable
+			record["stand_sees"] = judged.sees
+			record["stand_why"] = judged.why
+		else:
+			var cell := cell_at(foot+Vector3(0,.1,0),.4)
+			record["stand_walkable"] = cell >= 0 and creach[cell] == 1
 	return record
+
+## A stand on a deck that rides its machine (a walkway lever on its walkway,
+## which rides the transfer table): the walk grid is the stage start's, so
+## the surface under the stand now must be a body the grid reached then (the
+## same deck, moved with its machine), a person must fit there, and the
+## control must be in reach and sight from a standing or crouching eye there.
+func _riding_stand(foot: Vector3, point: Vector3, allowed: Array, body_hit: bool) -> Dictionary:
+	var probe := PhysicsRayQueryParameters3D.create(foot+Vector3(0,.6,0),foot-Vector3(0,.6,0))
+	probe.exclude = _excluded()
+	var hit := space.intersect_ray(probe)
+	if hit.is_empty() or float(hit.normal.y) < cos(floor_angle):return {"walkable":false,"sees":false,"why":"no walkable surface under it"}
+	var index := _body_of(hit.collider)
+	var reached := false
+	for i in creach.size():
+		if creach[i] and cbody[i] == index:
+			reached = true
+			break
+	var at: Vector3 = hit.position
+	var why := ""
+	if not reached:why = "it stands on %s, which no walk from the spawn reaches"%_name(hit.collider)
+	elif not capsule_clear(at,float(hit.normal.y)):
+		var blocking: Array = space.intersect_shape(capsule_query,1)
+		why = "a person does not fit there (%s in the way)"%(_name(blocking[0].collider) if not blocking.is_empty() else "something")
+	var sees := false
+	for eye_h in [eye,crouch_eye]:
+		var from := at+Vector3(0,eye_h,0)
+		if from.distance_to(point) <= reach and game.targeting.can_see(point,allowed,body_hit,.065,from):
+			sees = true
+			break
+	return {"walkable":why.is_empty(),"sees":sees,"why":why}
 
 # ------------------------------------------------------------------ stage observer
 func _index_pages() -> void:

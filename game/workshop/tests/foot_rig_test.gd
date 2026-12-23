@@ -270,7 +270,10 @@ func pallet_recovery(game: Node, carrier: Node) -> void:
 	expect(carrier.action_error("turn-")=="Open the foot clamp first.","the foot rig cannot leave with the fork still on the pins: "+carrier.action_error("turn-"))
 	expect(rail.tap_stroke()=="open","with the foot rig bolted on, the tap opens the fork")
 	if operate(rail,"tailstock")<0:return
-	expect(rail.tailstock_state()=="open" and not rail.tail_latched and carrier.holds_pallet() and shown.call(),"OPEN leaves the pallet on the foot rig at the seat")
+	expect(rail.tailstock_state()=="lowered" and not rail.tail_latched and carrier.holds_pallet() and shown.call(),"OPEN leaves the pallet on the foot rig at the seat, the fork open and low")
+	expect(carrier.action_error("turn-")=="Raise the foot clamp lift first.","the foot rig waits for the foot clamp lift to raise the open fork: "+carrier.action_error("turn-"))
+	var lift_error: String=Stages.new(game).jog(rail,"carriage+")
+	expect(lift_error.is_empty() and rail.tailstock_state()=="open","the foot clamp lift raises the open fork clear: "+lift_error)
 	var at_seat: Transform3D=carrier.pallet_frame()
 	for action in ["turn-","drive-","lift-"]:
 		if operate(carrier,action)<0:return
@@ -311,13 +314,13 @@ func empty_pallet_trip(game: Node, carrier: Node) -> void:
 	stages.supply_rig(crane,false)
 	error=stages._commands(crane,["up","go:park"])
 	expect(error.is_empty(),"the empty spreader parks: "+error)
-	expect(carrier.receiving_error("right_foot")=="Grab with the right leg clamps first." and not carrier.holds_pallet(),"the bare support now waits only for the right leg's selection, and says so: "+carrier.receiving_error("right_foot"))
+	expect(carrier.receiving_error("right_foot")=="Close the right leg clamps first." and not carrier.holds_pallet(),"the bare support now waits only for the right leg's selection, and says so: "+carrier.receiving_error("right_foot"))
 	# The right foot's refusal names the leg rig's next step (supplied rig states).
 	var home_z: float=rail.travel_z
 	rail.travel_z=home_z+1.0
 	expect(carrier.receiving_error("right_foot")=="Bring the leg rig home first.","the leg rig away from the table: "+carrier.receiving_error("right_foot"))
 	rail.travel_z=home_z;rail.active_assembly="right_leg";rail.release=5.0
-	expect(carrier.receiving_error("right_foot")=="Close the empty leg clamps first.","the right hand chosen but still folded: "+carrier.receiving_error("right_foot"))
+	expect(carrier.receiving_error("right_foot")=="Close the right leg clamps first.","the right hand chosen but still folded: "+carrier.receiving_error("right_foot"))
 	rail.release=0.0
 	expect(carrier.receiving_error("right_foot").is_empty(),"the deployed right hand takes the right foot: "+carrier.receiving_error("right_foot"))
 	carrier.park=1.0

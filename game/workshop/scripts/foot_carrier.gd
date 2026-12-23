@@ -199,8 +199,7 @@ func receiving_error(uid: String = "", _destination: String = "") -> String:
 	if spec.assignments.has(uid) and rail!=null and path<=EPS and withdrawal<=EPS and park<=EPS and not moving and handoff.is_empty():
 		if not rail.at_station() or rail.moving or rail.roll_deg!=0 or rail.roll_height_m!=0:return "Bring the leg rig home first."
 		var leg: String=spec.assignments[uid]
-		if rail.active_assembly!=leg:return "Grab with the "+leg.replace("_"," ")+" clamps first."
-		if not rail.can_construct():return "Close the empty leg clamps first."
+		if rail.active_assembly!=leg or not rail.can_construct():return "Close the "+leg.replace("_"," ")+" clamps first."
 	return "Return the empty foot rig to dispatch first."
 
 ## Empty pallet #1 leaves for its rest only after foot T06: the left foot is on
@@ -485,7 +484,15 @@ func jog_error(action: String) -> String:
 						if _later_parts():return "Back off the pallet first." if _fork_holds() else "Remove the leg's later parts first."
 						if _fork_holds():return "Open the foot clamp first."
 					elif _fork_holds():return "Open the foot clamp first."
+					# T06: the fork opened low over the pallet; its lift raises it clear.
+					if _fork_low():return "Raise the foot clamp lift first."
 	return ""
+
+## The tailstock fork open but still down at the pallet (`lowered`): the foot
+## rig cannot turn out under it.
+func _fork_low() -> bool:
+	var rail=_rail()
+	return rail!=null and rail.tailstock_state()=="lowered"
 
 ## Off HANDOVER toward the leg rig: a finished foot with its leg rig home, or
 ## (T06) the empty support for pallet #1 once the leg has left the station.
