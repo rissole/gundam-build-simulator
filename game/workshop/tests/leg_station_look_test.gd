@@ -22,10 +22,14 @@ const RigPanel = preload("res://scripts/leg_rig_panel.gd")
 const DEPTH := .001
 ## Control -> the pieces it is mounted on: the lift's seat bolted to its pad, the
 ## gate boxes let into their blocks (the lever's tail swings inside), the cart
-## post's plate standing on the floor through the table, hoses in their ports.
+## post's plate standing on the floor through the table, hoses in their ports,
+## the Tower levers' posts standing on the floor through the base plates, with
+## the conduit clipped to the post and entering the lever's box from below.
 const MOUNTS := [["lift","lift_pad"],["lift","lift_hose0_1"],["walkway_l","GalleryL_lever_block"],["walkway_r","GalleryR_lever_block"],
 	["cart","table_edge_n"],["cart","table_base"],["cart","table_deck23"],["cart","cart_conduit"],
-	["clamps_left","clamp_hose0_w_1"],["clamps_left","clamp_hose1_w_1"],["clamps_right","clamp_hose0_e_1"],["clamps_right","clamp_hose1_e_1"]]
+	["clamps_left","clamp_hose0_w_1"],["clamps_left","clamp_hose1_w_1"],["clamps_right","clamp_hose0_e_1"],["clamps_right","clamp_hose1_e_1"],
+	["tower_left","tower_grout"],["tower_left","tower_base"],["tower_left","tower_conduit_0"],["tower_left","tower_conduit_band"],
+	["tower_right","tower_grout"],["tower_right","tower_base"],["tower_right","tower_conduit_0"],["tower_right","tower_conduit_band"]]
 const TRIANGLES := 40000
 const DRAWS := 30
 ## Pairs of one mechanism that share space: telescoping stages in their
@@ -280,7 +284,7 @@ func handles(when: String, values: Dictionary) -> void:
 			held[arm]=arm.basis
 			var reach: float=float(spec.throw) if spec.type=="jog" else float(spec.notches[-1].angle)
 			if thrown!=0:arm.basis=Basis(Vector3.BACK,-deg_to_rad(thrown*reach))
-		var mine: Array=_live(groups)
+		var mine: Array=_live(groups)+_live(others)
 		for id in rail.kit.parts:
 			for mesh in _handle_meshes(rail.kit.parts[id]):
 				count+=1
