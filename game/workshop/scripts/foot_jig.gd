@@ -28,6 +28,9 @@ const KIT = {"roll":["roll+","roll-"],"prop":["prop+","prop-"],"carriage":["carr
 ## Metres the toe carriage moves per turn of its handwheel, and its top speed under the wheel.
 const WHEEL_UNITS = .1
 const WHEEL_SPEED = 1.0
+## How far the rear jaw bars and the toe jaws open, metres (foot design H5, H4).
+const REAR_OPEN = .06
+const TOE_OPEN = .05
 const HOLDS = ["roll+","roll-","prop+","prop-","carriage+","carriage-"]
 const TAPS = ["clamps","toe"]
 const MANUAL_COMMANDS = ["carriage:load","clamps:close","toe:close","roll:90","roll:0","prop:prep","prop:load","prop:pin_line","prop:retract","carriage:joined","toe:open","carriage:stow","clamps:open"]
@@ -59,6 +62,8 @@ var jog_rate := 1.0
 ## The toe carriage chases its handwheel here (metres from JOINED); < 0 when idle.
 var carriage_goal := -1.0
 var kit: RigControls
+## What each clamp handle slides, as the look built it ({node, closed, out}):
+## the two rear jaw bars (two jaws each) and the two toe jaws.
 var rear_jaws: Array[Dictionary] = []
 var toe_jaws: Array[Dictionary] = []
 var roll_pivot: Node3D
@@ -118,12 +123,8 @@ func _build() -> void:
 		pair[0].set_meta("station_error",station_error.bind(pair[1]))
 		pair[0].set_meta("work_volume",Vector3.ONE*3.0);pair[0].set_meta("work_radius",1.5)
 		game.stations[pair[1]] = pair[0]
-	# The look draws the pit plate and the kit table: their blockout boxes
-	# stay only as collision (the table) and as the sole support's pit records.
-	var blockout = layout.get("blockout") if layout != null else null
-	if blockout != null:
-		for id in blockout.pieces:
-			if str(id)=="foot_kit_table" or str(id).begins_with("foot_sole_pit"):blockout.pieces[id].visual.visible = false
+	# The look draws the pit plate and the kit table; the layout keeps their
+	# blockout boxes undrawn ("hidden"), as the table's collision and the pit's records.
 	Look.new().build(self)
 	_hand_controls()
 

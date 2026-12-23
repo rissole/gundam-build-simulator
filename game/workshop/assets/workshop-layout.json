@@ -13770,7 +13770,8 @@
           3.2
         ],
         "material": "dark",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "foot_sole_pit_plate",
@@ -13786,7 +13787,8 @@
           4.6
         ],
         "material": "dark",
-        "solid": false
+        "solid": false,
+        "hidden": true
       },
       {
         "id": "foot_sole_pit_lip_w",
@@ -13802,7 +13804,8 @@
           4.76
         ],
         "material": "yellow",
-        "solid": false
+        "solid": false,
+        "hidden": true
       },
       {
         "id": "foot_sole_pit_lip_e",
@@ -13818,7 +13821,8 @@
           4.76
         ],
         "material": "yellow",
-        "solid": false
+        "solid": false,
+        "hidden": true
       },
       {
         "id": "foot_sole_pit_lip_n",
@@ -13834,7 +13838,8 @@
           0.08
         ],
         "material": "yellow",
-        "solid": false
+        "solid": false,
+        "hidden": true
       },
       {
         "id": "foot_sole_pit_lip_s",
@@ -13850,7 +13855,8 @@
           0.08
         ],
         "material": "yellow",
-        "solid": false
+        "solid": false,
+        "hidden": true
       },
       {
         "id": "foot_sole_pit_liner_w",
@@ -13866,7 +13872,8 @@
           4.54
         ],
         "material": "dark",
-        "solid": false
+        "solid": false,
+        "hidden": true
       },
       {
         "id": "foot_sole_pit_liner_e",
@@ -13882,7 +13889,8 @@
           4.54
         ],
         "material": "dark",
-        "solid": false
+        "solid": false,
+        "hidden": true
       },
       {
         "id": "foot_sole_pit_liner_n",
@@ -13898,7 +13906,8 @@
           0.05
         ],
         "material": "dark",
-        "solid": false
+        "solid": false,
+        "hidden": true
       },
       {
         "id": "foot_sole_pit_liner_s",
@@ -13914,7 +13923,8 @@
           0.05
         ],
         "material": "dark",
-        "solid": false
+        "solid": false,
+        "hidden": true
       },
       {
         "id": "foot_sole_pit_liner_base",
@@ -13930,7 +13940,8 @@
           4.6
         ],
         "material": "dark",
-        "solid": false
+        "solid": false,
+        "hidden": true
       },
       {
         "id": "right_foot_store_mast_1",
@@ -23215,8 +23226,7 @@
         1.2,
         1.5,
         0.5
-      ],
-      "disc": 0.45
+      ]
     },
     "beams": {
       "x": 0.7525,

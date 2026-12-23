@@ -52,7 +52,8 @@ func run() -> void:
 	poses.append(inspect_pose("open_raised", meshes))
 	# Prove an added duplicate of a real asset is found even while existing
 	# defects keep the content assertions red. Use the same collection path.
-	var original: MeshInstance3D = world.pieces.foot_kit_table.visual
+	# A box the blockout still draws (the Foot cradle draws its own kit table).
+	var original: MeshInstance3D = world.pieces.crane_trolley.visual
 	var duplicate := MeshInstance3D.new()
 	duplicate.name = "InjectedDuplicate"
 	duplicate.mesh = original.mesh
@@ -62,7 +63,7 @@ func run() -> void:
 	collect(game, injected)
 	expect(injected.has(duplicate), "Production mesh collection includes an injected duplicate")
 	var detected := Audit.inspect([original, duplicate])
-	expect(detected.size() == 1, "Duplicating the authored foot kit table produces a coplanar finding")
+	expect(detected.size() == 1, "Duplicating the authored crane trolley produces a coplanar finding")
 	duplicate.free()
 	var elapsed := Time.get_ticks_msec() - started
 	expect(elapsed < 5000, "Two authored surface poses complete within 5 seconds (actual %d ms)" % elapsed)

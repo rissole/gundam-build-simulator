@@ -113,7 +113,7 @@ func _materials() -> void:
 	mats.led = _mat("c4dcf0",.3,0,"bedbf2",3.0)
 	mats.door = _triplanar(_mat("4c5c62",.55,.25),null,_rib_texture(true),1.0)
 	mats.frame = _mat("2d3335",.6,.3)
-	mats.hazard = _triplanar(_mat("ffffff",.6),_hazard_texture(),null,1.0/.4)
+	mats.hazard = _triplanar(_mat("ffffff",.6),hazard_texture(),null,1.0/.4)
 	mats.panel = _mat("8e9694",.5,.2)
 	mats.status = _mat("22ff66",.4,0,"38e070",2.0)
 	mats.amber = _mat("ffaa33",.4,0,"ffb040",4.0)
@@ -158,12 +158,17 @@ func _rib_texture(horizontal: bool) -> ImageTexture:
 	image.generate_mipmaps()
 	return ImageTexture.create_from_image(image)
 
-func _hazard_texture() -> ImageTexture:
+## The hangar's one hazard pattern: yellow and black bands at 45 degrees, two
+## bands to the tile. Equipment that paints its own bands reads it from here.
+static var _hazard_bands: ImageTexture
+static func hazard_texture() -> ImageTexture:
+	if _hazard_bands != null:return _hazard_bands
 	var image = Image.create_empty(32,32,false,Image.FORMAT_RGB8)
 	for y in 32:
 		for x in 32:image.set_pixel(x,y,Color("c9a640") if (x+y)%32 < 16 else Color("222526"))
 	image.generate_mipmaps()
-	return ImageTexture.create_from_image(image)
+	_hazard_bands = ImageTexture.create_from_image(image)
+	return _hazard_bands
 
 func _box(at: Vector3, size: Vector3, mat: Material, shadow: bool = false) -> MeshInstance3D:
 	var mesh: MeshInstance3D = game.box(root,at,size,mat)

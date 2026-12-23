@@ -26,10 +26,11 @@ const RIGS := {"foot_jig":["foot_jig"],"foot_rig":["foot_carrier"],"sole_pallets
 ## Rig -> piece ids it must declare (the Foot cradle: every row of its
 ## structure table, design/game/rig-redesign/foot.md).
 const REQUIRED := {"foot_jig":["head_grout","head_base","head_column","head_gusset_w","roll_bracket","roll_hose0_0","roll_hose1_7","head_rail_w","head_rail_e",
-	"head_block_w0","head_plate","ring_stator","ring_rotor","yoke_hub","yoke_web","yoke_cross","yoke_gusset_w","beam_w","beam_e",
+	"head_block_w0","head_plate","ring_stator","ring_rotor","yoke_hub","yoke_web","yoke_wing_w","yoke_cross","yoke_gusset_w","beam_w","beam_e",
 	"beam_haunch_w","beam_haunch_e","beam_rail_w","beam_rail_e","stow_stop_w","stow_stop_e","jaw_slide_w0","jaw_slide_e1","jaw_bar_w","jaw_bar_e",
-	"jaw_plunger","clamp_shaft_w","clamp_tie_rod","carriage_gearbox","lead_screw","screw_bearing","toe_block_w0","toe_block_e1","toe_bar","toe_nut",
-	"prop_collar_n","prop_column","prop_plate","prop_duct","pit_plate_0","pit_nosing_w","table_leg_00","table_shelf","table_top","table_mat"]}
+	"rear_jaw_w0","rear_jaw_e1","jaw_plunger","clamp_hanger_w0","clamp_shaft_w","clamp_shaft_e","clamp_arm_jaw_w","clamp_arm_yoke_e","clamp_rod_w","clamp_rod_e","clamp_crank",
+	"carriage_gearbox","lead_screw","screw_bearing","toe_block_w0","toe_block_e1","toe_upstand_w","toe_tube_n","toe_tube_s","toe_nut",
+	"prop_collar_n","prop_cylinder","prop_ram","prop_crosshead","prop_plate","prop_duct","pit_plate_0","pit_nosing_w","table_leg_00","table_shelf","table_top","table_mat"]}
 var game: Node
 
 func _initialize() -> void:call_deferred("run")

@@ -41,7 +41,7 @@ func run() -> void:
 		expect(is_equal_approx(jig.carriage,float(c.offsets.build)) and int(jig.kit.cues("carriage").get("clack",0))>=1 and game.hud.toast_panel.visible and game.hud.toast_label.text=="Fit the forefoot bushings first.","wheel before the bushings: winding in clacks with one reason; the carriage stays (%s)"%game.hud.toast_label.text)
 		await let_go()
 
-	# F05 by hand (state supplied open): the rear clamps snap shut, all four jaws close.
+	# F05 by hand (state supplied open): the rear clamps snap shut, both jaw bars (two jaws each) close.
 	await supply(jig,{"rear_clamps_closed":false})
 	await frames(15)
 	var open_at: Vector3=jig.rear_jaws[0].node.position
@@ -49,7 +49,7 @@ func run() -> void:
 		await snap(jig,"clamps",true)
 		expect(jig.rear_clamps_closed and int(jig.kit.cues("clamps").get("snap",0))>=1,"F05: pulled down, the rear clamps snap shut")
 		await let_go();await frames(14)
-		expect(jig.rear_jaws.all(func(j):return j.node.position.is_equal_approx(j.closed)) and not open_at.is_equal_approx(jig.rear_jaws[0].closed) and jig.kit.parts.clamps.lamp_state==1,"F05: all four jaws close on the rails, the lamp shows green")
+		expect(jig.rear_jaws.size()==2 and jig.rear_jaws.all(func(j):return j.node.position.is_equal_approx(j.closed)) and not open_at.is_equal_approx(jig.rear_jaws[0].closed) and jig.kit.parts.clamps.lamp_state==1,"F05: both jaw bars close all four jaws on the rails, the lamp shows green")
 
 	# H03: the wheel winds the forefoot onto its hinge, the view held.
 	expect(stages._foot_fill("forefoot",["H01","H02"]).is_empty(),"supplied forefoot bushings and lever clevis")

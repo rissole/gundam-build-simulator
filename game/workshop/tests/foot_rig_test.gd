@@ -108,25 +108,109 @@ func intruding(game: Node, boxes: Array) -> Array:
 			if hit:found.append(owner+"/"+sid)
 	return found
 
+## Every drawn piece that rolls with the Foot cradle's beams, as world boxes by
+## id: the look's pieces under the roll frame (foot_cradle_look.gd records one
+## box per piece) and its toe jaw meshes. Boxes, so read them with the cradle upright.
+func look_boxes(jig: Node) -> Dictionary:
+	var found: Dictionary={}
+	for node in [jig.roll_pivot]+jig.roll_pivot.find_children("*","Node3D",true,false):
+		for piece in node.get_meta("platform_kit_pieces",[]):
+			found[str(piece.id)]=(node.global_transform*piece.xf)*AABB(-piece.size/2,piece.size)
+	for node in jig.roll_pivot.find_children("*Jaw*","MeshInstance3D",true,false):
+		if not node.has_meta("platform_kit_mesh"):found[str(node.name)]=node_box(node)
+	return found
+
+## The collision boxes of the foot and of what stands on the cradle with it
+## (`owners`: top-level assemblies), in world space.
+func robot_boxes(game: Node, owners: Array) -> Dictionary:
+	var found: Dictionary={}
+	for body in game.find_children("*","CollisionObject3D",true,false):
+		if not body.has_meta("assembly_id"):continue
+		var id: String=str(body.get_meta("assembly_id"))
+		if not str(game.model.top_level(id)) in owners:continue
+		for child in body.get_children():
+			if child is CollisionShape3D and not child.disabled and child.shape!=null:
+				found["%s/%s/%d"%[id,body.name,child.get_index()]]=child.global_transform*child.shape.get_debug_mesh().get_aabb()
+	return found
+
+## Sole pallet #1 as the leg rig draws it on the sole support: its plate, its
+## four lift lugs and its two pins (world boxes by id).
+func pallet_boxes(game: Node) -> Dictionary:
+	var found: Dictionary={}
+	var pieces: Dictionary=game.equipment.get_equipment("leg_rail").layout.cradle.pieces
+	for id in pieces:
+		if str(id).begins_with("Pallet") and pieces[id].visual.visible:found[str(id)]=node_box(pieces[id].visual)
+	return found
+
+## How far two boxes reach into each other: the least overlap of the three
+## axes, 0 or less when they are apart or only touch.
+func sunk(a: AABB, b: AABB) -> float:
+	var least:=INF
+	for i in 3:least=minf(least,minf(a.end[i],b.end[i])-maxf(a.position[i],b.position[i]))
+	return least
+
+## Look pieces sunk more than 1 mm into one of `solids` ({id: box}), deepest first.
+func look_into(jig: Node, solids: Dictionary) -> Array:
+	var hits: Array=[]
+	var pieces: Dictionary=look_boxes(jig)
+	for id in pieces:
+		for other in solids:
+			var depth: float=sunk(pieces[id],solids[other])
+			if depth>.001:hits.append([depth,"%s into %s by %.3f m"%[id,other,depth]])
+	hits.sort_custom(func(a,b):return a[0]>b[0])
+	return hits.map(func(hit):return hit[1])
+
+## Nothing the cradle draws on its roll frame reaches into the foot's collision
+## boxes or into what stands on the cradle with it.
+func look_clear(game: Node, jig: Node, when: String) -> void:
+	var pieces: Dictionary=look_boxes(jig)
+	var robot: Dictionary=robot_boxes(game,["foot","forefoot"])
+	var into: Array=look_into(jig,robot)
+	expect(jig.roll_deg==0.0 and pieces.size()>=40 and not robot.is_empty() and into.is_empty(),"every drawn piece of the roll frame clears the foot's collision boxes %s (%d pieces, %d boxes) %s"%[when,pieces.size(),robot.size(),str(into.slice(0,6))])
+
+## Sole pallet #1 at HANDOVER under the closed clamps: nothing drawn on the
+## roll frame reaches into its plate, lift lugs or pins, at any stop of the toe
+## carriage (the carriage posed at each stop, then put back).
+func look_clears_pallet(game: Node, jig: Node, carrier: Node) -> void:
+	var pallet: Dictionary=pallet_boxes(game)
+	var lugs: int=pallet.keys().filter(func(id):return id.begins_with("PalletLug")).size()
+	var pins: int=pallet.keys().filter(func(id):return id.begins_with("PalletPin")).size()
+	expect(carrier.at_handover() and carrier.holds_pallet() and jig.rear_clamps_closed and jig.roll_deg==0.0 and lugs==4 and pins==2 and pallet.size()==10,"sole pallet #1 stands at HANDOVER under the closed clamps with its plate, four lift lugs and two pins (%d boxes)"%pallet.size())
+	var was: float=jig.carriage
+	var into: Array=[]
+	for stop in jig.spec.carriage.offsets:
+		jig.carriage=float(jig.spec.carriage.offsets[stop]);jig._pose()
+		for hit in look_into(jig,pallet):into.append("%s (toe carriage at %s)"%[hit,stop])
+	jig.carriage=was;jig._pose()
+	expect(into.is_empty(),"every drawn piece of the roll frame clears sole pallet #1 at HANDOVER "+str(into.slice(0,8)))
+
 ## The closed rear jaws, grown by `margin`, against every installed part.
 func rear_jaws_clear(game: Node, jig: Node, when: String, margin: float = .002) -> void:
-	var jaws: Array=jig.find_children("RearJaw*","MeshInstance3D",true,false).map(func(node):return node_box(node).grow(margin))
+	var jaws: Array=rear_jaw_boxes(jig).map(func(box):return box.grow(margin))
 	var into: Array=intruding(game,jaws)
 	expect(jig.rear_clamps_closed and jaws.size()==4 and into.is_empty(),"the closed rear jaws clear every installed part "+when+" "+str(into.slice(0,4)))
 
+## The four black rear jaw blocks, two on each jaw bar.
+func rear_jaw_boxes(jig: Node) -> Array:
+	var pieces: Dictionary=look_boxes(jig)
+	return pieces.keys().filter(func(id):return id.begins_with("rear_jaw_") or id.begins_with("RearJaw")).map(func(id):return pieces[id])
+
 ## The jig's FA-02 fit with the frame clamped and the forefoot on the carriage
 ## at BUILD: the rear jaws clear the FA-100 rails, the toe jaws the FA-104 rails
-## and the clamp beams every sole part's place.
+## and the clamp beams every sole part's place; no drawn piece of the roll
+## frame reaches into the foot's or the forefoot's collision boxes.
 func jig_fit(game: Node, jig: Node) -> void:
-	var rear: Array=jig.find_children("RearJaw*","MeshInstance3D",true,false).map(node_box)
+	var pieces: Dictionary=look_boxes(jig)
+	var rear: Array=rear_jaw_boxes(jig)
 	var toe: Array=jig.find_children("ToeJaw*","MeshInstance3D",true,false).map(node_box)
-	var beams: Array=jig.find_children("ClampBeam*","MeshInstance3D",true,false).map(node_box)
+	var beams: Array=["beam_w","beam_e"].filter(func(id):return pieces.has(id)).map(func(id):return pieces[id])
 	var rails: Array=["FA-100__001","FA-100__002"].map(func(uid):return part_box(game,"foot",uid))
 	var fore: Array=["FA-104__001","FA-104__002"].map(func(uid):return part_box(game,"forefoot",uid))
 	var sole: Array=SOLE_PARTS.map(func(uid):return part_box(game,"foot",uid))
 	expect(jig.rear_clamps_closed and rear.size()==4 and nearest(rear,rails)>.005,"the closed rear jaws clear the FA-100 rails (%.3f m)"%nearest(rear,rails))
 	expect(toe.size()==2 and nearest(toe,fore)>.005,"the toe jaws clear the FA-104 rails (%.3f m)"%nearest(toe,fore))
 	expect(beams.size()==2 and nearest(beams,sole)>.005,"the clamp beams clear every FA-02 sole part (%.3f m)"%nearest(beams,sole))
+	look_clear(game,jig,"with the frame clamped and the forefoot at BUILD")
 	# Sole pallet #1's plate covers every FA-02 sole part (sole frame: x, z).
 	var pallet: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://assets/workshop-layout.json")).workshop.rail.pallet
 	var records: Dictionary=preload("res://scripts/foot_sources.gd").data().sources
@@ -181,6 +265,7 @@ func run() -> void:
 	expect(stages.stage_errors("foot_drives").is_empty(),"the drives stage starts "+str(stages.stage_errors("foot_drives")))
 	expect(stages.complete("foot_drives").is_empty(),"hinge, drives and wiring complete")
 	rear_jaws_clear(game,jig,"with the drives and wiring in")
+	look_clear(game,jig,"with the drives and wiring in")
 	expect(game.model.assemblies.forefoot.parent=="foot" and game.model.assemblies.roll_drive.parent=="foot" and game.model.assemblies.toe_drive.parent=="foot" and game.model.assemblies.junction_box.parent=="foot","the carriage joined the forefoot and every bench interlude mounted")
 	expect(jig.carriage_stop()=="stow" and not jig.toe_clamp_closed and jig.prop_stop()=="retracted","the carriage stowed open and the prop retracted")
 	expect(game.equipment.slot_state_error("foot","FA-402__001")=="Open the rear clamps first.","armour waits for the rear clamps to open")
@@ -188,6 +273,7 @@ func run() -> void:
 	# The sole stage, step by step, with the sole support's rise pausing for whoever stands over its pit.
 	expect(stages.jog(jig,"roll+").is_empty() and stages._foot_fill("foot",["P"]).is_empty() and stages.jog(jig,"roll-").is_empty(),"the foot rolls for its sole pads and back")
 	rear_jaws_clear(game,jig,"with the sole in")
+	look_clear(game,jig,"with the sole in")
 	# Just behind the FA-02 heel (z 6.15), over the support's rear end: a spot
 	# clear of the foot, so the player is not pushed out of it onto something.
 	var over_pit:=Vector3(14.1,0.2,6.42)
@@ -198,6 +284,7 @@ func run() -> void:
 	await stand(game,clear)
 	hold(carrier,"lift+",false)
 	expect(carrier.park==0.0 and not carrier.moving,"it resumes once clear and reaches handover")
+	look_clears_pallet(game,jig,carrier)
 	var stowed: Array=jig.carriage_node.find_children("*","MeshInstance3D",true,false).map(node_box)
 	var toe_cap: AABB=part_box(game,"foot","FA-400__001")
 	expect(nearest(stowed,[toe_cap])>=.10,"the stowed toe carriage stands 0.10 m or more off the FA-02 toe cap (%.3f m)"%nearest(stowed,[toe_cap]))

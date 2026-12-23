@@ -657,6 +657,10 @@ def contract():
                          ("n",[(px0+px1)/2,-depth/2-.025,pz0],[px1-px0-.06,depth-.05,.05]),("s",[(px0+px1)/2,-depth/2-.025,pz1],[px1-px0-.06,depth-.05,.05]),
                          ("base",[(px0+px1)/2,-depth,(pz0+pz1)/2],[px1-px0,.05,pz1-pz0])]:
         box(f"foot_sole_pit_liner_{name}",at,size,"dark",solid=False)
+    # The Foot cradle draws its own kit table and pit plate (foot_cradle_look.gd):
+    # these boxes stay as the table's collision and the pit's records, undrawn.
+    for solid in data["solids"]:
+        if solid["id"]=="foot_kit_table" or solid["id"].startswith("foot_sole_pit"):solid["hidden"]=True
     # Revision 3.3: the store's pallet stand holds pallet #2 under the foot
     # (sole datum 1.20, pallet underside 1.048); the rest beside it holds empty
     # pallet #1 on four low pads.
@@ -1339,13 +1343,13 @@ def foot_jig(data):
     beam_x=round((beam_in+beam_out)/2,4)
     # The carriage bar spans the beams, ending 0.04 beyond their centrelines.
     bar=[round(2*(beam_x+.04),3),.12,.36]
-    head=dict(center=[LIMB_X,.75,r(3.2+dz)],size=[1.2,1.5,.5],disc=.45)
+    head=dict(center=[LIMB_X,.75,r(3.2+dz)],size=[1.2,1.5,.5])
     z_joined=r(5.35+dz)
     stow=1.20
     carriage=dict(z_joined=z_joined,offsets={"build":.30,"joined":0.0,"stow":stow},speed=.15,tolerance=.002,
                   size=bar,y=-.47,jaw_x=toe_jaw_x,jaw_y=-.26)
     # STOW against the FA-02 toe cap (A03), carriage boxes against the cap's box
-    # in world axes; and still clear of the roll head's disc.
+    # in world axes; and still clear of the roll head's ring.
     cap_lo,cap_hi=fs.bounds_source("FA-400__001")
     bar_z1=z_joined-stow+bar[2]/2
     bar_top=axis_y-.47+bar[1]/2-SOLE_Y  # bar top above the sole datum
