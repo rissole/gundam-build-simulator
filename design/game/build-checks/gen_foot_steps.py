@@ -231,7 +231,7 @@ s("R02", S, "rig", "rig", "engage", tool=SW, access="-", prereq="R01;D07",
   notes="REAR CLAMPS switch -> open (lamp): jaws open and the clamp beams fold down to the rig base, clearing the shells' approaches. The foot now sits on the sole support: jig-to-fixture handover.")
 def shell(sid, pid, label, access, prereq, group, note):
     s(sid, S, "rig", "armour", "bolt", f"{pid}×1;FA-405×4", bw("S-12050", "W-12", 4), H12, access, prereq, group,
-      notes=f"{label}: {note} Two tabs engage; four captive screws (S-12050), washers and collars through the shell lands. {{uses: Armor captive bolts×4}}")
+      notes=f"{label}: {note} Two tabs engage; four collars, then washers and captive screws (S-12050), through the shell lands. {{uses: Armor captive bolts×4}}")
 shell("A01", "FA-402", "Heel cover", "-Y", "R02", "heel-cover", "slides forward onto the rear frame (rig's rear roll head stands >=1.2 m behind the heel).")
 shell("A02", "FA-401-L", "Upper plate", "+Z", "R02;E02;E03;E04;E05", "upper-plate",
       "lowers around the adapter through its rear-open notch and closes over the box and harnesses. Must precede both guards.")

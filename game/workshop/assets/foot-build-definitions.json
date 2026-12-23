@@ -4765,10 +4765,19 @@
      },
      "state_refusal": "Open the rear clamps first."
     },
+    "FA-405__001": {
+     "accepts": "fa-405",
+     "requires": [
+      "FA-402__001"
+     ],
+     "pose_source": "FA-405__001",
+     "label": "Captive armor-bolt retaining collar",
+     "merge_group": "heel-cover"
+    },
     "W-12__5001": {
      "accepts": "w-12",
      "requires": [
-      "FA-402__001"
+      "FA-405__001"
      ],
      "pose_source": "W-12__5001",
      "label": "M12 washer",
@@ -4783,19 +4792,19 @@
      "label": "M12 × 50 captive screw",
      "merge_group": "heel-cover"
     },
-    "FA-405__001": {
+    "FA-405__002": {
      "accepts": "fa-405",
      "requires": [
-      "S-12050__5001"
+      "FA-402__001"
      ],
-     "pose_source": "FA-405__001",
+     "pose_source": "FA-405__002",
      "label": "Captive armor-bolt retaining collar",
      "merge_group": "heel-cover"
     },
     "W-12__5002": {
      "accepts": "w-12",
      "requires": [
-      "FA-402__001"
+      "FA-405__002"
      ],
      "pose_source": "W-12__5002",
      "label": "M12 washer",
@@ -4810,19 +4819,19 @@
      "label": "M12 × 50 captive screw",
      "merge_group": "heel-cover"
     },
-    "FA-405__002": {
+    "FA-405__003": {
      "accepts": "fa-405",
      "requires": [
-      "S-12050__5002"
+      "FA-402__001"
      ],
-     "pose_source": "FA-405__002",
+     "pose_source": "FA-405__003",
      "label": "Captive armor-bolt retaining collar",
      "merge_group": "heel-cover"
     },
     "W-12__5003": {
      "accepts": "w-12",
      "requires": [
-      "FA-402__001"
+      "FA-405__003"
      ],
      "pose_source": "W-12__5003",
      "label": "M12 washer",
@@ -4837,19 +4846,19 @@
      "label": "M12 × 50 captive screw",
      "merge_group": "heel-cover"
     },
-    "FA-405__003": {
+    "FA-405__004": {
      "accepts": "fa-405",
      "requires": [
-      "S-12050__5003"
+      "FA-402__001"
      ],
-     "pose_source": "FA-405__003",
+     "pose_source": "FA-405__004",
      "label": "Captive armor-bolt retaining collar",
      "merge_group": "heel-cover"
     },
     "W-12__5004": {
      "accepts": "w-12",
      "requires": [
-      "FA-402__001"
+      "FA-405__004"
      ],
      "pose_source": "W-12__5004",
      "label": "M12 washer",
@@ -4862,15 +4871,6 @@
      ],
      "pose_source": "S-12050__5004",
      "label": "M12 × 50 captive screw",
-     "merge_group": "heel-cover"
-    },
-    "FA-405__004": {
-     "accepts": "fa-405",
-     "requires": [
-      "S-12050__5004"
-     ],
-     "pose_source": "FA-405__004",
-     "label": "Captive armor-bolt retaining collar",
      "merge_group": "heel-cover"
     },
     "FA-401-L__001": {
@@ -4936,10 +4936,19 @@
      },
      "state_refusal": "Open the rear clamps first."
     },
+    "FA-405__005": {
+     "accepts": "fa-405",
+     "requires": [
+      "FA-401-L__001"
+     ],
+     "pose_source": "FA-405__005",
+     "label": "Captive armor-bolt retaining collar",
+     "merge_group": "upper-plate"
+    },
     "W-12__5005": {
      "accepts": "w-12",
      "requires": [
-      "FA-401-L__001"
+      "FA-405__005"
      ],
      "pose_source": "W-12__5005",
      "label": "M12 washer",
@@ -4954,19 +4963,19 @@
      "label": "M12 × 50 captive screw",
      "merge_group": "upper-plate"
     },
-    "FA-405__005": {
+    "FA-405__006": {
      "accepts": "fa-405",
      "requires": [
-      "S-12050__5005"
+      "FA-401-L__001"
      ],
-     "pose_source": "FA-405__005",
+     "pose_source": "FA-405__006",
      "label": "Captive armor-bolt retaining collar",
      "merge_group": "upper-plate"
     },
     "W-12__5006": {
      "accepts": "w-12",
      "requires": [
-      "FA-401-L__001"
+      "FA-405__006"
      ],
      "pose_source": "W-12__5006",
      "label": "M12 washer",
@@ -4981,19 +4990,19 @@
      "label": "M12 × 50 captive screw",
      "merge_group": "upper-plate"
     },
-    "FA-405__006": {
+    "FA-405__007": {
      "accepts": "fa-405",
      "requires": [
-      "S-12050__5006"
+      "FA-401-L__001"
      ],
-     "pose_source": "FA-405__006",
+     "pose_source": "FA-405__007",
      "label": "Captive armor-bolt retaining collar",
      "merge_group": "upper-plate"
     },
     "W-12__5007": {
      "accepts": "w-12",
      "requires": [
-      "FA-401-L__001"
+      "FA-405__007"
      ],
      "pose_source": "W-12__5007",
      "label": "M12 washer",
@@ -5008,19 +5017,19 @@
      "label": "M12 × 50 captive screw",
      "merge_group": "upper-plate"
     },
-    "FA-405__007": {
+    "FA-405__008": {
      "accepts": "fa-405",
      "requires": [
-      "S-12050__5007"
+      "FA-401-L__001"
      ],
-     "pose_source": "FA-405__007",
+     "pose_source": "FA-405__008",
      "label": "Captive armor-bolt retaining collar",
      "merge_group": "upper-plate"
     },
     "W-12__5008": {
      "accepts": "w-12",
      "requires": [
-      "FA-401-L__001"
+      "FA-405__008"
      ],
      "pose_source": "W-12__5008",
      "label": "M12 washer",
@@ -5033,15 +5042,6 @@
      ],
      "pose_source": "S-12050__5008",
      "label": "M12 × 50 captive screw",
-     "merge_group": "upper-plate"
-    },
-    "FA-405__008": {
-     "accepts": "fa-405",
-     "requires": [
-      "S-12050__5008"
-     ],
-     "pose_source": "FA-405__008",
-     "label": "Captive armor-bolt retaining collar",
      "merge_group": "upper-plate"
     },
     "FA-400__001": {
@@ -5070,10 +5070,19 @@
      },
      "state_refusal": "Open the clamps, stow the carriage."
     },
+    "FA-405__009": {
+     "accepts": "fa-405",
+     "requires": [
+      "FA-400__001"
+     ],
+     "pose_source": "FA-405__009",
+     "label": "Captive armor-bolt retaining collar",
+     "merge_group": "toe-cap"
+    },
     "W-12__5009": {
      "accepts": "w-12",
      "requires": [
-      "FA-400__001"
+      "FA-405__009"
      ],
      "pose_source": "W-12__5009",
      "label": "M12 washer",
@@ -5088,19 +5097,19 @@
      "label": "M12 × 50 captive screw",
      "merge_group": "toe-cap"
     },
-    "FA-405__009": {
+    "FA-405__010": {
      "accepts": "fa-405",
      "requires": [
-      "S-12050__5009"
+      "FA-400__001"
      ],
-     "pose_source": "FA-405__009",
+     "pose_source": "FA-405__010",
      "label": "Captive armor-bolt retaining collar",
      "merge_group": "toe-cap"
     },
     "W-12__5010": {
      "accepts": "w-12",
      "requires": [
-      "FA-400__001"
+      "FA-405__010"
      ],
      "pose_source": "W-12__5010",
      "label": "M12 washer",
@@ -5115,19 +5124,19 @@
      "label": "M12 × 50 captive screw",
      "merge_group": "toe-cap"
     },
-    "FA-405__010": {
+    "FA-405__011": {
      "accepts": "fa-405",
      "requires": [
-      "S-12050__5010"
+      "FA-400__001"
      ],
-     "pose_source": "FA-405__010",
+     "pose_source": "FA-405__011",
      "label": "Captive armor-bolt retaining collar",
      "merge_group": "toe-cap"
     },
     "W-12__5011": {
      "accepts": "w-12",
      "requires": [
-      "FA-400__001"
+      "FA-405__011"
      ],
      "pose_source": "W-12__5011",
      "label": "M12 washer",
@@ -5142,19 +5151,19 @@
      "label": "M12 × 50 captive screw",
      "merge_group": "toe-cap"
     },
-    "FA-405__011": {
+    "FA-405__012": {
      "accepts": "fa-405",
      "requires": [
-      "S-12050__5011"
+      "FA-400__001"
      ],
-     "pose_source": "FA-405__011",
+     "pose_source": "FA-405__012",
      "label": "Captive armor-bolt retaining collar",
      "merge_group": "toe-cap"
     },
     "W-12__5012": {
      "accepts": "w-12",
      "requires": [
-      "FA-400__001"
+      "FA-405__012"
      ],
      "pose_source": "W-12__5012",
      "label": "M12 washer",
@@ -5167,15 +5176,6 @@
      ],
      "pose_source": "S-12050__5012",
      "label": "M12 × 50 captive screw",
-     "merge_group": "toe-cap"
-    },
-    "FA-405__012": {
-     "accepts": "fa-405",
-     "requires": [
-      "S-12050__5012"
-     ],
-     "pose_source": "FA-405__012",
-     "label": "Captive armor-bolt retaining collar",
      "merge_group": "toe-cap"
     },
     "FA-403-L__001": {
@@ -5196,10 +5196,19 @@
      },
      "state_refusal": "Open the rear clamps first."
     },
+    "FA-405__013": {
+     "accepts": "fa-405",
+     "requires": [
+      "FA-403-L__001"
+     ],
+     "pose_source": "FA-405__013",
+     "label": "Captive armor-bolt retaining collar",
+     "merge_group": "inner-guard"
+    },
     "W-12__5013": {
      "accepts": "w-12",
      "requires": [
-      "FA-403-L__001"
+      "FA-405__013"
      ],
      "pose_source": "W-12__5013",
      "label": "M12 washer",
@@ -5214,19 +5223,19 @@
      "label": "M12 × 50 captive screw",
      "merge_group": "inner-guard"
     },
-    "FA-405__013": {
+    "FA-405__014": {
      "accepts": "fa-405",
      "requires": [
-      "S-12050__5013"
+      "FA-403-L__001"
      ],
-     "pose_source": "FA-405__013",
+     "pose_source": "FA-405__014",
      "label": "Captive armor-bolt retaining collar",
      "merge_group": "inner-guard"
     },
     "W-12__5014": {
      "accepts": "w-12",
      "requires": [
-      "FA-403-L__001"
+      "FA-405__014"
      ],
      "pose_source": "W-12__5014",
      "label": "M12 washer",
@@ -5241,19 +5250,19 @@
      "label": "M12 × 50 captive screw",
      "merge_group": "inner-guard"
     },
-    "FA-405__014": {
+    "FA-405__015": {
      "accepts": "fa-405",
      "requires": [
-      "S-12050__5014"
+      "FA-403-L__001"
      ],
-     "pose_source": "FA-405__014",
+     "pose_source": "FA-405__015",
      "label": "Captive armor-bolt retaining collar",
      "merge_group": "inner-guard"
     },
     "W-12__5015": {
      "accepts": "w-12",
      "requires": [
-      "FA-403-L__001"
+      "FA-405__015"
      ],
      "pose_source": "W-12__5015",
      "label": "M12 washer",
@@ -5268,19 +5277,19 @@
      "label": "M12 × 50 captive screw",
      "merge_group": "inner-guard"
     },
-    "FA-405__015": {
+    "FA-405__016": {
      "accepts": "fa-405",
      "requires": [
-      "S-12050__5015"
+      "FA-403-L__001"
      ],
-     "pose_source": "FA-405__015",
+     "pose_source": "FA-405__016",
      "label": "Captive armor-bolt retaining collar",
      "merge_group": "inner-guard"
     },
     "W-12__5016": {
      "accepts": "w-12",
      "requires": [
-      "FA-403-L__001"
+      "FA-405__016"
      ],
      "pose_source": "W-12__5016",
      "label": "M12 washer",
@@ -5293,15 +5302,6 @@
      ],
      "pose_source": "S-12050__5016",
      "label": "M12 × 50 captive screw",
-     "merge_group": "inner-guard"
-    },
-    "FA-405__016": {
-     "accepts": "fa-405",
-     "requires": [
-      "S-12050__5016"
-     ],
-     "pose_source": "FA-405__016",
-     "label": "Captive armor-bolt retaining collar",
      "merge_group": "inner-guard"
     },
     "FA-404-L__001": {
@@ -5321,10 +5321,19 @@
      },
      "state_refusal": "Open the rear clamps first."
     },
+    "FA-405__017": {
+     "accepts": "fa-405",
+     "requires": [
+      "FA-404-L__001"
+     ],
+     "pose_source": "FA-405__017",
+     "label": "Captive armor-bolt retaining collar",
+     "merge_group": "outer-guard"
+    },
     "W-12__5017": {
      "accepts": "w-12",
      "requires": [
-      "FA-404-L__001"
+      "FA-405__017"
      ],
      "pose_source": "W-12__5017",
      "label": "M12 washer",
@@ -5339,19 +5348,19 @@
      "label": "M12 × 50 captive screw",
      "merge_group": "outer-guard"
     },
-    "FA-405__017": {
+    "FA-405__018": {
      "accepts": "fa-405",
      "requires": [
-      "S-12050__5017"
+      "FA-404-L__001"
      ],
-     "pose_source": "FA-405__017",
+     "pose_source": "FA-405__018",
      "label": "Captive armor-bolt retaining collar",
      "merge_group": "outer-guard"
     },
     "W-12__5018": {
      "accepts": "w-12",
      "requires": [
-      "FA-404-L__001"
+      "FA-405__018"
      ],
      "pose_source": "W-12__5018",
      "label": "M12 washer",
@@ -5366,19 +5375,19 @@
      "label": "M12 × 50 captive screw",
      "merge_group": "outer-guard"
     },
-    "FA-405__018": {
+    "FA-405__019": {
      "accepts": "fa-405",
      "requires": [
-      "S-12050__5018"
+      "FA-404-L__001"
      ],
-     "pose_source": "FA-405__018",
+     "pose_source": "FA-405__019",
      "label": "Captive armor-bolt retaining collar",
      "merge_group": "outer-guard"
     },
     "W-12__5019": {
      "accepts": "w-12",
      "requires": [
-      "FA-404-L__001"
+      "FA-405__019"
      ],
      "pose_source": "W-12__5019",
      "label": "M12 washer",
@@ -5393,19 +5402,19 @@
      "label": "M12 × 50 captive screw",
      "merge_group": "outer-guard"
     },
-    "FA-405__019": {
+    "FA-405__020": {
      "accepts": "fa-405",
      "requires": [
-      "S-12050__5019"
+      "FA-404-L__001"
      ],
-     "pose_source": "FA-405__019",
+     "pose_source": "FA-405__020",
      "label": "Captive armor-bolt retaining collar",
      "merge_group": "outer-guard"
     },
     "W-12__5020": {
      "accepts": "w-12",
      "requires": [
-      "FA-404-L__001"
+      "FA-405__020"
      ],
      "pose_source": "W-12__5020",
      "label": "M12 washer",
@@ -5418,15 +5427,6 @@
      ],
      "pose_source": "S-12050__5020",
      "label": "M12 × 50 captive screw",
-     "merge_group": "outer-guard"
-    },
-    "FA-405__020": {
-     "accepts": "fa-405",
-     "requires": [
-      "S-12050__5020"
-     ],
-     "pose_source": "FA-405__020",
-     "label": "Captive armor-bolt retaining collar",
      "merge_group": "outer-guard"
     }
    },
@@ -5756,70 +5756,70 @@
      "W-24__5026",
      "H-24120__5016",
      "FA-402__001",
+     "FA-405__001",
      "W-12__5001",
      "S-12050__5001",
-     "FA-405__001",
+     "FA-405__002",
      "W-12__5002",
      "S-12050__5002",
-     "FA-405__002",
+     "FA-405__003",
      "W-12__5003",
      "S-12050__5003",
-     "FA-405__003",
+     "FA-405__004",
      "W-12__5004",
      "S-12050__5004",
-     "FA-405__004",
      "FA-401-L__001",
+     "FA-405__005",
      "W-12__5005",
      "S-12050__5005",
-     "FA-405__005",
+     "FA-405__006",
      "W-12__5006",
      "S-12050__5006",
-     "FA-405__006",
+     "FA-405__007",
      "W-12__5007",
      "S-12050__5007",
-     "FA-405__007",
+     "FA-405__008",
      "W-12__5008",
      "S-12050__5008",
-     "FA-405__008",
      "FA-400__001",
+     "FA-405__009",
      "W-12__5009",
      "S-12050__5009",
-     "FA-405__009",
+     "FA-405__010",
      "W-12__5010",
      "S-12050__5010",
-     "FA-405__010",
+     "FA-405__011",
      "W-12__5011",
      "S-12050__5011",
-     "FA-405__011",
+     "FA-405__012",
      "W-12__5012",
      "S-12050__5012",
-     "FA-405__012",
      "FA-403-L__001",
+     "FA-405__013",
      "W-12__5013",
      "S-12050__5013",
-     "FA-405__013",
+     "FA-405__014",
      "W-12__5014",
      "S-12050__5014",
-     "FA-405__014",
+     "FA-405__015",
      "W-12__5015",
      "S-12050__5015",
-     "FA-405__015",
+     "FA-405__016",
      "W-12__5016",
      "S-12050__5016",
-     "FA-405__016",
      "FA-404-L__001",
+     "FA-405__017",
      "W-12__5017",
      "S-12050__5017",
-     "FA-405__017",
+     "FA-405__018",
      "W-12__5018",
      "S-12050__5018",
-     "FA-405__018",
+     "FA-405__019",
      "W-12__5019",
      "S-12050__5019",
-     "FA-405__019",
+     "FA-405__020",
      "W-12__5020",
-     "S-12050__5020",
-     "FA-405__020"
+     "S-12050__5020"
     ],
     "cradle_secured": [
      "FA-103__001",
@@ -9577,24 +9577,33 @@
      "goal": "Slide FA-402 forward onto the rear frame and screw it on.",
      "slots": [
       "FA-402__001",
+      "FA-405__001",
       "W-12__5001",
       "S-12050__5001",
-      "FA-405__001",
+      "FA-405__002",
       "W-12__5002",
       "S-12050__5002",
-      "FA-405__002",
+      "FA-405__003",
       "W-12__5003",
       "S-12050__5003",
-      "FA-405__003",
+      "FA-405__004",
       "W-12__5004",
-      "S-12050__5004",
-      "FA-405__004"
+      "S-12050__5004"
      ],
      "objectives": [
       {
        "op": "fit",
        "slots": [
         "FA-402__001"
+       ]
+      },
+      {
+       "op": "fit",
+       "slots": [
+        "FA-405__001",
+        "FA-405__002",
+        "FA-405__003",
+        "FA-405__004"
        ]
       },
       {
@@ -9610,15 +9619,6 @@
         "S-12050__5004"
        ],
        "where": "captive screws"
-      },
-      {
-       "op": "fit",
-       "slots": [
-        "FA-405__001",
-        "FA-405__002",
-        "FA-405__003",
-        "FA-405__004"
-       ]
       }
      ],
      "view": "components",
@@ -9629,18 +9629,18 @@
        "title": "Heel cover",
        "sources": [
         "FA-402__001",
+        "FA-405__001",
         "W-12__5001",
         "S-12050__5001",
-        "FA-405__001",
+        "FA-405__002",
         "W-12__5002",
         "S-12050__5002",
-        "FA-405__002",
+        "FA-405__003",
         "W-12__5003",
         "S-12050__5003",
-        "FA-405__003",
+        "FA-405__004",
         "W-12__5004",
-        "S-12050__5004",
-        "FA-405__004"
+        "S-12050__5004"
        ],
        "context": [],
        "offsets": {},
@@ -9663,24 +9663,33 @@
      "goal": "Lower FA-401-L around the adapter and screw it down.",
      "slots": [
       "FA-401-L__001",
+      "FA-405__005",
       "W-12__5005",
       "S-12050__5005",
-      "FA-405__005",
+      "FA-405__006",
       "W-12__5006",
       "S-12050__5006",
-      "FA-405__006",
+      "FA-405__007",
       "W-12__5007",
       "S-12050__5007",
-      "FA-405__007",
+      "FA-405__008",
       "W-12__5008",
-      "S-12050__5008",
-      "FA-405__008"
+      "S-12050__5008"
      ],
      "objectives": [
       {
        "op": "fit",
        "slots": [
         "FA-401-L__001"
+       ]
+      },
+      {
+       "op": "fit",
+       "slots": [
+        "FA-405__005",
+        "FA-405__006",
+        "FA-405__007",
+        "FA-405__008"
        ]
       },
       {
@@ -9696,15 +9705,6 @@
         "S-12050__5008"
        ],
        "where": "captive screws"
-      },
-      {
-       "op": "fit",
-       "slots": [
-        "FA-405__005",
-        "FA-405__006",
-        "FA-405__007",
-        "FA-405__008"
-       ]
       }
      ],
      "view": "components",
@@ -9715,18 +9715,18 @@
        "title": "Upper plate",
        "sources": [
         "FA-401-L__001",
+        "FA-405__005",
         "W-12__5005",
         "S-12050__5005",
-        "FA-405__005",
+        "FA-405__006",
         "W-12__5006",
         "S-12050__5006",
-        "FA-405__006",
+        "FA-405__007",
         "W-12__5007",
         "S-12050__5007",
-        "FA-405__007",
+        "FA-405__008",
         "W-12__5008",
-        "S-12050__5008",
-        "FA-405__008"
+        "S-12050__5008"
        ],
        "context": [],
        "offsets": {},
@@ -9749,24 +9749,33 @@
      "goal": "Lower FA-400 onto the forefoot and screw it down.",
      "slots": [
       "FA-400__001",
+      "FA-405__009",
       "W-12__5009",
       "S-12050__5009",
-      "FA-405__009",
+      "FA-405__010",
       "W-12__5010",
       "S-12050__5010",
-      "FA-405__010",
+      "FA-405__011",
       "W-12__5011",
       "S-12050__5011",
-      "FA-405__011",
+      "FA-405__012",
       "W-12__5012",
-      "S-12050__5012",
-      "FA-405__012"
+      "S-12050__5012"
      ],
      "objectives": [
       {
        "op": "fit",
        "slots": [
         "FA-400__001"
+       ]
+      },
+      {
+       "op": "fit",
+       "slots": [
+        "FA-405__009",
+        "FA-405__010",
+        "FA-405__011",
+        "FA-405__012"
        ]
       },
       {
@@ -9782,15 +9791,6 @@
         "S-12050__5012"
        ],
        "where": "captive screws"
-      },
-      {
-       "op": "fit",
-       "slots": [
-        "FA-405__009",
-        "FA-405__010",
-        "FA-405__011",
-        "FA-405__012"
-       ]
       }
      ],
      "view": "components",
@@ -9801,18 +9801,18 @@
        "title": "Toe cap",
        "sources": [
         "FA-400__001",
+        "FA-405__009",
         "W-12__5009",
         "S-12050__5009",
-        "FA-405__009",
+        "FA-405__010",
         "W-12__5010",
         "S-12050__5010",
-        "FA-405__010",
+        "FA-405__011",
         "W-12__5011",
         "S-12050__5011",
-        "FA-405__011",
+        "FA-405__012",
         "W-12__5012",
-        "S-12050__5012",
-        "FA-405__012"
+        "S-12050__5012"
        ],
        "context": [],
        "offsets": {},
@@ -9835,24 +9835,33 @@
      "goal": "Fit FA-403-L above the plate skirt.",
      "slots": [
       "FA-403-L__001",
+      "FA-405__013",
       "W-12__5013",
       "S-12050__5013",
-      "FA-405__013",
+      "FA-405__014",
       "W-12__5014",
       "S-12050__5014",
-      "FA-405__014",
+      "FA-405__015",
       "W-12__5015",
       "S-12050__5015",
-      "FA-405__015",
+      "FA-405__016",
       "W-12__5016",
-      "S-12050__5016",
-      "FA-405__016"
+      "S-12050__5016"
      ],
      "objectives": [
       {
        "op": "fit",
        "slots": [
         "FA-403-L__001"
+       ]
+      },
+      {
+       "op": "fit",
+       "slots": [
+        "FA-405__013",
+        "FA-405__014",
+        "FA-405__015",
+        "FA-405__016"
        ]
       },
       {
@@ -9868,15 +9877,6 @@
         "S-12050__5016"
        ],
        "where": "captive screws"
-      },
-      {
-       "op": "fit",
-       "slots": [
-        "FA-405__013",
-        "FA-405__014",
-        "FA-405__015",
-        "FA-405__016"
-       ]
       }
      ],
      "view": "components",
@@ -9887,18 +9887,18 @@
        "title": "Inner guard",
        "sources": [
         "FA-403-L__001",
+        "FA-405__013",
         "W-12__5013",
         "S-12050__5013",
-        "FA-405__013",
+        "FA-405__014",
         "W-12__5014",
         "S-12050__5014",
-        "FA-405__014",
+        "FA-405__015",
         "W-12__5015",
         "S-12050__5015",
-        "FA-405__015",
+        "FA-405__016",
         "W-12__5016",
-        "S-12050__5016",
-        "FA-405__016"
+        "S-12050__5016"
        ],
        "context": [],
        "offsets": {},
@@ -9921,24 +9921,33 @@
      "goal": "Fit FA-404-L from the outer aisle.",
      "slots": [
       "FA-404-L__001",
+      "FA-405__017",
       "W-12__5017",
       "S-12050__5017",
-      "FA-405__017",
+      "FA-405__018",
       "W-12__5018",
       "S-12050__5018",
-      "FA-405__018",
+      "FA-405__019",
       "W-12__5019",
       "S-12050__5019",
-      "FA-405__019",
+      "FA-405__020",
       "W-12__5020",
-      "S-12050__5020",
-      "FA-405__020"
+      "S-12050__5020"
      ],
      "objectives": [
       {
        "op": "fit",
        "slots": [
         "FA-404-L__001"
+       ]
+      },
+      {
+       "op": "fit",
+       "slots": [
+        "FA-405__017",
+        "FA-405__018",
+        "FA-405__019",
+        "FA-405__020"
        ]
       },
       {
@@ -9954,15 +9963,6 @@
         "S-12050__5020"
        ],
        "where": "captive screws"
-      },
-      {
-       "op": "fit",
-       "slots": [
-        "FA-405__017",
-        "FA-405__018",
-        "FA-405__019",
-        "FA-405__020"
-       ]
       }
      ],
      "view": "components",
@@ -9973,18 +9973,18 @@
        "title": "Outer guard",
        "sources": [
         "FA-404-L__001",
+        "FA-405__017",
         "W-12__5017",
         "S-12050__5017",
-        "FA-405__017",
+        "FA-405__018",
         "W-12__5018",
         "S-12050__5018",
-        "FA-405__018",
+        "FA-405__019",
         "W-12__5019",
         "S-12050__5019",
-        "FA-405__019",
+        "FA-405__020",
         "W-12__5020",
-        "S-12050__5020",
-        "FA-405__020"
+        "S-12050__5020"
        ],
        "context": [],
        "offsets": {},

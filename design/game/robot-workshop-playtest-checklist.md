@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Playtest 2026-12-24 (rig looks)](#playtest-2026-12-24-rig-looks): 3 open (not started: the user is still planning next steps)
+- [Playtest 2026-12-24 (rig looks)](#playtest-2026-12-24-rig-looks): 3 open (collar order fixed; new controls being designed)
 - [Hip rig look — 2026-12-23](#hip-rig-look--2026-12-23): 7 open (no text changes; 2 questions; look to judge)
 - [Leg holding equipment look — 2026-12-23](#leg-holding-equipment-look--2026-12-23): 7 open (no text changes; look to judge)
 - [Handle kit models — 2026-12-23](#handle-kit-models--2026-12-23): 11 open (look and feel to judge; no text changes; 2 questions)
@@ -91,17 +91,21 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 
 ## Playtest 2026-12-24 (rig looks)
 
-The user, on `main` at `cb0e45c`: "the new rigs and models look amazing." Nothing below
-is started; the user is still planning next steps.
+The user, on `main` at `cb0e45c`: "the new rigs and models look amazing." Order agreed
+2026-12-24: collar order, then a wider set of controls (the user reviews the designs before
+anything is built), then swap them in, then the full leg build.
 
 - [x] Positive: the new rig structure and models.
-- [ ] **Foot armour: the last "spacer" goes in before the screw.** "when adding the foot armor
+- [x] **Foot armour: the last "spacer" goes in before the screw.** "when adding the foot armor
   you add a w-12 and a screw then a final spacer/washer, but i feel like the spacer actually
   should go in first because the screw holds it in place." Checked, and right: the spacer is
   FA-405, the retaining collar. It sits on the screw's shank about 30 mm in from the W-12's seat,
-  so it can't go on after the screw. `shell()` in `author_foot_build.py` requires the
-  screw before the collar, on all five shells (20 collars). Fix: collar, W-12, screw; also
-  the step order in the manual, `build-steps.csv` and its generator.
+  so it couldn't go on after the screw. **Fixed 2026-12-24:** collar, W-12, screw on all five
+  shells (20 collars), in the manual too. Checked: every collar, washer and screw can be
+  seen and aimed at in the new order. A save left with a screw in and its collar missing is
+  discarded; one with finished armour loads.
+- [ ] Fit one shell's fasteners: does collar, washer, screw read right, and can you see the
+  collar go in?
 - [ ] **Too many levers.** "players actually want a bit more novelty"; "Just having like 3
   levels in a row isn't very interesting game design." The lever that docks the leg into the hip
   should be something else, "maybe just a button". Wanted: a varied set of controls to plug in.

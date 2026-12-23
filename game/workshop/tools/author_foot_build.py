@@ -682,12 +682,13 @@ def shell(step, part, requires, group, title, goal, extra_gate=None):
     collars = [[v for v in fs.family_ids('FA-405') if on_axis(v, washer, .05)] for _, washer in fixings(part)]
     assert len(collars) == 4 and all(len(v) == 1 for v in collars), (part, collars)
     collars = [v[0] for v in collars]
+    # The collar holds the screw captive from behind its washer, so it goes in first.
     hw = []
     for (screw, washer), collar in zip(fixings(part), collars):
-        w = F.slot(washer, requires=[s], group=group); sc = F.slot(screw, requires=[w], group=group); co = F.slot(collar, requires=[sc], group=group)
-        hw += [w, sc, co]
-    collar_slots = hw[2::3]; screws = [x for x in hw if x not in collar_slots]
-    page(F, step, title, goal, [s]+hw, [dict(op='fit', slots=[s]), dict(op='fit', slots=screws, where='captive screws'), dict(op='fit', slots=collar_slots)])
+        co = F.slot(collar, requires=[s], group=group); w = F.slot(washer, requires=[co], group=group); sc = F.slot(screw, requires=[w], group=group)
+        hw += [co, w, sc]
+    collar_slots = hw[::3]; screws = [x for x in hw if x not in collar_slots]
+    page(F, step, title, goal, [s]+hw, [dict(op='fit', slots=[s]), dict(op='fit', slots=collar_slots), dict(op='fit', slots=screws, where='captive screws')])
     return [s]+hw
 heel = shell('A01', uid('FA-402'), rails+xm_rear, 'heel-cover', 'Heel cover', 'Slide FA-402 forward onto the rear frame and screw it on.')
 upper = shell('A02', uid('FA-401-L'), xm_front+h_pitch+h_roll+h_main+h_toe, 'upper-plate', 'Upper plate', 'Lower FA-401-L around the adapter and screw it down.')

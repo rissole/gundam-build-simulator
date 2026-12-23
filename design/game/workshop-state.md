@@ -128,8 +128,8 @@ the manual "Deploy web build" action.
    - Phases 0, 1, 2 (08a arrival, D01 bolts upward), 3 (right-foot shells), 4 (Foot Bay tidy, option A) and 5 (08b arrival) are built and await playtest.
    - Left: the leg-owned flange washers and bolts (W-36, H-36090) stay placeholders until their own Opus modelling job.
 9. Crane ride blockers found by `crane_ride_clearance_test` (2026-12-22): the foot, leg and hip ones are fixed and judged in their own stages (see above). Left in the test's KNOWN table, out of scope until the head, arms and backpack are built: the backpack and three head pickups (the hip gallery's east deck), head_crown's landing approach, the head baseplate's seat at the fixture (the hall's PV-111 shelf), and, judged in the foot world only, the arm pickups and two head store-to-fixture pickups (leg galleries, clear once the legs dock). The right shin's pickup is listed there too: the left spar still waits on its rack in that world; `crane_ride_right_leg_test` judges it in its own stage ([checklist](robot-workshop-playtest-checklist.md#foot-bay-tidy-fa-02-phase-4--2026-12-22)).
-10. From the [2026-12-24 playtest](robot-workshop-playtest-checklist.md#playtest-2026-12-24-rig-looks), not started; the user is still planning the order:
-    - Foot armour: fit the FA-405 collar before its washer and screw.
+10. From the [2026-12-24 playtest](robot-workshop-playtest-checklist.md#playtest-2026-12-24-rig-looks), in this order (user, 2026-12-24):
+    - Foot armour: the FA-405 collar goes in before its washer and screw. **Done 2026-12-24.**
     - Design a wider set of hand controls, then replace repeated levers, starting with docking the leg into the hip.
     - Finish the leg build in the game ([leg build design](../legs/build-design.md)), so its armour is fitted by hand instead of appearing at docking.
 11. Pick from the deferred items below only after a decision.
