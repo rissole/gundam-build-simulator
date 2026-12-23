@@ -247,8 +247,10 @@ func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	var entry: Dictionary = kit.entry_for(id)
 	if not entry.is_empty():result.append(entry)
 	return result
-func manual_target(_objective: Dictionary) -> Variant:
-	return preload("res://scripts/manual_cue_marker.gd").bounds_of(ghost)
+## The console stands at the kit table, away from the rig's ghost: the marker
+## points at the cued lever until the player finds it.
+func manual_target(objective: Dictionary) -> Variant:
+	return manual_target_after_control(objective,preload("res://scripts/manual_cue_marker.gd").bounds_of(ghost))
 
 func manual_commands() -> Array:return MANUAL_COMMANDS
 func command_label(action: String, _task: String = "") -> String:return str(LABELS.get(action,""))
@@ -544,6 +546,12 @@ func set_jog(action: String) -> void:
 	goal = path
 	_sync_zone()
 func jog_settled() -> bool:return not jog.is_empty() and jog_done and blocked_reason.is_empty()
+## The stage runner holds "lift+"; the player's control is the console lever
+## (geometry review: the reach check judges that lever before each use).
+func control_action(action: String) -> String:
+	for id in KIT:
+		if KIT[id].has(action):return "kit:"+id
+	return action
 
 ## Automation keeps request(): a jog action holds that lever until its stop
 ## (released by build_stages, which waits on jog_settled()).

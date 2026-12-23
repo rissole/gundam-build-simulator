@@ -54,6 +54,20 @@ func manual_control_actions(objective: Dictionary) -> Array:
 ## control while it is shown.
 func manual_target(_objective: Dictionary) -> Variant:return null
 
+## A machine whose ghost stands far from its control (a rig driven from a
+## lever or console) shows the ghost only once the player has found a cued
+## control: until then manual_target returns null and the marker points at the
+## control (playtest 2026-12-23: the leg cart's ghost at the bay hid its lever).
+func manual_target_after_control(objective: Dictionary, ghost_bounds: Variant) -> Variant:
+	var cued: Array = manual_control_entries(objective)
+	if cued.is_empty():return ghost_bounds
+	var held: Dictionary = game.desktop_input.held_control() if game != null and game.get("desktop_input") != null else {}
+	var aimed: Variant = game.get("target") if game != null else null
+	for entry in cued:
+		for picked in [held,aimed if aimed is Dictionary else {}]:
+			if picked.get("controller") == self and str(picked.get("action","")) == str(entry.action):return ghost_bounds
+	return null
+
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	var actions := manual_control_actions(objective)
 	var result: Array[Dictionary] = []

@@ -358,13 +358,24 @@ func controls() -> Array[Dictionary]:
 		result.append(entry)
 	return result
 
-## The manual's gold glow marks small on-rig controls only (tailstock, headstock,
-## clamp switch); the stick, gallery levers and box buttons never glow.
+## The control that does a manual row. Every one glows while cued (decision
+## A6, 2026-12-23, replacing the 2026-10-28 rule that left the stick, walkway
+## levers and box keys dark: the player could not find the leg cart's TO BAY,
+## playtest 2026-12-23); the base class cues it only while it can move.
 func manual_control_actions(objective: Dictionary) -> Array:
 	var command: String=objective.get("command","")
 	if command.begins_with("support:"):return ["tailstock"]
 	if command.begins_with("headstock:"):return ["headstock"]
-	return {"clamps:release":["clamps"],"clamps:grab":["clamps"]}.get(command,[])
+	if command.begins_with("table:"):return ["lever"]
+	if command.begins_with("gallery_"):return [command.get_slice(":",0)]
+	return {"clamps:release":["clamps"],"clamps:grab":["clamps"],"travel:bay":["travel+"],"travel:home":["travel-"],
+		"rise":["rise+_"+lane],"lower":["rise-_"+lane],"lift:up":["lift+"],"lift:down":["lift-"],"roll:180":["roll+"],"roll:0":["roll-"],
+		"next_leg":["next_leg"]}.get(command,[])
+
+## The stage runner holds "rise+"; the control the player uses is the tower's
+## own key (geometry review: the reach check judges that control).
+func control_action(action: String) -> String:
+	return action+"_"+lane if action in ["rise+","rise-"] else action
 
 func manual_commands() -> Array:return MANUAL_COMMANDS
 func command_label(action: String, _task: String = "") -> String:
@@ -899,9 +910,12 @@ func cargo_decks() -> Array[Dictionary]:
 	return result
 
 ## The ghost shows only the current manual objective's target, fixed until that
-## objective is done, whatever control is pressed.
-func manual_target(_objective: Dictionary) -> Variant:
-	return preload("res://scripts/manual_cue_marker.gd").bounds_of(ghost)
+## objective is done, whatever control is pressed. The cone points at the cued
+## control until the player aims at it or holds it, then at the ghost: the
+## leg's ghost at the bay is 13 m from the leg cart's control, and a cone
+## there sent the player down the lane looking for it (playtest 2026-12-23).
+func manual_target(objective: Dictionary) -> Variant:
+	return manual_target_after_control(objective,preload("res://scripts/manual_cue_marker.gd").bounds_of(ghost))
 
 ## The current objective's target: the leg at its target pose, or a holder
 ## member (gallery deck, tailstock fork, headstock cup) at its next stop. Green

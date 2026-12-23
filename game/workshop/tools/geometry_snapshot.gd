@@ -544,6 +544,9 @@ func _wanted(owner: String, sid: String) -> bool:
 
 func before_control(controller: Node, action: String) -> void:
 	_sync_bodies()
+	# The runner's action may name the mechanism ("rise+"); the player's control
+	# can be a per-lane key or a kit handle (control_action maps it).
+	if controller.has_method("control_action"):action = str(controller.control_action(action))
 	for entry in controller.controls():
 		if str(entry.get("action","")) != action:continue
 		if "reach" in checks_wanted:used_controls.append(_control_record(entry,"before use"))

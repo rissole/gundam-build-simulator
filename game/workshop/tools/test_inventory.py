@@ -45,6 +45,7 @@ ROUTINE = (
     'leg_content_test',
     'leg_rig_controls_test',
     'leg_rig_input_test',
+    'leg_dock_cue_test',  # Every rig row of the left leg's docking chapter cues a control the player can find and aim at (playtest 2026-12-23).
     'joint_restraints_test',
     'manual_diagram_cache_test',
     'manual_completion_test',
@@ -160,6 +161,7 @@ STAGED = {
     'hip_cylinder_aim_visibility_test': 'hip_cylinders_a',
     'hip_build_drive_test': 'hip_frame',
     'leg_rig_input_test': 'left_leg_build',
+    'leg_dock_cue_test': 'left_leg_dock',
     'foot_jig_input_test': 'foot_drives',
     'manual_pickup_cue_test': 'foot',
     'placement_approach_test': 'foot',
