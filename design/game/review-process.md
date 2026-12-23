@@ -67,7 +67,9 @@ For a person: <what only play or the user can decide>
   than 15 Godot cases read the diff (a shared script), it runs the changed
   suites, the suites that name a touched file, class or function, the cases
   staged at the stages (c) chose, and the startup smoke, up to 15; the rest
-  are listed for `--broad`.
+  are listed for `--broad`. `equipment_clearance_test` always runs when a
+  changed script builds solids or the layout changes (a merged lever post once
+  stood 6 cm too near the rolling foot and only the full suite saw it).
 - **(c) Geometry**: `tools/geometry_review.py --stage NAME [--pages ...]` for
   each affected stage (changed pages, pages that work a changed machine; shared
   code and layout add the foot stage as a canary; `--broad`, every demo stage,

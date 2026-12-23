@@ -207,12 +207,25 @@ def python_closure(test_file: Path) -> tuple[set[str], str]:
 # The whole workshop: a suite that boots it reads every runtime file through it.
 WORKSHOP_SCENE = frozenset({"scenes/workshop.tscn"})
 SMOKE = "workshop_smoke_test"
+# Reads the machines only through the boot, but judges every solid they build:
+# it always runs when a changed script builds solids or the layout changes.
+CLEARANCE = "equipment_clearance_test"
+SOLIDS = re.compile(r"StaticBody3D|AnimatableBody3D|CollisionShape3D|\bbox\(.*\btrue\)")
+
+
+def builds_solids(rel: str) -> bool:
+    if rel == "assets/workshop-layout.json":
+        return True
+    path = PROJECT / rel
+    return (rel.startswith("scripts/") and rel.endswith(".gd") and path.is_file()
+            and bool(SOLIDS.search(path.read_text(errors="replace"))))
 
 
 def select_cases(changed: list[str]) -> tuple[list[str], list[str], dict[str, str], list[str]]:
     """(direct cases, broad cases, case -> the changed file that selects it, changed inputs no case reads).
     Direct cases read a changed file themselves (or are Python suites, or the
-    one startup smoke); broad cases read it only through the workshop boot."""
+    one startup smoke, or the clearance suite when solids may have changed);
+    broad cases read it only through the workshop boot."""
     import regression_support
     from test_inventory import STAGED
     cases = regression_support.cases()
@@ -256,7 +269,7 @@ def select_cases(changed: list[str]) -> tuple[list[str], list[str], dict[str, st
             if rel in closure or rel in global_inputs:
                 chosen.setdefault(name, rel)
                 read_by_some.add(rel)
-                if rel in near or rel in global_inputs or name == SMOKE:
+                if rel in near or rel in global_inputs or name == SMOKE or (name == CLEARANCE and builds_solids(rel)):
                     direct.add(name)
     unread = [rel for rel in inputs if rel not in read_by_some]
     ordered = [name for name in cases if name in chosen]
@@ -314,8 +327,10 @@ def narrow(direct: list[str], changed: list[str], stages: dict, words: set[str])
     ranked = ([n for n in godot if n in changed_suites] + [n for n in godot if n == SMOKE]
               + [n for n in godot if names_it(n)] + [n for n in godot if STAGED.get(n, "").split("_flight")[0] in stages])
     keep = list(dict.fromkeys(ranked))[:CAP]
-    if SMOKE in godot and SMOKE not in keep:
-        keep[-1:] = [SMOKE]
+    for must in (CLEARANCE, SMOKE):
+        if must in godot and must not in keep:
+            keep = keep[:CAP - 1] if len(keep) >= CAP else keep
+            keep.insert(0, must)
     kept = [n for n in direct if n in keep or cases[n].kind == "python"]
     return kept, [n for n in godot if n not in keep]
 
