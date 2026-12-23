@@ -8,7 +8,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 [archive](history/playtest-checklist-archive-20261218.md).
 
 - [Leg rig hand controls — 2026-12-23](#leg-rig-hand-controls--2026-12-23): 10 open (new strings await approval; feel to judge)
-- [Playtest 2026-12-23 (after the merges)](#playtest-2026-12-23-after-the-merges): 2 open
+- [Playtest 2026-12-23 (after the merges)](#playtest-2026-12-23-after-the-merges): 3 open
 - [Pickups in one trip — 2026-12-23](#pickups-in-one-trip--2026-12-23): 4 open (no text changes; 1 question)
 - [Hip cylinders on the workbench — 2026-12-23](#hip-cylinders-on-the-workbench--2026-12-23): 5 open (strings approved)
 - [Wording backlog from the text rules — 2026-12-23](#wording-backlog-from-the-text-rules--2026-12-23): 296 flagged strings by owner; 2 questions
@@ -191,6 +191,7 @@ Screenshots (2026-12-23, blockout): `/private/tmp/claude-501/s/291210374913/scra
 Player findings, verbatim:
 
 - [ ] **Batch pickups:** "when a step involves picking up more than 1 part, batch those together as highlights e.g. pick up washer and screws. today it goes pick up washer -> install washers -> pick up screws -> install screws". Built, awaiting playtest: [Pickups in one trip](#pickups-in-one-trip--2026-12-23).
+- [ ] **Backpack reach (found by the geometry review, post-demo):** `geometry_review.py --stage backpack --pages chest:4` fails reach on 7 controls (backpack_hinge strut 0/1, lock 0/1, close and cover 0/1: "no walkable stand reaches and sees it"). Present on main since the tool landed; may be rope-access or platform stands the tool doesn't model. Owner needed before the backpack is next played.
 - [ ] **Leg dock blocked:** "i couldnt dock the leg because there was no leg control box, although i assume you are fixing that and will make sure the right thing gets highlighted for the manual step". First task of the leg controls work: find why, fix on main, and make sure the manual step highlights the control that docks.
   **Cause and fix (2026-12-23, leg controls branch):** the boxes were there (LEG CART on the table's hip-end edge, a RISE/LOWER box on each tower), but nothing on the page pointed at them. The leg rig still followed the 2026-10-28 rule that only the foot clamp, hip clamp and LEG CLAMPS switch glow, so "Leg cart box: hold TO BAY", the table lever, the walkway lever, RISE, LOWER, TO TABLE and NEXT LEG never glowed, and the cone pointed at the leg's ghost 13 m down the lane at the bay, where only the tower boxes stand. Now every leg rig row glows its control (decision A6), and on the leg rig and the foot rig console the cone points at the cued control until you aim at it, then at the ghost. `leg_dock_cue_test` walks every rig row of the docking chapter (seat, release, pallet recovery) and checks the glow, the cone and an E prompt from the stand. The geometry review's reach check now also judges the tower keys and the foot rig levers before each use (it missed them before). **Judge in play:** from the Seat page, does the glow and then the cone take you to each control in turn? Is it too much glow now that the table lever and walkway levers glow too (they did not by your 2026-10-28 choice; A6 replaced it)?
 
