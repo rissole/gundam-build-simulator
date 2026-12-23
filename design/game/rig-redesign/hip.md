@@ -13,9 +13,9 @@
 > sweeps for the stands and the drawer, and the drawer's slide bed and telescopic rails so
 > nothing floats (hip rig floating pieces 4 → 0). **Not built, by decision:** row 9 (the
 > screws stay taps, A7); row 13 (INSERT stays a key, hidden until both legs dock, B9); the
-> right wheel's move inboard (part of B10, superseded with the jig). **Not built, out of this
-> step's scope:** the §3 structure and look pass (ring cradles, sills, jack towers, galleries
-> already done by the platform kit) and the Astra heroes. The handles are the rig-kit
+> right wheel's move inboard (part of B10, superseded with the jig). **Structure and look
+> (§3) built 2026-12-23** (see [as built](#structure-as-built-2026-12-23)). **Not built:** the
+> Astra heroes. The handles are the rig-kit
 > models since 2026-12-23 (wheels, T-bar, plug and lock pins, the keel's lamp:
 > [checklist](../robot-workshop-playtest-checklist.md#handle-kit-models--2026-12-23)).
 
@@ -214,6 +214,29 @@ last seated at, as the slide already does.
 - **Robot-side handles** (plugs, waist pins, screws) are the robot parts' own
   nodes: a black sleeve on the plug and a black ring on each pin. Opus makes
   stand-ins until the hip models provide them.
+
+### Structure, as built (2026-12-23)
+
+`scripts/hip_rig_look.gd`, look only: solids, travel, handles, prompts and saves are unchanged.
+29.4k triangles in 14 draw calls. Where it differs from the list above, and why:
+
+| Design | Built | Why |
+| --- | --- | --- |
+| Insert posts under the crossbeam's pads, on the jacks' crossbeam | A box column behind each side, bolted and gusseted to the sill, with a deep bracket reaching in to the saddle | The hip's sockets fill the space under the pads from y 0.55 to 1.3 |
+| Crossbeam 0.20 m deep | 0.16 m (top at 0.54), with two seats at 0.58 for the other modules' inserts | The hip's lower lugs hang to 0.545 |
+| Four jaws, a cylinder each | Each side's two pads on one yellow arm, one cylinder a side | The pair always moves together, and the hip's rear links leave one 0.12 m gap to reach through |
+| Stand pedestals on a shared C150 base frame | Each pedestal on its own anchored footing, a black mat between | The socket's lugs swing through where the frame would be |
+| Ring cradle at trunnion height | Ring 0.7 m below the socket (over the bowl when bowl-up), on two arms, four posts up to pads under the bolt flange | A ring at the trunnions would trap the lugs when the crane lifts the socket out |
+| Stencil on the west sill | Left off | No new text; the machine's sign shows with its INSERT key |
+| Spigot ring under the bearing | Four black pads | The bearing's plate is flat underneath |
+
+Two clashes are older than the look and need a mechanism change, so they stay:
+
+- **Lifting the hip off:** it goes straight up through the saddle brackets and the raised top
+  jaws, as it went through their solids (the crane's sweep leaves the rig's own hardware out).
+  The rear links and socket lugs are in the way; saddles and jaws would have to draw back about 0.55 m.
+- **Turning a socket:** its lugs reach 1.17 m from the pivot and the pivot is 1.10 m up, so they pass 0.065 m
+  under the floor (over the mat). The pivot would have to be at least 0.07 m higher.
 
 ### Today's defects and how each goes away
 

@@ -11,6 +11,7 @@ const Sweep=preload("res://scripts/motion_sweep.gd")
 const Layout=preload("res://scripts/hangar_layout.gd")
 const MANUAL_COMMANDS=["insert_pins","close_jaws","lock:yaw","lock:lean"]
 const PIN_NAMES={"yaw":"twist","lean":"tilt"}
+const Look=preload("res://scripts/hip_rig_look.gd")
 const RigTarget=preload("res://scripts/rig_target.gd")
 const Marker=preload("res://scripts/manual_cue_marker.gd")
 ## The waist lock pins are pin-type grab handles on the hip (rig redesign,
@@ -36,6 +37,8 @@ const HOOK_PIN=.07
 const HOOK_SWING=PI/2
 const LEVER_SWING=PI/3
 var blockout: Node3D
+## The heavy module rig's drawn structure; blockout keeps its solids.
+var look:=Look.new()
 var template="pelvis"
 var height: float=0.0
 var goal: float=0.0
@@ -63,6 +66,7 @@ func setup(workshop: Node3D, geometry: Node3D) -> void:
 	for id in blockout.groups:
 		if id.begins_with("gantry_jaw_") and blockout.spec.groups[id].get("joint","")=="clamp":jaw_groups.append(id)
 	hardware=blockout.rids_for_groups(["bulky_fixture"]+jaw_groups)
+	look.heavy_rig(blockout)
 	for id in blockout.pieces:
 		if (id.begins_with("gantry_bearing_") or id.begins_with("gantry_arm_") or id.begins_with("gantry_jaw_")) and blockout.pieces[id].has("body"):hardware.append(blockout.pieces[id].body.get_rid())
 	var panel=Node3D.new();add_child(panel);panel.position=AssemblyRuntime.vec(spec.panel);rig_panel=panel
@@ -455,6 +459,7 @@ func motion_error(from_h: float,to_h: float,from_release: float,to_release: floa
 func _pose() -> void:
 	for key in spec.templates:blockout.enable_group("bulky_insert_"+key,key==template)
 	blockout.apply_frames(frames_at(height,source_release,jaws))
+	look.pose_jaws(source_release*.25)
 	if game.model.support_occupant("bulky_fixture")==template:game.runtime.node(template).global_transform=Layout.authored_pose(spec.templates[template]).translated(Vector3.UP*height*spec.height_travel)
 	_sync_locks()
 	var body: CollisionObject3D=game.runtime.node(template);body.force_update_transform();PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)

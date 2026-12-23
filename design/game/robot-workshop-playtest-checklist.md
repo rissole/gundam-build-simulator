@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Hip rig look — 2026-12-23](#hip-rig-look--2026-12-23): 7 open (no text changes; 2 questions; look to judge)
 - [Leg holding equipment look — 2026-12-23](#leg-holding-equipment-look--2026-12-23): 7 open (no text changes; look to judge)
 - [Handle kit models — 2026-12-23](#handle-kit-models--2026-12-23): 11 open (look and feel to judge; no text changes; 2 questions)
 - [Leg station look — 2026-12-23](#leg-station-look--2026-12-23): 7 open (no text changes; look to judge)
@@ -217,6 +218,35 @@ and `"span"`); `hip_rig.gd` (the keel's lamp is a spec line; the wheel lamp post
 the wheel specs take `"standoff"` and a bearing block stands on the pedestal; the plugs take
 `"ring"`); `passive_joint_restraints.gd` (the brace spec takes `"form":"brace"` and
 `"inset"`; `handle_box` is the new handle's size).
+
+## Hip rig look — 2026-12-23
+
+Rig look pass ([hip rig members](rig-redesign/hip.md#members-by-machine), palette B13;
+[what differs from it](rig-redesign/hip.md#structure-as-built-2026-12-23)). The boxes of the heavy
+module rig, keel drawer, socket stands and heavy-part rack are replaced by drawn structure.
+Controls, travel, solids, text and saves are as they were.
+
+- **Heavy module rig:** sills on anchored plates, two screw jacks under a crossbeam, a column behind
+  each side with a bracket and black saddle, yellow top jaws on rails, each side on a cylinder.
+- **Keel drawer:** a braced slide bed, steel telescopic rails, a yellow carriage with black saddles,
+  a striped stop, floor bands along its way out.
+- **Socket stands:** slate A-frames with bearings; a yellow ring cradle turns with the socket.
+- **Heavy-part rack:** welded stands with black pads; the lean cradle now stands on four posts.
+- **Every kit deck and stair:** nosings stand 1 mm proud, so yellow and grey no longer flicker.
+- No new or changed strings.
+
+Checked by tests: clearances along every stroke, against the sockets, the keel, the built hip and the
+handles; support to the floor; coplanar faces; budget. An agent looked at screenshots at eye height from
+each control's stand, both galleries and all round. To judge in play:
+- [ ] Do the rig, stands and drawer read as real machines, and as the same family as the leg rig?
+- [ ] Bowl-up, the cradle's ring stands 1.8 m up over the bowl. Is it in your way when fitting the liner?
+- [ ] Does the cradle convince you that it holds the socket while it turns?
+- [ ] Does the black mat under each stand look right with the lugs swinging down into it?
+- [ ] Any flicker or frame drop between the galleries with the hip on the rig?
+- [ ] **Question:** the hip lifts off through its saddles and top jaws, as before. Should they draw back
+  first (about 0.55 m, a mechanism change)?
+- [ ] **Question:** the socket's lugs dip 0.065 m into the floor as it turns, as before. Raise the stands'
+  pivot (at least 0.07 m, moving the wheel with it)?
 
 ## Leg holding equipment look — 2026-12-23
 

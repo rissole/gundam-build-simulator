@@ -244,6 +244,12 @@ drawing follows its solids, the lead screws' thread, the handles thrown both way
 the ghosts, the lever seats and the triangle budget. `leg_station_look_right_test`
 repeats the states with a leg on the rig from `right_leg_dock`.
 
+`hip_rig_look_test` (routine, staged from `hip_frame`) poses the hip rig's drawn structure along
+every stroke and allows no piece more than 2 mm into another moving group, a handle, a
+person at a handle, a full socket (turned every 5°, lifted out, landing on the hip), the keel on the
+drawer or the rack's loads. It also searches for same-facing coplanar faces and holds the budget.
+`hip_rig_look_built_test` (staged from `hip_armour`) reads the rig against the built hip and its lift.
+
 ## Look-demo equipment clearance
 
 `python3 game/workshop/tools/run_regressions.py --only equipment_clearance_test`

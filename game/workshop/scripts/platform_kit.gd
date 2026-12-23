@@ -324,7 +324,8 @@ func _nosing(id: String, a: Vector3, b: Vector3, carried_by: String) -> void:
 	var along := b-a;along.y = 0;var length := along.length()
 	if length < .01:return
 	along = along/length
-	box(id,(a+b)/2+Vector3(0,-.02,0),Vector3(length,.042,.05),"moving",carried_by,Basis(along,Vector3.UP,along.cross(Vector3.UP)),.002)
+	# 1 mm proud of the plate's edge and ends: flush, the two paints flicker.
+	box(id,(a+b)/2+Vector3(0,-.02,0),Vector3(length+.002,.042,.052),"moving",carried_by,Basis(along,Vector3.UP,along.cross(Vector3.UP)),.002)
 
 ## The frame of a stair arriving at a deck edge: origin on the floor under the
 ## foot, local +x from the foot toward the deck, +y up, +z across.
@@ -395,7 +396,7 @@ func stair(id: String, frame: Transform3D, spec: Dictionary) -> Dictionary:
 		var cx := run*k/n;var ty := floor_y+rise*k/n
 		var tid := "%s_tread%d"%[id,k]
 		box(tid,frame*Vector3(cx,ty-.0175,0),Vector3(going+.01,.035,tread_w),"deck","%s_stringer1"%id,frame.basis)
-		box(tid+"_nosing",frame*Vector3(cx-going/2+.025,ty-.02,0),Vector3(.05,.044,tread_w),"moving",tid,frame.basis,.002)
+		box(tid+"_nosing",frame*Vector3(cx-going/2+.025,ty-.02,0),Vector3(.05,.044,tread_w-.003),"moving",tid,frame.basis,.002)
 	# Top: cleats to the deck beam, or two posts down to the walking surface.
 	var top: String = spec.get("top","")
 	var rail_z: float = stringer_z
@@ -411,7 +412,7 @@ func stair(id: String, frame: Transform3D, spec: Dictionary) -> Dictionary:
 			span(pid,frame*Vector3(post_x-.04,floor_y+.04,side*rail_z-.04),frame*Vector3(post_x+.04,floor_y+rise+STAIR_RAIL_TOP,side*rail_z+.04),role,plate)
 			top_posts[side] = pid
 		elif not top.is_empty():
-			box(sid+"_cleat",frame*Vector3(run-.006,floor_y+rise-.1,side*stringer_z),Vector3(.012,.16,thick+.02),"frame",top,frame.basis)
+			box(sid+"_cleat",frame*Vector3(run-.006,floor_y+rise-.1,side*stringer_z),Vector3(.012,.16,thick+.014),"frame",top,frame.basis)
 	# Rails (R3) on both sides: posts on the stringer tops at most 1.5 m apart,
 	# top rail 0.95 m over the nosing line, mid rail 0.5 m. The top rail runs
 	# 0.3 m past the foot with a downturn (`overrun`); where the footprint can't

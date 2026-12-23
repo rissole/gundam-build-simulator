@@ -11,10 +11,11 @@ extends CraneParticipant
 ## plug on the robot's hose tail pushed 80 mm home. The captive screws stay one
 ## tap each (decision A7). The stage runner still requests turn:/slide:/couple:.
 ## Builds on its supports stay owned by the model; this only poses them.
-## Coarse boxes until the detailed equipment is modelled.
+## The structure is drawn by hip_rig_look.gd; the solids here are undrawn boxes.
 const Codec = preload("res://scripts/pose_codec.gd")
 const Layout = preload("res://scripts/hangar_layout.gd")
-const PlatformKit = preload("res://scripts/platform_kit.gd")
+const RigBuilder = preload("res://scripts/rig_builder.gd")
+const Look = preload("res://scripts/hip_rig_look.gd")
 const RigTarget = preload("res://scripts/rig_target.gd")
 const Marker = preload("res://scripts/manual_cue_marker.gd")
 const EquipmentMotion = preload("res://scripts/equipment_motion.gd")
@@ -57,19 +58,24 @@ var stand_nodes: Dictionary = {}
 var slide_node: Node3D
 var slide_middle: Node3D
 var captive_nodes: Dictionary = {}
+## Each stand's drawn cradle, turned with its socket.
+var cradles: Dictionary = {}
+var look := Look.new()
 var galleries: Node3D
 var kit: RigControls
 var ghost: Node3D
 
 func setup(workshop: Node3D, definition: Dictionary) -> void:
 	game=workshop;spec=definition;equipment_id="hip_rig"
-	var steel: Material=game.material(Color("526970"),.5)
 	var dark: Material=game.material(Color("263a43"),.4)
 	kit = RigControls.new();add_child(kit);kit.setup(game,self)
 	_galleries()
 	_slide()
-	for id in STANDS:_stand(id,steel,dark)
-	_rack(dark)
+	for id in STANDS:_stand(id)
+	var centers: Dictionary={}
+	for id in STANDS:centers[id]=_v(spec.stands[id].center)
+	cradles=look.socket_stands(self,centers,stand_nodes)
+	_rack()
 	_barrel_rack(dark)
 	_plugs()
 	ghost=RigTarget.new(game.runtime);game.add_child(ghost)
@@ -84,20 +90,23 @@ func _follow_guidance() -> void:
 
 func _v(values: Array) -> Vector3:return AssemblyRuntime.vec(values)
 
-## A solid box whose body the crane treats as this station's mating surface.
-func _hardware_box(at: Vector3, size: Vector3, mat: Material) -> MeshInstance3D:
-	var mesh: MeshInstance3D=game.box(self,at,size,mat,true)
+## An undrawn solid box whose body the crane treats as this station's mating
+## surface; the look draws the structure there.
+func _hardware_box(at: Vector3, size: Vector3) -> void:
+	var mesh: MeshInstance3D=game.box(self,at,size,game.material(Color("263a43"),.4),true)
+	mesh.visible=false
 	var body: Node=get_child(get_child_count()-1)
 	if body is CollisionObject3D:hardware.append(body.get_rid())
-	return mesh
 
 ## The side galleries and their stairs come from the platform kit, built from
 ## `spec.platforms` (decks on posts, rails, stairs over hidden ramps).
 func _galleries() -> void:
 	galleries = Node3D.new();galleries.name = "Galleries";add_child(galleries)
-	var kit_builder = PlatformKit.new();kit_builder.begin(galleries)
-	for platform in spec.platforms:kit_builder.deck_on_posts(platform,galleries)
-	kit_builder.finish()
+	var builder = RigBuilder.new()
+	for platform in spec.platforms:
+		# One mesh each; the bodies stay under `galleries`, which puts them away.
+		var gallery = Node3D.new();gallery.name=str(platform.id);galleries.add_child(gallery)
+		builder.begin(gallery);builder.deck_on_posts(platform,galleries);builder.finish()
 
 ## The galleries serve the hip on the heavy module rig. Once the hip has left
 ## for the gantry they are put away (hidden, no collision): later crane trips
@@ -112,28 +121,19 @@ func _sync_galleries() -> void:
 	for body in galleries.get_children():
 		if body is StaticBody3D:body.collision_layer = PhysicsLayers.WORLD if shown else 0
 
-## The keel drawer (hip.md §3): a slate slide bed on a base plate between the
-## heavy module rig's feet, three-stage telescopic rails (the outer fixed on
-## the bed, the middle at half the carriage's travel, the inner under the
-## carriage), the yellow carriage, and its pull arm forward to a black T-bar at
-## the hip's front plane, the drawer's lamp on the arm behind the grip. Pulled
-## out, it reaches 1.3 m in front of the hip; pushed in, nothing sticks out.
+## The keel drawer (hip.md §3): a slide bed between the heavy module rig's
+## feet, three-stage telescopic rails (the outer fixed on the bed, the middle at
+## half the carriage's travel, the inner under the carriage), the yellow
+## carriage, and its pull arm forward to a black T-bar at the hip's front plane,
+## the drawer's lamp on the arm behind the grip. Pulled out, it reaches 1.3 m in
+## front of the hip; pushed in, nothing sticks out.
 func _slide() -> void:
 	var s: Dictionary=spec.slide
-	var center: Vector3=_v(s.carriage_center);var size: Vector3=_v(s.carriage_size)
-	var length: float=size.z+.1
-	var bed_top: float=center.y-size.y/2-.15
 	var bed=Node3D.new();bed.name="SlideBed";add_child(bed)
-	game.box(bed,Vector3(center.x,bed_top/2,center.z),Vector3(.5,bed_top,length),kit.mat(RigControls.SLATE))
-	game.box(bed,Vector3(center.x,.01,center.z),Vector3(.54,.02,length+.1),kit.mat(RigControls.DEEP))
 	slide_middle=Node3D.new();slide_middle.name="KeelSlideMiddle";add_child(slide_middle)
 	slide_node=Node3D.new();slide_node.name="KeelSlide";add_child(slide_node)
-	for stage in [[bed,.025],[slide_middle,.075],[slide_node,.125]]:
-		for x in [-.2,.2]:game.box(stage[0],Vector3(center.x+x,bed_top+float(stage[1]),center.z),Vector3(.04,.05,length),kit.mat(RigControls.STEEL))
-	game.box(slide_node,center,size,kit.mat(RigControls.YELLOW))
 	var handle: Vector3=_v(s.handle)
-	var front: float=center.z-size.z/2
-	game.box(slide_node,Vector3(handle.x,handle.y,(front+handle.z)/2),Vector3(.05,.05,front-handle.z),kit.mat(RigControls.YELLOW)).name="PullArm"
+	look.drawer(bed,slide_middle,slide_node,handle-Look.ORIGIN)
 	# The drawer's one lamp rides its arm, facing the person at the T-bar; the
 	# kit lights it (kit_lamp).
 	kit.add({"id":"keel","type":"grab","form":"tbar","guide":false,"label":"Keel slide","mount":self,"at":handle,"bar":.32,
@@ -151,28 +151,28 @@ func _keel_stand() -> Vector3:
 ## socket upright, three turns from bowl-up). Its flange bolts to that
 ## pedestal's outboard face and to the bearing block on its cap; the stand's
 ## lamp is the wheel's own, on its bracket above the rim.
-func _stand(id: String, steel: Material, dark: Material) -> void:
+func _stand(id: String) -> void:
 	var data: Dictionary=spec.stands[id]
 	var center: Vector3=_v(data.center)
 	for side in [-1,1]:
-		_hardware_box(center+Vector3(side*data.half_span,-center.y/2,0),Vector3(.16,center.y,.30),dark)
-	_hardware_box(Vector3(center.x,.04,center.z),Vector3(data.half_span*2+.3,.08,.6),steel)
+		_hardware_box(center+Vector3(side*data.half_span,-center.y/2,0),Vector3(.16,center.y,.30))
+	_hardware_box(Vector3(center.x,.04,center.z),Vector3(data.half_span*2+.3,.08,.6))
 	var pivot=Node3D.new();pivot.name=id;add_child(pivot);pivot.position=center
 	stand_nodes[id]=pivot
 	var at: Vector3=center+_v(data.wheel)
 	var pedestal: float=center.x+float(data.half_span)
-	# The bearing block: the pedestal carried up behind the wheel's flange and
-	# lamp bracket, which stand above the trunnion line.
-	game.box(self,Vector3(pedestal,center.y+.135,at.z),Vector3(.16,.27,.18),dark).name="WheelBearing_"+id
 	kit.add({"id":"stand_"+id.get_slice("_",2),"type":"wheel","label":"Socket stand","mount":self,"at":at,
 		"basis":Basis(Vector3.FORWARD,Vector3.UP,Vector3.RIGHT),"radius":.2,"units_per_turn":1.0/3.0,"clockwise":1.0,"standoff":at.x-pedestal-.08,
 		"range":[0.0,1.0],"settle":[0.0,1.0],"lamp":true,"stand":Vector3(at.x+.8,.05,at.z)})
 
-func _rack(dark: Material) -> void:
+func _rack() -> void:
+	var stands_at: Dictionary={}
 	for id in spec.rack:
 		var pose: Dictionary=spec.rack[id]
 		var at: Vector3=_v(pose.position)
-		_hardware_box(Vector3(at.x,pose.stand_height/2,at.z),Vector3(pose.stand_size[0],pose.stand_height,pose.stand_size[1]),dark)
+		_hardware_box(Vector3(at.x,pose.stand_height/2,at.z),Vector3(pose.stand_size[0],pose.stand_height,pose.stand_size[1]))
+		stands_at[id]={"at":Vector3(at.x,0,at.z),"size":Vector2(pose.stand_size[0],pose.stand_size[1]),"top":float(pose.stand_height)}
+	look.rack(self,stands_at)
 
 ## The six bare barrels lie across a slate rack beside the workbenches, each in
 ## a pair of black saddles that its tube rests between (blockout: one solid
@@ -278,6 +278,7 @@ func sync() -> void:
 	_sync_galleries()
 	slide_node.position=Vector3(0,0,-spec.slide.travel*slide)
 	slide_middle.position=slide_node.position/2
+	for stand in cradles:Look.turn(cradles[stand],stands[stand])
 	_sync_plugs()
 	_sync_captive()
 	_refresh_ghost()

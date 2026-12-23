@@ -6,22 +6,9 @@
 		"hip_rig": 0,
 		"leg_rig": 0,
 		"lifts": 0,
-		"module_supports": 12,
+		"module_supports": 0,
 		"sole_pallets": 0,
 		"work_stands": 0
 	},
-	"floating": [
-		"module_supports | bulky_fixture/bulky_frame/bulky_insert_pelvis/bulky_jaw_pelvis_-0_72_0_55/bulky_jaw_pelvis_-0_72_0_55_back at [2.5, 1.6, 13.9]",
-		"module_supports | bulky_fixture/bulky_frame/bulky_insert_pelvis/bulky_jaw_pelvis_-0_72_0_55/bulky_jaw_pelvis_-0_72_0_55_contact at [2.5, 1.9, 13.5]",
-		"module_supports | bulky_fixture/bulky_frame/bulky_insert_pelvis/bulky_jaw_pelvis_-0_72_0_55/bulky_jaw_pelvis_-0_72_0_55_link at [2.5, 1.9, 13.7]",
-		"module_supports | bulky_fixture/bulky_frame/bulky_insert_pelvis/bulky_jaw_pelvis_-0_72_0_75/bulky_jaw_pelvis_-0_72_0_75_back at [2.5, 1.6, 13.9]",
-		"module_supports | bulky_fixture/bulky_frame/bulky_insert_pelvis/bulky_jaw_pelvis_-0_72_0_75/bulky_jaw_pelvis_-0_72_0_75_contact at [2.5, 1.9, 13.7]",
-		"module_supports | bulky_fixture/bulky_frame/bulky_insert_pelvis/bulky_jaw_pelvis_-0_72_0_75/bulky_jaw_pelvis_-0_72_0_75_link at [2.5, 1.9, 13.8]",
-		"module_supports | bulky_fixture/bulky_frame/bulky_insert_pelvis/bulky_jaw_pelvis_0_72_0_55/bulky_jaw_pelvis_0_72_0_55_back at [4.0, 1.6, 13.9]",
-		"module_supports | bulky_fixture/bulky_frame/bulky_insert_pelvis/bulky_jaw_pelvis_0_72_0_55/bulky_jaw_pelvis_0_72_0_55_contact at [4.0, 1.9, 13.5]",
-		"module_supports | bulky_fixture/bulky_frame/bulky_insert_pelvis/bulky_jaw_pelvis_0_72_0_55/bulky_jaw_pelvis_0_72_0_55_link at [4.0, 1.9, 13.7]",
-		"module_supports | bulky_fixture/bulky_frame/bulky_insert_pelvis/bulky_jaw_pelvis_0_72_0_75/bulky_jaw_pelvis_0_72_0_75_back at [4.0, 1.6, 13.9]",
-		"module_supports | bulky_fixture/bulky_frame/bulky_insert_pelvis/bulky_jaw_pelvis_0_72_0_75/bulky_jaw_pelvis_0_72_0_75_contact at [4.0, 1.9, 13.7]",
-		"module_supports | bulky_fixture/bulky_frame/bulky_insert_pelvis/bulky_jaw_pelvis_0_72_0_75/bulky_jaw_pelvis_0_72_0_75_link at [4.0, 1.9, 13.8]"
-	]
+	"floating": []
 }

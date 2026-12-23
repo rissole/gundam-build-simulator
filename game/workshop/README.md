@@ -110,6 +110,13 @@ with each new pose; `drawn(member)` is what a cued stop's ghost copies.
 `leg_station_look_test` reads every piece against the leg, the pallet, the foot rig
 and the other members in every machine state, so a new piece must clear them all.
 
+**Hip rig look.** `scripts/hip_rig_look.gd` draws the heavy module rig as it holds the hip
+(`heavy_rig(blockout)`, called by `module_supports.gd`, which hides the blockout's boxes and
+keeps their solids), and for `hip_rig.gd` the keel drawer, both socket stands and the
+heavy-part rack. `turn` and `pose_jaws` follow the strokes. The hip's columns and jaws hang under
+`bulky_insert_pelvis`, so they go when another insert is fitted. `hip_rig_look_test` (sockets, keel, rack, handles,
+coplanar faces, budget) and `hip_rig_look_built_test` (the built hip) read every piece along every stroke.
+
 **Hip rig.** The hip is built on the heavy module rig ([design](../../design/torso/hip-build-design.md)).
 Its equipment (`scripts/hip_rig.gd`) has these controls: each socket stand's wheel
 turns the stand over, a lever runs the keel slide out or in, couplings plug in the
