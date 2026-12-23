@@ -338,14 +338,14 @@ Colours follow language B1.
 `foot_jig` layout data with the platform kit's builder: merged per finish, one mesh per group
 that moves as one (fixed frame, ring rotor with the yoke's hub plate, beam frame, each rear jaw
 bar, toe carriage, core prop), bolt heads merged into the steel finish. The slewing ring and the
-head's guide rails are the rig kit GLBs, merged into the same meshes. Measured: 12.4k triangles
+head's guide rails are the rig kit GLBs, merged into the same meshes. Measured: 12.3k triangles
 and 26 draw calls (24, plus the FOOT CRADLE sign's 2), against 50k and 30; the handles are
 counted separately (language B9). Collision is unchanged: the roll head, both beams, the toe
 carriage bar, and the kit table's box. `rig_support_chain_test` requires the pieces and walks
 each to the floor at home, rolled 90° with the carriage at STOW and the prop up, and at JOINED
 with the jaws open. `foot_rig_test` reads every piece on the roll frame against the foot's
-collision boxes and against sole pallet #1 (plate, four lift lugs, two pins) at HANDOVER, at
-each toe carriage stop. What differs from the table:
+collision boxes, and at HANDOVER against sole pallet #1 (plate, four lift lugs, two pins) and
+the foot rig's drawn pieces, at each toe carriage stop. What differs from the table:
 
 - **Column 1.2 m wide, not 0.9.** The table also says "the same solid", and the solid is
   1.2 × 1.5 × 0.5 with H1 on its toe-end face at the west corner. The base plate is the
@@ -380,6 +380,12 @@ each toe carriage stop. What differs from the table:
   comes up through a dark well inside a deep slate coaming round the pads. Only the head of its
   cylinder is drawn, hung under the coaming below the floor where it can't be seen: a 1.74 m
   stroke doesn't fit a single-stage cylinder in a 1.8 m pit.
+- **The pit is shared with the foot rig** (its look, below). The coaming is a 6 mm plate curb
+  40 mm high: the pallet's centre opening and the rig's cradle rise round it (side members 9 mm
+  outside, back-bolt housings 2 mm behind its south wall), and the bogie's belly passes 20 mm
+  over it. The pit plate's top is at 10 mm, 4 mm under the rig's lift deck. The south nosing
+  stops either side of the rig's chain tray and of each guide with its wheel flange; the
+  striped band beyond it lies on the floor under them. The rig still rises through the plate.
 - **Finishes:** hoses, the table mat and the prop's well are plain matte rubber (the painted
   finishes mottle thin dark pieces). The pit plates, the table top and its shelf keep the deck
   tread without the deck finish's ochre border, so ochre stays with the nosing. The hazard bands

@@ -13,6 +13,8 @@ extends "res://scripts/platform_kit.gd"
 ## ring, the head's guide rails) are rig kit GLBs merged into the same meshes.
 ## Nothing here collides: the cradle keeps its own solids (foot_jig.gd).
 const Dressing = preload("res://scripts/hangar_dressing.gd")
+## The foot rig's drawing: its guides, wheel flanges and chain tray cross the pit's edge.
+const RigLook = preload("res://scripts/foot_rig_look.gd")
 const KIT_DIR := "res://assets/rig-kit/"
 ## Rig kit paint names -> finish roles.
 const PAINT := {"slate":"frame","deep_slate":"foundation","deck":"deck","yellow":"moving","ochre":"rail",
@@ -274,35 +276,53 @@ func _roll_head(jig: Node3D) -> void:
 ## The pit under the cradle: a slotted floor plate in four panels inside a
 ## 50 mm yellow nosing, striped bands on the floor at both ends, the core
 ## prop's coaming, well and cylinder head, and the duct cover from the prop's post.
+## The foot rig (foot_rig_look.gd) shares the pit: its lift deck lies 4 mm
+## over the plate, its guides, wheel flanges and chain tray cross the south
+## edge through gaps in the nosing, and its cradle and sole pallet #1 rise
+## round the coaming, which stays inside the pallet's centre opening.
 func _pit(jig: Node3D) -> void:
 	var pit: Dictionary = spec.pit
 	var x0: float = pit.x[0];var x1: float = pit.x[1];var pz0: float = pit.z[0];var pz1: float = pit.z[1]
 	var panels := 4;var run: float = (pz1-pz0)/panels
 	for k in panels:
-		var size := Vector3(x1-x0-.008,.009,run-.006)
+		var size := Vector3(x1-x0-.008,.007,run-.006)
 		var slots: Array = []
 		for ix in 4:
 			for iz in 4:slots.append({"rect":Rect2(Vector2(size.z*((iz+.5)/4-.5)-.0175,size.x*((ix+.5)/4-.5)-.15),Vector2(.035,.30)),"depth":.005})
-		deck_plate("pit_plate_%d"%k,Vector3((x0+x1)/2,.0075,pz0+run*(k+.5)),size,"floor",slots)
+		deck_plate("pit_plate_%d"%k,Vector3((x0+x1)/2,.0065,pz0+run*(k+.5)),size,"floor",slots)
 	for side: int in [-1,1]:
 		var name := "w" if side < 0 else "e";var edge: float = x0 if side < 0 else x1
 		span("pit_nosing_"+name,Vector3(edge,.003,pz0-.05),Vector3(edge+side*.05,.016,pz1+.05),"moving","floor")
 		var end: float = pz0 if side < 0 else pz1
-		span("pit_nosing_"+("n" if side < 0 else "s"),Vector3(x0,.003,end),Vector3(x1,.016,end+side*.05),"moving","floor")
+		if side < 0:span("pit_nosing_n",Vector3(x0,.003,end),Vector3(x1,.016,end+side*.05),"moving","floor")
 		stripes(Transform3D(Basis(Vector3.RIGHT,Vector3.FORWARD,Vector3.UP),Vector3((x0+x1)/2,.0045,end+side*.12)),Vector2(x1-x0+.1,.1))
-	# The prop rises through a coaming round its pads, out of a dark well. Its
-	# ram runs in the head of its cylinder, hung under the coaming below the floor.
+	# The south nosing stops either side of what the foot rig runs across it:
+	# the chain tray, and each guide with the wheel flange inside it.
+	var tray: float = ax+float(RigLook.CHAIN.x);var gauge: float = RigLook.GAUGE;var rail: float = RigLook.RAIL.x/2
+	var gaps: Array = [[tray-.075,tray+.075],[ax-gauge-rail-.01,ax-gauge+rail+.025],[ax+gauge-rail-.025,ax+gauge+rail+.01]]
+	var from := x0;var n := 0
+	for gap: Array in gaps+[[x1,x1]]:
+		# Shorter than 0.1 m between two gaps: left out.
+		if float(gap[0])-from >= .1:
+			span("pit_nosing_s%d"%n,Vector3(from,.003,pz1),Vector3(gap[0],.016,pz1+.05),"moving","floor");n += 1
+		from = maxf(from,gap[1])
+	# The prop rises through a 6 mm plate coaming round its pads, out of a
+	# dark well. The foot rig's cradle rises round it: its side members stand
+	# 9 mm outside, and its back-bolt housings come up 10 mm behind the pads,
+	# so the south wall has 2 mm each side. The bogie's belly passes 20 mm
+	# over it. The ram runs in the head of its cylinder, hung under the
+	# coaming below the floor.
 	var p: Dictionary = spec.prop
 	var pz: float = p.z;var half: float = float(p.column)/2
-	var lo := Vector3(ax-.335,-.4,pz-half-.005);var hi := Vector3(ax+.335,.05,pz+.145)
-	span("prop_collar_n",Vector3(lo.x-.05,lo.y,lo.z-.05),Vector3(hi.x+.05,hi.y,lo.z),"foundation","floor")
-	span("prop_collar_s",Vector3(lo.x-.05,lo.y,hi.z),Vector3(hi.x+.05,hi.y,hi.z+.05),"foundation","floor")
-	span("prop_collar_w",Vector3(lo.x-.05,lo.y,lo.z),Vector3(lo.x,hi.y,hi.z),"foundation","floor")
-	span("prop_collar_e",Vector3(hi.x,lo.y,lo.z),Vector3(hi.x+.05,hi.y,hi.z),"foundation","floor")
-	box("prop_well",Vector3((lo.x+hi.x)/2,.0085,(lo.z+hi.z)/2),Vector3(hi.x-lo.x,.011,hi.z-lo.z),"rubber","floor",Basis.IDENTITY,.001)
+	var wall := .006
+	var lo := Vector3(ax-.325,-.4,pz-half-.005);var hi := Vector3(ax+.325,.04,pz+.142)
+	var mid := (lo+hi)/2;var tall := hi.y-lo.y
+	box("prop_collar_n",Vector3(mid.x,mid.y,lo.z-wall/2),Vector3(hi.x-lo.x+2*wall,tall,wall),"foundation","floor",Basis.IDENTITY,.002)
+	box("prop_collar_s",Vector3(mid.x,mid.y,hi.z+wall/2),Vector3(hi.x-lo.x+2*wall,tall,wall),"foundation","floor",Basis.IDENTITY,.002)
+	box("prop_collar_w",Vector3(lo.x-wall/2,mid.y,mid.z),Vector3(wall,tall,hi.z-lo.z),"foundation","floor",Basis.IDENTITY,.002)
+	box("prop_collar_e",Vector3(hi.x+wall/2,mid.y,mid.z),Vector3(wall,tall,hi.z-lo.z),"foundation","floor",Basis.IDENTITY,.002)
+	box("prop_well",Vector3(mid.x,.0085,mid.z),Vector3(hi.x-lo.x,.011,hi.z-lo.z),"rubber","floor",Basis.IDENTITY,.001)
 	span("prop_cylinder",Vector3(ax-.13,lo.y-.22,lo.z-.005),Vector3(ax+.13,lo.y,pz+.13),"foundation","prop_collar_n")
-	for x: float in [lo.x-.025,ax,hi.x+.025]:
-		for z: float in [lo.z-.025,hi.z+.025]:bolt(Vector3(x,.05,z),Vector3.UP)
 	var post: Vector3 = jig.prop_post()
 	span("prop_duct",Vector3(x1+.05,0,pz-.07),Vector3(post.x-.15,.025,pz+.07),"foundation","floor")
 

@@ -108,14 +108,24 @@ func intruding(game: Node, boxes: Array) -> Array:
 			if hit:found.append(owner+"/"+sid)
 	return found
 
-## Every drawn piece that rolls with the Foot cradle's beams, as world boxes by
-## id: the look's pieces under the roll frame (foot_cradle_look.gd records one
-## box per piece) and its toe jaw meshes. Boxes, so read them with the cradle upright.
-func look_boxes(jig: Node) -> Dictionary:
+## Every piece a look script drew under `root`, as world boxes by id (the
+## looks record one box per piece; a second piece of the same id gets "#2").
+func piece_boxes(root: Node) -> Dictionary:
 	var found: Dictionary={}
-	for node in [jig.roll_pivot]+jig.roll_pivot.find_children("*","Node3D",true,false):
+	for node in [root]+root.find_children("*","Node3D",true,false):
+		if not node.is_visible_in_tree():continue
 		for piece in node.get_meta("platform_kit_pieces",[]):
-			found[str(piece.id)]=(node.global_transform*piece.xf)*AABB(-piece.size/2,piece.size)
+			var key: String=str(piece.id);var n:=1
+			while found.has(key):
+				n+=1;key="%s#%d"%[piece.id,n]
+			found[key]=(node.global_transform*piece.xf)*AABB(-piece.size/2,piece.size)
+	return found
+
+## Every drawn piece that rolls with the Foot cradle's beams, as world boxes by
+## id: the look's pieces under the roll frame (foot_cradle_look.gd) and its toe
+## jaw meshes. Boxes, so read them with the cradle upright.
+func look_boxes(jig: Node) -> Dictionary:
+	var found: Dictionary=piece_boxes(jig.roll_pivot)
 	for node in jig.roll_pivot.find_children("*Jaw*","MeshInstance3D",true,false):
 		if not node.has_meta("platform_kit_mesh"):found[str(node.name)]=node_box(node)
 	return found
@@ -133,13 +143,12 @@ func robot_boxes(game: Node, owners: Array) -> Dictionary:
 				found["%s/%s/%d"%[id,body.name,child.get_index()]]=child.global_transform*child.shape.get_debug_mesh().get_aabb()
 	return found
 
-## Sole pallet #1 as the leg rig draws it on the sole support: its plate, its
-## four lift lugs and its two pins (world boxes by id).
-func pallet_boxes(game: Node) -> Dictionary:
+## Sole pallet #1 on the sole support: its plate, its four lift lugs and its
+## two pins, from the leg rig's pallet records in the carrier's pallet frame
+## (the boxes its collision uses and its one drawn mesh is built from).
+func pallet_boxes(carrier: Node) -> Dictionary:
 	var found: Dictionary={}
-	var pieces: Dictionary=game.equipment.get_equipment("leg_rail").layout.cradle.pieces
-	for id in pieces:
-		if str(id).begins_with("Pallet") and pieces[id].visual.visible:found[str(id)]=node_box(pieces[id].visual)
+	for record in carrier.layout.cradle.pallet_records(carrier.pallet_frame()):found[str(record.id)]=record.pose*AABB(-record.size/2,record.size)
 	return found
 
 ## How far two boxes reach into each other: the least overlap of the three
@@ -169,20 +178,26 @@ func look_clear(game: Node, jig: Node, when: String) -> void:
 	expect(jig.roll_deg==0.0 and pieces.size()>=40 and not robot.is_empty() and into.is_empty(),"every drawn piece of the roll frame clears the foot's collision boxes %s (%d pieces, %d boxes) %s"%[when,pieces.size(),robot.size(),str(into.slice(0,6))])
 
 ## Sole pallet #1 at HANDOVER under the closed clamps: nothing drawn on the
-## roll frame reaches into its plate, lift lugs or pins, at any stop of the toe
-## carriage (the carriage posed at each stop, then put back).
+## roll frame reaches into its plate, lift lugs or pins, or into a drawn piece
+## of the foot rig under it, at any stop of the toe carriage (the carriage
+## posed at each stop, then put back).
 func look_clears_pallet(game: Node, jig: Node, carrier: Node) -> void:
-	var pallet: Dictionary=pallet_boxes(game)
+	var pallet: Dictionary=pallet_boxes(carrier)
 	var lugs: int=pallet.keys().filter(func(id):return id.begins_with("PalletLug")).size()
 	var pins: int=pallet.keys().filter(func(id):return id.begins_with("PalletPin")).size()
-	expect(carrier.at_handover() and carrier.holds_pallet() and jig.rear_clamps_closed and jig.roll_deg==0.0 and lugs==4 and pins==2 and pallet.size()==10,"sole pallet #1 stands at HANDOVER under the closed clamps with its plate, four lift lugs and two pins (%d boxes)"%pallet.size())
+	var drawn: Node3D=game.equipment.get_equipment("leg_rail").layout.cradle.pieces.Pallet_toe.visual
+	var shown: bool=drawn.is_visible_in_tree() and (pallet.Pallet_toe as AABB).grow(.005).has_point(drawn.global_position)
+	expect(carrier.at_handover() and carrier.holds_pallet() and shown and jig.rear_clamps_closed and jig.roll_deg==0.0 and lugs==4 and pins==2 and pallet.size()==10,"sole pallet #1 stands at HANDOVER under the closed clamps with its plate, four lift lugs and two pins (%d boxes)"%pallet.size())
+	var rig: Dictionary=piece_boxes(carrier)
 	var was: float=jig.carriage
-	var into: Array=[]
+	var into: Array=[];var into_rig: Array=[]
 	for stop in jig.spec.carriage.offsets:
 		jig.carriage=float(jig.spec.carriage.offsets[stop]);jig._pose()
 		for hit in look_into(jig,pallet):into.append("%s (toe carriage at %s)"%[hit,stop])
+		for hit in look_into(jig,rig):into_rig.append("%s (toe carriage at %s)"%[hit,stop])
 	jig.carriage=was;jig._pose()
 	expect(into.is_empty(),"every drawn piece of the roll frame clears sole pallet #1 at HANDOVER "+str(into.slice(0,8)))
+	expect(rig.size()>=100 and into_rig.is_empty(),"every drawn piece of the roll frame clears the drawn foot rig at HANDOVER (%d foot rig pieces) %s"%[rig.size(),str(into_rig.slice(0,8))])
 
 ## The closed rear jaws, grown by `margin`, against every installed part.
 func rear_jaws_clear(game: Node, jig: Node, when: String, margin: float = .002) -> void:

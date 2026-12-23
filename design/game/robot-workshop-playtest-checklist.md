@@ -8,7 +8,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 [archive](history/playtest-checklist-archive-20261218.md).
 
 - [Foot rig and sole pallets look — 2026-12-23](#foot-rig-and-sole-pallets-look--2026-12-23): 13 open (no text changes; 4 questions; look to judge)
-- [Foot cradle look — 2026-12-23](#foot-cradle-look--2026-12-23): 12 open (no new strings; the beam fold, B3, isn't built and needs a decision; branch only)
+- [Foot cradle look — 2026-12-23](#foot-cradle-look--2026-12-23): 13 open (no new strings; the beam fold, B3, isn't built and needs a decision; branch only)
 - [Hip rig hand controls — 2026-12-23](#hip-rig-hand-controls--2026-12-23): feel to judge
 - [Leg rig hand controls — 2026-12-23](#leg-rig-hand-controls--2026-12-23): feel to judge
 - [Playtest 2026-12-23 (after the merges)](#playtest-2026-12-23-after-the-merges): 4 open
@@ -98,7 +98,7 @@ What changed:
   pairs from the valve block to the lift and tilt cylinders. A short bracket tows the drag chain
   (the long tow arm is gone). The front bay stays open: the core prop comes up through it.
   Nothing between the wheels hangs lower than 60 mm, so the bogie clears the core prop's 50 mm
-  coaming (foot cradle look pass).
+  coaming (40 mm after the foot cradle look pass).
 - **Mast:** three yellow stages (0.30, 0.24, 0.18 m; the table's 0.20 m mast read as a lollipop
   under the pallet) that telescope as the lift moves, with a 0.10 m lift cylinder beside them.
   On the top stage: two bearing blocks for the cradle, and a tilt cylinder (the kit's) that
@@ -178,7 +178,7 @@ in 4 draw calls with two pallets in view (budget about 5,000).
 - [ ] Stand at the console and look at the bogie at handover. Do the wheels, buffers, plating, motor and tank read from there?
 - [ ] After T05 the rig waits low at the leg rig. Look down at the bogie: the plating hides the mast going into the floor. Does it read as closed?
 - [ ] In T06, watch the bare cradle turn under the pallet and back. It rides up over the bogie and settles at the end of the turn. Does that read as wrong?
-- [ ] After the foot cradle look pass merges: drive the bogie out over the core prop's coaming. The drawn bogie clears it by 10 mm; does anything clip?
+- [ ] After the foot cradle look pass merges: drive the bogie out over the core prop's coaming. The drawn bogie clears it by 20 mm (the coaming is 40 mm high now); does anything clip?
 - [ ] Lift to the top. The mast is 0.30 m at its base now (was 0.20). Does it look strong enough under the foot?
 - [ ] Drive to the leg rig and back. Does the chain in its tray read as the rig's cable? Its upper run floats over the tray on the long run.
 - [ ] Turn the foot at the leg rig. Does the tilt cylinder read as what turns the cradle?
@@ -235,13 +235,17 @@ at STOW and the prop up, and at JOINED with the jaws open; 0 floating), `worksho
 `placement_approach_test`, `workshop_surfaces_test`, `foot_aim_visibility_test` (728 aim
 points), `run_review.py` (data rules, the cases the diff touches, the geometry review of the
 four foot stages). `foot_rig_test` also reads every drawn piece of the roll frame against the
-foot's collision boxes and against sole pallet #1 raised to HANDOVER (plate, lift lugs, pins).
-Measured 12.4k triangles and 26 draw calls (budget 50k and 30). An agent looked at windowed
+foot's collision boxes, and against sole pallet #1 (plate, lift lugs, pins) and the drawn foot
+rig raised to HANDOVER.
+Measured 12.3k triangles and 26 draw calls (budget 50k and 30). An agent looked at windowed
 screenshots beside the concept; you haven't seen them.
 
 Fix pass after review (same day): the shafts moved under the beams, clear of the pallet's lift
 lugs; the toe carriage, prop and yoke were redrawn as above; hoses and the table mat are plain
-matte rubber; the pit plates and table top lost the ochre border.
+matte rubber; the pit plates and table top lost the ochre border. After the foot rig look
+merged: the Core prop's coaming became a thin plate curb, 40 mm high, that the rig's cradle and
+the pallet rise round and the bogie passes 20 mm over; the pit plate sits 4 mm under the rig's
+lift deck; the south nosing stops either side of the rig's guides and chain tray.
 
 - [ ] Walk round the cradle from the kit table side, the heel end and the east. Does it read as one machine standing on the floor? Compare with `rig-redesign/concepts/hero-foot.jpg`: the beams are today's slim 95 × 160 section, so the frame is lighter than the picture.
 - [ ] Roll the foot to 90° and back. The rotor, hub plate, yoke and beams turn together; the ring's small pinion stays still. Does the roll read as driven by the ring?
@@ -255,6 +259,7 @@ matte rubber; the pit plates and table top lost the ochre border.
 - [ ] Open the rear clamps with the sole support raised. The beam frame still drops through the pallet and floor (B3 isn't built), and the head keeps a bare yellow faceplate. The ring, the head plate and the faceplate don't collide, so you can walk into them. Choose for B3: a narrower pallet #1 (then option A as designed), a beam frame that tips up like a drawbridge (mock: an agent screenshot), or keep it automatic.
 - [ ] Take a part from the kit table and put one back. Same top height and the same collision box; the shelf underneath is visual only. Anything in the way?
 - [ ] After the beams fold away, the ring, head plate, gearbox and motor stand up to 0.45 m proud of the roll head's solid with no collision, right where you fit the toe armour. You can walk and reach through them. They get a solid in a follow-up once the fold (B3) is decided; until then, does it get in the way?
+- [ ] With the foot rig parked, the pit plate lies unbroken over it and its drag chain passes through the plate; raised, its lift deck, mast and pallet come up through the plate. The floor has no real opening. Does the pit read as a pit, or does it need a cut floor and an open well once the pit lift is settled?
 
 ## Hip rig hand controls — 2026-12-23
 
