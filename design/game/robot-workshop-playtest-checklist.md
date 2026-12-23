@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Leg rig hand controls — 2026-12-23](#leg-rig-hand-controls--2026-12-23): 8 open (new strings await approval; feel to judge)
+- [Leg rig hand controls — 2026-12-23](#leg-rig-hand-controls--2026-12-23): 10 open (new strings await approval; feel to judge)
 - [Playtest 2026-12-23 (after the merges)](#playtest-2026-12-23-after-the-merges): 2 open
 - [Pickups in one trip — 2026-12-23](#pickups-in-one-trip--2026-12-23): 4 open (no text changes; 1 question)
 - [Hip cylinders on the workbench — 2026-12-23](#hip-cylinders-on-the-workbench--2026-12-23): 5 open (strings approved)
@@ -128,11 +128,15 @@ Deviations and not built, with reasons:
   (a halted table or walkway could stand between notches).
 - Walkway levers sit on the deck's inner strip beside the stair head, not in a bump-out of
   the outer rail (the stair takes the deck's outer 0.55 m).
-- Clamps levers stand 0.25 m in front of each beam's foot end (inside it before).
+- Clamps levers stand on a bracket just past each beam's foot end (a first placement put the
+  knob inside the beam). The table lever's post stands 0.37 m further toward the hip end than
+  leg.md drew it, clear of the portal leg (a new 0.6 m gap there failed the layout check).
 - Saves: the tailstock gains `lowered` (carriage down, fork open); save shape 4 kept, so no
   save is discarded. A fork let go mid-way saves at the nearest stop.
 
 New player text, **awaiting your approval** (most are leg.md's proposals):
+- [ ] LEG CART stencilled on the cart's side member: the approved box sign, moved onto the
+  machine now that the box is gone.
 - [ ] Prompt names: "Foot clamp lift", "Leg cart", "Tower", "Left leg clamps", "Right leg
   clamps" (with the approved "Foot clamp", "Table lever", "Walkway lever"). Verbs: "Push" /
   "Pull" (foot clamp), "Move" (levers).
