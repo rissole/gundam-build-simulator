@@ -285,9 +285,9 @@ All are kept. "Today" is how the mechanism works now; "Proposed" is the change, 
      the Clamp beams lever (and its three strings) were therefore not added, and
      `foot_carrier.gd` wasn't touched.
    - **What would work, each needing a yes:**
-     1. *Narrow pallet #1* to under 1.41 m, with its lugs and pins inboard. Then A works as
-        designed. It changes the sole pallets, the foot rig's cradle, the leg rig's Foot
-        clamp, the stores and the crane points.
+     1. *Narrow pallet #1* to under 1.41 m, with its lugs and pins inboard. Then A should
+        work as designed (not worked through). It changes the sole pallets, the foot rig's
+        cradle, the leg rig's Foot clamp, the stores and the crane points.
      2. *Tip the beam frame up* about the yoke, like a drawbridge (one lever on the roll
         head). On paper it clears the pallet, lugs, pins, bogie, pit and kit table; the tips
         reach about 5 m, and the right-arm store crane trip passes between the raised beams
