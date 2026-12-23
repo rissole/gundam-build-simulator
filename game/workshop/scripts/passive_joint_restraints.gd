@@ -1,12 +1,22 @@
 extends "res://scripts/equipment.gd"
 ## Captive telescopic transport bridges. Retention enables their local handles;
 ## only arriving at the engaged stop locks a joint. Every side is independent.
+## Each brace is slid by hand (rig redesign ⑧): a grab handle on its sliding
+## shoe (rig kit, light), held with E and carried along the joint; the last
+## 5 cm snap home and the lock pin pops in. The stage runner still requests
+## engage:/stow: strokes.
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 var fixtures: Array[Dictionary] = []
 var moving = false
 var active = ""
 var blocked_reason = ""
+var kit: RigControls
+## The shoe snaps home over its last 5 cm (leg.md ⑧).
+const SNAP_M := .05
+## Stroke fractions per second while a hand carries a shoe (the kit caps the
+## hand itself at its light speed).
+const HAND_RATE := 3.0
 
 static func command_ids(specs: Array) -> Array:
 	var result: Array = []
@@ -19,6 +29,7 @@ func setup(workshop: Node) -> void:
 	game = workshop;equipment_id = "joint_restraints"
 	var steel = game.material(Color("506971"),.45)
 	var yellow = game.material(Color("e8b46b"),.3)
+	kit = RigControls.new();add_child(kit);kit.setup(game,self)
 	for owner in ["left_leg","right_leg"]:
 		if not game.model.assemblies.has(owner):continue
 		for spec in preload("res://scripts/hangar_layout.gd").layout().restraints:
@@ -33,13 +44,21 @@ func setup(workshop: Node) -> void:
 					body.set_meta("brace_id",fixture.id)
 					body.set_meta("player_name",str(spec.key)+" brace")
 					fixture.pieces.append({"spec":piece,"visual":visual,"body":body})
-				var handle = preload("res://scripts/equipment_button.gd").make(game,root,Vector3.ZERO,"BRACE",PI,true)
-				handle.mesh.size=Vector3(.12,.12,.055)
-				fixture["handle"]=handle
-				# The handle rides 60 mm outside its lock link (left-leg frame).
+				# The handle rides on the sliding shoe just outside its lock link
+				# (left-leg frame): the link's half width, the handle's half width
+				# (0.05) and 10 mm clear. Its path runs the shoe's stroke.
 				for piece in spec.pieces:
-					if piece.id=="RigidLockLink":fixture["handle_x"]=absf(float(piece.position[0]))+.06
+					if piece.id=="RigidLockLink":fixture["handle_x"]=absf(float(piece.position[0]))+float(piece.size[0])/2+.06
+				var mount := Node3D.new();mount.name = "BraceHandleMount";root.add_child(mount)
+				var out_x: float = (-1.0 if side=="outboard" else 1.0)*(-1.0 if owner=="right_leg" else 1.0)
+				mount.position = Vector3(out_x*float(fixture.handle_x),0,-.5)
+				fixture["mount"] = mount
+				fixture["kit_id"] = "brace_"+owner+"_"+str(spec.key)+"_"+side
 				fixtures.append(fixture)
+				kit.add({"id":fixture.kit_id,"type":"grab","label":_label(fixture),"mount":mount,"weight":"light","radius":.11,
+					"path":[Vector3(0,float(spec.parked_y),0),Vector3(0,float(spec.moving_y),0)],"lock":1.0,
+					"manual_command":"engage:"+fixture.id,"allowed":[game.runtime.node(owner)],"allow_body_hit":true,
+					"stand_fn":_brace_stand.bind(fixture)})
 	game.model.changed.connect(sync)
 	sync()
 
@@ -91,10 +110,6 @@ func _pose(fixture: Dictionary) -> void:
 		piece.visual.position=at.point;piece.visual.mesh.size=at.size
 		piece.body.position=at.point;piece.body.get_child(0).shape.size=at.size
 		piece.body.collision_layer=PhysicsLayers.WORLD if fixture.node.visible else 0
-	var side = -1.0 if fixture.side=="outboard" else 1.0
-	if fixture.owner=="right_leg":side=-side
-	fixture.handle.get_parent().position=Vector3(side*float(fixture.handle_x),float(fixture.spec.fixed_y),-.5)
-	fixture.handle.rotation.x=lerpf(0,PI/2,fixture.progress)
 
 func sync_pose() -> void:
 	for fixture in fixtures:
@@ -105,30 +120,56 @@ func sync_pose() -> void:
 			piece.body.force_update_transform()
 			PhysicsServer3D.body_set_state(piece.body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,piece.body.global_transform)
 
+## One grab handle per brace, on its shoe: Push slides it home, Pull draws a
+## locked or part-slid shoe back.
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary]=[]
 	for fixture in fixtures:
 		if not fixture.node.visible:continue
-		var withdrawing: bool=fixture.locked or (active==fixture.id and moving and not blocked_reason.is_empty() and fixture.goal==1)
-		var action: String=("stow:" if withdrawing else "engage:")+fixture.id
-		result.append(control_entry(fixture.handle,action,_subject(fixture)+": "+command_label(action),.11,{"point":fixture.handle.global_position,"manual_command":"engage:"+fixture.id,"control_id":fixture.id,"allowed":[game.runtime.node(fixture.owner)],"allow_body_hit":true}))
+		var entry: Dictionary=kit.entry_for(fixture.kit_id)
+		if entry.is_empty():continue
+		entry.control_id=fixture.id
+		entry.verb="Pull" if fixture.locked or float(fixture.progress)>=.5 else "Push"
+		result.append(entry)
 	return result
 
-func _subject(fixture: Dictionary) -> String:
-	return fixture.owner.trim_suffix("_leg").capitalize()+" "+str(fixture.spec.label).to_lower()+" · "+fixture.side+" handle"
+## The brace's name on its handle and in its manual row: "Outer ankle brace".
+func _label(fixture: Dictionary) -> String:
+	return ("Outer " if fixture.side=="outboard" else "Inner ")+str(fixture.spec.label).to_lower()
+func _subject(fixture: Dictionary) -> String:return _label(fixture)
 func manual_commands() -> Array:return command_ids(preload("res://scripts/hangar_layout.gd").layout().restraints)
-func command_label(action: String, _task: String="") -> String:return "Stow brace" if action.begins_with("stow:") else "Engage brace"
+func command_label(action: String, _task: String="") -> String:return "pull it back" if action.begins_with("stow:") else "slide it home"
 func manual_subject(objective: Dictionary) -> String:
 	var fixture = _fixture(str(objective.get("command","")).trim_prefix("engage:"))
 	return _subject(fixture) if not fixture.is_empty() else ""
-func manual_hint(_objective: Dictionary) -> String:return "use the handle beside the joint"
+func manual_hint(_objective: Dictionary) -> String:return ""
+## The runner names a stroke (engage:/stow:); the player's control is the handle.
+func control_action(action: String) -> String:
+	var fixture = _fixture(action.substr(action.find(":")+1))
+	return "kit:"+str(fixture.kit_id) if (action.begins_with("engage:") or action.begins_with("stow:")) and not fixture.is_empty() else action
+## The shoe at its engaged stop, shown once the player holds or aims at the
+## handle (the marker finds the handle first).
+func manual_target(objective: Dictionary) -> Variant:
+	var fixture = _fixture(str(objective.get("command","")).trim_prefix("engage:"))
+	if fixture.is_empty() or not fixture.node.visible or fixture.locked:return null
+	var bounds = null
+	for piece in fixture.pieces:
+		if not is_equal_approx(float(piece.spec.position[1]),float(fixture.spec.moving_y)):continue
+		var at: Dictionary=_piece_pose(fixture,piece.spec,1.0)
+		var box: AABB=fixture.node.global_transform*AABB(at.point-at.size/2,at.size)
+		bounds=box if bounds==null else bounds.merge(box)
+	return manual_target_after_control(objective,bounds)
 func manual_state() -> Dictionary:
 	var result: Dictionary={}
 	for fixture in fixtures:result[fixture.id]=fixture.locked
 	return result
 func manual_effect(objective: Dictionary) -> Dictionary:return {str(objective.command).trim_prefix("engage:"):true}
-## Slot state gates: stowing unlocks a brace, engaging locks it.
+## Slot state gates: stowing unlocks a brace, engaging locks it. The handle
+## goes the way it can: back once locked, home otherwise.
 func action_effect(action: String) -> Dictionary:
+	if action.begins_with("kit:"):
+		var fixture=_by_kit(action.trim_prefix("kit:"))
+		return {} if fixture.is_empty() else {fixture.id:not fixture.locked}
 	if action.begins_with("stow:"):return {action.trim_prefix("stow:"):false}
 	if action.begins_with("engage:"):return {action.trim_prefix("engage:"):true}
 	return {}
@@ -138,11 +179,17 @@ func _supported(owner: String) -> bool:
 	return game.model.assemblies[owner].location=="support:leg_holder" and rail!=null and rail.supports_construction(owner)
 
 func action_error(action: String) -> String:
+	if action.begins_with("kit:"):return kit_error(action.trim_prefix("kit:"),0)
+	return _brace_error(action,false)
+
+## `hand`: the handle in hand may keep carrying its own shoe mid-stroke.
+func _brace_error(action: String, hand: bool) -> String:
 	if not action.begins_with("engage:") and not action.begins_with("stow:"):return "Unknown brace control."
 	var fixture = _fixture(action.substr(action.find(":")+1))
 	if fixture.is_empty():return "Unknown brace handle."
 	if game.paused:return "Resume before operating a brace."
-	if moving and (active!=fixture.id or blocked_reason.is_empty()):return "Wait for the brace to reach its stop."
+	var carrying: bool=hand and active==fixture.id
+	if moving and not carrying and (active!=fixture.id or blocked_reason.is_empty()):return "Wait for the brace to reach its stop."
 	if not _supported(fixture.owner):return "Return the leg rig to build height first."
 	if action.begins_with("engage:") and not game.model.milestone(fixture.owner,fixture.spec.milestone):return "Secure this joint's retaining hardware before engaging its brace."
 	var crane = game.equipment.get_equipment("service_crane")
@@ -168,13 +215,13 @@ func physics(delta: float) -> void:
 	sync()
 	if not moving or game.paused:return
 	var fixture = _fixture(active)
-	var next: float=move_toward(fixture.progress,fixture.goal,delta*.8)
+	var next: float=move_toward(fixture.progress,fixture.goal,delta*(HAND_RATE if fixture.get("hand",false) else .8))
 	var ahead = EquipmentRegistry.Motion.ahead(fixture.progress,fixture.goal,next-fixture.progress,absf(float(fixture.spec.moving_y)-float(fixture.spec.parked_y)))
 	blocked_reason=motion_error(fixture,fixture.progress,ahead)
 	if not blocked_reason.is_empty():return
 	motion_obstruction={};fixture.progress=next;_pose(fixture);sync_pose()
 	if is_equal_approx(next,fixture.goal):
-		fixture.progress=fixture.goal;fixture.locked=fixture.goal==1;moving=false;active=""
+		fixture.progress=fixture.goal;fixture.locked=fixture.goal==1;moving=false;active="";fixture.hand=false
 	var rail = game.equipment.get_equipment("leg_rail")
 	if rail!=null:rail.articulation_changed()
 
@@ -218,6 +265,91 @@ func undo(owner: String) -> Dictionary:
 		if history.back().slot in protected:return {"handled":true,"error":"Stow the joint's braces first."}
 	return {"handled":false,"error":""}
 func status_text() -> String:return blocked_reason
+
+# ------------------------------------------------------------------ hand controls (rig_controls.gd)
+func _by_kit(id: String) -> Dictionary:
+	for fixture in fixtures:
+		if str(fixture.get("kit_id",""))==id:return fixture
+	return {}
+func kit_value(id: String) -> float:
+	var fixture=_by_kit(id)
+	return 0.0 if fixture.is_empty() else float(fixture.progress)
+## Direction +1 slides the shoe home (engage), -1 draws it back (stow).
+func kit_error(id: String, direction: int) -> String:
+	var fixture=_by_kit(id)
+	if fixture.is_empty():return "Unknown brace handle."
+	if direction==0:direction=-1 if fixture.locked else 1
+	return _brace_error(("engage:" if direction>0 else "stow:")+str(fixture.id),true)
+func kit_at_end(id: String, direction: int) -> bool:
+	var fixture=_by_kit(id)
+	if fixture.is_empty():return false
+	return bool(fixture.locked) if direction>0 else float(fixture.progress)<=0.0
+func kit_lamp(_id: String) -> int:return 0
+## A brace is worked only on its fitted leg; parked with its member on crane
+## stock its handle is not in its working place (the geometry review sweeps it
+## in the stages that fit it).
+func kit_sweepable(id: String) -> bool:
+	var fixture=_by_kit(id)
+	return not fixture.is_empty() and fixture.node.get_parent()==game.runtime.node(fixture.owner)
+## The handle (slide block and pull bar, rig kit grab) at `progress`, in the
+## brace root's frame: for clearance checks against the leg and foot.
+func handle_box(fixture: Dictionary, progress: float) -> AABB:
+	var at: Vector3=(fixture.mount as Node3D).position+Vector3(0,lerpf(float(fixture.spec.parked_y),float(fixture.spec.moving_y),progress),0)
+	return AABB(at+Vector3(-.05,-.03,-.035),Vector3(.1,.106,.07))
+## The hand's place along the stroke: the shoe chases it through its guarded
+## sweep. Within 5 cm of home it runs on and locks; drawn back, it unlocks.
+func kit_goal(id: String, value: float) -> void:
+	var fixture=_by_kit(id)
+	if fixture.is_empty():return
+	var stroke: float=maxf(absf(float(fixture.spec.moving_y)-float(fixture.spec.parked_y)),.01)
+	var progress: float=float(fixture.progress)
+	var goal: float=clampf(value,0.0,1.0)
+	if goal>=1.0-SNAP_M/stroke and goal>=progress-.001:goal=1.0
+	if absf(goal-progress)<=.0005:
+		if active==fixture.id and fixture.get("hand",false):fixture.goal=progress;moving=false;active="";fixture.hand=false
+		return
+	if not kit_error(id,1 if goal>progress else -1).is_empty():return
+	if goal<progress:fixture.locked=false
+	fixture.goal=goal;fixture.hand=true;active=fixture.id;moving=true;blocked_reason=""
+
+## Where a person works a brace handle: beside the leg, outward from it, on the
+## first surface a person fits on (the table top or a walkway deck) with the
+## handle in reach and sight from a standing or crouching eye.
+func _brace_stand(fixture: Dictionary) -> Vector3:
+	var grip: Vector3=kit.grip_point(fixture.kit_id)
+	var frame: Basis=fixture.node.global_transform.basis
+	var outward: Vector3=frame.x*signf((fixture.mount as Node3D).position.x);outward.y=0
+	var along: Vector3=frame.y;along.y=0
+	outward=outward.normalized() if outward.length()>.01 else Vector3.RIGHT
+	along=along.normalized() if along.length()>.01 else Vector3.BACK
+	var space: PhysicsDirectSpaceState3D=get_world_3d().direct_space_state
+	var capsule:=PhysicsShapeQueryParameters3D.new();var shape:=CapsuleShape3D.new();shape.radius=.26;shape.height=1.7;capsule.shape=shape
+	var excluded: Array[RID]=[]
+	if game.get("player")!=null:excluded.append(game.player.get_rid())
+	capsule.exclude=excluded
+	for d in [.45,.7,.95,1.2]:
+		for a in [0.0,.4,-.4]:
+			var p: Vector3=grip+outward*d+along*a
+			var probe:=PhysicsRayQueryParameters3D.create(Vector3(p.x,grip.y+1.2,p.z),Vector3(p.x,-.5,p.z))
+			probe.exclude=excluded
+			var hit: Dictionary=space.intersect_ray(probe)
+			if hit.is_empty() or float(hit.normal.y)<.7 or not _walk_surface(hit.collider,hit.position):continue
+			var foot: Vector3=hit.position
+			capsule.transform=Transform3D(Basis.IDENTITY,foot+Vector3(0,.87,0))
+			if not space.intersect_shape(capsule,1).is_empty():continue
+			for eye in [1.63,.93]:
+				var from: Vector3=foot+Vector3(0,eye,0)
+				if from.distance_to(grip)<=float(game.REACH) and game.targeting.can_see(grip,[game.runtime.node(fixture.owner)],true,.065,from):
+					return foot+Vector3(0,.05,0)
+	return Vector3(grip.x+outward.x*.7,.05,grip.z+outward.z*.7)
+
+## Where a person walks: the hangar floor, the transfer table and the leg rig's
+## walkway decks, leaves and stairs (not a cart, beam or leg top).
+func _walk_surface(collider: Object, at: Vector3) -> bool:
+	if at.y<=.08:return true
+	var layout=game.get("leg_layout")
+	var cradle=layout.cradle if layout!=null and layout.get("cradle")!=null else null
+	return cradle!=null and collider is CollisionObject3D and cradle.walk_surface(collider)
 
 ## Registry snapshots moving braces at their last stop. Lock evidence itself
 ## stays false throughout partial travel, including withdrawal.

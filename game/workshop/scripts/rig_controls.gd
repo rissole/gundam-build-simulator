@@ -207,6 +207,9 @@ func _build_lamp(spec: Dictionary, record: Dictionary, mount: Node3D) -> void:
 func stand(id: String) -> Vector3:
 	var spec: Dictionary = specs[id]
 	if spec.has("stand"):return spec.stand
+	# A handle on a part that moves with the build (a brace on its leg): the
+	# machine finds the stand where it is now.
+	if spec.has("stand_fn"):return (spec.stand_fn as Callable).call()
 	var at: Vector3 = parts[id].root.global_position+spec.get("stand_offset",Vector3.ZERO)
 	# A handle on a deck you ride (a walkway lever): you stand on that deck.
 	if spec.get("stand_on_mount",false):return Vector3(at.x,(spec.mount as Node3D).global_position.y+.05,at.z)

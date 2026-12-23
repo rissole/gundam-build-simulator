@@ -6,7 +6,7 @@ class Game extends "res://tests/kit/model_workshop.gd":
 	var primitives=preload("res://scripts/primitives.gd").new()
 	var hands=HandSlot.new(self)
 	var player: CharacterBody3D
-	func material(color: Color,metal: float=0.0):return primitives.material(color,metal)
+	func material(color: Color,metal: float=0.0,_emissive: bool=false):return primitives.material(color,metal)
 	func box(parent: Node3D,at: Vector3,size: Vector3,mat: Material,solid: bool=false):return primitives.box(parent,at,size,mat,solid)
 class Rail extends "res://scripts/indexed_leg_rail.gd":
 	func _refresh() -> void:pass
@@ -118,7 +118,7 @@ func run() -> void:
 	expect(braces.request("engage:"+fixture.id).is_empty(),"an obstructed brace accepts its request")
 	for tick in range(20):braces.physics(.1)
 	expect(braces.moving and not fixture.locked and not braces.blocked_reason.is_empty() and fixture.progress<1,"guarded slider holds before an actual collider")
-	expect(braces.controls()[0].action=="stow:"+fixture.id and braces.request("stow:"+fixture.id).is_empty(),"waiting handle can reverse its partial engagement to a supported parked stop")
+	expect(braces.controls()[0].action=="kit:"+fixture.kit_id and braces.kit_error(fixture.kit_id,-1).is_empty() and braces.request("stow:"+fixture.id).is_empty(),"waiting handle can reverse its partial engagement to a supported parked stop")
 	for tick in range(20):braces.physics(.1)
 	expect(not braces.moving and fixture.progress==0 and not fixture.locked,"reverse motion reaches the parked stop without releasing the physical attachment")
 	blocker.free();await frames(2)

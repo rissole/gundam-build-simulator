@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Leg rig hand controls — 2026-12-23](#leg-rig-hand-controls--2026-12-23): 12 open (new strings await approval; feel to judge)
+- [Leg rig hand controls — 2026-12-23](#leg-rig-hand-controls--2026-12-23): 16 open (new strings await approval; feel to judge)
 - [Playtest 2026-12-23 (after the merges)](#playtest-2026-12-23-after-the-merges): 3 open
 - [Pickups in one trip — 2026-12-23](#pickups-in-one-trip--2026-12-23): 4 open (no text changes; 1 question)
 - [Hip cylinders on the workbench — 2026-12-23](#hip-cylinders-on-the-workbench--2026-12-23): 5 open (strings approved)
@@ -119,8 +119,8 @@ What you do now:
   (`rig_support_chain_test`).
 
 Deviations and not built, with reasons:
-- **Braces ⑧ are still BRACE key taps.** Converting the 12 braces to grab slides
-  (joint_restraints) did not fit this session; next leg session.
+- ~~Braces ⑧ are still BRACE key taps.~~ Built the same day: see "Braces as hand slides"
+  below.
 - **Handles are the kit's procedural models** (rig_controls.gd, as the foot pilot), not the
   `models/rig-kit` GLBs: those are not wired into rig_controls yet, and wiring them is the
   shared kit's job for every rig at once. The structure pass (portal, towers, cart, Astra
@@ -229,6 +229,37 @@ To judge in play (automated checks pass; feel is yours):
 - [ ] Walkway lever at the stair head: does it fit beside the stair head, and is reaching it
   from the deck comfortable?
 - [ ] Too much glow now that the table and walkway levers glow too?
+
+Braces as hand slides (⑧, 2026-12-23):
+- The 12 BRACE keys are gone. Each brace has a black pull handle on its sliding shoe (rig kit
+  grab, light): hold E, then carry it along the joint (look where it goes and walk with it;
+  the ankle brace runs 1.27 m). Over the last 5 cm it snaps home and its lock pin pops in.
+  Pull draws a locked or part-slid shoe back and unlocks it at once. No lamps (leg.md: the
+  pin you see pop in is enough). The row's handle glows only once it can slide home (A6),
+  and the cone finds the handle; while you hold it, the marker moves to the shoe's engaged
+  stop. There is no separate ghost mesh for the shoe.
+- The stage runner still strokes braces (`engage:`/`stow:`); `brace_slide_input_test` slides
+  both ankle braces by real input (cue, cone, Hold E Push, walked home, snap and lock, drawn
+  back, home again).
+- Where you stand is found beside the leg, outward from the brace, on the floor, the table or
+  a walkway deck (never a cart or beam top) with the handle in reach and sight. The geometry
+  review judges all 12 from there; a brace still parked with its member in the crane racks
+  isn't swept there (its rack overlaps neighbouring stock's braces), only where it's fitted.
+- New player text, **awaiting your approval** (leg.md's proposals):
+  - [ ] Prompt names "Outer ankle brace", "Inner ankle brace", "Outer knee brace", "Inner knee
+    brace", "Outer beam flange brace", "Inner beam flange brace"; verbs Push / Pull.
+  - [ ] Manual rows "Outer ankle brace: slide it home" and the same for each brace (6 per
+    leg; were "Left ankle brace · outboard handle: Engage brace — use the handle beside the
+    joint").
+- Retired: the BRACE key caption, "Engage brace", "Stow brace", "· outboard handle" /
+  "· inboard handle", "use the handle beside the joint". Through the new names, the
+  crane's refusal now reads "Engage the outer ankle brace before releasing support or moving
+  the leg." (was "Engage the left ankle brace · outboard handle before …").
+- To judge in play:
+  - [ ] Carrying a 1.27 m ankle slide by walking with it: natural, or should the shoe run home
+    on its own once pushed past halfway?
+  - [ ] Is the pull handle on the shoe easy to find beside the lock link, from the floor
+    (ankle) and from beside the leg (knee, beam flange)?
 
 Screenshots (2026-12-23, blockout): `/private/tmp/claude-501/s/291210374913/scratchpad/legctl/shots/`.
 

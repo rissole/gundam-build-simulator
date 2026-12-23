@@ -105,9 +105,7 @@ func braces_clear(leg: String) -> void:
 			for piece in fixture.pieces:
 				var at: Dictionary=braces._piece_pose(fixture,piece.spec,progress)
 				boxes.append({"label":piece.spec.id+" "+state,"box":AABB(at.point-at.size/2,at.size).grow(BRACE_MARGIN)})
-			var mount: Node3D=fixture.handle.get_parent()
-			var turn:=Transform3D(Basis(Vector3.RIGHT,lerpf(0,PI/2,progress)),fixture.handle.position)
-			boxes.append({"label":"handle "+state,"box":(mount.transform*turn*fixture.handle.mesh.get_aabb()).grow(BRACE_MARGIN)})
+			boxes.append({"label":"handle "+state,"box":braces.handle_box(fixture,progress).grow(BRACE_MARGIN)})
 		var region: AABB=boxes[0].box
 		for entry in boxes:region=region.merge(entry.box)
 		for mesh in meshes:

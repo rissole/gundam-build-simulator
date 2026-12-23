@@ -383,6 +383,9 @@ def check_mechanism(snap: dict) -> list[dict]:
     for m in snap["mechanisms"]:
         key = f"mechanism|{m['machine']}|{m['id']}"
         label = f"{m['machine']} {m['id']} ({m['type']})"
+        if m.get("skipped"):
+            out.append(finding("mechanism", "info", key, f"{label}: not swept here, {m['skipped']}"))
+            continue
         for hit in m["hits"]:
             out.append(finding("mechanism", "fail", key + "|" + hit["collider"], f"{label}: its {hit['part']} passes through {hit['name'] or hit['collider'].split('/')[-1]} at {', '.join(f'{t:.0%}' for t in hit['ts'][:4])} of its travel"))
         for hit in m.get("axis_hits", []):

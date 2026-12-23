@@ -861,6 +861,11 @@ func _inject_block(kit: Node, id: String) -> bool:
 
 func _sweep_handle(kit: Node, machine: Node, id: String) -> void:
 	var spec: Dictionary = kit.specs[id];var record: Dictionary = kit.parts[id]
+	# A handle away from where it is worked (a brace still on its member in the
+	# crane racks) is swept in the stages that fit it, not here.
+	if machine != null and machine.has_method("kit_sweepable") and not bool(machine.kit_sweepable(id)):
+		mechanisms.append({"machine":str(machine.get("equipment_id")),"id":id,"type":str(spec.type),"samples":0,"hits":[],"skipped":"away from its working place (parked with its member on crane stock)"})
+		return
 	var arm: Node3D = record.arm
 	var kind := str(spec.type)
 	var rest := arm.transform
