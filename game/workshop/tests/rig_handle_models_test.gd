@@ -9,9 +9,10 @@ extends "res://tests/kit/harness.gd"
 ##    path; and the kit model's `Hand` is within 5 mm of it (a pin's ring
 ##    stands PIN_OUT along the pin, clear of its bore);
 ## 3. the manual's cue cone stands over the aim point, within the aim radius;
-## 4. the handle with its post, seat and lamp is at most 1,500 triangles and
-##    4 draw calls (a toggle clamp's linkage takes 5); a console's cabinet is
-##    shared by its levers and counted once, on its own;
+## 4. the handle with its post, seat and lamp is at most 1,500 triangles
+##    (1,900 on a floor post with its hose pair and duct) and 4 draw calls (a
+##    toggle clamp's linkage takes 5); a console's cabinet is shared by its
+##    levers and counted once, on its own;
 ## 5. nothing in it is a placeholder primitive: every mesh is a kit model's or
 ##    a kit shape's;
 ## 6. something solid is under every post's foot and every seat's or gate
@@ -22,6 +23,7 @@ const Guidance = preload("res://scripts/manual_control_guidance.gd")
 const Chain = preload("res://tests/rig_support_chain_test.gd")
 const RigKit = preload("res://scripts/rig_kit.gd")
 const TRIANGLES := 1500
+const HOSED := 1900
 const DRAWS := 4
 const TOGGLE_DRAWS := 5
 const HAND := .005
@@ -72,7 +74,9 @@ func run() -> void:
 				else:_meshes(holder,pieces)
 			var total:=_count(pieces)
 			var draws: int=TOGGLE_DRAWS if kind=="toggle" else DRAWS
-			expect(total.triangles<=TRIANGLES,label+": %d triangles, at most %d"%[total.triangles,TRIANGLES])
+			var limit: int=HOSED if spec.get("hoses",false) else TRIANGLES
+			expect(total.triangles<=limit,label+": %d triangles, at most %d"%[total.triangles,limit])
+			print("RIG_HANDLE_MODELS %s: %d triangles, %d draw calls"%[label,total.triangles,total.draws])
 			expect(total.draws<=draws,label+": %d draw calls, at most %d"%[total.draws,draws])
 			var primitives: Array=pieces.filter(func(mesh):return not mesh.mesh is ArrayMesh).map(func(mesh):return str(mesh.name))
 			expect(primitives.is_empty(),label+": no placeholder primitives ("+", ".join(primitives)+")")

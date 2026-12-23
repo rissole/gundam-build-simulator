@@ -44,7 +44,7 @@ static func build(rail) -> void:
 	var leg_face: float=float(spec.station_x)-float(t.legs[1])
 	var lift_at=Vector3(leg_face-.15,.88,(float(t.z[0])+float(t.z[1]))/2)
 	kit.add({"id":"lift","type":"jog","label":"Foot clamp lift","mount":rail,"at":lift_at,"basis":_raked(Vector3(-1,0,0)),"length":.42,
-		"stand":Vector3(leg_face-.95,.05,lift_at.z),"lamp":Vector3(leg_face-.1,lift_at.y-.01,lift_at.z+.1)})
+		"stand":Vector3(leg_face-.95,.05,lift_at.z),"lamp":true})
 	# A shelf off the leg under the valve block's seat.
 	var lift_seat: AABB=kit.parts.lift.wedge
 	_bracket(rail,Vector3(lift_seat.position.x,lift_seat.position.y-.03,lift_at.z),Vector3(leg_face,lift_seat.position.y-.03,lift_at.z),Vector3(.2,.06,.2),slate)
@@ -53,7 +53,7 @@ static func build(rail) -> void:
 	var table_root=TABLE_POST+Vector3(0,.58,0)
 	kit.add({"id":"table","type":"selector","label":"Table lever","mount":rail,"at":table_root,"basis":Basis(Vector3(-1,0,0),Vector3.UP,Vector3(0,0,-1)),
 		"post":true,"gate":"table","notches":[{"angle":-25.0},{"angle":8.33},{"angle":25.0}],"stand":Vector3(TABLE_POST.x,.05,TABLE_POST.z-.85),
-		"lamp":Vector3(TABLE_POST.x,.33,TABLE_POST.z-.05),"lamp_normal":Vector3(0,0,-1)})
+		"lamp":true,"hoses":true})
 	# ④ A selector on a block bolted to each deck just past the stair head; you
 	# stand on the deck beside it, between the block and the outer rail (0.85 m
 	# of deck: the stand clears both). Back STOW, upright LOW, forward HIGH.
@@ -64,7 +64,7 @@ static func build(rail) -> void:
 		var root=Vector3(0,.55,0)
 		kit.add({"id":side,"type":"selector","label":"Walkway lever","mount":deck_mount,"at":root,"basis":Basis(Vector3(0,0,1),Vector3.UP,Vector3(-1,0,0)),
 			"notches":[{"angle":-25.0},{"angle":0.0},{"angle":25.0}],"stand_offset":Vector3(s*.35,0,0),"stand_on_mount":true,
-			"lamp":Vector3(0,root.y-.13,-.11)})
+			"lamp":true})
 		# The lever block: deep slate, bolted to the deck under the gate box.
 		var under: AABB=kit.parts[side].under
 		var foot: Vector3=Vector3(under.get_center().x,0,under.get_center().z)
@@ -73,7 +73,7 @@ static func build(rail) -> void:
 	# knob toward the bay. You stand beside it, off the table's edge.
 	var cart_mount=_mount(rail,"LegCartLeverMount")
 	kit.add({"id":"cart","type":"jog","label":"Leg cart","mount":cart_mount,"at":Vector3(0,.6,0),"basis":Basis(Vector3(0,0,1),Vector3.UP,Vector3(-1,0,0)),
-		"post":true,"stand_offset":Vector3(.8,0,0),"lamp":Vector3(.05,.38,0),"lamp_normal":Vector3(1,0,0)})
+		"post":true,"stand_offset":Vector3(.8,0,0),"lamp":true})
 	# ⑥ A jog lever on a post on each tower's base plate, in front of the column:
 	# up stands the leg up and seats it; down lowers it.
 	var towers: Dictionary=spec.towers
@@ -81,8 +81,8 @@ static func build(rail) -> void:
 		var side: float=LANE_SIDE[lane]
 		var x: float=float(spec.lanes[lane])+side*3.5
 		var root=Vector3(x,.7,float(towers.base_z[0])+.42)
-		kit.add({"id":"tower_"+lane,"type":"jog","label":"Tower","mount":rail,"at":root,"basis":_raked(Vector3(0,0,-1)),"post":true,"post_gap":.2,
-			"stand":Vector3(x,.05,float(towers.base_z[0])-.4),"lamp":Vector3(x,.38,root.z-.05),"lamp_normal":Vector3(0,0,-1)})
+		kit.add({"id":"tower_"+lane,"type":"jog","label":"Tower","mount":rail,"at":root,"basis":_raked(Vector3(0,0,-1)),"post":true,
+			"stand":Vector3(x,.05,float(towers.base_z[0])-.4),"lamp":true})
 	# ⑦ One jog lever per strongback, raked toward you at the cart's foot end
 	# (it rides the cart): up grabs, down releases and folds.
 	for lane in ["left","right"]:
@@ -90,7 +90,7 @@ static func build(rail) -> void:
 		rail.set_meta("clamps_"+lane,clamp_post)
 		var root=Vector3(0,.66,0)
 		kit.add({"id":"clamps_"+lane,"type":"jog","label":lane.capitalize()+" leg clamps","mount":clamp_post,"at":root,"basis":_raked(Vector3(0,0,-1)),"length":.42,
-			"stand_offset":Vector3(0,0,-.85),"lamp":Vector3(0,.47,-.05),"lamp_normal":Vector3(0,0,-1)})
+			"stand_offset":Vector3(0,0,-.85),"lamp":true})
 		# A cantilever bracket from the cart's side member and a short post.
 		_bracket(clamp_post,Vector3(0,.3,1.16),Vector3(0,.4,-.08),Vector3(.14,0,0),slate,true)
 		var seat: AABB=kit.parts["clamps_"+lane].wedge

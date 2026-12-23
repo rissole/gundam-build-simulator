@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Handle kit models — 2026-12-23](#handle-kit-models--2026-12-23): 10 open (look and feel to judge; no text changes; 3 questions)
+- [Handle kit models — 2026-12-23](#handle-kit-models--2026-12-23): 11 open (look and feel to judge; no text changes; 2 questions)
 - [Foot rig and sole pallets look — 2026-12-23](#foot-rig-and-sole-pallets-look--2026-12-23): 13 open (no text changes; 4 questions; look to judge)
 - [Foot cradle look — 2026-12-23](#foot-cradle-look--2026-12-23): 13 open (no new strings; the beam fold, B3, isn't built and needs a decision; branch only)
 - [Hip rig hand controls — 2026-12-23](#hip-rig-hand-controls--2026-12-23): feel to judge
@@ -86,44 +86,55 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 
 ## Handle kit models — 2026-12-23
 
-Every hand control is now drawn from the rig kit's Blender models
+Every hand control is drawn from the rig kit's Blender models
 ([NOTES, In the game](../../models/rig-kit/NOTES.md#in-the-game)) instead of placeholder
 boxes and cylinders: 38 handles on the foot cradle, the foot rig's console, the leg rig, the
 12 braces, the hip rig and the waist locks. The gantry's mushroom buttons are as they were.
-What each handle drives, its throw, where you stand, its lamp colours, sounds, refusals and
-cue glow are unchanged. **No player text added or changed** (the FOOT RIG sign sits 8 cm
-higher on the console's front). Play any rig stage, for example
+What each handle drives, its throw and lever length, where you stand, its lamp colours,
+sounds, refusals and cue glow are unchanged. **No player text added or changed** (the FOOT
+RIG sign sits 8 cm higher on the console's front). Play any rig stage, for example
 `./play.command -- --stage=foot`, `--stage=left_leg_dock`, `--stage=pelvis`.
 
 Automated: `foot_jig_input_test`, `foot_rig_test`, `leg_clamp_cue_test`, `leg_dock_cue_test`,
 `brace_slide_input_test`, `hip_rig_cue_test`, `leg_rig_input_test`, `leg_rig_controls_test`,
 `rig_control_kit_test`, the foot, leg and hip cylinder aim visibility tests and
 `workshop_smoke_test` pass unchanged; rig floating pieces stay 0 (`rig_support_chain_test`);
-`run_review.py` passes its data rules, the cases reading the diff and the geometry review of
-nine stages (handle sweeps included); the kit's `check.py` passes all 29 GLBs. New routine
-`rig_handle_models_test`: each handle's moving part hangs under its grip (so the cue glow shows
-on it), its grip point is on that part, and the handle with its post and lamp is within 1,500
-triangles and 4 draw calls. Inspected: close-ups from each handle's stand, at rest, held and
-cued, against the T2 concept. Not played by a person.
+`run_review.py` passes its data rules, the cases reading the diff and the geometry review
+(handle sweeps included); the kit's `check.py` passes all 29 GLBs. Routine
+`rig_handle_models_test` holds, for every handle: the part you hold hangs under its grip (on
+a lever, the knob alone, so only the knob glows); the hand is the spec's own point (levers
+0 mm off) and the model's `Hand` is within 5 mm of the aim point; the cue cone stands over
+the aim point; triangles and draw calls; something solid under every post, seat and gate
+box at each walkway height; the console's lever seats at the lever pivots. Inspected:
+close-ups from each handle's stand, at rest, held and cued, against the T2 concept. Not
+played by a person.
 
-What changed where the kit's shapes differ from the placeholders:
-- **Selectors** (table, walkways): the kit lever is 0.54 m, not 0.45. The knob is where it
-  was at the middle of the gate; at the end notches it is up to 3.6 cm further out. At rest
-  the lever leans 12° back into its notch; grabbing it brings it forward into the slot.
+Where the kit's shapes differ from the placeholders:
+- **Levers:** the hand, its arc and the lever length are the machine's own (the kit shaft
+  is drawn to that length). Only the knob glows on a cue, and the cue cone stands over it.
+- **Selectors** (table, walkways): at rest the lever hangs upright in its notch, where it
+  always was. Grabbed, it leans 15.9° toward you out of the notch into the slot (the knob
+  comes about 12 cm forward), and seats back when the machine has reached the notch.
+- **Walkway levers** stand on a deep-slate block bolted to the deck under the gate box.
 - **Fork grab handle and brace handles:** you hold the handle's bar, 5.5 cm (fork) and
   3.5 cm (braces) out from the old point. The fork's D-handle stands square to the arm,
   fitted to the sleeve's height (0.22 m): along the arm its home end would sit inside the
   carriage. The braces' clearance box follows the new handle.
-- **Plug and lock pins:** a ring pull whose middle is 3 cm out from the old knob; the pin's
-  line and snap are unchanged. The plugs' rings face their stands.
-- **Posts:** a post stands behind the valve block's back plate, not under the pivot: Core
-  prop's 11 cm, the table, walkway and cart posts 13–15 cm from where they were, with their
-  collision.
+- **Plug and lock pins:** a steel ring pull whose middle is 3 cm out from the old knob; the
+  aim point, the pin's line and its snap are unchanged. The plugs' rings face their stands.
+- **Posts:** a post stands behind an upright valve block's back plate, not under the pivot
+  (the cart's and the table's); a raked or lying block lies on a bolted slate seat (Core
+  prop, towers, leg lift, strongback clamps).
+- **Hoses:** the Core prop's post and the table lever's post carry a hose pair down their
+  back into a floor duct cover that runs 0.55 m out, away from where you stand. The cart's
+  post rides the table, so it has none; levers seated on machines get theirs with the
+  structure passes.
 - **Foot rig console:** the kit cabinet (a variant with the game's long raked levers) on the
   old footprint and collision box.
-- **Hip socket stands:** the wheel's flange bolts to the pedestal's outboard face, 7 cm
-  behind the rim (the kit's bearing is 15.5 cm deep; the hub runs against the housing). The
-  lamp post on the pedestal is gone: the wheel carries its lamp on a bracket above the rim.
+- **Hip socket stands:** the wheel's flange bolts to the pedestal's outboard face and to a
+  bearing block on its cap, 7 cm behind the rim (the kit's bearing is 15.5 cm deep; the hub
+  runs against the housing). The lamp post on the pedestal is gone: the wheel carries its
+  lamp on a bracket above the rim.
 - **Hip keel:** the T-bar is a kit model and its lamp the kit's status lamp (it was a
   4,200-triangle ball).
 
@@ -131,12 +142,14 @@ Triangles and draw calls, each handle with its post, seat and lamp:
 
 | Handle | Triangles | Draw calls |
 |---|---:|---:|
-| Jog lever on a face (Foot roll) | 1,152 | 3 |
-| Jog lever on a seat (leg lift, strongback clamps) | 1,164 | 4 |
-| Jog lever on a seat and column (Core prop, towers) | 1,296 | 4 |
+| Jog lever on a face (Foot roll) | 1,152 | 4 |
+| Jog lever on a seat (leg lift, strongback clamps) | 1,296 | 4 |
+| Jog lever on a seat and column (towers) | 1,428 | 4 |
+| Core prop: seat, column, hoses and duct | 1,704 (hose exception: 1,900) | 4 |
 | Jog lever on the kit post (leg cart) | 1,472 | 4 |
-| Console lever (foot rig, ×3) | 788 each, plus one 1,324 cabinet | 3 each, plus 1 |
-| Selector on its post (table, walkways) | 1,308 | 4 |
+| Console lever (foot rig, ×3) | 788 each, plus one 1,324 cabinet | 4 each, plus 1 |
+| Table selector on its post with hoses and duct | 1,756 (hose exception: 1,900) | 4 |
+| Walkway selector on its deck block | 988 | 4 |
 | Hand wheel (toe carriage; socket stands) | 1,492; 1,456 | 3 |
 | Toggle clamp (toe, rear) | 1,260 | **5** (handle, link and plunger each move) |
 | Fork grab handle with guide and lamp | 1,172 | 4 |
@@ -146,15 +159,18 @@ Triangles and draw calls, each handle with its post, seat and lamp:
 
 To judge in play:
 - [ ] Look: each handle against the T2 concept from where you stand to work it. Known
-  shortfalls: no hoses or floor ducts on the posts (a post with hoses is 1,900 triangles),
-  flat paint with the hangar's grain rather than the concept's edge wear, and the seats
-  under raked levers are plain slate wedges.
-- [ ] Jog levers: the arrows and the lamp on the block's top plate read from the stand on
-  every rig; the Foot roll block's arrows run across.
+  shortfalls: flat paint with the hangar's grain rather than the concept's edge wear; no
+  hoses on levers seated on machines (structure passes).
+- [ ] Jog levers: the slate valve block, its arrows and the lamp on its top plate read from
+  the stand on every rig, also on the dark roll head and under the towers; the Foot roll
+  block's arrows run across.
+- [ ] Hoses and ducts: the two duct covers (Core prop toward the pit, table lever toward the
+  rig) lie where nobody needs to walk.
 - [ ] Foot rig console: lift and drive rake toward you out of two pods, turn stands behind;
   the three lamps on the back strip pair up with their levers.
-- [ ] Selectors: the lever seating back into its notch when you let go, and coming forward
-  when you grab it, feels right; the table's uneven gate reads without labels.
+- [ ] Selectors: the lever leaning toward you out of its notch when you grab it, and
+  seating back upright when you let go, feels right; the table's uneven gate reads without
+  labels.
 - [ ] Hand wheels: the spinner knob and the lamp on its bracket above the rim read from the
   stand; the toe carriage's screw is still a plain steel rod.
 - [ ] Toggle clamps: the link and plunger move with the handle and the plunger meets the jaw.
@@ -162,29 +178,31 @@ To judge in play:
   easy to find and reads as something you slide along the arm.
 - [ ] Brace handles: the yellow plate with its black pull bar on each lock link is easy to
   find against the leg, both sides.
-- [ ] Plug and lock pins: the ring pulls read as something to hold. In the close-ups the
-  waist lock pins are partly hidden by the hip from their stands; this was not compared
+- [ ] Plug and lock pins: the steel ring pulls read as something to hold. In the close-ups
+  the waist lock pins are partly hidden by the hip from their stands; this was not compared
   with the old knob.
 - [ ] Web build: no hitch the first time a handle comes into view.
 
 Questions:
 1. **Console levers.** The kit's decision was a 0.90 m lid with 0.20 m levers; the game's
-   foot rig levers are 0.39 m and raked, and this pass may not move a hand. So the kit got a
+   foot rig levers are 0.35 m and raked, and this pass may not move a hand. So the kit got a
    second console (`console_foot_rig`) built to the game's levers. Recommended: keep it
    until the foot rig's look pass, then choose one console.
-2. **Hoses on posts.** Left off to hold the 1,500-triangle budget. Recommended: leave them
-   off, or draw them procedurally with the structure pass.
-3. **Toggle clamps take 5 draw calls,** one over the budget, because the link and plunger
+2. **Toggle clamps take 5 draw calls,** one over the budget, because the link and plunger
    move apart from the handle. Recommended: accept it (two clamps in the workshop).
 
 Edits outside `rig_controls.gd`, for the sessions rebuilding the rigs' structure:
-`foot_carrier.gd` `_hand_controls` (console boxes replaced by the kit console and an invisible
-body; the three lever specs take `"seat":"console"` and a `lamp_node`); `leg_rig_panel.gd` (the
-lift shelf and the clamps' short post now sit under each lever's kit seat; the walkway and tower
-lever blocks are the kit's, walkway specs take `"post":true`; the fork handle takes `"across"`
-and `"span"`); `hip_rig.gd` (the keel's lamp is a spec line; the wheel lamp posts are gone and
-the wheel specs take `"face"`; the plugs take `"ring"`); `passive_joint_restraints.gd` (the
-brace spec takes `"form":"brace"`; `handle_box` is the new handle's size).
+`manual_control_guidance.gd` (the cue cone stands over a kit handle's aim point);
+`foot_carrier.gd` `_hand_controls` (console boxes replaced by the kit console and an
+invisible body; the three lever specs take `"seat":"console"` and a `lamp_node`);
+`foot_jig.gd` (handle spec lines only: `lamp` is a flag, the dead `post_gap` and
+`lamp_normal` are gone, Core prop takes `"hoses"`); `leg_rig_panel.gd` (the lift shelf and
+the clamps' short post sit under each lever's kit seat; the walkway block sits under the
+gate box; the table takes `"gate":"table"` and `"hoses"`; the fork handle takes `"across"`
+and `"span"`); `hip_rig.gd` (the keel's lamp is a spec line; the wheel lamp posts are gone,
+the wheel specs take `"standoff"` and a bearing block stands on the pedestal; the plugs take
+`"ring"`); `passive_joint_restraints.gd` (the brace spec takes `"form":"brace"` and
+`"inset"`; `handle_box` is the new handle's size).
 
 ## Foot rig and sole pallets look — 2026-12-23
 

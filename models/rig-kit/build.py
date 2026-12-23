@@ -454,7 +454,8 @@ def lock_pin(parent=None, at=(0, 0, 0)):
     q.lathe("steel", (0, 0, -.08), (0, 0, 1), [(0, .012), (.004, .015), (.095, .015)], 12)
     q.lathe("steel", (0, 0, .015), (0, 0, 1), [(0, .021), (.008, .021), (.01, .018)], 12)
     q.span("steel", (-.004, -.01, .024), (.004, .01, .046))
-    q.torus("graphite", (0, 0, .06), (1, 0, 0), .024, .0055, 20, 6)
+    # A steel ring: a dark one is lost against the robot's dark sockets.
+    q.torus("steel", (0, 0, .06), (1, 0, 0), .024, .0055, 20, 6)
     pin = obj("Pin", q, (0, .07, .004), base)
     obj("Hand", None, (0, 0, .06), pin)
     return base
@@ -518,9 +519,10 @@ def jog_lever(console=False, side=False, top_lamp=False, name="JogLever"):
         c, h, r0, r_shaft, r_knob, knob = V(0, plate, 0), .026, .023, .0095, .024, .222
     else:
         back_plate(p, .15, -.115, .07, [(-.055, -.095), (.055, -.095)])
-        p.span("deep_slate", (-.07, -.05, .011), (.07, .07, .142), .004)
+        # Slate, not deep slate: the block must stand out from the near-black faces it bolts to.
+        p.span("slate", (-.07, -.05, .011), (.07, .07, .142), .004)
         for s in (-1, 1):
-            p.prism("slate", [(.011, -.05), (.011, -.1), (.1, -.05)], 'x', s*.05-.006, s*.05+.006)
+            p.prism("deep_slate", [(.011, -.05), (.011, -.1), (.1, -.05)], 'x', s*.05-.006, s*.05+.006)
         plate = .076
         p.span("steel", (-.058, .07, .017), (.058, plate, .137))
         with p.frame(move(0, .07, .077)):

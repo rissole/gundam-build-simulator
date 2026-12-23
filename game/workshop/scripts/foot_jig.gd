@@ -162,14 +162,14 @@ func _hand_controls() -> void:
 	# left). Its stand is off the head's west corner: straight in front, the
 	# 1.5 m head hides the beams (sight check, foot_jig_input_test).
 	kit.add({"id":"roll","type":"jog","label":"Foot roll","mount":self,"at":roll_lever(),"length":.45,
-		"lamp":Vector3(head_west+.14,1.3,face_z),"lamp_normal":Vector3.FORWARD,"stand":Vector3(head_west-.45,.05,face_z-.8)})
+		"lamp":true,"stand":Vector3(head_west-.45,.05,face_z-.8)})
 	game.sign_panel(self,"FOOT CRADLE",Vector3(axis.x+.25,1.22,face_z-.016),Vector2(.7,.16),26,.0015,PI)
 	# H2: the lever sticks out toward you from its post east of the pit: knob up,
 	# prop up. The post stands 0.5 m clear of the foot rolled 60° (equipment
 	# clearance) and over 0.75 m off the beams (layout limits).
 	var post := prop_post()
 	kit.add({"id":"prop","type":"jog","label":"Core prop","mount":self,"at":post,"basis":Basis(Vector3.UP,Vector3.RIGHT,Vector3.FORWARD),
-		"length":.4,"post":true,"post_gap":.1,"lamp":post+Vector3(-.07,.08,0),"stand":Vector3(17.0,.05,post.z)})
+		"length":.4,"post":true,"lamp":true,"stand":Vector3(17.0,.05,post.z)})
 	var c: Dictionary = spec.carriage
 	var beam_x: float = -float(spec.beams.x)-float(spec.beams.size[0])/2
 	var aisle := Basis(Vector3.BACK,Vector3.UP,Vector3.LEFT)
@@ -180,13 +180,13 @@ func _hand_controls() -> void:
 	var stops: Array = [0.0,float(c.offsets.build),float(c.offsets.stow)]
 	kit.add({"id":"carriage","type":"wheel","label":"Toe carriage","mount":beams,"at":hub,"basis":aisle,
 		"radius":.2,"units_per_turn":WHEEL_UNITS,"clockwise":-1.0,"range":[0.0,float(c.offsets.stow)],"detents":[float(c.offsets.build)],
-		"settle":stops,"stiff":.01,"lamp":Vector3(beam_x-.085,-.1,hub.z+.07),"stand":Vector3(axis.x-1.55,.05,hub.z+float(head.center[2]))})
+		"settle":stops,"stiff":.01,"lamp":true,"stand":Vector3(axis.x-1.55,.05,hub.z+float(head.center[2]))})
 	# H4, H5: toggles on their posts, open with the handle up, closed 110° toward you.
 	var toe := toe_toggle();var rear := rear_toggle()
 	kit.add({"id":"toe","type":"toggle","label":"Toe clamp","mount":carriage_node,"at":toe,"basis":toward,
-		"open":0.0,"closed":110.0,"length":.3,"lamp":Vector3(toe.x-.025,-.25,0),"lamp_normal":Vector3.LEFT,"stand_offset":Vector3(-.65,0,0)})
+		"open":0.0,"closed":110.0,"length":.3,"lamp":true,"stand_offset":Vector3(-.65,0,0)})
 	kit.add({"id":"clamps","type":"toggle","label":"Rear clamps","mount":beams,"at":rear,"basis":toward,
-		"open":0.0,"closed":110.0,"length":.3,"lamp":Vector3(rear.x-.025,-.25,rear.z),"lamp_normal":Vector3.LEFT,
+		"open":0.0,"closed":110.0,"length":.3,"lamp":true,
 		"stand":Vector3(axis.x-1.55,.05,rear.z+float(head.center[2]))})
 
 # ------------------------------------------------------------------ frames

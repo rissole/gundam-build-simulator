@@ -58,7 +58,7 @@ func setup(workshop: Node) -> void:
 				fixture["mount"] = mount
 				fixture["kit_id"] = "brace_"+owner+"_"+str(spec.key)+"_"+side
 				fixtures.append(fixture)
-				kit.add({"id":fixture.kit_id,"type":"grab","form":"brace","out":Vector3(out_x,0,0),"face":.06,"label":_label(fixture),"mount":mount,"weight":"light","radius":.11,
+				kit.add({"id":fixture.kit_id,"type":"grab","form":"brace","out":Vector3(out_x,0,0),"inset":.06,"label":_label(fixture),"mount":mount,"weight":"light","radius":.11,
 					"path":[Vector3(0,float(spec.parked_y),0),Vector3(0,float(spec.moving_y),0)],"lock":1.0,
 					"manual_command":"engage:"+fixture.id,"allowed":[game.runtime.node(owner)],"allow_body_hit":true,
 					"stand_fn":_brace_stand.bind(fixture)})

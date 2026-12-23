@@ -55,6 +55,39 @@ func rod(a: Vector3, b: Vector3, radius: float, finish: String, sides: int = 10)
 			for vertex in [cap[0],cap[0]+cap[2]*radius,cap[0]+cap[3]*radius]:
 				tool.set_normal(frame.basis*cap[1]);tool.add_vertex(frame*vertex)
 
+## A round hose through `points`, its corners eased, its ends capped.
+func tube(points: Array, radius: float, finish: String, sides: int = 6) -> void:
+	tool.set_color(RigKit.color(finish))
+	var path: Array = [points[0]]
+	for k in points.size()-1:
+		var a: Vector3 = points[k];var b: Vector3 = points[k+1]
+		if k > 0:path.append(a.lerp(b,.25))
+		if k < points.size()-2:path.append(a.lerp(b,.75))
+	path.append(points[-1])
+	var u := Vector3.ZERO
+	var rings: Array = []
+	for k in path.size():
+		var along: Vector3 = ((path[mini(k+1,path.size()-1)] as Vector3)-(path[maxi(k-1,0)] as Vector3)).normalized()
+		if k == 0:u = along.cross(Vector3.UP if absf(along.y) < .9 else Vector3.RIGHT)
+		u = (u-along*u.dot(along)).normalized()
+		var v := along.cross(u)
+		var ring: Array = []
+		for j in sides:ring.append(u*cos(TAU*j/sides)+v*sin(TAU*j/sides))
+		rings.append(ring)
+	for k in path.size()-1:
+		var a: Vector3 = path[k];var b: Vector3 = path[k+1]
+		for j in sides:
+			var next := (j+1)%sides
+			for pair in [[a,rings[k][j]],[b,rings[k+1][next]],[a,rings[k][next]],[a,rings[k][j]],[b,rings[k+1][j]],[b,rings[k+1][next]]]:
+				tool.set_normal(frame.basis*pair[1]);tool.add_vertex(frame*(pair[0]+pair[1]*radius))
+	var first: Vector3 = ((path[1] as Vector3)-(path[0] as Vector3)).normalized()
+	var last: Vector3 = ((path[-1] as Vector3)-(path[-2] as Vector3)).normalized()
+	for j in sides:
+		var next := (j+1)%sides
+		for cap in [[path[0],-first,rings[0][j],rings[0][next]],[path[-1],last,rings[-1][next],rings[-1][j]]]:
+			for vertex in [cap[0],cap[0]+cap[2]*radius,cap[0]+cap[3]*radius]:
+				tool.set_normal(frame.basis*cap[1]);tool.add_vertex(frame*vertex)
+
 ## A finished kit mesh (rig_kit.gd) at `xform`, which may stretch it.
 func mesh(source: Mesh, xform: Transform3D = Transform3D.IDENTITY) -> void:
 	var at := frame*xform

@@ -45,7 +45,9 @@ const RigShape = preload("res://scripts/rig_kit_shape.gd")
 ## the mount point) in the block's frame, its origin on the plate's back.
 const JOG_PLATE = [Vector3(-.075,-.115,0),Vector3(.075,-.115,0),Vector3(.075,.07,0),Vector3(-.075,.07,0)]
 const JOG_PLATE_TOP = .07
+const JOG_PORTS = [Vector3(-.09,-.078,.08),Vector3(.09,-.078,.08)]
 const SEAT_DROP = .03
+const SEAT_EAR = .028
 ## Selector: its back plate's top edge above the mount point, and the gate
 ## box's underside (what a machine's block carries it by), in the box's frame.
 const SELECTOR_PLATE_TOP = .08
@@ -54,11 +56,11 @@ const SELECTOR_UNDER = AABB(Vector3(-.07,-.06,.012),Vector3(.14,0,.158))
 const TOGGLE_THROW = 110.0
 const TOGGLE_PIVOT = Vector3(0,.1,0)
 ## Handwheel: the rim, its plane ahead of the flange's face (the kit's depth,
-## the least a spec's `face` may ask, and the depth from which the shaft
+## the least a spec's `standoff` may ask, and the depth from which the shaft
 ## shows) and of the hub's own origin, the spinner's hand out of that plane.
 const WHEEL_RIM = .185
-const WHEEL_FACE = .155
-const WHEEL_FACE_MIN = .06
+const WHEEL_STANDOFF = .155
+const WHEEL_STANDOFF_MIN = .06
 const WHEEL_SHAFT = .12
 const WHEEL_HUB = .02
 const WHEEL_SPINNER = .065
@@ -72,10 +74,8 @@ const PIN_OUT = .03
 const BRACE_HAND = .215
 const BRACE_PLATE = .12
 const TBAR = .32
-## Kit post: its control mount (height, and ahead of the post's axis). Hoses
-## are 400 triangles a post: off keeps a handle and its post inside 1,500.
+## Kit post: its control mount (height, and ahead of the post's axis).
 const POST_MOUNT = Vector3(0,.55,.05)
-const POST_HOSES = false
 const SLATE = Color("506971")
 const DEEP = Color("39464b")
 const YELLOW = Color("f6ad22")
@@ -116,22 +116,25 @@ func mat(color: Color, emissive: bool = false) -> Material:
 	return _materials[key]
 
 ## Adds one handle. Common keys: id, type, label, mount (Node3D), at, basis,
-## stand (world, where a person works it), lamp (the handle has a lamp: the
-## kit model's own; a grab handle's stands at this offset in the mount frame),
-## post (true: a post from the floor, or from the mount's deck with
-## stand_on_mount), radius (aim). `at` is the pivot and `length` the hand's
+## stand (world, where a person works it), lamp (true: the kit model's own
+## lamp is this handle's; on a grab handle, where its lamp stands in the
+## mount frame), post (true: a post from the floor, or from the mount's deck
+## with stand_on_mount), hoses (true: a floor post's hose pair runs down it
+## into a duct cover 0.55 m out behind it), radius (aim). `at` is the pivot and `length` the hand's
 ## distance from it: a kit lever's shaft is drawn to that length, so the hand
 ## and its arc are the machine's own. The kit keeps its own copy of the spec.
-## Per type: jog {throw, length, weight, seat ("face": the valve block bolts
+## Per type: jog {throw, length, weight, seat ("plate": the valve block bolts
 ## by its back plate to an upright face behind the lever, the default for an
 ## upright shaft; "wedge": it lies on a slate seat, the default for a raked or
 ## lying shaft; "console": a gate plate on a console's panel, with lamp_node
 ## the console's lamp)}, toggle {open, closed, length}, wheel {radius,
-## units_per_turn, clockwise, range, detents, screw}, selector {notches:
-## [{angle}], length}, grab {path: [Vector3], weight, lock, form ("pin",
-## "tbar", "brace"), out (which way the handle stands off its face, default
-## +y), face (how far that face is behind the path), guide, quiet_end (0 or
-## 1: no end thud there; the machine sounds its own seat)}.
+## units_per_turn, clockwise, range, detents, screw, standoff (the rim's
+## plane ahead of the face its flange bolts to)}, selector {notches:
+## [{angle}], length, gate ("table": the table's uneven gate)}, grab {path:
+## [Vector3], weight, lock, form ("pin", "tbar", "brace"), out (which way the
+## handle stands off its face, default +y), inset (how far that face is
+## behind the path), guide, quiet_end (0 or 1: no end thud there; the machine
+## sounds its own seat)}.
 func add(spec: Dictionary) -> void:
 	var id: String = spec.id
 	spec = spec.duplicate()
@@ -166,7 +169,7 @@ func add(spec: Dictionary) -> void:
 func _lens(spec: Dictionary, record: Dictionary, parent: Node3D, model: String, node: String, xform: Transform3D) -> void:
 	var lens := RigKit.lens(parent,model,node,xform)
 	lens.material_override = mat(LAMP_OFF)
-	if spec.has("lamp"):record.lamp = lens
+	if spec.has("lamp") and not (spec.lamp is bool and not spec.lamp):record.lamp = lens
 
 ## Where the person working a handle stands, in its root's frame.
 func _operator(id: String) -> Vector3:
@@ -212,7 +215,7 @@ func _base(record: Dictionary, parent: Node3D, at: Vector3, footprint: Vector2) 
 func _build_jog(spec: Dictionary, record: Dictionary) -> void:
 	var root: Node3D = record.root
 	var seat := str(spec.get("seat",""))
-	if seat.is_empty():seat = "face" if absf(root.global_basis.y.normalized().y)>.95 else "wedge"
+	if seat.is_empty():seat = "plate" if absf(root.global_basis.y.normalized().y)>.95 else "wedge"
 	# The kit model's axes in the handle frame (model +y is the shaft).
 	var back_down := Basis(Vector3(0,0,-1),Vector3.UP,Vector3(1,0,0))
 	var back_up := Basis(Vector3(0,0,1),Vector3.UP,Vector3(-1,0,0))
@@ -231,8 +234,8 @@ func _build_jog(spec: Dictionary, record: Dictionary) -> void:
 	var face := Transform3D(body,-(body*RigKit.at(model,"Lever").origin))
 	var fixed := RigShape.new();var holder: Node3D = root
 	match seat:
-		"wedge":holder = _build_seat(spec,record,fixed,JOG_PLATE.map(func(corner):return face*corner))
-		"face":
+		"wedge":holder = _build_seat(spec,record,fixed,JOG_PLATE.map(func(corner):return face*corner),JOG_PORTS.map(func(port):return face*port),face.basis*Vector3.DOWN)
+		"plate":
 			if spec.get("post",false):holder = _build_post(spec,record,fixed,face,JOG_PLATE_TOP)
 	fixed.frame = holder.global_transform.affine_inverse()*root.global_transform
 	# On a console the valve block hangs inside the cabinet: only the plate and boot show.
@@ -312,15 +315,15 @@ func _pose_linkage(record: Dictionary, p: float) -> void:
 
 ## A handwheel (kit hand_wheel): flange bearing with its lamp bracket, the
 ## spoked wheel and its spinner. The root is the middle of the rim's plane;
-## the flange's mounting face is WHEEL_FACE behind it, or `face` where the
-## machine's face is closer. Given `screw`, a steel lead screw runs on from
+## the flange's mounting face is WHEEL_STANDOFF behind it, or `standoff`
+## where the machine's face is closer. Given `screw`, a steel lead screw runs on from
 ## the flange along -z to the moving member.
 func _build_wheel(spec: Dictionary, record: Dictionary) -> void:
 	var root: Node3D = record.root
-	# The flange bolts to the face `face` behind the rim's plane: the kit's
-	# depth, or closer where the machine's face is (the hub then runs against
-	# the bearing and the shaft is left out).
-	var depth: float = clampf(float(spec.get("face",WHEEL_FACE)),WHEEL_FACE_MIN,WHEEL_FACE)
+	# The flange bolts to the face `standoff` behind the rim's plane: the
+	# kit's depth, or closer where the machine's face is (the hub then runs
+	# against the bearing and the shaft is left out).
+	var depth: float = clampf(float(spec.get("standoff",WHEEL_STANDOFF)),WHEEL_STANDOFF_MIN,WHEEL_STANDOFF)
 	var face := Transform3D(Basis.IDENTITY,Vector3(0,0,-depth))
 	RigKit.add(root,"hand_wheel","HandWheel",face)
 	_lens(spec,record,root,"hand_wheel","Lamp",face)
@@ -348,7 +351,7 @@ func _build_grab(spec: Dictionary, record: Dictionary, mount: Node3D) -> void:
 	var form := str(spec.get("form",""))
 	var along: Vector3 = ((path[1] as Vector3)-(path[0] as Vector3)).normalized()
 	var out: Vector3 = (spec.get("out",Vector3.UP if absf(along.y)<.9 else Vector3.RIGHT) as Vector3).normalized()
-	var face: float = spec.get("face",.04)
+	var inset: float = spec.get("inset",.04)
 	if spec.get("guide",true) and not form in ["pin","brace"]:
 		var guide := RigShape.new()
 		for k in path.size()-1:guide.rod(path[k],path[k+1],.012,"steel")
@@ -369,7 +372,7 @@ func _build_grab(spec: Dictionary, record: Dictionary, mount: Node3D) -> void:
 		"brace":
 			# The plate's back is on the link's face; the bar stands square to the stroke.
 			var bar_axis := out.cross(along).normalized()
-			record.grip.position = out*(BRACE_HAND-BRACE_PLATE-face)
+			record.grip.position = out*(BRACE_HAND-BRACE_PLATE-inset)
 			_mark_hand(record,RigKit.add(record.grip,"brace_slide","Handle",Transform3D(Basis(out,bar_axis.cross(out),bar_axis),-out*BRACE_HAND)),"brace_slide","Handle")
 		_:
 			# The feet stand on the face. The bar runs along the path, or square
@@ -377,9 +380,9 @@ func _build_grab(spec: Dictionary, record: Dictionary, mount: Node3D) -> void:
 			# length; `span` fits that length to the face.
 			var bar_axis := out.cross(along).normalized() if spec.get("across",false) else along
 			var stretch := Basis.from_scale(Vector3(float(spec.get("span",GRAB_SPAN))/GRAB_SPAN,1,1))
-			record.grip.position = out*(GRAB_HAND-face)
+			record.grip.position = out*(GRAB_HAND-inset)
 			_mark_hand(record,RigKit.add(record.grip,"grab_handle","GrabHandle",Transform3D(Basis(bar_axis,out.cross(bar_axis).normalized(),out)*stretch,-out*GRAB_HAND)),"grab_handle","GrabHandle")
-	if spec.has("lamp"):_build_lamp(spec,record,spec.get("lamp_mount",mount))
+	if spec.get("lamp") is Vector3:_build_lamp(spec,record,spec.get("lamp_mount",mount))
 
 ## The slate seat under a raked or lying valve block, gathered into `shape`:
 ## the block's back plate's outline carried straight down to a level
@@ -388,7 +391,7 @@ func _build_grab(spec: Dictionary, record: Dictionary, mount: Node3D) -> void:
 ## root frame. Returns the upright node that carries the piece. The seat's box
 ## (in the mount's frame) is the record's `wedge`: the machine bolts its own
 ## bracket under it.
-func _build_seat(spec: Dictionary, record: Dictionary, shape: RigShape, plate: Array) -> Node3D:
+func _build_seat(spec: Dictionary, record: Dictionary, shape: RigShape, plate: Array, ports: Array, port_out: Vector3) -> Node3D:
 	var root: Node3D = record.root
 	var corners: Array = plate.map(func(corner):return root.global_transform*corner)
 	var low := INF;var middle := Vector3.ZERO
@@ -403,9 +406,43 @@ func _build_seat(spec: Dictionary, record: Dictionary, shape: RigShape, plate: A
 	var box := AABB(top[0],Vector3.ZERO)
 	for corner in top:box = box.expand(corner).expand(Vector3(corner.x,under,corner.z))
 	record["wedge"] = (root.get_parent() as Node3D).global_transform.affine_inverse()*(carrier.global_transform*box)
-	if post:_column(shape,carrier,record,under)
+	# A bolted seat, not a bare block: a base flange with four bolts under the
+	# wedge and a gusset plate up each side.
+	var across: Vector3 = (top[1] as Vector3)-(top[0] as Vector3);across.y = 0;across = across.normalized()
+	var foot: Array = top.map(func(corner):return Vector3(corner.x,under,corner.z))
+	shape.prism([foot[0]-across*SEAT_EAR,foot[1]+across*SEAT_EAR,foot[2]+across*SEAT_EAR,foot[3]-across*SEAT_EAR],Vector3(0,.012,0),"deep_slate")
+	for side in [[0,3,-1.0],[1,2,1.0]]:
+		var a: Vector3 = foot[side[0]];var b: Vector3 = foot[side[1]];var out: Vector3 = across*float(side[2])
+		for share in [.2,.8]:
+			var bolt: Vector3 = a.lerp(b,share)+out*SEAT_EAR*.5+Vector3(0,.012,0)
+			shape.rod(bolt,bolt+Vector3(0,.008,0),.008,"steel",6)
+		var lift := Vector3(0,.013,0)
+		shape.prism([a+lift,b+lift,(top[side[1]] as Vector3).lerp(b,.12),(top[side[0]] as Vector3).lerp(a,.12)],out*.006,"deep_slate")
+	if post:
+		_column(shape,carrier,record,under)
+		if spec.get("hoses",false):
+			var to_carrier: Transform3D = carrier.global_transform.affine_inverse()*root.global_transform
+			var away: Vector3 = carrier.global_position-stand(str(spec.id));away.y = 0
+			_hoses(shape,ports.map(func(port):return to_carrier*port),to_carrier.basis*port_out,away.normalized(),under)
 	else:_base(record,carrier,Vector3(box.get_center().x,under,box.get_center().z),Vector2(box.size.x,box.size.z))
 	return carrier
+
+## A floor post's hose pair, gathered into `shape` (design language B3: you
+## can follow a handle to its actuator): from the valve block's two `ports`
+## (leaving along `out`) down the column's back, the side `away` from the
+## operator, under a band clamp, into a floor duct cover that runs 0.55 m out
+## from the column's axis. All in the column's own upright frame, `top` its height.
+func _hoses(shape: RigShape, ports: Array, out: Vector3, away: Vector3, top: float) -> void:
+	var across := Vector3.UP.cross(away)
+	for k in ports.size():
+		var port: Vector3 = ports[k]
+		var side: float = signf(port.dot(across)) if absf(port.dot(across))>.01 else float(k*2-1)
+		var back: Vector3 = away*.068+across*side*.03
+		shape.tube([port,port+out*.05,back+Vector3(0,minf(port.y,top)-.14,0),back+Vector3(0,.2,0),
+			away*.17+across*side*.06+Vector3(0,.07,0),away*.26+across*side*.06+Vector3(0,.03,0)],.012,"rubber")
+	shape.box(Transform3D(Basis(across,Vector3.UP,away),away*.066+Vector3(0,.3,0)),Vector3(.11,.022,.036),"steel")
+	shape.box(Transform3D(Basis(across,Vector3.UP,away),away*.355+Vector3(0,.0225,0)),Vector3(.22,.045,.39),"deep_slate")
+	shape.box(Transform3D(Basis(across,Vector3.UP,away),away*.355+Vector3(0,.003,0)),Vector3(.26,.006,.39),"deep_slate")
 
 ## A slate SHS 100 column from the carrier's foot up to `top`, on a deep-slate
 ## base plate with four anchors, a cap plate under what it carries. Solid.
@@ -436,7 +473,7 @@ func _build_post(spec: Dictionary, record: Dictionary, shape: RigShape, face: Tr
 	var post := Node3D.new();post.name = "Post";root.add_child(post)
 	post.transform = face*Transform3D(Basis.IDENTITY,Vector3(0,-height,-POST_MOUNT.z))
 	if stretch>.8 and stretch<1.2:
-		shape.mesh(RigKit.mesh("control_post",["ControlPost","Hoses"] if POST_HOSES else "ControlPost"),Transform3D(Basis.from_scale(Vector3(1,stretch,1)),Vector3.ZERO))
+		shape.mesh(RigKit.mesh("control_post",["ControlPost","Hoses","Duct"] if spec.get("hoses",false) else "ControlPost"),Transform3D(Basis.from_scale(Vector3(1,stretch,1)),Vector3.ZERO))
 		_post_body(post,record,Transform3D(Basis.IDENTITY,Vector3(0,height*.5+.04,0)),height+.08)
 	else:_column(shape,post,record,height+plate_top)
 	return post

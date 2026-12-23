@@ -149,8 +149,8 @@ func _keel_stand() -> Vector3:
 ## trunnion line, and the hand wheel on its bearing at the trunnion's end,
 ## outboard of the +x pedestal and facing the aisle (clockwise turns the
 ## socket upright, three turns from bowl-up). Its flange bolts to that
-## pedestal's outboard face; the stand's lamp is the wheel's own, on its
-## bracket above the rim.
+## pedestal's outboard face and to the bearing block on its cap; the stand's
+## lamp is the wheel's own, on its bracket above the rim.
 func _stand(id: String, steel: Material, dark: Material) -> void:
 	var data: Dictionary=spec.stands[id]
 	var center: Vector3=_v(data.center)
@@ -161,10 +161,12 @@ func _stand(id: String, steel: Material, dark: Material) -> void:
 	stand_nodes[id]=pivot
 	var at: Vector3=center+_v(data.wheel)
 	var pedestal: float=center.x+float(data.half_span)
-	var post_top: float=center.y+.32
+	# The bearing block: the pedestal carried up behind the wheel's flange and
+	# lamp bracket, which stand above the trunnion line.
+	game.box(self,Vector3(pedestal,center.y+.135,at.z),Vector3(.16,.27,.18),dark).name="WheelBearing_"+id
 	kit.add({"id":"stand_"+id.get_slice("_",2),"type":"wheel","label":"Socket stand","mount":self,"at":at,
-		"basis":Basis(Vector3.FORWARD,Vector3.UP,Vector3.RIGHT),"radius":.2,"units_per_turn":1.0/3.0,"clockwise":1.0,"face":at.x-pedestal-.08,
-		"range":[0.0,1.0],"settle":[0.0,1.0],"lamp":Vector3(pedestal,post_top,center.z-.11),"stand":Vector3(at.x+.8,.05,at.z)})
+		"basis":Basis(Vector3.FORWARD,Vector3.UP,Vector3.RIGHT),"radius":.2,"units_per_turn":1.0/3.0,"clockwise":1.0,"standoff":at.x-pedestal-.08,
+		"range":[0.0,1.0],"settle":[0.0,1.0],"lamp":true,"stand":Vector3(at.x+.8,.05,at.z)})
 
 func _rack(dark: Material) -> void:
 	for id in spec.rack:
