@@ -98,12 +98,13 @@ higher on the console's front). Play any rig stage, for example
 Automated: `foot_jig_input_test`, `foot_rig_test`, `leg_clamp_cue_test`, `leg_dock_cue_test`,
 `brace_slide_input_test`, `hip_rig_cue_test`, `leg_rig_input_test`, `leg_rig_controls_test`,
 `rig_control_kit_test`, the foot, leg and hip cylinder aim visibility tests and
-`workshop_smoke_test` pass unchanged; rig floating pieces stay 0 (`rig_support_chain_test`); `run_review.py`
-passes its data rules, the cases reading the diff and the geometry review of nine stages
-(handle sweeps included); the kit's `check.py` passes all 29 GLBs. New routine `rig_handle_models_test`: each handle's moving part hangs
-under its grip (so the cue glow shows on it), its grip point is on that part, and the handle
-with its post and lamp is within 1,500 triangles and 4 draw calls. Inspected: close-ups from
-each handle's stand, at rest, held and cued, against the T2 concept. Not played by a person.
+`workshop_smoke_test` pass unchanged; rig floating pieces stay 0 (`rig_support_chain_test`);
+`run_review.py` passes its data rules, the cases reading the diff and the geometry review of
+nine stages (handle sweeps included); the kit's `check.py` passes all 29 GLBs. New routine
+`rig_handle_models_test`: each handle's moving part hangs under its grip (so the cue glow shows
+on it), its grip point is on that part, and the handle with its post and lamp is within 1,500
+triangles and 4 draw calls. Inspected: close-ups from each handle's stand, at rest, held and
+cued, against the T2 concept. Not played by a person.
 
 What changed where the kit's shapes differ from the placeholders:
 - **Selectors** (table, walkways): the kit lever is 0.54 m, not 0.45. The knob is where it
@@ -136,7 +137,7 @@ Triangles and draw calls, each handle with its post, seat and lamp:
 | Jog lever on the kit post (leg cart) | 1,472 | 4 |
 | Console lever (foot rig, ×3) | 788 each, plus one 1,324 cabinet | 3 each, plus 1 |
 | Selector on its post (table, walkways) | 1,308 | 4 |
-| Hand wheel (toe carriage, socket stands) | 1,492 | 3 |
+| Hand wheel (toe carriage; socket stands) | 1,492; 1,456 | 3 |
 | Toggle clamp (toe, rear) | 1,260 | **5** (handle, link and plunger each move) |
 | Fork grab handle with guide and lamp | 1,172 | 4 |
 | Keel T-bar with lamp | 996 | 3 |
@@ -177,14 +178,13 @@ Questions:
    move apart from the handle. Recommended: accept it (two clamps in the workshop).
 
 Edits outside `rig_controls.gd`, for the sessions rebuilding the rigs' structure:
-`foot_carrier.gd` `_hand_controls` (console boxes replaced by the kit console and an
-invisible body; the three lever specs take `"seat":"console"` and a `lamp_node`);
-`leg_rig_panel.gd` (the lift shelf and the clamps' short post now sit under each lever's
-kit seat; the walkway and tower lever blocks are the kit's, walkway specs take
-`"post":true`; the fork handle takes `"across"` and `"span"`); `hip_rig.gd` (the keel's
-lamp is a spec line; the wheel lamp posts are gone and the wheel specs take `"face"`; the
-plugs take `"ring"`); `passive_joint_restraints.gd`
-(the brace spec takes `"form":"brace"`; `handle_box` is the new handle's size).
+`foot_carrier.gd` `_hand_controls` (console boxes replaced by the kit console and an invisible
+body; the three lever specs take `"seat":"console"` and a `lamp_node`); `leg_rig_panel.gd` (the
+lift shelf and the clamps' short post now sit under each lever's kit seat; the walkway and tower
+lever blocks are the kit's, walkway specs take `"post":true`; the fork handle takes `"across"`
+and `"span"`); `hip_rig.gd` (the keel's lamp is a spec line; the wheel lamp posts are gone and
+the wheel specs take `"face"`; the plugs take `"ring"`); `passive_joint_restraints.gd` (the
+brace spec takes `"form":"brace"`; `handle_box` is the new handle's size).
 
 ## Foot rig and sole pallets look — 2026-12-23
 
