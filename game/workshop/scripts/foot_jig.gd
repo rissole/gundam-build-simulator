@@ -1,24 +1,27 @@
 extends CraneParticipant
-## The foot rig's build jig (FA-02 frame-up foot, design/legs/foot-and-ankle/build-design.md).
-## An engine-stand roll head beyond the toe carries two clamp beams with the rear
-## jaws and a toe carriage; a core prop rises through the frame centre. One
-## hand control per mechanism, beside it (rig control kit, rig_controls.gd): a
-## roll lever on the roll head and a prop lever on its post (spring-centred jog
-## levers that run to the next stop), the toe carriage's handwheel on the
-## carriage (rack and pinion: you are the motor), and toggle handles for the rear
-## clamps (one linkage for all four jaws) and the toe clamp. The sole
-## support is the foot carrier's own mechanism; this jig only reads it.
+## The Foot cradle: the foot rig's build fixture (FA-02 frame-up foot,
+## design/legs/foot-and-ankle/build-design.md). A roll head beyond the toe
+## carries two clamp beams with the rear jaws and a toe carriage; a core prop
+## rises through the frame centre. One hand control per mechanism, beside it
+## (rig control kit, rig_controls.gd): a roll lever on the roll head and a prop
+## lever on its post (spring-centred jog levers that run to the next stop), the
+## toe carriage's handwheel on its lead screw (you are the motor), and toggle
+## handles for the rear clamps (one linkage for all four jaws) and the toe
+## clamp. The sole support is the foot carrier's own mechanism; this cradle
+## only reads it. This script keeps the mechanism, its state and its solids;
+## foot_cradle_look.gd draws the structure.
 ## The prop and the carriage hold two subassemblies as stations while the player
 ## builds them (the ankle ring, the forefoot frame); reaching the pin line or
 ## JOINED seats them in the foot. Opening the rear clamps over a raised sole
 ## support hands the foot to the carrier. Placement rules (underside work with
-## the jig rolled, ring work at PREP) refuse only the placement; gates on later
+## the cradle rolled, ring work at PREP) refuse only the placement; gates on later
 ## slots hold the controls their slots depend on.
 signal changed
 const Layout = preload("res://scripts/hangar_layout.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 const RigTarget = preload("res://scripts/rig_target.gd")
 const EquipmentButton = preload("res://scripts/equipment_button.gd")
+const Look = preload("res://scripts/foot_cradle_look.gd")
 const SAVE_SHAPE = 1
 ## Hand controls and the actions (automation's and the manual's) each one works.
 const KIT = {"roll":["roll+","roll-"],"prop":["prop+","prop-"],"carriage":["carriage+","carriage-"],"clamps":["clamps"],"toe":["toe"]}
@@ -62,6 +65,8 @@ var roll_pivot: Node3D
 var beams: Node3D
 var carriage_node: Node3D
 var prop_node: Node3D
+## The toe carriage's lead screw: it turns with the carriage's travel.
+var lead_screw: MeshInstance3D
 var prop_station: Node3D
 var carriage_station: Node3D
 var ghost: Node3D
@@ -88,43 +93,23 @@ func _follow_guidance() -> void:
 	if guide is Object and guide.has_signal("objective_changed"):guide.objective_changed.connect(_refresh);_refresh()
 
 # ------------------------------------------------------------------ geometry
+## The mechanism's frames and solids. The cradle's collision is these boxes
+## only (the roll head, both clamp beams, the toe carriage bar) plus the kit
+## table's in the blockout; foot_cradle_look.gd draws everything.
 func _build() -> void:
-	var steel = game.material(Color("506971"),.45)
-	var yellow = game.material(Color("e8b46b"),.3)
-	var dark = game.material(Color("263a43"),.4)
 	var head: Dictionary = spec.head
-	_solid(self,"FootJigRollHead",AssemblyRuntime.vec(head.center),AssemblyRuntime.vec(head.size),dark)
+	_solid(self,"FootJigRollHead",AssemblyRuntime.vec(head.center),AssemblyRuntime.vec(head.size))
 	roll_pivot = Node3D.new();roll_pivot.name = "FootJigRoll";add_child(roll_pivot)
 	roll_pivot.position = Vector3(axis.x,axis.y,float(head.center[2]))
-	game.box(roll_pivot,Vector3(0,0,.3),Vector3(float(head.disc)*2,float(head.disc)*2,.1),yellow)
 	beams = Node3D.new();beams.name = "ClampBeams";roll_pivot.add_child(beams)
 	var b: Dictionary = spec.beams
 	var length: float = float(b.z[1])-float(b.z[0])
 	var zc: float = (float(b.z[0])+float(b.z[1]))/2-float(head.center[2])
-	for side in [-1,1]:
-		_solid(beams,"ClampBeam",Vector3(side*float(b.x),float(b.y),zc),Vector3(float(b.size[0]),float(b.size[1]),length),steel)
-		for z in spec.rear_jaws.z:
-			# Jaws are visual: they grip the rails' outer faces, where the cradle and pads mate.
-			var jaw = game.box(beams,Vector3(side*float(spec.rear_jaws.x),float(spec.rear_jaws.y),float(z)-float(head.center[2])),AssemblyRuntime.vec(spec.rear_jaws.size),yellow);jaw.name = "RearJaw"
-			rear_jaws.append({"node":jaw,"closed":jaw.position,"out":Vector3(side*.06,0,0)})
-			# A slide block seats the jaw on its beam; it moves with the jaw.
-			var drop: float = float(spec.rear_jaws.y)-float(spec.rear_jaws.size[1])/2-(float(b.y)+float(b.size[1])/2)
-			game.box(jaw,Vector3(0,-float(spec.rear_jaws.size[1])/2-drop/2,0),Vector3(.09,drop+.002,.2),dark).name = "JawSlide"
-	# The beams hang from a yellow strongback plate bolted across the roll disc.
-	game.box(beams,Vector3(0,float(b.y)+.055,.39),Vector3(2*float(b.x)+float(b.size[0]),.25,.08),yellow).name = "BeamStrongback"
+	for side in [-1,1]:_solid(beams,"ClampBeam",Vector3(side*float(b.x),float(b.y),zc),Vector3(float(b.size[0]),float(b.size[1]),length))
 	carriage_node = Node3D.new();carriage_node.name = "ToeCarriage";beams.add_child(carriage_node)
 	var c: Dictionary = spec.carriage
-	_solid(carriage_node,"ToeCarriageBar",Vector3(0,float(c.y),0),AssemblyRuntime.vec(c.size),steel)
-	for side in [-1,1]:
-		var jaw = game.box(carriage_node,Vector3(side*float(c.jaw_x),float(c.jaw_y),0),Vector3(.1,.22,.22),yellow);jaw.name = "ToeJaw"
-		toe_jaws.append({"node":jaw,"closed":jaw.position,"out":Vector3(side*.05,0,0)})
-		var lift: float = float(c.jaw_y)-.11-(float(c.y)+float(c.size[1])/2)
-		game.box(jaw,Vector3(0,-.11-lift/2,0),Vector3(.09,lift+.002,.2),dark).name = "JawSlide"
+	_solid(carriage_node,"ToeCarriageBar",Vector3(0,float(c.y),0),AssemblyRuntime.vec(c.size))
 	prop_node = Node3D.new();prop_node.name = "CoreProp";add_child(prop_node)
-	# Plate and posts: the posts' tops meet the ring's and adapter's undersides at the pin line.
-	var p: Dictionary = spec.prop
-	for pad in p.pads:game.box(prop_node,AssemblyRuntime.vec(pad.center),AssemblyRuntime.vec(pad.size),yellow)
-	game.box(prop_node,Vector3(0,float(p.column_top)-1.0,0),Vector3(float(p.column),2.0,float(p.column)),steel)
 	# Stations hold the subassemblies the player builds on the rig.
 	prop_station = Node3D.new();prop_station.name = "FootPropStation";add_child(prop_station)
 	carriage_station = Node3D.new();carriage_station.name = "FootCarriageStation";add_child(carriage_station)
@@ -133,15 +118,36 @@ func _build() -> void:
 		pair[0].set_meta("station_error",station_error.bind(pair[1]))
 		pair[0].set_meta("work_volume",Vector3.ONE*3.0);pair[0].set_meta("work_radius",1.5)
 		game.stations[pair[1]] = pair[0]
+	# The look draws the pit plate and the kit table: their blockout boxes
+	# stay only as collision (the table) and as the sole support's pit records.
+	var blockout = layout.get("blockout") if layout != null else null
+	if blockout != null:
+		for id in blockout.pieces:
+			if str(id)=="foot_kit_table" or str(id).begins_with("foot_sole_pit"):blockout.pieces[id].visual.visible = false
+	Look.new().build(self)
 	_hand_controls()
 
-func _solid(parent: Node3D, id: String, at: Vector3, size: Vector3, mat: Material) -> MeshInstance3D:
-	var visual = game.box(parent,at,size,mat,true);visual.name = id
-	var body: StaticBody3D = parent.get_child(parent.get_child_count()-1);body.name = id+"Collision"
+func _solid(parent: Node3D, id: String, at: Vector3, size: Vector3) -> void:
+	var body := StaticBody3D.new();parent.add_child(body);body.name = id+"Collision";body.position = at
+	var shape := CollisionShape3D.new();shape.shape = BoxShape3D.new();shape.shape.size = size;body.add_child(shape)
 	# Refusals name what a carried part hits (player_names.gd).
 	body.set_meta("player_name",{"ClampBeam":"rear clamp","ToeCarriageBar":"toe carriage"}.get(id,"Foot cradle"))
 	hardware.append(body.get_rid());solids.append(body)
-	return visual
+
+## Where the handles sit (foot design H1-H5). The look builds what each bolts to.
+## H1's pivot, on the roll head's toe-end face at its west corner (world).
+func roll_lever() -> Vector3:
+	var head: Dictionary = spec.head
+	return Vector3(float(head.center[0])-float(head.size[0])/2+.14,.62,float(head.center[2])-float(head.size[2])/2-.075)
+## H2's pivot, on its post east of the pit (world).
+func prop_post() -> Vector3:return Vector3(16.1,1.0,float(spec.prop.z))
+## H3's hub, off the west beam's outer face (beam frame).
+func wheel_hub() -> Vector3:
+	return Vector3(-float(spec.beams.x)-float(spec.beams.size[0])/2-.25,-.2,float(spec.carriage.z_joined)+.4-float(spec.head.center[2]))
+## H4's pivot on the toe carriage (carriage frame) and H5's between the west rear jaws (beam frame).
+func toe_toggle() -> Vector3:return Vector3(-.9,-.05,0)
+func rear_toggle() -> Vector3:
+	return Vector3(-.9,-.05,(float(spec.rear_jaws.z[0])+float(spec.rear_jaws.z[1]))/2-float(spec.head.center[2]))
 
 ## The hand controls (rig design language A5, A9; foot design H1-H5), each on or
 ## beside what it moves. Stands are where a person works them; tests aim from there.
@@ -154,57 +160,33 @@ func _hand_controls() -> void:
 	# the knob swings across your view the way the foot's top rolls (+x, your
 	# left). Its stand is off the head's west corner: straight in front, the
 	# 1.5 m head hides the beams (sight check, foot_jig_input_test).
-	kit.add({"id":"roll","type":"jog","label":"Foot roll","mount":self,"at":Vector3(head_west+.14,.62,face_z-.075),"length":.45,
+	kit.add({"id":"roll","type":"jog","label":"Foot roll","mount":self,"at":roll_lever(),"length":.45,
 		"lamp":Vector3(head_west+.14,1.3,face_z),"lamp_normal":Vector3.FORWARD,"stand":Vector3(head_west-.45,.05,face_z-.8)})
 	game.sign_panel(self,"FOOT CRADLE",Vector3(axis.x+.25,1.22,face_z-.016),Vector2(.7,.16),26,.0015,PI)
 	# H2: the lever sticks out toward you from its post east of the pit: knob up,
 	# prop up. The post stands 0.5 m clear of the foot rolled 60° (equipment
 	# clearance) and over 0.75 m off the beams (layout limits).
-	var prop_post := Vector3(16.1,1.0,float(spec.prop.z))
-	kit.add({"id":"prop","type":"jog","label":"Core prop","mount":self,"at":prop_post,"basis":Basis(Vector3.UP,Vector3.RIGHT,Vector3.FORWARD),
-		"length":.4,"post":true,"post_gap":.1,"lamp":prop_post+Vector3(-.07,.08,0),"stand":Vector3(17.0,.05,prop_post.z)})
+	var post := prop_post()
+	kit.add({"id":"prop","type":"jog","label":"Core prop","mount":self,"at":post,"basis":Basis(Vector3.UP,Vector3.RIGHT,Vector3.FORWARD),
+		"length":.4,"post":true,"post_gap":.1,"lamp":post+Vector3(-.07,.08,0),"stand":Vector3(17.0,.05,post.z)})
 	var c: Dictionary = spec.carriage
-	var b: Dictionary = spec.beams
-	var beam_x: float = -float(b.x)-float(b.size[0])/2
+	var beam_x: float = -float(spec.beams.x)-float(spec.beams.size[0])/2
 	var aisle := Basis(Vector3.BACK,Vector3.UP,Vector3.LEFT)
 	var toward := Basis(Vector3.LEFT,Vector3.UP,Vector3.FORWARD)
 	# H3: the handwheel on a gearbox on the west beam faces the aisle; clockwise
 	# winds the carriage toward JOINED along the lead screw. The hinge stays in view.
-	var hub_z: float = float(c.z_joined)+.4-float(head.center[2])
+	var hub := wheel_hub()
 	var stops: Array = [0.0,float(c.offsets.build),float(c.offsets.stow)]
-	kit.add({"id":"carriage","type":"wheel","label":"Toe carriage","mount":beams,"at":Vector3(beam_x-.25,-.2,hub_z),"basis":aisle,
+	kit.add({"id":"carriage","type":"wheel","label":"Toe carriage","mount":beams,"at":hub,"basis":aisle,
 		"radius":.2,"units_per_turn":WHEEL_UNITS,"clockwise":-1.0,"range":[0.0,float(c.offsets.stow)],"detents":[float(c.offsets.build)],
-		"settle":stops,"stiff":.01,"lamp":Vector3(beam_x-.085,-.1,hub_z+.07),"stand":Vector3(axis.x-1.55,.05,hub_z+float(head.center[2]))})
-	# H4, H5: toggles on L brackets, open with the handle up, closed 110° toward you.
-	kit.add({"id":"toe","type":"toggle","label":"Toe clamp","mount":carriage_node,"at":Vector3(-.9,-.05,0),"basis":toward,
-		"open":0.0,"closed":110.0,"length":.3,"lamp":Vector3(-.925,-.25,0),"lamp_normal":Vector3.LEFT,"stand_offset":Vector3(-.65,0,0)})
-	var shaft_z: float = (float(spec.rear_jaws.z[0])+float(spec.rear_jaws.z[1]))/2-float(head.center[2])
-	kit.add({"id":"clamps","type":"toggle","label":"Rear clamps","mount":beams,"at":Vector3(-.9,-.05,shaft_z),"basis":toward,
-		"open":0.0,"closed":110.0,"length":.3,"lamp":Vector3(-.925,-.25,shaft_z),"lamp_normal":Vector3.LEFT,
-		"stand":Vector3(axis.x-1.55,.05,shaft_z+float(head.center[2]))})
-	_mechanism_dressing(head,c,beam_x,shaft_z,hub_z)
-
-## What the handles drive, visible from their stands: an L bracket under each
-## toggle, the rear clamps' linkage along the west beam to both jaws, the
-## wheel's gearbox and the lead screw to a nut block on the carriage.
-func _mechanism_dressing(head: Dictionary, c: Dictionary, beam_x: float, shaft_z: float, hub_z: float) -> void:
-	var steel = game.material(Color("b3b9bf"),.55)
-	var slate = game.material(Color("506971"))
-	var y: float = float(spec.beams.y)
-	var bar: float = -float(c.size[0])/2
-	# [parent, the face the arm bolts to, z, arm height]: the toe clamp's arm sits on
-	# top of the carriage bar, clear of the lead screw.
-	for pair in [[beams,beam_x,shaft_z,y,"RearClamp"],[carriage_node,bar,0.0,float(c.y)+.09,"ToeClamp"]]:
-		var face: float = pair[1];var arm: float = pair[3]
-		game.box(pair[0],Vector3((face-.93)/2,arm,pair[2]),Vector3(face+.93,.06,.1),slate).name = pair[4]+"Arm"
-		game.box(pair[0],Vector3(-.9,(arm-.03-.05)/2,pair[2]),Vector3(.05,-.05-arm+.03,.08),slate).name = pair[4]+"Bracket"
-	var jaw_z: Array = spec.rear_jaws.z.map(func(z):return float(z)-float(head.center[2]))
-	game.box(beams,Vector3(beam_x-.015,y+.07,shaft_z),Vector3(.03,.03,absf(jaw_z[1]-jaw_z[0])),steel).name = "RearClampLinkage"
-	game.box(beams,Vector3(beam_x-.085,-.285,hub_z),Vector3(.17,.37,.24),slate).name = "CarriageGearbox"
-	var stow_z: float = float(c.z_joined)-float(c.offsets.stow)-float(head.center[2])
-	var screw := Vector2(stow_z-.18,hub_z-.12)
-	game.box(beams,Vector3(beam_x-.02,y+.02,(screw.x+screw.y)/2),Vector3(.036,.036,screw.y-screw.x),steel).name = "CarriageLeadScrew"
-	game.box(carriage_node,Vector3(bar-.03,float(c.y)+.02,-.1),Vector3(.07,.09,.12),slate).name = "CarriageNut"
+		"settle":stops,"stiff":.01,"lamp":Vector3(beam_x-.085,-.1,hub.z+.07),"stand":Vector3(axis.x-1.55,.05,hub.z+float(head.center[2]))})
+	# H4, H5: toggles on their posts, open with the handle up, closed 110° toward you.
+	var toe := toe_toggle();var rear := rear_toggle()
+	kit.add({"id":"toe","type":"toggle","label":"Toe clamp","mount":carriage_node,"at":toe,"basis":toward,
+		"open":0.0,"closed":110.0,"length":.3,"lamp":Vector3(toe.x-.025,-.25,0),"lamp_normal":Vector3.LEFT,"stand_offset":Vector3(-.65,0,0)})
+	kit.add({"id":"clamps","type":"toggle","label":"Rear clamps","mount":beams,"at":rear,"basis":toward,
+		"open":0.0,"closed":110.0,"length":.3,"lamp":Vector3(rear.x-.025,-.25,rear.z),"lamp_normal":Vector3.LEFT,
+		"stand":Vector3(axis.x-1.55,.05,rear.z+float(head.center[2]))})
 
 # ------------------------------------------------------------------ frames
 func roll_transform(degrees: float = roll_deg) -> Transform3D:
@@ -662,6 +644,8 @@ func _pose() -> void:
 		body.force_update_transform()
 		PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
 	for id in ["clamps","toe"]:kit_pose(id,kit.param(id) if kit!=null else kit_value(id))
+	# One turn of the screw per turn of the wheel: its thread stays in the nut.
+	if lead_screw!=null:lead_screw.rotation.z = TAU*carriage/WHEEL_UNITS
 	_refresh()
 
 func _place(id: String, pose: Transform3D, station: Node3D) -> void:
