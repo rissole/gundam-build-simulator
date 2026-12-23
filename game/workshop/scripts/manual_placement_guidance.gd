@@ -58,10 +58,8 @@ var assembly_signature := ""
 ## The glows on the cued pickup sources (a bin's drawer or shelf part, a loose
 ## part), one per entry of `sources`, in its order.
 var source_outlines: Array[Node3D] = []
-## The glow on the source the marker points at (the first of source_outlines).
-var source_outline: Node3D
-## Every source the trip still fetches from this frame, nearest first ([] when
-## none); `source` is the first, the one the marker points at ({} when none).
+## Every source the trip still fetches from this frame, in trip order ([] when
+## none); `source` is the nearest, the one the marker points at ({} when none).
 var sources: Array[Dictionary] = []
 var source: Dictionary = {}
 ## Kind -> whether its bin has stock, until the model next changes: the bin
@@ -88,7 +86,6 @@ func setup(workshop: Node) -> void:
 		outline.outline_material = source_glow
 		add_child(outline)
 		source_outlines.append(outline)
-	source_outline = source_outlines[0]
 	if game.model.has_signal("changed"):
 		game.model.changed.connect(func():_stocked.clear())
 		_keep_stock = true
@@ -215,8 +212,10 @@ func batch_slots(step: Dictionary) -> Array[Dictionary]:
 		elif not (i<ticked.size() and bool(ticked[i])):break
 	return result
 
-## Every place the trip for batch_slots() still fetches from, nearest first; []
-## once the player carries it all. Under the carry rules: every pocket kind at
+## Every place the trip for batch_slots() still fetches from, in trip order
+## (the hand part first, as it goes in first, then the pocket kinds in the order
+## the trip needs them), so each keeps its glow as the player moves; [] once the
+## player carries it all. Under the carry rules: every pocket kind at
 ## once (a pocket per kind, STACK_LIMIT to a stack), and one hand part or build
 ## (one pair of hands), and only the current objective's whose connection could
 ## take it now: nothing comes out of a pocket while the hands are full, so the
@@ -256,9 +255,11 @@ func pickup_sources() -> Array[Dictionary]:
 			reachable[sid] = true
 			grew = true
 	# Pocket kinds (in the order the trip first needs them) -> pieces it takes,
-	# and which of them could go in now; the current objective's hand parts and
-	# builds (-> their milestone) ready now, and all it still takes in the hands.
+	# which of them the current objective takes and which could go in now; the
+	# current objective's hand parts and builds (-> their milestone) ready now,
+	# and all it still takes in the hands.
 	var pocket_need := {}
+	var pocket_current := {}
 	var fits_now := {}
 	var hand_kinds := {}
 	var hand_builds := {}
@@ -269,7 +270,9 @@ func pickup_sources() -> Array[Dictionary]:
 		var carry := "hand" if slot.has("assembly") else _carry(what)
 		if carry=="equipment":continue
 		if carry=="pocket":
-			if reachable.has(sid):pocket_need[what] = int(pocket_need.get(what,0))+1
+			if reachable.has(sid):
+				pocket_need[what] = int(pocket_need.get(what,0))+1
+				if in_current.has(sid):pocket_current[what] = true
 			if ready.has(sid):fits_now[what] = true
 			continue
 		if not in_current.has(sid):continue
@@ -278,16 +281,15 @@ func pickup_sources() -> Array[Dictionary]:
 		if slot.has("assembly"):hand_builds[what] = str(slot.get("milestone",""))
 		else:hand_kinds[what] = true
 	var eye: Vector3 = game.camera.global_position
-	for kind in _pocket_fetch(pocket_need,fits_now):
-		var nearest := _nearest(_part_sources(kind),eye)
-		if not nearest.is_empty():found.append(nearest)
 	if not (hand_kinds.is_empty() and hand_builds.is_empty()) and not _holds(hand_wanted):
 		var candidates: Array[Dictionary] = []
 		for kind in hand_kinds:candidates.append_array(_part_sources(kind))
 		candidates.append_array(_build_sources(hand_builds))
 		var nearest := _nearest(candidates,eye)
 		if not nearest.is_empty():found.append(nearest)
-	found.sort_custom(func(a,b):return eye.distance_squared_to(a.point)<eye.distance_squared_to(b.point))
+	for kind in _pocket_fetch(pocket_need,pocket_current,fits_now):
+		var nearest := _nearest(_part_sources(kind),eye)
+		if not nearest.is_empty():found.append(nearest)
 	return found
 
 ## Whether every prerequisite of `slot` is fitted, or in `also`.
@@ -296,25 +298,36 @@ func _prerequisites_met(assembly: Dictionary, slot: Dictionary, also: Dictionary
 		if str(assembly.slots.get(required,"")).is_empty() and not also.has(required):return false
 	return true
 
-## The pocket kinds of `need` (kind -> pieces) still short, that the pockets
-## can take this trip. A short kind already in a pocket tops up its stack; a new
-## kind needs an empty pocket. With every pocket full, taking a kind swaps out
-## the selected stack: harmless unless that stack is one the trip could fit now,
-## so one new kind may come then.
-func _pocket_fetch(need: Dictionary, fits_now: Dictionary) -> Array[String]:
-	var result: Array[String] = []
-	var fresh: Array[String] = []
+## The pocket kinds of `need` (kind -> pieces, in trip order) still short, that
+## the pockets can take this trip, in trip order. A short kind already in a
+## pocket tops up its stack; a new kind needs an empty pocket, the best ranked
+## first. With every pocket full, taking a kind swaps out the selected stack:
+## one new kind may come then if the trip doesn't need that stack, or if the
+## new kind ranks strictly above it. The rank is the current objective's parts
+## first, then those that could go in now, then trip order: a strict order, so
+## two kinds can never keep swapping each other out.
+func _pocket_fetch(need: Dictionary, current: Dictionary, fits_now: Dictionary) -> Array[String]:
+	var order: Array = need.keys()
+	var rank := {}
+	for i in order.size():
+		rank[order[i]] = (0 if current.has(order[i]) else 2000)+(0 if fits_now.has(order[i]) else 1000)+i
+	var chosen := {}
+	var fresh: Array = []
 	var pockets: Array = game.model.pockets
-	for kind in need:
+	for kind in order:
 		if game.model.count_at(kind,"pocket")>=mini(int(need[kind]),AssemblyModel.STACK_LIMIT):continue
-		if pockets.has(kind):result.append(kind)
+		if pockets.has(kind):chosen[kind] = true
 		else:fresh.append(kind)
+	fresh.sort_custom(func(a,b):return rank[a]<rank[b])
 	var room: int = pockets.count("")
 	if room==0 and not fresh.is_empty():
 		var selected = game.model.get("selected_pocket")
 		var swapped := str(pockets[selected]) if selected is int and selected>=0 and selected<pockets.size() else ""
-		room = 0 if fits_now.has(swapped) else 1
-	result.append_array(fresh.slice(0,room))
+		room = 1 if not rank.has(swapped) or rank[fresh[0]]<rank[swapped] else 0
+	for kind in fresh.slice(0,room):chosen[kind] = true
+	var result: Array[String] = []
+	for kind in order:
+		if chosen.has(kind):result.append(kind)
 	return result
 
 ## Whether the hands hold a part kind or build definition in `wanted`.
@@ -397,7 +410,7 @@ func update() -> void:
 	sources = pickup_sources()
 	if sources.is_empty():list = placements()
 	else:
-		source = sources[0]
+		source = _nearest(sources,game.camera.global_position)
 		for found in sources:
 			if found.has("build"):list = [found]
 	var turning := _update_turn(list)
@@ -410,7 +423,7 @@ func update() -> void:
 		if placement.has("build"):
 			_show_assembly(placement)
 			# While fetching, the marker points only at the nearest source (below).
-			if not sources.is_empty() and placement!=sources[0]:continue
+			if not sources.is_empty() and placement!=source:continue
 			for child in assembly_ghost.get_children():
 				if child.visible:_merge(assembly_ghost.global_transform*child.transform*child.mesh.get_aabb())
 			continue
@@ -424,15 +437,15 @@ func update() -> void:
 	# Every source of the trip glows; the marker points at the nearest.
 	var outline = game.get("interaction_outline")
 	var focus: Node3D = outline.focused if outline != null else null
-	for i in mini(sources.size(),source_outlines.size()):
+	for i in sources.size():
 		var found: Dictionary = sources[i]
 		if not found.has("node"):continue
 		if _previewed(found):
 			aimed = true
 			continue
 		# Pickup focus (aiming near the source) wins over the quieter cue.
-		if not (is_instance_valid(focus) and (focus==found.node or focus.is_ancestor_of(found.node))):source_outlines[i].focus(found.node)
-		if i==0:
+		if i<source_outlines.size() and not (is_instance_valid(focus) and (focus==found.node or focus.is_ancestor_of(found.node))):source_outlines[i].focus(found.node)
+		if found==source:
 			var box: Variant = Marker.bounds_of(found.node)
 			_merge(box if box is AABB else AABB(found.point,Vector3.ZERO))
 	# Aiming at a destination means it has been found; the preview takes over.

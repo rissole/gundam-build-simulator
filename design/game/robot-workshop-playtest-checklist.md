@@ -110,7 +110,10 @@ Old → new behaviour (`manual_placement_guidance.gd` `pickup_sources()`):
   comes out of a pocket while the hands are full, so the trip's hand part is the current objective's,
   and only once its connection could take it (it goes in first); a later objective's hand part is
   the next trip. With every pocket full, taking a new kind swaps out the selected stack, so one new
-  kind comes then, never in place of a stack the trip could fit now.
+  kind comes then, and only in place of a stack the trip doesn't need or one that ranks below it
+  (the current objective's parts first, then parts that could go in now, then the page's order). A
+  strict order, so two kinds can never keep swapping each other out (review fix: washers and bolts
+  did, with nine pockets in use, and the held pedestal's ghost never showed).
 
 On the real pages: leg ankle flange, 4 washers + 4 bolts: one trip, two drawers (was two trips; the
 braces after them are machine work). Hip pedestal + 8 washers + 8 bolts: one trip (was three). Foot
@@ -122,10 +125,10 @@ three).
 Text: none changed, none added. The step panel already lists every objective of the page with its
 parts, so it matches the trip, and the approved page goals still read right.
 
-Checked (automated): `manual_placement_guidance_test` (stub, 68 checks: both bins glow, cone over the
+Checked (automated): `manual_placement_guidance_test` (stub, 72 checks: both bins glow, cone over the
 nearest, a screw behind its washer comes on the same trip, the trip stops at a machine objective still
 to do but not at one already right, a later objective's hand part waits its turn, a short stack tops
-up, full pockets, everything carried moves the cue to the destinations) and `manual_pickup_cue_test`
+up, full pockets without a swap loop, everything carried moves the cue to the destinations) and `manual_pickup_cue_test`
 (73 checks, desktop input from the foot stage's save: the hip pedestal with its washers and bolts, the
 pocket parts taken while holding the pedestal; the leg ankle washers and bolts. Every bin glows at
 once, each drops out once its part is taken, then the cone hovers over the destinations). Full
