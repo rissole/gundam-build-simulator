@@ -574,7 +574,9 @@ func _keel_goal(value: float) -> void:
 		if blocked_by=="keel":blocked_reason="";blocked_by=""
 		_sync_moving();return
 	if goal>slide and slide<=0.0 and not game.model.assemblies.keel.parent.is_empty():
-		# The keel comes back onto the carriage before the slide pulls out.
+		# A seated keel ignores a hand wavering inside the seat's 50 mm (the
+		# kit's `want`: no chatter); a real pull takes it back onto the carriage.
+		if kit.held_id()=="keel" and float(kit.grab.get("want",goal))<SEAT_M/float(spec.slide.travel):return
 		var result: Dictionary=game.model.undo_supported("pelvis","keel_slide")
 		if not result.ok:blocked_reason=str(result.error);blocked_by="keel";return
 	slide_goal=goal;moving=true
@@ -604,6 +606,14 @@ func kit_lamp(id: String) -> int:
 		return 1 if (stands[stand]<=0.0 or stands[stand]>=1.0) and is_equal_approx(stands[stand],stand_goals[stand]) else 0
 	if id=="keel":return 1 if (slide<=0.0 or slide>=1.0) and is_equal_approx(slide,slide_goal) else 0
 	return 0
+
+## A plug seats into the build it rides (geometry review: its sweep ignores that build).
+func kit_sweep_exclusions(id: String) -> Array[RID]:
+	var result: Array[RID]=[]
+	if PLUGS.has(id):
+		var top: Node3D=game.runtime.node(game.model.top_level(str(spec.couplings[PLUGS[id]].owner)))
+		if top!=null:Sweep.collect_rids(top,result)
+	return result
 
 ## The stage runner holds a mechanism's action; the player's control is a kit
 ## handle (geometry review: the reach check judges that handle).

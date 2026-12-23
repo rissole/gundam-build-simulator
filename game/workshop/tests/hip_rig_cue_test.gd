@@ -16,7 +16,8 @@ extends "res://tests/leg_dock_cue_test.gd"
 ##   side skirts' screws come after the legs dock, outside these chapters).
 ## Each row must tick after its control is worked. On the way: a plug let go
 ## part-way springs back out; a seated plug held 5 mm short stays seated (no
-## chatter); the keel slide refuses Push with the manifold missing.
+## chatter), nor does the seated keel's T-bar held 20 mm out; the keel slide
+## refuses Push with the manifold missing.
 const CHAPTERS = ["hip_frame","hip_waist","hip_armour"]
 const Objectives=preload("res://scripts/manual_objectives.gd")
 var hip: Node
@@ -133,7 +134,9 @@ func work(row: Dictionary, text: String) -> bool:
 			var target: Dictionary=hip.objective_target()
 			expect(not target.is_empty() and hip.ghost.visible and not target.ready,text+": the keel's ghost waits at the drawer's "+arg+" end")
 			if not await walk_keel(1.0 if out else 0.0,text,"Pull" if out else "Push"):return false
-			if not out:expect(game.model.assemblies.keel.parent=="pelvis",text+": run in, the keel seats in the pedestal")
+			if not out:
+				expect(game.model.assemblies.keel.parent=="pelvis",text+": run in, the keel seats in the pedestal")
+				await keel_held_short(text)
 			return true
 		"couple":
 			var id: String=hip._command_kit(command)
@@ -212,6 +215,20 @@ func springs_back(machine: Node, id: String, label: String) -> void:
 	await frames(30)
 	expect(at<.95 and at>.3 and is_equal_approx(float(machine.kit_value(id)),1.0) and not machine.coupled[machine.PLUGS[id]],label+": let go part-way (%.2f), the plug springs back out (%.2f)"%[at,machine.kit_value(id)])
 	await step_off()
+
+## The seated keel's T-bar held 20 mm out for 30 frames: the keel stays seated.
+func keel_held_short(label: String) -> void:
+	await step_off()
+	if not await take(hip,"keel",label+": held short","Pull"):return
+	var short: Vector3=handle_frame(hip,"keel")*hip.kit._path_point("keel",.02/float(hip.spec.slide.travel))
+	var flips:=0;var was: bool=game.model.assemblies.keel.parent=="pelvis"
+	for tick in 30:
+		driver.look(short)
+		await frames(1)
+		var seated: bool=game.model.assemblies.keel.parent=="pelvis"
+		if seated!=was:flips+=1;was=seated
+	expect(flips==0 and was and hip.slide<=0.0,label+": the seated keel's T-bar held 20 mm out leaves it seated: %d flips"%flips)
+	await let_go();await frames(4)
 
 ## A seated plug held 5 mm short of home for 30 frames stays coupled.
 func held_short(machine: Node, id: String, label: String) -> void:

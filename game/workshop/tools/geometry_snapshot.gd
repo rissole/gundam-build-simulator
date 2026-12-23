@@ -890,6 +890,8 @@ func _sweep_handle(kit: Node, machine: Node, id: String) -> void:
 			for k in 9:poses.append(Transform3D(Basis.IDENTITY,kit._path_point(id,k/8.0)))
 	var excluded: Array[RID] = _excluded()
 	if record.has("post") and is_instance_valid(record.post):excluded.append(record.post.get_rid())
+	# A robot-side handle (a plug, a lock pin) seats into the build it rides by design.
+	if machine != null and machine.has_method("kit_sweep_exclusions"):excluded.append_array(machine.kit_sweep_exclusions(id))
 	var hits: Array = []
 	var box := BoxShape3D.new()
 	var q := PhysicsShapeQueryParameters3D.new();q.collision_mask = game.WORLD_MASK;q.exclude = excluded;q.shape = box

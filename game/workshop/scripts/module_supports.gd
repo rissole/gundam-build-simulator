@@ -602,6 +602,12 @@ func _spring_pins(delta: float) -> void:
 			if request("lock:"+key).is_empty():lock_p[key]=0.0;kit._play(id,"clunk")
 			else:lock_p[key]=1.0
 
+## A waist pin seats into the hip it rides (geometry review: its sweep ignores the hip).
+func kit_sweep_exclusions(_id: String) -> Array[RID]:
+	var result: Array[RID]=[]
+	Sweep.collect_rids(game.runtime.node("pelvis"),result)
+	return result
+
 ## The stage runner names a lock ("lock:yaw"); the player's control is its pin.
 func control_action(action: String) -> String:
 	return "kit:lock_"+action.get_slice(":",1) if action.begins_with("lock:") and locks.has(action.get_slice(":",1)) else action
