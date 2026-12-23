@@ -283,8 +283,10 @@ def units(layout, hip):
         unit("heavy_part_rack", "module").add(rect(s["position"][0], s["position"][2], 1.0, 1.0), s["stand_height"])
     rack = eq["barrel_rack"]
     unit("barrel_rack", "foot").add(rect(rack["center"][0], rack["center"][2], rack["size"][0], rack["size"][2]), 1.05)
-    lever = eq["slide"]["lever"]
-    unit("heavy_module_rig", "module").add(rect(lever[0], lever[2], .2, .2), 1.0)
+    # The keel drawer pushed in: its T-bar at the hip's front plane (it pulls
+    # out over the open floor in front of the hip).
+    handle = eq["slide"]["handle"]
+    unit("heavy_module_rig", "module").add(rect(handle[0], handle[2], .34, .1), 1.0)
     panel = W["bulky_fixture"]["panel"]
     unit("module_supports_panel", "module").add((panel[0] - .02, panel[0] + .12, panel[2] - .35, panel[2] + .35), 1.3)
 

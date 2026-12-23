@@ -3,7 +3,7 @@
 	"counts": {
 		"foot_jig": 0,
 		"foot_rig": 0,
-		"hip_rig": 4,
+		"hip_rig": 0,
 		"leg_rig": 0,
 		"lifts": 0,
 		"module_supports": 12,
@@ -11,10 +11,6 @@
 		"work_stands": 0
 	},
 	"floating": [
-		"hip_rig | hip_rig/KeelSlide/MeshInstance3D at [3.2, 0.9, 12.9]",
-		"hip_rig | hip_rig/MeshInstance3D at [2.2, 0.9, 10.4]",
-		"hip_rig | hip_rig/MeshInstance3D at [2.2, 1.1, 8.6]",
-		"hip_rig | hip_rig/MeshInstance3D at [6.6, 1.1, 8.6]",
 		"module_supports | bulky_fixture/bulky_frame/bulky_insert_pelvis/bulky_jaw_pelvis_-0_72_0_55/bulky_jaw_pelvis_-0_72_0_55_back at [2.5, 1.6, 13.9]",
 		"module_supports | bulky_fixture/bulky_frame/bulky_insert_pelvis/bulky_jaw_pelvis_-0_72_0_55/bulky_jaw_pelvis_-0_72_0_55_contact at [2.5, 1.9, 13.5]",
 		"module_supports | bulky_fixture/bulky_frame/bulky_insert_pelvis/bulky_jaw_pelvis_-0_72_0_55/bulky_jaw_pelvis_-0_72_0_55_link at [2.5, 1.9, 13.7]",

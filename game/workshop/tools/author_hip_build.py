@@ -221,6 +221,8 @@ STANDOFFS = [box([s * x, 0, .15 + depth / 2], [.10, 1.30, depth]) for s in (-1, 
 
 # Local frames of the child assemblies in their parents.
 SOCKET = {"l": [-1.1, 0, 0], "r": [1.1, 0, 0]}
+# What a row after a crane trip leaves in its machine's manual state.
+AFTER_DONE = {"lock:lean": {"lean": True}}
 KEEL = [0, .15, -.10]
 YAW = [0, 1.39, 0]
 LEAN = [0, .31, 0]  # in hip_yaw; the trunnion axis is pelvis y 1.70
@@ -604,14 +606,14 @@ class Hip:
         P = "pelvis"
         keel = self.child(P, "keel", "hip_keel", "prepared", KEEL, ["pedestal"], "Hip keel",
                           support_required=True, source_supports=["keel_slide"])
-        self.page("hip_frame", P, "Run the keel in", "Run the slide in under the pedestal.", [keel], step="HF-22",
+        self.page("hip_frame", P, "Run the keel in", "Push the slide in under the pedestal.", [keel], step="HF-22",
                   objectives=[dict(op="seat", slot=keel, via=dict(machine="hip_rig", command="slide:in"))])
         # One row just inside the pedestal's front wall, seen down through its open top.
         bolts = self.bolted(P, "keel", "PV-H24080", "W-24", [[x, .58, -.20] for x in (-.15, -.05, .05, .15)], [keel], group="frame")
         self.page("hip_frame", P, "Keel bolts", "Bolt the keel up through the open pedestal.", bolts, step="HF-23")
         blocks = [self.part(P, f"service_{side}", "PV-401", R(s * .78, .70, 9.05), [box([0, 0, 0], [.24, .20, .12])], ["socket_" + side], group="frame")
                   for s, side in ((-1, "l"), (1, "r"))]
-        self.page("hip_frame", P, "Service blocks", "Fit a service block to each housing front and couple them.", blocks, step="HF-24",
+        self.page("hip_frame", P, "Service blocks", "Fit a service block to each housing front and plug them in.", blocks, step="HF-24",
                   objectives=[dict(op="fit", slots=blocks), dict(op="operate", machine="hip_rig", command="couple:services")])
 
     # hip_waist ----------------------------------------------------------
@@ -709,7 +711,7 @@ class Hip:
         self.page("hip_waist", X, "Chest keys", "Screw the four tapered chest keys to the cradle.", keys, step="HW-19")
         couplings = [self.part(X, f"coupling_{n}", "PV-404", [x, .25, 0], [box([0, 0, 0], [.10, .16, .20])], ["root"], group="cradle")
                      for n, x in enumerate((-.80, .80), 1)]
-        self.page("hip_waist", X, "Chest coupling sets", "Fit a coupling set to each side of the cradle, then couple the cassette's upper tails.", couplings, step="HW-20",
+        self.page("hip_waist", X, "Chest coupling sets", "Fit a coupling set to each side of the cradle, then plug in the cassette's upper end.", couplings, step="HW-20",
                   objectives=[dict(op="fit", slots=couplings), dict(op="operate", machine="hip_rig", command="couple:cassette_upper")])
         for definition in (yaw, lean):
             definition["milestones"]["mountable"] = ["root"]
@@ -896,8 +898,11 @@ class Hip:
         objectives += list(after)
         record = self.page(stage, owner, title, goal, [sid], objectives=objectives, step=step)
         record["machine_scope"] = dict(service_crane=dict(task=task))
-        # A child assembly's page names its own instance as "@self".
-        record["completed_by"] = {"all": [dict(owner="pelvis" if owner == "pelvis" else "@self", slot=sid), deepcopy(done)]}
+        # A child assembly's page names its own instance as "@self". Rows after
+        # the trip (the tilt lock) complete the page too, so the manual tracks
+        # them once the crane lets go instead of moving on without them.
+        record["completed_by"] = {"all": [dict(owner="pelvis" if owner == "pelvis" else "@self", slot=sid), deepcopy(done)]
+                                  + [dict(machine=o["machine"], state=AFTER_DONE[o["command"]]) for o in after]}
         if not self.crane_noted:
             record["note"] = dict(at=1, text="Step onto the platform beside the console and press E on its red Operate cap. "
                                              "W/A/S/D move where you look; Space and C raise and lower.")
@@ -1046,17 +1051,21 @@ def gallery_platform(side, deck_y=1.2, width=.9, length=2.6, run=2.05, risers=7)
 def equipment_spec(hip):
     return dict(
         platforms=[gallery_platform(-1), gallery_platform(1)],
-        slide=dict(keel=KEEL, travel=1.3, carriage_center=[BX, .90, r(BZ - .1)], carriage_size=[.6, .1, .6], lever=[r(BX - 1.05), .9, r(BZ - 2.6)]),
+        # The keel drawer's T-bar (hip.md §3): on its pull arm 0.65 m forward of
+        # the carriage, at the hip's front plane; the slide pulls it 1.3 m out.
+        slide=dict(keel=KEEL, travel=1.3, carriage_center=[BX, .90, r(BZ - .1)], carriage_size=[.6, .1, .6], handle=[BX, .9, r(BZ - 1.05)]),
         stands={sid: dict(center=c, half_span=1.05, wheel=[1.2, 0, 0]) for sid, c in STANDS.items()},
         rack={sid: dict(position=at, rotation_degrees=[0, 0, 0], stand_height=h, stand_size=[1.0, 1.0]) for sid, (at, h) in RACK.items()},
         barrel_rack=dict(BARREL_RACK, saddles=[[r(h[0] + dx - BARREL_RACK["center"][0]), r(h[2] - BARREL_RACK["center"][2])]
                                                  for h in BARREL_HOMES for dx in (.25, .65)]),
         couplings=dict(
-            services=dict(owner="pelvis", slot="service_r", offset=[0, .15, 0], label="Service couplings",
+            # Each coupling is a plug on the robot's hose tail (hip.md §2), its
+            # ring at `offset` from its slot when home, pushed 80 mm down home.
+            services=dict(owner="pelvis", slot="service_r", offset=[0, .15, 0], label="Service plug",
                           requires=[["pelvis", "service_l"], ["pelvis", "service_r"], ["pelvis", "keel"]]),
-            cassette_lower=dict(owner="pelvis", slot="cassette", offset=[0, -.2, 0], label="Cassette lower end",
+            cassette_lower=dict(owner="pelvis", slot="cassette", offset=[0, -.2, 0], label="Cassette plug",
                                 requires=[["pelvis", "cassette"]]),
-            cassette_upper=dict(owner="lean", slot="coupling_2", offset=[0, .12, 0], label="Cassette upper tails",
+            cassette_upper=dict(owner="lean", slot="coupling_2", offset=[0, .12, 0], label="Cassette plug",
                                 requires=[["lean", "coupling_1"], ["lean", "coupling_2"], ["pelvis", "cassette"]])),
         fasten_groups=hip.fasten_groups,
     )

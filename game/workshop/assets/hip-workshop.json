@@ -7667,6 +7667,12 @@
         "machine": "service_crane",
         "task": "hip_lean",
         "phase": "released"
+       },
+       {
+        "machine": "module_supports",
+        "state": {
+         "lean": true
+        }
        }
       ]
      }
@@ -8637,7 +8643,7 @@
     },
     {
      "title": "Chest coupling sets",
-     "goal": "Fit a coupling set to each side of the cradle, then couple the cassette's upper tails.",
+     "goal": "Fit a coupling set to each side of the cradle, then plug in the cassette's upper end.",
      "slots": [
       "coupling_1",
       "coupling_2"
@@ -15771,7 +15777,7 @@
     },
     {
      "title": "Run the keel in",
-     "goal": "Run the slide in under the pedestal.",
+     "goal": "Push the slide in under the pedestal.",
      "slots": [
       "keel"
      ],
@@ -15868,7 +15874,7 @@
     },
     {
      "title": "Service blocks",
-     "goal": "Fit a service block to each housing front and couple them.",
+     "goal": "Fit a service block to each housing front and plug them in.",
      "slots": [
       "service_l",
       "service_r"
@@ -37935,10 +37941,10 @@
     0.1,
     0.6
    ],
-   "lever": [
-    2.2,
+   "handle": [
+    3.25,
     0.9,
-    10.4
+    11.95
    ]
   },
   "stands": {
@@ -38093,7 +38099,7 @@
      0.15,
      0
     ],
-    "label": "Service couplings",
+    "label": "Service plug",
     "requires": [
      [
       "pelvis",
@@ -38117,7 +38123,7 @@
      -0.2,
      0
     ],
-    "label": "Cassette lower end",
+    "label": "Cassette plug",
     "requires": [
      [
       "pelvis",
@@ -38133,7 +38139,7 @@
      0.12,
      0
     ],
-    "label": "Cassette upper tails",
+    "label": "Cassette plug",
     "requires": [
      [
       "lean",

@@ -11,6 +11,22 @@ const Sweep=preload("res://scripts/motion_sweep.gd")
 const Layout=preload("res://scripts/hangar_layout.gd")
 const MANUAL_COMMANDS=["insert_pins","close_jaws","lock:yaw","lock:lean"]
 const PIN_NAMES={"yaw":"twist","lean":"tilt"}
+const RigTarget=preload("res://scripts/rig_target.gd")
+const Marker=preload("res://scripts/manual_cue_marker.gd")
+## The waist lock pins are pin-type grab handles on the hip (rig redesign,
+## hip.md §2): the twist lock's PV-303 plunger drops 0.10 m into its bore, the
+## tilt lock's PV-313 pin slides 0.10 m through the cradle keyhole. Each is
+## pushed home by hand and snaps over its last 15 mm; let go part-way it
+## springs to its nearer end. Robot-side: no lamp.
+const LOCK_KIT={"lock_yaw":"yaw","lock_lean":"lean"}
+const LOCK_LABELS={"yaw":"Twist lock","lean":"Tilt lock"}
+const LOCK_STROKE=.10
+const LOCK_SNAP=.015
+const LOCK_SPRING=4.0
+## Each pin's ring when home (at its bore face) and the way it pulls out, in
+## its lock's frame.
+const LOCK_HOME={"yaw":Vector3(0,.06,0),"lean":Vector3.ZERO}
+const LOCK_OUT={"yaw":Vector3.UP,"lean":Vector3.RIGHT}
 ## The chest trips and the chest inserts wait for both legs (2026-12-20).
 const LEGS_FIRST="Secure both legs at the hip first."
 ## Hook stroke: 0 closed (pin in, hook on the horn top) → 1 open. The pin
@@ -30,7 +46,12 @@ var jaw_groups: Array[String]=[]
 var jaws: Array[float]=[1,1,1,1]
 var jaw_goals: Array[float]=[1,1,1,1]
 var locks={"yaw":false,"lean":false}
-var lock_nodes: Dictionary={}
+## Each pin's lock frame (on the hip), and where its pin is while a hand
+## moves it: 0 home .. 1 out.
+var lock_roots: Dictionary={}
+var lock_p={"yaw":1.0,"lean":1.0}
+var kit: RigControls
+var ghost: Node3D
 var buttons: Array[Dictionary]=[]
 var label: Label3D
 ## The rig panel post: out of the hangar (hidden, no collision) until it has
@@ -46,26 +67,34 @@ func setup(workshop: Node3D, geometry: Node3D) -> void:
 		if (id.begins_with("gantry_bearing_") or id.begins_with("gantry_arm_") or id.begins_with("gantry_jaw_")) and blockout.pieces[id].has("body"):hardware.append(blockout.pieces[id].body.get_rid())
 	var panel=Node3D.new();add_child(panel);panel.position=AssemblyRuntime.vec(spec.panel);rig_panel=panel
 	game.box(panel,Vector3(0,.65,0),Vector3(.14,1.3,.7),game.material(Color("263a43")),true)
-	for i in range(3):
-		var button=preload("res://scripts/equipment_button.gd").make(game,panel,Vector3(-.10,1.2,-.26+i*.26),["↑ UP","STOP","↓ DOWN"][i],-PI/2,i == 0)
-		buttons.append(control_entry(button,["advance","stop","return"][i],["Raise heavy module rig","Stop rig","Lower heavy module rig"][i],.11))
+	# Decision B9 (2026-12-23): the rig's UP/STOP/DOWN keys are cut (nothing
+	# in the demo moves the rig by hand; advance/return stay for request()).
 	var insert_button=preload("res://scripts/equipment_button.gd").make(game,panel,Vector3(-.10,.90,0),"INSERT",-PI/2)
 	buttons.append(control_entry(insert_button,"template:chest","Cycle contact inserts",.15,{"cycle_templates":true}))
 	label=game.sign_panel(panel,"HEAVY MODULE RIG",Vector3(-.08,1.75,0),Vector2(1.4,.4),28,.0015,-PI/2)
+	kit=RigControls.new();add_child(kit);kit.setup(game,self)
 	for key in locks:
 		var root=Node3D.new();root.name="Waist_"+key+"_lock";game.runtime.node("pelvis").add_child(root);root.position=AssemblyRuntime.vec(spec.locks[key])
-		lock_nodes[key]=game.box(root,Vector3.ZERO,Vector3(.12,.10,.12),game.material(Color("e8b46b")))
+		lock_roots[key]=root
+		kit.add({"id":"lock_"+key,"type":"grab","form":"pin","label":LOCK_LABELS[key],"mount":root,"at":LOCK_HOME[key],
+			"path":[Vector3.ZERO,LOCK_OUT[key]*LOCK_STROKE],"weight":"light","lock":0.0,"radius":.1,"manual_command":"lock:"+key,
+			"allowed":[game.runtime.node("pelvis")],"allow_body_hit":true,"stand_fn":_lock_stand.bind("lock_"+key)})
+	ghost=RigTarget.new(game.runtime);game.add_child(ghost)
 	game.model.changed.connect(_sync_locks)
 	game.model.changed.connect(_sync_keys)
 	_sync_keys()
 	_pose()
+	_follow_guidance.call_deferred()
+
+## The manual guidance is built after equipment; a new objective re-aims the ghost.
+func _follow_guidance() -> void:
+	var guide=game.get("manual_control_guidance")
+	if guide is Object and guide.has_signal("objective_changed"):guide.objective_changed.connect(_refresh_ghost);_refresh_ghost()
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary]=[]
 	for entry in buttons:
-		# Decision B9 (2026-12-23): UP/STOP/DOWN are cut (nothing in the demo
-		# moves the rig by hand); the insert selector shows once both legs dock.
-		if entry.action in ["advance","stop","return"]:continue
+		# Decision B9 (2026-12-23): the insert selector shows once both legs dock.
 		if entry.get("cycle_templates",false) and not _legs_docked():continue
 		var current=entry.duplicate();current.point=current.node.global_position
 		if current.get("cycle_templates",false):
@@ -79,8 +108,9 @@ func controls() -> Array[Dictionary]:
 		var pending=not is_equal_approx(jaws[index],jaw_goals[index])
 		result.append(control_entry(handle,"stop" if moving and pending else "jaw:"+str(index),"Gantry: "+("Stop" if moving and pending else "Resume" if pending else "Close" if jaws[index]>.5 else "Open")+" hold-down hook",.28,{"point":handle.global_position,"allowed":[piece.body],"allow_body_hit":true}))
 	for key in locks:
-		if not lock_nodes[key].get_parent().visible:continue
-		result.append(control_entry(lock_nodes[key],"lock:"+key,"Waist: "+("Pull out " if locks[key] else "Insert ")+PIN_NAMES[key]+" lock pin",.10,{"point":lock_nodes[key].global_position}))
+		if not lock_roots[key].visible:continue
+		var pin: Dictionary=kit.entry_for("lock_"+key)
+		if not pin.is_empty():result.append(pin)
 	return result
 
 func _legs_docked() -> bool:
@@ -91,8 +121,7 @@ func _legs_docked() -> bool:
 func _sync_keys() -> void:
 	var docked: bool=_legs_docked()
 	for entry in buttons:
-		if entry.action in ["advance","stop","return"]:entry.node.visible=false
-		elif entry.get("cycle_templates",false):entry.node.visible=docked
+		if entry.get("cycle_templates",false):entry.node.visible=docked
 	if rig_panel!=null and rig_panel.visible!=docked:
 		rig_panel.visible=docked
 		rig_panel.process_mode=Node.PROCESS_MODE_INHERIT if docked else Node.PROCESS_MODE_DISABLED
@@ -116,11 +145,15 @@ func manual_control_actions(objective: Dictionary) -> Array:
 		var stopped: Array=hooks.filter(func(i):return not moving and not is_equal_approx(jaws[i],jaw_goals[i]))
 		for i in (stopped if not stopped.is_empty() else hooks):
 			if not _jaw_closed(i) and (not is_aft_hook(i) or _hook_home(i-1,0.0)):result.append("jaw:"+str(i))
-	# Rig panel buttons (UP/STOP/DOWN, INSERT) get no cue.
+	elif command.begins_with("lock:") and locks.has(command.get_slice(":",1)) and not locks[command.get_slice(":",1)]:
+		# One waist lock's own row (the yaw lock, the lean cradle): its pin.
+		result.append(command)
+	# The INSERT key gets no cue.
 	return result
 
 ## Slot state gates: what each control leaves in manual_state().
 func action_effect(action: String) -> Dictionary:
+	if action.begins_with("kit:") and LOCK_KIT.has(action.trim_prefix("kit:")):action="lock:"+LOCK_KIT[action.trim_prefix("kit:")]
 	if action.begins_with("template:"):return {"template":action.get_slice(":",1)}
 	if action.begins_with("lock:") and locks.has(action.get_slice(":",1)):
 		var key := action.get_slice(":",1)
@@ -137,6 +170,7 @@ func manual_commands() -> Array:
 	return result
 func command_label(action: String, _task: String="") -> String:
 	if action.begins_with("template:"):return "Fit "+template_label(action.get_slice(":",1))+" contact inserts"
+	if action.begins_with("lock:"):return "push it in"
 	match action:
 		"insert_pins":return "Insert both lock pins"
 		"close_jaws":return "Close the hold-down hooks"
@@ -144,6 +178,7 @@ func command_label(action: String, _task: String="") -> String:
 func manual_subject(objective: Dictionary) -> String:
 	var command := str(objective.get("command",""))
 	if command.begins_with("template:"):return "Heavy module rig"
+	if command.begins_with("lock:"):return str(LOCK_LABELS.get(command.get_slice(":",1),""))
 	match command:
 		"insert_pins":return "Waist"
 		"close_jaws":return "Gantry"
@@ -294,6 +329,7 @@ func reacquire_error(assembly: String="pelvis") -> String:
 
 func action_error(action: String) -> String:
 	if game.paused:return "Resume before operating the support."
+	if action.begins_with("kit:"):return kit_error(action.trim_prefix("kit:"),0)
 	if action.begins_with("template:"):
 		var selected=action.get_slice(":",1)
 		if not spec.templates.has(selected):return "Unknown rig insert set."
@@ -424,12 +460,17 @@ func _pose() -> void:
 	var body: CollisionObject3D=game.runtime.node(template);body.force_update_transform();PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
 
 func _sync_locks() -> void:
+	var snap: float=LOCK_SNAP/LOCK_STROKE
 	for key in locks:
-		lock_nodes[key].position=(Vector3.UP if key=="yaw" else Vector3.RIGHT)*(.10 if not locks[key] else 0)
-		lock_nodes[key].get_parent().visible=locks[key] or lock_fitted(key)
+		lock_roots[key].visible=locks[key] or lock_fitted(key)
+		# A pin's place matches its lock unless a hand holds it part-way.
+		if not lock_roots[key].visible or (locks[key] and float(lock_p[key])>snap) or (not locks[key] and float(lock_p[key])<=snap):lock_p[key]=0.0 if locks[key] else 1.0
+	_refresh_ghost()
 
 func physics(delta: float) -> void:
-	if game.paused or not moving:return
+	if game.paused:return
+	_spring_pins(delta)
+	if not moving:return
 	var next_h=move_toward(height,goal,delta*.3);var next_jaws: Array[float]=[]
 	for i in range(4):next_jaws.append(move_toward(jaws[i],jaw_goals[i],delta*.7))
 	blocked_reason=motion_error(height,next_h,source_release,source_release,jaws,next_jaws)
@@ -493,9 +534,90 @@ func validate(data: Variant,candidate: AssemblyModel=null,world: Dictionary={}) 
 	return []
 
 func apply(data: Dictionary) -> void:
-	template=data.template;height=data.height;goal=data.goal;moving=data.moving;source_release=data.source_release;jaws.assign(data.jaws);jaw_goals.assign(data.jaw_goals);locks=data.locks.duplicate();blocked_reason="";_pose()
+	template=data.template;height=data.height;goal=data.goal;moving=data.moving;source_release=data.source_release;jaws.assign(data.jaws);jaw_goals.assign(data.jaw_goals);locks=data.locks.duplicate();blocked_reason=""
+	for key in locks:lock_p[key]=0.0 if locks[key] else 1.0
+	_pose()
 	# A reload starts with the pelvis on the heavy module rig; the gantry seat is fixed.
 	# Builds mounted on the pelvis follow it.
 	if _location()=="support:"+spec.receiver_support:
 		var pelvis: CollisionObject3D=game.runtime.node("pelvis");pelvis.global_transform=Layout.authored_pose(spec.receiver_pose)
 		pelvis.force_update_transform();PhysicsServer3D.body_set_state(pelvis.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,pelvis.global_transform)
+
+# ------------------------------------------------------------------ waist lock pins (rig_controls.gd)
+## Where a person works a pin: by the hip, found as the hip rig finds a plug's stand.
+func _lock_stand(id: String) -> Vector3:
+	var rig=game.equipment.get_equipment("hip_rig")
+	return rig.handle_stand(kit.grip_point(id),[game.runtime.node("pelvis")],rig.kit_line(kit,id)) if rig!=null and rig.has_method("handle_stand") else Vector3.INF
+
+func kit_value(id: String) -> float:return float(lock_p[LOCK_KIT[id]]) if LOCK_KIT.has(id) else 0.0
+func kit_at_end(id: String, direction: int) -> bool:
+	var value: float=kit_value(id)
+	return value>=.9995 if direction>0 else value<=.0005
+## Robot-side handles carry no lamp.
+func kit_lamp(_id: String) -> int:return 0
+
+## A pin pushed home into a free bore locks the waist, drawn out of a locked
+## one unlocks it: the lock's own refusal and any slot gate it holds
+## (direction -1 home, +1 out, 0 either way it can still go).
+func kit_error(id: String, direction: int) -> String:
+	if not LOCK_KIT.has(id):return "Unknown waist lock."
+	if direction==0:
+		var reason:=""
+		for way in [1,-1]:
+			if kit_at_end(id,way):continue
+			var error:=kit_error(id,way)
+			if error.is_empty():return ""
+			if reason.is_empty():reason=error
+		return reason
+	var key: String=LOCK_KIT[id]
+	if kit_at_end(id,direction) or (direction<0)==bool(locks[key]):return ""
+	return game.equipment.control_error(self,"lock:"+key)
+
+## Home, a pin locks; drawn past its last 15 mm it unlocks. A locked pin
+## ignores a hand wavering inside that zone (the kit's `want`: no chatter).
+func kit_goal(id: String, value: float) -> void:
+	if not LOCK_KIT.has(id):return
+	var key: String=LOCK_KIT[id]
+	var p: float=clampf(value,0.0,1.0)
+	var snap: float=LOCK_SNAP/LOCK_STROKE
+	var want: float=float(kit.grab.get("want",p)) if kit.held_id()==id else p
+	if locks[key]:
+		if want<=snap:lock_p[key]=0.0;return
+		if not request("lock:"+key).is_empty():lock_p[key]=0.0;return
+		lock_p[key]=maxf(p,snap+.01);return
+	if p<=snap:
+		if request("lock:"+key).is_empty():lock_p[key]=0.0;kit._play(id,"clunk")
+		return
+	lock_p[key]=p
+
+## A let-go pin part-way out springs to its nearer end; home, it locks.
+func _spring_pins(delta: float) -> void:
+	for id in LOCK_KIT:
+		var key: String=LOCK_KIT[id]
+		var rest: float=0.0 if locks[key] else 1.0
+		if kit.held_id()==id or is_equal_approx(float(lock_p[key]),rest):continue
+		var end: float=0.0 if float(lock_p[key])<.5 and kit_error(id,-1).is_empty() else 1.0
+		lock_p[key]=move_toward(float(lock_p[key]),end,delta*LOCK_SPRING)
+		if float(lock_p[key])<=LOCK_SNAP/LOCK_STROKE and not locks[key]:
+			if request("lock:"+key).is_empty():lock_p[key]=0.0;kit._play(id,"clunk")
+			else:lock_p[key]=1.0
+
+## The stage runner names a lock ("lock:yaw"); the player's control is its pin.
+func control_action(action: String) -> String:
+	return "kit:lock_"+action.get_slice(":",1) if action.begins_with("lock:") and locks.has(action.get_slice(":",1)) else action
+
+## A lock row's pin, home, as its ghost; the cone points at the pin until the
+## player finds it.
+func manual_target(objective: Dictionary) -> Variant:
+	if not str(objective.get("command","")).begins_with("lock:"):return null
+	return manual_target_after_control(objective,Marker.bounds_of(ghost))
+
+func _refresh_ghost() -> void:
+	if not is_instance_valid(ghost):return
+	var guide=game.get("manual_control_guidance")
+	var command: String=str(guide.objective.get("command","")) if guide!=null and guide.get("machine")==self else ""
+	var key: String=command.get_slice(":",1)
+	if not command.begins_with("lock:") or not locks.has(key) or not lock_roots[key].is_visible_in_tree():ghost.clear();return
+	var record: Dictionary=kit.parts["lock_"+key]
+	ghost.show_node(record.grip,"pin:"+key,record.root.global_transform)
+	RigTarget.show_ready(ghost.material,locks[key])

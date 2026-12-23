@@ -98,6 +98,8 @@ func platform_cells() -> void:
 
 func before_control(controller: Node, action: String) -> void:
 	if controller.equipment_id!="hip_rig" and not (controller.equipment_id=="module_supports" and action.begins_with("lock:")):return
+	# The runner names a mechanism ("slide:in"); the player's control is its handle.
+	if controller.has_method("control_action"):action=str(controller.control_action(action))
 	for entry in controller.controls().filter(func(e):return e.action==action):
 		check("control "+action,entry.get("point",entry.node.global_position),entry.get("allowed",[]),entry.get("allow_body_hit",false),.065)
 func fill(owner: String, permitted: Array) -> void:

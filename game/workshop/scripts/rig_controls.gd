@@ -77,7 +77,8 @@ func mat(color: Color, emissive: bool = false) -> Material:
 ## post (true: a slate post from the floor to `post_top` below the pivot),
 ## radius (aim). Per type: jog {throw, length, weight}, toggle {open, closed,
 ## length}, wheel {radius, units_per_turn, clockwise, range, detents, screw},
-## selector {notches: [{angle}], length}, grab {path: [Vector3], weight, lock}.
+## selector {notches: [{angle}], length}, grab {path: [Vector3], weight, lock,
+## form ("pin", "tbar"), guide}.
 func add(spec: Dictionary) -> void:
 	var id: String = spec.id
 	# Toggles snap: you yank them; the resistance near the work is their weight.
@@ -168,14 +169,28 @@ func _build_wheel(spec: Dictionary, record: Dictionary) -> void:
 	_cylinder(wheel,Vector3(0,r,.05),.016,.09,GRIP,Vector3.BACK).name = "Spinner"
 	record.wheel = record.grip
 
-## A grab handle: a black pull handle on a yellow slide block that rides its path.
+## A grab handle: a black pull handle on a yellow slide block that rides its
+## path, on a steel guide (`guide` false: none, the machine shows its own).
+## `form` "pin": a robot-side plug or lock pin, a steel pin reaching into its
+## bore (from path[0] toward path[1] is out) with a black ring where you hold
+## it; nothing yellow touches the robot. `form` "tbar": a black T-bar
+## (`bar` long) across the end of a pull arm the machine draws.
 func _build_grab(spec: Dictionary, record: Dictionary) -> void:
 	var path: Array = spec.path
-	for k in path.size()-1:
-		var a: Vector3 = path[k];var b: Vector3 = path[k+1]
-		var guide := _cylinder(record.root,(a+b)/2,.012,a.distance_to(b),STEEL,b-a);guide.name = "Guide"
-	_box(record.grip,Vector3.ZERO,Vector3(.07,.06,.07),YELLOW).name = "Slide"
-	_cylinder(record.grip,Vector3(0,.06,0),.016,.1,GRIP,Vector3.RIGHT).name = "PullHandle"
+	if spec.get("guide",true) and spec.get("form","")!="pin":
+		for k in path.size()-1:
+			var a: Vector3 = path[k];var b: Vector3 = path[k+1]
+			var guide := _cylinder(record.root,(a+b)/2,.012,a.distance_to(b),STEEL,b-a);guide.name = "Guide"
+	match str(spec.get("form","")):
+		"pin":
+			var out: Vector3 = ((path[1] as Vector3)-(path[0] as Vector3)).normalized()
+			_cylinder(record.grip,-out*.05,.016,.1,STEEL,out).name = "Pin"
+			_cylinder(record.grip,out*.012,.03,.024,GRIP,out).name = "PinRing"
+		"tbar":
+			_cylinder(record.grip,Vector3.ZERO,.02,float(spec.get("bar",.3)),GRIP,Vector3.RIGHT).name = "TBar"
+		_:
+			_box(record.grip,Vector3.ZERO,Vector3(.07,.06,.07),YELLOW).name = "Slide"
+			_cylinder(record.grip,Vector3(0,.06,0),.016,.1,GRIP,Vector3.RIGHT).name = "PullHandle"
 
 ## A slate SHS 100 post from the floor (world y 0) up to the handle's root,
 ## on a deep-slate base plate with four anchors. The post is solid.
