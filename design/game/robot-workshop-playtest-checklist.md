@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Leg rig hand controls — 2026-12-23](#leg-rig-hand-controls--2026-12-23): 8 open (new strings await approval; feel to judge)
 - [Playtest 2026-12-23 (after the merges)](#playtest-2026-12-23-after-the-merges): 2 open
 - [Pickups in one trip — 2026-12-23](#pickups-in-one-trip--2026-12-23): 4 open (no text changes; 1 question)
 - [Hip cylinders on the workbench — 2026-12-23](#hip-cylinders-on-the-workbench--2026-12-23): 5 open (strings approved)
@@ -78,6 +79,108 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Stages](#stages): 0 open
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
+
+## Leg rig hand controls — 2026-12-23
+
+Rig redesign step 3 ([leg.md](rig-redesign/leg.md), decisions B4–B7, B9, B13, B14). The leg rig's
+boxes, keys and taps are gone: every mechanism has one handle you hold E on and move, with
+its lamp on it (green at a stop, red while something holds it up), and the row's handle
+glows when the manual needs it, only once it can go that way (A6; the table and walkway
+levers glow too now). Play it from `./play.command -- --stage=left_leg_build` (T05) or
+`--stage=left_leg_dock` (seat, release, pallet recovery).
+
+What you do now:
+- **Foot clamp** (black pull handle in a slot on the left fork arm's sleeve): pull it back
+  to HOLD to let the leg go; push it in onto the pallet's pins, where it latches. It
+  follows your hand at the fork's own speed. Pulled past HOLD only onto a foot rig bolted to
+  the pallet (T06), where it lets the pallet go.
+- **Foot clamp lift** (jog lever on a bracket on the portal's left leg, west face): knob down
+  lowers the carriage to the leg's axis, up parks it high. It is its own row now: "Foot clamp
+  lift: lower it" before the push in (T05), "raise it" after the fork opens (T06).
+- **Table lever** (selector on a post by the sole, from the same stand): PARK on your left, a
+  long gap, BUILD, a short gap, LEFT HIP on your right.
+- **Walkway lever** (selector on a block on each deck, just past the stair head, so the
+  stow before the leg cart no longer needs the 5 m deck walk): back STOW, upright LOW,
+  forward HIGH.
+- **Leg cart** (jog lever on a post at the table's hip-end edge; stand beside it, off the
+  table): push the knob toward the bay. LEG CART is stencilled on the cart's side.
+- **Tower** (jog lever on a post on each tower's base plate): up stands the leg up and seats
+  it, down lowers it. The other tower's lever names the one to use.
+- **Left / Right leg clamps** (a jog lever per strongback, on a bracket at the cart's foot
+  end; they ride the cart): down releases and folds, up grabs. **NEXT LEG is cut:** after
+  the left leg is released and the rig is home, the right lever's grab makes the right leg
+  active (Release page: 6 rows → 5).
+- **Parked, no control** (B4–B7): the turnover and the hip clamp. Their code and commands
+  stay; the hidden "Hip clamp: open it" row and the rear-work sentence on "Structural leg
+  ready" are gone. **Heavy module rig** (B9): UP / STOP / DOWN are hidden; INSERT shows once
+  both legs are docked.
+- Struts now sit on bolted clevis lugs; leg rig floating pieces 10 → 0
+  (`rig_support_chain_test`).
+
+Deviations and not built, with reasons:
+- **Braces ⑧ are still BRACE key taps.** Converting the 12 braces to grab slides
+  (joint_restraints) did not fit this session; next leg session.
+- **Handles are the kit's procedural models** (rig_controls.gd, as the foot pilot), not the
+  `models/rig-kit` GLBs: those are not wired into rig_controls yet, and wiring them is the
+  shared kit's job for every rig at once. The structure pass (portal, towers, cart, Astra
+  heroes) is leg.md's separate "look" sessions.
+- Selectors keep today's behaviour of re-aiming on a new throw rather than halting on grab
+  (a halted table or walkway could stand between notches).
+- Walkway levers sit on the deck's inner strip beside the stair head, not in a bump-out of
+  the outer rail (the stair takes the deck's outer 0.55 m).
+- Clamps levers stand 0.25 m in front of each beam's foot end (inside it before).
+- Saves: the tailstock gains `lowered` (carriage down, fork open); save shape 4 kept, so no
+  save is discarded. A fork let go mid-way saves at the nearest stop.
+
+New player text, **awaiting your approval** (most are leg.md's proposals):
+- [ ] Prompt names: "Foot clamp lift", "Leg cart", "Tower", "Left leg clamps", "Right leg
+  clamps" (with the approved "Foot clamp", "Table lever", "Walkway lever"). Verbs: "Push" /
+  "Pull" (foot clamp), "Move" (levers).
+- [ ] Manual rows: "Foot clamp lift: lower it", "Foot clamp lift: raise it", "Leg cart: to the
+  bay", "Leg cart: to the table", "Tower: rise — until it seats in the hip", "Tower: lower",
+  "Left leg clamps: release — after hip retention and both lock pins", "Right leg clamps:
+  grab — to extend the empty holder" (were "Leg cart box: hold TO BAY", "Tower box: hold
+  RISE", "Leg clamps switch: tap RELEASE", "Leg cart box: tap NEXT LEG" + "Leg clamps
+  switch: tap GRAB").
+- [ ] Refusals: "Use the left leg clamps." / "Use the right leg clamps." (as the approved "Use
+  the left tower."), "Lower the foot clamp lift first.", "Open the foot clamp first." (the
+  lift while the fork holds the pallet), "Dock the leg in the hip first." (the clamps on a
+  carried leg at the station). End-stop lines on a prompt: "Lower the foot clamp lift
+  instead." / "Raise …", "Drive the leg cart back instead." / "Drive the leg cart to the bay
+  instead.", "Lower the tower instead." / "Raise the tower instead.", "Release the leg clamps
+  instead." / "Close the leg clamps instead.".
+- [ ] "Reacquire support and recover" text: "To remove this leg, drive the empty leg cart to
+  the bay, raise the tower and close the leg clamps. Then Z removes retention, newest first;
+  pull both cylinder lock pins. Open the lower gantry and lower the tower to unseat the leg."
+  (was "… (TO BAY, then RISE on the tower) and tap GRAB … hold LOWER …").
+- Retired with the boxes (decision B4–B7 retires the approved captions): TURNOVER, RAISE,
+  LOWER, ROLL 180, ROLL 0, TO BAY, TO TABLE, NEXT LEG, RISE, LEG CLAMPS, the box sign LEG
+  CART (now the stencil), "Next leg: right", "Leg cart box", "Tower box", "Turnover box",
+  "Leg clamps switch", "Hip clamp: open it", and "For rear work: close the hip clamp,
+  RELEASE the leg clamps, RAISE and ROLL to 180; reverse it and GRAB."
+
+Rewording to the rules (no sheet needed; object in play), old → new:
+- "GRAB the leg first." → "Close the leg clamps first."
+- "RELEASE the clamps first." → "Release the leg clamps first."; "RELEASE the empty clamps
+  first." → "Release the empty leg clamps first."
+- "The leg is seated; use LOWER instead." → "Lower the tower instead."
+- "Raise the holder fully to the hip first." → "Raise the tower fully first."
+- "GRAB the leg before removing its retention." → "Close the leg clamps before removing the
+  hip retention."
+- "Use NEXT LEG to choose the right leg first." (crane and foot rig) → "Grab with the right
+  leg clamps first."; "GRAB the empty clamps first." → "Close the empty leg clamps first."
+
+To judge in play (automated checks pass; feel is yours):
+- [ ] The foot clamp handle: is pushing the fork onto the pins by hand (0.25 m/s) right, and
+  is the slot on the sleeve readable as where to grab?
+- [ ] Do the leg cart and tower levers read from their stands, and can you watch the leg go
+  while you hold the lever thrown?
+- [ ] The right clamps lever making the right leg active: is that clear without NEXT LEG?
+- [ ] Walkway lever at the stair head: does it fit beside the stair head, and is reaching it
+  from the deck comfortable?
+- [ ] Too much glow now that the table and walkway levers glow too?
+
+Screenshots (2026-12-23, blockout): `/private/tmp/claude-501/s/291210374913/scratchpad/legctl/shots/`.
 
 ## Playtest 2026-12-23 (after the merges)
 

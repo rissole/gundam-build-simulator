@@ -91,7 +91,7 @@ static func derived(model: AssemblyModel, tailstock: String) -> Dictionary:
 	if not model.assemblies.has(PALLET):return {"row":-1}
 	var first: String=model.assemblies[PALLET].location
 	var foot: Dictionary=model.assemblies[RIGHT_FOOT]
-	var latched: bool=tailstock!="open"
+	var latched: bool=tailstock not in ["open","lowered"]
 	var foot_on_rig: bool=foot.location=="support:foot_carrier" or foot.parent=="right_leg"
 	var foot_waiting: bool=foot.parent.is_empty() and foot.location in [STORE,ON_CRANE]
 	var left_gone: bool=model.assemblies.foot.parent=="left_leg"

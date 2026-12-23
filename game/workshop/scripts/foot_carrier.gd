@@ -199,8 +199,8 @@ func receiving_error(uid: String = "", _destination: String = "") -> String:
 	if spec.assignments.has(uid) and rail!=null and path<=EPS and withdrawal<=EPS and park<=EPS and not moving and handoff.is_empty():
 		if not rail.at_station() or rail.moving or rail.roll_deg!=0 or rail.roll_height_m!=0:return "Bring the leg rig home first."
 		var leg: String=spec.assignments[uid]
-		if rail.active_assembly!=leg:return "Use NEXT LEG to choose the "+leg.replace("_"," ")+" first."
-		if not rail.can_construct():return "GRAB the empty clamps first."
+		if rail.active_assembly!=leg:return "Grab with the "+leg.replace("_"," ")+" clamps first."
+		if not rail.can_construct():return "Close the empty leg clamps first."
 	return "Return the empty foot rig to dispatch first."
 
 ## Empty pallet #1 leaves for its rest only after foot T06: the left foot is on
@@ -804,7 +804,7 @@ func validate(data: Variant, candidate: AssemblyModel = null, world: Dictionary 
 	if data.handoff=="capture" and data.path!=last_phase:return ["The sole support bolts to the pallet only at the seat."]
 	# The pallet is never nowhere: a withdrawn support leaves it on the tailstock.
 	var tail: Variant = world.get("equipment",{}).get("leg_rail",{}).get("tailstock") if world.get("equipment",{}).get("leg_rail") is Dictionary else null
-	if tail is String and tail=="open" and data.withdrawal>EPS:return ["A withdrawn sole support leaves the pallet on the tailstock."]
+	if tail is String and tail in ["open","lowered"] and data.withdrawal>EPS:return ["A withdrawn sole support leaves the pallet on the tailstock."]
 	if world.has("equipment") and payload:
 		var peer = world.equipment.get("leg_rail")
 		if not peer is Dictionary or not ["index_x","travel_z","tilt_deg","rise_m","roll_deg","roll_height_m"].all(func(field):return Codec.number(peer.get(field),360)) or not peer.get("engaged") is bool:return ["Invalid peer leg rig state."]

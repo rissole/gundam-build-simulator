@@ -159,14 +159,14 @@ def extend(assets, trial, kinds, left_leg, pelvis, canonical_parts, source_recor
         if "objectives" in page:
             kept=[]
             # The right leg's strongback side is the right gallery. Its release
-            # ends with the empty rig home: no NEXT LEG or GRAB.
+            # ends with the empty rig home: no grab with the other clamps.
             release=page["title"]=="Release the leg rig"
             if release:
                 page["goal"]="Let the hip carry the leg, then drive the empty rig home."
             for objective in page["objectives"]:
                 if objective.get("machine")=="leg_rail" and objective.get("command")=="next_leg":
                     continue
-                if release and objective.get("command")=="clamps:grab":
+                if release and objective.get("command") in ("clamps:grab","clamps:grab_right"):
                     continue
                 if objective.get("machine")=="leg_rail" and str(objective.get("command","")).startswith("gallery_l:"):
                     objective["command"]="gallery_r:"+objective["command"].split(":")[1]

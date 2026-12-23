@@ -217,6 +217,9 @@ func _strongback(add: Callable, hand_name: String, frame: Transform3D, hand: flo
 		var sx := _span(hand,h.strut.x-s,h.strut.x+s)
 		var head: Dictionary = h.head
 		add.call("CradleStrut_%s_%s"%[hand_name,station],folded,Vector3(sx.x,y-s,head.half),Vector3(sx.y,y+s,h.strut.root_z))
+		# The clevis lug bolted to the beam that carries the strut's root pin
+		# (leg.md: struts on bolted clevis lugs). Drawn only: the pin is inside it.
+		add.call("CradleLug_%s_%s"%[hand_name,station],frame,Vector3(sx.x,y-s-.02,float(h.strut.root_z)-.06),Vector3(sx.y,y+s+.02,float(h.beam[2][0])+.01),"steel",false)
 		var hx := _span(hand,head.x[0],head.x[1])
 		add.call("CradleHead_%s_%s"%[hand_name,station],folded,Vector3(hx.x,y-head.half,-head.half),Vector3(hx.y,y+head.half,head.half))
 		var nose: Dictionary = h.noses[i]

@@ -221,6 +221,32 @@ func turn(machine: Node, id: String, turns: float, steps: int = 32) -> void:
 	var rim: float=game.camera.unproject_position(handle_frame(machine,id)*Vector3(0,.17,0)).distance_to(hub)
 	await driver.circle(turns,maxf(at.length(),rim*.6),steps,at.angle())
 
+## A selector taken, moved to notch `notch` (its knob where that notch holds
+## it) and let go: its machine must start driving. True when it started.
+func select(machine: Node, id: String, notch: int, label: String) -> bool:
+	if not await take(machine,id,label,"Move"):return false
+	var spec: Dictionary=machine.kit.specs[id]
+	var angle: float=float(spec.notches[notch].angle)
+	await look_to(handle_frame(machine,id)*(Basis(Vector3.BACK,-deg_to_rad(angle))*Vector3(0,float(spec.length),0)),8)
+	await frames(6)
+	await let_go()
+	var started: bool=machine.moving and str(machine.blocked_reason).is_empty()
+	expect(started,label+": let go at notch %d, the machine drives there (%s)"%[notch,str(machine.blocked_reason)])
+	return started
+
+## A grab handle taken and moved along its path to `to` (0..1): the part
+## follows the hand. True when the handle's machine moved it.
+func slide(machine: Node, id: String, to: float, label: String, verb: String = "", ticks: int = 40) -> bool:
+	var before: float=float(machine.kit_value(id))
+	if not await take(machine,id,label,verb):return false
+	await look_to(handle_frame(machine,id)*machine.kit._path_point(id,to),8)
+	await frames(ticks)
+	var after: float=float(machine.kit_value(id))
+	var moved: bool=not is_equal_approx(after,before) and signf(after-before)==signf(to-before)
+	expect(moved,label+": the handle carries the part toward %.2f (%.3f -> %.3f) %s"%[to,before,after,str(machine.blocked_reason)])
+	await let_go();await frames(4)
+	return moved
+
 ## A jog lever thrown `f` (+1 or -1) and let go: its mechanism (`field`)
 ## moves while held, and stops when let go. True when it moved.
 func lever(machine: Node, id: String, label: String, f: float, field: String, ticks: int = 14) -> bool:

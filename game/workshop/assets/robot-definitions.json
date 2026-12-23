@@ -4905,12 +4905,6 @@
             {
               "op": "operate",
               "machine": "leg_rail",
-              "command": "headstock:park",
-              "hide_when_met": true
-            },
-            {
-              "op": "operate",
-              "machine": "leg_rail",
               "command": "support:away"
             },
             {
@@ -5527,12 +5521,7 @@
             {
               "op": "operate",
               "machine": "leg_rail",
-              "command": "next_leg"
-            },
-            {
-              "op": "operate",
-              "machine": "leg_rail",
-              "command": "clamps:grab"
+              "command": "clamps:grab_right"
             }
           ],
           "diagram_views": [
@@ -5557,11 +5546,6 @@
           "requires_state": {
             "owner": "pelvis",
             "slot": "left_leg"
-          },
-          "machine_scope": {
-            "leg_rail": {
-              "active_assembly": "left_leg"
-            }
           },
           "completed_by": {
             "all": [
@@ -5591,7 +5575,7 @@
           "title": "Reacquire support and recover",
           "view": "overview",
           "slots": [],
-          "body": "To remove this leg, first bring the empty leg rig back under it (TO BAY, then RISE on the tower) and tap GRAB. Then Z removes retention, newest first; pull both cylinder lock pins. Open the lower gantry and hold LOWER to unseat the leg."
+          "body": "To remove this leg, drive the empty leg cart to the bay, raise the tower and close the leg clamps. Then Z removes retention, newest first; pull both cylinder lock pins. Open the lower gantry and lower the tower to unseat the leg."
         },
         {
           "title": "Seat the leg in the hip assembly",
@@ -5600,12 +5584,6 @@
             "right_leg"
           ],
           "objectives": [
-            {
-              "op": "operate",
-              "machine": "leg_rail",
-              "command": "headstock:park",
-              "hide_when_met": true
-            },
             {
               "op": "operate",
               "machine": "leg_rail",
@@ -6283,7 +6261,7 @@
           "title": "Reacquire support and recover",
           "view": "overview",
           "slots": [],
-          "body": "To remove this leg, first bring the empty leg rig back under it (TO BAY, then RISE on the tower) and tap GRAB. Then Z removes retention, newest first; pull both cylinder lock pins. Open the lower gantry and hold LOWER to unseat the leg."
+          "body": "To remove this leg, drive the empty leg cart to the bay, raise the tower and close the leg clamps. Then Z removes retention, newest first; pull both cylinder lock pins. Open the lower gantry and lower the tower to unseat the leg."
         },
         {
           "title": "Bring the chest to the heavy module rig",
@@ -25195,6 +25173,11 @@
             {
               "op": "operate",
               "machine": "leg_rail",
+              "command": "carriage:lower"
+            },
+            {
+              "op": "operate",
+              "machine": "leg_rail",
               "command": "support:under"
             },
             {
@@ -25894,7 +25877,7 @@
           "title": "Structural leg ready",
           "view": "prepared",
           "slots": [],
-          "body": "To park, pull back the foot clamp and push the table lever to the far left (PARK). For rear work: close the hip clamp, RELEASE the leg clamps, RAISE and ROLL to 180; reverse it and GRAB."
+          "body": "To park, pull back the foot clamp and push the table lever to the far left (PARK)."
         },
         {
           "title": "Supported construction recovery",
@@ -30467,6 +30450,11 @@
               {
                 "op": "operate",
                 "machine": "leg_rail",
+                "command": "carriage:lower"
+              },
+              {
+                "op": "operate",
+                "machine": "leg_rail",
                 "command": "support:under"
               },
               {
@@ -31166,7 +31154,7 @@
             "title": "Structural leg ready",
             "view": "prepared",
             "slots": [],
-            "body": "To park, pull back the foot clamp and push the table lever to the far left (PARK). For rear work: close the hip clamp, RELEASE the leg clamps, RAISE and ROLL to 180; reverse it and GRAB."
+            "body": "To park, pull back the foot clamp and push the table lever to the far left (PARK)."
           },
           {
             "title": "Supported construction recovery",
@@ -31213,6 +31201,11 @@
                 "op": "operate",
                 "machine": "leg_rail",
                 "command": "support:open"
+              },
+              {
+                "op": "operate",
+                "machine": "leg_rail",
+                "command": "carriage:raise"
               },
               {
                 "op": "operate",

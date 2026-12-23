@@ -311,13 +311,13 @@ func empty_pallet_trip(game: Node, carrier: Node) -> void:
 	stages.supply_rig(crane,false)
 	error=stages._commands(crane,["up","go:park"])
 	expect(error.is_empty(),"the empty spreader parks: "+error)
-	expect(carrier.receiving_error("right_foot")=="Use NEXT LEG to choose the right leg first." and not carrier.holds_pallet(),"the bare support now waits only for the right leg's selection, and says so: "+carrier.receiving_error("right_foot"))
+	expect(carrier.receiving_error("right_foot")=="Grab with the right leg clamps first." and not carrier.holds_pallet(),"the bare support now waits only for the right leg's selection, and says so: "+carrier.receiving_error("right_foot"))
 	# The right foot's refusal names the leg rig's next step (supplied rig states).
 	var home_z: float=rail.travel_z
 	rail.travel_z=home_z+1.0
 	expect(carrier.receiving_error("right_foot")=="Bring the leg rig home first.","the leg rig away from the table: "+carrier.receiving_error("right_foot"))
 	rail.travel_z=home_z;rail.active_assembly="right_leg";rail.release=5.0
-	expect(carrier.receiving_error("right_foot")=="GRAB the empty clamps first.","the right hand chosen but still folded: "+carrier.receiving_error("right_foot"))
+	expect(carrier.receiving_error("right_foot")=="Close the empty leg clamps first.","the right hand chosen but still folded: "+carrier.receiving_error("right_foot"))
 	rail.release=0.0
 	expect(carrier.receiving_error("right_foot").is_empty(),"the deployed right hand takes the right foot: "+carrier.receiving_error("right_foot"))
 	carrier.park=1.0

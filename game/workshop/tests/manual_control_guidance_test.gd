@@ -113,14 +113,17 @@ func mappings(node: Node3D) -> void:
 	# Every handle glows when cued, the console's levers included (rig redesign A6).
 	expect(foot.manual_control_actions({"command":"drive:in"})==["kit:drive"] and foot.manual_control_actions({"command":"lift:travel"})==["kit:lift"] and foot.manual_control_actions({"command":"turn:seat"})==["kit:turn"],"each foot rig row cues the console lever it moves")
 	expect(foot.MANUAL_COMMANDS.all(func(c):return foot.COMMAND_DIRECTION.has(c)),"every foot rig row names the way its lever goes")
-	# Every leg rig row cues the control that does it (A6 replaces the
-	# 2026-10-28 rule that left the stick, walkway levers and box keys dark).
-	var rail_controls={"headstock:grip":"headstock","headstock:park":"headstock","support:under":"tailstock","support:away":"tailstock","support:open":"tailstock",
-		"lift:up":"lift+","lift:down":"lift-","roll:180":"roll+","roll:0":"roll-","gallery_l:stow":"gallery_l","gallery_l:low":"gallery_l","gallery_l:high":"gallery_l","gallery_r:stow":"gallery_r","gallery_r:low":"gallery_r","gallery_r:high":"gallery_r",
-		"table:hip":"lever","travel:bay":"travel+","rise":"rise+_left","clamps:release":"clamps","lower":"rise-_left","travel:home":"travel-","table:build":"lever","clamps:grab":"clamps","next_leg":"next_leg","table:park":"lever"}
+	# Every leg rig row cues the hand control that does it (A6 replaces the
+	# 2026-10-28 rule that left the stick, walkway levers and box keys dark);
+	# the parked turnover and hip clamp, and NEXT LEG, cue nothing.
+	var rail_controls={"headstock:grip":"","headstock:park":"","support:under":"clamp","support:away":"clamp","support:open":"clamp",
+		"lift:up":"","lift:down":"","roll:180":"","roll:0":"","gallery_l:stow":"walkway_l","gallery_l:low":"walkway_l","gallery_l:high":"walkway_l","gallery_r:stow":"walkway_r","gallery_r:low":"walkway_r","gallery_r:high":"walkway_r",
+		"table:hip":"table","travel:bay":"cart","rise":"tower_left","clamps:release":"clamps_left","lower":"tower_left","travel:home":"cart","table:build":"table","clamps:grab":"clamps_left","next_leg":"","table:park":"table",
+		"carriage:lower":"lift","carriage:raise":"lift","clamps:grab_right":"clamps_right"}
 	expect(rail_controls.size()==rail.MANUAL_COMMANDS.size(),"all leg rig manual commands have a cue expectation")
 	for command in rail_controls:
-		expect(rail.manual_control_actions({"command":command})==[rail_controls[command]],"Leg rig "+command+" cues its physical "+rail_controls[command]+" control")
+		var want: Array=[] if rail_controls[command].is_empty() else ["kit:"+rail_controls[command]]
+		expect(rail.manual_control_actions({"command":command})==want,"Leg rig "+command+" cues "+(want[0] if not want.is_empty() else "nothing"))
 	var front=preload("res://tests/kit/manual_fronts.gd").new();game.add_child(front)
 	for command in front.MANUAL_COMMANDS:front.entries.append(entry(front,command,node))
 	for command in front.MANUAL_COMMANDS:

@@ -520,7 +520,10 @@ func _control_record(entry: Dictionary, when: String) -> Dictionary:
 		var foot: Vector3 = kit.stand(str(entry.get("kit_id","")))
 		var cell := cell_at(foot+Vector3(0,.1,0),.4)
 		record["stand"] = _v(foot)
-		record["stand_walkable"] = cell >= 0 and creach[cell] == 1
+		# A stand on a deck that rides its machine (a walkway lever) moves with
+		# it; the walk grid is the stage start's, so it is not judged here.
+		var rides: bool = kit.get("specs") is Dictionary and bool(kit.specs.get(str(entry.get("kit_id","")),{}).get("stand_on_mount",false))
+		record["stand_walkable"] = rides or (cell >= 0 and creach[cell] == 1)
 	return record
 
 # ------------------------------------------------------------------ stage observer

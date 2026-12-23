@@ -1,158 +1,143 @@
 extends RefCounted
-## The leg rig's physical controls, each beside its mechanism (layout
-## `rail.controls`): the turnover box at the foot end, the bogie box on the
-## table's hip-end edge, a RISE/LOWER box on each bay tower, the transfer stick,
-## a lever on each gallery deck, the clamps switch on the bogie and grips on the
-## tailstock portal and the headstock column. Builds onto the rail node and fills
-## its `buttons`, `labels` and moving control nodes; the rail owns all state.
-const EquipmentButton = preload("res://scripts/equipment_button.gd")
+## The leg rig's hand controls (rig redesign, leg.md; language Part A): one
+## kit handle per mechanism, each on or beside the part it moves. No boxes, no
+## keys and no taps: hold E and move the handle.
+##   clamp        ① Foot clamp: grab handle on the left fork arm (heavy)
+##   lift         ② Foot clamp lift: jog lever on the portal's left leg
+##   table        ③ Table lever: selector on a post by the sole
+##   walkway_l/r  ④ Walkway lever: selector on each deck, past the stair head
+##   cart         ⑤ Leg cart: jog lever on a post at the table's hip end
+##   tower_left/right ⑥ Tower: jog lever on a post on each tower's base plate
+##   clamps_left/right ⑦ Left / Right leg clamps: jog lever per strongback,
+##                on a bracket at the cart's foot end
+## The turnover and the hip clamp are parked (decision B4-B7): their code and
+## commands stay, with no control. Mounts that ride a mechanism (the fork's
+## carriage, a walkway deck, the table, the cart) are posed in sync().
+const LANE_SIDE = {"left":-1.0,"right":1.0}
+const RAKE = 30.0
+## Positions relative to the table (index_x) or the cart (travel_z).
+const CART_POST = Vector3(2.82,0,18.42)
+const CLAMP_POST = Vector3(2.1,0,-4.15)
+const WALKWAY_LEVER = Vector3(2.27,0,12.32)
+const TABLE_POST = Vector3(16.95,0,7.0)
 
 static func build(rail) -> void:
-	var at: Dictionary=rail.spec.controls
 	var game=rail.game
-	var turnover=_box(rail,AssemblyRuntime.vec(at.turnover_box),deg_to_rad(float(at.turnover_yaw)),"TURNOVER")
-	_key(rail,turnover,"lift+","RAISE",Vector3(-.09,1.15,.15))
-	_key(rail,turnover,"lift-","LOWER",Vector3(-.09,.92,.15))
-	_key(rail,turnover,"roll+","ROLL 180",Vector3(-.09,1.15,-.25))
-	_key(rail,turnover,"roll-","ROLL 0",Vector3(-.09,.92,-.25))
-	# A slim post between the strongback's trunnion (lane ± 2.60) and the
-	# table edge, so neither hand's beam meets it in travel.
-	rail.bogie_box=_box(rail,Vector3.ZERO,deg_to_rad(float(at.bogie_yaw)),"LEG CART",.36)
-	_key(rail,rail.bogie_box,"travel+","TO BAY",Vector3(-.09,1.25,0))
-	_key(rail,rail.bogie_box,"travel-","TO TABLE",Vector3(-.09,1.05,0))
-	_key(rail,rail.bogie_box,"next_leg","NEXT LEG",Vector3(-.09,.8,0))
-	var towers: Dictionary=rail.spec.towers
+	var kit=RigControls.new();rail.add_child(kit);kit.setup(game,rail)
+	rail.kit=kit
+	var spec: Dictionary=rail.spec
+	var slate: Material=game.material(RigControls.SLATE,.0)
+	# ① On the left arm: its handle runs in a slot along the sleeve's outer face.
+	var clamp_mount=_mount(rail,"FootClampMount")
+	var t: Dictionary=spec.tailstock
+	var back: float=-float(t.arm_length)+.05
+	# Its frame: +x along the arm (the path), +y out of the sleeve's outer face,
+	# so the D-handle stands out from the slot and runs along the arm.
+	var arm_x: float=-float(t.arm[1])-.04
+	kit.add({"id":"clamp","type":"grab","label":"Foot clamp","mount":clamp_mount,"at":Vector3(arm_x,back+.05,0),"basis":Basis(Vector3(0,1,0),Vector3(-1,0,0),Vector3(0,0,1)),
+		"weight":"heavy","radius":.13,"path":[Vector3.ZERO,Vector3(float(t.quill.engaged),0,0)],"lock":1.0,
+		"stand":Vector3(float(spec.station_x)-1.85,.05,8.1),"lamp":Vector3(-float(t.arm[1])+.05,back+.03,-float(t.arm_half)),"lamp_normal":Vector3(0,0,-1)})
+	# ② On a bracket bolted to the portal's left leg, its west face at 0.88 m;
+	# the shaft rakes toward you, so the knob goes up to raise and down to lower.
+	var leg_face: float=float(spec.station_x)-float(t.legs[1])
+	var lift_at=Vector3(leg_face-.15,.88,(float(t.z[0])+float(t.z[1]))/2)
+	kit.add({"id":"lift","type":"jog","label":"Foot clamp lift","mount":rail,"at":lift_at,"basis":_raked(Vector3(-1,0,0)),"length":.42,
+		"stand":Vector3(leg_face-.95,.05,lift_at.z),"lamp":Vector3(leg_face-.1,lift_at.y-.01,lift_at.z+.1)})
+	_bracket(rail,Vector3(leg_face-.15,lift_at.y-.08,lift_at.z),Vector3(leg_face,lift_at.y-.08,lift_at.z),Vector3(.2,.14,.24),slate)
+	# ③ The table's selector on a post by the sole: PARK on your left, a long
+	# gap, BUILD, a short gap, LEFT HIP on your right (|____|__|).
+	var table_root=TABLE_POST+Vector3(0,.58,0)
+	kit.add({"id":"table","type":"selector","label":"Table lever","mount":rail,"at":table_root,"basis":Basis(Vector3(-1,0,0),Vector3.UP,Vector3(0,0,-1)),
+		"post":true,"notches":[{"angle":-25.0},{"angle":8.33},{"angle":25.0}],"stand":Vector3(TABLE_POST.x,.05,TABLE_POST.z-.85),
+		"lamp":Vector3(TABLE_POST.x,.33,TABLE_POST.z-.05),"lamp_normal":Vector3(0,0,-1)})
+	# ④ A selector on a block bolted to each deck just past the stair head; you
+	# stand on the deck facing the leg. Back STOW, upright LOW, forward HIGH.
+	for side in ["walkway_l","walkway_r"]:
+		var s: float=-1.0 if side=="walkway_l" else 1.0
+		var deck_mount=_mount(rail,"WalkwayLeverMount_"+side.right(1))
+		rail.set_meta(side,deck_mount)
+		var root=Vector3(0,.55,0)
+		kit.add({"id":side,"type":"selector","label":"Walkway lever","mount":deck_mount,"at":root,"basis":Basis(Vector3(0,0,1),Vector3.UP,Vector3(-1,0,0)),
+			"notches":[{"angle":-25.0},{"angle":0.0},{"angle":25.0}],"stand_offset":Vector3(s*.5,0,0),"stand_on_mount":true,
+			"lamp":Vector3(0,root.y-.13,-.11)})
+		# The lever block: deep slate, bolted to the deck.
+		_bracket(deck_mount,Vector3(0,0,0),Vector3(0,root.y-.13,0),Vector3(.16,0,.3),game.material(RigControls.DEEP,.0),true)
+	# ⑤ The leg cart's jog lever on a post at the table's hip-end edge: push the
+	# knob toward the bay. You stand beside it, off the table's edge.
+	var cart_mount=_mount(rail,"LegCartLeverMount")
+	kit.add({"id":"cart","type":"jog","label":"Leg cart","mount":cart_mount,"at":Vector3(0,.6,0),"basis":Basis(Vector3(0,0,1),Vector3.UP,Vector3(-1,0,0)),
+		"post":true,"stand_offset":Vector3(.8,0,0),"lamp":Vector3(.05,.38,0),"lamp_normal":Vector3(1,0,0)})
+	# ⑥ A jog lever on a post on each tower's base plate, in front of the column:
+	# up stands the leg up and seats it; down lowers it.
+	var towers: Dictionary=spec.towers
 	for lane in ["left","right"]:
-		var side: float=-1.0 if lane=="left" else 1.0
-		var x: float=float(rail.spec.lanes[lane])+side*(float(towers.x[0])+float(towers.x[1]))/2
-		# On the column's face toward the table, facing down the lane.
-		var box=_box(rail,Vector3(x,0,float(towers.z[0])-.07),-PI/2,"",.8)
-		rail.tower_boxes[lane]=box
-		_key(rail,box,"rise+_"+lane,"RISE",Vector3(-.09,1.15,0),true)
-		_key(rail,box,"rise-_"+lane,"LOWER",Vector3(-.09,.9,0))
-	_lever(rail,AssemblyRuntime.vec(at.lever))
-	for side in ["gallery_l","gallery_r"]:_gallery_lever(rail,side)
-	var dark=game.material(Color("263a43"),.4)
-	rail.clamp_switch=Node3D.new()
-	rail.clamp_switch.name="ClampSwitch"
-	rail.add_child(rail.clamp_switch)
-	game.box(rail.clamp_switch,Vector3(0,.45,0),Vector3(.1,.9,.1),dark)
-	var key=EquipmentButton.make(game,rail.clamp_switch,Vector3(-.07,.95,0),"LEG CLAMPS",-PI/2,true)
-	rail.buttons.append(rail.control_entry(key,"clamps","clamps",.14))
-	# Tailstock grip on the portal's left leg, at hand height: an E tap runs
-	# the one stroke its state allows (IN; then AWAY, or OPEN at T06).
-	var legs: Array=rail.spec.tailstock.legs
-	var tail_grip=_grip(rail,Vector3(float(rail.spec.station_x)-float(legs[1])-.09,1.1,(float(rail.spec.tailstock.z[0])+float(rail.spec.tailstock.z[1]))/2),Vector3(.10,.10,.5),"tailstock")
-	tail_grip.get_parent().name="TailstockGrip"
-	var head_grip=_grip(rail,Vector3.ZERO,Vector3(.5,.10,.10),"headstock")
-	rail.set_meta("head_grip",head_grip.get_parent())
-	head_grip.get_parent().name="HeadstockGrip"
+		var side: float=LANE_SIDE[lane]
+		var x: float=float(spec.lanes[lane])+side*3.5
+		var root=Vector3(x,.7,float(towers.base_z[0])+.42)
+		kit.add({"id":"tower_"+lane,"type":"jog","label":"Tower","mount":rail,"at":root,"basis":_raked(Vector3(0,0,-1)),"post":true,"post_gap":.2,
+			"stand":Vector3(x,.05,float(towers.base_z[0])-.4),"lamp":Vector3(x,.38,root.z-.05),"lamp_normal":Vector3(0,0,-1)})
+		_bracket(rail,root+Vector3(0,-.11,.02),root+Vector3(0,-.19,0),Vector3(.12,.0,.14),slate,true)
+	# ⑦ One jog lever per strongback, raked toward you at the cart's foot end
+	# (it rides the cart): up grabs, down releases and folds.
+	for lane in ["left","right"]:
+		var clamp_post=_mount(rail,"LegClampsMount_"+lane)
+		rail.set_meta("clamps_"+lane,clamp_post)
+		var root=Vector3(0,.66,0)
+		kit.add({"id":"clamps_"+lane,"type":"jog","label":lane.capitalize()+" leg clamps","mount":clamp_post,"at":root,"basis":_raked(Vector3(0,0,-1)),"length":.42,
+			"stand_offset":Vector3(0,0,-.85),"lamp":Vector3(0,.47,-.05),"lamp_normal":Vector3(0,0,-1)})
+		# A cantilever bracket from the cart's side member and a short post.
+		_bracket(clamp_post,Vector3(0,.3,1.16),Vector3(0,.4,-.08),Vector3(.14,0,0),slate,true)
+		_bracket(clamp_post,Vector3(0,.4,0),Vector3(0,root.y-.11,0),Vector3(.1,0,.1),slate,true)
+	# LEG CART (approved name) stencilled on the cart's right side member,
+	# facing the table lever's side of the hangar; it rides the cart.
+	var cart_side: Node3D=rail.get_meta("clamps_right")
+	var stencil=Label3D.new();stencil.name="LegCartStencil";cart_side.add_child(stencil)
+	stencil.text="LEG CART";stencil.font_size=40;stencil.pixel_size=.004;stencil.outline_size=0
+	stencil.modulate=Color("c8cec4");stencil.position=Vector3(.156,.22,3.15);stencil.rotation.y=PI/2
+	sync(rail)
 
-## A control box whose face points along local −X; `yaw` turns the whole box.
-static func _box(rail, at: Vector3, yaw: float, title: String, width: float = 1.2) -> Node3D:
-	var game=rail.game
-	var panel=Node3D.new()
-	rail.add_child(panel)
-	panel.position=at
-	panel.rotation.y=yaw
-	game.box(panel,Vector3(0,.7,0),Vector3(.12,1.4,width),game.material(Color("263a43"),.4),true)
-	if not title.is_empty():rail.labels.append(game.sign_panel(panel,title,Vector3(-.08,1.62,0),Vector2(width,.26),26,.0015,-PI/2))
-	return panel
+## A jog lever's frame whose shaft rakes `toward` the operator by RAKE above
+## level: +x (the positive throw) points up, so the knob rises on a push.
+static func _raked(toward: Vector3) -> Basis:
+	var r: float=deg_to_rad(RAKE)
+	var shaft: Vector3=toward*cos(r)+Vector3.UP*sin(r)
+	var up: Vector3=Vector3.UP*cos(r)-toward*sin(r)
+	return Basis(up,shaft,up.cross(shaft))
 
-static func _key(rail, panel: Node3D, action: String, caption: String, at: Vector3, primary: bool = false) -> void:
-	var key=EquipmentButton.make(rail.game,panel,at,caption,-PI/2,primary)
-	if action.trim_suffix("_left").trim_suffix("_right") in rail.HOLDS:EquipmentButton.set_hold_handler(key,rail._hold.bind(action))
-	rail.buttons.append(rail.control_entry(key,action,action,.11))
+static func _mount(rail, name: String) -> Node3D:
+	var node=Node3D.new();node.name=name;rail.add_child(node)
+	return node
 
-## A yellow hand grip on its mechanism; tap E on it.
-static func _grip(rail, at: Vector3, size: Vector3, action: String) -> MeshInstance3D:
-	var game=rail.game
-	var root=Node3D.new();rail.add_child(root);root.position=at
-	var grip=game.box(root,Vector3.ZERO,size,game.material(Color("e8b46b"),.3))
-	rail.buttons.append(rail.control_entry(grip,action,action,.25))
-	return grip
+## A slate block spanning `a` to `b` (its two other sizes from `size`), so the
+## handle's valve block is bolted to what carries it.
+static func _bracket(parent: Node3D, a: Vector3, b: Vector3, size: Vector3, mat: Material, along_y: bool = false) -> MeshInstance3D:
+	var extent: Vector3=(b-a).abs()
+	var box: Vector3=Vector3(maxf(extent.x,size.x),maxf(extent.y,size.y),maxf(extent.z,size.z))
+	if along_y:box=Vector3(maxf(extent.x,size.x),maxf(extent.y,.02),maxf(extent.z,size.z))
+	var mesh=MeshInstance3D.new();var shape=BoxMesh.new();shape.size=box;mesh.mesh=shape
+	mesh.material_override=mat;mesh.position=(a+b)/2;mesh.name="Bracket"
+	mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mesh)
+	return mesh
 
-## A stick in an open gate. From the sole (+Z view), +X is screen-left:
-## PARK, a long gap, BUILD, a short gap, LEFT HIP. No text: the E prompt explains a lock.
-static func _lever(rail, at: Vector3) -> void:
-	var game=rail.game
-	var base=Node3D.new()
-	base.name="TransferStick"
-	rail.add_child(base)
-	base.position=at
-	base.rotation.y=deg_to_rad(float(rail.spec.controls.lever_yaw))
-	var dark=game.material(Color("263a43"),.4)
-	var steel=game.material(Color("8a9aa1"),.6)
-	game.box(base,Vector3(0,.08,0),Vector3(1.24,.16,.44),dark,true)
-	for side in [-1,1]:
-		game.box(base,Vector3(side*.58,.46,0),Vector3(.08,.60,.36),dark,true)
-	# A real opening between plate strips; the front edge has three detent
-	# pockets. Their positions come from the same data as input and table travel.
-	var gate=Node3D.new()
-	gate.name="Gate"
-	base.add_child(gate)
-	gate.position.y=.16+rail.LEVER_GATE_HEIGHT
-	game.box(gate,Vector3(0,0,.135),Vector3(1.24,.05,.17),steel,true)
-	game.box(gate,Vector3(0,0,-.20),Vector3(1.24,.05,.04),steel,true)
-	var edge=-.62
-	for notch in rail.notches():
-		var end: float=notch.offset-.055
-		game.box(gate,Vector3((edge+end)/2,0,rail.LEVER_DETENT_DEPTH),Vector3(end-edge,.05,.13),steel,true)
-		edge=notch.offset+.055
-	game.box(gate,Vector3((edge+.62)/2,0,rail.LEVER_DETENT_DEPTH),Vector3(.62-edge,.05,.13),steel,true)
-	for side in [-1,1]:
-		game.box(gate,Vector3(side*.60,0,0),Vector3(.04,.05,.10),steel,true)
-	rail.lever_pivot=Node3D.new()
-	base.add_child(rail.lever_pivot)
-	rail.lever_pivot.position=Vector3(0,.16,0)
-	game.box(rail.lever_pivot,Vector3(0,.5,0),Vector3(.06,1.0,.06),steel)
-	var knob=game.box(rail.lever_pivot,Vector3(0,1.02,0),Vector3(.14,.14,.14),game.material(Color("e8b46b"),.3))
-	EquipmentButton.set_hold_handler(knob,rail._hold.bind("lever"))
-	rail.buttons.append(rail.control_entry(knob,"lever","lever",.2))
-
-## A short stick on the deck it moves: back STOW, upright LOW, forward HIGH.
-static func _gallery_lever(rail, side: String) -> void:
-	var game=rail.game
-	var base=Node3D.new();base.name="GalleryLever_"+side;rail.add_child(base)
-	var steel=game.material(Color("8a9aa1"),.6)
-	game.box(base,Vector3(0,.04,0),Vector3(.24,.08,.5),game.material(Color("263a43"),.4))
-	var pivot=Node3D.new();base.add_child(pivot);pivot.position=Vector3(0,.08,0)
-	game.box(pivot,Vector3(0,.4,0),Vector3(.05,.8,.05),steel)
-	var knob=game.box(pivot,Vector3(0,.82,0),Vector3(.12,.12,.12),game.material(Color("e8b46b"),.3))
-	EquipmentButton.set_hold_handler(knob,rail._hold.bind(side))
-	rail.buttons.append(rail.control_entry(knob,side,side,.2))
-	rail.gallery_levers[side]=pivot
-
-## Moves the controls that ride their mechanism and sets the sticks' angles.
+## Moves the mounts that ride a mechanism.
 static func sync(rail) -> void:
 	var spec: Dictionary=rail.spec
-	var at: Dictionary=spec.controls
-	if is_instance_valid(rail.lever_pivot):
-		var angle: float=rail.lever_angle if rail.drag.get("kind","")=="lever" else (rail._notch_for(rail.table_goal).angle if rail.table_goal>=0 else rail._notch_for(rail.index_x).angle)
-		if rail.drag.get("kind","")!="lever":rail.lever_angle=angle
-		# Held stick runs along the slot; release seats it in the front pocket.
-		rail.lever_pivot.position.z=0.0 if rail.drag.get("kind","")=="lever" else rail.LEVER_DETENT_DEPTH
-		rail.lever_pivot.rotation.z=-deg_to_rad(angle)
-	if is_instance_valid(rail.bogie_box):
-		var offset: Vector3=AssemblyRuntime.vec(at.bogie_box_offset)
-		rail.bogie_box.position=Vector3(rail.index_x+offset.x,offset.y,offset.z)
-	if is_instance_valid(rail.clamp_switch):
-		var c: Vector3=AssemblyRuntime.vec(at.clamp_switch)
-		rail.clamp_switch.position=Vector3(rail.index_x+rail.hand()*c.x,c.y,rail.travel_z+c.z)
+	var clamp_mount: Node3D=rail.get_node_or_null("FootClampMount")
+	if clamp_mount!=null:
+		var axis: float=float(spec.lying_y)+rail.roll_height_m
+		var tail_axis: float=lerpf(axis,float(spec.tailstock.parked_axis),rail.tail_carriage)
+		var frame: Transform3D=rail.layout.cradle.spindle_frame(tail_axis,rail.roll_deg)
+		clamp_mount.global_transform=frame.orthonormalized()
+	var cart: Node3D=rail.get_node_or_null("LegCartLeverMount")
+	if cart!=null:cart.global_position=Vector3(rail.index_x+CART_POST.x,0,CART_POST.z)
 	var g: Dictionary=spec.galleries
-	for side in rail.gallery_levers:
-		var pivot: Node3D=rail.gallery_levers[side]
-		if not is_instance_valid(pivot):continue
-		var value: float=rail.get(side)
+	for side in ["walkway_l","walkway_r"]:
+		if not rail.has_meta(side):continue
+		var value: float=rail.gallery_l if side=="walkway_l" else rail.gallery_r
 		var deck: float=lerpf(g.heights[1],g.heights[2],clampf(value-1,0,1))
-		var sign: float=-1.0 if side=="gallery_l" else 1.0
-		pivot.get_parent().position=Vector3(rail.index_x+sign*float(g.lever[0]),deck,float(g.lever[2]))
-		var angle: float=(value-1)*30.0
-		if rail.drag.get("kind","")==side:angle=rail.gallery_angles[side]
-		elif rail.gallery_goal.get("side","")==side:angle=(float(rail.gallery_goal.goal)-1)*30.0
-		pivot.rotation.x=deg_to_rad(angle)
-	var grip=rail.get_meta("head_grip") if rail.has_meta("head_grip") else null
-	if grip is Node3D and is_instance_valid(grip):
-		var hs: Dictionary=spec.headstock
-		var x: float=lerpf(hs.parked_x,spec.station_x,clampf(rail.headstock/.7,0,1))
-		grip.position=Vector3(x,1.1,float(hs.track_z[1])-.05)
+		var s: float=-1.0 if side=="walkway_l" else 1.0
+		(rail.get_meta(side) as Node3D).global_position=Vector3(rail.index_x+s*WALKWAY_LEVER.x,deck,WALKWAY_LEVER.z)
+	for lane in ["left","right"]:
+		if not rail.has_meta("clamps_"+lane):continue
+		(rail.get_meta("clamps_"+lane) as Node3D).global_position=Vector3(rail.index_x+LANE_SIDE[lane]*CLAMP_POST.x,0,rail.travel_z+CLAMP_POST.z)

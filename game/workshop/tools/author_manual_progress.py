@@ -138,8 +138,12 @@ def bind(recipes, chapters):
             if "leg_rail" in machines and not seat:
                 commands = {o.get("command") for o in objectives if o.get("machine") == "leg_rail"}
                 if "clamps:release" in commands:
-                    side = "left_leg" if "next_leg" in commands else "right_leg"
-                    scope["leg_rail"] = dict(active_assembly=side)
+                    side = "left_leg" if "clamps:grab_right" in commands else "right_leg"
+                    # The left page ends with the right clamps' grab, which makes
+                    # the right leg active as it starts: its rows must hold
+                    # through that hold, so only the right page pins the hand.
+                    if side == "right_leg":
+                        scope["leg_rail"] = dict(active_assembly=side)
                     page["requires_state"] = mounted("pelvis", side)
                     if side == "left_leg":
                         # Receiving the next foot already requires both rigs

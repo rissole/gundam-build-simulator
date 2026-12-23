@@ -53,11 +53,17 @@ func setup(workshop: Node3D, geometry: Node3D) -> void:
 		var root=Node3D.new();root.name="Waist_"+key+"_lock";game.runtime.node("pelvis").add_child(root);root.position=AssemblyRuntime.vec(spec.locks[key])
 		lock_nodes[key]=game.box(root,Vector3.ZERO,Vector3(.12,.10,.12),game.material(Color("e8b46b")))
 	game.model.changed.connect(_sync_locks)
+	game.model.changed.connect(_sync_keys)
+	_sync_keys()
 	_pose()
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary]=[]
 	for entry in buttons:
+		# Decision B9 (2026-12-23): UP/STOP/DOWN are cut (nothing in the demo
+		# moves the rig by hand); the insert selector shows once both legs dock.
+		if entry.action in ["advance","stop","return"]:continue
+		if entry.get("cycle_templates",false) and not _legs_docked():continue
 		var current=entry.duplicate();current.point=current.node.global_position
 		if current.get("cycle_templates",false):
 			var next: String=spec.templates.keys()[(spec.templates.keys().find(template)+1)%spec.templates.size()]
@@ -73,6 +79,15 @@ func controls() -> Array[Dictionary]:
 		if not lock_nodes[key].get_parent().visible:continue
 		result.append(control_entry(lock_nodes[key],"lock:"+key,"Waist: "+("Pull out " if locks[key] else "Insert ")+PIN_NAMES[key]+" lock pin",.10,{"point":lock_nodes[key].global_position}))
 	return result
+
+func _legs_docked() -> bool:
+	return ["left_leg","right_leg"].all(func(leg):return game.model.assemblies.has(leg) and game.model.assemblies[leg].parent=="pelvis")
+
+## The panel shows only the keys it offers.
+func _sync_keys() -> void:
+	for entry in buttons:
+		if entry.action in ["advance","stop","return"]:entry.node.visible=false
+		elif entry.get("cycle_templates",false):entry.node.visible=_legs_docked()
 
 static func template_commands(names) -> Array:
 	var result: Array=[]

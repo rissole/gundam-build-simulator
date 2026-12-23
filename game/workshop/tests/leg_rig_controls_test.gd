@@ -16,7 +16,7 @@ class Game extends "res://tests/kit/model_workshop.gd":
 	var player: CharacterBody3D
 	var manual_control_guidance = {"machine":null,"objective":{}}
 	var primitives = preload("res://scripts/primitives.gd").new()
-	func material(color: Color, metal: float = 0.0) -> Material:return primitives.material(color,metal)
+	func material(color: Color, metal: float = 0.0, _emissive: bool = false) -> Material:return primitives.material(color,metal)
 	func box(parent: Node3D, at: Vector3, size: Vector3, mat: Material, solid: bool = false) -> MeshInstance3D:return primitives.box(parent,at,size,mat,solid)
 	func sign_panel(parent: Node3D, text: String, at: Vector3, size: Vector2, font: int, pixel: float, yaw: float = 0.0) -> Label3D:return primitives.sign_panel(parent,text,at,size,font,pixel,yaw)
 class Holder extends Node3D:
@@ -163,26 +163,26 @@ func run() -> void:
 	var stowed_beam=geometry.filter(func(r):return r.id=="CradleBeam_R")[0]
 	expect(stowed_beam.pose.origin.y<1.0,"the stowed right strongback lies low on the bogie")
 
-	# Physical controls: one input each, holds on held arrows and levers, taps
-	# on the clamp grips and switches.
-	var actions: Dictionary={}
-	for entry in rail.buttons:
-		actions[entry.action]=int(actions.get(entry.action,0))+1
-		var held: bool=Rail._base(entry.action) in Rail.HOLDS or entry.action in Rail.DRAGS
-		expect(EquipmentButton.hold_handler(entry).is_valid()==held,entry.action+" has the correct hold/tap input")
-	for action in ["lift+","lift-","roll+","roll-","travel+","travel-","rise+_left","rise-_left","rise+_right","rise-_right","lever","tailstock","headstock","gallery_l","gallery_r","clamps","next_leg"]:
-		expect(actions.get(action,0)==1,action+" has exactly one control, got "+str(actions.get(action,0)))
-	expect(rail.labels.size()<=3,"control boxes carry at most a short title each: "+str(rail.labels.map(func(l):return l.text)))
+	# Hand controls (rig redesign, leg.md): one kit handle per mechanism, each
+	# a hold-E control; the turnover, the hip clamp and NEXT LEG have none, and
+	# no box, key or sign is left.
+	var kit_ids: Array=rail.kit.specs.keys()
+	kit_ids.sort()
+	expect(kit_ids==["cart","clamp","clamps_left","clamps_right","lift","table","tower_left","tower_right","walkway_l","walkway_r"],"one handle per mechanism: "+str(kit_ids))
+	for entry in rail.controls():
+		expect(str(entry.action).begins_with("kit:") and EquipmentButton.hold_handler(entry).is_valid(),str(entry.action)+" is a hold-E handle")
+	expect(rail.buttons.is_empty() and rail.labels.is_empty(),"no control boxes, keys or signs remain")
+	expect(rail.manual_control_actions({"command":"lift:up"}).is_empty() and rail.manual_control_actions({"command":"headstock:park"}).is_empty() and rail.manual_control_actions({"command":"next_leg"}).is_empty(),"the parked turnover and hip clamp, and NEXT LEG, cue nothing")
 
 	# The empty holder rule: nothing carried, every holder move needs release 5.
-	refusal("lever","RELEASE the empty clamps","empty holder at release 0 cannot index")
+	refusal("lever","Release the empty leg clamps","empty holder at release 0 cannot index")
 	expect(rail.stroke_tailstock("in")=="Dock the foot first.","an empty station gives the tailstock nothing to take")
 	expect(rail.tap_stroke()=="in" and rail.action_error("tailstock")=="Dock the foot first.","the tailstock tap would push in, and its prompt says why it can't")
-	var tail_entry: Dictionary=rail.controls().filter(func(c):return c.action=="tailstock")[0]
-	expect(tail_entry.label=="Foot clamp" and tail_entry.verb=="Push in","the tailstock grip reads as the foot clamp with its one stroke: "+str([tail_entry.label,tail_entry.get("verb","")]))
+	var tail_entry: Dictionary=rail.controls().filter(func(c):return c.action=="kit:clamp")[0]
+	expect(tail_entry.label=="Foot clamp" and tail_entry.verb=="Push","the fork's handle reads as the foot clamp, pushed in next: "+str([tail_entry.label,tail_entry.get("verb","")]))
 	expect(rail.stroke_headstock("grip")=="Fit the upper-leg beam first.","the empty hand at the station: the headstock waits for a leg with its beam")
 	expect(rail.throw_gallery("gallery_l",2).contains("before HIGH"),"HIGH needs the leg rolled to 180 and raised")
-	expect(rail.request("next_leg").contains("RELEASE") or not rail.action_error("next_leg").is_empty(),"NEXT LEG needs the empty clamps released")
+	expect(rail.request("next_leg").contains("Release") or not rail.action_error("next_leg").is_empty(),"NEXT LEG needs the empty clamps released")
 
 	# A leg with structure on the holder (the foot seated on the pallet, the
 	# beam fitted): the tailstock takes the pallet, the headstock the ball.
@@ -204,9 +204,9 @@ func run() -> void:
 	carrier.bolted=false
 	head("grip")
 	expect(rail.headstock==1 and rail._heads_gripping(),"the headstock closes its cup on the ball")
-	refusal("lift+","RELEASE","lift needs the clamps released")
+	refusal("lift+","Release the leg clamps","lift needs the clamps released")
 	refusal("lever","Open the hip clamp","the table needs the heads parked")
-	refusal("lift+","RELEASE","turnover before release is refused")
+	refusal("lift+","Release the leg clamps","turnover before release is refused")
 	# A player on the left gallery deck, which the fold does not move, rides
 	# the rig but is in the struts' way: the fold waits, then resumes.
 	var player=CharacterBody3D.new();player.collision_layer=PhysicsLayers.PLAYER;player.collision_mask=0

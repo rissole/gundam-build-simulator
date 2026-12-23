@@ -300,6 +300,14 @@ func tail_stroke(rail: Node, kind: String) -> String:
 	var error: String=command(rail,"tailstock")
 	return "" if error.is_empty() else error+" ("+kind+")"
 
+## The other strongback's clamps lever thrown up: that leg becomes the active
+## one, then its clamps grab (NEXT LEG is cut, rig redesign B5).
+func grab_next_leg(rail: Node) -> String:
+	_observe(rail,"next_leg")
+	var error: String=rail.request("next_leg")
+	if error.is_empty():error=command(rail,"clamps")
+	return "" if error.is_empty() else "leg_rail next leg's clamps: "+error
+
 ## The headstock to grip or park, by the player's E tap on its grip.
 func head_stroke(rail: Node, kind: String) -> String:
 	if rail.head_tap()!=kind:return "leg_rail headstock "+kind+": the tap runs "+rail.head_tap()+" here."
@@ -601,8 +609,7 @@ func _leg_dock(side: String) -> String:
 	if not error.is_empty():return error
 	if not rail.at_home():return side+" leg release: The empty leg rig did not return home."
 	if side=="right":return ""
-	error=command(rail,"next_leg")
-	if error.is_empty():error=command(rail,"clamps")
+	error=grab_next_leg(rail)
 	# Foot T06: the tailstock returns the pallet to the seat; the foot rig runs
 	# in low (lift, drive, turn), lifts up to the pallet and drives onto it (the
 	# bolts shoot); the fork opens and it carries the pallet home (turn back,

@@ -86,20 +86,20 @@ func run() -> void:
 	game.model.assemblies.foot.parent="left_leg"
 	game.model.assemblies.pelvis.slots.left_leg="left_leg"
 	# Shared-machine prefixes must all match. A foot rig already home is not
-	# evidence of releasing the leg rig; using NEXT LEG is not a foot reset.
+	# evidence of releasing the leg rig; selecting the right leg is not a foot reset.
 	foot.path=0.0
 	var reset=evaluate("pelvis",11)
 	expect(reset.current==0 and not reset.machine_complete,"foot rig home cannot tick leg release")
 	rail.engaged=false;rail.release=5.0;rail.rise_m=0.0
 	reset=evaluate("pelvis",11)
-	expect(reset.ticked == [true,false,false,false,false,false],"released leg still requires the rail to return, got "+str(reset.ticked))
+	expect(reset.ticked == [true,false,false,false,false],"released leg still requires the rail to return, got "+str(reset.ticked))
 	rail.tilt_deg=0.0;rail.travel_z=rail.spec.home_z;rail.index_x=rail.spec.station_x
 	reset=evaluate("pelvis",11)
-	expect(reset.ticked == [true,true,true,true,false,false],"the empty rig home still requires NEXT LEG and GRAB, got "+str(reset.ticked))
+	expect(reset.ticked == [true,true,true,true,false],"the empty rig home still requires the right leg clamps' grab, got "+str(reset.ticked))
 	rail.active_assembly="right_leg";rail.receiver_slot="right_leg";rail.lane="right"
-	expect(evaluate("pelvis",11).current == 5,"NEXT LEG leaves only GRAB, got "+str(evaluate("pelvis",11).current))
+	expect(evaluate("pelvis",11).current == 4,"the right leg selected but released leaves the grab, got "+str(evaluate("pelvis",11).current))
 	rail.engaged=true;rail.release=0.0
-	expect(evaluate("pelvis",11).current == -1,"GRAB with the right hand completes release")
+	expect(evaluate("pelvis",11).current == -1,"the right leg clamps' grab completes release")
 	# Foot T06, its own page: tailstock IN, the foot rig bolts on at the seat,
 	# tailstock OPEN, the foot rig home with the pallet.
 	var recovery: int=_page_index("left_leg","Recover the sole pallet")
@@ -107,7 +107,7 @@ func run() -> void:
 	rail.tail_quill=float(rail.spec.tailstock.quill.engaged);foot.path=3.0;foot.withdrawal=0.0;foot.park=0.0
 	rail.tail_latched=false;rail.tail_quill=0.0;rail.tail_carriage=1.0
 	reset=evaluate("left_leg",recovery)
-	expect(reset.ticked == [true,true,true,true,true,true,true,false,false,false] and reset.current != -1,"the pallet back on the foot rig at the seat ticks the recovery but a rig left there keeps it open, got "+str(reset.ticked))
+	expect(reset.ticked == [true,true,true,true,true,true,true,true,false,false,false] and reset.current != -1,"the pallet back on the foot rig at the seat ticks the recovery but a rig left there keeps it open, got "+str(reset.ticked))
 	foot.path=0.0
 	expect(evaluate("left_leg",recovery).current == -1,"the foot rig home with the pallet completes the recovery")
 	# Revision 3.3: the crane takes empty pallet #1 to its rest and the support
