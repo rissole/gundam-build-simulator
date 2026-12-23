@@ -78,6 +78,15 @@ class PagesCatch(unittest.TestCase):
             self.assertIn(expected, found)
 
 
+    def test_completed_by_self_names_the_pages_own_build(self):
+        page = self.foot["manual"][0]
+        slot = next(iter(self.foot["slots"]))
+        page["completed_by"] = {"owner": "@self", "slot": slot}
+        self.assertNotIn("completed_by names", self.lines())
+        page["completed_by"] = {"owner": "@self", "slot": "FA-999__001"}
+        self.assertIn("completed_by names an unknown slot", self.lines())
+
+
 class StagesCatch(unittest.TestCase):
     def test_unknown_group_module_and_chapter_step(self):
         source = rules.Source()

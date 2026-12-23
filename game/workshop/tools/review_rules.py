@@ -270,7 +270,8 @@ def check_pages(source: Source, content: Content) -> list[Finding]:
                 found.append(Finding("pages", file, where, str(op), "unknown objective op"))
         done = page.get("completed_by")
         if isinstance(done, dict) and "owner" in done:
-            owner = content.instances.get(done.get("owner", ""), done.get("owner", ""))
+            # "@self": the page's own build (as the game binds it).
+            owner = aid if done.get("owner") == "@self" else content.instances.get(done.get("owner", ""), done.get("owner", ""))
             if owner not in assemblies:
                 found.append(Finding("pages", file, where, done.get("owner", ""), "completed_by names an unknown build"))
             elif done.get("slot") and done["slot"] not in assemblies[owner].get("slots", {}):
