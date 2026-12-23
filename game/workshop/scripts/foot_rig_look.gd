@@ -9,55 +9,86 @@ extends RefCounted
 ## Moving groups, one draw call each (tinted_kit.gd):
 ## - PitLiftDeck: the deck with rail stubs on four screws; it carries the
 ##   bogie, mast and cradle down into the pit (park).
-## - Bogie: chassis on four flanged wheels in truck frames, drive at the rear.
-##   Its middle is an open well: the mast's stages and the tilt cylinder pass
-##   down through it, and the foot cradle's core prop rises through its front.
+## - FootRigBogie: side sills on four flanged wheels, plated over from the
+##   mast back, with the drive, tank and valve block on the rear plate. The
+##   front bay stays open: the foot cradle's core prop rises through it.
 ## - MastStage1-3: three sliding square stages sharing the lift's stroke; the
 ##   lift cylinder's barrel rides stage 1 and its rod hangs from stage 2.
 ## - GuidedSoleCradle (the carrier's own node): torque tube in the mast head's
 ##   bearings, side members, black sole pads and end stops, back-bolt housings.
 ## - TiltCylinder (kit GLB): from the mast head's hanger to the cradle's crank.
 ## - DragChain: one MultiMesh, from its tray beside the west guide to the bogie.
+##
+## Sizes come from the layout (the bogie's envelope, the pit, the route, the
+## foot cradle's clamp beams, the console); the constants below are this
+## drawing's own sections and offsets, none of them a place in the hangar.
 const Kit = preload("res://scripts/tinted_kit.gd")
 const Layout = preload("res://scripts/hangar_layout.gd")
 const CYLINDER = preload("res://assets/rig-kit/cylinder.glb")
 const VALVE_BLOCK = preload("res://assets/rig-kit/valve_block.glb")
 
-## Guides: centres from the route's centre line, section, where they end at the
-## leg rig, and the sole plates' pitch.
+## Guides: centres from the route's centre line, section, the sole plates'
+## pitch, and how far they run past the bogie's front at the leg rig.
 const GAUGE := .62
 const RAIL := Vector2(.08,.024)
-const GUIDE_END := 10.7
 const SOLE_PITCH := .6
-## Bogie envelope (the carrier's collision box): width, height, length.
-const BOGIE := Vector3(1.30,.28,1.4)
+const GUIDE_PAST := .17
+## The floor band at the leg rig: its centre past the bogie's front buffer at
+## the seat, its half width along the route and its reach either side.
+const BAND := {"past":.24,"half":.10,"reach":.80}
 ## The lowest any part between the wheels hangs over the floor.
 const BELLY := .06
+## The bogie's side plates stand this far in from its sides. Its top plating:
+## top and thickness. The plating stays under the turned cradle's heel stops
+## at LOW (0.13 over the rails' floor).
+const SIDE := .12
+const PLATE := {"top":.125,"thick":.015}
 ## Wheels: tread radius on the rail top, so the flange ends at the box's base.
 const WHEEL := {"radius":.07,"flange":.082,"z":.48}
 ## Mast stages, outermost first: width, length, top over the rails' floor at
-## HANDOVER, and the share of the lift's rise each stage takes.
-const STAGES := [{"w":.20,"len":.70,"top":.09,"share":1.0/3},{"w":.16,"len":.74,"top":.125,"share":2.0/3},{"w":.12,"len":.74,"top":.16,"share":1.0}]
+## HANDOVER, the share of the lift's rise each stage takes, and how far its
+## top band stands proud (stage 1 slides in the bogie's guide).
+const STAGES := [{"w":.30,"len":.66,"top":.09,"share":1.0/3,"lip":.003},{"w":.24,"len":.69,"top":.125,"share":2.0/3,"lip":.015},{"w":.18,"len":.72,"top":.16,"share":1.0,"lip":.015}]
 ## The mast head: stage 3's top to the trunnion axis.
 const HEAD := .10
+## Lift cylinder, west of the mast: its axis out from stage 1's face, barrel
+## and rod radius, barrel length.
+const LIFT := {"gap":.095,"barrel":.05,"rod":.028,"len":.61}
 ## Tilt cylinder (kit cylinder, scaled): east of the mast, its base pin below
-## the axis, the cradle's crank pin leading the axis by `lead` degrees.
-const TILT := {"x":.21,"drop":.50,"crank":.10,"lead":35.0,"scale":.63}
+## the axis, the cradle's crank pin leading the axis by `lead` degrees. Crank,
+## lead and scale together keep the rod a centimetre off the torque tube at
+## 90 degrees and its travel inside the kit cylinder's stroke.
+const TILT := {"x":.28,"drop":.50,"crank":.11,"lead":20.0,"scale":.6025}
+## The cradle's tie and back-bolt housings, toward the toe from the axis:
+## behind the core prop's pad, and over the mast head once turned.
+const TIE := .23
 ## Pit lift: the deck's ends from dispatch and the pit edge, its top, the post
-## rows and where the posts and screws stand from the centre line.
-const DECK := {"rear":.78,"edge":.05,"top":.014,"half":.56,"rows":[6.45,7.12],"post":1.015,"screw":.925}
-## Drag chain: tray centre from the centre line, tow point behind the bogie's
-## centre, fixed end, links.
-const CHAIN := {"x":-.88,"tow":.60,"fixed":7.75,"tray":[5.40,10.15],"bed":.018,"radius":.055,"link":Vector3(.07,.034,.078),"pitch":.09,"count":36}
+## rows (past the clamp beams' ends, short of the pit's edge) and where the
+## posts and screws stand from the centre line.
+const DECK := {"rear":.78,"edge":.05,"top":.014,"half":.56,"rows":[.25,-.13],"post":1.015,"screw":.925}
+## Drag chain: tray centre from the centre line (clear of the west guide's
+## sole plates), tow point behind the bogie's centre, fixed end past the pit's
+## edge, links.
+const CHAIN := {"x":-.78,"tow":.60,"past":.50,"bed":.018,"radius":.055,"link":Vector3(.07,.034,.078),"pitch":.09,"count":36}
+## The console's floor duct turns north this far short of the pit's edge.
+const DUCT_SHORT := .25
+## Hose pairs on the bogie's plating: radius and spacing.
+const HOSE := {"radius":.009,"pitch":.024}
 
 var rig: Node3D
 var x0 := 0.0
 var bearing := Vector3.ZERO
+## The bogie's envelope (the layout's `foot_carrier.bogie`, also the
+## carrier's collision box): width, height, length.
+var body := Vector3.ZERO
 ## The trunnion axis over the rails' floor at HANDOVER, and the lift's stroke.
 var axis_low := 0.0
 var stroke := 0.0
 var dispatch_z := 0.0
 var pit_floor := 0.0
+## The pit lift's post rows and the chain's fixed end, along the route.
+var rows: Array = []
+var chain_fixed := 0.0
 var statics: Node3D
 var deck: Node3D
 var bogie: Node3D
@@ -65,6 +96,12 @@ var stages: Array[Node3D] = []
 var tilt_root: Node3D
 var tilt_barrel: MeshInstance3D
 var tilt_rod: MeshInstance3D
+## The drawn cradle, a child of the carrier's cradle node (its swept solids),
+## and its pieces' corners from the trunnion axis, in the support's frame.
+var cradle_look: Node3D
+var cradle_reach := PackedVector3Array()
+var _turned := Basis()
+var _deepest := -1.0
 var crank := Vector3.ZERO
 var chain: MultiMeshInstance3D
 var _chain_key: Array = []
@@ -74,18 +111,28 @@ func build(carrier: Node3D) -> void:
 	var spec: Dictionary = carrier.spec
 	x0 = float(spec.source_pose.position[0])
 	bearing = AssemblyRuntime.vec(spec.bearing)
+	body = AssemblyRuntime.vec(spec.bogie)
 	var low: Vector3 = carrier.support_frame(0.0,0.0,0.0)*bearing
 	var high: Vector3 = carrier.support_frame(1.0,0.0,0.0)*bearing
 	axis_low = low.y;stroke = high.y-low.y;dispatch_z = low.z
-	var pit: Dictionary = Layout.layout().foot_jig.pit
+	var jig: Dictionary = Layout.layout().foot_jig
+	var pit: Dictionary = jig.pit
 	pit_floor = -float(pit.depth)+.025
+	rows = [float(jig.beams.z[1])+float(DECK.rows[0]),float(pit.z[1])+float(DECK.rows[1])]
+	chain_fixed = float(pit.z[1])+float(CHAIN.past)
 	var kit := Kit.new()
-	_statics(kit,pit,carrier.CONSOLE)
+	_statics(kit,carrier,pit)
 	_deck(kit,pit)
 	_bogie(kit)
 	_mast(kit)
 	_cradle(kit,carrier.cradle,spec)
 	kit.finish()
+	for piece in cradle_look.get_meta("platform_kit_pieces"):
+		# The crank works in the plating's opening for the tilt cylinder.
+		if piece.id == "tilt_crank":continue
+		for k in 8:
+			var corner := Vector3(piece.size.x if k&1 else -piece.size.x,piece.size.y if k&2 else -piece.size.y,piece.size.z if k&4 else -piece.size.z)/2
+			cradle_reach.append(piece.xf*corner-bearing)
 	_tilt()
 	_chain()
 
@@ -98,10 +145,14 @@ static func _side(side: int) -> String:return "w" if side < 0 else "e"
 # Fixed structure ------------------------------------------------------------
 ## Floor guides on anchored sole plates, the floor band at the leg rig, the
 ## pit lift's posts and screws, the console's duct and the chain's tray.
-func _statics(kit: Kit, pit: Dictionary, console: Dictionary) -> void:
+func _statics(kit: Kit, carrier: Node3D, pit: Dictionary) -> void:
 	statics = _node("FootRigStructure")
 	kit.begin(statics,"structure")
-	var z0: float = pit.z[1];var z1 := GUIDE_END
+	# Where the bogie stands at the leg rig, and at the seat once turned.
+	var last: float = carrier.spec.route.size()-1
+	var rig_z: float = (carrier.support_frame(last-1,0.0,0.0)*bearing).z
+	var seat_z: float = (carrier.support_frame(last,0.0,0.0)*bearing).z
+	var z0: float = pit.z[1];var z1: float = rig_z+body.z/2+GUIDE_PAST
 	for side in [-1,1]:
 		var x: float = x0+side*GAUGE;var id := "guide_"+_side(side)
 		var z := z0+.20;var k := 0
@@ -112,10 +163,11 @@ func _statics(kit: Kit, pit: Dictionary, console: Dictionary) -> void:
 			z += SOLE_PITCH;k += 1
 		kit.box(id,Vector3(x,.004+(RAIL.y-.004)/2,(z0+z1)/2),Vector3(RAIL.x,RAIL.y-.004,z1-z0),"metal",id+"_sole0",Basis.IDENTITY,.003)
 	# The bogie's stop at the leg rig: a striped band across the guides.
-	kit.stripes("band_rig",Vector3(x0,.0046,10.05),Vector3(.80,0,0),Vector3(0,0,-.10),.10,"floor")
+	var band_z: float = seat_z+body.z/2+float(BAND.past)
+	kit.stripes("band_rig",Vector3(x0,.0046,band_z),Vector3(BAND.reach,0,0),Vector3(0,0,-float(BAND.half)),.10,"floor")
 	# Pit lift: four posts beyond the clamp beams' ends, a screw beside each.
-	for row in DECK.rows.size():
-		var z: float = DECK.rows[row]
+	for row in rows.size():
+		var z: float = rows[row]
 		for side in [-1,1]:
 			var tag := "%d%s"%[row,_side(side)]
 			var base: String = kit.base_plate("lift_base_"+tag,Vector3(x0+side*.95,pit_floor,z),.20)
@@ -124,9 +176,10 @@ func _statics(kit: Kit, pit: Dictionary, console: Dictionary) -> void:
 			kit.tube("lift_screw_"+tag,Vector3(x0+side*DECK.screw,pit_floor+.10,z),Vector3(x0+side*DECK.screw,-.04,z),.02,"metal","lift_gear_"+tag)
 			kit.block_span("lift_head_"+tag,Vector3(x0+side*(DECK.screw-.03),-.065,z-.05),Vector3(x0+side*(DECK.post-.06),-.035,z+.05),"foundation","lift_post_"+tag)
 	# Console services: a floor duct from the console's base to the chain's tray.
+	var console: Dictionary = carrier.CONSOLE
 	var lo: Vector3 = console.min;var hi: Vector3 = console.max
-	var cz: float = (lo.z+hi.z)/2;var turn := 12.75;var tray_x: float = x0+CHAIN.x
-	var end_z: float = CHAIN.fixed+.09
+	var cz: float = (lo.z+hi.z)/2;var turn: float = float(pit.x[0])-DUCT_SHORT;var tray_x: float = x0+CHAIN.x
+	var end_z: float = chain_fixed+.09
 	kit.span("duct_gland",Vector3(hi.x,.003,cz-.04),Vector3(hi.x+.06,.16,cz+.04),"foundation","floor")
 	kit.span("duct_a",Vector3(hi.x+.06,.003,cz-.07),Vector3(turn-.10,.013,cz+.07),"deck","floor")
 	kit.span("duct_corner_a",Vector3(turn-.10,.003,cz-.10),Vector3(turn+.10,.016,cz+.10),"foundation","floor")
@@ -137,14 +190,16 @@ func _statics(kit: Kit, pit: Dictionary, console: Dictionary) -> void:
 		for d in [-.05,.05]:
 			var off := Vector3(0,0,d) if at.z == cz else Vector3(d,0,0)
 			kit.block("duct_screw",Vector3(at.x,.0145,at.z)+off,Vector3(.014,.003,.014),"metal","duct_a" if at.z == cz else "duct_b")
-	# The chain's tray beside the west guide, and its fixed end's terminal box.
-	var t0: float = CHAIN.tray[0];var t1: float = CHAIN.tray[1]
+	# The chain's tray beside the west guide, from where its loop lies with the
+	# bogie at dispatch to the band's far edge, and its fixed end's terminal box.
+	var tow0: float = dispatch_z+float(CHAIN.tow)
+	var t0: float = tow0-_chain_upper(tow0)-float(CHAIN.radius)-.05;var t1: float = band_z+float(BAND.half)
 	var bed: float = CHAIN.bed
 	kit.block_span("chain_tray",Vector3(tray_x-.065,0,t0),Vector3(tray_x+.065,bed,t1),"foundation","floor")
 	for side in [-1,1]:kit.block_span("chain_lip",Vector3(tray_x+side*.053,bed,t0),Vector3(tray_x+side*.065,.062,t1),"frame","chain_tray")
 	# Parked, the chain's end follows the bogie down through a slot in the tray.
-	kit.block_span("chain_slot",Vector3(tray_x-.05,bed,dispatch_z+float(CHAIN.tow)-.33),Vector3(tray_x+.05,bed+.0015,dispatch_z+float(CHAIN.tow)+.09),"stripe","chain_tray")
-	kit.span("chain_terminal",Vector3(tray_x-.05,bed,CHAIN.fixed+.01),Vector3(tray_x+.05,.10,CHAIN.fixed+.17),"frame","chain_tray")
+	kit.block_span("chain_slot",Vector3(tray_x-.05,bed,tow0-.33),Vector3(tray_x+.05,bed+.0015,tow0+.09),"stripe","chain_tray")
+	kit.span("chain_terminal",Vector3(tray_x-.05,bed,chain_fixed+.01),Vector3(tray_x+.05,.10,chain_fixed+.17),"frame","chain_tray")
 
 # Pit lift deck --------------------------------------------------------------
 ## Local = world with the deck up. Side beams under the rail stubs, tied
@@ -167,8 +222,8 @@ func _deck(kit: Kit, pit: Dictionary) -> void:
 		kit.span("deck_strip_"+s,Vector3(x0+side*.40,.002,z0+.08),Vector3(x0+side*DECK.half,top,well),"deck",beam)
 		# A yellow edge marks the deck out from the pit's own plate.
 		kit.block_span("deck_edge",Vector3(x0+side*(DECK.half-.03),top,z0+.08),Vector3(x0+side*DECK.half,top+.001,z1),"moving","deck_strip_"+s)
-		for row in DECK.rows.size():
-			var z: float = DECK.rows[row];var tag := "%d%s"%[row,s]
+		for row in rows.size():
+			var z: float = rows[row];var tag := "%d%s"%[row,s]
 			kit.span("deck_arm_"+tag,Vector3(x0+side*.68,-.22,z-.05),Vector3(x0+side*.90,-.08,z+.05),"moving","deck_shoe_"+tag)
 			kit.span("deck_shoe_"+tag,Vector3(x0+side*.90,-.26,z-.08),Vector3(x0+side*.955,-.08,z+.08),"frame","lift_screw_"+tag)
 	for tie in [[z0,z0+.08],[well,well+.08],[well+.55,well+.63],[z1-.08,z1]]:
@@ -182,7 +237,8 @@ func _deck(kit: Kit, pit: Dictionary) -> void:
 func _bogie(kit: Kit) -> void:
 	bogie = _node("FootRigBogie")
 	kit.begin(bogie,"bogie")
-	var hw: float = BOGIE.x/2;var hl: float = BOGIE.z/2
+	var hw: float = body.x/2;var hl: float = body.z/2
+	var inner: float = hw-SIDE
 	var axle: float = RAIL.y+WHEEL.radius
 	for side in [-1,1]:
 		var s := _side(side)
@@ -191,84 +247,142 @@ func _bogie(kit: Kit) -> void:
 			var z: float = end*WHEEL.z
 			kit.tube("wheel_"+tag,Vector3(side*.58,axle,z),Vector3(side*.63,axle,z),WHEEL.radius,"metal","guide_"+s,12)
 			kit.tube("flange_"+tag,Vector3(side*.565,axle,z),Vector3(side*.58,axle,z),WHEEL.flange,"metal","wheel_"+tag,12)
-			kit.tube("axle_"+tag,Vector3(side*.545,axle,z),Vector3(side*hw,axle,z),.02,"metal","wheel_"+tag,6)
-			# The inner cheek is the truck's plate; outside, a pedestal and a bearing
-			# cap leave the wheel in view.
-			kit.block("truck_"+tag,Vector3(side*.5525,.115,z),Vector3(.015,.11,.17),"moving","axle_"+tag)
+			kit.tube("axle_"+tag,Vector3(side*(inner+.03),axle,z),Vector3(side*hw,axle,z),.02,"metal","wheel_"+tag,6)
+			# Outside, a pedestal and a bearing cap leave the wheel in view.
 			kit.block("truck_"+tag,Vector3(side*.6425,.13,z),Vector3(.015,.08,.06),"moving","axle_"+tag)
 			kit.tube("axle_cap_"+tag,Vector3(side*.635,axle,z),Vector3(side*.655,axle,z),.034,"frame","axle_"+tag,8)
 		kit.span("sill_"+s,Vector3(side*.545,.17,-hl+.08),Vector3(side*hw,.27,hl-.08),"moving","truck_%s0"%s)
+		# Under the sill: a side plate inside the wheels, a skirt between them.
+		kit.span("side_plate_"+s,Vector3(side*inner,BELLY,-hl+.08),Vector3(side*(inner+.03),.17,hl-.08),"moving","sill_"+s)
+		kit.block_span("skirt_"+s,Vector3(side*(hw-.015),.035,-WHEEL.z+.11),Vector3(side*hw,.17,WHEEL.z-.11),"moving","sill_"+s)
 	# Nothing under the frame hangs below the belly line: the bogie drives out
 	# over the core prop's coaming.
-	var belly: float = BELLY
 	# End beams with striped faces (pinch faces) and rubber buffers.
 	for end in [-1,1]:
 		var beam := "end_beam_%d"%(0 if end < 0 else 1)
-		kit.span(beam,Vector3(-hw,belly,end*(hl-.08)),Vector3(hw,.27,end*(hl-.02)),"moving","sill_w")
+		kit.span(beam,Vector3(-hw,BELLY,end*(hl-.08)),Vector3(hw,.27,end*(hl-.02)),"moving","sill_w")
 		kit.stripes("buffer_band",Vector3(0,.165,end*(hl-.019)),Vector3(end*hw*.97,0,0),Vector3(0,.095,0),.08,beam)
 		for x in [-.42,.42]:kit.block("buffer",Vector3(x,.165,end*(hl-.01)),Vector3(.12,.10,.02),"pad",beam)
 	# The bolster's two beams guide the mast's lowest stage between them.
-	for side in [-1,1]:kit.span("bolster_hanger",Vector3(side*.525,belly,-.19),Vector3(side*.545,.27,.19),"moving","sill_"+_side(side))
-	for end in [-1,1]:kit.span("bogie_bolster",Vector3(-.525,belly,end*.10),Vector3(.525,.17,end*.17),"moving","bolster_hanger")
-	# Rear bay: floor pan, gearbox on the driven axle, motor, hydraulic tank,
-	# valve block. The front bay stays open: the core prop comes up through it.
-	var pan: float = belly+.015
-	kit.span("bogie_pan",Vector3(-.545,belly,.17),Vector3(.545,pan,hl-.08),"frame","bogie_bolster")
-	kit.span("drive_gearbox",Vector3(-.28,pan,WHEEL.z-.09),Vector3(-.12,.195,WHEEL.z+.09),"frame","bogie_pan")
-	kit.tube("drive_motor",Vector3(-.12,.135,WHEEL.z),Vector3(.14,.135,WHEEL.z),.058,"foundation","drive_gearbox",10)
-	kit.tube("drive_cowl",Vector3(.14,.135,WHEEL.z),Vector3(.175,.135,WHEEL.z),.06,"grip","drive_motor",10)
-	kit.tube("drive_shaft",Vector3(-.58,axle,WHEEL.z),Vector3(.58,axle,WHEEL.z),.016,"metal","drive_gearbox",6)
-	kit.fitting("valve_block",VALVE_BLOCK,Transform3D(Basis(Vector3.UP,-PI/2),Vector3(.44,pan,.31)),"bogie_pan")
-	kit.box("tank",Vector3(-.42,belly+.0775,.40),Vector3(.20,.125,.36),"frame","bogie_pan",Basis.IDENTITY,.012)
-	kit.tube("tank_cap",Vector3(-.42,belly+.14,.30),Vector3(-.42,belly+.165,.30),.03,"metal","tank",8)
-	kit.block("tank_gauge",Vector3(-.318,belly+.08,.40),Vector3(.006,.09,.03),"chrome","tank")
-	kit.tube("hose",Vector3(-.40,.15,hl-.091),Vector3(.44,.15,hl-.091),.011,"pad","end_beam_1",6)
-	# The chain's tow arm reaches over the west guide to the tray.
-	kit.span("tow_arm",Vector3(CHAIN.x-.045,.162,CHAIN.tow-.03),Vector3(-hw,.192,CHAIN.tow+.03),"moving","sill_w")
+	var top: float = PLATE.top;var under: float = top-float(PLATE.thick)
+	var slot: float = float(STAGES[0].w)/2+.005;var rear: float = slot+.085
+	for end in [-1,1]:kit.span("bogie_bolster",Vector3(-inner,BELLY,end*slot),Vector3(inner,top,end*rear),"moving","side_plate_w")
+	# The mast's slot is plated over round the stage, the lift cylinder and the
+	# tilt cylinder's hanger, with a pan under it: nothing shows the stages
+	# going on down.
+	var lift_x: float = -(float(STAGES[0].w)/2+float(LIFT.gap))
+	var lift_w: float = lift_x-float(LIFT.barrel)-.015;var lift_h: float = float(LIFT.barrel)+.02
+	var tilt_e: float = float(TILT.x)+.08
+	kit.block_span("bogie_pan",Vector3(-inner,BELLY,-slot),Vector3(inner,BELLY+.01,slot),"frame","bogie_bolster")
+	for cover in [[-inner,lift_w,-slot,slot],[lift_w,-slot,-slot,-lift_h],[lift_w,-slot,lift_h,slot],[slot,tilt_e,-slot,-.10],[slot,tilt_e,.07,slot],[tilt_e,inner,-slot,slot]]:
+		kit.block_span("slot_cover",Vector3(cover[0],under,cover[2]),Vector3(cover[1],top,cover[3]),"moving","bogie_bolster")
+	# The stage's guide collar on the plating, open to the lift cylinder's lug.
+	var ring: float = slot+.035;var ring_top: float = top+.033
+	for end in [-1,1]:
+		kit.span("mast_guide",Vector3(-ring,top,end*slot),Vector3(ring,ring_top,end*ring),"grip","bogie_bolster")
+		for x in [-.13,.13]:kit.gusset("mast_guide_gusset",Vector3(x,top,end*ring),Vector3(0,0,end),Vector3.UP,.04,.03,.012,"moving","mast_guide")
+		kit.span("mast_guide_w",Vector3(-ring,top,end*lift_h),Vector3(-slot,ring_top,end*slot),"grip","mast_guide")
+	kit.span("mast_guide_e",Vector3(slot,top,-slot),Vector3(ring,ring_top,slot),"grip","mast_guide")
+	# Rear bay, plated: the drive on the driven axle with the valve block on
+	# top and the hydraulic tank beside it, all between the cradle's side
+	# members, whose heel ends swing down either side at the leg rig. The front
+	# bay stays open: the core prop comes up through it.
+	kit.span("rear_cover",Vector3(-inner,under,rear),Vector3(inner,top,hl-.08),"moving","bogie_bolster")
+	var mz: float = WHEEL.z;var motor_y: float = top+.06;var box_top: float = top+.125
+	kit.span("drive_gearbox",Vector3(-.28,under,mz-.09),Vector3(-.12,box_top,mz+.09),"frame","rear_cover")
+	kit.tube("drive_motor",Vector3(-.12,motor_y,mz),Vector3(.14,motor_y,mz),.058,"foundation","drive_gearbox",10)
+	kit.tube("drive_cowl",Vector3(.14,motor_y,mz),Vector3(.175,motor_y,mz),.06,"grip","drive_motor",10)
+	for x in [-.05,.07]:kit.block_span("drive_foot",Vector3(x-.02,top,mz-.07),Vector3(x+.02,motor_y-.04,mz+.07),"frame","rear_cover")
+	kit.box("tank",Vector3(.255,top+.05,mz+.005),Vector3(.13,.10,.23),"frame","rear_cover",Basis.IDENTITY,.012)
+	kit.tube("tank_cap",Vector3(.255,top+.10,mz+.07),Vector3(.255,top+.125,mz+.07),.03,"metal","tank",8)
+	kit.block("tank_gauge",Vector3(.255,top+.055,mz-.113),Vector3(.03,.05,.006),"chrome","tank")
+	# The valve block's ports face the mast, flush over the gearbox's front.
+	var valve := Vector3(-.17,box_top,mz-.02)
+	kit.fitting("valve_block",VALVE_BLOCK,Transform3D(Basis(Vector3.UP,PI),valve),"drive_gearbox")
+	# Hose pairs from its ports down the gearbox's front and along the plating,
+	# clipped, to a bulkhead beside each cylinder (language B3 rule 6). The
+	# lift pair runs straight on; the tilt pair crosses to the east, the hose
+	# that turns first taking the outside of each bend.
+	var r: float = HOSE.radius;var pitch: float = HOSE.pitch;var y: float = top+r
+	var port_y: float = box_top+.07;var face_z: float = valve.z-.086-r
+	var to_z: float = lift_h+.07
+	var tilt_x: float = float(TILT.x)+.015
+	for k in 2:
+		var lift: float = lift_x+(k-.5)*pitch
+		kit.polyline("hose_lift%d"%k,[Vector3(lift,port_y,face_z),Vector3(lift,y,face_z),Vector3(lift,y,to_z)],r,"pad","valve_block")
+		var drop: float = valve.x+k*pitch;var cross: float = face_z-.049+k*pitch;var east: float = tilt_x+k*pitch
+		kit.polyline("hose_tilt%d"%k,[Vector3(drop,port_y,face_z),Vector3(drop,y,face_z),Vector3(drop,y,cross),Vector3(east,y,cross),Vector3(east,y,to_z)],r,"pad","valve_block")
+	var clamp := Vector3(pitch+4*r,2*r+.004,.02)
+	kit.block_span("hose_clip",Vector3(lift_x-pitch,top+.085,face_z-r),Vector3(valve.x+2*pitch,top+.105,mz-.09),"metal","drive_gearbox")
+	for clip in [[lift_x,rear-.02,true],[lift_x,rear+.07,true],[.0,face_z-.037,false],[.17,face_z-.037,false],[tilt_x+pitch/2,rear-.02,true]]:
+		var across := clamp if clip[2] else Vector3(clamp.z,clamp.y,clamp.x)
+		kit.block("hose_clip",Vector3(clip[0],top+across.y/2,clip[1]),across,"metal","rear_cover" if clip[1] > rear else "bogie_bolster")
+	kit.block_span("hose_bulkhead",Vector3(tilt_x-.015,top,to_z-.05),Vector3(tilt_x+pitch+.015,top+.03,to_z),"grip","slot_cover")
+	kit.block_span("hose_bulkhead",Vector3(lift_x-.03,top,to_z-.05),Vector3(lift_x+.03,top+.03,to_z),"grip","slot_cover")
+	# The chain's tow bracket, out over the west guide to the tray.
+	var tow: float = CHAIN.tow
+	kit.span("tow_bracket",Vector3(CHAIN.x-.045,.162,tow-.03),Vector3(-hw,.192,tow+.03),"moving","sill_w")
+	kit.gusset("tow_gusset",Vector3(-hw,.192,tow),Vector3.LEFT,Vector3.UP,.10,.07,.012,"moving","tow_bracket")
 
 # Mast -----------------------------------------------------------------------
-## Each stage's node is its collar's top. The lift cylinder's barrel is
-## strapped to stage 1 and its rod hangs from a lug on stage 2. Stage 3
-## carries the head: the trunnion bearings and the tilt cylinder's hanger.
+## Each stage's node is its top. The lift cylinder's barrel is strapped to
+## stage 1 and its rod hangs from a lug on stage 2. Stage 3 carries the head:
+## the trunnion bearings and the tilt cylinder's hanger.
 func _mast(kit: Kit) -> void:
-	var lift_x: float = -(float(STAGES[0].w)/2+.042)
+	var lift_x: float = -(float(STAGES[0].w)/2+float(LIFT.gap))
+	var bore: float = LIFT.barrel
 	for k in STAGES.size():
 		var stage: Dictionary = STAGES[k];var w: float = stage.w
 		var node := _node("MastStage%d"%(k+1));stages.append(node)
 		kit.begin(node,"mast%d"%(k+1))
 		var id := "mast_stage%d"%(k+1)
-		kit.box(id,Vector3(0,-float(stage.len)/2,0),Vector3(w,stage.len,w),"moving","bogie_bolster" if k==0 else "mast_stage%d"%k,Basis.IDENTITY,.006)
-		kit.box(id+"_collar",Vector3(0,-.0175,0),Vector3(w+.03,.035,w+.03),"grip",id,Basis.IDENTITY,.004)
+		kit.box(id,Vector3(0,-float(stage.len)/2,0),Vector3(w,stage.len,w),"moving","bogie_bolster" if k==0 else "mast_stage%d"%k,Basis.IDENTITY,.008)
+		kit.box(id+"_collar",Vector3(0,-.0175,0),Vector3(w+2*float(stage.lip),.035,w+2*float(stage.lip)),"grip",id,Basis.IDENTITY,.004)
 		match k:
 			0:
-				kit.tube("lift_barrel",Vector3(lift_x,-.69,0),Vector3(lift_x,-.04,0),.032,"frame","lift_strap")
-				for y in [-.10,-.60]:kit.block("lift_strap",Vector3(lift_x+.012,y,0),Vector3(.085,.03,.08),"grip",id)
+				kit.tube("lift_barrel",Vector3(lift_x,-float(LIFT.len),0),Vector3(lift_x,0,0),bore,"frame","lift_strap",10)
+				kit.tube("lift_gland",Vector3(lift_x,-.035,0),Vector3(lift_x,.0,0),bore+.008,"grip","lift_barrel",10)
+				for y in [-.12,-.52]:kit.block_span("lift_strap",Vector3(lift_x-bore-.008,y-.02,-bore-.008),Vector3(-w/2,y+.02,bore+.008),"grip",id)
 			1:
-				kit.block("lift_lug",Vector3(lift_x+.012,-.0175,0),Vector3(.085,.035,.05),"moving",id+"_collar")
-				kit.tube("lift_rod",Vector3(lift_x,-.715,0),Vector3(lift_x,-.035,0),.016,"chrome","lift_lug")
+				kit.block_span("lift_lug",Vector3(lift_x-.035,-.035,-.03),Vector3(-w/2,0,.03),"moving",id+"_collar")
+				kit.tube("lift_rod",Vector3(lift_x,-float(LIFT.len)-.035,0),Vector3(lift_x,-.035,0),LIFT.rod,"chrome","lift_lug")
 			2:
-				kit.span("mast_head",Vector3(-.125,0,-.09),Vector3(.125,.03,.09),"moving",id)
-				for side in [-1,1]:kit.span("mast_cheek",Vector3(side*.085,.015,-.085),Vector3(side*.125,HEAD+.085,.085),"moving","mast_head")
-				# The tilt cylinder's hanger: a bar down the mast's east side to a shelf.
+				# The head plate reaches east as the ear the tilt hanger bolts under.
+				var ear: float = float(TILT.x)-.055
+				kit.span("mast_head",Vector3(-.15,0,-.11),Vector3(ear,.03,.11),"moving",id)
+				for side in [-1,1]:
+					kit.span("mast_cheek",Vector3(side*.10,.015,-.085),Vector3(side*.14,HEAD+.085,.085),"moving","mast_head")
+					kit.tube("mast_bearing",Vector3(side*.14,HEAD,0),Vector3(side*.152,HEAD,0),.084,"grip","mast_cheek",12)
 				var s: float = TILT.scale;var base_y: float = HEAD-float(TILT.drop)
-				kit.span("tilt_hanger",Vector3(.125,base_y-.083,-.03),Vector3(.155,HEAD,.03),"moving","mast_cheek")
-				kit.span("tilt_shelf",Vector3(.125,base_y-.1*s-.02,-.05),Vector3(float(TILT.x)+.065,base_y-.1*s,.05),"moving","tilt_hanger")
+				kit.span("tilt_hanger",Vector3(ear-.03,base_y-.083,-.03),Vector3(ear,0,.03),"moving","mast_head")
+				kit.span("tilt_shelf",Vector3(ear-.03,base_y-.1*s-.02,-.05),Vector3(float(TILT.x)+.065,base_y-.1*s,.05),"moving","tilt_hanger")
 				kit.fitting("tilt_base",CYLINDER,Transform3D(Basis.from_scale(Vector3.ONE*s),Vector3(TILT.x,base_y,0)),"tilt_shelf",["BaseClevis"])
 
 # Cradle ---------------------------------------------------------------------
 ## In the support's frame (the carrier's GuidedSoleCradle node): a torque tube
-## on the trunnion axis, a side member under each sole pad, the heel stops on
-## risers, a rear tie with the two back-bolt housings, and the tilt crank.
+## on the trunnion axis between the bogie's side plates, a side member under
+## each sole pad clamped to it, the heel stops on risers, a tie toward the toe
+## with the two back-bolt housings, and the tilt crank. Turned, everything
+## behind the axis hangs clear of the mast, either side of it.
 func _cradle(kit: Kit, node: Node3D, spec: Dictionary) -> void:
-	kit.begin(node,"cradle")
+	cradle_look = Node3D.new();cradle_look.name = "FootRigCradle";node.add_child(cradle_look)
+	kit.begin(cradle_look,"cradle")
 	var pad: Vector3 = AssemblyRuntime.vec(spec.sole_pad_size)
-	kit.tube("cradle_tube",bearing+Vector3(-BOGIE.x/2,0,0),bearing+Vector3(BOGIE.x/2,0,0),.07,"moving","mast_cheek",12)
+	var reach: float = body.x/2-SIDE-.01
+	kit.tube("cradle_tube",bearing+Vector3(-reach,0,0),bearing+Vector3(reach,0,0),.07,"moving","mast_cheek",12)
+	for side in [-1,1]:kit.tube("tube_cap",bearing+Vector3(side*(reach-.02),0,0),bearing+Vector3(side*reach,0,0),.076,"grip","cradle_tube",12)
 	for contact in spec.contacts:
 		var at: Vector3 = AssemblyRuntime.vec(contact)
 		var s := _side(int(signf(at.x)));var member := "cradle_side_"+s
 		var seat: float = at.y-pad.y
 		kit.span(member,Vector3(at.x-pad.x/2,seat-.03,at.z-pad.z/2-.02),Vector3(at.x+pad.x/2,seat,at.z+pad.z/2+.16),"moving","cradle_tube")
 		kit.span("cradle_web_"+s,Vector3(at.x-.02,seat-.12,at.z-pad.z/2+.05),Vector3(at.x+.02,seat-.03,at.z+pad.z/2+.09),"moving",member)
+		# The member's clamp on the tube, gusseted to the web fore and aft.
+		var clamp := "tube_clamp_"+s
+		kit.span(clamp,Vector3(at.x-.045,bearing.y-.085,bearing.z-.085),Vector3(at.x+.045,seat-.03,bearing.z+.085),"moving","cradle_tube")
+		for end in [-1,1]:
+			kit.gusset("clamp_gusset",Vector3(at.x,seat-.12,bearing.z+end*.085),Vector3(0,0,end),Vector3.DOWN,.10,.035,.04,"moving",clamp)
+			kit.block("clamp_bolt",Vector3(at.x+signf(at.x)*.047,bearing.y-.05,bearing.z+end*.055),Vector3(.006,.022,.022),"metal",clamp)
 		kit.box("sole_pad",at-Vector3(0,pad.y/2,0),pad,"pad",member,Basis.IDENTITY,.006)
 	var stop: Vector3 = AssemblyRuntime.vec(spec.end_stop.size)
 	for center in spec.end_stop.centers:
@@ -279,11 +393,13 @@ func _cradle(kit: Kit, node: Node3D, spec: Dictionary) -> void:
 		kit.block("end_stop",at,stop,"pad","stop_riser_"+s)
 		kit.block_span("stop_back",Vector3(at.x-stop.x/2,base,at.z+stop.z/2),Vector3(at.x+stop.x/2,base+stop.y-.02,at.z+.05),"moving","stop_riser_"+s)
 	var seat_y: float = float(spec.contacts[0][1])-pad.y
-	var tie_z: float = bearing.z+.31
-	kit.span("cradle_tie",Vector3(-.34,seat_y-.06,tie_z-.04),Vector3(.34,seat_y,tie_z+.04),"moving","cradle_side_w")
+	var tie_z: float = bearing.z-TIE
+	var tie_x: float = absf(float(spec.contacts[0][0]))-pad.x/2
+	kit.span("cradle_tie",Vector3(-tie_x,seat_y-.06,tie_z-.04),Vector3(tie_x,seat_y,tie_z+.04),"moving","cradle_side_w")
 	for side in [-1,1]:
-		kit.span("bolt_housing",Vector3(side*.22-.05,seat_y-.15,tie_z-.06),Vector3(side*.22+.05,seat_y-.06,tie_z+.06),"frame","cradle_tie")
-		kit.tube("back_bolt",Vector3(side*.22,seat_y-.18,tie_z),Vector3(side*.22,seat_y+pad.y,tie_z),.018,"metal","bolt_housing")
+		kit.gusset("tie_gusset",Vector3(side*tie_x,seat_y-.03,tie_z+.04),Vector3(0,0,1),Vector3(-side,0,0),.08,.08,.012,"moving","cradle_tie")
+		kit.span("bolt_housing",Vector3(side*.22-.05,seat_y-.15,tie_z-.05),Vector3(side*.22+.05,seat_y-.06,tie_z+.05),"frame","cradle_tie")
+		kit.tube("back_bolt",Vector3(side*.22,seat_y-.155,tie_z),Vector3(side*.22,seat_y+pad.y,tie_z),.018,"metal","bolt_housing")
 	# The crank the tilt cylinder's rod pins to, beside the mast.
 	var lead := deg_to_rad(float(TILT.lead))
 	var arm := Vector3(0,-cos(lead),-sin(lead))
@@ -315,20 +431,23 @@ func _chain() -> void:
 	chain.multimesh = links;chain.material_override = Kit.rig_material()
 	chain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
+## The upper run's length with the tow point at `tow_z` and the chain flat:
+## the two runs share what the loop leaves.
+func _chain_upper(tow_z: float) -> float:
+	return (int(CHAIN.count)*float(CHAIN.pitch)-PI*float(CHAIN.radius)-(chain_fixed-tow_z))/2
+
 ## The chain's path for the tow point at `tow_z`, `drop` below the floor: the
 ## lower run lies in the tray from the fixed end, loops over, and the upper
-## run comes back to the tow arm. Parked, the upper run hangs down the pit.
+## run comes back to the tow bracket. Parked, the upper run hangs down the pit.
 func _pose_chain(tow_z: float, drop: float) -> void:
 	var key := [snappedf(tow_z,.0005),snappedf(drop,.0005)]
 	if key == _chain_key:return
 	_chain_key = key
 	var r: float = CHAIN.radius;var pitch: float = CHAIN.pitch;var count: int = CHAIN.count
-	var x: float = x0+CHAIN.x;var fixed: float = CHAIN.fixed
+	var x: float = x0+CHAIN.x;var fixed: float = chain_fixed
 	var y0: float = float(CHAIN.bed)+float(CHAIN.link.y)/2;var y1: float = y0+2*r
-	var straight: float = count*pitch-PI*r
-	# Flat, the two runs share what the loop leaves; hanging, the upper run is
-	# the hypotenuse down to the tow arm.
-	var upper: float = (straight-(fixed-tow_z))/2
+	# Hanging, the upper run is the hypotenuse down to the tow bracket.
+	var upper: float = _chain_upper(tow_z)
 	var reach: float = upper
 	if drop > .0005:reach = clampf(upper-drop*drop/(4*upper),.02,upper)
 	var turn: float = tow_z-reach
@@ -360,13 +479,25 @@ func _pose_chain(tow_z: float, drop: float) -> void:
 ## transform), `sink` how far the pit lift is down.
 func pose(frame: Transform3D, sink: float) -> void:
 	var axis: Vector3 = frame*bearing
+	# The drawn trunnion's height over the rails' floor. The mechanism holds the
+	# support lower than the structure can follow at home (withdrawn low at
+	# dispatch: under the collapsed mast) and while it turns low at the leg rig
+	# (through the bogie's plating). There the drawn cradle rides higher, in
+	# the mast head's bearings and clear of the plating, and meets the solids
+	# again at both ends of the move.
+	if _deepest < 0 or not frame.basis.is_equal_approx(_turned):
+		_turned = frame.basis;_deepest = 0.0
+		for corner in cradle_reach:_deepest = maxf(_deepest,-(frame.basis*corner).y)
+	var height: float = maxf(maxf(axis.y+sink,axis_low),float(PLATE.top)+_deepest)
+	var lifted: float = height-(axis.y+sink)
+	cradle_look.position = frame.basis.inverse()*Vector3(0,lifted,0)
 	deck.position = Vector3(0,-sink,0)
 	bogie.position = Vector3(axis.x,-sink,axis.z)
-	var rise: float = maxf(0.0,axis.y+sink-axis_low)
+	var rise: float = height-axis_low
 	for k in stages.size():
 		stages[k].position = Vector3(axis.x,-sink+float(STAGES[k].top)+rise*float(STAGES[k].share),axis.z)
 	# The tilt cylinder aims its rod at the crank pin and takes up the length.
-	var reach: Vector3 = frame*crank-tilt_root.global_position
+	var reach: Vector3 = frame*crank+Vector3(0,lifted,0)-tilt_root.global_position
 	var scale: float = TILT.scale
 	tilt_barrel.rotation.x = atan2(reach.y,-reach.z)
 	tilt_rod.position.z = -clampf(Vector2(reach.y,reach.z).length()/scale,.66,.91)

@@ -1667,7 +1667,10 @@ def delivery_inputs(layout, data):
                    # portal; the walk round its +z end to the tailstock's Foot
                    # clamp passes 0.8 m clear of the LIMB sign.
                    durations=[6,5,5],panel=[LIMB_X-2.9,0,r(5.5+FOOT_DZ+1.6+.03+.825)],contacts=[[-.43,-.8,1.13],[.43,-.8,1.13]],
-                   sole_pad_size=[.18,.07,.66], assembly="foot",receiver_owner="left_leg",receiver_slot="foot",
+                   # The bogie's chassis (width, height, length): the carrier's swept solid and
+                   # the drawn bogie's envelope (foot_rig_look.gd); the sole crossbar's solid
+                   # is as wide. 1.30 wide so a clamp-beam fold clears it (rig redesign).
+                   sole_pad_size=[.18,.07,.66], bogie=[1.3,.28,1.4], assembly="foot",receiver_owner="left_leg",receiver_slot="foot",
                    assignments={"foot":"left_leg","right_foot":"right_leg"},
                    sole_route=data["foot_dispatch"]["sole_route"],root_offset=[0,.8,-.7])
     # The located end stops bear on the FA-02 heel's end (foot Y -850; FA-01's

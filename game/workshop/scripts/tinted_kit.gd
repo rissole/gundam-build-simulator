@@ -13,6 +13,11 @@ const TINTS := {"frame":"58666b","foundation":"39464b","deck":"465359","rail":"b
 	"metal":"b3b9bf","grip":"31363e","pad":"1c2025","chrome":"d5d9dc","stripe":"222526"}
 ## Roles drawn as machined steel (metallic).
 const STEEL := ["metal","chrome"]
+## Vertex alpha marks the finish for rig_finish.gdshader: plain paint 0,
+## matte rubber, machined steel, anti-slip deck plate, chamfer faces 1.
+const RUBBER := .2
+const MACHINED := .4
+const TREAD := .6
 ## Chamfers of the roles PlatformKit does not know.
 const BEVELS := {"pad":.004,"chrome":.001,"stripe":.001}
 ## Rig kit GLB material names to roles (models/rig-kit/NOTES.md).
@@ -35,18 +40,23 @@ static func rig_material() -> ShaderMaterial:
 	return _shared
 
 ## `mesh`'s surface painted for `role`: its vertex colours times the role's
-## paint, alpha 0.5 for machined steel. `keep` caches shared meshes.
+## paint, alpha marking the finish (pads are rubber, deck plates carry the
+## tread on their flat faces). `keep` caches shared meshes.
 static func tinted(mesh: Mesh, index: int, role: String, keep: bool = true) -> ArrayMesh:
 	var key := [mesh.get_instance_id(),index,role]
 	if keep and _tinted.has(key):return _tinted[key][0]
 	var arrays: Array = mesh.surface_get_arrays(index)
 	var count: int = arrays[Mesh.ARRAY_VERTEX].size()
 	var source: Variant = arrays[Mesh.ARRAY_COLOR]
-	var tint := Color(TINTS[role]);var steel: bool = role in STEEL
+	var tint := Color(TINTS[role])
 	var colors := PackedColorArray();colors.resize(count)
 	for i in count:
 		var c: Color = source[i] if source != null else Color(1,1,1,0)
-		colors[i] = Color(c.r*tint.r,c.g*tint.g,c.b*tint.b,.5 if steel else c.a)
+		var mark: float = c.a
+		if role in STEEL:mark = MACHINED
+		elif role == "pad":mark = RUBBER
+		elif role == "deck" and c.a < .5:mark = TREAD
+		colors[i] = Color(c.r*tint.r,c.g*tint.g,c.b*tint.b,mark)
 	arrays[Mesh.ARRAY_COLOR] = colors
 	# Kit GLBs carry no UVs: give every surface the same vertex format.
 	for slot in [Mesh.ARRAY_TEX_UV,Mesh.ARRAY_TEX_UV2]:
@@ -107,6 +117,28 @@ static func plain_box(size: Vector3) -> ArrayMesh:
 	surface.index();surface.generate_tangents()
 	_plain[key] = surface.commit()
 	return _plain[key]
+
+## A triangular gusset plate `thick` wide (language B3 rule 4): its right
+## angle at `corner`, one leg `a` long toward `along`, the other `b` long
+## toward `up` (unit vectors, square to each other).
+func gusset(id: String, corner: Vector3, along: Vector3, up: Vector3, a: float, b: float, thick: float, role: String, carried_by: String) -> void:
+	var key := "gusset/%.3f/%.3f/%.3f"%[a,b,thick]
+	if not _plain.has(key):
+		var surface := SurfaceTool.new();surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var h := thick/2
+		var outline: Array = [Vector2(0,0),Vector2(a,0),Vector2(0,b)]
+		for side in [-1.0,1.0]:_tri(surface,[Vector3(0,0,side*h),Vector3(a,0,side*h),Vector3(0,b,side*h)],Vector3(0,0,side))
+		for k in 3:
+			var p: Vector2 = outline[k];var q: Vector2 = outline[(k+1)%3]
+			var edge := q-p;var n := Vector3(edge.y,-edge.x,0).normalized()
+			if n.dot(Vector3((p.x+q.x)/2-a/3,(p.y+q.y)/2-b/3,0)) < 0:n = -n
+			_tri(surface,[Vector3(p.x,p.y,-h),Vector3(q.x,q.y,-h),Vector3(q.x,q.y,h)],n)
+			_tri(surface,[Vector3(p.x,p.y,-h),Vector3(q.x,q.y,h),Vector3(p.x,p.y,h)],n)
+		surface.index();surface.generate_tangents()
+		_plain[key] = surface.commit()
+	var xf := Transform3D(Basis(along,up,along.cross(up)),corner)
+	_add(role,_plain[key],xf)
+	_piece(id,xf*Transform3D(Basis.IDENTITY,Vector3(a/2,b/2,0)),Vector3(a,b,thick),carried_by,role)
 
 ## A hazard-striped flat patch (language B2: pinch faces and floor bands
 ## only): diagonal yellow and black stripes `pitch` wide, drawn as coplanar

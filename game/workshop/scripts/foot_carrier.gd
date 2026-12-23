@@ -94,8 +94,9 @@ func setup(workshop: Node3D, scene_layout: Node3D) -> void:
 		_support_box(cradle,"SolePad",at,AssemblyRuntime.vec(spec.sole_pad_size),yellow)
 	for at in spec.end_stop.centers:
 		_support_box(cradle,"LocatedSoleEndStop",AssemblyRuntime.vec(at),AssemblyRuntime.vec(spec.end_stop.size),yellow)
-	_support_box(cradle,"SoleCrossbar",AssemblyRuntime.vec(spec.bearing),Vector3(Look.BOGIE.x,.16,.18),steel)
-	bogie = _support_box(self,"FootCarrierBogie",AssemblyRuntime.vec(spec.source_pose.position),Look.BOGIE,steel)
+	var chassis: Vector3 = AssemblyRuntime.vec(spec.bogie)
+	_support_box(cradle,"SoleCrossbar",AssemblyRuntime.vec(spec.bearing),Vector3(chassis.x,.16,.18),steel)
+	bogie = _support_box(self,"FootCarrierBogie",AssemblyRuntime.vec(spec.source_pose.position),chassis,steel)
 	mast = _support_box(self,"FootCarrierMast",AssemblyRuntime.vec(spec.source_pose.position),Vector3(.16,.6,.16),steel)
 	# The boxes above are the rig's swept solids (collision and clearance) and
 	# are not drawn: foot_rig_look.gd draws the structure, posed from them. Its

@@ -5,10 +5,11 @@ extends RefCounted
 ## bar the collision slabs of the new rails and braces: seats, pad heights,
 ## twist locks and crane pick points stay where they were.
 const Kit = preload("res://scripts/tinted_kit.gd")
-## The six sole pads' seats on the pallet's top, in its sole frame: the z span
-## of each pad pair (toe, mid, heel) and their |x| span.
-const SEATS := [[-2.44,-1.48],[-1.22,.07],[.11,.85]]
-const SEAT_X := [.025,.695]
+const FootSources = preload("res://scripts/foot_sources.gd")
+## The foot's six grip pads (assets/foot-fa02/sources.json, whose source space
+## is the pallet's sole frame): each seats in a black inlay on the pallet's
+## top. The layout generator audits the pallet's plate against the same parts.
+const PAD_PARTS := ["FA-302__001","FA-302__002","FA-303__001","FA-303__002","FA-304__001","FA-304__002"]
 
 static var _pallet: ArrayMesh
 
@@ -37,13 +38,14 @@ static func pallet_mesh(records: Array) -> ArrayMesh:
 			kit.box(id,Vector3(at.x,(at.y-size.y/2+deck_y)/2,at.z),Vector3(size.x,deck_y-(at.y-size.y/2),size.z),"moving","",Basis.IDENTITY,.008)
 			for dz in [-1,1]:kit.block(id+"_eye",Vector3(at.x,deck_y+.05,at.z+dz*.0475),Vector3(.03,.10,.025),"metal",id)
 			kit.block(id+"_eye",Vector3(at.x,deck_y+.085,at.z),Vector3(.03,.03,.07),"metal",id)
-	for seat in SEATS:
-		for side in [-1,1]:
-			var x0: float = side*SEAT_X[0];var x1: float = side*SEAT_X[1]
-			var want := AABB(Vector3(minf(x0,x1),top-.010,seat[0]),Vector3(absf(x1-x0),.0115,seat[1]-seat[0]))
-			for plate: AABB in plates:
-				var cut := want.intersection(AABB(Vector3(plate.position.x,want.position.y,plate.position.z),Vector3(plate.size.x,want.size.y,plate.size.z)))
-				if cut.size.x > .01 and cut.size.z > .01:kit.block("seat_inlay",cut.get_center(),cut.size,"pad","")
+	var sources: Dictionary = FootSources.data().sources
+	for uid in PAD_PARTS:
+		var bounds: Array = sources[uid].bounds.source
+		var lo := AssemblyRuntime.vec(bounds[0]);var hi := AssemblyRuntime.vec(bounds[1])
+		var want := AABB(Vector3(lo.x,top-.010,lo.z),Vector3(hi.x-lo.x,.0115,hi.z-lo.z))
+		for plate: AABB in plates:
+			var cut := want.intersection(AABB(Vector3(plate.position.x,want.position.y,plate.position.z),Vector3(plate.size.x,want.size.y,plate.size.z)))
+			if cut.size.x > .01 and cut.size.z > .01:kit.block("seat_inlay",cut.get_center(),cut.size,"pad","")
 	if opening > 0:
 		var t := .012;var lo := bottom-.02;var hi := top-.003
 		for side in [-1,1]:
@@ -78,17 +80,9 @@ static func _instance(records: Array) -> MeshInstance3D:
 	look.mesh = pallet_mesh(records);look.material_override = Kit.rig_material()
 	return look
 
-## A base plate on a grout pad with four anchors, in few triangles.
-static func _base(kit: Kit, id: String, at: Vector3, size: float) -> String:
-	kit.block(id+"_pad",at+Vector3(0,.01,0),Vector3(size+.04,.02,size+.04),"foundation","floor")
-	kit.box(id,at+Vector3(0,.03,0),Vector3(size,.02,size),"foundation",id+"_pad",Basis.IDENTITY,.004)
-	var inset := size/2-.04
-	for dx in [-inset,inset]:
-		for dz in [-inset,inset]:kit.block(id+"_anchor",at+Vector3(dx,.046,dz),Vector3(.022,.012,.022),"metal",id)
-	return id
-
-## The pallet rest: two rails on four short legs with base plates, tied
-## across, a black locator pad at each of `pads` (the old cubes' specs: same
+## The pallet rest: two rails on four short legs with base plates, each leg
+## capped by an end plate with gussets, the rails tied across through end
+## plates, a black locator pad at each of `pads` (the old cubes' specs: same
 ## places, same top). Returns the rails' collision bodies.
 static func rest(parent: Node3D, pads: Array) -> Array:
 	var node := Node3D.new();node.name = "PalletRest";parent.add_child(node)
@@ -109,12 +103,15 @@ static func rest(parent: Node3D, pads: Array) -> Array:
 		var z0: float = column[0][0].z-.20;var z1: float = column[-1][0].z+.20
 		z_lo = minf(z_lo,column[0][0].z);z_hi = maxf(z_hi,column[-1][0].z)
 		var rail := "rest_rail_%d"%xs.find(x)
-		kit.span(rail,Vector3(x-.05,top-.195,z0),Vector3(x+.05,top-.045,z1),"frame",rail+"_leg0")
+		kit.span(rail,Vector3(x-.05,top-.195,z0),Vector3(x+.05,top-.045,z1),"frame",rail+"_leg0_cap")
 		bodies.append(Kit.slab(parent,"PalletRestRail",Vector3(x,top-.12,(z0+z1)/2),Vector3(.10,.15,z1-z0)))
 		for k in column.size():
 			var at: Vector3 = column[k][0]
-			var base := _base(kit,"%s_base%d"%[rail,k],Vector3(at.x,0,at.z),.22)
-			kit.span("%s_leg%d"%[rail,k],Vector3(at.x-.05,.04,at.z-.05),Vector3(at.x+.05,top-.195,at.z+.05),"frame",base)
+			var base: String = kit.base_plate("%s_base%d"%[rail,k],Vector3(at.x,0,at.z),.22)
+			var leg := "%s_leg%d"%[rail,k];var cap: float = top-.207
+			kit.span(leg,Vector3(at.x-.05,.04,at.z-.05),Vector3(at.x+.05,cap,at.z+.05),"frame",base)
+			kit.block_span(leg+"_cap",Vector3(at.x-.07,cap,at.z-.11),Vector3(at.x+.07,top-.195,at.z+.11),"frame",leg)
+			for end in [-1,1]:kit.gusset("rest_gusset",Vector3(at.x,cap,at.z+end*.05),Vector3(0,0,end),Vector3.DOWN,.05,.04,.012,"frame",leg)
 			var saddle := "%s_saddle%d"%[rail,k]
 			kit.block_span(saddle,Vector3(at.x-.15,top-.05,at.z-.15),Vector3(at.x+.15,top-.038,at.z+.15),"frame",rail)
 			kit.box("rest_pad",Vector3(at.x,top-.019,at.z),Vector3(.28,.038,.28),"pad",saddle,Basis.IDENTITY,.006)
@@ -122,13 +119,18 @@ static func rest(parent: Node3D, pads: Array) -> Array:
 		var top: float = columns[xs[0]][0][0].y+columns[xs[0]][0][1].y/2
 		for f in [.22,.78]:
 			var z := lerpf(z_lo,z_hi,f)
-			kit.span("rest_tie",Vector3(float(xs[0])+.05,top-.17,z-.03),Vector3(float(xs[1])-.05,top-.09,z+.03),"frame","rest_rail_0")
+			var a: float = float(xs[0])+.05;var b: float = float(xs[1])-.05
+			for k in 2:
+				var face: float = a if k == 0 else b;var into := 1.0 if k == 0 else -1.0
+				kit.block_span("rest_tie_plate%d"%k,Vector3(face,top-.185,z-.05),Vector3(face+into*.012,top-.075,z+.05),"frame","rest_rail_%d"%k)
+			kit.span("rest_tie",Vector3(a+.012,top-.17,z-.03),Vector3(b-.012,top-.09,z+.03),"frame","rest_tie_plate0")
 	kit.finish()
 	return bodies
 
 ## The right-foot store stand: the old masts on base plates with cap plates
-## and black pads (they touch the pallet), X-braced along both long sides and
-## tied across the ends. Returns the braces' collision bodies.
+## and black pads (they touch the pallet), X-braced along both long sides on
+## gusset tabs and tied across the ends through end plates. Returns the
+## braces' collision bodies.
 static func store(parent: Node3D, masts: Array, pads: Array) -> Array:
 	var node := Node3D.new();node.name = "RightFootStoreStand";parent.add_child(node)
 	var kit := Kit.new();kit.begin(node,"store")
@@ -136,7 +138,7 @@ static func store(parent: Node3D, masts: Array, pads: Array) -> Array:
 	for k in masts.size():
 		var at := AssemblyRuntime.vec(masts[k].position);var size := AssemblyRuntime.vec(masts[k].size)
 		var id := "store_mast_%d"%k
-		var base := _base(kit,"store_base_%d"%k,Vector3(at.x,0,at.z),.26)
+		var base: String = kit.base_plate("store_base_%d"%k,Vector3(at.x,0,at.z),.26)
 		kit.box(id,Vector3(at.x,(.04+at.y+size.y/2-.02)/2,at.z),Vector3(size.x,at.y+size.y/2-.06,size.z),"frame",base,Basis.IDENTITY,.008)
 		kit.block_span("store_cap_%d"%k,Vector3(at.x-.15,at.y+size.y/2-.02,at.z-.15),Vector3(at.x+.15,at.y+size.y/2,at.z+.15),"frame",id)
 		if not columns.has(at.x):columns[at.x] = []
@@ -163,6 +165,11 @@ static func store(parent: Node3D, masts: Array, pads: Array) -> Array:
 		var length := Vector2(run,hi-lo).length();var slope := atan2(hi-lo,run)
 		var mid := Vector3(face,(lo+hi)/2,(a.z+b.z)/2)
 		var tag := "%d"%xs.find(x)
+		# A gusset tab on the mast's face under each brace end.
+		for end in 2:
+			var mast: Array = column[0] if end == 0 else column[-1]
+			var toward := 1.0 if end == 0 else -1.0
+			for y: float in [lo,hi]:kit.block("store_brace_tab",Vector3(face+out*.003,y,float(mast[0].z)+toward*.04),Vector3(.006,.14,.16),"frame",str(mast[2]))
 		kit.box("store_brace_a"+tag,mid+Vector3(out*.004,0,0),Vector3(.008,.05,length),"frame",str(column[0][2]),Basis(Vector3.RIGHT,-slope),.002)
 		kit.box("store_brace_b"+tag,mid+Vector3(out*.012,0,0),Vector3(.008,.05,length),"frame","store_brace_a"+tag,Basis(Vector3.RIGHT,slope),.002)
 		kit.block("store_brace_bolt",mid+Vector3(out*.019,0,0),Vector3(.006,.03,.03),"metal","store_brace_b"+tag)
@@ -171,6 +178,10 @@ static func store(parent: Node3D, masts: Array, pads: Array) -> Array:
 		for k in columns[xs[0]].size():
 			var a: Vector3 = columns[xs[0]][k][0];var size: Vector3 = columns[xs[0]][k][1]
 			var y: float = a.y+size.y/2-.14
-			kit.span("store_tie",Vector3(float(xs[0])+size.x/2,y-.04,a.z-.03),Vector3(float(xs[1])-size.x/2,y+.04,a.z+.03),"frame",str(columns[xs[0]][k][2]))
+			var west: float = float(xs[0])+size.x/2;var east: float = float(xs[1])-size.x/2
+			for end in 2:
+				var face: float = west if end == 0 else east;var into := 1.0 if end == 0 else -1.0
+				kit.block_span("store_tie_plate%d_%d"%[k,end],Vector3(face,y-.06,a.z-.05),Vector3(face+into*.012,y+.06,a.z+.05),"frame",str(columns[xs[end]][k][2]))
+			kit.span("store_tie",Vector3(west+.012,y-.04,a.z-.03),Vector3(east-.012,y+.04,a.z+.03),"frame","store_tie_plate%d_0"%k)
 	kit.finish()
 	return bodies

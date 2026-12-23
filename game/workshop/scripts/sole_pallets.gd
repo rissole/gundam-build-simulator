@@ -27,6 +27,9 @@ var pieces: Array[Dictionary] = []
 var root_to_sole := Transform3D.IDENTITY
 var rest_pose := Transform3D.IDENTITY
 var store_rids: Array[RID] = []
+## The store stand's braces: solids to walk round, never part of the load's
+## own support. A crane trip sweeps against them like the masts.
+var brace_rids: Array[RID] = []
 var _shapes: Array[Dictionary] = []
 ## Last drawn pallet #2 frame and rig pallet, so idle refreshes change nothing.
 var _frame: Variant = null
@@ -50,7 +53,7 @@ func setup(workshop: Node3D, scene_layout: Node3D) -> void:
 		# The blockout boxes stay as the solids; the frames below are what is drawn.
 		piece.visual.visible=false
 	for body in Look.rest(self,rest_pads):hardware.append(body.get_rid())
-	for body in Look.store(self,store_masts,store_pads):store_rids.append(body.get_rid())
+	for body in Look.store(self,store_masts,store_pads):brace_rids.append(body.get_rid())
 	# Every pallet is drawn as one mesh (sole_pallet_look.gd) riding its plain
 	# boxes, which stay as its pose, visibility and collision.
 	var records: Array=layout.cradle.pallet_records(Transform3D.IDENTITY)
