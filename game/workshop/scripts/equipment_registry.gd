@@ -7,6 +7,7 @@ const Codec = preload("res://scripts/pose_codec.gd")
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const Motion = preload("res://scripts/equipment_motion.gd")
 const Objectives = preload("res://scripts/manual_objectives.gd")
+const Names = preload("res://scripts/player_names.gd")
 var _deck_cargo = preload("res://scripts/loose_deck_cargo.gd").new()
 ## How far above a deck a jumping player still counts as riding it. A full jump
 ## (JUMP_SPEED 5.2 m/s against 14 m/s² gravity) peaks at 0.97 m; dropping the rider
@@ -224,18 +225,18 @@ func undo_gate_error(owner: String, sid: String = "") -> String:
 	var named: String = owner+"/"+(sid if not sid.is_empty() else str(history.back().slot))
 	return _broken_gate("slot:"+named,{"slot:"+named:false})
 
+## A slot's thing inside a refusal: its plain name, lower-cased as in a
+## sentence, without the part number ("PV-103 · Rotary baseplate" -> "rotary
+## baseplate"); a name that is a part number ("LG-200 cover") keeps its case.
 func _gate_label(owner: String, sid: String) -> String:
 	var spec: Dictionary = game.model.slot_definition(owner,sid)
 	var label := str(spec.get("label",""))
-	if label.is_empty() and spec.has("assembly"):label = str(game.model.definitions.assemblies[spec.assembly].get("title",""))
-	if label.is_empty() and spec.has("accepts"):label = str(game.model.definitions.parts[spec.accepts].get("title",""))
+	if label.is_empty() and spec.has("assembly"):
+		var definition: Dictionary = game.model.definitions.assemblies[spec.assembly]
+		label = str(definition.get("short_title",definition.get("title","")))
+	if label.is_empty() and spec.has("accepts"):label = Names.part(game.model,str(spec.accepts))
 	if label.is_empty():label = sid.replace("_"," ").replace("/"," ")
-	# Lower only an ordinary capitalised first word, never a part number.
-	var first: String = label.get_slice(" ",0)
-	var rest: String = first.substr(1)
-	if not rest.is_empty() and first.substr(0,1) != first.substr(0,1).to_lower() and rest == rest.to_lower() and rest != rest.to_upper():
-		label = label.substr(0,1).to_lower()+label.substr(1)
-	return label
+	return Names.inline(Names.short(label))
 
 ## A control's refusal as the player meets it: the machine's own reason, then
 ## any slot state gate holding the machine, or a machine the control performs for.

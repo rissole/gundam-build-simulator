@@ -633,7 +633,10 @@ func _undo(assembly: String, child_destination: String, support_id: String) -> D
 	var policy: String = slot.get("access_policy",definitions.assemblies[a.definition].get("access_policy","independent"))
 	if not a.parent.is_empty() and policy!="mounted":return {"ok":false,"error":"Open the parent manual and undo installation before changing this child."}
 	if slot.get("support_required",false):
-		if support_id.is_empty() or not slot.get("source_supports",[]).has(support_id):return {"ok":false,"error":"Reacquire an authorized support before removing this component."}
+		if support_id.is_empty() or not slot.get("source_supports",[]).has(support_id):
+			# The machine that seated it takes it off: "Take off the hip keel with the keel slide."
+			if Names.captive(slot.get("source_supports",[])):return {"ok":false,"error":"Reacquire an authorized support before removing this component."}
+			return {"ok":false,"error":"Take off the %s with the %s." % [Names.inline(_slot_name(slot)),Names.inline(Names.handler(self,str(slot.get("accepts","")),str(slot.get("assembly","")),slot.get("source_supports",[])))]}
 		var error = support_error(step.uid,support_id)
 		if not error.is_empty():return {"ok":false,"error":error}
 		if not support_occupant(support_id).is_empty():return {"ok":false,"error":occupied_error(support_id)}
