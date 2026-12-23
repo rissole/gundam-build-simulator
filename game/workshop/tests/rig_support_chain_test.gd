@@ -6,8 +6,12 @@ extends "res://tests/kit/harness.gd"
 ##    carrier exists and touches it (within 6 mm), and every chain ends on the
 ##    floor or on its host's structure (the leg rig's table). Checked again with
 ##    both leg rig walkways at HIGH, so the rams stay joined at every height,
-##    and with the foot rig at ten poses of its three levers (FOOT_RIG_POSES),
-##    where its visible meshes are checked for floating again too.
+##    with the foot rig at ten poses of its three levers (FOOT_RIG_POSES),
+##    where its visible meshes are checked for floating again too, and with
+##    the Foot cradle at both ends of its travels (rolled, toe carriage at STOW
+##    and JOINED, prop up, jaws open and closed). A rig named in REQUIRED must
+##    declare those pieces: its structure cannot go back to undeclared meshes
+##    that this check would skip.
 ## 2. Every visible mesh of the rigs: a group of touching pieces (within 2 cm)
 ##    with no piece on the floor or on other world structure floats. Today's
 ##    offenders are listed in tests/support_chain_known.json, per rig; the
@@ -19,6 +23,13 @@ const KIT_TOUCH := .006
 ## Rig -> equipment ids whose nodes make it up.
 const RIGS := {"foot_jig":["foot_jig"],"foot_rig":["foot_carrier"],"sole_pallets":["sole_pallets"],"leg_rig":["leg_rail"],
 	"hip_rig":["hip_rig"],"module_supports":["module_supports"],"lifts":["left_lift","right_lift"],"work_stands":["work_stands"]}
+## Rig -> piece ids it must declare (the Foot cradle: every row of its
+## structure table, design/game/rig-redesign/foot.md).
+const REQUIRED := {"foot_jig":["head_grout","head_base","head_column","head_gusset_w","roll_bracket","roll_hose0_0","roll_hose1_7","head_rail_w","head_rail_e",
+	"head_block_w0","head_plate","ring_stator","ring_rotor","yoke_hub","yoke_web","yoke_cross","yoke_gusset_w","beam_w","beam_e",
+	"beam_haunch_w","beam_haunch_e","beam_rail_w","beam_rail_e","stow_stop_w","stow_stop_e","jaw_slide_w0","jaw_slide_e1","jaw_bar_w","jaw_bar_e",
+	"jaw_plunger","clamp_shaft_w","clamp_tie_rod","carriage_gearbox","lead_screw","screw_bearing","toe_block_w0","toe_block_e1","toe_bar","toe_nut",
+	"prop_collar_n","prop_column","prop_plate","prop_duct","pit_plate_0","pit_nosing_w","table_leg_00","table_shelf","table_top","table_mat"]}
 var game: Node
 
 func _initialize() -> void:call_deferred("run")
@@ -34,6 +45,17 @@ func run() -> void:
 	await frames(2)
 	kit_chains("leg_rig",roots.leg_rig,"walkways HIGH")
 	rail.gallery_l=1.0;rail.gallery_r=1.0;rail._pose()
+	await frames(2)
+	var jig=game.equipment.get_equipment("foot_jig")
+	var was: Array=[jig.roll_deg,jig.carriage,jig.prop_y,jig.fold]
+	var stops: Dictionary=jig.spec.prop.stops
+	for pose in [["rolled 90, toe carriage at STOW, prop up, jaws closed",90.0,float(jig.spec.carriage.offsets.stow),float(stops.values().max()),1.0],
+			["toe carriage JOINED, jaws open",0.0,0.0,0.0,0.0]]:
+		jig.roll_deg=pose[1];jig.carriage=pose[2];jig.prop_y=pose[3];jig.fold=0.0;jig._pose()
+		for id in ["clamps","toe"]:jig.kit_pose(id,pose[4])
+		await frames(1)
+		kit_chains("foot_jig",roots.foot_jig,pose[0])
+	jig.roll_deg=was[0];jig.carriage=was[1];jig.prop_y=was[2];jig.fold=was[3];jig._pose()
 	await frames(2)
 	var floating: Dictionary={}
 	for rig in roots:floating[rig]=float_check(rig,roots[rig])
@@ -142,7 +164,7 @@ func _on_structure(box: Dictionary, roots: Array, host_ok: bool) -> bool:
 
 func kit_chains(rig: String, roots: Array, state: String) -> void:
 	var pieces: Array=_kit_pieces(roots)
-	if pieces.is_empty():return
+	if pieces.is_empty() and not REQUIRED.has(rig):return
 	var by_id: Dictionary={}
 	for box in pieces:
 		if not by_id.has(box.id):by_id[box.id]=[]
@@ -169,6 +191,9 @@ func kit_chains(rig: String, roots: Array, state: String) -> void:
 			id=next
 		for s in seen:ends[s]=ok
 		if not ok:bad.append(box.id+"'s chain never reaches the floor")
+	if state=="at home":
+		for id in REQUIRED.get(rig,[]):
+			if not by_id.has(id):bad.append("no piece "+id)
 	bad=bad.reduce(func(acc,b):
 		if not b in acc:acc.append(b)
 		return acc,[])
