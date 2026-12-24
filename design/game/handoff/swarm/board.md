@@ -5,29 +5,32 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 | Packet | Owner | State | Commit | Blocked on |
 | --- | --- | --- | --- | --- |
-| [L1](L1.md) calf stays, shells, hatches, front plate | Integration | first agent handing over; a fresh one follows | `6aa1d5f2` | |
+| [L1](L1.md) leg rig names the missing part | Integration | done, CI green, in review | `6aa1d5f2` | |
+| L1b rest of the calf: A13–A23 | Integration | next | | L2 (hip clamp); a place to see A21–A23 |
 | [F1](F1.md) upper-body interfaces | Build Sequence | in review | `e1ab8c4a` | |
 | [F2](F2.md) chest concept sheets | Look | four sheets made; being judged | `897368bd` | |
 | [F3](F3.md) space for torso, arms, pauldrons | Workshop | in review | `25a6c124` | |
-| [M1](M1.md) leg model repairs | Modelling | in review | `54ed0708` | |
+| [M1](M1.md) leg model repairs | Modelling | in review | `649c6786` | |
 | F4 which torso, arm and head stages survive | Integration | next | | F1 |
 | P1 power core: sheet | Look | next | | P2 |
 | [P2](P2.md) power core: build and controls, for checkpoint 1 | Build Sequence | running | | |
-| L2 turning the leg over | Integration | next | | L1 merged |
-| L3–L9 | Integration | waiting | | order in the plan |
+| [L2](L2.md) turning the leg over | Integration | running | | |
+| L3–L9 | Integration | waiting | | L1b, then the plan's order |
 
 ## Slots on this Mac
 
 | Slot | Booked by |
 | --- | --- |
 | Blender (1) | M1 |
-| Godot (2; the user playing counts as one) | L1 (one at a time) |
+| Godot (2; the user playing counts as one) | L2 (one at a time) |
 | Astra (1) | free |
 
 ## Rulings
 
-- **Workshop generator and layout files:** L1 is their only writer until it merges, for its own
-  stock. F3 delivers a document, no layout edits.
+- **L2 before the calf** (2026-12-24): the outer shell and hatch need the leg clamps open, so the hip
+  clamp must grip, and only L2 gives it a control. Its hand wheel comes from `turnover.md`; the user
+  approved the chain and ring, not the wheel by name: list it in the first digest.
+- **Workshop generator and layout files:** L2 is their only writer until it merges. F3 delivers a document, no layout edits.
 - **`models/`:** M1 only. L1 reads the committed GLBs. M1 leaves the calf stays unchanged and
   touches nothing in `game/`; its new GLBs enter the game with L3, L4 and L6a.
 - **Aisle 5:** the last empty back-wall column, the CH/BP drawer columns and the east mouth drawer
