@@ -9,13 +9,15 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | L1b rest of the calf by hand | Integration | on main (batch 3), both slices; facts for L3 in `L1b-handoff.md` | `8b582521` | |
 | C1 crane names the part to fit first | Integration | written: `git revert 27bb3b49` brings it back. Blocked: touching `service_crane.gd` makes the review job check 15 stages, over its 20-minute limit, and the chest and backpack stages fail its reach checks on main too | `1a30b475` | those two stages fixed, or gone with F4 |
 | F1 [upper-body interfaces](../../../torso/upper-body-interfaces.md) | Build Sequence | **on main** (batch 1) | `9a8e15c3` | |
-| F2 chest concept sheets | Look | accepted with listed errors, on main (batch 2); on the user's page "Chest direction" since 2026-12-25: depth, belly plates, back vents, one "Chest yes" accepts all | `f86154c5` | the user |
+| F2 chest concept sheets | Look | user: "Chest 1B", 3.8 m deep; belly plates A and vents A stand. Side views of the sheets are out of date | `f86154c5` | T1 |
+| [T1](T1.md) chest at 3.8 m deep: shared numbers | Build Sequence | running on `swarm/T1` | | |
+| [BP1](BP1.md) heroic backpack, three directions | Look | turn 1 (prompts and guides) running on `swarm/BP1` | | then image runs, then the user picks |
 | F3 [space study](F3-space.md) | Workshop | **on main** (batch 1) | `9a8e15c3` | |
 | F5 where the rest of the parts go | Workshop | closed: the user rejected refilling. Counts reused by F6 | `d44b95c0` | |
 | [F6](F6.md) room for the whole robot from the start | Workshop | slice 1 (design) running on `swarm/F6` | | |
 | M1 leg model repairs | Modelling | accepted, tests green, on main (batch 2) | `7ccc05a0` | |
 | F4 which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` | `dfa6d8b6` | |
-| S1 shoulder centre 2.20 → 2.45 in five generators, one change | Integration | waiting | | before chest, arms or pauldrons are built |
+| S1 shoulder centre 2.20 → 2.45 in five generators, one change | Integration | waiting | | T1; before chest, arms or pauldrons are built |
 | P1 power core: concept sheets | Look | approved by the user, except the rear door (P3) | `87ef52ff` | P3 turn 1, then a door picture |
 | P2 power core: build and controls | Build Sequence | approved by the user, except the rear door | on main | |
 | [P3](P3.md) core with a hinged pressure door | Build Sequence | turn 1 running on `swarm/P3` | | |
@@ -52,6 +54,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 - **Batch 2 is on main** (2026-12-25): M1, L2, F2, F4, F5, P1, P2.
 - **Core direction answered** (user, 2026-12-25): "the parts design is good", but the door sealing the core is a round hinged pressure door with a central-lever,
   multi-point latch, as on autoclaves, vacuum chambers and submarines ([P3](P3.md)). They didn't mention the clamps: A (turn aside) is my choice, as that rig is open.
+- **Chest answered** (user, 2026-12-25): "Chest 1B", back to 3.8 m deep as in the approved picture; 2A and 3A stand because only 1B was named. "also i want the
+  backpack to look more heroic powerful and exciting. it looks too small and low". S1, the chest build and the backpack wait for T1.
 - **Cradle bolts answered** (user, 2026-12-25): "please go with whatever's simplest, i dont care". Four bolts as built; the shield comes on the cradle.
 - **L3 to check when it resumes:** some head, core and backpack crane stops against LG-440's store (the clearance test skips them); old
   saves with shells already on; with the leg raised the tower button says "Drive the leg cart to the bay first." while the cart refuses.
@@ -101,7 +105,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## For the user
 
-**Chest page (with the user):** look only. After it, a Build Sequence packet designs how the chest is built, its rig and controls, for a second page.
+**Next page:** three backpack directions (BP1), with the core door picture (P3) if ready. The chest build and its controls follow T1.
 **Digest:** hip clamp hand wheel (coordinator's choice); turnover before the calf; the chest is slimmer from the side
 than the approved picture, because the approved depth is 2.85 m; abdomen ends on the upper waist band (Look's
 recommendation, option A); self-fitted head needs far more arm travel than designed, options before the arms.
