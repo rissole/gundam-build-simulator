@@ -1752,9 +1752,10 @@ def armour_tasks(layout, data, park):
             # The platform hangs beyond the hip end of the leg, clear of its walkways.
             seat = [r(LIMB_X+x), r(LYING_Y-z), r(data["rail"]["home_z"]-5.1+y)]
             # Off the shelving the way in crosses the foot clamp's portal (6.4 m tall):
-            # the platform, below the load, passes over it.
+            # the platform, below the load, passes over it. `up_y` is where the crane
+            # parks: any higher and its platform hangs in the lower gantry's swing.
             travel, out = 7.1 if "on" in spec else 6.2, spec["approach_out"]
-            task.update(up_y=r(travel+.68), source_pose=pose(source,[90,0,0]), receiver_pose=pose(seat,[90,0,0]), approach=dict(axis=[-1,0,0],distance=out),
+            task.update(up_y=6.88, source_pose=pose(source,[90,0,0]), receiver_pose=pose(seat,[90,0,0]), approach=dict(axis=[-1,0,0],distance=out),
                 **plan(source,seat,lift=[up(r(travel-source[1]))],approach=[[out,r(travel-seat[1]),0],[out,0,0],[0,0,0]]))
             ride.update(lamp_offsets=[[.35,-.2,-1.0],[.35,-.2,1.0]])
             if "side" in spec:

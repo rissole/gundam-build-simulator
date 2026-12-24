@@ -19,7 +19,8 @@ this page, then `author_leg_armour.py`.
 - **Stays:** upright on the hall's front, on the ends of the shelving either side of the legs aisle: LG-482-L on `divider_1` (x -8.05), LG-483-L on `divider_2`
   (x -4.0), z -1.05 to -0.6. `END_BAYS` in `author_leg_armour.py`, `end_bays` in `author_workshop_blockout.py`, column type `F` in `part_storage.gd`.
 - **Inner shell:** on top of `divider_2`, over its stay, at (-4.0, 2.9, -2.75); its bottom edge is 2.17 m up, its top 3.63. `on` in `STANDS` puts the posts on the
-  shelving (`rack_base`). Platform +x 3.15, deck 2.5 m up over the hip aisle. The crossing is at 7.1 m so the platform clears the foot clamp's portal (6.4 m).
+  shelving (`rack_base`). Platform +x 3.15, deck 2.5 m up over the hip aisle. The crossing is at 7.1 m so the platform clears the foot clamp's portal (6.4 m). Keep `up_y` at 6.88: it is
+  the parked height, and higher the platform stops the lower gantry closing.
 - Nothing of the calf stands in the module stores any more: the floor there is as on main. Every ridden stop was swept with all stock in place; the blocked ends left are
   the ones the test already listed. 85 islands, 25 narrow gaps, the limits.
 - **Why not the floor:** beside the heads' stops there is room for one shell (x -7.2 to -6.8, z 12.8 to 14.3), or for two only by closing the way past the head stores
