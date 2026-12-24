@@ -18,7 +18,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | P1 power core: concept sheets | Look | accepted with listed errors; on the user's page | `87ef52ff` | the user |
 | P2 power core: build and controls, for checkpoint 1 | Build Sequence | accepted for the user's page; not modelled: coil ribs and slot walls are the breakdown's to settle | `swarm/P2` | the user |
 | L2 turning the leg over | Integration | accepted, on main (batch 2); four small refusals go to L1b slice 2 | `a394415c` | |
-| L3–L9 | Integration | waiting | | L1b, then the plan's order; L4 onwards needs the storage choice |
+| [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | turn 1 running: measured plan | | |
+| L4–L9 | Integration | waiting | | L3, then the plan's order; L4 onwards needs the storage choice |
 
 ## Slots on this Mac
 
