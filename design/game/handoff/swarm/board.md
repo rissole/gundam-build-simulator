@@ -8,15 +8,15 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | L1 leg rig names the missing part | Integration | **on main** (batch 1) | `9a8e15c3` | |
 | L1b rest of the calf: A13–A23 | Integration | next | | L2 (hip clamp); a place to see A21–A23 |
 | F1 [upper-body interfaces](../../../torso/upper-body-interfaces.md) | Build Sequence | **on main** (batch 1) | `9a8e15c3` | |
-| [F2](F2.md) chest concept sheets | Look | redrawn from scale guides; last check and review | `f358ebef` | |
+| [F2](F2.md) chest concept sheets | Look | sheets accepted with listed errors; in review | `a4eaccd0` | |
 | F3 [space study](F3-space.md) | Workshop | **on main** (batch 1) | `9a8e15c3` | |
 | [F5](F5.md) where the rest of the parts go | Workshop | done, recommends B (refill); last text fixes not rechecked | `d44b95c0` | the user picks an option; L4 is the first packet that needs it |
-| [M1](M1.md) leg model repairs | Modelling | models accepted; a worker is putting them in the game (GLBs, arm solids, axle cap screws) | `480c681d` | |
+| [M1](M1.md) leg model repairs | Modelling | in the game on its branch; tests and review running | `7ccc05a0` | |
 | [F4](F4.md) which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` on `swarm/F4`; batch 2 | `dfa6d8b6` | |
 | S1 shoulder centre 2.20 → 2.45 in five generators, one change | Integration | waiting | | before chest, arms or pauldrons are built |
-| P1 power core: sheet | Look | next | | P2 |
-| [P2](P2.md) power core: build and controls, for checkpoint 1 | Build Sequence | in review | `3fff3566` | |
-| [L2](L2.md) turning the leg over | Integration | controls work, saves included; first agent handing over, then review and the calf measurements | `edcfb425` | |
+| [P1](P1.md) power core: concept sheets | Look | guides being drawn, then the image run | | |
+| [P2](P2.md) power core: build and controls, for checkpoint 1 | Build Sequence | written; its review fixes are being rechecked | `84c02320` | |
+| [L2](L2.md) turning the leg over | Integration | done by the first agent; tests running, then review and the calf measurements | `c635a07c` | |
 | L3–L9 | Integration | waiting | | L1b, then the plan's order; L4 onwards needs the storage choice |
 
 ## Slots on this Mac
@@ -59,15 +59,16 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 1. Batch 1 is on main (tests and stage sequence green). Batch 2: F4, M1, then L2 and F2 as they are accepted. Keep the local
    branches `swarm/L1`, `swarm/F1` and `swarm/F3` until L2, F2, P2 and F5 are done: they read them.
 2. F2: if a sheet needs redoing, launch the image run (sandbox on), then a fresh Look lead judges it.
-3. P2 done: write P1 (core sheet, Look), run its images, then publish the core's direction page.
+3. P1: run its images (sandbox on), have a fresh Look lead judge them, then publish the core's direction page.
 4. Before the chest build: S1, and a Workshop packet applies F1's list "What the workshop and gantry must
    allow" (chest 5.98 m wide, opening 6.30) and the pauldron stand move from F3; `final-assembly-plan.md` is still old.
 5. L2 done: write L1b from `L1-handoff.md` and L2's measurements of A21–A23.
 
 ## For the user
 
-**Core direction page (checkpoint 1), at most three questions:** the core's build and controls; jaws parked clear
-during the build; where the parts go (F5: `F5-storage.md` and its three SVGs on `swarm/F5`). For storage, say plainly
+**Core direction page (checkpoint 1), at most three questions:** the core's build and look, yes or no (say that Down and the
+lock ring each do two things, and that pushing the heart in uses the braces' grab handle; ask if that is the "tow grip" they
+dropped); clamps A turn aside (recommended, changes accepted equipment) or B only rise. The core staying still is my pick, listed; where the parts go (F5: `F5-storage.md` and its three SVGs on `swarm/F5`). For storage, say plainly
 that B drops the user's 22 December rule "everything present from the start", changes the aisle signs, and stops a part being
 taken off once its aisle has changed (a leg stays on once the chest is on). Tell them too that L1b and L3 add a third shelf
 level to three large bays in aisle 5, whatever they choose.
