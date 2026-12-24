@@ -28,12 +28,14 @@ Slice 1 is built on `swarm/L4`, not merged. Start with [L4-plan.md](L4-plan.md) 
 ## For Modelling (detail the cylinder could gain)
 Piston seals and wear ring on LG-343; rod seal and O-ring in the gland LG-342; a check valve, spring and plug in LG-349, with its two port plugs loose; sensor plug and lead; grease nipples on the eyes.
 
-## First, before slice 2: two things stop the merge
+## First, before slice 2: three things stop the merge
 1. **Conflicts with main** in `rear_up_ride_test.gd` and `rear_up_return_test.gd` (T2's faster trips, 991ab3a6). Keep both: T2's `pace=4` and `walked()`, and the bracket steps here.
 2. **The geometry review job is red, 5 findings, from where the snapshot stands and leaves the leg,** not from the parts:
    - The two lower brackets are tried rear up but only from the floor and the LOW walkways; the page uses HIGH, where the reviewer had 15 of 16 places accepted for each.
    - After the front stays the snapshot leaves the leg rear up, so the kneecap bracket (10 of 32) and the pages from the thigh stays on are judged in the wrong pose. Two walkway ram-arm "deck" findings come with it.
    - Fix `tools/geometry_snapshot.gd` or its staging: walkways HIGH for those two pages, leg front up after the front stays.
+3. **Two cases run at the 180 s limit.** On c627a85e `leg_armour_input_test` and `rear_up_ride_test` timed out with no check failed; on 4e9d9fc4 they passed in 173 s and 123 s. The first grew by the
+   cradle trip it now supplies: make it faster, don't raise the limit. T2's pace on main should shorten the second.
 
 ## Not proven
 Look and feel (no renders). Minutes. How the brackets sit on their shelves. The leg's `stage_sequence_test`.
