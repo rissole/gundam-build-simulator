@@ -96,9 +96,11 @@ World metres, x east, y up, z towards the gantry. Positions are measured against
   go stops. The player rides with the cart.
 - The cart must carry a rider, and the walkway must be stowed first. About 2 m/s (1.38 before),
   slowing over the last 1.5 m. The Leg cart lever goes.
-- **As built:** the rider stands 1.515 m east of the lane's centre and 5.05 m south of the
-  trunnion (world z 9.45 at the table), on a step 0.12 m high with hidden ramps on its three
-  open sides. The bar's grip is at 1.17 m. 13.15 m in 7.5 s. The right walkway must be stowed on
+- **As built:** the rider stands 1.535 m east of the lane's centre and 5.05 m south of the
+  trunnion (world z 9.45 at the table), on a step 0.10 m high with hidden ramps at its foot end
+  and outboard side; you can step off toward the leg but not back on there. The step, crosshead
+  and post keep 0.50 m from the coarse leg envelope; the bar's grips come within about 0.28 m of
+  the calf's. The bar's grip is at 1.17 m. 13.15 m in 7.5 s. The right walkway must be stowed on
   both lanes, because the rider passes under it; on the left lane that is a second walkway. No
   side rail (the mock-up had one): it would stand where you work the right leg clamps lever.
 

@@ -23,9 +23,11 @@ const RAKE = 30.0
 ## and the trunnion (leg_cradle.gd's solids, leg_station_look.gd's drawing):
 ## the deck, its crosshead under the drive bar and the arm that carries both
 ## off the cart's side. Its underside clears every duct and rail on the floor;
-## hidden ramps (`ramp`: their run) make it a walked step, not a jump.
-const RIDE = {"x":[1.20,1.83],"z":[-5.44,-4.49],"y":[.085,.12],"ramp":.143,"toe":.03,"head":{"x":[1.20,1.95],"y":[.12,.30],"z":[-4.49,-4.35]},
-	"arm":{"x":[1.83,1.95],"y":[.24,.36],"z":[-4.49,-2.6]},"post":Vector3(1.515,.30,-4.42),"stand":-5.05}
+## hidden ramps (`ramp`: their runs, foot end and outboard) make it a walked
+## step, not a jump. The side toward the leg has none: it would crowd the
+## standing foot.
+const RIDE = {"x":[1.23,1.83],"z":[-5.44,-4.49],"y":[.08,.10],"ramp":{"s":.143,"e":.25},"toe":.025,"head":{"x":[1.50,1.95],"y":[.10,.30],"z":[-4.49,-4.35]},
+	"arm":{"x":[1.83,1.95],"y":[.24,.36],"z":[-4.49,-2.6]},"post":Vector3(1.535,.30,-4.42),"stand":-5.05}
 const CLAMP_POST = Vector3(2.1,0,-4.15)
 const WALKWAY_LEVER = Vector3(2.27,0,12.32)
 const TABLE_POST = Vector3(16.95,0,7.0)

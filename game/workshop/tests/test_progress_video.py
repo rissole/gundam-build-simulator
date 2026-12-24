@@ -57,7 +57,8 @@ class ProgressVideoTests(unittest.TestCase):
                                          for field in ("before", "start") for op in shot.get(field, [])]
             for op in entries:
                 self.assertNotIn("mode", op)
-                self.assertNotIn("then", op)  # RISE seats itself; there is no SEAT tap.
+                # Only the dock button is held twice: the second hold seats the leg.
+                self.assertEqual(op.get("then"), "rise+" if op.get("jog") == "rise+" else None)
                 if "front" in op:
                     self.assertIn(op["front"], ("upper", "lower"))
                     self.assertIsInstance(op["open"], bool)
@@ -75,7 +76,8 @@ class ProgressVideoTests(unittest.TestCase):
         self.assertLess(cut_seconds, tilt_seconds + rise_seconds)
         self.assertGreaterEqual(cut_seconds + dock["seconds"] * dock["speed"], tilt_seconds + rise_seconds)
         # Settling or starting another RISE at the cut would finish offscreen or
-        # request an already seated leg. The same held input crosses this cut.
+        # request an already seated leg. The first hold crosses this cut, and the
+        # second follows it at once.
         self.assertFalse(dock.get("before"))
         self.assertFalse(dock.get("start"))
 

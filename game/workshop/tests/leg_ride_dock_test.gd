@@ -127,6 +127,8 @@ func ride_out() -> bool:
 	for off in [Vector3(-.53,0,0),Vector3(1.3,0,0),Vector3(0,0,-1.1)]:
 		var down: Vector3=step_point()+off;down.y=0
 		expect(await driver.walk(down,300,.04) and floor_piece()!=STEP and game.player.global_position.y<.06 and inside().is_empty(),"the player steps off beside the cart (%s)"%game.player.global_position)
+		# From under the leg you walk back on round the step's foot end.
+		if off.x<0:await driver.walk(step_point(Ride.stand-1.1)+off,300,.1);await driver.walk(step_point(Ride.stand-1.1),300,.1)
 		expect(await driver.walk(step_point(),300,.06) and floor_piece()==STEP,"and back on")
 	await reload("stopped on the lane")
 	if not await grip_bar("ride on"):return false

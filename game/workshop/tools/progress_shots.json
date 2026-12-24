@@ -543,7 +543,8 @@
           "start": [
             {
               "equipment": "leg_rail",
-              "jog": "rise+"
+              "jog": "rise+",
+              "then": "rise+"
             }
           ],
           "target": [

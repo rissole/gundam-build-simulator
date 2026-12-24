@@ -207,7 +207,7 @@ func _bogie(add: Callable, at: Dictionary) -> void:
 				add.call("CradleWall_%d_%d_%d"%[side,k,wall],world,Vector3(x+wx.x,b.cradle_y[1],sole+cz[0]),Vector3(x+wx.y,b.wall_top,sole+cz[1]),"collision")
 	add.call("CradleBogie_rear",world,Vector3(x-b.member[1],b.cross_y[0],z+b.cross[0]),Vector3(x+b.member[1],b.cross_y[1],z+b.cross[1]),"collision")
 	# The ride step: its deck, the crosshead and arm that carry it, the bar's
-	# post, and the ramps that walk you up onto it from behind and either side.
+	# post, and the ramps that walk you up onto it from behind and from outboard.
 	var r: Dictionary = RIDE
 	for piece in [[STEP,r],["CradleBogie_ride_head",r.head],["CradleBogie_ride_arm",r.arm]]:
 		var box: Dictionary = piece[1]
@@ -216,15 +216,15 @@ func _bogie(add: Callable, at: Dictionary) -> void:
 	add.call("CradleBogie_ride_post",world,post+Vector3(-.035,0,-.035),post+Vector3(.035,.80,.035),"collision")
 	var mid := Vector3(x+(r.x[0]+r.x[1])/2,r.y[1],z+(r.z[0]+r.z[1])/2)
 	var half := Vector3((r.x[1]-r.x[0])/2,0,(r.z[1]-r.z[0])/2)
-	var fall: float = float(r.y[1])-float(r.toe);var slope := atan2(fall,float(r.ramp))
-	var ways := {"s":Vector3.FORWARD,"e":Vector3.RIGHT,"w":Vector3.LEFT}
+	var fall: float = float(r.y[1])-float(r.toe)
+	var ways := {"s":Vector3.FORWARD,"e":Vector3.RIGHT}
 	for side in ways:
-		var out: Vector3 = ways[side]
+		var out: Vector3 = ways[side];var run: float = r.ramp[side];var slope := atan2(fall,run)
 		var along := Vector3.UP.cross(out)
 		var down := out*cos(slope)-Vector3.UP*sin(slope)
 		var wide: float = absf(along.dot(half))
 		add.call(STEP+"_ramp_"+side,Transform3D(Basis(along,down.cross(along),down),mid+out*absf(out.dot(half))),
-			Vector3(-wide,-.02,0),Vector3(wide,0,Vector2(fall,r.ramp).length()),"collision")
+			Vector3(-wide,-.01,0),Vector3(wide,0,Vector2(fall,run).length()),"collision")
 
 ## One strongback in its frame: release 0 gripping, 0-1 pins out, 1-3 noses
 ## retract into the head sleeves, 3-5 struts fold down beside the beam.

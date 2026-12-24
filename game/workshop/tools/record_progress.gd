@@ -166,12 +166,15 @@ func operations(entries: Array) -> bool:
 			if machine.moving:die("Setup motion timed out: "+entry.equipment);return false
 	return true
 
-## Releases a settled held jog, then requests its follow-up tap.
+## Releases a settled held jog, then holds its follow-up (the dock button's
+## second press).
 func finish_jog(id: String) -> bool:
 	var machine=game.equipment.get_equipment(id);var then: String=held_jogs[id]
 	held_jogs.erase(id);machine.set_jog("")
-	var error: String=machine.request(then) if not then.is_empty() else ""
+	if then.is_empty():return true
+	var error: String=machine.action_error(then)
 	if not error.is_empty():die(id+": "+error);return false
+	machine.set_jog(then);held_jogs[id]=""
 	return true
 
 func advance(ticks: int) -> bool:

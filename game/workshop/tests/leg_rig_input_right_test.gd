@@ -5,8 +5,8 @@ extends "res://tests/kit/rig_input_section.gd"
 ## console's levers dock the right foot on pallet #2 (lift, drive, turn), the
 ## foot clamp tap pushes in (T05), and the levers back the foot rig off, lower
 ## it and send it home; after the supplied fork and beam the dock page
-## on the right lane (foot clamp back, right walkway stowed, TO BAY, the right
-## tower's RISE) seats the leg, and the post-dock controls refuse or offer
+## on the right lane (foot clamp back, right walkway stowed, the leg cart ridden
+## to the bay, the right tower's button) seats the leg, and the post-dock controls refuse or offer
 ## their one stroke. The routine leg_rig_input tests cover the left leg and the
 ## right lane's empty start. Mechanical evidence only.
 const UP = Vector3(0,0,.4)
@@ -46,13 +46,16 @@ func run() -> void:
 	expect(game.model.milestone("right_leg","structural_ready"),"supplied: the right leg is built")
 	# Right dock: the right lane is the build notch, so the table stays put.
 	if not await tap(rail,"tailstock","right dock: foot clamp","Pull back"):finish("LEG_RIG_INPUT_RIGHT");return
-	await refused(rail,"travel+","Stow the right walkway first.","right dock: TO BAY before stowing")
+	await refused(rail,"kit:cart","Stow the right walkway first.","right dock: the leg cart before stowing")
 	if not await drag("gallery_r",-UP,0.0,"right dock: right walkway lever to STOW"):finish("LEG_RIG_INPUT_RIGHT");return
-	if not await hold(rail,"travel+","travel_z","right dock: TO BAY","travel+"):finish("LEG_RIG_INPUT_RIGHT");return
+	if not await ride(1,"right dock: leg cart to the bay"):finish("LEG_RIG_INPUT_RIGHT");return
+	await step_off()
+	await supply(rail,{"travel_z":float(rail.spec.bay_z)})
 	expect(stages.gantry_front("lower",true).is_empty(),"supplied: the lower gantry opens")
-	await refused(rail,"rise+_left","Use the right tower.","right dock: the left tower")
-	if not await hold(rail,"rise+_right","tilt_deg","right dock: tower RISE","rise+"):finish("LEG_RIG_INPUT_RIGHT");return
-	expect(rail.supports_seated("right_leg") and game.model.assemblies.right_leg.parent=="pelvis","RISE seats the right leg in the hip")
+	await refused(rail,"kit:tower_left","Use the right tower.","right dock: the left tower")
+	if not await press_and_hold("tower_right","right dock: tower up","Raise","tilt_deg"):finish("LEG_RIG_INPUT_RIGHT");return
+	if not await seat_by_rise("right dock"):finish("LEG_RIG_INPUT_RIGHT");return
+	expect(rail.supports_seated("right_leg") and game.model.assemblies.right_leg.parent=="pelvis","the tower seats the right leg in the hip")
 	expect(stages.gantry_front("lower",false).is_empty(),"supplied: the lower gantry closes")
 	await refused(rail,"clamps","Fit the hip retention and lock pins first.","right seated: RELEASE before retention")
 	await refused(rail,"headstock","Bring a leg to the build station first.","right seated: the hip clamp")
