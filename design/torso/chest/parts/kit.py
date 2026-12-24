@@ -132,7 +132,7 @@ def check(sub, quiet=False):
     lo, hi = sub.numbers; seen = {}
     for p in sub.pieces:
         if p.pn in seen: bad.append(f"{p.pn} is listed twice; use `at` for more of the same, or another number")
-        seen[p.pn] = p; m = re.fullmatch(r"CH-(\d{3})(-[A-Z0-9]+)?", p.pn)
+        seen[p.pn] = p; m = re.fullmatch(r"CH-(\d{3})(-[A-Z0-9]+)?(@.+)?", p.pn)
         if m and not lo <= int(m[1]) <= hi: bad.append(f"{p.pn} is outside CH-{lo}..{hi}")
         if not m and not re.fullmatch(r"(H|W|N|D|R|OR|P|G)-\d+(@.+)?", p.pn): bad.append(f"{p.pn} isn't a part number")
         if p.page not in ids: bad.append(f"{p.pn} is on no page")
