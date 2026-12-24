@@ -402,6 +402,13 @@ are rejected. `rail_endpoint` checks exact, single-install RISE arrival at 60 Hz
 dock the leg by desktop input: refusals, boarding at a run, a stop, stepping off, saves
 loaded on the step, the button's two holds, lowering, and (left) taking the leg off
 again. The middles of the long tower strokes and of the ride home are supplied.
+`foot_rig_dock_input`, `foot_rig_home_input` and `foot_rig_pallet_input` (kit
+`foot_rig_input_section.gd`) run the foot rig's buttons, lever and ring from stop to
+stop at their own speed, nothing supplied in between: the foot from its cradle to the
+leg, the empty rig home, the pallet fetched. The first also stops a lift by a press, an
+obstacle and walking off. In all of them at least 60% of
+the load's box (rays against collision shapes, the part above the floor) stays in
+sight from the post; the old console's stand fails the same measure.
 `leg_rig_input` (kit `rig_input_section.gd`) works every leg rig and foot rig
 control through desktop input across the left leg, from the `left_leg_build`
 staged save to the right leg's start (the diagnostic `leg_rig_input_right` does

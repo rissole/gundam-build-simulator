@@ -1508,6 +1508,19 @@ def leg_member_rides(rides, tasks, data):
         assert abs(x)-reach>=galleries["deck"][1]+.1 or abs(x)+reach<=galleries["leaf"], (key, "seated ride deck on a leg rig walkway", x)
 
 
+def foot_rig_post(data):
+    """The foot rig's one control post (rig-redesign/controls.md, round three):
+    the lift's buttons and the drive's lever, against the south face of the leg
+    rig's portal leg on the side away from the kit table, so it opens no slot
+    of its own. From its stand nothing hides the sole support as it rises,
+    drives in and stops at the seat, and the cradle's ring is a step away. The
+    old console at the kit table's end had the other portal leg in the way.
+    `body`: the solid's lo and hi corners on the floor, back to the leg."""
+    leg=data["rail"]["tailstock"]
+    x,z=r(LIMB_X+1.56),r(leg["z"][1]+.26)
+    return dict(post=[x,0,z],stand=[r(x+.04),.05,r(z+.59)],body=[[r(x-.255),r(leg["z"][1]+.02)],[r(x+.185),r(z+.09)]])
+
+
 def foot_bay_audit(layout, data):
     """The Foot Bay tidy (FA-02 identity switch Phase 4): the bays' floor pads
     never overlap; the cradle rack and both foot panels stand inside the Foot
@@ -1537,15 +1550,20 @@ def foot_bay_audit(layout, data):
     def passable(g):return g<.05 or g>=WALKWAY
     assert table[0][0]-rack[1][0]>=.9, ("walkway between the cradle rack and the kit table", rack, table)
     panels={}
-    for name,panel,base in [("FOOT RIG",layout["foot_carrier"]["panel"],[[.03,-.825],[.17,.825]]),
-                            ("FOOT JIG",jig["panel"],[[.03,-.95],[.17,.95]])]:
+    for name,panel,base in [("FOOT JIG",jig["panel"],[[.03,-.95],[.17,.95]])]:
         panels[name]=[[panel[0]+base[0][0],panel[2]+base[0][1]],[panel[0]+base[1][0],panel[2]+base[1][1]]]
         assert inside(panels[name]) and passable(gap(panels[name],table)) and gap(panels[name],rack)>=WALKWAY, (name, panels[name])
+    # The foot rig's post closes up to the portal leg behind it, clear of
+    # the way the rig and its pallet drive through the portal.
+    post=layout["foot_carrier"]["controls"]["body"];leg=data["rail"]["tailstock"]
+    portal=[[LIMB_X+leg["legs"][0],leg["z"][0]],[LIMB_X+leg["legs"][1],leg["z"][1]]]
+    lane=LIMB_X+max(layout["foot_carrier"]["bogie"][0]/2,data["rail"]["pallet"]["lugs"]["x"][1])
+    assert gap(post,portal)<.05 and post[0][0]>=lane+.2, ("foot rig post", post, portal, lane)
     # Sign plates have no collision, so a walk must not cross one either.
     for sign in data["signs"]:
         (x,_,z),half=sign["position"],min(sign["width"],2.4)/2
         plate=[[x-.015,z-half],[x+.015,z+half]] if sign.get("yaw",0) in (90,-90) else [[x-half,z-.015],[x+half,z+.015]]
-        assert gap(plate,panels["FOOT RIG"])>=WALKWAY, ("sign across the FOOT RIG panel's walk", sign["text"], plate)
+        assert gap(plate,post)>=WALKWAY, ("sign across the foot rig post's walk", sign["text"], plate)
     ride=layout["crane"]["ride"]["routes"]["foot_cradle"]
     assert ride["side"]==[-1,0,0]
     # The deck rests above the floor (crane_ride.DECK_REST) with the magnets on.
@@ -1557,7 +1575,7 @@ def foot_bay_audit(layout, data):
         x,z=frame[0]+centre[0]-ride["offset"],frame[2]+centre[2]
         return [[x-.8,z-.8],[x+.8,z+.8]]
     landing=deck(task["receiver_pose"]["position"])
-    assert gap(landing,rack)>=.5 and gap(landing,table)>=.15 and gap(landing,panels["FOOT RIG"])>=.15, ("C01 landing deck", landing)
+    assert gap(landing,rack)>=.5 and gap(landing,table)>=.15, ("C01 landing deck", landing)
     # At the pickup the deck stands clear of the hip's heavy-part rack: its
     # stands and the loads waiting on them (the lean cradle reaches 0.98 m
     # out), whichever the player crane first.
@@ -1663,15 +1681,9 @@ def delivery_inputs(layout, data):
     home_z=r(6.3+FOOT_DZ)
     carrier.update(source_pose=pose([LIMB_X,r(SOLE_Y+.8),home_z]), receiver_pose=pose([LIMB_X,r(LYING_Y+.7),10.2],[90,0,0]),
                    route=[pose([LIMB_X,r(SOLE_Y+.8),home_z]),pose([LIMB_X,r(LYING_Y+.8),home_z]),pose([LIMB_X,r(LYING_Y+.8),8.7]),pose([LIMB_X,r(LYING_Y+.7),10.2],[90,0,0])],
-                   # The level run from the dispatch to the portal is 4.1 m at the same speed.
-                   # The FOOT RIG panel stands west of the jig in line with the
-                   # kit table, 3 cm past its +z end (5.5+dz+1.6), so no slot
-                   # opens between them (its base used to stand inside the
-                   # table, Phase 4). From its buttons the player looks east
-                   # over the sole support and the carrier's way through the
-                   # portal; the walk round its +z end to the tailstock's Foot
-                   # clamp passes 0.8 m clear of the LIMB sign.
-                   durations=[6,5,5],panel=[LIMB_X-2.9,0,r(5.5+FOOT_DZ+1.6+.03+.825)],contacts=[[-.43,-.8,1.13],[.43,-.8,1.13]],
+                   # Seconds of the lift to TRAVEL, the level 4.1 m run to the
+                   # portal and the cradle's 90 degree tip, stop to stop.
+                   durations=[6,3,4.5],controls=foot_rig_post(data),contacts=[[-.43,-.8,1.13],[.43,-.8,1.13]],
                    # The bogie's chassis (width, height, length): the carrier's swept solid and
                    # the drawn bogie's envelope (foot_rig_look.gd); the sole crossbar's solid
                    # is as wide. 1.30 wide so a clamp-beam fold clears it (rig redesign).
@@ -1738,7 +1750,7 @@ def delivery_inputs(layout, data):
     # there: the prepared foot's -2.12, kept since the cradle replaced it, put
     # it 0.64 m under the floor and the pickup glide stalled (Phase 4 route
     # check). At the jig the deck lands 0.80 m up, 3.9 m out: clear of the kit
-    # table and the FOOT RIG panel beside it.
+    # table.
     rides["foot_cradle"].update(side=[-1,0,0],offset=3.9,deck_y=CRADLE_DECK_Y,lamp_offsets=lamps)
     layout["crane"]["places"]["left_foot_store"]["supports"]=["foot_cradle_pad"]
     foot_bay_audit(layout,data)

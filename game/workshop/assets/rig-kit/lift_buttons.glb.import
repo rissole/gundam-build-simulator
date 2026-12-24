@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dqwl5w2y1jt23"
-path="res://.godot/imported/console_foot_rig.glb-74c3db574f650e038a04d68a269c7868.scn"
+uid="uid://bmoxhkcxseilb"
+path="res://.godot/imported/lift_buttons.glb-57f1cef54d21b67ec01456091c1a4de0.scn"
 
 [deps]
 
-source_file="res://assets/rig-kit/console_foot_rig.glb"
-dest_files=["res://.godot/imported/console_foot_rig.glb-74c3db574f650e038a04d68a269c7868.scn"]
+source_file="res://assets/rig-kit/lift_buttons.glb"
+dest_files=["res://.godot/imported/lift_buttons.glb-57f1cef54d21b67ec01456091c1a4de0.scn"]
 
 [params]
 

@@ -4,7 +4,7 @@ extends Node3D
 ## handles as data; the kit builds them on their posts or mechanisms, offers
 ## them as hold-E controls and turns the player's hand into machine requests.
 ##
-## Nine types, chosen from the motion:
+## Ten types, chosen from the motion:
 ## - "jog": spring-centred valve lever for powered travel (hold-to-run);
 ## - "selector": gated lever between named notches; the machine drives there
 ##   after you let go;
@@ -14,7 +14,9 @@ extends Node3D
 ## - "ring": hand pins on a turning yoke, hauled round pin by pin (rig_ring.gd);
 ## - "chain": a hand chain hauled with S and run back with W (rig_chain.gd);
 ## - "ride": the drive bar of a machine you ride, W and S (rig_ride_bar.gd);
-## - "press": a big hold-to-run palm button (rig_palm_button.gd).
+## - "press": a big hold-to-run palm button (rig_palm_button.gd);
+## - "run": one of a pair of palm buttons, one way each: a press runs the
+##   machine to its next stop, a press of either stops it (rig_run_button.gd).
 ##
 ## The jog, selector, grab and toggle are hand-follow: your hand is a point in
 ## front of your eye at the distance you grabbed from; looking and stepping
@@ -44,6 +46,10 @@ extends Node3D
 ##   drag(motion)               only with "input" "spin"
 ##   swept() -> Array           for the geometry review (tools/geometry_snapshot.gd):
 ##                              what it passes through over its range
+##   press() -> String          only a type you press, not hold: its prompt
+##                              says E, and the machine's request("kit:<id>")
+##                              calls press(id) here; returns the refusal
+##   halt()                     only a type that runs on by itself
 ## tick() is not called again once grab.spent is set (E still down).
 ##
 ## Machine interface (only what its handle types use):
@@ -71,7 +77,7 @@ const RigKit = preload("res://scripts/rig_kit.gd")
 const RigShape = preload("res://scripts/rig_kit_shape.gd")
 ## Types that keep their own script: each builds, ticks and poses its handle.
 const OWN := {"ring":preload("res://scripts/rig_ring.gd"),"chain":preload("res://scripts/rig_chain.gd"),
-	"ride":preload("res://scripts/rig_ride_bar.gd"),"press":preload("res://scripts/rig_palm_button.gd")}
+	"ride":preload("res://scripts/rig_ride_bar.gd"),"press":preload("res://scripts/rig_palm_button.gd"),"run":preload("res://scripts/rig_run_button.gd")}
 ## The kit models' own measures (models/rig-kit/NOTES.md), metres and degrees;
 ## pivots and hand points are read from the models' own nodes.
 ## Jog lever: the valve block's back plate (corners, and its top edge above
@@ -164,15 +170,14 @@ func mat(color: Color, emissive: bool = false) -> Material:
 ## Per type: jog {throw, length, weight, seat ("plate": the valve block bolts
 ## by its back plate to an upright face behind the lever, the default for an
 ## upright shaft; "wedge": it lies on a slate seat, the default for a raked or
-## lying shaft; "console": a gate plate on a console's panel, with lamp_node
-## the console's lamp)}, toggle {open, closed, length}, wheel {radius,
+## lying shaft)}, toggle {open, closed, length}, wheel {radius,
 ## units_per_turn, clockwise, range, detents, screw, standoff (the rim's
 ## plane ahead of the face its flange bolts to)}, selector {notches:
 ## [{angle}], length, gate ("table": the table's uneven gate)}, grab {path:
 ## [Vector3], weight, lock, form ("pin", "tbar", "brace"), out (which way the
 ## handle stands off its face, default +y), inset (how far that face is
 ## behind the path), guide, quiet_end (0 or 1: no end thud there; the machine
-## sounds its own seat)}; ring, chain, ride and press: see their scripts.
+## sounds its own seat)}; ring, chain, ride, press and run: see their scripts.
 func add(spec: Dictionary) -> void:
 	var id: String = spec.id
 	spec = spec.duplicate()
@@ -194,7 +199,7 @@ func add(spec: Dictionary) -> void:
 		"wheel":_build_wheel(spec,record)
 		"grab":_build_grab(spec,record,mount)
 		_:own[id] = OWN[spec.type].new(self,spec,record)
-	EquipmentButton.set_hold_handler(grip,_hold.bind(id))
+	if not (own.has(id) and own[id].has_method("press")):EquipmentButton.set_hold_handler(grip,_hold.bind(id))
 	var players := {}
 	for sound in ["one","hum"]:
 		var player := AudioStreamPlayer3D.new();player.unit_size = 4;player.max_distance = 30;root.add_child(player)
@@ -249,8 +254,8 @@ func _base(record: Dictionary, parent: Node3D, at: Vector3, footprint: Vector2) 
 ## arrows, ports and lamp, the yellow lever in its boot. Upright, the block
 ## bolts by its back plate to the face behind it (a kit post, or the
 ## machine's own face); raked or lying, it lies on a slate seat with its top
-## plate, arrows and lamp toward the operator; on a console only its gate
-## plate and boot show. The block and what carries it are one piece.
+## plate, arrows and lamp toward the operator. The block and what carries it
+## are one piece.
 func _build_jog(spec: Dictionary, record: Dictionary) -> void:
 	var root: Node3D = record.root
 	var seat := str(spec.get("seat",""))
@@ -260,7 +265,6 @@ func _build_jog(spec: Dictionary, record: Dictionary) -> void:
 	var back_up := Basis(Vector3(0,0,1),Vector3.UP,Vector3(-1,0,0))
 	var model := "jog_lever_top";var node := "JogLeverTop";var body := back_down
 	match seat:
-		"console":model = "jog_lever_console";node = "JogLeverConsole"
 		"wedge":body = back_down if root.global_basis.x.y>=0 else back_up
 		_:
 			var toward := _operator(str(spec.id))
@@ -277,13 +281,9 @@ func _build_jog(spec: Dictionary, record: Dictionary) -> void:
 		"plate":
 			if spec.get("post",false):holder = _build_post(spec,record,fixed,face,JOG_PLATE_TOP)
 	fixed.frame = holder.global_transform.affine_inverse()*root.global_transform
-	# On a console the valve block hangs inside the cabinet: only the plate and boot show.
-	fixed.mesh(RigKit.mesh(model,node,["deep_slate"] if seat=="console" else []),face)
+	fixed.mesh(RigKit.mesh(model,node),face)
 	fixed.commit(holder,node)
-	if seat=="console":
-		if spec.get("lamp_node") is MeshInstance3D:
-			record.lamp = spec.lamp_node;record.lamp.material_override = mat(LAMP_OFF)
-	else:_lens(spec,record,root,model,"Lamp",face)
+	_lens(spec,record,root,model,"Lamp",face)
 	_lever(spec,record,"jog_lever_top",record.arm)
 
 ## A gated selector (kit selector_3way, or selector_table with `gate`
@@ -538,16 +538,6 @@ func _build_lamp(spec: Dictionary, record: Dictionary, mount: Node3D) -> void:
 	record.lamp = RigKit.lens(foot,"status_lamp","Lens")
 	record.lamp.material_override = mat(LAMP_OFF)
 
-## A console for console-seated levers (a kit console pedestal) at `xform`
-## under `parent`: the kit's +z is toward the operator. Returns its lamp
-## lenses in the kit's order, one per lever, for the levers' `lamp_node`.
-static func console(parent: Node3D, model: String, body: String, xform: Transform3D) -> Array:
-	var node := Node3D.new();node.name = "Console";parent.add_child(node);node.transform = xform
-	RigKit.add(node,model,body).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	var lamps: Array = []
-	for k in range(1,4):lamps.append(RigKit.lens(node,model,"Lamp_%d"%k))
-	return lamps
-
 ## Where a person stands to work a handle (feet, world): its declared stand, or
 ## an offset from its pivot for a handle that rides a moving member.
 func stand(id: String) -> Vector3:
@@ -596,6 +586,15 @@ func verb(id: String) -> String:
 		"toggle":return "Open" if _closed(id) else "Close"
 		"grab":return "Push" if float(machine.kit_value(id))>=.5 else "Pull"
 	return own[id].verb() if own.has(id) else "Move"
+
+## E on a control you press, not hold: the machine's request() passes it on.
+## Returns the refusal, "" when it went.
+func press(id: String) -> String:return own[id].press()
+
+## The machine goes its own way (a load, automation): no pressed run goes on.
+func halt() -> void:
+	for id in own:
+		if own[id].has_method("halt"):own[id].halt()
 
 ## The control id held now, or "".
 func held_id() -> String:return str(grab.get("id",""))

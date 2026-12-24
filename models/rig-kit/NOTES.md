@@ -93,11 +93,13 @@ B4 budget in brackets where the language gives one.
 | `toggle_clamp` (push) | 0.12 × 0.17 × 0.72 | 1,260 | Bottom of the base plate. The plunger pushes toward **−Z** | Over-centre slider-crank, see [Toggle clamps](#toggle-clamps). Rest: closed | `Hand` (0, −0.103, 0.282) in `Handle`, 0.30 m from the pivot |
 | `toggle_clamp_hold` (hold-down, T2) | 0.12 × 0.26 × 0.67 | 1,368 | Bottom of the base plate. The arm reaches toward −Z | Over-centre four-bar, see [Toggle clamps](#toggle-clamps). Rest: closed | `Hand` (0, −0.103, 0.282) in `Handle` |
 | `roll_ring` | 1.41 × 0.82 × 0.33 | 988 | On the roll axis, at the back of the yoke's hub plate. The operator is on +Z | The whole ring turns with the yoke. `RollRing` is the yellow arc of radius 0.86 (45° to 150°) with a steel tooth every 10°, its spokes and its flange; `Pins` the three graphite hand pins | `Hand_1..3` at 60°, 90° and 120°, 0.191 ahead of the flange |
+| `tip_ring` | 0.87 × 0.89 × 0.13 | 972 | On the turning axis, at the back of the hub. The operator is on +Z | A piece of the roll ring for the foot rig's cradle: `TipRing` is the yellow arc of radius 0.80 (70° to 135°) with its two spokes and hub, `Lamp` on the hub's face, `Pins` the three hand pins | `Hand_1..3` at 74°, 103° and 131° |
 | `ring_pawl` | 0.29 × 0.15 × 0.08 | 452 | On the head plate's face, 0.43 out and 0.47 up from the roll axis. It stays put | None: the nose rides the ring's teeth. `Lamp` faces the operator | – |
 | `chain_wheel` | 0.40 × 0.35 × 0.34 | 1,068 | Back flange, on a vertical face. The axis is +Z | `Wheel` at (0, 0, 0.30) turns about Z; pitch radius 0.1432, ten links a turn | – (the strand) |
 | `chain_link` | 0.06 × 0.12 × 0.02 | 36 (`Link`), 24 (`LinkFar`) | Its centre, upright in XY | Pitch 0.09, every other link turned 90° about Y. `Link` is for the links in reach, `LinkFar` for the rest of the loop | The strand hangs at x = ±0.1432 |
 | `wall_lamp` | 0.09 × 0.14 × 0.08 | 336 | Back plate, on a vertical face | `Lens` looks along +Z. For a control whose own body has no place for a lamp | – |
 | `palm_button` | 0.34 × 0.19 × 0.34 | 1,000 | Centre of the housing's underside; the cap's axis is +Y and the operator stands on +Z. A yellow ring round a black cap in a slate housing | `Cap` at (0, 0.10, 0): `position.y` 0 to −0.025, pressed. Rest: 0 | `Hand` (0, 0.072, 0) in `Cap` |
+| `lift_buttons` | 0.23 × 0.13 × 0.46 | 1,416 | Centre of the housing's underside; the caps' axis is +Y, Up is the far cap (−Z) and the operator stands on +Z. Two caps in one housing, one `Lamp` for the lift | `CapUp`, `CapDown`: `position.y` 0 to −0.025, pressed | `HandUp`, `HandDown`, one in each cap |
 | `ride_bar` | 0.51 × 0.97 × 0.16 | 1,124 | Underside of the post's base flange (0.18 × 0.13). A post with a brake head and a cross bar; the rider stands on +Z | `Bar` at (0, 0.755, 0): `rotation.x`, positive tips it toward the rider; the game tips it 0.35 rad with the brake off. Rest: 0 | `Hand` (0, 0.115, 0.07) in `Bar` |
 
 Notch angles for the selectors:
@@ -113,7 +115,6 @@ Notch angles for the selectors:
 |---|---|---|---|---|
 | `control_post` (P1) | 0.32 × 0.63 × 0.71 | 768 (400) | Floor, under the post | SHS 100 post, 0.63 m tall, on a 300 × 300 × 20 base plate with four anchors on a grout pad. **`Mount_Control` (0, 0.55, 0.05)** on the +Z face takes `jog_lever` or a selector. The post alone (`ControlPost`) is 320 triangles. The `Hoses` node (436) runs from the lever's port ferrules at (±0.09, 0.47, 0.13), clipped down the post's sides by two clamps that belong to it, into the floor duct cover (`Duct`, its own node), which is open at z = −0.55 for the rig's duct run. Hide `Hoses` if no hydraulic lever is fitted, and `Duct` where no duct runs. Assembled heights: jog-lever knob **1.05 m**, selector knob 1.03 m (seated) |
 | `console_pedestal` (P2) | 0.65 × 0.99 × 0.73 | 1,612 (1,200) | Floor, centre of the plinth | 0.60 × 0.35 cabinet on a plinth with a 0.06 m toe recess and four anchor tabs. The lid is sloped 15° toward the player, 0.90 m at its centre. Side door (+X) with two hinges and a latch; cable gland and conduit into a rear floor duct. **`Mount_1..3`** at x −0.17 / 0 / +0.17 sit on the lid, with the tilt in their basis; `jog_lever_console` knobs end at about 1.13 m. `Lamp_1..3` are on the back strip, 0.07 m right of each lever. The rear floor duct is its own node (`Duct`) |
-| `console_foot_rig` | 0.65 × 0.99 × 0.41 | 1,696 | As `console_pedestal` | The same cabinet as the game's foot rig has its three levers (`console_pedestal(top=.85, riser=.025, lamps=…, slots=…)`): lid 0.85 m at its centre, two pods at the lid's front that rake **`Mount_1`** (−0.22, 0.933, 0.049) and **`Mount_2`** (0.03, 0.933, 0.049) 60° toward the player (lift, drive), and a boss carrying **`Mount_3`** (0.13, 0.955, −0.068) square to the lid (turn). `build.py` derives the three from the game's lever places (`foot_rig_lid`, `FOOT_RIG_LEVERS`); `rig_handle_models_test` holds each mount to its lever's pivot. `Lamp_1..3` at x −0.22 / 0.03 / 0.25. No `Duct`: the foot rig draws its own floor duct, and the conduit drops from a gland in the middle of the back, 0.04 m behind the cabinet, to `Conduit` (0, 0.14, −0.215), inside the duct's gland box (the test holds that too) |
 
 ### Shared fittings
 
@@ -224,19 +225,18 @@ its hand to the spec's own point, and something solid under every base.
   | Handle | GLB nodes | Seat |
   |---|---|---|
   | jog lever | `jog_lever_top` (thrown toward the operator) or `jog_lever_side` (operator beside the throw); `Lever`, `Knob` | upright: back plate on the machine's face or on `control_post` (stretched up to ±20%; with `Hoses` and `Duct` when the spec says `hoses`); raked or lying: on a slate wedge the kit builds (base flange, four bolts, a gusset plate each side), with a plain column when it needs a post and, with `hoses`, a hose pair down the column's back into a duct cover |
-  | console lever | `jog_lever_console` (plate and boot only) on `console_foot_rig`; lamps `Lamp_1..3` | the console's mounts |
   | selector | `selector_table` (spec `gate` "table") or `selector_3way`; `Lever`, `Knob`. At rest the lever hangs upright in its notch; held, it leans 15.9° out into the slot | `control_post`, or the machine's own block under the gate box (the record's `under`) |
   | hand wheel | `hand_wheel`; `Wheel` (with `Shaft` at the kit's depth) | the flange on the machine's face, 0.155 m behind the rim or, with the spec's `standoff`, as close as 0.06 (hip stands: 0.07); a plain steel rod stands for the screw |
   | toggle | `toggle_clamp` with `Handle`, `Link`, `Plunger` posed from the table above | the base on the machine's block |
   | ride (`rig_ride_bar.gd`) | `ride_bar`; `Bar`, `Lamp` | the flange on the machine's own step (the leg cart's crosshead) |
   | press (`rig_palm_button.gd`) | `palm_button`; `Cap`, `Lamp` | raked on the slate wedge and column the raked jog levers use |
+  | run (`rig_run_button.gd`) | `lift_buttons`; `CapUp`, `CapDown`, `Lamp` | the plate on the foot rig's own post |
   | grab | `grab_handle`, its bar along the path or square to it and fitted to the face (`across`, `span`: the leg rig's fork arm); `brace_slide`'s `Handle` on a leg brace; `lock_pin`'s `Pin` on the hip's plugs and lock pins; `t_bar` on the hip keel drawer's pull arm; `status_lamp` where the handle has a lamp | the member it moves |
-  | ring (`rig_ring.gd`) | `roll_ring` (`Pins` under the grip) and `ring_pawl` | the turning part itself; the pawl on the fixed plate behind it |
+  | ring (`rig_ring.gd`) | `roll_ring` (`Pins` under the grip) and `ring_pawl`, or `tip_ring` (spec `model`), whose lamp is on its hub | the turning part itself; the pawl on the fixed plate behind it |
   | chain (`rig_chain.gd`) | `chain_wheel`, `chain_link` (the links in reach are one mesh under the grip, the rest a MultiMesh) and `wall_lamp` | the machine's own bevel box, or a plain column with a bevel box at its head (spec `post`) |
 
-- **Not used yet:** `jog_lever` (its lamp sits where a standing operator does
-  not see it), `console_pedestal` (the foot rig's levers are longer and
-  raked), `toggle_clamp_hold`, `lead_screw`, and `lock_pin`'s and
+- **Not used:** `jog_lever_console` (the foot rig's console, gone 2026-12-24), `jog_lever` (its lamp sits where a standing operator does
+  not see it), `console_pedestal`, `toggle_clamp_hold`, `lead_screw`, and `lock_pin`'s and
   `brace_slide`'s fixed parts (the robot and the braces draw their own).
 
 ## Decided (lead, 2026-12-23)
@@ -274,6 +274,8 @@ language.md B5 now records them.
   | `jog_lever` and its variants | 1,152 | 900 | 28% |
   | `ride_bar` | 1,124 | 900 | 25% |
   | `palm_button` | 1,000 | 900 | 11% |
+  | `lift_buttons` (two buttons) | 1,416 | 900 | 57% |
+  | `tip_ring` | 972 | 900 | 8% |
   | `brace_slide` | 1,212 | 900 | 35% |
   | `selector_table`, `selector_3way` | 988 | 900 | 10% |
   | `control_post` + `jog_lever` | 1,920 (1,472 without `Hoses` and `Duct`, as the game draws the leg cart's) | 1,500 (B9) | 28% |

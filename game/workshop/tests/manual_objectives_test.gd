@@ -285,7 +285,7 @@ func run() -> void:
 	var dock := page_named(definitions[left_definition].manual,"Dock the prepared foot")
 	var rig = preload("res://scripts/foot_carrier.gd").new();game.add_child(rig);rig.equipment_id = "foot_carrier";rig.game = game;game.equipment.register(rig)
 	rig.park = 0.0
-	# The console's levers dock the foot, one mechanism a row: lift to TRAVEL,
+	# The foot rig's controls dock the foot, one mechanism a row: lift to TRAVEL,
 	# drive to the leg rig, turn to seat.
 	expect(same_ticks(Objectives.evaluate(game,"left_leg",dock),[false,false,false]),"the foot rig at HANDOVER ticks nothing")
 	rig.path = 1.0
@@ -302,7 +302,7 @@ func run() -> void:
 	expect(same_ticks(at_seat,[true,true,true]) and at_seat.machine_complete,"turned with the foot seated completes docking, got "+str(at_seat.ticked)+" complete "+str(at_seat.machine_complete))
 	var dock_text: Array[String] = []
 	for objective in dock.objectives:dock_text.append(Objectives.text(game,"left_leg",objective))
-	expect(dock_text == ["Foot rig lift: up","Foot rig drive: to the leg rig","Foot rig turn: tip it to seat the prepared foot"],"dock text, got "+str(dock_text))
+	expect(dock_text == ["Foot rig: raise it","Foot rig: drive it to the leg rig","Foot rig: tip it to seat the prepared foot"],"dock text, got "+str(dock_text))
 	var pins = preload("res://scripts/captive_controls.gd").new();game.add_child(pins);pins.equipment_id="captive_controls";game.equipment.register(pins)
 	pins.specs=content.equipment.captive_controls
 	for id in pins.specs:pins.locked[id]=false
@@ -327,9 +327,9 @@ func run() -> void:
 	var handoff := page_named(definitions[left_definition].manual,"Clamp the foot")
 	var handoff_text: Array[String] = []
 	for objective in handoff.objectives:handoff_text.append(Objectives.text(game,"left_leg",objective))
-	# The console's levers back the foot rig off, lower it under the clamp and
+	# The foot rig's controls back it off, lower it under the clamp and
 	# send it home, one mechanism a row.
-	expect(handoff_text==["Foot clamp lift: haul it down with S","Foot clamp: push it in","Foot rig drive: back off","Foot rig lift: down under the clamp","Foot rig turn: back","Foot rig drive: home","Foot rig lift: down"],"hand-off text names each physical control, got "+str(handoff_text))
+	expect(handoff_text==["Foot clamp lift: haul it down with S","Foot clamp: push it in","Foot rig: back it off","Foot rig: lower it under the clamp","Foot rig: tip it upright","Foot rig: drive it home","Foot rig: lower it"],"hand-off text names each physical control, got "+str(handoff_text))
 	var seat := page_named(definitions.pelvis.manual,"Seat the leg in the hip assembly")
 	var seat_text: Array[String] = []
 	for objective in seat.objectives:seat_text.append(Objectives.text(game,"pelvis",objective))
@@ -405,7 +405,7 @@ func run() -> void:
 	expect(not recovery.is_empty() and not definitions.right_leg.manual.any(func(step):return str(step.title)=="Recover the sole pallet"),"the left leg alone has the pallet recovery page")
 	var recovery_text: Array[String] = []
 	for objective in recovery.get("objectives",[]):recovery_text.append(Objectives.text(game,"left_leg",objective))
-	expect(recovery_text==["Foot clamp: push it in","Foot rig lift: up","Foot rig drive: to the leg rig","Foot rig turn: under the pallet","Foot rig lift: up to the pallet","Foot rig drive: onto the pallet","Foot clamp: open it","Foot clamp lift: run it up with W","Foot rig turn: back","Foot rig drive: home","Foot rig lift: down to handover"],"recovery text names every physical control, got "+str(recovery_text))
+	expect(recovery_text==["Foot clamp: push it in","Foot rig: raise it","Foot rig: drive it to the leg rig","Foot rig: tip it under the pallet","Foot rig: raise it to the pallet","Foot rig: drive it onto the pallet","Foot clamp: open it","Foot clamp lift: run it up with W","Foot rig: tip it upright","Foot rig: drive it home","Foot rig: lower it"],"recovery text names every physical control, got "+str(recovery_text))
 	var has_next_leg := false
 	for objective in releases[1].objectives:
 		if str(objective.get("command","")) in ["next_leg","clamps:grab_right"]:has_next_leg=true

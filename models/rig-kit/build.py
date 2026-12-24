@@ -846,6 +846,40 @@ def palm_button():
     obj("Hand", None, (0, PALM_SKIRT+.044, 0), cap)
 
 
+LIFT_BOX = (.23, .46, .07)     # width, length along the rake, height
+LIFT_CAP = .115                # each cap's centre from the box's middle
+LIFT_SKIRT = .026
+
+
+def lift_buttons():
+    """A lift's two palm buttons in one slate box: Up away from the operator
+    (the raked box's top end), Down below it, each a graphite cap with its own
+    yellow arrow. One pilot lamp between them. The caps sink .02, unpowered."""
+    p = Part()
+    w, d, h = LIFT_BOX
+    p.span("deep_slate", (-w/2, 0, -d/2), (w/2, .012, d/2), .002)
+    p.span("slate", (-w/2+.006, .011, -d/2+.006), (w/2-.006, h, d/2-.006), .008)
+    for z in (-LIFT_CAP, LIFT_CAP):
+        p.ring_solid("yellow", (0, h-.002, z), (0, 1, 0), [(0, .098), (.012, .098), (.018, .092)], .079, 20)
+        p.lathe("deep_slate", (0, h-.002, z), (0, 1, 0), [(0, .0805), (.004, .0805)], 20)
+    for x in (-w/2+.022, w/2-.022):
+        for z in (-d/2+.02, d/2-.02):
+            p.bolt((x, h, z), (0, 1, 0), .009, .005)
+    lamp = V(w/2-.027, h, 0)
+    p.lens(lamp, (0, 1, 0), .0118)
+    root = obj("LiftButtons", p)
+    obj("Lamp", lens_part(lamp, (0, 1, 0), .0118), parent=root)
+    for name, way in (("Up", -1), ("Down", 1)):
+        c = Part()
+        c.lathe("steel", (0, -.025, 0), (0, 1, 0), [(0, .028), (LIFT_SKIRT+.030, .028)], 10)
+        c.lathe("graphite", (0, LIFT_SKIRT, 0), (0, 1, 0),
+                [(0, .068), (.005, .072), (.018, .072), (.028, .066), (.032, .056)], 20)
+        arrow_out = [(0, .042), (.036, .002), (.014, .002), (.014, -.036), (-.014, -.036), (-.014, .002), (-.036, .002)]
+        c.prism("yellow", [(x, way*v) for x, v in arrow_out], 'y', LIFT_SKIRT+.031, LIFT_SKIRT+.0355)
+        cap = obj("Cap"+name, c, (0, h, way*LIFT_CAP), root)
+        obj("Hand"+name, None, (0, LIFT_SKIRT+.0355, 0), cap)
+
+
 RIDE_AXLE = .755               # the bar's axle over the mount
 RIDE_GRIP = (.115, .07)        # the grip above and in front of the axle
 
@@ -1002,44 +1036,6 @@ def console_pedestal(name="ConsolePedestal", top=CONSOLE_TOP, riser=.05, lamps=N
 
 
 POD_RAKE = 60.0
-
-
-# The foot rig console's levers as the game places them (foot_carrier.gd
-# _hand_controls; rig_handle_models_test holds the two together). The game's
-# lid: a 0.35 m deep body 0.88 m high, a 0.04 m lid sloped 15 degrees down
-# toward the operator. Lift and drive pivot 0.10 m in from the front edge and
-# rake 30 degrees above level; turn pivots 0.06 m behind the middle, square to
-# the lid. Along the console (the game's z from its middle): -0.22, 0.03, 0.13.
-FOOT_RIG_LEVERS = (-.22, .03, .13)
-FOOT_RIG_PIVOT = .030    # a console lever's pivot above its gate plate's mount (its boot's mouth)
-
-
-def foot_rig_lid(z):
-    """Height of the game's lid surface at kit z (toward the operator)."""
-    k = tan(radians(CONSOLE_TILT))
-    return .88 + .02 + .175*k + .02/cos(radians(CONSOLE_TILT)) - z*k
-
-
-def console_foot_rig():
-    """The foot rig's console as the game has its three levers: lift and
-    drive rake 30 degrees above level out of two pods at the lid's front, turn
-    stands square to the lid on a boss behind drive. Each `Mount_i` is its
-    lever's pivot less FOOT_RIG_PIVOT along the shaft. X is the game's +Z, Z
-    its -X (toward the operator)."""
-    rake, tilt = radians(POD_RAKE), radians(CONSOLE_TILT)
-    top = .85
-    # Pods: pivot on the lid 0.10 m in from the front edge (kit z 0.075).
-    pz, py = .075 - FOOT_RIG_PIVOT*sin(rake), foot_rig_lid(.075) - FOOT_RIG_PIVOT*cos(rake)
-    # Boss: pivot on the lid at kit z -0.06, the mount in the kit lid's own (v, h).
-    bz, by = -.06 - FOOT_RIG_PIVOT*sin(tilt), foot_rig_lid(-.06) - FOOT_RIG_PIVOT*cos(tilt) - top
-    v, h = bz*cos(tilt) - by*sin(tilt), by*cos(tilt) + bz*sin(tilt)
-    u = FOOT_RIG_LEVERS
-    # The foot rig draws its own floor duct, from a gland box 0.06 deep and
-    # 0.16 high against the middle of the cabinet's back (foot_rig_look.gd):
-    # the conduit drops into the box's top.
-    console_pedestal("ConsoleFootRig", top=top, riser=.025, lamps=(-.22, .03, .25),
-                     slots=(("pod", u[0], pz, py), ("pod", u[1], pz, py), ("boss", u[2], v, h)),
-                     gland=(0, .30, .04, .14))
 
 
 # ------------------------------------------------------------ shared fittings
@@ -1284,6 +1280,43 @@ def roll_ring():
     pins = obj("Pins", q, parent=root)
     for i, a in enumerate(RING_PINS):
         obj(f"Hand_{i+1}", None, polar(RING_R, a, RING_Z[1]+.085), pins)
+
+
+# A 60 degree piece of the roll ring, for a machine with no room for the whole
+# arc: the foot rig's cradle. Its shaft comes out between the lane and the
+# pit's edge, so it is .125 deep, pins and all. Tipped, one end of the arc comes
+# up under the foot clamp's arm and the other down to the floor.
+TIP_R = .80
+TIP_IN, TIP_OUT = .772, .828
+TIP_Z = (.010, .042)
+TIP_ARC = (70, 135)
+TIP_PINS = (74, 103, 131)
+
+
+def tip_ring():
+    """Three hand pins on a short arc and two spokes, keyed on the end of a
+    shaft: z = 0 is the hub's back, the axis is Z and the pins point at the
+    operator. The pilot lamp is on the hub's face."""
+    p = Part()
+    p.lathe("deep_slate", (0, 0, 0), (0, 0, 1), [(0, .062), (.004, .066), (.046, .066), (.050, .062)], 16)
+    for k in range(4):
+        p.bolt(polar(.046, 45+90*k, .050), (0, 0, 1), .010, .006)
+    p.lens((0, 0, .050), (0, 0, 1), .0118)
+    arc_bar(p, "yellow", TIP_IN, TIP_OUT, *TIP_Z, *TIP_ARC, 14)
+    for a in (80, 120):
+        bar_between(p, "yellow", polar(.045, a), polar(TIP_OUT-.006, a), .05, .014, .034)
+    # The tie between the spokes, a third of the way in.
+    bar_between(p, "yellow", polar(.52, 81), polar(.52, 119), .04, .016, .032)
+    root = obj("TipRing", p)
+    obj("Lamp", lens_part((0, 0, .050), (0, 0, 1), .0118), parent=root)
+    q = Part()
+    for a in TIP_PINS:
+        c = polar(TIP_R, a, TIP_Z[1])
+        q.lathe("steel", c - V(0, 0, .004), (0, 0, 1), [(0, .030), (.014, .030)], 10)
+        q.lathe("graphite", c + V(0, 0, .008), (0, 0, 1), [(0, .0225), (.058, .0235), (.063, .028), (.075, .024)], 10)
+    pins = obj("Pins", q, parent=root)
+    for i, a in enumerate(TIP_PINS):
+        obj(f"Hand_{i+1}", None, polar(TIP_R, a, TIP_Z[1]+.042), pins)
 
 
 def ring_pawl():
@@ -1675,10 +1708,10 @@ PARTS = [
     ("toggle_clamp", toggle_push),
     ("toggle_clamp_hold", toggle_hold),
     ("palm_button", palm_button),
+    ("lift_buttons", lift_buttons),
     ("ride_bar", ride_bar),
     ("control_post", control_post),
     ("console_pedestal", console_pedestal),
-    ("console_foot_rig", console_foot_rig),
     ("cylinder", cylinder),
     ("clevis_bracket", clevis_bracket_glb),
     ("lead_screw", lead_screw_glb),
@@ -1689,6 +1722,7 @@ PARTS = [
     ("wall_lamp", wall_lamp),
     ("roll_ring", roll_ring),
     ("ring_pawl", ring_pawl),
+    ("tip_ring", tip_ring),
     ("chain_wheel", chain_wheel),
     ("chain_link", chain_link),
     ("rail_post", rail_post_glb),

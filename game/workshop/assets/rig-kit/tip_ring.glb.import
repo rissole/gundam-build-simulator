@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://btq2a6wcf2tpa"
-path="res://.godot/imported/jog_lever_console.glb-7ba9559d9ca0a3351a9abe8b122d0da7.scn"
+uid="uid://dkffb3my6rkaj"
+path="res://.godot/imported/tip_ring.glb-7904967b051376b9b310caed65c331c4.scn"
 
 [deps]
 
-source_file="res://assets/rig-kit/jog_lever_console.glb"
-dest_files=["res://.godot/imported/jog_lever_console.glb-7ba9559d9ca0a3351a9abe8b122d0da7.scn"]
+source_file="res://assets/rig-kit/tip_ring.glb"
+dest_files=["res://.godot/imported/tip_ring.glb-7904967b051376b9b310caed65c331c4.scn"]
 
 [params]
 

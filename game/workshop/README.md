@@ -61,8 +61,10 @@ Stage setup (`--stage`) still drives the console's movement commands from code.
 **Rig control kit (tactile controls pilot).** The foot jig and the foot rig are
 worked by hand: `scripts/rig_controls.gd` builds data-driven handles (jog lever,
 selector, hand wheel, toggle clamp, grab handle) that you hold E on and move
-(the wheel: circle the mouse). Four types keep their own script: the roll ring
-(`rig_ring.gd`: pull its pins with the mouse), the hand chain
+(the wheel: circle the mouse). Five types keep their own script: the roll ring
+(`rig_ring.gd`: pull its pins with the mouse; the foot rig has a 60° piece of it),
+the foot rig's Up and Down buttons (`rig_run_button.gd`: a press starts a run to
+its stop, a press of either stops it), the hand chain
 (`rig_chain.gd`: S hauls, W runs back, you stand still), the leg cart's drive bar
 (`rig_ride_bar.gd`: hold E, W and S drive, and the player rides) and the bay
 towers' dock button (`rig_palm_button.gd`, held). The machine answers through `kit_error`,
@@ -70,7 +72,8 @@ towers' dock button (`rig_palm_button.gd`, held). The machine answers through `k
 `kit_select`, `kit_lamp` and optionally `kit_pose`; its controls are
 `"kit:<id>"` entries. Sounds are synthesized in `scripts/rig_sounds.gd`.
 `rig_control_kit_test` works every handle type through desktop input only;
-`foot_jig_input_test` does the same for the foot jig and the console's lift.
+`foot_jig_input_test` does the same for the foot jig and the sole support's rise,
+and the `foot_rig_*_input_test`s for every whole run of the foot rig.
 Design: [language](../../design/game/rig-redesign/language.md) Part A.
 
 **Rig look.** A rig's drawn structure is a `scripts/<rig>_look.gd` over the shared

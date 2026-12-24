@@ -304,6 +304,41 @@ func lever(machine: Node, id: String, label: String, f: float, field: String, ti
 	expect(not machine.moving,label+": let go, it stops")
 	return moved
 
+## One press of the foot rig's Up or Down (`way` +1 or -1): the lift (`field`)
+## runs on by itself, both buttons then offer Stop, and a press of the other
+## one stops it. True when it ran.
+func lift(way: int, label: String, field: String, ticks: int = 40) -> bool:
+	var before: float=float(carrier.get(field))
+	if not await press(carrier,"kit:up" if way>0 else "kit:down",label,"Raise" if way>0 else "Lower"):return false
+	await frames(ticks)
+	var moved: bool=not is_equal_approx(float(carrier.get(field)),before) and carrier.moving
+	expect(moved,label+": one press, it runs on by itself: "+field+" (%.3f -> %.3f) %s"%[before,float(carrier.get(field)),str(carrier.blocked_reason)])
+	if moved and await press(carrier,"kit:down" if way>0 else "kit:up",label+", the other button","Stop"):
+		await frames(30)
+		expect(not carrier.moving,label+": pressed, it stops")
+	return moved
+
+## The ring on the foot rig's cradle hauled part of the way (`way` +1: pins
+## pulled down, the foot tips onto the leg) and let go: it holds there.
+func tip(way: int, label: String) -> bool:
+	var before: float=carrier.kit_value("turn")
+	if not await take(carrier,"turn",label,"Tip"):return false
+	await pull(way*20.0,12,70)
+	var turned: float=(carrier.kit_value("turn")-before)*way
+	expect(absf(turned-20.0)<1.0,label+": the cradle turns with the hand (%.1f degrees) %s"%[turned,str(carrier.blocked_reason)])
+	await let_go()
+	var held: float=carrier.path
+	await frames(20)
+	expect(not carrier.moving and carrier.path==held,label+": let go, it holds")
+	return turned>1.0
+
+## One foot rig mechanism worked by its own control: "lift", "drive" or "turn".
+func foot_rig(mechanism: String, way: int, label: String, field: String) -> bool:
+	match mechanism:
+		"lift":return await lift(way,label,field)
+		"drive":return await lever(carrier,"drive",label,way,field)
+	return await tip(way,label)
+
 ## The leg cart from its step: E on the bar, then W or S (`way` +1 or -1); it
 ## moves while held, and stops when let go, the player still aboard.
 func ride(way: int, label: String, ticks: int = 40) -> bool:

@@ -7,7 +7,7 @@ extends "res://tests/kit/harness.gd"
 ## the current leg rig and the empty carrier returns through its pit.
 ## Then sole pallet #1 between the foot rig and the leg rig's tailstock (foot
 ## T06, leg holder Revision 3.2; supplied rig states): the pallet is never
-## nowhere, the console's levers run the rig in low under the portal carriage
+## nowhere, its controls run the rig in low under the portal carriage
 ## and bolt it on at the seat, then carry the pallet home (one lever per
 ## mechanism, each segment at its own duration). Revision 3.3: the crane lifts empty pallet #1
 ## by its lift lugs to its rest, and only then may the right foot land, on its
@@ -258,7 +258,7 @@ func run() -> void:
 	rear_jaws_clear(game,jig,"with the frame and cradle in")
 	# Interlocks name one reason on the control.
 	expect(jig.action_error("prop-")=="The prop is retracted; raise it instead.","the prop refuses below its lowest stop")
-	expect(carrier.action_error("drive+")=="Lift the foot to travel height first.","the carrier refuses to travel while parked")
+	expect(carrier.action_error("drive+")=="Raise the foot rig first.","the carrier refuses to travel while parked")
 	expect(carrier.action_error("lift+")=="Fit all six sole pads first.","the sole support waits for the pads under a framed foot")
 	expect(game.equipment.placement_error("foot","FA-300__001")=="Roll the foot onto its side.","underside work waits for the roll")
 	expect(game.station_error("foot_prop","ring")=="Raise the core prop to PREP." and game.station_error("foot_carriage","forefoot").is_empty(),"the prop refuses the ring below PREP; the carriage holds the forefoot at BUILD")
@@ -312,15 +312,15 @@ func run() -> void:
 	expect(game.model.milestone("foot","complete") and game.model.integrity_errors().is_empty(),"the finished foot is complete with valid ownership")
 	expect(game.runtime.node("foot").global_transform.is_equal_approx(carrier.pose_at(0)),"the sole support holds the foot exactly where the jig left it")
 	expect(stages.stage_errors("hip_frame").is_empty(),"the hip frame stage starts "+str(stages.stage_errors("hip_frame")))
-	# The console's levers ride the foot on the sole support onto the current
-	# leg rig, one mechanism each (lift to TRAVEL, drive, turn to seat), each
+	# The hand controls ride the foot on the sole support onto the current leg
+	# rig, one mechanism each (lift to TRAVEL, drive, tip to seat), each
 	# segment at its own duration; before the shin, turning back, driving home
 	# and lowering bring the foot back to HANDOVER.
 	var whole: int=route_ticks(carrier)
 	var docked: int=0
 	for action in ["lift+","drive+","turn+"]:docked+=operate(carrier,action)
 	expect(game.model.assemblies.foot.parent=="left_leg" and carrier.path==carrier.last_phase,"lift, drive and turn ride the foot onto the current leg rig and seat it")
-	expect(absi(docked-whole)<=4,"each lever runs its segment at its own duration: %d ticks for %d"%[docked,whole])
+	expect(absi(docked-whole)<=4,"each mechanism runs its segment at its own duration: %d ticks for %d"%[docked,whole])
 	expect(carrier.action_error("drive-")=="Bolt the shin flange first.","seated, backing off waits for the shin: "+carrier.action_error("drive-"))
 	var back: int=0
 	for action in ["turn-","drive-","lift-"]:back+=operate(carrier,action)

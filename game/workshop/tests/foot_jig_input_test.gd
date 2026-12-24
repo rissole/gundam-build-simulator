@@ -10,7 +10,7 @@ extends "res://tests/kit/rig_input_section.gd"
 ## pin-line stop is foot_prop_input_test's); the toe clamp
 ## opens and closes (D07); the wheel stows the carriage (D08); the roll ring
 ## rolls the foot over and back pin by pin, the foot in the frame throughout
-## (P01, P10); the foot rig console's lift lever raises the sole support (R01); the rear
+## (P01, P10); one press of the foot rig's Up button raises the sole support (R01); the rear
 ## clamps open and hand the foot over (R02). Long travel starts from the input,
 ## then its middle is supplied (the machine's at-rest state) and the last
 ## stretch is finished by hand again. Bench and part work is supplied. No check
@@ -181,22 +181,20 @@ func run() -> void:
 	expect(stages._foot_fill("foot",["P"]).is_empty(),"supplied sole pads")
 	await roll_by_hand(-1.0,"P10 roll ring","0")
 
-	# R01: the foot rig lift lever raises the sole support to the pads.
-	# Every handle glows when cued, the console's levers included (A6).
+	# R01: one press of the foot rig's Up button raises the sole support to the
+	# pads. Every handle glows when cued (A6).
 	var cue: Array=carrier.manual_control_entries({"command":"lift:sole"})
-	expect(carrier.kit_error("lift",-1)=="Move the foot rig lift up.","R01: parked, the lift lever down says to move it up (got \""+carrier.kit_error("lift",-1)+"\")")
-	expect(cue.size()==1 and cue[0].get("kit_id","")=="lift" and carrier.manual_control_entries({"command":"lift:handover"}).is_empty(),"R01: the manual cues the console's lift lever, only the way it can go")
-	if await take(carrier,"lift","R01 foot rig lift","Move"):
-		await throw(carrier,"lift",1.0,16)
-		expect(carrier.park<1.0 and carrier.moving,"R01: lifted, the sole support rises (%.3f)"%carrier.park)
-		await let_go();await frames(24)
-		expect(not carrier.moving,"R01: let go, it stops")
+	expect(carrier.kit_error("down",0)=="Raise the foot rig.","R01: parked, Down says to raise it (got \""+carrier.kit_error("down",0)+"\")")
+	expect(cue.size()==1 and cue[0].get("kit_id","")=="up" and carrier.manual_control_entries({"command":"lift:handover"}).is_empty(),"R01: the manual cues the Up button, only when it can go")
+	await lift(1,"R01 foot rig up","park")
 	await step_off()
 	await supply(carrier,{"park":.03})
-	if await take(carrier,"lift","R01 foot rig lift, last stretch","Move"):
-		await throw(carrier,"lift",1.0,30)
-		expect(carrier.at_handover() or (carrier.park<=.0001 and carrier.kit.grab.get("spent",false)),"R01: it reaches the pads and the lever kicks back")
-		await let_go();await frames(4)
+	if await press(carrier,"kit:up","R01 foot rig up, last stretch","Raise"):
+		for tick in 90:
+			await frames(1)
+			if not carrier.moving:break
+		await frames(4)
+		expect(carrier.at_handover() and carrier.kit.parts.up.lamp_state==1,"R01: it reaches the pads by itself and stops there, lamp green (park %.4f)"%carrier.park)
 
 	# R02: the rear clamps open and the foot goes to the sole support.
 	if await take(jig,"clamps","R02 rear clamps","Open"):

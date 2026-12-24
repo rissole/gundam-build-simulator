@@ -1,20 +1,26 @@
 extends RefCounted
 ## The kit's "ring" (rig_controls.gd; rig redesign controls.md, Roll ring): an
-## arc of hand pins on a turning yoke. Hold E on a pin and pull the mouse: the
+## arc of hand pins on a turning yoke, or a 60 degree piece of it where the
+## whole arc has no room. Hold E on a pin and pull the mouse: the
 ## load turns with your hand, up to one HAUL either way; let go, the detent
 ## holds it, and you catch the next pin. Within PLAY of a stop the load runs
 ## home onto it and stays, held or let go. The view follows by a third of the
 ## pull and stops before the load leaves the frame.
 ## The spec's `mount` is the turning part itself, `at` the back of its hub on
 ## the axis and `basis` faces the operator (+z), so the ring rides the machine.
-## Other keys: speed (degrees per second at full rate), range ([low, high],
-## degrees), down (+1: pulling down turns the machine's + way), detent
-## ({mount, at}: where the fixed detent and lamp bolt on) and keep (the world
-## points of the load to hold in view, a Callable).
+## Other keys: model (one of MODELS, default the roll ring), speed (degrees per
+## second at full rate), range ([low, high], degrees), down (+1: pulling down
+## turns the machine's + way), detent ({mount, at}: where the fixed detent and
+## lamp bolt on; without one the lamp is on the model's own hub) and keep (the
+## world points of the load to hold in view, a Callable).
 ## Machine interface: kit_error, kit_at_end, kit_lamp, kit_value (degrees) and
 ## kit_rate, as a jog lever's.
 const RigKit = preload("res://scripts/rig_kit.gd")
 const HANDS := ["Hand_1","Hand_2","Hand_3"]
+## Each ring model: its body's node, and its arc's bearings (degrees), radius,
+## middle along the axis and half depth, for the review's sweep.
+const MODELS := {"roll_ring":{"body":"RollRing","arc":[45,150],"radius":.86,"z":.086},
+	"tip_ring":{"body":"TipRing","arc":[70,135],"radius":.80,"z":.026}}
 ## Degrees of the hand's arc for each pixel pulled, and the longest one haul.
 const PER_PIXEL := .2
 const HAUL := 34.0
@@ -32,6 +38,7 @@ var kit: Node3D
 var id: String
 var spec: Dictionary
 var record: Dictionary
+var model: String
 ## The pin in hand, the machine's angle when it was caught, and the pull since.
 var pin := -1
 var from := 0.0
@@ -43,26 +50,30 @@ var home := NAN
 
 func _init(owner: Node3D, control_spec: Dictionary, control: Dictionary) -> void:
 	kit = owner;spec = control_spec;record = control;id = str(spec.id)
-	RigKit.add(record.root,"roll_ring","RollRing").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	RigKit.add(record.grip,"roll_ring","Pins")
+	model = str(spec.get("model","roll_ring"))
+	RigKit.add(record.root,model,MODELS[model].body).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	RigKit.add(record.grip,model,"Pins")
 	var hand := Node3D.new();hand.name = "Hand";record.grip.add_child(hand)
-	hand.transform = RigKit.at("roll_ring",HANDS[1]);record["hand"] = hand
-	var foot := Node3D.new();foot.name = "Detent_"+id;(spec.detent.mount as Node3D).add_child(foot)
-	foot.transform = Transform3D(spec.basis,spec.detent.at)
-	RigKit.add(foot,"ring_pawl","RingPawl")
-	record.lamp = RigKit.lens(foot,"ring_pawl","Lamp");record.lamp.material_override = kit.mat(kit.LAMP_OFF)
+	hand.transform = RigKit.at(model,HANDS[1]);record["hand"] = hand
+	if spec.has("detent"):
+		var foot := Node3D.new();foot.name = "Detent_"+id;(spec.detent.mount as Node3D).add_child(foot)
+		foot.transform = Transform3D(spec.basis,spec.detent.at)
+		RigKit.add(foot,"ring_pawl","RingPawl")
+		record.lamp = RigKit.lens(foot,"ring_pawl","Lamp")
+	else:record.lamp = RigKit.lens(record.root,model,"Lamp")
+	record.lamp.material_override = kit.mat(kit.LAMP_OFF)
 	last = kit.machine.kit_value(id)
 
 func entry() -> Dictionary:return {"input":"spin","drag_target":kit}
 func verb() -> String:return "Haul"
 
-func _pin(k: int) -> Vector3:return record.grip.global_transform*RigKit.at("roll_ring",HANDS[k]).origin
+func _pin(k: int) -> Vector3:return record.grip.global_transform*RigKit.at(model,HANDS[k]).origin
 
 ## The pin in hand, or the one nearest your aim (the middle one from afar).
 func grip_point() -> Vector3:
 	if pin >= 0:return _pin(pin)
 	var k := _nearest()
-	record.hand.position = RigKit.at("roll_ring",HANDS[k]).origin
+	record.hand.position = RigKit.at(model,HANDS[k]).origin
 	return _pin(k)
 
 func _nearest() -> int:
@@ -176,18 +187,23 @@ func pose(_delta: float) -> void:
 
 ## Review: what the ring sweeps from where it is now over its whole range, in
 ## its root's frame: per sample, [part, size, frame] boxes along its arc and
-## round its pins.
+## round its pins. One its machine will not turn from here stays where it is.
 func swept() -> Array:
 	var out: Array = []
 	var value: float = kit.machine.kit_value(id)
+	var shape: Dictionary = MODELS[model]
 	# The machine's + way brings the operator's left side down.
-	for k in 10:
-		var turn := Basis(Vector3.BACK,deg_to_rad(lerpf(spec.range[0],spec.range[1],k/9.0)-value)*float(spec.get("down",1.0)))
+	var turns: bool = [1,-1].any(func(way):return str(kit.machine.kit_error(id,way)).is_empty())
+	for k in (10 if turns else 1):
+		var turn := Basis(Vector3.BACK,deg_to_rad((lerpf(spec.range[0],spec.range[1],k/9.0) if turns else value)-value)*float(spec.get("down",1.0)))
 		var pieces: Array = []
-		for bearing in range(45,151,7):
-			var out_to := Basis(Vector3.BACK,deg_to_rad(bearing))
-			pieces.append(["RollRing",Vector3(.06,.10,.03),Transform3D(turn*out_to,turn*(out_to*Vector3(.86,0,.086)))])
-		for hand in HANDS:pieces.append(["Pins",Vector3(.04,.04,.14),Transform3D(turn,turn*(RigKit.at("roll_ring",hand).origin))])
+		# 0.10 m boxes end to end inside the arc.
+		var half := rad_to_deg(.05/float(shape.radius));var bars := ceili((shape.arc[1]-shape.arc[0])/half/2)
+		for bar in bars:
+			var out_to := Basis(Vector3.BACK,deg_to_rad(lerpf(shape.arc[0]+half,shape.arc[1]-half,bar/(bars-1.0))))
+			pieces.append([shape.body,Vector3(.06,.10,.03),Transform3D(turn*out_to,turn*(out_to*Vector3(shape.radius,0,shape.z)))])
+		var pins: AABB = RigKit.mesh(model,"Pins").get_aabb()
+		for hand in HANDS:pieces.append(["Pins",Vector3(.04,.04,pins.size.z-.04),Transform3D(turn,turn*(RigKit.at(model,hand).origin))])
 		out.append(pieces)
 	return out
 

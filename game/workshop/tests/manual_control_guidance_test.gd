@@ -110,9 +110,10 @@ func mappings(node: Node3D) -> void:
 	expect(selected(receiver,"release:shipping")==["release:shipping"],"Shared guided receiver resolves its local shipping-restraint handle")
 	var foot=preload("res://scripts/foot_carrier.gd").new();game.add_child(foot)
 	var rail=preload("res://scripts/indexed_leg_rail.gd").new();game.add_child(rail)
-	# Every handle glows when cued, the console's levers included (rig redesign A6).
-	expect(foot.manual_control_actions({"command":"drive:in"})==["kit:drive"] and foot.manual_control_actions({"command":"lift:travel"})==["kit:lift"] and foot.manual_control_actions({"command":"turn:seat"})==["kit:turn"],"each foot rig row cues the console lever it moves")
-	expect(foot.MANUAL_COMMANDS.all(func(c):return foot.COMMAND_DIRECTION.has(c)),"every foot rig row names the way its lever goes")
+	# Every handle glows when cued (rig redesign A6): the foot rig's lift button
+	# for the row's way, its drive lever or its cradle's ring.
+	expect(foot.manual_control_actions({"command":"drive:in"})==["kit:drive"] and foot.manual_control_actions({"command":"lift:travel"})==["kit:up"] and foot.manual_control_actions({"command":"lift:low"})==["kit:down"] and foot.manual_control_actions({"command":"turn:seat"})==["kit:turn"],"each foot rig row cues the control that does it")
+	expect(foot.MANUAL_COMMANDS.all(func(c):return foot.COMMAND_DIRECTION.has(c)),"every foot rig row names the way it goes")
 	# Every leg rig row cues the hand control that does it (A6 replaces the
 	# 2026-10-28 rule that left the stick, walkway levers and box keys dark);
 	# the parked turnover and hip clamp, and NEXT LEG, cue nothing.

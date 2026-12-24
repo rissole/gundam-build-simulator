@@ -174,6 +174,34 @@ anything is built), then swap them in, then the full leg build.
 - [ ] At the bay on the left lane you walk round the foot end to the tower button (about 10 m).
   Is that a good look at the leg, or a chore?
 - [ ] Does the second press read, from the button springing up, its green lamp and "Seat"?
+- [ ] **Foot rig: buttons, lever and ring, to judge in play (2026-12-24, branch).** The three
+  console levers are gone. Real-input tests cover every run for the left foot; not played.
+  - [ ] **The ring piece on the cradle was never agreed,** only the roll bar idea. Three hauls tip
+    the foot onto the leg. Does it feel tied to the foot, like the Foot roll?
+  - [ ] The rise: does one press, a slow start, the stages coming out in turn, and the hiss and
+    thud feel like heavy hydraulics? 6 s with the foot. Sound was not listened to by anyone.
+  - [ ] Are the controls easy to find? They moved across the lane, beside the leg rig's east leg
+    at (15.7, 7.9). From there the foot stays in sight from the Foot cradle to the seat.
+  - [ ] Raising the sole support to the sole (R01) is the exception: it comes up inside the pit,
+    so from the post you see little of it. Is the walk there for one press a chore?
+  - [ ] Walk 8 m off during a lift and it stops: "Stay by the foot rig while it moves." Too near?
+  - Text, old → new. Prompts: "Foot rig lift / drive / turn · Move" → "Foot rig · Raise, Lower,
+    Stop, Drive or Tip". Step rows: "Foot rig lift: up" → "Foot rig: raise it"; "up to the sole" →
+    "raise it to the sole"; "up to the pallet" → "raise it to the pallet"; "down under the clamp" →
+    "lower it under the clamp"; "down" and "down to handover" → "lower it"; "Foot rig drive: to the
+    leg rig" → "Foot rig: drive it to the leg rig"; "back off" → "back it off"; "home" → "drive it
+    home"; "onto the pallet" → "drive it onto the pallet"; "Foot rig turn: tip it to seat the
+    prepared foot" → "Foot rig: tip it to seat the prepared foot"; "back" → "tip it upright";
+    "under the pallet" → "tip it under the pallet".
+    Refusals: "Lift the foot to travel height first." → "Raise the foot rig first."; "Drive to the
+    leg rig first." → "Drive the foot rig to the leg rig first."; "Drive home first." → "Drive the
+    foot rig home first."; "Lift up to the pallet first." → "Raise the foot rig to the pallet
+    first."; "Back off the pallet first." → "Back the foot rig off the pallet first."; "Turn the
+    foot back first." → "Tip the foot upright first."; "Move the foot rig lift up." and "Use the
+    foot rig drive next." (and their like) → the move itself: "Raise the foot rig.", "Lower the
+    foot rig.", "Drive the foot rig to the leg rig.", "Drive the foot rig onto the pallet.", "Back
+    the foot rig off the pallet.", "Drive the foot rig home.", "Tip the foot rig onto the leg
+    rig.", "Tip the foot rig upright.". New: "Stay by the foot rig while it moves."
 - [ ] **Leg armour pops on when the leg docks.** The user assumes there is a task to finish the
   leg properly. The armour is a visual-only attachment shown on docking. The build is
   designed ([leg build design](../legs/build-design.md), 34 armour steps in

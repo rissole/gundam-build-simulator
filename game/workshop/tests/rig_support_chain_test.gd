@@ -7,7 +7,7 @@ extends "res://tests/kit/harness.gd"
 ##    floor or on its host's structure (the leg rig's table). Checked again with
 ##    both leg rig walkways at HIGH, so the rams stay joined at every height,
 ##    with the leg rig at LEG_RIG_POSES (its carriage, fork, table and cart),
-##    with the foot rig at ten poses of its three levers (FOOT_RIG_POSES),
+##    with the foot rig at ten poses of its three mechanisms (FOOT_RIG_POSES),
 ##    where its visible meshes are checked for floating again too, and with
 ##    the Foot cradle at both ends of its travels (rolled, toe carriage at STOW
 ##    and JOINED, prop up, jaws open and closed). A rig named in REQUIRED must
@@ -88,7 +88,7 @@ func run() -> void:
 
 ## The foot rig parks in its pit, where anything below the floor counts as
 ## standing on it: its pieces are walked again out of the pit, at every stop
-## of its three levers and half way between (the mast's stages telescope, the
+## of its three mechanisms and half way between (the mast's stages telescope, the
 ## cradle turns on its trunnion, the bogie leaves the pit lift's deck).
 const FOOT_RIG_POSES := [["half way out of the pit",0.0,0.0,.5],["at handover",0.0,0.0,0.0],["half raised",.5,0.0,0.0],["raised at dispatch",1.0,0.0,0.0],
 	["travelling",1.5,0.0,0.0],["at the leg rig",2.0,0.0,0.0],["half turned",2.5,0.0,0.0],["turned at the leg rig",3.0,0.0,0.0],

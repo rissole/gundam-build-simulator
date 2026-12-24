@@ -46,6 +46,9 @@ ROUTINE = (
     'leg_content_test',
     'leg_rig_controls_test',
     'leg_rig_input_test',
+    'foot_rig_dock_input_test',  # Every foot rig run at its own speed by real input: the foot from its cradle to the leg, a lift stopped by a press, an obstacle and walking off.
+    'foot_rig_home_input_test',  # The same: off the seated foot and home.
+    'foot_rig_pallet_input_test',  # The same: the empty pallet fetched home.
     'leg_ride_dock_test',  # The leg cart ridden to the bay and back, and the dock button's two holds and lowering, by real input (left leg).
     'leg_ride_dock_right_test',  # The same with the right leg.
     'leg_holder_look_test',  # The drawn strongbacks, bay towers, hip clamp and braces pass through nothing in any state, both hands (rig look pass).
@@ -175,6 +178,9 @@ STAGED = {
     'hip_cylinder_aim_visibility_test': 'hip_cylinders_a',
     'hip_build_drive_test': 'hip_frame',
     'leg_rig_input_test': 'left_leg_build',
+    'foot_rig_dock_input_test': 'left_leg_build',
+    'foot_rig_home_input_test': 'left_leg_build',
+    'foot_rig_pallet_input_test': 'right_leg_build',
     'leg_ride_dock_test': 'left_leg_dock',
     'leg_ride_dock_right_test': 'right_leg_dock',
     'leg_dock_cue_test': 'left_leg_dock',

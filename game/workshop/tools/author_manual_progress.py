@@ -121,7 +121,7 @@ def bind(recipes, chapters):
                             objective["completed_by"] = latched
             foot_commands = {o.get("command") for o in objectives if o.get("machine") == "foot_carrier"}
             if "drive:back_off" in foot_commands:
-                # Foot T05 (leg holder Revision 3.1; the console's levers back
+                # Foot T05 (leg holder Revision 3.1; its controls back
                 # the foot rig off and send it home): the tailstock holds the
                 # pallet and the foot rig is home. The tailstock's later HOLD
                 # (D01) and the docked leg are durable proof that it happened.

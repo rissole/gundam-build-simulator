@@ -12,19 +12,22 @@ extends RefCounted
 ## - FootRigBogie: side sills on four flanged wheels, plated over from the
 ##   mast back, with the drive, tank and valve block on the rear plate. The
 ##   front bay stays open: the foot cradle's core prop rises through it.
-## - MastStage1-3: three sliding square stages sharing the lift's stroke; the
-##   lift cylinder's barrel rides stage 1 and its rod hangs from stage 2.
+## - MastStage1-3: three sliding square stages that come out in turn, the
+##   heaviest first, a third of the lift's stroke each; the lift cylinder's
+##   barrel rides stage 1 and its rod hangs from stage 2.
 ## - GuidedSoleCradle (the carrier's own node): torque tube in the mast head's
-##   bearings, side members, black sole pads and end stops, back-bolt housings.
+##   bearings, side members, black sole pads and end stops, back-bolt housings,
+##   and the shaft its hand ring turns it by, out over the bogie's east side.
 ## - TiltCylinder (kit GLB): from the mast head's hanger to the cradle's crank.
 ## - DragChain: one MultiMesh, from its tray beside the west guide to the bogie.
 ##
 ## Sizes come from the layout (the bogie's envelope, the pit, the route, the
-## foot cradle's clamp beams, the console); the constants below are this
+## foot cradle's clamp beams, the control post); the constants below are this
 ## drawing's own sections and offsets, none of them a place in the hangar.
 const Kit = preload("res://scripts/rig_builder.gd")
 const Layout = preload("res://scripts/hangar_layout.gd")
 const Station = preload("res://scripts/leg_station_look.gd")
+const RigKit = preload("res://scripts/rig_kit.gd")
 
 ## Guides: centres from the route's centre line, section, the sole plates'
 ## pitch, and how far they run past the bogie's front at the leg rig.
@@ -45,8 +48,9 @@ const PLATE := {"top":.125,"thick":.015}
 ## Wheels: tread radius on the rail top, so the flange ends at the box's base.
 const WHEEL := {"radius":.07,"flange":.082,"z":.48}
 ## Mast stages, outermost first: width, length, top over the rails' floor at
-## HANDOVER, the share of the lift's rise each stage takes, and how far its
-## top band stands proud (stage 1 slides in the bogie's guide).
+## HANDOVER, the share of the lift's stroke it has risen by when it reaches its
+## own stop, and how far its top band stands proud (stage 1 slides in the
+## bogie's guide).
 const STAGES := [{"w":.30,"len":.66,"top":.09,"share":1.0/3,"lip":.003},{"w":.24,"len":.69,"top":.125,"share":2.0/3,"lip":.015},{"w":.18,"len":.72,"top":.16,"share":1.0,"lip":.015}]
 ## The mast head: stage 3's top to the trunnion axis.
 const HEAD := .10
@@ -69,8 +73,12 @@ const DECK := {"rear":.78,"edge":.05,"top":.014,"half":.56,"rows":[.25,-.13],"po
 ## sole plates), tow point behind the bogie's centre, fixed end past the pit's
 ## edge, links.
 const CHAIN := {"x":-.78,"tow":.60,"past":.50,"bed":.018,"radius":.055,"link":Vector3(.07,.034,.078),"pitch":.09,"count":36}
-## The console's floor duct turns north this far short of the pit's edge.
-const DUCT_SHORT := .25
+## The cradle's ring shaft: radius, and the bogie's sill cut down to clear it
+## when the mast is home (half the notch's length, its floor).
+const SHAFT := {"radius":.032,"notch":.07,"floor":.21}
+## The control post, from its own middle: column (half section, top), foot
+## plate, and the board the drive lever's valve block bolts to.
+const POST := {"half":.04,"top":1.0,"foot":Vector2(.11,.075),"board":.02}
 ## Hose pairs on the bogie's plating: radius and spacing.
 const HOSE := {"radius":.009,"pitch":.024}
 
@@ -103,6 +111,8 @@ var tilt_rod: MeshInstance3D
 ## and its pieces' corners from the trunnion axis, in the support's frame.
 var cradle_look: Node3D
 var cradle_reach := PackedVector3Array()
+## How many of the mast's lower stages have come up against their stops.
+var out := 0
 var _turned := Basis()
 var _deepest := -1.0
 var crank := Vector3.ZERO
@@ -131,6 +141,7 @@ func build(carrier: Node3D) -> void:
 	_deck(kit,pit)
 	_bogie(kit)
 	_mast(kit)
+	_post(kit,carrier)
 	_cradle(kit,carrier.cradle,spec)
 	kit.finish()
 	for piece in cradle_look.get_meta("platform_kit_pieces"):
@@ -150,7 +161,7 @@ static func _side(side: int) -> String:return "w" if side < 0 else "e"
 
 # Fixed structure ------------------------------------------------------------
 ## Floor guides on anchored sole plates, the floor band at the leg rig, the
-## pit lift's posts and screws, the console's duct and the chain's tray.
+## pit lift's posts and screws, and the chain's tray.
 func _statics(kit: Kit, carrier: Node3D, pit: Dictionary) -> void:
 	statics = _node("FootRigStructure")
 	kit.begin(statics,"structure")
@@ -174,21 +185,7 @@ func _statics(kit: Kit, carrier: Node3D, pit: Dictionary) -> void:
 			kit.span("lift_gear_"+tag,Vector3(x0+side*(DECK.screw-.05),pit_floor+.04,z-.06),Vector3(x0+side*(DECK.screw+.05),pit_floor+.10,z+.06),"frame",base)
 			kit.tube("lift_screw_"+tag,Vector3(x0+side*DECK.screw,pit_floor+.10,z),Vector3(x0+side*DECK.screw,-.04,z),.02,"metal","lift_gear_"+tag)
 			kit.block_span("lift_head_"+tag,Vector3(x0+side*(DECK.screw-.03),-.065,z-.05),Vector3(x0+side*(DECK.post-.06),-.035,z+.05),"foundation","lift_post_"+tag)
-	# Console services: a floor duct from the console's base to the chain's tray.
-	var console: Dictionary = carrier.CONSOLE
-	var lo: Vector3 = console.min;var hi: Vector3 = console.max
-	var cz: float = (lo.z+hi.z)/2;var turn: float = float(pit.x[0])-DUCT_SHORT;var tray_x: float = x0+CHAIN.x
-	var end_z: float = chain_fixed+.09
-	kit.span("duct_gland",Vector3(hi.x,.003,cz-.04),Vector3(hi.x+.06,.16,cz+.04),"foundation","floor")
-	kit.span("duct_a",Vector3(hi.x+.06,.003,cz-.07),Vector3(turn-.10,.013,cz+.07),"deck","floor")
-	kit.span("duct_corner_a",Vector3(turn-.10,.003,cz-.10),Vector3(turn+.10,.016,cz+.10),"foundation","floor")
-	kit.span("duct_b",Vector3(turn-.07,.003,cz+.10),Vector3(turn+.07,.013,end_z-.10),"deck","floor")
-	kit.span("duct_corner_b",Vector3(turn-.10,.003,end_z-.10),Vector3(turn+.10,.016,end_z+.10),"foundation","floor")
-	kit.span("duct_c",Vector3(turn+.10,.003,end_z-.07),Vector3(tray_x-.065,.013,end_z+.07),"deck","floor")
-	for at in [Vector3(hi.x+.30,0,cz),Vector3(turn-.35,0,cz),Vector3(turn,0,cz+.60),Vector3(turn,0,cz+1.30),Vector3(turn,0,end_z-.45)]:
-		for d in [-.05,.05]:
-			var off := Vector3(0,0,d) if at.z == cz else Vector3(d,0,0)
-			kit.block("duct_screw",Vector3(at.x,.0145,at.z)+off,Vector3(.014,.003,.014),"metal","duct_a" if at.z == cz else "duct_b")
+	var tray_x: float = x0+CHAIN.x
 	# The chain's tray beside the west guide, from where its loop lies with the
 	# bogie at dispatch to the band's far edge, and its fixed end's terminal box.
 	var tow0: float = dispatch_z+float(CHAIN.tow)
@@ -215,6 +212,38 @@ func _guides(kit: Kit, from: float, to: float, z0: float, lift := 0.0) -> void:
 			z += SOLE_PITCH;k += 1
 		var low := maxf(.004,lift)
 		kit.box(id,Vector3(x,(low+RAIL.y)/2,(from+to)/2),Vector3(RAIL.x,RAIL.y-low,to-from-.004),"metal",held,Basis.IDENTITY,.003)
+
+# Control post ---------------------------------------------------------------
+## The lift's buttons and the drive's lever on one column, bolted down against
+## the leg rig's portal leg: a neck and a saddle plate carry the buttons' box,
+## a board beside the column takes the lever's valve block, and one conduit
+## runs from it down into the floor.
+func _post(kit: Kit, carrier: Node3D) -> void:
+	var node := _node("ControlPostLook")
+	kit.begin(node,"post")
+	var at: Vector3 = carrier.post_at();var half: float = POST.half;var foot: Vector2 = POST.foot
+	kit.span("post_foot",at+Vector3(-foot.x,0,-foot.y),at+Vector3(foot.x,.018,foot.y),"foundation","floor")
+	for x in [-1,1]:
+		for z in [-1,1]:kit.bolt(at+Vector3(x*(foot.x-.028),.018,z*(foot.y-.025)),Vector3.UP)
+	kit.span("post_column",at+Vector3(-half,.018,-half),at+Vector3(half,POST.top,half),"frame","post_foot")
+	var box: Transform3D = carrier.buttons_frame()
+	kit.box("post_neck",box*Vector3(at.x-box.origin.x,-.065,.0),Vector3(2*half,.09,.09),"frame","post_column",box.basis,.004)
+	kit.box("post_saddle",box*Vector3(0,-.012,0),Vector3(.20,.024,.38),"foundation","post_neck",box.basis,.004)
+	var lever: Vector3 = at+carrier.LEVER.at;var back: float = lever.z-RigKit.at("jog_lever_top","Lever").origin.z
+	kit.span("post_board",Vector3(lever.x-.085,lever.y-.235,back-float(POST.board)),Vector3(at.x,lever.y-.025,back),"foundation","post_column")
+	var rear: float = back-.01;var side: float = at.x-half-.014
+	kit.polyline("post_conduit",[Vector3(lever.x+.05,lever.y-.225,rear),Vector3(lever.x+.05,lever.y-.32,rear),Vector3(side,lever.y-.42,rear),Vector3(side,.02,rear)],.012,"pad","post_board")
+
+## The post's collision: column, valve block and buttons' box, closed back to
+## the portal leg (the layout's `controls.body`). [{size, xf}], world.
+func post_solids(carrier: Node3D) -> Array:
+	var at: Vector3 = carrier.post_at();var body: Array = carrier.spec.controls.body
+	var lo := Vector2(body[0][0],body[0][1]);var hi := Vector2(body[1][0],body[1][1])
+	var span := func(a: Vector3, b: Vector3) -> Dictionary:return {"size":b-a,"xf":Transform3D(Basis.IDENTITY,(a+b)/2)}
+	var lever: Vector3 = at+carrier.LEVER.at
+	return [span.call(Vector3(at.x-.05,0,lo.y),Vector3(at.x+.05,POST.top,at.z+.05)),
+		span.call(Vector3(lo.x,lever.y-.235,lo.y),Vector3(at.x,lever.y-.02,hi.y)),
+		{"size":Vector3(.23,.07,.46),"xf":carrier.buttons_frame()*Transform3D(Basis.IDENTITY,Vector3(0,.035,0))}]
 
 # Pit lift deck --------------------------------------------------------------
 ## Local = world with the deck up. Side beams under the rail stubs, tied
@@ -266,7 +295,11 @@ func _bogie(kit: Kit) -> void:
 			# Outside, a pedestal and a bearing cap leave the wheel in view.
 			kit.block("truck_"+tag,Vector3(side*.6425,.13,z),Vector3(.015,.08,.06),"moving","axle_"+tag)
 			kit.tube("axle_cap_"+tag,Vector3(side*.635,axle,z),Vector3(side*.655,axle,z),.034,"frame","axle_"+tag,8)
-		kit.span("sill_"+s,Vector3(side*.545,.17,-hl+.08),Vector3(side*hw,.27,hl-.08),"moving","truck_%s0"%s)
+		# The east sill is cut down for the cradle's ring shaft.
+		var sill_top: float = .27 if side < 0 else SHAFT.floor
+		kit.span("sill_"+s,Vector3(side*.545,.17,-hl+.08),Vector3(side*hw,sill_top,hl-.08),"moving","truck_%s0"%s)
+		if side > 0:
+			for end in [-1,1]:kit.span("sill_cap",Vector3(.545,sill_top,end*float(SHAFT.notch)),Vector3(hw,.27,end*(hl-.08)),"moving","sill_e")
 		# Under the sill: a side plate inside the wheels, a skirt between them.
 		kit.span("side_plate_"+s,Vector3(side*inner,BELLY,-hl+.08),Vector3(side*(inner+.03),.17,hl-.08),"moving","sill_"+s)
 		kit.block_span("skirt_"+s,Vector3(side*(hw-.015),.035,-WHEEL.z+.11),Vector3(side*hw,.17,WHEEL.z-.11),"moving","sill_"+s)
@@ -386,6 +419,10 @@ func _cradle(kit: Kit, node: Node3D, spec: Dictionary) -> void:
 	var reach: float = body.x/2-SIDE-.01
 	kit.tube("cradle_tube",bearing+Vector3(-reach,0,0),bearing+Vector3(reach,0,0),.07,"moving","mast_cheek",12)
 	for side in [-1,1]:kit.tube("tube_cap",bearing+Vector3(side*(reach-.02),0,0),bearing+Vector3(side*reach,0,0),.076,"grip","cradle_tube",12)
+	# The ring's shaft, out over the bogie's sill to the hub's flange.
+	var ring_at: float = rig.RING_AT
+	kit.tube("ring_shaft",bearing+Vector3(reach,0,0),bearing+Vector3(ring_at,0,0),SHAFT.radius,"metal","cradle_tube",10)
+	kit.tube("ring_flange",bearing+Vector3(ring_at-.02,0,0),bearing+Vector3(ring_at,0,0),.055,"grip","ring_shaft",10)
 	for contact in spec.contacts:
 		var at: Vector3 = AssemblyRuntime.vec(contact)
 		var s := _side(int(signf(at.x)));var member := "cradle_side_"+s
@@ -506,8 +543,11 @@ func pose(frame: Transform3D, sink: float) -> void:
 	deck.position = Vector3(0,-sink,0)
 	bogie.position = Vector3(axis.x,-sink,axis.z)
 	var rise: float = height-axis_low
+	out = 0
 	for k in stages.size():
-		stages[k].position = Vector3(axis.x,-sink+float(STAGES[k].top)+rise*float(STAGES[k].share),axis.z)
+		var stop: float = stroke*float(STAGES[k].share)
+		if k < stages.size()-1 and rise > stop-.002:out += 1
+		stages[k].position = Vector3(axis.x,-sink+float(STAGES[k].top)+(rise if k == stages.size()-1 else minf(rise,stop)),axis.z)
 	# The tilt cylinder aims its rod at the crank pin and takes up the length.
 	var reach: Vector3 = frame*crank+Vector3(0,lifted,0)-tilt_root.global_position
 	var scale: float = TILT.scale

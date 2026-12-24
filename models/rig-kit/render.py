@@ -200,7 +200,7 @@ TILES = [
     ("stair_tread", "stair_tread"), ("stringer_foot_plate", "stringer_foot_plate"),
     ("stair_flight", "stair_flight"), ("landing", "landing"),
     ("t_bar", "t_bar"), ("jog_lever_side", "jog_lever_side"), ("jog_lever_top", "jog_lever_top"),
-    ("console_foot_rig", "console_foot_rig"),
+    ("lift_buttons", "lift_buttons"), ("tip_ring", "tip_ring"),
 ]
 
 

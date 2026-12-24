@@ -667,8 +667,7 @@ def robot_documents(check=False):
         dict(op="operate", machine=CRANE, command="go:receiver", task="foot"),
         dict(op="operate", machine=CRANE, command="down"),
         dict(op="operate", machine=CRANE, command="up")])
-    # The foot rig console's three levers, one mechanism each (foot design,
-    # decision 2): lift to TRAVEL, drive to the leg rig, turn to seat.
+    # The foot rig's controls, one mechanism each (controls.md, foot rig): lift to TRAVEL, drive to the leg rig, turn to seat.
     page(pages, "Dock the prepared foot", "", ["foot"], goal="Hand the foot from the foot rig to the leg rig.", objectives=[
         dict(op="operate", machine="foot_carrier", command="lift:travel"),
         dict(op="operate", machine="foot_carrier", command="drive:rig"),
@@ -690,7 +689,7 @@ def robot_documents(check=False):
     page(pages, "Secure the ankle flange", "", flange_slots, ["LG-100__001", "FA-201__001"], goal="Bolt the shin flange, slide both ankle braces home, then release the magnets.", objectives=[dict(op="fit", slots=list(flange_slots))] + engage("ankle") + deepcopy(RELEASE), note=dict(at=0, text="Insert the bolts from the knee side, toward the foot."))
     # Leg S03 and foot T05 (leg holder Revision 3.1): the tailstock fork takes
     # sole pallet #1's lug pins, then the foot rig backs off the pallet, lowers
-    # under the portal carriage and goes home, one lever per mechanism.
+    # under the portal carriage and goes home, one control per mechanism.
     # Players know the tailstock as the foot clamp, the headstock as the hip clamp.
     # Rig redesign (leg.md): the foot clamp lift lowers the carriage first, its
     # own lever; then the fork's handle pushes it onto the pallet's pins.

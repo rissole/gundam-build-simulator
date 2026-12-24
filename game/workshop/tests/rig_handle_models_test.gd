@@ -13,14 +13,13 @@ extends "res://tests/kit/harness.gd"
 ##    (1,900 on a floor post with its hose pair and duct; 2,000 for a hand
 ##    chain's wheel, post, lamp and reach) and 4 draw calls (a toggle clamp's
 ##    linkage takes 5, a chain's turning wheel too); a chain's far links are one
-##    MultiMesh of at most 3,200 triangles; a console's cabinet is shared by its
-##    levers and counted once, on its own;
+##    MultiMesh of at most 3,200 triangles; a pair of buttons counts with the
+##    box they share;
 ## 5. nothing in it is a placeholder primitive: every mesh is a kit model's or
 ##    a kit shape's;
 ## 6. something solid is under every post's foot and every seat's or gate
 ##    box's underside, in each state its mount can be in (the leg rig's
-##    walkways at STOW, LOW and HIGH);
-## 7. a console's lever seats are where its levers pivot.
+##    walkways at STOW, LOW and HIGH).
 const Guidance = preload("res://scripts/manual_control_guidance.gd")
 const Chain = preload("res://tests/rig_support_chain_test.gd")
 const RigKit = preload("res://scripts/rig_kit.gd")
@@ -42,7 +41,6 @@ func run() -> void:
 	game=await boot_workshop("foot")
 	# Selectors swing to their notch and seat in it.
 	await frames(40)
-	var consoles: Dictionary={}
 	var seen:=0
 	for machine in game.equipment.all():
 		var kit=machine.get("kit")
@@ -65,17 +63,8 @@ func run() -> void:
 			var lamp=record.lamp as MeshInstance3D
 			if lamp!=null and not record.root.is_ancestor_of(lamp):
 				var holder: Node=lamp.get_parent()
-				if str(holder.name)=="Console":
-					pieces.append(lamp)
-					_console(machine,kit,id,holder,lamp,label)
-					if not consoles.has(holder):
-						consoles[holder]=true
-						var cabinet: Array=[]
-						for child in holder.get_children():
-							if not str(child.name).begins_with("Lamp_"):_meshes(child,cabinet)
-						var body:=_count(cabinet)
-						expect(body.triangles<=TRIANGLES and body.draws<=1,"%s console cabinet: %d triangles, %d draw calls"%[machine.equipment_id,body.triangles,body.draws])
-				else:_meshes(holder,pieces)
+				if holder.is_ancestor_of(record.root):pieces.clear()
+				_meshes(holder,pieces)
 			var total:=_count(pieces)
 			var draws: int=TOGGLE_DRAWS if kind in ["toggle","chain"] else DRAWS
 			var limit: int=CHAINED if kind=="chain" else (HOSED if spec.get("hoses",false) else TRIANGLES)
@@ -106,8 +95,8 @@ func _aim(kit, id: String, label: String, aim: Vector3, moving: Array) -> void:
 		expect(aim.distance_to(rim)<=.001,label+": aimed at its rim, 0.7 of its radius above the hub (%.3f m off)"%aim.distance_to(rim))
 		return
 	if kind=="ring":
-		var at: Vector3=pivot.affine_inverse()*aim
-		expect(absf(Vector2(at.x,at.y).length()-.86)<=.001 and at.y>.7,label+": aimed at a pin on its circle, 0.86 m from the roll axis (%s)"%at)
+		var at: Vector3=pivot.affine_inverse()*aim;var radius: float=kit.own[id].MODELS[kit.own[id].model].radius
+		expect(absf(Vector2(at.x,at.y).length()-radius)<=.001 and at.y>.7,label+": aimed at a pin on its circle, %.2f m from the axis (%s)"%[radius,at])
 	if kind=="chain":
 		var at: Vector3=pivot.affine_inverse()*aim
 		expect(absf(at.x-float(spec.side)*kit.OWN.chain.RADIUS)<=.001 and absf(at.z)<=.001 and -at.y>=float(spec.hands[0]) and -at.y<=float(spec.hands[1]),label+": aimed at the hauling strand, in reach (%s)"%at)
@@ -132,32 +121,6 @@ func _aim(kit, id: String, label: String, aim: Vector3, moving: Array) -> void:
 			var box: AABB=mesh.global_transform*mesh.mesh.get_aabb()
 			for corner in 8:reach=maxf(reach,box.get_endpoint(corner).distance_to(aim))
 		expect(reach<=KNOB,label+": only its knob glows (the lit part reaches %.3f m from the aim point)"%reach)
-
-## A console lever's seat on the kit console is where the lever pivots.
-func _console(machine, kit, id: String, console: Node3D, lamp: MeshInstance3D, label: String) -> void:
-	var model:=""
-	for child in console.get_children():
-		if child is MeshInstance3D and not str(child.name).begins_with("Lamp_"):model=str(child.name).to_snake_case()
-	var mount: Transform3D=console.global_transform*RigKit.at(model,"Mount_"+str(lamp.name).get_slice("_",1))
-	var root: Node3D=kit.parts[id].root
-	var seat: Vector3=mount*RigKit.at("jog_lever_console","Lever").origin
-	var square: float=mount.basis.y.normalized().dot(root.global_basis.y.normalized())
-	expect(seat.distance_to(root.global_position)<=.002 and square>.9995,label+": the console's seat is at the lever's pivot (%.4f m off, shafts %.4f)"%[seat.distance_to(root.global_position),square])
-	# The console's conduit ends inside a piece the machine draws (the floor
-	# duct's gland box): something of the machine's is over its end.
-	if str(lamp.name)!="Lamp_1" or not RigKit.has(model,"Conduit"):return
-	var end: Vector3=console.global_transform*RigKit.at(model,"Conduit").origin
-	var over:=INF
-	for mesh in _all_meshes(machine):
-		if console.is_ancestor_of(mesh) or not mesh.is_visible_in_tree():continue
-		var to_mesh: Transform3D=mesh.global_transform.affine_inverse()
-		var from: Vector3=to_mesh*(end+Vector3(0,.06,0));var dir: Vector3=(to_mesh.basis*Vector3.DOWN).normalized()
-		if not mesh.mesh.get_aabb().grow(.01).has_point(to_mesh*end):continue
-		var faces: PackedVector3Array=mesh.mesh.get_faces()
-		for k in range(0,faces.size(),3):
-			var hit=Geometry3D.ray_intersects_triangle(from,dir,faces[k],faces[k+1],faces[k+2])
-			if hit!=null:over=minf(over,(hit as Vector3).distance_to(from))
-	expect(over<=.06,"foot rig console: the conduit ends inside the floor duct's gland (the gland's top %.3f m over its end)"%(over-.06))
 
 ## Something solid under every base, in each state of its mount.
 func _carried() -> void:

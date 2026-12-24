@@ -68,7 +68,8 @@ changes or different mechanisms should have a different input, unless it's overl
   button stays as it is until the user has played it.
 - **Leg clamp handle:** hangs from the lower end of the holder's upright, behind it. Its height was
   calculated, not yet measured in the game: about 2.1 m docked, 0.7 m lying at the leg rig.
-- **Not mentioned, so not agreed:** the foot rig's ring segment, the clatter bar on the shin
+- **Not mentioned, so not agreed:** the foot rig's ring segment (built 2026-12-24 to judge in
+  play), the clatter bar on the shin
   cable clamps, and the ram on both knees.
 
 ## What the user must see
@@ -141,6 +142,28 @@ World metres, x east, y up, z towards the gantry. Positions are measured against
 - **As built:** cap centre at (8.4 left, 17.6 right; y 1.04; z 26.59), raked 29° toward the
   operator at z 25.75. It stops 0.10 m short of the hip; 16.7 s in all. Once a leg is seated
   the button does nothing until the leg is retained and released, or Z starts taking it off.
+
+### Foot rig: buttons, lever and ring
+
+- **Built 2026-12-24** (`scripts/foot_carrier.gd`, `rig_run_button.gd`, `rig_ring.gd`). One small
+  post at (15.66, 7.86), against the leg rig's east portal leg, carries Up over Down and the drive
+  lever; stand (15.7, 8.45). The ring is on the cradle's east side and comes to the same stand at
+  the leg rig, so the whole dock is worked from one spot. The console west of the lane is gone.
+- **Why there:** from the stand nothing hides the foot while it rises, drives and tips. The old
+  stand (10.37, 5.76) lost it behind the portal's west leg at the seat. A post on the west side
+  would narrow the kit table's walkway and leave a long walk to the ring. The post closes against
+  the portal leg, so it makes no new gap, and stands clear of the bogie and the pallet.
+  **What stays hidden:** the sole support rising inside the pit (R01), from any stand.
+- **Lift:** a press runs it to its next stop: 6 s with the foot, 3 s under the clamp, 1.6 s for an
+  empty rig that is already low (it barely moves). Either button stops it. It also stops, with a
+  reason, when something is in its way or the player goes 8 m from the post, and waits for
+  another press. The mast's stages come out one after another, with a knock at each and a hiss and
+  thud at the stop.
+- **Drive:** held, 3 s for the 4.1 m, 1.6 s on and off the pallet, eased at both ends.
+- **Tip:** a 65° arc (the pins 57° apart), radius 0.80, 0.97 to 1.09 m east of the lane's centre;
+  34° a haul, three hauls for 90°, 20°/s. Turned 5° from the measured bearing so it passes under
+  the foot clamp's arm when the rig rises to the pallet and clears the floor when it tips low.
+  Away from the leg rig it waits: "Drive the foot rig to the leg rig first."
 
 ### Ram: knee axle
 

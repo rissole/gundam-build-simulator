@@ -353,10 +353,10 @@ func _holder_home(errors: Array[String]) -> void:
 	var rail=_equipment("leg_rail")
 	_need(errors,rail.at_home(),"Return the leg rig home and finish its release motion.")
 ## The foot rig docks the foot on its leg: lift to TRAVEL, drive to the leg
-## rig, turn to seat (the console's levers, each held to its stop).
+## rig, tip to seat (each control to its stop).
 func dock_foot(carrier: Node) -> String:return _carrier_jogs(carrier,["lift+","drive+","turn+"])
 
-## The foot rig's console levers held one after another, each to its stop.
+## The foot rig's controls worked one after another, each to its stop.
 func _carrier_jogs(carrier: Node, actions: Array) -> String:
 	for action in actions:
 		var error: String=jog(carrier,action)

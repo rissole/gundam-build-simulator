@@ -25,6 +25,11 @@ toggles on their posts, the console's conduit in the floor duct's gland box.
 prop lever, read those. The prop is now a screw (Ø160) out of a jack in the pit, driven by a
 shaft down the chain's post and under a floor cover, not a hydraulic ram.
 
+**Foot rig console replaced (2026-12-24):** the lift is two buttons, the turn is a ring piece on
+the cradle, and only the drive keeps a lever, all worked from the leg rig's east side
+([controls.md](controls.md#foot-rig-buttons-lever-and-ring) owns them). Where this file says
+console, lift lever or turn lever, read those.
+
 **Look built 2026-12-23:** every row of the
 [foot rig](#foot-rig) and [sole pallets](#sole-pallets) tables, drawn by
 `scripts/foot_rig_look.gd` and `scripts/sole_pallet_look.gd` and posed from the unchanged
@@ -174,6 +179,9 @@ D07 1, D08 1 (was 2), P01 1, P10 1, R02 1. **Total 13 (was 15: 4 taps and 11 hol
   guard in `workshop_smoke_test`.
 
 ### Foot rig (later session, after decision 2)
+
+**Replaced 2026-12-24** ([controls.md](controls.md#foot-rig-buttons-lever-and-ring)); the
+interlocks and flows below still hold. As first built:
 
 One **P2 console** at the heel-west corner, where the foot leaves the jig:
 - footprint x 12.45–12.80, z 5.70–6.30; top 0.95 m, sloped 15° toward the west;

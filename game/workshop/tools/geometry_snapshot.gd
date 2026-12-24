@@ -923,6 +923,7 @@ func _sweep_own(kit: Node, machine: Node, id: String) -> void:
 	# What a ring turns, turns with it.
 	if kit.specs[id].type == "ring":
 		for node in kit.specs[id].mount.find_children("*","CollisionObject3D",true,false):excluded.append(node.get_rid())
+	if machine.has_method("kit_sweep_exclusions"):excluded.append_array(machine.kit_sweep_exclusions(id))
 	var box := BoxShape3D.new()
 	var q := PhysicsShapeQueryParameters3D.new();q.collision_mask = game.WORLD_MASK;q.exclude = excluded;q.shape = box
 	var hits: Array = [];var samples: Array = kit.own[id].swept()

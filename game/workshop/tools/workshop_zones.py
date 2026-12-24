@@ -299,8 +299,6 @@ def units(layout, hip):
     foot_jig.add((jig["axis"][0] - reach, jig["axis"][0] + reach, beams["z"][0], beams["z"][1]), 1.2)
     p = jig["panel"]
     unit("foot_jig_panel", "foot").add((p[0] + .03, p[0] + .17, p[2] - .95, p[2] + .95), 1.5)
-    p = layout["foot_carrier"]["panel"]
-    unit("foot_rig_panel", "foot").add((p[0] + .03, p[0] + .17, p[2] - .825, p[2] + .825), 1.2)
     cradle = layout["crane"]["tasks"]["foot_cradle"]
     at = cradle["source_pose"]["position"]
     xs = [at[0] + c[0] for c in cradle["rack_contacts"]]
@@ -324,6 +322,10 @@ def units(layout, hip):
     for s in (-1, 1):
         a, b = sorted((station + s * tail["legs"][0], station + s * tail["legs"][1]))
         unit("tailstock", "limb").add((a, b, tail["z"][0], tail["z"][1]), tail["top"])
+    # The foot rig's control post is closed up against that portal's leg: one
+    # block to walk round.
+    (x0, z0), (x1, z1) = layout["foot_carrier"]["controls"]["body"]
+    unit("tailstock", "limb").add((x0, x1, z0, z1), 1.25)
     hs = rail["headstock"]
     unit("headstock", "limb").add((hs["parked_x"] - .6, hs["parked_x"] + .6, hs["track_z"][0] - .3, hs["track_z"][1]), 2.9)
     controls = rail["controls"]

@@ -115,7 +115,7 @@ class Reach(unittest.TestCase):
         self.assertEqual([f["key"] for f in levels(found, "fail")], ["reach|foot_jig|clamps|before use"])
 
     def test_kit_stand_off_the_walkable_floor_fails(self):
-        control = {"machine": "foot_carrier", "action": "kit:lift", "label": "Lift", "point": [0, 1, 0], "when": "stage start",
+        control = {"machine": "foot_carrier", "action": "kit:up", "label": "Foot rig", "point": [0, 1, 0], "when": "stage start",
                    "stand": [0, 0, 0], "stand_walkable": False, "reach": {"passing": 3, "nearest": 0.8}}
         found = review.check_reach(snapshot(controls=[control]))
         self.assertTrue(any(f["key"].endswith("|stand") for f in levels(found, "fail")))
