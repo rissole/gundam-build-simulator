@@ -15,7 +15,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | [F4](F4.md) which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` on `swarm/F4`; batch 2 | `dfa6d8b6` | |
 | S1 shoulder centre 2.20 → 2.45 in five generators, one change | Integration | waiting | | before chest, arms or pauldrons are built |
 | [P1](P1.md) power core: concept sheets | Look | guides being drawn, then the image run | | |
-| [P2](P2.md) power core: build and controls, for checkpoint 1 | Build Sequence | written; its review fixes are being rechecked | `84c02320` | |
+| [P2](P2.md) power core: build and controls, for checkpoint 1 | Build Sequence | accepted for the user's page; not modelled: coil ribs and slot walls are the breakdown's to settle | `swarm/P2` | the user |
 | [L2](L2.md) turning the leg over | Integration | done by the first agent; tests running, then review and the calf measurements | `c635a07c` | |
 | L3–L9 | Integration | waiting | | L1b, then the plan's order; L4 onwards needs the storage choice |
 
