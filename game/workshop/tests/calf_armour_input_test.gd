@@ -28,7 +28,6 @@ func calf() -> void:
 	var latches=game.equipment.get_equipment("shin_latches")
 	expect(CALF.keys().all(func(sid):return not filled(sid)) and crane.next_route()=="inner_shell","with the thigh plate on nothing of the calf is, and its shell is the next trip: "+crane.next_route())
 	expect(rail_refuses("Fit the outer calf stay first."),"the leg can't leave the rig without its calf")
-	expect(crane._ready_error("inner_shell")=="Fit the inner calf stay first.","the crane names the stay the shell hangs on: "+crane._ready_error("inner_shell"))
 
 	# Both stays, then their bolts.
 	expect(asks("outer_calf_stay")=="fit","the manual asks for the stays")

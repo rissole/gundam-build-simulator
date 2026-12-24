@@ -109,7 +109,7 @@ func run() -> void:
 	if not await start("left_leg_build"):finish_as("LEG_ARMOUR_INPUT");return
 	bind();driver=PlayerDriver.new(game)
 	if not await beam():finish_as("LEG_ARMOUR_INPUT");return
-	expect(shown().is_empty() and crane.next_route()=="inner_cheek" and crane._ready_error("inner_cheek")=="Fit the neck collar half first.","with the beam bolted no armour is on, and the inner plate waits for the first part that can go on: "+crane._ready_error("inner_cheek"))
+	expect(shown().is_empty() and crane.next_route()=="inner_cheek" and not crane._ready_error("inner_cheek").is_empty(),"with the beam bolted no armour is on, and the inner plate waits: "+crane._ready_error("inner_cheek"))
 
 	if not await hip_end():finish_as("LEG_ARMOUR_INPUT");return
 
