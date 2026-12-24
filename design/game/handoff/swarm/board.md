@@ -6,17 +6,17 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | Packet | Owner | State | Commit | Blocked on |
 | --- | --- | --- | --- | --- |
 | L1 leg rig names the missing part | Integration | **on main** (batch 1) | `9a8e15c3` | |
-| L1b rest of the calf: A13–A23 | Integration | next | | L2 (hip clamp); a place to see A21–A23 |
+| [L1b](L1b.md) rest of the calf by hand | Integration | slice 1 running: side stays, inner shell and hatch; slice 2 then: outer shell and hatch. Front stays move to L3, front plate waits for A00 | `cf97e6c6` | L2's fixes, for merging |
 | F1 [upper-body interfaces](../../../torso/upper-body-interfaces.md) | Build Sequence | **on main** (batch 1) | `9a8e15c3` | |
-| [F2](F2.md) chest concept sheets | Look | sheets accepted with listed errors; in review | `a4eaccd0` | |
+| [F2](F2.md) chest concept sheets | Look | accepted with listed errors, on `swarm/merge-2` | `f86154c5` | the user: chest direction page |
 | F3 [space study](F3-space.md) | Workshop | **on main** (batch 1) | `9a8e15c3` | |
 | [F5](F5.md) where the rest of the parts go | Workshop | done, recommends B (refill); last text fixes not rechecked | `d44b95c0` | the user picks an option; L4 is the first packet that needs it |
 | [M1](M1.md) leg model repairs | Modelling | accepted, tests green, on `swarm/merge-2` | `7ccc05a0` | |
 | [F4](F4.md) which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` on `swarm/F4`; batch 2 | `dfa6d8b6` | |
 | S1 shoulder centre 2.20 → 2.45 in five generators, one change | Integration | waiting | | before chest, arms or pauldrons are built |
-| [P1](P1.md) power core: concept sheets | Look | guides being drawn, then the image run | | |
+| [P1](P1.md) power core: concept sheets | Look | accepted with listed errors; on the user's page | `87ef52ff` | the user |
 | [P2](P2.md) power core: build and controls, for checkpoint 1 | Build Sequence | accepted for the user's page; not modelled: coil ribs and slot walls are the breakdown's to settle | `swarm/P2` | the user |
-| [L2](L2.md) turning the leg over | Integration | done by the first agent; tests running, then review and the calf measurements | `c635a07c` | |
+| [L2](L2.md) turning the leg over | Integration | review: merge after fixes; a fresh agent is correcting three refusals that send the player in circles; then recheck, merge into `swarm/merge-2`, and I write its checklist entry | `42021903` | |
 | L3–L9 | Integration | waiting | | L1b, then the plan's order; L4 onwards needs the storage choice |
 
 ## Slots on this Mac
@@ -25,7 +25,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | --- | --- |
 | Blender (1) | free |
 | Godot (2; the user playing counts as one) | L2, M1 (one each) |
-| Astra (1) | free |
+| Astra (1) | P1 image run, sandbox on |
 
 ## Rulings
 
@@ -45,6 +45,20 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
   playtest checklist and remove "Finish the leg first." from its line 2883.
 - **Chest front ties** bolt at the top to a fixed rail above the cockpit opening (Z 14.88–15.04), and the collar is one
   ring. Used on the sheets; Build Sequence confirms the rail in the chest breakdown.
+- **Core page is with the user** (2026-12-25): artifact "Power core direction", three questions: core yes/no, clamps A/B, storage A/B/C. No answer yet;
+  silence is not a yes. The core breakdown waits for 1 and 2, L4 for 3.
+- **L2 follow-ups:** the roll ring is a plain full circle, not the kit's arc the user approved: show it on a look page.
+  `turnover.md` needs its new positions (ring worked from the left, wheel 0.24 m out of the aisle on a drive housing). L3: building
+  is only allowed with the leg lowered and front up. The right leg's turnover hasn't been run.
+- **Core breakdown must settle:** the heart's six pins, turning with the heart home, cut the rear ring's inner edge (its face is
+  4 cm behind the heart's back, gap 1 cm): raise their hinges or dish the edge. One-piece pins can't fold flat, so they are a
+  sleeve and a rod. Coil slot walls and ribs have no settled size. Leads cross the glow from a standing eye: check in rough play.
+  Pins with one rod reach Ø0.70 at most if they fold flat, not Ø0.80. The ring's slots get no direct light from the heart, so they
+  need their own glow. The three "identical" panels need different fixings. Guide and `core_checks.py` disagree on the nose cover.
+- **Chest breakdown must settle:** the front rail overlaps the front lifting-shoe space by 0.06 m in height; the guide draws the
+  front ties at Y 1.12–1.20, the specification has Y 1.05–1.12 and ends them at Z 14.65, below the rail.
+- **Chest page pictures:** `design/torso/images/` ch01-assembled, -armour, -structure, -side-comparison, -waist-options and
+  -vent-options. Vents B also covers the rear waist-bolt windows and latch roots. Both waist options look darker than built.
 - **M1 review follow-ups:** before L6a, H05's U-loop lift is 0.33 m, not 0.26 (`build-checks/gen_leg_steps.py:267`,
   `build-steps.csv:37`). With the next leg packet: `robot-look/README.md:125,174-175` is out of date, and the manual draws the
   knee cap as a 200 × 320 plate where the model is a Ø300 disc (`author_leg_prototype.py:375,379`; try 300 × 300).
