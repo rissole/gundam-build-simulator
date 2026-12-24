@@ -117,6 +117,7 @@ three hip lugs and the neck collar have no build steps yet and come fitted. No
 wording changed. Checked headlessly; not seen in play.
 
 - [ ] Both beams on their racks: do the posts look right under the beam?
+  The two stored beams now stand 0.25 m apart at their closest, was 0.46.
 - [ ] Hook the beam and ride it: the near magnet lands in the window on the
   beam's front.
 - [ ] Slide the beam flange braces home: the sliding pads now press on the beam's
