@@ -1,5 +1,11 @@
 # Brief 1, round 2: shin beam and calf stays, form and finish
 
+**Superseded in part (round 3, 2026-12-24, `src/build.py`):** the brace's "keep
+clear" space is gone. The side webs reach |X| 0.265 (|Y| ≤ 0.080), from Z 1.410 on
+−X and 1.660 on +X; the ankle brace grips them. The rear rib is X −0.150…+0.050
+to Y −0.210. The front lands' roots end in blunt ribs within |X| 0.317. LG-513 has
+a stand-in on its land until brief 6.
+
 Self-contained, with `design/legs/model-briefs/01-shin-and-calf-stays.md` as the
 source of every interface (tables, checks, export, working rules). Where this page
 differs, this page wins. Don't open other docs.

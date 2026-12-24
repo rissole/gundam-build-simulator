@@ -80,7 +80,7 @@ second covers the cradle.
 - **F8: prerequisites not in the game.** A03–A07, A15–A18 and A30–A33 also wait
   for K, V, E and H steps in the CSV. Leave those out until each stage lands,
   then insert them; don't model a stand-in for them.
-- **F9: two supports would sit inside the real shin.** The beam is 0.640 × 0.620
+- **F9 (done 2026-12-24, with the real shin in the game): two supports would sit inside the real shin.** The beam is 0.640 × 0.620
   where the old one was 0.300 × 0.200. The knee brace's shin pads stand at |X|
   0.150–0.200, Y ±0.100, Z 4.38–4.62, so they must move out to the real side faces
   or go with F2. The shin rack's upper contact is at leg-local Y −0.100, Z 4.295,

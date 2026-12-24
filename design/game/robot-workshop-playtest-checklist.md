@@ -92,6 +92,22 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Findings](#findings): 0 open
 
 
+## The real shin — 2026-12-24
+
+The detailed shin beam (Leg 3D-03) replaces the thin placeholder on both legs: on
+its storage rack, on the crane, on the leg rig, bolted and docked. No wording
+changed. Checked headlessly; not seen in play.
+
+- [ ] Both shins on their racks: do the posts look right under the beam?
+- [ ] Slide the ankle and knee braces home: their fixed pads now grip the wider
+  beam. The handles, strokes and locks are as before.
+- [ ] Fit the ankle flange bolts: can you see and reach all four past the beam's
+  side webs?
+- [ ] Plug the shin harness into the socket on the beam's inner face. The socket
+  is a stand-in until its own model.
+- [ ] The calf plates still appear at docking without their stays, which wait for
+  the armour build.
+
 ## Knee ram — 2026-12-24
 
 Not played by a person yet. To judge in play:
