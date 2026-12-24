@@ -773,18 +773,18 @@ def summary(report: dict, why_case: dict, off_head: bool, dirty: list[str]) -> N
     if b.get("broad"):
         print(f"      not run: {len(b['broad'])} cases that read the diff only through the workshop boot"
               " (the author's routine run covers them; --broad runs them)")
-        for item in b["failed"][:6]:
-            noise = LOAD_NOISE.get(item["name"], "")
-            log_text = Path(item["log"]).read_text(errors="replace") if item.get("log") and Path(item["log"]).is_file() else ""
-            fails = [line for line in log_text.splitlines() if line.startswith("CHECK FAIL")]
-            if noise and fails and all(noise in line for line in fails):
-                item["load_noise"] = True
-                print(f"      {item['name']}: known load noise ({fails[0][11:90]}); rerun it alone, not a pass")
-                continue
-            print(f"      {item['name']}: python3 game/workshop/tools/run_regressions.py --only {item['name']}"
-                  f"  (log {item.get('log', '')})")
-            for error in item.get("errors", [])[:2]:
-                print("        " + str(error)[:150])
+    for item in b.get("failed", [])[:6]:
+        noise = LOAD_NOISE.get(item["name"], "")
+        log_text = Path(item["log"]).read_text(errors="replace") if item.get("log") and Path(item["log"]).is_file() else ""
+        fails = [line for line in log_text.splitlines() if line.startswith("CHECK FAIL")]
+        if noise and fails and all(noise in line for line in fails):
+            item["load_noise"] = True
+            print(f"      {item['name']}: known load noise ({fails[0][11:90]}); rerun it alone, not a pass")
+            continue
+        print(f"      {item['name']}: python3 game/workshop/tools/run_regressions.py --only {item['name']}"
+              f"  (log {item.get('log', '')})")
+        for error in item.get("errors", [])[:2]:
+            print("        " + str(error)[:150])
     if b.get("unread"):
         print(f"      changed inputs no routine case reads: {', '.join(b['unread'][:6])}")
     if b.get("diagnostics"):
