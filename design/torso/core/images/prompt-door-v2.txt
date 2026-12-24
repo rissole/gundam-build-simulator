@@ -1,0 +1,6 @@
+Edit the first image, the finished PRESSURE DOOR sheet, in place at 1536×1024. The second image is the original geometry guide. Make just two local hardware corrections to the right-hand views.
+
+1. DOCKED, lower right: restore the missing pair of hinge barrels on the LEFT side of the door at nine o'clock. Copy the two short gunmetal knuckles and vertical hinge pin from SHUT directly above, seen straight on, exactly where shown in the guide. They bridge the dark seam just INBOARD of the left hex bolt, one above and one below its height, between the two left steel rods. Keep that left hex bolt visible.
+2. SHUT, upper right: seat a dark hexagonal bolt head inside each of the four existing black circular sockets on the outer ring at 12, 3, 6 and 9 o'clock, just like DOCKED. Keep the existing two hinge barrels on the left.
+
+Keep the rest of the first image unchanged, especially the entire OPEN panel, door outlines, all eight steel rods and eight guides per closed view, windows, four o'clock lever, pad, all four DOCKED hex bolts, materials, light, framing, every letter and leader. Do not add other parts or text.
