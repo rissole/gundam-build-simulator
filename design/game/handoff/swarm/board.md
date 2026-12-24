@@ -6,8 +6,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | Packet | Owner | State | Commit | Blocked on |
 | --- | --- | --- | --- | --- |
 | L1 leg rig names the missing part | Integration | **on main** (batch 1) | `9a8e15c3` | |
-| [L1b](L1b.md) rest of the calf by hand | Integration | slice 1 (`swarm/L1b`): latch aim fixed, crane text split off, GitHub and recheck running. Slice 2 (`swarm/L1b2`, `9a66c1cb`) green, in review. Then both go to main as batch 3 | `9a66c1cb` | |
-| C1 crane names the part to fit first | Integration | written: revert L1b's "split off" commit to get it back. Blocked: touching `service_crane.gd` makes the review job check 15 stages, over its 20-minute limit, and the chest and backpack stages fail its reach checks on main too | `1a30b475` | those two stages fixed, or gone with F4 |
+| L1b rest of the calf by hand | Integration | on main (batch 3), both slices; facts for L3 in `L1b-handoff.md` | `8b582521` | |
+| C1 crane names the part to fit first | Integration | written: `git revert 27bb3b49` brings it back. Blocked: touching `service_crane.gd` makes the review job check 15 stages, over its 20-minute limit, and the chest and backpack stages fail its reach checks on main too | `1a30b475` | those two stages fixed, or gone with F4 |
 | F1 [upper-body interfaces](../../../torso/upper-body-interfaces.md) | Build Sequence | **on main** (batch 1) | `9a8e15c3` | |
 | F2 chest concept sheets | Look | accepted with listed errors, on main (batch 2) | `f86154c5` | the user: chest direction page |
 | F3 [space study](F3-space.md) | Workshop | **on main** (batch 1) | `9a8e15c3` | |
