@@ -5,7 +5,7 @@ const Mirror = preload("res://scripts/mirrored_sources.gd")
 ## One parts hall (reorganise 2026-12-22): six aisles in build order from the
 ## Foot Bay end, each at least this wide; a family's aisles by its prefix.
 const WIDTH = 2.85
-const PREFIX = {"FA":["foot_1","foot_2"],"PV":["hip_1","hip_2"],"LG":["limbs_torso"],"CH":["limbs_torso"],"BP":["limbs_torso"],"SH":["limbs_torso"],"PD":["limbs_torso"],"HD":["head"]}
+const PREFIX = {"FA":["foot_1","foot_2"],"PV":["hip_1","hip_2"],"LG":["limbs_torso"],"CH":["limbs_torso"],"BP":["limbs_torso"],"SH":["limbs_torso"],"PD":["head"],"HD":["head"]}
 
 class Fixture extends "res://scripts/workshop.gd":
 	func _ready() -> void:pass
@@ -87,7 +87,7 @@ func setup() -> void:
 func sections_of(family: String) -> Array:
 	if family in ["W-12","W-24","H-12030","H-12050"]:return ["fasteners"]
 	if family in ["H-12040","H-24060","H-24070","H-24120","H-36140","S-12050"]:return PREFIX.FA
-	if family in ["H-36090","W-36"]:return PREFIX.LG
+	if family in ["H-36090","W-36","H-24090","S-36140","S-24090"]:return PREFIX.LG
 	return PREFIX.get(family.get_slice("-",0),[])
 
 ## The hall or cart column that holds a family.

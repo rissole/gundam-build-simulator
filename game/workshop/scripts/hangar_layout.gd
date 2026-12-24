@@ -95,4 +95,7 @@ func _source_racks() -> void:
 			var top: Vector3 = frame*AssemblyRuntime.vec(contact)
 			box(self,"CraneRack_"+task,Vector3(top.x,top.y/2,top.z),Vector3(.20,top.y,.22),steel)
 			rack_hardware.append(get_child(get_child_count()-1).get_rid())
-		sign_at(spec.title.to_upper(),Vector3(frame.origin.x,2.55,frame.origin.z-.55),2.8)
+		for tie in spec.get("rack_ties",[]):
+			box(self,"CraneRack_"+task+"_tie",AssemblyRuntime.vec(tie.center),AssemblyRuntime.vec(tie.size),steel)
+			rack_hardware.append(get_child(get_child_count()-1).get_rid())
+		if spec.get("sign",true):sign_at(spec.title.to_upper(),Vector3(frame.origin.x,2.55,frame.origin.z-.55),2.8)

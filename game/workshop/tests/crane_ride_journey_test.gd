@@ -140,10 +140,10 @@ func leg_build(side: String) -> String:
 	var error: String=await trip("foot" if side=="left" else "right_foot")
 	if error.is_empty():error=stages.dock_foot(equipment("foot_carrier"))
 	if not error.is_empty():return error
-	for member in ["shin","fork","spar"]:
+	for member in stages.leg_trips(side):
 		error=await trip(member if side=="left" else "right_"+member)
 		if not error.is_empty():return error
-		stages._fill(owner,game.runtime.definition(owner).slots.keys().filter(func(sid):return sid not in ["shin","fork","spar"]))
+		stages._fill(owner,stages.hand_slots(owner))
 		if not crane.secured():return owner+" "+member+": bolts fitted after the release did not secure it."
 		var braces=equipment("joint_restraints")
 		for fixture in braces.fixtures:

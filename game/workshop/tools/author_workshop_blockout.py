@@ -86,6 +86,8 @@ RIGHT_ARM_STORE = at("arms", 9.3, 1.05)
 MOBILE_PARKING = at("module", 3.05, 6.3)  # west of the crane's boarding spot, a walkway east of the barrel rack
 # Empty hooks change lane in front of the gantry at Z and travel at empty_y.
 TRANSFER_LANE = dict(z=13.0, empty_y=20.6)
+# How far above its seat a plate for the hanging leg travels.
+DOCKED_TRAVEL = 8.7
 
 
 def r(value):
@@ -107,8 +109,8 @@ MOUTH_Z = round(WALL_Z+UNIT+SIDE, 6)  # front of all aisle shelving
 # family in build order. Aisle 1 (the foot) stands nearest the Foot Bay's jig,
 # the hip aisles nearest the heavy-module rig. West -> east; n is build order.
 SECTIONS = [
-    dict(id="head", n=6, title="Head", codes="HD", colour="#9c86cc", width=2.85),
-    dict(id="limbs_torso", n=5, title="Limbs & torso", codes="LG · CH · BP · SH · PD", colour="#6fb39d", width=2.85),
+    dict(id="head", n=6, title="Pauldrons & head", codes="PD · HD", colour="#9c86cc", width=2.85),
+    dict(id="limbs_torso", n=5, title="Limbs & torso", codes="LG · CH · BP · SH", colour="#6fb39d", width=2.85),
     dict(id="hip_2", n=4, title="Hip", codes="PV", colour="#5f9bd1", width=2.85),
     dict(id="hip_1", n=3, title="Hip", codes="PV", colour="#5f9bd1", width=2.85),
     dict(id="foot_2", n=2, title="Foot", codes="FA", colour="#e0a85a", width=2.85),
@@ -139,11 +141,13 @@ HALL_STOCK = {
  "limbs_torso": [("d",["LG-H24100","H-36090","W-36"],"Legs"),("s",["LG-130","LG-135","LG-150"],None),("L",["LG-140",None],None),
                  ("d",["CH-100","CH-H36160","CH-W36"],"Chest"),("d",["BP-100","BP-K40","BP-K60"],"Backpack"),("d",["BP-P40","BP-P60"],None),
                  ("L",["SH-120","SH-130"],"Shoulders"),("L",["SH-100-A","SH-100-B"],None),("s",["SH-110-L","SH-110-R"],None),
-                 ("d",["SH-H24240","SH-P40","SH-K40"],None),("d",["SH-W24"],None),
-                 ("d",["PD-H20120-A","PD-H20120-B"],"Pauldrons"),("P",["PD-100-A"],None),("L",["PD-100-B",None],None)],
+                 ("d",["SH-H24240","SH-P40","SH-K40"],None),("d",["SH-W24"],None)],
  "head": [("P",["HD-110"],"Head shells"),("P",["HD-100"],None),("L",["HD-120",None],"Sensors"),
           ("d",["HD-130","HD-140","HD-M24160"],"Head hardware"),("d",["HD-M10080","HD-M10160","HD-M12100"],None),("d",["HD-M12160","HD-W24"],None)],
 }
+# Pauldron stock opens the head aisle: they go on just before the head, and the
+# limbs aisle's mouth holds the leg armour kit (leg-armour.json hall_modules).
+PAULDRON_STOCK = [("d",["PD-H20120-A","PD-H20120-B"],"Pauldrons"),("P",["PD-100-A"],None),("L",["PD-100-B",None],None)]
 FASTENERS = ["W-12","W-24","H-12030","H-12050"]
 
 
@@ -214,9 +218,12 @@ def parts_hall():
     # and the hip rig's (hip-workshop.json hall_modules).
     foot = [k["family"] for k in json.loads((ASSETS / "foot-build-content.json").read_text())["kit"]]
     hip = json.loads((ASSETS / "hip-workshop.json").read_text())
+    armour = json.loads((ASSETS / "leg-armour.json").read_text())
     kits = {"foot": [(t, fams, "Foot kit" if i == 0 else None) for i, (t, fams) in enumerate(kit_modules(foot))],
             # The aisle header already names the hip; no kit label.
-            "hip": [(t, fams, None) for t, fams in hip.get("hall_modules", [])]}
+            "hip": [(t, fams, None) for t, fams in hip.get("hall_modules", [])],
+            "limbs_torso": [(t, fams, "Leg armour" if i == 0 else None) for i, (t, fams) in enumerate(armour["hall_modules"])],
+            "head": PAULDRON_STOCK}
     for group, ids in GROUPS:
         run = [aisles[i] for i in ids]
         faces = _runs(run)
@@ -237,6 +244,7 @@ def parts_hall():
     for t, fams in hip.get("hall_modules", []):
         for f in fams:
             if f and (t == "L" or f in rotations):out["rotations"].setdefault(f, rotations.get(f, [0, 0, 0]))
+    out["rotations"].update(armour["kit_rotations"])
     for column in out["columns"]:
         if column["type"] == "P":
             # Panel fronts face source -Z. Turn them toward the aisle and lean back.
@@ -1683,6 +1691,75 @@ def hip_tasks(layout, data, park):
         if key not in group:group.insert(0,key)
 
 
+# The thigh plate stands' floor frame: under the plates' lowest edge (author_leg_armour.py FOOT).
+FRAME = dict(height=.12, width=.12)
+
+
+def armour_tasks(layout, data, park):
+    """The leg's crane plates (author_leg_armour.py `cranes`), from their stands
+    in the module stores. The first goes on the leg lying at the rig: down
+    beside it, then level onto its stay. The `docked` ones go on the leg hanging
+    at the gantry: over the open upper front, down beside the leg, and in."""
+    from crane_routes import plan, up
+    group = [step for step in layout["crane"]["order"] if isinstance(step,list)][0]
+    after = "spar"
+    for spec in json.loads((ASSETS / "leg-armour.json").read_text())["cranes"]:
+        key, source = spec["task"], spec["position"]
+        task = dict(support="crane_rigging", source_support=spec["support"], load_uid=spec["load_uid"], owner=spec["owner"], slot=spec["slot"], title=spec["title"],
+            secured=dict(milestone=spec["milestone"]), console_position=data["crane"]["console"], park_position=list(park), overhead_y=23.0,
+            endpoint_ids=["magnet_a","magnet_b"], magnetic_points=spec["points"], rack_contacts=spec["contacts"], receiver_equipment="leg_rail")
+        ride = dict(side=[0,0,1],offset=3.7,deck_y=-1.72,boarding_offset=[1.0,.035,2.72],
+            pickup_capture=dict(radius=.6,height=1.1),landing_capture=dict(radius=.4,height=.85))
+        x, y, z = spec["seat"]
+        if spec.get("docked"):
+            hip, robot = data["robot"]["hips"][0], data["robot"]["origin"]
+            seat = [r(hip+x), r(robot[1]+y), r(robot[2]+z)]
+            # High enough to cross the hip and the gantry with the load hanging.
+            travel = r(seat[1]+DOCKED_TRAVEL)
+            task.update(up_y=r(travel+3.0), magnetic_normal=spec["normal"], spreader_points=spec["spreader"], rig_center_offset=spec["rig"], rig_clearance=spec["clearance"],
+                sweep_rig=True, mate_top_level=True, sign=False, source_pose=pose(source), receiver_pose=pose(seat),
+                approach=dict(axis=[r(-c) for c in _unit(spec["out"][-1])],distance=max(abs(c) for c in spec["out"][-1])),
+                **plan(source,seat,lift=[up(r(travel-source[1]))],approach=[*spec["out"],[0,0,0]],order="lane",lane_z=TRANSFER_LANE["z"]))
+            ride.update(side=spec["side"],offset=spec["offset"],deck_y=spec["deck_y"],lamp_offsets=spec["lamps"])
+        else:
+            # The seat in the leg lying front up at the rig: leg x, y, z -> world x, z, -y.
+            # The platform hangs beyond the hip end of the leg, clear of its walkways.
+            seat = [r(LIMB_X+x), r(LYING_Y-z), r(data["rail"]["home_z"]-5.1+y)]
+            travel, out = 6.2, spec["approach_out"]
+            task.update(up_y=6.88, source_pose=pose(source,[90,0,0]), receiver_pose=pose(seat,[90,0,0]), approach=dict(axis=[-1,0,0],distance=out),
+                **plan(source,seat,lift=[up(r(travel-source[1]))],approach=[[out,r(travel-seat[1]),0],[out,0,0],[0,0,0]]))
+            ride.update(lamp_offsets=[[.35,-.2,-1.0],[.35,-.2,1.0]])
+        layout["crane"]["tasks"][key] = task
+        layout["crane"]["ride"]["routes"][key] = ride
+        layout["crane"]["places"][spec["support"]] = dict(title=spec["place"],supports=[spec["support"]])
+        if key not in group:group.insert(group.index(after)+1,key)
+        after = key
+    _plate_stand_frame(layout["crane"]["tasks"])
+
+
+def _plate_stand_frame(tasks):
+    """The thigh plates' posts stand on one low floor frame, so the four are one
+    stand: a rail under the hanging leg's plates and a cross rail to the inner
+    plate's nearest post."""
+    posts = lambda key: [[tasks[key]["source_pose"]["position"][k]+at[k] for k in (0,2)] for at in tasks[key]["rack_contacts"]]
+    upright = [p for key in ("outer_cheek","rear_inner_plate","rear_outer_plate") for p in posts(key)]
+    # The inner plate lies turned, its leg y along the hall's z.
+    lying = tasks["inner_cheek"]; at = lying["source_pose"]["position"]
+    inner = [[at[0]+c[0], at[2]+c[1]] for c in lying["rack_contacts"]]
+    x = tasks["outer_cheek"]["source_pose"]["position"][0]+tasks["outer_cheek"]["rack_contacts"][0][0]
+    front, back = min(p[1] for p in upright), max(p[1] for p in upright)
+    near = min(inner, key=lambda p: abs(p[1]-front))
+    y, w = FRAME["height"], FRAME["width"]
+    tasks["outer_cheek"]["rack_ties"] = [
+        dict(center=[r(x), r(y/2), r((front+back)/2)], size=[w, y, r(back-front)]),
+        dict(center=[r((x+near[0])/2), r(y/2), r((near[1]+front)/2)], size=[r(x-near[0]), y, w])]
+
+
+def _unit(v):
+    length = math.sqrt(sum(c*c for c in v))
+    return [r(c/length) for c in v]
+
+
 def delivery_inputs(layout, data):
     """Project shared workshop coordinates into supported equipment routes."""
     from copy import deepcopy
@@ -1834,6 +1911,7 @@ def delivery_inputs(layout, data):
     layout["crane"]["ride"]["routes"]["pelvis"]["lamp_offsets"]=[
         [r(s*(head["x"][0]+head["x"][1])/2),r(head["z"][1]-9.2),r(-(head["y"][0]+head["y"][1])/2)] for s in (-1,1)]
     hip_tasks(layout,data,park)
+    armour_tasks(layout,data,park)
     chest_common=dict(payload="assembly",load_uid="chest",support="crane_rigging",
         endpoint_ids=["magnet_a","magnet_b","magnet_c","magnet_d"],
         magnetic_points={f"chest_pad_{i}":[x,3.55,z] for i,(x,z) in enumerate([(x,z) for x in [-1.15,1.15] for z in [-.65,.65]],1)},

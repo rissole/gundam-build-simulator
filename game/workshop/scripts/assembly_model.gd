@@ -659,7 +659,7 @@ func _undo(assembly: String, child_destination: String, support_id: String) -> D
 	if slot.get("support_required",false):
 		if support_id.is_empty() or not slot.get("source_supports",[]).has(support_id):
 			# The machine that seated it takes it off: "Take off the hip keel with the keel slide."
-			if Names.captive(slot.get("source_supports",[])):return {"ok":false,"error":"Reacquire an authorized support before removing this component."}
+			if Names.captive(slot.get("source_supports",[])):return {"ok":false,"error":"Carry on with the build: the %s can't come off." % Names.inline(_slot_name(slot))}
 			return {"ok":false,"error":"Take off the %s with the %s." % [Names.inline(_slot_name(slot)),Names.inline(Names.handler(self,str(slot.get("accepts","")),str(slot.get("assembly","")),slot.get("source_supports",[])))]}
 		var error = support_error(step.uid,support_id)
 		if not error.is_empty():return {"ok":false,"error":error}

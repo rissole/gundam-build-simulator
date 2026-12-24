@@ -104,6 +104,8 @@ func tracked_row() -> Dictionary:
 	var step: Dictionary=game.manual_progress.tracked()
 	if step.is_empty() or str(game.manual_progress.status(str(step.owner),int(step.page)))=="locked":return {}
 	var title: String=str(step.definition.get("title",""))
+	# The plates on the hanging leg are cued as parts (leg_armour_gantry_test).
+	if str(step.owner)=="left_leg" and title!="Recover the sole pallet" and stages.hang_armour("left").is_empty():return await tracked_row()
 	if str(step.owner) not in ["pelvis","left_leg"] or (str(step.owner)=="left_leg" and title!="Recover the sole pallet"):return {}
 	var index: int=int(game.manual_progress.evaluation(str(step.owner),int(step.page)).get("current",-1))
 	var objectives: Array=step.definition.get("objectives",[])

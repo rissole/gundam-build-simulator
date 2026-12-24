@@ -159,6 +159,9 @@ def compose(source: Source) -> Content:
     for kind in hip.get("retire_kinds", []):
         data["parts"].pop(kind, None)
     apply_definitions(data, hip, problems)
+    armour = source.json("assets/leg-armour.json")
+    if armour:  # absent on revisions before the leg armour
+        apply_definitions(data, armour, problems)
     foot = source.json("assets/foot-build-content.json")
     builds = config["builds"] + extension.get("builds", []) + hip.get("builds", []) + room.get("builds", [])
     builds = [b for b in builds if b["id"] not in foot.get("remove_builds", [])] + foot.get("builds", [])

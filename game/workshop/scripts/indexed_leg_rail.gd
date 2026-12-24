@@ -12,6 +12,7 @@ extends CraneParticipant
 ## Controls refuse with one short reason; they never operate another machine. Model ownership
 ## changes only at a supported mount/unmount.
 signal changed
+const PlayerNames=preload("res://scripts/player_names.gd")
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 const RigPanel = preload("res://scripts/leg_rig_panel.gd")
@@ -438,6 +439,7 @@ func _tower_kit_error(id: String, direction: int) -> String:
 	var way: int=kit_way(id)
 	if way==0:return _seated_next()
 	if direction==-way:return "Raise the tower first." if way>0 else "Lower the tower first."
+	if way>0 and _mounted() and not _hung_armour(active_assembly).is_empty():return "Remove the %s first."%_hung_armour(active_assembly)
 	return action_error(KIT[id][0 if way>0 else 1])
 
 ## What a leg seated in its hip still waits for before its tower may move.
@@ -1309,10 +1311,19 @@ func busy_reason(subject: String) -> String:
 ## home, in construction roll, building that member's leg.
 func receiving_error(uid: String = "", _destination: String = "") -> String:
 	var leg := _crane_owner(uid)
+	if _hung_plate(uid):
+		if game.model.assemblies[leg].parent!=receiver:return "Dock the %s first."%leg.replace("_"," ")
+		return "" if on_table() or active_assembly!=leg else "Drive the leg rig out from under the leg first."
 	if not on_table() or moving or (not engaged and active_assembly==leg):return "Bring the leg rig home first."
 	if not at_station() or roll_deg!=0 or roll_height_m!=0:return "Return the leg rig to the build station, unrolled."
 	if active_assembly!=leg:return _first("Close the "+leg.replace("_"," ")+" clamps first.","clamps_"+leg.trim_suffix("_leg"),1)
 	return "" if release==0 else _first("Close the leg clamps first.","clamps_"+lane,1)
+
+## Whether a crane load goes on its leg at the gantry, off the rig.
+func _hung_plate(uid: String) -> bool:
+	for task in _crane().tasks.values():
+		if str(task.get("load_uid",""))==uid and not str(task.get("slot","")).is_empty():return game.model.slot_definition(task.owner,task.slot).get("access_policy","")=="mounted"
+	return false
 
 ## The leg a crane load is built into, from the crane task carrying it.
 func _crane_owner(uid: String) -> String:
@@ -1321,7 +1332,8 @@ func _crane_owner(uid: String) -> String:
 	return ""
 
 ## A crane attached to an installed member holds the engaged rig home.
-func validate_crane(_crane_state: Dictionary, _model: AssemblyModel, state: Dictionary = {}) -> Array[String]:
+func validate_crane(crane_state: Dictionary, _model: AssemblyModel, state: Dictionary = {}) -> Array[String]:
+	if _hung_plate(str(_crane().tasks[crane_state.task].load_uid)):return []
 	if not on_table(state) or not (engaged if state.is_empty() else state.engaged):return ["Attached crane task requires the engaged rail home."]
 	return []
 
@@ -1339,6 +1351,20 @@ func undo(owner: String) -> Dictionary:
 		for build in LEGS:
 			if sid in game.runtime.definition(receiver).milestones[build+"_secured"] and not supports_seated(build):return {"handled":true,"error":"Close the leg clamps before removing the hip retention."}
 	return {"handled":false,"error":""}
+
+## Plates that go on the hanging leg wait for the rig to be out from under it.
+func placement_error(owner: String, sid: String) -> String:
+	if owner!=active_assembly or on_table() or game.model.slot_definition(owner,sid).get("access_policy","")!="mounted":return ""
+	return "Drive the leg rig out from under the leg first."
+
+## The last plate fitted on this leg at the gantry: the rig's rolls and holder
+## go where those plates are, so they come off before it comes back up.
+func _hung_armour(leg: String) -> String:
+	var slots: Dictionary=game.runtime.definition(leg).slots
+	for i in range(game.model.assemblies[leg].history.size()-1,-1,-1):
+		var sid: String=game.model.assemblies[leg].history[i].slot
+		if slots[sid].get("access_policy","")=="mounted" and not sid.contains("/"):return PlayerNames.inline(PlayerNames.short(str(slots[sid].label)))
+	return ""
 
 ## Internal joint state for poses and sweeps.
 func _state() -> Dictionary:

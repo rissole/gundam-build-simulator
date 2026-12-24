@@ -120,13 +120,16 @@ the right leg.
 | `hip-frame` (11a-1 frame and keel, 11a-2 sockets and services) | 23 (PV-100, PV-102-L/R, PV-103, PV-104 ×4, PV-105, PV-110-L, PV-110-R, PV-115 ×2, PV-401 ×2, 4 outrigger bolt stacks) | 0 (both hands authored) | 0 | 0 | 136 |
 | `shin-left` (3D-03 r3) | 1 (LG-100, with LG-513 drawn on it) | 1 | 0 | 0 | 20 (calf stays LG-480 ×2, LG-482-L, LG-483-L and their bolts) |
 | `knee-left` (3D-02 knee r8) | 14 (LG-130, LG-135, LG-140, LG-150, fork bolts and washers) | 14 | 56 | 56 | 5 |
-| `thigh-armour-left` (r13) | 0 | 0 | 99 | 99 | 0 |
+| `thigh-armour-left` (r13) | 64 | 0 | 35 | 99 | 0 |
 | `calf-armour-left` (r3) | 0 | 0 | 63 | 63 | 0 |
 
 The hip build (`tools/author_hip_build.py`) uses the PV-01 armour layout since
 2026-12-22: brackets, hinges, caps, plates, skirts and both bands at the models'
 positions, and the gantry-side PV-521-L/R side skirts (captive screws) and
 PV-510-L/R outer plates are game parts on the dock pages (HL-19/20, HR-19/20).
+
+Left armour built from real parts (`assets/leg-armour.json`) leaves the left
+attachment but stays in the right leg's mirrored one until that leg is built too.
 
 Visual-only attachments: on the left leg once it is mounted on the pelvis
 (`structural_ready`), thigh armour on `spar`, calf armour on `shin`, and the

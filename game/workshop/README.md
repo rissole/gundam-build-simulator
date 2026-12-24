@@ -239,7 +239,14 @@ orientation balcony): its load would strike it on the lift.
 The foot and hip kits keep fixed bin slots (`FOOT_KIT_SLOTS`, `HIP_KIT_SLOTS`):
 append-only, so a new family never moves another bin. The blockout shelves the
 hip rig's kit from `hip-workshop.json` `hall_modules`, written by
-`author_hip_build.py`, so a hip kit change needs a second blockout pass. A
+`author_hip_build.py`, so a hip kit change needs a second blockout pass. The left
+leg's armour works the same way: `assets/leg-armour.json`, written by
+`tools/author_leg_armour.py` (after the hip author, before a blockout pass),
+adds its parts, slots, pages, hall kit and crane plate to the left leg only. A
+plate is one row of `PLATES`: its GLB node gives the collision boxes and the
+bolt seats, and `waits_on` lists design steps whose parts aren't in the game yet.
+`docked` plates go on after the leg hangs in the hip; `STANDS` holds each crane
+plate's stand, lifting points and way in. A
 2 m square around the hangar spawn stays clear (`KEEP_CLEAR`).
 
 Elevators have **Up / Down** onboard and **Call** at each landing. Each press

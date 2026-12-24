@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Left leg armour — 2026-12-24](#left-leg-armour--2026-12-24): 13 open (eight thigh parts fitted by hand and crane, five of them at the gantry; the rest still appears at docking)
 - [Crane controls beside you — 2026-12-24](#crane-controls-beside-you--2026-12-24): 5 open (moved to the right-hand rail; view and feel to judge; 2 refusals reworded)
 - [Playtest 2026-12-24 (cut off from the crane)](#playtest-2026-12-24-cut-off-from-the-crane): 6 open (softlock fixed; the teleport to judge in play; 2 questions)
 - [Playtest 2026-12-24 (rig looks)](#playtest-2026-12-24-rig-looks): 13 open (wrong screw fixed; collar order fixed; roll ring, hand chains, ride board, dock button and leg clamp handles built, to judge in play)
@@ -136,6 +137,64 @@ Text, old → new:
   (Z while the ram is held or moving); "Move the knee axle retaining cap away from the knee ram." (names whatever is in your
   hands as the ram comes over)
 - [ ] After the last swing S does nothing until you let it go. Does that feel right?
+
+## Left leg armour — 2026-12-24
+
+From the playtest: "when leg docking, the leg armor just popped on instantly. i
+assume there is a task to finish the leg construction properly." The left leg
+build now ends with three armour pages: both thigh stays by hand, the inner
+thigh plate by the ridden crane, then its four washers and captive screws. The
+leg can't dock until they are on. Once it hangs in the hip and the leg rig is
+home, five more go on at the gantry before the sole pallet goes back: both rear
+stays by hand from the rear deck, then the outer plate and the two rear plates
+by the ridden crane. While any of them is on, the hip pins stay in. Automated:
+real clicks fit the stays and the inner plate (their pickup and the walk are
+supplied), and the outer plate is ridden in and screwed on by real input. Not
+yet played by a person.
+
+- [ ] **Still appears at docking**, and what each waits for:
+  - LG-200 thigh front: a lower front standing place at the gantry, or a split plate.
+  - LG-260-A/B front outriggers: the beam's brace, which must stay locked while the leg moves, runs through them.
+  - Knee and calf plates (LG-3xx, LG-4xx): not looked at yet; the calf stays and the shroud's cradle have no model.
+  - The whole right leg: waits until the left is settled.
+- [ ] The lower bolts of the rear stays can be reached from few places on the
+  rear deck, most easily crouched. Is that findable?
+- [ ] The outer plate, inner rear plate and outer rear plate stand upright beside
+  the inner plate's stand, with no signs of their own. Easy to tell apart?
+- [ ] Riding them in: over the open upper gantry, down beside the leg, then the
+  last 0.5 m level. The crossing must follow the lane in front of the gantry;
+  cutting the corner stops at the gantry.
+- [ ] A landed crane plate and its screws can't be undone (as with every crane load).
+- [ ] Three crane trips in a row at the gantry: too much of the same?
+- [ ] The stays float off the upper-leg beam (0.28 m): they fit the planned beam
+  model, not today's stand-in. Not hidden on purpose.
+- [ ] Carrying a 1.4 m stay from the parts hall to the leg rig: feel.
+- [ ] Riding the plate in: the last 0.35 m slides in level from the side.
+- [ ] The plate waits upright on two posts closed up behind the right pauldron's
+  stand, signed INNER THIGH PLATE. Is it easy to find?
+- [ ] Pauldron stock moved from the limbs aisle to the start of the head aisle;
+  the limbs aisle's mouth holds the leg armour kit instead.
+- [ ] Older saves can't load (new stock and connections): the game says so and
+  starts fresh.
+
+Text, new: pages "Thigh stays" (Bolt a stay to each side of the upper-leg beam.),
+"Deliver the Inner thigh plate" (Crane LG-215-L from its stand onto the inner
+stay.), "Fasten the Inner thigh plate" (Fit a washer and a captive screw in each
+hole.); parts LG-265-L Outer thigh stay, LG-266-L Inner thigh stay, LG-215-L
+Inner thigh plate, H-24090 M24 × 90 bolt, S-36140 M36 × 140 captive screw; place
+"Thigh plate stand"; shelf label "Leg armour". At the gantry: pages "Rear thigh
+stays" (Bolt a stay to each side of the beam's back.), "Deliver the" and "Fasten
+the" Outer thigh plate, Inner rear thigh plate and Outer rear thigh plate (Crane
+LG-210-L / LG-225-L / LG-220-L from its stand onto the outer / inner rear / outer
+rear stay.); the same names for the parts, plus LG-270-L and LG-271-L rear stays;
+places "Outer thigh plate stand", "Inner rear plate stand", "Outer rear plate
+stand"; refusals "Dock the left leg and fit its hip pins first.", "Drive the leg
+rig out from under the leg first.", "Remove the ‹part› first." Old → new: aisle "Head" (HD) →
+"Pauldrons & head" (PD · HD); "Limbs & torso" loses the PD code.
+- Refusals, old → new: "Remove the outer rear thigh plate first." (raising the leg
+  tower, or pulling a hip pin, once a crane plate is on) → "Carry on with the build:
+  the outer rear thigh plate can't come off." The same line replaces "Reacquire an
+  authorized support before removing this component.", naming the part.
 
 ## Crane controls beside you — 2026-12-24
 

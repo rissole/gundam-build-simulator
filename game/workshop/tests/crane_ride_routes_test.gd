@@ -103,7 +103,7 @@ func ride_shin() -> bool:
 ## The rider bolts and braces the shin after the crane has gone.
 func bolt_shin() -> void:
 	var owner="left_leg"
-	stages._fill(owner,game.runtime.definition(owner).slots.keys().filter(func(sid):return sid not in ["shin","fork","spar"]))
+	stages._fill(owner,stages.hand_slots(owner))
 	expect(crane.secured(),"bolts fitted after the release secure the shin")
 	var braces=game.equipment.get_equipment("joint_restraints")
 	for fixture in braces.fixtures:

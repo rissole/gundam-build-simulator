@@ -203,7 +203,21 @@ func _broken_gate(key: String, states: Dictionary) -> String:
 	for gate in _gate_index().get(key,[]):
 		if str(game.model.assemblies[gate.owner].slots[gate.slot]).is_empty():continue
 		if Objectives.proves(game,gate.condition) and not Objectives.proves(game,gate.condition,states):
+			var fixed := _fixed_on(gate.owner,gate.slot)
+			if not fixed.is_empty():return "Carry on with the build: the "+_gate_label(gate.owner,fixed)+" can't come off."
 			return "Remove the "+_gate_label(gate.owner,gate.slot)+" first."
+	return ""
+
+## `sid`, or the filled slot fitted over it, that the player can't take off
+## again (a landed crane load): a refusal must not ask for its removal.
+func _fixed_on(owner: String, sid: String) -> String:
+	var slots: Dictionary = game.model.assemblies[owner].slots
+	var over: Array[String] = [sid]
+	for each in over:
+		if game.model.slot_definition(owner,each).get("undo_requires_support","") == "crane_rigging":return each
+		for other in slots:
+			if other in over or str(slots[other]).is_empty():continue
+			if each in game.model.slot_definition(owner,str(other)).get("requires",[]):over.append(str(other))
 	return ""
 
 ## A control may not leave a state that a filled slot's gate depends on.

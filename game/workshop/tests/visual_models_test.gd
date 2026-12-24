@@ -44,8 +44,17 @@ func run() -> void:
 	expect(attached.size() == 1 and attached[0].slot == "spar" and attached[0].parent_assembly == "pelvis","left leg shows the thigh armour on the spar only once mounted on the pelvis")
 	var right: Array = Models.attachments(data,"right_leg")
 	var lefts: Array = Models.attachments(data,"left_leg")
+	# Left armour fitted as real parts has left the left attachment only.
+	var built: Dictionary = {}
+	for uid in JSON.parse_string(FileAccess.get_file_as_string("res://assets/leg-armour.json")).sources:built[data.instances[uid].node] = data.instances[uid].source
+	var shown_nodes := func(entry: Dictionary) -> Array:
+		var names: Array = entry.get("nodes",Models.source_nodes(data,entry.source).keys()).duplicate();names.sort();return names
+	var left_and_built := func(entry: Dictionary) -> Array:
+		var names: Array = shown_nodes.call(entry)
+		if entry.slot == "spar":names += built.keys().filter(func(node):return built[node] == entry.source)
+		names.sort();return names
 	expect(right.size() == lefts.size() and right.all(func(entry):return entry.get("mirror",false) and lefts.any(func(left):
-		return left.source == entry.source and left.slot == entry.slot and left.get("nodes",[]) == entry.get("nodes",[]) and left.milestone == entry.milestone and left.parent_assembly == entry.parent_assembly and entry.id == left.id.replace("-left","-right"))),
+		return left.source == entry.source and left.slot == entry.slot and left_and_built.call(left) == shown_nodes.call(entry) and left.milestone == entry.milestone and left.parent_assembly == entry.parent_assembly and entry.id == left.id.replace("-left","-right"))),
 		"the right leg shows each left-leg attachment mirrored on the same slot "+str(right.map(func(entry):return entry.id)))
 	var bad: Dictionary = data.duplicate(true)
 	bad.attachments = [bad.attachments[0]]
@@ -61,7 +70,8 @@ func run() -> void:
 
 	# First build: individual pieces until the worker merge lands, then merged.
 	var groups: Dictionary = {}
-	for node in thigh.values():
+	var drawn: Array = attached[0].nodes.map(func(name):return thigh[name])
+	for node in drawn:
 		var group_name := str(node.extras.merge_group)
 		if not groups.has(group_name):groups[group_name] = {}
 		for surface in node.mesh.get_surface_count():
@@ -70,7 +80,7 @@ func run() -> void:
 	var container := Models.build_attachment(data,attached[0])
 	root.add_child(container)
 	var meshes := func(node: Node) -> Array:return node.get_children().filter(func(child):return child is MeshInstance3D)
-	expect(container.has_meta(Models.VISUAL_ONLY_META) and meshes.call(container).size() == instances and container.has_node("MergeWait"),"first build shows every instance while its merge runs")
+	expect(container.has_meta(Models.VISUAL_ONLY_META) and meshes.call(container).size() == drawn.size() and container.has_node("MergeWait"),"first build shows every instance while its merge runs")
 	expect(meshes.call(container).all(func(piece):return range(piece.get_surface_override_material_count()).all(func(i):return piece.get_surface_override_material(i) == null)),"kit materials are surface materials, not overrides")
 	var deadline := Time.get_ticks_msec()+20000
 	while container.has_node("MergeWait") and Time.get_ticks_msec() < deadline:await process_frame

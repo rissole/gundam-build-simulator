@@ -53,8 +53,11 @@ CSV must drop its "Shin flange" rows (foot author).
    because their lower ends (X±0.44, Z4.30) would block it coming down; LG-01
    [open question 36](../../models/leg-lg01/OPEN_QUESTIONS.md) resolved it the
    same way. The engines come after the cylinder bodies and the services.
-2. **Armour goes on at the rig, except the thigh front plate LG-200.** LG-200 goes
-   on at the gantry after the hip pages. Reasons and risks are
+2. **Armour goes on at the rig, except some thigh plates.** The front plate
+   LG-200 goes on at the gantry after the hip pages. So do the outer and rear
+   plates LG-210, LG-220 and LG-225 and the rear stays LG-270 and LG-271, once
+   the leg rig is home (measured and built on the left leg, 2026-12-24).
+   Reasons and risks are
    [below](#armour-before-or-after-docking).
 3. **The turnover sets the rhythm.** The work goes roll 0 (front up) → roll 180
    (rear up, raised) → roll 0, lowered → roll 180, raised → roll 0, lowered. The
@@ -158,7 +161,11 @@ S05–S06 against S07–S16, and the hip-end fittings against the knee.
 ## Armour before or after docking
 
 **Decision: fit all armour at the rig except LG-200, with its 4 captive M36 and 4
-rib ties (D04–D05).** LG-200 goes on at the gantry after the hip's release gate
+rib ties (D04–D05), and LG-210, LG-220, LG-225, LG-270 and LG-271.** Those five
+moved to the gantry on 2026-12-24: the leg clamps hold the thigh's outer side and
+rear at the rig, and with them open only the foot clamp holds the leg. They
+go on by crane and by hand from the decks, before the sole pallet goes back.
+[build-steps.csv](build-steps.csv) still lists them at the rig. LG-200 goes on at the gantry after the hip's release gate
 HL-18 (ring, cage, six pins, three locks) and the U-loop coupling HL-17.
 
 Reasons:
@@ -402,9 +409,9 @@ plus stores walks.
 - **Brace rule:** `braced` accepts locked knee cylinders. The flange brace is no
   longer required once the flange is bolted (A00). For lift and roll it also
   includes the ankle braces ([knee restraint](#knee-restraint)).
-- **Outer side plates:** LG-210-L and LG-410-L go on and come off with the heads
-  gripping and the clamps released, because the deployed struts sit in their
-  1.2 m pull zone (holder H4). GRAB follows.
+- **Outer side plates:** LG-410-L goes on and comes off with the heads gripping
+  and the clamps released, because the deployed struts sit in its 1.2 m pull
+  zone (holder H4). GRAB follows. LG-210-L goes on at the gantry instead.
 - **Milestones:** `dock_ready` (D01's prerequisites) replaces `structural_ready`
   for travel and rise. Travel also needs the heads parked, the strongback-side
   gallery at STOW and the clamps engaged. Index (D02) needs no gallery state. Tilt and rise happen at the tower at each bay stop,

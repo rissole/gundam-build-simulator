@@ -145,6 +145,7 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,rail.active_assembly==owner and rail.can_construct(),"Return the active "+owner+" leg rig to its construction pose.")
 		"right_leg_build":
 			_leg_secured(errors,"left")
+			_need(errors,model.milestone("left_leg","gantry_armour"),"Finish the left thigh's armour at the gantry.")
 			_holder_home(errors)
 			_carrier_home(errors)
 			_need(errors,rail.active_assembly=="right_leg" and rail.can_construct(),"Select the right build on the returned leg rig.")
@@ -548,6 +549,17 @@ func _pelvis() -> String:
 		if not error.is_empty():return error
 	return _park()
 
+## A leg's crane trips after its foot, in order; the right leg's armour is not
+## built yet.
+static func leg_trips(side: String) -> Array:
+	return ["shin","fork","spar","inner_cheek"] if side=="left" else ["shin","fork","spar"]
+
+## Connections the player fills by hand: no crane or machine brings the part.
+## `docked`: those fitted on the hanging leg (author_leg_armour.py `docked`).
+func hand_slots(owner: String, docked: bool = false) -> Array:
+	var slots: Dictionary=game.runtime.definition(owner).slots
+	return slots.keys().filter(func(sid):return not slots[sid].get("support_required",false) and (slots[sid].get("access_policy","")=="mounted")==docked)
+
 func _leg_build(side: String) -> String:
 	var owner=side+"_leg";var crane=_equipment("service_crane")
 	# The left foot was built on the foot rig; only the right foot rides the
@@ -563,10 +575,10 @@ func _leg_build(side: String) -> String:
 	var carrier=_equipment("foot_carrier");var rail=_equipment("leg_rail")
 	error=dock_foot(carrier)
 	if not error.is_empty():return error
-	for task in ["shin","fork","spar"]:
+	for task in leg_trips(side):
 		error=_transfer(task if side=="left" else "right_"+task)
 		if not error.is_empty():return error
-		_fill(owner,game.runtime.definition(owner).slots.keys().filter(func(sid):return sid not in ["shin","fork","spar"]))
+		_fill(owner,hand_slots(owner))
 		if not crane.secured():return owner+" "+task+": Supplied structural fastening did not secure the load."
 		var braces=_equipment("joint_restraints")
 		for fixture in braces.fixtures:
@@ -588,7 +600,22 @@ func _leg_build(side: String) -> String:
 			if not error.is_empty():return error
 	return ""
 
-func _leg_dock(side: String) -> String:
+## The plates that go on the hanging leg once the rig is out from under it.
+func hang_armour(side: String) -> String:
+	var owner: String=side+"_leg"
+	_fill(owner,hand_slots(owner,true))
+	var tasks: Dictionary=_equipment("service_crane").tasks
+	for task in tasks:
+		if tasks[task].owner!=owner or tasks[task].slot.is_empty() or game.model.slot_definition(owner,tasks[task].slot).get("access_policy","")!="mounted" or not str(game.model.assemblies[owner].slots[tasks[task].slot]).is_empty():continue
+		var error: String=_transfer(task)
+		if not error.is_empty():return owner+" "+task+": "+error
+		_fill(owner,hand_slots(owner,true))
+		error=_park()
+		if not error.is_empty():return owner+" "+task+": "+error
+	return "" if game.model.milestone(owner,"gantry_armour") else owner+": its gantry armour is not complete."
+
+## `hang`: whether the hanging leg's armour and the pallet's way home follow.
+func _leg_dock(side: String, hang: bool = true) -> String:
 	var rail=_equipment("leg_rail");var carrier=_equipment("foot_carrier")
 	# D01: heads park (the headstock, and the tailstock AWAY with the pallet).
 	var error="" if rail.headstock<=rail.EPS else head_stroke(rail,"park")
@@ -619,8 +646,9 @@ func _leg_dock(side: String) -> String:
 	if error.is_empty():error=index_to(rail,rail.spec.station_x)
 	if not error.is_empty():return error
 	if not rail.at_home():return side+" leg release: The empty leg rig did not return home."
-	if side=="right":return ""
-	error=grab_next_leg(rail)
+	if side=="right" or not hang:return ""
+	error=hang_armour(side)
+	if error.is_empty():error=grab_next_leg(rail)
 	# Foot T06: the tailstock returns the pallet to the seat; the foot rig runs
 	# in low (lift, drive, turn), lifts up to the pallet and drives onto it (the
 	# bolts shoot); the fork opens and it carries the pallet home (turn back,

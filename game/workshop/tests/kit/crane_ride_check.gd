@@ -95,8 +95,9 @@ func fly_legs(legs: Array, label: String) -> bool:
 ## platform's switch, lift, across, land, seat, release and lift away; with `away`, the empty deck then moves that far and sets down on the
 ## floor. The rider steps off at the console. With `via_z` the empty hook
 ## crosses along that z (the transfer lane), as a rider steers a long
-## member's spreader round the gantry's lift guides.
-func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO) -> bool:
+## member's spreader round the gantry's lift guides. The load crosses at least
+## at `cross_y`, and along the lane too, for a landing among the gantry's decks.
+func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO, cross_y: float = 0.0) -> bool:
 	var label: String=key+" ride: "
 	expect(crane.next_route()==key,label+"it is the next pickup: "+crane.next_route())
 	var error: String=await teleport_to_crane()
@@ -121,9 +122,11 @@ func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO) -
 	if not ride.carrying():return false
 	var land: Vector3=crane.route[crane.route.size()-3].origin
 	var at: Vector3=ride.load_frame.origin
-	var high: float=maxf(land.y,at.y)
-	if not await fly_legs([[Vector3(at.x,high,at.z),"the loaded rise"],[Vector3(land.x,high,land.z),"the loaded crossing"],
-			[land,"the loaded descent to the landing"]],label):return false
+	var high: float=maxf(maxf(land.y,at.y),cross_y)
+	legs=[[Vector3(at.x,high,at.z),"the loaded rise"]]
+	if cross_y>0.0 and not is_nan(via_z):legs+=[[Vector3(at.x,high,via_z),"the loaded turn into the lane"],[Vector3(land.x,high,via_z),"the loaded crossing along the lane"]]
+	legs+=[[Vector3(land.x,high,land.z),"the loaded crossing"],[land,"the loaded descent to the landing"]]
+	if not await fly_legs(legs,label):return false
 	await board()
 	expect(ride.in_landing_zone(),label+"the load hangs in its landing zone")
 	await hold(KEY_C,func():return crane._installed() and crane.motion.is_empty(),1500)
@@ -157,7 +160,7 @@ func engage(label: String) -> bool:
 
 ## A leg member's bolts, then its braces, as the leg build does after its seat.
 func secure_member(owner: String, task: String) -> bool:
-	stages._fill(owner,game.runtime.definition(owner).slots.keys().filter(func(sid):return sid not in ["shin","fork","spar"]))
+	stages._fill(owner,stages.hand_slots(owner))
 	expect(crane.secured(),owner+" "+task+": the supplied bolts secure it")
 	var braces=game.equipment.get_equipment("joint_restraints")
 	for fixture in braces.fixtures:

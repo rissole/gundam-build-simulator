@@ -7,6 +7,8 @@ const FOOT_CONTENT = "res://assets/foot-build-content.json"
 ## The frame-up hip build (rig side): an overlay on the robot content, generated
 ## by tools/author_hip_build.py from design/torso/hip-build-steps.csv.
 const HIP = "res://assets/hip-workshop.json"
+## The left leg's armour as real parts (tools/author_leg_armour.py).
+const LEG_ARMOUR = "res://assets/leg-armour.json"
 
 static func scenario() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://assets/heel-pads.json"))
@@ -90,6 +92,7 @@ static func load_workshop() -> Dictionary:
 	leg_content.parts.append_array(room.items)
 	leg_content.parents.append_array(room.parents)
 	_apply_hip(data,leg_content)
+	_apply_leg_armour(data,leg_content)
 	config.parts.append_array(leg_content.parts)
 	config.builds.append_array(leg_content.get("builds",[]))
 	config.builds.append_array(room.builds)
@@ -142,3 +145,15 @@ static func _apply_hip(data: Dictionary, content: Dictionary) -> void:
 	content.hip_kit_rotations = hip.kit_rotations
 	content.equipment.hip_rig = hip.equipment
 	content.equipment.parts.merge(hip.crane_parts,true)
+
+## Leg armour fitted by hand and by crane: its plates, their bolts, the crane
+## plate's stand and the left leg's added slots and pages.
+static func _apply_leg_armour(data: Dictionary, content: Dictionary) -> void:
+	var armour: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LEG_ARMOUR))
+	apply_definitions(data,armour)
+	content.sources.merge(armour.sources,true)
+	content.parts.append_array(armour.items)
+	content.supports.merge(armour.supports,true)
+	for field in armour.crane_rigging:content.supports.crane_rigging[field].append_array(armour.crane_rigging[field])
+	content.equipment.parts.merge(armour.crane_parts,true)
+	content.robot.security_slots.merge(armour.security_slots,true)

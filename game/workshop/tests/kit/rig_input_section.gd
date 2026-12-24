@@ -446,7 +446,7 @@ func drag_refused(action: String, shift: Vector3, reason: String, label: String)
 func supply_member(owner: String, task: String) -> bool:
 	var error: String=stages._transfer(task)
 	if error.is_empty():
-		stages._fill(owner,game.runtime.definition(owner).slots.keys().filter(func(sid):return sid not in ["shin","fork","spar"]))
+		stages._fill(owner,stages.hand_slots(owner))
 		var braces=game.equipment.get_equipment("joint_restraints")
 		var member: String=task.trim_prefix("right_")
 		for fixture in braces.fixtures:

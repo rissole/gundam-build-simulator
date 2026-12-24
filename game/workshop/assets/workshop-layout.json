@@ -25,7 +25,11 @@
         "foot_cradle",
         "shin",
         "fork",
-        "spar"
+        "spar",
+        "inner_cheek",
+        "outer_cheek",
+        "rear_inner_plate",
+        "rear_outer_plate"
       ],
       "empty_pallet",
       "right_foot",
@@ -1328,6 +1332,142 @@
               0.4
             ]
           ]
+        },
+        "inner_cheek": {
+          "side": [
+            0,
+            0,
+            1
+          ],
+          "offset": 3.7,
+          "deck_y": -1.72,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": [
+            [
+              0.35,
+              -0.2,
+              -1.0
+            ],
+            [
+              0.35,
+              -0.2,
+              1.0
+            ]
+          ]
+        },
+        "outer_cheek": {
+          "side": [
+            0,
+            0,
+            1
+          ],
+          "offset": 3.7,
+          "deck_y": -1.35,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": [
+            [
+              -0.8459,
+              -0.0685,
+              -0.9243
+            ],
+            [
+              -0.8459,
+              -0.0685,
+              -1.5243
+            ]
+          ]
+        },
+        "rear_inner_plate": {
+          "side": [
+            -1,
+            0,
+            0
+          ],
+          "offset": 3.1,
+          "deck_y": -1.45,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": [
+            [
+              -0.3078,
+              -0.2145,
+              0.7618
+            ],
+            [
+              0.3422,
+              -0.2145,
+              0.7618
+            ]
+          ]
+        },
+        "rear_outer_plate": {
+          "side": [
+            -1,
+            0,
+            0
+          ],
+          "offset": 3.2,
+          "deck_y": -1.45,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": [
+            [
+              -0.4173,
+              -0.216,
+              0.7618
+            ],
+            [
+              0.3327,
+              -0.216,
+              0.7618
+            ]
+          ]
         }
       }
     },
@@ -1500,6 +1640,30 @@
           "heavy_rack_bearing",
           "heavy_rack_yoke",
           "heavy_rack_cradle"
+        ]
+      },
+      "thigh_plate_stand": {
+        "title": "Thigh plate stand",
+        "supports": [
+          "thigh_plate_stand"
+        ]
+      },
+      "outer_thigh_plate_stand": {
+        "title": "Outer thigh plate stand",
+        "supports": [
+          "outer_thigh_plate_stand"
+        ]
+      },
+      "rear_inner_plate_stand": {
+        "title": "Inner rear plate stand",
+        "supports": [
+          "rear_inner_plate_stand"
+        ]
+      },
+      "rear_outer_plate_stand": {
+        "title": "Outer rear plate stand",
+        "supports": [
+          "rear_outer_plate_stand"
         ]
       }
     },
@@ -6779,6 +6943,599 @@
           ],
           "distance": 0.08
         }
+      },
+      "inner_cheek": {
+        "support": "crane_rigging",
+        "source_support": "thigh_plate_stand",
+        "load_uid": "LG-215-L__001",
+        "owner": "left_leg",
+        "slot": "inner_cheek",
+        "title": "Inner thigh plate",
+        "secured": {
+          "milestone": "inner_cheek_secured"
+        },
+        "console_position": [
+          7.8,
+          0,
+          22.8
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "plate_near": [
+            0.0019,
+            -0.8285,
+            -0.486
+          ],
+          "plate_far": [
+            0.1109,
+            0.7715,
+            -0.41
+          ]
+        },
+        "rack_contacts": [
+          [
+            -0.0161,
+            -0.2785,
+            0.488
+          ],
+          [
+            -0.0081,
+            0.8715,
+            0.504
+          ]
+        ],
+        "receiver_equipment": "leg_rail",
+        "up_y": 6.88,
+        "source_pose": {
+          "position": [
+            -8.5,
+            1.05,
+            9.36
+          ],
+          "rotation_degrees": [
+            90,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            14.9031,
+            2.019,
+            16.5285
+          ],
+          "rotation_degrees": [
+            90,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            -1,
+            0,
+            0
+          ],
+          "distance": 0.35
+        },
+        "route_positions": [
+          [
+            -8.5,
+            1.05,
+            9.36
+          ],
+          [
+            -8.5,
+            6.2,
+            9.36
+          ],
+          [
+            15.2531,
+            6.2,
+            16.5285
+          ],
+          [
+            15.2531,
+            2.019,
+            16.5285
+          ],
+          [
+            14.9031,
+            2.019,
+            16.5285
+          ]
+        ]
+      },
+      "outer_cheek": {
+        "support": "crane_rigging",
+        "source_support": "outer_thigh_plate_stand",
+        "load_uid": "LG-210-L__001",
+        "owner": "left_leg",
+        "slot": "outer_cheek",
+        "title": "Outer thigh plate",
+        "secured": {
+          "milestone": "outer_cheek_secured"
+        },
+        "console_position": [
+          7.8,
+          0,
+          22.8
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "plate_front": [
+            -0.2449,
+            1.0715,
+            -0.3243
+          ],
+          "plate_rear": [
+            -0.0889,
+            1.0715,
+            0.2757
+          ]
+        },
+        "rack_contacts": [
+          [
+            0.1041,
+            -1.3774,
+            -0.3043
+          ],
+          [
+            0.1041,
+            -1.1895,
+            0.1257
+          ]
+        ],
+        "receiver_equipment": "leg_rail",
+        "up_y": 20.2285,
+        "magnetic_normal": [
+          -1,
+          0,
+          0
+        ],
+        "spreader_points": [
+          [
+            0,
+            0,
+            -0.3
+          ],
+          [
+            0,
+            0,
+            0.3
+          ]
+        ],
+        "rig_center_offset": [
+          -0.75,
+          0,
+          0
+        ],
+        "rig_clearance": 1.3,
+        "sweep_rig": true,
+        "mate_top_level": true,
+        "sign": false,
+        "source_pose": {
+          "position": [
+            -7.83,
+            1.5774,
+            10.16
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            10.9959,
+            8.5285,
+            26.3243
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -7.83,
+            1.5774,
+            10.16
+          ],
+          [
+            -7.83,
+            17.2285,
+            10.16
+          ],
+          [
+            -7.83,
+            17.2285,
+            13.0
+          ],
+          [
+            10.4959,
+            17.2285,
+            13.0
+          ],
+          [
+            10.4959,
+            17.2285,
+            26.3243
+          ],
+          [
+            10.4959,
+            9.4285,
+            26.3243
+          ],
+          [
+            10.4959,
+            8.5285,
+            26.3243
+          ],
+          [
+            10.9959,
+            8.5285,
+            26.3243
+          ]
+        ],
+        "rack_ties": [
+          {
+            "center": [
+              -7.7259,
+              0.06,
+              9.61875
+            ],
+            "size": [
+              0.12,
+              0.12,
+              1.3339
+            ]
+          },
+          {
+            "center": [
+              -8.121,
+              0.06,
+              9.01665
+            ],
+            "size": [
+              0.7902,
+              0.12,
+              0.12
+            ]
+          }
+        ]
+      },
+      "rear_inner_plate": {
+        "support": "crane_rigging",
+        "source_support": "rear_inner_plate_stand",
+        "load_uid": "LG-225-L__001",
+        "owner": "left_leg",
+        "slot": "rear_inner_plate",
+        "title": "Inner rear thigh plate",
+        "secured": {
+          "milestone": "rear_inner_plate_secured"
+        },
+        "console_position": [
+          7.8,
+          0,
+          22.8
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "plate_left": [
+            -0.2078,
+            0.8255,
+            0.1168
+          ],
+          "plate_right": [
+            0.0922,
+            0.8255,
+            0.1168
+          ]
+        },
+        "rack_contacts": [
+          [
+            -0.1078,
+            -1.2285,
+            -0.0182
+          ],
+          [
+            0.1522,
+            -1.2285,
+            -0.0582
+          ]
+        ],
+        "receiver_equipment": "leg_rail",
+        "up_y": 20.3745,
+        "magnetic_normal": [
+          0,
+          0,
+          1
+        ],
+        "spreader_points": [
+          [
+            -0.15,
+            0,
+            0
+          ],
+          [
+            0.15,
+            0,
+            0
+          ]
+        ],
+        "rig_center_offset": [
+          0.25,
+          0,
+          0.45
+        ],
+        "rig_clearance": 1.6,
+        "sweep_rig": true,
+        "mate_top_level": true,
+        "sign": false,
+        "source_pose": {
+          "position": [
+            -7.83,
+            1.4285,
+            9.38
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            12.4078,
+            8.6745,
+            26.8182
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -7.83,
+            1.4285,
+            9.38
+          ],
+          [
+            -7.83,
+            17.3745,
+            9.38
+          ],
+          [
+            -7.83,
+            17.3745,
+            13.0
+          ],
+          [
+            12.4078,
+            17.3745,
+            13.0
+          ],
+          [
+            12.4078,
+            17.3745,
+            27.3182
+          ],
+          [
+            12.4078,
+            9.5745,
+            27.3182
+          ],
+          [
+            12.4078,
+            8.6745,
+            27.3182
+          ],
+          [
+            12.4078,
+            8.6745,
+            26.8182
+          ]
+        ]
+      },
+      "rear_outer_plate": {
+        "support": "crane_rigging",
+        "source_support": "rear_outer_plate_stand",
+        "load_uid": "LG-220-L__001",
+        "owner": "left_leg",
+        "slot": "rear_outer_plate",
+        "title": "Outer rear thigh plate",
+        "secured": {
+          "milestone": "rear_outer_plate_secured"
+        },
+        "console_position": [
+          7.8,
+          0,
+          22.8
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "plate_left": [
+            -0.1673,
+            0.824,
+            0.1168
+          ],
+          "plate_right": [
+            0.1827,
+            0.824,
+            0.1168
+          ]
+        },
+        "rack_contacts": [
+          [
+            -0.1673,
+            -1.23,
+            -0.0382
+          ],
+          [
+            0.0827,
+            -1.23,
+            -0.0382
+          ]
+        ],
+        "receiver_equipment": "leg_rail",
+        "up_y": 20.376,
+        "magnetic_normal": [
+          0,
+          0,
+          1
+        ],
+        "spreader_points": [
+          [
+            -0.18,
+            0,
+            0
+          ],
+          [
+            0.18,
+            0,
+            0
+          ]
+        ],
+        "rig_center_offset": [
+          0.4,
+          0,
+          0.55
+        ],
+        "rig_clearance": 1.6,
+        "sweep_rig": true,
+        "mate_top_level": true,
+        "sign": false,
+        "source_pose": {
+          "position": [
+            -7.83,
+            1.43,
+            8.99
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            11.3673,
+            8.676,
+            26.8182
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -7.83,
+            1.43,
+            8.99
+          ],
+          [
+            -7.83,
+            17.376,
+            8.99
+          ],
+          [
+            -7.83,
+            17.376,
+            13.0
+          ],
+          [
+            11.8673,
+            17.376,
+            13.0
+          ],
+          [
+            11.8673,
+            17.376,
+            27.3182
+          ],
+          [
+            11.8673,
+            8.676,
+            27.3182
+          ],
+          [
+            11.3673,
+            8.676,
+            27.3182
+          ],
+          [
+            11.3673,
+            8.676,
+            26.8182
+          ]
+        ]
       }
     }
   },
@@ -8512,8 +9269,8 @@
         {
           "id": "head",
           "n": 6,
-          "title": "Head",
-          "codes": "HD",
+          "title": "Pauldrons & head",
+          "codes": "PD · HD",
           "colour": "#9c86cc",
           "width": 2.85,
           "x0": -11.5,
@@ -8526,7 +9283,7 @@
           "id": "limbs_torso",
           "n": 5,
           "title": "Limbs & torso",
-          "codes": "LG · CH · BP · SH · PD",
+          "codes": "LG · CH · BP · SH",
           "colour": "#6fb39d",
           "width": 2.85,
           "x0": -7.45,
@@ -9515,6 +10272,52 @@
         },
         {
           "section": "limbs_torso",
+          "face": "east",
+          "type": "d",
+          "families": [
+            "H-24090",
+            "S-36140",
+            "S-24090"
+          ],
+          "label": "Leg armour",
+          "x0": -4.6,
+          "x1": -4.0,
+          "z0": -1.85,
+          "z1": -1.05,
+          "facing": "west"
+        },
+        {
+          "section": "limbs_torso",
+          "face": "east",
+          "type": "L",
+          "families": [
+            "LG-265-L",
+            "LG-266-L"
+          ],
+          "label": null,
+          "x0": -4.6,
+          "x1": -4.0,
+          "z0": -3.45,
+          "z1": -1.85,
+          "facing": "west"
+        },
+        {
+          "section": "limbs_torso",
+          "face": "east",
+          "type": "L",
+          "families": [
+            "LG-270-L",
+            "LG-271-L"
+          ],
+          "label": null,
+          "x0": -4.6,
+          "x1": -4.0,
+          "z0": -5.05,
+          "z1": -3.45,
+          "facing": "west"
+        },
+        {
+          "section": "limbs_torso",
           "face": "west",
           "type": "d",
           "families": [
@@ -9683,7 +10486,7 @@
           "facing": "west"
         },
         {
-          "section": "limbs_torso",
+          "section": "head",
           "face": "east",
           "type": "d",
           "families": [
@@ -9691,28 +10494,28 @@
             "PD-H20120-B"
           ],
           "label": "Pauldrons",
-          "x0": -4.6,
-          "x1": -4.0,
-          "z0": -6.65,
-          "z1": -5.85,
+          "x0": -8.65,
+          "x1": -8.05,
+          "z0": -1.85,
+          "z1": -1.05,
           "facing": "west"
         },
         {
-          "section": "limbs_torso",
+          "section": "head",
           "face": "east",
           "type": "P",
           "families": [
             "PD-100-A"
           ],
           "label": null,
-          "x0": -4.6,
-          "x1": -4.0,
-          "z0": -5.85,
-          "z1": -4.25,
+          "x0": -8.65,
+          "x1": -8.05,
+          "z0": -3.45,
+          "z1": -1.85,
           "facing": "west"
         },
         {
-          "section": "limbs_torso",
+          "section": "head",
           "face": "east",
           "type": "L",
           "families": [
@@ -9720,10 +10523,10 @@
             null
           ],
           "label": null,
-          "x0": -4.6,
-          "x1": -4.0,
-          "z0": -4.25,
-          "z1": -2.65,
+          "x0": -8.65,
+          "x1": -8.05,
+          "z0": -5.05,
+          "z1": -3.45,
           "facing": "west"
         },
         {
@@ -10133,6 +10936,26 @@
           0,
           90,
           0
+        ],
+        "LG-265-L": [
+          0,
+          0,
+          90
+        ],
+        "LG-266-L": [
+          -90,
+          180,
+          90
+        ],
+        "LG-270-L": [
+          0,
+          0,
+          90
+        ],
+        "LG-271-L": [
+          0,
+          0,
+          90
         ],
         "PD-100-A": [
           9,

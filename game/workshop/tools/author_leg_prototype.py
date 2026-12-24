@@ -933,6 +933,8 @@ def generated_chapters(chapters, recipes):
     for chapter in chapters:
         steps = []
         for owner, index, *rest in chapter.get("steps", []):
+            if owner == "left_leg" and chapter["id"] in ("left_leg_build", "left_leg_dock") and index >= len(live.get(owner, recipes[owner]["manual"])):
+                continue  # author_leg_armour.py's manual_append
             if owner in recipes and index >= len(recipes[owner]["manual"]):
                 # author_hip_build.py's manual_append: the hip chapters and its
                 # gantry-side armour pages at the end of each dock (HL/HR-19/20).

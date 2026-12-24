@@ -116,7 +116,7 @@ ATTACHMENT_IDS = {"hip-armour-front": "hip-front-guards"}
 FIXED_SLOT = {"thigh-armour-left": "spar", "calf-armour-left": "shin", "hip-armour-front": "frame"}
 SLOT_BY_MOTION = {"thigh": "spar", "shin": "shin"}
 HARDWARE = re.compile(r"^(LG-|PV-)?[HWS]-?\d")
-CONTENT_SPACES = [("hip-workshop.json", "hip"), ("leg-prototype-content.json", "leg"), ("robot-content.json", "robot")]
+CONTENT_SPACES = [("hip-workshop.json", "hip"), ("leg-prototype-content.json", "leg"), ("leg-armour.json", "leg"), ("robot-content.json", "robot")]
 
 
 def normal(family):
@@ -411,6 +411,10 @@ def build(bounds):
     rows = classify(bounds)
     instances, unmapped, attachments = {}, {}, []
     joined = set()   # DRAWN_WITH instances; a GLB's rows sort the part before them
+    # Left-leg armour fitted as real parts leaves the left attachment; the right
+    # leg has no such parts yet, so its mirrored attachment still shows them.
+    fitted = set(json.loads((PROJECT / "assets" / "leg-armour.json").read_text())["sources"])
+    mirror_nodes = {}
     for sid in ORDER:
         if sid in ATTACH:
             attached = {b for b, r in rows[sid].items() if r["status"] == "new" and not HARDWARE.match(r["part_id"])}
@@ -427,11 +431,18 @@ def build(bounds):
                 motion = (owner or rows[sid][base])["motion"]
                 groups[FIXED_SLOT.get(sid) or SLOT_BY_MOTION[motion]].append(base)
             whole = len(attached) == len(rows[sid]) and len(groups) == 1
+            built = collections.defaultdict(list)
+            for base, row in rows[sid].items():
+                if row["status"] == "mapped" and row["source"] in fitted:
+                    owner = rows[sid].get(row["owner"]) if HARDWARE.match(row["part_id"]) else None
+                    built[FIXED_SLOT.get(sid) or SLOT_BY_MOTION[(owner or row)["motion"]]].append(base)
             for slot, nodes in sorted(groups.items()):
                 entry = {"id": ATTACHMENT_IDS.get(sid, sid) if len(groups) == 1 else "%s-%s" % (sid, {"spar": "thigh", "shin": "shin"}[slot]),
                          "source": sid, **ATTACH[sid], "slot": slot}
                 if not whole:
                     entry["nodes"] = nodes
+                if built[slot]:
+                    mirror_nodes[entry["id"]] = None if len(nodes) + len(built[slot]) == len(rows[sid]) else sorted(nodes + built[slot])
                 attachments.append(entry)
         for base, row in rows[sid].items():
             if row["status"] == "mapped":
@@ -449,7 +460,12 @@ def build(bounds):
     instances.update(mirrors)
     for entry in list(attachments):
         if entry["assembly"] in MIRROR_ASSEMBLIES:
-            attachments.append(dict(entry, id=mirror_id(entry["id"]), assembly=MIRROR_ASSEMBLIES[entry["assembly"]], mirror=True))
+            twin = dict(entry, id=mirror_id(entry["id"]), assembly=MIRROR_ASSEMBLIES[entry["assembly"]], mirror=True)
+            if entry["id"] in mirror_nodes:
+                twin.pop("nodes", None)
+                if mirror_nodes[entry["id"]] is not None:
+                    twin["nodes"] = mirror_nodes[entry["id"]]
+            attachments.append(twin)
     sources = {}
     for sid, (_, _, fields) in SOURCES.items():
         sources[sid] = {"path": "res://assets/robot-look/%s.glb" % sid, **fields}

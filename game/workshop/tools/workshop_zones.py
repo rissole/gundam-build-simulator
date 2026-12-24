@@ -305,6 +305,18 @@ def units(layout, hip):
     zs = [at[2] + c[2] for c in cradle["rack_contacts"]]
     unit("cradle_rack", "foot").add((min(xs) - .1, max(xs) + .1, min(zs) - .1, max(zs) + .1), .6)
 
+    for stand in hall["stands"]:  # the pauldrons standing on them reach past their posts
+        unit("pauldron_stores", "stores").add(rect(stand["x"], stand["z"], stand["w"], stand["d"]), 1.0)
+    plate = layout["crane"]["tasks"].get("inner_cheek")
+    if plate:  # upright on its posts, lying along z (leg-armour.json)
+        at = plate["source_pose"]["position"]
+        unit("thigh_plate_stand", "stores").add(rect(at[0], at[2], .5, 2.76), 1.7)
+    for key, w, d in (("outer_cheek", .56, 1.13), ("rear_inner_plate", .58, .34), ("rear_outer_plate", .64, .34)):
+        plate = layout["crane"]["tasks"].get(key)
+        if plate:  # upright beside it, for the hanging leg
+            at = plate["source_pose"]["position"]
+            unit("thigh_plate_stand", "stores").add(rect(at[0], at[2], w, d), 2.96)
+
     rail = W["rail"]
     table = rail["table"]
     gal = rail["galleries"]
