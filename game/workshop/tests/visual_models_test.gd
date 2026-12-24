@@ -46,7 +46,9 @@ func run() -> void:
 	var lefts: Array = Models.attachments(data,"left_leg")
 	# Left armour fitted as real parts has left the left attachment only.
 	var built: Dictionary = {}
-	for uid in JSON.parse_string(FileAccess.get_file_as_string("res://assets/leg-armour.json")).sources:built[data.instances[uid].node] = data.instances[uid].source
+	# With them go the bolts drawn as fixed to one (the engine cradle's).
+	for uid in JSON.parse_string(FileAccess.get_file_as_string("res://assets/leg-armour.json")).sources:
+		for node in [data.instances[uid].node]+data.instances[uid].get("with",[]):built[node] = data.instances[uid].source
 	var shown_nodes := func(entry: Dictionary) -> Array:
 		var names: Array = entry.get("nodes",Models.source_nodes(data,entry.source).keys()).duplicate();names.sort();return names
 	# By model: the right leg shows all that the left shows or has as built parts.
