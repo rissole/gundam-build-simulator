@@ -16,19 +16,20 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | M1 leg model repairs | Modelling | accepted, tests green, on main (batch 2) | `7ccc05a0` | |
 | F4 which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` | `dfa6d8b6` | |
 | S1 shoulder centre 2.20 → 2.45 in five generators, one change | Integration | waiting | | before chest, arms or pauldrons are built |
-| P1 power core: concept sheets | Look | accepted with listed errors; on the user's page | `87ef52ff` | the user |
-| P2 power core: build and controls, for checkpoint 1 | Build Sequence | accepted for the user's page; not modelled: coil ribs and slot walls are the breakdown's to settle | `swarm/P2` | the user |
+| P1 power core: concept sheets | Look | approved by the user, except the rear door (P3) | `87ef52ff` | P3 turn 1, then a door picture |
+| P2 power core: build and controls | Build Sequence | approved by the user, except the rear door | on main | |
+| [P3](P3.md) core with a hinged pressure door | Build Sequence | turn 1 running on `swarm/P3` | | |
 | L2 turning the leg over | Integration | accepted, on main (batch 2); four small refusals go to L1b slice 2 | `a394415c` | |
-| [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | slice 1 (crane trip) built and green on `swarm/L3`, not reviewed; paused for the user's yes on [the bolts](L3-bolts.md) (artifact "Engine cradle bolts"). On yes: eight bolts at roll 78 with walkways LOW, catch from Modelling, stage and page rework, slice 2, then one review and `stage_sequence_test` | `31651cc8` | the user: cradle bolts |
+| [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | user: "whatever's simplest", so four bolts as built. Slice 2 running on `swarm/L3`; then one review and `stage_sequence_test` | `31651cc8` | |
 | L4–L9 | Integration | waiting | | L3, then the plan's order; L4 onwards needs F6's first build slice |
 
 ## Slots on this Mac
 
 | Slot | Booked by |
 | --- | --- |
-| Blender (1) | free |
-| Godot (2; the user playing counts as one) | L2, M1 (one each) |
-| Astra (1) | P1 image run, sandbox on |
+| Blender (1) | L3 (cradle bolts) |
+| Godot (2; the user playing counts as one) | L3, F6 (one each) |
+| Astra (1) | free |
 
 ## Rulings
 
@@ -49,8 +50,9 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 - **Chest front ties** bolt at the top to a fixed rail above the cockpit opening (Z 14.88–15.04), and the collar is one
   ring. Used on the sheets; Build Sequence confirms the rail in the chest breakdown.
 - **Batch 2 is on main** (2026-12-25): M1, L2, F2, F4, F5, P1, P2.
-- **Core page is with the user** (2026-12-25): artifact "Power core direction", two questions: core yes/no, clamps A/B. No answer yet;
-  silence is not a yes. The core breakdown waits for both.
+- **Core direction answered** (user, 2026-12-25): "the parts design is good", but the door sealing the core is a round hinged pressure door with a central-lever,
+  multi-point latch, as on autoclaves, vacuum chambers and submarines ([P3](P3.md)). They didn't mention the clamps: A (turn aside) is my choice, as that rig is open.
+- **Cradle bolts answered** (user, 2026-12-25): "please go with whatever's simplest, i dont care". Four bolts as built; the shield comes on the cradle.
 - **L3 to check when it resumes:** some head, core and backpack crane stops against LG-440's store (the clearance test skips them); old
   saves with shells already on; with the leg raised the tower button says "Drive the leg cart to the bay first." while the cart refuses.
 - **L2 follow-ups:** the roll ring is a plain full circle, not the kit's arc the user approved: show it on a look page.
@@ -99,9 +101,6 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## For the user
 
-**Core direction page (checkpoint 1), at most three questions:** the core's build and look, yes or no (say that Down and the
-lock ring each do two things, and that pushing the heart in uses the braces' grab handle; ask if that is the "tow grip" they
-dropped); clamps A turn aside (recommended; rebuilds both arms, no separate yes needed since 2026-12-25) or B only rise. The core staying still is my pick, listed.
 **Chest direction page (later):** back vents. The user chose vents running down to the hip; the approved chest is too
 narrow below Z 12.60. A (recommended): stop there, as in the approved turnaround. B: angle them inward, where they
 vanish behind the backpack and cross the frame. Also the abdomen's end: A stops
