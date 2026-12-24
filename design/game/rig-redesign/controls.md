@@ -57,6 +57,15 @@ changes or different mechanisms should have a different input, unless it's overl
 - **Foot rig drive:** one push-pull lever, forward and back. It is the only lever on the rig.
 - **Foot rig tip:** a 60° piece of the roll ring on the rig's own cradle.
 - In every foot rig sequence the control then changes from one move to the next.
+- **Clamp beams (approved):** "that one latch is fine for clamp beams, i just imagine it spring
+  loaded." The beams tip up on springs. Opening the rear clamps lets them go: they burst up,
+  slow near the top and settle with a bounce, instead of a steady 8 s hydraulic stroke. This isn't
+  one control for two mechanisms, because the handle only releases them. They draw back down by
+  themselves once the last foot has left, before the crane's arm trip. The branch's own lever and its
+  two manual rows go; visible springs replace the cylinders' look. Build it after the foot rig is
+  merged. It discards the current save, so merge it last and tell the user first.
+- **Dock towers:** a separate Down button was suggested to fit the rule. Not answered; the dock
+  button stays as it is until the user has played it.
 - **Leg clamp handle:** hangs from the lower end of the holder's upright, behind it. Its height was
   calculated, not yet measured in the game: about 2.1 m docked, 0.7 m lying at the leg rig.
 - **Not mentioned, so not agreed:** the foot rig's ring segment, the clatter bar on the shin
