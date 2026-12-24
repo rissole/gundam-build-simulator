@@ -93,7 +93,7 @@ t 0.265-0.285, into the engine's ports.
 
 | Part | Dimensions |
 | --- | --- |
-| LG-506-A | `506A1`, `506A2`, from the noses to the feed manifold's side ports at X ±0.150. Collar plate s ±0.055, w -0.290…-0.180, t 0.320-0.400, with a slot for `ign_u`'s plug. Comes off 0.10 along +t, then -Y |
+| LG-506-A | `506A1`, `506A2`, from the noses to the feed manifold's side ports at X ±0.150. Collar plate s ±0.055, w -0.290…-0.180, t 0.320-0.364, with a slot for `ign_u`'s plug. Comes off 0.029 along +t, 0.13 along +Y, then out along ±X, sloping 1 in 5 toward the foot |
 | LG-506-B | `506B1`, `506B2`, from the front ports (±0.029, Y -0.700, Z 4.560). Rigid end block: noses' stems t 0.285-0.385, grip s ±0.055, t 0.385-0.470, w -0.290…-0.180. Igniter contact Ø0.022 at s 0, w -0.205, t 0.265-0.385. Socket on the grip's +X face, s to 0.080, t 0.435, w -0.240. `withdrawal` = +t; it is fed in along its own route |
 | Parked twin | The block moved 0.080 along +t; the hoses reach it by easing their last 0.35 m, length within 5 mm |
 

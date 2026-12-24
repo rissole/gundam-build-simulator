@@ -1,0 +1,10 @@
+{
+ "moving": 2,
+ "fixed": 425,
+ "solids_failed": [],
+ "contacts": [],
+ "interference": [],
+ "allowed_interference": [],
+ "clearance_mm": {},
+ "failures": []
+}

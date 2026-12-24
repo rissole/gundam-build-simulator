@@ -95,7 +95,8 @@ LG-500,Knee hydraulic manifold,services,service,1,no,gunmetal,gap,provisional 20
 H-12040,M12x40 bolt (knee manifold),services,hardware,4,no,steel,gap,provisional 2026-12-20,knee.md#knee-refinement
 W-12,M12 washer (knee manifold),services,hardware,4,no,steel,gap,provisional 2026-12-20,knee.md#knee-refinement
 LG-501-L,Thigh hydraulic line pair (rigid),services,service,1,yes,steel,gap,provisional 2026-12-20,thigh-and-hip.md#thigh-refinement
-LG-502,Knee cylinder hose pair with fittings,services,service,2,no,black rubber,gap,provisional 2026-12-20,knee.md#knee-refinement
+LG-502-A,Outer knee cylinder hose pair with fittings,services,service,1,no,black rubber,gap,provisional 2026-12-20,knee.md#knee-refinement
+LG-502-B,Inner knee cylinder hose pair with fittings,services,service,1,no,black rubber,gap,provisional 2026-12-20,knee.md#knee-refinement
 LG-503-L,Thigh thruster feed line pair (rigid),services,service,1,yes,steel,gap,provisional 2026-12-20,shin-and-calf.md#calf-thrusters
 LG-504,Knee crossover feed hose pair,services,service,1,no,black rubber,gap,provisional 2026-12-20,shin-and-calf.md#calf-thrusters
 LG-505,Thruster feed manifold,services,service,1,no,gunmetal,hidden,provisional 2026-12-20,shin-and-calf.md#calf-thrusters
@@ -106,9 +107,11 @@ LG-506-B,Lower engine feed hose pair,services,service,1,no,black rubber,hidden,p
 LG-510,Thigh power and data harness with sensor branches,services,electrical,1,no,dark rubber,gap,provisional 2026-12-20,thigh-and-hip.md#thigh-refinement
 LG-511,Knee crossover harness,services,electrical,1,no,dark rubber,gap,provisional 2026-12-20,knee.md#knee-refinement
 LG-512,Shin harness with igniter branches,services,electrical,1,no,dark rubber,hidden,provisional 2026-12-20,shin-and-calf.md#shin-and-calf-refinement
-LG-520,Six-way run clamp block,services,service,3,no,gunmetal,gap,provisional 2026-12-20,../../models/leg-lg01/MODELING_NOTES.md#thigh
-H-12030,M12x30 bolt (six-way clamp blocks),services,hardware,6,no,steel,gap,provisional 2026-12-20,../../models/leg-lg01/MODELING_NOTES.md#thigh
-W-12,M12 washer (six-way clamp blocks),services,hardware,6,no,steel,gap,provisional 2026-12-20,../../models/leg-lg01/MODELING_NOTES.md#thigh
+LG-520-A,Upper run clamp block,services,service,1,no,gunmetal,gap,provisional 2026-12-20,../../models/leg-lg01/MODELING_NOTES.md#thigh
+LG-520-B,Lower run clamp block,services,service,1,no,gunmetal,gap,provisional 2026-12-20,../../models/leg-lg01/MODELING_NOTES.md#thigh
+LG-520-C,Rear run clamp block,services,service,1,no,gunmetal,gap,provisional 2026-12-20,../../models/leg-lg01/MODELING_NOTES.md#thigh
+H-12030,M12x30 bolt (run clamp blocks),services,hardware,6,no,steel,gap,provisional 2026-12-20,../../models/leg-lg01/MODELING_NOTES.md#thigh
+W-12,M12 washer (run clamp blocks),services,hardware,6,no,steel,gap,provisional 2026-12-20,../../models/leg-lg01/MODELING_NOTES.md#thigh
 LG-521,Shin harness clamp,services,service,4,no,gunmetal,hidden,provisional 2026-12-20,shin-and-calf.md#shin-and-calf-refinement
 H-12030,M12x30 bolt (shin harness clamps),services,hardware,4,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#shin-and-calf-refinement
 W-12,M12 washer (shin harness clamps),services,hardware,4,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#shin-and-calf-refinement

@@ -64,7 +64,7 @@ second covers the cradle.
 | H08 | LG-244-L | LG-01: brief 3 | Roll 180, in reach |
 | C01–C05 | LG-440, 442, 444 ×2, LG-505 | LG-440 LG-01, the rest nothing: briefs 2 and 6a | Needs the turnover; new ridden trip and place for C01 |
 | K01–K10 | LG-345/346-A/-B, LG-340 ×2, LG-P95280 ×4, LG-K95 ×4 | LG-01 or nothing: brief 4 | Needs the turnover; carried by hand |
-| V01–V10, V12, V14 | LG-500…504, 510, 511, 520 ×3, LG-230; V14 LG-506-B | Nothing, except LG-230: brief 6a; V14: brief 6b | Needs the turnover |
+| V01–V10, V12, V14 | LG-500…504 (502-A/-B), 510, 511, 520-A/-B/-C, LG-230; V14 LG-506-B | Nothing, except LG-230: brief 6a; V14: brief 6b | Needs the turnover |
 | E01–E06 | LG-450 ×2, LG-506-A/-B | Briefs 5 and 6b | Needs the turnover; carried by hand |
 | D01–D03 | – | – | Work today |
 

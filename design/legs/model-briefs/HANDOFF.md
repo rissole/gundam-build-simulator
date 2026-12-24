@@ -1,23 +1,24 @@
-# Handoff: leg model briefs 6a and 6b
+# Leg models: notes for building them into the game
 
-Both briefs are ready to run. Delete this file once their models are accepted.
+All briefs (1–6b) are modelled and accepted, in `models/leg-3d03/`. The shin and spar are in
+the game. Delete a note once its part is in the game, and this file when none are left.
 
-## Not proven
+- **Pickup points:** engine and knee cylinder pieces have their origins on the assembly's axis, up to
+  0.7 m outside the piece. Hold and turn each piece about its bounds' centre.
+- **Engines:** `thruster-unit.glb` is the upper unit; the lower is the same, turned 180° about its axis.
+  The ring LG-441 travels with the engine from B09 until its bolts are in (E02, E05).
+- **Bending pieces:** LG-502-A/-B, LG-510's branches, LG-504 and LG-511 are split in the GLBs. Their shape
+  over the knee's bend comes from `follow()` in `src/services_geometry.py` and `s_loop()` in
+  `src/service_routes.py`; port them or bake shapes.
+- **LG-512:** the parked twin shows all three branches in a hank until V12. The lower igniter branch
+  has no waiting shape: hide it from V12 until E06.
+- **LG-506-A (E03)** needs three moves, **LG-255 (H05)** three. Each is one guided motion for the player.
+- **Shin socket:** drop the stand-in LG-513 from the shin when `shin-socket.glb` goes in.
+- **Clatter bar:** not used on the shin clamps; its spacing doesn't fit. Each clamp has its own latch.
+- **Scripts still to run on their own models:** `src/raise_ring_bolts.py` on `cradle.blend`;
+  `src/drill_knee_holes.py` on `shin.blend` and `spar.blend`.
+- **Spar:** its front service arm stands up to 2 cm inside the hip ring PV-130. Lower the arm with its solid.
+- **Not proven:** H04 and H05 sight and reach with eyes from the game; LG-255 coupled, over the hip's travel;
+  any of it in Godot.
 
-- **Shapes:** clamps, blocks, socket and hank were tested as simple solids with the real
-  finished parts, never as finished models. 6a's pipes were tested one at a time, not past each other.
-- **6a against 6b:** the feed manifold LG-505 exists only as 6a's dimensions. Check 6b's hose
-  ends and crossover branch against the finished one.
-- **LG-506-B easing from parked to home:** the 0.080 m slide of its block is clear; how the
-  hoses bend over that slide isn't modelled.
-- **LG-255 coupled,** over the hip's travel, against the hip's guards.
-- **H04 and H05 at roll 0** were judged with mirrored roll-180 eyes, not eyes from the game.
-- **Clatter bar:** its latches are 0.30 m apart, the clamps 0.34 and 0.80 m. How the bar
-  throws them, and where it stands at roll 0, is undecided.
-- **The game:** nothing here is in it. LG-513's stand-in is still in the shin model.
-
-## Scripts
-
-`~/.cache/gundam-tools/leg-mockups/brief6b/`: `b.sh` runs one in Blender (`WT` sets the
-worktree); `pre.py` scene, movers and sight; `t1.py`…`t5.py` tests; `eyes.gd` makes roll-0
-eyes, saved in `eyes_low0.json`. `../brief6/` has the same for 6a.
+Test scripts and saved eyes: `~/.cache/gundam-tools/leg-mockups/`.

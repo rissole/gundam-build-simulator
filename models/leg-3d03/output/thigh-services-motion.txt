@@ -1,0 +1,15 @@
+pull 0 failures
+0.0 504a centreline X mm -106.36 106.36 R mm 156.297 length mm 1779.916
+0.0 504b centreline X mm -106.15 106.15 R mm 156.093 length mm 1779.916
+0.0 511 centreline X mm -105.94 105.94 R mm 155.89 length mm 1779.917
+75.0 504a centreline X mm -306.56 306.56 R mm 142.529 length mm 1779.341
+75.0 504b centreline X mm -310.44 310.44 R mm 134.264 length mm 1779.379
+75.0 511 centreline X mm -314.31 314.31 R mm 126.025 length mm 1779.417
+502o1 least radius mm 38.5 length change % -0.23 0.46
+502o2 least radius mm 38.5 length change % -0.23 0.46
+502i1 least radius mm 38.5 length change % -0.23 0.46
+502i2 least radius mm 38.5 length change % -0.23 0.46
+510o least radius mm 66.5 length change % -0.07 0.81
+510i least radius mm 30.2 length change % -0.86 1.89
+bend 151 samples, min R 0.12602529961588788 max length error mm 0.9030746539228858 hits 0
+PASS

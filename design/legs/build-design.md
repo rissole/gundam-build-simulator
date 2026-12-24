@@ -127,7 +127,7 @@ left leg
 │  ├─ knee drive, upper ─ LG-345-A/-B brackets, upper LG-P95280 pins + LG-K95 keepers
 │  │  └─ knee cylinders ×2 [bench] ─ LG-341…344, LG-347…354 (barrel half and rod half)
 │  ├─ thigh services ─ LG-250-L block, LG-255 U-loop + LG-256 clips, LG-500 manifold,
-│  │                   LG-501-L, LG-503-L, LG-510, LG-520 ×3, LG-230 guard; LG-502 ×2 hoses
+│  │                   LG-501-L, LG-503-L, LG-510, LG-520-A/-B/-C, LG-230 guard; LG-502-A/-B hoses
 │  ├─ knee crossover ─ LG-504 feed hoses, LG-511 harness (flexible, across the open rear knee)
 │  ├─ knee guards ─ LG-330 ×2, LG-320-L, LG-325-L (on the fork cheeks)
 │  └─ thigh armour ─ LG-260-A/-B, 265-L, 266-L, 270-L, 271-L brackets; LG-210-L, 215-L, 220-L, 225-L; LG-200 [after hip HL-18]
@@ -342,8 +342,8 @@ fitted batch as usual before then.
 | calf_armour_shell | Shin | Shells, shin plate, kneecap, shroud, bridge, rails | A29 |
 | thigh_armour_shell | Thigh | Five plates, 28 + 28 | D05 (gantry) |
 
-Never merged: LG-255, LG-502 ×2, LG-504 and LG-511 flex, and the hatches LG-460-A/-B
-open.
+Never merged: LG-255, LG-502-A/-B, LG-504 and LG-511 flex, LG-510's two sensor branches,
+and the hatches LG-460-A/-B open.
 
 **Enclosure = `calf_internal`, exactly.** It hides when LG-410-L, LG-415-L,
 LG-420 and LG-430 are fitted **and both hatches are closed**. Removing any of

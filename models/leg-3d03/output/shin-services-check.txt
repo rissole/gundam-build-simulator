@@ -1,0 +1,72 @@
+00:00.352  blend            | Read blend: "/Users/blakeyboy/gundam-build-simulator/.claude/worktrees/astra-shin-services/models/leg-3d03/shin-services.blend"
+B topology 2884 2532
+Travel failures []
+PASS travel at 10 mm increments 
+LG-513__001 seat mm [ 166.     -49.002 1495.003] diameter 13.998
+LG-513__001 hole mm [ 150.     -49.002 1495.003] diameter 13.998
+H-12030__033 seat mm [ 166.  -49. 1495.]
+W-12__085 seat mm [ 166.  -49. 1495.]
+LG-513__001 seat mm [ 166.      11.    1495.001] diameter 14.0
+LG-513__001 hole mm [ 150.      11.    1495.001] diameter 14.0
+H-12030__034 seat mm [ 166.   11. 1495.]
+W-12__086 seat mm [ 166.   11. 1495.]
+LG-513__001 seat mm [ 166.     -49.002 1564.998] diameter 13.999
+LG-513__001 hole mm [ 150.     -49.002 1564.998] diameter 13.999
+H-12030__035 seat mm [ 166.  -49. 1565.]
+W-12__087 seat mm [ 166.  -49. 1565.]
+LG-513__001 seat mm [ 166.      11.005 1564.996] diameter 13.998
+LG-513__001 hole mm [ 150.      11.004 1564.998] diameter 13.993
+H-12030__036 seat mm [ 166.   11. 1565.]
+W-12__088 seat mm [ 166.   11. 1565.]
+LG-521__001 seat mm [ 100.    -110.    1639.999] diameter 14.004
+LG-521__001 hole mm [ 100.    -100.    1639.999] diameter 14.004
+H-12030__037 seat mm [ 100. -110. 1640.]
+W-12__089 seat mm [ 100. -110. 1640.]
+LG-521__002 seat mm [ 100.    -110.    1980.008] diameter 14.007
+LG-521__002 hole mm [ 100.    -100.    1980.008] diameter 14.007
+H-12030__038 seat mm [ 100. -110. 1980.]
+W-12__090 seat mm [ 100. -110. 1980.]
+LG-521__003 seat mm [ 460.    -260.011 2999.997] diameter 14.006
+LG-521__003 hole mm [ 450.    -260.011 2999.997] diameter 14.006
+H-12030__039 seat mm [ 460. -260. 3000.]
+W-12__091 seat mm [ 460. -260. 3000.]
+LG-521__004 seat mm [ 460.    -259.991 3800.005] diameter 14.013
+LG-521__004 hole mm [ 450.    -259.991 3800.005] diameter 14.013
+H-12030__040 seat mm [ 460. -260. 3800.]
+W-12__092 seat mm [ 460. -260. 3800.]
+LG-513__001 bore mm [ 343.  -75. 1410.] diameter 34.001
+LG-513__001 bore mm [ 343.  -48. 1410.] diameter 34.001
+LG-513__001 bore mm [ 343.  -40. 1410.] diameter 34.001
+LG-513__001 bore mm [ 343.   -2. 1410.] diameter 34.001
+LG-512__001 nose mm [ 343.     -75.5   1410.001] diameter 29.999
+LG-512__001 nose mm [ 343.     -50.    1410.001] diameter 29.999
+LG-512__001_parked nose mm [ 343.     -75.5   1410.001] diameter 29.999
+LG-512__001_parked nose mm [ 343.     -50.    1410.001] diameter 29.999
+LG-506-A__001 nose mm [ -32.    -666.075 4338.808] diameter 30.0
+LG-506-A__001 nose mm [ -32.    -670.233 4358.371] diameter 30.0
+LG-506-A__001 nose mm [  32.    -666.075 4338.808] diameter 30.0
+LG-506-A__001 nose mm [  32.    -670.233 4358.371] diameter 30.0
+LG-512__001 contact mm [  -0.    -719.873 4327.373] diameter 22.0
+LG-512__001 contact mm [  -0.    -723.823 4345.958] diameter 22.0
+LG-506-B__001 nose mm [ -32.    -555.881 2670.388] diameter 30.0
+LG-506-B__001 nose mm [ -32.    -551.723 2650.825] diameter 30.0
+LG-506-B__001 nose mm [  32.    -555.881 2670.388] diameter 30.0
+LG-506-B__001 nose mm [  32.    -551.723 2650.825] diameter 30.0
+LG-506-B__001 contact mm [   0.    -609.68  2658.953] diameter 22.0
+LG-506-B__001 contact mm [   0.    -584.522 2540.597] diameter 22.0
+LG-506-B__001 socket mm [  66.    -540.097 2499.945] diameter 20.001
+LG-506-B__001 socket mm [  80.    -540.097 2499.945] diameter 20.001
+LG-512__001 ign_l mm [  69.    -540.102 2499.949] diameter 16.003
+LG-512__001 ign_l mm [  86.    -540.102 2499.949] diameter 16.003
+LG-506-B__001_parked nose mm [ -32.    -539.248 2592.137] diameter 30.0
+LG-506-B__001_parked nose mm [ -32.    -535.09  2572.574] diameter 30.0
+LG-506-B__001_parked nose mm [  32.    -539.248 2592.137] diameter 30.0
+LG-506-B__001_parked nose mm [  32.    -535.09  2572.574] diameter 30.0
+LG-506-B__001_parked contact mm [   0.    -593.047 2580.701] diameter 22.0
+LG-506-B__001_parked contact mm [   0.    -567.889 2462.345] diameter 22.0
+LG-506-B__001_parked socket mm [  66.    -523.463 2421.693] diameter 19.997
+LG-506-B__001_parked socket mm [  80.    -523.463 2421.693] diameter 19.997
+PASS measured interfaces
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:31:22)
+
+Blender quit

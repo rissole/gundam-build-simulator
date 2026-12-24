@@ -1,0 +1,16 @@
+instance,part_id,owner,merge_group,triangles
+H-12030__037,H-12030,LG-521__001,shin_frame,504
+H-12030__038,H-12030,LG-521__002,shin_frame,504
+H-12030__039,H-12030,LG-521__003,shin_frame,504
+H-12030__040,H-12030,LG-521__004,shin_frame,504
+LG-506-A__001,LG-506-A,LG-454__001,flex,5084
+LG-506-B__001,LG-506-B,LG-454__002,flex,5568
+LG-512__001,LG-512,LG-513__001,flex,8928
+LG-521__001,LG-521,LG-100-L__001,shin_frame,1360
+LG-521__002,LG-521,LG-100-L__001,shin_frame,1360
+LG-521__003,LG-521,LG-100-L__001,shin_frame,1360
+LG-521__004,LG-521,LG-100-L__001,shin_frame,1360
+W-12__089,W-12,LG-521__001,shin_frame,160
+W-12__090,W-12,LG-521__002,shin_frame,160
+W-12__091,W-12,LG-521__003,shin_frame,160
+W-12__092,W-12,LG-521__004,shin_frame,160
