@@ -7,8 +7,8 @@ How the left leg, from hip ball to ankle flange, is built on the leg rig for the
 
 | File | Contents |
 | --- | --- |
-| [leg-components-detailed.csv](leg-components-detailed.csv) | 170 rows, 102 part numbers, **629 physical objects** per leg (492 bolts and washers). Also 2 prepared knee cylinders and 2 prepared thruster units. Supersedes [leg-components.csv](leg-components.csv) (41 rows) for builds |
-| [build-steps.csv](build-steps.csv) | **115 steps**: prerequisites, station, tool, access direction and merge closures. Installs every leg object once. Steps from other manuals are referenced as `foot:T04` or `hip:HL-18` and never copied |
+| [leg-components-detailed.csv](leg-components-detailed.csv) | 170 rows, 102 part numbers, **621 physical objects** per leg (484 bolts and washers). Also 2 prepared knee cylinders and 2 prepared thruster units. Supersedes [leg-components.csv](leg-components.csv) (41 rows) for builds |
+| [build-steps.csv](build-steps.csv) | **114 steps**: prerequisites, station, tool, access direction and merge closures. Installs every leg object once. Steps from other manuals are referenced as `foot:T04` or `hip:HL-18` and never copied |
 | [build-audit.md](build-audit.md) | What each step still lacks in the game: models, rig, stores (armour first) |
 | [turnover.md](turnover.md) | The leg turnover: controls, measured stands, views and reach |
 | [build-slices.md](build-slices.md) | The order to build the leg in the game |
@@ -178,7 +178,7 @@ needs roll 0.
 | Foot transfer [foot T01–T05] | — | The foot rig's sole support and pallet #1, until leg S03 | Foot rig controls | The foot manual seats the complete foot at the leg rig's foot station (T04). It withdraws (T05) after the shin bolts (S02) and the tailstock fork (S03), leaving the pallet |
 | Skeleton (S01–S16, V11, V13) | 0, lowered | Seats: shin on the adapter key and outer shin nose; fork on the boss and outer fork nose; spar on the fork flange. Then braces | Both sides of the table; outboard aisle (−X, 1.20 m) for the axle | Shin, shin bolts, tailstock fork, braces, socket, plug, bearings, spacers, fork, axle, cap, spar, flange, stops, shin harness and its clamps |
 | Hip end (H01–H05, H08) | 0; H08 at 180 | Holder at roll 0, the heads at 180; the hip end overhangs the table | Head end of the table | Collar, three carriers, service block, U-loop (parked) |
-| Cradle (C01–C04) | 180, raised | Gravity on the shin rear pads | Rear, from the HIGH galleries | Cradle, heat shield, feed manifold |
+| Cradle (C01, C02, A21, C04) | 180, raised | Gravity on the shin rear pads | Rear, from the HIGH galleries | Cradle with its heat shield aboard, four bolts; both front calf stays, from the floor under the leg; feed manifold |
 | Knee cylinders (K01–K10) | 180, raised | Gravity in the open-top clevis rests | Brackets from the sides past the cradle crown; outer pins −X, inner +X | Four brackets, two cylinders, four pins and keepers |
 | Services (V01–V10, V12) | 180, raised | Headstock and tailstock (holder released) | Rear channel and inner side | Manifold, rigid pairs, hoses, thigh harness, clamps, guard, crossover |
 | Engines (E01–E06, C05) | 180, raised | Gravity in the cradle seats | Rear, into the open bay | Two units with their rings on, ring bolts, feed hoses, igniter plugs; then the hanger rails, which would hide ring bolts |
@@ -356,7 +356,7 @@ other render hiding applies.
 
 ## Pacing
 
-Per leg: 115 steps, 629 objects, 13 ridden crane trips and 4 rolls. The bench has
+Per leg: 114 steps, 621 objects, 13 ridden crane trips and 4 rolls. The bench has
 7 + 6 pages. The ridden trips are:
 
 - S01 shin, S09 fork, S13 spar and C01 cradle;
@@ -369,7 +369,7 @@ hand; judge the first ridden plate in play before building the rest.
 The rhythm alternates scales: a heavy lift, a bolt pattern, a small connection.
 Bench batches fall between rig chapters, and each roll opens a new face.
 
-Fasteners dominate: 492 of 629 objects, about 245 bolt-and-washer pairs per leg.
+Fasteners dominate: 484 of 621 objects, about 242 bolt-and-washer pairs per leg.
 Placed one at a time (Q1, closed), that is about 25 minutes of hardware per leg
 plus stores walks.
 

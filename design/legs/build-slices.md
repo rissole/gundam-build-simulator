@@ -9,8 +9,8 @@ builder's first slice. Slices 1–4 remove pieces from that attachment until non
 | # | Slice | Steps | Needs first | New for the player |
 | --- | --- | --- | --- | --- |
 | 1 | **Thigh and knee armour** (in progress) | A03–A12, A00 | Nothing: models exist. A05, A06 pending | Plates go on by hand and by ridden crane |
-| 2 | **Shin and calf armour** | S01 with the real shin, S10 with the ram, S16, A13–A25 | Brief 1; hand ram | The calf is closed by hand; ram on the axle |
-| 3 | **Turnover, cradle and shroud** | T01–T04, C01–C03, C05, A26–A29 (A01, A02, A30–A33 here if they need the turnover) | Brief 2; wheel, lift chain and roll ring | Turning the leg over |
+| 2 | **Shin and calf armour** | S01 with the real shin, S10 with the ram, S16, A13–A20, A22–A25 | Brief 1; hand ram | The calf is closed by hand; ram on the axle |
+| 3 | **Turnover, cradle and shroud** | T01–T04, C01, C02, A21, C05, A26–A29 (A01, A02, A30–A33 here if they need the turnover) | Brief 2; wheel, lift chain and roll ring | Turning the leg over |
 | 4 | **Spar and hip end** (H01–H03 built on the left leg; H08 waits for the turnover) | S13 with the real spar, H01–H03, H08 | Brief 3 | The hip lugs are built, not supplied |
 | 5 | **Knee cylinders** | B01–B07, K01–K10; A00 now waits for the pins | Brief 4; TURN refused for long work | Building and pinning both cylinders |
 | 6 | **Engines** | B08–B13, E01, E02, E04, E05 | Brief 5 | Building both engines and dropping them into their seats |
