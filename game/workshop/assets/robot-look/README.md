@@ -121,7 +121,7 @@ the right leg.
 | `hip-frame` (11a-1 frame and keel, 11a-2 sockets and services) | 23 (PV-100, PV-102-L/R, PV-103, PV-104 ×4, PV-105, PV-110-L, PV-110-R, PV-115 ×2, PV-401 ×2, 4 outrigger bolt stacks) | 0 (both hands authored) | 0 | 0 | 136 |
 | `shin-left` (3D-03 r3) | 1 (LG-100; the right leg's also draws LG-513) | 1 | 0 | 0 | 20 (calf stays LG-480 ×2, LG-482-L, LG-483-L and their bolts) |
 | `spar-left` (3D-03 brief 3) | 1 (LG-120, with its lugs and collar drawn on it) | 1 | 0 | 0 | 0 |
-| `knee-left` (3D-02 knee r8) | 14 (LG-130, LG-135, LG-140, LG-150, fork bolts and washers) | 14 | 56 | 56 | 5 |
+| `knee-left` (3D-02 knee r8) | 62 (LG-110, LG-130, LG-135, LG-140, LG-150, fork bolts and washers, and the knee armour fitted by hand) | 15 | 9 | 56 | 4 |
 | `thigh-armour-left` (r13) | 64 | 0 | 35 | 99 | 0 |
 | `calf-armour-left` (r3) | 0 | 0 | 63 | 63 | 0 |
 
@@ -151,8 +151,8 @@ notes reserve LG-265/266/270/271-R, and LG-200's traced wrap is asymmetric, so a
 mirrored LG-200 is really a right-hand variant. The hangar
 look-review stand shows the r13 thigh.
 
-The shin's and upper-leg beam's blockouts (`author_leg_prototype.py`
-`shin_solids`, `spar_solids`) follow the models: they are the collision, ghost and manual drawing. The calf stays' instances map
+The shin's, knee fork's and upper-leg beam's blockouts (`author_leg_prototype.py`
+`shin_solids`, `fork_solids`, `spar_solids`) follow the models: they are the collision, ghost and manual drawing. The calf stays' instances map
 themselves once stock items carry the same instance ids at the leg-local poses
 of the GLB (`LG-480__001`, `H-24090__021`…).
 
@@ -170,8 +170,7 @@ Per instance in `visual-models.json` → `unmapped`. By part number:
   0.15 m (another bolt circle), PV-H36120 ×16 and W-36 ×16 at 0.05–0.18 m (12
   bolts would match but not their washers), PV-H24080 ×32 and W-24 ×32 at
   0.07–0.5 m or with no game fastener near (outriggers, pedestal, baseplate).
-- **knee-left**: LG-110-L fork: renamed id (game LG-110, 0.16 m away), kept
-  blockout. Cap screw hardware H-12050 ×2, W-12 ×2 (game `LG-H12050`/`LG-W12`):
+- **knee-left**: Cap screw hardware H-12050 ×2, W-12 ×2 (game `LG-H12050`/`LG-W12`):
   game instances nearby.
 
 Known issues of what is mapped:

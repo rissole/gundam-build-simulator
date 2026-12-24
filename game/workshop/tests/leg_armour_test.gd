@@ -40,9 +40,7 @@ func _initialize() -> void:
 	var added: Dictionary=armour.assembly_patches[OWNER].add_slots
 	order(loaded,definition,added)
 	models(added)
-	var scene: Dictionary={}
-	preload("res://scripts/leg_source_geometry.gd").add_sources(scene,loaded.content)
-	for sid in PATHS:path(sid,scene)
+	for sid in PATHS:path(sid)
 	for sid in PATHS:covers(sid,added)
 	# The check sees a clash: pushed on past its seat, the plate meets its stay.
 	expect(crosses(plate("inner_cheek"),plate("inner_stay"),Vector3.ZERO,Vector3(-.3,0,0))>0,"a plate pushed through its stay is caught")
@@ -114,13 +112,13 @@ func crosses(moving: Dictionary, still: Dictionary, a: Vector3, b: Vector3) -> i
 		if not moving.tree.intersect_segment(moving.into*(point-a),moving.into*(point-b)).is_empty():hits+=1
 	return hits
 
-func path(sid: String, scene: Dictionary) -> void:
+func path(sid: String) -> void:
 	var moving:=plate(sid)
 	var still: Dictionary={}
-	still["LG-110__001"]=shape("LG-110__001",scene["LG-110__001"].mesh,scene["LG-110__001"].transform)
-	var beam: Dictionary=registry.instances["LG-120__001"]
-	var model:=Models.model_node(registry,beam.source,beam.node,beam.with)
-	still["LG-120__001"]=shape("LG-120__001",model.mesh,model.transform)
+	for uid in ["LG-110__001","LG-120__001"]:
+		var entry: Dictionary=registry.instances[uid]
+		var model:=Models.model_node(registry,entry.source,entry.node,entry.get("with",[]))
+		still[uid]=shape(uid,model.mesh,model.transform)
 	for other in PATHS:
 		if other!=sid and (needs(sid).has(other) or not needs(other).has(sid)):still[other]=plate(other)
 	var at:=Vector3.ZERO;var first:=true

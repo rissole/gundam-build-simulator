@@ -35,6 +35,8 @@ const DRIVE := .15
 const FACE := .54
 const GAP := .04
 const CREEP := .16
+## The bar backs off out of the fork's boss at this speed before it is hoisted.
+const BACK := .4
 ## The hoisted bar's hang, and seconds for each move.
 const HOISTED := .22
 const TURN := 1.3
@@ -179,14 +181,16 @@ func physics(delta: float) -> void:
 		elif ram.out:
 			ram.wait = move_toward(ram.wait,0.0,delta) if fitted(leg) else 0.0
 			if ram.wait > 0.0 or not ram.blow.is_empty() or ram.low >= 1.0 and not kit.own[ram.id].still():continue
+			if ram.low >= 1.0 and ram.follow > 0.0:_move(ram,"follow",0.0,delta*BACK);continue
 			if ram.low > 0.0:_move(ram,"low",0.0,delta/LOWER)
 			else:_move(ram,"turn",0.0,delta/TURN)
 		if ram.out and ram.low < 1.0 or ram.follow != ram.driven:
 			# In the air the trolley is already where this axle needs it.
-			var next: float = ram.driven if ram.low < 1.0 and fitted(leg) and ram.driven < PROUD else move_toward(ram.follow,ram.driven if fitted(leg) else 0.0,CREEP*delta)
+			var driving: bool = fitted(leg) and ram.driven < PROUD
+			var next: float = ram.driven if ram.low < 1.0 and driving else move_toward(ram.follow,ram.driven if fitted(leg) and (driving or ram.low >= 1.0) else 0.0,CREEP*delta)
 			if next != ram.follow:ram.follow = next;_pose_arm(ram)
 
-## One step of the arm's turn or the hoist, held while something is in the way.
+## One step of the arm's turn, the hoist or the trolley, held while something is in the way.
 func _move(ram: Dictionary, axis: String, goal: float, step: float) -> void:
 	var from: float = ram[axis];var to := move_toward(from,goal,step)
 	var reason := _arm_error(ram,axis,from,move_toward(from,goal,maxf(step,.08)))
@@ -202,10 +206,10 @@ func _move(ram: Dictionary, axis: String, goal: float, step: float) -> void:
 func _arm_error(ram: Dictionary, axis: String, from: float, to: float) -> String:
 	var own = kit.own[ram.id]
 	var shapes_at := func(_pose: Transform3D, t: float) -> Array:
-		var now := {"turn":ram.turn,"low":ram.low};now[axis] = lerpf(from,to,t)
+		var now := {"turn":ram.turn,"low":ram.low,"follow":ram.follow};now[axis] = lerpf(from,to,t)
 		var arm: Transform3D = ram.mount.global_transform*Transform3D(Cradle.ram_turn(ram.side,smoothstep(0.0,1.0,now.turn)),Vector3.ZERO)
 		var hang := Vector3(0,Ram.HANG-lerpf(HOISTED,Ram.HANG,smoothstep(0.0,1.0,now.low)),0)
-		var pins := arm*Transform3D(Basis.IDENTITY,Vector3(0,Cradle.RAM_PINS,-_reach(ram.follow))+hang)
+		var pins := arm*Transform3D(Basis.IDENTITY,Vector3(0,Cradle.RAM_PINS,-_reach(now.follow))+hang)
 		return _shapes([[_beam(),arm]]+own.boxes(0.0).slice(0,2).map(func(piece):return [piece,pins]))
 	return _hit(ram,shapes_at,3,false,to < from)
 

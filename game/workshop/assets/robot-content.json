@@ -3232,7 +3232,7 @@
         "slot": "fork",
         "support": "leg_fork_rack",
         "stock_position": [
-          -7.5,
+          -7.25,
           1.85,
           18.5
         ],
@@ -3243,7 +3243,7 @@
         "slot": "spar",
         "support": "leg_spar_rack",
         "stock_position": [
-          -4.5,
+          -4.1,
           1.85,
           18.5
         ],
@@ -3266,9 +3266,9 @@
         "support": "leg_fork_rack_right",
         "delivery_support": "crane_rigging",
         "stock_position": [
-          -6.0,
+          -5.5,
           1.85,
-          19.2
+          18.85
         ]
       },
       "R-LG-120__001": {
@@ -7236,19 +7236,6 @@
             0
           ],
           "radius": 0.45
-        },
-        {
-          "shape": "box",
-          "center": [
-            0,
-            0.15999999999999925,
-            0
-          ],
-          "size": [
-            1.6,
-            0.24,
-            0.2
-          ]
         }
       ]
     },

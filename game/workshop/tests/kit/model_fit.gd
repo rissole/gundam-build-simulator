@@ -11,31 +11,36 @@ const SEATED := .8
 ## The braces of the joint whose fixed half rides on `attachment`: they stay out
 ## of the beam at every stroke, and the pads at `level` ("fixed_y" or
 ## "moving_y") seat on its faces across `axis` once home.
-func braces_seat(faces: Array, owner: String, attachment: String, level: String, axis: int) -> void:
+func braces_seat(faces: Array, owner: String, attachment: String, level: String, axis: int, only: String = "") -> void:
 	var braces: Node = Braces.new()
 	for spec in Layout.layout().restraints:
-		if spec.attachment!=attachment:continue
+		if spec.attachment!=attachment or not only.is_empty() and spec.key!=only:continue
 		var fixture := {"spec":spec,"owner":owner}
 		var inside: Array = []
-		for progress in [0.0,.25,.5,.75,.95,1.0]:
-			for piece in spec.pieces:
-				var at: Dictionary = braces._piece_pose(fixture,piece,progress)
-				if enters(faces,AABB(at.point-at.size/2,at.size)):inside.append("%s at %.2f"%[piece.id,progress])
+		for piece in spec.pieces:
+			var stroke: Array = range(41).map(func(step):
+				var at: Dictionary = braces._piece_pose(fixture,piece,step/40.0)
+				return AABB(at.point-at.size/2,at.size))
+			var swept: AABB = stroke.reduce(func(a: AABB,b: AABB):return a.merge(b))
+			var near: Array = faces.filter(func(tri):return swept.intersects(tri[0]))
+			for step in stroke.size():
+				if enters(near,stroke[step]):inside.append("%s at %.2f"%[piece.id,step/40.0])
 		expect(inside.is_empty(),"%s: the %s braces stay out of the beam, stowed, sliding and home %s"%[owner,spec.key,str(inside)])
 		for piece in spec.pieces:
-			if piece.id!="LocatedContactPad" or not is_equal_approx(piece.position[1],spec[level]):continue
+			if piece.id!="LocatedContactPad" or Braces.HolderLook.rides_shoe(spec,piece)!=(level=="moving_y"):continue
 			var at: Dictionary = braces._piece_pose(fixture,piece,1.0)
 			var face: float = at.point[axis]-signf(at.point[axis])*at.size[axis]/2
 			seat(faces,axis,face,at.point,at.size,"%s: the %s brace's pad at %s"%[owner,spec.key,str(at.point)])
 	braces.free()
 
-## The storage rack's posts, 0.20 wide and 0.22 along the leg (hangar_layout.gd
-## _source_racks), under a beam whose source stands at `origin`.
+## The storage rack's posts, 0.20 wide and 0.22 (or `rack_post`) along the leg
+## (hangar_layout.gd _source_racks), under a beam whose source stands at `origin`.
 func rack_seats(faces: Array, owner: String, task: Dictionary, origin: Vector3) -> void:
+	var along: float = task.get("rack_post",.22)
 	for contact in task.rack_contacts:
 		var at: Vector3 = AssemblyRuntime.vec(contact)+origin
-		seat(faces,2,at.z,at,Vector3(.20,.22,0),"%s: the storage rack's post at height %.2f"%[owner,at.y])
-		expect(not enters(faces,AABB(at-Vector3(.10,.11,0),Vector3(.20,.22,.5))),"%s: that post stays under the beam"%owner)
+		seat(faces,2,at.z,at,Vector3(.20,along,0),"%s: the storage rack's post at height %.2f"%[owner,at.y])
+		expect(not enters(faces,AABB(at-Vector3(.10,along/2,0),Vector3(.20,along,.5))),"%s: that post stays under the beam"%owner)
 
 func magnet_seats(faces: Array, owner: String, task: Dictionary, origin: Vector3) -> void:
 	var near: Vector3 = AssemblyRuntime.vec(task.magnetic_points.load_near)+origin

@@ -73,9 +73,12 @@ FOOT_BAY = (FOOT_BAY[0], FOOT_BAY[2], FOOT_BAY[1], FOOT_BAY[3])
 # heavy-part rack (z 3.68), and at the landing beside the jig it stays south of
 # this rack. Frame (x, z) of the cradle on the rack, its FA-01 origin.
 CRADLE_PAD = at("foot", -4.55, -2.4)
-# Left shin, fork and spar racks from X, one pitch apart; each right rack sits
-# right_x, right_z beyond its left one.
-LEG_RACKS = dict(x=zones.ANCHORS["structural_stock"][0], z=zones.ANCHORS["structural_stock"][1], pitch=3.0, right_x=1.5, right_z=.7)
+# The leg members' racks: how far each stands from X (left, right), and the right
+# ones right_z beyond. The knee forks are 1.6 m wide with their thigh lugs and
+# lift straight up past their neighbours' braces and handles; the right one stays
+# short of the shins' ride decks.
+LEG_RACKS = dict(x=zones.ANCHORS["structural_stock"][0], z=zones.ANCHORS["structural_stock"][1], right_z=dict(shin=.7, fork=.35, spar=.7),
+                 at=dict(shin=(0, 1.5), fork=(3.25, 5.0), spar=(6.4, 7.5)))
 ARM_PARKING_X, ARM_PARKING_Z = zones.ANCHORS["arms"]
 ARM_STATION_Z = round(zones.ANCHORS["limb"][1]-4.6, 6)
 # The arm cassette crosses the tailstock portal (crosshead top 6.4) on its way
@@ -1814,10 +1817,9 @@ def delivery_inputs(layout, data):
     for key,task in layout["crane"]["tasks"].items():
         if key not in ["shin","fork","spar","right_shin","right_fork","right_spar"]:continue
         base=key.removeprefix("right_")
-        index=["shin","fork","spar"].index(base)
         right=key.startswith("right_")
-        x=r(LEG_RACKS["x"]+index*LEG_RACKS["pitch"]+(LEG_RACKS["right_x"] if right else 0))
-        source_z=r(LEG_RACKS["z"]+(LEG_RACKS["right_z"] if right else 0))
+        x=r(LEG_RACKS["x"]+LEG_RACKS["at"][base][right])
+        source_z=r(LEG_RACKS["z"]+(LEG_RACKS["right_z"][base] if right else 0))
         task["receiver_equipment"]="leg_rail"
         task["source_pose"]=pose([x,1.85,source_z],[90,0,0])
         # Member seats along the leg rig, from its home position.

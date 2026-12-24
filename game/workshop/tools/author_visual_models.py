@@ -86,7 +86,7 @@ ORDER = ["hip-cylinder", "hip-armour-front",
          "hip-armour-rear", "hip-frame", "shin-socket", "shin-services-parked", "shin-services", "shin-left", "spar-left", "knee-left", "thigh-armour-left", "calf-armour-left"]
 # Game part numbers that differ from a model's instance id, mapped by hand:
 # model instance -> game source.
-SAME_PART = {"LG-100-L__001": "LG-100__001", "LG-120-L__001": "LG-120__001", "LG-512__001_parked": "LG-512__001"}
+SAME_PART = {"LG-100-L__001": "LG-100__001", "LG-110-L__001": "LG-110__001", "LG-120-L__001": "LG-120__001", "LG-512__001_parked": "LG-512__001"}
 # Model instances drawn as one with a mapped part until the game has them as
 # parts of their own (then the pairing takes them and these entries go).
 DRAWN_WITH = {"LG-100-L__001": ["LG-513__001"],

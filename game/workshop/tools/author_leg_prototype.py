@@ -215,15 +215,19 @@ shin_collision = [dict(type="box", position=[0, 0, 0], size=[.54, .03, .44])]+co
 # tangent boxes conservatively cover the actual ring, with at most 5.4mm of
 # exterior allowance at their corners; the central axle passage remains open.
 boss_segments = 16
-boss_inner_face = .15*math.cos(math.pi/boss_segments)
-boss_outer_face = .28
-boss_center = (boss_inner_face+boss_outer_face)/2
-for index in range(boss_segments):
-    angle = math.tau*index/boss_segments
-    shin_collision.append(dict(type="box",
-        position=[0, 3.705+boss_center*math.cos(angle), boss_center*math.sin(angle)],
-        size=[.56, boss_outer_face-boss_inner_face, 2*.28*math.sin(math.pi/boss_segments)],
-        rotation_degrees=[math.degrees(angle), 0, 0]))
+
+
+def ring_collision(x, y, outer, inner, length):
+    inner_face = inner*math.cos(math.pi/boss_segments)
+    middle = (inner_face+outer)/2
+    return [dict(type="box",
+                 position=[x, y+middle*math.cos(angle), middle*math.sin(angle)],
+                 size=[length, outer-inner_face, 2*outer*math.sin(math.pi/boss_segments)],
+                 rotation_degrees=[math.degrees(angle), 0, 0])
+            for angle in (math.tau*index/boss_segments for index in range(boss_segments))]
+
+
+shin_collision += ring_collision(0, 3.705, .28, .15, .56)
 shin_collision.append(dict(type="sphere", radius=.030,
                            position=[p-o for p, o in zip(socket_center, sources["LG-100__001"]["position"])]))
 stay_length = math.sqrt(sum(v*v for v in bracket_axis))
@@ -241,13 +245,49 @@ source("LG-V-INPUT-PLUG", "FA-605", plug_center, [
 item("FA-605__001", "lg-main-input")
 fork_holes = [hole(x, z, .013) for x in (-.25, .25) for z in (-.20, .20)]
 fork_taps = [hole(x, z, .0105) for x in (-.25, .25) for z in (-.20, .20)]
-source("LG-110__001", "LG-110", [0, 5.1, 0], [
-    tube([x, 0, 0], .34, .105, .14, "x") for x in (-.43, .43)
-] + [box([x, .46, 0], [.14, .48, .26]) for x in (-.43, .43)] + [
-    box([0, .73, 0], [1.0, .10, .36]),
+FORK_Y = 5.1   # the fork source's origin: the knee axle
+
+
+def fork(x, y, z):return span(x, y, z, FORK_Y)
+def fork_slope(low, high, axis=1):return rings(low, high, axis, FORK_Y)
+
+
+# The fork as modelled (LG-110-L in knee-left.glb): collision, ghost and manual
+# drawing, like the shin's.
+fork_solids = [
+    # Crossbar and its neck under the flange.
+    fork((-.365, .365), (5.705, 5.855), (-.17, .17)), fork((-.418, .418), (5.855, 5.88), (-.148, .148)),
+]
+for s in (-1, 1):
+    def side(a, b):return tuple(sorted((s*a, s*b)))
+    fork_solids += [
+        fork(side(.172, .365), (5.654, 5.705), (-.144, .144)),
+        # Cheek, widest at the crossbar's foot, with its two outer ribs.
+        fork_slope((5.34, side(.365, .511), (-.25, .22)), (5.68, side(.365, .511), (-.2236, .2585))),
+        fork_slope((5.68, side(.365, .511), (-.2236, .2585)), (5.83, side(.365, .511), (-.1635, .164))),
+        fork(side(.511, .53), (5.41, 5.73), (-.193, -.147)), fork(side(.511, .53), (5.41, 5.73), (.147, .193)),
+        # The knee stop's cheek, the boss's front land and the guard's rear lug.
+        fork(side(.38, .495), (5.46, 5.55), (-.413, -.23)),
+        fork_slope((4.93, side(.38, .453), (-.37, -.20)), (5.16, side(.38, .453), (-.439, -.20))),
+        fork_slope((5.16, side(.38, .453), (-.439, -.20)), (5.30, side(.38, .453), (-.395, -.20))),
+        fork(side(.681, .726), (4.93, 5.27), (.22, .452)),
+        # The thigh stay's outrigger.
+        fork(side(.418, .602), (5.785, 5.85), (-.138, .077)), fork(side(.53, .602), (5.85, 6.033), (-.133, .073)),
+        fork(side(.53, .744), (5.974, 6.074), (-.154, 0)), fork(side(.744, .80), (5.98, 6.22), (-.17, .11)),
+    ]
+# Bored bosses: [centre x, outer, inner, length] of the cheek and its stepped side boss.
+fork_bosses = [(s*x, *ring) for s in (-1, 1) for x, *ring in ((.43, .30, .105, .14), (.5905, .212, .1625, .181), (.613, .307, .212, .226))]
+source("LG-110__001", "LG-110", [0, FORK_Y, 0], [
     plate([0, .80, 0], [.68, .04, .60], fork_taps),
+    *fork_solids,
+    *(tube([x, 0, 0], outer, inner, length, "x") for x, outer, inner, length in fork_bosses),
 ])
 item("LG-110__001", "lg-knee-fork", "support:leg_fork_rack")
+parts["lg-knee-fork"]["collision_shapes"] = [
+    dict(type="box", position=[0, .80, 0], size=[.68, .04, .60]),
+    *collisions(fork_solids),
+    *(box for x, outer, inner, length in fork_bosses for box in ring_collision(x, 0, outer, inner, length)),
+]
 SPAR_Y = 5.94   # the beam source's origin: the middle of its fork flange
 
 
@@ -917,13 +957,14 @@ def robot_documents(check=False):
         # lift the gusset's lower face above the spherical bearing cavity.
         descriptor["primitives"][-1]["center"][1] = .48
         trial["sources"][uid] = descriptor
-    for kind, uid, height in [("lg-shin", "LG-100__001", 2.8), ("lg-thigh-spar", "LG-120__001", 6.1)]:
-        descriptor = deepcopy(sources[uid])
-        center = [0, height-descriptor["position"][1], 0]
-        descriptor["primitives"].append(dict(shape="box", center=center, size=[1.6,.24,.20]))
-        trial["sources"][uid] = descriptor
-        trial_parts[kind] = deepcopy(parts[kind])
-        trial_parts[kind]["collision_shapes"].append(dict(type="box", position=center, size=[1.6,.24,.20]))
+    descriptor = deepcopy(sources["LG-100__001"])
+    center = [0, 2.8-SHIN_Y, 0]
+    descriptor["primitives"].append(dict(shape="box", center=center, size=[1.6,.24,.20]))
+    trial["sources"]["LG-100__001"] = descriptor
+    trial["sources"]["LG-120__001"] = deepcopy(sources["LG-120__001"])
+    trial_parts["lg-shin"] = deepcopy(parts["lg-shin"])
+    trial_parts["lg-shin"]["collision_shapes"].append(dict(type="box", position=center, size=[1.6,.24,.20]))
+    trial_parts["lg-thigh-spar"] = deepcopy(parts["lg-thigh-spar"])
     from author_hip_interfaces import extend
     extend(trial, trial_parts, trial_leg, trial_pelvis, diagram)
     from author_right_leg import extend as right_leg_content

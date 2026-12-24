@@ -168,6 +168,26 @@ wording changed. Checked headlessly; not seen in play.
 - [ ] Open: with the thigh armour drawn on the docked leg, the beam braces' plungers
   now also pass through its front brackets (before, only the shoes did).
 
+## The real knee fork — 2026-12-24
+
+The detailed knee fork (LG-110) replaces the blocky one on both legs: on its rack,
+on the crane, on the leg rig and docked. Its two thigh lugs make it 1.6 m wide.
+No wording changed. Checked headlessly; not seen in play.
+
+- [ ] Leg racks: the forks and the left upper-leg beam stand 0.25–0.5 m further
+  along, and the right fork 0.35 m nearer the shins, so nothing touches when a
+  fork lifts. Do the racks still look orderly? Closest neighbours are 0.10 m apart.
+- [ ] Hook a fork and ride it: the two magnets land on its crossbar, between the
+  cheeks, where they used to land on the round bosses.
+- [ ] Bolt the knee stops on: do they sit against the fork, bolts in its holes?
+- [ ] Slide the knee braces home: the small pad presses on the front of the fork's
+  cheek, beside the stop. Handle, stroke and lock are as before.
+- [ ] Look at the beam flange braces' fixed pads: they press on the fork's outer
+  sides, above the stops.
+- [ ] Drive the axle home: the ram's nose now ends inside the fork's round recess,
+  so the ram backs off by itself (under a second) before it lifts away.
+- [ ] Dock the right leg: its knee stops, covers and guards still appear with it.
+
 ## Knee ram — 2026-12-24
 
 Not played by a person yet. To judge in play:

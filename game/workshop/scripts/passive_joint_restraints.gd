@@ -100,7 +100,7 @@ func _piece_pose(fixture: Dictionary, piece: Dictionary, progress: float) -> Dic
 	if piece.id=="RigidLockLink":
 		point.y=(moving_y+float(spec.fixed_y))*.5
 		size.y=absf(moving_y-float(spec.fixed_y))+.24
-	elif is_equal_approx(point.y,float(spec.moving_y)):point.y=moving_y
+	elif HolderLook.rides_shoe(spec,piece):point.y+=moving_y-float(spec.moving_y)
 	if piece.get("sprung",false):point.z-=HolderLook.plunge(spec,moving_y)
 	if fixture.owner=="right_leg":point.x=-point.x
 	return {"point":point,"size":size}
@@ -160,7 +160,7 @@ func manual_target(objective: Dictionary) -> Variant:
 	if fixture.is_empty() or not fixture.node.visible or fixture.locked:return null
 	var bounds = null
 	for piece in fixture.pieces:
-		if not is_equal_approx(float(piece.spec.position[1]),float(fixture.spec.moving_y)):continue
+		if not HolderLook.rides_shoe(fixture.spec,piece.spec):continue
 		var at: Dictionary=_piece_pose(fixture,piece.spec,1.0)
 		var box: AABB=fixture.node.global_transform*AABB(at.point-at.size/2,at.size)
 		bounds=box if bounds==null else bounds.merge(box)

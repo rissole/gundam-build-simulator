@@ -277,6 +277,11 @@
    "node": "LG-100-L__001",
    "frame": "source"
   },
+  "LG-110__001": {
+   "source": "knee-left",
+   "node": "LG-110-L__001",
+   "frame": "source"
+  },
   "LG-120__001": {
    "source": "spar-left",
    "node": "LG-120-L__001",
@@ -834,6 +839,12 @@
    "with": [
     "LG-513__001"
    ],
+   "mirror": true
+  },
+  "R-LG-110__001": {
+   "source": "knee-left",
+   "node": "LG-110-L__001",
+   "frame": "source",
    "mirror": true
   },
   "R-LG-120__001": {
@@ -2264,7 +2275,6 @@
   "knee-left": {
    "H-12050__001": "game uses the older leg part LG-H12050__001, 0.12 m away",
    "H-12050__002": "game uses the older leg part LG-H12050__001, 0.12 m away",
-   "LG-110-L__001": "renamed id: game item LG-110__001 (LG-110) at 0.16 m; kept blockout",
    "W-12__001": "game uses the older leg part LG-W12__001, 0.12 m away",
    "W-12__002": "game uses the older leg part LG-W12__001, 0.12 m away"
   }
