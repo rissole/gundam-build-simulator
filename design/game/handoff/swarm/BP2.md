@@ -11,7 +11,7 @@ told: the bells come in about 0.4 m, the boosters swivel, they swing apart like 
 1. **Fit first.** Trim A to the [backpack room](../../../torso/upper-body-interfaces.md) without making it smaller to the eye: pull in the bells' depth, keep the height, the V, the bell width and the front view.
    Taller than Z 18.00 is wanted; check it against the gantry, crane and head instead of the crest. Check swivel and the gate swing against the resting pauldrons, moving arms, head, gantry,
    ropes, the waist's lean, and the core's carriage and door (`swarm/P3`). Correct the room's table where A needs it.
-2. **The build in order,** 8 to 14 steps from bare frame to working backpack on the robot: big satisfying modules, few loose bolts, no identical-part traps. What is built where, and in how many crane trips
+2. **The build in order,** 8 to 14 steps from bare frame to working backpack on the robot: big satisfying modules, full detail ([build detail](../../build-detail.md))., no identical-part traps. What is built where, and in how many crane trips
    (one load is at most 3.1 m tall over the neck). Rough parts, bolts and minutes.
 3. **One moment** worth looking forward to, as construction, not a show.
 4. **Opening:** what holds the gates shut, what the player does, and what carries the boosters' weight when swung apart. Before the core is docked, the backpack waits (gate from `F4-stages.md`).
