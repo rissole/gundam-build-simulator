@@ -162,7 +162,10 @@ func placement_error(owner: String, sid: String) -> String:
 ## and `state_refusal`, one short reason. Hand placement, hand mounting, crane
 ## delivery into an empty slot and supplied progress refuse the slot with that
 ## reason while the condition fails, or while a machine it reads is moving.
-## Gates refuse actions; they are not save invariants.
+## Gates refuse actions; they are not save invariants. A filled slot also holds
+## its machines in that state (`_broken_gate`), unless the slot says
+## `fitting_only`: a bolt fitted on the raised, rolled leg lets it turn back, but
+## comes off only there (`undo`).
 func slot_state_error(owner: String, sid: String) -> String:
 	if game == null or not game.model.assemblies.has(owner):return ""
 	var spec: Dictionary = game.model.slot_definition(owner,sid)
@@ -175,7 +178,7 @@ func slot_state_error(owner: String, sid: String) -> String:
 	for machine in machines:refusal = machine.gate_refusal(refusal)
 	return refusal
 
-## Every gated slot, indexed by each machine id its condition reads and by
+## Every gated slot that holds its machines, indexed by each machine id its condition reads and by
 ## "slot:<owner>/<slot>" for each slot it names.
 func _gate_index() -> Dictionary:
 	if game == null:return {}
@@ -187,7 +190,7 @@ func _gate_index() -> Dictionary:
 		var slots: Dictionary = game.model.definitions.assemblies[game.model.assemblies[owner].definition].get("slots",{})
 		for sid in slots:
 			var condition = slots[sid].get("requires_state")
-			if not condition is Dictionary or condition.is_empty():continue
+			if not condition is Dictionary or condition.is_empty() or slots[sid].get("fitting_only",false):continue
 			# A shared definition's gate may name its own instance ("@self").
 			condition = Objectives._bind(condition,owner)
 			var keys: Array[String] = Objectives.machines(condition)
@@ -317,7 +320,14 @@ func undo(owner: String) -> Dictionary:
 	for equipment in all():
 		var result: Dictionary = equipment.undo(owner)
 		if result.get("handled",false):return result
-	return {"handled":false,"error":""}
+	# What goes on only in one state comes off only there, or it couldn't go back on.
+	var history: Array = game.model.assemblies[owner].history if game != null and game.model.assemblies.has(owner) else []
+	if not history.is_empty() and game.model.slot_definition(owner,str(history.back().slot)).get("fitting_only",false):
+		gate = slot_state_error(owner,str(history.back().slot))
+		# Seated in its parent, the owner can't be brought back to that state.
+		if not gate.is_empty() and not str(game.model.assemblies[owner].parent).is_empty():
+			gate = "Leave the %s on." % Names.inline(Names.part(game.model,str(game.model.slot_definition(owner,str(history.back().slot)).accepts)))
+	return {"handled":not gate.is_empty(),"error":gate}
 
 ## The handling equipment's status is included for confirmation feedback.
 func drop() -> Dictionary:

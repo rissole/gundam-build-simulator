@@ -74,7 +74,10 @@ func action_error(action: String) -> String:
 	if not specs.has(action):return "Unknown latch."
 	if game.paused:return "Resume before working the latch."
 	var rail=game.equipment.get_equipment("leg_rail")
-	if rail==null or rail.active_assembly!=specs[action].owner or not rail.can_construct():return "Return the leg rig to its build station first."
+	if rail==null or rail.active_assembly!=specs[action].owner:return "Return the leg rig to its build station first."
+	# Like the braces, a latch works on the lying leg in its leg clamps or held by its ends.
+	if not rail.supports_construction(specs[action].owner):
+		return rail.lower_next() if rail.at_station() and not rail.moving and not rail.lower_next().is_empty() else "Return the leg rig to its build station first."
 	if not bolted(action):return "Bolt the harness clamp down first."
 	return game.hands.error(equipment_id)
 

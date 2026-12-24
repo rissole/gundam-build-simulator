@@ -333,6 +333,23 @@ func back_to_clamps(rail: Node) -> String:
 	var error: String=command(rail,"clamps") if rail.release==5 else ""
 	return head_stroke(rail,"park") if error.is_empty() and rail.headstock>rail.EPS else error
 
+## The leg raised and rolled rear up, for a load that lands on its rear (`leg_pose`
+## "rear_up"), and lowered front up again, walkways stowed. The hip and foot clamps keep
+## it either way.
+func turn_rear_up(rail: Node) -> String:
+	var error: String=hold_by_ends(rail)
+	if error.is_empty() and rail.roll_height_m<rail._lift_max()-rail.EPS:error=jog(rail,"lift+")
+	if error.is_empty() and rail.roll_deg<180-rail.EPS:error=jog(rail,"roll+")
+	return error
+func turn_front_up(rail: Node) -> String:
+	if rail.roll_height_m<=rail.EPS:return ""
+	var error: String=""
+	for side in ["gallery_l","gallery_r"]:
+		if error.is_empty():error=gallery_to(rail,side,0)
+	if error.is_empty() and rail.roll_deg>rail.EPS:error=jog(rail,"roll-")
+	if error.is_empty() and rail.roll_height_m>rail.EPS:error=jog(rail,"lift-")
+	return error
+
 ## One gallery lever to STOW (0), LOW (1) or HIGH (2).
 func gallery_to(rail: Node, side: String, stop: int) -> String:
 	if absf(float(rail.get(side))-stop)<=rail.EPS:return ""
@@ -397,6 +414,7 @@ func _transfer(task: String) -> String:
 	# Open, the upper leaves fold a wing over the crown's store, as in the manual.
 	var error=gantry_front("upper",task!="head_crown_to_fixture")
 	if error.is_empty() and crane.tasks[task].get("leg_clamps","")=="open":error=hold_by_ends(_equipment("leg_rail"))
+	if error.is_empty() and crane.tasks[task].get("leg_pose","")=="rear_up":error=turn_rear_up(_equipment("leg_rail"))
 	if not error.is_empty():return error
 	for front in crane.tasks[task].get("needs_front",[]):
 		error=gantry_front(front,true)
@@ -564,7 +582,7 @@ func _pelvis() -> String:
 ## A leg's crane trips after its foot, in order; the right leg's armour is not
 ## built yet.
 static func leg_trips(side: String) -> Array:
-	return ["shin","fork","spar","inner_cheek","inner_shell","outer_shell"] if side=="left" else ["shin","fork","spar"]
+	return ["shin","fork","spar","inner_cheek","engine_cradle","inner_shell","outer_shell"] if side=="left" else ["shin","fork","spar"]
 
 ## Connections the player fills by hand: no crane or machine brings the part.
 ## `docked`: those fitted on the hanging leg (author_leg_armour.py `docked`).
@@ -609,6 +627,7 @@ func _leg_build(side: String) -> String:
 			error=command(braces,"engage:"+fixture.id)
 			if not error.is_empty():return error
 		error=_park()
+		if error.is_empty():error=turn_front_up(rail)
 		if error.is_empty():error=back_to_clamps(rail)
 		if not error.is_empty():return error
 		if task=="shin":

@@ -8,7 +8,8 @@ and worked by real input in the headless game with the left leg built
 
 Rear work needs the leg rear up, so that gravity holds what lands on it: H08, the
 cradle (C01–C05), the knee cylinders (K01–K10), the services (V01–V10, V12), the
-engines (E01–E06) and the rear calf (A26–A29). The thigh rows A01, A02 and A30–A33 are
+engines (E01–E06), the front calf stays (A21, bolted from under the leg) and the rear calf
+(A26–A29). The thigh rows A01, A02 and A30–A33 are
 pending: they may move to the gantry's rear deck. The turnover is needed either way.
 
 Two cycles stay: out for the rear work, back for the sides and front, out for the
@@ -83,7 +84,7 @@ Eye 1.6 m over the 3.20 m deck; reach is 2.35 m.
 | Work | Nearest eye |
 | --- | --- |
 | LG-244-L bolts (H08) | 2.09 m |
-| Cradle bolts, shield, hangers | 1.28–1.86 m |
+| Cradle bolts, hangers | 1.28–1.86 m |
 | Knee cylinder brackets | 1.77–1.80 m |
 | Knee manifold, guard, thigh clamps | 1.87–2.08 m |
 | Engine rings | 1.91–2.03 m |

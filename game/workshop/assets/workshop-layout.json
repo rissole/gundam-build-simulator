@@ -27,6 +27,7 @@
         "fork",
         "spar",
         "inner_cheek",
+        "engine_cradle",
         "inner_shell",
         "outer_shell",
         "outer_cheek",
@@ -1538,6 +1539,40 @@
               1.0
             ]
           ]
+        },
+        "engine_cradle": {
+          "side": [
+            -1,
+            0,
+            0
+          ],
+          "offset": 4.15,
+          "deck_y": -1.72,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": [
+            [
+              -0.75,
+              0.1,
+              -0.9
+            ],
+            [
+              -0.75,
+              0.1,
+              0.9
+            ]
+          ]
         }
       }
     },
@@ -1746,6 +1781,12 @@
         "title": "Outer calf shell stand",
         "supports": [
           "outer_shell_stand"
+        ]
+      },
+      "engine_cradle_stand": {
+        "title": "Engine cradle stand",
+        "supports": [
+          "engine_cradle_stand"
         ]
       }
     },
@@ -7850,6 +7891,131 @@
         "rig_clearance": 0.6,
         "leg_clamps": "open",
         "rack_base": 2.1
+      },
+      "engine_cradle": {
+        "support": "crane_rigging",
+        "source_support": "engine_cradle_stand",
+        "load_uid": "LG-440__001",
+        "owner": "left_leg",
+        "slot": "engine_cradle",
+        "title": "Engine cradle",
+        "secured": {
+          "milestone": "engine_cradle_secured"
+        },
+        "console_position": [
+          7.8,
+          0,
+          22.8
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "cradle_outer": [
+            -0.49,
+            0.0039,
+            0.178
+          ],
+          "cradle_inner": [
+            0.49,
+            0.0039,
+            0.178
+          ]
+        },
+        "rack_contacts": [
+          [
+            -0.235,
+            -0.4561,
+            -0.421
+          ],
+          [
+            -0.235,
+            0.6939,
+            -0.421
+          ],
+          [
+            0.235,
+            -0.4561,
+            -0.421
+          ],
+          [
+            0.235,
+            0.6939,
+            -0.421
+          ]
+        ],
+        "receiver_equipment": "leg_rail",
+        "up_y": 6.88,
+        "source_pose": {
+          "position": [
+            -8.05,
+            2.82,
+            -6.0
+          ],
+          "rotation_degrees": [
+            -90,
+            180,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            14.1,
+            4.372,
+            12.7361
+          ],
+          "rotation_degrees": [
+            -90,
+            180,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "leg_pose": "rear_up",
+        "sign": false,
+        "rig_clearance": 1.4,
+        "rack_base": 2.1,
+        "route_positions": [
+          [
+            -8.05,
+            2.82,
+            -6.0
+          ],
+          [
+            -8.05,
+            7.7,
+            -6.0
+          ],
+          [
+            14.1,
+            7.7,
+            12.7361
+          ],
+          [
+            14.1,
+            4.872,
+            12.7361
+          ],
+          [
+            14.1,
+            4.372,
+            12.7361
+          ]
+        ]
       }
     }
   },
@@ -11433,6 +11599,11 @@
           -90,
           0
         ],
+        "LG-480": [
+          0,
+          0,
+          0
+        ],
         "LG-513": [
           0,
           90,
@@ -11502,8 +11673,22 @@
             "LG-460-A"
           ],
           "label": null,
-          "x0": -0.33,
-          "x1": 0.43,
+          "x0": -0.55,
+          "x1": 0.21,
+          "z0": -1.05,
+          "z1": -0.6,
+          "facing": "south"
+        },
+        {
+          "section": "limbs_torso",
+          "face": "end",
+          "type": "F",
+          "families": [
+            "LG-480"
+          ],
+          "label": null,
+          "x0": 0.21,
+          "x1": 0.65,
           "z0": -1.05,
           "z1": -0.6,
           "facing": "south"

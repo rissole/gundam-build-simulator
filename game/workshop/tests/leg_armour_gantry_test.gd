@@ -11,7 +11,7 @@ const PATHS={"rear_outer_stay":[Vector3(0,0,.4),Vector3(0,1.0,0)],"rear_inner_st
 	"outer_cheek":[Vector3(-.5,0,0),Vector3(0,8.7,0)],"rear_inner_plate":[Vector3(0,0,.5),Vector3(0,8.7,0)],"rear_outer_plate":[Vector3(0,0,.5),Vector3(.5,0,0),Vector3(0,8.7,0)]}
 ## A plate rests on what it bolts to.
 const REST=.012
-var refused:=""
+var said_no:=""
 
 func _initialize() -> void:
 	create_timer(100).timeout.connect(func():print("LEG_ARMOUR_GANTRY FAIL timed out");quit(1))
@@ -28,7 +28,7 @@ func undo(sid: String) -> bool:
 			if str(game.target.get("owner",game.hud.manual_id))!=LEG:continue
 			driver.tap(KEY_Z);await frames(2)
 			if not filled(sid):return true
-			refused=str(game.hud.toast_label.text) if game.hud.get("toast_label")!=null else ""
+			said_no=str(game.hud.toast_label.text) if game.hud.get("toast_label")!=null else ""
 	return false
 
 ## What the plate's solids touch along its way in, off the leg.
@@ -81,6 +81,6 @@ func run() -> void:
 	expect(held=="Carry on with the build: the outer rear thigh plate can't come off.","a landed plate is never asked off: "+held)
 	game.model.assemblies[LEG].slots.rear_outer_plate=""
 	var uid: String=game.model.assemblies[LEG].slots.rear_inner_stay
-	expect(await undo("rear_inner_stay") and game.model.held_item()==uid,"undoing the inner rear stay puts it back in the hands: "+refused)
+	expect(await undo("rear_inner_stay") and game.model.held_item()==uid,"undoing the inner rear stay puts it back in the hands: "+said_no)
 	if not await fit("rear_inner_stay",20) or not await bolt_up("rear_inner_stay"):finish_as("LEG_ARMOUR_GANTRY");return
 	finish_as("LEG_ARMOUR_GANTRY")

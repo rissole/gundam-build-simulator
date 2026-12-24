@@ -13,7 +13,7 @@ func run() -> void:
 func wire() -> void:
 	if not await start("left_leg_build"):return
 	bind();driver=PlayerDriver.new(game);latches=game.equipment.get_equipment("shin_latches")
-	if not dock(carrier) or not supply("shin"):return
+	if not dock(carrier) or not bring("shin"):return
 	if not (tail_stroke("in") and send_home(carrier)):expect(false,"the foot clamp takes the leg");return
 	expect(not filled("socket") and latches.controls().is_empty(),"no socket and no latch is there before the player fits them")
 	var plug: String="FA-605__001"
@@ -24,7 +24,7 @@ func wire() -> void:
 	if not await carry("lg-main-input","main_input"):return
 
 	for task in ["fork","spar"]:
-		if not supply(task):return
+		if not bring(task):return
 	if not await carry("lg-512","harness"):return
 	for kind in ["lg-521"]:game.model.stock_pocket(kind)
 	await frames(2)
@@ -40,17 +40,17 @@ func wire() -> void:
 			game.model.stock_pocket("h-12030");await frames(2)
 			driver.select_kind("h-12030");await frames(2)
 			expect(game.model.selected_kind()=="h-12030","bolts for the next clamp are selected")
-			if not await press("clamp_1",true):return
+			if not await latch("clamp_1",true):return
 	var body: Array=game.assembly_node(LEG).get_children().filter(func(node):return node is MeshInstance3D and node.get_meta("slot_id","")=="clamp_1")
 	expect(body.size()==1 and str(body[0].get_meta("visual_model","")).ends_with(".body"),"the fitted clamp draws its body, and the latch swings apart from it: "+str(body.map(func(node):return node.get_meta("visual_model",""))))
 	for n in [1,2,3,4]:
-		if not await press("clamp_%d"%n,true):return
+		if not await latch("clamp_%d"%n,true):return
 	expect(latches.open_error(LEG).is_empty(),"every latch is shut")
 
 	# Undo runs backwards: the last clamp's latch opens before its bolt comes out.
 	var last: Dictionary=game.equipment.undo(LEG)
 	expect(last.handled and last.error.contains("latch"),"a shut latch holds its bolt: "+last.error)
-	if not await press("clamp_4",false):return
+	if not await latch("clamp_4",false):return
 	expect(not latches.open_error(LEG).is_empty(),"an open latch keeps the leg at the rig: "+latches.open_error(LEG))
 	expect(not game.equipment.undo(LEG).handled and game.model.undo(LEG).ok and not filled("clamp_4/bolt_1"),"with the latch open the bolt comes out")
 
@@ -86,7 +86,7 @@ func fit(sid: String, settle_ticks: int, scene: Array = []) -> bool:
 	expect(not clear.is_empty(),sid+" can be seen past the leg from somewhere to stand")
 	return await super(sid,settle_ticks,scene)
 
-func supply(task: String) -> bool:
+func bring(task: String) -> bool:
 	var error: String=stages._transfer(task)
 	var braces=game.equipment.get_equipment("joint_restraints")
 	if error.is_empty():

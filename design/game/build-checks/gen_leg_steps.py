@@ -87,8 +87,8 @@ ROWS = [
     ("W-12", "M12 washer (shin socket)", "shin-frame", "hardware", 4, "no", "steel", "hidden", P, SC + "#connection-to-the-foot"),
     # ---- thruster cradle
     ("LG-440", "Thruster cradle", "thruster-cradle", "structure", 1, "no", "gunmetal", "hidden", M1, SC + "#shin-and-calf-structure"),
-    ("H-36140", "M36x140 bolt (cradle to shin)", "thruster-cradle", "hardware", 8, "no", "steel", "hidden", P, SC + "#shin-and-calf-structure"),
-    ("W-36", "M36 washer (cradle to shin)", "thruster-cradle", "hardware", 8, "no", "steel", "hidden", P, SC + "#shin-and-calf-structure"),
+    ("H-36140", "M36x140 bolt (cradle to shin)", "thruster-cradle", "hardware", 4, "no", "steel", "hidden", P, SC + "#shin-and-calf-structure"),
+    ("W-36", "M36 washer (cradle to shin)", "thruster-cradle", "hardware", 4, "no", "steel", "hidden", P, SC + "#shin-and-calf-structure"),
     ("LG-441", "Engine retaining ring", "thruster-cradle", "structure", 2, "no", "gunmetal", "hidden", P, SC + "#calf-thrusters"),
     ("LG-H24100", "M24x100 bolt (engine retaining rings)", "thruster-cradle", "hardware", 12, "no", "steel", "hidden", P, SC + "#calf-thrusters"),
     ("W-24", "M24 washer (engine retaining rings)", "thruster-cradle", "hardware", 12, "no", "steel", "hidden", P, SC + "#calf-thrusters"),
@@ -264,14 +264,14 @@ st("H01", "hip end", R0, "thigh-frame", "bolt", "LG-125x2", "H-24070x4;W-24x4", 
 st("H02", "hip end", R0, "thigh-frame", "bolt", "LG-240-Lx1", "LG-H24100x2;W-24x2", "torque wrench M24", "-X", "S13", "", "Outer-front lug carrier on its keyed saddle.")
 st("H03", "hip end", R0, "thigh-frame", "bolt", "LG-242-Lx1", "LG-H24100x2;W-24x2", "torque wrench M24", "+X", "S13", "", "Inner-front lug carrier.")
 st("H04", "hip end", R0, "services", "bolt", "LG-250-Lx1", "H-24070x4;W-24x4", "torque wrench M24", "+Y (front up)", "S13", "", "Service block on the spar's service arm in front of the neck, ports +Y, clear of LG-242's cylinder (model brief 3). Its five pipes are part of it and end on the spar's inner side.")
-st("H05", "hip end", R0, "services", "connect", "LG-255x1;LG-256x2", "H-12030x4;W-12x4", "torque wrench M12", "+Y (U-loop lowered behind the block's pipes)", "H04", "", "Both clips first. Then the U-loop: in along -Y above its place, down 0.26 m behind the block's pipes, back 25 mm into the block and clips; free end parked in the upper clip. The hip manual couples it at the gantry (HL-17).")
+st("H05", "hip end", R0, "services", "connect", "LG-255x1;LG-256x2", "H-12030x4;W-12x4", "torque wrench M12", "+Y (U-loop lowered behind the block's pipes)", "H04", "", "Both clips first. Then the U-loop: in along -Y above its place, down 0.33 m behind the block's pipes, back 25 mm into the block and clips; free end parked in the upper clip. The hip manual couples it at the gantry (HL-17).")
 # ---- turnover guidance: roll state is an access condition, not a prerequisite
 st("T01", "turnover", "leg rig", "rig", "engage", "", "", "hip clamp wheel, leg clamp handle, lift chain, roll ring, walkway levers", "-", "S03;S04;S12;S15;foot:T05", "", "Guidance, roll cycle out: headstock grip (lined cup on the ball band), clamps RELEASE (pins out, noses in, struts fold along the beam), LIFT 1.25 m, ROLL to 180 (rear up), galleries HIGH. Needs the foot rig gone, the tailstock on the pallet and every brace on, ankle braces included: the bare leg hangs between the heads.")
 st("H08", "hip end", R180, "thigh-frame", "bolt", "LG-244-Lx1", "LG-H24100x2;W-24x2", "torque wrench M24", "-Y (rear up)", "S13", "", "Inner-rear lug carrier.")
 # ---- thruster cradle (roll 180)
-st("C01", "cradle", R180, "thruster-cradle", "crane", "LG-440x1", "", "service crane (ridden)", "-Y (from behind, lowered)", "S04", "", "Cradle onto the shin rear pads before the knee cylinders, whose lower ends would block it. Gravity holds it at roll 180." + SEAT)
-st("C02", "cradle", R180, "thruster-cradle", "bolt", "", "H-36140x8;W-36x8", "torque wrench M36", "-Y", "C01", "", "Cradle to shin.")
-st("C03", "cradle", R180, "thruster-cradle", "bolt", "LG-442x1", "H-12040x4;W-12x4", "torque wrench M12", "-Y", "C02", "", "Heat shield between the engine seats.")
+st("C01", "cradle", R180, "thruster-cradle", "crane", "LG-440x1;LG-442x1", "H-12040x4;W-12x4", "service crane (ridden)", "-Y (from behind, lowered)", "S04", "", "Cradle onto the shin rear pads before the knee cylinders, whose lower ends would block it. Gravity holds it at roll 180. The heat shield LG-442 comes on it, already bolted." + SEAT)
+st("C02", "cradle", R180, "thruster-cradle", "bolt", "", "H-36140x4;W-36x4", "torque wrench M36", "-Y", "C01", "", "Cradle to shin, one bolt a foot; the feet cover the shin's other four holes.")
+st("A21", "armour", R180, "calf-armor", "bolt", "LG-480x2", "H-24090x4;W-24x4", "torque wrench M24", "+Y (from under, rear up)", "S04", "", "Both shin front stays, from the floor under the leg, with the leg rear up.")
 st("C04", "cradle", R180, "services", "bolt", "LG-505x1", "H-12040x4;W-12x4", "torque wrench M12", "+Z (from the open rear knee)", "C02", "", "Feed manifold on the cradle crown.")
 # ---- knee drive (roll 180)
 st("K01", "knee cylinders", R180, "knee-drive", "bolt", "LG-346-Ax1", "H-24070x4;W-24x4", "torque wrench M24", "-X and -Y (45 deg)", "C02", "", "Lower bracket outer, brought in at 45 deg from behind and outside: straight from the side the knee fork stops it. Its bolts go in from -X.")
@@ -299,10 +299,10 @@ st("V12", "services", R180, "services", "connect", "LG-511x1", "", "hand", "-Y",
 st("V09", "services", R180, "services", "bolt", "LG-230x1", "LG-H12230x6;W-12x6", "torque wrench M12", "-Y", "V08;V10;V12;V07", "thigh_services", "Cable guard over the channel, shortened to Z 6.10-7.12 to clear LG-244's cylinder. After the crossovers: before them, it hides their upper joints.")
 st("V14", "services", R180, "services", "connect", "LG-506-Bx1", "", "spanner", "-Z (fed down behind the shin)", "C04", "", "Lower feed hoses, fitted before either engine: fed down between shin and cradle, joined to the feed manifold, the free coupling block parked just below the lower seat.")
 # ---- engines (roll 180)
-st("E01", "engines", R180, "thruster-cradle", "place", "LG-450x1", "", "two-hand carry", "-Y (lowered into seat)", "B13;C03;C04;K05;K08;V10;V12;V14", "", "Either ready unit into the upper seat, once both cylinder bodies are in. Carried up from its bench with its retaining ring already on. Gravity holds it at roll 180.")
+st("E01", "engines", R180, "thruster-cradle", "place", "LG-450x1", "", "two-hand carry", "-Y (lowered into seat)", "B13;C04;K05;K08;V10;V12;V14", "", "Either ready unit into the upper seat, once both cylinder bodies are in. Carried up from its bench with its retaining ring already on. Gravity holds it at roll 180.")
 st("E02", "engines", R180, "thruster-cradle", "bolt", "", "LG-H24100x6;W-24x6", "torque wrench M24", "-Y", "E01", "", "Six bolts through the ring that came on the engine. The heads stand on tall bosses, above the cradle's side columns, so all six are in sight from the walkways. The rear collar band leaves each bolt 0.48 m of straight travel.")
 st("E03", "engines", R180, "services", "connect", "LG-506-Ax1", "", "spanner", "+X or -X (fed in from the side)", "E02;V12", "", "Upper feed hoses to the valve block, whose ports face the knee: in from either side under the feed manifold, 0.13 m rearward, then 29 mm down onto the ports. One guided motion for the player; plug the upper igniter branch.")
-st("E04", "engines", R180, "thruster-cradle", "place", "LG-450x1", "", "two-hand carry", "-Y (lowered into seat)", "B13;C03;C04;V10;V12;V14", "", "The other unit into the lower seat, turned 180° so its ports face the foot. Carried up from its bench with its retaining ring already on. Gravity holds it at roll 180.")
+st("E04", "engines", R180, "thruster-cradle", "place", "LG-450x1", "", "two-hand carry", "-Y (lowered into seat)", "B13;C04;V10;V12;V14", "", "The other unit into the lower seat, turned 180° so its ports face the foot. Carried up from its bench with its retaining ring already on. Gravity holds it at roll 180.")
 st("E05", "engines", R180, "thruster-cradle", "bolt", "", "LG-H24100x6;W-24x6", "torque wrench M24", "-Y", "E04", "", "Six bolts through the ring that came on the engine. The heads stand on tall bosses, above the cradle's side columns, so all six are in sight from the walkways. The rear collar band leaves each bolt 0.48 m of straight travel.")
 st("E06", "engines", R180, "services", "connect", "", "", "hand", "+Z (pushed up from below)", "E05;V11;V14", "", "Push the parked coupling block up onto the lower engine's ports, which face the foot and can't be seen; its grip stands 0.10 m out, in sight. Then plug the lower igniter branch into the block.")
 st("C05", "engines", R180, "thruster-cradle", "bolt", "LG-444x2", "H-24090x4;W-24x4", "torque wrench M24", "-Y", "C02;E02;E05", "calf_internal", "Both shroud hanger rails, two bolts each. After the engines: before them, the rails hide the lower engine's ring bolts.")
@@ -331,7 +331,6 @@ st("A17", "armour", R0, "calf-armor", "crane", "LG-415-Lx1", "", "service crane 
 st("A18", "armour", R0, "calf-armor", "bolt", "", "S-36140x4;W-36x4", "torque wrench M36", "+X", "A17", "", "Four captive M36.")
 st("A19", "armour", R0, "calf-armor", "pin", "LG-460-Ax1", "LG-461x1;H-12030x1;W-12x1", "pin driver", "-X", "A16", "", "Outer hatch on its hinge pin; latch closed.")
 st("A20", "armour", R0, "calf-armor", "pin", "LG-460-Bx1", "LG-461x1;H-12030x1;W-12x1", "pin driver", "+X", "A18", "", "Inner hatch.")
-st("A21", "armour", R0, "calf-armor", "bolt", "LG-480x2", "H-24090x4;W-24x4", "torque wrench M24", "+Y (front up)", "S04", "", "Both shin front stays.")
 st("A22", "armour", R0, "calf-armor", "crane", "LG-400x1", "", "service crane (ridden)", "+Y, travels -Y", "A21;A16;A18", "", "Front shin plate wraps over the shell front returns; gravity holds it at roll 0." + SEAT)
 st("A23", "armour", R0, "calf-armor", "bolt", "", "S-36140x4;W-36x4", "torque wrench M36", "+Y", "A22", "", "Four captive M36.")
 st("A24", "armour", R0, "knee-armor", "bolt", "LG-310x1", "H-24090x4;W-24x4", "torque wrench M24", "+Y", "S01", "shin_frame", "Kneecap bracket on the upper shin front.")
@@ -340,7 +339,7 @@ st("T03", "turnover", "leg rig", "rig", "engage", "", "", "hip clamp wheel, leg 
 # ---- rear closures (roll 180)
 st("A26", "armour", R180, "calf-armor", "crane", "LG-420x1", "", "service crane (ridden)", "-Y, travels +Y (lowered)", "C05;A16;A18;E02;E05;E03;E06", "", "Shroud onto the hanger rails, over the shell rear returns; gravity holds it at roll 180." + SEAT)
 st("A27", "armour", R180, "calf-armor", "bolt", "", "S-36140x4;W-36x4", "torque wrench M36", "-Y", "A26", "", "Four captive M36.")
-st("A28", "armour", R180, "calf-armor", "bolt", "LG-430x1", "S-24090x4;W-24x4", "torque wrench M24", "-Y", "A27;C03", "", "Bridge panel between the nozzle openings.")
+st("A28", "armour", R180, "calf-armor", "bolt", "LG-430x1", "S-24090x4;W-24x4", "torque wrench M24", "-Y", "A27;C01", "", "Bridge panel between the nozzle openings.")
 st("A29", "armour", R180, "calf-armor", "bolt", "LG-470x2", "H-24070x4;W-24x4", "torque wrench M24", "-Y", "A27", "calf_armour_shell", "Both grab rails.")
 st("A30", "armour", R180, "thigh-armor", "crane", "LG-220-Lx1", "", "service crane (ridden)", "-Y, travels +Y", "A01;A06;K07;V09;" + CYL_SVC, "", "Outer rear cover closes over the outer cheek return." + SEAT + PEND_REAR)
 st("A31", "armour", R180, "thigh-armor", "bolt", "", "S-36140x4;W-36x4", "torque wrench M36", "-Y", "A30", "", "Four captive M36." + PEND_REAR)

@@ -34,7 +34,9 @@ I=Matrix.Identity(3)
 w=R.col[2].copy()
 centres=[V((0,-865.296,z)) for z in [4025.538,2875.538]]
 sides=(-1,1)
-feet=[(s*240,z) for s in sides for z in (2776,2976,3926,4126)]
+# One bolt a foot, those seen from the walkways with the leg rear up. Their numbers are from the first eight-bolt cradle.
+feet=[(s*240,z) for s in sides for z in (2976,4126)]
+feet_numbers=(2,4,6,8)
 receivers=[(s*552,z) for s in sides for z in (2296,4354)]
 hangers=[(s*627,z) for s in sides for z in (2900,3400)]
 shield=[(s*240,z) for s in sides for z in (3380,3520)]
@@ -241,8 +243,8 @@ def stack(owner,p,code,i,j,use,T=Y):
     size=code[:2]
     for part,num,label in [('H-'+code,i,'M'+size+'x'+code[2:].lstrip('0')+' bolt'),('W-'+size,j,'M'+size+' washer')]:
         instance(f'{part}__{num:03}',label+' ('+use+')',families[part],p,T.col[2],owner,T)
-for i,(x,z) in enumerate(feet):
-    stack(frame,(x,-430,z),'36140',1+i,37+i,'cradle to shin')
+for n,(x,z) in zip(feet_numbers,feet):
+    stack(frame,(x,-430,z),'36140',n,36+n,'cradle to shin')
 def retainer():
     # Revolve the stepped section with integral machined edge breaks.
     profile=[(356,50),(426,50),(430,54),(430,76),(426,80),(361,80),
@@ -297,6 +299,6 @@ for i,(x,z) in enumerate(hangers):
     lands(obj,2,2529,3781)
     lands(obj,1,-1185)
 verify()
-assert len(main.all_objects)==62
+assert len(main.all_objects)==54
 remap()
 save()
