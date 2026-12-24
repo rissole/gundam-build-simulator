@@ -249,7 +249,7 @@ func _tail_error(kind: String) -> String:
 			if not engaged_now:return "Push the foot clamp in first."
 			# It holds the pallet under the leg from S03 until the leg is
 			# built (D01); `hold` on an unbuilt leg is not a valid state.
-			if _leg_at_station() and not game.model.milestone(active_assembly,"structural_ready"):return "Finish the leg first."
+			if _leg_at_station() and not game.model.milestone(active_assembly,"structural_ready"):return game.model.finish_first(active_assembly,"structural_ready")
 			if _leg_at_station() and not _latch_error().is_empty():return _latch_error()
 			if _carrier_bolted():return "Back the foot rig off first."
 			if _leg_at_station() and release!=0:return "Close the leg clamps first."
