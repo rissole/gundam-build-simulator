@@ -14,9 +14,9 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | [M1](M1.md) leg model repairs | Modelling | accepted, tests green, on `swarm/merge-2` | `7ccc05a0` | |
 | [F4](F4.md) which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` on `swarm/F4`; batch 2 | `dfa6d8b6` | |
 | S1 shoulder centre 2.20 → 2.45 in five generators, one change | Integration | waiting | | before chest, arms or pauldrons are built |
-| [P1](P1.md) power core: concept sheets | Look | image run going; then a fresh Look lead judges it | `b155f80f` | |
+| [P1](P1.md) power core: concept sheets | Look | images made, being judged; the user's page is written and waits for the verdict | `b561d6a2` | |
 | [P2](P2.md) power core: build and controls, for checkpoint 1 | Build Sequence | accepted for the user's page; not modelled: coil ribs and slot walls are the breakdown's to settle | `swarm/P2` | the user |
-| [L2](L2.md) turning the leg over | Integration | first agent is fixing a failed GitHub run; then review and the calf measurements | `c635a07c` | |
+| [L2](L2.md) turning the leg over | Integration | tests green (run 51592248489); in review; calf measurements going on `swarm/L1b` | `42021903` | |
 | L3–L9 | Integration | waiting | | L1b, then the plan's order; L4 onwards needs the storage choice |
 
 ## Slots on this Mac
@@ -45,6 +45,9 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
   playtest checklist and remove "Finish the leg first." from its line 2883.
 - **Chest front ties** bolt at the top to a fixed rail above the cockpit opening (Z 14.88–15.04), and the collar is one
   ring. Used on the sheets; Build Sequence confirms the rail in the chest breakdown.
+- **L2 follow-ups:** the roll ring is a plain full circle, not the kit's arc the user approved: show it on a look page.
+  `turnover.md` needs its new positions (ring worked from the left, wheel 0.24 m out of the aisle on a drive housing). L3: building
+  is only allowed with the leg lowered and front up. The right leg's turnover hasn't been run.
 - **Core breakdown must settle:** the heart's six pins, turning with the heart home, cut the rear ring's inner edge (its face is
   4 cm behind the heart's back, gap 1 cm): raise their hinges or dish the edge. One-piece pins can't fold flat, so they are a
   sleeve and a rod. Coil slot walls and ribs have no settled size. Leads cross the glow from a standing eye: check in rough play.
