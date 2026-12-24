@@ -48,6 +48,25 @@ the next session can resume without treating historical test passes as usability
 approval. Keep automated behavior, inspected presentation and player feedback
 distinct when reporting completion.
 
+# Asking the user for feedback
+
+- **Look decisions** (shape, colour, size, layout) go on an artifact page that
+  shows the options visually, with tradeoffs and a recommendation. Never a text
+  list in chat.
+- **Playtest requests (user, 2026-12-24)** tell the user, for each item:
+  1. **Load:** the exact stage, by its stage picker title, with the command, e.g.
+     "Left-leg construction" (`./play.command -- --stage=left_leg_build`).
+  2. **Go to:** the manual step to reach, as the manual shows it: chapter,
+     "STEP n OF m" and page title. If the item shows as soon as the stage loads,
+     say so.
+  3. **Judge:** the one question to answer there.
+
+  Look these up in `game/workshop/assets/build-stages.json` and
+  `manual-chapters.json`; never guess. Pick the latest stage that starts before
+  the step, so there is little to build first. Group items by stage, in build
+  order. This applies in chat, on artifact pages and to new open items in the
+  playtest checklist.
+
 # Player-facing text
 
 Default to no text. The user has rejected over-labelling more than once: every
