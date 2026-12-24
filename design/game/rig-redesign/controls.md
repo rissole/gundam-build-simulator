@@ -1,0 +1,116 @@
+# Wider control set
+
+Reviewed by the user 2026-12-24 on a page of first-person mock-ups. This file owns
+which controls are accepted, what each one drives and how it should feel. The shared kit
+rules stay in [language.md](language.md).
+
+## One control for each kind of motion
+
+| Motion | Control | Status |
+| --- | --- | --- |
+| Turning a load | Roll ring | **Accepted** ("i love roll ring") |
+| Lifting or lowering a load | Hand chain | **Accepted** |
+| Driving a machine along the floor | Ride board | **Accepted** for the leg cart |
+| Raising a leg into the hip | Dock button | **Accepted**, held all the way |
+| Driving an axle home | Ram | **Accepted** ("i love … ram"); reuse on the arm joints |
+| Letting go of something sprung | Kick latch | Wanted; needs a home |
+| Throwing a row of latches | Clatter bar | Wanted; needs a home |
+| Sliding the table between lanes | Selector lever | Unchanged |
+
+**Dropped:** heave-over arm, foot pump, tow grip, weigh beam. Don't bring them back under
+other names. **Change:** tip bar (the foot rig's turn).
+
+Still without an agreed control: the foot rig's lift, drive and turn, the leg clamps, and the
+Foot cradle's tip-up clamp beams. The hip socket stands keep their hand wheels.
+
+## What the user must see
+
+The user's main condition: the control never hides the load, and the player sees the load
+reach its destination. Two ways to meet it:
+
+- **Held keys** (chain, ride board, dock button): the mouse looks around freely while E is held.
+- **Hauled with the mouse** (roll ring): while E is held the mouse moves the hand. The view
+  follows by about a third and stops before the load leaves the frame. Turning the view
+  one-for-one swung the player 30–90° off the load in the mock-up.
+
+## Accepted controls
+
+World metres, x east, y up, z towards the gantry. Positions are measured against the layout of
+2026-12-24; check them again in the game before building.
+
+### Roll ring: Foot cradle roll
+
+- Ring on the turning yoke at z 1.9, radius about 0.86, three pins at 60°, 90° and 120°
+  pointing towards the toe end. Worked from the north-east corner, about (15.4, 1.0). The west
+  side is no good: a clamp beam swings across the view.
+- Hold E on a pin and pull the mouse down: the foot rolls with your hand, up to about 34° a
+  haul. Let go, catch the next pin. Three hauls make the 90°. Pushing up rolls it back.
+- A pawl ticks every 10°. Letting go holds the foot where it is.
+- Speed about 20°/s at most (11.25 before). The Foot roll lever goes.
+
+### Hand chain: core prop and foot clamp lift
+
+- Two strands at least 0.25 m apart. Hold E on the chain; S hauls hand over hand, W runs it
+  back; the mouse looks freely. Letting go holds the load.
+- **Core prop:** stand (17.1, 5.3); post 0.35 m to one side of the prop's line, chain at about
+  x 16.35, so the ring stays in view. It needs a visible shaft and screw jack. Hard stop at the
+  pin line. The Core prop lever goes.
+- **Foot clamp lift (3.25 m):** chain at (12.1, 7.7), stand (11.45, 7.95). S lowers the clamp.
+  The Foot clamp lift lever goes.
+
+### Ride board: leg cart
+
+- A step and bar at the cart's foot-end east corner, about 1.5 m off the lane's centre: the
+  only spot that sees the bay the whole way. Hold E to lift the brake, W and S drive, letting
+  go stops. The player rides with the cart.
+- The cart must carry a rider, and the walkway must be stowed first. About 2 m/s (1.38 before),
+  slowing over the last 1.5 m. The Leg cart lever goes.
+
+### Dock button: bay towers
+
+- One large palm button on the tower lever's post (x 8.4 left, 17.6 right, z 26.57). Holding it
+  tilts the leg up and lifts it, about 17 s, and stops just short of the hip. A second press,
+  also held, seats it. Let go and it stops.
+- The same button lowers the empty tower. Nothing on the floor and no second control: a stray
+  step could pull a leg out of the hip.
+- The mouse is free, so the player looks up at the hip socket.
+
+### Ram: knee axle
+
+- Swinging ram on a frame. Hold E to take the bar, hold S to draw it back, release S to swing.
+  Three swings seat the axle, each ringing higher. Its nose is soft bronze.
+- It enters from outboard at leg height 5.10 with 1.20 m clear in front. **Its frame has not
+  been measured on the leg rig.** How it arrives is part of the breakdown idea below.
+
+### Faster machines
+
+Accepted: foot roll 8 → 4.5 s per quarter turn, foot rig drive 5 → about 3 s, clamp beams
+8 → 4 s, leg cart 9.5 → about 7 s.
+
+## Set pieces are construction steps
+
+The user turned down eight of ten one-off moments (footprint, socket film, cocked latches, leg
+ringing, treadwheel, smoke ring, backpack chime and core priming as drawn): "most of the aha
+moments missed the point, i wanted them as special construction steps. they all came out as
+lame/forced game moments with no outcome."
+
+**Rule:** a set piece must build something. The robot is further along afterwards, and the
+step could not be skipped.
+
+Directions from the user, not designed yet:
+
+1. **The axle press breaks.** A machine you crane or drive into place normally drives the
+   axle. It breaks, so you finish by hand with the ram.
+2. **Something comes out of the freezer,** "like the core even". The frozen axle is kept for
+   later.
+3. **Priming the core is epic,** and happens before the head goes on.
+4. **The robot puts its own head on.** The crane normally does it, but it breaks on the way, so
+   you power the robot early and it finishes the job. Its shadow on the far wall mirrors you
+   ("the shadow idea is awesome for that").
+
+**Known conflict for 4:** with its palms on the helmet's sides (robot Z 16.4), the upper arm is
+raised about 130° from hanging and the elbow bends about 139°. The
+[shoulder](../../arms/shoulder-and-upper-arm.md) is designed for 15–35° outward and ±15° fore
+and aft, which puts the highest palm at Z 15.44. The shoulder's range has to grow before the
+arms are detailed. Raised sideways, the elbow also reaches world x 8.5 or 17.5, where the
+gantry's columns are; raising the arms forward may avoid that.

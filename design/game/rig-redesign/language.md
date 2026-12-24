@@ -163,7 +163,7 @@ base moves with you.
     across machines, before building. Jog and selector levers both count as
     levers. A button is allowed where it suits the moment, such as docking the
     leg into the hip. This wins over rules 2 and 10 and the "zero buttons"
-    aim where they conflict. The wider control set is not designed yet.
+    aim where they conflict. The accepted set is in [controls.md](controls.md).
 
 ### A5. What replaces what (starting point for the per-rig designers)
 

@@ -110,6 +110,10 @@ the user reports frame rate in the next playtest.
 Playtests can run from the [web build](../../game/workshop/README.md#web-build), published by
 the manual "Deploy web build" action.
 
+0. **In progress (2026-12-24):** building the [accepted controls](rig-redesign/controls.md) into the Foot cradle and
+   leg rig, and moving the hip supports clear of the finished hip. Being designed for the user's
+   review: controls for the foot rig, leg clamps and clamp beams, and the breakdown set pieces
+   (axle press, frozen core, self-fitted head). After that, the full leg build.
 1. The user playtests the robot workshop with the [playtest checklist](robot-workshop-playtest-checklist.md), from the foot build
    in the hangar onward; record results there. Start with the "Open now" index.
 2. Full playthrough on why the crane and rigs feel "not great"
@@ -163,7 +167,11 @@ the manual "Deploy web build" action.
   while E holds it. E reports a refusal only for an action its prompt offered.
 - **Vary the controls (user, 2026-12-24):** in a multi-step process, most steps use a
   different kind of control. Don't reuse a lever because the last rig had one
-  ([rule 12](rig-redesign/language.md#a4-rules)).
+  ([rule 12](rig-redesign/language.md#a4-rules)). The accepted controls, one per kind of motion,
+  and what the player must see are in [controls.md](rig-redesign/controls.md).
+- **A set piece must be a construction step (user, 2026-12-24):** it builds something and can't be
+  skipped. No staged moments without an outcome
+  ([directions and the shoulder conflict](rig-redesign/controls.md#set-pieces-are-construction-steps)).
 - **Player language:** the component is **Hip assembly** (lowercase in prose); `pelvis` remains its internal ID. A bay is a crane destination (Heavy Module Bay, Limb Bay, Foot Bay, Final Assembly Bay, Parking bay). Every holder except the gantry is a rig. The gantry is the only named machine. Crane lines are crane cables; the ends are magnetic connectors. Internal ids stay as they are.
 - **The user owns playtesting** of walking, visibility, reach and connection access.
   Automated checks cover content, equipment movement, support ownership and

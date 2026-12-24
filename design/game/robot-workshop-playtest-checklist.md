@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Playtest 2026-12-24 (rig looks)](#playtest-2026-12-24-rig-looks): 3 open (collar order fixed; new controls being designed)
+- [Playtest 2026-12-24 (rig looks)](#playtest-2026-12-24-rig-looks): 4 open (collar order fixed; controls reviewed, five accepted)
 - [Hip rig look — 2026-12-23](#hip-rig-look--2026-12-23): 7 open (no text changes; 2 questions; look to judge)
 - [Leg holding equipment look — 2026-12-23](#leg-holding-equipment-look--2026-12-23): 7 open (no text changes; look to judge)
 - [Handle kit models — 2026-12-23](#handle-kit-models--2026-12-23): 11 open (look and feel to judge; no text changes; 2 questions)
@@ -113,6 +113,22 @@ anything is built), then swap them in, then the full leg build.
   docking a leg uses the table, walkway, leg cart and tower levers; releasing the leg rig is
   five lever moves in a row; the foot rig's whole console is three identical levers.
   The unmerged tip-up clamp beams add one more lever to the Foot cradle.
+- [ ] **Answers from the controls review (2026-12-24).** Owned by the
+  [wider control set](rig-redesign/controls.md).
+  - Positive: "i love roll ring, ram. maybe we can re-use ram for arm joints."
+  - Keep: roll ring, hand chain, ride board, dock button (held all the way), ram. Ride the leg
+    cart to the bay. Run the rigs faster to match the hands.
+  - Drop: heave-over arm, foot pump, tow grip, weigh beam. Change: tip bar. Find a home for:
+    kick latch, clatter bar.
+  - Yes to moving the hip supports clear of the finished hip.
+  - "maybe the ram is a machine you crane or drive into place, but it breaks, and so you have
+    to manually do it."
+  - The one-off moments "missed the point, i wanted them as special construction steps. they
+    all came out as lame/forced game moments with no outcome." Kept for later: frozen axle, two
+    helmets. Wanted: "something coming from the freezer, like the core even"; priming the core
+    as "an epic thing before putting the head on"; the crane breaks with the head on it,
+    "forcing the user to power the robot early and putting its own head on. the shadow idea is
+    awesome for that."
 - [ ] **Leg armour pops on when the leg docks.** The user assumes there is a task to finish the
   leg properly. The armour is a visual-only attachment shown on docking. The build is
   designed ([leg build design](../legs/build-design.md), 34 armour steps in
