@@ -21,7 +21,7 @@ UNITS, W = f3.UNITS, f3.W
 AISLE = {s["n"]: s for s in HALL["sections"]}
 MOUTH, WALL = HALL["hall"]["z1"], HALL["hall"]["z0"]       # front of the shelving; the wall behind it
 COL, UNIT, BACK = .8, .6, 3                                # a column, a shelf's depth, whole columns on an end wall
-DEEP = 14                                                  # more columns on each side of every aisle
+DEEP = 16                                                  # more columns on each side of every aisle
 END = lambda deep: round(WALL-COL*deep, 2)                 # inner face of the new back wall
 GROWTH = 1.3
 
@@ -32,12 +32,19 @@ GROWTH = 1.3
 NEW = OrderedDict(f5.need())
 NEW["left_leg"] += -2+6
 NEW["core"] += 2
-SECTIONS = OrderedDict(legs=("left_leg", "right_leg"), core=("core",), chest=("chest",), backpack=("backpack",), arms=("left_arm", "right_arm"), head=("head",))
-NEED = OrderedDict((s, sum(NEW[k] for k in keys)) for s, keys in SECTIONS.items())
+# User, 2026-12-25: the chest is about 3.8 m deep again and the backpack much bigger and taller. Packet T1 settles the sizes;
+# until then: the chest's shelves and armour grow with its outer surface; the backpack is taken as 3.4 x 1.6 x 4.2 m
+# (was 2.4 x 1.0 x 2.8), its armour growing with the surface and its shelves by half (bigger pieces, not as many more).
+skin = lambda a, b, c: 2*(a*b+b*c+a*c)
+CHEST, PACK = (4.80, 3.8, 4.32), (3.4, 1.6, 4.2)
+CHEST_UP, PACK_UP = skin(*CHEST)/skin(4.80, 2.85, 4.32), skin(*PACK)/skin(2.4, 1.0, 2.8)
+NEW["chest"] = math.ceil(NEW["chest"]*CHEST_UP); NEW["backpack"] = math.ceil(NEW["backpack"]*1.5)
+DRIVES = 17                                                # knee cylinders and engines (L4, L5), built on the workbenches
+NEED = OrderedDict(drives=DRIVES, legs=NEW["left_leg"]+NEW["right_leg"]-DRIVES, core=NEW["core"], chest=NEW["chest"], backpack=NEW["backpack"], arms=NEW["left_arm"]+NEW["right_arm"], head=NEW["head"])
 # Prototype stock each section replaces when its own parts are made: aisle -> columns.
 GOES = dict(chest={5: 1}, backpack={5: 2}, arms={6: 12}, head={6: 9})
 # Where each section goes, first choice first.
-HOME = dict(legs=[5, 6], core=[4], chest=[4, 3, 2], backpack=[3, 2], arms=[1, 2, 6], head=[6])
+HOME = dict(drives=[1], legs=[5], core=[3], chest=[3, 4], backpack=[4, 6, 5], arms=[2, 1, 6], head=[6])
 
 
 def back_used(n): return sum(f5.width(c) for c in HALL["columns"] if c["section"] == AISLE[n]["id"] and c["face"] == "back")
@@ -77,7 +84,7 @@ def room():
 
 def depth():
     print("DEPTH  new columns on each side of every aisle -> room, and what finds no place in its own aisles at +30%")
-    for d in range(9, 17):
+    for d in range(9, 18):
         r = homes(d, GROWTH); short = {s: k for s, k in r[1].items() if k}
         print(f"  {d:2} ({COL*d:.1f} m): {sum(free_now().values())+12*d} columns; short: {short or 'nothing'}; spare {sum(r[2].values())}")
     storey = 6*f3.AISLE_COLUMNS; net = sum(math.ceil(GROWTH*k) for k in NEED.values())-sum(sum(g.values()) for g in GOES.values())
@@ -107,23 +114,36 @@ def moves():
     print("  columns that move:", total, "of", len(HALL["columns"]))
 
 
-# L4's parts in aisle 5, west side, nearest first; then what L3, L5 and L6 bring that needs a long bay.
-LEG_BAYS = [("L4", "L", ["LG-341", "LG-343"]), ("L4", "L", ["LG-346-A", "LG-346-B"]), ("L4", "L", ["LG-353", "LG-444 (L3)"]), ("L4", "s", ["LG-340", "LG-345-A", "LG-345-B"]),
-            ("L4", "c", ["LG-342", "LG-344", "LG-347", "LG-348", "LG-349", "LG-350", "LG-351", "LG-352", "LG-354", "LG-P95280", "LG-K95", "(1 free)"]),
-            ("L6", "long", ["LG-503-L", "LG-510"]), ("L5/L6", "long", ["LG-452", "LG-506-B"])]
+# Bays by aisle and side, nearest the mouth first: (packet, module, families). L4 and L5 are built on the workbenches,
+# so they take aisle 1; the rest of the leg stays in its own aisle.
+LEG_BAYS = {
+    (1, "west"): [("L4", "L", ["LG-341", "LG-343"]), ("L4", "L", ["LG-346-A", "LG-346-B"]), ("L4", "L", ["LG-353", None]), ("L4", "s", ["LG-340", "LG-345-A", "LG-345-B"]),
+                  ("L4", "c", ["LG-342", "LG-344", "LG-347", "LG-348", "LG-349", "LG-350", "LG-351", "LG-352", "LG-354", "LG-P95280", "LG-K95", None]),
+                  ("L5", "L", ["LG-451", "LG-455-B"]), ("L5", "P", ["LG-441"]), ("L5", "s", ["LG-450", "LG-453", "LG-455-A"])],
+    (1, "east"): [("moved", "L", ["FA-105", "FA-401-L"]), ("L5", "L", ["LG-452", None]), ("L5", "c", ["LG-454", "LG-506-A"])],
+    (5, "west"): [("L3", "L", ["LG-444", None]), ("L6", "long", ["LG-503-L", "LG-510"]), ("L6", "long", ["LG-506-B", None])],
+}
+
+
+def bays():
+    out = []
+    for (n, side), rows in LEG_BAYS.items():
+        a = AISLE[n]; z = MOUTH-9*COL; x = (round(a["x0"]-UNIT, 2), a["x0"]) if side == "west" else (a["x1"], round(a["x1"]+UNIT, 2))
+        for packet, kind, fams in rows:
+            w = {"L": 2, "P": 2, "long": 3}.get(kind, 1)*COL
+            out.append((n, side, packet, kind, x, round(z-w, 2), round(z, 2), fams)); z = round(z-w, 2)
+    return out
 
 
 def legs():
-    a = AISLE[5]; z = MOUTH-9*COL; x0, x1 = round(a["x0"]-UNIT, 2), a["x0"]
-    print(f"LEGS  aisle 5, west side, x {x0}..{x1}, facing east")
-    listed = {f for _, _, fams in LEG_BAYS for f in fams}
-    want = {f for p in ("L4",) for fams in f3.leg_remaining(f3.glb_sizes())[p][0].values() for f in fams}
-    for packet, kind, fams in LEG_BAYS:
-        w = {"L": 2, "long": 3}.get(kind, 1)*COL
-        print(f"  {packet:6}{kind:5} z {z-w:.2f}..{z:.2f}  {', '.join(fams)}"); z -= w
-    print("  L4 parts with no place here:", sorted(want-listed) or "none", f"; ends at z {z:.2f}, the end wall is at {END(DEEP)}")
-    for kind, big in (("L4", False),):
-        k = f3.columns({m: len(f) for m, f in f3.leg_remaining(f3.glb_sizes())[kind][0].items()}); print(f"  {kind} by F3's count: {k} columns")
+    print("LEGS  first new bays, from the old wall line back")
+    parts = f3.leg_remaining(f3.glb_sizes()); listed = {f for b in bays() for f in b[7] if f}
+    for n, side, packet, kind, x, z0, z1, fams in bays():
+        print(f"  aisle {n} {side} {packet:6}{kind:5} x {x[0]}..{x[1]}, z {z0}..{z1}  {', '.join(f or '(free)' for f in fams)}")
+    for p in ("L4", "L5"):
+        print(f"  {p} parts with no place here:", sorted({f for fams in parts[p][0].values() for f in fams}-listed) or "none")
+    print("  end of the longest run z %.2f; the end wall's shelves start at %.2f" % (min(b[5] for b in bays()), END(DEEP)+UNIT))
+    print("  columns used by L4 and L5: %d (planned %d)" % (sum(round((b[6]-b[5])/COL) for b in bays() if b[2] in ("L4", "L5")), DRIVES))
 
 
 # ------------------------------------------------------------------------ walks
@@ -164,7 +184,7 @@ def reach(start, blocked, box):
     return dist
 
 
-STATIONS = OrderedDict(legs=("leg rig", (10.6, 14.5)), core=("module rig", (3.25, 11)), chest=("module rig", (3.25, 11)), backpack=("module rig", (3.25, 11)), arms=("limb bay", (11, 9.6)), head=("module rig", (3.25, 11)))
+STATIONS = OrderedDict(drives=("workbenches", (20.6, 2.95)), legs=("leg rig", (10.6, 14.5)), core=("module rig", (3.25, 11)), chest=("module rig", (3.25, 11)), backpack=("module rig", (3.25, 11)), arms=("limb bay", (11, 9.6)), head=("module rig", (3.25, 11)))
 
 
 def spots():
@@ -198,8 +218,8 @@ def walks():
         foot = at(cache[xz][1], (12.65, .5)); up = [foot+5.5+(12.65-p[0])+abs((p[1]+8.25)*.6) for p in pts]
         print(f"  {s:9} {name:10}: mean {sum(d)/len(d):4.1f}, farthest {max(d):4.1f}; the middle of the same aisle today {front[0]:4.1f}; on an upper storey about {sum(up)/len(up):4.1f}")
     d = reach((20.6, 2.95), *deep)
-    leg = [at(d, (AISLE[5]["x0"]+.4, MOUTH-9*COL-COL*(k+.5))) for k in range(8)]
-    print(f"  L4's bench build: workbenches to its bays in aisle 5, {min(leg):.1f} to {max(leg):.1f}")
+    far = [at(d, (AISLE[5]["x0"]+.4, MOUTH-9*COL-COL*(k+.5))) for k in range(8)]
+    print(f"  L4 in the legs' own aisle instead: {min(far):.1f} to {max(far):.1f} from the workbenches")
     wide = min(a["x1"]-a["x0"] for a in HALL["sections"]); print(f"  narrowest walkway in the new half: {wide:.2f} m; the hall stays one island, so no layout count rises")
 
 
@@ -235,9 +255,9 @@ TOPS = OrderedDict([
     ("engine cradle LG-440", ((-8.05, 2.82, -6.0), (-.66, .66, -.66, .95, -1.15, 1.15), (14.1, 4.37, 12.74), FAR(-1), HIGH, 7.7)),
     ("inner shell", ((-4.0, 2.9, -2.75), (-.45, .45, -.75, .80, -1.5, 1.5), (14.73, 1.98, 12.52), HAND(1), SHELL(1), 7.1)),
     ("front plates LG-400, both legs", ((-4.0, 2.4, -6.0), (-.84, .84, -.2, .75, -1.48, 1.48), None, None, None, 0)),
-    ("R inner shell", ((4.1, 2.9, -2.75), (-.45, .45, -.75, .80, -1.5, 1.5), (13.47, 1.98, 12.52), HAND(-1), SHELL(-1), 7.1)),
+    ("R inner shell", ((4.1, 2.9, -2.75), (-.45, .45, -.75, .80, -1.5, 1.5), (13.47, 1.98, 12.52), HAND(-1), SHELL(-1), 7.7)),
     ("shrouds LG-420, both legs", ((4.1, 2.75, -6.05), (-.93, .93, -.5, 1.45, -1.46, 1.46), (14.1, 4.4, 12.6), FAR(-1), dict(points=[[-.49, .5, 0], [.49, .5, 0]], clearance=1.4), 7.7)),
-    ("R outer shell", ((8.15, 2.9, -2.75), (-.45, .45, -.75, .80, -1.5, 1.5), (14.73, 1.98, 12.52), HAND(1), SHELL(1), 7.1)),
+    ("R outer shell", ((8.15, 2.9, -2.75), (-.45, .45, -.75, .80, -1.5, 1.5), (14.73, 1.98, 12.52), HAND(1), SHELL(1), 7.7)),
     ("R engine cradle", ((8.15, 2.82, -6.0), (-.66, .66, -.66, .95, -1.15, 1.15), (14.1, 4.37, 12.74), FAR(1), HIGH, 7.7)),
 ])
 # The front thigh plates (LG-200, 2.15 wide, 2.78 tall) stand upright on one frame closed up to the crane column's foot.
@@ -282,12 +302,16 @@ def trips():
 # ------------------------------------------------------------ floor for armour
 # Rows for armour standing on edge, 1.2 m deep: (section, rect, what stands there today). 80% of a row is usable.
 ROWS = [
-    ("chest", (-10.8, -9.6, 24.4, 38.4), "chest_store"), ("chest", (-7.75, -6.55, 24.4, 34.9), "chest_store, core_store"), ("chest", (-4.7, -3.5, 24.4, 38.4), "chest_store"),
-    ("backpack", (-7.75, -6.55, 34.9, 38.4), "backpack_store"), ("backpack", (-13.85, -12.65, 24.4, 36.4), ""),
-    ("arms", (13.5, 14.7, -8.6, .2), "arm_cassette"), ("arms", (22.6, 23.8, -8.6, .2), "right_arm_store"), ("arms", (24.65, 25.85, -6.4, .2), ""),
-    ("pauldrons", (-11.35, -10.15, 1.25, 7.8), ""), ("pauldrons", (19.4, 25.6, 7.9, 9.1), ""), ("head", (-5.3, -4.1, 6.5, 15.7), "head stores, pauldron stand"),
+    ("torso", (-13.85, -12.65, 24.4, 36.4), ""), ("torso", (-10.8, -9.6, 30.4, 38.4), "chest_store"), ("torso", (-4.6, -3.4, 30.4, 38.4), "chest_store"),
+    ("torso", (-1.9, -.7, 26.6, 38.4), ""), ("torso", (1.95, 4.35, 26.6, 38.4), ""),
+    ("arms", (13.5, 14.7, -8.6, .2), "arm_cassette"), ("arms", (16.95, 18.15, -8.6, .2), "arm_cassette"), ("arms", (22.6, 23.8, -8.6, .2), "right_arm_store"), ("arms", (24.65, 25.85, -6.4, .2), "right_arm_store"),
+    ("pauldrons", (-11.4, -10.15, 1.25, 7.8), ""), ("pauldrons", (-8.75, -7.55, 1.25, 7.98), "pauldron_stores"), ("pauldrons", (19.2, 25.85, 8.4, 9.4), ""), ("head", (-5.3, -4.1, 5.5, 15.7), "head stores, pauldron stand"),
 ]
-FLOOR = OrderedDict(chest=30, backpack=8, arms=20, pauldrons=14, head=7)      # m2 on edge: F3, its arm figure split by outer surface
+# The finished chest (5.98 m over its sockets, F1) and backpack keep a stand each; rows that take the chest stand's floor if it goes.
+STANDS = dict(chest=(-7-2.99, -7+2.99, 27.5-1.9, 27.5+1.9), backpack=(-7.15-1.7, -7.15+1.7, 35.8-.9, 35.8+.9))
+LATER = [(x, x+1.2, 24.4, 29.65) for x in (-10.8, -7.75, -4.6)]
+# m2 on edge (F3): chest and backpack grown as above, the arms' figure split by outer surface.
+FLOOR = OrderedDict(torso=round(30*CHEST_UP+8*PACK_UP), arms=20, pauldrons=14, head=7)
 
 
 def floor():
@@ -295,13 +319,17 @@ def floor():
     for s, k in FLOOR.items():
         have = sum((q[1]-q[0])*(q[3]-q[2])*.8 for t, q, _ in ROWS if t == s); print(f"  {s:9} {k:3} {GROWTH*k:5.1f} {have:5.1f}{'' if have >= GROWTH*k else '  under +30%' if have >= k else '  SHORT'}")
     total = sum((q[1]-q[0])*(q[3]-q[2])*.8 for _, q, _ in ROWS)
+    print("  torso = chest %.0f + backpack %.0f; without the chest's finished stand its rows gain %.1f" % (30*CHEST_UP, 8*PACK_UP, sum((q[1]-q[0])*(q[3]-q[2])*.8 for q in LATER)))
+    wide = STANDS["backpack"]; free = [q for _, q, _ in ROWS if q[2] < 38 and q[0] in (-10.8, -4.6)]
+    print("  the backpack's stand can grow from %.1f x %.1f to 6.4 x 4.4 m if the rows beside it stop at z 33.6, for %.1f m2" % (wide[1]-wide[0], wide[3]-wide[2], sum(1.2*(q[3]-33.6)*.8 for q in free)))
+    for k, q in STANDS.items(): print(f"  finished {k} stand x {q[0]:.2f}..{q[1]:.2f}, z {q[2]:.2f}..{q[3]:.2f}: nearest row %.2f, other stand %.2f" % (min(zones.gap(q, r) for _, r, _ in ROWS), zones.gap(*STANDS.values())))
     print(f"  together {sum(FLOOR.values())} ({GROWTH*sum(FLOOR.values()):.0f}) against {total:.0f}; the legs' 34 go on the shelving tops, the end bays, the long bays and the thigh frame")
     keep = {u: q for u, q in UNITS.items()}
     for s, q, goes in ROWS:
         gone = [g.strip() for g in goes.split(",")]
         hit = []
         for uid, u in keep.items():
-            if any(uid.startswith(g[:-1] if g.endswith("s") else g) for g in gone if g) or (goes.startswith("head") and uid.startswith(("head_", "pauldron"))) or uid in ("pauldron_stores", "crane_columns"): continue
+            if any(uid.startswith(g[:-1] if g.endswith("s") else g) for g in gone if g) or (goes.startswith("head") and uid.startswith(("head_", "pauldron"))) or uid in ("pauldron_stores", "crane_columns"): continue      # broken down with it
             g = min(zones.gap(q, r) for r in u.rects)
             if g < .75: hit.append(f"{uid} {g:.2f}")
         cross = [a for a, r in zones.AISLES.items() if zones.overlap(q, r)]+(["hangar spawn"] if zones.overlap(q, zones.KEEP_CLEAR["hangar_spawn"]) else [])
@@ -319,11 +347,79 @@ def islands():
                 if zones.gap(rects[i], rects[j]) < zones.CLOSED: p[f(i)] = f(j)
         return len({f(i) for i in range(len(rects))})
     n = {k: count(u.rects) for k, u in UNITS.items()}
-    names = dict(core=["core_store"], chest=["chest_store"], backpack=["backpack_store"], arms=["arm_cassette", "right_arm_store"], pauldrons=["pauldron_stores"], head=[u for u in UNITS if u.startswith("head_")])
-    print("ISLANDS  coarse: each section's prepared stores give back, its armour rows take")
-    for s, us in names.items(): print(f"  {s:9} -{sum(n[u] for u in us)} +{sum(t == s for t, _, _ in ROWS)}")
+    print("ISLANDS  coarse, in build order: given back (stores that go; stands that get one foot frame, as the thigh plate stand has) and taken by new rows")
+    heads = [u for u in UNITS if u.startswith("head_")]
+    back = dict(torso=n["core_store"]+n["chest_store"]-1+n["backpack_store"]-1, arms=n["arm_cassette"]+n["right_arm_store"], pauldrons=n["pauldron_stores"], head=sum(n[u] for u in heads))
+    total = 0
+    for k, gives in back.items():
+        takes = sum(t == k and min(zones.gap(q, r) for u in ("thigh_plate_stand",) for r in UNITS[u].rects) >= zones.CLOSED for t, q, _ in ROWS); total += takes-gives
+        print(f"  {k:9} -{gives} +{takes}   running {total:+d}")
     foot = [q for q in UNITS["crane_columns"].rects]; q = placed(THIGH["R"], THIGH_BOX)
     print("  thigh frame to the crane column's foot: %.2f m (under 0.05 joins it, so no island is added)" % min(zones.gap((q[0], q[1], 19.4, 20.4), r) for r in foot))
+
+
+# --------------------------------------------------------------------- picture
+TITLE = dict(drives="Leg drives", legs="Legs", core="Core", chest="Chest", backpack="Backpack", arms="Arms", head="Head")
+FILL = dict(drives="#3f8f78", legs="#6fb39d", core="#f0b429", chest="#d77a61", backpack="#c9a227", arms="#8d7cc3", head="#b3609b", foot="#e0a85a", hip="#5f9bd1", old="#c9c4d8")
+K = 12
+
+
+def svg():
+    o = []
+    def view(dx, dy, x0=-14.6, z0=-22.6): return (lambda x: round((x-x0)*K+dx, 1)), (lambda z: round((z-z0)*K+dy, 1))
+    def box(V, q, fill, stroke="#777", w=.7, dash=""): o.append(f'<rect x="{V[0](q[0])}" y="{V[1](q[2])}" width="{round((q[1]-q[0])*K, 1)}" height="{round((q[3]-q[2])*K, 1)}" fill="{fill}" stroke="{stroke}" stroke-width="{w}"'+(f' stroke-dasharray="{dash}"' if dash else "")+"/>")
+    def text(V, x, z, t, c="#222", a="middle", size=11): o.append(f'<text x="{V[0](x)}" y="{V[1](z)}" fill="{c}" text-anchor="{a}" font-size="{size}">{t}</text>')
+    kind = {1: "foot", 2: "foot", 3: "hip", 4: "hip", 5: "legs", 6: "old"}
+    def hall(V, moved):
+        for c in HALL["columns"]:
+            n = next(s["n"] for s in HALL["sections"] if s["id"] == c["section"])
+            if moved and c["face"] == "back": continue
+            old = any(f and f[:2] in ("CH", "BP", "SH", "PD", "HD") for f in c["families"])
+            box(V, (c["x0"], c["x1"], c["z0"], c["z1"]), FILL["old" if old else kind[n]])
+    def rest(V, skip=()):
+        for uid, u in UNITS.items():
+            if uid != "parts_hall" and not uid.startswith(tuple(skip) or ("~",)):
+                for q in u.rects: box(V, q, "#dcdcdc", "#aaa")
+        text(V, 14.1, 14.6, "leg rig"); text(V, 3.2, 13.4, "module rig"); text(V, 20.6, 3.4, "workbenches"); text(V, 13, 32, "gantry")
+    i = zones.INTERIOR
+    V = view(10, 60); box(V, i, "#fafafa", "#222", 2); hall(V, False); rest(V); o.append('<text x="10" y="24" font-size="16" font-weight="bold">Before</text>')
+    text(V, 0, -10, "the wall behind the hall", "#666"); text(V, 18.6, -9.3, "arm deliveries", "#666"); text(V, -7, 24.6, "chest, core, backpack", "#666"); text(V, -7.5, 4.4, "", "#666")
+    V = view(520, 60); box(V, i, "#fafafa", "#222", 2); x0, x1 = HALL["hall"]["x0"], HALL["hall"]["x1"]
+    box(V, (x0-.3, x1+.3, END(DEEP)-.3, WALL), "#eef4ef", "#222", 2); hall(V, True)
+    o.append('<text x="530" y="24" font-size="16" font-weight="bold">After: the same hall, 12.8 m deeper; armour where the crane reaches</text>')
+    use = homes(DEEP, 1)[0]
+    for n, a in AISLE.items():
+        cells = [c[2:] for c in deep_columns(n)]+[(round(a["x1"]-.1-.85*(k+1), 2), round(a["x1"]-.1-.85*k, 2), END(DEEP), END(DEEP)+UNIT) for k in range(BACK)]
+        cells.sort(key=lambda q: -q[3]); fills = [FILL[kind[n]]]*back_used(n); names = []
+        for s, by in use.items():
+            k = by.get(n, 0)
+            if n == 6 and s in ("arms", "head"): k = 0
+            if n in (3, 4): k = min(k, len(cells)-len(fills))
+            if k: names.append(s)
+            fills += [FILL[s]]*k
+        if n == 6: fills += []; names.append("head")
+        for q, c in zip(cells, fills+["#fff"]*99): box(V, q, c)
+        for j, s in enumerate(names): text(V, a["cx"], -18.2+j*1.3+(n % 2)*.6, TITLE[s])
+        text(V, a["cx"], -4.6, str(n), "#444", size=14)
+    rest(V, ("core_store", "chest_store", "backpack_store", "arm_cassette", "right_arm", "head_", "pauldron"))
+    for name, v in TOPS.items(): b = placed(v[0], v[1]); box(V, (b[0], b[1], b[4], b[5]), "#2f6f5e", "#123", .8)
+    for p in THIGH.values(): b = placed(p, THIGH_BOX); box(V, (b[0], b[1], b[4], b[5]), "#2f6f5e", "#123", .8)
+    tone = dict(torso="chest", arms="arms", pauldrons="arms", head="head")
+    for s, q, _ in ROWS: box(V, q, FILL[tone[s]]+"99", FILL[tone[s]], 1.2, "4 2")
+    for k, q in STANDS.items(): box(V, q, "none", FILL[k], 1.6); text(V, (q[0]+q[1])/2, (q[2]+q[3])/2+.3, "finished "+k, size=10)
+    text(V, 21.9, 22.3, "front thigh plates", "#2f6f5e", size=10)
+    S = lambda x, y: (round(10+(x+22.6)*K*1.45, 1), round(1010-y*K*1.45, 1)); P = K*1.45
+    def bar(z0, z1, y0, y1, fill, stroke="#777", w=.8, dash=""): a, b = S(z0, y1); o.append(f'<rect x="{a}" y="{b}" width="{round((z1-z0)*P, 1)}" height="{round((y1-y0)*P, 1)}" fill="{fill}" stroke="{stroke}" stroke-width="{w}"'+(f' stroke-dasharray="{dash}"' if dash else "")+"/>")
+    def note(z, y, t, a="middle", c="#222"): x, q = S(z, y); o.append(f'<text x="{x}" y="{q}" text-anchor="{a}" fill="{c}" font-size="11">{t}</text>')
+    o.append('<text x="10" y="832" font-size="16" font-weight="bold">Section through the legs aisle, looking west</text>')
+    bar(-22.6, 21, -.25, 0, "#bbb"); bar(END(DEEP)-.3, END(DEEP), 0, 3.4, "#888"); bar(END(DEEP)-.3, WALL-.3, 3.4, 3.65, "#888"); bar(WALL-.3, WALL, 3.2, 9.5, "#888")
+    bar(MOUTH-7.2, MOUTH, 0, 2.1, FILL["legs"]); bar(END(DEEP), MOUTH-7.2, 0, 2.1, "#cfe6dd", FILL["legs"], 1.4)
+    for name in ("outer shell", "engine cradle LG-440"): b = placed(*TOPS[name][:2]); bar(b[4], b[5], max(b[2], 2.15), b[3], "#2f6f5e")
+    for z in (MOUTH-.08, WALL): bar(z, z+.08, 2.4, 2.9, "#123", "#123")
+    bar(10.2, 18.5, 0, 2.6, "#dcdcdc", "#aaa"); bar(6.8, 7.95, 0, 6.4, "#e6e6e6", "#aaa"); bar(12, 15, 7.0, 8.2, "none", "#2f6f5e", 1.4, "5 3")
+    note(-15, 1, "new half, hand parts"); note(-4.7, 1, "today's shelves"); note(-3.6, 4.6, "crane armour on top"); note(14.3, 1.2, "leg rig"); note(13.5, 8.6, "crane crosses at 7.1 to 7.7 m"); note(-15, 2.85, "roof 3.4 m, own lamps"); note(-8.3, 5, "wall above the opening", "end")
+    head = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1030 1025" font-family="sans-serif" font-size="11"><rect width="1030" height="1025" fill="#fff"/>'
+    (HERE / "F6-plan.svg").write_text("\n".join([head]+o+["</svg>"])+"\n")
 
 
 if __name__ == "__main__":
