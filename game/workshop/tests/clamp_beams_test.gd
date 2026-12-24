@@ -140,6 +140,21 @@ func run() -> void:
 	await frames(2)
 	expect(await goes_on("up") and game.equipment.obstruction_target()==null,"the part taken away, the beams go on up")
 
+	# A player west of the roll head, where the toe clamp's handle swings past
+	# on the west beam, clear of the beams themselves (supplied: the beams
+	# part way up again).
+	driver.stage_pose("west of the roll head, in the toe clamp handle's way",Vector3(13.0,.05,1.6))
+	await frames(6)
+	var beside: Vector3=game.player.global_position
+	beams_at(55.0)
+	expect(jig.motion_error("beams_deg",55.0,90.0).is_empty(),"the beams' own solids pass that player by")
+	held=await watch("up",400)
+	await frames(2)
+	expect(held.held=="Step away from the clamp beams." and jig.beams_deg>=55.0 and jig.beams_deg<89.0 and game.player.global_position.distance_to(beside)<.01,
+		"a player where the toe clamp's handle comes up holds the beams short of them (%.1f°), not pushed: '%s'"%[jig.beams_deg,held.held])
+	await step_off()
+	expect(await goes_on("up"),"stepped away, the beams go on up")
+
 	# The crane left down over the cradle since it set the ankle cradle on the
 	# foot (supplied): the beams wait for it to lift, and never hold it.
 	var crane: Node=game.equipment.get_equipment("service_crane")

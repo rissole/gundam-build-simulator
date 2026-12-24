@@ -640,6 +640,7 @@ func _beams_tick(delta: float) -> void:
 		var next: float = 90.0*smoothstep(0.0,1.0,run)
 		var ahead: float = move_toward(beams_deg,goal,maxf(absf(next-beams_deg),_lookahead("beams_deg")))
 		var hit: Dictionary = motion_error("beams_deg",beams_deg,ahead)
+		if hit.is_empty() and _handle_meets_player(ahead):hit = {"kind":"player"}
 		if hit.is_empty():
 			beams_run = run;beams_deg = goal if run==goal/90.0 else next;beams_held = ""
 			if beams_deg==goal:beams_wait = 0.0
@@ -819,6 +820,37 @@ func _moving_shapes(field: String, current: float) -> Array[Dictionary]:
 	for node in nodes:
 		if is_instance_valid(node):Sweep.collect_shapes(node,inverse,shapes)
 	return shapes
+
+## The handles on the beams have no solids of their own, and their drawn
+## places lie close to the foot: tipped to `to` degrees, would the box round
+## one stand in the player?
+func _handle_meets_player(to: float) -> bool:
+	if kit==null or not game.player.is_inside_tree():return false
+	var carry: Transform3D = _frame("beams_deg",beams_deg,to)*_frame("beams_deg",beams_deg,beams_deg).affine_inverse()
+	var space: PhysicsDirectSpaceState3D = game.player.get_world_3d().direct_space_state
+	for id in ["carriage","toe","clamps"]:
+		var box: Dictionary = _handle_box(id)
+		if box.is_empty():continue
+		var query := PhysicsShapeQueryParameters3D.new()
+		query.shape = box.shape;query.transform = carry*box.transform
+		query.collision_mask = game.player.collision_layer
+		for hit in space.intersect_shape(query,4):
+			if hit.collider==game.player:return true
+	return false
+
+## The box round handle `id`'s drawn meshes, in the world.
+func _handle_box(id: String) -> Dictionary:
+	if not kit.parts.has(id):return {}
+	var root: Node3D = kit.parts[id].root
+	var bounds := AABB();var any := false
+	for mesh: MeshInstance3D in root.find_children("*","MeshInstance3D",true,false):
+		if mesh.mesh==null or not mesh.is_visible_in_tree():continue
+		var local: AABB = (root.global_transform.affine_inverse()*mesh.global_transform)*mesh.mesh.get_aabb()
+		bounds = bounds.merge(local) if any else local
+		any = true
+	if not any:return {}
+	var shape := BoxShape3D.new();shape.size = bounds.size.max(Vector3.ONE*.004)
+	return {"shape":shape,"transform":root.global_transform*Transform3D(Basis.IDENTITY,bounds.get_center())}
 
 ## Where the moving group sits when `field` is `value` (relative to `current`).
 func _frame(field: String, current: float, value: float) -> Transform3D:

@@ -20,8 +20,9 @@ rules stay in [language.md](language.md).
 **Dropped:** heave-over arm, foot pump, tow grip, weigh beam, kick latch, ride board on the foot rig. Don't bring them back under
 other names. **Change:** tip bar (the foot rig's turn).
 
-Still without an agreed control: the foot rig's lift, drive and turn, and the
-Foot cradle's tip-up clamp beams. The hip socket stands keep their hand wheels.
+Agreed since, in rounds two and three below: the foot rig's lift (two buttons), drive (one
+lever) and turn (a piece of roll ring), and the Foot cradle's clamp beams (sprung, let go by
+the Rear clamps handle; no control of their own). The hip socket stands keep their hand wheels.
 
 ### Round two answers (2026-12-24)
 

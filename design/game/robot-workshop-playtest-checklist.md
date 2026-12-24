@@ -11,7 +11,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Playtest 2026-12-24 (cut off from the crane)](#playtest-2026-12-24-cut-off-from-the-crane): 6 open (softlock fixed; the teleport to judge in play; 2 questions)
 - [Playtest 2026-12-24 (rig looks)](#playtest-2026-12-24-rig-looks): 13 open (wrong screw fixed; collar order fixed; roll ring, hand chains, ride board, dock button and leg clamp handles built, to judge in play)
 - [Hip rig look — 2026-12-23](#hip-rig-look--2026-12-23): 8 open (1 changed string; 1 question; look to judge)
-- [Tip-up clamp beams — 2026-12-23](#tip-up-clamp-beams--2026-12-23): 8 open (sprung 2026-12-24: no control of their own, the Rear clamps handle lets them go; 7 new refusals, 1 solid renamed; a known shortfall against the 0.5 m clearance margin; existing saves still load; branch only)
+- [Tip-up clamp beams — 2026-12-23](#tip-up-clamp-beams--2026-12-23): 10 open (sprung 2026-12-24: no control of their own, the Rear clamps handle lets them go; 7 new refusals, 1 solid renamed; a known shortfall against the 0.5 m clearance margin; existing saves still load; branch only)
 - [Leg holding equipment look — 2026-12-23](#leg-holding-equipment-look--2026-12-23): 7 open (no text changes; look to judge)
 - [Handle kit models — 2026-12-23](#handle-kit-models--2026-12-23): 11 open (look and feel to judge; no text changes; 2 questions)
 - [Leg station look — 2026-12-23](#leg-station-look--2026-12-23): 7 open (no text changes; look to judge)
@@ -478,7 +478,7 @@ branch, not merged.
     "Raise the clamp beams", "Raise / Lower the clamp beams first.", "Raise / Lower the clamp
     beams instead.", "Then lower the clamp beams.", "Move the crane away first."
 
-Checked by test, not by a person: `clamp_beams_test` (routine, 77 checks: the Rear clamps
+Checked by test, not by a person: `clamp_beams_test` (routine, 80 checks: the Rear clamps
 handle opened by real input from its stand, the 0.55 s beat and 4 s eased swing, what waits
 meanwhile, a player on a beam, a loose part on a beam and the lowered crane each holding them
 and letting them go on, every crane route with the beams up and down, a sweep of every drawn
@@ -507,6 +507,8 @@ the automatic return and not run.
 - [ ] Right leg: when the foot rig seats the right foot, the beams draw down behind you at the cradle. Nothing tells you, by design. Do you notice, and does it matter?
 - [ ] Right arm to the arm rig by crane: before both feet are on their legs the crane will not start, with "Fit both feet to their legs first." on its console. Is that reason enough there?
 - [ ] The west aisle between the kit table and the cradle, by the west horn at the roll head end: wide enough to walk without catching?
+- [ ] The roll ring's new stand, with the foot upright: a reviewer saw fewer of the foot's marks from it (2 of 6, against 4 from the old stand) but more of the beam. Is the foot still easy to follow while you turn the ring?
+- [ ] From 2026-12-24 the handles on the beams (toe carriage wheel, toe clamp, rear clamps) count in the beams' sweep: stand west of the roll head where the toe clamp's handle comes up and the beams hold with "Step away from the clamp beams."
 - [ ] After both feet are fitted the cradle's handles still answer as an empty cradle's do, and nothing asks for them again. Should a spent cradle say anything?
 
 ## Handle kit models — 2026-12-23
