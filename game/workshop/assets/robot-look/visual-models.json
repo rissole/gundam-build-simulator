@@ -39,7 +39,7 @@
   "spar-left": {
    "path": "res://assets/robot-look/spar-left.glb",
    "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
-   "status": "3D-03 brief 3; its hip lugs and neck collar are drawn on it until their own steps"
+   "status": "3D-03 brief 3; the third hip lug is drawn on it until its own step, and on the right leg every lug and the neck collar"
   },
   "hip-cylinder": {
    "path": "res://assets/robot-look/hip-cylinder.glb",
@@ -212,6 +212,26 @@
    "node": "H-24070__003",
    "frame": "source"
   },
+  "H-24070__A005": {
+   "source": "spar-left",
+   "node": "H-24070__021",
+   "frame": "source"
+  },
+  "H-24070__A006": {
+   "source": "spar-left",
+   "node": "H-24070__022",
+   "frame": "source"
+  },
+  "H-24070__A007": {
+   "source": "spar-left",
+   "node": "H-24070__023",
+   "frame": "source"
+  },
+  "H-24070__A008": {
+   "source": "spar-left",
+   "node": "H-24070__024",
+   "frame": "source"
+  },
   "H-24090__A001": {
    "source": "thigh-armour-left",
    "node": "H-24090__009",
@@ -287,32 +307,22 @@
    "node": "LG-120-L__001",
    "frame": "source",
    "with": [
-    "LG-240-L__001",
-    "LG-242-L__001",
     "LG-244-L__001",
-    "LG-125__001",
-    "LG-125__002",
-    "LG-H24100__005",
-    "LG-H24100__006",
-    "LG-H24100__007",
-    "LG-H24100__008",
     "LG-H24100__009",
     "LG-H24100__010",
-    "H-24070__021",
-    "H-24070__022",
-    "H-24070__023",
-    "H-24070__024",
-    "W-24__077",
-    "W-24__078",
-    "W-24__079",
-    "W-24__080",
-    "W-24__081",
-    "W-24__082",
-    "W-24__083",
-    "W-24__084",
     "W-24__085",
     "W-24__086"
    ]
+  },
+  "LG-125__001": {
+   "source": "spar-left",
+   "node": "LG-125__001",
+   "frame": "source"
+  },
+  "LG-125__002": {
+   "source": "spar-left",
+   "node": "LG-125__002",
+   "frame": "source"
   },
   "LG-130__001": {
    "source": "knee-left",
@@ -372,6 +382,16 @@
   "LG-225-L__001": {
    "source": "thigh-armour-left",
    "node": "LG-225-L__001",
+   "frame": "source"
+  },
+  "LG-240-L__001": {
+   "source": "spar-left",
+   "node": "LG-240-L__001",
+   "frame": "source"
+  },
+  "LG-242-L__001": {
+   "source": "spar-left",
+   "node": "LG-242-L__001",
    "frame": "source"
   },
   "LG-265-L__001": {
@@ -475,6 +495,26 @@
   "LG-H24100__004": {
    "source": "knee-left",
    "node": "LG-H24100__003",
+   "frame": "source"
+  },
+  "LG-H24100__A001": {
+   "source": "spar-left",
+   "node": "LG-H24100__005",
+   "frame": "source"
+  },
+  "LG-H24100__A002": {
+   "source": "spar-left",
+   "node": "LG-H24100__006",
+   "frame": "source"
+  },
+  "LG-H24100__A003": {
+   "source": "spar-left",
+   "node": "LG-H24100__007",
+   "frame": "source"
+  },
+  "LG-H24100__A004": {
+   "source": "spar-left",
+   "node": "LG-H24100__008",
    "frame": "source"
   },
   "LG-W24__001": {
@@ -1528,6 +1568,46 @@
   "W-24__A024": {
    "source": "knee-left",
    "node": "W-24__043",
+   "frame": "source"
+  },
+  "W-24__A025": {
+   "source": "spar-left",
+   "node": "W-24__077",
+   "frame": "source"
+  },
+  "W-24__A026": {
+   "source": "spar-left",
+   "node": "W-24__078",
+   "frame": "source"
+  },
+  "W-24__A027": {
+   "source": "spar-left",
+   "node": "W-24__079",
+   "frame": "source"
+  },
+  "W-24__A028": {
+   "source": "spar-left",
+   "node": "W-24__080",
+   "frame": "source"
+  },
+  "W-24__A029": {
+   "source": "spar-left",
+   "node": "W-24__081",
+   "frame": "source"
+  },
+  "W-24__A030": {
+   "source": "spar-left",
+   "node": "W-24__082",
+   "frame": "source"
+  },
+  "W-24__A031": {
+   "source": "spar-left",
+   "node": "W-24__083",
+   "frame": "source"
+  },
+  "W-24__A032": {
+   "source": "spar-left",
+   "node": "W-24__084",
    "frame": "source"
   },
   "W-24__H097": {

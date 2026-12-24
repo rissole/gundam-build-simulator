@@ -30509,7 +30509,7 @@
           "requires": [
             "fork/washer_1"
           ],
-          "label": "LG-H24100 · M24 × 100 fork bolt",
+          "label": "LG-H24100 · M24 × 100 bolt",
           "target_offset": [
             0,
             0.026,
@@ -30537,7 +30537,7 @@
           "requires": [
             "fork/washer_2"
           ],
-          "label": "LG-H24100 · M24 × 100 fork bolt",
+          "label": "LG-H24100 · M24 × 100 bolt",
           "target_offset": [
             0,
             0.026,
@@ -30565,7 +30565,7 @@
           "requires": [
             "fork/washer_3"
           ],
-          "label": "LG-H24100 · M24 × 100 fork bolt",
+          "label": "LG-H24100 · M24 × 100 bolt",
           "target_offset": [
             0,
             0.026,
@@ -30593,7 +30593,7 @@
           "requires": [
             "fork/washer_4"
           ],
-          "label": "LG-H24100 · M24 × 100 fork bolt",
+          "label": "LG-H24100 · M24 × 100 bolt",
           "target_offset": [
             0,
             0.026,

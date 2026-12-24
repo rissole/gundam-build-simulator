@@ -30,7 +30,8 @@ says where the game shows them. `scripts/visual_models.gd` reads it.
   entries whose node is missing, keep their blockout.
   `with: [node, ...]` draws more GLB instances as one mesh with the part, until
   the game has them as parts (the right shin's stand-in socket LG-513; the
-  upper-leg beam's hip lugs LG-240/242/244 and collar LG-125 with their bolts).
+  upper-leg beam's rear hip lug LG-244 with its bolts, and on the right leg also
+  the lugs LG-240/242 and collar LG-125, which the left leg has as parts).
 - `attachments`: visual-only groups with no game parts yet. Shown on `assembly`'s
   `slot` once it is filled, `milestone` (if given) is met and the assembly is
   mounted in a `parent_assembly` (if given); `frame: "source"` (default) places
@@ -120,7 +121,7 @@ the right leg.
 | `hip-armour-rear` | 85 (every panel and screw) | 0 | 0 | 0 | 0 |
 | `hip-frame` (11a-1 frame and keel, 11a-2 sockets and services) | 23 (PV-100, PV-102-L/R, PV-103, PV-104 ×4, PV-105, PV-110-L, PV-110-R, PV-115 ×2, PV-401 ×2, 4 outrigger bolt stacks) | 0 (both hands authored) | 0 | 0 | 136 |
 | `shin-left` (3D-03 r3) | 1 (LG-100; the right leg's also draws LG-513) | 1 | 0 | 0 | 20 (calf stays LG-480 ×2, LG-482-L, LG-483-L and their bolts) |
-| `spar-left` (3D-03 brief 3) | 1 (LG-120, with its lugs and collar drawn on it) | 1 | 0 | 0 | 0 |
+| `spar-left` (3D-03 brief 3) | 21 (LG-120 with its rear lug drawn on it; the collar, front lugs and their hardware) | 1 | 0 | 0 | 0 |
 | `knee-left` (3D-02 knee r8) | 62 (LG-110, LG-130, LG-135, LG-140, LG-150, fork bolts and washers, and the knee armour fitted by hand) | 15 | 9 | 56 | 4 |
 | `thigh-armour-left` (r13) | 64 | 0 | 35 | 99 | 0 |
 | `calf-armour-left` (r3) | 0 | 0 | 63 | 63 | 0 |

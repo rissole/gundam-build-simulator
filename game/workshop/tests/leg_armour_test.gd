@@ -10,7 +10,7 @@ extends "res://tests/kit/harness.gd"
 const Content=preload("res://scripts/workshop_content.gd")
 const Models=preload("res://scripts/visual_models.gd")
 const OWNER="left_leg"
-const SOURCES=["thigh-armour-left","knee-left"]
+const SOURCES=["thigh-armour-left","knee-left","spar-left"]
 ## Plate -> the path back out from its seat, as straight legs. The stays come
 ## in level from their side by hand; the plate lands beside the leg (task
 ## inner_cheek's approach) after coming down from above. The rear stays go on
@@ -18,6 +18,7 @@ const SOURCES=["thigh-armour-left","knee-left"]
 const PATHS={"outer_stay":[Vector3(-.6,0,0)],"inner_stay":[Vector3(.6,0,0)],"inner_cheek":[Vector3(.35,0,0),Vector3(0,0,-2.0)],
 	"rear_outer_stay":[Vector3(0,0,.5)],"rear_inner_stay":[Vector3(0,0,.5)],
 	"outer_cover":[Vector3(-.5,0,0)],"inner_cover":[Vector3(.5,0,0)],"outer_guard":[Vector3(-.5,0,0)],"inner_guard":[Vector3(.5,0,0)],"kneecap_bracket":[Vector3(0,0,-.6)],
+	"collar_1":[Vector3(.5,0,0)],"collar_2":[Vector3(-.5,0,0)],"outer_lug":[Vector3(-.5,0,0)],"inner_lug":[Vector3(.5,0,0)],
 	"outer_stop":[Vector3(-.5,0,0)],"inner_stop":[Vector3(.5,0,0)],
 	"outer_cheek":[Vector3(-.5,0,0),Vector3(0,3.0,0)],"rear_inner_plate":[Vector3(0,0,.5),Vector3(0,3.0,0)],"rear_outer_plate":[Vector3(0,0,.5),Vector3(.5,0,0),Vector3(0,3.0,0)]}
 ## A plate rests on its stay: its last few millimetres are contact.
@@ -69,6 +70,9 @@ func order(loaded: Dictionary, definition: Dictionary, added: Dictionary) -> voi
 			if not other.begins_with(sid+"/"):continue
 			expect(needs(other).has(sid) and (not other.contains("/bolt_") or needs(other).has(other.replace("bolt_","washer_"))),other+" goes in after its plate, and a washer before its bolt")
 	expect(needs("inner_cheek").has("inner_stay/bolt_1") and needs("inner_cheek").has("inner_stay/bolt_2"),"the inner plate waits for its stay's bolts")
+	for n in [1,2]:
+		expect(needs("collar_%d/washer_1"%n).has("collar_1") and needs("collar_%d/washer_1"%n).has("collar_2"),"the collar's bolts wait for both halves")
+		expect(needs("outer_stay").has("outer_lug/bolt_%d"%n) and needs("inner_stay").has("inner_lug/bolt_%d"%n),"a stay waits for the lug bolts it covers")
 	var docked: Array=added.keys().filter(func(sid):return added[sid].get("access_policy","")=="mounted")
 	expect(added.keys().all(func(sid):return sid in definition.milestones.structural_ready or sid in docked),"the leg isn't ready to dock without its armour")
 	expect(docked.size()==definition.milestones.gantry_armour.size() and docked.all(func(sid):return sid in definition.milestones.gantry_armour and not sid in definition.milestones.structural_ready and added[sid].has("requires_state")),"and docks without the plates that wait for the gantry: "+str(docked))
@@ -85,6 +89,8 @@ func models(added: Dictionary) -> void:
 		var names: Array=entry.get("nodes",nodes.keys())
 		if entry.assembly==OWNER:left+=names
 		else:right+=names
+	# The right beam still draws its own hip end (DRAWN_WITH, author_visual_models.py).
+	right+=registry.instances["R-LG-120__001"].with;left+=registry.instances["LG-120__001"].with
 	for sid in added:
 		var shown: Dictionary=registry.instances.get(added[sid].pose_source,{})
 		expect(shown.get("source","") in SOURCES and not shown.get("node","") in left,sid+" is drawn by its own part, not the left leg's attachment")

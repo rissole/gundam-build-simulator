@@ -18,6 +18,8 @@ Thigh: on `main`. Knee: branch `worktree-agent-a03c131b4dc5208d6`, not merged.
 | LG-270-L, LG-271-L rear stays | gantry rear deck | hand, 2 bolts each; lower bolts easiest crouched |
 | LG-210-L outer | gantry | ridden crane, 8 screws (4 M36, 4 M24) |
 | LG-225-L, LG-220-L rear | gantry | ridden crane, M36 screws |
+| LG-125 ×2 neck collar | leg rig table | hand, 4 M24; every half before any bolt |
+| LG-240-L, LG-242-L hip lugs | leg rig table | hand, 2 M24 each; before the stays, which cover their bolts |
 
 ## Still pops on at docking
 - LG-200: needs a lower front standing place at the gantry, or a split plate.
@@ -38,6 +40,8 @@ Thigh: on `main`. Knee: branch `worktree-agent-a03c131b4dc5208d6`, not merged.
 - LG-300 stays attached: no gantry or rig place sees its screws. Rig: from a LOW walkway the eye is at 3.11 m; the upper screws show from 3.31 m, the lower ones from 3.76 m; HIGH walkways need the leg rolled to 180. Gantry, with the front thigh armour drawn: 5 places in reach on the 7.0 m deck and 5 on the 3.0 m deck, none sees them standing; one crouched place sees one screw. The aim check ignores the leg's own body, so the game would let it be screwed on unseen from the floor: not used.
 - LG-310: clear of both knee braces. The beam braces' shoes, slid back, are drawn 5 mm clear of it since they park at 5.66, but their solids still meet it, so its slot needs them home (`requires_state`) and they then can't be pulled back. With every brace home and the walkways LOW, bolts 1 and 3 show standing, 2 and 4 crouched. The game says nothing about crouching, as at the rear stays' lower bolts.
 - Knee ram: its beam passes through the thin rods of the parked outer beam brace for a moment as it hoists away, on both legs. On `main` too; not touched.
+
+- Hip end: LG-120's collision solids still include the collar and front lugs (both legs share them), so every beam clearance is checked as if they were on.
 
 ## Decisions
 - Needs the user's yes: waive only the beam brace in the travel interlock once an outrigger is fitted (changes an accepted rule). Not built.
