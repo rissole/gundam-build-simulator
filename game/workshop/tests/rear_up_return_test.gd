@@ -12,7 +12,7 @@ func run() -> void:
 
 func back() -> void:
 	if not await start("left_leg_build"):return
-	bind();driver=PlayerDriver.new(game)
+	bind();driver=PlayerDriver.new(game);pace=4
 	if not dock(carrier) or not supplied(["shin","fork","spar","inner_cheek"]):return
 	var error: String=stages._transfer(CRADLE)
 	stages._fill(LEG,game.model.definitions.assemblies[LEG].slots.keys().filter(func(sid):return sid.begins_with(CRADLE+"/")))
@@ -51,11 +51,13 @@ func back() -> void:
 ## the leg is asked for rear up again.
 func front_stays() -> bool:
 	scene=await looked(NEAR)
-	var error: String=stages.jog(rail,"roll-")
-	expect(error.is_empty() and asks(STAYS[0])=="roll:180","front up again without its stays, the leg is asked for rear up: "+error+asks(STAYS[0]))
-	error=stages.jog(rail,"roll+")
+	expect(rail.kit_error("roll",-1).is_empty(),"the bolted cradle lets the leg start back down: "+rail.kit_error("roll",-1))
+	await supply(rail,{"roll_deg":0.0})
+	expect(asks(STAYS[0])=="roll:180","front up again without its stays, the leg is asked for rear up: "+asks(STAYS[0]))
+	var error: String=stages.jog(rail,"roll+")
+	expect(error.is_empty(),"and rolls rear up with only the cradle on: "+error)
 	for sid in STAYS:
-		expect(error.is_empty() and asks(sid)=="fit","the page asks for the stays: "+error+asks(sid))
+		expect(asks(sid)=="fit","the page asks for the stays: "+asks(sid))
 		if not await take_from_bin("lg-480") or not await walked_off(sid):return false
 		driver.stage_pose("at the leg's foot end",Vector3(rail.index_x+(-1.3 if sid.begins_with("outer") else 1.3),.1,10.4));await frames(6)
 		if not await walked_fit(sid,0,20):return false

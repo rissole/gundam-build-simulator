@@ -79,7 +79,10 @@ func walk(point: Vector3, max_ticks: int = 1600, tolerance: float = .09, settle_
 		var offset = point-game.player.global_position;offset.y = 0
 		if offset.length() < tolerance:arrived = true;break
 		look_angles(atan2(-offset.x,-offset.z))
-		key(KEY_W);await frames(1)
+		# Pressed once and held, as a player does: the game works out the aim again on
+		# every press, which costs more than the step does.
+		if tick == 0:key(KEY_W)
+		await frames(1)
 	key(KEY_W,false);await frames(settle_frames)
 	if not arrived:print("PLAYER_ROUTE feet=",game.player.global_position," destination=",point)
 	return arrived and game.player.is_on_floor()
