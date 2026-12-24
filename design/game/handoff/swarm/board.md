@@ -29,7 +29,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | [P4](P4.md) the core from single pieces: latch, heart, coils | Build Sequence, with builders | running on `swarm/P3` | | |
 | L2 turning the leg over | Integration | accepted, on main (batch 2); four small refusals go to L1b slice 2 | `a394415c` | |
 | [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | **on main** (batch 4), tests and stage sequence green. Leg build tables updated to match | `b9659a3b` | |
-| T2 the rear-up trip tests in half the time | Integration | green (81 s and 66 s on GitHub); in review | `3beb0e81` | |
+| T2 the rear-up trip tests in half the time | Integration | on main (80 s and 61 s on GitHub) | `9e9f8582` | |
 | T3 `stage_fixtures` (145 to 167 s) and `leg_turnover_input_test` (129 s) near the 180 s limit | Integration | not started; keep one case working the strokes at real speed | | T2 |
 | F7 working out the aim costs about 14 to 16 ms a frame on the walkway deck beside the leg (busy Mac), nearly a whole 60 FPS frame | Integration | not started; measure on a quiet Mac first | | F6b |
 | [L4](L4.md) knee cylinders on the bench, pinned into the leg | Integration | plan accepted for order and measurements; its bundled hardware rejected: all 34 pieces a cylinder are fitted. Slice 1 running | `dd4585c0` | |
