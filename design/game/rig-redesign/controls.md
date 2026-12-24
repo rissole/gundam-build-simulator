@@ -185,7 +185,9 @@ World metres, x east, y up, z towards the gantry. Positions are measured against
 - Stands: at the leg rig 0.85 m past the beam's foot end; in the bay 1.35 m behind the pivot and
   0.6 m toward the leg, where both clamps are in view during the release.
 - **The mouse pulls; the view doesn't follow the bar.** At the leg rig the bar swings almost
-  along the player's line of sight, so a handle that follows the look has nothing to follow.
+  along the player's line of sight, so a handle that follows the look has nothing to follow. From
+  the snap the mouse looks and the feet walk again, E still down, so the player can turn to the
+  clamps; the last of the pull is ignored for 0.2 s so the view doesn't dip.
 - Clamps: pins 0.4 s, noses 0.8 s, arms 0.8 s, 2 s in all (8.3 before), each ending in its own
   sound. Throwing the handle back on the way turns them round.
 

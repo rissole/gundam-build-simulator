@@ -1282,11 +1282,11 @@ func busy_reason(subject: String) -> String:
 ## The crane delivers or reacquires a leg member only over the engaged rig at
 ## home, in construction roll, building that member's leg.
 func receiving_error(uid: String = "", _destination: String = "") -> String:
-	if not on_table() or moving or not engaged:return "Bring the leg rig home first."
-	if not can_construct():return "Return the leg rig to the build station, unrolled."
 	var leg := _crane_owner(uid)
+	if not on_table() or moving or (not engaged and active_assembly==leg):return "Bring the leg rig home first."
+	if not at_station() or roll_deg!=0 or roll_height_m!=0:return "Return the leg rig to the build station, unrolled."
 	if active_assembly!=leg:return "Close the "+leg.replace("_"," ")+" clamps first."
-	return ""
+	return "" if release==0 else "Close the leg clamps first."
 
 ## The leg a crane load is built into, from the crane task carrying it.
 func _crane_owner(uid: String) -> String:
@@ -1408,4 +1408,6 @@ func apply(data: Dictionary) -> void:
 	gallery_l=state.gallery_l;gallery_r=state.gallery_r
 	jog="";jog_done=false;drag={};table_goal=-1.0;service_goal=-1.0;head_goal=-1.0;tail_plan=[];tail_stroke="";gallery_goal={};quill_goal=-1.0;jog_rate=1.0
 	tower_run=0;taking_off=false
+	# Clamps part-way run on to the nearer end, where kit_value has their handle.
+	if release>0 and release<5:service_goal=0.0 if release<2.5 else 5.0
 	blocked_reason="";_sync_moving();_pose()

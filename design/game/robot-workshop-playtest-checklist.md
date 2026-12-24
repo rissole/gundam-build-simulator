@@ -225,7 +225,8 @@ anything is built), then swap them in, then the full leg build.
     at least 0.6 s; then the spring takes it.
   - [ ] Docked, the closed bar is 2.25 m up: a reach overhead. Easy to find and aim at?
   - [ ] At the leg rig the closed bar is only 0.47 m off the floor, and you look down at it while
-    the clamps close above. Do you see and hear them close in time?
+    the clamps close above. From the snap you can look up and walk with E still held; the last of
+    the pull is ignored for 0.2 s. Do you see and hear them close in time?
   - [ ] Two seconds for the clamps: can you still tell pins, noses and arms apart?
   - [ ] Pushing up (closing a docked leg again) is never asked for by the manual. Is it clear
     from the bar hanging down?
@@ -234,7 +235,10 @@ anything is built), then swap them in, then the full leg build.
     down"; "Right leg clamps: close them" → "pull the handle down". Refusals: "Release only at the
     build station or the docked leg." → "Dock the leg in the hip first.", "Drive the leg cart back
     onto the table first." or "Move the table to the build station first."; on the left clamps back
-    at the table, "Raise the tower fully first." → "Use the right leg clamps."
+    at the table, "Raise the tower fully first." → "Use the right leg clamps." A crane trip to the
+    leg rig with its clamps open: "Return the leg rig to the build station, unrolled." → "Close the
+    leg clamps first."; the right leg's trip before its clamps have closed: "Bring the leg rig home
+    first." → "Close the right leg clamps first."
   - New ghost: the clamp arm by the shin, folded away (release) or swung in (close).
 - [ ] **Leg armour pops on when the leg docks.** The user assumes there is a task to finish the
   leg properly. The armour is a visual-only attachment shown on docking. The build is

@@ -5,13 +5,21 @@ extends "res://tests/kit/rig_input_section.gd"
 ## centre throws it and the clamps let go by themselves; pushed up again they
 ## grab, and once more they let go. Lowered in the bay it refuses. Back at the
 ## table a pull down closes the right clamps (left leg: that makes the right
-## leg active). Wherever it is worked the player reaches both ends of its swing
-## and sees both clamps, and the clamps never move the handle. Supplied: the
-## table, cart and tower between, and the hip work. Mechanical evidence only.
+## leg active). Wherever it is worked the player reaches both ends of its swing,
+## and from the snap, E still down, they can turn to both clamps as they run and
+## walk off; the clamps never move the handle. A rig applied with its clamps
+## part-way runs them on to the nearer end. The crane's trips name open clamps.
+## Supplied: the table, cart and tower between, and the hip work. Mechanical
+## evidence only.
 const LANE_NAME = {"left":"L","right":"R"}
 
 func side() -> String:return "left"
 func tag() -> String:return "LEG_CLAMP_HANDLE_"+side().to_upper()
+## What a crane trip to `leg` is refused with.
+func crane_says(leg: String) -> String:
+	for task in game.equipment.get_equipment("service_crane").tasks.values():
+		if task.owner==leg:return rail.receiving_error(task.load_uid)
+	return "no trip"
 func bar(lane: String) -> Vector3:return rail.kit.grip_point("clamps_"+lane)
 
 ## Which of `lane`'s clamps the player can see from where they stand (its head
@@ -27,6 +35,22 @@ func sees_clamps(lane: String) -> Dictionary:
 			if game.camera.is_position_in_frustum(at) and station not in out.frame:out.frame.append(station)
 	return out
 
+## With E still down after the snap: the pull's leftover leaves the view alone,
+## then the mouse turns it to both clamps while they run, and the feet walk.
+func watch_clamps(lane: String, way: int, label: String) -> void:
+	var view: Basis=game.camera.global_basis;var grab: Dictionary=rail.kit.grab
+	await heave(way*90.0,6)
+	expect(game.camera.global_basis.is_equal_approx(view),label+": what is left of the pull doesn't move the view")
+	await frames(8)
+	var clamp_at: Array=["shin","fork"].map(func(station):return rail.layout.cradle.pieces["CradleHead_%s_%s"%[LANE_NAME[lane],station]].shape.global_position)
+	await look_to((clamp_at[0]+clamp_at[1])/2,15)
+	var now: Dictionary=sees_clamps(lane)
+	expect(rail.moving and now.frame.size()==2,label+": E still down, both clamps are in view as they run (release %.2f), got %s"%[rail.release,now])
+	var feet: Vector3=game.player.global_position
+	driver.key(KEY_S);await frames(12);driver.key(KEY_S,false);await frames(6)
+	expect(game.player.global_position.distance_to(feet)>.15,label+": and the feet walk (%.2f m)"%game.player.global_position.distance_to(feet))
+	expect(rail.moving and rail.kit.grab==grab and game.desktop_input.held_control().get("kit_id","")=="clamps_"+lane,label+": the bar isn't taken again (release %.2f)"%rail.release)
+
 ## A whole throw by hand: held short it springs back, then past the centre.
 func whole_throw(lane: String, verb: String, way: int, label: String) -> void:
 	var id: String="clamps_"+lane;var done: float=5.0 if verb=="Release" else 0.0;var was: float=5.0-done
@@ -38,25 +62,24 @@ func whole_throw(lane: String, verb: String, way: int, label: String) -> void:
 	await let_go();await frames(20)
 	expect(bar(lane).distance_to(from)<.002 and rail.release==was,label+": let go short, it springs back")
 	if not await take(rail,id,label,verb):return
-	var ticks: Array=[0]
-	await heave(way*420.0,24,30,func():ticks[0]+=1 if not rail.kit.grab.get("spent",false) else 0)
-	expect(rail.kit.grab.get("spent",false) and ticks[0]<54,label+": it goes over centre in %.2f s"%(ticks[0]/60.0))
+	await heave(way*420.0,24)
+	var ticks: int=24
+	while ticks<54 and not rail.kit.grab.get("spent",false):await frames(1);ticks+=1
+	expect(rail.kit.grab.get("spent",false),label+": it goes over centre in %.2f s"%(ticks/60.0))
 	expect(game.camera.global_basis.is_equal_approx(pull) and game.player.global_position.distance_to(feet)<.01,label+": the view and the player hold still")
+	var thrown: int=Engine.get_physics_frames()
+	await watch_clamps(lane,way,label)
 	var to: Vector3=bar(lane)
 	expect((from.y-to.y)*way>.25,label+": the bar went %s %.2f m"%["down" if way>0 else "up",absf(from.y-to.y)])
 	expect(rail.moving and rail.service_goal==done,label+": the clamps run by themselves (release %.2f) %s"%[rail.release,rail.blocked_reason])
-	await let_go()
-	var strayed: float=0.0;var count: int=0;var seen: Dictionary={};var framed: Dictionary={}
+	var strayed: float=0.0;var count: int=0
 	while rail.moving and count<240:
 		await frames(1);count+=1;strayed=maxf(strayed,bar(lane).distance_to(to))
-		if count%20==0:
-			var now: Dictionary=sees_clamps(lane)
-			for station in now.sight:seen[station]=true
-			for station in now.frame:framed[station]=true
+	var took: float=(Engine.get_physics_frames()-thrown)/60.0
+	await let_go()
 	expect(rail.release==done and not rail.moving,label+": they finish (release %.2f) %s"%[rail.release,rail.blocked_reason])
-	expect(absf((count+30)/60.0-2.0)<.6,label+": in about two seconds (%.2f s after the throw)"%((count+30)/60.0))
+	expect(absf(took-2.0)<.3,label+": in about two seconds (%.2f s after the snap)"%took)
 	expect(strayed<.002,label+": the clamps don't move the handle (%.3f m)"%strayed)
-	expect(seen.size()==2,label+": both clamps run in the player's sight, got "+str(seen.keys())+", in frame "+str(framed.keys()))
 	expect(rail.kit.live[id].get("p",-1.0)==(0.0 if done==5 else 1.0),label+": the handle rests on its stop")
 
 ## The other way while they run: the clamps turn round and grip again.
@@ -71,6 +94,29 @@ func turn_back() -> void:
 		if not rail.moving:break
 		await frames(1)
 	expect(rail.release==0 and rail.engaged,"and grip again")
+
+## A rig applied as it was partway through a release: before halfway its clamps
+## grip again, past it they let go, and the handle and the tower agree. Ends
+## gripping, supplied.
+func applied_part_way() -> void:
+	var gripping: Dictionary=rail.capture()
+	for goal in [0.0,5.0]:
+		var label: String="applied part-way to %.0f"%goal
+		expect(rail.request("clamps").is_empty(),label+": supplied, the clamps start")
+		for tick in 120:
+			if rail.release>=(2.0 if goal==0 else 3.0):break
+			await frames(1)
+		var part: Dictionary=rail.capture()
+		expect(rail.moving and rail.validate(part).is_empty(),label+": release %.1f is a valid state"%rail.release)
+		rail.apply(part);await frames(3)
+		var verb: String="Close" if goal==5 else "Release"
+		expect(rail.moving and rail.service_goal==goal and rail.kit.verb("clamps_"+side())==verb,label+": it runs on and offers %s, got %.0f %s"%[verb,rail.service_goal,rail.kit.verb("clamps_"+side())])
+		for tick in 120:
+			if not rail.moving:break
+			await frames(1)
+		var tower: String=rail.kit_error("tower_"+side(),0)
+		expect(rail.release==goal and rail.engaged==(goal==0) and (tower=="Release the leg clamps first.")==(goal==0),label+": it ends there (%.1f), and the tower agrees: %s"%[rail.release,tower])
+	rail.apply(gripping);await frames(3)
 
 ## The bar's height from the floor, closed and open.
 func placed(lane: String, closed: float, open: float, label: String) -> void:
@@ -107,7 +153,9 @@ func run() -> void:
 	expect(not rail.engaged and rail.release==5,"the hip carries the leg")
 	await whole_throw(side(),"Close",-1,"docked, grab again")
 	expect(rail.engaged and rail.release==0,"the strongback holds the leg again")
-	if side()=="left":await turn_back()
+	if side()=="left":
+		await turn_back()
+		await applied_part_way()
 	if not await clamps(id,"docked, release again","Release",1):finish(tag());return
 	await step_off()
 	error=stages.jog(rail,"rise-")
@@ -120,6 +168,8 @@ func run() -> void:
 	expect(error.is_empty(),"supplied: the rig home: "+error)
 	if side()=="left":
 		await refused(rail,"kit:clamps_left","Use the right leg clamps.","home, the left leg on its hip")
+		expect(crane_says("right_leg")=="Close the right leg clamps first.","home, the right leg's crane trip names its clamps: "+crane_says("right_leg"))
 		await whole_throw("right","Close",1,"home, close the right clamps")
+		expect(crane_says("right_leg").is_empty(),"and its crane trip is free to land: "+crane_says("right_leg"))
 		expect(rail.active_assembly=="right_leg" and rail.lane=="right" and rail.hand()==1 and rail.release==0,"closing the right clamps makes the right leg active")
 	finish(tag())

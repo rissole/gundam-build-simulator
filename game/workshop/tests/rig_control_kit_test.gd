@@ -520,9 +520,11 @@ func throw_handle() -> void:
 	await press();await heave(320,60)
 	expect(not machine.closed and live.p==0.0 and cue("latch","snap")==1 and cue("latch","kick")==1,"throw: over centre it snaps open and kicks its stop once")
 	expect(high-knob("latch").y>.3,"throw: open, the bar hangs down")
-	# Still in hand it does nothing more, either way.
+	# Still in hand it does nothing more, either way: the mouse looks again.
+	view = game.camera.global_basis
 	await heave(-320)
 	expect(not machine.closed and live.p==0.0,"throw: one throw a press")
+	expect(game.camera.global_basis.z.angle_to(view.z)>.3,"throw: from the snap the view is free, E still down")
 	await release()
 	if not await aim("latch"):return
 	expect(game.target.verb=="Close","throw: open, the prompt offers Close")

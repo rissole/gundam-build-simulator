@@ -5,9 +5,10 @@ extends RefCounted
 ## member stands. Its spring stiffens until the crank passes under it (CENTRE);
 ## then the spring takes the handle home against its stop with a kick, and the
 ## machine is told. Let go before that and it springs back. The view holds
-## still, so what it works stays in frame. Machine interface: kit_error,
-## kit_value, kit_set and kit_lamp, as a toggle's. A machine that runs on after
-## the throw never moves the handle: that shows what was asked (kit_value).
+## still for the pull and is free from the snap, E still down, so you can watch
+## what it works. Machine interface: kit_error, kit_value, kit_set and kit_lamp,
+## as a toggle's. A machine that runs on after the throw never moves the handle:
+## that shows what was asked (kit_value).
 ## Handle frame: the root is the pivot; the bar stands along +y open and along
 ## +x closed, and +z is the pivot's axis.
 const RigKit = preload("res://scripts/rig_kit.gd")
@@ -73,9 +74,12 @@ func release() -> void:
 
 ## Mouse motion while E holds the bar.
 func drag(motion: Vector2) -> void:
+	pull = clampf(pull+motion.y*PER_PIXEL*_way_down(),0.0,THROW)
+
+## 1 where this throw pulls the bar down, -1 where it pushes it up.
+func _way_down() -> int:
 	var frame: Basis = record.root.global_basis
-	var falls: bool = (frame.x.y < frame.y.y) == closing
-	pull = clampf(pull+motion.y*PER_PIXEL*(1.0 if falls else -1.0),0.0,THROW)
+	return 1 if (frame.x.y < frame.y.y) == closing else -1
 
 func tick(delta: float) -> void:
 	var way := 1 if closing else -1
@@ -88,6 +92,7 @@ func tick(delta: float) -> void:
 	if travel < CENTRE:return
 	kit.grab.spent = true
 	_show_grip(Vector2(-1,-1))
+	kit.game.desktop_input.end_spin(_way_down())
 	refusal = kit.machine.kit_set(id,closing)
 	if refusal.is_empty():speed = PACE;landing = "kick";kit._play(id,"snap",-4)
 	else:kit._refuse(id,way,refusal)

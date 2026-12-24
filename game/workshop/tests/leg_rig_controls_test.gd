@@ -51,6 +51,9 @@ class Carrier extends WorkshopEquipment:
 	func clear_of_leg() -> bool:return home
 	func holds_pallet() -> bool:return pallet
 	func pallet_frame() -> Transform3D:return frame
+## The crane's trips, as the rail looks up the leg each one builds.
+class Trips extends WorkshopEquipment:
+	var tasks := {"shin":{"load_uid":"shin","owner":"left_leg"}}
 var game: Game
 var rail
 var access: Access
@@ -137,6 +140,7 @@ func run() -> void:
 	var gantry=Gantry.new();gantry.equipment_id="module_supports";game.add_child(gantry);game.equipment.register(gantry)
 	var pins=Pins.new();pins.equipment_id="captive_controls";game.add_child(pins);game.equipment.register(pins)
 	carrier=Carrier.new();carrier.equipment_id="foot_carrier";game.add_child(carrier);game.equipment.register(carrier)
+	var crane=Trips.new();crane.equipment_id="service_crane";game.add_child(crane);game.equipment.register(crane)
 	rail=Rail.new();game.add_child(rail);rail.game=game;rail.layout=holder;rail.spec=spec;rail.equipment_id="leg_rail";game.equipment.register(rail)
 	rail.index_x=spec.station_x;rail.travel_z=spec.home_z
 	rail.build_controls()
@@ -153,6 +157,11 @@ func run() -> void:
 	expect(rail.snapshot_pose(rail._state()).frame.is_equal_approx(lying),"build home root lies on the 2.35 m axis (Revision 3.1)")
 	expect(is_equal_approx(rail._lift_max(),1.25),"the turnover lifts the axis to 3.6 m")
 	expect(rail.at_home() and rail.can_construct() and rail.tailstock_state()=="open" and rail.headstock==0 and rail.gallery_l==0 and rail.gallery_r==0,"fresh rig awaits the foot, both walkways at STOW (B7)")
+	# The empty clamps opened: a crane trip names them, not the rig's place.
+	expect(rail.receiving_error("shin").is_empty() and rail.request("clamps").is_empty(),"the fresh rig takes a crane trip, and its empty clamps open");tick(25)
+	expect(rail.release==5 and rail.receiving_error("shin")=="Close the leg clamps first.","open, they are the crane trip's reason: "+rail.receiving_error("shin"))
+	expect(rail.request("clamps").is_empty(),"they close again");tick(25)
+	expect(rail.release==0 and rail.receiving_error("shin").is_empty(),"and the trip is free: "+rail.receiving_error("shin"))
 	expect(rail.snapshot_pose(docked_state).frame.is_equal_approx(game.runtime.mount_pose("pelvis","left_leg","left_leg")),"docked joints equal the runtime install pose")
 	var at=rail.snapshot_pose(rail._state())
 	var geometry: Array=holder.cradle.geometry(at)

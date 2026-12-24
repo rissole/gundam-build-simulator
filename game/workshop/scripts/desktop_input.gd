@@ -11,6 +11,11 @@ const EquipmentButton = preload("res://scripts/equipment_button.gd")
 var _held_control: Dictionary = {}
 var _interact_held = false
 var _drag := {}
+## After a spin that ended in hand: seconds its leftover pull is kept from the
+## view, and its way (1 down the screen, -1 up).
+const PULL_SETTLE = .2
+var _pull_left := 0.0
+var _pull_way := 0
 # Browser pointer lock. Only menus free the mouse; see watch_pointer_lock().
 var _lock_wanted := false
 var _lock_held := false
@@ -88,6 +93,7 @@ func watch_pointer_lock(delta: float) -> void:
 ## Called before equipment physics so releasing never leaves one extra jog tick.
 func physics(delta: float) -> void:
 	watch_pointer_lock(delta)
+	_pull_left = maxf(0.0,_pull_left-delta)
 	# GUI controls may consume key-up before _unhandled_input sees it.
 	if not game.automated_test and _interact_held and not Input.is_physical_key_pressed(KEY_E):
 		_interact_held = false
@@ -212,7 +218,7 @@ func handle(event: InputEvent) -> void:
 		if dragging():
 			if event.relative.is_zero_approx():return
 			_drag.controller.drag(_drag.action,event.relative)
-		else:game.player_controller.look(event.relative)
+		else:game.player_controller.look(_without_pull(event.relative))
 	if event is InputEventMouseButton and event.pressed and not dragging():
 		# macOS reports Control + left click as right + Control while crouching.
 		var control_click = (OS.has_feature("macos") or OS.has_feature("web_macos")) and event.button_index == MOUSE_BUTTON_RIGHT and event.ctrl_pressed
@@ -277,3 +283,14 @@ func _capture_drag(controller: Node, action: String, button: int) -> void:
 
 func _end_drag() -> void:
 	_drag = {}
+
+## A spin that is over with E still down (a throw handle past its centre): the
+## mouse looks and the feet walk at once; only a fresh E takes hold again. What
+## is left of the pull, `way` down (1) or up (-1), doesn't move the view.
+func end_spin(way: int) -> void:
+	if not _drag.has("key"):return
+	_end_drag()
+	_pull_left = PULL_SETTLE;_pull_way = way
+
+func _without_pull(motion: Vector2) -> Vector2:
+	return Vector2(motion.x,0.0) if _pull_left > 0 and motion.y*_pull_way > 0 else motion

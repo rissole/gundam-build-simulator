@@ -415,8 +415,10 @@ control that is refused itself.
 `leg_clamp_handle` and `leg_clamp_handle_right` throw the leg clamps' sprung handle by
 mouse pulls: refusals, a short pull that springs back, release, grab and release again at
 the hip, (left) a throw back while the clamps run, and closing the right clamps at the
-table. They check that the view, the player and the thrown handle hold still and that both
-clamps are in sight. The table, cart and tower moves between are supplied.
+table. They check that the view and the player hold still for the pull, that from the snap,
+E still down, the player can turn to both clamps while they run and walk off, that the
+clamps never move the handle, and (left) that a rig applied with its clamps part-way runs
+them on to the nearer end. The table, cart and tower moves between are supplied.
 `leg_rig_input` (kit `rig_input_section.gd`) works every leg rig and foot rig
 control through desktop input across the left leg, from the `left_leg_build`
 staged save to the right leg's start (the diagnostic `leg_rig_input_right` does
