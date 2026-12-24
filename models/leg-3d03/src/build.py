@@ -133,6 +133,21 @@ def brace(o):
     assert hit and abs(abs(pt.x)-.265)<1e-5,(side,y,z,pt)
  print('Brace pads flat')
 
+def socket():
+ # Stand-in for the electrical socket LG-513 (brief 6 designs the real one): the
+ # sleeve the foot's hose plug FA-605-L enters from +Y, on its four-hole land.
+ o=box(150,160,-66,28,1483,1587,2)
+ op(o,prism(1,-36,-2,[(152,1500),(152,1575),(176,1575),(330,1440),(330,1392),(306,1392)],4))
+ op(o,cyl(1,-35,-3,343,1410,30,32,2))
+ op(o,cyl(1,-40,2,343,1410,17,32),True)
+ for y in (-49,11):
+  for z in (1495,1565):op(o,cyl(0,158,167,y,z,9,6))
+ for p in o.data.polygons:
+  if p.center.x*1000>162 and abs(p.center.y*1000+19)>20:p.material_index=1
+ meta(o,'LG-513__001','Shin electrical socket (foot input bulkhead)',[1,0,0],'LG-100-L__001')
+ o['subassembly']='shin-frame';o['category']='electrical'
+ done(o)
+
 def beam():
  global C
  C=init()
@@ -230,5 +245,6 @@ def beam():
    assert hit and abs(pt.y-.1)<.00001,(x,z,pt)
  print("Magnet strip flat Y 100 mm")
  brace(o)
+ socket()
  save()
 if __name__=='__main__':beam()

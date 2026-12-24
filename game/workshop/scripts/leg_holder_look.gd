@@ -636,7 +636,7 @@ func _nose_pieces(kind: String) -> Array:
 const BRACES := {
 	"ankle":{"fixed":[-.055,.055],"sleeve":[-.06,.12],"fixed_pad":[-.12,.12],"shoe":[-.055,.055],"block":[-.06,.06],"grip":.062,"rods":[0.0],"rod":.018,"reach":1.55},
 	"knee":{"fixed":[-.06,.045],"sleeve":[-.14,.045],"fixed_pad":[-.12,.12],"shoe":[-.06,-.005],"block":[-.11,-.005],"grip":.032,"rods":[0.0],"rod":.018,"reach":-1.22,
-		"contact":-.13,"pad":[.36,.50],"span":[-.12,-.01]},
+		"contact":-.13,"pad":[.37,.50],"span":[-.12,-.01]},
 	"beam":{"fixed":[.005,.06],"sleeve":[.005,.06],"fixed_pad":[.005,.12],"shoe":[.005,.06],"block":[.005,.12],"grip":.062,"rods":[-.045,.045],"rod":.0115,"reach":-.76,
 		"contact":-.10,"pad":[.03,.15],"span":[-.045,.12]}}
 const PLUNGE := .27
@@ -694,9 +694,9 @@ func _brace_fixed(spec: Dictionary) -> void:
 		var inner: float = p.x-.025
 		span("brace_bar",at.call(inner+.015,b.fixed[0],BRACE_Z-.028),at.call(p.link-.028,b.fixed[1],BRACE_Z+.028),"frame","host")
 		span("brace_sleeve",at.call(p.link-.030,b.sleeve[0],BRACE_Z-b.grip),at.call(p.link+.029,b.sleeve[1],BRACE_Z+b.grip),"frame","brace_bar")
-		span("brace_arm",at.call(inner+.015,b.fixed[0],BRACE_Z+.02),at.call(inner+.045,b.fixed[1],p.half-.01),"frame","brace_bar")
-		span("brace_pad_plate",at.call(inner+.012,b.fixed_pad[0]+(.003 if b.fixed_pad[0]>0 else .006),-p.half+.004),at.call(inner+.032,b.fixed_pad[1]-.004,p.half-.004),"metal","brace_arm")
-		span("brace_pad",at.call(inner,b.fixed_pad[0],-p.half),at.call(inner+.014,b.fixed_pad[1],p.half),"pad","brace_pad_plate")
+		span("brace_arm",at.call(inner+.015,b.fixed[0],BRACE_Z+.02),at.call(inner+.045,b.fixed[1],p.z+p.half-.01),"frame","brace_bar")
+		span("brace_pad_plate",at.call(inner+.012,b.fixed_pad[0]+(.003 if b.fixed_pad[0]>0 else .006),p.z-p.half+.004),at.call(inner+.032,b.fixed_pad[1]-.004,p.z+p.half-.004),"metal","brace_arm")
+		span("brace_pad",at.call(inner,b.fixed_pad[0],p.z-p.half),at.call(inner+.014,b.fixed_pad[1],p.z+p.half),"pad","brace_pad_plate")
 		gusset("brace_gusset",at.call(inner+.043,(b.fixed[0]+b.fixed[1])/2,BRACE_Z+.026),Vector3(s,0,0),Vector3.BACK,.09,.11,.02,"frame","brace_bar")
 		for dy: float in ([-.03,.03] if b.fixed[1]-b.fixed[0] > .08 else [0.0]):
 			for x: float in [inner+.09,p.link-.07]:

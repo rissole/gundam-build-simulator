@@ -1,4 +1,4 @@
-"""The shin beam against the whole foot at full ankle travel (at least 10 mm).
+"""The shin beam and its socket against the whole foot at full ankle travel (at least 10 mm).
   blender --background models/foot-fa02/foot-fa02.blend --python-exit-code 1 -P models/leg-3d03/src/foot_sweep.py
 Foot bodies move as in foot-fa02/src/ankle_sweep.py: pitch -20..20, roll -10..10,
 forefoot 0..30 degrees. Needs a Python 3 with numpy (Blender's own)."""
@@ -11,11 +11,10 @@ import ankle_sweep as A
 from look_sweep import Surface,gap
 A.prepare()
 with bpy.data.libraries.load(str(R/'leg-3d03/shin.blend')) as (_,dst):
- dst.objects=['LG-100-L__001']
-shin=dst.objects[0]
-bpy.context.scene.collection.objects.link(shin)
+ dst.objects=['LG-100-L__001','LG-513__001']
+for o in dst.objects:bpy.context.scene.collection.objects.link(o)
 bpy.context.view_layer.update()
-beam=Surface([shin])
+beam=Surface(dst.objects)
 def meshes(c):return [o for o in bpy.data.collections[c].all_objects if o.type=='MESH']
 bodies={}
 for c in [c.name for c in bpy.data.collections['shells'].children]+['rear-frame','forefoot-frame','rear-fittings','junction-box','pitch-actuator','roll-actuator','forefoot-actuator','ankle-hardware','ankle-mounts']:

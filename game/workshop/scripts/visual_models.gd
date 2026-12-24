@@ -55,7 +55,8 @@ static func errors(data: Dictionary) -> Array[String]:
 			if not data.get("sources",{}).has(entry.get("source","")):found.append("Unknown model source for "+key);continue
 			if not ["source","local"].has(entry.get("frame","source")):found.append("Unknown model frame for "+key)
 			if entry.get("mirror",false) and not str(key).begins_with("R-"):found.append("Mirrored model needs an R- source: "+key)
-			if model_node(data,entry.source,entry.get("node","")).is_empty():found.append("Missing model node for "+key+": "+str(entry.get("node","")))
+			for node in [entry.get("node","")]+entry.get("with",[]):
+				if model_node(data,entry.source,node).is_empty():found.append("Missing model node for "+key+": "+str(node))
 	for entry in data.get("attachments",[]):
 		if not data.get("sources",{}).has(entry.get("source","")):found.append("Unknown attachment source: "+str(entry.get("id","")));continue
 		if entry.get("assembly","").is_empty() or entry.get("slot","").is_empty():found.append("Attachment needs an assembly slot: "+str(entry.get("id","")))
@@ -142,13 +143,18 @@ static func _shift(values: Array) -> Transform3D:
 
 ## One model record by key. An instance id of a split part, whose pieces are
 ## indexed as `<id>.<piece>`, resolves to all its pieces merged into one mesh
-## (built once, about the first piece's pose).
-static func model_node(data: Dictionary, source_id: String, node_name: String) -> Dictionary:
+## (built once, about the first piece's pose). `with` (an entry's `with`) names
+## more instances of the GLB drawn as one with it.
+static func model_node(data: Dictionary, source_id: String, node_name: String, with: Array = []) -> Dictionary:
 	var nodes := source_nodes(data,source_id)
-	if nodes.has(node_name) or node_name.is_empty():return nodes.get(node_name,{})
-	var key := source_id+"|"+node_name
+	if with.is_empty() and nodes.has(node_name) or node_name.is_empty():return nodes.get(node_name,{})
+	var key := source_id+"|"+node_name+("" if with.is_empty() else "|"+"|".join(with))
 	if _wholes.has(key):return _wholes[key]
 	var pieces: Array = []
+	if nodes.has(node_name):
+		pieces.append(nodes[node_name])
+		for id in with:
+			if nodes.has(id):pieces.append(nodes[id])
 	for id in nodes:
 		if id.begins_with(node_name+".") and nodes[id].extras.has("piece"):pieces.append(nodes[id])
 	if pieces.is_empty():return {}
@@ -225,7 +231,7 @@ static func apply_part(visual: MeshInstance3D, source_uid: String, part_id: Stri
 	var source_id: String = entry.get("source","")
 	var lod: String = installed_source(data,source_id) if installed else ""
 	var node := model_node(data,lod,entry.get("node","")) if not lod.is_empty() else {}
-	if node.is_empty():node = model_node(data,source_id,entry.get("node",""))
+	if node.is_empty():node = model_node(data,source_id,entry.get("node",""),entry.get("with",[]))
 	else:source_id = lod
 	if node.is_empty():return false
 	var mirror: bool = entry.get("mirror",false)

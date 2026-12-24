@@ -185,7 +185,8 @@ func vertices(mesh: Mesh) -> int:
 ## offsets, the installed LOD and local-frame pins (author_visual_models.py).
 func look_demo_sources(data: Dictionary) -> void:
 	var mapped: Dictionary = {}
-	for uid in data.instances:mapped[data.instances[uid].source+":"+data.instances[uid].node] = true
+	for uid in data.instances:
+		for node in [data.instances[uid].node]+data.instances[uid].get("with",[]):mapped[data.instances[uid].source+":"+node] = true
 	var attached: Dictionary = {}
 	for entry in data.attachments:
 		for node in Models._selected(data,entry):attached[entry.source+":"+node.name.replace("_","")] = true

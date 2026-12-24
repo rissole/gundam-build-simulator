@@ -109,6 +109,15 @@ static func make_mesh(descriptor: Dictionary, exact: bool = false) -> ArrayMesh:
 				for i in range(0, faces.size(), 3):
 					var normal = -(faces[i + 1] - faces[i]).cross(faces[i + 2] - faces[i]).normalized()
 					surface.triangle(center + faces[i], center + faces[i + 1], center + faces[i + 2], normal)
+			"hexa":
+				# Eight corners: one ring of four, then the ring joined to it.
+				var p: Array = shape.points.map(func(at):return center+vec(at))
+				var middle: Vector3 = p.reduce(func(sum,at):return sum+at,Vector3.ZERO)/8.0
+				for face in [[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]]:
+					var a: Vector3 = p[face[0]];var b: Vector3 = p[face[1]];var c: Vector3 = p[face[2]];var d: Vector3 = p[face[3]]
+					var normal := (c-a).cross(d-b).normalized()
+					if normal.dot(a-middle) < 0:normal = -normal
+					surface.quad(a,b,c,d,normal)
 			"sphere":
 				_sphere(surface, center, shape.radius, PI, false, segments(shape.radius, exact), exact)
 			"hemisphere_shell":

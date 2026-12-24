@@ -123,12 +123,55 @@ kind("lg-main-input", "FA-605", "Main input harness", "two_hand", "main-input")
 
 # All new source meshes are local to their source transform; no exploded offsets.
 ankle_holes = [hole(x, z, .019) for x in (-.2, .2) for z in (-.15, .15)]
-source("LG-100__001", "LG-100", [0, 1.395, 0], [
-    plate([0, 0, 0], [.54, .03, .44], ankle_holes),
+SHIN_Y = 1.395   # the shin source's origin: the middle of its ankle flange
+
+
+def span(x, y, z):
+    """A box between leg-local spans (x inner, y up, z rear), in the shin's frame."""
+    return box([round(sum(x)/2, 5), round(sum(y)/2-SHIN_Y, 5), round(sum(z)/2, 5)], [round(b-a, 5) for a, b in (x, y, z)])
+
+
+def rings(low, high, axis=1):
+    """A solid between two rectangles across `axis`: (at, spans of the other two axes)."""
+    points = []
+    for at, (a, A), (b, B) in (low, high):
+        for u, v in ((a, b), (A, b), (A, B), (a, B)):
+            p = [u, v]; p.insert(axis, at)
+            points.append([p[0], round(p[1]-SHIN_Y, 5), p[2]])
+    return primitive("hexa", points=points)
+
+
+# The beam as modelled (models/leg-3d03, brief 1 and 01b): these solids are its
+# collision, ghost and manual drawing; visual-models.json shows the model itself.
+shin_solids = [
+    # Core, the webs the ankle brace grips (|x| .265; the inner one starts above
+    # the hose socket), and the rear rib the storage rack carries.
+    span((-.15, .15), (1.41, 2.18), (-.10, .10)),
+    span((-.265, -.14), (1.41, 2.30), (-.08, .08)), span((.14, .265), (1.66, 2.30), (-.08, .08)),
+    span((-.15, .05), (1.41, 2.115), (.09, .21)),
+    rings((2.18, (-.1925, .1925), (-.10, .10)), (2.42, (-.32, .32), (-.31, .31))),
+    span((-.32, .32), (2.42, 4.68), (-.31, .31)),
+    rings((4.68, (-.32, .32), (-.31, .31)), (4.92, (-.24, .24), (-.15, .15))),
+    # Spine and kneecap land on the front (-z).
+    span((-.15, .15), (2.46, 4.42), (-.325, -.30)), span((-.205, .205), (4.502, 4.766), (-.326, -.25)),
+]
+for s in (-1, 1):
+    side = lambda a, b: (min(s*a, s*b), max(s*a, s*b))
+    shin_solids += [
+        # Crane-and-holder pad and its strut.
+        span(side(.665, .80), (2.66, 2.94), (-.17, .17)),
+        rings((s*.28, (2.555, 2.675), (-.115, .115)), (s*.69, (2.737, 2.857), (-.115, .115)), 0),
+        # Lands: front stay, side stay, cradle feet, knee cylinder.
+        span(side(.29, .45), (3.04, 3.41), (-.35, -.22)),
+        span(side(.31, .45), (3.33, 3.67), (-.06, .14)),
+        span(side(.16, .33), (2.70, 3.06), (.30, .35)), span(side(.16, .33), (3.85, 4.21), (.30, .35)),
+        span(side(.31, .45), (4.10, 4.46), (.06, .32)),
+    ]
+source("LG-100__001", "LG-100", [0, SHIN_Y, 0], [
     # Female key receives the actual GLB adapter's 180×100×20 integral key.
-    box([0, 1.6375, 0], [.30, 3.245, .20]),
+    plate([0, 0, 0], [.54, .03, .44], ankle_holes),
+    *shin_solids,
     tube([0, 3.705, 0], .28, .15, .56, "x"),
-    box([0, 3.32, 0], [.30, .35, .20]),
 ])
 # Cut the key through the bottom flange too; its top is closed by the beam above.
 sources["LG-100__001"]["primitives"][0]["rect_holes"] = [[0, 0, .182, .102]]
@@ -147,9 +190,9 @@ PLUG_ALONG = _route['plug']['axis']      # from the plug's face along its body
 plug_axis = [-PLUG_ALONG[0], -PLUG_ALONG[2], PLUG_ALONG[1]]   # Godot axes; the face looks back along the plug (rearward)
 plug_center = godot_m(PLUG_FACE)
 socket_center = [p+.034*a for p, a in zip(plug_center, plug_axis)]
-# The socket's stay leaves its inboard side for the shin beam's outer face.
+# The socket's stay leaves its inboard side for the land on the beam's inner face.
 bracket_start = [socket_center[0]-.030, socket_center[1], socket_center[2]]
-bracket_end = [.145, 1.46, socket_center[2]]
+bracket_end = [.145, 1.535, socket_center[2]]
 bracket_axis = [b-a for a, b in zip(bracket_start, bracket_end)]
 bracket_center = [(a+b)/2 for a, b in zip(bracket_start, bracket_end)]
 disconnect = [tube(socket_center, .024, .017, .032, plug_axis),
@@ -159,11 +202,10 @@ sources["LG-100__001"]["primitives"] += [
     for shape in disconnect]
 shin_collision = [
     dict(type="box", position=[0, 0, 0], size=[.54, .03, .44]),
-    dict(type="box", position=[0, 1.6375, 0], size=[.30, 3.245, .20]),
-    dict(type="box", position=[0, 3.32, 0], size=[.30, .35, .20]),
-]
+]+[dict(type="box", position=s["center"], size=s["size"]) if s["shape"] == "box" else dict(type="convex", points=s["points"])
+     for s in shin_solids]
 # A localized annular compound preserves the transverse knee opening without
-# projecting its Ø560 boss envelope over the full 300×200 shin shaft. Sixteen
+# projecting its Ø560 boss envelope over the shin beam. Sixteen
 # tangent boxes conservatively cover the actual ring, with at most 5.4mm of
 # exterior allowance at their corners; the central axle passage remains open.
 boss_segments = 16
@@ -525,10 +567,14 @@ def catalogue_images(check=False, definitions=None, inventory=None, descriptors=
             shapes = deepcopy(shapes)
             for shape in shapes:
                 if "center" in shape:shape["center"] = [-shape["center"][0], *shape["center"][1:]]
+                if "points" in shape:shape["points"] = [[-p[0], *p[1:]] for p in shape["points"]]
         top = "ring" in key or key.endswith("w24") or key.endswith("w12") or key == "lg-w36"
         axial = key in ("lg-knee-bearing", "lg-knee-thrust")
         elements, limits = [], []
         for shape in shapes:
+            if shape["shape"] == "hexa":
+                lo, hi = [[f(p[i] for p in shape["points"]) for i in range(3)] for f in (min, max)]
+                shape = box([(a+b)/2 for a, b in zip(lo, hi)], [b-a for a, b in zip(lo, hi)])
             p = shape.get("center", [0, 0, 0])
             x, y = (p[2], p[1]) if axial else (p[0], p[2] if top else p[1])
             if shape["shape"] in ("tube", "ring_plate"):

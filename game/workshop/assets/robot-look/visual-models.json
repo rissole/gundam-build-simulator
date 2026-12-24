@@ -16,6 +16,11 @@
    "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
    "status": "accepted (r3)"
   },
+  "shin-left": {
+   "path": "res://assets/robot-look/shin-left.glb",
+   "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
+   "status": "3D-03 round 3; the calf stays wait for the calf plates' build"
+  },
   "hip-cylinder": {
    "path": "res://assets/robot-look/hip-cylinder.glb",
    "space": "PV-200 cartridge-local metres (the hip_cylinder source space)",
@@ -87,6 +92,14 @@
  },
  "parts": {},
  "instances": {
+  "LG-100__001": {
+   "source": "shin-left",
+   "node": "LG-100-L__001",
+   "frame": "source",
+   "with": [
+    "LG-513__001"
+   ]
+  },
   "LG-130__001": {
    "source": "knee-left",
    "node": "LG-130__001",
@@ -491,6 +504,15 @@
    "source": "hip-cylinder",
    "node": "PV-P60220__001",
    "frame": "local"
+  },
+  "R-LG-100__001": {
+   "source": "shin-left",
+   "node": "LG-100-L__001",
+   "frame": "source",
+   "with": [
+    "LG-513__001"
+   ],
+   "mirror": true
   },
   "R-LG-130__001": {
    "source": "knee-left",
@@ -1474,6 +1496,28 @@
    "W-36__014": "game hole layout differs: nearest game item W-36__H013 is 0.06 m away",
    "W-36__015": "game hole layout differs: nearest game item W-36__H016 is 0.11 m away",
    "W-36__016": "game hole layout differs: nearest game item W-36__H016 is 0.11 m away"
+  },
+  "shin-left": {
+   "H-24090__021": "new part",
+   "H-24090__022": "new part",
+   "H-24090__023": "new part",
+   "H-24090__024": "new part",
+   "H-24090__025": "new part",
+   "H-24090__026": "new part",
+   "H-24090__027": "new part",
+   "H-24090__028": "new part",
+   "LG-480__001": "new part",
+   "LG-480__002": "new part",
+   "LG-482-L__001": "new part",
+   "LG-483-L__001": "new part",
+   "W-24__053": "new part",
+   "W-24__054": "new part",
+   "W-24__055": "new part",
+   "W-24__056": "new part",
+   "W-24__057": "new part",
+   "W-24__058": "new part",
+   "W-24__059": "new part",
+   "W-24__060": "new part"
   },
   "knee-left": {
    "H-12050__001": "game uses the older leg part LG-H12050__001, 0.12 m away",

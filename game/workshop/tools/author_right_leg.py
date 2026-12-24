@@ -35,6 +35,7 @@ def extend(assets, trial, kinds, left_leg, pelvis, canonical_parts, source_recor
         result=deepcopy(records)
         for shape in result:
             if "position" in shape:shape["position"]=vector(shape["position"])
+            if "points" in shape:shape["points"]=[vector(point) for point in shape["points"]]
             if "rotation_degrees" in shape:shape["rotation_degrees"]=[shape["rotation_degrees"][0],-shape["rotation_degrees"][1],-shape["rotation_degrees"][2]]
         return result
 
