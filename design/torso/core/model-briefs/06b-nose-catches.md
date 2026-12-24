@@ -38,7 +38,7 @@ A piece that moves has its origin on its pivot and `motion_group` from the CSV. 
 ## Form
 
 The plug is the one part with presence: a heavy turned boss, chamfer and key crisp. Everything else is small, exact machine work: chamfers 1 mm, no text. The catch must read as a latch at arm's length: eye, arm, nose, spring behind.
-**Finish:** `K.Ivory` disc and cover; `K.Frame` plug, key, catch body; `K.Grey` ring nut; `K.Rubber` bushes, gasket; `K.Copper` stud, fork (make it in the kit's style if the kit has none); `K.Chrome` thin nut, keeper, hook, spring. Curves 64 sides or more. At most 25,000 triangles, each part type once.
+**Finish:** `K.Ivory` disc and cover; `K.Frame` plug, key, catch body; `K.Grey` ring nut; `K.Rubber` bushes, gasket; `K.Copper` stud, fork (if the kit lacks it, make it: metallic 1, colour 0.72 0.42 0.26, roughness 0.38); `K.Chrome` thin nut, keeper, hook, spring. Curves 64 sides or more. At most 25,000 triangles, each part type once.
 
 ## Checks (one script; print PASS or the failing pair)
 

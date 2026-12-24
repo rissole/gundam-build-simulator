@@ -1,7 +1,5 @@
 # Brief 2: the core's clamps and the crane's yoke
 
-**Don't launch** until packet P4 has looked it over.
-
 Open no other docs or skills unless named here. Work from the repository root. Size: M, about 50 steps, at most 2 render-compare-fix rounds.
 
 Model workshop hardware, not robot parts: two hydraulic clamps that press the lid onto a Ø0.84 power core, the bar that joins them, and the two pieces that hang from the crane to lift it.

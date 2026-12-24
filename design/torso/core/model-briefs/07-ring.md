@@ -41,7 +41,7 @@ A piece that moves has its origin on its pivot and `motion_group` from the CSV. 
 ## Form
 
 The ring is heavy forged steel, turned faces finely brushed, edges broken 2 to 4 mm, no raised heads. The sleeves shine against it. The front contact is the jewel: thick copper with soft bends, clean black board, bright holders. No text.
-**Finish:** `K.Frame` ring, foot; `K.Chrome` sleeves, holders; `K.Copper` bushes, pins, bars, terminal (make it in the kit's style if the kit has none); `K.Grey` keeper, dock bolt, snap ring, pad face; `K.Rubber` contact plate; `K.Ochre` pad body.
+**Finish:** `K.Frame` ring, foot; `K.Chrome` sleeves, holders; `K.Copper` bushes, pins, bars, terminal (if the kit lacks it, make it: metallic 1, colour 0.72 0.36 0.18, roughness 0.38); `K.Grey` keeper, dock bolt, snap ring, pad face; `K.Rubber` contact plate; `K.Ochre` pad body.
 Curves 96 sides on the ring, 32 or more on small parts. At most 30,000 triangles, each part type once.
 
 ## Checks (one script; print PASS or the failing pair)

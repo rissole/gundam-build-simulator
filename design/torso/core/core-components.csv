@@ -1,16 +1,153 @@
-part_id,name,subassembly,category,qty,handed,finish,visibility,status,source
-PC-100,Bottom shell,shell,part,1,no,off-white,visible,settled 2026-12-25,breakdown.md#shell
-PC-110,Side panel,shell,part,2,no,off-white,visible,settled 2026-12-25 (near and far; one is turned end for end),breakdown.md#shell
-PC-112,Lid,shell,part,1,no,off-white,visible,settled 2026-12-25,breakdown.md#shell
-PC-115,Nose cover,shell,part,1,no,off-white,visible,settled 2026-12-25,breakdown.md#shell
-PC-120,Rear ring quarter,ring,part,4,no,gunmetal,visible,settled 2026-12-25 (each carries one captive dock bolt),breakdown.md#rear-ring
-PC-130,Coil,coils,part,4,no,copper,visible until closed,settled 2026-12-25,breakdown.md#coils-and-leads
-PC-131,Coil lead,coils,part,4,no,dark rubber,visible until closed,settled 2026-12-25,breakdown.md#coils-and-leads
-PC-140,Heart front end,heart,part,1,no,gunmetal,visible until closed,settled 2026-12-25,breakdown.md#heart
-PC-141,Heart cell,heart,part,1,no,amber glass in dark metal,visible until closed,settled 2026-12-25,breakdown.md#heart
-PC-142,Heart rear end,heart,part,1,no,gunmetal,through the door's windows,settled 2026-12-25,breakdown.md#heart
-PC-150,Pressure door,door,part,1,no,gunmetal,visible,settled 2026-12-25 (lever and eight latch bolts move),breakdown.md#pressure-door
-PC-160,Front lifting pad,lifting,part,2,no,ochre,visible,settled 2026-12-25,breakdown.md#lifting-pads
-PC-H16X30,M16 x 30 low-head bolt,hardware,bolt,11,no,dark steel,covered,settled 2026-12-25 (rear ring 8; far panel 3),breakdown.md#bolts
-PC-H12X40,M12 x 40 bolt,hardware,bolt,7,no,dark steel,visible,settled 2026-12-25 (near panel 3; lifting pads 4),breakdown.md#bolts
-PC-H16-CAPTIVE,M16 captive dock bolt,hardware,captive,4,no,dark steel,visible,as in the game; heads now recessed,breakdown.md#rear-ring
+part_id,name,subassembly,category,qty,handed,finish,visibility,status,source,merge_group,motion_group,pivot,axis,travel
+PC-201,Narrow keel rail,PC-100,part,1,no,gunmetal,visible,designed 2026-12-25,shell.md,PC-100,,,,
+PC-202,Wide keel rail,PC-100,part,1,no,gunmetal,visible,designed 2026-12-25,shell.md,PC-100,,,,
+PC-203,Bottom skin,PC-100,part,1,no,off-white,visible,designed 2026-12-25,shell.md,PC-100,,,,
+PC-204,Bottom rear rim,PC-100,part,1,no,off-white,covered,designed 2026-12-25,shell.md,PC-100,,,,
+PC-205,Bottom front rim,PC-100,part,1,no,off-white,visible,designed 2026-12-25,shell.md,PC-100,,,,
+PC-206,Rim cramp,PC-100+PC-110+PC-112,part,16,no,dark steel,covered,designed 2026-12-25,shell.md,PC-100+PC-110+PC-112,,,,
+PC-207,Nose disc,PC-100,part,1,no,off-white,visible,designed 2026-12-25,shell.md,PC-100,,,,
+PC-208,Nose plug,PC-100,part,1,no,gunmetal,visible,designed 2026-12-25,shell.md,PC-100,,,,
+PC-209,Plug key,PC-100,part,1,no,gunmetal,visible,designed 2026-12-25,shell.md,PC-100,,,,
+PC-210,Plug ring nut,PC-100,part,1,no,dark steel,covered,designed 2026-12-25,shell.md,PC-100,,,,
+PC-211,Plug bush,PC-100,part,2,no,dark rubber,visible,designed 2026-12-25,shell.md,PC-100,,,,
+PC-212,Plug stud,PC-100,part,1,no,copper,visible,designed 2026-12-25,shell.md,PC-100,,,,
+PC-213,Plug fork,PC-100,part,1,no,copper,covered,designed 2026-12-25,shell.md,PC-100,,,,
+PC-214,M32 thin nut,PC-100+PC-170,hardware,5,no,bright steel,covered,designed 2026-12-25,shell.md,PC-100+PC-170,,,,
+PC-215,Cradle wall,PC-100,part,8,no,off-white,covered,designed 2026-12-25,shell.md,PC-100,,,,
+PC-216,Coil saddle,PC-100,part,4,no,off-white,covered,designed 2026-12-25,shell.md,PC-100,,,,
+PC-217,Coil dog,PC-100,part,4,no,bright steel,covered,designed 2026-12-25,shell.md,PC-100,,,,
+PC-218,Rubber button,PC-100+PC-115,part,18,no,dark rubber,covered,designed 2026-12-25,shell.md,PC-100+PC-115,,,,
+PC-219,Far upstand,PC-100,part,3,no,gunmetal,covered,designed 2026-12-25,shell.md,PC-100,,,,
+PC-220,Near upstand,PC-100,part,3,no,gunmetal,covered,designed 2026-12-25,shell.md,PC-100,,,,
+PC-221,Red mark,PC-100,part,1,no,red,visible,designed 2026-12-25,shell.md,PC-100,,,,
+PC-225,Side skin,PC-110,part,2,no,off-white,visible,designed 2026-12-25,shell.md,PC-110,,,,
+PC-226,Side rim,PC-110,part,4,no,off-white,visible,designed 2026-12-25,shell.md,PC-110,,,,
+PC-227,Hoop rib,PC-110+PC-112,part,6,no,off-white,covered,designed 2026-12-25,shell.md,PC-110+PC-112,,,,
+PC-228,Catch keeper,PC-110,part,8,no,bright steel,covered,designed 2026-12-25,shell.md,PC-110,,,,
+PC-231,Lid skin,PC-112,part,1,no,off-white,visible,designed 2026-12-25,shell.md,PC-112,,,,
+PC-232,Lid rim,PC-112,part,2,no,off-white,visible,designed 2026-12-25,shell.md,PC-112,,,,
+PC-233,Catch body,PC-112,part,8,no,gunmetal,covered,designed 2026-12-25,shell.md,PC-112,,,,
+PC-234,Catch hook,PC-112,part,8,no,bright steel,covered,designed 2026-12-25,shell.md,PC-112.hook,catch,0.2252 0.37 0.3030,0 1 0,0..13 deg
+PC-235,Small spring,PC-112+PC-170,hardware,12,no,bright steel,covered,designed 2026-12-25,shell.md,PC-112+PC-170,,,,
+PC-241,Ring quarter body,PC-120,part,4,no,gunmetal,visible,designed 2026-12-25,shell.md,PC-120,,,,
+PC-242,Latch sleeve,PC-120,part,8,no,bright steel,visible,designed 2026-12-25,shell.md,PC-120,,,,
+PC-243,Bolt keeper,PC-120,hardware,4,no,dark steel,covered,designed 2026-12-25,shell.md,PC-120.bolt,dock_bolt,-0.445 -1.034 0,0 1 0,0..-0.020 m
+PC-244,Hinge bush,PC-120,part,4,no,copper,covered,designed 2026-12-25,shell.md,PC-120,,,,
+PC-251,Contact plate,PC-170,part,1,no,dark rubber,covered,designed 2026-12-25,shell.md,PC-170,,,,
+PC-252,Contact foot,PC-170,part,1,no,gunmetal,covered,designed 2026-12-25,shell.md,PC-170,,,,
+PC-253,Contact holder,PC-170,part,4,no,bright steel,covered,designed 2026-12-25,shell.md,PC-170,,,,
+PC-254,Contact pin,PC-170,part,4,no,copper,covered,designed 2026-12-25,shell.md,PC-170.pin,contact_pin,0 0.239 0,0 1 0,0..0.006 m
+PC-255,Snap ring,PC-170,hardware,4,no,dark steel,covered,designed 2026-12-25,shell.md,PC-170,,,,
+PC-256,Ring bar,PC-170,part,1,no,copper,covered,designed 2026-12-25,shell.md,PC-170,,,,
+PC-257,Plug link,PC-170,part,1,no,copper,covered,designed 2026-12-25,shell.md,PC-170,,,,
+PC-258,Lead terminal,PC-170,part,1,no,copper,covered,designed 2026-12-25,shell.md,PC-170,,,,
+PC-271,Cover plate,PC-115,part,1,no,off-white,visible,designed 2026-12-25,shell.md,PC-115,,,,
+PC-272,Cover gasket,PC-115,part,1,no,dark rubber,covered,designed 2026-12-25,shell.md,PC-115,,,,
+PC-281,Pad body,PC-160,part,2,no,ochre,visible,designed 2026-12-25,shell.md,PC-160,,,,
+PC-282,Pad face,PC-160,part,2,no,dark steel,visible,designed 2026-12-25,shell.md,PC-160,,,,
+PC-301,Core tube,PC-130,part,4,no,gunmetal,covered,designed 2026-12-25,coil.md,PC-130,,,,
+PC-302,Rear cheek,PC-130,part,4,no,dark board,visible,designed 2026-12-25,coil.md,PC-130,,,,
+PC-303,Front cheek,PC-130,part,4,no,dark board,visible,designed 2026-12-25,coil.md,PC-130,,,,
+PC-304,Cheek ring,PC-130,part,8,no,bright steel,covered,designed 2026-12-25,coil.md,PC-130,,,,
+PC-305,Core sleeve,PC-130,part,4,no,off-white,covered,designed 2026-12-25,coil.md,PC-130,,,,
+PC-306,Start bar,PC-130,part,4,no,copper,covered,designed 2026-12-25,coil.md,PC-130,,,,
+PC-307,Inner winding,PC-130,part,4,no,copper,visible,designed 2026-12-25,coil.md,PC-130,,,,
+PC-308,Layer sleeve,PC-130,part,4,no,off-white,covered,designed 2026-12-25,coil.md,PC-130,,,,
+PC-309,Outer winding,PC-130,part,4,no,copper,visible,designed 2026-12-25,coil.md,PC-130,,,,
+PC-310,Short terminal,PC-130,part,4,no,copper,visible,designed 2026-12-25,coil.md,PC-130,,,,
+PC-311,Long terminal,PC-130,part,4,no,copper,visible,designed 2026-12-25,coil.md,PC-130,,,,
+PC-312,Terminal cover,PC-130,part,4,no,dark board,visible,designed 2026-12-25,coil.md,PC-130,,,,
+PC-313,Coil strap,PC-130,part,12,no,dark steel,visible,designed 2026-12-25,coil.md,PC-130,,,,
+PC-314,Notch shoe,PC-130,part,4,no,black rubber,visible,designed 2026-12-25,coil.md,PC-130,,,,
+PC-315,Lead bar,PC-131,part,4,no,copper,covered,designed 2026-12-25,coil.md,PC-131,,,,
+PC-316,Lead jacket,PC-131,part,4,no,black rubber,visible,designed 2026-12-25,coil.md,PC-131,,,,
+PC-317,Lead base,PC-131,part,4,no,black rubber,covered,designed 2026-12-25,coil.md,PC-131,,,,
+PC-318,Lead pin,PC-131+PC-321,part,9,no,copper,visible,designed 2026-12-25,coil.md,PC-131+PC-321,,,,
+PC-319,Wedge rod,PC-131+PC-321,part,9,no,bright steel,visible,designed 2026-12-25,coil.md,PC-131+PC-321,lock_knob,0.2376 0.1350 0.2376,0.7071 0 0.7071,0..-0.003 m
+PC-320,Lock knob,PC-131+PC-321,part,9,no,dark steel,visible,designed 2026-12-25,coil.md,PC-131+PC-321,lock_knob,0.2376 0.1350 0.2376,0.7071 0 0.7071,0..90 deg
+PC-321,Cap body,PC-321,part,1,no,black rubber,visible,designed 2026-12-25,coil.md,PC-321,,,,
+PC-322,Earth tongue,PC-321,part,1,no,copper,visible,designed 2026-12-25,coil.md,PC-321,,,,
+PC-401,Rear drum,PC-140,part,1,no,gunmetal,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.9150 0.000,0 1 0,0..-0.845 m
+PC-402,Carrier,PC-140,part,1,no,copper,covered,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.7325 0.000,0 1 0,0..-0.845 m
+PC-403,Rear electrode,PC-140,part,1,no,bright steel,covered,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.6550 0.000,0 1 0,0..-0.845 m
+PC-404,Sodium capsule,PC-140,part,1,no,red,covered,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.6210 0.000,0 1 0,0..-0.845 m
+PC-405,Graphite ring,PC-140,part,2,no,dark steel,covered,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.6740 0.000,0 1 0,0..-0.845 m
+PC-406,Post,PC-140,part,3,no,copper,covered,designed 2026-12-25,heart.md,PC-140,heart,0.069 -0.3350 0.040,0 1 0,0..-0.845 m
+PC-407,Spacer,PC-140,part,12,no,white ceramic,visible,designed 2026-12-25,heart.md,PC-140,heart,0.069 -0.6200 0.040,0 1 0,0..-0.845 m
+PC-408,Iron ring,PC-140,part,2,no,gunmetal,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.5400 0.000,0 1 0,0..-0.845 m
+PC-409,Getter ring,PC-140,part,1,no,bright steel,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.3800 0.000,0 1 0,0..-0.845 m
+PC-410,Front plate,PC-140,part,1,no,white ceramic,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.0600 0.000,0 1 0,0..-0.845 m
+PC-411,Post spring,PC-140,part,3,no,bright steel,covered,designed 2026-12-25,heart.md,PC-140,heart,0.069 -0.0350 0.040,0 1 0,0..-0.845 m
+PC-412,Post nut,PC-140,part,3,no,bright steel,covered,designed 2026-12-25,heart.md,PC-140,heart,0.069 -0.0130 0.040,0 1 0,0..-0.845 m
+PC-413,Arc tube,PC-140,part,1,no,amber glass,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.3710 0.000,0 1 0,0..-0.845 m
+PC-414,Front electrode,PC-140,part,1,no,bright steel,covered,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.0750 0.000,0 1 0,0..-0.845 m
+PC-417,Electrode spring,PC-140,part,1,no,copper,covered,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.0235 0.000,0 1 0,0..-0.845 m
+PC-418,Post sleeve,PC-140,part,3,no,copper,covered,designed 2026-12-25,heart.md,PC-140,heart,0.069 0.0200 0.040,0 1 0,0..-0.845 m
+PC-415,Glass seal,PC-140,part,3,no,black rubber,covered,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.7895 0.000,0 1 0,0..-0.845 m
+PC-416,Glass tube,PC-140,part,1,no,amber glass,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.3850 0.000,0 1 0,0..-0.845 m
+PC-419,Front head,PC-140,part,1,no,gunmetal,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 0.0405 0.000,0 1 0,0..-0.845 m
+PC-420,Tie bar,PC-140,part,6,no,gunmetal,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.3865 0.000,0 1 0,0..-0.845 m
+PC-421,Hoop,PC-140,part,3,no,gunmetal,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.2200 0.000,0 1 0,0..-0.845 m
+PC-427,Rear glass,PC-140,part,1,no,amber glass,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.9640 0.000,0 1 0,0..-0.845 m
+PC-428,Rear glass ring,PC-140,part,1,no,bright steel,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.9790 0.000,0 1 0,0..-0.845 m
+PC-423,Feed-through seal,PC-140,part,1,no,black rubber,covered,designed 2026-12-25,heart.md,PC-140,heart,0.000 0.0570 0.000,0 1 0,0..-0.845 m
+PC-422,Feed-through,PC-140,part,1,no,white ceramic,covered,designed 2026-12-25,heart.md,PC-140,heart,0.000 0.0990 0.000,0 1 0,0..-0.845 m
+PC-425,Socket seal,PC-140,part,1,no,black rubber,covered,designed 2026-12-25,heart.md,PC-140,heart,0.000 0.0940 0.000,0 1 0,0..-0.845 m
+PC-424,Starter socket,PC-140,part,1,no,copper,covered,designed 2026-12-25,heart.md,PC-140,heart,0.000 0.0925 0.000,0 1 0,0..-0.845 m
+PC-426,Socket spring ring,PC-140,part,1,no,bright steel,covered,designed 2026-12-25,heart.md,PC-140,heart,0.000 0.1815 0.000,0 1 0,0..-0.845 m
+PC-430,Gas flask,PC-140,part,1,no,bright steel,covered,designed 2026-12-25,heart.md,PC-140,heart,0.102 0.1075 0.059,0 1 0,0..-0.845 m
+PC-429,Heart grab bar,PC-140,part,1,no,ochre,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 -1.0350 0.000,0 1 0,0..-0.845 m
+PC-431,Contact pillar,PC-140,part,3,no,copper,covered,designed 2026-12-25,heart.md,PC-140,heart,0.000 0.1370 0.110,0 1 0,0..-0.845 m
+PC-432,Front sleeve,PC-140,part,1,no,gunmetal,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 0.1525 0.000,0 1 0,0..-0.845 m
+PC-433,Front face,PC-140,part,1,no,dark steel,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 0.2330 0.000,0 1 0,0..-0.845 m
+PC-434,Ring contact,PC-140,part,1,no,copper,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 0.2400 0.000,0 1 0,0..-0.845 m
+PC-435,Starter cartridge,PC-140,part,1,no,dark steel with a copper button,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 0.1765 0.000,0 1 0,0..-0.845 m
+PC-501,Door plate,PC-150,part,1,no,gunmetal,visible,designed 2026-12-25,door.md#pieces,PC-150 door,door,-0.42 -1.12 0,0 0 -1,0..100 deg
+PC-502,Rim block,PC-150,part,6,no,gunmetal,visible,designed 2026-12-25,door.md#pieces,PC-150 door,door,-0.42 -1.12 0,0 0 -1,0..100 deg
+PC-503,Grab-bar block,PC-150,part,1,no,gunmetal,visible,designed 2026-12-25,door.md#pieces,PC-150 door,door,-0.42 -1.12 0,0 0 -1,0..100 deg
+PC-504,Hinge block,PC-150,part,1,no,gunmetal,visible,designed 2026-12-25,door.md#pieces,PC-150 door,door,-0.42 -1.12 0,0 0 -1,0..100 deg
+PC-505,Door grab bar,PC-150,part,1,no,ochre,visible,designed 2026-12-25,door.md#pieces,PC-150 door,door,-0.42 -1.12 0,0 0 -1,0..100 deg
+PC-506,M12 x 40 flush screw,PC-150,bolt,10,no,dark steel,door open,designed 2026-12-25,door.md#pieces,PC-150 door,door,-0.42 -1.12 0,0 0 -1,0..100 deg
+PC-507,Hinge barrel,PC-150,part,2,no,bright steel,visible,designed 2026-12-25,door.md#pieces,PC-150 door,door,-0.42 -1.12 0,0 0 -1,0..100 deg
+PC-508,Hinge pin,PC-150,part,4,no,bright steel,hidden when built,designed 2026-12-25,door.md#pieces,PC-150 hinge_pin_1..4,hinge_pin_1..hinge_pin_4,-0.42 -1.12 0.1055,0 0 1,0..-0.008 m
+PC-509,Hinge spring,PC-150,part,2,no,bright steel,hidden when built,designed 2026-12-25,door.md#pieces,PC-150 door,door,-0.42 -1.12 0,0 0 -1,0..100 deg
+PC-510,Finger stud,PC-150,part,4,no,dark steel,visible,designed 2026-12-25,door.md#pieces,PC-150 hinge_pin_1..4,hinge_pin_1..hinge_pin_4,-0.42 -1.12 0.1055,0 0 1,0..-0.008 m
+PC-511,Window glass,PC-150,part,16,no,dark amber glass,visible,designed 2026-12-25,door.md#pieces,PC-150 door,door,-0.42 -1.12 0,0 0 -1,0..100 deg
+PC-512,Window gasket,PC-150,part,8,no,black rubber,hidden when built,designed 2026-12-25,door.md#pieces,PC-150 door,door,-0.42 -1.12 0,0 0 -1,0..100 deg
+PC-513,Window frame,PC-150,part,8,no,gunmetal,door open,designed 2026-12-25,door.md#pieces,PC-150 door,door,-0.42 -1.12 0,0 0 -1,0..100 deg
+PC-514,Outer seal,PC-150,part,1,no,black rubber,door open,designed 2026-12-25,door.md#pieces,PC-150 door,door,-0.42 -1.12 0,0 0 -1,0..100 deg
+PC-515,Heart rubber,PC-150,part,1,no,black rubber,door open,designed 2026-12-25,door.md#pieces,PC-150 door,door,-0.42 -1.12 0,0 0 -1,0..100 deg
+PC-520,Guide block,PC-150,part,8,no,dark steel,visible,designed 2026-12-25,door.md#pieces,PC-150 door,door,-0.42 -1.12 0,0 0 -1,0..100 deg
+PC-521,Guide bush,PC-150,part,8,no,bronze,hidden when built,designed 2026-12-25,door.md#pieces,PC-150 door,door,-0.42 -1.12 0,0 0 -1,0..100 deg
+PC-522,Latch bolt,PC-150,part,8,no,bright steel,visible,designed 2026-12-25,door.md#pieces,PC-150 latch_1..8,latch_1..latch_8,0.202 -1.10 0.084,0.9239 0 0.3827,0..-0.050 m
+PC-523,Return spring,PC-150,part,8,no,bright steel,visible,designed 2026-12-25,door.md#pieces,PC-150 latch_spring_1..8,latch_spring_1..latch_spring_8,0.266 -1.10 0.110,0.9239 0 0.3827,length 1..1.893
+PC-524,Bolt tail,PC-150,part,8,no,dark steel,visible,designed 2026-12-25,door.md#pieces,PC-150 latch_1..8,latch_1..latch_8,0.202 -1.10 0.084,0.9239 0 0.3827,0..-0.050 m
+PC-525,Cam follower,PC-150,part,8,no,dark steel,hidden when built,designed 2026-12-25,door.md#pieces,PC-150 latch_1..8,latch_1..latch_8,0.202 -1.10 0.084,0.9239 0 0.3827,0..-0.050 m
+PC-530,Shaft bush,PC-150,part,1,no,bronze,hidden when built,designed 2026-12-25,door.md#pieces,PC-150 door,door,-0.42 -1.12 0,0 0 -1,0..100 deg
+PC-531,Lever shaft,PC-150,part,1,no,dark steel,hidden when built,designed 2026-12-25,door.md#pieces,PC-150 lever,lever,0 -1.06 0,0 -1 0,0..112.5 deg
+PC-532,Long key,PC-150,part,1,no,dark steel,hidden when built,designed 2026-12-25,door.md#pieces,PC-150 lever,lever,0 -1.06 0,0 -1 0,0..112.5 deg
+PC-533,Slotted disc,PC-150,part,1,no,dark steel,visible,designed 2026-12-25,door.md#pieces,PC-150 lever,lever,0 -1.06 0,0 -1 0,0..112.5 deg
+PC-534,Retaining ring,PC-150,hardware,1,no,dark steel,hidden when built,designed 2026-12-25,door.md#pieces,PC-150 lever,lever,0 -1.06 0,0 -1 0,0..112.5 deg
+PC-540,Snatch crank,PC-150,part,1,no,dark steel,hidden when built,designed 2026-12-25,door.md#pieces,PC-150 lever,lever,0 -1.06 0,0 -1 0,0..112.5 deg
+PC-541,Shaft end cap,PC-150,part,1,no,dark steel,hidden when built,designed 2026-12-25,door.md#pieces,PC-150 lever,lever,0 -1.06 0,0 -1 0,0..112.5 deg
+PC-542,Strut rod,PC-150,part,2,no,dark steel,hidden when built,designed 2026-12-25,door.md#pieces,PC-150 door,door,-0.42 -1.12 0,0 0 -1,0..100 deg
+PC-543,Strut tube,PC-150,part,2,no,dark steel,hidden when built,designed 2026-12-25,door.md#pieces,PC-150 door,door,-0.42 -1.12 0,0 0 -1,0..100 deg
+PC-544,Strut spring,PC-150,part,2,no,bright steel,hidden when built,designed 2026-12-25,door.md#pieces,PC-150 door,door,-0.42 -1.12 0,0 0 -1,0..100 deg
+PC-545,Front cover,PC-150,part,1,no,gunmetal,door open,designed 2026-12-25,door.md#pieces,PC-150 door,door,-0.42 -1.12 0,0 0 -1,0..100 deg
+PC-550,Lever boss,PC-150,part,1,no,dark steel,visible,designed 2026-12-25,door.md#pieces,PC-150 lever,lever,0 -1.06 0,0 -1 0,0..112.5 deg
+PC-551,Lever arm,PC-150,part,1,no,ochre,visible,designed 2026-12-25,door.md#pieces,PC-150 lever,lever,0 -1.06 0,0 -1 0,0..112.5 deg
+PC-552,Grip sleeve,PC-150,part,1,no,ochre,visible,designed 2026-12-25,door.md#pieces,PC-150 lever,lever,0 -1.06 0,0 -1 0,0..112.5 deg
+PC-553,Grip ring,PC-150,part,5,no,ochre,visible,designed 2026-12-25,door.md#pieces,PC-150 lever,lever,0 -1.06 0,0 -1 0,0..112.5 deg
+PC-554,Grip collar,PC-150,part,1,no,ochre,visible,designed 2026-12-25,door.md#pieces,PC-150 lever,lever,0 -1.06 0,0 -1 0,0..112.5 deg
+PC-555,Lock washer,PC-150,hardware,1,no,dark steel,visible,designed 2026-12-25,door.md#pieces,PC-150 lever,lever,0 -1.06 0,0 -1 0,0..112.5 deg
+PC-556,Lever nut,PC-150,part,1,no,bright steel,visible,designed 2026-12-25,door.md#pieces,PC-150 lever,lever,0 -1.06 0,0 -1 0,0..112.5 deg
+H-12030,M12 x 30 screw,hardware,bolt,24,no,dark steel,covered,total of shell and heart,breakdown.md#shared-hardware,,,,,
+H-12040,M12 x 40 screw,hardware,bolt,21,no,dark steel,covered,total of shell and door,breakdown.md#shared-hardware,,,,,
+H-12050,M12 x 50 screw,hardware,bolt,10,no,dark steel,covered,total of shell and heart and door,breakdown.md#shared-hardware,,,,,
+W-12,M12 washer,hardware,hardware,34,no,dark steel,covered,total of shell and heart and door,breakdown.md#shared-hardware,,,,,
+PC-F12X25,M12 x 25 flush screw,hardware,bolt,36,no,dark steel,covered,total of shell and heart and door,breakdown.md#shared-hardware,,,,,
+PC-H8X20,M8 x 20 screw,hardware,bolt,38,no,dark steel,covered,total of shell and door,breakdown.md#shared-hardware,,,,,
+PC-F8X16,M8 x 16 flush screw,hardware,bolt,62,no,dark steel,covered,total of shell and coil and heart and door,breakdown.md#shared-hardware,,,,,
+PC-H16X30,M16 x 30 low-head bolt,PC-110+PC-120,bolt,11,no,dark steel,covered,designed 2026-12-25,shell.md,PC-110+PC-120,,,,
+PC-D12X25,12 x 25 dowel pin,hardware,hardware,38,no,dark steel,covered,total of shell and door,breakdown.md#shared-hardware,,,,,
+PC-H16-CAPTIVE,M16 captive dock bolt,PC-120,captive,4,no,dark steel,visible,designed 2026-12-25,shell.md,PC-120.bolt,dock_bolt,-0.445 -1.120 0,0 1 0,0..-0.020 m

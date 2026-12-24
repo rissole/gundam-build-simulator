@@ -3,8 +3,8 @@
 from the real ropes, the new clamps, and refusals when parts come off again. Run: python3 design/torso/core/breakdown_checks.py
 
 Sizes come from core_checks.py (K), in its rig axes. Densities and loads are this file's own choices."""
-import csv, math, os
-import core_checks as K
+import math
+import core_checks as K, join_parts
 AX, AY, pi = K.AX, K.AY, math.pi
 ok = lambda c: "ok  " if c else "NO  "
 TAPER, NOSE = .007, .014                                   # latch bolt nose: how much thinner at its tip, how long
@@ -17,10 +17,7 @@ SHOE = (.458, .480, 41, 53, 12.83, 12.93)                  # front bridge's shoe
 ROPES = (-2.0, -.6, .6, 2.0); ROPE_Y = -2.30               # rear ropes, robot X and Y (workshop-layout.json: rear_*)
 
 def table():
-    rows = list(csv.DictReader(open(os.path.join(K.ROOT, "design/torso/core/core-components.csv"))))
-    n = lambda c: sum(int(r["qty"]) for r in rows if r["category"] == c)
-    print("PARTS %s%d loose parts, %d loose bolts, %d captive; %d part types, %d bolt types; ids unique: %s" % (ok((n("part"), n("bolt"), n("captive")) == (23, 18, 4)), n("part"), n("bolt"), n("captive"),
-        sum(r["category"] == "part" for r in rows), sum(r["category"] == "bolt" for r in rows), len({r["part_id"] for r in rows}) == len(rows)))
+    print("PARTS"); join_parts.main()
 
 def latch():
     radius = lambda tip, r: K.LR-TAPER*max(0, 1-(tip-r)/NOSE)                                              # the bolt's radius where it passes r
@@ -35,16 +32,16 @@ def latch():
     print("  %swith both rubbers on, the swing first touches at %.1f deg and is clear from there to 100" % (ok(max(touch) < 2), max(touch)))
     force = 4e6*(pi*(SEAL[0]+SEAL[1])*.010+pi*(BUFF[0]+BUFF[1])*.010)/10; print("  squeezing both rubbers takes about %.0f kN, %.1f kN a bolt (0.4 MPa on a 10 mm line)" % (force/1000, force/8000))
 
+HEART, DOOR = (200, -.303), 160                             # kg and balance point, from heart_checks.py and door_checks.py
 def weights():
     tube = lambda r0, r1, l, share=1: pi*(r1*r1-r0*r0)*l*share; s, al, cu = 7850, 2700, 8960*.65; mid = (K.Z0+K.Z1)/2
-    out = lambda cell: [("shell, panels and lid", al*(tube(K.RI, K.R, 1.6)+tube(K.LIP, K.RI, .06)+tube(0, K.LIP, .03)+4*tube(K.LIP, K.RI, .164, 76/360)), mid), ("nose plug and rails", s*(tube(0, .09, .08)+2*.0009*1.6), 13.1),
-        ("ring", s*(tube(K.BORE, K.RF, .03)+tube(K.WELL, K.RF, .08, .93)), 14.09), ("coils", 4*cu*tube(.19, .30, .12), 13.38), ("heart ends", s*.5*(tube(0, .18, .52)), 13.4),
-        ("heart cell", cell*tube(0, .175, .78), 13.39), ("door", s*(tube(0, K.DOOR, .02)+tube(K.RIM, K.DOOR, .06, .8)+8*tube(0, K.LR, .23)+tube(0, K.BOSS, .13)+.0014), 14.12)]
-    print("WEIGHT (steel ring, door and heart ends; light-alloy shell; copper coils 65% full; the cell's density is a guess)"); worst = 0
-    for cell in (2000, 4000, 8000):
-        p = out(cell); m = sum(a[1] for a in p); y = 13-sum(a[1]*a[2] for a in p)/m; rear = (.15-y)/1.395; worst = max(worst, m*rear)
-        print("  cell %d kg/m3: %.2f t, balance at Y %+.2f; the yoke carries %.0f%%, %.1f kN" % (cell, m/1000, y, 100*rear, m*rear*9.81/1000))
-        if cell == 4000: print("    "+", ".join("%s %.0f kg" % a[:2] for a in p)); door = p[-1][1]
+    parts = [("shell, panels and lid", al*(tube(K.RI, K.R, 1.6)+tube(K.LIP, K.RI, .06)+tube(0, K.LIP, .03)+4*tube(K.LIP, K.RI, .164, 76/360)), mid), ("nose plug and rails", s*(tube(0, .09, .08)+2*.0009*1.6), 13.1),
+        ("ring", s*(tube(K.BORE, K.RF, .03)+tube(K.WELL, K.RF, .08, .93)), 14.09), ("coils", 4*cu*tube(.19, .30, .12), 13.38), ("heart", HEART[0], 13-HEART[1]), ("door", DOOR, 14.12)]
+    print("WEIGHT (steel ring; light-alloy shell; copper coils 65% full; heart and door from their own checks)"); m = sum(a[1] for a in parts); y = 13-sum(a[1]*a[2] for a in parts)/m; door = DOOR; worst = 0
+    print("  "+", ".join("%s %.0f kg" % a[:2] for a in parts))
+    for more, where in ((0, y), (.2*m, y), (.2*m, -1.0), (.2*m, .4)):                                         # what if a fifth more turns up, anywhere
+        w = m+more; at = (m*y+more*where)/w; rear = (.15-at)/1.395; worst = max(worst, w*rear)
+        print("  %.2f t%s: balance at Y %+.2f; the yoke carries %.0f%%, %.1f kN" % (w/1000, " (a fifth more, at Y %+.2f)" % where if more else "", at, 100*rear, w*rear*9.81/1000))
     W = 2*worst*9.81; n = W/(2*math.cos(math.radians(52)))                                                    # twice the heaviest case, for the crane's start
     print("RING UNDER THE YOKE, at twice the heaviest load (%.0f kN)" % (W/1000))
     bolt = 157*.6*640; print("  each finger presses %.0f kN on its notch side (%.1f MPa) and is pushed outwards %.0f kN; each top joint's M16 takes %.0f kN of its %.0f; %.0fx to spare" % (n/1000, n/(42*120), n*math.sin(math.radians(52))/1000, W/2000, bolt/1000, bolt/(W/2)))
@@ -118,8 +115,8 @@ def ways():
         bad += [(m, o) for o in range(0, 201, 4) for q in mine if any(h((q[0]+c*o/1000, q[1]+s*o/1000, q[2])) for h in here)]
     print("  %sring quarters, each sliding in from outside, in the order far, bottom, near, top: %s" % (ok(not bad), "clear" if not bad else sorted(set(bad))[:3]))
     walls = [("slot wall", K.sector(SLOT_R, K.RI, z+s*(K.COIL[2]/2+GAP+WALL/2)-WALL/2, z+s*(K.COIL[2]/2+GAP+WALL/2)+WALL/2, 232, 308)) for z in K.COILS for s in (-1, 1)]; base = [("bottom shell", K.bottom()), ("upstand", upstands)]+walls
-    path = [(1.8-.04*k, .15, .04) for k in range(48)]+[(-.08, .15-.005*k, .04) for k in range(31)]+[(-.08, 0, .04-.005*k) for k in range(9)]+[(-.08+.005*k, 0, 0) for k in range(17)]; aside = clamp(TURN)
-    print("  far panel over the empty bottom shell 0.15 up and 0.04 to the rear, 0.08 past its place, down, forward, then back in: %s; nearest it comes to the turned clamps %.0f mm" % (K.hits(K.panel_points(180-K.SEAM_TOP, 180-K.SEAM_LOW), path, base, []), 1000*(AX-K.R-.08-max(q[0] for q in aside))))
+    path = [(1.8-.04*k, .42, .04) for k in range(48)]+[(-.08, .42-.005*k, .04) for k in range(85)]+[(-.08, 0, .04-.005*k) for k in range(9)]+[(-.08+.005*k, 0, 0) for k in range(17)]; aside = clamp(TURN)
+    print("  far panel over the empty bottom shell 0.42 up and 0.04 to the rear, 0.08 past its place, down, forward, then back in: %s; nearest it comes to the turned clamps %.0f mm" % (K.hits(K.panel_points(180-K.SEAM_TOP, 180-K.SEAM_LOW), path, base, []), 1000*(AX-K.R-.08-max(q[0] for q in aside))))
     skin = [(a, r, z) for a in range(0, 360, 4) for r in (K.COIL[0]+.002, K.COIL[1]-.002) for z in (13.54-.058, 13.54, 13.54+.058)]; lean = lambda d: [(k*.02*math.cos(math.radians(d)), k*.02*math.sin(math.radians(d))) for k in range(40)]
     for d in (90, 75): print("  coil in from %d deg: %s" % (d, K.hits(skin, lean(d), base+[("far panel", K.far())], [])))
 
@@ -146,7 +143,8 @@ OFF = {  # taking things off again: what must go first, and what the player is t
     ("leads", 0): ("Unplug the coil leads first.", ("nose", 0)),
     ("coils", 0): ("Take out the four coils first.", ("in", 0), ("leads", 0)),
     ("hung", 0): ("Take the door off first.", ("in", 0)),
-    ("ring", 0): ("Take off the rear ring first.", ("hung", 0)),
+    ("contact", 0): ("Take out the front contact first.", ("coils", 0)),
+    ("ring", 0): ("Take off the rear ring first.", ("hung", 0), ("contact", 0)),
     ("far", 0): ("Take off the far panel first.", ("ring", 0)),
     ("shell", 0): ("", ("coils", 0), ("far", 0)),
     ("joined", 0): ("", ("in", 0))}

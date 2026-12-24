@@ -106,10 +106,9 @@
 
 | Step | Goes on after | Comes off after | Told |
 | --- | --- | --- | --- |
-| Any piece inside the bottom shell | The page before it | The core taken down to the bare shell | "Take the bottom shell to pieces from the top down." |
+| Any piece inside the bottom shell | The page before it | Coils out, far panel off, then page by page backwards | The first of these still on, as "Take off the far panel first." |
 | Front contact | Rear ring | Coils | "Bolt in the front contact first." / "Take out the four coils first." |
 | Coils | Front contact | As settled | |
-| Door | Front contact | As settled | |
 | Rear ring, far panel | As settled | Front contact as well | "Take out the front contact first." |
 
 A finished sub-assembly is one thing on the rig; its pieces come apart on the bench. The bottom shell comes apart where it was built.

@@ -13,4 +13,21 @@ Each brief carries the text below in full, so a run opens nothing else.
   If numbers conflict, keep the mating size, change form, and report it. End with at most 10 lines: files, checks, triangles, deviations.
 - **Files:** `models/power-core/NAME.blend`, script `models/power-core/src/NAME.py`, output `models/power-core/output/`. One montage a round, at most 1600 px, viewed once.
 - **Form section** with real surface direction, a **triangle budget,** a **check list** the run's own script prints, and an **evidence list** of at most five views. Under 10 KB.
-- **Names:** `01-door` 45,000 triangles, `03-latch` 35,000 (one latch unit counted once), `04-heart` 50,000, `05-coil` 25,000 (one coil, one lead), `06-shell` 40,000, `07-ring` 30,000 (one quarter, front contact, nose cover, pad). `02-core-rig` is workshop hardware.
+
+## The runs
+
+Independent of each other, one `.blend` and one collection each. This order shows the door and the glow first. Triangles count one of each piece.
+
+| Order | Brief | Builds | Triangles |
+| --- | --- | --- | --- |
+| 1 | `03-latch` | Lever, boss, shaft, disc, one latch placed eight times | 35,000 |
+| 2 | `01-door` | Plate, rim blocks, hinges, windows, seals, snatch springs | 45,000 |
+| 3 | `04-heart` | Ends, glass, tie bars, hoops, contacts, grab bar | 25,000 |
+| 4 | `08-heart-works` | Everything that stands inside the glass | 25,000 |
+| 5 | `05-coil` | One coil with its 24 turns, one lead, earth cap | 25,000 |
+| 6 | `06-shell` | Rails, skins, rims, cradles, ribs | 40,000 |
+| 7 | `06b-nose-catches` | Nose disc, plug, cover, lid catches | 25,000 |
+| 8 | `07-ring` | Ring quarter, front contact, pads | 30,000 |
+| any time | `02-core-rig` | Workshop hardware: the core's clamps, the crane's yoke and bridge. Depends on none of the above | 15,000 |
+
+Plain screws, washers and dowels (`H-*`, `W-12`, `PC-F*`, `PC-H*`, `PC-D12X25`) and the winding's reel are simple shapes made without Astra.

@@ -45,7 +45,7 @@ Six bar places: 30, 90, 150, 210, 270, 330 deg. "At the bars" means those six; "
 - **Cage:** bars and hoops the same gunmetal as the ends, their outer faces curved to r 180.
 - **Glass** is one clean tube, ends ground flat. Both glass pieces use `K.CoreGlow`: base colour amber, viewport alpha 0.35, emission dim, so the game can show the works through them.
 - **Copper** is satin, not mirror. **Ceramic** (`K.Ivory`) is smooth with 2 mm rounded edges.
-- Make `K.Copper` and `K.CoreGlow` in the kit's style if the kit lacks them.
+- Make `K.Copper` in the kit's style if the kit lacks it: metallic 1, colour 0.72 0.42 0.26, roughness 0.38. The same for `K.CoreGlow`: colour 1.0 0.50 0.08, metallic 0, roughness 0.25, emission the same colour, strength 0.6.
 - Large turned shapes 64 to 96 sides, small ones 24 to 32. **At most 25,000 triangles,** each part type counted once.
 
 ## Checks (one script; it prints PASS or the failing pair)

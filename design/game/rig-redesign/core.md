@@ -8,11 +8,14 @@ core axis x 3.25, y 1.30, robot Y = 13 − z.
 
 | Steps | Held by | Load |
 | --- | --- | --- |
-| 1 to 15 | Four pads under the two rails, at z 12.65 and 13.75, y 0.97, as today | Up to 1.9 t; drum Ø0.84 × 1.71 with the nose, ring Ø0.94. Open door to x 2.54, z 14.95 |
+| 1 to 15 | Four pads under the two rails, at z 12.65 and 13.75, y 0.97, as today. **They hold steel, like the bench stands:** the first pieces laid on them are two loose rails, on rubber faces at 45° | Up to 1.9 t; drum Ø0.84 × 1.71 with the nose, ring Ø0.94. Open door to x 2.54, z 14.95 |
 | 12, 13 | The two clamps on the lid | Lid raised 0.06, pressed to y 1.72 |
 | 16 on | The crane, both ends | Clamps must be raised and aside first |
 
 The core never rolls, so there is no roll ring. Nothing on the floor but the button post.
+
+**What is built here,** piece by piece: the bottom shell, 11 pages, 113 pieces, all from above and inside ([pages](../../torso/core/shell.md#the-build)). Everything else arrives finished from the workbench. You stand on the near side; the near rail's
+screws and the near upstands' are reached from the rear or the nose end, so both ends stay free to walk to. The far panel crosses the empty shell 0.42 m up, over the nose plug's nut.
 
 ## Clamps
 
@@ -85,8 +88,8 @@ Goes: the core's two fixed-post jaws and the crane-landing close. Proof: `hip_ri
 
 - Floor for the button post at (4.15, 12.20), and stands (3.95, 15.60), (3.65, 15.25), (4.55, 12.15) kept free.
 - Crane: the 0.14 m move, the new pickup points, and a place for the yoke with the bridge.
-- **Storage:** the door needs its own place, 0.80 × 0.80 × 0.25, best standing near the rig. The panels are now two types: side panel ×2 and lid, nested in one large place, 1.60 × 0.58 × 0.45.
-  7 small types (two bolt sizes), 3 medium, bottom shell large.
+- **Storage:** the door needs its own place, 0.80 × 0.80 × 0.25, best standing near the rig. Its small parts, the skins and rails, and the finished pieces waiting for the rig are
+  counted in the [breakdown](../../torso/core/breakdown.md#for-other-departments).
 
 ## Not proven
 

@@ -29,7 +29,7 @@ EASE = (.388, .045, 14.10)                                 # the rim beside the 
 LATCH = tuple(22.5+45*k for k in range(8)); LZ, LR = 14.10, .018      # eight latch bolts: angles, depth, radius
 TIP, BODY_IN, SLOT = .437, .21, .008                       # bolts home: tip, inner end of the thick part; half width of the slot that shows them home
 CAM = (.045, .095, .106, 12.5)                             # slotted disc on the hub: the bolts' pins ride from, to; its radius; last degrees of plain arc
-SNAP, WIDE, TANG = 45, .0085, .014                         # the lever is snatched from here on; slot width in the disc; width of a bolt's thin inner end
+SNAP, WIDE, TANG = 45, .0105, .014                         # the lever is snatched from here on; slot width in the disc; width of a bolt's thin inner end
 LEVER = (.415, .050, 14.19, 14.25); UP, SHUT = 90, -22.5   # forged arm: tip, half width at the boss, front, back; hand angle open and shut
 GRIP = (.25, .031, 14.235, .034)                           # fat round grip: starts at, radius, depth of its middle; half width of the arm where it meets it
 BOSS, HUB, BACK, ROOM, PACK = .075, .035, 14.28, 14.46, 14.50         # the lever's boss; its shaft; rearmost point of the core; as far as T1 lets it reach; the closed backpack
@@ -269,11 +269,15 @@ WAITS = {
     ("shell", 1): ("Lay the bottom shell first.", ("waist", 1)),
     ("far", 1): ("Bolt on the far panel first.", ("shell", 1)),
     ("ring", 1): ("Bolt on the rear ring first.", ("far", 1)),
-    ("hung", 1): ("Hang the door first.", ("ring", 1)),
-    ("coils", 1): ("Fit the four coils first.", ("shell", 1)),
+    ("contact made", 1): ("Finish the front contact on the workbench first.",),    # every sub-assembly has such a line; these four stand for the rest
+    ("contact", 1): ("Bolt in the front contact first.", ("contact made", 1), ("ring", 1)),
+    ("door made", 1): ("Finish the pressure door on the workbench first.",),
+    ("hung", 1): ("Hang the door first.", ("door made", 1), ("ring", 1)),
+    ("coils made", 1): ("Finish the four coils on the workbench first.",),
+    ("coils", 1): ("Fit the four coils first.", ("coils made", 1), ("contact", 1)),
     ("leads", 1): ("Plug in the coil leads first.", ("coils", 1)),
     ("nose", 1): ("Slide the nose cover down first.", ("leads", 1)),
-    ("joined", 1): ("Join the heart's three pieces first.",),
+    ("joined", 1): ("Finish the heart on the workbench first.",),
     ("in", 1): ("Put the heart in first.", ("joined", 1), ("hung", 1), ("coils", 1)),
     ("home", 1): ("Push the heart home first.", ("in", 1)),
     ("shut", 1): ("Swing the door shut first.", ("home", 1)),

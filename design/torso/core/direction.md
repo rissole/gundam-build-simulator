@@ -2,12 +2,13 @@
 
 **Status:** 2026-12-25. The user approved the parts design ("the parts design is good") and asked for a new seal: "a round, hinged
 pressure door (or pressure hatch), with a central-lever, multi-point latch". On seeing the door they asked for two changes: "Remove the pad on the core door, make
-the lever chunkier more industrial." Both are in here. The new lever and what lifts the core instead haven't been shown to them yet. The parts are settled in the [breakdown](breakdown.md), the rig in its [packet](../../game/rig-redesign/core.md); where they differ from this page, they rule.
+the lever chunkier more industrial." Both are in here. Then they asked for "a mecha from a single nut and bolt where possible", so every part is now built from its pieces: [shell and ring](shell.md), [coils](coil.md), [heart](heart.md) and [door](door.md). The whole build, page by page, is in the
+[breakdown](breakdown.md), the rig in its [packet](../../game/rig-redesign/core.md); where they differ from this page, they rule. This page keeps the shape, the big steps and the reasons.
 
 **In short:** you build the core like an open cupboard. The far side goes on first and your side stays open, so you see everything
 until the end. **The moment:** you push the glowing heart in through the coils, three of them snatching it from your hands with a
 thump, swing a thick round door shut on it, and throw one lever that drives eight bolts home at once.
-23 parts, 18 loose bolts, about 13 minutes (estimate).
+On the rig that is 23 finished parts and 18 loose bolts, about 13 minutes (estimate); the [sub-assemblies](breakdown.md#the-core-in-short) come on top.
 
 ![The core pulled apart](core-apart.svg)
 
@@ -68,10 +69,10 @@ Pads on the shell behind the middle don't work: their lines would meet the chest
 | | Step | Control | Last used |
 | --- | --- | --- | --- |
 | – | *Before: the chest's service plugs* | By hand | |
-| 1 | Lay the bottom shell on the rig's four pads | Carry, both hands | Everywhere |
-| 2 | Far panel, then the rear ring in four quarters | Bolts, 11 | Chest to waist |
-| 3 | Hang the door; its sprung hinge pins snap in | Carry, both hands | Step 1 |
-| 4 | Join the heart's three pieces | Workbench stand: turn and tilt | Hip cylinders |
+| 1 | Build the bottom shell on the rig's four pads, [rails first](shell.md#the-build) | Carry, screws, press, spin, by turns | Everywhere |
+| 2 | Far panel, then the rear ring in four quarters, then the front contact | Bolts, 13, four dowels | Chest to waist |
+| 3 | Hang the finished door; its sprung hinge pins snap in | Carry, both hands | Step 1 |
+| 4 | Bring the finished heart from the bench | Its last page: push and quarter turn | – |
 | 5 | Four coils into their slots, plug in their leads, slide the nose cover down | By hand, no bolts | Chest services |
 | 6 | **Push the heart in** | **Lean** (new) | Never |
 | 7 | **Swing the door shut** | **Heavy door** (new) | Never |
@@ -115,7 +116,7 @@ becomes a sideways shove. It isn't the dropped tow grip: you don't walk, and you
 ## What stops a mistake
 
 **One rule: name the first thing you can do now.** Each step waits for the ones listed, checked in that order. If the missing one is itself waiting, the prompt
-follows its own list instead, and so on down, so it always names something that works. `core_checks.py` holds this table and walks all 94 states the player can
+follows its own list instead, and so on down, so it always names something that works. `core_checks.py` holds this table and walks all 176 states the player can
 reach: every refusal can be obeyed, and obeying them always gets the step done.
 
 | Step | Waits for | What the player is told while this step is missing |
@@ -123,11 +124,13 @@ reach: every refusal can be obeyed, and obeying them always gets the step done.
 | Bottom shell | Chest bolted to the waist | "Lay the bottom shell first." (the chest: "Bolt the chest to the waist first.") |
 | Far panel | Bottom shell | "Bolt on the far panel first." |
 | Rear ring | Far panel | "Bolt on the rear ring first." |
-| Door hung | Rear ring | "Hang the door first." |
-| Coils | Bottom shell | "Fit the four coils first." |
+| Front contact | Itself finished, rear ring | "Bolt in the front contact first." |
+| Door hung | Itself finished, rear ring | "Hang the door first." |
+| Coils | Themselves finished, front contact | "Fit the four coils first." |
+| Anything built on the bench | Its own pages | "Finish the pressure door on the workbench first.", and so for each |
 | Leads | Coils | "Plug in the coil leads first." |
 | Nose cover | Leads | "Slide the nose cover down first." |
-| Heart offered up | Its three pieces joined, door hung, coils | "Put the heart in first." (its pieces: "Join the heart's three pieces first.") |
+| Heart offered up | Itself finished, door hung, coils | "Put the heart in first." |
 | Heart pushed home | Heart offered up | "Push the heart home first." |
 | Door shut | Heart home. The door also stops on the heart itself, 56° open with one coil to go | "Swing the door shut first." |
 | Lever thrown | Door shut | "Throw the door lever first." |
@@ -158,9 +161,7 @@ With the backpack on, the lever stays down: "Take the backpack off first."
 **Models still to make** (Astra; the briefs come with the packets)
 
 1. **Core clamps** (rig packet): two posts with their cylinders, two turning arms with rubber heads, the joining bar and its hanging grip.
-2. **The door** (part packet, a robot part): plate, hinge barrels, windows and rubber rings, with the lever, boss and disc as one moving node and each of the eight bolts as another.
-   The library gets the three new control types, not a model: the lever, and the grab bars on door and heart, stay on the robot.
-
+2. **The core itself,** in eight runs: [the briefs](model-briefs/README.md). The library gets the three new control types, not a model: the lever, and the grab bars on door and heart, stay on the robot.
 3. **The crane's yoke** (rig packet): arch, two fingers and a magnet seat, matched to the front pads' bridge. In the same model brief as the clamps.
 
 Reused as they are: `lift_buttons`, `control_post` and `cylinder`, and `t_bar` for the clamp bar's grip.
@@ -181,10 +182,7 @@ Reused as they are: `lift_buttons`, `control_post` and `cylinder`, and `t_bar` f
 
 ## What the next packets need
 
-- **Part breakdown:** about 7 mm of taper on each bolt's nose, so it draws the door onto its seat; a groove for the outer seal; both rubbers added to the swing check; the sprung hinge pins, the windows' glass, the coil slots, the panels' three fixings and the nose cover's outline
-  ([open list](images/README.md#still-to-settle-in-the-core-breakdown), items 3, 5, 6 and 7; the door settles 1, 2 and 4).
-- **Storage:** the door is 0.80 × 0.80 × 0.25 and fits no free shelf place. It needs its own, best standing on the floor near the rig. Everything else fits as before:
-  2 large, 3 medium and 6 small types.
+- **Storage and requests** to each department are in the [breakdown](breakdown.md#for-other-departments); the door is 0.80 × 0.80 × 0.25 and needs its own place near the rig.
 - **Rig saddles** appear once the chest is on the gantry, so this build doesn't use the INSERT button 3.4 m away.
 
 - **Crane:** the yoke needs a place with the front bridge, and the crane's rear pickup moves to (0, +0.545, +1.245) from the core's middle.
@@ -195,7 +193,7 @@ Reused as they are: `lift_buttons`, `control_post` and `cylinder`, and `t_bar` f
 
 - Outside sizes equal the dock table, apart from the new rear limit. The door swings clear of the ring, heart, far panel, rig and clamps through all 100° (its rim is eased beside the hinge), and of the dock's
   service faces once docked.
-- Pulled straight back, the latched door is caught after 2 mm; with the bolts drawn it is free. The disc keeps 7 mm of metal between its slots.
+- Pulled straight back, the latched door is caught after 2 mm; with the bolts drawn it is free. The disc keeps 5 mm of metal between its slots.
 - Shut, each latch bolt is 22° from the nearest dock bolt or ring joint, and each dock bolt's seat is at least 21 mm from the door, hinge and lever.
   From behind, the lever hides a dock bolt from at most 3% of the places in reach; with the yoke still on, 11% lose the top one. The rope's real stands aren't in this check.
 - The yoke slides in clear of ring, door, bolts and clamps, and takes hold of the ring after 8 mm of lift.

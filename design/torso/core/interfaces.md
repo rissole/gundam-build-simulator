@@ -21,7 +21,7 @@ A piece must hold itself (press, thread, clip, bolt or its seat) before the work
 
 ## Shared hardware
 
-Socket heads, dark steel. The first four are the game's own screws and washer. **Nothing loose is smaller than M8, or under 20 mm at its longest.** Add a type only if none fits, in your own numbers, and say why.
+Socket heads, dark steel. The first four are the game's own screws and washer. **Nothing loose is smaller than M8, or, PC-F8X16 apart, under 20 mm at its longest.** Add a type only if none fits, in your own numbers, and say why.
 
 | Id | Name | Size |
 | --- | --- | --- |
@@ -41,8 +41,9 @@ Same shape means same number, everywhere in the core. Parts with different numbe
 - **Hinge line** X −0.42, Y −1.12, upright. Barrels r 0.025, Z ±0.045..±0.122; at each end a sprung pin Ø16 shows 8 mm and enters a Ø16.5 × 8 socket in the ring. Door opens 100°.
 - **Seat:** the door's front face, Y −1.06, touches the ring's flat floor metal to metal, r 0.19..0.395. Ring bolt heads lie flush in that floor at r 0.33 and 0.36.
 - **Outer seal:** 22 × 13 rubber in a 30 × 10 groove r 0.240..0.270 in the door; the ring's floor is plain there, joints flush. **Heart's rubber:** 23 × 18 in a 27 × 8 groove r 0.153..0.180.
-- **Eight latch sockets** Ø38 at 22.5 + 45k°, axis Y −1.10, r 0.40..0.439. Bolt Ø36, 50 mm travel, home tip r 0.437, last 14 mm tapered to Ø22. Cam law: a bolt stands back `max(0, t − 12.5) × 0.0005` m, t degrees short of shut.
+- **Eight latch sockets** Ø38 at 22.5 + 45k°, axis Y −1.10, r 0.40..0.439. Bolt Ø36, 50 mm travel, home tip r 0.437, last 14 mm tapered to Ø22. The disc's slots are 10.5 wide for a Ø10 roller. Cam law: a bolt stands back `max(0, t − 12.5) × 0.0005` m, t degrees short of shut.
 - **Door envelope, shut:** r 0.395 (r 0.388 behind Y −1.10 within Z ±0.045 on the hinge side), rim back to Y −1.14, lever back to Y −1.28, lever up 90° to home −22.5°. On its front face, inside r 0.105 only, up to 8 mm may stand proud: the heart's bar is 12 mm away.
+- Four finger studs on the hinge barrels stand 11 mm behind them, to Y −1.156.
 - Carried and hung with the lever up. About 160 kg.
 
 ## Heart to coils, door and front contact
@@ -62,7 +63,7 @@ Same shape means same number, everywhere in the core. Parts with different numbe
 
 - **Four alike,** each from its coil's forward socket (Y c + 0.035) to the rear socket of the next thing ahead (Y c + 0.285): two plugs 0.250 apart. Envelope r 0.300..0.360, ±0.035 across, Y c + 0.010..c + 0.310, plugs' pins excepted. They go in and out along 45°, towards the player.
   This moves the settled lead 30 to 60 mm forward: it used to end in the air.
-- **The front one** ends in the front contact's own socket, Y +0.385, mouth r 0.300 at 45°. **The rearmost coil's rear socket** (Y −0.895) takes an earth cap, same envelope across, 0.05 long.
+- **The front one** ends in the front contact's own socket, Y +0.385, mouth r 0.300 at 45°. **The rearmost coil's rear socket** (Y −0.895) takes an earth cap, same envelope across, 0.05 long. Its sprung copper tongue runs back along 45° at r 0.303..0.330 and is pressed 4 mm by the near panel's rear rim (Y −1.00): the coils have a way back to the robot only with that panel on.
 
 ## Front contact (PC-170, part of `shell.md`)
 
@@ -74,8 +75,8 @@ Same shape means same number, everywhere in the core. Parts with different numbe
 ## Shell to rig, dock and crane
 
 - Everything outside is unchanged: skin r 0.42 at Y −1.03..+0.57, rails, nose plug and key, ring, pads, seams. A plain smooth drum: no screw heads outside but those under the pads and the near panel's three.
-- Lid: seams at 46.8 and 133.2°, rests 0.06 high, pressed home by the rig's clamps; the catches let go when you take hold of it.
-- **Order on the rig:** bottom shell, far panel, ring (far, bottom, near, top), front contact, door hung, coils, leads, nose cover, heart, push, swing, lever, near panel, lid, press, pads.
+- Lid: seams at 46.8 and 133.2°, rests 0.06 high, pressed home by the rig's clamps; the catches let go when you take hold of it. They sit at Y +0.37, −0.03, −0.43, −0.83, even about −0.23, so a side panel turned end for end still meets them.
+- **Order on the rig:** bottom shell, far panel (0.42 m up over the nose plug's nut), ring (far, bottom, near, top), front contact, door hung (either way round), coils, leads, nose cover, heart, push, swing, lever, near panel, lid, press, pads.
 
 ## Rules for every document
 
