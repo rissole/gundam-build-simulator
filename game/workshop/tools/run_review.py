@@ -282,7 +282,9 @@ def select_cases(changed: list[str]) -> tuple[list[str], list[str], dict[str, st
 CAP = 15
 # Quick suites that walk every manual page with their own list of machines: a
 # changed manual, or a machine new to it, always runs them, above the cap.
-MANUALS = ("manual_completion_test", "manual_objectives_test", "manual_walk_test")
+MANUALS = ("manual_completion_test", "manual_objectives_test", "manual_walk_test", "robot_content_test")
+# What either leg draws comes from this registry: changed, its suite always runs.
+LOOKS = ("visual_models_test",)
 
 
 def touched_names(changed: list[str], base: str, head: str | None) -> set[str]:
@@ -336,6 +338,8 @@ def narrow(direct: list[str], changed: list[str], stages: dict, words: set[str])
             keep.insert(0, must)
     if any(Path(p).name in DEFINITIONS for p in changed):
         keep += [n for n in MANUALS if n in godot and n not in keep]
+    if any(Path(p).name == "visual-models.json" for p in changed):
+        keep += [n for n in LOOKS if n in godot and n not in keep]
     kept = [n for n in direct if n in keep or cases[n].kind == "python"]
     return kept, [n for n in godot if n not in keep]
 
