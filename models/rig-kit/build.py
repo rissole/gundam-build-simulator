@@ -1157,6 +1157,162 @@ def slewing_ring():
     obj("Pinion", r, (0, .37+.022+.034, 0), root)
 
 
+# Hand controls you haul on ----------------------------------------------------
+# The roll ring's angles are the model's own: 0 along +X, counter-clockwise as
+# the operator sees it. In the game it is turned to face the toe end, so its
+# pins stand at 120, 90 and 60 degrees there.
+RING_R = .86               # the pins' circle
+RING_IN, RING_OUT = .825, .895
+RING_Z = (.066, .106)      # the arc, ahead of the hub's back face (z = 0)
+RING_ARC = (45, 150)
+RING_PINS = (60, 90, 120)
+RING_TEETH = (50, 140)     # what the detent reads through a 90 degree roll
+
+
+def polar(r, deg, z=0):
+    return V(r*cos(radians(deg)), r*sin(radians(deg)), z)
+
+
+def arc_bar(p, mat, r0, r1, z0, z1, a0, a1, n):
+    """A flat bar bent round the axis: a closed loft of n sections."""
+    p.loft([[polar(r, a0+(a1-a0)*k/n, z) for r, z in ((r0, z0), (r1, z0), (r1, z1), (r0, z1))]
+            for k in range(n+1)], mat)
+
+
+def bar_between(p, mat, a, b, w, z0, z1):
+    """A flat bar `w` wide from a to b (both in the XY plane)."""
+    a, b = V(a[0], a[1], 0), V(b[0], b[1], 0)
+    n = (b-a).normalized().cross(V(0, 0, 1))*(w/2)
+    p.loft([[V(q.x, q.y, z) for q in (a-n, b-n, b+n, a+n)] for z in (z0, z1)], mat, bevel=.003)
+
+
+def roll_ring():
+    """An arc of three hand pins on two spokes and a strut, bolted to the back
+    face of a turning hub (z = 0, r 0.34). The pins point at the operator."""
+    p = Part()
+    arc_bar(p, "yellow", RING_IN, RING_OUT, *RING_Z, *RING_ARC, 21)
+    # The detent's teeth, one every ten degrees along the inner edge.
+    for k in range(RING_TEETH[0], RING_TEETH[1]+1, 10):
+        with p.frame(rot((0, 0, 1), k)):
+            p.prism("steel", [(RING_IN+.002, -.03), (RING_IN+.002, .03), (RING_IN-.014, 0)], 'z', RING_Z[0]+.006, RING_Z[1]-.006)
+    # Spokes: a flange plate on the hub, a bar out to the arc, a stand-off block.
+    p.prism("deep_slate", [tuple(polar(r, a)[:2]) for r, a in ((.10, 130), (.33, 104), (.335, 118), (.335, 143), (.33, 157))], 'z', -.016, 0, .002)
+    for a in (110, 118, 143, 151):
+        p.bolt(polar(.27, a, -.016), (0, 0, -1), .013, .009)
+    for a in (115, 146):
+        bar_between(p, "yellow", polar(.20, a), polar(RING_OUT-.004, a), .06, -.044, -.015)
+        with p.frame(rot((0, 0, 1), a)):
+            p.span("yellow", (RING_IN+.004, -.034, -.016), (RING_OUT-.004, .034, RING_Z[0]+.001), .002)
+    # The strut clears the ring drive's motor (0.54 m up from the axis).
+    bar_between(p, "yellow", polar(.60, 115), polar(RING_OUT-.012, 65), .045, -.040, -.019)
+    with p.frame(rot((0, 0, 1), 65)):
+        p.span("yellow", (RING_IN+.004, -.034, -.041), (RING_OUT-.004, .034, RING_Z[0]+.001), .002)
+    root = obj("RollRing", p)
+    q = Part()
+    for a in RING_PINS:
+        c = polar(RING_R, a, RING_Z[1])
+        q.lathe("steel", c - V(0, 0, .004), (0, 0, 1), [(0, .034), (.018, .034)], 10)
+        q.lathe("graphite", c + V(0, 0, .012), (0, 0, 1), [(0, .0235), (.14, .0245), (.148, .029), (.166, .025)], 10)
+    pins = obj("Pins", q, parent=root)
+    for i, a in enumerate(RING_PINS):
+        obj(f"Hand_{i+1}", None, polar(RING_R, a, RING_Z[1]+.085), pins)
+
+
+def ring_pawl():
+    """The roll ring's spring detent and its lamp, on a bracket off the corner
+    of the fixed head plate. The origin is on the plate's back face (z = 0),
+    0.43 m out and 0.47 m up from the ring's axis; the nose points along 140
+    degrees (the ring's own angles) and reads the teeth."""
+    ox, oy = -.43, .47
+    p = Part()
+    p.prism("deep_slate", [(.07, -.07), (.07, .065), (-.07, .065), (-.10, .055), (-.215, -.01), (-.215, -.085), (-.10, -.085)], 'z', -.03, 0, .003)
+    for x, y in ((.045, -.045), (.045, .04), (-.04, .04)):
+        p.bolt((x, y, -.03), (0, 0, -1), .012, .008)
+    d = polar(1, 140)
+    at = lambda r: V(d.x*r-ox, d.y*r-oy, -.05)
+    p.rod("slate", at(.69), at(.785), .021, 12)
+    p.rod("steel", at(.784), at(.813), .0095, 8)
+    p.lathe("graphite", at(.691), -d, [(0, .013), (.012, .013), (.018, .009)], 10)
+    c, a = V(-.165, -.045, 0), V(0, 0, 1)
+    p.lens(c, a, .0118)
+    root = obj("RingPawl", p)
+    obj("Lamp", lens_part(c, a, .0118), parent=root)
+
+
+# Hand chain: links of one pitch, ten to a turn of the wheel's five pockets.
+CHAIN_PITCH = .09
+CHAIN_R = 10*CHAIN_PITCH/tau       # 0.143 m: the strands hang 0.286 m apart
+CHAIN_OUT = .30                    # the wheel's plane ahead of its mount
+
+
+def chain_wheel():
+    """A hand chain's pocket wheel on its bearing arm, under a strap guard with
+    an eye for each strand; the flange bolts to a vertical face (z = 0)."""
+    p = Part()
+    p.span("deep_slate", (-.075, -.075, 0), (.075, .075, .016), .003)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            p.bolt((sx*.055, sy*.055, .016), (0, 0, 1))
+    p.lathe("slate", (0, 0, .015), (0, 0, 1), [(0, .056), (.03, .046), (.235, .046)], 12)
+    p.prism("slate", [(.015, -.07), (.015, -.03), (.20, -.03), (.20, -.044)], 'x', -.007, .007)
+    # The guard: a strap over the wheel on two arms, an eye at each end.
+    z0, z1 = CHAIN_OUT-.032, CHAIN_OUT+.032
+    arc_bar(p, "slate", .196, .203, z0, z1, -8, 188, 14)
+    for s in (-1, 1):
+        p.span("slate", (min(s*.04, s*.20), -.012, .215), (max(s*.04, s*.20), .012, .227), .002)
+        p.span("slate", (min(s*.186, s*.198), -.012, .216), (max(s*.186, s*.198), .012, z0+.004))
+        p.span("slate", (min(s*.168, s*.202), -.034, CHAIN_OUT-.014), (max(s*.168, s*.202), -.022, CHAIN_OUT+.014))
+        p.ring_solid("steel", (s*CHAIN_R, -.038, CHAIN_OUT), (0, 1, 0), [(0, .036), (.02, .036)], .027, 8)
+    root = obj("ChainWheel", p)
+    q = Part()
+    q.ring_solid("yellow", (0, 0, -.026), (0, 0, 1), [(0, .151), (.012, .151), (.021, .126), (.031, .126), (.040, .151), (.052, .151)], .110, 18)
+    for k in range(5):
+        with q.frame(rot((0, 0, 1), 72*k)):
+            q.span("yellow", (.026, -.013, -.009), (.112, .013, .009))
+        with q.frame(rot((0, 0, 1), 72*k+36)):
+            q.span("yellow", (.120, -.012, -.022), (.146, .012, .022))
+    q.lathe("steel", (0, 0, -.075), (0, 0, 1), [(0, .022), (.045, .022), (.05, .034), (.106, .032)], 10)
+    obj("Wheel", q, (0, 0, CHAIN_OUT), root)
+
+
+def link_loop(path):
+    """A closed wire of three sides through `path`, in the XY plane."""
+    p = Part()
+    rings = []
+    for i, (x, y) in enumerate(path):
+        a, b = V(*path[i-1], 0), V(*path[(i+1) % len(path)], 0)
+        t = (b-a).normalized()
+        n = V(t.y, -t.x, 0)
+        rings.append([V(x, y, 0) + .0086*(n*cos(tau*j/3) + V(0, 0, 1)*sin(tau*j/3)) for j in range(3)])
+    p.loft(rings, "steel", smooth=True, closed=True)
+    return p
+
+
+def chain_link():
+    """One link, upright in the XY plane, its middle at the origin; LinkFar is
+    the plainer one for the run out of the hands' reach."""
+    w, e, h = .021, CHAIN_PITCH/2+.0075, .026
+    root = obj("Link", link_loop([(w, -h), (w, h), (0, e), (-w, h), (-w, -h), (0, -e)]))
+    obj("LinkFar", link_loop([(w, -e+.008), (w, e-.008), (-w, e-.008), (-w, -e+.008)]), parent=root)
+
+
+def wall_lamp():
+    """The status lamp for an upright face: its plate on the face (z = 0), the
+    hooded lens looking straight out of it."""
+    p = Part()
+    p.span("deep_slate", (-.046, -.07, 0), (.046, .07, .008), .002)
+    for sy in (-1, 1):
+        p.bolt((0, sy*.056, .008), (0, 0, 1), .007, .004)
+    p.span("slate", (-.040, -.042, .007), (.040, .042, .045), .004)
+    p.prism("slate", [(.02, .036), (.078, .036), (.078, .043), (.05, .05), (.02, .05)], 'x', -.046, .046, .002)
+    c, a = V(0, -.004, .045), V(0, 0, 1)
+    p.lathe("graphite", c - a*.004, a, [(0, .027), (.009, .027)], 16)
+    root = obj("WallLamp", p)
+    q = Part()
+    q.lathe("lamp", c + a*.004, a, [(0, .020), (.007, .020), (.012, .010)], 16)
+    obj("Lens", q, parent=root)
+
+
 def rail_carriage():
     """Linear rail on a slate base with a carriage of two blocks and a yellow plate."""
     p = Part()
@@ -1460,6 +1616,11 @@ PARTS = [
     ("rail_carriage", rail_carriage),
     ("valve_block", valve_block),
     ("status_lamp", status_lamp),
+    ("wall_lamp", wall_lamp),
+    ("roll_ring", roll_ring),
+    ("ring_pawl", ring_pawl),
+    ("chain_wheel", chain_wheel),
+    ("chain_link", chain_link),
     ("rail_post", rail_post_glb),
     ("handrail_bay", handrail_bay),
     ("stair_tread", stair_tread_glb),

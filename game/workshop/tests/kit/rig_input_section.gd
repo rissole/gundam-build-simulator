@@ -221,6 +221,44 @@ func turn(machine: Node, id: String, turns: float, steps: int = 32) -> void:
 	var rim: float=game.camera.unproject_position(handle_frame(machine,id)*Vector3(0,.17,0)).distance_to(hub)
 	await driver.circle(turns,maxf(at.length(),rim*.6),steps,at.angle())
 
+## The roll ring in hand pulled `degrees` of its arc (negative: pushed up) by the
+## mouse, over `steps` frames, then `settle` more. `each` runs after every frame.
+func pull(degrees: float, steps: int = 24, settle: int = 60, each: Callable = Callable()) -> void:
+	for step in steps+settle:
+		if step<steps:
+			var event:=InputEventMouseMotion.new()
+			event.relative=Vector2(0,degrees/preload("res://scripts/rig_ring.gd").PER_PIXEL/steps)
+			game.automation.send(event)
+		await frames(1)
+		if each.is_valid():each.call()
+
+## A hand chain in hand hauled (S) or run back (W) for `ticks` frames, then the
+## key let go: E still holds the chain.
+func haul(code: Key, ticks: int = 30) -> void:
+	driver.key(code);await frames(ticks)
+	driver.key(code,false);await frames(1)
+
+## A chain hauled with S or run back with W: `field` moves the `f` way while the
+## key is down, the player stands still and may look round, and the load stays
+## where it is let go. True when it moved.
+func chain(machine: Node, id: String, label: String, code: Key, f: float, field: String, ticks: int = 30) -> bool:
+	if not await take(machine,id,label,"Haul"):return false
+	var before: float=float(machine.get(field));var feet: Vector3=game.player.global_position
+	driver.key(code);await frames(ticks)
+	var after: float=float(machine.get(field))
+	var moved: bool=signf(after-before)==signf(f) and machine.moving
+	expect(moved,label+": hauled, it moves "+field+" (%.3f -> %.3f) %s"%[before,after,str(machine.blocked_reason)])
+	var yaw: float=game.camera.global_rotation.y
+	driver.look_angles(yaw+.4,0.0);await frames(2)
+	expect(absf(wrapf(game.camera.global_rotation.y-yaw,-PI,PI))>.35 and machine.moving and game.player.global_position.distance_to(feet)<.01,label+": the mouse looks round while you haul, and you stand still (%.3f m)"%game.player.global_position.distance_to(feet))
+	await let_go()
+	var held: float=float(machine.get(field))
+	await frames(24)
+	expect(not machine.moving and float(machine.get(field))==held,label+": let go, the load stays where it is")
+	expect(game.player.global_position.distance_to(feet)>.05,label+": off the chain, the key walks again")
+	driver.key(code,false);await frames(1)
+	return moved
+
 ## A selector taken, moved to notch `notch` (its knob where that notch holds
 ## it) and let go: its machine must start driving. True when it started.
 func select(machine: Node, id: String, notch: int, label: String) -> bool:

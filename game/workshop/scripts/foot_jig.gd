@@ -3,11 +3,11 @@ extends CraneParticipant
 ## design/legs/foot-and-ankle/build-design.md). A roll head beyond the toe
 ## carries two clamp beams with the rear jaws and a toe carriage; a core prop
 ## rises through the frame centre. One hand control per mechanism, beside it
-## (rig control kit, rig_controls.gd): a roll lever on the roll head and a prop
-## lever on its post (spring-centred jog levers that run to the next stop), the
-## toe carriage's handwheel on its lead screw (you are the motor), and toggle
-## handles for the rear clamps (one linkage for all four jaws) and the toe
-## clamp. The sole support is the foot carrier's own mechanism; this cradle
+## (rig control kit, rig_controls.gd): the roll ring, whose pins ride the
+## turning yoke and are hauled round one after another; a hand chain on its post
+## that raises and lowers the core prop's screw jack; the toe carriage's
+## handwheel on its lead screw (you are the motor); and toggle handles for the
+## rear clamps (one linkage for all four jaws) and the toe clamp. The sole support is the foot carrier's own mechanism; this cradle
 ## only reads it. This script keeps the mechanism, its state and its solids;
 ## foot_cradle_look.gd draws the structure.
 ## The prop and the carriage hold two subassemblies as stations while the player
@@ -57,7 +57,7 @@ var moving := false
 var blocked_reason := ""
 ## Which mechanism the blocked_reason holds up (its lamp shows red).
 var blocked_by := ""
-## A jog lever's throw scales the jog's speed (1 for automation).
+## The ring's and the chain's pull scale the jog's speed (1 for automation).
 var jog_rate := 1.0
 ## The toe carriage chases its handwheel here (metres from JOINED); < 0 when idle.
 var carriage_goal := -1.0
@@ -72,6 +72,8 @@ var carriage_node: Node3D
 var prop_node: Node3D
 ## The toe carriage's lead screw: it turns with the carriage's travel.
 var lead_screw: MeshInstance3D
+## The drive shaft the core prop's hand chain turns, down the side of its post.
+var prop_shaft: Node3D
 var prop_station: Node3D
 var carriage_station: Node3D
 var ghost: Node3D
@@ -125,7 +127,7 @@ func _build() -> void:
 		game.stations[pair[1]] = pair[0]
 	# The look draws the pit plate and the kit table; the layout keeps their
 	# blockout boxes undrawn ("hidden"), as the table's collision and the pit's records.
-	# The handles first: the look runs the prop's floor duct to its post's base.
+	# The handles first: the look draws round them.
 	_hand_controls()
 	Look.new().build(self)
 
@@ -137,12 +139,14 @@ func _solid(parent: Node3D, id: String, at: Vector3, size: Vector3) -> void:
 	hardware.append(body.get_rid());solids.append(body)
 
 ## Where the handles sit (foot design H1-H5). The look builds what each bolts to.
-## H1's pivot, on the roll head's toe-end face at its west corner (world).
-func roll_lever() -> Vector3:
-	var head: Dictionary = spec.head
-	return Vector3(float(head.center[0])-float(head.size[0])/2+.14,.62,float(head.center[2])-float(head.size[2])/2-.075)
-## H2's pivot, on its post east of the pit (world).
-func prop_post() -> Vector3:return Vector3(16.2,1.0,float(spec.prop.z))
+## H1, the roll ring: the back of the yoke's hub plate on the roll axis (roll
+## frame), where its spokes bolt on (foot_cradle_look.gd draws the hub).
+func roll_hub() -> Vector3:return Vector3(0,0,float(spec.head.size[2])/2+.256)
+## Its fixed detent, on the corner of the head plate's front face (world).
+func roll_detent() -> Vector3:return Vector3(axis.x+.43,axis.y+.47,float(spec.head.center[2])+float(spec.head.size[2])/2+.126)
+## H2, the core prop's hand chain: its wheel's centre, on a post east of the
+## pit. It stands north of the prop's line, so the ring stays in view (world).
+func prop_wheel() -> Vector3:return Vector3(16.4,2.1,float(spec.prop.z)-.35)
 ## H3's hub, off the west beam's outer face (beam frame).
 func wheel_hub() -> Vector3:
 	return Vector3(-float(spec.beams.x)-float(spec.beams.size[0])/2-.25,-.2,float(spec.carriage.z_joined)+.4-float(spec.head.center[2]))
@@ -157,21 +161,20 @@ func _hand_controls() -> void:
 	kit = RigControls.new();add_child(kit);kit.setup(game,self)
 	var head: Dictionary = spec.head
 	var face_z: float = float(head.center[2])-float(head.size[2])/2
-	var head_west: float = float(head.center[0])-float(head.size[0])/2
-	# H1 on the roll head's toe-end face, at its west corner: seen from the toe end
-	# the knob swings across your view the way the foot's top rolls (+x, your
-	# left). Its stand is off the head's west corner: straight in front, the
-	# 1.5 m head hides the beams (sight check, foot_jig_input_test).
-	kit.add({"id":"roll","type":"jog","label":"Foot roll","mount":self,"at":roll_lever(),"length":.45,
-		"lamp":true,"stand":Vector3(head_west-.45,.05,face_z-.8)})
+	# H1 on the yoke, its pins toward the toe end. From the north-east corner,
+	# clear of all that rolls (0.45 m), the near side of the ring comes down as
+	# the foot goes over, with the foot behind it.
+	kit.add({"id":"roll","type":"ring","label":"Foot roll","mount":roll_pivot,"at":roll_hub(),"basis":Basis(Vector3.UP,PI),
+		"radius":.1,"speed":float(spec.roll_speed),"range":[0.0,90.0],"detent":{"mount":self,"at":roll_detent()},"keep":foot_marks,
+		"lamp":true,"stand":Vector3(axis.x+1.3,.05,face_z-.25)})
 	game.sign_panel(self,"FOOT CRADLE",Vector3(axis.x+.25,1.22,face_z-.016),Vector2(.7,.16),26,.0015,PI)
-	# H2: the lever sticks out toward you from its post east of the pit: knob up,
-	# prop up. The kit column stands 0.13 m pit-side of the pivot, and still
-	# 0.5 m clear of the foot rolled 60° (equipment clearance) and over
-	# 0.75 m off the beams (layout limits).
-	var post := prop_post()
-	kit.add({"id":"prop","type":"jog","label":"Core prop","mount":self,"at":post,"basis":Basis(Vector3.UP,Vector3.RIGHT,Vector3.FORWARD),
-		"length":.4,"post":true,"hoses":true,"duct":false,"lamp":true,"stand":Vector3(post.x+.9,.05,post.z)})
+	# H2: the chain hangs toward you from its post east of the pit, the hauling
+	# strand on the prop's side. The post and its shaft stand 0.5 m clear of
+	# the foot rolled 60° (equipment clearance). A 1.3 m/s haul is the prop's top speed.
+	var wheel := prop_wheel()
+	kit.add({"id":"prop","type":"chain","label":"Core prop","mount":self,"at":wheel,"basis":Basis(Vector3.FORWARD,Vector3.UP,Vector3.RIGHT),
+		"side":-1.0,"drop":1.44,"hands":[.36,1.26],"per_unit":kit.OWN.chain.FASTEST/float(spec.prop.speed),"hauls":1,"post":true,
+		"lamp":Vector3(wheel.x-kit.OWN.chain.CHAIN_OUT,1.45,wheel.z),"lamp_normal":Vector3.RIGHT,"stand":Vector3(wheel.x+.7,.05,float(spec.prop.z))})
 	var c: Dictionary = spec.carriage
 	var beam_x: float = -float(spec.beams.x)-float(spec.beams.size[0])/2
 	var aisle := Basis(Vector3.BACK,Vector3.UP,Vector3.LEFT)
@@ -195,6 +198,12 @@ func _hand_controls() -> void:
 func roll_transform(degrees: float = roll_deg) -> Transform3D:
 	var pivot := Vector3(axis.x,axis.y,0)
 	return Transform3D(Basis.IDENTITY,pivot)*Transform3D(Basis(Vector3.BACK,-deg_to_rad(degrees)),Vector3.ZERO)*Transform3D(Basis.IDENTITY,-pivot)
+
+## What the roll ring's hand keeps in view: the foot's crown, toe, heel, sole
+## and both flanks (world).
+func foot_marks() -> Array:
+	var foot := foot_pose()
+	return [Vector3(0,.95,0),Vector3(0,.4,-1.6),Vector3(0,.2,1.2),Vector3(0,-.55,-.3),Vector3(-.75,.2,0),Vector3(.75,.2,0)].map(func(mark):return foot*mark)
 
 func foot_pose(degrees: float = roll_deg) -> Transform3D:return roll_transform(degrees)*home
 
@@ -264,8 +273,8 @@ func action_effect(action: String) -> Dictionary:
 		"carriage+","carriage-":return {"carriage":null,"forefoot_joined":null}
 	return {}
 func command_label(action: String, _task: String = "") -> String:
-	return {"carriage:load":"set FA-104-A in the toe jaws","clamps:close":"close","toe:close":"close","roll:90":"push it over","roll:0":"pull it upright",
-		"prop:prep":"up to PREP","prop:load":"set FA-200 on the prop pads","prop:pin_line":"lower it","prop:retract":"all the way down","carriage:joined":"turn it in",
+	return {"carriage:load":"set FA-104-A in the toe jaws","clamps:close":"close","toe:close":"close","roll:90":"pull the pins down","roll:0":"push the pins up",
+		"prop:prep":"haul it up to PREP with S","prop:load":"set FA-200 on the prop pads","prop:pin_line":"run it down with W","prop:retract":"run it all the way down with W","carriage:joined":"turn it in",
 		"toe:open":"open","carriage:stow":"turn it out to STOW","clamps:open":"open"}.get(action,"")
 ## The hand control a command uses (empty for placements).
 func _command_control(objective: Dictionary) -> String:
@@ -293,7 +302,7 @@ func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 # ------------------------------------------------------------------ controls
 func controls() -> Array[Dictionary]:return kit.controls()
 
-## Automation (stage setup, supplied progress) jogs exactly as a lever does, at full speed.
+## Automation (stage setup, supplied progress) jogs exactly as a hand control does, at full speed.
 func set_jog(action: String) -> void:
 	if action==jog:return
 	jog = action;jog_done = false;blocked_reason = "";blocked_by = "";motion_obstruction = {};jog_rate = 1.0
@@ -349,6 +358,8 @@ func kit_status(id: String) -> String:return "stop" if jog in KIT[id] and jog_do
 
 func kit_value(id: String) -> float:
 	match id:
+		"roll":return roll_deg
+		"prop":return prop_y
 		"carriage":return carriage
 		"clamps":return 1.0 if rear_clamps_closed else 0.0
 		"toe":return 1.0 if toe_clamp_closed else 0.0
@@ -506,7 +517,7 @@ func physics(delta: float) -> void:
 		return
 	if jog_done:return
 	motion_obstruction = {}
-	# Within EPS of its stop (a slow lever's last step) it arrives there: the
+	# Within EPS of its stop (a slow hand's last step) it arrives there: the
 	# stop's own interlock ("The prop is retracted.") never strands it short.
 	var landing := _jog_plan(jog)
 	if not landing.is_empty() and absf(float(get(landing[0]))-float(landing[1]))<=EPS and float(get(landing[0]))!=float(landing[1]):
@@ -649,6 +660,8 @@ func _pose() -> void:
 	for id in ["clamps","toe"]:kit_pose(id,kit.param(id) if kit!=null else kit_value(id))
 	# One turn of the screw per turn of the wheel: its thread stays in the nut.
 	if lead_screw!=null:lead_screw.rotation.z = TAU*carriage/WHEEL_UNITS
+	# The shaft turns with the chain's wheel.
+	if prop_shaft!=null:prop_shaft.rotation.y = kit.OWN.chain.turned(prop_y*float(kit.specs.prop.per_unit))
 	_refresh()
 
 func _place(id: String, pose: Transform3D, station: Node3D) -> void:

@@ -114,6 +114,10 @@ func physics(delta: float) -> void:
 ## The control E is holding, for cues that should rest while it is in hand.
 func held_control() -> Dictionary:return _held_control
 
+## E holds a control you stand still at (a hand chain): its keys are W and S,
+## and the mouse still looks.
+func standing() -> bool:return bool(_held_control.get("stands",false))
+
 func release_control() -> void:
 	_end_drag()
 	_release_interact()

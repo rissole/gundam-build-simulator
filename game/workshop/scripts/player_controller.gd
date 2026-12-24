@@ -59,7 +59,9 @@ func physics(delta: float) -> void:
 		return
 	if not game.paused and not game.desktop_input.modal_active() and not game.desktop_input.dragging():
 		update_crouch(crouch_on,delta)
-		var move = Vector2(float(movement_pressed(KEY_D))-float(movement_pressed(KEY_A)),float(movement_pressed(KEY_S))-float(movement_pressed(KEY_W))).normalized()
+		var standing: bool = game.desktop_input.standing()
+		if standing:game.jump_requested = false
+		var move = Vector2.ZERO if standing else Vector2(float(movement_pressed(KEY_D))-float(movement_pressed(KEY_A)),float(movement_pressed(KEY_S))-float(movement_pressed(KEY_W))).normalized()
 		var direction = game.player.basis*Vector3(move.x,0,move.y)
 		var speed = 4.5 if movement_pressed(KEY_SHIFT) else 2.8
 		if game.crouched: speed = 1.5

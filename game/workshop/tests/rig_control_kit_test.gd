@@ -10,7 +10,8 @@ extends "res://tests/kit/harness.gd"
 ## interlocks (clack, one reason), an obstruction pausing and resuming, letting
 ## go mid-way, slipping out of reach, a selector's locked notch, a pin that is
 ## not lined up, a wheel's detent, end and fast spin, and a toggle's snap,
-## break and spring-back. Stepping is a staged move (no floor here).
+## break and spring-back; a ring's hauls, hold and stops; and a chain hauled and
+## run back, its stop and its one-way lock. Stepping is a staged move (no floor here).
 const RigControls = preload("res://scripts/rig_controls.gd")
 const LOOK = .0022
 
@@ -27,13 +28,17 @@ class Hud extends RefCounted:
 class Look extends RefCounted:
 	var game
 	var crouch_on = false
+	var keys = {}
+	func movement_pressed(code):return keys.get(code,false)
 	func look(relative):
 		game.player.rotate_y(-relative.x*LOOK)
 		game.camera.rotation.x = clampf(game.camera.rotation.x-relative.y*LOOK,-1.35,1.35)
 
 class Automation extends RefCounted:
 	var game
-	func send(event):game.desktop_input.handle(event)
+	func send(event):
+		if event is InputEventKey:game.player_controller.keys[event.physical_keycode] = event.pressed
+		game.desktop_input.handle(event)
 	func refresh_target():game._update_target();return game.target
 	func place_player(at: Vector3, yaw: float = NAN):
 		game.player.global_position = at
@@ -61,8 +66,15 @@ class Dummy extends WorkshopEquipment:
 	var refuse_wheel := false
 	var closed := false
 	var refuse_clamp := false
+	## The ring's degrees and the chain's load (0..1), their rates, the way each is locked.
+	var turned := 0.0
+	var turning := 0.0
+	var load := 0.0
+	var hauling := 0.0
+	var way_locked := {"ring":0,"chain":0}
 	func kit_error(id: String, d: int) -> String:
 		match id:
+			"ring","chain":return "The %s is locked."%id if d!=0 and way_locked[id]==d else ""
 			"jog":
 				if d==0:return "" if kit_error(id,1).is_empty() or kit_error(id,-1).is_empty() else kit_error(id,1)
 				if d>0 and x>=1.0:return "At the far end."
@@ -73,13 +85,21 @@ class Dummy extends WorkshopEquipment:
 			"wheel":return "The wheel is locked." if refuse_wheel and d!=0 else ""
 			"clamp":return "The clamp is locked." if refuse_clamp else ""
 		return ""
-	func kit_at_end(id: String, d: int) -> bool:return id=="jog" and ((d>0 and x>=1.0) or (d<0 and x<=0.0))
-	func kit_rate(_id: String, r: float) -> void:
+	func kit_at_end(id: String, d: int) -> bool:
+		if id=="chain":return load>=1.0 if d>0 else load<=0.0
+		return id=="jog" and ((d>0 and x>=1.0) or (d<0 and x<=0.0))
+	func kit_rate(id: String, r: float) -> void:
+		if id=="ring":turning = r;return
+		if id=="chain":hauling = r;return
 		if not is_equal_approx(signf(r),signf(rate)) and r!=0:stopped = false
 		rate = r
-	func kit_status(_id: String) -> String:return "stop" if stopped and rate!=0 else ""
+	func kit_status(id: String) -> String:
+		if id=="chain":return "stop" if hauling!=0 and kit_at_end(id,int(signf(hauling))) else ""
+		return "stop" if stopped and rate!=0 else ""
 	func kit_value(id: String) -> float:
 		match id:
+			"ring":return turned
+			"chain":return load
 			"sel":return notch
 			"slide":return g
 			"wheel":return w
@@ -98,7 +118,9 @@ class Dummy extends WorkshopEquipment:
 	func action_error(action: String) -> String:return kit_error(action.trim_prefix("kit:"),0)
 	func controls() -> Array[Dictionary]:return kit.controls()
 	func physics(delta: float) -> void:
-		moving = false;blocked_reason = ""
+		moving = turning!=0 or hauling!=0;blocked_reason = ""
+		turned = clampf(turned+turning*20.0*delta,0,90)
+		load = clampf(load+hauling*.5*delta,0,1)
 		if rate!=0 and not stopped:
 			if blocked:blocked_reason = "Step out of the travel area.";moving = true
 			else:
@@ -178,6 +200,10 @@ func run() -> void:
 	kit.add({"id":"wheel","type":"wheel","label":"Wheel","mount":machine,"at":Vector3(.8,1.05,-1),"radius":.2,"units_per_turn":.1,"clockwise":1.0,
 		"range":[0.0,.3],"detents":[.1],"settle":[0.0,.1,.3],"stand":Vector3(.8,.05,-.25)})
 	kit.add({"id":"clamp","type":"toggle","label":"Clamp","mount":machine,"at":Vector3(1.6,1.1,-1),"basis":toward,"open":0.0,"closed":110.0,"length":.3,"stand":Vector3(1.6,.05,-.4)})
+	kit.add({"id":"ring","type":"ring","label":"Ring","mount":machine,"at":Vector3(4,1.15,-1),"radius":.1,"speed":20.0,"range":[0.0,90.0],
+		"detent":{"mount":machine,"at":Vector3(3.57,1.62,-1.13)},"keep":func():return [Vector3(4,1.9,-3),Vector3(4,.4,-3)],"stand":Vector3(3.2,.05,-.1)})
+	kit.add({"id":"chain","type":"chain","label":"Chain","mount":machine,"at":Vector3(6,2.1,-1),"side":-1.0,"drop":1.44,"hands":[.36,1.26],
+		"per_unit":2.6,"hauls":1,"lamp":Vector3(6.4,1.5,-1.3),"lamp_normal":Vector3.BACK,"stand":Vector3(5.8,.05,-.2)})
 	driver = PlayerDriver.new(game)
 	await frames(2)
 	await jog_lever()
@@ -185,6 +211,8 @@ func run() -> void:
 	await grab_handle()
 	await wheel()
 	await toggle()
+	await ring()
+	await chain()
 	var before: Dictionary = machine.capture();machine.apply(before)
 	expect(machine.capture()==before and not machine.moving,"the dummy's state round-trips and nothing moves at rest")
 	var failed := checks.filter(func(c):return not c.passed).size()
@@ -458,3 +486,91 @@ func toggle() -> void:
 	await release()
 	machine.refuse_clamp = false
 
+# -------------------------------------------------------------------- ring
+## Mouse motion of `degrees` of the ring's arc over 12 frames, then `settle` more.
+func pull(degrees: float, rest: int = 100) -> void:
+	for step in 12:
+		var event := InputEventMouseMotion.new();event.relative = Vector2(0,degrees/.2/12)
+		game.automation.send(event);await frames(1)
+	await frames(rest)
+
+func ring() -> void:
+	if not await aim("ring"):return
+	expect(game.target.verb=="Haul","ring: the prompt offers Haul")
+	var pitch: float = game.camera.rotation.x;var yaw: float = game.player.rotation.y
+	await press();await pull(30.0)
+	expect(absf(machine.turned-30.0)<.2 and cue("ring","tick")>=3,"ring: a pull turns it as far as the hand went (%.2f)"%machine.turned)
+	expect(absf(rad_to_deg(pitch-game.camera.rotation.x)-30.0/.2/3*rad_to_deg(LOOK))<.2 and game.player.rotation.y==yaw,"ring: the view follows by a third (%.2f degrees)"%rad_to_deg(pitch-game.camera.rotation.x))
+	await pull(60.0)
+	expect(absf(machine.turned-34.0)<.2,"ring: one haul is an arm's reach (%.2f)"%machine.turned)
+	expect(game.hud.grip!=Vector2(-1,-1),"ring: the hand shows on its pin")
+	# Let go while it still turns: it holds there.
+	await pull(-20.0,4);await release()
+	var held: float = machine.turned
+	await frames(20)
+	expect(machine.turned==held and held<34 and held>14 and machine.turning==0 and game.hud.grip==Vector2(-1,-1),"ring: let go midway, it holds (%.2f)"%held)
+	# To the stop, past it, and back in one hold.
+	machine.turned = 80.0;await frames(2)
+	if not await aim("ring"):return
+	var clunks: int = cue("ring","clunk")
+	await press();await pull(20.0)
+	expect(machine.turned==90.0 and cue("ring","clunk")==clunks+1,"ring: it lands on its stop with a clunk (%.3f)"%machine.turned)
+	var clacks: int = cue("ring","clack")
+	await pull(20.0,10)
+	expect(cue("ring","clack")==clacks+1,"ring: pulled past the stop it clacks once")
+	await pull(-23.0)
+	expect(absf(machine.turned-70.0)<.5,"ring: pushed up in the same hold it turns back (%.2f)"%machine.turned)
+	await release()
+	# Locked one way: a clack and one reason, the other way free.
+	machine.way_locked.ring = 1
+	if not await aim("ring"):return
+	await press();await pull(20.0,20)
+	expect(absf(machine.turned-70.0)<.5 and game.hud.messages.count("The ring is locked.")==1,"ring: a locked way moves nothing and says why once")
+	await pull(-15.0,60)
+	expect(machine.turned<60,"ring: the free way still turns (%.2f)"%machine.turned)
+	await release()
+	machine.way_locked.ring = 0
+
+# ------------------------------------------------------------------- chain
+func haul(code: Key, ticks: int) -> void:
+	driver.key(code);await frames(ticks)
+	driver.key(code,false);await frames(1)
+
+func chain() -> void:
+	if not await aim("chain"):return
+	expect(game.target.verb=="Haul","chain: the prompt offers Haul")
+	await press()
+	expect(game.desktop_input.standing(),"chain: E holds you where you stand")
+	await frames(10)
+	expect(machine.load==0.0,"chain: held without a key, nothing moves")
+	var turned: Basis = kit.own.chain.wheel.basis
+	await haul(KEY_S,40)
+	var up: float = machine.load
+	expect(up>.1 and cue("chain","tick")>=2 and not kit.own.chain.wheel.basis.is_equal_approx(turned),"chain: S hauls the load up and turns the wheel (%.3f)"%up)
+	await frames(20);var rest: float = machine.load
+	await frames(10)
+	expect(machine.load==rest and game.desktop_input.standing(),"chain: the key let go, the load hangs still (%.3f)"%rest)
+	await haul(KEY_W,15)
+	expect(machine.load<rest,"chain: W runs it back (%.3f)"%machine.load)
+	# Let go of the chain with the key still down: it holds at once.
+	driver.key(KEY_S);await frames(15);await release()
+	var held: float = machine.load
+	await frames(20)
+	expect(machine.load==held and machine.hauling==0 and not game.desktop_input.standing(),"chain: let go midway, the load holds (%.3f)"%held)
+	driver.key(KEY_S,false)
+	# Its stop: a thud and a clunk, then a clack for the next press.
+	machine.load = .95;await frames(2)
+	if not await aim("chain"):return
+	var clacks: int = cue("chain","clack");var said: int = game.hud.messages.size()
+	await press();await haul(KEY_S,60)
+	expect(machine.load==1.0 and machine.hauling==0 and cue("chain","thud")==1 and cue("chain","clack")==clacks,"chain: a hard stop, once")
+	await release()
+	# Locked one way: one reason a press, the other way free.
+	machine.load = .5;machine.way_locked.chain = 1;await frames(2)
+	if not await aim("chain"):return
+	await press();await haul(KEY_S,20)
+	expect(machine.load==.5 and game.hud.messages.size()==said+1 and game.hud.messages[-1]=="The chain is locked.","chain: a locked way moves nothing and says why once")
+	await haul(KEY_W,20)
+	expect(machine.load<.5,"chain: the free way still runs (%.3f)"%machine.load)
+	await release()
+	machine.way_locked.chain = 0

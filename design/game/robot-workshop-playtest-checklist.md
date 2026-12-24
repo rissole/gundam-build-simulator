@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Playtest 2026-12-24 (rig looks)](#playtest-2026-12-24-rig-looks): 4 open (collar order fixed; controls reviewed, five accepted)
+- [Playtest 2026-12-24 (rig looks)](#playtest-2026-12-24-rig-looks): 5 open (collar order fixed; controls reviewed, five accepted; roll ring and hand chains to judge)
 - [Hip rig look — 2026-12-23](#hip-rig-look--2026-12-23): 8 open (1 changed string; 1 question; look to judge)
 - [Leg holding equipment look — 2026-12-23](#leg-holding-equipment-look--2026-12-23): 7 open (no text changes; look to judge)
 - [Handle kit models — 2026-12-23](#handle-kit-models--2026-12-23): 11 open (look and feel to judge; no text changes; 2 questions)
@@ -129,6 +129,25 @@ anything is built), then swap them in, then the full leg build.
     as "an epic thing before putting the head on"; the crane breaks with the head on it,
     "forcing the user to power the robot early and putting its own head on. the shadow idea is
     awesome for that."
+- [ ] **Roll ring and hand chains, to judge in play (2026-12-24).** Built at the foot cradle (Foot
+  roll, Core prop) and the leg rig (Foot clamp lift).
+  - [ ] Roll the foot over and back by the ring: does the hand feel tied to the foot, and does
+    the view stop where you want it? One haul is 34° for 170 px of mouse.
+  - [ ] Run the core prop up to PREP and down: is S to haul and W to run back clear from the
+    step panel's row?
+  - [ ] Lower the foot clamp lift: 3.25 m takes about 3.5 s of hauling. Too long, or right?
+  - [ ] The rigs lost their motors to match: the cradle's roll motor and the motor on top of the
+    leg rig's portal. Does either look bare?
+  - Text, old → new. Names stay Foot roll, Core prop and Foot clamp lift. Prompt verb: Move →
+    **Haul**, all three. Step rows: "push it over" → "pull the pins down"; "pull it upright" →
+    "push the pins up"; "up to PREP" → "haul it up to PREP with S"; "lower it" (Core prop) → "run
+    it down with W"; "all the way down" → "run it all the way down with W"; "lower it" (Foot clamp
+    lift) → "haul it down with S"; "raise it" → "run it up with W".
+    Goals: "Jog the prop to PREP." → "Raise the core prop to PREP."; "Jog the prop down until the
+    bores line up." → "Lower the core prop until the bores line up."; "Jog the prop down below the
+    frame." → "Lower the core prop below the frame."
+    New note on "Roll the frame over": "Hold E on a pin and pull the mouse down. Let go, then
+    catch the next pin."
 - [ ] **Leg armour pops on when the leg docks.** The user assumes there is a task to finish the
   leg properly. The armour is a visual-only attachment shown on docking. The build is
   designed ([leg build design](../legs/build-design.md), 34 armour steps in

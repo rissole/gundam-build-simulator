@@ -6,7 +6,8 @@ extends "res://scripts/rig_builder.gd"
 ## the lead screw, the core prop, the pit plate with its nosing and the kit
 ## table. Drawn from the foot_jig layout data with rig_builder.gd, one mesh per
 ## group that moves as one (the fixed frame, the ring's rotor, the beam frame,
-## each rear jaw bar, the toe carriage, the core prop). Every piece
+## each rear jaw bar, the toe carriage, the core prop and its drive shaft).
+## Every piece
 ## names what carries it, so rig_support_chain_test walks each chain to the
 ## floor, and records its box, so foot_rig_test reads every piece of the roll
 ## frame against the foot and the sole pallet. Standard fittings (the slewing
@@ -16,6 +17,8 @@ extends "res://scripts/rig_builder.gd"
 ## The foot rig's drawing: its guides, wheel flanges and chain tray cross the pit's edge.
 const RigLook = preload("res://scripts/foot_rig_look.gd")
 const HOSE := .0125
+## The core prop's screw: metres it climbs for a turn of its jack.
+const PROP_LEAD := .08
 ## Hazard stripes this long on a band's edge are 100 mm wide (language B2).
 const BAND := .1414
 
@@ -45,6 +48,7 @@ func build(jig: Node3D) -> void:
 	_pit(jig)
 	_kit_table()
 	finish()
+	_prop_drive(jig)
 	begin(jig.roll_pivot,"FootCradleRotor")
 	fitting("ring_rotor","slewing_ring",Transform3D(Basis.IDENTITY,Vector3(0,0,mount-z0)),"ring_stator",["Rotor"],["steel"])
 	# The yoke's hub plate is the rotor's face: it stays when the beams fold away.
@@ -68,8 +72,8 @@ static func _out(at: Vector3, away: Vector3) -> Transform3D:
 
 # Fixed frame ----------------------------------------------------------------
 ## The roll head: the column on its base plate, grout pad and anchors; the
-## head carriage on two guide rails with the slewing ring, its gearbox and
-## motor; the roll lever's mounting plate and its hose pair to the motor.
+## head carriage on two guide rails with the slewing ring and the box of its
+## holding brake. No motor: the player's hand on the roll ring turns it.
 func _roll_head(jig: Node3D) -> void:
 	begin(jig,"FootCradle")
 	span("head_grout",Vector3(west-.12,0,north-.12),Vector3(east+.12,.02,face+.12),"foundation","floor")
@@ -86,23 +90,6 @@ func _roll_head(jig: Node3D) -> void:
 	for k in 2:prism("head_gusset_n%d"%k,gusset,_out(Vector3(ax+(-.38 if k==0 else .38),.05,north),Vector3.FORWARD),.016,"frame","head_base")
 	prism("head_gusset_w",gusset,_out(Vector3(west,.05,z0),Vector3.LEFT),.016,"frame","head_base")
 	prism("head_gusset_e",gusset,_out(Vector3(east,.05,z0),Vector3.RIGHT),.016,"frame","head_base")
-	# The roll lever's valve block (rig kit: its own back plate and gussets)
-	# bolts to a mounting plate on the toe-end face.
-	var lever: Vector3 = jig.roll_lever()
-	span("roll_bracket",Vector3(lever.x-.10,lever.y-.225,north-.006),Vector3(lever.x+.10,lever.y-.015,north),"foundation","head_column")
-	# Its hose pair, from the block's two ports: under the block, round the
-	# corner, up the aisle face in clips, over the top and the head plate to the motor.
-	var hx := west-HOSE;var hy := top+HOSE;var motor := mount+.324
-	var pivot: Vector3 = RigKit.at("jog_lever_side","Lever").origin
-	for k in 2:
-		# The kit block faces the toe end: its right is the cradle's west.
-		var from: Vector3 = (RigControls.JOG_PORTS[k] as Vector3)-pivot
-		var port := lever+Vector3(-from.x,from.y,-from.z)
-		var y: float = lever.y-.26+.032*k;var z: float = face-.04-.032*k;var x: float = ax-.045+.032*k
-		polyline("roll_hose%d"%k,[port,Vector3(port.x,y,port.z),Vector3(hx,y,port.z),Vector3(hx,y,z),Vector3(hx,hy,z),Vector3(x,hy,z),
-			Vector3(x,hy,face+.045),Vector3(x,ay+.585,face+.045),Vector3(x,ay+.585,motor),Vector3(x,ay+.54,motor)],HOSE,"pad","head_column",3)
-	for y: float in [.9,1.25]:box("roll_hose_clip_%d"%int(y*100),Vector3(west-.016,y,face-.056),Vector3(.032,.03,.085),"frame","head_column")
-	box("roll_hose_clip_top",Vector3((west+ax)/2,top+.016,face-.056),Vector3(.03,.032,.085),"frame","head_column")
 	# Guide rails and carriage blocks (kit) on the south face. Kept inside the
 	# beams' swept circle: nothing here is more than 0.77 m from the roll axis.
 	var along := Basis(Vector3(0,1,0),Vector3(0,0,1),Vector3(1,0,0))
@@ -111,11 +98,13 @@ func _roll_head(jig: Node3D) -> void:
 		fitting("head_rail_"+name,"rail_carriage",Transform3D(along*Basis.from_scale(Vector3(.94,1,1)),Vector3(x,.99,face)),"head_column",["RailCarriage"])
 		for k in 2:fitting("head_block_%s%d"%[name,k],"rail_carriage",Transform3D(along,Vector3(x,.74+.56*k,face)),"head_rail_"+name,["Carriage"])
 	box("head_plate",Vector3(ax,(.62+ay+.55)/2,face+.106),Vector3(1.0,ay+.55-.62,.04),"frame","head_block_w0",Basis.IDENTITY,.006)
-	fitting("ring_stator","slewing_ring",Transform3D(Basis.IDENTITY,Vector3(ax,ay,mount)),"head_plate",["SlewingRing","Pinion"])
+	fitting("ring_stator","slewing_ring",Transform3D(Basis.IDENTITY,Vector3(ax,ay,mount)),"head_plate",["SlewingRing","Pinion"],["graphite"])
 
 ## The pit under the cradle: a slotted floor plate in four panels inside a
 ## 50 mm yellow nosing, striped bands on the floor at both ends, the core
-## prop's coaming, well and cylinder head, and the duct cover from the prop's post.
+## prop's coaming, well and screw jack, and its drive from the chain's post:
+## the shaft down the post's side, a bevel box at its foot and the cover over
+## the shaft that runs on to the pit's edge.
 ## The foot rig (foot_rig_look.gd) shares the pit: its lift deck lies 4 mm
 ## over the plate, its guides, wheel flanges and chain tray cross the south
 ## edge through gaps in the nosing, and its cradle and sole pallet #1 rise
@@ -152,8 +141,8 @@ func _pit(jig: Node3D) -> void:
 	# dark well. The foot rig's cradle rises round it: its side members stand
 	# 9 mm outside, and its back-bolt housings come up 10 mm behind the pads,
 	# so the south wall has 2 mm each side. The bogie's belly passes 20 mm
-	# over it. The ram runs in the head of its cylinder, hung under the
-	# coaming below the floor.
+	# over it. The screw climbs out of its jack, hung under the coaming below
+	# the floor.
 	var p: Dictionary = spec.prop
 	var pz: float = p.z;var half: float = float(p.column)/2
 	var wall := .006
@@ -164,11 +153,31 @@ func _pit(jig: Node3D) -> void:
 	box("prop_collar_w",Vector3(lo.x-wall/2,mid.y,mid.z),Vector3(wall,tall,hi.z-lo.z),"foundation","floor",Basis.IDENTITY,.002)
 	box("prop_collar_e",Vector3(hi.x+wall/2,mid.y,mid.z),Vector3(wall,tall,hi.z-lo.z),"foundation","floor",Basis.IDENTITY,.002)
 	box("prop_well",Vector3(mid.x,.0085,mid.z),Vector3(hi.x-lo.x,.011,hi.z-lo.z),"graphite","floor",Basis.IDENTITY,.001)
-	span("prop_cylinder",Vector3(ax-.13,lo.y-.22,lo.z-.005),Vector3(ax+.13,lo.y,pz+.13),"foundation","prop_collar_n")
-	# The duct runs to the base plate of the prop lever's post (the handle
-	# kit's column: its hose pair comes down its west face into the duct).
-	var post: Vector3 = (jig.kit.parts.prop.base as Node3D).global_position
-	span("prop_duct",Vector3(x1+.05,0,pz-.07),Vector3(post.x-RigControls.POST_BASE/2,.025,pz+.07),"foundation","floor")
+	span("prop_jack",Vector3(ax-.13,lo.y-.22,lo.z-.005),Vector3(ax+.13,lo.y,pz+.13),"foundation","prop_collar_n")
+	# The chain's post is the kit's own; the shaft comes down beside it.
+	var shaft := _shaft(jig)
+	span("prop_shaft_box",Vector3(shaft.x-.05,0,shaft.z-.07),Vector3(shaft.x+.07,.17,shaft.z+.07),"foundation","floor")
+	for z: float in [-.045,.045]:bolt(Vector3(shaft.x+.05,.17,shaft.z+z),Vector3.UP)
+	var edge := x1+.06
+	prism("prop_shaft_cover",PackedVector2Array([Vector2(shaft.z-.12,0),Vector2(shaft.z+.12,0),Vector2(shaft.z+.055,.085),Vector2(shaft.z-.055,.085)]),
+		Transform3D(Basis(Vector3.BACK,Vector3.UP,Vector3.LEFT),Vector3((edge+shaft.x-.05)/2,0,0)),shaft.x-.05-edge,"deck","floor")
+
+## The foot of the prop's drive shaft, on the chain post's side toward the prop's
+## line, no nearer the rolling foot than the post is (world).
+func _shaft(jig: Node3D) -> Vector3:
+	var wheel: Vector3 = jig.prop_wheel()
+	return Vector3(wheel.x-RigControls.OWN.chain.CHAIN_OUT-.05,0,wheel.z+RigControls.OWN.chain.POST_SHAFT)
+
+## What the prop's chain turns where you see it: the shaft down its post, a
+## yellow clamp round it to show the turn (foot_jig._pose turns it).
+func _prop_drive(jig: Node3D) -> void:
+	var under: float = jig.prop_wheel().y-.095
+	jig.prop_shaft = Node3D.new();jig.prop_shaft.name = "PropShaft";jig.add_child(jig.prop_shaft);jig.prop_shaft.position = _shaft(jig)
+	begin(jig.prop_shaft,"FootCradlePropShaft")
+	tube("prop_shaft",Vector3(0,.165,0),Vector3(0,under,0),.021,"metal","prop_shaft_box",6)
+	for y: float in [.24,1.72]:tube("prop_shaft_coupling",Vector3(0,y,0),Vector3(0,y+.09,0),.034,"grip","prop_shaft",8)
+	box("prop_shaft_clamp",Vector3(.008,1.0,0),Vector3(.078,.05,.045),"moving","prop_shaft",Basis.IDENTITY,.004)
+	finish()
 
 ## The kit table: SHS 60 legs on foot plates with levelling feet, an apron, a
 ## deck top with a rubber mat (its top is the table's), a lower shelf.
@@ -365,7 +374,7 @@ func _toe_carriage(jig: Node3D) -> void:
 	span("toe_nut",Vector3(-outer-.095,screw_y-.045,-half),Vector3(-outer-.005,beam_top-.01,-half+.12),"moving","toe_nut_hanger")
 	finish()
 
-## The core prop: a round steel ram out of the well, a yellow crosshead
+## The core prop: a steel screw out of the well, a yellow crosshead
 ## under the pad plate, the posts on top, each post capped in black where it
 ## meets the robot.
 func _prop(jig: Node3D) -> void:
@@ -374,9 +383,12 @@ func _prop(jig: Node3D) -> void:
 	# The pad plate's underside; the crosshead hangs 0.10 m under it.
 	var under: float = p.column_top;var head := .10
 	var plate_z: float = p.pads[0].center[2]
-	tube("prop_ram",Vector3(0,under-2.0,0),Vector3(0,under-head+.01,0),.08,"metal","prop_cylinder",14)
-	tube("prop_ram_collar",Vector3(0,under-head-.035,0),Vector3(0,under-head,0),.105,"moving","prop_ram",14)
-	box("prop_crosshead",Vector3(0,under-head/2,plate_z),Vector3(.46,head,.21),"moving","prop_ram_collar",Basis.IDENTITY,.012)
+	# The screw climbs without turning, its thread to be seen.
+	var bottom := under-2.0;var crown := under-head+.01
+	_add("metal",screw_mesh(crown-bottom,.064,PROP_LEAD),Transform3D(Basis(Vector3.RIGHT,-PI/2),Vector3(0,(bottom+crown)/2,0)))
+	_piece("prop_screw",Transform3D(Basis.IDENTITY,Vector3(0,(bottom+crown)/2,0)),Vector3(.16,crown-bottom,.16),"prop_jack","metal")
+	tube("prop_screw_collar",Vector3(0,under-head-.035,0),Vector3(0,under-head,0),.105,"moving","prop_screw",14)
+	box("prop_crosshead",Vector3(0,under-head/2,plate_z),Vector3(.46,head,.21),"moving","prop_screw_collar",Basis.IDENTITY,.012)
 	for x: float in [-.17,.17]:
 		for way: float in [-1.0,1.0]:bolt(Vector3(x,under-head/2,plate_z+way*.105),Vector3(0,0,way),1.4)
 	for k in p.pads.size():

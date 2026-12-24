@@ -1362,14 +1362,14 @@ def foot_jig(data):
     # underside: the prop height is the posts' top in world y.
     contact,pads,column_top=prop_pads(home[1])
     pin_line=r(home[1]+contact-FOOT_CENTER_Y)
-    return dict(home=pose(home),axis=[LIMB_X,axis_y,0],roll_speed=11.25,roll_tolerance=1.0,
+    return dict(home=pose(home),axis=[LIMB_X,axis_y,0],roll_speed=20,roll_tolerance=1.0,
         head=head,
         # Beam and jaw boxes in the roll frame: x across, y from the axis, z world.
         beams=dict(x=beam_x,y=-.47,z=[r(3.45+dz),r(7.9+dz)],size=beam_size),
         rear_jaws=dict(x=rear_jaw_x,y=rear_jaw_y,z=rear_jaw_z,size=jaw_size),
         carriage=carriage,
         prop=dict(z=r(7.0+dz),stops={"retracted":0.0,"pin_line":pin_line,"prep":r(pin_line+PROP_PREP)},
-                  speed=.25,tolerance=.003,pads=pads,column=PROP_COLUMN,column_top=column_top),
+                  speed=.5,tolerance=.003,pads=pads,column=PROP_COLUMN,column_top=column_top),
         # The roll sweep (±0.95 m about the centreline) waits for the player to step out.
         sweep=dict(half_width=1.25,z=[r(2.9+dz),r(8.3+dz)],height=2.4),
         panel=[r(LIMB_X+2.3),0,r(5.6+dz)],

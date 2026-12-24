@@ -250,7 +250,9 @@ page(FORE, 'F04', 'Inner forefoot rail', 'Lay FA-104-B in the toe carriage jaws.
 # The first hand control: teach "hold E and move it" once (rig control kit pilot).
 rig_page('F05', 'Close the rear clamps', 'Clamp both rear rails.', [op('clamps:close')], filled('foot', uid('FA-101')))['note'] = dict(at=0, text='Hold E on a handle and move it.')
 rig_page('F06', 'Close the toe clamp', 'Clamp both forefoot rails.', [op('toe:close')], filled('foot', 'forefoot'))
-rig_page('F07', 'Roll the frame over', 'Roll the foot to 90°.', [op('roll:90')], filled('foot', uid('FA-107', 1)))
+# The first haul on the roll ring: teach the pins once.
+rig_page('F07', 'Roll the frame over', 'Roll the foot to 90°.', [op('roll:90')], filled('foot', uid('FA-107', 1)))['note'] = \
+    dict(at=0, text='Hold E on a pin and pull the mouse down. Let go, then catch the next pin.')
 # Nut plates by part number; a plate belongs to the rail on its side (outer: -X).
 def plates_of(pn): return [p for p in fs.family_ids('FA-107') if fs.part_id(p) == pn]
 plates_a, plates_b, plates_c = plates_of('FA-107-A'), plates_of('FA-107-B'), plates_of('FA-107-C')
@@ -320,7 +322,7 @@ def stops(d, ids, requires, step, title, goal, group, direction=None, context=()
 pitch_stops = stops(F, [uid('FA-230', 1), uid('FA-230', 2)], cradle_hw, 'C03', 'Pitch stops', 'Bolt both pitch stops inside the cradle.', 'rear-fittings')
 
 # ------------------------------------------------- S3 ankle core
-rig_page('K01', 'Raise the core prop', 'Jog the prop to PREP.', [op('prop:prep')], filled('foot', 'ring'))
+rig_page('K01', 'Raise the core prop', 'Raise the core prop to PREP.', [op('prop:prep')], filled('foot', 'ring'))
 RING.slot('base', source='FA-200__001', group='ring', label='FA-200 · Ankle ring')
 rig_page('K02', 'Ring on the prop', 'Set FA-200 level on the prop pads.', [op('prop:load')], filled('foot', 'ring'))
 bush = [RING.slot(uid('FA-204', n), requires=['base'], group='ring') for n in (1, 2)]
@@ -328,7 +330,7 @@ page(RING, 'K03', 'Pitch bushings', 'Press both FA-204 bushings into the ring bo
 RING.milestones['prepared'] = list(RING.slots)
 ring = F.mount('ring', 'ring', 'prepared', 'FA-200__001', requires=pitch_stops, label='FA-200 · Ankle ring',
                support_required=True, source_supports=['foot_prop'])
-page(F, 'K04', 'Lower the ring onto the pin line', 'Jog the prop down until the bores line up.', [ring],
+page(F, 'K04', 'Lower the ring onto the pin line', 'Lower the core prop until the bores line up.', [ring],
      [dict(op='seat', slot=ring, via=dict(machine='foot_jig', command='prop:pin_line'))])
 pw = [F.slot(uid('FA-206', n), requires=[ring], group='rear-fittings') for n in (1, 2)]
 page(F, 'K05', 'Pitch thrust washers', 'Drop both FA-206 washers into the cheek gaps.', pw)
@@ -589,7 +591,7 @@ def eye_views(pins, clevises, housings):
 page(F, 'D03', 'Seat & pin the roll actuator', 'Seat FA-500-R behind the ring and pin both eyes.', [roll_mount]+roll_pins,
      [dict(op='seat', slot=roll_mount), dict(op='fit', slots=roll_pins[:4], where='base end'), dict(op='fit', slots=roll_pins[4:], where='rod end')],
      diagram_views=eye_views(roll_pins, [uid('FA-220', 3), uid('FA-220', 4)], ROLL_MAP))
-rig_page('D04', 'Retract the core prop', 'Jog the prop down below the frame.', [op('prop:retract')], filled('foot', uid('FA-300')))
+rig_page('D04', 'Retract the core prop', 'Lower the core prop below the frame.', [op('prop:retract')], filled('foot', uid('FA-300')))
 
 # ------------------------------------------------- S7 services
 B = BOX

@@ -1,0 +1,171 @@
+extends RefCounted
+## The kit's "ring" (rig_controls.gd; rig redesign controls.md, Roll ring): an
+## arc of hand pins on a turning yoke. Hold E on a pin and pull the mouse: the
+## load turns with your hand, up to one HAUL either way; let go, the detent
+## holds it, and you catch the next pin. The view follows by a third of the
+## pull and stops before the load leaves the frame.
+## The spec's `mount` is the turning part itself, `at` the back of its hub on
+## the axis and `basis` faces the operator (+z), so the ring rides the machine.
+## Other keys: speed (degrees per second at full rate), range ([low, high],
+## degrees), down (+1: pulling down turns the machine's + way), detent
+## ({mount, at}: where the fixed detent and lamp bolt on) and keep (the world
+## points of the load to hold in view, a Callable).
+## Machine interface: kit_error, kit_at_end, kit_lamp, kit_value (degrees) and
+## kit_rate, as a jog lever's.
+const RigKit = preload("res://scripts/rig_kit.gd")
+const HANDS := ["Hand_1","Hand_2","Hand_3"]
+## Degrees of the hand's arc for each pixel pulled, and the longest one haul.
+const PER_PIXEL := .2
+const HAUL := 34.0
+## The view's share of the pull, and the least angle it leaves between the
+## load and the frame's edge.
+const FOLLOW := 1.0/3.0
+const MARGIN := 4.0
+## How hard the load chases the hand (per second), and the play a locked ring
+## takes up before it clacks.
+const GAIN := 9.0
+const PLAY := 3.0
+const TICK := 10.0
+var kit: Node3D
+var id: String
+var spec: Dictionary
+var record: Dictionary
+## The pin in hand, the machine's angle when it was caught, and the pull since.
+var pin := -1
+var from := 0.0
+var pull := 0.0
+var last := 0.0
+var bumped := false
+
+func _init(owner: Node3D, control_spec: Dictionary, control: Dictionary) -> void:
+	kit = owner;spec = control_spec;record = control;id = str(spec.id)
+	RigKit.add(record.root,"roll_ring","RollRing").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	RigKit.add(record.grip,"roll_ring","Pins")
+	var hand := Node3D.new();hand.name = "Hand";record.grip.add_child(hand)
+	hand.transform = RigKit.at("roll_ring",HANDS[1]);record["hand"] = hand
+	var foot := Node3D.new();foot.name = "Detent_"+id;(spec.detent.mount as Node3D).add_child(foot)
+	foot.transform = Transform3D(spec.basis,spec.detent.at)
+	RigKit.add(foot,"ring_pawl","RingPawl")
+	record.lamp = RigKit.lens(foot,"ring_pawl","Lamp");record.lamp.material_override = kit.mat(kit.LAMP_OFF)
+	last = kit.machine.kit_value(id)
+
+func entry() -> Dictionary:return {"input":"spin","drag_target":kit}
+func verb() -> String:return "Haul"
+
+func _pin(k: int) -> Vector3:return record.grip.global_transform*RigKit.at("roll_ring",HANDS[k]).origin
+
+## The pin in hand, or the one nearest your aim (the middle one from afar).
+func grip_point() -> Vector3:
+	if pin >= 0:return _pin(pin)
+	var k := _nearest()
+	record.hand.position = RigKit.at("roll_ring",HANDS[k]).origin
+	return _pin(k)
+
+func _nearest() -> int:
+	if kit.game.camera == null:return 1
+	var eye: Transform3D = kit._eye()
+	var best := 1;var cost := INF
+	for k in HANDS.size():
+		var to := _pin(k)-eye.origin
+		if to.length() > float(kit.game.REACH):continue
+		var off := (-eye.basis.z).angle_to(to)
+		if off < cost:cost = off;best = k
+	return best
+
+func begin() -> void:
+	pin = _nearest();from = kit.machine.kit_value(id);pull = 0.0;last = from;bumped = false
+	kit._play(id,"tick")
+
+func release() -> void:
+	if pin >= 0 and absf(last-from) > .5:kit._play(id,"clunk",-8)
+	pin = -1;pull = 0.0
+	kit.machine.kit_rate(id,0.0)
+	_show_grip(Vector2(-1,-1))
+
+## Mouse motion while E holds a pin: down the screen pulls it down.
+func drag(motion: Vector2) -> void:
+	var before := pull
+	pull = clampf(pull+motion.y*PER_PIXEL*float(spec.get("down",1.0)),maxf(-HAUL,float(spec.range[0])-from-PLAY),minf(HAUL,float(spec.range[1])-from+PLAY))
+	# An arm at full stretch, or a ring against its stop: the view stops with it.
+	if not is_equal_approx(pull,before):_follow_view(motion.y*FOLLOW)
+
+## Turns the view by `pixels` of mouse, as far as the load stays in frame. A
+## load already past the edge may only come back.
+func _follow_view(pixels: float) -> void:
+	var game: Node = kit.game
+	if game.get("player_controller") == null:return
+	var camera: Camera3D = game.camera
+	var half: float = deg_to_rad(camera.fov/2-MARGIN)
+	var up := Vector3.UP;var ahead := -camera.global_basis.z;ahead.y = 0;ahead = ahead.normalized()
+	var low := -INF;var high := INF
+	for point: Vector3 in (spec.keep as Callable).call():
+		var to := point-camera.global_position
+		if to.dot(ahead) <= .1:continue
+		var angle := atan2(to.dot(up),to.dot(ahead))
+		low = maxf(low,angle-half);high = minf(high,angle+half)
+	var pitch: float = camera.rotation.x
+	var before := pitch
+	game.player_controller.look(Vector2(0,pixels))
+	var after: float = camera.rotation.x
+	if after < before:after = maxf(after,minf(low,before))
+	else:after = minf(after,maxf(high,before))
+	camera.rotation.x = after
+
+func tick(_delta: float) -> void:
+	var machine: Node = kit.machine
+	var value: float = machine.kit_value(id)
+	var limits: Array = spec.range
+	var goal := clampf(from+pull,float(limits[0]),float(limits[1]))
+	# At its stop, a pull through the ring's play clacks, once until it runs back.
+	if goal != from+pull:
+		if value == goal and not bumped and absf(from+pull-goal) >= PLAY-.01:bumped = true;kit._play(id,"clack")
+	elif absf(goal-value) < PLAY/2:bumped = false
+	# At an end it goes all the way to its stop.
+	var ended := goal in [float(limits[0]),float(limits[1])]
+	var direction := int(signf(goal-value)) if absf(goal-value) > (0.0 if ended else .05) else 0
+	if direction != 0:
+		var refusal: String = machine.kit_error(id,direction)
+		if not refusal.is_empty():
+			if absf(goal-value) >= PLAY and not bumped:bumped = true;kit._refuse(id,direction,refusal)
+			pull = clampf(pull,value-from-PLAY,value-from+PLAY)
+			machine.kit_rate(id,0.0);return
+	# It runs home against its stop instead of easing up to it.
+	var reach := goal+(direction*2.0 if ended else 0.0)
+	machine.kit_rate(id,clampf((reach-value)*GAIN/float(spec.speed),-1.0,1.0) if direction != 0 else 0.0)
+
+## Every physics tick: the detent's clicks follow the load, whoever turns it;
+## the grip ring stays on the pin in hand.
+func pose(_delta: float) -> void:
+	var value: float = kit.machine.kit_value(id)
+	if value != last:
+		if floori(value/TICK) != floori(last/TICK):kit._play(id,"tick")
+		if value in [float(spec.range[0]),float(spec.range[1])] and pin >= 0:
+			kit._play(id,"thud");kit._play(id,"clunk",-4)
+			# The hand arrives with it: what it pulls on is the stop.
+			pull = value-from
+		last = value
+	if pin >= 0:
+		var camera: Camera3D = kit.game.camera
+		var at := _pin(pin)
+		_show_grip(Vector2(-1,-1) if camera.is_position_behind(at) else camera.unproject_position(at))
+
+## Review: what the ring sweeps from where it is now over its whole range, in
+## its root's frame: per sample, [part, size, frame] boxes along its arc and
+## round its pins.
+func swept() -> Array:
+	var out: Array = []
+	var value: float = kit.machine.kit_value(id)
+	# The machine's + way brings the operator's left side down.
+	for k in 10:
+		var turn := Basis(Vector3.BACK,deg_to_rad(lerpf(spec.range[0],spec.range[1],k/9.0)-value)*float(spec.get("down",1.0)))
+		var pieces: Array = []
+		for bearing in range(45,151,7):
+			var out_to := Basis(Vector3.BACK,deg_to_rad(bearing))
+			pieces.append(["RollRing",Vector3(.06,.10,.03),Transform3D(turn*out_to,turn*(out_to*Vector3(.86,0,.086)))])
+		for hand in HANDS:pieces.append(["Pins",Vector3(.04,.04,.14),Transform3D(turn,turn*(RigKit.at("roll_ring",hand).origin))])
+		out.append(pieces)
+	return out
+
+func _show_grip(at: Vector2) -> void:
+	var hud = kit.game.get("hud")
+	if hud != null and hud.has_method("show_grip"):hud.show_grip(at)

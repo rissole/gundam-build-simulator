@@ -874,6 +874,9 @@ func _sweep_handle(kit: Node, machine: Node, id: String) -> void:
 		return
 	var arm: Node3D = record.arm
 	var kind := str(spec.type)
+	if kit.own.has(id):
+		_sweep_own(kit,machine,id)
+		return
 	var rest := arm.transform
 	var poses: Array = []
 	match kind:
@@ -910,6 +913,25 @@ func _sweep_handle(kit: Node, machine: Node, id: String) -> void:
 	var entry := {"machine":str(machine.get("equipment_id")),"id":id,"type":kind,"samples":poses.size(),"hits":_unique(hits)}
 	if kind == "toggle" and machine.has_method("kit_pose"):entry["axis_hits"] = _sweep_toggle_axis(kit,machine,id)
 	mechanisms.append(entry)
+
+## A handle whose type keeps its own script says what it sweeps, in its root's
+## frame: [part, size, frame] per sample (rig_ring.gd, rig_chain.gd).
+func _sweep_own(kit: Node, machine: Node, id: String) -> void:
+	var record: Dictionary = kit.parts[id]
+	var excluded: Array[RID] = _excluded()
+	if record.has("post") and is_instance_valid(record.post):excluded.append(record.post.get_rid())
+	# What a ring turns, turns with it.
+	if kit.specs[id].type == "ring":
+		for node in kit.specs[id].mount.find_children("*","CollisionObject3D",true,false):excluded.append(node.get_rid())
+	var box := BoxShape3D.new()
+	var q := PhysicsShapeQueryParameters3D.new();q.collision_mask = game.WORLD_MASK;q.exclude = excluded;q.shape = box
+	var hits: Array = [];var samples: Array = kit.own[id].swept()
+	for k in samples.size():
+		for piece in samples[k]:
+			box.size = piece[1];q.transform = record.root.global_transform*piece[2]
+			for hit in space.intersect_shape(q,4):
+				hits.append({"t":snappedf(float(k)/maxf(1,samples.size()-1),.01),"part":str(piece[0]),"collider":bodies[_body_of(hit.collider)].id if _body_of(hit.collider) >= 0 else str(hit.collider),"name":_name(hit.collider)})
+	mechanisms.append({"machine":str(machine.get("equipment_id")),"id":id,"type":str(kit.specs[id].type),"samples":samples.size(),"hits":_unique(hits)})
 
 ## The bodies a toggle's kit_pose moves, posed open to closed.
 func _sweep_toggle_axis(kit: Node, machine: Node, id: String) -> Array:

@@ -37,7 +37,8 @@ ROUTINE = (
     'interaction_outline_test',
     'held_control_test',
     'foot_jig_input_test',  # The foot jig's hand controls by real input, foot_drives to the hand-off (tactile controls pilot).
-    'rig_control_kit_test',  # The rig control kit's five handle types worked through real input (tactile controls pilot).
+    'foot_prop_input_test',  # The core prop's hand chain by real input over its whole travel: PREP, then the hard stop at the pin line (K01-K04).
+    'rig_control_kit_test',  # The rig control kit's handle types worked through real input (tactile controls pilot).
     'hip_build_content_test',
     'hip_build_drive_test',
     'hip_order_freedom_test',
@@ -184,6 +185,7 @@ STAGED = {
     'hip_rig_look_inserts_test': 'pelvis',
     'hip_rig_clear_test': 'hip_frame',
     'foot_jig_input_test': 'foot_drives',
+    'foot_prop_input_test': 'actuator',
     'manual_pickup_cue_test': 'foot',
     'placement_approach_test': 'foot',
     'sole_placement_test': 'foot_sole',

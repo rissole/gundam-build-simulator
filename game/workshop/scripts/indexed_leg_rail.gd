@@ -5,9 +5,9 @@ extends CraneParticipant
 ## pallet while the holder stays parked; fixed towers at each bay stop tilt and
 ## raise the leg into the hip. Each control moves exactly one mechanism and sits
 ## beside it, as kit handles (leg_rig_panel.gd; rig redesign leg.md): a grab
-## handle on the foot clamp's fork arm, jog levers for the foot clamp lift, the
-## leg cart, each tower and each strongback's clamps, and selectors for the table
-## and each walkway. The turnover and the hip clamp are parked with no control.
+## handle on the foot clamp's fork arm, a hand chain for the foot clamp lift, jog
+## levers for the leg cart, each tower and each strongback's clamps, and selectors
+## for the table and each walkway. The turnover and the hip clamp are parked with no control.
 ## Controls refuse with one short reason; they never operate another machine. Model ownership
 ## changes only at a supported mount/unmount.
 signal changed
@@ -28,7 +28,7 @@ const LIFT_SPEED = .375
 const ROLL_SPEED = 20.0
 const TABLE_SPEED = .8
 const RELEASE_SPEED = .6
-const CARRIAGE_SPEED = .9
+const CARRIAGE_SPEED = 1.3
 const QUILL_SPEED = .3
 const HEAD_SPEED = .25
 const GALLERY_SPEED = .35
@@ -45,7 +45,7 @@ const MANUAL_COMMANDS = ["headstock:grip","headstock:park","support:under","supp
 	"table:hip","table:build","table:park","travel:bay","travel:home","rise","lower","clamps:release","clamps:grab","next_leg",
 	"carriage:lower","carriage:raise","clamps:grab_right"]
 ## The kit handles (leg_rig_panel.gd) and the rail actions each one runs: a jog
-## lever's [positive throw, negative throw]; a selector or grab handle its own.
+## lever's or chain's [positive, negative]; a selector or grab handle its own.
 const KIT = {"lift":["carriage+","carriage-"],"cart":["travel+","travel-"],"tower_left":["rise+","rise-"],"tower_right":["rise+","rise-"],
 	"clamps_left":["linkage-","linkage+"],"clamps_right":["linkage-","linkage+"]}
 ## Exact mechanical stops only.
@@ -453,6 +453,7 @@ func kit_status(id: String) -> String:return "stop" if KIT.has(id) and jog in KI
 func kit_value(id: String) -> float:
 	match id:
 		"clamp":return tail_quill/float(spec.tailstock.quill.engaged)
+		"lift":return tail_carriage
 		"table":
 			var x: float=table_goal if table_goal>=0 else index_x
 			var best: int=0
@@ -528,7 +529,7 @@ func manual_commands() -> Array:return MANUAL_COMMANDS
 func command_label(action: String, _task: String = "") -> String:
 	if action.begins_with("gallery_"):return "set it to "+action.get_slice(":",1).to_upper()
 	return {"headstock:grip":"close it","headstock:park":"open it","support:under":"push it in","support:away":"pull it back","support:open":"open it",
-		"carriage:lower":"lower it","carriage:raise":"raise it",
+		"carriage:lower":"haul it down with S","carriage:raise":"run it up with W",
 		"lift:up":"raise it","lift:down":"lower it","roll:180":"roll to 180","roll:0":"roll to 0",
 		"table:hip":"move it to the "+_detent_label(_lane_x()),"travel:bay":"drive it to the bay","rise":"raise it","clamps:release":"release",
 		"lower":"lower it","travel:home":"drive it to the table","table:build":"move it to the "+_detent_label(float(spec.station_x)),"clamps:grab":"grab","clamps:grab_right":"close them",

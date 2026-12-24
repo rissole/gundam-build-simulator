@@ -3,16 +3,62 @@ extends "res://tests/kit/rig_input_section.gd"
 ## input, from the foot_drives boundary to the hand-off: every handle is aimed
 ## from its stand with its name and verb on the prompt, refusals name one
 ## reason, and each handle is worked by holding E and moving the aim (levers,
-## toggles) or circling the mouse (the toe carriage wheel). The wheel winds the
-## forefoot onto its hinge (H03) with the view held; the prop lever lowers the
-## prop and kicks back at its stop (D04); the toe clamp opens and closes (D07);
-## the wheel stows the carriage (D08); the roll lever rolls the foot over and
-## back (P01, P10); the foot rig console's lift lever raises the sole support (R01); the rear
+## toggles), circling the mouse (the toe carriage wheel), pulling it (the roll
+## ring) or hauling with S and W (the core prop's chain). The wheel winds the
+## forefoot onto its hinge (H03) with the view held; the chain lowers the
+## prop, holds it part way, hauls it back up and stops at RETRACTED (D04; its
+## pin-line stop is foot_prop_input_test's); the toe clamp
+## opens and closes (D07); the wheel stows the carriage (D08); the roll ring
+## rolls the foot over and back pin by pin, the foot in the frame throughout
+## (P01, P10); the foot rig console's lift lever raises the sole support (R01); the rear
 ## clamps open and hand the foot over (R02). Long travel starts from the input,
 ## then its middle is supplied (the machine's at-rest state) and the last
 ## stretch is finished by hand again. Bench and part work is supplied. No check
 ## calls a machine's kit_* interface. Mechanical evidence only.
 var jig: Node
+
+## Rolls the foot all the way over (`way` +1: pins pulled down) or upright (-1:
+## pushed up) from the ring's stand, one haul after another. The foot follows
+## the hand, holds where it is let go, and what of it was in the frame when the
+## pin was caught stays there; the view turns with a part of the pull only.
+func roll_by_hand(way: float, label: String, stop: String) -> void:
+	var camera: Camera3D=game.camera;var size: Vector2=game.get_viewport().get_visible_rect().size
+	var framed:=func() -> Array:return range(6).filter(func(k):
+		var mark: Vector3=jig.foot_marks()[k]
+		return not camera.is_position_behind(mark) and Rect2(Vector2.ZERO,size).has_point(camera.unproject_position(mark)))
+	var hauls:=0;var least:=6;var quickest:=0.0
+	while jig.roll_stop()!=stop and hauls<6:
+		hauls+=1
+		var tag: String="%s, haul %d"%[label,hauls]
+		if not await take(jig,"roll",tag,"Haul"):return
+		var from: float=jig.roll_deg;var view: Vector3=camera.global_rotation
+		var kept: Array=framed.call();var lost: Dictionary={};var pace: Array=[from,0.0]
+		var watch:=func() -> void:
+			var now: Array=framed.call()
+			for k in kept:
+				if not k in now:lost[k]=jig.roll_deg
+			pace[1]=maxf(pace[1],absf(jig.roll_deg-pace[0])*Engine.physics_ticks_per_second);pace[0]=jig.roll_deg
+		var ticks: int=int(jig.kit.cues("roll").get("tick",0));var clacks: int=int(jig.kit.cues("roll").get("clack",0))
+		await pull(way*(34.0 if hauls!=2 else 20.0),24,90,watch)
+		var turned: float=(jig.roll_deg-from)*way
+		var tilt: float=rad_to_deg(camera.global_rotation.x-view.x)*-way
+		expect(lost.is_empty(),tag+": the foot stays in the frame, %d of 6 marks (lost %s)"%[kept.size(),lost])
+		expect((turned>15 or jig.roll_stop()==stop) and absf(camera.global_rotation.y-view.y)<.001 and tilt>=-.01 and tilt<=(turned+3)*.4,tag+": the foot rolls with the hand (%.1f degrees) and the view tips %.1f"%[turned,tilt])
+		least=mini(least,kept.size());quickest=maxf(quickest,pace[1])
+		if jig.roll_stop()!=stop:
+			expect(absf(turned-(34.0 if hauls!=2 else 20.0))<1.0 and int(jig.kit.cues("roll").get("tick",0))>=ticks+2,tag+": one haul carries it as far as the arm reaches, ticking")
+			# Let go in the middle of a pull: the ring holds it there.
+			await pull(way*-6.0,4,0);await let_go()
+			var held: float=jig.roll_deg
+			await frames(20)
+			expect(not jig.moving and jig.roll_deg==held and jig.roll_stop()=="between",tag+": let go, the foot holds at %.1f degrees"%held)
+		else:
+			expect(int(jig.kit.cues("roll").get("clunk",0))>=1 or int(jig.kit.cues("roll").get("thud",0))>=1,tag+": it lands on its stop")
+			await pull(way*10.0,6,4)
+			expect(jig.roll_stop()==stop and int(jig.kit.cues("roll").get("clack",0))==clacks+1,tag+": pulled on past the stop, it clacks once")
+			await let_go();await frames(4)
+			expect(not jig.moving and jig.kit.parts.roll.lamp_state==1,tag+": the lamp is green at the stop")
+	expect(jig.roll_stop()==stop and hauls<=5 and quickest<=20.5,label+": %d hauls reach %s degrees at up to %.1f a second, %d marks or more in the frame"%[hauls,stop,quickest,least])
 
 func run() -> void:
 	if not await begin("foot_drives"):finish("FOOT_JIG_INPUT");return
@@ -21,14 +67,18 @@ func run() -> void:
 	expect(jig.ring_seated() and jig.prop_stop()=="pin_line" and jig.carriage_stop()=="build" and jig.forefoot_on_carriage() and jig.toe_clamp_closed and jig.rear_clamps_closed,"foot_drives: the ring is pinned, the forefoot waits on the carriage at BUILD, both clamps shut")
 	expect(jig.controls().size()==5 and jig.controls().all(func(e):return str(e.action).begins_with("kit:")),"the jig offers its five hand controls and no panel keys")
 
-	# The roll lever's stand sees what the lever moves past the roll head
-	# (1.2 x 1.5 m): the west clamp beam along its length and the foot on it.
+	# The roll ring's stand sees what it turns past the roll head (1.2 x 1.5 m):
+	# the east clamp beam along its length and the foot on it.
 	var eye: Vector3=jig.kit.stand("roll")+Vector3(0,1.63,0)
-	var beam_x: float=float(jig.axis.x)-.7525
-	# Points just off the beam's outer (west) face and its top.
-	var marks: Array=[Vector3(beam_x-.06,.68,2.6),Vector3(beam_x-.06,.68,4.0),Vector3(beam_x-.06,.68,5.6),Vector3(beam_x,.78,3.0),Vector3(beam_x,.78,5.0),game.runtime.node("foot").global_position+Vector3(0,.3,0)]
+	var beam_x: float=float(jig.axis.x)+.7525
+	# Points just off the beam's outer (east) face and its top.
+	var marks: Array=[Vector3(beam_x+.06,.68,2.6),Vector3(beam_x+.06,.68,4.0),Vector3(beam_x+.06,.68,5.6),Vector3(beam_x,.78,3.0),Vector3(beam_x,.78,5.0),game.runtime.node("foot").global_position+Vector3(0,.3,0)]
 	var seen: Array=marks.filter(func(m):return game.targeting.can_see(m,[],false,.065,eye))
-	expect(seen.size()==marks.size(),"from the roll lever's stand the west beam and the foot are in sight past the roll head (%d of %d)"%[seen.size(),marks.size()])
+	expect(seen.size()==marks.size(),"from the roll ring's stand the east beam and the foot are in sight past the roll head (%d of %d)"%[seen.size(),marks.size()])
+	# The prop's chain keeps the ankle ring it raises in sight.
+	var from: Vector3=jig.kit.stand("prop")+Vector3(0,1.63,0)
+	var near:=Vector3(float(jig.axis.x)+.45,float(jig.spec.prop.stops.prep)+.1,float(jig.spec.prop.z))
+	expect(game.targeting.can_see(near,[],false,.065,from),"from the core prop chain's stand the ankle ring's near side at PREP is in sight")
 
 	# Refusals name one reason on the prompt.
 	await refused(jig,"kit:roll","Retract the core prop first.","roll with the prop up",true)
@@ -68,23 +118,26 @@ func run() -> void:
 		expect(not game.desktop_input.dragging() and not jig.moving and jig.kit.parts.carriage.lamp_state==1,"H03: let go, the view is yours, nothing moves, the lamp is green")
 		expect(cued,"H03: the manual cues the wheel")
 
-	# D04: the prop lever lowers the prop; it stops when let go and kicks back at its stop.
+	# D04: the chain runs the prop down (W), hauls it back up (S) and stops at
+	# RETRACTED.
 	for step in [func():return stages._foot_fill("foot",["H04","H05","H06"]),func():return stages._foot_bench("roll_drive","prep7","roll_drive"),func():return stages._foot_fill("foot",["D03"])]:
 		var error: String=step.call()
 		expect(error.is_empty(),"supplied hinge and roll drive work: "+error)
-	if await take(jig,"prop","D04 core prop","Move"):
-		var from: float=jig.prop_y
-		await throw(jig,"prop",-1.0,16)
-		expect(jig.prop_y<from-.02 and jig.moving,"D04: pressed down, the prop runs down (%.3f m)"%jig.prop_y)
-		await let_go();await frames(24)
-		var stopped: float=jig.prop_y
-		await frames(6)
-		expect(not jig.moving and jig.prop_y==stopped and jig.prop_stop()=="between" and absf(jig.kit.live.prop.theta)<.01,"D04: let go, the lever springs back and the prop stops where it is (%.3f m)"%stopped)
+	if not await chain(jig,"prop","D04 core prop",KEY_W,-1.0,"prop_y",30):finish("FOOT_JIG_INPUT");return
+	expect(jig.prop_stop()=="between","D04: let go midway, the prop stays between its stops (%.3f m)"%jig.prop_y)
+	if await take(jig,"prop","D04 core prop back up","Haul"):
+		var from_y: float=jig.prop_y
+		await haul(KEY_S,14)
+		expect(jig.prop_y>from_y+.02,"D04: hauled with S, the prop comes back up (%.3f -> %.3f m)"%[from_y,jig.prop_y])
+		await let_go();await frames(4)
 	await step_off()
-	await supply(jig,{"prop_y":.06})
-	if await take(jig,"prop","D04 core prop, last stretch","Move"):
-		await throw(jig,"prop",-1.0,30)
-		expect(jig.prop_stop()=="retracted" and jig.kit.grab.get("spent",false) and int(jig.kit.cues("prop").get("clunk",0))>=1,"D04: at RETRACTED the prop stops and the lever kicks back with a clunk")
+	await supply(jig,{"prop_y":.12})
+	if await take(jig,"prop","D04 core prop, last stretch","Haul"):
+		await haul(KEY_W,60)
+		expect(jig.prop_stop()=="retracted" and not jig.moving and int(jig.kit.cues("prop").get("clunk",0))>=1,"D04: at RETRACTED the prop stops with a clunk")
+		var clacks: int=int(jig.kit.cues("prop").get("clack",0))
+		await haul(KEY_W,6)
+		expect(jig.prop_stop()=="retracted" and int(jig.kit.cues("prop").get("clack",0))==clacks+1,"D04: run on past the end, the chain clacks once")
 		await let_go();await frames(4)
 		expect(not jig.moving and jig.kit.parts.prop.lamp_state==1,"D04: the prop lamp is green at its stop")
 
@@ -114,29 +167,14 @@ func run() -> void:
 		expect(jig.carriage_stop()=="stow" and not jig.moving,"D08: wound up to STOW (let go within 8 mm, it settles there): %.4f m"%jig.carriage)
 	expect(stages._foot_fill("foot",["E05"]).is_empty(),"supplied E05")
 
-	# P01, P10: the roll lever rolls the foot onto its side and back.
+	# P01, P10: the roll ring rolls the foot onto its side, pin by pin, and back.
 	expect(stages.stage_errors("foot_sole").is_empty(),"the sole stage starts "+str(stages.stage_errors("foot_sole")))
-	if await take(jig,"roll","P01 jig roll","Move"):
-		await throw(jig,"roll",1.0,20)
-		expect(jig.roll_deg>1.0 and jig.kit.grab.get("latched",0)==1,"P01: pushed over, the jig rolls (%.1f°) and the lever latches"%jig.roll_deg)
-		await let_go();await frames(24)
-		expect(not jig.moving and jig.roll_stop()=="between","P01: let go, the roll stops where it is")
-	await step_off()
-	await supply(jig,{"roll_deg":87.5})
-	if await take(jig,"roll","P01 jig roll, last stretch","Move"):
-		await throw(jig,"roll",1.0,30)
-		expect(jig.roll_stop()=="90" and jig.kit.grab.get("spent",false),"P01: at 90° it stops and the lever kicks back")
-		await let_go()
+	await roll_by_hand(1.0,"P01 roll ring","90")
 	# On its side, every handle riding the frame refuses with one reason (never a blank prompt).
 	for id in ["toe","clamps","carriage"]:
 		expect(jig.kit_error(id,0)=="Roll the foot upright first." and jig.action_error("kit:"+id)=="Roll the foot upright first.","at 90° the "+id+" handle says \"Roll the foot upright first.\" (got \""+jig.action_error("kit:"+id)+"\")")
 	expect(stages._foot_fill("foot",["P"]).is_empty(),"supplied sole pads")
-	await step_off()
-	await supply(jig,{"roll_deg":2.5})
-	if await take(jig,"roll","P10 jig roll","Move"):
-		await throw(jig,"roll",-1.0,30)
-		expect(jig.roll_stop()=="0" and jig.kit.grab.get("spent",false),"P10: pulled upright, it stops at 0° and kicks back")
-		await let_go()
+	await roll_by_hand(-1.0,"P10 roll ring","0")
 
 	# R01: the foot rig lift lever raises the sole support to the pads.
 	# Every handle glows when cued, the console's levers included (A6).

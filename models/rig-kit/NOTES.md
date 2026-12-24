@@ -1,7 +1,7 @@
 # Rig hardware kit
 
 The shared Blender kit from the [rig redesign](../../design/game/rig-redesign/README.md)
-("one Blender `build.py`", language.md B4/B5 and Part C). It holds the five hand
+("one Blender `build.py`", language.md B4/B5 and Part C). It holds the seven hand
 controls, their post and console, the shared fittings and the platform fittings.
 **The hand controls are in the game** (2026-12-23): `scripts/rig_controls.gd`
 draws every handle from these GLBs through `scripts/rig_kit.gd`; see
@@ -92,6 +92,11 @@ B4 budget in brackets where the language gives one.
 | `hand_wheel` | 0.40 × 0.45 × 0.26 | 1,492 (300–900) | Back of the flange bearing, on a vertical face. The axis is +Z, toward the player | `Wheel` at (0, 0, 0.135): `rotation.z`. Its child `Shaft` is the stub that runs back into the bearing: a wheel set closer to its face than 0.155 m leaves it out (the hub then meets the housing). **Clockwise as the player sees it is negative.** The spinner sits at 3 o'clock at rest. The pilot lamp stands on a bracket above the rim, at (0, 0.222, 0.036) tilted 15° up: a ray test sees it from 0.4–1.2 m on the axis and at 30° and 60° to it, with the wheel at rest or turned. The mount face needs no room above the flange: the bracket stands clear | `Hand` = spinner knob (0.185, 0, 0.085) in `Wheel` |
 | `toggle_clamp` (push) | 0.12 × 0.17 × 0.72 | 1,260 | Bottom of the base plate. The plunger pushes toward **−Z** | Over-centre slider-crank, see [Toggle clamps](#toggle-clamps). Rest: closed | `Hand` (0, −0.103, 0.282) in `Handle`, 0.30 m from the pivot |
 | `toggle_clamp_hold` (hold-down, T2) | 0.12 × 0.26 × 0.67 | 1,368 | Bottom of the base plate. The arm reaches toward −Z | Over-centre four-bar, see [Toggle clamps](#toggle-clamps). Rest: closed | `Hand` (0, −0.103, 0.282) in `Handle` |
+| `roll_ring` | 1.41 × 0.82 × 0.33 | 988 | On the roll axis, at the back of the yoke's hub plate. The operator is on +Z | The whole ring turns with the yoke. `RollRing` is the yellow arc of radius 0.86 (45° to 150°) with a steel tooth every 10°, its spokes and its flange; `Pins` the three graphite hand pins | `Hand_1..3` at 60°, 90° and 120°, 0.191 ahead of the flange |
+| `ring_pawl` | 0.29 × 0.15 × 0.08 | 452 | On the head plate's face, 0.43 out and 0.47 up from the roll axis. It stays put | None: the nose rides the ring's teeth. `Lamp` faces the operator | – |
+| `chain_wheel` | 0.40 × 0.35 × 0.34 | 1,068 | Back flange, on a vertical face. The axis is +Z | `Wheel` at (0, 0, 0.30) turns about Z; pitch radius 0.1432, ten links a turn | – (the strand) |
+| `chain_link` | 0.06 × 0.12 × 0.02 | 36 (`Link`), 24 (`LinkFar`) | Its centre, upright in XY | Pitch 0.09, every other link turned 90° about Y. `Link` is for the links in reach, `LinkFar` for the rest of the loop | The strand hangs at x = ±0.1432 |
+| `wall_lamp` | 0.09 × 0.14 × 0.08 | 336 | Back plate, on a vertical face | `Lens` looks along +Z. For a control whose own body has no place for a lamp | – |
 
 Notch angles for the selectors:
 - `selector_table`: **γ = −25°, +8.33°, +25°**. From the stand, left to right,
@@ -192,13 +197,12 @@ toward the player. Mount them on a bracket at an edge, as foot.md places H4/H5.
 `game/workshop/assets/rig-kit/` (copies of `output/`): after a rebuild, copy
 the changed ones there and run `./play.command --headless --editor --import --quit`
 from the repository root. `rig_handle_models_test` (routine) holds every handle
-with its post and lamp to 1,500 triangles and 4 draw calls (a toggle clamp: 5),
+with its post and lamp to 1,500 triangles and 4 draw calls (a toggle clamp: 5; a
+hand chain: 2,000 in 5, plus 3,200 for the links out of reach, one MultiMesh),
 its hand to the spec's own point, and something solid under every base.
 
 - **Budget exception (lead, 2026-12-23): a floor post with its hose pair and
-  duct may reach 1,900 triangles.** Two have them: the foot cradle's Core prop
-  (1,680; its duct is the cradle's own, spec `"duct":false`) and the leg rig's
-  table lever (1,756).
+  duct may reach 1,900 triangles.** The leg rig's table lever has them (1,756).
 - **The machine's lever length wins.** A spec's `at` is the pivot and `length`
   the hand's distance from it; the kit's `Lever` is stretched to end in the
   `Knob`, which sits at that length. Pivots and hand points are read from
@@ -223,6 +227,8 @@ its hand to the spec's own point, and something solid under every base.
   | hand wheel | `hand_wheel`; `Wheel` (with `Shaft` at the kit's depth) | the flange on the machine's face, 0.155 m behind the rim or, with the spec's `standoff`, as close as 0.06 (hip stands: 0.07); a plain steel rod stands for the screw |
   | toggle | `toggle_clamp` with `Handle`, `Link`, `Plunger` posed from the table above | the base on the machine's block |
   | grab | `grab_handle`, its bar along the path or square to it and fitted to the face (`across`, `span`: the leg rig's fork arm); `brace_slide`'s `Handle` on a leg brace; `lock_pin`'s `Pin` on the hip's plugs and lock pins; `t_bar` on the hip keel drawer's pull arm; `status_lamp` where the handle has a lamp | the member it moves |
+  | ring (`rig_ring.gd`) | `roll_ring` (`Pins` under the grip) and `ring_pawl` | the turning part itself; the pawl on the fixed plate behind it |
+  | chain (`rig_chain.gd`) | `chain_wheel`, `chain_link` (the links in reach are one mesh under the grip, the rest a MultiMesh) and `wall_lamp` | the machine's own bevel box, or a plain column with a bevel box at its head (spec `post`) |
 
 - **Not used yet:** `jog_lever` (its lamp sits where a standing operator does
   not see it), `console_pedestal` (the foot rig's levers are longer and

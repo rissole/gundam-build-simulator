@@ -5,7 +5,7 @@ extends "res://tests/kit/rig_input_section.gd"
 ## refuses while the foot rig carries the foot; the foot rig console's levers
 ## dock the foot (lift, drive, turn: each moves while held and stops when let
 ## go; the turn's arrival seats the foot); after the supplied shin the foot
-## clamp lift's lever lowers the carriage and the fork's handle pushes onto the
+## clamp lift's chain lowers the carriage and the fork's handle pushes onto the
 ## pallet (T05), then the levers back the foot rig off and send it home;
 ## mid-build refusals; after the supplied fork, beam and hip cylinders, the
 ## dock page (fork handle back, table selector, walkway selector, leg cart
@@ -92,7 +92,7 @@ func run() -> void:
 	if not supply_member("left_leg","shin"):finish("LEG_RIG_INPUT");return
 	await refused(carrier,"kit:drive","Push the foot clamp in first.","shin bolted: drive waits for the foot clamp",true)
 	expect(rail.action_error("kit:clamp")=="Lower the foot clamp lift first.","shin bolted: the fork, parked high, waits for the carriage: "+rail.action_error("kit:clamp"))
-	if not await lever(rail,"lift","T05: foot clamp lift down",-1.0,"tail_carriage"):finish("LEG_RIG_INPUT");return
+	if not await chain(rail,"lift","T05: foot clamp lift down",KEY_S,-1.0,"tail_carriage"):finish("LEG_RIG_INPUT");return
 	await step_off()
 	await supply(rail,{"tailstock":"lowered"})
 	if not await slide(rail,"clamp",1.0,"T05: foot clamp in","Push"):finish("LEG_RIG_INPUT");return
@@ -212,7 +212,7 @@ func run() -> void:
 	expect(not rail.tail_latched,"pulled open, the fork lets the pallet go to the foot rig")
 	await step_off()
 	await supply(rail,{"tailstock":"lowered"})
-	if not await lever(rail,"lift","recovery: foot clamp lift up",1.0,"tail_carriage"):finish("LEG_RIG_INPUT");return
+	if not await chain(rail,"lift","recovery: foot clamp lift up",KEY_W,1.0,"tail_carriage"):finish("LEG_RIG_INPUT");return
 	await step_off()
 	await supply(rail,{"tailstock":"open"})
 	for step in [["turn",2.0,"recovery: turn back"],["drive",1.0,"recovery: drive home"],["lift",0.0,"recovery: lift down to HANDOVER"]]:

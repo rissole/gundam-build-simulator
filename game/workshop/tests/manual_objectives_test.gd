@@ -329,7 +329,7 @@ func run() -> void:
 	for objective in handoff.objectives:handoff_text.append(Objectives.text(game,"left_leg",objective))
 	# The console's levers back the foot rig off, lower it under the clamp and
 	# send it home, one mechanism a row.
-	expect(handoff_text==["Foot clamp lift: lower it","Foot clamp: push it in","Foot rig drive: back off","Foot rig lift: down under the clamp","Foot rig turn: back","Foot rig drive: home","Foot rig lift: down"],"hand-off text names each physical control, got "+str(handoff_text))
+	expect(handoff_text==["Foot clamp lift: haul it down with S","Foot clamp: push it in","Foot rig drive: back off","Foot rig lift: down under the clamp","Foot rig turn: back","Foot rig drive: home","Foot rig lift: down"],"hand-off text names each physical control, got "+str(handoff_text))
 	var seat := page_named(definitions.pelvis.manual,"Seat the leg in the hip assembly")
 	var seat_text: Array[String] = []
 	for objective in seat.objectives:seat_text.append(Objectives.text(game,"pelvis",objective))
@@ -402,7 +402,7 @@ func run() -> void:
 	expect(not recovery.is_empty() and not definitions.right_leg.manual.any(func(step):return str(step.title)=="Recover the sole pallet"),"the left leg alone has the pallet recovery page")
 	var recovery_text: Array[String] = []
 	for objective in recovery.get("objectives",[]):recovery_text.append(Objectives.text(game,"left_leg",objective))
-	expect(recovery_text==["Foot clamp: push it in","Foot rig lift: up","Foot rig drive: to the leg rig","Foot rig turn: under the pallet","Foot rig lift: up to the pallet","Foot rig drive: onto the pallet","Foot clamp: open it","Foot clamp lift: raise it","Foot rig turn: back","Foot rig drive: home","Foot rig lift: down to handover"],"recovery text names every physical control, got "+str(recovery_text))
+	expect(recovery_text==["Foot clamp: push it in","Foot rig lift: up","Foot rig drive: to the leg rig","Foot rig turn: under the pallet","Foot rig lift: up to the pallet","Foot rig drive: onto the pallet","Foot clamp: open it","Foot clamp lift: run it up with W","Foot rig turn: back","Foot rig drive: home","Foot rig lift: down to handover"],"recovery text names every physical control, got "+str(recovery_text))
 	var has_next_leg := false
 	for objective in releases[1].objectives:
 		if str(objective.get("command","")) in ["next_leg","clamps:grab_right"]:has_next_leg=true

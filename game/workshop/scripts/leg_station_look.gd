@@ -7,9 +7,9 @@ extends RefCounted
 ## group cuts another (leg_station_look_test).
 ##
 ## Groups, one draw call each (rig_builder.gd) unless noted:
-## - Portal: two channel legs on anchored base plates, crosshead, gearmotor with
-##   line shafts to both screws, conduits, the lift lever's shelf, the table's
-##   two floor slots, the lane rails to the bay and the table lever's duct.
+## - Portal: two channel legs on anchored base plates, crosshead, the hand
+##   chain's bevel box and the line shaft to both screws, the table's two floor
+##   slots, the lane rails to the bay and the table lever's duct.
 ## - LeadScrews (one MultiMesh): they turn as the carriage runs.
 ## - Carriage: beam, nuts and shoes in the legs' channels, the roll drive.
 ##   Face (rolls): faceplate and the two arm sleeves. Slides: both arms with
@@ -147,13 +147,13 @@ func _portal() -> void:
 				for x: float in [a+.05,b-.05]:kit.bolt(Vector3(x0+side*x,y,z),out,1.7)
 		for z: float in [z0+.055,z1-.055]:
 			kit.gusset("head_haunch_"+s,Vector3(x0+side*a,under+.05,z),Vector3(-side,0,0),Vector3.DOWN,.34,.34,.03,"frame","head_beam")
-		# Line shaft from the gearbox to the bevel box over each screw.
+		# A bevel box over each screw, the line shaft between them.
 		_s("bevel_box_"+s,x0,side,Vector2(SCREW.x-.12,SCREW.x+.12),Vector2(top+.02,top+.25),Vector2(zc-.12,zc+.12),"frame","head_cap_"+s)
 		for dz: float in [-.09,.09]:
 			for dx: float in [-.09,.09]:kit.bolt(Vector3(sx+dx,top+.25,zc+dz),Vector3.UP,1.2)
-		var sy := top+.14
-		kit.tube("line_shaft_"+s,Vector3(x0+side*.18,sy,zc),Vector3(x0+side*(SCREW.x-.12),sy,zc),.026,"metal","gearbox",10)
-		for x: float in [.25,SCREW.x-.19]:kit.tube("shaft_coupling_"+s,Vector3(x0+side*(x-.045),sy,zc),Vector3(x0+side*(x+.045),sy,zc),.05,"grip","line_shaft_"+s,10)
+		var sy: float = top+RigPanel.LINE_SHAFT
+		kit.tube("line_shaft_"+s,Vector3(x0,sy,zc),Vector3(x0+side*(SCREW.x-.12),sy,zc),.026,"metal","bevel_box_"+s,10)
+		for x: float in [.045,SCREW.x-.19]:kit.tube("shaft_coupling_"+s,Vector3(x0+side*(x-.045),sy,zc),Vector3(x0+side*(x+.045),sy,zc),.05,"grip","line_shaft_"+s,10)
 		_s("shaft_block_"+s,x0,side,Vector2(.86,.94),Vector2(top,top+.20),Vector2(zc-.07,zc+.07),"foundation","head_plate")
 	# Crosshead: a box girder between the castings, stiffened both faces.
 	kit.span("head_beam",Vector3(x0-a+.05,under+.05,z0+.05),Vector3(x0+a-.05,top-.03,z1-.05),"frame","head_cap_w")
@@ -161,19 +161,12 @@ func _portal() -> void:
 		kit.span("head_plate",Vector3(x0-a+.05,y.x,z0),Vector3(x0+a-.05,y.y,z1),"frame","head_beam")
 	for x: float in [-1.05,-.35,.35,1.05]:
 		for z: float in [z0+.025,z1-.025]:kit.block("head_rib",Vector3(x0+x,(under+.05+top-.03)/2,z),Vector3(.025,.32,.05),"frame","head_beam")
-	# Gearmotor over the middle: gearbox, finned motor beside its shaft.
-	kit.box("gearbox",Vector3(x0,top+.15,zc-.04),Vector3(.36,.30,.42),"frame","head_plate",Basis.IDENTITY,.02)
-	kit.tube("gearbox_cover",Vector3(x0,top+.15,zc-.25),Vector3(x0,top+.15,zc-.275),.10,"foundation","gearbox",14)
-	for k in 6:
-		var turn := TAU*k/6
-		kit.bolt(Vector3(x0+cos(turn)*.08,top+.15+sin(turn)*.08,zc-.275),Vector3.FORWARD)
-	var my := top+.17;var mz := zc-.21
-	kit.tube("lift_motor",Vector3(x0-.18,my,mz),Vector3(x0-.66,my,mz),.105,"foundation","gearbox",14)
-	for k in 7:kit.tube("lift_motor_fin",Vector3(x0-.24-k*.05,my,mz),Vector3(x0-.258-k*.05,my,mz),.125,"foundation","lift_motor",14)
-	kit.tube("lift_motor_cowl",Vector3(x0-.60,my,mz),Vector3(x0-.69,my,mz),.13,"frame","lift_motor",14)
-	kit.block_span("lift_motor_foot",Vector3(x0-.50,top,mz-.07),Vector3(x0-.26,my-.09,mz+.07),"foundation","head_plate")
-	kit.span("motor_box",Vector3(x0-.08,top+.06,zc+.17),Vector3(x0+.08,top+.22,zc+.27),"foundation","gearbox")
-	_lift_lever(a,b,zc,under,top)
+	# The hand chain's shaft comes in square to the line shaft, through a bevel
+	# box on the left casting (leg_rig_panel.gd carries its wheel).
+	var wheel: Vector3 = RigPanel.lift_wheel(spec)
+	var box_in: float = x0-SCREW.x-.12
+	kit.span("chain_box",Vector3(wheel.x-.07,top+.02,zc-.07),Vector3(box_in,top+.25,wheel.z-RigControls.OWN.chain.CHAIN_OUT),"frame","head_cap_w")
+	for z: float in [zc-.02,wheel.z-RigControls.OWN.chain.CHAIN_OUT-.05]:kit.bolt(Vector3(wheel.x,top+.25,z),Vector3.UP,1.2)
 	# Right leg, south face: the carriage chain's tray, fixed end and duct up.
 	var cz := z0+float(CHAIN.z)
 	kit.block_span("chain_tray",Vector3(x0+a+.002,1.98,z0-.012),Vector3(x0+b-.005,CHAIN.top+.10,z0),"foundation","leg_flange_s_e")
@@ -186,27 +179,6 @@ func _portal() -> void:
 	var held: Array = []
 	for side in [-1,1]:held.append({"id":"lead_screw_"+_tag(side),"xf":Transform3D(Basis.IDENTITY,Vector3(x0+side*SCREW.x,.20+length/2,zc)),"size":Vector3(SCREW.r*2.5,length,SCREW.r*2.5),"carried_by":"screw_foot_seal_"+_tag(side),"role":"screw"})
 	screws.set_meta("platform_kit_pieces",held)
-
-## Lever ② on the left leg: a bolted pad, the shelf under its valve block, its
-## hoses into a gland box and the conduits on up to the motor.
-func _lift_lever(a: float, b: float, zc: float, under: float, top: float) -> void:
-	var seat: float = RigPanel.LIFT_SEAT
-	_s("lift_pad",x0,-1,Vector2(b-.025,b-.004),Vector2(.44,1.22),Vector2(zc-.15,zc+.15),"foundation","leg_web_w")
-	_s("lift_shelf",x0,-1,Vector2(b-.004,b+.175),Vector2(seat-.025,seat),Vector2(zc-.10,zc+.10),"foundation","lift_pad")
-	for z: float in [zc-.075,zc+.075]:
-		kit.gusset("lift_gusset",Vector3(x0-b+.004,seat-.025,z),Vector3.LEFT,Vector3.DOWN,.16,.17,.018,"foundation","lift_pad")
-	for y: float in [.49,1.17]:
-		for z: float in [zc-.11,zc+.11]:kit.bolt(Vector3(x0-b+.004,y,z),Vector3.LEFT,1.4)
-	_s("lift_gland",x0,-1,Vector2(b-.025,b+.06),Vector2(1.26,1.40),Vector2(zc+.13,zc+.25),"foundation","leg_web_w")
-	for k in 2:
-		var z := zc+.17+k*.042;var x := x0-b-.032
-		kit.polyline("lift_hose%d"%k,[Vector3(x,1.26,z),Vector3(x,seat+.05+k*.035,z),Vector3(x-.03,seat+.05+k*.035,zc+.077)],.011,"pad","lift_gland")
-		var cx := x0-b-.037;var cy := top+.058
-		kit.polyline("conduit%d"%k,[Vector3(cx,1.40,z),Vector3(cx,cy-.05,z),Vector3(cx+.05,cy,z),Vector3(x0-.12,cy,z),Vector3(x0-.08,top+.10,z)],.014,"pad","lift_gland")
-	for y: float in [1.9,3.0,4.1,5.2]:
-		_s("conduit_clip",x0,-1,Vector2(b-.025,b+.055),Vector2(y,y+.035),Vector2(zc+.15,zc+.232),"grip","leg_web_w",true)
-	for x: float in [1.2,.55]:
-		kit.block("conduit_clip",Vector3(x0-x,top+.036,zc+.191),Vector3(.035,.072,.082),"grip","head_plate")
 
 ## What lies in the floor: the table's two slots, the lane rails to the bay
 ## with their end stops, and the table lever's duct to the nearer slot.

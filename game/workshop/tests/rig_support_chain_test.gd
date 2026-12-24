@@ -29,18 +29,18 @@ const PlatformKit = preload("res://scripts/platform_kit.gd")
 ## structure table, design/game/rig-redesign/foot.md; the leg rig: its holding
 ## equipment, leg.md, which leg_holder_look_test walks in its other states; the
 ## hip rig, hip.md, which hip_rig_look_test walks in its other states).
-const REQUIRED := {"foot_jig":["head_grout","head_base","head_column","head_gusset_w","roll_bracket","roll_hose0_0","roll_hose1_7","head_rail_w","head_rail_e",
+const REQUIRED := {"foot_jig":["head_grout","head_base","head_column","head_gusset_w","head_rail_w","head_rail_e",
 	"head_block_w0","head_plate","ring_stator","ring_rotor","yoke_hub","yoke_web","yoke_wing_w","yoke_cross","yoke_gusset_w","beam_w","beam_e",
 	"beam_haunch_w","beam_haunch_e","beam_rail_w","beam_rail_e","stow_stop_w","stow_stop_e","jaw_slide_w0","jaw_slide_e1","jaw_bar_w","jaw_bar_e",
 	"rear_jaw_w0","rear_jaw_e1","jaw_plunger","clamp_hanger_w0","clamp_shaft_w","clamp_shaft_e","clamp_arm_jaw_w","clamp_arm_yoke_e","clamp_rod_w","clamp_rod_e","clamp_crank",
 	"carriage_gearbox","lead_screw","screw_bearing","toe_block_w0","toe_block_e1","toe_upstand_w","toe_tube_n","toe_tube_s","toe_nut",
-	"prop_collar_n","prop_cylinder","prop_ram","prop_crosshead","prop_plate","prop_duct","pit_plate_0","pit_nosing_w","table_leg_00","table_shelf","table_top","table_mat"],
+	"prop_collar_n","prop_jack","prop_screw","prop_crosshead","prop_plate","prop_shaft_box","prop_shaft","prop_shaft_cover","pit_plate_0","pit_nosing_w","table_leg_00","table_shelf","table_top","table_mat"],
 	"leg_rig":["beam","beam_end_foot","trunnion_flange","trunnion_housing","trunnion_end","lug_outer","lug_inner","root_pin","cylinder_base","valve_block","beam_hose_0",
 	"strut","strut_tongue","crank_pin","head_roof","head_collar_a","pin_housing","nose_stage_0","nose_stage_4","nose_pad","nose_pin","fold_barrel","fold_rod",
 	"tower_grout","tower_base","tower_column","tower_gusset","guide_rail_0","lift_screw","lift_gearbox","lift_motor","tower_conduit_0","guide_block","carriage_plate","carriage_band","slew_ring","slew_rotor","lock_sleeve_y0","lift_nut",
 	"track_plinth","track_rail_0","track_buffer_0","clamp_wheel","clamp_chassis","clamp_mast","clamp_inner_mast","ram_guide_foot","clamp_ram","clamp_rack","cup_bearing","cup_shell","cup_liner",
 	"leg_base_w","leg_base_e","leg_web_w","leg_flange_s_e","leg_gusset_w","leg_rail_e","leg_stop_w","screw_foot_w","lead_screw_w","lead_screw_e","head_cap_w","head_beam",
-	"head_haunch_e","gearbox","lift_motor","line_shaft_w","bevel_box_e","lift_shelf","conduit0_0","chain_anchor","chain_loop","carriage_beam","carriage_nut_w","carriage_shoe_e",
+	"head_haunch_e","chain_box","line_shaft_w","bevel_box_e","shaft_block_w","chain_anchor","chain_loop","carriage_beam","carriage_nut_w","carriage_shoe_e",
 	"spindle_ring","face_plate","sleeve_web_w","slide_w","slide_cheek_e","latch_bolt_w","slot0","slot1_stop","lane_left_w","lane_right_e_stop","table_duct",
 	"table_base","table_edge_s","table_rail_w","cart_wheel_s_w","cart_axle_n_e","cart_member_w","cart_cross","cart_motor_e","cart_seat0_w","cart_seat1_e_liner","clamp_arm_w","clamp_seat_e",
 	"GalleryL_girder","GalleryR_ram_head0","GalleryL_ram0_sleeve","GalleryR_ram1_stage1","GalleryL_ram1_stage2","GalleryR_leaf0","GalleryL_edge0_rail","GalleryL_lever_block","GalleryR_stair_stringer1","GalleryL_endbar","GalleryR_headbar"],

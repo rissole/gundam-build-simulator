@@ -17,9 +17,13 @@ again ([finding](#look-pass-finding-2026-12-23-neither-fold-fits-pallet-1)).
 **Handle models (2026-12-23):** the five cradle handles and the foot rig's console with its
 three levers are the rig-kit models
 ([checklist](../robot-workshop-playtest-checklist.md#handle-kit-models--2026-12-23)), each
-bolted to what the cradle's look draws for it: the roll lever's block on its mounting plate,
-the wheel's flange on the gearbox's face, the toggles on their posts, the prop's post at the
-end of its floor duct, the console's conduit in the floor duct's gland box.
+bolted to what the cradle's look draws for it: the wheel's flange on the gearbox's face, the
+toggles on their posts, the console's conduit in the floor duct's gland box.
+
+**Levers replaced (2026-12-24):** H1 is the roll ring and H2 the hand chain
+([controls.md](controls.md#accepted-controls) owns both); where this file says roll lever or
+prop lever, read those. The prop is now a screw (Ø160) out of a jack in the pit, driven by a
+shaft down the chain's post and under a floor cover, not a hydraulic ram.
 
 **Look built 2026-12-23:** every row of the
 [foot rig](#foot-rig) and [sole pallets](#sole-pallets) tables, drawn by
@@ -382,11 +386,10 @@ the foot rig's drawn pieces, at each toe carriage stop. What differs from the ta
   plate as it passes through the floor today. The plate is four deck panels inside the 50 mm
   nosing (y 0.003–0.016 over x 13.0–15.2, z 2.65–7.25). If the foot rig's lift deck is drawn
   at floor level it will coincide with it.
-- **The prop is a round steel ram (Ø160) with a yellow crosshead** under the pad plate, not a
-  0.25 square yellow column: the ram is the prop's visible actuator (language B3 rule 5). It
-  comes up through a dark well inside a deep slate coaming round the pads. Only the head of its
-  cylinder is drawn, hung under the coaming below the floor where it can't be seen: a 1.74 m
-  stroke doesn't fit a single-stage cylinder in a 1.8 m pit.
+- **The prop is a round steel screw (Ø160) with a yellow crosshead** under the pad plate, not a
+  0.25 square yellow column: the screw is the prop's visible actuator (language B3 rule 5). It
+  comes up through a dark well inside a deep slate coaming round the pads, out of a screw jack
+  hung under the coaming below the floor.
 - **The pit is shared with the foot rig** (its look, below). The coaming is a 6 mm plate curb
   40 mm high: the pallet's centre opening and the rig's cradle rise round it (side members 9 mm
   outside, back-bolt housings 2 mm behind its south wall), and the bogie's belly passes 20 mm
@@ -399,16 +402,13 @@ the foot rig's drawn pieces, at each toe carriage stop. What differs from the ta
   are the hangar's own.
 - **Blockout boxes:** the kit table's and the pit's blockout pieces are `"hidden"` in the layout
   (the table's still collides).
-- **Prop post hoses:** the look draws the floor duct cover from the pit nosing to the post's
-  base plate. The post body and the hoses down its back belong to the handle kit's post, which
-  stands under the lever's valve block, 0.13 m west of the pivot: the look reads the base
-  from the kit, so the handles are built first.
+- **Prop drive:** the look draws the shaft down the side of the chain's post (it turns with the
+  chain), the bevel box at its foot and the cover over the shaft from there to the pit nosing.
+  The post, its head box and the chain wheel are the handle kit's.
 - **Jaw and pad faces are whole black blocks** in yellow holders (the jaws keep their exact
   layout size, which the clearance tests read).
 - **Kit fittings used:** `slewing_ring` and `rail_carriage` only. The lead screw (one raised
-  thread, turning with the wheel), its gearbox, bearing block and nut, and the valve block's
-  mounting plate are drawn here; the valve block itself, with its back plate and gussets, is
-  the lever's (rig kit), and the roll hoses start at its two ports.
+  thread, turning with the wheel), its gearbox, bearing block and nut are drawn here.
 - **Folded (still automatic):** the beam frame sinks under the floor as before. The rotor and
   the yoke's hub plate stay on the ring, so the head reads as an empty faceplate.
 

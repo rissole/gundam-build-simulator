@@ -6,12 +6,14 @@ extends "res://tests/kit/harness.gd"
 ##    outline show it; on a jog lever or selector that is the knob alone;
 ## 2. the aim point is the spec's own: a lever's hand `length` from its pivot
 ##    `at` on the spec's arc, a wheel's rim at 0.7 of its radius, a pin on its
-##    path; and the kit model's `Hand` is within 5 mm of it (a pin's ring
+##    path, the roll ring's pins on its circle, a hand chain's strand; and the kit model's `Hand` is within 5 mm of it (a pin's ring
 ##    stands PIN_OUT along the pin, clear of its bore);
 ## 3. the manual's cue cone stands over the aim point, within the aim radius;
 ## 4. the handle with its post, seat and lamp is at most 1,500 triangles
-##    (1,900 on a floor post with its hose pair and duct) and 4 draw calls (a
-##    toggle clamp's linkage takes 5); a console's cabinet is shared by its
+##    (1,900 on a floor post with its hose pair and duct; 2,000 for a hand
+##    chain's wheel, post, lamp and reach) and 4 draw calls (a toggle clamp's
+##    linkage takes 5, a chain's turning wheel too); a chain's far links are one
+##    MultiMesh of at most 3,200 triangles; a console's cabinet is shared by its
 ##    levers and counted once, on its own;
 ## 5. nothing in it is a placeholder primitive: every mesh is a kit model's or
 ##    a kit shape's;
@@ -26,6 +28,8 @@ const TRIANGLES := 1500
 const HOSED := 1900
 const DRAWS := 4
 const TOGGLE_DRAWS := 5
+const CHAINED := 2000
+const CHAIN_LINKS := 3200
 const HAND := .005
 const KNOB := .08
 var game: Node
@@ -73,8 +77,13 @@ func run() -> void:
 						expect(body.triangles<=TRIANGLES and body.draws<=1,"%s console cabinet: %d triangles, %d draw calls"%[machine.equipment_id,body.triangles,body.draws])
 				else:_meshes(holder,pieces)
 			var total:=_count(pieces)
-			var draws: int=TOGGLE_DRAWS if kind=="toggle" else DRAWS
-			var limit: int=HOSED if spec.get("hoses",false) else TRIANGLES
+			var draws: int=TOGGLE_DRAWS if kind in ["toggle","chain"] else DRAWS
+			var limit: int=CHAINED if kind=="chain" else (HOSED if spec.get("hoses",false) else TRIANGLES)
+			if kind=="chain":
+				var links: MultiMesh=kit.own[id].chain.multimesh
+				var far: int=links.instance_count*links.mesh.get_faces().size()/3
+				expect(far<=CHAIN_LINKS,label+": %d links out of reach, %d triangles, at most %d"%[links.instance_count,far,CHAIN_LINKS])
+				total.draws+=1
 			expect(total.triangles<=limit,label+": %d triangles, at most %d"%[total.triangles,limit])
 			print("RIG_HANDLE_MODELS %s: %d triangles, %d draw calls"%[label,total.triangles,total.draws])
 			expect(total.draws<=draws,label+": %d draw calls, at most %d"%[total.draws,draws])
@@ -96,6 +105,12 @@ func _aim(kit, id: String, label: String, aim: Vector3, moving: Array) -> void:
 		var rim: Vector3=pivot*Vector3(0,float(spec.radius if spec.has("radius") else .2)*.7,0)
 		expect(aim.distance_to(rim)<=.001,label+": aimed at its rim, 0.7 of its radius above the hub (%.3f m off)"%aim.distance_to(rim))
 		return
+	if kind=="ring":
+		var at: Vector3=pivot.affine_inverse()*aim
+		expect(absf(Vector2(at.x,at.y).length()-.86)<=.001 and at.y>.7,label+": aimed at a pin on its circle, 0.86 m from the roll axis (%s)"%at)
+	if kind=="chain":
+		var at: Vector3=pivot.affine_inverse()*aim
+		expect(absf(at.x-float(spec.side)*kit.OWN.chain.RADIUS)<=.001 and absf(at.z)<=.001 and -at.y>=float(spec.hands[0]) and -at.y<=float(spec.hands[1]),label+": aimed at the hauling strand, in reach (%s)"%at)
 	if kind in ["jog","selector","toggle"]:
 		var angle:=0.0
 		match kind:

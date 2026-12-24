@@ -61,7 +61,9 @@ Stage setup (`--stage`) still drives the console's movement commands from code.
 **Rig control kit (tactile controls pilot).** The foot jig and the foot rig are
 worked by hand: `scripts/rig_controls.gd` builds data-driven handles (jog lever,
 selector, hand wheel, toggle clamp, grab handle) that you hold E on and move
-(the wheel: circle the mouse). The machine answers through `kit_error`,
+(the wheel: circle the mouse). Two types keep their own script: the roll ring
+(`rig_ring.gd`: pull its pins with the mouse) and the hand chain
+(`rig_chain.gd`: S hauls, W runs back, you stand still). The machine answers through `kit_error`,
 `kit_at_end`, `kit_rate`, `kit_status`, `kit_value`, `kit_goal`, `kit_set`,
 `kit_select`, `kit_lamp` and optionally `kit_pose`; its controls are
 `"kit:<id>"` entries. Sounds are synthesized in `scripts/rig_sounds.gd`.

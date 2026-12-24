@@ -47,6 +47,8 @@ World metres, x east, y up, z towards the gantry. Positions are measured against
   haul. Let go, catch the next pin. Three hauls make the 90°. Pushing up rolls it back.
 - A pawl ticks every 10°. Letting go holds the foot where it is.
 - Speed about 20°/s at most (11.25 before). The Foot roll lever goes.
+- **Built 2026-12-24** (`scripts/rig_ring.gd`): ring at z 2.01 (on the yoke's hub plate), stand
+  (15.4, 1.0), 20°/s, called Foot roll. The motor went; the slewing ring keeps its brake box.
 
 ### Hand chain: core prop and foot clamp lift
 
@@ -57,6 +59,11 @@ World metres, x east, y up, z towards the gantry. Positions are measured against
   pin line. The Core prop lever goes.
 - **Foot clamp lift (3.25 m):** chain at (12.1, 7.7), stand (11.45, 7.95). S lowers the clamp.
   The Foot clamp lift lever goes.
+- **Built 2026-12-24** (`scripts/rig_chain.gd`). Core prop: post (16.05, 4.95), chain at x 16.40 (0.05 m
+  further out, so the post keeps 0.5 m from the rolled foot),
+  stand (17.1, 5.3), up to 0.5 m/s (0.25 before). Foot clamp lift: hauling strand at (12.10, 7.72),
+  stand (11.45, 7.95), up to 1.3 m/s (0.9 before); the crosshead's motor went, and the chain
+  drives its line shaft.
 
 ### Ride board: leg cart
 

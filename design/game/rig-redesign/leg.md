@@ -6,6 +6,10 @@
 Plan view: [sketch.svg](sketch.svg) (to scale; the numbers match the controls table).
 Follows `language/language.md` (binding), `controls/controls.md` and `visual/floating.json`.
 
+**Lever ② replaced (2026-12-24):** the Foot clamp lift is a hand chain down the portal's left leg
+([controls.md](controls.md#accepted-controls) owns it). It drives the crosshead's line shaft, so
+the gearmotor, the lever's shelf and its conduits are gone. The tables below still say lever.
+
 ## Conclusion
 
 - **Every mechanism stays** as holder Revision 3.3 describes it. The rig loses all its buttons: 12 box keys, 2 tap grips and 12 BRACE keys become 10 handles plus 12 brace slides. Each sits on or beside the part it moves.
@@ -147,7 +151,6 @@ Drawn with no solid: the parked hip clamp's ram stands about 0.95 m out behind i
 | Rail stepped out round ④ | Straight rail | ④ already clears it; no control moved |
 | Conductor-rail collector on the cart | Left out | Nothing on the floor for it to run on |
 | ⑤ on the table's edge frame | The table is drawn 0.09 m past its solid under ⑤ | ⑤'s post stands past the solid's edge |
-| Shelf for ② at 1.05 m | 0.673 m | ② stays where it was built (0.88 m) |
 
 ## Modelling split
 

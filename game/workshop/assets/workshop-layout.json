@@ -23172,7 +23172,7 @@
       1.15,
       0
     ],
-    "roll_speed": 11.25,
+    "roll_speed": 20,
     "roll_tolerance": 1.0,
     "head": {
       "center": [
@@ -23236,7 +23236,7 @@
         "pin_line": 1.49,
         "prep": 1.74
       },
-      "speed": 0.25,
+      "speed": 0.5,
       "tolerance": 0.003,
       "pads": [
         {
