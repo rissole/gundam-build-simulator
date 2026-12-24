@@ -11,23 +11,25 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | F1 [upper-body interfaces](../../../torso/upper-body-interfaces.md) | Build Sequence | **on main** (batch 1) | `9a8e15c3` | |
 | F2 chest concept sheets | Look | accepted with listed errors, on main (batch 2) | `f86154c5` | the user: chest direction page |
 | F3 [space study](F3-space.md) | Workshop | **on main** (batch 1) | `9a8e15c3` | |
-| F5 where the rest of the parts go | Workshop | done, recommends B (refill); last text fixes not rechecked | `d44b95c0` | the user picks an option; L4 is the first packet that needs it |
+| F5 where the rest of the parts go | Workshop | closed: the user rejected refilling. Counts reused by F6 | `d44b95c0` | |
+| [F6](F6.md) room for the whole robot from the start | Workshop | slice 1 (design) running on `swarm/F6` | | |
 | M1 leg model repairs | Modelling | accepted, tests green, on main (batch 2) | `7ccc05a0` | |
 | F4 which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` | `dfa6d8b6` | |
 | S1 shoulder centre 2.20 → 2.45 in five generators, one change | Integration | waiting | | before chest, arms or pauldrons are built |
-| P1 power core: concept sheets | Look | accepted with listed errors; on the user's page | `87ef52ff` | the user |
-| P2 power core: build and controls, for checkpoint 1 | Build Sequence | accepted for the user's page; not modelled: coil ribs and slot walls are the breakdown's to settle | `swarm/P2` | the user |
+| P1 power core: concept sheets | Look | approved by the user, except the rear door (P3) | `87ef52ff` | P3 turn 1, then a door picture |
+| P2 power core: build and controls | Build Sequence | approved by the user, except the rear door | on main | |
+| [P3](P3.md) core with a hinged pressure door | Build Sequence | turn 1 running on `swarm/P3` | | |
 | L2 turning the leg over | Integration | accepted, on main (batch 2); four small refusals go to L1b slice 2 | `a394415c` | |
-| [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | turn 1 running: measured plan | | |
-| L4–L9 | Integration | waiting | | L3, then the plan's order; L4 onwards needs the storage choice |
+| [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | user: "whatever's simplest", so four bolts as built. Slice 2 running on `swarm/L3`; then one review and `stage_sequence_test` | `31651cc8` | |
+| L4–L9 | Integration | waiting | | L3, then the plan's order; L4 onwards needs F6's first build slice |
 
 ## Slots on this Mac
 
 | Slot | Booked by |
 | --- | --- |
-| Blender (1) | free |
-| Godot (2; the user playing counts as one) | L2, M1 (one each) |
-| Astra (1) | P1 image run, sandbox on |
+| Blender (1) | L3 (cradle bolts) |
+| Godot (2; the user playing counts as one) | L3, F6 (one each) |
+| Astra (1) | free |
 
 ## Rulings
 
@@ -48,8 +50,11 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 - **Chest front ties** bolt at the top to a fixed rail above the cockpit opening (Z 14.88–15.04), and the collar is one
   ring. Used on the sheets; Build Sequence confirms the rail in the chest breakdown.
 - **Batch 2 is on main** (2026-12-25): M1, L2, F2, F4, F5, P1, P2.
-- **Core page is with the user** (2026-12-25): artifact "Power core direction", three questions: core yes/no, clamps A/B, storage A/B/C. No answer yet;
-  silence is not a yes. The core breakdown waits for 1 and 2, L4 for 3.
+- **Core direction answered** (user, 2026-12-25): "the parts design is good", but the door sealing the core is a round hinged pressure door with a central-lever,
+  multi-point latch, as on autoclaves, vacuum chambers and submarines ([P3](P3.md)). They didn't mention the clamps: A (turn aside) is my choice, as that rig is open.
+- **Cradle bolts answered** (user, 2026-12-25): "please go with whatever's simplest, i dont care". Four bolts as built; the shield comes on the cradle.
+- **L3 to check when it resumes:** some head, core and backpack crane stops against LG-440's store (the clearance test skips them); old
+  saves with shells already on; with the leg raised the tower button says "Drive the leg cart to the bay first." while the cart refuses.
 - **L2 follow-ups:** the roll ring is a plain full circle, not the kit's arc the user approved: show it on a look page.
   `turnover.md` needs its new positions (ring worked from the left, wheel 0.24 m out of the aisle on a drive housing). L3: building
   is only allowed with the leg lowered and front up. The right leg's turnover hasn't been run.
@@ -71,8 +76,18 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
   else unchanged; then the whole core.
 - **M1's leftovers:** `cradle-left.glb` enters with L3 (ring bolts are now LG-H24100__011…022), `service-block.glb` with
   L6a, where LG-255 must lift 0.33 m as it goes on (was 0.26). Refresh the spar in `thruster.blend` before any rebuild.
-- **Core (P2, P1):** use F3 at `6c2a0d58`, not earlier commits. The rig's jaws are accepted equipment: parking
-  them clear while the core is built is the user's choice.
+- **Core (P2, P1):** use F3 at `6c2a0d58`, not earlier commits. The rig's jaws are open to change
+  ([user, 2026-12-25](../../christmas-swarm-plan.md#old-rigs-are-open-to-change)), but the hip build on that rig must keep
+  working and feeling the same. Clamps A or B is still a question on the core page.
+
+- **Roles changed** (user, 2026-12-25): the Workshop lead [decides the layout](../../christmas-swarm-plan.md#the-workshop-lead-decides-the-layout)
+  without the user; Build Sequence is also the rig designer and starts from the
+  [control table](../../rig-redesign/controls.md#start-here-designing-a-rigs-controls). `swarm/L3` predates this: merge main in when it resumes.
+- **Storage: refill rejected** (user, 2026-12-25). Everything stays present from the start; the Workshop lead makes it fit
+  ([packet F6](F6.md)). F5's three options are all out: only its counts are still used. The question is off the core page.
+- **Core controls against the new table** (2026-12-25): no control repeats in neighbouring steps; bolts come up four times, never
+  back to back. The rig packet must still settle: Down turns the clamps over *and* squeezes, which breaks "a control never sets off a
+  second mechanism" (clamps B avoids it); the lock ring pushes, then turns; and the push must not bring back the dropped tow grip.
 
 ## Next for the coordinator
 
@@ -86,12 +101,6 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## For the user
 
-**Core direction page (checkpoint 1), at most three questions:** the core's build and look, yes or no (say that Down and the
-lock ring each do two things, and that pushing the heart in uses the braces' grab handle; ask if that is the "tow grip" they
-dropped); clamps A turn aside (recommended, changes accepted equipment) or B only rise. The core staying still is my pick, listed; where the parts go (F5: `F5-storage.md` and its three SVGs on `swarm/F5`). For storage, say plainly
-that B drops the user's 22 December rule "everything present from the start", changes the aisle signs, and stops a part being
-taken off once its aisle has changed (a leg stays on once the chest is on). Tell them too that L1b and L3 add a third shelf
-level to three large bays in aisle 5, whatever they choose.
 **Chest direction page (later):** back vents. The user chose vents running down to the hip; the approved chest is too
 narrow below Z 12.60. A (recommended): stop there, as in the approved turnaround. B: angle them inward, where they
 vanish behind the backpack and cross the frame. Also the abdomen's end: A stops

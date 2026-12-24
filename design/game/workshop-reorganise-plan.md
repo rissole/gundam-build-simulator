@@ -442,7 +442,8 @@ floor).
 
 ### Fixed points
 
-Per the [strategy review](workshop-organisation-strategy.md), these stay put:
+The [strategy review](workshop-organisation-strategy.md) kept these in place. Since 2026-12-25 the
+swarm's Workshop lead may move them too ([authority](christmas-swarm-plan.md#the-workshop-lead-decides-the-layout)):
 
 - the heavy-module fixture at (3.25, 13);
 - the limb lane at x 14.1, with the leg rig, lying axis and table;
@@ -451,4 +452,5 @@ Per the [strategy review](workshop-organisation-strategy.md), these stay put:
   hangar shell.
 
 Everything else on this list can move. Redesigning an accepted mechanism
-still needs the user's yes.
+still needs the user's yes, except rigs used only after the legs and waist
+([open since 2026-12-25](christmas-swarm-plan.md#old-rigs-are-open-to-change)).

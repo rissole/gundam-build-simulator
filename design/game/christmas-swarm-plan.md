@@ -15,9 +15,9 @@ hands-on build and a tidy workshop.
 | --- | --- | --- | --- |
 | **Coordinator** | Opus, xhigh | `workshop-state.md`, the playtest checklist, the board, merges to main, launching Astra | Priorities, Astra queue order, conflict rulings, questions to the user |
 | **Look** lead | Opus, xhigh | `design/visual-design/`, component concept sheets | Sheets the user has approved, and a look check on every finished model |
-| **Build Sequence** lead | Opus, xhigh | The component documents and CSVs, `rig-redesign/` | Build order, part interfaces, what each rig must hold, the control for each step |
+| **Build Sequence** lead, also the **rig designer** | Opus, xhigh | The component documents and CSVs, `rig-redesign/` | Build order, part interfaces, and each rig's whole design: what it holds, how it moves, its look and the control for each step |
 | **Modelling** lead | Opus, xhigh | `models/`, all Astra briefs | Accepted `.blend` and GLB files that match the sheet and the interfaces |
-| **Workshop** lead | Opus, xhigh | `author_workshop_blockout.py`, `workshop-layout.json`, `workshop_zones.py`, layout documents | Placement, walkways, crane routes, storage |
+| **Workshop** lead | Opus, xhigh | `author_workshop_blockout.py`, `workshop-layout.json`, `workshop_zones.py`, layout documents | Placement, walkways, crane routes, storage. [Decides the layout](#the-workshop-lead-decides-the-layout) |
 | **Game Integration** lead | Opus, xhigh | The rest of `game/workshop/` | Playable steps, working rigs, manuals, tests |
 | **Reviewers** | Opus | Nothing | A verdict on one branch or packet |
 | **Workers** | Sonnet | Nothing; they work on their lead's branch | Bounded tasks from a written brief |
@@ -66,8 +66,8 @@ A handoff is a **commit hash and a file path**, never a chat summary. Packets li
 | --- | --- |
 | **Look** | Approved sheets, true proportions, what must not change, known drawing errors |
 | **Part** | Part ids and counts, dimensions and datums, mating faces, insertion direction, merge groups, sheet, checks. No open decisions |
-| **Rig** | What it holds and at which steps, load envelope, where the player stands, the control for each step, crane trips |
-| **Placement** | Position within its zone, walkway and crane clearances, before and after plan |
+| **Rig** | Its own packet, one per section. What it holds and at which steps, load envelope, mechanism, look, where the player stands, crane trips, and the [control table](rig-redesign/controls.md#start-here-designing-a-rigs-controls): every step's control, what it reuses from the kit, and no control repeated in neighbouring steps |
+| **Placement** | Position and zone, walkway and crane clearances, before and after plan |
 | **Branch report** | `run_review.py` summary, screenshots, player text old → new, the reviewer's verdict |
 
 - **Rigs:** sub-assemblies go on the normal workbench, with no dedicated fixtures. Vary the
@@ -79,6 +79,43 @@ A handoff is a **commit hash and a file path**, never a chat summary. Packets li
   each); the coordinator removes each one after its merge.
 - **Merging:** the coordinator merges in batches and runs `stage_sequence_test` once per
   batch, [on GitHub](#tests-on-github). Expensive diagnostics still need the user's request.
+
+### Old rigs are open to change
+
+User, 2026-12-25: "rigs after the leg/waist need to be unmarked accepted (or marked as OK to
+change), the point of this swarm is to update all the old stuff."
+
+- **Open:** every rig, stand, store and control used only after the legs and waist: for the
+  core, chest, backpack, arms, pauldrons and head. Redesign, move, replace or remove them
+  without a separate yes. Any earlier "accepted" on them no longer counts.
+- **Still accepted:** the foot, leg and hip rigs and their controls, and the gantry.
+- **Shared, the heavy module rig:** what it does for later sections is open, including its jaws
+  and inserts. The hip build on it must keep working and feeling the same.
+- The new design still goes on the section's direction page, and the user still plays it rough.
+  Don't keep an old rig only because it exists: each section's rig packet says keep, change or
+  replace, and why.
+
+### The Workshop lead decides the layout
+
+User, 2026-12-25: "make sure the workshop designer has authority to change the workshop without
+me."
+
+- **Without asking the user:** move, resize, add or remove zones, bays, walkways, stairs, stores,
+  shelves, stands and crane routes, including the "fixed points" in the
+  [reorganise plan](workshop-reorganise-plan.md#fixed-points). Never wait for the user on a layout
+  choice: pick, build, and show before and after in the next digest.
+- **Everything is present from the start, and that rule stays.** Asked whether shelves could be
+  refilled section by section, the user said (2026-12-25): "absolutely not, do not drop that rule.
+  the whole point of the workshop designer is to make that work." Finding room for the whole
+  robot's parts is this lead's main design problem. F5's option B is rejected.
+- **The user's ideas for it,** to explore, not orders: two-storey storage with its own access; a
+  bigger workshop; some armour pieces standing about the floor instead of on shelves; a new room
+  for the core. "The main thing is day to day parts are neat and organised."
+- So large or special pieces may live outside the parts hall. Day-to-day parts stay in one
+  organised hall, new shelves join it, and clutter limits never go up: armour on the floor gets a
+  planned place. Changing a recorded rule needs the user; changing the layout under it doesn't.
+- **Accepted rigs may be moved, not redesigned.** They must work and feel the same where they land.
+- A reviewer still checks each branch, and every affected stage must still pass.
 
 ### Tests on GitHub
 
@@ -307,8 +344,8 @@ next section's direction.
 - **At most three questions at a time,** all on the digest or checkpoint page. Each has
   pictures if it is about look or layout, a recommendation, and what happens if the user
   doesn't answer.
-- **Interrupt only** when work would contradict something the user decided, replace an accepted
-  machine or control, move a workshop zone, or when every department is blocked.
+- **Interrupt only** when work would contradict something the user decided, replace a
+  [still accepted](#old-rigs-are-open-to-change) machine or control, or when every department is blocked.
 
 ### If the user doesn't answer
 
