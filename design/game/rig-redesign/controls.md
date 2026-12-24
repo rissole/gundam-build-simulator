@@ -64,6 +64,10 @@ changes or different mechanisms should have a different input, unless it's overl
   themselves once the last foot has left, before the crane's arm trip. The branch's own lever and its
   two manual rows go; visible springs replace the cylinders' look. Build it after the foot rig is
   merged. It discards the current save, so merge it last and tell the user first.
+  **Built (branch, 2026-12-24):** no lever; 0.55 s after the handle opens the beams rise for 4 s,
+  eased at both ends as in the mock-up (no burst or bounce), and return the same way once both
+  feet are on their legs. Nothing new is saved, so saves still load
+  ([as built](foot.md#tip-up-clamp-beams-built-2026-12-23)).
 - **Dock towers:** a separate Down button was suggested to fit the rule. Not answered; the dock
   button stays as it is until the user has played it.
 - **Leg clamp handle:** hangs from the lower end of the holder's upright, behind it. Its height was

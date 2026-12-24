@@ -1376,7 +1376,7 @@ def foot_jig(data):
         # Beam and jaw boxes in the roll frame: x across, y from the axis, z world.
         beams=dict(x=beam_x,y=-.47,z=[r(3.45+dz),r(7.9+dz)],size=beam_size,
                    # The hinge stands 0.18 m over the beams' centreline, 0.35 m in from
-                   # their root; 90 degrees in 8 s. The west ram passes outside the toe
+                   # their root. The west spring strut (ram_x) passes outside the toe
                    # clamp's handle; the east one stays in, clear of the floor in a roll.
                    hinge=[r(axis_y-.29),r(head["center"][2]+.6)],ram_x=[1.10,.94],
                    horn=[r(axis_y-.34),r(axis_y+.57),r(head["center"][2]+.36),r(head["center"][2]+.66)]),

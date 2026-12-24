@@ -107,21 +107,19 @@ pallet #1 at HANDOVER, so a new piece under or beside the beams must clear both.
 
 **Clamp beams.** The cradle's beam frame (`ClampBeams`: cross member, both
 beams, jaws, toe carriage and the handles on them) tips up to 90° about a hinge
-tube on the yoke (`foot_jig.beams.hinge`, y 0.86, z 2.10) on two cylinders, by
-its own jog lever on the roll head's east face (`beams_deg`, 8 s a stroke,
-`tip_transform()`). It rises only empty, upright, open and with the toe
-carriage stowed, once the foot has left the cradle for the sole support; the
-armour, the foot rig's lift and the crane at the foot rig wait for it up; it
-comes down only with nothing between the beams, and moves neither way while
-the crane is down over the foot rig or holds a load there (`_beams_error`,
-`foot_between_beams`, `_crane_error`). A crane trip that passes over the cradle
-names it as `crossing_equipment` and will not start until the beams are down
-(`crossing_error`; the right arm's trip to the arm rig). The solids ride the
-drawn frame at every angle, and the obstruction hold names the clamp beam.
-`clamp_beams_lower_test` follows the right leg's lowering row and the crane at
-the foot rig. `clamp_beams_test` sweeps every drawn piece through the tip against
-the foot, pallet, foot rig, roll head and kit table
-(`tests/kit/piece_clearance.gd` measures drawn pieces as convex solids).
+tube on the yoke (`foot_jig.beams.hinge`, y 0.86, z 2.10) on two spring struts.
+It has no control and nothing of it is saved: `beams_goal()` says where it
+belongs (up while the rear clamps are open, no foot is on the cradle and a foot
+is still to go to its leg) and `_beams_tick` takes it there (`BEAMS`: a 0.55 s
+beat, then a 4 s eased swing) through the guarded sweep. An obstacle holds it
+with `beams_held`, which `beams_error(up)` hands to whatever waits: the armour
+(`placement_error`), the loaded foot rig (`foot_carrier._beams_error`) and a
+crane trip that names the cradle as `crossing_equipment` (`crossing_error`; the
+right arm's trip to the arm rig). A load stands it at rest (`_stand_beams`).
+`clamp_beams_test` covers the release and the swing up, `clamp_beams_return_test`
+the automatic return; both sweep every drawn piece through the tip
+(`tests/kit/piece_clearance.gd` measures drawn pieces as convex solids;
+`tests/kit/clamp_beams_section.gd` holds their shared steps).
 
 **Leg holding equipment look.** `scripts/leg_holder_look.gd` draws the leg rig's
 strongbacks, bay towers and hip clamp, and the joint braces. `leg_cradle.gd` keeps the

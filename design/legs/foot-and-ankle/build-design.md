@@ -43,7 +43,7 @@ This follows the cross-component rule of 2026-12-20.
   - Bare rails to finished sole (S1–S9): the **jig**. Its clamps grip the rails'
     outer faces, and it can roll the foot onto its side.
   - Once the six pads are on, the **sole support** (B5's existing sole cradle)
-    rises under them, the jig opens and its clamp beams tip up on end. The upper-plate skirts,
+    rises under them, the jig opens and its clamp beams spring up on end. The upper-plate skirts,
     heel cover and toe cap all cover the rail faces the jig grips, so the armour
     goes on with the foot on the sole support. Transfer then runs exactly as B5
     specifies.
@@ -168,7 +168,7 @@ control's own prompt.
 
 | Mechanism | Control | Ghost target / tolerance | Holds | Interlocks |
 | --- | --- | --- | --- | --- |
-| REAR CLAMPS | Switch + lamp | — | Rear rails' outer faces, **Z240–440** (≥ 40 mm above the carrier flange at Z200), at **Y−300 and Y+1000** (clear of the pitch clevis at Y800). The beams then tip up on their own lever (CLAMP BEAMS, R03) | Close only with the sole support parked. Open only with the sole support at HANDOVER (R01) |
+| REAR CLAMPS | Switch + lamp | — | Rear rails' outer faces, **Z240–440** (≥ 40 mm above the carrier flange at Z200), at **Y−300 and Y+1000** (clear of the pitch clevis at Y800). Opening lets the clamp beams go: they spring up on end by themselves, and draw back down once both feet are on their legs | Close only with the sole support parked. Open only with the sole support at HANDOVER (R01) |
 | TOE CLAMP | Switch + lamp | — | Forefoot rails' outer faces at Y1650 (joined coordinates). Opening drops only the jaws | Open only after the forefoot actuator is pinned (D06) |
 | TOE CARRIAGE | Hold-E jog, fore/aft | Ghost forefoot frame at BUILD (+300), JOINED (axle bore at H, ±2 mm, captured over the last 5 mm) or STOW (forward end) | Forefoot during build and join | Jogs to JOINED only after the bushings (H01). Jogs to STOW only with its clamp open. Locked during ROLL |
 | CORE PROP | Hold-E jog, three stops | Ghost ring at PREP (+250), PIN LINE (bores concentric, ±3 mm) or RETRACTED | Ring on three pads, adapter on a centre pad | Rises only with no sole carrier fitted and the sole support parked; it passes through the centre openings of the parked sole support and pallet #1. Retracts only after both ankle drives are pinned (D02, D03) |
@@ -229,7 +229,7 @@ existing mobile platform can serve that band if not.
 
 ## Build order and reasons
 
-The full list is in [build-steps.csv](build-steps.csv): 103 steps. Its
+The full list is in [build-steps.csv](build-steps.csv): 102 steps. Its
 `merge_group` column records which group a step's objects join; groups close when
 their last member is in.
 
@@ -244,7 +244,7 @@ their last member is in.
 | S7 Services | 7 | 68 | **Junction box interlude** → box on its ears → pitch branch, roll branch, main harness (each with its clips) | Wiring goes in before the upper plate closes over it |
 | S8 Forefoot drive | 12 | 108 | Clevis E → **forefoot actuator interlude** → seat and pin → toe clamp opens → carriage to STOW → forefoot branch | The carriage passes the forefoot's support to its self-locking actuator |
 | S9 Sole | 10 | 100 | ROLL 90 → carriers (hung on spigots) → six pads (lip, 4 sleeves, 4 bolts each) → ROLL 0 | The carrier bolts sit under the pads. The prop must be out |
-| S10 Armour | 8 | 65 | Sole support to HANDOVER → rear clamps open → clamp beams tip up → heel cover, **upper plate, then** inner and outer guards, toe cap | The shells cover the jaw faces. The plate skirt lies under the guard walls, so it goes before both guards (which come off first when servicing) |
+| S10 Armour | 7 | 65 | Sole support to HANDOVER → rear clamps open and the clamp beams spring up → heel cover, **upper plate, then** inner and outer guards, toe cap | The shells cover the jaw faces. The plate skirt lies under the guard walls, so it goes before both guards (which come off first when servicing) |
 | S11 Transfer | 6 | 0 | RAISE, TRAVEL, TURN, SEAT at the shin's landing position → WITHDRAW after leg S02/S03, leaving pallet #1 on the tailstock → RECOVER the pallet after leg D02 | B5 path. Retention before release |
 
 **Rhythm:**
@@ -287,8 +287,8 @@ their last member is in.
 
   When the toe clamp opens, the toe stays up on its own drive.
 - **S9:** the foot rolls onto its side and the dark sole goes on.
-- **S10:** the sole support rises, the cradle lets go and its clamp beams tip
-  up on end. The off-white shells close the foot into the approved look.
+- **S10:** the sole support rises, the cradle lets go and its clamp beams
+  spring up on end. The off-white shells close the foot into the approved look.
 - **S11:** the rig lifts, travels and turns the foot onto the leg.
 
 ## Merge groups

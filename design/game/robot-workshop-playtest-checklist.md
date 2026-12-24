@@ -11,8 +11,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Playtest 2026-12-24 (cut off from the crane)](#playtest-2026-12-24-cut-off-from-the-crane): 6 open (softlock fixed; the teleport to judge in play; 2 questions)
 - [Playtest 2026-12-24 (rig looks)](#playtest-2026-12-24-rig-looks): 13 open (wrong screw fixed; collar order fixed; roll ring, hand chains, ride board, dock button and leg clamp handles built, to judge in play)
 - [Hip rig look — 2026-12-23](#hip-rig-look--2026-12-23): 8 open (1 changed string; 1 question; look to judge)
-- [Tip-up clamp beams — 2026-12-23](#tip-up-clamp-beams--2026-12-23): 10 open (new lever "Clamp beams", 10 new refusals, 2 removed, 1 solid renamed, 2 manual rows; review fixes 2026-12-24; a known shortfall against the 0.5 m clearance margin; old saves are discarded; branch only)
-- [Hip rig look — 2026-12-23](#hip-rig-look--2026-12-23): 7 open (no text changes; 2 questions; look to judge)
+- [Tip-up clamp beams — 2026-12-23](#tip-up-clamp-beams--2026-12-23): 8 open (sprung 2026-12-24: no control of their own, the Rear clamps handle lets them go; 7 new refusals, 1 solid renamed; a known shortfall against the 0.5 m clearance margin; existing saves still load; branch only)
 - [Leg holding equipment look — 2026-12-23](#leg-holding-equipment-look--2026-12-23): 7 open (no text changes; look to judge)
 - [Handle kit models — 2026-12-23](#handle-kit-models--2026-12-23): 11 open (look and feel to judge; no text changes; 2 questions)
 - [Leg station look — 2026-12-23](#leg-station-look--2026-12-23): 7 open (no text changes; look to judge)
@@ -222,7 +221,8 @@ anything is built), then swap them in, then the full leg build.
   Now a [design rule](rig-redesign/language.md#a4-rules) (12). Counted from the manual:
   docking a leg uses the table, walkway, leg cart and tower levers; releasing the leg rig is
   five lever moves in a row; the foot rig's whole console is three identical levers.
-  The unmerged tip-up clamp beams add one more lever to the Foot cradle.
+  The tip-up clamp beams add none: their lever is gone and the Rear clamps handle lets them
+  spring up (2026-12-24).
 - [ ] **Answers from the controls review (2026-12-24).** Owned by the
   [wider control set](rig-redesign/controls.md).
   - Positive: "i love roll ring, ram. maybe we can re-use ram for arm joints."
@@ -424,98 +424,90 @@ anything is built), then swap them in, then the full leg build.
   the drawer. Helpful, or two cues at once?
 ## Tip-up clamp beams — 2026-12-23
 
-Decision B3 (user, 2026-12-23): the Foot cradle's clamp beams tip up like a drawbridge on their
-own lever, and the automatic fold is gone
-([as built](rig-redesign/foot.md#tip-up-clamp-beams-built-2026-12-23)). On the branch, not
-merged.
+Decision B3 (user, 2026-12-23): the Foot cradle's clamp beams tip up like a drawbridge, and
+the automatic fold is gone. Round three (user, 2026-12-24): "that one latch is fine for clamp
+beams, i just imagine it spring loaded", so the lever built first and its two manual rows are
+gone too ([as built](rig-redesign/foot.md#tip-up-clamp-beams-built-2026-12-23)). On the
+branch, not merged.
 
 - **Mechanism:** the cross member, both beams and everything on them tip to 90° about a hinge
-  tube on the yoke, pushed by a cylinder each side from a horn plate on the tube. 8 s a stroke;
-  let go and they stop.
-- **Lever:** Clamp beams, on a shelf off the roll head's east face (stand 15.83, 1.50), knob up
-  = beams up, lamp green at either stop. It glows and shows a ghost of the raised (or lowered)
-  frame on its two manual rows.
-- **Manual:** foot R03 "Raise the clamp beams" (goal "Clear the foot for its armour.", row
-  "Clamp beams: up") before the heel cover; the right leg's "Clamp the foot" page ends with
-  "Clamp beams: down" and its goal gains "Then lower the clamp beams."
-- **Rules:** up only once the foot has left the cradle for the sole support (a foot on the
-  cradle keeps them down, started or not), upright, toe clamp open, toe carriage stowed. Down
-  only with nothing between the beams: the foot counts until it reaches the leg rig. While
-  they aren't down, the cradle's other controls wait (not the Core prop), nothing is fitted
-  to a foot on the cradle, and the right arm's crane trip to the arm rig will not start.
-  While they aren't up, the armour, the foot rig's lift with a foot or pallet on it, its
-  drive home from the leg rig and the crane's trips to the foot rig wait. They don't move
-  while the crane is down over the foot rig, on its way down or up there, or raised there
-  with a load on.
+  tube on the yoke. A spring strut each side (a slim damper inside a coil spring) pushes from
+  the beam's tail to a horn plate on the tube; the coils are squeezed with the beams down and
+  let out with them up.
+- **No control of their own:** opening the Rear clamps at the hand-over lets them go. After
+  0.55 s they rise for 4 s, easing off the latch and onto the up stop: the swing of the
+  controls mock-up you saw, with no bounce at the top. They draw back down the same way, by
+  themselves, 0.55 s after the right foot seats on its leg (turn the foot back off the leg
+  and they go up again).
+- **In the way:** a player, a loose part or the lowered crane in the beams' path holds them
+  where they are, with one reason: a toast once, then on the Rear clamps handle (its lamp
+  red) and on whatever waits for them. They go on by themselves once the way is clear. A
+  player on a beam is not lifted; one under a beam coming down is not pushed.
+- **Rules:** the rear clamps open at the hand-over only with the toe carriage stowed. While
+  the beams swing or are held, the armour, the loaded foot rig's lift and its drive home
+  wait. While they are up, the cradle's other controls wait (not the Core prop) and the right
+  arm's crane trip to the arm rig will not start.
+- **Manual:** nothing added. R02's Rear clamps row is the release and the heel cover follows.
 - **Solids:** the beams, cross member and toe carriage bar tip with the frame; the hinge tube,
   horns, ring, its gearbox and motor and the head plate are solid now.
 - **Moved:** the kit table and the ring, forefoot rail and roll adapter on it stand 0.08 m
   further west (a 0.755 m walkway past the west horn); the Rear clamps handle stands 0.11 m
-  further out (its clamp body sat inside the foot's ankle cradle).
-- **Saves:** the Foot cradle's saved shape changed. An older save is discarded with "Your
-  saved workshop was from an older version and was discarded."
-- **Text** (shipped under the no-approval rule; object in play):
-  - new lever label: "Clamp beams"
-  - "Hand the foot to the sole support first." (beams up, foot still on the cradle;
-    2026-12-23) → the next step of the hand-over, in strings the cradle and foot rig already
-    use: "Fit all six sole pads first.", then "Raise the sole support first.", then "Open the
-    rear clamps first." (review, 2026-12-24)
-  - new, 2026-12-24: "Raise the crane first." (either way, while the crane is down over the
-    foot rig or on its way down or up there)
-  - new, 2026-12-24: "Move the crane away first." (either way, while the raised crane holds
-    the pallet or the right foot over the foot rig; was the hold "Move the component out of
-    the travel area." after a few degrees)
-  - new, 2026-12-24: "Drive the foot rig home first." (beams down, the empty pallet part way
-    along the foot rig's drive)
-  - new place, 2026-12-24: "Lower the clamp beams first." on the crane for the right arm's
-    trip to the arm rig (it used to start and stop part way on "The crane hits the clamp
-    beam. Send it back."), and on any part offered to a foot on the cradle while the beams
-    are off their down stop (a backstop: play can't get there)
-  - new: "Stow the toe carriage first."
-  - new: "Raise the clamp beams instead." / "Lower the clamp beams instead." (lever thrown past
-    its stop)
-  - new: "Take the foot to the leg rig first." (beams down over the waiting foot)
-  - new: "Lower the foot rig first." (beams down under a raised pallet)
-  - new: "Lower the clamp beams first." (roll, toe carriage and both clamps while the beams
-    aren't down)
-  - "Open the rear clamps first." and "Open the clamps, stow the carriage." (armour) →
-    "Raise the clamp beams first." (also on the foot rig's lift and drive home, and the crane's
-    two trips to the foot rig)
-  - reused as they are: "Roll the foot upright first.", "Open the toe clamp first.", "The foot
-    is on the sole support. Use the foot rig.", "Step out of the travel area."
+  further out (its clamp body sat inside the foot's ankle cradle); the roll ring's stand is
+  0.2 m further east and 0.4 m toward the heel (the east horn hid the foot from the old one).
+- **Saves:** nothing new is saved, and saves made before this still load (checked with nine
+  saves written by main's code). A save made in mid swing or during a hold loads with the
+  swing done; if you then stand inside the beams you are put back at the spawn.
+- **Text** (shipped under the no-approval rule; object in play). Against main:
+  - new: "Stow the toe carriage first." (Rear clamps at the hand-over)
+  - new: "Step away from the clamp beams." (you hold them)
+  - new: "Move the ‹part› away from the clamp beams." (a loose part holds them, e.g. "Move the
+    heel cover away from the clamp beams.")
+  - new: "Clear the way for the clamp beams." (anything else; play should not get there)
+  - new: "Raise the crane first." (the crane down over the cradle or the foot rig holds them)
+  - new: "Wait for the clamp beams to stop." (armour, loaded foot rig, while they swing)
+  - new: "Take the foot to the leg rig first." (toe carriage wheel with a foot waiting
+    between the raised beams) / "Fit both feet to their legs first." (the cradle's roll, toe
+    carriage and clamps with the beams up and no foot there; the right arm's crane trip)
+  - "Wait for the foot cradle to stop." → the hold's own reason while the beams are held
+  - reused as they are: "Open the rear clamps first.", "The foot is on the sole support. Use
+    the foot rig."
   - solid's name in holds and refusals: "rear clamp" → "clamp beam" ("The crane hits the clamp
     beam. Send it back.", "Outer rear rail hits the clamp beam. Try from another side.")
-  - stage picker: new "Raise the clamp beams." / "Lower the clamp beams."
+  - stage picker: new "Let the clamp beams spring up." / "Let the clamp beams draw down."
+  - never shipped (the lever variant's, gone with it): the "Clamp beams" label and rows, R03
+    "Raise the clamp beams", "Raise / Lower the clamp beams first.", "Raise / Lower the clamp
+    beams instead.", "Then lower the clamp beams.", "Move the crane away first."
 
-Checked by test, not by a person: `clamp_beams_lower_test` (new 2026-12-24, routine, 46
-checks: the right leg's lowering row stays current, ghosted and cued until the beams are down
-by hand; the crane lifting the pallet off the foot rig and landing the right foot there
-against the lever), `clamp_beams_test` (new, routine, 127 checks: every rule
-above, the 8 s stroke, both manual rows by real input with cue, ghost and lamp, the player on a beam and under
-the beams, save and load at a part-way angle, every crane route with the beams up and down,
-and a sweep of every drawn piece through the tip in 5° steps against the foot bare and
-armoured, pallet, foot rig, roll head and kit table), `save_roundtrip_test` (part-way angle
-reloads; the old shape is discarded with the notice), `foot_rig_test`, `foot_jig_input_test`,
-`rig_support_chain_test` (new pieces carried to the floor at 0°, 45° and 90°),
-`rig_handle_models_test`, `foot_aim_visibility_test`, `workshop_smoke_test` (layout limits
-lowered: 90 islands, 31 narrow gaps), `equipment_clearance_test` (with the known shortfall
-below held by its ratchet). Tightest measured: cross member under the yoke web 4.8 mm, beam to pallet lug
-5.0 mm, west cylinder to the open toe clamp handle 12.4 mm, raised beams to the armoured foot
-361 mm and to its pallet 250 mm. 16.5k triangles and 16 draw calls (budget 50k and 30). An
-agent looked at windowed screenshots; you haven't seen them. The right leg's lowering row was
-added to the diagnostic `leg_rig_input_right_test` but that test was not run.
+Checked by test, not by a person: `clamp_beams_test` (routine, 77 checks: the Rear clamps
+handle opened by real input from its stand, the 0.55 s beat and 4 s eased swing, what waits
+meanwhile, a player on a beam, a loose part on a beam and the lowered crane each holding them
+and letting them go on, every crane route with the beams up and down, a sweep of every drawn
+piece through the tip in 5° steps against the foot bare and armoured, pallet, foot rig, roll
+head and kit table, and four saves reloaded: clamped, mid swing, up, held by the player),
+`clamp_beams_return_test` (routine, 36 checks: the crane lifting pallet #1 out between the
+raised beams, the right foot rising past them, the automatic return timed, a player and a
+loose part under a beam each holding it, the right arm's trip freed, the bare foot rig home
+under the lowered beams, three saves reloaded), `foot_rig_test`, `foot_jig_input_test` (five
+controls; R02 by real input), `foot_rig_refusals_test`, `foot_build_content_test`,
+`save_roundtrip_test` (as on main), `rig_support_chain_test` (strut pieces carried to the
+floor), `placement_approach_test`, `wrong_part_input_test`, `equipment_motion_test`,
+`hold_report_test`, `workshop_smoke_test` (layout limits lowered: 89 islands, 30 narrow
+gaps), `equipment_clearance_test` (with the known shortfall below held by its ratchet), and a
+one-off load of nine saves written by main's code. Tightest measured: cross member under the
+yoke web 4.8 mm; raised beams to the armoured foot 361 mm and to its pallet 250 mm. 19.8k
+triangles and 20 draw calls (budget 50k and 30). Nobody has looked at the sprung version in a
+window. `leg_rig_input_right_test` and `robot_workshop_test` (diagnostics) were edited for
+the automatic return and not run.
 
-- [x] Known shortfall against the 0.5 m margin, decided with the design (you approved it on 2026-12-23 from the sketch showing 250 mm to the pallet and 340 mm to the toe cap): raised, the beams stand 0.46–0.48 m from the coarse foot shell and 0.37–0.41 m from pallet #2's box. The drawn pieces clear the armoured foot by 361 mm and its pallet by 250 mm. `equipment_clearance_test` holds it as its one deferral ("B3 raised clamp beams", worst 0.37): nearer, or any other solid, fails. Not chosen: a hinge below the beams (0.26 m more, a new yoke, cross member and cylinder layout).
-- [ ] Foot R03: after the hand-over, find the Clamp beams lever (east face of the roll head) from the glow and the ghost. Is it obvious where to go, and is 8 s of holding acceptable?
-- [ ] Hold the lever up from its stand. The beams rise on your left. Do you see enough of them from there, and does the motion read as driven by the two cylinders?
-- [ ] Let go part way, save and reload: the beams stay where you left them. Then finish the stroke.
+- [x] Known shortfall against the 0.5 m margin, decided with the design (you approved it on 2026-12-23 from the sketch showing 250 mm to the pallet and 340 mm to the toe cap): raised, the beams stand 0.46–0.48 m from the coarse foot shell and 0.37–0.41 m from pallet #2's box. The drawn pieces clear the armoured foot by 361 mm and its pallet by 250 mm. `equipment_clearance_test` holds it as its one deferral ("B3 raised clamp beams", worst 0.37): nearer, or any other solid, fails. Not chosen: a hinge below the beams (0.26 m more, a new yoke, cross member and strut layout).
+- [ ] Foot R02: open the Rear clamps at the hand-over. The beams wait half a second, then swing up behind the handle over 4 s. Is it clear from the handle that you set them off, and do you want the burst and the bounce at the top that round three described? (Built to the mock-up's eased swing, which has neither.)
+- [ ] The spring struts beside the hinge: do they read as what throws the beams up? They are uneven on purpose: the west one stands 1.10 m out, the east one 0.94 m.
+- [ ] Stand on a beam when the clamps open: the beams stay latched with "Step away from the clamp beams." and go up once you step off. Is one toast enough to tell you why nothing moved?
 - [ ] Fit the five armour shells with the beams up. Does the raised frame (it reaches about 5 m) get in the way of any shell, or hide a seat, from the west aisle or the heel end?
-- [ ] Stand under the raised beams and try to lower them (only possible once the foot has left); stand on a lowered beam and try to raise it. The lever holds with "Step out of the travel area." and you are never pushed or trapped.
-- [ ] The two cylinders are uneven: the west one stands 1.10 m out, the east one 0.94 m. Does that read as a mistake?
+- [ ] Right leg: when the foot rig seats the right foot, the beams draw down behind you at the cradle. Nothing tells you, by design. Do you notice, and does it matter?
+- [ ] Right arm to the arm rig by crane: before both feet are on their legs the crane will not start, with "Fit both feet to their legs first." on its console. Is that reason enough there?
 - [ ] The west aisle between the kit table and the cradle, by the west horn at the roll head end: wide enough to walk without catching?
-- [ ] Right leg, "Clamp the foot": after the foot rig is home and lowered, lower the beams. Is that last row expected there, or does it want its own page?
-- [ ] Right arm to the arm rig by crane with the beams still up: the crane will not start, with "Lower the clamp beams first." on its console. Lowered (as the manual has them by then), it goes.
-- [ ] Review fixes, 2026-12-24. On a fresh foot, stow the empty toe carriage and throw the Clamp beams lever up: it stays down with "Fit all six sole pads first." (it used to rise and trap the build). Right leg: the "Clamp the foot" page now stays open until the beams are down, and its marker points at the lever until you aim at it, then at the ghost. With the crane down over the foot rig the lever says "Raise the crane first."
+- [ ] After both feet are fitted the cradle's handles still answer as an empty cradle's do, and nothing asks for them again. Should a spent cradle say anything?
 
 ## Handle kit models — 2026-12-23
 
@@ -931,7 +923,7 @@ lift deck; the south nosing stops either side of the rig's guides and chain tray
 - [ ] The head carriage plate is slate, where the design table said yellow: it never moves, and yellow means it moves. Agree?
 - [ ] The roll head column is 1.2 m wide (its collision box), not the 0.9 m in the design table. Does it look too heavy?
 - [ ] Stand at the wheel and at each toggle in the west aisle. The gearbox, shafts and jaw bars are new bulk on the west beam with no collision. Does anything pass through you or hide a handle, at 0° and rolled?
-- [x] Superseded 2026-12-23: B3 is decided, the beams tip up on their own lever and the ring, head plate and horns are solid ([tip-up](#tip-up-clamp-beams--2026-12-23)).
+- [x] Superseded 2026-12-23: B3 is decided, the beams tip up and the ring, head plate and horns are solid ([tip-up](#tip-up-clamp-beams--2026-12-23)).
 - [ ] Take a part from the kit table and put one back. Same top height and the same collision box; the shelf underneath is visual only. Anything in the way?
 - [x] Superseded 2026-12-23: the ring, head plate, gearbox and motor are solid ([tip-up](#tip-up-clamp-beams--2026-12-23)).
 - [ ] With the foot rig parked, the pit plate lies unbroken over it and its drag chain passes through the plate; raised, its lift deck, mast and pallet come up through the plate. The floor has no real opening. Does the pit read as a pit, or does it need a cut floor and an open well once the pit lift is settled?
@@ -2917,7 +2909,7 @@ the hip delivery and the current left-leg build). Not played.
 - [ ] Jig controls (REAR CLAMPS, TOE CLAMP, ROLL, PROP, TOE FWD/BACK, SOLE UP/DOWN) are findable; refusals name one reason.
 - [ ] Roll, prop, toe carriage and sole support sweep their real moving shapes: a person, loose part, build or structure in the way pauses the move ("Step out of the travel area." and similar) and it resumes once clear.
 - [ ] The parked sole support sinks 1.15 m into a lined 1.8 m pit under a slotted dark floor plate with a yellow lip (the floor plate stays walkable; the support passes through its slot). Does that read right?
-- [x] Superseded 2026-12-23: the beams no longer fold; they tip up on their own lever ([tip-up](#tip-up-clamp-beams--2026-12-23)).
+- [x] Superseded 2026-12-23: the beams no longer fold; they spring up on end when the rear clamps open ([tip-up](#tip-up-clamp-beams--2026-12-23)).
 - [ ] Prop PREP / RETRACTED and carriage STOW pages ghost the prop pad or carriage at its stop and turn green there (the sole support's rise has no ghost yet).
 - [ ] The prop takes the ring only at PREP and the carriage takes the forefoot only upright at BUILD ("Raise the core prop to PREP.").
 - [ ] The adapter's clevis D bolts on at the pin line (K11), not on the bench: with it the adapter exceeds the 0.55 m stand sphere.
