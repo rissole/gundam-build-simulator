@@ -207,7 +207,16 @@ def draw(sub, path, apart=1.0, only=None, view=None, size=(1536, 1150), title=No
             for i in range(len(ys)-2, -1, -1): ys[i] = min(ys[i], ys[i+1]-step)
             for (at, t), yy in zip(col, ys): g.name(at, 236 if side == 0 else w-236, yy, t, anchor="ra" if side == 0 else "la")
     g.im.resize((w, h), Image.LANCZOS).save(path, quality=88)
+def _turn():
+    """At most two of these run at once on one machine."""
+    import fcntl, tempfile, time
+    while True:
+        for i in (0, 1):
+            f = open(os.path.join(tempfile.gettempdir(), f"chest-kit-{i}.lock"), "w")
+            try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB); return f
+            except OSError: f.close()
+        time.sleep(.5)
 def main(sub):
-    bad = check(sub); table(sub)
+    turn = _turn(); bad = check(sub); table(sub)
     if "draw" in sys.argv: draw(sub, os.path.join(HERE, sub.name+"-apart.jpg")); draw(sub, os.path.join(HERE, sub.name+"-together.jpg"), 0, names=False, size=(1100, 900))
     sys.exit(bool(bad))
