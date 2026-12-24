@@ -7,7 +7,7 @@ is in the [build audit](../build-audit.md).
 
 | # | Parts | Geometry today | Unlocks | Brief |
 | --- | --- | --- | --- | --- |
-| 1 | Shin LG-100-L; calf stays LG-482-L, LG-483-L, LG-480 ×2 | Shin: old LG-01 beam. Stays: nothing | A13–A18, A21–A25: side shells, front plate, kneecap | [Ready for review](01-shin-and-calf-stays.md) |
+| 1 | Shin LG-100-L; calf stays LG-482-L, LG-483-L, LG-480 ×2 | Shin: old LG-01 beam. Stays: nothing | A13–A18, A21–A25: side shells, front plate, kneecap | [Ready to run](01-shin-and-calf-stays.md) |
 | 2 | Cradle LG-440, hanger rails LG-444 ×2, rings LG-441 ×2, heat shield LG-442 | Cradle: LG-01. Rest: nothing | C01–C05, A26–A29: shroud and bridge panel | [Ready for review](02-thruster-cradle.md) |
 | 3 | Spar LG-120-L, collar LG-125 ×2, carriers LG-240-L, LG-242-L, LG-244-L | LG-01, except LG-125: nothing | H01–H03, H08, S13; the thigh brackets then touch the spar | [Ready for review](03-spar.md) |
 | 4 | Knee cylinder pieces LG-341…344 and LG-347…354, brackets LG-345-A/-B and LG-346-A/-B, pins LG-P95400 ×4, keepers LG-K95 ×4 | Whole cylinder and brackets: LG-01. Pieces and pins: nothing | Bench cylinder steps, K01–K10, A00 | To write; fix the eye positions first |
@@ -18,3 +18,12 @@ The right leg mirrors the left models, so it needs part numbers but no new run.
 Briefs 1–3 also drill the shin, cradle and spar for brief 6. The knee cylinder
 brackets' holes wait for brief 4, which settles where the cylinders go.
 Briefs 2 and 3 don't depend on each other; brief 2 uses the finished shin.
+
+**Where the shin socket LG-513 goes.** No design document gives a position, so it
+comes from the mating part. The foot's finished harness FA-605-L parks its shin
+plug with the mating face at (0.343, 0.015, 1.410), body toward +Y
+(`fa02_identity_map.harness_route`; the plug mesh in `foot-fa02-frame.glb` starts
+at that Y, centred on that X). The game puts its socket 34 mm behind the face,
+centred at (0.343, −0.019, 1.410), opening toward +Y. LG-513 keeps that centre.
+Its four-bolt land on the shin's inner face is our choice: centred on the same Y,
+above the ankle flange and clear of the flange bolts' socket space.

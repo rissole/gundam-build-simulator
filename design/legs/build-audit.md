@@ -43,6 +43,7 @@ second covers the cradle.
 | Step | Today | Needed |
 | --- | --- | --- |
 | A00 stow the braces | Braces slide back but never leave the leg | F2 |
+| Before the real shin goes in | Knee brace pads and the upper shin rack contact are placed for the thin old beam | F9 |
 | T02–T04 turn the leg | Lift, roll and hip clamp work in code (`leg_rig_interlocks.gd`) but have no controls | F3 |
 
 ## Findings the armour build must handle
@@ -79,3 +80,10 @@ second covers the cradle.
 - **F8: prerequisites not in the game.** A03–A07, A15–A18 and A30–A33 also wait
   for K, V, E and H steps in the CSV. Leave those out until each stage lands,
   then insert them; don't model a stand-in for them.
+- **F9: two supports would sit inside the real shin.** The beam is 0.640 × 0.620
+  where the old one was 0.300 × 0.200. The knee brace's shin pads stand at |X|
+  0.150–0.200, Y ±0.100, Z 4.38–4.62, so they must move out to the real side faces
+  or go with F2. The shin rack's upper contact is at leg-local Y −0.100, Z 4.295,
+  about 0.21 m inside the beam's rear face; the right rack is the same. Move it
+  back to that face (`rack_contacts` in `author_workshop_blockout.py`). The lower
+  contact and both crane magnets fit, because the brief keeps their faces.
