@@ -104,9 +104,16 @@ me."
   shelves, stands and crane routes, including the "fixed points" in the
   [reorganise plan](workshop-reorganise-plan.md#fixed-points). Never wait for the user on a layout
   choice: pick, build, and show before and after in the next digest.
-- **Still binding:** the user's recorded rules (one parts hall, everything present from the
-  start, no separate storage areas, clutter limits never go up). Changing a rule needs the user;
-  changing the layout under it doesn't.
+- **Everything is present from the start, and that rule stays.** Asked whether shelves could be
+  refilled section by section, the user said (2026-12-25): "absolutely not, do not drop that rule.
+  the whole point of the workshop designer is to make that work." Finding room for the whole
+  robot's parts is this lead's main design problem. F5's option B is rejected.
+- **The user's ideas for it,** to explore, not orders: two-storey storage with its own access; a
+  bigger workshop; some armour pieces standing about the floor instead of on shelves; a new room
+  for the core. "The main thing is day to day parts are neat and organised."
+- So large or special pieces may live outside the parts hall. Day-to-day parts stay in one
+  organised hall, new shelves join it, and clutter limits never go up: armour on the floor gets a
+  planned place. Changing a recorded rule needs the user; changing the layout under it doesn't.
 - **Accepted rigs may be moved, not redesigned.** They must work and feel the same where they land.
 - A reviewer still checks each branch, and every affected stage must still pass.
 

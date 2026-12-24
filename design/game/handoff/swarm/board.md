@@ -11,7 +11,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | F1 [upper-body interfaces](../../../torso/upper-body-interfaces.md) | Build Sequence | **on main** (batch 1) | `9a8e15c3` | |
 | F2 chest concept sheets | Look | accepted with listed errors, on main (batch 2) | `f86154c5` | the user: chest direction page |
 | F3 [space study](F3-space.md) | Workshop | **on main** (batch 1) | `9a8e15c3` | |
-| F5 where the rest of the parts go | Workshop | done, recommends B (refill); last text fixes not rechecked | `d44b95c0` | the user picks an option; L4 is the first packet that needs it |
+| F5 where the rest of the parts go | Workshop | closed: the user rejected refilling. Counts reused by F6 | `d44b95c0` | |
+| [F6](F6.md) room for the whole robot from the start | Workshop | slice 1 (design) running on `swarm/F6` | | |
 | M1 leg model repairs | Modelling | accepted, tests green, on main (batch 2) | `7ccc05a0` | |
 | F4 which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` | `dfa6d8b6` | |
 | S1 shoulder centre 2.20 → 2.45 in five generators, one change | Integration | waiting | | before chest, arms or pauldrons are built |
@@ -19,7 +20,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | P2 power core: build and controls, for checkpoint 1 | Build Sequence | accepted for the user's page; not modelled: coil ribs and slot walls are the breakdown's to settle | `swarm/P2` | the user |
 | L2 turning the leg over | Integration | accepted, on main (batch 2); four small refusals go to L1b slice 2 | `a394415c` | |
 | [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | slice 1 (crane trip) built and green on `swarm/L3`, not reviewed; paused for the user's yes on [the bolts](L3-bolts.md) (artifact "Engine cradle bolts"). On yes: eight bolts at roll 78 with walkways LOW, catch from Modelling, stage and page rework, slice 2, then one review and `stage_sequence_test` | `31651cc8` | the user: cradle bolts |
-| L4–L9 | Integration | waiting | | L3, then the plan's order; L4 onwards needs the storage choice |
+| L4–L9 | Integration | waiting | | L3, then the plan's order; L4 onwards needs F6's first build slice |
 
 ## Slots on this Mac
 
@@ -48,8 +49,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 - **Chest front ties** bolt at the top to a fixed rail above the cockpit opening (Z 14.88–15.04), and the collar is one
   ring. Used on the sheets; Build Sequence confirms the rail in the chest breakdown.
 - **Batch 2 is on main** (2026-12-25): M1, L2, F2, F4, F5, P1, P2.
-- **Core page is with the user** (2026-12-25): artifact "Power core direction", three questions: core yes/no, clamps A/B, storage A/B/C. No answer yet;
-  silence is not a yes. The core breakdown waits for 1 and 2, L4 for 3.
+- **Core page is with the user** (2026-12-25): artifact "Power core direction", two questions: core yes/no, clamps A/B. No answer yet;
+  silence is not a yes. The core breakdown waits for both.
 - **L3 to check when it resumes:** some head, core and backpack crane stops against LG-440's store (the clearance test skips them); old
   saves with shells already on; with the leg raised the tower button says "Drive the leg cart to the bay first." while the cart refuses.
 - **L2 follow-ups:** the roll ring is a plain full circle, not the kit's arc the user approved: show it on a look page.
@@ -80,8 +81,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 - **Roles changed** (user, 2026-12-25): the Workshop lead [decides the layout](../../christmas-swarm-plan.md#the-workshop-lead-decides-the-layout)
   without the user; Build Sequence is also the rig designer and starts from the
   [control table](../../rig-redesign/controls.md#start-here-designing-a-rigs-controls). `swarm/L3` predates this: merge main in when it resumes.
-- **Storage (F5) is still the user's:** option B drops their rule "everything present from the start". Asked on the core page
-  and again in chat on 2026-12-25; no answer yet. Don't ask a third time.
+- **Storage: refill rejected** (user, 2026-12-25). Everything stays present from the start; the Workshop lead makes it fit
+  ([packet F6](F6.md)). F5's three options are all out: only its counts are still used. The question is off the core page.
 - **Core controls against the new table** (2026-12-25): no control repeats in neighbouring steps; bolts come up four times, never
   back to back. The rig packet must still settle: Down turns the clamps over *and* squeezes, which breaks "a control never sets off a
   second mechanism" (clamps B avoids it); the lock ring pushes, then turns; and the push must not bring back the dropped tow grip.
@@ -100,10 +101,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 **Core direction page (checkpoint 1), at most three questions:** the core's build and look, yes or no (say that Down and the
 lock ring each do two things, and that pushing the heart in uses the braces' grab handle; ask if that is the "tow grip" they
-dropped); clamps A turn aside (recommended; rebuilds both arms, no separate yes needed since 2026-12-25) or B only rise. The core staying still is my pick, listed; where the parts go (F5: `F5-storage.md` and its three SVGs on `swarm/F5`). For storage, say plainly
-that B drops the user's 22 December rule "everything present from the start", changes the aisle signs, and stops a part being
-taken off once its aisle has changed (a leg stays on once the chest is on). Tell them too that L1b and L3 add a third shelf
-level to three large bays in aisle 5, whatever they choose.
+dropped); clamps A turn aside (recommended; rebuilds both arms, no separate yes needed since 2026-12-25) or B only rise. The core staying still is my pick, listed.
 **Chest direction page (later):** back vents. The user chose vents running down to the hip; the approved chest is too
 narrow below Z 12.60. A (recommended): stop there, as in the approved turnaround. B: angle them inward, where they
 vanish behind the backpack and cross the frame. Also the abdomen's end: A stops
