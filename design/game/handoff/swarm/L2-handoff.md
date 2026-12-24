@@ -15,7 +15,7 @@ rig, foot clamp in, braces on, leg clamps closed: the turnover can start at once
 | Foot clamp lift chain | unchanged | Held at both ends, W raises and S lowers the leg (5.3 s, 3.5 m of chain a metre). Otherwise it moves the foot clamp as before; W is up in both |
 | Leg roll ring | hip clamp column, axis 1.30 m up | Stand on its **left**, 1.15 m back, not the right: there the near pins come down as the leg goes rear up. Three of its arcs make a whole ring (`arcs` in `rig_ring.gd`), so a pin is always at hand height |
 
-Leg in the frame with a hand on the control: chain 96%; ring RINGSHARE
+Leg in the frame with a hand on the control: chain 96%; ring 83–88%
 either way. The hip clamp's cup shows from 60% of the way until the leg's ball hides it; before that its column
 hides it. On LOW walkways nobody in 22 tried places stops the roll or is touched.
 
