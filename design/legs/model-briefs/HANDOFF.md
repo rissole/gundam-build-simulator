@@ -1,6 +1,6 @@
 # Leg models: notes for building them into the game
 
-All briefs (1–6b) are modelled and accepted, in `models/leg-3d03/`. The shin and spar are in
+All briefs (1–6b) are modelled and accepted, in `models/leg-3d03/`. The shin, spar and knee brackets are in
 the game, and the left shin's socket, parked harness and clamps (`../SHIN-WIRING-HANDOFF.md`). Delete a note once its part is in the game, and this file when none are left.
 
 - **Pickup points:** engine and knee cylinder pieces have their origins on the assembly's axis, up to
@@ -13,8 +13,9 @@ the game, and the left shin's socket, parked harness and clamps (`../SHIN-WIRING
 - **LG-512:** the parked twin shows all three branches in a hank until V12. The lower igniter branch
   has no waiting shape: hide it from V12 until E06.
 - **LG-506-A (E03)** needs three moves, **LG-255 (H05)** three. Each is one guided motion for the player.
-- **Scripts still to run on their own models:** `src/raise_ring_bolts.py` on `cradle.blend`;
-  `src/drill_knee_holes.py` on `shin.blend` and `spar.blend`.
+- **Script still to run on its own model:** `src/raise_ring_bolts.py` on `cradle.blend`.
+- **Knee cylinders:** `knee-cylinder.glb` holds both, exported with `src/export_cylinders.py` before
+  `blender_export.py --collection cylinder_1`.
 - **Spar:** its front service arm stands up to 2 cm inside the hip ring PV-130. Lower the arm with its solid.
 - **Not proven:** H04 and H05 sight and reach with eyes from the game; LG-255 coupled, over the hip's travel;
   any of it in Godot.
