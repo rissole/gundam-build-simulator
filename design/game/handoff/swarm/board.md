@@ -22,7 +22,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | P2 power core: build and controls | Build Sequence | approved by the user, except the rear door | on main | |
 | [P3](P3.md) core with a hinged pressure door | Build Sequence | turn 1 running on `swarm/P3` | | |
 | L2 turning the leg over | Integration | accepted, on main (batch 2); four small refusals go to L1b slice 2 | `a394415c` | |
-| [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | user: "whatever's simplest", so four bolts as built. Slice 2 running on `swarm/L3`; then one review and `stage_sequence_test` | `31651cc8` | |
+| [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | slice 2 built, tests green; in review; a fresh lead adds the turns by hand to `rear_up_ride_test`. After merge, Build Sequence updates `build-steps.csv` and `leg-components-detailed.csv` (four bolts, shield on the cradle, stays rear up) | `2f683334` | |
 | L4–L9 | Integration | waiting | | L3, then the plan's order; L4 onwards needs F6's first build slice |
 
 ## Slots on this Mac
