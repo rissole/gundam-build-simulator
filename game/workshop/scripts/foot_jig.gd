@@ -598,15 +598,13 @@ func beams_error(up: bool) -> String:
 	if up:return _first("Open the rear clamps first.","clamps") if foot_on_jig() else "Wait for the clamp beams to stop."
 	return "Take the foot to the leg rig first." if foot_between_beams() else "Fit both feet to their legs first."
 
-## The crane is down over the foot rig, or on its way down or back up: its
-## spreader and hook platform hang where the beams tip. Raised there with a
-## load on, the load hangs at the height of the beams' tips. It only goes down
-## there with the beams up, so held here they stay up until it has gone.
+## The crane is down over the cradle or the foot rig, or on its way down or
+## back up there: its spreader hangs where the beams tip, so they wait for it
+## to lift (a crane left down after it set the ankle cradle on the foot).
 func _crane_error() -> String:
 	var crane = game.equipment.get_equipment("service_crane")
 	if crane==null or crane.station=="park" or str(crane.config.spec.get(crane.station+"_equipment","")) not in [equipment_id,"foot_carrier"]:return ""
-	if not crane.raised or crane.motion in ["up","down"]:return "Raise the crane first."
-	return "" if game.model.support_occupant(str(crane.support)).is_empty() else "Move the crane away first."
+	return "Raise the crane first." if not crane.raised or crane.motion in ["up","down"] else ""
 
 ## What the beams' sweep met, as one thing to do: they have no control to send
 ## back, so the obstacle is what moves.
@@ -866,12 +864,11 @@ func _model_changed() -> void:
 	refresh_ghost()
 
 ## The beams at rest where they belong, as a load or a stage start leaves
-## them: nothing saves them. Beams that were on their way down wait up while a
-## crane stands down in their way, and draw down once it has gone. (A player
-## saved under them is put back at the spawn, as with any machine: workshop_save.)
+## them: nothing saves them, so a save made in mid swing loads with the swing
+## done. (A player saved where they then stand is put back at the spawn, as
+## with any machine: workshop_save.)
 func _stand_beams() -> void:
 	beams_deg = beams_goal()
-	if beams_deg==0.0 and not rear_clamps_closed and not foot_on_jig() and not _crane_error().is_empty():beams_deg = 90.0
 	beams_run = beams_deg/90.0;beams_wait = 0.0;beams_gain = 1.0;beams_held = ""
 	_sync_moving();_pose()
 

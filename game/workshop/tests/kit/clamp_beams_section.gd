@@ -79,9 +79,25 @@ func watch(to: String, limit: int = 600) -> Dictionary:
 ## Supplied: the beams at `degrees` as a swing left them there (not kept by
 ## any save: the cradle works out where they belong and goes on from here).
 func beams_at(degrees: float) -> void:
-	jig.beams_deg=degrees;jig.beams_run=degrees/90.0 if degrees in [0.0,90.0] else jig.beams_run
+	# How far through the eased swing that angle is.
+	var low:=0.0;var high:=1.0
+	for step in 30:
+		var mid:=(low+high)/2
+		if 90.0*smoothstep(0.0,1.0,mid)<degrees:low=mid
+		else:high=mid
+	jig.beams_deg=degrees;jig.beams_run=degrees/90.0 if degrees in [0.0,90.0] else (low+high)/2
 	jig.beams_wait=0.0;jig.beams_gain=1.0;jig.beams_held=""
 	jig._sync_moving();jig._pose()
+
+## A hold just cleared: on real frames the beams move on toward `to` within
+## `ticks` (0.75 s), held by nothing; the rest of the swing is then supplied.
+func goes_on(to: String, ticks: int = 45) -> bool:
+	var from: float=jig.beams_deg
+	var seen: Dictionary=await watch(to,ticks)
+	var moved: bool=seen.held.is_empty() and jig.blocked_reason.is_empty() and (jig.beams_deg>from+.5 if to=="up" else jig.beams_deg<from-.5)
+	beams_at(90.0 if to=="up" else 0.0)
+	await frames(2)
+	return moved and jig.beams_stop()==to and not jig.moving
 
 ## A loose part of `kind` lying at `at` (supplied).
 func loose_part(kind: String, at: Vector3, size: Vector3) -> WorkshopPart:
@@ -112,7 +128,7 @@ func reload_kept() -> void:
 		var cradle: Node=loaded.equipment.get_equipment("foot_jig")
 		var e: Dictionary=entry.expects
 		var first: String=cradle.beams_stop()
-		await frames(90)
+		await frames(30)
 		var beam: Node3D=cradle.solids.filter(func(body):return body.name=="ClampBeamCollision")[0]
 		var drawn: bool=cradle.beams.transform.is_equal_approx(cradle.tip_transform(90.0 if e.beams=="up" else 0.0)) and (beam.global_position.y>2.0)==(e.beams=="up")
 		expect(loaded.restored_save and first==e.beams and cradle.beams_stop()==e.beams and drawn and not cradle.moving and cradle.beams_held.is_empty() and cradle.blocked_reason.is_empty()
