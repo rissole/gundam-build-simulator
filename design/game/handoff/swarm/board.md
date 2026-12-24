@@ -23,7 +23,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | S1 shoulder centre 2.20 → 2.45 in five generators, one change | Integration | ready; starts after L3 and F6b merge, since it edits the same generators | | L3, F6b |
 | P1 power core: concept sheets | Look | approved by the user, except the rear door (P3) | `87ef52ff` | P3 turn 1, then a door picture |
 | P2 power core: build and controls | Build Sequence | approved by the user, except the rear door | on main | |
-| [P3](P3.md) core with a hinged pressure door | Build Sequence | user accepts the door; pad gone (crane yoke hooks into the ring's empty upper notches), forged lever. Turn 2 running: breakdown, rig packet, two Astra briefs. New picture being made | `bba6a946` | |
+| [P3](P3.md) core with a hinged pressure door | Build Sequence | user accepts the door; pad gone (crane yoke hooks into the ring's empty upper notches), forged lever. Turn 2 running: breakdown, rig packet, two Astra briefs. New picture on the user's page, no answer needed | `a4c8f11a` | |
 | L2 turning the leg over | Integration | accepted, on main (batch 2); four small refusals go to L1b slice 2 | `a394415c` | |
 | [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | slice 2 built, tests green; in review; a fresh lead adds the turns by hand to `rear_up_ride_test`. After merge, Build Sequence updates `build-steps.csv` and `leg-components-detailed.csv` (four bolts, shield on the cradle, stays rear up) | `2f683334` | |
 | L4–L9 | Integration | waiting | | L3, then the plan's order; L4 onwards needs F6's first build slice |
@@ -34,7 +34,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | --- | --- |
 | Blender (1) | L3 (cradle bolts) |
 | Godot (2; the user playing counts as one) | L3, F6 (one each) |
-| Astra (1) | P3 door picture, sandbox on |
+| Astra (1) | free |
 
 ## Rulings
 
