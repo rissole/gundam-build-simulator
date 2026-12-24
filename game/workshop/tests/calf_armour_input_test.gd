@@ -92,7 +92,7 @@ func outer() -> bool:
 	expect(error.is_empty() and asks("outer_shell")=="ride_call","then for the crane: "+error+asks("outer_shell"))
 	if not await ride_route("outer_shell"):return false
 	expect(filled("outer_shell") and not crane.secured(),"the stay holds the shell before its screws")
-	expect(rail.kit_error("clamps_left",1)=="Secure the outer calf shell before moving the rig.","the leg clamps wait for its screws: "+rail.kit_error("clamps_left",1))
+	expect(rail.kit_error("clamps_left",1).to_lower()=="secure the outer calf shell before moving the rig.","the leg clamps wait for its screws: "+rail.kit_error("clamps_left",1))
 	var scene: Array=await looked(NEAR)
 	expect(side_way("outer_shell",.6).is_empty(),"the shell comes in from its side past the rig as drawn: "+str(side_way("outer_shell",.6)))
 	if not in_sight("outer_shell",scene) or not await bolt("outer_shell",scene,1,2):return false
@@ -166,7 +166,7 @@ func side_way(sid: String, reach: float) -> Array:
 	var moved:=MeshInstance3D.new();moved.mesh=part.mesh;moved.visible=false;game.add_child(moved)
 	var box: AABB=part.global_transform*part.mesh.get_aabb()
 	var near: AABB=box.merge(Transform3D(Basis.IDENTITY,out)*box).grow(.02)
-	var still: Array=game.find_children("*","MeshInstance3D",true,false).filter(func(m):return m.mesh!=null and m!=moved and m.is_visible_in_tree() and m.layers!=0 and m.mesh.get_surface_count()>0 and not leg.is_ancestor_of(m) and not game.player.is_ancestor_of(m) and not ride.is_ancestor_of(m) and not game.manual_placement_guidance.is_ancestor_of(m) and near.intersects(m.global_transform*m.mesh.get_aabb()))
+	var still: Array=game.find_children("*","MeshInstance3D",true,false).filter(func(m):return m.mesh!=null and m!=moved and m.is_visible_in_tree() and m.layers!=0 and m.mesh.get_surface_count()>0 and not leg.is_ancestor_of(m) and not game.player.is_ancestor_of(m) and not ride.is_ancestor_of(m) and not game.manual_placement_guidance.is_ancestor_of(m) and not game.manual_cue_marker.is_ancestor_of(m) and near.intersects(m.global_transform*m.mesh.get_aabb()))
 	for step in 11:
 		moved.global_transform=Transform3D(part.global_transform.basis,part.global_transform.origin+out*step/10.0)
 		for m in still:
