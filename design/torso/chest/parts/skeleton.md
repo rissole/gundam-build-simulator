@@ -1,0 +1,79 @@
+# Skeleton: ribs, spine, shoulder beam
+
+274 pieces, 61 part numbers (40 made parts, 21 kinds of screw, pin, washer and nut), 27 pages, about 47 minutes by the kit's count. CH-201..284: [parts list](skeleton.csv), [source](skeleton.py), [interfaces](README.md).
+
+![Growing round you](skeleton-grows.jpg)
+![Pulled apart, in three parts](skeleton-apart.jpg)
+![Together](skeleton-together.jpg)
+
+## How it works
+
+- **Four ribs** carry everything down to the base. Each leans out, bends at a cast knee and goes straight up.
+- **The spine** is a low bridge (the header) with a column on it. Both are hollow, for the cables from the backpack to the neck.
+- **The shoulder beam** takes the pull of the arms, backpack and head: a closed box with webs, solid where the shoulders bolt on.
+- **The top bands and front rail** tie the ribs together over your head. The crane lifts the chest by four posts on the bands.
+- **The front ties** stop the open front from leaning.
+
+## The build
+
+You stand on the chest's own deck, level with the floor, unless the page says otherwise.
+
+| | Page | Control | What goes on, and its joint | What holds it until then | What you see |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Rib feet | Mallet | Four equal blocks over the base's tenons; a drift pin each | The tenon | Each pin's cone nose draws its foot down |
+| 2 | Spine header | Bolts | Two halves; M24 down, M16 into the rear feet | The base's dowels | A low bridge with two round holes |
+| 3 | Leaning ribs | Slide | Four open channels; a cross pin each | The foot's spigot | A claw of leaning ribs |
+| 4 | Knees | Bolts | Four knees | Their spigots | The ribs bend upright |
+| 5 | Rear forks | Crane | Two forks; a cross pin each | The crane, then the knee's spigot | Taller than you, an open step at the back |
+| 6 | Spine foot | Bolts | One hollow block across the header's joint | The trough round it | The gap closes |
+| 7 | Shoulder beam (floor stands) | Slide | Channel, end blocks with long pins, webs, neck pad | Snug fits | A long open box fills up |
+| 8 | Spine column | Bolts | Head, two rungs, two sides | One hand until the first screw | A ladder with two tongues |
+| 9 | The beam comes over | Crane | The beam, straight down | Forks and column take it | 3.4 m of steel lands round you |
+| 10 | Wedges | Mallet | Two, through the tongues, from behind | Friction | The last gap closes |
+| 11 | Rib caps | Bolts | Two caps; M20 through strap, beam and cap | Their weight | The rear half stands by itself |
+| 12 | Front ribs | Slide | Two square posts, a cross pin each; their heads | The knee's spigot | The front stands |
+| 13 | Beam back | Bolts | Two equal plates, one turned over | Two screws by hand | Wedges shut inside |
+| 14 | Backpack rails | Hang | Two rails, M20 | Their hooks over the beam | They hang while you bolt |
+| 15 | Top bands (bench) | Bolts | Four lugs, screwed from inside | The band lies upside down | |
+| 16 | Bands on | Crane | Left and right band; a pin behind | The blocks inside | Front and back become one |
+| 17 | Lifting brackets | Bolts | Four, tongue through the band; the band's floor | The slot | Four arms reach in |
+| 18 | Front rail (floor stands) | Slide | Two equal bars, half lapped; two risers | The stands | One long bar |
+| 19 | Rail on | Crane | One pin a side through band, head and riser | Its tongues | The cockpit's gateway |
+| 20 | Rail blocks | Mallet | Six blocks, six pins | A snug fit | They vanish into the rails |
+| 21 | Backpack pads | Bolts | Covers, keys, four pads | The key | Four dark lips to hang things on |
+| 22 | Lifting posts | Screw in | Four posts; nut and split pin below | Their thread | Four bright posts |
+| 23 | Rib covers | Bolts | Four covers | The first screw | The ribs close |
+| 24 | Cable line (test) | Pull | A line from a power hole to the beam's top | | It comes out where the neck will stand |
+| 25 | Spine covers | Bolts | Column plates, header lids | The first screw | One clean shape |
+| 26 | Front ties (bench) | Screw in | Two bars, turnbuckle, two lock nuts, twice | The bench | Both bars creep in |
+| 27 | **Ties on, much later** | Wind | A flush M24 at each end, then the turnbuckle | One bolt | The frame is square, the way in shut |
+
+**Page 27 waits for the cockpit,** ridden in and shut: "Ride the cockpit in and shut its door first." The kit can't hold that wait; it belongs to another sub-assembly.
+Pages 7, 15, 18 and 26 can be done at any time. Tools: torque wrench and mallet.
+
+## What stops a mistake
+
+- All four feet, channels and knees are the same, so any corner is right.
+- Rail halves and back plates fit either side, one turned over.
+- The bands are truly left and right: their slots face the cockpit, or the brackets won't go in.
+- The left-hand lock nut and its bar have a groove.
+
+## Ready-made
+
+Nothing. Feet, knees, spine foot and column head are castings; the rest is plate, bar and tube cut to length.
+
+## What others need
+
+- **Base:** the rear drift pins go in from behind, through |X| 1.09..1.13, Z12.48..12.52, Y−1.10..−0.82, where the spine leg stands. The base has that spot open today; it has to stay so.
+- **Dock:** cables run from the header's front and rear holes (|X| 0.35, Z12.82) through the spine foot, up the rungs and out of the beam's top at (0, −0.90), Ø0.10. That last hole is new.
+- **Back plates:** two spare M16 holes a side behind, |X| 1.25, Z12.77 and 12.89, could steady their feet.
+- **Workshop:** two stands beside the lift for the beam (3.06 m, 3.4 m with its end blocks) and the rail (3.16 m). Next longest: rails 1.95 m, bands 1.93 m. A tie is two 1.3 m bars until it is screwed together, then 2.6 m. Crane: two forks, the beam, two rails, two bands, the front rail. Drawers: 21 kinds, 176 small pieces.
+- **Modelling:** the drawings don't show holes, slots and notches; the source has them. The tie's notch in the rib feet and rail matters most.
+
+## Not proven
+
+- Strength, above all the 38 mm bracket tongues and M36 stems that lift the whole chest.
+- The drift pin is straight with a cone nose, not a taper pin, so that one foot fits all corners. The tie's notch leaves only 10 mm of steel in front of the tenon's top 15 mm.
+- The lug and riser screws have no way in checked: the kit tests bench pages against the standing frame, where they would hit it.
+- Reach is 1.7 m at most from floor or deck, by distance and by which way a head faces. What stands in between wasn't checked.
+- Eleven of 27 pages are bolts. None are neighbours, but it may still feel like many.

@@ -40,7 +40,7 @@ changes one alone. Robot axes in metres: X to the robot's right, Y forward, Z up
 ## Interfaces
 
 **Base to skeleton.** Four lower legs end in a flat head, top face Z12.45, |X| 1.02..1.28, Y+0.89..+1.11 and Y−0.82..−0.60. On each stands a tenon, |X| 1.06..1.16, 0.08 deep about Y+1.00 and Y−0.71, to Z12.55, with a hole Ø0.04 along Y at (1.11, 12.50)
-for a taper pin. The ribs drop over the tenons; the pins are the skeleton's, and need an open way in along Y from in front (front pair) and behind (rear pair). The spine legs are |X| 1.08..1.32, Y−1.10..−0.82, and end at **Z12.70** with a flat head: two dowels Ø0.04 at |X| 1.20, Y−1.03 and −0.89, to Z12.76; two M24 threads at |X| 1.13 and 1.27,
+for a taper pin. The ribs drop over the tenons; the pins are the skeleton's, straight Ø0.04 pins with a cone nose. The front pair go in from in front, the rear pair from behind: nothing stands at |X| 1.09..1.13, Z12.48..12.52, Y−1.10..−0.82, though the spine legs pass there, so each has a hole. The spine legs are |X| 1.08..1.32, Y−1.10..−0.82, and end at **Z12.70** with a flat head: two dowels Ø0.04 at |X| 1.20, Y−1.03 and −0.89, to Z12.76; two M24 threads at |X| 1.13 and 1.27,
 Y−0.96, 0.08 deep. The spine header sits on them.
 
 **Base to mounts.** Deck strip |X| 0.70..1.02, top Z12.40. A mount is within |X| 0.74..0.90 × 0.16 × Z12.40..12.50, centred at Y−0.30 and +0.70, with a release handle allowed out to |X| 1.00, Z12.40..12.49. It is held by two M12 threads in the deck at |X| 0.82, Y ±0.055 from the centre.
@@ -72,7 +72,7 @@ bore Ø0.12 right through to the underside. The head bolts on with four M24 at |
   opening 90° up; the main screen on its inside, |X| ≤ 0.42, Z13.35..14.00.
 - **Power:** one connector each side, facing out, at (0.70, +0.20, 13.10), Ø0.08.
 
-**Power.** Sockets for the backpack at (±0.35, −1.12, 12.82), Ø0.12, in the header's rear face; waist tails end at (±0.80, 0, 11.15) as [settled](../../chest-and-cockpit.md). Cables never cross the core's way in (|X| 0.65, Z11.30..12.60, behind Y−1.15) or the cockpit's (|X| 0.98, Z12.45..14.85).
+**Power.** A Ø0.10 cable hole goes down through the beam's top and the neck's foot at (0, −0.90). Sockets for the backpack at (±0.35, −1.12, 12.82), Ø0.12, in the header's rear face; waist tails end at (±0.80, 0, 11.15) as [settled](../../chest-and-cockpit.md). Cables never cross the core's way in (|X| 0.65, Z11.30..12.60, behind Y−1.15) or the cockpit's (|X| 0.98, Z12.45..14.85).
 
 **Chest front.** `FRONT`, `HOOKS`, `HOOK_LIP`, `FRONT_BOLTS`, `INTAKE` in chest_checks.py. The two bolts of a side are in its back wall (Y+1.12..+1.20), reached through the open intake. The intake cartridge then fills the opening from Y+1.35 to 0.05 proud of the front skin, |X| 1.46..2.06, Z13.62..14.58, and presses in along Y.
 
