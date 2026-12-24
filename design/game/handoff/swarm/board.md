@@ -11,7 +11,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | [F2](F2.md) chest concept sheets | Look | redrawn from scale guides; last check and review | `f358ebef` | |
 | [F3](F3.md) space for torso, arms, pauldrons | Workshop | accepted, on `swarm/merge-1` | see branch | |
 | [F5](F5.md) where the rest of the parts go | Workshop | running | | the user picks an option |
-| [M1](M1.md) leg model repairs | Modelling | in review | `649c6786` | |
+| [M1](M1.md) leg model repairs | Modelling | models accepted; a worker is putting them in the game (GLBs, arm solids, axle cap screws) | `480c681d` | |
 | [F4](F4.md) which torso, arm and head stages survive | Integration | running | | |
 | P1 power core: sheet | Look | next | | P2 |
 | [P2](P2.md) power core: build and controls, for checkpoint 1 | Build Sequence | running | | |
@@ -22,8 +22,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 | Slot | Booked by |
 | --- | --- |
-| Blender (1) | M1 |
-| Godot (2; the user playing counts as one) | L2 (one at a time) |
+| Blender (1) | free |
+| Godot (2; the user playing counts as one) | L2, M1 (one each) |
 | Astra (1) | free |
 
 ## Rulings
@@ -44,6 +44,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
   playtest checklist and remove "Finish the leg first." from its line 2883.
 - **Chest front ties** bolt at the top to a fixed rail above the cockpit opening (Z 14.88–15.04), and the collar is one
   ring. Used on the sheets; Build Sequence confirms the rail in the chest breakdown.
+- **M1's leftovers:** `cradle-left.glb` enters with L3 (ring bolts are now LG-H24100__011…022), `service-block.glb` with
+  L6a, where LG-255 must lift 0.33 m as it goes on (was 0.26). Refresh the spar in `thruster.blend` before any rebuild.
 - **Core (P2, P1):** use F3 at `6c2a0d58`, not earlier commits. The rig's jaws are accepted equipment: parking
   them clear while the core is built is the user's choice.
 
