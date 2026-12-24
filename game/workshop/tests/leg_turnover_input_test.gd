@@ -105,11 +105,11 @@ func run() -> void:
 	await refused(rail,"kit:lift","Open the foot clamp first.","hip clamp parked: the chain keeps to the foot clamp")
 	if not await wheel(1,"hip clamp closed"):finish("LEG_TURNOVER_INPUT");return
 	await refused(rail,"kit:lift","Release the leg clamps first.","leg clamps closed: the chain")
-	await refused(rail,"kit:table","Open the hip clamp first.","hip clamp closed: the table lever")
+	await refused(rail,"kit:table","Open the hip clamp and pull back the foot clamp first.","hip clamp closed: the table lever")
 	# Closed and opened again at once: nothing is locked in.
 	if not await wheel(-1,"hip clamp opened"):finish("LEG_TURNOVER_INPUT");return
 	if not await wheel(1,"hip clamp closed again"):finish("LEG_TURNOVER_INPUT");return
-	if not await clamps("clamps_left","leg clamps open","Release"):finish("LEG_TURNOVER_INPUT");return
+	if not await clamps("clamps_left","leg clamps open","Release",-1):finish("LEG_TURNOVER_INPUT");return
 	await refused(rail,"kit:hip","Close the leg clamps first.","leg on both ends: the wheel")
 	await refused(rail,"kit:roll","Raise the leg fully with the foot clamp lift first.","leg low: the ring")
 	if not await whole_chain(1,"leg raised"):finish("LEG_TURNOVER_INPUT");return
