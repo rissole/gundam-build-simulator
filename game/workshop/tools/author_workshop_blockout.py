@@ -15,6 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import foot_sources as fs  # noqa: E402  FA-02 foot frames, bounds and crane points
 import workshop_zones as zones  # noqa: E402  zone grid and anchors
+from robot_datums import SHOULDER_X  # noqa: E402
 from workshop_zones import at  # noqa: E402
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
@@ -33,7 +34,7 @@ LYING_Y = 2.35
 HEAVY_BAY = zones.ANCHORS["module"]
 # The prepared torso modules wait in the assembly stores west of the Final
 # Assembly Bay. The module stores beside the Heavy Module Bay can't take them:
-# the chest module is 5.3 m wide and 5.2 m tall, the orientation balcony
+# the chest module is 5.8 m wide and 5.2 m tall, the orientation balcony
 # overhangs the zone's north-west corner and the hangar spawn stands in it.
 STORAGE = {"chest": at("torso_stores"), "core": at("torso_stores", 0, 3.8), "backpack": at("torso_stores", 0, 7.5)}
 FOOT_STORES = {"right_foot": at("right_foot")}
@@ -602,7 +603,7 @@ def contract():
         },
         robot=dict(origin=[13, 1.4, 26], hips=[11.9, 14.1], hip_y=10.6,
                    chest_seat=[13, 12.70, 26], core_axis=[13, 13.35, 26],
-                   shoulders=[[10.8, 15.8, 26], [15.2, 15.8, 26]],
+                   shoulders=[[r(13+s*SHOULDER_X), 15.8, 26] for s in (-1, 1)],
                    head_base=[13, 16.8, 26]),
         rail=leg_holder_rail(),
         foot_dispatch=dict(sole_source=pose([LIMB_X,SOLE_Y,r(7+FOOT_DZ)]),

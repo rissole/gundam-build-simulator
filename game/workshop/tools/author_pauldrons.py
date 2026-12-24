@@ -7,6 +7,7 @@ import math
 
 
 import workshop_zones
+from robot_datums import SHOULDER_X
 
 # Both stands in the module stores west of the Heavy Module Bay (reorganise
 # 2026-12-22: they stood in front of the parts hall). Each ride platform hangs
@@ -28,7 +29,7 @@ def routes(layout):
         sign = -1 if side == "left" else 1
         uid = side+"_pauldron"
         source = [source_x, 1.45, source_z]
-        seat = [round(robot[0]+sign*2.21, 6), 15.75, robot[2]]
+        seat = [round(robot[0]+sign*(SHOULDER_X+.01), 6), 15.75, robot[2]]
         points = {"pauldron_front": [sign*.14, .63, -.65], "pauldron_rear": [sign*.14, .63, .65]}
         layout["crane"]["tasks"][uid] = dict(title=side.title()+" pauldron", payload="assembly", load_uid=uid,
             owner="chest", slot=uid, source_support=uid+"_store", support="crane_rigging",
@@ -104,10 +105,10 @@ def extend(trial, chest, arms, kinds, layout, diagram):
         slot["collision_shapes"]=profile
     for side, sign, prefix in [("left", -1, "AL"), ("right", 1, "AR")]:
         uid = side+"_pauldron"; root=uid+"/"; slots=chest["slots"]
-        carrier_at=[sign*2.21, 3.05, 0] # chest datum world Y12.70
+        carrier_at=[round(sign*(SHOULDER_X+.01), 6), 3.05, 0] # chest datum world Y12.70
         def arm_point(p):
             f,e,t=p;s=math.sin(math.pi/12);c=math.cos(math.pi/12)
-            return [sign*2.2+sign*(c*e+s*t), 3.1+s*e-c*t, -sign*f]
+            return [sign*SHOULDER_X+sign*(c*e+s*t), 3.1+s*e-c*t, -sign*f]
         def local(p):return [a-b for a,b in zip(p,carrier_at)]
         # Bottom-open mounting reliefs let the arm-owned M20 bosses enter the
         # outer wall during the last .18 m of descent; no closed hole is lowered

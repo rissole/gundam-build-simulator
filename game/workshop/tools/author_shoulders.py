@@ -5,6 +5,8 @@ liners are stepped source approximations of the selected spherical clearance.
 """
 import math
 
+from robot_datums import SHOULDER_X
+
 
 def extend(trial, chest, arms, kinds, diagram):
     slots = chest["slots"]
@@ -55,7 +57,7 @@ def extend(trial, chest, arms, kinds, diagram):
         # Equivalent to Godot Basis.from_euler([75, ±90, 0]).
         def parent_point(p):
             f,e,t=p; s=math.sin(math.pi/12); c=math.cos(math.pi/12)
-            return [sign*2.2+sign*(c*e+s*t),3.1+s*e-c*t,-sign*f]
+            return [sign*SHOULDER_X+sign*(c*e+s*t),3.1+s*e-c*t,-sign*f]
         def source(source_uid, shapes, origin=(0,0,0)):
             for shape in shapes:shape["center"]=[a-b for a,b in zip(shape["center"],origin)]
             trial["sources"][source_uid]=dict(family=source_uid.split("__")[0],position=parent_point(origin),rotation_degrees=rotation,primitives=shapes)
@@ -146,10 +148,11 @@ def extend(trial, chest, arms, kinds, diagram):
             ids=[drive]+pin_pair("drive_"+str(n)+"_a",A,sign if theta==180 else (1 if A[0]>0 else -1),.10,[drive])
             ids+=pin_pair("drive_"+str(n)+"_b",B,1 if B[0]>0 else -1,.12,[drive]);drives+=ids;drive_pages.append(ids)
         # Isolated service couplings and a bounded protected-run source proxy.
-        def channel(x,z):
-            dx=x-2.2;dy=z-14.4;c=math.cos(math.pi/12);s=math.sin(math.pi/12)
+        def channel(out,z):
+            # Places are rounded in the chest's frame, `out` metres outboard of the shoulder.
+            dx=round(SHOULDER_X+out,6)-SHOULDER_X;dy=z-14.4;c=math.cos(math.pi/12);s=math.sin(math.pi/12)
             return [sign*.56,c*dx+s*dy,s*dx-c*dy]
-        tail=[sign*.50,.26,1.10];bulk=channel(2.0,14.46);bulk[0]=sign*.50
+        tail=[sign*.50,.26,1.10];bulk=channel(-.20,14.46);bulk[0]=sign*.50
         beam["primitives"] += [tube(tail,.038,.023,.08),link([0,0,1.24],[tail[0],tail[1],1.24],.018),link([tail[0],tail[1],1.24],tail,.018)]
         beam["motion_shapes"] += [dict(type="box",position=tail,size=[.08,.076,.076]),
             dict(type="box",position=[tail[0]/2,tail[1]/2,1.24],size=[abs(tail[0])+.036,abs(tail[1])+.036,.036]),
@@ -157,7 +160,7 @@ def extend(trial, chest, arms, kinds, diagram):
         fixed="SH-"+side.upper()+"-SERVICE-PORT__001"
         source(fixed,[tube(bulk,.038,.023,.08),link(bulk,[sign*.40,-.15,-.08],.022)])
         chest["context_sources"].append(fixed)
-        path=[bulk,[sign*.56,bulk[1],bulk[2]],channel(2.65,14.46),channel(2.72,13.45),[sign*.56,.26,1.10],tail]
+        path=[bulk,[sign*.56,bulk[1],bulk[2]],channel(.45,14.46),channel(.52,13.45),[sign*.56,.26,1.10],tail]
         service=part("service","service",[link(a,b,.017) for a,b in zip(path,path[1:])]+[tube(p,.022,0,.08) for p in [bulk,tail]],retention+bracing+drives,tuple(path[1]),False)
         def page(title, goal, ids, objectives, note=None):
             record = dict(title=side.title()+" shoulder: "+title, goal=goal, slots=list(ids), objectives=objectives, view="components",
