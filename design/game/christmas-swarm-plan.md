@@ -1,7 +1,7 @@
 # Christmas swarm plan: the rest of the legs, torso, arms and head
 
-Structure agreed with the user, 2026-12-24. **Not started.** It opens when the left thigh's
-hip end (H01–H03) is merged. The user decided on 2026-12-24 that the swarm finishes the
+Structure agreed with the user, 2026-12-24. **Open since 2026-12-24** ([board](handoff/swarm/board.md)). It opened when the left thigh's
+hip end (H01–H03) merged. The user decided on 2026-12-24 that the swarm finishes the
 legs, rather than waiting for them. Delete this file when the
 swarm ends and its lasting facts are in the permanent documents.
 
