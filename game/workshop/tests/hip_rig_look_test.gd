@@ -21,7 +21,7 @@ const SINK := .002
 const TRIANGLES := 100000
 const DRAWS := 60
 ## Sliding fits and shafts in their bearings, by the piece ids' starts.
-const FITS := [["jaw_rod","jaw_barrel"],["jaw_block","jaw_rail"],["jaw_pin","jaw_rod"],["trunnion_","bearing"],["trunnion_","gearbox"],["trunnion_","stop_plate"],["trunnion_","stand_cap"],["trunnion_","wheel_plate"],["jack_screw","jack_"],["jack_nut","jack_screw"],["jaw_hose","jaw_barrel"]]
+const FITS := [["jaw_block","jaw_rail"],["trunnion_","bearing"],["trunnion_","gearbox"],["trunnion_","stop_plate"],["trunnion_","stand_cap"],["trunnion_","wheel_plate"],["jack_screw","jack_"],["jack_nut","jack_screw"]]
 ## Handle -> the pieces it is bolted to.
 const MOUNTS := {"keel":["pull_arm"],"stand_l":["wheel_plate"],"stand_r":["wheel_plate"]}
 ## Lifted out or turned, a socket passes these only below the floor line: its
@@ -29,9 +29,9 @@ const MOUNTS := {"keel":["pull_arm"],"stand_l":["wheel_plate"],"stand_r":["wheel
 const WELL := ["well_floor"]
 ## Where the shared kit's models may lie in one plane, in one paint: a deck's two
 ## edge beams, rail posts (with their clamps and rails) and toe boards meeting at
-## a corner, and the kit cylinder's pin with its keeper.
-const CORNERS := [["_beam_x","_beam_z"],["_rail_x","_rail_z"],["jaw_barrel","jaw_clevis"]]
-const AT_CORNERS := ["_beam_","_rail_","_post_","_plate","_nosing_","jaw_barrel","jaw_clevis"]
+## a corner.
+const CORNERS := [["_beam_x","_beam_z"],["_rail_x","_rail_z"]]
+const AT_CORNERS := ["_beam_","_rail_","_post_","_plate","_nosing_"]
 const CELL := .12
 var hip: Node3D
 var supports: Node
@@ -107,10 +107,10 @@ func crossing(groups: Array, title: String, hits: Dictionary) -> void:
 						if not hits.has(pair):hits[pair]=title
 
 ## The stands, the drawer and the jaws set where their strokes would put them.
-func pose(turned: float, out: float, rise: float) -> void:
+func pose(turned: float, out: float, open: float) -> void:
 	for id in hip.cradles:Look.turn(hip.cradles[id],turned)
 	hip.slide_node.position=Vector3(0,0,-hip.spec.slide.travel*out);hip.slide_middle.position=hip.slide_node.position/2
-	supports.blockout.apply_frames(supports.frames_at(0.0,rise,supports.jaws));supports.look.pose_jaws(rise*.25)
+	supports.blockout.apply_frames(supports.frames_at(0.0,open,supports.jaws));supports.look.pose_jaws(supports.jaw_travel()*open)
 
 func mechanisms() -> void:
 	var across: Dictionary={};var held: Dictionary={};var seen:=0
@@ -197,6 +197,33 @@ func into(groups: Array, robot: Dictionary, frame: Transform3D, title: String, h
 			if bounds.size==Vector3.ZERO:continue
 			if _reached(bounds,at,box.h,robot.cells):hits[box.id]=title
 
+## The rig's collision boxes under `nodes`, as drawn_groups gives its pieces.
+func solid_groups(nodes: Array=[]) -> Array:
+	var group: Array=[]
+	for root in (roots if nodes.is_empty() else nodes):
+		for shape in root.find_children("*","CollisionShape3D",true,false):
+			var body: CollisionObject3D=shape.get_parent()
+			if shape.disabled or not shape.shape is BoxShape3D or not body.collision_layer & game.WORLD_MASK:continue
+			var box:=obb(shape.global_transform,shape.shape.size);box.id="solid "+str(body.name);group.append(box)
+	return [group]
+
+## Pieces met anywhere on the way as `robot` goes straight up by `height` from
+## `frame`: an upright box is stretched down by the height, which is exact; a
+## tilted one is read every 5 mm.
+func risen(groups: Array, robot: Dictionary, frame: Transform3D, height: float, title: String, hits: Dictionary, skip: Array=[]) -> void:
+	var upright: Array=[];var tilted: Array=[]
+	for group in groups:
+		for box in group:
+			var axis:=-1
+			for i in 3:
+				if absf(box.a[i].y)>.99999:axis=i
+			if axis<0:tilted.append(box);continue
+			var tall: Dictionary=box.duplicate(true)
+			tall.c.y-=height/2;tall.h[axis]+=height/2
+			tall.aabb=AABB(box.aabb.position-Vector3(0,height,0),box.aabb.size+Vector3(0,height,0));upright.append(tall)
+	into([upright],robot,frame,title,hits,skip)
+	for k in range(1,ceili(height/.005)+1):into([tilted],robot,frame.translated(Vector3.UP*minf(k*.005,height)),"%s, %.3f m up"%[title,k*.005],hits,skip)
+
 func _reached(bounds: AABB, at: Transform3D, half: Vector3, cells: Dictionary) -> bool:
 	var from:=Vector3i((bounds.position/CELL).floor());var to:=Vector3i((bounds.end/CELL).floor())
 	for x in range(from.x,to.x+1):
@@ -281,7 +308,7 @@ func _meshes() -> Array:
 
 func coplanar() -> void:
 	var found: Dictionary={};var corners:=0
-	var kit: Array=drawn_groups().reduce(func(all,g):return all+g,[]).filter(func(b):return b.id.contains("gallery") or b.id.begins_with("jaw_clevis") or b.id.begins_with("jaw_barrel"))
+	var kit: Array=drawn_groups().reduce(func(all,g):return all+g,[]).filter(func(b):return b.id.contains("gallery"))
 	for t in [0.0,1.0]:
 		pose(t,t,t)
 		var planes: Dictionary={}

@@ -154,10 +154,10 @@ last seated at, as the slide already does.
   - two W200 sills on four base plates with anchors, plus cross ties;
   - two screw-jack towers (deep-slate bodies, steel screws in black bellows)
     under a crossbeam with end plates;
-  - two insert posts with black polyurethane saddles under the crossbeam's pads
-    (robot X ±0.65);
-  - four yellow top jaws on vertical linear guides, each pushed by a small
-    cylinder, with hoses to a valve block on the sill;
+  - two insert posts with black polyurethane saddles under the crossbeam
+    (robot X ±0.44, inboard of the hip's socket lugs);
+  - four yellow top jaws, a pair a side on one bar that draws straight back
+    0.50 m on a slide, geared, with hoses to a valve block on the sill;
   - today's loose rear "risers" become braces from the posts to the sill, with
     gussets;
   - the "HEAVY MODULE RIG" stencil goes on the west sill. With the height keys
@@ -219,31 +219,52 @@ last seated at, as the slide already does.
 
 `scripts/hip_rig_look.gd`, look only: travel, handles, prompts and saves are unchanged. One solid
 changed: the slab under each socket stand went from 80 to 52 mm, the rim of the well drawn there, which a
-person walks over.
-41.5k triangles in 14 draw calls. Where it differs from the list above, and why:
+person walks over. On 2026-12-24 the hip's saddles and top jaws, drawn and solid, were rebuilt so the
+hip lifts off clear ([below](#lifting-the-hip-off-2026-12-24)).
+37.1k triangles in 14 draw calls. Where it differs from the list above, and why:
 
 | Design | Built | Why |
 | --- | --- | --- |
-| Insert posts under the crossbeam's pads, on the jacks' crossbeam | A box column behind each side, bolted and gusseted to the sill, with a deep bracket reaching in to the saddle | The hip's sockets fill the space under the pads from y 0.55 to 1.3 |
+| Insert posts under the crossbeam's pads (X ±0.65) | Straight posts on the jacks' crossbeam, 0.35 to 0.53 m either side of centre | The hip's socket lugs hang under the pads, from 0.574 m out |
 | Crossbeam 0.20 m deep, slate | 0.16 m (top at 0.54), yellow | The hip's lower lugs hang to 0.545; it is what the jacks lift, and slate was too dark under the hip |
 | Jack towers under the crossbeam | Screw jacks outside its ends (deck to 0.62), nuts on the beam's ends, one cross shaft | 0.14 m is all there is between deck and beam; outside, the hip's lugs hang to 0.65 |
 | Seats for the other inserts on the crossbeam | Drawn with each insert (chest, core, backpack) | They stand where the hip's lugs hang |
-| Four jaws, a cylinder each | Each side's two pads on one yellow arm, one cylinder a side | The pair always moves together, and the hip's rear links leave one 0.12 m gap to reach through |
+| Four jaws, a cylinder each | Each side's two pads under one head, on one yellow bar that a geared motor draws straight back along a slide on a column behind | The pair always moves together, and the skirts leave one gap to reach through |
 | Stand pedestals on a shared C150 base frame | Each pedestal on its own anchored footing, a shallow dark well with a rim between | The socket's lugs swing through where the frame would be |
 | Ring cradle at trunnion height | A 0.10 m deep channel ring 0.7 m below the socket (over the bowl when bowl-up), on two arms, four posts up to pads under the bolt flange | A ring at the trunnions would trap the lugs when the crane lifts the socket out |
 | Stencil on the west sill | Left off | No new text; the machine's sign shows with its INSERT key |
 | Spigot ring under the bearing | Four black pads | The bearing's plate is flat underneath |
 
-Two clashes are older than the look and need a mechanism change, so they stay:
+One clash is older than the look and needs a mechanism change, so it stays:
 
-- **Lifting the hip off:** it goes straight up through the saddle brackets and the raised top
-  jaws, as it went through their solids (the crane's sweep leaves the rig's own hardware out).
-  The rear links and socket lugs are in the way. Drawing the saddles and jaws straight back does not
-  clear it (tried to 0.7 m).
 - **Turning a socket:** its lugs reach 1.17 m from the pivot and the pivot is 1.10 m up. Bowl up, at
   rest, they are already 25 mm under the floor; 20° into the turn they are 65 mm under, and they come
   clear at about 38°. They go down into the drawn well. To clear the floor the pivot would have to be at
   least 0.07 m higher.
+
+#### Lifting the hip off (2026-12-24)
+
+The hip used to go straight up through its saddle brackets and raised top jaws; the crane's sweep
+leaves the rig's own hardware out, so nothing refused it. Drawing the jaws back is not enough alone:
+with the saddles under the pads (0.53 to 0.77 m out) the hip's own lugs hang below them, and the hip
+catches on both saddles. The user approved moving the posts in and drawing the jaws back.
+
+| Part (m either side of centre; z behind the rig's origin) | Closed | Open | Nearest the hip comes on the way up |
+| --- | --- | --- | --- |
+| Saddle post and head, x 0.35–0.53 | z 0.53–0.77, top 1.57 | fixed | 44 mm (socket lugs) |
+| Jaw head, x 0.62–0.75 | z 0.47–0.83, on the crossbeam's top | 0.50 back, z 0.97–1.33 | 27 mm (rear centre skirt's edge) |
+| Jaw bar, x 0.69–0.74 | z 0.70–1.25 | z 1.20–1.75 | 0.24 m |
+| Column and slide, x 0.70–0.84 | z 1.05–1.32, top 2.08 | fixed | 0.14 m |
+
+- The jaws open when they always did, over the first tenth of the crane's lift, before the hip
+  moves, and close over the last tenth on the way down. No new step, text or save change.
+- The column stops at 1.80 so the head draws back over it, and stands far enough out for the rear
+  centre skirt to go in by hand between the two sides.
+- Open, the bars reach 0.50 m further back at 1.9 m up, over a person's head but not over the
+  mobile platform's rails: a platform pushed up behind the rig stops the lift with the usual refusal.
+- Guarded by `hip_rig_look_built_test` (the whole lift, drawn and solid, nothing excused but the
+  crossbeam's coarse box) and `hip_rig_clear_test` (the bearing, yoke and cradle on their crane routes;
+  every aim point from the frame to the armour, with and without the supports; the rear centre skirt).
 
 The keel drawer, pushed in, stands where the chest, core, head baseplate and crown need to be on this rig.
 That is older than the look too, and after the demo; `hip_rig_look_inserts_test` prints what meets.
@@ -265,7 +286,7 @@ That is older than the look too, and after the demo; `hip_rig_look_inserts_test`
 | Kit cart shelving floats 0.135 m | Casters |
 | Three couplings: 8 cm yellow cubes floating 0.9–1.0 m with no mount, which "shrink" to show their state | Plugs on the robot's hose tails, pushed home along a line |
 | Waist lock pins: 12 cm yellow cubes | PV-303 / PV-313 pins with black rings |
-| Rig top jaws held only by invisible collision; the jack screws and inner posts stick into the crossbeam | Jaws on guides with cylinders; jack towers with bellows into end plates |
+| Rig top jaws held only by invisible collision; the jack screws and inner posts stick into the crossbeam | Jaws on geared slides; jack towers with bellows into end plates |
 | The supports panel's sign floats 0.25 m | Panel gone; stencil on the sill |
 | The heavy-part rack is plain boxes | Welded stands with pads |
 
@@ -325,14 +346,14 @@ jaws.
   - existing kit items: the handwheel (×3), the lead screw and nut block, the
     toggle clamp handle and linkage, the pilot lamp on its hood (×5);
   - hip-specific additions: an in-line gearbox (×2), a bevel box, screw jacks
-    with bellows (×2), small jaw cylinders (×4), pillow blocks (×4), casters
+    with bellows (×2), pillow blocks (×4), casters
     (×8), the T-bar pull handle, the jig swing arm and pad, and plug and
     pin-ring stand-ins.
 - **Astra heroes (2):**
   - **Socket turnover cradle:** ring, pads and dowels fitted to PV-110-L/-R (a
     handed pair, mirrored);
   - **Pelvis contact insert set:** saddle posts and four top jaws fitted to
-    PV-100 in the clamp zone (|X| 0.53–0.81, Y −0.83…−0.45).
+    PV-100 in the clamp zone (|X| 0.35–0.75, Y −0.83…−0.45).
 
   Both must follow the robot. Make them after the Sunday 09:55 reset.
 
@@ -504,7 +525,7 @@ The tests work covers:
 - **The waist lock pins** were never in `hip_reach_audit_test`, which checks
   only `hip_rig` controls. The new conformance tests cover them.
 - **Accepted, not changed:** the rig's source jaws still open when the crane
-  takes the weight.
+  takes the weight; since 2026-12-24 they draw back, not up.
 - **Neighbour, not mine:** per hip design M6, the index pin fitted at the jig is
   the cylinder lock. That would retire the six gantry lock-pin taps (−6). This is
   for the coordinator.

@@ -1,12 +1,16 @@
 extends "res://tests/hip_rig_look_test.gd"
 ## hip_rig_look_test with the finished hip on the heavy module rig: the drawn rig,
-## its top jaws at every height, the drawer pushed in and along its way out, and
+## its top jaws along their stroke, the drawer pushed in and along its way out, and
 ## the hip lifted straight up by the crane. The hip's own parts are read by their
 ## drawn triangles.
-## The lift is read against what cannot give way: the hip is built round its
-## saddles and jaws (LIFTED), whose solids it has always been lifted through
-## (its sweep leaves the rig's own hardware out).
-const LIFTED := ["bracket","saddle_","jaw_"]
+## The lift is read against everything on the rig, drawn or solid, over its
+## whole height. Only COARSE is left out. The crane's own sweep leaves the rig's
+## hardware out, so this check is what keeps the hip from being lifted through
+## its saddles and jaws, as it was until 2026-12-24.
+const LIFT := 4.0
+## The crossbeam's collision boxes stand 40 mm over the beam as drawn, round the
+## hip's lugs just above it; the drawn beam is read instead.
+const COARSE := ["solid bulky_crossbeam","solid bulky_inner_"]
 
 func run() -> void:
 	game=await boot_workshop("pelvis")
@@ -18,20 +22,22 @@ func run() -> void:
 	var still: Dictionary={}
 	for k in 26:
 		pose(1.0,0.0,k/25.0)
-		into(drawn_groups(),robot,frame,"jaws at %.2f"%(k/25.0),still)
-	expect(still.is_empty(),"the finished hip clears the rig with its jaws at every height"+brief(still))
+		into(drawn_groups()+solid_groups([roots[1]]),robot,frame,"jaws at %.2f"%(k/25.0),still,COARSE)
+	expect(still.is_empty(),"the finished hip clears the rig with its jaws anywhere on their stroke"+brief(still))
 	var out: Dictionary={}
 	for k in 27:
 		pose(1.0,k/26.0,0.0);into(drawn_groups([hip.slide_node,hip.slide_middle]),robot,frame,"drawer at %.2f"%(k/26.0),out)
 	expect(out.is_empty(),"the empty drawer runs clear under the built hip"+brief(out))
 	pose(1.0,0.0,1.0)
-	var lift: Dictionary={};var through: Dictionary={}
-	for k in range(1,51):
-		var at:=frame.translated(Vector3.UP*k*.05)
-		into(drawn_groups(),robot,at,"lifted %.2f m"%(k*.05),lift,LIFTED)
-		into(drawn_groups([roots[1]]),robot,at,"lifted %.2f m"%(k*.05),through,["sill","jack","crossbeam","beam_shoe","column","hose"])
-	expect(lift.is_empty(),"the hip lifts clear of the rig's feet, crossbeam and columns, and of the galleries"+brief(lift))
-	print("HIP_RIG_LOOK lifted through (as its solids are): ",brief(through))
+	var lift: Dictionary={}
+	risen(drawn_groups()+solid_groups(),robot,frame,LIFT,"lifted off",lift,COARSE)
+	expect(lift.is_empty(),"the crane lifts the finished hip straight up, jaws open, through nothing on the rig"+brief(lift))
+	# The check itself: closed, the jaws hold the hip down.
+	pose(1.0,0.0,0.0)
+	var held: Dictionary={}
+	risen(drawn_groups([roots[1]])+solid_groups([roots[1]]),robot,frame,.2,"",held)
+	expect(["l","r"].all(func(side):return held.has("jaw_head_"+side) and held.has("jaw_pad_"+side)) and held.keys().any(func(id):return id.begins_with("solid bulky_jaw_pelvis")),"closed, both jaws stand in the hip's way up"+brief(held))
+	stands(robot,frame)
 	pose(1.0,0.0,0.0)
 	var flat:=flush(robot,frame)
 	expect(flat.is_empty(),"no rig face lies in the plane of a hip face"+brief(flat))
@@ -39,6 +45,17 @@ func run() -> void:
 	hip.sync();supports._pose()
 	await over_the_wells()
 	_end("HIP_RIG_LOOK_BUILT")
+
+## The hip stands on both saddles and is held by all four jaws: let down 4 mm it
+## meets each saddle's pad, raised 4 mm each jaw's.
+func stands(robot: Dictionary, frame: Transform3D) -> void:
+	for contact in [["saddle_pad",-.004,2],["jaw_pad",.004,4]]:
+		var pads: Array=[[]]
+		for group in drawn_groups([roots[1]]):
+			for box in group:
+				if box.id.begins_with(contact[0]):var each: Dictionary=box.duplicate();each.id="%s@%.2f"%[box.id,box.c.z];pads[0].append(each)
+		var on: Dictionary={};into(pads,robot,frame.translated(Vector3.UP*contact[1]),"",on)
+		expect(pads[0].size()==contact[2] and on.size()==contact[2],"the hip bears on all %d of %s (%d)"%[contact[2],contact[0],on.size()])
 
 ## The stands are empty here: a person walks over each well, its rim no kerb.
 func over_the_wells() -> void:

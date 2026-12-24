@@ -394,11 +394,16 @@ func request(action: String) -> String:
 	else:goal=1 if action=="advance" else 0;moving=true
 	blocked_reason="";_pose();return ""
 
+## Where the rig's jaws open to: the hip's draw straight back, clear of all that
+## lifts past them (hip_rig_clear_test); the later modules' rise.
+func jaw_travel(hip: bool=true) -> Vector3:return AssemblyRuntime.vec(spec.hip_jaw_travel if hip else spec.jaw_travel)
+
 func frames_at(h: float, release: float, clamps: Array) -> Dictionary:
 	var frames={"bulky_frame":Transform3D(Basis.IDENTITY,Vector3(0,h*spec.height_travel,0))}
 	for id in blockout.groups:
 		if not id.begins_with("bulky_jaw_"):continue
-		var at=blockout.authored_pose(blockout.spec.groups[id]);at.origin.y+=release*.25;frames[id]=at
+		var hip: bool=blockout.spec.groups[id].parent=="bulky_insert_pelvis"
+		frames[id]=blockout.authored_pose(blockout.spec.groups[id]).translated(jaw_travel(hip)*release)
 	for index in range(4):frames.merge(hook_frames(jaw_groups[index],clamps[index]))
 	return frames
 
@@ -459,7 +464,7 @@ func motion_error(from_h: float,to_h: float,from_release: float,to_release: floa
 func _pose() -> void:
 	for key in spec.templates:blockout.enable_group("bulky_insert_"+key,key==template)
 	blockout.apply_frames(frames_at(height,source_release,jaws))
-	look.pose_jaws(source_release*.25)
+	look.pose_jaws(jaw_travel()*source_release)
 	if game.model.support_occupant("bulky_fixture")==template:game.runtime.node(template).global_transform=Layout.authored_pose(spec.templates[template]).translated(Vector3.UP*height*spec.height_travel)
 	_sync_locks()
 	var body: CollisionObject3D=game.runtime.node(template);body.force_update_transform();PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)

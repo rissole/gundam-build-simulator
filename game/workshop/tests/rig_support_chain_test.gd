@@ -47,8 +47,8 @@ const REQUIRED := {"foot_jig":["head_grout","head_base","head_column","head_guss
 	"hip_rig":["bed_plate_l","bed_leg_f_l","bed_brace_r","bed_channel_l","bed_bracket_r","slide_rail_l","slide_middle_r","carriage_rail_l","carriage_beam_r","carriage_plate","keel_saddle_l","pull_arm","drawer_stop_l","drawer_buffer_r","drawer_band_l",
 	"well_floor","well_rim","stand_plate_l","stand_sill_r","stand_leg_l","stand_cap_r","bearing_l","gearbox","wheel_plate","stop_plate","stop_buffer","trunnion_l","cradle_arm_r","cradle_ring_3","cradle_post_90","cradle_pad_270","cradle_horn_30","stop_dog",
 	"rack_plate_bearing","rack_leg_yoke","rack_post_cradle","rack_pad_bearing","rack_pad_yoke","rack_pad_cradle","hip_gallery_w_plate","hip_gallery_e_plate","hip_gallery_w_stair0_stringer1","hip_gallery_e_stair0_stringer1"],
-	"module_supports":["sill_plate_f_l","sill_in_l","sill_out_r","sill_deck_l","jack_body_r","jack_screw_l","jack_nut_r","jack_shaft","crossbeam","crossbeam_end_r","column_foot_l","column_r","column_gusset_l","bracket_plate_l","bracket_r","bracket_knee_l","saddle_head_r","saddle_pad_l",
-	"jaw_rail_l","jaw_clevis_r","jaw_barrel_l","jaw_valves","hose_duct","jaw_hose_l0_0","jaw_hose_r1_7","jaw_block_l","jaw_carriage_r","jaw_rod_l","jaw_arm_r","jaw_arm_web_l","hose_clip_up_r","jaw_head_l","jaw_pad_r"]}
+	"module_supports":["sill_plate_f_l","sill_in_l","sill_out_r","sill_deck_l","jack_body_r","jack_screw_l","jack_nut_r","jack_shaft","crossbeam","crossbeam_end_r","saddle_foot_l","saddle_post_r","saddle_gusset_l","saddle_head_r","saddle_pad_l","column_foot_l","column_r","column_gusset_l",
+	"column_cap_l","jaw_plate_r","jaw_block_l","jaw_rail_r","jaw_gear_r","jaw_motor_l","jaw_valves","hose_duct","jaw_hose_l0_0","jaw_hose_r1_7","hose_clip_up_r","jaw_bar_l","jaw_rack_r","jaw_head_l","jaw_pad_r"]}
 var game: Node
 
 func _initialize() -> void:call_deferred("run")

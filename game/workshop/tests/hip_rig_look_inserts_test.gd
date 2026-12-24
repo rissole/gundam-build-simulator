@@ -1,6 +1,6 @@
 extends "res://tests/hip_rig_look_test.gd"
 ## The hip rig as drawn with each other module's insert on it (chest, core,
-## backpack and the head's five): the hip's columns, jaws and their hoses go with
+## backpack and the head's five): the hip's saddles, columns, jaws and their hoses go with
 ## the hip's insert, every piece still reaches the floor, the insert's rails stand
 ## on drawn seats, and nothing drawn passes through the insert or its module.
 ## The inserts themselves are the blockout's boxes until those modules are built.
@@ -32,7 +32,7 @@ func _insert(template: String) -> void:
 	var groups:=drawn_groups();var ids: Dictionary={}
 	for group in groups:
 		for box in group:ids[box.id]=true
-	expect(not ids.keys().any(func(id):return id.begins_with("jaw_") or id.begins_with("column") or id.begins_with("hose")),"%s: the hip's columns, jaws and hoses go with its insert"%template)
+	expect(not ids.keys().any(func(id):return id.begins_with("jaw_") or id.begins_with("column") or id.begins_with("saddle") or id.begins_with("hose")),"%s: the hip's saddles, columns, jaws and hoses go with its insert"%template)
 	kit_chains("module_supports",[roots[1]],"%s on the rig"%template)
 	var body: Node3D=game.runtime.node(template)
 	var robot:=triangles([body],body.global_transform,AABB(Vector3.ONE*-6,Vector3.ONE*12))

@@ -187,8 +187,9 @@ envelope** (rule from the [leg holder and gantry grip](../game/leg-holder-and-ga
 Revision 3): gantry contacts only at |X| 1.66–2.10, Y ≤ −.47, Z 9.25–10.05, on
 the PV-100 horns (patches X ±1.66..±1.80, Y −.47..−.80, Z 9.57; jaw faces on the
 horn tops, Z 9.83, at Y −.62 and −.80). Inboard of |X| 1.66 only the heavy module
-rig: its clamp zone is |X| .53–.81, Y −.83..−.45, Z 9.47–9.93 (pads under the
-crossbeam at (±.65, −.65, 9.57); top jaw contacts at X ±.72, Y −.55 and −.75). Nothing sits behind the crossbeam's
+rig: its clamp zone is |X| .35–.75, Y −.83..−.45, Z 9.47–9.93 (pads under the
+crossbeam at (±.44, −.65, 9.57); top jaw contacts at X ±.685, Y −.55 and −.75; the jaws
+draw straight back .50 to let the hip up, 2026-12-24). Nothing sits behind the crossbeam's
 rear face (Y −.80) in the skirts' plane (Y −.90). The equipment adapts to the
 approved look.
 

@@ -501,6 +501,8 @@ def contract():
         bulky_fixture=dict(datum=[bx,.85,bz], pelvis_datum=[bx,1.2,bz],
                            chest_service=pose([bx,1.3,r(bz+1.6)],[60,0,0]),
                            chest_tilt_limit=60, cockpit_approach=2.4,height_travel=.45,
+                           # The rig's jaws lift .25 clear; the hip's draw back, out of its way up.
+                           jaw_travel=[0,.25,0],hip_jaw_travel=[0,0,.5],
                            templates={"pelvis":pose([bx,1.2,bz]),"chest":pose([bx,.85,bz]),"core":pose([bx,1.3,bz]),"backpack":pose([bx,.85,bz])},
                            # Look-demo hip as built on this rig (2026-12-20): fixed
                            # armour |X|1.81, Y±1.00 over the existing lugs and yoke.
@@ -687,24 +689,25 @@ def contract():
         box(f"bulky_foot_{x}",[x,.12,.65],[.75,.24,1.8],"dark","bulky_fixture")
         box(f"bulky_screw_{x}",[x,.38,.65],[.18,.32,.18],parent="bulky_fixture")
         box(f"bulky_inner_{x}",[x,.49,.65],[.12,.18,.12],parent="bulky_frame")
-        box(f"bulky_insert_{x}",[x,1.52,.65],[.24,.10,.26],"yellow","bulky_insert_pelvis")
-        # Frame-up hip (2026-12-20): the riser stands behind the crossbeam and
-        # outboard of the rear centre skirt (X±.60) and links forward under the
-        # crossbeam, clear of the socket clevises (X±.60..82, Z.57..79, down
-        # to Y.60) and under the jaw backs.
-        rx=.75 if x>0 else -.75
-        box(f"bulky_pelvis_riser_{x}",[rx,.78,1.14],[.18,1.08,.18],parent="bulky_insert_pelvis")
-        box(f"bulky_pelvis_link_{x}",[rx,1.36,.895],[.18,.08,.67],parent="bulky_insert_pelvis")
-        box(f"bulky_pelvis_post_{x}",[rx,1.435,.65],[.18,.07,.18],parent="bulky_insert_pelvis")
-        # Jaw columns stand just outboard of the look-demo rear centre skirt
-        # (PV-520, X±.60 at Y−.90..−1.00), which goes on while the hip is here.
-        jx=.72 if x>0 else -.72
+        # The hip lifts straight up off these (hip.md, "Lifting the hip off";
+        # hip_rig_clear_test): a saddle post on the crossbeam, inboard of the
+        # socket lugs (X±.57 outward), with nothing of the hip below its head.
+        sx=.44 if x>0 else -.44
+        box(f"bulky_insert_{x}",[sx,1.52,.65],[.18,.10,.246],"yellow","bulky_insert_pelvis")
+        box(f"bulky_pelvis_post_{x}",[sx,1.025,.65],[.14,.89,.15],parent="bulky_insert_pelvis")
+        # The top jaws' columns stand behind the hip, outboard of the rear centre
+        # skirt (PV-520, X±.594), a plate up each for the jaws' slide and drive.
+        cx,px,gx,jx,rx=[side if x>0 else -side for side in [.755,.825,.7525,.685,.721]]
+        box(f"bulky_pelvis_riser_{x}",[cx,1.02,1.14],[.12,1.56,.16],parent="bulky_insert_pelvis")
+        box(f"bulky_pelvis_plate_{x}",[px,1.75,1.14],[.02,.66,.19],parent="bulky_insert_pelvis")
+        box(f"bulky_pelvis_gear_{x}",[gx,2.035,1.17],[.125,.088,.12],parent="bulky_insert_pelvis")
+        # The jaws slide straight back on one bar a side, over the column and
+        # through the gap the rear skirts leave (X±.60..75, Y1.40..2.00).
         for z in [.55,.75]:
             key=f"bulky_jaw_pelvis_{jx}_{z}";group(key,parent="bulky_insert_pelvis",at=[jx,1.88,z])
-            box(key+"_contact",[0,0,0],[.18,.10,.16],"yellow",key)
-            box(key+"_back",[0,-.23,.91-z],[.12,.46,.10],parent=key)
-            if z==.75:data["solids"][-1]["visual_size"]=[.10,.44,.08]
-            box(key+"_link",[0,-.01 if z==.55 else -.015,(.91-z)/2],[.10 if z==.55 else .08,.06,.91-z-.012],parent=key)
+            box(key+"_contact",[0,-.0225,0],[.13,.055,.154],"yellow",key)
+        box(key+"_tongue",[r(rx-jx),.015,r(.585-z)],[.062,.02,.23],parent=key)
+        box(key+"_bar",[r(rx-jx),.045,r(.975-z)],[.062,.08,.55],parent=key)
     box("bulky_crossbeam",[0,.48,.65],[1.66,.2,.24],parent="bulky_frame")
     for x in [-.84,.84]:
         box(f"bulky_chest_rail_{x}",[x,.70,0],[.18,.20,1.1],parent="bulky_insert_chest")
@@ -1037,9 +1040,7 @@ def contract():
             entry["visual_size"]=[sx,sy-.012,sz]
         elif name.startswith("rear_inner_") and name.endswith("_guard"):
             entry["visual_size"]=[sx-.012,sy-.012,.06]
-        elif name.startswith("bulky_jaw_pelvis_") and name.endswith("_link") and "_0.75_" in name:
-            entry["visual_size"]=[sx,sy,sz-.008]
-        elif name.startswith("bulky_jaw_") and not name.startswith("bulky_jaw_pelvis_") and (name.endswith("_link") or name.endswith("_arm")):
+        elif name.startswith("bulky_jaw_") and (name.endswith("_link") or name.endswith("_arm")):
             entry["visual_size"]=[sx-.008,sy-.014,sz-.012]
         elif name.startswith("bulky_inner_"):
             entry["visual_size"]=[sx,sy-.012,sz]

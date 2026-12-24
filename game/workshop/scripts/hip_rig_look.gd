@@ -1,7 +1,7 @@
 extends "res://scripts/rig_builder.gd"
 ## The look of the hip rig (design/game/rig-redesign/hip.md §3; language Part
 ## B): the heavy module rig as it holds the hip (sills, jacks, crossbeam, saddle
-## columns, top jaws), the keel drawer, both socket stands and the heavy-part
+## posts, top jaws), the keel drawer, both socket stands and the heavy-part
 ## rack. Drawn with rig_builder.gd, one mesh per group that moves as one; both
 ## socket stands draw the same two meshes. Nothing here collides or moves
 ## anything: hip_rig.gd and module_supports.gd own the solids, strokes and
@@ -21,11 +21,27 @@ const SIDES := [[-1.0,"_l"],[1.0,"_r"]]
 const UNDRAWN := ["bulky_foot_","bulky_screw_","bulky_inner_","bulky_crossbeam","bulky_insert_","bulky_pelvis_","bulky_jaw_pelvis_"]
 ## The crossbeam's top: the hip's lower lugs hang to 0.545 over it.
 const BEAM_TOP := .54
-## A jaw cylinder's base pin (y, z); the kit cylinder's rod eye stands 0.66
-## beyond it, and its 0.25 m stroke is the jaws' travel.
-const JAW_PIN := Vector2(.64,1.32)
-const JAW_EYE := .66
-const JAW_X := .75
+## The hip lifts straight up off the rig, so nothing here may stand over a part
+## of it (hip_rig_clear_test). A saddle post (x outward from the rig's middle) is
+## inboard of the socket lugs, which start at 0.57 and hang to 0.55.
+const SADDLE := Vector2(.35,.53)
+## A side's jaw head and its bar: they pass between the rear centre skirt (out to
+## 0.594) and the slanted edge of the cover beside it (y 1.41 to 1.98 here).
+const JAW := Vector2(.62,.75)
+const JAW_BAR := Rect2(.69,1.885,.05,.08)
+## Closed: the head's front, the bar's nose, the bar's tail behind its slide. In
+## front of the nose the jaw stays low (to JAW_LOW), under a person's line of
+## sight from the gallery to the pedestal's front bolts.
+const JAW_REACH := Vector3(.47,.70,1.25)
+const JAW_LOW := 1.905
+## The column behind the skirts, low enough for the head to draw back over it and
+## far enough out that a person can bring the centre skirt in between the two, and
+## the plate up its outer face that carries the bar's slide.
+const COLUMN := Vector2(.695,.815)
+const COLUMN_TOP := 1.80
+const SLIDE_PLATE := Vector2(.815,.835)
+const SLIDE := Vector2(1.045,1.235)
+const MOTOR_Y := 2.035
 ## A screw jack's axis (x outward, z).
 const JACK := Vector2(.925,.665)
 # The socket stand, from its pivot ----------------------------------------------
@@ -53,7 +69,9 @@ func heavy_rig(blockout: Node3D) -> void:
 	begin(_node(blockout.groups.bulky_frame,"HeavyBeam"));_crossbeam();finish()
 	var insert: Node3D = blockout.groups.bulky_insert_pelvis
 	begin(_node(insert,"HipColumns"))
-	for side in SIDES:_column(side[0],side[1])
+	for side in SIDES:
+		_saddle(side[0],side[1])
+		_column(side[0],side[1])
 	_jaw_hoses()
 	finish()
 	_insert_seats(blockout.groups)
@@ -62,9 +80,9 @@ func heavy_rig(blockout: Node3D) -> void:
 	for side in SIDES:_jaw(side[0],side[1])
 	finish()
 
-## The jaws stand `rise` metres above closed.
-func pose_jaws(rise: float) -> void:
-	if jaws!=null:jaws.position.y = rise
+## The jaws stand `travel` from closed.
+func pose_jaws(travel: Vector3) -> void:
+	if jaws!=null:jaws.position = travel
 
 static func _node(parent: Node3D, title: String, at: Vector3 = Vector3.ZERO) -> Node3D:
 	var node := Node3D.new();node.name = title;node.position = at;parent.add_child(node)
@@ -181,84 +199,77 @@ func _insert_seats(groups: Dictionary) -> void:
 		for side in SIDES:_s("backpack_seat"+side[1],side[0],Vector2(.57,.73),Vector2(BEAM_TOP,.58),Vector2(.56,.74),"foundation","crossbeam_top")
 		finish()
 
-## One saddle column behind the hip: a box post bolted and gusseted to the foot,
-## a deep bracket reaching in between the hip's links to the saddle under the
-## crossbeam, and the top jaw's rails and cylinder on its back.
+## One saddle post, straight up from the crossbeam to the hip's own: a box post on
+## a bolted foot, gusseted inward, its head plate ribbed, and black rubber on top.
+func _saddle(side: float, tag: String) -> void:
+	var foot := "saddle_foot"+tag;var post := "saddle_post"+tag;var head := "saddle_head"+tag
+	var mid := (SADDLE.x+SADDLE.y)/2;var z := Vector2(.575,.725)
+	_s(foot,side,Vector2(.27,SADDLE.y),Vector2(BEAM_TOP,BEAM_TOP+.022),Vector2(.545,.755),"foundation","crossbeam_top")
+	for x: float in [.295,.39,.49]:
+		for at: float in [.56,.74]:bolt(Vector3(side*x,BEAM_TOP+.022,at),Vector3.UP,1.0)
+	box(post,Vector3(side*mid,(BEAM_TOP+.022+1.50)/2,(z.x+z.y)/2),Vector3(.14,1.50-BEAM_TOP-.022,z.y-z.x),"frame",foot,Basis.IDENTITY,.014)
+	for at: float in [.605,.695]:gusset("saddle_gusset"+tag,Vector3(side*(mid-.07),BEAM_TOP+.022,at),Vector3(-side,0,0),Vector3.UP,.09,.26,.014,"frame",post)
+	_s(head,side,SADDLE,Vector2(1.50,1.53),Vector2(.52,.78),"frame",post)
+	for x: float in [mid-.045,mid+.045]:
+		gusset("saddle_rib_f"+tag,Vector3(side*x,1.50,z.x),Vector3.FORWARD,Vector3.DOWN,.05,.11,.014,"frame",head)
+		gusset("saddle_rib_b"+tag,Vector3(side*x,1.50,z.y),Vector3.BACK,Vector3.DOWN,.05,.11,.014,"frame",head)
+	_s("saddle_pad"+tag,side,SADDLE+Vector2(.007,-.007),Vector2(1.53,1.57),Vector2(.527,.773),"pad",head)
+
+## One jaw's column behind the hip, bolted and gusseted to the foot, and the plate
+## up its outer face: the two slide blocks that carry the jaw's bar by its side,
+## and over it the gearbox and motor that drive the bar by its rack.
 func _column(side: float, tag: String) -> void:
-	var post := "column"+tag
-	_s("column_foot"+tag,side,Vector2(.63,.985),Vector2(.24,.262),Vector2(1.02,1.50),"foundation","sill_deck"+tag)
-	for spot: Vector2 in [Vector2(.945,1.06),Vector2(.945,1.44),Vector2(.655,1.44),Vector2(.75,1.46)]:bolt(Vector3(side*spot.x,.262,spot.y),Vector3.UP,1.6)
-	var lo := Vector3(.67,.262,1.06);var hi := Vector3(.83,1.72,1.22)
-	box(post,Vector3(side*(lo.x+hi.x)/2,(lo.y+hi.y)/2,(lo.z+hi.z)/2),hi-lo,"frame","column_foot"+tag,Basis.IDENTITY,.014)
-	_s("column_cap"+tag,side,Vector2(.664,.836),Vector2(1.72,1.735),Vector2(1.054,1.236),"frame",post)
-	for x: float in [.68,.82]:gusset("column_gusset"+tag,Vector3(side*x,.262,1.22),Vector3.BACK,Vector3.UP,.25,.30,.016,"frame",post)
-	gusset("column_gusset_out"+tag,Vector3(side*.83,.262,1.14),Vector3(side,0,0),Vector3.UP,.14,.34,.018,"frame",post)
-	# The bracket and its end plate.
-	var plate := "bracket_plate"+tag
-	_s(plate,side,Vector2(.612,.836),Vector2(1.03,1.54),Vector2(1.036,1.06),"frame",post)
-	for y: float in [1.08,1.20,1.40,1.50]:
-		for x: float in [.735,.80]:bolt(Vector3(side*x,y,1.036),Vector3.FORWARD,1.5)
-	_beam_z("bracket"+tag,side,Vector2(.612,.70),Vector2(1.30,1.50),Vector2(.545,1.036),.02,"frame",plate)
-	_s("bracket_nose"+tag,side,Vector2(.612,.70),Vector2(1.30,1.50),Vector2(.53,.545),"frame","bracket"+tag)
-	gusset("bracket_knee"+tag,Vector3(side*.656,1.30,1.036),Vector3.FORWARD,Vector3.DOWN,.12,.26,.024,"frame",plate)
-	# The saddle under the crossbeam's pad: a ribbed head plate and black rubber.
-	var head := "saddle_head"+tag
-	_s(head,side,Vector2(.53,.77),Vector2(1.50,1.53),Vector2(.52,.78),"frame","bracket%s_top"%tag)
-	for z: float in [.60,.70]:
-		gusset("saddle_rib_out"+tag,Vector3(side*.70,1.50,z),Vector3(side,0,0),Vector3.DOWN,.065,.13,.014,"frame",head)
-		gusset("saddle_rib_in"+tag,Vector3(side*.612,1.50,z),Vector3(-side,0,0),Vector3.DOWN,.075,.13,.014,"frame",head)
-	_s("saddle_pad"+tag,side,Vector2(.537,.763),Vector2(1.53,1.57),Vector2(.527,.773),"pad",head)
-	# The jaw's two rails and its cylinder.
-	for x: float in [.70,.80]:_b("jaw_rail"+tag,side,Vector2(x-.011,x+.011),Vector2(1.13,1.715),Vector2(1.22,1.237),"metal",post)
-	fitting("jaw_clevis"+tag,"cylinder",_jaw_cylinder(side),post,["BaseClevis"])
-	fitting("jaw_barrel"+tag,"cylinder",_jaw_cylinder(side),"jaw_clevis"+tag,["Barrel"])
+	var post := "column"+tag;var foot := "column_foot"+tag
+	_s(foot,side,Vector2(.63,.985),Vector2(.24,.262),Vector2(1.02,1.50),"foundation","sill_deck"+tag)
+	for spot: Vector2 in [Vector2(.945,1.06),Vector2(.945,1.44),Vector2(.665,1.46)]:bolt(Vector3(side*spot.x,.262,spot.y),Vector3.UP,1.6)
+	var lo := Vector3(COLUMN.x,.262,1.06);var hi := Vector3(COLUMN.y,COLUMN_TOP-.015,1.22)
+	box(post,Vector3(side*(lo.x+hi.x)/2,(lo.y+hi.y)/2,(lo.z+hi.z)/2),hi-lo,"frame",foot,Basis.IDENTITY,.014)
+	_s("column_cap"+tag,side,COLUMN+Vector2(-.004,0),Vector2(COLUMN_TOP-.015,COLUMN_TOP),Vector2(1.054,1.226),"frame",post)
+	for x: float in [.712,.746]:gusset("column_gusset"+tag,Vector3(side*x,.262,1.22),Vector3.BACK,Vector3.UP,.25,.34,.016,"frame",post)
+	gusset("column_gusset_out"+tag,Vector3(side*COLUMN.y,.262,1.14),Vector3(side,0,0),Vector3.UP,.15,.38,.018,"frame",post)
+	var plate := "jaw_plate"+tag;var out := SLIDE_PLATE.y
+	_s(plate,side,SLIDE_PLATE,Vector2(1.42,MOTOR_Y+.045),SLIDE,"frame",post)
+	for y: float in [1.48,1.60,1.72]:
+		for z: float in [1.085,1.195]:bolt(Vector3(side*out,y,z),Vector3(side,0,0),1.3)
+	var y := (JAW_BAR.position.y+JAW_LOW)/2
+	for z: float in [1.09,1.19]:_s("jaw_block"+tag,side,Vector2(JAW_BAR.end.x+.0125,SLIDE_PLATE.x),Vector2(y-.03,y+.03),Vector2(z-.035,z+.035),"grip",plate)
+	var gear := (JAW_BAR.position.x+SLIDE_PLATE.x)/2
+	box("jaw_gear"+tag,Vector3(side*gear,MOTOR_Y,1.17),Vector3(SLIDE_PLATE.x-JAW_BAR.position.x,.088,.12),"frame",plate,Basis.IDENTITY,.010)
+	tube("jaw_motor"+tag,Vector3(side*gear,MOTOR_Y,1.23),Vector3(side*gear,MOTOR_Y,1.312),.034,"foundation","jaw_gear"+tag,16)
+	tube("jaw_motor_end"+tag,Vector3(side*gear,MOTOR_Y,1.312),Vector3(side*gear,MOTOR_Y,1.322),.028,"grip","jaw_motor"+tag,16)
 
-## A jaw cylinder's frame: it reaches up, ports to the back, its clevis on the column.
-static func _jaw_cylinder(side: float) -> Transform3D:
-	return Transform3D(Basis(Vector3.RIGHT,Vector3.BACK,Vector3.DOWN),Vector3(side*JAW_X,JAW_PIN.x,JAW_PIN.y))
-
-## One side's pair of top jaws, closed: a yellow carriage on the column's rails,
-## an arm plate reaching over the bracket between the hip's links, and two
-## black pads on the crossbeam's top. The pair always moves together.
+## One side's pair of top jaws, closed: a yellow bar, its steel rail in the slide
+## blocks and its rack under the gearbox, reaching between the hip's skirts to a
+## head over the crossbeam, with two black pads on the crossbeam's top. The pair
+## always moves together, straight back.
 func _jaw(side: float, tag: String) -> void:
-	var plate := "jaw_carriage"+tag
-	for x: float in [.70,.80]:
-		for y: float in [1.27,1.42]:_s("jaw_block"+tag,side,Vector2(x-.024,x+.024),Vector2(y-.045,y+.045),Vector2(1.2375,1.256),"grip","jaw_rail"+tag)
-	_s(plate,side,Vector2(.609,.832),Vector2(1.215,1.945),Vector2(1.256,1.28),"moving","jaw_block"+tag)
-	for x: float in [.70,.80]:
-		for y: float in [1.245,1.295,1.395,1.445]:bolt(Vector3(side*(x+(.03 if x>.75 else -.03)),y,1.28),Vector3.BACK,1.1)
-	for x: float in [.622,.819]:_b("jaw_rib"+tag,side,Vector2(x-.008,x+.008),Vector2(1.40,1.935),Vector2(1.28,1.325),"moving",plate)
-	var y := JAW_PIN.x+JAW_EYE;var z := JAW_PIN.y
-	for x: float in [.705,.795]:_b("jaw_lug"+tag,side,Vector2(x-.011,x+.011),Vector2(y-.04,y+.045),Vector2(1.28,z+.032),"moving",plate)
-	tube("jaw_pin"+tag,Vector3(side*.69,y,z),Vector3(side*.81,y,z),.014,"metal","jaw_lug"+tag,10)
-	fitting("jaw_rod"+tag,"cylinder",_jaw_cylinder(side),"jaw_pin"+tag,["Rod"])
-	# The arm: a deep plate over the bracket, boxed above the column's cap as wide
-	# as the gap between the hip's links lets it be with the jaws raised; cut in
-	# the side view (toward the back, up). The front bar runs on over the crossbeam.
-	var arm := "jaw_arm"+tag;var across := Basis(Vector3.BACK,Vector3.UP,Vector3.LEFT)
-	prism(arm,PackedVector2Array([Vector2(.848,1.70),Vector2(1.256,1.56),Vector2(1.256,1.945),Vector2(.848,1.945)]),Transform3D(across,Vector3(side*.630,0,0)),.042,"moving",plate)
-	_b("jaw_arm_low"+tag,side,Vector2(.651,.683),Vector2(1.746,1.762),Vector2(.858,1.256),"moving",arm)
-	_b("jaw_arm_web"+tag,side,Vector2(.683,.699),Vector2(1.746,1.85),Vector2(.858,1.256),"moving","jaw_arm_low"+tag)
-	_b("jaw_arm_top"+tag,side,Vector2(.651,.683),Vector2(1.834,1.85),Vector2(.858,1.256),"moving",arm)
-	for z_: float in [.862,.99,1.12]:_b("jaw_arm_rib"+tag,side,Vector2(.651,.683),Vector2(1.762,1.834),Vector2(z_,z_+.014),"moving",arm)
-	gusset("jaw_arm_root"+tag,Vector3(side*.666,1.85,1.256),Vector3.FORWARD,Vector3.UP,.20,.085,.024,"moving",plate)
-	for z_: float in [.92,1.055,1.19]:bolt(Vector3(side*.699,1.798,z_),Vector3(side,0,0),.9)
-	prism("jaw_bar"+tag,PackedVector2Array([Vector2(.47,1.885),Vector2(.848,1.885),Vector2(.848,1.945),Vector2(.80,1.972),Vector2(.60,1.972),Vector2(.47,1.922)]),Transform3D(across,Vector3(side*.630,0,0)),.042,"moving",arm)
-	_s("jaw_head"+tag,side,Vector2(.609,.812),Vector2(1.86,1.885),Vector2(.468,.832),"moving","jaw_bar"+tag)
-	for at: float in [.55,.75]:
-		gusset("jaw_head_rib"+tag,Vector3(side*.651,1.885,at),Vector3(side,0,0),Vector3.UP,.15,.075,.02,"moving","jaw_head"+tag)
-		_s("jaw_pad"+tag,side,Vector2(.632,.808),Vector2(1.83,1.86),Vector2(at-.077,at+.077),"pad","jaw_head"+tag)
+	var bar := "jaw_bar"+tag;var at := JAW_BAR.get_center();var size := JAW_BAR.size;var low := JAW_BAR.position.y
+	_s("jaw_rail"+tag,side,Vector2(JAW_BAR.end.x,JAW_BAR.end.x+.012),Vector2(low+.001,JAW_LOW-.002),Vector2(.54,JAW_REACH.z-.005),"metal","jaw_block"+tag)
+	box(bar,Vector3(side*at.x,at.y,(JAW_REACH.y+JAW_REACH.z)/2),Vector3(size.x,size.y,JAW_REACH.z-JAW_REACH.y),"moving","jaw_rail"+tag,Basis.IDENTITY,.008)
+	_rack("jaw_rack"+tag,Vector3(side*at.x,JAW_BAR.end.y,JAW_REACH.y+.01),JAW_REACH.z-JAW_REACH.y-.02,bar)
+	_s("jaw_head"+tag,side,JAW,Vector2(1.86,low),Vector2(JAW_REACH.x,.832),"moving",bar)
+	_s("jaw_tongue"+tag,side,Vector2(JAW_BAR.position.x,JAW_BAR.end.x),Vector2(low,JAW_LOW),Vector2(JAW_REACH.x+.012,JAW_REACH.y),"moving","jaw_head"+tag)
+	gusset("jaw_head_rib"+tag,Vector3(side*JAW_BAR.position.x,low,.80),Vector3(-side,0,0),Vector3.UP,.06,.055,.016,"moving",bar)
+	for z: float in [.55,.75]:_s("jaw_pad"+tag,side,JAW+Vector2(.007,-.007),Vector2(1.83,1.86),Vector2(z-.077,z+.077),"pad","jaw_head"+tag)
 
-## The jaw cylinders' valve block on the left foot, a hose pair to each, clipped
-## along the deck and up the column's outer face. The right pair crosses the gap
+## A steel rack `length` long toward +z from `at` on a bar's top: one piece, its
+## teeth drawn on it.
+func _rack(id: String, at: Vector3, length: float, carried_by: String) -> void:
+	var pitch := .024;var foot := .005;var tooth := .008
+	_add("metal",plain_box(Vector3(.03,foot,length)),Transform3D(Basis.IDENTITY,at+Vector3(0,foot/2,length/2)))
+	for k in int(length/pitch):_add("metal",plain_box(Vector3(.028,tooth,pitch*.5)),Transform3D(Basis.IDENTITY,at+Vector3(0,foot+tooth/2,pitch*(k+.5))))
+	_piece(id,Transform3D(Basis.IDENTITY,at+Vector3(0,(foot+tooth)/2,length/2)),Vector3(.03,foot+tooth,length),carried_by,"metal")
+
+## The jaw motors' valve block on the left foot, a hose pair to each, clipped
+## along the deck and up the column's back. The right pair crosses the gap
 ## between the feet in a low duct, ahead of where a person stands at the back.
 func _jaw_hoses() -> void:
 	fitting("jaw_valves","valve_block",Transform3D(Basis.IDENTITY,Vector3(-.46,.24,1.36)),"sill_deck_l",[],["lamp"])
 	block_span("hose_duct",Vector3(-.236,0,1.065),Vector3(.236,.045,1.155),"foundation","floor")
 	var y := .24+.045
 	for k in 2:
-		var port: float = JAW_PIN.x+[.11,.43][k];var lane: float = [1.516,1.488][k];var up: float = [.888,.858][k]
-		var rise := func(side: float) -> Array:return [Vector3(side*up,y,lane),Vector3(side*up,y,1.205),Vector3(side*up,port,1.205),Vector3(side*up,port,1.45),Vector3(side*JAW_X,port,1.45),Vector3(side*JAW_X,port,JAW_PIN.y+.076)]
+		var lane: float = [1.516,1.488][k];var up: float = [.808,.780][k];var port: float = MOTOR_Y+[.014,-.014][k]
+		var rise := func(side: float) -> Array:return [Vector3(side*up,y,lane),Vector3(side*up,y,1.2475),Vector3(side*up,port,1.2475),Vector3(side*.78,port,1.2475)]
 		var x := -.51-.03*k
 		_hose("jaw_hose_l%d"%k,[Vector3(x,.31,1.43),Vector3(x,.31,lane),Vector3(x,y,lane)]+rise.call(-1.0),"jaw_valves")
 		x = -.41+.03*k
@@ -266,9 +277,10 @@ func _jaw_hoses() -> void:
 		_hose("jaw_hose_r%d"%k,[Vector3(x,.31,1.43),Vector3(x,.31,lane),Vector3(inner,.31,lane),Vector3(inner,y,lane-.10),Vector3(inner,y,gap),Vector3(-.249,y,gap),Vector3(-.249,.026,gap),Vector3(.249,.026,gap),Vector3(.249,y,gap),Vector3(turn_,y,gap),Vector3(turn_,y,lane)]+rise.call(1.0),"jaw_valves")
 	for side in SIDES:
 		var s: float = side[0];var tag: String = side[1]
-		for at: Vector2 in [Vector2(.61,.27)] if s<0 else [Vector2(.56,.27)]:_hose_clip("hose_clip"+tag,Vector3(s*at.x,.24,1.502),Vector3(.018,.066,.074),"sill_deck"+tag)
-		_hose_clip("hose_clip_foot"+tag,Vector3(s*.873,.262,1.36),Vector3(.078,.044,.018),"column_foot"+tag)
-		for at: float in [.40,.60,.92]:block_span("hose_clip_up"+tag,Vector3(s*.83,at,1.189),Vector3(s*(.905 if at<.75 else .876),at+.018,1.221),"metal","column"+tag)
+		_hose_clip("hose_clip"+tag,Vector3(s*(.61 if s<0 else .56),.24,1.502),Vector3(.018,.066,.074),"sill_deck"+tag)
+		_hose_clip("hose_clip_foot"+tag,Vector3(s*.794,.262,1.36),Vector3(.064,.044,.018),"column_foot"+tag)
+		for at: float in [.70,1.10,1.50]:block_span("hose_clip_up"+tag,Vector3(s*.762,at,1.22),Vector3(s*.826,at+.018,1.262),"metal","column"+tag)
+		block_span("hose_clip_top"+tag,Vector3(s*.762,1.86,1.222),Vector3(s*(SLIDE_PLATE.y-.006),1.878,1.262),"metal","jaw_plate"+tag)
 	_hose_clip("hose_clip_edge_l",Vector3(-.329,.24,1.27),Vector3(.074,.066,.018),"sill_deck_l")
 	_hose_clip("hose_clip_edge_r",Vector3(.434,.24,1.30),Vector3(.074,.066,.018),"sill_deck_r")
 

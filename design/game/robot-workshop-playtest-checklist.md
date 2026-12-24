@@ -8,7 +8,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 [archive](history/playtest-checklist-archive-20261218.md).
 
 - [Playtest 2026-12-24 (rig looks)](#playtest-2026-12-24-rig-looks): 4 open (collar order fixed; controls reviewed, five accepted)
-- [Hip rig look — 2026-12-23](#hip-rig-look--2026-12-23): 7 open (no text changes; 2 questions; look to judge)
+- [Hip rig look — 2026-12-23](#hip-rig-look--2026-12-23): 8 open (no text changes; 1 question; look to judge)
 - [Leg holding equipment look — 2026-12-23](#leg-holding-equipment-look--2026-12-23): 7 open (no text changes; look to judge)
 - [Handle kit models — 2026-12-23](#handle-kit-models--2026-12-23): 11 open (look and feel to judge; no text changes; 2 questions)
 - [Leg station look — 2026-12-23](#leg-station-look--2026-12-23): 7 open (no text changes; look to judge)
@@ -275,8 +275,8 @@ module rig, keel drawer, socket stands and heavy-part rack are replaced by drawn
 Controls, travel, text and saves are as they were, and the solids but one: the slab under each socket stand
 is 52 mm high, not 80, so you can walk over it.
 
-- **Heavy module rig:** sills on anchored plates, a yellow crossbeam on two screw jacks, a column behind
-  each side with a bracket and black saddle, yellow top jaws on rails, each side on a cylinder.
+- **Heavy module rig:** sills on anchored plates, a yellow crossbeam on two screw jacks, a
+  post with a black saddle each side, yellow top jaws on a bar that slides on a column behind.
 - **Keel drawer:** a braced slide bed, steel telescopic rails, a yellow carriage with black saddles,
   floor bands along its way out.
 - **Socket stands:** slate A-frames with bearings; a yellow ring cradle turns with the socket, over a
@@ -293,8 +293,12 @@ each control's stand, both galleries and all round. To judge in play:
 - [ ] Does the cradle convince you that it holds the socket while it turns?
 - [ ] Do the lugs look like they turn down into the well under each stand, rather than into the floor?
 - [ ] Any flicker or frame drop between the galleries with the hip on the rig?
-- [ ] **Question:** the hip lifts off through its saddles and top jaws, as before. Drawing them
-  straight back does not clear it. Change how the rig holds it?
+- [x] **Question:** the hip lifted off through its saddles and top jaws. Decided (user, 2026-12-24):
+  "Yes, move them clear". The posts stand further in and the jaws draw straight back 50 cm; the hip
+  now lifts through nothing ([numbers](rig-redesign/hip.md#lifting-the-hip-off-2026-12-24)).
+- [ ] Does the hip still look well held on the two inner posts, from the bare frame on?
+- [ ] The jaws draw back at head height behind the rig as the crane takes the hip. Does the mobile
+  platform, left there after the back bolts, get in their way?
 - [ ] **Question:** the socket's lugs are 25 mm under the floor bowl-up, and up to 65 mm as it turns, as before.
   Is the drawn well enough, or raise the stands' pivot (at least 0.07 m, moving the wheel with it)?
 
