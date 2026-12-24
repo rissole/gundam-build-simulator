@@ -50,7 +50,8 @@ Quantities are for all four coils, four leads and the cap. Millimetres.
 - **Hold TURN:** one turn a second. Each turn appears as its angle passes the strip, the bright strip runs level from the reel and climbs 9 mm a turn, the reel spins and thins. A soft tick each turn. It stops itself at twelve.
 - **Let go:** coil and reel stop dead; the reel's brake keeps the strip tight and the turns stay. Hold again to go on.
 - **The free end:** after the last turn the strip leaves the reel, its bent tip drops in the rear cheek's slot and can't spring back. The empty reel goes back on its shelf.
-- **Model:** each layer is one part with twelve child turns, shown one by one.
+- **Model:** each layer is one part of twelve closed turns, shown one by one: the first is the part itself, the other eleven its children, `turn_02` to `turn_12`, each with its own groups. Both layers: 18,500 triangles.
+- **Groups:** a lock's rod and knob turn and drop as one, `lock_1` and `lock_2` on a lead, `lock_3` on the cap. The pin stays with its lead or cap.
 
 ## The build
 

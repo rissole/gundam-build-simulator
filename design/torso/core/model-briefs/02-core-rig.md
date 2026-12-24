@@ -23,7 +23,7 @@ Each moving node's origin is its pivot. Angles run from +X towards +Y. The core 
 | `Base` | Fixed | Two sleeves Ø0.09 at x −0.58, z −0.35 and +0.75, y −0.71..+0.30, each with a flange, a gland and a bracket bolted to the west face (x −0.41) of a rail the rig already has. **Don't model the rail** (x −0.41..−0.29, y −0.71..−0.59, z −0.475..+0.875) or the two posts on it (0.10 × 0.12, at z −0.35 and +0.75). A valve block on the rail's top between the posts; two hoses to each sleeve. Nothing nearer the axis than x −0.52 above y −0.45 |
 | `Lift` | Slides +Y 0..0.25 | Two rods Ø0.06 in the sleeves |
 | `Arm_1`, `Arm_2` | Children of `Lift`, pivots (−0.58, 0.47, −0.35) and (−0.58, 0.47, +0.75); turn about Y by 100°, heads towards −Z | Hub Ø0.11, y 0.40..0.54. Arm a fabricated box with a lightening recess each side, y 0.42..0.52, 0.10 wide at the hub, 0.08 at the head. **From x −0.10 to its end at +0.05 it steps up over the head, to y 0.482..0.54.** Head: black rubber 0.12 × 0.05 × 0.15, y 0.42..0.47, under a steel plate 12 thick |
-| `Bar` | Child of `Lift`; moves with the heads but never turns | Square bar 0.06 at x 0, y 0.59, z −0.66..+0.75, on a pin through each head. It passes 20 mm over the hub of `Arm_1` between 82 and 98° of turn. At its front end a drop arm 0.03 square down to y 0.20, with a `t_bar` grip across it, centred y 0.36, `Hand` empty on it |
+| `Bar` | Child of `Lift`; moves with the heads but never turns | Square bar 0.06 at x 0, y 0.59, z −0.66..+0.75, on a pin through each head. It passes 20 mm over the hub of `Arm_1` between 82 and 98° of turn. At its front end a drop arm 0.03 square down to y 0.20, with a `t_bar` grip across it (along X), centred y 0.36, `Hand` empty on it |
 
 The arms and bar form a parallelogram: the bar's pins stay on both heads through all 100°.
 
@@ -57,7 +57,7 @@ Sits on two pads on top of the drum (pads: radius 0.42..0.455, 39..54° and mirr
 2. Every size above within 1 mm.
 3. Your own script, in 5° and 0.02 m steps, clamps rise 0.25 off a drum of radius 0.42, its lid home, then turn 100° over the same drum with its lid raised 0.06 (radius 0.48, y above 0), and touch nothing but the lid they start on, bar against hubs and arms included; turned aside, nothing is nearer the drum than 0.09 m at any height.
 4. Yoke and bridge together start 0.14 m to the rear (+Z) and 0.8 m up, come down, then slide forward 0.14 m, clear of drum, pads, ring (with its notches) and a door boss of radius 0.075 to z 1.28.
-5. Raised 10 mm, the fingers touch the notches' upper sides.
+5. Raised 8 mm, the fingers touch the notches' upper sides.
 
 ## Evidence
 

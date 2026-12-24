@@ -156,12 +156,14 @@ def main():
     say(not any(b(world(tuple(x[j]+5*k*OUT45[j] for j in range(3)))) for k in range(0, 60) for x in q4[::3] for b in base), "cap and tongue go in and out along 45 deg past ring, bottom shell and far panel"); f, st = spring(); say(st < 800, "4 mm takes about %.0f N, %.0f MPa in the strip (hard beryllium copper bears about 1000)" % (f, st))
     face = max(q[1] for p in C if p["part"] == "PC-303" for q in pts[id(p)] if q[2] < -270 and abs(q[0]) < 38); say(face > 59, "cheeks have a broad leg at 270 deg for the cradle's side rubbers to touch")
     print("%.0f s" % (time.time()-t0))
-MOVES = {"PC-320": "0..90 deg", "PC-319": "0..-0.003 m"}
+TURN12 = lambda n: ("PC-130 %s_turn_01..12" % n, "%s_turn_01..%s_turn_12" % (n, n))
+GROUPS = {"PC-307": TURN12("inner"), "PC-309": TURN12("outer"), "PC-318": ("PC-131 or PC-321", ""), "PC-319": ("PC-131 lock_1..2 or PC-321 lock_3", "lock_1..lock_3")}; GROUPS["PC-320"] = GROUPS["PC-319"]
 def rows():
+    """A lock's rod and knob move as one: a quarter turn, and 3 mm down with it. Each turn of a winding is shown by itself, so it has groups of its own."""
     n = qty(); out = ["part_id,name,subassembly,category,qty,handed,finish,visibility,status,source,merge_group,motion_group,pivot,axis,travel".split(",")]
-    seen = {"PC-301": 0, "PC-304": 0, "PC-305": 0, "PC-306": 0, "PC-308": 0}
+    seen = {"PC-301": 0, "PC-304": 0, "PC-305": 0, "PC-306": 0, "PC-308": 0}; q = (35+100)/1000; at = "%.4f %.4f %.4f" % (.336*cs(45)[0], q, .336*cs(45)[1])
     for t in INFO:
-        L = "PC-130" if t < "PC-315" else "PC-131" if t < "PC-318" else "PC-131+PC-321"; L = {"PC-321": "PC-321", "PC-322": "PC-321", "PC-F8X16": "PC-130"}.get(t, L); mv = MOVES.get(t, ""); q = (35+100)/1000; at = lambda u: "%.4f %.4f %.4f" % (u*cs(45)[0], q, u*cs(45)[1])
-        out.append([t, INFO[t][0], L, "bolt" if t == "PC-F8X16" else "part", n[t], "no", INFO[t][1], "covered" if t in seen or t in ("PC-315", "PC-317", "PC-F8X16") else "visible", "designed 2026-12-25", "coil.md", L, "lock_knob" if mv else "", at(.336) if mv else "", "%.4f 0 %.4f" % cs(45) if mv else "", mv])
+        L = "PC-130" if t < "PC-315" else "PC-131" if t < "PC-318" else "PC-131+PC-321"; L = {"PC-321": "PC-321", "PC-322": "PC-321", "PC-F8X16": "PC-130"}.get(t, L); merge, motion = GROUPS.get(t, (L, "")); lock = motion.startswith("lock")
+        out.append([t, INFO[t][0], L, "bolt" if t == "PC-F8X16" else "part", n[t], "no", INFO[t][1], "covered" if t in seen or t in ("PC-315", "PC-317", "PC-F8X16") else "visible", "designed 2026-12-25", "coil.md", merge, motion, at if lock else "", "%.4f 0 %.4f" % cs(45) if lock else "", "0..90 deg" if lock else ""])
     csv.writer(open(os.path.join(HERE, "rows-coil.csv"), "w", newline=""), lineterminator="\n").writerows(out); print("rows-coil.csv: %d rows, %d pieces" % (len(out)-1, sum(n.values())))
 if __name__ == "__main__": rows() if "--rows" in sys.argv else main()

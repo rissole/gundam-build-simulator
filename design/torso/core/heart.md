@@ -37,7 +37,7 @@ Sizes in millimetres. "r" is the distance from the heart's axis.
 | 416 | Glass tube | 1 | Ø300 × 810, wall 10 | Slides over everything |
 | 417 | Electrode spring | 1 | Ø36 × 57 pressed, copper | Pushes the electrode home, carries its current |
 | 418 | Post sleeve | 3 | Ø26 × 30, slotted copper | Clips on a post's tip, grips the head |
-| 419 | Front head | 1 | Ø360 × 75, steel | Closes the glass. Blind threads: no leaks |
+| 419 | Front head | 1 | Ø360 × 75, steel | Closes the glass, solid behind its seal. Blind threads: no leaks |
 | 420 | Tie bar | 6 | 44 × 16 × 857 | Hook in the drum's slot, block in the head's pocket, one M12 |
 | 421 | Hoop | 3 | Ø360, 24 × 8, split | Springs into the bars' notches; two M8 flush screws at its joint |
 | 422, 423 | Feed-through, its seal | 1 + 1 | Ø180 × 192, white | Brings the live middle through the head. 3 screws |
@@ -73,9 +73,9 @@ On a workbench's long hold. **Pose:** *front*: front end to you, tipped up a lit
 | 11 | Rear glass | 415, 427, 428 (3) | Rear | Straight into the hollow; seal's lip holds it, ring's thread holds the glass | Turn the big ring in with both hands | You look down the whole cell through amber |
 | 12 | Feed-through | 423, 422, 3 washers, 3 screws (8) | Front | Seal in its groove, ceramic into the head's bore | Socket key, three screws | White ceramic in dark steel |
 | 13 | Starter socket | 425, 424, 426 (3) | Front | Into the ceramic, onto the spring; the tight seal holds it 8 mm out | Squeeze the ring, press all down until it snaps | The socket gives, then locks |
-| 14 | Gas flask | 430 (1) | Front | Thread in the head, beside the socket | Spin in by hand; the last turn pierces it | A hiss, a puff of haze behind the glass |
-| 15 | Grab bar | 429, 4 washers, 4 screws (9) | Rear, then each side | Straight into the hollow; feet spring lightly on its wall | Key from outside, two a side | Something to hold it by |
-| 16 | Front sleeve | 431 ×3, 432 (4) | Front | Pillars' threads; sleeve's spigot, a tight push | Spin three, then push one home | The front end gets its skin |
+| 14 | Grab bar | 429, 4 washers, 4 screws (9) | Rear, then each side | Straight into the hollow; feet spring lightly on its wall | Key from outside, two a side | Something to hold it by |
+| 15 | Front sleeve | 431 ×3, 432 (4) | Front | Pillars' threads; sleeve's spigot, a tight push | Spin three, then push one home | The front end gets its skin |
+| 16 | Gas flask | 430 (1) | Front | In through the sleeve's open front, thread in the head, beside the socket | Spin in by hand; the last turn pierces it | A hiss, a puff of haze behind the glass |
 | 17 | Ring contact | 433, 434, 3 screws (5) | Front | Face drops on the sleeve's step and the pillars; ring in its groove | Flush screws | A copper ring with a hole in its middle |
 | 18 | First glow | 435 (1) | Front, then side | Two pins into two slots, 137 mm in | **Push, quarter turn clockwise** | A tick, a flicker down the tube, then the whole glass comes up dim amber |
 
@@ -83,7 +83,7 @@ It comes apart in reverse, on the bench only; taking the starter out puts the li
 
 ## Fit
 
-- No overlaps; a straight way in for every piece and a straight key to every screw. Flush at r 180; 10 mm to coils and ring.
+- No overlaps; a straight way in for every piece, swept in one go so nothing slips between steps, and a straight key to every screw. The flask must follow the front sleeve: it reaches r 143, the sleeve's inside is r 134. Flush at r 180; 10 mm to coils and ring.
 - **Along Y, installed:** drum −1055..−775, glass −790..+20, head +5..+78, sleeve +78..+245. Stack: carrier hub −690, rings' middles −540, −380, −220, front plate −50, post tips +40. Middle: arc tube −672..−70, socket +5..+180, starter +108..+245.
 - The bars bottom on the head with each seal pressed from 7 to 5: it can't be over-squeezed.
 - Empty, the air pushes 6 kN on each end: 7 MPa in the rear glass. A bar at 10 kN: 30 MPa. A hoop sprung open: 220 MPa, fine for spring steel.

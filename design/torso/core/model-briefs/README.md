@@ -24,7 +24,7 @@ Independent of each other, one `.blend` and one collection each. This order show
 | 2 | `01-door` | Plate, rim blocks, hinges, windows, seals, snatch springs | 45,000 |
 | 3 | `04-heart` | Ends, glass, tie bars, hoops, contacts, grab bar | 25,000 |
 | 4 | `08-heart-works` | Everything that stands inside the glass | 25,000 |
-| 5 | `05-coil` | One coil with its 24 turns, one lead, earth cap | 25,000 |
+| 5 | `05-coil` | One coil with its 24 turns, one lead, earth cap | 32,000 |
 | 6 | `06-shell` | Rails, skins, rims, cradles, ribs | 40,000 |
 | 7 | `06b-nose-catches` | Nose disc, plug, cover, lid catches | 25,000 |
 | 8 | `07-ring` | Ring quarter, front contact, pads | 30,000 |

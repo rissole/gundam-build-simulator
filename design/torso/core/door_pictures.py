@@ -40,7 +40,7 @@ def apart():
     # row: title, scale, [(id, plane, fixed value)]: "f" looks along the axis at a depth, "s" is a cut on the piece's own line, "p" one across it
     rows = [("Lever, in the order it goes on", .62, [("PC-550", "s", 0), ("H-12050", "s", 0), ("PC-551", "s", 0), ("PC-552", "s", 0), ("PC-553", "s", 0), ("PC-554", "s", 0), ("PC-555", "f", 195), ("PC-556", "f", 210)]),
             ("Shaft and disc", .75, [("PC-530", "s", 0), ("PC-532", "s", 0), ("PC-531", "s", 0), ("PC-533", "f", 45), ("PC-534", "f", 52)]),
-            ("One latch, of eight", .85, [("PC-520", "s", 0), ("PC-521", "s", 0), ("PC-522", "s", 0), ("PC-523", "s", 0), ("PC-524", "f", 30), ("PC-D12X25", "f", 21), ("PC-525", "s", 0), ("PC-H8X20", "s", 0)]),
+            ("One latch, of eight", .85, [("PC-520", "s", 0), ("PC-521", "s", 0), ("PC-522", "s", 0), ("PC-523", "s", 0), ("PC-524", "f", 24), ("PC-D12X25", "f", 21), ("PC-525", "s", 0), ("PC-H8X20", "s", 0)]),
             ("Snatch springs, under the front cover", .75, [("PC-540", "f", 10), ("PC-541", "f", 7), ("PC-F12X25", "s", 0), ("PC-542", "s", 0), ("PC-544", "s", 0), ("PC-543", "s", 0), ("PC-545", "f", -3)]),
             ("One window, of eight", 1.1, [("PC-511", "f", 1), ("PC-512", "f", 10), ("PC-513", "f", 2), ("PC-F8X16", "s", 0)]),
             ("One hinge, of two", 1.1, [("PC-507", "f", 60), ("PC-508", "f", 53), ("PC-509", "f", 60), ("PC-510", "s", -22), ("H-12040", "s", 0), ("W-12", "p", 348)]),

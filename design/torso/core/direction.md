@@ -8,7 +8,7 @@ the lever chunkier more industrial." Both are in here. Then they asked for "a me
 **In short:** you build the core like an open cupboard. The far side goes on first and your side stays open, so you see everything
 until the end. **The moment:** you push the glowing heart in through the coils, three of them snatching it from your hands with a
 thump, swing a thick round door shut on it, and throw one lever that drives eight bolts home at once.
-On the rig that is 23 finished parts and 18 loose bolts, about 13 minutes (estimate); the [sub-assemblies](breakdown.md#the-core-in-short) come on top.
+On the rig that is 24 finished parts and 20 loose bolts, about 13 minutes (estimate); the [sub-assemblies](breakdown.md#the-core-in-short) come on top.
 
 ![The core pulled apart](core-apart.svg)
 
@@ -39,7 +39,7 @@ On the rig that is 23 finished parts and 18 loose bolts, about 13 minutes (estim
 | Heart | Same size and cell. The lock ring's pins and turn go. Its back end is hollow, with a grab bar across it. It sits 45 mm further in |
 | Rear lifting pad and its two bolts | Gone, and nothing takes its place on the door. The crane hooks the rear ring itself: [the yoke](#what-lifts-the-rear) |
 
-Coils, leads, nose cover, shell, panels and front pads don't change. Loose bolts drop from 20 to 18.
+Coils, leads, nose cover, shell, panels and front pads don't change. Loose bolts drop from 20 to 18; the front contact, added later, brings two.
 
 ### Room behind the ring
 

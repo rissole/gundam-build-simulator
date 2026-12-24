@@ -169,7 +169,7 @@ Densities are our choice (steel 7.85, light-alloy shell 2.7, coils 65% copper).
 - **Game Integration:** finishes in `robot_kit_finish.gd` for `K.Copper`, `K.CoreGlow` (keeps its emission; the first glow and the priming scene raise it) and **a thread finish:** threads are plain cylinders in the models. **Clear glass:** the heart's works show only if glass
   draws at about 35% before the first glow; try it in the browser build first. **Winding:** holding TURN on the bench stand runs the coil while a strip is clipped on (today TURN is a drag); the strip and its reel are plain shapes drawn by the game.
   The lean, the heavy door and the door lever as in the [rig packet](../../game/rig-redesign/core.md).
-- **Modelling:** `fit_check.py` must let named thread pairs touch. The seven part briefs are independent; [their README](model-briefs/README.md) has the order.
+- **Modelling:** `fit_check.py` must let named thread pairs touch. The eight part briefs are independent; [their README](model-briefs/README.md) has the order.
 - **Workshop:** drawers for about 125 small numbers, most of them at the benches; places for the long and large ones: two rails and four skins 1.6 m; glass tube 0.81; arc tube 0.60; three posts 0.75; six tie bars 0.86; door plate, nose disc, four ring quarters, four reels, two heart ends, contact plate. The heart needs 0.85 m
   free ahead of its bench hold for the glass. The rig's four pads must hold steel. The finished door is 0.80 × 0.80 × 0.25 and stands near the rig.
 - **The chest's dock** needs a sprung contact for the flush copper face in the nose plug, Ø44.

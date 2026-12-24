@@ -67,14 +67,14 @@ def barrel(u, w, d):                                       # w from the barrel's
     h = hyp(u-420, d-60)
     if h < 8.25 or d > 60 and abs(u-420) < 4.5 and 9.5 < abs(w) < 26.5: return False
     return h < 25 or 366 < u < 420 and 35 < d < 80 and not (hyp(abs(w)-19, d-57.5) < 6 and u < 388)
-def glass(u, w, d, back): e = d-14 if back else 6-d; return 0 < e <= 3 and sect(u, w, 107.5, 149, 17.5) or 3 < e < 6 and sect(u, w, 110.2, 149, 14.9)
+def glass(u, w, d, back=False): e = d-14 if back else 6-d; return 0 < e <= 3 and sect(u, w, 107.5, 149, 17.5) or 3 < e < 6 and sect(u, w, 110.2, 149, 14.9)
 def gasket(u, w, d): return 3 < d < 17 and sect(u, w, 106.5, 150, 18) and not (sect(u, w, 107.5, 149, 17.5) if d < 6 or d > 14 else sect(u, w, 112, 146, 13.5))
 def frame(u, w, d): return 0 < d < 3 and sect(u, w, 105.2, 150, 22.3) and not sect(u, w, 110, 150, 15) and all(hyp(u-130*cos(rad(22.5)), abs(w)-130*sin(rad(22.5))) > 8-d for _ in (0,))
 def guide(u, w, d): y = abs(w); return 288 < u < 332 and 18 < d < (64 if y < 18.5 else 28) and y < 32 and hyp(w, d-40) > 15 and hyp(u-310, y-25.3) > 4
-def latch_bolt(u, w, d): h = hyp(w, d-40); return (214 < u <= 382.2 and h < 12 or 382.2 < u < 437 and h < (18 if u < 423 else 18-(u-423)/2)) and not (hyp(u-223, d-40) < 6)
+def latch_bolt(u, w, d): h = hyp(w, d-40); return (214 < u <= 382.2 and h < 12 or 382.2 < u < 437 and h < (18 if u < 423 else 18-(u-423)/2)) and not (hyp(u-223, w) < 6 and d < 46)      # the dowel's hole, blind, from the door's side
 def tail(u, w, d):
     h = hyp(w, d-40)
-    if 210 < u < 232: return (h < 18 or abs(w) < 14 and 20.5 < d < 40) and not (u > 214 and h < 12) and not (hyp(u-223, d-40) < 6 and abs(w) < 12.5)
+    if 210 < u < 232: return (h < 18 or abs(w) < 14 and 20.5 < d < 40) and not (u > 214 and h < 12) and not (hyp(u-223, w) < 6 and d < 40)
     return 22 < d < 34 and abs(w) < 7 and 95 < u <= 210 and hyp(u-95, w) > 4 or 22 < d < 34 and 4 < hyp(u-95, w) < 7
 def follower(u, w, d): return hyp(u-95, w) < (4 if d < 34 else ROLLER) and 22.5 < d < 50
 PATH = [[(((95-draw(t/2))*cos(rad(45*k-t/2)), (95-draw(t/2))*sin(rad(45*k-t/2)))) for t in range(int(2*TURN)+1)] for k in range(8)]   # slots, in the frame of a bolt with the disc home
@@ -131,7 +131,7 @@ S = {
  "PC-541": ("Shaft end cap", 1, (-17, 17, -17, 17, 0, 8), lambda u, w, d: 0 < d < 8 and hyp(u, w) < 17 and not cone(hyp(u, w), d, 12, 7, 6, 25)),
  "PC-542": ("Strut rod", 2, (-8, 54, -8, 8, -.5, 11), lambda u, w, d: eye(u, w, d, 8, 5) or 10 < u < 12 and hyp(w, d-4) < 7 and d < 7.9 or 7 < u < 54 and hyp(w, d-4) < 3),
  "PC-543": ("Strut tube", 2, (-9.5, 54, -9.5, 9.5, -.5, 11), lambda u, w, d: eye(u, w, d, 9.5, 6) or 9.5 < u < 11.5 and hyp(w, d-4) < 7 and hyp(w, d-4) > 3.2 or 11.5 <= u < 54 and tube(w, d-4, 3.2, 4.8)),
- "PC-544": ("Strut spring", 2, None, None),
+ "PC-544": ("Strut spring", 2, (12, 66.8, -7.5, 7.5, -3.5, 11.5), lambda u, w, d: 12 < u and tube(w, d-4, 5, 7.5)),
  "PC-545": ("Front cover", 1, (-104, 104, -104, 104, -8, 0), lambda u, w, d: -8 < d < 0 and hyp(u, w) < 104 and not (d > -4 and hull(u, w, 41.5, ANCHOR, 10.5)) and not (d > -6 and hyp(abs(u)-ANCHOR, w) < 6)
             and not any(cone(hyp(u-88*cos(rad(c)), w-88*sin(rad(c))), d, 8, 4, 4, 8, -8) for c in (60, 120, 240, 300))),
  "PC-550": ("Lever boss", 1, (-75, 75, -75, 75, 58, 204), boss),
@@ -192,7 +192,7 @@ def pieces(t):
             add("PC-H8X20", a2, y=s*25.3, box=(303.5, 316.5, -6.5, 6.5, 8, 36), f=lambda u, w, d: screw(hyp(u-310, w), 28-d, 6.5, 8, 4, 20))
         add("PC-520", a2); add("PC-521", a2); g = "latch_%d" % (k+1)
         for i in ("PC-522", "PC-524", "PC-525"): add(i, a2, back, g=g)
-        add("PC-D12X25", a2, back, box=(217, 229, -12.5, 12.5, 34, 46), f=lambda u, w, d: hyp(u-223, d-40) < 6, g=g)
+        add("PC-D12X25", a2, back, box=(217, 229, -6, 6, 21, 46), f=lambda u, w, d: hyp(u-223, w) < 6, g=g)
         add("PC-523", a2, box=(232+back, 288, -17, 17, 23, 57), g=g)
     for s in (-1, 1):
         add("PC-507", 180, y=s*83.5); add("PC-509", 180, y=s*83.5)
@@ -215,7 +215,7 @@ def pieces(t):
         p = (PIN*cos(rad(t-DEAD)), PIN*sin(rad(t-DEAD))); q = (ANCHOR, 0); a = math.degrees(math.atan2(-p[1], ANCHOR-p[0]))
         for i, o, b in (("PC-542", p, a), ("PC-543", q, a+180), ("PC-544", p, a)):
             su, sw = turn(o[0], o[1], b)                   # the pin in the strut's own frame
-            add(i, 67.5+s+b, su, sw, g="strut", **({} if i != "PC-544" else dict(box=(12, L-11.5, -7.5, 7.5, -3.5, 11.5), f=lambda u, w, d: tube(w, d-4, 5, 7.5))))
+            add(i, 67.5+s+b, su, sw, g="strut", box=(12, L-11.5, *S[i][2][2:]) if i == "PC-544" else None)
     return out
 def local(p, x, y): u, w = turn(x, y, p[1]); return u-p[2], w-p[3]
 def world(p, u, w): return turn(u+p[2], w+p[3], -p[1])
@@ -223,6 +223,12 @@ def within(p, x, y, d):
     b = p[4]
     if not b[4] <= d <= b[5]: return False
     u, w = local(p, x, y); return b[0] <= u <= b[1] and b[2] <= w <= b[3] and p[5](u, w, d)
+def holds(part, X, Y, Z, t=0, slack=.5):
+    """For the models' own check: is this point (metres, in the robot) inside a piece of that number, or within `slack` mm of it? Lever t degrees short of shut."""
+    if t not in PLACED: PLACED[t] = pieces(t)
+    x, y, d = 1000*X, 1000*Z, -1000*Y-1060; s = slack; near = [(0, 0, 0), (s, 0, 0), (-s, 0, 0), (0, s, 0), (0, -s, 0), (0, 0, s), (0, 0, -s)]+[(a*s*.7, b*s*.7, 0) for a in (1, -1) for b in (1, -1)]
+    return any(p[0] == part and within(p, x+a, y+b, d+c) for p in PLACED[t] for a, b, c in near)
+PLACED = {}
 def cloud(p, n, rnd):
     b = p[4]; out = []
     for _ in range(12*n):
@@ -239,6 +245,15 @@ def clashes(P, n, rnd, only=None, shift=(0, 0, 0), against=None):
             if q is p: continue
             for x, y, d in c:
                 if within(q, x+shift[0], y+shift[1], d+shift[2]): bad.setdefault((p[0], q[0]), (round(x), round(y), round(d, 1))); break
+    return bad
+def latch_ways(one, plate_, rnd):
+    """One latch in building order: what goes in, which way it comes out again (u, w, d) and how far."""
+    get = lambda *ids: [p for p in one if p[0] in ids]; bad = {}; there = get("PC-520"); a = rad(22.5)
+    for ids, (u, w, d), far in ((["PC-521"], (1, 0, 0), 60), (["PC-522"], (1, 0, 0), 220), (["PC-523"], (-1, 0, 0), 140), (["PC-525"], (0, 0, 1), 40), (["PC-524", "PC-525"], (-1, 0, 0), 60), (["PC-D12X25"], (0, 0, -1), 40), (None, (0, 0, 1), 60), (["PC-H8X20"], (0, 0, 1), 60)):
+        me = there if ids is None else get(*ids); against = plate_ if ids is None else get("PC-524") if ids == ["PC-525"] else there
+        for s in range(1, far, 2): bad.update(clashes(me, 300, rnd, shift=(s*u*cos(a), s*u*sin(a), s*d), against=against))
+        if ids is None: there = there+plate_
+        elif ids != ["PC-525"]: there = there+me
     return bad
 def torque(t, W):
     """What turns the lever, in Nm: return springs (up), weight and snatch struts (home). Above 0 it goes back up."""
@@ -287,6 +302,10 @@ def main():
     order = [("grab-bar block, whole", ["PC-503", "PC-505"], (0, 0, 1)), ("hinge block, whole", ["PC-504", "PC-507"], (0, 0, 1)), ("latch units, whole", ["PC-520", "PC-522", "PC-523", "PC-524", "PC-525"], (0, 0, 1)), ("latch screws and their key", ["PC-H8X20"], (0, 0, 1)),
              ("shaft bush", ["PC-530"], (0, 0, 1)), ("shaft and key", ["PC-531", "PC-532"], (0, 0, 1)), ("disc over eight rollers", ["PC-533"], (0, 0, 1)), ("rim screws", ["PC-506"], (0, 0, -1)), ("glass, back and front", ["PC-511"], (0, 0, -1)), ("window frames", ["PC-513"], (0, 0, -1)),
              ("crank and cap", ["PC-540", "PC-541"], (0, 0, -1)), ("struts", ["PC-542", "PC-543", "PC-544"], (0, 0, -1)), ("cover", ["PC-545"], (0, 0, -1)), ("lever, whole, over the key", ["PC-550", "PC-551", "PC-552"], (0, 0, 1)), ("washer and nut", ["PC-555", "PC-556"], (0, 0, 1))]
+    one = [p for p in P if p[1] == 22.5 and (p[6] == "latch_1" or p[0] in ("PC-520", "PC-521", "PC-523", "PC-H8X20"))]; bad = latch_ways(one, has(["PC-501"]), rnd)      # the first latch, piece by piece, every 2 mm
+    ok(not bad, "way in: a latch's bush, bolt, spring, follower, tail, dowel, the whole onto its seat, two screws %s" % (bad or ""))
+    old = [p if p[0] not in ("PC-524", "PC-D12X25") else (*p[:4], (217, 229, -12.5, 12.5, 34, 46), lambda u, w, d: hyp(u-223, d-40) < 6, p[6]) if p[0] != "PC-524" else (*p[:5], lambda u, w, d: hyp(w, d-40) < 18 and not (u > 214 and hyp(w, d-40) < 12) and not (hyp(u-223, d-40) < 6 and abs(w) < 12.5), p[6]) for p in one]
+    ok(("PC-D12X25", "PC-524") in latch_ways(old, [], rnd), "the same test finds a dowel shut in at both ends")
     done = has(["PC-501", "PC-502"])
     for name, ids, way in order:
         me = has(ids); bad = {}

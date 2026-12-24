@@ -43,8 +43,8 @@ Posts stand at r 80 at 30, 150 and 270 deg. "At 90s" means 90, 210, 330 deg.
 - **Instrument work, not plumbing:** crisp turned edges broken 1, polished electrodes, clean white ceramic, satin copper. No bolts, wires, labels or text beyond the table.
 - **What must read through amber glass from 1.5 m:** white spacers against copper posts, two dark solid rings either side of one bright open ring, the frosted tube down the middle.
 - **Parts must look different where their numbers differ:** iron ring solid and dark, getter ring open and bright, front plate white.
-- **Arc tube** uses `K.CoreGlow`, frosted: opaque, roughness 0.6, pale amber, emission dim. The game raises it when the cell is lit.
-- Make `K.Copper` in the kit's style if the kit lacks it: metallic 1, colour 0.72 0.42 0.26, roughness 0.38. The same for `K.CoreGlow`: colour 1.0 0.50 0.08, metallic 0, roughness 0.25, emission the same colour, strength 0.6.
+- **Arc tube** uses `K.CoreGlow`, frosted and opaque. The game raises it when the cell is lit.
+- Make `K.Copper` in the kit's style if the kit lacks it: metallic 1, colour 0.72 0.42 0.26, roughness 0.38. The same for `K.CoreGlow`: colour 1.0 0.50 0.08, metallic 0, roughness 0.6 (frosted; the only `K.CoreGlow` in this file), emission the same colour, strength 0.6.
 - Rings and tubes 64 sides, posts, spacers and nuts 16 to 24, spring wire 8. **At most 25,000 triangles,** each part type counted once.
 
 ## Checks (one script; it prints PASS or the failing pair)
@@ -52,7 +52,7 @@ Posts stand at r 80 at 30, 150 and 270 deg. "At 90s" means 90, 210, 330 deg.
 1. Every size above within 0.5 mm, from the mesh. Closed solids. Counts as the table: 40 pieces.
 2. The stack adds up along each post, face to face: hub -690, spacer -550, iron -530, spacer -390, getter -370, spacer -230, iron -210, spacer -70, plate -50, spring -20, nut -6.
 3. Nothing overlaps; faces that touch are fine. The case's room: behind Y +3 all lies inside r 137; from Y +3 to +30 only posts and sleeves (inside 26 dia round each post's line) and the electrode spring's end (inside r 18).
-4. Ways in from the front (+Y), 10 mm steps, each past the pieces before it in this order: carrier, rear electrode, capsule, graphite, posts, stack in the order of check 2, arc tube (700 long travel, 3 clear in the iron rings), graphite, front electrode, electrode spring, sleeves.
+4. Ways in from the front (+Y), 10 mm steps, each past the pieces before it in this order: carrier, rear electrode, capsule, graphite, posts, stack in the order of check 2, arc tube (700 long travel, 3 clear in the iron rings), graphite, front electrode, electrode spring, sleeves. Pillars and flask go in last, from the front too, once the case is on.
 5. All pieces of one number are one mesh.
 
 ## Working rules

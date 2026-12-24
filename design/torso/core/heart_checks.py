@@ -83,7 +83,7 @@ def pieces():
     put(7, "PC-405", [R(34, 46, -70, -66)]); put(7, "PC-414", [R(0, 34, -140, -66), R(0, 46, -66, -52), R(0, 11, -52, -10)]); put(7, "PC-417", [R(12, 18, -52, 5)])
     for a in POSTS: put(7, "PC-418", [pin(80, a, 5, 35, 13, 8)])
     put(8, "PC-415", SEAL(-795, 1)); put(8, "PC-416", [R(140, 150, -790, 20)], way=(0, 850, 0)); put(8, "PC-415", SEAL(25, -1))
-    put(8, "PC-419", [R(52, 146, 30, 55), R(146, 180, 5, 78), R(131, 137, 15, 30)]+[pin(80, a, 3, 30, 18) for a in POSTS],
+    put(8, "PC-419", [R(52, 146, 30, 55), R(131, 146, 25, 30), R(146, 180, 5, 78), R(131, 137, 15, 25)]+[pin(80, a, 3, 30, 18) for a in POSTS],
         [R(146, 151, 5, 25)]+[pin(80, a, 3, 45, 13) for a in POSTS]+[R(154.5, 181, 4, 42, a, 7.3) for a in BARS]+[pin(164, a, 42, 60, 6.5) for a in BARS]+[pin(164, a, 60, 79, 13) for a in BARS]
         +[pin(75, a, 41, 56, 6) for a in BETWEEN]+[pin(110, a, 38, 56, 8) for a in BETWEEN]+[pin(118, 30, 35, 56, 14), pin(118, 30, 29, 35, 3)])
     for a in BARS: c, d = cs(a); put(9, "PC-420", [R(164, 180, -775, 5, a, 7), R(164, 180, -792, -775, a, 3.8), R(160, 180, -815, -792, a, 7), R(155, 180, 5, 42, a, 7)],
@@ -100,12 +100,12 @@ def pieces():
     for a in BETWEEN: put(12, "H-12030", screw("H-12030", 75, a, 72.5))
     put(13, "PC-425", [R(22, 36, 92, 96)]); put(13, "PC-424", [R(0, 18, 5, 96), R(0, 38, 96, 106), R(31, 38, 106, 180), R(38, 41.5, 172, 180)], [R(30.5, 36.5, 158, 181, a, 9) for a in (90, 270)]+[R(30.5, 36.5, 158, 170, a, 54) for a in (135, 315)])
     put(13, "PC-426", [R(37, 45, 180, 183)], way="snap")
-    put(14, "PC-430", [pin(118, 30, 35, 55, 14), pin(118, 30, 55, 86, 12), pin(118, 30, 86, 180, 25)])
-    put(15, "PC-429", [X(-132, 132, -1035, 0, h=(13, 13))]+[X(*side(s, 132, 149), -1035, 0, h=(13, 35)) for s in (1, -1)], [X(*side(s, 134, 150), -1035, z, 6) for s, z in GRAB], (0, -200, 0))
-    for s, z in GRAB: put(15, "W-12", [X(*side(s, 162, 164.5), -1035, z, 12)], [X(*side(s, 161, 165), -1035, z, 6.2)], (100*s, 0, 0))
-    for s, z in GRAB: put(15, "H-12030", [X(*side(s, 134.5, 164.5), -1035, z, 6), X(*side(s, 164.5, 176.5), -1035, z, 9)], way=(100*s, 0, 0))
-    for a in BETWEEN: put(16, "PC-431", [pin(110, a, 39, 55, 8), pin(110, a, 55, 235, 13)], [pin(110, a, 218, 236, 6)])
-    put(16, "PC-432", [R(160, 180, 78, 221), R(166, 180, 221, FRONT), R(134, 160, 78, 84), R(134, 145.8, 60, 78)])
+    put(14, "PC-429", [X(-132, 132, -1035, 0, h=(13, 13))]+[X(*side(s, 132, 149), -1035, 0, h=(13, 35)) for s in (1, -1)], [X(*side(s, 134, 150), -1035, z, 6) for s, z in GRAB], (0, -200, 0))
+    for s, z in GRAB: put(14, "W-12", [X(*side(s, 162, 164.5), -1035, z, 12)], [X(*side(s, 161, 165), -1035, z, 6.2)], (100*s, 0, 0))
+    for s, z in GRAB: put(14, "H-12030", [X(*side(s, 134.5, 164.5), -1035, z, 6), X(*side(s, 164.5, 176.5), -1035, z, 9)], way=(100*s, 0, 0))
+    for a in BETWEEN: put(15, "PC-431", [pin(110, a, 39, 55, 8), pin(110, a, 55, 235, 13)], [pin(110, a, 218, 236, 6)])
+    put(15, "PC-432", [R(160, 180, 78, 221), R(166, 180, 221, FRONT), R(134, 160, 78, 84), R(134, 145.8, 60, 78)])
+    put(16, "PC-430", [pin(118, 30, 35, 55, 14), pin(118, 30, 55, 86, 12), pin(118, 30, 86, 180, 25)])
     put(17, "PC-433", [R(31.5, 165.5, 221, FRONT)], [R(90, 130, 235, 246)]+[pin(110, a, 220, 236, 13.2) for a in BETWEEN]+[R(31, 36.5, 220, 246, a, 9) for a in (90, 270)])
     put(17, "PC-434", [R(90, 130, 235, FRONT)], [pin(110, a, 234, 239, 6.5) for a in BETWEEN]+[pin(110, a, 238, 246, 12) for a in BETWEEN])
     for a in BETWEEN: put(17, "PC-F12X25", [pin(110, a, 220, 238, 6), pin(110, a, 238, FRONT, 9)])
@@ -123,7 +123,7 @@ INFO = {  # name, finish, density or None, material
     "PC-427": ("Rear glass", "amber glass", GLASS), "PC-428": ("Rear glass ring", "bright steel", STEEL), "PC-429": ("Heart grab bar", "ochre", STEEL), "PC-430": ("Gas flask", "bright steel", 2.0), "PC-431": ("Contact pillar", "copper", COPPER),
     "PC-432": ("Front sleeve", "gunmetal", STEEL), "PC-433": ("Front face", "dark steel", 1.9), "PC-434": ("Ring contact", "copper", COPPER), "PC-435": ("Starter cartridge", "dark steel with a copper button", 4.0),
     "H-12030": ("M12 x 30 screw", "dark steel", STEEL), "H-12050": ("M12 x 50 screw", "dark steel", STEEL), "W-12": ("M12 washer", "dark steel", STEEL), "PC-F8X16": ("M8 x 16 flush screw", "dark steel", STEEL), "PC-F12X25": ("M12 x 25 flush screw", "dark steel", STEEL)}
-PAGES = ("Rear drum", "Rear electrode", "Three posts", "Rings & spacers", "Spring the stack", "Arc tube", "Front electrode", "Glass tube", "Tie bars", "Hoops", "Rear glass", "Feed-through", "Starter socket", "Gas flask", "Grab bar", "Front sleeve", "Ring contact", "First glow")
+PAGES = ("Rear drum", "Rear electrode", "Three posts", "Rings & spacers", "Spring the stack", "Arc tube", "Front electrode", "Glass tube", "Tie bars", "Hoops", "Rear glass", "Feed-through", "Starter socket", "Grab bar", "Front sleeve", "Gas flask", "Ring contact", "First glow")
 SHOW = {"PC-401", "PC-416", "PC-419", "PC-420", "PC-421", "PC-427", "PC-428", "PC-429", "PC-432", "PC-433", "PC-434", "PC-435", "PC-F8X16", "PC-F12X25", "PC-413", "PC-407", "PC-408", "PC-409", "PC-410"}
 
 inside = lambda p, q: any(s.has(q) for s in p["add"]) and not any(s.has(q, -EPS) for s in p["cut"])
@@ -134,6 +134,44 @@ def hit(pts, move, others):
         w = (q[0]+move[0], q[1]+move[1], q[2]+move[2])
         for o in others:
             if o["y"][0] < w[1] < o["y"][1] and inside(o, w): return o["id"], tuple(round(k) for k in w)
+STEP = 3                                                                                         # mm between the columns the ways in are tested on
+def box(p):
+    """Its rectangle across the axis: x0, x1, z0, z1."""
+    b = [(min(s.x0, s.x1), max(s.x0, s.x1), s.z-(s.r or s.h[1]), s.z+(s.r or s.h[1])) if isinstance(s, X) else (-s.r1-s.r, s.r1+s.r)*2 if isinstance(s, D) else (s.c[0]-s.r1, s.c[0]+s.r1, s.c[1]-s.r1, s.c[1]+s.r1) for s in p["add"]]
+    return min(k[0] for k in b), max(k[1] for k in b), min(k[2] for k in b), max(k[3] for k in b)
+def span(s, x, z, e):
+    """Where a line along Y at (x, z) runs inside a solid shrunk by e: exact, no steps."""
+    if not s.has((x, (s.y0+s.y1)/2 if isinstance(s, R) else s.y, z), e): return
+    if isinstance(s, R): return s.y0+e, s.y1-e
+    w = s.h[0]-e if isinstance(s, X) and not s.r else math.sqrt((s.r-e)**2-(z-s.z if isinstance(s, X) else s.loc((x, 0, z))[1]-s.off)**2); return s.y-w, s.y+w
+def column(p, x, z):
+    out = [k for s in p["add"] for k in [span(s, x, z, EPS)] if k]
+    for c in p["cut"] if out else ():
+        k = span(c, x, z, -EPS)
+        if k: out = [n for a, b in out for n in ((a, min(b, k[0])), (max(a, k[1]), b)) if n[1] > n[0]]
+    return out
+def columns(p, turn=None, wide=1):
+    """Every column of the piece on one grid that all pieces share. `turn` maps a place on the grid to a place in the piece as drawn."""
+    b = [k*wide for k in box(p)]; b = [-max(map(abs, b)), max(map(abs, b))]*2 if turn else b; turn = turn or (lambda x, z: (x, z)); n = [math.floor(k/STEP) for k in b]
+    return {(i, j): c for i in range(n[0], n[1]+2) for j in range(n[2], n[3]+2) for c in [column(p, *turn(i*STEP+.37, j*STEP+.61))] if c}
+def along(mine, dy, before, cols):
+    """A straight way along Y: every column swept in one piece, so nothing slips between two steps."""
+    for o in before:
+        there = cols[o["id"]]; few, many = sorted((mine, there), key=len)
+        for k in few:
+            if k in many and any((d > a and c < b+dy) if dy > 0 else (c < b and d > a+dy) for a, b in mine[k] for c, d in there[k]): return o["id"], (round(k[0]*STEP), round(k[1]*STEP))
+def across(p, w, before, reach):
+    """A straight way outwards: 3000 points of the piece, every 2 mm."""
+    pts = samples(p, 3000); near = min(math.hypot(q[0], q[2]) for q in pts); m = math.hypot(*w); n = math.ceil(m/2); near = [o for o in before if reach[o["id"]] > near and o["y"][0] < p["y"][1] and o["y"][1] > p["y"][0]]
+    return next((k for j in range(1, n+1) for k in [hit(pts, [c*j/n for c in w], near)] if k), None)
+def blocked(p, before, cols, reach):
+    w = p["way"]
+    if w is None: return
+    if w == "spring": return along(columns(p, lambda x, z: (x*172/180.5, z*172/180.5), 180.5/172), 700, [o for o in before if o["part"] != "PC-421"], cols)
+    if w == "snap": return along(columns(p, lambda x, z: (x*45/41.5, z*45/41.5)), 300, before, cols)
+    if w == "quarter turn": return along(columns(p, lambda x, z: (z, -x)), 300, before, cols)
+    return across(p, w, before, reach) if w[0] or w[2] else along(cols[p["id"]], w[1], before, cols)
+
 def weight(p, n=600):
     return 1e-6*INFO[p["part"]][2]*sum(s.vol()*len([1 for q in s.points(n) if (not isinstance(s, X) or s.r or s.has(q, 0)) and not any(c.has(q, 0) for c in p["cut"])])/n for s in p["add"])
 def say(good, text): print(("ok   " if good else "NO   ")+text); return good
@@ -161,22 +199,18 @@ def main():
     irons = (("front end", f), ("front iron ring", RINGS[0]), ("rear iron ring", RINGS[2])); under = [[n for n, y in irons if any(abs(y-1000*s-(13000-1000*c)) < 25 for c in K.COILS)] for s in K.STOPS]
     good += [say([len(u) for u in under] == [0, 2, 3, 3], "iron (Y %+.0f, %+d, %+d) under a coil with %s m to go: %s" % (f, RINGS[0], RINGS[2], ", ".join("%.2f" % s for s in K.STOPS), ", ".join(str(len(u)) for u in under)))]
     # overlaps, ways in, key room: each piece against all that is already there
-    clash, stuck, key = [], [], []
+    clash, stuck, key = [], [], []; cols = {p["id"]: columns(p) for p in P}; reach = {i: max(math.hypot(q[0], q[2]) for q in v)+3 for i, v in pts.items()}
     for i, p in enumerate(P):
         before = P[:i]; h = hit(pts[p["id"]], (0, 0, 0), before) or next((k for o in before if o["y"][0] < p["y"][1] and o["y"][1] > p["y"][0] for k in [hit(pts[o["id"]], (0, 0, 0), [p])] if k), None)
         if h: clash.append((p["id"], h))
-        w = p["way"]; few = pts[p["id"]][::4]
-        if w == "spring": few = [(q[0]*(180.5/172), q[1], q[2]*(180.5/172)) for q in few]; w = (0, 700, 0); before = [o for o in before if o["part"] != "PC-421"]
-        if w == "snap": few = [(q[0]*41.5/45, q[1], q[2]*41.5/45) for q in few]; w = (0, 300, 0)
-        if w == "quarter turn": few = [(-q[2], q[1], q[0]) for q in few]; w = (0, 300, 0)
-        if w:
-            n = max(1, round(max(map(abs, w))/12)); h = next((k for j in range(1, n+1) for k in [hit(few, [c*j/n for c in w], before)] if k), None)
-            if h: stuck.append((p["id"], h))
+        h = blocked(p, before, cols, reach)
+        if h: stuck.append((p["id"], h))
         if p["part"] in SCREW or p["part"].startswith("PC-F"):
             head = p["add"][1]; w = p["way"]; m = math.sqrt(sum(c*c for c in w)); rod = [q for q in pts[p["id"]] if head.has(q, -.5)]; c = [(min(q[k] for q in rod)+max(q[k] for q in rod))/2 for k in range(3)]
             line = [[c[k]+w[k]/m*(12+10*j) for k in range(3)] for j in range(19)]; h = hit(line, (0, 0, 0), before)
             if h: key.append((p["id"], h))
     good += [say(not clash, "nothing overlaps in place" if not clash else "overlap: %s" % clash[:6]), say(not stuck, "every piece has a straight way in past what is already there (hoops sprung open 8.5 mm, spring ring squeezed 3.5 mm, starter turned 90 deg)" if not stuck else "stuck: %s" % stuck[:6]),
+             say(blocked(next(p for p in P if p["part"] == "PC-432"), [p for p in P if p["part"] == "PC-430"], cols, reach), "the flask goes in after the front sleeve: the same test finds it in the sleeve's way the other way round"),
              say(not key, "a straight 190 mm key reaches every screw" if not key else "key blocked: %s" % key[:6])]
     d = min(math.dist([110*c for c in cs(a)], [110*c for c in cs(b)]) for a in BETWEEN for b in (45, 165, 285)); good += [say(d > 12+11, "the shell's three sprung tips (r 110 at 45, 165, 285 deg) land %.0f mm from the ring's flush screws; its middle tip lands between the button's two finger holes" % d)]
     # loads

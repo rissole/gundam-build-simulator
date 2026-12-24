@@ -38,7 +38,7 @@ As on an autoclave: one shaft, one cam plate, a ring of bolts.
 | 521 | Guide bush | 8 | Ø30/24 × 44, bronze | Press |
 | 522 | Latch bolt | 8 | Ø24 rod, Ø36 head; its shoulder stops on the guide | Slides in the bush |
 | 523 | Return spring | 8 | Ø34, 2.5 wire, 51 N drawn, 112 N home | Between guide and tail |
-| 524 | Bolt tail | 8 | Ø36 collar with a flat foot, 14 × 12 tang | Cross dowel through bolt |
+| 524 | Bolt tail | 8 | Ø36 collar with a flat foot, 14 × 12 tang | Dowel pressed in from the foot's side, across into the bolt; the hole opens nowhere else, and the door plate shuts it |
 | 525 | Cam follower | 8 | M8 stud, Ø10 roller | Thread |
 | 530 | Shaft bush | 1 | Ø62/52, flange, bronze | Press in the hub |
 | 531 | Lever shaft | 1 | Ø70 collar, 210 long, two flats in front, M50 behind | Turns in the bush |
@@ -64,10 +64,10 @@ Shared: PC-D12X25 26, PC-F8X16 12, PC-H8X20 16, H-12040 6, W-12 6, H-12050 2, PC
 | 2 | Plate and rim | 19 | Plate up, its back to you. Two dowels tapped into each block; the block pushed on from behind | Tap, press | Six thick blocks, a gap for every bolt |
 | 3 | Grab bar | 8 | Stand. Bar into the C block, two screws from inside; block pressed on at the right | Hex key | A handle on the free edge |
 | 4 | Hinge side | 12 | Stand. Barrels into the pockets, four screws from inside; block pressed on at the left | Wrench | The door has a hinge |
-| 5 | First latch | 9 | Stand. Bush, bolt, spring; follower into tail; squeeze the tail on until the holes line up, push the dowel through; onto the door, two screws | Press, slide, squeeze, pin | Push the bolt: it springs back |
+| 5 | First latch | 9 | Stand. Bush, bolt, spring; follower into tail; guide on its back, squeeze the tail on until the holes line up, press the dowel in tight until its end sinks just below the foot; turn it over onto the door, two screws | Press, slide, squeeze, pin | Push the bolt: it springs back |
 | 6 | Seven guides | 14 | Four blocks on one stand, three on the other; bushes pressed in | Press | Seven bronze eyes |
 | 7 | Seven tails | 14 | Followers into tails | Spin in | Rollers that turn |
-| 8 | Bolts and springs | 21 | Bolt, spring, tail, squeeze, dowel, seven times over | Slide, squeeze, pin | Seven latches, all springing |
+| 8 | Bolts and springs | 21 | Guides on their backs. Bolt, spring, tail, squeeze, dowel, seven times over | Slide, squeeze, pin | Seven latches, all springing |
 | 9 | Round the clock | 14 | Each latch lowered straight into its gap; its sunk seat holds it; two screws | Click in, driver | A star of eight bolts |
 | 10 | Lever shaft | 3 | Bush pressed into the hub; key laid in the shaft; shaft slid through | Press, slide | The shaft spins |
 | 11 | Slotted disc | 2 | Over the key and all eight rollers at once: the springs hold them in line; ring snapped on | Lower, ring pliers | Turn the shaft by hand: eight bolts move for the first time |
@@ -94,7 +94,7 @@ Only **PC-525, the cam follower:** a real hangar buys it sealed, with its roller
 
 ## Checked
 
-Every piece against every other with the lever at 8 places, and rollers in slots at every half degree (0.25 mm clear). Ways in for 16 groups. The swing, 0 to 100° in 2° steps, against ring and heart. All 8 mm proud or less in front. The door weighs 160 kg, 26 of it lever.
+Every piece against every other with the lever at 8 places, and rollers in slots at every half degree (0.25 mm clear). Ways in for 16 groups, and for a latch piece by piece, every 2 mm. The swing, 0 to 100° in 2° steps, against ring and heart. All 8 mm proud or less in front. The door weighs 160 kg, 26 of it lever.
 
 ## For the lead
 
