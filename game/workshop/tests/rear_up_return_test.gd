@@ -51,9 +51,11 @@ func back() -> void:
 ## the leg is asked for rear up again.
 func front_stays() -> bool:
 	scene=await looked(NEAR)
+	expect(rail.kit_error("roll",-1).is_empty(),"the bolted cradle lets the leg start back down: "+rail.kit_error("roll",-1))
 	await supply(rail,{"roll_deg":0.0})
 	expect(asks(STAYS[0])=="roll:180","front up again without its stays, the leg is asked for rear up: "+asks(STAYS[0]))
-	await supply(rail,{"roll_deg":180.0})
+	var error: String=stages.jog(rail,"roll+")
+	expect(error.is_empty(),"and rolls rear up with only the cradle on: "+error)
 	for sid in STAYS:
 		expect(asks(sid)=="fit","the page asks for the stays: "+asks(sid))
 		if not await take_from_bin("lg-480") or not await walked_off(sid):return false
