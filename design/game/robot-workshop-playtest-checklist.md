@@ -127,6 +127,11 @@ wording changed. Checked headlessly; not seen in play.
   so its eyes face the pins; are the lower pins and the neutral locks as easy to
   see and reach as before?
 - [ ] The shin's two front horns at the knee are now solid.
+- [ ] Open: once the hip stop cage is on, the top 0.04 m of the beam's front service
+  arm (LG-120, y 8.38-8.42) stands up to 0.02 m inside the cage's front half (PV-130),
+  0.20 m wide, on both legs. Lower the arm in the model and its solid together.
+- [ ] Open: with the thigh armour drawn on the docked leg, the beam braces' plungers
+  now also pass through its front brackets (before, only the shoes did).
 
 ## Knee ram — 2026-12-24
 
