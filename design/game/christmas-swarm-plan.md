@@ -15,9 +15,9 @@ hands-on build and a tidy workshop.
 | --- | --- | --- | --- |
 | **Coordinator** | Opus, xhigh | `workshop-state.md`, the playtest checklist, the board, merges to main, launching Astra | Priorities, Astra queue order, conflict rulings, questions to the user |
 | **Look** lead | Opus, xhigh | `design/visual-design/`, component concept sheets | Sheets the user has approved, and a look check on every finished model |
-| **Build Sequence** lead, also the **rig designer** | Opus, xhigh | The component documents and CSVs, `rig-redesign/` | Build order, part interfaces, and each rig's whole design: what it holds, how it moves, its look and the control for each step |
-| **Modelling** lead | Opus, xhigh | `models/`, all Astra briefs | Accepted `.blend` and GLB files that match the sheet and the interfaces |
-| **Workshop** lead | Opus, xhigh | `author_workshop_blockout.py`, `workshop-layout.json`, `workshop_zones.py`, layout documents | Placement, walkways, crane routes, storage. [Decides the layout](#the-workshop-lead-decides-the-layout) |
+| **Build Sequence** lead, also the **rig designer** | Opus, xhigh | The component documents and CSVs, `rig-redesign/`, rig models (`models/rig-kit/`, `models/rigs/`) and their Astra briefs | Build order, part interfaces, and each rig's whole design: what it holds, how it moves, its look, its models and the control for each step |
+| **Modelling** lead | Opus, xhigh | The robot's models in `models/` and their Astra briefs | Accepted `.blend` and GLB files that match the sheet and the interfaces |
+| **Workshop** lead | Opus, xhigh | `author_workshop_blockout.py`, `workshop-layout.json`, `workshop_zones.py`, layout documents, shelf and equipment models (`models/workshop/`) and their Astra briefs | Placement, walkways, crane routes, storage. [Decides the layout](#the-workshop-lead-decides-the-layout) |
 | **Game Integration** lead | Opus, xhigh | The rest of `game/workshop/` | Playable steps, working rigs, manuals, tests |
 | **Reviewers** | Opus | Nothing | A verdict on one branch or packet |
 | **Workers** | Sonnet | Nothing; they work on their lead's branch | Bounded tasks from a written brief |
@@ -149,7 +149,13 @@ geometry review ([how it works](../../game/workshop/tests/TESTING.md#on-github))
   first three and set the count again. The coordinator orders one queue for Look and Modelling.
   Parallel jobs must edit different `.blend` files. No run starts with an open interface
   question. The user approved running Astra with its sandbox
-  and approvals off for all models (2026-12-24); the coordinator launches each run.
+  and approvals off for all models (2026-12-24).
+- **Rig and workshop models too** (user, 2026-12-25): "make sure the rig design agent is authorised to
+  create astra models for the rigs. same with workshop agent for any shelves or equipment it needs
+  designed." The rig designer and the Workshop lead decide which models they need, write the
+  briefs and accept the results. They need no yes from the user, the Modelling lead or the coordinator for a run. The
+  coordinator only starts it when its turn comes, on the same terms: one job at a time, own
+  worktree, writing only to that lead's models folder, reviewed before main.
 - **This Mac.** It has 16 GB of memory and 8 cores, so with more Astra it is likely the next
   limit. Full test runs go [to GitHub](#tests-on-github). Here, start with one Blender job and two
   short Godot runs at a time across the whole swarm, booked on the board; the user playing the

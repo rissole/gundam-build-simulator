@@ -310,9 +310,10 @@ balance validation; their visible access is not a capacity calculation.
 Keep the backpack **closed and latched during head construction** to clear the
 rear work and crane legs. This is a safe work state, not a claim that the head
 prevents later opening. Backpack maintenance retains its full selected sweep:
-body X±1.20/Y−4.173..−1.20/Z≤15.10, planning allowance
-X±1.30/Y−4.30..−1.10/Z≤15.20. All head pieces, fixed supports and tucked services
-stay at Z≥15.40, with rear skin Y≥−0.90: at least 0.20 m vertical and 0.20 m
+body X±1.20/Y−4.473..−1.50/Z≤15.10, planning allowance
+X±1.30/Y−4.60..−1.40/Z≤15.20 (today's small backpack; the new one follows the
+[backpack room](torso/upper-body-interfaces.md#backpack-room)). All head pieces, fixed supports and tucked services
+stay at Z≥15.40, with rear skin Y≥−0.90: at least 0.20 m vertical and 0.50 m
 fore/aft separation to the planning allowance where applicable. The head adds no
 rear hanging cable, step, crane line or permanent platform through that sweep.
 

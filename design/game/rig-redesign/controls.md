@@ -86,20 +86,23 @@ For the rig designer. Four rules from the user, in the order they are most often
    bench and gantry steps before and after the rig: step, motion, control, and where the player
    last used that control. Neighbouring steps differ, and no control carries the section. Jog
    and selector levers both count as levers.
-2. **One input for one mechanism,** and a separate input for each direction unless that gets
-   overly complex. Hand controls already have both directions.
+2. **One input for one mechanism,** and a change of direction usually needs a new input too,
+   unless that gets overly complex. Hand controls already have both directions.
 3. **The action matches the motion that matters,** close to what it moves, with the load in
    view the whole way ([below](#what-the-user-must-see)).
 4. **It is worked by hand, with weight.** A button is right when the show is the machine moving.
 
-Pick from the kit first. Propose a new control when the kit would repeat itself or nothing fits
-the motion: players want novelty. Show it on the section's direction page. Don't bring back
+The kit is a starting point, not a limit (user, 2026-12-25: "the rig controls aren't strict it can
+create new ones if needed"). Use what fits, and design a new control when the kit would repeat
+itself or something else suits the motion better: players want novelty, and a new one joins the library. Its Astra models need no
+approval ([plan](../christmas-swarm-plan.md#real-limits)). Show it on the section's direction page. Don't bring back
 anything [dropped](#one-control-for-each-kind-of-motion).
 
-### What we already have
+### The tool library: what we already have
 
 Controls are data: a machine adds a spec and `scripts/rig_controls.gd` builds it (its header
 lists all thirteen types and what the machine must answer). Checked in the code 2026-12-25.
+This is the tool library the user built on 2026-12-23 and 24: [picture of every piece](../../../models/rig-kit/output/renders/contact-sheet.jpg).
 
 | Type | Control | Used today | For the next rigs |
 | --- | --- | --- | --- |

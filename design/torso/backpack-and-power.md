@@ -1,6 +1,6 @@
 # Backpack, power, and cooling
 
-Last updated: 2026-12-24
+Last updated: 2026-12-25
 
 [Design index](../../ROBOT_DESIGN.md) · [Shared design rules](../global.md) ·
 [Proportions](../proportions.md#torso-and-backpack) ·
@@ -54,7 +54,7 @@ The chest capsule begins at Z 12.55: 0.10 m above the dock and 0.13 m above the
 flange. Its Y −0.55…+1.00 depth overlaps the core in plan, but the two are
 separated vertically. Chest lower portal limbs X ±(1.08…1.32) bypass the opening
 and waist tool windows; their low feet end at Z 11.38, 0.05 m below the dock.
-The dock fits inside the chest's 2.85 m depth and remains inboard of waist tool
+The dock fits inside the chest's 3.80 m depth and remains inboard of waist tool
 pockets starting at |X| 0.72.
 
 ### Guides, captive retention, and services
@@ -137,22 +137,27 @@ the forward end before the 0.32 m captured handoff or close the backpack over ri
 
 ## Backpack attachment and motion
 
-The complete closed envelope stays X ±1.20, Y −2.20…−1.20,
-Z 11.30…14.10, including nozzles. Main rear shell is around Y −2.05; nozzle
+> **2026-12-25:** the user wants the backpack "more heroic powerful and exciting. it looks too small and low".
+> [BP1](../game/handoff/swarm/BP1.md) draws the new one inside the
+> [backpack room](upper-body-interfaces.md#backpack-room). The chest's back moved from Y −1.20 to −1.50 (3.80 m deep chest),
+> so every backpack number in this section is 0.30 m further back. It describes **today's small backpack**, and
+> stays only until BP1 is chosen. Later sections and the game still have the old positions.
+
+The complete closed envelope is X ±1.20, Y −2.50…−1.50,
+Z 11.30…14.10, including nozzles. Main rear shell is around Y −2.35; nozzle
 mouths create the final rear projection. Front recesses accept the torso roots and
 tucked struts; this envelope is not a solid block through those interfaces.
 
 | Connection | Current location and ownership |
 | --- | --- |
-| Hinge axis | Along X at Y −1.20, Z 14.10; bracket centres X ±0.90 |
-| Torso hinge roots | Chest pads X ±(0.80…1.00), Y −1.15…−0.95, Z 13.85…14.18, tied to spine/crossmember |
+| Hinge axis | Along X at Y −1.50, Z 14.10; bracket centres X ±0.90 |
+| Chest mounts | Four pads on the chest's backpack frame: X ±(0.76…1.00), faces Y −1.46, Z 14.15…14.60 and 12.72…12.98. Hinge brackets bolt to the upper pair and arrive with the backpack |
 | Hinge pins | Two Ø0.06 × 0.24 working pins, axis X, 0.18 bracket stack; insert from outboard, one keeper each. Heads at |X| 1.02; 0.26 m outward extraction reaches |X| 1.28 |
-| Fixed strut pivots A | (±1.08,−1.27,13.45); chest root rear limit Y −1.35 |
-| Backpack strut pivots B, closed | (±1.08,−1.95,12.95); backpack owns struts and prepared B-end joints |
+| Fixed strut pivots A | (±1.08,−1.57,13.45); on the backpack's brackets, not in the chest's crane load |
+| Backpack strut pivots B, closed | (±1.08,−2.25,12.95); backpack owns struts and prepared B-end joints |
 | Strut base attachment | One Ø0.04 working pin and keeper at each A end, axis X; outboard tool approach behind torso surface |
-| Lower torso roots | X ±(1.05…1.18), Y −1.20…−1.00, Z 11.45…11.70, outside waist tool pockets ending at |X| 1.00 |
-| Lower locators/strikers | Nominal (±1.11,−1.27,11.57); two tapered locating blocks and latch strikers near Z 11.55 |
-| Latch operating faces | Two recessed rear-facing levers (±1.04,−2.04,11.55), linked to forward draw-hooks; backpack-owned |
+| Lower locators/strikers | On the lower pair of pads, near (±0.88,−1.50,12.85). The old roots below Z 11.70 are gone: the chest is 0.30 m away there |
+| Latch operating faces | Two recessed rear-facing levers (±1.04,−2.34,12.85), linked to forward draw-hooks; backpack-owned |
 
 Locating blocks establish closed position; the latches draw onto them. Tapered
 entries accommodate the final closing arc. Neither a latch nor a partial hinge
@@ -164,25 +169,25 @@ Select **90° fully open**, with crane-assisted opening/closure. Passive telesco
 struts extend and lock positively at 90°. Both locks must be set before crane
 release. Reacquire crane support before unlocking either strut for closure.
 
-For a closed point, let r = −Y − 1.20 and d = 14.10 − Z. Over 0 ≤ θ ≤90°:
+For a closed point, let r = −Y − 1.50 and d = 14.10 − Z. Over 0 ≤ θ ≤90°:
 
-`Y(θ) = −1.20 − r cos θ − d sin θ`
+`Y(θ) = −1.50 − r cos θ − d sin θ`
 
 `Z(θ) = 14.10 + r sin θ − d cos θ`
 
 The bounding rectangle has 0 ≤r ≤1.0 and 0 ≤d ≤2.8. Rear excursion is
-√(1²+2.8²) = 2.973 m at θ =70.35°, reaching Y −4.173. Maximum height is
-Z 15.10 at 90°. Fully open bounds are X ±1.20, Y −4.00…−1.20,
-Z 14.10…15.10. Reserve a planning margin X ±1.30, Y −4.30…−1.10,
+√(1²+2.8²) = 2.973 m at θ =70.35°, reaching Y −4.473. Maximum height is
+Z 15.10 at 90°. Fully open bounds are X ±1.20, Y −4.30…−1.50,
+Z 14.10…15.10. Reserve a planning margin X ±1.30, Y −4.60…−1.40,
 Z 11.20…15.20 for the complete mechanism. This margin is not additional armor.
 
 The rotating body stays behind the neck/head rear limits Y −0.95/−0.90, with
-0.25/0.30 m separation before fittings. The moving pauldrons stay 0.47 m clear of it. Shoulder and head geometry must respect
+0.55/0.60 m separation before fittings. The moving pauldrons stay over 0.47 m clear of it. Shoulder and head geometry must respect
 the full central rear sweep, including the side struts and services below.
 
 At B, r =0.75 and d =1.15. Strut lengths are 0.844 m closed and 1.768 m open,
 increasing monotonically. Select telescopic range 0.83…1.79 m and positive lock
-at 1.768 m. Open B = (±1.08,−2.35,14.85).
+at 1.768 m. Open B = (±1.08,−2.65,14.85).
 A Ø0.08 body and 0.14 m-wide clevis/lock envelope fit |X| 1.01…1.15.
 Eye articulation, telescope overlap, buckling, and lock strength require source
 engineering; centre lengths do not establish those properties.
@@ -191,24 +196,22 @@ engineering; centre lengths do not establish those properties.
 
 Two protected flexible service runs lie between the brackets, |X| 0.50…0.64,
 above the core corridor and away from side struts. Fixed connector targets are
-(±0.57,−1.24,13.88), rear-facing; backpack targets are
-(±0.57,−1.48,13.96) closed and (±0.57,−1.34,14.38) open.
+(±0.57,−1.54,13.88), rear-facing; backpack targets are
+(±0.57,−1.78,13.96) closed and (±0.57,−1.64,14.38) open.
 Select 0.95 m protected runs, minimum working bend radius 0.10 m. Retained loop
-shapes must remain in Y −1.72…−1.24, Z 13.78…14.68 over the motion, and
+shapes must remain in Y −2.02…−1.54, Z 13.78…14.68 over the motion, and
 Z ≤14.10 closed. Their lower bound is 1.18 m above the core handling corridor.
 Connect/disconnect with the cover independently locked open. These loops supply
 no lifting or core support.
 
-Fixed recessed vent strips stay visible at |X| 1.36…1.64, rear surface Y −1.20,
-upper extent down to Z 12.60 from 13.95. Below that the approved chest is too narrow for
-them; how they continue is an [open question for the user](upper-body-interfaces.md#open-question-rear-vent-strips). Aligned lower sections continue toward the hip assembly
-with a waist articulation break. Hinge-pin extraction at Z 14.10 passes above the
-upper strip; preserve a clear tool cylinder radius 0.04 m. Individual slats,
-lower-section mounts, and cooling internals remain later work.
+Fixed recessed vent strips stay visible at |X| 1.36…1.64, rear surface Y −1.50,
+from Z 13.95 down to 12.60, short and straight (user, 2026-12-25). Hinge-pin extraction at Z 14.10 passes above the
+upper strip; preserve a clear tool cylinder radius 0.04 m. Individual slats
+and cooling internals remain later work.
 
-Two modest Ø0.48 m nozzle mouths near (±0.55,−2.08,11.70) point rearward/down
+Two modest Ø0.48 m nozzle mouths near (±0.55,−2.38,11.70) point rearward/down
 15°. Their full bells/mounts must remain within the declared closed envelope,
-especially Y ≥−2.20 and Z ≥11.30. No flight-performance requirement is implied.
+especially Y ≥−2.50 and Z ≥11.30. No flight-performance requirement is implied.
 Both rotate with the backpack and are included in the rectangular sweep.
 
 ## Backpack crane installation and closure
@@ -216,9 +219,9 @@ Both rotate with the backpack and are included in the rectangular sweep.
 Prepare on the heavy module rig, front face down on adjustable perimeter
 saddles, in the orientation corresponding to 90° installed opening. This exposes
 rear construction faces without a dedicated backpack machine.
-Structural crane pads (±0.72,−2.08,12.70) closed become
-(±0.72,−2.60,14.98) open. The working mass-centre target is near
-(0,−2.60,14.60) open, below the pad line. Trim the shared spreader and prove
+Structural crane pads (±0.72,−2.38,12.70) closed become
+(±0.72,−2.90,14.98) open. The working mass-centre target is near
+(0,−2.90,14.60) open, below the pad line. Trim the shared spreader and prove
 balance on the source saddles; actual source mass distribution can change trim
 without changing the hinge datum.
 
@@ -328,7 +331,7 @@ their approach need fitted arm/pauldron/head geometry. No early-installation ord
 is used as a substitute for those future clearances.
 
 For waist lean ±10° about X at Z 10.90, the conservative low/rear corner
-(Y −2.20,Z 11.30) reaches Y −2.236,Z 10.912. The hip assembly owner's fixed armor
+(Y −2.50,Z 11.30) reaches Y −2.532,Z 10.860. The hip assembly owner's fixed armor
 ends at Y ≥−0.90,Z ≤10.40; fixed lean supports Y ≥−0.70,Z ≤11.08.
 The moving waist cradle shares chest motion and has conservative rear/upper
 bounds Y ≥−1.12,Z ≤11.48 over its motion. At the limiting low rear corner,
