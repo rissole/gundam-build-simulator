@@ -6,7 +6,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | Packet | Owner | State | Commit | Blocked on |
 | --- | --- | --- | --- | --- |
 | L1 leg rig names the missing part | Integration | **on main** (batch 1) | `9a8e15c3` | |
-| [L1b](L1b.md) rest of the calf by hand | Integration | slice 1 (`swarm/L1b`): stage run green, review found the harness latch stealing the clamp bolts' aim (`targeting.gd:137`), being fixed, then recheck and main. Slice 2 running on `swarm/L1b2` | `2b1884ca` | |
+| [L1b](L1b.md) rest of the calf by hand | Integration | slice 1 (`swarm/L1b`): latch aim fix running, then recheck. Slice 2 (`swarm/L1b2`, `9a66c1cb`) built, green, in review. Then both go to main as batch 3 | `9a66c1cb` | |
 | F1 [upper-body interfaces](../../../torso/upper-body-interfaces.md) | Build Sequence | **on main** (batch 1) | `9a8e15c3` | |
 | F2 chest concept sheets | Look | accepted with listed errors, on main (batch 2) | `f86154c5` | the user: chest direction page |
 | F3 [space study](F3-space.md) | Workshop | **on main** (batch 1) | `9a8e15c3` | |
