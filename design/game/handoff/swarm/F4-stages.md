@@ -60,3 +60,59 @@ the end of its travel, rig empty, crane parked. That also frees `chest_rear_work
 3. **The whole core from the shelf,** with the jaws answer, the station and the stand removed. It can't be split further: without the
    supplied body there is nothing for the other parts to hang on.
 4. **Stage split:** `Power core` (build) and `Core delivery` (dock), so either can be loaded alone.
+
+## 2. The other stages
+
+"Page" is the page number in the chest's manual unless it says hip. New sizes are F1's.
+
+| Stage | Keep | Change | Remove |
+| --- | --- | --- | --- |
+| **Chest** | Hip 26–28: lift to the waist, four M36, two services | Hip 25: stand to rig becomes the frame build. New gantry steps: pectoral plates, hatch, entry tunnel, collar | The supplied chest, last |
+| **Backpack** | 5–9: hinge pins, struts, services, close, latch | 4: stand to rig becomes the build, lying open on its inserts | Its stand |
+| **Left arm** | 11–17: lift, split ring, brace, three drives, service | Build it on the parked arm rig, where it already waits. 10 (arm rig trip) must refuse an unfinished arm | — |
+| **Right arm** | 19–25, as the left | Build it on the empty arm rig in the Limb Bay | 18 and its store, but only then |
+| **Pauldrons** | 26, 27, 30, 31: lift and four M20 | New shells; the restraint release on 29 and 33 needs a page of its own | 28, 29, 32, 33: F1 says the end faces can now be whole. Look decides |
+| **Head** | 35–37, 39, 40, 42, 43, 45, 46: lifts, bolts, loom, and their order | 34, 38, 41, 44: each stop at the rig becomes building that piece | Its stands |
+| **Head sensors** | 47–53: already fitted by hand. 55, 56: crown | 54, as the other head pieces | — |
+| **Complete** | All | Only the milestone names it checks (`stages:195–199`) | — |
+
+### What breaks, tests, and what to hand over
+
+| Stage | Breaks at the new size | Tests | Next stage needs |
+| --- | --- | --- | --- |
+| Chest | Width 5.98 (`author_chest.py:80` has 5.48); loading opening 6.30 (5.80); 0.01 m left to the side docks; front deck edges to world Z24.25; sockets, see section 3. `rig:334` refuses to lift a chest with any slot filled, so a hand-built one could never come back off | Change `chest_content`, `chest_delivery`, `crane_gantry_test:50` (top must be exactly 16.98; 17.02 with the collar on) | `pelvis:chest_connected`, rig empty. The seat asks for `prepared` (`author_chest.py:91`): make it `built` |
+| Backpack | Hinge: nothing. The new folding floor for the rear neck bolts sits in its delivery opening, and the core's: both trips must refuse while it is out | Change `backpack_fixture`, `backpack_delivery`, `backpack_preflight` | `chest:backpack_connected`, closed, latched, covered |
+| Arms | Hands 0.13 m from the lift shafts (0.38), overlapping them by 0.16 on the approach; 0.05 m over the bay towers, so lift 0.1 higher; new saddle pads | Change `shoulder_content` (routine), `arm_cassette`, `arm_delivery`, `arm_preflight` | `<side>_arm_connected`, shoulder secured, elbow, wrist and finger restraints **on**: the pauldron stage takes them off |
+| Pauldrons | Load 1.67 × 1.90 × 2.20 (1.18 × 1.30 × 1.40); right stand overlaps the thigh plate stand by 0.27; both stands move; the upper deck is 0.50 below their tops and must clear them | Change `pauldron_preflight`, `pauldron_delivery` | `<side>_pauldron_closed`, restraints off |
+| Head | Rear neck bolts need the folding floor at (±1.60, −1.50), and the rear deck out to world X16.5 (16.3); shell edge up to Z15.68, only the feet at Z15.52 | Change `head_preflight`, `head_crane`; keep their order and wrong-way-round checks | Four pieces retained, loom in, rig empty |
+| Head sensors | Nothing known | Keep `head_closure`; crown part changes | Crown, mask, faceplate and sensors retained |
+
+No test retires. Only `chest_content`, `crane_gantry` and `shoulder_content` run routinely; the rest are diagnostics.
+
+### Smallest first slice
+
+- **Chest: resize it with everything that hangs on it, still delivered** (section 3). Then armour, hatch and collar by hand at the gantry, which
+  leaves the supplied frame and both its trips alone. The frame on the rig comes last. The rig is taken by the hip in a new game, so the first
+  frame part starts in the chest's store and comes by crane.
+- **Backpack:** its covers or exhausts on the rig, stand kept. Leave the parts with the two lifting points to the supplied body.
+- **Left arm:** one group of forearm plates on the parked arm rig. **Right arm:** stays supplied until the left is accepted.
+- **Pauldrons:** move both stands and deliver the new shells whole.
+- **Head:** the baseplate first, built on the rig. The other pieces stay delivered.
+
+## 3. Where two sections share code
+
+| Shared | Sections | Risk |
+| --- | --- | --- |
+| **Shoulder centre, typed by hand in five generators**: `blockout:494`, `:575`, `:580`; `author_chest.py:75–79`; `author_arms.py:111`; `author_shoulders.py:58`, `:150`; `author_pauldrons.py:31`, `:107`, `:110`; and `gantry_layout_test:75`, `:80` | Chest, arms, pauldrons, gantry | Moving it from 2.20 to 2.45 is one change across all of them, before any of these sections starts |
+| **Crane order as the only gate** (`service_crane.gd:1083–1100`) | All | Removing a stand lets the next section overtake. The backpack and the arms check only that the chest is on the waist, so without its stand the backpack no longer holds back the arm rig |
+| **Supplied chest geometry added by others**: `author_core.py:66`, `author_backpack.py:85`, `:132`, `author_arms.py:113`, `author_shoulders.py:159` | Chest with core, backpack, arms | Dock, hinge roots and drive mounts would float in the air once the chest starts empty |
+| **One manual, one slot list**: everything fitted on the chest belongs to the chest's definition | All | Adding or removing a page renumbers every later chapter. Two branches can't both do it |
+| **The heavy module rig** (`module_supports.gd`) | Chest, core, backpack, head | One load at a time, and one set of gates, jaws and save rules. Do the core's change so the others only add data |
+| **Stand and insert made in one loop** (`blockout:741`, `:757`) | Core, backpack | Deleting a stand carelessly deletes the rig's insert |
+| **Pauldron end panels named in the head's gates** (`author_head.py:313`, `:352`; `stages:187`) | Pauldrons, head | Removing the panels blocks the head |
+| **Both arms from one loop** (`author_arms.py:13`) | Left, right arm | Taking supplied pieces off the left also takes them off the right |
+
+## Not proven
+
+Nothing was run. Whether an arm could safely go on before the backpack, whether the rig's jaws block hands and sight, and where the
+chest's upper parts can be reached on the rig (its top is about 5.1 m up) all need a check in the game.
