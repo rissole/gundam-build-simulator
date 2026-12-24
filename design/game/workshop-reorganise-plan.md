@@ -442,7 +442,8 @@ floor).
 
 ### Fixed points
 
-Per the [strategy review](workshop-organisation-strategy.md), these stay put:
+The [strategy review](workshop-organisation-strategy.md) kept these in place. Since 2026-12-25 the
+swarm's Workshop lead may move them too ([authority](christmas-swarm-plan.md#the-workshop-lead-decides-the-layout)):
 
 - the heavy-module fixture at (3.25, 13);
 - the limb lane at x 14.1, with the leg rig, lying axis and table;

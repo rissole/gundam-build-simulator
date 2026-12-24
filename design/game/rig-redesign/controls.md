@@ -77,6 +77,55 @@ changes or different mechanisms should have a different input, unless it's overl
 - **Not mentioned, so not agreed:** the clatter bar on the shin cable clamps, and the ram on
   both knees.
 
+## Start here: designing a rig's controls
+
+For the rig designer. Four rules from the user, in the order they are most often broken:
+
+1. **Not too much of the same control** ("too many levers"; "try to keep most of the steps
+   different"). Write a table with one row per step of the whole section, including the crane,
+   bench and gantry steps before and after the rig: step, motion, control, and where the player
+   last used that control. Neighbouring steps differ, and no control carries the section. Jog
+   and selector levers both count as levers.
+2. **One input for one mechanism,** and a separate input for each direction unless that gets
+   overly complex. Hand controls already have both directions.
+3. **The action matches the motion that matters,** close to what it moves, with the load in
+   view the whole way ([below](#what-the-user-must-see)).
+4. **It is worked by hand, with weight.** A button is right when the show is the machine moving.
+
+Pick from the kit first. Propose a new control when the kit would repeat itself or nothing fits
+the motion: players want novelty. Show it on the section's direction page. Don't bring back
+anything [dropped](#one-control-for-each-kind-of-motion).
+
+### What we already have
+
+Controls are data: a machine adds a spec and `scripts/rig_controls.gd` builds it (its header
+lists all thirteen types and what the machine must answer). Checked in the code 2026-12-25.
+
+| Type | Control | Used today | For the next rigs |
+| --- | --- | --- | --- |
+| `ring` | Roll ring, or a piece of it | Foot cradle roll, foot rig tip, leg turnover | Loved; already three uses |
+| `chain` | Hand chain | Core prop, foot clamp and leg lift | Accepted |
+| `ride` | Ride board | Leg cart | Only for travel along the floor |
+| `press` | Dock button, held | Bay towers | When the player should look up and watch |
+| `run` | Pair of buttons, one press each | Foot rig lift | A hydraulic rise |
+| `throw` | Two-handed sprung handle | Leg clamps | Big clamps |
+| `clatter` | Clatter bar | **Nothing yet** | A row of latches; unplayed |
+| `wheel` | Hand wheel | Toe carriage, hip socket stands, hip clamp | Short fit-ups, screws |
+| `toggle` | Toggle clamp | Foot cradle's toe and rear clamps | Small clamps |
+| `grab` | Grab handle, pin, T-bar | Foot clamp, braces, lock pins, keel drawer | Parts you push yourself |
+| `jog` | Jog lever | Foot rig drive | A lever: use sparingly |
+| `selector` | Gated lever | Leg table, walkways | A lever: use sparingly |
+| `ram` | Swinging ram | Knee axles | **Don't reuse** until its rework |
+
+- **Models:** [rig hardware kit](../../../models/rig-kit/NOTES.md)
+  ([manifest](../../../models/rig-kit/output/manifest.csv)): every control above, plus posts, cylinders, lead
+  screw, slewing ring, rail carriages, clevises, valve block and lamps.
+- **Structure and decks:** `scripts/rig_builder.gd` and `platform_kit.gd`
+  ([platform kit](platform-kit.md)); look and palette in [language.md](language.md), Part B.
+- **Sounds and ghosts:** `scripts/rig_sounds.gd`, `rig_target.gd`.
+- **Worked examples:** [Accepted controls](#accepted-controls) for stands, speeds and gaps, and
+  the [leg turnover](../../legs/turnover.md), where each step uses a different control.
+
 ## What the user must see
 
 The user's main condition: the control never hides the load, and the player sees the load

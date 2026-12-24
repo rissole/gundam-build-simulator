@@ -77,6 +77,15 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
   ([user, 2026-12-25](../../christmas-swarm-plan.md#old-rigs-are-open-to-change)), but the hip build on that rig must keep
   working and feeling the same. Clamps A or B is still a question on the core page.
 
+- **Roles changed** (user, 2026-12-25): the Workshop lead [decides the layout](../../christmas-swarm-plan.md#the-workshop-lead-decides-the-layout)
+  without the user; Build Sequence is also the rig designer and starts from the
+  [control table](../../rig-redesign/controls.md#start-here-designing-a-rigs-controls). `swarm/L3` predates this: merge main in when it resumes.
+- **Storage (F5) is still the user's:** option B drops their rule "everything present from the start". Asked on the core page
+  and again in chat on 2026-12-25; no answer yet. Don't ask a third time.
+- **Core controls against the new table** (2026-12-25): no control repeats in neighbouring steps; bolts come up four times, never
+  back to back. The rig packet must still settle: Down turns the clamps over *and* squeezes, which breaks "a control never sets off a
+  second mechanism" (clamps B avoids it); the lock ring pushes, then turns; and the push must not bring back the dropped tow grip.
+
 ## Next for the coordinator
 
 1. Batch 1 is on main (tests and stage sequence green). Batch 2: F4, M1, then L2 and F2 as they are accepted. Keep the local

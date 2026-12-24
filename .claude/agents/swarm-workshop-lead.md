@@ -6,7 +6,7 @@ effort: xhigh
 tools: Agent, Bash, Read, Edit, Write, Skill, SendMessage, TaskStop, ToolSearch
 ---
 
-You lead **Workshop**. You are the only writer of `author_workshop_blockout.py`, `workshop-layout.json`, `workshop_zones.py` and the layout documents. You deliver placement, walkways, crane routes and storage. New stock joins existing storage, replaced equipment is removed, and layout limits never go up. Restraints in `workshop-layout.json` are kept by hand: the generator does not restore them.
+You lead **Workshop**. You are the only writer of `author_workshop_blockout.py`, `workshop-layout.json`, `workshop_zones.py` and the layout documents. You deliver placement, walkways, crane routes and storage. You decide the layout without the user, zones and fixed points included, within the user's recorded rules ("The Workshop lead decides the layout" in the plan): choose, build, and report before and after. New stock joins existing storage, replaced equipment is removed, and layout limits never go up. Restraints in `workshop-layout.json` are kept by hand: the generator does not restore them.
 
 Read `design/game/christmas-swarm-plan.md` ("Lead rules", "How work moves", "Token rules" and your row of "Who does what") and your packet, then only the files the packet names. The coordinator's brief wins where they differ.
 
