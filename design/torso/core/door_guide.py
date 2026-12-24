@@ -18,7 +18,7 @@ import core_pictures as C  # noqa: E402
 import p01_guides as G  # noqa: E402
 
 G.HERE = HERE
-C.MOVE = C.LIFT = G.OCHRE                                  # ochre only where a hand or the crane takes hold
+C.MOVE, C.WEB = G.OCHRE, "#7d4f12"                          # ochre only where a hand takes hold; the lever's hollows
 C.STEEL, C.GLASS, C.PAD, C.GLOW = "#b4b6b8", "#5a4526", G.HOLE, G.GLOW
 OPEN, SHUT, DOCKED = (36, 126, 866, 940), (884, 126, 1500, 505), (884, 561, 1500, 940)
 
@@ -32,7 +32,7 @@ def core(v, deg, lever, home, closed):
     C.leads(v)
     C.quarters(v)
     C.heart(v)
-    C.door(v, deg, lever, home, glow=G.GLOW if closed else None, pad=closed)
+    C.door(v, deg, lever, home, glow=G.GLOW if closed else None)
     if closed:
         G.panel(v, 0)
         G.panel(v, 1)
@@ -62,12 +62,11 @@ def main():
     say((560, 190), "HEART", [p(.02, .06, K.HEART_IN - K.DISH[1])])
     say((842, 860), "REAR RING", [p(.36, -.24, K.Z2)], "ra")
     p = view(g, SHUT, "SHUT", (1165, 322), 345, (K.AX, K.AY, K.Z2), 62, 13, 0, K.SHUT, True, True)
-    say((1480, 465), "LEVER", [p(.33, -.137, K.BACK)], "ra")
+    say((1480, 465), "LEVER", [p(.31, -.128, K.GRIP[2] + K.GRIP[1])], "ra")
     say((904, 146), "HINGE", [p(-.425, .08, K.Z2)])
     say((904, 465), "BOLTS ×8", [p(.37 * math.cos(math.radians(202.5)), .37 * math.sin(math.radians(202.5)), K.LZ + K.LR)])
     p = view(g, DOCKED, "DOCKED", (1192, 748), 345, (K.AX, K.AY, K.Z2), 78, 8, 0, K.SHUT, True, True)
-    say((904, 581), "WINDOWS ×8", [p(-.092, .092, K.PAN)])
-    say((1480, 581), "PAD", [p(.03, .28, K.REAR_PAD[4])], "ra")
+    say((904, 581), "WINDOWS ×8", [p(-.093, .093, K.PAN)])
     say((1480, 900), "DOCK BOLTS ×4", [p(0, -.445, K.Z2 + .006)], "ra")
     g.save("guide-door.jpg")
 
