@@ -51,7 +51,7 @@ author places its equipment from a zone anchor):
 
 | Zone | Holds |
 |---|---|
-| Parts hall (north wall, x −12.1…12.2) | six 2.85 m aisles in build order from the Foot Bay end: 1–2 foot, 3–4 hip, 5 limbs and torso, 6 head; fasteners cap between aisles 2 and 3 |
+| Parts hall (north wall, x −12.1…12.2) | six 2.85 m aisles in build order from the Foot Bay end: 1–2 foot, 3–4 hip, 5 limbs and torso, 6 head; fasteners cap between aisles 2 and 3. Aisles 1 and 5 are deep (F6b, 2026-12-25): the back wall opens and their shelving runs on 12.8 m, to z −21.65, under a 3.2 m roof, for leg drives and the rest of the legs. Making another aisle deep is one entry in `DEEP_AISLES` (`author_workshop_blockout.py`); its places stand empty until a part's author lists it in `hall_bays` |
 | Staging (north-east) | arm cassette, right arm store, right foot store and pallet rest |
 | Foot Bay | foot jig, cradle rack, kit table, Workbenches 1–4 (two closed pairs east of the jig) |
 | Module stores (west of the Heavy Module Bay) | both pauldron stands, the five head stores in one line |
