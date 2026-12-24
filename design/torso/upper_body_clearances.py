@@ -227,12 +227,12 @@ def shoulder_checks():
 
 
 # --- 2. Sternum hatch --------------------------------------------------------
-# Panel corners (y, z): outer top, outer bottom, inner bottom, inner top. It leans back 4 degrees
-# at the foot like the plates, so 94 degrees brings it level.
-HATCH_AXIS, HATCH, HATCH_STOP = (2.12, 14.60), [(2.28, 14.54), (2.16, 12.86), (2.04, 12.86), (2.16, 14.54)], 94
+# Panel corners (y, z): outer top, foremost edge, outer bottom, inner bottom, inner top. It leans back
+# 4 degrees at the foot like the plates, so 94 degrees brings it level.
+HATCH_AXIS, HATCH, HATCH_STOP = (2.12, 14.60), [(2.24, 14.54), (2.30, 14.20), (2.14, 12.86), (2.02, 12.86), (2.14, 14.54)], 94
 DOOR_AXIS, DOOR = (1.03, 14.44), [(1.00, 14.42), (1.05, 14.42), (1.05, 12.97), (1.00, 12.97)]
 OPENING = (.56, 12.90, 14.50)                                       # half width, sill, head
-TUNNEL = (1.05, 2.02)
+TUNNEL = (1.05, 2.00)
 
 
 def swing(axis, panel, stop):
@@ -256,10 +256,12 @@ def hatch_checks():
     check("inner door under the opening head", OPENING[2] - door_top, .03)
     check("inner door to opening sides", OPENING[0] - .50, .05)
     reach = DOOR_AXIS[1] - 12.97
-    low = DOOR_AXIS[1] - math.sqrt(reach ** 2 - (HATCH[2][0] - DOOR_AXIS[0]) ** 2)
+    low = DOOR_AXIS[1] - math.sqrt(reach ** 2 - (HATCH[3][0] - DOOR_AXIS[0]) ** 2)
     check("inner door bottom over the outer sill as it swings out", low - OPENING[1], .05)
     check("clear height, sill to open inner door", door_low - OPENING[1], 1.40)
     check("frame tie (0.14 wide) to the entry tunnel", .64 + .51 * .15 / 2.2 - .07 / math.cos(math.atan(.51 / 2.2)) - OPENING[0], .03)
+    check("hatch panel inside the chest outline", min(chest(z)[2] - y for y, z in HATCH), 0)
+    check("hatch panel is the foremost part, at the outline's Y+2.30", max(y for y, z in HATCH) - 2.30, 0)
     check("hinge inside the chest outline", chest(14.60)[2] - HATCH_AXIS[0], 0)
     check("hatch sweep under the gantry's upper level", LEAF[4] - max(p[2] for p in outer), .50)
 
@@ -283,7 +285,7 @@ ROPE_FRONT, ROPE_REAR, BODY = 1.25, -2.30, .26              # rope lines (Y) and
 WALKWAY = (-8.0, 3.5, -5.70, -4.30, 18.70, 20.30)           # rear walkway
 GRIP = (1.66, 2.10, -4.80, -.47, 9.25, 9.90)                # hip bearing arms and hooks
 HEAD = (0, 1.00, -1.20, .90, 15.52, 17.40)                  # rear as drawn in the picture; 0.90 in the spec
-HIP = [(x, y) for x in (0, .6, 1.2, 1.8) for y in (-.90, -.45, 0)]
+HIP = [(1.80, -.90), (.60, -1.00)]                          # half width, rear Y: side armour, rear centre skirt; top Z10.45
 FOREARM = [(.8, .51, .56), (3.0, .73, .73), (5.4, .73, .73), (7.4, .54, .54)]    # along the arm, half width, half depth
 
 
@@ -300,7 +302,7 @@ def pack_checks():
             t, w, d = [lerp(p, q, i / 12) for p, q in ((t0, t1), (w0, w1), (d0, d1))]
             pts += [tuple(a - b for a, b in zip(arm(t, e, f), C)) for e in (-w, 0, w) for f in (-d, 0, d)]
     moved = [tuple(q[i] + C[i] for i in range(3)) for r in poses(**TRAVEL) for q in (app(r, p) for p in pts)]
-    check("moving arm to the whole backpack room", min(to_box(p, b) for p in moved for b in PACK.values()), .05)
+    check("moving arm, elbow straight, to the whole backpack room", min(to_box(p, b) for p in moved for b in PACK.values()), .05)
     worst = 9
     for k in ("body", "bells"):                             # chest leaning back and turned over the hip
         x1, y0, y1, z0 = PACK[k][1], PACK[k][2], PACK[k][3], PACK[k][4]
@@ -311,7 +313,8 @@ def pack_checks():
                     for x in [lerp(-x1, x1, i / 20) for i in range(21)]:
                         yy, z = y * math.cos(a) + (z0 - 10.90) * math.sin(a), 10.90 - y * math.sin(a) + (z0 - 10.90) * math.cos(a)
                         px, py = x * math.cos(w) - yy * math.sin(w), x * math.sin(w) + yy * math.cos(w)
-                        worst = min(worst, math.hypot(max(abs(px) - 1.80, 0), max(-.90 - py, 0), max(z - 10.45, 0)))
+                        for hx, hy in HIP:
+                            worst = min(worst, math.hypot(max(abs(px) - hx, 0), max(hy - py, 0), max(z - 10.45, 0)))
     check("lower edge to the fixed hip armour, lean 10 and turn 25 together", worst, .10)
     print("\nWorking from the ropes (reach 2.35)")
     eye = (.40, ROPE_FRONT, 15.30 + 1.63)
@@ -369,7 +372,7 @@ def draw(path):
         out.append(f'<circle class="root" cx="{x}" cy="{y}" r="43"/><circle class="ball" cx="{x}" cy="{y}" r="34"/>')
     for name, b in PACK.items():
         rect(0, b[0] or -b[1], b[1], *b[4:], "lip" if name == "forward lip" else "room", bool(b[0]))
-    rect(0, -.60, .60, 12.86, 14.56, "hatch")
+    rect(0, -.60, .60, 12.86, 14.54, "hatch")
     rect(0, -.56, .56, OPENING[1], OPENING[2], "hidden")
     x, y = pt(0, 0, 11.95).split(",")
     out.append(f'<circle class="core" cx="{x}" cy="{y}" r="47"/>')
@@ -382,7 +385,7 @@ def draw(path):
     dim(0, -2.40, 2.40, 14.80, "")
     text(0, 1.0, 14.86, "chest 4.80", "middle")
     dim(0, 1.0, 1.95, 16.2, ".95")
-    text(0, 0, 13.6, "hatch 1.20 x 1.70", "middle")
+    text(0, 0, 13.6, "hatch 1.20 x 1.68", "middle")
     text(0, 0, 11.9, "core", "middle")
     text(0, -2.3, 12.35, "backpack room", "end")
     text(0, -2.3, 12.15, "behind (green)", "end")
@@ -406,9 +409,9 @@ def draw(path):
     rect(1, DOOR_ROOM, -1.16, 11.48, 12.42, "door")
     rect(1, *TUNNEL, *OPENING[1:], "capsule")
     poly(1, HATCH, "hatch")
-    poly(1, [p[1:] for p in swing(HATCH_AXIS, HATCH, HATCH_STOP)[-4:]], "hatch")
+    poly(1, [p[1:] for p in swing(HATCH_AXIS, HATCH, HATCH_STOP)[-len(HATCH):]], "hatch")
     poly(1, [p[1:] for p in swing(DOOR_AXIS, DOOR, 90)[-4:]], "hidden")
-    out.append('<polyline class="sweep" points="' + " ".join(pt(1, *p[1:]) for p in swing(HATCH_AXIS, HATCH[1:2], HATCH_STOP)) + '"/>')
+    out.append('<polyline class="sweep" points="' + " ".join(pt(1, *p[1:]) for p in swing(HATCH_AXIS, HATCH[2:3], HATCH_STOP)) + '"/>')
     for i in (1, 2):
         for row in PICTURE:
             if row[i] is not None:

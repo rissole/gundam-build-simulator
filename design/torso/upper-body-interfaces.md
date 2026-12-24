@@ -14,8 +14,8 @@ Y forward, Z up, metres. Left mirrors right.
 
 ## Where the depth goes
 
-Measured on the picture's side view (53.4 px per metre, shoulder centre at Y0). The outline below stays
-within 0.10 m of it.
+Measured on the picture's side view (53.4 px per metre, shoulder centre at Y0). From Z12.60 up, the outline below stays
+within 0.10 m of it. The belly is up to 0.25 m slimmer than the picture on purpose: it has to come in to the finished hip's 1.60 m deep waist band.
 
 | Height | Rear Y | Front Y | |
 | --- | --- | --- | --- |
@@ -24,13 +24,13 @@ within 0.10 m of it.
 | **Z14.00..14.50** | **−1.50** | **+2.30** | Deepest. Was −1.20 and +1.65 |
 | Z13.10 | −1.50 | +2.18 | |
 | Z12.60 | −1.50 | +2.10 | Lower edge of the chest plates |
-| Z12.20 | −1.15 | +1.40 | Belly plates begin |
-| Z11.40 | −1.00 | +1.10 | The waist and hip are unchanged |
+| Z12.20 | −1.15 | +1.40 | Belly plates begin. Front was +1.13 |
+| Z11.40 | −1.00 | +1.10 | Front was +0.95 |
 
-So **0.65 m goes in front and 0.30 m behind**, all of it above Z12.60. What fills it:
+So **0.65 m goes in front and 0.30 m behind**, above Z12.60. The belly plates come out 0.15 to 0.27 to meet it. What fills it:
 
 - **Front, Y+1.12..+2.30:** a gunmetal box behind each pectoral plate. It carries the plate and holds a real intake duct,
-  0.9 m deep. Between the boxes is the pilot's way in. The plates' front leans out toward the middle: about Y+1.85 at |X| 2.40, Y+2.22 beside the hatch.
+  0.9 m deep. Between the boxes is the pilot's way in. The plates' front leans out toward the middle: about Y+1.85 at |X| 2.40, Y+2.22 beside the hatch. The hatch stands proudest, at Y+2.30.
 - **Rear, Y−1.50..−1.10:** a **backpack frame**, two upright rails tied to the crossmember and the spine header. The
   bigger backpack hangs from these, not from the armour. Plates 0.10 thick close over them. Their outer corners bevel forward 0.25.
 - **Rear, below Z12.60:** open. This is the power core's door room.
@@ -68,11 +68,11 @@ close the 0.30 m gap at its sides with its own cheeks (|X| 0.76..1.20).
 | Shoulder root | Chest | Straight in from the chest side: \|X\| 1.53..2.10, Y−0.52..+0.30, Z14.10..14.72; tongue \|X\| 1.53..1.70, Y−0.88..−0.52, Z14.18..14.62 | Sits in a notch in the side frame (web left \|X\| 1.40..1.53). Four M24 per side, driven forward from Y−1.12 at \|X\| 1.57 and 1.66, Z14.27 and 14.53 | 0.83 to the cockpit; 0.12 inside the moving pauldron | Was a dogleg from behind, which would now cut through the pauldron's rear face |
 | Crossmember | Chest | X±1.70, Y−1.10..−0.65, Z14.18..14.62 | Rear half-lap over the root at \|X\| 1.53..1.70 | 0.10 to the moving pauldron | Was X±1.85. The wider chest leaves room for a longer root, and the pauldron needs the end |
 | Shoulder bay | Chest keeps clear | \|X\| over 1.70 up to Z14.85, over 1.58 above; Y−1.09..+1.10; Z over 13.25 | Only the root, bracket, drives and arm harness cross it. The rear wing is pocketed 0.04 over the crossmember end and root bolt heads | See 6 | Bay unchanged. The wings in front of and behind the pauldron grow outward: front to Y+2.30, rear to Y−1.50 |
-| **2. Hatch split** | Chest | Panel X±0.60, Z12.86..14.54, 0.12 thick; outer face Y+2.28 at the top, +2.16 at the foot | Opening X±0.56, Z12.90..14.50; pectoral plates start at \|X\| 0.62 | 0.04 lap all round | Same opening, moved out with the chest front, and leaning 4° like the plates |
-| Hatch hinge and sweep | Chest | Axis along X at Y+2.12, Z14.60; opens 94° up, which is level | Tip reaches Y+3.86, top Z14.76; keep X±0.64, Y+1.00..+3.95, Z12.85..14.85 clear, apart from the chest's own front ties | 3.9 under the gantry's upper level | Was Y+1.60, tip Y+3.34 |
-| Pilot way in | Chest, cockpit | Capsule stays at Y−0.55..+1.00; entry tunnel Y+1.05..+2.02 inside the opening, floor Z12.90 | Inner door X±0.50, Z12.97..14.42, hinge Y+1.03, Z14.44; capsule opening still 0.96 × 1.40 | 1.51 clear height; 0.18 under the open hatch | Tunnel is 0.97 long, was 0.50: a floor to step onto before the seat. The inner door still swings out through it |
+| **2. Hatch split** | Chest | Panel X±0.60, Z12.86..14.54, 0.12 thick; outer face Y+2.24 at the top, **+2.30 at Z14.20**, +2.14 at the foot | Opening X±0.56, Z12.90..14.50; pectoral plates start at \|X\| 0.62 | 0.04 lap all round | Same opening, moved out with the chest front, and leaning 4° like the plates |
+| Hatch hinge and sweep | Chest | Axis along X at Y+2.12, Z14.60; opens 94° up, which is level | Tip reaches Y+3.86, top Z14.81; keep X±0.64, Y+1.00..+3.95, Z12.85..14.85 clear, apart from the chest's own front ties | 3.9 under the gantry's upper level | Was Y+1.60, tip Y+3.34 |
+| Pilot way in | Chest, cockpit | Capsule stays at Y−0.55..+1.00; entry tunnel Y+1.05..+2.00 inside the opening, floor Z12.90 | Inner door X±0.50, Z12.97..14.42, hinge Y+1.03, Z14.44; capsule opening still 0.96 × 1.40 | 1.51 clear height; 0.16 under the open hatch | Tunnel is 0.95 long, was 0.50: a floor to step onto before the seat. The inner door still swings out through it |
 | Entry step | Chest, gantry | Tunnel floor Z12.90, then capsule sill Z13.00 | Arrive at Y+4.2 or further, or beside the open hatch at \|X\| 0.95 or more. Work the hatch from \|X\| 0.95..1.45 | — | The open hatch is a roof over the way in, so a rope can't drop straight to it. The deck this row once used was never built |
-| Pectoral boxes and hatch mounts | Chest | Frame front stays at Y+1.12 | Two boxes, \|X\| 0.62..2.40, Y+1.12..+2.22, Z12.55..14.90, bolted to the frame front; plates, hatch and tunnel mount on them. All fitted after the chest is on the hip. Only the inner door travels with the chest, locked | Duct space 0.9 deep | Were stand-offs, 0.53. Too long now for brackets. Cockpit loading and lifting don't change |
+| Pectoral boxes and hatch mounts | Chest | Frame front stays at Y+1.12 | Two boxes inside the outline above, no further than \|X\| 0.62..2.40, Y+1.12..+2.22, Z12.55..14.90 (limits, not a block to fill), bolted to the frame front; plates, hatch and tunnel mount on them. All fitted after the chest is on the hip. Only the inner door travels with the chest, locked | Duct space 0.9 deep | Were stand-offs, 0.53. Too long now for brackets. Cockpit loading and lifting don't change |
 | **3. Collar** | Chest | Outer edge X±1.05, Y−0.80..+0.90; top Z15.62, underside Z15.42 | Opening X±0.80, Y±0.70 | 0.08 round the head baseplate, 0.58 to the moving pauldron | New. Fitted with the chest armour, before the head |
 | Neck | Chest, head | Head plane Z15.40, pilot tip Z15.58 | Four M24 at (±0.27, ±0.27) | 0.30 spare reach to the rear pair | Sizes unchanged. Both pairs are in reach from today's front ropes: 1.69 and 2.05 of 2.35 |
 | Head lower edge | Head | Z15.68 outside the collar opening; chin Z15.76 | Only the shells' feet drop to Z15.52, inside X±0.72, Y±0.62 | 0.06 over the collar | Was Z15.52 everywhere, which hit the collar. **The head is fixed: it has no turn to clear** |
@@ -107,7 +107,7 @@ as built. Both sides alike.
 | --- | --- | --- | --- | --- |
 | Shoulder band | 0..3.60 | −3.50..−1.50 | 12.70..15.20 | Front: chest plates; the pauldrons swing back to Y−1.18. Side: the robot's 7.24 m width |
 | Towers | 0.95..3.60 | −3.50..−1.50 | 15.20..18.00 | Inside: the player hangs behind the head to bolt it. Top: the crest tips |
-| Body | 0..2.25 | −3.50..−1.50 | 11.30..12.70 | Side: swinging forearms, inner face \|X\| 2.36 |
+| Body | 0..2.25 | −3.50..−1.50 | 11.30..12.70 | Side: a choice, to leave room for bent elbows and hands. Straight arms stay 0.34 clear of the whole room |
 | Bells | 0..2.25 | −3.50..−1.85 | 10.40..11.30 | Front and below: the hip armour when the waist leans 10° and turns 25° together (0.19 left); the gantry's hip arms, 0.50 below |
 | Forward lip | 1.30..1.80 | −1.50..−0.60 | 15.75..17.00 | Head, pauldron tops. Fitted after both |
 
@@ -130,23 +130,33 @@ World = (13 + X, 1.4 + Z, 26 − Y). Until now this list assumed decks at 11.2, 
 | --- | --- | --- | --- |
 | Front ropes, Z24.75 | Hang 0.40 inside the finished chest front | 1.05 inside. Keep all eight: hip, leg and neck work use them. **Add a second line at Z23.05 or further forward**, outside the closed leaves, near X11.9 and 14.1 and X10.8 and 15.2 | Pectorals, hatch, belly plates, the pilot |
 | Rear ropes, Z28.30 | 0.10 behind the backpack | 1.20 inside the backpack room. **Give the four booms a second stop at Z29.86**, 0.44 from the walkway edge, and pull them back to Z30.30 while a load comes down | Today's stop: waist bolts, core. Second stop: backpack |
-| Upper leaves and 8.4 m level | — | No change. The open hatch is 3.9 m below the leaves | Hip and leg builds stay as they are |
+| Upper leaves and 8.4 m level | — | Not moved. The open hatch is 3.9 m below the leaves | Hip and leg builds stay as they are |
+| Front armour delivery | No route | The boxes' middle is at about Z24.3, under the closed upper leaves (Z23.4..24.6), so the crane cable needs them **open**, and the front ropes need them **closed**. Each box must hang on its own hooks on the frame front, so the crane can leave, the leaves close, and the player bolts it from the new rope line. The hatch and belly plates need the same or a route from below | Pectorals, hatch, belly plates |
 | Prepared chest | 5.98 × 2.55 × 4.28 | 5.98 × **2.66** × 4.28: 0.11 more at the back. Same pads, seat and lifting points | Chest stand to Z28.96; heavy module rig to Z14.46; gantry to Z27.46 |
 | Chest route | — | Same path and width; sweep it again 0.11 deeper | |
 | Core route | — | No change. Rear plates go on after the core | |
-| Backpack route | Ends at Z27.20 | Ends at **Z27.50**; loads up to 6 m wide and 3.1 m tall | Every backpack piece |
+| Backpack route | Ends at Z27.20 | Ends at **Z27.50**; loads up to 6 m wide and 3.1 m tall. **Move the ride platform, now 3.05 m behind the load:** with loads over about 1.9 m tall the rider meets the rear walkway's floor (world Y20.4) | Every backpack piece |
 | Heavy module rig, backpack | One 2.4 m box | Hold each large piece of the chosen backpack | After BP1 |
-| Ride platforms for the head baseplate, top and crown | Hang 3.3 to 3.8 m behind the head | That is inside the tower room: move them in front | Head |
+| Ride platforms for the head baseplate, top and crown | Hang 3.3 to 3.8 m behind the head | That is between the towers, with about 0.20 m each side: move them in front | Head |
 | Storage | Flat plates; 7.0 m² for the backpack | Two pectoral boxes, about 1.8 × 1.1 × 2.4 m each, the backpack frame, and a much larger backpack, all there from the start | Chest and backpack builds |
 | Pauldrons | 1.18 × 1.30 × 1.40 | 1.67 × 1.90 × 2.20; no change from the deep chest | |
 
-These say what each change must do. Its controls belong to the section's rig packet: a new direction or mechanism gets a new input,
-neighbouring steps differ, and the [control table](../game/rig-redesign/controls.md) and [rig kit](../../models/rig-kit/NOTES.md) come first.
+These say what each change must do. Its controls belong to the section's rig packet: a new direction or mechanism gets a new input, and
+neighbouring steps differ. Start from the [control table](../game/rig-redesign/controls.md) and [rig kit](../../models/rig-kit/NOTES.md); a new control is fine where none fits.
+
+## What the core must change
+
+For P3, which owns [the core](core/direction.md). The core's axis, length, flange, dock, guides and four bolts stay.
+
+- The door and its lever may stand up to 0.30 m behind the present core end: Y−1.46 (was 0.02 past the ring).
+- Nothing in the door room rises above Z12.60 while the core slides in: the spine header is at Z12.70.
+- The rear lifting pad may move back with the door, on X0. Its line must rise between the backpack frame's rails.
+- Its docked drawing shows the chest's back at Y−1.20. It is now Y−1.50 above Z12.60.
 
 ## Not proven
 
 Boxes and sampled surfaces only: no finished solids, strength, hoses in motion or walked checks.
-The ropes, routes and booms are read from the game's layout, not run in it. Arm and pauldron deliveries past a wide backpack
-aren't swept. The picture hides the chest's rear below Z13.9, so its straight drop there is a choice.
+The ropes, routes and booms are read from the game's layout, not run in it. Arm and pauldron deliveries past a wide backpack,
+bent elbows, and the core's lifting bar against the backpack frame aren't swept. The picture hides the chest's rear below Z13.9, so its straight drop there is a choice.
 Lifting the arms high enough for the robot to fit its own head is far outside this travel. That
 is checked before the arm breakdown.
