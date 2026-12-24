@@ -9,6 +9,8 @@ How the left leg, from hip ball to ankle flange, is built on the leg rig for the
 | --- | --- |
 | [leg-components-detailed.csv](leg-components-detailed.csv) | 169 rows, 100 part numbers, **615 physical objects** per leg (484 bolts and washers). Also 2 prepared knee cylinders and 2 prepared thruster units. Supersedes [leg-components.csv](leg-components.csv) (41 rows) for builds |
 | [build-steps.csv](build-steps.csv) | **115 steps**: prerequisites, station, tool, access direction and merge closures. Installs every leg object once. Steps from other manuals are referenced as `foot:T04` or `hip:HL-18` and never copied |
+| [build-audit.md](build-audit.md) | What each step still lacks in the game: models, rig, stores (armour first) |
+| [model-briefs](model-briefs/README.md) | Missing models in order of need, one brief per modelling run |
 
 Coordinates are leg-local metres as in LG-01: ground origin under the ankle,
 +X inner, +Y forward, +Z up. Ankle Z1.0, knee Z5.10, hip Z9.20. The right leg

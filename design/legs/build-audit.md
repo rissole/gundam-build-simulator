@@ -49,7 +49,7 @@ second covers the cradle.
 
 - **F1: the accepted parts fit the real beams, not the game's blockouts.** Gaps
   to the blockouts in the game: LG-260-A/-B 0.235 m, LG-265-L/266-L 0.280,
-  LG-270-L/271-L 0.385, LG-310 0.045. The thigh stays do meet the LG-01 spar
+  LG-270-L/271-L 0.385; LG-310's bolted root stands 0.226 off the shin. The thigh stays do meet the LG-01 spar
   exactly (front Y +0.315, sides X ±0.420, rear Y −0.405). So the real fork
   LG-110-L (accepted, in knee-left), then the shin and spar, should replace the
   blockouts.
