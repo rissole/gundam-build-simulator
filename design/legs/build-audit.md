@@ -54,7 +54,7 @@ second covers the cradle.
 | S01 shin | LG-100-L | LG-01: brief 1 | Trip works; F9. The game's stand-in plays today |
 | S02 | H-36090, W-36 | The foot's stand-ins; take both from the hardware kit | Works |
 | S03, S04, S12, S15 | – | – | Work today; braces F2 |
-| S05 socket | LG-513 | Nothing: brief 6b | No slot. From the floor or walkway, roll 0 |
+| S05 socket | LG-513 | Stand-in: brief 6b | No slot. From the floor or walkway, roll 0 |
 | S06–S11, S14 | Plug, bearings, spacers, fork, axle, cap, bolts | Accepted | Work today; S10 gains the hand ram |
 | V11, V13 shin harness | LG-512, LG-521 ×4 | Nothing: brief 6b | Moved to roll 0 (F12); V13 uses the clatter bar |
 | S13 spar | LG-120-L | LG-01: brief 3 | Trip works; F10. The game's stand-in plays today |
@@ -184,3 +184,9 @@ today, and none has a right-hand number (F7).
   in reach). The cable guard waits for V10 and V12, and takes a longer bolt, LG-H12230.
 - **F27: two joints have few places to stand.** The cylinder sensor plugs show from 25 of
   78 eyes and the upper igniter from 26 of 90, both only by a grip 0.10 m long or more.
+- **F28: the shin harness carries its loose branches in a hank** between the upper two
+  clamps. V12 connects the crossover branch before the engines, because the upper engine
+  covers its route, so E01 and E04 now wait for V12. The hank and the waiting upper igniter
+  branch clear both engines, the cradle and the inner bracket on their way in.
+- **F29: at roll 0 the lower shin fittings are in sight.** Socket bolts show from at least
+  351 of 701 eyes in reach, the plugs from 512 of 677, the clamp bolts, harness in place, from 245 of 792.

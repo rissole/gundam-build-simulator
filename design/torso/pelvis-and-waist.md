@@ -538,8 +538,8 @@ Put one four-way service block on each hip assembly housing at
 `(s×.78,+.70,9.05)`, facing +Y: electrical power/data, a pair of dry-break
 hydraulic supply/return connections and (2026-12-20) a propellant dry-break pair
 feeding the leg thrusters. The leg-side matching block is at
-`(s×.78,+.60,8.35)`; its leg-owned protected U-loop has .95 m available free
-length and .12 minimum bend radius in the front-inner channel. Cylinder hoses
+`(s×.78,+.60,8.35)`; its leg-owned protected U-loop has 1.45 m free
+length ([why](../legs/thigh-and-hip.md)) and .12 minimum bend radius in the front-inner channel. Cylinder hoses
 stay on the hip assembly side, two ports per cartridge with local valves, routed around
 the housing exterior before crossing into the manifold. No hose crosses a ring
 bolt axis, ball entry, removable pin tube or the inner gap between the two legs.

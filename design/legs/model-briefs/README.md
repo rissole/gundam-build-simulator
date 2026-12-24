@@ -13,7 +13,7 @@ is in the [build audit](../build-audit.md).
 | 4 | Knee cylinder pieces LG-341…344 and LG-347…354, brackets LG-345-A/-B and LG-346-A/-B, pins LG-P95280 ×4, keepers LG-K95 ×4 | Whole cylinder and brackets: LG-01. Pieces and pins: nothing | Bench cylinder steps, K01–K10, A00 | [Ready to run](04-knee-cylinders.md) |
 | 5 | Thruster pieces LG-451…455-B (two units); rings LG-441 ×2 with raised bolt seats | Whole engine: LG-01. Pieces: nothing | Bench thruster steps, E01–E06 | [Ready to run](05-thrusters.md) |
 | 6a | Thigh services and knee crossover: LG-250-L, LG-255, LG-256 ×2, LG-230, LG-500…505, LG-510, LG-511, LG-520 ×3 | LG-250, LG-255 and LG-230: LG-01, in the wrong place. Rest: nothing | H04, H05, C04, V01–V10, V12 | [Ready to run](06a-thigh-services.md) |
-| 6b | Shin services: LG-513, LG-512, LG-521 ×4, LG-506-A/-B | Nothing | S05, V11, V13, V14, E03, E06 | To write |
+| 6b | Shin services: LG-513, LG-512, LG-521 ×4, LG-506-A/-B | LG-513: stand-in. Rest: nothing | S05, V11, V13, V14, E03, E06 | [Ready to run](06b-shin-services.md) |
 
 The right leg mirrors the left models, so it needs part numbers but no new run.
 Briefs 1–3 also drill the shin, cradle and spar for briefs 6a and 6b. Brief 4 drills
@@ -26,5 +26,7 @@ plug with the mating face at (0.343, 0.015, 1.410), body toward +Y
 (`fa02_identity_map.harness_route`; the plug mesh in `foot-fa02-frame.glb` starts
 at that Y, centred on that X). The game puts its socket 34 mm behind the face,
 centred at (0.343, −0.019, 1.410), opening toward +Y. LG-513 keeps that centre.
+The shin model still carries a stand-in LG-513, used in the game; brief 6b's socket replaces it, so
+drop the stand-in from the shin when that model goes in.
 Its four-bolt land on the shin's inner face is our choice: centred on the same Y,
 above the ankle flange and clear of the flange bolts' socket space.
