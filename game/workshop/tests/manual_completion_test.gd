@@ -189,6 +189,15 @@ func run() -> void:
 	# A whole-robot state fixture exercises every authored chapter after all
 	# shared machines have moved on. No stage journey or rendering is involved.
 	for owner in game.model.assemblies:fill(str(owner),game.model.assemblies[owner].slots.keys())
+	# Fitted, a knee axle still has to be driven home by the ram.
+	const KneeRam = preload("res://scripts/knee_ram.gd")
+	var ram=machine(KneeRam,"knee_ram")
+	for leg in ["left_leg","right_leg"]:ram.rams[leg]={"driven":0.0,"out":false}
+	for leg in ram.rams:
+		var axle: int=_page_index(leg,"Insert the knee axle")
+		expect(evaluate(leg,axle).ticked==[true,false],"a fitted "+leg+" knee axle still wants the ram, got "+str(evaluate(leg,axle).ticked))
+		ram.rams[leg].driven=KneeRam.PROUD
+		expect(evaluate(leg,axle).current==-1,"the "+leg+" knee axle driven home completes its page")
 	for id in pins.locked:pins.locked[id]=true
 	game.model.assemblies.arm_cassette.location="support:cassette_station"
 	game.model.assemblies.right_foot.parent="right_leg"
