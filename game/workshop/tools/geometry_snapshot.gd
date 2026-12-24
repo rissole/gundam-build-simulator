@@ -13,7 +13,9 @@ extends "res://tests/kit/harness.gd"
 ##   (targeting.can_see) from the walkable stands;
 ## - the stage is completed by the shared stage runner with this script as its
 ##   observer: before each connection of the wanted pages is filled, its seat
-##   is judged in that state. Reach and sight from the walkable stands; for a
+##   is judged in that state, the leg rig's walkways where its page asks for
+##   them; a place on a deck that has moved is judged where the deck is now, and
+##   a page that raises a walkway is judged from up there. Reach and sight from the walkable stands; for a
 ##   part carried in the hands, the part is taken in hand, walked to stands all
 ##   round the seat, aimed at it, and the game's own target, ghost and click
 ##   checks run (targeting.update_target, components.access: the real
@@ -43,6 +45,8 @@ const SETTLE_TICKS := 30
 const ENOUGH := 4
 
 var game: Node
+## The stage runner, while it completes the stage.
+var runner: RefCounted
 var args: Dictionary = {}
 var wanted_pages: Array = []
 var checks_wanted: Array = []
@@ -73,6 +77,14 @@ var cbody := PackedInt32Array()
 var cnudged := PackedByteArray()
 var creach := PackedByteArray()
 var column_cells: Dictionary = {}
+## Body index -> its places, its node, and where it stood when the grid was made.
+var body_cells: Dictionary = {}
+var body_nodes: Array = []
+var body_starts: Array = []
+## Body index -> how far it has moved since, for the bodies that have.
+var moved: Dictionary = {}
+## The walkway the page in hand has raised for its parts ("GalleryL"), or "".
+var page_deck := ""
 var grid_origin := Vector2.ZERO
 var grid_dims := Vector2i.ZERO
 var spawn := Vector3.ZERO
@@ -128,6 +140,7 @@ func run() -> void:
 		var stages = Stages.new(game)
 		_index_pages()
 		stages.observer = self
+		runner = stages
 		var error: String = stages.complete(stage)
 		stages.observer = null
 		# Reported once, as the review's stage finding (not an engine error).
@@ -175,6 +188,7 @@ func _collect_bodies() -> void:
 			if child is CollisionShape3D and not child.disabled and child.shape != null:shapes.append(_shape_record(child.shape,child.global_transform))
 		if shapes.is_empty():continue
 		body_index[body.get_instance_id()] = bodies.size()
+		body_nodes.append(body);body_starts.append(body.global_transform)
 		var owner := _owner(body)
 		var record := {"id":_stable_id(body),"kind":body.get_class(),"layer":body.collision_layer,"mask":body.collision_mask,
 			"owner":owner,"name":_name(body),"shapes":shapes}
@@ -282,6 +296,9 @@ func _build_walk() -> void:
 						cx.append(at.x);cy.append(at.y);cz.append(at.z);cny.append(place[1]);cbody.append(_body_of(place[2]));cnudged.append(place[3])
 				ray.from = p+Vector3(0,-.02,0)
 			if not levels.is_empty():column_cells[Vector2i(ix,iz)] = levels
+	for i in cbody.size():
+		if not body_cells.has(cbody[i]):body_cells[cbody[i]] = PackedInt32Array()
+		body_cells[cbody[i]].append(i)
 	creach.resize(cx.size())
 	creach.fill(0)
 	_flood()
@@ -417,19 +434,38 @@ func _count_reachable() -> int:
 	for flag in creach:n += flag
 	return n
 
+## Which bodies with places on them have moved since the grid was made, and how far.
+func _note_moved() -> void:
+	moved.clear()
+	for index in body_cells:
+		if index < 0 or not is_instance_valid(body_nodes[index]) or not body_nodes[index].is_inside_tree():continue
+		var now: Transform3D = body_nodes[index].global_transform
+		if not now.is_equal_approx(body_starts[index]):moved[index] = now*body_starts[index].affine_inverse()
+
+## Where a place is now: one on a walkway or table that has moved rides on it.
+func foot_now(i: int) -> Vector3:
+	var foot := Vector3(cx[i],cy[i],cz[i])
+	return moved[cbody[i]]*foot if moved.has(cbody[i]) else foot
+
 ## Walkable cells whose standing eye is within reach of `point`, nearest first.
 func stands_near(point: Vector3, extra: float = 0.0) -> Array:
 	var out: Array = []
 	var base := _cell_column(point)
 	var span := int(ceil((reach+extra)/CELL))+1
+	var near: Array = []
 	for dx in range(-span,span+1):
 		for dz in range(-span,span+1):
 			for i in column_cells.get(base+Vector2i(dx,dz),[]):
-				if not creach[i]:continue
-				var foot := Vector3(cx[i],cy[i],cz[i])
-				var d: float = (foot+Vector3(0,crouch_eye,0)).distance_to(point)
-				var d2: float = (foot+Vector3(0,eye,0)).distance_to(point)
-				if minf(d,d2) <= reach+extra:out.append([minf(d,d2),i])
+				if not moved.has(cbody[i]):near.append(i)
+	# A body that has tipped is no floor any more.
+	for index in moved:
+		if moved[index].basis.y.y > .999:near.append_array(body_cells[index])
+	for i in near:
+		if not creach[i]:continue
+		var foot := foot_now(i)
+		var d: float = (foot+Vector3(0,crouch_eye,0)).distance_to(point)
+		var d2: float = (foot+Vector3(0,eye,0)).distance_to(point)
+		if minf(d,d2) <= reach+extra:out.append([minf(d,d2),i])
 	out.sort_custom(func(p,q):return p[0] < q[0])
 	return out.map(func(p):return p[1])
 
@@ -443,7 +479,7 @@ func reach_record(point: Vector3, allowed: Array, body_hit: bool, depth: float, 
 	var stands: Array = [];var blockers: Dictionary = {}
 	var excluded := _excluded()
 	for i in stands_near(point):
-		var foot := Vector3(cx[i],cy[i],cz[i])
+		var foot := foot_now(i)
 		if not capsule_clear(foot,cny[i]):continue
 		for eye_h in [eye,crouch_eye]:
 			var at: Vector3 = foot+Vector3(0,eye_h,0)
@@ -605,13 +641,18 @@ func fill(owner: String, permitted: Array) -> void:
 	var allowed: Array = permitted if not permitted.is_empty() else definition.slots.keys()
 	for page in definition.get("manual",[]):
 		var slots: Array = page.get("slots",[]).filter(func(sid):return sid in allowed)
-		if slots.is_empty():continue
+		var on: Dictionary = game.model.assemblies[owner].slots
+		slots = slots.filter(func(sid):return str(on[sid]).is_empty())
+		# Nothing of it goes on yet (a later trip's page).
+		if not slots.any(func(sid):return game.model.slot_definition(owner,sid).get("requires",[]).all(func(id):return not str(on[id]).is_empty())):continue
+		_walkways(page,true)
 		for sid in slots.filter(func(s):return not _pocket(owner,s)):
 			_judge(owner,sid)
 			Staging.fill(game,owner,[sid],1)
 		var hardware: Array = slots.filter(func(s):return _pocket(owner,s))
 		for sid in hardware:_judge(owner,sid)
 		if not hardware.is_empty():Staging.fill(game,owner,hardware)
+		_walkways(page,false)
 	var skipped: Dictionary = {}
 	while true:
 		var next := ""
@@ -624,6 +665,18 @@ func fill(owner: String, permitted: Array) -> void:
 		_judge(owner,next)
 		if Staging.fill(game,owner,[next],1) == 0:skipped[next] = true
 
+## The leg rig's walkways, moved where the page asks: before its first part, or after its
+## last. The rig refuses here whatever it refuses the player.
+func _walkways(page: Dictionary, before: bool) -> void:
+	var fitted := false
+	for objective in page.get("objectives",[]):
+		if str(objective.op) == "fit":fitted = true
+		var command := str(objective.get("command",""))
+		if str(objective.get("machine","")) != "leg_rail" or not command.begins_with("gallery_") or fitted == before:continue
+		var error: String = runner.gallery_to(game.equipment.get_equipment("leg_rail"),command.get_slice(":",0),["stow","low","high"].find(command.get_slice(":",1)))
+		if not error.is_empty():print("GEOMETRY_SNAPSHOT "+str(page.get("title",""))+": "+error)
+		page_deck = ("GalleryL" if command.begins_with("gallery_l") else "GalleryR") if command.ends_with(":high") else ""
+
 func _pocket(owner: String, sid: String) -> bool:
 	var kind := str(game.model.slot_definition(owner,sid).get("accepts",""))
 	return game.model.definitions.parts.has(kind) and str(game.model.definitions.parts[kind].get("carry_class","")) == "pocket"
@@ -634,6 +687,7 @@ func _pocket(owner: String, sid: String) -> bool:
 ## queries below see the workshop as it stands.
 func _sync_bodies() -> void:
 	for node in game.find_children("*","CollisionObject3D",true,false):node.force_update_transform()
+	_note_moved()
 
 ## One seat in its fill-time state, if it can be filled now.
 func _judge(owner: String, sid: String) -> void:
@@ -677,8 +731,14 @@ func _placement(owner: String, sid: String, spec: Dictionary, passing: Array) ->
 	var uid := _stock_uid(spec)
 	if uid.is_empty():return {"skipped":"no hand-carried stock in a bin"}
 	if spec.get("support_required",false):return {"skipped":"supported transfer"}
-	var picked := _spread(Vector3(game.components.slot_point(owner,sid)),passing)
-	if picked.is_empty():return {"samples":[],"candidates":0}
+	# On a page that raises a walkway its player stands up there; places off it are tried
+	# too, for what they show, but aren't the page's own.
+	var at_seat := Vector3(game.components.slot_point(owner,sid))
+	var own := passing.filter(func(stand):return page_deck.is_empty() or str(body_nodes[cbody[stand[4]]].name).begins_with(page_deck))
+	# A walkway lies on one side of the seat: as many places as another part has all round.
+	var picked := _spread(at_seat,own,BEARINGS if page_deck.is_empty() else BEARINGS*4)
+	var beside: Array = _spread(at_seat,passing.filter(func(stand):return not stand in own)) if own.size() < passing.size() else []
+	if picked.is_empty() and beside.is_empty():return {"samples":[],"candidates":0,"deck":page_deck}
 	var keep_player: Transform3D = game.player.global_transform
 	var keep_pitch: float = game.camera.rotation.x
 	var error: String = game.model.carry_item(uid)
@@ -692,6 +752,10 @@ func _placement(owner: String, sid: String, spec: Dictionary, passing: Array) ->
 	for stand in picked:
 		var foot := Vector3(stand[0],stand[1],stand[2])
 		for arrival in ["walk","aim"]:samples.append(_sample(owner,sid,uid,body,foot,point,arrival))
+	for stand in beside:
+		var sample := _sample(owner,sid,uid,body,Vector3(stand[0],stand[1],stand[2]),point,"walk")
+		sample["off_deck"] = true
+		samples.append(sample)
 	game.components.drop(true)
 	# drop() queues the body's deletion; the stage runner sweeps machines next
 	# in this same frame, where a queued body would still be in the way.
@@ -701,7 +765,7 @@ func _placement(owner: String, sid: String, spec: Dictionary, passing: Array) ->
 	game.target = {}
 	game.player.global_transform = keep_player
 	game.camera.rotation.x = keep_pitch
-	return {"samples":samples,"candidates":passing.size(),"ms":(Time.get_ticks_usec()-t0)/1000.0,"seat":seat}
+	return {"samples":samples,"candidates":own.size(),"deck":page_deck,"ms":(Time.get_ticks_usec()-t0)/1000.0,"seat":seat}
 
 ## What a reviewer needs when a seat refuses from everywhere: what the part
 ## overlaps sitting in its seat (unpadded, so resting contact is absent), and
@@ -738,12 +802,12 @@ func _stock_uid(spec: Dictionary) -> String:
 
 ## Up to BEARINGS x RINGS stands spread round the seat: in each bearing sector
 ## and distance ring, the passing stand nearest the ring.
-func _spread(point: Vector3, passing: Array) -> Array:
+func _spread(point: Vector3, passing: Array, bearings: int = BEARINGS) -> Array:
 	var buckets: Dictionary = {}
 	for stand in passing:
 		if not is_equal_approx(float(stand[3]),eye):continue
 		var flat := Vector2(stand[0]-point.x,stand[2]-point.z)
-		var sector := int(floor(fposmod(flat.angle(),TAU)/TAU*BEARINGS))
+		var sector := int(floor(fposmod(flat.angle(),TAU)/TAU*bearings))
 		var ring := 0;var gap := INF
 		for k in RINGS.size():
 			if absf(flat.length()-RINGS[k]) < gap:gap = absf(flat.length()-RINGS[k]);ring = k

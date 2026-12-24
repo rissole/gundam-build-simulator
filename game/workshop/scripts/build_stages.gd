@@ -615,9 +615,14 @@ func _leg_build(side: String) -> String:
 	error=dock_foot(carrier)
 	if not error.is_empty():return error
 	for task in leg_trips(side):
-		error=_transfer(task if side=="left" else "right_"+task)
+		var trip: String=task if side=="left" else "right_"+task
+		error=_transfer(trip)
 		if not error.is_empty():return error
-		_fill(owner,hand_slots(owner))
+		# On a leg rear up the crane lets the load go before its bolts, and only what is fitted
+		# there goes on; the rest once the leg is front up again.
+		var rear_up: bool=crane.tasks[trip].get("leg_pose","")=="rear_up"
+		if rear_up:supply_rig(crane,false)
+		_fill(owner,hand_slots(owner).filter(func(sid):return not rear_up or game.model.slot_definition(owner,sid).get("fitting_only",false)))
 		error=_shut_latches(owner)
 		if not error.is_empty():return error
 		if not crane.secured():return owner+" "+task+": Supplied structural fastening did not secure the load."
@@ -628,6 +633,9 @@ func _leg_build(side: String) -> String:
 			if not error.is_empty():return error
 		error=_park()
 		if error.is_empty():error=turn_front_up(rail)
+		if error.is_empty() and rear_up:
+			_fill(owner,hand_slots(owner))
+			error=_shut_latches(owner)
 		if error.is_empty():error=back_to_clamps(rail)
 		if not error.is_empty():return error
 		if task=="shin":
