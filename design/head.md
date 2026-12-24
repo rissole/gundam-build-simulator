@@ -203,7 +203,7 @@ accessible keyed connector on the carrier.
 
 With both sides and the **structural top already retained and rigging removed**,
 the open front at Y+0.58 is **X±0.60/Z16.35..17.22**. Start the carrier at a +1.00 m
-Y translation: bounds Y+1.08..+1.50, unchanged X/Z. A worker near Y+1.95 holds its
+Y translation: bounds Y+1.08..+1.50, unchanged X/Z. A worker near Y+2.05 holds its
 lower-front grips near Z16.50; move it straight **−Y by 1.00 m**, without tilting
 or entering from above. Initial hand support continues until the lower keyed
 rails, X≈±0.55 and Y+0.10..+0.68, capture the carrier. Capture lips supply pitch
@@ -327,7 +327,7 @@ closely stacked head stop, and is not credited with seeing through the helmet.
 | Work position / representative target | Allocated distance from upper-deck eye |
 | --- | --- |
 | Front worker `(±0.27,+2.05,16.63)` → front neck bolt `(±0.27,+0.27,15.56)` | 2.08 m. The deeper chest reaches Y+1.61 at this deck, so front workers stand at Y+2.05. |
-| Rear worker `(±1.60,−1.45,16.63)` → rear neck bolt `(±0.27,−0.27,15.56)` | 2.07 m, before the shells are fitted; 2.56 m from the front is out of reach. Retain the R0.06 vertical tool lanes. |
+| Rear worker `(±1.60,−1.50,16.63)` → rear neck bolt `(±0.27,−0.27,15.56)` | 2.10 m, before the shells are fitted; 2.56 m from the front is out of reach. Retain the R0.06 vertical tool lanes. |
 | Front worker `(±0.90,+2.05,16.63)` → lower side bolt `(±0.66,+0.52,15.80)` | 1.76 m; upper bolt closer. |
 | Same front worker → top front magnetic end near `(±0.62,+0.80,17.28)` | 1.44 m, approached from the exposed outer brow face. |
 | Rear worker `(±2.00,−1.70,16.63)` → rear side pad `(±0.62,−0.90,16.90)` | 1.62 m; exterior pad face avoids occlusion by rear armor. |
@@ -336,12 +336,14 @@ closely stacked head stop, and is not credited with seeing through the helmet.
 | Front worker `(±0.58,+2.05,16.63)` → crown pad `(±0.58,+0.68,17.76)` | 1.78 m; front-facing attachment and handle remain visible after retention. |
 
 These positions require real floor patches, not isolated eye points. Front worker
-centres use robot X−1.20..+1.20/Y+1.70..+2.00 on the existing head landing
-world X11.0..15.0/Z23.4..24.6. Carrier insertion begins at Y+1.95 so the carried
+centres use robot X−1.20..+1.20/Y+2.05..+2.30 on the head landing
+world X11.0..15.0, cut back to Z23.4..24.25 for the deeper chest. Carrier insertion begins at Y+2.05 so the carried
 front edge Y+1.50 does not overlap the 0.26 m body radius. Rear worker centres are
 X±2.00/Y−1.70, with body footprints inside head-level rear flanks
 world X9.7..11.4 and 14.6..16.3, starting at worldZ27.4. This clears the prepared chest roots during delivery;
-the rear head stance is worldZ27.7, fully on that floor. They lie outside
+the rear head stance is worldZ27.7, fully on that floor. The rear neck
+bolts need one more patch each side, |X|1.32..1.90/Y−1.80..−1.20, which brings the
+flank in to just outside the backpack's |X|1.30. The other centres lie outside
 the central rear opening X11.4..14.6 and outside the backpack sweep plus body
 radius. Keep tools/magnetic ends and safety rails out of their aim corridors.
 
