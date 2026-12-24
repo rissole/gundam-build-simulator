@@ -1,31 +1,32 @@
 # CH-01 concept sheets
 
 Built-in image_gen. All selected sheets are 1536 × 1024 JPEGs at quality 92.
-Visual checks use ch01-proportion-guide. Measurements are approximate.
+Full-size visual checks against each sheet’s guide. Pixel measurements are approximate.
 
-## Assembled v3
-Inputs were turnaround-v3, three-quarter-v3, style-sheet-v3, ch01-proportion-guide and pv01-assembled.
-Both edits used the previous draft and ch01-proportion-guide.
-- PASS — SIDE depth excluding the pack is about 206 px against 350 px in FRONT (0.59, about 0.6).
-- PASS — two pectorals, two intakes, three louvres per intake and one hatch.
-- PASS — three abdomen segments end on the upper band in FRONT. The bands are separate.
-- PASS — socket centres align with the upper hatch at approximately 14400.
-- Faults — BACK is narrower than FRONT. The 2850 arrow is offset to the left. COLLAR and SHOULDER height leaders are missing. The hero's last segment barely reaches the band.
+## Assembled v1
+Inputs were ch01-guide-assembled, first-run ch01-assembled, three-quarter-v3 and style-sheet-v3.
+- PASS — cups face down in open bays in all four views. The collar is a narrow separate ring.
+- PASS — FRONT measures about 313 × 282 px from collar to chest seat, matching 4800 × 4320.
+- PASS — SIDE depth excluding the pack is about 186 px (0.59 of FRONT). BACK spans about 312 px across the plates.
+- PASS — 2 pectorals, 2 intakes with 3 louvres each, 1 hatch, 3 abdomen segments and separate waist bands.
+- PASS — all labels and all five numbers appear (4800, 2850, 15620, 14400, 11300).
+- Faults — the dashed shoulder outlines disappear over the body in FRONT and SIDE.
 
 ## Armour v2
-Inputs were assembled v3, style-sheet-v3, ch01-proportion-guide and pv01-armor.
-The edit used armour v1 and assembled v3.
-- PASS — 15 pieces (2 + 2 + 1 + 1 + 2 + 1 + 3 + 1 + 2).
-- PASS — hatch pivots at the top of the opening. The pieces match the assembled design.
-- Faults — the left intake overlaps its plate edge and the pectorals overlap the core. Some arrows point inward.
+Inputs were ch01-guide-armour, assembled v1, style-sheet-v3 and three-quarter-v3.
+The edit used armour v1, ch01-guide-armour and assembled v1.
+- PASS — 14 loose pieces with no overlap. There are 2 pectorals, 2 intake frames, 1 collar plate,
+  1 hatch, 1 collar ring, 1 under-chest panel, 3 segments, 1 rear centre and 2 rear sides.
+- PASS — pieces match the assembled design. The bare body has no off-white. Arrows point away from the body.
+- Faults — the loose pectorals have shallower lower bevels than the assembled plates.
 
 ## Structure v3
-Inputs were assembled v3, style-sheet-v3, ch01-proportion-guide and lg01-structure-v3.
-The first edit used structure v1, assembled v3 and ch01-proportion-guide. The last used structure v2.
-- PASS — open portal with no central post below the header.
-- PASS — two side frames, two front ties, two sockets and one shoulder crossmember in the main view.
-- FAIL — the inset matches the rear spine and base but omits the visible diagonals of the front ties.
-- Faults — the dashed cockpit box is missing. The sockets face mostly forward and the 4900 dimension ends short of the right socket centre.
+Inputs were ch01-guide-structure, lg01-structure-v3 and style-sheet-v3.
+The edits used the preceding draft and ch01-guide-structure. The last also used structure v1.
+- PASS — dashed cockpit box present and core portal empty.
+- PASS — 2 side frames, 2 ties, 2 downward-facing cups and 1 shoulder crossmember. Both ties show in the inset.
+- PASS — 2 high hinge roots and 2 low latch roots. The 4900 arrows end above the cup centres.
+- Faults — the left edge of the dashed box is faint against the post. The inset’s left tie appears in front of the side post.
 
 ## Waist options v2
 Inputs were assembled v3, turnaround-v3, ch01-proportion-guide and pv01-assembled.
