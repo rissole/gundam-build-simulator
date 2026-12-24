@@ -49,12 +49,17 @@ func run() -> void:
 	for uid in JSON.parse_string(FileAccess.get_file_as_string("res://assets/leg-armour.json")).sources:built[data.instances[uid].node] = data.instances[uid].source
 	var shown_nodes := func(entry: Dictionary) -> Array:
 		var names: Array = entry.get("nodes",Models.source_nodes(data,entry.source).keys()).duplicate();names.sort();return names
-	var left_and_built := func(entry: Dictionary) -> Array:
-		var names: Array = shown_nodes.call(entry)
-		if entry.slot == "spar":names += built.keys().filter(func(node):return built[node] == entry.source)
-		names.sort();return names
-	expect(right.size() == lefts.size() and right.all(func(entry):return entry.get("mirror",false) and lefts.any(func(left):
-		return left.source == entry.source and left.slot == entry.slot and left_and_built.call(left) == shown_nodes.call(entry) and left.milestone == entry.milestone and left.parent_assembly == entry.parent_assembly and entry.id == left.id.replace("-left","-right"))),
+	# By model: the right leg shows all that the left shows or has as built parts.
+	var by_source := func(entries: Array) -> Dictionary:
+		var out: Dictionary = {}
+		for entry in entries:out[entry.source] = out.get(entry.source,[])+shown_nodes.call(entry)
+		return out
+	var left_nodes: Dictionary = by_source.call(lefts)
+	for node in built:
+		if left_nodes.has(built[node]):left_nodes[built[node]].append(node)
+	var right_nodes: Dictionary = by_source.call(right)
+	for nodes in left_nodes.values()+right_nodes.values():nodes.sort()
+	expect(right_nodes == left_nodes and lefts.all(func(left):return right.any(func(entry):return entry.id == left.id.replace("-left","-right") and entry.slot == left.slot)) and right.all(func(entry):return entry.get("mirror",false) and entry.milestone == lefts[0].milestone and entry.parent_assembly == lefts[0].parent_assembly),
 		"the right leg shows each left-leg attachment mirrored on the same slot "+str(right.map(func(entry):return entry.id)))
 	var bad: Dictionary = data.duplicate(true)
 	bad.attachments = [bad.attachments[0]]
@@ -372,8 +377,8 @@ func mirrored_models(data: Dictionary) -> void:
 		expect(pin.get_meta("visual_model","").begins_with("hip-cylinder-lod1:") and vertices(pin.mesh) <= vertices(full) and pin.mesh.get_aabb().is_equal_approx(flip*lod_node.mesh.get_aabb()),"the mirrored installed pin is the LOD1 pin reflected")
 
 	# A mirrored attachment: reflected pieces, then its own merged meshes.
-	var shin_l: Dictionary = Models.attachments(data,"left_leg").filter(func(entry):return entry.id == "knee-left-shin")[0]
-	var shin_r: Dictionary = Models.attachments(data,"right_leg").filter(func(entry):return entry.id == "knee-right-shin")[0]
+	var shin_l: Dictionary = Models.attachments(data,"left_leg").filter(func(entry):return entry.id == "calf-armour-left")[0]
+	var shin_r: Dictionary = Models.attachments(data,"right_leg").filter(func(entry):return entry.id == "calf-armour-right")[0]
 	var built := [Models.build_attachment(data,shin_l),Models.build_attachment(data,shin_r)]
 	for container in built:root.add_child(container)
 	var pieces: Array = built[1].get_children().filter(func(child):return child is MeshInstance3D)

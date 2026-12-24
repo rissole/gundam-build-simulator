@@ -422,6 +422,7 @@ def build(bounds):
     # leg has no such parts yet, so its mirrored attachment still shows them.
     fitted = set(json.loads((PROJECT / "assets" / "leg-armour.json").read_text())["sources"])
     mirror_nodes = {}
+    right_only = []
     for sid in ORDER:
         # DRAWN_WITH instances still without a part of their own.
         joined = {base: [b for b in DRAWN_WITH.get(base, []) if not rows[sid][b]["status"].startswith("mapped")]
@@ -447,14 +448,17 @@ def build(bounds):
                 if row["status"] == "mapped" and row["source"] in fitted:
                     owner = rows[sid].get(row["owner"]) if HARDWARE.match(row["part_id"]) else None
                     built[FIXED_SLOT.get(sid) or SLOT_BY_MOTION[(owner or row)["motion"]]].append(base)
-            for slot, nodes in sorted(groups.items()):
-                entry = {"id": ATTACHMENT_IDS.get(sid, sid) if len(groups) == 1 else "%s-%s" % (sid, {"spar": "thigh", "shin": "shin"}[slot]),
+            slots = sorted(set(groups) | set(built))
+            for slot in slots:
+                nodes = groups[slot]
+                entry = {"id": ATTACHMENT_IDS.get(sid, sid) if len(slots) == 1 else "%s-%s" % (sid, {"spar": "thigh", "shin": "shin"}[slot]),
                          "source": sid, **ATTACH[sid], "slot": slot}
                 if not whole:
                     entry["nodes"] = nodes
                 if built[slot]:
                     mirror_nodes[entry["id"]] = None if len(nodes) + len(built[slot]) == len(rows[sid]) else sorted(nodes + built[slot])
-                attachments.append(entry)
+                # All of it built by hand on the left: only the right leg still shows it.
+                (attachments if nodes else right_only).append(entry)
         for base, row in rows[sid].items():
             if row["status"] == "mapped":
                 instances[row["source"]] = {"source": sid, "node": base, "frame": "source"}
@@ -478,7 +482,7 @@ def build(bounds):
     for latch in wired["latches"].values():
         uid = latch["node"].split(".")[0]
         instances[uid].update(fitted_node=uid + ".body", fitted_in=OWNER_OF_WIRING)
-    for entry in list(attachments):
+    for entry in attachments + right_only:
         if entry["assembly"] in MIRROR_ASSEMBLIES:
             twin = dict(entry, id=mirror_id(entry["id"]), assembly=MIRROR_ASSEMBLIES[entry["assembly"]], mirror=True)
             if entry["id"] in mirror_nodes:
