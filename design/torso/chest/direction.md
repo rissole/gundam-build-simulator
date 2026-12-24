@@ -88,11 +88,11 @@ obeyed, and obeying them always gets the step done.
 
 | Step | Waits for | What the player is told while this step is missing |
 | --- | --- | --- |
-| Base; rubber mounts | Lift up (it starts up and empty); base | "Build the base on the lift first." "Bolt down all four rubber mounts first." |
+| Base up to its deck; treads and rubber mounts | Lift up (it starts up and empty); base, lift down | "Build the base on the lift first." "Bolt down all four rubber mounts first." |
 | Skeleton; neck mount | Mounts, lift down; skeleton | "Finish the skeleton first." "Bolt on the neck mount first." |
 | Lift up, the first time | Neck mount, nobody on it or under the chest | "Bring the chest up first." |
 | Core dock | Neck mount, lift up | "Build the core dock first." |
-| Lift down | Mounts, so the deck covers the pit; crane unhooked, belly plates and under-chest panel off, nobody on it or under the chest | "Send the chest down first." |
+| Lift down | Base, so its deck covers the pit; crane unhooked, belly plates and under-chest panel off, nobody on it or under the chest | "Send the chest down first." |
 | Shoulder sockets; their bolts | Core dock, lift down; sockets | "Slide in both shoulder sockets first." "Bolt the shoulder sockets first." |
 | Back plates | Socket bolts, which they would hide | "Hook on both back plates first." |
 | Cockpit's cage | Its wheels and floor | "Finish the cockpit's cage first." |

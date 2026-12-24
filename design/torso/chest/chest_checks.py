@@ -353,12 +353,12 @@ def counts():
 
 # What each action waits for, checked in this order, and what the player is told while it is still to do. A flag set to 0 undoes it.
 WAITS = {
-    ("base", 1): ("Build the base on the lift first.", ("up", 1)),
-    ("mounts", 1): ("Bolt down all four rubber mounts first.", ("base", 1), ("up", 1)),
+    ("base", 1): ("Build the base on the lift first.", ("up", 1)),                    # up to its deck; treads and mounts go on once it is down
+    ("mounts", 1): ("Bolt down all four rubber mounts first.", ("base", 1), ("down", 1)),
     ("skeleton", 1): ("Finish the skeleton first.", ("mounts", 1), ("down", 1)),
     ("neck", 1): ("Bolt on the neck mount first.", ("skeleton", 1), ("down", 1)),
     ("dock", 1): ("Build the core dock first.", ("neck", 1), ("up", 1)),
-    ("down", 1): ("Send the chest down first.", ("mounts", 1), ("hooked", 0), ("belly bottom", 0), ("panel", 0), ("on", 0), ("under", 0)),
+    ("down", 1): ("Send the chest down first.", ("base", 1), ("hooked", 0), ("belly bottom", 0), ("panel", 0), ("on", 0), ("under", 0)),
     ("sockets", 1): ("Slide in both shoulder sockets first.", ("dock", 1), ("down", 1)),
     ("socket bolts", 1): ("Bolt the shoulder sockets first.", ("sockets", 1)),
     ("backs", 1): ("Hook on both back plates first.", ("socket bolts", 1)),
@@ -442,7 +442,7 @@ def refusals():
             if "top" in s and "backs" not in s: bad.add("top on before the back plates")
             if "in" in s and not {"cage", "inner door", "seat", "sticks", "pedals"} <= s: bad.add("ridden in without the seat, sticks, pedals or door")
             if "dock" not in s and any(u in s for u in UPPER): bad.add("something on the skeleton before the core dock, which needs the lift up")
-            if "down" in s and "mounts" not in s: bad.add("lift down with no deck over the pit")
+            if "down" in s and "base" not in s: bad.add("lift down with no deck over the pit")
         if {"door", "inside"} <= s or {"hatch", "hatchway"} <= s: bad.add("somebody shut in")
         if ("air" in s or "landed" in s) and "up" not in s: bad.add("an open pit after the chest has left")
         if "belly down" in s and "bolts" not in s or "bolts" in s and not {"landed", "covers"} <= s: bad.add("waist steps out of order")

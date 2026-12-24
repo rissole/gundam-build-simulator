@@ -203,7 +203,7 @@ def draw(sub, path, apart=1.0, only=None, view=None, size=(1536, 1150), title=No
             col.sort(key=lambda t: t[0][1]); step = min(46, (h-90)/max(1, len(col))); y = 64
             ideal = [t[0][1]/G.SS-10 for t in col]; ys = []
             for i, t in enumerate(ideal): ys.append(max(t, ys[-1]+step if ys else y))
-            over = max(0, (ys[-1] if ys else 0)-(h-34)); ys = [a-over for a in ys]
+            if ys: ys[-1] = min(ys[-1], h-34)
             for i in range(len(ys)-2, -1, -1): ys[i] = min(ys[i], ys[i+1]-step)
             for (at, t), yy in zip(col, ys): g.name(at, 236 if side == 0 else w-236, yy, t, anchor="ra" if side == 0 else "la")
     g.im.resize((w, h), Image.LANCZOS).save(path, quality=88)
