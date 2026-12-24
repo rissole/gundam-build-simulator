@@ -1,0 +1,41 @@
+part_id,name,subassembly,category,qty,handed,finish,visibility,status,source,merge_group,motion_group,pivot,axis,travel
+PC-401,Rear drum,PC-140,part,1,no,gunmetal,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.9150 0.000,0 1 0,0..-0.845 m
+PC-402,Carrier,PC-140,part,1,no,copper,covered,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.7325 0.000,0 1 0,0..-0.845 m
+W-12,M12 washer,PC-140,hardware,16,no,dark steel,covered,designed 2026-12-25,heart.md,PC-140,,,,
+H-12030,M12 x 30 screw,PC-140,bolt,10,no,dark steel,covered,designed 2026-12-25,heart.md,PC-140,,,,
+PC-403,Rear electrode,PC-140,part,1,no,bright steel,covered,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.6550 0.000,0 1 0,0..-0.845 m
+PC-404,Sodium capsule,PC-140,part,1,no,red,covered,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.6210 0.000,0 1 0,0..-0.845 m
+PC-405,Graphite ring,PC-140,part,2,no,dark steel,covered,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.6740 0.000,0 1 0,0..-0.845 m
+PC-406,Post,PC-140,part,3,no,copper,covered,designed 2026-12-25,heart.md,PC-140,heart,0.069 -0.3350 0.040,0 1 0,0..-0.845 m
+PC-407,Spacer,PC-140,part,12,no,white ceramic,visible,designed 2026-12-25,heart.md,PC-140,heart,0.069 -0.6200 0.040,0 1 0,0..-0.845 m
+PC-408,Iron ring,PC-140,part,2,no,gunmetal,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.5400 0.000,0 1 0,0..-0.845 m
+PC-409,Getter ring,PC-140,part,1,no,bright steel,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.3800 0.000,0 1 0,0..-0.845 m
+PC-410,Front plate,PC-140,part,1,no,white ceramic,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.0600 0.000,0 1 0,0..-0.845 m
+PC-411,Post spring,PC-140,part,3,no,bright steel,covered,designed 2026-12-25,heart.md,PC-140,heart,0.069 -0.0350 0.040,0 1 0,0..-0.845 m
+PC-412,Post nut,PC-140,part,3,no,bright steel,covered,designed 2026-12-25,heart.md,PC-140,heart,0.069 -0.0130 0.040,0 1 0,0..-0.845 m
+PC-413,Arc tube,PC-140,part,1,no,amber glass,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.3710 0.000,0 1 0,0..-0.845 m
+PC-414,Front electrode,PC-140,part,1,no,bright steel,covered,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.0750 0.000,0 1 0,0..-0.845 m
+PC-417,Electrode spring,PC-140,part,1,no,copper,covered,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.0235 0.000,0 1 0,0..-0.845 m
+PC-418,Post sleeve,PC-140,part,3,no,copper,covered,designed 2026-12-25,heart.md,PC-140,heart,0.069 0.0200 0.040,0 1 0,0..-0.845 m
+PC-415,Glass seal,PC-140,part,3,no,black rubber,covered,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.7895 0.000,0 1 0,0..-0.845 m
+PC-416,Glass tube,PC-140,part,1,no,amber glass,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.3850 0.000,0 1 0,0..-0.845 m
+PC-419,Front head,PC-140,part,1,no,gunmetal,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 0.0405 0.000,0 1 0,0..-0.845 m
+PC-420,Tie bar,PC-140,part,6,no,gunmetal,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.3865 0.000,0 1 0,0..-0.845 m
+H-12050,M12 x 50 screw,PC-140,bolt,6,no,dark steel,covered,designed 2026-12-25,heart.md,PC-140,,,,
+PC-421,Hoop,PC-140,part,3,no,gunmetal,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.2200 0.000,0 1 0,0..-0.845 m
+PC-F8X16,M8 x 16 flush screw,PC-140,bolt,6,no,dark steel,visible,designed 2026-12-25,heart.md,PC-140,,,,
+PC-427,Rear glass,PC-140,part,1,no,amber glass,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.9640 0.000,0 1 0,0..-0.845 m
+PC-428,Rear glass ring,PC-140,part,1,no,bright steel,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.9790 0.000,0 1 0,0..-0.845 m
+PC-423,Feed-through seal,PC-140,part,1,no,black rubber,covered,designed 2026-12-25,heart.md,PC-140,heart,0.000 0.0570 0.000,0 1 0,0..-0.845 m
+PC-422,Feed-through,PC-140,part,1,no,white ceramic,covered,designed 2026-12-25,heart.md,PC-140,heart,0.000 0.0990 0.000,0 1 0,0..-0.845 m
+PC-425,Socket seal,PC-140,part,1,no,black rubber,covered,designed 2026-12-25,heart.md,PC-140,heart,0.000 0.0940 0.000,0 1 0,0..-0.845 m
+PC-424,Starter socket,PC-140,part,1,no,copper,covered,designed 2026-12-25,heart.md,PC-140,heart,0.000 0.0925 0.000,0 1 0,0..-0.845 m
+PC-426,Socket spring ring,PC-140,part,1,no,bright steel,covered,designed 2026-12-25,heart.md,PC-140,heart,0.000 0.1815 0.000,0 1 0,0..-0.845 m
+PC-430,Gas flask,PC-140,part,1,no,bright steel,covered,designed 2026-12-25,heart.md,PC-140,heart,0.102 0.1075 0.059,0 1 0,0..-0.845 m
+PC-429,Heart grab bar,PC-140,part,1,no,ochre,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 -1.0350 0.000,0 1 0,0..-0.845 m
+PC-431,Contact pillar,PC-140,part,3,no,copper,covered,designed 2026-12-25,heart.md,PC-140,heart,0.000 0.1370 0.110,0 1 0,0..-0.845 m
+PC-432,Front sleeve,PC-140,part,1,no,gunmetal,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 0.1525 0.000,0 1 0,0..-0.845 m
+PC-433,Front face,PC-140,part,1,no,dark steel,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 0.2330 0.000,0 1 0,0..-0.845 m
+PC-434,Ring contact,PC-140,part,1,no,copper,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 0.2400 0.000,0 1 0,0..-0.845 m
+PC-F12X25,M12 x 25 flush screw,PC-140,bolt,3,no,dark steel,visible,designed 2026-12-25,heart.md,PC-140,,,,
+PC-435,Starter cartridge,PC-140,part,1,no,dark steel with a copper button,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 0.1765 0.000,0 1 0,0..-0.845 m
