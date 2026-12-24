@@ -104,7 +104,8 @@ beam, as is everything on the right leg. Checked headlessly; not seen in play.
 
 - [ ] The beam now arrives from its rack with a bare neck and one lug: does it look right on the crane?
 - [ ] Fit both collar halves, then their four bolts, two from each side. The inner
-  pair shows from the fewest places (27 and 43 of about 350, standing only): did you hunt for it?
+  pair shows from the fewest places (27 and 43 of about 350, standing only; raising the
+  walkways helps): did you hunt for it?
 - [ ] Bolt on each hip lug: are its two bolts easy to see and reach from the table?
 - [ ] Is it clear which way round a collar half goes? Either half fits either side.
 - [ ] Collect all three from the limbs aisle: the shin socket's large bay became two
