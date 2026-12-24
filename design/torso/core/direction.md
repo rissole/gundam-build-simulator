@@ -53,7 +53,7 @@ No levers. New to the rig: one small post with Down and Up buttons, at its nose-
 a crane landing closes them.
 - **A, recommended: they rise, then turn a quarter aside,** like the gantry's hold-down hooks. The core is clear above, and
   Down becomes a hydraulic show. Closed, they sit exactly where they do now. Cost: both arms are rebuilt.
-- **B: they only rise, as today,** plus the same buttons. Cheaper. The lid slides in under the arms with 0.13 m to spare, and
+- **B: they only rise, as today,** plus the same buttons. Cheaper. The lid slides in under the arms with 0.15 m to spare, and
   the arms stay in your view throughout.
 
 **2. Does the core roll?**
