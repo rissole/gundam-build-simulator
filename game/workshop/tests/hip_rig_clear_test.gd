@@ -11,11 +11,25 @@ extends "res://tests/hip_rig_look_test.gd"
 ##    else the mobile platform. Judged again with the supports taken away: only
 ##    PLATFORM may need the mobile platform because of them;
 ## 3. the rear centre skirt, which goes in between the two columns, is accepted
-##    from the floor behind the rig.
+##    from the floor behind the rig;
+## 4. the crane lifts the finished hip off with the mobile platform left where the
+##    pedestal's back washers are worked from. Jammed in on the slant, with a
+##    corner between the sills, it is refused before anything moves; caught as the
+##    jaws draw back, the lift stops and carries on once the platform is away.
 const Aim := preload("res://tests/kit/aim_visibility.gd")
 const LOADS := ["hip_bearing","hip_yaw","hip_lean"]
 ## The pedestal's outer back washers, worked from the mobile platform.
 const PLATFORM := ["pelvis pedestal/washer_5","pelvis pedestal/washer_8"]
+## The mobile platform behind the rig, pushed in until it touches: degrees, x and
+## deck height. Broadside is where most of its deck reaches both back washers.
+const LEFT_THERE := [90.0,3.25,.95]
+const NOSE_IN := [0.0,2.75,.95]
+## Its rail at the jaw bars' height.
+const JAMMED := [115.0,3.25,1.395]
+const IN_WAY := "Move the mobile platform away from the hip rig."
+## The least the open jaws may stop short of the platform left there.
+const SHORT_OF := .015
+const Sweep := preload("res://scripts/motion_sweep.gd")
 const SKIRT_STANDS := [Vector3(2.875,0,15.875),Vector3(3.625,0,15.875)]
 
 class SupportAudit extends "res://tests/kit/aim_visibility.gd":
@@ -104,13 +118,16 @@ class SupportAudit extends "res://tests/kit/aim_visibility.gd":
 				if clear:return true
 		return false
 
+var platform: Node3D
+
 func run() -> void:
 	var started:=Time.get_ticks_msec()
 	game=await boot_workshop("hip_frame")
 	await _ready_rig()
 	var audit:=SupportAudit.new(game);audit.start(supports.blockout.groups.bulky_insert_pelvis)
 	expect(audit.supports.size()>10,"the supports are read (%d solids)"%audit.supports.size())
-	audit.before={"rear_skirt":by_hand}
+	platform=game.equipment.get_equipment("mobile_platform")
+	audit.before={"rear_skirt":by_hand,"pedestal/washer_5":from_platform,"pedestal/washer_8":from_platform}
 	var stages=Stages.new(game);stages.observer=audit
 	for stage in ["hip_frame","hip_waist","hip_armour"]:
 		if stage=="hip_waist":
@@ -119,6 +136,8 @@ func run() -> void:
 		expect(error.is_empty(),stage+" completes: "+error)
 		await frames(2)
 	aims(audit.found)
+	stages.observer=null
+	platform_left(stages)
 	print("HIP_RIG_CLEAR %.1f s"%((Time.get_ticks_msec()-started)/1000.0))
 	_end("HIP_RIG_CLEAR")
 
@@ -180,3 +199,82 @@ func _look(at: Vector3) -> void:
 	var direction: Vector3=at-game.camera.global_position
 	game.player.rotation=Vector3(0,atan2(-direction.x,-direction.z),0)
 	game.camera.rotation=Vector3(atan2(direction.y,Vector2(direction.x,direction.z).length()),0,0)
+
+# The mobile platform -----------------------------------------------------------
+## Stands the platform behind the rig at `place`, pushed in from behind until it
+## touches, its deck raised; the queries that follow see it at once.
+func park(place: Array) -> void:
+	var turn:=Basis(Vector3.UP,deg_to_rad(place[0]));var near:=13.0;var far:=17.4
+	platform.height=platform.spec.heights[0]
+	_stand(Transform3D(turn,Vector3(place[1],0,far)))
+	while far-near>.0005:
+		var step:=maxf((near+far)/2,far-.1)
+		_stand(Transform3D(turn,Vector3(place[1],0,step)))
+		if _free():far=step
+		else:near=step
+	platform.height=place[2];_stand(Transform3D(turn,Vector3(place[1],0,far)))
+
+func _stand(at: Transform3D) -> void:
+	platform.global_transform=at;platform._pose();platform.deck.force_update_transform()
+	# A kinematic body reaches the queries only after the next frame.
+	var deck: RID=platform.deck.get_rid()
+	PhysicsServer3D.body_set_mode(deck,PhysicsServer3D.BODY_MODE_STATIC)
+	PhysicsServer3D.body_set_state(deck,PhysicsServer3D.BODY_STATE_TRANSFORM,platform.deck.global_transform)
+
+func _free() -> bool:
+	var shapes: Array[Dictionary]=[];Sweep.collect_shapes(platform,Transform3D.IDENTITY,shapes)
+	var query:=PhysicsShapeQueryParameters3D.new();query.collision_mask=game.WORLD_MASK;query.exclude=platform.hardware()
+	for entry in shapes:
+		query.shape=entry.shape;query.transform=entry.transform
+		if game.get_world_3d().direct_space_state.intersect_shape(query,4).any(func(hit):return hit.collider.name!="floorSolid"):return false
+	return true
+
+func _go_home(home: Array) -> void:
+	platform.height=home[1];_stand(home[0]);PhysicsServer3D.body_set_mode(platform.deck.get_rid(),PhysicsServer3D.BODY_MODE_KINEMATIC)
+
+## The back washer `sid` is worked from the platform at LEFT_THERE.
+func from_platform(sid: String) -> void:
+	var home:=[platform.global_transform,platform.height];park(LEFT_THERE)
+	var point: Vector3=game.components.slot_point("pelvis",sid);var seen:=0
+	for along in [-.75,-.4,0.0,.4,.75]:
+		for across in [-.25,0.0,.25]:
+			var eye: Vector3=platform.deck.global_transform*Vector3(across,game.camera.position.y,along)
+			if eye.distance_to(point)<=game.REACH and game.targeting.can_see(point,game.components.receiving_bodies("pelvis",sid),game.components.service_access("pelvis",sid),game.components.sight_depth("pelvis",sid),eye):seen+=1
+	expect(seen>=3,"%s is worked from the mobile platform behind the rig (%d of 15 places on its deck)"%[sid,seen])
+	_go_home(home)
+
+func platform_left(stages: RefCounted) -> void:
+	var crane: Node=game.equipment.get_equipment("service_crane");var hip_body: Node3D=game.runtime.node("pelvis")
+	var home:=[platform.global_transform,platform.height];var travel: Array=supports.spec.hip_jaw_travel
+	for place in [LEFT_THERE,NOSE_IN]:
+		park([place[0],place[1],JAMMED[2]])
+		var gap:=0.0
+		while gap<.8:
+			supports.spec.hip_jaw_travel=[0,0,travel[2]+gap+.005]
+			if not supports.motion_error(0.0,0.0,0.0,1.0,supports.jaws,supports.jaws).is_empty():break
+			gap+=.005
+		supports.spec.hip_jaw_travel=travel
+		print("HIP_RIG_CLEAR platform turned %d, against the sills at z %.3f: the open jaws stop %.3f m short"%[place[0],platform.position.z,gap])
+		expect(gap>=SHORT_OF and gap<.8,"the open jaws stop short of the mobile platform, turned %d (%.3f m)"%[place[0],gap])
+	for key in ["yaw","lean"]:
+		if not supports.locks[key]:expect(stages.command(supports,"lock:"+key).is_empty(),"the %s pin goes in"%key)
+	var error: String=stages._commands(crane,["pickup","down"])
+	expect(error.is_empty() and crane.task=="pelvis","the crane comes down to the finished hip: %s %s"%[crane.task,error])
+	stages.supply_rig(crane,true)
+	var at:=hip_body.global_position
+	park(JAMMED)
+	expect(crane.request("up")==IN_WAY and crane.motion.is_empty() and supports.source_release==0,"a platform jammed against the rig is refused before anything moves: "+crane.action_error("up"))
+	expect(crane.ride._pickup_error()==IN_WAY,"and refused as the ridden hook comes in: "+crane.ride._pickup_error())
+	expect(crane._ready_error("pelvis").is_empty(),"the hip is still the crane's next load: "+crane._ready_error("pelvis"))
+	park(LEFT_THERE)
+	error=crane.request("up")
+	for tick in 4:crane.physics(.05)
+	expect(error.is_empty() and supports.source_release>.2 and supports.source_release<.8,"left where it was used, it lets the lift start: "+error)
+	park(JAMMED)
+	for tick in 12:crane.physics(.05)
+	expect(not crane.moving and crane.blocked_reason==IN_WAY and supports.source_release<1 and hip_body.global_position==at,"caught as the jaws draw back, the lift stops with the hip still down: "+crane.blocked_reason)
+	park(LEFT_THERE)
+	error=crane.request("resume")
+	if error.is_empty():error=stages.settle(crane)
+	expect(error.is_empty() and crane.raised and supports.source_release==1 and hip_body.global_position.y>at.y+10,"with the platform back where it was used, the lift carries on to the top: %s %.1f"%[error,hip_body.global_position.y])
+	_go_home(home)

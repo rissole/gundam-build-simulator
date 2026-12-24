@@ -583,7 +583,10 @@ class Hip:
             for n, z in enumerate((-.70, .70), 1):
                 at = [s * 1.15, .75, z]
                 shapes = [tube([0, 0, 0], .11, .05, .08, "z"), box([0, -.16, 0], [.14, .20, .12]), box([0, -.14, (.65 - z) / 2], [.14, .10, abs(.65 - z) + .12])]
-                out = self.part(P, f"outrigger_{side}{n}", "PV-104", at, shapes, [bolts[-1], bolts[1]], group="hip-" + side.upper())
+                # The part's own solids are the front pair's; on the rear pair their
+                # long arm would stand out, unseen, 1.1 m behind the hip.
+                own = {} if n == 1 else dict(collision_shapes=primitive_collision(shapes))
+                out = self.part(P, f"outrigger_{side}{n}", "PV-104", at, shapes, [bolts[-1], bolts[1]], group="hip-" + side.upper(), **own)
                 zs = (.52, .60) if z < 0 else (.72, .80)
                 ids += [out] + self.bolted(P, f"outrigger_{side}{n}", "PV-H24080", "W-24",
                                            [[s * 1.15 + dx, .66, zz] for zz in zs for dx in (-.04, .04)], [out], group="hip-" + side.upper())

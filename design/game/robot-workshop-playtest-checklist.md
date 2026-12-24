@@ -8,7 +8,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 [archive](history/playtest-checklist-archive-20261218.md).
 
 - [Playtest 2026-12-24 (rig looks)](#playtest-2026-12-24-rig-looks): 4 open (collar order fixed; controls reviewed, five accepted)
-- [Hip rig look — 2026-12-23](#hip-rig-look--2026-12-23): 8 open (no text changes; 1 question; look to judge)
+- [Hip rig look — 2026-12-23](#hip-rig-look--2026-12-23): 8 open (1 changed string; 1 question; look to judge)
 - [Leg holding equipment look — 2026-12-23](#leg-holding-equipment-look--2026-12-23): 7 open (no text changes; look to judge)
 - [Handle kit models — 2026-12-23](#handle-kit-models--2026-12-23): 11 open (look and feel to judge; no text changes; 2 questions)
 - [Leg station look — 2026-12-23](#leg-station-look--2026-12-23): 7 open (no text changes; look to judge)
@@ -283,7 +283,8 @@ is 52 mm high, not 80, so you can walk over it.
   shallow dark well.
 - **Heavy-part rack:** welded stands with black pads; the lean cradle now stands on four posts.
 - **Every kit deck and stair:** nosings stand 1 mm proud, so yellow and grey no longer flicker.
-- No new or changed strings.
+- One changed string (2026-12-24), only when the mobile platform stops the hip's jaws from drawing back:
+  "Clear the moving rig or hook." → "Move the mobile platform away from the hip rig."
 
 Checked by tests: clearances along every stroke, against the sockets, the keel, the finished hip, the
 later modules' inserts and the handles; support to the floor; coplanar faces; budget. An agent looked at screenshots at eye height from
@@ -297,8 +298,13 @@ each control's stand, both galleries and all round. To judge in play:
   "Yes, move them clear". The posts stand further in and the jaws draw straight back 50 cm; the hip
   now lifts through nothing ([numbers](rig-redesign/hip.md#lifting-the-hip-off-2026-12-24)).
 - [ ] Does the hip still look well held on the two inner posts, from the bare frame on?
-- [ ] The jaws draw back at head height behind the rig as the crane takes the hip. Does the mobile
-  platform, left there after the back bolts, get in their way?
+- [x] The mobile platform, left behind the rig after the back washers, does not stop the lift: the open
+  jaws end 15 mm short of its rail broadside against the rig, 0.5 m nose in (measured, 2026-12-24).
+  Jammed in on the slant it can, and the crane refuses before anything moves.
+- [ ] Riding the crane to the hip with the mobile platform left behind the rig, its deck at 1.2 m or
+  higher: the ride's deck meets it 6 cm above the hip, before the magnets engage ("The crane hits the
+  mobile platform. Send it back."), and held Space does not take you up again. Lowering the platform
+  lets it carry on; at 1.1 m or lower it clears. Older than the jaws; not changed.
 - [ ] **Question:** the socket's lugs are 25 mm under the floor bowl-up, and up to 65 mm as it turns, as before.
   Is the drawn well enough, or raise the stands' pivot (at least 0.07 m, moving the wheel with it)?
 

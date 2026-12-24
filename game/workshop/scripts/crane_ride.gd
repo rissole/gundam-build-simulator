@@ -699,7 +699,9 @@ func _try_capture() -> bool:
 ## the magnets engage.
 func _pickup_error() -> String:
 	var error: String = crane._ready_error(crane.task)
-	if error.is_empty() and crane.config.spec.has("source_equipment"):error = crane._source_station().source_error(crane.uid)
+	if error.is_empty() and crane.config.spec.has("source_equipment"):
+		error = crane._source_station().source_error(crane.uid)
+		if error.is_empty():error = crane._source_station().lift_error(crane.uid)
 	if error.is_empty() and not game.model.support_occupant(crane.support).is_empty():error = "Land the crane's load first."
 	return error
 

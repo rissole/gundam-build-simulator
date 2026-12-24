@@ -309,6 +309,18 @@ func source_error(assembly: String="pelvis") -> String:
 	if assembly=="pelvis" and not waist_ready():return "Insert both waist lock pins first."
 	return ""
 
+## Asked as the crane is about to lift off the rig, before anything moves: the
+## hip's jaws draw back first, toward where a person parks the mobile platform to
+## work behind the rig. Not in source_error, which also picks the crane's next load.
+func lift_error(assembly: String="pelvis") -> String:
+	if assembly!="pelvis" or source_release!=0 or _location()!="support:"+spec.source_support:return ""
+	return PLATFORM_IN_WAY if _is_platform(motion_contact(height,height,0,1,jaws,jaws).get("collider")) else ""
+
+const PLATFORM_IN_WAY := "Move the mobile platform away from the hip rig."
+func _is_platform(collider: Variant) -> bool:
+	var platform: Node=game.equipment.get_equipment("mobile_platform")
+	return collider is Node and platform!=null and platform.is_ancestor_of(collider)
+
 func release_error(assembly: String="pelvis") -> String:
 	if assembly!="pelvis":
 		if game.model.assemblies[assembly].location=="support:bulky_fixture" and source_release!=0:return "Wait for the rig clamps to close."
@@ -437,6 +449,12 @@ func source_contact(value: float, _assembly: String="pelvis") -> String:
 	source_release=value;_pose();return ""
 
 func motion_error(from_h: float,to_h: float,from_release: float,to_release: float,from_jaws: Array,to_jaws: Array) -> String:
+	var contact: Dictionary=motion_contact(from_h,to_h,from_release,to_release,from_jaws,to_jaws)
+	if from_release!=to_release and template=="pelvis" and _is_platform(contact.get("collider")):return PLATFORM_IN_WAY
+	return contact.get("error","")
+
+## The rig's own sweep of that move: {} when clear, else MotionSweep's contact.
+func motion_contact(from_h: float,to_h: float,from_release: float,to_release: float,from_jaws: Array,to_jaws: Array) -> Dictionary:
 	var ignored: Array[RID]=hardware.duplicate();Sweep.collect_rids(game.runtime.node(template),ignored)
 	var roots: Array=[]
 	if from_h!=to_h:roots.append("bulky_frame")
@@ -449,7 +467,7 @@ func motion_error(from_h: float,to_h: float,from_release: float,to_release: floa
 			if blockout.groups.has(jaw_groups[i]+"_lever"):roots.append(jaw_groups[i]+"_lever")
 	var amount=maxf(absf(to_h-from_h),absf(to_release-from_release))
 	for i in range(4):amount=maxf(amount,absf(to_jaws[i]-from_jaws[i]))
-	if amount<.000001:return ""
+	if amount<.000001:return {}
 	var rig=func(_pose: Transform3D,p: float) -> Array:
 		var clamps: Array=[]
 		for i in range(4):clamps.append(lerpf(from_jaws[i],to_jaws[i],p))
@@ -459,7 +477,7 @@ func motion_error(from_h: float,to_h: float,from_release: float,to_release: floa
 		var solids: Array[Dictionary]=[];var body=game.runtime.node(template)
 		Sweep.collect_shapes(body,body.global_transform.affine_inverse(),solids)
 		groups.append({"shapes":solids,"margin":.001,"error":"Clear the raised hip assembly route ({collider})."})
-	return Sweep.sweep(get_world_3d().direct_space_state,groups,maxi(1,ceili(amount*30)),func(p: float)->Transform3D:return Layout.authored_pose(spec.templates[template]).translated(Vector3.UP*lerpf(from_h,to_h,p)*spec.height_travel),PhysicsLayers.ALL,ignored,equipment_id).get("error","")
+	return Sweep.sweep(get_world_3d().direct_space_state,groups,maxi(1,ceili(amount*30)),func(p: float)->Transform3D:return Layout.authored_pose(spec.templates[template]).translated(Vector3.UP*lerpf(from_h,to_h,p)*spec.height_travel),PhysicsLayers.ALL,ignored,equipment_id)
 
 func _pose() -> void:
 	for key in spec.templates:blockout.enable_group("bulky_insert_"+key,key==template)

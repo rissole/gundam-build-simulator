@@ -707,7 +707,7 @@ def contract():
             key=f"bulky_jaw_pelvis_{jx}_{z}";group(key,parent="bulky_insert_pelvis",at=[jx,1.88,z])
             box(key+"_contact",[0,-.0225,0],[.13,.055,.154],"yellow",key)
         box(key+"_tongue",[r(rx-jx),.015,r(.585-z)],[.062,.02,.23],parent=key)
-        box(key+"_bar",[r(rx-jx),.045,r(.975-z)],[.062,.08,.55],parent=key)
+        box(key+"_bar",[r(rx-jx),.045,r(.965-z)],[.062,.08,.53],parent=key)
     box("bulky_crossbeam",[0,.48,.65],[1.66,.2,.24],parent="bulky_frame")
     for x in [-.84,.84]:
         box(f"bulky_chest_rail_{x}",[x,.70,0],[.18,.20,1.1],parent="bulky_insert_chest")

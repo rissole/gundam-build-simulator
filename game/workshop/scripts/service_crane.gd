@@ -508,6 +508,7 @@ func action_error(action: String) -> String:
 		if attached_count()==required_ends:
 			if station=="source" and config.spec.has("source_equipment"):
 				var source_error: String=_source_station().source_error(uid)
+				if source_error.is_empty():source_error=_source_station().lift_error(uid)
 				if not source_error.is_empty():return source_error
 			if hardware_count()>0:return _retention_block(true)
 			if _installed():return _beam_undo_error()

@@ -31,8 +31,9 @@ const JAW := Vector2(.62,.75)
 const JAW_BAR := Rect2(.69,1.885,.05,.08)
 ## Closed: the head's front, the bar's nose, the bar's tail behind its slide. In
 ## front of the nose the jaw stays low (to JAW_LOW), under a person's line of
-## sight from the gallery to the pedestal's front bolts.
-const JAW_REACH := Vector3(.47,.70,1.25)
+## sight from the gallery to the pedestal's front bolts. The tail ends with the slide,
+## so that open it stops short of a mobile platform pushed up to the sills' backs.
+const JAW_REACH := Vector3(.47,.70,1.23)
 const JAW_LOW := 1.905
 ## The column behind the skirts, low enough for the head to draw back over it and
 ## far enough out that a person can bring the centre skirt in between the two, and

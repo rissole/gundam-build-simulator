@@ -118,7 +118,7 @@ draw back by the layout's `hip_jaw_travel`. The hip's saddles, columns and jaws 
 `bulky_insert_pelvis`, so they go when another insert is fitted. `hip_rig_look_test` (sockets, keel, rack, handles,
 coplanar faces, budget) and `hip_rig_look_built_test` (the finished hip, and the hip lifted off) read every piece along every stroke;
 `hip_rig_look_inserts_test` reads the rig with each later module's insert, whose seats are drawn with it.
-`hip_rig_clear_test` keeps the supports out of the hip build's way: the waist's crane routes, every aim point, the rear centre skirt.
+`hip_rig_clear_test` keeps the supports out of the hip build's way: the waist's crane routes, every aim point, the rear centre skirt, the mobile platform left behind the rig.
 
 **Hip rig.** The hip is built on the heavy module rig ([design](../../design/torso/hip-build-design.md)).
 Its equipment (`scripts/hip_rig.gd`) has these controls: each socket stand's wheel

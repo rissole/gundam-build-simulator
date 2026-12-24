@@ -253,18 +253,25 @@ catches on both saddles. The user approved moving the posts in and drawing the j
 | --- | --- | --- | --- |
 | Saddle post and head, x 0.35–0.53 | z 0.53–0.77, top 1.57 | fixed | 44 mm (socket lugs) |
 | Jaw head, x 0.62–0.75 | z 0.47–0.83, on the crossbeam's top | 0.50 back, z 0.97–1.33 | 27 mm (rear centre skirt's edge) |
-| Jaw bar, x 0.69–0.74 | z 0.70–1.25 | z 1.20–1.75 | 0.24 m |
+| Jaw bar, x 0.69–0.74 | z 0.70–1.23 | z 1.20–1.73 | 0.24 m |
 | Column and slide, x 0.70–0.84 | z 1.05–1.32, top 2.08 | fixed | 0.14 m |
 
 - The jaws open when they always did, over the first tenth of the crane's lift, before the hip
-  moves, and close over the last tenth on the way down. No new step, text or save change.
+  moves, and close over the last tenth on the way down. No new step or save change; one new refusal, below.
 - The column stops at 1.80 so the head draws back over it, and stands far enough out for the rear
   centre skirt to go in by hand between the two sides.
-- Open, the bars reach 0.50 m further back at 1.9 m up, over a person's head but not over the
-  mobile platform's rails: a platform pushed up behind the rig stops the lift with the usual refusal.
+- **The mobile platform behind the rig.** The pedestal's outer back washers are worked from it, best
+  broadside against the sills with the deck at 0.95 m, and it can stay there: the open bars stop 15 mm short
+  of its rail broadside, 0.5 m short nose in, and the hip lifts to the top. Only jammed in on the slant,
+  a corner between the sills and the rail at bar height, can they touch it: the crane then refuses the
+  lift before anything moves (`lift_error`). If the platform comes in as the jaws draw back, the lift stops with the
+  hip still down and carries on once it is away.
+- The two rear lifting eyes had the front pair's collision, an unseen arm 1.1 m out behind the hip that
+  stopped the lift against a platform there. They now have their own.
 - Guarded by `hip_rig_look_built_test` (the whole lift, drawn and solid, nothing excused but the
   crossbeam's coarse box) and `hip_rig_clear_test` (the bearing, yoke and cradle on their crane routes;
-  every aim point from the frame to the armour, with and without the supports; the rear centre skirt).
+  every aim point from the frame to the armour, with and without the supports; the rear centre skirt;
+  the lift with the mobile platform left behind the rig).
 
 The keel drawer, pushed in, stands where the chest, core, head baseplate and crown need to be on this rig.
 That is older than the look too, and after the demo; `hip_rig_look_inserts_test` prints what meets.

@@ -54,6 +54,9 @@ func seat_holds(_uid: String = "") -> bool:return false
 func reacquire_error(_uid: String = "") -> String:return ""
 ## Why the crane may not lift `uid` from this source station.
 func source_error(_uid: String = "") -> String:return ""
+## Why the crane may not lift `uid` off this source station now, asked only as a
+## lift begins: what stands in the station's way, not whether the load is ready.
+func lift_error(_uid: String = "") -> String:return ""
 ## Why a magnetic connector may not leave `uid` on this source station.
 func release_error(_uid: String = "") -> String:return ""
 ## Follow the crane taking (`value` 1) or giving (0) the load's weight.

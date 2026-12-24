@@ -10966,7 +10966,179 @@
       "housing_l/bolt_1"
      ],
      "label": "PV-104 · Lifting-eye outrigger",
-     "merge_group": "hip-L"
+     "merge_group": "hip-L",
+     "collision_shapes": [
+      {
+       "type": "box",
+       "position": [
+        0.08,
+        0.0,
+        0.0
+       ],
+       "size": [
+        0.0911,
+        0.08,
+        0.06
+       ],
+       "rotation_degrees": [
+        0.0,
+        90.0,
+        90.0
+       ]
+      },
+      {
+       "type": "box",
+       "position": [
+        0.0566,
+        0.0566,
+        0.0
+       ],
+       "size": [
+        0.0911,
+        0.08,
+        0.06
+       ],
+       "rotation_degrees": [
+        -45.0,
+        90.0,
+        90.0
+       ]
+      },
+      {
+       "type": "box",
+       "position": [
+        0.0,
+        0.08,
+        0.0
+       ],
+       "size": [
+        0.0911,
+        0.08,
+        0.06
+       ],
+       "rotation_degrees": [
+        -90.0,
+        90.0,
+        90.0
+       ]
+      },
+      {
+       "type": "box",
+       "position": [
+        -0.0566,
+        0.0566,
+        0.0
+       ],
+       "size": [
+        0.0911,
+        0.08,
+        0.06
+       ],
+       "rotation_degrees": [
+        -45.0,
+        -90.0,
+        -90.0
+       ]
+      },
+      {
+       "type": "box",
+       "position": [
+        -0.08,
+        0.0,
+        0.0
+       ],
+       "size": [
+        0.0911,
+        0.08,
+        0.06
+       ],
+       "rotation_degrees": [
+        0.0,
+        -90.0,
+        -90.0
+       ]
+      },
+      {
+       "type": "box",
+       "position": [
+        -0.0566,
+        -0.0566,
+        0.0
+       ],
+       "size": [
+        0.0911,
+        0.08,
+        0.06
+       ],
+       "rotation_degrees": [
+        45.0,
+        -90.0,
+        -90.0
+       ]
+      },
+      {
+       "type": "box",
+       "position": [
+        0.0,
+        -0.08,
+        0.0
+       ],
+       "size": [
+        0.0911,
+        0.08,
+        0.06
+       ],
+       "rotation_degrees": [
+        90.0,
+        -90.0,
+        -90.0
+       ]
+      },
+      {
+       "type": "box",
+       "position": [
+        0.0566,
+        -0.0566,
+        0.0
+       ],
+       "size": [
+        0.0911,
+        0.08,
+        0.06
+       ],
+       "rotation_degrees": [
+        45.0,
+        90.0,
+        90.0
+       ]
+      },
+      {
+       "type": "box",
+       "position": [
+        0.0,
+        -0.16,
+        0.0
+       ],
+       "size": [
+        0.14,
+        0.2,
+        0.12
+       ]
+      },
+      {
+       "type": "box",
+       "position": [
+        0.0,
+        -0.14,
+        -0.025
+       ],
+       "size": [
+        0.14,
+        0.1,
+        0.17
+       ]
+      }
+     ]
     },
     "outrigger_l2/washer_1": {
      "accepts": "washer",
@@ -11283,7 +11455,179 @@
       "housing_r/bolt_1"
      ],
      "label": "PV-104 · Lifting-eye outrigger",
-     "merge_group": "hip-R"
+     "merge_group": "hip-R",
+     "collision_shapes": [
+      {
+       "type": "box",
+       "position": [
+        0.08,
+        0.0,
+        0.0
+       ],
+       "size": [
+        0.0911,
+        0.08,
+        0.06
+       ],
+       "rotation_degrees": [
+        0.0,
+        90.0,
+        90.0
+       ]
+      },
+      {
+       "type": "box",
+       "position": [
+        0.0566,
+        0.0566,
+        0.0
+       ],
+       "size": [
+        0.0911,
+        0.08,
+        0.06
+       ],
+       "rotation_degrees": [
+        -45.0,
+        90.0,
+        90.0
+       ]
+      },
+      {
+       "type": "box",
+       "position": [
+        0.0,
+        0.08,
+        0.0
+       ],
+       "size": [
+        0.0911,
+        0.08,
+        0.06
+       ],
+       "rotation_degrees": [
+        -90.0,
+        90.0,
+        90.0
+       ]
+      },
+      {
+       "type": "box",
+       "position": [
+        -0.0566,
+        0.0566,
+        0.0
+       ],
+       "size": [
+        0.0911,
+        0.08,
+        0.06
+       ],
+       "rotation_degrees": [
+        -45.0,
+        -90.0,
+        -90.0
+       ]
+      },
+      {
+       "type": "box",
+       "position": [
+        -0.08,
+        0.0,
+        0.0
+       ],
+       "size": [
+        0.0911,
+        0.08,
+        0.06
+       ],
+       "rotation_degrees": [
+        0.0,
+        -90.0,
+        -90.0
+       ]
+      },
+      {
+       "type": "box",
+       "position": [
+        -0.0566,
+        -0.0566,
+        0.0
+       ],
+       "size": [
+        0.0911,
+        0.08,
+        0.06
+       ],
+       "rotation_degrees": [
+        45.0,
+        -90.0,
+        -90.0
+       ]
+      },
+      {
+       "type": "box",
+       "position": [
+        0.0,
+        -0.08,
+        0.0
+       ],
+       "size": [
+        0.0911,
+        0.08,
+        0.06
+       ],
+       "rotation_degrees": [
+        90.0,
+        -90.0,
+        -90.0
+       ]
+      },
+      {
+       "type": "box",
+       "position": [
+        0.0566,
+        -0.0566,
+        0.0
+       ],
+       "size": [
+        0.0911,
+        0.08,
+        0.06
+       ],
+       "rotation_degrees": [
+        45.0,
+        90.0,
+        90.0
+       ]
+      },
+      {
+       "type": "box",
+       "position": [
+        0.0,
+        -0.16,
+        0.0
+       ],
+       "size": [
+        0.14,
+        0.2,
+        0.12
+       ]
+      },
+      {
+       "type": "box",
+       "position": [
+        0.0,
+        -0.14,
+        -0.025
+       ],
+       "size": [
+        0.14,
+        0.1,
+        0.17
+       ]
+      }
+     ]
     },
     "outrigger_r2/washer_1": {
      "accepts": "washer",
