@@ -1,0 +1,33 @@
+Repaint the first image, a plain block drawing of a page, as a finished industrial-design concept
+sheet, 1536×1024. The first image fixes the page: keep the position, size, angle, outline and number
+of every solid, every view, every label, leader, dimension and dashed line. The blocks are
+placeholders for surface only: give them real plate thickness, chamfered edges, a few deep panel
+lines, hex bolts in recessed wells grouped at corners, and light edge wear. Never move an outline,
+add a view, add a piece or fill an open gap.
+
+Original 18-metre industrial robot, our own design. White page, thin navy frame with small
+registration crosses, bold dark title over a small tracked subtitle, navy technical capitals, thin
+blue leaders ending in a dot on the named part. Crisp render, soft studio light. Satin warm
+off-white #D2C8BC plates, gunmetal #4C4C4B frame, safety ochre #D4861D on about a tenth of the
+surface, a few tiny plain bars of red #C2332A. No known robot or character design, no logo or
+emblem, no paired horizontal chest slots, no blue or yellow panels, no scenery. Print only the text
+in the first image, each once, spelled exactly.
+
+The complete chest: large low front three-quarter hero, then FRONT, SIDE and BACK at one scale. Take
+plate surfaces, intakes and hatch pulls from the second image; take every shape and place from the
+first. What must read clearly:
+- SHOULDERS. Between the pectoral plate in front and a thin upright off-white rear plate behind is
+  one open dark bay, as deep as the arm. A single gunmetal cup hangs in it: a round dome on top, a
+  thick ring at the bottom, the opening facing the FLOOR and tilted slightly outward, like an
+  upturned bowl. A short straight square block joins the cup to the chest side. In SIDE you see the
+  dome from the side with a sliver of the opening beneath, never a round porthole. Nothing off-white
+  or ochre touches the cup, and no armour shell surrounds it. The bay may hold a little dark
+  mechanical detail, but stays open.
+- COLLAR. A separate low gunmetal ring round an empty head opening, 2100 wide, less than half the
+  chest width. A dark deck slopes down from it to the tops of the plates. Not one wide dark strip.
+- HEIGHT. From chest seat to collar top is 4320, nine tenths of the 4800 width. Don't squash it.
+- BACK is as wide as FRONT. One dark upright vent slot on each side of the backpack, beside its upper
+  half. Two bronze-lined round nozzles at its foot.
+- WAIST. A dark square frame post stands a little proud at each rear lower corner. Three off-white
+  abdomen segments, each lapping over the one below, end on the upper band. Clear white gap, then the
+  lower band with its small dark window.

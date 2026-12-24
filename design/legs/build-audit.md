@@ -77,7 +77,7 @@ today, and none has a right-hand number (F7).
 | --- | --- | --- |
 | A00 stow the braces | Braces slide back but never leave the leg | F2 |
 | Before the real shin goes in | Knee brace pads and the upper shin rack contact are placed for the thin old beam | F9 |
-| T02–T04 turn the leg | Lift, roll and hip clamp work in code (`leg_rig_interlocks.gd`) but have no controls | F3 |
+| T02–T04 turn the leg | Lift, roll and hip clamp work; controls built 2026-12-24 ([turnover](turnover.md)) | F3 |
 
 ## Findings the armour build must handle
 
@@ -177,8 +177,8 @@ today, and none has a right-hand number (F7).
   down behind the shin and its end block parks 0.08 m below the ports. E06 then pushes
   it up by a grip 0.10 m out, in sight from 14 of 30 eyes in reach. The ports stay hidden.
 - **F25: the U-loop is 1.45 m, not 0.95.** The hip notes drew the leg's block straight below
-  the hip's. The parts now stand 0.40 m apart sideways, 0.857 m plug to plug, and hip travel
-  stretches that to 1.10 m. The hip's own parts don't change; its notes need the new length.
+  the hip's. The parts now stand 0.40 m apart sideways, 0.919 m plug to plug, and hip travel
+  stretches that to 1.175 m. The hip's own parts don't change; its notes need the new length.
 - **F26: the service block is out of reach at roll 180.** Its five pipes are now part of
   LG-250-L and end on the spar's inner side, where V02, V05 and V06 join them (52 of 52 eyes
   in reach). The cable guard waits for V10 and V12, and takes a longer bolt, LG-H12230.

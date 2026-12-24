@@ -341,8 +341,10 @@ def units(layout, hip):
     hs = rail["headstock"]
     unit("headstock", "limb").add((hs["parked_x"] - .6, hs["parked_x"] + .6, hs["track_z"][0] - .3, hs["track_z"][1]), 2.9)
     controls = rail["controls"]
-    x, _, z = controls["turnover_box"]
-    unit("leg_rig_controls", "limb").add(rect(x, z, 1.2, .12), 1.4)
+    # The hip clamp's hand wheel stands on its drive housing, closed up to the
+    # parked carriage: one block to walk round.
+    (x0, x1), _, (z0, z1) = hs["wheel"]["drive"]
+    unit("headstock", "limb").add((x0, x1, z0, z1), 1.3)
     x, _, z = controls["lever"]
     unit("leg_rig_controls", "limb").add((x - .62, x + .62, z - .22, z + .22), 1.4)
     towers = rail["towers"]

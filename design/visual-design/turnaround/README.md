@@ -87,8 +87,10 @@ slightly rougher and darker.
 
 From the agent's review and inspection:
 
-- The turnaround's upper chest is shorter and projects forward less than the
-  approved silhouette.
+- The turnaround draws the upper chest too deep: about 3.8 m front to back, against the
+  approved 2.85 m, with its front about 2.3 m ahead of the shoulder centres instead of 1.65 m
+  (204 px and 124 px at 53.4 px per metre, measured 2026-12-24). Its width and height are right.
+  See the [side views together](../../torso/images/ch01-side-comparison.jpg).
 - Small seams, bolt counts, stencil positions and grab rails differ between
   views, and left/right mirroring is only approximate at detail scale.
 - The chest intakes are plain slots in the turnaround but louvered in the

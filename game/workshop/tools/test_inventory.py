@@ -57,10 +57,11 @@ ROUTINE = (
     'leg_content_test',
     'leg_rig_controls_test',
     'leg_rig_input_test',
+    'leg_turnover_input_test',  # The left leg turned rear up and back by its hand controls (design/legs/turnover.md).
     'foot_rig_dock_input_test',  # Every foot rig run at its own speed by real input: the foot from its cradle to the leg, a lift stopped by a press, an obstacle and walking off.
     'foot_rig_home_input_test',  # The same: off the seated foot and home.
     'foot_rig_pallet_input_test',  # The same: the empty pallet fetched home.
-    'foot_rig_refusals_test',  # Both feet, the whole cycle: no refusal of the foot rig, the foot cradle or the leg clamp handles names a control that is refused itself.
+    'foot_rig_refusals_test',  # Both feet, the whole cycle: no refusal of the foot rig, the foot cradle or the leg clamp handles names a control that is refused itself; each leg turned over, every refusal followed until its control goes.
     'foot_rig_ghost_test',  # Launched as a player launches: the ghost is all the foot rig moves in each row of the left leg's steps, and none is left on another machine's (playtest 2026-12-24).
     'foot_rig_ghost_right_test',  # The same: the right leg's steps.
     'foot_rig_ghost_cradle_test',  # The same: the foot rig raised under the finished foot.
@@ -86,7 +87,7 @@ ROUTINE = (
     'joint_restraints_test',
     'shin_fit_test',  # The shin model, both hands, seats on the ankle and knee braces, the holder, its rack and the crane magnet, and none enters it (Leg 3D-03).
     'fork_fit_test',  # The knee fork's model, both hands, seats on the knee and beam braces, its rack and the crane's magnets; the knee stops, covers, guards and axle sit on it with their screws in its holes.
-    'spar_fit_test',  # The upper-leg beam's model, both hands, seats on the flange braces, its rack and the crane's magnets, and clears its bolts and the docked hip cylinders (Leg 3D-03).
+    'spar_fit_test',  # The upper-leg beam's model, both hands, seats on the flange braces, its rack and the crane's magnets, and clears its bolts and the docked hip stop cage and cylinders (Leg 3D-03).
     'manual_diagram_cache_test',
     'manual_completion_test',
     'manual_control_guidance_test',
@@ -221,6 +222,7 @@ STAGED = {
     'foot_rig_ghost_right_test': 'right_leg_build',
     'foot_rig_ghost_cradle_test': 'foot_sole',
     'leg_ride_dock_test': 'left_leg_dock',
+    'leg_turnover_input_test': 'left_leg_dock',
     'leg_ride_dock_right_test': 'right_leg_dock',
     'leg_clamp_handle_test': 'left_leg_dock',
     'leg_clamp_handle_right_test': 'right_leg_dock',

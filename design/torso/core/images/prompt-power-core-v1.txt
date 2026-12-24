@@ -1,0 +1,39 @@
+Repaint the first image, a plain block drawing of a page, as a finished industrial-design concept
+sheet, 1536×1024. The first image fixes the page: keep the position, size, angle, outline and number
+of every solid, every view, panel, label, leader and dimension. The blocks are placeholders for
+surface only. Never move an outline, add a view, add a piece or close an open side.
+
+The object is the sealed power unit of an 18-metre industrial robot, our own design: a heavy plain
+drum about as long as a person is tall. It should look like a machine a crew maintains: thick,
+dense, precisely made. All detail is CUT IN, never raised: deep straight grooves, chamfered edges,
+hex bolts sunk flush in wells. The drum stays a true smooth cylinder in outline.
+
+Materials. Shell: thick satin warm off-white #D2C8BC plate, a few deep panel grooves, light edge
+wear. Ring, rails and the heart's ends: machined gunmetal #4C4C4B. Coils: solid rings of dull
+heavy copper, flat windings running round the ring in tight even turns, held by three thin dark straps.
+Safety ochre #D4861D only on the pins and the small lifting pads. One or two tiny plain red #C2332A
+bars at most. The heart's cell: a thick amber glass tube sitting deep behind six straight dark metal
+bars and three hoops, flush with the metal ends, lit from inside like hot metal seen through a furnace
+window.
+
+White page, thin navy frame with small registration crosses, bold dark title over a small tracked
+subtitle, technical capitals, thin blue leaders ending in a dot on the named part. Crisp render, soft
+studio light. No known robot or character design, no logo, emblem or symbol, no people, no workshop,
+no scenery, no extra pipes or cables. Print only the text in the first image, only where it stands
+there, spelled exactly.
+
+The same machine taken apart in white space, every part once, with two small closed views at the right. Take
+materials from the second image; take every shape and place from the first. Bright, even studio
+light here; the cell is a warm deep amber, not a lamp.
+- Three curved shell panels are the SAME part: LID above, FAR PANEL behind showing its inside with four
+  short ribs, NEAR PANEL in front showing its outside. Give all three the same grooves.
+- BOTTOM SHELL: a shallow trough with four walled coil slots, a dark rail along the outside, and at
+  the right end an upright disc with a wedge missing at the top and a short dark round nose plug outside.
+  NOSE COVER is the missing wedge.
+- Four copper COILS in a row. Four separate dark LEADS in a line above them.
+- The rear ring as four separate, equal dark quarters pulled slightly apart, two short slots and one
+  big bolt in each.
+- The heart in three pieces on one axis: LOCK RING with six ochre pins out, caged amber cell, plain dark front end.
+- Ochre pads: two small front ones above the lid, one flat rear one at the left.
+- FRONT and REAR: the closed drum, smooth and plain. Only the two low rails and the two front pads
+  stand out from it. FRONT shows the flat nose end and plug; REAR shows the ring with its slots, folded pins and pad.

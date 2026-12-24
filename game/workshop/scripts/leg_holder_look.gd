@@ -72,7 +72,7 @@ func setup(host: Node3D) -> void:
 
 ## Whether this look draws the cradle member `id` in place of its box.
 static func owns(id: String) -> bool:
-	for prefix in ["CradleBeam","CradleTrunnion","CradleStrut","CradleHead","CradleNose","HeadstockCarriage","HeadstockColumn","HeadstockArm","HeadstockCup","BayTower"]:
+	for prefix in ["CradleBeam","CradleTrunnion","CradleStrut","CradleHead","CradleNose","HeadstockCarriage","HeadstockColumn","HeadstockArm","HeadstockCup","HeadstockDrive","BayTower"]:
 		if id.begins_with(prefix):return true
 	return false
 
@@ -330,6 +330,10 @@ func _statics() -> void:
 	runs.append(x.y);runs.sort()
 	for i in range(0,runs.size(),2):
 		block_span("track_plinth",Vector3(runs[i],-.03,float(hs.track_z[0])-.02),Vector3(runs[i+1],PLINTH,float(hs.track_z[1])+.02),"foundation","floor")
+	# The hand wheel's drive housing beside the track, and the wheel's upright.
+	var drive: Array = hs.wheel.drive;var post := RigPanel.drive_post(hs.wheel);var top: float = float(hs.wheel.at[1])+.1
+	block_span("wheel_drive",Vector3(drive[0][0],0,drive[2][0]),Vector3(drive[0][1],drive[1][1],drive[2][1]),"foundation","floor")
+	box("wheel_upright",post*Vector3(0,(drive[1][1]+top)/2,0),Vector3(.12,top-drive[1][1],.12),"moving","wheel_drive",post.basis,.006)
 	for k in 2:
 		var z: float = float(hs.track_z[0])+.17 if k==0 else float(hs.track_z[1])-.17
 		for i in range(0,runs.size(),2):
@@ -483,6 +487,13 @@ func _hip_clamp() -> void:
 	for dy: float in [.62,.95]:span("clamp_crank_clip",Vector3(.21,dy-.02,.27),Vector3(.245,dy+.02,.33),"grip","clamp_mast")
 	tube("clamp_crank",Vector3(.257,.5,.30),Vector3(.257,1.05,.30),.013,"metal","clamp_crank_clip")
 	tube("clamp_crank_grip",Vector3(.257,1.05,.30),Vector3(.257,1.17,.30),.018,"graphite","clamp_crank")
+	# The roll ring's bearing on the mast's back, and the fixed spindle through
+	# it, whose arm holds the ring's detent (leg_rig_panel.gd).
+	var hub: Vector3 = RigPanel.ROLL_HUB;var pawl: Vector3 = RigPanel.ROLL_DETENT
+	tube("ring_bearing",Vector3(0,hub.y,mast.y-.002),Vector3(0,hub.y,hub.z-.047),.16,"frame","clamp_mast",20)
+	tube("ring_spindle",Vector3(0,hub.y,hub.z-.05),hub+Vector3(0,0,pawl.z+.028),.045,"metal","ring_bearing",14)
+	var reach := Vector2(pawl.x,pawl.y).length()
+	box("ring_arm",hub+Vector3(pawl.x/2,pawl.y/2,pawl.z+.015),Vector3(reach+.10,.09,.024),"frame","ring_spindle",Basis(Vector3.BACK,atan2(pawl.y,pawl.x)),.006)
 	finish()
 	var lift := Node3D.new();lift.name = "HipClampMast";root.add_child(lift);_nodes.mast = lift
 	begin(lift,"HipClampMast")
