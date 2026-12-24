@@ -17,6 +17,7 @@ const Ram = preload("res://scripts/rig_ram.gd")
 const Cradle = preload("res://scripts/leg_cradle.gd")
 const RigTarget = preload("res://scripts/rig_target.gd")
 const RigSounds = preload("res://scripts/rig_sounds.gd")
+const Names = preload("res://scripts/player_names.gd")
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const LEGS := {"left_leg":-1,"right_leg":1}
 const SLOT := "axle"
@@ -234,7 +235,10 @@ func _hit(ram: Dictionary, shapes_at: Callable, samples: int, striking: bool, le
 	if leaving and is_instance_valid(game.components.held_body):excluded.append(game.components.held_body.get_rid())
 	if striking:Sweep.collect_rids(game.runtime.node(game.model.top_level(ram.leg)),excluded)
 	var hit: Dictionary = EquipmentRegistry.Motion.sweep(self,[{"shapes_at":shapes_at}],samples,func(_t):return Transform3D.IDENTITY,excluded)
-	return "Step back from the knee ram." if hit.get("kind","") == "player" else str(hit.get("error",""))
+	match str(hit.get("kind","")):
+		"player":return "Step back from the knee ram."
+		"hand_load":return "Move the %s away from the knee ram." % Names.inline(Names.body(game.model,hit.collider))
+	return str(hit.get("error",""))
 
 # ------------------------------------------------------------------ a blow
 func kit_gap(id: String) -> float:
@@ -266,8 +270,10 @@ func _drive(ram: Dictionary, delta: float) -> void:
 			ram.blow = {}
 			if PROUD-ram.driven < LAST/2:
 				ram.driven = PROUD;ram.seat.play()
-				# The axle is home: nothing left to hold.
-				if kit.held_id() == ram.id:game.desktop_input.release_control()
+				# The axle is home: nothing left to hold. An S meant for one more
+				# swing doesn't walk them back off the walkway.
+				if kit.held_id() == ram.id:
+					game.player_controller.ignore_until_up(KEY_S);game.desktop_input.release_control()
 	ram.clock += delta
 	if exp(-RING*ram.clock) < .03:ram.ring = 0.0
 	_pose_axle(ram.leg,landed,0.0 if landed else SHAKE*ram.ring*exp(-RING*ram.clock)*sin(TAU*23.0*ram.clock))
@@ -344,7 +350,9 @@ func busy_reason(subject: String) -> String:
 func undo(owner: String) -> Dictionary:
 	if not rams.has(owner) or not rams[owner].out:return {"handled":false,"error":""}
 	var ram: Dictionary = rams[owner]
-	if not ram.blow.is_empty():return {"handled":true,"error":"Let the knee ram land first."}
+	# Out of the bore the axle would be in the way of a ram still moving.
+	if kit.held_id() == ram.id:return {"handled":true,"error":"Let go of the knee ram first."}
+	if not ram.blow.is_empty() or not kit.own[ram.id].still():return {"handled":true,"error":"Let the knee ram hang still first."}
 	var history: Array = game.model.assemblies[owner].history
 	if history.is_empty() or history.back().slot != SLOT:return {"handled":false,"error":""}
 	for body in [ram.bar,ram.beam]:body.collision_layer = 0

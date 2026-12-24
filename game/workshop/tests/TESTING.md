@@ -435,7 +435,9 @@ machine's ghost to its own rows. A test of what machines connect while they are 
 with `launch_fixture`: the one-call boot hid this fault.
 `knee_ram_input` and `knee_ram_input_right` click the knee axle in from the walkway and swing it home
 by keys, reading the view, reach, drive, pitch and the cap's gate. `knee_ram_stops` lets go, pauses,
-stands behind the bar, reloads and undoes. They start at the recipes `left_knee_axle` and `right_knee_axle`.
+stands behind the bar, reloads and undoes, and presses Z with the ram drawn, swinging and easing back.
+`knee_ram_carry` picks the right axle up away from the leg, holds it turned for that leg, offers it from
+every spot on its walkway, and saves and reloads there. They start at the recipes `left_knee_axle` and `right_knee_axle`.
 `leg_clamp_handle` and `leg_clamp_handle_right` throw the leg clamps' sprung handle by
 mouse pulls: refusals, a short pull that springs back, release, grab and release again at
 the hip, (left) a throw back while the clamps run, and closing the right clamps at the

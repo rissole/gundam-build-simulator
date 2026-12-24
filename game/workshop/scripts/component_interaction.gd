@@ -294,6 +294,36 @@ func hold_at(uid: String, at: Transform3D) -> void:
 	body.add_collision_exception_with(game.player);game.player.add_collision_exception_with(body)
 	held_body = body
 
+## Kind -> its seats [owner, slot, degrees], for kinds with a seat that has
+## `hand_turn_deg`.
+var _turned: Dictionary = {}
+var _turned_for := -1
+
+## Degrees a part is held turned about the grip's upright, for the seat it goes
+## to next: the right leg's knee axle is the left's, come at from the other side,
+## so it is held the other way round (slot `hand_turn_deg`). The seat is the first
+## open one that is ready for it, else the first open one.
+func hand_turn(kind: String) -> float:
+	var assemblies: Dictionary = game.model.assemblies
+	if _turned_for != assemblies.size():
+		_turned_for = assemblies.size();_turned = {}
+		var kinds := {};var seats := {}
+		for owner in assemblies:
+			var slots: Dictionary = definition(owner).get("slots",{})
+			for sid in slots:
+				var accepts := str(slots[sid].get("accepts",""))
+				if slots[sid].has("hand_turn_deg"):kinds[accepts] = true
+				if not seats.has(accepts):seats[accepts] = []
+				seats[accepts].append([owner,sid,float(slots[sid].get("hand_turn_deg",0.0))])
+		for each in kinds:_turned[each] = seats[each]
+	var first := NAN
+	for seat in _turned.get(kind,[]):
+		var fitted: Dictionary = assemblies[seat[0]].slots
+		if not str(fitted.get(seat[1],"")).is_empty():continue
+		if definition(seat[0]).slots[seat[1]].get("requires",[]).all(func(sid):return not str(fitted.get(sid,"")).is_empty()):return seat[2]
+		if is_nan(first):first = seat[2]
+	return 0.0 if is_nan(first) else first
+
 ## Removing a fitted component into the hands needs the same reach and a clear
 ## sightline; the fitted component itself may stand in front of the connection.
 func removal_access(owner: String, sid: String) -> String:

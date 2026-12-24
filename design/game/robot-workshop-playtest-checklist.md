@@ -102,7 +102,11 @@ Not played by a person yet. To judge in play:
 - [ ] Does the rising ring sound good?
 
 Found on the way: the right knee axle was refused from its walkway ("hits the knee brace") because it
-is held back to front there. A held part may now be turned round in your hands before it goes in.
+is held back to front there. The knee axle is now held the other way round when it is the right leg's
+turn, wherever you pick it up. No other part changes.
+
+Also there without the ram: Z aimed at the seated left axle does nothing, because the aim finds the right
+leg's axle cap behind it. Aimed at the leg itself, Z works.
 
 Text, old → new:
 
@@ -112,7 +116,10 @@ Text, old → new:
   knee axle from the outward axle aisle." (right) → "Hold S to draw the ram back. Let go of S to swing."
 - New prompt: "Knee ram · Swing" (Hold E; the key reads S once held).
 - New refusals: "Drive the knee axle home first." (axle cap, leg rig); "Wait for the knee ram to fold
-  away."; "Let the knee ram land first." (Z during a blow); "Step back from the knee ram."
+  away."; "Step back from the knee ram."; "Let go of the knee ram first." and "Let the knee ram hang still first."
+  (Z while the ram is held or moving); "Move the knee axle retaining cap away from the knee ram." (names whatever is in your
+  hands as the ram comes over)
+- [ ] After the last swing S does nothing until you let it go. Does that feel right?
 
 ## Crane controls beside you — 2026-12-24
 

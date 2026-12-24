@@ -7,6 +7,8 @@ var game: Node
 var crouch_on := false
 ## Set by arrive(): keys still held from before do nothing until released.
 var _arriving := false
+## Keys a control was worked with, ignored until they and E are up (ignore_until_up).
+var _worked: Array = []
 const MOVE_KEYS = [KEY_W,KEY_A,KEY_S,KEY_D]
 
 func _init(workshop: Node) -> void:
@@ -70,7 +72,15 @@ func arrive(feet: Vector3, toward: Vector3) -> void:
 	var carried = EquipmentRegistry.carried_body(game)
 	if carried is WorkshopPart:carried.regrip()
 
+## A control that lets go by itself, its work done: the key it was worked with
+## moves nobody while E is still down, nor until it has been let up.
+func ignore_until_up(code: Key) -> void:
+	if code not in _worked:_worked.append(code)
+
+func _step(code: Key) -> float:return float(code not in _worked and movement_pressed(code))
+
 func physics(delta: float) -> void:
+	if not _worked.is_empty() and not movement_pressed(KEY_E):_worked = _worked.filter(movement_pressed)
 	if _arriving:_arriving = MOVE_KEYS.any(movement_pressed)
 	var rope = game.equipment.get_equipment("rope_access")
 	if rope!=null and rope.attached():
@@ -82,7 +92,7 @@ func physics(delta: float) -> void:
 		update_crouch(crouch_on,delta)
 		var standing: bool = game.desktop_input.standing()
 		if standing:game.jump_requested = false
-		var move = Vector2.ZERO if standing or _arriving else Vector2(float(movement_pressed(KEY_D))-float(movement_pressed(KEY_A)),float(movement_pressed(KEY_S))-float(movement_pressed(KEY_W))).normalized()
+		var move = Vector2.ZERO if standing or _arriving else Vector2(_step(KEY_D)-_step(KEY_A),_step(KEY_S)-_step(KEY_W)).normalized()
 		var direction = game.player.basis*Vector3(move.x,0,move.y)
 		var speed = 4.5 if movement_pressed(KEY_SHIFT) else 2.8
 		if game.crouched: speed = 1.5

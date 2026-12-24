@@ -24259,7 +24259,8 @@
             0
           ],
           "undo_requires_support": "crane_rigging",
-          "undo_to": "hands"
+          "undo_to": "hands",
+          "hand_turn_deg": 180
         },
         "cap": {
           "accepts": "lg-knee-cap",

@@ -60,6 +60,8 @@ def extend(assets, trial, kinds, left_leg, pelvis, canonical_parts, source_recor
                 slot["accepts"]=handed.get(original,original)
                 profile=slot.get("collision_shapes",all_parts.get(original,{}).get("collision_shapes",[]))
                 if profile:slot["collision_shapes"]=collision(profile)
+            # The same axle as the left leg's, come at from the other side.
+            if slot.get("accepts")=="lg-knee-axle":slot["hand_turn_deg"]=180
             if slot.get("requires_state",{}).get("machine")=="knee_ram":slot["requires_state"]["state"]={"right_leg":"home"}
             for key in ["target","target_position","target_offset","snap_position"]:
                 if key in slot:slot[key]=vector(slot[key])

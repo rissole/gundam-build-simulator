@@ -36,6 +36,9 @@ func run() -> void:
 		expect(eye.distance_to(own.grip_point()) < 2.35,"the drawn bar stays in reach (%.2f m)"%eye.distance_to(own.grip_point()))
 		seen.append(axle_seen())
 		var left: float = Ram.PROUD-rec.driven
+		var last: bool = left <= Ram.BLOW+Ram.LAST
+		# On the last swing S is down again before it lands, for one swing too many.
+		if last:late_s()
 		var hit: Dictionary = await swing()
 		pitches.append(hit.pitch)
 		print("BLOW %d drove %.3f after %.2f s at %.2f m/s, still after %.2f s"%[blow,hit.drove,hit.landed,hit.speed,hit.still])
@@ -48,13 +51,23 @@ func run() -> void:
 	for look in seen:expect(look.seen >= .3 and look.frame >= .9,"the axle is in view past the bar: %.0f%% of its free end, %.0f%% in frame"%[look.seen*100,look.frame*100])
 	expect(ram.home(leg) and is_equal_approx(axle_x(),seat()),"the axle ends on its seat and no further (%.4f m)"%(axle_x()-seat()))
 	expect(game.desktop_input.held_control().is_empty(),"home, the bar lets go of the player's hands")
-	driver.key(KEY_E,false)
+	var feet: Vector3 = game.player.global_position
+	await frames(40)
+	expect(game.player.global_position.distance_to(feet) < .02,"S held on after the last swing walks nobody (%.2f m)"%game.player.global_position.distance_to(feet))
+	driver.key(KEY_E,false);await frames(30)
+	expect(game.player.global_position.distance_to(feet) < .02,"nor with E let go, S still down")
+	driver.key(KEY_S,false);await frames(2);driver.key(KEY_S);await frames(12);driver.key(KEY_S,false);await frames(10)
+	expect(game.player.global_position.distance_to(feet) > .15,"pressed afresh, S walks")
 	row = await tracked()
 	expect(str(row.get("op","")) == "fit" and "cap" in row.get("slots",[]),"the manual goes on to the cap, got "+str(row))
 	var gone: float = await wait_ram(false)
 	expect(gone < 6.0 and ram.controls().is_empty(),"the ram folds away by itself in %.1f s"%gone)
 	gate(true)
 	finish_ram(tag())
+
+## S pressed again while the ram is on its way.
+func late_s() -> void:
+	await frames(20);driver.key(KEY_S)
 
 func tag() -> String:return "KNEE_RAM_INPUT"
 

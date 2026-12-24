@@ -5,6 +5,8 @@ extends "res://tests/kit/rig_input_section.gd"
 ## bore, holds E on the ram's bar and works S. Nothing here calls the machine's
 ## kit_* interface but to read it.
 const Ram = preload("res://scripts/knee_ram.gd")
+const PATH := "user://knee-ram-test.json"
+const Save = preload("res://scripts/workshop_save.gd")
 var ram: Node
 var rec: Dictionary
 var own: RefCounted
@@ -83,6 +85,27 @@ func axle_seen() -> Dictionary:
 			if hit.is_empty() or not hit.collider in [ram.rams[leg].bar,ram.rams[leg].beam]:seen += 1
 			if game.camera.is_position_in_frustum(p):frame += 1
 	return {"seen":float(seen)/all,"frame":float(frame)/all}
+
+## Written to disk with the bar drawn, then launched from it.
+func reload() -> void:
+	driver.stage_pose("at the bar",ram._stand(leg));await frames(2)
+	await take(ram,id,"before the reload","Swing");await draw(40)
+	var feet: Vector3 = game.player.global_position
+	var error: String = Save.new(game,PATH).write(game.save.snapshot())
+	expect(error.is_empty(),"the save writes with the bar drawn: "+error)
+	driver.key(KEY_E,false);driver.key(KEY_S,false)
+	game.free();await frames(2)
+	await launch(PATH)
+	expect(game.restored_save,"the save loads")
+	expect(is_equal_approx(rec.driven,Ram.BLOW) and is_equal_approx(axle_x(),seat()+Ram.PROUD-Ram.BLOW),"the axle is where the blow left it (%.3f m out)"%(axle_x()-seat()))
+	expect(ram.standing(leg) and own.still(),"its ram hangs ready over it")
+	expect(game.player.global_position.distance_to(feet) < .1,"the player stands where they saved")
+	Save.delete(PATH)
+
+func launch(path: String) -> void:
+	game = instantiate_workshop(self,{"save_path":path});await frames(8);game.set_paused(false)
+	game.save.path = "";game.save_path = ""
+	rail = game.equipment.get_equipment("leg_rail");driver = PlayerDriver.new(game);bind()
 
 func finish_ram(tag: String) -> void:
 	var passed = checks.all(func(check):return check.passed)

@@ -539,6 +539,7 @@ func placement_destination() -> Transform3D:
 func apply_carry_intent(body: WorkshopPart, delta: float) -> void:
 	var profile: Dictionary = model.definitions.assemblies[model.assemblies[body.get_meta("assembly_id")].definition].get("handling",{}).duplicate() if body.has_meta("assembly_id") else model.definitions.parts[body.kind].get("handling",{}).duplicate()
 	var grip_basis = PREP_BASIS if body.has_meta("assembly_id") else Basis.from_euler(AssemblyRuntime.vec(profile.get("rotation_degrees",[0,0,0]))*PI/180.0)
+	if not body.has_meta("assembly_id"):grip_basis = Basis(Vector3.UP,deg_to_rad(components.hand_turn(body.kind)))*grip_basis
 	profile["basis"] = grip_basis
 	if body.has_meta("assembly_id"):
 		profile["distance"] = profile.get("distance",1.25)
