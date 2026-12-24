@@ -1,0 +1,85 @@
+# The chest from single pieces: the split and its interfaces
+
+The chest is built as the sub-assemblies below. Each has a page (`NAME.md`), its pieces and pages in Python (`NAME.py`), a parts list made from that (`NAME.csv`) and two pictures.
+The standard is [build detail](../../../game/build-detail.md); the order and the approved look are on [the direction page](../direction.md). **Numbers here win** over a sub-assembly's own page; nobody
+changes one alone. Robot axes in metres: X to the robot's right, Y forward, Z up; `|X|` means both sides. "Floor" is the workshop floor: Z10.30 with the lift up, Z12.40 with it down.
+
+## The split
+
+| Name | What | Numbers | Built |
+| --- | --- | --- | --- |
+| `base` | Waist flange, feet, lower legs, ledges, spine legs, track, deck | CH-101..149 | On the lift, up: the flange is 1.0 m above the floor |
+| `mounts` | Four rubber mounts with their latches | CH-301..349 | Bench, then onto the base |
+| `skeleton` | Ribs, spine, shoulder beam, backpack rails, bands, front rail, lifting posts, lugs, front ties | CH-201..299 | On the lift, down |
+| `neck` | Neck mount: bridge box, fixed spoke, key | CH-351..399 | Bench, then the crane |
+| `dock` | Core dock; power from it to the waist, cockpit, shoulders, neck and backpack | CH-151..199 | On the lift, up, from behind, inside the finished skeleton |
+| `sockets` | Shoulder sockets, both sides | CH-801..849 | Bench, then the crane |
+| `hull` | Cockpit floor, wheels and their drive, cage, walls, roof | CH-401..599 | On the track in front of the lift |
+| `seat` | Pilot's seat and harness | CH-701..749 | Bench |
+| `controls` | The two sticks with their linkages; the pedals | CH-751..799 | Bench |
+| `door` | Cockpit's inner door, hinge, latch, seal; the three screens and their mounts | CH-601..699 | Bench, then the cockpit |
+| `intake` | Intake cartridge behind and with each ochre grille | CH-851..879 | Bench |
+| `hatch` | Sternum hatch, hinge, opener, catch | CH-881..899 | Bench |
+| `armour` | Chest front, top with collar, back plates | CH-901..949 | Stand beside the lift |
+| `belly` | Belly plates with rails and catches, under-chest panel, side covers | CH-951..979 | Bench and stand |
+
+**Order:** base → mounts → lift down → skeleton → neck → lift up, the whole skeleton in sight → dock → lift down → sockets → back plates → hull, seat, controls, door hung open → ride in → screens → door shut → ties
+→ chest front → intakes → hatch → top → lift up → side covers, belly. Bench work can be done at any time before it is needed.
+
+## Rules for everyone
+
+- **Hardware numbers are shared:** `H-ddlll` cap screw (H-12040 is M12 × 40), `W-dd` washer, `N-dd` nut, `D-ddlll` dowel or pin, `R-dd` spring ring for a shaft or bore, `OR-ddd` round seal, `P-ddlll` split pin, `G-01` grease nipple.
+  Use these thread sizes only: M6, M8, M10, M12, M16, M20, M24, M36. The same screw used in two places is one number: write `H-10025@hinge` for the second place.
+- **Fasteners:** each has its own piece and hole. A screw with a washer is two pieces. Yellow is only for what the player works or a screw head they look for.
+- **Left and right:** a mirrored piece that truly differs is `-L` and `-R`, and looks it. Design to avoid that.
+- **Seconds:** `kit.py` works them out; don't invent others. Long bench work is broken by a test, a first movement or a carry.
+- **Controls:** name what the hands do. Neighbouring pages differ, the kit checks it. Tools the player has: hands, torque wrench, mallet. A new tool needs a reason; so does a fixture. No levers.
+- **No gate that can't be obeyed.** Each page waits for what it names, and its `tell` line says what to do: "Fit the drive wheels first." Verb first, name the thing, no "it", no jargon the player hasn't seen, no axis words.
+- **What the player sees matters:** covers go on last, moving parts move by hand once before they close.
+
+## Interfaces
+
+**Base to skeleton.** Four lower legs end in a flat head, top face Z12.45, |X| 1.02..1.28, Y+0.89..+1.11 and Y−0.82..−0.60. On each stands a tenon, |X| 1.06..1.16, 0.08 deep about Y+1.00 and Y−0.71, to Z12.55, with a hole Ø0.04 along Y at (1.11, 12.50)
+for a taper pin. The ribs drop over the tenons; the pins are the skeleton's, and need an open way in along Y from in front (front pair) and behind (rear pair). The spine legs are |X| 1.08..1.32, Y−1.10..−0.82, and end at **Z12.70** with a flat head: two dowels Ø0.04 at |X| 1.20, Y−1.03 and −0.89, to Z12.76; two M24 threads at |X| 1.13 and 1.27,
+Y−0.96, 0.08 deep. The spine header sits on them.
+
+**Base to mounts.** Deck strip |X| 0.70..1.02, top Z12.40. A mount is within |X| 0.74..0.90 × 0.16 × Z12.40..12.50, centred at Y−0.30 and +0.70, with a release handle allowed out to |X| 1.00, Z12.40..12.49. It is held by two M12 threads in the deck at |X| 0.82, Y ±0.055 from the centre.
+
+**Mounts to hull.** The cockpit's ears are |X| 0.70..0.92, Y−0.40..+0.82, Z12.50..12.60 seated. It rolls in 0.05 higher and drops straight down at the end. Under each ear hangs a striker, a mushroom stud at (0.82, −0.30) and (0.82, +0.70): shank Ø18, head Ø30 × 8, tip at **Z12.47** seated. Nothing
+of a mount may be above Z12.50. The latch closes on the head by itself, holds against 0.1 m of upward pull, and lets go with one handle.
+
+**Base to hull.** Track |X| 0.58..0.69, top Z12.40, Y−0.50..+1.25. Rear wheels run at |X| 0.58..0.63, front at 0.64..0.69, radius 0.09, axle Z12.49 rolling and 12.44 seated. Dips 0.07 deep at Y−0.40 (inner lane) and Y+0.90 (outer lane). Between the lanes the deck over the dock is |X| ≤ 0.56, top Z12.47.
+It has to carry a person **before the dock is in**.
+
+**Base to dock.** The dock keeps [its own settled shape](../../backpack-and-power.md): |X| ≤ 0.56, Y−1.16..+0.72, Z11.43..12.45, and what the core slides into and locks on doesn't change. It stands on the flange top (Z11.40) on four shoes 30 mm thick, |X| 0.30..0.46, Y−0.60..−0.44 and +0.40..+0.56,
+each with one M20 thread in the flange at (0.38, −0.52) and (0.38, +0.48). It goes in from behind, straight along +Y, between the spine legs and under Z12.60, piece by piece or whole. Nothing of the base or skeleton is inside |X| 0.65, Z11.40..12.45 behind Y−0.60.
+
+**Skeleton.** Sizes are `FRAME`, `RIB`, `RIB_NOTCH`, `RAIL`, `BRACKET`, `LUG`, `POST`, `PADS`, `TIE`, `BACK_CATCH` in [chest_checks.py](../chest_checks.py) and `frame()` in [chest_pictures.py](../chest_pictures.py). The spine column ends at Z14.18 under the beam. The beam is |X| ≤ 1.70, Y−1.10..−0.65, Z14.18..14.62; beyond |X| 1.53 only its rear
+half stays (Y−1.10..−0.88), with four holes for M24 a side at |X| 1.57 and 1.66, Z14.27 and 14.53, bolted from behind.
+
+**Skeleton to neck.** The neck mount's foot stands on the beam: |X| ≤ 0.48, Y−0.95..−0.65, top of beam Z14.62, a cross key 0.04 × 0.02 deep along X at Y−0.80, and four M24 threads in the beam at |X| 0.16 and 0.38, Y−0.90. The bridge box is |X| ≤ 0.48, Y−0.95..+0.48, Z14.85..15.34, flange Ø0.88 to Z15.40, spoke Ø0.40, keyed pilot Ø0.32 to Z15.58, wiring
+bore Ø0.12 right through to the underside. The head bolts on with four M24 at |X| 0.27, Y±0.27 ([head](../../../head.md)). The cockpit passes under it: nothing below Z14.85 in front of Y−0.62.
+
+**Skeleton to sockets.** The [shoulder specification](../../../arms/shoulder-and-upper-arm.md) owns the socket: root |X| 1.53..2.10, Y−0.52..+0.30, Z14.10..14.72; tongue |X| 1.53..1.70, Y−0.88..−0.52, Z14.18..14.62, tapped M24 at the four places above. It slides straight in from the side.
+
+**Hull.** Outside |X| ≤ 0.70, Y−0.55..+1.00, Z12.55..14.75; inside |X| ≤ 0.58, Y−0.43..+0.92, Z12.67..14.63. Front opening |X| ≤ 0.48, Z13.00..14.40. Side openings Y−0.40..+0.85, Z13.30..14.45. The pilot's room, |X| ≤ 0.50, Y−0.35..+0.85, Z12.75..14.50, stays free of structure. Built where the ride starts, 3.60 further forward and 0.05 higher (floor Z12.40).
+
+- **Seat:** four M12 threads in the floor (Z12.67) at |X| 0.20, Y−0.28 and +0.26. Seat within |X| 0.29, Y−0.42..+0.44, Z12.67..14.45, pan top Z12.95; helmet centre (0, −0.12, 14.24), radius 0.15.
+- **Sticks:** on the inside of each low side wall a rail, |X| 0.56..0.58, Z12.97..13.07, with M10 threads at Y−0.05 and +0.35, Z13.02. Stick unit |X| 0.32..0.56, Y−0.18..+0.50, Z12.92..13.50, grip at (0.40, +0.32, 13.42) upright. Both sticks move 15° forward and back about an axis along X, nothing else moves the cockpit.
+- **Pedals:** four M10 threads in the floor at |X| 0.25, Y+0.58 and +0.84. Unit |X| ≤ 0.29, Y+0.52..+0.90, Z12.67..13.02; heels at (0.16, +0.78, 12.77).
+- **Side screens:** groove along the sill top, |X| 0.645..0.665, 20 mm deep; two strikers under the lintel (Z14.45) at |X| 0.655, Y−0.15 and +0.60. Screen within |X| 0.59..0.69, Y−0.39..+0.84, Z13.28..14.44; fitted from inside.
+- **Inner door:** two hinge seats on the front face (Y+1.00), |X| 0.30..0.46, Z14.43..14.51, two M10 threads each at |X| 0.34 and 0.42, Z14.47; hinge axis (Y+1.03, Z14.44). Two strikers on the front face under the opening at |X| 0.36, Z12.94, standing out to Y+1.03. Door within |X| 0.50, Y+0.92..+1.10, Z12.90..14.52,
+  opening 90° up; the main screen on its inside, |X| ≤ 0.42, Z13.35..14.00.
+- **Power:** one connector each side, facing out, at (0.70, +0.20, 13.10), Ø0.08.
+
+**Power.** Sockets for the backpack at (±0.35, −1.12, 12.82), Ø0.12, in the header's rear face; waist tails end at (±0.80, 0, 11.15) as [settled](../../chest-and-cockpit.md). Cables never cross the core's way in (|X| 0.65, Z11.30..12.60, behind Y−1.15) or the cockpit's (|X| 0.98, Z12.45..14.85).
+
+**Chest front.** `FRONT`, `HOOKS`, `HOOK_LIP`, `FRONT_BOLTS`, `INTAKE` in chest_checks.py. The two bolts of a side are in its back wall (Y+1.12..+1.20), reached through the open intake. The intake cartridge then fills the opening from Y+1.35 to 0.05 proud of the front skin, |X| 1.46..2.06, Z13.62..14.58, and presses in along Y.
+
+**Hatch.** Opening |X| 0.56, Z12.90..14.50 in the tunnel of the chest front, face at Y+2.00..2.12. Hinge axis along X at (Y+2.12, Z14.60), leaning 4°, opens 94° to level. The tunnel carries the hinge lugs |X| 0.42..0.56 and two strikers on its sill at |X| 0.30, Z12.90, Y+2.00.
+
+**Top, back plates, belly, covers:** "Settled here" on the direction page and the same names in chest_checks.py.
+
+## The files
+
+`python3 design/torso/chest/parts/NAME.py draw` checks one; [kit.py](kit.py) explains how to write it. Each piece is solid shapes with holes, its way in, what holds it and what it does; the kit builds the thing in order and moves every piece along its way in against what is already there.
