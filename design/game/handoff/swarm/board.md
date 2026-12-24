@@ -18,7 +18,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | P1 power core: concept sheets | Look | accepted with listed errors; on the user's page | `87ef52ff` | the user |
 | P2 power core: build and controls, for checkpoint 1 | Build Sequence | accepted for the user's page; not modelled: coil ribs and slot walls are the breakdown's to settle | `swarm/P2` | the user |
 | L2 turning the leg over | Integration | accepted, on main (batch 2); four small refusals go to L1b slice 2 | `a394415c` | |
-| [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | plan done (`L3-plan.md`); slice 1 running with the four bolts every option keeps. [Bolting measured](L3-bolts.md): walkways LOW, stop at roll 78, all eight bolts from the right walkway, a landing catch on the model. Asked the user on the artifact "Engine cradle bolts" (one yes/no, 2026-12-25). Nothing merges before their answer | `a8d8f3f9` | the user: cradle bolts |
+| [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | slice 1 (crane trip) built and green on `swarm/L3`, not reviewed; paused for the user's yes on [the bolts](L3-bolts.md) (artifact "Engine cradle bolts"). On yes: eight bolts at roll 78 with walkways LOW, catch from Modelling, stage and page rework, slice 2, then one review and `stage_sequence_test` | `31651cc8` | the user: cradle bolts |
 | L4–L9 | Integration | waiting | | L3, then the plan's order; L4 onwards needs the storage choice |
 
 ## Slots on this Mac
@@ -50,6 +50,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 - **Batch 2 is on main** (2026-12-25): M1, L2, F2, F4, F5, P1, P2.
 - **Core page is with the user** (2026-12-25): artifact "Power core direction", three questions: core yes/no, clamps A/B, storage A/B/C. No answer yet;
   silence is not a yes. The core breakdown waits for 1 and 2, L4 for 3.
+- **L3 to check when it resumes:** some head, core and backpack crane stops against LG-440's store (the clearance test skips them); old
+  saves with shells already on; with the leg raised the tower button says "Drive the leg cart to the bay first." while the cart refuses.
 - **L2 follow-ups:** the roll ring is a plain full circle, not the kit's arc the user approved: show it on a look page.
   `turnover.md` needs its new positions (ring worked from the left, wheel 0.24 m out of the aisle on a drive housing). L3: building
   is only allowed with the leg lowered and front up. The right leg's turnover hasn't been run.
