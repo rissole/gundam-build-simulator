@@ -1,0 +1,51 @@
+Repaint the first image, a plain block drawing of a page, as a finished industrial-design concept
+sheet, 1536×1024. The first image fixes the page: keep the position, size, angle, outline and number
+of every solid, every view, panel, label, leader and dimension. The blocks are placeholders for
+surface only. Never move an outline, add a view, add a piece or close an open side.
+
+The object is the sealed power unit of an 18-metre industrial robot, our own design: a heavy plain
+drum about as long as a person is tall. It should look like a machine a crew maintains: thick,
+dense, precisely made. All detail is CUT IN, never raised: deep straight grooves, chamfered edges,
+hex bolts sunk flush in wells. The drum stays a true smooth cylinder in outline.
+
+Materials. Shell: thick satin warm off-white #D2C8BC plate, a few deep panel grooves, light edge
+wear. Ring, rails and the heart's ends: machined gunmetal #4C4C4B. Coils: solid rings of dull
+heavy copper, flat windings running round the ring in tight even turns, held by three thin dark straps.
+Safety ochre #D4861D only on the pins and the small lifting pads. One or two tiny plain red #C2332A
+bars at most. The heart's cell: a thick amber glass tube sitting deep behind six straight dark metal
+bars and three hoops, flush with the metal ends, lit from inside like hot metal seen through a furnace
+window.
+
+White page, thin navy frame with small registration crosses, bold dark title over a small tracked
+subtitle, technical capitals, thin blue leaders ending in a dot on the named part. Crisp render, soft
+studio light. No known robot or character design, no logo, emblem or symbol, no people, no workshop,
+no scenery, no extra pipes or cables. Print only the text in the first image, only where it stands
+there, spelled exactly.
+
+Two dark charcoal picture panels on the white page. The user has never seen this machine: this
+picture is the moment they push its glowing heart home.
+
+LIGHT, the point of the sheet. The amber cell is the only bright thing in either panel. Soft, low, cool
+studio light shows everything else clearly but quietly, so off-white reads as shaded off-white and
+the dark ring still stands clear of the background. The glow is warm, steady and contained: brightest
+in the middle of the glass, deeper amber at the bars. It spills only onto what is close: the inner
+faces of the nearest coils, the inside of the shell, the bore of the ring. It fades before the far
+end. No rays, halo, flare, sparks, smoke, lightning, plasma or white-hot centre. Heavy, not magic.
+
+LEFT PANEL, "HALF IN": the drum lies on a low dark cradle of two rails and four short posts with
+dark rubber pads, on a plain dark floor. The whole near side and the top are OPEN: no panel, no lid. You look
+straight in at four copper coils standing upright in slots in the off-white bottom shell, with the
+off-white far panel behind them and a flat off-white disc closing the right end. One line of four
+square dark leads runs along the coils' near shoulder to the right end. At the left end is the heavy dark
+ring. The heart, a dark-ended cylinder with the caged amber cell in its middle, is part way through
+the ring from the left. The glow shows in two places: a wide band just outside the ring and a clear
+window between the first and second coils. The heart's plain dark front end shows between the second and
+third coils; the last two coils are empty. Six ochre pins fan out like spokes from the heart's dished
+back, leaning slightly back, each a thick sleeve with a thinner rod out of its end.
+
+RIGHT PANEL, "DOCKED": the same core seen from behind, home in a dark square opening in the robot's back,
+among plain dark plates. The ring sits flush: four equal quarters, a notch at each diagonal joint, one big
+dark hex bolt at top, bottom, left and right. Eight short curved slots round the middle let a DIM amber
+light out from deep inside, much weaker than the left panel. In the centre is the heart's dark dished
+back with its six short ochre pins folded flat inside it. One small ochre pad with two bolts bridges
+the top of the ring and the heart.
