@@ -5,7 +5,7 @@ extends "res://tests/kit/rig_input_section.gd"
 ## bore, holds E on the ram's bar and works S. Nothing here calls the machine's
 ## kit_* interface but to read it.
 const Ram = preload("res://scripts/knee_ram.gd")
-const PATH := "user://knee-ram-test.json"
+var PATH := "user://knee-ram-test-%d.json" % OS.get_process_id()
 const Save = preload("res://scripts/workshop_save.gd")
 var ram: Node
 var rec: Dictionary
