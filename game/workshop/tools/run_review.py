@@ -1,7 +1,7 @@
 """One command for a branch review (design/game/review-process.md).
 
     python3 game/workshop/tools/run_review.py                 # main...HEAD
-    python3 game/workshop/tools/run_review.py 698f287^..96f8e0a
+    python3 game/workshop/tools/run_review.py cefee60^..b7e1c17
     python3 game/workshop/tools/run_review.py --no-regressions # data rules and the plan only
 
 From a git range it works out what changed and runs, in order:

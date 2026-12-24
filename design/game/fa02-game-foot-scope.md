@@ -143,7 +143,7 @@ it until the models stop changing.
      for FA-400–404 today, so the right foot shows no FA-02 shells.
    - **Poses:** `R-` sources mirror the posed left sources, because the poses
      are applied before mirroring. The right pitch actuator already does this.
-   - `R-FA-300__001` already mirrors: a5cc98a stopped `make_leg_context`
+   - `R-FA-300__001` already mirrors: 6ba8713 stopped `make_leg_context`
      drawing it a second time, 1.06 m off. Any new right-foot context needs the
      same check: the prepared foot body draws it, not the context loop.
 7. **Models still to make** (Astra runs, outside this generator work):

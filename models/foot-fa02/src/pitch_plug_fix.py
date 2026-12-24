@@ -176,7 +176,7 @@ done(bar.data)
 # ---------------------------------------------------------------- face materials
 # actuator_fix.remap (fix pass) cleared the material slots after setting the face indices; Blender 5
 # resets them on clear, so 15 actuator meshes came out all on slot 0. Restore each face's material
-# from the 06b scene (git 4b77564) by nearest face in mesh space (normal-matched within 1 mm), with
+# from the 06b scene (git 4b77564, only in the pre-2026-12-24 backup bundle) by nearest face in mesh space (normal-matched within 1 mm), with
 # the fix pass's swaps; faces the fix pass or this script added take their nearest original face.
 import subprocess, tempfile
 from mathutils.bvhtree import BVHTree as _BVH

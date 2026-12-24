@@ -162,12 +162,12 @@ list only shrinks. `tests/test_geometry_review.py` (routine) checks the rules
 on hand-made snapshots.
 
 Proofs (2026-12-23, `git worktree` of the old commits with these two tools
-copied in): placement fails F01 at `46f8c62` (5 of 28 stand samples accepted,
+copied in): placement fails F01 at `7216fe2` (5 of 28 stand samples accepted,
 "Blocked. Pull it clear first.") and passes on main (28 of 28); walk fails
-`hip_frame` at `66e8ced` (both hip gallery decks unreached: the east had no
-stair, the west box steps) and passes them at `69385ca`, where it still fails
+`hip_frame` at `901a51a` (both hip gallery decks unreached: the east had no
+stair, the west box steps) and passes them at `f02753e`, where it still fails
 the leg walkway stairs (a ram stub 0.2 m up through the stair head, fixed by
-the platform kit `cba7961`); mechanism reports a block injected into the foot
+the platform kit `78efdc4`); mechanism reports a block injected into the foot
 roll handle's path (`--geo-inject=handle` on the snapshot script).
 
 It does not judge looks, feel, wording or design intent, whether a person

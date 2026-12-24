@@ -2,7 +2,7 @@
 
 How the leg rig turns the leg over (T01–T04), what works today and which controls it
 needs. Measured 2026-12-24 in the headless game with the left leg built, main at
-252b490. Not built and not played.
+2c833ea. Not built and not played.
 
 ## Why it is needed
 

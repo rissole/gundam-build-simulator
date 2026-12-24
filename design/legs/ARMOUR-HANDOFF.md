@@ -1,6 +1,6 @@
 # Left leg armour: handoff
 
-Branch `worktree-agent-ab95657c42832031e`, rebased on `main` 1a067e6 (knee ram). Not merged.
+Branch `worktree-agent-ab95657c42832031e`, rebased on `main` 6930550 (knee ram). Not merged.
 
 **Next:** the front thigh plate LG-200, the last thigh pair LG-260-A/B (waits for the user's answer below), then the knee and calf plates.
 

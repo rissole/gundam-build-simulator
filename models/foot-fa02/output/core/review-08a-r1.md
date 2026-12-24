@@ -1,6 +1,6 @@
-# Review 08a r1: FA-02 ankle core (Astra e7a216b + Opus 1e03b99)
+# Review 08a r1: FA-02 ankle core (Astra bd14d74 + Opus a56a095)
 
-Fresh reviewer, 2026-12-22. Snapshots: `git show 1e03b99:` of `foot-fa02.blend` and `actuators.blend`. Renders are headless EEVEE with square pixels. Scratch evidence is in `scratchpad/reviews/foot-08a/`: the `c_*.png` renders and the `rc/` scripts. Units are mm, left foot, +X inner, +Y forward, +Z up, C (0, 0, 1000).
+Fresh reviewer, 2026-12-22. Snapshots: `git show a56a095:` of `foot-fa02.blend` and `actuators.blend`. Renders are headless EEVEE with square pixels. Scratch evidence is in `scratchpad/reviews/foot-08a/`: the `c_*.png` renders and the `rc/` scripts. Units are mm, left foot, +X inner, +Y forward, +Z up, C (0, 0, 1000).
 
 **Verdict: fixes first.** The ring, the adapter, the clevises and both pin stacks are well built, match the spec, and sweep clean over 861 poses. Service fails in three places: A's keeper can't come off, the pitch actuator can't be seated or removed while B is bolted, and the upper plate's lift hits B. Two material slips also need correcting.
 

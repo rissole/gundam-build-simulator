@@ -44,3 +44,9 @@ models/leg-lg01/output/frames/
 
 # Astra run scratch (renders, probes); outputs/src/NOTES are kept
 models/*/work/
+
+# Model review renders stay local. To keep one that a document links to: git add -f <file>
+models/*/output/**/round-*/**/*.png
+models/*/output/**/round-*/**/*.jpg
+models/*/output/rounds/**/*.png
+models/*/output/rounds/**/*.jpg

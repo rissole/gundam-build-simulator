@@ -1,7 +1,7 @@
 # Hip front armour (Astra 13Lb), re-review after the round-1 fixes
 
 2026-12-21 · Reviewer: the same independent Opus agent as [round 1](review-r1.md) ·
-Commit f7b96c0 · Renders from the 13Lb `snapshot.blend` only (headless Cycles, square
+Commit d5596cf · Renders from the 13Lb `snapshot.blend` only (headless Cycles, square
 pixels). The scene now includes the 14La rear armour and its stand-ins.
 
 **Verdict: accept for the look demo at 4, with one fix required before the hip build

@@ -1,6 +1,6 @@
-# Review 08a r2: FA-02 ankle core after the r1 fixes (b69cb57)
+# Review 08a r2: FA-02 ankle core after the r1 fixes (141c1e6)
 
-Same reviewer as r1, 2026-12-22. Snapshots: `git show b69cb57:` of `foot-fa02.blend` and `actuators.blend`. Renders are headless with square pixels. Scratch evidence is in `scratchpad/reviews/foot-08a-r2/`: `sheet_r2.png`, the `c_*.png` renders and the `rc/` scripts. Units are mm, left foot, +X inner, +Y forward, +Z up.
+Same reviewer as r1, 2026-12-22. Snapshots: `git show 141c1e6:` of `foot-fa02.blend` and `actuators.blend`. Renders are headless with square pixels. Scratch evidence is in `scratchpad/reviews/foot-08a-r2/`: `sheet_r2.png`, the `c_*.png` renders and the `rc/` scripts. Units are mm, left foot, +X inner, +Y forward, +Z up.
 
 **Verdict: accepted at 4.** All five r1 fixes are in and measured. The notch deviation (Y 170 rather than 220) is correct. Nothing must be fixed.
 

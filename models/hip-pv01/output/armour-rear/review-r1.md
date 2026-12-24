@@ -1,7 +1,7 @@
 # Hip rear armour (Astra 14La), round 1: independent visual review
 
 2026-12-21 · Reviewer: fresh Opus agent, standing in for the designer ·
-Asset: `models/hip-pv01/output/hip-pv01-armour-rear.glb` (commit b15095b) ·
+Asset: `models/hip-pv01/output/hip-pv01-armour-rear.glb` (commit 0e78b38) ·
 Renders from `snapshot.blend` only (headless Cycles, square pixels). The front guards
 are excluded; they are under rework in 13Lb.
 

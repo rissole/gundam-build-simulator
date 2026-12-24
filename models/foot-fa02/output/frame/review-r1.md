@@ -2,7 +2,7 @@
 
 2026-12-21. A fresh reviewer who did not see the brief, notes, source or logs.
 
-**Scope:** the 59 objects of Astra run 07a (commit ad89b73):
+**Scope:** the 59 objects of Astra run 07a (commit b0b7dc7):
 
 - FA-100-A/B rear rails, FA-101 rear crossmember, FA-102 front crossmember with fixed hinge lugs;
 - FA-103-L cradle;

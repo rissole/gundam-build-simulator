@@ -1,8 +1,8 @@
 # FA-02 07c review r2: junction box and wiring after the Opus fix pass
 
-**Commit:** dcdb88d. **Reviewer:** same reviewer as r1, 2026-12-22.
+**Commit:** ec35c83. **Reviewer:** same reviewer as r1, 2026-12-22.
 
-**Snapshot.** The snapshot folder named in the request didn't exist, so I made it myself with `git show dcdb88d:` of `foot-fa02.blend` and `actuators.blend`, in `scratchpad/reviews/foot-07c-r2/`. Every render and measurement comes from that copy.
+**Snapshot.** The snapshot folder named in the request didn't exist, so I made it myself with `git show ec35c83:` of `foot-fa02.blend` and `actuators.blend`, in `scratchpad/reviews/foot-07c-r2/`. Every render and measurement comes from that copy.
 
 **What I read and ran:**
 - The 07c section of NOTES, including its "07c fix" subsection.
@@ -85,9 +85,9 @@ The checker printed PASS.
 
 ### Actuator face materials: restored correctly
 
-I took per-face material areas and compared them with the commit just before 201bffa. The fix pass's material renames apply: K.Chrome and K.Bronze → K.Steel, K.Ochre → K.Grey.
+I took per-face material areas and compared them with the commit just before 88997fb. The fix pass's material renames apply: K.Chrome and K.Bronze → K.Steel, K.Ochre → K.Grey.
 
-| Mesh | Restored (dcdb88d) | Before 201bffa | Read |
+| Mesh | Restored (ec35c83) | Before 88997fb | Read |
 | --- | --- | --- | --- |
 | FA-510 ×3 barrels | K.Frame 95–96 %, K.Gap 1.9–2.6 %, K.Steel 1.6–2.1 %, K.Grey 0.3 % | same, plus a 12-face ochre tick now gone | dark body, steel clamp bands, dark gap rings, grey windows |
 | FA-518 ×3 rods | K.Steel 95–97 %, K.Gap 3–5 % | Chrome / Gap, same split | satin rod with gap grooves |
@@ -97,7 +97,7 @@ I took per-face material areas and compared them with the commit just before 201
 
 The renders confirm it (`r2_mat_pitch_base.png`, `r2_mat_pitch_rod.png`, `r2_mat_roll.png`, `r2_mat_fwd.png`): the bands and gap rings read correctly on all three actuators.
 
-**Correction to my own fix re-check.** That re-check passed "satin rods, no visible bronze or ochre". I checked each object's material-slot list, not which material each face actually uses. In the 201bffa snapshot every one of these meshes was 100 % slot 0, so the bands and gap rings were missing, and I missed it.
+**Correction to my own fix re-check.** That re-check passed "satin rods, no visible bronze or ochre". I checked each object's material-slot list, not which material each face actually uses. In the 88997fb snapshot every one of these meshes was 100 % slot 0, so the bands and gap rings were missing, and I missed it.
 
 **Housekeeping, optional.** `pitch_plug_fix.py` also gave the six reference objects `FA-528__00n__*_End_sensor_*` in the `context` collection duplicate "Frame.001" and "Indicator.001" slots. These objects are not exported.
 

@@ -1,6 +1,6 @@
-# Review 08b r1: FA-02 ankle mounts and stops (0623354, e05897c, c605995)
+# Review 08b r1: FA-02 ankle mounts and stops (0a0e182, 129f65f, 2ba9e39)
 
-Fresh reviewer, 2026-12-22. Snapshots: `git show c605995:` of `foot-fa02.blend` and `actuators.blend`. Renders are headless with square pixels. Scratch evidence is in `scratchpad/reviews/foot-08b/`: `sheet_m.png`, `sheet_e.png`, `author_sheet.png` and the `rc/` scripts. Units are mm, left foot, +X inner, +Y forward, +Z up, C (0, 0, 1000), H (0, 1340, 350).
+Fresh reviewer, 2026-12-22. Snapshots: `git show 2ba9e39:` of `foot-fa02.blend` and `actuators.blend`. Renders are headless with square pixels. Scratch evidence is in `scratchpad/reviews/foot-08b/`: `sheet_m.png`, `sheet_e.png`, `author_sheet.png` and the `rc/` scripts. Units are mm, left foot, +X inner, +Y forward, +Z up, C (0, 0, 1000), H (0, 1340, 350).
 
 **Verdict: the models are accepted at 4.** Two documentation fixes are required before 08b closes: a bearing rating in the spec, and stale build-step text and access directions. No model changes are needed.
 
