@@ -2,6 +2,8 @@
 # Runs on every push to main and swarm/** branches. By hand (named diagnostics):
 #   gh workflow run tests.yml --ref swarm/<packet> -f diagnostics="stage_sequence_test"
 # There is no pull_request trigger, so forks can't start it.
+# Costs nothing while the repo is public and runs-on stays a standard runner (never a
+# "larger runner"). Logs are kept 3 days and only where needed: artifacts share 500 MB.
 name: Workshop tests
 
 on:
@@ -48,7 +50,7 @@ jobs:
         with:
           name: logs-routine-${{ matrix.part }}
           path: game/workshop/verification/regressions-*/
-          retention-days: 7
+          retention-days: 3
 
   review:
     if: ${{ github.event_name == 'push' && github.ref != 'refs/heads/main' }}
@@ -67,7 +69,7 @@ jobs:
         with:
           name: logs-review
           path: game/workshop/verification/
-          retention-days: 7
+          retention-days: 3
 
   diagnostics:
     if: ${{ inputs.diagnostics }}
@@ -85,4 +87,4 @@ jobs:
         with:
           name: logs-diagnostics
           path: game/workshop/verification/diagnostics-*/
-          retention-days: 7
+          retention-days: 3

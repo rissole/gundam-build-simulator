@@ -30,6 +30,23 @@ cases in `FULL_MESHES` (`tools/test_inventory.py`: `visual_models_test`,
 `parts_hall_test`) keep the full path, as do diagnostics and direct launches
 (2026-12-22: 201 → 162 s CPU over the routine cases run one at a time).
 
+## On GitHub
+
+`.github/workflows/tests.yml` runs on every push to `main` and `swarm/**`: the routine cases
+in five parts side by side (`run_regressions.py --shard 1/5` … `5/5`), and on `swarm/**` also
+`run_review.py origin/main...HEAD --no-regressions`. It uses the same Godot version as the Mac.
+
+```sh
+git push -u origin swarm/<packet>
+game/workshop/tools/ci_result.sh          # in the background: waits, prints result and failures
+gh workflow run tests.yml --ref swarm/<packet> -f diagnostics="stage_sequence_test"   # by name only
+gh run download <run> --dir <scratch>     # a failed part's logs, kept 3 days
+```
+
+A test that fails only there is still a failure: Linux and a slower machine have already
+exposed one timing bug that the Mac hid. Times there don't count against the 60 s warning.
+Free limits and what to push: [swarm plan](../../../design/game/christmas-swarm-plan.md#tests-on-github).
+
 ## Branch review: run_review.py
 
 `python3 game/workshop/tools/run_review.py [RANGE]` (default `main...HEAD`) is

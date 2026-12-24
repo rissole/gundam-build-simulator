@@ -11,7 +11,7 @@ for _ in $(seq 12); do
 done
 [[ -n "$run" ]] || { echo "No test run for $sha. Is it pushed, on main or a swarm/ branch?"; exit 2; }
 status=0
-gh run watch "$run" --interval 20 --exit-status >/dev/null 2>&1 || status=$?
+gh run watch "$run" --interval 60 --exit-status >/dev/null 2>&1 || status=$?
 gh run view "$run" --json conclusion,url,jobs --jq '"\(.conclusion) \(.url)", (.jobs[] | "  \(.conclusion)  \(.name)")'
 if [[ $status != 0 ]]; then
   gh run view "$run" --log-failed | cut -f3- | sed -E 's/^[0-9TZ:.-]+ //' | grep -E '^(FAIL|  |REGRESSIONS|DIAGNOSTICS|Error)|ERROR' | head -60 || true

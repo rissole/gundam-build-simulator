@@ -119,11 +119,11 @@ Lessons from those runs:
 ## Quota handling
 
 - **Check before every launch:** `python3 models/tools/codex_run_stats.py --quota`.
-  Launch only if the 5 h headroom is at least 1.5× the run's size estimate and
+  Launch only if the headroom is at least 1.5× the run's size estimate and
   the weekly headroom covers the planned queue. Otherwise schedule the launch
   for the reset time it prints.
-- **Use the Plus account only** (user decision, 2026-12-20). Run one Astra job at
-  a time: kit and reference ran in parallel and took 31 points in 12 minutes.
+- **Use the $100 plan** (since 2026-12-24; it replaces the Plus-only rule). Start with one
+  Astra job at a time, because this Mac's processor is the limit.
 - **After a cut-off:**
   - If the remaining work is short (about 20 steps or fewer) and the context is
     under 120k, resume the thread: `codex-swap exec resume … <thread_id>` with

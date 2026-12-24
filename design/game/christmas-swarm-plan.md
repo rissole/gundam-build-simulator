@@ -13,10 +13,10 @@ hands-on build and a tidy workshop.
 
 | Role | Model | Owns (only writer) | Delivers |
 | --- | --- | --- | --- |
-| **Coordinator** | Opus, xhigh | `workshop-state.md`, the playtest checklist, the board, merges to main | Priorities, Astra queue order, conflict rulings, questions to the user |
+| **Coordinator** | Opus, xhigh | `workshop-state.md`, the playtest checklist, the board, merges to main, launching Astra | Priorities, Astra queue order, conflict rulings, questions to the user |
 | **Look** lead | Opus, xhigh | `design/visual-design/`, component concept sheets | Sheets the user has approved, and a look check on every finished model |
 | **Build Sequence** lead | Opus, xhigh | The component documents and CSVs, `rig-redesign/` | Build order, part interfaces, what each rig must hold, the control for each step |
-| **Modelling** lead | Opus, xhigh | `models/`, all Astra runs | Accepted `.blend` and GLB files that match the sheet and the interfaces |
+| **Modelling** lead | Opus, xhigh | `models/`, all Astra briefs | Accepted `.blend` and GLB files that match the sheet and the interfaces |
 | **Workshop** lead | Opus, xhigh | `author_workshop_blockout.py`, `workshop-layout.json`, `workshop_zones.py`, layout documents | Placement, walkways, crane routes, storage |
 | **Game Integration** lead | Opus, xhigh | The rest of `game/workshop/` | Playable steps, working rigs, manuals, tests |
 | **Reviewers** | Opus | Nothing | A verdict on one branch or packet |
@@ -74,10 +74,33 @@ A handoff is a **commit hash and a file path**, never a chat summary. Packets li
   control between steps ([controls](rig-redesign/controls.md)).
 - **Board:** `design/game/handoff/swarm/board.md` in the main checkout, written only by the
   coordinator. One line per packet: owner, state, commit, blocked on.
-- **Worktrees:** one branch and worktree per packet. A `.blend` can't be merged, so one job
-  edits each file at a time.
+- **Worktrees:** one branch, `swarm/<packet>`, and one worktree per packet. A `.blend` can't be
+  merged, so one job edits each file at a time. At most eight worktrees at once (about 0.8 GB
+  each); the coordinator removes each one after its merge.
 - **Merging:** the coordinator merges in batches and runs `stage_sequence_test` once per
-  batch. Expensive diagnostics still need the user's request.
+  batch, [on GitHub](#tests-on-github). Expensive diagnostics still need the user's request.
+
+### Tests on GitHub
+
+The user chose this on 2026-12-24 so testing no longer queues on this Mac. Pushing a
+`swarm/**` branch runs every routine test in five parts side by side, plus the text rules and
+geometry review ([how it works](../../game/workshop/tests/TESTING.md#on-github)).
+
+- **While building:** run only the few cases you are changing on the Mac, with `--only`.
+- **When a step works:** commit, push the branch, and start `game/workshop/tools/ci_result.sh`
+  in the background. It prints only the result and the failures, then wakes you.
+- **Before review:** the pushed commit's run must be green. The reviewer reads that run and
+  doesn't repeat it.
+- **Merge batch:** the coordinator pushes the batch as `swarm/merge-<n>`, runs
+  `stage_sequence_test` on it by name, and moves main only when both are green.
+- **Stay inside GitHub's free limits** (checked 2026-12-24). Minutes are free on a public repo's
+  standard runners. At most 20 jobs run at once and a push uses six, so about three branches
+  test together and the rest queue. Push when a step works, not after every edit; a new push
+  cancels that branch's older run. Never use larger runners, raise a storage limit, add a
+  payment method or make the repo private, which would end the free minutes.
+- **The repo is public.** Leads push only their own `swarm/` branch, never main, and never force
+  another branch. No personal details, logins or tokens in commits, briefs or logs. The
+  coordinator deletes each branch on GitHub after its merge.
 
 ## Real limits
 
@@ -90,8 +113,9 @@ A handoff is a **commit hash and a file path**, never a chat summary. Packets li
   Parallel jobs must edit different `.blend` files. No run starts with an open interface
   question.
 - **This Mac.** It has 16 GB of memory and 8 cores, so with more Astra it is likely the next
-  limit. Start with one Blender job and two Godot runs at a time across the whole swarm, booked
-  on the board. Try a second Blender job in the pilot, and keep it only if timings stay normal.
+  limit. Full test runs go [to GitHub](#tests-on-github). Here, start with one Blender job and two
+  short Godot runs at a time across the whole swarm, booked on the board; the user playing the
+  game counts as one. Try a second Blender job in the pilot, and keep it only if timings stay normal.
 - **The user's time.** See [Keeping the user in the loop](#keeping-the-user-in-the-loop).
 
 ## Token rules
@@ -137,6 +161,8 @@ pilot, `--days N` gives turns, average context and spend per role for adjusting 
 
 - The hip end (H01–H03) is reviewed and merged, and no other branch is open.
 - No other session is writing to the repo.
+- The coordinator is a fresh session, started from a one-page handoff.
+- The test workflow is green on `main`.
 - Done 2026-12-24: [leg lessons](#what-the-leg-taught-us), the Astra quota, agent definitions.
 
 ### The leg lane
@@ -153,7 +179,9 @@ model notes: [handoff](../legs/model-briefs/HANDOFF.md).
 | L3 | Engine cradle | C01–C03, C05 |
 | L4 | Knee cylinders: bench build, then fitted | B01–B07, K01–K10 |
 | L5 | Engines: bench build, then fitted | B08–B13, E01, E02, E04, E05 |
-| L6 | Service block, pipes and wiring | H04, H05, C04, V01–V13, E03, E06 |
+| L6a | Service block, U-loop and manifold | H04, H05, C04, V01 |
+| L6b | Thigh pipes and harness | V02–V07 |
+| L6c | Clamps, crossovers, cable guard, engine hoses | V08–V10, V12, V14, E03, E06 (V11 and V13 are built) |
 | L7 | Inner-rear lug carrier, shroud, bridge panel, grab rails | H08, A26–A29 |
 | L8 | Front thigh plate and the LG-260 brackets | H06, H07, D04, D05 |
 | L9 | Right leg, mirrored | All |
@@ -162,7 +190,14 @@ L8 needs one check first: with the outer LG-260 bracket on, the outer front hip 
 of room and needs 218 mm to come out (row H06). If the pin can't go in at docking, the bracket
 can't go on at the rig.
 
-L1, L2 and L8 don't wait for each other. Split any packet that won't fit one agent. L9 waits
+The packets are the order of work, not the player's order. Each puts its steps at their place in
+the step list, so some go in front of steps built earlier: V10, V12, V14 and C04 before the
+engines, C05 after them, and the engine hoses before the calf shells.
+
+Run the packets one after another: they share generators and the leg's step data, and combining
+such branches cost more than building them. Two may overlap only if the coordinator has listed
+both packets' files and none is shared. L1, L2 and L8 don't need each other's parts, so any of
+them can go first. Split any packet that won't fit one agent. L9 waits
 until the user has played the finished left leg. Don't build bench units (L4, L5) before the
 turnover works, or the player makes parts that can't be fitted.
 

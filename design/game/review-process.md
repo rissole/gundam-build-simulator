@@ -16,6 +16,8 @@ Review branch <branch> in <worktree> against main. Follow design/game/review-pro
 1. From the worktree, with the branch checked out:
    python3 game/workshop/tools/run_review.py
    (main...HEAD; headless; usually under a minute). Keep its summary.
+   If the branch was pushed, read its GitHub run instead:
+   game/workshop/tools/ci_result.sh <commit>
 2. Read the diff (git diff main...HEAD) and the author's report.
 3. Judge look from the author's screenshots, and every new or changed player
    string run_review lists against AGENTS.md "Player-facing text". Propose

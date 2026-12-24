@@ -420,7 +420,7 @@ func _restyle() -> void:
 		var selected := _same(row,_selected)
 		panel.add_theme_stylebox_override("panel",_step_style(selected,tracked))
 		if selected:_selected_panel = panel
-	if _selected_panel != null and is_instance_valid(_selected_panel):chapters_scroll.ensure_control_visible.call_deferred(_selected_panel)
+	_show_selected_panel.call_deferred()
 
 func _step_style(selected: bool, tracked: bool) -> StyleBoxFlat:
 	var bg := Color("101b2300")
@@ -636,3 +636,9 @@ func _lock_icon() -> TextureRect:
 		if image.load_svg_from_string(svg) == OK:_lock_texture = ImageTexture.create_from_image(image)
 	if _lock_texture != null:rect.texture = _lock_texture
 	return rect
+
+
+## Deferred, so the list can be rebuilt first: scroll only to a row that is still there.
+func _show_selected_panel() -> void:
+	if is_instance_valid(_selected_panel) and chapters_scroll.is_ancestor_of(_selected_panel):
+		chapters_scroll.ensure_control_visible(_selected_panel)
