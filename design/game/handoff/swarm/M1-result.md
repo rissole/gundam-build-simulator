@@ -21,18 +21,22 @@ about 1 mm of the ring as the hip swings. LG-250-L, its bolts and LG-255 moved w
 | LG-255 parked, whole; free end | 7.700 | 7.630 |
 
 LG-250-L's five pipes only shorten in their straight drop: their far ends, the clamps and every
-later pipe are unchanged. Coupled, LG-255 now spans 0.919 m plug to plug (was 0.857), 1.172 m at
+later pipe are unchanged. Coupled, LG-255 now spans 0.919 m plug to plug (was 0.857), 1.175 m at
 most over the travel (was 1.111), with the same 1.45 m hose.
+
+**L6a: LG-255 must now be lifted higher as it goes on.** Its tail dropped but the pipes it passes over
+did not. Off the port the path is +Y 0.025, +Z **0.33** (was 0.26), then +Y. At 0.26 only 4 mm is left.
 
 ## What the game takes
 
 `shin-left.glb` and `spar-left.glb` are already in the game, so `author_visual_models.py --check`
-(run by `run_review.py`) fails until both are copied in again. Take them with this merge if possible.
+(run by `run_review.py`) fails until both are copied in again. Copy both in **with this merge**, together
+with the arm solids below: without the solids the arm is drawn 70 mm below its collision.
 
 | GLB | Packet | With it |
 | --- | --- | --- |
-| `spar-left.glb` | This merge, or L4 at the latest | The two arm solids below; add PV-130 to `spar_fit_test` |
-| `shin-left.glb` | This merge, or L4 at the latest | No solids. LG-480, LG-482-L and LG-483-L are byte-identical, so L1 isn't affected |
+| `spar-left.glb` | This merge (its holes are for L4) | The two arm solids below; add PV-130 to `spar_fit_test` |
+| `shin-left.glb` | This merge (its holes are for L4) | No solids. LG-480, LG-482-L and LG-483-L are byte-identical, so L1 isn't affected |
 | `cradle-left.glb` | L3 | Ring bolts are LG-H24100__011…022, no longer H-24070__009…020 |
 | `service-block.glb` | L6a, never before the new spar | New positions above |
 
@@ -51,7 +55,8 @@ stand 74 mm either side of the axle (Z 5.026 and 5.174). `author_leg_prototype.p
 
 - `knee-drive`, `thruster` and `shin-services.blend` keep older copies of the shin, spar and cradle as
   background. They are never exported, but `services_build.py` and `shin_services_build.py` take
-  their spar from `thruster.blend`: refresh it before any rebuild.
+  their spar from `thruster.blend`: refresh it before any rebuild. The spar in `thigh-services.blend` has
+  the lowered arm but no knee holes.
 - `spar_build.py`, `services_build.py` and `service_routes.py` carry the new arm numbers; not rerun.
 - `drill_knee_holes.py` used to leave the hole walls without a material and the finish UVs second.
 
@@ -59,4 +64,5 @@ stand 74 mm either side of the axle (Z 5.026 and 5.174). `author_leg_prototype.p
 over the block by hand (the block's top is now 30 mm below it, was 40 mm above).
 
 **Documents to update (Build Sequence):** `design/legs/model-briefs/HANDOFF.md` lines 16–18 are done;
-the service arm row in `03-spar.md`; F25's plug distance in `build-audit.md`.
+the service arm row in `03-spar.md`; LG-250-L's Z, holes and port and LG-255's lift in
+`06a-thigh-services.md` lines 61–62; F25's plug distance in `build-audit.md`.
