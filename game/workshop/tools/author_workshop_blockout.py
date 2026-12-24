@@ -461,7 +461,7 @@ def leg_holder_rail():
             # stands between the roll ring's path along the track and the aisle, clear of
             # the leg cart in the right lane, on a drive housing that passes under the ring
             # and closes up to the parked carriage (x, y, z spans).
-            wheel=dict(at=[17.25,1.2,21.166], yaw=25, drive=[[17.0,17.7],[0,.34],[20.63,21.06]])),
+            wheel=dict(at=[17.25,1.2,21.21], yaw=25, drive=[[17.0,17.7],[0,.34],[20.63,21.10]])),
         # Lift lugs (3.3): four eyes on the side edges at |x| 0.80-0.95, 1.45 m
         # fore and aft of the centre, tops 0.10 above the top face.
         pallet=dict(width=1.6, thickness=.15, length=3.5, centre=-.80, opening=.35, pins=[.80,1.05], pin=.12,

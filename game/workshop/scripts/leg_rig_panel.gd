@@ -61,8 +61,8 @@ const LIFT_DROP = 5.85
 ## the ring from the column's middle (leg_holder_look.gd draws the bearing
 ## behind it and the fixed spindle through it, whose arm carries the detent).
 ## Its top passes under the clamp's ram, drawn back when the clamp is parked,
-## and its bottom over the carriage.
-const ROLL_HUB = Vector3(0,1.30,.46)
+## and its rim behind the carriage.
+const ROLL_HUB = Vector3(0,1.30,.505)
 const ROLL_DETENT = Vector3(-.43,.47,.13)
 
 static func build(rail) -> void:
