@@ -14,9 +14,9 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | [M1](M1.md) leg model repairs | Modelling | accepted, tests green, on `swarm/merge-2` | `7ccc05a0` | |
 | [F4](F4.md) which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` on `swarm/F4`; batch 2 | `dfa6d8b6` | |
 | S1 shoulder centre 2.20 → 2.45 in five generators, one change | Integration | waiting | | before chest, arms or pauldrons are built |
-| [P1](P1.md) power core: concept sheets | Look | guides being drawn, then the image run | | |
+| [P1](P1.md) power core: concept sheets | Look | image run going; then a fresh Look lead judges it | `b155f80f` | |
 | [P2](P2.md) power core: build and controls, for checkpoint 1 | Build Sequence | accepted for the user's page; not modelled: coil ribs and slot walls are the breakdown's to settle | `swarm/P2` | the user |
-| [L2](L2.md) turning the leg over | Integration | done by the first agent; tests running, then review and the calf measurements | `c635a07c` | |
+| [L2](L2.md) turning the leg over | Integration | first agent is fixing a failed GitHub run; then review and the calf measurements | `c635a07c` | |
 | L3–L9 | Integration | waiting | | L1b, then the plan's order; L4 onwards needs the storage choice |
 
 ## Slots on this Mac
@@ -25,7 +25,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | --- | --- |
 | Blender (1) | free |
 | Godot (2; the user playing counts as one) | L2, M1 (one each) |
-| Astra (1) | free |
+| Astra (1) | P1 image run, sandbox on |
 
 ## Rulings
 
@@ -45,6 +45,9 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
   playtest checklist and remove "Finish the leg first." from its line 2883.
 - **Chest front ties** bolt at the top to a fixed rail above the cockpit opening (Z 14.88–15.04), and the collar is one
   ring. Used on the sheets; Build Sequence confirms the rail in the chest breakdown.
+- **Core breakdown must settle:** the heart's six pins, turning with the heart home, cut the rear ring's inner edge (its face is
+  4 cm behind the heart's back, gap 1 cm): raise their hinges or dish the edge. One-piece pins can't fold flat, so they are a
+  sleeve and a rod. Coil slot walls and ribs have no settled size. Leads cross the glow from a standing eye: check in rough play.
 - **Chest breakdown must settle:** the front rail overlaps the front lifting-shoe space by 0.06 m in height; the guide draws the
   front ties at Y 1.12–1.20, the specification has Y 1.05–1.12 and ends them at Z 14.65, below the rail.
 - **Chest page pictures:** `design/torso/images/` ch01-assembled, -armour, -structure, -side-comparison, -waist-options and
