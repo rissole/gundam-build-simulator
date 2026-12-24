@@ -194,14 +194,14 @@ support before withdrawing the arm.
 
 The neck stays Ø0.22 through t1.05, then blends to a box beam contained in
 R0.17 by t1.20 through the B-lug region. Full-width upper-arm armor starts below
-t1.20; do not extend a 0.90×1.00 solid shell through the fixed C-bridge. The
+t1.20; do not extend a 1.01×1.12 solid shell through the fixed C-bridge. The
 outboard pauldron mounts and the removable brace use the open side of this
 receiver. More substantial beam sections below t1.60 remain available within
 the confirmed upper-arm envelope; detailed sections/strength remain source work.
 
 The fixed descending hardware, including eyes and the pin-port root, stays
 within right-side X1.81..2.67,Y−0.53..+0.51,Z13.50..14.46. Existing cup/ring
-and rear roots still set the prepared chest's outer bounds; no growth beyond
+and roots still set the prepared chest's outer bounds; no growth beyond
 X±2.99,Y−1.35..+1.20,Z11.30..15.58 is required. The drive capsules in reference
 pose are approximately X2.12..3.08,Y±0.51,Z12.82..13.82; their lower portion
 is within the upper-arm region, below the pauldron. A deliberately conservative
@@ -352,10 +352,15 @@ arm machine or permanent component-specific buttons are required. Contextual
 manual/equipment actions express securing, taking load, rotating, delivering and
 releasing; generic supports/controls remain recipe independent.
 
-Keep upper-arm armor within its 0.90×1.00 cross-section and forearm within 1.10².
+**Pending for the arm packet:** the clamps, lifting pads, bay clearances and rotation box in
+this section were sized for the earlier, slimmer limbs. Forearm pads at f±0.68 would now
+sit inside armor that reaches ±0.725, and the e±0.55 rotation box is too narrow. Reset them
+before designing the arm's rigs.
+
+Keep upper-arm armor within its 1.01×1.12 cross-section and forearm within 1.45².
 The restrained hand/thumb/caps use, relative to the wrist, t−0.15..+1.85,
 a±0.30,b−0.50..+0.75: fingers together/straight, thumb folded alongside/across
-the palm without assuming it disappears inside the 0.90×0.45 palm envelope.
+the palm without assuming it disappears inside the 1.08×0.54 palm envelope.
 This is a selected transport allowance for later digit modeling, not a changed
 finger mechanism. Restrain the elbow straight, wrist neutral and all digits
 before any lift. Use removable bridge restraints on structural joint hardpoints
@@ -401,7 +406,7 @@ the workshop plan; the connected arm's final delivery lifts it off the cassette.
    `u=(0,−1,0)`, `e=(sinψ,0,cosψ)`, `f=(cosψ,0,−sinψ)`.
    Then splay15° to the documented reference axes. Coordinated payout and
    tensioned taglines control every intermediate pose; no free suspended spin.
-4. Raise the shoulder toY14.709, advance toZ19.5, align X10.508/15.492,
+4. Raise the shoulder toY14.709, advance toZ19.5, align X10.258/15.742,
    advance toZ26, then seat1.13 m along−u. Open all four front wing levels
    before crossing. Stow the waist service fingers before this delivery.
 
@@ -432,19 +437,20 @@ Front fingers must provide worker centres at world X15.65 and 16.20,
 Z24.30; rear centres at the same X,Z27.70, with body/guard allowance on each
 deck. Mirror for the left. Lower 11.2 m front/rear release patches are a real
 requirement, not an assumption that only the shoulder centre must be reachable.
-The proposed front X14.2..16.5/Z23.4..24.6 and rear
-X14.6..16.3/Z27.4..30.1 allocations accommodate these centres numerically;
+The front X14.2..16.5/Z23.4..24.6 allocation fits these centres, but must stop at
+Z24.25 in front of the chest, inboard of X15.40. The rear X14.6..16.3/Z27.4..30.1
+allocation must grow outboard to X16.5 to hold the body radius at X16.20;
 railings, actual stance, tool cylinders and continuous walking remain to check.
 Both front/rear pad pairs must be directly targetable; never hide release behind
 an attached shell or rely on reaching through the arm.
 
 The final **piecewise** reference envelope gives forearm outer
-|X|≤2.2+5.6sin15°+0.55cos15°≈4.181 and complete hand/thumb/caps
-|X|≤2.2+7.45sin15°+0.30cos15°=4.418. Thus both fitted arms occupy world
-X8.582..17.418, leaving 0.382 m to full elevator shaft boxes ending X8.20 and
-starting 17.80. During the corrected 1.13 m pre-seat offset the lateral
-projection gap reduces to approximately 0.090 m. The shaft depth
-Z27.4..30.6 independently leaves at least 0.65 m behind the conservative
+|X|≤2.45+5.6sin15°+0.725cos15°≈4.600 and complete hand/thumb/caps
+|X|≤2.45+7.45sin15°+0.30cos15°=4.668. Thus both fitted arms occupy world
+X8.332..17.668, leaving 0.132 m to full elevator shaft boxes ending X8.20 and
+starting 17.80. During the 1.13 m pre-seat offset the hands overlap the shafts by
+0.160 m in X, so only depth separates them there. The shaft depth
+Z27.4..30.6 leaves at least 0.65 m behind the conservative
 arm/hand depth around Z26; this preserves the 0.20 m minimum to actual fixed
 shaft structure. Actual source/full-rig preflight includes both complete shaft
 boxes. Do not reuse the old 0.214 m lateral-only estimate. The bare fingertip centreline

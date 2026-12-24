@@ -81,7 +81,14 @@ WALL = .06
 TRAVEL = dict(splay=15, fore=10, twist=5, cone=15)   # degrees from the 15-degree rest pose
 BEAM = (-1.70, 1.70, -1.10, -.65, 14.18, 14.62)
 ROOT = (1.53, 2.10, -.52, .30, 14.10, 14.72)
+TONGUE = (1.53, 1.70, -.88, -.52, 14.18, 14.62)
 FRAME = (1.40, 1.70, -.82, 1.12, 13.30, 14.85)
+# Side frame round the root's notch and the crossmember's slot.
+FRAME_PARTS = [(1.40, 1.53, -.65, 1.12, 13.30, 14.85), (1.40, 1.53, -.82, -.65, 13.30, 14.18),
+               (1.40, 1.53, -.82, -.65, 14.62, 14.85), (1.53, 1.70, -.82, 1.12, 13.30, 14.10),
+               (1.53, 1.70, -.82, 1.12, 14.72, 14.85), (1.53, 1.70, .30, 1.12, 14.10, 14.72)]
+BEAM_PARTS = [(0, 1.53, -1.10, -.65, 14.18, 14.62), (1.53, 1.70, -1.10, -.88, 14.18, 14.62)]
+HARNESS = (2.85, 3.03, .50, .60, 13.35, 14.46)
 DECK_X, DECK_Z = 1.58, (15.30, 15.62)
 REAR_WING = (1.58, 2.40, -1.15, -1.09, 13.25, 15.20)
 FRONT_WING = (1.58, 2.40, 1.10, 1.65, 13.25, 15.35)
@@ -157,6 +164,9 @@ def shoulder_checks():
     check("root to cockpit capsule", gap(ROOT, CAPSULE), .10)
     check("root to capsule insertion path", ROOT[0] - .98, .10)
     check("root bolts to backpack hinge-pin withdrawal", 1.57 - .04 - 1.28, .10)
+    for name, b in [("root", ROOT), ("root tongue", TONGUE)]:
+        check(name + " seats against the notched side frame and beam", min(gap(b, p) for p in FRAME_PARTS + BEAM_PARTS), 0)
+    check("crossmember through the side-frame slot", min(gap(b, p) for b in BEAM_PARTS for p in FRAME_PARTS), 0)
     print("\nPauldron through its travel: " + ", ".join(f"{k} {v}" for k, v in TRAVEL.items()))
     moves = poses(**TRAVEL)
     outside = [tuple(q[i] + C[i] for i in range(3)) for r in moves for q in (app(r, p) for p in pauldron_points(0))]
@@ -167,7 +177,7 @@ def shoulder_checks():
     deck = (0, DECK_X, -1.0, 1.10, *DECK_Z)
     for name, b in [("chest deck edge", deck), ("collar", (0, 1.05, -.80, .90, 15.35, 15.62)),
                     ("helmet side guard", (0, 1.00, -.90, .90, 15.52, 17.40)), ("crest", (0, 1.30, .44, .82, 17.2, 18.0)),
-                    ("side frame", FRAME), ("crossmember end", BEAM), ("rear chest wing", REAR_WING),
+                    ("side frame", FRAME), ("crossmember end", BEAM), ("root tongue", TONGUE), ("rear chest wing", REAR_WING),
                     ("front chest wing", FRONT_WING), ("chest below the shoulder bay", BAY_FLOOR),
                     ("backpack opening sweep", (0, 1.30, -4.30, -1.10, 11.2, 15.2))]:
         check("pauldron to " + name, min(to_box(p, b) for p in outside), .04)
@@ -178,6 +188,7 @@ def shoulder_checks():
     print("\nFixed shoulder hardware inside the moving pauldron (0.06 wall)")
     check("wall to shoulder root", min(to_box(p, ROOT) for p in inside), .04)
     check("wall to ball cup and ring", min(math.dist(p, C) for p in inside) - .57, .04)
+    check("wall to arm harness channel", min(to_box(p, HARNESS) for p in inside), .04)
     spine = (arm(-.15, -.58, -.48), arm(.64, -.58, -.48))
     check("wall to bracket spine", min(to_segment(p, *spine, .04) for p in inside), .04)
     arc = [polar(.64, .46, a) for a in range(100, 261, 20)]
@@ -225,7 +236,8 @@ def hatch_checks():
     check("clear height, sill to open inner door", min(p[2] for p in inner if p[0] == 90) - OPENING[1], 1.40)
     check("frame tie (0.14 wide) to the entry tunnel", .64 + .51 * .15 / 2.2 - .07 / math.cos(math.atan(.51 / 2.2)) - OPENING[0], .03)
     check("hatch sweep to a head-level deck at Z14.80", 14.80 - max(p[2] for p in outer), .10)
-    check("standing headroom on the Z12.60 deck", canopy - 12.60, 1.80)
+    check("headroom on the Z12.60 deck under the open hatch", canopy - 12.60, 1.80)
+    check("headroom on the Z12.60 deck under the open inner door", min(p[2] for p in inner if p[0] == 90) - 12.60, 1.80)
 
 
 # --- 3 and 4. Collar, neck, head, backpack ------------------------------------
@@ -239,7 +251,7 @@ def collar_checks():
     check("collar underside over the neck bridge", 15.42 - 15.40, .02)
     check("helmet to pauldron at rest", 1.95 - 1.00, .50)
     for name, eye, bolt in [("front neck bolt, front deck", (.27, 2.05, 16.63), (.27, .27, 15.56)),
-                            ("rear neck bolt, rear deck", (1.60, -1.45, 16.63), (.27, -.27, 15.56))]:
+                            ("rear neck bolt, rear deck", (1.60, -1.50, 16.63), (.27, -.27, 15.56))]:
         check("reach left (2.35) to " + name, 2.35 - math.dist(eye, bolt), .10)
     print("\nBackpack")
     rear = chest(14.10)[1]

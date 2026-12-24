@@ -29,7 +29,7 @@ const NAMED=[["Raise the foot rig","foot_carrier","up",1],["Lower the foot rig",
 ## Refusals that name the work itself, by hand or by the crane.
 const WORK=["Pin both ankle drives first.","Fit all six sole pads first.","Finish the foot first.","Bolt the shin flange first.","Remove the leg's later parts first.",
 	"Set the load down and stow the connectors first.","Detach the crane first.","Stow the empty pallet first.","Crane the prepared foot onto the foot rig first.",
-	"Seat the foot on the leg rig first.","Finish the leg first.","Dock the leg in the hip first.","Open the lower gantry first.","Fit the hip retention and lock pins first.",
+	"Seat the foot on the leg rig first.","Dock the leg in the hip first.","Open the lower gantry first.","Fit the hip retention and lock pins first.",
 	"Return the leg to the build station first.","Take the leg off the station first.","Leave the pallet on the foot clamp."]
 ## The crane's lines about the foot rig, and the cradle's: judged only where they name a control.
 const CRANE=["pallet off","right foot on","left leg part on","right leg part on"]
@@ -97,6 +97,8 @@ func judge(at: String) -> void:
 		seen[heard]=true
 		var named: Array=NAMED.filter(func(n):return reason.begins_with(n[0]))
 		if named.is_empty():
+			# The leg rig names the part an unfinished leg waits for.
+			if reason==game.model.finish_first(rail.active_assembly,"structural_ready"):continue
 			if reason not in WORK and who not in CRANE and not who.begins_with(CRADLE):_fault("%s says \"%s\", which this test does not know"%[who,reason],at)
 			continue
 		var machine: Node=game.equipment.get_equipment(named[0][1])

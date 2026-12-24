@@ -200,7 +200,8 @@ Connect/disconnect with the cover independently locked open. These loops supply
 no lifting or core support.
 
 Fixed recessed vent strips stay visible at |X| 1.36…1.64, rear surface Y −1.20,
-upper extent Z 12.60…13.95, where the chest is wide enough to carry them. Aligned lower sections continue toward the hip assembly
+upper extent down to Z 12.60 from 13.95. Below that the approved chest is too narrow for
+them; how they continue is an [open question for the user](upper-body-interfaces.md#open-question-rear-vent-strips). Aligned lower sections continue toward the hip assembly
 with a waist articulation break. Hinge-pin extraction at Z 14.10 passes above the
 upper strip; preserve a clear tool cylinder radius 0.04 m. Individual slats,
 lower-section mounts, and cooling internals remain later work.
