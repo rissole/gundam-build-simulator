@@ -46,7 +46,7 @@ The rear opening stands 0.14 m behind the chest's lower taper, but the closed ba
 | Hatch hinge and sweep | Chest | Axis along X at Y+1.60, Z14.60; opens 90° up | Tip reaches Y+3.34, Z14.65; keep X±0.64, Y+1.00..+3.40, Z12.85..14.70 clear, apart from the chest's own front ties | 0.15 under a deck at Z14.80. On the Z12.60 deck, headroom is 1.81 under the inner door (to Y+2.50) and 1.95 beyond it | Was Y+1.20, Z14.55, clear to Y+2.85 |
 | Pilot way in | Chest, cockpit | Capsule stays at Y−0.55..+1.00; entry tunnel Y+1.05..+1.55 inside the opening | Inner door X±0.50, Z12.97..14.42, hinge Y+1.03, Z14.44; capsule opening still 0.96 × 1.40 | 1.51 clear height; 0.09 under the open hatch | Tunnel is new. Moving the capsule forward instead would push it out through the chest's lower taper |
 | Entry step | Chest, gantry | Foot at Z12.60, sill Z12.90, then capsule sill Z13.00 | Stand at Y+1.80..+3.10 to enter; work the hatch from \|X\| 0.95..1.45 | — | Was one 0.40 step, now 0.30 and 0.10 |
-| Pectoral armour and hatch mounts | Chest | Frame front stays at Y+1.12 | Stand-offs carry the plates and hatch out to Y+1.65; all fitted after the chest is on the hip. Only the inner door travels with the chest, locked | 0.53 deep space for intakes and hatch actuators | The deeper chest is armour only, so cockpit loading and lifting don't change |
+| Pectoral armour and hatch mounts | Chest | Frame front stays at Y+1.12 | Stand-offs carry the plates, hatch and entry tunnel out to Y+1.65; all fitted after the chest is on the hip. Only the inner door travels with the chest, locked | 0.53 deep space for intakes and hatch actuators | The deeper chest is armour only, so cockpit loading and lifting don't change |
 | **3. Collar** | Chest | Outer edge X±1.05, Y−0.80..+0.90; top Z15.62, underside Z15.42 | Opening X±0.80, Y±0.70 | 0.08 round the head baseplate, 0.58 to the moving pauldron | New. Fitted with the chest armour, before the head |
 | Neck | Chest, head | Head plane Z15.40, pilot tip Z15.58 | Four M24 at (±0.27, ±0.27) | Rear pair worked from the rear deck | Sizes unchanged. The deeper chest pushes the front worker back to Y+2.05, 2.56 from the rear pair |
 | Head lower edge | Head | Z15.68 outside the collar opening; chin Z15.76 | Only the shells' feet drop to Z15.52, inside X±0.72, Y±0.62 | 0.06 over the collar | Was Z15.52 everywhere, which hit the collar. **The head is fixed: it has no turn to clear** |
@@ -78,8 +78,9 @@ These follow from the table; the workshop documents still show the older numbers
 - Shoulder centres in the gantry: world X10.55 and 15.45.
 - Front deck edges in front of the chest (|X| up to 2.40) at Y+1.75 or further out, world Z24.25 or less: the chest is now 0.45 m deeper.
 - The upper deck (robot Z15.00) must clear the pauldrons, which now stand 0.50 m above it.
-- A rear standing place at (±1.60, −1.50) on that deck for the rear neck bolts: floor over |X| 1.32..1.90,
-  Y−1.80..−1.20. The rear flank at the shoulder deck must reach world X16.5 (now 16.3).
+- A rear standing place at (±1.60, −1.50) on that deck for the rear neck bolts: a **folding** floor over
+  |X| 1.32..1.90, Y−1.80..−1.20 (world Z27.2..27.8), out only once the backpack is on and closed. It enters the
+  core and backpack delivery opening (world X11.4..14.6), which has to be clear until then. The rear flank at the shoulder deck must reach world X16.5 (now 16.3).
 - Fitted hands reach world X8.33 and 17.67, only **0.13 m** from the lift shafts (was 0.38). While an arm is
   still 1.13 m from its socket its hand overlaps the shaft by 0.16 m in X, and only the 0.65 m gap in depth
   separates them.
@@ -92,9 +93,11 @@ The user chose vertical vent strips beside the backpack that continue down to th
 the waist (2026-10-20). The silhouette approved later is too narrow below Z12.60 to carry them straight down.
 
 - **A. Stop at Z12.60 (recommended).** Matches the approved turnaround, whose back has no long strips.
-- **B. Turn inward and follow the taper.** Keeps the run going, but it slips behind the backpack by about Z11.8.
+- **B. Turn inward and follow the taper.** Keeps the run going, but it slips behind the backpack by about Z11.8, and on the
+  way crosses the spine's lower limbs, the waist-bolt windows and the backpack latch roots. Those would need
+  moving or gaps in the strip.
 
-Everything else here holds with either.
+Only B changes anything else here.
 
 ## Not proven
 

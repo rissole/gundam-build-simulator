@@ -83,8 +83,9 @@ BEAM = (-1.70, 1.70, -1.10, -.65, 14.18, 14.62)
 ROOT = (1.53, 2.10, -.52, .30, 14.10, 14.72)
 TONGUE = (1.53, 1.70, -.88, -.52, 14.18, 14.62)
 FRAME = (1.40, 1.70, -.82, 1.12, 13.30, 14.85)
-# Side frame round the notch that receives the root: web, below, above, in front.
-FRAME_PARTS = [(1.40, 1.53, -.82, 1.12, 13.30, 14.85), (1.53, 1.70, -.82, 1.12, 13.30, 14.10),
+# Side frame round the root's notch and the crossmember's slot.
+FRAME_PARTS = [(1.40, 1.53, -.65, 1.12, 13.30, 14.85), (1.40, 1.53, -.82, -.65, 13.30, 14.18),
+               (1.40, 1.53, -.82, -.65, 14.62, 14.85), (1.53, 1.70, -.82, 1.12, 13.30, 14.10),
                (1.53, 1.70, -.82, 1.12, 14.72, 14.85), (1.53, 1.70, .30, 1.12, 14.10, 14.72)]
 BEAM_PARTS = [(0, 1.53, -1.10, -.65, 14.18, 14.62), (1.53, 1.70, -1.10, -.88, 14.18, 14.62)]
 HARNESS = (2.85, 3.03, .50, .60, 13.35, 14.46)
@@ -165,6 +166,7 @@ def shoulder_checks():
     check("root bolts to backpack hinge-pin withdrawal", 1.57 - .04 - 1.28, .10)
     for name, b in [("root", ROOT), ("root tongue", TONGUE)]:
         check(name + " seats against the notched side frame and beam", min(gap(b, p) for p in FRAME_PARTS + BEAM_PARTS), 0)
+    check("crossmember through the side-frame slot", min(gap(b, p) for b in BEAM_PARTS for p in FRAME_PARTS), 0)
     print("\nPauldron through its travel: " + ", ".join(f"{k} {v}" for k, v in TRAVEL.items()))
     moves = poses(**TRAVEL)
     outside = [tuple(q[i] + C[i] for i in range(3)) for r in moves for q in (app(r, p) for p in pauldron_points(0))]

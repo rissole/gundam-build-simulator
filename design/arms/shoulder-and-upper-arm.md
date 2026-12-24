@@ -194,7 +194,7 @@ support before withdrawing the arm.
 
 The neck stays Ø0.22 through t1.05, then blends to a box beam contained in
 R0.17 by t1.20 through the B-lug region. Full-width upper-arm armor starts below
-t1.20; do not extend a 0.90×1.00 solid shell through the fixed C-bridge. The
+t1.20; do not extend a 1.01×1.12 solid shell through the fixed C-bridge. The
 outboard pauldron mounts and the removable brace use the open side of this
 receiver. More substantial beam sections below t1.60 remain available within
 the confirmed upper-arm envelope; detailed sections/strength remain source work.

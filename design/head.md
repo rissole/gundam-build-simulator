@@ -342,8 +342,9 @@ front edge Y+1.50 does not overlap the 0.26 m body radius. Rear worker centres a
 X±2.00/Y−1.70, with body footprints inside head-level rear flanks
 world X9.7..11.4 and 14.6..16.3, starting at worldZ27.4. This clears the prepared chest roots during delivery;
 the rear head stance is worldZ27.7, fully on that floor. The rear neck
-bolts need one more patch each side, |X|1.32..1.90/Y−1.80..−1.20, which brings the
-flank in to just outside the backpack's |X|1.30. The other centres lie outside
+bolts need one more patch each side, |X|1.32..1.90/Y−1.80..−1.20, just outside the
+backpack's |X|1.30. It folds out only once the backpack is on and closed, because it enters
+the delivery opening below. The other centres lie outside
 the central rear opening X11.4..14.6 and outside the backpack sweep plus body
 radius. Keep tools/magnetic ends and safety rails out of their aim corridors.
 
