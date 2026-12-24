@@ -25,6 +25,7 @@ cam=scene.camera=b.context.object
 cam.data.type='ORTHO'
 cam.data.clip_start=.001
 D=os.path.abspath('models/leg-3d03/')+'/'
+os.makedirs(D+'work',exist_ok=True)
 width,height=528,650
 scene.render.resolution_x=width
 scene.render.resolution_y=height
@@ -63,4 +64,6 @@ cam.data.clip_start=5.939
 view(5,core|shroud,(-1,.12,.14),.244,(-.627,-1.157,3.775))
 im=b.data.images.new('montage',out.shape[1],out.shape[0],float_buffer=True)
 im.pixels.foreach_set(out.ravel())
-im.save_render(D+'output/cradle.png',scene=scene)
+scene.render.image_settings.file_format='JPEG'
+scene.render.image_settings.quality=88
+im.save_render(D+'output/cradle.jpg',scene=scene)

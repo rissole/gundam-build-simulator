@@ -324,8 +324,8 @@ spar_solids = [
     *(beam(x, (6.24, 6.58), (.05, .30)) for x in ((-.42, -.38), (.38, .42))),
     *(beam(x, (6.24, 6.58), (.33, .36)) for x in ((-.42, -.13), (.13, .42))),
     # Service arm: its plate and the bracket to the upper box.
-    beam((-.23, .07), (8.10, 8.42), (-.49, -.44)),
-    slope((-.44, (-.20, .04), (8.12, 8.29)), (-.14, (-.20, .04), (8.00, 8.15)), 2),
+    beam((-.23, .07), (8.03, 8.35), (-.49, -.44)),
+    slope((-.44, (-.20, .04), (8.05, 8.22)), (-.14, (-.20, .04), (8.00, 8.15)), 2),
     # Neck collar's stop tongues.
     beam((-.22, .22), (8.44, 8.48), (-.03, .03)),
 ]
@@ -372,11 +372,11 @@ source("LG-140__001", "LG-140", [0, 5.1, 0], [
     tube([0, 0, 0], .1, 0, 1.0, "x"),
     tube([-.52, 0, 0], .15, 0, .04, "x"),
     # Tapped cap bores are represented as through bores in the shallow end pad.
-    plate([.52, 0, 0], [.04, .18, .30], [hole(0, z, .005) for z in (-.10, .10)], "x"),
+    plate([.52, 0, 0], [.04, .18, .30], [hole(y, 0, .005) for y in (-.074, .074)], "x"),
 ])
 item("LG-140__001", "lg-knee-axle")
 source("LG-150__001", "LG-150", [.555, 5.1, 0], [
-    plate([0, 0, 0], [.03, .20, .32], [hole(0, z, .0065) for z in (-.10, .10)], "x")])
+    plate([0, 0, 0], [.03, .20, .32], [hole(y, 0, .0065) for y in (-.074, .074)], "x")])
 item("LG-150__001", "lg-knee-cap")
 
 
@@ -507,9 +507,9 @@ slot(leg_slots, "axle", "lg-knee-axle", "LG-140__001", ["fork"], target_offset=[
 page(leg_pages, "Fork and axle", "Straddle the shin boss with LG-110, then insert LG-140 from the left until its shoulder meets the fork.", ["fork", "axle"], ["LG-100__001", "LG-130__001", "LG-130__002"])
 slot(leg_slots, "cap", "lg-knee-cap", "LG-150__001", ["axle"], target_offset=[.017, 0, 0])
 cap_slots = ["cap"]
-for n, z in enumerate((-.10, .10), 1):
-    w = hardware("LG-W12", "w-12", n, [.57125, 5.1, z], .012, 0, True, axis="x")
-    b = hardware("LG-H12050", "h-12050", n, [.5725, 5.1, z], .012, .05, axis="x")
+for n, y in enumerate((-.074, .074), 1):
+    w = hardware("LG-W12", "w-12", n, [.57125, 5.1 + y, 0], .012, 0, True, axis="x")
+    b = hardware("LG-H12050", "h-12050", n, [.5725, 5.1 + y, 0], .012, .05, axis="x")
     ws = slot(leg_slots, f"cap/washer_{n}", "w-12", w, ["cap"], target_offset=[.003, 0, 0])
     cap_slots += [ws, slot(leg_slots, f"cap/screw_{n}", "h-12050", b, [ws], target_offset=[.014, 0, 0])]
 page(leg_pages, "Retain the knee axle", "Fit LG-150 on the axle end, then two W-12 washers and H-12050 screws from the right.", cap_slots, ["LG-110__001", "LG-140__001"])

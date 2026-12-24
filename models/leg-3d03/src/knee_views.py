@@ -25,6 +25,7 @@ cam=scene.camera=b.context.object
 cam.data.type='ORTHO'
 cam.data.clip_start=.001
 D=os.path.abspath('models/leg-3d03/')+'/'
+os.makedirs(D+'work',exist_ok=True)
 width,height=528,650
 scene.render.resolution_x=width
 scene.render.resolution_y=height
@@ -72,4 +73,6 @@ for o in core:
 view(5,{o for o in core if o.get('part_id')!='LG-354'},(-1,-.56,.24),2.76,(0,-.40,5.73))
 im=b.data.images.new('montage',out.shape[1],out.shape[0],float_buffer=True)
 im.pixels.foreach_set(out.ravel())
-im.save_render(D+'output/knee-drive.png',scene=scene)
+scene.render.image_settings.file_format='JPEG'
+scene.render.image_settings.quality=88
+im.save_render(D+'output/knee-drive.jpg',scene=scene)
