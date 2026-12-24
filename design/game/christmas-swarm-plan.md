@@ -1,0 +1,223 @@
+# Christmas swarm plan: torso, arms and head
+
+Structure agreed with the user, 2026-12-24. **Not started.** It opens when the current
+foot, leg and waist work is finished and the user says go. Delete this file when the
+swarm ends and its lasting facts are in the permanent documents.
+
+**Goal:** complete the Gundam. The torso, both arms and the head get the same treatment
+as the foot, legs and hip: approved look, full part breakdown, real Blender models, a
+hands-on build and a tidy workshop.
+
+## Who does what
+
+| Role | Model | Owns (only writer) | Delivers |
+| --- | --- | --- | --- |
+| **Coordinator** | Opus, xhigh | `workshop-state.md`, the playtest checklist, the board, merges to main | Priorities, Astra queue order, conflict rulings, questions to the user |
+| **Look** lead | Opus, xhigh | `design/visual-design/`, component concept sheets | Sheets the user has approved, and a look check on every finished model |
+| **Build Sequence** lead | Opus, xhigh | The component documents and CSVs, `rig-redesign/` | Build order, part interfaces, what each rig must hold, the control for each step |
+| **Modelling** lead | Opus, xhigh | `models/`, all Astra runs | Accepted `.blend` and GLB files that match the sheet and the interfaces |
+| **Workshop** lead | Opus, xhigh | `author_workshop_blockout.py`, `workshop-layout.json`, `workshop_zones.py`, layout documents | Placement, walkways, crane routes, storage |
+| **Game Integration** lead | Opus, xhigh | The rest of `game/workshop/` | Playable steps, working rigs, manuals, tests |
+| **Reviewers** | Opus | Nothing | A verdict on one branch or packet |
+| **Workers** | Sonnet | Nothing; they work on their lead's branch | Bounded tasks from a written brief |
+
+### Team size
+
+- Each lead may run up to **3 Sonnet workers** at once, and start its own reviewers.
+- Each reviewer may also run up to **3 Sonnets**, for example to check a part table while
+  it judges the look.
+- Keep to 2 reviewers at once per lead. With all five departments full that is 60 agents,
+  just under Claude Code's default limit of 64.
+
+### Lead rules
+
+- A lead writes the brief, checks every worker's output against it and reruns the check
+  itself. A worker saying "passed" is not evidence.
+- A reviewer starts fresh, for one branch. It gets the branch and the
+  [review process](review-process.md), never the lead's opinion. Its verdict goes to the
+  coordinator unedited. A lead can't overrule "don't merge"; the coordinator decides.
+- Sonnet gets extraction, data entry, tests, audits and code with a settled design. Leads
+  keep interface, layout and mechanism decisions.
+- Simple hardware (pins, washers, keepers, caps) is modelled without Astra. The Modelling
+  lead checks a Sonnet sample before handing over the rest.
+- A lead changes another department's files only by asking that lead.
+- Replace a lead with a fresh one after each component. It starts from the board and the
+  packets, not from an old conversation.
+
+## How work moves
+
+```
+Look + Build Sequence ─► 1. DIRECTION ─► part and rig packets ─► Workshop + Integration build it rough
+      ─► 2. ROUGH PLAY ─► Modelling makes final models ─► Integration ─► 3. FINISHED PLAY
+```
+
+The numbered steps are the [user's checkpoints](#keeping-the-user-in-the-loop). A reviewer
+checks every branch before it merges.
+
+If a department finds that a packet can't work, it goes back to Build
+Sequence. Nobody quietly changes an interface.
+
+A handoff is a **commit hash and a file path**, never a chat summary. Packets live in
+`design/game/handoff/swarm/` and are deleted once merged.
+
+| Packet | Must contain |
+| --- | --- |
+| **Look** | Approved sheets, true proportions, what must not change, known drawing errors |
+| **Part** | Part ids and counts, dimensions and datums, mating faces, insertion direction, merge groups, sheet, checks. No open decisions |
+| **Rig** | What it holds and at which steps, load envelope, where the player stands, the control for each step, crane trips |
+| **Placement** | Position within its zone, walkway and crane clearances, before and after plan |
+| **Branch report** | `run_review.py` summary, screenshots, player text old → new, the reviewer's verdict |
+
+- **Rigs:** sub-assemblies go on the normal workbench, with no dedicated fixtures. Vary the
+  control between steps ([controls](rig-redesign/controls.md)).
+- **Board:** `design/game/handoff/swarm/board.md` in the main checkout, written only by the
+  coordinator. One line per packet: owner, state, commit, blocked on.
+- **Worktrees:** one branch and worktree per packet. A `.blend` can't be merged, so one job
+  edits each file at a time.
+- **Merging:** the coordinator merges in batches and runs `stage_sequence_test` once per
+  batch. Expensive diagnostics still need the user's request.
+
+## Real limits
+
+Claude tokens aren't the constraint. These are:
+
+- **Astra.** The user is buying more (2026-12-24). The Plus account alone gives at most about
+  24 runs a week at the 25% budget, one job at a time. At launch, the coordinator measures the
+  new quota, sets the weekly run count and how many jobs may run at once, and updates
+  [ways of working](astra-ways-of-working.md). It orders one queue for Look and Modelling.
+  Parallel jobs must edit different `.blend` files. No run starts with an open interface
+  question.
+- **This Mac.** It has 16 GB of memory and 8 cores, so with more Astra it is likely the next
+  limit. Start with one Blender job and two Godot runs at a time across the whole swarm, booked
+  on the board. Try a second Blender job in the pilot, and keep it only if timings stay normal.
+- **The user's time.** See [Keeping the user in the loop](#keeping-the-user-in-the-loop).
+
+## Order of work
+
+### 0. Entry gate
+
+- Leg and hip are modelled, playable and accepted by the user, and all branches are merged.
+- No other session is writing to the repo.
+- The coordinator adds what the leg taught us (pacing, controls, run costs) to this plan.
+- The new Astra quota is in place and measured.
+
+### 1. Shared foundations
+
+The detailed chest, arm and head interfaces predate the approved silhouette of 2026-11-01,
+and each document says so. Fix this once, before anyone designs parts.
+
+- **Build Sequence** updates the interfaces every section shares: shoulder centres (X 2.20 →
+  2.45), chest front (Y 1.20 → 1.65), collar, neck, backpack hinge and cockpit hatch.
+- **Look** draws the chest first, because the shoulders, collar and backpack meet it. Only the
+  whole-robot [turnaround](../visual-design/turnaround/README.md) is approved today; no
+  torso, arm or head sheets exist.
+- **Workshop** reserves space for the larger chest, arms and pauldrons. The parts hall gives
+  limbs and torso one aisle and the head one, so check they fit a full breakdown.
+- **Integration** lists which existing torso, arm and head stages survive and which get replaced.
+- **Modelling** writes briefs and prepares calibrated reference views.
+
+### 2. Pilot: the power core
+
+One small component goes through every department and all three checkpoints before the rest
+start. The core has one main interface, its rear dock, and is already a separate delivery in the
+game. It tests the handoffs without risking a large part of the look. Fix the process before
+widening it, including whether the user is hearing too much or too little.
+
+### 3. Sections
+
+| Order | Section | Why here |
+| --- | --- | --- |
+| 1 | Chest and cockpit | Everything else mounts to it |
+| 2 | Backpack | Closes the back, and follows the core in the build |
+| 3 | Left arm: shoulder, upper arm, forearm, hand, pauldron | The largest section. Split it into one packet per part |
+| 4 | Right arm | Mirrors the left once the left is accepted |
+| 5 | Head | Last in the build order |
+
+Departments work on different sections at once: while Modelling finishes the chest, Integration
+builds the rough backpack, and Build Sequence and Look prepare the arm's direction. A section
+stops at a checkpoint until the user answers it.
+
+### 4. Set pieces, after the basic build and look
+
+The user decided on 2026-12-24 that these three wait until the whole robot has a basic build
+and look ([list](rig-redesign/controls.md#set-pieces-are-construction-steps)):
+
+- The robot fits its own head.
+- Priming the core is epic.
+- Something comes out of the freezer, perhaps the core.
+
+Sections 1 to 3 build plain versions of these steps and don't design the set pieces. There is
+one exception, because it would be costly to change later: before the arm breakdown, Build
+Sequence checks how much shoulder and elbow range the self-fitted head needs. If the joints can
+allow it without changing the approved look, they do. If not, the coordinator shows the user the
+tradeoff before any arm is modelled.
+
+## Keeping the user in the loop
+
+Only the coordinator talks to the user. It asks early, while a change of direction is still
+cheap, and rarely.
+
+### Three checkpoints per section
+
+| Checkpoint | The user sees | Waits for the user's yes |
+| --- | --- | --- |
+| **1. Direction** | One page: concept sheets, how the section is built in a few pictures, the control for each step, where it sits in the workshop, and a recommendation | Part breakdown and rig design |
+| **2. Rough play** | A playable version with plain shapes and working controls | Final Astra models and finished rigs |
+| **3. Finished play** | The section with its final look | Calling it accepted, and mirroring the left arm |
+
+Rough play matters most. Rigs have passed review before and then felt wrong in the user's
+hands ("too many levers", 2026-12-24). A reviewer's pass never replaces a checkpoint.
+
+The right arm has only checkpoint 3. Where possible, one page covers one section's play and the
+next section's direction.
+
+### Between checkpoints
+
+- **One digest a day at most,** and none if nothing changed. It fits on one screen: pictures
+  of what changed, what comes next, and up to three choices the coordinator made that the user
+  might disagree with. It needs no reply.
+- **At most three questions at a time,** all on the digest or checkpoint page. Each has
+  pictures if it is about look or layout, a recommendation, and what happens if the user
+  doesn't answer.
+- **Interrupt only** when work would contradict something the user decided, replace an accepted
+  machine or control, move a workshop zone, or when every department is blocked.
+
+### If the user doesn't answer
+
+- At a checkpoint, silence is not a yes. That section waits and the others continue.
+- For a small choice that is easy to undo, take the recommendation and list it in the digest.
+- Never make a choice that is costly to undo without an answer.
+
+### Catching a bad path early
+
+- Before any packet goes to another department, the coordinator checks it against the user's
+  recorded decisions: `AGENTS.md`, the [workshop state](workshop-state.md),
+  [controls](rig-redesign/controls.md) and the approved sheets.
+- When the user rejects something, the coordinator records why, pauses packets that share the
+  same idea in any department, and fixes those before new work starts.
+- Build quality, rule-following wording and implementation choices stay with reviewers.
+
+## Stop and escalate
+
+- Two failed review rounds on one packet: the coordinator decides whether to redesign, cut
+  or ask.
+- Two departments disagree about an interface: the coordinator rules, and Build Sequence
+  records it.
+- Astra headroom under 1.5 times the next run's estimate: wait for the reset.
+- More than three reviewed branches waiting to merge: leads stop starting new ones.
+
+## Launch
+
+Checked against the Claude Code documentation for version 2.1.357. Check again at launch.
+
+- The coordinator is the main session. Below it run leads, then their reviewers and workers,
+  then the reviewers' Sonnets. That is exactly the three layers allowed by default, so
+  Sonnets can't start agents of their own.
+- Don't use agent teams: they are experimental, and in-process teammates stop when the
+  session is resumed.
+- Before launch, write agent definitions in `.claude/agents/`: one per lead and one for
+  reviewers (`model: opus`; leads `effort: xhigh`), and one for workers (`model: sonnet`).
+  Each lead's definition names its part of this plan and the documents it reads.
+- Leads create worktrees with `git worktree add`. Automatic isolation for a subagent's own
+  subagents isn't documented.
+- The board and packets carry the state, so work can pick up after a restart.
