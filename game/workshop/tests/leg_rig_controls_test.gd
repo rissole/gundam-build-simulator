@@ -84,6 +84,14 @@ func refusal(action: String, contains: String, label: String) -> void:
 	var error: String=rail.action_error(action)
 	expect(error.contains(contains),label+", got "+error)
 
+## What Undo says with the upper-leg beam fitted last.
+func beam_undo() -> String:
+	var history: Array=game.model.assemblies.left_leg.history
+	history.append({"slot":"spar"})
+	var error: String=rail.undo("left_leg").error
+	history.pop_back()
+	return error
+
 func settle() -> void:
 	for step in range(600):
 		if not rail.moving:break
@@ -222,6 +230,7 @@ func run() -> void:
 	head("grip")
 	expect(rail.kit_error("lift",1)=="Release the leg clamps first." and rail.kit_error("clamps_left",-1).is_empty() and rail.kit_error("hip",-1).is_empty(),"held at both ends, the chain lifts the leg once its clamps are open; the hip clamp still opens")
 	expect(rail.headstock==1 and rail._heads_gripping(),"the headstock closes its cup on the ball")
+	expect(beam_undo()=="Open the hip clamp to take off the upper-leg beam.","the hip clamp keeps the beam on: "+beam_undo())
 	refusal("lift+","Release the leg clamps","lift needs the clamps released")
 	refusal("lever","Open the hip clamp","the table needs the heads parked")
 	refusal("lift+","Release the leg clamps","turnover before release is refused")
@@ -257,6 +266,7 @@ func run() -> void:
 	jog("roll+")
 	refusal("lift-","front up first","lowering needs the roll back at 0")
 	expect(["hip","clamps_left","lift"].all(func(id):return rail.kit_error(id,1 if id=="clamps_left" else -1)=="Roll the leg front up first.") and rail.kit_error("roll",-1).is_empty(),"rolled over, every control on the way back sends the player to the ring, and the ring goes")
+	expect(beam_undo()=="Roll the leg front up first.","rear up, taking off the beam starts at the ring too: "+beam_undo())
 	expect(rail.roll_deg==180,"ROLL runs to its 180 stop")
 	var rolled: Transform3D=rail.snapshot_pose(rail._state()).frame
 	expect(is_equal_approx(rolled.origin.y,lying.origin.y+1.25) and rolled.basis.is_equal_approx(Basis(Vector3.RIGHT,PI/2)*Basis(Vector3.UP,PI)),"rolled 180 about the leg axis at 3.6 m")

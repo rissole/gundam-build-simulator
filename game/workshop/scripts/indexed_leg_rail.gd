@@ -1404,7 +1404,7 @@ func access_error(owner: String) -> String:
 func undo(owner: String) -> Dictionary:
 	# The hip clamp holds the leg by its beam.
 	if owner==active_assembly and headstock>EPS and not game.model.assemblies[owner].history.is_empty() and game.model.assemblies[owner].history.back().slot=="spar":
-		return {"handled":true,"error":"Open the hip clamp to take off the upper-leg beam."}
+		return {"handled":true,"error":_first("Open the hip clamp to take off the upper-leg beam.","hip",-1)}
 	if owner==receiver and not game.model.assemblies[owner].history.is_empty():
 		var sid: String=game.model.assemblies[owner].history.back().slot
 		if sid==active_assembly and engaged and _mounted():
