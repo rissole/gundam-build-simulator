@@ -27,14 +27,22 @@ def soft(fs): return [(f[0], f[1], "soft") for f in fs]
 # --- the chest's parts ------------------------------------------------------------------------
 def frame():
     c, s = FRAME, []
+    a, b, e, wx, wy = K.RIB; n0, n1 = K.RIB_NOTCH
+    for q in K.LEGS: s += box(*q, c)
     for y in (-.71, 1.00):
-        s += beam((1.09, y, 11.38), (1.12, y, 12.45), .13, .11, c)+beam((1.12, y, 12.45), (1.54, y, 13.60), .13, .11, c)+beam((1.54, y, 13.60), (1.54, y, 14.85), .13, .11, c)
+        s += beam((a[0], y, a[1]), (b[0], y, b[1]), wx, wy, c)
+        s += box(b[0]-wx, b[0]+wx, y-wy, y+wy, b[1], e[1], c) if y > 0 else box(b[0]-wx, b[0]+wx, y-wy, y+wy, b[1], n0, c)+box(b[0]-wx, 1.53, y-wy, y+wy, n0, n1, c)+box(b[0]-wx, b[0]+wx, y-wy, y+wy, n1, e[1], c)
     s += box(1.02, 1.18, -.70, 1.00, 11.30, 11.38, c)+box(1.41, 1.67, -.82, 1.11, 14.74, 14.85, c)+box(*K.LEDGE, c)
     s += box(1.41, 1.58, .96, 1.12, 14.85, 15.12, c)+box(*K.SPINE_LEG, c)+box(.72, 1.32, -1.10, -.44, 11.30, 11.38, c)
     for q in K.BRACKET+K.LUG+K.DECK[:3]: s += box(*q, c)
     for y in (-.65, .65): s += tube((1.15, y, 14.90), (0, 0, 1), [(0, .08), (.53, .08)], RAM, 16)
     s += box(*K.CHEST_TRACK, GM)+[f for q in K.MOUNT for f in box(*q, YEL)]+[f for x0, x1, y in K.TRACK.values() for f in box(x0, x1, y-.12, y+.12, 12.395, 12.402, HOLE)]
-    s += box(.76, 1.00, -1.36, -1.10, 12.70, 14.65, c)+box(.76, 1.00, -1.46, -1.36, 12.72, 12.98, GD)+box(.76, 1.00, -1.46, -1.36, 14.15, 14.60, GD)
+    s += box(.76, 1.00, -1.36, -1.10, 12.70, 14.65, c)
+    for _, _, y, z0, z1 in K.PADS:
+        s += box(.76, 1.00, y, -1.36, z0, z1-K.PAD_SLOT[2], GD)+box(.76, 1.00, *K.PAD_LIP, z1-K.PAD_SLOT[2], z1, GD)
+    s += [f for x, z in K.PAD_BOLTS for f in tube((x, -1.455, z), (0, -1, 0), [(0, .022), (.006, .022)], HOLE, 8)]
+    s += tube((K.POWER[0], -1.10, K.POWER[2]), (0, -1, 0), [(0, .06), (.02, .06), (.02, .035)], YEL, 14, HOLE)
+    s += box(*K.BACK_CATCH[:4], 14.612, 14.624, HOLE)
     fs = both(s)+box(-1.0, 1.0, -.75, .75, 11.30, 11.40, c, .08)+box(-1.32, 1.32, -1.10, -.82, 12.70, 12.95, c)
     fs += box(-.25, .25, -1.10, -.82, 12.95, 14.18, c)+box(-1.70, 1.70, -1.10, -.65, 14.18, 14.62, c)+box(-.25, .25, -1.10, -.82, 14.62, 14.90, c)
     fs += box(-.48, .48, -.95, .48, 14.86, 15.34, c, .06)+box(*K.RAIL, c)+tube((0, 0, 15.34), (0, 0, 1), [(0, .44), (.06, .44)], c)+tube((0, 0, 15.40), (0, 0, 1), [(0, .16), (.18, .16)], GD)
@@ -42,7 +50,7 @@ def frame():
 def sockets(d=0): return both(move(G.socket()+G.root()+box(1.53, 1.70, -.88, -.50, 14.18, 14.62, GM), (d, 0, 0)))
 def root_bolts(d=0): return both([f for x in (1.57, 1.66) for z in (14.27, 14.53) for f in tube((x, -1.12-d, z), (0, -1, 0), [(0, .04), (.05, .04)], YEL, 8)])
 def backs(d=(0, 0, 0)):
-    y = K.back_y; return both(move(loft([[(1.04, y(z), z), (x, y(z), z), (x, y(z)+.10, z), (1.04, y(z)+.10, z)] for z, x in K.BACK_EDGE], IV)+box(*K.BACK_HOOK, GD)+box(*K.BACK_HOOK[:2], -.64, -.60, 14.50, 14.63, GD), d))
+    y = K.back_y; return both(move(loft([[(1.04, y(z), z), (x, y(z), z), (x, y(z)+.10, z), (1.04, y(z)+.10, z)] for z, x in K.BACK_EDGE], IV)+box(*K.BACK_HOOK, GD)+box(*K.BACK_CATCH, GD), d))
 def pod(d=(0, 0, 0), screens=False, door=None):
     c = POD; fs = box(-.70, .70, -.55, 1.0, 12.55, 12.67, c)+box(-.70, .70, -.55, 1.0, 14.63, 14.75, c)+box(-.70, .70, -.55, -.43, 12.67, 14.63, c)
     fs += both(box(.58, .70, -.55, 1.0, 12.67, 13.30, c)+box(.58, .70, -.55, -.40, 13.3, 14.63, c)+box(.58, .70, .85, 1.0, 13.3, 14.63, c)+box(.58, .70, -.4, .85, 14.45, 14.63, c)+box(.48, .60, .92, 1.0, 12.67, 14.63, c))
@@ -65,7 +73,7 @@ def fronts(d=(0, 0, 0), grille=True, bolts=False):
     f = [(.68, 13.10), (1.98, 13.22), (2.30, 14.62), (1.98, 14.78), (.68, 14.78)]; o = [(.62, 12.60), (1.60, 12.60), (2.05, 13.10), (2.40, 14.80), (2.05, 15.33), (.62, 15.33)]
     ry = [1.95, 1.82, 1.66, 1.45, 1.17, 1.17]; F = [(x, FY(x, z), z) for x, z in f]; R = [(x, y, z) for (x, z), y in zip(o, ry)]
     fs = [(F, IV), ([R[0], R[1], F[1], F[0]], IV), ([R[1], R[2], F[1]], IV), ([R[2], R[3], F[2], F[1]], IV), ([R[3], R[4], F[3], F[2]], IV), ([R[4], R[5], F[4], F[3]], IV), ([R[5], R[0], F[0], F[4]], IV)]
-    fs += loft([R, [(x, 1.12, z) for x, z in o]], IV)+[f for x in (.80, 1.42) for f in box(x, x+.14, .90, 1.16, 15.12, 15.18, GD)+box(x, x+.14, .90, .95, 15.02, 15.12, GD)]
+    fs += loft([R, [(x, 1.12, z) for x, z in o]], IV)+[f for b in K.HOOKS+K.HOOK_LIP for f in box(*b, GD)]
     ii = [(x, FY(x, z)+.012, z) for x, z in G.IN_I]
     if grille: fs += intake()
     else: fs.append((ii, HOLE))
@@ -80,19 +88,20 @@ def intake(d=(0, 0, 0)):
     return move(fs, d)
 def hatch(deg=0, d=(0, 0, 0)): return move(pitch(move(G.hatch(), (0, .64, 0)), 2.12, 14.60, deg), d)
 def top(d=(0, 0, 0)):
-    fs = loft([[(-1.58, y0, z), (1.58, y0, z), (1.58, y1, z), (-1.58, y1, z)] for y0, y1, z in ((-1.0, 1.10, 15.20), (-1.0, 1.10, 15.36))], GD)+both(box(*K.SKIRT, GD))
+    fs = loft([[(-1.58, y0, z), (1.58, y0, z), (1.58, y1, z), (-1.58, y1, z)] for _, y0, y1, *zs in (K.SLAB,) for z in zs], GD)+both(box(*K.SKIRT, GD))
     fs += loft([[(-x, y0, z), (x, y0, z), (x, y1, z), (-x, y1, z)] for x, y0, y1, z in ((1.58, -1.0, 1.10, 15.36), (1.12, -.85, .95, 15.44))], GD)
     fs += move(G.collar(), (0, 0, .001))+loft([[(-.59, 1.14, z), (.59, 1.14, z), (.59, y, z), (-.59, y, z)] for z, y in ((14.67, 2.10), (14.80, 1.90), (15.33, 1.18))], IV)
     return move(fs+both([f for y in (-.65, .65) for f in tube((1.15, y, 15.36), (0, 0, 1), [(0, .10), (.071, .10)], HOLE, 16)+(tube((1.15, y, 15.36), (0, 0, 1), [(0, .08), (.076, .08)], RAM, 16) if not any(d) else [])]), d)
 def covers(d=0):
-    y0, y1, p = -.80, 1.08, [(1.20, 11.45), (1.48, 12.30), (2.02, 13.12), (2.02, 13.22), (1.70, 13.25)]
-    return both(move(loft([[(x, y0, z), (x, y1, z), (x-.05, y1, z), (x-.05, y0, z)] for x, z in p], GD), (d, 0, 0)))
-def under(d=(0, 0, 0)): return move(loft([[(-.86, y, 12.18), (.86, y, 12.18), (1.10, y+.62, 12.57), (-1.10, y+.62, 12.57)] for y in (1.28, 1.38)], GD), d)
+    (y0, y1), p, t = K.COVER_Y, K.COVER, K.COVER_T
+    return both(move(loft([[(x, y0, z), (x, y1, z), (x-t, y1, z), (x-t, y0, z)] for x, z in p], GD), (d, 0, 0)))
+def under(d=(0, 0, 0)):
+    (w0, y0, z0), (w1, y1, z1), t = K.UNDER; return move(loft([[(-w0, y0+k, z0), (w0, y0+k, z0), (w1, y1+k, z1), (-w1, y1+k, z1)] for k in (0, t)], GD), d)
 def belly(down=1.0, d=(0, 0, 0)):
-    fs, w = [], lambda z: 1.05-(12.20-z)*.31
+    fs, w = [], K.belly_w
     for k, (a, b) in enumerate(K.PLATES):
-        up = (K.PLATES[0][0]-a)*(1-down); y = lambda z: 1.10+(z-11.40)*K.SLOPE-.06*k
-        fs += loft([[(-w(z), y(z+up)-t, z+up), (w(z), y(z+up)-t, z+up), (w(z2), y(z2+up)-t, z2+up), (-w(z2), y(z2+up)-t, z2+up)] for t in (.05, 0) for z, z2 in ((a, b),)], IV)
+        up = (K.PLATES[0][0]-a)*(1-down); y = lambda z: K.belly_y(z, k)
+        fs += loft([[(-w(z), y(z+up)-t, z+up), (w(z), y(z+up)-t, z+up), (w(z2), y(z2+up)-t, z2+up), (-w(z2), y(z2+up)-t, z2+up)] for t in (K.BELLY_T, 0) for z, z2 in ((a, b),)], IV)
     return move(fs, d)
 
 # --- lift, people, waist ----------------------------------------------------------------------
@@ -100,6 +109,8 @@ def floor(z, x=60, y0=-60, y1=60, hole=True):
     w, r, f = K.OPENING; q = lambda a, b, c, e, col, h=0: ([(a, c, z+h), (b, c, z+h), (b, e, z+h), (a, e, z+h)], col, "soft")
     fs = [q(-x, x, y0, r, FLOOR), q(-x, x, f, y1, FLOOR), q(-x, -w, r, f, FLOOR), q(w, x, r, f, FLOOR)] if hole else [q(-x, x, y0, y1, FLOOR)]
     if hole:
+        (a, r0, f0), n = K.LINE, .07
+        fs += [q(-a-n, a+n, r0-n, r0, YEL, .004), q(-a-n, a+n, f0, f0+n, YEL, .004), q(-a-n, -a, r0, f0, YEL, .004), q(a, a+n, r0, f0, YEL, .004)]
         m = .10; fs += [q(-w-m, w+m, r-m, r, YEL, .004), q(-w-m, w+m, f, f+m, YEL, .004), q(-w-m, -w, r, f, YEL, .004), q(w, w+m, r, f, YEL, .004)]
         fs += soft(both([([(w, r, z), (w, f, z), (w, f, z-1.7), (w, r, z-1.7)], HOLE)]))+[([(-w, r, z), (w, r, z), (w, r, z-1.7), (-w, r, z-1.7)], HOLE, "soft"), ([(-w, f, z), (w, f, z), (w, f, z-1.7), (-w, f, z-1.7)], HOLE, "soft"), ([(-w, r, z-1.7), (w, r, z-1.7), (w, f, z-1.7), (-w, f, z-1.7)], (60, 60, 60), "soft")]
     return fs
@@ -173,13 +184,15 @@ D, U = K.FLOOR_DOWN, K.FLOOR_UP
 def step(i):
     w, h = 500, 392; p = Panel(w, h); V = lambda az=32, el=20, s=58, at=(250, 292), t=(0, .5, 12.4): G.View(az, el, s, at, t)
     if i == 0:
-        v = V(32, 17, 47, (250, 330), (0, .5, U)); hnd = (2.95, 2.55, U+1.25); p.draw(floor(U)+rams(U)+frame()+person(2.7, 2.7, U, 0, hnd)+pendant(hnd, U), v); p.arrow(v((-2.3, .6, 13.6)), v((-2.3, .6, 12.1))); t = "1  Send the bare frame down"
+        v = V(32, 17, 47, (250, 330), (0, .5, U)); hnd = (2.95, 3.35, U+1.25); p.draw(floor(U)+rams(U)+frame()+person(2.7, 3.5, U, 0, hnd)+pendant(hnd, U), v); p.arrow(v((-2.3, .6, 13.6)), v((-2.3, .6, 12.1))); t = "1  Send the bare frame down"
     if i == 1:
         v = V(148, 20, 58, (250, 275), (0, -.3, 12.4)); p.draw(floor(D)+frame()+sockets(.55)+root_bolts(.45)+person(1.75, -2.55, D, 180), v)
         for s in (1, -1): p.arrow(v((s*3.75, 0, 14.9)), v((s*3.15, 0, 14.9)))
         t = "2  Shoulders in from the sides"
     if i == 2:
-        v = V(148, 20, 58, (250, 275), (0, -.3, 12.4)); p.draw(floor(D)+frame()+sockets()+root_bolts()+backs((0, -.45, .75)), v); p.arrow(v((0, -1.9, 15.7)), v((0, -1.9, 14.9))); t = "3  Both back plates, one crane trip"
+        v = V(148, 20, 58, (250, 290), (0, -.3, 12.4)); p.draw(floor(D)+frame()+sockets()+root_bolts()+backs((0, 0, .75)), v)
+        for x in (1.7, -1.7): p.arrow(v((x, -1.2, 16.70)), v((x, -1.2, 16.05)))
+        t = "3  Both back plates, one crane trip"
     if i == 3:
         o = (0, K.RIDE, .05); v = V(35, 20, 52, (262, 262), (0, 2.0, 12.4)); p.draw(floor(D)+track(D)+frame()+sockets()+backs()+pod(o)+seat(o)+sticks(o)+pedals(o)+sitter(o), v)
         p.arrow(v((-1.5, 4.3, 12.45)), v((-1.5, 2.3, 12.45))); t = "4–5  Fit the seat, sit down, ride it in"
@@ -187,8 +200,8 @@ def step(i):
         v = V(28, 18, 66, (250, 285), (0, .8, 12.4)); p.draw(floor(D)+track(D)+frame()+sockets()+backs()+pod(screens=True, door=0)+ties()+tie_bolts()+person(-1.7, 2.1, D, 170, (-1.13, 1.2, 12.9)), v)
         t = "6–7  Screens in, door shut, two ties across"
     if i == 5:
-        v = V(28, 18, 62, (250, 300), (0, .8, 12.4)); p.draw(floor(D)+frame()+sockets()+backs()+pod(screens=True, door=0)+ties()+tie_bolts()+fronts((0, 0, .85), grille=False), v)
-        for s in (1, -1): p.arrow(v((s*1.4, 2.6, 15.0)), v((s*1.4, 2.6, 14.2)))
+        v = V(28, 18, 62, (250, 300), (0, .8, 12.4)); p.draw(floor(D)+frame()+sockets()+backs()+pod(screens=True, door=0)+ties()+tie_bolts()+fronts((0, .55, .55), grille=False), v)
+        a, b, c = v((-2.95, 1.75, 15.75)), v((-2.95, .75, 15.75)), v((-2.95, .75, 14.85)); p.d.line([a[:2], b[:2]], fill=RED, width=5*G.SS); p.arrow(b, c)
         t = "8  The chest front hooks over the rail"
     if i == 6:
         v = V(16, 12, 84, (190, 262), (.6, 1.2, 13.1)); p.draw(floor(D)+frame()+sockets()+backs()+pod(screens=True, door=0)+ties()+fronts(grille=False, bolts=True)+[([(a, b+.6, c) for a, b, c in f[0]], *f[1:]) for f in intake()]+person(2.75, 3.2, D, 170, (1.95, 2.2, 14.1)), v)
@@ -233,6 +246,7 @@ def side(k):
     a = sx(0, z); x0, x1 = sorted((sx(K.OPENING[1], z)[0], sx(K.OPENING[2], z)[0]))
     for q0, q1 in ((0, x0), (x1, w*G.SS)): p.d.rectangle([q0, a[1], q1, h*G.SS], fill=(214, 210, 202)); p.d.line([q0, a[1], q1, a[1]], fill=INK, width=4)
     p.d.rectangle([x0, a[1], x1, h*G.SS], fill=(92, 92, 92))
+    for y in K.LINE[1:]: m = sx(y, z)[0]; p.d.rectangle([m-12*G.SS, a[1]-2*G.SS, m+12*G.SS, a[1]+5*G.SS], fill=YEL)      # the yellow line on the floor
     seat = 11.30; fs = box(-1.0, 1.0, -.72, .72, seat-.20, seat-.10, YEL)
     for y in (-.58, .58): fs += tube((.86, y, z-3), (0, 0, 1), [(0, .17), (3-.02 if k else 1.45, .17)], GD, 16)+tube((.86, y, z-2), (0, 0, 1), [(0, .11), (seat-z+1.8, .11)], RAM, 16)+tube((.86, y, seat-.1), (0, 0, 1), [(0, .19), (.1, .19)], RAM, 16)
     if k: fs += box(-1.6, 1.6, K.OPENING[1]+.02, K.OPENING[2]-.02, z-.12, z, PLATE)

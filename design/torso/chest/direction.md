@@ -17,7 +17,7 @@ ride the cockpit into the chest. When the armour is on, the finished chest comes
 | --- | --- | --- | --- |
 | 1 | Send the bare frame down into the floor | Pendant: hold Down | New |
 | 2 | Slide the two shoulder sockets in from the sides; bolt them from behind | Bolts, 8 | Hip |
-| 3 | Fly both back plates in as a pair; they hook over the shoulder beam and snap | Crane | Hip |
+| 3 | Fly both back plates in as a pair, straight down; their hooks catch in the top of the shoulder beam | Crane | Hip |
 | 4 | Fit out the cockpit where it stands on its track: seat, two sticks, pedals | By hand, clicks in | — |
 | 5 | **Ride it in.** At the very end it drops 5 cm onto four rubber mounts, which latch | Pilot's sticks: pull both back | New |
 | 6 | From inside, two side screens, then the main screen on the inner door. Climb out and shut the door | By hand | 4 |
@@ -27,7 +27,7 @@ ride the cockpit into the chest. When the armour is on, the finished chest comes
 | 10 | Hang the hatch and pull it shut by its ochre handle | Grab and pull | New |
 | 11 | Lower the top and its collar over the neck; four side bolts | Crane, then bolts, 4 | 8 |
 | 12 | **Bring the chest up** | Pendant: hold Up | 1 |
-| 13 | Two side covers, the under-chest panel, three belly plates that slide up out of the way | By hand, clicks in | 6 |
+| 13 | Two side covers, the under-chest panel, three belly plates, tucked up out of the way | By hand, clicks in | 6 |
 | 14 | Fly it to the waist and land it | Crane, hold C, as today | 11 |
 | 15 | Four big waist bolts and the two service plugs, from the ropes | Bolts, 4 | 11 |
 | 16 | **Pull the belly down:** one 0.8 m pull, three plates, clack, clack, clack | Grab and pull | 10 |
@@ -45,6 +45,8 @@ part is quicker to put straight on.
 - **Down,** the narrow waist is under the floor and the wide upper chest stands on your level. Every fastener is 0.2 to 2.7 m
   above the floor, in plain sight, with no decks and no stairs.
 - **Up,** a steel floor plate rises with it and stops flush, so there is no hole.
+- **Nobody underneath.** The chest front hangs 1.0 m out over the floor and comes down to 0.15 m above it. A yellow line on the floor marks everything the chest overhangs, and
+  the lift stops while anyone is inside it. The pendant reaches well past the line.
 - **Between the ribs** the bare frame brings its own deck, level with the workshop floor when it is down. The widest hole left is 0.38 m, too small to fall into.
 - **Why not the heavy module rig?** It holds the hip, then the core. The chest top would be 5 m up there and need decks.
   It isn't used or touched, so the hip build on it doesn't change.
@@ -73,24 +75,39 @@ wearing everything but the last pull of the belly. The leaves close once, after 
 
 ## What stops a mistake
 
-| Mistake | What stops it |
-| --- | --- |
-| Someone on the lift, in the frame or in the cockpit | The lift won't move: "Step off the lift." |
-| Moving the lift with the cockpit half in | "Bring the cockpit all the way in first." |
-| Riding in, or adding upper parts, with the lift up | "Send the chest down first." |
-| Belly on before the chest is up | "Bring the chest up first." |
-| Sending it down again with the belly on, which wouldn't fit the opening | "Take the belly plates off first." |
-| Back plates before the sockets | They would hide the bolts: "Bolt the shoulder sockets first." |
-| Riding without the seat, sticks or pedals | Nothing to sit on or hold; without pedals, "Fit the pedals first." |
-| Forgetting a screen | "Fit the left side screen first." on the inner door |
-| Ties too early | "Bring the cockpit in first." |
-| Chest front before the ties or the door | "Bolt the front ties first.", "Shut the cockpit door first." |
-| Forgetting the bolts behind a grille | "Tighten both bolts in the intake first." |
-| Top before the hatch | "Hang the hatch first." |
-| Lifting an unfinished chest | The crane takes it only with the lift up and **every** part of steps 1 to 13 on and bolted, and names the first one missing: "Fit the right side cover first." |
-| Letting go too early at the waist | The crane holds until all four waist bolts are tight, as today |
-| Belly down over open bolts | "Tighten the front waist bolts first." |
-| Left and right | Sockets, grilles, covers and back plates each fit only their own side |
+**One rule, the same as the core's: name the first thing you can do now.** Each step waits for the ones listed, checked in that order. If the missing one is itself
+waiting, the prompt follows its own list instead, and so on down. `chest_checks.py` holds this table and walks all 852 states the player can reach: every refusal can be
+obeyed, and obeying them always gets the step done.
+
+| Step | Waits for | What the player is told while this step is missing |
+| --- | --- | --- |
+| Lift down | Crane unhooked, belly plates and under-chest panel off, nobody on it or under the chest | "Send the chest down first." |
+| Shoulder sockets; their bolts | Lift down; sockets | "Slide in both shoulder sockets first." "Bolt the shoulder sockets first." |
+| Back plates | Socket bolts, which they would hide | "Hook on both back plates first." |
+| Seat, sticks, pedals | – | "Fit the pilot's seat first." "Fit both sticks first." "Fit the pedals first." |
+| Ride in | Lift down, seat, sticks, pedals | "Ride the cockpit in first." |
+| Side screens; main screen | Cockpit in | "Fit both side screens first." "Fit the main screen first." |
+| Cockpit door shut | All three screens | "Shut the cockpit door first." |
+| Front ties | Cockpit in | "Bolt the front ties first." |
+| Chest front; its bolts | Ties, door shut; chest front | "Hook on the chest front first." "Tighten the bolts in both intakes first." |
+| Grilles | Intake bolts | "Press in both intake grilles first." |
+| Hatch | Intake bolts | "Hang the hatch and pull it shut first." |
+| Top; its bolts | Back plates, hatch; top | "Lower the top on first." "Bolt the top down first." |
+| **Lift up** | Grilles, the top's bolts, nobody on it or under the chest | "Bring the chest up first." |
+| Side covers; under-chest panel | The top's bolts, lift up | "Fit both side covers first." "Fit the under-chest panel first." |
+| Belly plates, inside one first | The top's bolts, lift up; then each other in turn | "Fit the bottom belly plate first." "Fit the middle belly plate first." "Fit the top belly plate first." |
+| Crane on the chest | Side covers, under-chest panel, belly plates | "Hook the crane onto the chest first." |
+| Landed on the waist | Crane on the chest, upper leaves open | "Land the chest on the waist first." |
+| Waist bolts; service plugs | Landed, upper leaves closed | "Bolt the chest to the waist first." |
+| Crane let go; belly pulled down | All four waist bolts | – |
+
+- **Anyone on the lift,** in the frame or in the cockpit: "Step off the lift." **Anyone inside the yellow line:** "Step out from under the chest." Both also stop it while it moves.
+- **To undo:** "Unhook the crane first." "Take the under-chest panel off first." The belly plates come off outside one first: "Take the top belly plate off first."
+  "Take the middle belly plate off first." "Take the bottom belly plate off first." The gantry: "Open the upper leaves first." "Close the upper leaves first."
+- **At the very start the chest is already up.** Every low part waits for the finished top, so nothing can go on the bare frame: the first answer is always "Send the chest down first."
+- **The top must wait for the back plates:** its rear edge closes the way down for their hooks.
+- **Crane loads are refused when you pick them up,** so none hangs over a moving lift. Once shut, the cockpit door and hatch stay latched until the chest is on the robot.
+- If one of a pair is missing, the line names that one: "Fit the right side cover first." Sockets, grilles, covers and back plates each fit only their own side.
 
 ## Two choices for you
 
@@ -118,16 +135,20 @@ wearing everything but the last pull of the belly. The leaves close once, after 
 | Point | Decision |
 | --- | --- |
 | Front rail against the lifting space | Rail is Y+0.96..1.12, Z14.96..15.12, \|X\| to 1.58. The side lifting shoes go (next row), so nothing crosses it; 0.11 over the cockpit's way in |
-| Lifting points | Same four places, (±1.15, ±0.65), 0.58 higher: posts Ø0.16 stand on the frame and end level with the top, Z15.43, in Ø0.20 holes. The crane lands on them from above, armour on |
-| Top | Side edge \|X\| 1.50..1.56 bolts to four lugs on the frame, \|X\| 1.41..1.49, Y±(0.66..0.84), Z14.85..15.12 |
+| Lifting points | Same four places, (±1.15, ±0.65), 0.58 higher: posts Ø0.16 stand on the frame and end level with the top, Z15.43, in Ø0.20 holes, on brackets Z14.76..14.90. The crane lands on them from above, armour on |
+| Top | Side edge \|X\| 1.50..1.56 bolts to four lugs on the frame, \|X\| 1.41..1.49, Y±(0.66..0.84), Z14.85..15.12. Plate Y−1.00..+1.10 from Z15.20 up, cut out round the neck: \|X\| 0.50, Y−0.97..+0.50 |
 | Front ties | Y+1.05..1.12, flush with the frame's front, flush bolt heads. One bolt per end: (±1.15, 12.60) and (±0.64, 15.04), the upper one into the rail |
-| Chest front | One piece: both intake boxes, both plates and the entry tunnel. Hooks on the rail, one bolt pair through each intake |
+| Chest front | One piece: both intake boxes, both plates and the entry tunnel. One bolt pair through each intake. Hooks \|X\| 0.80..0.94 and 1.42..1.56; their lips hang behind the rail, Y+0.89..+0.94, down to Z15.02. It comes in 0.15 high from 0.30 in front, then drops |
 | Deck and track | Deck Z12.36..12.40 between the ribs, Z12.45..12.47 over the core dock. Track \|X\| 0.58..0.69, Y−0.50..+1.25 |
-| Lower ribs | Outside \|X\| 1.02 below Z12.45, so they don't stand in front of the waist bolts |
-| Back | Vents gone. Two **plain** plates, \|X\| 1.04..2.40, Z12.60..15.20, 0.10 thick, stay each side of the backpack. Rear face Y−1.50 up to Z14.50, then leaning forward with the approved side view to −1.10 at the top |
+| Ribs | \|X\| 1.02..1.18 below Z12.45, outside the waist bolts' line of sight; then 0.26 × 0.22, out to \|X\| 1.41..1.67. The rear one is cut back to \|X\| 1.53 at Z14.10..14.72 for the shoulder root |
+| Back | Vents gone. Two **plain** plates, \|X\| 1.04..2.40, Z12.60..15.14, 0.10 thick, stay each side of the backpack. Rear face Y−1.50 up to Z14.50, then leaning forward with the approved side view to −1.14 at the top |
+| Back plate hooks | \|X\| 1.10..1.35, on the beam's top at Z14.62, ending at Y−0.76, behind the lifting posts. A catch 0.08 deep drops into a slot in the beam, Y−0.86..−0.80. Straight down all the way |
+| Backpack pads | As they were, each with a 60 mm lip to hook on: a slot behind its top edge, Y−1.42..−1.36. Two M24 threads a pad, \|X\| 0.82 and 0.94, Z12.80 and 14.35 |
+| Backpack power | Two sockets, (±0.35, −1.12, 12.82), Ø0.12, facing back from the bar over the core's door |
 | Middle of the back | Open until the core is in. Its cover belongs to the backpack |
-| Belly plates | Z12.20..11.70, 11.80..11.30 and 11.40..10.90 when down |
-| Side covers (new) | Dark panels, \|X\| 1.15..2.02, Y−0.80..+1.08, Z11.45..13.25. They end above the service plugs |
+| Belly plates | Z12.20..11.70, 11.80..11.30 and 11.40..10.90 when down. 25 mm thick, each 30 mm further in than the one above, so the last clears the waist band by 0.03 |
+| Under-chest panel | Z12.22..12.53, Y+1.30 at the bottom to +2.00 at the top. At floor level it reaches Y+1.75 and the opening ends at +1.30 |
+| Side covers (new) | Dark panels, \|X\| 1.18..2.02, Y−0.80..+1.08, Z11.45..13.25. They end above the service plugs |
 
 ## What others need
 
@@ -140,8 +161,9 @@ wearing everything but the last pull of the belly. The leaves close once, after 
 - **Backpack ride platform:** on the robot's left, world x 7.4..9.8, z 26..30.3. Nothing fixed is in the way; the robot's right has 15 things.
 
 **Backpack (BP2)**
-- The four pads stay bare and in reach: \|X\| 0.76..1.00, faces at Y−1.46, Z12.72..12.98 and 14.15..14.60. Lift down, they are 0.45 and 1.97 m
-  above the floor.
+- **Pads, lips, threads and power sockets:** [settled here](#settled-here), as asked. A hook's finger may be 50 mm thick and 60 mm deep.
+- **Y−1.50 stays clear** across \|X\| 2.60: the back plates end on it and nothing passes it.
+- **The power sockets** are in reach and sight from where you bolt the core, before the backpack's frame hangs and from under it afterwards.
 - The backpack brings the middle back cover, which shows between the boosters. It goes on after the core.
 - Nothing may join the two rails before the core is in: its lifting line rises between them. The lift is free once the chest has left.
 
@@ -153,9 +175,9 @@ floor track; the armour stand. The cockpit's wheels belong to the cockpit.
 
 ## Checks
 
-[chest_checks.py](chest_checks.py) (sizes, reach, sight, crane path, steps) and [chest_pictures.py](chest_pictures.py) (these pictures). All pass.
+[chest_checks.py](chest_checks.py) (sizes, reach, sight, each part's way in, crane path, refusals; about 10 s) and [chest_pictures.py](chest_pictures.py) (these pictures). All pass.
 Tightest: the side covers, the front rail and the top's bolt heads end exactly at the edge of the moving arm's space (no spare); back plates 0.01 m from it;
-chest front hooks 0.02 m under the top; back plates 0.04 m from the backpack pads; cockpit 0.05 m over its mounts and the dock's deck.
+chest front hooks 0.02 m under the top and behind the rail; back plate hooks 0.02 m behind the lifting posts' brackets; back plates 0.04 m from the top and the backpack pads; cockpit 0.05 m over its mounts and the dock's deck.
 
-**Not proven:** how any of it feels, above all the ride; what you see from the seat in the game; strength and balance on the crane; walked
+**Not proven:** the parts' ways in use plain boxes; what steadies the back plates' feet; how any of it feels, above all the ride; what you see from the seat in the game; strength and balance on the crane; walked
 stands and rope swings; a moving floor plate and pit in the game; the wheels' motors and dips; the inside of the intake as a real space for a tool.
