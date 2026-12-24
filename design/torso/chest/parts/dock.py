@@ -1,0 +1,269 @@
+"""Core dock and the power that runs from it. Built on the lift, inside the finished skeleton. See dock.md.
+    python3 design/torso/chest/parts/dock.py [draw]     also slides the settled core in, turns the shutter and drops the bench-built units into place"""
+import math, sys
+import kit
+from kit import Page, Piece, Placed, Shape, Sub, _Wall, bar, box, meet, rod
+import base, skeleton
+HEAD = {6: 4.5, 8: 6, 10: 7.5, 12: 9, 16: 12, 20: 15}
+X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1); BK, DN = (0, -1, 0), (0, 0, -1)
+CZ = 11.95                                                    # the core's axis: X0, Z11.95, along Y
+def screw(o, d, n, m): e = kit._unit(d); return [rod(o, d, n/1000, m/2000), rod([a-m/1000*b for a, b in zip(o, e)], d, m/1000, HEAD[m]/1000)]
+def hole(o, d, n, m, back=0): e = kit._unit(d); return [rod([a-.001*b for a, b in zip(o, e)], d, n/1000+.003, m/2000+.0003)]+([rod([a-back*b for a, b in zip(o, e)], d, back, HEAD[m]/1000+.0008)] if back else [])
+def pol(r, a, y=0): t = math.radians(a); return (r*math.cos(t), y, CZ+r*math.sin(t))
+def arc(r0, r1, a0, a1, y0, y1, zc=9, xc=9):
+    """Ring sector round the core's axis from angle a0 to a1 (0 is the robot's right, 90 is up), cut flat at zc above and below and xc beside."""
+    A0, A1 = math.radians(a0), math.radians(a1); w = A1-A0
+    def depth(p):
+        x, z = p[0], p[2]-CZ; r = math.hypot(x, z); u, v = -math.sin(A0)*x+math.cos(A0)*z, math.sin(A1)*x-math.cos(A1)*z
+        return min(r-r0, r1-r, p[1]-y0, y1-p[1], zc-abs(z), xc-abs(x), min(u, v) if w <= math.pi+1e-9 else max(u, v))
+    n = max(2, round((a1-a0)/6)); T = [A0+w*i/n for i in range(n+1)]
+    def pt(r, t, y): k = min(1, zc/max(1e-9, r*abs(math.sin(t))), xc/max(1e-9, r*abs(math.cos(t)))); return (r*k*math.cos(t), y, CZ+r*k*math.sin(t))
+    fs = [[pt(r0, T[0], y0), pt(r1, T[0], y0), pt(r1, T[0], y1), pt(r0, T[0], y1)], [pt(r0, T[-1], y0), pt(r1, T[-1], y0), pt(r1, T[-1], y1), pt(r0, T[-1], y1)]]
+    for a, b in zip(T, T[1:]):
+        fs += [("soft", [pt(r, a, y0), pt(r, b, y0), pt(r, b, y1), pt(r, a, y1)]) for r in (r0, r1)]+[("soft", [pt(r0, a, y), pt(r1, a, y), pt(r1, b, y), pt(r0, b, y)]) for y in (y0, y1)]
+    P = [p for f in fs for p in (f[1] if f[0] == "soft" else f)]; s = [min(q[i] for q in P)-.002 for i in range(3)], [max(q[i] for q in P)+.002 for i in range(3)]
+    return Shape(*s, depth, fs)
+def rb(a, r0, r1, t0, t1, y0, y1):
+    """Bar along Y on the ray at angle a: from r0 to r1 outward, t0 to t1 sideways."""
+    t = math.radians(a); c = lambda y: ((r0+r1)/2*math.cos(t)-(t0+t1)/2*math.sin(t), y, CZ+(r0+r1)/2*math.sin(t)+(t0+t1)/2*math.cos(t))
+    return bar(c(y0), c(y1), t1-t0, r1-r0, up=(math.cos(t), 0, math.sin(t)))
+def ray(r, a, y, t=0): u = math.radians(a); return (r*math.cos(u)-t*math.sin(u), y, CZ+r*math.sin(u)+t*math.cos(u))
+def out(a, s=1): u = math.radians(a); return (s*math.cos(u), 0, s*math.sin(u))
+def line(pts, r): return [rod(a, [q-p for p, q in zip(a, b)], math.dist(a, b), r, m=8) for a, b in zip(pts, pts[1:])]+[kit.ball(p, r, n=4) for p in pts[1:-1]]
+P = []
+def add(*a, **k): p = Piece(*a, **{"carry": "pocket", **k}); P.append(p); return p
+def also(p, *spots):
+    for off, flip in spots: p.placed.append(Placed(p, off, flip))
+    return p
+W, BR = "torque wrench", [(0, -.35, 0)]
+A = (0, 1.0, 0); FR = (A, (0, 0, 0)); LOW, DIAG = (-135, -45), (-135, -45, 45, 135)     # front frame first, rear second; the rails' two angles; all four corners
+
+# --- frames: shoes, cradles, bows ------------------------------------------------------------------------------------
+add("CH-151", "Shoe", "shoes", [box(.30, .46, -.60, -.44, 11.40, 11.43), box(.32, .455, -.572, -.552, 11.43, 11.53), box(.32, .455, -.488, -.468, 11.43, 11.53)], "Foot of the dock; a frame stands between its two ears", "one screw into the flange, head sunk", "own weight", way=[(0, -.5, .1), (0, 0, .1)], at=FR, mirror="x", carry="hand", mat="dark", apart=(.12, 0, -.35),
+    cut=[*hole((.38, -.52, 11.41), DN, 30, 20, .03), rod((.38, -.62, 11.49), Y, .2, .0101), *hole((.437, -.575, 11.505), Y, 30, 8)])
+add("H-20060@shoe", "M20 × 60 screw", "shoes", screw((.38, -.52, 11.41), DN, 60, 20), "Holds a shoe on the flange", "thread in the flange", "thread", way=[(0, 0, .15)], at=FR, mirror="x", tool=W, mat="yellow", apart=(.12, 0, -.20))
+RS = [(a, y) for a in LOW for y in (-.538, -.502)]                                      # rail screws in the rear frame
+RODS = [(s*.4975, z) for s in (1, -1) for z in (11.817, 12.083)]
+rodcut = [rod((x, -1.10, z), Y, 1.8, .0125) for x, z in RODS]
+JK = [rod((s*.455, -.551, CZ), Y, .062, .0080) for s in (1, -1)]
+frame = lambda s: [arc(.4275, .55, *sorted((s*0, s*33)), -.55, -.49, .50, .555), arc(.495, .55, *sorted((s*33, s*57)), -.55, -.49, .50, .555), arc(.4275, .55, *sorted((s*57, s*123)), -.55, -.49, .50, .555), arc(.495, .55, *sorted((s*123, s*147)), -.55, -.49, .50, .555), arc(.4275, .55, *sorted((s*147, s*180)), -.55, -.49, .50, .555)]
+armcut = [c for a in DIAG for t in (-.0145, .0145) for c in hole(ray(.523, a, -.38, t), BK, 150, 12)]                                # arms' screws, 1 m behind their place at the front frame
+postcut = rod((0, -.511, 11.487), Y, .03, .006)
+def pocket(s): return [*hole((s*.505, -.52, 11.97), DN, 50, 16), box(*sorted((s*.492, s*.57)), -.54, -.50, 11.97, 12.06)]
+add("CH-152", "Cradle", "cradles", frame(-1)+[box(*sorted((s*.335, s*.425)), -.55, -.49, 11.435, 11.575) for s in (1, -1)], "Lower half of a frame: carries the core's rails", "a pin through both ears of each shoe", "stands between the ears", way=[(0, -.6, .12), (0, 0, .12)], at=FR, carry="crane", tool="crane", apart=(0, 0, -.05),
+    cut=[rod((s*.38, -.62, 11.49), Y, .2, .0101) for s in (1, -1)]+JK+rodcut+armcut+[postcut]+[c for a, y in RS for c in hole(ray(.49, a, y), out(a), 40, 10)]+[rod(ray(.49, a, -.52), out(a), .03, .0062) for a in LOW]+[c for s in (1, -1) for c in pocket(s)]+hole((-.4625, -.556, 11.69), Y, 20, 8))
+add("D-20110", "Ø20 × 110 pin", "cradles", [rod((.38, -.575, 11.49), Y, .11, .010)], "Pins a cradle in its shoe", "tapped through a tight hole", "tight in its hole", way=[(0, -.2, 0)], at=FR, mirror="x", tool="mallet", mat="yellow", apart=(.12, -.22, -.17))
+add("CH-153", "Bow", "bows", frame(1), "Upper half of a frame; closes it to a hoop", "two keys along the joint, two screws down", "lies on the cradle's flat ends", way=[(0, -.6, 0)], at=FR, carry="two-hand", apart=(0, 0, .30), cut=JK+rodcut+armcut+[c for s in (1, -1) for c in pocket(s)])
+add("D-16060", "Ø16 × 60 pin", "bows", [rod((.455, -.55, CZ), Y, .06, .008)], "Lies half in each half, so they can't slip apart", "tapped in along the joint", "tight in its hole", way=[(0, -.2, 0)], at=FR, mirror="x", tool="mallet", mat="steel", apart=(.12, -.15, .12))
+add("H-16050@bow", "M16 × 50 screw", "bows", screw((.505, -.52, 11.97), DN, 50, 16), "Pulls the two halves together", "thread in the cradle", "thread", way=[(.1, 0, .05), (0, 0, .05)], at=FR, mirror="x", tool=W, mat="yellow", apart=(.25, 0, .16))
+# --- tie rods ----------------------------------------------------------------------------------------------------------
+rods4 = lambda y: [(0, y, 0), (0, y, .266)]
+add("CH-154", "Tie rod", "rods", [rod((.4975, -1.06, 11.817), Y, 1.60, .012)], "One of four long bolts that string the dock together", "a nut at each end", "rests in the frames' holes", way=[(0, -1.7, 0)], at=rods4(0), mirror="x", carry="two-hand", mat="steel", made="steel, M24 at both ends", apart=(.42, -.10, 0))
+add("CH-155", "Long tube", "rods", [rod((.4975, -.49, 11.817), Y, .94, .020, .0126)], "Holds the two frames exactly apart", "squeezed between the frames", "on its rod", way=[(-.05, 0, 0)], at=rods4(0), mirror="x", carry="hand", apart=(.26, 0, 0))
+P.insert(-1, P.pop())                                         # the tube is held up first, then the rod goes through
+add("CH-156", "Short tube", "tubes", [rod((.4975, -.95, 11.817), Y, .40, .020, .0126)], "Holds the rear ring off the frame", "squeezed between frame and ring", "on its rod", way=[(0, -.6, 0)], at=rods4(0), mirror="x", carry="hand", apart=(.26, 0, 0))
+nut = lambda y, d: [rod((.4975, y, 11.817), d, .019, .0205, .0122, m=6)]; wash = lambda y, d: [rod((.4975, y, 11.817), d, .004, .022, .0125)]
+add("W-24@front", "M24 washer", "rods", wash(.51, Y), "Spreads the nut's load", "under the nut", "on the rod", way=[(0, .1, 0)], at=rods4(0), mirror="x", mat="steel", apart=(.42, .10, 0))
+add("N-24@front", "M24 nut", "rods", nut(.514, Y), "Front end of a tie rod", "thread", "thread", way=[(0, .1, 0)], at=rods4(0), mirror="x", tool=W, mat="yellow", apart=(.42, .16, 0))
+# --- rear ring, built on the bench ---------------------------------------------------------------------------------------
+R0, R1 = -1.03, -.95; MID = -.99
+LAPS = [(a+t) for a in DIAG for t in (-2.5, 2.5)]
+BUMP = [(q+t) for q in (0, 90, 180, 270) for t in (-25, 25)]
+seal = lambda q, g=0: arc(.462-g, .468+g, q-29-g*50, q+29+g*50, R0-.003, R0+.006+g)
+SERV = [(s*.52, 12.18+z) for s in (1, -1) for z in (-.036, .036)]
+ringcut = [c for a in LAPS for c in hole(pol(.523, a, -1.02), Y, 60, 10, .02)]+[rod(pol(.443, a, R0-.01), Y, .025, .0121) for a in BUMP]+[seal(q, .0003) for q in (0, 90, 180, 270)]+[rod(pol(.445, q, R0-.01), Y, .1, .0151) for q in (0, 90, 180, 270)]+rodcut
+ringcut += [c for a in DIAG for y in (-1.008, -.972) for c in hole(ray(.49, a, y), out(a), 40, 10)]+[rod(ray(.49, a, MID), out(a), .03, .0062) for a in DIAG]+[c for x, z in SERV for c in hole((x, R0-.01, z), Y, 40, 8)]
+def seg(q, zc, lap): return [arc(.425, .55, q-33, q+33, R0, R1, zc, .555)]+[arc(.495, .55, *sorted((q+s*33, q+s*40)), R0, R1, zc, .555) for s in (1, -1)]+[arc(.495, .55, *sorted((q+s*40, q+s*50)), *lap, zc, .555) for s in (1, -1)]
+side = lambda q: ([arc(.425, .55, -33, 33, R0, R1, .50, .555)]+[arc(.495, .55, *sorted((s*33, s*40)), R0, R1, .50, .555) for s in (1, -1)]+[arc(.495, .55, *sorted((s*40, s*50)), MID, R1, .50, .555) for s in (1, -1)]+[box(.485, .545, R0-.008, R0, *sorted((CZ+s*.184, CZ+s*.276))) for s in (1, -1)])
+sym = dict(way=[(0, -.35, 0)], carry="two-hand")
+add("CH-157", "Ring side", "ring", side(0), "Side quarter of the ring the core's flange lands on", "laps over its neighbours, two screws a corner", "lies on the bench", mirror="x", apart=(.30, -.55, 0), cut=ringcut, **sym)
+add("CH-158", "Ring end", "ring", seg(90, .50, (R0, MID)), "Top and bottom quarter: flat outside, to clear floor and flange", "laps over the side quarters", "lies on the side quarters' laps", at=((0, 0, 0),), apart=(0, -.55, .12), cut=ringcut, **sym)
+also(P[-1], ((0, 0, 2*CZ), (1, 1, -1)))
+add("H-10060@lap", "M10 × 60 screw", "ring", [s for s in screw(pol(.523, LAPS[4], -1.02), Y, 60, 10)], "Joins two quarters, head sunk", "thread in the side quarter", "thread", way=BR, tool=W, mat="yellow", apart=(.17, -.85, .10))
+p0 = pol(.523, LAPS[4]); d5 = pol(.523, LAPS[5]); P[-1].placed = [Placed(P[-1], (0, 0, 0) if z > 0 else (0, 0, 2*CZ), (x, 1, z)) for x in (1, -1) for z in (1, -1)]
+q = add("H-10060@lap2", "M10 × 60 screw", "ring", screw(pol(.523, LAPS[5], -1.02), Y, 60, 10), "Joins two quarters, head sunk", "thread in the side quarter", "thread", way=BR, tool=W, mat="yellow", apart=(.17, -.85, .10), label=False)
+q.placed = [Placed(q, (0, 0, 0) if z > 0 else (0, 0, 2*CZ), (x, 1, z)) for x in (1, -1) for z in (1, -1)]
+def ringset(pn, name, page, f, spots, *a, **k):
+    """The same part at several angles round the ring: the kit can't turn a piece, so each angle is its own entry with the same number."""
+    for i, s in enumerate(spots): add(pn+(f"@{i}" if "@" not in pn and i else f"{i}" if i else ""), name, page, f(s), *a, label=not i, **{b: c(s) if callable(c) else c for b, c in k.items()})
+ringset("CH-159", "Boss", "bosses", lambda q: [rod(pol(.445, q, -1.025), Y, .075, .015), rod(pol(.445, q, R1), Y, .010, .019)], (0, 90, 180, 270), "The thread one of the core's four big bolts screws into", "pressed in from the front, so the bolt pulls it tighter", "tight in its hole", cut=[rod(pol(.445, q, -1.03), Y, .1, .008) for q in (0, 90, 180, 270)], way=[(0, .2, 0)], tool="mallet", mat="brass", made="bronze, M16 inside", apart=(0, -.28, 0))
+ringset("CH-160", "Bumper", "seal", lambda a: [rod(pol(.443, a, R0-.003), Y, .018, .012)], BUMP, "Takes the bump when the core lands", "pushed into its hole", "its own grip", way=[(0, -.2, 0)], mat="rubber", made="hard rubber", apart=(0, -.80, 0))
+ringset("CH-161", "Edge seal", "seal", lambda q: [seal(q)], (0, 90, 180, 270), "Keeps dust out round the core's edge", "pressed into a groove, a quarter each", "its own grip", way=[(0, -.2, 0)], mat="rubber", made="rubber cord", apart=(0, -.70, 0))
+add("W-24", "M24 washer", "hang", wash(R0, BK), "Spreads the nut's load", "under the nut", "on the rod", way=[(0, -.1, 0)], at=rods4(0), mirror="x", mat="steel", apart=(.42, -.62, 0), label=False)
+add("N-24", "M24 nut", "hang", nut(R0-.004, BK), "Pulls ring, tubes and frames into one stiff cage", "thread", "thread", way=[(0, -.1, 0)], at=rods4(0), mirror="x", tool=W, mat="yellow", apart=(.42, -.70, 0), label=False)
+# --- rails -----------------------------------------------------------------------------------------------------------------
+YR = (-1.10, .55); LS = (-1.06, -.70, -.25, .20, .53)
+chairs = [(a, y) for a in LOW for y in (.48, -.52, MID)]
+ringset("CH-162", "Rail chair", "chairs", lambda s: [bar(ray(.475, *s), ray(.495, *s), .09, .06, up=Y), rod(ray(.495, *s), out(s[0]), .015, .006)], chairs, "The seat a rail lies on; its holes are wide, so the rail can still shift 2 mm", "a peg in the frame, then the rail's screws", "its peg", way=lambda s: [out(s[0], -.09)], mat="steel", apart=(0, 0, .08), cut=[rod(ray(.47, a, y+d), out(a), .03, .007) for a, y in chairs for d in (-.018, .018)])
+for a, w, nm, b, l, s, ap in ((-135, .04, "Narrow", "CH-163", "CH-165", "CH-167", (-.10, -1.5, .02)), (-45, .06, "Wide", "CH-164", "CH-166", "CH-168", (.10, -1.5, .02))):
+    h = w/2; ls = [ray(.469, a, y, t*(h+.010)) for y in LS for t in (1, -1)]; rs = [(a, y+d) for y in (.48, -.52, MID) for d in (-.018, .018)]
+    sc = [c for o in ls for c in hole(o, out(a, -1), 40, 6, .01)]; up = lambda z: tuple(ap[i]+(0, 0, z)[i] for i in range(3)); way = [(0, -1.75, 0)]
+    add(b, nm+" rail", "rails", [rb(a, .4555, .475, -h-.016, h+.016, *YR), *[rb(a, .432, .4555, *sorted((t*(h+.004), t*(h+.016))), *YR) for t in (1, -1)]], f"The groove the core's {w*1000:.0f} mm key runs in", "six screws from inside the groove", "lies in its three chairs", way=way, carry="two-hand", made="ground steel", apart=ap,
+        cut=sc+[c for q, y in rs for c in hole(ray(.4655, q, y), out(q), 60, 10, .012)]+hole(ray(.4655, a, -1.10), Y, 16, 6))
+    add(l, nm+" lip", "rails", [rb(a, .424, .432, .014, h+.016, *YR)], "Hooks over the key, so the core can't lift or tip", "five screws from the back of the rail", "clamped on the bench", way=way, carry="hand", mat="steel", made="hardened steel", apart=up(.12), cut=sc)
+    P[-1].placed.append(Placed(P[-1], (0, -.55, 0), (1, 1, 1))); P[-1].placed.pop()
+    add(l+"@2", nm+" lip", "rails", [rb(a, .424, .432, -h-.016, -.014, *YR)], "Hooks over the key, so the core can't lift or tip", "five screws from the back of the rail", "clamped on the bench", way=way, carry="hand", mat="steel", made="hardened steel", apart=up(.12), cut=sc, label=False)
+    ringset("H-06040"+("" if a == -45 else "@n"), "M6 × 40 screw", "lips", lambda o: screw(o, out(a, -1), 40, 6), ls, "Holds a lip on its rail", "thread in the lip", "thread", way=[out(a, .10)], tool=W, mat="yellow", apart=up(-.14))
+    ringset("H-10060"+("@w" if a == -45 else "@v"), "M10 × 60 screw", "railin", lambda s: screw(ray(.4655, *s), out(a), 60, 10), rs, "Holds a rail in its chair; loose until the gauge has been through", "thread in the frame", "thread", way=[out(a, -.12)], tool=W, mat="yellow", apart=(0, 0, .22))
+    add(s, nm+" strip", "strips", [rb(a, .450, .4555, -h-.003, h+.003, *YR)], "Slippery floor of the groove; the part that wears, so it slides out", "slid in over the rail's screws; a stop at the end", "in the groove", way=[(0, -1.7, 0)], carry="hand", mat="brass", made="bronze with graphite plugs", apart=up(-.45))
+    add("CH-169"+("" if a == -45 else "@n"), "Strip stop", "strips", [rb(a, .4505, .474, -.015, .015, -1.104, -1.10)], "Keeps a strip in", "one screw", "held by hand, then the screw", way=[(0, -.1, 0)], mat="steel", apart=up(-.45)[:1]+(-1.75,)+up(-.45)[2:], cut=hole(ray(.4655, a, -1.104), Y, 5, 6), label=a == -45)
+    add("H-06016@s"+("" if a == -45 else "n"), "M6 × 16 screw", "strips", screw(ray(.4655, a, -1.104), Y, 16, 6), "Holds a strip stop", "thread in the rail", "thread", way=[(0, -.1, 0)], tool=W, mat="yellow", apart=up(-.45)[:1]+(-1.85,)+up(-.45)[2:], label=False)
+# --- nose socket ---------------------------------------------------------------------------------------------------------------
+ringset("CH-170", "Nose arm", "arms", lambda a: [rb(a, .498, .548, -.025, .025, .51, .58), rb(a, .142, .548, -.025, .025, .58, .62)], DIAG, "Reaches in from the front frame to hold the nose socket", "two long screws into the frame, one into the socket", "held by hand until a screw bites", way=[(0, .25, 0)], carry="hand", apart=(0, .30, 0),
+    cut=[c for a in DIAG for t in (-.0145, .0145) for c in hole(ray(.523, a, .62, t), BK, 150, 12)]+[c for a in DIAG for c in hole(pol(.165, a, .635), BK, 50, 12)]+[c for s in (1, -1) for c in hole((s*.215, .63, 11.735), BK, 40, 10)])
+ringset("H-12150", "M12 × 150 screw", "arms", lambda s: screw(ray(.523, s[0], .62, s[1]), BK, 150, 12), [(a, t) for a in DIAG for t in (-.0145, .0145)], "Holds an arm on the front frame", "thread in the frame", "thread", way=[(0, .25, 0)], tool=W, mat="yellow", apart=(0, .48, 0))
+KEYWAY = box(.08, .1155, .57, .69, CZ-.034, CZ+.034); SLOT = box(-.074, .074, .6885, .73, 11.79, 11.905)
+nose = lambda t: (0, .75+t, 0)
+add("CH-171", "Nose hub", "hub", [rod((0, .58, CZ), Y, .125, .14, .105), rod((0, .62, CZ), Y, .015, .19, .105)], "The socket the core's nose goes into; a groove on one side takes its key", "one screw into each arm", "slides over the sleeve", way=[(0, -.3, 0)], carry="hand", mat="dark", made="cast steel", apart=nose(-.30), cut=[KEYWAY, SLOT]+[c for a in DIAG for c in hole(pol(.165, a, .635), BK, 50, 12)]+[c for a in DIAG for c in hole(pol(.123, a, .711), BK, 25, 8)])
+P[-1].page = "cam"
+ringset("H-12050@hub", "M12 × 50 screw", "hub", lambda a: screw(pol(.165, a, .635), BK, 50, 12), DIAG, "Holds the hub; loose until the gauge has been through", "thread in the arm", "thread", way=[(0, .2, 0)], tool=W, mat="yellow", apart=nose(-.18))
+add("CH-172", "Nose ring", "cam", [arc(.0955, .1045, 20, 340, .58, .595)], "Leads the nose in; its mouth is a cone", "pressed into the hub", "tight in the hub", way=[(0, -.2, 0)], tool="mallet", mat="brass", made="bronze", apart=nose(-.42))
+TURN = 22.5; REST = .602
+cam = lambda t: (.065*t, TURN*min(1, t/.55))                                          # how far in, how far round: it turns on the first 36 mm, then goes straight
+PINS = (90, 180, 270)
+camslot = [rod(pol(.090, a+cam(t/16)[1], REST+cam(t/16)[0]), out(a+cam(t/16)[1]), .02, .0044, m=8) for a in PINS for t in range(17)]
+add("CH-173", "Cam sleeve", "cam", [rod((0, .595, CZ), Y, .11, .105, .095)], "Three slanting slots make the shutter turn as it goes in", "caught between nose ring and contact block", "slides into the hub", way=[(0, -.25, 0)], mat="steel", made="hardened steel", apart=nose(.14), cut=[KEYWAY, SLOT]+camslot+[rod(pol(.090, a+cam(t/120)[1], REST+cam(t/120)[0]), out(a+cam(t/120)[1]), .02, .0044, m=8) for a in PINS for t in range(0, 66, 3)])
+pinhole = [pol(.055, 45+90*i-TURN) for i in range(4)]; CP = [pol(.055, a) for a in DIAG]
+add("CH-174", "Shutter", "cam", [rod((0, .585, CZ), Y, .008, .093), rod((0, .593, CZ), Y, .017, .093, .084)], "Blind over the contacts until the nose pushes it in; then its four holes line up with them", "three pins in the sleeve's slots", "slides into the sleeve", way=[(0, -.25, 0)], mat="ochre", made="nylon", apart=nose(.0), cut=[rod((x, .58, z), Y, .02, .0085) for x, _, z in pinhole]+[rod(pol(.082, a, REST), out(a), .02, .0040) for a in PINS])
+ringset("D-08020", "Ø8 × 20 pin", "cam", lambda a: [rod(pol(.0845, a, REST), out(a), .020, .004)], PINS, "Runs in a slot and turns the shutter", "tight in the shutter's rim, through the slot", "tight in the rim", way=lambda a: [out(a, .06)], tool="mallet", mat="yellow", apart=nose(.07))
+add("CH-175", "Shutter spring", "cam", [rod((0, .593, CZ), Y, .079, .0775, .068)], "Shuts the shutter again when the core comes out", "squeezed between shutter and contact block", "in the shutter's rim", way=[(0, -.25, 0)], mat="steel", made="spring steel, cone-shaped, so it folds flat", apart=nose(.26))
+add("CH-176", "Contact block", "contact", [rod((0, .672, CZ), Y, .018, .082), rod((0, .69, CZ), Y, .015, .0945, .085), rod((0, .705, CZ), Y, .008, .135, .085)], "Holds the four contacts apart and closes the hub", "four screws into the hub", "pushed by hand against the spring", way=[(0, .2, 0)], mat="ivory", made="glass-fibre plastic", apart=nose(.44),
+    cut=[SLOT]+[c for x, _, z in CP for c in (rod((x, .67, z), Y, .03, .0064), rod((x, .67, z), Y, .014, .0095))]+[c for a in DIAG for c in hole(pol(.123, a, .711), BK, 25, 8, .02)]+[c for s in (1, -1) for c in hole((s*.060, .702, 11.905), BK, 16, 6)])
+ringset("CH-177", "Contact", "contact", lambda a: [rod(pol(.055, a, .630), Y, .070, .006), rod(pol(.055, a, .639), Y, .004, .009)], DIAG, "Carries the core's power; gives 20 mm", "slides in the block; a spring ring behind", "in its hole", way=[(0, -.15, 0)], mat="copper", made="copper, silver on its tip", apart=nose(.33))
+ringset("CH-178", "Contact spring", "contact", lambda a: [rod(pol(.055, a, .643), Y, .041, .0088, .0066)], DIAG, "Pushes a contact against the core", "caught between block and the contact's collar", "on the contact", way=[(0, -.15, 0)], mat="steel", made="spring steel", apart=nose(.38))
+add("CH-181", "Contact bar", "contact", [arc(.030, .080, -78, 78, .690, .696)], "Joins two contacts; one bar is plus, one is minus", "the contacts pass through its spring fingers", "in the block's hollow", way=[(0, .1, 0)], mirror="x", mat="copper", made="copper", apart=nose(.54), cut=[rod((x, .68, z), Y, .03, .0064) for x, _, z in CP]+[c for s in (1, -1) for c in hole((s*.060, .702, 11.905), BK, 16, 6)])
+ringset("R-12", "Ø12 spring ring", "contact", lambda a: [rod(pol(.055, a, .6965), Y, .002, .010, .0057)], DIAG, "Stops a contact falling out", "snaps into the contact's groove", "its snap", way=[(0, .1, 0)], mat="steel", apart=nose(.60))
+ringset("H-08025", "M8 × 25 screw", "cam", lambda a: screw(pol(.123, a, .711), BK, 25, 8), DIAG, "Holds the block in the hub", "thread in the hub", "thread", way=[(0, .1, 0)], tool=W, mat="yellow", apart=nose(.66))
+# --- rear service faces, earth -------------------------------------------------------------------------------------------------
+sv = dict(mirror="", way=[(0, -.2, 0)])
+def service(s, pn, name, job, extra, mat, made, why):
+    z = 12.18; c = sorted((s*.483, s*.557)); add(pn, name, "service", [box(*c, -1.148, R0-.008, z-.048, z+.048), extra], job, "two screws into the ring; its lead plugs in behind", "held by hand, then the screws", mat=mat, made=made, ready=why, apart=(s*.55, -.95, .10), cut=[c for x, zz in SERV for c in hole((x, R0-.022, zz), Y, 40, 8, .1)], **sv)
+service(1, "CH-179", "Start switch", "A key-shaped knob: core power on or off", box(.512, .528, -1.16, -1.148, 12.165, 12.195), "yellow", "aluminium and nylon", "Sealed switch, 122 mm")
+service(-1, "CH-180", "Status lamp", "Green when power is on and safe to leave", rod((-.52, -1.148, 12.18), BK, .012, .020), "green", "glass and aluminium", "Sealed lamp, 122 mm")
+ringset("H-08040", "M8 × 40 screw", "service", lambda s: screw((s[0], R0-.022, s[1]), Y, 40, 8), SERV, "Holds switch or lamp", "thread in the ring", "thread", way=[(0, -.2, 0)], tool=W, mat="yellow", apart=(0, -1.15, .10))
+E1, E2 = (-.4625, -.553, 11.69), (-.437, -.575, 11.505)
+add("CH-199", "Earth strap", "service", [bar(E1, (-.4625, -.553, 11.655), .026, .006, up=Y), bar((-.4625, -.553, 11.66), (-.445, -.575, 11.55), .024, .005, up=Y), bar((-.445, -.575, 11.555), (-.437, -.575, 11.49), .024, .005, up=Y), box(-.4755, -.4495, -.556, -.55, 11.69, 11.703)], "Lets stray current run into the frame, past the greased pins", "a screw at each end", "held by hand, then the screws", way=[(0, -.15, 0)], mat="copper", made="woven copper", apart=(-.35, -.25, -.12), cut=[*hole((E1[0], -.556, E1[2]), Y, 16, 8), *hole((E2[0], -.5775, E2[2]), Y, 16, 8)])
+ringset("H-08016", "M8 × 16 screw", "service", lambda o: screw(o, Y, 16, 8), [(E1[0], -.556, E1[2]), (E2[0], -.5775, E2[2])], "Holds an end of the earth strap", "thread in cradle or shoe", "thread", way=[(0, -.15, 0)], tool=W, mat="yellow", apart=(-.35, -.42, -.12))
+# --- junction box ------------------------------------------------------------------------------------------------------------------
+BX = lambda z: (0, .55+z, -.42); PORT = [(s*x, .672) for x in (.04, .08, .12, .16) for s in (1, -1)]+[(0, .672)]
+LID = [(s*.176, .712, z) for s in (1, -1) for z in (11.54, 11.745)]; POST = (0, .51, 11.487); EARS = [(s*.215, .63, 11.735) for s in (1, -1)]; TAP = [(s*.060, .702, 11.73) for s in (1, -1)]
+add("CH-189", "Box post", "box", [rod(POST, Y, .116, .012), rod((0, .49, 11.487), Y, .02, .006)], "Holds the box's lower edge off the frame", "screws into the front frame", "thread", way=[(0, .15, 0)], mat="steel", apart=(0, .20, -.30), cut=hole((0, .63, 11.487), BK, 25, 10))
+add("CH-183", "Junction box", "box", [box(-.185, .185, .626, .630, 11.53, 11.755), box(-.185, .185, .630, .708, 11.53, 11.534), box(-.185, .185, .630, .708, 11.751, 11.755), box(-.185, -.181, .630, .708, 11.53, 11.755), box(.181, .185, .630, .708, 11.53, 11.755)]+[box(*sorted((s*.185, s*.235)), .626, .630, 11.715, 11.755) for s in (1, -1)]+[box(-.018, .018, .626, .630, 11.47, 11.53)]+[box(x-.006, x+.006, .686, .708, z-.006, z+.006) for x, _, z in LID], "Where the core's power splits three ways", "two ears on the lower arms, one on the post", "hangs on the post's end", way=[(0, .25, 0)], carry="hand", mat="dark", made="folded steel", apart=BX(0),
+    cut=[rod((x, y, 11.52), Z, .02, .0145) for x, y in PORT]+[c for o in EARS for c in hole(o, BK, 40, 10)]+[c for o in LID for c in hole(o, BK, 16, 6)]+[box(-.074, .074, .684, .709, 11.75, 11.76), *hole((0, .63, 11.487), BK, 25, 10)]+[c for x in (-.145, .145) for c in hole((x, .637, 11.655), BK, 16, 6)])
+ringset("H-10040@ear", "M10 × 40 screw", "box", lambda o: screw(o, BK, 40, 10), EARS, "Holds an ear", "thread in the nose arm", "thread", way=[(0, .15, 0)], tool=W, mat="yellow", apart=(0, .78, -.42))
+add("H-10025@post", "M10 × 25 screw", "box", screw((0, .63, 11.487), BK, 25, 10), "Holds the lower edge", "thread in the post", "thread", way=[(0, .15, 0)], tool=W, mat="yellow", apart=(0, .78, -.42))
+add("CH-185", "Breaker rail", "bars", [box(-.155, .155, .630, .637, 11.64, 11.67)], "The breakers click onto it", "two screws into the box", "held by hand, then the screws", way=[(0, .2, 0)], mat="steel", apart=BX(.18), cut=[c for x in (-.145, .145) for c in hole((x, .637, 11.655), BK, 16, 6)])
+ringset("H-06016@rail", "M6 × 16 screw", "bars", lambda x: screw((x, .637, 11.655), BK, 16, 6), (-.145, .145), "Holds the breaker rail", "thread in the box", "thread", way=[(0, .15, 0)], tool=W, mat="yellow", apart=BX(.24), )
+add("CH-187", "Return bar", "bars", [box(-.171, -.145, .690, .696, 11.552, 11.745), box(-.145, -.050, .690, .696, 11.720, 11.745), box(-.145, .171, .690, .696, 11.552, 11.566)], "The minus side: every cable's return ends here", "the minus lead's screw; its foot in clips", "its clips on the box floor", way=[(0, .2, 0)], mat="copper", made="copper, blue sleeve", apart=BX(.30), cut=[c for o in TAP for c in hole(o, BK, 16, 6)])
+add("CH-186", "Feed comb", "bars", [box(-.13, .13, .655, .690, 11.712, 11.7155), box(.050, .072, .655, .696, 11.712, 11.745)], "The plus side: one tooth into each breaker", "the plus lead's screw", "lies on the breakers' jaws", way=[(0, .2, 0)], mat="copper", made="copper", apart=BX(.38), cut=[c for o in TAP for c in hole(o, BK, 16, 6)])
+add("CH-182", "Power lead", "bars", [box(.050, .072, .696, .702, 11.715, 11.918)], "Takes power down from the contacts into the box", "a screw at each end", "held by hand, then the screws", way=[(0, .15, 0)], mirror="x", mat="copper", made="copper bar", apart=(0, 1.28, -.22), cut=[c for s in (1, -1) for z in (11.905, 11.73) for c in hole((s*.060, .702, z), BK, 16, 6)])
+ringset("H-06016@lead", "M6 × 16 screw", "bars", lambda o: screw(o, BK, 16, 6), TAP+[(s*.060, .702, 11.905) for s in (1, -1)], "Clamps a power lead", "thread in the bar behind", "thread", way=[(0, .12, 0)], tool=W, mat="yellow", apart=(0, 1.40, -.22), )
+add("CH-184", "Breaker", "breakers", [box(-.0375, .0375, .6375, .688, 11.600, 11.7115), box(-.012, .012, .688, .706, 11.655, 11.690)], "Switches one third of the chest, and trips if a cable is damaged; lamp in its button", "clicks onto the rail; its jaws grip the comb", "its click", way=[(0, .15, 0)], at=[(x, 0, 0) for x in (-.10, 0, .10)], mat="ivory", made="plastic, copper inside", ready="Sealed breaker, 112 mm", apart=BX(.50), cut=[box(-.2, .2, .629, .6373, 11.6395, 11.6705)])
+add("CH-188", "Box lid", "lid", [box(-.185, .185, .708, .712, 11.53, 11.755)], "Closes the box; three windows for the breakers' buttons", "four screws", "hangs on its two top screws", way=[(0, .2, 0)], carry="hand", mat="ivory", made="folded steel", apart=BX(.66), cut=[box(x-.014, x+.014, .70, .72, 11.652, 11.693) for x in (-.1, 0, .1)]+[c for o in LID for c in hole(o, BK, 16, 6)])
+ringset("H-06016@lid", "M6 × 16 screw", "lid", lambda o: screw(o, BK, 16, 6), LID, "Holds the lid", "thread in the box", "thread", way=[(0, .12, 0)], tool=W, mat="yellow", apart=BX(.76))
+# --- cables: each is one piece from its plug under the box to its far end; no way in, because a cable is laid, not slid ------------------
+F = 11.4135; RC = .012
+def lane(i, tail, z=F): x = .04+.04*i; y = .585+.0255*i; e = .585+.0255*i; return [(x, .672, 11.49), (x, .672, z), (x, y, z), (e, y, z)]+tail(e)
+RING = [(.84+.026*math.cos(t), -.90+.026*math.sin(t)) for t in (math.radians(d) for d in (225, 135, 45, 315))]
+up = lambda k: (lambda e: [(e, -.70-.02*k, F if k < 3 else F+.027), (*RING[k], 12.34), (*RING[k], 12.47)])
+def cable(pn, name, page, pts, ends, job, joint, mir="x", **k): add(pn, name, page, line(pts, RC)+[rod((pts[0][0], .672, 11.475), Z, .062, .0142, m=12)]+ends, job, joint, "clips and its own stiffness", mirror=mir, carry="hand", mat="rubber", made="copper in rubber, both ends plugs", **k)
+cable("CH-194", "Neck cable", "neck", [(0, .672, 11.49), (0, .672, F+.027), (0, .598, F+.027), (.598, .598, F+.027)]+up(3)(.598)+[(.80, -.745, 12.60), (.385, -.745, 12.80), (.375, -.80, 12.82), (.33, -.955, 12.835), (.03, -.955, 12.85), (0, -.955, 12.97), (0, -.955, 14.27), (0, -.90, 14.42), (0, -.90, 14.60)], [rod((0, -.90, 14.60), Z, .10, .022)], "Power and signals for the head", "pulled through on the cable line, up the spine; its plug waits in the neck's bore", "", apart=(0, -.25, .10))
+cable("CH-192", "Backpack cable", "sockets", lane(0, up(0))+[(.82, -.775, 12.61), (.42, -.775, 12.765), (.325, -.795, 12.80), (.330, -1.03, 12.80)], [rod((.350, -1.045, 12.82), Y, .02, .045)], "Power for one of the backpack's engines", "plugs into the back of the power socket", apart=(.20, -.25, 0))
+cable("CH-193", "Shoulder cable", "shoulder", lane(1, up(1))+[(.80, -.79, 12.60), (.62, -.785, 12.685), (.22, -.785, 12.72), (.20, -.785, 12.95), (.20, -.785, 14.145), (1.30, -.785, 14.145), (1.36, -.68, 14.10), (1.36, -.56, 14.10)], [rod((1.36, -.56, 14.10), Y, .06, .020)], "Power for one arm", "magnet clips; its plug waits by the shoulder", apart=(.45, -.10, 0))
+coil = [(1.0, -.60+.095*math.cos(t), 12.80+.095*math.sin(t)) for t in [math.pi*(-.5+i/5) for i in range(11)]]
+cable("CH-191", "Cockpit cable", "coil", lane(2, up(2))+[(.95, -.80, 12.60), (.996, -.66, 12.66), *[(1.0+.004*i/10-.002, y, z) for i, (_, y, z) in enumerate(coil)]], [rod((1.0, -.60, 12.705), Y, .06, .020)], "Power for one side of the cockpit; 1 m spare in the coil", "waits coiled on a magnet clip until the cockpit is in", apart=(.45, 0, .10))
+cable("CH-190", "Waist cable", "waist", [(.16, .672, 11.49), (.16, .672, F), (.663, .6615, F), (.663, .0, F), (.80, 0, F+.008), (.80, 0, 11.20), ], [rod((.80, 0, 11.13), Z, .075, .022)], "Power for the waist and legs", "plugs into the box, then hangs through the flange to meet the waist's own plug", apart=(.35, 0, -.35))
+MAG = [((.20, -.82, z), Y) for z in (13.25, 13.95)]+[((x, -.785, 14.18), DN) for x in (.45, .85, 1.25)]
+for i, (o, d) in enumerate(MAG): e = (1, 0, 0) if d is Y else Y; add("CH-195"+(f"@{i}" if i else ""), "Magnet clip", "shoulder", [rod(o, d, .0225, .014)]+[bar([a+.014*b*0+s*.0145*c for a, b, c in zip(o, d, e)], [a+.043*b+s*.0145*c for a, b, c in zip(o, d, e)], .012, .004, up=e) for s in (1, -1)], "Holds a cable on bare steel; no hole needed", "its magnet; the cable snaps in", "its magnet", way=[tuple(.08*c for c in d)], mirror="x", mat="yellow", made="magnet in a steel cup, nylon jaws", ready="Sealed magnet, 45 mm", apart=(.45, .15, 0), label=not i)
+also(add("CH-195@coil", "Magnet clip", "coil", [rod((1.016, -.60, 12.895), X, .0225, .014)], "Holds a cable on bare steel; no hole needed", "its magnet; the cable snaps in", "its magnet", mirror="x", mat="yellow", made="magnet in a steel cup, nylon jaws", ready="Sealed magnet, 45 mm", apart=(.45, .15, .1), label=False))
+add("CH-196", "Cable comb", "combs", [box(.572, .682, -.012, .012, 11.4265, 11.4265+.026)]+[box(x-.0125, x+.0125, -.012, .012, 11.4525, 11.4545) for x in (.60,)], "Presses four or five cables flat on the flange, in order", "two magnets in its feet", "its magnets", way=[(0, 0, .1)], at=[(0, y, 0) for y in (.45, -.45)], mirror="x", mat="yellow", made="nylon with magnets", ready="Moulded comb, 110 mm", apart=(.40, 0, .12), cut=[rod((.598, -.02, F+.027), Y, .04, .0125), box(.584, .612, -.02, .02, F+.02, 11.46)])
+add("CH-197", "Socket sleeve", "sockets", [rod((.35, -1.12, 12.82), Y, .02, .070, .050), rod((.35, -1.10, 12.82), Y, .294, .0595, .050)], "Carries a power socket through both walls of the header", "its rim behind, a spring ring in front", "slides in from behind over the cables, slot first", way=[(0, -.4, 0)], mirror="x", carry="hand", mat="steel", apart=(.20, -.50, 0), cut=[box(.28, .36, -1.02, -.79, 12.79, 12.88)])
+add("R-120", "Ø120 spring ring", "sockets", [rod((.35, -.8195, 12.82), Y, .004, .068, .0575)], "Stops the sleeve sliding out", "snaps into the sleeve's groove", "its snap", mirror="x", mat="steel", apart=(.20, .20, 0), cut=[box(.27, .345, -.83, -.80, 12.79, 12.88)])
+add("CH-198", "Power socket", "sockets", [rod((.35, -1.12, 12.82), Y, .075, .0495)], "The backpack plugs in here", "quarter turn in the sleeve", "slides into the sleeve", way=[(0, -.2, 0)], mirror="x", mat="copper", made="brass and nylon", ready="Sealed socket, 99 mm", apart=(.20, -.80, 0))
+P0 = {id(p): i for i, p in enumerate(P)}; NOSE = next(p for p in P if p.pn == "CH-171")
+PG = lambda *a, **k: Page(*a, **k)
+UP, LO, BE = "lift up", "lift down", "bench"
+_o = ["CH-176", "CH-178", "CH-177", "CH-181", "R-12", "CH-175", "CH-173", "CH-174", "D-08020", "CH-171", "CH-172", "H-08025"]             # the order they go together on the bench
+P.sort(key=lambda p: (P0[id(p)], 0) if kit.short(p.pn) not in _o else (P0[id(NOSE)], 1+_o.index(kit.short(p.pn))))
+for n in ("CH-195",): P.sort(key=lambda p: 0 if kit.short(p.pn) == n else 1)
+PAGES = [
+ PG("neck", "Neck cable", "pull", LO, "Pull the neck cable through first.", "Tie the cable to the line and pull: it comes out on top of the beam", waits=[]),
+ PG("sockets", "Backpack sockets", "slide and snap", LO, "Fit both backpack sockets first.", "Two round sockets look back from the spine", extra=10),
+ PG("shoulder", "Shoulder cables", "press on magnets", LO, "Clip up both shoulder cables first.", "Each clip jumps onto the steel; a cable climbs the spine and runs out along the beam"),
+ PG("coil", "Cockpit coils", "wind", LO, "Hang up both cockpit coils first.", "Two neat coils beside the way in. All loose ends drop through the rubber rings in the floor", extra=15),
+ PG("shoes", "Shoes", "torque wrench", UP, "Screw down the four shoes first.", "Four feet in a square, each with two ears", waits=["coil"]),
+ PG("cradles", "Cradles", "crane, then mallet", UP, "Pin both cradles in their shoes first.", "Two open half rings: the shape of the core, from below"),
+ PG("bows", "Bows", "slide, then torque wrench", UP, "Bolt both bows on first.", "They pass under the floor with nothing to spare and close the hoops"),
+ PG("rods", "Tie rods", "push through", UP, "Fit the four tie rods first.", "Each rod threads hoop, tube, hoop; a nut stops it at the front", extra=10),
+ PG("tubes", "Short tubes", "slide on", UP, "Slide on the four short tubes first.", "Four sleeves on four rods, waiting for the ring"),
+ PG("ring", "Rear ring", "torque wrench", BE, "Screw the rear ring together first.", "Four quarters lap into a ring 1.1 m across; screw heads sink", waits=[]),
+ PG("bosses", "Bosses", "mallet", BE, "Tap in the four bosses first.", "A thread at each side, at the top and at the bottom: the core's four bolts go here"),
+ PG("seal", "Bumpers and seal", "press in", BE, "Press in the bumpers and the seal first.", "The ring gets a soft face"),
+ PG("hang", "Hang the ring", "crane, then torque wrench", UP, "Bolt the rear ring on first.", "Four nuts, crosswise: every tube goes tight and the dock stops ringing", waits=["tubes", "seal"], extra=20),
+ PG("chairs", "Rail chairs", "drop in", UP, "Set in the six rail chairs first.", "Six flat seats, three in a row each side", waits=["hang"]),
+ PG("rails", "Rails", "clamp", BE, "Clamp the lips on both rails first.", "Two grooves, one narrow, one wide, so the core fits one way only", waits=[]),
+ PG("lips", "Lip screws", "torque wrench", BE, "Screw on the rails' lips first.", "Turned over: a row of screws from the back. The lips stay smooth"),
+ PG("railin", "Rails in", "slide, then hand-tighten", UP, "Put both rails in first.", "Each long rail runs in over its chairs. The screws stay loose: it still rattles", waits=["chairs", "lips"]),
+ PG("contact", "Contacts", "push and screw", BE, "Fit the contacts in their block first.", "Four copper pins bob on springs", waits=[]),
+ PG("cam", "Shutter", "push and turn", BE, "Put the shutter together first.", "Push the plate with your thumb: it turns as it goes in and four copper tips look out. Let go: blind again", extra=10),
+ PG("arms", "Nose arms", "torque wrench", UP, "Bolt on the four nose arms first.", "From the front: four arms reach for the middle", waits=["railin"]),
+ PG("hub", "Nose socket", "set in, hand-tighten", UP, "Hang the nose socket on its arms first.", "Look through from behind: ring, hoops, then an ochre eye at the far end", waits=["arms", "cam"]),
+ PG("gauge", "The round gauge", "push", UP, "Push the gauge right through first.", "A disc the size of the core on two keys. It drags, the rails shift, it runs free. Its nose centres the socket and the eye opens", kind="test", extra=60),
+ PG("tight", "Tighten by the gauge", "torque wrench", UP, "Tighten the rails beside the gauge first.", "Hub first, then draw the gauge back: front frame, rear frame, ring. Four turns of the wrench at each", kind="test", extra=60),
+ PG("strips", "Wear strips", "slide in", UP, "Slide in both wear strips first.", "Bronze runs in over the screw heads and hides them"),
+ PG("service", "Switch, lamp and earth", "screwdriver", UP, "Fit the switch, the lamp and the earth strap first.", "A yellow knob right, a dark green lamp left"),
+ PG("box", "Junction box", "hook on, bolt", UP, "Hang the junction box first.", "An empty box under the eye, at chest height, open towards you", waits=["tight"]),
+ PG("bars", "Copper bars", "screwdriver", UP, "Screw in the copper bars first.", "Copper from the contacts to a comb with three teeth"),
+ PG("waist", "Plug in", "plug", UP, "Plug all nine cables into the box first.", "Bring the ends round from the rear, one place each: the plugs differ in size and colour. The two waist cables are new and drop through the flange", waits=["bars", "coil"], extra=45),
+ PG("combs", "Cable combs", "press on magnets", UP, "Press on the four cable combs first.", "The tangle becomes a flat ribbon"),
+ PG("breakers", "Breakers", "click in", UP, "Click in the three breakers first.", "Click, click, click. Their buttons stand out: off", waits=["bars"]),
+ PG("lid", "Box lid", "torque wrench", UP, "Screw on the box lid first.", "Copper gone; three buttons in three windows", waits=["breakers", "waist"]),
+ PG("power", "First light", "push", UP, "Push in the three breakers first.", "Gauge in again, now with the workshop's power lead on its tail. The eye opens. Breaker one: a lamp. Two, three: lamps. Behind you the status lamp turns green", waits=["lid", "strips", "service", "combs"], kind="test", extra=60),
+]
+order = {p.id: i for i, p in enumerate(PAGES)}
+near = lambda q: q.hi[1] > -1.75 and q.lo[2] < 14.75 and q.lo[1] < .9
+WALLS = [q for M in (base, skeleton) for p in M.SUB.pieces for q in p.placed if near(q)]
+fits = [("CH-160", "CH-157", "pushed in"), ("CH-177", "R-12", "ring in its groove"), ("CH-197", "R-120", "ring in its groove"), ("CH-192", "CH-198", "plug in the socket"), ("CH-194", "CH-197", "lies in the sleeve's slot")]
+SUB = Sub("dock", "Core dock and its power", (151, 199), (-1.70, 1.70, -1.16, .72, 11.10, 14.75), PAGES, P, fits=fits, fixed=WALLS, view=(215, 22))
+
+# --- what moves: the core in, the shutter round -----------------------------------------------------------------------------------------------
+class Turned:
+    """A placed piece turned by a degrees about the core's axis and moved y along it."""
+    def __init__(s, q, a, y):
+        s.q, s.y, s.key, s.piece = q, y, q.key, q.piece; s.c, s.s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        C = [(x*s.c-(z-CZ)*s.s, CZ+x*s.s+(z-CZ)*s.c) for x in (q.lo[0], q.hi[0]) for z in (q.lo[2], q.hi[2])]
+        s.lo = (min(c[0] for c in C), q.lo[1]+y, min(c[1] for c in C)); s.hi = (max(c[0] for c in C), q.hi[1]+y, max(c[1] for c in C))
+    def depth(s, p, o=(0, 0, 0)): x, z = p[0]-o[0], p[2]-o[2]-CZ; return s.q.depth((x*s.c+z*s.s, p[1]-o[1]-s.y, CZ-x*s.s+z*s.c))
+def core(g=0):
+    """The settled core (backpack-and-power.md and author_core.py), grown by g all round."""
+    c = [rod((0, -1.03, CZ), Y, 1.60, .42+g, m=40), rod((0, .57, CZ), Y, .08, .09+g)]+[arc(.30, .47+g, a, b, -1.14, -1.03) for a, b in ((-38, 38), (52, 128), (142, 218), (232, 308))]
+    pads = [box(*sorted((s*(.25-g), s*(.35+g))), .13-g, .17+g, 12.25-g, 12.29+g) for s in (1, -1)]
+    keys = [k for a, w in ((-135, .04), (-45, .06)) for k in (rb(a, .410, .438, -.010, .010, -1.03, .57), rb(a, .435, .447, -w/2, w/2, -1.03, .57))]+[box(.08, .11, .57, .65, CZ-.02, CZ+.02)]
+    return c+pads, keys
+SOFT = {"CH-160", "CH-161"}; EYE = {"CH-174", "D-08020", "CH-175", "CH-177", "CH-178"}; GROOVE = {"CH-163", "CH-164", "CH-165", "CH-166"}
+def motion():
+    every = [q for p in P for q in p.placed]; n = lambda q: kit.short(q.key); bad = set()
+    body, keys = core(.0049)
+    for i in range(111):                                       # 2.2 m, a step each 20 mm: body 5 mm bigger all round, keys at their true size
+        o = (0, -2.2+.02*i, 0)
+        for s, name, skip in [(_Wall(b, "core, 5 mm bigger"), "body", SOFT | EYE | GROOVE) for b in body]+[(_Wall(k, "core's key"), "key", SOFT | EYE) for k in keys]:
+            if i == 110 and name == "body" and s.lo[1] < -1.1 and s.hi[1] < -1.02: pass
+            for q in every+WALLS:
+                if q in WALLS or n(q) not in skip:
+                    v = meet(q, _Wall(s.shape, s.key), tuple(-c for c in o), 120)
+                    if v: bad.add(f"{s.key} meets {q.key}, {-o[1]:.2f} m out")
+    turning = [q for q in every if n(q) in ("CH-174", "D-08020")]; still = [q for q in every if n(q) in ("CH-171", "CH-172", "CH-173", "CH-176", "H-08025")]
+    for i in range(66):                                        # the shutter, 1 mm at a time, with the contacts pushed back once the nose has reached them
+        y, a = cam(i/65); push = max(0, y-.045)
+        for q in turning:
+            t = Turned(q, a, y)
+            for b in still+[Turned(c, 0, push) for c in every if n(c) == "CH-177"]:
+                if n(b) == "CH-177" and push == 0 and y+.593 < .6295: continue
+                if meet(b, t, budget=500): bad.add(f"shutter: {q.key} meets {b.key}, {y*1000:.0f} mm in")
+    blind = all(math.dist(pinhole[i][::2], c[::2]) > .0085+.006+.004 for i in range(4) for c in CP)
+    if not blind: bad.add("the shut shutter doesn't cover the contacts")
+    print(f"  Core: slides 2.2 m in, 5 mm clear all round, keys in their grooves. Shutter: {TURN} degrees in the first 36 mm, open 28 mm before the core is home." if not bad else "\n".join("  FAIL "+b for b in sorted(bad))); return bad
+if __name__ == "__main__":
+    turn = kit._turn(); bad = kit.check(SUB); kit.table(SUB); bad = list(bad)+list(motion())
+    if "draw" in sys.argv: pictures()
+    sys.exit(bool(bad))

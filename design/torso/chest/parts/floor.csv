@@ -32,6 +32,7 @@ f13,Floor plates,quarter turn,floor,CH-471,Rear floor plate,1,1160x655x12,ribbed
 f13,Floor plates,quarter turn,floor,CH-472,Middle floor plate,1,1160x375x12,ribbed aluminium,The floor round the hatch,Quarter-turn studs,Lies on the frame,hand,two-hand,
 f13,Floor plates,quarter turn,floor,CH-473,Front floor plate,1,1160x320x12,ribbed aluminium,The floor under the pedals and the step in,Quarter-turn studs,Lies on the frame,hand,two-hand,
 f13,Floor plates,quarter turn,floor,CH-474,Quarter-turn stud,12,43x24x24,steel,Holds a floor plate,Quarter turn; a cross pin catches under the frame,Its own spring,hand,pocket,
+f14,Floor hatch,snap shut,floor,CH-478,Pedal socket,1,75x36x15,brass and nylon,The pedals' lead plugs in here,Snaps into the floor plate,Its catch,hand,pocket,"Sealed socket, 75 mm"
 f14,Floor hatch,snap shut,floor,CH-475,Hatch seal,1,398x208x7,rubber,Keeps spills off the battery,Pressed on the plate's edge,Its grip,hand,pocket,
 f14,Floor hatch,snap shut,floor,CH-476,Hatch lid,1,396x206x11,ribbed aluminium,Closes over handle and battery,Two turn latches,Lies on its seal,hand,hand,
 f14,Floor hatch,snap shut,floor,CH-477,Hatch latch,2,45x22x19,steel,Locks the lid with half a turn of a coin or a finger,Turns in the lid; its tongue goes under the floor plate,Its spring clip,hand,pocket,

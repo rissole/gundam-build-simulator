@@ -13,7 +13,7 @@ JOINS = [("CH-426", "CH-469")]          # pairs of part numbers in different sub
 REPEAT = {"screens": lambda page: 4 if page.id.startswith("s-") else 1}      # how often a page's work is done, where that isn't the whole sub-assembly's `units`
 def times(n, sub, page): return REPEAT[n](page) if n in REPEAT else sub.units
 def subs():
-    names = ("base", "mounts", "skeleton", "neck", "dock", "sockets", "wheels", "floor", "cage", "seat", "sticks", "pedals", "door", "screens", "intake", "hatch", "armour", "belly")
+    names = ("base", "mounts", "skeleton", "neck", "dock", "sockets", "wheels", "floor", "cage", "seat", "sticks", "pedals", "door", "screens", "intake", "hatch", "front", "top", "backs", "belly")
     return {n: importlib.import_module(n).SUB for n in names if os.path.exists(os.path.join(HERE, n+".py"))}
 def walk(sub):
     """Every order the pages allow: each refusal names a page that can be done now, or leads to one that can."""
@@ -35,7 +35,7 @@ def walk(sub):
             else: bad.append(f"{p} is never answered")
     return len(seen), bad
 def fit(S):
-    parts = [(n, q) for n, s in S.items() for p in s.pieces for q in p.placed]; hit = {}
+    parts = [(n, q) for n, s in S.items() for p in s.pieces if not (n == "screens" and p.page.startswith("m-")) for q in p.placed]; hit = {}      # the main screen is drawn on its bench
     parts.sort(key=lambda t: t[1].lo[0]); live = []
     for n, q in parts:
         live = [t for t in live if t[1].hi[0] > q.lo[0]+kit.TOL]

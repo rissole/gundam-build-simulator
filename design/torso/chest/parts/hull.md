@@ -64,7 +64,7 @@ Pages 1 to 10 make one drive; go round again for the second, which is the same d
 | 11 Brake release | Hook on | Red handle, a wire to each brake ring | One handle, two brakes |
 | 12 First roll | Pull and push | Nothing: a test | It rolls with one hand; let go, it stops |
 | 13 Floor plates | Quarter turn | Three plates, twelve studs | The works go out of sight |
-| 14 Floor hatch | Snap shut | Seal, lid, two latches | Handle and battery stay in reach |
+| 14 Floor hatch | Snap shut | Seal, lid, two latches, pedal socket | Handle and battery stay in reach |
 
 ![Floor together](floor-together.jpg)
 
@@ -80,7 +80,7 @@ Pages 1 to 10 make one drive; go round again for the second, which is the same d
 | 4 Door frame, top rails | Lower on | Jambs, top rails, lintel; tongues and stubs | The way in has its shape |
 | 5 Roof bows | Bolts | Four bows, eight M10 | Shake a post: nothing moves |
 | 6 Seats and strikers | Screw in | Two hinge seats, two door strikers (a plate with a square hole), four window strikers (a hanging blade); two screws each | What door and screens will grip |
-| 7 Side connectors | Ring and plug | Bracket, connector, ring nut; a window socket snaps on its back; wall lead | The robot's plug holes |
+| 7 Side connectors | Ring and plug | Bracket, connector, ring nut; a window socket snaps on its back; the suit socket in the left wall; wall lead | The robot's plug holes |
 | 8 Fan | Press on | Ring under the roof bow, motor, rotor | Flick it: it spins |
 | 9 Lamp | Plug | Door socket snaps into the lintel; lamp body, light, lens (quarter turn), roof lead | One lead from the door to the rear wall |
 | 10 Light and air | Press | Nothing: press the lens | The light comes on, the fan blows |

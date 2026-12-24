@@ -92,3 +92,5 @@ It has no first-light page of its own; it lights when it is plugged in on the do
 - The frame between the panels makes a dark bar about 11 cm high across the middle of each side window's picture.
 - The main screen's cable is drawn 0.66 m long; how it hangs as the door swings was not checked.
 - Heat, glare, and how 40 panel tiles feel to click.
+
+**The cockpit cable** goes in last on the lower panel: past the open front corner of the stick's wall plate, then out to the wall socket.
