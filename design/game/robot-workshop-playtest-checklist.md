@@ -196,7 +196,7 @@ rework it in a later pass, not before the rest of the leg is in.
 - [ ] It doesn't feel weighty.
 - [ ] The controls are unintuitive (hold E to take the bar, hold S to draw back, let go of S to swing).
 
-Not played by a person yet. To judge in play:
+Questions from before that play, for the later pass:
 
 - [ ] Does the ram feel heavy, and do three swings feel right? Is a weak swing plainly weaker?
 - [ ] Can you see the axle go in with each blow, on both legs?
