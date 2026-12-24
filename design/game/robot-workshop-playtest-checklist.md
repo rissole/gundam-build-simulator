@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Leg rig names the missing part — 2026-12-24](#leg-rig-names-the-missing-part--2026-12-24): 1 open (1 refusal reworded)
 - [The hip end by hand — 2026-12-24](#the-hip-end-by-hand--2026-12-24): 6 open (neck collar and two front hip lugs bolted on at the leg rig)
 - [Left knee armour — 2026-12-24](#left-knee-armour--2026-12-24): 9 open (bearing covers, guards and kneecap bracket fitted by hand; stops and shield still appear)
 - [Left leg armour — 2026-12-24](#left-leg-armour--2026-12-24): 13 open (eight thigh parts fitted by hand and crane, five of them at the gantry; the rest still appears at docking)
@@ -94,6 +95,19 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
 
+
+## Leg rig names the missing part — 2026-12-24
+
+Swarm packet L1. The foot clamp, table lever and leg clamps used to refuse an unfinished leg with
+"Finish the leg first." They now name the next part, in the manual's order.
+
+- Old → new: "Finish the leg first." → "Fit the ‹part› first." or "Seat the ‹part› with the crane.", for
+  example "Fit the neck collar half first." and "Seat the detachable knee fork with the crane."
+- [ ] **Load** "Left-leg construction" (`./play.command -- --stage=left_leg_build`). **Go to** STEP 8 of 23,
+  "Deliver the knee fork", and aim at the foot clamp. **Judge:** does the refusal tell you what to do next?
+
+Known: between the last harness clamp bolt and its latches, the rig already names the hip lug. With a beam brace
+pulled back on "Kneecap bracket", the foot clamp names the bracket, not the brace.
 
 ## The hip end by hand — 2026-12-24
 
@@ -2880,7 +2894,7 @@ the misleading refusals listed below were reworded.
   - Manual objectives: "Tailstock: push it in" → "Foot clamp: push it in"; "Tailstock: pull it away" → "Foot clamp: pull it back"; "Tailstock: pull it open" → "Foot clamp: open it"; "Headstock: pull it back" → "Hip clamp: open it"; "Headstock: push it onto the ball" → "Hip clamp: close it" (no page uses it yet); "Gallery lever: set it to …" → "Walkway lever: set it to …".
   - Manual pages (both legs): title "Hand the foot to the tailstock" → "Clamp the foot"; goal "Push the tailstock in, then withdraw the foot rig and send it home." → "Push the foot clamp in, then withdraw the foot rig and send it home."; "Structural leg ready" body "To park, pull the tailstock away … For rear work: headstock on, RELEASE the clamps, …" → "To park, pull back the foot clamp … For rear work: close the hip clamp, RELEASE the leg clamps, …".
   - Refusals: "Nothing for the tailstock to take." → "Dock the foot first."; "Withdraw the foot rig first." and "Bolt the foot rig to the pallet first." → "Press Next on the foot rig first."; "Grip with the headstock and tailstock first." → "Close the hip and foot clamps first."; "Park the headstock and pull the tailstock away first." and "Park the headstock and tailstock first." → "Open the hip clamp and pull back the foot clamp first."; "Stow the left/right gallery first." → "Stow the left/right walkway first."; "Lower the galleries from HIGH first." → "Lower the walkways from HIGH first."; foot rig "Push the tailstock in first." → "Push the foot clamp in first.", "Pull the tailstock open first." → "Open the foot clamp first.", "The pallet stays on the tailstock." → "The pallet stays on the foot clamp." (that one was already awaiting approval, Revision 3.3).
-  - Existing strings in new places: "Finish the leg first." on the foot clamp and the table lever mid-build; "Fit the upper-leg beam first." on the hip clamp of an empty hand; "HIGH only with the leg rolled to 180 and raised." and "Drive the bogie back onto the table first." now toast when a walkway lever is released at a refused notch.
+  - Existing strings in new places: "Finish the leg first." on the foot clamp and the table lever mid-build *(replaced 2026-12-24: names the missing part)*; "Fit the upper-leg beam first." on the hip clamp of an empty hand; "HIGH only with the leg rolled to 180 and raised." and "Drive the bogie back onto the table first." now toast when a walkway lever is released at a refused notch.
   - Review fixes (2026-12-22): the two-clamp refusals name only the clamp still in the wrong state — "Close the hip clamp first.", "Push the foot clamp in first.", "Open the hip clamp first.", "Pull back the foot clamp first." (the combined strings above show only when both are wrong); new "Return the leg to the build station first." on the foot clamp with a carried leg away from the station; foot rig Back at the clamp page (foot clamp in, later parts on) says "Press Next first." instead of "Remove the leg's later parts first.".
   - Code-only (no tap reaches them): "The foot clamp is already in.", "The foot clamp is not in.", "The hip clamp is already closed.", "The hip clamp is open.".
 - [x] Names approved before (leg rig v2, accepted 2026-10-28, and the BOGIE sign from the 2026-12-18 text cuts): the renames were approved by the user 2026-12-22 and are in the game:
