@@ -22,7 +22,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | [F6b](F6b.md) aisles 1 and 5 go deep | Workshop | on main; full stage check green; two items to play (checklist) | `7062da78` | |
 | M1 leg model repairs | Modelling | accepted, tests green, on main (batch 2) | `7ccc05a0` | |
 | F4 which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` | `dfa6d8b6` | |
-| S1 shoulder centre 2.20 → 2.45 in five generators, one change | Integration | ready; starts after F6b merges, since it edits the same generators | | F6b |
+| [S1](S1.md) shoulder centre 2.20 → 2.45 in five generators, one change | Integration | running | | |
 | P1 power core: concept sheets | Look | approved by the user, except the rear door (P3) | `87ef52ff` | P3 turn 1, then a door picture |
 | P2 power core: build and controls | Build Sequence | approved by the user, except the rear door | on main | |
 | [P3](P3.md) core with a hinged pressure door | Build Sequence, Modelling | exporter, geometry and text fixes done, not yet reviewed (P4's reviewer covers them). **No Astra run yet:** P4 splits the parts first | `d293e15a` | |
@@ -32,7 +32,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | T2 the rear-up trip tests in half the time | Integration | green (81 s and 66 s on GitHub); in review | `3beb0e81` | |
 | T3 `stage_fixtures` (145 to 167 s) and `leg_turnover_input_test` (129 s) near the 180 s limit | Integration | not started; keep one case working the strokes at real speed | | T2 |
 | F7 working out the aim costs about 14 to 16 ms a frame on the walkway deck beside the leg (busy Mac), nearly a whole 60 FPS frame | Integration | not started; measure on a quiet Mac first | | F6b |
-| [L4](L4.md) knee cylinders on the bench, pinned into the leg | Integration | plan accepted for order and measurements; its bundled hardware rejected: all 34 pieces a cylinder are fitted. Slice 1 after F6b merges | `84d55b9b` | F6b |
+| [L4](L4.md) knee cylinders on the bench, pinned into the leg | Integration | plan accepted for order and measurements; its bundled hardware rejected: all 34 pieces a cylinder are fitted. Slice 1 running | `dd4585c0` | |
 | L5–L9 | Integration | waiting | | L4, then the plan's order |
 
 ## Slots on this Mac
