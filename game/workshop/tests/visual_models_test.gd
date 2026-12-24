@@ -46,7 +46,7 @@ func run() -> void:
 	var lefts: Array = Models.attachments(data,"left_leg")
 	# Left armour fitted as real parts has left the left attachment only.
 	var built: Dictionary = {}
-	# With them go the bolts drawn as fixed to one (the engine cradle's).
+	# With them go the parts already bolted to one (the engine cradle's heat shield).
 	for uid in JSON.parse_string(FileAccess.get_file_as_string("res://assets/leg-armour.json")).sources:
 		for node in [data.instances[uid].node]+data.instances[uid].get("with",[]):built[node] = data.instances[uid].source
 	var shown_nodes := func(entry: Dictionary) -> Array:
@@ -58,7 +58,8 @@ func run() -> void:
 		return out
 	var left_nodes: Dictionary = by_source.call(lefts)
 	for node in built:
-		if left_nodes.has(built[node]):left_nodes[built[node]].append(node)
+		# A set built whole on the left is attached on the right alone.
+		if right.any(func(entry):return entry.source == built[node]):left_nodes[built[node]] = left_nodes.get(built[node],[])+[node]
 	var right_nodes: Dictionary = by_source.call(right)
 	for nodes in left_nodes.values()+right_nodes.values():nodes.sort()
 	expect(right_nodes == left_nodes and lefts.all(func(left):return right.any(func(entry):return entry.id == left.id.replace("-left","-right") and entry.slot == left.slot)) and right.all(func(entry):return entry.get("mirror",false) and entry.milestone == lefts[0].milestone and entry.parent_assembly == lefts[0].parent_assembly),

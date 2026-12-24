@@ -61,7 +61,7 @@ LEG_SPACE = "left leg-local metres, Godot X robot right, Y up, -Z forward (the l
 SOURCES = {
     "thigh-armour-left": ("models/leg-3d02/output/leg-3d02-thigh-armour.glb", "leg", {"space": LEG_SPACE, "status": "accepted (r13)"}),
     "knee-left": ("models/leg-3d02/output/leg-3d02-knee.glb", "leg", {"space": LEG_SPACE, "status": "accepted (r8)"}),
-    "cradle-left": ("models/leg-3d03/output/cradle-left.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 2; the bolts still fixed to the cradle wait for the user's choice"}),
+    "cradle-left": ("models/leg-3d03/output/cradle-left.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 2, one bolt a foot; the cradle comes with its heat shield on"}),
     "calf-armour-left": ("models/leg-3d02/output/leg-3d02-calf-armour.glb", "leg", {"space": LEG_SPACE, "status": "accepted (r3)"}),
     "shin-left": ("models/leg-3d03/output/shin-left.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 round 3; the calf stays wait for the calf plates' build"}),
     "shin-socket": ("models/leg-3d03/output/shin-socket.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6b"}),
@@ -94,7 +94,7 @@ DRAWN_WITH = {"LG-100-L__001": ["LG-513__001"],
               "LG-120-L__001": ["LG-240-L__001", "LG-242-L__001", "LG-244-L__001", "LG-125__001", "LG-125__002",
                                 *("LG-H24100__%03d" % n for n in range(5, 11)), *("H-24070__%03d" % n for n in range(21, 25)),
                                 *("W-24__%03d" % n for n in range(77, 87))]}
-# Bolts the player doesn't fit, drawn with their part (author_leg_armour.py `fitted`).
+# Parts already bolted on when the player gets theirs (author_leg_armour.py `aboard`).
 DRAWN_WITH.update(json.loads((PROJECT / "assets" / "leg-armour.json").read_text()).get("drawn_with", {}))
 # Hip child assemblies with their own source frame (render_frame in the GLBs).
 HIP_FRAMES = {"hip_socket_l", "hip_socket_r", "hip_keel", "hip_yaw", "hip_lean", "hip_cylinder"}

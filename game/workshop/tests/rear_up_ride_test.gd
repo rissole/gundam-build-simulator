@@ -4,10 +4,11 @@ extends "res://tests/calf_armour_input_test.gd"
 ## turned, the ride flown on held keys from the shelf top down onto the leg, saves with the
 ## cradle on the hook and half bolted, its bolts by real aim and clicks from the HIGH
 ## walkways, what holds the rig still meanwhile, and the leg turned back with the bolts in.
-## The turns themselves are supplied (leg_rig_input_test works the controls). Slice L3b
-## extends this to the whole trip by hand, with the heat shield and the front stays.
+## The front stays go on from under the leg. The turns themselves are supplied
+## (leg_rig_input_test works the controls).
 const CRADLE="engine_cradle"
 const HOLES=["engine_cradle/washer_1","engine_cradle/bolt_1","engine_cradle/washer_4","engine_cradle/bolt_4"]
+const STAYS=["outer_front_stay","inner_front_stay"]
 var flown_saves:=0
 var scene: Array
 
@@ -57,23 +58,39 @@ func trip() -> void:
 	if not await cradle_bolt(3) or not await cradle_bolt(4):return
 	expect(crane.secured(),"four washers and four bolts secure the cradle")
 	refuses_undo("rear up")
+	if not await front_stays():return
 	var latches=game.equipment.get_equipment("shin_latches")
 	expect(latches.action_error("clamp_2")=="Lower the walkways from HIGH first.","a harness latch waits for the leg to come down: "+latches.action_error("clamp_2"))
 
-	# The filled holes let the leg turn back, and stay filled.
+	# The filled holes let the leg turn back, and stay filled. The leg comes down only with nobody under it.
+	driver.stage_pose("floor",Vector3(8,.1,6));await frames(2)
 	for step in [["gallery_l:low",func():return stages.gallery_to(rail,"gallery_l",1)],["gallery_r:low",func():return stages.gallery_to(rail,"gallery_r",1)],
 			["roll:0",func():return stages.jog(rail,"roll-")],["lift:down",func():return stages.jog(rail,"lift-")]]:
-		expect(asks(HOLES[1])==step[0],"the page asks for %s: %s"%[step[0],asks(HOLES[1])])
+		expect(asks(STAYS[0])==step[0],"the page asks for %s: %s"%[step[0],asks(STAYS[0])])
 		error=step[1].call()
 		expect(error.is_empty(),"the leg goes back front up with the cradle on, %s: %s"%[step[0],error])
-	expect(asks(HOLES[1])=="done" and rail.roll_deg==0 and rail.roll_height_m==0,"and the page is done: "+asks(HOLES[1]))
+	expect(asks(STAYS[0])=="done" and rail.roll_deg==0 and rail.roll_height_m==0,"and the page is done: "+asks(STAYS[0]))
 	stages.gallery_to(rail,"gallery_r",0)
-	expect(asks(HOLES[1])=="done","a walkway stowed later doesn't ask for it again: "+asks(HOLES[1]))
+	expect(asks(STAYS[0])=="done","a walkway stowed later doesn't ask for it again: "+asks(STAYS[0]))
 	expect(game.equipment.state_gate_errors().is_empty() and crane.secured(),"and the bolts are no contradiction there")
-	refuses_undo("front up")
+	var turned: Dictionary=game.equipment.undo(LEG)
+	expect(turned.handled and turned.error=="Raise the leg and roll it rear up first." and filled(STAYS[0]+"/bolt_1"),"undo leaves a front stay on until the leg is rear up again: "+str(turned))
 	expect(crane.next_route()=="inner_shell" and asks("outer_calf_stay")=="fit","the calf is next: "+crane.next_route())
 	expect(latches.action_error("clamp_2").is_empty(),"and works again with the leg on its hip and foot clamps: "+latches.action_error("clamp_2"))
 	drawn_cradle()
+
+## Both front stays from their bay, carried off, held up and bolted by real aim from the table
+## floor under the leg; undone and fitted again there.
+func front_stays() -> bool:
+	scene=await looked(NEAR)
+	for sid in STAYS:
+		expect(asks(sid)=="fit","the page asks for the stays: "+asks(sid))
+		if not await take_from_bin("lg-480") or not await walked_off(sid) or not await fit(sid,30):return false
+		if not in_sight(sid,scene) or not await bolt(sid,scene):return false
+	for id in ["/bolt_2","/washer_2","/bolt_1","/washer_1",""]:
+		if not await undo(STAYS[1]+id):return false
+	expect(not game.model.held_item().is_empty(),"undone, the stay comes off into the hands")
+	return await fit(STAYS[1],30) and await bolt(STAYS[1],scene)
 
 ## A ridden load stays where it landed, so its bolts do: neither undo sends the player to the crane.
 func refuses_undo(at: String) -> void:

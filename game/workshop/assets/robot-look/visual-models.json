@@ -14,7 +14,7 @@
   "cradle-left": {
    "path": "res://assets/robot-look/cradle-left.glb",
    "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
-   "status": "3D-03 brief 2; the bolts still fixed to the cradle wait for the user's choice"
+   "status": "3D-03 brief 2, one bolt a foot; the cradle comes with its heat shield on"
   },
   "calf-armour-left": {
    "path": "res://assets/robot-look/calf-armour-left.glb",
@@ -309,20 +309,40 @@
   },
   "H-24090__A013": {
    "source": "shin-left",
-   "node": "H-24090__021",
+   "node": "H-24090__027",
    "frame": "source"
   },
   "H-24090__A014": {
    "source": "shin-left",
-   "node": "H-24090__022",
+   "node": "H-24090__028",
    "frame": "source"
   },
   "H-24090__A015": {
    "source": "shin-left",
-   "node": "H-24090__023",
+   "node": "H-24090__026",
    "frame": "source"
   },
   "H-24090__A016": {
+   "source": "shin-left",
+   "node": "H-24090__025",
+   "frame": "source"
+  },
+  "H-24090__A017": {
+   "source": "shin-left",
+   "node": "H-24090__021",
+   "frame": "source"
+  },
+  "H-24090__A018": {
+   "source": "shin-left",
+   "node": "H-24090__022",
+   "frame": "source"
+  },
+  "H-24090__A019": {
+   "source": "shin-left",
+   "node": "H-24090__023",
+   "frame": "source"
+  },
+  "H-24090__A020": {
    "source": "shin-left",
    "node": "H-24090__024",
    "frame": "source"
@@ -509,14 +529,15 @@
    "node": "LG-440__001",
    "frame": "source",
    "with": [
-    "H-36140__001",
-    "H-36140__003",
-    "H-36140__005",
-    "H-36140__007",
-    "W-36__037",
-    "W-36__039",
-    "W-36__041",
-    "W-36__043"
+    "H-12040__009",
+    "H-12040__010",
+    "H-12040__011",
+    "H-12040__012",
+    "LG-442__001",
+    "W-12__013",
+    "W-12__014",
+    "W-12__015",
+    "W-12__016"
    ]
   },
   "LG-460-A__001": {
@@ -537,6 +558,16 @@
   "LG-461__002": {
    "source": "calf-armour-left",
    "node": "LG-461__002",
+   "frame": "source"
+  },
+  "LG-480__001": {
+   "source": "shin-left",
+   "node": "LG-480__001",
+   "frame": "source"
+  },
+  "LG-480__002": {
+   "source": "shin-left",
+   "node": "LG-480__002",
    "frame": "source"
   },
   "LG-482-L__001": {
@@ -1816,20 +1847,40 @@
   },
   "W-24__A033": {
    "source": "shin-left",
-   "node": "W-24__053",
+   "node": "W-24__059",
    "frame": "source"
   },
   "W-24__A034": {
    "source": "shin-left",
-   "node": "W-24__054",
+   "node": "W-24__060",
    "frame": "source"
   },
   "W-24__A035": {
    "source": "shin-left",
-   "node": "W-24__055",
+   "node": "W-24__058",
    "frame": "source"
   },
   "W-24__A036": {
+   "source": "shin-left",
+   "node": "W-24__057",
+   "frame": "source"
+  },
+  "W-24__A037": {
+   "source": "shin-left",
+   "node": "W-24__053",
+   "frame": "source"
+  },
+  "W-24__A038": {
+   "source": "shin-left",
+   "node": "W-24__054",
+   "frame": "source"
+  },
+  "W-24__A039": {
+   "source": "shin-left",
+   "node": "W-24__055",
+   "frame": "source"
+  },
+  "W-24__A040": {
    "source": "shin-left",
    "node": "W-24__056",
    "frame": "source"
@@ -2369,17 +2420,12 @@
    "frame": "source",
    "slot": "shin",
    "nodes": [
-    "H-12040__009",
-    "H-12040__010",
-    "H-12040__011",
-    "H-12040__012",
     "H-24090__029",
     "H-24090__030",
     "H-24090__031",
     "H-24090__032",
     "LG-441__001",
     "LG-441__002",
-    "LG-442__001",
     "LG-444__001",
     "LG-444__002",
     "LG-H24100__011",
@@ -2394,10 +2440,6 @@
     "LG-H24100__020",
     "LG-H24100__021",
     "LG-H24100__022",
-    "W-12__013",
-    "W-12__014",
-    "W-12__015",
-    "W-12__016",
     "W-24__061",
     "W-24__062",
     "W-24__063",
@@ -2556,27 +2598,6 @@
     "W-24__042",
     "W-24__043",
     "W-24__044"
-   ]
-  },
-  {
-   "id": "shin-left",
-   "source": "shin-left",
-   "assembly": "left_leg",
-   "milestone": "structural_ready",
-   "parent_assembly": "pelvis",
-   "frame": "source",
-   "slot": "shin",
-   "nodes": [
-    "H-24090__025",
-    "H-24090__026",
-    "H-24090__027",
-    "H-24090__028",
-    "LG-480__001",
-    "LG-480__002",
-    "W-24__057",
-    "W-24__058",
-    "W-24__059",
-    "W-24__060"
    ]
   },
   {

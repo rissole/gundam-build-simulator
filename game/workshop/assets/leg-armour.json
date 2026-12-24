@@ -7251,12 +7251,12 @@
      "position": [
       -0.3,
       0.3589,
-      0.063
+      0.0865
      ],
      "size": [
       0.26,
       0.31,
-      0.23
+      0.277
      ]
     },
     {
@@ -7264,12 +7264,12 @@
      "position": [
       0.0,
       0.3193,
-      0.0649
+      0.0709
      ],
      "size": [
       0.34,
       0.2309,
-      0.2161
+      0.2281
      ]
     },
     {
@@ -7277,12 +7277,12 @@
      "position": [
       0.3,
       0.3589,
-      0.063
+      0.0865
      ],
      "size": [
       0.26,
       0.31,
-      0.23
+      0.277
      ]
     },
     {
@@ -7417,6 +7417,133 @@
     }
    ],
    "catalogue_image": "res://assets/part-images/lg-440.svg"
+  },
+  "lg-480": {
+   "family": "LG-480",
+   "variant": "armour",
+   "title": "LG-480 · Front calf stay",
+   "short_title": "Front calf stay",
+   "carry_class": "two_hand",
+   "collision_shapes": [
+    {
+     "type": "box",
+     "position": [
+      -0.047,
+      -0.9798,
+      -0.0395
+     ],
+     "size": [
+      0.1194,
+      0.1197,
+      0.1145
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0313,
+      -0.7475,
+      -0.0327
+     ],
+     "size": [
+      0.1373,
+      0.345,
+      0.099
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0146,
+      -0.4,
+      -0.0327
+     ],
+     "size": [
+      0.1554,
+      0.35,
+      0.099
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0076,
+      -0.1725,
+      0.0043
+     ],
+     "size": [
+      0.1539,
+      0.105,
+      0.185
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0,
+      0.0,
+      0.0043
+     ],
+     "size": [
+      0.1617,
+      0.24,
+      0.185
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0076,
+      0.1725,
+      0.0043
+     ],
+     "size": [
+      0.1539,
+      0.105,
+      0.185
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0146,
+      0.4,
+      -0.0327
+     ],
+     "size": [
+      0.1554,
+      0.35,
+      0.099
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0313,
+      0.7475,
+      -0.0327
+     ],
+     "size": [
+      0.1373,
+      0.345,
+      0.099
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.047,
+      0.9798,
+      -0.0395
+     ],
+     "size": [
+      0.1194,
+      0.1197,
+      0.1145
+     ]
+    }
+   ],
+   "catalogue_image": "res://assets/part-images/lg-480.svg"
   },
   "h-24090": {
    "family": "H-24090",
@@ -7579,6 +7706,16 @@
       "engine_cradle/bolt_3",
       "engine_cradle/washer_4",
       "engine_cradle/bolt_4",
+      "outer_front_stay",
+      "inner_front_stay",
+      "outer_front_stay/washer_1",
+      "outer_front_stay/bolt_1",
+      "outer_front_stay/washer_2",
+      "outer_front_stay/bolt_2",
+      "inner_front_stay/washer_1",
+      "inner_front_stay/bolt_1",
+      "inner_front_stay/washer_2",
+      "inner_front_stay/bolt_2",
       "outer_calf_stay",
       "inner_calf_stay",
       "outer_calf_stay/washer_1",
@@ -15574,6 +15711,236 @@
      ],
      "undo_requires_support": "crane_rigging"
     },
+    "inner_front_stay": {
+     "accepts": "lg-480",
+     "pose_source": "LG-480__002",
+     "requires": [
+      "spar",
+      "fork/bolt_1",
+      "fork/bolt_2",
+      "fork/bolt_3",
+      "fork/bolt_4"
+     ],
+     "label": "LG-480 · Front calf stay",
+     "merge_group": "shin_frame",
+     "undo_to": "hands",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true
+    },
+    "inner_front_stay/washer_1": {
+     "accepts": "washer",
+     "pose_source": "W-24__A033",
+     "requires": [
+      "inner_front_stay"
+     ],
+     "merge_group": "shin_frame",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "label": "M24 washer",
+     "target_offset": [
+      0.0,
+      0.0,
+      -0.002
+     ]
+    },
+    "inner_front_stay/bolt_1": {
+     "accepts": "h-24090",
+     "pose_source": "H-24090__A013",
+     "requires": [
+      "inner_front_stay/washer_1"
+     ],
+     "merge_group": "shin_frame",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "label": "H-24090 · M24 × 90 bolt",
+     "target_offset": [
+      0.0,
+      0.0,
+      -0.012
+     ]
+    },
+    "inner_front_stay/washer_2": {
+     "accepts": "washer",
+     "pose_source": "W-24__A034",
+     "requires": [
+      "inner_front_stay"
+     ],
+     "merge_group": "shin_frame",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "label": "M24 washer",
+     "target_offset": [
+      0.0,
+      0.0,
+      -0.002
+     ]
+    },
+    "inner_front_stay/bolt_2": {
+     "accepts": "h-24090",
+     "pose_source": "H-24090__A014",
+     "requires": [
+      "inner_front_stay/washer_2"
+     ],
+     "merge_group": "shin_frame",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "label": "H-24090 · M24 × 90 bolt",
+     "target_offset": [
+      0.0,
+      0.0,
+      -0.012
+     ]
+    },
+    "outer_front_stay": {
+     "accepts": "lg-480",
+     "pose_source": "LG-480__001",
+     "requires": [
+      "spar",
+      "fork/bolt_1",
+      "fork/bolt_2",
+      "fork/bolt_3",
+      "fork/bolt_4"
+     ],
+     "label": "LG-480 · Front calf stay",
+     "merge_group": "shin_frame",
+     "undo_to": "hands",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true
+    },
+    "outer_front_stay/washer_1": {
+     "accepts": "washer",
+     "pose_source": "W-24__A035",
+     "requires": [
+      "outer_front_stay"
+     ],
+     "merge_group": "shin_frame",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "label": "M24 washer",
+     "target_offset": [
+      0.0,
+      0.0,
+      -0.002
+     ]
+    },
+    "outer_front_stay/bolt_1": {
+     "accepts": "h-24090",
+     "pose_source": "H-24090__A015",
+     "requires": [
+      "outer_front_stay/washer_1"
+     ],
+     "merge_group": "shin_frame",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "label": "H-24090 · M24 × 90 bolt",
+     "target_offset": [
+      0.0,
+      0.0,
+      -0.012
+     ]
+    },
+    "outer_front_stay/washer_2": {
+     "accepts": "washer",
+     "pose_source": "W-24__A036",
+     "requires": [
+      "outer_front_stay"
+     ],
+     "merge_group": "shin_frame",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "label": "M24 washer",
+     "target_offset": [
+      0.0,
+      0.0,
+      -0.002
+     ]
+    },
+    "outer_front_stay/bolt_2": {
+     "accepts": "h-24090",
+     "pose_source": "H-24090__A016",
+     "requires": [
+      "outer_front_stay/washer_2"
+     ],
+     "merge_group": "shin_frame",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "label": "H-24090 · M24 × 90 bolt",
+     "target_offset": [
+      0.0,
+      0.0,
+      -0.012
+     ]
+    },
     "outer_calf_stay": {
      "accepts": "lg-482-l",
      "pose_source": "LG-482-L__001",
@@ -15590,7 +15957,7 @@
     },
     "outer_calf_stay/washer_1": {
      "accepts": "washer",
-     "pose_source": "W-24__A033",
+     "pose_source": "W-24__A037",
      "requires": [
       "outer_calf_stay"
      ],
@@ -15604,7 +15971,7 @@
     },
     "outer_calf_stay/bolt_1": {
      "accepts": "h-24090",
-     "pose_source": "H-24090__A013",
+     "pose_source": "H-24090__A017",
      "requires": [
       "outer_calf_stay/washer_1"
      ],
@@ -15618,7 +15985,7 @@
     },
     "outer_calf_stay/washer_2": {
      "accepts": "washer",
-     "pose_source": "W-24__A034",
+     "pose_source": "W-24__A038",
      "requires": [
       "outer_calf_stay"
      ],
@@ -15632,7 +15999,7 @@
     },
     "outer_calf_stay/bolt_2": {
      "accepts": "h-24090",
-     "pose_source": "H-24090__A014",
+     "pose_source": "H-24090__A018",
      "requires": [
       "outer_calf_stay/washer_2"
      ],
@@ -15664,7 +16031,7 @@
     },
     "inner_calf_stay/washer_1": {
      "accepts": "washer",
-     "pose_source": "W-24__A035",
+     "pose_source": "W-24__A039",
      "requires": [
       "inner_calf_stay"
      ],
@@ -15678,7 +16045,7 @@
     },
     "inner_calf_stay/bolt_1": {
      "accepts": "h-24090",
-     "pose_source": "H-24090__A015",
+     "pose_source": "H-24090__A019",
      "requires": [
       "inner_calf_stay/washer_1"
      ],
@@ -15692,7 +16059,7 @@
     },
     "inner_calf_stay/washer_2": {
      "accepts": "washer",
-     "pose_source": "W-24__A036",
+     "pose_source": "W-24__A040",
      "requires": [
       "inner_calf_stay"
      ],
@@ -15706,7 +16073,7 @@
     },
     "inner_calf_stay/bolt_2": {
      "accepts": "h-24090",
-     "pose_source": "H-24090__A016",
+     "pose_source": "H-24090__A020",
      "requires": [
       "inner_calf_stay/washer_2"
      ],
@@ -17087,7 +17454,7 @@
     },
     {
      "title": "Fasten the Engine cradle",
-     "goal": "Fit a washer and a bolt in each hole from the walkways, then turn the leg front up.",
+     "goal": "Fit a washer and a bolt in each hole from the walkways.",
      "slots": [
       "engine_cradle/washer_1",
       "engine_cradle/bolt_1",
@@ -17110,6 +17477,79 @@
         "engine_cradle/bolt_3",
         "engine_cradle/washer_4",
         "engine_cradle/bolt_4"
+       ]
+      }
+     ],
+     "view": "components",
+     "context_sources": [
+      "LG-440__001"
+     ],
+     "diagram_views": [
+      {
+       "title": "Fasten the Engine cradle",
+       "sources": [
+        "W-36__A017",
+        "H-36140__A001",
+        "W-36__A018",
+        "H-36140__A002",
+        "W-36__A019",
+        "H-36140__A003",
+        "W-36__A020",
+        "H-36140__A004"
+       ],
+       "context": [
+        "LG-440__001"
+       ],
+       "offsets": {},
+       "direction": [
+        1,
+        1,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      }
+     ],
+     "step_id": "C02"
+    },
+    {
+     "title": "Front calf stays",
+     "goal": "Bolt both stays on from the floor under the leg, then turn the leg front up.",
+     "slots": [
+      "outer_front_stay",
+      "inner_front_stay",
+      "outer_front_stay/washer_1",
+      "outer_front_stay/bolt_1",
+      "outer_front_stay/washer_2",
+      "outer_front_stay/bolt_2",
+      "inner_front_stay/washer_1",
+      "inner_front_stay/bolt_1",
+      "inner_front_stay/washer_2",
+      "inner_front_stay/bolt_2"
+     ],
+     "objectives": [
+      {
+       "op": "fit",
+       "slots": [
+        "outer_front_stay",
+        "inner_front_stay"
+       ]
+      },
+      {
+       "op": "fit",
+       "slots": [
+        "outer_front_stay/washer_1",
+        "outer_front_stay/bolt_1",
+        "outer_front_stay/washer_2",
+        "outer_front_stay/bolt_2",
+        "inner_front_stay/washer_1",
+        "inner_front_stay/bolt_1",
+        "inner_front_stay/washer_2",
+        "inner_front_stay/bolt_2"
        ]
       },
       {
@@ -17195,23 +17635,25 @@
      ],
      "view": "components",
      "context_sources": [
-      "LG-440__001"
+      "LG-100__001"
      ],
      "diagram_views": [
       {
-       "title": "Fasten the Engine cradle",
+       "title": "Front calf stays",
        "sources": [
-        "W-36__A017",
-        "H-36140__A001",
-        "W-36__A018",
-        "H-36140__A002",
-        "W-36__A019",
-        "H-36140__A003",
-        "W-36__A020",
-        "H-36140__A004"
+        "LG-480__001",
+        "LG-480__002",
+        "W-24__A035",
+        "H-24090__A015",
+        "W-24__A036",
+        "H-24090__A016",
+        "W-24__A033",
+        "H-24090__A013",
+        "W-24__A034",
+        "H-24090__A014"
        ],
        "context": [
-        "LG-440__001"
+        "LG-100__001"
        ],
        "offsets": {},
        "direction": [
@@ -17227,7 +17669,7 @@
        "context_padding": 0.08
       }
      ],
-     "step_id": "C02"
+     "step_id": "A21"
     },
     {
      "title": "Calf stays",
@@ -17276,14 +17718,14 @@
        "sources": [
         "LG-482-L__001",
         "LG-483-L__001",
-        "W-24__A033",
-        "H-24090__A013",
-        "W-24__A034",
-        "H-24090__A014",
-        "W-24__A035",
-        "H-24090__A015",
-        "W-24__A036",
-        "H-24090__A016"
+        "W-24__A037",
+        "H-24090__A017",
+        "W-24__A038",
+        "H-24090__A018",
+        "W-24__A039",
+        "H-24090__A019",
+        "W-24__A040",
+        "H-24090__A020"
        ],
        "context": [
         "LG-100__001"
@@ -19710,10 +20152,10 @@
    "location": "bin"
   },
   {
-   "instance_id": "LG-482-L__001",
-   "source_id": "LG-482-L__001",
-   "part_id": "LG-482-L",
-   "kind": "lg-482-l",
+   "instance_id": "LG-480__002",
+   "source_id": "LG-480__002",
+   "part_id": "LG-480",
+   "kind": "lg-480",
    "location": "bin"
   },
   {
@@ -19745,10 +20187,10 @@
    "location": "bin"
   },
   {
-   "instance_id": "LG-483-L__001",
-   "source_id": "LG-483-L__001",
-   "part_id": "LG-483-L",
-   "kind": "lg-483-l",
+   "instance_id": "LG-480__001",
+   "source_id": "LG-480__001",
+   "part_id": "LG-480",
+   "kind": "lg-480",
    "location": "bin"
   },
   {
@@ -19775,6 +20217,76 @@
   {
    "instance_id": "H-24090__A016",
    "source_id": "H-24090__A016",
+   "part_id": "H-24090",
+   "kind": "h-24090",
+   "location": "bin"
+  },
+  {
+   "instance_id": "LG-482-L__001",
+   "source_id": "LG-482-L__001",
+   "part_id": "LG-482-L",
+   "kind": "lg-482-l",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-24__A037",
+   "source_id": "W-24__A037",
+   "part_id": "W-24",
+   "kind": "washer",
+   "location": "bin"
+  },
+  {
+   "instance_id": "H-24090__A017",
+   "source_id": "H-24090__A017",
+   "part_id": "H-24090",
+   "kind": "h-24090",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-24__A038",
+   "source_id": "W-24__A038",
+   "part_id": "W-24",
+   "kind": "washer",
+   "location": "bin"
+  },
+  {
+   "instance_id": "H-24090__A018",
+   "source_id": "H-24090__A018",
+   "part_id": "H-24090",
+   "kind": "h-24090",
+   "location": "bin"
+  },
+  {
+   "instance_id": "LG-483-L__001",
+   "source_id": "LG-483-L__001",
+   "part_id": "LG-483-L",
+   "kind": "lg-483-l",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-24__A039",
+   "source_id": "W-24__A039",
+   "part_id": "W-24",
+   "kind": "washer",
+   "location": "bin"
+  },
+  {
+   "instance_id": "H-24090__A019",
+   "source_id": "H-24090__A019",
+   "part_id": "H-24090",
+   "kind": "h-24090",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-24__A040",
+   "source_id": "W-24__A040",
+   "part_id": "W-24",
+   "kind": "washer",
+   "location": "bin"
+  },
+  {
+   "instance_id": "H-24090__A020",
+   "source_id": "H-24090__A020",
    "part_id": "H-24090",
    "kind": "h-24090",
    "location": "bin"
@@ -29487,12 +29999,12 @@
      "center": [
       -0.3,
       0.3589,
-      0.063
+      0.0865
      ],
      "size": [
       0.26,
       0.31,
-      0.23
+      0.277
      ]
     },
     {
@@ -29500,12 +30012,12 @@
      "center": [
       0.0,
       0.3193,
-      0.0649
+      0.0709
      ],
      "size": [
       0.34,
       0.2309,
-      0.2161
+      0.2281
      ]
     },
     {
@@ -29513,12 +30025,12 @@
      "center": [
       0.3,
       0.3589,
-      0.063
+      0.0865
      ],
      "size": [
       0.26,
       0.31,
-      0.23
+      0.277
      ]
     },
     {
@@ -29917,6 +30429,534 @@
     }
    ]
   },
+  "LG-480__002": {
+   "family": "LG-480",
+   "position": [
+    0.369,
+    3.225,
+    -0.4468
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "box",
+     "center": [
+      -0.047,
+      -0.9798,
+      -0.0395
+     ],
+     "size": [
+      0.1194,
+      0.1197,
+      0.1145
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0313,
+      -0.7475,
+      -0.0327
+     ],
+     "size": [
+      0.1373,
+      0.345,
+      0.099
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0146,
+      -0.4,
+      -0.0327
+     ],
+     "size": [
+      0.1554,
+      0.35,
+      0.099
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0076,
+      -0.1725,
+      0.0043
+     ],
+     "size": [
+      0.1539,
+      0.105,
+      0.185
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0,
+      0.0,
+      0.0043
+     ],
+     "size": [
+      0.1617,
+      0.24,
+      0.185
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0076,
+      0.1725,
+      0.0043
+     ],
+     "size": [
+      0.1539,
+      0.105,
+      0.185
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0146,
+      0.4,
+      -0.0327
+     ],
+     "size": [
+      0.1554,
+      0.35,
+      0.099
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0313,
+      0.7475,
+      -0.0327
+     ],
+     "size": [
+      0.1373,
+      0.345,
+      0.099
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.047,
+      0.9798,
+      -0.0395
+     ],
+     "size": [
+      0.1194,
+      0.1197,
+      0.1145
+     ]
+    }
+   ]
+  },
+  "W-24__A033": {
+   "family": "W-24",
+   "position": [
+    0.3648,
+    3.138,
+    -0.398
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.022,
+     "inner": 0.013,
+     "length": 0.004,
+     "axis": "z"
+    }
+   ]
+  },
+  "H-24090__A013": {
+   "family": "H-24090",
+   "position": [
+    0.3648,
+    3.138,
+    -0.4
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.045
+     ],
+     "outer": 0.012,
+     "inner": 0,
+     "length": 0.09,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.012
+     ],
+     "outer": 0.018000000000000002,
+     "inner": 0,
+     "length": 0.024,
+     "axis": "z"
+    }
+   ]
+  },
+  "W-24__A034": {
+   "family": "W-24",
+   "position": [
+    0.3732,
+    3.312,
+    -0.398
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.022,
+     "inner": 0.013,
+     "length": 0.004,
+     "axis": "z"
+    }
+   ]
+  },
+  "H-24090__A014": {
+   "family": "H-24090",
+   "position": [
+    0.3732,
+    3.312,
+    -0.4
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.045
+     ],
+     "outer": 0.012,
+     "inner": 0,
+     "length": 0.09,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.012
+     ],
+     "outer": 0.018000000000000002,
+     "inner": 0,
+     "length": 0.024,
+     "axis": "z"
+    }
+   ]
+  },
+  "LG-480__001": {
+   "family": "LG-480",
+   "position": [
+    -0.369,
+    3.225,
+    -0.4468
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    5.4916
+   ],
+   "primitives": [
+    {
+     "shape": "box",
+     "center": [
+      -0.047,
+      -0.9798,
+      -0.0395
+     ],
+     "size": [
+      0.1194,
+      0.1197,
+      0.1145
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0313,
+      -0.7475,
+      -0.0327
+     ],
+     "size": [
+      0.1373,
+      0.345,
+      0.099
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0146,
+      -0.4,
+      -0.0327
+     ],
+     "size": [
+      0.1554,
+      0.35,
+      0.099
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0076,
+      -0.1725,
+      0.0043
+     ],
+     "size": [
+      0.1539,
+      0.105,
+      0.185
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0,
+      0.0,
+      0.0043
+     ],
+     "size": [
+      0.1617,
+      0.24,
+      0.185
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0076,
+      0.1725,
+      0.0043
+     ],
+     "size": [
+      0.1539,
+      0.105,
+      0.185
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0146,
+      0.4,
+      -0.0327
+     ],
+     "size": [
+      0.1554,
+      0.35,
+      0.099
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0313,
+      0.7475,
+      -0.0327
+     ],
+     "size": [
+      0.1373,
+      0.345,
+      0.099
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.047,
+      0.9798,
+      -0.0395
+     ],
+     "size": [
+      0.1194,
+      0.1197,
+      0.1145
+     ]
+    }
+   ]
+  },
+  "W-24__A035": {
+   "family": "W-24",
+   "position": [
+    -0.3732,
+    3.312,
+    -0.398
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.022,
+     "inner": 0.013,
+     "length": 0.004,
+     "axis": "z"
+    }
+   ]
+  },
+  "H-24090__A015": {
+   "family": "H-24090",
+   "position": [
+    -0.3732,
+    3.312,
+    -0.4
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.045
+     ],
+     "outer": 0.012,
+     "inner": 0,
+     "length": 0.09,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.012
+     ],
+     "outer": 0.018000000000000002,
+     "inner": 0,
+     "length": 0.024,
+     "axis": "z"
+    }
+   ]
+  },
+  "W-24__A036": {
+   "family": "W-24",
+   "position": [
+    -0.3648,
+    3.138,
+    -0.398
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.022,
+     "inner": 0.013,
+     "length": 0.004,
+     "axis": "z"
+    }
+   ]
+  },
+  "H-24090__A016": {
+   "family": "H-24090",
+   "position": [
+    -0.3648,
+    3.138,
+    -0.4
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.045
+     ],
+     "outer": 0.012,
+     "inner": 0,
+     "length": 0.09,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.012
+     ],
+     "outer": 0.018000000000000002,
+     "inner": 0,
+     "length": 0.024,
+     "axis": "z"
+    }
+   ]
+  },
   "LG-482-L__001": {
    "family": "LG-482-L",
    "position": [
@@ -30257,7 +31297,7 @@
     }
    ]
   },
-  "W-24__A033": {
+  "W-24__A037": {
    "family": "W-24",
    "position": [
     -0.498,
@@ -30284,7 +31324,7 @@
     }
    ]
   },
-  "H-24090__A013": {
+  "H-24090__A017": {
    "family": "H-24090",
    "position": [
     -0.5,
@@ -30323,7 +31363,7 @@
     }
    ]
   },
-  "W-24__A034": {
+  "W-24__A038": {
    "family": "W-24",
    "position": [
     -0.498,
@@ -30350,7 +31390,7 @@
     }
    ]
   },
-  "H-24090__A014": {
+  "H-24090__A018": {
    "family": "H-24090",
    "position": [
     -0.5,
@@ -30729,7 +31769,7 @@
     }
    ]
   },
-  "W-24__A035": {
+  "W-24__A039": {
    "family": "W-24",
    "position": [
     0.498,
@@ -30756,7 +31796,7 @@
     }
    ]
   },
-  "H-24090__A015": {
+  "H-24090__A019": {
    "family": "H-24090",
    "position": [
     0.5,
@@ -30795,7 +31835,7 @@
     }
    ]
   },
-  "W-24__A036": {
+  "W-24__A040": {
    "family": "W-24",
    "position": [
     0.498,
@@ -30822,7 +31862,7 @@
     }
    ]
   },
-  "H-24090__A016": {
+  "H-24090__A020": {
    "family": "H-24090",
    "position": [
     0.5,
@@ -32953,14 +33993,15 @@
  },
  "drawn_with": {
   "LG-440__001": [
-   "H-36140__001",
-   "H-36140__003",
-   "H-36140__005",
-   "H-36140__007",
-   "W-36__037",
-   "W-36__039",
-   "W-36__041",
-   "W-36__043"
+   "H-12040__009",
+   "H-12040__010",
+   "H-12040__011",
+   "H-12040__012",
+   "LG-442__001",
+   "W-12__013",
+   "W-12__014",
+   "W-12__015",
+   "W-12__016"
   ]
  },
  "supports": {
@@ -33846,6 +34887,11 @@
    0,
    -90,
    0
+  ],
+  "LG-480": [
+   0,
+   0,
+   0
   ]
  },
  "end_bays": {
@@ -33865,6 +34911,10 @@
    [
     "LG-460-A",
     0.76
+   ],
+   [
+    "LG-480",
+    0.44
    ]
   ]
  },
@@ -33935,6 +34985,8 @@
   "outer_lug": [],
   "inner_lug": [],
   "engine_cradle": [],
+  "inner_front_stay": [],
+  "outer_front_stay": [],
   "outer_calf_stay": [],
   "inner_calf_stay": [],
   "inner_shell": [

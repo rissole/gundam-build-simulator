@@ -164,7 +164,8 @@ func placement_error(owner: String, sid: String) -> String:
 ## reason while the condition fails, or while a machine it reads is moving.
 ## Gates refuse actions; they are not save invariants. A filled slot also holds
 ## its machines in that state (`_broken_gate`), unless the slot says
-## `fitting_only`: a bolt fitted on the raised, rolled leg lets it turn back.
+## `fitting_only`: a bolt fitted on the raised, rolled leg lets it turn back, but
+## comes off only there (`undo`).
 func slot_state_error(owner: String, sid: String) -> String:
 	if game == null or not game.model.assemblies.has(owner):return ""
 	var spec: Dictionary = game.model.slot_definition(owner,sid)
@@ -319,7 +320,11 @@ func undo(owner: String) -> Dictionary:
 	for equipment in all():
 		var result: Dictionary = equipment.undo(owner)
 		if result.get("handled",false):return result
-	return {"handled":false,"error":""}
+	# What goes on only in one state comes off only there, or it couldn't go back on.
+	var history: Array = game.model.assemblies[owner].history if game != null and game.model.assemblies.has(owner) else []
+	if not history.is_empty() and game.model.slot_definition(owner,str(history.back().slot)).get("fitting_only",false):
+		gate = slot_state_error(owner,str(history.back().slot))
+	return {"handled":not gate.is_empty(),"error":gate}
 
 ## The handling equipment's status is included for confirmation feedback.
 func drop() -> Dictionary:

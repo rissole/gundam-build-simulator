@@ -9,6 +9,7 @@ extends "res://tests/leg_armour_input_test.gd"
 ## holds shut. Travel between the hall and the leg is placed.
 const Roundtrip=preload("res://tests/kit/save_roundtrip.gd")
 const CALF={"outer_calf_stay":["lg-482-l","washer","h-24090",2],"inner_calf_stay":["lg-483-l","washer","h-24090",2],
+	"outer_front_stay":["lg-480","washer","h-24090",2],"inner_front_stay":["lg-480","washer","h-24090",2],
 	"inner_shell":["lg-415-l","lg-w36","s-36140",4],"inner_hatch":["lg-460-b"],"inner_hatch_pin":["lg-461","w-12","h-12030",1],
 	"outer_shell":["lg-410-l","lg-w36","s-36140",4],"outer_hatch":["lg-460-a"],"outer_hatch_pin":["lg-461","w-12","h-12030",1]}
 const HATCH=["inner_hatch","inner_hatch_pin","inner_hatch_pin/washer_1","inner_hatch_pin/bolt_1"]
@@ -21,14 +22,15 @@ func run() -> void:
 	preload("res://scripts/workshop_save.gd").delete(PATH)
 	finish_as("CALF_ARMOUR_INPUT")
 
-func on_calf(sid: String) -> bool:return sid.get_slice("/",0) in CALF
+## The front stays go on earlier, with the leg rear up (rear_up_ride_test).
+func on_calf(sid: String) -> bool:return sid.get_slice("/",0) in CALF and not sid.contains("_front_stay")
 
 func calf() -> void:
 	if not await start("left_leg_build"):return
 	bind();driver=PlayerDriver.new(game)
 	if not dock(carrier) or not supplied():return
 	var latches=game.equipment.get_equipment("shin_latches")
-	expect(CALF.keys().all(func(sid):return not filled(sid)) and crane.next_route()=="inner_shell","with the thigh plate on nothing of the calf is, and its shell is the next trip: "+crane.next_route())
+	expect(CALF.keys().filter(on_calf).all(func(sid):return not filled(sid)) and crane.next_route()=="inner_shell","with the thigh plate on nothing of the calf is, and its shell is the next trip: "+crane.next_route())
 	expect(rail_refuses("Fit the outer calf stay first."),"the leg can't leave the rig without its calf")
 
 	# Both stays, then their bolts.
