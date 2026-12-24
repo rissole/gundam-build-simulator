@@ -86,6 +86,8 @@ class Piece:
     carry: pocket, hand, two-hand or crane. mat: a colour of COL. made: its material in words. ready: why it comes ready-made, for a sealed thing the size of a fist."""
     def __init__(s, pn, name, page, add, job, joint, holds, way=(), cut=(), at=((0, 0, 0),), mirror="", carry="hand", tool="hand", mat="frame", made="steel", ready="", apart=None, label=True):
         s.pn, s.name, s.page, s.add, s.cut, s.job, s.joint, s.holds, s.carry, s.tool, s.mat, s.made, s.ready, s.label = pn, name, page, list(add), list(cut), job, joint, holds, carry, tool, mat, made, ready, label
+        m = re.fullmatch(r"(H|W|N|D|R|P)-(\d\d)(\d{3})?", short(pn))     # shared hardware has one name everywhere; a cone-nosed drift pin isn't a dowel
+        if m and not name.startswith("Drift"): d, n = int(m[2]), int(m[3] or 0); s.name = {"H": f"M{d} × {n} screw", "W": f"M{d} washer", "N": f"M{d} nut", "D": f"Ø{d} × {n} pin", "R": f"Spring ring Ø{d}", "P": f"Ø{d} × {n} split pin"}[m[1]]
         s.way = [tuple(w) for w in way]+[(0, 0, 0)]; s.apart = tuple(apart) if apart else s.way[0]
         flips = [(1, 1, 1)]
         for a in mirror: flips += [tuple(-f if i == "xy".index(a) else f for i, f in enumerate(q)) for q in flips]

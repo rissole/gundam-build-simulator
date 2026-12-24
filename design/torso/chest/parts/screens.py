@@ -105,7 +105,7 @@ pages = [
  G("s-lower", "Lower panel", "set down", "Light all four panels on the bench first.", "In over the stick, out to the window, down: the tongue stands in the sill", w="lift down", kind="move", extra=40, waits=["s-test"]),
  G("s-upper", "Upper panel", "tip up, turn", "Set the lower panel in the window sill first.", "Tongue in the lower panel, tip up, turn the knobs, push in the link plug: one picture across both", w="lift down", extra=50),
  G("m-frame", "Main screen's frame", "bolts", "Lay the four main rails on the mat first.", "The same corners, shorter and taller", waits=[]),
- G("m-latch", "One latch", "key and ring", "Bolt all four corner keys first.", "The same latch, at the bottom"),
+ G("m-latch", "One latch", "key and ring", "Fit the main screen's latch first.", "The same latch, at the bottom"),
  G("m-back", "Back plate with keyholes", "bolts", "Fit the latch first.", "Two keyholes at the top"),
  G("m-works", "Fan, board and lead", "push in", "Bolt on the main back plate first.", "The same tray, shorter"),
  G("m-bar", "Three tile rails", "hook and drop", "Plug in the main screen's inner lead first.", "Two bars, three rails"),

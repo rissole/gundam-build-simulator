@@ -9,7 +9,9 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import kit
 # The default order. (sub-assembly, which of its pages) or a step of the chest itself: (title, control, where, seconds). None means the rest of its pages.
 ORDER = []
-JOINS = {}          # pairs of part numbers in different sub-assemblies meant to overlap, with why
+JOINS = [("CH-426", "CH-469")]          # pairs of part numbers in different sub-assemblies meant to overlap: the release wire hooks through the brake's ring
+REPEAT = {"screens": lambda page: 4 if page.id.startswith("s-") else 1}      # how often a page's work is done, where that isn't the whole sub-assembly's `units`
+def times(n, sub, page): return REPEAT[n](page) if n in REPEAT else sub.units
 def subs():
     names = ("base", "mounts", "skeleton", "neck", "dock", "sockets", "wheels", "floor", "cage", "seat", "sticks", "pedals", "door", "screens", "intake", "hatch", "armour", "belly")
     return {n: importlib.import_module(n).SUB for n in names if os.path.exists(os.path.join(HERE, n+".py"))}
@@ -49,10 +51,10 @@ def main():
     S = subs(); own, hard, ready = set(), collections.Counter(), []; bad = []; tot = collections.Counter()
     print(f"{'':10} pieces numbers pages minutes  states")
     for n, s in S.items():
-        c = kit.counts(s); k, b = walk(s); bad += [f"{n}: {x}" for x in b]; tot.update({a: v for a, v in c.items() if a != "numbers"}); print(f"{n:10} {c['pieces']:6} {c['numbers']:7} {c['pages']:5} {c['minutes']:7.0f} {k:7}")
+        c = kit.counts(s); pg = {g.id: times(n, s, g) for g in s.pages}; c.update(pieces=sum(len(p.placed)*pg[p.page] for p in s.pieces), minutes=(sum(kit.seconds(p)*pg[p.page] for p in s.pieces)+sum((6+g.extra)*pg[g.id] for g in s.pages))/60); k, b = walk(s); bad += [f"{n}: {x}" for x in b]; tot.update({a: v for a, v in c.items() if a != "numbers"}); print(f"{n+(f' x{s.units}' if s.units > 1 else ''):10} {c['pieces']:6} {c['numbers']:7} {c['pages']:5} {c['minutes']:7.0f} {k:7}")
         for p in s.pieces:
-            (own.add(p.pn) if p.pn.startswith("CH-") else hard.update({kit.short(p.pn): len(p.placed)}))
-            if p.ready: ready.append((n, kit.short(p.pn), p.name, len(p.placed), f"{p.size[0]*1000:.0f} mm", p.ready))
+            (own.add(p.pn) if p.pn.startswith("CH-") else hard.update({kit.short(p.pn): len(p.placed)*pg[p.page]}))
+            if p.ready: ready.append((n, kit.short(p.pn), p.name, len(p.placed)*pg[p.page], f"{p.size[0]*1000:.0f} mm", p.ready))
     print(f"{'whole':10} {tot['pieces']:6} {len({kit.short(p) for p in own})+len(hard):7} {tot['pages']:5} {tot['minutes']:7.0f}   own numbers {len({kit.short(p) for p in own})}, shared hardware {len(hard)}, hardware pieces {sum(hard.values())}")
     print("\nReady-made"); [print("  ", *r, sep=" | ") for r in ready]
     print("\nHardware: "+", ".join(f"{k} ×{v}" for k, v in sorted(hard.items())))
@@ -63,7 +65,7 @@ def main():
         for o in ORDER:
             if o[0] in S:
                 take = [g for g in left[o[0]] if o[1] is None or g.id in o[1]]; left[o[0]] = [g for g in left[o[0]] if g not in take]
-                rows += [(S[o[0]].title, g.id, g.title, g.control, g.where, sum(len(p.placed) for p in S[o[0]].on(g)), round(6+g.extra+sum(map(kit.seconds, S[o[0]].on(g))))) for g in take]
+                rows += [(S[o[0]].title, g.id, g.title, g.control, g.where, times(o[0], S[o[0]], g)*sum(len(p.placed) for p in S[o[0]].on(g)), times(o[0], S[o[0]], g)*round(6+g.extra+sum(map(kit.seconds, S[o[0]].on(g))))) for g in take]
             else: rows.append(("The chest", "", o[0], o[1], o[2], 0, o[3]))
         bad += [f"neighbouring pages with the same control ({a[3]}): {a[0]} {a[1]} and {b[0]} {b[1]}" for a, b in zip(rows, rows[1:]) if a[3] == b[3]]+[f"{n}: page {g.id} isn't in the order" for n, l in left.items() for g in l]
         with open(os.path.join(HERE, "whole.csv"), "w", newline="", encoding="utf-8") as f: w = csv.writer(f, lineterminator="\n"); w.writerow(("sub_assembly", "page", "title", "control", "where", "pieces", "seconds")); w.writerows(rows)

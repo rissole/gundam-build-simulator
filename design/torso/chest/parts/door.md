@@ -72,7 +72,7 @@ Every page's `tell` line is in door.py. "Held by" is what holds the piece until 
 
 - **Workshop:** a door stand that clamps the posts and leaves both faces free (both are worked on); a small gas bottle with a hose at the bench; the crane with two lifting eyes, which screw into the posts through the skin at |X| 0.48, Z13.62, and come out again. Drawers for about 20 kinds of small part. A soft-jawed vice.
 - **Modelling:** real teeth on gear and racks (16 teeth, 10 mm apart). Moving groups: handles with shaft and gear; each rack with its rod and bolt; the door; each spring's tube and rod.
-- **Hull:** a striker each side is an 8 mm plate, |X| 0.356..0.364, standing out to Y+1.03, Z12.92..12.96, with a 20 mm square hole at Y+1.015, Z12.94. **Not agreed yet:** [cage.py](cage.py) now draws a mushroom stud there (CH-512), which these bolts would run into. One of the two must change; the plate is the smaller change.
+- **Hull:** a striker each side is an 8 mm plate, |X| 0.356..0.364, standing out to Y+1.03, Z12.92..12.96, with a 20 mm square hole at Y+1.015, Z12.94.  [cage.py](cage.py) has them (CH-512).
 
 ## Checked
 
