@@ -1,30 +1,126 @@
-# Chest: how it is built (checkpoint 1)
+# Chest: how it is built
 
-**Status:** approved by the user on 2026-12-25 ("Chest build 1A, 2A"): the chest sinks into the floor, and you ride the cockpit in from the pilot's seat. With that the lift, its pit, the ride and
-the second row of front ropes are settled. Laying the chest on its back and winding the cockpit in with a crank were turned down. No part numbers yet.
+**Status:** the order, the lift that sinks into the floor, the pit, riding the cockpit in, the second row of front ropes and the outside look were approved by the user on 2026-12-25 ("Chest build 1A, 2A"). Laying
+the chest on its back and winding the cockpit in with a crank were turned down. The detail below follows the user's standard the same day: "building a mecha from a single nut and bolt where possible". Not modelled or played yet.
 
-**Still to design (CH2):** the user also said "make sure the chest frame and cockpit are constructed though - too boring if those are one piece." Here the bare frame arrives whole and so does the
-cockpit's shell; only what goes on or into them is built. CH2 designs how both are built from parts, and where that falls in the order; the counts below will grow.
-
-**In short:** the chest frame sinks into the workshop floor until its shoulders are level with your head, so you build
-the whole upper body standing on the ground. **The moment:** you fit the pilot's seat and sticks, sit down, pull the sticks back, and
+**In short:** you start with an empty lift and one beam. The base grows on the lift at bench height, sinks into the floor, and the skeleton grows round you until it stands 2.7 m over your head line. It rises
+once, bare, so you can build the core's dock inside it. The cockpit is built on its track in front, from its wheels up. **The moment:** you fit the seat and sticks you made, sit down, pull the sticks back, and
 ride the cockpit into the chest. When the armour is on, the finished chest comes up out of the floor, 5.3 m tall.
-16 steps, 26 parts, 24 loose bolts, about 19 minutes (estimate).
+
+**Nothing arrives finished.** The frame, the cockpit, every mechanism and every armour plate's frame are built from single pieces. What does come ready-made is no bigger than a fist, and is [listed below](#what-comes-ready-made).
+
+![The skeleton grows](parts/skeleton-grows.jpg)
+
+![The cockpit grows](parts/cockpit-grows.jpg)
+
+## The whole chest
+
+Each sub-assembly has its own page with every piece, how it is held and the pictures. The [interfaces between them](parts/README.md) are one page, and [whole.csv](parts/whole.csv) lists every page in the default order.
+
+<!-- whole: written by parts/whole.py -->
+| Sub-assembly | What it is | Built | Pages | Pieces | Part numbers | Minutes |
+| --- | --- | --- | --- | --- | --- | --- |
+| [Base](parts/base.md) | Waist flange, feet, legs, track and deck, from an empty lift | Lift, up | 36 | 215 | 53 | 54 |
+| [Rubber mounts](parts/mounts.md) | Four; each catches and holds a corner of the cockpit | Bench | 15 | 132 | 19 | 22 |
+| [Skeleton](parts/skeleton.md) | Ribs, spine, shoulder beam, rails, front ties | Lift, down | 27 | 274 | 61 | 47 |
+| [Neck mount](parts/neck.md) | The fixed seat of the head | Bench | 16 | 80 | 33 | 14 |
+| [Core dock and power](parts/dock.md) | The core's cradle, breakers and cables | Lift, up | 32 | 237 | 68 | 34 |
+| [Shoulder sockets](parts/sockets.md) | The bearings the arms hang from | Bench | 35 | 280 | 55 | 56 |
+| [Cockpit wheels](parts/hull.md) | Two geared drives with brakes, two plain wheels | Bench | 12 | 140 | 44 | 15 |
+| [Cockpit floor](parts/hull.md) | Frame, battery, cables; drops onto its wheels | Track | 14 | 107 | 33 | 15 |
+| [Cockpit cage](parts/hull.md) | Posts, roof, wiring, panels, padding | Track | 15 | 173 | 59 | 24 |
+| [Pilot's seat](parts/seat.md) | Slide, crash struts, harness, belt reel | Bench | 36 | 171 | 64 | 25 |
+| [Pilot's sticks](parts/sticks.md) | Two; they drive the ride | Bench | 28 | 150 | 44 | 23 |
+| [Pedals](parts/pedals.md) | Two on one shaft, with dampers | Bench | 19 | 69 | 28 | 10 |
+| [Cockpit door](parts/door.md) | Hinges, gas springs, latch, seal | Bench | 30 | 199 | 54 | 29 |
+| [Screens](parts/screens.md) | Four side panels and the main screen | Bench | 21 | 417 | 35 | 56 |
+| [Intakes](parts/intake.md) | Ochre grille, vanes, filter, fan | Bench | 28 | 300 | 58 | 40 |
+| **All** | | | **364** | **2944** | **631** | **464** |
+<!-- /whole -->
+
+- **Minutes** count handling the pieces, not walking to the shelves or looking. Length is not a limit. The second of a pair is counted in full.
+- **In any order:** all bench work, any time before the step that needs it; the cockpit, alongside the skeleton.
+- **What breaks up the long work:** each bench build ends in a test or a carry. In the default order the lift moves at the end of the base, after the neck mount, after the dock and after the top; the floor
+  drops onto its wheels; the first sit is on the bench; the ride comes after the longest stretch of small work.
+
+## What comes ready-made
+
+<!-- ready: written by parts/whole.py -->
+| Ready-made | In | Count | Longest side | Why |
+| --- | --- | --- | --- | --- |
+| Click ball | Rubber mounts | 4 | 7 mm | a bearing ball, bought ground |
+| Magnet clip | Core dock and power | 2 | 43 mm | Sealed magnet, 45 mm |
+| Magnet clip | Core dock and power | 2 | 43 mm | Sealed magnet, 45 mm |
+| Magnet clip | Core dock and power | 2 | 43 mm | Sealed magnet, 45 mm |
+| Magnet clip | Core dock and power | 2 | 43 mm | Sealed magnet, 45 mm |
+| Magnet clip | Core dock and power | 2 | 43 mm | Sealed magnet, 45 mm |
+| Magnet clip | Core dock and power | 2 | 28 mm | Sealed magnet, 45 mm |
+| Start switch | Core dock and power | 1 | 122 mm | Sealed switch, 122 mm |
+| Status lamp | Core dock and power | 1 | 122 mm | Sealed lamp, 122 mm |
+| Breaker | Core dock and power | 3 | 111 mm | Sealed breaker, 112 mm |
+| Cable comb | Core dock and power | 4 | 110 mm | Moulded comb, 110 mm |
+| Power socket | Core dock and power | 2 | 99 mm | Sealed socket, 99 mm |
+| Angle sensor | Shoulder sockets | 2 | 109 mm | sealed electronics |
+| Motor plug | Shoulder sockets | 2 | 89 mm | sealed contacts |
+| Arm plug | Shoulder sockets | 2 | 76 mm | sealed contacts |
+| Axle bearing 20×42 | Cockpit wheels | 4 | 42 mm | Sealed bearing, 42 mm |
+| Shaft bearing 12×24 | Cockpit wheels | 8 | 24 mm | Sealed bearing, 24 mm |
+| Motor | Cockpit wheels | 2 | 121 mm | Sealed electric motor, 75 mm, with a shaft at both ends |
+| Brake magnet | Cockpit wheels | 2 | 69 mm | Sealed coil, 69 mm |
+| Wheel bearing 25×47 | Cockpit wheels | 4 | 47 mm | Sealed bearing, 47 mm |
+| Battery block | Cockpit floor | 4 | 120 mm | Sealed battery, 120 mm |
+| Drive box | Cockpit floor | 2 | 105 mm | Sealed electronics, 105 mm |
+| Pedal socket | Cockpit floor | 1 | 75 mm | Sealed socket, 75 mm |
+| Side connector | Cockpit cage | 2 | 88 mm | Sealed connector, 88 mm |
+| Suit socket | Cockpit cage | 1 | 60 mm | Sealed socket, 60 mm |
+| Window socket | Cockpit cage | 2 | 90 mm | Sealed socket, 90 mm |
+| Fan motor | Cockpit cage | 1 | 51 mm | Sealed motor, 51 mm |
+| Door socket | Cockpit cage | 1 | 49 mm | Sealed socket, 50 mm |
+| Light | Cockpit cage | 1 | 44 mm | Sealed light, 44 mm |
+| Stick socket | Cockpit cage | 2 | 40 mm | Sealed socket, 40 mm |
+| Suit socket | Pilot's seat | 1 | 50 mm | a sealed connector, bought tested |
+| Ball bearing | Pilot's sticks | 2 | 37 mm | A bearing: balls and rings are ground to a hair, 37 mm |
+| Ball bearing | Pilot's sticks | 2 | 37 mm | A bearing: balls and rings are ground to a hair, 37 mm |
+| Click ball | Pilot's sticks | 2 | 8 mm | A bearing ball, bought ground, 8 mm |
+| Angle sensor | Pilot's sticks | 2 | 62 mm | A sealed sensor, 62 mm |
+| Button switch | Pilot's sticks | 2 | 16 mm | A sealed switch, 16 mm |
+| Button switch | Pilot's sticks | 2 | 17 mm | A sealed switch, 16 mm |
+| Angle sensor | Pedals | 2 | 62 mm | A sealed sensor, 62 mm |
+| Gas valve | Cockpit door | 2 | 20 mm | A sealed valve, 20 mm long; bought like a tyre valve |
+| Driver board | Screens | 4 | 120 mm | A circuit board 0.12 long; nobody solders one in a hangar |
+| Fan | Screens | 4 | 80 mm | A sealed 80 mm fan with its own motor |
+| Screen socket | Screens | 8 | 45 mm | A sealed connector 45 mm long |
+| Display tile | Screens | 40 | 116 mm | A sealed display 0.12 square |
+| Link plug | Screens | 4 | 82 mm | A sealed plug 82 mm long |
+| Driver board | Screens | 1 | 120 mm | A circuit board 0.12 long; nobody solders one in a hangar |
+| Fan | Screens | 1 | 80 mm | A sealed 80 mm fan with its own motor |
+| Screen socket | Screens | 1 | 45 mm | A sealed connector 45 mm long |
+| Display tile | Screens | 6 | 116 mm | A sealed display 0.12 square |
+| Vane motor | Intakes | 2 | 71 mm | A sealed gear motor the size of a matchbox; the fan's big motor is the one you build |
+| Bearing | Intakes | 2 | 42 mm | A sealed ball bearing, 42 mm |
+| Bearing | Intakes | 2 | 42 mm | A sealed ball bearing, 42 mm |
+| Plug | Intakes | 2 | 40 mm | A sealed connector, 40 mm across |
+<!-- /ready -->
+
+## How it goes together
+
+This is the approved order, with the new steps in it. Each numbered step mounts what the pages above built.
 
 ![The chest pulled apart](chest-apart.jpg)
 
-## The build
-
-![Building it on the new lift](chest-build.jpg)
+![Building it on the lift](chest-build.jpg)
 
 | | Step | Control | Last used |
 | --- | --- | --- | --- |
-| 1 | Send the bare frame down into the floor | Pendant: hold Down | New |
+| A | Build the base on the empty lift, send it down, then its treads and the four rubber mounts | By hand and bolts | – |
+| B | Grow the skeleton round you; bolt on the neck mount | By hand, crane, bolts | – |
+| C | Bring the bare skeleton up, build the core dock inside it from behind | Pendant: hold Up, then by hand | – |
+| 1 | Send the frame down into the floor | Pendant: hold Down | A |
 | 2 | Slide the two shoulder sockets in from the sides; bolt them from behind | Bolts, 8 | Hip |
 | 3 | Fly both back plates in as a pair, straight down; their hooks catch in the top of the shoulder beam | Crane | Hip |
-| 4 | Fit out the cockpit where it stands on its track: seat, two sticks, pedals | By hand, clicks in | — |
+| 4 | Build the cockpit on its track, wheels, floor, cage; hang its door; fit seat, two sticks, pedals | By hand and bolts | — |
 | 5 | **Ride it in.** At the very end it drops 5 cm onto four rubber mounts, which latch | Pilot's sticks: pull both back | New |
-| 6 | From inside, two side screens, then the main screen on the inner door. Climb out and shut the door | By hand | 4 |
+| 6 | From inside, two panels in each side window, then the main screen on the inner door. Climb out and shut the door | By hand | 4 |
 | 7 | Two ties across the front | Bolts, 4 | 2 |
 | 8 | Fly the chest front in, one big piece; four hooks drop over the front rail | Crane | 3 |
 | 9 | Reach in through each intake for two bolts, then press the ochre grille in over them | Bolts, 4, then a push | 7 |
@@ -37,8 +133,7 @@ ride the cockpit into the chest. When the armour is on, the finished chest comes
 | 16 | **Pull the belly down:** one 0.8 m pull, three plates, clack, clack, clack | Grab and pull | 10 |
 
 Then the [core](../core/direction.md): carry its bottom shell. No two neighbouring steps share a control, and there are no levers.
-Steps 1 to 13 are at the lift and 14 to 16 at the gantry. Nothing goes on the workbench: it is 35 m away, and every
-part is quicker to put straight on.
+Steps A to 13 are at the lift and 14 to 16 at the gantry. Small sub-assemblies are made on the workbench and carried over.
 
 ## The lift
 

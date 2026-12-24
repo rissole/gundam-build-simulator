@@ -344,12 +344,8 @@ STEPS = [("Send the bare frame down", "pendant", 0, 1), ("Shoulder sockets", "bo
 def counts():
     print("\nSteps")
     chest = STEPS[:-2]
-    parts, bolts = sum(s[3] for s in chest), sum(s[2] for s in chest)
-    print(f"     {len(chest)} steps, {parts} parts, {bolts} loose bolts, 2 plugs, {sum(s[1] == 'crane' for s in chest)} crane trips")
+    print(f"     {len(chest)} mounting steps, {sum(s[1] == 'crane' for s in chest)} crane trips; pieces, pages and minutes are in parts/whole.py")
     ok("neighbouring steps with the same control", -sum(a[1] == b[1] for a, b in zip(STEPS, STEPS[1:])), 0, "")
-    trips, near, walk = 15, 4, 2*36/2.8           # hand loads from aisles 3 and 4, about 36 m away, at 2.8 m/s; sockets and covers stand by the lift
-    t = trips*(walk+8)+near*20+bolts*6+4*55+2*12+15+150
-    print(f"     about {t/60:.0f} minutes, {trips*walk/60:.0f} of them walking to the shelves; each metre nearer saves {trips*2/2.8:.0f} s")
 
 # What each action waits for, checked in this order, and what the player is told while it is still to do. A flag set to 0 undoes it.
 WAITS = {
