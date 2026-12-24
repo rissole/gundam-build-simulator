@@ -29,8 +29,8 @@ depths are from the face.
 | instance_id | part_name |
 | --- | --- |
 | LG-440__001 | Thruster cradle |
-| H-36140__001…008 | M36x140 bolt (cradle to shin) |
-| W-36__037…044 | M36 washer (cradle to shin) |
+| H-36140__002, 004, 006, 008 | M36x140 bolt (cradle to shin) |
+| W-36, one under each of the four bolts | M36 washer (cradle to shin) |
 | LG-441__001 (upper), __002 (lower) | Engine retaining ring |
 | H-24070__009…020 | M24x70 bolt (engine retaining rings) |
 | W-24__061…072 | M24 washer (engine retaining rings) |
