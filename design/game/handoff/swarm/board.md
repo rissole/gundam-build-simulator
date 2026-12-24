@@ -5,10 +5,10 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 | Packet | Owner | State | Commit | Blocked on |
 | --- | --- | --- | --- | --- |
-| [L1](L1.md) leg rig names the missing part | Integration | reviewed: one fix wanted (name the open page's part); a worker is on it | `6aa1d5f2` | |
+| [L1](L1.md) leg rig names the missing part | Integration | accepted, on `swarm/merge-1`, tests running on GitHub | `7e1fa880` | |
 | L1b rest of the calf: A13–A23 | Integration | next | | L2 (hip clamp); a place to see A21–A23 |
 | [F1](F1.md) upper-body interfaces | Build Sequence | accepted, on `swarm/merge-1` | `17e2b77b` | |
-| [F2](F2.md) chest concept sheets | Look | waist options kept; three sheets rerunning from scale guides, then a fresh Look lead judges them | `1effcc92` | |
+| [F2](F2.md) chest concept sheets | Look | redrawn from scale guides; last check and review | `f358ebef` | |
 | [F3](F3.md) space for torso, arms, pauldrons | Workshop | accepted, on `swarm/merge-1` | see branch | |
 | [F5](F5.md) where the rest of the parts go | Workshop | running | | the user picks an option |
 | [M1](M1.md) leg model repairs | Modelling | in review | `649c6786` | |
@@ -24,7 +24,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | --- | --- |
 | Blender (1) | M1 |
 | Godot (2; the user playing counts as one) | L2 (one at a time) |
-| Astra (1) | F2 image rerun, sandbox on |
+| Astra (1) | free |
 
 ## Rulings
 
@@ -49,7 +49,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Next for the coordinator
 
-1. Batch 1 is `swarm/merge-1` (worktree `merge-1`): F1 and F3 are on it. Add M1 and L1 when accepted, push it, run `stage_sequence_test` on it by
+1. Batch 1 is `swarm/merge-1` (worktree `merge-1`): F1, F3 and L1 are on it and it is
+   testing. M1 goes in batch 2 unless accepted first. Run `stage_sequence_test` on it by
    name, move main when both are green, then remove those worktrees and branches. F3's and F1's documents
    go to main; their packets are deleted.
 2. F2: if a sheet needs redoing, launch the image run (sandbox on), then a fresh Look lead judges it.
