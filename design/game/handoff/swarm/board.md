@@ -12,7 +12,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | F2 chest concept sheets | Look | user: "Chest 1B", 3.8 m deep; belly plates A and vents A stand. Side views of the sheets are out of date | `f86154c5` | T1 |
 | [T1](T1.md) chest at 3.8 m deep: shared numbers | Build Sequence | on main, recheck "merge": Y -1.50..+2.30, frame, cockpit, dock, shoulders and waist joint unmoved. Look's three pages, `final-assembly-plan.md` and the mannequin still say 2.85 m | `6a9ba3b4` | |
 | [CH1](CH1.md) how the chest is built, rig and controls | Build Sequence | done; user: "Chest build 1A, 2A". Last fixes `53908b6e` are covered by CH2's review | `c72aab3b` | |
-| [CH2](CH2.md) the chest from single pieces: frame, cockpit, seat, sticks, hatch and more | Build Sequence, with builders | running on `swarm/CH1` | | |
+| [CH2](CH2.md) the chest from single pieces: frame, cockpit, seat, sticks, hatch and more | Build Sequence, with builders | designed: 20 sub-assemblies, 3,772 pieces, 843 part numbers, 476 pages, about 9.8 h. Page "The chest, piece by piece" with the user (side screens A or B). A fresh lead does power for intakes and hatch, bench stretches, the second review and the model runs | `b91ea538` | |
 | [BP1](BP1.md) heroic backpack | Look | user: "Backpack A", tall boosters; back vents dropped | `c8af872d` | |
 | [BP2](BP2.md) the tall boosters: fit, build, opening, controls | Build Sequence | done: no crossings, 59 states without a dead end; last fixes covered by BP3's review | `a49d194d` | |
 | [BP3](BP3.md) the boosters from single pieces: engines, hinge frame, beam, tops | Build Sequence, with builders | running on `swarm/BP1`; the user's boosters page waits for it | | |
@@ -126,7 +126,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## For the user
 
-**With the user:** the engine cradle and the deep aisles to play (checklist). Next pages: how the boosters are built (BP2), then the chest frame and cockpit builds (CH2).
+**With the user:** the chest page (side screens); the engine cradle and the deep aisles to play (checklist). Next pages: how the boosters are built (BP2), then the chest frame and cockpit builds (CH2).
 **Digest:** hip clamp hand wheel (coordinator's choice); turnover before the calf; the chest is slimmer from the side
 than the approved picture, because the approved depth is 2.85 m; abdomen ends on the upper waist band (Look's
 recommendation, option A); self-fitted head needs far more arm travel than designed, options before the arms.
