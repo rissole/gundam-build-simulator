@@ -6,7 +6,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | Packet | Owner | State | Commit | Blocked on |
 | --- | --- | --- | --- | --- |
 | L1 leg rig names the missing part | Integration | **on main** (batch 1) | `9a8e15c3` | |
-| L1b rest of the calf: A13–A23 | Integration | next | | L2 (hip clamp); a place to see A21–A23 |
+| [L1b](L1b.md) rest of the calf by hand | Integration | slice 1 running: side stays, inner shell and hatch; slice 2 then: outer shell and hatch. Front stays move to L3, front plate waits for A00 | `cf97e6c6` | L2's fixes, for merging |
 | F1 [upper-body interfaces](../../../torso/upper-body-interfaces.md) | Build Sequence | **on main** (batch 1) | `9a8e15c3` | |
 | [F2](F2.md) chest concept sheets | Look | accepted with listed errors, on `swarm/merge-2` | `f86154c5` | the user: chest direction page |
 | F3 [space study](F3-space.md) | Workshop | **on main** (batch 1) | `9a8e15c3` | |
