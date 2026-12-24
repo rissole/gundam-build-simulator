@@ -14,8 +14,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | [CH1](CH1.md) how the chest is built, rig and controls | Build Sequence | done; user: "Chest build 1A, 2A". Last fixes `53908b6e` are covered by CH2's review | `c72aab3b` | |
 | [CH2](CH2.md) the chest from single pieces: frame, cockpit, seat, sticks, hatch and more | Build Sequence, with builders | running on `swarm/CH1` | | |
 | [BP1](BP1.md) heroic backpack | Look | user: "Backpack A", tall boosters; back vents dropped | `c8af872d` | |
-| [BP2](BP2.md) the tall boosters: fit, build, opening, controls | Build Sequence | review fixes being made | `843d9b89` | |
-| [BP3](BP3.md) the boosters from single pieces: engines, hinge frame, beam, tops | Build Sequence, with builders | packet written; the user's boosters page waits for it | | BP2 |
+| [BP2](BP2.md) the tall boosters: fit, build, opening, controls | Build Sequence | done: no crossings, 59 states without a dead end; last fixes covered by BP3's review | `a49d194d` | |
+| [BP3](BP3.md) the boosters from single pieces: engines, hinge frame, beam, tops | Build Sequence, with builders | running on `swarm/BP1`; the user's boosters page waits for it | | |
 | F3 [space study](F3-space.md) | Workshop | **on main** (batch 1) | `9a8e15c3` | |
 | F5 where the rest of the parts go | Workshop | closed: the user rejected refilling. Counts reused by F6 | `d44b95c0` | |
 | [F6](F6.md) room for the whole robot from the start | Workshop | [design](F6-storage.md) on main: the hall goes 12.8 m deeper through its back wall. Slice 1 reviewed as sound; fixes to the later armour rows not rechecked: review them again with slices 3 and 4, on T1's and BP1's sizes | `d2c94b42` | |
