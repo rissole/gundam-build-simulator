@@ -1808,6 +1808,9 @@ def delivery_inputs(layout, data):
         **hip_delivery_plan(position(bulky["pelvis"]),position(data["bulky_fixture"]["receiver_pose"])),
         approach=dict(axis=[0,-1,0],distance=.12),rig_clearance=2.05,up_y=14.0,rack_contacts=[],
         console_position=data["crane"]["console"],overhead_y=23.,park_position=list(park))
+    # The left shoulder lies far to the rider's right, past the platform's
+    # controls: this trip's rider arrives beside them, where they hide none of it.
+    rides["left_arm"]["standing"]=[.25,-.3]
     # Receiver lamps on the gantry's bearing heads, beside the hip's rear corners.
     head=GRIP["head"]
     layout["crane"]["ride"]["routes"]["pelvis"]["lamp_offsets"]=[

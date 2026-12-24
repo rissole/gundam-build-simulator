@@ -37,7 +37,10 @@ The FA-513 motor starts on the right workbench. Pick it up with E, then click th
 
 Every crane trip is ridden (user decision, 2026-12-19). The crane console has one
 control, **Teleport to crane** (user, 2026-12-24): E stands the player on the hook's
-platform, facing its red **Operate** cap; there is no menu. A crane already out on a
+platform, looking at its red **Operate** button with the load side in view; there is no
+menu. The controls sit on the right-hand rail near the load (user, 2026-12-24), and hide
+neither the load nor its receiver from where the player arrives; a trip whose receiver they
+would hide has its own arrival spot, `standing` (`crane_controls_test`). A crane already out on a
 trip stays exactly where it hangs, loaded or empty, part way through a lift or a
 landing, and after a reload. A parked crane, or one whose next load needs another
 spreader, goes straight to that trip's boarding spot beside the console with the
@@ -52,7 +55,7 @@ does, user decision 2026-12-22). Holding Space lifts the load; the arms are upen
 over their rig first. Holding C over the receiver
 lands it and seats it, and drives the core along its guide into the dock. The
 seat then holds the load, so the blue magnet switch releases it before any bolt
-goes in. Fasten afterwards, with the crane gone. The steel switch beside Operate
+goes in. Fasten afterwards, with the crane gone. The steel switch behind Operate
 opens and closes the upper gantry. The arm trips need the lower front opened first.
 Ridden routes and their numbers are `crane.ride` in `workshop-layout.json`
 ([study](../../design/game/crane-hook-ride/spatial-study.md),

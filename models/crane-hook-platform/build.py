@@ -1,5 +1,5 @@
 """Build the hook ride in workshop metres (+Y up, -Z forward)."""
-from math import atan2, cos, pi, sin, tau
+from math import cos, pi, radians, sin, tau
 from pathlib import Path
 
 import bmesh
@@ -45,20 +45,24 @@ TUBE, MID_TUBE = .032, .023
 BEND, BEND_STEPS = .09, 4
 COLLAR_RADIUS, COLLAR_HEIGHT = .042, .09
 
-# Control positions are local to the floor, then local to the control post.
-POST_X, POST_Z = .34, .56
-POST_WIDTH, POST_DEPTH, FOOT_HEIGHT = .085, .11, .07
-FOOT_SIZE = .17
-PANEL_Y, PANEL_WIDTH, PANEL_HEIGHT, PANEL_DEPTH = 1.25, .64, .32, .12
-PANEL_BORDER, PANEL_CUT, FASCIA = .02, .035, .02
-BUTTON_Z, SWITCH_Z = .15, -.2
-BUTTON_RADIUS, BUTTON_DEPTH, BUTTON_BEZEL = .12, .075, .015
+# Rider's controls: a panel leaning back on the front (-Z) rail, toward the hook, so
+# the rider watches the load past it. The magnet switch has its own box beside it,
+# nearest the load. Positions are at the housings' faces, local to the deck.
+PANEL_TILT = radians(35)
+PANEL_X, PANEL_Y, PANEL_Z = -.14, 1.0, -.54
+PANEL_WIDTH, PANEL_HEIGHT, PANEL_DEPTH = .52, .25, .07
+PANEL_BORDER, PANEL_CUT, FASCIA = .018, .035, .015
+BUTTON_X, SWITCH_X = -.14, .16
+BUTTON_RADIUS, BUTTON_DEPTH, BUTTON_BEZEL = .095, .065, .014
 BUTTON_CHAMFER = .012
-SWITCH_WIDTH, SWITCH_HEIGHT, SWITCH_DEPTH = .115, .17, .038
+SWITCH_WIDTH, SWITCH_HEIGHT, SWITCH_DEPTH = .13, .17, .038
 SWITCH_BORDER, SWITCH_RISE = .016, .014
-# Magnet release switch in its own box on the post, below the panel and clear of
-# both panel controls for aiming.
-MAGNET_Y, MAGNET_BOX = .92, (.05, .2, .16)
+MAGNET_X, MAGNET_BOX = -.41, (.17, .22, .05)
+# Raised signs on the switches: the gantry's two leaves, a horseshoe magnet.
+SIGN_RISE, LEAF = .008, (.03, .1)
+SHOE_RADIUS, SHOE_WIDTH, SHOE_LEG, SHOE_TIP = .026, .02, .04, .022
+# Struts from the middle rail carry both housings.
+STRUT_X, STRUT_WIDTH, STRUT_DEPTH, STRUT_Z = (-.55, -.32, .04), .045, .03, -.63
 
 # Separate receiver unit, parked clear of the hook in the source scene.
 LAMP_PARK = .60
@@ -287,42 +291,68 @@ def rails(deck):
 
 
 def controls(deck):
+    # Housings and caps lie in one tilted frame: +X along the rail, +Z out of the face.
     p = Part()
-    p.box(steel, (0, PANEL_Y/2, 0), (POST_WIDTH, PANEL_Y, POST_DEPTH))
-    p.box(black, (0, FOOT_HEIGHT/2, 0), (FOOT_SIZE, FOOT_HEIGHT, FOOT_SIZE))
-    p.box(steel, (0, PANEL_Y, 0), (PANEL_DEPTH, PANEL_HEIGHT, PANEL_WIDTH), PANEL_CUT, axis=0)
-    face = PANEL_DEPTH/2 + FASCIA
-    p.box(black, (SIDE*(face-FASCIA/2), PANEL_Y, 0),
-          (FASCIA, PANEL_HEIGHT-2*PANEL_BORDER, PANEL_WIDTH-2*PANEL_BORDER), PANEL_CUT, axis=0)
-    p.pin(alloy, (SIDE*face, PANEL_Y, BUTTON_Z), 0,
-          BUTTON_RADIUS+BUTTON_BEZEL, 2*BUTTON_BEZEL, 16)
-    post = p.emit("ControlPost", (SIDE*POST_X, 0, POST_Z), deck)
-    post.rotation_euler.z = SIDE*atan2(POST_Z, -POST_X)
+    p.box(steel, (0, 0, -FASCIA-(PANEL_DEPTH-FASCIA)/2),
+          (PANEL_WIDTH, PANEL_HEIGHT, PANEL_DEPTH-FASCIA), PANEL_CUT)
+    p.box(black, (0, 0, -FASCIA/2),
+          (PANEL_WIDTH-2*PANEL_BORDER, PANEL_HEIGHT-2*PANEL_BORDER, FASCIA), PANEL_CUT)
+    p.pin(alloy, (SIDE*BUTTON_X, 0, 0), 2, BUTTON_RADIUS+BUTTON_BEZEL, 2*BUTTON_BEZEL, 20)
+    # Conduit joining the magnet box to the panel.
+    near = -PANEL_WIDTH/2 + PANEL_CUT
+    far = MAGNET_X + MAGNET_BOX[0]/2 - PANEL_CUT
+    p.pin(black, (SIDE*(near+far)/2, -.05, -PANEL_DEPTH/2), 0, .014, near-far, 8)
+    panel = p.emit("ControlPanel", (SIDE*PANEL_X, PANEL_Y, PANEL_Z), deck)
+    panel.rotation_euler.x = -PANEL_TILT
 
     p = Part()
     r, d, c = BUTTON_RADIUS, BUTTON_DEPTH, BUTTON_CHAMFER
-    p.round(red, ZERO, 0, [(-SIDE*d, r-c), (-SIDE*d/2, r-c), (-SIDE*d/2, r),
-                            (-SIDE*c, r), (0, r-c)], 16)
-    p.emit("Operate", (SIDE*(face+d), PANEL_Y, BUTTON_Z), post)
+    p.round(red, ZERO, 2, [(-d, r-c), (-d/2, r-c), (-d/2, r), (-c, r), (0, r-c)], 20)
+    p.emit("Operate", (SIDE*BUTTON_X, 0, d), panel)
+
+    def switch(name, mat, x, face, sign):
+        # The origin, the aim point, is the front of the raised sign.
+        p = Part()
+        front = -SIGN_RISE
+        p.box(mat, (0, 0, front-(SWITCH_DEPTH+SWITCH_RISE)/2),
+              (SWITCH_WIDTH, SWITCH_HEIGHT, SWITCH_DEPTH-SWITCH_RISE))
+        p.box(black, (0, 0, front-SWITCH_RISE/2),
+              (SWITCH_WIDTH-2*SWITCH_BORDER, SWITCH_HEIGHT-2*SWITCH_BORDER, SWITCH_RISE))
+        sign(p)
+        p.emit(name, (SIDE*x, 0, face+SWITCH_DEPTH+SIGN_RISE), panel)
+
+    def leaves(p):
+        for s in SIGNS:
+            p.box(alloy, (s*(LEAF[0]/2+.006), 0, -SIGN_RISE/2), (*LEAF, SIGN_RISE))
+
+    def horseshoe(p):
+        # Open downwards, over the load it holds.
+        inner, outer = SHOE_RADIUS-SHOE_WIDTH/2, SHOE_RADIUS+SHOE_WIDTH/2
+        centre = (SHOE_LEG+SHOE_TIP-outer)/2
+        path = [(SHOE_RADIUS, centre-SHOE_LEG, 0)]
+        path += [(SHOE_RADIUS*cos(pi*i/8), centre+SHOE_RADIUS*sin(pi*i/8), pi*i/8) for i in range(9)]
+        path += [(-SHOE_RADIUS, centre-SHOE_LEG, pi)]
+        half = SHOE_WIDTH/2
+        p.join([[Vector((x+o*cos(t), y+o*sin(t), z)) for o, z in
+                 ((-half, -SIGN_RISE), (half, -SIGN_RISE), (half, 0), (-half, 0))]
+                for x, y, t in path], blue)
+        for s in SIGNS:
+            p.box(alloy, (s*SHOE_RADIUS, centre-SHOE_LEG-SHOE_TIP/2, -SIGN_RISE/2),
+                  (SHOE_WIDTH, SHOE_TIP, SIGN_RISE))
+
+    # Not safety yellow: the manual's gold cue must stand out on the switches.
+    switch("UpperGantry", alloy, SWITCH_X, 0, leaves)
+    p = Part()
+    p.box(steel, (0, 0, -MAGNET_BOX[2]/2), MAGNET_BOX, PANEL_CUT/2)
+    p.emit("MagnetBox", (SIDE*MAGNET_X, 0, 0), panel)
+    switch("Magnets", blue, MAGNET_X, 0, horseshoe)
 
     p = Part()
-    # Not safety yellow: the manual's gold cue must stand out on the switch.
-    p.box(alloy, (-SIDE*(SWITCH_DEPTH+SWITCH_RISE)/2, 0, 0),
-          (SWITCH_DEPTH-SWITCH_RISE, SWITCH_HEIGHT, SWITCH_WIDTH))
-    p.box(black, (-SIDE*SWITCH_RISE/2, 0, 0),
-          (SWITCH_RISE, SWITCH_HEIGHT-2*SWITCH_BORDER, SWITCH_WIDTH-2*SWITCH_BORDER))
-    p.emit("UpperGantry", (SIDE*(face+SWITCH_DEPTH), PANEL_Y, SWITCH_Z), post)
-
-    p = Part()
-    depth, height, width = MAGNET_BOX
-    p.box(black, (SIDE*depth/2, 0, 0), MAGNET_BOX)
-    p.emit("MagnetBox", (SIDE*POST_WIDTH/2, MAGNET_Y, 0), post)
-    p = Part()
-    p.box(blue, (-SIDE*(SWITCH_DEPTH+SWITCH_RISE)/2, 0, 0),
-          (SWITCH_DEPTH-SWITCH_RISE, SWITCH_HEIGHT, SWITCH_WIDTH))
-    p.box(black, (-SIDE*SWITCH_RISE/2, 0, 0),
-          (SWITCH_RISE, SWITCH_HEIGHT-2*SWITCH_BORDER, SWITCH_WIDTH-2*SWITCH_BORDER))
-    p.emit("Magnets", (SIDE*(POST_WIDTH/2+depth+SWITCH_DEPTH), MAGNET_Y, 0), post)
+    for x in STRUT_X:
+        p.box(steel, (SIDE*x, (MID_HEIGHT+PANEL_Y)/2, STRUT_Z), (STRUT_WIDTH, PANEL_Y-MID_HEIGHT, STRUT_DEPTH))
+        p.box(black, (SIDE*x, MID_HEIGHT, (STRUT_Z-EDGE)/2),
+              (STRUT_WIDTH+.02, 2*MID_TUBE+.03, EDGE+STRUT_Z+STRUT_DEPTH+.05))
+    p.emit("ControlStruts", parent=deck)
 
 
 def collisions():

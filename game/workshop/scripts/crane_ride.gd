@@ -34,13 +34,23 @@ const DECK_HALF = .75
 ## Lowest deck top: resting on the hangar floor.
 const DECK_REST = .035
 ## Where the console stands the player, out from the hook and along the deck:
-## the middle, else clear of whatever lies there, then on top of it.
-const STANDING_SPOTS = [Vector2(0,0),Vector2(-.3,-.3),Vector2(-.3,.3),Vector2(.3,-.3),Vector2(0,-.3),Vector2(-.3,0)]
+## back from the load and across from the controls, which then hide nothing
+## under the hook; else clear of whatever lies there, then on top of it.
+const STANDING_SPOTS = [Vector2(.25,.15),Vector2(0,0),Vector2(-.3,-.3),Vector2(-.3,.3),Vector2(.3,-.3),Vector2(0,-.3),Vector2(-.3,0)]
+## The player arrives looking at the Operate cap, off its middle by this much
+## toward the load: E works at once and the load side is in view.
+const ARRIVAL_AIM = Vector3(-.1,.06,0)
+## Aim radii of the controls on their panel. Neighbours' circles meet, so a
+## near miss between two still picks one instead of leaving the drive.
+const OPERATE_RADIUS = .18
+const SWITCH_RADIUS = .16
 const STANDING_HEIGHTS = [.02,.25,.5,.75,1.0]
 ## A deck this far above or below the player's feet is no step, and one this far
 ## away is not beside them.
 const STEP_HEIGHT = .5
 const STEP_REACH = 2.5
+## The waiting platform, rails and all, lies within this of the console.
+const BESIDE_CONSOLE = 3.5
 const NOT_ABOARD = "Teleport to the crane at the crane console first."
 var crane: Node3D
 var game: Node3D
@@ -101,8 +111,8 @@ func setup(owner_crane: Node3D) -> void:
 	for part in root.find_children("*","",true,false):part.owner = null
 	add_child(root)
 	platform = root.get_node("Platform")
-	operate_cap = platform.get_node("ControlPost/Operate");upper_cap = platform.get_node("ControlPost/UpperGantry")
-	magnets_cap = platform.get_node("ControlPost/Magnets")
+	operate_cap = platform.get_node("ControlPanel/Operate");upper_cap = platform.get_node("ControlPanel/UpperGantry")
+	magnets_cap = platform.get_node("ControlPanel/Magnets")
 	lamp_model = root.get_node("LandingLamp");lamp_model.visible = false
 	body = AnimatableBody3D.new();body.name = "CraneRidePlatform";body.sync_to_physics = false;add_child(body)
 	for empty in root.get_node("Collision").get_children():
@@ -348,13 +358,13 @@ func rider() -> CharacterBody3D:
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if not visible:return result
-	result.append(crane.control_entry(operate_cap,"ride:operate","Stop operating" if controls_ui.is_open else "Operate",.16,{"point":operate_cap.global_position,"allowed":[body],"success_toast":false}))
+	result.append(crane.control_entry(operate_cap,"ride:operate","Stop operating" if controls_ui.is_open else "Operate",OPERATE_RADIUS,{"point":operate_cap.global_position,"allowed":[body],"success_toast":false}))
 	var access = game.equipment.get_equipment("workshop_access")
 	if access != null:
 		var opening: bool = not access.front_open("upper") and access.channels["20.6"].goal < .5
-		result.append(crane.control_entry(upper_cap,"ride:upper","Upper gantry · "+("Open" if opening else "Close"),.12,{"point":upper_cap.global_position,"allowed":[body],"performs":{"machine":"workshop_access","action":"upper_open" if opening else "upper_close"}}))
+		result.append(crane.control_entry(upper_cap,"ride:upper","Upper gantry · "+("Open" if opening else "Close"),SWITCH_RADIUS,{"point":upper_cap.global_position,"allowed":[body],"performs":{"machine":"workshop_access","action":"upper_open" if opening else "upper_close"}}))
 	# One switch, like the gantry's: it engages an empty spreader, releases a load.
-	result.append(crane.control_entry(magnets_cap,"ride:magnets","Magnets · "+("Release" if crane.attached_count() > 0 else "Engage"),.12,{"point":magnets_cap.global_position,"allowed":[body]}))
+	result.append(crane.control_entry(magnets_cap,"ride:magnets","Magnets · "+("Release" if crane.attached_count() > 0 else "Engage"),SWITCH_RADIUS,{"point":magnets_cap.global_position,"allowed":[body]}))
 	return result
 
 ## The ghost target while the rider drives (the Operate cap is cued before that).
@@ -501,23 +511,29 @@ func teleport_error() -> String:
 	if not stays:
 		error = _footprint_error(key)
 		if not error.is_empty():return error
-	return str(_standing(_teleport_frame(key,stays),stays).get("error",""))
+	return str(_standing(key,_teleport_frame(key,stays),stays).get("error",""))
 
 func teleport() -> void:
 	var key := trip()
 	var stays := _stays(key)
 	var frame := _teleport_frame(key,stays)
-	var at: Vector3 = _standing(frame,stays).get("at",frame.origin)
+	var at: Vector3 = _standing(key,frame,stays).get("at",frame.origin)
 	if controls_ui.is_open:controls_ui.shut()
 	halt()
 	if stays:take_over()
 	else:_bring(key)
-	game.player_controller.arrive(at,operate_cap.global_position)
+	game.player_controller.arrive(at,operate_cap.global_position+platform.global_basis*ARRIVAL_AIM)
 	clunk.play()
 	_pose()
 	if is_instance_valid(game.get("hud")):game.hud.refresh()
 
-## The deck, as the player will find it: its middle, facing out from the hook.
+## Where a trip's rider arrives on the deck, out from the hook and along it. A
+## route's own `standing` is for a receiver the controls would hide from there.
+func arrival_spot(key: String) -> Vector2:
+	var own: Array = spec.routes[key].get("standing",[])
+	return STANDING_SPOTS[0] if own.is_empty() else Vector2(own[0],own[1])
+
+## The deck, as the player will find it: its middle, +X out from the hook.
 func _teleport_frame(key: String, stays: bool) -> Transform3D:
 	var data: Dictionary = spec.routes[key]
 	var frame := _deck_transform(crane._beam_pose() if stays else _boarding_beam(data),data)
@@ -574,16 +590,44 @@ func _footprint_error(key: String) -> String:
 	var ignored := _teleport_ignored()
 	for entry in _footprint(key):
 		var hit := Sweep.overlap(get_world_3d().direct_space_state,entry.shape,frame*entry.transform,PhysicsLayers.ALL,ignored,.001)
-		if not hit.is_empty():return _in_the_way(hit,"crane console")
+		if not hit.is_empty():
+			var leg := _leg_on_the_way(hit.get("collider"))
+			return leg if not leg.is_empty() else _in_the_way(hit,_place_at((frame*entry.transform).origin))
 	return ""
 
+## A leg, or its empty cart, between the leg table and the gantry blocks the
+## trips whose hook comes down on its rails: it only has to finish its way.
+func _leg_on_the_way(collider: Object) -> String:
+	var rail = game.equipment.get_equipment("leg_rail")
+	if rail == null or not collider is Node or rail.on_table() or rail.travel_z >= float(rail.spec.bay_z)-rail.EPS:return ""
+	var leg: String = rail.active_assembly
+	var braces = game.equipment.get_equipment("joint_restraints")
+	var its_own: bool = rail.layout.cradle.is_ancestor_of(collider) or braces != null and braces.fixtures.any(func(fixture):return fixture.node.is_ancestor_of(collider))
+	if not its_own and not (collider.has_meta("assembly_id") and game.model.top_level(str(collider.get_meta("assembly_id"))) == leg):return ""
+	if rail.engaged and game.model.assemblies[leg].parent.is_empty():return "Roll the %s to the gantry first."%Names.inline(Names.assembly(game.model,leg))
+	return "Drive the leg cart back onto the table first."
+
+## Where a trip's platform or hook would stand, as the player knows it. The hook
+## comes down up to 5 m from the console.
+func _place_at(at: Vector3) -> String:
+	var spot := Vector2(at.x,at.z)
+	var console: Vector3 = crane.console_node.global_position
+	if spot.distance_to(Vector2(console.x,console.z)) <= BESIDE_CONSOLE:return "crane console"
+	var workshop: Dictionary = preload("res://scripts/hangar_layout.gd").layout().workshop
+	if _off(spot,workshop.rail.corridor) < _off(spot,workshop.bays.bulky.bounds):return "leg cart's rails"
+	return "floor by the Heavy Module Bay"
+
+## How far a floor spot lies outside [x low, x high, z low, z high].
+static func _off(spot: Vector2, bounds: Array) -> float:
+	return spot.distance_to(spot.clamp(Vector2(bounds[0],bounds[2]),Vector2(bounds[1],bounds[3])))
+
 ## Where the player stands on the deck: {"at"}, or {"error"} when it is full.
-func _standing(frame: Transform3D, stays: bool) -> Dictionary:
+func _standing(key: String, frame: Transform3D, stays: bool) -> Dictionary:
 	var person := CapsuleShape3D.new();person.radius = .26;person.height = 1.68
 	var ignored := _teleport_ignored()
 	var first := {}
 	for height in STANDING_HEIGHTS:
-		for spot in STANDING_SPOTS:
+		for spot in [arrival_spot(key)]+STANDING_SPOTS:
 			var at: Vector3 = frame*Vector3(spot.x,height,spot.y)
 			var hit := Sweep.overlap(get_world_3d().direct_space_state,person,Transform3D(Basis.IDENTITY,at+Vector3.UP*.87),PhysicsLayers.ALL,ignored,.001)
 			if hit.is_empty():return {"at":at}

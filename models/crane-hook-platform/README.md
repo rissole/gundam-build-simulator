@@ -16,9 +16,10 @@ blender -b --factory-startup --python-exit-code 1 --python models/crane-hook-pla
 | `HookBlock`, `Hanger`, `Collision` | (0, 0, 0) |
 | `HookBlock/FloorSpot` | (0, −0.6, 0) at the lens, aimed along local −Y |
 | `Platform` and its `Floor` and `Rails` | (2.8, −1.2, 0) at the grating surface |
-| `Platform/ControlPost` | (3.14, −1.2, 0.56) at the foot, facing the deck centre |
-| `ControlPost/Operate`, `ControlPost/UpperGantry` | (3.188, 0.05, 0.350) and (2.908, 0.05, 0.563) at the cap faces |
-| `ControlPost/MagnetBox`, `ControlPost/Magnets` | On the post's face, 0.33 m below the panel: the blue magnet release switch and its box |
+| `Platform/ControlPanel` | (2.66, −0.2, −0.54): the panel face's centre, inside the forward half of the −Z rail (the right hand of a rider facing the load), tilted 35° up to the rider |
+| `ControlPanel/Operate`, `ControlPanel/UpperGantry` | 0.14 m toward the load and 0.16 m away from it on the panel's face: the red button and the steel switch with two raised gantry leaves |
+| `ControlPanel/MagnetBox`, `ControlPanel/Magnets` | In a box of its own, 0.41 m toward the load: the blue switch with a raised horseshoe |
+| `Platform/ControlStruts` | Brackets from the middle rail to the panel and the magnet box |
 | `LandingLamp`, `LandingLamp/Lens` | (−0.6, 0, 0) at the base and (−0.6, 0.1125, 0) at the lens centre |
 
 Place the standalone `LandingLamp` by its base at each receiver. Override the material on each `Lens` instance to tint it independently of the floor spot.
@@ -37,7 +38,7 @@ The hip uses +Z, offset 3.30 and deck_y −1.72. The rider looks under the sprea
 
 ## Collision
 
-Each empty under `Collision` gives the box centre in `position` and full XYZ dimensions in `scale`. Use those dimensions once on a unit-scale shape. The outboard side has no rail or gate: the rider walks off there.
+Each empty under `Collision` gives the box centre in `position` and full XYZ dimensions in `scale`. Use those dimensions once on a unit-scale shape. The outboard side has no rail or gate: the rider walks off there. The control panel sits within the front rail's reach and has no box.
 
 | Empty | Centre (X, Y, Z) | Size (X × Y × Z) |
 | --- | --- | --- |

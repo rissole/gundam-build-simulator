@@ -156,7 +156,8 @@ the manual "Deploy web build" action.
   lines or one-key automation. Every trip is ridden; ridden routes are data in
   `crane.ride` (side, offset, deck_y, boarding_offset from the crane park,
   captures, lamp_offsets from the receiver, optional `hook_above`,
-  `lift_through`, `exit_y`). The crane console is always a way back aboard
+  `lift_through`, `exit_y`, `standing`). The rider's controls are in front or to the
+  side, never behind, and hide neither the load nor its receiver (user, 2026-12-24). The crane console is always a way back aboard
   ("teleport to crane", user, 2026-12-24): a crane out on a trip never moves for
   it, and nothing but an obstruction may refuse it. Every ridden seat holds its
   landed load (`seat_holds`, default true), so the magnets go before retention

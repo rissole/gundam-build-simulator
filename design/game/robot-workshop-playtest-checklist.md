@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Crane controls beside you — 2026-12-24](#crane-controls-beside-you--2026-12-24): 5 open (moved to the right-hand rail; view and feel to judge; 2 refusals reworded)
 - [Playtest 2026-12-24 (cut off from the crane)](#playtest-2026-12-24-cut-off-from-the-crane): 6 open (softlock fixed; the teleport to judge in play; 2 questions)
 - [Playtest 2026-12-24 (rig looks)](#playtest-2026-12-24-rig-looks): 13 open (wrong screw fixed; collar order fixed; roll ring, hand chains, ride board, dock button and leg clamp handles built, to judge in play)
 - [Hip rig look — 2026-12-23](#hip-rig-look--2026-12-23): 8 open (1 changed string; 1 question; look to judge)
@@ -89,6 +90,46 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
 
+
+## Crane controls beside you — 2026-12-24
+
+User: "i also dont like that the crane controls are behind you.. should be to the side
+or infront. redesign please"
+
+**Now.** The post behind you is gone. The controls are on the right-hand rail near the
+load, tilted up to you: the blue magnet switch in its own box nearest the load, the big
+red Operate button, then the steel gantry switch. You arrive looking at Operate with the
+load side in view, and E works at once. An E still held from the console does nothing.
+
+**Why there.** Measured over every ridden trip: controls across the front hid about a
+tenth of the load on average and up to all of it; in a front corner, up to half. On
+either side rail they hide almost none. The left rail covered part of the shoulder on
+the right arm's trip and the right rail does the same on the left arm's, so for the left
+arm you arrive closer to the controls, where they hide nothing.
+
+Checked by automated tests (`crane_controls_test`: view, reach and aim on every trip;
+`crane_teleport_input_test`: one trip with real keys) and still renders. To judge in play:
+
+- [ ] Do the controls feel beside you, and does the load stay in view as you drive?
+- [ ] Can you tell the three controls apart without looking twice?
+- [ ] While driving, do you ever press Magnets when you meant Operate, or miss both and
+  leave the controls?
+- [ ] From the far edge of a pickup or landing ring the panel can cover up to about a
+  seventh of the load or its place. Does that bother you?
+- [ ] Z on a bolt after you release the magnets now leaves the load where it is, even
+  with the crane still over it. Is that right?
+
+Text, old → new:
+
+- Z on a bolt, magnets released and the crane still over the landed load: "Attach the
+  crane before removing retention." → "Leave the ‹load› in place. The crane cannot take
+  it back." The magnets cannot engage there, so the old line had no way out.
+- Crane console, with a leg part way to the gantry: "Move the left leg away from the
+  crane console." → "Roll the left leg to the gantry first."; with its empty cart part
+  way back, "Drive the leg cart back onto the table first."
+- Crane console, with something under the hook's spot: "Move the ‹name› away from the
+  crane console." → "… away from the leg cart's rails." / "… away from the floor by the
+  Heavy Module Bay."
 
 ## Playtest 2026-12-24 (cut off from the crane)
 

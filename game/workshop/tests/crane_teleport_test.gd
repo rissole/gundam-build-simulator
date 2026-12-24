@@ -40,7 +40,7 @@ func back(when: String, again: bool = false) -> void:
 		var cues: Array=_cue_entries().map(func(entry):return entry.node)
 		expect(cues.has(crane.console_node) and not cues.any(func(node):return node in [ride.operate_cap,ride.magnets_cap,ride.upper_cap]),when+": the manual cues the console, no cap in the air: "+str(cues))
 	error=await teleport_to_crane()
-	expect(error.is_empty() and ride.rider()!=null and game.player.global_position.distance_to(ride._deck_world())<.1,when+": the console brings the player aboard: "+error)
+	expect(error.is_empty() and ride.rider()!=null and game.player.global_position.distance_to(ride._deck_world())<.35,when+": the console brings the player aboard: "+error)
 	expect(crane._beam_pose().is_equal_approx(beam) and crane.load_body.global_transform.is_equal_approx(hung),when+": the hook and load stay exactly where they hung")
 	game.automation.refresh_target()
 	expect(game.target.get("action")=="ride:operate" and game.targeting.offered_key=="E",when+": the player faces Operate: "+str(game.target.get("action")))
@@ -189,7 +189,7 @@ func what_the_player_holds() -> void:
 	# Walks up with W held, as a player does, and presses E.
 	driver.stage_pose("at the crane console",crane.console_node.global_position*Vector3(1,0,1)+Vector3(0,.02,.9));await frames(4)
 	driver.look(crane.console_node.global_position);driver.key(KEY_W);driver.tap(KEY_E);await frames(20)
-	expect(ride.rider()!=null and game.player.global_position.distance_to(ride._deck_world())<.1,"W still held from the walk does not walk the player off the platform: "+str(game.player.global_position-ride._deck_world()))
+	expect(ride.rider()!=null and game.player.global_position.distance_to(ride._deck_world())<.35,"W still held from the walk does not walk the player off the platform: "+str(game.player.global_position-ride._deck_world()))
 	driver.key(KEY_W,false);await frames(2)
 	expect(not game.crouched and not game.player_controller.crouch_on and absf(game.camera.position.y-1.63)<.01,"the player arrives standing")
 	expect(game.components.held_body==held and held.held and held.global_position.distance_to(game.camera.global_position)<2.0,"the "+kind+" is still in the player's hands: "+str(held.global_position.distance_to(game.camera.global_position)))

@@ -1221,7 +1221,8 @@ func _journey_undo(subject: String) -> Dictionary:
 		# A rider cannot lift a landed load back off (crane_ride._route_hold).
 		if ride != null and ride.ridden(reacquire):return {"handled":true,"error":_landed_undo_error(reacquire)}
 		return {"handled":true,"error":"Attach the crane before undoing this connection."}
-	if ride != null and ride.ridden(task) and (raised or station != "receiver"):return {"handled":true,"error":_landed_undo_error(task)}
+	# Nor once the magnets are off: they engage only at a pickup. The bolts stay in.
+	if ride != null and ride.ridden(task) and (raised or station != "receiver" or attached_count() == 0):return {"handled":true,"error":_landed_undo_error(task)}
 	if attached_count()!=required_ends or raised or not motion.is_empty() or station != "receiver" or not _receiver_error().is_empty():return {"handled":true,"error":"Attach the crane before removing retention."}
 	if assembly_payload and game.model.assemblies[uid].slots.values().any(func(value):return not value.is_empty()):return {"handled":true,"error":"Remove dependent construction before undoing this module’s structural retention."}
 	if sid == slot:return {"handled":true,"error":_landed_undo_error(task) if ride != null and ride.ridden(task) else "Lift the %s off its seat first." % _load_name()}

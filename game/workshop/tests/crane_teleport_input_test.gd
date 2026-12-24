@@ -124,7 +124,7 @@ func walk_back() -> bool:
 	expect(ride.load_frame.is_equal_approx(hung),"the shin hangs still while the player walks")
 	await use_console()
 	expect(ride.load_frame.is_equal_approx(hung) and crane.load_body.global_transform.is_equal_approx(hung) and ride.carrying(),"the shin has not moved")
-	expect(game.player.global_position.distance_to(ride._deck_world())<.1 and game.player.global_position.y>3.5,"the player is back up on the platform: "+str(game.player.global_position))
+	expect(ride.rider()!=null and game.player.global_position.distance_to(ride._deck_world())<.35 and game.player.global_position.y>3.5,"the player is back up on the platform: "+str(game.player.global_position))
 	marked()
 	expect(drawn_cue(ride.operate_cap) and not drawn_cue(crane.console_node),"the manual is back on the Operate cap")
 	game.automation.refresh_target()
@@ -144,3 +144,22 @@ func land_shin() -> void:
 	crane.progress=maxf(crane.progress,.8) # the middle of the descent is the ride tests'
 	await press_until(KEY_C,func():return crane._installed() and crane.motion.is_empty())
 	expect(crane._installed() and game.model.assemblies[OWNER].slots.shin==crane.tasks.shin.load_uid,"held C lands the shin on the leg rig: "+ride.blocked_reason+" "+crane.blocked_reason)
+	if crane._installed():await release_and_undo()
+
+## E at the magnet switch lets the seated shin go. The rider stays over it, a
+## bolt goes in and Z asks for it back: the magnets engage only at a pickup, so
+## the refusal may not ask for the crane (review, 2026-12-24).
+func release_and_undo() -> void:
+	if not ride.controls_ui.is_open:driver.look(ride.operate_cap.global_position);driver.tap(KEY_E);await frames(2)
+	driver.look(ride.magnets_cap.global_position);driver.tap(KEY_E);await frames(2)
+	expect(crane.attached_count()==0 and crane._installed() and ride.controls_ui.is_open,"E at the magnet switch releases the seated shin")
+	driver.tap(KEY_Q);await frames(2)
+	var bolt: String=game.leg_content.robot.security_slots.shin[0]
+	stages._fill(OWNER,[bolt]);await frames(2)
+	var fitted: String=str(game.model.assemblies[OWNER].slots[bolt])
+	expect(not fitted.is_empty(),"a shin bolt is in: "+bolt)
+	expect(ride.request("magnets")=="Lower onto the lifting points first.","the magnets cannot take the shin again")
+	var undo: Dictionary=crane._journey_undo(OWNER)
+	expect(undo.handled and undo.error.begins_with("Leave the ") and undo.error.ends_with(" in place. The crane cannot take it back."),"Z says to leave the shin, not to attach the crane: "+str(undo.error))
+	driver.tap(KEY_Z);await frames(3)
+	expect(game.model.assemblies[OWNER].slots[bolt]==fitted and crane._installed(),"the bolt and the shin stay where they are")

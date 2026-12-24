@@ -35,7 +35,7 @@ func teleport_and_board() -> bool:
 	driver.tap(KEY_E);await frames(2)
 	expect(not game.desktop_input.modal_active(),"the console opens no menu")
 	var deck: Vector3=ride._deck_world()
-	expect(ride.rider()!=null and game.player.global_position.distance_to(deck)<.1,"E stands the player on the crane platform: "+str(game.player.global_position))
+	expect(ride.rider()!=null and game.player.global_position.distance_to(deck)<.35,"E stands the player on the crane platform: "+str(game.player.global_position))
 	expect(Vector2(deck.x-console.x,deck.z-console.z).length()<3.0,"the platform waits beside the console: "+str(deck))
 	rig_clear("at boarding")
 	expect(ride.phase=="fly" and deck.distance_to(AssemblyRuntime.vec(ride.route().boarding))<.02,"the deck rests on its boarding spot: "+str(deck))
