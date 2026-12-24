@@ -7,7 +7,8 @@ extends RefCounted
 ## above 23.8 m).
 ## Compatibility draws unshadowed lights in one pass but limits them to 32 per
 ## frame and 8 spots per mesh, so the floor is split into 4 m slabs and the
-## walls into panels. Only two assembly spots have Forward+ shadows.
+## walls into panels; all-round lamps have the same limits, counted apart (the
+## deep aisles use those). Only two assembly spots have Forward+ shadows.
 ## General high-bay fixtures only glow.
 const AMBIENT = 0.24
 const KEY = 0.35
@@ -246,35 +247,53 @@ func _dado_runs(wall: String) -> Array:
 		var at: float = run[0]
 		for opening in _openings(wall):
 			if opening[2] > 0:continue
-			result.append([at,opening[0]]);at = opening[1]
-		result.append([at,run[1]])
+			# Neighbouring deep aisles leave no wall between their openings.
+			if opening[0] > at:result.append([at,opening[0]])
+			at = opening[1]
+		if run[1] > at:result.append([at,run[1]])
 	return result
 
 ## A deep aisle of the parts hall: the same sealed floor and precast walls as
 ## the hall in front, a steel frame round its opening and one light strip under
-## its low roof. Two shadowless lamps stand for the strip; they fall off as a
-## line does, and their power gives the floor the front aisles' average light.
-const DEEP_LAMP = 170.0
+## its low roof. A side has no wall where the next aisle is deep too.
+## Two shadowless all-round lamps stand for the strip; they fall off as a line
+## does, and their power gives the floor the front aisles' average light.
+## Compatibility counts all-round lamps apart from spots, with the same limits
+## (32 a frame, 8 a mesh, and a mesh keeps its nearest and strongest). The
+## hall's roof beams use up the spots, so these stay OmniLight3D: with all six
+## aisles deep that is 12, and every surface keeps its own aisle's two.
+const DEEP_LAMP = 3.8
 func _deep_aisle(room: Dictionary) -> void:
 	var x: float = (room.x0+room.x1)/2;var z: float = (room.z0+room.z1)/2
 	var width: float = room.x1-room.x0;var length: float = room.z1-room.z0
 	_box(Vector3(x,-.04,z),Vector3(width,.086,length),mats.epoxy)
-	for side in ["west","east","back"]:
+	for side in room.walls+["back"]:
 		var wall: Dictionary = game.leg_layout.blockout.pieces["wall_%s_%s" % [room.aisle,side]].spec
 		_box(AssemblyRuntime.vec(wall.position),AssemblyRuntime.vec(wall.size),mats.dado,true)
-	# The roof keeps the hall's directional light out, so only the lamps light it.
+	# The roof keeps the hall's directional light out, so only the lamps light
+	# it. They hang right under it, so it stays off their layer: no bright patch.
 	var roof: MeshInstance3D = game.leg_layout.blockout.pieces["roof_%s" % room.aisle].visual
 	roof.material_override = mats.deck
-	roof.layers |= ROOM_REFLECTION_LAYER
-	for at in [room.x0-.06,room.x1+.06]:_box(Vector3(at,room.roof/2,room.z1+.07),Vector3(.12,room.roof,.14),mats.frame)
-	_box(Vector3(x,room.roof+.08,room.z1+.07),Vector3(width+.24,.16,.14),mats.frame)
+	roof.layers = ROOM_REFLECTION_LAYER
+	# One post between two openings: the west one's room leaves it to the east one's.
+	var west := .12 if "west" in room.walls else .06
+	var east := .12 if "east" in room.walls else -.06
+	_box(Vector3(room.x0-west+.06,room.roof/2,room.z1+.07),Vector3(.12,room.roof,.14),mats.frame)
+	if "east" in room.walls:_box(Vector3(room.x1+.06,room.roof/2,room.z1+.07),Vector3(.12,room.roof,.14),mats.frame)
+	_box(Vector3((room.x0-west+room.x1+east)/2,room.roof+.08,room.z1+.07),Vector3(width+west+east,.16,.14),mats.frame)
 	var strip := length-1.6
 	_box(Vector3(x,room.roof-.03,z),Vector3(.16,.06,strip),mats.fixture)
 	_box(Vector3(x,room.roof-.065,z),Vector3(.10,.01,strip-.08),mats.led)
 	for side in [-1,1]:
-		var lamp := _spot(Vector3(x,room.roof-.08,z+side*length/4),Vector3.DOWN,75,DEEP_LAMP,Color("ffe6c4"),8.0,1.0,room.roof)
+		var lamp := OmniLight3D.new()
 		lamp.name = "DeepAisleLamp"
-		lamp.spot_attenuation = 1.0
+		lamp.position = Vector3(x,room.roof-.08,z+side*length/4)
+		lamp.light_energy = DEEP_LAMP;lamp.light_color = Color("ffe6c4")
+		lamp.omni_range = 8.0;lamp.omni_attenuation = 1.0
+		lamp.light_cull_mask = 1
+		lamp.light_volumetric_fog_energy = .08 if forward_plus else 0.0
+		lamp.set_meta("aisle",room.aisle)
+		root.add_child(lamp,true)
 
 ## The west tray is recessed flush where the balcony and stair meet the wall.
 func _tray_runs(wall: String) -> Array:

@@ -155,16 +155,21 @@ PAULDRON_STOCK = [("d",["PD-H20120-A","PD-H20120-B"],"Pauldrons"),("P",["PD-100-
                   ("d",["SH-H24240","SH-P40","SH-K40"],None),("d",["SH-W24"],None)]
 FASTENERS = ["W-12","W-24","H-12030","H-12050"]
 WIDTHS = {"L":2, "P":2, "X":3}   # columns a module takes; every other one takes one
+# The longest hand part (LG-512, 2.47 m, carried upright) passes under anything
+# this high however the player looks: the aisle signs and the deep aisles' roof.
+CARRY_CLEAR = 3.4
 # Deep aisles (F6, 2026-12-25): the wall behind the aisle opens and its shelving
 # runs on under a low roof, so every section's parts have room from the start.
 # A deep half has one section's name over it; making another aisle deep is one
-# more entry here. Its bins lead away from the opening, append-only like the
-# rest: `west` starts at the opening, `east` after the bins that stood on the
-# end wall (_runs). ("X", [low, high]) is a bay for long parts, 3 columns wide.
-# Every family named here has its place kept; it is stocked once its author
-# lists it in `hall_bays`, and until then its shelf stands empty.
+# more entry here (test_workshop_layout.py makes all six deep). Its bins lead
+# away from the opening, append-only like the rest: `west` starts at the
+# opening, `east` after the bins that stood on the end wall (_runs). ("X", [low,
+# high]) is a bay for long parts, 3 columns wide. Every family named here has
+# its place kept; it is stocked once its author lists it in `hall_bays`, and
+# until then its shelf stands empty. Whatever a side has left after its planned
+# bays, and the end wall, is filled with empty bays (_empty_bays).
 DEEP_LENGTH = 16*COL          # each side's new shelving, from the old end wall's front
-DEEP_ROOF = 3.2               # underside of the low roof, and the opening's height
+DEEP_ROOF = CARRY_CLEAR       # underside of the low roof, and the opening's height
 DEEP_WALL = .3
 LEGS_COLOUR = "#6fb39d"
 DEEP_AISLES = {
@@ -220,6 +225,11 @@ def _fill(faces, modules):
     return out
 
 
+def _empty_bays(count):
+    """Modules that fill `count` columns of shelving with nothing planned for it yet."""
+    return [("L", [None, None])]*(count//2)+[("s", [None]*3)]*(count % 2)
+
+
 def deep_half(a, deep, columns, stocked):
     """A deep aisle's new half: its room, section, shelving units and bins."""
     z1, z0 = round(WALL_Z+UNIT,3), round(WALL_Z+UNIT-DEEP_LENGTH,3)
@@ -227,22 +237,30 @@ def deep_half(a, deep, columns, stocked):
     back = round(z0-UNIT,3)
     room = dict(aisle=a["id"], x0=x0, x1=x1, z0=back, z1=WALL_Z, roof=DEEP_ROOF)
     section = dict(id=deep["id"], n=a["n"], title=deep["title"], codes=deep["codes"], colour=deep["colour"],
-                   width=a["width"], x0=a["x0"], x1=a["x1"], z0=z0, z1=z1, cx=a["cx"])
+                   width=a["width"], x0=a["x0"], x1=a["x1"], z0=z0, z1=z1, cx=a["cx"],
+                   sign_z=round(WALL_Z+.22,3))  # on the opening's lintel
     units = [dict(id=deep["id"]+"_west", x0=x0, x1=a["x0"], z0=back, z1=WALL_Z, spine="x0", joins="z1"),
              dict(id=deep["id"]+"_east", x0=a["x1"], x1=x1, z0=back, z1=WALL_Z, spine="x1", joins="z1"),
              dict(id=deep["id"]+"_back", x0=a["x0"], x1=a["x1"], z0=back, z1=z0, spine="z0")]
     bins = []
+    def lay(face, place, pos, modules, length):
+        for module, families in modules:
+            w = WIDTHS.get(module, 1)*COL
+            assert pos+w <= length+1e-6, ("deep aisle full", a["id"], face, families)
+            bins.append(dict(section=deep["id"], face=face, type=module, label=None,
+                             families=[f if f in stocked else None for f in families], **place(pos, w)))
+            pos += w
+        return pos
     for side in ("west", "east"):
         place = _deep_place(a, side)
         # The east side goes on from the old end wall's bins (z1 - z0 of each).
         moved = [c for c in columns if c["x0"] == place(0, COL)["x0"] and c["z1"] <= z1]
-        pos = max([z1-c["z0"] for c in moved], default=0.0)
-        for module, families in deep[side]:
-            w = WIDTHS.get(module, 1)*COL
-            assert pos+w <= DEEP_LENGTH+1e-6, ("deep aisle full", a["id"], side, families)
-            bins.append(dict(section=deep["id"], face=side, type=module, label=None,
-                             families=[f if f in stocked else None for f in families], **place(pos, w)))
-            pos += w
+        pos = lay(side, place, max([z1-c["z0"] for c in moved], default=0.0), deep[side], DEEP_LENGTH)
+        lay(side, place, pos, _empty_bays(round((DEEP_LENGTH-pos)/COL)), DEEP_LENGTH)
+    # The end wall, centred, facing the opening.
+    count = int(a["width"]/COL)
+    west = a["cx"]-count*COL/2
+    lay("back", lambda p, w: dict(x0=round(west+p,3), x1=round(west+p+w,3), z0=back, z1=z0, facing="south"), 0.0, _empty_bays(count), count*COL)
     return room, section, units, bins
 
 
@@ -263,7 +281,7 @@ def end_bays(armour, units):
 def parts_hall():
     out = dict(sections=[], units=[], columns=[], panel_lean_degrees=9, height=2.1,
                drawer_centres=[.6, 1.1, 1.6], shelves=[.4, .93, 1.46], decks=[.35, 1.15],
-               header=[2.4, 2.9], strip_width=.12,
+               header=[CARRY_CLEAR, round(CARRY_CLEAR+.5,3)], strip_width=.12,
                # Degrees in shelf space. Local +Z points out into the aisle.
                rotations={
                    "FA-605-L": [60,90,0], "FA-605-R": [60,90,0],
@@ -322,6 +340,10 @@ def parts_hall():
     for aisle, deep in DEEP_AISLES.items():
         room, section, units, bins = deep_half(aisles[aisle], deep, out["columns"], stocked)
         out["deep"].append(room); out["sections"].append(section); out["units"] += units; out["columns"] += bins
+    for room in out["deep"]:
+        # Its own side walls: none where the next aisle is deep too.
+        beside = dict(west=[o["x1"] for o in out["deep"]], east=[o["x0"] for o in out["deep"]])
+        room["walls"] = [side for side, x in (("west",room["x0"]),("east",room["x1"])) if x not in beside[side]]
     for i, a in enumerate(out["columns"]):
         for b in out["columns"][i+1:]:
             assert min(a["x1"],b["x1"])-max(a["x0"],b["x0"]) < 1e-6 or min(a["z1"],b["z1"])-max(a["z0"],b["z0"]) < 1e-6, ("two bins in one place", a["families"], b["families"])
@@ -715,17 +737,23 @@ def contract():
     rooms = sorted(data["parts_hall"]["deep"], key=lambda room: room["x0"])
     x = -13.85
     for n, end in enumerate([room["x0"] for room in rooms]+[25.85]):
-        bounds("wall_z-9"+("_%d"%n if n else ""),x,end,0,25,-9.15,-8.85,"wall")
+        if end > x:bounds("wall_z-9"+("_%d"%n if n else ""),x,end,0,25,-9.15,-8.85,"wall")
         if n < len(rooms):x = rooms[n]["x1"]
     for room in rooms:
         key, x0, x1, z0, top, w = room["aisle"], room["x0"], room["x1"], room["z0"], room["roof"], DEEP_WALL
-        # 1 mm inside the wall's faces: flush, rounding leaves a coplanar sliver.
-        bounds(f"wall_z-9_over_{key}",x0,x1,top,25,-9.149,-8.851,"wall")
-        bounds(f"floor_{key}",x0-w,x1+w,-.3,0,z0-w,-9,"floor")
-        bounds(f"wall_{key}_west",x0-w,x0,0,top+.2,z0-w,-9.15,"wall")
-        bounds(f"wall_{key}_east",x1,x1+w,0,top+.2,z0-w,-9.15,"wall")
-        bounds(f"wall_{key}_back",x0,x1,0,top+.2,z0-w,z0,"wall")
-        bounds(f"roof_{key}",x0,x1,top,top+.2,z0,-9.15,"dark")
+        # Neighbours that are both deep stand back to back, like the hall's
+        # aisles, with no wall between their shelving.
+        walls = room["walls"]
+        # Pieces that meet a neighbour's stop half a millimetre short, and the
+        # wall over the opening sits 1 mm inside the wall's faces: flush,
+        # rounding leaves a coplanar sliver.
+        a0, a1 = (x0 if "west" in walls else x0+.0005), (x1 if "east" in walls else x1-.0005)
+        bounds(f"wall_z-9_over_{key}",a0,a1,top,25,-9.149,-8.851,"wall")
+        bounds(f"floor_{key}",x0-w if "west" in walls else a0,x1+w if "east" in walls else a1,-.3,0,z0-w,-9,"floor")
+        if "west" in walls:bounds(f"wall_{key}_west",x0-w,x0,0,top+.2,z0-w,-9.15,"wall")
+        if "east" in walls:bounds(f"wall_{key}_east",x1,x1+w,0,top+.2,z0-w,-9.15,"wall")
+        bounds(f"wall_{key}_back",a0,a1,0,top+.2,z0-w,z0,"wall")
+        bounds(f"roof_{key}",a0,a1,top,top+.2,z0,-9.15,"dark")
     box("roof",[6,25.15,15],[40,.3,48],"dark")
     for z in [-6,2,10,18,26,34]:box("truss"+str(z),[6,24.7,z],[39.6,.4,.3])
     for key,bay in data["bays"].items():
