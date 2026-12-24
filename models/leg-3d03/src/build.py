@@ -107,12 +107,13 @@ def pocket(a,start,end,u,U,z,Z):
               ring(end,9),ring(end+20*sign,9)])
 
 def brace(o):
- # Clip triangles against the four planes bounding the grip in YZ.
+ # The ankle brace's pads close at |X| 265, |Y| <= 80, Z 1680-1920, and slide
+ # there from the front: clip triangles to that band and print the side faces.
  vs=[v.co*1000 for v in o.data.vertices]
  extent=[0,0]
  for tri in o.data.loop_triangles:
   poly=[vs[i] for i in tri.vertices]
-  for a,t,s in [(2,1660,1),(2,1970,-1),(1,-540,1),(1,110,-1)]:
+  for a,t,s in [(2,1660,1),(2,1970,-1),(1,-540,1),(1,540,-1)]:
    out=[]
    for i,q in enumerate(poly):
     p=poly[i-1]
@@ -122,9 +123,15 @@ def brace(o):
    poly=out
   for p in poly:
    k=int(p.x>0);extent[k]=max(extent[k],abs(p.x))
- gap=round(150-max(extent),4)
+ gap=round(265-max(extent),4)
  print('Brace gap mm',gap,'side extents mm',extent)
- assert gap>=0 and min(extent)>149.999
+ assert gap>=0 and min(extent)>264.999
+ for side in (-1,1):
+  for y in (-70,0,70):
+   for z in range(1690,1921,10):
+    hit,pt,_,_=o.ray_cast(V((side*400,y,z))*.001,V((-side,0,0)))
+    assert hit and abs(abs(pt.x)-.265)<1e-5,(side,y,z,pt)
+ print('Brace pads flat')
 
 def beam():
  global C
@@ -143,9 +150,11 @@ def beam():
  add(box(-270,270,-220,220,1380,1410,6))
  cut(box(-91,91,-51,51,1370,1410))
  for side in (-1,1):
-  add(mirror(prism(1,-80,80,[(125,1990),(150,1990),(320,2420),(125,2440)],8),side))
- add(prism(1,-80,80,[(-252,1405),(-125,1405),(-125,1640),(-150,1640)],8))
- add(prism(0,-130,40,[(-90,1410),(-100,1410),(-200,1490),(-200,2110),(-145,2190),(-90,2190)],8))
+  # Out to the ankle brace's grip at |X| 265: from the flange on -X, above the
+  # hose socket's land on +X.
+  foot=[(125,1405),(255,1405),(265,1440)] if side<0 else [(125,1660),(245,1660),(265,1680)]
+  add(mirror(prism(1,-80,80,foot+[(265,2278),(320,2420),(125,2440)],8),side))
+ add(prism(0,-149,50,[(-60,1406),(-155,1406),(-210,1461),(-210,2115),(-145,2195),(-60,2195)],8))
  holes=[];lands=[(2,1380,0,0),(0,150,-19,1535),(1,326,0,4634)]
  def drill(a,t,end,u,v,r,n=32):
   h=t+copysign(4,t-end);cut(cyl(a,min(h,end),max(h,end),u,v,r,n));holes.append((a,t,u,v,r))
@@ -178,9 +187,11 @@ def beam():
   for y in [-150,150]:drill(2,1410,1370,s*200,y,19)
   put(box(665,795,-170,170,2660,2940,12));put(box(790,800,-140,140,2690,2910,3))
   put(prism(1,-117,117,[(300,2650),(430,2710),(430,2890),(300,2950)],9))
-  put(loft([[(x,y,z) for x,z in [(l,b),(r,b),(r,h),(l,h)]]
-            for y,l,r,b,h in [(209,250,315,2940,3510),(304,290,450,3040,3410),
-                              (350,290,450,3040,3410)]],9))
+  # The land flares out over its own height; above and below it a blunt-ended
+  # rib within the box's width carries it, so no spike stands off the box.
+  put(loft([[(x,y,z) for x,z in [(l,3040),(r,3040),(r,3410),(l,3410)]]
+            for y,l,r in [(209,250,315),(304,290,450),(350,290,450)]],9))
+  put(prism(0,293,317,[(250,2940),(330,2940),(345,3046),(345,3404),(330,3510),(250,3510)],5))
   put(prism(1,-140,60,[(305,3230),(320,3230),(406,3330),(450,3330),
                         (450,3670),(406,3670),(320,3770),(305,3770)],9))
   put(prism(1,-320,-60,[(294,3960),(320,3960),(405,4100),(450,4100),
@@ -192,7 +203,7 @@ def beam():
   for x,z in [(364.8,3138),(373.2,3312)]:drill(1,350,300,s*x,z,12.25)
   for z in [3413,3587]:drill(0,s*450,s*400,-40,z,12.25)
   for z,Z in [(3020,3200),(3810,4440)]:
-   cut(mirror(pocket(0,255,320,96,225,z,Z),s))
+   cut(mirror(pocket(0,255,320,96,205,z,Z),s))
   for z,Z in [(2510,2890),(3560,4340)]:
    cut(mirror(pocket(1,250,310,180,253,z,Z),s))
  for z,Z in [(2500,3210),(3310,4390)]:cut(pocket(1,-230,-310,-110,110,z,Z))
