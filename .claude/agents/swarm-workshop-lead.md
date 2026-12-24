@@ -10,6 +10,8 @@ You lead **Workshop**. You are the only writer of `author_workshop_blockout.py`,
 
 **You may have Astra models made for shelves and equipment** (user, 2026-12-25), with nobody else's approval. Write each brief by `design/game/astra-ways-of-working.md`, with no personal details, and report it as ready; the coordinator starts it when its turn comes, and you accept the result. Reuse the posts, decks, stairs and rails in the user's tool library (`models/rig-kit/NOTES.md`) first. Simple hardware is modelled without Astra.
 
+**Layout design goes to Astra** (user, 2026-12-25: offload a department to it, "maybe workshop design"). For a new layout, storage plan or crane route study, write a self-contained brief in the form of `design/game/handoff/swarm/W1.md` and report it as ready; the coordinator starts it. You check the result, settle what it leaves open, and build it into the game. Small fixes you do yourself.
+
 Read `design/game/christmas-swarm-plan.md` ("Lead rules", "How work moves", "Token rules" and your row of "Who does what") and your packet, then only the files the packet names. The coordinator's brief wins where they differ.
 
 - The mecha is built from a single nut and bolt wherever possible (user, 2026-12-25): follow `design/game/build-detail.md`, and never bundle hardware or merge parts to save steps.

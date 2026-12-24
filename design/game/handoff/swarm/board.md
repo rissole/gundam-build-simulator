@@ -22,7 +22,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | [F6b](F6b.md) aisles 1 and 5 go deep | Workshop | on main; full stage check green; two items to play (checklist) | `7062da78` | |
 | M1 leg model repairs | Modelling | accepted, tests green, on main (batch 2) | `7ccc05a0` | |
 | F4 which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` | `dfa6d8b6` | |
-| [S1](S1.md) shoulder centre 2.20 → 2.45 in five generators, one change | Integration | running | | |
+| [S1](S1.md) shoulder centre 2.20 → 2.45 in five generators, one change | Integration | reviewed "merge", tests green; full stage check running. Left: 0.25 m in `shoulder-and-upper-arm.md` 338, 694-695 and `workshop-reorganise-plan.md` 95 | `33871ddd` | |
+| [W1](W1.md) the workshop plan for the core, chest and boosters | **Astra**, for Workshop | running, sandbox on | | |
 | P1 power core: concept sheets | Look | approved by the user, except the rear door (P3) | `87ef52ff` | P3 turn 1, then a door picture |
 | P2 power core: build and controls | Build Sequence | approved by the user, except the rear door | on main | |
 | [P3](P3.md) core with a hinged pressure door | Build Sequence, Modelling | exporter, geometry and text fixes done, not yet reviewed (P4's reviewer covers them). **No Astra run yet:** P4 splits the parts first | `d293e15a` | |
@@ -41,7 +42,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | --- | --- |
 | Blender (1) | free |
 | Godot (2; the user playing counts as one) | L3, F6b (one each) |
-| Astra (1) | free |
+| Astra (1) | W1 |
 
 ## Rulings
 
@@ -99,6 +100,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 - **Chest build answered** (user, 2026-12-25): "Chest build 1A, 2A", so the in-floor lift, its pit, the ride in and the second front rope row are approved. "make sure the chest frame and
   cockpit are constructed though - too boring if those are one piece. wasnt clear from the images if they are prefab pieces or built." **For every section:** big
   structures are built from parts, and each page says plainly what arrives ready-made.
+- **Astra takes more work** (user, 2026-12-25): "we still have heaps of astra usage [...] consider offloading one departments tasks to it - maybe workshop design?" Workshop's layout design and equipment models go to Astra;
+  a Claude agent writes the brief, reviews the result and builds it into the game. 2% of the week was used; no model run has been made in the swarm yet.
 - **Detail** (user, 2026-12-25): "the whole point of this game is building a mecha from a single nut and bolt where possible. engines and jets should be subassemblies [...] the pitch actuator is a good example. we need high high detail in the
   build sequence. update it and authorise it to create more builders for subassemblies." Standard: [build detail](../../build-detail.md). Build Sequence may create up to four `swarm-subassembly-builder` agents at once.
   My packets' "few loose bolts" and step limits (CH1, BP2) no longer count. L5's leg engines get the same treatment before they are built.
