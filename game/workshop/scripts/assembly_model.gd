@@ -168,6 +168,7 @@ static func validate_definitions(data: Dictionary) -> Array[String]:
 			if s.has("render") and s.render != "separate":errors.append("Unknown render mode: "+sid)
 			if s.has("merge_group") and (not s.merge_group is String or s.merge_group.is_empty() or s.has("assembly")):errors.append("Merge groups name part slots: "+sid)
 			if s.has("requires_state") and (not s.requires_state is Dictionary or s.requires_state.is_empty()):errors.append("Invalid state gate: "+sid)
+			if s.has("fitting_only") and not (s.fitting_only is bool and s.has("requires_state")):errors.append("Fitting-only slots need a state gate: "+sid)
 		for group in definition.get("milestones",{}).values():
 			for sid in group:
 				if not slots.has(sid): errors.append("Unknown milestone slot: "+sid)

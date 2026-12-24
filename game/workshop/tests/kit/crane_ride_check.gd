@@ -1,4 +1,4 @@
-extends "res://tests/kit/stage_section.gd"
+extends "res://tests/kit/rig_input_section.gd"
 ## Shared by the crane ride clearance cases (crane_ride_clearance_test,
 ## crane_ride_hip_frame_test, crane_ride_hip_waist_test, crane_ride_legs_test,
 ## crane_ride_right_leg_test): a
@@ -57,7 +57,7 @@ func ends_clear(keys: Array, world: String, known: Dictionary = {}) -> void:
 			elif not ends[end].is_empty():blocked.append(name+": "+ends[end])
 	expect(blocked.is_empty(),"in the "+world+" world, ridden platforms are clear at their pickup, landing approach and seat: "+"; ".join(blocked))
 
-func hold(code: int, until: Callable, limit: int = 900) -> bool:
+func hold_key(code: int, until: Callable, limit: int = 900) -> bool:
 	game.scripted_controls[code]=true
 	for tick in limit:
 		if until.call():break
@@ -114,10 +114,10 @@ func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO, c
 	if not await fly_legs(legs,label):return false
 	await board()
 	expect(ride.in_pickup_zone(),label+"the hook hangs in the pickup zone")
-	await hold(KEY_C,func():return ride.docked())
+	await hold_key(KEY_C,func():return ride.docked())
 	expect(ride.docked(),label+"lowering in the zone seats the spreader on the lifting points: "+ride.blocked_reason)
 	if not ride.docked() or not await engage(label):return false
-	await hold(KEY_SPACE,func():return ride.phase=="fly",1500)
+	await hold_key(KEY_SPACE,func():return ride.phase=="fly",1500)
 	expect(ride.carrying(),label+"held Space lifts the load off its source: "+ride.blocked_reason+" "+crane.blocked_reason)
 	if not ride.carrying():return false
 	var land: Vector3=crane.route[crane.route.size()-3].origin
@@ -129,13 +129,13 @@ func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO, c
 	if not await fly_legs(legs,label):return false
 	await board()
 	expect(ride.in_landing_zone(),label+"the load hangs in its landing zone")
-	await hold(KEY_C,func():return crane._installed() and crane.motion.is_empty(),1500)
+	await hold_key(KEY_C,func():return crane._installed() and crane.motion.is_empty(),1500)
 	expect(crane._installed(),label+"held C seats the load: "+ride.blocked_reason+" "+crane.blocked_reason)
 	if not crane._installed():return false
 	error=ride.request("magnets")
 	expect(error.is_empty() and crane.attached_count()==0,label+"the platform's magnet switch lets the load go: "+error)
 	var seat_y: float=ride._deck_world().y
-	await hold(KEY_SPACE,func():return ride.phase=="fly" and ride._deck_world().y>seat_y+1.0,400)
+	await hold_key(KEY_SPACE,func():return ride.phase=="fly" and ride._deck_world().y>seat_y+1.0,400)
 	expect(ride.phase=="fly",label+"the empty hook lifts away: "+ride.blocked_reason)
 	if ride.phase!="fly":return false
 	if away!=Vector3.ZERO:
@@ -151,10 +151,10 @@ func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO, c
 ## E at the platform's magnet switch, aimed from the deck as the rider does:
 ## the magnets clamp on and the drive stays open.
 func engage(label: String) -> bool:
-	var driver=PlayerDriver.new(game)
-	driver.look(ride.magnets_cap.global_position)
+	var rider=PlayerDriver.new(game)
+	rider.look(ride.magnets_cap.global_position)
 	expect(game.target.get("action")=="ride:magnets" and game.target.get("label")=="Magnets · Engage",label+"the rider aims at the magnet switch's Engage: "+str(game.target.get("label")))
-	driver.tap(KEY_E);await frames(2)
+	rider.tap(KEY_E);await frames(2)
 	expect(crane.attached_count()==crane.required_ends and ride.controls_ui.is_open,label+"E at the magnet switch clamps every magnet on: "+str(crane.attached_count()))
 	return crane.attached_count()==crane.required_ends
 

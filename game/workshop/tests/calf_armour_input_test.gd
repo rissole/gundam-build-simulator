@@ -9,6 +9,7 @@ extends "res://tests/leg_armour_input_test.gd"
 ## holds shut. Travel between the hall and the leg is placed.
 const Roundtrip=preload("res://tests/kit/save_roundtrip.gd")
 const CALF={"outer_calf_stay":["lg-482-l","washer","h-24090",2],"inner_calf_stay":["lg-483-l","washer","h-24090",2],
+	"outer_front_stay":["lg-480","washer","h-24090",2],"inner_front_stay":["lg-480","washer","h-24090",2],
 	"inner_shell":["lg-415-l","lg-w36","s-36140",4],"inner_hatch":["lg-460-b"],"inner_hatch_pin":["lg-461","w-12","h-12030",1],
 	"outer_shell":["lg-410-l","lg-w36","s-36140",4],"outer_hatch":["lg-460-a"],"outer_hatch_pin":["lg-461","w-12","h-12030",1]}
 const HATCH=["inner_hatch","inner_hatch_pin","inner_hatch_pin/washer_1","inner_hatch_pin/bolt_1"]
@@ -21,14 +22,15 @@ func run() -> void:
 	preload("res://scripts/workshop_save.gd").delete(PATH)
 	finish_as("CALF_ARMOUR_INPUT")
 
-func on_calf(sid: String) -> bool:return sid.get_slice("/",0) in CALF
+## The front stays go on earlier, with the leg rear up (rear_up_ride_test).
+func on_calf(sid: String) -> bool:return sid.get_slice("/",0) in CALF and not sid.contains("_front_stay")
 
 func calf() -> void:
 	if not await start("left_leg_build"):return
 	bind();driver=PlayerDriver.new(game)
 	if not dock(carrier) or not supplied():return
 	var latches=game.equipment.get_equipment("shin_latches")
-	expect(CALF.keys().all(func(sid):return not filled(sid)) and crane.next_route()=="inner_shell","with the thigh plate on nothing of the calf is, and its shell is the next trip: "+crane.next_route())
+	expect(CALF.keys().filter(on_calf).all(func(sid):return not filled(sid)) and crane.next_route()=="inner_shell","with the thigh plate on nothing of the calf is, and its shell is the next trip: "+crane.next_route())
 	expect(rail_refuses("Fit the outer calf stay first."),"the leg can't leave the rig without its calf")
 
 	# Both stays, then their bolts.
@@ -41,7 +43,7 @@ func calf() -> void:
 		if not in_sight(sid,scene) or not await bolt(sid,scene):return
 	expect(asks("outer_calf_stay")=="done","and the stays' page is done")
 	# The latch the stays hide most still answers behind them, both ways.
-	if not await press("clamp_3",false,24) or not await press("clamp_3",true,24):return
+	if not await latch("clamp_3",false,24) or not await latch("clamp_3",true,24):return
 
 	# The shell waits for the latches behind it, then holds them shut.
 	expect(asks("inner_shell")=="ride_call","the manual asks for the crane: "+asks("inner_shell"))
@@ -82,6 +84,11 @@ func calf() -> void:
 ## The outer shell and hatch: the hip and foot clamps hold the leg while the crane
 ## brings the shell to where a leg clamp's nose stood, and the clamps come back.
 func outer() -> bool:
+	# Since the engine cradle's trip the leg is on its hip and foot clamps; a leg given back
+	# to its leg clamps meanwhile is asked for all of it again.
+	expect(asks("outer_shell")=="gallery_l:low","only the walkway is still to set: "+asks("outer_shell"))
+	var back: String=stages.back_to_clamps(rail)
+	expect(back.is_empty(),"the leg goes back to its clamps: "+back)
 	expect(asks("outer_shell")=="headstock:grip" and crane.next_route()=="outer_shell","the manual asks for the hip clamp: "+asks("outer_shell"))
 	expect(crane._ready_error("outer_shell")=="Close the hip clamp first.","and so does the crane: "+crane._ready_error("outer_shell"))
 	var error: String=stages.head_stroke(rail,"grip")
@@ -202,9 +209,9 @@ func drawn_once() -> void:
 
 ## Supplied: everything on the leg before the calf's pages, the harness latched
 ## and every brace home, and none of the calf or the kneecap bracket.
-func supplied() -> bool:
+func supplied(tasks: Array=["shin","fork","spar","inner_cheek","engine_cradle"]) -> bool:
 	var braces=game.equipment.get_equipment("joint_restraints")
-	for task in ["shin","fork","spar","inner_cheek"]:
+	for task in tasks:
 		var error: String=stages._transfer(task)
 		if error.is_empty():
 			stages._fill(LEG,stages.hand_slots(LEG).filter(func(sid):return not on_calf(sid) and not sid.begins_with("kneecap_bracket")))
@@ -212,6 +219,8 @@ func supplied() -> bool:
 			for fixture in braces.fixtures:
 				if error.is_empty() and fixture.owner==LEG and fixture.spec.milestone==task+"_secured":error=stages.command(braces,"engage:"+fixture.id)
 		if error.is_empty():error=stages._park()
+		# The leg stays on its hip and foot clamps after the trip, as the manual leaves it.
+		if error.is_empty():error=stages.turn_front_up(rail)
 		expect(error.is_empty(),"supplied "+task+": "+error)
 		if not error.is_empty():return false
 		if task=="shin" and not (tail_stroke("in") and send_home(carrier)):return false

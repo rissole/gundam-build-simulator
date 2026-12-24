@@ -1720,6 +1720,10 @@ def hip_tasks(layout, data, park):
 FRAME = dict(height=.12, width=.12)
 
 
+# A part lying as it does on the leg rolled rear up (indexed_leg_rail.gd frame).
+REAR_UP = [-90,180,0]
+
+
 def armour_tasks(layout, data, park):
     """The leg's crane plates (author_leg_armour.py `cranes`), from their stands
     in the module stores. The first goes on the leg lying at the rig: down
@@ -1747,6 +1751,14 @@ def armour_tasks(layout, data, park):
                 approach=dict(axis=[r(-c) for c in _unit(spec["out"][-1])],distance=max(abs(c) for c in spec["out"][-1])),
                 **plan(source,seat,lift=[up(r(travel-source[1]))],approach=[*spec["out"],[0,0,0]],order="lane",lane_z=TRANSFER_LANE["z"]))
             ride.update(side=spec["side"],offset=spec["offset"],deck_y=spec["deck_y"],lamp_offsets=spec["lamps"])
+        elif spec.get("leg_pose") == "rear_up":
+            # The seat in the leg raised and rolled rear up: leg x, y, z -> world -x, z, y,
+            # as it lies on its stand. Straight down onto the leg from the crossing.
+            seat = [r(LIMB_X-x), r(data["rail"]["roll_axis_y"]+z), r(data["rail"]["home_z"]-5.1+y)]
+            task.update(up_y=6.88, source_pose=pose(source,REAR_UP), receiver_pose=pose(seat,REAR_UP), approach=dict(axis=[0,-1,0],distance=.5),
+                leg_pose=spec["leg_pose"], sign=False, rig_clearance=spec["clearance"], rack_base=_on_shelving(layout["workshop"]["parts_hall"],spec),
+                **plan(source,seat,lift=[up(r(spec["travel"]-source[1]))],approach=[[0,r(spec["travel"]-seat[1]),0],[0,.5,0],[0,0,0]]))
+            ride.update(side=spec["side"],offset=spec["offset"],lamp_offsets=[[-.75,.1,-.9],[-.75,.1,.9]])
         else:
             # The seat in the leg lying front up at the rig: leg x, y, z -> world x, z, -y.
             # The platform hangs beyond the hip end of the leg, clear of its walkways.
@@ -1796,7 +1808,8 @@ def _on_shelving(hall, spec):
     shelving unit, clear of the aisles beside it."""
     unit = next(u for u in hall["units"] if u["id"] == spec["on"])
     x, y, z = spec["position"]
-    for cx, cy, cz in spec["contacts"]:  # lying: the leg's y runs along the hall's z, its z down
+    for cx, cy, cz in spec["contacts"]:  # lying: the leg's y runs along the hall's z, its z down, or up when rear up
+        if spec.get("leg_pose") == "rear_up":cx, cz = -cx, -cz
         assert unit["x0"]+.1 <= x+cx <= unit["x1"]-.1 and unit["z0"]+.1 <= z+cy <= unit["z1"]-.1 and y-cz > hall["height"], (spec["task"], "post off the shelving")
     return hall["height"]
 

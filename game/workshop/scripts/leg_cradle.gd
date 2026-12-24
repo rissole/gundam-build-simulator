@@ -176,10 +176,12 @@ func _table(add: Callable, at: Dictionary) -> void:
 		var foot_end := _span(side,g.deck[0],g.stair.x[0])
 		add.call(name+"_FootRail",world,Vector3(x+foot_end.x,deck+.46,g.z[0]),Vector3(x+foot_end.y,deck+.50,g.z[0]+.04),"collision")
 		# The deck's end bar closes once the deck leaves LOW, and so does the
-		# stair-head bar on the stair's top posts: the stair never leads into air.
+		# stair-head bar on the stair's top posts: the stair never leads into air. The end
+		# bar is one bar, as drawn: from the stair the lever shows under it, so a walkway
+		# left HIGH can be brought down.
 		var stair := _span(side,g.stair.x[0],g.stair.x[1])
 		var at_low: bool = deck<=g.heights[1]+.02
-		add.call(name+"_Gate",world,Vector3(x+stair.x,deck,g.z[0]),Vector3(x+stair.y,deck+g.guard,g.z[0]+.05),"collision",true,at_low)
+		add.call(name+"_Gate",world,Vector3(x+stair.x,deck+g.guard-.08,g.z[0]),Vector3(x+stair.y,deck+g.guard,g.z[0]+.05),"collision",true,at_low)
 		var rise: float = g.heights[1]
 		add.call(name+"_StairBar",world,Vector3(x+stair.x,rise,g.stair.z[1]-.08),Vector3(x+stair.y,rise+g.guard,g.stair.z[1]-.04),"collision",true,at_low)
 		for k in g.towers.size():
