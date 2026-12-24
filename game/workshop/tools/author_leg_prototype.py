@@ -657,6 +657,8 @@ def robot_documents(check=False):
         trial_pelvis["slots"][sid]["undo_to"] = "hands"
     for sid in ("main_input", "bearing_1", "bearing_2", "thrust_1", "thrust_2", "axle", "cap"):
         trial_leg["slots"][sid]["undo_to"] = "hands"
+    # The cap goes on an axle driven home by the hand ram (knee_ram.gd).
+    trial_leg["slots"]["cap"].update(requires_state=dict(machine="knee_ram", state={"left_leg": "home"}), state_refusal="Drive the knee axle home first.")
     pages = []
     pages.append(dict(title="Prepared foot, empty leg rail", view="overview", slots=[], body="Build the leg on the finished foot. The hip assembly manual covers mounting it."))
     page(pages, "Deliver the foot", "", [], goal="Crane the finished foot from its store onto the foot rig.", objectives=[
@@ -704,7 +706,7 @@ def robot_documents(check=False):
     page(pages, "Connect the shin disconnect", "", ["main_input"], ["FA-604__001", "LG-100__001"], goal="Plug the shin harness into the foot socket and the shin.", objectives=[dict(op="fit", slots=["main_input"])], note=dict(at=0, text="Reach the harness from the side away from the part rigs."))
     page(pages, "Seat bearings and thrust spacers", "", bearings + thrust, ["LG-100__001"], goal="Fit both knee bearings, then a thrust spacer at each end of the knee boss.", objectives=[dict(op="fit", slots=list(bearings)), dict(op="fit", slots=list(thrust))], note=dict(at=0, text="Keep the marked knee axle aisle clear."))
     delivery("Deliver the knee fork", "fork", "LG-110", "shin knee boss and thrust spacers")
-    page(pages, "Insert the knee axle", "", ["axle"], ["LG-110__001"], goal="Slide the knee axle through the fork and bearings.", objectives=[dict(op="fit", slots=["axle"])], note=dict(at=0, text="Carry the knee axle lengthwise with both hands from the marked axle aisle."))
+    page(pages, "Insert the knee axle", "", ["axle"], ["LG-110__001"], goal="Slide the knee axle into the knee from the walkway, then swing the ram until the axle is home.", objectives=[dict(op="fit", slots=["axle"]), dict(op="operate", machine="knee_ram", command="drive:left_leg")], note=dict(at=1, text="Hold S to draw the ram back. Let go of S to swing."))
     assert cap_slots[0] == "cap"
     page(pages, "Retain the knee axle", "", cap_slots, ["LG-110__001", "LG-140__001"], goal="Cap the axle, slide both knee braces home, then release the magnets.", objectives=[dict(op="fit", slots=[cap_slots[0]]), dict(op="fit", slots=list(cap_slots[1:]))] + engage("knee") + deepcopy(RELEASE), note=dict(at=0, text="Work from the side opposite the axle aisle."))
     delivery("Deliver the Upper-leg beam", "spar", "LG-120", "fork flange")

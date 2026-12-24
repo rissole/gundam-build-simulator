@@ -983,6 +983,113 @@ def throw_handle():
     obj("Rod", r, (0, P+k, k), root)
 
 
+# Swinging ram: a trolley on a davit's arm, four steel slings and a heavy bar
+# hung level under them. The origin is the slings' top pins, half way between
+# the pairs; the bar strikes toward -Z and the operator stands on +Z.
+RAM_R = 1.30                # top pins to the bar's axis
+RAM_LUG = 1.24              # the slings' own length: they end in the bar's lugs
+RAM_SLING = (.12, .22)      # each sling, across and along
+RAM_NOSE, RAM_TAIL = -.40, .30
+RAM_ARM = (.10, .10, .20)   # the arm it runs on: width, underside, top
+
+
+def swing_ram():
+    """A hand ram: steel head, bronze nose, yellow body, a black grip for each
+    hand across its tail. The trolley's drums wind the slings up to stow it."""
+    p = Part()
+    w, y0, y1 = RAM_ARM
+    sx, sz = RAM_SLING
+    cheek = [(-.265, -.045), (.265, -.045), (.265, .03), (.235, y1+.045), (-.235, y1+.045), (-.265, .03)]
+    for s in (-1, 1):
+        a, b = sorted((s*(w/2+.006), s*(w/2+.018)))
+        p.prism("yellow", cheek, 'x', a, b)
+    for z in (-.18, .18):
+        # Rollers on the arm's top, winding drums under it.
+        p.lathe("steel", (-w/2-.022, y1+.021, z), (1, 0, 0), [(0, .0205), (w+.044, .0205)], 10)
+    for z in (-sz, sz):
+        p.lathe("graphite", (-sx-.018, 0, z), (1, 0, 0),
+                [(0, .040), (.008, .040), (.008, .024), (2*sx+.028, .024), (2*sx+.028, .040), (2*sx+.036, .040)], 10)
+    p.span("deep_slate", (-w/2-.007, -.038, -sz+.02), (w/2+.007, .060, sz-.05), .004)
+    # The pilot lamp on a hooded plate at the operator's end.
+    p.span("slate", (-.03, -.045, .185), (.03, .045, .285), .003)
+    lamp, look = V(0, -.012, .288), V(0, -.55, .84)
+    p.lathe("graphite", lamp - look*.012, look, [(0, .019), (.014, .019)], 16)
+    root = obj("Trolley", p)
+    obj("Lamp", lens_part(lamp + look*.003, look, .0118), parent=root)
+    # The slings, one mesh: the game leans and shortens them together.
+    q = Part()
+    for x in (-sx, sx):
+        for z in (-sz, sz):
+            q.rod("steel", (x, 0, z), (x, -RAM_LUG, z), .0065, 6)
+    obj("Slings", q, parent=root)
+    b = Part()
+    b.lathe("bronze", (0, 0, RAM_NOSE), (0, 0, 1), [(0, .048), (.010, .062), (.024, .068), (.105, .068)], 16)
+    b.lathe("steel", (0, 0, -.30), (0, 0, 1), [(0, .086), (.012, .098), (.170, .098), (.182, .088)], 16)
+    b.lathe("yellow", (0, 0, -.12), (0, 0, 1), [(0, .082), (.36, .082)], 16)
+    b.lathe("steel", (0, 0, .235), (0, 0, 1), [(0, .088), (.045, .088), (.065, .060)], 16)
+    for z in (-sz, sz):
+        b.lathe("graphite", (0, 0, z-.020), (0, 0, 1), [(0, .104), (.040, .104)], 16, False)
+        for s in (-1, 1):
+            a, c = sorted((s*.088, s*(sx+.012)))
+            b.span("graphite", (a, .0, z-.016), (c, .078, z+.016))
+    # A push bar across the tail, up out of the bar's own way.
+    y, z = RAM_BAR
+    for s in (-1, 1):
+        b.prism("yellow", [(z-.030, .03), (z+.018, .03), (z+.018, y+.016), (z-.018, y+.016)], 'x', s*.052-.007, s*.052+.007)
+        b.lathe("rubber", (s*.064, y, z), (s, 0, 0), [(0, .0195), (.100, .0195), (.106, .015)], 10)
+    b.rod("graphite", (-.17, y, z), (.17, y, z), .0125, 12)
+    ram = obj("Ram", b, (0, -RAM_R, 0), root)
+    obj("Hand", None, (0, y, z), ram)
+
+
+RAM_BAR = (.135, .262)      # the push bar over the tail, above and along the axis
+
+# The davit that carries it: a mast clamped to a deck's edge beam and an arm
+# that turns on its head. The origin is on the deck's walking surface on the
+# mast's axis; the arm's rest pose reaches toward -Z, over the work.
+DAVIT_FACE = -.040          # the edge beam's outer face
+DAVIT_HEAD = 2.16
+DAVIT_ARM = (2.25, 2.35)    # the arm's underside and top
+DAVIT_REACH = 2.374
+
+
+def ram_davit():
+    """Slate mast on a bolted side clamp, a yellow arm with its king post and
+    tie rods on a slewing head."""
+    p = Part()
+    p.span("deep_slate", (-.15, -.165, DAVIT_FACE), (.15, -.012, DAVIT_FACE+.016), .002)
+    for x in (-.132, -.090, .090, .132):
+        for y in (-.140, -.040):
+            p.bolt((x, y, DAVIT_FACE+.016), (0, 0, 1), .013, .009)
+    # Wide enough to stand where the railing's middle post does, clamp and all.
+    p.span("slate", (-.06, -.150, DAVIT_FACE+.0005), (.06, DAVIT_HEAD, .054), .005)
+    for s in (-1, 1):
+        p.prism("slate", [(s*.059, -.150), (s*.125, -.150), (s*.059, -.014)], 'z', -.002, .012)
+    p.span("deep_slate", (-.075, DAVIT_HEAD-.002, DAVIT_FACE), (.075, DAVIT_HEAD+.014, .062), .002)
+    p.lathe("steel", (0, DAVIT_HEAD+.012, 0), (0, 1, 0), [(0, .039), (.045, .039)], 16)
+    # The slewing drive on the mast's side, along the deck.
+    p.span("deep_slate", (.058, DAVIT_HEAD-.16, -.030), (.132, DAVIT_HEAD-.05, .040), .004)
+    p.lathe("graphite", (.095, DAVIT_HEAD-.155, .005), (0, -1, 0), [(0, .032), (.12, .032), (.132, .024)], 12)
+    p.lathe("steel", (.095, DAVIT_HEAD-.055, .005), (0, 1, 0), [(0, .016), (.095, .016)], 10)
+    root = obj("Mast", p)
+    q = Part()
+    y0, y1 = DAVIT_ARM
+    q.lathe("yellow", (0, DAVIT_HEAD+.052, 0), (0, 1, 0), [(0, .074), (.036, .074), (.040, .066), (y1+.02-DAVIT_HEAD-.052, .066)], 16)
+    q.span("yellow", (-.05, y0, -DAVIT_REACH), (.05, y1, -.02), .006)
+    q.span("graphite", (-.062, y0-.012, -DAVIT_REACH-.014), (.062, y1+.030, -DAVIT_REACH+.002), .002)
+    q.span("graphite", (-.062, y0-.012, -1.488), (-.049, y1+.028, -1.468))
+    q.span("graphite", (.049, y0-.012, -1.488), (.062, y1+.028, -1.468))
+    top = y1 + .43
+    q.lathe("yellow", (0, y1, 0), (0, 1, 0), [(0, .036), (.45, .030), (.46, .022)], 12)
+    pin_x(q, 0, top-.03, .040, .010)
+    q.prism("yellow", [(-1.46, y1-.004), (-1.36, y1-.004), (-1.39, y1+.05), (-1.43, y1+.05)], 'x', -.030, .030)
+    pin_x(q, -1.41, y1+.030, .040, .008)
+    for s in (-1, 1):
+        q.rod("steel", (s*.036, top-.03, 0), (s*.036, y1+.030, -1.41), .009, 8)
+        q.prism("yellow", [(-.02, y0+.004), (-.30, y0+.004), (-.02, y0-.035)], 'x', s*.030-.005, s*.030+.005)
+    obj("Arm", q, parent=root)
+
+
 # -------------------------------------------------------------------- mounts
 
 def control_post():
@@ -1775,6 +1882,8 @@ PARTS = [
     ("lift_buttons", lift_buttons),
     ("ride_bar", ride_bar),
     ("throw_handle", throw_handle),
+    ("swing_ram", swing_ram),
+    ("ram_davit", ram_davit),
     ("control_post", control_post),
     ("console_pedestal", console_pedestal),
     ("cylinder", cylinder),

@@ -8,7 +8,8 @@ extends RefCounted
 const Stages = preload("res://scripts/build_stages.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 ## Recipe -> the stage boundary it starts from.
-const BASES = {"pelvis_flight": "pelvis", "pelvis_seated": "pelvis"}
+const BASES = {"pelvis_flight": "pelvis", "pelvis_seated": "pelvis",
+	"left_knee_axle": "left_leg_build", "right_knee_axle": "right_leg_build"}
 
 static func is_recipe(name: String) -> bool:return BASES.has(name)
 static func base(name: String) -> String:return BASES.get(name,name)
@@ -19,6 +20,8 @@ static func make(game: Node, name: String) -> String:
 	match name:
 		"pelvis_flight":return _pelvis_flight(game)
 		"pelvis_seated":return _pelvis_seated(game)
+		"left_knee_axle":return _knee_axle(game,"left")
+		"right_knee_axle":return _knee_axle(game,"right")
 	return ""
 
 ## Why a restored workshop is not in the named state (empty when it is).
@@ -35,6 +38,11 @@ static func errors(game: Node, name: String) -> Array[String]:
 			var jaws=game.equipment.get_equipment("module_supports")
 			if not (crane._installed() and crane.attached_count()==0 and crane.station=="receiver" and not crane.raised and game.model.assemblies.pelvis.location=="support:pelvis_gantry" and not jaws.support_secured()):
 				problems.append("The hip should sit released on the gantry, jaws open, the empty hook above it.")
+		"left_knee_axle","right_knee_axle":
+			var slots: Dictionary=game.model.assemblies[name.get_slice("_",0)+"_leg"].slots
+			var crane=game.equipment.get_equipment("service_crane")
+			if slots.fork.is_empty() or not slots.axle.is_empty() or crane.slot!="fork" or crane.attached_count()!=crane.required_ends:
+				problems.append("The knee fork should sit on the shin, held by the crane, its axle still to come.")
 	return problems
 
 ## The hip lifted off the heavy module rig on its four magnets, hanging in free
@@ -68,3 +76,29 @@ static func _pelvis_seated(game: Node) -> String:
 	# Released and still lowered: held Space from the platform lifts the empty hook.
 	stages.supply_rig(crane,false)
 	return ""
+
+## The knee fork craned onto the shin and still on its magnets, everything below
+## it finished: the knee axle is the next part in.
+static func _knee_axle(game: Node, side: String) -> String:
+	var stages = Stages.new(game)
+	var leg: String = side+"_leg";var task: String = "" if side == "left" else "right_"
+	var rail = game.equipment.get_equipment("leg_rail");var carrier = game.equipment.get_equipment("foot_carrier")
+	var braces = game.equipment.get_equipment("joint_restraints")
+	var error := ""
+	if side == "right":
+		for load in ["empty_pallet","right_foot"]:
+			error = stages._transfer(load)
+			if error.is_empty():error = stages._park()
+			if not error.is_empty():return error
+	error = stages.dock_foot(carrier)
+	if error.is_empty():error = stages._transfer(task+"shin")
+	if not error.is_empty():return error
+	stages._fill(leg,game.runtime.definition(leg).slots.keys().filter(func(sid):return sid not in ["shin","fork","spar"]))
+	for fixture in braces.fixtures:
+		if fixture.owner == leg and fixture.spec.milestone == "shin_secured" and error.is_empty():error = stages.command(braces,"engage:"+fixture.id)
+	if error.is_empty():error = stages._park()
+	if error.is_empty():error = stages.jog(rail,"carriage-")
+	if error.is_empty():error = stages.tail_stroke(rail,"in")
+	if error.is_empty():error = stages._carrier_jogs(carrier,["drive-","lift-","turn-","drive-","lift-"])
+	if error.is_empty():error = stages._transfer(task+"fork")
+	return error

@@ -12,11 +12,11 @@ const EQUIPMENT = {
 	"right_shoulder":"shoulder stand","leg_rail":"leg rail","left_lift":"work lift","right_lift":"work lift",
 	"left_shelf":"lift shelf","right_shelf":"lift shelf","service_crane":"crane","foot_carrier":"foot rig",
 	"joint_restraints":"joint brace","workshop_access":"gantry","mobile_platform":"mobile platform",
-	"rope_access":"rope rig","work_stands":"workbench stand","hip_rig":"hip rig","sole_pallets":"sole pallet",
+	"rope_access":"rope rig","work_stands":"workbench stand","hip_rig":"hip rig","sole_pallets":"sole pallet","knee_ram":"knee ram",
 }
 ## Scenery by the first word its id contains; order matters ("gantry_jaw" is gantry).
 const SCENERY = [
-	["tailstock","foot clamp"],["headstock","hip clamp"],["baytower","bay tower"],["gallery","gallery"],
+	["tailstock","foot clamp"],["headstock","hip clamp"],["baytower","bay tower"],["galleryl_ram","knee ram"],["galleryr_ram","knee ram"],["gallery","gallery"],
 	["cradle","leg cradle"],["sole_pit_plate","floor plate"],["sole_pit_liner","pit wall"],["sole_pit","pit edge"],
 	["outer_inner","railing"],["wreck","wreck"],["lectern","lectern"],["lockhousing","lock housing"],
 	["ceiling","ceiling"],["landing","landing"],

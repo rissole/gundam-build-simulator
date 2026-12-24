@@ -106,6 +106,9 @@ func detach_error(_owner: String, _milestone: String = "") -> String:return ""
 func gantry_occupant(_front: String) -> String:return ""
 func travel_error(_carrier_id: String, _from: float, _to: float) -> String:return ""
 func carrier_moved(_carrier_id: String) -> void:pass
+## A stage supplied this slot's part (supplied_progress.gd): whatever the player
+## does with a machine to finish fitting it is done too.
+func supplied(_owner: String, _slot: String) -> void:pass
 func capture() -> Dictionary:return {}
 ## Whether a save takes this machine halted where it is instead of at its last
 ## stop: for machines whose motion the model and other machines follow mid-move.

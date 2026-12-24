@@ -907,7 +907,7 @@ func snapshot_pose(state: Dictionary) -> Dictionary:
 	return {"frame":frame,"holder":holder,"hand":-1 if state.lane=="left" else 1,"release":state.release,"bogie_x":state.index_x,"bogie_z":state.travel_z,
 		"table_x":state.index_x if absf(float(state.travel_z)-float(spec.home_z))<=EPS else _table_x(state),"galleries":[state.gallery_l,state.gallery_r],
 		"tail":{"axis":tail_axis,"quill":state.tail_quill,"roll":state.roll_deg},"head":{"travel":state.headstock,"axis":axis,"roll":state.roll_deg},
-		"towers":towers,"pallet":pallet}
+		"towers":towers,"pallet":pallet,"rams":_rams_out()}
 
 ## The table stays at its notch while the bogie is out along a lane.
 func _table_x(state: Dictionary) -> float:return float(state.index_x)
@@ -1173,7 +1173,18 @@ func _pose() -> void:
 		node.force_update_transform();PhysicsServer3D.body_set_state(node.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,node.global_transform)
 	var braces=game.equipment.get_equipment("joint_restraints")
 	if braces!=null:braces.sync_pose()
+	var rams=game.equipment.get_equipment("knee_ram")
+	if rams!=null:rams.follow()
 	_refresh()
+
+## The knee rams out over a leg, left then right: folded, they are the
+## walkways' own pieces.
+func _rams_out() -> Array:
+	var rams=game.equipment.get_equipment("knee_ram") if game.get("equipment")!=null else null
+	return rams.out_states() if rams!=null else [false,false]
+
+func sync_rams() -> void:
+	layout.cradle.apply_geometry(layout.cradle.geometry(snapshot_pose(_state())))
 
 ## The foot rig moved: the pallet it carries follows.
 func sync_pallet() -> void:

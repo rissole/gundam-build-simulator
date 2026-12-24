@@ -52,6 +52,7 @@ static func fill(game: Node, owner: String, permitted: Array = [], limit: int = 
 				continue
 			installed += 1
 			changed = true
+			for machine in game.equipment.all():machine.supplied(owner,sid)
 		if not changed or (limit >= 0 and installed >= limit):break
 	if quiet:
 		game.model.set_block_signals(false)

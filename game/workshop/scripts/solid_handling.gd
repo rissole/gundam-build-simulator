@@ -143,7 +143,8 @@ static var _drop_cache: Dictionary = {}
 ## pressed against, or tucked under, a jaw, clamp or frame member. Then the part
 ## may be drawn back toward the player, or held up in front of them on their
 ## line of sight to the destination, and from there or where it is, go straight
-## in, or be lifted, carried over the destination and lowered straight in. A
+## in, or be lifted, carried over the destination and lowered straight in; and
+## one held the wrong way round may first be turned where it is held. A
 ## pose other than the hand's is only used when the part can be brought to it
 ## from the player's eye (the way a person pulls a part back and holds it up),
 ## and it is never closer than the seat. Every leg is swept; resting contact is
@@ -174,6 +175,7 @@ static func approach_contact(body: CollisionObject3D, destination: Transform3D, 
 			hands.append(Transform3D(basis,at-basis*centre))
 		for fraction in WITHDRAW_FRACTIONS:hands.append(Transform3D(start.basis,start.origin.lerp(eye,fraction)))
 	var drops: Array[Transform3D] = _drops(body,destination,excluded,mask,key,frame)
+	if eye is Vector3:hands.append_array(_turned(body,hands,destination,excluded,mask))
 	for hand in hands:
 		if not _clear_at(body,hand,excluded,mask):continue
 		# Any other pose is reached from the player's eye; nothing jumps a wall.
@@ -181,6 +183,18 @@ static func approach_contact(body: CollisionObject3D, destination: Transform3D, 
 		if hand != start and seat_contact(body,hand,destination,excluded,mask).is_empty():result = {};break
 		if _lowered_in(body,hand,drops,excluded,mask):result = {};break
 	_approach_cache = {"key":key,"result":result,"start":start,"eye":eye,"frame":frame}
+	return result
+
+## The part turned the seat's way in the hands that hold it up, where there is
+## room to turn it: the far leg's knee axle is held back to front (its seat has
+## the near leg's frame, and is come at from the other side).
+static func _turned(body: CollisionObject3D, hands: Array[Transform3D], destination: Transform3D, excluded: Array[RID], mask: int) -> Array[Transform3D]:
+	var centre: Vector3 = bounds(body).get_center()
+	var result: Array[Transform3D] = []
+	for hand in hands:
+		if hand.basis.get_rotation_quaternion().angle_to(destination.basis.get_rotation_quaternion()) < PI/2:continue
+		var turned := Transform3D(destination.basis,hand*centre-destination.basis*centre)
+		if sweep_contact(body,hand,turned,excluded,mask,0.025,0.0).is_empty():result.append(turned)
 	return result
 
 ## Forget cached approaches (tests that move the world under a held part).

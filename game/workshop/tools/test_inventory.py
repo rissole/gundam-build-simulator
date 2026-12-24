@@ -67,6 +67,9 @@ ROUTINE = (
     'leg_station_look_right_test',  # The same with the right leg on the rig.
     'leg_dock_cue_test',  # Every rig row of the left leg's docking chapter cues a control the player can find and aim at (playtest 2026-12-23).
     'leg_clamp_cue_test',  # Clamp the foot (T05): the foot clamp lift's row and every rig row after it cue their control.
+    'knee_ram_input_test',  # The left knee axle driven home by hand: weak and whole swings, the view, the cap's gate, the ram coming and going.
+    'knee_ram_input_right_test',  # The same on the right leg.
+    'knee_ram_stops_test',  # The ram let go, paused, stood in the way of, undone, saved and reloaded.
     'brace_slide_input_test',  # Both ankle braces slid home by hand (grab handle, snap and lock), cued row by row (rig redesign ⑧).
     'hip_rig_cue_test',  # Every hip rig row on the normal path cued and worked by hand: wheels, keel slide, plugs, waist locks, screws (rig redesign step 4).
     'hip_rig_look_test',  # The hip rig's drawn structure passes through nothing along every stroke: sockets turned and lifted, keel on the drawer, handles, coplanar faces, budget (rig look).
@@ -211,6 +214,9 @@ STAGED = {
     'leg_station_look_test': 'left_leg_dock',
     'leg_station_look_right_test': 'right_leg_dock',
     'leg_clamp_cue_test': 'left_leg_build',
+    'knee_ram_input_test': 'left_knee_axle',
+    'knee_ram_input_right_test': 'right_knee_axle',
+    'knee_ram_stops_test': 'left_knee_axle',
     'brace_slide_input_test': 'left_leg_build',
     'hip_rig_cue_test': 'hip_frame',
     'hip_rig_look_test': 'hip_frame',

@@ -60,6 +60,7 @@ def extend(assets, trial, kinds, left_leg, pelvis, canonical_parts, source_recor
                 slot["accepts"]=handed.get(original,original)
                 profile=slot.get("collision_shapes",all_parts.get(original,{}).get("collision_shapes",[]))
                 if profile:slot["collision_shapes"]=collision(profile)
+            if slot.get("requires_state",{}).get("machine")=="knee_ram":slot["requires_state"]["state"]={"right_leg":"home"}
             for key in ["target","target_position","target_offset","snap_position"]:
                 if key in slot:slot[key]=vector(slot[key])
             if "snap_rotation_degrees" in slot:slot["snap_rotation_degrees"]=[slot["snap_rotation_degrees"][0],-slot["snap_rotation_degrees"][1],-slot["snap_rotation_degrees"][2]]
@@ -71,6 +72,7 @@ def extend(assets, trial, kinds, left_leg, pelvis, canonical_parts, source_recor
                 if "task" in objective:objective["task"]="right_"+objective["task"]
                 if objective.get("machine")=="joint_restraints":
                     objective["command"]=objective["command"].replace(":left_leg:",":right_leg:")
+                if objective.get("machine")=="knee_ram":objective["command"]="drive:right_leg"
             for field in ["context_sources"]:
                 if field in page:page[field]=[mirrored(uid) for uid in page[field]]
             for diagram in page.get("diagram_views",[]):
@@ -106,8 +108,6 @@ def extend(assets, trial, kinds, left_leg, pelvis, canonical_parts, source_recor
     right_pad=reflect_recipe(base["heel_pad"],"Right heel pad · prepared")
     right_pitch=reflect_recipe(base["pitch_actuator"],"Right pitch actuator · prepared")
     right_leg["slots"]["foot"]["label"]="Prepared right foot"
-    for page in right_leg["manual"]:
-        if page["title"]=="Insert the knee axle":page["note"]["text"]="Insert the knee axle from the outward axle aisle."
     # The left and right definitions share their manufactured hardware types,
     # but their placement geometry is reflected through X.
     original_stock=deepcopy(trial["parts"])

@@ -32,9 +32,10 @@ const MOUNTS := [["lift","chain_box"],["walkway_l","GalleryL_lever_block"],["wal
 const TRIANGLES := 40000
 const DRAWS := 30
 ## Pairs of one mechanism that share space: telescoping stages in their
-## sleeves, the nuts round the lead screws, a drop bar's hinge in the rail post
-## it hangs on.
+## sleeves, the nuts round the lead screws, the railing let into a knee ram's
+## mast, a drop bar's hinge in the rail post it hangs on.
 const NESTED := [["_ram0_","_ram0_"],["_ram1_","_ram1_"],["lead_screw_","carriage_bronze_"],["lead_screw_","carriage_barrel_"],
+	["_outer_post2","knee_ram_Mast"],["_outer_rail","knee_ram_Mast"],["_outer_toe","knee_ram_Mast"],
 	["_endbar","_outer_post0"],["_endbar","_outer_rail110"],["_headbar","_stair_toppost"],["_headbar","_stair_rail"]]
 var game: Node
 var rail: Node
@@ -128,6 +129,7 @@ func check(when: String, values: Dictionary, robot := true) -> void:
 	rail._pose()
 	var mine: Array=_live(groups);var rest: Array=_live(others)
 	rest.append(_group("solids",_members()))
+	rest.append(_group("knee rams",_rams()))
 	if robot:rest.append(_group("leg",_robot()))
 	var hits: Dictionary={}
 	for i in mine.size():
@@ -191,6 +193,16 @@ static func _group(title: String, boxes: Array) -> Dictionary:
 	var all: AABB=AABB() if boxes.is_empty() else boxes[0].aabb
 	for box in boxes:all=all.merge(box.aabb)
 	return {"name":title,"boxes":boxes,"aabb":all}
+
+## The knee rams' davits folded over the walkways (knee_ram.gd), by kit node.
+func _rams() -> Array:
+	var out: Array=[]
+	for mesh: MeshInstance3D in game.equipment.get_equipment("knee_ram").find_children("*","MeshInstance3D",true,false):
+		if not mesh.is_visible_in_tree() or mesh.mesh==null or Chain._overlay(mesh):continue
+		var aabb: AABB=mesh.mesh.get_aabb()
+		var box: Dictionary=Chain.obb(mesh.global_transform*Transform3D(Basis.IDENTITY,aabb.get_center()),aabb.size)
+		box.id="knee_ram_"+str(mesh.name);box.by="";out.append(box)
+	return out
 
 ## The rig's members that are drawn as their own solids (the pallet and what
 ## has no look yet), as leg_cradle.gd shows them.

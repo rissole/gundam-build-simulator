@@ -24274,7 +24274,14 @@
             0
           ],
           "undo_requires_support": "crane_rigging",
-          "undo_to": "hands"
+          "undo_to": "hands",
+          "requires_state": {
+            "machine": "knee_ram",
+            "state": {
+              "right_leg": "home"
+            }
+          },
+          "state_refusal": "Drive the knee axle home first."
         },
         "cap/washer_1": {
           "accepts": "w-12",
@@ -25496,7 +25503,7 @@
         },
         {
           "title": "Insert the knee axle",
-          "goal": "Slide the knee axle through the fork and bearings.",
+          "goal": "Slide the knee axle into the knee from the walkway, then swing the ram until the axle is home.",
           "slots": [
             "axle"
           ],
@@ -25506,6 +25513,11 @@
               "slots": [
                 "axle"
               ]
+            },
+            {
+              "op": "operate",
+              "machine": "knee_ram",
+              "command": "drive:right_leg"
             }
           ],
           "view": "components",
@@ -25513,8 +25525,8 @@
             "R-LG-110__001"
           ],
           "note": {
-            "at": 0,
-            "text": "Insert the knee axle from the outward axle aisle."
+            "at": 1,
+            "text": "Hold S to draw the ram back. Let go of S to swing."
           },
           "diagram_views": [
             {
@@ -30773,7 +30785,7 @@
           },
           {
             "title": "Insert the knee axle",
-            "goal": "Slide the knee axle through the fork and bearings.",
+            "goal": "Slide the knee axle into the knee from the walkway, then swing the ram until the axle is home.",
             "slots": [
               "axle"
             ],
@@ -30783,6 +30795,11 @@
                 "slots": [
                   "axle"
                 ]
+              },
+              {
+                "op": "operate",
+                "machine": "knee_ram",
+                "command": "drive:left_leg"
               }
             ],
             "view": "components",
@@ -30790,8 +30807,8 @@
               "LG-110__001"
             ],
             "note": {
-              "at": 0,
-              "text": "Carry the knee axle lengthwise with both hands from the marked axle aisle."
+              "at": 1,
+              "text": "Hold S to draw the ram back. Let go of S to swing."
             },
             "diagram_views": [
               {
@@ -31382,7 +31399,14 @@
         "cap": {
           "set": {
             "undo_requires_support": "crane_rigging",
-            "undo_to": "hands"
+            "undo_to": "hands",
+            "requires_state": {
+              "machine": "knee_ram",
+              "state": {
+                "left_leg": "home"
+              }
+            },
+            "state_refusal": "Drive the knee axle home first."
           }
         },
         "cap/washer_1": {

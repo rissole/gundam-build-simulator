@@ -86,7 +86,7 @@ func slide_frame(axis: float, quill: float, roll_deg: float) -> Transform3D:
 func geometry(at: Dictionary) -> Array[Dictionary]:
 	var records: Array[Dictionary] = []
 	var active: int = at.hand
-	records.append_array(_section("table",[at.table_x,at.galleries],func(add):_table(add,at)))
+	records.append_array(_section("table",[at.table_x,at.galleries,at.get("rams",[false,false])],func(add):_table(add,at)))
 	records.append_array(_section("bogie",[at.bogie_x,at.bogie_z],func(add):_bogie(add,at)))
 	for hand in [-1,1]:
 		var frame: Transform3D = at.holder if hand==active else lying_frame(at.bogie_x,at.bogie_z)
@@ -111,6 +111,23 @@ func _section(name: String, key: Array, build: Callable) -> Array[Dictionary]:
 	build.call(add)
 	_sections[name] = {"key":key.duplicate(true),"records":records}
 	return records
+
+## The knee ram's davit (kit ram_davit): its mast's distance from the table's
+## centre line and place along the deck, the slings' top pins above the deck, the
+## arm's reach and how far it folds back.
+const RAM_MAST = 3.04
+const RAM_Z = 14.5
+const RAM_PINS = 2.15
+const RAM_REACH = 2.39
+const RAM_FOLD = 80.0
+
+## The davit's frame on its deck: +z outboard, its arm reaching along -z when out.
+static func ram_frame(side: int, table_x: float, deck: float) -> Transform3D:
+	return Transform3D(Basis(Vector3(0,0,-side),Vector3.UP,Vector3(side,0,0)),Vector3(table_x+side*RAM_MAST,deck,RAM_Z))
+
+## Its arm, `out` 0 folded toward the hip end of the deck .. 1 over the knee.
+static func ram_turn(side: int, out: float) -> Basis:
+	return Basis(Vector3.UP,side*deg_to_rad(RAM_FOLD)*(1.0-out))
 
 static func _span(hand: float, a: float, b: float) -> Vector2:
 	return Vector2(minf(hand*a,hand*b),maxf(hand*a,hand*b))
@@ -145,6 +162,13 @@ func _table(add: Callable, at: Dictionary) -> void:
 		# deck (the 0.52 m player passes) and the walking surface stays clear.
 		var outer := _span(side,g.deck[1],g.deck[1]+.04)
 		add.call(name+"_GuardRail",world,Vector3(x+outer.x,deck+g.guard-.08,g.z[0]),Vector3(x+outer.y,deck+g.guard,g.z[1]),"collision")
+		# The knee ram's davit on the deck's edge beam (knee_ram.gd): its mast, and
+		# its arm and hoisted ram while they are folded over the deck.
+		var davit := ram_frame(side,x,deck);var folded := davit*Transform3D(ram_turn(side,0.0),Vector3.ZERO)
+		var away: bool = at.get("rams",[false,false])[0 if side<0 else 1]
+		add.call(name+"_RamMast",davit,Vector3(-.06,-.165,-.04),Vector3(.135,2.81,.054),"collision")
+		add.call(name+"_RamArm",folded,Vector3(-.07,RAM_PINS+.08,-RAM_REACH),Vector3(.07,RAM_PINS+.26,-.06),"collision",true,away)
+		add.call(name+"_RamBar",folded,Vector3(-.17,RAM_PINS-.33,-2.17),Vector3(.17,RAM_PINS+.08,-1.42),"collision",true,away)
 		var head_end := _span(side,g.deck[0],g.deck[1])
 		add.call(name+"_EndRail",world,Vector3(x+head_end.x,deck+g.guard-.08,g.z[1]-.04),Vector3(x+head_end.y,deck+g.guard,g.z[1]),"collision")
 		# Knee-high at the inner foot corner: the rolled calf passes over it.
@@ -418,4 +442,4 @@ func pallet_rids() -> Array[RID]:
 func walk_surface(body: CollisionObject3D) -> bool:
 	if body==null or not is_ancestor_of(body):return false
 	var id: String = str(body.get_meta("layout_piece",""))
-	return id=="TransferTable" or id.begins_with("Gallery") or id.begins_with(STEP)
+	return id=="TransferTable" or (id.begins_with("Gallery") and not id.contains("_Ram")) or id.begins_with(STEP)

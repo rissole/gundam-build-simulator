@@ -23,7 +23,7 @@ const KNOWN_PATH := "res://tests/support_chain_known.json"
 const TOUCH := .02
 const KIT_TOUCH := .006
 ## Rig -> equipment ids whose nodes make it up.
-const RIGS := {"foot_jig":["foot_jig"],"foot_rig":["foot_carrier"],"sole_pallets":["sole_pallets"],"leg_rig":["leg_rail"],
+const RIGS := {"foot_jig":["foot_jig"],"foot_rig":["foot_carrier"],"sole_pallets":["sole_pallets"],"leg_rig":["leg_rail"],"knee_rams":["knee_ram"],
 	"hip_rig":["hip_rig"],"module_supports":["module_supports"],"lifts":["left_lift","right_lift"],"work_stands":["work_stands"]}
 const PlatformKit = preload("res://scripts/platform_kit.gd")
 ## Rig -> piece ids it must declare (the Foot cradle: every row of its

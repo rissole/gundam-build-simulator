@@ -4,7 +4,7 @@ extends Node3D
 ## handles as data; the kit builds them on their posts or mechanisms, offers
 ## them as hold-E controls and turns the player's hand into machine requests.
 ##
-## Eleven types, chosen from the motion:
+## Thirteen types, chosen from the motion:
 ## - "jog": spring-centred valve lever for powered travel (hold-to-run);
 ## - "selector": gated lever between named notches; the machine drives there
 ##   after you let go;
@@ -18,7 +18,11 @@ extends Node3D
 ## - "run": one of a pair of palm buttons, one way each: a press runs the
 ##   machine to its next stop, a press of either stops it (rig_run_button.gd);
 ## - "throw": a two-handed sprung handle on the end of what it works
-##   (rig_throw_handle.gd).
+##   (rig_throw_handle.gd);
+## - "ram": a hung bar drawn back with S and let swing, to drive a part home
+##   (rig_ram.gd);
+## - "clatter": one bar pulled along a row of latches, each snapping over as it
+##   passes (rig_clatter_bar.gd).
 ##
 ## The jog, selector, grab and toggle are hand-follow: your hand is a point in
 ## front of your eye at the distance you grabbed from; looking and stepping
@@ -80,7 +84,7 @@ const RigShape = preload("res://scripts/rig_kit_shape.gd")
 ## Types that keep their own script: each builds, ticks and poses its handle.
 const OWN := {"ring":preload("res://scripts/rig_ring.gd"),"chain":preload("res://scripts/rig_chain.gd"),
 	"ride":preload("res://scripts/rig_ride_bar.gd"),"press":preload("res://scripts/rig_palm_button.gd"),"run":preload("res://scripts/rig_run_button.gd"),
-	"throw":preload("res://scripts/rig_throw_handle.gd")}
+	"throw":preload("res://scripts/rig_throw_handle.gd"),"ram":preload("res://scripts/rig_ram.gd")}
 ## The kit models' own measures (models/rig-kit/NOTES.md), metres and degrees;
 ## pivots and hand points are read from the models' own nodes.
 ## Jog lever: the valve block's back plate (corners, and its top edge above
@@ -180,8 +184,8 @@ func mat(color: Color, emissive: bool = false) -> Material:
 ## [Vector3], weight, lock, form ("pin", "tbar", "brace"), out (which way the
 ## handle stands off its face, default +y), inset (how far that face is
 ## behind the path), guide, quiet_end (0 or 1: no end thud there; the machine
-## sounds its own seat)}; ring, chain, ride, press, run and throw: see their
-## scripts.
+## sounds its own seat)}; ring, chain, ride, press, run, throw, ram and
+## clatter: see their scripts.
 func add(spec: Dictionary) -> void:
 	var id: String = spec.id
 	spec = spec.duplicate()
@@ -1050,13 +1054,13 @@ func _hum(id: String, _delta: float) -> void:
 	if running:player.volume_db = lerpf(-24.0,-8.0,rate);player.pitch_scale = lerpf(.7,1.25,rate)
 
 ## One-shots are rate-limited per control so a held stop does not machine-gun.
-func _play(id: String, sound: String, volume: float = 0.0) -> void:
+func _play(id: String, sound: String, volume: float = 0.0, pitch: float = 1.0) -> void:
 	var record: Dictionary = parts[id]
 	if clock-float(record.played.get(sound,-1.0))<(.03 if sound=="tick" else .09):return
 	record.played[sound] = clock
 	live[id].cue[sound] = int(live[id].cue.get(sound,0))+1
 	var player: AudioStreamPlayer3D = record.players.one
-	player.stream = RigSounds.stream(sound);player.volume_db = volume;player.play()
+	player.stream = RigSounds.stream(sound);player.volume_db = volume;player.pitch_scale = pitch;player.play()
 
 ## How many times each sound has played on a control (tests read this).
 func cues(id: String) -> Dictionary:return live[id].cue
