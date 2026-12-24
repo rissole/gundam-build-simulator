@@ -11,7 +11,7 @@ leg are real too; walks between far places are placed, and the way back starts f
    bolts but a leap from the crane's platform (not tried), because the unbolted cradle held the walkways too. Now the crane comes with them LOW, and they still move while the cradle waits for its bolts (`_rear_load_waits` in `indexed_leg_rail.gd`).
 2. **A walkway left HIGH** could be lowered only from one 0.15 m spot on its stair: the end bar was a solid 1.1 m sheet to the aim. It is now one bar, as drawn (`leg_cradle.gd`).
 3. **The roll ring** lost the aim to a bolt hole on the leg behind it when a matching bolt was in hand. An aimed pin now wins (`on_work`, as the harness latches).
-4. **Front calf stays page** asks for the leg rear up again if it was turned back too soon, and back down for late stays. Undo on a docked leg says "Leave the front calf stay on."
+4. **Front calf stays page** asks for the leg rear up again if it was turned back too soon, and back down for late stays. Undo on a docked leg says "Leave the <last fitted part> on."
 
 ## How it works (`author_leg_armour.py`)
 - **Four bolts,** one a foot: model bolts 002, 004, 006, 008 (`cradle.py`, then `raise_ring_bolts.py`; rerunning both gives every other part as before). The shin keeps its eight

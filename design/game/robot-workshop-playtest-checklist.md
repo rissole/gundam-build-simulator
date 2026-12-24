@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Engine cradle and front stays — 2026-12-25](#engine-cradle-and-front-stays--2026-12-25): 6 open (turned over in the build; walkways carry you to the bolts; front stays from under the leg)
 - [Left calf by hand — 2026-12-25](#left-calf-by-hand--2026-12-25): 4 open (side stays, both side shells and hatches fitted by hand; new storage to judge)
 - [Turning the leg over by hand — 2026-12-25](#turning-the-leg-over-by-hand--2026-12-25): 3 open (hip clamp hand wheel, lift chain and roll ring; refusals reworded)
 - [Leg rig names the missing part — 2026-12-24](#leg-rig-names-the-missing-part--2026-12-24): 1 open (1 refusal reworded)
@@ -98,6 +99,28 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Findings](#findings): 0 open
 
 
+## Engine cradle and front stays — 2026-12-25
+
+Swarm packet L3. The left leg's engine cradle now comes in by crane with its heat shield on and takes four bolts, and both front calf stays
+go on from the floor under the leg. The leg is turned rear up for this and back again, the first time the turnover is part of the build.
+
+All in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 22 steps come first.
+
+- [ ] **Load** the stage above. **Go to** STEP 23 OF 33, "Deliver the Engine cradle". **Judge:** is turning the leg over a good moment now that it has a purpose?
+- [ ] **Load** the same. **Go to** STEP 24 OF 33, "Fasten the Engine cradle". **Judge:** is it clear that the walkway carries you up to the bolts?
+- [ ] **Load** the same. **Go to** the same step. **Judge:** can you find the two bolts at the foot end? The cradle hides them from most places,
+  though the click works from anywhere in reach.
+- [ ] **Load** the same. **Go to** the same step, one walkway at HIGH. **Judge:** can you crawl off its stair end when crouched? By sum the gap is 1 cm too tall.
+- [ ] **Load** the same. **Go to** STEP 25 OF 33, "Front calf stays". **Judge:** is bolting from under the leg comfortable?
+- [ ] **Load** "Left-leg docking" (`./play.command -- --stage=left_leg_dock`). **Go to** the leg as it docks. **Judge:** do the engine rings and hanger rails
+  that now appear there look right? Nobody has looked at them; on the right leg the whole cradle appears.
+
+New text:
+- Parts: "Engine cradle", "Front calf stay". Pages: "Deliver the Engine cradle", "Fasten the Engine cradle", "Front calf stays"
+- Goals: "Raise the leg, roll it rear up, then crane LG-440 from the top of the shelves down onto the shin."; "Ride each walkway up and bolt
+  down its side of the cradle."; "Bolt both stays on from the floor under the leg, then turn the leg front up."
+- Undo on a docked leg: "Leave the <part> on.", e.g. "Leave the front calf stay on."
+
 ## Left calf by hand — 2026-12-25
 
 Swarm packet L1b. The left calf's side stays, both side shells and both hatches are now fitted at the leg rig, instead of
@@ -108,10 +131,10 @@ All in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 22 
 
 - [ ] **Load** the stage above. **Go to** the parts hall as soon as it loads, by the legs aisle. **Judge:** do the two calf shells
   look right lying on top of the shelves? The floor has room for only one of them clear of the head parts.
-- [ ] **Load** the same. **Go to** STEP 23 OF 30, "Calf stays". **Judge:** is carrying the tall stays from the shelf ends comfortable?
-- [ ] **Load** the same. **Go to** STEP 27 OF 30, "Deliver the Outer calf shell". **Judge:** is it clear from the page how to hand the leg
+- [ ] **Load** the same. **Go to** STEP 26 OF 33, "Calf stays". **Judge:** is carrying the tall stays from the shelf ends comfortable?
+- [ ] **Load** the same. **Go to** STEP 30 OF 33, "Deliver the Outer calf shell". **Judge:** is it clear from the page how to hand the leg
   from its leg clamps to the hip and foot clamps?
-- [ ] **Load** the same. **Go to** STEP 29 OF 30, "Outer calf hatch". **Judge:** is it clear how to give the leg back to its clamps?
+- [ ] **Load** the same. **Go to** STEP 32 OF 33, "Outer calf hatch". **Judge:** is it clear how to give the leg back to its clamps?
 
 New text:
 - Parts and places: "Outer calf stay", "Inner calf stay", "Inner calf shell", "Inner calf hatch", "Outer calf shell", "Outer calf hatch",
