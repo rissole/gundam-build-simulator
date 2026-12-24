@@ -1,0 +1,68 @@
+# The chest's models: what needs Astra and what doesn't
+
+For Modelling. Every part number of the chest, sorted once by [model_runs.py](parts/model_runs.py); run it again after a part number is added.
+Shapes, sizes, holes and places are exact in `parts/NAME.py`, with pictures beside them; joints and jobs in `parts/NAME.csv`. The look is on [the direction page](direction.md).
+
+<!-- sorted: written by parts/model_runs.py -->
+| Kind | Part numbers | How |
+| --- | --- | --- |
+| Plain hardware | 132 | One script from the number itself: screws, washers, nuts, pins, rings, seals, bearings |
+| Made by script | 448 | 6 scripts, below, from the kit's own solids |
+| Astra | 263 | 17 runs, below |
+| **All** | **843** | |
+<!-- /sorted -->
+
+## Astra runs, in the order the player meets them
+
+One `.blend` each. These are castings, armour, padding, grips and mechanisms the player handles and looks at closely; the kit only blocks them out.
+
+<!-- runs: written by parts/model_runs.py -->
+| # | File | What | Types | CH- |
+| --- | --- | --- | --- | --- |
+| 1 | `chest_base_mounts` | Castings of the base; the rubber mount and its latch | 15 | 106, 107, 110, 113, 115, 118, 131, 132, 301, 304, 308..310, 313, 314 |
+| 2 | `chest_skeleton_neck` | Rib joints, spine ends, lifting brackets, the neck's flange, spoke and foot | 15 | 201, 204, 205, 207, 211, 214, 222, 224, 226, 243, 252, 283, 355, 356, 361 |
+| 3 | `chest_wheels` | Drive housing, wheels, tyres, brake, brackets | 15 | 401, 411..413, 418..420, 423, 426..428, 434..436, 451 |
+| 4 | `chest_dock` | Cradle, bow, rear ring, shutter and nose socket, the cable end | 15 | 151..153, 157, 158, 162, 170..174, 176, 199-A, 199-B, 199-C |
+| 5 | `chest_sealed_a` | Sealed things of the dock, shoulders and cockpit | 21 | 179, 180, 184, 195, 196, 198, 421, 425, 462, 465, 478, 522, 532, 542, 582, 584..586, 823, 839, 849 |
+| 6 | `chest_shoulder` | Shoulder socket: rim, petals, crown, ring, bridge | 15 | 801, 805, 811..814, 821, 822, 831, 833..835, 838, 841, 842 |
+| 7 | `chest_cockpit` | Cockpit corners, fan, lamp, handles, padding | 15 | 455, 456, 468, 477, 501, 511, 531, 533, 535, 541, 571, 575, 577, 579, 583 |
+| 8 | `chest_sticks_pedals` | Pedals and their bracket; stick, boot, both grip halves | 15 | 751, 752, 756, 758, 774-L, 774-R, 775, 777, 779-1, 783, 786, 789, 794, 796, 797 |
+| 9 | `chest_seat` | Pads, headrest, belt reel, buckle | 15 | 707, 717, 722, 725, 726, 730, 734..737, 741, 742, 744, 747, 748 |
+| 10 | `chest_door_screens` | Door skin and pad, latch, hinges; the screens' latch and corner | 15 | 611, 612, 620..623, 626, 628, 631, 637, 653..656, 671 |
+| 11 | `chest_sealed_b` | Sealed things of the seat, sticks, door, screens, intake, hatch and front | 17 | 638, 659, 661, 665, 673, 676, 749-A, 771, 776, 863, 879-E, 885-A, 894-A, 894-B, 897, 906-B, 919-J |
+| 12 | `chest_front` | The right half's armour, rail hook, hatch fittings (the left half is mirrored by script) | 15 | 907, 908-R, 909-R, 910-R, 911-R, 912-R, 913-R, 914-R, 915-R, 916-R, 917-R, 918-A, 919-F, 919-G, 919-H |
+| 13 | `chest_intake` | Ochre frame, vanes, catches, filter drawer | 15 | 851-A, 851-B, 851-C, 851-D, 852, 853, 857..859, 862, 864, 868, 869, 879-F, 879-K |
+| 14 | `chest_fan_opener` | The fan and its motor; clutch and gear carrier of the hatch's opener | 15 | 870..872, 876, 877, 878-A, 878-B, 878-C, 879-A, 879-B, 879-G, 879-H, 879-J, 885-E, 887-A |
+| 15 | `chest_hatch` | Hatch armour, both handles, catch, hinge arm | 15 | 881-A, 881-B, 881-C, 881-D, 884, 888, 892-A, 892-B, 892-C, 893-A, 893-B, 893-C, 895-A, 895-B, 896 |
+| 16 | `chest_top_backs` | Roof, collar, right back plate's skins, hook arm (left skins by script) | 15 | 929..931, 932-A, 932-B, 932-C, 932-D, 932-E, 933-A, 933-D, 938, 939-R, 940-R, 941-R, 943 |
+| 17 | `chest_belly` | Belly, panel and cover skins; catch, spring drum, hooks | 15 | 951-A, 951-B, 951-C, 964, 970-B, 971, 972, 973-A, 973-D, 973-E, 974-A, 977-A, 977-G, 978-A, 978-B |
+<!-- /runs -->
+
+- **Not all at once:** runs 1 to 5 carry the first playable stretch, from the empty lift to First light.
+- **Keep exact:** holes, threads, bores, mating faces and the origin. Between them Astra is free within the look: draft, ribs, rounded corners, cast texture, wear.
+- **Armour** (12, 15, 16, 17) must match the approved outside; plates that aren't quite flat are folded along a diagonal in the kit. Give those runs the approved picture.
+- **Sealed things** (5, 11) are small housings with a plug, a label plate and a lamp or a shaft; one style for all.
+
+## Scripts
+
+One Blender script reads the kit's solids (`Piece.add`, `Piece.cut`), joins and cuts them, and bevels the edges by size. Five small generators replace the solids where the kit draws a stand-in.
+
+<!-- scripts: written by parts/model_runs.py -->
+| Script | What it needs | Count | CH- |
+| --- | --- | --- | --- |
+| Mirrored lefts | The right one, mirrored | 16 | 241-L, 601-L, 908-L, 909-L, 910-L, 911-L, 912-L, 913-L, 914-L, 915-L, 916-L, 917-L, 939-L, 940-L, 941-L, 942-L |
+| Cables, straps, wires | Swept along a line: section, line, ends | 35 | 190..194, 199, 374, 464, 466, 467, 469, 524, 544, 674, 675, 688, 721, 729, 738..740, 749-B, 778-1, 778-2, 778-3, 798, 824, 846, 847, 879-D, 894-C, 918-B, 958, 968-A, 968-B |
+| Springs | Coil: wire, diameter, turns, ends | 20 | 175, 178, 306, 311, 424, 610, 705, 727, 746, 757, 764, 768, 793, 860, 882, 886-D, 957, 970-C, 973-C, 979-A |
+| Toothed | Gears, pinions, racks: teeth, size, bore | 13 | 407..410, 615, 616, 770, 788, 885-B, 885-C, 885-D, 889-A, 889-B |
+| Round | Turned: outline, bore, keyway, cross holes | 117 | 130, 140, 154..156, 159, 160, 177, 189, 197, 261, 262, 284, 302, 303, 305, 358, 372, 403, 405, 406, 415..417, 422, 431, 433, 452, 474, 523, 534, 543, 561, 607, 619, 624, 625, 627, 629, 630, 632..636, 660, 662, 704, 706, 708, 710..716, 719, 723, 724, 728, 731, 733, 754, 755, 760..762, 765, 767, 769, 773, 779-2, 782, 785, 787, 790..792, 795, 826, 832, 836, 837, 843, 855, 861, 867, 874, 879-C, 883, 886-A, 886-B, 886-C, 886-E, 887-B, 887-C, 906-A, 918-E, 919-K, 926, 934-A, 934-B, 946, 947, 954, 955, 965, 966, 969, 970-D, 970-E, 973-B, 977-E, 977-F, 977-H, 978-E |
+| Flat and straight | Plates, bars, channels, strips: the solids and holes of the kit with a bevel | 247 | 101..105, 108, 111, 112, 114, 116, 117, 119..129, 133..139, 161, 163..169, 181..183, 185..188, 202, 203, 206, 212, 213, 221, 223, 225, 227, 231..236, 241-R, 242, 244, 251, 271..273, 281, 282, 312, 351..354, 357, 362..367, 371, 373, 375, 414, 453, 454, 457, 458, 461, 463, 471..473, 475, 476, 502..510, 512, 513, 521, 551..559, 572..574, 576, 578, 581, 601-R, 602..606, 608, 609, 613, 614, 617, 618, 651, 652, 658, 663, 664, 666, 667, 669, 670, 681..687, 701..703, 709, 718-A, 718-B, 720, 732, 743, 745, 759, 766, 772, 779-3, 779-4, 781, 784, 802..804, 806, 825, 844, 845, 848, 854-A, 854-B, 856-A, 856-B, 856-C, 856-D, 865, 866, 875, 887-D, 890-A, 890-B, 890-C, 891-A, 895-C, 901, 902-A, 902-B, 902-C, 902-D, 903..905, 907-S, 918-C, 918-D, 919-A, 919-B, 919-C, 919-D, 919-E, 921..925, 927, 928, 933-B, 933-C, 935, 936-A, 936-B, 937-A, 937-B, 937-C, 937-D, 942-R, 944, 945-A, 945-B, 945-C, 952, 953, 956, 959..963, 967, 968-C, 970-A, 974-B, 977-B, 977-C, 977-D, 978-C, 978-D, 978-F, 978-G, 979-B |
+<!-- /scripts -->
+
+- **Springs** are drawn as plain tubes in the kit: take length and diameter from there.
+- **Teeth** are drawn as a few blocks or a plain disc: tooth counts are in the sub-assembly's page.
+- **Look first:** render each script family once on a sheet before making the rest. If a visible plate looks like a plain box, move it to the nearest Astra run.
+
+## Not settled
+
+- Whether scripted beams and channels look good enough beside the cast parts; the big ones the player stands next to are CH-101, 102, 202, 221 and 227.
+- Threads: modelled on large screws the player winds in by hand, or a normal map throughout.

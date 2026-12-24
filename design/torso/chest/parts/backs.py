@@ -4,7 +4,7 @@ from kit import Page, Piece, Placed, Sub, box, prism, rod
 from front import cell, plane, deep, thin, less, square, screw, hole, neg, hung, X, Y, Z
 
 P = []; T, U = .020, .023                                     # skin; skin and rubber
-LEFT = {**dict.fromkeys(("b1", "b2", "b3"), "e1"), **dict.fromkeys(("b4", "b5"), "e2"), **dict.fromkeys(("b6", "b7", "b8"), "e3")}
+LEFT = {"b1": "e1", "b2": "e1", "b5": "e2", "b3": "e4", "b4": "e4", "b8": "e5", "b6": "e3", "b7": "e3"}
 def add(pn, name, page, solids, job, joint, holds, way, cut=(), at=((0, 0, 0),), handed=False, **k):
     k = {"mat": "frame", **k}; base, _, use = pn.partition("@"); P.append(Piece(base+("-R" if handed else "")+(f"@{use}" if use else ""), name, page, solids, job, joint, holds, way, cut, at, **k))
     l = Piece(base+"-L" if handed else f"{base}@l{use}", name, LEFT[page], solids, job, joint, holds, way, cut, at, **{**k, "label": False}); l.placed = [Placed(l, (-o[0], o[1], o[2]), (-1, 1, 1)) for o in at]; P.append(l)
@@ -54,15 +54,17 @@ S_, B_ = "stand", "torque wrench"
 PAGES = [
  Page("b1", "Frame", "lay out", S_, "Lay out the frame of the right back plate first.", "The plate's outline in bars, like a ladder with one bent side", waits=[]),
  Page("b2", "Frame screws", B_, S_, "Screw the frame together first.", "Seven screws, sunk into the edges"),
- Page("b3", "Hook arm", "lift on, wrench", S_, "Bolt on the hook arm first.", "A thick arm sticks out at the top: this carries everything"),
- Page("b4", "Catch and crown", B_, S_, "Bolt on the catch and the crown plate first.", "A bronze tooth under the arm, a leaning plate on top"),
  Page("b5", "Rubber", "press on", S_, "Press on the rubber first.", "Knock on it: no ring"),
+ Page("b3", "Hook arm", "lift on, wrench", S_, "Bolt on the hook arm first.", "A thick arm sticks out at the top: this carries everything"),
+ Page("b8", "Foot", "screw in by hand", S_, "Screw in the foot arm first.", "One rubber foot to lean on the frame"),
+ Page("b4", "Catch and crown", B_, S_, "Bolt on the catch and the crown plate first.", "A bronze tooth under the arm, a leaning plate on top"),
  Page("b6", "Skins", "lay on", S_, "Lay on the three skins first.", "Three clean plates, two thin joints"),
  Page("b7", "Skin screws", B_, S_, "Screw the skins tight from inside first.", "The joints close; nothing shows outside"),
- Page("b8", "Foot", "screw in by hand", S_, "Screw in the foot arm first.", "One rubber foot to lean on the frame"),
- Page("e1", "Left frame", B_, S_, "Build the frame of the left back plate first.", "The same bars, turned over", waits=["b8"]),
- Page("e2", "Left catch, crown, rubber", "press on, wrench", S_, "Fit the left catch, crown plate and rubber first.", "Four bolts and four pieces of rubber"),
- Page("e3", "Left skins", B_, S_, "Fit the left skins and foot first.", "Its own three skins; now there is a pair"),
+ Page("e1", "Left frame", "lay out, wrench", S_, "Build the frame of the left back plate first.", "The same bars, turned over", waits=["b7"]),
+ Page("e2", "Left rubber", "press on", S_, "Press the rubber onto the left frame first.", "Four pieces, one page"),
+ Page("e4", "Left hook arm", "lift on, wrench", S_, "Bolt on the left hook arm, catch and crown plate first.", "The same thick arm with its bronze tooth"),
+ Page("e5", "Left foot", "screw in by hand", S_, "Screw in the left foot arm first.", "The rubber foot looks the other way"),
+ Page("e3", "Left skins", B_, S_, "Screw on the three left skins first.", "Its own three skins; now there is a pair"),
  Page("m1", "Hook on the pair", "crane", "lift down", "Hook on both back plates first.", "Both drop together; two bronze teeth fall into the beam", kind="move", extra=60)]
 SUB = Sub("backs", "Back plates (both)", (935, 949), (-2.41, 2.41, -1.51, -.75, 12.59, 15.15), PAGES, P, view=(28, 18))
 if __name__ == "__main__":

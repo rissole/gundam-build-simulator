@@ -225,7 +225,7 @@ G = [Page("blocks", "Back hoop and guide blocks", "press and slide", b, "Slide t
      Page("posts", "Headrest", "push down", b, "Push the headrest onto its posts first.", "Click, click, click: eleven heights.", extra=15),
      Page("tongues", "Tongues", "snap", b, "Snap a tongue onto each strap first.", "Four steel tongues, all alike.", waits=["guide", "lap"]),
      Page("buckle", "Buckle", "stack and bolt", b, "Close the buckle first.", "Box, spring, plate with four pins, button, cover. Press it: the pins sink."),
-     Page("suit", "Suit socket", "plug", b, "Fit the suit socket under the pan first.", "A socket by your left knee, a loose lead to the floor.", waits=["pan", "front"]),
+     Page("suit", "Suit socket", "plug", b, "Fit the suit socket under the pan first.", "A socket by your left knee, a loose lead to the floor.", waits=["panbar", "front"]),
      Page("sit", "Sit down", "sit and buckle", b, "Sit in the seat and click in all four tongues.", "Four clicks. Lean forward slowly and the reel lets you; throw yourself forward and it doesn't. Press the button, and all four fall away.", waits=["buckle", "posts", "suit", "drop"], kind="test", extra=60),
      Page("carry", "Into the cockpit", "carry", "floor", "Lay the straps on the pad and carry the seat to the cockpit.", "Over the sill, upright, right to the back, then down.", kind="carry", extra=40),
      Page("bolt", "Floor screws", "bolts", "floor", "Bolt the seat to the cockpit's floor first.", "Four screws through round windows in the rails. Your place.")]

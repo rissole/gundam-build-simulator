@@ -178,13 +178,24 @@ def page(name, w, h, cards, extra=None):
 def shot(job):
     fn, a = job; p = globals()[fn](*a); return p.im.resize((p.w, p.h), Image.LANCZOS)
 def cards(jobs):
-    with Pool(6) as pool: return pool.map(shot, jobs, chunksize=1)
+    with Pool(int(os.environ.get("JOBS", 6))) as pool: return pool.map(shot, jobs, chunksize=1)
 
 D, U = K.FLOOR_DOWN, K.FLOOR_UP
+def real(name, last=None, leave=()):
+    """The real pieces of one sub-assembly in parts/, up to the end of page `last`."""
+    sys.path.insert(0, os.path.join(HERE, "parts")); s = __import__(name).SUB; ids = [g.id for g in s.pages]; n = ids.index(last) if last else len(ids)
+    return [f for q in s.pieces if ids.index(q.page) <= n and q.page not in leave for r in q.placed for f in r.faces()]
 def step(i):
     w, h = 500, 392; p = Panel(w, h); V = lambda az=32, el=20, s=58, at=(250, 292), t=(0, .5, 12.4): G.View(az, el, s, at, t)
+    if i in (-3, -2):                                          # every panel up to the bare skeleton is drawn from its real pieces
+        v = V(32, 17, 76, (235, 312), (0, .5, U)); hnd = (2.30, 1.75, U+1.25) if i == -2 else None
+        p.draw(floor(U)+rams(U)+real("base", *(("cross",) if i == -3 else ("kerb",)))+person(1.95, 1.9, U, 90 if i == -3 else 0, hnd)+(pendant(hnd, U, (2.75, .45)) if hnd else []), v)
+        t = "A  An empty lift and the first beams" if i == -3 else "A  The base grows; then send it down"
+        if hnd: p.arrow(v((-1.95, .6, 12.5)), v((-1.95, .6, 11.4)))
+    if i == -1:
+        v = V(35, 20, 66, (250, 300), (0, .3, 12.4)); p.draw(floor(D)+real("base")+real("mounts")+real("skeleton", "back", ("tiebuild", "ties", "railbuild"))+person(-.35, .25, 12.40, 200), v); t = "B  The skeleton grows round you"
     if i == 0:
-        v = V(32, 17, 47, (250, 330), (0, .5, U)); hnd = (2.95, 3.35, U+1.25); p.draw(floor(U)+rams(U)+frame()+person(2.7, 3.5, U, 0, hnd)+pendant(hnd, U), v); p.arrow(v((-2.3, .6, 13.6)), v((-2.3, .6, 12.1))); t = "1  Send the bare frame down"
+        v = V(148, 14, 50, (250, 338), (0, .5, U)); p.draw(floor(U)+rams(U)+real("base")+real("mounts")+real("skeleton", None, ("tiebuild", "ties"))+real("neck")+real("dock")+person(1.0, -2.1, U, 180), v); p.arrow(v((2.5, .6, 12.0)), v((2.5, .6, 13.5))); t = "C–1  Up, bare: build the core's dock, then down"
     if i == 1:
         v = V(148, 20, 58, (250, 275), (0, -.3, 12.4)); p.draw(floor(D)+frame()+sockets(.55)+root_bolts(.45)+person(1.75, -2.55, D, 180), v)
         for s in (1, -1): p.arrow(v((s*3.75, 0, 14.9)), v((s*3.15, 0, 14.9)))
@@ -213,7 +224,7 @@ def step(i):
         v = V(32, 13, 47, (250, 338), (0, .5, U)); hnd = (2.95, 3.35, U+1.25); p.draw(floor(U)+rams(U)+whole(0)+person(2.7, 3.5, U, 0, hnd)+pendant(hnd, U), v); p.arrow(v((-3.2, .6, 12.0)), v((-3.2, .6, 13.9))); t = "12–13  Up it comes; covers and belly plates on"
     p.say(14, 12, t, 18, bold=True); return p
 def build():
-    im = cards([("step", (i,)) for i in range(9)]); page("chest-build.jpg", 1536, 1212, [((8+i % 3*510, 8+i//3*400), c) for i, c in enumerate(im)])
+    im = cards([("step", (i,)) for i in range(-3, 9)]); page("chest-build.jpg", 1536, 1612, [((8+i % 3*510, 8+i//3*400), c) for i, c in enumerate(im)])
 
 def explode():
     p = Panel(1536, 1180); v = G.View(33, 17, 98, (740, 560), (0, .8, 13.5))
@@ -228,7 +239,7 @@ def explode():
     N(v, (0, .3, 16.95), 905, 40, "Top and collar", "closes the chest round the neck")
     N(v, (3.6, 0, 14.75), 215, 330, "Shoulder sockets ×2", "the arms hang here", "ra")
     N(v, (2.1, -3.4, 14.95), 250, 250, "Back plates ×2", "plain; stop at the backpack's rails", "ra")
-    N(v, (.35, .75, 11.32), 700, 815, "Bare frame", "stands on the lift from the start", "ra")
+    N(v, (.35, .75, 11.32), 700, 815, "Bare frame", "grows on the lift from one beam", "ra")
     N(v, (-.95, 2.08, 13.6), 1090, 470, "Ties ×2", "close the frame in front of the cockpit")
     N(q, (.45, .6, 14.75), 262, 630, "Cockpit", "rolls in on its own four wheels", "ra")
     N(q, (1.6, 1.2, 13.7), 160, 750, "Seat, sticks,\npedals", "", "ra")
