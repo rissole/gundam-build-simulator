@@ -11,9 +11,9 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | F1 [upper-body interfaces](../../../torso/upper-body-interfaces.md) | Build Sequence | **on main** (batch 1) | `9a8e15c3` | |
 | F2 chest concept sheets | Look | user: "Chest 1B", 3.8 m deep; belly plates A and vents A stand. Side views of the sheets are out of date | `f86154c5` | T1 |
 | [T1](T1.md) chest at 3.8 m deep: shared numbers | Build Sequence | on main, recheck "merge": Y -1.50..+2.30, frame, cockpit, dock, shoulders and waist joint unmoved. Look's three pages, `final-assembly-plan.md` and the mannequin still say 2.85 m | `6a9ba3b4` | |
-| [CH1](CH1.md) how the chest is built, rig and controls | Build Sequence | running on `swarm/CH1` | | then the user's page |
+| [CH1](CH1.md) how the chest is built, rig and controls | Build Sequence | done: `design/torso/chest/direction.md`, in-floor lift, ride the cockpit in; fixes being rechecked, page drafted | `591e3009` | recheck, then the user |
 | [BP1](BP1.md) heroic backpack | Look | user: "Backpack A", tall boosters; back vents dropped | `c8af872d` | |
-| [BP2](BP2.md) the tall boosters: fit, build, opening, controls | Build Sequence | running on `swarm/BP1` | | then the user's page |
+| [BP2](BP2.md) the tall boosters: fit, build, opening, controls | Build Sequence | done: `design/torso/backpack/direction.md`; fixes being rechecked, page drafted. Open: swivel past 4 degrees hits its frame; the whole core can't ride out with the boosters open; boosters must be finished before the arms | `843d9b89` | recheck, then the user |
 | F3 [space study](F3-space.md) | Workshop | **on main** (batch 1) | `9a8e15c3` | |
 | F5 where the rest of the parts go | Workshop | closed: the user rejected refilling. Counts reused by F6 | `d44b95c0` | |
 | [F6](F6.md) room for the whole robot from the start | Workshop | [design](F6-storage.md) on main: the hall goes 12.8 m deeper through its back wall. Slice 1 reviewed as sound; fixes to the later armour rows not rechecked: review them again with slices 3 and 4, on T1's and BP1's sizes | `d2c94b42` | |
@@ -25,7 +25,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | P2 power core: build and controls | Build Sequence | approved by the user, except the rear door | on main | |
 | [P3](P3.md) core with a hinged pressure door | Build Sequence | user accepts the door; pad gone (crane yoke hooks into the ring's empty upper notches), forged lever. Turn 2 running: breakdown, rig packet, two Astra briefs. New picture on the user's page, no answer needed | `a4c8f11a` | |
 | L2 turning the leg over | Integration | accepted, on main (batch 2); four small refusals go to L1b slice 2 | `a394415c` | |
-| [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | trip now worked by hand, which showed three real faults, fixed: walkways go up after the cradle and carry the player, one stuck high, bolts hidden by the ring. Second review and GitHub running. After merge, Build Sequence updates `build-steps.csv` and `leg-components-detailed.csv` (four bolts, shield on the cradle, stays rear up) | `b6407be8` | review; the user, if the walkways count as changed |
+| [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | accepted: second review "merge", tests green. Batch 4: main merged in, checklist written, `stage_sequence_test` running. After merge, Build Sequence updates `build-steps.csv` and `leg-components-detailed.csv` (four bolts, shield on the cradle, stays rear up) | `4d51b602` | the stage check |
 | L4–L9 | Integration | waiting | | L3, then the plan's order; L4 onwards needs F6's first build slice |
 
 ## Slots on this Mac
