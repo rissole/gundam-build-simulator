@@ -99,7 +99,7 @@ CRADLE = ([2.212, 2.30, 2.70, 3.06, 3.20, 3.54, 3.85, 4.21, 4.46], [-.654, -.43,
 # Four of the cradle's eight bolts, those the walkways see best. The user has yet to choose
 # between them, all eight, and another way of fitting them (L3-plan.md decision 1).
 CRADLE_BOLTS = ["H-36140__002", "H-36140__004", "H-36140__006", "H-36140__008"]
-CRADLE_SECURED = [f"engine_cradle/bolt_{n + 1}" for n in range(len(CRADLE_BOLTS))]
+CRADLE_SECURED = ["engine_cradle"] + [f"engine_cradle/bolt_{n + 1}" for n in range(len(CRADLE_BOLTS))]
 REAR_UP = (dict(machine="leg_rail", state=dict(lifted=True, roll=180)), "Roll the leg rear up first.")
 CLAMPS = [f"clamp_{n}/bolt_1" for n in range(1, 5)]
 KNEE_PAGE = dict(title="Retain the knee axle", milestone="fork_secured", before="joint_restraints",
@@ -160,13 +160,13 @@ PLATES = {
     # the front stays and plate, the grab rails and the rear.
     "outer_calf_stay": dict(part="LG-482-L", bolts=["H-24090"], requires=["spar", *FLANGE], group="shin_frame", cells=CALF_STAY, step="A13", waits_on=[]),
     "inner_calf_stay": dict(part="LG-483-L", bolts=["H-24090"], requires=["spar", *FLANGE, *CLAMPS], group="shin_frame", cells=CALF_STAY, step="A14", waits_on=[]),
-    "inner_shell": dict(part="LG-415-L", bolts=["S-36140"], requires=["inner_calf_stay/bolt_1", "inner_calf_stay/bolt_2", *CRADLE_SECURED], group="calf_armour_shell",
+    "inner_shell": dict(part="LG-415-L", bolts=["S-36140"], requires=[*CRADLE_SECURED, "inner_calf_stay/bolt_1", "inner_calf_stay/bolt_2"], group="calf_armour_shell",
                         cells=([1.65, 1.90, 2.15, 2.45, 2.907, 3.967, 4.30, 4.591], [-.352, -.20, .10, .308, .65, .986, 1.101]), step="A17", waits_on=["K09", "E03", "E06"],
                         state=(dict(machine="shin_latches", state=dict(shut=4)), "Close every harness clamp latch first.")),
     "inner_hatch": dict(part="LG-460-B", bolts=[], requires=[f"inner_shell/bolt_{n}" for n in range(1, 5)], group="", cells=([2.907, 3.10, 3.75, 3.967], [.308, .65, .986]), step="A20", waits_on=[]),
     "inner_hatch_pin": dict(part="LG-461", node="LG-461__002", bolts=["H-12030"], requires=["inner_hatch"], group="", cells=([2.978, 3.50, 4.014], [.936, 1.034]), step="A20", waits_on=[]),
     # The clamp's nose comes back through the window left open at (2.672 to 2.927, -.155 to .15).
-    "outer_shell": dict(part="LG-410-L", bolts=["S-36140"], requires=["outer_calf_stay/bolt_1", "outer_calf_stay/bolt_2", *CRADLE_SECURED], group="calf_armour_shell",
+    "outer_shell": dict(part="LG-410-L", bolts=["S-36140"], requires=[*CRADLE_SECURED, "outer_calf_stay/bolt_1", "outer_calf_stay/bolt_2"], group="calf_armour_shell",
                         cells=([1.65, 1.90, 2.15, 2.45, 2.672, 2.927, 3.967, 4.30, 4.591], [-.352, -.155, .15, .308, .65, .986, 1.101]), step="A15", waits_on=["K06", "E03", "E06"]),
     "outer_hatch": dict(part="LG-460-A", bolts=[], requires=[f"outer_shell/bolt_{n}" for n in range(1, 5)], group="", cells=([2.907, 3.10, 3.75, 3.967], [.308, .65, .986]), step="A19", waits_on=[]),
     "outer_hatch_pin": dict(part="LG-461", node="LG-461__001", turned=[0, 0, 0], bolts=["H-12030"], requires=["outer_hatch"], group="", cells=([2.978, 3.50, 4.014], [.936, 1.034]), step="A19", waits_on=[]),

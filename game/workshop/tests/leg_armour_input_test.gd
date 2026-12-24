@@ -161,7 +161,7 @@ func run() -> void:
 			if not await fit("outer_stay/"+step[1]+str(n),3):finish_as("LEG_ARMOUR_INPUT");return
 	expect(not game.model.milestone(LEG,"structural_ready"),"the leg still waits for its knee armour")
 	if not await knee():finish_as("LEG_ARMOUR_INPUT");return
-	expect(not game.model.milestone(LEG,"structural_ready") and rail_refuses("Fit the outer calf stay first."),"with the knee armour on, only the calf is missing (calf_armour_input_test)")
+	expect(not game.model.milestone(LEG,"structural_ready") and rail_refuses("Seat the engine cradle with the crane."),"with the knee armour on, the engine cradle is next (rear_up_ride_test)")
 	driver.stage_pose("floor",Vector3(8,.1,6));await frames(2)
 	for side in ["gallery_l","gallery_r"]:expect(stages.gallery_to(game.equipment.get_equipment("leg_rail"),side,0).is_empty(),"the walkways go down past the knee armour")
 	# Finished, the nineteen pieces draw as four meshes: each merge group's

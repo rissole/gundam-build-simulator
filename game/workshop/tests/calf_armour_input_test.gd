@@ -82,6 +82,11 @@ func calf() -> void:
 ## The outer shell and hatch: the hip and foot clamps hold the leg while the crane
 ## brings the shell to where a leg clamp's nose stood, and the clamps come back.
 func outer() -> bool:
+	# Since the engine cradle's trip the leg is on its hip and foot clamps; a leg given back
+	# to its leg clamps meanwhile is asked for all of it again.
+	expect(asks("outer_shell")=="gallery_l:low","only the walkway is still to set: "+asks("outer_shell"))
+	var back: String=stages.back_to_clamps(rail)
+	expect(back.is_empty(),"the leg goes back to its clamps: "+back)
 	expect(asks("outer_shell")=="headstock:grip" and crane.next_route()=="outer_shell","the manual asks for the hip clamp: "+asks("outer_shell"))
 	expect(crane._ready_error("outer_shell")=="Close the hip clamp first.","and so does the crane: "+crane._ready_error("outer_shell"))
 	var error: String=stages.head_stroke(rail,"grip")
@@ -202,9 +207,9 @@ func drawn_once() -> void:
 
 ## Supplied: everything on the leg before the calf's pages, the harness latched
 ## and every brace home, and none of the calf or the kneecap bracket.
-func supplied() -> bool:
+func supplied(tasks: Array=["shin","fork","spar","inner_cheek","engine_cradle"]) -> bool:
 	var braces=game.equipment.get_equipment("joint_restraints")
-	for task in ["shin","fork","spar","inner_cheek"]:
+	for task in tasks:
 		var error: String=stages._transfer(task)
 		if error.is_empty():
 			stages._fill(LEG,stages.hand_slots(LEG).filter(func(sid):return not on_calf(sid) and not sid.begins_with("kneecap_bracket")))
@@ -212,6 +217,8 @@ func supplied() -> bool:
 			for fixture in braces.fixtures:
 				if error.is_empty() and fixture.owner==LEG and fixture.spec.milestone==task+"_secured":error=stages.command(braces,"engage:"+fixture.id)
 		if error.is_empty():error=stages._park()
+		# The leg stays on its hip and foot clamps after the trip, as the manual leaves it.
+		if error.is_empty():error=stages.turn_front_up(rail)
 		expect(error.is_empty(),"supplied "+task+": "+error)
 		if not error.is_empty():return false
 		if task=="shin" and not (tail_stroke("in") and send_home(carrier)):return false

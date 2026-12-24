@@ -334,7 +334,7 @@ func back_to_clamps(rail: Node) -> String:
 	return head_stroke(rail,"park") if error.is_empty() and rail.headstock>rail.EPS else error
 
 ## The leg raised and rolled rear up with both walkways HIGH, for a load that lands on
-## its rear (`leg_pose` "rear_up"), and lowered front up again. The hip and foot clamps
+## its rear (`leg_pose` "rear_up"), and lowered front up again, walkways stowed. The hip and foot clamps
 ## keep it either way.
 func turn_rear_up(rail: Node) -> String:
 	var error: String=hold_by_ends(rail)
@@ -346,7 +346,7 @@ func turn_rear_up(rail: Node) -> String:
 func turn_front_up(rail: Node) -> String:
 	var error: String=""
 	for side in ["gallery_l","gallery_r"]:
-		if error.is_empty() and rail.get(side)>1:error=gallery_to(rail,side,1)
+		if error.is_empty():error=gallery_to(rail,side,0)
 	if error.is_empty() and rail.roll_deg>rail.EPS:error=jog(rail,"roll-")
 	if error.is_empty() and rail.roll_height_m>rail.EPS:error=jog(rail,"lift-")
 	return error

@@ -28,6 +28,7 @@ const NAMED=[["Raise the foot rig","foot_carrier","up",1],["Lower the foot rig",
 	["Raise the tower","leg_rail","tower_LANE",1],["Lower the tower","leg_rail","tower_LANE",-1],
 	["Move the table to the build station","leg_rail","table",2],["Move the table to the left-hip","leg_rail","table",3],["Move the table to the right-hip","leg_rail","table",2],
 	["Drive the leg cart back","leg_rail","cart",-1],["Drive the leg cart to the bay","leg_rail","cart",1],
+	["Stow the left walkway","leg_rail","walkway_l",1],["Stow the right walkway","leg_rail","walkway_r",1],
 	["Pull back the foot clamp","leg_rail","clamp",-1],
 	["Close the hip","leg_rail","hip",1],["Open the hip clamp","leg_rail","hip",-1],
 	["Raise the leg","leg_rail","lift",1],["Lower the leg with the foot clamp lift","leg_rail","lift",-1],
@@ -94,16 +95,23 @@ func judge(at: String) -> void:
 			if not rail.kit_at_end(id,way):said["%s %+d"%[id,way]]=rail.kit_error(id,way)
 	for control in [["cart",1],["cart",-1],["table",1],["table",2],["table",3],["tower_left",0],["tower_right",0]]:
 		var reason: String=rail.kit_error(control[0],control[1])
-		if "leg clamps" in reason:said["%s %d"%control]=reason
+		if "leg clamps" in reason or rail.roll_height_m>0 and control[0]=="cart":said["%s %d"%control]=reason
 	# The leg rig's turnover controls, from the first part to the dock: never an end stop's line.
 	for control in [["lift",1],["lift",-1],["walkway_l",3],["walkway_r",3]]+([["roll",1],["hip",1]] if rail._leg_at_station() else []):
 		if rail.kit_at_end(control[0],control[1]):continue
 		var name: String="rig %s %+d"%control
 		said[name]=rail.kit_error(control[0],control[1])
 		if said[name].ends_with(" instead."):_fault("%s says \"%s\", another control's end stop"%[name,said[name]],at)
+	# With a load on the hook only that load's own line is asked for.
+	if game.equipment.get_equipment("service_crane").attached_count()==0:_crane_lines(said)
+	_heard(said,at)
+
+func _crane_lines(said: Dictionary) -> void:
 	said["outer calf shell on"]=rail.receiving_error("LG-410-L__001");said["inner calf shell on"]=rail.receiving_error("LG-415-L__001")
 	said["engine cradle on"]=rail.receiving_error(CRADLE_LOAD)
 	said["left leg part on"]=rail.receiving_error("LG-100__001");said["right leg part on"]=rail.receiving_error("R-LG-100__001")
+
+func _heard(said: Dictionary, at: String) -> void:
 	for who in said:
 		var reason: String=said[who]
 		if reason.is_empty():continue
@@ -265,7 +273,6 @@ func turnover(side: String) -> void:
 			for way in [1,2,3]:
 				if not is_equal_approx(rail.kit_value(id),way-1):controls.append([rail,id,way])
 		for fixture in own:controls.append([braces,fixture.kit_id,-1 if fixture.locked else 1])
-		for way in [1,-1]:controls.append([rail,"cart",way])
 		if side=="left":controls.append_array(LOADS.map(func(uid):return ["load",uid,0]))
 		for control in controls:_follow(states[state],control,at)
 	_put(home);stages.observer=self

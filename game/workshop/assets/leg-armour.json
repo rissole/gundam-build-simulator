@@ -15722,12 +15722,13 @@
      "accepts": "lg-415-l",
      "pose_source": "LG-415-L__001",
      "requires": [
-      "inner_calf_stay/bolt_1",
-      "inner_calf_stay/bolt_2",
+      "engine_cradle",
       "engine_cradle/bolt_1",
       "engine_cradle/bolt_2",
       "engine_cradle/bolt_3",
-      "engine_cradle/bolt_4"
+      "engine_cradle/bolt_4",
+      "inner_calf_stay/bolt_1",
+      "inner_calf_stay/bolt_2"
      ],
      "label": "LG-415-L · Inner calf shell",
      "merge_group": "calf_armour_shell",
@@ -15915,12 +15916,13 @@
      "accepts": "lg-410-l",
      "pose_source": "LG-410-L__001",
      "requires": [
-      "outer_calf_stay/bolt_1",
-      "outer_calf_stay/bolt_2",
+      "engine_cradle",
       "engine_cradle/bolt_1",
       "engine_cradle/bolt_2",
       "engine_cradle/bolt_3",
-      "engine_cradle/bolt_4"
+      "engine_cradle/bolt_4",
+      "outer_calf_stay/bolt_1",
+      "outer_calf_stay/bolt_2"
      ],
      "label": "LG-410-L · Outer calf shell",
      "merge_group": "calf_armour_shell",
