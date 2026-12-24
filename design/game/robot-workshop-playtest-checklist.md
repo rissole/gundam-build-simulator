@@ -151,7 +151,7 @@ anything is built), then swap them in, then the full leg build.
     frame." → "Lower the core prop below the frame."
     New note on "Roll the frame over": "Hold E on a pin and pull the mouse down. Let go, then
     catch the next pin."
-- [x] **Ride board and dock button built (2026-12-24, branch).** The Leg cart lever and both
+- [x] **Ride board and dock button built (2026-12-24).** The Leg cart lever and both
   Tower levers are gone. Checked by real-input tests on both lanes; not played.
   - Leg cart: walk up onto the step at the cart's foot-end corner, hold E on the bar, W and S
     drive. Let go and it stops; step off on any side that is clear.
@@ -174,7 +174,7 @@ anything is built), then swap them in, then the full leg build.
 - [ ] At the bay on the left lane you walk round the foot end to the tower button (about 10 m).
   Is that a good look at the leg, or a chore?
 - [ ] Does the second press read, from the button springing up, its green lamp and "Seat"?
-- [ ] **Foot rig: buttons, lever and ring, to judge in play (2026-12-24, branch).** The three
+- [ ] **Foot rig: buttons, lever and ring, to judge in play (2026-12-24).** The three
   console levers are gone. Real-input tests cover every run for the left foot; not played.
   - [ ] The ring piece on the cradle is the roll bar the user asked for ("the tipping can be a
     roll bar"), as a 65° piece of the Foot roll's ring. Three hauls tip the foot onto the leg.
