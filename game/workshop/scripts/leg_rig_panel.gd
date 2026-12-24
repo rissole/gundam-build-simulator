@@ -12,8 +12,10 @@ extends RefCounted
 ##                plate, held; it knows the only way left
 ##   clamps_left/right ⑦ Left / Right leg clamps: a two-handed sprung handle
 ##                under the foot end of each strongback's beam, at its back
-## The turnover and the hip clamp are parked (decision B4-B7): their code and
-## commands stay, with no control. Mounts that ride a mechanism (the fork's
+##   hip          ⑧ Hip clamp: a hand wheel on a post behind its track
+##   roll         ⑨ Leg roll: the roll ring on the back of the hip clamp's
+##                column (design/legs/turnover.md)
+## With the hip and foot clamps both holding the leg, ② lifts the leg. Mounts that ride a mechanism (the fork's
 ## carriage, a walkway deck, the cart, a strongback) are posed in sync().
 const RigKit = preload("res://scripts/rig_kit.gd")
 const LANE_SIDE = {"left":-1.0,"right":1.0}
@@ -55,6 +57,11 @@ const WALKWAY_SEAT = {-1:[-.033,0.0,.548],1:[.033,0.0,.548]}
 ## loop turns back 0.55 m over the floor.
 const LINE_SHAFT = .14
 const LIFT_DROP = 5.85
+## The roll ring on the hip clamp's column: its axis's height, and the back of
+## the ring from the column's middle (leg_holder_look.gd draws the hub plate
+## behind it and the fixed spindle through it, whose arm carries the detent).
+const ROLL_HUB = Vector3(0,1.45,.46)
+const ROLL_DETENT = Vector3(-.43,.47,.13)
 
 static func build(rail) -> void:
 	var game=rail.game
@@ -123,12 +130,29 @@ static func build(rail) -> void:
 		kit.add({"id":"clamps_"+lane,"type":"throw","label":lane.capitalize()+" leg clamps","mount":beam,
 			"at":Vector3(LANE_SIDE[lane]*CLAMP_HANDLE.x,CLAMP_HANDLE.y,CLAMP_HANDLE.z),"basis":Basis(Vector3(0,0,1),Vector3(0,-1,0),Vector3(1,0,0)),
 			"radius":.16,"stand_fn":clamp_stand.bind(rail,lane),"lamp":true})
+	# ⑧ The hip clamp's wheel, turned toward the leg's ball so the clamp is seen
+	# crossing from the right and closing. Four turns take it all the way.
+	var wheel_at: Vector3=AssemblyRuntime.vec(spec.headstock.wheel.at)
+	var facing:=Basis(Vector3.UP,deg_to_rad(float(spec.headstock.wheel.yaw)))
+	kit.add({"id":"hip","type":"wheel","label":"Hip clamp","mount":rail,"at":wheel_at,"basis":facing,"post":true,"radius":.2,
+		"units_per_turn":.25,"clockwise":1.0,"range":[0.0,1.0],"settle":[0.0,1.0],"lamp":true,"stand":Vector3(wheel_at.x,.05,wheel_at.z)+facing.z*.63})
+	# ⑨ The ring turns with the leg on the clamp's column, facing the bay: the
+	# axis is the leg's, so hand and leg go round the same way.
+	var column:=_mount(rail,"HipClampMount");var ring:=_mount(rail,"LegRollMount")
+	kit.add({"id":"roll","type":"ring","label":"Leg roll","mount":ring,"at":Vector3.ZERO,"radius":.1,"speed":float(rail.ROLL_SPEED),"range":[0.0,180.0],
+		"detent":{"mount":column,"at":ROLL_HUB+ROLL_DETENT},"keep":leg_marks.bind(rail),"lamp":true,"stand_offset":Vector3(.85,0,.58)})
 	# LEG CART (approved name) stencilled on the cart's right side member,
 	# facing the table lever's side of the hangar; it rides the cart.
 	var stencil=Label3D.new();stencil.name="LegCartStencil";ride_mount.add_child(stencil)
 	stencil.text="LEG CART";stencil.font_size=40;stencil.pixel_size=.004;stencil.outline_size=0
 	stencil.modulate=Color("c8cec4");stencil.position=Vector3(2.256,.22,-1.0)-Vector3(RIDE.post.x,RIDE.y[1],RIDE.post.z);stencil.rotation.y=PI/2
 	sync(rail)
+
+## The leg on its axis, from the hip clamp's cup to the knee: what the roll
+## ring keeps in view.
+static func leg_marks(rail) -> Array:
+	var frame: Transform3D=rail.snapshot_pose(rail._state()).frame
+	return [frame*Vector3(0,8.2,0),frame*Vector3(0,4.8,0)]
 
 ## The lift's chain wheel, on the end of a shaft square to the line shaft
 ## (leg_station_look.gd draws its bevel box against the left screw's).
@@ -162,6 +186,11 @@ static func sync(rail) -> void:
 		var tail_axis: float=lerpf(axis,float(spec.tailstock.parked_axis),rail.tail_carriage)
 		var frame: Transform3D=rail.layout.cradle.spindle_frame(tail_axis,rail.roll_deg)
 		clamp_mount.global_transform=frame.orthonormalized()
+	var column: Node3D=rail.get_node_or_null("HipClampMount")
+	if column!=null:
+		var hs: Dictionary=spec.headstock
+		column.global_position=Vector3(lerpf(hs.parked_x,spec.station_x,clampf(rail.headstock/.7,0,1)),0,(float(hs.track_z[0])+float(hs.track_z[1]))/2)
+		(rail.get_node("LegRollMount") as Node3D).global_transform=column.global_transform*Transform3D(Basis(Vector3.BACK,deg_to_rad(rail.roll_deg)),ROLL_HUB)
 	var ride: Node3D=rail.get_node_or_null("LegCartRideMount")
 	if ride!=null:ride.global_position=Vector3(rail.index_x+RIDE.post.x,RIDE.y[1],rail.travel_z+RIDE.post.z)
 	var g: Dictionary=spec.galleries

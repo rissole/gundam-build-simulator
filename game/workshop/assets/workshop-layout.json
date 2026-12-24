@@ -8540,12 +8540,6 @@
         32.4
       ],
       "controls": {
-        "turnover_box": [
-          11.6,
-          0,
-          8.6
-        ],
-        "turnover_yaw": -90,
         "bogie_box_offset": [
           2.82,
           0,
@@ -8748,7 +8742,15 @@
           ],
           "half": 0.55
         },
-        "retract": 0.9
+        "retract": 0.9,
+        "wheel": {
+          "at": [
+            17.25,
+            1.05,
+            21.166
+          ],
+          "yaw": 25
+        }
       },
       "pallet": {
         "width": 1.6,

@@ -57,6 +57,7 @@ ROUTINE = (
     'leg_content_test',
     'leg_rig_controls_test',
     'leg_rig_input_test',
+    'leg_turnover_input_test',  # The left leg turned rear up and back by its hand controls (design/legs/turnover.md).
     'foot_rig_dock_input_test',  # Every foot rig run at its own speed by real input: the foot from its cradle to the leg, a lift stopped by a press, an obstacle and walking off.
     'foot_rig_home_input_test',  # The same: off the seated foot and home.
     'foot_rig_pallet_input_test',  # The same: the empty pallet fetched home.
@@ -221,6 +222,7 @@ STAGED = {
     'foot_rig_ghost_right_test': 'right_leg_build',
     'foot_rig_ghost_cradle_test': 'foot_sole',
     'leg_ride_dock_test': 'left_leg_dock',
+    'leg_turnover_input_test': 'left_leg_dock',
     'leg_ride_dock_right_test': 'right_leg_dock',
     'leg_clamp_handle_test': 'left_leg_dock',
     'leg_clamp_handle_right_test': 'right_leg_dock',

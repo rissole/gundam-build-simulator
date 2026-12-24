@@ -33,6 +33,9 @@ const TABLE_SPEED = .8
 const RELEASE_SPEED = 2.5
 const CARRIAGE_SPEED = 1.3
 const QUILL_SPEED = .3
+## The leg is far heavier than the empty foot clamp: metres of lift chain for
+## one metre of leg, against one for the clamp.
+const LEG_GEAR = CARRIAGE_SPEED/LIFT_SPEED
 const HEAD_SPEED = .25
 const GALLERY_SPEED = .35
 const LEVER_GATE_HEIGHT = .64
@@ -56,7 +59,7 @@ const MANUAL_COMMANDS = ["headstock:grip","headstock:park","support:under","supp
 ## The kit handles (leg_rig_panel.gd) and the rail actions each one runs: a jog
 ## lever's or chain's [positive, negative], the cart's [W, S], a dock button's
 ## [up, down]; a selector, a grab handle or a clamp handle its own.
-const KIT = {"lift":["carriage+","carriage-"],"cart":["travel+","travel-"],"tower_left":["rise+","rise-"],"tower_right":["rise+","rise-"]}
+const KIT = {"lift":["carriage+","carriage-"],"roll":["roll+","roll-"],"cart":["travel+","travel-"],"tower_left":["rise+","rise-"],"tower_right":["rise+","rise-"]}
 ## A rider is swept this far above the step they stand on.
 const RIDER_LIFT = .02
 ## Exact mechanical stops only.
@@ -210,7 +213,7 @@ func _strongback_gallery() -> String:return "gallery_l" if lane=="left" else "ga
 func _gallery_error(side: String, stop: int) -> String:
 	# The leaf cuts line up with the struts only with the bogie home on the table.
 	if side==_strongback_gallery() and stop!=0 and not on_table():return "Drive the leg cart back onto the table first."
-	if stop==2 and (absf(roll_deg-180)>EPS or roll_height_m<_lift_max()-EPS):return "Roll the leg to 180 and raise it before HIGH."
+	if stop==2 and (absf(roll_deg-180)>EPS or roll_height_m<_lift_max()-EPS):return "Raise the leg and roll it rear up first."
 	return ""
 
 ## Tailstock strokes: in, away, open. Each runs to its end. The tap runs
@@ -238,7 +241,7 @@ func _tail_error(kind: String) -> String:
 		"in":
 			if engaged_now:return "Pull back the foot clamp instead."
 			if _leg_at_station():
-				if roll_deg!=0 or roll_height_m!=0:return "Lower the turnover first."
+				if roll_deg!=0 or roll_height_m!=0:return "Lower the leg with the foot clamp lift first."
 				if not hold_now and not _pallet_seated():return "Seat the foot on the foot rig first."
 				return ""
 			# A carried leg away from the station keeps its pallet at HOLD:
@@ -275,7 +278,7 @@ func _head_error(kind: String) -> String:
 		if headstock>=1-EPS:return "Open the hip clamp instead."
 		# The empty hand at the station waits for a leg with its beam.
 		if not _leg_at_station():return "Fit the upper-leg beam first." if at_station() and not _mounted() else "Bring a leg to the build station first."
-		if roll_deg!=0 or roll_height_m!=0:return "Lower the turnover first."
+		if roll_deg!=0 or roll_height_m!=0:return "Lower the leg with the foot clamp lift first."
 		if not _spar_fitted():return "Fit the upper-leg beam first."
 		return ""
 	if headstock<=EPS:return "Close the hip clamp first."
@@ -290,11 +293,16 @@ func controls() -> Array[Dictionary]:
 	return result
 
 ## The handle a manual row uses, and the way it must go (decision A6: a cued
-## handle glows only once it can move that way). Parked mechanisms (turnover,
-## hip clamp) have none.
+## handle glows only once it can move that way).
 func _row_control(objective: Dictionary) -> Array:
 	var command: String=str(objective.get("command",""))
 	match command:
+		"headstock:grip":return ["hip",1]
+		"headstock:park":return ["hip",-1]
+		"lift:up":return ["lift",1]
+		"lift:down":return ["lift",-1]
+		"roll:180":return ["roll",1]
+		"roll:0":return ["roll",-1]
 		"support:under":return ["clamp",1]
 		"support:away","support:open":return ["clamp",-1]
 		"carriage:lower":return ["lift",-1]
@@ -331,7 +339,9 @@ func control_action(action: String) -> String:
 	match _base(action):
 		"rise+","rise-":return "kit:tower_"+lane
 		"travel+","travel-":return "kit:cart"
-		"carriage+","carriage-":return "kit:lift"
+		"carriage+","carriage-","lift+","lift-":return "kit:lift"
+		"roll+","roll-":return "kit:roll"
+		"headstock":return "kit:hip"
 		"tailstock":return "kit:clamp"
 		"lever":return "kit:table"
 		"gallery_l":return "kit:walkway_l"
@@ -372,6 +382,12 @@ func _dock_first() -> String:
 	elif absf(index_x-_lane_x())<=EPS:next=["cart",1]
 	return _first("Dock the leg in the hip first.",next[0],next[1])
 
+## Held at both ends, the leg hangs on the portal's screws and the hip clamp's
+## ram: the lift's chain raises and lowers the leg then, and the empty foot
+## clamp otherwise. W is up and S is down either way.
+func _leg_on_heads() -> bool:return _heads_gripping() and _leg_at_station()
+func _kit_actions(id: String) -> Array:return ["lift+","lift-"] if id=="lift" and _leg_on_heads() else KIT.get(id,[])
+
 func kit_error(id: String, direction: int) -> String:
 	if id.begins_with("tower_"):return _tower_kit_error(id,direction)
 	if direction==0:
@@ -379,6 +395,7 @@ func kit_error(id: String, direction: int) -> String:
 		for d in _directions(id):
 			# A selector's own notch is no way to go.
 			if (id=="table" or id.begins_with("walkway_")) and is_equal_approx(kit_value(id),float(d-1)):continue
+			if id=="hip" and kit_at_end(id,d):continue
 			var reason: String=kit_error(id,d)
 			if reason.is_empty():return "" if kit_aboard(id) else "Step onto the leg cart first."
 			if kit_at_end(id,d):reasons.append(reason)
@@ -404,6 +421,10 @@ func kit_error(id: String, direction: int) -> String:
 		return action_error("clamps")
 	match id:
 		"clamp":return _clamp_kit_error(direction)
+		"hip":
+			if kit_at_end(id,direction):return ""
+			var ready: String=_ready_error("headstock")
+			return ready if not ready.is_empty() else _head_error("grip" if direction>0 else "park")
 		"table":
 			var x: float=_kit_notch_x(direction-1)
 			if absf(x-index_x)<=EPS and table_goal<0:return ""
@@ -414,7 +435,7 @@ func kit_error(id: String, direction: int) -> String:
 			if absf(float(get(side))-stop)<=EPS and gallery_goal.is_empty():return ""
 			var error: String=action_error(side)
 			return error if not error.is_empty() else _gallery_error(side,stop)
-	var action: String=KIT[id][0 if direction>0 else 1]
+	var action: String=_kit_actions(id)[0 if direction>0 else 1]
 	if jog==action and not jog_done:return ""
 	var error: String=action_error(action)
 	if not error.is_empty():return error
@@ -475,7 +496,7 @@ func _directions(id: String) -> Array:
 ## The reason an end stop gives (only clacks: the kit shows no toast there).
 func _end_reason(action: String) -> String:
 	return {"carriage+":"Lower the foot clamp lift instead.","carriage-":"Raise the foot clamp lift instead.","travel+":"Drive the leg cart to the table instead.",
-		"travel-":"Drive the leg cart to the bay instead."}.get(action,"")
+		"travel-":"Drive the leg cart to the bay instead.","lift+":"Lower the leg instead.","lift-":"Raise the leg instead.","roll+":"Roll the leg front up instead.","roll-":"Roll the leg rear up instead."}.get(action,"")
 
 func kit_at_end(id: String, direction: int) -> bool:
 	match id:
@@ -483,7 +504,11 @@ func kit_at_end(id: String, direction: int) -> bool:
 			if direction>0:return tail_latched and absf(tail_quill-float(spec.tailstock.quill.engaged))<=EPS
 			if tail_latched:return absf(tail_quill-float(spec.tailstock.quill.hold))<=EPS and not _tail_error("open").is_empty()
 			return tail_quill<=EPS
-		"lift":return tail_carriage>=1-EPS if direction>0 else tail_carriage<=EPS
+		"hip":return headstock>=1-EPS if direction>0 else headstock<=EPS
+		"lift":
+			if _leg_on_heads():return roll_height_m>=_lift_max()-EPS if direction>0 else roll_height_m<=EPS
+			return tail_carriage>=1-EPS if direction>0 else tail_carriage<=EPS
+		"roll":return roll_deg>=180-EPS if direction>0 else roll_deg<=EPS
 		"cart":return absf(travel_z-(float(spec.bay_z) if direction>0 else float(spec.home_z)))<=EPS and jog!=KIT.cart[0 if direction>0 else 1]
 		"clamps_left","clamps_right":return _lane_of(id)==lane and (direction>0)==(kit_value(id)>=.5)
 	return false
@@ -501,7 +526,7 @@ func _clamp_kit_error(direction: int) -> String:
 			var lift: String=action_error("carriage-")
 			return lift if not lift.is_empty() else "Lower the foot clamp lift first."
 		if tail_latched:return _tail_error("in") if absf(tail_quill-float(q.hold))<=EPS else ""
-		return _tail_error("in") if not _pallet_seated() or not _leg_at_station() else ("Lower the turnover first." if roll_deg!=0 or roll_height_m!=0 else "")
+		return _tail_error("in") if not _pallet_seated() or not _leg_at_station() else ("Lower the leg with the foot clamp lift first." if roll_deg!=0 or roll_height_m!=0 else "")
 	if not tail_latched:return "" if tail_quill>EPS else "Push the foot clamp in first."
 	var at_hold: bool=tail_quill<=float(q.hold)+EPS
 	if absf(tail_quill-float(q.engaged))<=EPS:
@@ -513,11 +538,11 @@ func _clamp_kit_error(direction: int) -> String:
 func kit_rate(id: String, rate: float) -> void:
 	if not KIT.has(id):return
 	if is_zero_approx(rate):
-		if jog in KIT[id]:set_jog("")
+		if jog in _kit_actions(id):set_jog("")
 		return
 	var direction: int=1 if rate>0 else -1
 	if _lane_of(id)!="" and _lane_of(id)!=lane:return
-	var action: String=KIT[id][0 if direction>0 else 1]
+	var action: String=_kit_actions(id)[0 if direction>0 else 1]
 	if jog!=action:set_jog(action)
 	jog_rate=absf(rate)
 
@@ -528,12 +553,14 @@ func kit_set(id: String, closed: bool) -> String:
 	if error.is_empty() and _switches(id,1 if closed else -1):error=request("next_leg")
 	return request("clamps") if error.is_empty() else error
 
-func kit_status(id: String) -> String:return "stop" if KIT.has(id) and jog in KIT[id] and (lane==_lane_of(id) or _lane_of(id).is_empty()) and jog_settled() else ""
+func kit_status(id: String) -> String:return "stop" if jog in _kit_actions(id) and (lane==_lane_of(id) or _lane_of(id).is_empty()) and jog_settled() else ""
 
 func kit_value(id: String) -> float:
 	match id:
 		"clamp":return tail_quill/float(spec.tailstock.quill.engaged)
-		"lift":return tail_carriage
+		"hip":return headstock
+		"lift":return tail_carriage+roll_height_m*LEG_GEAR/(float(spec.tailstock.parked_axis)-float(spec.lying_y))
+		"roll":return roll_deg
 		"cart":return travel_z-float(spec.home_z)
 		"tower_left","tower_right":return 1.0 if _lane_of(id)==lane and engaged and _mounted() else 0.0
 		# Closed (1) or open: what was asked for, not how far the clamps have got.
@@ -553,8 +580,16 @@ func kit_value(id: String) -> float:
 func _kit_notch_x(notch: int) -> float:
 	return [_parking_x(),float(spec.station_x),float(spec.lanes.left)][clampi(notch,0,2)]
 
-## The handle's position: the fork chases it through its guarded sweep.
+## The handle's position: the fork, or the hip clamp behind its wheel, chases it
+## through its guarded sweep.
 func kit_goal(id: String, value: float) -> void:
+	if id=="hip" and jog.is_empty() and tail_plan.is_empty():
+		var at: float=clampf(value,0.0,1.0)
+		if head_goal<0 and at!=headstock:load_geometry.invalidate()
+		head_goal=at if at!=headstock else -1.0
+		if head_goal<0:blocked_reason=""
+		_sync_moving()
+		return
 	if id!="clamp" or not jog.is_empty() or not tail_plan.is_empty():return
 	var q: Dictionary=spec.tailstock.quill
 	var goal: float=clampf(value*float(q.engaged),0.0,float(q.engaged))
@@ -572,14 +607,17 @@ func kit_select(id: String, notch: int) -> String:
 
 ## One lamp per mechanism, on its handle: green at a stop, red while held up.
 func kit_lamp(id: String) -> int:
-	var running: bool=KIT.has(id) and jog in KIT[id] and (lane==_lane_of(id) or _lane_of(id).is_empty())
+	var running: bool=jog in _kit_actions(id) and (lane==_lane_of(id) or _lane_of(id).is_empty())
 	if running and not blocked_reason.is_empty():return -1
 	if running and not jog_done:return 0
 	match id:
 		"clamp":
 			if quill_goal>=0:return 0
 			return 1 if tailstock_state()!="moving" else 0
-		"lift":return 1 if tail_carriage<=EPS or tail_carriage>=1-EPS else 0
+		"hip":
+			if head_goal>=0:return 0 if blocked_reason.is_empty() else -1
+			return 1 if headstock<=EPS or headstock>=1-EPS else 0
+		"lift","roll":return 1 if kit_at_end(id,1) or kit_at_end(id,-1) else 0
 		"cart":return 1 if absf(travel_z-float(spec.home_z))<=EPS or absf(travel_z-float(spec.bay_z))<=EPS else 0
 		"table":return 1 if table_goal<0 and notches().any(func(n):return absf(float(n.x)-index_x)<=EPS) else 0
 		"walkway_l","walkway_r":
@@ -614,19 +652,19 @@ func _quill_tick(delta: float) -> void:
 func manual_commands() -> Array:return MANUAL_COMMANDS
 func command_label(action: String, _task: String = "") -> String:
 	if action.begins_with("gallery_"):return "set it to "+action.get_slice(":",1).to_upper()
-	return {"headstock:grip":"close it","headstock:park":"open it","support:under":"push it in","support:away":"pull it back","support:open":"open it",
+	return {"headstock:grip":"turn the wheel clockwise","headstock:park":"turn the wheel back","support:under":"push it in","support:away":"pull it back","support:open":"open it",
 		"carriage:lower":"haul it down with S","carriage:raise":"run it up with W",
-		"lift:up":"raise it","lift:down":"lower it","roll:180":"roll to 180","roll:0":"roll to 0",
+		"lift:up":"run it up with W","lift:down":"haul it down with S","roll:180":"roll it rear up","roll:0":"roll it front up",
 		"table:hip":"move it to the "+_detent_label(_lane_x()),"travel:bay":"ride it to the bay","rise":"raise it","clamps:release":"pull the handle down",
 		"lower":"lower it","travel:home":"ride it to the table","table:build":"move it to the "+_detent_label(float(spec.station_x)),"clamps:grab":"pull the handle down","clamps:grab_right":"pull the handle down",
 		"next_leg":"right","table:park":"push it to the "+_detent_label(_parking_x())}.get(action,"")
 func manual_subject(objective: Dictionary) -> String:
 	var command: String=objective.get("command","")
 	if command.begins_with("support:"):return "Foot clamp"
-	if command.begins_with("carriage:"):return "Foot clamp lift"
+	if command.begins_with("carriage:") or command.begins_with("lift:"):return "Foot clamp lift"
 	if command.begins_with("headstock:"):return "Hip clamp"
 	if command.begins_with("gallery_"):return ("Left" if command.begins_with("gallery_l") else "Right")+" walkway lever"
-	if command.begins_with("lift:") or command.begins_with("roll:"):return "Turnover"
+	if command.begins_with("roll:"):return "Leg roll"
 	if command in ["rise","lower"]:return "Tower"
 	if command=="clamps:grab_right":return "Right leg clamps"
 	if command.begins_with("clamps:"):return lane.capitalize()+" leg clamps"
@@ -678,7 +716,7 @@ func action_effect(action: String) -> Dictionary:
 	if action.begins_with("kit:"):
 		var id: String=action.trim_prefix("kit:")
 		if id.begins_with("clamps_"):return action_effect("next_leg")
-		return action_effect({"clamp":"tailstock","lift":"tailstock","table":"lever","walkway_l":"gallery_l","walkway_r":"gallery_r","cart":"travel+","tower_left":"rise+","tower_right":"rise+"}.get(id,id))
+		return action_effect({"clamp":"tailstock","hip":"headstock","roll":"roll+","lift":"lift+" if _leg_on_heads() else "tailstock","table":"lever","walkway_l":"gallery_l","walkway_r":"gallery_r","cart":"travel+","tower_left":"rise+","tower_right":"rise+"}.get(id,id))
 	action=_base(action)
 	var keys: Array = []
 	match action:
@@ -792,7 +830,7 @@ func _ready_error(action: String) -> String:
 	action=_base(action)
 	if action not in HOLDS and action not in DRAGS and action not in TAPS:return "Unknown leg rig control."
 	if action==jog or drag.get("kind","")==action:return ""
-	var retarget: bool=(action=="clamps" and service_goal>=0) or (action=="lever" and table_goal>=0) or (action=="tailstock" and quill_goal>=0)
+	var retarget: bool=(action=="clamps" and service_goal>=0) or (action=="lever" and table_goal>=0) or (action=="tailstock" and quill_goal>=0) or (action=="headstock" and head_goal>=0)
 	if moving and not retarget:return "Wait for the leg rig to stop."
 	return game.equipment.busy_reason("rail",equipment_id)
 
@@ -803,7 +841,7 @@ func action_error(action: String) -> String:
 	action=_base(action)
 	match action:
 		"lift+","lift-","roll+","roll-":
-			if not _loaded():return "Turn over a leg only."
+			if not _leg_at_station():return "Bring a leg to the build station first."
 			var reason: String=game.equipment.busy_reason("source_roll",equipment_id)
 			if not reason.is_empty():return reason
 		"rise-":
@@ -815,7 +853,7 @@ func action_error(action: String) -> String:
 			if tail_latched or tail_quill>EPS:return "Open the foot clamp first."
 			if action=="carriage-":
 				if not _leg_at_station():return "Dock the foot first."
-				if roll_deg!=0 or roll_height_m!=0:return "Lower the turnover first."
+				if roll_deg!=0 or roll_height_m!=0:return "Lower the leg with the foot clamp lift first."
 				if not _pallet_seated():return "Seat the foot on the foot rig first."
 		"tailstock":return _tail_error(tap_stroke())
 		"headstock":return _head_error(head_tap())
@@ -839,8 +877,8 @@ func _clamp_error() -> String:
 		if _loaded():return _dock_first()
 		return _first("Move the table to the build station first.","table",2) if on_table() else _first("Drive the leg cart back onto the table first.","cart",-1)
 	if _loaded():
-		if roll_deg!=0 or roll_height_m!=0:return "Lower the turnover first."
-		# The hip clamp is parked (no rear work): a carried leg is released only at the hip.
+		if roll_deg!=0 or roll_height_m!=0:return "Lower the leg with the foot clamp lift first."
+		# With the hip clamp parked, a carried leg is released only at the hip.
 		if not _heads_gripping():return _dock_first() if headstock<=EPS else gripping_refusal()
 	return ""
 
@@ -1348,6 +1386,9 @@ func access_error(owner: String) -> String:
 	return ""
 
 func undo(owner: String) -> Dictionary:
+	# The hip clamp holds the leg by its beam.
+	if owner==active_assembly and headstock>EPS and not game.model.assemblies[owner].history.is_empty() and game.model.assemblies[owner].history.back().slot=="spar":
+		return {"handled":true,"error":"Open the hip clamp to take off the upper-leg beam."}
 	if owner==receiver and not game.model.assemblies[owner].history.is_empty():
 		var sid: String=game.model.assemblies[owner].history.back().slot
 		if sid==active_assembly and engaged and _mounted():
