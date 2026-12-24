@@ -10,7 +10,8 @@ extends "res://tests/kit/harness.gd"
 ##    with the foot rig at ten poses of its three mechanisms (FOOT_RIG_POSES),
 ##    where its visible meshes are checked for floating again too, and with
 ##    the Foot cradle at both ends of its travels (rolled, toe carriage at STOW
-##    and JOINED, prop up, jaws open and closed). A rig named in REQUIRED must
+##    and JOINED, prop up, jaws open and closed, clamp beams half way and all
+##    the way up). A rig named in REQUIRED must
 ##    declare those pieces: its structure cannot go back to undeclared meshes
 ##    that this check would skip.
 ## 2. Every visible mesh of the rigs: a group of touching pieces (within 2 cm)
@@ -29,8 +30,10 @@ const PlatformKit = preload("res://scripts/platform_kit.gd")
 ## structure table, design/game/rig-redesign/foot.md; the leg rig: its holding
 ## equipment, leg.md, which leg_holder_look_test walks in its other states; the
 ## hip rig, hip.md, which hip_rig_look_test walks in its other states).
-const REQUIRED := {"foot_jig":["head_grout","head_base","head_column","head_gusset_w","head_rail_w","head_rail_e",
-	"head_block_w0","head_plate","ring_stator","ring_rotor","yoke_hub","yoke_web","yoke_wing_w","yoke_cross","yoke_gusset_w","beam_w","beam_e",
+const REQUIRED := {"foot_jig":["head_grout","head_base","head_column","head_gusset_w","roll_bracket","roll_hose0_0","roll_hose1_7","head_rail_w","head_rail_e",
+	"head_block_w0","head_plate","ring_stator","ring_rotor","yoke_hub","yoke_web","yoke_wing_w","hinge_tube","horn_w","horn_e","horn_gusset_w","horn_pin_e","tail_stop_w","tail_pad_e","beams_union","beams_line0_0","beams_line1_2",
+	"beams_shelf","beams_shelf_gusset","beams_bulkhead","beams_hose0_0","beams_hose1_3",
+	"yoke_cross","hinge_lug_w0","hinge_lug_e1","ram_web_w","ram_shelf_e","ram_base_w","ram_swivel_e","ram_hose_w_0","ram_barrel_w","ram_rod_e","rear_toggle_gusset","yoke_gusset_w","beam_w","beam_e",
 	"beam_haunch_w","beam_haunch_e","beam_rail_w","beam_rail_e","stow_stop_w","stow_stop_e","jaw_slide_w0","jaw_slide_e1","jaw_bar_w","jaw_bar_e",
 	"rear_jaw_w0","rear_jaw_e1","jaw_plunger","clamp_hanger_w0","clamp_shaft_w","clamp_shaft_e","clamp_arm_jaw_w","clamp_arm_yoke_e","clamp_rod_w","clamp_rod_e","clamp_crank",
 	"carriage_gearbox","lead_screw","screw_bearing","toe_block_w0","toe_block_e1","toe_upstand_w","toe_tube_n","toe_tube_s","toe_nut",
@@ -67,15 +70,16 @@ func run() -> void:
 	await frames(2)
 	await leg_rig_poses(rail,roots.leg_rig)
 	var jig=game.equipment.get_equipment("foot_jig")
-	var was: Array=[jig.roll_deg,jig.carriage,jig.prop_y,jig.fold]
+	var was: Array=[jig.roll_deg,jig.carriage,jig.prop_y,jig.beams_deg]
 	var stops: Dictionary=jig.spec.prop.stops
-	for pose in [["rolled 90, toe carriage at STOW, prop up, jaws closed",90.0,float(jig.spec.carriage.offsets.stow),float(stops.values().max()),1.0],
-			["toe carriage JOINED, jaws open",0.0,0.0,0.0,0.0]]:
-		jig.roll_deg=pose[1];jig.carriage=pose[2];jig.prop_y=pose[3];jig.fold=0.0;jig._pose()
+	for pose in [["rolled 90, toe carriage at STOW, prop up, jaws closed",90.0,float(jig.spec.carriage.offsets.stow),float(stops.values().max()),1.0,0.0],
+			["toe carriage JOINED, jaws open",0.0,0.0,0.0,0.0,0.0],
+			["clamp beams half way up",0.0,float(jig.spec.carriage.offsets.stow),0.0,0.0,45.0],["clamp beams up",0.0,float(jig.spec.carriage.offsets.stow),0.0,0.0,90.0]]:
+		jig.roll_deg=pose[1];jig.carriage=pose[2];jig.prop_y=pose[3];jig.beams_deg=pose[5];jig._pose()
 		for id in ["clamps","toe"]:jig.kit_pose(id,pose[4])
 		await frames(1)
 		kit_chains("foot_jig",roots.foot_jig,pose[0])
-	jig.roll_deg=was[0];jig.carriage=was[1];jig.prop_y=was[2];jig.fold=was[3];jig._pose()
+	jig.roll_deg=was[0];jig.carriage=was[1];jig.prop_y=was[2];jig.beams_deg=was[3];jig._pose()
 	await frames(2)
 	var floating: Dictionary={}
 	for rig in roots:floating[rig]=float_check(rig,roots[rig])

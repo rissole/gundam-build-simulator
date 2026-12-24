@@ -359,7 +359,7 @@ reaches south of the portal (z 6.80).
 2. After T06 the new **empty-pallet crane trip** lifts pallet #1 off the foot rig
    by its lift lugs and sets it on the pallet rest beside the right-foot store. The
    foot rig waits at the dispatch with its sole support bare at HANDOVER and the
-   jig's beams folded.
+   Foot cradle's clamp beams tipped up.
 3. The **right-foot crane trip** lifts pallet #2 and the foot by the lift lugs and
    lands them on the sole support. Gates: fork empty, sole support bare. The
    capture shoots the back bolts.

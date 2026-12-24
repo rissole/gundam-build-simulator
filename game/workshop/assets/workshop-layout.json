@@ -4131,7 +4131,8 @@
           "distance": 1.13
         },
         "receiver_support": "arm_cassette",
-        "receiver_contact": true
+        "receiver_contact": true,
+        "crossing_equipment": "foot_jig"
       },
       "left_pauldron": {
         "title": "Left pauldron",
@@ -13780,7 +13781,7 @@
         "id": "foot_kit_table",
         "parent": "",
         "position": [
-          11.75,
+          11.67,
           0.4,
           3.8
         ],
@@ -23197,15 +23198,41 @@
       ]
     },
     "beams": {
-      "x": 0.7525,
+      "x": 0.75,
       "y": -0.47,
       "z": [
         1.75,
         6.2
       ],
       "size": [
-        0.095,
+        0.09,
         0.16
+      ],
+      "hinge": [
+        0.86,
+        2.1
+      ],
+      "tip_speed": 11.25,
+      "ram_x": [
+        1.1,
+        0.94
+      ],
+      "horn": [
+        0.81,
+        1.72,
+        1.86,
+        2.16
+      ]
+    },
+    "ring": {
+      "radius": 0.47,
+      "depth": 0.24,
+      "drive": [
+        0.075,
+        1.54,
+        1.69,
+        0.156,
+        0.54
       ]
     },
     "rear_jaws": {
@@ -23231,7 +23258,7 @@
       "speed": 0.15,
       "tolerance": 0.002,
       "size": [
-        1.585,
+        1.58,
         0.12,
         0.36
       ],
@@ -23340,7 +23367,7 @@
     ],
     "kit_table": {
       "center": [
-        11.75,
+        11.67,
         0.4,
         3.8
       ],

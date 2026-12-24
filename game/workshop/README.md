@@ -105,6 +105,24 @@ walks each to the floor at both ends of every travel; `foot_rig_test` reads ever
 piece on the roll frame against the foot's collision boxes and against sole
 pallet #1 at HANDOVER, so a new piece under or beside the beams must clear both.
 
+**Clamp beams.** The cradle's beam frame (`ClampBeams`: cross member, both
+beams, jaws, toe carriage and the handles on them) tips up to 90° about a hinge
+tube on the yoke (`foot_jig.beams.hinge`, y 0.86, z 2.10) on two cylinders, by
+its own jog lever on the roll head's east face (`beams_deg`, 8 s a stroke,
+`tip_transform()`). It rises only empty, upright, open and with the toe
+carriage stowed, once the foot has left the cradle for the sole support; the
+armour, the foot rig's lift and the crane at the foot rig wait for it up; it
+comes down only with nothing between the beams, and moves neither way while
+the crane is down over the foot rig or holds a load there (`_beams_error`,
+`foot_between_beams`, `_crane_error`). A crane trip that passes over the cradle
+names it as `crossing_equipment` and will not start until the beams are down
+(`crossing_error`; the right arm's trip to the arm rig). The solids ride the
+drawn frame at every angle, and the obstruction hold names the clamp beam.
+`clamp_beams_lower_test` follows the right leg's lowering row and the crane at
+the foot rig. `clamp_beams_test` sweeps every drawn piece through the tip against
+the foot, pallet, foot rig, roll head and kit table
+(`tests/kit/piece_clearance.gd` measures drawn pieces as convex solids).
+
 **Leg holding equipment look.** `scripts/leg_holder_look.gd` draws the leg rig's
 strongbacks, bay towers and hip clamp, and the joint braces. `leg_cradle.gd` keeps the
 solids (its `UNDRAWN` kinds) and calls `pose(records)` with each new pose;

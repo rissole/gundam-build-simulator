@@ -68,9 +68,9 @@ func _excluded(body: WorkshopPart) -> Array[RID]:
 ## Refusals say what is carried and what it hits, with the next action.
 func _refusal_names() -> void:
 	var body: WorkshopPart=game.components.held_body
-	var clamp: Node=game.equipment.get_equipment("foot_jig").solids.filter(func(solid):return str(solid.name).begins_with("ClampBeam")).front()
+	var clamp: Node=game.equipment.get_equipment("foot_jig").solids.filter(func(solid):return str(solid.name).begins_with("ClampBeamCollision")).front()
 	var named: String=Names.blocked(game.model,body,{"collider":clamp})
-	expect(named=="Outer rear rail hits the rear clamp. Try from another side.","a clamp beam is named in the refusal (got '%s')"%named)
+	expect(named=="Outer rear rail hits the clamp beam. Try from another side.","a clamp beam is named in the refusal (got '%s')"%named)
 	var twin: String=Names.blocked(game.model,body,{"collider":body})
 	expect(twin=="Outer rear rail hits the other outer rear rail. Try from another side.","two of the same part read 'the other' (got '%s')"%twin)
 	var place: String=Names.work_place(game.model,"forefoot")

@@ -25175,7 +25175,7 @@
         },
         {
           "title": "Clamp the foot",
-          "goal": "Lower the foot clamp lift, push the foot clamp in, then back the foot rig off and send it home.",
+          "goal": "Lower the foot clamp lift, push the foot clamp in, then back the foot rig off and send it home. Then lower the clamp beams.",
           "slots": [],
           "objectives": [
             {
@@ -25212,6 +25212,11 @@
               "op": "operate",
               "machine": "foot_carrier",
               "command": "lift:home"
+            },
+            {
+              "op": "operate",
+              "machine": "foot_jig",
+              "command": "beams:down"
             }
           ],
           "view": "components",
@@ -25253,6 +25258,12 @@
                         "state": {
                           "bolted": false,
                           "stop": 0
+                        }
+                      },
+                      {
+                        "machine": "foot_jig",
+                        "state": {
+                          "beams": "down"
                         }
                       }
                     ]

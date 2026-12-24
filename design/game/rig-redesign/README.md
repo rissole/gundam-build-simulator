@@ -32,7 +32,7 @@ User: "Go with your recommendations, except C2 … D2 … Otherwise I approve ot
 |---|---|
 | A1–A7 | As recommended: hand-follow grabs (wheels view-locked); STOP cut; table and walkway gates kept, hand-follow; one lamp per mechanism; no camera kick; **every handle glows when cued, one rule** (replaces the 2026-10-28 exceptions); captive screws stay taps |
 | B1, B2 | Yes: three foot rig levers (lift, drive, turn); the crane lifts pallet #1 straight off the Foot clamp and the foot rig goes home at T05 |
-| B3 | A, in the foot look pass; first try the beams swinging down beside the pallet. **Look pass (2026-12-23): neither fits pallet #1, not built; needs a new choice** ([finding](foot.md#look-pass-finding-2026-12-23-neither-fold-fits-pallet-1)) |
+| B3 | **Decided and built (2026-12-23): the clamp beams tip up on end** about a hinge on the roll head's yoke, on their own "Clamp beams" lever ([as built](foot.md), "Tip-up clamp beams, as built"). The first choice (A, the beams swinging down beside the pallet) did not fit pallet #1. |
 | B4–B7 | Split foot clamp (fork grab plus a carriage lift lever); one clamp lever per strongback replaces NEXT LEG; park the turnover and hip clamp controls (code stays); try the walkway resting at STOW |
 | B8, B10 | **Superseded: there is no cylinder jig** (see below) |
 | B9 | Cut the heavy module rig's UP/STOP/DOWN; hide INSERT until both legs dock |

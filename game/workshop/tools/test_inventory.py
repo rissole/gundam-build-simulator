@@ -6,6 +6,8 @@ ROUTINE = (
     'assembly_render_lifecycle_test',
     'centered_carry_test',
     'chest_content_test',
+    'clamp_beams_test',  # The Foot cradle's tip-up clamp beams: interlocks, drawn pieces through the tip, R03 and the lowering by real input.
+    'clamp_beams_lower_test',  # The right leg's lowering row stays open, ghosted and cued, until the beams are down.
     'connection_discovery_test',
     'crane_gantry_test',
     'crane_policy_test',
@@ -221,6 +223,8 @@ STAGED = {
     'manual_pickup_cue_test': 'foot',
     'placement_approach_test': 'foot',
     'sole_placement_test': 'foot_sole',
+    'clamp_beams_test': 'foot_sole',
+    'clamp_beams_lower_test': 'right_leg_build',
     'platform_kit_test': 'foot',
     'rig_support_chain_test': 'foot',
     'rig_handle_models_test': 'foot',

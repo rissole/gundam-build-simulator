@@ -498,6 +498,8 @@ func action_error(action: String) -> String:
 		var destination = action.get_slice(":",1)
 		if destination not in STATIONS:return "Unknown crane location."
 		if destination != "park":
+			var crossing_error := _crossing_error()
+			if not crossing_error.is_empty():return crossing_error
 			var rail_error = _receiver_error()
 			if not rail_error.is_empty():return rail_error
 		if not raised:return "Raise the crane before travelling to another location."
@@ -1143,6 +1145,8 @@ func _waiting(key: String) -> bool:
 ## connection's prerequisites, then its source equipment (the arm cassette must be at the station).
 func _ready_error(key: String) -> String:
 	var spec: Dictionary = tasks[key]
+	var crossing: String = _crossing_error(spec)
+	if not crossing.is_empty():return crossing
 	# A receiver may hold back starting a delivery without refusing one under way.
 	var receiver: Node = game.equipment.get_equipment(spec.get("receiver_equipment",""))
 	if receiver != null and receiver.has_method("start_error"):
@@ -1191,6 +1195,13 @@ func apply(data: Dictionary) -> void:
 func _station_title(at: String) -> String:
 	if at == "park":return TITLES[at]
 	return Layout.place_title(place_of(at))
+
+## Why a machine standing under a route (its crossing_equipment) keeps the
+## trip from starting, rather than holding the load part way.
+func _crossing_error(route: Dictionary = {}) -> String:
+	var spec: Dictionary = config.spec if route.is_empty() else route
+	var crossing := game.equipment.get_equipment(spec.get("crossing_equipment","")) as CraneParticipant
+	return "" if crossing==null else crossing.crossing_error(spec.load_uid)
 
 ## Whether a route's receiver accepts its load now; the active route by default.
 func _receiver_error(route: Dictionary = {}) -> String:

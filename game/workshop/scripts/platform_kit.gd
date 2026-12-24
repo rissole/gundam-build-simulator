@@ -103,6 +103,10 @@ func _add(role: String, mesh: Mesh, xf: Transform3D) -> void:
 		var surface := SurfaceTool.new();surface.begin(Mesh.PRIMITIVE_TRIANGLES);_surfaces[role] = surface
 	_surfaces[role].append_from(mesh,0,xf)
 
+## A piece is its bounding box. A tube also says it is `round` (about the
+## box's y) and a shaped plate keeps its `outline` (the prism's own frame,
+## points and width), for checks that measure between drawn pieces
+## (tests/kit/piece_clearance.gd).
 func _piece(id: String, xf: Transform3D, size: Vector3, carried_by: String, role: String) -> void:
 	_pieces.append({"id":id,"xf":xf,"size":size,"carried_by":carried_by,"role":role})
 
@@ -132,6 +136,7 @@ func tube(id: String, a: Vector3, b: Vector3, radius: float, role: String, carri
 	var xf := Transform3D(Basis(x,y,z),(a+b)/2)
 	_add(role,_meshes[key],xf)
 	_piece(id,xf,Vector3(radius*2,length,radius*2),carried_by,role)
+	_pieces[-1]["round"] = true
 
 ## A tube along a polyline. Segment `anchor` is carried by `carried_by`; the
 ## others hang from their neighbour toward it (bent from one tube).
@@ -161,6 +166,7 @@ func prism(id: String, outline: PackedVector2Array, xf: Transform3D, width: floa
 	_add(role,surface.commit(),xf)
 	var center := Vector3((lo.x+hi.x)/2,(lo.y+hi.y)/2,0)
 	_piece(id,xf*Transform3D(Basis.IDENTITY,center),Vector3(hi.x-lo.x,hi.y-lo.y,width),carried_by,role)
+	_pieces[-1]["outline"] = {"xf":xf,"points":outline,"width":width}
 
 static func _tri(surface: SurfaceTool, points: Array, normal: Vector3, half: Vector2 = Vector2.ONE) -> void:
 	if (points[1]-points[0]).cross(points[2]-points[0]).dot(normal) > 0:points.reverse()

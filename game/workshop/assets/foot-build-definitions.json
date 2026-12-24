@@ -4756,14 +4756,7 @@
      ],
      "pose_source": "FA-402__001",
      "label": "Heel cover",
-     "merge_group": "heel-cover",
-     "requires_state": {
-      "machine": "foot_jig",
-      "state": {
-       "rear_clamps_closed": false
-      }
-     },
-     "state_refusal": "Open the rear clamps first."
+     "merge_group": "heel-cover"
     },
     "FA-405__001": {
      "accepts": "fa-405",
@@ -4927,14 +4920,7 @@
      ],
      "pose_source": "FA-401-L__001",
      "label": "Upper foot plate",
-     "merge_group": "upper-plate",
-     "requires_state": {
-      "machine": "foot_jig",
-      "state": {
-       "rear_clamps_closed": false
-      }
-     },
-     "state_refusal": "Open the rear clamps first."
+     "merge_group": "upper-plate"
     },
     "FA-405__005": {
      "accepts": "fa-405",
@@ -5051,24 +5037,7 @@
      ],
      "pose_source": "FA-400__001",
      "label": "Toe cap",
-     "merge_group": "toe-cap",
-     "requires_state": {
-      "all": [
-       {
-        "machine": "foot_jig",
-        "state": {
-         "rear_clamps_closed": false
-        }
-       },
-       {
-        "machine": "foot_jig",
-        "state": {
-         "carriage": "stow"
-        }
-       }
-      ]
-     },
-     "state_refusal": "Open the clamps, stow the carriage."
+     "merge_group": "toe-cap"
     },
     "FA-405__009": {
      "accepts": "fa-405",
@@ -5187,14 +5156,7 @@
      ],
      "pose_source": "FA-403-L__001",
      "label": "Inner ankle guard",
-     "merge_group": "inner-guard",
-     "requires_state": {
-      "machine": "foot_jig",
-      "state": {
-       "rear_clamps_closed": false
-      }
-     },
-     "state_refusal": "Open the rear clamps first."
+     "merge_group": "inner-guard"
     },
     "FA-405__013": {
      "accepts": "fa-405",
@@ -5312,14 +5274,7 @@
      ],
      "pose_source": "FA-404-L__001",
      "label": "Outer ankle guard",
-     "merge_group": "outer-guard",
-     "requires_state": {
-      "machine": "foot_jig",
-      "state": {
-       "rear_clamps_closed": false
-      }
-     },
-     "state_refusal": "Open the rear clamps first."
+     "merge_group": "outer-guard"
     },
     "FA-405__017": {
      "accepts": "fa-405",
@@ -9555,6 +9510,44 @@
      "diagram_views": [
       {
        "title": "Open the rear clamps",
+       "sources": [],
+       "context": [],
+       "offsets": {},
+       "direction": [
+        1,
+        1,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      }
+     ],
+     "completed_by": {
+      "owner": "foot",
+      "slot": "FA-402__001"
+     }
+    },
+    {
+     "title": "Raise the clamp beams",
+     "goal": "Clear the foot for its armour.",
+     "slots": [],
+     "objectives": [
+      {
+       "op": "operate",
+       "machine": "foot_jig",
+       "command": "beams:up"
+      }
+     ],
+     "view": "components",
+     "context_sources": [],
+     "step": "R03",
+     "diagram_views": [
+      {
+       "title": "Raise the clamp beams",
        "sources": [],
        "context": [],
        "offsets": {},

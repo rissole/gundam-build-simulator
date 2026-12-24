@@ -260,11 +260,24 @@ One fresh boot (~4 s). It poses the real leg rig, foot rig, foot carrier, heavy
 module rig, gantry hooks, access fronts and crane trips in each state the
 look-demo foot, legs and hip pass through. It measures coarse inflated envelope
 boxes against the solids with shape queries. Rows below the 0.5 m margin fail,
-apart from the proposals P1–P3 in the
-[clearance audit](../../../design/game/equipment-clearance-2026-12-20.md), which
-print as `DEFER` and are held by a ratchet
-(`tests/equipment_clearance_deferred.json`, worst clearance per rule, member
-family, envelope and state family): a new or worse entry fails. After a
+apart from named rules in `_deferral`, which print as `DEFER` and are held by a
+ratchet (`tests/equipment_clearance_deferred.json`, worst clearance per rule,
+member family, envelope and state family): a new or worse entry fails. The
+proposals P1–P3 of the
+[clearance audit](../../../design/game/equipment-clearance-2026-12-20.md) are
+resolved and defer nothing. One rule is in force, a known shortfall decided with
+the design:
+- **B3 raised clamp beams** (user approval 2026-12-23,
+  [as built](../../../design/game/rig-redesign/foot.md#tip-up-clamp-beams-built-2026-12-23)):
+  raised, the Foot cradle's beam frame stands 0.46–0.48 m from the coarse foot
+  shell and 0.37–0.41 m from pallet #2's box (drawn pieces: 361 mm and 250 mm).
+  It covers only the tipping solids (`ClampBeam`, `ClampBeamCross`,
+  `ToeCarriageBar`), those two boxes, and the foot on the foot rig at dispatch
+  or the right foot's crane landing: 7 entries, worst 0.37. The test itself
+  proves the guard: the beams 5 cm nearer are worse than the ratchet, and the
+  same row from another solid, box or state is a plain failure.
+
+ After a
 deliberate change, rewrite it with `WRITE_CLEARANCE_RATCHET=1` and review the
 diff. The moving leg holder is also checked against the floor, table and fixed
 solids, and one swept check runs the empty holder's real `motion_error` from

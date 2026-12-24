@@ -221,10 +221,10 @@ func can_receive(assembly: String) -> bool:
 
 ## The crane sets a foot on the empty carrier at dispatch, and lifts it off again only there.
 func receiving_error(uid: String = "", _destination: String = "") -> String:
-	if carrying(null,uid):return "" if path<=EPS and withdrawal<=EPS and not moving else "Return the receiving carrier to dispatch first."
+	if carrying(null,uid):return _crane_beams_error() if path<=EPS and withdrawal<=EPS and not moving else "Return the receiving carrier to dispatch first."
 	if path<=EPS and _fork_holds():return "Recover the sole pallet first."
 	if path<=EPS and _rig_pallet()==1:return "Stow the empty pallet first."
-	if can_receive(uid):return ""
+	if can_receive(uid):return _crane_beams_error()
 	# At dispatch, name the sole support's or the leg rig's next step.
 	var rail=_rail()
 	if spec.assignments.has(uid) and path<=EPS and withdrawal<=EPS and park>EPS and not moving and handoff.is_empty():return _first("Raise the foot rig first.","lift+")
@@ -242,7 +242,21 @@ func source_error(uid: String = "") -> String:
 	# A second Down took it into the pit.
 	if path<=EPS and withdrawal<=EPS and park>EPS and not carrying():return _first("Raise the foot rig first.","lift+")
 	if carrying() or not at_handover():return "Return the empty foot rig to dispatch first."
-	return ""
+	return _crane_beams_error()
+
+## The crane lands a foot on the foot rig, and lifts a pallet off it, between
+## the Foot cradle's clamp beams: only while they stand up out of the way.
+func _crane_beams_error() -> String:
+	var jig=game.equipment.get_equipment("foot_jig")
+	return "" if jig==null or jig.beams_stop()=="up" else "Raise the clamp beams first."
+
+## A pallet, and the foot on it, is wider than the gap between the clamp
+## beams: it comes home from the leg rig, and passes between HANDOVER and
+## TRAVEL, only while they stand up. The bare sole support fits between them.
+func _beams_error() -> String:
+	var jig=game.equipment.get_equipment("foot_jig")
+	if jig==null or jig.beams_stop()=="up":return ""
+	return "Raise the clamp beams first." if carrying() or holds_pallet() else ""
 
 ## A crane still attached to the foot it set down holds the carrier at dispatch.
 func validate_crane(_crane_state: Dictionary, _model: AssemblyModel, state: Dictionary = {}) -> Array[String]:
@@ -547,7 +561,10 @@ func jog_error(action: String) -> String:
 		"lift+":
 			if path<=EPS and park>EPS:return _rise_error()
 			if seat:return _recover_error() if withdrawal>.5+EPS else ""
-			if path<=EPS:return _travel_error()
+			if path<=EPS:
+				var error := _travel_error()
+				if not error.is_empty():return error
+			if path<1-EPS:return _beams_error()
 		"lift-":
 			if seat:return _first("Back the foot rig off the pallet first.","drive-") if withdrawal<.5-EPS else ""
 			if path>1+EPS:return _first("Drive the foot rig home first.","drive-")

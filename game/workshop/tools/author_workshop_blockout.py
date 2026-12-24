@@ -1317,9 +1317,18 @@ def foot_jig(data):
     The jaws and beams stand off the FA-02 frame (fa02-identity-switch-plan.md
     §6): the closed rear and toe jaws JAW_GAP off the rear and forefoot rails'
     outer faces, the beams BEAM_GAP outside the sole carriers and pads and no
-    wider than sole pallet #1, whose lift lugs rise beside them at handover. The
-    carriage's JOINED and BUILD stops are unchanged; STOW keeps STOW_CLEARANCE
-    off the FA-02 toe cap, which reaches 0.26 m further forward than FA-01's."""
+    wider than sole pallet #1, whose lift lugs rise LUG_GAP beside them at
+    handover. The carriage's JOINED and BUILD stops are unchanged; STOW keeps
+    STOW_CLEARANCE off the FA-02 toe cap, which reaches 0.26 m further forward
+    than FA-01's.
+
+    The clamp beams tip up on end about a hinge on the head's yoke (rig
+    redesign foot.md, B3): `hinge` is its line (world y, z), `tip_speed` the
+    degrees a second, `ram_x` each ram's plane out from the centreline (west,
+    east) and `horn` the box of each yoke horn with its ram (world y0, y1, z0,
+    z1). `ring` is the slewing ring on the head's heel-side face: its radius
+    and depth, and its drive on top (half width, world y0, y1, and z0, z1
+    ahead of the face)."""
     dz=FOOT_DZ
     home=[LIMB_X,r(SOLE_Y+.8),r(6.3+dz)]
     axis_y=r(SOLE_Y+.6)
@@ -1337,7 +1346,9 @@ def foot_jig(data):
     rear_jaw_x=round(reach+JAW_GAP+jaw_size[0]/2,3)
     toe_jaw_x=round(half_width(FORE_RAILS)+JAW_GAP+jaw_size[0]/2,3)
     beam_in=half_width(SOLE_PARTS)+BEAM_GAP
-    beam_out=data["rail"]["pallet"]["width"]/2
+    # The beams slide up past the pallet's lift lugs when they tip: 5 mm a side.
+    LUG_GAP=.005
+    beam_out=data["rail"]["pallet"]["width"]/2-LUG_GAP
     assert beam_out-beam_in>=.08, ("clamp beams too narrow between the sole and the pallet lugs", beam_in, beam_out)
     beam_size=[round(beam_out-beam_in,3),.16]
     beam_x=round((beam_in+beam_out)/2,4)
@@ -1364,7 +1375,13 @@ def foot_jig(data):
     return dict(home=pose(home),axis=[LIMB_X,axis_y,0],roll_speed=20,roll_tolerance=1.0,
         head=head,
         # Beam and jaw boxes in the roll frame: x across, y from the axis, z world.
-        beams=dict(x=beam_x,y=-.47,z=[r(3.45+dz),r(7.9+dz)],size=beam_size),
+        beams=dict(x=beam_x,y=-.47,z=[r(3.45+dz),r(7.9+dz)],size=beam_size,
+                   # The hinge stands 0.18 m over the beams' centreline, 0.35 m in from
+                   # their root; 90 degrees in 8 s. The west ram passes outside the toe
+                   # clamp's handle; the east one stays in, clear of the floor in a roll.
+                   hinge=[r(axis_y-.29),r(head["center"][2]+.6)],tip_speed=11.25,ram_x=[1.10,.94],
+                   horn=[r(axis_y-.34),r(axis_y+.57),r(head["center"][2]+.36),r(head["center"][2]+.66)]),
+        ring=dict(radius=.47,depth=.24,drive=[.075,r(axis_y+.39),r(axis_y+.54),.156,.54]),
         rear_jaws=dict(x=rear_jaw_x,y=rear_jaw_y,z=rear_jaw_z,size=jaw_size),
         carriage=carriage,
         prop=dict(z=r(7.0+dz),stops={"retracted":0.0,"pin_line":pin_line,"prep":r(pin_line+PROP_PREP)},
@@ -1372,7 +1389,9 @@ def foot_jig(data):
         # The roll sweep (±0.95 m about the centreline) waits for the player to step out.
         sweep=dict(half_width=1.25,z=[r(2.9+dz),r(8.3+dz)],height=2.4),
         panel=[r(LIMB_X+2.3),0,r(5.6+dz)],
-        kit_table=dict(center=[r(LIMB_X-2.35),.4,r(5.5+dz)],size=[1.0,.8,3.2]),
+        # A walkway each side (layout limits): 0.755 m off the west clamp beam
+        # cylinder's horn, 0.905 m off the cradle rack.
+        kit_table=dict(center=[r(LIMB_X-2.43),.4,r(5.5+dz)],size=[1.0,.8,3.2]),
         # Rig-base pit: room for the parked sole support and sole pallet #1
         # (|x| 1.10 for its lug pins, 3.5 m long under the foot), 1.8 m deep.
         pit=dict(x=[r(LIMB_X-1.1),r(LIMB_X+1.1)],z=[r(4.35+dz),r(8.95+dz)],depth=1.8))
@@ -1685,7 +1704,7 @@ def delivery_inputs(layout, data):
                    durations=[6,3,4.5],controls=foot_rig_post(data),contacts=[[-.43,-.8,1.13],[.43,-.8,1.13]],
                    # The bogie's chassis (width, height, length): the carrier's swept solid and
                    # the drawn bogie's envelope (foot_rig_look.gd); the sole crossbar's solid
-                   # is as wide. 1.30 wide so a clamp-beam fold clears it (rig redesign).
+                   # is as wide. 1.30 wide (rig redesign).
                    sole_pad_size=[.18,.07,.66], bogie=[1.3,.28,1.4], assembly="foot",receiver_owner="left_leg",receiver_slot="foot",
                    assignments={"foot":"left_leg","right_foot":"right_leg"},
                    sole_route=data["foot_dispatch"]["sole_route"],root_offset=[0,.8,-.7])
@@ -1913,6 +1932,8 @@ def delivery_inputs(layout, data):
     for key in ["guided_receiver","source_equipment","needs_front"]:right.pop(key)
     right.update(title="Right arm to arm rig",owner="right_arm",slot="",source_support="right_arm_store",receiver_support="arm_cassette",
         receiver_equipment="arm_cassette",receiver_contact=True,secured=dict(milestone=""),
+        # The carry down the bay passes over the Foot cradle, under the tips of its raised clamp beams.
+        crossing_equipment="foot_jig",
         source_pose=pose(data["arm_delivery"]["right_store_shoulder"]),receiver_pose=pose(arm_station),
         # Landing target over the arm parking: the approach carries it down the bay.
         **plan(data["arm_delivery"]["right_store_shoulder"],arm_station,lift=[up(3.25)],

@@ -1,1 +1,9 @@
-{}
+{
+  "B3 raised clamp beams | ClampBeamCollision | foot:foot_shell | foot on the carrier,": 0.48,
+  "B3 raised clamp beams | ClampBeamCollision | pallet_2:pallet_toe | right_foot crane trip": 0.39,
+  "B3 raised clamp beams | ClampBeamCollision | right_foot:foot_shell | right_foot crane trip": 0.48,
+  "B3 raised clamp beams | ClampBeamCrossCollision | foot:foot_shell | foot on the carrier,": 0.46,
+  "B3 raised clamp beams | ClampBeamCrossCollision | pallet_2:pallet_toe | right_foot crane trip": 0.37,
+  "B3 raised clamp beams | ClampBeamCrossCollision | right_foot:foot_shell | right_foot crane trip": 0.46,
+  "B3 raised clamp beams | ToeCarriageBarCollision | pallet_2:pallet_toe | right_foot crane trip": 0.41
+}

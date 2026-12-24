@@ -103,6 +103,7 @@ func gusset(id: String, corner: Vector3, along: Vector3, up: Vector3, a: float, 
 	var xf := Transform3D(Basis(along,up,along.cross(up)),corner)
 	_add(role,_meshes[key],xf)
 	_piece(id,xf*Transform3D(Basis.IDENTITY,Vector3(a/2,b/2,0)),Vector3(a,b,thick),carried_by,role)
+	_pieces[-1]["outline"] = {"xf":xf,"points":PackedVector2Array([Vector2.ZERO,Vector2(a,0),Vector2(0,b)]),"width":thick}
 
 ## A hazard-striped flat patch (language B2: pinch faces and floor bands
 ## only): diagonal yellow and black stripes, each `pitch` long on the patch's

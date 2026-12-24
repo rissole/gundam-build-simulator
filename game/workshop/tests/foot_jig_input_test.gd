@@ -70,7 +70,7 @@ func run() -> void:
 	jig=game.equipment.get_equipment("foot_jig")
 	var c: Dictionary=jig.spec.carriage
 	expect(jig.ring_seated() and jig.prop_stop()=="pin_line" and jig.carriage_stop()=="build" and jig.forefoot_on_carriage() and jig.toe_clamp_closed and jig.rear_clamps_closed,"foot_drives: the ring is pinned, the forefoot waits on the carriage at BUILD, both clamps shut")
-	expect(jig.controls().size()==5 and jig.controls().all(func(e):return str(e.action).begins_with("kit:")),"the jig offers its five hand controls and no panel keys")
+	expect(jig.controls().size()==6 and jig.controls().all(func(e):return str(e.action).begins_with("kit:")),"the cradle offers its six hand controls and no panel keys")
 
 	# The roll ring's stand sees what it turns past the roll head (1.2 x 1.5 m):
 	# the east clamp beam along its length and the foot on it.
@@ -202,7 +202,7 @@ func run() -> void:
 		expect(not jig.rear_clamps_closed and game.model.assemblies.foot.location=="support:foot_carrier","R02: lifted, the rear clamps break open and hand the foot to the sole support")
 		await let_go()
 	await step_off()
-	expect(stages.settle(jig).is_empty() and jig.fold==1.0,"R02: the empty beams fold into the base")
+	expect(stages.settle(jig).is_empty() and jig.beams_stop()=="down" and game.equipment.control_error(jig,"beams+").is_empty(),"R02: the empty beams stay down until their own lever tips them up (R03: clamp_beams_test)")
 	var saved: Dictionary=jig.capture()
 	expect(jig.validate(saved).is_empty(),"the jig's at-rest state validates")
 	jig.apply(saved)

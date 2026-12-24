@@ -51,7 +51,7 @@ func run() -> void:
 	game=await boot_workshop()
 	expect((await game.run_stage("left_leg_dock")).is_empty(),"later stages build the foot on the jig and drive it to the leg")
 	jig=game.equipment.get_equipment("foot_jig")
-	expect(game.model.assemblies.foot.parent=="left_leg" and not jig.foot_on_jig() and jig.fold==1.0,"the foot rides the left leg; the empty jig has folded")
+	expect(game.model.assemblies.foot.parent=="left_leg" and not jig.foot_on_jig() and jig.beams_stop()=="up","the foot rides the left leg; the empty cradle's clamp beams stand up")
 	game.free();await frames(2)
 
 	var passed=checks.all(func(check):return check.passed)

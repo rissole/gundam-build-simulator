@@ -152,11 +152,13 @@ func stage_errors(stage: String) -> Array[String]:
 			# Foot T06 brought pallet #1 home; its crane trip to the rest opens the stage.
 			_location(errors,"sole_pallet","support:foot_rig_pallet")
 			_need(errors,carrier.at_handover() and carrier.holds_pallet(),"Hold pallet #1 on the foot rig at HANDOVER.")
+			_need(errors,_equipment("foot_jig").beams_stop()=="up","Raise the clamp beams.")
 		"chest":
 			for side in ["left","right"]:_leg_secured(errors,side)
 			_holder_home(errors)
 			_need(errors,not rail.engaged,"Release the leg rig from the retained legs.")
 			_carrier_home(errors)
+			_need(errors,_equipment("foot_jig").beams_stop()=="down","Lower the clamp beams.")
 			_location(errors,"sole_pallet","support:pallet_rest")
 			_location(errors,"chest","support:chest_store")
 		"core":
@@ -581,6 +583,8 @@ func _leg_build(side: String) -> String:
 			error=jog(rail,"carriage-")
 			if error.is_empty():error=tail_stroke(rail,"in")
 			if error.is_empty():error=_carrier_jogs(carrier,["drive-","lift-","turn-","drive-","lift-"])
+			# Both feet have left the Foot cradle: its clamp beams come down for good.
+			if error.is_empty() and side=="right":error=jog(_equipment("foot_jig"),"beams-")
 			if not error.is_empty():return error
 	return ""
 
@@ -822,6 +826,7 @@ func _foot_handed_over(errors: Array[String]) -> void:
 	_need(errors,game.model.milestone("foot","complete"),"Finish the left foot.")
 	_need(errors,carrier.at_handover(),"Hold the foot on the sole support at dispatch.")
 	_need(errors,jig!=null and not jig.rear_clamps_closed and not jig.moving,"Open the rear clamps.")
+	_need(errors,jig!=null and jig.beams_stop()=="up","Raise the clamp beams.")
 
 ## Slots of the pages whose step id starts with one of `prefixes`.
 func _step_slots(owner: String, prefixes: Array) -> Array:
@@ -930,5 +935,6 @@ func _foot_sole() -> String:
 		func():return jog(carrier,"lift+"),
 		func():return command(jig,"clamps"),
 		func():return "" if game.model.assemblies.foot.location=="support:foot_carrier" else "foot: the foot cradle did not hand the foot to the sole support.",
+		func():return jog(jig,"beams+"),
 		func():return _foot_fill("foot",["A"]),
 	])

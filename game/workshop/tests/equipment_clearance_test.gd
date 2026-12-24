@@ -66,6 +66,7 @@ var rows: Array[Dictionary] = []
 var deferred_kinds: Dictionary = {}
 var deferred: Dictionary = {}
 var measured: Dictionary = {}
+var beams_nearer: Dictionary = {}
 var query := PhysicsShapeQueryParameters3D.new()
 var probe := BoxShape3D.new()
 
@@ -266,7 +267,40 @@ func _deferral(row: Dictionary) -> String:
 	# dispatch moved 1.70 m south and the fork telescopes (Revision 3.2).
 	# P2 (the gantry's hold through the rear skirts) is resolved: the grip
 	# takes the PV-100 horns in the rear outer windows (gantry grip, Part 2).
+	if _beams_up(row):return BEAMS_UP
 	return ""
+
+## B3, the Foot cradle's tip-up clamp beams: a known shortfall, decided with
+## the design. Their hinge sits above the beams, so raised they stand 0.26 m
+## toward the foot: 0.46-0.48 m from the coarse foot shell and 0.37-0.41 m from
+## pallet #2, under the 0.5 m margin. The user approved the design on
+## 2026-12-23 from the sketch that showed it. The drawn pieces clear the
+## armoured foot by 361 mm and its pallet by 250 mm (clamp_beams_test).
+## Only the tipping frame's own solids defer, against the foot shell and
+## pallet #2's toe box, while the foot stands on the foot rig at dispatch or
+## the crane lands the right foot there. Any other solid, box or state fails,
+## and so do these once nearer than the ratchet.
+const BEAMS_UP = "B3 raised clamp beams"
+const BEAMS_UP_SOLIDS = ["ClampBeamCollision","ClampBeamCrossCollision","ToeCarriageBarCollision"]
+static func _beams_up(row: Dictionary) -> bool:
+	var solid: String=row.member
+	if not solid.begins_with("foot_jig/") or not _family(solid) in BEAMS_UP_SOLIDS:return false
+	var state: String=row.state
+	if state.begins_with("foot on the carrier, path "):
+		return row.envelope=="foot:foot_shell" and float(state.get_slice("path ",1))<=1.0
+	if RegEx.create_from_string("^right_foot crane trip, leg [56] at ").search(state)!=null:
+		return row.envelope in ["right_foot:foot_shell","pallet_2:pallet_toe"]
+	return false
+
+## What `action` measures, kept out of the report and the ratchet: its
+## deferred entries and its rows.
+func _apart(action: Callable) -> Dictionary:
+	var kept: Array=[rows,deferred,deferred_kinds,measured]
+	rows=[];deferred={};deferred_kinds={};measured={}
+	action.call()
+	var found: Dictionary={"deferred":deferred,"rows":rows}
+	rows=kept[0];deferred=kept[1];deferred_kinds=kept[2];measured=kept[3]
+	return found
 
 # --- Leg rig ----------------------------------------------------------------
 
@@ -448,9 +482,9 @@ func _foot_states() -> void:
 	var carrier_rids: Array[RID]=[];preload("res://scripts/motion_sweep.gd").collect_rids(carrier,carrier_rids)
 	# Sole pallet #1 rides the sole support under the foot (foot T04).
 	carrier_rids.append_array(cradle.pallet_rids())
-	# The right foot arrives after the left foot left the jig: beams folded, sole support up.
+	# The right foot arrives after the left foot left the cradle: clamp beams up, sole support up.
 	var foot_location: String=game.model.assemblies.foot.location
-	game.model.assemblies.foot.location="support:foot_carrier";fixture.rear_clamps_closed=false;fixture.fold=1.0;fixture._pose()
+	game.model.assemblies.foot.location="support:foot_carrier";fixture.rear_clamps_closed=false;fixture.beams_deg=90.0;fixture._pose()
 	carrier.park=0.0;carrier._pose()
 	# Leg holder Revision 3.3: the right foot rides the crane on pallet #2 (its
 	# plate, pins and lift lugs travel with it; its store bodies are the load's
@@ -499,8 +533,18 @@ func _foot_states() -> void:
 			rids.append_array(cradle.hardware)
 			holder=_holder(cradle.geometry(rail.snapshot_pose(awaiting)))
 		measure("foot carrier","foot on the carrier, path %.1f"%path,[{"name":"foot","frame":carrier.pose_at(path),"boxes":boxes}],holder,rids)
+	# The B3 deferral's guard on the real pose: the raised beams 5 cm nearer
+	# the foot at dispatch (_report holds the result against the ratchet).
+	carrier.path=0.0;carrier._pose()
+	beams_nearer=_apart(func():
+		fixture.beams.position.z+=.05
+		for body in fixture.solids:
+			body.force_update_transform()
+			PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
+		measure("foot carrier","foot on the carrier, path 0.0",[{"name":"foot","frame":carrier.pose_at(0.0),"boxes":boxes}],[],carrier_rids)).deferred
+	fixture._pose()
 	carrier.path=0.0;carrier.park=1.0;carrier._pose()
-	game.model.assemblies.foot.location=foot_location;fixture._pose()
+	game.model.assemblies.foot.location=foot_location;fixture.beams_deg=0.0;fixture._pose()
 
 # --- Heavy module rig, crane and gantry --------------------------------------
 
@@ -633,8 +677,9 @@ func _report() -> void:
 	# The left foot no longer rides the crane (built on the foot jig): right foot only.
 	var expected={"leg rig":107,"gantry":6,"foot rig":4,"crane":15,"foot carrier":7,"heavy module rig":2}
 	expect(expected.keys().all(func(id):return measured.get(id,0)>=expected[id]),"every equipment family is measured in its states: "+str(measured))
-	expect(failures.is_empty(),"every look-demo envelope clears posed equipment by its margin, apart from the deferred proposals: "+str(failures.size())+" failures")
+	expect(failures.is_empty(),"every look-demo envelope clears posed equipment by its margin, apart from the deferred shortfalls: "+str(failures.size())+" failures")
 	_ratchet()
+	_beams_guard()
 	write_evidence("res://verification/equipment-clearance.json",{"scope":"coarse look-demo envelopes against posed equipment solids; no player, motion or rendered acceptance","margin":MARGIN,"deferred":deferred,"rows":rows})
 
 func _ratchet() -> void:
@@ -647,10 +692,35 @@ func _ratchet() -> void:
 	var baseline: Variant=JSON.parse_string(FileAccess.get_file_as_string(RATCHET_PATH)) if FileAccess.file_exists(RATCHET_PATH) else null
 	expect(baseline is Dictionary,"deferred-row ratchet exists: "+RATCHET_PATH)
 	if not baseline is Dictionary:return
-	var worse: Array=[]
-	for key in keys:
-		if not baseline.has(key):worse.append("new "+key+" = "+str(deferred[key]))
-		elif deferred[key]<float(baseline[key])-.005:worse.append("worse "+key+": "+str(baseline[key])+" → "+str(deferred[key]))
+	var worse: Array=_worse(deferred,baseline)
 	for key in baseline:
 		if not deferred.has(key) or deferred[key]>float(baseline[key])+.005:print("RATCHET improved (tighten with WRITE_CLEARANCE_RATCHET=1): ",key)
 	expect(worse.is_empty(),"no deferred entry is new or worse than the ratchet ("+str(keys.size())+" entries): "+str(worse))
+
+## Entries of `found` the ratchet does not hold, or holds at a larger clearance.
+static func _worse(found: Dictionary, baseline: Dictionary) -> Array:
+	var worse: Array=[]
+	var keys: Array=found.keys();keys.sort()
+	for key in keys:
+		if not baseline.has(key):worse.append("new "+key+" = "+str(found[key]))
+		elif found[key]<float(baseline[key])-.005:worse.append("worse "+key+": "+str(baseline[key])+" → "+str(found[key]))
+	return worse
+
+## The B3 deferral stays as narrow as its facts. The raised beams 5 cm nearer
+## the foot (measured in _foot_states) are worse than the ratchet; and each
+## deferred row, were it another solid, another box or another state, fails.
+func _beams_guard() -> void:
+	var baseline: Variant=JSON.parse_string(FileAccess.get_file_as_string(RATCHET_PATH)) if FileAccess.file_exists(RATCHET_PATH) else null
+	if not baseline is Dictionary:return
+	var caught: Array=_worse(beams_nearer,baseline)
+	expect(beams_nearer.size()>=2 and caught.size()==beams_nearer.size() and caught.all(func(line):return line.begins_with("worse ")),
+		"the raised clamp beams 5 cm nearer the foot are worse than the ratchet in every entry: "+str(caught))
+	var held: Array=rows.filter(func(row):return row.deferred==BEAMS_UP)
+	var slipped: Array=[]
+	for row in held:
+		for change in [{"member":"foot_jig/ClampBeamHornCollision"},{"member":"foot_jig/ClampBeamHingeCollision"},{"member":"foot_jig/FootJigRingCollision"},{"member":"leg_rail/ClampBeamCollision"},
+				{"envelope":str(row.envelope).get_slice(":",0)+":ankle_guards"},{"envelope":"pallet_1:pallet_toe"},
+				{"state":"foot on the carrier, path 1.5"},{"state":"right_foot crane trip, leg 4 at 50%"},{"state":"empty_pallet crane trip, leg 1 at 0%"}]:
+			var other: Dictionary=row.merged(change,true)
+			if not _deferral(other).is_empty():slipped.append(str(change))
+	expect(held.size()>=20 and slipped.is_empty(),"the same shortfall from another solid, box or state is a failure, not a deferral (%d rows tried): "%held.size()+str(slipped.slice(0,4)))

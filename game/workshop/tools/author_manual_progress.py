@@ -125,7 +125,12 @@ def bind(recipes, chapters):
                 # the foot rig off and send it home): the tailstock holds the
                 # pallet and the foot rig is home. The tailstock's later HOLD
                 # (D01) and the docked leg are durable proof that it happened.
-                proofs.append(dict(any=[dict(all=[state("leg_rail", active_assembly=owner, tailstock="engaged"), state("foot_carrier", bolted=False, stop=0)]),
+                home = [state("leg_rail", active_assembly=owner, tailstock="engaged"), state("foot_carrier", bolted=False, stop=0)]
+                # The right leg's page ends by lowering the Foot cradle's clamp
+                # beams behind the last foot.
+                if any(o.get("machine") == "foot_jig" and o.get("command") == "beams:down" for o in objectives):
+                    home.append(state("foot_jig", beams="down"))
+                proofs.append(dict(any=[dict(all=home),
                                         state("leg_rail", active_assembly=owner, tailstock="hold"),
                                         mounted("pelvis", owner)]))
             if "drive:in" in foot_commands:

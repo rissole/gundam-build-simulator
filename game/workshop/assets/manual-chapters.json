@@ -27,7 +27,7 @@
     {"id": "left_foot_drives", "title": "Left-foot hinge, drives and wiring", "after": ["left_foot_core"],
      "steps": [["forefoot", 4], ["forefoot", 5], ["foot", 26], ["foot", 27], ["foot", 28], ["foot", 29], ["roll_drive", 0], ["roll_drive", 1], ["roll_drive", 2], ["roll_drive", 3], ["roll_drive", 4], ["roll_drive", 5], ["roll_drive", 6], ["foot", 30], ["foot", 31], ["junction_box", 0], ["junction_box", 1], ["junction_box", 2], ["foot", 32], ["foot", 33], ["foot", 34], ["foot", 35], ["foot", 36], ["toe_drive", 0], ["toe_drive", 1], ["toe_drive", 2], ["toe_drive", 3], ["toe_drive", 4], ["toe_drive", 5], ["toe_drive", 6], ["foot", 37], ["foot", 38], ["foot", 39], ["foot", 40]]},
     {"id": "left_foot_sole", "title": "Left-foot sole and armour", "after": ["left_foot_drives"],
-     "steps": [["foot", 41], ["foot", 42], ["foot", 43], ["foot", 44], ["foot", 45], ["foot", 46], ["foot", 47], ["foot", 48], ["foot", 49], ["foot", 50], ["foot", 51], ["foot", 52], ["foot", 53], ["foot", 54], ["foot", 55], ["foot", 56], ["foot", 57]]},
+     "steps": [["foot", 41], ["foot", 42], ["foot", 43], ["foot", 44], ["foot", 45], ["foot", 46], ["foot", 47], ["foot", 48], ["foot", 49], ["foot", 50], ["foot", 51], ["foot", 52], ["foot", 53], ["foot", 54], ["foot", 55], ["foot", 56], ["foot", 57], ["foot", 58]]},
     {"id": "hip_frame", "title": "Hip frame", "after": ["left_foot_sole"],
      "steps": [["pelvis", 29], ["pelvis", 30], ["pelvis", 31], ["socket_l", 0], ["socket_l", 1], ["socket_r", 0], ["socket_r", 1], ["pelvis", 32], ["pelvis", 33], ["pelvis", 34], ["pelvis", 35], ["pelvis", 36], ["pelvis", 37], ["keel", 0], ["pelvis", 38], ["pelvis", 39], ["pelvis", 40]]},
     {"id": "hip_waist", "title": "Hip waist", "after": ["hip_frame"],

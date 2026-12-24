@@ -3,7 +3,8 @@ extends WorkshopEquipment
 ## Equipment the service crane talks to. A crane task names its participants by
 ## role: a receiver (guided_receiver) takes the load at its own connection; a
 ## station (receiver_equipment/source_equipment) holds a load on a support; a
-## rig adapter (rig_adapter) shapes the rig over the load. One machine may play
+## rig adapter (rig_adapter) shapes the rig over the load; a crossing
+## (crossing_equipment) stands under the route. One machine may play
 ## several roles. Every default describes the crane's own behaviour when that
 ## participant adds nothing, so the crane calls these directly.
 ## True while the receiver owns the seated load.
@@ -57,6 +58,8 @@ func source_error(_uid: String = "") -> String:return ""
 func lift_error(_uid: String = "") -> String:return ""
 ## Why a magnetic connector may not leave `uid` on this source station.
 func release_error(_uid: String = "") -> String:return ""
+## Crossing role: why `uid`'s trip may not start over this machine as it stands.
+func crossing_error(_uid: String = "") -> String:return ""
 ## Follow the crane taking (`value` 1) or giving (0) the load's weight.
 func source_contact(_value: float, _uid: String = "") -> String:return ""
 
