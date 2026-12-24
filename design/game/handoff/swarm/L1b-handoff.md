@@ -1,7 +1,18 @@
-# L1b handoff: slice 1 done, slice 2 next
+# L1b handoff: slice 1 built but red on GitHub, fix that first
 
-Branch `swarm/L1b`. **Slice 1 is built:** both side stays (A13, A14), inner shell (A17, A18), inner hatch (A20). Left-leg construction
+Branch `swarm/L1b`. **Slice 1 plays:** both side stays (A13, A14), inner shell (A17, A18), inner hatch (A20). Left-leg construction
 STEP 23 to 26 of 27, before the kneecap bracket. Proof: `calf_armour_input_test` (real input), `leg_armour_test` (paths, each node drawn once per leg).
+
+## Red: run 51599993165 on 90fcb8a5 (every other case passes; neither is fixed)
+1. `manual_objectives_test`: the shell's `state_refusal` is over six words. In `author_leg_armour.py` line 146 use "Close every harness clamp latch first.",
+   regenerate, and change the same text in `calf_armour_input_test.gd` line 45. `shin_latches.gd` line 88 keeps its own longer line.
+2. `crane_ride_clearance_test`: slice 1's storage stands where the head's ridden platforms stop for pickup. **The storage has to move; this is a layout job.**
+   - The stops are 5.25 m west of the loads, at x -9.85: `head_left_to_fixture` and `head_right_to_fixture` z 11.29, `head_baseplate_to_fixture` z 13.73,
+     `head_crown_to_fixture` z 15.79. With a 1.5 m platform that is about x -10.6 to -9.1, z 10.5 to 16.5. `head_top_to_fixture` (z 9.05) is clear.
+   - `head_right` hits fixed shelf structure, so it would be blocked in play. The other three hit a stored component, probably LG-415-L on its stand. That
+     is fitted long before the head, but the check names only the first hit, so the frame may block them too. Don't just list them in `KNOWN`.
+   - East of the plate stand was tried: it leaves a 1.2 m aisle and the player can't take the stays. Changing the head rides' side changes an accepted
+     machine, so ask first.
 
 **Slice 2:** outer shell LG-410-L (A15, A16), outer hatch LG-460-A with the second hinge pin (A19). Read `L1b.md`, `L1b-access.md` ("Build order" 2),
 this page, then `author_leg_armour.py`.
@@ -22,7 +33,7 @@ this page, then `author_leg_armour.py`.
 
 ## Slice 2's open layout problem
 - **LG-410-L** lies 0.75 × 2.95 m, 1.8 m high. At the leg its platform must hang on the leg's left (-x, about 3.15 m out), and a route has one side for
-  both ends, so its stand needs that spot free to the west too. Keep clear: the inner thigh plate's platform (x -9.2 to -7.7, z 12.3 to 13.8) and the inner
+  both ends, so its stand needs that spot free to the west too. Keep clear: the head stops above, the inner thigh plate's platform (x -9.2 to -7.7, z 12.3 to 13.8) and the inner
   shell's (above). One idea, not tried: raise `deck_y` so each platform passes over the other's load. Zone "stores" ends at z 15.8.
 - **LG-460-A** has no free large shelf place. Try a 0.8 m floor bay west of the two (upright it is 0.68 × 1.06 m) before a third deck.
 
