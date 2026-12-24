@@ -11,21 +11,21 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | F1 [upper-body interfaces](../../../torso/upper-body-interfaces.md) | Build Sequence | **on main** (batch 1) | `9a8e15c3` | |
 | F2 chest concept sheets | Look | user: "Chest 1B", 3.8 m deep; belly plates A and vents A stand. Side views of the sheets are out of date | `f86154c5` | T1 |
 | [T1](T1.md) chest at 3.8 m deep: shared numbers | Build Sequence | on main, recheck "merge": Y -1.50..+2.30, frame, cockpit, dock, shoulders and waist joint unmoved. Look's three pages, `final-assembly-plan.md` and the mannequin still say 2.85 m | `6a9ba3b4` | |
-| [CH1](CH1.md) how the chest is built, rig and controls | Build Sequence | done: `design/torso/chest/direction.md`, in-floor lift, ride the cockpit in; fixes being rechecked, page drafted | `591e3009` | recheck, then the user |
+| [CH1](CH1.md) how the chest is built, rig and controls | Build Sequence | page "How the chest is built" is with the user ("Chest build 1A, 2A"); a fresh lead fixes the hooks, lift stops and refusals | `591e3009` | the user |
 | [BP1](BP1.md) heroic backpack | Look | user: "Backpack A", tall boosters; back vents dropped | `c8af872d` | |
-| [BP2](BP2.md) the tall boosters: fit, build, opening, controls | Build Sequence | done: `design/torso/backpack/direction.md`; fixes being rechecked, page drafted. Open: swivel past 4 degrees hits its frame; the whole core can't ride out with the boosters open; boosters must be finished before the arms | `843d9b89` | recheck, then the user |
+| [BP2](BP2.md) the tall boosters: fit, build, opening, controls | Build Sequence | recheck "merge after fixes"; a fresh lead does them (overlaps, arms and head must wait, middle back cover, tops' route, bell stand). Page drafted, waits for new pictures | `843d9b89` | fixes, then the user |
 | F3 [space study](F3-space.md) | Workshop | **on main** (batch 1) | `9a8e15c3` | |
 | F5 where the rest of the parts go | Workshop | closed: the user rejected refilling. Counts reused by F6 | `d44b95c0` | |
 | [F6](F6.md) room for the whole robot from the start | Workshop | [design](F6-storage.md) on main: the hall goes 12.8 m deeper through its back wall. Slice 1 reviewed as sound; fixes to the later armour rows not rechecked: review them again with slices 3 and 4, on T1's and BP1's sizes | `d2c94b42` | |
 | [F6b](F6b.md) aisles 1 and 5 go deep | Workshop | built, tests green; a fresh lead does the review's four fixes (LG-512 snags on headers, a test for it, generator ready for six deep aisles, empty runs) and the light count. New text for the checklist: headers "Leg drives", "Legs" | `a48ff3c5` | merges after L3; L4 then starts |
 | M1 leg model repairs | Modelling | accepted, tests green, on main (batch 2) | `7ccc05a0` | |
 | F4 which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` | `dfa6d8b6` | |
-| S1 shoulder centre 2.20 → 2.45 in five generators, one change | Integration | ready; starts after L3 and F6b merge, since it edits the same generators | | L3, F6b |
+| S1 shoulder centre 2.20 → 2.45 in five generators, one change | Integration | ready; starts after F6b merges, since it edits the same generators | | F6b |
 | P1 power core: concept sheets | Look | approved by the user, except the rear door (P3) | `87ef52ff` | P3 turn 1, then a door picture |
 | P2 power core: build and controls | Build Sequence | approved by the user, except the rear door | on main | |
-| [P3](P3.md) core with a hinged pressure door | Build Sequence | user accepts the door; pad gone (crane yoke hooks into the ring's empty upper notches), forged lever. Turn 2 running: breakdown, rig packet, two Astra briefs. New picture on the user's page, no answer needed | `a4c8f11a` | |
+| [P3](P3.md) core with a hinged pressure door | Build Sequence | breakdown, rig packet and two model briefs written; being rechecked by rebuilding from the briefs. Then Astra: core A (ring, door), core B, rig | `e5e8894c` | recheck |
 | L2 turning the leg over | Integration | accepted, on main (batch 2); four small refusals go to L1b slice 2 | `a394415c` | |
-| [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | accepted: second review "merge", tests green. Batch 4: main merged in, checklist written, `stage_sequence_test` running. After merge, Build Sequence updates `build-steps.csv` and `leg-components-detailed.csv` (four bolts, shield on the cradle, stays rear up) | `4d51b602` | the stage check |
+| [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | **on main** (batch 4), tests and stage sequence green. Build Sequence still to update `build-steps.csv` and `leg-components-detailed.csv` (four bolts, shield on the cradle, stays rear up) | `b9659a3b` | |
 | L4–L9 | Integration | waiting | | L3, then the plan's order; L4 onwards needs F6's first build slice |
 
 ## Slots on this Mac
@@ -110,7 +110,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## For the user
 
-**Nothing waits on the user.** Next page: how the chest is built (CH1), with the new door picture and the backpack's build if ready.
+**With the user:** "How the chest is built"; one line accepts all: "Chest build 1A, 2A". Engine cradle to play (checklist). Next page: how the boosters are built (BP2).
 **Digest:** hip clamp hand wheel (coordinator's choice); turnover before the calf; the chest is slimmer from the side
 than the approved picture, because the approved depth is 2.85 m; abdomen ends on the upper waist band (Look's
 recommendation, option A); self-fitted head needs far more arm travel than designed, options before the arms.
