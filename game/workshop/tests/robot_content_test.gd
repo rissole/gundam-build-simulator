@@ -34,7 +34,7 @@ func robot_content() -> Dictionary:
 	# foot, which is visible context rather than stock, so they have no -R drawer.
 	# The left leg's armour is built from parts; the right leg still shows its own
 	# as one attachment, so its -R plates are not stock yet.
-	var left_only: Array = loaded.content.get("left_only_families", [])+armour().parts.values().map(func(part): return part.family)
+	var left_only: Array = loaded.content.get("left_only_families", [])+(armour().parts.values()+wiring().parts.values()).map(func(part): return part.family)
 	var unpaired: Array = kinds_by_family.keys().filter(func(family): return family not in left_only and ((family.ends_with("-L") and not kinds_by_family.has(family.trim_suffix("-L") + "-R")) or (family.ends_with("-R") and not kinds_by_family.has(family.trim_suffix("-R") + "-L"))))
 	expect(unpaired.is_empty(), "Handed part numbers come in -L/-R pairs: " + str(unpaired))
 	return {"model": model, "data": data, "content": content, "scenario": scenario}
@@ -159,7 +159,7 @@ func coverage(t: Dictionary) -> void:
 		var root: String = t.data.assemblies[owner].get("root_slot","")
 		expect(counts.size() == t.data.assemblies[owner].slots.size()-(0 if root.is_empty() else 1) and not counts.has(root) and counts.values().all(func(n): return n == 1), owner + " manual owns each installation slot exactly once")
 		total += counts.size()
-	expect(total == 555+armour().items.size(), "Both legs, pelvis and chest manuals cover exactly the 555 audited installation connections and the left leg's armour (the hip's rig build adds 274, its gantry-side armour 20)")
+	expect(total == 555+added().size(), "Both legs, pelvis and chest manuals cover exactly the 555 audited installation connections and the left leg's armour and wiring (the hip's rig build adds 274, its gantry-side armour 20)")
 	manifests.robot = {"pages": pages, "stock_count": t.model.items.size(), "staged_slots": t.content.robot.staged_slots}
 
 func reject_variant(model: AssemblyModel, owner: String, sid: String, uid: String) -> void:
@@ -182,6 +182,7 @@ func complete_leg(t: Dictionary, harness_first: bool) -> void:
 	if harness_first:
 		var ankle = remaining.filter(func(sid): return sid.begins_with("ankle/"))
 		expect(fill(model, "left_leg", ankle), "Ankle hardware fitted")
+		expect(fill(model, "left_leg", wires(true)), "Shin socket fitted")
 		expect(stage_slot(model, "left_leg", "main_input"), "Harness may precede independent knee branch")
 	# A fork washer consumes a physical copy canonically associated with pelvis.
 	var fork_ready: Array = remaining.filter(func(sid): return not sid.begins_with("fork/") and sid != "spar")
@@ -195,7 +196,9 @@ func complete_leg(t: Dictionary, harness_first: bool) -> void:
 	expect(fill(model, "left_leg", remaining), "All remaining fork hardware fits")
 	if not harness_first:
 		expect(not model.milestone("left_leg", "structural_ready"), "Complete knee and beam do not conceal missing harness")
+		expect(fill(model, "left_leg", wires(true)), "Shin socket fitted")
 		expect(stage_slot(model, "left_leg", "main_input"), "Harness also fits after complete knee branch")
+	expect(fill(model, "left_leg", wires(false)), "The shin harness and its clamps fit")
 	expect(not model.milestone("left_leg", "structural_ready"), "The bolted structure alone is not ready without its armour")
 	expect(fill(model, "left_leg", armour().assembly_patches.left_leg.add_slots.keys()), "The leg's armour fits, by hand and by crane")
 	expect(model.milestone("left_leg", "structural_ready"), "All 50 leg connections establish structural readiness")
@@ -224,7 +227,7 @@ func complete_retention(t: Dictionary) -> void:
 	expect(fill(model,"pelvis",t.data.assemblies.pelvis.milestones.left_leg_secured), "Remaining left hip cage and pinned cylinders fit")
 	expect(model.milestone("pelvis", "left_leg_secured"), "Complete left hip retention establishes structural security")
 	# The three hip cylinders are now cartridges built on the workbenches: 27 parts in place of three PV-200s.
-	expect(owned(model)==954+armour().items.size(), "Both prepared feet (871) and completed left leg/hip own 954 physical identities and the left leg's armour; wider stock remains available: "+str(owned(model)))
+	expect(owned(model)==954+added().size(), "Both prepared feet (871) and completed left leg/hip own 954 physical identities and the left leg's armour and wiring; wider stock remains available: "+str(owned(model)))
 	expect(model.integrity_errors().is_empty(), "Complete mounted child graph preserves physical ownership")
 	for sid in t.data.assemblies.pelvis.milestones.left_leg_secured:
 		if sid != "left_leg": expect(model.slot_definition("pelvis", sid).undo_requires_support == "leg_holder", "Retention recovery declares reacquired rail support: " + sid)
@@ -269,9 +272,19 @@ func recover(t: Dictionary) -> void:
 	expect(owned(model) == 898,"Local left-leg recovery preserves both feet's 871 identities and three built cartridges: "+str(owned(model)))
 	expect(model.integrity_errors().is_empty(),"Full structural reverse preserves physical inventory ownership")
 
-## The left leg's armour washers, in the shared M24 (or M12) stock.
+## Washers of the left leg's armour and wiring, in the shared M24 (or M12) stock.
 func washers(kind := "washer") -> int:
-	return armour().items.filter(func(item): return item.kind == kind).size()
+	return added().filter(func(item): return item.kind == kind).size()
+
+## The left leg's overlays: its shin wiring and its armour.
+func added() -> Array:
+	return wiring().items+armour().items
+
+func wiring() -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string("res://assets/leg-wiring.json"))
+
+func wires(socket: bool) -> Array:
+	return wiring().assembly_patches.left_leg.add_slots.keys().filter(func(sid): return sid.begins_with("socket")==socket)
 
 func armour() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://assets/leg-armour.json"))
@@ -280,7 +293,7 @@ func run() -> void:
 	for harness_first in [false, true]:
 		var t = robot_content()
 		# Plus the orientation room's five: hub, gear ring, power cell and two screws.
-		expect(t.model.items.size() == 1639+armour().items.size() and t.content.parts.size() == 903+armour().items.size(), "Workshop supplies 135 base foot identities, 601 frame-up foot identities, the audited 374 robot identities, the hip build's 524, 5 orientation identities and the left leg's armour")
+		expect(t.model.items.size() == 1639+added().size() and t.content.parts.size() == 903+added().size(), "Workshop supplies 135 base foot identities, 601 frame-up foot identities, the audited 374 robot identities, the hip build's 524, 5 orientation identities and the left leg's armour and wiring")
 		expect(t.model.items.values().filter(func(record): return record.kind == "washer").size() == 244+washers(), "The M24 washers share one stock type across feet, legs and hips")
 		if not harness_first:
 			coverage(t)

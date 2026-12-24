@@ -60,13 +60,13 @@ func wire() -> void:
 
 ## Each connection is also in plain sight from somewhere to stand beside it: the
 ## game's own targeting lets a click through the leg's body, this doesn't.
-func fit(sid: String, settle_ticks: int) -> bool:
+func fit(sid: String, settle_ticks: int, scene: Array = []) -> bool:
 	var point: Vector3=game.components.slot_point(LEG,sid);var bodies: Array=latches._leg_bodies(LEG)
-	var stands: Array[Vector3]=places(sid)
+	var stands: Array[Vector3]=places(sid,48)
 	var clear: Array=stands.filter(func(feet):return game.targeting.can_see(point,bodies,false,.065,feet+Vector3.UP*1.6))
 	print("LATCH SIGHT %s in plain sight from %d of %d places"%[sid,clear.size(),stands.size()])
 	expect(not clear.is_empty(),sid+" can be seen past the leg from somewhere to stand")
-	return await super(sid,settle_ticks)
+	return await super(sid,settle_ticks,scene)
 
 func supply(task: String) -> bool:
 	var error: String=stages._transfer(task)
