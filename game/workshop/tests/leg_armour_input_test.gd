@@ -53,7 +53,7 @@ func places(sid: String, turns: int = 16) -> Array[Vector3]:
 	var space: PhysicsDirectSpaceState3D=game.get_world_3d().direct_space_state
 	var body:=PhysicsShapeQueryParameters3D.new();var capsule:=CapsuleShape3D.new();capsule.radius=.3;capsule.height=1.7;body.shape=capsule
 	body.collision_mask=game.WORLD_MASK;body.exclude=[game.player.get_rid()]
-	for radius in ([1.2,1.5,1.8,2.1] if turns==16 else [1.2,1.4,1.5,1.6,1.7,1.8,1.9,2.0,2.1]):
+	for radius in ([1.2,1.5,1.8,2.1] if turns==16 else [.2,.4,.6,.8,1.0,1.2,1.4,1.5,1.6,1.7,1.8,1.9,2.0,2.1]):
 		for i in turns:
 			var over:=Vector3(point.x+cos(TAU*i/turns)*radius,point.y+.6,point.z+sin(TAU*i/turns)*radius)
 			var ray:=PhysicsRayQueryParameters3D.create(over,over+Vector3.DOWN*4,game.WORLD_MASK,[game.player.get_rid()])

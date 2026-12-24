@@ -100,6 +100,8 @@ The left shin's socket LG-513, harness LG-512 and four clamps LG-521 are now
 parts the player fits at the leg rig. Checked headlessly; not seen in play.
 
 - [ ] Bolt the shin socket on before the foot's plug: is it clear where it goes?
+- [ ] The socket's front upper bolt shows only from close in on the rig's floor plate, more easily
+  crouched (20 of 422 standing spots, 126 of 444 crouched). Did you have to hunt for it?
 - [ ] Collect the shin harness, 2.5 m long, from its upright rack: is it awkward
   to carry to the rig and to aim at the socket?
 - [ ] Bolt the four clamps on. The upper two are high on the shin: which walkway
