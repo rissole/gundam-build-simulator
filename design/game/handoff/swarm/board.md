@@ -14,7 +14,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | [M1](M1.md) leg model repairs | Modelling | accepted, tests green, on `swarm/merge-2` | `7ccc05a0` | |
 | [F4](F4.md) which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` on `swarm/F4`; batch 2 | `dfa6d8b6` | |
 | S1 shoulder centre 2.20 → 2.45 in five generators, one change | Integration | waiting | | before chest, arms or pauldrons are built |
-| [P1](P1.md) power core: concept sheets | Look | images made, being judged; the user's page is written and waits for the verdict | `b561d6a2` | |
+| [P1](P1.md) power core: concept sheets | Look | accepted with listed errors; on the user's page | `87ef52ff` | the user |
 | [P2](P2.md) power core: build and controls, for checkpoint 1 | Build Sequence | accepted for the user's page; not modelled: coil ribs and slot walls are the breakdown's to settle | `swarm/P2` | the user |
 | [L2](L2.md) turning the leg over | Integration | tests green (run 51592248489); in review; calf measurements going on `swarm/L1b` | `42021903` | |
 | L3–L9 | Integration | waiting | | L1b, then the plan's order; L4 onwards needs the storage choice |
@@ -51,6 +51,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 - **Core breakdown must settle:** the heart's six pins, turning with the heart home, cut the rear ring's inner edge (its face is
   4 cm behind the heart's back, gap 1 cm): raise their hinges or dish the edge. One-piece pins can't fold flat, so they are a
   sleeve and a rod. Coil slot walls and ribs have no settled size. Leads cross the glow from a standing eye: check in rough play.
+  Pins with one rod reach Ø0.70 at most if they fold flat, not Ø0.80. The ring's slots get no direct light from the heart, so they
+  need their own glow. The three "identical" panels need different fixings. Guide and `core_checks.py` disagree on the nose cover.
 - **Chest breakdown must settle:** the front rail overlaps the front lifting-shoe space by 0.06 m in height; the guide draws the
   front ties at Y 1.12–1.20, the specification has Y 1.05–1.12 and ends them at Z 14.65, below the rail.
 - **Chest page pictures:** `design/torso/images/` ch01-assembled, -armour, -structure, -side-comparison, -waist-options and
