@@ -2,11 +2,11 @@
 
 **Reviewer:** fresh Opus reviewer, 2026-12-22.
 
-**Scope:** commit 4be7a43, judged as a hands-on build and for how credible it looks to Gundam kit builders.
+**Scope:** commit 5166eca, judged as a hands-on build and for how credible it looks to Gundam kit builders.
 
 **Sources:**
 - All renders and measurements come only from the snapshots `foot.blend` and `actuators.blend` in this folder.
-- The actuators are the committed fix-pass state; `actuators.blend` is unchanged since 88997fb.
+- The actuators are the committed fix-pass state; `actuators.blend` is unchanged since 65daacf.
 - I read only the 07c section of NOTES.
 - References: `actuators.md` (controller and harnesses), the `dimensions.md` FA-02 notes, `build-design.md` (S7, groups) and `build-steps.csv` (BJ01–BJ03, E01–E05, A02).
 - Scripts are in `rc/`, renders in `rv_*.png`.

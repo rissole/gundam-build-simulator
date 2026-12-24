@@ -62,7 +62,7 @@ The plate geometry follows the resolved list:
 - the relief cuts right through at X−620…−450, Y550…870, open into the notch;
 - there are three edge relief slots per side.
 
-**Below 5:** the pad tread runs fore-aft (`underside.png`), while the armour sheet's ribs read transverse. Transverse ribs would also grip better in the walking direction. This is optional.
+**Below 5:** the pad tread runs fore-aft (`underside.jpg`), while the armour sheet's ribs read transverse. Transverse ribs would also grip better in the walking direction. This is optional.
 
 ## 3. Colour placement: 4
 
@@ -74,7 +74,7 @@ What's right:
 - gunmetal carriers and a rubber plinth;
 - no ochre on the upper plate.
 
-This matches the look deltas and the turnaround's back view (`r_rear.png`, `heel_rear.png`).
+This matches the look deltas and the turnaround's back view (`r_rear.png`, `heel_rear.jpg`).
 
 **Minor fixes**
 
@@ -87,7 +87,7 @@ This matches the look deltas and the turnaround's back view (`r_rear.png`, `heel
 
 **Good**
 
-- **Pads:** the densest and best parts. They have tread grooves interrupted around raised bosses, counterbored corner bolts and two chamfered oblong twist-lock bores each (`r_bore_close.png`, `pad_off.png`).
+- **Pads:** the densest and best parts. They have tread grooves interrupted around raised bosses, counterbored corner bolts and two chamfered oblong twist-lock bores each (`r_bore_close.png`, `pad_off.jpg`).
 - **Heel cover:** adequate, with chamfers, 4 wells, the bar and the band.
 
 **The difference**
@@ -122,7 +122,7 @@ This matches the look deltas and the turnaround's back view (`r_rear.png`, `heel
 
 **The difference**
 
-- **Shading artefacts on the carrier tops.** Diagonal light and dark wedges fan out from the bolt bosses on both carrier top faces (`r_q_front_outer.png`, `r_plate_rear_notch.png`, `mount_close.png`). These are smoothing artefacts from long triangles. Fix the normals with sharp edges or weighted normals on the flat faces, or re-triangulate around the bosses. Carriers are hidden when assembled but exposed during the S9 build.
+- **Shading artefacts on the carrier tops.** Diagonal light and dark wedges fan out from the bolt bosses on both carrier top faces (`r_q_front_outer.png`, `r_plate_rear_notch.png`, `mount_close.jpg`). These are smoothing artefacts from long triangles. Fix the normals with sharp edges or weighted normals on the flat faces, or re-triangulate around the bosses. Carriers are hidden when assembled but exposed during the S9 build.
 - **Budget skew.** As noted in §4, triangles are skewed toward the sole. Moving 2–4k triangles into the upper plate's facets costs nothing overall.
 
 ## Fix list for round 2, in priority order

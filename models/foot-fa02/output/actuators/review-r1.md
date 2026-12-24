@@ -2,7 +2,7 @@
 
 2026-12-21. A fresh reviewer who did not see the brief, source, work files or logs. I read only the "Actuators · pitch" section of `models/foot-fa02/NOTES.md`, for the run's proposed corrections.
 
-**Scope:** the 91-piece FA-500-P bench build from Astra run 06a (commit 64348fd), installed in the FA-02 foot. The ring and adapter are stand-ins.
+**Scope:** the 91-piece FA-500-P bench build from Astra run 06a (commit dd43bf9), installed in the FA-02 foot. The ring and adapter are stand-ins.
 
 **Evidence:** I rendered my own views from `snapshot.blend` (headless EEVEE, square pixels). They are the `r_*.png` files beside this review in `/private/tmp/claude-501/s/291210374913/scratchpad/reviews/foot-06a/`.
 

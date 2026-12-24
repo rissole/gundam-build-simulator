@@ -56,14 +56,14 @@ The toe cap is a correct but plain flat-topped box.
 Same causes as §1, scored per part:
 
 - **Toe cap (3):** correct envelope and chisel, but no roof facets. It also has two small notches in the roof's rear corners, whose purpose isn't evident.
-- **Guards (3):** a flat 20 mm slab with no edge facet. In the exploded view and `guard_off.png` it reads as cut sheet, not armour. The spec asks for 60…120 mm visual edge facets formed in the outline, and the kit Return profile shows how (80 chamfer, 155 return). The inward returns and the near-arc top are the main shape departures.
+- **Guards (3):** a flat 20 mm slab with no edge facet. In the exploded view and `guard_off.jpg` it reads as cut sheet, not armour. The spec asks for 60…120 mm visual edge facets formed in the outline, and the kit Return profile shows how (80 chamfer, 155 return). The inward returns and the near-arc top are the main shape departures.
 
 ## 3. Part breakup: 4
 
 - Exactly five shells overall. The guards are separate parts, inner and outer, and handed: only the outer one carries the K.Frame service grille.
 - Each new shell has 4 S-12050 screws, 4 W-12 washers and 4 FA-405 collars, a total of 39 new objects (126 → 165).
 - The guard screws sit on the four tabled lateral axes; the toe screws at X±560, Y1630/2310 on vertical axes.
-- Collars and two tabs are visible on the guard's inner face (`guard_off.png`).
+- Collars and two tabs are visible on the guard's inner face (`guard_off.jpg`).
 
 **Below 5:** the inward returns add a fold the part list doesn't describe. Otherwise the breakup matches the spec.
 

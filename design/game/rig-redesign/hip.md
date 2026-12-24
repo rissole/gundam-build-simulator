@@ -21,7 +21,7 @@
 
 Phase 2, 2026-12-23. Research and design only; nothing built. Follows
 [language.md](../language/language.md) (binding). Positions are on main after the
-reorganise merge (`283ccf4`). Sketch: [sketch.svg](sketch.svg).
+reorganise merge (`e7d40a1`). Sketch: [sketch.svg](sketch.svg).
 
 ## Conclusion
 

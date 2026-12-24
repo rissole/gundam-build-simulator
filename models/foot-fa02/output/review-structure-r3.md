@@ -1,4 +1,4 @@
-# FA-02 structure re-check after the Opus fix pass (commit 88997fb)
+# FA-02 structure re-check after the Opus fix pass (commit 65daacf)
 
 Reviewer: the same reviewer as 07a, 06a and r2, re-checking their own fix lists. Date: 2026-12-22.
 

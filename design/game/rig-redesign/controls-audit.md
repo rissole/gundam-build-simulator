@@ -91,11 +91,11 @@ Also worth cutting or folding:
 | --- | --- | --- |
 | 2026-10-27 `8619384` | v1 operated rig (two 2 m panels of hold-E arrows) rejected: "awful" | – |
 | 2026-10-27/28 `e78fed5`, `e012430`, `55059e1`, `3eaf08d` | **v2, accepted 2026-10-28:** the foot support is dragged by hand (it follows your hand along its path, ≤0.3 stroke/s, and stays where you let go). Also the table lever (drag to a notch), the bogie box and turnover box (held keys), and the LEG CLAMPS tap. User: "much more satisfying". | Peak |
-| 2026-12-20 `27382e9` | Foot jig built as one 8-key panel (2 switches, 6 held keys). The foot rig kept NEXT/STOP/BACK; the B5 RAISE/TRAVEL/TURN jogs were deferred. | New rig, no hands-on control |
-| 2026-12-21 `72bf1d7` | Hip rig: every control is an E tap, including handwheels and a lever. 40 captive-screw taps. The cylinder jig clamps close themselves. | Taps only |
-| 2026-12-21 `b38cfe7` (Rev 3.1) | **The foot support and its drag were deleted.** The tailstock and headstock got "gesture" drags: a 0.12 m push/pull fires a whole stroke, so nothing continuous. Broken from day one. | Signature control gone |
-| 2026-12-22 `6eda3dc` (pass 1) | The broken grips became **E taps** instead of being fixed. Renamed Foot clamp / Hip clamp. | Tap |
-| 2026-12-22 `3254fdb` (pass 2) | Foot rig NEXT/BACK run to the end in one tap, and BACK withdraws and goes home. | Automation of motion the player should do |
+| 2026-12-20 `5448305` | Foot jig built as one 8-key panel (2 switches, 6 held keys). The foot rig kept NEXT/STOP/BACK; the B5 RAISE/TRAVEL/TURN jogs were deferred. | New rig, no hands-on control |
+| 2026-12-21 `5c025e9` | Hip rig: every control is an E tap, including handwheels and a lever. 40 captive-screw taps. The cylinder jig clamps close themselves. | Taps only |
+| 2026-12-21 `d599221` (Rev 3.1) | **The foot support and its drag were deleted.** The tailstock and headstock got "gesture" drags: a 0.12 m push/pull fires a whole stroke, so nothing continuous. Broken from day one. | Signature control gone |
+| 2026-12-22 `e95912e` (pass 1) | The broken grips became **E taps** instead of being fixed. Renamed Foot clamp / Hip clamp. | Tap |
+| 2026-12-22 `9bb2182` (pass 2) | Foot rig NEXT/BACK run to the end in one tap, and BACK withdraws and goes home. | Automation of motion the player should do |
 | since 2026-10-26 `e9d47f0` | Braces and hip lock pins: E taps on keys | Taps |
 
 v2 vs now on the leg rig:
@@ -205,7 +205,7 @@ Positions are world coordinates; for parts on moving decks or the leg they are g
 
 ### Known bugs and risks
 
-1. **Revision 3.1 grip drags never worked** (`b38cfe7`, fixed by removal in `6eda3dc`). `_drag_tick` cleared `drag={}`, then called `stroke_tailstock()`. `_ready_error()` still saw the stale `moving` flag (no `_sync_moving()` in between) and refused "Wait for the leg rig to stop.". The drag also started from the grip's centre, not the hand, so the direction depended on where you stood, and the prompt never showed the refusal. The tests passed because they called `stroke_*()` directly. **Lesson: every drag needs an input-level test (`rig_input_section`).**
+1. **Revision 3.1 grip drags never worked** (`d599221`, fixed by removal in `e95912e`). `_drag_tick` cleared `drag={}`, then called `stroke_tailstock()`. `_ready_error()` still saw the stale `moving` flag (no `_sync_moving()` in between) and refused "Wait for the leg rig to stop.". The drag also started from the grip's centre, not the hand, so the direction depended on where you stood, and the prompt never showed the refusal. The tests passed because they called `stroke_*()` directly. **Lesson: every drag needs an input-level test (`rig_input_section`).**
 2. v2's foot support at first had no glow and no Hold E prompt: its sight check aimed at its own pad. Only one pad dragged. Both fixed 2026-10-28.
 3. `_drag_travel` returns null when the aim runs nearly along the gate (1 − b² < 0.02) or the gate is behind you. The knob freezes from those stands; the walkway lever is "easiest from the deck behind it".
 4. Hidden extra presses: PROP UP (retracted → pin line → PREP) and TOE FWD (joined → BUILD → STOW) stop part-way. The manual row says "hold" once (`foot_jig.gd:332-339`).

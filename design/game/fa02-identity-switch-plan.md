@@ -752,7 +752,7 @@ hardware, accepted at 4 in review r2) is in the game. Where it differs from
   (continuity test). Part numbers and drawer images ask
   `foot_sources.placeholder()` (still drawn by `pending.glb`), not
   `pending()` (pending at the switch). The numbers come out the same.
-- **Synced to the 08b simple parts** (2ba9e39, Opus: re-exported frame, core
+- **Synced to the 08b simple parts** (33e35c2, Opus: re-exported frame, core
   and hardware). The accepted hardware GLB now also brings the 08b eye pins,
   keepers and fasteners: 109 pending ids are modelled. `pending.glb` holds 17
   placeholders: clevises C, E and F, the six stops, and the leg-owned flange
@@ -1016,7 +1016,7 @@ in the game. Where it differs from §2 and §4, or adds to them:
   manifest. The full FA-01 → FA-02 rebuild and its §1 asserts stay as
   `--audit` (passes). `test_foot_sources` gains `PendingIdContract`: the
   listed set, and refusals for a renamed, dropped, newly modelled or moved id.
-- **Pages** (the 08b doc fixes, 5a59cb9):
+- **Pages** (the 08b doc fixes, ba45973):
   - **H06:** FA-220-F carries no lever, and the stops bear on FA-106 (E under
     the axle, F on its pad at 30°). The stops no longer wait for the lever
     clevis (their `requires_state` and refusal are gone; the forefoot actuator

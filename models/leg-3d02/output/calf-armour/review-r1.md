@@ -128,7 +128,7 @@ Renders (this folder):
 
 ---
 
-# Re-review (r2): calf round 3 (Astra 05Lb, 1f573b4) and thigh round 13 (13802ca)
+# Re-review (r2): calf round 3 (Astra 05Lb, 29f62cb) and thigh round 13 (173e792)
 
 Same reviewer and same rules: I didn't open NOTES, src, work, briefs or logs.
 

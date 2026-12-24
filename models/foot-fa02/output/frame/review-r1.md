@@ -2,7 +2,7 @@
 
 2026-12-21. A fresh reviewer who did not see the brief, notes, source or logs.
 
-**Scope:** the 59 objects of Astra run 07a (commit b0b7dc7):
+**Scope:** the 59 objects of Astra run 07a (commit 33a080b):
 
 - FA-100-A/B rear rails, FA-101 rear crossmember, FA-102 front crossmember with fixed hinge lugs;
 - FA-103-L cradle;
@@ -71,7 +71,7 @@ There is also one seat conflict at the pitch clevis to resolve or record.
 
 **The difference**
 
-- **Guard receiver posts are flat bars.** The four posts that carry the guards' upper bolts (Z1450) are about **11 × 78 mm** flat bars, around 800 mm tall, with no bracing (`r_cheek.png`, `cradle.png`). On an 18 m machine they read as wire. Each one cantilevers a 1.4 m² armour panel.
+- **Guard receiver posts are flat bars.** The four posts that carry the guards' upper bolts (Z1450) are about **11 × 78 mm** flat bars, around 800 mm tall, with no bracing (`r_cheek.png`, `cradle.jpg`). On an 18 m machine they read as wire. Each one cantilevers a 1.4 m² armour panel.
 - **Backbones are bars too.** The backbones at X±650 / Z580 are about **50 × 46 mm** bars, 1.44 m long, and the cross-ties are similar. The rails are 180 × 240. The posts, backbones and ties make the cradle read as scaffolding round two good cheeks. The structure sheet shows a compact cradle with heavy members throughout.
 - **Pitch clevis seat.** The spec puts the cradle pitch eye at (−540, 800, 480), which is only 40 mm above the FA-100-A top (Z440) and right over it. The stand-in FA-220-A now sits about 40 mm into the rail. The cradle's outer outrigger stops 23.5 mm short of it and offers no seat. That contradicts build step D01 ("pitch cradle clevis on the outer outrigger") and `dimensions.md` ("integral outer truss reaches the fixed pitch eye"). It needs either:
   - a hanging (inverted) clevis, bolted to an outrigger pad above the eye; or

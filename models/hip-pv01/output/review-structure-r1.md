@@ -1,7 +1,7 @@
 # Hip structure (Astra 11a-1 frame and keel, 11a-2 sockets and services), round 1 review
 
 2026-12-22 · Reviewer: the same independent Opus agent as the hip armour reviews ·
-Commit 7d48057 · Renders from `hip-11a/snapshot.blend` only (headless Cycles,
+Commit f7cc7fb · Renders from `hip-11a/snapshot.blend` only (headless Cycles,
 square pixels). I read only the runs' own check lines in NOTES.
 
 **Verdict: fixes first, two fixes.** As a hands-on build the frame is credible and
@@ -90,7 +90,7 @@ Reviewer renders (temporary, in this folder):
   `a_knuckle`.
 - **Guards off:** `s_front`, `s_side`, `s_34`.
 
-## Re-check (commit f1ffb96, snapshot-r2)
+## Re-check (commit d236a61, snapshot-r2)
 
 **Verdict: accept.** Both required fixes hold and fix 3 is reproducible. All
 checks ran on `reviews/hip-11a/snapshot-r2.blend`.

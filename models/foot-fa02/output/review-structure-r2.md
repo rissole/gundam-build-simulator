@@ -1,6 +1,6 @@
 # FA-02 structure review r2: 07b forefoot frame and hinge, 06b roll and forefoot actuators
 
-Reviewer: fresh Opus pass, 2026-12-22. Renders and measurements come only from the committed snapshots `foot.blend` (07b, commit 2b93785) and `actuators.blend` (06b, commit 315ea25). I read the 06b part sets into `foot.blend` read-only for the fit sweeps. Clearance figures are BVH overlap plus nearest-surface checks; penetration depth uses signed distance to the partner surface. Renders: `r_*.png` in the scratchpad folder.
+Reviewer: fresh Opus pass, 2026-12-22. Renders and measurements come only from the committed snapshots `foot.blend` (07b, commit 855643c) and `actuators.blend` (06b, commit 52245a9). I read the 06b part sets into `foot.blend` read-only for the fit sweeps. Clearance figures are BVH overlap plus nearest-surface checks; penetration depth uses signed distance to the partner surface. Renders: `r_*.png` in the scratchpad folder.
 
 ## Verdict
 

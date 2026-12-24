@@ -5,7 +5,7 @@
 **Built (coarse), 2026-12-21: Part 2, the gantry grip** — PV-100 horns, arms, noses, hooks, handles and the +1.30 m hip approach; deviations in the [playtest checklist](robot-workshop-playtest-checklist.md#gantry-hip-grip--2026-12-21). Part 1 (the leg holder) is a separate implementation.
 
 Two equipment redesigns that the [equipment clearance audit](equipment-clearance-2026-12-20.md)
-(on main since 3783da7) deferred:
+(on main since 680cb78) deferred:
 
 - **P1 + P3: the leg holder.** It is one-sided (outer side only), so the second
   leg can dock beside the first. Armour goes on at the rig, as

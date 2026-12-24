@@ -1,7 +1,7 @@
 # Leg build audit
 
 What each step of [build-steps.csv](build-steps.csv) still needs before it can be
-played. Audited 2026-12-24 against main at 2c833ea, from the accepted GLBs in
+played. Audited 2026-12-24 against main at af9653d, from the accepted GLBs in
 `game/workshop/assets/robot-look/`, the game's definitions and the rig scripts.
 Armour comes first because it is being built now; the other stages follow. The
 [turnover](turnover.md) and the [build slices](build-slices.md) have their own pages.

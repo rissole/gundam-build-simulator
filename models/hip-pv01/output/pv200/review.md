@@ -134,7 +134,7 @@ Two parts are under-detailed against the sheet:
 
 ---
 
-## Re-review: 2026-12-21, commit 7a12754 (Opus finish pass + Astra 10b)
+## Re-review: 2026-12-21, commit f57cb01 (Opus finish pass + Astra 10b)
 
 Same rules as the first review: I did not open NOTES, src, work, briefs or logs. I checked the round-4 evidence boards and rendered `pv200.blend` headless myself. Both GLBs were measured. I compared LOD1 with the full mesh at 3 m and 6 m using a 70° vertical field of view at 1080p.
 

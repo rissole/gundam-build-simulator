@@ -17,9 +17,9 @@ blank next to the detailed thigh armour.
 
 ## Evidence
 
-Run evidence (in the repo): [front](round-1/front.png), [side](round-1/side.png),
-[low](round-1/low.png), [hook](round-1/hook.png), [service](round-1/service.png),
-[exploded](round-1/exploded.png).
+Run evidence (in the repo): [front](round-1/front.jpg), [side](round-1/side.jpg),
+[low](round-1/low.jpg), [hook](round-1/hook.jpg), [service](round-1/service.jpg),
+[exploded](round-1/exploded.jpg).
 
 Reviewer renders and probes (temporary, in
 `/private/tmp/claude-501/s/291210374913/scratchpad/reviews/hip-13L/`):
@@ -72,7 +72,7 @@ hem. The 65 mm top panel on a 43 mm board looks glued on in the oblique views
 bolt wells).
 
 **Engineering 4.** The hinge reads well from above and behind: brackets, spring-return
-pin with a head, and pinned bracket feet (`hook.png`). Clearance probes with the left
+pin with a head, and pinned bracket feet (`hook.jpg`). Clearance probes with the left
 thigh rotated about the hip ball:
 - **Forward swing:** contact at +5°. At +10° the guard needs 8°; at +15° it needs
   about 10° (85 mm clear at 10°). This agrees with the spec's 8–10° estimate and stays

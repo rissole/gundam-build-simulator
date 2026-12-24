@@ -2,7 +2,7 @@
 
 2026-12-21. A fresh reviewer who did not see the brief, notes, source or logs.
 
-**Scope:** all five FA-02 shells and their hardware, after Astra run 09Lc (commit 7fdb683):
+**Scope:** all five FA-02 shells and their hardware, after Astra run 09Lc (commit 1b96656):
 
 - FA-400 toe cap, FA-401-L upper plate, FA-402 heel cover;
 - FA-403-L / FA-404-L guards;

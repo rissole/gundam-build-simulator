@@ -1,7 +1,7 @@
 # Hip rear armour (Astra 14La), round 1: independent visual review
 
 2026-12-21 · Reviewer: fresh Opus agent, standing in for the designer ·
-Asset: `models/hip-pv01/output/hip-pv01-armour-rear.glb` (commit 0e78b38) ·
+Asset: `models/hip-pv01/output/hip-pv01-armour-rear.glb` (commit f8942ec) ·
 Renders from `snapshot.blend` only (headless Cycles, square pixels). The front guards
 are excluded; they are under rework in 13Lb.
 
@@ -19,10 +19,10 @@ read as dominoes or eyes. The sheet frames every panel with four corner bolts.
 
 ## Evidence
 
-Run evidence (in the repo): [back](round-1/back.png), [side](round-1/side.png),
-[horn window](round-1/horn-window.png), [hero](round-1/hero.png),
-[cap](round-1/cap-eye.png), [cover off](round-1/cover-off.png),
-[exploded](round-1/exploded.png).
+Run evidence (in the repo): [back](round-1/back.jpg), [side](round-1/side.jpg),
+[horn window](round-1/horn-window.jpg), [hero](round-1/hero.jpg),
+[cap](round-1/cap-eye.jpg), [cover off](round-1/cover-off.jpg),
+[exploded](round-1/exploded.jpg).
 
 Reviewer renders (temporary, in
 `/private/tmp/claude-501/s/291210374913/scratchpad/reviews/hip-14La/`):

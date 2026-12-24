@@ -1,6 +1,6 @@
 """The tier-2 geometry review's checks (tools/geometry_review.py) over small
 hand-made snapshots: each rule fails what it should and passes what it should.
-The real proofs (F01 at 7216fe2, the hip galleries before f02753e) run the
+The real proofs (F01 at 18bafc0, the hip galleries before 1a8d91c) run the
 snapshot on those commits; see tests/TESTING.md "Geometry review"."""
 import copy
 import json
@@ -66,7 +66,7 @@ def ramp_body(name, slope_deg, foot_x, run, width=0.9, z=0.0):
 
 
 class Placement(unittest.TestCase):
-    def test_f01_at_7216fe2_shape_fails(self):
+    def test_f01_at_18bafc0_shape_fails(self):
         # The historical F01: 8 of 61 stand samples accepted ("Blocked. Pull it clear first.").
         found = review.check_placement(snapshot(seats=[seat(samples(8, 61))]))
         self.assertEqual(len(levels(found, "fail")), 1)

@@ -409,7 +409,7 @@ Text, old → new:
 
 ## Playtest 2026-12-24 (rig looks)
 
-The user, on `main` at `2c03374`: "the new rigs and models look amazing." Order agreed
+The user, on `main` at `acc7de2`: "the new rigs and models look amazing." Order agreed
 2026-12-24: collar order, then a wider set of controls (the user reviews the designs before
 anything is built), then swap them in, then the full leg build.
 
@@ -1553,7 +1553,7 @@ neutral" and "Open the jig clamps" rows are gone: −2 presses per batch. The ki
 new barrel rack (the six barrels used to lie on the floor) stand against the Foot Bay's east
 wall beside benches 1 and 4. Design: [hip-cylinders-on-workbench.md](rig-redesign/hip-cylinders-on-workbench.md).
 
-Checked (automated, after the rebase onto 72d01be): `hip_cylinder_aim_visibility_test` carries all
+Checked (automated, after the rebase onto 6b8c71b): `hip_cylinder_aim_visibility_test` carries all
 three barrels from the rack onto benches 1–3 by real input and works all nine pages of the first
 cartridge by real input (E at each bin on the cart, a click on the connection): every page from in
 front of the bench, no turning needed; the other two cartridges' 18 connections are not buried; the
@@ -1803,7 +1803,7 @@ What changed:
 
 Checked: the routine suite (91 of 92 pass; `workshop_surfaces_test` missed only its 5 s timing
 check under machine load, 5.9 s), including the new `platform_kit_test` (71 checks after the rebase onto
-c9c258e, the real-input walks and the galleries put away) and `rig_support_chain_test`, and every crane ride clearance test. Diagnostics:
+d38391f, the real-input walks and the galleries put away) and `rig_support_chain_test`, and every crane ride clearance test. Diagnostics:
 `hip_reach_audit_test` (287 aim points, 4 from the mobile platform only, the same as main),
 `stage_sequence_test` and `leg_rig_input_right_test` pass. All generators are byte-identical, and the
 zone check passes. An agent looked at windowed screenshots; you haven't seen them.
@@ -2199,7 +2199,7 @@ Check in play:
 
 The user's findings from the first look-demo playtest, in their words where quoted.
 
-- [x] **Hip cylinder batch couldn't start** ("fit the piston pin… pick up an item but nowhere to put it"). The cylinder jig stations' work volume (0.8 m) was smaller than the bare PV-201 barrel (0.846 m), so the jig refused it and no station cue showed. Fixed 6402dcc (1.5 m stations); routine `hip_cylinder_aim_visibility_test` added. Note: placing from right beside the jig's south edge while the barrel still swings can be refused "Blocked. Pull it clear first."; from the wheel side or a step back it places cleanly. Recheck in play; the right batch uses the same stations but has no own test yet.
+- [x] **Hip cylinder batch couldn't start** ("fit the piston pin… pick up an item but nowhere to put it"). The cylinder jig stations' work volume (0.8 m) was smaller than the bare PV-201 barrel (0.846 m), so the jig refused it and no station cue showed. Fixed 25bc4ae (1.5 m stations); routine `hip_cylinder_aim_visibility_test` added. Note: placing from right beside the jig's south edge while the barrel still swings can be refused "Blocked. Pull it clear first."; from the wheel side or a step back it places cleanly. Recheck in play; the right batch uses the same stations but has no own test yet.
 - [ ] **Guide cone for parts:** "the yellow cone doesn't appear when you need to pick up an item off a shelf… if I need a W-24, it should point me to the W-24 parts bin." Built, awaiting playtest: [Cone points at the part's bin](#cone-points-at-the-parts-bin--2026-12-22).
 - [ ] **Crane engage magnets:** add an "engage magnets" control and step before lifting, mirroring release at landing. Built, awaiting recheck: [Crane magnets engage and carry step](#crane-magnets-engage-and-carry-step--2026-12-22).
 - [ ] **Crane manual order:** the step says hold C once magnets are engaged; it should first say to move the crane into position, then press C. Built, awaiting recheck: the new "Carry the load into position" step comes before hold C ([same section](#crane-magnets-engage-and-carry-step--2026-12-22)).
@@ -3031,7 +3031,7 @@ Open items:
 - **Rail sweeps ignore the foot rig's hardware (review 10, low):** the tailstock strokes' arm slides are never swept against the sole support; only the static clearance rows and the foot rig's own sweep cover them. Making the foot rig an obstacle to tailstock strokes may expose the mast under the lowered carriage (design: nothing above 1.0 m there); not done.
 - **Right foot crane contacts (designer's 3.2 risk)** *(superseded by Revision 3.3: the right foot is lifted by its pallet's lift lugs; the magnets on the FA-100 rail tops are gone)***:** with one pallet the prepared right foot is lifted by the four magnets on its FA-100 rail tops. A physics ray from 2 m above each point (prepared right foot in its store, armour on) first meets the coarse collision box of FA-300 (rear sole carrier) 0.56 m above the two front points, and FA-100's own box (it includes raised bosses) 0.23 m above the two rear points. Those are coarse proxies, so this neither shows nor rules out cover by the real armour meshes. The crane trip passes in the stage sequence (it doesn't aim at the points). Check aiming at them in play, or with `aim_point_audit_test` on request.
 - **Foot rig panel inside the kit table** (found while moving the dispatch, predates 3.2): the panel's box (x 11.23–11.37) overlaps the kit table (x 11.25–12.25) over z 4.48–5.40. Both moved together; part of the workshop layout pass.
-- Arm diagnostics after the parking move, against main (e2de006): `arm_cassette_test` passes (36; its station check now expects the released empty holder). `arm_preflight_test` fails 5 checks (10 on main): the transfer at 7.0 m and the saddles on the moved cassette pass; what remains is its own staging of the old holder (parking it at X22, the left foot on its support), which also fails on main. `arm_delivery_test` fails the same 4 shoulder checks as main ("cup seating alone never permits crane release", "complete pins still require brakes and deliberate load transfer").
+- Arm diagnostics after the parking move, against main (78e1848): `arm_cassette_test` passes (36; its station check now expects the released empty holder). `arm_preflight_test` fails 5 checks (10 on main): the transfer at 7.0 m and the saddles on the moved cassette pass; what remains is its own staging of the old holder (parking it at X22, the left foot on its support), which also fails on main. `arm_delivery_test` fails the same 4 shoulder checks as main ("cup seating alone never permits crane release", "complete pins still require brakes and deliberate load transfer").
 - `leg_rig_motion_test` (design Tests table) is not a separate suite: its chains (empty return, roll cycle, pallet, travel and dock) run in the `stage_sequence_test` diagnostic, and the interlocks and sweeps in `leg_rig_controls_test`.
 - `indexed_leg_rail_test` (diagnostic) is retired: it drove the v2 holder (roll stops at 90, a delivered left foot, the old foot support). The rig chain is covered by `leg_rig_controls_test`, `foot_rig_test` and the `stage_sequence_test` diagnostic.
 - `author_leg_prototype.py` cannot regenerate the robot assets on main (it fails in `bind_fronts` before and after this change); the changed pages were applied to `robot-definitions.json` directly and the same edits made in the author, `author_right_leg.py` and `author_manual_progress.py`. Regenerate and diff once `bind_fronts` is fixed (the hand-built pages' `view`, `diagram_views` and `context_sources` follow the T05 page). `author_foot_build.py`'s chapter patch now expects the new left-leg page numbers.

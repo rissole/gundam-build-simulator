@@ -1,6 +1,6 @@
 # Crane ride: drop the hook, not the rider
 
-Study, 2026-12-22, against main 89cc9c7 (before the workshop reorganise). **Status: deferred** (user, 2026-12-23: "leave crane rework for now"). Written to the user, so "you" is the user. The probe scripts were scratch and are gone; rerun from this description if the idea returns.
+Study, 2026-12-22, against main ad23c23 (before the workshop reorganise). **Status: deferred** (user, 2026-12-23: "leave crane rework for now"). Written to the user, so "you" is the user. The probe scripts were scratch and are gone; rerun from this description if the idea returns.
 
 ## Recommendation
 

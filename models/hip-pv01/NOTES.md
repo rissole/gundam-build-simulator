@@ -18,7 +18,7 @@ Robot m (+X right, +Y forward, +Z up). GLB space “robot metres, Godot X robot 
 
 Sweep PASS 231 poses, minimum 21.022 mm at yaw 0°, lean ±10°, neutral side/front/rear 50/160/160 mm. PV-303 +Y pin lower/upper/lateral 30/0/130 mm (top tangent). PV-313 sill 100 mm to axis, 20 mm to head. PV-404 180 mm pull clear, head +5 mm, R100 hand **short 30 mm** above, no notch. Rails front 40/30, sides ≥32.258/30 mm.
 
-Fit 85 closed, 100 seated, 0 interfering. Clearances 50/20/5 mm PASS. Requested sequence **FAIL 82/85** — PV-541 hits PV-520 at 100 mm, PV-542-L/R touch caps at 200 mm. Insert PV-520, 521-L/R, 530-L/R after 540 before 541 for **PASS 85/85** over 1,200 mm. See `work/q14Lb/{fit,fit-order,sweep}.log`. Outline IoU front/side/back 0.838939/0.720663/0.828155. `output/armour-rear/round-2/whole-hip-board.png` shows stand-ins with open gaps pending structure. Look review pending.
+Fit 85 closed, 100 seated, 0 interfering. Clearances 50/20/5 mm PASS. Requested sequence **FAIL 82/85** — PV-541 hits PV-520 at 100 mm, PV-542-L/R touch caps at 200 mm. Insert PV-520, 521-L/R, 530-L/R after 540 before 541 for **PASS 85/85** over 1,200 mm. See `work/q14Lb/{fit,fit-order,sweep}.log`. Outline IoU front/side/back 0.838939/0.720663/0.828155. `output/armour-rear/round-2/whole-hip-board.jpg` shows stand-ins with open gaps pending structure. Look review pending.
 
 ## Hip rear skirt fixes (14Lc)
 
