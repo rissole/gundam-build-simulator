@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [The hip end by hand — 2026-12-24](#the-hip-end-by-hand--2026-12-24): 6 open (neck collar and two front hip lugs bolted on at the leg rig)
 - [Left knee armour — 2026-12-24](#left-knee-armour--2026-12-24): 9 open (bearing covers, guards and kneecap bracket fitted by hand; stops and shield still appear)
 - [Left leg armour — 2026-12-24](#left-leg-armour--2026-12-24): 13 open (eight thigh parts fitted by hand and crane, five of them at the gantry; the rest still appears at docking)
 - [Crane controls beside you — 2026-12-24](#crane-controls-beside-you--2026-12-24): 5 open (moved to the right-hand rail; view and feel to judge; 2 refusals reworded)
@@ -93,6 +94,31 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
 
+
+## The hip end by hand — 2026-12-24
+
+The left upper-leg beam's neck collar (two LG-125 halves) and its two front hip lugs
+(LG-240-L, LG-242-L) are now parts the player bolts on at the leg rig, after the
+beam's flange and before the thigh stays. The third, rear lug is still drawn on the
+beam, as is everything on the right leg. Checked headlessly; not seen in play.
+
+- [ ] The beam now arrives from its rack with a bare neck and one lug: does it look right on the crane?
+- [ ] Fit both collar halves, then their four bolts, two from each side. The inner
+  pair shows from the fewest places (27 and 43 of about 350, standing only): did you hunt for it?
+- [ ] Bolt on each hip lug: are its two bolts easy to see and reach from the table?
+- [ ] Is it clear which way round a collar half goes? Either half fits either side.
+- [ ] Collect all three from the limbs aisle: the shin socket's large bay became two
+  shelf columns in the same place, the collar halves above the socket, the lugs beside it.
+- [ ] A thigh stay covers its lug's bolts, so it waits for them. Does the refusal make sense?
+
+New text:
+
+- Parts: "Neck collar half", "Outer hip lug", "Inner hip lug".
+- Pages: "Neck collar" / "Bolt both collar halves round the beam's neck.";
+  "Outer hip lug" / "Bolt the outer hip lug to the upper-leg beam.";
+  "Inner hip lug" / "Bolt the inner hip lug to the upper-leg beam."
+- "LG-H24100 · M24 × 100 fork bolt" → "LG-H24100 · M24 × 100 bolt" (it now holds the lugs too).
+- Refusals, in the existing wording: "Fit the outer hip lug first."; "Fit the inner hip lug first."
 
 ## The shin's wiring by hand — 2026-12-24
 

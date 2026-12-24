@@ -141,7 +141,7 @@ HALL_STOCK = {
           ("s",["FA-510-A","FA-511-A","FA-512-A"],"Pitch actuator"),("s",["FA-514-A","FA-516-A","FA-517-A"],None),("s",["FA-518-A","FA-519-A","FA-521-A"],None),
           ("d",["FA-515-A","FA-520-A","FA-522-A"],None),("d",["FA-523-A","FA-524-B","FA-524-A"],None)],
  "hip": [("L",["PV-120",None],None),("L",["PV-130",None],None),("s",["PV-P60220"],None),("d",["PV-H12060","PV-H24140"],None)],
- "limbs_torso": [("c",["LG-H24100","H-36090","W-36","LG-521"],"Legs"),("s",["LG-130","LG-135","LG-150"],None),("L",["LG-140","LG-155"],None),("L",["LG-513",None],None),
+ "limbs_torso": [("c",["LG-H24100","H-36090","W-36","LG-521"],"Legs"),("s",["LG-130","LG-135","LG-150"],None),("L",["LG-140","LG-155"],None),("s",["LG-513","LG-125"],None),("s",["LG-240-L","LG-242-L"],None),
                  ("d",["CH-100","CH-H36160","CH-W36"],"Chest"),("d",["BP-100","BP-K40","BP-K60"],"Backpack"),("d",["BP-P40","BP-P60"],None)],
  "head": [("P",["HD-110"],"Head shells"),("P",["HD-100"],None),("L",["HD-120",None],"Sensors"),
           ("d",["HD-130","HD-140","HD-M24160"],"Head hardware"),("d",["HD-M10080","HD-M10160","HD-M12100"],None),("d",["HD-M12160","HD-W24"],None)],

@@ -10417,16 +10417,31 @@
         {
           "section": "limbs_torso",
           "face": "west",
-          "type": "L",
+          "type": "s",
           "families": [
             "LG-513",
-            null
+            "LG-125"
+          ],
+          "label": null,
+          "x0": -8.05,
+          "x1": -7.45,
+          "z0": -5.05,
+          "z1": -4.25,
+          "facing": "east"
+        },
+        {
+          "section": "limbs_torso",
+          "face": "west",
+          "type": "s",
+          "families": [
+            "LG-240-L",
+            "LG-242-L"
           ],
           "label": null,
           "x0": -8.05,
           "x1": -7.45,
           "z0": -5.85,
-          "z1": -4.25,
+          "z1": -5.05,
           "facing": "east"
         },
         {
@@ -11044,6 +11059,21 @@
           90
         ],
         "LG-155": [
+          0,
+          0,
+          0
+        ],
+        "LG-125": [
+          0,
+          90,
+          0
+        ],
+        "LG-240-L": [
+          0,
+          90,
+          0
+        ],
+        "LG-242-L": [
           0,
           0,
           0

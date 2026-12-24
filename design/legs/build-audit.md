@@ -57,9 +57,9 @@ second covers the cradle.
 | S05 socket | LG-513 | Stand-in: brief 6b | No slot. From the floor or walkway, roll 0 |
 | S06–S11, S14 | Plug, bearings, spacers, fork, axle, cap, bolts | Accepted | Work today, the fork with its model; S10 gains the hand ram |
 | V11, V13 shin harness | LG-512, LG-521 ×4 | Nothing: brief 6b | Moved to roll 0 (F12); V13 uses the clatter bar |
-| S13 spar | LG-120-L | Brief 3 | Plays today with its model, LG-125 and LG-240/242/244 drawn on it |
+| S13 spar | LG-120-L | Brief 3 | Plays today with its model, LG-244 drawn on it (on the right leg LG-125 and LG-240/242 too) |
 | S16 | LG-155 ×2; H-24070, W-24 ×4 | Accepted, knee-left | Fitted on the left leg, on the real fork's cheeks |
-| H01–H03 | LG-125 ×2, LG-240-L, LG-242-L | LG-125 nothing, the rest LG-01: brief 3 | Roll 0, in reach |
+| H01–H03 | LG-125 ×2, LG-240-L, LG-242-L | Brief 3 | Plays on the left leg: `author_leg_armour.py` |
 | H04, H05 | LG-250-L, LG-255, LG-256 ×2 | LG-01 in the wrong place; LG-256 nothing: brief 6a | Roll 0, in reach |
 | H08 | LG-244-L | LG-01: brief 3 | Roll 180, in reach |
 | C01–C05 | LG-440, 442, 444 ×2, LG-505 | LG-440 LG-01, the rest nothing: briefs 2 and 6a | Needs the turnover; new ridden trip and place for C01 |

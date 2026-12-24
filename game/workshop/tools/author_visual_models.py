@@ -66,7 +66,7 @@ SOURCES = {
     "shin-socket": ("models/leg-3d03/output/shin-socket.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6b"}),
     "shin-services-parked": ("models/leg-3d03/output/shin-services-parked.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6b; the harness as first fitted, its branches in a hank"}),
     "shin-services": ("models/leg-3d03/output/shin-services.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6b; only the clamps are used until the branches connect"}),
-    "spar-left": ("models/leg-3d03/output/spar-left.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 3; its hip lugs and neck collar are drawn on it until their own steps"}),
+    "spar-left": ("models/leg-3d03/output/spar-left.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 3; the third hip lug is drawn on it until its own step, and on the right leg every lug and the neck collar"}),
     "hip-cylinder": ("models/hip-pv01/output/hip-pv01-cylinder.glb", "hip", {"space": "PV-200 cartridge-local metres (the hip_cylinder source space)", "status": "accepted",
                                                                             "installed": {"source": "hip-cylinder-lod1", "in": "pelvis"}}),
     "hip-cylinder-lod1": ("models/hip-pv01/output/hip-pv01-cylinder-lod1.glb", "hip", {"space": "as hip-cylinder (authored LOD1)", "status": "accepted"}),
@@ -424,8 +424,8 @@ def build(bounds):
     mirror_nodes = {}
     right_only = []
     for sid in ORDER:
-        # DRAWN_WITH instances still without a part of their own.
-        joined = {base: [b for b in DRAWN_WITH.get(base, []) if not rows[sid][b]["status"].startswith("mapped")]
+        # DRAWN_WITH instances still without a part of their own on one leg at least.
+        joined = {base: [b for b in DRAWN_WITH.get(base, []) if not rows[sid][b]["status"].startswith("mapped") or rows[sid][b]["source"] in fitted]
                   for base, row in rows[sid].items() if row["status"] == "mapped"}
         drawn = {b for ids in joined.values() for b in ids}
         if sid in ATTACH:
@@ -471,11 +471,15 @@ def build(bounds):
                 unmapped.setdefault(sid, {})[base] = reason(sid, base, row, rows[sid])
     mirrors, refused = mirrored(bounds, instances)
     instances.update(mirrors)
-    # The left shin's socket is a part (author_leg_wiring.py); the right shin still draws the stand-in.
+    # The left shin's socket and the left beam's hip end are parts of their own
+    # (author_leg_wiring.py, author_leg_armour.py); the right leg still draws them with its shin and beam.
     wired = json.loads((PROJECT / "assets" / "leg-wiring.json").read_text())
+    own = collections.defaultdict(set)
+    for uid in fitted & instances.keys():
+        own[instances[uid]["source"]].add(instances[uid]["node"])
     for uid in [uid for uid, entry in instances.items() if "with" in entry and not entry.get("mirror")]:
         entry = instances[uid] = dict(instances[uid])
-        entry["with"] = [node for node in entry["with"] if node not in wired["sources"]]
+        entry["with"] = [node for node in entry["with"] if node not in wired["sources"] and node not in own[entry["source"]]]
         if not entry["with"]:
             entry.pop("with")
     # A fitted clamp shows its body alone: shin_latches.gd draws the latch, which moves.

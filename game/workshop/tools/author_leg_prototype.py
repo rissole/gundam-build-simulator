@@ -109,7 +109,7 @@ kind("lg-knee-bearing", "LG-130", "Knee journal bearing")
 kind("lg-knee-thrust", "LG-135", "Knee thrust spacer")
 kind("lg-knee-axle", "LG-140", "Shouldered knee axle", "two_hand")
 kind("lg-knee-cap", "LG-150", "Knee axle retaining cap")
-kind("lg-m24-100", "LG-H24100", "M24 × 100 fork bolt", "pocket", "M24x100")
+kind("lg-m24-100", "LG-H24100", "M24 × 100 bolt", "pocket", "M24x100")
 # Reuse proven FA-01 stock types; source instance IDs stay unchanged.
 for standard in ("h-12050", "washer", "w-12"):
     parts[standard] = canonical_part(standard)

@@ -7,6 +7,7 @@ const ORIGIN := Vector3(0,5.94,0)
 ## The leg's hip ball in the pelvis's frame is its centre: leg-local (0, 9.2, 0).
 const BALL := 9.2
 const HIP_X := 1.1
+const HIP_END := {"LG-125__001":"collar_1","LG-125__002":"collar_2","LG-240-L__001":"outer_lug","LG-242-L__001":"inner_lug"}
 var loaded: Dictionary = {}
 
 func _initialize() -> void:run.call_deferred()
@@ -23,9 +24,9 @@ func run() -> void:
 func against(owner: String) -> void:
 	var right: bool = owner=="right_leg"
 	var entry: Dictionary = Models.part_entry(Models.registry(),("R-" if right else "")+"LG-120__001","")
-	expect(entry.get("with",[]).size()==25,"%s: the hip lugs and neck collar are drawn on the beam"%owner)
+	expect(entry.get("with",[]).size()==(25 if right else 5),"%s: the %s drawn on the beam"%[owner,"hip lugs and neck collar are" if right else "third hip lug alone is"])
 	var faces := triangles(entry)
-	expect(faces.size()>30000,"%s: the beam shows its model (%d triangles)"%[owner,faces.size()])
+	expect(faces.size()>(30000 if right else 28000),"%s: the beam shows its model (%d triangles)"%[owner,faces.size()])
 	braces_seat(faces,owner,"fork","moving_y",2)
 	var task: Dictionary = Layout.layout().crane.tasks["right_spar" if right else "spar"]
 	rack_seats(faces,owner,task,ORIGIN)
@@ -36,7 +37,34 @@ func against(owner: String) -> void:
 		for z in [-.2,.2]:
 			expect(not enters(faces,AABB(Vector3(x-.0085,5.90,z-.0085),Vector3(.017,.18,.017))),"%s: the flange bolt at %.2f, %.2f passes the flange"%[owner,x,z])
 			expect(not enters(faces,AABB(Vector3(x-.035,5.962,z-.035),Vector3(.07,.12,.07))),"%s: its socket has room"%owner)
+	if not right:
+		hip_end(faces)
+		for uid in HIP_END:faces += triangles(Models.part_entry(Models.registry(),uid,""))
 	cylinders(faces,owner,right)
+
+## The left leg's collar halves and lugs, where the player bolts them: each is
+## drawn where the beam's model has it, bears on what holds it, and its bolts run
+## down open holes to threads.
+func hip_end(beam: Array) -> void:
+	var data := Models.registry()
+	var slots: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/leg-armour.json")).assembly_patches.left_leg.add_slots
+	for uid in HIP_END:
+		var others: Array = beam.duplicate()
+		for other in HIP_END:
+			if other!=uid:others += triangles(Models.part_entry(data,other,""))
+		var own := triangles(data.instances[uid])
+		var sid: String = HIP_END[uid]
+		for n in [1,2]:
+			var bolt := Models.model_node(data,"spar-left",data.instances[slots["%s/bolt_%d"%[sid,n]].pose_source].node)
+			var box: AABB = bolt.transform*bolt.mesh.get_aabb()
+			var out: float = signf(slots["%s/bolt_%d"%[sid,n]].target_offset[0])
+			# The shank alone, inside its thread: 17 mm square down the hole's middle.
+			var tip: float = box.position.x if out>0 else box.end.x
+			var head: float = (box.end.x if out>0 else box.position.x)-out*.02
+			var middle := box.get_center()
+			var shank := AABB(Vector3(minf(tip,head),middle.y-.0085,middle.z-.0085),Vector3(absf(head-tip)-.002,.017,.017))
+			expect(not enters(own,shank),"%s bolt %d passes its own hole"%[sid,n])
+			expect(not enters(others,shank),"%s bolt %d runs into an open hole behind it"%[sid,n])
 
 ## Each docked hip cylinder's pieces, in the pose its slot gives them, against
 ## the beam: none cuts it.

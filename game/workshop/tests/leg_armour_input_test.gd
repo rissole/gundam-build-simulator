@@ -12,6 +12,11 @@ const KNEE={"outer_cover":["lg-330","w-12","h-12040",4],"inner_cover":["lg-330",
 	"kneecap_bracket":["lg-310","washer","h-24090",4]}
 ## Fitted earlier, on the knee axle's page, with the crane still on the fork.
 const STOPS={"outer_stop":["lg-155","washer","h-24070",2],"inner_stop":["lg-155","washer","h-24070",2]}
+## The hip end, a page each, once the beam is bolted.
+const HIP={"collar_1":["lg-125","washer","h-24070",2],"collar_2":["lg-125","washer","h-24070",2],
+	"outer_lug":["lg-240-l","washer","lg-m24-100",2],"inner_lug":["lg-242-l","washer","lg-m24-100",2]}
+## What a page's refusals say while its joint is open.
+const LUG_FIRST={"outer_stay":"Fit the outer hip lug first.","inner_stay":"Fit the inner hip lug first."}
 ## Mesh -> its triangle tree and its corners, kept between looks.
 var trees: Dictionary={}
 var faces: Dictionary={}
@@ -25,13 +30,13 @@ func filled(sid: String) -> bool:return not str(game.model.assemblies[LEG].slots
 
 ## The armour connections filled on the leg.
 func shown() -> Array:
-	return game.model.definitions.assemblies[LEG].slots.keys().filter(func(sid):return sid.get_slice("/",0) in ["outer_stay","inner_stay","inner_cheek"]+KNEE.keys() and filled(sid))
+	return game.model.definitions.assemblies[LEG].slots.keys().filter(func(sid):return sid.get_slice("/",0) in ["outer_stay","inner_stay","inner_cheek"]+KNEE.keys()+HIP.keys() and filled(sid))
 
-## What is drawn round the knee, for a real line of sight: aiming at a
+## What is drawn round the knee, or in `near`, for a real line of sight: aiming at a
 ## connection forgives the leg's own body.
-func drawn() -> Array:
+func drawn(near: AABB = AABB(Vector3(-2.6,3.5,-1.8),Vector3(5.2,3.2,4.2))) -> Array:
 	var out: Array=[]
-	var region: AABB=game.runtime.node(LEG).global_transform*AABB(Vector3(-2.6,3.5,-1.8),Vector3(5.2,3.2,4.2))
+	var region: AABB=game.runtime.node(LEG).global_transform*near
 	for m in game.find_children("*","MeshInstance3D",true,false):
 		if m.mesh==null or not m.is_visible_in_tree() or m.layers==0 or (m.mesh is ArrayMesh and m.mesh.get_surface_count()==0) or game.player.is_ancestor_of(m):continue
 		var box: AABB=m.global_transform*m.mesh.get_aabb()
@@ -40,6 +45,11 @@ func drawn() -> Array:
 		var tree: TriangleMesh=trees[m.mesh]
 		if tree!=null:out.append({"tree":tree,"into":m.global_transform.affine_inverse(),"box":box.grow(.01)})
 	return out
+
+## The same from off the leg, so the last part's green ghost isn't in the way.
+func looked(near: AABB = AABB(Vector3(-2.6,3.5,-1.8),Vector3(5.2,3.2,4.2))) -> Array:
+	driver.stage_pose("floor",Vector3(8,.1,6));await frames(4)
+	return drawn(near)
 
 func open_view(feet: Vector3, sid: String, scene: Array, height: float = STAND) -> bool:
 	var offset: Vector3=AssemblyRuntime.vec(game.model.slot_definition(LEG,sid).target_offset).normalized()*.02
@@ -100,6 +110,8 @@ func run() -> void:
 	bind();driver=PlayerDriver.new(game)
 	if not await beam():finish_as("LEG_ARMOUR_INPUT");return
 	expect(shown().is_empty() and crane.next_route()=="inner_cheek" and not crane._ready_error("inner_cheek").is_empty(),"with the beam bolted no armour is on, and the inner plate waits: "+crane._ready_error("inner_cheek"))
+
+	if not await hip_end():finish_as("LEG_ARMOUR_INPUT");return
 
 	# One stay by hand, fitted from the walkway.
 	var uid: String="LG-266-L__001"
@@ -165,6 +177,54 @@ func run() -> void:
 	expect(pieces.size()==19 and merged.call()==3 and single==["inner_cheek"],"the finished armour draws as three merged meshes and the inner plate: %d merged, single %s"%[merged.call(),str(single)])
 	finish_as("LEG_ARMOUR_INPUT")
 
+## The neck collar and the two hip lugs, page by page: each page's parts go on
+## together, then its bolts, from places that really see them standing.
+func hip_end() -> bool:
+	for sid in LUG_FIRST:
+		var refused: String=game.model.placement_error(LEG,sid,game.model.definitions.assemblies[LEG].slots[sid].pose_source)
+		expect(refused==LUG_FIRST[sid],"the stay that covers a lug's bolts waits for it: "+refused)
+	expect(rail_refuses("Finish the leg first."),"the leg can't leave the rig without its hip end")
+	for page in [["collar_1","collar_2"],["outer_lug"],["inner_lug"]]:
+		expect(asks(page[0])=="fit","the manual asks for "+str(page)+": "+asks(page[0]))
+		for sid in page:
+			game.components.collect(HIP[sid][0]);await frames(4)
+			if not await fit(sid,30):return false
+		var scene: Array=await looked(AABB(Vector3(-2.6,5.5,-2.6),Vector3(5.2,3.6,5.2)))
+		for sid in page:expect(way_in(sid).is_empty(),"%s comes in from its side past the rig as drawn: %s"%[sid,str(way_in(sid))])
+		for sid in page:
+			for n in [1,2]:
+				var bolt: String="%s/bolt_%d"%[sid,n]
+				var stands:=places(bolt,48)
+				var up: int=stands.filter(func(feet):return open_view(feet,bolt,scene)).size()
+				var low: int=stands.filter(func(feet):return open_view(feet,bolt,scene,CROUCH)).size()
+				expect(up>=10,"%s shows from the table and walkways: %d of %d places standing, %d crouched"%[bolt,up,stands.size(),low])
+		for sid in page:
+			if not await bolt_on(sid,scene):return false
+		expect(asks(page[0])=="done","and "+str(page)+"'s page is done: "+asks(page[0]))
+	expect(crouched.is_empty(),"every hip-end bolt goes in standing: "+str(crouched))
+	# Undo takes the inner lug off, fastener by fastener, into the hands.
+	var uid: String=game.model.assemblies[LEG].slots.inner_lug
+	for step in 5:
+		if not await undo(game.model.assemblies[LEG].history.back().slot):return false
+	expect(not filled("inner_lug") and game.model.held_item()==uid,"the inner lug comes off into the hands: "+game.model.held_item())
+	return await fit("inner_lug",30) and await bolt_on("inner_lug")
+
+## What of the drawn rig, clamps and braces a fitted hip-end part would pass
+## through on its last half metre in, level from its side.
+func way_in(sid: String) -> Array:
+	var leg: Node3D=game.runtime.node(LEG);var met: Array=[]
+	var part: MeshInstance3D=leg.find_children("*","MeshInstance3D",true,false).filter(func(m):return str(m.get_meta("slot_id",""))==sid and m.mesh!=null)[0]
+	var out:=leg.global_transform.basis*Vector3(.5 if sid in ["collar_1","inner_lug"] else -.5,0,0)
+	var moved:=MeshInstance3D.new();moved.mesh=part.mesh;moved.visible=false;game.add_child(moved)
+	var near: AABB=(part.global_transform*part.mesh.get_aabb()).merge(Transform3D(Basis.IDENTITY,out)*(part.global_transform*part.mesh.get_aabb())).grow(.02)
+	var still: Array=game.find_children("*","MeshInstance3D",true,false).filter(func(m):return m.mesh!=null and m.is_visible_in_tree() and m.layers!=0 and m.mesh.get_surface_count()>0 and not leg.is_ancestor_of(m) and not game.player.is_ancestor_of(m) and near.intersects(m.global_transform*m.mesh.get_aabb()))
+	for step in 11:
+		moved.global_transform=Transform3D(part.global_transform.basis,part.global_transform.origin+out*step/10.0)
+		for m in still:
+			if crosses(moved,m) or crosses(m,moved):met.append("%s/%s at %.2f m"%[m.get_parent().name,m.name,step*.05])
+	moved.free()
+	return met
+
 ## The knee's plates, each carried up and bolted on with real aim and clicks.
 func knee() -> bool:
 	var braces: Node=game.equipment.get_equipment("joint_restraints")
@@ -182,7 +242,7 @@ func knee() -> bool:
 			expect(asks(sid)=="fit" and braces.fixtures.all(func(f):return f.owner!=LEG or f.locked),"with the walkways up and every brace home the manual asks for the bracket: "+asks(sid))
 		game.components.collect(kinds[0]);await frames(4)
 		if not await fit(sid,30):return false
-		var scene:=drawn()
+		var scene: Array=await looked()
 		if sid=="kneecap_bracket":
 			var held: String=game.equipment.control_error(braces,"stow:left_leg:beam:inboard")
 			expect(held=="Remove the kneecap bracket first.","the bracket keeps the beam braces home: "+held)
@@ -263,7 +323,7 @@ func crosses(a: MeshInstance3D, b: MeshInstance3D) -> bool:
 	return false
 
 func bolt_on(sid: String, scene: Array = [], first: int = 1) -> bool:
-	var kinds: Array=KNEE.get(sid,STOPS.get(sid))
+	var kinds: Array=KNEE.get(sid,STOPS.get(sid,HIP.get(sid)))
 	for kind in kinds.slice(1,3):game.model.stock_pocket(kind)
 	for n in range(first,int(kinds[3])+1):
 		for step in [[kinds[1],"/washer_"],[kinds[2],"/bolt_"]]:
@@ -298,7 +358,7 @@ func beam() -> bool:
 	for task in ["shin","fork","spar"]:
 		var error: String=stages._transfer(task)
 		if error.is_empty():
-			stages._fill(LEG,stages.hand_slots(LEG).filter(func(sid):return not sid.get_slice("/",0).ends_with("_stay") and not sid.get_slice("/",0) in ["inner_cheek"]+KNEE.keys()+STOPS.keys()))
+			stages._fill(LEG,stages.hand_slots(LEG).filter(func(sid):return not sid.get_slice("/",0).ends_with("_stay") and not sid.get_slice("/",0) in ["inner_cheek"]+KNEE.keys()+STOPS.keys()+HIP.keys()))
 			if task=="fork" and not await stops():return false
 			for fixture in braces.fixtures:
 				if error.is_empty() and fixture.owner==LEG and fixture.spec.milestone==task+"_secured":error=stages.command(braces,"engage:"+fixture.id)
