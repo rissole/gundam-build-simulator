@@ -1,8 +1,8 @@
 """Author the structural left-leg extension and the robot workshop content
 without regenerating the foot's models.
 
-Run with Python 3 from any directory; --check audits and byte-compares every
-generated asset without writing. This script authors parts and interfaces;
+Run with Python 3 from any directory; --check audits and compares every
+generated asset without writing (generated_text.py). This script authors parts and interfaces;
 assets/workshop-layout.json owns shared placement data. This prototype does
 not claim a powered or armored leg.
 """
@@ -14,6 +14,7 @@ from copy import deepcopy
 from collections import Counter
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from generated_text import same_text
 from standard_hardware import CATALOGUE, canonical_part, audit_standard_hardware
 import foot_sources as fs  # the FA-02 foot sources (sources.json): ids, frames, stacks
 
@@ -715,7 +716,7 @@ def catalogue_images(check=False, definitions=None, inventory=None, descriptors=
                f'<text x="50" y="95" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#ffffff">{label}</text></svg>\n')
         path = ASSETS / "part-images" / f"{key}.svg"
         if check:
-            assert path.read_text() == svg, f"Regenerate {path.name}"
+            assert same_text(path.read_text(), svg), f"Regenerate {path.name}"
         else:
             path.write_text(svg)
         definition["catalogue_image"] = f"res://assets/part-images/{key}.svg"
@@ -1097,7 +1098,7 @@ def audit_robot(documents):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Audit and byte-compare all generated base and robot assets")
+    parser.add_argument("--check", action="store_true", help="Audit and compare all generated base and robot assets")
     args = parser.parse_args()
     checking = args.check
     audit()
@@ -1118,7 +1119,7 @@ if __name__ == "__main__":
     for name, document in generated.items():
         encoded = json.dumps(document, indent=2, ensure_ascii=False) + "\n"
         if checking:
-            assert (ASSETS / name).read_text() == encoded, f"Regenerate {name} with author_leg_prototype.py"
+            assert same_text((ASSETS / name).read_text(), encoded), f"Regenerate {name} with author_leg_prototype.py"
         else:
             (ASSETS / name).write_text(encoded)
-    print("LEG_CONTENT_AUDIT PASS: shared layout; 40 base identities; robot workshop 380 extension identities, 261 playable leg/hip/torso slots; byte equality="+str(checking))
+    print("LEG_CONTENT_AUDIT PASS: shared layout; 40 base identities; robot workshop 380 extension identities, 261 playable leg/hip/torso slots; matches files="+str(checking))

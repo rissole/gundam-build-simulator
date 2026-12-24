@@ -17,6 +17,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from generated_text import same_text  # noqa: E402
 import player_text  # noqa: E402
 import review_rules as rules  # noqa: E402
 
@@ -259,6 +260,17 @@ class RunReviewPlan(unittest.TestCase):
         self.assertEqual(result["status"], "FAIL")
         self.assertEqual([f["name"] for f in result["failed"]], ["foot"])
         self.assertIn("--pages foot:0", result["failed"][0]["repro"])
+
+
+class GeneratedText(unittest.TestCase):
+    """A generator's --check gives the same answer on macOS and Linux."""
+
+    def test_only_the_last_digits_may_differ(self):
+        written = '<rect x="0.48261802582889113" y="2"/>'
+        self.assertTrue(same_text(written, '<rect x="0.4826180258288911" y="2"/>'))
+        for changed in ('<rect x="0.48261902582889113" y="2"/>', '<rect x="0.48261802582889113" y="3"/>',
+                        '<circ x="0.48261802582889113" y="2"/>', '<rect x="0.48261802582889113" y="2" z="0.1"/>'):
+            self.assertFalse(same_text(written, changed), changed)
 
 
 if __name__ == "__main__":
