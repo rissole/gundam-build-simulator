@@ -63,6 +63,7 @@ SOURCES = {
     "knee-left": ("models/leg-3d02/output/leg-3d02-knee.glb", "leg", {"space": LEG_SPACE, "status": "accepted (r8)"}),
     "calf-armour-left": ("models/leg-3d02/output/leg-3d02-calf-armour.glb", "leg", {"space": LEG_SPACE, "status": "accepted (r3)"}),
     "shin-left": ("models/leg-3d03/output/shin-left.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 round 3; the calf stays wait for the calf plates' build"}),
+    "spar-left": ("models/leg-3d03/output/spar-left.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 3; its hip lugs and neck collar are drawn on it until their own steps"}),
     "hip-cylinder": ("models/hip-pv01/output/hip-pv01-cylinder.glb", "hip", {"space": "PV-200 cartridge-local metres (the hip_cylinder source space)", "status": "accepted",
                                                                             "installed": {"source": "hip-cylinder-lod1", "in": "pelvis"}}),
     "hip-cylinder-lod1": ("models/hip-pv01/output/hip-pv01-cylinder-lod1.glb", "hip", {"space": "as hip-cylinder (authored LOD1)", "status": "accepted"}),
@@ -79,13 +80,16 @@ SOURCES = {
                                                                        "offset": [0, -9.2, 0], "frame_offsets": {"hip_socket_l": [1.1, -9.2, 0], "hip_socket_r": [-1.1, -9.2, 0], "hip_keel": [0, -9.35, 0.1]}}),
 }
 ORDER = ["hip-cylinder", "hip-armour-front",
-         "hip-armour-rear", "hip-frame", "shin-left", "knee-left", "thigh-armour-left", "calf-armour-left"]
+         "hip-armour-rear", "hip-frame", "shin-left", "spar-left", "knee-left", "thigh-armour-left", "calf-armour-left"]
 # Game part numbers that differ from a model's instance id, mapped by hand:
 # model instance -> game source.
-SAME_PART = {"LG-100-L__001": "LG-100__001"}
+SAME_PART = {"LG-100-L__001": "LG-100__001", "LG-120-L__001": "LG-120__001"}
 # Model instances drawn as one with a mapped part until the game has them as
 # parts of their own (then the pairing takes them and these entries go).
-DRAWN_WITH = {"LG-100-L__001": ["LG-513__001"]}
+DRAWN_WITH = {"LG-100-L__001": ["LG-513__001"],
+              "LG-120-L__001": ["LG-240-L__001", "LG-242-L__001", "LG-244-L__001", "LG-125__001", "LG-125__002",
+                                *("LG-H24100__%03d" % n for n in range(5, 11)), *("H-24070__%03d" % n for n in range(21, 25)),
+                                *("W-24__%03d" % n for n in range(77, 87))]}
 # Hip child assemblies with their own source frame (render_frame in the GLBs).
 HIP_FRAMES = {"hip_socket_l", "hip_socket_r", "hip_keel", "hip_yaw", "hip_lean", "hip_cylinder"}
 TRUST_IDS = {"hip-cylinder"}
@@ -410,12 +414,15 @@ def mirror_id(attachment_id):
 def build(bounds):
     rows = classify(bounds)
     instances, unmapped, attachments = {}, {}, []
-    joined = set()   # DRAWN_WITH instances; a GLB's rows sort the part before them
     # Left-leg armour fitted as real parts leaves the left attachment; the right
     # leg has no such parts yet, so its mirrored attachment still shows them.
     fitted = set(json.loads((PROJECT / "assets" / "leg-armour.json").read_text())["sources"])
     mirror_nodes = {}
     for sid in ORDER:
+        # DRAWN_WITH instances still without a part of their own.
+        joined = {base: [b for b in DRAWN_WITH.get(base, []) if not rows[sid][b]["status"].startswith("mapped")]
+                  for base, row in rows[sid].items() if row["status"] == "mapped"}
+        drawn = {b for ids in joined.values() for b in ids}
         if sid in ATTACH:
             attached = {b for b, r in rows[sid].items() if r["status"] == "new" and not HARDWARE.match(r["part_id"])}
             for base, row in rows[sid].items():
@@ -447,14 +454,12 @@ def build(bounds):
         for base, row in rows[sid].items():
             if row["status"] == "mapped":
                 instances[row["source"]] = {"source": sid, "node": base, "frame": "source"}
-                extra = [b for b in DRAWN_WITH.get(base, []) if rows[sid][b]["status"] == "new"]
-                if extra:
-                    instances[row["source"]]["with"] = extra
-                    joined.update(extra)
+                if joined[base]:
+                    instances[row["source"]]["with"] = joined[base]
             elif row["status"] == "mapped-local":
                 for uid in row["sources"]:
                     instances[uid] = {"source": sid, "node": base, "frame": "local"}
-            elif base not in joined and not (sid in ATTACH and row["status"] == "new"):
+            elif base not in drawn and not (sid in ATTACH and row["status"] == "new"):
                 unmapped.setdefault(sid, {})[base] = reason(sid, base, row, rows[sid])
     mirrors, refused = mirrored(bounds, instances)
     instances.update(mirrors)

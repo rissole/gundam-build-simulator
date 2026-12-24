@@ -114,7 +114,10 @@ func crosses(moving: Dictionary, still: Dictionary, a: Vector3, b: Vector3) -> i
 func path(sid: String, scene: Dictionary) -> void:
 	var moving:=plate(sid)
 	var still: Dictionary={}
-	for uid in ["LG-110__001","LG-120__001"]:still[uid]=shape(uid,scene[uid].mesh,scene[uid].transform)
+	still["LG-110__001"]=shape("LG-110__001",scene["LG-110__001"].mesh,scene["LG-110__001"].transform)
+	var beam: Dictionary=registry.instances["LG-120__001"]
+	var model:=Models.model_node(registry,beam.source,beam.node,beam.with)
+	still["LG-120__001"]=shape("LG-120__001",model.mesh,model.transform)
 	for other in PATHS:
 		if other!=sid and (needs(sid).has(other) or not needs(other).has(sid)):still[other]=plate(other)
 	var at:=Vector3.ZERO;var first:=true

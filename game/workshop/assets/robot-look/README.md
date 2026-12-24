@@ -29,7 +29,8 @@ says where the game shows them. `scripts/visual_models.gd` reads it.
   open items below for what the rendered mesh still feeds. Unlisted parts, and
   entries whose node is missing, keep their blockout.
   `with: [node, ...]` draws more GLB instances as one mesh with the part, until
-  the game has them as parts (the shin's stand-in socket LG-513).
+  the game has them as parts (the shin's stand-in socket LG-513; the
+  upper-leg beam's hip lugs LG-240/242/244 and collar LG-125 with their bolts).
 - `attachments`: visual-only groups with no game parts yet. Shown on `assembly`'s
   `slot` once it is filled, `milestone` (if given) is met and the assembly is
   mounted in a `parent_assembly` (if given); `frame: "source"` (default) places
@@ -119,6 +120,7 @@ the right leg.
 | `hip-armour-rear` | 85 (every panel and screw) | 0 | 0 | 0 | 0 |
 | `hip-frame` (11a-1 frame and keel, 11a-2 sockets and services) | 23 (PV-100, PV-102-L/R, PV-103, PV-104 ×4, PV-105, PV-110-L, PV-110-R, PV-115 ×2, PV-401 ×2, 4 outrigger bolt stacks) | 0 (both hands authored) | 0 | 0 | 136 |
 | `shin-left` (3D-03 r3) | 1 (LG-100, with LG-513 drawn on it) | 1 | 0 | 0 | 20 (calf stays LG-480 ×2, LG-482-L, LG-483-L and their bolts) |
+| `spar-left` (3D-03 brief 3) | 1 (LG-120, with its lugs and collar drawn on it) | 1 | 0 | 0 | 0 |
 | `knee-left` (3D-02 knee r8) | 14 (LG-130, LG-135, LG-140, LG-150, fork bolts and washers) | 14 | 56 | 56 | 5 |
 | `thigh-armour-left` (r13) | 64 | 0 | 35 | 99 | 0 |
 | `calf-armour-left` (r3) | 0 | 0 | 63 | 63 | 0 |
@@ -149,8 +151,8 @@ notes reserve LG-265/266/270/271-R, and LG-200's traced wrap is asymmetric, so a
 mirrored LG-200 is really a right-hand variant. The hangar
 look-review stand shows the r13 thigh.
 
-The shin's blockout (`author_leg_prototype.py` `shin_solids`) follows the model:
-it is the collision, ghost and manual drawing. The calf stays' instances map
+The shin's and upper-leg beam's blockouts (`author_leg_prototype.py`
+`shin_solids`, `spar_solids`) follow the models: they are the collision, ghost and manual drawing. The calf stays' instances map
 themselves once stock items carry the same instance ids at the leg-local poses
 of the GLB (`LG-480__001`, `H-24090__021`…).
 

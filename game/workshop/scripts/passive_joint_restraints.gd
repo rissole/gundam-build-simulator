@@ -101,6 +101,7 @@ func _piece_pose(fixture: Dictionary, piece: Dictionary, progress: float) -> Dic
 		point.y=(moving_y+float(spec.fixed_y))*.5
 		size.y=absf(moving_y-float(spec.fixed_y))+.24
 	elif is_equal_approx(point.y,float(spec.moving_y)):point.y=moving_y
+	if piece.get("sprung",false):point.z-=HolderLook.plunge(spec,moving_y)
 	if fixture.owner=="right_leg":point.x=-point.x
 	return {"point":point,"size":size}
 

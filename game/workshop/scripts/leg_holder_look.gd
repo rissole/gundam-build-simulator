@@ -632,13 +632,13 @@ func _nose_pieces(kind: String) -> Array:
 ##   the beam's two thin rods straddle the knee's shoe.
 ## Per joint: the slate half's and the shoe's y spans from their stops (cross
 ## bar, sleeve or block, pad), the rods' z, radius and far end, the plunger's
-## contact z and pad x.
+## contact z, pad x, and stroke where the bar stands close behind it.
 const BRACES := {
 	"ankle":{"fixed":[-.055,.055],"sleeve":[-.06,.12],"fixed_pad":[-.12,.12],"shoe":[-.055,.055],"block":[-.06,.06],"grip":.062,"rods":[0.0],"rod":.018,"reach":1.55},
 	"knee":{"fixed":[-.06,.045],"sleeve":[-.14,.045],"fixed_pad":[-.12,.12],"shoe":[-.06,-.005],"block":[-.11,-.005],"grip":.032,"rods":[0.0],"rod":.018,"reach":-1.22,
 		"contact":-.13,"pad":[.37,.50],"span":[-.12,-.01]},
 	"beam":{"fixed":[.005,.06],"sleeve":[.005,.06],"fixed_pad":[.005,.12],"shoe":[.005,.06],"block":[.005,.12],"grip":.062,"rods":[-.045,.045],"rod":.0115,"reach":-.76,
-		"contact":-.10,"pad":[.03,.15],"span":[-.045,.12]}}
+		"contact":-.293,"pad":[.18,.30],"span":[-.045,.12],"plunge":.09,"lip":false}}
 const PLUNGE := .27
 const BRACE_Z := -.5
 static var _brace_cache: Dictionary = {}
@@ -675,7 +675,11 @@ static func pose_brace(fixture: Dictionary) -> void:
 		fixture.shoe.mesh = look.mesh;fixture.shoe.set_meta("platform_kit_pieces",look.pieces)
 	if fixture.has("plunger"):
 		fixture.plunger.visible = not fixture.locked
-		fixture.plunger.position.z = -PLUNGE*(1-smoothstep(0,1,1-clampf(absf(float(spec.moving_y)-y)/.05,0,1)))
+		fixture.plunger.position.z = -plunge(spec,y)
+
+## How far a shoe at height `y` holds its sprung pad back.
+static func plunge(spec: Dictionary, y: float) -> float:
+	return BRACES[spec.key].get("plunge",PLUNGE)*(1-smoothstep(0,1,1-clampf(absf(float(spec.moving_y)-y)/.05,0,1)))
 
 ## The joint's link and contact numbers from the layout's pieces.
 static func _brace_place(spec: Dictionary, at_y: float) -> Dictionary:
@@ -741,4 +745,4 @@ func _brace_plunger(key: String, s: float) -> void:
 	tube("plunger_knob",at.call(x,y,BRACE_Z-.06),at.call(x,y,BRACE_Z-.075),.022,"grip","plunger",10)
 	span("plunger_plate",at.call(b.pad[0],b.span[0],z-.055),at.call(float(b.pad[1])+.016,b.span[1],z-.038),"metal","plunger")
 	span("plunger_pad",at.call(b.pad[0],b.span[0],z-.04),at.call(b.pad[1],b.span[1],z),"pad","plunger_plate")
-	span("plunger_lip",at.call(float(b.pad[1])+.002,b.span[0],z-.04),at.call(float(b.pad[1])+.016,b.span[1],z+.06),"pad","plunger_plate")
+	if b.get("lip",true):span("plunger_lip",at.call(float(b.pad[1])+.002,b.span[0],z-.04),at.call(float(b.pad[1])+.016,b.span[1],z+.06),"pad","plunger_plate")

@@ -21,6 +21,11 @@
    "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
    "status": "3D-03 round 3; the calf stays wait for the calf plates' build"
   },
+  "spar-left": {
+   "path": "res://assets/robot-look/spar-left.glb",
+   "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
+   "status": "3D-03 brief 3; its hip lugs and neck collar are drawn on it until their own steps"
+  },
   "hip-cylinder": {
    "path": "res://assets/robot-look/hip-cylinder.glb",
    "space": "PV-200 cartridge-local metres (the hip_cylinder source space)",
@@ -138,6 +143,38 @@
    "frame": "source",
    "with": [
     "LG-513__001"
+   ]
+  },
+  "LG-120__001": {
+   "source": "spar-left",
+   "node": "LG-120-L__001",
+   "frame": "source",
+   "with": [
+    "LG-240-L__001",
+    "LG-242-L__001",
+    "LG-244-L__001",
+    "LG-125__001",
+    "LG-125__002",
+    "LG-H24100__005",
+    "LG-H24100__006",
+    "LG-H24100__007",
+    "LG-H24100__008",
+    "LG-H24100__009",
+    "LG-H24100__010",
+    "H-24070__021",
+    "H-24070__022",
+    "H-24070__023",
+    "H-24070__024",
+    "W-24__077",
+    "W-24__078",
+    "W-24__079",
+    "W-24__080",
+    "W-24__081",
+    "W-24__082",
+    "W-24__083",
+    "W-24__084",
+    "W-24__085",
+    "W-24__086"
    ]
   },
   "LG-130__001": {
@@ -591,6 +628,39 @@
    "frame": "source",
    "with": [
     "LG-513__001"
+   ],
+   "mirror": true
+  },
+  "R-LG-120__001": {
+   "source": "spar-left",
+   "node": "LG-120-L__001",
+   "frame": "source",
+   "with": [
+    "LG-240-L__001",
+    "LG-242-L__001",
+    "LG-244-L__001",
+    "LG-125__001",
+    "LG-125__002",
+    "LG-H24100__005",
+    "LG-H24100__006",
+    "LG-H24100__007",
+    "LG-H24100__008",
+    "LG-H24100__009",
+    "LG-H24100__010",
+    "H-24070__021",
+    "H-24070__022",
+    "H-24070__023",
+    "H-24070__024",
+    "W-24__077",
+    "W-24__078",
+    "W-24__079",
+    "W-24__080",
+    "W-24__081",
+    "W-24__082",
+    "W-24__083",
+    "W-24__084",
+    "W-24__085",
+    "W-24__086"
    ],
    "mirror": true
   },

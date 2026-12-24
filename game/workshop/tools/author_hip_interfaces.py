@@ -100,18 +100,26 @@ def extend(trial, kinds, leg, pelvis, diagram):
         delta=[lower[i]-upper[i] for i in range(3)]
         length=math.sqrt(sum(v*v for v in delta))
         pitch=math.acos(-delta[1]/length);yaw=math.atan2(-delta[0],-delta[2])
-        # R=Ry(yaw) Rx(pitch). Return a world direction in the cartridge frame.
+        # Rolled about its own axis (a half turn is the same eye) until its eyes
+        # face the pins: only then do they sit between the lugs' ears.
+        # R=Ry(yaw) Rx(pitch) Ry(roll). Return a world direction in the cartridge frame.
+        roll=math.atan2(-math.sin(yaw),math.cos(pitch)*math.cos(yaw))
+        if abs(roll)>math.pi/2:roll-=math.copysign(math.pi,roll)
         def local(v):
             x=math.cos(yaw)*v[0]-math.sin(yaw)*v[2]
             z=math.sin(yaw)*v[0]+math.cos(yaw)*v[2]
-            return [x,math.cos(pitch)*v[1]+math.sin(pitch)*z,-math.sin(pitch)*v[1]+math.cos(pitch)*z]
+            x,y,z=x,math.cos(pitch)*v[1]+math.sin(pitch)*z,-math.sin(pitch)*v[1]+math.cos(pitch)*z
+            return [math.cos(roll)*x-math.sin(roll)*z,y,math.sin(roll)*x+math.cos(roll)*z]
+        # The same turn as Godot's Euler angles; local() gives the rows.
+        rows=[local(v) for v in ([1,0,0],[0,1,0],[0,0,1])]
+        euler=[math.degrees(a) for a in (math.asin(-rows[1][2]),math.atan2(rows[0][2],rows[2][2]),math.atan2(rows[1][0],rows[1][1]))]
         pin_axis=local([0,0,1]);side=-1 if n<3 else 1
         uid=f"PV-200__{n:03}"
         shapes=[tube([0,-.46,0],.07,0,.76),tube([0,-(length+.84)/2,0],.035,0,length-.84),
                 tube([0,0,0],.08,.031,.09,pin_axis),tube([0,-length,0],.08,.031,.09,pin_axis),
                 box([.095,-length/2,0],[.025,length-.18,.035])]
         for sign in (-1,1):shapes.append(dict(shape="sphere",center=local([sign*.11,0,0]),radius=.02))
-        source(uid,"PV-200",upper,shapes,[math.degrees(pitch),math.degrees(yaw),0])
+        source(uid,"PV-200",upper,shapes,euler)
         sid=connection(f"cylinder_{n}","pv-cylinder",uid,cage,
                        undo_to="hands",target_position=[upper[0],upper[1],upper[2]+side*.12])
         pins=[]
@@ -122,35 +130,19 @@ def extend(trial, kinds, leg, pelvis, diagram):
                    tube([0,0,side*.118],.045,0,.016,[0,0,1]),box([0,0,-side*.105],[.072,.012,.012])])
             pins.append(connection(f"cylinder_{n}/{end}_pin","pv-eye-pin",puid,
                           [sid] if end=="upper" else [pins[0]],undo_to="hands",target_offset=[0,0,side*.13]))
-            # Prepared clevis cheeks/rests stay with the correct owning frame.
-            local_at=at if end=="upper" else [at[0]-hip_x,at[1]+9.2,at[2]]
-            brackets=[]
-            for zsign in (-1,1):brackets.append(tube([0,0,zsign*.072],.10,.031,.05,[0,0,1]))
-            brackets += [box([0,-.095,0],[.14,.03,.194])]
+            # The hip's clevis cheeks and rests; the leg's lugs are part of its
+            # beam (author_leg_prototype.py hip_lug).
             if end=="upper":
+                brackets=[tube([0,0,zsign*.072],.10,.031,.05,[0,0,1]) for zsign in (-1,1)]
+                brackets += [box([0,-.095,0],[.14,.03,.194])]
                 radial=[(at[0]-hip_x)/.78,0,at[2]/.78]
                 brackets += [tube([0,.42,0],.05,0,.64),
                              tube([-radial[0]*.14,.74,-radial[2]*.14],.06,0,.28,radial)]
                 # Two small parking saddles flank the upper eye; their lugs
                 # are part of the cartridge and leave the pin bore exposed.
                 for x in (-.11,.11):brackets.append(box([x,-.03,0],[.04,.02,.06]))
-                cid=f"PV-C-CLEVIS__{n:03}";source(cid,"PV-C-CLEVIS",local_at,brackets)
+                cid=f"PV-C-CLEVIS__{n:03}";source(cid,"PV-C-CLEVIS",at,brackets)
                 contact_sources.append(cid)
-            else:
-                spar=sources["LG-120__001"]
-                radial=[(at[0]-hip_x)/.48,0,at[2]/.48]
-                brackets.append(tube([-radial[0]*.19,0,-radial[2]*.19],.06,0,.38,radial))
-                for primitive in brackets:
-                    primitive["center"]=[primitive["center"][i]+local_at[i]-spar["position"][i] for i in range(3)]
-                    spar["primitives"].append(primitive)
-                    # The installed spar uses an authored compound, so include
-                    # the new lug envelopes in motion collision as well.
-                    size=primitive.get("size")
-                    if size is None:
-                        axis=primitive.get("axis","y")
-                        axis=[0,1,0] if axis=="y" else axis
-                        size=[abs(axis[i])*primitive["length"]+2*primitive["outer"]*math.sqrt(max(0,1-axis[i]**2)) for i in range(3)]
-                    kinds["lg-thigh-spar"]["collision_shapes"].append(dict(type="box",position=primitive["center"],size=size))
         pages.append(page(f"Mount hip cylinder {n}", [sid]+pins,
             f"Mount hip cylinder {n}, pin both ends and lock it.",
             [dict(op="fit", slots=[sid]),
@@ -171,11 +163,6 @@ def extend(trial, kinds, leg, pelvis, diagram):
     end=next(i for i,p in enumerate(pelvis["manual"]) if p["title"]=="Release the leg rig")
     pelvis["manual"][end:end]=pages
     trial["robot"]["playable_slots"]["pelvis"]=list(slots)
-    # Prepared leg-owned collar/tongues share the upper spar's identity.
-    spar=sources["LG-120__001"]
-    local_y=9.2-.74-spar["position"][1]
-    spar["primitives"] += [tube([0,local_y,0],.16,0,.04),box([0,local_y,0],[.44,.04,.06])]
-    kinds["lg-thigh-spar"]["collision_shapes"] += [dict(type="box",position=[0,local_y,0],size=[.44,.04,.32])]
     # Every shelf accepts the same hand-carried families, with finite capacity
     # still enforced by the shelf controller. The crane has no role in this work.
     for name,definition in trial["supports"].items():

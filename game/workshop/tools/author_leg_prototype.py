@@ -126,18 +126,18 @@ ankle_holes = [hole(x, z, .019) for x in (-.2, .2) for z in (-.15, .15)]
 SHIN_Y = 1.395   # the shin source's origin: the middle of its ankle flange
 
 
-def span(x, y, z):
-    """A box between leg-local spans (x inner, y up, z rear), in the shin's frame."""
-    return box([round(sum(x)/2, 5), round(sum(y)/2-SHIN_Y, 5), round(sum(z)/2, 5)], [round(b-a, 5) for a, b in (x, y, z)])
+def span(x, y, z, origin=SHIN_Y):
+    """A box between leg-local spans (x inner, y up, z rear), in a frame at height `origin`."""
+    return box([round(sum(x)/2, 5), round(sum(y)/2-origin, 5), round(sum(z)/2, 5)], [round(b-a, 5) for a, b in (x, y, z)])
 
 
-def rings(low, high, axis=1):
+def rings(low, high, axis=1, origin=SHIN_Y):
     """A solid between two rectangles across `axis`: (at, spans of the other two axes)."""
     points = []
     for at, (a, A), (b, B) in (low, high):
         for u, v in ((a, b), (A, b), (A, B), (a, B)):
             p = [u, v]; p.insert(axis, at)
-            points.append([p[0], round(p[1]-SHIN_Y, 5), p[2]])
+            points.append([p[0], round(p[1]-origin, 5), p[2]])
     return primitive("hexa", points=points)
 
 
@@ -166,6 +166,8 @@ for s in (-1, 1):
         span(side(.31, .45), (3.33, 3.67), (-.06, .14)),
         span(side(.16, .33), (2.70, 3.06), (.30, .35)), span(side(.16, .33), (3.85, 4.21), (.30, .35)),
         span(side(.31, .45), (4.10, 4.46), (.06, .32)),
+        # Front horn on the knee boss.
+        rings((5.28, side(.214, .324), (-.26, -.15)), (5.38, side(.214, .324), (-.337, -.15))),
     ]
 source("LG-100__001", "LG-100", [0, SHIN_Y, 0], [
     # Female key receives the actual GLB adapter's 180×100×20 integral key.
@@ -200,10 +202,14 @@ disconnect = [tube(socket_center, .024, .017, .032, plug_axis),
 sources["LG-100__001"]["primitives"] += [
     dict(shape, center=[p-o for p, o in zip(shape["center"], sources["LG-100__001"]["position"])])
     for shape in disconnect]
-shin_collision = [
-    dict(type="box", position=[0, 0, 0], size=[.54, .03, .44]),
-]+[dict(type="box", position=s["center"], size=s["size"]) if s["shape"] == "box" else dict(type="convex", points=s["points"])
-     for s in shin_solids]
+
+
+def collisions(solids):
+    return [dict(type="box", position=s["center"], size=s["size"]) if s["shape"] == "box" else dict(type="convex", points=s["points"])
+            for s in solids]
+
+
+shin_collision = [dict(type="box", position=[0, 0, 0], size=[.54, .03, .44])]+collisions(shin_solids)
 # A localized annular compound preserves the transverse knee opening without
 # projecting its Ø560 boss envelope over the shin beam. Sixteen
 # tangent boxes conservatively cover the actual ring, with at most 5.4mm of
@@ -242,17 +248,75 @@ source("LG-110__001", "LG-110", [0, 5.1, 0], [
     plate([0, .80, 0], [.68, .04, .60], fork_taps),
 ])
 item("LG-110__001", "lg-knee-fork", "support:leg_fork_rack")
-source("LG-120__001", "LG-120", [0, 5.94, 0], [
+SPAR_Y = 5.94   # the beam source's origin: the middle of its fork flange
+
+
+def beam(x, y, z):return span(x, y, z, SPAR_Y)
+def slope(low, high, axis=1):return rings(low, high, axis, SPAR_Y)
+
+
+# The beam as modelled (models/leg-3d03, brief 3): collision, ghost and manual
+# drawing, like the shin's. Its hip lugs and neck collar are drawn and solid on
+# it until they have build steps.
+spar_solids = [
+    # Foot between the fork bolts, its side gussets, and the lower box.
+    beam((-.155, .155), (5.96, 6.15), (-.249, .249)), beam((-.21, .21), (5.96, 6.15), (-.195, .195)),
+    slope((5.96, (-.33, .33), (-.09, .09)), (6.14, (-.40, .40), (-.09, .09))),
+    slope((6.14, (-.21, .21), (-.249, .249)), (6.17, (-.39, .39), (-.293, .336))),
+    beam((-.39, .39), (6.17, 7.14), (-.293, .336)),
+    slope((7.14, (-.39, .39), (-.293, .336)), (7.18, (-.30, .30), (-.245, .289))),
+    slope((7.18, (-.30, .30), (-.245, .289)), (7.25, (-.216, .216), (-.17, .152))),
+    # Spine, open where the magnet lands.
+    beam((-.16, .16), (6.18, 6.48), (-.325, -.28)), beam((-.16, .16), (6.70, 7.14), (-.325, -.28)),
+    beam((-.10, .10), (6.48, 6.70), (-.31, -.28)),
+    beam((-.16, -.10), (6.48, 6.70), (-.325, -.28)), beam((.10, .16), (6.48, 6.70), (-.325, -.28)),
+    # Waist with its rib and the lugs' saddles, then the upper box.
+    beam((-.216, .216), (7.25, 7.64), (-.17, .152)), beam((-.12, .12), (7.17, 7.60), (-.23, -.16)),
+    beam((-.235, .235), (7.25, 7.60), (-.135, .095)), beam((-.15, .09), (7.25, 7.60), (.14, .172)),
+    slope((7.64, (-.216, .216), (-.17, .152)), (7.72, (-.28, .28), (-.141, .30))),
+    beam((-.28, .28), (7.72, 8.11), (-.141, .30)),
+    slope((8.11, (-.28, .28), (-.141, .30)), (8.16, (-.229, .229), (-.141, .231))),
+    # Rear bracket lands (their faces run in one to 0.455), knee cylinder lands.
+    *(beam(x, (6.625, 6.885), (.30, .4045)) for x in ((-.455, -.375), (.375, .455))),
+    *(beam(x, (6.19, 7.03), (-.3145, -.25)) for x in ((-.42, -.32), (.32, .42))),
+    *(beam(x, (6.73, 6.99), (.165, .265)) for x in ((-.4195, -.38), (.38, .4195))),
+    *(beam(x, (6.24, 6.58), (.05, .30)) for x in ((-.42, -.38), (.38, .42))),
+    *(beam(x, (6.24, 6.58), (.33, .36)) for x in ((-.42, -.13), (.13, .42))),
+    # Service arm: its plate and the bracket to the upper box.
+    beam((-.23, .07), (8.10, 8.42), (-.49, -.44)),
+    slope((-.44, (-.20, .04), (8.12, 8.29)), (-.14, (-.20, .04), (8.00, 8.15)), 2),
+    # Neck collar's stop tongues.
+    beam((-.22, .22), (8.44, 8.48), (-.03, .03)),
+]
+
+
+def hip_lug(eye, foot, arm):
+    """A hip cylinder's lug carrier: its foot, the arm under the fork, and two
+    ears trimmed above the pin so the cylinder can lean into them."""
+    x, y, z = eye
+    parts = [foot, arm]
+    for side in (-1, 1):
+        across = tuple(sorted((z+side*.047, z+side*.097)))
+        parts += [beam((x-.085, x+.085), (7.255, y), across), beam((x-.052, x+.052), (y, y+.052), across)]
+    return parts
+
+
+spar_solids += hip_lug((-.339, 7.40, -.339), beam((-.281, -.235), (7.25, 7.60), (-.135, .095)), beam((-.424, -.235), (7.255, 7.31), (-.436, .095)))
+spar_solids += hip_lug((.464, 7.40, -.124), beam((.235, .281), (7.25, 7.60), (-.135, .095)), beam((.235, .549), (7.255, 7.31), (-.221, .095)))
+spar_solids += hip_lug((-.124, 7.40, .464), beam((-.15, .09), (7.25, 7.60), (.172, .218)), beam((-.209, .09), (7.255, 7.31), (.172, .561)))
+source("LG-120__001", "LG-120", [0, SPAR_Y, 0], [
     plate([0, 0, 0], [.68, .04, .60], fork_holes),
-    box([0, 1.27, 0], [.30, 2.50, .20]),
-    tube([0, 2.62, 0], .15, 0, .45),
+    *spar_solids,
+    tube([0, 2.60, 0], .15, 0, .76),
+    tube([0, 2.3025, 0], .207, .15, .105),
     primitive("sphere", center=[0, 3.26, 0], radius=.45),
 ])
 item("LG-120__001", "lg-thigh-spar", "support:leg_spar_rack")
 parts["lg-thigh-spar"]["collision_shapes"] = [
     dict(type="box", position=[0, 0, 0], size=[.68, .04, .60]),
-    dict(type="box", position=[0, 1.27, 0], size=[.30, 2.50, .20]),
-    dict(type="capsule", position=[0, 2.62, 0], radius=.15, height=.45),
+    *collisions(spar_solids),
+    dict(type="cylinder", position=[0, 2.60, 0], radius=.15, height=.76),
+    dict(type="cylinder", position=[0, 2.3025, 0], radius=.207, height=.105),
     dict(type="sphere", position=[0, 3.26, 0], radius=.45),
 ]
 for n, x in enumerate((-.21, .21), 1):

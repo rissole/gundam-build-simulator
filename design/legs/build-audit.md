@@ -57,7 +57,7 @@ second covers the cradle.
 | S05 socket | LG-513 | Stand-in: brief 6b | No slot. From the floor or walkway, roll 0 |
 | S06–S11, S14 | Plug, bearings, spacers, fork, axle, cap, bolts | Accepted | Work today; S10 gains the hand ram |
 | V11, V13 shin harness | LG-512, LG-521 ×4 | Nothing: brief 6b | Moved to roll 0 (F12); V13 uses the clatter bar |
-| S13 spar | LG-120-L | LG-01: brief 3 | Trip works; F10. The game's stand-in plays today |
+| S13 spar | LG-120-L | Brief 3 | Plays today with its model, LG-125 and LG-240/242/244 drawn on it |
 | S16 | LG-155 ×2; H-24070, W-24 ×4 | Accepted, knee-left | No slot. Ready to build |
 | H01–H03 | LG-125 ×2, LG-240-L, LG-242-L | LG-125 nothing, the rest LG-01: brief 3 | Roll 0, in reach |
 | H04, H05 | LG-250-L, LG-255, LG-256 ×2 | LG-01 in the wrong place; LG-256 nothing: brief 6a | Roll 0, in reach |
@@ -118,7 +118,7 @@ today, and none has a right-hand number (F7).
   about 0.21 m inside the beam's rear face; the right rack is the same. Move it
   back to that face (`rack_contacts` in `author_workshop_blockout.py`). The lower
   contact and both crane magnets fit, because the brief keeps their faces.
-- **F10: the spar's crane points move too.** The front magnet is at leg-local
+- **F10 (done 2026-12-24, with the real beam in the game: magnet at Y +0.310, rack at Y −0.336, Z 6.430 and Y −0.300, Z 7.970): the spar's crane points move too.** The front magnet is at leg-local
   Y +0.100, Z 6.590; the real spar's front is at Y +0.310. The rack contacts are at
   Y −0.100, Z 6.540 and 8.140; the real rear faces are at Y −0.360 and −0.300. The
   magnet on the neck (Y +0.150, Z 8.680) stays.

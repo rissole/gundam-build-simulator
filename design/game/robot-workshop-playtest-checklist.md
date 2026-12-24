@@ -109,6 +109,24 @@ changed. Checked headlessly; not seen in play.
 - [ ] The calf plates still appear at docking without their stays, which wait for
   the armour build.
 
+## The real upper-leg beam — 2026-12-24
+
+The detailed upper-leg beam (Leg 3D-03) replaces the thin placeholder on both
+legs: on its storage rack, on the crane, on the leg rig, bolted and docked. Its
+three hip lugs and the neck collar have no build steps yet and come fitted. No
+wording changed. Checked headlessly; not seen in play.
+
+- [ ] Both beams on their racks: do the posts look right under the beam?
+- [ ] Hook the beam and ride it: the near magnet lands in the window on the
+  beam's front.
+- [ ] Slide the beam flange braces home: the sliding pads now press on the beam's
+  front face. The handles, strokes and locks are as before.
+- [ ] Fit the four flange bolts: can you see and reach them beside the beam's foot?
+- [ ] Fit the hip cylinders at docking. Each now sits turned about its own length
+  so its eyes face the pins; are the lower pins and the neutral locks as easy to
+  see and reach as before?
+- [ ] The shin's two front horns at the knee are now solid.
+
 ## Knee ram — 2026-12-24
 
 Not played by a person yet. To judge in play:
