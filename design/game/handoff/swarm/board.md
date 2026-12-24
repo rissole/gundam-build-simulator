@@ -8,7 +8,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | L1 leg rig names the missing part | Integration | **on main** (batch 1) | `9a8e15c3` | |
 | L1b rest of the calf: A13–A23 | Integration | next | | L2 (hip clamp); a place to see A21–A23 |
 | F1 [upper-body interfaces](../../../torso/upper-body-interfaces.md) | Build Sequence | **on main** (batch 1) | `9a8e15c3` | |
-| [F2](F2.md) chest concept sheets | Look | sheets accepted with listed errors; in review | `a4eaccd0` | |
+| [F2](F2.md) chest concept sheets | Look | accepted with listed errors, on `swarm/merge-2` | `f86154c5` | the user: chest direction page |
 | F3 [space study](F3-space.md) | Workshop | **on main** (batch 1) | `9a8e15c3` | |
 | [F5](F5.md) where the rest of the parts go | Workshop | done, recommends B (refill); last text fixes not rechecked | `d44b95c0` | the user picks an option; L4 is the first packet that needs it |
 | [M1](M1.md) leg model repairs | Modelling | accepted, tests green, on `swarm/merge-2` | `7ccc05a0` | |
@@ -45,6 +45,10 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
   playtest checklist and remove "Finish the leg first." from its line 2883.
 - **Chest front ties** bolt at the top to a fixed rail above the cockpit opening (Z 14.88–15.04), and the collar is one
   ring. Used on the sheets; Build Sequence confirms the rail in the chest breakdown.
+- **Chest breakdown must settle:** the front rail overlaps the front lifting-shoe space by 0.06 m in height; the guide draws the
+  front ties at Y 1.12–1.20, the specification has Y 1.05–1.12 and ends them at Z 14.65, below the rail.
+- **Chest page pictures:** `design/torso/images/` ch01-assembled, -armour, -structure, -side-comparison, -waist-options and
+  -vent-options. Vents B also covers the rear waist-bolt windows and latch roots. Both waist options look darker than built.
 - **M1 review follow-ups:** before L6a, H05's U-loop lift is 0.33 m, not 0.26 (`build-checks/gen_leg_steps.py:267`,
   `build-steps.csv:37`). With the next leg packet: `robot-look/README.md:125,174-175` is out of date, and the manual draws the
   knee cap as a 200 × 320 plate where the model is a Ø300 disc (`author_leg_prototype.py:375,379`; try 300 × 300).
