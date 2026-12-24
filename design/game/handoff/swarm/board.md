@@ -5,7 +5,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 | Packet | Owner | State | Commit | Blocked on |
 | --- | --- | --- | --- | --- |
-| [L1](L1.md) leg rig names the missing part | Integration | done, CI green, in review | `6aa1d5f2` | |
+| [L1](L1.md) leg rig names the missing part | Integration | reviewed: one fix wanted (name the open page's part); a worker is on it | `6aa1d5f2` | |
 | L1b rest of the calf: A13–A23 | Integration | next | | L2 (hip clamp); a place to see A21–A23 |
 | [F1](F1.md) upper-body interfaces | Build Sequence | in review | `e1ab8c4a` | |
 | [F2](F2.md) chest concept sheets | Look | four sheets made; being judged | `897368bd` | |
@@ -40,6 +40,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 - **Astra sandbox off** is approved for all models (user, 2026-12-24): legs, core, torso, arms, head.
   Limits as told to the user: the coordinator launches, one job at a time, own worktree, writes only
   to its models folder, reviewed before main.
+- **L1's fix** is made on `swarm/L1`; L2 merges it before its last push. At merge, add L1's old → new text to the
+  playtest checklist and remove "Finish the leg first." from its line 2883.
 - **Core (P2, P1):** use F3 at `6c2a0d58`, not earlier commits. The rig's jaws are accepted equipment: parking
   them clear while the core is built is the user's choice.
 
