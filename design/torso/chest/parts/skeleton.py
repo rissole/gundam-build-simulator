@@ -207,6 +207,8 @@ for s in (1, -1):
     fixed += [m(drilled(box(1.08, 1.32, -1.10, -.82, 12.45, 12.70), bore((1.11, -1.10, 12.50), Y, .28, 42), *[bore((x, -.96, 12.62), Z, .081, 24) for x in (1.13, 1.27)])), *[m(rod((1.20, y, 12.70), Z, .06, .02)) for y in (-1.03, -.89)], m(box(.70, 1.02, -.60, 1.25, 12.36, 12.40)), m(box(1.02, 1.28, .89, 1.25, 12.36, 12.40))]
 fixed.append(box(-.56, .56, -1.10, .72, 12.45, 12.47))
 R = (lambda n: [p for p in P if p.pn == n][0])
+for p in P:                                            # holes for the shoulder sockets' two locating pins, driven in from behind
+    if p.pn in ("CH-222", "CH-227"): p.cut += [bore((1.615, -1.10, z), Y, .30, 40) for z in (14.34, 14.46)]
 SUB = Sub("skeleton", "Skeleton", (201, 299), (-1.72, 1.72, -1.48, 1.14, 12.44, 15.44), PAGES, P, fixed=fixed, view=(215, 22),
     moves=[("Beam lands", mine("beam"), lambda t: (0, 0, .5*(1-t)), later("land")), ("Bands on", mine("bands"), lambda t: (0, 0, .4*(1-t)), later("bandpins") | set(mine("bandpins"))), ("Rail on", mine("railbuild"), lambda t: (0, 0, .4*(1-t)), later("railland") | set(mine("railland")))])
 

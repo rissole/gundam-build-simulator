@@ -47,7 +47,7 @@ RODS = [(s*.4975, z) for s in (1, -1) for z in (11.817, 12.083)]
 rodcut = [rod((x, -1.10, z), Y, 1.8, .0125) for x, z in RODS]
 JK = [rod((s*.455, -.551, CZ), Y, .062, .0080) for s in (1, -1)]
 frame = lambda s: [arc(.4275, .55, *sorted((s*0, s*33)), -.55, -.49, .50, .555), arc(.495, .55, *sorted((s*33, s*57)), -.55, -.49, .50, .555), arc(.4275, .55, *sorted((s*57, s*123)), -.55, -.49, .50, .555), arc(.495, .55, *sorted((s*123, s*147)), -.55, -.49, .50, .555), arc(.4275, .55, *sorted((s*147, s*180)), -.55, -.49, .50, .555)]
-armcut = [c for a in DIAG for t in (-.0145, .0145) for c in hole(ray(.523, a, -.38, t), BK, 150, 12)]                                # arms' screws, 1 m behind their place at the front frame
+armcut = [c for a in DIAG for t in (-.0145, .0145) for c in hole(ray(.523, a, -.44, t), BK, 80, 12)]                                # arms' screws, 1 m behind their place at the front frame
 postcut = rod((0, -.511, 11.487), Y, .03, .006)
 def pocket(s): return [*hole((s*.505, -.52, 11.97), DN, 50, 16), box(*sorted((s*.492, s*.57)), -.54, -.50, 11.97, 12.06)]
 add("CH-152", "Cradle", "cradles", frame(-1)+[box(*sorted((s*.335, s*.425)), -.55, -.49, 11.435, 11.575) for s in (1, -1)], "Lower half of a frame: carries the core's rails", "a pin through both ears of each shoe", "stands between the ears", way=[(0, -.6, .12), (0, 0, .12)], at=FR, carry="crane", tool="crane", apart=(0, 0, -.05),
@@ -92,7 +92,7 @@ ringset("CH-161", "Edge seal", "seal", lambda q: [seal(q)], (0, 90, 180, 270), "
 add("W-24", "M24 washer", "hang", wash(R0, BK), "Spreads the nut's load", "under the nut", "on the rod", way=[(0, -.1, 0)], at=rods4(0), mirror="x", mat="steel", apart=(.42, -.62, 0), label=False)
 add("N-24", "M24 nut", "hang", nut(R0-.004, BK), "Pulls ring, tubes and frames into one stiff cage", "thread", "thread", way=[(0, -.1, 0)], at=rods4(0), mirror="x", tool=W, mat="yellow", apart=(.42, -.70, 0), label=False)
 # --- rails -----------------------------------------------------------------------------------------------------------------
-YR = (-1.10, .55); LS = (-1.06, -.70, -.25, .20, .53)
+YR = (-1.10, .55); LS = (-1.06, -.70, -.25, .20, .54)
 chairs = [(a, y) for a in LOW for y in (.48, -.52, MID)]
 ringset("CH-162", "Rail chair", "chairs", lambda s: [bar(ray(.475, *s), ray(.495, *s), .09, .06, up=Y), rod(ray(.495, *s), out(s[0]), .015, .006)], chairs, "The seat a rail lies on; its holes are wide, so the rail can still shift 2 mm", "a peg in the frame, then the rail's screws", "its peg", way=lambda s: [out(s[0], -.09)], mat="steel", apart=(0, 0, .08), cut=[rod(ray(.47, a, y+d), out(a), .03, .007) for a, y in chairs for d in (-.018, .018)])
 for a, w, nm, b, l, s, ap in ((-135, .04, "Narrow", "CH-163", "CH-165", "CH-167", (-.10, -1.5, .02)), (-45, .06, "Wide", "CH-164", "CH-166", "CH-168", (.10, -1.5, .02))):
@@ -109,9 +109,9 @@ for a, w, nm, b, l, s, ap in ((-135, .04, "Narrow", "CH-163", "CH-165", "CH-167"
     add("CH-169"+("" if a == -45 else "@n"), "Strip stop", "strips", [rb(a, .4505, .474, -.015, .015, -1.104, -1.10)], "Keeps a strip in", "one screw", "held by hand, then the screw", way=[(0, -.1, 0)], mat="steel", apart=up(-.45)[:1]+(-1.75,)+up(-.45)[2:], cut=hole(ray(.4655, a, -1.104), Y, 5, 6), label=a == -45)
     add("H-06016@s"+("" if a == -45 else "n"), "M6 × 16 screw", "strips", screw(ray(.4655, a, -1.104), Y, 16, 6), "Holds a strip stop", "thread in the rail", "thread", way=[(0, -.1, 0)], tool=W, mat="yellow", apart=up(-.45)[:1]+(-1.85,)+up(-.45)[2:], label=False)
 # --- nose socket ---------------------------------------------------------------------------------------------------------------
-ringset("CH-170", "Nose arm", "arms", lambda a: [rb(a, .498, .548, -.025, .025, .51, .58), rb(a, .142, .548, -.025, .025, .58, .62)], DIAG, "Reaches in from the front frame to hold the nose socket", "two long screws into the frame, one into the socket", "held by hand until a screw bites", way=[(0, .25, 0)], carry="hand", apart=(0, .30, 0),
-    cut=[c for a in DIAG for t in (-.0145, .0145) for c in hole(ray(.523, a, .62, t), BK, 150, 12)]+[c for a in DIAG for c in hole(pol(.165, a, .635), BK, 50, 12)]+[c for s in (1, -1) for c in hole((s*.215, .63, 11.735), BK, 40, 10)])
-ringset("H-12150", "M12 × 150 screw", "arms", lambda s: screw(ray(.523, s[0], .62, s[1]), BK, 150, 12), [(a, t) for a in DIAG for t in (-.0145, .0145)], "Holds an arm on the front frame", "thread in the frame", "thread", way=[(0, .25, 0)], tool=W, mat="yellow", apart=(0, .48, 0))
+ringset("CH-170", "Nose arm", "arms", lambda a: [rb(a, .498, .548, -.027, .027, .51, .58), rb(a, .142, .548, -.027, .027, .58, .62)], DIAG, "Reaches in from the front frame to hold the nose socket", "two long screws into the frame, one into the socket", "held by hand until a screw bites", way=lambda a: [out(a, .02)], carry="hand", apart=(0, .30, 0),
+    cut=[c for a in DIAG for t in (-.0145, .0145) for c in hole(ray(.523, a, .56, t), BK, 80, 12, .07)]+[c for a in DIAG for c in hole(pol(.165, a, .635), BK, 50, 12)]+[c for s in (1, -1) for c in hole((s*.215, .63, 11.735), BK, 40, 10)])
+ringset("H-12080", "M12 × 80 screw", "arms", lambda s: screw(ray(.523, s[0], .56, s[1]), BK, 80, 12), [(a, t) for a in DIAG for t in (-.0145, .0145)], "Holds an arm on the front frame; head deep in the arm", "thread in the frame", "thread", way=[(0, .14, 0)], tool=W, mat="yellow", apart=(0, .48, 0))
 KEYWAY = box(.08, .1155, .57, .69, CZ-.034, CZ+.034); SLOT = box(-.074, .074, .6885, .73, 11.79, 11.905)
 nose = lambda t: (0, .75+t, 0)
 add("CH-171", "Nose hub", "hub", [rod((0, .58, CZ), Y, .125, .14, .105), rod((0, .62, CZ), Y, .015, .19, .105)], "The socket the core's nose goes into; a groove on one side takes its key", "one screw into each arm", "slides over the sleeve", way=[(0, -.3, 0)], carry="hand", mat="dark", made="cast steel", apart=nose(-.30), cut=[KEYWAY, SLOT]+[c for a in DIAG for c in hole(pol(.165, a, .635), BK, 50, 12)]+[c for a in DIAG for c in hole(pol(.123, a, .711), BK, 25, 8)])
@@ -162,14 +162,14 @@ add("CH-184", "Breaker", "breakers", [box(-.0375, .0375, .6375, .688, 11.600, 11
 add("CH-188", "Box lid", "lid", [box(-.185, .185, .708, .712, 11.53, 11.755)], "Closes the box; three windows for the breakers' buttons", "four screws", "hangs on its two top screws", way=[(0, .2, 0)], carry="hand", mat="ivory", made="folded steel", apart=BX(.66), cut=[box(x-.014, x+.014, .70, .72, 11.652, 11.693) for x in (-.1, 0, .1)]+[c for o in LID for c in hole(o, BK, 16, 6)])
 ringset("H-06016@lid", "M6 × 16 screw", "lid", lambda o: screw(o, BK, 16, 6), LID, "Holds the lid", "thread in the box", "thread", way=[(0, .12, 0)], tool=W, mat="yellow", apart=BX(.76))
 # --- cables: each is one piece from its plug under the box to its far end; no way in, because a cable is laid, not slid ------------------
-F = 11.4135; RC = .012
+F = 11.4125; RC = .011
 def lane(i, tail, z=F): x = .04+.04*i; y = .585+.0255*i; e = .585+.0255*i; return [(x, .672, 11.49), (x, .672, z), (x, y, z), (e, y, z)]+tail(e)
-RING = [(.84+.026*math.cos(t), -.90+.026*math.sin(t)) for t in (math.radians(d) for d in (225, 135, 45, 315))]
-up = lambda k: (lambda e: [(e, -.70-.02*k, F if k < 3 else F+.027), (*RING[k], 12.34), (*RING[k], 12.47)])
+RING = [(.84+.030*math.cos(t), -.90+.030*math.sin(t)) for t in (math.radians(d) for d in (150, 240, 60, 330))]; TURNS = (-.68, -.71, -.62, -.65)   # backpack, shoulder, cockpit, neck
+up = lambda k: (lambda e: [(e, TURNS[k], F if k < 3 else F+.027), (*RING[k], 12.34), (*RING[k], 12.47)])
 def cable(pn, name, page, pts, ends, job, joint, mir="x", **k): add(pn, name, page, line(pts, RC)+[rod((pts[0][0], .672, 11.475), Z, .062, .0142, m=12)]+ends, job, joint, "clips and its own stiffness", mirror=mir, carry="hand", mat="rubber", made="copper in rubber, both ends plugs", **k)
-cable("CH-194", "Neck cable", "neck", [(0, .672, 11.49), (0, .672, F+.027), (0, .598, F+.027), (.598, .598, F+.027)]+up(3)(.598)+[(.80, -.745, 12.60), (.385, -.745, 12.80), (.375, -.80, 12.82), (.33, -.955, 12.835), (.03, -.955, 12.85), (0, -.955, 12.97), (0, -.955, 14.27), (0, -.90, 14.42), (0, -.90, 14.60)], [rod((0, -.90, 14.60), Z, .10, .022)], "Power and signals for the head", "pulled through on the cable line, up the spine; its plug waits in the neck's bore", "", apart=(0, -.25, .10))
-cable("CH-192", "Backpack cable", "sockets", lane(0, up(0))+[(.82, -.775, 12.61), (.42, -.775, 12.765), (.325, -.795, 12.80), (.330, -1.03, 12.80)], [rod((.350, -1.045, 12.82), Y, .02, .045)], "Power for one of the backpack's engines", "plugs into the back of the power socket", apart=(.20, -.25, 0))
-cable("CH-193", "Shoulder cable", "shoulder", lane(1, up(1))+[(.80, -.79, 12.60), (.62, -.785, 12.685), (.22, -.785, 12.72), (.20, -.785, 12.95), (.20, -.785, 14.145), (1.30, -.785, 14.145), (1.36, -.68, 14.10), (1.36, -.56, 14.10)], [rod((1.36, -.56, 14.10), Y, .06, .020)], "Power for one arm", "magnet clips; its plug waits by the shoulder", apart=(.45, -.10, 0))
+cable("CH-194", "Neck cable", "neck", [(0, .672, 11.49), (0, .672, F+.027), (0, .598, F+.027), (.598, .598, F+.027)]+up(3)(.598)+[(.80, -.765, 12.60), (.385, -.765, 12.80), (.370, -.80, 12.845), (.33, -.955, 12.848), (.03, -.955, 12.85), (0, -.955, 12.97), (0, -.955, 14.27), (0, -.90, 14.42), (0, -.90, 14.60)], [rod((0, -.90, 14.60), Z, .10, .022)], "Power and signals for the head", "pulled through on the cable line, up the spine; its plug waits in the neck's bore", "", apart=(0, -.25, .10))
+cable("CH-192", "Backpack cable", "sockets", lane(0, up(0))+[(.82, -.72, 12.58), (.42, -.72, 12.75), (.330, -.795, 12.795), (.33, -1.03, 12.795)], [rod((.350, -1.045, 12.82), Y, .02, .045)], "Power for one of the backpack's engines", "plugs into the back of the power socket", apart=(.20, -.25, 0))
+cable("CH-193", "Shoulder cable", "shoulder", lane(1, up(1))+[(.80, -.79, 12.56), (.62, -.785, 12.66), (.22, -.785, 12.715), (.20, -.785, 12.95), (.20, -.785, 14.145), (1.30, -.785, 14.145), (1.36, -.68, 14.10), (1.36, -.56, 14.10)], [rod((1.36, -.56, 14.10), Y, .06, .020)], "Power for one arm", "magnet clips; its plug waits by the shoulder", apart=(.45, -.10, 0))
 coil = [(1.0, -.60+.095*math.cos(t), 12.80+.095*math.sin(t)) for t in [math.pi*(-.5+i/5) for i in range(11)]]
 cable("CH-191", "Cockpit cable", "coil", lane(2, up(2))+[(.95, -.80, 12.60), (.996, -.66, 12.66), *[(1.0+.004*i/10-.002, y, z) for i, (_, y, z) in enumerate(coil)]], [rod((1.0, -.60, 12.705), Y, .06, .020)], "Power for one side of the cockpit; 1 m spare in the coil", "waits coiled on a magnet clip until the cockpit is in", apart=(.45, 0, .10))
 cable("CH-190", "Waist cable", "waist", [(.16, .672, 11.49), (.16, .672, F), (.663, .6615, F), (.663, .0, F), (.80, 0, F+.008), (.80, 0, 11.20), ], [rod((.80, 0, 11.13), Z, .075, .022)], "Power for the waist and legs", "plugs into the box, then hangs through the flange to meet the waist's own plug", apart=(.35, 0, -.35))
@@ -224,6 +224,8 @@ order = {p.id: i for i, p in enumerate(PAGES)}
 near = lambda q: q.hi[1] > -1.75 and q.lo[2] < 14.75 and q.lo[1] < .9
 WALLS = [q for M in (base, skeleton) for p in M.SUB.pieces for q in p.placed if near(q)]
 fits = [("CH-160", "CH-157", "pushed in"), ("CH-177", "R-12", "ring in its groove"), ("CH-197", "R-120", "ring in its groove"), ("CH-192", "CH-198", "plug in the socket"), ("CH-194", "CH-197", "lies in the sleeve's slot")]
+LATER = [(b, c) for b in ("CH-189", "CH-183", "H-10025@post", "CH-196") for c in ("CH-190", "CH-191", "CH-192", "CH-193", "CH-194")]
+fits += [(b, c, "the cable's end still hangs at the rear when the box goes on; motion() checks them at rest") for b, c in LATER]
 SUB = Sub("dock", "Core dock and its power", (151, 199), (-1.70, 1.70, -1.16, .72, 11.10, 14.75), PAGES, P, fits=fits, fixed=WALLS, view=(215, 22))
 
 # --- what moves: the core in, the shutter round -----------------------------------------------------------------------------------------------
@@ -234,24 +236,33 @@ class Turned:
         C = [(x*s.c-(z-CZ)*s.s, CZ+x*s.s+(z-CZ)*s.c) for x in (q.lo[0], q.hi[0]) for z in (q.lo[2], q.hi[2])]
         s.lo = (min(c[0] for c in C), q.lo[1]+y, min(c[1] for c in C)); s.hi = (max(c[0] for c in C), q.hi[1]+y, max(c[1] for c in C))
     def depth(s, p, o=(0, 0, 0)): x, z = p[0]-o[0], p[2]-o[2]-CZ; return s.q.depth((x*s.c+z*s.s, p[1]-o[1]-s.y, CZ-x*s.s+z*s.c))
-def core(g=0):
-    """The settled core (backpack-and-power.md and author_core.py), grown by g all round."""
-    c = [rod((0, -1.03, CZ), Y, 1.60, .42+g, m=40), rod((0, .57, CZ), Y, .08, .09+g)]+[arc(.30, .47+g, a, b, -1.14, -1.03) for a, b in ((-38, 38), (52, 128), (142, 218), (232, 308))]
-    pads = [box(*sorted((s*(.25-g), s*(.35+g))), .13-g, .17+g, 12.25-g, 12.29+g) for s in (1, -1)]
-    keys = [k for a, w in ((-135, .04), (-45, .06)) for k in (rb(a, .410, .438, -.010, .010, -1.03, .57), rb(a, .435, .447, -w/2, w/2, -1.03, .57))]+[box(.08, .11, .57, .65, CZ-.02, CZ+.02)]
-    return c+pads, keys
+def sections(g):
+    """The settled core (backpack-and-power.md, author_core.py) as outlines it sweeps along Y, grown by g: name, points across, how far forward each gets."""
+    circ = lambda r, spans: [pol(r, a) for lo, hi in spans for a in range(lo, hi+1, 2)]; full = [(0, 359)]
+    disc = lambda r1: [pol(r, a) for r in [r1*k/12 for k in range(1, 7)] for a in range(0, 360, 6)]
+    rect = lambda a, r0, r1, t: [ray(r0+(r1-r0)*i/6, a, 0, t*k/6) for i in range(7) for k in range(-6, 7)]
+    pad = [(s*(.30+(.05+g)*k/8), 0, 12.27+(.02+g)*m/4) for s in (1, -1) for k in range(-8, 9) for m in range(-4, 5)]
+    return [("drum", circ(.42+g, full), .57+g), ("drum face", disc(.42+g), .57+g), ("nose", circ(.09+g, full), .65), ("nose face", disc(.09+g), .65), ("flange", circ(.47+g, ((-38, 38), (52, 128), (142, 218), (232, 308))), -1.03-.0005), ("lifting pads", pad, .25+g),
+            ("narrow key", rect(-135, .42, .438, .010)+rect(-135, .435, .447, .020), .57), ("wide key", rect(-45, .42, .438, .010)+rect(-45, .435, .447, .030), .57), ("nose key", [(.08+.005*k, 0, CZ+.005*m) for k in range(7) for m in range(-4, 5)], .65)]
+def slide(g=.005):
+    """Every place the core's outline passes on its way in from behind, against every piece. Sampled every 5 mm (20 mm on parts longer than 0.2 m)."""
+    every = [q for p in P for q in p.placed]+[w for w in WALLS if w.lo[0] < .5 and w.hi[0] > -.5 and w.lo[2] < 12.42 and w.hi[2] > 11.48 and w.lo[1] < .6]; bad = {}; n = lambda q: kit.short(q.key)
+    for name, pts, front in sections(g-.0002):
+        skip = SOFT | (EYE if name.startswith("nose") else set()) | (GROOVE if name.startswith("drum") else set())
+        for q in every:
+            if q not in WALLS and n(q) in skip: continue
+            near_ = [p for p in pts if q.lo[0] <= p[0] <= q.hi[0] and q.lo[2] <= p[2] <= q.hi[2]]
+            if not near_ or q.lo[1] > front: continue
+            y0, y1 = max(q.lo[1], front-.02 if "face" in name else -1.6), min(q.hi[1], front); k = max(1, math.ceil((y1-y0)/(.02 if y1-y0 > .2 else .005)))
+            if y1 <= y0: continue
+            for x, _, z in near_:
+                if any(q.depth((x, y0+(y1-y0)*(i+.5)/k, z)) > .0001 for i in range(k)) or q.depth((x, y1, z)) > .0001: bad[(name, q.key)] = bad.get((name, q.key), 0)+1
+    return [f"{a} meets {b}" for a, b in bad]
 SOFT = {"CH-160", "CH-161"}; EYE = {"CH-174", "D-08020", "CH-175", "CH-177", "CH-178"}; GROOVE = {"CH-163", "CH-164", "CH-165", "CH-166"}
 def motion():
     every = [q for p in P for q in p.placed]; n = lambda q: kit.short(q.key); bad = set()
-    body, keys = core(.0049)
-    for i in range(111):                                       # 2.2 m, a step each 20 mm: body 5 mm bigger all round, keys at their true size
-        o = (0, -2.2+.02*i, 0)
-        for s, name, skip in [(_Wall(b, "core, 5 mm bigger"), "body", SOFT | EYE | GROOVE) for b in body]+[(_Wall(k, "core's key"), "key", SOFT | EYE) for k in keys]:
-            if i == 110 and name == "body" and s.lo[1] < -1.1 and s.hi[1] < -1.02: pass
-            for q in every+WALLS:
-                if q in WALLS or n(q) not in skip:
-                    v = meet(q, _Wall(s.shape, s.key), tuple(-c for c in o), 120)
-                    if v: bad.add(f"{s.key} meets {q.key}, {-o[1]:.2f} m out")
+    bad |= set(slide())
+    if not slide(.0075): bad.add("the sliding check is blind: a core 7.5 mm bigger should touch the ring")
     turning = [q for q in every if n(q) in ("CH-174", "D-08020")]; still = [q for q in every if n(q) in ("CH-171", "CH-172", "CH-173", "CH-176", "H-08025")]
     for i in range(66):                                        # the shutter, 1 mm at a time, with the contacts pushed back once the nose has reached them
         y, a = cam(i/65); push = max(0, y-.045)
@@ -260,10 +271,51 @@ def motion():
             for b in still+[Turned(c, 0, push) for c in every if n(c) == "CH-177"]:
                 if n(b) == "CH-177" and push == 0 and y+.593 < .6295: continue
                 if meet(b, t, budget=500): bad.add(f"shutter: {q.key} meets {b.key}, {y*1000:.0f} mm in")
+    for a, b in LATER:                                         # laid round to the box last
+        for q in every:
+            for c in every:
+                if (q.key, c.key) == (a, b) and meet(q, c): bad.add(f"{a} touches {b} at rest")
+    unit = [q for q in every if q.piece.page in ("contact", "cam")]; there = [q for q in every if q.piece.page in ("shoes", "cradles", "bows", "rods", "rails", "lips", "arms", "railin")]+WALLS
+    for i in range(26):                                        # the nose socket, closed on the bench, goes in from the front
+        for q in unit:
+            for b in there:
+                if meet(q, b, (0, .01*i, 0), 200): bad.add(f"nose socket: {q.key} meets {b.key}, {i*10} mm out")
+    for q in every:                                            # an arm, from the front, while the nose socket is still on the bench
+        if n(q) == "CH-170":
+            for b in there:
+                if n(b) != "CH-170" and any(meet(q, b, (0, .01*i, 0), 300) for i in range(1, 11)): bad.add(f"{q.key} meets {b.key} on its way in from the front")
     blind = all(math.dist(pinhole[i][::2], c[::2]) > .0085+.006+.004 for i in range(4) for c in CP)
     if not blind: bad.add("the shut shutter doesn't cover the contacts")
     print(f"  Core: slides 2.2 m in, 5 mm clear all round, keys in their grooves. Shutter: {TURN} degrees in the first 36 mm, open 28 mm before the core is home." if not bad else "\n".join("  FAIL "+b for b in sorted(bad))); return bad
+def pictures():
+    """Apart: four panels by stage, then the cables. Together: from the front, where the box is, and from behind, where the core goes in."""
+    import os, tempfile
+    from PIL import Image
+    on = lambda *pages: {p.pn for p in P if p.page in pages}; tmp = tempfile.mkdtemp(); W0, H0 = 1500, 1050
+    sets = [("Frames and tie rods, from behind", on("shoes", "cradles", "bows", "rods", "tubes"), (215, 24), 1.0),
+            ("Rear ring with switch, lamp and earth strap, from behind", on("ring", "bosses", "seal", "hang", "service"), (215, 18), 1.0),
+            ("Rails, from behind", on("rails", "lips", "railin", "chairs", "strips"), (215, 30), 1.0),
+            ("Nose socket and shutter, from the front", on("arms", "hub", "cam", "contact"), (55, 18), 1.0),
+            ("Junction box, from the front", on("box", "bars", "breakers", "lid"), (40, 16), 1.0),
+            ("Cables and sockets, from behind", on("neck", "sockets", "shoulder", "coil", "waist", "combs"), (205, 18), .6)]
+    def sheet(sets, cols, name, w, h, names, fit=.62):
+        rows = -(-len(sets)//cols); im = Image.new("RGB", (w*cols, h*rows), (255, 255, 255))
+        for i, (t, pns, v, a) in enumerate(sets):
+            f = os.path.join(tmp, f"{i}.png"); kit.draw(SUB, f, a, only=pns, view=v, size=(w, h), title=t, names=names, fit=fit); im.paste(Image.open(f), (i % cols*w, i//cols*h))
+        im.save(os.path.join(kit.HERE, name), quality=84)
+    sheet(sets, 2, "dock-apart.jpg", W0, H0, True, .60)
+    every = {p.pn for p in P}; low = every-on("neck", "sockets", "shoulder", "coil")
+    sheet([("Together, from the front", low, (35, 14), 0), ("Together, from behind: the core's way in", low, (212, 14), 0), ("With all its cables, from behind", every, (212, 14), 0)], 3, "dock-together.jpg", 900, 900, False, .9)
+def tidy():
+    """One row a part number and page: the same part at several angles is several entries here."""
+    import csv, os
+    f = os.path.join(kit.HERE, "dock.csv"); rows = list(csv.reader(open(f, encoding="utf-8"))); out_, at = [rows[0]], {}
+    for r in rows[1:]:
+        k = (r[0], r[4], r[9])
+        if r[4] and k in at: at[k][6] = str(int(at[k][6])+int(r[6]))
+        else: at[k] = r; out_.append(r)
+    with open(f, "w", newline="", encoding="utf-8") as h: csv.writer(h, lineterminator="\n").writerows(out_)
 if __name__ == "__main__":
-    turn = kit._turn(); bad = kit.check(SUB); kit.table(SUB); bad = list(bad)+list(motion())
+    turn = kit._turn(); bad = kit.check(SUB); kit.table(SUB); tidy(); bad = list(bad)+list(motion())
     if "draw" in sys.argv: pictures()
     sys.exit(bool(bad))

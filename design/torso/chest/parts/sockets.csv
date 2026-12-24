@@ -62,7 +62,7 @@ shoe,Spine shoe,torque wrench,bench,CH-831,Spine shoe,1,287x246x220,forged steel
 shoe,Spine shoe,torque wrench,bench,H-16050,M16 × 50 screw,4,66x24x24,steel,holds the spine shoe,M16 thread,"its thread, turned in by hand",torque wrench,pocket,
 spine,Spine,mallet,bench,CH-832,Spine,1,573x225x80,steel,"the post the whole bridge hangs from; hollow, for the lead","sleeved over the shoe's stub, one pin through both",its fit on the stub,hand,two-hand,
 spine,Spine,mallet,bench,D-16080,Ø16 × 80 pin,1,81x36x16,steel,locks shoe and spine; it passes beside the lead's bore,"driven through, flush",its own tight fit,mallet,pocket,
-foot,Spine foot,slide,bench,CH-833,Spine foot,1,360x324x156,forged steel,turns in from the spine to the bridge,"its stub in the spine, one pin through both",its fit in the spine,hand,two-hand,
+foot,Spine foot,slide,bench,CH-833,Spine foot,1,350x309x152,forged steel,turns in from the spine to the bridge,"its stub in the spine, one pin through both",its fit in the spine,hand,two-hand,
 foot,Spine foot,slide,bench,D-16080,Ø16 × 80 pin,1,81x36x16,steel,locks spine and foot,"driven through, flush",its own tight fit,mallet,pocket,
 lead,Drive lead,thread through,bench,CH-846,Drive lead,1,947x918x625,cable,current for the three motors that will turn the arm; it runs down inside the spine,a plug at each end,lies in the spine,hand,hand,
 bridge,C-bridge,hold and screw,bench,CH-834,C-bridge,1,992x439x234,forged steel,"a C, open on the outside so the arm can pass; it carries the three motors' fixed ends","two screws down from the foot, two from the plug arm","the crane, or your other hand on its first screw",hand,two-hand,
@@ -96,5 +96,7 @@ armplug,Arm plug,turn,bench,H-12030,M12 × 30 screw,2,42x18x18,steel,holds the p
 armplug,Arm plug,turn,bench,CH-849,Arm plug,1,76x76x63,sealed plug,the arm's own cable plugs in here,pushes on to the cable's end and turns into the bracket,clicks on the cable,hand,pocket,sealed contacts
 dustcap,Dust cap,press,bench,CH-825,Dust cap,1,735x716x214,rubber on a plate,keeps the greased bearing clean until the arm comes,its rubber edge grips the rim,its own grip,hand,two-hand,
 side,Into the shoulder,crane,lift down,,,,,,,,,,,
+locate,Two locating pins,mallet,lift down,D-40270,Ø40 × 270 pin,2,270x40x40,steel,"carries the arm's weight, so the bolts only clamp",driven through the beam into the tongue,its fit,mallet,hand,
 bolt,Four big bolts,torque wrench,lift down,W-24,M24 washer,4,44x44x4,steel,spreads the bolt's load,clamped under the bolt,"the bolt, threaded through it",hand,pocket,
 bolt,Four big bolts,torque wrench,lift down,H-24300,M24 × 300 screw,4,324x36x36,steel,holds the shoulder to the beam's end,M24 thread,"its thread, turned in by hand",torque wrench,pocket,
+power,Shoulder power,plug,lift down,,,,,,,,,,,

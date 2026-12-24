@@ -25,7 +25,7 @@ Each sub-assembly has its own page with every piece, how it is held and the pict
 | [Skeleton](parts/skeleton.md) | Ribs, spine, shoulder beam, rails, front ties | Lift, down | 27 | 274 | 61 | 47 |
 | [Neck mount](parts/neck.md) | The fixed seat of the head | Bench | 16 | 80 | 33 | 14 |
 | [Core dock and power](parts/dock.md) | The core's cradle, breakers and cables | Lift, up | 32 | 237 | 68 | 34 |
-| [Shoulder sockets](parts/sockets.md) | The bearings the arms hang from | Bench | 35 | 280 | 55 | 56 |
+| [Shoulder sockets](parts/sockets.md) | The bearings the arms hang from | Bench | 37 | 284 | 56 | 57 |
 | [Cockpit wheels](parts/hull.md) | Two geared drives with brakes, two plain wheels | Bench | 12 | 140 | 44 | 15 |
 | [Cockpit floor](parts/hull.md) | Frame, battery, cables; drops onto its wheels | Track | 14 | 107 | 33 | 15 |
 | [Cockpit cage](parts/hull.md) | Posts, roof, wiring, panels, padding | Track | 15 | 173 | 59 | 24 |
@@ -35,7 +35,11 @@ Each sub-assembly has its own page with every piece, how it is held and the pict
 | [Cockpit door](parts/door.md) | Hinges, gas springs, latch, seal | Bench | 30 | 199 | 54 | 29 |
 | [Screens](parts/screens.md) | Four side panels and the main screen | Bench | 21 | 417 | 35 | 56 |
 | [Intakes](parts/intake.md) | Ochre grille, vanes, filter, fan | Bench | 28 | 300 | 58 | 40 |
-| **All** | | | **364** | **2944** | **631** | **464** |
+| [Hatch](parts/hatch.md) | Armoured door, opener, catch | Bench | 25 | 139 | 53 | 21 |
+| [Chest front](parts/armour.md) | Two armour boxes and the way in | Stand | 25 | 191 | 60 | 28 |
+| [Top and collar](parts/armour.md) |  | Stand | 17 | 110 | 30 | 16 |
+| [Back plates](parts/armour.md) |  | Stand | 12 | 90 | 28 | 14 |
+| **All** | | | **445** | **3478** | **780** | **545** |
 <!-- /whole -->
 
 - **Minutes** count handling the pieces, not walking to the shelves or looking. Length is not a limit. The second of a pair is counted in full.
@@ -96,10 +100,17 @@ Each sub-assembly has its own page with every piece, how it is held and the pict
 | Fan | Screens | 1 | 80 mm | A sealed 80 mm fan with its own motor |
 | Screen socket | Screens | 1 | 45 mm | A sealed connector 45 mm long |
 | Display tile | Screens | 6 | 116 mm | A sealed display 0.12 square |
-| Vane motor | Intakes | 2 | 71 mm | A sealed gear motor the size of a matchbox; the fan's big motor is the one you build |
+| Vane motor | Intakes | 2 | 69 mm | A sealed gear motor the size of a matchbox; the fan's big motor is the one you build |
 | Bearing | Intakes | 2 | 42 mm | A sealed ball bearing, 42 mm |
 | Bearing | Intakes | 2 | 42 mm | A sealed ball bearing, 42 mm |
 | Plug | Intakes | 2 | 40 mm | A sealed connector, 40 mm across |
+| Opener motor | Hatch | 1 | 124 mm | A sealed electric motor, 124 mm; the fan's motor is the one you wind yourself |
+| Shut switch | Hatch | 1 | 51 mm | A sealed switch, 50 mm |
+| Shut lamp | Hatch | 1 | 34 mm | A sealed lamp, 33 mm |
+| Hatch plug | Hatch | 1 | 35 mm | A sealed connector, 35 mm |
+| Intake socket | Chest front | 1 | 52 mm | a sealed electrical connector, 52 mm |
+| Intake socket | Chest front | 1 | 52 mm | a sealed electrical connector, 52 mm |
+| Hatch socket | Chest front | 1 | 35 mm | a sealed electrical connector, 28 mm |
 <!-- /ready -->
 
 ## How it goes together
@@ -113,14 +124,14 @@ This is the approved order, with the new steps in it. Each numbered step mounts 
 | | Step | Control | Last used |
 | --- | --- | --- | --- |
 | A | Build the base on the empty lift, send it down, then its treads and the four rubber mounts | By hand and bolts | – |
-| B | Grow the skeleton round you; bolt on the neck mount | By hand, crane, bolts | – |
+| B | Grow the skeleton round you; bolt on the neck mount; run the cables down | By hand, crane, bolts | – |
 | C | Bring the bare skeleton up, build the core dock inside it from behind | Pendant: hold Up, then by hand | – |
 | 1 | Send the frame down into the floor | Pendant: hold Down | A |
 | 2 | Slide the two shoulder sockets in from the sides; bolt them from behind | Bolts, 8 | Hip |
 | 3 | Fly both back plates in as a pair, straight down; their hooks catch in the top of the shoulder beam | Crane | Hip |
 | 4 | Build the cockpit on its track, wheels, floor, cage; hang its door; fit seat, two sticks, pedals | By hand and bolts | — |
 | 5 | **Ride it in.** At the very end it drops 5 cm onto four rubber mounts, which latch | Pilot's sticks: pull both back | New |
-| 6 | From inside, two panels in each side window, then the main screen on the inner door. Climb out and shut the door | By hand | 4 |
+| 6 | Plug in the cockpit's two cables. From inside, two panels in each side window, then the main screen on the inner door. Climb out and shut the door | By hand | 4 |
 | 7 | Two ties across the front | Bolts, 4 | 2 |
 | 8 | Fly the chest front in, one big piece; four hooks drop over the front rail | Crane | 3 |
 | 9 | Reach in through each intake for two bolts, then press the ochre grille in over them | Bolts, 4, then a push | 7 |
@@ -178,21 +189,23 @@ wearing everything but the last pull of the belly. The leaves close once, after 
 ## What stops a mistake
 
 **One rule, the same as the core's: name the first thing you can do now.** Each step waits for the ones listed, checked in that order. If the missing one is itself
-waiting, the prompt follows its own list instead, and so on down. `chest_checks.py` holds this table and walks all 2,188 states the player can reach: every refusal can be
+waiting, the prompt follows its own list instead, and so on down. `chest_checks.py` holds this table and walks all 2,762 states the player can reach: every refusal can be
 obeyed, and obeying them always gets the step done.
 
 | Step | Waits for | What the player is told while this step is missing |
 | --- | --- | --- |
 | Base up to its deck; treads and rubber mounts | Lift up (it starts up and empty); base, lift down | "Build the base on the lift first." "Bolt down all four rubber mounts first." |
 | Skeleton; neck mount | Mounts, lift down; skeleton | "Finish the skeleton first." "Bolt on the neck mount first." |
-| Lift up, the first time | Neck mount, nobody on it or under the chest | "Bring the chest up first." |
-| Core dock | Neck mount, lift up | "Build the core dock first." |
+| Cables down the skeleton | Neck mount, lift down | "Run the cables down the skeleton first." |
+| Lift up, the first time | Cables, nobody on it or under the chest | "Bring the chest up first." |
+| Core dock | Cables, lift up | "Build the core dock first." |
 | Lift down | Base, so its deck covers the pit; crane unhooked, belly plates and under-chest panel off, nobody on it or under the chest | "Send the chest down first." |
 | Shoulder sockets; their bolts | Core dock, lift down; sockets | "Slide in both shoulder sockets first." "Bolt the shoulder sockets first." |
 | Back plates | Socket bolts, which they would hide | "Hook on both back plates first." |
 | Cockpit's cage | Its wheels and floor | "Finish the cockpit's cage first." |
 | Seat, sticks, pedals, inner door | Cage | "Hang the cockpit door first." "Fit the pilot's seat first." "Fit both sticks first." "Fit the pedals first." |
 | Ride in | Core dock, lift down, inner door, seat, sticks, pedals | "Ride the cockpit in first." |
+| Cockpit cables | Cockpit in, lift down | "Plug in both cockpit cables first." |
 | Side screens; main screen | Cockpit in | "Fit both side screens first." "Fit the main screen first." |
 | Cockpit door shut | All three screens, nobody inside | "Shut the cockpit door first." |
 | Front ties | Cockpit in | "Bolt the front ties first." |
@@ -200,7 +213,7 @@ obeyed, and obeying them always gets the step done.
 | Grilles | Intake bolts | "Press in both intake grilles first." |
 | Hatch | Intake bolts, nobody in the hatchway | "Hang the hatch and pull it shut first." |
 | Top; its bolts | Back plates, hatch; top | "Lower the top on first." "Bolt the top down first." |
-| **Lift up**, once the dock is in | Grilles, the top's bolts, nobody on it or under the chest | "Bring the chest up first." |
+| **Lift up**, once the dock is in | Cockpit cables, grilles, the top's bolts, nobody on it or under the chest | "Bring the chest up first." |
 | Side covers; under-chest panel | The top's bolts, lift up | "Fit both side covers first." "Fit the under-chest panel first." |
 | Belly plates, inside one first | The top's bolts, lift up; then each other in turn | "Fit the bottom belly plate first." "Fit the middle belly plate first." "Fit the top belly plate first." |
 | Crane on the chest | Side covers, under-chest panel, belly plates | "Hook the crane onto the chest first." |

@@ -9,8 +9,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import kit
 # The default order. (sub-assembly, which of its pages) or a step of the chest itself: (title, control, where, seconds). None means the rest of its pages.
 PEND = "pendant"
-ORDER = [("base", None), ("mounts", None), ("neck", "bench"), ("skeleton", "not ties"), ("neck", None), ("Bring the skeleton up", PEND, "lift", 15), ("dock", None), ("Send it down again", PEND, "lift", 15), ("sockets", None), ("backs", None),
-         ("wheels", None), ("floor", None), ("cage", None), ("pedals", None), ("seat", None), ("sticks", None), ("door", None), ("screens", "bench"), ("Ride the cockpit in", "pilot's sticks", "cockpit", 20), ("screens", None),
+ORDER = [("base", None), ("mounts", None), ("neck", "bench"), ("skeleton", "not ties"), ("neck", None), ("dock", "lift down"), ("Bring the skeleton up", PEND, "lift", 15), ("dock", None), ("Send it down again", PEND, "lift", 15), ("sockets", None), ("backs", None),
+         ("wheels", None), ("floor", None), ("cage", None), ("pedals", None), ("seat", None), ("sticks", None), ("door", None), ("screens", "bench"), ("Ride the cockpit in", "pilot's sticks", "cockpit", 20), ("Plug in the cockpit's two cables", "plug", "lift down", 20), ("screens", None),
          ("Shut the cockpit door", "swing down", "lift down", 6), ("skeleton", None), ("front", None), ("intake", None), ("hatch", None), ("top", None), ("Bring the chest up", PEND, "lift", 15), ("belly", None)]
 JOINS = [("CH-426", "CH-469")]          # pairs of part numbers in different sub-assemblies meant to overlap: the release wire hooks through the brake's ring
 REPEAT = {"screens": lambda page: 4 if page.id.startswith("s-") else 1}      # how often a page's work is done, where that isn't the whole sub-assembly's `units`
@@ -30,7 +30,7 @@ def page_tables(rows, ready):
     open(p, "w", encoding="utf-8").write(s)
 def subs():
     names = ("base", "mounts", "skeleton", "neck", "dock", "sockets", "wheels", "floor", "cage", "seat", "sticks", "pedals", "door", "screens", "intake", "hatch", "front", "top", "backs", "belly")
-    return {n: importlib.import_module(n).SUB for n in names if os.path.exists(os.path.join(HERE, n+".py"))}
+    got = {n: getattr(importlib.import_module(n), "SUB", None) for n in names if os.path.exists(os.path.join(HERE, n+".py"))}; return {n: v for n, v in got.items() if v}
 def walk(sub):
     """Every order the pages allow: each refusal names a page that can be done now, or leads to one that can."""
     ids = [p.id for p in sub.pages]; w = {p: sub.waits(i) for i, p in enumerate(ids)}; seen, todo, bad = {frozenset()}, [frozenset()], []
@@ -84,7 +84,7 @@ def main():
         for o in ORDER:
             if len(o) == 2:
                 if o[0] not in S: continue                     # not designed yet
-                take = [g for g in left[o[0]] if o[1] is None or o[1] == "bench" == g.where or o[1] == "not ties" and "tie" not in g.id.lower()]; left[o[0]] = [g for g in left[o[0]] if g not in take]
+                take = [g for g in left[o[0]] if o[1] is None or o[1] == g.where or o[1] == "not ties" and "tie" not in g.id.lower()]; left[o[0]] = [g for g in left[o[0]] if g not in take]
                 rows += [(S[o[0]].title, g.id, g.title, g.control, g.where, times(o[0], S[o[0]], g)*sum(len(p.placed) for p in S[o[0]].on(g)), times(o[0], S[o[0]], g)*round(6+g.extra+sum(map(kit.seconds, S[o[0]].on(g))))) for g in take]
             else: rows.append(("The chest", "", o[0], o[1], o[2], 0, o[3]))
         bad += [f"neighbouring pages with the same control ({a[3]}): {a[0]} {a[1]} and {b[0]} {b[1]}" for a, b in zip(rows, rows[1:]) if a[3].split(",")[0] == b[3].split(",")[0]]+[f"{n}: page {g.id} isn't in the order" for n, l in left.items() for g in l]

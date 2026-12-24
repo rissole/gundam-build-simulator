@@ -353,7 +353,8 @@ WAITS = {
     ("mounts", 1): ("Bolt down all four rubber mounts first.", ("base", 1), ("down", 1)),
     ("skeleton", 1): ("Finish the skeleton first.", ("mounts", 1), ("down", 1)),
     ("neck", 1): ("Bolt on the neck mount first.", ("skeleton", 1), ("down", 1)),
-    ("dock", 1): ("Build the core dock first.", ("neck", 1), ("up", 1)),
+    ("cables", 1): ("Run the cables down the skeleton first.", ("neck", 1), ("down", 1)),
+    ("dock", 1): ("Build the core dock first.", ("cables", 1), ("up", 1)),
     ("down", 1): ("Send the chest down first.", ("base", 1), ("hooked", 0), ("belly bottom", 0), ("panel", 0), ("on", 0), ("under", 0)),
     ("sockets", 1): ("Slide in both shoulder sockets first.", ("dock", 1), ("down", 1)),
     ("socket bolts", 1): ("Bolt the shoulder sockets first.", ("sockets", 1)),
@@ -364,6 +365,7 @@ WAITS = {
     ("sticks", 1): ("Fit both sticks first.", ("cage", 1)),
     ("pedals", 1): ("Fit the pedals first.", ("cage", 1)),
     ("in", 1): ("Ride the cockpit in first.", ("dock", 1), ("down", 1), ("inner door", 1), ("seat", 1), ("sticks", 1), ("pedals", 1)),
+    ("cockpit plugs", 1): ("Plug in both cockpit cables first.", ("in", 1), ("down", 1)),
     ("side screens", 1): ("Fit both side screens first.", ("in", 1)),
     ("main screen", 1): ("Fit the main screen first.", ("in", 1)),
     ("door", 1): ("Shut the cockpit door first.", ("side screens", 1), ("main screen", 1), ("inside", 0)),
@@ -374,7 +376,7 @@ WAITS = {
     ("hatch", 1): ("Hang the hatch and pull it shut first.", ("front bolts", 1), ("hatchway", 0)),
     ("top", 1): ("Lower the top on first.", ("backs", 1), ("hatch", 1)),
     ("top bolts", 1): ("Bolt the top down first.", ("top", 1)),
-    ("up", 1): ("Bring the chest up first.", ("grilles", 1), ("top bolts", 1), ("on", 0), ("under", 0)),
+    ("up", 1): ("Bring the chest up first.", ("cockpit plugs", 1), ("grilles", 1), ("top bolts", 1), ("on", 0), ("under", 0)),
     ("covers", 1): ("Fit both side covers first.", ("top bolts", 1), ("up", 1)),
     ("panel", 1): ("Fit the under-chest panel first.", ("top bolts", 1), ("up", 1)),
     ("belly bottom", 1): ("Fit the bottom belly plate first.", ("top bolts", 1), ("up", 1)),
@@ -396,9 +398,9 @@ WAITS = {
     ("belly middle", 0): ("Take the middle belly plate off first.", ("belly top", 0)),
     ("belly bottom", 0): ("Take the bottom belly plate off first.", ("belly middle", 0))}
 FREE = [("on", 1), ("under", 1), ("inside", 1), ("hatchway", 1), ("part way", 1), ("air", 1)]      # where the player walks, letting go of the pendant half way, lifting the hooked chest: never refused in words
-FIRST_UP = (("neck", 1), ("on", 0), ("under", 0))      # what "up" waits for until the core dock is in: the bare skeleton rises once so the dock can go in from behind
+FIRST_UP = (("cables", 1), ("on", 0), ("under", 0))      # what "up" waits for until the core dock is in: the bare skeleton rises once so the dock can go in from behind
 PLACES = {"on", "under", "inside", "hatchway"}
-UPPER = ("sockets", "socket bolts", "backs", "in", "side screens", "main screen", "door", "ties", "front", "front bolts", "grilles", "hatch", "top", "top bolts")
+UPPER = ("sockets", "socket bolts", "backs", "in", "cockpit plugs", "side screens", "main screen", "door", "ties", "front", "front bolts", "grilles", "hatch", "top", "top bolts")
 LOW = ("panel", "belly bottom", "belly middle", "belly top")
 
 def refusals():

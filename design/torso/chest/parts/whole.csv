@@ -91,11 +91,11 @@ Skeleton,cable,Cable line,pull,lift down,0,31
 Skeleton,lids,Spine covers,bolts,lift down,12,96
 Neck mount,carry,Over to the lift,crane,lift down,0,66
 Neck mount,land,Neck on,bolts,lift down,8,46
-The chest,,Bring the skeleton up,pendant,lift,0,15
 Core dock and its power,neck,Neck cable,pull,lift down,1,15
 Core dock and its power,sockets,Backpack sockets,slide and snap,lift down,8,72
 Core dock and its power,shoulder,Shoulder cables,press on magnets,lift down,12,74
 Core dock and its power,coil,Cockpit coils,wind,lift down,4,49
+The chest,,Bring the skeleton up,pendant,lift,0,15
 Core dock and its power,shoes,Shoes,torque wrench,lift up,8,62
 Core dock and its power,cradles,Cradles,"crane, then mallet",lift up,6,136
 Core dock and its power,bows,Bows,"slide, then torque wrench",lift up,10,78
@@ -159,7 +159,21 @@ Shoulder socket,plugs,Motor plug,torque wrench,bench,8,60
 Shoulder socket,armplug,Arm plug,turn,bench,8,60
 Shoulder socket,dustcap,Dust cap,press,bench,2,44
 Shoulder socket,side,Into the shoulder,crane,lift down,0,192
+Shoulder socket,locate,Two locating pins,mallet,lift down,4,48
 Shoulder socket,bolt,Four big bolts,torque wrench,lift down,16,92
+Shoulder socket,power,Shoulder power,plug,lift down,0,32
+Back plates (both),b1,Frame,lay out,stand,7,83
+Back plates (both),b2,Frame screws,torque wrench,stand,7,41
+Back plates (both),b3,Hook arm,"lift on, wrench",stand,3,32
+Back plates (both),b4,Catch and crown,torque wrench,stand,6,51
+Back plates (both),b5,Rubber,press on,stand,4,38
+Back plates (both),b6,Skins,lay on,stand,3,54
+Back plates (both),b7,Skin screws,torque wrench,stand,13,71
+Back plates (both),b8,Foot,screw in by hand,stand,2,20
+Back plates (both),e1,Left frame,torque wrench,stand,17,144
+Back plates (both),e2,"Left catch, crown, rubber","press on, wrench",stand,10,83
+Back plates (both),e3,Left skins,torque wrench,stand,18,133
+Back plates (both),m1,Hook on the pair,crane,lift down,0,66
 Cockpit wheels: two drives and two plain wheels,w1,Drive housing,press in,bench,22,138
 Cockpit wheels: two drives and two plain wheels,w2,Gear train,slide in,bench,6,60
 Cockpit wheels: two drives and two plain wheels,w3,Four wheels,mallet,bench,10,96
@@ -333,12 +347,38 @@ Cockpit door,shut,Shut the door,swing,floor,0,46
 "Screen panel, and the main screen beside it",m-tile,Six tiles,snap,bench,6,36
 "Screen panel, and the main screen beside it",m-glass,"Sheet, seal and glass","lay in, then clip",bench,7,53
 The chest,,Ride the cockpit in,pilot's sticks,cockpit,0,20
+The chest,,Plug in the cockpit's two cables,plug,lift down,0,20
 "Screen panel, and the main screen beside it",s-lower,Lower panel,set down,lift down,0,184
 "Screen panel, and the main screen beside it",s-upper,Upper panel,"tip up, turn",lift down,4,244
 "Screen panel, and the main screen beside it",m-hang,Onto the door,hang,lift down,1,45
 The chest,,Shut the cockpit door,swing down,lift down,0,6
 Skeleton,tiebuild,Front ties,screw in,bench,10,80
 Skeleton,ties,Ties on,wind,lift down,4,56
+Chest front,r1,Egg-crate frame,slide,stand,5,72
+Chest front,r2,Posts,torque wrench,stand,8,61
+Chest front,r3,Inner web,"mallet, then wrench",stand,9,62
+Chest front,r4,Rubber and pins,"press on, mallet",stand,5,39
+Chest front,r5,Rail hooks,torque wrench,stand,8,54
+Chest front,r6,Chin,slide,stand,3,32
+Chest front,r7,Lower side,"quarter turn, by hand",stand,6,58
+Chest front,r8,Lower face,hang,stand,6,58
+Chest front,r9,Upper side,"quarter turn, by hand",stand,3,32
+Chest front,r10,Upper face,hang,stand,6,58
+Chest front,r11,Seam strap,torque wrench,stand,5,35
+Chest front,r12,Shoulder and brow,lower over,stand,7,75
+Chest front,l1,Left frame,slide,stand,22,183
+Chest front,l2,Left hooks,torque wrench,stand,13,87
+Chest front,l3,Left lower armour,hang,stand,15,136
+Chest front,l4,Left upper armour,"quarter turn, by hand",stand,21,174
+Chest front,t1,Tunnel,torque wrench,stand,12,110
+Chest front,t2,Step,lay in,stand,2,31
+Chest front,t3,Hatch fittings,torque wrench,stand,10,64
+Chest front,t4b,Rain bar and socket,"push in, wrench",stand,5,35
+Chest front,t4,Bring the halves together,push,stand,0,36
+Chest front,t5,Joining pins,mallet,stand,4,42
+Chest front,t6,Joining bolts,torque wrench,stand,8,46
+Chest front,m1,Onto the rail,crane,lift down,0,66
+Chest front,m2,Bolts behind the intakes,torque wrench,lift down,8,56
 Intake (one of two),frame,The ochre frame,lay out,bench,8,140
 Intake (one of two),frame-keys,Corner keys,"bolts, small wrench",bench,24,132
 Intake (one of two),strap,Pull strap,screw in,bench,4,32
@@ -367,4 +407,46 @@ Intake (one of two),guard,Fan guard,quarter turn,bench,2,30
 Intake (one of two),wiring,Pipe and plug,plug,bench,6,50
 Intake (one of two),drawer,Filter drawer,slide,bench,8,90
 Intake (one of two),seal,Seal,press,bench,2,30
+Hatch,hooks,"One shaft, five hubs",slide and pin,bench,11,92
+Hatch,hooks-ends,Springs and blocks,push together,bench,6,44
+Hatch,gears,Motor and ring gear,"bolts, small wrench",bench,5,39
+Hatch,planets,"Planets, three rounds",drop in,bench,13,71
+Hatch,clutch,The clutch,stack and wind,bench,9,51
+Hatch,cup,Cup and shaft,mallet,bench,3,29
+Hatch,tube,Into the tube,slide,bench,6,47
+Hatch,hinge-arms,Hinge arms,press on,bench,5,53
+Hatch,pinion,The pinion,key and ring,bench,3,21
+Hatch,frame,"Two posts, six ribs",push together,bench,8,92
+Hatch,wedges,Twelve wedges,mallet,bench,12,66
+Hatch,rubber,Rubber sheet,lay on,bench,1,22
+Hatch,armour,Three armour plates,crane,bench,3,164
+Hatch,armour-bolts,Bolts from behind,torque wrench,bench,12,66
+Hatch,recess,Ochre recesses,press in,bench,2,24
+Hatch,catch-in,Catch into the frame,"bolts, long wrench",bench,4,26
+Hatch,handles,Two bars,hold and screw,bench,8,54
+Hatch,try-catch,Try the catch,pull,bench,0,16
+Hatch,opener-in,Opener into the frame,torque wrench,bench,4,26
+Hatch,lamp,Switch and lamp,plug,bench,3,21
+Hatch,back,Back plate,"bolts, all round",bench,11,72
+Hatch,seal,Seal and red knob,press,bench,2,20
+Hatch,gear,The fixed gear,tap in,lift down,3,25
+Hatch,hang,Hang the hatch,crane,lift down,5,99
+Hatch,shut,Pull it shut,pull down,lift down,0,18
+Chest top,f1,Beams,lay out,stand,9,108
+Chest top,f2,Side beams,torque wrench,stand,18,118
+Chest top,f3,Port rings,mallet,stand,4,42
+Chest top,f4,Side edges,torque wrench,stand,10,78
+Chest top,f5,"Rubber, ring, spacers",lay in,stand,8,68
+Chest top,r1,Roof,lower over,stand,4,70
+Chest top,r2,Roof screws,torque wrench,stand,8,46
+Chest top,c1,Collar,set down,stand,4,70
+Chest top,c2,Collar corners,mallet,stand,12,82
+Chest top,c3,Collar bolts,torque wrench,stand,10,56
+Chest top,n1,Nose frame,slide together,stand,4,49
+Chest top,n4,Buffers,pull through,stand,2,16
+Chest top,n5,Nose on,torque wrench,stand,4,26
+Chest top,n2,Nose plate,lower over,stand,1,22
+Chest top,n3,Nose screws,torque wrench,stand,4,26
+Chest top,m1,Onto the chest,crane,lift down,0,66
+Chest top,m2,Side bolts,torque wrench,lift down,8,46
 The chest,,Bring the chest up,pendant,lift,0,15
