@@ -11,7 +11,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | [F2](F2.md) chest concept sheets | Look | sheets accepted with listed errors; in review | `a4eaccd0` | |
 | F3 [space study](F3-space.md) | Workshop | **on main** (batch 1) | `9a8e15c3` | |
 | [F5](F5.md) where the rest of the parts go | Workshop | done, recommends B (refill); last text fixes not rechecked | `d44b95c0` | the user picks an option; L4 is the first packet that needs it |
-| [M1](M1.md) leg model repairs | Modelling | in the game on its branch; tests and review running | `7ccc05a0` | |
+| [M1](M1.md) leg model repairs | Modelling | accepted, tests green, on `swarm/merge-2` | `7ccc05a0` | |
 | [F4](F4.md) which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` on `swarm/F4`; batch 2 | `dfa6d8b6` | |
 | S1 shoulder centre 2.20 → 2.45 in five generators, one change | Integration | waiting | | before chest, arms or pauldrons are built |
 | [P1](P1.md) power core: concept sheets | Look | guides being drawn, then the image run | | |
@@ -45,6 +45,9 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
   playtest checklist and remove "Finish the leg first." from its line 2883.
 - **Chest front ties** bolt at the top to a fixed rail above the cockpit opening (Z 14.88–15.04), and the collar is one
   ring. Used on the sheets; Build Sequence confirms the rail in the chest breakdown.
+- **M1 review follow-ups:** before L6a, H05's U-loop lift is 0.33 m, not 0.26 (`build-checks/gen_leg_steps.py:267`,
+  `build-steps.csv:37`). With the next leg packet: `robot-look/README.md:125,174-175` is out of date, and the manual draws the
+  knee cap as a 200 × 320 plate where the model is a Ø300 disc (`author_leg_prototype.py:375,379`; try 300 × 300).
 - **Core build in the game (F4):** when the prepared core's stand goes, add a gate so the backpack waits for the docked core;
   today only the waiting core in the crane order holds it back. The core can't start a new game on the rig, because the hip
   is there. The nose keeps a round solid, or it may jam in the dock. First slice: the nose alone, by hand, with everything
