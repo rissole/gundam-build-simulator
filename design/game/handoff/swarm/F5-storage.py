@@ -271,7 +271,7 @@ def svg():
     ch, ar = pair(t("core", "chest"), COL["chest"]), pair(t("left_arm", "right_arm"), COL["arms"])
     bh = [COL["backhead"]]*t("backpack"), [COL["old"]]*t("head")
     after = {1: (ch[0], ["Chest", "and core"]), 2: (ch[1], ["Chest"]), 3: (ar[0], ["Arms"]), 4: (ar[1], ["Arms"]), 5: (bh[0], ["Backpack"]), 6: (bh[1], ["Head"])}
-    o = []; strip(o, 40, start, "B. Refill: no new shelves. At the start", staging); strip(o, 335, after, "The same shelves once both legs hang (white: room to spare)", staging); save("F5-B.svg", o, 600)
+    o = []; strip(o, 40, start, "B. Refill: no new shelves. At the start", staging); strip(o, 335, after, "The same shelves in the second round (white: room to spare)", staging); save("F5-B.svg", o, 600)
 
 
 if __name__ == "__main__":
