@@ -72,7 +72,7 @@ func setup(host: Node3D) -> void:
 
 ## Whether this look draws the cradle member `id` in place of its box.
 static func owns(id: String) -> bool:
-	for prefix in ["CradleBeam","CradleTrunnion","CradleStrut","CradleHead","CradleNose","HeadstockCarriage","HeadstockColumn","HeadstockArm","HeadstockCup","BayTower"]:
+	for prefix in ["CradleBeam","CradleTrunnion","CradleStrut","CradleHead","CradleNose","HeadstockCarriage","HeadstockColumn","HeadstockArm","HeadstockCup","HeadstockDrive","BayTower"]:
 		if id.begins_with(prefix):return true
 	return false
 
@@ -330,9 +330,10 @@ func _statics() -> void:
 	runs.append(x.y);runs.sort()
 	for i in range(0,runs.size(),2):
 		block_span("track_plinth",Vector3(runs[i],-.03,float(hs.track_z[0])-.02),Vector3(runs[i+1],PLINTH,float(hs.track_z[1])+.02),"foundation","floor")
-	# The hand wheel's drive runs under a floor duct from its post to the track.
-	var post: Vector3 = AssemblyRuntime.vec(hs.wheel.at)
-	block_span("wheel_duct",Vector3(post.x-.18,0,float(hs.track_z[1])),Vector3(post.x,.04,post.z-.40),"foundation","track_plinth")
+	# The hand wheel's drive housing beside the track, and the wheel's upright.
+	var drive: Array = hs.wheel.drive;var post := RigPanel.drive_post(hs.wheel);var top: float = float(hs.wheel.at[1])+.1
+	block_span("wheel_drive",Vector3(drive[0][0],0,drive[2][0]),Vector3(drive[0][1],drive[1][1],drive[2][1]),"foundation","floor")
+	box("wheel_upright",post*Vector3(0,(drive[1][1]+top)/2,0),Vector3(.12,top-drive[1][1],.12),"moving","wheel_drive",post.basis,.006)
 	for k in 2:
 		var z: float = float(hs.track_z[0])+.17 if k==0 else float(hs.track_z[1])-.17
 		for i in range(0,runs.size(),2):

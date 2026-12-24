@@ -180,7 +180,7 @@ func mat(color: Color, emissive: bool = false) -> Material:
 ## upright shaft; "wedge": it lies on a slate seat, the default for a raked or
 ## lying shaft)}, toggle {open, closed, length}, wheel {radius,
 ## units_per_turn, clockwise, range, detents, screw, standoff (the rim's
-## plane ahead of the face its flange bolts to; with `post`, the post's)}, selector {notches:
+## plane ahead of the face its flange bolts to)}, selector {notches:
 ## [{angle}], length, gate ("table": the table's uneven gate)}, grab {path:
 ## [Vector3], weight, lock, form ("pin", "tbar", "brace"), out (which way the
 ## handle stands off its face, default +y), inset (how far that face is
@@ -374,10 +374,6 @@ func _build_wheel(spec: Dictionary, record: Dictionary) -> void:
 	# against the bearing and the shaft is left out).
 	var depth: float = clampf(float(spec.get("standoff",WHEEL_STANDOFF)),WHEEL_STANDOFF_MIN,WHEEL_STANDOFF)
 	var face := Transform3D(Basis.IDENTITY,Vector3(0,0,-depth))
-	if spec.get("post",false):
-		var fixed := RigShape.new()
-		var post := _build_post(spec,record,fixed,face,.1)
-		fixed.commit(post,"WheelPost")
 	RigKit.add(root,"hand_wheel","HandWheel",face)
 	_lens(spec,record,root,"hand_wheel","Lamp",face)
 	if float(spec.get("screw",0.0))>depth:

@@ -133,18 +133,19 @@ static func build(rail) -> void:
 			"at":Vector3(LANE_SIDE[lane]*CLAMP_HANDLE.x,CLAMP_HANDLE.y,CLAMP_HANDLE.z),"basis":Basis(Vector3(0,0,1),Vector3(0,-1,0),Vector3(1,0,0)),
 			"radius":.16,"stand_fn":clamp_stand.bind(rail,lane),"lamp":true})
 	# ⑧ The hip clamp's wheel, turned toward the leg's ball so the clamp is seen
-	# crossing from the right and closing. Four turns take it all the way.
+	# crossing from the right and closing. Four turns take it all the way. Its
+	# drive housing (leg_cradle.gd's HeadstockDrive) stands beside the track.
 	var wheel_at: Vector3=AssemblyRuntime.vec(spec.headstock.wheel.at)
 	var facing:=Basis(Vector3.UP,deg_to_rad(float(spec.headstock.wheel.yaw)))
-	kit.add({"id":"hip","type":"wheel","label":"Hip clamp","mount":rail,"at":wheel_at,"basis":facing,"post":true,"radius":.2,
+	kit.add({"id":"hip","type":"wheel","label":"Hip clamp","mount":rail,"at":wheel_at,"basis":facing,"radius":.2,
 		"units_per_turn":.25,"clockwise":1.0,"range":[0.0,1.0],"settle":[0.0,1.0],"lamp":true,"stand":Vector3(wheel_at.x,.05,wheel_at.z)+facing.z*.85})
 	# ⑨ The ring turns with the leg on the clamp's column, facing the bay: the
 	# axis is the leg's, so hand and leg go round the same way. Worked from its
 	# left, where the near pins come down as the leg goes rear up, and far enough
-	# back to see the leg past them. Its arcs go all the way round, so there is
-	# always a pin at hand height.
+	# back to see the leg past them. It goes all the way round, so there is always
+	# a pin at hand height.
 	var column:=_mount(rail,"HipClampMount");var ring:=_mount(rail,"LegRollMount")
-	kit.add({"id":"roll","type":"ring","label":"Leg roll","mount":ring,"at":Vector3.ZERO,"radius":.1,"speed":float(rail.ROLL_SPEED),"range":[0.0,180.0],"arcs":[0.0,120.0,240.0],
+	kit.add({"id":"roll","type":"ring","label":"Leg roll","mount":ring,"at":Vector3.ZERO,"radius":.1,"speed":float(rail.ROLL_SPEED),"range":[0.0,180.0],"model":"full_ring",
 		"detent":{"mount":column,"at":ROLL_HUB+ROLL_DETENT},"keep":leg_marks.bind(rail),"lamp":true,"stand_offset":Vector3(-.75,0,1.15)})
 	# LEG CART (approved name) stencilled on the cart's right side member,
 	# facing the table lever's side of the hangar; it rides the cart.
@@ -152,6 +153,12 @@ static func build(rail) -> void:
 	stencil.text="LEG CART";stencil.font_size=40;stencil.pixel_size=.004;stencil.outline_size=0
 	stencil.modulate=Color("c8cec4");stencil.position=Vector3(2.256,.22,-1.0)-Vector3(RIDE.post.x,RIDE.y[1],RIDE.post.z);stencil.rotation.y=PI/2
 	sync(rail)
+
+## The hip clamp wheel's upright on the floor, its face the wheel's 0.155 m flange depth
+## behind the rim.
+static func drive_post(wheel: Dictionary) -> Transform3D:
+	var facing := Basis(Vector3.UP,deg_to_rad(float(wheel.yaw)))
+	return Transform3D(facing,Vector3(wheel.at[0],0,wheel.at[2])-facing.z*.215)
 
 ## The leg on its axis, from the hip clamp's cup to the knee: what the roll
 ## ring keeps in view.
