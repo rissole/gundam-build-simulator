@@ -483,9 +483,10 @@ def document():
         return dict(title=title, goal=goal, slots=page_slots, objectives=objectives, view="components", context_sources=context,
                     diagram_views=[dict(title=title, sources=[uids[s] for s in page_slots], context=context, offsets={}, direction=[1, 1, 1], up=[0, 1, 0], context_padding=.08)], **extra)
 
-    def delivery(sid, goal, step, context, rig=(), fasten="Fit a washer and a captive screw in each hole."):
+    def delivery(sid, goal, step, context, rig=(), fasten="Fit a washer and a captive screw in each hole.", rides=None):
         """The ridden trip and the seat, then the plate's own washers and screws.
-        `rig`: what the leg rig does before the crane comes."""
+        `rig`: what the leg rig does before the crane comes. `rides`: its fastening rows,
+        where the player rides to the holes."""
         done = dict(machine="service_crane", task=sid, phase="released")
         ride = lambda command: dict(op="operate", machine="service_crane", command=command, task=sid, completed_by=dict(done))
         # Over the gantry's front the hook needs the upper leaves open.
@@ -500,7 +501,7 @@ def document():
                        requires_state=dict(machine="service_crane", task=sid, phase="arrived"), completed_by=dict(done)), ride("ride_release")],
                  [uids.get(c, c) for c in context], step_id=step_id(0), machine_scope=dict(service_crane=dict(task=sid)),
                  completed_by=dict(all=[dict(owner=OWNER, slot=sid), dict(done)])),
-            page("Fasten the " + name, fasten, fasteners(sid), [dict(op="fit", slots=fasteners(sid))], [uids[sid]], step_id=step_id(1)),
+            page("Fasten the " + name, fasten, fasteners(sid), rides or [dict(op="fit", slots=fasteners(sid))], [uids[sid]], step_id=step_id(1)),
         ]
 
     def by_hand(title, goal, plates, step, context, facing_up=False):
@@ -519,13 +520,25 @@ def document():
     # Seated in the hip, the leg has long left both clamps.
     hatch_and_clamps["objectives"] += [dict(op="operate", machine="leg_rail", command=c, completed_by=dict(owner="pelvis", slot=OWNER)) for c in ("clamps:grab", "headstock:park")]
     # Rear up for the engine cradle and front up again; the hip and foot clamps keep the leg
-    # until the outer calf hatch is on. The walkways only have to be off HIGH for the roll,
-    # and a calf shell on the leg says it all was done.
-    turned = [dict(owner=OWNER, slot=s) for s in ("inner_shell", "outer_shell")]
-    turn_back = [dict(op="operate", machine="leg_rail", command=c, completed_by=dict(any=turned + ([dict(machine="leg_rail", state=dict(roll=0))] if c.startswith("gallery") else [])))
-                 for c in ("gallery_l:low", "gallery_r:low", "roll:0", "lift:down")]
+    # until the outer calf hatch is on. Seated in the hip, the leg has left the rig.
+    seated = dict(owner="pelvis", slot=OWNER)
+    rear_up = ("headstock:grip", "clamps:release", "lift:up", "roll:180")
+    # Two of the cradle's holes show from each walkway, at HIGH, and only its own lever takes
+    # the player there and back: up, bolt, down, then the other one. A walkway is asked down
+    # again only while the leg is rear up: the roll waits for both.
+    cradle_rides = []
+    for side, holes in (("l", (3, 4)), ("r", (1, 2))):
+        fitted = dict(all=[dict(owner=OWNER, slot=f"engine_cradle/bolt_{n}") for n in holes])
+        cradle_rides += [
+            dict(op="operate", machine="leg_rail", command=f"gallery_{side}:high", completed_by=fitted),
+            dict(op="fit", slots=[f"engine_cradle/{part}_{n}" for n in holes for part in ("washer", "bolt")]),
+            dict(op="operate", machine="leg_rail", command=f"gallery_{side}:low", requires_state=fitted, completed_by=dict(any=[seated, dict(machine="leg_rail", state=dict(roll=0))]))]
     front_stays = by_hand("Front calf stays", "Bolt both stays on from the floor under the leg, then turn the leg front up.", ["outer_front_stay", "inner_front_stay"], "A21", ["LG-100__001"])
-    front_stays["objectives"] += turn_back
+    # The leg is still rear up from the cradle; turned back too soon, it is asked for again,
+    # and down again once the stays are on.
+    stays_on = dict(all=[dict(owner=OWNER, slot=s) for s in front_stays["slots"]])
+    front_stays["objectives"] = ([dict(op="operate", machine="leg_rail", command=c, completed_by=stays_on) for c in rear_up] + front_stays["objectives"]
+                                 + [dict(op="operate", machine="leg_rail", command=c, requires_state=stays_on, completed_by=seated) for c in ("roll:0", "lift:down")])
     pages = [
         by_hand("Neck collar", "Bolt both collar halves round the beam's neck.", ["collar_1", "collar_2"], "H01", beam),
         by_hand("Outer hip lug", "Bolt the outer hip lug to the upper-leg beam.", ["outer_lug"], "H02", beam),
@@ -536,8 +549,8 @@ def document():
         by_hand("Knee bearing covers", "Bolt a cover over each end of the knee axle.", ["outer_cover", "inner_cover"], "A09", ["LG-110__001"]),
         by_hand("Knee guards", "Bolt a guard round each bearing cover.", ["outer_guard", "inner_guard"], "A11", ["LG-110__001", "outer_cover", "inner_cover"]),
         *delivery("engine_cradle", "Raise the leg, roll it rear up, then crane LG-440 from the top of the shelves down onto the shin.", "C01", ["LG-100__001"],
-                  rig=[(c, {}) for c in ("headstock:grip", "clamps:release", "lift:up", "roll:180", "gallery_l:high", "gallery_r:high")],
-                  fasten="Fit a washer and a bolt in each hole from the walkways."),
+                  rig=[(c, {}) for c in rear_up],
+                  fasten="Ride each walkway up and bolt down its side of the cradle.", rides=cradle_rides),
         front_stays,
         by_hand("Calf stays", "Bolt a stay to each side of the shin.", ["outer_calf_stay", "inner_calf_stay"], "A13", ["LG-100__001"]),
         *delivery("inner_shell", "Crane LG-415-L from the top of the shelves onto the inner calf stay.", "A17", ["inner_calf_stay"]),

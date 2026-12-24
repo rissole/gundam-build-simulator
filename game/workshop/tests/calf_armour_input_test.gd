@@ -43,7 +43,7 @@ func calf() -> void:
 		if not in_sight(sid,scene) or not await bolt(sid,scene):return
 	expect(asks("outer_calf_stay")=="done","and the stays' page is done")
 	# The latch the stays hide most still answers behind them, both ways.
-	if not await press("clamp_3",false,24) or not await press("clamp_3",true,24):return
+	if not await latch("clamp_3",false,24) or not await latch("clamp_3",true,24):return
 
 	# The shell waits for the latches behind it, then holds them shut.
 	expect(asks("inner_shell")=="ride_call","the manual asks for the crane: "+asks("inner_shell"))

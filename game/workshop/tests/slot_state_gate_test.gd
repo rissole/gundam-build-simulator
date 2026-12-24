@@ -129,6 +129,10 @@ func run() -> void:
 	expect(game.equipment.control_error(lock,"toggle").is_empty() and game.equipment.hold_error(lock,"toggle").is_empty(),"the filled fitting-only slot leaves its machine free")
 	lock.locked = false
 	expect(game.equipment.state_gate_errors().is_empty(),"and is no contradiction once the machine has moved on")
+	expect(game.equipment.undo("frame") == {"handled":true,"error":"Engage the lock first."},"undo waits for the same state")
+	game.model.assemblies.frame.parent = "robot"
+	expect(game.equipment.undo("frame") == {"handled":true,"error":"Leave the bolt on."},"and seated in its parent, out of that machine's reach, it stays: "+str(game.equipment.undo("frame")))
+	game.model.assemblies.frame.parent = ""
 
 	# Crane: the gate refuses offering and seating an empty slot only.
 	var crane = ServiceCrane.new();crane.game = game

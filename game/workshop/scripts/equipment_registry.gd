@@ -324,6 +324,9 @@ func undo(owner: String) -> Dictionary:
 	var history: Array = game.model.assemblies[owner].history if game != null and game.model.assemblies.has(owner) else []
 	if not history.is_empty() and game.model.slot_definition(owner,str(history.back().slot)).get("fitting_only",false):
 		gate = slot_state_error(owner,str(history.back().slot))
+		# Seated in its parent, the owner can't be brought back to that state.
+		if not gate.is_empty() and not str(game.model.assemblies[owner].parent).is_empty():
+			gate = "Leave the %s on." % Names.inline(Names.part(game.model,str(game.model.slot_definition(owner,str(history.back().slot)).accepts)))
 	return {"handled":not gate.is_empty(),"error":gate}
 
 ## The handling equipment's status is included for confirmation feedback.
