@@ -111,7 +111,8 @@ geometry review ([how it works](../../game/workshop/tests/TESTING.md#on-github))
   runs a week. Torso and arm runs may be bigger: read `codex_run_stats.py --quota` after the
   first three and set the count again. The coordinator orders one queue for Look and Modelling.
   Parallel jobs must edit different `.blend` files. No run starts with an open interface
-  question.
+  question. Running Astra with its sandbox and approvals off was approved for the leg's jobs
+  only: the coordinator asks the user once before the first torso, arm or head run.
 - **This Mac.** It has 16 GB of memory and 8 cores, so with more Astra it is likely the next
   limit. Full test runs go [to GitHub](#tests-on-github). Here, start with one Blender job and two
   short Godot runs at a time across the whole swarm, booked on the board; the user playing the
@@ -161,7 +162,8 @@ pilot, `--days N` gives turns, average context and spend per role for adjusting 
 
 - The hip end (H01–H03) is reviewed and merged, and no other branch is open.
 - No other session is writing to the repo.
-- The coordinator is a fresh session, started from a one-page handoff.
+- The coordinator is a fresh session, started from the
+  [one-page handoff](handoff/swarm/coordinator-handoff.md).
 - The test workflow is green on `main`.
 - Done 2026-12-24: [leg lessons](#what-the-leg-taught-us), the Astra quota, agent definitions.
 
