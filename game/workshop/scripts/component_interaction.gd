@@ -191,6 +191,8 @@ func receiving_bodies(owner: String, sid: String = "") -> Array:
 
 func access(check_approach: bool = true) -> String:
 	if game.target.get("discovery_only",false):return game._snap_guidance_message()
+	var wrong := wrong_part(game.target.owner,game.target.sid,selected_uid(game.selected_kind))
+	if not wrong.is_empty():return wrong.error
 	var equipment_error: String = game.equipment_access_error(game.target.owner)
 	if not equipment_error.is_empty():return equipment_error
 	var gate_error: String = EquipmentRegistry.gate_error(game,game.target.owner,game.target.sid)
@@ -205,9 +207,34 @@ func access(check_approach: bool = true) -> String:
 	if check_approach and is_instance_valid(held_body):return game._carry_placement_error(slot_pose(game.target.owner,game.target.sid),held_body,body)
 	return ""
 
+## Whether `uid` isn't what goes in at a connection next: {} when it is, else
+## {"error": one line naming the right part, "kind": that part when it waits in
+## another pocket}. Said before any machine's reason, so a wrong screw never
+## sends the player off to move a machine (playtest 2026-12-24). A connection
+## only a machine or a whole build can fill gives its own reasons instead.
+func wrong_part(owner: String, sid: String, uid: String) -> Dictionary:
+	var model = game.model
+	var next: String = model.next_connection(owner,sid)
+	var spec: Dictionary = model.slot_definition(owner,next)
+	var selected: String = model.items[uid].kind if model.items.has(uid) else ""
+	var by_hand: bool = not spec.has("assembly") and not spec.get("support_required",false)
+	var carry: String = model.definitions.parts[spec.accepts].carry_class if by_hand else ""
+	if carry != "pocket":
+		# A hand part or a build the connection waits on: only a wrong part is
+		# told so here; the right one hears the machine first, as ever.
+		if next != sid:return {} if selected == model.slot_definition(owner,sid).get("accepts","") else {"error":model.fit_first(spec),"kind":""}
+		if not by_hand or carry == "equipment" or selected == spec.accepts:return {}
+		return {"error":"Get the %s." % Names.inline(Names.part(model,spec.accepts)),"kind":""}
+	if selected == spec.accepts:return {}
+	if not model.held_item().is_empty():return {"error":model.set_down_first(),"kind":""}
+	var pocketed: bool = model.pocket_for(spec.accepts) >= 0
+	return {"error":"%s the %s." % ["Select" if pocketed else "Get",Names.pocket_part(model,spec.accepts)],"kind":spec.accepts if pocketed else ""}
+
 ## A legacy child recipe may expose hardware owned by its receiving assembly.
 ## Keep that guidance with presentation, while model ownership/rules stay generic.
 func placement_error(owner: String, sid: String, uid: String) -> String:
+	var wrong := wrong_part(owner,sid,uid)
+	if not wrong.is_empty():return wrong.error
 	var equipment_error: String=game.equipment.placement_error(owner,sid)
 	if not equipment_error.is_empty():return equipment_error
 	var a: Dictionary = game.model.assemblies[owner]
@@ -217,9 +244,15 @@ func placement_error(owner: String, sid: String, uid: String) -> String:
 
 func attach() -> void:
 	var t: Dictionary = game.target
+	var item = selected_uid(game.selected_kind)
+	var wrong := wrong_part(t.owner,t.sid,item)
+	if not wrong.is_empty():
+		game.hud.toast(wrong.error)
+		# The right part's card answers the click once.
+		if game.hud.get("pocket_bar") != null:game.hud.pocket_bar.pulse(wrong.kind)
+		return
 	var error = access()
 	if not error.is_empty():game.hud.toast(error);return
-	var item = selected_uid(game.selected_kind)
 	error = placement_error(t.owner,t.sid,item)
 	if not error.is_empty():game.hud.toast(error);return
 	var result: Dictionary = game.model.install(t.owner,t.sid,item)

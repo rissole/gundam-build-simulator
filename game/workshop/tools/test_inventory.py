@@ -108,6 +108,8 @@ ROUTINE = (
     'stage_picker_test',
     'staging_policy_test',
     'targeting_candidates_test',
+    'wrong_part_refusal_test',  # Every page's pocket parts clicked with each lookalike: the refusal names the right part (playtest 2026-12-24).
+    'wrong_part_input_test',  # The wrong screw at a highlighted hole on the live game: prompt, click, card mark, lit control.
     'test_foot_sources',  # FA-02 identity contract, part frames and placeholders (fa02-identity-switch-plan.md §8).
     'test_play_command',
     'test_progress_video',
@@ -207,6 +209,7 @@ STAGED = {
     'hip_rig_look_inserts_test': 'pelvis',
     'hip_rig_clear_test': 'hip_frame',
     'foot_jig_input_test': 'foot_drives',
+    'wrong_part_input_test': 'foot_drives',
     'foot_prop_input_test': 'actuator',
     'manual_pickup_cue_test': 'foot',
     'placement_approach_test': 'foot',

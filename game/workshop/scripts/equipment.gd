@@ -82,6 +82,11 @@ func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 		if action_error(str(entry.action)).is_empty():result.append(entry)
 	return result
 
+## The control one of the workshop's refusals tells the player to use, when it is
+## this machine's ("Retract the core prop first." -> the core prop's chain).
+## The manual's glow lights it while the refusal is fresh.
+func refusal_controls(_reason: String) -> Array[Dictionary]:return []
+
 func physics(_delta: float) -> void:pass
 func placement_error(_owner: String, _slot: String) -> String:return ""
 func access_error(_owner: String) -> String:return ""

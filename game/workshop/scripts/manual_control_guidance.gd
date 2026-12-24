@@ -22,6 +22,15 @@ var owns_marker := false
 ## is a kit handle (rig_controls.gd).
 var marked: Node3D
 var marked_point: Variant = null
+## The refusal whose named control is lit, and for how much longer (heed()).
+const LIT_SECONDS = 4.0
+## A prompt's refusal lights its control once read, not as the aim sweeps by.
+const READ_SECONDS = .4
+var lit_reason := ""
+var lit_left := 0.0
+var _reading := ""
+var _read_for := 0.0
+var _read_frame := -1
 
 func setup(workshop: Node) -> void:
 	game = workshop
@@ -105,8 +114,34 @@ func clear() -> void:
 	for outline in outlines:outline.clear()
 	if owns_marker and is_instance_valid(cue_marker):cue_marker.clear()
 
+## A refusal the player was just shown: a control it names glows like a cued
+## one for a few seconds, on any step (playtest 2026-12-24: "retract the core
+## prop first (wtf is that?"). A refusal that names none changes nothing.
+func heed(reason: String) -> void:
+	if game.equipment.refusal_controls(reason).is_empty():return
+	lit_reason = reason
+	lit_left = LIT_SECONDS
+
+## The aimed prompt's refusal, every frame it shows.
+func read(reason: String) -> void:
+	var frame := Engine.get_process_frames()
+	if reason != _reading or frame > _read_frame+1:_read_for = 0.0
+	elif frame != _read_frame:_read_for += get_process_delta_time()
+	_reading = reason
+	_read_frame = frame
+	if _read_for >= READ_SECONDS:heed(reason)
+
+## The controls the last refusal named, until found or the time is up.
+func _lit_entries(held: Dictionary) -> Array:
+	lit_left = maxf(0.0,lit_left-get_process_delta_time())
+	var entries: Array = game.equipment.refusal_controls(lit_reason) if lit_left > 0.0 else []
+	if entries.is_empty() or entries.any(func(entry):return _aimed(entry,held)):
+		lit_left = 0.0
+		return []
+	return entries
+
 func update() -> void:
-	if game.paused or objective.is_empty() or game.manual_progress._queued:
+	if game.paused or (objective.is_empty() and lit_left <= 0.0) or game.manual_progress._queued:
 		clear()
 		return
 	var eligible: Array[Node3D] = []
@@ -115,10 +150,11 @@ func update() -> void:
 	var nearest := INF
 	var found := false
 	var held: Dictionary = game.desktop_input.held_control()
-	var entries: Array = machine.manual_control_entries(objective) if is_instance_valid(machine) else []
+	var entries: Array = _lit_entries(held) if lit_left > 0.0 else []
+	if is_instance_valid(machine):entries.append_array(machine.manual_control_entries(objective))
 	entries.append_array(_performing_entries())
 	var rope = game.equipment.get_equipment("rope_access")
-	if rope!=null:entries.append_array(rope.access_control_entries(objective,objective_owner,machine))
+	if rope!=null and not objective.is_empty():entries.append_array(rope.access_control_entries(objective,objective_owner,machine))
 	# Every destination faces away on a stand's work: its TURN dial is the control
 	# to use (decided by the held part's cue, manual_placement_guidance.gd).
 	var placement = game.get("manual_placement_guidance")

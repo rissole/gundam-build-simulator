@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Playtest 2026-12-24 (rig looks)](#playtest-2026-12-24-rig-looks): 9 open (collar order fixed; roll ring, hand chains, ride board, dock button and leg clamp handles built, to judge in play)
+- [Playtest 2026-12-24 (rig looks)](#playtest-2026-12-24-rig-looks): 12 open (wrong screw fixed; collar order fixed; roll ring, hand chains, ride board, dock button and leg clamp handles built, to judge in play)
 - [Hip rig look — 2026-12-23](#hip-rig-look--2026-12-23): 8 open (1 changed string; 1 question; look to judge)
 - [Leg holding equipment look — 2026-12-23](#leg-holding-equipment-look--2026-12-23): 7 open (no text changes; look to judge)
 - [Handle kit models — 2026-12-23](#handle-kit-models--2026-12-23): 11 open (look and feel to judge; no text changes; 2 questions)
@@ -270,6 +270,40 @@ anything is built), then swap them in, then the full leg build.
   designed ([leg build design](../legs/build-design.md), 34 armour steps in
   [build-steps.csv](../legs/build-steps.csv)) but not in the game and was not listed as a
   next step; it is now, in the [workshop state](workshop-state.md#next).
+- [x] **Wrong screw selected, and the goose chase after it (2026-12-24, branch).** The user, on
+  "Forefoot axle", W-24 and H-24060 highlighted, H-24070 still selected: "when i click at it i
+  get 'roll the foot onto its side' as an error. it should probably say wrong screw. and quite
+  possibly highlight the right one in my action bar if that's the next step and its not selected
+  [...] trying to rotate the foot said retract the core prop first (wtf is that? i had to search
+  things one by one to see it is the chain) then THAT says pin the ankles first.. then a user
+  would start going through the manual ending in complete derailment."
+  - Cause: a hidden hole under the sole, for a later page, took H-24070, so it won the aim over the
+    highlighted hole and gave its own machine's reason. By the old scoring 249 of the manual's 1,598
+    page/part pairs did this (171 with the other hole within reach on the same build). Now none do;
+    `wrong_part_refusal_test` checks every page.
+  - The highlighted hole you aim at now answers, and the wrong part is refused before any machine.
+    Any connection that is ready and aimed at still takes its part, on or off the current page.
+  - The action bar outlines the next part's card in amber until you select it (the washer before
+    its screw). A click with the wrong part fills that card amber once.
+  - Foot cradle: when a control waits on another that can't move yet, it names what that one waits
+    on. A refusal that names a cradle control, or the foot rig's lift for the sole support, lights
+    that control for four seconds: after you've had the refusal's prompt up for 0.4 s, or at once
+    on a refused click or grab.
+  - Text, old → new. Wrong part: "‹Title› / Compatible next component: H-24060 · M24 × 60 bolt" →
+    "Select the H-24060 bolt.", or "Get the H-24060 bolt." when it isn't in a pocket, or "Set down
+    the ‹part› first." with your hands full. A hand part: "Get the ‹part›." Waiting on another
+    part: "Missing prerequisite: W-24 · M24 washer" → "Select the W-24 washer.", else "Fit the ‹part›
+    first." Foot roll with the drives unpinned: "Retract the core prop first." → "Pin both ankle
+    drives first."
+- [ ] Wrong screw: is the amber card easy to spot, and clearly not the selected one? Is one pulse
+  enough on a wrong click?
+- [ ] Does the glow lead you to the core prop's chain and the clamp handles from where you read the
+  refusal? The arrow at the screen's edge points there too, unless the step has its own place to
+  point at.
+- [ ] While parts are still to fetch, the bar marks a part you already carry and the world glows at
+  the drawer. Helpful, or two cues at once?
+- [ ] Not changed: the foot rig's own lift still says "Retract the core prop first." while the ankle
+  drives are unpinned, so "Raise the sole support first." at the rear clamps can still lead there.
 
 ## Handle kit models — 2026-12-23
 
@@ -2988,7 +3022,8 @@ problems, both fixed and awaiting recheck:
     into the deck (scaled wrongly for the hip's 2.31 m offset). Fixed and covered
     by the test's clearance check.
   - [ ] Near the waist pins, a slight aim change showed "Missing prerequisite"
-    for a chest washer instead of the pin's prompt. Not investigated.
+    for a chest washer instead of the pin's prompt. The same
+    kind of hidden hole won the aim; probably fixed 2026-12-24 (wrong screw), not rechecked there.
 - **Rendered route run, 2026-12-19 (scripted player input in a real launch, one
   window; stations placed, view aimed by the driver).** The whole hip trip
   completes with no script errors. Found and fixed:

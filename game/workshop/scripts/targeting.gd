@@ -120,9 +120,18 @@ func update_target() -> void:
 			focused_connections[game.model.top_level(candidate.owner)] = true
 		if connection_visible and not candidate.get("discovery_only",false) and snap_candidate_valid(candidate,_valid_memo):precise_snap = true
 		scored.append({"candidate":candidate,"score":score})
-	for entry in scored:
+	# One connection stands for them all, at the best score any of them has, so
+	# which one the aim means never changes how they rank against the controls,
+	# stock and builds around them.
+	var chosen := aimed_connection(scored)
+	if chosen >= 0:
+		for entry in scored:
+			if entry.candidate.type == "component" and not (precise_snap and entry.candidate.get("discovery_only",false)):scored[chosen].score = minf(scored[chosen].score,entry.score)
+	for i in scored.size():
+		var entry: Dictionary = scored[i]
 		var candidate: Dictionary = entry.candidate
 		if precise_snap and candidate.get("discovery_only",false):continue
+		if candidate.type == "component" and i != chosen:continue
 		# Connection feedback and whole-assembly pickup describe the same object.
 		# With a part selected, a nearby connection owns that object's focus instead
 		# of trading places with its center as the geometric scores fluctuate.
@@ -137,6 +146,43 @@ func update_target() -> void:
 	_valid_memo = {}
 	present_target(access_error)
 	update_ghost(access_error)
+
+## Which of the scored connections the aim means (an index, or -1): the best
+## rank, then the best score. A wrong part is refused at the hole the manual
+## highlights and the player aims at, not by a later step's hole that happens to
+## take it (playtest 2026-12-24).
+func aimed_connection(scored: Array[Dictionary]) -> int:
+	var best := -1
+	var best_rank := 0
+	var wanted: Variant = null
+	var carrying: bool = not game.model.held_item().is_empty()
+	for i in scored.size():
+		var candidate: Dictionary = scored[i].candidate
+		if candidate.type != "component":continue
+		var aimed: bool = not candidate.get("discovery_only",false)
+		var ready := snap_candidate_valid(candidate,_valid_memo)
+		var fits: bool = candidate.get("compatible",false)
+		var cued := false
+		if (aimed and not ready) or (not aimed and fits):
+			if wanted == null:
+				var guidance = game.get("manual_placement_guidance")
+				wanted = guidance.open_connections() if is_instance_valid(guidance) else {}
+			cued = wanted.has(str(candidate.owner)+"/"+str(candidate.sid))
+		var rank := connection_rank(aimed,ready,cued,fits and (cued or carrying))
+		if best < 0 or rank < best_rank or (rank == best_rank and scored[i].score < scored[best].score):
+			best = i
+			best_rank = rank
+	return best
+
+## Aimed at and ready for the part in hand; then aimed at and highlighted by the
+## manual (`cued`); then, hidden or out of the aim, where the part is `meant` for:
+## the step's own part or one in both hands still hears "Turn the stand" or its
+## machine's reason, not another hole's; then anything else aimed at; the rest.
+static func connection_rank(aimed: bool, ready: bool, cued: bool, meant: bool) -> int:
+	if aimed and ready:return 0
+	if aimed and cued:return 1
+	if meant:return 2
+	return 3 if aimed else 4
 
 ## Component candidates come only from owners this pass keeps: fixed/mounted
 ## builds always, a loose workpiece's connections only with a part selected.
@@ -349,7 +395,9 @@ func present_target(access_error: String) -> void:
 			caption = game.components.title(spec.accepts)
 			var selected: String = game.components.selected_uid(game.selected_kind)
 			if game.components.slot_presentation(game.target.owner,game.target.sid).get("selected_caption",false) and game.model.items.has(selected):caption = game.components.title(game.model.items[selected].kind)
-			detail = game.components.placement_error(game.target.owner,game.target.sid,game.components.selected_uid(game.selected_kind))
+			detail = game.components.placement_error(game.target.owner,game.target.sid,selected)
+			# The wrong part: the one line names the right one, so no title.
+			if not game.components.wrong_part(game.target.owner,game.target.sid,selected).is_empty():caption = ""
 			usable = detail.is_empty()
 	if not access_error.is_empty():
 		detail = snap_guidance_message() if game.target.get("type","") in ["component","mount"] and (game.target.get("discovery_only",false) or game.camera.global_position.distance_to(game.target.point) > game.REACH) else access_error
@@ -365,9 +413,15 @@ func present_target(access_error: String) -> void:
 	if usable and action_key.is_empty():
 		game.hud.present_target("")
 		return
-	if not detail.is_empty():caption += "\n"+detail
+	if not usable and not detail.is_empty():_heed(detail)
+	if not detail.is_empty():caption += ("\n" if not caption.is_empty() else "")+detail
 	offered_key = action_key if action_key.ends_with("E") else ""
 	game.hud.present_target(caption,action_key,action_label,game.camera.unproject_position(presentation_point),usable)
+
+## A refusal on the prompt that names a control lights it (manual_control_guidance.gd).
+func _heed(refusal: String) -> void:
+	var guidance = game.get("manual_control_guidance")
+	if is_instance_valid(guidance):guidance.read(refusal)
 
 func target_sight_depth() -> float:
 	if game.target.get("type","") != "component":return 0.065
@@ -383,13 +437,12 @@ func target_allows_body_hit() -> bool:
 func access(allowed: Array = [], check_approach: bool = true) -> String:
 	if game.target.is_empty(): return "Aim near a part, bin, or mounting point."
 	if game.target.get("discovery_only",false):return snap_guidance_message()
-	if game.target.type in ["mount","component"]:
+	if game.target.type == "component":return game.components.access(check_approach)
+	if game.target.type == "mount":
 		var equipment_error = game.equipment_access_error(game.target.get("owner",game.target.get("build","")))
 		if not equipment_error.is_empty():return equipment_error
-		if game.target.type == "mount":
-			var gate_error: String = EquipmentRegistry.gate_error(game,game.target.get("owner",""),game.target.get("mount",""))
-			if not gate_error.is_empty():return gate_error
-	if game.target.type == "component":return game.components.access(check_approach)
+		var gate_error: String = EquipmentRegistry.gate_error(game,game.target.get("owner",""),game.target.get("mount",""))
+		if not gate_error.is_empty():return gate_error
 	if game.camera.global_position.distance_to(game.target.point) > game.REACH: return "Out of reach"
 	if not can_see(game.target.point,allowed,target_allows_body_hit()): return "Obstructed"
 	if game.target.type == "equipment":return EquipmentRegistry.control_refusal(game,game.target.controller,game.target.action,game.target.get("performs",{}))

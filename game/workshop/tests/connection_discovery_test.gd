@@ -42,18 +42,18 @@ func run():
 	game.model.stock_pocket("bolt");game.selected_kind = "bolt"
 	await frames(2)
 	aim(game,Vector3(.25,0,1),Vector3(.25,0,0))
-	expect(game.target.get("sid","") == "next" and game.hud.caption.contains("Missing prerequisite") and not game.ghost.visible,"Unmet prerequisite remains discoverable with a reason and no placement preview")
+	expect(game.target.get("sid","") == "next" and game.hud.caption.contains("Fit the bolt first.") and not game.ghost.visible,"Unmet prerequisite remains discoverable with a reason and no placement preview")
 	click(game)
-	expect(game.model.assemblies.frame.slots.next.is_empty() and game.hud.message.contains("Missing prerequisite"),"Real click repeats prerequisite refusal without changing ownership")
+	expect(game.model.assemblies.frame.slots.next.is_empty() and game.hud.message.contains("Fit the bolt first."),"Real click repeats prerequisite refusal without changing ownership")
 	game.model.stock_pocket("wrong");game.selected_kind = "wrong"
 	aim(game,Vector3(-.25,0,1),Vector3(-.25,0,0))
-	expect(game.target.get("sid","") == "first" and game.hud.caption.contains("Compatible next component") and not game.ghost.visible,"Wrong selected part still reveals the exposed connection and required component")
+	expect(game.target.get("sid","") == "first" and game.hud.caption == "Select the bolt." and not game.ghost.visible,"Wrong selected part still reveals the exposed connection and required component")
 	click(game)
-	expect(game.model.assemblies.frame.slots.first.is_empty() and game.hud.message.contains("Compatible next component"),"Wrong-part click preserves the real model's compatibility gate")
+	expect(game.model.assemblies.frame.slots.first.is_empty() and game.hud.message == "Select the bolt.","Wrong-part click preserves the real model's compatibility gate")
 	# Aim at workpiece material beyond the small point radius. This used to be
 	# discarded because the selected part did not have placement permission.
 	aim(game,Vector3(-.37,0,1),Vector3(-.37,0,0))
-	expect(game.target.get("discovery_only",false) and game.hud.caption.contains("Compatible next component") and not game.ghost.visible,"Visible-workpiece discovery explains a wrong part beyond the precise hotspot")
+	expect(game.target.get("discovery_only",false) and game.hud.caption == "Select the bolt." and not game.ghost.visible,"Visible-workpiece discovery explains a wrong part beyond the precise hotspot")
 	game.selected_kind = "bolt";game.model.stock_pocket("bolt")
 	aim(game,Vector3(-.299,0,1),Vector3(-.299,0,0))
 	expect(game.target.get("sid","") == "first" and not game.target.get("discovery_only",false) and game.ghost.visible,"A 9 mm aim offset beyond the small hotspot is assisted at an exposed connection")

@@ -61,6 +61,18 @@ static func part(model, kind: String) -> String:
 	if definition.is_empty():return kind
 	return str(definition.get("short_title",short(str(definition.get("title",kind)))))
 
+## A pocket part as its action bar card reads, with its noun: "H-24060 bolt",
+## "FA-524-A clearance collar half". The number carries the size, so "M24 × 60"
+## goes.
+static func pocket_part(model, kind: String) -> String:
+	var definition: Dictionary = model.definitions.parts.get(kind,{})
+	var family := str(definition.get("family",kind))
+	var noun := inline(_size.sub(short(str(definition.get("title",kind))),"").get_slice(" / ",0).get_slice(", ",0))
+	return noun if noun.to_lower() == family.to_lower() else family+" "+noun
+
+## "M24 ", "M24 × 60 ", "M24 / 4 mm ", "Ø40 ", "60 mm " at the start of a title.
+static var _size: RegEx = RegEx.create_from_string("^[MØ]?\\d+(\\s*[×/]\\s*\\d+)?(\\s*mm)?\\s+")
+
 static func assembly(model, id: String) -> String:
 	if not model.assemblies.has(id):return id
 	var definition: Dictionary = model.definitions.assemblies.get(model.assemblies[id].definition,{})

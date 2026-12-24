@@ -313,6 +313,13 @@ func drop() -> Dictionary:
 			return result
 	return {"handled":false,"error":""}
 
+## The controls a refusal names, whichever machine gave it.
+func refusal_controls(reason: String) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if reason.is_empty():return result
+	for equipment in all():result.append_array(equipment.refusal_controls(reason))
+	return result
+
 func busy_reason(subject: String, except_id: String = "") -> String:
 	for equipment in all():
 		if equipment.equipment_id == except_id:continue

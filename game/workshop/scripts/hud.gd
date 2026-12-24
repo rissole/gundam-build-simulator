@@ -387,6 +387,8 @@ func toast(text: String, success: bool = false) -> void:
 	toast_label.text = text
 	toast_label.add_theme_color_override("font_color",tone if success else Color("ffd2a0"))
 	toast_time = 5.0
+	var guidance = game.get("manual_control_guidance")
+	if not success and is_instance_valid(guidance):guidance.heed(text)
 
 func _process(delta: float) -> void:
 	pocket_bar.update_rope()

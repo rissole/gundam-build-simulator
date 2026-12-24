@@ -2,10 +2,15 @@ extends RefCounted
 ## Pocket bar: ten pocket cards along the bottom edge, the carried-item strip above
 ## it and the rope-access status line. Built into the HUD's root; the HUD forwards
 ## action_bar and action_slots here.
+const Marker = preload("res://scripts/manual_cue_marker.gd")
+const PULSE_SECONDS = .6
 var hud: CanvasLayer
 var action_bar: HBoxContainer
 ## One {card, model, count, id, variant, kind} per pocket, in key order 1–0.
 var action_slots: Array[Dictionary] = []
+## The kind whose card the manual marks: the part that goes in next while
+## another pocket is selected (manual_placement_guidance.gd next_pocket()).
+var marked := ""
 var rope_label: Label
 var carry_label: Label
 var carry_panel: PanelContainer
@@ -108,8 +113,7 @@ func refresh() -> void:
 		slot.model.size = Vector2(66,33 if has_variant else 49)
 		var count: int = game.model.pocket_size(i)
 		slot.count.text = "×%d"%count if count>0 else ""
-		var selected: bool = game.model.selected_pocket == i
-		slot.card.add_theme_stylebox_override("panel",hud.style(Color("24423ea6") if selected else Color("101b237a"),Color("80dfbdb3") if selected else Color("a6bac330"),3))
+		slot.card.add_theme_stylebox_override("panel",_card_style(i))
 	var held: String = game.model.held_item()
 	var build: String = game.held_build()
 	var carrying: String = ""
@@ -124,6 +128,31 @@ func refresh() -> void:
 	connector_hints.visible = connector
 	carry_label.text = carrying
 	carry_panel.visible = not carrying.is_empty() and not game.paused
+
+func _card_style(index: int) -> StyleBoxFlat:
+	var kind: String = action_slots[index].kind
+	if hud.game.model.selected_pocket == index:return hud.style(Color("24423ea6"),Color("80dfbdb3"),3)
+	if kind.is_empty() or kind != marked:return hud.style(Color("101b237a"),Color("a6bac330"),3)
+	# The manual's own amber, heavier than the selected card's mint line.
+	var card: StyleBoxFlat = hud.style(Color("101b237a"),Marker.AMBER,3)
+	card.set_border_width_all(2)
+	return card
+
+## Outlines the pocket part the current step needs next ("" clears it).
+func mark(kind: String) -> void:
+	if kind == marked:return
+	marked = kind
+	for i in action_slots.size():action_slots[i].card.add_theme_stylebox_override("panel",_card_style(i))
+
+## Fills a kind's card with the cue amber once, for a click with the wrong part.
+func pulse(kind: String) -> void:
+	for i in action_slots.size():
+		if kind.is_empty() or action_slots[i].kind != kind:continue
+		var card: StyleBoxFlat = _card_style(i)
+		var rest: Color = card.bg_color
+		card.bg_color = Color(Marker.AMBER,.75)
+		action_slots[i].card.add_theme_stylebox_override("panel",card)
+		action_slots[i].card.create_tween().tween_property(card,"bg_color",rest,PULSE_SECONDS).set_ease(Tween.EASE_IN)
 
 ## The bar and carried-item strip step aside for the pause menu.
 func on_pause_changed(value: bool) -> void:

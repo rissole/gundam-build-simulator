@@ -86,7 +86,7 @@ func run() -> void:
 	expect(game.targeting.can_see(near,[],false,.065,from),"from the core prop chain's stand the ankle ring's near side at PREP is in sight")
 
 	# Refusals name one reason on the prompt.
-	await refused(jig,"kit:roll","Retract the core prop first.","roll with the prop up",true)
+	await refused(jig,"kit:roll","Pin both ankle drives first.","roll with the prop up on unpinned drives",true)
 	await refused(jig,"kit:prop","Pin both ankle drives first.","prop holding the pinned ring",true)
 	await refused(jig,"kit:clamps","Pin both ankle drives first.","rear clamps before the foot rig can rise")
 	# One way allowed, the other locked: the wheel clacks and says why once.

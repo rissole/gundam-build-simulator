@@ -893,6 +893,15 @@ connections are evaluated live, as are prerequisites, ownership, variant feedbac
 reach and obstruction. `targeting_candidates_test` compares discovery with an
 exhaustive reference, including motion, mounting, installation and undo.
 
+One connection answers for each aim (`targeting.gd` `connection_rank`): one aimed
+at and ready for the selected part, then one aimed at that the manual highlights,
+then, out of view, where the step's own part or a carried one goes, then anything
+else aimed at. The wrong part is refused first, by the name on its action bar
+card (`component_interaction.gd` `wrong_part`), before any machine's reason;
+`wrong_part_refusal_test` checks every page against each lookalike. The card of the
+part that goes in next is outlined amber. A refusal that names a control lights it
+for a few seconds (a machine's `refusal_controls`).
+
 The current feet use `scripts/assembly_render_group.gd` for derived rendering.
 Fixed context and installed foot parts are grouped within their own rigid frame,
 in local 1 m cells of at most 16 pieces. Detailed source geometry, physical IDs,

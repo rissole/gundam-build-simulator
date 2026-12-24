@@ -144,14 +144,46 @@ func placements() -> Array[Dictionary]:
 	if not held_build.is_empty():return _destinations(owner,slots,held_build,true)
 	var uid: String = game.components.selected_uid(game.selected_kind)
 	if not uid.is_empty():result = _destinations(owner,slots,uid,false)
-	# A part the objective takes, waiting in another pocket, counts as in hand.
+	# A part the objective takes, waiting in another pocket, counts as in hand:
+	# the one that goes in next, which the action bar marks (next_pocket()).
 	if result.is_empty():
-		for kind in game.model.pockets:
-			if kind.is_empty() or (not uid.is_empty() and kind==game.model.items[uid].kind):continue
+		var tried := [game.model.items[uid].kind] if not uid.is_empty() else []
+		for entry in slots:
+			var kind := str(game.model.slot_definition(owner,str(entry)).get("accepts",""))
+			if tried.has(kind) or not game.model.pockets.has(kind):continue
+			tried.append(kind)
 			var pocketed: String = game.model.find_item(kind,"pocket")
 			if not pocketed.is_empty():result = _destinations(owner,slots,pocketed,false)
 			if not result.is_empty():break
 	return result
+
+## The connections of the tracked step's current objective that hands could fill
+## now but for a machine out of place, in its order: "owner/slot" -> part kind.
+func open_connections() -> Dictionary:
+	var result := {}
+	var step: Dictionary = game.manual_progress.tracked()
+	if step.is_empty() or game.manual_progress.status(str(step.owner),int(step.page))=="locked":return result
+	var owner := str(step.owner)
+	if not game.interactable_assembly(owner):return result
+	var assembly: Dictionary = game.model.assemblies[owner]
+	for entry in objective_slots(step):
+		var sid := str(entry)
+		if not str(assembly.slots.get(sid,"")).is_empty():continue
+		var slot: Dictionary = game.model.slot_definition(owner,sid)
+		if not slot.has("accepts") or slot.has("assembly") or slot.get("support_required",false) or _carry(slot.accepts)=="equipment":continue
+		if _prerequisites_met(assembly,slot,{}):result[owner+"/"+sid] = str(slot.accepts)
+	return result
+
+## The part to pick in the action bar: the first the current objective takes now
+## that waits in a pocket ("" when the selected one goes in, or hands are full).
+func next_pocket() -> String:
+	if not game.held_build().is_empty() or not game.model.held_item().is_empty():return ""
+	var uid: String = game.components.selected_uid(game.selected_kind)
+	var next := ""
+	for kind in open_connections().values():
+		if not uid.is_empty() and kind==game.model.items[uid].kind:return ""
+		if next.is_empty() and game.model.pockets.has(kind):next = kind
+	return next
 
 ## The connections the tracked step's current objective fills by hand.
 func objective_slots(step: Dictionary) -> Array:
@@ -401,6 +433,8 @@ func update() -> void:
 	if game.paused:
 		_reset_turn()
 		return
+	var hud = game.get("hud")
+	if hud != null and hud.get("pocket_bar") != null:hud.pocket_bar.mark(next_pocket())
 	var used := 0
 	var aimed := false
 	_has_bounds = false
