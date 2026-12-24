@@ -11,13 +11,13 @@ rig, foot clamp in, braces on, leg clamps closed: the turnover can start at once
 
 | Control | Place | Note |
 | --- | --- | --- |
-| Hip clamp wheel | rim (17.25, 1.2, 21.17), stand (17.6, 21.9) | Four turns, clockwise closes. Moved 0.3 m toward the rig: the old place was in the assembly aisle. Let go half way, the clamp stays; it saves at the nearer end, like the foot clamp |
+| Hip clamp wheel | rim (17.25, 1.2, 21.17), stand (17.6, 21.9) | Four turns, clockwise closes. Moved 0.3 m toward the rig: the old place was in the assembly aisle. It stands on a drive housing (`HeadstockDrive`) closed up to the parked clamp, because the layout limits had no room for a post of its own. Let go half way, the clamp stays; it saves at the nearer end, like the foot clamp |
 | Foot clamp lift chain | unchanged | Held at both ends, W raises and S lowers the leg (5.3 s, 3.5 m of chain a metre). Otherwise it moves the foot clamp as before; W is up in both |
-| Leg roll ring | hip clamp column, axis 1.30 m up | Stand on its **left**, 1.15 m back, not the right: there the near pins come down as the leg goes rear up. Three of its arcs make a whole ring (`arcs` in `rig_ring.gd`), so a pin is always at hand height |
+| Leg roll ring | hip clamp column, axis 1.30 m up | Stand on its **left**, 1.15 m back, not the right: there the near pins come down as the leg goes rear up. A whole ring with six pins, so one is always at hand height. The kit's arc three times over broke the 1,500-triangle handle budget, so `full_ring` in `rig_ring.gd` draws it plainly in code: Modelling could make the final one |
 
 Leg in the frame with a hand on the control: chain 96%; ring 83–88%
 either way. The hip clamp's cup shows from 60% of the way until the leg's ball hides it; before that its column
-hides it. On LOW walkways nobody in 22 tried places stops the roll or is touched.
+hides it. On LOW walkways nobody in the 22 places tried stops the roll or is touched (the test keeps six).
 
 ## Not proven
 
