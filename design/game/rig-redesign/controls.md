@@ -68,9 +68,8 @@ changes or different mechanisms should have a different input, unless it's overl
   button stays as it is until the user has played it.
 - **Leg clamp handle:** hangs from the lower end of the holder's upright, behind it. Its height was
   calculated, not yet measured in the game: about 2.1 m docked, 0.7 m lying at the leg rig.
-- **Not mentioned, so not agreed:** the foot rig's ring segment (built 2026-12-24 to judge in
-  play), the clatter bar on the shin
-  cable clamps, and the ram on both knees.
+- **Not mentioned, so not agreed:** the clatter bar on the shin cable clamps, and the ram on
+  both knees.
 
 ## What the user must see
 
@@ -163,7 +162,8 @@ World metres, x east, y up, z towards the gantry. Positions are measured against
 - **Tip:** a 65° arc (the pins 57° apart), radius 0.80, 0.97 to 1.09 m east of the lane's centre;
   34° a haul, three hauls for 90°, 20°/s. Turned 5° from the measured bearing so it passes under
   the foot clamp's arm when the rig rises to the pallet and clears the floor when it tips low.
-  Away from the leg rig it waits: "Drive the foot rig to the leg rig first."
+- **Refusals** name a control only while that control can move, else what it waits for itself
+  (`foot_carrier.gd` `_first`; `foot_rig_refusals_test`).
 
 ### Ram: knee axle
 

@@ -19,6 +19,7 @@ func run() -> void:
 	expect(carrier.bolted_at_seat(),"the support bolts to the pallet")
 	await refused(carrier,"kit:turn","Open the foot clamp first.","the foot clamp still holds it")
 	await supply(rail,{"tailstock":"open"})
+	ring_clear("with the pallet")
 	if not await whole_tip(-1,"tip upright with the pallet",2.0):finish("FOOT_RIG_PALLET_INPUT");return
 	if not await whole_drive(-1,"drive the pallet home","path",1.0,times[1]):finish("FOOT_RIG_PALLET_INPUT");return
 	if not await whole_lift(-1,"lower to HANDOVER","path",0.0,times[0]):finish("FOOT_RIG_PALLET_INPUT");return

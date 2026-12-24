@@ -176,8 +176,9 @@ anything is built), then swap them in, then the full leg build.
 - [ ] Does the second press read, from the button springing up, its green lamp and "Seat"?
 - [ ] **Foot rig: buttons, lever and ring, to judge in play (2026-12-24, branch).** The three
   console levers are gone. Real-input tests cover every run for the left foot; not played.
-  - [ ] **The ring piece on the cradle was never agreed,** only the roll bar idea. Three hauls tip
-    the foot onto the leg. Does it feel tied to the foot, like the Foot roll?
+  - [ ] The ring piece on the cradle is the roll bar the user asked for ("the tipping can be a
+    roll bar"), as a 65° piece of the Foot roll's ring. Three hauls tip the foot onto the leg.
+    Does it feel tied to the foot, like the Foot roll?
   - [ ] The rise: does one press, a slow start, the stages coming out in turn, and the hiss and
     thud feel like heavy hydraulics? 6 s with the foot. Sound was not listened to by anyone.
   - [ ] Are the controls easy to find? They moved across the lane, beside the leg rig's east leg
@@ -202,6 +203,21 @@ anything is built), then swap them in, then the full leg build.
     foot rig.", "Drive the foot rig to the leg rig.", "Drive the foot rig onto the pallet.", "Back
     the foot rig off the pallet.", "Drive the foot rig home.", "Tip the foot rig onto the leg
     rig.", "Tip the foot rig upright.". New: "Stay by the foot rig while it moves."
+  - **No goose chase (2026-12-24, after review).** A foot rig refusal names a control only while
+    that control can move; otherwise it gives what that control waits for. So with the core prop up,
+    the lever, the ring, both buttons and the Rear clamps all say "Pin both ankle drives first.",
+    and with the rig home after the dock they all say "Take the leg off the station first."
+    `foot_rig_refusals_test` checks it through both feet's whole cycle.
+    Old → new: "Raise the sole support first." → "Raise the foot rig first." (Rear clamps, crane);
+    "Clear the foot rig route." and "Clear the guided foot route." → "Step out from under the foot
+    rig." for the player, "The ‹thing› blocks the foot rig. Move the ‹thing› clear." for the rest;
+    "Finish the foot cradle work first." and "Use the foot clamp next." → what the lift or the drive
+    waits for; "Lower the foot rig first." on the ring while partly on the pallet → "Back the foot rig
+    off the pallet first."; "Return the empty foot rig to dispatch first." with pallet #1 down in the
+    pit → "Raise the foot rig first."; "Crane the prepared foot onto the foot rig first." → "Open the
+    rear clamps first." while the Foot cradle holds the foot, "Stow the empty pallet first." with
+    pallet #1 aboard. New: "Tip the foot rig upright first." with the foot clamp open and the pallet on
+    the rig. An empty rig on its way home answers with the way home ("Drive the foot rig home.").
 - [ ] **Leg armour pops on when the leg docks.** The user assumes there is a task to finish the
   leg properly. The armour is a visual-only attachment shown on docking. The build is
   designed ([leg build design](../legs/build-design.md), 34 armour steps in

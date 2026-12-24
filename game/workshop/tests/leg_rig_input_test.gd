@@ -51,7 +51,7 @@ func run() -> void:
 	# The foot rig at HANDOVER with the foot: one control per mechanism, and a
 	# button for each way of the lift.
 	await refused(carrier,"kit:drive","Raise the foot rig first.","foot rig at dispatch: drive")
-	expect(carrier.action_error("kit:turn")=="Drive the foot rig to the leg rig first.","foot rig at dispatch: the ring, out of reach, waits for the drive: "+carrier.action_error("kit:turn"))
+	expect(carrier.action_error("kit:turn")=="Raise the foot rig first.","foot rig at dispatch: the ring, out of reach, asks for the lift too: "+carrier.action_error("kit:turn"))
 	await refused(carrier,"kit:down","Raise the foot rig.","foot rig at dispatch: down",true)
 	var seat: float=float(carrier.last_phase)
 	# At frame-rate ticks the lift lands exactly on TRAVEL and on HANDOVER,
@@ -87,7 +87,7 @@ func run() -> void:
 
 	# Leg S03 / foot T05 after the supplied shin and ankle braces.
 	if not supply_member("left_leg","shin"):finish("LEG_RIG_INPUT");return
-	await refused(carrier,"kit:drive","Push the foot clamp in first.","shin bolted: drive waits for the foot clamp",true)
+	await refused(carrier,"kit:drive","Lower the foot clamp lift first.","shin bolted: drive waits for the foot clamp, that for its lift",true)
 	expect(rail.action_error("kit:clamp")=="Lower the foot clamp lift first.","shin bolted: the fork, parked high, waits for the carriage: "+rail.action_error("kit:clamp"))
 	if not await chain(rail,"lift","T05: foot clamp lift down",KEY_S,-1.0,"tail_carriage"):finish("LEG_RIG_INPUT");return
 	await step_off()
@@ -113,7 +113,7 @@ func run() -> void:
 		await step_off()
 		await supply(carrier,{"path":step[1]})
 	expect(carrier.path==0.0 and carrier.withdrawal==1.0 and carrier.clear_of_leg() and rail.tail_latched and game.model.assemblies.foot.parent=="left_leg","the foot rig is home low; the fork keeps the pallet, the foot stays on the leg")
-	await refused(carrier,"kit:drive","Raise the foot rig first.","foot rig home: drive")
+	await refused(carrier,"kit:drive","Take the leg off the station first.","foot rig home: drive, which waits for what the lift does")
 
 	# Mid-build: the rig's controls name what is really missing.
 	await refused(rail,"kit:clamp","Finish the leg first.","mid-build: the foot clamp")
@@ -221,7 +221,7 @@ func run() -> void:
 	# The right leg's start: the empty right hand, pallet #1 on the foot rig.
 	# The towers and the strongback-side walkway follow the new lane.
 	expect(rail.action_error("kit:clamp")=="Dock the foot first.","right leg, empty: the foot clamp, parked high: "+rail.action_error("kit:clamp"))
-	await refused(carrier,"kit:up","Crane the prepared foot onto the foot rig first.","pallet #1 home: up",true)
+	await refused(carrier,"kit:up","Stow the empty pallet first.","pallet #1 home: up",true)
 	await refused(rail,"kit:tower_left","Use the right tower.","right hand: the left tower")
 	await refused(rail,"kit:tower_right","Drive the leg cart to the bay first.","right hand: the right tower at the table")
 	await refused(rail,"kit:cart","Release the empty leg clamps first.","right hand, walkway resting at STOW: the leg cart with the empty clamps closed")

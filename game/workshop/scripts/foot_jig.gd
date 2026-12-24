@@ -401,7 +401,7 @@ func action_error(action: String) -> String:
 		"clamps":
 			if rear_clamps_closed:
 				if not foot_on_jig():return ""
-				if _rear_rails() and not sole_at_handover():return "Raise the sole support first."
+				if _rear_rails() and not sole_at_handover():return _carrier()._first("Raise the foot rig first.","lift+")
 				if toe_clamp_closed and forefoot_joined():return "Open the toe clamp first."
 				if not roll_stop()=="0":return "Roll the foot upright first."
 				return ""

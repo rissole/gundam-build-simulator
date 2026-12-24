@@ -258,7 +258,7 @@ func run() -> void:
 	rear_jaws_clear(game,jig,"with the frame and cradle in")
 	# Interlocks name one reason on the control.
 	expect(jig.action_error("prop-")=="The prop is retracted; raise it instead.","the prop refuses below its lowest stop")
-	expect(carrier.action_error("drive+")=="Raise the foot rig first.","the carrier refuses to travel while parked")
+	expect(carrier.action_error("drive+")=="Fit all six sole pads first.","parked, the drive names what the lift waits for: "+carrier.action_error("drive+"))
 	expect(carrier.action_error("lift+")=="Fit all six sole pads first.","the sole support waits for the pads under a framed foot")
 	expect(game.equipment.placement_error("foot","FA-300__001")=="Roll the foot onto its side.","underside work waits for the roll")
 	expect(game.station_error("foot_prop","ring")=="Raise the core prop to PREP." and game.station_error("foot_carriage","forefoot").is_empty(),"the prop refuses the ring below PREP; the carriage holds the forefoot at BUILD")
@@ -426,7 +426,7 @@ func empty_pallet_trip(game: Node, carrier: Node) -> void:
 	rail.release=0.0
 	expect(carrier.receiving_error("right_foot").is_empty(),"the deployed right hand takes the right foot: "+carrier.receiving_error("right_foot"))
 	carrier.park=1.0
-	expect(carrier.receiving_error("right_foot")=="Raise the sole support first.","the sole support lowered at dispatch: "+carrier.receiving_error("right_foot"))
+	expect(carrier.receiving_error("right_foot")=="Raise the foot rig first.","the sole support lowered at dispatch: "+carrier.receiving_error("right_foot"))
 	carrier.park=0.0
 	rail.active_assembly="left_leg"
 	# Pallet #2 waits under the right foot on the store's stand and rides the crane with it.

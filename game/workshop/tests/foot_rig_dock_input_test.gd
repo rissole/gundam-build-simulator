@@ -7,8 +7,18 @@ extends "res://tests/kit/foot_rig_input_section.gd"
 
 func run() -> void:
 	if not await begin("left_leg_build"):finish("FOOT_RIG_DOCK_INPUT");return
+	# Someone under the foot stops it on its way down.
+	await supply(carrier,{"path":1.0})
+	if await press(carrier,"kit:down","down onto someone","Lower"):
+		driver.stage_pose("under the foot",Vector3(14.1,.05,6.5))
+		for tick in 200:
+			await frames(1)
+			if not carrier.moving:break
+		expect(not carrier.moving and carrier.path>.5 and carrier.path<1.0 and carrier.blocked_reason=="Step out from under the foot rig." and game.hud.toast_label.text==carrier.blocked_reason,"under the foot rig, it stops short of the player and says so: \"%s\" (path %.5f)"%[carrier.blocked_reason,carrier.path])
+	await step_off()
+	await supply(carrier,{"path":0.0})
 	# In the way: it stops, says what to do, and stays stopped once clear.
-	var block:=StaticBody3D.new();block.collision_layer=PhysicsLayers.WORLD;var shape:=CollisionShape3D.new();shape.shape=BoxShape3D.new();shape.shape.size=Vector3(1.6,.2,.4)
+	var block:=StaticBody3D.new();block.set_meta("player_name","tool cart");block.collision_layer=PhysicsLayers.WORLD;var shape:=CollisionShape3D.new();shape.shape=BoxShape3D.new();shape.shape.size=Vector3(1.6,.2,.4)
 	block.add_child(shape);game.add_child(block)
 	var top: AABB=load_box();block.global_position=Vector3(top.get_center().x,top.end.y+.45,top.get_center().z);await frames(2)
 	if await press(carrier,"kit:up","something over the foot","Raise"):
@@ -16,8 +26,8 @@ func run() -> void:
 			await frames(1)
 			if not carrier.moving:break
 		var reason: String=carrier.blocked_reason
-		expect(not carrier.moving and carrier.path>0.0 and carrier.path<1.0 and not reason.is_empty() and game.hud.toast_label.text==reason and carrier.kit.parts.up.lamp_state==-1,"held up, it stops, red, and says \"%s\" (toast \"%s\", path %.3f)"%[reason,game.hud.toast_label.text,carrier.path])
-		block.free();var held: float=carrier.path
+		expect(not carrier.moving and carrier.path>0.0 and carrier.path<1.0 and reason=="The tool cart blocks the foot rig. Move the tool cart clear." and game.hud.toast_label.text==reason and carrier.kit.parts.up.lamp_state==-1,"held up, it stops, red, and says \"%s\" (toast \"%s\", path %.3f)"%[reason,game.hud.toast_label.text,carrier.path])
+		game.remove_child(block);var held: float=carrier.path
 		await frames(20)
 		expect(carrier.path==held and not carrier.moving,"clear again, it waits for another press")
 	# Walking off stops it.
@@ -39,6 +49,11 @@ func run() -> void:
 	var times: Array=carrier.spec.durations
 	if not await whole_lift(1,"raise the foot","path",1.0,times[0]):finish("FOOT_RIG_DOCK_INPUT");return
 	if not await whole_drive(1,"drive to the leg rig","path",2.0,times[1]):finish("FOOT_RIG_DOCK_INPUT");return
+	ring_clear("the foot on it, at the leg rig")
+	# That sweep can fail: something where the ring comes past.
+	game.add_child(block);block.global_position=carrier.kit.parts.turn.root.global_transform*(carrier.kit.own.turn.swept()[5][3][2] as Transform3D).origin;await frames(2)
+	expect(ring_hits().size()>0,"a tool cart in the ring's way shows in its sweep")
+	block.free();await frames(1)
 	# The measure can fail: the old console's stand loses the foot here.
 	var old:=seen(Vector3(10.37,game.camera.global_position.y,5.76))
 	expect(old<SEE,"at the leg rig the old console's stand sees %d%% of the foot"%roundi(old*100))

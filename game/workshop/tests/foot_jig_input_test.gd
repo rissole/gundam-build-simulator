@@ -88,7 +88,7 @@ func run() -> void:
 	# Refusals name one reason on the prompt.
 	await refused(jig,"kit:roll","Retract the core prop first.","roll with the prop up",true)
 	await refused(jig,"kit:prop","Pin both ankle drives first.","prop holding the pinned ring",true)
-	await refused(jig,"kit:clamps","Raise the sole support first.","rear clamps before the sole support")
+	await refused(jig,"kit:clamps","Pin both ankle drives first.","rear clamps before the foot rig can rise")
 	# One way allowed, the other locked: the wheel clacks and says why once.
 	if await take(jig,"carriage","wheel before the bushings","Turn"):
 		var toasts: int=game.hud.toast_label.text.count("Fit the forefoot bushings first.")

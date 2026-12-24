@@ -40,6 +40,24 @@ func seen(eye: Vector3 = game.camera.global_position) -> float:
 	# Home low, all of it is under the floor.
 	return float(clear)/count if count>0 else 1.0
 
+## What the ring would hit over its whole turn from here, by the kit's own
+## boxes (rig_ring.gd swept): the review sweeps it only where a stage starts,
+## and there it is refused and stands still.
+func ring_hits() -> Array:
+	var mine: Array[RID]=[game.player.get_rid()];mine.append_array(carrier.kit_sweep_exclusions("turn"));mine.append_array(carrier.layout.cradle.pallet_rids())
+	var samples: Array=carrier.kit.own.turn.swept();var hits: Array=[]
+	if samples.size()<10:return ["the ring is refused here: %d pose"%samples.size()]
+	var query:=PhysicsShapeQueryParameters3D.new();query.collision_mask=game.WORLD_MASK;query.exclude=mine;query.shape=BoxShape3D.new()
+	for k in samples.size():
+		for piece in samples[k]:
+			query.shape.size=piece[1];query.transform=carrier.kit.parts.turn.root.global_transform*piece[2]
+			for hit in game.get_world_3d().direct_space_state.intersect_shape(query,2):hits.append("%s on %s at %d of 9"%[piece[0],hit.collider.name,k])
+	return hits
+
+func ring_clear(label: String) -> void:
+	var hits:=ring_hits()
+	expect(hits.is_empty(),label+": the ring's whole turn is clear "+str(hits.slice(0,4)))
+
 ## Runs until the foot rig stops by itself. {seconds, quarter: how far through
 ## its run a quarter of a second takes it, seen: the least share in sight}.
 func watch(field: String, to: float, most: float = 10.0) -> Dictionary:

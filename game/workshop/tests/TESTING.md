@@ -408,7 +408,10 @@ stop at their own speed, nothing supplied in between: the foot from its cradle t
 leg, the empty rig home, the pallet fetched. The first also stops a lift by a press, an
 obstacle and walking off. In all of them at least 60% of
 the load's box (rays against collision shapes, the part above the floor) stays in
-sight from the post; the old console's stand fails the same measure.
+sight from the post; the old console's stand fails the same measure. They also sweep the
+ring's whole turn, with the foot, empty and with the pallet. `foot_rig_refusals` has the
+stage runner work both feet through the cycle and checks that no foot rig refusal names a
+control that is refused itself.
 `leg_rig_input` (kit `rig_input_section.gd`) works every leg rig and foot rig
 control through desktop input across the left leg, from the `left_leg_build`
 staged save to the right leg's start (the diagnostic `leg_rig_input_right` does
