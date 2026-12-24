@@ -177,7 +177,7 @@ Z 14.10…15.10. Reserve a planning margin X ±1.30, Y −4.30…−1.10,
 Z 11.20…15.20 for the complete mechanism. This margin is not additional armor.
 
 The rotating body stays behind the neck/head rear limits Y −0.95/−0.90, with
-0.25/0.30 m separation before fittings. Shoulder and head geometry must respect
+0.25/0.30 m separation before fittings. The moving pauldrons stay 0.47 m clear of it. Shoulder and head geometry must respect
 the full central rear sweep, including the side struts and services below.
 
 At B, r =0.75 and d =1.15. Strut lengths are 0.844 m closed and 1.768 m open,
@@ -200,7 +200,7 @@ Connect/disconnect with the cover independently locked open. These loops supply
 no lifting or core support.
 
 Fixed recessed vent strips stay visible at |X| 1.36…1.64, rear surface Y −1.20,
-upper extent Z 11.50…13.95. Aligned lower sections continue toward the hip assembly
+upper extent Z 12.60…13.95, where the chest is wide enough to carry them. Aligned lower sections continue toward the hip assembly
 with a waist articulation break. Hinge-pin extraction at Z 14.10 passes above the
 upper strip; preserve a clear tool cylinder radius 0.04 m. Individual slats,
 lower-section mounts, and cooling internals remain later work.
