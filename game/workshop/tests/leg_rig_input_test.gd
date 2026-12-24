@@ -153,7 +153,7 @@ func run() -> void:
 	await refused(rail,"kit:clamps_left","Seat the detachable knee fork with the crane.","mid-build: the left leg clamps release only at the hip")
 
 	# Supplied: the knee fork, the upper-leg beam and the left hip cylinders.
-	for task in ["fork","spar","inner_cheek","engine_cradle","inner_shell"]:
+	for task in ["fork","spar","engine_cradle","inner_cheek","inner_shell"]:
 		if not supply_member("left_leg",task):finish("LEG_RIG_INPUT");return
 	if not await outer_shell():finish("LEG_RIG_INPUT");return
 	var cylinders: String=stages.complete("hip_cylinders_a")

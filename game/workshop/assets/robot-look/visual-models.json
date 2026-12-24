@@ -16,6 +16,16 @@
    "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
    "status": "3D-03 brief 2, one bolt a foot; the cradle comes with its heat shield on"
   },
+  "knee-drive-left": {
+   "path": "res://assets/robot-look/knee-drive-left.glb",
+   "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
+   "status": "3D-03 brief 4; the eye pins and keepers wait for the cylinders' build"
+  },
+  "knee-cylinder": {
+   "path": "res://assets/robot-look/knee-cylinder.glb",
+   "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
+   "status": "3D-03 brief 4; both cylinders at neutral, until the player builds them"
+  },
   "calf-armour-left": {
    "path": "res://assets/robot-look/calf-armour-left.glb",
    "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
@@ -245,6 +255,86 @@
   "H-24070__A008": {
    "source": "spar-left",
    "node": "H-24070__024",
+   "frame": "source"
+  },
+  "H-24070__A009": {
+   "source": "knee-drive-left",
+   "node": "H-24070__027",
+   "frame": "source"
+  },
+  "H-24070__A010": {
+   "source": "knee-drive-left",
+   "node": "H-24070__028",
+   "frame": "source"
+  },
+  "H-24070__A011": {
+   "source": "knee-drive-left",
+   "node": "H-24070__025",
+   "frame": "source"
+  },
+  "H-24070__A012": {
+   "source": "knee-drive-left",
+   "node": "H-24070__026",
+   "frame": "source"
+  },
+  "H-24070__A013": {
+   "source": "knee-drive-left",
+   "node": "H-24070__029",
+   "frame": "source"
+  },
+  "H-24070__A014": {
+   "source": "knee-drive-left",
+   "node": "H-24070__030",
+   "frame": "source"
+  },
+  "H-24070__A015": {
+   "source": "knee-drive-left",
+   "node": "H-24070__031",
+   "frame": "source"
+  },
+  "H-24070__A016": {
+   "source": "knee-drive-left",
+   "node": "H-24070__032",
+   "frame": "source"
+  },
+  "H-24070__A017": {
+   "source": "knee-drive-left",
+   "node": "H-24070__035",
+   "frame": "source"
+  },
+  "H-24070__A018": {
+   "source": "knee-drive-left",
+   "node": "H-24070__033",
+   "frame": "source"
+  },
+  "H-24070__A019": {
+   "source": "knee-drive-left",
+   "node": "H-24070__036",
+   "frame": "source"
+  },
+  "H-24070__A020": {
+   "source": "knee-drive-left",
+   "node": "H-24070__034",
+   "frame": "source"
+  },
+  "H-24070__A021": {
+   "source": "knee-drive-left",
+   "node": "H-24070__039",
+   "frame": "source"
+  },
+  "H-24070__A022": {
+   "source": "knee-drive-left",
+   "node": "H-24070__037",
+   "frame": "source"
+  },
+  "H-24070__A023": {
+   "source": "knee-drive-left",
+   "node": "H-24070__040",
+   "frame": "source"
+  },
+  "H-24070__A024": {
+   "source": "knee-drive-left",
+   "node": "H-24070__038",
    "frame": "source"
   },
   "H-24090__A001": {
@@ -512,6 +602,26 @@
   "LG-330__002": {
    "source": "knee-left",
    "node": "LG-330__002",
+   "frame": "source"
+  },
+  "LG-345-A__001": {
+   "source": "knee-drive-left",
+   "node": "LG-345-A__001",
+   "frame": "source"
+  },
+  "LG-345-B__001": {
+   "source": "knee-drive-left",
+   "node": "LG-345-B__001",
+   "frame": "source"
+  },
+  "LG-346-A__001": {
+   "source": "knee-drive-left",
+   "node": "LG-346-A__001",
+   "frame": "source"
+  },
+  "LG-346-B__001": {
+   "source": "knee-drive-left",
+   "node": "LG-346-B__001",
    "frame": "source"
   },
   "LG-410-L__001": {
@@ -1846,41 +1956,121 @@
    "frame": "source"
   },
   "W-24__A033": {
+   "source": "knee-drive-left",
+   "node": "W-24__089",
+   "frame": "source"
+  },
+  "W-24__A034": {
+   "source": "knee-drive-left",
+   "node": "W-24__090",
+   "frame": "source"
+  },
+  "W-24__A035": {
+   "source": "knee-drive-left",
+   "node": "W-24__087",
+   "frame": "source"
+  },
+  "W-24__A036": {
+   "source": "knee-drive-left",
+   "node": "W-24__088",
+   "frame": "source"
+  },
+  "W-24__A037": {
+   "source": "knee-drive-left",
+   "node": "W-24__091",
+   "frame": "source"
+  },
+  "W-24__A038": {
+   "source": "knee-drive-left",
+   "node": "W-24__092",
+   "frame": "source"
+  },
+  "W-24__A039": {
+   "source": "knee-drive-left",
+   "node": "W-24__093",
+   "frame": "source"
+  },
+  "W-24__A040": {
+   "source": "knee-drive-left",
+   "node": "W-24__094",
+   "frame": "source"
+  },
+  "W-24__A041": {
+   "source": "knee-drive-left",
+   "node": "W-24__097",
+   "frame": "source"
+  },
+  "W-24__A042": {
+   "source": "knee-drive-left",
+   "node": "W-24__095",
+   "frame": "source"
+  },
+  "W-24__A043": {
+   "source": "knee-drive-left",
+   "node": "W-24__098",
+   "frame": "source"
+  },
+  "W-24__A044": {
+   "source": "knee-drive-left",
+   "node": "W-24__096",
+   "frame": "source"
+  },
+  "W-24__A045": {
+   "source": "knee-drive-left",
+   "node": "W-24__101",
+   "frame": "source"
+  },
+  "W-24__A046": {
+   "source": "knee-drive-left",
+   "node": "W-24__099",
+   "frame": "source"
+  },
+  "W-24__A047": {
+   "source": "knee-drive-left",
+   "node": "W-24__102",
+   "frame": "source"
+  },
+  "W-24__A048": {
+   "source": "knee-drive-left",
+   "node": "W-24__100",
+   "frame": "source"
+  },
+  "W-24__A049": {
    "source": "shin-left",
    "node": "W-24__059",
    "frame": "source"
   },
-  "W-24__A034": {
+  "W-24__A050": {
    "source": "shin-left",
    "node": "W-24__060",
    "frame": "source"
   },
-  "W-24__A035": {
+  "W-24__A051": {
    "source": "shin-left",
    "node": "W-24__058",
    "frame": "source"
   },
-  "W-24__A036": {
+  "W-24__A052": {
    "source": "shin-left",
    "node": "W-24__057",
    "frame": "source"
   },
-  "W-24__A037": {
+  "W-24__A053": {
    "source": "shin-left",
    "node": "W-24__053",
    "frame": "source"
   },
-  "W-24__A038": {
+  "W-24__A054": {
    "source": "shin-left",
    "node": "W-24__054",
    "frame": "source"
   },
-  "W-24__A039": {
+  "W-24__A055": {
    "source": "shin-left",
    "node": "W-24__055",
    "frame": "source"
   },
-  "W-24__A040": {
+  "W-24__A056": {
    "source": "shin-left",
    "node": "W-24__056",
    "frame": "source"
@@ -2498,6 +2688,139 @@
     "W-12__6306",
     "W-12__6307",
     "W-12__6308"
+   ]
+  },
+  {
+   "id": "knee-cylinder",
+   "source": "knee-cylinder",
+   "assembly": "left_leg",
+   "milestone": "structural_ready",
+   "parent_assembly": "pelvis",
+   "frame": "source",
+   "slot": "spar"
+  },
+  {
+   "id": "knee-cylinder-right",
+   "source": "knee-cylinder",
+   "assembly": "right_leg",
+   "milestone": "structural_ready",
+   "parent_assembly": "pelvis",
+   "frame": "source",
+   "slot": "spar",
+   "mirror": true
+  },
+  {
+   "id": "knee-drive-left-shin",
+   "source": "knee-drive-left",
+   "assembly": "left_leg",
+   "milestone": "structural_ready",
+   "parent_assembly": "pelvis",
+   "frame": "source",
+   "slot": "shin",
+   "nodes": [
+    "H-12030__005",
+    "H-12030__006",
+    "LG-K95__003",
+    "LG-K95__004",
+    "LG-P95280__003",
+    "LG-P95280__004",
+    "W-12__019",
+    "W-12__020"
+   ]
+  },
+  {
+   "id": "knee-drive-left-thigh",
+   "source": "knee-drive-left",
+   "assembly": "left_leg",
+   "milestone": "structural_ready",
+   "parent_assembly": "pelvis",
+   "frame": "source",
+   "slot": "spar",
+   "nodes": [
+    "H-12030__003",
+    "H-12030__004",
+    "LG-K95__001",
+    "LG-K95__002",
+    "LG-P95280__001",
+    "LG-P95280__002",
+    "W-12__017",
+    "W-12__018"
+   ]
+  },
+  {
+   "id": "knee-drive-right-shin",
+   "source": "knee-drive-left",
+   "assembly": "right_leg",
+   "milestone": "structural_ready",
+   "parent_assembly": "pelvis",
+   "frame": "source",
+   "slot": "shin",
+   "mirror": true,
+   "nodes": [
+    "H-12030__005",
+    "H-12030__006",
+    "H-24070__033",
+    "H-24070__034",
+    "H-24070__035",
+    "H-24070__036",
+    "H-24070__037",
+    "H-24070__038",
+    "H-24070__039",
+    "H-24070__040",
+    "LG-346-A__001",
+    "LG-346-B__001",
+    "LG-K95__003",
+    "LG-K95__004",
+    "LG-P95280__003",
+    "LG-P95280__004",
+    "W-12__019",
+    "W-12__020",
+    "W-24__095",
+    "W-24__096",
+    "W-24__097",
+    "W-24__098",
+    "W-24__099",
+    "W-24__100",
+    "W-24__101",
+    "W-24__102"
+   ]
+  },
+  {
+   "id": "knee-drive-right-thigh",
+   "source": "knee-drive-left",
+   "assembly": "right_leg",
+   "milestone": "structural_ready",
+   "parent_assembly": "pelvis",
+   "frame": "source",
+   "slot": "spar",
+   "mirror": true,
+   "nodes": [
+    "H-12030__003",
+    "H-12030__004",
+    "H-24070__025",
+    "H-24070__026",
+    "H-24070__027",
+    "H-24070__028",
+    "H-24070__029",
+    "H-24070__030",
+    "H-24070__031",
+    "H-24070__032",
+    "LG-345-A__001",
+    "LG-345-B__001",
+    "LG-K95__001",
+    "LG-K95__002",
+    "LG-P95280__001",
+    "LG-P95280__002",
+    "W-12__017",
+    "W-12__018",
+    "W-24__087",
+    "W-24__088",
+    "W-24__089",
+    "W-24__090",
+    "W-24__091",
+    "W-24__092",
+    "W-24__093",
+    "W-24__094"
    ]
   },
   {

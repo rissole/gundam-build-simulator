@@ -13,7 +13,7 @@ func run() -> void:
 func back() -> void:
 	if not await start("left_leg_build"):return
 	bind();driver=PlayerDriver.new(game)
-	if not dock(carrier) or not supplied(["shin","fork","spar","inner_cheek"]):return
+	if not dock(carrier) or not supplied(["shin","fork","spar"]):return
 	var error: String=stages._transfer(CRADLE)
 	stages._fill(LEG,game.model.definitions.assemblies[LEG].slots.keys().filter(func(sid):return sid.begins_with(CRADLE+"/")))
 	if error.is_empty():error=stages._park()

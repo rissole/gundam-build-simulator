@@ -51,7 +51,7 @@ func looked(near: AABB = AABB(Vector3(-2.6,3.5,-1.8),Vector3(5.2,3.2,4.2))) -> A
 	return drawn(near)
 
 func open_view(feet: Vector3, sid: String, scene: Array, height: float = STAND) -> bool:
-	var offset: Vector3=AssemblyRuntime.vec(game.model.slot_definition(LEG,sid).target_offset).normalized()*.02
+	var offset: Vector3=AssemblyRuntime.vec(game.model.slot_definition(LEG,sid).get("target_offset",[0,0,0])).normalized()*.02
 	var eye:=feet+Vector3.UP*height;var point: Vector3=game.components.slot_point(LEG,sid)+game.runtime.node(LEG).global_transform.basis*offset
 	return not scene.any(func(s):return s.box.intersects_segment(eye,point) and not s.tree.intersect_segment(s.into*eye,s.into*point).is_empty())
 
@@ -108,9 +108,10 @@ func run() -> void:
 	if not await start("left_leg_build"):finish_as("LEG_ARMOUR_INPUT");return
 	bind();driver=PlayerDriver.new(game)
 	if not await beam():finish_as("LEG_ARMOUR_INPUT");return
-	expect(shown().is_empty() and crane.next_route()=="inner_cheek" and not crane._ready_error("inner_cheek").is_empty(),"with the beam bolted no armour is on, and the inner plate waits: "+crane._ready_error("inner_cheek"))
+	expect(shown().is_empty() and crane.next_route()=="engine_cradle" and not crane._ready_error("inner_cheek").is_empty(),"with the beam bolted no armour is on, and the inner plate waits: "+crane._ready_error("inner_cheek"))
 
 	if not await hip_end():finish_as("LEG_ARMOUR_INPUT");return
+	if not cradle_trip():finish_as("LEG_ARMOUR_INPUT");return
 
 	# One stay by hand, fitted from the walkway.
 	var uid: String="LG-266-L__001"
@@ -160,7 +161,7 @@ func run() -> void:
 			if not await fit("outer_stay/"+step[1]+str(n),3):finish_as("LEG_ARMOUR_INPUT");return
 	expect(not game.model.milestone(LEG,"structural_ready"),"the leg still waits for its knee armour")
 	if not await knee():finish_as("LEG_ARMOUR_INPUT");return
-	expect(not game.model.milestone(LEG,"structural_ready") and rail_refuses("Seat the engine cradle with the crane."),"with the knee armour on, the engine cradle is next (rear_up_ride_test)")
+	expect(not game.model.milestone(LEG,"structural_ready") and rail_refuses("Fit the outer calf stay first."),"with the knee armour on, the calf is next (calf_armour_input_test)")
 	driver.stage_pose("floor",Vector3(8,.1,6));await frames(2)
 	for side in ["gallery_l","gallery_r"]:expect(stages.gallery_to(game.equipment.get_equipment("leg_rail"),side,0).is_empty(),"the walkways go down past the knee armour")
 	# Finished, the nineteen pieces draw as four meshes: each merge group's
@@ -374,6 +375,19 @@ func rail_refuses(reason: String) -> bool:
 	if said!=reason:print("the foot clamp says ",said)
 	return said==reason
 
+## Supplied: the engine cradle, the knee brackets and the front stays, the leg back down as the
+## manual leaves it: held by its ends, its own clamps open, both walkways LOW.
+func cradle_trip() -> bool:
+	var rail=game.equipment.get_equipment("leg_rail")
+	var error: String=stages._transfer("engine_cradle")
+	stages._fill(LEG,game.model.definitions.assemblies[LEG].slots.keys().filter(func(sid):return sid.begins_with("engine_cradle/") or sid.contains("_front_stay") or sid.contains("er_bracket")))
+	if error.is_empty():error=stages._park()
+	if error.is_empty():error=stages.turn_front_up(rail)
+	for side in ["gallery_l","gallery_r"]:
+		if error.is_empty():error=stages.gallery_to(rail,side,1)
+	expect(error.is_empty() and rail.roll_deg==0,"supplied: the engine cradle's trip: "+error)
+	return error.is_empty()
+
 ## Supplied: foot, shin, fork, and the upper-leg beam with its flange bolts and
 ## braces, and none of the armour.
 func beam() -> bool:
@@ -382,7 +396,7 @@ func beam() -> bool:
 	for task in ["shin","fork","spar"]:
 		var error: String=stages._transfer(task)
 		if error.is_empty():
-			stages._fill(LEG,stages.hand_slots(LEG).filter(func(sid):return not sid.get_slice("/",0).ends_with("_stay") and not sid.get_slice("/",0) in ["inner_cheek"]+KNEE.keys()+STOPS.keys()+HIP.keys()))
+			stages._fill(LEG,stages.hand_slots(LEG).filter(func(sid):return not sid.get_slice("/",0).ends_with("_stay") and not sid.contains("er_bracket") and not sid.get_slice("/",0) in ["inner_cheek"]+KNEE.keys()+STOPS.keys()+HIP.keys()))
 			if task=="fork" and not await stops():return false
 			for fixture in braces.fixtures:
 				if error.is_empty() and fixture.owner==LEG and fixture.spec.milestone==task+"_secured":error=stages.command(braces,"engage:"+fixture.id)

@@ -582,7 +582,7 @@ func _pelvis() -> String:
 ## A leg's crane trips after its foot, in order; the right leg's armour is not
 ## built yet.
 static func leg_trips(side: String) -> Array:
-	return ["shin","fork","spar","inner_cheek","engine_cradle","inner_shell","outer_shell"] if side=="left" else ["shin","fork","spar"]
+	return ["shin","fork","spar","engine_cradle","inner_cheek","inner_shell","outer_shell"] if side=="left" else ["shin","fork","spar"]
 
 ## Connections the player fills by hand: no crane or machine brings the part.
 ## `docked`: those fitted on the hanging leg (author_leg_armour.py `docked`).
