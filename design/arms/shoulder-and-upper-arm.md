@@ -1,6 +1,6 @@
 # Shoulder, upper arm, and elbow
 
-Last updated: 2026-11-01
+Last updated: 2026-12-24
 
 [Design index](../../ROBOT_DESIGN.md) · [Shared design rules](../global.md)
 
@@ -10,14 +10,15 @@ Connected assemblies and clearance checks: [chest and cockpit](../torso/chest-an
 
 Dimensions and reference pose: [shared proportion layout](../proportions.md#arms-and-hands).
 
-> **Silhouette revision, 2026-11-01:** the [approved whole-robot silhouette](../../models/silhouette-mannequin/README.md) changes this component's envelope: shoulder balls at |X| 2.45 (this document uses 2.20); pauldron envelope |X| 1.95–3.62, Y ±0.95, Z 13.30–15.50 (7.24 m across, reaching outward with tops near chin level); upper-arm armor up to 1.01 × 1.12 m and no longer “relatively slim”. Revised values are in [proportions](../proportions.md); the detailed interfaces below predate the revision and still need updating.
+Positions at the approved silhouette: **[upper-body interfaces](../torso/upper-body-interfaces.md)**, which governs shared numbers. Sections headed
+“Robot workshop …” describe the game as built, still at the earlier envelopes.
 
 ## Confirmed design
 
 ### Shoulder
 
 - **Joint and assembly boundary:** a ball-and-socket joint, with the ball integral to the upper-arm skeleton and the socket at the outer end of the torso's shoulder crossmember. A removable two-piece retaining ring captures the ball, repeating the hip's retention principle. The working dimensions, drives and access below develop this confirmed concept.
-- **Armor silhouette:** a boxy pauldron for a more mechanical appearance, within the confirmed 5.60 m total shoulder width. The selected envelope and removable carrier/panels below develop its construction.
+- **Armor silhouette:** a boxy pauldron for a more mechanical appearance, within the approved 7.24 m total shoulder width. The selected envelope and removable carrier/panels below develop its construction.
 - **Armor mounting:** rigid relative to the upper-arm skeleton, moving with the arm. The pauldron belongs to the arm assembly and has no independent articulation. Rigid mounting preserves removable armor; selected carrier/panel hardware is recorded below.
 - **Joint visibility:** a narrow mechanical gap beneath the pauldron exposes part of the socket rim and inner frame.
 - **Clearance requirement:** check the rigid pauldron against the chest, neck, and backpack through shoulder movement. Set achievable travel and stops during the geometry pass.
@@ -26,7 +27,7 @@ The earlier compact-cap and independent armor-hinge recommendations were not ado
 
 ### Upper arm and elbow
 
-- **Upper-arm silhouette:** a relatively slim, angular upper arm with a mild taper toward the elbow, giving the boxy shoulder armor visual prominence.
+- **Upper-arm silhouette:** a full, angular upper arm (up to 1.01 × 1.12 m) with a mild taper toward the elbow, giving the boxy shoulder armor visual prominence.
 - **Frame and armor:** a central box-section beam incorporating the confirmed shoulder ball, with a detachable lower elbow fork and removable front/rear armor shells.
 - **Elbow joint:** one main hinge with a transverse axle, separate bearings, and visible circular retaining caps recessed within angular guards. The upper-arm fork straddles the top of the forearm.
 - **Elbow actuators:** a pair of compact linear actuators in rear-side channels of the upper arm, mostly covered by armor, with short rod sections visible beside the elbow. Actuator type, endpoints, stroke, and clearance remain unresolved.
@@ -43,7 +44,7 @@ gameplay, source model or rendered review is supplied by this pass.
 
 Use metres and the [shared robot axes](../proportions.md#reference-coordinates-and-stance):
 X right, Y forward, Z up, with soles at Z0. Right shoulder centre is
-`C=(2.20,0,14.40)`; mirror X for the left. For the right reference arm define
+`C=(2.45,0,14.40)`; mirror X for the left. For the right reference arm define
 `u=(sin 15°,0,−cos 15°)` down/out along the straight limb,
 `e=(cos 15°,0,sin 15°)` across its frontal cross-section, and `f=(0,1,0)` forward.
 Mirror the X components of u and e for the left. Coordinates written
@@ -52,7 +53,7 @@ stations remain t0/3.00/5.60/7.40. Forearm and hand rotate with the upper arm
 during delivery because their temporary restraints are installed.
 
 World mapping is `(13+X,1.40+Z,26−Y)`. Final shoulder world centres are
-`(10.80/15.20,15.80,26.00)`. These are distinct from source fixture coordinates.
+`(10.55/15.45,15.80,26.00)`. These are distinct from source fixture coordinates.
 
 The torso owns the crossmember, socket roots/cups, fixed liners, retaining halves and their fastening hardware, actuator A ears,
 three shoulder drive cartridges and their eye pins, fixed service face and
@@ -85,14 +86,14 @@ geometry proves they are interchangeable; four matching bolt/washer copies are
 shared compatible types. The quoted liner clearances are packaging allowances,
 not production fit tolerances or load ratings.
 
-Ring heads are approximately right-side `(2.544,+0.286,14.223)`,
-`(1.991,+0.286,14.075)` and their rear mirrors. Reserve R0.05 tool cylinders
+Ring heads are approximately right-side `(2.794,+0.286,14.223)`,
+`(2.241,+0.286,14.075)` and their rear mirrors. Reserve R0.05 tool cylinders
 0.30 m outward along+u from each head. This provides downward/outward approach
 around the neck while the pauldron is absent. Ring-half entry sweeps extend
-0.60 m forward/rearward; do not route services across them beforehand.
+0.55 m forward/rearward, short of the chest wings at Y−1.09/+1.10; do not route services across them beforehand.
 
 Before insertion, the centre is `C+1.13u`: world right
-`(15.492,14.709,26)` or left `(10.508,14.709,26)`. The ball's leading spherical
+`(15.742,14.709,26)` or left `(10.258,14.709,26)`. The ball's leading spherical
 surface is t0.79, leaving 0.71 m to the fixed t0.08 mouth. Advance 1.13 m along−u
 without changing the straight restrained arm pose. The cup and both crane pad
 pairs support the load while the ring is installed; seating alone permits no
@@ -107,33 +108,30 @@ surface 0.05 m below the lowest fixed root at t0.74 before crossing, then uses
 the existing central opening for axial seating. This is a measured route
 correction, separate from earlier implementation omissions in rigging checks.
 
-The socket/ring allowance is conservatively each side |X|1.74..2.74,
-Y±0.48,Z13.95..14.85, excluding rear root extensions below. This refines the
-chest's provisional reservation without moving the shoulder centre.
+The socket/ring allowance is conservatively each side |X|1.99..2.99,
+Y±0.48,Z13.95..14.85, excluding the roots below.
 
 ### Socket roots and crossmember contract
 
-Each cup is carried by a boxed rear dogleg tied to the existing crossmember,
-rather than a floating socket at Y0. Root placement stays within
-|X|1.68..2.34,Y−1.12..−0.32,Z14.10..14.72, with shaped forward arms meeting the
-cup's rear/outboard quadrants. It is a member allocation, not a solid block.
+Each cup is carried by a short boxed root that comes straight out from the chest
+through the pauldron's open inboard side: |X|1.53..2.10,Y−0.52..+0.30,
+Z14.10..14.72, meeting the cup's inboard quadrant. It is a member allocation, not
+a solid block. The earlier dogleg from behind would cut through the deeper
+pauldron's rear face.
 
-The rear overlap plate occupies |X|1.68..1.85,Y−1.12..−0.82,Z14.18..14.62
-against the existing main beam X±1.85,Y−1.10..−0.65,Z14.18..14.62. Each side
-uses four M24 bolts, with heads at |X|1.72/1.81 crossed with Z14.27/14.53,
-Y−1.12, entering+Y into captive beam nuts. Reserve R0.04 rear tool cylinders
-to Y−1.42. Two Ø0.04 locating dowels on each side, around |X|1.765 and
-Z14.34/14.46, establish position separately from bolt clamping. These dowels are
-fixed root hardware; the source-detail stage must resolve actual plate/beam
-sections, thread engagement and local edge distances before accepting the joint.
+The main beam X±1.70,Y−1.10..−0.65,Z14.18..14.62 is half-lapped at |X|1.53..1.70:
+the beam keeps the rear half to Y−0.88 and the root's tongue slides in from
+outboard against its front face. Each side uses four M24 bolts, with heads at
+|X|1.57/1.66 crossed with Z14.27/14.53, Y−1.12, entering+Y through the beam into
+captive threads in the tongue. Reserve R0.04 rear tool cylinders to Y−1.42. Two
+Ø0.04 locating dowels on each side, at |X|1.615 and Z14.34/14.46, go in from the
+rear once the root is seated and establish position separately from bolt clamping.
 
-All eight root bolts are installed during chest preparation. The roots remain
-0.98 m or more laterally from the X±0.70 capsule, do not enter the neck bridge
-X±0.48, and leave the rear worker flanks outside the backpack sweep. They refine
-the prepared chest to maximum width 5.48 m, rounded 5.50 for workshop planning;
-depth stays Y−1.35..+1.20 because the backpack fixed roots still project farther
-rearward. A 5.80 m clear loading opening leaves at least 0.15 m each side of the
-rounded load. Shared torso/layout documents own that derived change.
+All eight root bolts are installed during chest preparation. The roots stay 0.83 m
+from the X±0.70 capsule, do not enter the neck bridge X±0.48, and leave the rear
+worker flanks outside the backpack sweep. The sockets make the prepared chest
+5.98 m wide, rounded 6.00 for workshop planning; depth stays Y−1.35..+1.20. A
+6.30 m clear loading opening leaves 0.15 m each side of the rounded load.
 
 ### Shoulder drives, stops, restraint and services
 
@@ -162,16 +160,16 @@ module uses two Ø0.04 pins/keepers, six pin/keeper pairs per shoulder.
 
 The torso-owned fixed support has two connected regions:
 
-- A root spine runs from the existing rear socket dogleg at t−0.15 to t+0.64,
-  centred at e−0.58/f−0.48, with maximum section radius 0.04 m. Its radial
+- A root spine runs from the shoulder root at t−0.15 to t+0.64,
+  centred at e−0.58/f−0.48 (joining the root's rear outer corner), with maximum section radius 0.04 m. Its radial
   distance is 0.753 m, so it descends **outside** the cup, ring and ring tools.
   A short upper elbow at t−0.15 connects e−0.50 to e−0.58 before descent.
   That elbow is above the ring-half entry band; throughout that band the spine
   lies at e≤−0.54, leaving 0.06 m to the halves' e−0.48 outer edge even while
   they translate along±Y. A spine at e−0.50 would obstruct that lateral entry.
-  Its upper junction joins the existing side-frame/root band; this is an
+  Its upper junction joins the shoulder root; this is an
   intentional structural joint, not a bracket passing through an unrelated
-  solid frame member. Keep the existing crossmember bolt pattern unchanged.
+  solid frame member. Keep the crossmember bolt pattern unchanged.
 - At t0.61..0.67, an inboard C-bridge has inner radius 0.40, outer radius 0.46,
   and angular coverage 100..260°. It connects the three A clevises and remains
   open on the outboard side. A shaped radial return at this same lower station
@@ -196,24 +194,25 @@ support before withdrawing the arm.
 
 The neck stays Ø0.22 through t1.05, then blends to a box beam contained in
 R0.17 by t1.20 through the B-lug region. Full-width upper-arm armor starts below
-t1.20; do not extend a 0.90×1.00 solid shell through the fixed C-bridge. The
+t1.20; do not extend a 1.01×1.12 solid shell through the fixed C-bridge. The
 outboard pauldron mounts and the removable brace use the open side of this
 receiver. More substantial beam sections below t1.60 remain available within
 the confirmed upper-arm envelope; detailed sections/strength remain source work.
 
 The fixed descending hardware, including eyes and the pin-port root, stays
-within right-side X1.56..2.42,Y−0.53..+0.51,Z13.50..14.46. Existing cup/ring
-and rear roots still set the prepared chest's outer bounds; no growth beyond
-X±2.74,Y−1.35..+1.20,Z11.30..15.58 is required. The drive capsules in reference
-pose are approximately X1.87..2.83,Y±0.51,Z12.82..13.82; their lower portion
+within right-side X1.81..2.67,Y−0.53..+0.51,Z13.50..14.46. Existing cup/ring
+and roots still set the prepared chest's outer bounds; no growth beyond
+X±2.99,Y−1.35..+1.20,Z11.30..15.58 is required. The drive capsules in reference
+pose are approximately X2.12..3.08,Y±0.51,Z12.82..13.82; their lower portion
 is within the upper-arm region, below the pauldron. A deliberately conservative
-full 20°-cone drive bound is X1.68..3.39,Y±0.89,Z12.80..13.82. These moving
+full 20°-cone drive bound is X1.93..3.64,Y±0.89,Z12.80..13.82. These moving
 bounds are not additions to the prepared chest. The locked-reference forearm/
 hand bounds still govern elevator separation.
 
-Select initial hard-stop targets of 15..35° outward splay, fore/aft tilt±15°,
-and axial twist±15°, additionally limited to a 20° cone from the 15° reference
-axis. Combined extremes outside that cone are unavailable. Integral cup/collar
+Hard stops limit travel to 15..30° outward splay, fore/aft tilt±10° and axial
+twist±5°, within a 15° cone from the 15° reference axis (2026-12-24; earlier
+15..35°, ±15°, ±15° and 20°, which the larger pauldron can't make without cutting
+away the chest's back plates). The 20° checks below still cover it. Combined extremes outside that cone are unavailable. Integral cup/collar
 stops and drive limits must agree. These remain working travel targets pending
 actual continuous solids; the cartridge/ring intersection has already been
 removed by the axial/radial separation below. Lock the 15° straight service pose
@@ -233,9 +232,9 @@ its axial band over the selected cone. Install the brace after ring retention;
 it never substitutes for the ring. Keep it until all drives/brakes are checked
 and intentional motion is requested; reapply it for later supported correction.
 
-Keep the isolated arm power/control bulkhead near `(±2.00,+0.50,14.46)`.
+Keep the isolated arm power/control bulkhead near `(±2.25,+0.50,14.46)`.
 Route the harness first across the high front channel near Z14.46, then down
-its outboard loop channel |X|2.60..2.78,Y+0.50..+0.60,Z13.35..14.46 to the
+its outboard loop channel |X|2.85..3.03,Y+0.50..+0.60,Z13.35..14.46 to the
 arm connection near `C+1.10u+0.26e+0.50f`. Select 1.80 m protected run and
 working bend radius≥0.10 m. This route is above the A-pin tools before turning
 down, and outboard of the front drive/its pin corridor; it replaces the earlier
@@ -280,68 +279,51 @@ The separation checks governing this arrangement are explicit:
 
 ### Rigid removable pauldron
 
-The confirmed 5.60 m outer width is retained. Each pauldron's reference envelope
-is |X|1.62..2.80,Y±0.65,Z13.65..15.05:1.18 W×1.30 D×1.40 H. It is a boxy
-roof/outer-wall carrier with removable front/rear closure panels, rigidly bolted
-to the arm skeleton. There is no armor hinge or separate armor articulation.
+Each pauldron's reference envelope is |X|1.95..3.62,Y±0.95,Z13.30..15.50:
+1.67 W×1.90 D×2.20 H, with half depth 0.82 at the inner rim growing to 0.95 at
+|X|3.10. It is a boxy roof/outer-wall carrier with removable front/rear closure
+panels, rigidly bolted to the arm skeleton. There is no armor hinge or separate
+armor articulation.
 
 Reserve a ball-centred **R0.57 minimum free cavity** around the cup/ring. The
 ring's maximum radius from C is√(0.48²+0.26²)=0.546 m, leaving 0.024 m to that
-cavity under relative rotation. A 0.03 m outer wall can still end at X2.80.
-The inboard side is open/notched: |X|1.62 is a sparse rim/corner boundary, not
-a full vertical slab. Relieve the actual torso side-frame bands reaching
-|X|1.70, root arms and service/drive sweeps by at least 0.08 m locally; split or
-omit skirt sections wherever that relief removes them. Do not silently taper
-a structural torso member or fill the R0.57 opening to obtain a closed box.
-The outer roof/side silhouette and its narrow lower outboard gap remain boxy,
-but the fixed descending brackets require permanent inner service relief. In
-reference-arm coordinates, omit front panel material at |X|≤2.72 below Z14.20,
-and rear panel material at |X|≤2.72 below Z14.80; the inboard side remains open.
-The retained front/rear closure panels are the upper/outboard sections, not full
-rectangles down to Z13.65. These windows are open during movement, not covers
-that must be removed whenever the arm moves. Sampled fixed-bracket sweeps in
-moving-armor coordinates breach the front inner face over X1.98..2.57,
-Z13.81..14.05 and the rear face over X1.55..2.57,Z13.56..14.70; the selected
-windows add margin and leave the outer wall/roof intact. A conservative projection
-bound keeps the fixed hardware's outboard X≤2.703, giving at least 0.067 m to the
-inner face of the 0.03 m outer wall. Check actual continuous surfaces before
-shrinking these cutouts. This local inner/rear openness is a visible consequence
-of fitting the mechanism inside the confirmed 5.60 m width.
+cavity under relative rotation; the 0.06 m walls stay 0.24 m outside it. The
+inboard side and the bottom are open: the shoulder root, bracket and arm pass
+through them. The front and rear faces need no cut-outs. Over the whole travel the
+walls clear the root by 0.12 m, the bracket spine by 0.09 m and the drives by
+0.20 m ([script](../torso/upper_body_clearances.py)). The arm's part packet settles how
+those faces split into panels.
 
 Four M20 carrier bolts enter from front/rear along∓Y into arm-owned mounting
 bosses. Working head positions are `C+t u+0.38e±0.11f`, t0.60/0.75. These outboard bosses use
-the open side of the fixed receiver and stay within X2.80 including recessed
+the open side of the fixed receiver and stay inside the outer wall including recessed
 heads; the former wide front/rear boss locations are superseded. Fit the
 carrier after the shoulder is secured/connected and all arm rigging is stowed.
 The main carrier lowers 1.60 m from above with its bottom open and its inboard
-cutouts aligned. At the start of this final approach its top is robot Z16.65/world Y18.05.
+cutouts aligned. At the start of this final approach its top is robot Z17.10/world Y18.50.
 Across the workshop, use a higher carry pose: **lowest point worldY18.0**,
-body top 19.4 and hook about 20.53, below the 23.0 overhead obstruction.
+body top 20.2 and hook about 21.33, below the 23.0 overhead obstruction.
 Route at frontZ13 to the shoulder X, then toZ26, before lowering to the final
 approach. The lower final approach alone would not clear the head-level decks. Use two **vertical front/rear-facing rig plates** at the carrier roof edges,
-centred near `(±2.35,±0.65,14.98)`, normals±Y, with visible attachment/release
-handles on those same faces. Each 0.12 m-high plate remains below the 15.05 roof
-limit; no upward-facing target is credited to the lower deck. At the source,
+centred near `(±2.80,±0.92,15.16)`, normals±Y, with visible attachment/release
+handles on those same faces. Each 0.12 m-high plate remains below the roof bevel; no upward-facing target is credited to the lower deck. At the source,
 place the carrier upright on shared fixture saddles with its bottom worldY 0.75:
-plate height is 2.08, visible/reachable from floor eye 1.63 at 0.80 m standoff
-(about 0.92 m reach). The vacant long-limb fixture can provide this cap setting
+plate height is 2.61, reachable from floor eye 1.63 at 0.80 m standoff
+(about 1.27 m reach). The vacant long-limb fixture can provide this cap setting
 once the arm has departed. In the gantry the existing 14.0 m deck workers face
-the plates from front/rear, with about 1.30 m sight/reach distance. Fit both
+the plates from front/rear, with about 1.22 m sight/reach distance. Fit both
 articulated crane ends while source saddles carry the cap, take load, and lift;
 retain all four carrier bolts before release;
 then fit front/rear panels, each with four captive M12 closure screws. Those
 panels may be completed independently once their own services/tools are clear.
-Place their captive screws on retained upper/outboard material, never in the
-mechanical windows; the rear upper strip can use two screw rows near Z14.86/14.98.
 
-In locked reference pose, the inboard envelope has 0.62 m to helmet X±1.00,
-0.32 m to the 2.60 m crest width, and 0.32 m to the conservative backpack
-maintenance sweep X±1.30. The 0.35 m vertical gap from pauldron top 15.05 to
-head base 15.40 remains. Rear workers at |X|1.90,Y−1.75..−2.20 are
-behind its Y−0.65 limit; armor does not replace a check of their approach and
-tool rays. Recheck these comparisons with actual solids, shoulder travel and
-head/backpack fitted. The 16.4 m world deck has foot height robot Z15.0 and
-must notch/retract around the pauldron rather than pass through its upper 0.05 m.
+In locked reference pose, the inboard rim has 0.95 m to helmet X±1.00,
+0.65 m to the 2.60 m crest width, and 0.65 m to the conservative backpack
+maintenance sweep X±1.30. The pauldron top at 15.50 stands 0.10 m above the head
+base and 0.12 m below the collar top. Rear workers at |X|1.90,Y−1.75..−2.20 are
+behind its Y−0.95 limit; armor does not replace a check of their approach and
+tool rays. The 16.4 m world deck has foot height robot Z15.0 and must
+notch/retract around the pauldron's upper 0.50 m.
 
 ### Robot workshop pauldron implementation — 2026-10-24
 
@@ -370,10 +352,15 @@ arm machine or permanent component-specific buttons are required. Contextual
 manual/equipment actions express securing, taking load, rotating, delivering and
 releasing; generic supports/controls remain recipe independent.
 
-Keep upper-arm armor within its 0.90×1.00 cross-section and forearm within 1.10².
+**Pending for the arm packet:** the clamps, lifting pads, bay clearances and rotation box in
+this section were sized for the earlier, slimmer limbs. Forearm pads at f±0.68 would now
+sit inside armor that reaches ±0.725, and the e±0.55 rotation box is too narrow. Reset them
+before designing the arm's rigs.
+
+Keep upper-arm armor within its 1.01×1.12 cross-section and forearm within 1.45².
 The restrained hand/thumb/caps use, relative to the wrist, t−0.15..+1.85,
 a±0.30,b−0.50..+0.75: fingers together/straight, thumb folded alongside/across
-the palm without assuming it disappears inside the 0.90×0.45 palm envelope.
+the palm without assuming it disappears inside the 1.08×0.54 palm envelope.
 This is a selected transport allowance for later digit modeling, not a changed
 finger mechanism. Restrain the elbow straight, wrist neutral and all digits
 before any lift. Use removable bridge restraints on structural joint hardpoints
@@ -419,7 +406,7 @@ the workshop plan; the connected arm's final delivery lifts it off the cassette.
    `u=(0,−1,0)`, `e=(sinψ,0,cosψ)`, `f=(cosψ,0,−sinψ)`.
    Then splay15° to the documented reference axes. Coordinated payout and
    tensioned taglines control every intermediate pose; no free suspended spin.
-4. Raise the shoulder toY14.709, advance toZ19.5, align X10.508/15.492,
+4. Raise the shoulder toY14.709, advance toZ19.5, align X10.258/15.742,
    advance toZ26, then seat1.13 m along−u. Open all four front wing levels
    before crossing. Stow the waist service fingers before this delivery.
 
@@ -440,29 +427,30 @@ deck 1.63 m; maximum target reach 2.35 m and routine aim under 1.80 m.
 
 | Work | Deck / worker eye / illustrative reach |
 | --- | --- |
-| Front/rear ring bolts, service-brace pins, drive pin heads and services | World deck 14.0; eyes `(2.40,±1.70,14.23)`; same-side ring heads≤1.48 m, fixed drive pin heads≤1.77 m; brace heads approximately 1.62 m |
-| Upper arm rigging release | Same deck/eyes; pads at `(2.491,±0.68,13.701)`; approximately 1.15 m |
-| Distal forearm rigging release | World deck 11.2; eyes `(2.95,±1.70,11.43)`; pads at `(3.435,±0.68,10.176)`; approximately 1.69 m |
-| Pauldron mounts/closure and roof rigging | World deck 14.0; same upper eyes; mounts approximately 1.69 m, front/rear-facing roof-edge plates approximately 1.30 m |
+| Front/rear ring bolts, service-brace pins, drive pin heads and services | World deck 14.0; eyes `(2.65,±1.70,14.23)`; same-side ring heads≤1.48 m, fixed drive pin heads≤1.77 m; brace heads approximately 1.62 m |
+| Upper arm rigging release | Same deck/eyes; pads at `(2.741,±0.68,13.701)`; approximately 1.15 m |
+| Distal forearm rigging release | World deck 11.2; eyes `(3.20,±1.70,11.43)`; pads at `(3.685,±0.68,10.176)`; approximately 1.69 m |
+| Pauldron mounts/closure and roof rigging | World deck 14.0; same upper eyes; mounts approximately 1.69 m, front/rear-facing roof-edge plates approximately 1.22 m |
 | Root bolts, if later serviced | Rear 14.0 deck, eyes near `(1.80,−1.85,14.23)`; rear bolt heads within 0.81 m, outside the central backpack sweep |
 
-Front fingers must provide worker centres at world X15.40 and 15.95,
+Front fingers must provide worker centres at world X15.65 and 16.20,
 Z24.30; rear centres at the same X,Z27.70, with body/guard allowance on each
 deck. Mirror for the left. Lower 11.2 m front/rear release patches are a real
 requirement, not an assumption that only the shoulder centre must be reachable.
-The proposed front X14.2..16.5/Z23.4..24.6 and rear
-X14.6..16.3/Z27.4..30.1 allocations accommodate these centres numerically;
+The front X14.2..16.5/Z23.4..24.6 allocation fits these centres, but must stop at
+Z24.25 in front of the chest, inboard of X15.40. The rear X14.6..16.3/Z27.4..30.1
+allocation must grow outboard to X16.5 to hold the body radius at X16.20;
 railings, actual stance, tool cylinders and continuous walking remain to check.
 Both front/rear pad pairs must be directly targetable; never hide release behind
 an attached shell or rely on reaching through the arm.
 
 The final **piecewise** reference envelope gives forearm outer
-|X|≤2.2+5.6sin15°+0.55cos15°≈4.181 and complete hand/thumb/caps
-|X|≤2.2+7.45sin15°+0.30cos15°=4.418. Thus both fitted arms occupy world
-X8.582..17.418, leaving 0.382 m to full elevator shaft boxes ending X8.20 and
-starting 17.80. During the corrected 1.13 m pre-seat offset the lateral
-projection gap reduces to approximately 0.090 m. The shaft depth
-Z27.4..30.6 independently leaves at least 0.65 m behind the conservative
+|X|≤2.45+5.6sin15°+0.725cos15°≈4.600 and complete hand/thumb/caps
+|X|≤2.45+7.45sin15°+0.30cos15°=4.668. Thus both fitted arms occupy world
+X8.332..17.668, leaving 0.132 m to full elevator shaft boxes ending X8.20 and
+starting 17.80. During the 1.13 m pre-seat offset the hands overlap the shafts by
+0.160 m in X, so only depth separates them there. The shaft depth
+Z27.4..30.6 leaves at least 0.65 m behind the conservative
 arm/hand depth around Z26; this preserves the 0.20 m minimum to actual fixed
 shaft structure. Actual source/full-rig preflight includes both complete shaft
 boxes. Do not reuse the old 0.214 m lateral-only estimate. The bare fingertip centreline

@@ -1,6 +1,6 @@
 # Robot proportions and dimensional layout
 
-Last updated: 2026-12-20
+Last updated: 2026-12-24
 
 [Design index](../ROBOT_DESIGN.md) · [Shared design rules](global.md)
 
@@ -15,10 +15,10 @@ height is unchanged; the shoulder balls move out to |X| 2.45. The
 geometric source of the revised envelopes below, and its turnaround is the
 proportion guide for [whole-robot concept art](visual-design/README.md).
 Values marked *(2026-11-01)* replace earlier accepted or working values, which
-are kept in [decision history](decisions.md). Component specifications whose
-detailed interfaces predate the revision say so at the top; their interface
-numbers still need updating to these envelopes. The workshop game still builds
-the earlier envelopes.
+are kept in [decision history](decisions.md). The joints between chest, core,
+backpack, shoulders, neck and head are settled at this silhouette in the
+[upper-body interfaces](torso/upper-body-interfaces.md) (2026-12-24). The workshop
+game still builds the earlier torso, arm and head envelopes.
 
 The user accepted both proposed proportion batches and asked the assistant to choose the remaining proportions to match a typical Gundam. The first two tables record the explicitly accepted recommendations. The subsequent layout and component envelopes are assistant-selected working dimensions under that direction; they can be refined when the detailed geometry is developed.
 
@@ -114,7 +114,7 @@ Leave fixed torso surface visible on each side of the backpack for the vertical 
 | Wrist cuff | *(2026-11-01)* 0.99 wide × 0.99 deep; earlier 0.75 | External cuff envelope, not the socket or ball diameter |
 | Palm chassis with armor | *(2026-11-01)* 1.08 wide × 0.54 thick; earlier 0.90 × 0.45 | Excludes the projecting thumb; digit lengths and full hand spread remain open |
 
-*(2026-11-01)* Each rigid pauldron's envelope is |X| 1.95–3.62, Y ±0.95, Z 13.30–15.50 (7.24 m total width): it reaches outward with its top near chin level, level with the chest top, sloping down outboard, and each arm hangs below its middle. Earlier: |X| 1.62–2.80, Y ±0.65, Z 13.65–15.05. The [shoulder specification](arms/shoulder-and-upper-arm.md)'s reference top at Z15.05, relieved inner skirt and fixed-frame interface predate this revision. The maximum chest width need not occur at shoulder-joint height. Complete-arm handling uses its separate piecewise hand/thumb bounds and a restrained 15° pose; arbitrary finger spread or shoulder motion is not covered by the elevator clearance calculation.
+*(2026-11-01)* Each rigid pauldron's envelope is |X| 1.95–3.62, Y ±0.95, Z 13.30–15.50 (7.24 m total width): it reaches outward with its top near chin level, level with the chest top, sloping down outboard, and each arm hangs below its middle. Earlier: |X| 1.62–2.80, Y ±0.65, Z 13.65–15.05. The [shoulder specification](arms/shoulder-and-upper-arm.md) covers its mounting and travel. The maximum chest width need not occur at shoulder-joint height. Complete-arm handling uses its separate piecewise hand/thumb bounds and a restrained 15° pose; arbitrary finger spread or shoulder motion is not covered by the elevator clearance calculation.
 
 ### Head and crest
 
@@ -122,7 +122,7 @@ The helmet envelope is the confirmed 2.00 m high × 2.00 m wide × 1.80 m deep. 
 
 ## Remaining dimensional work
 
-- Revising component interfaces, handling envelopes and the FA-01 foot to the 2026-11-01 silhouette: shoulder sockets and crossmember ends at |X| 2.45, the deeper chest and sternum hatch, the larger pauldrons, limbs, hip armor and feet.
+- Revising handling envelopes, limb interfaces and the FA-01 foot to the 2026-11-01 silhouette.
 - Detailed armor outlines, overlap, and gaps within these envelopes.
 - Detailed solids and bearing stacks implementing the selected waist, hip and other component interfaces.
 - Pilot/manikin, service-route and tool-path verification of the selected cockpit/core/spine packaging; detailed sensor and thruster internals.

@@ -448,7 +448,10 @@ def document():
     milestones = json.loads(json.dumps(milestones))
     # The leg docks without the plates that go on at the gantry.
     docked = [s for s in slots if slots[s].get("access_policy") == "mounted"]
-    milestones["structural_ready"] += [s for s in slots if s not in docked]
+    # In the order the manual fits them: finish_first names the first one missing.
+    # Slots on none of these pages go on at the earlier knee page.
+    fitted = [s for p in pages for s in p["slots"]]
+    milestones["structural_ready"] += [s for s in slots if s not in docked and s not in fitted] + fitted
     milestones["gantry_armour"] = docked
     stops = [sid for sid, plate in PLATES.items() if plate.get("page") == KNEE_PAGE]
     small = [s for sid in stops for s in fasteners(sid)]

@@ -43,6 +43,7 @@ static func conditions(rail) -> Dictionary:
 	var front_open: bool=access==null or access.front_opened("lower")
 	var gantry=game.equipment.get_equipment("module_supports")
 	var side: String="gallery_l" if rail.lane=="left" else "gallery_r"
+	var unfinished: String=game.model.finish_first(rail.active_assembly,"structural_ready")
 	var result={}
 	result.at_build=need("AT BUILD",rail.at_station(),"Move the table to the build station first.")
 	result.turnover=need("TURNOVER LOWERED",rail.roll_deg==0 and rail.roll_height_m==0,"Roll to 0 and lower the turnover first.")
@@ -63,7 +64,7 @@ static func conditions(rail) -> Dictionary:
 	result.bay=need("LEG CART AT BAY",absf(rail.travel_z-float(spec.bay_z))<=rail.EPS,"Drive the leg cart to the bay first.")
 	result.front=need("LOWER GANTRY OPEN",front_open,"Open the lower gantry first.")
 	result.hip=need("HIP GANTRY SECURED",gantry==null or gantry.gantry_secured(),"Secure the hip assembly on the gantry first.")
-	result.complete=need("LEG COMPLETE",game.model.milestone(rail.active_assembly,"structural_ready") and latch_error.is_empty(),latch_error if game.model.milestone(rail.active_assembly,"structural_ready") else "Finish the leg first.")
+	result.complete=need("LEG COMPLETE",unfinished.is_empty() and latch_error.is_empty(),unfinished if not unfinished.is_empty() else latch_error)
 	result.neutral_roll=need("ROLL 0",rail.roll_deg==0,"Roll back to 0 first.")
 	result.raised=need("TURNOVER RAISED",rail.roll_height_m>=rail._lift_max()-rail.EPS,"Raise the turnover fully first.")
 	return result

@@ -557,6 +557,15 @@ func fit_first(s: Dictionary) -> String:
 	var pocket: bool = definitions.parts.get(str(s.get("accepts","")),{}).get("carry_class","") == "pocket"
 	return "Fit the %s first." % (Names.pocket_part(self,s.accepts) if pocket else Names.inline(_slot_name(s)))
 
+## What to fit next towards a milestone: "Fit the inner thigh stay first.", or
+## "" once it is reached.
+func finish_first(assembly: String, name: String) -> String:
+	if milestone(assembly,name):return ""
+	var required: Array = definitions.assemblies[assemblies[assembly].definition].get("milestones",{}).get(name,[])
+	for slot in required:
+		if assemblies[assembly].slots[slot].is_empty():return fit_first(slot_definition(assembly,next_connection(assembly,slot)))
+	return ""
+
 ## "Seat the ‹part› with the ‹machine›." for a connection hands cannot fill.
 func _seat_with(s: Dictionary) -> String:
 	if Names.captive(s.get("source_supports",[])):return "Fasten the captive screw on the panel."

@@ -130,7 +130,7 @@ func run() -> void:
 			if not await fit("inner_stay/"+step[1]+str(n),3):finish_as("LEG_ARMOUR_INPUT");return
 	expect(filled("inner_stay/bolt_1") and filled("inner_stay/bolt_2") and not filled("outer_stay"),"both inner stay bolts are in, each after its washer; the outer stay is still off")
 	expect(crane._ready_error("inner_cheek").is_empty(),"its stay bolted, the inner plate may come: "+crane._ready_error("inner_cheek"))
-	expect(rail_refuses("Finish the leg first."),"the foot clamp keeps hold of the leg while armour is missing")
+	expect(rail_refuses("Fit the outer thigh stay first."),"the foot clamp keeps hold of the leg while armour is missing")
 
 	# Half-fitted armour survives a save, and nothing more appears with it.
 	var before: Array=shown()
@@ -183,9 +183,10 @@ func hip_end() -> bool:
 	for sid in LUG_FIRST:
 		var refused: String=game.model.placement_error(LEG,sid,game.model.definitions.assemblies[LEG].slots[sid].pose_source)
 		expect(refused==LUG_FIRST[sid],"the stay that covers a lug's bolts waits for it: "+refused)
-	expect(rail_refuses("Finish the leg first."),"the leg can't leave the rig without its hip end")
+	expect(rail_refuses("Fit the neck collar half first."),"the leg can't leave the rig without its hip end")
 	for page in [["collar_1","collar_2"],["outer_lug"],["inner_lug"]]:
 		expect(asks(page[0])=="fit","the manual asks for "+str(page)+": "+asks(page[0]))
+		if page==["inner_lug"]:expect(rail_refuses("Fit the inner hip lug first."),"the foot clamp names the part the inner lug's page asks for")
 		for sid in page:
 			game.components.collect(HIP[sid][0]);await frames(4)
 			if not await fit(sid,30):return false
@@ -348,7 +349,9 @@ func asks(sid: String) -> String:
 	return "done" if now<0 else str(page.objectives[now].get("command",page.objectives[now].op))
 
 func rail_refuses(reason: String) -> bool:
-	return str(game.equipment.get_equipment("leg_rail").action_error("kit:clamp"))==reason
+	var said: String=str(game.equipment.get_equipment("leg_rail").action_error("kit:clamp"))
+	if said!=reason:print("the foot clamp says ",said)
+	return said==reason
 
 ## Supplied: foot, shin, fork, and the upper-leg beam with its flange bolts and
 ## braces, and none of the armour.
