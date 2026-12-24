@@ -1,9 +1,10 @@
 # Backpack, power, and cooling
 
-Last updated: 2026-10-24
+Last updated: 2026-12-24
 
 [Design index](../../ROBOT_DESIGN.md) · [Shared design rules](../global.md) ·
-[Proportions](../proportions.md#torso-and-backpack)
+[Proportions](../proportions.md#torso-and-backpack) ·
+[Upper-body interfaces](upper-body-interfaces.md)
 
 Connected interfaces: [chest/cockpit](chest-and-cockpit.md),
 [hip assembly](pelvis-and-waist.md),
@@ -45,7 +46,7 @@ No central spine member crosses the insertion path.
 | Rear flange | Ø0.94; Y −1.14…−1.03; two lower-diagonal guide-clearance slots |
 | Complete core rear limit | Y −1.16, including recessed heads and service/lifting faces |
 | Vertical bounds | Body Z 11.53…12.37; flange Z 11.48…12.42 |
-| Fixed dock envelope | X ±0.56, Y −1.15…+0.72, Z 11.43…12.45 |
+| Fixed dock envelope | X ±0.56, Y −1.16…+0.72, Z 11.43…12.45 (structure to Y −1.15; the two rear service faces stand 0.01 proud) |
 | Chest rear opening | Clear X ±0.72, Z 11.40…12.55 through the rear frame |
 | Moving core/handling corridor | X ±0.65, Z 11.30…12.60, extending rearward from Y −1.15 |
 
@@ -53,14 +54,14 @@ The chest capsule begins at Z 12.55: 0.10 m above the dock and 0.13 m above the
 flange. Its Y −0.55…+1.00 depth overlaps the core in plan, but the two are
 separated vertically. Chest lower portal limbs X ±(1.08…1.32) bypass the opening
 and waist tool windows; their low feet end at Z 11.38, 0.05 m below the dock.
-The dock fits inside the chest's 2.4 m depth and remains inboard of waist tool
+The dock fits inside the chest's 2.85 m depth and remains inboard of waist tool
 pockets starting at |X| 0.72.
 
 ### Guides, captive retention, and services
 
 Two longitudinal lower-diagonal keys engage captured channels, nominal contact
-lines X ±0.30, Z 11.65; ribs remain within radius 0.45. Different key widths reject
-a rolled cartridge. Upper capture lips restrain pitch during supported insertion.
+lines X ±0.30, Z 11.65; ribs remain within radius 0.45. The keys are 0.04 wide at −X
+and 0.06 at +X, and the nose carries one key at +X; both reject a rolled cartridge. Upper capture lips restrain pitch during supported insertion.
 Channels span Y −1.10…+0.55, with rear/forward bearing regions
 Y −1.10…−0.90 and +0.32…+0.52; a 0.10 m tapered mouth assists entry.
 The rear flange slots pass those same continuous guides during removal.
@@ -176,7 +177,7 @@ Z 14.10…15.10. Reserve a planning margin X ±1.30, Y −4.30…−1.10,
 Z 11.20…15.20 for the complete mechanism. This margin is not additional armor.
 
 The rotating body stays behind the neck/head rear limits Y −0.95/−0.90, with
-0.25/0.30 m separation before fittings. Shoulder and head geometry must respect
+0.25/0.30 m separation before fittings. The moving pauldrons stay 0.47 m clear of it. Shoulder and head geometry must respect
 the full central rear sweep, including the side struts and services below.
 
 At B, r =0.75 and d =1.15. Strut lengths are 0.844 m closed and 1.768 m open,
@@ -199,7 +200,7 @@ Connect/disconnect with the cover independently locked open. These loops supply
 no lifting or core support.
 
 Fixed recessed vent strips stay visible at |X| 1.36…1.64, rear surface Y −1.20,
-upper extent Z 11.50…13.95. Aligned lower sections continue toward the hip assembly
+upper extent Z 12.60…13.95, where the chest is wide enough to carry them. Aligned lower sections continue toward the hip assembly
 with a waist articulation break. Hinge-pin extraction at Z 14.10 passes above the
 upper strip; preserve a clear tool cylinder radius 0.04 m. Individual slats,
 lower-section mounts, and cooling internals remain later work.
