@@ -46,7 +46,6 @@ func setup() -> void:
 	for unit in hall.units:_unit(unit)
 	for section in hall.sections:_aisle(section)
 	for column in hall.columns:_column(column)
-	_draw_empty()
 	# The hip cylinders' kit cart (hip overlay, section "hip_kit"); it keeps the
 	# hall's drawer rule. Compact cabinets take small hand parts too, since
 	# pickup follows the part, not the furniture.
@@ -64,6 +63,7 @@ func setup() -> void:
 	rack.name = "OrientationRack"
 	game.add_child(rack)
 	for column in room.columns:_column(column,rack)
+	_draw_empty()
 	refresh()
 
 func _unit(unit: Dictionary) -> void:

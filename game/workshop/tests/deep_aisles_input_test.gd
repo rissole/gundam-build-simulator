@@ -21,6 +21,8 @@ func run() -> void:
 	for room in hall.deep:
 		if TRIPS.has(room.aisle):await trip(hall,room,TRIPS[room.aisle])
 	lights(hall)
+	var lettering: Label3D=game.find_children("*","Label3D",true,false).filter(func(l):return l.text.ends_with("PARTS + WORKBENCHES")).front()
+	expect((lettering.global_transform*lettering.get_aabb()).position.y>hall.header[1]+.5,"the hall's wall lettering shows over the aisle signs")
 	finish()
 
 func finish() -> void:

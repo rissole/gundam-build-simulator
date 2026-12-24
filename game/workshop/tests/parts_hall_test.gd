@@ -283,6 +283,11 @@ func geometry() -> void:
 			for station in game.stations.values():
 				if distance_to_box(station.global_position,box)<.54999:errors.append(node.get_path())
 			obstacles.append(box)
+	for key in game.storage.empty:
+		for pose in game.storage.empty[key]:
+			var box: AABB = pose*AABB(Vector3.ONE*-.5,Vector3.ONE)
+			if box.end.y>3.2001 or game.stations.values().any(func(station):return distance_to_box(station.global_position,box)<.54999):errors.append("empty bay "+str(box))
+			obstacles.append(box)
 	expect(errors.is_empty(),"All hall meshes and solids but the aisle signs respect 3.2 m height, and all the stand spheres: "+str(errors))
 	for aisle in hall.sections:
 		var region := AABB(Vector3(aisle.x0,.02,aisle.z0),Vector3(aisle.x1-aisle.x0,2.36,aisle.z1-aisle.z0)).grow(-.0001)
