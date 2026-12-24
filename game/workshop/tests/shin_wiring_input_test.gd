@@ -32,6 +32,7 @@ func wire() -> void:
 		driver.select_kind("lg-521");await frames(2)
 		if not await fit("clamp_%d"%n,3):return
 	expect(not latches.action_error("clamp_1").is_empty(),"a latch waits for its bolt: "+latches.action_error("clamp_1"))
+	await holes_named()
 	for n in [1,2,3,4]:
 		if not await hardware("clamp_%d"%n,1):return
 		if n==1:
@@ -57,6 +58,23 @@ func wire() -> void:
 	expect(latches.validate(saved).is_empty(),"the latches save: "+str(latches.validate(saved)))
 	saved.shut.clamp_4=true
 	expect(not latches.validate(saved).is_empty(),"a save can't hold a shut latch without its bolt")
+
+## Clamps on but not bolted and a wrong screw in the hand: a straight aim at a
+## bolt hole names its washer, though the clamp's latch hangs close by.
+func holes_named() -> void:
+	game.model.stock_pocket("s-36140");await frames(2)
+	driver.select_kind("s-36140");await frames(2)
+	expect(game.model.selected_kind()=="s-36140","a wrong screw is selected")
+	for sid in ["clamp_1/washer_1","clamp_2/washer_1"]:
+		var stands:=places(sid,24);var named:=0;var said:={}
+		for feet in stands:
+			driver.stage_pose(sid,feet);await frames(1)
+			driver.look(game.components.slot_point(LEG,sid));await frames(2)
+			var text: String=game.hud.target_label.text
+			if text.ends_with("the W-12 washer."):named+=1
+			else:said[text]=true
+		print("HOLE %s named from %d of %d places"%[sid,named,stands.size()])
+		expect(named*20>=stands.size()*19 and named>0,"%s names its washer from %d of %d places, else %s"%[sid,named,stands.size(),str(said.keys())])
 
 ## Each connection is also in plain sight from somewhere to stand beside it: the
 ## game's own targeting lets a click through the leg's body, this doesn't.
@@ -92,24 +110,3 @@ func hardware(sid: String, count: int) -> bool:
 			driver.select_kind(step[0]);await frames(2)
 			if not await fit("%s/%s%d"%[sid,step[1],n],3):return false
 	return true
-
-## E on a latch, from the first place beside the clamp that can aim at it; the
-## lever swings rather than jumping.
-func press(id: String, shut: bool) -> bool:
-	var said:={};var stood:=0;var tried:=0
-	for feet in places(id):
-		tried+=1
-		driver.stage_pose(id,feet);await frames(1)
-		driver.look(latches.latch_point(id));await frames(4)
-		if game.target.get("controller")!=latches or game.target.get("action","")!=id:said[str(game.target.get("type","none"))+" "+str(game.target.get("sid",game.target.get("action","")))]=true;continue
-		if not game.targeting.access(game.targeting.target_receivers()).is_empty():said["blocked"]=true;continue
-		stood+=1
-		said[str(game.hud.target_label.text)]=true
-		if latches.shut[id]!=shut:
-			driver.tap(KEY_E);await frames(3)
-			if latches.shut[id]==shut:
-				expect(latches.drawn[id]>0 and latches.drawn[id]<1,"%s's latch swings: %.2f"%[id,latches.drawn[id]])
-				await frames(20)
-	print("LATCH %s aimed from %d of %d places"%[id,stood,tried])
-	expect(latches.shut[id]==shut and latches.drawn[id]==(1.0 if shut else 0.0),"E %s %s's latch: %s"%["shuts" if shut else "opens",id,str(said.keys())])
-	return latches.shut[id]==shut

@@ -1155,10 +1155,8 @@ func _ready_error(key: String) -> String:
 	var error: String = _receiver_error(spec)
 	if error.is_empty():error = _slot_gate_error(spec)
 	if error.is_empty() and spec.get("receiver_support","").is_empty() and not spec.has("guided_receiver") and not spec.slot.is_empty():
-		for required in game.model.slot_definition(spec.owner,spec.slot).get("requires",[]):
-			if game.model.assemblies[spec.owner].slots[required].is_empty():
-				var dependency: Dictionary = game.model.slot_definition(spec.owner,required)
-				error = "Fit the "+dependency.get("label",required.replace("_"," "))+" before collecting the "+_load_title(key).to_lower()+".";break
+		var first: String = game.model.next_connection(spec.owner,spec.slot)
+		if first != spec.slot:error = game.model.fit_first(game.model.slot_definition(spec.owner,first))
 	if error.is_empty() and spec.has("source_equipment"):error = (game.equipment.get_equipment(spec.source_equipment) as CraneParticipant).source_error(spec.load_uid)
 	return error
 

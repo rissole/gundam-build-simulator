@@ -109,7 +109,7 @@ func run() -> void:
 	if not await start("left_leg_build"):finish_as("LEG_ARMOUR_INPUT");return
 	bind();driver=PlayerDriver.new(game)
 	if not await beam():finish_as("LEG_ARMOUR_INPUT");return
-	expect(shown().is_empty() and crane.next_route()=="inner_cheek" and not crane._ready_error("inner_cheek").is_empty(),"with the beam bolted no armour is on, and the inner plate waits: "+crane._ready_error("inner_cheek"))
+	expect(shown().is_empty() and crane.next_route()=="inner_cheek" and crane._ready_error("inner_cheek")=="Fit the neck collar half first.","with the beam bolted no armour is on, and the inner plate waits for the first part that can go on: "+crane._ready_error("inner_cheek"))
 
 	if not await hip_end():finish_as("LEG_ARMOUR_INPUT");return
 
@@ -341,6 +341,28 @@ func undo(sid: String, works: bool = true) -> bool:
 		if not works:return false
 	expect(false,sid+" comes off again: "+str(game.hud.target_label.text))
 	return false
+
+## E on a latch, from the first place beside the clamp that can aim at it; the
+## lever swings rather than jumping.
+func press(id: String, shut: bool, turns: int = 16) -> bool:
+	var latches=game.equipment.get_equipment("shin_latches")
+	var said:={};var stood:=0;var tried:=0
+	for feet in places(id,turns):
+		tried+=1
+		driver.stage_pose(id,feet);await frames(1)
+		driver.look(latches.latch_point(id));await frames(4)
+		if game.target.get("controller")!=latches or game.target.get("action","")!=id:said[str(game.target.get("type","none"))+" "+str(game.target.get("sid",game.target.get("action","")))]=true;continue
+		if not game.targeting.access(game.targeting.target_receivers()).is_empty():said["blocked"]=true;continue
+		stood+=1
+		said[str(game.hud.target_label.text)]=true
+		if latches.shut[id]!=shut:
+			driver.tap(KEY_E);await frames(3)
+			if latches.shut[id]==shut:
+				expect(latches.drawn[id]>0 and latches.drawn[id]<1,"%s's latch swings: %.2f"%[id,latches.drawn[id]])
+				await frames(20)
+	print("LATCH %s aimed from %d of %d places"%[id,stood,tried])
+	expect(latches.shut[id]==shut and latches.drawn[id]==(1.0 if shut else 0.0),"E %s %s's latch: %s"%["shuts" if shut else "opens",id,str(said.keys())])
+	return latches.shut[id]==shut
 
 ## What a connection's page asks for now.
 func asks(sid: String) -> String:

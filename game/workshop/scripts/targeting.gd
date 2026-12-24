@@ -128,13 +128,17 @@ func update_target() -> void:
 		for entry in scored:
 			if entry.candidate.type == "component" and not (precise_snap and entry.candidate.get("discovery_only",false)):scored[chosen].score = minf(scored[chosen].score,entry.score)
 	# A small control on the work itself, aimed at, beats a connection the aim
-	# misses or the hand holds nothing for: a harness latch still answers with
-	# bolts for elsewhere in the hand, and behind the calf stay still to be fitted.
-	var control_aimed := scored.any(func(entry):return entry.candidate.get("on_work",false))
+	# misses: a harness latch still answers with bolts for elsewhere in the hand.
+	# One in plain sight and ready to work also beats an aimed connection the hand
+	# holds nothing for: the latch behind the calf stay still to be fitted.
+	var on_work := scored.filter(func(entry):return entry.candidate.get("on_work",false))
+	var control_ready := on_work.any(func(entry):return _control_ready(entry.candidate))
 	for i in scored.size():
 		var entry: Dictionary = scored[i]
 		var candidate: Dictionary = entry.candidate
-		if control_aimed and candidate.type in ["component","mount"] and (candidate.get("discovery_only",false) or not candidate.get("compatible",true)):continue
+		if candidate.type in ["component","mount"]:
+			if not on_work.is_empty() and candidate.get("discovery_only",false):continue
+			if control_ready and not candidate.get("compatible",true):continue
 		if precise_snap and candidate.get("discovery_only",false):continue
 		if candidate.type == "component" and i != chosen:continue
 		# Connection feedback and whole-assembly pickup describe the same object.
@@ -151,6 +155,10 @@ func update_target() -> void:
 	_valid_memo = {}
 	present_target(access_error)
 	update_ghost(access_error)
+
+## A control the player can see and work now.
+func _control_ready(control: Dictionary) -> bool:
+	return can_see(control.point,control.get("allowed",[]),control.get("allow_body_hit",false)) and EquipmentRegistry.control_refusal(game,control.controller,control.action,control.get("performs",{})).is_empty()
 
 ## Which of the scored connections the aim means (an index, or -1): the best
 ## rank, then the best score. A wrong part is refused at the hole the manual

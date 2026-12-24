@@ -12,7 +12,8 @@ this page, then `author_leg_armour.py`.
 - The front stays were never drawn before (no attachment for `shin-left`). They now appear at docking, with both side stays on the right leg.
 - The inner stay needs all four harness clamp bolts; the inner shell needs all four latches shut and then holds them.
 - All calf parts also wait for the bolted upper-leg beam, so none stands in the fork's or beam's crane way.
-- An aimed harness latch now beats a connection the empty hand can't fill (`targeting.gd`): the new calf connections hid latch 3.
+- An aimed harness latch that shows and is ready to work beats a connection the hand holds nothing for (`targeting.gd`): the new calf connections hid latch 3. One hidden or still unbolted leaves the bolt holes alone.
+- Open behind the bolted stays, latches 3 and 4 answer from 8 of 69 and 14 of 72 places; about 30 really see them. The inner stay's collision boxes are coarser than the stay as drawn.
 
 ## Storage now
 - LG-155 is in the Legs cabinet; LG-330 leans on the top shelf over LG-125. LG-460-B stands over LG-140, LG-461 under LG-320-L (both pins, so slice 2 needs no place for its own).
