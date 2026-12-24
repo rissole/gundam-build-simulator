@@ -5,8 +5,8 @@ extends CraneParticipant
 ## rises through the frame centre. The clamp beams hang from a hinge on the
 ## head's yoke, held down against two spring struts by the rear clamps'
 ## linkage: opening the rear clamps over the raised sole support lets them go,
-## and they spring up on end (drawbridge), clear of the foot on the foot rig.
-## Their dampers draw them back down once the last foot is on its leg. One hand
+## and they rise on end by themselves (drawbridge), clear of the foot on the
+## foot rig. Their dampers draw them back down once the last foot is on its leg. One hand
 ## control per mechanism, beside it
 ## (rig control kit, rig_controls.gd): the roll ring, whose pins ride the
 ## turning yoke and are hauled round one after another; a hand chain on its post
@@ -41,14 +41,12 @@ const HOLDS = ["roll+","roll-","prop+","prop-","carriage+","carriage-"]
 const TAPS = ["clamps","toe"]
 const MANUAL_COMMANDS = ["carriage:load","clamps:close","toe:close","roll:90","roll:0","prop:prep","prop:load","prop:pin_line","prop:retract","carriage:joined","toe:open","carriage:stow","clamps:open"]
 const EPS = .0005
-## The released clamp beams on their spring struts, degrees and seconds: thrown
-## up at `kick` a second squared to `top` a second; from `cushion` on the
-## dampers bleed that off to `land` at the up stop, where the frame dips back
-## `bounce` over `settle` seconds, then a quarter of that once more.
-const SPRING = {"kick":320.0,"top":80.0,"cushion":50.0,"land":14.0,"bounce":2.5,"settle":.45}
-## The dampers draw them back down at `speed`, easing over the last `cushion`
-## degrees to `land` on the latch.
-const DRAW = {"gain":40.0,"speed":20.0,"cushion":8.0,"land":5.0}
+## The clamp beams' swing, as the user saw it in the controls mock-up (round
+## three, 2026-12-24): `beat` seconds after the rear clamps let them go they
+## rise for `swing` seconds, easing away from the latch and onto the up stop;
+## they draw back down the same way. After a hold they take `gain` seconds to
+## get back up to speed.
+const BEAMS = {"beat":.55,"swing":4.0,"gain":.4}
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const EquipmentMotion = preload("res://scripts/equipment_motion.gd")
 const FOOT = "foot"
@@ -68,10 +66,12 @@ var carriage := .3
 ## 90 up on end. Never saved: where they belong follows from the rear clamps
 ## and the feet (beams_goal), and a load stands them there.
 var beams_deg := 0.0
-## Their speed now, degrees a second, and the seconds into their bounce on the
-## up stop (< 0: none).
-var beams_rate := 0.0
-var beams_bounce := -1.0
+## How far through their swing they are (0 down .. 1 up; beams_deg eases
+## along it), the seconds they have waited at a stop for the beat, and the
+## share of full speed they have got up to since they last stood still.
+var beams_run := 0.0
+var beams_wait := 0.0
+var beams_gain := 1.0
 ## What holds them short of where they belong: one thing to do, naming the
 ## obstacle; "" while they are free.
 var beams_held := ""
@@ -224,12 +224,13 @@ func _hand_controls() -> void:
 	kit = RigControls.new();add_child(kit);kit.setup(game,self)
 	var head: Dictionary = spec.head
 	var face_z: float = float(head.center[2])-float(head.size[2])/2
-	# H1 on the yoke, its pins toward the toe end. From the north-east corner,
-	# clear of all that rolls (0.45 m), the near side of the ring comes down as
-	# the foot goes over, with the foot behind it.
+	# H1 on the yoke, its pins toward the toe end. From off the head's east
+	# side, clear of all that rolls, the near side of the ring comes down as
+	# the foot goes over, with the foot behind it: far enough east and south
+	# to see the east beam and the foot past the yoke's east horn (0.05 m).
 	kit.add({"id":"roll","type":"ring","label":"Foot roll","mount":roll_pivot,"at":roll_hub(),"basis":Basis(Vector3.UP,PI),
 		"radius":.1,"speed":float(spec.roll_speed),"range":[0.0,90.0],"detent":{"mount":self,"at":roll_detent()},"keep":foot_marks,
-		"lamp":true,"stand":Vector3(axis.x+1.3,.05,face_z-.25)})
+		"lamp":true,"stand":Vector3(axis.x+1.5,.05,face_z+.15)})
 	game.sign_panel(self,"FOOT CRADLE",Vector3(axis.x+.25,1.22,face_z-.016),Vector2(.7,.16),26,.0015,PI)
 	# H2: the chain hangs toward you from its post east of the pit, the hauling
 	# strand on the prop's side. The post and its shaft stand 0.5 m clear of
@@ -314,7 +315,7 @@ func _stop_name(value: float, stops: Dictionary, tolerance: float) -> String:
 func prop_stop() -> String:return _stop_name(prop_y,spec.prop.stops,EPS)
 func carriage_stop() -> String:return _stop_name(carriage,spec.carriage.offsets,EPS)
 func roll_stop() -> String:return "0" if roll_deg<=EPS else ("90" if roll_deg>=90-EPS else "between")
-func beams_stop() -> String:return "down" if beams_deg<=EPS else ("up" if beams_deg>=90-EPS and beams_bounce<0 else "between")
+func beams_stop() -> String:return "down" if beams_deg<=EPS else ("up" if beams_deg>=90-EPS else "between")
 
 func manual_state() -> Dictionary:
 	return {"rear_clamps_closed":rear_clamps_closed,"toe_clamp_closed":toe_clamp_closed,"roll":roll_stop(),"prop":prop_stop(),"carriage":carriage_stop(),
@@ -375,7 +376,7 @@ func set_jog(action: String) -> void:
 	refresh_ghost()
 
 func _sync_moving() -> void:
-	moving = not jog.is_empty() or (carriage_goal>=0 and absf(carriage_goal-carriage)>EPS) or beams_bounce>=0 or absf(beams_deg-beams_goal())>EPS
+	moving = not jog.is_empty() or (carriage_goal>=0 and absf(carriage_goal-carriage)>EPS) or absf(beams_deg-beams_goal())>EPS
 
 # ------------------------------------------------------------------ hand controls (rig_controls.gd)
 ## The interlock for one handle's direction (+1 roll over / prop up / carriage
@@ -564,8 +565,10 @@ func action_error(action: String) -> String:
 
 ## Off their DOWN stop the beams carry nothing and nothing on them works; the
 ## core prop stands on its own. While the foot waits between them on the sole
-## support, the clamps and the roll still point at the foot rig.
+## support, the clamps and the roll still point at the foot rig. Held, the
+## handle that let them go says what holds them.
 func _beams_away(action: String) -> String:
+	if action=="clamps" and not beams_held.is_empty():return beams_held
 	if beams_stop()=="down" or action.begins_with("prop"):return ""
 	if not action.begins_with("carriage") and not foot_on_jig() and foot_between_beams():return "The foot is on the sole support. Use the foot rig."
 	return beams_error(false)
@@ -613,20 +616,6 @@ func _beams_obstacle(hit: Dictionary) -> String:
 	if named.is_empty() and str(hit.get("kind",""))=="structure":return "Clear the way for the clamp beams."
 	return "Move the %s away from the clamp beams." % (named if not named.is_empty() else "part")
 
-## The speed the struts give the beams at this angle on the way to `goal`.
-func _beams_speed(goal: float) -> float:
-	if goal>beams_deg:return lerpf(float(SPRING.top),float(SPRING.land),clampf((beams_deg-float(SPRING.cushion))/(90.0-float(SPRING.cushion)),0.0,1.0))
-	return lerpf(float(DRAW.land),float(DRAW.speed),clampf(beams_deg/float(DRAW.cushion),0.0,1.0))
-
-## How far the frame stands back off its up stop `time` seconds after it
-## landed there: one dip, then a quarter of it; < 0 once it has settled.
-func _bounce_dip(time: float) -> float:
-	var first: float = SPRING.settle
-	if time<first:return float(SPRING.bounce)*sin(PI*time/first)
-	var second := first*.55
-	if time<first+second:return float(SPRING.bounce)*.25*sin(PI*(time-first)/second)
-	return -1.0
-
 ## The beams go where they belong by themselves, through the same guarded
 ## sweep as every jog: a person, a part or a machine in their way holds them
 ## where they are, with the one thing to do (the registry toasts it once, and
@@ -635,33 +624,30 @@ func _bounce_dip(time: float) -> float:
 func _beams_tick(delta: float) -> void:
 	_loaded = false
 	var goal := beams_goal()
-	if beams_bounce>=0.0 and goal>0.0:
-		beams_bounce += delta
-		var dip := _bounce_dip(beams_bounce)
-		beams_deg = 90.0-maxf(dip,0.0)
-		if dip<0.0:beams_bounce = -1.0
-		_sync_moving();_pose();changed.emit();return
-	beams_bounce = -1.0
 	if absf(beams_deg-goal)<=EPS:
-		if beams_deg!=goal or not beams_held.is_empty() or beams_rate!=0.0:
-			beams_deg = goal;beams_rate = 0.0;beams_held = ""
+		if beams_deg!=goal or not beams_held.is_empty() or beams_wait!=0.0:
+			beams_deg = goal;beams_run = goal/90.0;beams_wait = 0.0;beams_gain = 1.0;beams_held = ""
 			_sync_moving();_pose();changed.emit()
 		return
 	var held := _crane_error()
 	if held.is_empty():
-		var up := goal>beams_deg
-		beams_rate = minf(beams_rate+float(SPRING.kick if up else DRAW.gain)*delta,_beams_speed(goal))
-		var next: float = move_toward(beams_deg,goal,beams_rate*delta)
+		# The beat before they leave a stop.
+		if beams_run in [0.0,1.0] and beams_wait<float(BEAMS.beat):
+			beams_wait += delta
+			if beams_wait<float(BEAMS.beat):
+				if not beams_held.is_empty():beams_held = "";changed.emit()
+				return
+		beams_gain = minf(1.0,beams_gain+delta/float(BEAMS.gain))
+		var run: float = move_toward(beams_run,goal/90.0,beams_gain*delta/float(BEAMS.swing))
+		var next: float = 90.0*smoothstep(0.0,1.0,run)
 		var ahead: float = move_toward(beams_deg,goal,maxf(absf(next-beams_deg),_lookahead("beams_deg")))
 		var hit: Dictionary = motion_error("beams_deg",beams_deg,ahead)
 		if hit.is_empty():
-			beams_deg = next;beams_held = ""
-			if is_equal_approx(next,goal):
-				beams_deg = goal;beams_rate = 0.0
-				if up:beams_bounce = 0.0
+			beams_run = run;beams_deg = goal if run==goal/90.0 else next;beams_held = ""
+			if beams_deg==goal:beams_wait = 0.0
 			_sync_moving();_pose();changed.emit();return
 		held = _beams_obstacle(hit)
-	beams_rate = 0.0
+	beams_gain = 0.0
 	if held!=beams_held:beams_held = held;_sync_moving();refresh_ghost();changed.emit()
 
 ## The foot stands where the beams come down: in the clamps, or on the foot
@@ -884,8 +870,9 @@ func _model_changed() -> void:
 ## crane stands down in their way, and draw down once it has gone. (A player
 ## saved under them is put back at the spawn, as with any machine: workshop_save.)
 func _stand_beams() -> void:
-	beams_deg = beams_goal();beams_rate = 0.0;beams_bounce = -1.0;beams_held = ""
+	beams_deg = beams_goal()
 	if beams_deg==0.0 and not rear_clamps_closed and not foot_on_jig() and not _crane_error().is_empty():beams_deg = 90.0
+	beams_run = beams_deg/90.0;beams_wait = 0.0;beams_gain = 1.0;beams_held = ""
 	_sync_moving();_pose()
 
 func _pose() -> void:

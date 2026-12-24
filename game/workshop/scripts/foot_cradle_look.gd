@@ -284,7 +284,8 @@ func _yoke(jig: Node3D) -> void:
 func _struts(jig: Node3D) -> void:
 	var h: Vector3 = jig.hinge()
 	var low: float = float(STRUT.low)+float(STRUT.plate);var high: float = float(STRUT.high)+float(STRUT.plate)
-	var seat_r: float = float(STRUT.radius)+float(STRUT.wire)+.003
+	# The seats stand 1 mm proud of the coil: 5 mm off the horn's plate.
+	var seat_r: float = float(STRUT.radius)+float(STRUT.wire)+.001
 	for side: int in [-1,1]:
 		var name := "w" if side < 0 else "e"
 		var ram_x: float = float(spec.beams.ram_x[0 if side < 0 else 1])
@@ -305,7 +306,7 @@ func _struts(jig: Node3D) -> void:
 		var rod := Node3D.new();rod.name = "Rod";aim.add_child(rod)
 		begin(rod,"ClampBeamStrutRod")
 		tube("strut_rod_eye_"+name,Vector3(-.016,0,0),Vector3(.016,0,0),.026,"frame","horn_pin_"+name,10)
-		tube("strut_rod_"+name,Vector3(0,0,.02),Vector3(0,0,float(STRUT.rod)),.011,"chrome","strut_rod_eye_"+name,10)
+		tube("strut_rod_"+name,Vector3(0,0,.024),Vector3(0,0,float(STRUT.rod)),.011,"chrome","strut_rod_eye_"+name,10)
 		tube("strut_cap_"+name,Vector3(0,0,float(STRUT.high)),Vector3(0,0,high),seat_r,"metal","strut_rod_"+name,16)
 		finish()
 		# The coil stands on the body's seat and reaches the rod's.

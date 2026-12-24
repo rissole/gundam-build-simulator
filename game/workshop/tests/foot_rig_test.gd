@@ -303,7 +303,7 @@ func run() -> void:
 	var stowed: Array=jig.carriage_node.find_children("*","MeshInstance3D",true,false).map(node_box)
 	var toe_cap: AABB=part_box(game,"foot","FA-400__001")
 	expect(nearest(stowed,[toe_cap])>=.10,"the stowed toe carriage stands 0.10 m or more off the FA-02 toe cap (%.3f m)"%nearest(stowed,[toe_cap]))
-	expect(stages.command(jig,"clamps").is_empty() and stages.jog(jig,"beams+").is_empty() and stages._foot_fill("foot",["A"]).is_empty(),"sole and armour complete, the clamp beams tipped up between")
+	expect(stages.command(jig,"clamps").is_empty() and jig.beams_stop()=="up" and stages._foot_fill("foot",["A"]).is_empty(),"sole and armour complete, the clamp beams up between")
 	var stops: Array=carrier.find_children("LocatedSoleEndStop*","MeshInstance3D",true,false).map(node_box)
 	var heel: Array=SOLE_PARTS.map(func(uid):return part_box(game,"foot",uid))
 	expect(stops.size()==2 and nearest(stops,heel)>.005 and nearest(stops,heel)<.02 and stops.all(func(b):return heel.all(func(h):return b.position.z>=h.end.z)),"the sole end stops sit just behind the FA-02 heel, 5–20 mm off it (%.3f m)"%nearest(stops,heel))

@@ -30,10 +30,9 @@ const PlatformKit = preload("res://scripts/platform_kit.gd")
 ## structure table, design/game/rig-redesign/foot.md; the leg rig: its holding
 ## equipment, leg.md, which leg_holder_look_test walks in its other states; the
 ## hip rig, hip.md, which hip_rig_look_test walks in its other states).
-const REQUIRED := {"foot_jig":["head_grout","head_base","head_column","head_gusset_w","roll_bracket","roll_hose0_0","roll_hose1_7","head_rail_w","head_rail_e",
+const REQUIRED := {"foot_jig":["head_grout","head_base","head_column","head_gusset_w","head_rail_w","head_rail_e",
 	"head_block_w0","head_plate","ring_stator","ring_rotor","yoke_hub","yoke_web","yoke_wing_w","hinge_tube","horn_w","horn_e","horn_gusset_w","horn_pin_e","tail_stop_w","tail_pad_e","beams_union","beams_line0_0","beams_line1_2",
-	"beams_shelf","beams_shelf_gusset","beams_bulkhead","beams_hose0_0","beams_hose1_3",
-	"yoke_cross","hinge_lug_w0","hinge_lug_e1","ram_web_w","ram_shelf_e","ram_base_w","ram_swivel_e","ram_hose_w_0","ram_barrel_w","ram_rod_e","rear_toggle_gusset","yoke_gusset_w","beam_w","beam_e",
+	"yoke_cross","hinge_lug_w0","hinge_lug_e1","ram_web_w","ram_shelf_e","ram_base_w","ram_swivel_e","ram_hose_w_0","strut_eye_w","strut_body_w","strut_gland_e","strut_seat_e","strut_coil_w","strut_coil_e","strut_cap_w","strut_rod_e","strut_rod_eye_e","rear_toggle_gusset","yoke_gusset_w","beam_w","beam_e",
 	"beam_haunch_w","beam_haunch_e","beam_rail_w","beam_rail_e","stow_stop_w","stow_stop_e","jaw_slide_w0","jaw_slide_e1","jaw_bar_w","jaw_bar_e",
 	"rear_jaw_w0","rear_jaw_e1","jaw_plunger","clamp_hanger_w0","clamp_shaft_w","clamp_shaft_e","clamp_arm_jaw_w","clamp_arm_yoke_e","clamp_rod_w","clamp_rod_e","clamp_crank",
 	"carriage_gearbox","lead_screw","screw_bearing","toe_block_w0","toe_block_e1","toe_upstand_w","toe_tube_n","toe_tube_s","toe_nut",

@@ -15,7 +15,7 @@ const OWNERS=["foot","ring","forefoot","adapter","junction_box","pitch","roll_dr
 ## Phase 2 (08a): clevis B rides in on the pitch actuator, pinned to its rod eye
 ## on the bench ("Ring clevis") and bolted to the ring at D02; K08 keeps C.
 const PAGE_SLOTS={
-	"foot":{"F01":1,"F02":1,"F03":0,"F05":0,"F06":0,"F07":0,"F08":20,"F09":10,"F11":0,"F12":9,"F13":9,"C01":1,"C02":8,"C03":10,"K01":0,"K02":0,"K04":1,"K05":2,"K06":12,"K07":10,"K08":5,"K09":1,"K10":2,"K11":17,"D01":5,"D02":9,"H03":1,"H04":2,"H05":6,"H06":10,"D03":9,"D04":0,"E01":9,"E02":10,"E03":10,"E04":15,"D05":5,"D06":9,"D07":0,"D08":0,"E05":4,"P01":0,"P02":13,"P03":9,"P04":13,"P05":13,"P06":13,"P07":13,"P08":13,"P09":13,"P10":0,"R01":0,"R02":0,"R03":0,"A01":13,"A02":13,"A03":13,"A04":13,"A05":13},
+	"foot":{"F01":1,"F02":1,"F03":0,"F05":0,"F06":0,"F07":0,"F08":20,"F09":10,"F11":0,"F12":9,"F13":9,"C01":1,"C02":8,"C03":10,"K01":0,"K02":0,"K04":1,"K05":2,"K06":12,"K07":10,"K08":5,"K09":1,"K10":2,"K11":17,"D01":5,"D02":9,"H03":1,"H04":2,"H05":6,"H06":10,"D03":9,"D04":0,"E01":9,"E02":10,"E03":10,"E04":15,"D05":5,"D06":9,"D07":0,"D08":0,"E05":4,"P01":0,"P02":13,"P03":9,"P04":13,"P05":13,"P06":13,"P07":13,"P08":13,"P09":13,"P10":0,"R01":0,"R02":0,"A01":13,"A02":13,"A03":13,"A04":13,"A05":13},
 	"ring":{"K03":2},
 	"forefoot":{"F04":1,"F10":20,"F14":9,"F15":9,"H01":2,"H02":5},
 	"ankle_adapter":{"BA01":2,"Ready to install":3},
@@ -119,16 +119,16 @@ func run() -> void:
 	var harnesses: Array=["FA-606__001","FA-606__002","FA-606__003"]
 	expect(harnesses.all(func(sid):return model.slot_definition("foot",sid).get("render","")=="separate" and not model.slot_definition("foot",sid).has("merge_group")),"harnesses render separately and never merge")
 	# Rig-state gates the design depends on.
-	# The armour waits for the clamp beams to stand up: the Foot cradle's own
-	# placement rule (a slot gate would hold the beams up for good once a shell
-	# is on).
 	for sid in ["FA-402__001","FA-401-L__001","FA-400__001","FA-403-L__001","FA-404-L__001"]:
-		expect(foot_content.placement.armour.has("foot/"+sid) and not model.slot_definition("foot",sid).has("requires_state"),"armour "+sid+" is placed with the clamp beams up")
+		var gate: Dictionary=model.slot_definition("foot",sid).get("requires_state",{})
+		expect(JSON.stringify(gate).contains("\"rear_clamps_closed\":false"),"armour "+sid+" waits for the rear clamps to open")
+	expect(JSON.stringify(model.slot_definition("foot","FA-400__001").requires_state).contains("\"carriage\":\"stow\""),"the toe cap waits for the stowed carriage")
+	# The armour also waits for the clamp beams to stand up: the Foot cradle's
+	# own placement rule, each shell with its screws, washers and collars.
 	var foot_def: Dictionary=model.definitions.assemblies[model.assemblies.foot.definition]
-	var shell_page: Dictionary=foot_def.manual.filter(func(p):return p.get("step","")=="A01")[0]
-	expect(shell_page.slots.all(func(sid):return foot_content.placement.armour.has("foot/"+sid)),"a shell's screws, washers and collars wait with it")
-	var raise: Array=foot_def.manual.filter(func(p):return p.get("step","")=="R03")
-	expect(raise.size()==1 and raise[0].objectives.size()==1 and raise[0].objectives[0].get("command","")=="beams:up" and foot_def.manual.find(raise[0])==foot_def.manual.find(shell_page)-1,"R03 raises the clamp beams just before the heel cover")
+	for step in ["A01","A02","A03","A04","A05"]:
+		var page: Dictionary=foot_def.manual.filter(func(p):return p.get("step","")==step)[0]
+		expect(page.slots.all(func(sid):return foot_content.placement.armour.has("foot/"+sid)),step+": the shell and its fasteners wait for the clamp beams")
 	expect(JSON.stringify(model.slot_definition("foot","toe_drive").get("requires_state",{})).contains("FA-220__006"),"the forefoot actuator needs the forefoot lever clevis")
 	# The 08b forefoot stops bear on FA-106, not on FA-220-F (no lever): they follow the axle only.
 	for sid in ["FA-230__005","FA-230__006"]:

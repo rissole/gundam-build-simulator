@@ -39,13 +39,10 @@ func run() -> void:
 		await step_off()
 		await supply(carrier,{step[1]:step[2]})
 	expect(carrier.clear_of_leg() and rail.tailstock_state()=="engaged","the foot rig is home; the fork holds pallet #2")
-	# The page's last row: the Clamp beams lever lays the empty beams back down
-	# (clamp_beams_test runs the whole 8 s stroke by input).
+	# Both feet on their legs, the Foot cradle's clamp beams draw down by
+	# themselves (clamp_beams_return_test).
 	var jig=game.equipment.get_equipment("foot_jig")
-	if not await lever(jig,"beams","right T05: lower the clamp beams",-1.0,"beams_deg"):finish("LEG_RIG_INPUT_RIGHT");return
-	await step_off()
-	await supply(jig,{"beams_deg":0.0})
-	expect(jig.beams_stop()=="down","the clamp beams lie down again")
+	expect(stages.settle(jig).is_empty() and jig.beams_stop()=="down","the clamp beams lie down again")
 	await refused(rail,"tailstock","Finish the leg first.","right mid-build: the foot clamp")
 	await refused(carrier,"kit:up","Leave the pallet on the foot clamp.","right mid-build: foot rig lift")
 	for task in ["right_fork","right_spar"]:

@@ -28,23 +28,6 @@ func run() -> void:
 	var jig = game.equipment.get_equipment("foot_jig")
 	var jogged: String = Stages.new(game).jog(jig,"prop+")
 	expect(jogged.is_empty() and jig.prop_stop() == "prep","the empty foot jig core prop jogs past the pin line to PREP: "+jogged+" "+jig.prop_stop())
-	# The clamp beams' lever was let go part way up (supplied: the empty, open
-	# cradle with its toe carriage stowed).
-	var beams_state: Dictionary = jig.capture()
-	beams_state.carriage = float(jig.spec.carriage.offsets.stow)
-	jig.apply(beams_state)
-	# The beams rise only once the foot has left the cradle: handed to the
-	# raised sole support (supplied).
-	var sole = game.equipment.get_equipment("foot_carrier")
-	var raised: Dictionary = sole.capture()
-	raised.park = 0.0
-	sole.apply(raised)
-	var handed: String = sole.take_from("foot_jig")
-	expect(handed.is_empty() and not jig.foot_on_jig() and jig.action_error("beams+").is_empty(),"supplied: the foot stands on the raised sole support, and the beams may go up: "+handed+jig.action_error("beams+"))
-	Stages.new(game).jog(jig,"beams+",34)
-	jig.set_jog("")
-	var tipped: float = jig.beams_deg
-	expect(tipped > 20.0 and tipped < 70.0 and jig.beams_stop() == "between" and not jig.moving,"the clamp beams stop part way up when their lever is let go: %.2f°" % tipped)
 	await frames(2)
 	expect(Stages.new(game).gantry_front("lower",true).is_empty(),"player opens lower front before the snapshot")
 	var lift = game.equipment.get_equipment("left_lift")
@@ -91,9 +74,6 @@ func run() -> void:
 	expect(loaded.player.global_position.distance_to(pose.origin) < .05 and is_equal_approx(loaded.player.rotation.y,.7) and is_equal_approx(loaded.camera.rotation.x,-.3) and not loaded.save.unsaved(),"the player reloads on the deck at the lift's last stop, looking the same way, with nothing unsaved")
 	var crane = loaded.equipment.get_equipment("service_crane")
 	expect(crane.station == "park" and crane.attached_count() == 0,"the crane reloads parked with its ends stowed")
-	var cradle = loaded.equipment.get_equipment("foot_jig")
-	var beam: Node3D = cradle.solids.filter(func(body):return body.name == "ClampBeamCollision")[0]
-	expect(cradle.beams_deg == tipped and cradle.beams.transform.is_equal_approx(cradle.tip_transform(tipped)) and beam.global_position.y > 1.5 and not cradle.moving,"the clamp beams reload part way up, drawn and solid there: %.2f°, beam centre %.2f m up" % [cradle.beams_deg,beam.global_position.y])
 	expect(loaded.model.integrity_errors().is_empty() and loaded.model.held_item().is_empty() and loaded.held_build().is_empty() and loaded.model.pocket_for(pocket_kind) == pocket_index and loaded.model.pocket_size(pocket_index) == pocket_count and loaded.model.selected_pocket == pocket_index,"the reload is valid with empty hands and the same pockets")
 	expect(Save.notice.begins_with("Restored"),"the pause menu notice reports the restore")
 	# Invalid files are deleted before anything live changes.
@@ -108,11 +88,7 @@ func run() -> void:
 	var old_access: Dictionary = JSON.parse_string(good)
 	old_access.equipment.workshop_access.version=1
 	old_access.equipment.workshop_access.mode="work"
-	# The Foot cradle's state from before its clamp beams tipped up (shape 1).
-	var old_cradle: Dictionary = JSON.parse_string(good)
-	old_cradle.equipment.foot_jig.version = 1
-	old_cradle.equipment.foot_jig.erase("beams_deg")
-	for case in [["old foot cradle shape",JSON.stringify(old_cradle)],["old access version",JSON.stringify(old_access)],["truncated JSON",good.substr(0,good.length()/2)],["wrong format",JSON.stringify(wrong_format)],["unknown identity",JSON.stringify(unknown)],["changed machine fields",JSON.stringify(renamed)]]:
+	for case in [["old access version",JSON.stringify(old_access)],["truncated JSON",good.substr(0,good.length()/2)],["wrong format",JSON.stringify(wrong_format)],["unknown identity",JSON.stringify(unknown)],["changed machine fields",JSON.stringify(renamed)]]:
 		var out = FileAccess.open(PATH,FileAccess.WRITE)
 		out.store_string(case[1])
 		out.close()
