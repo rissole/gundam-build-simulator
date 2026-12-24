@@ -29,7 +29,8 @@ class Spin(Placed):
     """A placed piece turned by `deg` about the line through o along d, then moved by `off`."""
     def __init__(s, q, o, d, deg, off=(0, 0, 0)):
         s.q, s.o, s.d, s.a, s.o2, s.key, s.piece = q, o, _unit(d), math.radians(deg), off, q.key, q.piece
-        P = [s.turn(c, s.a) for sh in q.piece.add for f in sh.faces for c in [tuple(v*f_+o_ for v, f_, o_ in zip(v, q.flip, q.off)) for v in (f[1] if f[0] == "soft" else f)]]
+        C = q.pts if hasattr(q, "pts") else [tuple(v*f_+o_ for v, f_, o_ in zip(v, q.flip, q.off)) for sh in q.piece.add for f in sh.faces for v in (f[1] if f[0] == "soft" else f)]
+        P = [s.turn(c, s.a) for c in C]; s.pts = [tuple(p[i]+off[i] for i in range(3)) for p in P]
         s.lo = tuple(min(p[i] for p in P)+off[i]-.001 for i in range(3)); s.hi = tuple(max(p[i] for p in P)+off[i]+.001 for i in range(3))
     def turn(s, p, a):
         v = [x-y for x, y in zip(p, s.o)]; c, n = math.cos(a), math.sin(a); w = _cross(s.d, v); k = _dot(s.d, v)*(1-c); return tuple(s.o[i]+v[i]*c+w[i]*n+s.d[i]*k for i in range(3))
@@ -123,18 +124,19 @@ for j, (i, t) in enumerate(((1, .22), (1, .80), (3, .20), (3, .78))):
     add(f"CH-859@{j}", "Catch nose", "catches", [rod(at(.0145), out, .0145, .006), rod(at(0), out, .006, .006, 0, .002), rod(at(.0117), d, .003, .0092)], "Springs out behind the chest's skin and holds the intake in", "spring", "Its hole", go, mat="yellow", carry="pocket")
     add(f"CH-860@{j}", "Catch spring", "catches", [rod(at(.0149), d, .0065, .0075, .005)], "Pushes the nose out", "spring", "The nose's collar", go, mat="steel", carry="pocket")
     add(f"CH-861@{j}", "Catch cap", "catches", [rod(at(.0216), d, .006, .0095)], "Shuts the spring in", "thread", "Its thread", go, mat="brass", carry="pocket", tool="hand", made="brass")
-SE, SCc, SB = -.14, -.105, BOT[0]+.02                                          # vane motor: shaft across, out, and where its arm sits
+SE, SCc, SB = -.12, -.125, BOT[0]+.014                                          # vane motor: shaft across, out, and where its arm sits
 WALLIN = loft(sk([(1.0, 13.4), W1[0], W1[3], (1.0, 14.6)], .1), fl([(1.0, 13.4), W1[0], W1[3], (1.0, 14.6)], 1.5))
 MB = V.box(SE-.02, SE+.02, SB+.0205, SB+.066, SCc-.016, SCc+.016)
-add("CH-862", "Motor bracket", "vane-motor", [V.box(-.30, SE-.0203, SB+.0205, SB+.106, SCc-.022, SCc+.022)], "Holds the vane motor off the wall", "bolt", "Your hand", [(.05, -.25, 0), (.004, 0, 0)], cut=[WALLIN], mat="frame", carry="pocket")
+add("CH-862", "Motor bracket", "vane-motor", [V.box(-.207, SE-.0203, SB+.0205, SB+.106, SCc-.022, SCc+.022)], "Holds the vane motor off the wall", "bolt", "Your hand", [(.05, -.25, 0), (.004, 0, 0)], cut=[WALLIN], mat="frame", carry="pocket")
 wx = lambda b, c: V.pt(SE-.0203, b, c); drv = V.vec(-1, 0, 0)
 screw("H-06050@w", "vane-motor", [wx(SB+.086, SCc+s*.012) for s in (-1, 1)], 6, drv, .050, ["CH-862", WALLS[3]], way=.04)
-add("CH-863", "Vane motor", "vane-motor", [MB, V.rod((SE, SB+.021, SCc), (0, -1, 0), .022, .005)], "Turns all three vanes at once", "bolt", "Its bracket", [(.02, -.25, 0), (.004, 0, 0)], mat="steel", carry="pocket", ready="A sealed gear motor the size of a matchbox; the fan's big motor is the one you build")
+add("CH-863", "Vane motor", "vane-motor", [MB, V.rod((SE, SB+.021, SCc), (0, -1, 0), .0205, .005)], "Turns all three vanes at once", "bolt", "Its bracket", [(.02, -.25, 0), (.004, 0, 0)], mat="steel", carry="pocket", ready="A sealed gear motor the size of a matchbox; the fan's big motor is the one you build")
 screw("H-06050@m", "vane-motor", [V.pt(SE+.02, SB+b, SCc+c) for b, c in ((.028, .0105), (.058, -.0105))], 6, drv, .050, ["CH-863", "CH-862"], way=.04)
 s, c = arm(SE, SB+.0005, SCc); add("CH-857@m", "Vane arm", "link", s, "The same arm again, on the motor", "flat on the shaft", "The shaft", [V.vec(0, -.024, -.2), V.vec(0, -.024, 0)], cut=c, mat="steel", carry="pocket")
-TIPS = [(p, b+.0095, CV-R) for p, b in zip(PV, BOT)]+[(SE, SB+.009, SCc-R)]; mv = lambda q, h: V.pt(q[0], q[1]+h, q[2])
+TIPS = [(p, b+.0095, CV-R) for p, b in zip(PV, BOT)]+[(SE, BOT[0]+.0095, SCc-R)]; mv = lambda q, h: V.pt(q[0], q[1]+h, q[2])
 add("CH-864", "Link bar", "link", [V.rod(q, (0, 1, 0), .004, .0085) for q in TIPS]+[bar(mv(a, .002), mv(b, .002), .009, .004, up=U) for a, b in zip(TIPS, TIPS[1:3])]+[bar(mv(TIPS[0], .002), mv(TIPS[3], .002), .009, .004, up=U)], "Joins the three vanes and the motor, so they all move as one", "pins", "It lies on the arms", [V.vec(0, 0, -.2)], cut=[V.rod((a, b-.01, c), (0, 1, 0), .03, .0042) for a, b, c in TIPS], mat="yellow", carry="hand")
 for j, (a, b, c) in enumerate(TIPS):
+    b += .009*(j == 3)
     add(f"D-08020@{j}", "pin", "link", [V.rod((a, b+.0043, c), (0, -1, 0), .020, .004), V.rod((a, b+.0043, c), (0, 1, 0), .003, .007)], "A joint of the link", "pin", "Its head", [V.vec(0, .03, 0)], cut=[V.rod((a-.02, b-.0125, c), (1, 0, 0), .04, .0011)], mat="steel", carry="pocket")
     add(f"P-02016@{j}", "split pin", "link", [V.rod((a-.008, b-.0125, c), (1, 0, 0), .016, .001)], "Stops the pin from working out", "split pin", "Its bent legs", [V.vec(0, 0, -.03)] if j == 9 else [V.vec(-.02, 0, 0)], mat="steel", carry="pocket")
 # --- fan plate, filter runs, tie rods -----------------------------------------------------------------------------------
@@ -201,20 +203,23 @@ GR = (.087, .121, .155, .190); hook = []
 for a in LUGS: t = a+7.0; hook.append(bar(polar(.150, t, 1.574), polar(.150, t, 1.598), .008, .014, up=RA[LUGS.index(a)])); hook.append(bar(polar(.150, t, 1.5965), polar(.1505, a+3.6, 1.5965), .012, .0035, up=Y))
 add("CH-879-B", "Fan guard", "guard", [yr(1.574, 1.578, r, r-.004, 36) for r in GR]+[bar(polar(.084, a, 1.576), polar(.189, a, 1.576), .005, .004, up=Y) for a in (0, 90, 180, 270)]+[bar(polar(.12, a+7, 1.576), polar(.156, a+7, 1.576), .008, .004, up=Y) for a in LUGS], "Keeps cables and fingers out of the blades", "quarter turn", "Four hooks behind the arms", [back(.1)], mat="yellow", carry="hand", made="steel wire")
 P[-1].add += hook
+wire = lambda a, b, r: rod(a, [q-p for p, q in zip(a, b)], math.dist(a, b)-.0005, r)
 CP = inset(IN_I, .040, .1, .1, .048)[0]; cy = lambda y: (CP[0], y, CP[1])
 drill(["CH-865"], rod(cy(1.6), Y, .3, .0121))
 add("CH-879-C", "Cable pipe", "wiring", [rod(cy(1.385), Y, YP-1.385, .012, .009), rod(cy(1.700), Y, .0107, .016, .009)], "Carries the wires to the back, where the chest's socket waits", "thread", "Its thread in the plate", [back(.1)], mat="frame")
-sv = V.pt(SE, SB+.045, SCc-.016); add("CH-879-D", "Wires", "wiring", [rod(cy(1.372), Y, .44, .005), rod(cy(1.812), [b-a for a, b in zip(cy(1.812), sv)], math.dist(cy(1.812), sv)-.0005, .005), rod(cy(1.379), [b-a for a, b in zip(cy(1.379), polar(.05, 225, 1.4695))], math.dist(cy(1.379), polar(.05, 225, 1.4695)), .004)], "One lead to the fan, one to the vane motor", "plug", "The pipe", [back(.5)], mat="rubber", carry="pocket", made="wire")
-fits("CH-879-D", "CH-879-C", "the fan's lead leaves through a notch in the pipe's end")
+sv, sw, sx = V.pt(SE-.012, SB+.045, SCc-.016), V.pt(-.15, .028, -.222), V.pt(-.15, -.03, -.222); add("CH-879-D", "Wires", "wiring", [rod(cy(1.372), Y, .44, .005), wire(cy(1.812), sx, .003), wire(sx, sw, .003), wire(sw, sv, .003), wire(cy(1.379), polar(.04, 250, 1.4693), .004)], "One lead to the fan, one to the vane motor", "plug", "The pipe", [back(.5)], mat="rubber", carry="pocket", made="wire")
+[fits("CH-879-D", n, "the soft wires are threaded past, not pushed straight") for n in ("CH-865", "CH-866", "CH-856-D")]; FITS += [("CH-879-D", p.pn, "soft wires, threaded past") for p in P if p.pn.startswith("H-06030@plate")]; fits("CH-879-D", "CH-879-C", "the fan's lead leaves through a notch in the pipe's end")
 add("CH-879-E", "Plug", "wiring", [rod(cy(1.350), Y, .034, .020)], "Finds the chest's socket by itself when the intake is pressed in", "quarter turn", "The pipe's end", [back(.1)], cut=[rod(cy(1.366), Y, .1, .0055)], mat="yellow", carry="pocket", ready="A sealed connector, 40 mm across"); fits("CH-879-E", "CH-879-D", "the wires end inside the plug")
 # --- filter drawer, seal --------------------------------------------------------------------------------------------------
 F0, F1 = Dw(.0245), Dw(.0385, .089, .030); y0, y1 = YP+.0015, 1.7900
 add("CH-879-F", "Filter drawer", "drawer", [loft(fl(q, y0), fl(q, y1)) for q in ringof(F0, F1)]+[loft(fl(q, 1.7862), fl(q, y1)) for q in ringof(Dw(.038, .0885, .0295), Dw(.045, .096, .037))], "Slides out of the top, so the filter can be cleaned", "slide", "The bench; at last, the chest's own edge over it", [tuple(.95*c for c in lean)], mat="frame", carry="two-hand", made="aluminium", cut=[loft(fl(q, 1.735), fl(q, 1.775)) for q in [[(m[0]+a, m[1]+b) for m in [((IN_I[2][0]+IN_I[3][0])/2, (IN_I[2][1]+IN_I[3][1])/2)] for a, b in ((-.05, -.06), (.05, -.034), (.05, .02), (-.05, -.006))]]])
 IN = Dw(.0392, .0897, .0307); lift = [tuple(.95*c-(0 if i != 1 else 0) for i, c in enumerate(lean))]
 wy = [tuple(.95*c for c in lean)]
-add("CH-879-G", "Stone mesh", "drawer", [loft(fl(IN, 1.7818), fl(IN, 1.7858))], "Stops stones and birds", "slide", "The drawer's edge", wy, mat="steel", carry="hand", made="woven wire")
+add("CH-879-G", "Stone mesh", "drawer", [loft(fl(IN, 1.7818), fl(IN, 1.7858))], "Stops stones and birds", "slide", "The drawer's edge", wy, mat="dark", carry="hand", made="woven wire")
 add("CH-879-H", "Filter", "drawer", [loft(fl(IN, 1.738), fl(IN, 1.7814))], "Folded paper: stops dust", "slide", "The drawer", wy, mat="ivory", carry="hand", made="folded paper")
 add("CH-879-J", "Wire spring", "drawer", [loft(fl(q, 1.7335), fl(q, 1.7376)) for q in ringof(IN, Dw(.0432, .0937, .0347))], "Springs into the drawer and holds the filter down", "spring wire", "It pushes outwards", wy, mat="yellow", carry="pocket", made="spring wire")
+[fits(n, "CH-879-F", "goes into the drawer from behind, before the drawer slides in") for n in ("CH-879-G", "CH-879-H", "CH-879-J")]
+[fits(n, "CH-858", "turned aside: the vanes swing open to let this past") for n in ("CH-859", "CH-861")]
 add("CH-879-K", "Rubber seal", "seal", [loft(sk(q, .0002), sk(q, .0082)) for q in ringof(mix(.265), mix(.125))], "Presses on the chest's skin, so no air sneaks round the frame", "groove", "Its groove", [tuple(-.05*v for v in N)], mat="rubber", carry="hand", made="rubber")
 
 T = lambda what: f"{what} first."
@@ -257,7 +262,7 @@ for p in list(P):
     if p.pn.startswith("CH-859"): FITS += [(p.pn, f"neighbour {i}", "the nose springs in as it passes the skin's edge") for i in (1, 2, 3, 4)]
 SUB = kit.Sub("intake", "Intake (one of two)", (851, 879), (1.359, 2.181, 1.349, 2.13, 13.499, 14.701), PAGES, P, fits=FITS, fixed=FIXED, mount=[(0, .75, 0)], view=(35, 20), units=2)
 def turning():
-    every = [q for p in P for q in p.placed]; ok = {frozenset(f[:2]) for f in FITS}; bad = set(); base = lambda q: q.key.split("@")[0]
+    every = [q for p in P for q in p.placed]; ok = {frozenset(f[:2]) for f in FITS if not f[2].startswith("turned aside")}; bad = set(); base = lambda q: q.key.split("@")[0]
     def go(move, rest, label):
         for m in move:
             for r in rest:
@@ -273,6 +278,40 @@ def turning():
     near = [q for q in every if q.key not in rot and q.piece.page in ("coils", "case", "ring", "ring-rubbers", "arms", "guard", "motor-shut", "drawer", "plate-runs")]
     for d in range(5, 60, 9): go([Spin(q, fy(0), Y, d) for q in every if q.key in rot], near, f"fan {d} deg")
     print("  Vanes through 70 degrees and the fan through a full turn: "+("clear" if not bad else "")); [print("  FAIL", b) for b in sorted(bad)]; return bad
+def panels(sub, path, groups, across=2, size=(1250, 960)):
+    """One picture from several: (title, view, {part number: offset}). A part number without its @ means every place of it; `out` spreads a ring of pieces away from the middle."""
+    from PIL import Image
+    ims = []
+    for n, (title, view, off, *more) in enumerate(groups):
+        keep = {}; only = set()
+        for p in sub.pieces:
+            o = off.get(p.pn, off.get(kit.short(p.pn)))
+            if o is None: continue
+            only.add(p.pn); keep[p] = p.apart; p.apart = tuple(o(p) if callable(o) else o)
+        im = os.path.join(os.environ.get("TMPDIR", "/tmp"), f"{sub.name}-{n}.jpg"); kit.draw(sub, im, 1, only=only, view=view, size=size, title=title, fit=more[0] if more else .6, extra=more[1] if len(more) > 1 else ()); ims.append(Image.open(im).copy()); os.remove(im)
+        for p, a in keep.items(): p.apart = a
+    w, h = size; pic = Image.new("RGB", (w*across, h*math.ceil(len(ims)/across)), (255, 255, 255))
+    for n, im in enumerate(ims): pic.paste(im, (n % across*w, n//across*h))
+    pic.save(path, quality=82)
+def out(c, r, y=0, ax=(0, 2)):
+    """Offset away from the point c by r, and y along the build direction."""
+    def f(p):
+        q = p.placed[0]; m = [(a+b)/2 for a, b in zip(q.lo, q.hi)]; d = [m[i]-c[i] if i in ax else 0 for i in range(3)]; k = r/max(1e-6, math.hypot(*d)); return [d[i]*k+(y if i == 1 else 0) for i in range(3)]
+    return f
+def pictures():
+    c, f = (1.77, 2, 14.1), (FX, 0, FZ); B = lambda y, x=0, z=0: (x, y, z); fold = lambda s: V.vec(*s)
+    panels(SUB, os.path.join(kit.HERE, "intake-apart.jpg"), [
+        ("1  Ochre frame and vanes, seen from behind", (215, 18), {**{n: out(c, .07, .30) for n in RAILS}, "CH-879-K": B(.17), "CH-852": out(c, .07, .08), **{p.pn: out(c, .07, 0) for p in P if p.pn.startswith("H-06012@frame")}, "CH-853": B(-.02, 0, -.06), "H-06030@straps0": B(-.02, 0, .02),
+            "CH-854-A": B(-.02, 0, -.17), "CH-855": lambda p: B(-.02, 0, -.09) if "@b" in p.pn else B(-.02, 0, .10), "CH-857@0": B(-.10, 0, -.04), "CH-857@1": B(-.10, 0, -.04), "CH-857@2": B(-.10, 0, -.04), "CH-858": B(-.02), "CH-854-B": B(-.02, 0, .17), "H-06050@vane-railb0": B(-.14, 0, -.17), "H-06050@vane-railb1": B(-.14, 0, -.17), "H-06050@vane-topt0": B(-.14, 0, .17), "H-06050@vane-topt1": B(-.14, 0, .17)}),
+        ("2  Box, catches and the vanes' drive, seen from behind", (215, 18), {**{n: out(c, .20) for n in WALLS}, "CH-859": out(c, .02), "CH-860": out(c, -.02), "CH-861": out(c, -.06), "CH-862": B(-.02, .12), "CH-863": B(-.02, .22, .03), "H-06050@vane-motorw0": B(-.02, .30), "H-06050@vane-motorw1": B(-.02, .30), "H-06050@vane-motorm0": B(-.02, .33, .03), "H-06050@vane-motorm1": B(-.02, .33, .03), "CH-857@m": B(-.02, .22, -.04), "CH-857@0": B(.10), "CH-857@1": B(.10), "CH-857@2": B(.10), "CH-864": B(-.08, 0, -.12), "D-08020": B(-.08, 0, -.05), "P-02016": B(-.08, 0, -.17),
+            "CH-866": B(-.30), "CH-865": B(-.44), "H-06030@plate-runsr00": B(-.52), "H-06030@plate-runsr01": B(-.52), "H-06030@plate-runsr10": B(-.52), "H-06030@plate-runsr11": B(-.52), "CH-867": B(-.62), "W-08": B(-.68), "N-08": B(-.72)}, .66, [([polar(.196, a, PL0-.442) for a in range(0, 360, 12)], (34, 34, 36))]),
+        ("3  Fan and its motor, seen from in front", (42, 16), {"CH-879-B": B(-.62), "CH-877": B(-.36), "H-06020": B(-.42), "CH-873@r": B(-.29), "R-20@drum": B(-.21), "CH-876": B(-.18), "CH-875@d": B(-.12, 0, .07), "CH-874": B(-.02), "CH-870": B(.12), "CH-871": out(f, .05, .12), "CH-873@f": B(.17), "CH-872": B(.24), "CH-879-A": out(f, .05, .28), **{p.pn: out(f, .10, .28) for p in P if p.pn.startswith("H-06012@arms")}, **{p.pn: out(f, .05, .20) for p in P if p.pn.startswith("H-06030@arms")},
+            "R-20@hub": B(.36), "CH-875@h": B(.38, 0, .07), "CH-878-A": B(.46), "CH-878-B": out(f, .07, .46), "CH-878-C": B(.60), "H-08030": B(.68), "CH-869": out(f, .02, .92), "CH-868": B(1.02), "H-06016": B(.94)}, .66),
+        ("4  Filter drawer; pipe and plug", (215, 18), {"CH-879-F": B(0), "CH-879-G": B(-.14), "CH-879-H": B(-.24), "CH-879-J": B(-.34), "CH-879-C": B(-.10, .16, -.12), "CH-879-D": B(-.10, .16, -.22), "CH-879-E": B(-.20, .16, -.12)}, .5)])
+    kit.draw(SUB, os.path.join(kit.HERE, "intake-together.jpg"), 0, names=False, size=(1100, 900), view=(28, 14))
+    a, b = os.path.join(os.environ.get("TMPDIR", "/tmp"), "a.jpg"), os.path.join(kit.HERE, "intake-together.jpg"); from PIL import Image
+    kit.draw(SUB, a, 0, names=False, size=(1100, 900), view=(222, 20), title="and from behind"); w = Image.new("RGB", (2200, 900)); w.paste(Image.open(b), (0, 0)); w.paste(Image.open(a), (1100, 0)); w.save(b, quality=84); os.remove(a)
 if __name__ == "__main__":
     print(f"fan centre {FX:.3f}, {FZ:.3f}, room {FR:.3f}; vane {LEN:.3f} long"); kit.check(SUB) if "quick" in sys.argv else None; turning()
+    if "draw" in sys.argv: pictures(); sys.argv.remove("draw")
     if "quick" not in sys.argv: kit.main(SUB)
