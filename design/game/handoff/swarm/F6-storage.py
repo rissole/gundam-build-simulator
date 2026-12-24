@@ -225,12 +225,12 @@ def walks():
 
 def sight():
     """From where a standing eye reads the second header (at the old wall line) under the first one."""
-    lo, hi = HALL["header"]; eye = f3.EYE; z2 = WALL
+    lo, hi = HALL["header"]; eye = f3.EYE; z2 = round(MOUTH-9*COL-.04, 2)
     ok = []
     for k in range(1, 200):
         z = MOUTH+.1*k; under = eye+(lo-eye)*(z-z2)/(z-MOUTH)      # ray under the first header's lower edge
         if under >= lo+.33+.1: ok.append(z)                        # clears the title line's top
-    print(f"SIGHT  second header at z {z2}: its title shows whole under the first header from the aisle itself out to z {max(ok):.1f} ({max(ok)-MOUTH:.1f} m in front of the shelving)" if ok else "SIGHT none")
+    print(f"SIGHT  second header at z {z2} (where the new half starts): its title shows whole under the first header from the aisle itself out to z {max(ok):.1f} ({max(ok)-MOUTH:.1f} m in front of the shelving)" if ok else "SIGHT none")
 
 
 # ------------------------------------------------------------------ crane trips
@@ -386,7 +386,7 @@ def svg():
     text(V, 0, -10, "the wall behind the hall", "#666"); text(V, 18.6, -9.3, "arm deliveries", "#666"); text(V, -7, 24.6, "chest, core, backpack", "#666"); text(V, -7.5, 4.4, "", "#666")
     V = view(520, 60); box(V, i, "#fafafa", "#222", 2); x0, x1 = HALL["hall"]["x0"], HALL["hall"]["x1"]
     box(V, (x0-.3, x1+.3, END(DEEP)-.3, WALL), "#eef4ef", "#222", 2); hall(V, True)
-    o.append('<text x="530" y="24" font-size="16" font-weight="bold">After: the same hall, 12.8 m deeper; armour where the crane reaches</text>')
+    o.append('<text x="530" y="24" font-size="16" font-weight="bold">After: hall 12.8 m deeper, armour under the crane</text>')
     use = homes(DEEP, 1)[0]
     for n, a in AISLE.items():
         cells = [c[2:] for c in deep_columns(n)]+[(round(a["x1"]-.1-.85*(k+1), 2), round(a["x1"]-.1-.85*k, 2), END(DEEP), END(DEEP)+UNIT) for k in range(BACK)]
@@ -406,7 +406,7 @@ def svg():
     for p in THIGH.values(): b = placed(p, THIGH_BOX); box(V, (b[0], b[1], b[4], b[5]), "#2f6f5e", "#123", .8)
     tone = dict(torso="chest", arms="arms", pauldrons="arms", head="head")
     for s, q, _ in ROWS: box(V, q, FILL[tone[s]]+"99", FILL[tone[s]], 1.2, "4 2")
-    for k, q in STANDS.items(): box(V, q, "none", FILL[k], 1.6); text(V, (q[0]+q[1])/2, (q[2]+q[3])/2+.3, "finished "+k, size=10)
+    for k, q in STANDS.items(): box(V, q, "none", FILL[k], 1.6); text(V, (q[0]+q[1])/2, (q[2]+q[3])/2+.3, k, size=10)
     text(V, 21.9, 22.3, "front thigh plates", "#2f6f5e", size=10)
     S = lambda x, y: (round(10+(x+22.6)*K*1.45, 1), round(1010-y*K*1.45, 1)); P = K*1.45
     def bar(z0, z1, y0, y1, fill, stroke="#777", w=.8, dash=""): a, b = S(z0, y1); o.append(f'<rect x="{a}" y="{b}" width="{round((z1-z0)*P, 1)}" height="{round((y1-y0)*P, 1)}" fill="{fill}" stroke="{stroke}" stroke-width="{w}"'+(f' stroke-dasharray="{dash}"' if dash else "")+"/>")
@@ -415,7 +415,7 @@ def svg():
     bar(-22.6, 21, -.25, 0, "#bbb"); bar(END(DEEP)-.3, END(DEEP), 0, 3.4, "#888"); bar(END(DEEP)-.3, WALL-.3, 3.4, 3.65, "#888"); bar(WALL-.3, WALL, 3.2, 9.5, "#888")
     bar(MOUTH-7.2, MOUTH, 0, 2.1, FILL["legs"]); bar(END(DEEP), MOUTH-7.2, 0, 2.1, "#cfe6dd", FILL["legs"], 1.4)
     for name in ("outer shell", "engine cradle LG-440"): b = placed(*TOPS[name][:2]); bar(b[4], b[5], max(b[2], 2.15), b[3], "#2f6f5e")
-    for z in (MOUTH-.08, WALL): bar(z, z+.08, 2.4, 2.9, "#123", "#123")
+    for z in (MOUTH-.08, MOUTH-9*COL-.08): bar(z, z+.08, 2.4, 2.9, "#123", "#123")
     bar(10.2, 18.5, 0, 2.6, "#dcdcdc", "#aaa"); bar(6.8, 7.95, 0, 6.4, "#e6e6e6", "#aaa"); bar(12, 15, 7.0, 8.2, "none", "#2f6f5e", 1.4, "5 3")
     note(-15, 1, "new half, hand parts"); note(-4.7, 1, "today's shelves"); note(-3.6, 4.6, "crane armour on top"); note(14.3, 1.2, "leg rig"); note(13.5, 8.6, "crane crosses at 7.1 to 7.7 m"); note(-15, 2.85, "roof 3.4 m, own lamps"); note(-8.3, 5, "wall above the opening", "end")
     head = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1030 1025" font-family="sans-serif" font-size="11"><rect width="1030" height="1025" fill="#fff"/>'
