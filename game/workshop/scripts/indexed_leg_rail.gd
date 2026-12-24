@@ -879,7 +879,7 @@ func _ready_error(action: String) -> String:
 ## walkways: its holes are reached only from a HIGH one, and the player gets up there only
 ## by riding it.
 func _rear_load_waits() -> bool:
-	return _crane().attached_count()==0 and _crane().tasks.values().any(func(task):return task.get("leg_pose","")=="rear_up" and not str(game.model.assemblies[task.owner].slots[task.slot]).is_empty() and not game.model.milestone(task.owner,task.secured.milestone))
+	return _crane().tasks.values().any(func(task):return task.get("leg_pose","")=="rear_up" and not str(game.model.assemblies[task.owner].slots[task.slot]).is_empty() and not game.model.milestone(task.owner,task.secured.milestone)) and _crane().attached_count()==0
 
 func action_error(action: String) -> String:
 	if action.begins_with("kit:"):return kit_error(action.trim_prefix("kit:"),0) if kit!=null and kit.specs.has(action.trim_prefix("kit:")) else "Unknown leg rig control."
