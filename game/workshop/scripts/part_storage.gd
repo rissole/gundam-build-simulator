@@ -177,7 +177,9 @@ func _bin(parent: Node3D, family: String, section: String, at: Vector3, width: f
 		_collision(bin,Vector3(0,-.02,.01),size)
 		game.box(bin,Vector3(0,-.02,.01),size,steel)
 		var prop := _display(bin,kind,family)
-		if column_type=="P":_panel_rail(bin,prop,size.x)
+		if column_type=="P":
+			_panel_rail(bin,prop,size.x)
+			bin.set_meta("stands",(prop.transform*prop.mesh.get_aabb()).end.y)
 	_label(bin,kind,family,width,drawer,colours[section],compact)
 
 func _display(bin: Node3D, kind: String, family: String) -> MeshInstance3D:

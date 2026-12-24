@@ -149,8 +149,6 @@ static func _apply_hip(data: Dictionary, content: Dictionary) -> void:
 	content.equipment.hip_rig = hip.equipment
 	content.equipment.parts.merge(hip.crane_parts,true)
 
-## Leg armour fitted by hand and by crane: its plates, their bolts, the crane
-## plate's stand and the left leg's added slots and pages.
 ## The left shin's socket, harness and clamps (tools/author_leg_wiring.py).
 static func _apply_leg_wiring(data: Dictionary, content: Dictionary) -> void:
 	var wiring: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LEG_WIRING))
@@ -159,6 +157,8 @@ static func _apply_leg_wiring(data: Dictionary, content: Dictionary) -> void:
 	content.parts.append_array(wiring.items)
 	content.equipment["shin_latches"] = wiring.latches
 
+## Leg armour fitted by hand and by crane: its plates, their bolts, the crane
+## plate's stand and the left leg's added slots and pages.
 static func _apply_leg_armour(data: Dictionary, content: Dictionary) -> void:
 	var armour: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LEG_ARMOUR))
 	apply_definitions(data,armour)

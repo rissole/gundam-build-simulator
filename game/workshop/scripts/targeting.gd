@@ -65,7 +65,7 @@ func update_target() -> void:
 				candidates.append({"type":"mount","owner":owner,"build":held,"mount":sid,"point":game.mount_point(sid,owner,held),"radius":0.30})
 
 	for kind in game.bins:
-		var point: Vector3 = game.bins[kind].global_transform*Vector3(0,0.13,0.27)
+		var point: Vector3 = game.bins[kind].global_transform*Vector3(0,_bin_height(game.bins[kind]),0.27)
 		if game.camera.global_position.distance_squared_to(point) <= game.SNAP_DISCOVERY_RANGE*game.SNAP_DISCOVERY_RANGE:
 			candidates.append({"type":"bin","kind":kind,"point":point,"radius":0.35})
 	for uid in game.loose:
@@ -127,9 +127,13 @@ func update_target() -> void:
 	if chosen >= 0:
 		for entry in scored:
 			if entry.candidate.type == "component" and not (precise_snap and entry.candidate.get("discovery_only",false)):scored[chosen].score = minf(scored[chosen].score,entry.score)
+	# A small control on the work itself, aimed at, beats a connection the aim
+	# misses: a harness latch still answers with bolts for elsewhere in the hand.
+	var control_aimed := scored.any(func(entry):return entry.candidate.get("on_work",false))
 	for i in scored.size():
 		var entry: Dictionary = scored[i]
 		var candidate: Dictionary = entry.candidate
+		if control_aimed and candidate.type in ["component","mount"] and candidate.get("discovery_only",false):continue
 		if precise_snap and candidate.get("discovery_only",false):continue
 		if candidate.type == "component" and i != chosen:continue
 		# Connection feedback and whole-assembly pickup describe the same object.
@@ -183,6 +187,17 @@ static func connection_rank(aimed: bool, ready: bool, cued: bool, meant: bool) -
 	if aimed and cued:return 1
 	if meant:return 2
 	return 3 if aimed else 4
+
+## How high up a bin is aimed at: its board, or on a rack whose part stands on
+## the floor deck, wherever along the part the player looks.
+func _bin_height(bin: Node3D) -> float:
+	var top: float = bin.get_meta("stands",0.0)
+	if top <= .13:return .13
+	var to_bin: Transform3D = bin.global_transform.affine_inverse()
+	var eye: Vector3 = to_bin*game.camera.global_position
+	var way: Vector3 = to_bin.basis*-game.camera.global_basis.z
+	if way.z > -.01 or eye.z <= .27:return .13
+	return clampf(eye.y+way.y*(.27-eye.z)/way.z,.13,top)
 
 ## Component candidates come only from owners this pass keeps: fixed/mounted
 ## builds always, a loose workpiece's connections only with a part selected.

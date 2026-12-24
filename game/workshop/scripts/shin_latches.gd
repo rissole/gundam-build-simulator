@@ -67,7 +67,7 @@ func controls() -> Array[Dictionary]:
 	for id in specs:
 		if not fitted(id) or not str(game.model.assemblies[specs[id].owner].parent).is_empty():continue
 		result.append(control_entry(nodes[id].lever,id,"Harness clamp latch: "+("Open" if shut[id] else "Close"),.045,
-			{"point":latch_point(id),"allowed":_leg_bodies(specs[id].owner)}))
+			{"point":latch_point(id),"on_work":true,"allowed":_leg_bodies(specs[id].owner)}))
 	return result
 
 func action_error(action: String) -> String:

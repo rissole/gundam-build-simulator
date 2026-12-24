@@ -34,6 +34,12 @@ func wire() -> void:
 	expect(not latches.action_error("clamp_1").is_empty(),"a latch waits for its bolt: "+latches.action_error("clamp_1"))
 	for n in [1,2,3,4]:
 		if not await hardware("clamp_%d"%n,1):return
+		if n==1:
+			# Bolts for the other clamps still in the hand don't take the aim off a latch.
+			game.model.stock_pocket("h-12030");await frames(2)
+			driver.select_kind("h-12030");await frames(2)
+			expect(game.model.selected_kind()=="h-12030","bolts for the next clamp are selected")
+			if not await press("clamp_1",true):return
 	var body: Array=game.assembly_node(LEG).get_children().filter(func(node):return node is MeshInstance3D and node.get_meta("slot_id","")=="clamp_1")
 	expect(body.size()==1 and str(body[0].get_meta("visual_model","")).ends_with(".body"),"the fitted clamp draws its body, and the latch swings apart from it: "+str(body.map(func(node):return node.get_meta("visual_model",""))))
 	for n in [1,2,3,4]:
