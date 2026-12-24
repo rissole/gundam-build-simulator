@@ -10,7 +10,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | C1 crane names the part to fit first | Integration | written: `git revert 27bb3b49` brings it back. Blocked: touching `service_crane.gd` makes the review job check 15 stages, over its 20-minute limit, and the chest and backpack stages fail its reach checks on main too | `1a30b475` | those two stages fixed, or gone with F4 |
 | F1 [upper-body interfaces](../../../torso/upper-body-interfaces.md) | Build Sequence | **on main** (batch 1) | `9a8e15c3` | |
 | F2 chest concept sheets | Look | user: "Chest 1B", 3.8 m deep; belly plates A and vents A stand. Side views of the sheets are out of date | `f86154c5` | T1 |
-| [T1](T1.md) chest at 3.8 m deep: shared numbers | Build Sequence | running on `swarm/T1` | | |
+| [T1](T1.md) chest at 3.8 m deep: shared numbers | Build Sequence | done: Y -1.50..+2.30, frame, cockpit, dock, shoulders and waist joint unmoved; fixes being rechecked. Look's three pages, `final-assembly-plan.md` and the mannequin still say 2.85 m | `6a9ba3b4` | |
+| [CH1](CH1.md) how the chest is built, rig and controls | Build Sequence | running on `swarm/CH1` | | then the user's page |
 | [BP1](BP1.md) heroic backpack: tall boosters, folding wings, one big engine | Look | guides and tasks done; three image runs going, one at a time; then a fresh Look lead judges, then the user's page | `3ce13756` | |
 | F3 [space study](F3-space.md) | Workshop | **on main** (batch 1) | `9a8e15c3` | |
 | F5 where the rest of the parts go | Workshop | closed: the user rejected refilling. Counts reused by F6 | `d44b95c0` | |
