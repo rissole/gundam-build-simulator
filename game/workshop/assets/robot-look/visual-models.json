@@ -2353,10 +2353,10 @@
    "W-24__060": "new part"
   },
   "knee-left": {
-   "H-12050__001": "game uses the older leg part LG-H12050__001, 0.12 m away",
-   "H-12050__002": "game uses the older leg part LG-H12050__001, 0.12 m away",
-   "W-12__001": "game uses the older leg part LG-W12__001, 0.12 m away",
-   "W-12__002": "game uses the older leg part LG-W12__001, 0.12 m away"
+   "H-12050__001": "game uses the older leg part LG-H12050__001, 0.10 m away",
+   "H-12050__002": "game uses the older leg part LG-H12050__001, 0.10 m away",
+   "W-12__001": "game uses the older leg part LG-W12__001, 0.10 m away",
+   "W-12__002": "game uses the older leg part LG-W12__001, 0.10 m away"
   }
  }
 }

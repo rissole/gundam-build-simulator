@@ -58,8 +58,8 @@ Fasteners also have `seat` and `axis` (= `withdrawal`).
 
 | Part | Dimensions | Comes off |
 | --- | --- | --- |
-| LG-250-L | X -0.230…0.070, Y 0.4905-0.690, Z 8.100-8.420. Four Ø0.026 holes at X -0.205, 0.045, Z 8.125, 8.395, through corner feet; seats Y 0.532. One Ø0.070 port in front at (-0.080, 8.300) in X, Z. Pipes: the first part of `503a`, `503b`, `510` to Y 0.150 on the inner side, and of `501a`, `501b` to Y 0.290, each ending in a Ø0.034 socket, 0.040 long | +Y |
-| LG-255 | `255_parked`, a ribbed sleeve Ø0.050; plug Ø0.066 × 0.070 at the block, capped socket at the free end, Ø0.057 at most | +Y 0.025, +Z 0.26, then +Y: its tail hangs behind the block's pipes. Goes on after both clips |
+| LG-250-L | X -0.230…0.070, Y 0.4905-0.690, Z 8.030-8.350. Four Ø0.026 holes at X -0.205, 0.045, Z 8.055, 8.325, through corner feet; seats Y 0.532. One Ø0.070 port in front at (-0.080, 8.230) in X, Z. Pipes: the first part of `503a`, `503b`, `510` to Y 0.150 on the inner side, and of `501a`, `501b` to Y 0.290, each ending in a Ø0.034 socket, 0.040 long | +Y |
+| LG-255 | `255_parked`, a ribbed sleeve Ø0.050; plug Ø0.066 × 0.070 at the block, capped socket at the free end, Ø0.057 at most | +Y 0.025, +Z 0.33, then +Y: its tail hangs behind the block's pipes. Goes on after both clips |
 | LG-256 | Foot X 0.130-0.230, Y 0.1605-0.180, 0.040 high; Ø0.014 holes at X 0.150, 0.210; a hook round the sleeve, open to +Y between the bolts | +Y |
 | LG-500 | X ±0.145, Y -0.435…-0.3605, Z 6.750-7.095. Ø0.014 holes at X ±0.110, Z 6.790, 6.990; seats Y -0.380 in open corner notches. Ports: +X face, `501` ends; both X faces, `502` starts | -Y |
 | LG-501-L | The rest of `501a`, `501b` | (0.707, -0.707, 0) |
