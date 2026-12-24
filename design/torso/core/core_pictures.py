@@ -63,9 +63,10 @@ class View:
 
 B, T, L = K.BOTTOM, K.SEAM_TOP, K.SEAM_LOW
 def bottom(v, d=(0, 0, 0)):
-    v.ring(K.RI, K.R, K.Z0, K.Z1, SHELL, 270-B, 270+B, d); v.ring(.0, K.LIP, K.Z0, K.Z0+.03, SHELL, 150, 390, d); v.ring(0, .09, 12.35, K.Z0, METAL, d=d)
+    v.ring(K.RI, K.R, K.Z0, K.Z1, SHELL, 270-B, 270+B, d); v.ring(.0, K.LIP, K.Z0, K.Z0+.03, SHELL, 150, 390, d); v.ring(0, .09, 12.35, K.Z0, METAL, d=d); v.ring(K.LIP, K.RI, K.Z1-.03, K.Z1, SHELL, 270-B, 270+B, d)
+    for z in K.COILS: v.ring(K.LIP, K.RI, z-.07, z+.07, SHELL, 232, 308, d)
     for a, w in ((225, 2.6), (315, 3.9)): v.ring(K.R, .447, K.Z0, K.Z1, METAL, a-w, a+w, d, lines=False)
-def panel(v, a0, a1, d=(0, 0, 0)): v.ring(K.RI, K.R, K.Z0, K.Z1, SHELL, a0, a1, d); v.ring(K.LIP, K.RI, K.Z0, K.Z0+.03, SHELL, a0, a1, d)
+def panel(v, a0, a1, d=(0, 0, 0)): v.ring(K.RI, K.R, K.Z0, K.Z1, SHELL, a0, a1, d); [v.ring(K.LIP, K.RI, z, z+.03, SHELL, a0, a1, d) for z in (K.Z0, K.Z1-.03)]
 def quarters(v, d=(0, 0, 0), apart=0):
     for a in (0, 90, 180, 270):
         o = (d[0]+apart*math.cos(math.radians(a)), d[1]+apart*math.sin(math.radians(a)), d[2])
@@ -73,14 +74,14 @@ def quarters(v, d=(0, 0, 0), apart=0):
         x, y = .445*math.cos(math.radians(a)), .445*math.sin(math.radians(a)); v.ring(0, .016, K.Z2, K.Z2+.015, PAD, d=(o[0]+x, o[1]+y, o[2]))
 def coil(v, z, d=(0, 0, 0)): v.ring(*K.COIL[:2], z-.06, z+.06, COPPER, d=d)
 def leads(v, d=(0, 0, 0)):
-    for z in K.COILS: v.ring(.30, .36, z-.30 if z > 12.95 else K.Z0+.05, z+.02, LEAD, 41, 49, d)
+    for z in K.COILS: v.ring(.30, .36, z-.25 if z > 12.95 else K.Z0+.05, z+.02, LEAD, 41, 49, d)
 def heart(v, back=K.HEART_IN, d=(0, 0, 0), apart=0, pins=True, turn=0):
     z = back-K.HEART[1]; v.ring(0, .18, z, z+.22, METAL, d=(d[0], d[1], d[2]-apart)); v.ring(0, .175, z+.22, z+1.02, GLOW, d=d, glow=True)
     e = (d[0], d[1], d[2]+apart); v.ring(0, .18, z+1.02, back, METAL, d=e)
     for a in range(0, 360, 60) if pins else (): v.ring(.05, .40, back, back+.03, MOVE, a+turn-(3), a+turn+3, e)
     if not pins: v.ring(.0, .15, back, back+.035, MOVE, d=e)
 def pads(v, d=(0, 0, 0)):
-    for a in (T, 180-T): v.ring(K.R, .455, 12.75, 12.95, PAD, a-9, a+9, d)
+    for a in (T, 180-T): v.ring(K.R, .455, 12.75, 12.95, PAD, a-7.5, a+7.5, d)
 def rearpad(v, d=(0, 0, 0)): v.box((AX+d[0], AY+.255+d[1], K.Z2+.02+d[2]), (.08, .105, .01), PAD)
 def rig(v, jaws, core_only=False):
     for i, c, h, a in K.rig(jaws):
@@ -114,11 +115,11 @@ def apart():
     o += label(v, (AX+.16+.24, AY+.42+.24, 12.75), 1010, 310, "Leads ×4", "carry its power to the nose")
     o += label(v, (AX, AY+.05+.2, 12.03), 1010, 390, "Nose cover", "closes over the leads")
     o += label(v, (AX, AY-.35, 12.36), 1010, 470, "Bottom shell", "rails underneath, nose plug in front")
-    o += label(v, (AX+1.35+.42, AY-.65, 12.9), 860, 775, "Near panel", "closes your side")
+    o += label(v, (AX+1.35+.42, AY-.65, 12.9), 1000, 775, "Near panel", "closes your side")
     o += label(v, (AX, AY+.60+.25, 14.77), 300, 95, "Rear lifting pad", "stops the lock ring turning back", "end")
-    o += label(v, (AX+.3, AY-.05-.3, 14.70), 590, 740, "Rear ring, four quarters", "bolts the core to the chest", "end")
+    o += label(v, (AX+.3, AY-.05-.3, 14.70), 640, 755, "Rear ring, four quarters", "bolts the core to the chest", "end")
     o += label(v, (AX, AY+.13, 15.7), 300, 285, "Heart", "makes the power", "end")
-    o += label(v, (AX+.15, AY-.30, 16.68), 290, 740, "Lock ring", "part of the heart; a quarter turn", "end")
+    o += label(v, (AX+.15, AY-.30, 16.68), 150, 755, "Lock ring", "part of the heart; a quarter turn")
     save("core-apart.svg", 1300, 815, o)
 
 def build():
@@ -131,6 +132,7 @@ def build():
         if i in (1, 2, 3):
             for z in K.COILS: coil(v, z)
             leads(v)
+        if i: v.ring(0, K.LIP, K.Z0, K.Z0+.03, SHELL, 30, 150)
         if i == 2: heart(v, 14.62); top = person(v, 4.6, 14.35, (AX+.4, AY, 14.64))+arrow(v.p((3.9, .62, 15.1)), v.p((3.9, .62, 14.2)))
         if i == 3:
             heart(v, 14.12, turn=20); top = person(v, 3.6, 15.15, (AX+.2, AY+.34, 14.2)); q = [v.p((AX+.52*math.cos(math.radians(a)), AY+.52*math.sin(math.radians(a)), 14.2)) for a in range(200, 100, -8)]
@@ -144,7 +146,7 @@ def build():
     save("core-build.svg", 1300, 766, cards+o)
 
 def choices():
-    o = ""; sets = [(0, "A  Clamps turn aside (recommended)", "Nothing over the core; the lid drops straight in"), (1, "B  Clamps only rise, as today", "Arms hang over the work; the lid slides in below them"),
+    o = ""; sets = [(0, "A  Clamps turn aside (recommended)", "Nothing over the core; the lid drops straight in"), (1, "B  Clamps only rise, as today", "Lid slides in below; the lifted core passes through the arms"),
                     (2, "A  The core stays still (recommended)", "You turn the heart to lock it"), (3, "B  The core rolls", "Ring and rollers added to the rig; every bolt turns to you")]
     for i, name, note in sets:
         cx, cy = 330+i%2*640, 270+i//2*450; v = View(cx-20, cy+22, 124, az=40, el=24, arc=15, step=.3); top = ""

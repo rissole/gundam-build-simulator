@@ -19,6 +19,7 @@ LIP = .30                                                  # shell ends turn in 
 COILS = (12.90, 13.22, 13.54, 13.86); COIL = (.19, .30, .12)
 BORE = .19; HEART = (.18, 1.30); HEART_IN = 14.10          # radius, length; back end when home
 PUSH = .80
+PAD_W, PAD_R = .11, .455                                   # front lifting pads: width across the seam, outer radius
 PROUD = .06                                                # the lid rests this high until pressed
 JAW_LIFT, POST = .25, 2.70                                 # today's clamp stroke; the clamp posts' x
 SHELF = {"large": (1.70, .75, .60), "medium": (.78, .60, .50), "small": (.55, .37, .28)}
@@ -61,11 +62,12 @@ def sector(r0, r1, z0, z1, a0=None, a1=None, dy=0):
     return inside
 
 def shell(a0, a1, dy=0):
-    a, b = sector(RI, R, Z0, Z1, a0, a1, dy), sector(LIP, R, Z0, Z0+.03, a0, a1, dy)
-    return lambda q: a(q) or b(q)
+    s = [sector(RI, R, Z0, Z1, a0, a1, dy)]+[sector(LIP, R, z, z+.03, a0, a1, dy) for z in (Z0, Z1-.03)]     # rims at both ends
+    return lambda q: any(k(q) for k in s)
 def bottom():
     s, w = shell(270-BOTTOM, 270+BOTTOM), sector(-1, LIP, Z0, Z0+.03)
-    return lambda q: s(q) or (w(q) and q[1]-AY < .15)
+    slots = [sector(LIP, RI, z-.07, z+.07, 232, 308) for z in COILS]                                        # the coils sit in these
+    return lambda q: s(q) or (w(q) and q[1]-AY < .15) or any(k(q) for k in slots)
 near = lambda: shell(SEAM_LOW, SEAM_TOP)
 far = lambda: shell(180-SEAM_TOP, 180-SEAM_LOW)
 lid = lambda dy=0: shell(SEAM_TOP, 180-SEAM_TOP, dy)
@@ -121,21 +123,25 @@ def panel_points(a0, a1):
     for i in range(n+1):
         a = a0+.6+(a1-a0-1.2)*i/n
         for z in [Z0+.015+(Z1-Z0-.03)*k/32 for k in range(33)]: pts += [(a, R-.002, z), (a, RI+.002, z)]
-        pts += [(a, r, Z0+.015) for r in (LIP+.003, .34, .38)]
+        pts += [(a, r, z) for r in (LIP+.003, .34, .38) for z in (Z0+.015, Z1-.015)]
     return pts
 
 def main():
     aside, up, down = rig("aside"), rig("up"), rig("down")
     ok = lambda c: "ok " if c else "NO "
     print("ANGLES bottom shell %.1f deg; three panels %.1f deg each; seams %.1f and +%.1f deg from level" % (2*BOTTOM, PANEL, SEAM_LOW, SEAM_TOP))
-    print("DOCK (robot Y)  body %.2f..%.2f, flange %.2f..%.2f; body dia %.2f, flange %.2f, nose to +0.65: all as the interface table" % (13-Z1, 13-Z0, 13-Z2, 13-Z1, 2*R, 2*RF))
+    w = math.degrees(PAD_W/2/R); print("DOCK, against upper-body-interfaces.md and the receiving ring in author_core.py")
+    for name, ours, wanted in (("body back", 13-Z1, -1.03), ("body front", 13-Z0, .57), ("body dia", 2*R, .84), ("flange back", 13-Z2, -1.14), ("flange dia", 2*RF, .94), ("nose tip", 13-12.35, .65), ("rear pad", 13-Z2-.02, -1.16)):
+        print("  %s%-12s %+.2f (table %+.2f)" % (ok(abs(ours-wanted) < .0005), name, ours, wanted))
+    print("  %sfront pads span %.1f..%.1f deg at radius %.3f (ring cut away 35..55 deg to 0.495)" % (ok(SEAM_TOP-w > 35 and SEAM_TOP+w < 55 and PAD_R < .495), SEAM_TOP-w, SEAM_TOP+w, PAD_R))
+    print("  %srails to radius 0.447 (ring cut away to 0.477); shell %.3f in a 0.425 ring" % (ok(R < .425), R))
     s = lambda r, a: 2*r*math.sin(math.radians(a))
     one = R-LIP*math.cos(math.radians(PANEL/2)); stack = one+2*(R-LIP+.005)
     parts = [("bottom shell with nose", "large", (Z1-12.35, s(R, BOTTOM), .15+.447)), ("panel x3, nested", "large", (Z1-Z0, s(R, PANEL/2), stack)),
              ("coil x4, two boxes of two", "medium", (.60, .60, 2*COIL[2])), ("rear ring quarter x4, stacked", "medium", (s(RF, 45), RF-BORE*math.cos(math.radians(45)), 4*(Z2-Z1))),
              ("heart cell", "medium", (.78, .36, .36)), ("heart lock end, pins folded", "small", (.36, .36, .28)), ("heart contact end", "small", (.36, .36, .24)),
              ("lead x4", "small", (.34, .08, .08)), ("nose cover", "small", (2*math.sqrt(LIP**2-.15**2), .15, .03)),
-             ("front lifting pad x2", "small", (.20, .15, .05)), ("rear lifting pad", "small", (.22, .16, .02)), ("bolt x20", "small", (.06, .03, .03))]
+             ("front lifting pad x2", "small", (.20, PAD_W, .05)), ("rear lifting pad", "small", (.22, .16, .02)), ("bolt x20", "small", (.06, .03, .03))]
     print("SHELVES")
     for name, size, d in parts:
         fit = all(a <= b+1e-6 for a, b in zip(sorted(d), sorted(SHELF[size])))
@@ -155,20 +161,23 @@ def main():
     top = [B, F, E, N, H, ("near panel", near())]+C
     print("WAYS IN (sampled points)")
     print("  far panel, straight in from the west:", hits(fp, line(-1.2, 0, 0), [B], aside))
-    print("  far panel, across the empty bottom shell from the east:", hits(fp, [(x, .03, .04) for x, _ in line(1.8, 0, 0)]+[(0, .03-.005*k, .04) for k in range(7)]+[(0, 0, .04-.005*k) for k in range(9)], [B], aside), "(4 cm to the rear, then forward; the rear ring goes on after it)")
+    print("  far panel, across the empty bottom shell from the east:", hits(fp, [(x, .09, .04) for x, _ in line(1.8, 0, 0)]+[(0, .09-.005*k, .04) for k in range(19)]+[(0, 0, .04-.005*k) for k in range(9)], [B], aside), "(9 cm up and 4 cm to the rear, then down and forward; the rear ring goes on after it)")
     print("  near panel from the east:", hits(np_, line(1.2, 0, 0), [B, F, E, N, H]+C, aside))
     print("  lid straight down, clamps aside:", hits(lp, fall(.80, PROUD), top, aside), "| clamps only raised:", hits(lp, fall(.80, PROUD), top, up))
     print("  lid slid in from the east under raised clamps, 0.10 m up, then down:", hits(lp, line(1.4, 0, .10)+fall(.10, PROUD), top, up))
     print("  lid pressed home:", hits(lp, fall(PROUD, 0), top, []))
+    drum = [(a, r, z) for a in range(0, 360, 6) for r, z in [(R, Z0+.05+.1*k) for k in range(16)]+[(RF, Z1+.05)]]
+    for name, b in (("clamps aside", aside), ("clamps only raised", up)): print("  finished core lifted straight up, %s:" % name, hits(drum, fall(.002, 1.2), [], [x for x in b if "jaw" in x[0]]))
     start = HEART_IN+PUSH; print("  heart: %.2f m push; offered up with %.2f m inside, through %d coil; bore gap %.0f mm; on a bench it reaches %.2f m from its middle (long hold 0.80)" % (PUSH, Z2-(start-HEART[1]), sum(z > start-HEART[1] for z in COILS), 1000*(BORE-HEART[0]), math.hypot(HEART[1]/2, .20)))
     spots = stands(aside); base = [bottom(), far(), rear(), *coils()]; shut = base+[near(), lid(), heart()]
     rows = [("far panel bolt, from inside, z %.2f" % z, polar(RI-.03, 207, z), out(27), [bottom(), far()]) for z in (12.70, 13.23, 13.76)]
-    rows += [("rear ring bolt %d%+d" % (a, k), polar(.33, a+k, Z2+.01), (0, 0, 1), [bottom(), far(), rear()]) for a in (0, 90, 180, 270) for k in (-22, 22)]
+    rims = (158, 202, 248, 292); print("  rear ring bolts that meet a shell rim already there: %d of %d; the other 4 join the quarters" % (sum(bottom()(polar(.36, a, Z1-.015)) or far()(polar(.36, a, Z1-.015)) for a in rims), len(rims)))
+    rows += [("rear ring bolt %d deg" % a, polar(r, a, Z2+.01), (0, 0, 1), [bottom(), far(), rear()]) for r, g in ((.36, rims), (.33, (45, 135, 225, 315))) for a in g]
     rows += [("lead plug on coil z %.2f" % z, polar(.335, 45, z), out(45), base) for z in COILS]
     rows.append(("nose cover slot", (AX+.2, AY+.17, Z0-.015), (.5, .6, -.6), base))
     rows += [("rear pad bolt x %+.2f" % x, (AX+x, AY+.335, Z2+.03), (0, 0, 1), base+[heart()]) for x in (-.05, .05)]
     rows += [("near panel bolt z %.2f" % z, polar(R+.01, -25, z), out(-25), base+[near(), heart()]) for z in (12.70, 13.23, 13.76)]
-    rows += [("front pad bolt %s z %.2f" % (("east", "west")[w], z), polar(R+.05, 180-46.8 if w else 46.8, z), out(180-46.8 if w else 46.8), shut) for w in (0, 1) for z in (12.79, 12.91)]
+    rows += [("front pad bolt %s into the %s" % (("east", "west")[w], "lid" if k > 0 else "panel"), polar(PAD_R+.01, 180-SEAM_TOP-k if w else SEAM_TOP+k, z), out(180-SEAM_TOP-k if w else SEAM_TOP+k), shut) for w in (0, 1) for z, k in ((12.79, 4.5), (12.91, -4.5))]
     print("SIGHT AND REACH from %d floor spots 0.2 m apart, past the core, clamps and posts (standing / crouched spots, nearest eye)" % len(spots)); bad = old = 0
     for name, p, n, solids in rows:
         f = look(p, n, solids, down if name.startswith("front pad") else aside, spots); st = sum(k[1] == "standing" for k in f); bad += not st
