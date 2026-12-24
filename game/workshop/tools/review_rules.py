@@ -423,8 +423,8 @@ collect connect crane crouch cut deliver detach disconnect dock drag drive drop 
 find finish fit fix flip follow free get give go grab grip guide hand hang hold hook insert install jump keep latch lay lead
 leave let lift line load lock look lower make mount move nudge open operate pack park pick pin place plug point press pull
 push put raise reach read rebuild re-engage release remove reopen replace reset rest resume retract return ride rig rise
-roll rotate run save seat secure see select send set settle shift slide slot spin stack stand start steer step stop store
-stow swap swing switch take tap tighten tilt try turn twist unbolt unclamp undo unhook unlatch unlock unload unpin use wait
+roll rotate run save seat secure see select send set settle shift slide slot spin stack stand start stay steer step stop store
+stow swap swing switch take tap tighten tilt tip try turn twist unbolt unclamp undo unhook unlatch unlock unload unpin use wait
 walk watch wear wire work
 apply cap clip couple dismount empty fill hinge jog land mark mind nest unclip unfasten unscrew refit retighten route
 screw sleeve snap thread tie transfer unplug unstack wind

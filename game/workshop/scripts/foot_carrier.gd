@@ -432,6 +432,8 @@ func kit_sweep_exclusions(id: String) -> Array[RID]:
 	if id!="turn":return [post_body.get_rid()]
 	var result: Array[RID] = hardware.duplicate()
 	if carrying():Sweep.collect_rids(game.runtime.node(assembly_id),result)
+	# Parked, the ring waits in the pit with the support (pit_rids).
+	if park>EPS:result.append_array(pit_rids())
 	return result
 
 func kit_lamp(id: String) -> int:
