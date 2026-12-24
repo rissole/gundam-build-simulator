@@ -22,9 +22,9 @@ hides it. On LOW walkways nobody in the 22 places tried stops the roll or is tou
 ## Not proven
 
 - Feel, look and wording in play. Whether pushing the ring up over the top reads as natural on the way back.
-- The right leg: shared code, same controls, not run.
-- With the hip clamp open the chain still says "Open the foot clamp first.", its present job. When the manual
-  teaches the turnover (L3), decide whether it should ask for the hip clamp instead. The same holds for the leg clamps' handle.
+- The right leg by real input. Its refusals and motions run by script (`foot_rig_refusals_test`).
+- With the hip clamp open the leg clamps' handle still sends the player to the dock, its present job. When the
+  manual teaches the turnover (L3), decide whether it should ask for the hip clamp instead.
 - The manual rows and cues are ready (`headstock:grip`, `lift:up`, `roll:180`, `gallery_l:high` and back), but no page uses them.
 - `supports_construction` in `indexed_leg_rail.gd` still allows building only at roll 0, lowered: rear work (L3) needs that opened.
 

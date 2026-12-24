@@ -77,7 +77,7 @@ today, and none has a right-hand number (F7).
 | --- | --- | --- |
 | A00 stow the braces | Braces slide back but never leave the leg | F2 |
 | Before the real shin goes in | Knee brace pads and the upper shin rack contact are placed for the thin old beam | F9 |
-| T02–T04 turn the leg | Lift, roll and hip clamp work in code (`leg_rig_interlocks.gd`) but have no controls | F3 |
+| T02–T04 turn the leg | Lift, roll and hip clamp work; controls built 2026-12-24 ([turnover](turnover.md)) | F3 |
 
 ## Findings the armour build must handle
 

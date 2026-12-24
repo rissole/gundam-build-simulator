@@ -95,7 +95,7 @@ func run() -> void:
 	if not await slide(rail,"clamp",1.0,"T05: foot clamp in","Push"):finish("LEG_RIG_INPUT");return
 	await step_off()
 	await supply(rail,{"tailstock":"engaged"})
-	await refused(rail,"kit:lift","Open the foot clamp first.","T05: the carriage stays down while the fork holds the pallet")
+	await refused(rail,"kit:lift","Fit the upper-leg beam first.","T05: with the shin on, the chain waits to raise the whole leg")
 	await refused(carrier,"kit:down","Back the foot rig off the pallet first.","T05: down before backing off")
 	# Back off the pallet (drive), lower under the clamp, tip upright, drive
 	# home and lower at dispatch.

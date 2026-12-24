@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Turning the leg over by hand — 2026-12-25](#turning-the-leg-over-by-hand--2026-12-25): 3 open (hip clamp hand wheel, lift chain and roll ring; refusals reworded)
 - [Leg rig names the missing part — 2026-12-24](#leg-rig-names-the-missing-part--2026-12-24): 1 open (1 refusal reworded)
 - [The hip end by hand — 2026-12-24](#the-hip-end-by-hand--2026-12-24): 6 open (neck collar and two front hip lugs bolted on at the leg rig)
 - [Left knee armour — 2026-12-24](#left-knee-armour--2026-12-24): 9 open (bearing covers, guards and kneecap bracket fitted by hand; stops and shield still appear)
@@ -95,6 +96,35 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
 
+
+## Turning the leg over by hand — 2026-12-25
+
+Swarm packets L2 and M1. At the leg rig a hand wheel closes the hip clamp, the foot clamp's chain raises the leg, a
+roll ring turns it rear up and the walkways go HIGH; then all of it back. No manual page uses it yet. The hand wheel is
+the coordinator's choice from `design/legs/turnover.md`, not one the user picked by name.
+
+- [ ] **Load** "Left-leg docking" (`./play.command -- --stage=left_leg_dock`). **Go to** the hand wheel behind the hip clamp;
+  it works as soon as the stage loads. **Judge:** does turning the leg over feel natural, above all pushing the ring back?
+- [ ] Same place. **Judge:** is a plain full ring with six pins all right? The approved look was the handle kit's arc,
+  which broke the detail limit for controls.
+- [ ] Open question: the right leg's turnover ran by script only, not by hand.
+
+Text, old → new:
+- "Lower the turnover first." / "Roll to 0 and lower the turnover first." / "Roll back to 0 first." → "Lower the walkways from
+  HIGH first.", "Roll the leg front up first." or "Lower the leg with the foot clamp lift first.", whichever works next
+- "Raise the turnover fully first." → "Raise the leg fully with the foot clamp lift first."
+- "Roll the leg to 180 and raise it before HIGH." → "Raise the leg and roll it rear up first." or "Roll the leg rear up first."
+- "Turn over a leg only." → "Bring a leg to the build station first."
+- Chain with a leg on, "Open the foot clamp first." → "Close the hip clamp first.", "Push the foot clamp in first.",
+  "Close the hip and foot clamps first." or "Fit the upper-leg beam first."
+- Braces with the leg raised, "Return the left leg to the build station first." → the three way-down lines above
+- New: names "Hip clamp" and "Leg roll"; end stops "Lower the leg instead.", "Raise the leg instead.", "Roll the leg front up
+  instead.", "Roll the leg rear up instead."; "Open the hip clamp to take off the upper-leg beam."
+
+Known: the left leg cart can say "Move the table to the left-hip notch first." while the table lever refuses. With the hip
+clamp open, the leg clamps still send the player to the dock; packet L3 decides.
+
+Models repaired (M1): the hip pivot arm clears the hip ring, and the knee axle's cap screws sit above and below the axle.
 
 ## Leg rig names the missing part — 2026-12-24
 
