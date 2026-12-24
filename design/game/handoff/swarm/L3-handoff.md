@@ -21,7 +21,7 @@ Slice 2's points 1 to 3 in [L3.md](L3.md) are done. **Left: point 4's turns by h
 1. **The turns by hand** in `rear_up_ride_test`: replace the supplied rows (`stages.head_stroke`, `command`, `jog`, `gallery_to`) with the hip wheel, clamp handle, chain, ring and walkway levers.
    `kit/rig_input_section.gd` has `turn`, `clamps`, `chain`, `pull`, `lever`; `leg_rig_input_test` uses each. Then climb to a HIGH walkway instead of `stage_pose`. Stand clear before lowering:
    the lift stops for a player under the leg.
-2. **Review:** `run_review.py`, then a fresh `swarm-reviewer`. Neither has run on slice 2.
+2. **Review:** a fresh `swarm-reviewer`; none has read slice 2. `run_review.py` and the GitHub run pass on 2f683334.
 
 ## For other departments
 - Build Sequence: `build-steps.csv` and `leg-components-detailed.csv` (from `gen_leg_steps.py`) still say eight H-36140 and W-36 for C02, a separate C03, and A21 at roll 0.
