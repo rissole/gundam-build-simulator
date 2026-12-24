@@ -10,8 +10,8 @@ rules stay in [language.md](language.md).
 | --- | --- | --- |
 | Turning a load | Roll ring | **Accepted** ("i love roll ring") |
 | Lifting or lowering a load | Hand chain | **Accepted** |
-| Driving a machine along the floor | Ride board | **Accepted** for the leg cart |
-| Raising a leg into the hip | Dock button | **Accepted**, held all the way |
+| Driving a machine along the floor | Ride board | **Built** (2026-12-24) for the leg cart |
+| Raising a leg into the hip | Dock button | **Built** (2026-12-24), held all the way |
 | Driving an axle home | Ram | **Accepted** ("i love … ram"); reuse on the arm joints |
 | Letting go of something sprung | Kick latch | **Dropped** in round two |
 | Throwing a row of latches | Clatter bar | Wanted; needs a home |
@@ -96,6 +96,11 @@ World metres, x east, y up, z towards the gantry. Positions are measured against
   go stops. The player rides with the cart.
 - The cart must carry a rider, and the walkway must be stowed first. About 2 m/s (1.38 before),
   slowing over the last 1.5 m. The Leg cart lever goes.
+- **As built:** the rider stands 1.515 m east of the lane's centre and 5.05 m south of the
+  trunnion (world z 9.45 at the table), on a step 0.12 m high with hidden ramps on its three
+  open sides. The bar's grip is at 1.17 m. 13.15 m in 7.5 s. The right walkway must be stowed on
+  both lanes, because the rider passes under it; on the left lane that is a second walkway. No
+  side rail (the mock-up had one): it would stand where you work the right leg clamps lever.
 
 ### Dock button: bay towers
 
@@ -105,6 +110,9 @@ World metres, x east, y up, z towards the gantry. Positions are measured against
 - The same button lowers the empty tower. Nothing on the floor and no second control: a stray
   step could pull a leg out of the hip.
 - The mouse is free, so the player looks up at the hip socket.
+- **As built:** cap centre at (8.4 left, 17.6 right; y 1.04; z 26.59), raked 29° toward the
+  operator at z 25.75. It stops 0.10 m short of the hip; 16.7 s in all. Once a leg is seated
+  the button does nothing until the leg is retained and released, or Z starts taking it off.
 
 ### Ram: knee axle
 

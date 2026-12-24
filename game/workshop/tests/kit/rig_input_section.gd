@@ -304,6 +304,31 @@ func lever(machine: Node, id: String, label: String, f: float, field: String, ti
 	expect(not machine.moving,label+": let go, it stops")
 	return moved
 
+## The leg cart from its step: E on the bar, then W or S (`way` +1 or -1); it
+## moves while held, and stops when let go, the player still aboard.
+func ride(way: int, label: String, ticks: int = 40) -> bool:
+	var before: float=rail.travel_z
+	if not await take(rail,"cart",label,"Drive"):return false
+	var code: Key=KEY_W if way>0 else KEY_S
+	driver.key(code);await frames(ticks)
+	var moved: bool=(rail.travel_z-before)*way>0 and rail.moving
+	expect(moved,label+": the cart drives (%.3f -> %.3f) %s"%[before,rail.travel_z,rail.blocked_reason])
+	await let_go();driver.key(code,false);await frames(24)
+	expect(not rail.moving and rail.kit_aboard("cart"),label+": let go, it stops with the rider aboard")
+	return moved
+
+## A dock button held for `ticks` (its one way: `verb`), then let go: `field`
+## moves while held, and stops when let go.
+func press_and_hold(id: String, label: String, verb: String, field: String, ticks: int = 20) -> bool:
+	var before: float=float(rail.get(field))
+	if not await take(rail,id,label,verb):return false
+	await frames(ticks)
+	var moved: bool=not is_equal_approx(float(rail.get(field)),before) and rail.moving
+	expect(moved,label+": held, it moves "+field+" (%.3f -> %.3f) %s"%[before,float(rail.get(field)),rail.blocked_reason])
+	await let_go();await frames(24)
+	expect(not rail.moving,label+": let go, it stops")
+	return moved
+
 ## A lever thrown into an interlock: it clacks, one reason shows, nothing moves.
 func lever_refused(machine: Node, id: String, label: String, f: float, reason: String) -> void:
 	var before: Dictionary=machine.capture()
@@ -330,8 +355,8 @@ func supply(machine: Node, fields: Dictionary, run_out: bool = false) -> void:
 		expect(error.is_empty(),machine.equipment_id+": the supplied run-out arrives: "+error)
 	await frames(1)
 
-## Tower RISE after its hold has started the tilt: the leg is supplied upright
-## just below the hip, and the held jog seats it (the model install).
+## The dock button after its hold has started the tilt: the leg is supplied
+## upright just below the hip, and the second hold seats it (the model install).
 func seat_by_rise(label: String) -> bool:
 	await supply(rail,{"tilt_deg":90.0,"rise_m":float(rail.spec.dock_rise)-.02})
 	var error: String=stages.jog(rail,"rise+")

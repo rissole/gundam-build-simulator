@@ -97,6 +97,8 @@ B4 budget in brackets where the language gives one.
 | `chain_wheel` | 0.40 × 0.35 × 0.34 | 1,068 | Back flange, on a vertical face. The axis is +Z | `Wheel` at (0, 0, 0.30) turns about Z; pitch radius 0.1432, ten links a turn | – (the strand) |
 | `chain_link` | 0.06 × 0.12 × 0.02 | 36 (`Link`), 24 (`LinkFar`) | Its centre, upright in XY | Pitch 0.09, every other link turned 90° about Y. `Link` is for the links in reach, `LinkFar` for the rest of the loop | The strand hangs at x = ±0.1432 |
 | `wall_lamp` | 0.09 × 0.14 × 0.08 | 336 | Back plate, on a vertical face | `Lens` looks along +Z. For a control whose own body has no place for a lamp | – |
+| `palm_button` | 0.34 × 0.19 × 0.34 | 1,000 | Centre of the housing's underside; the cap's axis is +Y and the operator stands on +Z. A yellow ring round a black cap in a slate housing | `Cap` at (0, 0.10, 0): `position.y` 0 to −0.025, pressed. Rest: 0 | `Hand` (0, 0.072, 0) in `Cap` |
+| `ride_bar` | 0.51 × 0.97 × 0.16 | 1,124 | Underside of the post's base flange (0.18 × 0.13). A post with a brake head and a cross bar; the rider stands on +Z | `Bar` at (0, 0.755, 0): `rotation.x`, positive tips it toward the rider; the game tips it 0.35 rad with the brake off. Rest: 0 | `Hand` (0, 0.115, 0.07) in `Bar` |
 
 Notch angles for the selectors:
 - `selector_table`: **γ = −25°, +8.33°, +25°**. From the stand, left to right,
@@ -226,6 +228,8 @@ its hand to the spec's own point, and something solid under every base.
   | selector | `selector_table` (spec `gate` "table") or `selector_3way`; `Lever`, `Knob`. At rest the lever hangs upright in its notch; held, it leans 15.9° out into the slot | `control_post`, or the machine's own block under the gate box (the record's `under`) |
   | hand wheel | `hand_wheel`; `Wheel` (with `Shaft` at the kit's depth) | the flange on the machine's face, 0.155 m behind the rim or, with the spec's `standoff`, as close as 0.06 (hip stands: 0.07); a plain steel rod stands for the screw |
   | toggle | `toggle_clamp` with `Handle`, `Link`, `Plunger` posed from the table above | the base on the machine's block |
+  | ride (`rig_ride_bar.gd`) | `ride_bar`; `Bar`, `Lamp` | the flange on the machine's own step (the leg cart's crosshead) |
+  | press (`rig_palm_button.gd`) | `palm_button`; `Cap`, `Lamp` | raked on the slate wedge and column the raked jog levers use |
   | grab | `grab_handle`, its bar along the path or square to it and fitted to the face (`across`, `span`: the leg rig's fork arm); `brace_slide`'s `Handle` on a leg brace; `lock_pin`'s `Pin` on the hip's plugs and lock pins; `t_bar` on the hip keel drawer's pull arm; `status_lamp` where the handle has a lamp | the member it moves |
   | ring (`rig_ring.gd`) | `roll_ring` (`Pins` under the grip) and `ring_pawl` | the turning part itself; the pawl on the fixed plate behind it |
   | chain (`rig_chain.gd`) | `chain_wheel`, `chain_link` (the links in reach are one mesh under the grip, the rest a MultiMesh) and `wall_lamp` | the machine's own bevel box, or a plain column with a bevel box at its head (spec `post`) |
@@ -259,7 +263,7 @@ language.md B5 now records them.
 
 ## Open items
 
-- **Triangles: 30.3k for all 29 GLBs.** Most controls are over the language's
+- **Triangles: 35.3k for all 36 GLBs.** Most controls are over the language's
   budgets:
 
   | GLB | Tris | Budget | Over |
@@ -268,6 +272,8 @@ language.md B5 now records them.
   | `toggle_clamp_hold` | 1,368 | 900 | 52% |
   | `toggle_clamp` | 1,260 | 900 | 40% |
   | `jog_lever` and its variants | 1,152 | 900 | 28% |
+  | `ride_bar` | 1,124 | 900 | 25% |
+  | `palm_button` | 1,000 | 900 | 11% |
   | `brace_slide` | 1,212 | 900 | 35% |
   | `selector_table`, `selector_3way` | 988 | 900 | 10% |
   | `control_post` + `jog_lever` | 1,920 (1,472 without `Hoses` and `Duct`, as the game draws the leg cart's) | 1,500 (B9) | 28% |

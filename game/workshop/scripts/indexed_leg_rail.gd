@@ -6,8 +6,9 @@ extends CraneParticipant
 ## raise the leg into the hip. Each control moves exactly one mechanism and sits
 ## beside it, as kit handles (leg_rig_panel.gd; rig redesign leg.md): a grab
 ## handle on the foot clamp's fork arm, a hand chain for the foot clamp lift, jog
-## levers for the leg cart, each tower and each strongback's clamps, and selectors
-## for the table and each walkway. The turnover and the hip clamp are parked with no control.
+## levers for each strongback's clamps, selectors for the table and each walkway, a
+## drive bar on the leg cart's step, which the player rides, and one dock button per
+## tower. The turnover and the hip clamp are parked with no control.
 ## Controls refuse with one short reason; they never operate another machine. Model ownership
 ## changes only at a supported mount/unmount.
 signal changed
@@ -21,7 +22,7 @@ const SolePallets = preload("res://scripts/sole_pallets.gd")
 const SAVE_SHAPE = 4
 const LEGS = ["left_leg","right_leg"]
 ## Constant rates (per second).
-const TRAVEL_SPEED = 1.38
+const TRAVEL_SPEED = 2.0
 const TILT_SPEED = 10.8
 const RISE_SPEED = .144
 const LIFT_SPEED = .375
@@ -36,6 +37,12 @@ const LEVER_GATE_HEIGHT = .64
 const LEVER_DETENT_DEPTH = -.115
 const HOLDS = ["travel+","travel-","rise+","rise-","lift+","lift-","roll+","roll-","carriage+","carriage-","linkage+","linkage-"]
 const DRAGS = ["lever","gallery_l","gallery_r"]
+## The leg cart slows over its last metres to a stop, never below this share of
+## its speed.
+const TRAVEL_SLOW = 1.5
+const TRAVEL_CREEP = .3
+## A leg on its way up stops this far short of the hip; a second hold seats it.
+const SEAT_GAP = .1
 ## The tailstock and headstock taps run the one stroke their state allows.
 const TAPS = ["clamps","next_leg","tailstock","headstock"]
 const FIELDS = ["index_x","travel_z","tilt_deg","rise_m","roll_deg","roll_height_m","release","headstock","tail_carriage","tail_quill","gallery_l","gallery_r"]
@@ -45,9 +52,12 @@ const MANUAL_COMMANDS = ["headstock:grip","headstock:park","support:under","supp
 	"table:hip","table:build","table:park","travel:bay","travel:home","rise","lower","clamps:release","clamps:grab","next_leg",
 	"carriage:lower","carriage:raise","clamps:grab_right"]
 ## The kit handles (leg_rig_panel.gd) and the rail actions each one runs: a jog
-## lever's or chain's [positive, negative]; a selector or grab handle its own.
+## lever's or chain's [positive, negative], the cart's [W, S], a dock button's
+## [up, down]; a selector or grab handle its own.
 const KIT = {"lift":["carriage+","carriage-"],"cart":["travel+","travel-"],"tower_left":["rise+","rise-"],"tower_right":["rise+","rise-"],
 	"clamps_left":["linkage-","linkage+"],"clamps_right":["linkage-","linkage+"]}
+## A rider is swept this far above the step they stand on.
+const RIDER_LIFT = .02
 ## Exact mechanical stops only.
 const EPS = .0005
 var layout: Node3D
@@ -99,6 +109,11 @@ var kit: RigControls
 ## The foot clamp's grab handle chases this quill position (m); -1 none.
 var quill_goal: float = -1.0
 var jog_rate: float = 1.0
+## Transient, never saved: the way the tower last ran (1 up, -1 down, 0 not
+## since loading), and whether the seated leg is being taken off its hip.
+var tower_run: int = 0
+var taking_off := false
+var _was_retained := false
 var ghost: Node3D
 var load_geometry = Sweep.RigidGeometry.new()
 
@@ -347,13 +362,14 @@ func _switches(id: String, direction: int) -> bool:
 	return id.begins_with("clamps_") and direction>0 and _lane_of(id)!=lane and _ready_error("next_leg").is_empty() and action_error("next_leg").is_empty()
 
 func kit_error(id: String, direction: int) -> String:
+	if id.begins_with("tower_"):return _tower_kit_error(id,direction)
 	if direction==0:
 		var reasons: Array=[]
 		for d in _directions(id):
 			# A selector's own notch is no way to go.
 			if (id=="table" or id.begins_with("walkway_")) and is_equal_approx(kit_value(id),float(d-1)):continue
 			var reason: String=kit_error(id,d)
-			if reason.is_empty():return ""
+			if reason.is_empty():return "" if kit_aboard(id) else "Step onto the leg cart first."
 			if kit_at_end(id,d):reasons.append(reason)
 			else:reasons.push_front(reason)
 		return reasons[0] if not reasons.is_empty() else ""
@@ -367,7 +383,7 @@ func kit_error(id: String, direction: int) -> String:
 			var why: String=action_error("next_leg")
 			if why.is_empty():why=_ready_error("next_leg")
 			if not why.is_empty():return why
-		return "Use the "+lane+" tower." if id.begins_with("tower_") else "Use the "+lane+" leg clamps."
+		return "Use the "+lane+" leg clamps."
 	match id:
 		"clamp":return _clamp_kit_error(direction)
 		"table":
@@ -386,6 +402,50 @@ func kit_error(id: String, direction: int) -> String:
 	if not error.is_empty():return error
 	return _end_reason(action) if kit_at_end(id,direction) else ""
 
+## The dock button's one way from where the tower stands: up with a leg to seat
+## (or, empty, back up to its docked leg), down once that leg is retained and
+## released, or is being taken off. 0 while the seated leg's own work is next.
+func kit_way(id: String) -> int:
+	if _lane_of(id)!=lane:return 0
+	if engaged and _mounted():return -1 if taking_off and retention_state()=="none" else 0
+	if tilt_deg<=EPS and rise_m<=EPS:return 1
+	if _at_dock():return -1
+	if tower_run!=0:return tower_run
+	return 1 if _carrying() else -1
+
+func _tower_kit_error(id: String, direction: int) -> String:
+	if _lane_of(id)!=lane:return "Use the "+lane+" tower."
+	var asked: String=KIT[id][0 if direction>0 else 1]
+	if direction!=0 and jog==asked and not jog_done:return action_error(asked)
+	var way: int=kit_way(id)
+	if way==0:return _seated_next()
+	if direction==-way:return "Raise the tower first." if way>0 else "Lower the tower first."
+	return action_error(KIT[id][0 if way>0 else 1])
+
+## What a leg seated in its hip still waits for before its tower may move.
+func _seated_next() -> String:
+	if taking_off:return "Remove hip retention first."
+	return "Release the leg clamps first." if retention_state()=="complete" else "Fit the hip retention and lock pins first."
+
+## What the tower must do before the leg cart can leave it.
+func tower_next() -> String:
+	var way: int=kit_way("tower_"+lane)
+	if way==0:return _seated_next()
+	if not _carrying():return "Lower the tower first."
+	return "Seat the leg in the hip first." if way>0 else "Lower the leg on the tower first."
+
+## The leg rises to just short of its hip before a fresh press seats it.
+func _short_rise() -> float:return float(spec.dock_rise)-SEAT_GAP
+
+## The leg cart drives only with the player on its step, which carries them.
+func kit_aboard(id: String) -> bool:
+	return id!="cart" or _step_piece(EquipmentRegistry.rider_floor(game))==LegCradle.STEP
+
+func kit_verb(id: String) -> String:
+	if not id.begins_with("tower_") or _lane_of(id)!=lane:return ""
+	if kit_way(id)<0:return "Lower"
+	return "Seat" if _carrying() and rise_m>=_short_rise()-EPS else "Raise"
+
 func _directions(id: String) -> Array:
 	if id=="table":return [1,2,3]
 	if id.begins_with("walkway_"):return [1,2,3]
@@ -394,7 +454,7 @@ func _directions(id: String) -> Array:
 ## The reason an end stop gives (only clacks: the kit shows no toast there).
 func _end_reason(action: String) -> String:
 	return {"carriage+":"Lower the foot clamp lift instead.","carriage-":"Raise the foot clamp lift instead.","travel+":"Drive the leg cart to the table instead.",
-		"travel-":"Drive the leg cart to the bay instead.","rise+":"Lower the tower instead.","rise-":"Raise the tower instead.",
+		"travel-":"Drive the leg cart to the bay instead.",
 		"linkage-":"Release the leg clamps instead.","linkage+":"Close the leg clamps instead."}.get(action,"")
 
 func kit_at_end(id: String, direction: int) -> bool:
@@ -405,9 +465,6 @@ func kit_at_end(id: String, direction: int) -> bool:
 			return tail_quill<=EPS
 		"lift":return tail_carriage>=1-EPS if direction>0 else tail_carriage<=EPS
 		"cart":return absf(travel_z-(float(spec.bay_z) if direction>0 else float(spec.home_z)))<=EPS and jog!=KIT.cart[0 if direction>0 else 1]
-		"tower_left","tower_right":
-			if _lane_of(id)!=lane:return false
-			return _jog_plan("rise+" if direction>0 else "rise-").is_empty() and not (jog==("rise+" if direction>0 else "rise-") and not jog_done)
 		"clamps_left","clamps_right":
 			if _lane_of(id)!=lane:return false
 			return absf(release-(0.0 if direction>0 else 5.0))<=EPS
@@ -454,6 +511,8 @@ func kit_value(id: String) -> float:
 	match id:
 		"clamp":return tail_quill/float(spec.tailstock.quill.engaged)
 		"lift":return tail_carriage
+		"cart":return travel_z-float(spec.home_z)
+		"tower_left","tower_right":return 1.0 if _lane_of(id)==lane and engaged and _mounted() else 0.0
 		"table":
 			var x: float=table_goal if table_goal>=0 else index_x
 			var best: int=0
@@ -503,7 +562,8 @@ func kit_lamp(id: String) -> int:
 			return 1 if gallery_goal.get("side","")!=side and _gallery_name(float(get(side)))!="moving" else 0
 		"tower_left","tower_right":
 			if _lane_of(id)!=lane:return 1
-			return 1 if (tilt_deg<=EPS or absf(tilt_deg-90)<=EPS) and (rise_m<=EPS or absf(rise_m-float(spec.dock_rise))<=EPS) else 0
+			if tilt_deg<=EPS:return 1
+			return 1 if absf(rise_m-float(spec.dock_rise))<=EPS or (_carrying() and absf(rise_m-_short_rise())<=EPS) else 0
 		"clamps_left","clamps_right":
 			if _lane_of(id)!=lane:return 1
 			return 1 if release<=EPS or release>=5-EPS else 0
@@ -531,15 +591,15 @@ func command_label(action: String, _task: String = "") -> String:
 	return {"headstock:grip":"close it","headstock:park":"open it","support:under":"push it in","support:away":"pull it back","support:open":"open it",
 		"carriage:lower":"haul it down with S","carriage:raise":"run it up with W",
 		"lift:up":"raise it","lift:down":"lower it","roll:180":"roll to 180","roll:0":"roll to 0",
-		"table:hip":"move it to the "+_detent_label(_lane_x()),"travel:bay":"drive it to the bay","rise":"raise it","clamps:release":"release",
-		"lower":"lower it","travel:home":"drive it to the table","table:build":"move it to the "+_detent_label(float(spec.station_x)),"clamps:grab":"grab","clamps:grab_right":"close them",
+		"table:hip":"move it to the "+_detent_label(_lane_x()),"travel:bay":"ride it to the bay","rise":"raise it","clamps:release":"release",
+		"lower":"lower it","travel:home":"ride it to the table","table:build":"move it to the "+_detent_label(float(spec.station_x)),"clamps:grab":"grab","clamps:grab_right":"close them",
 		"next_leg":"right","table:park":"push it to the "+_detent_label(_parking_x())}.get(action,"")
 func manual_subject(objective: Dictionary) -> String:
 	var command: String=objective.get("command","")
 	if command.begins_with("support:"):return "Foot clamp"
 	if command.begins_with("carriage:"):return "Foot clamp lift"
 	if command.begins_with("headstock:"):return "Hip clamp"
-	if command.begins_with("gallery_"):return "Walkway lever"
+	if command.begins_with("gallery_"):return ("Left" if command.begins_with("gallery_l") else "Right")+" walkway lever"
 	if command.begins_with("lift:") or command.begins_with("roll:"):return "Turnover"
 	if command in ["rise","lower"]:return "Tower"
 	if command=="clamps:grab_right":return "Right leg clamps"
@@ -885,6 +945,8 @@ func _jog_plan(action: String) -> Array:
 		"rise":
 			if up:
 				if tilt_deg<90-EPS:return ["tilt_deg",90.0,TILT_SPEED]
+				# A leg stops short of its hip: the next hold seats it.
+				if _carrying() and rise_m<_short_rise()-EPS:return ["rise_m",_short_rise(),RISE_SPEED]
 				# The empty strongback also rises to regrip its docked leg.
 				if (_carrying() or _mounted()) and rise_m<float(spec.dock_rise)-EPS:return ["rise_m",float(spec.dock_rise),RISE_SPEED]
 			else:
@@ -909,16 +971,21 @@ func _jog_tick(delta: float) -> void:
 		_refresh();return
 	var plan=_jog_plan(jog)
 	if plan.is_empty():jog_done=true;_refresh();return
-	if _axis_tick(plan[0],plan[1],plan[2]*jog_rate,delta,jog):
-		if plan[0]=="rise_m" and plan[1]==float(spec.dock_rise) and _carrying():
-			_seat();jog_done=true
-		elif plan[0] in ["roll_deg","travel_z","roll_height_m","tail_carriage"]:jog_done=true
+	if jog.begins_with("rise"):tower_run=1 if jog=="rise+" else -1
+	var speed: float=plan[2]*jog_rate
+	# Even braking into the lane's stops.
+	if plan[0]=="travel_z":speed*=clampf(sqrt(absf(float(plan[1])-travel_z)/TRAVEL_SLOW),TRAVEL_CREEP,1.0)
+	if _axis_tick(plan[0],plan[1],speed,delta,jog):
+		if plan[0]=="rise_m" and plan[1]>0 and _carrying():
+			if plan[1]==float(spec.dock_rise):_seat()
+			jog_done=true
+		elif plan[0] in ["roll_deg","travel_z","roll_height_m","tail_carriage"] or _jog_plan(jog).is_empty():jog_done=true
 		_refresh()
 
 ## Arrival at the top of RISE installs the supported leg exactly once.
 func _seat() -> void:
 	var result: Dictionary=game.model.install_supported(receiver,receiver_slot,active_assembly,support)
-	if result.ok:game.runtime.mount(receiver,receiver_slot,active_assembly);game.refresh_assembly_collision(receiver)
+	if result.ok:game.runtime.mount(receiver,receiver_slot,active_assembly);game.refresh_assembly_collision(receiver);taking_off=false
 	else:blocked_reason=result.error
 	changed.emit()
 
@@ -946,8 +1013,8 @@ func _service_tick(delta: float) -> void:
 	if is_equal_approx(release,service_goal):
 		release=service_goal;service_goal=-1.0
 		# Released at the dock, the hip carries the leg; the strongback stays.
-		if release==5 and _mounted():engaged=false
-		elif release==0 and not engaged and _mounted() and _at_dock():engaged=true
+		if release==5 and _mounted():engaged=false;taking_off=false
+		elif release==0 and not engaged and _mounted() and _at_dock():engaged=true;taking_off=true
 		_sync_moving();_pose()
 	_refresh();changed.emit()
 
@@ -1041,6 +1108,12 @@ func motion_error(from: Dictionary, to: Dictionary, contact: bool = false) -> St
 	var load_linear: bool=linear or (changed_fields==["rise_m"] and from.engaged and to.engaged and from.release==0 and to.release==0)
 	var groups=[{"shapes_at":rig,"linear":linear}]
 	if not shapes.is_empty():groups.append({"shapes":shapes,"margin":.001,"linear":load_linear})
+	# A rider on the cart's step is swept along with it, with what they carry.
+	var riding: Array[Dictionary]=[]
+	if prefixes.has("CradleBogie") and not _step_piece(EquipmentRegistry.rider_floor(game)).is_empty():
+		for body_ridden in [game.player,carried_body()]:
+			if body_ridden!=null:Sweep.collect_shapes(body_ridden,a.frame.affine_inverse()*Transform3D(Basis.IDENTITY,Vector3.UP*RIDER_LIFT),riding)
+	if not riding.is_empty():groups.append({"shapes":riding,"margin":.001,"linear":linear})
 	return EquipmentRegistry.Motion.sweep(self,groups,maxi(1,samples),func(t):return state_at.call(t).frame,_with_moving_passengers(excluded,moves,changed_fields)).get("error","")
 
 ## `excluded` plus the passengers this motion carries. A rider and their hand
@@ -1058,6 +1131,11 @@ func _with_moving_passengers(excluded: Array[RID], moves: Callable, fields: Arra
 	if fields.any(func(field):return field in ["index_x","gallery_l","gallery_r"]) and game.get("equipment")!=null:
 		for body in game.equipment.loose_passengers(self):Sweep.collect_rids(body,result)
 	return result
+
+## The leg cart's step (or one of its ramps) under a rider's feet, or "".
+func _step_piece(floor: CollisionObject3D) -> String:
+	var id: String=str(floor.get_meta("layout_piece","")) if floor!=null else ""
+	return id if id.begins_with(LegCradle.STEP) else ""
 
 func _pose() -> void:
 	var at=snapshot_pose(_state())
@@ -1170,7 +1248,12 @@ func _refresh() -> void:
 		else:ghost.clear()
 
 func _model_changed() -> void:
-	load_geometry.invalidate();_refresh()
+	load_geometry.invalidate()
+	# The last retention part off a docked leg the clamps hold: it is coming off.
+	var retained: bool=engaged and _mounted() and retention_state()!="none"
+	if _was_retained and not retained and engaged and _mounted():taking_off=true
+	_was_retained=retained
+	_refresh()
 
 ## Explicit articulation of the carried leg (braces) invalidates cached copies.
 func articulation_changed() -> void:
@@ -1213,6 +1296,9 @@ func access_error(owner: String) -> String:
 func undo(owner: String) -> Dictionary:
 	if owner==receiver and not game.model.assemblies[owner].history.is_empty():
 		var sid: String=game.model.assemblies[owner].history.back().slot
+		if sid==active_assembly and engaged and _mounted():
+			taking_off=true;_refresh()
+			return {"handled":true,"error":"Lower the tower to take off the %s."%sid.replace("_"," ")}
 		for build in LEGS:
 			if sid in game.runtime.definition(receiver).milestones[build+"_secured"] and not supports_seated(build):return {"handled":true,"error":"Close the leg clamps before removing the hip retention."}
 	return {"handled":false,"error":""}
@@ -1310,4 +1396,5 @@ func apply(data: Dictionary) -> void:
 	headstock=state.headstock;tail_carriage=state.tail_carriage;tail_quill=state.tail_quill;tail_latched=state.latched
 	gallery_l=state.gallery_l;gallery_r=state.gallery_r
 	jog="";jog_done=false;drag={};table_goal=-1.0;service_goal=-1.0;head_goal=-1.0;tail_plan=[];tail_stroke="";gallery_goal={};quill_goal=-1.0;jog_rate=1.0
+	tower_run=0;taking_off=false;_was_retained=false
 	blocked_reason="";_sync_moving();_pose()

@@ -6,25 +6,38 @@ extends RefCounted
 ##   lift         ② Foot clamp lift: hand chain off the portal's left leg
 ##   table        ③ Table lever: selector on a post by the sole
 ##   walkway_l/r  ④ Walkway lever: selector on each deck, past the stair head
-##   cart         ⑤ Leg cart: jog lever on a post at the table's hip end
-##   tower_left/right ⑥ Tower: jog lever on a post on each tower's base plate
+##   cart         ⑤ Leg cart: the drive bar over the step at the cart's foot
+##                end; you ride the step (W and S)
+##   tower_left/right ⑥ Tower: one dock button on a post on each tower's base
+##                plate, held; it knows the only way left
 ##   clamps_left/right ⑦ Left / Right leg clamps: jog lever per strongback,
 ##                on a bracket at the cart's foot end
 ## The turnover and the hip clamp are parked (decision B4-B7): their code and
 ## commands stay, with no control. Mounts that ride a mechanism (the fork's
-## carriage, a walkway deck, the table, the cart) are posed in sync().
+## carriage, a walkway deck, the cart) are posed in sync().
+const RigKit = preload("res://scripts/rig_kit.gd")
 const LANE_SIDE = {"left":-1.0,"right":1.0}
 const RAKE = 30.0
 ## Positions relative to the table (index_x) or the cart (travel_z).
-const CART_POST = Vector3(2.82,0,18.42)
+## The ride step at the cart's foot-end east corner, about the lane's centre
+## and the trunnion (leg_cradle.gd's solids, leg_station_look.gd's drawing):
+## the deck, its crosshead under the drive bar and the arm that carries both
+## off the cart's side. Its underside clears every duct and rail on the floor;
+## hidden ramps (`ramp`: their run) make it a walked step, not a jump.
+const RIDE = {"x":[1.20,1.83],"z":[-5.44,-4.49],"y":[.085,.12],"ramp":.143,"toe":.03,"head":{"x":[1.20,1.95],"y":[.12,.30],"z":[-4.49,-4.35]},
+	"arm":{"x":[1.83,1.95],"y":[.24,.36],"z":[-4.49,-2.6]},"post":Vector3(1.515,.30,-4.42),"stand":-5.05}
 const CLAMP_POST = Vector3(2.1,0,-4.15)
 const WALKWAY_LEVER = Vector3(2.27,0,12.32)
 const TABLE_POST = Vector3(16.95,0,7.0)
-## Each tower's lever: outward from its lane, its height, and in from the base
-## plate's edge. TOWER_POST is its post's axis in from that edge, behind the
-## raked lever (leg_holder_look.gd leads the conduit down it).
-const TOWER_LEVER = Vector3(3.5,.7,.42)
+## Each tower's dock button: its post outward from its lane and in from the
+## base plate's edge (leg_holder_look.gd leads the conduit down it), the height
+## of its housing's top and the rake of that top toward the operator (radians).
+const TOWER_X = 3.5
 const TOWER_POST = .4928
+const TOWER_TOP = 1.04
+const TOWER_RAKE = .5
+## The underside of the seat its housing stands on: the conduit's upper end.
+const TOWER_SEAT = .86
 ## Where the valve blocks sit on what carries them, which leg_station_look.gd
 ## draws: the height of the clamp levers' arms; per walkway side the block's x
 ## and z from the lever, and its height off the deck.
@@ -78,20 +91,21 @@ static func build(rail) -> void:
 		kit.add({"id":side,"type":"selector","label":"Walkway lever","mount":deck_mount,"at":root,"basis":Basis(Vector3(0,0,1),Vector3.UP,Vector3(-1,0,0)),
 			"notches":[{"angle":-25.0},{"angle":0.0},{"angle":25.0}],"stand_offset":Vector3(s*.35,0,0),"stand_on_mount":true,
 			"lamp":true})
-	# ⑤ The leg cart's jog lever on a post at the table's hip-end edge: push the
-	# knob toward the bay. You stand beside it, off the table's edge.
-	var cart_mount=_mount(rail,"LegCartLeverMount")
-	kit.add({"id":"cart","type":"jog","label":"Leg cart","mount":cart_mount,"at":Vector3(0,.6,0),"basis":Basis(Vector3(0,0,1),Vector3.UP,Vector3(-1,0,0)),
-		"post":true,"stand_offset":Vector3(.8,0,0),"lamp":true})
-	# ⑥ A jog lever on a post on each tower's base plate, in front of the column:
-	# up stands the leg up and seats it; down lowers it.
+	# ⑤ The leg cart's drive bar over its step: you ride facing the bay, so the
+	# bar's +z looks back at you. The mount is the step's deck at the bar's post.
+	var ride_mount=_mount(rail,"LegCartRideMount")
+	var axle: float=RIDE.post.y-float(RIDE.y[1])+RigKit.at("ride_bar","Bar").origin.y
+	kit.add({"id":"cart","type":"ride","label":"Leg cart","mount":ride_mount,"at":Vector3(0,axle,0),"basis":Basis(Vector3.UP,PI),
+		"stand_offset":Vector3(0,0,float(RIDE.stand)-RIDE.post.z),"stand_on_mount":true,"radius":.16,"lamp":true})
+	# ⑥ One dock button on a post on each tower's base plate, in front of the
+	# column, raked at your hand while you look up at the hip.
 	var towers: Dictionary=spec.towers
+	var down: Vector3=Vector3(0,-sin(TOWER_RAKE),-cos(TOWER_RAKE));var cap: Vector3=Vector3(0,cos(TOWER_RAKE),-sin(TOWER_RAKE))
 	for lane in ["left","right"]:
-		var side: float=LANE_SIDE[lane]
-		var x: float=float(spec.lanes[lane])+side*TOWER_LEVER.x
-		var root=Vector3(x,TOWER_LEVER.y,float(towers.base_z[0])+TOWER_LEVER.z)
-		kit.add({"id":"tower_"+lane,"type":"jog","label":"Tower","mount":rail,"at":root,"basis":_raked(Vector3(0,0,-1)),"post":true,
-			"stand":Vector3(x,.05,float(towers.base_z[0])-.4),"lamp":true})
+		var x: float=float(spec.lanes[lane])+LANE_SIDE[lane]*TOWER_X
+		var housing: float=RigKit.at("palm_button","Cap").origin.y
+		kit.add({"id":"tower_"+lane,"type":"press","label":"Tower","mount":rail,"at":Vector3(x,TOWER_TOP,float(towers.base_z[0])+TOWER_POST+cap.z*housing),
+			"basis":Basis(cap.cross(down),cap,down),"post":true,"radius":.16,"stand":Vector3(x,.05,float(towers.base_z[0])-.4),"lamp":true})
 	# ⑦ One jog lever per strongback, raked toward you at the cart's foot end
 	# (it rides the cart): up grabs, down releases and folds.
 	for lane in ["left","right"]:
@@ -135,8 +149,8 @@ static func sync(rail) -> void:
 		var tail_axis: float=lerpf(axis,float(spec.tailstock.parked_axis),rail.tail_carriage)
 		var frame: Transform3D=rail.layout.cradle.spindle_frame(tail_axis,rail.roll_deg)
 		clamp_mount.global_transform=frame.orthonormalized()
-	var cart: Node3D=rail.get_node_or_null("LegCartLeverMount")
-	if cart!=null:cart.global_position=Vector3(rail.index_x+CART_POST.x,0,CART_POST.z)
+	var ride: Node3D=rail.get_node_or_null("LegCartRideMount")
+	if ride!=null:ride.global_position=Vector3(rail.index_x+RIDE.post.x,RIDE.y[1],rail.travel_z+RIDE.post.z)
 	var g: Dictionary=spec.galleries
 	for side in ["walkway_l","walkway_r"]:
 		if not rail.has_meta(side):continue

@@ -48,6 +48,7 @@ class Rail extends RefCounted:
 	func _heads_parked() -> bool:return true
 	func gripping_refusal() -> String:return "Close the hip and foot clamps first."
 	func parked_refusal() -> String:return ""
+	func tower_next() -> String:return "Lower the tower first."
 	func _carrier_clear() -> bool:return true
 	func at_station() -> bool:return true
 	func on_table() -> bool:return true

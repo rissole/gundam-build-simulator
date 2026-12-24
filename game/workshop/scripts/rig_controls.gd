@@ -4,7 +4,7 @@ extends Node3D
 ## handles as data; the kit builds them on their posts or mechanisms, offers
 ## them as hold-E controls and turns the player's hand into machine requests.
 ##
-## Seven types, chosen from the motion:
+## Nine types, chosen from the motion:
 ## - "jog": spring-centred valve lever for powered travel (hold-to-run);
 ## - "selector": gated lever between named notches; the machine drives there
 ##   after you let go;
@@ -12,7 +12,9 @@ extends Node3D
 ## - "wheel": handwheel or crank, turned with the view held (spin);
 ## - "toggle": over-centre clamp on its own pivot;
 ## - "ring": hand pins on a turning yoke, hauled round pin by pin (rig_ring.gd);
-## - "chain": a hand chain hauled with S and run back with W (rig_chain.gd).
+## - "chain": a hand chain hauled with S and run back with W (rig_chain.gd);
+## - "ride": the drive bar of a machine you ride, W and S (rig_ride_bar.gd);
+## - "press": a big hold-to-run palm button (rig_palm_button.gd).
 ##
 ## The jog, selector, grab and toggle are hand-follow: your hand is a point in
 ## front of your eye at the distance you grabbed from; looking and stepping
@@ -31,7 +33,8 @@ extends Node3D
 ##   verb() -> String           the prompt verb
 ##   entry() -> Dictionary      extra keys for its control entry: "stands" true
 ##                              and W, A, S, D and jump are the control's while
-##                              it is held (desktop_input.standing()); "input"
+##                              it is held (desktop_input.standing());
+##                              "held_key" the key its prompt shows then; "input"
 ##                              "spin" and "drag_target" the kit, and the mouse
 ##                              goes to drag() instead of the view
 ##   begin(), release()         E takes hold, and lets go
@@ -67,7 +70,8 @@ const RigSounds = preload("res://scripts/rig_sounds.gd")
 const RigKit = preload("res://scripts/rig_kit.gd")
 const RigShape = preload("res://scripts/rig_kit_shape.gd")
 ## Types that keep their own script: each builds, ticks and poses its handle.
-const OWN := {"ring":preload("res://scripts/rig_ring.gd"),"chain":preload("res://scripts/rig_chain.gd")}
+const OWN := {"ring":preload("res://scripts/rig_ring.gd"),"chain":preload("res://scripts/rig_chain.gd"),
+	"ride":preload("res://scripts/rig_ride_bar.gd"),"press":preload("res://scripts/rig_palm_button.gd")}
 ## The kit models' own measures (models/rig-kit/NOTES.md), metres and degrees;
 ## pivots and hand points are read from the models' own nodes.
 ## Jog lever: the valve block's back plate (corners, and its top edge above
@@ -168,7 +172,7 @@ func mat(color: Color, emissive: bool = false) -> Material:
 ## [Vector3], weight, lock, form ("pin", "tbar", "brace"), out (which way the
 ## handle stands off its face, default +y), inset (how far that face is
 ## behind the path), guide, quiet_end (0 or 1: no end thud there; the machine
-## sounds its own seat)}; ring and chain: see their scripts.
+## sounds its own seat)}; ring, chain, ride and press: see their scripts.
 func add(spec: Dictionary) -> void:
 	var id: String = spec.id
 	spec = spec.duplicate()
@@ -1031,9 +1035,9 @@ func _lamp(id: String) -> void:
 	record.lamp_state = state
 	record.lamp.material_override = mat(GREEN if state>0 else (RED if state<0 else LAMP_OFF),state!=0)
 
-## The hydraulic hum follows a jog lever's machine speed.
+## The hydraulic hum follows the machine speed of a handle that drives by rate.
 func _hum(id: String, _delta: float) -> void:
-	if specs[id].type!="jog":return
+	if not specs[id].type in ["jog","ride","press"]:return
 	var player: AudioStreamPlayer3D = parts[id].players.hum
 	var rate: float = absf(live[id].rate)
 	var running: bool = rate>.01 and machine.kit_lamp(id)>=0

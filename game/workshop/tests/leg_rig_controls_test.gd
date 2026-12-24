@@ -259,6 +259,8 @@ func run() -> void:
 	expect(not holder.cradle.pieces.Pallet_toe.visual.global_position.x==spec.lanes.left and absf(holder.cradle.pieces.Pallet_toe.visual.global_position.x-spec.station_x)<.01,"the pallet stays on the tailstock at the station")
 	refusal("travel+","Stow the left walkway","the strongback-side gallery must stow before travel")
 	gallery("gallery_l",0)
+	refusal("travel+","Stow the right walkway","the gallery over the rider's side must stow too")
+	gallery("gallery_r",0)
 	braces.missing="Lock the braces.";refusal("travel+","braces","travel requires braces");braces.missing=""
 	# Off the table the strongback-side leaf stays stowed (its cuts line up
 	# with the struts only at home), and the struts stay obstacles to it.
@@ -294,6 +296,7 @@ func run() -> void:
 		var parent: String=game.model.assemblies.left_leg.parent
 		if parent=="pelvis" and installs.parent!="pelvis":installs.count+=1
 		installs.parent=parent)
+	expect(rail.kit_way("tower_left")==1 and rail.kit_verb("tower_left")=="Raise" and rail.kit_way("tower_right")==0,"the left dock button raises the leg; the right one waits")
 	rail.set_jog("rise+_left")
 	var tilt_first=true;var samples=0
 	for step in range(800):
@@ -304,14 +307,20 @@ func run() -> void:
 			var tower=holder.cradle.pieces.BayTowerCarriage_left.visual
 			tilt_first=tilt_first and absf(tower.global_position.y-rail.trunnion_y(rail.tilt_deg,0))<.3
 		if rail.jog_settled():break
+	expect(is_equal_approx(rail.rise_m,spec.dock_rise-rail.SEAT_GAP) and installs.count==0 and rail.kit_verb("tower_left")=="Seat" and rail.kit_lamp("tower_left")==1,"the first hold stops just short of the hip, nothing seated")
+	tick(5);expect(installs.count==0,"held on, it waits there")
+	rail.set_jog("");hold("rise+")
 	expect(samples>20 and tilt_first and rail.tilt_deg==90 and rail.rise_m==spec.dock_rise,"the tower stands the leg up, then lifts it to the exact top stop: samples %d tilt_first %s tilt %.2f rise %.3f %s"%[samples,str(tilt_first),rail.tilt_deg,rail.rise_m,rail.blocked_reason])
 	tick(5);rail.set_jog("")
-	expect(installs.count==1 and game.model.assemblies.left_leg.parent=="pelvis","held RISE installs exactly once")
+	expect(installs.count==1 and game.model.assemblies.left_leg.parent=="pelvis","the second hold installs exactly once")
+	expect(rail.kit_way("tower_left")==0 and rail.kit_error("tower_left",0)=="Fit the hip retention and lock pins first.","seated, the dock button waits for the retention: "+rail.kit_error("tower_left",0))
 	refusal("clamps","hip retention","RELEASE needs complete retention")
 	game.model.items.ring1.owner="pelvis";game.model.items.ring1.slot="ring";game.model.set_item_location("ring1","installed");game.model.assemblies.pelvis.slots.ring="ring1"
 	game.model.assemblies.pelvis.history.append({"slot":"ring"})
 	pins.locked=true
+	expect(rail.kit_error("tower_left",0)=="Release the leg clamps first.","retained, it waits for the clamps: "+rail.kit_error("tower_left",0))
 	clamps();expect(rail.release==5 and not rail.engaged,"RELEASE at the dock leaves the holder empty")
+	expect(rail.kit_way("tower_left")==-1 and rail.kit_verb("tower_left")=="Lower","released, it lowers the empty tower")
 	access.opened=false
 	# The empty holder's moves still show a target: its strongback at the stop.
 	for command in ["lower","travel:home","table:build"]:

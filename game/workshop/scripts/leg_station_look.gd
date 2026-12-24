@@ -43,8 +43,6 @@ const LATCH := .035
 ## Rail tops for the cart's wheels, on the table and down both lanes.
 const TREAD := .016
 const WHEEL := .10
-## The table's drawn hip-end edge runs on under the leg cart lever's base.
-const TABLE_PAST := .09
 ## Floor slots the table indexes in, and the reach past its two end stops.
 const SLOTS_Z := [11.0,17.9]
 const SLOT_PAST := .18
@@ -196,7 +194,7 @@ func _floor() -> void:
 			kit.span(id+"_stop",Vector3(minf(x,x-end*.10),BED,z-.10),Vector3(maxf(x,x-end*.10),.075,z+.10),"frame",id)
 			kit.block_span(id+"_buffer",Vector3(minf(x-end*.10,x-end*.16),.02,z-.05),Vector3(maxf(x-end*.10,x-end*.16),.06,z+.05),"pad",id+"_stop")
 	var rail: float = spec.holder.bogie.wheel.x
-	var from: float = float(spec.table.z[1])+TABLE_PAST+.008
+	var from: float = float(spec.table.z[1])+.008
 	var stop: float = float(spec.bay_z)+float(spec.holder.bogie.z[1])
 	for lane: String in ["left","right"]:
 		for side in [-1,1]:
@@ -331,7 +329,7 @@ func _face() -> void:
 # Table ----------------------------------------------------------------------
 ## Local: x from the table's centre, y and z the world's.
 func _table() -> void:
-	var t: Dictionary = spec.table;var w: float = t.half_width;var z0: float = t.z[0];var z1: float = float(t.z[1])+TABLE_PAST
+	var t: Dictionary = spec.table;var w: float = t.half_width;var z0: float = t.z[0];var z1: float = t.z[1]
 	var top: float = t.thickness
 	table = _node("Table")
 	kit.begin(table,"table")
@@ -355,10 +353,6 @@ func _table() -> void:
 		var x: float = side*float(b.wheel.x)
 		kit.span("table_rail_"+_tag(side),Vector3(x-.035,top,from),Vector3(x+.035,TREAD,z1),"metal","table_deck%d1"%(0 if side < 0 else 2))
 		kit.span("table_rail_stop_"+_tag(side),Vector3(x-.06,top,from-.07),Vector3(x+.06,.075,from),"frame","table_deck%d0"%(0 if side < 0 else 2))
-	# Leg cart lever ⑤: its conduit along the edge to a junction box.
-	var post: Vector3 = RigPanel.CART_POST
-	kit.span("cart_junction",Vector3(post.x-.54,top,z1-.17),Vector3(post.x-.36,.09,z1-.03),"foundation","table_deck23")
-	for d: float in [-.018,.018]:kit.tube("cart_conduit",Vector3(post.x-.36,.034,z1-.10+d),Vector3(post.x-.12,.034,z1-.10+d),.013,"pad","cart_junction")
 
 # Walkways -------------------------------------------------------------------
 ## One walkway on the table: a deck on two telescoping rams with its sliding
@@ -535,7 +529,28 @@ func _cart() -> void:
 		_s("cart_cross_flange_"+s,0,side,Vector2(m0-.03,m0),Vector2(b.cross_y[0]+.02,top),Vector2(c[0]-.05,c[1]),"moving","cart_cross_end_"+s)
 		kit.gusset("cart_gusset_"+s,Vector3(side*(m0-.03),float(b.cross_y[1]),(c[0]+c[1])/2),Vector3(-side,0,0),Vector3.UP,.24,.10,.03,"moving","cart_cross_flange_"+s)
 		kit.gusset("cart_gusset_"+s,Vector3(side*(m0-.03),.20,c[0]),Vector3(-side,0,0),Vector3.FORWARD,.22,.05,.03,"moving","cart_cross_flange_"+s)
+	_step(foot)
 	kit.finish()
+
+## The ride step off the cart's foot-end east corner: an arm lapped and bolted
+## to the side member, the crosshead the drive bar stands on and a low plate
+## under it, its open edges yellow, with rubber treads to stand on.
+func _step(foot: float) -> void:
+	var r: Dictionary = RigPanel.RIDE;var h: Dictionary = r.head;var a: Dictionary = r.arm
+	var x := Vector2(r.x[0],r.x[1]);var z := Vector2(r.z[0],r.z[1]);var y := Vector2(r.y[0],r.y[1])
+	kit.span("step_arm",Vector3(a.x[0],a.y[0],h.z[1]),Vector3(a.x[1],a.y[1],a.z[1]),"moving","cart_arm_s_e")
+	for bz: float in [foot+.07,foot+.30]:
+		for by: float in [.27,.33]:kit.bolt(Vector3(a.x[0],by,bz),Vector3.LEFT,1.1)
+	kit.span("step_head",Vector3(h.x[0],h.y[0],h.z[0]),Vector3(h.x[1],h.y[1],h.z[1]),"moving","step_arm")
+	kit.gusset("step_knee",Vector3(a.x[0],.27,h.z[1]),Vector3.LEFT,Vector3.BACK,.26,.26,.03,"moving","step_head")
+	kit.span("step_tongue",Vector3(x.x,y.x,z.y),Vector3(x.y,y.y,h.z[1]),"moving","step_head")
+	kit.span("step_plate",Vector3(x.x+.04,y.x,z.x+.05),Vector3(x.y-.04,y.y-.006,z.y),"deck","step_tongue")
+	for side: Vector2 in [Vector2(x.x,x.x+.04),Vector2(x.y-.04,x.y)]:kit.span("step_side",Vector3(side.x,y.x,z.x+.05),Vector3(side.y,y.y,z.y),"moving","step_tongue")
+	kit.span("step_nosing",Vector3(x.x,y.x,z.x),Vector3(x.y,y.y,z.x+.05),"moving","step_plate")
+	for side: float in [x.x+.016,x.y-.016]:kit.gusset("step_web",Vector3(side,y.y,z.y),Vector3.FORWARD,Vector3.UP,.16,.14,.024,"moving","step_head")
+	for k in 6:
+		var tz := lerpf(z.x+.13,z.y-.10,k/5.0)
+		kit.block_span("step_tread",Vector3(x.x+.06,y.y-.006,tz-.02),Vector3(x.y-.06,y.y,tz+.02),"pad","step_plate")
 
 ## Open-top cradles for each strongback's beam, lined in black.
 func _cradles(side: int, member: String) -> void:

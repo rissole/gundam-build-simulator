@@ -20,7 +20,7 @@ func run() -> void:
 		"gallery_l:stow":func():return stages.gallery_to(rail,"gallery_l",0),
 		"travel:bay":func():return stages.jog(rail,"travel+"),
 		"lower_open":func():return stages.gantry_front("lower",true),
-		"rise":func():return stages.jog(rail,"rise+"),
+		"rise":func():return stages.seat_leg(rail),
 		"lower_close":func():return stages.gantry_front("lower",false),
 		"clamps:release":func():return stages.command(rail,"clamps"),
 		"lower":func():return stages.jog(rail,"rise-"),

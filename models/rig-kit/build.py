@@ -817,6 +817,74 @@ def toggle_hold():
     obj("Arm", a, (0, D[1], D[0]), root)
 
 
+PALM_HOUSING = (.34, .10)      # square housing: width, height
+PALM_SKIRT = .028              # the cap's skirt over the housing at rest; it sinks .025
+
+
+def palm_button():
+    """Hold-to-run palm button: a slate housing with a yellow guard ring round
+    a big graphite mushroom cap, and its pilot lamp in a far corner. The
+    machine rakes the housing toward the operator on its own post."""
+    p = Part()
+    w, h = PALM_HOUSING
+    p.span("deep_slate", (-w/2, 0, -w/2), (w/2, .014, w/2), .002)
+    p.span("slate", (-w/2+.006, .013, -w/2+.006), (w/2-.006, h, w/2-.006), .008)
+    p.ring_solid("yellow", (0, h-.002, 0), (0, 1, 0), [(0, .15), (.013, .15), (.02, .143)], .122, 24)
+    p.lathe("deep_slate", (0, h-.002, 0), (0, 1, 0), [(0, .1235), (.004, .1235)], 24)
+    k = w/2-.03
+    for x, z in ((-k, -k), (-k, k), (k, k)):
+        p.bolt((x, h, z), (0, 1, 0), .010, .006)
+    lamp = V(k-.002, h, -k+.002)
+    p.lens(lamp, (0, 1, 0), .0118)
+    root = obj("PalmButton", p)
+    obj("Lamp", lens_part(lamp, (0, 1, 0), .0118), parent=root)
+    c = Part()
+    c.lathe("steel", (0, -.03, 0), (0, 1, 0), [(0, .04), (PALM_SKIRT+.034, .04)], 14)
+    c.lathe("graphite", (0, PALM_SKIRT, 0), (0, 1, 0),
+            [(0, .108), (.006, .115), (.018, .115), (.031, .102), (.040, .070), (.044, .012)], 24)
+    cap = obj("Cap", c, (0, h, 0), root)
+    obj("Hand", None, (0, PALM_SKIRT+.044, 0), cap)
+
+
+RIDE_AXLE = .755               # the bar's axle over the mount
+RIDE_GRIP = (.115, .07)        # the grip above and in front of the axle
+
+
+def ride_bar():
+    """Drive bar of a machine you ride: a post, a brake head and a yellow yoke
+    with a black grip for each hand. Tipping the bar toward you lifts the
+    brake. The pilot lamp stands behind the bar, over it."""
+    p = Part()
+    p.span("deep_slate", (-.09, 0, -.065), (.09, .014, .065), .002)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            p.bolt((sx*.07, .014, sz*.047), (0, 1, 0), .009, .006)
+    p.span("slate", (-.035, .013, -.03), (.035, RIDE_AXLE-.06, .03), .004)
+    for s in (-1, 1):
+        p.prism("slate", [(s*.029, .013), (s*.06, .013), (s*.029, .10)], 'x', -.005, .005)
+    y = RIDE_AXLE
+    p.span("slate", (-.065, y-.065, -.05), (.065, y+.05, .045), .006)
+    p.rod("steel", (-.098, y, 0), (.098, y, 0), .016, 12)
+    # The lamp's plate stands up off the head's back, clear of the tipped bar.
+    p.span("slate", (-.022, y+.03, -.05), (.022, y+.17, -.038), .002)
+    c = V(0, y+.185, -.036)
+    a = V(0, sin(radians(35)), cos(radians(35)))
+    p.span("slate", (-.03, y+.155, -.066), (.03, y+.213, -.038), .004)
+    p.lathe("graphite", c - a*.012, a, [(0, .024), (.014, .024), (.016, .021)], 20)
+    root = obj("RideBar", p)
+    obj("Lamp", lens_part(c + a*.003, a, .017), parent=root)
+    b = Part()
+    gy, gz = RIDE_GRIP
+    plate = hull_circles([(0, 0, .03), (gz, gy, .02)], 14)
+    for s in (-1, 1):
+        b.prism("yellow", plate, 'x', s*.077-.006, s*.077+.006)
+        b.hexa("steel", (s*.083, 0, 0), (s, 0, 0), .017, .010)
+        b.lathe("rubber", (s*.105, gy, gz), (s, 0, 0), [(0, .016), (.006, .0195), (.139, .0195), (.145, .016)], 14)
+    b.rod("graphite", (-.255, gy, gz), (.255, gy, gz), .0125, 14)
+    bar = obj("Bar", b, (0, y, 0), root)
+    obj("Hand", None, (0, gy, gz), bar)
+
+
 # -------------------------------------------------------------------- mounts
 
 def control_post():
@@ -1606,6 +1674,8 @@ PARTS = [
     ("hand_wheel", hand_wheel_glb),
     ("toggle_clamp", toggle_push),
     ("toggle_clamp_hold", toggle_hold),
+    ("palm_button", palm_button),
+    ("ride_bar", ride_bar),
     ("control_post", control_post),
     ("console_pedestal", console_pedestal),
     ("console_foot_rig", console_foot_rig),

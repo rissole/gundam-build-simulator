@@ -166,6 +166,9 @@ def extend(assets, trial, kinds, left_leg, pelvis, canonical_parts, source_recor
             for objective in page["objectives"]:
                 if objective.get("machine")=="leg_rail" and objective.get("command")=="next_leg":
                     continue
+                # On the right lane the rider's side is the strongback side.
+                if objective.get("machine")=="leg_rail" and objective.get("command")=="gallery_r:stow":
+                    continue
                 if release and objective.get("command") in ("clamps:grab","clamps:grab_right"):
                     continue
                 if objective.get("machine")=="leg_rail" and str(objective.get("command","")).startswith("gallery_l:"):

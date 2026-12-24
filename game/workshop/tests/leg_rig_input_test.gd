@@ -9,7 +9,7 @@ extends "res://tests/kit/rig_input_section.gd"
 ## pallet (T05), then the levers back the foot rig off and send it home;
 ## mid-build refusals; after the supplied fork, beam and hip cylinders, the
 ## dock page (fork handle back, table selector, walkway selector, leg cart
-## lever, tower lever), the release page (left clamps lever, tower, cart, table,
+## ride, dock button), the release page (left clamps lever, tower, cart, table,
 ## then the right clamps lever, whose grab makes the right leg active) and
 ## "Recover the sole pallet" (fork in; lift, drive, turn, lift, drive; fork
 ## open; lift raised; turn, drive, lift), ending at the right leg's start.
@@ -133,8 +133,8 @@ func run() -> void:
 	# walkway stowed, leg cart to the bay, lower gantry open, tower up. The
 	# hip clamp is parked with no control: no row for it.
 	var rows: Dictionary=seat_page_rows()
-	expect(rows.panel.size()==7 and rows.panel[0]=="Foot clamp: pull it back" and not rows.panel.any(func(r):return str(r).begins_with("Hip clamp")),"the seat page starts at the foot clamp: "+str(rows.panel))
-	expect(rows.browser.size()==7 and rows.browser[0]=="1. Foot clamp: pull it back","the manual view lists the same seven rows: "+str(rows.browser))
+	expect(rows.panel.size()==8 and rows.panel[0]=="Foot clamp: pull it back" and not rows.panel.any(func(r):return str(r).begins_with("Hip clamp")),"the seat page starts at the foot clamp: "+str(rows.panel))
+	expect(rows.browser.size()==8 and rows.browser[0]=="1. Foot clamp: pull it back","the manual view lists the same eight rows: "+str(rows.browser))
 	if not await slide(rail,"clamp",float(rail.spec.tailstock.quill.hold)/float(rail.spec.tailstock.quill.engaged)-.1,"dock: foot clamp back to HOLD","Pull"):finish("LEG_RIG_INPUT");return
 	expect(rail.tail_latched and rail.tail_quill>=float(rail.spec.tailstock.quill.hold)-rail.EPS,"pulled back, the fork stops at HOLD with the pallet")
 	await step_off()
@@ -154,13 +154,13 @@ func run() -> void:
 	if not await select(rail,"walkway_l",0,"dock: left walkway lever back to STOW"):finish("LEG_RIG_INPUT");return
 	await step_off()
 	await supply(rail,{"gallery_l":"stow"})
-	if not await lever(rail,"cart","dock: leg cart to the bay",1.0,"travel_z"):finish("LEG_RIG_INPUT");return
+	if not await ride(1,"dock: leg cart to the bay"):finish("LEG_RIG_INPUT");return
 	await step_off()
 	await supply(rail,{"travel_z":float(rail.spec.bay_z)})
 	await refused(rail,"kit:tower_left","Open the lower gantry first.","at the bay: the tower with the lower gantry shut")
 	expect(stages.gantry_front("lower",true).is_empty(),"supplied: the lower gantry opens")
 	await refused(rail,"kit:tower_right","Use the left tower.","at the bay: the right tower")
-	if not await lever(rail,"tower_left","dock: tower up",1.0,"tilt_deg"):finish("LEG_RIG_INPUT");return
+	if not await press_and_hold("tower_left","dock: tower up","Raise","tilt_deg"):finish("LEG_RIG_INPUT");return
 	if not await seat_by_rise("dock"):finish("LEG_RIG_INPUT");return
 	expect(game.model.assemblies.left_leg.parent=="pelvis","the tower seats the left leg in the hip")
 	expect(stages.gantry_front("lower",false).is_empty(),"supplied: the lower gantry closes")
@@ -179,10 +179,10 @@ func run() -> void:
 	if not await lever(rail,"clamps_left","release: left leg clamps down",-1.0,"release"):finish("LEG_RIG_INPUT");return
 	await step_off()
 	await supply(rail,{"clamps":1.0,"engaged":false})
-	if not await lever(rail,"tower_left","release: tower down",-1.0,"rise_m"):finish("LEG_RIG_INPUT");return
+	if not await press_and_hold("tower_left","release: tower down","Lower","rise_m"):finish("LEG_RIG_INPUT");return
 	await step_off()
 	await supply(rail,{"rise_m":0.0,"tilt_deg":0.0})
-	if not await lever(rail,"cart","release: leg cart to the table",-1.0,"travel_z"):finish("LEG_RIG_INPUT");return
+	if not await ride(-1,"release: leg cart to the table"):finish("LEG_RIG_INPUT");return
 	await step_off()
 	await supply(rail,{"travel_z":float(rail.spec.home_z)})
 	if not await select(rail,"table",1,"release: table lever to BUILD"):finish("LEG_RIG_INPUT");return

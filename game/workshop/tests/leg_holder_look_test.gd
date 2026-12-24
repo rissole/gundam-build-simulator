@@ -21,7 +21,7 @@ const FITS := [["nose_stage","nose_stage"],["nose_stage","head_"],["nose_stage",
 	["clamp_inner_mast","clamp_mast"],["clamp_inner_mast","clamp_deck"],["clamp_inner_mast","clamp_chassis"],["clamp_ram","ram_guide"],["cup_shell","cup_bearing"],["clamp_wheel","track_"],
 	["shoe_rod","brace_sleeve"],["plunger","plunger_bush"],["plunger","shoe_bar"]]
 ## Drawn over a solid it belongs with: the beam's doublers lie on the cart's
-## seats, the tower lever's post goes through the base plate, the hip clamp's floor track is flush under the cart's wheels.
+## seats, the dock button's post goes through the base plate, the hip clamp's floor track is flush under the cart's wheels.
 const StationTest = preload("res://tests/leg_station_look_test.gd")
 const ON_SOLID := {"tower_conduit":["PostCollision"],"track_":["floor","CradleWheel"],"beam":["CradleSeat"],"tower_grout":["floor","PostCollision"],"tower_base":["floor","PostCollision"],"clamp_wheel":["floor"]}
 const LYING := {"travel_z":14.5,"tilt_deg":0.0,"rise_m":0.0,"release":0.0,"headstock":0.0,"roll_height_m":0.0,"roll_deg":0.0,"gallery_l":0.0,"gallery_r":0.0}
@@ -288,7 +288,7 @@ func expect_shared() -> void:
 	expect(note.is_empty(),"the towers' lead screws turn in their nuts as the carriage climbs"+note)
 	for lane in ["left","right"]:
 		var post: float=(rail.kit.parts["tower_"+lane].post as Node3D).global_position.z-float(rail.spec.towers.base_z[0])
-		expect(absf(post-Look.RigPanel.TOWER_POST)<.002,"the %s Tower lever's post stands at TOWER_POST (%.4f)"%[lane,post])
+		expect(absf(post-Look.RigPanel.TOWER_POST)<.002,"the %s dock button's post stands at TOWER_POST (%.4f)"%[lane,post])
 	var calls:=0;var triangles:=0;var by_name: Dictionary={}
 	var drawn: Array=cradle.holder_look.root.find_children("*","GeometryInstance3D",true,false)
 	for fixture in braces.fixtures:

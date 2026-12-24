@@ -4921,6 +4921,12 @@
             {
               "op": "operate",
               "machine": "leg_rail",
+              "command": "gallery_r:stow",
+              "hide_when_met": true
+            },
+            {
+              "op": "operate",
+              "machine": "leg_rail",
               "command": "travel:bay"
             },
             {

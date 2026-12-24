@@ -285,6 +285,11 @@ func jog(controller: Node, action: String, limit: int = 1600) -> String:
 	controller.set_jog("")
 	return "" if settled else step+": The jog did not reach its stop."+("" if held.is_empty() else " "+held)
 
+## The dock button's two holds: up to just short of the hip, then the seat.
+func seat_leg(rail: Node) -> String:
+	var error: String=jog(rail,"rise+")
+	return jog(rail,"rise+") if error.is_empty() else error
+
 ## Throws the transfer table lever to the notch at x and waits for the table.
 func index_to(rail: Node, x: float) -> String:
 	_observe(rail,"lever")
@@ -588,7 +593,7 @@ func _leg_dock(side: String) -> String:
 	if error.is_empty():error=gallery_to(rail,"gallery_l" if side=="left" else "gallery_r",0)
 	if error.is_empty():error=jog(rail,"travel+")
 	if error.is_empty():error=gantry_front("lower",true)
-	if error.is_empty():error=jog(rail,"rise+")
+	if error.is_empty():error=seat_leg(rail)
 	if error.is_empty():error=gantry_front("lower",false)
 	if not error.is_empty():return error
 	if not rail.supports_seated(side+"_leg") or game.model.assemblies[side+"_leg"].parent!="pelvis":return side+" leg docking: Holder did not seat the leg at its hip."

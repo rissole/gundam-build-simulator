@@ -25,6 +25,9 @@ const KINDS = {"steel":"506971","contact":"e8b46b","deck":"6f7f86","dark":"263a4
 const UNDRAWN = ["collision","collision_contact"]
 const HolderLook = preload("res://scripts/leg_holder_look.gd")
 const StationLook = preload("res://scripts/leg_station_look.gd")
+const RIDE = preload("res://scripts/leg_rig_panel.gd").RIDE
+## The leg cart's ride step: its deck's member; its ramps' names start with it.
+const STEP = "CradleBogie_step"
 ## The station's drawn structure (foot clamp, table, walkways, leg cart): its
 ## records here are UNDRAWN kinds, and apply_geometry poses it from them.
 var station: RefCounted
@@ -203,6 +206,25 @@ func _bogie(add: Callable, at: Dictionary) -> void:
 				var wx := _span(side,float(beam[0])-b.wall,float(beam[0])) if wall==0 else _span(side,float(beam[1]),float(beam[1])+b.wall)
 				add.call("CradleWall_%d_%d_%d"%[side,k,wall],world,Vector3(x+wx.x,b.cradle_y[1],sole+cz[0]),Vector3(x+wx.y,b.wall_top,sole+cz[1]),"collision")
 	add.call("CradleBogie_rear",world,Vector3(x-b.member[1],b.cross_y[0],z+b.cross[0]),Vector3(x+b.member[1],b.cross_y[1],z+b.cross[1]),"collision")
+	# The ride step: its deck, the crosshead and arm that carry it, the bar's
+	# post, and the ramps that walk you up onto it from behind and either side.
+	var r: Dictionary = RIDE
+	for piece in [[STEP,r],["CradleBogie_ride_head",r.head],["CradleBogie_ride_arm",r.arm]]:
+		var box: Dictionary = piece[1]
+		add.call(piece[0],world,Vector3(x+box.x[0],box.y[0],z+box.z[0]),Vector3(x+box.x[1],box.y[1],z+box.z[1]),"collision")
+	var post: Vector3 = r.post+Vector3(x,0,z)
+	add.call("CradleBogie_ride_post",world,post+Vector3(-.035,0,-.035),post+Vector3(.035,.80,.035),"collision")
+	var mid := Vector3(x+(r.x[0]+r.x[1])/2,r.y[1],z+(r.z[0]+r.z[1])/2)
+	var half := Vector3((r.x[1]-r.x[0])/2,0,(r.z[1]-r.z[0])/2)
+	var fall: float = float(r.y[1])-float(r.toe);var slope := atan2(fall,float(r.ramp))
+	var ways := {"s":Vector3.FORWARD,"e":Vector3.RIGHT,"w":Vector3.LEFT}
+	for side in ways:
+		var out: Vector3 = ways[side]
+		var along := Vector3.UP.cross(out)
+		var down := out*cos(slope)-Vector3.UP*sin(slope)
+		var wide: float = absf(along.dot(half))
+		add.call(STEP+"_ramp_"+side,Transform3D(Basis(along,down.cross(along),down),mid+out*absf(out.dot(half))),
+			Vector3(-wide,-.02,0),Vector3(wide,0,Vector2(fall,r.ramp).length()),"collision")
 
 ## One strongback in its frame: release 0 gripping, 0-1 pins out, 1-3 noses
 ## retract into the head sleeves, 3-5 struts fold down beside the beam.
@@ -386,8 +408,9 @@ func pallet_rids() -> Array[RID]:
 		if str(id).begins_with("Pallet") and pieces[id].solid:result.append(pieces[id].body.get_rid())
 	return result
 
-## Whether `body` is a deck, leaf, stair or the table: the player rides these.
+## Whether `body` is a deck, leaf, stair, the table or the cart's step: the
+## player rides these.
 func walk_surface(body: CollisionObject3D) -> bool:
 	if body==null or not is_ancestor_of(body):return false
 	var id: String = str(body.get_meta("layout_piece",""))
-	return id=="TransferTable" or id.begins_with("Gallery")
+	return id=="TransferTable" or id.begins_with("Gallery") or id.begins_with(STEP)

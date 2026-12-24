@@ -379,11 +379,11 @@ func _tower() -> void:
 	for k in 5:turned("lift_motor_fin",Transform3D(Basis(Vector3.UP,Vector3(s,0,0),Vector3(0,0,-s)),at.call(face+.37+.065*k,top+.17,0)),[Vector2(.10,-.007),Vector2(.128,-.007),Vector2(.128,.007),Vector2(.10,.007)],"foundation","lift_motor",14)
 	span("lift_motor_foot",at.call(face+.38,top,-.10),at.call(face+.62,top+.07,.10),"frame","tower_cap")
 	span("lift_motor_box",at.call(face+.42,top+.27,-.05),at.call(face+.58,top+.35,.05),"grip","lift_motor")
-	# The tower lever's conduit: down the back of its post, over the base plate
+	# The dock button's conduit: down the back of its post, over the base plate
 	# and up the column's front face to the gearmotor.
 	var r := .016;var post: float = float(tw.base_z[0])+RigPanel.TOWER_POST-z+.05+r
-	var cu: float = RigPanel.TOWER_LEVER.x;var cz := -half-r
-	polyline("tower_conduit",[at.call(cu,.49,post),at.call(cu,.05+r,post),at.call(cu,.05+r,cz),at.call(cu,top+r,cz),at.call(cu,top+r,-.10)],r,"metal","tower_base",1)
+	var cu: float = RigPanel.TOWER_X;var cz := -half-r
+	polyline("tower_conduit",[at.call(cu,RigPanel.TOWER_SEAT,post),at.call(cu,.05+r,post),at.call(cu,.05+r,cz),at.call(cu,top+r,cz),at.call(cu,top+r,-.10)],r,"metal","tower_base",1)
 	span("tower_conduit_band",at.call(cu-.055,.29,post-.03),at.call(cu+.055,.315,post+.022),"frame","tower_conduit_0")
 	for y: float in [.5,1.3,2.1,2.9,3.7,4.5,5.3,6.1,6.9]:_clip_at("tower_conduit_clip",at.call(cu,y,-half-.018),Vector3(.09,.035,.04))
 

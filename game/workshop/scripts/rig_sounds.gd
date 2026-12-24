@@ -15,7 +15,7 @@ static func wav(samples: PackedFloat32Array, loop: bool = false) -> AudioStreamW
 		stream.loop_begin = 0;stream.loop_end = samples.size()
 	return stream
 
-## One cached stream by name: clang, clunk, snap, tick, clack, thud, scrape, hum.
+## One cached stream by name: clang, clunk, snap, tick, clack, thud, scrape, hiss, hum.
 static func stream(name: String) -> AudioStreamWAV:
 	if not _cache.has(name):
 		match name:
@@ -26,6 +26,7 @@ static func stream(name: String) -> AudioStreamWAV:
 			"clack":_cache[name] = _clack()
 			"thud":_cache[name] = _thud()
 			"scrape":_cache[name] = _scrape()
+			"hiss":_cache[name] = _hiss()
 			"hum":_cache[name] = _hum()
 			_:push_error("Unknown rig sound: "+name);return null
 	return _cache[name]
@@ -68,6 +69,18 @@ static func _scrape() -> AudioStreamWAV:
 		var t := float(i)/RATE
 		last = lerpf(last,rng.randf_range(-1,1),.18)
 		samples[i] = last*sin(PI*t/.3)*.35
+	return wav(samples)
+
+## An air brake letting go: a burst of bright noise that dies away.
+static func _hiss() -> AudioStreamWAV:
+	var rng = RandomNumberGenerator.new();rng.seed = 11
+	var last := 0.0
+	var samples = PackedFloat32Array();samples.resize(int(.45*RATE))
+	for i in samples.size():
+		var t := float(i)/RATE
+		var noise := rng.randf_range(-1,1)
+		samples[i] = (noise-last)*exp(-t*9)*minf(1,t*200)*.16
+		last = lerpf(last,noise,.5)
 	return wav(samples)
 
 ## Hydraulic hum, looped; its player's pitch follows the machine's speed.

@@ -66,6 +66,10 @@ The kit types and feel come from language A1–A3. "Presses" counts the demo's m
 - **Seat:** pull ① back to its HOLD detent, set ③ to the hip notch and ④ to STOW at the stair head, then push ⑤ and watch the leg go. Open the lower gantry, throw ⑥ up and hold E through the tilt, lift and seat.
 - **Release:** take ⑦L down (fold), ⑥ down and ⑤ back. Then ③ to BUILD and ⑦R up, which makes the right leg active.
 
+**Replaced 2026-12-24:** ⑤'s lever is now a ride step and drive bar on the cart, and ⑥'s
+levers are one dock button per tower ([as built](controls.md#ride-board-leg-cart)). The rows
+for ⑤ and ⑥ here and the Leg cart lever post below are the superseded version.
+
 ## Structure and look
 
 | Member | Build | Carried by | Colour |

@@ -61,9 +61,11 @@ Stage setup (`--stage`) still drives the console's movement commands from code.
 **Rig control kit (tactile controls pilot).** The foot jig and the foot rig are
 worked by hand: `scripts/rig_controls.gd` builds data-driven handles (jog lever,
 selector, hand wheel, toggle clamp, grab handle) that you hold E on and move
-(the wheel: circle the mouse). Two types keep their own script: the roll ring
-(`rig_ring.gd`: pull its pins with the mouse) and the hand chain
-(`rig_chain.gd`: S hauls, W runs back, you stand still). The machine answers through `kit_error`,
+(the wheel: circle the mouse). Four types keep their own script: the roll ring
+(`rig_ring.gd`: pull its pins with the mouse), the hand chain
+(`rig_chain.gd`: S hauls, W runs back, you stand still), the leg cart's drive bar
+(`rig_ride_bar.gd`: hold E, W and S drive, and the player rides) and the bay
+towers' dock button (`rig_palm_button.gd`, held). The machine answers through `kit_error`,
 `kit_at_end`, `kit_rate`, `kit_status`, `kit_value`, `kit_goal`, `kit_set`,
 `kit_select`, `kit_lamp` and optionally `kit_pose`; its controls are
 `"kit:<id>"` entries. Sounds are synthesized in `scripts/rig_sounds.gd`.
@@ -106,7 +108,7 @@ stroke, so a new piece must clear them all. A MultiMesh whose instances move lis
 pieces through `platform_kit.gd` `pieces_of(node)`, which builds them only when a test asks.
 
 **Leg station look.** `scripts/leg_station_look.gd` draws the leg rig's foot clamp,
-table, walkways and leg cart, and the brackets their levers stand on.
+table, walkways and leg cart with its ride step, and the brackets their levers stand on.
 `leg_cradle.gd` keeps the solids (its `UNDRAWN` kinds) and calls `pose(records)`
 with each new pose; `drawn(member)` is what a cued stop's ghost copies.
 `leg_station_look_test` reads every piece against the leg, the pallet, the foot rig
@@ -159,9 +161,13 @@ pins; then AWAY, or OPEN once the foot rig is bolted to the pallet) and on the
 headstock grip (**Hip clamp**: grip the hip ball, then park); the
 **turnover box** (RAISE, LOWER, ROLL 180, ROLL 0); a lever on each gallery
 deck (**Walkway lever**: STOW, LOW, HIGH; hold E on the knob and look along its
-gate, as with the stick); the **transfer table lever**; the **bogie box** (TO BAY,
-TO TABLE, NEXT LEG); RISE/LOWER on each **bay tower**; and the **leg clamps**
-switch. The empty holder only moves released (struts folded). The foot rig's **Next**
+gate, as with the stick); the **transfer table lever**; the **leg cart**'s ride
+step (`RIDE` in the panel script: stand on it, hold E on the bar, W and S drive at
+2 m/s; both the right walkway and that lane's own must be stowed, and the rider is
+swept with the cart); one held **dock button** on each **bay tower** (up to 0.10 m
+short of the hip, a second press seats the leg; the same button lowers the empty
+tower, or the leg once Z or the last retention part off marks it as coming off);
+and the **leg clamps** levers. The empty holder only moves released (struts folded). The foot rig's **Next**
 runs to the seat and **Back** to dispatch in one tap (**Stop** halts either). At
 the seat, **Back** withdraws it from the pallet and carries on home (foot T05);
 after the left leg docks, the foot clamp IN and one **Next** from dispatch bring
@@ -364,8 +370,9 @@ and deliver the hip assembly first. The original leg-only journey's evidence is
    the knee so its upright bundle has room to turn clear of the ankle brace.
 4. With every structural connection complete and the crane raised, follow the
    hip manual: open the hip clamp, pull back the foot clamp, move the table to
-   the hip notch, stow that side's walkway, hold **TO BAY**, open the lower
-   gantry and hold **RISE** on the tower. The holder keeps supporting the leg.
+   the hip notch, stow that side's walkway, ride the leg cart to the bay, open the
+   lower gantry and hold the tower's dock button; a second press seats the leg. The
+   holder keeps supporting the leg.
 5. Carry either **PV-120** half onto a personnel lift, click the component shelf
    to store it, and ride **Up**. Retrieve and seat it, then fit its two washer/bolt
    pairs from below. Ride **Down** to ground and repeat with the other half. The
@@ -378,7 +385,7 @@ and deliver the hip assembly first. The original leg-only journey's evidence is
 
 Use **Z** to correct mistakes, subject to the existing support and dependency
 guards. Before undoing hip retention, bring the empty holder back under the leg
-(TO BAY, RISE on the tower) and GRAB. To select a completed build, press **N** and turn
+(ride the cart to the bay, raise the tower) and close the leg clamps. To select a completed build, press **N** and turn
 off **Suggested only**.
 
 ## Collecting and building

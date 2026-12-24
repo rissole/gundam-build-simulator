@@ -114,7 +114,7 @@ func physics(delta: float) -> void:
 ## The control E is holding, for cues that should rest while it is in hand.
 func held_control() -> Dictionary:return _held_control
 
-## E holds a control you stand still at (a hand chain): its keys are W and S,
+## E holds a control you stand still at (a hand chain, a drive bar): its keys are W and S,
 ## and the mouse still looks.
 func standing() -> bool:return bool(_held_control.get("stands",false))
 
@@ -186,7 +186,7 @@ func handle(event: InputEvent) -> void:
 			KEY_8: game.model.select_pocket(7)
 			KEY_9: game.model.select_pocket(8)
 			KEY_0: game.model.select_pocket(9)
-			KEY_C: game.player_controller.crouch_on = not game.player_controller.crouch_on
+			KEY_C when not standing(): game.player_controller.crouch_on = not game.player_controller.crouch_on
 			KEY_E:
 				if fresh_interact and game.target.get("input","")!="drag":_use_target(event.shift_pressed)
 			KEY_Q:

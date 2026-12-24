@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Playtest 2026-12-24 (rig looks)](#playtest-2026-12-24-rig-looks): 5 open (collar order fixed; controls reviewed, five accepted; roll ring and hand chains to judge)
+- [Playtest 2026-12-24 (rig looks)](#playtest-2026-12-24-rig-looks): 8 open (collar order fixed; roll ring, hand chains, ride board and dock button built, to judge in play)
 - [Hip rig look — 2026-12-23](#hip-rig-look--2026-12-23): 8 open (1 changed string; 1 question; look to judge)
 - [Leg holding equipment look — 2026-12-23](#leg-holding-equipment-look--2026-12-23): 7 open (no text changes; look to judge)
 - [Handle kit models — 2026-12-23](#handle-kit-models--2026-12-23): 11 open (look and feel to judge; no text changes; 2 questions)
@@ -151,6 +151,27 @@ anything is built), then swap them in, then the full leg build.
     frame." → "Lower the core prop below the frame."
     New note on "Roll the frame over": "Hold E on a pin and pull the mouse down. Let go, then
     catch the next pin."
+- [x] **Ride board and dock button built (2026-12-24, branch).** The Leg cart lever and both
+  Tower levers are gone. Checked by real-input tests on both lanes; not played.
+  - Leg cart: walk up onto the step at the cart's foot-end corner, hold E on the bar, W and S
+    drive. Let go and it stops; step off on any side that is clear.
+  - Tower: hold E on the big button; it stops 0.10 m short of the hip with a green lamp. Press
+    again to seat. The same button lowers the empty tower.
+  - Text, old → new. Prompts: "Leg cart · Move" → "Leg cart · Drive" (key "W / S" once held);
+    "Tower · Move" → "Tower · Raise", "Seat" or "Lower". Manual: "Leg cart: drive it to the
+    bay" → "ride it to the bay"; "drive it to the table" → "ride it to the table"; "Walkway
+    lever: set it to …" → "Left walkway lever: …" / "Right walkway lever: …". New refusals:
+    "Step onto the leg cart first."; "Stow the right walkway first." on the left lane too;
+    "Seat the leg in the hip first."; "Lower the tower first."; "Release the leg clamps
+    first."; "Lower the tower to take off the left leg." (Z on a seated leg). Cut: "Lower the
+    tower instead.", "Raise the tower instead.".
+  - The left leg's docking page has one more row, "Right walkway lever: set it to STOW". It
+    shows only if that walkway is out.
+- [ ] Riding: does the cart feel right at 2 m/s, and is the step easy to find and get onto? On
+  the left lane the foot clamp's pallet stands behind the step, so you board from the side.
+- [ ] At the bay on the left lane you walk round the foot end to the tower button (about 10 m).
+  Is that a good look at the leg, or a chore?
+- [ ] Does the second press read, from the button springing up, its green lamp and "Seat"?
 - [ ] **Leg armour pops on when the leg docks.** The user assumes there is a task to finish the
   leg properly. The armour is a visual-only attachment shown on docking. The build is
   designed ([leg build design](../legs/build-design.md), 34 armour steps in

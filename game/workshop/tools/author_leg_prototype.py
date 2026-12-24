@@ -736,7 +736,9 @@ def robot_documents(check=False):
              dict(op="operate", machine="leg_rail", command="support:away"),
              dict(op="operate", machine="leg_rail", command="table:hip"),
              # The walkway rests at STOW (B7): the row shows only if moved.
+             # The leg cart's rider passes under the other walkway too.
              dict(op="operate", machine="leg_rail", command="gallery_l:stow", hide_when_met=True),
+             dict(op="operate", machine="leg_rail", command="gallery_r:stow", hide_when_met=True),
              dict(op="operate", machine="leg_rail", command="travel:bay"),
              dict(op="operate", machine="workshop_access", command="lower_open"),
              dict(op="seat", slot="left_leg", via=dict(machine="leg_rail", command="rise")),

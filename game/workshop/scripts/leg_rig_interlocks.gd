@@ -19,8 +19,8 @@ const ACTIONS = {
 	# An unbuilt leg never indexes (the tailstock holds its pallet from S03 to
 	# D01): after the braces, "complete" names that before the heads do.
 	"lever":{"when":"loaded","yes":["on","turnover","braced","complete","heads_parked","foot_rig_clear","clamps_closed"],"no":["on","turnover","heads_parked","empty_released"]},
-	"travel+":{"when":"loaded","yes":["at_hip","flat","heads_parked","strongback_stow","clamps_closed","braced","complete"],"no":["at_hip","flat","heads_parked","strongback_stow","empty_released"]},
-	"travel-":{"when":"loaded","yes":["at_hip","flat","heads_parked","strongback_stow","clamps_closed","braced"],"no":["at_hip","flat","strongback_stow","empty_released"]},
+	"travel+":{"when":"loaded","yes":["at_hip","flat","heads_parked","strongback_stow","ride_stow","clamps_closed","braced","complete"],"no":["at_hip","flat","heads_parked","strongback_stow","ride_stow","empty_released"]},
+	"travel-":{"when":"loaded","yes":["at_hip","flat","heads_parked","strongback_stow","ride_stow","clamps_closed","braced"],"no":["at_hip","flat","strongback_stow","ride_stow","empty_released"]},
 	"rise+":{"when":"loaded","yes":["bay","at_hip","front","hip","complete","braced","clamps_closed"],"no":["bay","at_hip","front","empty_released"]},
 	"rise-":{"when":"engaged","yes":["front","braced"],"no":["empty_released"]},
 }
@@ -52,10 +52,12 @@ static func conditions(rail) -> Dictionary:
 	result.braced=need("BRACES LOCKED",brace_error.is_empty(),brace_error)
 	result.foot_rig_clear=need("FOOT RIG CLEAR",not rail._leg_at_station() or rail._carrier_clear(),"Send the foot rig home first.")
 	result.strongback_stow=need("GALLERY STOWED",float(rail.get(side))<=rail.EPS,"Stow the "+("left" if rail.lane=="left" else "right")+" walkway first.")
+	# The cart's rider passes under the right walkway's leaf in both lanes.
+	result.ride_stow=need("RIDE SIDE CLEAR",rail.gallery_r<=rail.EPS,"Stow the right walkway first.")
 	result.galleries_not_high=need("GALLERIES NOT HIGH",rail.gallery_l<1+rail.EPS and rail.gallery_r<1+rail.EPS,"Lower the walkways from HIGH first.")
 	result.on=need("LEG CART ON TABLE",rail.on_table(),"Drive the leg cart back onto the table first.")
 	result.at_hip=need("TABLE AT HIP",absf(rail.index_x-rail._lane_x())<=rail.EPS,"Move the table to the "+rail.lane+"-hip notch first.")
-	result.flat=need("LEG LYING FLAT",rail.tilt_deg<=rail.EPS and rail.rise_m<=rail.EPS,"Lower the leg on the tower first.")
+	result.flat=need("LEG LYING FLAT",rail.tilt_deg<=rail.EPS and rail.rise_m<=rail.EPS,rail.tower_next())
 	result.bay=need("LEG CART AT BAY",absf(rail.travel_z-float(spec.bay_z))<=rail.EPS,"Drive the leg cart to the bay first.")
 	result.front=need("LOWER GANTRY OPEN",front_open,"Open the lower gantry first.")
 	result.hip=need("HIP GANTRY SECURED",gantry==null or gantry.gantry_secured(),"Secure the hip assembly on the gantry first.")
