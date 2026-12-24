@@ -28,5 +28,9 @@ Slice 1 on `swarm/L4`. Start with [L4-plan.md](L4-plan.md) (measurements) and th
 ## For Modelling (detail the cylinder could gain)
 Piston seals and wear ring on LG-343; rod seal and O-ring in the gland LG-342; a check valve, spring and plug in LG-349, with its two port plugs loose; sensor plug and lead; grease nipples on the eyes.
 
+## Open: the geometry review job is red
+`geometry_review.py` tries the two lower brackets with the leg front up, on the floor under it, where a knee brace is in the way (8 and 4 of 18 stands accepted). They go on rear up only, and the
+game refuses them front up ("Roll the leg rear up first."); by hand from the HIGH walkways they fit (`rear_up_ride_test`). The tool doesn't know a slot's `requires_state`: either pose the leg rear up for such slots, or skip them.
+
 ## Not proven
 Look and feel (no renders). Minutes. How the brackets sit on their shelves. The leg's `stage_sequence_test`.

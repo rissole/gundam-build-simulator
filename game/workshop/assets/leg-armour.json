@@ -16573,7 +16573,16 @@
      ],
      "label": "LG-346-A · Outer lower knee bracket",
      "merge_group": "shin_frame",
-     "undo_to": "hands"
+     "undo_to": "hands",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true
     },
     "outer_lower_bracket/washer_1": {
      "accepts": "washer",
@@ -16582,6 +16591,15 @@
       "outer_lower_bracket"
      ],
      "merge_group": "shin_frame",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
      "label": "M24 washer",
      "target_offset": [
       -0.002,
@@ -16596,6 +16614,15 @@
       "outer_lower_bracket/washer_1"
      ],
      "merge_group": "shin_frame",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
      "label": "H-24070 · M24 × 70 clevis bolt",
      "target_offset": [
       -0.012,
@@ -16610,6 +16637,15 @@
       "outer_lower_bracket"
      ],
      "merge_group": "shin_frame",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
      "label": "M24 washer",
      "target_offset": [
       -0.002,
@@ -16624,6 +16660,15 @@
       "outer_lower_bracket/washer_2"
      ],
      "merge_group": "shin_frame",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
      "label": "H-24070 · M24 × 70 clevis bolt",
      "target_offset": [
       -0.012,
@@ -16638,6 +16683,15 @@
       "outer_lower_bracket"
      ],
      "merge_group": "shin_frame",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
      "label": "M24 washer",
      "target_offset": [
       -0.002,
@@ -16652,6 +16706,15 @@
       "outer_lower_bracket/washer_3"
      ],
      "merge_group": "shin_frame",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
      "label": "H-24070 · M24 × 70 clevis bolt",
      "target_offset": [
       -0.012,
@@ -16666,6 +16729,15 @@
       "outer_lower_bracket"
      ],
      "merge_group": "shin_frame",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
      "label": "M24 washer",
      "target_offset": [
       -0.002,
@@ -16680,6 +16752,15 @@
       "outer_lower_bracket/washer_4"
      ],
      "merge_group": "shin_frame",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
      "label": "H-24070 · M24 × 70 clevis bolt",
      "target_offset": [
       -0.012,
@@ -16695,7 +16776,16 @@
      ],
      "label": "LG-346-B · Inner lower knee bracket",
      "merge_group": "shin_frame",
-     "undo_to": "hands"
+     "undo_to": "hands",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true
     },
     "inner_lower_bracket/washer_1": {
      "accepts": "washer",
@@ -16704,6 +16794,15 @@
       "inner_lower_bracket"
      ],
      "merge_group": "shin_frame",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
      "label": "M24 washer",
      "target_offset": [
       0.002,
@@ -16718,6 +16817,15 @@
       "inner_lower_bracket/washer_1"
      ],
      "merge_group": "shin_frame",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
      "label": "H-24070 · M24 × 70 clevis bolt",
      "target_offset": [
       0.012,
@@ -16732,6 +16840,15 @@
       "inner_lower_bracket"
      ],
      "merge_group": "shin_frame",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
      "label": "M24 washer",
      "target_offset": [
       0.002,
@@ -16746,6 +16863,15 @@
       "inner_lower_bracket/washer_2"
      ],
      "merge_group": "shin_frame",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
      "label": "H-24070 · M24 × 70 clevis bolt",
      "target_offset": [
       0.012,
@@ -16760,6 +16886,15 @@
       "inner_lower_bracket"
      ],
      "merge_group": "shin_frame",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
      "label": "M24 washer",
      "target_offset": [
       0.002,
@@ -16774,6 +16909,15 @@
       "inner_lower_bracket/washer_3"
      ],
      "merge_group": "shin_frame",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
      "label": "H-24070 · M24 × 70 clevis bolt",
      "target_offset": [
       0.012,
@@ -16788,6 +16932,15 @@
       "inner_lower_bracket"
      ],
      "merge_group": "shin_frame",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
      "label": "M24 washer",
      "target_offset": [
       0.002,
@@ -16802,6 +16955,15 @@
       "inner_lower_bracket/washer_4"
      ],
      "merge_group": "shin_frame",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
      "label": "H-24070 · M24 × 70 clevis bolt",
      "target_offset": [
       0.012,
@@ -18213,6 +18375,250 @@
       {
        "op": "operate",
        "machine": "leg_rail",
+       "command": "headstock:grip",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/washer_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/bolt_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/washer_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/bolt_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/bolt_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/washer_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/bolt_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/washer_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/bolt_4"
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "clamps:release",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/washer_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/bolt_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/washer_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/bolt_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/bolt_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/washer_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/bolt_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/washer_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/bolt_4"
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "lift:up",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/washer_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/bolt_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/washer_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/bolt_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/bolt_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/washer_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/bolt_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/washer_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/bolt_4"
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "roll:180",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/washer_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/bolt_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/washer_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/bolt_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/bolt_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/washer_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/bolt_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/washer_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_lower_bracket/bolt_4"
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
        "command": "gallery_l:high",
        "completed_by": {
         "all": [
@@ -18430,6 +18836,250 @@
       "outer_lower_bracket/bolt_4"
      ],
      "objectives": [
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "headstock:grip",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/bolt_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/bolt_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/washer_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/bolt_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/washer_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/bolt_4"
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "clamps:release",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/bolt_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/bolt_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/washer_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/bolt_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/washer_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/bolt_4"
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "lift:up",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/bolt_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/bolt_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/washer_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/bolt_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/washer_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/bolt_4"
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "roll:180",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/bolt_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/bolt_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/washer_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/bolt_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/washer_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_lower_bracket/bolt_4"
+         }
+        ]
+       }
+      },
       {
        "op": "operate",
        "machine": "leg_rail",

@@ -167,11 +167,12 @@ PLATES = {
     "engine_cradle": dict(part="LG-440", bolts=["H-36140"], aboard=["LG-442__001"], requires=["spar", *FLANGE], group="calf_internal", across=True, cells=CRADLE, step="C01", waits_on=[], rear_up=True),
     # The knee cylinders' brackets. The upper ones face the floor while the leg lies front up, and
     # their bolts show from there alone: rear up, the ears hide two of each four (L4-handoff.md).
-    # The lower ones stand beside the cradle's feet, so the cradle lands first.
+    # The lower ones stand beside the cradle's feet, so the cradle lands first;
+    # front up, a knee brace stands in their way.
     "outer_upper_bracket": dict(part="LG-345-A", bolts=["H-24070"], requires=["spar", *FLANGE], group="thigh_frame", across=True, cells=UPPER_FORK, step="K03", waits_on=[]),
     "inner_upper_bracket": dict(part="LG-345-B", bolts=["H-24070"], requires=["spar", *FLANGE], group="thigh_frame", across=True, cells=mirrored(UPPER_FORK), step="K04", waits_on=[]),
-    "outer_lower_bracket": dict(part="LG-346-A", bolts=["H-24070"], requires=["engine_cradle"], group="shin_frame", across=True, cells=LOWER_FORK, step="K01", waits_on=[]),
-    "inner_lower_bracket": dict(part="LG-346-B", bolts=["H-24070"], requires=["engine_cradle"], group="shin_frame", across=True, cells=mirrored(LOWER_FORK), step="K02", waits_on=[]),
+    "outer_lower_bracket": dict(part="LG-346-A", bolts=["H-24070"], requires=["engine_cradle"], group="shin_frame", across=True, cells=LOWER_FORK, step="K01", waits_on=[], rear_up=True),
+    "inner_lower_bracket": dict(part="LG-346-B", bolts=["H-24070"], requires=["engine_cradle"], group="shin_frame", across=True, cells=mirrored(LOWER_FORK), step="K02", waits_on=[], rear_up=True),
     # Only from under the leg can the front stays' bolts be seen. One part, the outer one leaning.
     "inner_front_stay": dict(part="LG-480", node="LG-480__002", bolts=["H-24090"], requires=["spar", *FLANGE], group="shin_frame", across=True, cells=FRONT_STAY, step="A21", waits_on=[], rear_up=True),
     "outer_front_stay": dict(part="LG-480", node="LG-480__001", turned=[0, 0, 5.4916], bolts=["H-24090"], requires=["spar", *FLANGE], group="shin_frame", across=True, cells=FRONT_STAY, step="A21", waits_on=[], rear_up=True),
@@ -555,7 +556,8 @@ def document():
         fitted = dict(all=[dict(owner=OWNER, slot=s) for s in [*cradle, bracket, *bracket_bolts]])
         sides.append(page(f"Cradle and knee bracket, {name} side", f"Carry the {name} lower knee bracket up on the walkway and fit it, then bolt down the bracket and the cradle's {name} side.",
                           [*cradle, bracket, *bracket_bolts],
-                          [dict(op="operate", machine="leg_rail", command=f"gallery_{side}:high", completed_by=fitted),
+                          [dict(op="operate", machine="leg_rail", command=c, completed_by=fitted) for c in rear_up]
+                          + [dict(op="operate", machine="leg_rail", command=f"gallery_{side}:high", completed_by=fitted),
                            dict(op="fit", slots=[bracket]), dict(op="fit", slots=[*bracket_bolts, *cradle]),
                            dict(op="operate", machine="leg_rail", command=f"gallery_{side}:low", requires_state=fitted, completed_by=dict(any=[seated, dict(machine="leg_rail", state=dict(roll=0))]))],
                           [uids["engine_cradle"]], step_id="C02"))

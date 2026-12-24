@@ -89,7 +89,7 @@ func order(loaded: Dictionary, definition: Dictionary, added: Dictionary) -> voi
 	expect(needs("outer_shell").has("outer_calf_stay/bolt_1") and needs("outer_shell").has("outer_calf_stay/bolt_2") and not needs("outer_shell").has("inner_shell"),"the outer calf shell waits for its own stay's bolts, not for the inner side")
 	for shell in ["inner_shell","outer_shell"]:expect(range(1,5).all(func(n):return needs(shell).has("engine_cradle/bolt_%d"%n)),"the %s covers the engine cradle's bolts, so it waits for them"%shell)
 	var rear: Array=added.keys().filter(func(sid):return added[sid].get("fitting_only",false))
-	expect(rear.size()==18 and rear.all(func(sid):return (sid.begins_with("engine_cradle/") or sid.contains("_front_stay")) and added[sid].requires_state=={"machine":"leg_rail","state":{"lifted":true,"roll":180.0}}),"only the cradle's bolts and washers and the front stays are fitted rear up: "+str(rear))
+	expect(rear.size()==36 and rear.all(func(sid):return (sid.begins_with("engine_cradle/") or sid.contains("_front_stay") or sid.contains("_lower_bracket")) and added[sid].requires_state=={"machine":"leg_rail","state":{"lifted":true,"roll":180.0}}),"only the cradle's bolts and washers, the lower knee brackets and the front stays are fitted rear up: "+str(rear))
 	expect(range(1,5).all(func(n):return needs("outer_hatch").has("outer_shell/bolt_%d"%n)) and needs("outer_hatch_pin").has("outer_hatch"),"and its hatch for its screws")
 	expect(range(1,5).all(func(n):return needs("inner_hatch").has("inner_shell/bolt_%d"%n)) and needs("inner_hatch_pin").has("inner_hatch"),"the hatch hangs on the fastened shell, then takes its pin")
 	for n in [1,2]:
