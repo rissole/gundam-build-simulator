@@ -10,6 +10,8 @@ extends "res://tests/kit/stage_section.gd"
 ## player to them, and the crane's lines about the leg rig, there and half way
 ## through each leg rig move, and the foot cradle's own controls and the holes
 ## that wait on them. Model states only, no physics or input.
+## Each leg built and still on its rig is also turned over (design/legs/turnover.md,
+## `turnover`), and there every refusal is followed until its control goes.
 ## What a refusal opens with -> the control it sends the player to, and which way.
 const NAMED=[["Raise the foot rig","foot_carrier","up",1],["Lower the foot rig","foot_carrier","down",-1],
 	["Drive the foot rig home","foot_carrier","drive",-1],["Drive the foot rig","foot_carrier","drive",1],["Back the foot rig off","foot_carrier","drive",-1],
@@ -25,7 +27,10 @@ const NAMED=[["Raise the foot rig","foot_carrier","up",1],["Lower the foot rig",
 	["Raise the tower","leg_rail","tower_LANE",1],["Lower the tower","leg_rail","tower_LANE",-1],
 	["Move the table to the build station","leg_rail","table",2],["Move the table to the left-hip","leg_rail","table",1],["Move the table to the right-hip","leg_rail","table",3],
 	["Drive the leg cart back","leg_rail","cart",-1],["Drive the leg cart to the bay","leg_rail","cart",1],
-	["Pull back the foot clamp","leg_rail","clamp",-1]]
+	["Pull back the foot clamp","leg_rail","clamp",-1],
+	["Close the hip","leg_rail","hip",1],["Open the hip clamp","leg_rail","hip",-1],
+	["Raise the leg","leg_rail","lift",1],["Lower the leg with the foot clamp lift","leg_rail","lift",-1],
+	["Roll the leg rear up","leg_rail","roll",1],["Roll the leg front up","leg_rail","roll",-1]]
 ## Refusals that name the work itself, by hand or by the crane.
 const WORK=["Pin both ankle drives first.","Fit all six sole pads first.","Finish the foot first.","Bolt the shin flange first.","Remove the leg's later parts first.",
 	"Set the load down and stow the connectors first.","Detach the crane first.","Stow the empty pallet first.","Crane the prepared foot onto the foot rig first.",
@@ -95,15 +100,147 @@ func judge(at: String) -> void:
 		var heard: Array=[who,reason,carrier.path,carrier.park,carrier.withdrawal]
 		if not seen.has(heard):print("SAYS %-14s %-58s path %.2f park %.2f off %.2f  %s"%[who,reason,carrier.path,carrier.park,carrier.withdrawal,at])
 		seen[heard]=true
-		var named: Array=NAMED.filter(func(n):return reason.begins_with(n[0]))
+		var named: Array=_named(reason)
 		if named.is_empty():
 			# The leg rig names the part an unfinished leg waits for.
 			if reason==game.model.finish_first(rail.active_assembly,"structural_ready"):continue
 			if reason not in WORK and who not in CRANE and not who.begins_with(CRADLE):_fault("%s says \"%s\", which this test does not know"%[who,reason],at)
 			continue
-		var machine: Node=game.equipment.get_equipment(named[0][1])
-		var own: String=machine.kit_error(str(named[0][2]).replace("LANE",rail.lane),named[0][3])
-		if not own.is_empty():_fault("%s says \"%s\", and that says \"%s\""%[who,reason,own],at)
+		for control in named:_goes(who,reason,control,at)
+
+## The controls a refusal sends the player to, as [machine, control, way].
+func _named(reason: String) -> Array:
+	var rows: Array=NAMED.filter(func(n):return reason.begins_with(n[0])).slice(0,1)
+	# One line for both clamps names two.
+	if reason.begins_with("Close the hip and foot clamps"):rows.append(["","leg_rail","clamp",1])
+	if " and pull back the foot clamp" in reason:rows.append(["","leg_rail","clamp",-1])
+	var named: Array=rows.map(func(n):return [game.equipment.get_equipment(n[1]),str(n[2]).replace("LANE",rail.lane),n[3]])
+	if reason=="Lower the walkways from HIGH first.":
+		for side in ["l","r"]:
+			if rail.get("gallery_"+side)==2.0:named.append([rail,"walkway_"+side,2])
+	var braces=game.equipment.get_equipment("joint_restraints")
+	for fixture in braces.fixtures:
+		if fixture.owner==rail.active_assembly and reason=="Slide the "+braces._subject(fixture).to_lower()+" home first.":named.append([braces,fixture.kit_id,1])
+	return named
+
+func _goes(who: String, reason: String, control: Array, at: String) -> bool:
+	var own: String=control[0].kit_error(control[1],control[2])
+	if not own.is_empty():_fault("%s says \"%s\", and that says \"%s\""%[who,reason,own],at)
+	return own.is_empty()
+
+# ------------------------------------------------------------------ the turnover
+## Each control's move, run once on each leg -> what it changed in the rig.
+var made: Dictionary={}
+var followed: int=0
+
+func _rig() -> Dictionary:
+	return {"rail":rail.capture(),"part_way":{"headstock":rail.headstock,"tail_quill":rail.tail_quill},"braces":game.equipment.get_equipment("joint_restraints").capture()}
+
+func _put(rig: Dictionary) -> void:
+	game.equipment.get_equipment("joint_restraints").apply(rig.braces)
+	rail.apply(rig.rail)
+	for field in rig.part_way:rail.set(field,rig.part_way[field])
+	rail._pose()
+
+## `rig` with one of its rail's fields changed: a control let go part way.
+func _part_way(rig: Dictionary, group: String, field: String, value: float) -> Dictionary:
+	var result: Dictionary=rig.duplicate(true);result[group][field]=value
+	return result
+
+## Works one control to its stop. The first time on this leg the machine runs there,
+## through its own checks and sweeps; after that what it changed is supplied.
+func _work(control: Array) -> String:
+	var machine: Node=control[0];var id: String=control[1];var way: int=control[2]
+	var key: String=rail.active_assembly+id+str(way)
+	var before: Dictionary=_rig()
+	var error: String=machine.kit_error(id,way)
+	if not error.is_empty():return error
+	if made.has(key):
+		var after: Dictionary=before.duplicate(true)
+		for change in made[key]:after[change[0]][change[1]]=change[2]
+		_put(after)
+		return "it moves nothing" if _rig()==before else ""
+	if machine!=rail:machine.kit_goal(id,maxf(0,way))
+	elif id=="hip":rail.kit_goal(id,maxf(0,way))
+	elif id=="clamp":rail.kit_goal(id,1.0 if way>0 else float(rail.spec.tailstock.quill.hold)/float(rail.spec.tailstock.quill.engaged))
+	elif id in ["lift","roll"]:error=stages.jog(rail,rail._kit_actions(id)[0 if way>0 else 1])
+	elif id.begins_with("clamps_"):error=rail.kit_set(id,way>0)
+	else:error=rail.kit_select(id,way-1)
+	if error.is_empty():error=stages.settle(machine)
+	var now: Dictionary=_rig();var changes: Array=[]
+	for group in now:
+		for field in now[group]:
+			if now[group][field]!=before[group][field]:changes.append([group,field,now[group][field]])
+	if error.is_empty() and changes.is_empty():error="it moves nothing"
+	if error.is_empty():made[key]=changes
+	return error
+
+## Does what `control` says it waits for, then the next, until it goes itself.
+func _follow(rig: Dictionary, control: Array, at: String) -> void:
+	_put(rig)
+	var who: String="%s %+d"%[control[1],control[2]]
+	var path: Array=[]
+	while path.size()<12:
+		var reason: String=control[0].kit_error(control[1],control[2])
+		if reason.is_empty():
+			var stuck: String=_work(control)
+			if not stuck.is_empty():_fault("%s goes, but %s"%[who,stuck],at)
+			if not path.is_empty():followed+=1
+			return
+		path.append(reason)
+		# The clamps let a carried leg go at the hip: from here it leaves the station.
+		if reason=="Dock the leg in the hip first.":return
+		var named: Array=_named(reason)
+		if named.is_empty():_fault("%s says \"%s\", which this test does not know"%[who,reason],at);return
+		for next in named:
+			if not _goes(who,reason,next,at):return
+		for next in named:
+			var stuck: String=_work(next)
+			if not stuck.is_empty():_fault("%s says \"%s\", but %s"%[who,reason,stuck],at);return
+	_fault("%s never goes: %s"%[who," > ".join(path)],at)
+
+## Every state the built leg passes through on its way rear up and back, its
+## controls let go part way too. The leg cart and the towers belong to the dock.
+func turnover(side: String) -> void:
+	var braces=game.equipment.get_equipment("joint_restraints")
+	var home: Dictionary=_rig();var states: Dictionary={}
+	var clamps: String="clamps_"+side;var quill: Dictionary=rail.spec.tailstock.quill
+	var own: Array=braces.fixtures.filter(func(f):return f.owner==side+"_leg")
+	stages.observer=null
+	var pass_through=func(steps: Array) -> void:
+		for step in steps:
+			var error: String=_work([braces if str(step[1]).begins_with("brace_") else rail,step[1],step[2]])
+			expect(error.is_empty(),"%s leg, %s: %s"%[side,step[0],error])
+			states[step[0]]=_rig()
+	states["foot clamp in"]=home
+	states["hip clamp half closed"]=_part_way(home,"part_way","headstock",.5)
+	states["foot clamp half back"]=_part_way(home,"part_way","tail_quill",(float(quill.hold)+float(quill.engaged))/2)
+	pass_through.call([["foot clamp back","clamp",-1],["foot clamp back, hip clamp closed","hip",1]])
+	_put(home)
+	pass_through.call([["both clamps closed","hip",1],["a brace back",own[0].kit_id,-1]])
+	_put(states["both clamps closed"])
+	pass_through.call([["leg clamps open",clamps,-1],["leg clamps open, a brace back",own[0].kit_id,-1]])
+	states["half raised"]=_part_way(states["leg clamps open"],"rail","roll_height_m",.6)
+	_put(states["leg clamps open"])
+	pass_through.call([["raised","lift",1],["left walkway LOW","walkway_l",2],["both walkways LOW","walkway_r",2]])
+	states["half rolled"]=_part_way(states["both walkways LOW"],"rail","roll_deg",90.0)
+	pass_through.call([["rear up","roll",1],["left walkway HIGH","walkway_l",3],["both walkways HIGH","walkway_r",3]])
+	for state in states:
+		var at: String=side+" leg, "+state
+		_put(states[state])
+		var errors: Array=rail.validate(rail.capture())
+		expect(errors.is_empty(),at+" is a state the rig saves: "+str(errors))
+		judge(at)
+		var controls: Array=[]
+		for id in ["hip","clamp","lift","roll",clamps]:
+			for way in [1,-1]:
+				if not rail.kit_at_end(id,way):controls.append([rail,id,way])
+		for id in ["walkway_l","walkway_r","table"]:
+			for way in [1,2,3]:
+				if not is_equal_approx(rail.kit_value(id),way-1):controls.append([rail,id,way])
+		for fixture in own:controls.append([braces,fixture.kit_id,-1 if fixture.locked else 1])
+		for control in controls:_follow(states[state],control,at)
+	_put(home);stages.observer=self
 
 func _fault(text: String, at: String) -> void:
 	if not bad.has(text):bad[text]=at
@@ -113,11 +250,13 @@ func run() -> void:
 	stages.observer=self
 	for each in Stages.ALL.slice(Stages.ALL.find("foot_drives"),Stages.ALL.find("right_leg_dock")+1):
 		stage=each
+		if each in ["left_leg_dock","right_leg_dock"]:turnover(each.trim_suffix("_leg_dock"))
 		var error: String=stages.complete(each)
 		expect(error.is_empty(),"supplied: "+each+": "+error)
 		if not error.is_empty():break
 		judge(each+" done")
 	expect(seen.size()>40,"%d refusals heard"%seen.size())
+	expect(followed>100,"%d refusals of the turnover followed until the control went"%followed)
 	expect(bad.is_empty(),"every refusal names something to do now:\n  "+"\n  ".join(bad.keys().map(func(text):return text+" ("+bad[text]+")")))
 	finish("FOOT_RIG_REFUSALS")
 

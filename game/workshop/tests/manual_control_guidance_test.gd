@@ -114,9 +114,9 @@ func mappings(node: Node3D) -> void:
 	expect(foot.MANUAL_COMMANDS.all(func(c):return foot.COMMAND_DIRECTION.has(c)),"every foot rig row names the way it goes")
 	# Every leg rig row cues the hand control that does it (A6 replaces the
 	# 2026-10-28 rule that left the stick, walkway levers and box keys dark);
-	# the parked turnover and hip clamp, and NEXT LEG, cue nothing.
-	var rail_controls={"headstock:grip":"","headstock:park":"","support:under":"clamp","support:away":"clamp","support:open":"clamp",
-		"lift:up":"","lift:down":"","roll:180":"","roll:0":"","gallery_l:stow":"walkway_l","gallery_l:low":"walkway_l","gallery_l:high":"walkway_l","gallery_r:stow":"walkway_r","gallery_r:low":"walkway_r","gallery_r:high":"walkway_r",
+	# NEXT LEG cues nothing.
+	var rail_controls={"headstock:grip":"hip","headstock:park":"hip","support:under":"clamp","support:away":"clamp","support:open":"clamp",
+		"lift:up":"lift","lift:down":"lift","roll:180":"roll","roll:0":"roll","gallery_l:stow":"walkway_l","gallery_l:low":"walkway_l","gallery_l:high":"walkway_l","gallery_r:stow":"walkway_r","gallery_r:low":"walkway_r","gallery_r:high":"walkway_r",
 		"table:hip":"table","travel:bay":"cart","rise":"tower_left","clamps:release":"clamps_left","lower":"tower_left","travel:home":"cart","table:build":"table","clamps:grab":"clamps_left","next_leg":"","table:park":"table",
 		"carriage:lower":"lift","carriage:raise":"lift","clamps:grab_right":"clamps_right"}
 	expect(rail_controls.size()==rail.MANUAL_COMMANDS.size(),"all leg rig manual commands have a cue expectation")

@@ -433,11 +433,9 @@ def leg_holder_rail():
         tilt=dict(low=.70, stand=5.30), gauge=4.20,
         table=dict(half_width=3.0, z=[10.2,18.5], thickness=.012),
         corridor=[9.5,16.5,18.5,32.4],
-        # One control beside each mechanism. The turnover box stands at the foot
-        # end beside the tailstock portal (south of the foot kit table, facing
-        # down the leg); the bogie box rides the table's hip-end edge; each tower
+        # One control beside each mechanism. The bogie box rides the table's hip-end edge; each tower
         # carries its own RISE/LOWER box; the stick stays by the sole.
-        controls=dict(turnover_box=[11.6,0,8.6], turnover_yaw=-90, bogie_box_offset=[2.82,0,18.3], bogie_yaw=90,
+        controls=dict(bogie_box_offset=[2.82,0,18.3], bogie_yaw=90,
                       lever=[16.58,0,7.0], lever_yaw=0, tower_box=[-.62,0,-.62], clamp_switch=[2.10,0,-2.9]),
         holder=dict(
             stations=[2.80,6.10],
@@ -458,7 +456,12 @@ def leg_holder_rail():
         tailstock=dict(legs=[1.60,1.84], z=[6.8,7.6], top=6.4, crosshead=.4, carriage_half=.30, parked_axis=5.60,
                        quill=dict(open=0.0, hold=.25, engaged=.85), arm=[.95,1.15], arm_length=1.85, sleeve=1.0,
                        arm_half=.12, slide_half=.10, face=dict(half_x=1.15, half_y=.25, depth=.20)),
-        headstock=dict(track_z=[19.6,20.6], parked_x=18.0, cup=dict(y=[9.00,9.75], half=.55), retract=.9),
+        headstock=dict(track_z=[19.6,20.6], parked_x=18.0, cup=dict(y=[9.00,9.75], half=.55), retract=.9,
+            # Its hand wheel (the middle of its rim), turned toward the leg's ball. Its post
+            # stands between the roll ring's path along the track and the aisle, clear of
+            # the leg cart in the right lane, on a drive housing that passes under the ring
+            # and closes up to the parked carriage (x, y, z spans).
+            wheel=dict(at=[17.25,1.2,21.21], yaw=25, drive=[[17.0,17.7],[0,.34],[20.63,21.10]])),
         # Lift lugs (3.3): four eyes on the side edges at |x| 0.80-0.95, 1.45 m
         # fore and aft of the centre, tops 0.10 above the top face.
         pallet=dict(width=1.6, thickness=.15, length=3.5, centre=-.80, opening=.35, pins=[.80,1.05], pin=.12,

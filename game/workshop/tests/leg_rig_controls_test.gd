@@ -84,6 +84,14 @@ func refusal(action: String, contains: String, label: String) -> void:
 	var error: String=rail.action_error(action)
 	expect(error.contains(contains),label+", got "+error)
 
+## What Undo says with the upper-leg beam fitted last.
+func beam_undo() -> String:
+	var history: Array=game.model.assemblies.left_leg.history
+	history.append({"slot":"spar"})
+	var error: String=rail.undo("left_leg").error
+	history.pop_back()
+	return error
+
 func settle() -> void:
 	for step in range(600):
 		if not rail.moving:break
@@ -173,15 +181,14 @@ func run() -> void:
 	expect(stowed_beam.pose.origin.y<1.0,"the stowed right strongback lies low on the bogie")
 
 	# Hand controls (rig redesign, leg.md): one kit handle per mechanism, each
-	# a hold-E control; the turnover, the hip clamp and NEXT LEG have none, and
-	# no box, key or sign is left.
+	# a hold-E control; NEXT LEG has none, and no box, key or sign is left.
 	var kit_ids: Array=rail.kit.specs.keys()
 	kit_ids.sort()
-	expect(kit_ids==["cart","clamp","clamps_left","clamps_right","lift","table","tower_left","tower_right","walkway_l","walkway_r"],"one handle per mechanism: "+str(kit_ids))
+	expect(kit_ids==["cart","clamp","clamps_left","clamps_right","hip","lift","roll","table","tower_left","tower_right","walkway_l","walkway_r"],"one handle per mechanism: "+str(kit_ids))
 	for entry in rail.controls():
 		expect(str(entry.action).begins_with("kit:") and EquipmentButton.hold_handler(entry).is_valid(),str(entry.action)+" is a hold-E handle")
 	expect(rail.buttons.is_empty() and rail.labels.is_empty(),"no control boxes, keys or signs remain")
-	expect(rail.manual_control_actions({"command":"lift:up"}).is_empty() and rail.manual_control_actions({"command":"headstock:park"}).is_empty() and rail.manual_control_actions({"command":"next_leg"}).is_empty(),"the parked turnover and hip clamp, and NEXT LEG, cue nothing")
+	expect(rail.manual_control_actions({"command":"lift:up"})==["kit:lift"] and rail.manual_control_actions({"command":"headstock:park"})==["kit:hip"] and rail.manual_control_actions({"command":"next_leg"}).is_empty(),"the turnover's rows cue its chain and wheel; NEXT LEG cues nothing")
 
 	# The empty holder rule: nothing carried, every holder move needs release 5.
 	refusal("lever","Release the empty leg clamps","empty holder at release 0 cannot index")
@@ -190,7 +197,7 @@ func run() -> void:
 	var tail_entry: Dictionary=rail.controls().filter(func(c):return c.action=="kit:clamp")[0]
 	expect(tail_entry.label=="Foot clamp" and tail_entry.verb=="Push","the fork's handle reads as the foot clamp, pushed in next: "+str([tail_entry.label,tail_entry.get("verb","")]))
 	expect(rail.stroke_headstock("grip")=="Fit the upper-leg beam first.","the empty hand at the station: the headstock waits for a leg with its beam")
-	expect(rail.throw_gallery("gallery_l",2).contains("before HIGH"),"HIGH needs the leg rolled to 180 and raised")
+	expect(rail.throw_gallery("gallery_l",2).contains("rear up first"),"HIGH needs the leg rolled to 180 and raised")
 	expect(rail.request("next_leg").contains("Release") or not rail.action_error("next_leg").is_empty(),"NEXT LEG needs the empty clamps released")
 
 	# A leg with structure on the holder (the foot seated on the pallet, the
@@ -211,8 +218,19 @@ func run() -> void:
 	expect(rail.stroke_tailstock("away")=="Back the foot rig off first.","AWAY waits for the foot rig to back off (T05)")
 	expect(rail.tap_stroke()=="away" and rail.action_error("tailstock")=="Back the foot rig off first.","the tap would pull back; its prompt names the foot rig")
 	carrier.bolted=false
+	# The chain would raise the built leg, which the hip clamp does not hold yet.
+	expect(rail.kit_error("lift",1)=="Close the hip clamp first." and rail.control_action("lift+")=="kit:lift","the chain waits for both ends of the leg to be held: "+rail.kit_error("lift",1))
+	expect(rail.kit_error("roll",1)=="Close the hip clamp first.","the ring on the parked hip clamp asks for it: "+rail.kit_error("roll",1))
+	# The wheel let go half way leaves the clamp there; it goes either way from
+	# there, and the table waits for it.
+	rail.kit_goal("hip",.4);settle()
+	expect(is_equal_approx(rail.headstock,.4) and rail.kit_error("hip",1).is_empty() and rail.kit_error("hip",-1).is_empty() and rail.kit_lamp("hip")==0,"half way, the hip clamp goes on or back")
+	refusal("lever","Open the hip clamp","the table waits for a half-closed hip clamp")
+	rail.kit_goal("hip",0.0);settle()
 	head("grip")
+	expect(rail.kit_error("lift",1)=="Release the leg clamps first." and rail.kit_error("clamps_left",-1).is_empty() and rail.kit_error("hip",-1).is_empty(),"held at both ends, the chain lifts the leg once its clamps are open; the hip clamp still opens")
 	expect(rail.headstock==1 and rail._heads_gripping(),"the headstock closes its cup on the ball")
+	expect(beam_undo()=="Open the hip clamp to take off the upper-leg beam.","the hip clamp keeps the beam on: "+beam_undo())
 	refusal("lift+","Release the leg clamps","lift needs the clamps released")
 	refusal("lever","Open the hip clamp","the table needs the heads parked")
 	refusal("lift+","Release the leg clamps","turnover before release is refused")
@@ -240,10 +258,15 @@ func run() -> void:
 	carrier.home=false
 	refusal("lift+","foot rig","the turnover waits for the foot rig to go home")
 	carrier.home=true
+	expect(rail.kit_error("lift",1).is_empty() and rail.kit_error("roll",1)=="Raise the leg fully with the foot clamp lift first.","the chain is ready; the ring waits for the leg to be up: "+rail.kit_error("roll",1))
+	expect(rail.kit_error("hip",-1)=="Close the leg clamps first.","the hip clamp holds the leg while its clamps are open: "+rail.kit_error("hip",-1))
 	jog("lift+")
+	expect(is_equal_approx(rail.kit_value("lift"),1.25*rail.LEG_GEAR/3.25) and rail.kit_lamp("lift")==1,"the chain has run as far as its gear takes it")
 	expect(is_equal_approx(rail.roll_height_m,rail._lift_max()),"the heads lift the bare leg to the 3.6 m roll axis")
 	jog("roll+")
-	refusal("lift-","Roll back to 0","lowering needs the roll back at 0")
+	refusal("lift-","front up first","lowering needs the roll back at 0")
+	expect(["hip","clamps_left","lift"].all(func(id):return rail.kit_error(id,1 if id=="clamps_left" else -1)=="Roll the leg front up first.") and rail.kit_error("roll",-1).is_empty(),"rolled over, every control on the way back sends the player to the ring, and the ring goes")
+	expect(beam_undo()=="Roll the leg front up first.","rear up, taking off the beam starts at the ring too: "+beam_undo())
 	expect(rail.roll_deg==180,"ROLL runs to its 180 stop")
 	var rolled: Transform3D=rail.snapshot_pose(rail._state()).frame
 	expect(is_equal_approx(rolled.origin.y,lying.origin.y+1.25) and rolled.basis.is_equal_approx(Basis(Vector3.RIGHT,PI/2)*Basis(Vector3.UP,PI)),"rolled 180 about the leg axis at 3.6 m")

@@ -568,8 +568,8 @@ z ≤ 1.05    arm parking (cassette park z −7.75; cassette ends z 0.80)
 | Left hip (11.9) | 8.9–14.9 | Clear of the Heavy Module Bay boundary at 8.67 (0.23) |
 | PARK (22) | 19.0–25.0, z ≤ 18.5 | Clears the crane column base (x 24.9–25.7, z 18.6–19.4) by 0.1 in z, the parked headstock (z ≥ 19.6) and the portal (z ≤ 7.6) |
 
-The old turnover box at (19.5, 19.8) is removed. The new one is at the foot end,
-facing the tailstock it drives and looking down the leg's length.
+The turnover box is gone: a wheel, the foot clamp lift's chain and a ring do its work
+([turnover](../legs/turnover.md)).
 
 **Corridor:** z bound 30.6 → **32.4**. The lying leg at the bay reaches z 32.2,
 clear of the gantry feet.
@@ -584,9 +584,9 @@ clear of the gantry feet.
 | Bay tower `rise±` (on each tower; moved from the bogie box) | Tower carriage and slew | At bay, lower gantry open. With a leg: hip secured, braced, clamps engaged. Empty (LOWER after the dock release): release 5 |
 | Clamps switch | Active strongback | At the station with a leg: heads gripping, roll 0, lowered. At build, empty: no head condition (the empty GRAB that deploys the next hand). At the dock: full hip retention. Fold and unfold are guarded for a player at a leaf cut |
 | Tailstock ("Foot clamp", E tap) | Tailstock | IN: a leg at build, turnover lowered, and a pallet in the seat pose (foot rig at SEAT) or held at HOLD; or, with no leg at the station, a pallet held at HOLD (returned for T06). AWAY ("Pull back"): clamps engaged and the leg built (structural ready; an unbuilt leg keeps its pallet) or no leg at the station; IN is refused with a carried leg away from the station. OPEN: no leg at the station, slides ENGAGED, the pallet's back bolted to the foot rig ("open, empty leg") |
-| Headstock ("Hip clamp", E tap) | Headstock | Grip: carrying, at build, roll 0, lowered, spar fitted. Park: clamps engaged |
-| Turnover box `lift±` | Lift | +: heads gripping, clamps released, braced including the ankle. −: roll 0 |
-| Turnover box `roll±` | Roll | Raised, heads gripping, galleries not HIGH, braced |
+| Headstock ("Hip clamp", hand wheel) | Headstock | Grip: carrying, at build, roll 0, lowered, spar fitted. Park: clamps engaged |
+| Foot clamp lift chain, leg held at both ends: `lift±` | Lift | +: heads gripping, clamps released, braced including the ankle. −: roll 0 |
+| Leg roll ring `roll±` | Roll | Heads gripping, clamps released, braced, raised, galleries not HIGH |
 | Gallery lever ("Walkway lever", per deck) | Gallery | HIGH only at roll 180, raised |
 
 **Playable pass 1 (2026-12-22, user feedback).** Players see plain names: the

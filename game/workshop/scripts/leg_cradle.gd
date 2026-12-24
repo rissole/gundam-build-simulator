@@ -19,6 +19,7 @@ var hardware: Array[RID] = []
 ## never resize the actual holder. One reusable box per authored member.
 var query_boxes: Dictionary = {}
 var _materials: Dictionary = {}
+const RigPanel = preload("res://scripts/leg_rig_panel.gd")
 const HANDS = {"left":-1,"right":1}
 const KINDS = {"steel":"506971","contact":"e8b46b","deck":"6f7f86","dark":"263a43","guard":"d9a441","collision":"263a43","collision_contact":"263a43"}
 ## Solids a look file draws; the second kind touches the robot by design.
@@ -346,6 +347,11 @@ func _headstock(add: Callable, at: Dictionary) -> void:
 	add.call("HeadstockArm",world,Vector3(x-.2,axis-.2,cup_end),Vector3(x+.2,axis+.2,column_z-.2),"collision")
 	var cup := Transform3D(Basis(Vector3.RIGHT,PI/2)*Basis(Vector3.UP,deg_to_rad(at.head.roll)),Vector3(x,axis,sole+back))
 	var half: float = hs.cup.half
+	# The hand wheel's drive: a low housing beside the track, under the roll ring's
+	# path and closed up to the parked carriage, and the upright the wheel bolts to.
+	var wheel: Dictionary = hs.wheel;var box: Array = wheel.drive
+	add.call("HeadstockDrive",world,Vector3(box[0][0],0,box[2][0]),Vector3(box[0][1],box[1][1],box[2][1]),"collision")
+	add.call("HeadstockDrivePost",RigPanel.drive_post(wheel),Vector3(-.06,box[1][1],-.06),Vector3(.06,float(wheel.at[1])+.1,.06),"collision")
 	add.call("HeadstockCup",cup,Vector3(-half,hs.cup.y[0],-half),Vector3(half,hs.cup.y[1],half),"collision_contact")
 
 ## A fixed tower at each bay stop: base plate, column, a carriage on its inboard
