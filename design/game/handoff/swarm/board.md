@@ -27,8 +27,9 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | [W2](W2.md) aisle 3 deep, with a shared hardware bank | Workshop | running | | |
 | P1 power core: concept sheets | Look | approved by the user, except the rear door (P3) | `87ef52ff` | P3 turn 1, then a door picture |
 | P2 power core: build and controls | Build Sequence | approved by the user, except the rear door | on main | |
-| [P3](P3.md) core with a hinged pressure door | Build Sequence, Modelling | exporter, geometry and text fixes done, not yet reviewed (P4's reviewer covers them). **No Astra run yet:** P4 splits the parts first | `d293e15a` | |
-| [P4](P4.md) the core from single pieces: latch, heart, coils | Build Sequence, with builders | running on `swarm/P3` | | |
+| [P3](P3.md) core with a hinged pressure door | Build Sequence, Modelling | on main | `224e0c83` | |
+| [P4](P4.md) the core from single pieces: latch, heart, coils | Build Sequence, with builders | on main: 770 pieces, 154 part numbers, 87 pages; reviewer "Merge", "Launch all nine". With the user: the latch's return springs, in sight or under sleeves | `224e0c83` | |
+| M2 the core's nine models | **Astra**, Modelling accepts | 02-core-rig, then 04-heart running; `03-latch` waits for the springs answer | `swarm/M2` | |
 | L2 turning the leg over | Integration | accepted, on main (batch 2); four small refusals go to L1b slice 2 | `a394415c` | |
 | [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | **on main** (batch 4), tests and stage sequence green. Leg build tables updated to match | `b9659a3b` | |
 | T2 the rear-up trip tests in half the time | Integration | on main (80 s and 61 s on GitHub) | `9e9f8582` | |
@@ -41,9 +42,9 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 | Slot | Booked by |
 | --- | --- |
-| Blender (1) | free |
+| Blender (1) | M2 (Astra) |
 | Godot (2; the user playing counts as one) | L3, F6b (one each) |
-| Astra (1) | free; next the core models once P4's briefs say launch |
+| Astra (1) | M2 |
 
 ## Rulings
 
@@ -127,7 +128,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## For the user
 
-**With the user:** the chest page (side screens); the engine cradle and the deep aisles to play (checklist). Next pages: how the boosters are built (BP2), then the chest frame and cockpit builds (CH2).
+**With the user:** the chest page (side screens); the core door's springs; the engine cradle and the deep aisles to play (checklist). Next pages: how the boosters are built (BP2), then the chest frame and cockpit builds (CH2).
 **Digest:** hip clamp hand wheel (coordinator's choice); turnover before the calf; the chest is slimmer from the side
 than the approved picture, because the approved depth is 2.85 m; abdomen ends on the upper waist band (Look's
 recommendation, option A); self-fitted head needs far more arm travel than designed, options before the arms.
