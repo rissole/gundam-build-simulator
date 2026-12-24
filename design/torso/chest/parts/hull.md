@@ -8,8 +8,8 @@ Coordinates are the installed ones. It is built 3.60 m further forward and 0.05 
 | | Pieces | Part numbers | Pages | Minutes |
 | --- | --- | --- | --- | --- |
 | Wheels (bench) | 140 | 44 | 12 | 15 |
-| Floor (on the track) | 106 | 32 | 14 | 15 |
-| Cage (on the floor) | 172 | 58 | 15 | 24 |
+| Floor (on the track) | 107 | 33 | 14 | 15 |
+| Cage (on the floor) | 173 | 59 | 15 | 24 |
 
 ## How it works
 
@@ -116,7 +116,7 @@ Sealed and no bigger than a fist: three kinds of bearing, drive motor, brake mag
 - **Modelling:** real teeth (drawn coarse here), springs that shorten, hook slots in the posts, tongues and grooves on the panels, bent cables.
 - **Integration:** wheels, gears and motor shaft turn together at 1 : 4.4 : 20; the brake plate moves 0.5 mm; merge each drive once its cover is on, and the floor once the plates are down.
 - **Door and screens:** strikers and sockets are as [door](door.md) and [screens](screens.md) ask; the finished door and side screens were checked against the cage. The gas springs' fixed ends are on the door's own hinge plates, so the hull needs no more than its hinge seats. The door socket is in the middle of the lintel's inner face, at (0, +0.92, 14.46).
-- **Other builders:** the sticks' cable has a socket under each stick rail at (0.56, +0.15, 12.95). The split page names none, so `controls` must agree. Each stick rail has a notch in the middle of its top edge for the side screen's plug. As `screens` draws it, that plug reaches 4 mm into the stick unit's room: one of the two must give way.
+- **Sockets inside:** one under each stick rail at (0.56, +0.15, 12.95), one under each side window, one for the main screen over the front opening, one for the pilot's suit in the left wall, one on the floor for the pedals. The stick rail is notched for the screen's plug.
 
 ## Balance
 

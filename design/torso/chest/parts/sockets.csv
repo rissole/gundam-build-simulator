@@ -64,7 +64,7 @@ spine,Spine,mallet,bench,CH-832,Spine,1,573x225x80,steel,"the post the whole bri
 spine,Spine,mallet,bench,D-16080,Ø16 × 80 pin,1,81x36x16,steel,locks shoe and spine; it passes beside the lead's bore,"driven through, flush",its own tight fit,mallet,pocket,
 foot,Spine foot,slide,bench,CH-833,Spine foot,1,350x309x152,forged steel,turns in from the spine to the bridge,"its stub in the spine, one pin through both",its fit in the spine,hand,two-hand,
 foot,Spine foot,slide,bench,D-16080,Ø16 × 80 pin,1,81x36x16,steel,locks spine and foot,"driven through, flush",its own tight fit,mallet,pocket,
-lead,Drive lead,thread through,bench,CH-846,Drive lead,1,947x918x625,cable,current for the three motors that will turn the arm; it runs down inside the spine,a plug at each end,lies in the spine,hand,hand,
+lead,Drive lead,thread through,bench,CH-846,Drive lead,1,947x918x625,cable,current for the three motors that will turn the arm; it runs down inside the spine,a plug at each end,lies in the spine,hand,hand,"Lead: a cable with its plugs on, coiled to the size of a fist"
 bridge,C-bridge,hold and screw,bench,CH-834,C-bridge,1,992x439x234,forged steel,"a C, open on the outside so the arm can pass; it carries the three motors' fixed ends","two screws down from the foot, two from the plug arm","the crane, or your other hand on its first screw",hand,two-hand,
 bridge,C-bridge,hold and screw,bench,H-16060,M16 × 60 screw,2,79x39x24,steel,"clamps the C-bridge under the foot, head sunk",M16 thread,"its thread, turned in by hand",torque wrench,pocket,
 clevis,Three clevises,torque wrench,bench,CH-835,Clevis,1,130x113x108,forged steel,a fork for one motor's fixed eye,"two screws from behind, through the bridge",its first screw,hand,hand,
@@ -86,8 +86,8 @@ pins,Motor pins,push through,bench,R-40,Spring ring Ø40,1,52x52x2,spring steel,
 pins,Motor pins,push through,bench,CH-837,Motor pin,1,113x40x40,steel,the pin one motor will hang from; it comes out again when the arm brings the motor,slides through both bushes; a spring ring on either end,a close fit in the bushes,hand,hand,
 pins,Motor pins,push through,bench,R-40,Spring ring Ø40,1,52x52x2,spring steel,keeps the pin in,springs into the pin's groove,its own spring,hand,pocket,
 pins,Motor pins,push through,bench,R-40,Spring ring Ø40,1,52x52x2,spring steel,keeps the pin in,springs into the pin's groove,its own spring,hand,pocket,
-cable,Arm cable,slide in,bench,CH-847,Arm cable,1,987x705x422,cable,"brings current from the chest to the arm, the motors and the sensor",a plug at each end; it lies in the hollow tongue,lies between long plate and web,hand,hand,
-leads,Two small plugs,plug,bench,CH-824,Sensor lead,1,797x209x19,cable,joins sensor and arm cable,a plug at each end,its plugs,hand,pocket,
+cable,Arm cable,slide in,bench,CH-847,Arm cable,1,987x705x422,cable,"brings current from the chest to the arm, the motors and the sensor",a plug at each end; it lies in the hollow tongue,lies between long plate and web,hand,hand,"Lead: a cable with its plugs on, coiled to the size of a fist"
+leads,Two small plugs,plug,bench,CH-824,Sensor lead,1,797x209x19,cable,joins sensor and arm cable,a plug at each end,its plugs,hand,pocket,"Lead: a cable with its plugs on, coiled to the size of a fist"
 plugs,Motor plug,torque wrench,bench,CH-838,Plug arm,1,273x124x67,steel,holds the motors' plug clear of every tool,two screws into the C-bridge,its first screw,hand,hand,
 plugs,Motor plug,torque wrench,bench,H-16060,M16 × 60 screw,2,79x39x24,steel,"holds the plug arm, head sunk",M16 thread,"its thread, turned in by hand",torque wrench,pocket,
 plugs,Motor plug,torque wrench,bench,CH-839,Motor plug,1,89x69x60,sealed plug,the three motors plug in here from below,pushed up through the plug arm until it clicks,its two spring catches,hand,pocket,sealed contacts

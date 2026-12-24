@@ -3,11 +3,11 @@
 **Status:** the order, the lift that sinks into the floor, the pit, riding the cockpit in, the second row of front ropes and the outside look were approved by the user on 2026-12-25 ("Chest build 1A, 2A"). Laying
 the chest on its back and winding the cockpit in with a crank were turned down. The detail below follows the user's standard the same day: "building a mecha from a single nut and bolt where possible". Not modelled or played yet.
 
-**In short:** you start with an empty lift and one beam. The base grows on the lift at bench height, sinks into the floor, and the skeleton grows round you until it stands 2.7 m over your head line. It rises
+**In short:** you start with an empty lift and one beam. The base grows on the lift at bench height, sinks into the floor, and the skeleton grows round you until it stands 2.7 m above the floor. It rises
 once, bare, so you can build the core's dock inside it. The cockpit is built on its track in front, from its wheels up. **The moment:** you fit the seat and sticks you made, sit down, pull the sticks back, and
 ride the cockpit into the chest. When the armour is on, the finished chest comes up out of the floor, 5.3 m tall.
 
-**Nothing arrives finished.** The frame, the cockpit, every mechanism and every armour plate's frame are built from single pieces. What does come ready-made is no bigger than a fist, and is [listed below](#what-comes-ready-made).
+**Nothing arrives finished.** The frame, the cockpit, every mechanism and every armour plate's frame are built from single pieces. What does come ready-made is no bigger than a fist or is a made-up lead, and is [listed below](#what-comes-ready-made).
 
 ![The skeleton grows](parts/skeleton-grows.jpg)
 
@@ -37,9 +37,10 @@ Each sub-assembly has its own page with every piece, how it is held and the pict
 | [Intakes](parts/intake.md) | Ochre grille, vanes, filter, fan | Bench | 28 | 300 | 58 | 40 |
 | [Hatch](parts/hatch.md) | Armoured door, opener, catch | Bench | 25 | 139 | 53 | 21 |
 | [Chest front](parts/armour.md) | Two armour boxes and the way in | Stand | 25 | 191 | 60 | 28 |
-| [Top and collar](parts/armour.md) |  | Stand | 17 | 110 | 30 | 16 |
-| [Back plates](parts/armour.md) |  | Stand | 12 | 90 | 28 | 14 |
-| **All** | | | **445** | **3478** | **780** | **545** |
+| [Top and collar](parts/armour.md) | Closes the chest round the neck | Stand | 17 | 110 | 30 | 16 |
+| [Back plates](parts/armour.md) | Two, hooked on the shoulder beam | Stand | 12 | 90 | 28 | 14 |
+| [Belly](parts/belly.md) | Sliding plates, panel, side covers | Bench | 28 | 240 | 69 | 36 |
+| **All** | | | **473** | **3718** | **840** | **581** |
 <!-- /whole -->
 
 - **Minutes** count handling the pieces, not walking to the shelves or looking. Length is not a limit. The second of a pair is counted in full.
@@ -53,14 +54,10 @@ Each sub-assembly has its own page with every piece, how it is held and the pict
 | Ready-made | In | Count | Longest side | Why |
 | --- | --- | --- | --- | --- |
 | Click ball | Rubber mounts | 4 | 7 mm | a bearing ball, bought ground |
-| Magnet clip | Core dock and power | 2 | 43 mm | Sealed magnet, 45 mm |
-| Magnet clip | Core dock and power | 2 | 43 mm | Sealed magnet, 45 mm |
-| Magnet clip | Core dock and power | 2 | 43 mm | Sealed magnet, 45 mm |
-| Magnet clip | Core dock and power | 2 | 43 mm | Sealed magnet, 45 mm |
-| Magnet clip | Core dock and power | 2 | 43 mm | Sealed magnet, 45 mm |
-| Magnet clip | Core dock and power | 2 | 28 mm | Sealed magnet, 45 mm |
+| Magnet clip | Core dock and power | 12 | 43 mm | Sealed magnet, 45 mm |
 | Start switch | Core dock and power | 1 | 122 mm | Sealed switch, 122 mm |
 | Status lamp | Core dock and power | 1 | 122 mm | Sealed lamp, 122 mm |
+| Leads | Core dock and power, Shoulder sockets, Cockpit floor, Cockpit cage, Pilot's seat, Pilot's sticks, Pedals, Screens, Intakes, Hatch | 51 | coiled | Soft cables with their plugs on |
 | Breaker | Core dock and power | 3 | 111 mm | Sealed breaker, 112 mm |
 | Cable comb | Core dock and power | 4 | 110 mm | Moulded comb, 110 mm |
 | Power socket | Core dock and power | 2 | 99 mm | Sealed socket, 99 mm |
@@ -83,33 +80,24 @@ Each sub-assembly has its own page with every piece, how it is held and the pict
 | Light | Cockpit cage | 1 | 44 mm | Sealed light, 44 mm |
 | Stick socket | Cockpit cage | 2 | 40 mm | Sealed socket, 40 mm |
 | Suit socket | Pilot's seat | 1 | 50 mm | a sealed connector, bought tested |
-| Ball bearing | Pilot's sticks | 2 | 37 mm | A bearing: balls and rings are ground to a hair, 37 mm |
-| Ball bearing | Pilot's sticks | 2 | 37 mm | A bearing: balls and rings are ground to a hair, 37 mm |
+| Ball bearing | Pilot's sticks | 4 | 37 mm | A bearing: balls and rings are ground to a hair, 37 mm |
 | Click ball | Pilot's sticks | 2 | 8 mm | A bearing ball, bought ground, 8 mm |
-| Angle sensor | Pilot's sticks | 2 | 62 mm | A sealed sensor, 62 mm |
-| Button switch | Pilot's sticks | 2 | 16 mm | A sealed switch, 16 mm |
-| Button switch | Pilot's sticks | 2 | 17 mm | A sealed switch, 16 mm |
-| Angle sensor | Pedals | 2 | 62 mm | A sealed sensor, 62 mm |
+| Angle sensor | Pilot's sticks, Pedals | 4 | 62 mm | A sealed sensor, 62 mm |
+| Button switch | Pilot's sticks | 4 | 16 mm | A sealed switch, 16 mm |
 | Gas valve | Cockpit door | 2 | 20 mm | A sealed valve, 20 mm long; bought like a tyre valve |
-| Driver board | Screens | 4 | 120 mm | A circuit board 0.12 long; nobody solders one in a hangar |
-| Fan | Screens | 4 | 80 mm | A sealed 80 mm fan with its own motor |
-| Screen socket | Screens | 8 | 45 mm | A sealed connector 45 mm long |
-| Display tile | Screens | 40 | 116 mm | A sealed display 0.12 square |
+| Driver board | Screens | 5 | 120 mm | A circuit board 0.12 long; nobody solders one in a hangar |
+| Fan | Screens | 5 | 80 mm | A sealed 80 mm fan with its own motor |
+| Screen socket | Screens | 9 | 45 mm | A sealed connector 45 mm long |
+| Display tile | Screens | 46 | 116 mm | A sealed display 0.12 square |
 | Link plug | Screens | 4 | 82 mm | A sealed plug 82 mm long |
-| Driver board | Screens | 1 | 120 mm | A circuit board 0.12 long; nobody solders one in a hangar |
-| Fan | Screens | 1 | 80 mm | A sealed 80 mm fan with its own motor |
-| Screen socket | Screens | 1 | 45 mm | A sealed connector 45 mm long |
-| Display tile | Screens | 6 | 116 mm | A sealed display 0.12 square |
 | Vane motor | Intakes | 2 | 69 mm | A sealed gear motor the size of a matchbox; the fan's big motor is the one you build |
-| Bearing | Intakes | 2 | 42 mm | A sealed ball bearing, 42 mm |
-| Bearing | Intakes | 2 | 42 mm | A sealed ball bearing, 42 mm |
+| Bearing | Intakes | 4 | 42 mm | A sealed ball bearing, 42 mm |
 | Plug | Intakes | 2 | 40 mm | A sealed connector, 40 mm across |
 | Opener motor | Hatch | 1 | 124 mm | A sealed electric motor, 124 mm; the fan's motor is the one you wind yourself |
 | Shut switch | Hatch | 1 | 51 mm | A sealed switch, 50 mm |
 | Shut lamp | Hatch | 1 | 34 mm | A sealed lamp, 33 mm |
 | Hatch plug | Hatch | 1 | 35 mm | A sealed connector, 35 mm |
-| Intake socket | Chest front | 1 | 52 mm | a sealed electrical connector, 52 mm |
-| Intake socket | Chest front | 1 | 52 mm | a sealed electrical connector, 52 mm |
+| Intake socket | Chest front | 2 | 52 mm | a sealed electrical connector, 52 mm |
 | Hatch socket | Chest front | 1 | 35 mm | a sealed electrical connector, 28 mm |
 <!-- /ready -->
 
@@ -189,7 +177,7 @@ wearing everything but the last pull of the belly. The leaves close once, after 
 ## What stops a mistake
 
 **One rule, the same as the core's: name the first thing you can do now.** Each step waits for the ones listed, checked in that order. If the missing one is itself
-waiting, the prompt follows its own list instead, and so on down. `chest_checks.py` holds this table and walks all 2,762 states the player can reach: every refusal can be
+waiting, the prompt follows its own list instead, and so on down. `chest_checks.py` holds this table and walks all 2,594 states the player can reach: every refusal can be
 obeyed, and obeying them always gets the step done.
 
 | Step | Waits for | What the player is told while this step is missing |
@@ -209,11 +197,11 @@ obeyed, and obeying them always gets the step done.
 | Side screens; main screen | Cockpit in | "Fit both side screens first." "Fit the main screen first." |
 | Cockpit door shut | All three screens, nobody inside | "Shut the cockpit door first." |
 | Front ties | Cockpit in | "Bolt the front ties first." |
-| Chest front; its bolts | Ties, door shut; chest front | "Hook on the chest front first." "Tighten the bolts in both intakes first." |
+| Chest front; its bolts | Cockpit cables, ties, door shut; chest front | "Hook on the chest front first." "Tighten the bolts in both intakes first." |
 | Grilles | Intake bolts | "Press in both intake grilles first." |
 | Hatch | Intake bolts, nobody in the hatchway | "Hang the hatch and pull it shut first." |
 | Top; its bolts | Back plates, hatch; top | "Lower the top on first." "Bolt the top down first." |
-| **Lift up**, once the dock is in | Cockpit cables, grilles, the top's bolts, nobody on it or under the chest | "Bring the chest up first." |
+| **Lift up**, once the dock is in | Grilles, the top's bolts, nobody on it or under the chest | "Bring the chest up first." |
 | Side covers; under-chest panel | The top's bolts, lift up | "Fit both side covers first." "Fit the under-chest panel first." |
 | Belly plates, inside one first | The top's bolts, lift up; then each other in turn | "Fit the bottom belly plate first." "Fit the middle belly plate first." "Fit the top belly plate first." |
 | Crane on the chest | Side covers, under-chest panel, belly plates | "Hook the crane onto the chest first." |

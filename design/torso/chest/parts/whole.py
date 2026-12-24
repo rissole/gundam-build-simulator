@@ -20,7 +20,7 @@ SAYS = {"base": ("Base", "Waist flange, feet, legs, track and deck, from an empt
         "sockets": ("Shoulder sockets", "The bearings the arms hang from", "Bench"), "wheels": ("Cockpit wheels", "Two geared drives with brakes, two plain wheels", "Bench"), "floor": ("Cockpit floor", "Frame, battery, cables; drops onto its wheels", "Track"),
         "cage": ("Cockpit cage", "Posts, roof, wiring, panels, padding", "Track"), "seat": ("Pilot's seat", "Slide, crash struts, harness, belt reel", "Bench"), "sticks": ("Pilot's sticks", "Two; they drive the ride", "Bench"), "pedals": ("Pedals", "Two on one shaft, with dampers", "Bench"),
         "door": ("Cockpit door", "Hinges, gas springs, latch, seal", "Bench"), "screens": ("Screens", "Four side panels and the main screen", "Bench"), "intake": ("Intakes", "Ochre grille, vanes, filter, fan", "Bench"), "hatch": ("Hatch", "Armoured door, opener, catch", "Bench"),
-        "front": ("Chest front", "Two armour boxes and the way in", "Stand"), "top": ("Top and collar", "", "Stand"), "backs": ("Back plates", "", "Stand"), "belly": ("Belly", "Sliding plates, panel, side covers", "Bench")}
+        "front": ("Chest front", "Two armour boxes and the way in", "Stand"), "top": ("Top and collar", "Closes the chest round the neck", "Stand"), "backs": ("Back plates", "Two, hooked on the shoulder beam", "Stand"), "belly": ("Belly", "Sliding plates, panel, side covers", "Bench")}
 def page_tables(rows, ready):
     """Keep the two tables on the direction page true: everything between the markers is written here."""
     p = os.path.join(HERE, "..", "direction.md"); s = open(p, encoding="utf-8").read()
@@ -28,6 +28,13 @@ def page_tables(rows, ready):
         a, b = f"<!-- {k}: written by parts/whole.py -->", f"<!-- /{k} -->"
         if a in s: s = s[:s.index(a)+len(a)]+"\n"+"\n".join(t)+"\n"+s[s.index(b):]
     open(p, "w", encoding="utf-8").write(s)
+def merged(ready):
+    """One row a part number; all the leads together."""
+    g = collections.OrderedDict()
+    for n, k, name, c, size, why in ready:
+        lead = why.startswith("Lead"); q = g.setdefault("Lead" if lead else k, [name if not lead else "Leads", [], 0, size if not lead else "coiled", why if not lead else "Soft cables with their plugs on"]); q[2] += c
+        if SAYS[n][0] not in q[1]: q[1].append(SAYS[n][0])
+    return [f"| {a} | {', '.join(b)} | {c} | {d} | {e} |" for a, b, c, d, e in g.values()]
 def subs():
     names = ("base", "mounts", "skeleton", "neck", "dock", "sockets", "wheels", "floor", "cage", "seat", "sticks", "pedals", "door", "screens", "intake", "hatch", "front", "top", "backs", "belly")
     got = {n: getattr(importlib.import_module(n), "SUB", None) for n in names if os.path.exists(os.path.join(HERE, n+".py"))}; return {n: v for n, v in got.items() if v}
@@ -73,7 +80,7 @@ def main():
             if p.ready: ready.append((n, kit.short(p.pn), p.name, len(p.placed)*pg[p.page], f"{p.size[0]*1000:.0f} mm", p.ready))
         md.append(f"| [{SAYS[n][0]}](parts/{'hull' if n in ('wheels', 'floor', 'cage') else 'armour' if n in ('front', 'top', 'backs') else n}.md) | {SAYS[n][1]} | {SAYS[n][2]} | {c['pages']} | {c['pieces']} | {c['numbers']} | {c['minutes']:.0f} |")
     md.append(f"| **All** | | | **{tot['pages']}** | **{tot['pieces']}** | **{len({kit.short(p) for p in own})+len(hard)}** | **{tot['minutes']:.0f}** |")
-    page_tables(["| Sub-assembly | What it is | Built | Pages | Pieces | Part numbers | Minutes |", "| --- | --- | --- | --- | --- | --- | --- |", *md], ["| Ready-made | In | Count | Longest side | Why |", "| --- | --- | --- | --- | --- |"]+[f"| {r[2]} | {SAYS[r[0]][0]} | {r[3]} | {r[4]} | {r[5]} |" for r in ready])
+    page_tables(["| Sub-assembly | What it is | Built | Pages | Pieces | Part numbers | Minutes |", "| --- | --- | --- | --- | --- | --- | --- |", *md], ["| Ready-made | In | Count | Longest side | Why |", "| --- | --- | --- | --- | --- |"]+merged(ready))
     print(f"{'whole':10} {tot['pieces']:6} {len({kit.short(p) for p in own})+len(hard):7} {tot['pages']:5} {tot['minutes']:7.0f}   own numbers {len({kit.short(p) for p in own})}, shared hardware {len(hard)}, hardware pieces {sum(hard.values())}")
     print("\nReady-made"); [print("  ", *r, sep=" | ") for r in ready]
     print("\nHardware: "+", ".join(f"{k} ×{v}" for k, v in sorted(hard.items())))

@@ -450,3 +450,31 @@ Chest top,n3,Nose screws,torque wrench,stand,4,26
 Chest top,m1,Onto the chest,crane,lift down,0,66
 Chest top,m2,Side bolts,torque wrench,lift down,8,46
 The chest,,Bring the chest up,pendant,lift,0,15
+"Belly, under-chest panel and side covers",ptop,Top plate,press,bench,11,88
+"Belly, under-chest panel and side covers",pmiddle,Middle plate,lay in,bench,13,98
+"Belly, under-chest panel and side covers",pbottom,Bottom plate,press,bench,13,98
+"Belly, under-chest panel and side covers",bar,Pull bar,screw,bench,8,62
+"Belly, under-chest panel and side covers",stops,Rail stops,screw,bench,16,130
+"Belly, under-chest panel and side covers",rollers,Rollers,screw in,bench,22,154
+"Belly, under-chest panel and side covers",nest,Slide in slide,slide,bench,0,26
+"Belly, under-chest panel and side covers",shut,Top pins and click springs,tap in,bench,8,46
+"Belly, under-chest panel and side covers",ties,Cross ties,bolt,bench,6,58
+"Belly, under-chest panel and side covers",straps,Straps and studs,screw,bench,28,170
+"Belly, under-chest panel and side covers",lift,Lift springs,press,bench,14,115
+"Belly, under-chest panel and side covers",catch,Catch bolts,drop in,bench,8,54
+"Belly, under-chest panel and side covers",shaft,Catch shaft,slide,bench,8,70
+"Belly, under-chest panel and side covers",cpins,Shaft pins,tap in,bench,7,51
+"Belly, under-chest panel and side covers",hook,Floor hooks,bolt,bench,6,58
+"Belly, under-chest panel and side covers",pull0,First pull,pull,bench,0,51
+"Belly, under-chest panel and side covers",hang,Hang the rails,crane,lift up,0,66
+"Belly, under-chest panel and side covers",jaw,Floor jaws,bolt,lift up,4,34
+"Belly, under-chest panel and side covers",cribs,Side cover,bolt,bench,30,252
+"Belly, under-chest panel and side covers",chang,Cover hangers,quarter turn,lift up,16,146
+"Belly, under-chest panel and side covers",covers,Side covers on,push,lift up,0,46
+"Belly, under-chest panel and side covers",pan,Under-chest panel,bolt,bench,14,99
+"Belly, under-chest panel and side covers",parms,Panel arms,screw,lift up,8,54
+"Belly, under-chest panel and side covers",panel,Panel on,quarter turn,lift up,0,31
+"Belly, under-chest panel and side covers",hbottom,Hang the bottom plate,hang,lift up,0,26
+"Belly, under-chest panel and side covers",hmiddle,Hang the middle plate,push,lift up,0,26
+"Belly, under-chest panel and side covers",htop,Hang the top plate,hang,lift up,0,26
+"Belly, under-chest panel and side covers",down,Pull the belly down,pull,at the waist,0,16

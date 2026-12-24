@@ -23,10 +23,10 @@ f9,Battery,drop in and clamp,floor,CH-462,Battery block,4,120x79x62,battery,Driv
 f9,Battery,drop in and clamp,floor,CH-463,Copper link,2,64x12x3,copper,Joins two battery blocks,"Pushed on the blocks' posts, the strap holds it down",Its springy ends,hand,pocket,
 f9,Battery,drop in and clamp,floor,CH-464,Battery strap,1,290x86x9,woven strap,Holds blocks and links down,"Hooks in the tray, tightened by its own buckle",Its hook,hand,pocket,
 f10,Drive cables,plug,floor,CH-465,Drive box,2,105x68x62,aluminium,Turns a stick's push into wheel speed,Clips on the tray's floor,Its clip,hand,pocket,"Sealed electronics, 105 mm"
-f10,Drive cables,plug,floor,CH-466,Drive cable,2,670x266x28,copper in rubber,Power from drive box to motor,Plug with a quarter-turn collar,The holes it is threaded through,hand,pocket,
-f10,Drive cables,plug,floor,CH-467,Side lead,2,507x71x34,copper in rubber,"Brings power to the side wall, and from the plug there back to the battery",Snaps into the side rail; the cage's lead plugs in from above,Its snap,hand,pocket,
+f10,Drive cables,plug,floor,CH-466,Drive cable,2,670x266x28,copper in rubber,Power from drive box to motor,Plug with a quarter-turn collar,The holes it is threaded through,hand,pocket,"Lead: a cable with its plugs on, coiled to the size of a fist"
+f10,Drive cables,plug,floor,CH-467,Side lead,2,507x71x34,copper in rubber,"Brings power to the side wall, and from the plug there back to the battery",Snaps into the side rail; the cage's lead plugs in from above,Its snap,hand,pocket,"Lead: a cable with its plugs on, coiled to the size of a fist"
 f11,Brake release,hook on,floor,CH-468,Release handle,1,112x50x14,steel,Frees both brakes at once,Slides up in two eyes of the tray,Its spring,hand,pocket,
-f11,Brake release,hook on,floor,CH-469,Release wire,2,729x338x16,steel wire in a sleeve,Pulls the brake's ring,"Hook on the ring, nipple in the handle",Its hook,hand,pocket,
+f11,Brake release,hook on,floor,CH-469,Release wire,2,729x338x16,steel wire in a sleeve,Pulls the brake's ring,"Hook on the ring, nipple in the handle",Its hook,hand,pocket,"Lead: a cable with its plugs on, coiled to the size of a fist"
 f12,First roll,pull and push,floor,,,,,,,,,,,
 f13,Floor plates,quarter turn,floor,CH-471,Rear floor plate,1,1160x655x12,ribbed aluminium,The floor behind and under the seat,Quarter-turn studs,Lies on the frame,hand,two-hand,
 f13,Floor plates,quarter turn,floor,CH-472,Middle floor plate,1,1160x375x12,ribbed aluminium,The floor round the hatch,Quarter-turn studs,Lies on the frame,hand,two-hand,

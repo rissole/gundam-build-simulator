@@ -195,7 +195,7 @@ PAGES = [
  Page("cable", "Cable line", "pull", "lift down", "Pull the cable line through first.", "Feed a line in at a power hole and pull it out on top of the beam, where the neck will stand.", waits=["back"], kind="test", extra=25),
  Page("lids", "Spine covers", BOLT, "lift down", "Close the spine first.", "The column and header close. The skeleton is one clean shape."),
  Page("tiebuild", "Front ties", "screw in", "bench", "Put the front ties together first.", "Turn the middle: both bars creep in at once.", waits=[]),
- Page("ties", "Ties on", "wind", "lift down", "Ride the cockpit in and shut its door first.", "Bolt each end, then wind the turnbuckle until it stops. The frame is square and the way in is shut.", waits=["tiebuild", "railland"], extra=30),
+ Page("ties", "Ties on", "wind", "lift down", "Bolt the front ties first.", "Bolt each end, then wind the turnbuckle until it stops. The frame is square and the way in is shut.", waits=["tiebuild", "railland"], extra=30),
 ]
 IDS = [p.id for p in PAGES]
 def later(pid): return {p.pn for p in P if IDS.index(p.page) > IDS.index(pid)}

@@ -88,6 +88,7 @@ class Piece:
         s.pn, s.name, s.page, s.add, s.cut, s.job, s.joint, s.holds, s.carry, s.tool, s.mat, s.made, s.ready, s.label = pn, name, page, list(add), list(cut), job, joint, holds, carry, tool, mat, made, ready, label
         m = re.fullmatch(r"(H|W|N|D|R|P)-(\d\d)(\d{3})?", short(pn))     # shared hardware has one name everywhere; a cone-nosed drift pin isn't a dowel
         if m and not name.startswith("Drift"): d, n = int(m[2]), int(m[3] or 0); s.name = {"H": f"M{d} × {n} screw", "W": f"M{d} washer", "N": f"M{d} nut", "D": f"Ø{d} × {n} pin", "R": f"Spring ring Ø{d}", "P": f"Ø{d} × {n} split pin"}[m[1]]
+        if not s.ready and pn.startswith("CH-") and re.search(r"(cable|lead|wire|loom)s?$", name, re.I) and max(max(a.hi[i] for a in s.add)-min(a.lo[i] for a in s.add) for i in range(3)) > FIST: s.ready = "Lead: a cable with its plugs on, coiled to the size of a fist"
         s.way = [tuple(w) for w in way]+[(0, 0, 0)]; s.apart = tuple(apart) if apart else s.way[0]
         flips = [(1, 1, 1)]
         for a in mirror: flips += [tuple(-f if i == "xy".index(a) else f for i, f in enumerate(q)) for q in flips]
@@ -138,7 +139,7 @@ def check(sub, quiet=False):
         if m and not lo <= int(m[1]) <= hi: bad.append(f"{p.pn} is outside CH-{lo}..{hi}")
         if not m and not re.fullmatch(r"(H|W|N|D|R|OR|P|G)-\d+(@.+)?", p.pn): bad.append(f"{p.pn} isn't a part number")
         if p.page not in ids: bad.append(f"{p.pn} is on no page")
-        if p.ready and p.size[0] > FIST: bad.append(f"{p.pn} {p.name} is ready-made but {p.size[0]:.2f} m long")
+        if p.ready and p.size[0] > FIST and not p.ready.startswith("Lead"): bad.append(f"{p.pn} {p.name} is ready-made but {p.size[0]:.2f} m long")
         if not (p.joint and p.holds and p.job): bad.append(f"{p.pn} has no joint, holder or job")
     for i, p in enumerate(sub.pages):
         if p.kind == "build" and not sub.on(p): bad.append(f"page {p.id} fits nothing")

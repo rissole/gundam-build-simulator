@@ -26,7 +26,7 @@ dampers,Dampers in,mallet,bench,D-08030,Ø8 × 30 pin,2,30x8x8,steel,Joins a dam
 stomp,First stomp,push,bench,,,,,,,,,,,
 sensors,Sensors,torque wrench,bench,CH-771,Angle sensor,2,62x38x24,sealed sensor with a small gear,Tells the robot how far the pedal is pushed; the same sensor as in the sticks,Two screws into the centre bracket,Held flat by hand,hand,pocket,"A sealed sensor, 62 mm"
 sensors,Sensors,torque wrench,bench,H-06016,M6 × 16 screw,4,22x9x9,steel,Holds a sensor,Thread in the bracket,Thread,torque wrench,pocket,
-lead,Pedal lead,plug,bench,CH-798,Pedal lead,1,177x162x36,three plugs and copper in rubber,Joins both sensors to the cockpit's floor,Three plugs,Its plugs click,hand,pocket,
+lead,Pedal lead,plug,bench,CH-798,Pedal lead,1,177x162x36,three plugs and copper in rubber,Joins both sensors to the cockpit's floor,Three plugs,Its plugs click,hand,pocket,"Lead: a cable with its plugs on, coiled to the size of a fist"
 treads,Treads,press on,bench,CH-796,Tread,2,217x112x44,ribbed rubber,Grip for your boot,Four rubber studs pop through the pedal,Its studs,hand,pocket,
 carry,Into the cockpit,carry,floor,,,,,,,,,,,
 floor,Floor screws,torque wrench,floor,W-10,M10 washer,4,20x20x2,steel,Spreads the screw's load,Under the screw's head,On the screw,hand,pocket,

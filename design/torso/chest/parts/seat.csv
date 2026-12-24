@@ -89,7 +89,7 @@ buckle,Buckle,stack and bolt,bench,CH-748,Buckle cover,1,88x88x3,steel,Shuts the
 buckle,Buckle,stack and bolt,bench,H-06016,M6 × 16 screw,2,22x9x9,steel,Holds the buckle's cover,thread in the box,its thread,torque wrench,pocket,
 suit,Suit socket,plug,bench,CH-749-A,Suit socket,1,50x40x28,sealed connector,The pilot's suit plugs in here,one screw up into the pan tube,its half-round seat under the tube,hand,pocket,"a sealed connector, bought tested"
 suit,Suit socket,plug,bench,H-06025,M6 × 25 screw,1,31x9x9,steel,Holds the suit socket,thread in the pan tube,its thread,torque wrench,pocket,
-suit,Suit socket,plug,bench,CH-749-B,Suit lead,1,232x101x40,braided cable with a plug,"Power, air sensor and voice for the suit",plugs into the socket's back,its plug,hand,hand,
+suit,Suit socket,plug,bench,CH-749-B,Suit lead,1,232x101x40,braided cable with a plug,"Power, air sensor and voice for the suit",plugs into the socket's back,its plug,hand,hand,"Lead: a cable with its plugs on, coiled to the size of a fist"
 sit,Sit down,sit and buckle,bench,,,,,,,,,,,
 carry,Into the cockpit,carry,floor,,,,,,,,,,,
 bolt,Floor screws,bolts,floor,W-12,M12 washer,4,24x24x2,steel,Under a floor screw's head,under the screw,lies in the rail,hand,pocket,

@@ -370,13 +370,13 @@ WAITS = {
     ("main screen", 1): ("Fit the main screen first.", ("in", 1)),
     ("door", 1): ("Shut the cockpit door first.", ("side screens", 1), ("main screen", 1), ("inside", 0)),
     ("ties", 1): ("Bolt the front ties first.", ("in", 1)),
-    ("front", 1): ("Hook on the chest front first.", ("ties", 1), ("door", 1)),
+    ("front", 1): ("Hook on the chest front first.", ("cockpit plugs", 1), ("ties", 1), ("door", 1)),
     ("front bolts", 1): ("Tighten the bolts in both intakes first.", ("front", 1)),
     ("grilles", 1): ("Press in both intake grilles first.", ("front bolts", 1)),
     ("hatch", 1): ("Hang the hatch and pull it shut first.", ("front bolts", 1), ("hatchway", 0)),
     ("top", 1): ("Lower the top on first.", ("backs", 1), ("hatch", 1)),
     ("top bolts", 1): ("Bolt the top down first.", ("top", 1)),
-    ("up", 1): ("Bring the chest up first.", ("cockpit plugs", 1), ("grilles", 1), ("top bolts", 1), ("on", 0), ("under", 0)),
+    ("up", 1): ("Bring the chest up first.", ("grilles", 1), ("top bolts", 1), ("on", 0), ("under", 0)),
     ("covers", 1): ("Fit both side covers first.", ("top bolts", 1), ("up", 1)),
     ("panel", 1): ("Fit the under-chest panel first.", ("top bolts", 1), ("up", 1)),
     ("belly bottom", 1): ("Fit the bottom belly plate first.", ("top bolts", 1), ("up", 1)),
@@ -440,6 +440,7 @@ def refusals():
             if "top" in s and "backs" not in s: bad.add("top on before the back plates")
             if "in" in s and not {"cage", "inner door", "seat", "sticks", "pedals"} <= s: bad.add("ridden in without the seat, sticks, pedals or door")
             if "dock" not in s and any(u in s for u in UPPER): bad.add("something on the skeleton before the core dock, which needs the lift up")
+            if "front" in s and "cockpit plugs" not in s: bad.add("chest front on before the cockpit's cables, which nobody can reach after it")
             if "down" in s and "base" not in s: bad.add("lift down with no deck over the pit")
         if {"door", "inside"} <= s or {"hatch", "hatchway"} <= s: bad.add("somebody shut in")
         if ("air" in s or "landed" in s) and "up" not in s: bad.add("an open pit after the chest has left")

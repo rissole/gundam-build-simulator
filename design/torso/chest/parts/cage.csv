@@ -24,7 +24,7 @@ c7,Side connectors,ring and plug,floor,CH-522,Side connector,2,88x80x80,copper a
 c7,Side connectors,ring and plug,floor,CH-523,Ring nut,2,76x76x8,steel,Clamps the side connector,Thread on the connector,Its thread,hand,pocket,
 c7,Side connectors,ring and plug,floor,CH-586,Suit socket,1,60x60x30,brass and nylon,"The pilot's suit lead plugs in here, on the left",Snaps into the wall panel,Its catch,hand,pocket,"Sealed socket, 60 mm"
 c7,Side connectors,ring and plug,floor,CH-584,Window socket,2,90x90x30,brass and nylon,The side screen's cable plugs in here,Snaps on the back of the side connector,Its catch,hand,pocket,"Sealed socket, 90 mm"
-c7,Side connectors,ring and plug,floor,CH-524,Wall lead,2,410x281x56,copper in rubber,Joins the side connector to the side lead in the floor,Two plugs that click,Its plugs,hand,pocket,
+c7,Side connectors,ring and plug,floor,CH-524,Wall lead,2,410x281x56,copper in rubber,Joins the side connector to the side lead in the floor,Two plugs that click,Its plugs,hand,pocket,"Lead: a cable with its plugs on, coiled to the size of a fist"
 c8,Fan,press on,floor,CH-531,Fan ring,1,421x144x76,aluminium,Holds the fan in the rear wall,"Hangs from the rear roof bow, two screws",Held up by hand,hand,hand,
 c8,Fan,press on,floor,H-06025,M6 × 25 screw,2,31x10x10,steel,Holds the fan ring,Threads in the roof bow,Its thread,torque wrench,pocket,
 c8,Fan,press on,floor,CH-532,Fan motor,1,51x44x44,steel and copper,Turns the fan,Pressed into the ring's middle,Its fit,hand,pocket,"Sealed motor, 51 mm"
@@ -34,7 +34,7 @@ c9,Lamp,plug,floor,CH-541,Lamp body,1,90x90x18,aluminium,Holds the light; press 
 c9,Lamp,plug,floor,H-06016,M6 × 16 screw,2,21x10x10,steel,Holds the lamp,Threads in the roof bow,Its thread,torque wrench,pocket,
 c9,Lamp,plug,floor,CH-542,Light,1,44x44x10,glass,Lights the cockpit,Snaps in the lamp body,Its spring,hand,pocket,"Sealed light, 44 mm"
 c9,Lamp,plug,floor,CH-543,Lens,1,94x94x28,frosted plastic,Spreads the light; it is the switch too,Quarter turn on the lamp body,Its catch,hand,pocket,
-c9,Lamp,plug,floor,CH-544,Roof lead,1,1813x1453x615,copper in rubber,"Power for lamp, fan and main screen","A plug at each, and on the side connector",The holes it is threaded through,hand,pocket,
+c9,Lamp,plug,floor,CH-544,Roof lead,1,1813x1453x615,copper in rubber,"Power for lamp, fan and main screen","A plug at each, and on the side connector",The holes it is threaded through,hand,pocket,"Lead: a cable with its plugs on, coiled to the size of a fist"
 c10,Light and air,press,floor,,,,,,,,,,,
 c11,Lower panels,hang on,floor,CH-551,Low side panel,2,1550x619x29,aluminium with a foam core,Outer skin below the window,"Two hooks in the window sill, two studs",Its hooks,hand,two-hand,
 c11,Lower panels,hang on,floor,CH-552,Low rear panel,1,1360x930x30,aluminium with a foam core,Outer skin behind the seat,Two hooks in the rear rail; the upper panel holds it down,Its hooks,hand,two-hand,
@@ -51,7 +51,7 @@ c13,Lock the panels,quarter turn,floor,OR-150,Round seal Ø150,1,147x147x4,rubbe
 c13,Lock the panels,quarter turn,floor,CH-535,Air grille,1,147x147x18,aluminium,Lets air in and fingers not,Quarter turn in the fan ring,Its catch,hand,pocket,
 c14,Padding,press on,floor,CH-575,Front roof pad,1,1198x694x18,padded leather,"Soft roof, with a hole for the lamp",Press studs,Its studs,hand,two-hand,
 c14,Padding,press on,floor,CH-576,Rear roof pad,1,1198x674x18,padded leather,Soft roof over your head,Press studs,Its studs,hand,two-hand,
-c14,Padding,press on,floor,CH-571,Low side pad,2,1310x608x19,padded leather,Soft wall beside you; hides struts and cables,Press studs,Its studs,hand,hand,
+c14,Padding,press on,floor,CH-571,Low side pad,2,1310x608x19,padded leather,Soft wall beside you; hides struts and cables. The spare hole on the right takes a plug,Press studs,Its studs,hand,hand,
 c14,Padding,press on,floor,CH-572,Corner pad,4,1146x99x27,padded leather,Soft edge of the side window,Press studs,Its studs,hand,hand,
 c14,Padding,press on,floor,CH-573,Low rear pad,1,1160x927x19,padded leather,Soft wall behind the seat,Press studs,Its studs,hand,two-hand,
 c14,Padding,press on,floor,CH-574,Top rear pad,1,1160x1027x19,padded leather,"Soft wall behind your head, with the air hole",Press studs,Its studs,hand,two-hand,

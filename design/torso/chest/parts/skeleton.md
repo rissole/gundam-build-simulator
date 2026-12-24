@@ -48,7 +48,7 @@ You stand on the chest's own deck, level with the floor, unless the page says ot
 | 26 | Front ties (bench) | Screw in | Two bars, turnbuckle, two lock nuts, twice | The bench | Both bars creep in |
 | 27 | **Ties on, much later** | Wind | A flush M24 at each end, then the turnbuckle | One bolt | The frame is square, the way in shut |
 
-**Page 27 waits for the cockpit,** ridden in and shut: "Ride the cockpit in and shut its door first." The kit can't hold that wait; it belongs to another sub-assembly.
+**Page 27, the front ties, waits for the cockpit** to be ridden in; the order on [the direction page](../direction.md) holds that wait.
 Pages 7, 15, 18 and 26 can be done at any time. Tools: torque wrench and mallet.
 
 ## What stops a mistake

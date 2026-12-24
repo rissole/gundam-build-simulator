@@ -1,6 +1,6 @@
 # Shoulder sockets
 
-**One socket: 140 pieces, 55 part numbers (34 its own, 21 shared hardware), 36 pages, about 28 minutes** by the kit's count. There are two; the second is the mirror image from the same pieces.
+**One socket: 142 pieces, 56 part numbers (34 its own, 22 shared hardware), 37 pages, about 29 minutes** by the kit's count. There are two; the second is the mirror image from the same pieces.
 Pieces and checks: [sockets.py](sockets.py) (add `more` for turning, the ring's trial and the arm's way in); list: [sockets.csv](sockets.csv). Shape and sizes: [the shoulder](../../../arms/shoulder-and-upper-arm.md).
 
 ![Pulled apart, in three parts](sockets-apart.jpg)

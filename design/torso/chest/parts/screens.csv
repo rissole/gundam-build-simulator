@@ -12,7 +12,7 @@ s-latch,Two quarter-turn latches,key and ring,bench,CH-656,Latch arm,2,44x16x14,
 s-latch,Two quarter-turn latches,key and ring,bench,R-10,Spring ring Ø10,2,17x17x1,spring steel,Keeps the arm on the knob,spring ring,Snaps in its groove,hand,pocket,
 s-back,Back plate,bolts,bench,CH-658,Panel back plate,1,1214x559x4,"aluminium, 4 mm",Closes the back; carries fan and board,bolt,Lies on the frame,hand,hand,
 s-back,Back plate,bolts,bench,H-06012,M6 × 12 screw,10,18x10x10,steel,Holds the back plate,bolt,"Its thread, started by hand",torque wrench,pocket,
-s-works,"Fan, board and leads",push in,bench,CH-674,Inner lead,2,213x18x6,wire,Joins a socket to the board,plug each end,Its two plugs,hand,pocket,
+s-works,"Fan, board and leads",push in,bench,CH-674,Inner lead,2,213x18x6,wire,Joins a socket to the board,plug each end,Its two plugs,hand,pocket,"Lead: a cable with its plugs on, coiled to the size of a fist"
 s-works,"Fan, board and leads",push in,bench,CH-662,Board post,4,15x10x10,nylon,Holds the board off the plate,push fit,Its hole in the plate,hand,pocket,
 s-works,"Fan, board and leads",push in,bench,CH-661,Driver board,1,120x90x9,circuit board,Splits the picture between the tiles,clips on four posts,The posts,hand,hand,A circuit board 0.12 long; nobody solders one in a hangar
 s-works,"Fan, board and leads",push in,bench,CH-659,Fan,1,80x80x26,small fan,Blows the heat out of the back,four rubber buttons,Your hand,hand,hand,A sealed 80 mm fan with its own motor
@@ -26,7 +26,7 @@ s-glass,"Sheet, seal and glass","lay in, then clip",bench,CH-667,Panel spreader 
 s-glass,"Sheet, seal and glass","lay in, then clip",bench,CH-670,Panel glass seal,1,1128x473x4,"rubber, one loop",Keeps dust out; cushions the glass,squeezed by the glass,Lies on the frame's step,hand,hand,
 s-glass,"Sheet, seal and glass","lay in, then clip",bench,CH-669,Panel glass,1,1128x473x6,"hard glass, 6 mm",The face you look at,snap clips,Its step in the frame,hand,two-hand,
 s-glass,"Sheet, seal and glass","lay in, then clip",bench,CH-671,Glass clip,8,24x21x16,spring steel,Snaps into the frame; holds the glass,snap,Its barb,hand,pocket,
-s-test,First light,plug,bench,CH-675,Screen cable,1,292x44x24,cable with two plugs,"Plugs a panel into the bench, later the lower panel into the cockpit",plug,The socket grips it,hand,hand,
+s-test,First light,plug,bench,CH-675,Screen cable,1,292x44x24,cable with two plugs,"Plugs a panel into the bench, later the lower panel into the cockpit",plug,The socket grips it,hand,hand,"Lead: a cable with its plugs on, coiled to the size of a fist"
 s-lower,Lower panel,set down,lift down,,,,,,,,,,,
 s-upper,Upper panel,"tip up, turn",lift down,CH-676,Link plug,1,82x40x10,plug with two ends,Carries power and picture from the lower panel to the upper one,"plug, across the joint",Both sockets grip it,hand,pocket,A sealed plug 82 mm long
 m-frame,Main screen's frame,bolts,bench,CH-681,Main long rail,2,840x76x55,aluminium section,"Top and bottom of the frame: one part, turned over",corner keys,Lies on the bench mat,hand,hand,
@@ -39,7 +39,7 @@ m-latch,One latch,key and ring,bench,CH-656,Latch arm,1,44x16x14,steel,Swings be
 m-latch,One latch,key and ring,bench,R-10,Spring ring Ø10,1,17x17x1,spring steel,Keeps the arm on the knob,spring ring,Snaps in its groove,hand,pocket,
 m-back,Back plate with keyholes,bolts,bench,CH-683,Main back plate,1,834x644x4,"aluminium, 4 mm",Closes the back; carries fan and board; two keyholes hang it on the door,bolt,Lies on the frame,hand,hand,
 m-back,Back plate with keyholes,bolts,bench,H-06012,M6 × 12 screw,6,18x10x10,steel,Holds the back plate,bolt,"Its thread, started by hand",torque wrench,pocket,
-m-works,"Fan, board and lead",push in,bench,CH-674,Inner lead,1,213x18x6,wire,Joins a socket to the board,plug each end,Its two plugs,hand,pocket,
+m-works,"Fan, board and lead",push in,bench,CH-674,Inner lead,1,213x18x6,wire,Joins a socket to the board,plug each end,Its two plugs,hand,pocket,"Lead: a cable with its plugs on, coiled to the size of a fist"
 m-works,"Fan, board and lead",push in,bench,CH-662,Board post,4,15x10x10,nylon,Holds the board off the plate,push fit,Its hole in the plate,hand,pocket,
 m-works,"Fan, board and lead",push in,bench,CH-661,Driver board,1,120x90x9,circuit board,Splits the picture between the tiles,clips on four posts,The posts,hand,hand,A circuit board 0.12 long; nobody solders one in a hangar
 m-works,"Fan, board and lead",push in,bench,CH-659,Fan,1,80x80x26,small fan,Blows the heat out of the back,four rubber buttons,Your hand,hand,hand,A sealed 80 mm fan with its own motor
@@ -53,4 +53,4 @@ m-glass,"Sheet, seal and glass","lay in, then clip",bench,CH-685,Main spreader s
 m-glass,"Sheet, seal and glass","lay in, then clip",bench,CH-687,Main glass seal,1,748x558x4,"rubber, one loop",Keeps dust out; cushions the glass,squeezed by the glass,Lies on the frame's step,hand,hand,
 m-glass,"Sheet, seal and glass","lay in, then clip",bench,CH-686,Main glass,1,748x558x6,"hard glass, 6 mm",The face you look at,snap clips,Its step in the frame,hand,hand,
 m-glass,"Sheet, seal and glass","lay in, then clip",bench,CH-671,Glass clip,4,24x21x16,spring steel,Snaps into the frame; holds the glass,snap,Its barb,hand,pocket,
-m-hang,Onto the door,hang,lift down,CH-688,Main cable,1,356x144x35,cable with two plugs,"Main screen to the socket over the front opening, with slack for the door",plug,The socket grips it,hand,hand,
+m-hang,Onto the door,hang,lift down,CH-688,Main cable,1,356x144x35,cable with two plugs,"Main screen to the socket over the front opening, with slack for the door",plug,The socket grips it,hand,hand,"Lead: a cable with its plugs on, coiled to the size of a fist"

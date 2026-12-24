@@ -36,8 +36,8 @@ plate,Wall plate,torque wrench,bench,H-08020,M8 × 20 screw,4,28x12x12,steel,"Ho
 tube,Stick tube,mallet,bench,CH-773,Stick tube,1,296x198x28,steel tube,What you pull; bent forward so the grip is where your hand is,A pin through yoke and tube,Stands in the yoke,hand,hand,
 tube,Stick tube,mallet,bench,D-08050,Ø8 × 50 pin,1,50x8x8,steel,Locks the tube in the yoke,Tapped through both,Tight in its hole,mallet,pocket,
 swing,Full swing,pull and push,bench,,,,,,,,,,,
-wires,Wires,"feed, plug",bench,CH-778-2,Unit lead,1,182x122x84,socket and copper in rubber,Brings sensor and grip to one socket on the outside,"Its socket snaps into the cheek, its small plug into the sensor",Snaps,hand,pocket,
-wires,Wires,"feed, plug",bench,CH-778-1,Grip wire,1,309x199x40,copper in rubber,Runs from the two switches down the tube,Its plug clicks into the unit lead,Hangs in the tube,hand,pocket,
+wires,Wires,"feed, plug",bench,CH-778-2,Unit lead,1,182x122x84,socket and copper in rubber,Brings sensor and grip to one socket on the outside,"Its socket snaps into the cheek, its small plug into the sensor",Snaps,hand,pocket,"Lead: a cable with its plugs on, coiled to the size of a fist"
+wires,Wires,"feed, plug",bench,CH-778-1,Grip wire,1,309x199x40,copper in rubber,Runs from the two switches down the tube,Its plug clicks into the unit lead,Hangs in the tube,hand,pocket,"Lead: a cable with its plugs on, coiled to the size of a fist"
 ends,End covers,hang on,bench,CH-779-4,End cover,2,175x156x57,aluminium sheet,Closes an end and half the bottom; same part both ends,"Its lip lies on the cheeks, squeezed by the top cover",Hangs by its lip,hand,hand,
 top,Top cover,torque wrench,bench,CH-779-3,Top cover,1,192x176x11,aluminium sheet,Closes the top; its raised rim carries the boot,"Four screws, down through the end covers into the cheeks",Lies on the end covers,hand,hand,
 top,Top cover,torque wrench,bench,H-06016,M6 × 16 screw,4,22x9x9,steel,Holds top and end covers,Thread in the cheek's top edge,Thread,torque wrench,pocket,
@@ -54,7 +54,7 @@ grip,Grip,torque wrench,bench,H-06030,M6 × 30 screw,2,36x9x9,steel,Holds the gr
 second,Second stick,your choice,bench,,,,,,,,,,,
 rail,Rail screws,"screw in, by hand",floor,W-10,M10 washer,2,20x20x2,steel,Spreads the screw's load over the keyhole,Under the screw's head,On the screw,hand,pocket,
 rail,Rail screws,"screw in, by hand",floor,H-10030,M10 × 30 screw,2,40x15x15,steel,Holds the stick on the wall rail,Thread in the rail,"Thread, left 5 mm out",torque wrench,pocket,
-lead,Wall lead,plug,floor,CH-778-3,Wall lead,1,234x82x34,two plugs and copper in rubber,Joins the stick to the robot,A plug at each end,Its plugs,hand,pocket,
+lead,Wall lead,plug,floor,CH-778-3,Wall lead,1,234x82x34,two plugs and copper in rubber,Joins the stick to the robot,A plug at each end,Its plugs,hand,pocket,"Lead: a cable with its plugs on, coiled to the size of a fist"
 hang,Hang the stick,hang on,floor,,,,,,,,,,,
 tight,Tighten,torque wrench,floor,,,,,,,,,,,
 live,Plug in,plug,floor,,,,,,,,,,,
