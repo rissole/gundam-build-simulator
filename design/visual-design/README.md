@@ -41,7 +41,7 @@ From [proportions.md](../proportions.md) and the component specifications:
   annotated sheet.
 - **Masses (approved silhouette):** pauldrons reaching **outward**, not up,
   7.24 m across, tops near chin level and level with the chest top; a dominant
-  upper chest 4.80 m wide projecting forward (front Y +1.65) and rising into a
+  upper chest 4.80 m wide and 3.80 m deep, projecting forward (front Y +2.30) and rising into a
   collar so no neck shows; a narrow 2.20 m waist; 3.60 m hip armor with front
   guards over the thighs; full forearms (1.45 m) heavier than the upper arms;
   heavy thighs (1.80 m) and calves (1.65 m); large fists; 3.36 × 1.46 m feet
@@ -57,8 +57,10 @@ From [proportions.md](../proportions.md) and the component specifications:
   openings; two broad upswept crest blades on a central forehead mount.
 - **Torso:** two broad angular pectoral plates either side of an opaque
   upward-opening sternum hatch; three overlapping abdomen segments with narrow
-  side gaps; humanlike taper to the waist; a hinged backpack with two modest
-  rear nozzles and visible vent strips beside it.
+  side gaps; humanlike taper to the waist; plain rear plates behind a
+  [tall-booster backpack](../torso/backpack/images/backpack-boosters.jpg): two armoured
+  boosters in a V above the crest, ochre intakes facing forward over the shoulders,
+  two big bells. No back vents (user, 2026-12-25).
 - **Arms:** boxy pauldrons rigid with the arm, a narrow gap beneath exposing the
   shoulder socket rim; strong angular upper arm; recessed circular elbow caps
   inside angular guards with short actuator rods visible; a fuller angular
