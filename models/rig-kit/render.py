@@ -226,7 +226,9 @@ def assembly_stair():
 def sheet():
     REN.mkdir(parents=True, exist_ok=True)
     tiles = []
-    jobs = [(n, lambda n=n: place(n), t) for n, t in TILES] + [
+    listed = {n for n, _ in TILES}
+    rest = [(g.stem, g.stem) for g in sorted((REN.parent).glob("*.glb")) if g.stem not in listed]
+    jobs = [(n, lambda n=n: place(n), t) for n, t in rest + list(TILES)] + [
         ("asm_post", assembly_post, "post + jog_lever"),
         ("asm_console", assembly_console, "console + 3 levers"),
         ("asm_stair", assembly_stair, "stair_flight + landing"),
