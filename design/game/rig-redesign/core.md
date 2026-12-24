@@ -18,6 +18,7 @@ The core never rolls, so there is no roll ring. Nothing on the floor but the but
 
 - **Two posts** at (2.67, 12.65) and (2.67, 13.75), on brackets from the core's own west rail (x 2.90, y 0.65). Fixed sleeve Ø90 to y 1.60, steel rod Ø60, hub Ø110.
 - **They rise 0.25 m, then turn 100° aside** towards the nose. Arms 0.58 long, 0.10 square, axis y 1.77 down and 2.02 up; rubber heads 0.12 × 0.15, underside y 1.72 and 1.97.
+  Over the head the arm steps up, y 1.782 to 1.84 when down, so rubber and arm don't share a space.
 - **One bar** on a pin through each head, 0.12 above the arms' middle, keeps the arms parallel, so they swing as one, 0.19 m over the raised lid. It passes 20 mm over the front hub. Its grip hangs in front of the nose: y 1.91, 1.35 m from your eye over the lid,
   2.03 m aside. You pull it from the buttons' stand.
 - Aside, everything is 0.10 m clear of the drum, and the core lifts straight out.
@@ -26,7 +27,7 @@ The core never rolls, so there is no roll ring. Nothing on the floor but the but
 ## The crane's rigging
 
 - **Yoke (rear):** two fingers, r 0.424..0.466 at 38.6..51.4° each side, 0.12 deep, in the ring's upper notches; arch r 0.50..0.59, 0.04 thick, 0.02 behind the ring; magnet seat
-  0.12 square, centred 0.545 above the axis. It carries up to 10 kN.
+  0.12 square, centred 0.545 above the axis, so it reaches in to r 0.485: everything inside r 0.48 stays open for the top dock bolt. It carries up to 10 kN.
 - **Bridge (front),** reshaped for the new pads: two curved shoes at r 0.458, 41..53° each side, 0.10 long, from z 12.83; beam at y 1.88; handle at x 3.67, y 1.62. The handle arm starts
   at x 3.61, or it would cut the pad. It keeps the old limits: |X| 0.48, Z 12.22..12.56, forward to Y +0.17.
 - **One new move:** the crane comes down 0.14 m behind, then slides 0.14 m forward with both ends. Off again the same way. In the dock, only the yoke does this: 0.14 m back, then up.
@@ -58,20 +59,21 @@ Down stops on the lid at y 1.72. Letting go of the bar leaves the arms where the
 | **Back again** | S, the same rests, no snatch | Shove it the other way | Pull it up past 45°; the rest is light |
 | **Sound** | Low strain, then a thump a coil | Hinge groan, soft air, deep thud | Bolts scrape, one boom |
 | **Saved** | The rest it is at | Angle; a moving door saves as stopped | Up or home only |
-| **Refused** | Docked: "Crane the core back to the rig first." (it can't be in before door and coils) | Shutting: "Push the heart home first." Opening: "Pull the door lever up first." | Down: "Swing the door shut first." Up: "Unhook the crane first." |
+| **Refused** | Docked: "Crane the core back to the rig first." (it can't be in before door and coils) | Shutting: "Push the heart home first." Opening: "Pull the door lever up first." | Down: "Swing the door shut first." Up: "Unhook the crane first.", docked also "Take the backpack off first." |
 
 Each needs its own script beside `rig_ring.gd`, one line in `RigControls`, and a case in the controls test. Speeds are starting values for rough play.
 
 ## Refusals
 
 Fitting: the table in [direction.md](../../torso/core/direction.md#what-stops-a-mistake). Taking off: the table in the [breakdown](../../torso/core/breakdown.md#taking-it-apart-again).
-Three more on the rig itself:
+On the rig itself, and for the backpack:
 
 | Tried | Told |
 | --- | --- |
 | Swing the bar with the clamps down | "Press Up to raise the clamps first." |
 | Down with the arms part-way | "Swing the clamps over the lid first." |
 | Crane trip for the core with the clamps over it | "Swing the clamps aside first." |
+| Backpack trip with the door lever up, or the door open | "Throw the door lever first." / "Swing the door shut first." |
 
 ## What the hip build keeps
 

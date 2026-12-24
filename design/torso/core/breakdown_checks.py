@@ -12,6 +12,7 @@ SEAL = (.241, .263, .013, .240, .270, .010)                # outer seal: from, t
 BUFF = (.155, .178, .018, .153, .180, .008)                # heart's rubber ring, the same way
 WALL, GAP, SLOT_R = .020, .002, .27                        # coil slot walls: thick, clearance each side, how far in they reach
 POST, ARM, TURN, BAR = 2.67, .58, 100, .12                 # clamp posts' x, arm length, how far they turn aside, the bar's middle over the arms'
+STEP = (.48, .012, .07)                                    # over the head the arm steps up, clear of the rubber and its plate: from here out; underside, top, over the arm's middle
 SHOE = (.458, .480, 41, 53, 12.83, 12.93)                  # front bridge's shoe on each pad: radius, angle, depth
 ROPES = (-2.0, -.6, .6, 2.0); ROPE_Y = -2.30               # rear ropes, robot X and Y (workshop-layout.json: rear_*)
 
@@ -58,7 +59,7 @@ def clamp(turn, lift=K.JAW_LIFT):
     """Sampled points on both arms, the hubs, the heads and the joining bar with its grip."""
     p = []; t = math.radians(turn); c, n = math.cos(t), -math.sin(t); y = 1.77+lift
     for z in (12.65, 13.75):
-        p += [(POST+u*c-w*n, y+v, z+u*n+w*c) for u in [ARM*k/20 for k in range(21)] for w in (-.05, .05) for v in (-.05, .05)]+[(POST+.055*math.cos(k), y+v, z+.055*math.sin(k)) for k in range(7) for v in (-.07, .07)]
+        p += [(POST+u*c-w*n, y+v, z+u*n+w*c) for u in [ARM*k/20 for k in range(21)] for w in (-.05, .05) for v in ((-.05, .05) if u < STEP[0] else STEP[1:])]+[(POST+.055*math.cos(k), y+v, z+.055*math.sin(k)) for k in range(7) for v in (-.07, .07)]
         p += [(POST+(ARM+i)*c-w*n, y-.05, z+(ARM+i)*n+w*c) for i in (-.06, .06) for w in (-.075, .075)]
     x, dz = POST+ARM*c, ARM*n; p += [(x+i, y+BAR, z+dz) for i in (-.03, .03) for z in [12.34+.047*k for k in range(31)]]+[(x+i, y-.27+.04*k, 12.36+dz) for i in (-.015, .015) for k in range(9)]
     return p
@@ -86,7 +87,7 @@ def clamps():
     print("CLAMPS posts at x %.2f: sleeves %.2f m off the shell; aside, everything %.2f m off it" % (POST, AX-K.R-POST-.045, AX-K.R-side))
     core = [("lid on its catches", K.sector(-1, K.R+K.PROUD, K.Z0, K.Z1)), ("ring", K.sector(-1, K.RF, K.Z1, K.Z2)), ("nose", K.sector(-1, .09, 12.35, K.Z0))]
     under = BAR-.03-.07; lap = [t for t in range(TURN+1) if abs(ARM*math.cos(math.radians(t))) < .085]                     # hubs are 0.14 high
-    print("  %sthe bar passes over the front hub from %d to %d deg, %.0f mm above it and %.0f mm above the arms" % (ok(under > .01), lap[0], lap[-1], 1000*under, 1000*(BAR-.08)))
+    print("  %sat the head the arm runs %.0f mm over the rubber, for its steel plate, and %.0f mm under the bar" % (ok(STEP[1] >= .012 and BAR-.03 > STEP[2]), 1000*STEP[1], 1000*(BAR-.03-STEP[2]))); print("  %sthe bar passes over the front hub from %d to %d deg, %.0f mm above it and %.0f mm above the arms" % (ok(under > .01), lap[0], lap[-1], 1000*under, 1000*(BAR-.08)))
     print("  turning over the raised lid: %s" % next(("HITS "+n for t in range(0, TURN+1, 4) for q in clamp(t) for n, s in core if s(q)), "clear"))
     g = lambda t, l: (POST+ARM*math.cos(math.radians(t)), 1.66+l, 12.36-ARM*math.sin(math.radians(t))); eye = (4.55, K.EYE, 12.15); print("  the bar's grip from (4.55, 12.15): %.2f m over the lid, %.2f m aside (reach %.2f); %.2f m up" % (math.dist(eye, g(0, .25)), math.dist(eye, g(TURN, .25)), K.REACH, 1.91))
 
@@ -123,9 +124,17 @@ def ways():
     for d in (90, 75): print("  coil in from %d deg: %s" % (d, K.hits(skin, lean(d), base+[("far panel", K.far())], [])))
 
 OFF = {  # taking things off again: what must go first, and what the player is told while it is still on
-    ("docked", 1): ("", ("hooked", 1)),
-    ("docked", 0): ("Crane the core back to the rig first.", ("hooked", 1)),
-    ("hooked", 1): ("Hook the crane onto the core first.", ("latched", 1), ("front pads", 1), ("over", 0)),
+    ("docked", 1): ("Slide the core into the dock first.", ("hooked", 1)),
+    ("docked", 0): ("Crane the core back to the rig first.", ("bolted", 0), ("hooked", 1)),
+    ("bolted", 1): ("Bolt the core into the dock first.", ("docked", 1)),
+    ("bolted", 0): ("Undo the four dock bolts first.", ("cable", 0), ("hooked", 1)),
+    ("cable", 1): ("Plug in the core's power cable first.", ("bolted", 1)),
+    ("cable", 0): ("Unplug the core's power cable first.", ("pack", 0), ("hooked", 1)),
+    ("pack", 1): ("", ("cable", 1), ("latched", 1), ("hooked", 0)),                                        # an open door swings through its place
+    ("pack", 0): ("Take the backpack off first.", ("hooked", 0)),
+    ("latched", 0): ("Pull the door lever up first.", ("hooked", 0), ("pack", 0)),
+    ("hooked", 0): ("Unhook the crane first.", ("bolted", 1, "docked")),                                   # in the dock the crane holds the core until its bolts are in
+    ("hooked", 1): ("Hook the crane onto the core first.", ("pack", 0), ("latched", 1), ("front pads", 1), ("over", 0)),
     ("over", 1): ("Swing the clamps over the lid first.", ("docked", 0), ("hooked", 0), ("lid", 1)),
     ("front pads", 0): ("Take off the front lifting pads first.", ("docked", 0), ("hooked", 0)),
     ("lid", 0): ("Take the lid off first.", ("front pads", 0), ("over", 0)),

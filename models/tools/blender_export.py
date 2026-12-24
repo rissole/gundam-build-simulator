@@ -15,6 +15,12 @@ animation, COLOR_0 by name, normals and UVs, one node per instance, one glTF mes
 per shared Blender mesh. --split turns each listed part's vertex groups into child
 pieces "<instance>.<group>" under an empty carrying the instance's extras
 (merge_group "" on pieces; motion_group from --piece-motion, else the parent's).
+A moving piece with its own pivot is a child object instead: parented straight to
+its instance, in the same collection, named "<instance>.<piece>", its origin on
+the pivot, with its own motion_group and merge_group and no instance_id. It is
+exported as a child node, and its pivot is read back from the file.
+Glowing kit materials (glb_audit.GLOW) keep the emission colour and strength set
+on their Principled node; every other material exports without emission.
 After export: per-instance world bounds and triangle counts are compared with the
 scene, then glb_audit runs on the file. The GLB is written beside --out and moved
 into place only on PASS, so a failed run never replaces a good file. Exits 1 on
@@ -64,6 +70,12 @@ layer = bpy.context.view_layer.objects
 skipped = len(coll.all_objects) - len(inventory)
 graph = bpy.context.evaluated_depsgraph_get()
 required = dict(glb_audit.REQUIRED, **{k: None for k in a.require})
+# Child objects with their own pivots: instance name -> its moving pieces.
+moving = {}
+for o in inventory.values():
+    if o.parent and o.parent.name in inventory:
+        moving.setdefault(o.parent.name, []).append(o)
+piece_of = {o.name: root for root, pieces in moving.items() for o in pieces}
 
 
 def plain(v):
@@ -76,9 +88,21 @@ for name, o in inventory.items():
     if o.type != "MESH":
         fail.append(f"{name}: {o.type}, not a mesh")
         continue
-    if o.get("instance_id") != name:
+    root = piece_of.get(name)
+    if root:
+        if root in piece_of:
+            fail.append(f"{name}: child of the piece {root}; parent it to the instance")
+        if inventory[root].get("part_id") in a.split:
+            fail.append(f"{name}: child of a --split part; use one or the other")
+        if not name.startswith(root + "."):
+            fail.append(f"{name}: child of {root}, so its name must be {root}.<piece>")
+        if "instance_id" in o:
+            fail.append(f"{name}: a moving piece carries no instance_id")
+        if not o.get("motion_group"):
+            fail.append(f"{name}: a moving piece needs its own motion_group")
+    elif o.get("instance_id") != name:
         fail.append(f"{name}: instance_id {o.get('instance_id')!r} != object name")
-    for k, t in required.items():
+    for k, t in ({"merge_group": str, "motion_group": str} if root else required).items():
         if k not in o:
             fail.append(f"{name}: missing property {k}")
         elif t and type(plain(o[k])) is not t:
@@ -95,6 +119,16 @@ for name, o in inventory.items():
         fail.append(f"{name}: non-kit materials {sorted(map(str, mats - glb_audit.KIT))}")
     if o.get("part_id") in a.split and not o.vertex_groups:
         fail.append(f"{name}: --split part has no vertex groups")
+glow = {}  # material name -> (emission colour, strength), read before the trees are simplified
+for m in {s.material for o in inventory.values() if o.type == "MESH" for s in o.material_slots
+          if s.material and s.material.name in glb_audit.GLOW}:
+    lit = [n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"] if m.node_tree else []
+    sockets = [lit[0].inputs["Emission Color"], lit[0].inputs["Emission Strength"]] if lit else []
+    if not sockets or any(s.is_linked for s in sockets) or sockets[1].default_value <= 0 \
+            or not any(sockets[0].default_value[:3]):
+        fail.append(f"{m.name}: set a plain emission colour and strength on its Principled node")
+    else:
+        glow[m.name] = (tuple(sockets[0].default_value), sockets[1].default_value)
 if not any(i.packed_file and "surface" in i.name.lower() for i in bpy.data.images):
     print("WARN no packed kit surface image in this .blend")
 if fail:
@@ -106,7 +140,7 @@ if fail:
 # Bake modifiers once per shared source mesh (and per piece for split parts).
 baked, selected, expected, parents = {}, {}, Counter(), {}
 for name, o in inventory.items():
-    multi = o["part_id"] in a.split
+    multi = o.get("part_id") in a.split
     if multi:
         parents[name] = {}
     for piece in ([g.name for g in o.vertex_groups] if multi else [""]):
@@ -137,7 +171,7 @@ for name, o in inventory.items():
             baked[key] = mesh
         mesh = baked[key]
         mesh.calc_loop_triangles()
-        expected[name] += len(mesh.loop_triangles)
+        expected[piece_of.get(name, name)] += len(mesh.loop_triangles)
         if multi:
             child = bpy.data.objects.new(f"{name}.{piece}", mesh)
             coll.objects.link(child)
@@ -179,6 +213,8 @@ for m in bpy.data.materials:
     bsdf.inputs["Base Color"].default_value = m.diffuse_color
     bsdf.inputs["Metallic"].default_value = m.metallic
     bsdf.inputs["Roughness"].default_value = m.roughness
+    if m.name in glow:
+        bsdf.inputs["Emission Color"].default_value, bsdf.inputs["Emission Strength"].default_value = glow[m.name]
     tree.links.new(bsdf.outputs[0], tree.nodes.new("ShaderNodeOutputMaterial").inputs[0])
 
 final, target = target, target.with_name(target.stem + ".partial.glb")
@@ -209,6 +245,8 @@ by_name = {n["name"]: i for i, n in enumerate(nodes)}
 if set(by_name) != set(selected) | {f"{p}.{c}" for p, cs in parents.items() for c in cs}:
     fail.append("exported node names differ from the selection")
 for name in inventory:
+    if name in piece_of:
+        continue  # measured with its instance
     ri = by_name.get(name)
     if ri is None:
         fail.append(f"{name}: not exported")
@@ -225,7 +263,15 @@ for name in inventory:
             v = np.array(glb_audit.read_vec3(doc, blob, bin_at, p["attributes"]["POSITION"]))
             pts.append(v @ np.array(m.to_3x3()).T + np.array(m.translation))
     world = np.concatenate(pts)
-    src = [inventory[name]] if name not in parents else list(parents[name].values())
+    src = [inventory[name]] + moving.get(name, []) if name not in parents else list(parents[name].values())
+    for o in moving.get(name, []):
+        i = by_name.get(o.name)
+        if i not in nodes[ri].get("children", []):
+            fail.append(f"{o.name}: not exported as a child of {name}")
+            continue
+        pivot, want = root_m @ local(nodes[i]).translation, o.matrix_world.translation
+        if (pivot - Vector((want.x, want.z, -want.y))).length > 5e-6:
+            fail.append(f"{o.name}: exported pivot differs from the scene")
     orig = np.concatenate([np.array([o.matrix_world @ v.co for v in o.data.vertices]) for o in src])
     orig = orig[:, [0, 2, 1]] * [1, 1, -1]
     if not (np.allclose(orig.min(0), world.min(0), atol=5e-6)

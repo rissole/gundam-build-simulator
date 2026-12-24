@@ -8,13 +8,15 @@
 
 Checks (any failure exits 1; warnings never fail):
   - one scene-root node per instance; node name == extras.instance_id; names unique.
-    A root may have child "piece" nodes named "<instance>.<piece>" (split moving
-    pieces); pieces carry no instance_id and inherit the root's extras.
+    A root may have child "piece" nodes named "<instance>.<piece>" (moving pieces,
+    split or modelled as children); pieces carry no instance_id and inherit the
+    root's extras.
   - required extras present and typed: instance_id part_id part_name finish
     merge_group (str), armor provisional (bool); motion_group, render_frame,
     owner (str) and withdrawal (3 numbers) when present. --require KEY adds keys.
   - kit materials only (K.Ivory K.Frame K.Ochre K.Red K.Chrome K.Steel K.Bronze
-    K.Rubber K.Gap K.Grey); every primitive is triangles with COLOR_0 (VEC4) and
+    K.Rubber K.Gap K.Grey K.Copper K.CoreGlow); K.CoreGlow must glow (a non-black
+    emissiveFactor); every primitive is triangles with COLOR_0 (VEC4) and
     TEXCOORD_0, and finite POSITION min/max.
   - a non-empty merge_group never spans two motion_group or render_frame values.
   - with --parts: instance counts per part_id equal the summed CSV qty (rows kept
@@ -33,7 +35,8 @@ Reports triangles per merge_group and total (--nodes for per-instance lines,
 import argparse, csv, json, math, re, struct, sys
 from collections import Counter, defaultdict
 
-KIT = {"K." + n for n in "Ivory Frame Ochre Red Chrome Steel Bronze Rubber Gap Grey".split()}
+KIT = {"K." + n for n in "Ivory Frame Ochre Red Chrome Steel Bronze Rubber Gap Grey Copper CoreGlow".split()}
+GLOW = {"K.CoreGlow"}  # the only kit materials that emit light
 REQUIRED = {"instance_id": str, "part_id": str, "part_name": str, "finish": str,
             "merge_group": str, "armor": bool, "provisional": bool}
 OPTIONAL = {"motion_group": str, "render_frame": str, "owner": str}
@@ -83,6 +86,9 @@ def audit(path, require=(), parts_csv=None, where=(), qty_col=None, per=1,
     bad = sorted(set(mats) - KIT)
     if bad:
         fail.append(f"non-kit materials {bad}")
+    for m in doc.get("materials", []):
+        if m.get("name") in GLOW and not any(m.get("emissiveFactor", ())):
+            fail.append(f"material {m['name']} doesn't glow (no emissiveFactor)")
 
     mesh_tris = {}
     for mi, mesh in enumerate(doc.get("meshes", [])):

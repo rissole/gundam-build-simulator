@@ -12,10 +12,10 @@ from behind, anticlockwise from +X. "Near" is +X, the player's side on the rig. 
 | Part | Shape and place | Meets |
 | --- | --- | --- |
 | **PC-100 Bottom shell** | Skin r 0.39..0.42, Y −1.03..+0.57, 219.6..320.4°. End rims r 0.30..0.42, 0.03 thick. Nose disc r 0.30, Y +0.54..+0.57, with a notch in its top 0.40 wide, floor at Z 0.15. Plug Ø0.18 to Y +0.65, key X 0.08..0.11 × 0.04 high at +X. Two T rails the length of the drum, r 0.41..0.447: neck 0.020, head 0.040 wide at 225°, 0.060 at 315° | Rig pads under both rails |
-| Its upstands | 12 thick, r 0.378..0.390, up to 20° past each long edge. At Y +0.30, −0.23 and −0.76: clear holes Ø17 at 205° (far), threaded M12 at −25° (near). In the rear rim: M16 threads at r 0.36, 248 and 292°; pockets Ø22 × 13 at r 0.33, 225 and 315° | Inside of the side panels |
+| Its upstands | 12 thick, r 0.378..0.390, up to 20° past each long edge. At Y +0.30, −0.23 and −0.76: clear holes Ø17 at 205° (far), spot-faced Ø26 × 0.3 inside so the flat heads seat, threaded M12 at −25° (near). In the rear rim: M16 threads at r 0.36, 248 and 292°; pockets Ø22 × 13 at r 0.33, 225 and 315° | Inside of the side panels |
 | Its coil slots | Four, centred Y +0.10, −0.22, −0.54, −0.86. Each two walls 0.020 thick, 0.124 apart, r 0.27..0.39, 232..308°, on a floor at r 0.302 | Coils, 2 mm clear each side |
-| **PC-110 Side panel ×2** | Skin and rims as the bottom shell's, 86.4°: near −39.6..46.8°. One row of three holes 14.6° above its lower edge, same Y as the upstands: thread M16 right through, Ø28 × 13 counterbore outside. Two blind M12 threads for a pad bolt, at 42.3°, Y +0.09 and −0.55: turned end for end, one of them is always under the pad and the other stays open. In each end rim also two M16 threads at r 0.36, 22° and −22° (the far panel uses its rear pair). Pocket Ø22 × 13 in each end rim, 1.8° from its upper edge, at r 0.33, running out level through that edge | The far one is the same part turned end for end: its row sits at 205° |
-| **PC-112 Lid** | Same skin and rims, 46.8..133.2°, one blind M12 thread under each pad, at 51.3° and 128.7°, Y +0.21; none in sight. Four spring catches along each long edge, inside, at Y +0.40, 0, −0.40, −0.80, r 0.365..0.390, 5 mm clear of the leads | Catch plates inside both side panels' upper edges. Its front rim traps the nose cover |
+| **PC-110 Side panel ×2** | Skin and rims as the bottom shell's, 86.4°: near −39.6..46.8°. One row of three holes 14.6° above its lower edge, same Y as the upstands: thread M16 right through, Ø28 × 13 counterbore outside. Two blind M12 threads for a pad bolt, at 42.3°, Y +0.15 and −0.61: turned end for end, one of them is always under the pad and the other stays open. In each end rim also two M16 threads at r 0.36, 22° and −22° (the far panel uses its rear pair). Pocket Ø22 × 13 in each end rim, 1.8° from its upper edge, at r 0.33, running out level through that edge | The far one is the same part turned end for end: its row sits at 205° |
+| **PC-112 Lid** | Same skin and rims, 46.8..133.2°, one blind M12 thread under each pad, at 51.3° and 128.7°, Y +0.15; none in sight. Four spring catches along each long edge, inside, at Y +0.40, 0, −0.40, −0.80, r 0.365..0.390, 5 mm clear of the leads | Catch plates inside both side panels' upper edges. Its front rim traps the nose cover |
 | **PC-115 Nose cover** | Flat, 0.40 × 0.148 × 0.03, top edge cut to r 0.299 | Slides straight down into the disc's notch, 5 mm clear of the far panel's rim |
 
 **Why the lid is its own part:** three equal panels would leave three open holes on the lid. Near and far are one part because the
@@ -54,8 +54,8 @@ near side's M12 bolts pass through the holes' M16 threads into the upstand, whil
 
 | Node | Pivot, motion | Shape |
 | --- | --- | --- |
-| Door | Hinge line (−0.42, −1.12), upright; opens 100°, free edge to the rear | Plate r 0.395, 20 thick; rim r 0.35..0.395 back to Y −1.14, cut for each bolt. Free-edge notch from r 0.345, ±0.08 high; grab bar Ø28 across it at r 0.375 |
-| Two hinge barrels (fixed to the door) | Sprung pin ends Ø16 travel 8 mm at both ends of each barrel | r 0.025, Z ±0.045..±0.122, strap to r 0.33 |
+| Door | Hinge line (−0.42, −1.12), upright; opens 100°, free edge to the rear | Plate r 0.395, 20 thick; rim r 0.35..0.395 back to Y −1.14, cut for each bolt. **Beside the hinge, within Z ±0.045, the rim behind Y −1.10 is eased to r 0.388:** left at 0.395 it bites 2 to 3 mm into the ring's wall between the pockets, from 18 to 72° of the swing (0.391 just clears). Free-edge notch from r 0.345, ±0.08 high; grab bar Ø28 across it at r 0.375 |
+| Two hinge barrels (fixed to the door) | Sprung pin ends Ø16 travel 8 mm at both ends of each barrel | r 0.025, Z ±0.045..±0.122, on straps as wide, Y −1.14..−1.095, that stop at r 0.366: carried in to 0.33 they cut two latch bolts and their guide blocks |
 | Lever, boss, disc | Door axis; 112.5°, from 90° (up) to −22.5° (home) | Arm to r 0.415, half width 0.050 at the boss, 0.034 at the grip, Y −1.25..−1.19, back hollowed; grip r 0.031 from r 0.25; boss r 0.075; nut to Y −1.28. Disc r 0.106, 14 thick, eight slots 8.5 wide |
 | Latch bolt ×8 | Slides 50 mm out along 22.5 + 45k° | Ø36, r 0.21..0.437 home, axis Y −1.10. **Nose: last 14 mm tapers to Ø22.** Inner end a tang 14 wide, Y −1.094..−1.082, between plate and disc, with a Ø8 pin in the disc's slot. A dark guide block on the door at r 0.31 |
 
@@ -65,8 +65,8 @@ near side's M12 bolts pass through the holes' M16 threads into the upstand, whil
 
 ## Lifting pads
 
-**PC-160 ×2:** r 0.42..0.455, 0.11 across the seam at 46.8° and 133.2°, Y +0.05..+0.25. Two M12 × 40 each, 4.5° either side of the seam, at Y +0.21
-(lid side) and +0.09 (panel side). No pad at the rear: the crane hooks the ring ([rig packet](../../game/rig-redesign/core.md)).
+**PC-160 ×2:** r 0.42..0.455, 0.11 across the seam at 46.8° and 133.2°, Y +0.05..+0.25. Two M12 × 40 each, level at Y +0.15,
+4.5° either side of the seam, so both pads are one part. No pad at the rear: the crane hooks the ring ([rig packet](../../game/rig-redesign/core.md)).
 
 ## Bolts
 
@@ -81,13 +81,22 @@ near side's M12 bolts pass through the holes' M16 threads into the upstand, whil
 - **Off-white:** shell, nose cover. **Gunmetal:** ring, door, rails, nose plug, heart ends. **Steel:** latch bolts, hinge barrels, lever's nut. **Dark steel:** boss, disc, bolts.
   **Ochre:** lever's arm and grip, both grab bars, lifting pads. Copper coils, black rubber, amber glass (its own material, so the glow can rise). One small red bar on the bottom shell's near side.
 
+- **For Game Integration:** the models use two new kit materials, `K.Copper` (coils) and `K.CoreGlow` (amber glass; emission in the GLB). `robot_kit_finish.gd` knows neither yet, so it needs a finish for
+  copper, and one for the glow that keeps its emission and lets the priming scene raise it. The exporter and its audit accept both.
+
 ## Taking it apart again
 
 The last thing on comes off first, by the same hand action that put it on. The lid's catches let go when you take hold of it: no clamps.
-`breakdown_checks.py` walks all 161 states with fitting, docking and removal mixed: every refusal can be obeyed and ends in success.
+`breakdown_checks.py` walks all 167 states with fitting, docking and removal mixed: every refusal can be obeyed and ends in success.
 
 | Taking off | Needs first | Told while that is missing |
 | --- | --- | --- |
+| Backpack | Crane unhooked | "Unhook the crane first." |
+| Power cable, docked | Backpack off, crane hooked on | "Take the backpack off first." / "Hook the crane onto the core first." |
+| Four dock bolts | Power cable unplugged, crane hooked on | "Unplug the core's power cable first." / "Hook the crane onto the core first." |
+| Core out of the dock | Four dock bolts undone | "Undo the four dock bolts first." |
+| Crane off a docked core | Four dock bolts in | "Bolt the core into the dock first." |
+| Door lever up, docked | Crane unhooked, backpack off | "Unhook the crane first." / "Take the backpack off first." |
 | Anything but the door, once docked | Core back on the rig | "Crane the core back to the rig first." The door still opens in the dock |
 | Front pads | Crane unhooked | "Unhook the crane first." |
 | Lid | Front pads off, clamps aside | "Take off the front lifting pads first." / "Swing the clamps aside first." |

@@ -144,7 +144,8 @@ reach: every refusal can be obeyed, and obeying them always gets the step done.
 
 The door can't shut without a heart, so the player never meets an empty latched door. Taking parts off again belongs to the part breakdown.
 The front lifting pads can't cross the seams until the lid is home, so the crane has nothing to hold on an open core.
-In the dock, rails of two widths and a keyed nose refuse a rolled core. The backpack waits for all four bolts and the connection.
+In the dock, rails of two widths and a keyed nose refuse a rolled core. The backpack waits for all four bolts, the power cable and the thrown door lever: left open, the door swings back to Y −1.95, through the backpack's place.
+With the backpack on, the lever stays down: "Take the backpack off first."
 
 ## The rig
 
@@ -166,7 +167,7 @@ Reused as they are: `lift_buttons`, `control_post` and `cylinder`, and `t_bar` f
 
 ## For Look
 
-The user has seen [images/door.jpg](images/door.jpg); it needs drawing again without the pad and with the heavy lever. Its guide is up to date and to scale: [guide-door.jpg](guide-door.jpg), drawn by [door_guide.py](door_guide.py).
+[images/door.jpg](images/door.jpg) is the look for the door and lever: no pad, heavy forged lever. Ignore its raised dock-bolt heads; the real ones are sunk in the ring. Its guide is to scale: [guide-door.jpg](guide-door.jpg), drawn by [door_guide.py](door_guide.py).
 
 ![Guide for the pressure door's concept picture](guide-door.jpg)
 
@@ -192,7 +193,7 @@ The user has seen [images/door.jpg](images/door.jpg); it needs drawing again wit
 
 [core_checks.py](core_checks.py) (sizes, door, sight lines, refusals; about 30 s) and [core_pictures.py](core_pictures.py) (these drawings).
 
-- Outside sizes equal the dock table, apart from the new rear limit. The door swings clear of the ring, heart, far panel, rig and clamps through all 100°, and of the dock's
+- Outside sizes equal the dock table, apart from the new rear limit. The door swings clear of the ring, heart, far panel, rig and clamps through all 100° (its rim is eased beside the hinge), and of the dock's
   service faces once docked.
 - Pulled straight back, the latched door is caught after 2 mm; with the bolts drawn it is free. The disc keeps 7 mm of metal between its slots.
 - Shut, each latch bolt is 22° from the nearest dock bolt or ring joint, and each dock bolt's seat is at least 21 mm from the door, hinge and lever.

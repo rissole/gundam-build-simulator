@@ -25,6 +25,7 @@ SEAT, WELL, DOOR = Z1+.03, .40, .395                       # floor and radius of
 PAN, RIM = 14.08, .35                                      # floor of the door's dished back; its thick rim from here out
 HX, HZ, OPEN = AX-.42, 14.12, 100                          # hinge line (upright, far side); how far it opens
 BARREL = (.045, .122, .025)                                # two hinge barrels, above and below the west dock bolt: from, to, radius
+EASE = (.388, .045, 14.10)                                 # the rim beside the hinge, between the pockets: eased to this radius, over this half height, from this depth back, or it jams on the ring's wall
 LATCH = tuple(22.5+45*k for k in range(8)); LZ, LR = 14.10, .018      # eight latch bolts: angles, depth, radius
 TIP, BODY_IN, SLOT = .437, .21, .008                       # bolts home: tip, inner end of the thick part; half width of the slot that shows them home
 CAM = (.045, .095, .106, 12.5)                             # slotted disc on the hub: the bolts' pins ride from, to; its radius; last degrees of plain arc
@@ -154,14 +155,20 @@ def door(deg=0, lever=UP):
         u, w = x*c+y*n, y*c-x*n
         if 0 < u < GRIP[0]+.01 and abs(w) < arm(u) and LEVER[2] < z < LEVER[3] or GRIP[0] <= u < LEVER[0] and math.hypot(w, z-GRIP[2]) < GRIP[1]: return True
         a = (math.degrees(math.atan2(y, x))-22.5) % 45; a = min(a, 45-a)
-        return RIM < r < DOOR and PAN <= z < Z2 and r*math.sin(math.radians(a)) > LR+.002
+        return RIM < r < rim_edge(x, y, z) and PAN <= z < Z2 and r*math.sin(math.radians(a)) > LR+.002
     return inside
 
+def rim_edge(x, y, z):
+    """The door's outer radius at a point given from its axis: eased between the hinge barrels."""
+    return EASE[0] if x < 0 and abs(y) < EASE[1] and z > EASE[2] else DOOR
+
 def door_points():
-    """Points on the shut door's skin, hinge arms and lever."""
+    """Points on the shut door's skin, hinge arms and lever. The hinge side is sampled every 4 mm: it turns closest to the ring's wall."""
     p = [polar(r, a, z) for a in range(0, 360, 3) for r, zs in ((DOOR, (SEAT+.001, PAN, Z2)), (.38, (SEAT+.001, Z2)), (.30, (SEAT+.001,)), (.20, (SEAT+.001,)), (BOSS, (SEAT+.001, BACK))) for z in zs]
     t = [k*math.pi/6 for k in range(12)]; r = BARREL[2]
     p += [(HX+r*math.cos(k), AY+s*y, HZ+r*math.sin(k)) for k in t for s in (-1, 1) for y in BARREL[:2]]
+    for y in [.004*k for k in range(-45, 46)]:
+        for z in (SEAT+.001, PAN, EASE[2], EASE[2]+.001, 14.11, 14.12, 14.13, Z2): e = rim_edge(-1, y, z); p.append((AX-math.sqrt(e*e-y*y), AY+y, z))
     return p+[q for a in (UP, SHUT) for q in lever_points(a)]
 coils = lambda: [sector(COIL[0], COIL[1], z-COIL[2]/2, z+COIL[2]/2) for z in COILS]
 heart = lambda back=HEART_IN: sector(-1, HEART[0], back-HEART[1], back)
@@ -287,7 +294,7 @@ WAITS = {
 
 def refusals(WAITS=WAITS):
     """Walk every state the player can reach; follow what each refusal says until the action goes through."""
-    met = lambda w, s: (w[0] in s) == bool(w[1]); do = lambda a: ("down", 1) if a == ("pressed", 1) else a
+    met = lambda w, s: (w[0] in s) == bool(w[1]) or len(w) > 2 and w[2] not in s; do = lambda a: ("down", 1) if a == ("pressed", 1) else a[:2]     # a third entry: only while that is so
     def told(a, s):
         for w in WAITS[a][1:]:
             if not met(w, s): return told(do(w), s) or do(w)
@@ -377,7 +384,7 @@ def main():
     rows.append(("nose cover slot", (AX+.18, AY+.17, Z0-.015), (.5, .6, -.6), base))
     rows += [("door hinge, %s" % n, (HX+.05, AY+s*.09, HZ+.03), (.7, 0, .7), base) for n, s in (("upper", 1), ("lower", -1))]
     rows += [("near panel bolt z %.2f" % z, polar(R+.01, -25, z), out(-25), shut[:-1]) for z in (12.70, 13.23, 13.76)]
-    rows += [("front pad bolt %s into the %s" % (("east", "west")[w], "lid" if k > 0 else "panel"), polar(PAD_R+.01, 180-SEAM_TOP-k if w else SEAM_TOP+k, z), out(180-SEAM_TOP-k if w else SEAM_TOP+k), shut) for w in (0, 1) for z, k in ((12.79, 4.5), (12.91, -4.5))]
+    rows += [("front pad bolt %s into the %s" % (("east", "west")[w], "lid" if k > 0 else "panel"), polar(PAD_R+.01, 180-SEAM_TOP-k if w else SEAM_TOP+k, z), out(180-SEAM_TOP-k if w else SEAM_TOP+k), shut) for w in (0, 1) for z, k in ((12.85, 4.5), (12.85, -4.5))]
     print("SIGHT AND REACH from %d floor spots 0.2 m apart, past the core, clamps and posts (standing / crouched spots, nearest eye)" % len(spots)); bad = old = 0
     for name, p, n, solids in rows:
         f = look(p, n, solids, down if name.startswith("front pad") else aside, spots); st = sum(k[1] == "standing" for k in f); bad += not st
