@@ -11,8 +11,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | F1 [upper-body interfaces](../../../torso/upper-body-interfaces.md) | Build Sequence | **on main** (batch 1) | `9a8e15c3` | |
 | F2 chest concept sheets | Look | user: "Chest 1B", 3.8 m deep; belly plates A and vents A stand. Side views of the sheets are out of date | `f86154c5` | T1 |
 | [T1](T1.md) chest at 3.8 m deep: shared numbers | Build Sequence | on main, recheck "merge": Y -1.50..+2.30, frame, cockpit, dock, shoulders and waist joint unmoved. Look's three pages, `final-assembly-plan.md` and the mannequin still say 2.85 m | `6a9ba3b4` | |
-| [CH1](CH1.md) how the chest is built, rig and controls | Build Sequence | user: "Chest build 1A, 2A"; review fixes at `4e81f25b`, in their own review | `4e81f25b` | |
-| [CH2](CH2.md) the chest from single pieces: frame, cockpit, seat, sticks, hatch and more | Build Sequence, with builders | starts when CH1's fixes are accepted | | CH1 |
+| [CH1](CH1.md) how the chest is built, rig and controls | Build Sequence | done; user: "Chest build 1A, 2A". Last fixes `53908b6e` are covered by CH2's review | `c72aab3b` | |
+| [CH2](CH2.md) the chest from single pieces: frame, cockpit, seat, sticks, hatch and more | Build Sequence, with builders | running on `swarm/CH1` | | |
 | [BP1](BP1.md) heroic backpack | Look | user: "Backpack A", tall boosters; back vents dropped | `c8af872d` | |
 | [BP2](BP2.md) the tall boosters: fit, build, opening, controls | Build Sequence | review fixes being made | `843d9b89` | |
 | [BP3](BP3.md) the boosters from single pieces: engines, hinge frame, beam, tops | Build Sequence, with builders | packet written; the user's boosters page waits for it | | BP2 |
@@ -25,8 +25,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | S1 shoulder centre 2.20 → 2.45 in five generators, one change | Integration | ready; starts after F6b merges, since it edits the same generators | | F6b |
 | P1 power core: concept sheets | Look | approved by the user, except the rear door (P3) | `87ef52ff` | P3 turn 1, then a door picture |
 | P2 power core: build and controls | Build Sequence | approved by the user, except the rear door | on main | |
-| [P3](P3.md) core with a hinged pressure door | Build Sequence, Modelling | breakdown done; exporter and geometry fixes running. **No Astra run yet:** P4 splits the parts first | `cad1ce39` | |
-| [P4](P4.md) the core from single pieces: latch, heart, coils | Build Sequence, with builders | packet written | | P3 |
+| [P3](P3.md) core with a hinged pressure door | Build Sequence, Modelling | exporter, geometry and text fixes done, not yet reviewed (P4's reviewer covers them). **No Astra run yet:** P4 splits the parts first | `d293e15a` | |
+| [P4](P4.md) the core from single pieces: latch, heart, coils | Build Sequence, with builders | running on `swarm/P3` | | |
 | L2 turning the leg over | Integration | accepted, on main (batch 2); four small refusals go to L1b slice 2 | `a394415c` | |
 | [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | **on main** (batch 4), tests and stage sequence green. Leg build tables updated to match | `b9659a3b` | |
 | [L4](L4.md) knee cylinders on the bench, pinned into the leg | Integration | plan accepted for order and measurements; its bundled hardware rejected: all 34 pieces a cylinder are fitted. Slice 1 after F6b merges | `84d55b9b` | F6b |
