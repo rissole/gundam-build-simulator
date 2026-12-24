@@ -719,7 +719,8 @@ def contract():
         if n < len(rooms):x = rooms[n]["x1"]
     for room in rooms:
         key, x0, x1, z0, top, w = room["aisle"], room["x0"], room["x1"], room["z0"], room["roof"], DEEP_WALL
-        bounds(f"wall_z-9_over_{key}",x0,x1,top,25,-9.15,-8.85,"wall")
+        # 1 mm inside the wall's faces: flush, rounding leaves a coplanar sliver.
+        bounds(f"wall_z-9_over_{key}",x0,x1,top,25,-9.149,-8.851,"wall")
         bounds(f"floor_{key}",x0-w,x1+w,-.3,0,z0-w,-9,"floor")
         bounds(f"wall_{key}_west",x0-w,x0,0,top+.2,z0-w,-9.15,"wall")
         bounds(f"wall_{key}_east",x1,x1+w,0,top+.2,z0-w,-9.15,"wall")
