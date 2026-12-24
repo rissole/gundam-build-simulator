@@ -146,7 +146,7 @@ func run() -> void:
 	print("TURNOVER start ",rail.capture())
 	# Before the hip clamp holds the leg: what each control asks for.
 	await refused(rail,"kit:roll","Close the hip clamp first.","hip clamp parked: the ring")
-	await refused(rail,"kit:lift","Open the foot clamp first.","hip clamp parked: the chain keeps to the foot clamp")
+	await refused(rail,"kit:lift","Close the hip clamp first.","hip clamp parked: the chain")
 	if not await wheel(1,"hip clamp closed"):finish("LEG_TURNOVER_INPUT");return
 	await refused(rail,"kit:lift","Release the leg clamps first.","leg clamps closed: the chain")
 	await refused(rail,"kit:table","Open the hip clamp and pull back the foot clamp first.","hip clamp closed: the table lever")
@@ -156,12 +156,12 @@ func run() -> void:
 	await refused(rail,"kit:roll","Raise the leg fully with the foot clamp lift first.","leg low: the ring")
 	if not await whole_chain(1,"leg raised"):finish("LEG_TURNOVER_INPUT");return
 	await reload("leg raised")
-	for side in ["l","r"]:expect(rail.kit_error("walkway_"+side,3)=="Raise the leg and roll it rear up first.","front up: walkway "+side+" stays off HIGH: "+rail.kit_error("walkway_"+side,3))
+	for side in ["l","r"]:expect(rail.kit_error("walkway_"+side,3)=="Roll the leg rear up first.","front up: walkway "+side+" stays off HIGH: "+rail.kit_error("walkway_"+side,3))
 	if not await walkways(1,"walkways low"):finish("LEG_TURNOVER_INPUT");return
 	await roll_passes_walkways()
 	if not await whole_roll(1,"rolled rear up"):finish("LEG_TURNOVER_INPUT");return
 	await refused(rail,"kit:lift","Roll the leg front up first.","rear up: the chain")
-	await refused(rail,"kit:clamps_left","Lower the leg with the foot clamp lift first.","rear up: the leg clamps")
+	await refused(rail,"kit:clamps_left","Roll the leg front up first.","rear up: the leg clamps")
 	if not await walkways(2,"walkways high"):finish("LEG_TURNOVER_INPUT");return
 	await refused(rail,"kit:roll","Lower the walkways from HIGH first.","walkways high: the ring")
 	await reload("walkways high")

@@ -442,7 +442,9 @@ the load's box (rays against collision shapes, the part above the floor) stays i
 sight from the post; the old console's stand fails the same measure. They also sweep the
 ring's whole turn, with the foot, empty and with the pallet. `foot_rig_refusals` has the
 stage runner work both feet through the cycle and checks that no refusal of the foot rig
-or the leg clamp handles names a control that is refused itself.
+or the leg clamp handles names a control that is refused itself. With each leg built it
+also walks the turnover: in every state on the way rear up and back, controls let go part way
+and a brace drawn back included, it does what each refused control says until that control goes.
 `foot_rig_ghost`, `foot_rig_ghost_right` and `foot_rig_ghost_cradle` have the runner work
 every foot rig row of the manual after a player's launch (`launch_fixture`: the world built a
 step a frame behind the loading bar, not in one call as `boot_fixture` does). The ghost is

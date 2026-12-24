@@ -197,6 +197,8 @@ func _brace_error(action: String, hand: bool) -> String:
 	var carrying: bool=hand and active==fixture.id
 	if moving and not carrying and (active!=fixture.id or blocked_reason.is_empty()):return "Wait for the brace to reach its stop."
 	var rail = game.equipment.get_equipment("leg_rail")
+	# Raised or rolled, the leg is at its station: it only has to come down.
+	if rail!=null and rail.active_assembly==fixture.owner and not rail.lower_next().is_empty():return rail.lower_next()
 	if action.begins_with("stow:"):
 		# The braces carry the joint to the hip and back: only the leg back at
 		# its build station, its foot clamp in, lets them go (an unlock on the

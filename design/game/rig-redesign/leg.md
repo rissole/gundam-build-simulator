@@ -10,6 +10,9 @@ Follows `language/language.md` (binding), `controls/controls.md` and `visual/flo
 ([controls.md](controls.md#accepted-controls) owns it). It drives the crosshead's line shaft, so
 the gearmotor, the lever's shelf and its conduits are gone. The tables below still say lever.
 
+**Turnover and hip clamp built (2026-12-24):** a hand wheel, that chain and a roll ring work
+them ([turnover](../../legs/turnover.md)). The tables below still say parked.
+
 ## Conclusion
 
 - **Every mechanism stays** as holder Revision 3.3 describes it. The rig loses all its buttons: 12 box keys, 2 tap grips and 12 BRACE keys become 10 handles plus 12 brace slides. Each sits on or beside the part it moves.

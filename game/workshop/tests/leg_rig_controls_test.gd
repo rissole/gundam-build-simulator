@@ -210,8 +210,8 @@ func run() -> void:
 	expect(rail.stroke_tailstock("away")=="Back the foot rig off first.","AWAY waits for the foot rig to back off (T05)")
 	expect(rail.tap_stroke()=="away" and rail.action_error("tailstock")=="Back the foot rig off first.","the tap would pull back; its prompt names the foot rig")
 	carrier.bolted=false
-	# Without the hip clamp the lift's chain keeps to the foot clamp.
-	expect(rail.kit_error("lift",1)=="Open the foot clamp first." and rail.control_action("lift+")=="kit:lift","the chain moves the foot clamp until both ends of the leg are held: "+rail.kit_error("lift",1))
+	# The chain would raise the built leg, which the hip clamp does not hold yet.
+	expect(rail.kit_error("lift",1)=="Close the hip clamp first." and rail.control_action("lift+")=="kit:lift","the chain waits for both ends of the leg to be held: "+rail.kit_error("lift",1))
 	expect(rail.kit_error("roll",1)=="Close the hip clamp first.","the ring on the parked hip clamp asks for it: "+rail.kit_error("roll",1))
 	# The wheel let go half way leaves the clamp there; it goes either way from
 	# there, and the table waits for it.
@@ -256,7 +256,7 @@ func run() -> void:
 	expect(is_equal_approx(rail.roll_height_m,rail._lift_max()),"the heads lift the bare leg to the 3.6 m roll axis")
 	jog("roll+")
 	refusal("lift-","front up first","lowering needs the roll back at 0")
-	expect(rail.kit_error("hip",-1)=="Close the leg clamps first." and rail.kit_error("clamps_left",1)=="Lower the leg with the foot clamp lift first." and rail.kit_error("lift",-1)=="Roll the leg front up first." and rail.kit_error("roll",-1).is_empty(),"rolled over, each control on the way back to the open hip clamp names the one before it, and the ring goes")
+	expect(["hip","clamps_left","lift"].all(func(id):return rail.kit_error(id,1 if id=="clamps_left" else -1)=="Roll the leg front up first.") and rail.kit_error("roll",-1).is_empty(),"rolled over, every control on the way back sends the player to the ring, and the ring goes")
 	expect(rail.roll_deg==180,"ROLL runs to its 180 stop")
 	var rolled: Transform3D=rail.snapshot_pose(rail._state()).frame
 	expect(is_equal_approx(rolled.origin.y,lying.origin.y+1.25) and rolled.basis.is_equal_approx(Basis(Vector3.RIGHT,PI/2)*Basis(Vector3.UP,PI)),"rolled 180 about the leg axis at 3.6 m")

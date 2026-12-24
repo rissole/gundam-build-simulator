@@ -14,8 +14,9 @@ extends RefCounted
 const ACTIONS = {
 	"lift+":["at_build","heads_gripping","clamps_released","braced","foot_rig_clear"],
 	"lift-":["at_build","heads_gripping","neutral_roll"],
-	"roll+":["at_build","heads_gripping","raised","galleries_not_high","braced"],
-	"roll-":["at_build","heads_gripping","raised","galleries_not_high","braced"],
+	# What the lift waits for comes before it: raised, all of that holds.
+	"roll+":["at_build","heads_gripping","clamps_released","braced","foot_rig_clear","raised","galleries_not_high"],
+	"roll-":["at_build","heads_gripping","clamps_released","braced","foot_rig_clear","raised","galleries_not_high"],
 	# An unbuilt leg never leaves the station (the tailstock holds its pallet from
 	# S03 to D01): after the braces, "complete" names that before the heads do.
 	"lever":{"when":"loaded","yes":["on","turnover","braced","complete","heads_parked","foot_rig_clear","clamps_closed"],"no":["on","turnover","heads_parked","empty_released"]},
@@ -46,7 +47,7 @@ static func conditions(rail) -> Dictionary:
 	var unfinished: String=game.model.finish_first(rail.active_assembly,"structural_ready")
 	var result={}
 	result.at_build=need("AT BUILD",rail.at_station(),"Move the table to the build station first.")
-	result.turnover=need("TURNOVER LOWERED",rail.roll_deg==0 and rail.roll_height_m==0,"Lower the leg with the foot clamp lift first.")
+	result.turnover=need("TURNOVER LOWERED",rail.roll_deg==0 and rail.roll_height_m==0,rail.lower_next())
 	result.heads_gripping=need("HEADS GRIPPING",rail._heads_gripping(),rail.gripping_refusal())
 	result.heads_parked=need("HEADS PARKED",rail._heads_parked(),rail.parked_refusal())
 	result.clamps_closed=need("CLAMPS CLOSED",rail.release==0,"Close the leg clamps first.")
@@ -65,7 +66,7 @@ static func conditions(rail) -> Dictionary:
 	result.front=need("LOWER GANTRY OPEN",front_open,"Open the lower gantry first.")
 	result.hip=need("HIP GANTRY SECURED",gantry==null or gantry.gantry_secured(),"Secure the hip assembly on the gantry first.")
 	result.complete=need("LEG COMPLETE",unfinished.is_empty() and latch_error.is_empty(),unfinished if not unfinished.is_empty() else latch_error)
-	result.neutral_roll=need("ROLL 0",rail.roll_deg==0,"Roll the leg front up first.")
+	result.neutral_roll=need("ROLL 0",rail.roll_deg==0,rail.lower_next())
 	result.raised=need("TURNOVER RAISED",rail.roll_height_m>=rail._lift_max()-rail.EPS,"Raise the leg fully with the foot clamp lift first.")
 	return result
 
