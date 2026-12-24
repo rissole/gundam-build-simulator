@@ -9,13 +9,13 @@ from behind, anticlockwise from +X. "Near" is +X, the player's side on the rig. 
 
 ## The core in short
 
-**762 pieces, 152 part numbers (10 of them screws, washers and pins used in several places), 87 pages.** The pitch actuator has 91, 34 and 13.
+**770 pieces, 154 part numbers (10 of them screws, washers and pins used in several places), 87 pages.** The pitch actuator has 91, 34 and 13.
 
 | Sub-assembly | Pieces | Own numbers | Pages | Built | How it goes together | What the hand does | Bought ready-made |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Bottom shell** PC-100 | 113 | 21 | 11 | On the rig, rails first | Tongue and groove, pegs, a keyed plug behind a ring nut, cramps, screws | Lower, spin the big nut, tap, press, screw | – |
-| **Side panels ×2** PC-110 | 58 | 5 | 3, twice | Bench | Rims in grooves, cramps, ribs on pegs | Tilt, tap, screw | – |
-| **Lid** PC-112 | 65 | 7 | 4 | Bench | The same, and eight sprung hooks | Flick the hook, press the pins | – |
+| **Bottom shell** PC-100 | 121 | 22 | 11 | On the rig, rails first | Tongue and groove, a keyed plug behind a ring nut, cramps, tabs with tapered wedges, screws | Lower, spin the big nut, tap wedges, press, screw | – |
+| **Side panels ×2** PC-110 | 58 | 6 | 3, twice | Bench | Rims in grooves, cramps, ribs on quarter-turn studs | Tilt, tap, quarter turn, screw | – |
+| **Lid** PC-112 | 65 | 8 | 4 | Bench | The same, and eight sprung hooks | Flick the hook, press the pins | – |
 | **Ring quarters ×4** PC-120 | 24 | 4 | 4 | Bench | Pressed sleeves and bushes, a sprung keeper | Long presses, a pull to test | Bolt keepers |
 | **Front contact** PC-170 | 31 | 10 | 4 | Bench | Holders and nuts, spring, pin, snap ring, a blade in a fork | Squeeze, snap, push a pin | – |
 | **Nose cover, pads** PC-115, PC-160 | 12 | 5 | 2 | Bench | Gasket, buttons, steel face on two screws | Press, slide | – |
@@ -160,7 +160,7 @@ Densities are our choice (steel 7.85, light-alloy shell 2.7, coils 65% copper).
 
 ## Merge groups, motion and colour
 
-- **Merge group:** one per sub-assembly and motion group, as the CSV's last columns give them. While it is being built a sub-assembly is separate pieces; finished, it becomes its merge groups, and inside parts nobody can see are dropped. **Moving groups that stay:** `door`, `lever`, `latch_1` to `latch_8`, `heart`.
+- **Merge group:** one per sub-assembly and motion group, as the CSV's last columns give them. While it is being built a sub-assembly is separate pieces; finished, it becomes its merge groups, and inside parts nobody can see are dropped. **The lid's eight hooks** turn only on the bench; on the core they are still. **Moving groups that stay:** `door`, `lever`, `latch_1` to `latch_8`, `heart`.
 - **Off-white:** shell, nose cover. **Gunmetal:** ring, door, rails, nose plug, heart ends. **Steel:** latch bolts, hinge barrels, lever's nut. **Dark steel:** boss, disc, screws.
   **Ochre:** lever's arm and grip, both grab bars, lifting pads (with bare steel faces for the crane's magnets). Copper, black rubber, amber glass (its own material, so the glow can rise). One small red bar on the bottom shell's near side.
 
@@ -178,6 +178,6 @@ Densities are our choice (steel 7.85, light-alloy shell 2.7, coils 65% copper).
 
 1. Every size in the briefs within 0.5 mm, measured from the mesh. 2. Closed solids; no overlap in the finished core with the door shut and latched, or open; allowed: threads, rubbers on what they press, and the earth tongue 4 mm in the near rim.
 3. The door swings 0..100° clear of ring and heart apart from the rubbers in the last 1.1°. 4. The eight rollers stay in their slots at every degree. 5. The heart slides 0.845 m clear. 6. One quarter copied four times, and one side panel turned end for end, make the assembly.
-7. Triangles: door 45,000, latch 35,000, heart 50,000, coil 25,000, shell 40,000, nose and catches 25,000, ring 30,000, one of each piece.
+7. Triangles: door 45,000, latch 35,000, heart 50,000, coil 32,000, shell 40,000, nose and catches 25,000, ring 30,000, one of each piece.
 
 **Left for the game build:** how it feels, walked stands, the coils holding the half-in heart (they float it; it never tips), rope sway while bolting, and the save.

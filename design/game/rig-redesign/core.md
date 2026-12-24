@@ -14,7 +14,7 @@ core axis x 3.25, y 1.30, robot Y = 13 − z.
 
 The core never rolls, so there is no roll ring. Nothing on the floor but the button post.
 
-**What is built here,** piece by piece: the bottom shell, 11 pages, 113 pieces, all from above and inside ([pages](../../torso/core/shell.md#the-build)). Everything else arrives finished from the workbench. You stand on the near side; the near rail's
+**What is built here,** piece by piece: the bottom shell, 11 pages, 121 pieces, all from above and inside ([pages](../../torso/core/shell.md#the-build)). Everything else arrives finished from the workbench. You stand on the near side; the near rail's
 screws and the near upstands' are reached from the rear or the nose end, so both ends stay free to walk to. The far panel crosses the empty shell 0.42 m up, over the nose plug's nut.
 
 ## Clamps

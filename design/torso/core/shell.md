@@ -1,12 +1,13 @@
 # Power core: shell, rear ring, front contact, nose cover, pads
 
 2026-12-25, packet P4. Fixed sizes: [interfaces](interfaces.md). Drawings: [pulled apart](shell-apart.svg), [together](shell-together.svg). Sums: `shell_checks.py` (25 s).
-**329 pieces, 46 part numbers of its own and 10 shared, 36 pages.** Y is forward, Z up, r the distance from the axis; angles from behind, anticlockwise from the right. Sizes in mm unless marked.
+**337 pieces, 48 part numbers of its own and 10 shared, 36 pages.** Y is forward, Z up, r the distance from the axis; angles from behind, anticlockwise from the right. Sizes in mm unless marked.
 
 ## How it works
 
 - **The drum** is a split casing, as on a turbine: rolled skins keyed onto end rims, with the works laid in from above. **Rails** carry it in the robot; **hoops** keep the panels round.
-- **Cradles** hold the four coils like cable drums: a saddle, two walls, rubber underneath, and a steel dog so a coil can't turn when it pulls the heart.
+- **Cradles** hold the four coils like cable drums: a saddle, two walls, rubber underneath, and a steel dog so a coil can't turn when it pulls the heart. Only the saddle is bolted. Its tabs pass through the walls, and a **wedge** tapped down behind each wall draws it tight, as in a tusk tenon. The taper, 1 in 10, holds by friction.
+- **Quarter-turn studs** hold the hoops. The T-head drops through the rib into a pocket in the skin; turned, it rides a ramp under the skin's edge and pulls the rib tight. Nothing shows outside.
 - **Rims need no screw outside.** Each has a tongue in a groove round its skin. A steel cramp in the seam face pegs into the skin and screws into the rim; the next panel hides it.
 - **Lid catches** are sprung hooks. The lip of a keeper pushes each hook in, then it springs under. The hook hangs a little to one side of its pin, so a firm pull lets go. The pads' bolts do the real holding.
 - **The ring's** latch sleeves are hard steel in softer steel: the door's bolts wear the sleeve, not the ring.
@@ -23,23 +24,25 @@
 | 206 | Rim cramp | 16 | 64 × 22 × 8, peg Ø10 × 14 | Peg pressed into the skin, one flush M8 into the rim. In every seam face |
 | 207 | Nose disc | 1 | Ø600 × 30, notch in its top; lip r 300..335 | Lip laps inside the front rim: 4 PC-F12X25 |
 | 208, 209, 210 | Nose plug, plug key, plug ring nut | 1 each | Ø180 × 80 on a Ø112 neck; 110 × 40 × 30; Ø250 × 25 | Neck through the disc. Key slides out from inside, its head sunk in the disc; the nut traps it |
-| 211 | Plug bush | 2 | Ø60 flange, Ø44 sleeve | Insulates the stud, one from each end |
-| 212, 213 | Plug stud, plug fork | 1 + 1 | Ø32 × 172; 60 × 110, jaws 8 apart | Copper, one flat side so the fork stands up. M32 nut |
+| 211 | Plug bush | 2 | Ø60 × 16 flange, Ø44 sleeve, 62 long | Insulates the stud, one from each end. In its flange a recess Ø44.4 × 10 for the stud's flange, on a floor 6 thick |
+| 212, 213 | Plug stud, plug fork | 1 + 1 | Ø32 × 172, flange Ø44 × 10; 60 × 110, jaws 8 apart | Copper; the flange lies flush in the plug. One flat side so the fork stands up. M32 nut |
 | 214 | M32 thin nut | 5 | 42 across flats × 12 | Stud 1, contact holders 4 |
-| 215 | Cradle wall | 8 | 20 thick, r 270..390, 76°; foot 40 × 12 | Slots take the saddle's tabs; 2 PC-F12X25 through the foot, 8° either side of the bottom |
-| 216 | Coil saddle | 4 | Floor r 302..322, 72°, rib to the skin | Two pegs under its rib stand in the skin; four tabs |
+| 215 | Cradle wall | 8 | 20 thick, r 270..390, 76°; foot 18 × 12, plain | Slides onto the saddle's tabs, stands on the skin; no holes in the foot |
+| 216 | Coil saddle | 4 | Floor r 302..322, 62°; four tabs 40 × 12, 36 long; two feet, r 375..390, 29 to 40° off the bottom | A bridge: 2 H-12030 through its feet into the skin; a rib with one peg underneath sets its place |
 | 217 | Coil dog | 4 | 40 × 18 × 14 | Sunk 4 in the saddle, one PC-H8X20 |
 | 218 | Rubber button | 18 | Ø22 × 10, stem Ø12 × 10 | Pushed in: per cradle two under the coil, one each side; two on the nose cover |
 | 219, 220 | Far, near upstand | 3 + 3 | 100 × 12, r 378..390, 29° | 2 PC-F12X25 each. Far: hole Ø17 with a flat seat. Near: M12 in a round boss |
 | 221 | Red mark | 1 | 120 × 14 × 4 | Two pegs pressed into the skin, flush |
+| 222 | Cradle wedge | 16 | 50 × 14, 10 thick at the head, 5 at the tail; lip 7 | Bright steel. Tapped down through a tab behind the wall; a claw under its lip draws it |
 | **110** | **Side panel ×2** | | | |
+| 223 | Quarter-turn stud | 12 | Ø20 × 37, T-head 19 × 10, hex socket 10 | Bright steel. Two hold each hoop rib; 1 mm of ramp |
 | 225, 226 | Side skin, side rim | 2 + 4 | 86.4°; rim as 204 | The rim is the same seen from either face, so one number fits both ends |
-| 227 | Hoop rib | 6 | r 362..390, 52°, 26 wide | Peg in its middle, 2 H-12030 sunk flush. Two in the lid |
+| 227 | Hoop rib | 6 | r 362..390, 52°, 26 wide | Peg in its middle, 2 PC-223 sunk 4. Two in the lid |
 | 228 | Catch keeper | 8 | 60 × 42 × 8, lip 5 | Hard steel, let into the skin; 2 PC-F8X16 |
 | **112** | **Lid** | | | |
-| 231, 232 | Lid skin, lid rim | 1 + 2 | 86.4°; plain | As the side panel |
+| 231, 232 | Lid skin, lid rim | 1 + 2 | 86.4° | As the side panel; the rim has only its tongue and a cramp seat in each end |
 | 233, 234 | Catch body, catch hook | 8 + 8 | 66 × 65 × 24; 75 long | 2 PC-H8X20; PC-D12X25 is the hinge pin, tight in the body, free in the hook |
-| 235 | Small spring | 12 | Ø14 × 26 | Behind each hook 8, in each contact pin 4 |
+| 235 | Small spring | 12 | Ø14 × 28 free, 25 in both places | Behind each hook 8, in each contact pin 4 |
 | **120** | **Ring quarter ×4** | | | |
 | 241 | Ring quarter body | 4 | 90°, r 190..470, 110 deep | Steel forging, laps as settled |
 | 242 | Latch sleeve | 8 | Ø46 / Ø38 × 39, slot 16 | Pressed out from the well; a flat side turns its slot to the rear |
@@ -54,7 +57,7 @@
 | **115** | **Nose cover** 271 Cover plate, 272 Cover gasket | 1 + 1 | 398 × 148 × 30; 360 × 14 × 8 | Gasket pressed in the bottom edge. The lid's rim squeezes its two rubber buttons and holds it down |
 | **160** | **Lifting pad ×2** 281 Pad body, 282 Pad face | 2 + 2 | 200 × 110 × 33; 160 × 80 × 6 | The crane's magnet needs clean flat steel: 2 PC-F8X16 |
 
-**Shared:** H-12030 ×14, H-12040 ×15, H-12050 ×2, W-12 ×12, PC-F12X25 ×32, PC-H8X20 ×22, PC-F8X16 ×36, PC-H16X30 ×11, PC-D12X25 ×12, PC-H16-CAPTIVE ×4.
+**Shared:** H-12030 ×10, H-12040 ×15, H-12050 ×2, W-12 ×12, PC-F12X25 ×16, PC-H8X20 ×22, PC-F8X16 ×36, PC-H16X30 ×11, PC-D12X25 ×12, PC-H16-CAPTIVE ×4.
 
 ## The build
 
@@ -68,13 +71,13 @@
 | 4 | Plug contact (5) | Bench | A bush each end, stud from outside, fork, nut | Push, then spanner | Copper right through |
 | 5 | End rims (10) | Rig | Down into their grooves; the weight holds them | Lower; **tap the cramps in,** one screw each | Four seam faces close flush |
 | 6 | Nose (4) | Rig | Down, lip inside the rim | **Lift the nose over;** 4 screws from inside | It has a front |
-| 7 | Coil saddles (12) | Rig | Pegs into the skin; dog into its slot | Set down, small screw | Four beds in a row |
-| 8 | Cradle walls (24) | Rig | Along Y onto the saddle's tabs | Slide, 16 flush screws | Four cradles |
+| 7 | Coil saddles (20) | Rig | Peg into the skin; dog into its slot | Set down, two screws each; small screw for the dog | Four beds in a row |
+| 8 | Cradle walls (24) | Rig | Down beside the saddle, then along onto its tabs; a wedge, loose, stands in each tab | Slide; **tap 16 wedges down** | Each wall closes up with the last blow |
 | 9 | Coil rubbers (16) | Rig | Stems into holes | Thumb press, 16 quick pops | |
 | 10 | Upstands (18) | Rig | Flat on the skin, inside | 12 flush screws; near ones from either end | Six arms for the panels |
 | 11 | Red mark (1) | Rig | Into its slot outside | One tap | The approved red bar |
 | 12 | Panel skin & rims (11) | Bench | Rims into the grooves | Tilt the panel; cramps | |
-| 13 | Hoop ribs (6) | Bench | Peg in its hole | 4 long screws | |
+| 13 | Hoop ribs (6) | Bench | Peg in its hole; studs drop in | **A quarter turn each,** hex key | The rib pulls down onto the skin |
 | 14 | Catch keepers (12) | Bench | Into their pockets | 8 small screws | Four bright lips |
 | 15 | Far panel (3) | Rig | Over the shell **0.42 m up**, down 0.08 beyond, then in | Carry; 3 bolts | |
 | 16 | Latch sleeves (3) | Bench | From the well outwards | **Press, two long pushes** | Bright rings in dark steel |
@@ -100,7 +103,10 @@
 | 35 | Lifting pads (8) | Bench | Face into the body | 4 screws | |
 | 36 | Pads on (4) | Rig | Across each seam | 4 bolts | |
 
-**Faster, not bundled:** pages 33 and 34 go by kind. After one piece is home, the next of its kind is already in your hand, the key stays out, and any free place takes it. No piece is fitted for the player.
+**Faster, not bundled:** pages 8, 33 and 34 go by kind. After one piece is home, the next of its kind is already in your hand, the key stays out, and any free place takes it. No piece is fitted for the player.
+
+**What the hands do, 1 to 36:** carry; screw; spin; push; tap; lift over; screw; tap; press; screw; tap; tap; quarter turn; screw; carry; press; push and pull; press; free choice; lift and bolt; screw; spanner; snap; screw; lower; press; tap; quarter turn; screw; push in; tap and turn; mixed, flick; screw; click; screw; bolt.
+Never more than two in a row whose work is screws. A few screws also sit in pages 5, 6, 12, 15, 25 and 30, after a tap or a lift that is the page's point. The nearest to a run are pages 5 to 7 (4, 4 and 12 screws, but 5 is tapping and 6 is a lift) and 20 to 22 (8 bolts among four lifts, 2 screws, 4 nuts by spanner).
 
 **First and last on the rig**
 
@@ -121,9 +127,11 @@ None bigger than a hand's work, apart from raw metal: skins, rails, rims and the
 
 1. **Lid catches:** the breakdown's Y +0.40, 0, −0.40, −0.80 don't survive turning a side panel end for end: the far keepers land 60 off. Used here: **Y +0.37, −0.03, −0.43, −0.83**, even about −0.23.
 2. **Far panel's way in:** 0.15 up now hits the plug's nut and fork. Used here: 0.42 up; the rest unchanged.
-3. **Rig pads:** a loose rail would slide off a rubber pad at 45°. The four pads must hold steel, like the bench stands.
-4. **What shows:** the pads' faces are bare steel instead of ochre; the plug's front has a flush copper face Ø44. The ring's front has a Ø28 relief round each dock bolt, seen only undocked.
+3. **Saddle bolts:** straight through the floor, their heads would lie at the bottom of wells 70 deep under the coil, out of sight from every side. Used here: through two feet at the ends of the floor.
+4. **Wall's foot,** 40 before, is 18: sliding on over the longer tabs, the rearmost wall would have met the rear rim.
+5. **Rig pads:** a loose rail would slide off a rubber pad at 45°. The four pads must hold steel, like the bench stands.
+6. **What shows:** the pads' faces are bare steel instead of ochre; the plug's front has a flush copper face Ø44. The ring's front has a Ø28 relief round each dock bolt, seen only undocked.
 
 ## Unproven
 
-How pages 8 to 10 feel in a row; the dock's own contact for the nose plug (nobody has one yet); strength of the cramps, contacts and saddles; spring forces, above all what pull frees the lid; whether the player likes walking to the rear end for the near rail's screws.
+How 16 wedges and 16 rubbers feel one after the other; whether a claw is a tool the workshop has; the dock's own contact for the nose plug (nobody has one yet); strength of the cramps, contacts and saddles; spring forces, above all what pull frees the lid; whether the player likes walking to the rear end for the near rail's screws.

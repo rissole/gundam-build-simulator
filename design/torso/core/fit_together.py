@@ -8,7 +8,7 @@ once, from shell.md and model-briefs/06-shell.md and 07-ring.md (the plug's nut 
 How: one body is cut into ever smaller boxes, the box that could lie nearest the other body first, until none can come `tol` nearer than the best
 point found (0.2 to 2 mm by the size of the pieces, or 0.3 of the gap). So a bite over 1 mm shows, and a gap reads at most that much too big.
 It can't see: bits of a door piece under 2 mm across; what happens between two steps of a move; broken edges, the button's 1 mm dome, the laps
-between ring quarters, the foot's gussets, tab slots, threads (left out or plain); the catch hook between pin and nose (taken as a 12 mm bar, and
+between ring quarters, the foot's gussets, threads (left out or plain); the catch hook between pin and nose (taken as a 12 mm bar, and
 as long as its body, 66); play, sag, or rubber and copper giving way. A gap past the edge of a cut may read too small, never too big."""
 import copy, heapq, math, sys, time
 import core_checks as K, door_checks as DR, heart_checks as H, coil_checks as C, shell_checks as S
@@ -155,8 +155,12 @@ def ring():
     return P+[Part("PC-244", [zrod(-420, -1120, *z, 11)], [zrod(-420, -1120, z[0]-99, z[1]+99, 8.25)]) for z in ((35, 43), (124, 132), (-43, -35), (-132, -124))]
 # ---- a cradle, y from its coil's middle, from 06-shell.md -----------------------------------
 def cradle(y=0):
-    P = [Part("PC-216", [R(302, 322, -62, 62, 270, 36), blk(270, 322, 390, -10, 10, -62, 62)], [D(200, 310, 0, a, 0, 11.2) for a in (250, 290)]+[D(200, 400, 0, a, 0, 6) for a in (250, 290)], y), Part("PC-217", [blk(270, 292, 306, -9, 9, -20, 20)], (), y)]
-    for s in (1, -1): P += [Part("PC-215", [R(270, 390, *sorted((s*62, s*82)), 270, 38), R(378, 390, *sorted((s*82, s*122)), 270, 36)], [rod(288, 270, *sorted((s*1, s*70.5)), 11.2), rod(288, 270, *sorted((s*1, s*200)), 6)], y)]
+    tab = lambda a, s: blk(a, 306, 318, -20, 20, *sorted((s*61, s*98))); wide = lambda u: 7+(312-u)/10; each = [(a, s) for a in (243, 297) for s in (1, -1)]
+    P = [Part("PC-216", [R(302, 322, -62, 62, 270, 31), blk(270, 322, 390, -10, 10, -62, 62)]+[R(321, 390, -22, 22, a, 1) for a in (240, 300)]+[R(375, 390, -22, 22, a, 5.5) for a in (235.5, 304.5)]+[tab(a, s) for a, s in each],
+        [D(200, 310, 0, a, 0, 11.2) for a in (250, 290)]+[D(200, 400, 0, a, 0, 6) for a in (250, 290)]+[blk(a, 306+4*k, 310+4*k, -7.2, 7.2, *sorted((s*80, s*(82+wide(306+4*k))))) for a, s in each for k in range(3)], y), Part("PC-217", [blk(270, 292, 306, -9, 9, -20, 20)], (), y)]
+    P += [Part("H-12030", [D(363, 375, 0, a, 0, 9)], (), y) for a in (232, 308)]
+    P += [Part("PC-222", [blk(a, 284, 292, -7, 7, *sorted((s*82, s*98)))]+[blk(a, 292+7*k, 299+7*k, -7, 7, *sorted((s*82, s*(82+wide(292+7*k))))) for k in range(6)], (), y) for a, s in each]           # its slope in six steps, each as thick as at its inner end
+    for s in (1, -1): P += [Part("PC-215", [R(270, 390, *sorted((s*62, s*82)), 270, 38), R(378, 390, *sorted((s*82, s*100)), 270, 36)], [rod(288, 270, *sorted((s*1, s*70.5)), 11.2), rod(288, 270, *sorted((s*1, s*200)), 6)]+[blk(a, 305.8, 318.2, -20.2, 20.2, *sorted((s*1, s*200))) for a in (243, 297)], y)]
     return P+[Part("PC-218 saddle", [D(300, 310, 0, a, 0, 11), D(310, 320, 0, a, 0, 6)], (), y) for a in (250, 290)]+[Part("PC-218 wall", [rod(288, 270, *sorted((s*59.5, s*69.5)), 11), rod(288, 270, *sorted((s*69.5, s*79.5)), 6)], (), y) for s in (1, -1)]
 # ---- the front contact, from 07-ring.md, and what stands round it ----------------------------
 TIPS = ((0, 0), (110, 45), (110, 165), (110, 285))
@@ -233,7 +237,7 @@ def main():
     say(coil[0]-wide > 1 and bore[0]-wide > 1 and ahead[0] > 1 and g[0] > 1, "%.1f mm %s / %s; cheek rings %.1f; ring's bore %.1f mm %s / %s; front contact, tips aside, %.0f mm %s; the door, open 100 deg, %s" % (coil[0]-wide, who, coil[1], cheek-wide, bore[0]-wide, who, bore[1].split()[0], *ahead, show(g)))
     print("5 COIL IN ITS CRADLE: the four are alike"); CR = cradle(); cb = bodies(of(CP)); by = lambda *i: [p for p in CR if p.id in i]
     same = [1000*c for c in S.SLOTS] == list(C.MIDDLES) and all(abs(13-c/1000-k) < 1e-9 for c, k in zip(C.MIDDLES, K.COILS)); say(same, "coils and cradles have the same four middles, Y %s" % ", ".join("%+d" % c for c in C.MIDDLES))
-    g = [gap(cb, by(i), tol=1.8) for i in ("PC-216", "PC-215", "PC-217")]; say(min(g)[0] > .5, "saddle %s; walls %s; dog in notch %s" % tuple(map(show, g)))
+    g = [gap(cb, by(i), tol=1.8) for i in ("PC-216", "PC-215", "PC-217", "PC-222", "H-12030")]; say(min(g)[0] > .5, "saddle %s; walls %s; dog in notch %s; wedges %s; saddle bolts %s" % tuple(map(show, g)))
     g, s = gap(cb, by("PC-218 saddle"), tol=.4), gap(cb, by("PC-218 wall"), tol=.4); say(-2 < g[0] <= .05 and -1.5 < s[0] <= .05, "rubber buttons (below 0: pressed): %s; %s" % (show(g), show(s)))
     F = [p.f for p in of(CP)]; free = lambda r, y, v, a=45: min(f(r*cs(a)[0]-v*cs(a)[1], y, r*cs(a)[1]+v*cs(a)[0]) for f in F); ok = []
     for y in (-35, 35):
@@ -252,7 +256,7 @@ def main():
     say(abs(g[0]+4) < .2 and len(on) > 36*.9, "earth tongue on the near rim: %s; its crest bears on %.0f of its 18 mm width (%s); to all else of panel and ring %s" % (show(g), len(on)/2, "%.1f to %.1f across, + towards the lid" % (on[0], on[-1]) if on else "none", show(s)))
     print("7 FRONT CONTACT DOWN, NOSE COVER DOWN"); far = skins(176.4, 43.2)+[Part("PC-226", [R(300, 390, 540, 570, 176.4, 43.2)]), Part("PC-227", [R(362, 390, 107, 133, 172, 26)]), Part("PC-219", [R(378, 390, 250, 350, 214.3, 14.7)])]
     nose = [plain("PC-207", S.nose, (-335, 335), (528, 570), (-335, 335)), plain("PC-210", S.nose, (-125, 125), (515, 528), (-125, 125)), plain("PC-213", S.nose, (-30, 30), (495, 505), (-30, 80)), plain("PC-213", S.nose, (-30, 30), (440, 495), (32.1, 80))]
-    plug = [Part("PC-214", [rod(0, 0, 483, 495, 24.25)]), Part("PC-212", [rod(0, 0, 478, 515, 16)]), Part("PC-211", [rod(0, 0, 505, 515, 30)])]; steps = list(range(0, 60, 3))+list(range(60, 421, 10)); fb = bodies(FC); link = [p for p in FC if p.id == "PC-257"]; others = [p for p in FC if p.id != "PC-257"]
+    plug = [Part("PC-214", [rod(0, 0, 483, 495, 24.25)]), Part("PC-212", [rod(0, 0, 478, 515, 16)]), Part("PC-211", [rod(0, 0, 505, 521, 30)])]; steps = list(range(0, 60, 3))+list(range(60, 421, 10)); fb = bodies(FC); link = [p for p in FC if p.id == "PC-257"]; others = [p for p in FC if p.id != "PC-257"]
     g = along(steps, fb, cradle(100)+far+plug, (0, 0, 1)); h = along(steps, nose[:3], FC, (0, 0, -1)); s = along(steps, nose[3:], others, (0, 0, -1)); b = along(range(0, 60, 5), nose[3:], link, (0, 0, -1), best=-.5); f = along(steps, fb, skins(270, 50.4), (0, 0, 1), best=-.5)
     c = gap(fb, cradle(100)); say(min(g[0][0], h[0][0], s[0][0]) > 1 and not b[0][3] and not f[0][3], "lowered 420 mm: cradle, plug and far panel %s, %d up; nose %s; blade between the fork's jaws %s; foot on the skin %s; to the front cradle at home %s" % (show(g[0]), g[1], show(min(h[0], s[0])), show(b[0]) if b[0][3] else "touches, no bite", show(f[0]) if f[0][3] else "touches, no bite", show(c)))
     cover = [Part("PC-271", [blk(90, 150, 298, -199, 199, 540, 570)]), Part("PC-272", [blk(90, 143, 158, -180, 180, 551, 559)]), Part("PC-218", [D(291, 301.5, 555, a, 0, 11) for a in (70, 110)])]; g, t = along(range(0, 301, 5), bodies(cover), of(LP, 100)+FC, (0, 0, 1)); s = [gap(bodies(cover), B, NO) for B in (of(LP, 100), [p for p in FC if p.id == "PC-256"])]

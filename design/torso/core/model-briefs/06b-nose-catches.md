@@ -13,37 +13,38 @@ Model two small machines of a robot's power core: its nose (a disc with a keyed 
 ## Axes and objects
 
 Metres, Z up, X right, Y forward; origin on the core's axis. Every piece in its finished place. Angles from behind (from −Y), anticlockwise from +X. r is the distance from the axis. "Radial" holes point at the axis.
-One top-level object per piece, `<part_id>__001` and up, origin at its middle; pieces of one number share one mesh. Extras: `instance_id`; `part_id`, `part_name` and `finish` read in code from the CSV; `merge_group` = the sub-assembly named below; `armor` and `provisional` false.
-A piece that moves has its origin on its pivot and `motion_group` from the CSV. Plain screws, washers and dowels are not modelled: leave their holes. Threads are plain cylinders at their outer size.
+One top-level object per piece, `<part_id>__001` and up, origin at its middle; pieces of one number share one mesh. Extras: `instance_id`; `part_id`, `part_name` and `finish` read in code from the CSV; `merge_group` exactly as in the table; `armor` and `provisional` false.
+A piece that moves (here only PC-234) has its origin on its pivot, a merge group of its own and the `motion_group` given; no other piece carries that key. Plain screws, washers and dowels are not modelled: leave their holes. Threads are plain cylinders at their outer size. *Flush M12* is a Ø13 hole with a 90° countersink Ø24.4; *flush M8* Ø9 with Ø16.4.
+**All five PC-214 and all twelve PC-235 are built here,** each in its place, one mesh a number; four of each stand alone, in the front contact another run models.
 
 ## Parts
 
 | Part | Count, group | Shape |
 | --- | --- | --- |
-| PC-207 Nose disc | 1, PC-100 | r 0.30, Y +0.54..+0.57; notch in its top 0.400 wide, floor at Z 0.15. Lip behind it r 0.300..0.335, Y +0.528..+0.540, 226..314°, joined by a root from r 0.285, with flush M12 holes at r 0.318, 235, 258, 282 and 305°. Bore Ø112.4. Key slot X 0.08..0.11, Z ±0.0202, through; behind, a recess 6 deep for the key's head |
-| PC-208 Nose plug | 1, PC-100 | Ø0.180, Y +0.57..+0.65, front edge chamfered 8 mm. Neck Ø0.112 back to Y +0.515. Keyway X 0.08..0.09, Z ±0.0201, full length of the Ø0.180. Bore Ø44.4; in its front a counterbore Ø60.4 × 10 |
+| PC-207 Nose disc | 1, PC-100 | r 0.30, Y +0.54..+0.57; notch in its top 0.400 wide, floor at Z 0.15. Lip behind it r 0.300..0.335, Y +0.528..+0.540, 226..314°, joined by a root from r 0.285, with flush M12 holes, sunk from behind, at r 0.318, 235, 258, 282 and 305°. Bore Ø112.4. Key slot X 0.08..0.11, Z ±0.0202, through; behind, a recess 6 deep for the key's head |
+| PC-208 Nose plug | 1, PC-100 | Ø0.180, Y +0.57..+0.65, front edge chamfered 8 mm. Neck Ø0.112 back to Y +0.515. Keyway X 0.08..0.09, Z ±0.0201, full length of the Ø0.180. Bore Ø44.4; counterbores Ø60.4, 16 deep in its front, 6 deep in the neck's rear end |
 | PC-209 Plug key | 1, PC-100 | X 0.08..0.11, Z ±0.020, Y +0.54..+0.65; head at its rear end, Y +0.540..+0.546, X 0.072..0.118, Z ±0.028 |
-| PC-210 Plug ring nut | 1, PC-100 | r 0.056..0.125, Y +0.515..+0.540, eight round finger notches in its rim, 8 mm deep |
-| PC-211 Plug bush | 2, PC-100 | Flange Ø60 × 10, sleeve Ø44 to 0.062 overall, bore Ø32.4. Front one's flange Y +0.64..+0.65, rear one's +0.505..+0.515; sleeves towards each other |
-| PC-212 Plug stud | 1, PC-100 | Ø32, Y +0.478..+0.650; front flange Ø44 × 10, flush with the plug, let into the front bush's flange. A flat on top at Z 0.013 behind Y +0.515 |
-| PC-213 Plug fork | 1, PC-100 | Plate X ±0.030, Z −0.030..+0.080, Y +0.495..+0.505, D-shaped hole for the stud. From it two jaws to Y +0.440, Z +0.030..+0.080, X ±(0.004..0.008), mouths flared at the top |
-| PC-214 M32 thin nut | 5: 1 PC-100, 4 PC-170 | 42 across flats, 12 thick, chamfered. Here only the plug's: Y +0.483..+0.495. The other four belong to the next run: model no copies |
+| PC-210 Plug ring nut | 1, PC-100 | r 0.056..0.125, Y +0.515..+0.540, eight round finger notches Ø28 in its rim, 8 mm deep; its bore is the thread, plain |
+| PC-211 Plug bush | 2, PC-100 | Flange Ø60 × 16, sleeve Ø44, 0.062 overall, bore Ø32.4. In the flange's outer face a recess Ø44.4 × 10, so a floor 6 thick joins rim and sleeve. Front one's flange Y +0.634..+0.650, rear one's +0.505..+0.521 (its recess stays empty); sleeves towards each other |
+| PC-212 Plug stud | 1, PC-100 | Ø32, Y +0.478..+0.650; front flange Ø44 × 10, flush with the plug's face, on the floor of the front bush's recess; edge broken 0.5. A flat on top at Z 0.013 behind Y +0.515 |
+| PC-213 Plug fork | 1, PC-100 | Plate X ±0.030, Z −0.030..+0.080, Y +0.495..+0.505, hole Ø32.4 with a flat at Z 0.0132 for the stud. From it two jaws to Y +0.440, Z +0.030..+0.080, X ±(0.004..0.008), mouths flared at the top |
+| PC-214 M32 thin nut | 5: 1 PC-100, 4 PC-170 | 42 across flats, 12 thick, bore Ø32, corners chamfered. The plug's: Y +0.483..+0.495 on the axis. The contact's: Y +0.300..+0.312, on the axis and at r 0.110, 45, 165 and 285° |
 | PC-271 Cover plate | 1, PC-115 | X ±0.199, Y +0.54..+0.57, from Z 0.150 up to r 0.299. Groove in its bottom edge 14 wide × 6 deep, X ±0.18. In its top edge at 70 and 110° recesses Ø22.4 × 8 with Ø12 × 10 holes, along the radius. Behind, a finger hollow 0.10 × 0.03 × 12 deep |
 | PC-272 Cover gasket | 1, PC-115 | X ±0.180, 14 wide less 0.4, 8 high, two rounded lips. In the groove, 2 mm proud before it is pressed |
-| PC-228 Catch keeper | 8, PC-110 | Plate r 0.390..0.398, 40.5..46.4°, 0.060 along Y. At its upper edge a lip leaning in: a level underside at Z 0.2707, inner edge X 0.268, top corner (0.2680, 0.2757) with its top sloping up at 45°. Two M8 countersinks at 42.5°, 0.020 either side. At Y +0.37, −0.03, −0.43, −0.83, and mirrored in X |
-| PC-233 Catch body | 8, PC-112 | On the lid's inside, 50..60°, same four Y, both sides. Two cheeks 6.25 thick, 12.5 apart, r 0.366..0.390, cross hole Ø12 through both at (0.2252, 0.3030). Flanges r 0.384..0.390, 0.020 to each side along Y, M8 holes at 57.5°, 0.0225 either side. Open floor over the spring at 56.7° |
-| PC-234 Catch hook | 8, PC-112 | 12 thick along Y. Eye Ø22 round the pin; arm to the nose, whose outline (X, Z) is (0.2670, 0.2790) (0.2670, 0.2702) (0.2720, 0.2702) (0.2720, 0.2675) (0.2670, 0.2627) (0.2590, 0.2627) (0.2590, 0.2790). Tail past the eye to 58.5°, flat where the spring presses at r 0.384. Nowhere inside r 0.365. Pivot (0.2252, Y, 0.3030), about Y |
-| PC-235 Small spring | 12: 8 PC-112, 4 PC-170 | Real wire Ø2, outside Ø14, six turns, ends flat. In the lid along the radius at 56.7°, r 0.384..0.402. The other four belong to the next run |
+| PC-228 Catch keeper | 8, PC-110 | Plate r 0.390..0.398, 40.5..46.4°, 0.060 along Y. At its upper edge a lip leaning in: a level underside at Z 0.2707, inner edge X 0.268, top corner (0.2680, 0.2757) with its top sloping up at 45°. Two flush M8 at 42.5°, 0.020 either side. At Y +0.37, −0.03, −0.43, −0.83, and mirrored in X |
+| PC-233 Catch body | 8, PC-112 | On the lid's inside, 50..60°, same four Y, both sides. Two cheeks 6.25 thick, 12.5 apart, r 0.366..0.390, cross hole Ø12 through both at (0.2252, 0.3030). Flanges r 0.384..0.390, 0.020 to each side along Y, Ø9 holes at 57.5°, 0.0225 either side. Hole Ø15 in the floor over the spring at 56.7° |
+| PC-234 Catch hook | 8, `PC-112.hook`, motion `catch` | 12 thick along Y. Eye Ø22, bore Ø12.4; arm to the nose, whose outline (X, Z) is (0.2670, 0.2790) (0.2670, 0.2702) (0.2720, 0.2702) (0.2720, 0.2675) (0.2670, 0.2627) (0.2590, 0.2627) (0.2590, 0.2790). Tail past the eye to 58.5°, flat where the spring presses at r 0.384. Nowhere inside r 0.365. Pivot (0.2252, Y, 0.3030), about Y |
+| PC-235 Small spring | 12: 8 PC-112, 4 PC-170 | Real wire Ø2, outside Ø14, 25 long, six turns, ends flat. In the lid along the radius at 56.7° and 123.3°, r 0.384..0.409, at the catches' four Y. In the contact along Y, +0.299..+0.324, on the nuts' four axes |
 
 ## Form
 
 The plug is the one part with presence: a heavy turned boss, chamfer and key crisp. Everything else is small, exact machine work: chamfers 1 mm, no text. The catch must read as a latch at arm's length: eye, arm, nose, spring behind.
-**Finish:** `K.Ivory` disc and cover; `K.Frame` plug, key, catch body; `K.Grey` ring nut; `K.Rubber` bushes, gasket; `K.Copper` stud, fork (if the kit lacks it, make it: metallic 1, colour 0.72 0.42 0.26, roughness 0.38); `K.Chrome` thin nut, keeper, hook, spring. Curves 64 sides or more. At most 25,000 triangles, each part type once.
+**Finish:** `K.Ivory` disc and cover; `K.Frame` plug, key, catch body; `K.Grey` ring nut; `K.Rubber` bushes, gasket; `K.Copper` stud, fork (the kit lacks it; make it: metallic 1, colour 0.72 0.42 0.26, roughness 0.38); `K.Chrome` thin nut, keeper, hook, spring. Curves 64 sides or more. At most 25,000 triangles, each part type once.
 
 ## Checks (one script; print PASS or the failing pair)
 
 1. Every size above within 0.5 mm, from the mesh. Closed solids. 2. No overlaps, rubber and threads excepted. 3. A catch raised 1 to 60 mm straight up with its hook turned 8° inwards passes the keeper; home and unturned, the nose lies 4 mm under the lip with 0.5 mm to spare.
-4. A blade 8 thick at X 0, Z +0.030..+0.078, Y to +0.485 drops into the fork from above. 5. The cover slides straight down its notch. 6. `/opt/homebrew/bin/blender --background models/power-core/06b-nose-catches.blend --python models/tools/blender_export.py -- --collection 06b-nose-catches --out models/power-core/output/06b-nose-catches.glb --parts design/torso/core/core-components.csv --subset` prints PASS.
+4. A blade 8 thick at X 0, Z +0.030..+0.078, Y to +0.485 drops into the fork from above. 5. The cover slides straight down its notch. 6. No `merge_group` holds two `motion_group` values. 7. `/opt/homebrew/bin/blender --background models/power-core/06b-nose-catches.blend --python models/tools/blender_export.py -- --collection 06b-nose-catches --out models/power-core/output/06b-nose-catches.glb --parts design/torso/core/core-components.csv --subset` prints PASS.
 
 ## Evidence
 
