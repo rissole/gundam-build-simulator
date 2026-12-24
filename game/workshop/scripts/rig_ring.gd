@@ -10,8 +10,8 @@ extends RefCounted
 ## the axis and `basis` faces the operator (+z), so the ring rides the machine.
 ## Other keys: model (one of MODELS, default the roll ring), speed (degrees per
 ## second at full rate), arcs (degrees round the axis: one ring for each,
-## default [0]; a load that turns half round needs [0, 180], or its pins end up
-## at your feet), range ([low, high], degrees), down (+1: pulling down
+## default [0]; a load that turns half round needs [0, 120, 240], or its pins
+## end up at your feet), range ([low, high], degrees), down (+1: pulling down
 ## turns the machine's + way), detent ({mount, at}: where the fixed detent and
 ## lamp bolt on; without one the lamp is on the model's own hub) and keep (the
 ## world points of the load to hold in view, a Callable).
