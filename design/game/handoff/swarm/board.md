@@ -7,12 +7,12 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | --- | --- | --- | --- | --- |
 | [L1](L1.md) leg rig names the missing part | Integration | reviewed: one fix wanted (name the open page's part); a worker is on it | `6aa1d5f2` | |
 | L1b rest of the calf: A13–A23 | Integration | next | | L2 (hip clamp); a place to see A21–A23 |
-| [F1](F1.md) upper-body interfaces | Build Sequence | in review | `e1ab8c4a` | |
+| [F1](F1.md) upper-body interfaces | Build Sequence | accepted, on `swarm/merge-1` | `17e2b77b` | |
 | [F2](F2.md) chest concept sheets | Look | four sheets made; being judged | `897368bd` | |
-| [F3](F3.md) space for torso, arms, pauldrons | Workshop | corrected after review; fixes being rechecked | `6c2a0d58` | |
+| [F3](F3.md) space for torso, arms, pauldrons | Workshop | accepted, on `swarm/merge-1` | see branch | |
 | [F5](F5.md) where the rest of the parts go | Workshop | running | | the user picks an option |
 | [M1](M1.md) leg model repairs | Modelling | in review | `649c6786` | |
-| F4 which torso, arm and head stages survive | Integration | next | | F1 |
+| [F4](F4.md) which torso, arm and head stages survive | Integration | running | | |
 | P1 power core: sheet | Look | next | | P2 |
 | [P2](P2.md) power core: build and controls, for checkpoint 1 | Build Sequence | running | | |
 | [L2](L2.md) turning the leg over | Integration | running | | |
@@ -47,18 +47,22 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Next for the coordinator
 
-1. As verdicts land, merge F1, F3, M1 and L1 as batch 1: push `swarm/merge-1`, run `stage_sequence_test` on it by
+1. Batch 1 is `swarm/merge-1` (worktree `merge-1`): F1 and F3 are on it. Add M1 and L1 when accepted, push it, run `stage_sequence_test` on it by
    name, move main when both are green, then remove those worktrees and branches. F3's and F1's documents
    go to main; their packets are deleted.
 2. F2: if a sheet needs redoing, launch the image run (sandbox on), then a fresh Look lead judges it.
 3. P2 done: write P1 (core sheet, Look), run its images, then publish the core's direction page.
-4. F1 merged: write F4 (which torso, arm and head stages survive).
+4. F4 running. Before the chest build, a Workshop packet applies F1's list "What the workshop and gantry must
+   allow" (chest 5.98 m wide, opening 6.30) and the pauldron stand move from F3; `final-assembly-plan.md` is still old.
 5. L2 done: write L1b from `L1-handoff.md` and L2's measurements of A21–A23.
 
 ## For the user
 
 **Core direction page (checkpoint 1), at most three questions:** the core's build and controls; jaws parked clear
 during the build; where the parts go (F5).
+**Chest direction page (later):** back vents. The user chose vents running down to the hip; the approved chest is too
+narrow below Z 12.60. A (recommended): stop there, as in the approved turnaround. B: angle them inward, where they
+vanish behind the backpack and cross the frame. Also the abdomen's end (A or B).
 **Digest:** hip clamp hand wheel (coordinator's choice); turnover before the calf; the chest is slimmer from the side
 than the approved picture, because the approved depth is 2.85 m; abdomen ends on the upper waist band (Look's
 recommendation, option A); self-fitted head needs far more arm travel than designed, options before the arms.
