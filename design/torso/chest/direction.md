@@ -83,16 +83,21 @@ wearing everything but the last pull of the belly. The leaves close once, after 
 ## What stops a mistake
 
 **One rule, the same as the core's: name the first thing you can do now.** Each step waits for the ones listed, checked in that order. If the missing one is itself
-waiting, the prompt follows its own list instead, and so on down. `chest_checks.py` holds this table and walks all 946 states the player can reach: every refusal can be
+waiting, the prompt follows its own list instead, and so on down. `chest_checks.py` holds this table and walks all 2,188 states the player can reach: every refusal can be
 obeyed, and obeying them always gets the step done.
 
 | Step | Waits for | What the player is told while this step is missing |
 | --- | --- | --- |
-| Lift down | Crane unhooked, belly plates and under-chest panel off, nobody on it or under the chest | "Send the chest down first." |
-| Shoulder sockets; their bolts | Lift down; sockets | "Slide in both shoulder sockets first." "Bolt the shoulder sockets first." |
+| Base; rubber mounts | Lift up (it starts up and empty); base | "Build the base on the lift first." "Bolt down all four rubber mounts first." |
+| Skeleton; neck mount | Mounts, lift down; skeleton | "Finish the skeleton first." "Bolt on the neck mount first." |
+| Lift up, the first time | Neck mount, nobody on it or under the chest | "Bring the chest up first." |
+| Core dock | Neck mount, lift up | "Build the core dock first." |
+| Lift down | Mounts, so the deck covers the pit; crane unhooked, belly plates and under-chest panel off, nobody on it or under the chest | "Send the chest down first." |
+| Shoulder sockets; their bolts | Core dock, lift down; sockets | "Slide in both shoulder sockets first." "Bolt the shoulder sockets first." |
 | Back plates | Socket bolts, which they would hide | "Hook on both back plates first." |
-| Seat, sticks, pedals | – | "Fit the pilot's seat first." "Fit both sticks first." "Fit the pedals first." |
-| Ride in | Lift down, seat, sticks, pedals | "Ride the cockpit in first." |
+| Cockpit's cage | Its wheels and floor | "Finish the cockpit's cage first." |
+| Seat, sticks, pedals, inner door | Cage | "Hang the cockpit door first." "Fit the pilot's seat first." "Fit both sticks first." "Fit the pedals first." |
+| Ride in | Core dock, lift down, inner door, seat, sticks, pedals | "Ride the cockpit in first." |
 | Side screens; main screen | Cockpit in | "Fit both side screens first." "Fit the main screen first." |
 | Cockpit door shut | All three screens, nobody inside | "Shut the cockpit door first." |
 | Front ties | Cockpit in | "Bolt the front ties first." |
@@ -100,7 +105,7 @@ obeyed, and obeying them always gets the step done.
 | Grilles | Intake bolts | "Press in both intake grilles first." |
 | Hatch | Intake bolts, nobody in the hatchway | "Hang the hatch and pull it shut first." |
 | Top; its bolts | Back plates, hatch; top | "Lower the top on first." "Bolt the top down first." |
-| **Lift up** | Grilles, the top's bolts, nobody on it or under the chest | "Bring the chest up first." |
+| **Lift up**, once the dock is in | Grilles, the top's bolts, nobody on it or under the chest | "Bring the chest up first." |
 | Side covers; under-chest panel | The top's bolts, lift up | "Fit both side covers first." "Fit the under-chest panel first." |
 | Belly plates, inside one first | The top's bolts, lift up; then each other in turn | "Fit the bottom belly plate first." "Fit the middle belly plate first." "Fit the top belly plate first." |
 | Crane on the chest | Side covers, under-chest panel, belly plates | "Hook the crane onto the chest first." |
@@ -114,7 +119,9 @@ obeyed, and obeying them always gets the step done.
   with the chest, so the floor plate stays up over the pit. Belly plates and panel come off only at the lift.
 - **To undo:** "Unhook the crane first." "Take the under-chest panel off first." The belly plates come off outside one first: "Take the top belly plate off first."
   "Take the middle belly plate off first." "Take the bottom belly plate off first." The gantry: "Open the upper leaves first." "Close the upper leaves first."
-- **At the very start the chest is already up.** Every low part waits for the finished top, so nothing can go on the bare frame: the first answer is always "Send the chest down first."
+- **At the very start the lift is up and empty.** Low armour waits for the finished top, so the first answer to anything is always "Build the base on the lift first."
+- **Inside a sub-assembly** the same rule holds page by page: each page waits for the pages it needs and has one line of its own. [whole.py](parts/whole.py) walks every order those pages allow. A finished
+  sub-assembly made on the bench is waited for only by the step that mounts it, so bench work can be done at any time.
 - **The top must wait for the back plates:** its rear edge closes the way down for their hooks.
 - **Crane loads are refused when you pick them up,** so none hangs over a moving lift. Once shut, the cockpit door and hatch stay latched until the chest is on the robot.
 - If one of a pair is missing, the line names that one: "Fit the right side cover first." Sockets, grilles, covers and back plates each fit only their own side.
