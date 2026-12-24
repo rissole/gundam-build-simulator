@@ -8,15 +8,15 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | L1 leg rig names the missing part | Integration | **on main** (batch 1) | `9a8e15c3` | |
 | [L1b](L1b.md) rest of the calf by hand | Integration | slice 1 running: side stays, inner shell and hatch; slice 2 then: outer shell and hatch. Front stays move to L3, front plate waits for A00 | `cf97e6c6` | L2's fixes, for merging |
 | F1 [upper-body interfaces](../../../torso/upper-body-interfaces.md) | Build Sequence | **on main** (batch 1) | `9a8e15c3` | |
-| [F2](F2.md) chest concept sheets | Look | accepted with listed errors, on `swarm/merge-2` | `f86154c5` | the user: chest direction page |
+| F2 chest concept sheets | Look | accepted with listed errors, on main (batch 2) | `f86154c5` | the user: chest direction page |
 | F3 [space study](F3-space.md) | Workshop | **on main** (batch 1) | `9a8e15c3` | |
-| [F5](F5.md) where the rest of the parts go | Workshop | done, recommends B (refill); last text fixes not rechecked | `d44b95c0` | the user picks an option; L4 is the first packet that needs it |
-| [M1](M1.md) leg model repairs | Modelling | accepted, tests green, on `swarm/merge-2` | `7ccc05a0` | |
-| [F4](F4.md) which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` on `swarm/F4`; batch 2 | `dfa6d8b6` | |
+| F5 where the rest of the parts go | Workshop | done, recommends B (refill); last text fixes not rechecked | `d44b95c0` | the user picks an option; L4 is the first packet that needs it |
+| M1 leg model repairs | Modelling | accepted, tests green, on main (batch 2) | `7ccc05a0` | |
+| F4 which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` on `swarm/F4`; batch 2 | `dfa6d8b6` | |
 | S1 shoulder centre 2.20 → 2.45 in five generators, one change | Integration | waiting | | before chest, arms or pauldrons are built |
-| [P1](P1.md) power core: concept sheets | Look | accepted with listed errors; on the user's page | `87ef52ff` | the user |
-| [P2](P2.md) power core: build and controls, for checkpoint 1 | Build Sequence | accepted for the user's page; not modelled: coil ribs and slot walls are the breakdown's to settle | `swarm/P2` | the user |
-| [L2](L2.md) turning the leg over | Integration | accepted, on `swarm/merge-2`; four small refusals go to L1b slice 2 | `a394415c` | |
+| P1 power core: concept sheets | Look | accepted with listed errors; on the user's page | `87ef52ff` | the user |
+| P2 power core: build and controls, for checkpoint 1 | Build Sequence | accepted for the user's page; not modelled: coil ribs and slot walls are the breakdown's to settle | `swarm/P2` | the user |
+| L2 turning the leg over | Integration | accepted, on main (batch 2); four small refusals go to L1b slice 2 | `a394415c` | |
 | L3–L9 | Integration | waiting | | L1b, then the plan's order; L4 onwards needs the storage choice |
 
 ## Slots on this Mac
@@ -45,8 +45,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
   playtest checklist and remove "Finish the leg first." from its line 2883.
 - **Chest front ties** bolt at the top to a fixed rail above the cockpit opening (Z 14.88–15.04), and the collar is one
   ring. Used on the sheets; Build Sequence confirms the rail in the chest breakdown.
-- **Batch 2 is `swarm/merge-2`:** M1, L2, F2, F4, F5, P1, P2 and the turnover's checklist entry. Routine tests and `stage_sequence_test`
-  are running. When they and L2's recheck pass: move main, push, remove its worktrees and branches, delete finished packets.
+- **Batch 2 is on main** (2026-12-25): M1, L2, F2, F4, F5, P1, P2.
 - **Core page is with the user** (2026-12-25): artifact "Power core direction", three questions: core yes/no, clamps A/B, storage A/B/C. No answer yet;
   silence is not a yes. The core breakdown waits for 1 and 2, L4 for 3.
 - **L2 follow-ups:** the roll ring is a plain full circle, not the kit's arc the user approved: show it on a look page.
