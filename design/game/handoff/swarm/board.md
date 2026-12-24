@@ -11,7 +11,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | F1 [upper-body interfaces](../../../torso/upper-body-interfaces.md) | Build Sequence | **on main** (batch 1) | `9a8e15c3` | |
 | F2 chest concept sheets | Look | user: "Chest 1B", 3.8 m deep; belly plates A and vents A stand. Side views of the sheets are out of date | `f86154c5` | T1 |
 | [T1](T1.md) chest at 3.8 m deep: shared numbers | Build Sequence | on main, recheck "merge": Y -1.50..+2.30, frame, cockpit, dock, shoulders and waist joint unmoved. Look's three pages, `final-assembly-plan.md` and the mannequin still say 2.85 m | `6a9ba3b4` | |
-| [CH1](CH1.md) how the chest is built, rig and controls | Build Sequence | page "How the chest is built" is with the user ("Chest build 1A, 2A"); a fresh lead fixes the hooks, lift stops and refusals | `591e3009` | the user |
+| [CH1](CH1.md) how the chest is built, rig and controls | Build Sequence | user: "Chest build 1A, 2A"; review fixes at `4e81f25b`, in their own review | `4e81f25b` | |
+| [CH2](CH2.md) the chest frame and cockpit are built from parts, not delivered | Build Sequence | packet written; starts when CH1's fixes are accepted | | CH1 |
 | [BP1](BP1.md) heroic backpack | Look | user: "Backpack A", tall boosters; back vents dropped | `c8af872d` | |
 | [BP2](BP2.md) the tall boosters: fit, build, opening, controls | Build Sequence | recheck "merge after fixes"; a fresh lead does them (overlaps, arms and head must wait, middle back cover, tops' route, bell stand). Page drafted, waits for new pictures | `843d9b89` | fixes, then the user |
 | F3 [space study](F3-space.md) | Workshop | **on main** (batch 1) | `9a8e15c3` | |
@@ -90,6 +91,9 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 - **Backpack and door answered** (user, 2026-12-25): "Backpack A, drop vents. Remove the pad on the core door, make the lever chunkier more industrial."
   The coordinator reads the rest of the door as accepted. The pad was the crane's rear pickup, so P3 finds another.
+- **Chest build answered** (user, 2026-12-25): "Chest build 1A, 2A", so the in-floor lift, its pit, the ride in and the second front rope row are approved. "make sure the chest frame and
+  cockpit are constructed though - too boring if those are one piece. wasnt clear from the images if they are prefab pieces or built." **For every section:** big
+  structures are built from parts, and each page says plainly what arrives ready-made.
 - **Roles changed** (user, 2026-12-25): the Workshop lead [decides the layout](../../christmas-swarm-plan.md#the-workshop-lead-decides-the-layout)
   without the user; Build Sequence is also the rig designer and starts from the
   [control table](../../rig-redesign/controls.md#start-here-designing-a-rigs-controls). `swarm/L3` predates this: merge main in when it resumes.
@@ -111,7 +115,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## For the user
 
-**With the user:** "How the chest is built"; one line accepts all: "Chest build 1A, 2A". Engine cradle to play (checklist). Next page: how the boosters are built (BP2).
+**With the user:** the engine cradle to play (checklist). Next pages: how the boosters are built (BP2), then the chest frame and cockpit builds (CH2).
 **Digest:** hip clamp hand wheel (coordinator's choice); turnover before the calf; the chest is slimmer from the side
 than the approved picture, because the approved depth is 2.85 m; abdomen ends on the upper waist band (Look's
 recommendation, option A); self-fitted head needs far more arm travel than designed, options before the arms.
