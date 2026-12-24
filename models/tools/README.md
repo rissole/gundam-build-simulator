@@ -9,6 +9,7 @@ Each prints a short report and exits 1 on failure. Use `--help` for every option
 | `glb_audit.py` | Plain `python3` | Audit any exported GLB (export runs it too) |
 | `fit_check.py` | Blender | Solids, seated contacts, straight removal paths and clearance in a saved scene |
 | `codex_run_stats.py` | Plain `python3` | Astra quota and per-run token stats |
+| `claude_run_stats.py` | Plain `python3` | Claude agents' context sizes now, and token spend per role |
 
 ```sh
 B=/opt/homebrew/bin/blender

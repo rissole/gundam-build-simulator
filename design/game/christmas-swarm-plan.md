@@ -41,8 +41,9 @@ hands-on build and a tidy workshop.
 - Simple hardware (pins, washers, keepers, caps) is modelled without Astra. The Modelling
   lead checks a Sonnet sample before handing over the rest.
 - A lead changes another department's files only by asking that lead.
-- Replace a lead with a fresh one after each component. It starts from the board and the
-  packets, not from an old conversation.
+- Replace a lead with a fresh one after each packet, or sooner under the
+  [token rules](#token-rules). It starts from the board and the packets, not from an old
+  conversation.
 
 ## How work moves
 
@@ -79,8 +80,8 @@ A handoff is a **commit hash and a file path**, never a chat summary. Packets li
 
 ## Real limits
 
-Claude tokens aren't the constraint. These are:
-
+- **Claude tokens.** Most of the spend is agents rereading their own history. See
+  [Token rules](#token-rules).
 - **Astra.** The user is buying more (2026-12-24). The Plus account alone gives at most about
   24 runs a week at the 25% budget, one job at a time. At launch, the coordinator measures the
   new quota, sets the weekly run count and how many jobs may run at once, and updates
@@ -91,6 +92,43 @@ Claude tokens aren't the constraint. These are:
   limit. Start with one Blender job and two Godot runs at a time across the whole swarm, booked
   on the board. Try a second Blender job in the pilot, and keep it only if timings stay normal.
 - **The user's time.** See [Keeping the user in the loop](#keeping-the-user-in-the-loop).
+
+## Token rules
+
+Every turn rereads the agent's whole conversation, so cost is roughly turns × context size.
+Measured on this project's subagents, 14 to 24 December 2026 (268 agents), weighted by API
+price ratios: 63% of spend was rereading history, 20% writing it to the cache and 17% output.
+The 32 agents that ran over 200 turns were 12% of agents and half the spend.
+
+- **Short lives.** One agent does one packet. At about 200k context it
+  finishes the current step, commits, writes a handoff and stops. A fresh agent continues.
+  Agents have reached 150k after a median of only 20 turns, so size packets to fit and keep
+  outputs small: that buys more work per agent than frequent handoffs do. The 200k is an
+  estimate (rereading against the cost of a restart; 150k to 250k is about as good).
+  Autocompact, set to 400k, is only the safety net.
+- **Handoff file:** at most one page beside the packet: commit, what is done, what is next,
+  decisions and why, dead ends, and the exact files to read. Never a transcript.
+- **Briefs name the files and line ranges to read.** Don't send an agent to explore what the
+  lead already knows.
+- **Fewer turns.** Put independent tool calls in one turn, and script repeated checks. Agents
+  averaged 1.1 calls per turn.
+- **Small outputs.** Shell output was about 80% of the tool text agents took in. Send long
+  output to a file and print the summary and failures. Look at only the images needed.
+- **Don't poll.** Start a long job in the background, end the turn and wait to be woken. A
+  subagent's cache lasts 5 minutes; after that, its next turn pays to write the whole context
+  again. That is a reason to be small before a long wait, not to stay awake through it.
+- **Leads batch their messages.** Workers and reviewers report once, at the end, in at most
+  30 lines plus file paths. Leads don't ask for progress; the coordinator reads the board.
+- **Reviewers are one-shot.** One branch, one verdict, then stop; none stays on call. For the
+  recheck, reuse the same reviewer only if it is under about 100k context. Otherwise start a
+  fresh one with the findings and the fix diff.
+- **Team sizes are ceilings.** Every agent starts at about 50k tokens. Add a Sonnet only for
+  work that would take its parent many turns, never for a quick lookup.
+
+**Checking.** Agents can't judge their own context size reliably, so the coordinator runs
+`python3 models/tools/claude_run_stats.py` when it is already awake for a report, and tells
+anyone marked `HAND OFF` to finish the step and hand over. That includes itself. After the
+pilot, `--days N` gives turns, average context and spend per role for adjusting these limits.
 
 ## Order of work
 
@@ -218,6 +256,8 @@ Checked against the Claude Code documentation for version 2.1.357. Check again a
 - Before launch, write agent definitions in `.claude/agents/`: one per lead and one for
   reviewers (`model: opus`; leads `effort: xhigh`), and one for workers (`model: sonnet`).
   Each lead's definition names its part of this plan and the documents it reads.
+- Give each definition only the tools its role needs, and leave out unrelated connectors.
+  Check that this lowers the 50k starting context, which every turn rereads.
 - Leads create worktrees with `git worktree add`. Automatic isolation for a subagent's own
   subagents isn't documented.
 - The board and packets carry the state, so work can pick up after a restart.
