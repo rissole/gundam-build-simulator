@@ -78,6 +78,7 @@ ROUTINE = (
     'hip_rig_look_inserts_test',  # The same with each later module's insert on the rig, each standing on a drawn seat.
     'hip_rig_clear_test',  # The hip rig's saddles and jaws clear the waist's crane routes and hide no aim point through the hip build; the rear centre skirt goes in between them (2026-12-24).
     'joint_restraints_test',
+    'shin_fit_test',  # The shin model, both hands, seats on the ankle and knee braces, the holder, its rack and the crane magnet, and none enters it (Leg 3D-03).
     'manual_diagram_cache_test',
     'manual_completion_test',
     'manual_control_guidance_test',
