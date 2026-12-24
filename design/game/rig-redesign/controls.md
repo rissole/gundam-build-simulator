@@ -13,15 +13,32 @@ rules stay in [language.md](language.md).
 | Driving a machine along the floor | Ride board | **Accepted** for the leg cart |
 | Raising a leg into the hip | Dock button | **Accepted**, held all the way |
 | Driving an axle home | Ram | **Accepted** ("i love … ram"); reuse on the arm joints |
-| Letting go of something sprung | Kick latch | Wanted; needs a home |
+| Letting go of something sprung | Kick latch | **Dropped** in round two |
 | Throwing a row of latches | Clatter bar | Wanted; needs a home |
 | Sliding the table between lanes | Selector lever | Unchanged |
 
-**Dropped:** heave-over arm, foot pump, tow grip, weigh beam. Don't bring them back under
+**Dropped:** heave-over arm, foot pump, tow grip, weigh beam, kick latch, ride board on the foot rig. Don't bring them back under
 other names. **Change:** tip bar (the foot rig's turn).
 
 Still without an agreed control: the foot rig's lift, drive and turn, the leg clamps, and the
 Foot cradle's tip-up clamp beams. The hip socket stands keep their hand wheels.
+
+### Round two answers (2026-12-24)
+
+The user's words: "I really don't like the foot rig rider board. It feels like it loses the
+hydraulic feel. I think the button that just drove it up felt way cooler. I don't like the kick
+latch. It's so far away and just looks really awkward. It would take up a huge footprint. And I
+think the leg clamp handle would be better behind and attached to the vertical part of the leg
+rig. I'm not super happy with these leg controls."
+
+- **Foot rig:** no ride board. Go back towards one button that drives the machine, with the
+  hydraulics as the show. The button before 2026-12-23 was NEXT on the FOOT RIG panel.
+- **Kick latch:** dropped. A control must stand close to what it moves and take little floor.
+- **Leg clamps:** the handle goes behind the leg rig, attached to its upright part, not on a
+  post of its own. Which upright, and its reach at the station and in the bay: not measured.
+- **Leg controls as a set are not approved.** Agree a revised set before building any of it.
+- **Not mentioned, so not agreed:** the foot rig's ring segment, the clatter bar on the shin
+  cable clamps, and the ram on both knees.
 
 ## What the user must see
 
