@@ -1,6 +1,6 @@
 # Robot proportions and dimensional layout
 
-Last updated: 2026-12-24
+Last updated: 2026-12-25
 
 [Design index](../ROBOT_DESIGN.md) · [Shared design rules](global.md)
 
@@ -15,7 +15,8 @@ height is unchanged; the shoulder balls move out to |X| 2.45. The
 geometric source of the revised envelopes below, and its turnaround is the
 proportion guide for [whole-robot concept art](visual-design/README.md).
 Values marked *(2026-11-01)* replace earlier accepted or working values, which
-are kept in [decision history](decisions.md). The joints between chest, core,
+are kept in [decision history](decisions.md). *(2026-12-25)* The chest is deeper than the mannequin,
+3.80 m, as the approved turnaround draws it. The joints between chest, core,
 backpack, shoulders, neck and head are settled at this silhouette in the
 [upper-body interfaces](torso/upper-body-interfaces.md) (2026-12-24). The workshop
 game still builds the earlier torso, arm and head envelopes.
@@ -46,7 +47,7 @@ The leg heights describe joint centers, not removable-part lengths; sockets, for
 | Upper-body landmarks | Waist rotary-bearing center at 10.5 m, shoulder-ball centers at 14.4 m, and head-baseplate mounting plane at 15.4 m above ground | Establish the torso height and head position; the later working waist and chest interfaces are recorded below |
 | Head envelope | 2.0 m from baseplate mounting plane to helmet roof, 2.0 m wide across the side guards, and 1.8 m deep from mask front to rear guards | Excludes the decorative crest; roof remains at 17.4 m and crest tips at 18.0 m |
 | Arm lengths | 3.0 m shoulder-ball center to elbow axis, 2.6 m elbow axis to wrist-ball center, and 1.8 m wrist-ball center to the extended middle fingertip | Measure along the limb; with elbows, wrists, and fingers straight in the 15-degree reference pose, fingertips sit about 7.25 m above ground, near mid-thigh |
-| Torso and backpack depth | *(2026-11-01)* Chest armor envelope 2.85 m front to back (Y −1.20…+1.65; earlier 2.4 m), with the closed backpack projecting up to 1.0 m beyond the rear torso armor, including nozzle mouths | Keep a compact rear profile; cockpit, core, spine, and opening clearances still need to be laid out inside and around these envelopes |
+| Torso and backpack depth | *(2026-12-25)* Chest armor envelope 3.80 m front to back (Y −1.50…+2.30; 2.85 m from 2026-11-01, 2.4 m before). The backpack may project up to 2.0 m beyond it, nozzle mouths included (was 1.0 m) | A deep, dominant chest and a heroic backpack; cockpit, core, spine, and opening clearances still need to be laid out inside and around these envelopes |
 
 ## Reference coordinates and stance
 
@@ -99,9 +100,9 @@ Hip-to-knee and knee-to-ankle joint spans are both 4.10 m. Armor lengths and end
 | --- | --- | --- |
 | Waist outer envelope | 2.20 wide × 1.60 deep | Narrowest main torso region; neutral mechanical detail in [hip assembly](torso/pelvis-and-waist.md) |
 | Fixed hip assembly armor | *(2026-11-01)* 3.60 wide × 1.80 deep; earlier 3.00 | Hinged hip guards excluded; front hip guards now reach down to Z 7.85 over the thighs |
-| Chest envelope placement | *(2026-11-01)* Front at Y = +1.65, rear at Y = −1.20; earlier front +1.20 | The upper chest is the dominant mass: widest (4.80 m) and furthest forward around Z 13.1–15.35, rising into a collar to Z 15.62 around the head base so no neck shows; tapers toward the waist below Z 13.1 |
-| Closed backpack | 2.40 wide × 2.80 high; top at Z = 14.10, bottom at Z = 11.30 | Envelope includes its nozzles; selected X-axis hinge at Y−1.20/Z14.10, opening 90° |
-| Backpack rear limit | Y = −2.20 | Uses the confirmed maximum 1.00 m projection beyond the rear torso armor |
+| Chest envelope placement | *(2026-12-25)* Front at Y = +2.30, rear at Y = −1.50, both around Z 14.0–14.5; earlier +1.65 and −1.20. [Depth at each height](torso/upper-body-interfaces.md#where-the-depth-goes) | The upper chest is the dominant mass: widest (4.80 m) at Z 14.8 and furthest forward around Z 14.0–14.5, rising into a collar to Z 15.62 around the head base so no neck shows; tapers toward the waist below Z 13.1 |
+| Closed backpack | *(2026-12-25)* Being redesigned, larger and higher, inside the [backpack room](torso/upper-body-interfaces.md#backpack-room): up to 7.20 wide, Z 10.40–18.00. Earlier 2.40 × 2.80, Z 11.30–14.10 | Envelope includes its nozzles; its front plane is Y−1.50 |
+| Backpack rear limit | *(2026-12-25)* Y = −3.50; earlier −2.20 | 2.0 m beyond the rear torso armor |
 
 Leave fixed torso surface visible on each side of the backpack for the vertical vent strips. The [torso packaging design](torso/chest-and-cockpit.md) places the capsule above the core and uses a lower portal in the rear spine. Its [dimensioned sections](torso/chest-and-cockpit-layout.svg) distinguish internal allocations from the external envelope. Actual solid, articulation and access checks remain required; use the component documents for capsule/core dimensions and removal paths.
 

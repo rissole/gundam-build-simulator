@@ -31,10 +31,15 @@ def lerp(a, b, t):
     return a + (b - a) * t
 
 
-# Chest armour outline of the approved silhouette mannequin:
-# (z, half width, rear y, front y)
-CHEST = [(11.40, 1.05, -1.00, .95), (12.30, 1.45, -1.20, 1.15), (13.10, 2.05, -1.20, 1.55),
-         (14.80, 2.40, -1.15, 1.65), (15.35, 2.05, -1.00, 1.55), (15.62, 1.05, -.80, .90)]
+# Chest armour outline: (z, half width, rear y, front y). Widths are the approved
+# silhouette's; depth follows the approved turnaround (user, 2026-12-25).
+CHEST = [(11.40, 1.05, -1.00, 1.10), (12.20, 1.40, -1.15, 1.40), (12.60, 1.68, -1.50, 2.10), (13.10, 2.05, -1.50, 2.18),
+         (14.00, 2.24, -1.50, 2.30), (14.50, 2.34, -1.50, 2.30), (14.65, 2.37, -1.50, 2.09), (14.80, 2.40, -1.36, 1.88),
+         (15.35, 2.05, -1.00, 1.10), (15.62, 1.05, -.80, .90)]
+# Side view of turnaround-v3.jpg: 53.4 px per metre, soles at y 977, shoulder centre at x 744.
+# (z, rear y, front y); the picture's backpack hides the rear below Z 13.9.
+PICTURE = [(12.6, None, 2.12), (13.0, None, 2.19), (13.4, None, 2.27), (14.0, -1.42, 2.40), (14.4, -1.44, 2.32),
+           (14.6, -1.44, 2.10), (14.8, -1.33, 1.89), (15.0, -1.25, 1.67), (15.2, -1.10, 1.33)]
 
 
 def chest(z):
@@ -50,21 +55,39 @@ CORE = (-.47, .47, -1.16, .65, 11.48, 12.42)
 DOCK = (-.56, .56, -1.16, .72, 11.43, 12.45)
 CORRIDOR = (-.65, .65, -6.30, -1.15, 11.30, 12.60)
 CAPSULE = (-.70, .70, -.55, 1.00, 12.55, 14.75)
-BACKPACK = (-1.20, 1.20, -2.20, -1.20, 11.30, 14.10)
+DOOR_ROOM = -1.46                                          # rear limit of the core's pressure door, |X| 0.65
+BACK_FRAME = [(.76, 1.00, -1.46, -1.10, 12.70, 14.65)]     # the chest's backpack frame, each side
+# Room for the new backpack, both sides: (|x0|, |x1|, y0, y1, z0, z1)
+PACK = {"body": (0, 2.25, -3.50, -1.50, 11.30, 12.70), "shoulder band": (0, 3.60, -3.50, -1.50, 12.70, 15.20),
+        "towers": (.95, 3.60, -3.50, -1.50, 15.20, 18.00), "bells": (0, 2.25, -3.50, -1.85, 10.40, 11.30),
+        "forward lip": (1.30, 1.80, -1.50, -.60, 15.75, 17.00)}
+
+
+def picture_checks():
+    print("Chest outline against the approved picture (largest difference allowed 0.12)")
+    for i, name in ((1, "rear"), (2, "front")):
+        worst = max((abs(chest(row[0])[i] - row[i]), row[0]) for row in PICTURE if row[i] is not None)
+        check(f"{name} outline, 0.12 less the worst difference ({worst[0]:.2f} at Z{worst[1]})", .12 - worst[0], 0)
+    check("depth", max(c[3] for c in CHEST) - min(c[2] for c in CHEST), 3.80)
 
 
 def core_checks():
-    print("Core dock and corridor")
+    print("\nCore dock and corridor")
     check("dock to capsule floor", gap(DOCK, CAPSULE), .10)
     check("dock to spine lower limb", gap(DOCK, (1.08, 1.32, -1.10, -.82, 11.38, 12.95)), .10)
     check("dock to rear waist-bolt window", gap(DOCK, (.72, 1.00, -1.20, -.75, 11.40, 12.40)), .10)
     check("dock floor to spine spreader foot", DOCK[4] - 11.38, .05)
     check("dock nose to chest front skin (0.10 thick)", chest(11.43)[2] - .10 - DOCK[3], .10)
-    check("core rear to closed backpack", CORE[2] - BACKPACK[3], .04)
+    check("core rear to its door's rear limit: room for the pressure door", CORE[2] - DOOR_ROOM, .30)
+    check("door's rear limit to closed backpack", DOOR_ROOM - PACK["body"][3], .04)
+    check("core under the rear plates' lower edge (Z12.60)", 12.60 - CORE[5], .15)
+    check("corridor to backpack frame", min(gap(CORRIDOR, b) for b in BACK_FRAME), .10)
+    check("core's lifting line (X0, 0.10 wide) between the frame's rails", BACK_FRAME[0][0] - .05, .60)
+    check("rear waist-bolt window to backpack frame", min(gap(b, (.72, 1.00, -1.20, -.75, 11.40, 12.45)) for b in BACK_FRAME), .20)
+    check("rear lifting shoe to backpack frame", 1.06 - BACK_FRAME[0][1], .05)
     check("corridor to spine lower limb", gap(CORRIDOR, (1.08, 1.32, -1.10, -.82, 11.38, 12.95)), .10)
     check("corridor to spine foot", gap(CORRIDOR, (.72, 1.32, -1.10, -.44, 11.30, 11.38)), .05)
     check("corridor to spine header", 12.70 - CORRIDOR[5], .10)
-    check("corridor to closed backpack strut pivot", 1.01 - CORRIDOR[1], .10)
     # Hip as built: moving waist band top Z11.25, rear skirt top Z10.45.
     check("corridor floor to moving waist band", CORRIDOR[4] - 11.25, .05)
     check("corridor floor to hip rear skirt", CORRIDOR[4] - 10.45, .10)
@@ -90,9 +113,9 @@ FRAME_PARTS = [(1.40, 1.53, -.65, 1.12, 13.30, 14.85), (1.40, 1.53, -.82, -.65, 
 BEAM_PARTS = [(0, 1.53, -1.10, -.65, 14.18, 14.62), (1.53, 1.70, -1.10, -.88, 14.18, 14.62)]
 HARNESS = (2.85, 3.03, .50, .60, 13.35, 14.46)
 DECK_X, DECK_Z = 1.58, (15.30, 15.62)
-REAR_WING = (1.58, 2.40, -1.15, -1.09, 13.25, 15.20)
-FRONT_WING = (1.58, 2.40, 1.10, 1.65, 13.25, 15.35)
-BAY_FLOOR = (0.0, 2.13, -1.20, 1.65, 13.0, 13.25)
+REAR_WING = (1.58, 2.40, -1.50, -1.09, 13.25, 15.20)
+FRONT_WING = (1.58, 2.40, 1.10, 2.30, 13.25, 15.35)
+BAY_FLOOR = (0.0, 2.13, -1.50, 2.30, 13.0, 13.25)
 
 
 def pauldron_points(off, step=.12):
@@ -179,7 +202,7 @@ def shoulder_checks():
                     ("helmet side guard", (0, 1.00, -.90, .90, 15.52, 17.40)), ("crest", (0, 1.30, .44, .82, 17.2, 18.0)),
                     ("side frame", FRAME), ("crossmember end", BEAM), ("root tongue", TONGUE), ("rear chest wing", REAR_WING),
                     ("front chest wing", FRONT_WING), ("chest below the shoulder bay", BAY_FLOOR),
-                    ("backpack opening sweep", (0, 1.30, -4.30, -1.10, 11.2, 15.2))]:
+                    *[("backpack room, " + k, b) for k, b in PACK.items()]]:
         check("pauldron to " + name, min(to_box(p, b) for p in outside), .04)
     rest = pauldron_points(0)
     rest = [tuple(p[i] + C[i] for i in range(3)) for p in rest]
@@ -204,40 +227,41 @@ def shoulder_checks():
 
 
 # --- 2. Sternum hatch --------------------------------------------------------
-HATCH_AXIS, HATCH = (1.60, 14.60), (1.55, 1.65, 12.86, 14.56)      # (y, z); panel y0, y1, z0, z1
-DOOR_AXIS, DOOR = (1.03, 14.44), (1.00, 1.05, 12.97, 14.42)
+# Panel corners (y, z): outer top, outer bottom, inner bottom, inner top. It leans back 4 degrees
+# at the foot like the plates, so 94 degrees brings it level.
+HATCH_AXIS, HATCH, HATCH_STOP = (2.12, 14.60), [(2.28, 14.54), (2.16, 12.86), (2.04, 12.86), (2.16, 14.54)], 94
+DOOR_AXIS, DOOR = (1.03, 14.44), [(1.00, 14.42), (1.05, 14.42), (1.05, 12.97), (1.00, 12.97)]
 OPENING = (.56, 12.90, 14.50)                                       # half width, sill, head
+TUNNEL = (1.05, 2.02)
 
 
-def swing(axis, panel):
+def swing(axis, panel, stop):
     pts = []
-    for d in range(0, 91):
+    for d in range(0, stop + 1):
         a = math.radians(d)
-        for y in panel[:2]:
-            for z in panel[2:]:
-                dy, dz = y - axis[0], z - axis[1]
-                pts.append((d, axis[0] + dy * math.cos(a) - dz * math.sin(a), axis[1] + dy * math.sin(a) + dz * math.cos(a)))
+        for y, z in panel:
+            dy, dz = y - axis[0], z - axis[1]
+            pts.append((d, axis[0] + dy * math.cos(a) - dz * math.sin(a), axis[1] + dy * math.sin(a) + dz * math.cos(a)))
     return pts
 
 
 def hatch_checks():
     print("\nSternum hatch and inner door")
-    outer, inner = swing(HATCH_AXIS, HATCH), swing(DOOR_AXIS, DOOR)
+    outer, inner = swing(HATCH_AXIS, HATCH, HATCH_STOP), swing(DOOR_AXIS, DOOR, 90)
     print(f"     outer sweep to Y {max(p[1] for p in outer):.3f}, Z {max(p[2] for p in outer):.3f}; "
-          f"inner door to Y {max(p[1] for p in inner):.3f}")
-    canopy = min(p[2] for p in outer if p[0] == 90)
-    door_top = max(p[2] for p in inner)
+          f"inner door to Y {max(p[1] for p in inner):.3f}; tunnel {TUNNEL[1] - TUNNEL[0]:.2f} long")
+    canopy = min(p[2] for p in outer if p[0] == HATCH_STOP)
+    door_top, door_low = max(p[2] for p in inner), min(p[2] for p in inner if p[0] == 90)
     check("open inner door under the open hatch", canopy - door_top, .05)
     check("inner door under the opening head", OPENING[2] - door_top, .03)
     check("inner door to opening sides", OPENING[0] - .50, .05)
-    reach = DOOR_AXIS[1] - DOOR[2]
-    low = DOOR_AXIS[1] - math.sqrt(reach ** 2 - (HATCH[0] - DOOR_AXIS[0]) ** 2)
+    reach = DOOR_AXIS[1] - 12.97
+    low = DOOR_AXIS[1] - math.sqrt(reach ** 2 - (HATCH[2][0] - DOOR_AXIS[0]) ** 2)
     check("inner door bottom over the outer sill as it swings out", low - OPENING[1], .05)
-    check("clear height, sill to open inner door", min(p[2] for p in inner if p[0] == 90) - OPENING[1], 1.40)
+    check("clear height, sill to open inner door", door_low - OPENING[1], 1.40)
     check("frame tie (0.14 wide) to the entry tunnel", .64 + .51 * .15 / 2.2 - .07 / math.cos(math.atan(.51 / 2.2)) - OPENING[0], .03)
-    check("hatch sweep to a head-level deck at Z14.80", 14.80 - max(p[2] for p in outer), .10)
-    check("headroom on the Z12.60 deck under the open hatch", canopy - 12.60, 1.80)
-    check("headroom on the Z12.60 deck under the open inner door", min(p[2] for p in inner if p[0] == 90) - 12.60, 1.80)
+    check("hinge inside the chest outline", chest(14.60)[2] - HATCH_AXIS[0], 0)
+    check("hatch sweep under the gantry's upper level", LEAF[4] - max(p[2] for p in outer), .50)
 
 
 # --- 3 and 4. Collar, neck, head, backpack ------------------------------------
@@ -250,21 +274,63 @@ def collar_checks():
     check("lower side-bolt tool over the collar", 15.80 - .045 - 15.62, .10)
     check("collar underside over the neck bridge", 15.42 - 15.40, .02)
     check("helmet to pauldron at rest", 1.95 - 1.00, .50)
-    for name, eye, bolt in [("front neck bolt, front deck", (.27, 2.05, 16.63), (.27, .27, 15.56)),
-                            ("rear neck bolt, rear deck", (1.60, -1.50, 16.63), (.27, -.27, 15.56))]:
-        check("reach left (2.35) to " + name, 2.35 - math.dist(eye, bolt), .10)
-    print("\nBackpack")
-    rear = chest(14.10)[1]
-    check("hinge axis outside the chest rear skin", rear + 1.20, .02)
-    check("chest rear to backpack front plane", min(c[2] for c in CHEST) + 1.20, 0)
-    check("head shells over the open backpack allowance", 15.52 - 15.20, .20)
+
+
+# --- 4 and 7. Backpack room, and the gantry as built -------------------------
+# World (13 + X, 1.4 + Z, 26 - Y). Upper level at world Y 20.6 only; its supports end at 20.1.
+LEAF = (-8.0, 8.0, 1.40, 2.60, 18.70, 20.30)                # closed front leaves
+ROPE_FRONT, ROPE_REAR, BODY = 1.25, -2.30, .26              # rope lines (Y) and the player's radius
+WALKWAY = (-8.0, 3.5, -5.70, -4.30, 18.70, 20.30)           # rear walkway
+GRIP = (1.66, 2.10, -4.80, -.47, 9.25, 9.90)                # hip bearing arms and hooks
+HEAD = (0, 1.00, -1.20, .90, 15.52, 17.40)                  # rear as drawn in the picture; 0.90 in the spec
+HIP = [(x, y) for x in (0, .6, 1.2, 1.8) for y in (-.90, -.45, 0)]
+FOREARM = [(.8, .51, .56), (3.0, .73, .73), (5.4, .73, .73), (7.4, .54, .54)]    # along the arm, half width, half depth
+
+
+def pack_checks():
+    print("\nBackpack room")
+    check("rear plates to the backpack's front plane", min(c[2] for c in CHEST) - PACK["body"][3], 0)
+    for k, b in PACK.items():
+        check(k + " to the head", gap(b, HEAD), .30)
+        check(k + " to the hip grip", gap(b, GRIP), .40)
+        check(k + " to the rear walkway", gap(b, WALKWAY), .60)
+    pts = []
+    for (t0, w0, d0), (t1, w1, d1) in zip(FOREARM, FOREARM[1:]):
+        for i in range(13):
+            t, w, d = [lerp(p, q, i / 12) for p, q in ((t0, t1), (w0, w1), (d0, d1))]
+            pts += [tuple(a - b for a, b in zip(arm(t, e, f), C)) for e in (-w, 0, w) for f in (-d, 0, d)]
+    moved = [tuple(q[i] + C[i] for i in range(3)) for r in poses(**TRAVEL) for q in (app(r, p) for p in pts)]
+    check("moving arm to the whole backpack room", min(to_box(p, b) for p in moved for b in PACK.values()), .05)
+    worst = 9
+    for k in ("body", "bells"):                             # chest leaning back and turned over the hip
+        x1, y0, y1, z0 = PACK[k][1], PACK[k][2], PACK[k][3], PACK[k][4]
+        for lean in range(-10, 11, 2):
+            for yaw in range(-25, 26, 5):
+                a, w = math.radians(lean), math.radians(yaw)
+                for y in [lerp(y0, y1, i / 10) for i in range(11)]:
+                    for x in [lerp(-x1, x1, i / 20) for i in range(21)]:
+                        yy, z = y * math.cos(a) + (z0 - 10.90) * math.sin(a), 10.90 - y * math.sin(a) + (z0 - 10.90) * math.cos(a)
+                        px, py = x * math.cos(w) - yy * math.sin(w), x * math.sin(w) + yy * math.cos(w)
+                        worst = min(worst, math.hypot(max(abs(px) - 1.80, 0), max(-.90 - py, 0), max(z - 10.45, 0)))
+    check("lower edge to the fixed hip armour, lean 10 and turn 25 together", worst, .10)
+    print("\nWorking from the ropes (reach 2.35)")
+    eye = (.40, ROPE_FRONT, 15.30 + 1.63)
+    for y in (.27, -.27):
+        check(f"front rope to neck bolt at Y{y:+.2f}", 2.35 - math.dist(eye, (.27, y, 15.56)), .10)
+    check("rear rope beside the towers, for the head's rear bolts", PACK["towers"][0] - .60 - BODY, .05)
+    check("rope line needed outside the backpack, to the walkway edge", PACK["body"][2] - BODY - .10 + 4.30, .40)
+    check("rope line needed in front of the chest is outside the closed leaf", 2.95 - BODY - .08 - LEAF[3], 0)
+    check("that line to the chest front", 2.95 - BODY - max(c[3] for c in CHEST), .30)
+    print(f"     today's front ropes hang {max(c[3] for c in CHEST) - ROPE_FRONT:.2f} inside the finished chest; "
+          f"rear ropes {ROPE_REAR - PACK['body'][2]:.2f} inside the backpack room")
+    print(f"     tallest load over the neck pin: {21.58 - 1.20 - (1.4 + 15.58 + .30):.2f}")
 
 
 # --- Drawing -----------------------------------------------------------------
 def draw(path):
-    k, top = 100, 18.35
+    k, top = 100, 18.45
     out = []
-    ox = [430, 1190]                                        # X0 of the front view, Y0 of the side view
+    ox = [430, 1240]                                        # X0 of the front view, Y0 of the side view
 
     def pt(v, h, z):
         return f"{ox[v] + h * k:.0f},{(top - z) * k + 60:.0f}"
@@ -301,8 +367,9 @@ def draw(path):
     for s in (1, -1):
         x, y = pt(0, s * C[0], C[2]).split(",")
         out.append(f'<circle class="root" cx="{x}" cy="{y}" r="43"/><circle class="ball" cx="{x}" cy="{y}" r="34"/>')
-    rect(0, *BACKPACK[:2], *BACKPACK[4:], "hidden")
-    rect(0, -.60, .60, HATCH[2], HATCH[3], "hatch")
+    for name, b in PACK.items():
+        rect(0, b[0] or -b[1], b[1], *b[4:], "lip" if name == "forward lip" else "room", bool(b[0]))
+    rect(0, -.60, .60, 12.86, 14.56, "hatch")
     rect(0, -.56, .56, OPENING[1], OPENING[2], "hidden")
     x, y = pt(0, 0, 11.95).split(",")
     out.append(f'<circle class="core" cx="{x}" cy="{y}" r="47"/>')
@@ -317,9 +384,10 @@ def draw(path):
     dim(0, 1.0, 1.95, 16.2, ".95")
     text(0, 0, 13.6, "hatch 1.20 x 1.70", "middle")
     text(0, 0, 11.9, "core", "middle")
-    text(0, -1.25, 11.36, "backpack 2.40 behind", "end")
-    text(0, 2.2, 11.36, "chest seat Z11.30")
-    line(0, (1.05, 11.30), (3.9, 11.30))
+    text(0, -2.3, 12.35, "backpack room", "end")
+    text(0, -2.3, 12.15, "behind (green)", "end")
+    text(0, 2.35, 11.36, "chest seat Z11.30")
+    line(0, (1.05, 11.30), (3.7, 11.30))
     text(0, 1.15, 15.72, "collar top 15.62")
     # Side view
     front, back = [(f, z) for z, _, _, f in CHEST], [(r, z) for z, _, r, _ in CHEST]
@@ -329,53 +397,68 @@ def draw(path):
     rect(1, *BEAM[2:], "frame")
     rect(1, -.95, .48, 14.85, 15.40, "frame")
     rect(1, -.62, .62, 15.40, 15.52, "frame")
-    rect(1, *BACKPACK[2:], "pauldron")
+    for name, b in PACK.items():
+        rect(1, *b[2:], "lip" if name == "forward lip" else "room")
+    rect(1, *BACK_FRAME[0][2:], "frame")
     rect(1, *DOCK[2:], "hidden")
     rect(1, -1.03, .57, 11.53, 12.37, "core")
     rect(1, -1.16, -1.03, 11.48, 12.42, "core")
-    rect(1, *HATCH, "hatch")
-    d = math.radians(90)
-    rect(1, 1.64, 3.34, 14.55, 14.65, "hatch")
-    rect(1, 1.05, 2.50, 14.41, 14.46, "hidden")
-    arc = [(1.60 + 1.741 * math.sin(a * d / 12), 14.60 - 1.741 * math.cos(a * d / 12)) for a in range(13)]
-    out.append('<polyline class="sweep" points="' + " ".join(pt(1, *p) for p in arc) + '"/>')
+    rect(1, DOOR_ROOM, -1.16, 11.48, 12.42, "door")
+    rect(1, *TUNNEL, *OPENING[1:], "capsule")
+    poly(1, HATCH, "hatch")
+    poly(1, [p[1:] for p in swing(HATCH_AXIS, HATCH, HATCH_STOP)[-4:]], "hatch")
+    poly(1, [p[1:] for p in swing(DOOR_AXIS, DOOR, 90)[-4:]], "hidden")
+    out.append('<polyline class="sweep" points="' + " ".join(pt(1, *p[1:]) for p in swing(HATCH_AXIS, HATCH[1:2], HATCH_STOP)) + '"/>')
+    for i in (1, 2):
+        for row in PICTURE:
+            if row[i] is not None:
+                x, y = pt(1, row[i], row[0]).split(",")
+                out.append(f'<circle class="pic" cx="{x}" cy="{y}" r="4"/>')
     rect(1, -.95, .95, 13.30, 15.50, "hidden")
     text(1, 0, 13.42, "pauldron 1.90 deep", "middle")
     text(1, .22, 13.95, "cockpit", "middle")
+    text(1, 1.53, 13.65, "way in", "middle")
     text(1, -.25, 11.9, "core axis Z11.95", "middle")
-    text(1, -1.72, 12.7, "backpack", "middle")
-    text(1, 1.75, 14.75, "open hatch to Y+3.34")
-    text(1, 1.75, 13.6, "hinge Y+1.60, Z14.60")
-    line(1, (1.60, 14.60), (1.75, 13.75))
-    text(1, -1.35, 14.22, "backpack hinge Y-1.20, Z14.10", "end")
-    dim(1, -1.20, 1.65, 11.05, "chest depth 2.85")
-    line(1, (-1.20, 12.3), (-1.20, 11.05))
-    line(1, (1.65, 14.8), (1.65, 11.05))
-    dim(1, 1.12, 1.65, 13.15, "")
-    text(1, 1.75, 13.1, "armour stands .53 off the frame")
-    line(1, (-3.1, 11.95), (-2.25, 11.95), "dim")
-    text(1, -3.1, 12.03, "core in")
+    text(1, -2.5, 13.9, "backpack room", "middle")
+    text(1, -2.5, 16.6, "beside the head", "middle")
+    text(1, -2.5, 16.4, "only, |X| over 0.95", "middle")
+    text(1, -3.45, 11.95, "core door room to Y-1.46")
+    line(1, (-1.75, 11.98), (-1.32, 11.95))
+    text(1, 2.45, 14.86, "open hatch to Y+3.9")
+    text(1, 2.45, 13.6, "blue dots: the")
+    text(1, 2.45, 13.4, "approved picture")
+    dim(1, -1.50, 2.30, 10.85, "chest depth 3.80")
+    line(1, (-1.50, 12.6), (-1.50, 10.85))
+    line(1, (2.30, 14.3), (2.30, 10.85))
+    text(1, -1.50, 10.62, "Y-1.50", "middle")
+    text(1, 2.30, 10.62, "Y+2.30", "middle")
+    text(1, 0, 10.62, "Y0", "middle")
+    line(1, (0, 14.4), (0, 10.75))
     style = ("text{font:15px Arial,sans-serif;fill:#223}polygon,circle{stroke:#445;stroke-width:1.5}"
              ".armour{fill:#eee8dc;fill-opacity:.75}.pauldron{fill:#ded6c6;fill-opacity:.55}.frame{fill:#8b9198}"
              ".root{fill:#6d8fb5}.ball{fill:#c9d7e6}.capsule{fill:#cfe3f0}.hatch{fill:#5a5f66;fill-opacity:.6}"
+             ".room{fill:#9cc79c;fill-opacity:.22;stroke:#4d8a4d;stroke-dasharray:8 4}.lip{fill:#9cc79c;fill-opacity:.45;stroke:#4d8a4d}"
+             ".door{fill:#f3d6a4}circle.pic{fill:#1565d8;stroke:none}"
              ".core{fill:#e8a94c}polygon.hidden{fill:none;stroke-dasharray:6 4}"
              ".sweep,.lead,.dim{fill:none;stroke:#b0502c;stroke-width:1.3}.lead{stroke:#99a;stroke-dasharray:3 3}"
              ".sweep{stroke-dasharray:6 4}.h{font-size:19px;font-weight:700}")
-    text(0, -3.9, 18.5, "Front", cls="h")
-    text(1, -3.1, 18.5, "Side (front of robot to the right)", cls="h")
+    text(0, -3.9, 18.6, "Front", cls="h")
+    text(1, -3.5, 18.6, "Side (front of robot to the right)", cls="h")
     with open(path, "w") as f:
-        f.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1580 820" role="img">\n'
+        f.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 880" role="img">\n'
                 "<title>Upper-body interfaces, metres</title>\n"
-                f"<style>{style}</style>\n<rect width=\"1580\" height=\"820\" fill=\"#fff\"/>\n" + "\n".join(out) + "\n</svg>\n")
+                f"<style>{style}</style>\n<rect width=\"1660\" height=\"880\" fill=\"#fff\"/>\n" + "\n".join(out) + "\n</svg>\n")
 
 
 def main():
     if "--svg" in sys.argv:
         draw(__file__.replace("upper_body_clearances.py", "upper-body-interfaces.svg"))
+    picture_checks()
     core_checks()
     shoulder_checks()
     hatch_checks()
     collar_checks()
+    pack_checks()
     print()
     print("FAILED: " + ", ".join(FAILS) if FAILS else "All checks pass")
     return bool(FAILS)
