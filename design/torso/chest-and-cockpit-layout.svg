@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1070" viewBox="0 0 1440 1070" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="1070" viewBox="-20 0 1460 1070" role="img" aria-labelledby="title desc">
 <title id="title">Chest and cockpit packaging, neutral robot coordinates</title>
 <desc id="desc">Dimensioned front and side reference sections show a seated cockpit above a rear-inserted core, a lower portal in the rear structural spine, waist interface, rear crossmember, settled shoulder roots, projecting neck pilot and lifting points. A lower diagram shows the upright source pose and capsule insertion inside the selected eleven by twelve metre bulky-module bay. These are bounding design sections, not solid or strength validation.</desc>
 <defs>
@@ -8,9 +8,9 @@
  text{font-family:Arial,sans-serif;fill:#233443;font-size:14px} .title{font-size:25px;font-weight:700}.head{font-size:18px;font-weight:700}.small{font-size:12px}.dim{font-size:13px;fill:#405569}.guide{stroke:#aab8c3;stroke-width:1;stroke-dasharray:5 5;fill:none}.frame{fill:#657b8e;stroke:#344c60;stroke-width:1.5}.capsule{fill:#dceaf6;stroke:#2c6b9a;stroke-width:2}.core{fill:#f6d8a4;stroke:#ac6c19;stroke-width:2}.reserved{fill:#f4f1e8;stroke:#718493;stroke-dasharray:5 3}.dimension{stroke:#3c5266;stroke-width:1;fill:none;marker-start:url(#arrow);marker-end:url(#arrow)}.path{stroke:#3c5266;stroke-width:2;fill:none;marker-end:url(#arrow)}.note{fill:#f1f5f7;stroke:#c7d1d8}
  </style>
 </defs>
-<rect width="1440" height="1070" fill="#fff"/>
+<rect x="-20" width="1460" height="1070" fill="#fff"/>
 <text class="title" x="36" y="40">Chest / cockpit / lower core packaging</text>
-<text x="36" y="65">Working design • 2026-10-24 • metres • ROBOT X right / Y forward / Z up • neutral locked waist</text>
+<text x="36" y="65">Working design • shoulders, armor and hatch 2026-12-24 • metres • ROBOT X right / Y forward / Z up • neutral locked waist</text>
 <text class="small" x="36" y="86">Written component specifications govern. Reference boxes and projected members do not prove solid clearance, strength, pilot fit or swept movement.</text>
 <text class="head" x="36" y="119">Front section — X / Z</text>
 <text class="head" x="750" y="119">Side section — Y / Z (front →)</text>
@@ -21,7 +21,7 @@
 </g>
 <text class="dim" x="676" y="148">15.40</text><text class="dim" x="676" y="268">14.40</text><text class="dim" x="676" y="640">11.30</text>
 <!-- front armor depth/width reference and projected frame -->
-<rect class="reserved" x="110" y="192" width="480" height="444" fill-opacity=".25"/>
+<rect class="reserved" x="62" y="150" width="576" height="486" fill-opacity=".25"/>
 <path class="frame" d="M222 636L206 480L146 252L174 224L236 476L248 636ZM452 636L464 476L526 224L554 252L494 480L478 636Z"/>
 <rect class="frame" x="191.6" y="438" width="28.8" height="188.4"/>
 <rect class="frame" x="479.6" y="438" width="28.8" height="188.4"/>
@@ -30,12 +30,12 @@
 <rect x="230" y="504" width="33.6" height="120" fill="#e2f5ee" stroke="#24856a" stroke-dasharray="4 3"/>
 <rect x="436.4" y="504" width="33.6" height="120" fill="#e2f5ee" stroke="#24856a" stroke-dasharray="4 3"/>
 <rect class="frame" x="320" y="210" width="60" height="228"/>
-<rect class="frame" x="128" y="237.6" width="444" height="52.8"/>
-<rect class="frame" x="69.2" y="225.6" width="79.2" height="74.4"/>
-<rect class="frame" x="551.6" y="225.6" width="79.2" height="74.4"/>
-<rect class="reserved" x="21.2" y="211.2" width="120" height="102"/>
-<rect class="reserved" x="558.8" y="211.2" width="120" height="102"/>
-<circle cx="86" cy="264" r="4" fill="#344c60"/><circle cx="614" cy="264" r="4" fill="#344c60"/>
+<rect class="frame" x="146" y="237.6" width="408" height="52.8"/>
+<rect class="frame" x="98" y="225.6" width="68.4" height="74.4"/>
+<rect class="frame" x="533.6" y="225.6" width="68.4" height="74.4"/>
+<rect class="reserved" x="-8.8" y="211.2" width="120" height="102"/>
+<rect class="reserved" x="588.8" y="211.2" width="120" height="102"/>
+<circle cx="56" cy="264" r="4" fill="#344c60"/><circle cx="644" cy="264" r="4" fill="#344c60"/>
 <text class="small" x="35" y="186">socket / ring</text><text class="small" x="559" y="186">socket / ring</text>
 <rect class="capsule" x="266" y="222" width="168" height="264" rx="20"/>
 <rect x="280.4" y="236.4" width="139.2" height="235.2" rx="12" fill="none" stroke="#769cb7" stroke-dasharray="5 4"/>
@@ -55,10 +55,10 @@
 <text class="small" x="38" y="541">open rear tool ports</text><path d="M135 537H268" stroke="#344c60" fill="none"/>
 <g fill="#2b927d" stroke="#19634f"><rect x="201.2" y="204" width="21.6" height="8"/><rect x="477.2" y="204" width="21.6" height="8"/></g>
 <text class="small" x="36" y="215">lift pads Z14.85</text><path d="M144 211H197" stroke="#19634f" fill="none"/>
-<path class="dimension" d="M21.2 682H678.8"/><path d="M21.2 657V689M678.8 657V689" stroke="#3c5266"/>
-<text class="dim" x="239" y="705">prepared width 5.48 (settled socket / ring bounds)</text>
+<path class="dimension" d="M-8.8 682H708.8"/><path d="M-8.8 657V689M708.8 657V689" stroke="#3c5266"/>
+<text class="dim" x="239" y="705">prepared width 5.98 (settled socket / ring bounds)</text>
 <!-- side section -->
-<path class="reserved" d="M806 192H1094V636H806Z" fill-opacity=".2"/>
+<path class="reserved" d="M806 150H1148V636H806Z" fill-opacity=".2"/>
 <rect class="frame" x="818" y="438" width="33.6" height="198"/>
 <rect class="frame" x="818" y="210" width="33.6" height="228"/>
 <rect class="frame" x="818" y="237.6" width="54" height="52.8"/>
@@ -89,11 +89,11 @@
 <text class="small" x="1130" y="232">capsule insertion sweep to Y+3.50</text>
 <!-- front ties and hatch canopy -->
 <path d="M1076 234V498" stroke="#657b8e" stroke-width="8"/>
-<path d="M1094 246H1286" stroke="#3d596d" stroke-width="7"/>
-<path class="guide" d="M1094 438A192 192 0 0 0 1286 246"/>
-<text class="small" x="1120" y="273">opaque hatch at 90°</text><text class="small" x="1109" y="292">reserve through Z14.65</text>
-<path class="dimension" d="M806 682H1094"/><path d="M806 651V689M1094 651V689" stroke="#3c5266"/>
-<text class="dim" x="871" y="705">armor depth 2.40</text>
+<path d="M1147 240H1351" stroke="#3d596d" stroke-width="7"/>
+<path class="guide" d="M1148 449A209 209 0 0 0 1351 240"/>
+<text class="small" x="1120" y="273">opaque hatch at 90°</text><text class="small" x="1109" y="292">reserve through Z14.70</text>
+<path class="dimension" d="M806 682H1148"/><path d="M806 651V689M1148 651V689" stroke="#3c5266"/>
+<text class="dim" x="871" y="705">armor depth 2.85</text>
 <text class="small" x="750" y="728">Core path is behind the lower portal; capsule occupies the upper/front volume.</text>
 <!-- source plan and concise contract: scale16px/m, bay X-2.25..8.75 Z6..18 -->
 <rect class="note" x="36" y="755" width="650" height="280" rx="8"/>
@@ -106,8 +106,8 @@
 <path class="path" d="M147 850V895"/>
 <text class="small" x="64" y="824">front</text><text class="small" x="64" y="988">rear</text>
 <text class="small" x="252" y="817">Source C world (3.25,0.85,13.00)</text>
-<text class="small" x="252" y="841">Prepared 5.48 W × 2.55 D × 4.28 H</text>
-<text class="small" x="252" y="865">2.76 m each side; top world Y5.13.</text>
+<text class="small" x="252" y="841">Prepared 5.98 W × 2.55 D × 4.28 H</text>
+<text class="small" x="252" y="865">2.51 m each side; top world Y5.13.</text>
 <text class="small" x="252" y="889">One mobile platform: 2.40 × 2.00 footprint.</text>
 <text class="small" x="252" y="913">Bare-frame pivot (3.25,1.30,14.60), tilt60°.</text>
 <text class="small" x="252" y="937">Front dock Z7.8–9.8: sweep gap0.493 m.</text>
@@ -120,7 +120,7 @@
 <text x="727" y="840">4M36 × 160 + 6mm washers at X±0.84 / Y±0.58, downward.</text>
 <text x="727" y="867">Four tool cylinders R0.09, Z11.40–12.45; no armor over pockets.</text>
 <text x="727" y="894">Four shoes: contacts(±1.15,±0.65,14.85); visible side handles.</text>
-<text x="727" y="921">Gantry opening ≥5.80 m; prepared rear roots reach Y−1.35.</text>
+<text x="727" y="921">Gantry opening ≥6.30 m; prepared rear roots reach Y−1.35.</text>
 <text x="727" y="948">Core/dock: backpack-and-power.md; receiver/locks: hip assembly specification.</text>
 <text class="small" x="727" y="980">Minimum selected bounds: dock→capsule 0.10; rear beam/neck→capsule 0.10;</text>
 <text class="small" x="727" y="1001">waist tool→capsule 0.05; insertion-ear total width clearance 0.12 m.</text>

@@ -111,8 +111,8 @@ geometry review ([how it works](../../game/workshop/tests/TESTING.md#on-github))
   runs a week. Torso and arm runs may be bigger: read `codex_run_stats.py --quota` after the
   first three and set the count again. The coordinator orders one queue for Look and Modelling.
   Parallel jobs must edit different `.blend` files. No run starts with an open interface
-  question. Running Astra with its sandbox and approvals off was approved for the leg's jobs
-  only: the coordinator asks the user once before the first torso, arm or head run.
+  question. The user approved running Astra with its sandbox
+  and approvals off for all models (2026-12-24); the coordinator launches each run.
 - **This Mac.** It has 16 GB of memory and 8 cores, so with more Astra it is likely the next
   limit. Full test runs go [to GitHub](#tests-on-github). Here, start with one Blender job and two
   short Godot runs at a time across the whole swarm, booked on the board; the user playing the

@@ -5,30 +5,64 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 | Packet | Owner | State | Commit | Blocked on |
 | --- | --- | --- | --- | --- |
-| [L1](L1.md) calf stays, shells, hatches, front plate | Integration | running | | |
-| [F1](F1.md) upper-body interfaces | Build Sequence | running | | |
-| [F2](F2.md) chest concept sheets | Look | running | | image run by the coordinator |
-| [F3](F3.md) space for torso, arms, pauldrons | Workshop | running | | |
-| [M1](M1.md) leg model repairs | Modelling | running | | |
-| F4 which torso, arm and head stages survive | Integration | next | | F1 |
-| P1 power core: sheet | Look | next | | F2 |
-| P2 power core: build, control, dock | Build Sequence | next | | F1 |
-| L2 turning the leg over | Integration | next | | L1 merged |
-| L3–L9 | Integration | waiting | | order in the plan |
+| [L1](L1.md) leg rig names the missing part | Integration | reviewed: one fix wanted (name the open page's part); a worker is on it | `6aa1d5f2` | |
+| L1b rest of the calf: A13–A23 | Integration | next | | L2 (hip clamp); a place to see A21–A23 |
+| [F1](F1.md) upper-body interfaces | Build Sequence | accepted, on `swarm/merge-1` | `17e2b77b` | |
+| [F2](F2.md) chest concept sheets | Look | four sheets made; being judged | `897368bd` | |
+| [F3](F3.md) space for torso, arms, pauldrons | Workshop | accepted, on `swarm/merge-1` | see branch | |
+| [F5](F5.md) where the rest of the parts go | Workshop | running | | the user picks an option |
+| [M1](M1.md) leg model repairs | Modelling | in review | `649c6786` | |
+| [F4](F4.md) which torso, arm and head stages survive | Integration | running | | |
+| P1 power core: sheet | Look | next | | P2 |
+| [P2](P2.md) power core: build and controls, for checkpoint 1 | Build Sequence | running | | |
+| [L2](L2.md) turning the leg over | Integration | running | | |
+| L3–L9 | Integration | waiting | | L1b, then the plan's order; shelves (F5) |
 
 ## Slots on this Mac
 
 | Slot | Booked by |
 | --- | --- |
 | Blender (1) | M1 |
-| Godot (2; the user playing counts as one) | L1 (one at a time) |
-| Astra (1) | F2 image run, sandbox on |
+| Godot (2; the user playing counts as one) | L2 (one at a time) |
+| Astra (1) | free |
 
 ## Rulings
 
-- **Workshop generator and layout files:** L1 is their only writer until it merges, for its own
-  stock. F3 delivers a document, no layout edits.
+- **L2 before the calf** (2026-12-24): the outer shell and hatch need the leg clamps open, so the hip
+  clamp must grip, and only L2 gives it a control. Its hand wheel comes from `turnover.md`; the user
+  approved the chain and ring, not the wheel by name: list it in the first digest.
+- **Workshop generator and layout files:** L2 is their only writer until it merges. F3 delivers a document, no layout edits.
 - **`models/`:** M1 only. L1 reads the committed GLBs. M1 leaves the calf stays unchanged and
   touches nothing in `game/`; its new GLBs enter the game with L3, L4 and L6a.
+- **Aisle 5:** the last empty back-wall column, the CH/BP drawer columns and the east mouth drawer
+  column are kept for the power core (F3). L1 uses the Legs cabinet's empty drawers.
 - **Document-only branches aren't pushed** for tests; they queue behind the game branches.
-- **Astra sandbox off** is approved for leg models only. Not yet asked for torso, arms, head.
+- **Astra sandbox off** is approved for all models (user, 2026-12-24): legs, core, torso, arms, head.
+  Limits as told to the user: the coordinator launches, one job at a time, own worktree, writes only
+  to its models folder, reviewed before main.
+- **L1's fix** is made on `swarm/L1`; L2 merges it before its last push. At merge, add L1's old → new text to the
+  playtest checklist and remove "Finish the leg first." from its line 2883.
+- **Core (P2, P1):** use F3 at `6c2a0d58`, not earlier commits. The rig's jaws are accepted equipment: parking
+  them clear while the core is built is the user's choice.
+
+## Next for the coordinator
+
+1. Batch 1 is `swarm/merge-1` (worktree `merge-1`): F1 and F3 are on it. Add M1 and L1 when accepted, push it, run `stage_sequence_test` on it by
+   name, move main when both are green, then remove those worktrees and branches. F3's and F1's documents
+   go to main; their packets are deleted.
+2. F2: if a sheet needs redoing, launch the image run (sandbox on), then a fresh Look lead judges it.
+3. P2 done: write P1 (core sheet, Look), run its images, then publish the core's direction page.
+4. F4 running. Before the chest build, a Workshop packet applies F1's list "What the workshop and gantry must
+   allow" (chest 5.98 m wide, opening 6.30) and the pauldron stand move from F3; `final-assembly-plan.md` is still old.
+5. L2 done: write L1b from `L1-handoff.md` and L2's measurements of A21–A23.
+
+## For the user
+
+**Core direction page (checkpoint 1), at most three questions:** the core's build and controls; jaws parked clear
+during the build; where the parts go (F5).
+**Chest direction page (later):** back vents. The user chose vents running down to the hip; the approved chest is too
+narrow below Z 12.60. A (recommended): stop there, as in the approved turnaround. B: angle them inward, where they
+vanish behind the backpack and cross the frame. Also the abdomen's end (A or B).
+**Digest:** hip clamp hand wheel (coordinator's choice); turnover before the calf; the chest is slimmer from the side
+than the approved picture, because the approved depth is 2.85 m; abdomen ends on the upper waist band (Look's
+recommendation, option A); self-fitted head needs far more arm travel than designed, options before the arms.

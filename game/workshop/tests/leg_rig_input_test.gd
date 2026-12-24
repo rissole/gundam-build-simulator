@@ -103,7 +103,7 @@ func run() -> void:
 	expect(not carrier.bolted_at_seat() and game.model.assemblies.foot.parent=="left_leg","backing off draws the bolts; the foot stays on the leg")
 	await step_off()
 	await supply(carrier,{"withdrawal":.5})
-	await refused(rail,"kit:clamp","Finish the leg first.","T05: the foot clamp holds the leg until it is built")
+	await refused(rail,"kit:clamp","Seat the detachable knee fork with the crane.","T05: the foot clamp holds the leg until it is built")
 	await refused(carrier,"kit:turn","Lower the foot rig first.","T05: turn before lowering")
 	if not await lift(-1,"T05: lower","withdrawal"):finish("LEG_RIG_INPUT");return
 	await step_off()
@@ -116,9 +116,9 @@ func run() -> void:
 	await refused(carrier,"kit:drive","Take the leg off the station first.","foot rig home: drive, which waits for what the lift does")
 
 	# Mid-build: the rig's controls name what is really missing.
-	await refused(rail,"kit:clamp","Finish the leg first.","mid-build: the foot clamp")
-	await refused(rail,"kit:table","Finish the leg first.","mid-build: the table lever")
-	await refused(rail,"kit:clamps_left","Finish the leg first.","mid-build: the left leg clamps release only at the hip")
+	await refused(rail,"kit:clamp","Seat the detachable knee fork with the crane.","mid-build: the foot clamp")
+	await refused(rail,"kit:table","Seat the detachable knee fork with the crane.","mid-build: the table lever")
+	await refused(rail,"kit:clamps_left","Seat the detachable knee fork with the crane.","mid-build: the left leg clamps release only at the hip")
 
 	# Supplied: the knee fork, the upper-leg beam and the left hip cylinders.
 	for task in ["fork","spar","inner_cheek"]:
