@@ -5,6 +5,8 @@ bolts and service plugs add consumable stock. Internal preparation is supplied.
 """
 import math
 
+from robot_datums import SHOULDER_X
+
 
 def extend(trial, kinds, pelvis, layout, diagram):
     sources = trial["sources"]
@@ -72,12 +74,15 @@ def extend(trial, kinds, pelvis, layout, diagram):
         shapes=[dict(shape="hemisphere_shell",center=[0,0,0],outer=.43,inner=.345),
                 dict(shape="ring_plate",center=[0,-.02,0],outer=.465,inner=.35,length=.12,
                      holes=[[.405*math.cos(a),.405*math.sin(a),.0125] for a in [math.pi/4,3*math.pi/4,5*math.pi/4,7*math.pi/4]])]
-        source(f"CH-{name}-CUP__001",[side*2.2,3.1,0],shapes,rotation=(0,0,side*15))
-        root=[box([side*1.765,3.1,.97],[.17,.44,.30]),box([side*2.02,3.26,.83],[.64,.22,.28]),
-              strut([side*2.2,3.27,.83],[side*2.2,3.32,.44],.09),
-              box([side*1.72,3.11,.64],[.12,.08,.40])]
+        source(f"CH-{name}-CUP__001",[side*SHOULDER_X,3.1,0],shapes,rotation=(0,0,side*15))
+        # The root block stays on the frame; its beam runs from there to the cup
+        # and carries the drive bridge's link, set 0.04 into its underside.
+        inner,outer=1.70,SHOULDER_X+.14
+        root=[box([side*1.765,3.1,.97],[.17,.44,.30]),box([side*(inner+outer)/2,3.26,.83],[outer-inner,.22,.28]),
+              strut([side*SHOULDER_X,3.27,.83],[side*SHOULDER_X,3.32,.44],.09),
+              box([side*(SHOULDER_X-.48),3.13,.64],[.12,.12,.40])]
         source(f"CH-{name}-ROOT__001",[0,0,0],root)
-    chest=dict(title="Prepared chest and cockpit",carry_class="equipment",bounds=[5.48,4.28,2.55],
+    chest=dict(title="Prepared chest and cockpit",carry_class="equipment",bounds=[round(2*SHOULDER_X+1.08,6),4.28,2.55],
                work_locations=["support","parent"],interaction="components",context_sources=context,
                slots={},supplied_milestones=["prepared"],milestones={"prepared":[]},manual=[dict(title="Prepared chest and cockpit",view="overview",slots=[],
                body="Supplied assembled. The hip assembly manual covers mounting it.")])

@@ -7,6 +7,8 @@ not material/strength certification; they supply a reproducible rig trim check.
 """
 import math
 
+from robot_datums import SHOULDER_X
+
 
 def extend(trial, layout, chest):
     definitions = {}
@@ -108,7 +110,7 @@ def extend(trial, layout, chest):
                 fixed += [tube([f+delta, e, .64], .05, .0205, .03, "x"),
                           box([f+delta, e, .575], [.03, .08, .07])]
         root_id="CH-"+side.upper()+"-DRIVE-BRIDGE__001"
-        trial["sources"][root_id]=dict(family="CH-DRIVE-BRIDGE", position=[(-1 if side=="left" else 1)*2.2, 3.1, 0],
+        trial["sources"][root_id]=dict(family="CH-DRIVE-BRIDGE", position=[(-1 if side=="left" else 1)*SHOULDER_X, 3.1, 0],
             rotation_degrees=[75, -90 if side=="left" else 90, 0], primitives=fixed)
         chest["context_sources"].append(root_id)
         uid = side+"_arm"

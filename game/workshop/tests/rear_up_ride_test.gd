@@ -8,6 +8,7 @@ extends "res://tests/calf_armour_input_test.gd"
 ## hook and with the player up on a walkway, half bolted, and a walkway left HIGH by a player
 ## who jumped off it, brought down from the stair.
 ## Each control is worked from its own stand; the walk between two places far apart is placed.
+## While a machine only travels, it runs at `pace` 4 (rig_input_section.gd).
 const CRADLE="engine_cradle"
 const HOLES=["engine_cradle/washer_1","engine_cradle/bolt_1","engine_cradle/washer_4","engine_cradle/bolt_4"]
 ## The holes each walkway shows.
@@ -25,7 +26,7 @@ func run() -> void:
 
 func trip() -> void:
 	if not await start("left_leg_build"):return
-	bind();driver=PlayerDriver.new(game)
+	bind();driver=PlayerDriver.new(game);pace=4
 	if not dock(carrier) or not supplied(["shin","fork","spar"]):return
 	expect(crane.next_route()==CRADLE and asks(CRADLE)=="headstock:grip","the cradle is the next trip, and its page starts at the leg rig: "+crane.next_route()+", "+asks(CRADLE))
 	if not await turned_up():return
@@ -95,9 +96,9 @@ func bolted_down(side: String) -> bool:
 	expect(asks(at)=="gallery_%s:low"%side,"then for the walkway down: "+asks(at))
 	if side=="r":return await jumped_off(side)
 	await saved([2,0],func(loaded):return not str(loaded.model.assemblies[LEG].slots["engine_cradle/bolt_4"]).is_empty() and str(loaded.model.assemblies[LEG].slots["engine_cradle/washer_1"]).is_empty() and absf(loaded.player.global_position.y-3.2)<.1,"half bolted, the player up on the walkway")
-	if not await driver.walk(Vector3(stand.x,0,stand.z),400) or not await throw_walkway(side,1,"down again"):return false
+	if not await walked(Vector3(stand.x,0,stand.z),400) or not await throw_walkway(side,1,"down again"):return false
 	var foot: Vector3=stair(side,false)
-	expect(await driver.walk(stair(side,true),300) and await driver.walk(foot,400) and game.player.global_position.y<.2,"and walks down the stair: "+str(game.player.global_position))
+	expect(await walked(stair(side,true),300) and await walked(foot,400) and game.player.global_position.y<.2,"and walks down the stair: "+str(game.player.global_position))
 	return true
 
 ## Off a HIGH walkway over the low rail at its work edge. Its lever is up on the deck, and
@@ -118,9 +119,17 @@ func stair(side: String, head: bool) -> Vector3:
 
 func up_stair(side: String, to: Vector3, onto: bool = true) -> bool:
 	driver.stage_pose("at the foot of the walkway's stair",stair(side,false)+Vector3(0,.1,0));await frames(8)
-	var there: bool=await driver.walk(to,500)
+	var there: bool=await walked(to,500)
 	expect(there and (on_deck(side,1.5) or not onto),"up the stair to the walkway's lever: "+str(game.player.global_position))
 	return there
+
+## A walk on real keys and real ticks, with the aim and cues resting until it is over: working
+## them out beside the leg costs more than the walk.
+func walked(to: Vector3, ticks: int) -> bool:
+	game.set_process(false)
+	var there: bool=await driver.walk(to,ticks,.09,0)
+	game.set_process(true);await frames(6)
+	return there and game.player.is_on_floor()
 
 func on_deck(side: String, height: float) -> bool:
 	var at: Vector3=game.player.global_position
@@ -136,9 +145,7 @@ func throw_walkway(side: String, notch: int, label: String) -> bool:
 	var spec: Dictionary=rail.kit.specs[id]
 	await look_to(handle_frame(rail,id)*(Basis(Vector3.BACK,-deg_to_rad(float(spec.notches[notch].angle)))*Vector3(0,float(spec.length),0)),24)
 	await frames(24);await let_go()
-	for tick in 700:
-		if not rail.moving:break
-		await frames(1)
+	await travel(700,at_rest)
 	expect(rail.get("gallery_"+side)==float(notch),"%s: the walkway gets there (%.2f) %s"%[label,rail.get("gallery_"+side),rail.blocked_reason])
 	return rail.get("gallery_"+side)==float(notch)
 

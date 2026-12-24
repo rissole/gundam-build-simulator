@@ -14,25 +14,26 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | [CH1](CH1.md) how the chest is built, rig and controls | Build Sequence | done; user: "Chest build 1A, 2A". Last fixes `53908b6e` are covered by CH2's review | `c72aab3b` | |
 | [CH2](CH2.md) the chest from single pieces: frame, cockpit, seat, sticks, hatch and more | Build Sequence, with builders | running on `swarm/CH1` | | |
 | [BP1](BP1.md) heroic backpack | Look | user: "Backpack A", tall boosters; back vents dropped | `c8af872d` | |
-| [BP2](BP2.md) the tall boosters: fit, build, opening, controls | Build Sequence | review fixes being made | `843d9b89` | |
-| [BP3](BP3.md) the boosters from single pieces: engines, hinge frame, beam, tops | Build Sequence, with builders | packet written; the user's boosters page waits for it | | BP2 |
+| [BP2](BP2.md) the tall boosters: fit, build, opening, controls | Build Sequence | done: no crossings, 59 states without a dead end; last fixes covered by BP3's review | `a49d194d` | |
+| [BP3](BP3.md) the boosters from single pieces: engines, hinge frame, beam, tops | Build Sequence, with builders | running on `swarm/BP1`; the user's boosters page waits for it | | |
 | F3 [space study](F3-space.md) | Workshop | **on main** (batch 1) | `9a8e15c3` | |
 | F5 where the rest of the parts go | Workshop | closed: the user rejected refilling. Counts reused by F6 | `d44b95c0` | |
 | [F6](F6.md) room for the whole robot from the start | Workshop | [design](F6-storage.md) on main: the hall goes 12.8 m deeper through its back wall. Slice 1 reviewed as sound; fixes to the later armour rows not rechecked: review them again with slices 3 and 4, on T1's and BP1's sizes | `d2c94b42` | |
 | [F6b](F6b.md) aisles 1 and 5 go deep | Workshop | on main; full stage check green; two items to play (checklist) | `7062da78` | |
 | M1 leg model repairs | Modelling | accepted, tests green, on main (batch 2) | `7ccc05a0` | |
 | F4 which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` | `dfa6d8b6` | |
-| S1 shoulder centre 2.20 → 2.45 in five generators, one change | Integration | ready; starts after F6b merges, since it edits the same generators | | F6b |
+| [S1](S1.md) shoulder centre 2.20 → 2.45 in five generators, one change | Integration | on main (batch 6). Left: 0.25 m in `shoulder-and-upper-arm.md` 338, 694-695 and `workshop-reorganise-plan.md` 95 | `33871ddd` | |
+| [W1](W1.md) the workshop plan for the core, chest and boosters | **Astra**, for Workshop | running, sandbox on | | |
 | P1 power core: concept sheets | Look | approved by the user, except the rear door (P3) | `87ef52ff` | P3 turn 1, then a door picture |
 | P2 power core: build and controls | Build Sequence | approved by the user, except the rear door | on main | |
 | [P3](P3.md) core with a hinged pressure door | Build Sequence, Modelling | exporter, geometry and text fixes done, not yet reviewed (P4's reviewer covers them). **No Astra run yet:** P4 splits the parts first | `d293e15a` | |
 | [P4](P4.md) the core from single pieces: latch, heart, coils | Build Sequence, with builders | running on `swarm/P3` | | |
 | L2 turning the leg over | Integration | accepted, on main (batch 2); four small refusals go to L1b slice 2 | `a394415c` | |
 | [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | **on main** (batch 4), tests and stage sequence green. Leg build tables updated to match | `b9659a3b` | |
-| T2 the rear-up trip tests in half the time | Integration | green (81 s and 66 s on GitHub); in review | `3beb0e81` | |
+| T2 the rear-up trip tests in half the time | Integration | on main (80 s and 61 s on GitHub) | `9e9f8582` | |
 | T3 `stage_fixtures` (145 to 167 s) and `leg_turnover_input_test` (129 s) near the 180 s limit | Integration | not started; keep one case working the strokes at real speed | | T2 |
 | F7 working out the aim costs about 14 to 16 ms a frame on the walkway deck beside the leg (busy Mac), nearly a whole 60 FPS frame | Integration | not started; measure on a quiet Mac first | | F6b |
-| [L4](L4.md) knee cylinders on the bench, pinned into the leg | Integration | plan accepted for order and measurements; its bundled hardware rejected: all 34 pieces a cylinder are fitted. Slice 1 after F6b merges | `84d55b9b` | F6b |
+| [L4](L4.md) knee cylinders on the bench, pinned into the leg | Integration | slice 1 (four brackets, 36 pieces, by hand) built, reviewed sound; a fresh lead merges main, fixes the geometry job and a slow test | `b23a144a` | |
 | L5–L9 | Integration | waiting | | L4, then the plan's order |
 
 ## Slots on this Mac
@@ -41,7 +42,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | --- | --- |
 | Blender (1) | free |
 | Godot (2; the user playing counts as one) | L3, F6b (one each) |
-| Astra (1) | free |
+| Astra (1) | W1 |
 
 ## Rulings
 
@@ -99,6 +100,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 - **Chest build answered** (user, 2026-12-25): "Chest build 1A, 2A", so the in-floor lift, its pit, the ride in and the second front rope row are approved. "make sure the chest frame and
   cockpit are constructed though - too boring if those are one piece. wasnt clear from the images if they are prefab pieces or built." **For every section:** big
   structures are built from parts, and each page says plainly what arrives ready-made.
+- **Astra takes more work** (user, 2026-12-25): "we still have heaps of astra usage [...] consider offloading one departments tasks to it - maybe workshop design?" Workshop's layout design and equipment models go to Astra;
+  a Claude agent writes the brief, reviews the result and builds it into the game. 2% of the week was used; no model run has been made in the swarm yet.
 - **Detail** (user, 2026-12-25): "the whole point of this game is building a mecha from a single nut and bolt where possible. engines and jets should be subassemblies [...] the pitch actuator is a good example. we need high high detail in the
   build sequence. update it and authorise it to create more builders for subassemblies." Standard: [build detail](../../build-detail.md). Build Sequence may create up to four `swarm-subassembly-builder` agents at once.
   My packets' "few loose bolts" and step limits (CH1, BP2) no longer count. L5's leg engines get the same treatment before they are built.
