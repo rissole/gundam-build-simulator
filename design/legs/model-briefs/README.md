@@ -12,10 +12,11 @@ is in the [build audit](../build-audit.md).
 | 3 | Spar LG-120-L, collar LG-125 ×2, carriers LG-240-L, LG-242-L, LG-244-L | LG-01, except LG-125: nothing | H01–H03, H08, S13; the thigh brackets then touch the spar | [Ready to run](03-spar.md) |
 | 4 | Knee cylinder pieces LG-341…344 and LG-347…354, brackets LG-345-A/-B and LG-346-A/-B, pins LG-P95280 ×4, keepers LG-K95 ×4 | Whole cylinder and brackets: LG-01. Pieces and pins: nothing | Bench cylinder steps, K01–K10, A00 | [Ready to run](04-knee-cylinders.md) |
 | 5 | Thruster pieces LG-451…455-B (two units); rings LG-441 ×2 with raised bolt seats | Whole engine: LG-01. Pieces: nothing | Bench thruster steps, E01–E06 | [Ready to run](05-thrusters.md) |
-| 6 | Services: LG-250-L, LG-255, LG-256 ×2, LG-230, LG-500…506, LG-510…513, LG-520 ×3, LG-521 ×4 | LG-250, LG-255 and LG-230: LG-01, in the wrong place. Rest: nothing | S05, H04, H05, C04, V01–V13, E03, E06 | To write |
+| 6a | Thigh services and knee crossover: LG-250-L, LG-255, LG-256 ×2, LG-230, LG-500…505, LG-510, LG-511, LG-520 ×3 | LG-250, LG-255 and LG-230: LG-01, in the wrong place. Rest: nothing | H04, H05, C04, V01–V10, V12 | [Ready to run](06a-thigh-services.md) |
+| 6b | Shin services: LG-513, LG-512, LG-521 ×4, LG-506-A/-B | Nothing | S05, V11, V13, V14, E03, E06 | To write |
 
 The right leg mirrors the left models, so it needs part numbers but no new run.
-Briefs 1–3 also drill the shin, cradle and spar for brief 6. Brief 4 drills
+Briefs 1–3 also drill the shin, cradle and spar for briefs 6a and 6b. Brief 4 drills
 the knee cylinder brackets' holes in the shin and spar, with a script that later runs on their own files; brief 5 raises the ring bolt seats the same way.
 Briefs 2 and 3 don't depend on each other; brief 2 uses the finished shin.
 

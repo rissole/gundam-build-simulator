@@ -6,7 +6,7 @@ played. Audited 2026-12-24 against main at 2c833ea, from the accepted GLBs in
 Armour comes first because it is being built now; the other stages follow. The
 [turnover](turnover.md) and the [build slices](build-slices.md) have their own pages.
 
-**Totals, 114 steps:** 14 play today (S01 and S13 with stand-in models); 29 have their
+**Totals, 115 steps:** 14 play today (S01 and S13 with stand-in models); 29 have their
 models and need only game work; 4 are on the armour builder's branch; 59 need a model first; 5 need rig work (T01–T04,
 A00); 3 are rig motions that already work (D01–D03).
 
@@ -54,18 +54,18 @@ second covers the cradle.
 | S01 shin | LG-100-L | LG-01: brief 1 | Trip works; F9. The game's stand-in plays today |
 | S02 | H-36090, W-36 | The foot's stand-ins; take both from the hardware kit | Works |
 | S03, S04, S12, S15 | – | – | Work today; braces F2 |
-| S05 socket | LG-513 | Nothing: brief 6 | No slot. From the floor or walkway, roll 0 |
+| S05 socket | LG-513 | Nothing: brief 6b | No slot. From the floor or walkway, roll 0 |
 | S06–S11, S14 | Plug, bearings, spacers, fork, axle, cap, bolts | Accepted | Work today; S10 gains the hand ram |
-| V11, V13 shin harness | LG-512, LG-521 ×4 | Nothing: brief 6 | Moved to roll 0 (F12); V13 uses the clatter bar |
+| V11, V13 shin harness | LG-512, LG-521 ×4 | Nothing: brief 6b | Moved to roll 0 (F12); V13 uses the clatter bar |
 | S13 spar | LG-120-L | LG-01: brief 3 | Trip works; F10. The game's stand-in plays today |
 | S16 | LG-155 ×2; H-24070, W-24 ×4 | Accepted, knee-left | No slot. Ready to build |
 | H01–H03 | LG-125 ×2, LG-240-L, LG-242-L | LG-125 nothing, the rest LG-01: brief 3 | Roll 0, in reach |
-| H04, H05 | LG-250-L, LG-255, LG-256 ×2 | LG-01 in the wrong place; LG-256 nothing: brief 6 | Roll 0, in reach |
+| H04, H05 | LG-250-L, LG-255, LG-256 ×2 | LG-01 in the wrong place; LG-256 nothing: brief 6a | Roll 0, in reach |
 | H08 | LG-244-L | LG-01: brief 3 | Roll 180, in reach |
-| C01–C05 | LG-440, 442, 444 ×2, LG-505 | LG-440 LG-01, the rest nothing: briefs 2 and 6 | Needs the turnover; new ridden trip and place for C01 |
+| C01–C05 | LG-440, 442, 444 ×2, LG-505 | LG-440 LG-01, the rest nothing: briefs 2 and 6a | Needs the turnover; new ridden trip and place for C01 |
 | K01–K10 | LG-345/346-A/-B, LG-340 ×2, LG-P95280 ×4, LG-K95 ×4 | LG-01 or nothing: brief 4 | Needs the turnover; carried by hand |
-| V01–V10, V12 | LG-500…506, 510, 511, 520 ×3, LG-230 | Nothing, except LG-230: brief 6 | Needs the turnover |
-| E01–E06 | LG-450 ×2, LG-506-A/-B | Briefs 5 and 6 | Needs the turnover; carried by hand |
+| V01–V10, V12, V14 | LG-500…504, 510, 511, 520 ×3, LG-230; V14 LG-506-B | Nothing, except LG-230: brief 6a; V14: brief 6b | Needs the turnover |
+| E01–E06 | LG-450 ×2, LG-506-A/-B | Briefs 5 and 6b | Needs the turnover; carried by hand |
 | D01–D03 | – | – | Work today |
 
 None of these parts has storage or a manual page unless the table says it plays
@@ -145,8 +145,8 @@ today, and none has a right-hand number (F7).
 - **F17: the hip's movement sweeps the inner front of the neck.** Swept through its full
   range, the LG-242-L cylinder reaches in to X +0.145 at the service arm's height, where
   the arm stood. Brief 3 moves the arm and LG-250-L to X -0.230…+0.070. The U-loop must
-  now cross in front of that sweep to reach the hip's mate at X +0.146…+0.494; brief 6
-  settles its route.
+  now cross in front of that sweep to reach the hip's mate at X +0.146…+0.494; F25
+  settles its length.
 - **F18: the lug ears are trimmed to 42 mm radius beside the cylinder eye,** 52 mm on their
   outer half, for the same reason. That leaves 11 and 21 mm of metal round the pin hole.
 - **F19: the knee cylinders drop straight in along -Y.** With the eyes at (Y -0.560,
@@ -161,7 +161,7 @@ today, and none has a right-hand number (F7).
   LG-453 ×4, LG-455-A ×4 and LG-455-B ×4 per leg. The lower engine is the same unit
   turned 180° in its seat, so its hose ports face the foot; the upper engine's face the
   knee. The lower port mouths can't be seen from the HIGH walkways; a hose end 0.10 m out
-  can, from 6 of the 34 places in reach. Brief 6 must bring the hose ends out that far.
+  can, from 6 of the 34 places in reach. F24 settles it.
 - **F22: the ring bolts were hidden, so their seats rise and the hanger rails wait.** With
   the seats of brief 2 (w 0.080), the cradle's side columns hide the lower three bolts of
   each ring from every walkway eye, and the hanger rails hide the lower engine's top one.
@@ -169,3 +169,18 @@ today, and none has a right-hand number (F7).
   nothing. Brief 5 raises the seats 35 mm on bosses (w 0.115), takes the leg's own
   LG-H24100 bolt instead of H-24070, and C05 now follows E05. All twelve heads are then
   in sight and in reach, 1.57–2.00 m from the nearest eye that sees them.
+- **F23: the knee crossovers fold into an S.** Hoses hung straight down behind the knee crimp
+  under 10 mm radius at 75°, or meet the shroud. With both ends facing sideways and 1.78 m of
+  hose, LG-504 and LG-511 stay at 0.126 m radius or more, 5 mm apart, touching nothing from 0
+  to 75° in 0.5° steps. This is calculated geometry, not a hose simulation.
+- **F24: the lower engine's hoses go in before the engines** (new step V14). LG-506-B is fed
+  down behind the shin and its end block parks 0.08 m below the ports. E06 then pushes
+  it up by a grip 0.10 m out, in sight from 14 of 30 eyes in reach. The ports stay hidden.
+- **F25: the U-loop is 1.45 m, not 0.95.** The hip notes drew the leg's block straight below
+  the hip's. The parts now stand 0.40 m apart sideways, 0.857 m plug to plug, and hip travel
+  stretches that to 1.10 m. The hip's own parts don't change; its notes need the new length.
+- **F26: the service block is out of reach at roll 180.** Its five pipes are now part of
+  LG-250-L and end on the spar's inner side, where V02, V05 and V06 join them (52 of 52 eyes
+  in reach). The cable guard waits for V10 and V12, and takes a longer bolt, LG-H12230.
+- **F27: two joints have few places to stand.** The cylinder sensor plugs show from 25 of
+  78 eyes and the upper igniter from 26 of 90, both only by a grip 0.10 m long or more.

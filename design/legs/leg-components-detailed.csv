@@ -113,7 +113,7 @@ LG-521,Two-way run clamp,services,service,4,no,gunmetal,hidden,provisional 2026-
 H-12030,M12x30 bolt (two-way clamps),services,hardware,4,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#shin-and-calf-refinement
 W-12,M12 washer (two-way clamps),services,hardware,4,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#shin-and-calf-refinement
 LG-230,Rear service channel cable guard,services,service,1,no,gunmetal,gap,modelled (LG-01-3D-01); position provisional pending spar run,thigh-and-hip.md#thigh
-H-12040,M12x40 bolt (cable guard),services,hardware,6,no,steel,gap,provisional 2026-12-20,thigh-and-hip.md#thigh
+LG-H12230,M12x230 bolt (cable guard),services,hardware,6,no,steel,gap,provisional 2026-12-20,thigh-and-hip.md#thigh
 W-12,M12 washer (cable guard),services,hardware,6,no,steel,gap,provisional 2026-12-20,thigh-and-hip.md#thigh
 LG-200,Thigh front plate,thigh-armor,armor,1,no,off-white,exposed,modelled (LG-01-3D-02),thigh-and-hip.md#thigh
 LG-210-L,Thigh outer side plate,thigh-armor,armor,1,yes,off-white,exposed,modelled (LG-01-3D-02),thigh-and-hip.md#thigh

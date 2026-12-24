@@ -166,7 +166,7 @@ angles, force/pressure sizing and continuously swept solids remain later checks.
 
 The leg-side power/data and hydraulic dry-break block is centred
 `(s×.78,+.60,8.35)`, facing +Y, with .18 forward withdrawal/R.10 hand space.
-The hip assembly mate is at `(s×.78,+.70,9.05)`. A leg-owned .95-free-length protected
+The hip assembly mate is at `(s×.78,+.70,9.05)`. A leg-owned protected (1.45 long, [F25](build-audit.md))
 U-loop, minimum bend radius .12, follows the front-inner channel and clips to
 the spar before thigh armor. It does not share a pin tube, cross the ring or
 route across the gap into the opposite leg. Existing ankle harness ownership is

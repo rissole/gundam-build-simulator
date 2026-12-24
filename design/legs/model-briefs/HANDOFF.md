@@ -1,43 +1,41 @@
-# Handoff: leg model briefs 4–6
+# Handoff: leg model brief 6b
 
-Delete this file once briefs 4, 5 and 6 are accepted. Base commit: the one that adds it.
+Delete this file once briefs 6a and 6b are accepted.
 
 ## State
 
-- **Step list:** 114 steps, 629 objects, checker passes. Edit `gen_leg_steps.py`, never the CSVs.
-- **Brief 4:** being modelled. Its cylinders stand straight while the sheet's lean outwards.
-- **Brief 5:** ready to run once brief 4's `knee-drive.blend` is accepted. Both fit checks, both exports, paths, tool space and knee bend pass on the mock-up.
-- **Brief 6:** not written. Only routes were tried.
+- **Step list:** 115 steps, 629 objects, checker passes. Edit `gen_leg_steps.py`, never the CSVs.
+- **Briefs 1–5:** modelled. **Brief 6a:** ready to run.
+- **Brief 6b:** not written. Parts: LG-513, LG-512, LG-521 ×4, LG-506-A, LG-506-B and their
+  bolts. Steps S05, S06, V11, V13, V14, E03, E06.
 
-## Next
+## For 6b
 
-**Brief 6,** then the final report. Fastener numbers start at H-12030__023, H-12040__037, W-12__061. H-24070__009–020 stay unused, so later numbers don't move. Hose ends must stand 0.10 m out of the lower engine's ports to be seen. Ask the user, through the coordinator, whether the lift chain may also raise the leg (recommend yes; see `../turnover.md`).
+- Centre lines are in `models/leg-3d03/src/service_routes.py`: `512`, `512x` (crossover branch, to
+  LG-505's turret), `ignL`, `ignU`, `506A1/2`, `506B1/2`. All clear of the finished parts at
+  0° bend; everything here is fixed to the shin. `512` passes LG-100 with 5 mm.
+- LG-506-B ends in one rigid block: two noses 0.10 m long into the ports, a grip at 0.38–0.47 m
+  from the unit's axis, an igniter contact between them (unit s 0, w -0.205) and a socket on
+  its +X end for the `ignL` plug. Seen from 14 of 30 eyes. It parks 0.08 m down its axis (clear).
+- The hoses go in by feeding down from the open knee: 0.045 m clear all round. Straight in along
+  -Y the cradle's cross tie stops them, so V14 comes before both engines.
+- LG-506-A: the collar 0.36 m from the axis shows from 21 of 87 eyes; it comes off along
+  (0, -0.208, 0.978). The upper igniter plug needs a 0.10 m grip (26 of 90).
+- LG-512 comes off clear along +X, -Y or between them.
+- Shin holes, already drilled: `01-shin-and-calf-stays.md`, "Socket land" and "Harness clamp
+  lands". The harness runs 30 mm to one side of the clamp holes. LG-513: `README.md`.
+- Fasteners from H-12030__033, W-12__085. LG-505's ports for 6b are in 6a's LG-505 row.
 
-## Decisions
+## Not proven
 
-- The lower knee brackets go on at 45°, from behind and outside, after the cradle; clear from 30° to 60°. No shape, part or step-order change.
-- One cylinder model fits both sides: cylinder 2 is cylinder 1 turned 180° about its axis, so keep it symmetric front to rear.
-- Eye pin LG-P95280, not P95400: 400 mm would run into the knee guards.
-- The rod's lock-collar arm sits outside the gland's radius (out 0.093–0.115), so the index rail stays on while the knee bends.
-- Brief 6 routes that tested clear, all Ø20–26 mm: LG-501 leaves the block forwards, passes the clamp at (0.441, 0.17, 7.05), turns the rear inner corner and enters LG-500's +X end at Z 7.046/7.074. LG-503 and LG-510 go round at Z 7.82–7.87 by the clamp at (0.321, 0.03, 7.90), down behind LG-242, then by the rear clamp at Z 7.13 to the channel at Y -0.452. They used the old cylinders and lower ports, so retest.
-- Ring bolts: seats raised to w 0.115 on bosses, LG-H24100 bolts, hanger rails (C05) after E05. Above w 0.115 the bosses stop the V-band closing; below 0.10 the cradle hides the heads. F22 has the comparison.
-- Rigid lines come off along +X, so they must stop above the cylinder tops (now about Z 6.66).
-- The cable guard goes on after V10 and V12, or it hides their joints. Not yet in the step list.
-- LG-505 must stay under Z 4.529 behind Y -0.825, where the shroud is. Shin clamp holes are at the land centres, so the harness runs 30 mm to one side.
-- LG-200 is at Y 0.92–0.95 in front of LG-250, so the coupled U-loop stays behind Y 0.89 below Z 8.45. Its length came out near 1.45 m against the 0.95 m in the hip notes: unresolved.
+- Sight and reach at roll 0 (S05, S06, V11, V13, H04, H05). H04, H05 and the two upper shin clamps
+  pass with the roll-180 eyes mirrored; the socket, plug and two lower clamps are out of reach
+  from there and need eyes from the game with the leg lowered: change the pose in `eyes.gd`.
+- LG-255 coupled, over the hip's travel, against the hip's guards.
+- Clamps, blocks and guard were tested as boxes; pipes one at a time, not past each other.
 
-## Dead ends
+## Scripts
 
-- Eyes at Y -0.500, Z 6.400/4.300: only 50° of bend and a move under the crown.
-- A closed band or V-band can't pass the bell.
-- `fit_check.py` without `hosts` misses the drilled shin and spar.
-
-## Scripts to reuse
-
-In `/private/tmp/claude-501/s/291210374913/scratchpad/v2/`, run from its `repo/` folder: `knee.py` (builds the brief 4 mock-up), `run5.sh` (all its checks), `unit.py` (drop and bend), `run.py` and `r2.py` (hose routes and clearances). `k_probe.gd`, one folder up, measures reach. In `../brief4/`: `run6.sh` (every brief 4 check and export), `room.py` (wrench room, pin paths), `eyes.gd` then `sight.py` (reach and sight past the leg's own parts). In `../brief5/`, from its `repo/`: `mock.py` (both engines, raised rings), `run.sh` (every brief 5 check and export), `final.py` (sight). `brief4/eyes.json` also holds eyes at |X| < 0.8 that aren't on a walkway: leave them out. Copies of all: `~/.cache/gundam-tools/leg-mockups/`.
-
-## Read
-
-- This folder: `04-knee-cylinders.md`, `05-thrusters.md`, all; `03-spar.md`, the table under "Spar LG-120-L"; `01-shin-and-calf-stays.md` lines 60–80; `README.md`.
-- `design/game/build-checks/gen_leg_steps.py` lines 45–150 and 220–305; `check_leg_steps.py` lines 100–190.
-- `design/legs/build-audit.md` lines 130–170.
+`~/.cache/gundam-tools/leg-mockups/brief6/`: `b.sh` runs one in Blender (set its two paths);
+`all2.py` clearances, bend, paths and sight; `box.py` blocks; `br.py` sensor branches; `scn.py`
+the scene and `seen()`. `../brief4/eyes.gd` makes eyes, `../brief5/eyes.json` holds roll 180's.

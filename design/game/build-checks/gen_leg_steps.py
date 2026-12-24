@@ -142,7 +142,7 @@ ROWS = [
     ("H-12030", "M12x30 bolt (two-way clamps)", "services", "hardware", 4, "no", "steel", "hidden", P, SC + "#shin-and-calf-refinement"),
     ("W-12", "M12 washer (two-way clamps)", "services", "hardware", 4, "no", "steel", "hidden", P, SC + "#shin-and-calf-refinement"),
     ("LG-230", "Rear service channel cable guard", "services", "service", 1, "no", "gunmetal", "gap", M1 + "; position provisional pending spar run", TH + "#thigh"),
-    ("H-12040", "M12x40 bolt (cable guard)", "services", "hardware", 6, "no", "steel", "gap", P, TH + "#thigh"),
+    ("LG-H12230", "M12x230 bolt (cable guard)", "services", "hardware", 6, "no", "steel", "gap", P, TH + "#thigh"),
     ("W-12", "M12 washer (cable guard)", "services", "hardware", 6, "no", "steel", "gap", P, TH + "#thigh"),
     # ---- thigh armour (LG-01-3D-02)
     ("LG-200", "Thigh front plate", "thigh-armor", "armor", 1, "no", "off-white", "exposed", M2, TH + "#thigh"),
@@ -260,7 +260,7 @@ st("S16", "skeleton", R0, "knee-joint", "bolt", "LG-155x2", "H-24070x4;W-24x4", 
 st("H01", "hip end", R0, "thigh-frame", "bolt", "LG-125x2", "H-24070x4;W-24x4", "torque wrench M24", "-X and +X (split bolts)", "S13", "", "Neck collar halves over the key flat; one tongue each side. Identical halves, the second turned 180 deg.")
 st("H02", "hip end", R0, "thigh-frame", "bolt", "LG-240-Lx1", "LG-H24100x2;W-24x2", "torque wrench M24", "-X", "S13", "", "Outer-front lug carrier on its keyed saddle.")
 st("H03", "hip end", R0, "thigh-frame", "bolt", "LG-242-Lx1", "LG-H24100x2;W-24x2", "torque wrench M24", "+X", "S13", "", "Inner-front lug carrier.")
-st("H04", "hip end", R0, "services", "bolt", "LG-250-Lx1", "H-24070x4;W-24x4", "torque wrench M24", "+Y (front up)", "S13", "", "Service block on the spar's service arm in front of the neck, ports +Y, clear of LG-242's cylinder (model brief 3).")
+st("H04", "hip end", R0, "services", "bolt", "LG-250-Lx1", "H-24070x4;W-24x4", "torque wrench M24", "+Y (front up)", "S13", "", "Service block on the spar's service arm in front of the neck, ports +Y, clear of LG-242's cylinder (model brief 3). Its five pipes are part of it and end on the spar's inner side.")
 st("H05", "hip end", R0, "services", "connect", "LG-255x1;LG-256x2", "H-12030x4;W-12x4", "torque wrench M12", "+Y and +X", "H04", "", "U-loop: leg end into the block, clipped along the front-inner channel; free end parked in the upper clip. The hip manual couples it at the gantry (HL-17).")
 # ---- turnover guidance: roll state is an access condition, not a prerequisite
 st("T01", "turnover", "leg rig", "rig", "engage", "", "", "hip clamp wheel, leg clamp handle, lift chain, roll ring, walkway levers", "-", "S03;S04;S12;S15;foot:T05", "", "Guidance, roll cycle out: headstock grip (lined cup on the ball band), clamps RELEASE (pins out, noses in, struts fold along the beam), LIFT 1.25 m, ROLL to 180 (rear up), galleries HIGH. Needs the foot rig gone, the tailstock on the pallet and every brace on, ankle braces included: the bare leg hangs between the heads.")
@@ -282,25 +282,26 @@ st("K08", "knee cylinders", R180, "knee-drive", "place", "LG-340x1", "", "two-ha
 st("K09", "knee cylinders", R180, "knee-drive", "pin", "", "LG-P95280x1;LG-K95x1;H-12030x1;W-12x1", "pin driver", "+X inboard", "K08", "", "Lower eye pin and keeper.")
 st("K10", "knee cylinders", R180, "knee-drive", "pin", "", "LG-P95280x1;LG-K95x1;H-12030x1;W-12x1", "pin driver", "+X inboard", "K08", "thigh_frame", "Upper eye pin and keeper.")
 # ---- services (roll 180; runs pass round the inner side)
-PROV = " The run goes down the front-inner side, round the inner side and into the rear channel, clear of the hip cylinders (model brief 3)."
-st("V01", "services", R180, "services", "bolt", "LG-500x1", "H-12040x4;W-12x4", "torque wrench M12", "-Y", "S14", "", "Knee manifold in the rear channel." + PROV)
+PROV = " It joins the service block's own pipe on the spar's inner side, because the block itself is out of reach at roll 180 (model brief 6a)."
+st("V01", "services", R180, "services", "bolt", "LG-500x1", "H-12040x4;W-12x4", "torque wrench M12", "-Y", "S14", "", "Knee manifold in the rear channel.")
 st("V02", "services", R180, "services", "connect", "LG-501-Lx1", "", "spanner", "+X then -Y (round the inner side)", "V01;H04", "", "Rigid hydraulic pair: service block to manifold." + PROV)
 st("V03", "services", R180, "services", "connect", "LG-502x1", "", "spanner", "-Y", "V01;K05", "", "Hose pair: manifold to the outer cylinder's valve block.")
 st("V04", "services", R180, "services", "connect", "LG-502x1", "", "spanner", "-Y", "V01;K08", "", "Hose pair: manifold to the inner cylinder's valve block.")
 st("V05", "services", R180, "services", "connect", "LG-503-Lx1", "", "spanner", "+X then -Y", "H04", "", "Rigid propellant pair: service block (new propellant dry-break) to the knee." + PROV)
 st("V06", "services", R180, "services", "connect", "LG-510x1", "", "hand", "+X then -Y", "H04", "", "Thigh harness: service block to the knee." + PROV)
 st("V07", "services", R180, "services", "connect", "", "", "hand", "-Y", "V06;K05;K08", "", "Plug both cylinder sensor leads into the harness branches.")
-st("V08", "services", R180, "services", "bolt", "LG-520x3", "H-12030x6;W-12x6", "torque wrench M12", "-Y and +X", "V02;V05;V06", "", "Three six-way clamp blocks over the six runs." + PROV)
-st("V09", "services", R180, "services", "bolt", "LG-230x1", "H-12040x6;W-12x6", "torque wrench M12", "-Y", "V08", "thigh_services", "Cable guard over the channel, shortened to Z 6.10-7.12 to clear LG-244's cylinder (model brief 3).")
+st("V08", "services", R180, "services", "bolt", "LG-520x3", "H-12030x6;W-12x6", "torque wrench M12", "-Y and +X", "V02;V05;V06", "", "Three six-way clamp blocks over the six runs: two on the spar's inner side, one at the rear.")
 st("V10", "services", R180, "services", "connect", "LG-504x1", "", "spanner", "-Y", "V05;C04", "", "Crossover feed loop across the open rear knee to the feed manifold.")
 st("V12", "services", R180, "services", "connect", "LG-511x1", "", "hand", "-Y", "V06;V11", "", "Crossover harness across the open rear knee.")
+st("V09", "services", R180, "services", "bolt", "LG-230x1", "LG-H12230x6;W-12x6", "torque wrench M12", "-Y", "V08;V10;V12;V07", "thigh_services", "Cable guard over the channel, shortened to Z 6.10-7.12 to clear LG-244's cylinder. After the crossovers: before them, it hides their upper joints.")
+st("V14", "services", R180, "services", "connect", "LG-506-Bx1", "", "spanner", "-Z (fed down behind the shin)", "C04", "", "Lower feed hoses, fitted before either engine: fed down between shin and cradle, joined to the feed manifold, the free coupling block parked just below the lower seat.")
 # ---- engines (roll 180)
-st("E01", "engines", R180, "thruster-cradle", "place", "LG-450x1", "", "two-hand carry", "-Y (lowered into seat)", "B13;C03;C04;K05;K08;V10", "", "Either ready unit into the upper seat, once both cylinder bodies are in. Carried up from its bench with its retaining ring already on. Gravity holds it at roll 180.")
+st("E01", "engines", R180, "thruster-cradle", "place", "LG-450x1", "", "two-hand carry", "-Y (lowered into seat)", "B13;C03;C04;K05;K08;V10;V14", "", "Either ready unit into the upper seat, once both cylinder bodies are in. Carried up from its bench with its retaining ring already on. Gravity holds it at roll 180.")
 st("E02", "engines", R180, "thruster-cradle", "bolt", "", "LG-H24100x6;W-24x6", "torque wrench M24", "-Y", "E01", "", "Six bolts through the ring that came on the engine. The heads stand on tall bosses, above the cradle's side columns, so all six are in sight from the walkways. The rear collar band leaves each bolt 0.48 m of straight travel.")
 st("E03", "engines", R180, "services", "connect", "LG-506-Ax1", "", "spanner", "-Y", "E02;V11", "", "Upper feed hoses to the valve block, whose ports face the knee; plug the upper igniter branch.")
-st("E04", "engines", R180, "thruster-cradle", "place", "LG-450x1", "", "two-hand carry", "-Y (lowered into seat)", "B13;C03;C04;V10", "", "The other unit into the lower seat, turned 180° so its ports face the foot. Carried up from its bench with its retaining ring already on. Gravity holds it at roll 180.")
+st("E04", "engines", R180, "thruster-cradle", "place", "LG-450x1", "", "two-hand carry", "-Y (lowered into seat)", "B13;C03;C04;V10;V14", "", "The other unit into the lower seat, turned 180° so its ports face the foot. Carried up from its bench with its retaining ring already on. Gravity holds it at roll 180.")
 st("E05", "engines", R180, "thruster-cradle", "bolt", "", "LG-H24100x6;W-24x6", "torque wrench M24", "-Y", "E04", "", "Six bolts through the ring that came on the engine. The heads stand on tall bosses, above the cradle's side columns, so all six are in sight from the walkways. The rear collar band leaves each bolt 0.48 m of straight travel.")
-st("E06", "engines", R180, "services", "connect", "LG-506-Bx1", "", "spanner", "-Y", "E05;V11", "", "Lower feed hoses to the valve block, whose ports face the foot; plug the lower igniter branch.")
+st("E06", "engines", R180, "services", "connect", "", "", "hand", "+Z (pushed up from below)", "E05;V11;V14", "", "Push the parked coupling block up onto the lower engine's ports, which face the foot and can't be seen; its grip stands 0.10 m out, in sight. Then plug the lower igniter branch into the block.")
 st("C05", "engines", R180, "thruster-cradle", "bolt", "LG-444x2", "H-24090x4;W-24x4", "torque wrench M24", "-Y", "C02;E02;E05", "calf_internal", "Both shroud hanger rails, two bolts each. After the engines: before them, the rails hide the lower engine's ring bolts.")
 # ---- armour, first rear visit (roll 180)
 st("A01", "armour", R180, "thigh-armor", "bolt", "LG-270-Lx1", "H-24090x2;W-24x2", "torque wrench M24", "-Y", "V09", "", "Outer rear stay beside the channel." + PEND_REAR)

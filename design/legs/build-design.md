@@ -7,8 +7,8 @@ How the left leg, from hip ball to ankle flange, is built on the leg rig for the
 
 | File | Contents |
 | --- | --- |
-| [leg-components-detailed.csv](leg-components-detailed.csv) | 170 rows, 101 part numbers, **629 physical objects** per leg (492 bolts and washers). Also 2 prepared knee cylinders and 2 prepared thruster units. Supersedes [leg-components.csv](leg-components.csv) (41 rows) for builds |
-| [build-steps.csv](build-steps.csv) | **114 steps**: prerequisites, station, tool, access direction and merge closures. Installs every leg object once. Steps from other manuals are referenced as `foot:T04` or `hip:HL-18` and never copied |
+| [leg-components-detailed.csv](leg-components-detailed.csv) | 170 rows, 102 part numbers, **629 physical objects** per leg (492 bolts and washers). Also 2 prepared knee cylinders and 2 prepared thruster units. Supersedes [leg-components.csv](leg-components.csv) (41 rows) for builds |
+| [build-steps.csv](build-steps.csv) | **115 steps**: prerequisites, station, tool, access direction and merge closures. Installs every leg object once. Steps from other manuals are referenced as `foot:T04` or `hip:HL-18` and never copied |
 | [build-audit.md](build-audit.md) | What each step still lacks in the game: models, rig, stores (armour first) |
 | [turnover.md](turnover.md) | The leg turnover: controls, measured stands, views and reach |
 | [build-slices.md](build-slices.md) | The order to build the leg in the game |
@@ -356,7 +356,7 @@ other render hiding applies.
 
 ## Pacing
 
-Per leg: 114 steps, 629 objects, 13 ridden crane trips and 4 rolls. The bench has
+Per leg: 115 steps, 629 objects, 13 ridden crane trips and 4 rolls. The bench has
 7 + 6 pages. The ridden trips are:
 
 - S01 shin, S09 fork, S13 spar and C01 cradle;
