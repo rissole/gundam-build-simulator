@@ -183,9 +183,10 @@ func hip_end() -> bool:
 	for sid in LUG_FIRST:
 		var refused: String=game.model.placement_error(LEG,sid,game.model.definitions.assemblies[LEG].slots[sid].pose_source)
 		expect(refused==LUG_FIRST[sid],"the stay that covers a lug's bolts waits for it: "+refused)
-	expect(rail_refuses("Fit the outer hip lug first."),"the leg can't leave the rig without its hip end")
+	expect(rail_refuses("Fit the neck collar half first."),"the leg can't leave the rig without its hip end")
 	for page in [["collar_1","collar_2"],["outer_lug"],["inner_lug"]]:
 		expect(asks(page[0])=="fit","the manual asks for "+str(page)+": "+asks(page[0]))
+		if page==["inner_lug"]:expect(rail_refuses("Fit the inner hip lug first."),"the foot clamp names the part the inner lug's page asks for")
 		for sid in page:
 			game.components.collect(HIP[sid][0]);await frames(4)
 			if not await fit(sid,30):return false

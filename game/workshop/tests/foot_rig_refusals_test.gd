@@ -98,7 +98,7 @@ func judge(at: String) -> void:
 		var named: Array=NAMED.filter(func(n):return reason.begins_with(n[0]))
 		if named.is_empty():
 			# The leg rig names the part an unfinished leg waits for.
-			if reason in ["left_leg","right_leg"].map(func(leg):return game.model.finish_first(leg,"structural_ready")):continue
+			if reason==game.model.finish_first(rail.active_assembly,"structural_ready"):continue
 			if reason not in WORK and who not in CRANE and not who.begins_with(CRADLE):_fault("%s says \"%s\", which this test does not know"%[who,reason],at)
 			continue
 		var machine: Node=game.equipment.get_equipment(named[0][1])

@@ -39,5 +39,4 @@ anything at roll 180.
 
 `author_leg_armour.py`; `author_workshop_blockout.py` 1699–1760 and 214–256; `workshop_zones.py` 305–320;
 `author_visual_models.py` 86–123 and 440–500; `tests/kit/gantry_plates.gd`; `leg_armour_input_test.gd`.
-Probes, if still there: `/private/tmp/claude-501/s/676055554323/scratchpad/L1/` (`dump.py`, `probe.gd`, `probe2.gd`).
-In them, walking places named `AnimatableBody3D` are the leg itself, not floors.
+In probes, walking places named `AnimatableBody3D` are the leg itself, not floors.

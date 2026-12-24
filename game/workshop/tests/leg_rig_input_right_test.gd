@@ -43,7 +43,7 @@ func run() -> void:
 	# themselves (clamp_beams_return_test).
 	var jig=game.equipment.get_equipment("foot_jig")
 	expect(stages.settle(jig).is_empty() and jig.beams_stop()=="down","the clamp beams lie down again")
-	await refused(rail,"tailstock",game.model.finish_first("right_leg","structural_ready"),"right mid-build: the foot clamp")
+	await refused(rail,"tailstock","Seat the detachable knee fork with the crane.","right mid-build: the foot clamp")
 	await refused(carrier,"kit:up","Leave the pallet on the foot clamp.","right mid-build: foot rig lift")
 	for task in ["right_fork","right_spar"]:
 		if not supply_member("right_leg",task):finish("LEG_RIG_INPUT_RIGHT");return
