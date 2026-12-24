@@ -283,7 +283,7 @@ func run() -> void:
 	look_clear(game,jig,"with the drives and wiring in")
 	expect(game.model.assemblies.forefoot.parent=="foot" and game.model.assemblies.roll_drive.parent=="foot" and game.model.assemblies.toe_drive.parent=="foot" and game.model.assemblies.junction_box.parent=="foot","the carriage joined the forefoot and every bench interlude mounted")
 	expect(jig.carriage_stop()=="stow" and not jig.toe_clamp_closed and jig.prop_stop()=="retracted","the carriage stowed open and the prop retracted")
-	expect(game.equipment.slot_state_error("foot","FA-402__001")=="Open the rear clamps first.","armour waits for the rear clamps to open")
+	expect(game.equipment.slot_state_error("foot","FA-402__001")=="Fit all six sole pads first.","armour waits for the rear clamps, and names what they wait for: "+game.equipment.slot_state_error("foot","FA-402__001"))
 	expect(stages.stage_errors("foot_sole").is_empty(),"the sole stage starts "+str(stages.stage_errors("foot_sole")))
 	# The sole stage, step by step, with the sole support's rise pausing for whoever stands over its pit.
 	expect(stages.jog(jig,"roll+").is_empty() and stages._foot_fill("foot",["P"]).is_empty() and stages.jog(jig,"roll-").is_empty(),"the foot rolls for its sole pads and back")

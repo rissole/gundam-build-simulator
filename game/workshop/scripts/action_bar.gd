@@ -6,7 +6,7 @@ const Marker = preload("res://scripts/manual_cue_marker.gd")
 const PULSE_SECONDS = .6
 var hud: CanvasLayer
 var action_bar: HBoxContainer
-## One {card, model, count, id, variant, kind} per pocket, in key order 1–0.
+## One {card, model, count, id, variant, pointer, kind} per pocket, in key order 1–0.
 var action_slots: Array[Dictionary] = []
 ## The kind whose card the manual marks: the part that goes in next while
 ## another pocket is selected (manual_placement_guidance.gd next_pocket()).
@@ -66,7 +66,12 @@ func build(root: Control) -> void:
 		variant_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		content.add_child(variant_label)
 		variant_label.size = Vector2(66,0)
-		action_slots.append({"card":card,"model":texture,"count":count,"id":id_label,"variant":variant_label,"kind":""})
+		var pointer = Polygon2D.new()
+		pointer.polygon = PackedVector2Array([Vector2(25,-14),Vector2(47,-14),Vector2(36,-3)])
+		pointer.color = Marker.AMBER
+		pointer.hide()
+		card.add_child(pointer)
+		action_slots.append({"card":card,"model":texture,"count":count,"id":id_label,"variant":variant_label,"pointer":pointer,"kind":""})
 	rope_label = hud.label("",16,hud.tone)
 	root.add_child(rope_label)
 	rope_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
@@ -113,7 +118,7 @@ func refresh() -> void:
 		slot.model.size = Vector2(66,33 if has_variant else 49)
 		var count: int = game.model.pocket_size(i)
 		slot.count.text = "×%d"%count if count>0 else ""
-		slot.card.add_theme_stylebox_override("panel",_card_style(i))
+		_restyle(i)
 	var held: String = game.model.held_item()
 	var build: String = game.held_build()
 	var carrying: String = ""
@@ -131,18 +136,25 @@ func refresh() -> void:
 
 func _card_style(index: int) -> StyleBoxFlat:
 	var kind: String = action_slots[index].kind
-	if hud.game.model.selected_pocket == index:return hud.style(Color("24423ea6"),Color("80dfbdb3"),3)
-	if kind.is_empty() or kind != marked:return hud.style(Color("101b237a"),Color("a6bac330"),3)
-	# The manual's own amber, heavier than the selected card's mint line.
-	var card: StyleBoxFlat = hud.style(Color("101b237a"),Marker.AMBER,3)
-	card.set_border_width_all(2)
+	var card: StyleBoxFlat
+	if hud.game.model.selected_pocket == index:
+		card = hud.style(Color("24423ea6"),Color("80dfbd"),3)
+		card.set_border_width_all(3)
+	elif not kind.is_empty() and kind == marked:card = hud.style(Color("101b237a"),Marker.AMBER,3)
+	else:card = hud.style(Color("101b237a"),Color("a6bac330"),3)
 	return card
 
-## Outlines the pocket part the current step needs next ("" clears it).
+## Points at the pocket part the current step needs next ("" clears it): an amber
+## line and an arrowhead over the card, a shape the selected card never has.
 func mark(kind: String) -> void:
 	if kind == marked:return
 	marked = kind
-	for i in action_slots.size():action_slots[i].card.add_theme_stylebox_override("panel",_card_style(i))
+	for i in action_slots.size():_restyle(i)
+
+func _restyle(index: int) -> void:
+	var slot: Dictionary = action_slots[index]
+	slot.card.add_theme_stylebox_override("panel",_card_style(index))
+	slot.pointer.visible = not slot.kind.is_empty() and slot.kind == marked and hud.game.model.selected_pocket != index
 
 ## Fills a kind's card with the cue amber once, for a click with the wrong part.
 func pulse(kind: String) -> void:

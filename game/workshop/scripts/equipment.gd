@@ -89,6 +89,9 @@ func refusal_controls(_reason: String) -> Array[Dictionary]:return []
 
 func physics(_delta: float) -> void:pass
 func placement_error(_owner: String, _slot: String) -> String:return ""
+## A slot gate's `reason` that names one of this machine's controls, or what
+## that control waits for itself while it can't move.
+func gate_refusal(reason: String) -> String:return reason
 func access_error(_owner: String) -> String:return ""
 func undo(_owner: String) -> Dictionary:return {"handled":false,"error":""}
 func hand_payload() -> String:return ""

@@ -174,11 +174,15 @@ func open_connections() -> Dictionary:
 		if _prerequisites_met(assembly,slot,{}):result[owner+"/"+sid] = str(slot.accepts)
 	return result
 
-## The part to pick in the action bar: the first the current objective takes now
-## that waits in a pocket ("" when the selected one goes in, or hands are full).
+## The part to pick in the action bar: the one the aimed prompt asks for, else
+## the first the current objective takes now that waits in a pocket ("" when the
+## selected one goes in, or hands are full).
 func next_pocket() -> String:
 	if not game.held_build().is_empty() or not game.model.held_item().is_empty():return ""
 	var uid: String = game.components.selected_uid(game.selected_kind)
+	if game.target.get("type","") == "component":
+		var asked: String = game.components.wrong_part(game.target.owner,game.target.sid,uid).get("kind","")
+		if not asked.is_empty():return asked
 	var next := ""
 	for kind in open_connections().values():
 		if not uid.is_empty() and kind==game.model.items[uid].kind:return ""

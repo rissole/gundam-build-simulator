@@ -8,7 +8,8 @@ extends "res://tests/kit/stage_section.gd"
 ## the crane. The cradle's rear clamps and the crane's own lines about the foot
 ## rig are held to the same; so are both leg clamp handles, whatever sends the
 ## player to them, and the crane's lines about the leg rig, there and half way
-## through each leg rig move. Model states only, no physics or input.
+## through each leg rig move, and the foot cradle's own controls and the holes
+## that wait on them. Model states only, no physics or input.
 ## What a refusal opens with -> the control it sends the player to, and which way.
 const NAMED=[["Raise the foot rig","foot_carrier","up",1],["Lower the foot rig","foot_carrier","down",-1],
 	["Drive the foot rig home","foot_carrier","drive",-1],["Drive the foot rig","foot_carrier","drive",1],["Back the foot rig off","foot_carrier","drive",-1],
@@ -16,7 +17,8 @@ const NAMED=[["Raise the foot rig","foot_carrier","up",1],["Lower the foot rig",
 	["Lower the foot clamp lift","leg_rail","lift",-1],["Raise the foot clamp lift","leg_rail","lift",1],
 	["Push the foot clamp in","leg_rail","clamp",1],["Open the foot clamp","leg_rail","clamp",-1],
 	["Retract the core prop","foot_jig","prop",-1],["Roll the foot upright","foot_jig","roll",-1],
-	["Open the rear clamps","foot_jig","clamps",-1],
+	["Open the rear clamps","foot_jig","clamps",-1],["Close the rear clamps","foot_jig","clamps",1],["Open the toe clamp","foot_jig","toe",-1],["Close the toe clamp","foot_jig","toe",1],
+	["Roll the foot onto its side","foot_jig","roll",1],["Raise the core prop","foot_jig","prop",1],
 	["Use the left leg clamps","leg_rail","clamps_left",0],["Use the right leg clamps","leg_rail","clamps_right",0],
 	["Close the left leg clamps","leg_rail","clamps_left",1],["Close the right leg clamps","leg_rail","clamps_right",1],
 	["Close the leg clamps","leg_rail","clamps_LANE",1],["Release the leg clamps","leg_rail","clamps_LANE",-1],["Release the empty leg clamps","leg_rail","clamps_LANE",-1],
@@ -29,8 +31,9 @@ const WORK=["Pin both ankle drives first.","Fit all six sole pads first.","Finis
 	"Set the load down and stow the connectors first.","Detach the crane first.","Stow the empty pallet first.","Crane the prepared foot onto the foot rig first.",
 	"Seat the foot on the leg rig first.","Finish the leg first.","Dock the leg in the hip first.","Open the lower gantry first.","Fit the hip retention and lock pins first.",
 	"Return the leg to the build station first.","Take the leg off the station first.","Leave the pallet on the foot clamp."]
-## The crane's lines about the foot rig: judged only where they name a control.
+## The crane's lines about the foot rig, and the cradle's: judged only where they name a control.
 const CRANE=["pallet off","right foot on","left leg part on","right leg part on"]
+const CRADLE="cradle "
 var seen: Dictionary={}
 ## What each fault says -> where it was first heard.
 var bad: Dictionary={}
@@ -70,6 +73,13 @@ func judge(at: String) -> void:
 	for way in [["up",1],["down",-1],["drive",1],["drive",-1],["turn",1],["turn",-1]]:said["%s %+d"%way]=carrier.kit_error(way[0],way[1])
 	var jig=game.equipment.get_equipment("foot_jig")
 	if jig.rear_clamps_closed and jig.roll_stop()=="0":said["rear clamps"]=jig.kit_error("clamps",-1)
+	if jig.foot_on_jig():
+		for id in ["prop","roll","carriage","toe","clamps"]:
+			for way in [1,-1]:
+				if not jig.kit_at_end(id,way):said["%s%s %+d"%[CRADLE,id,way]]=jig.kit_error(id,way)
+		said[CRADLE+"sole hole"]=jig.placement_error("foot","FA-300__001")
+		said[CRADLE+"upright hole"]=jig.placement_error("foot","FA-402__001")
+		said[CRADLE+"heel cover"]=game.equipment.slot_state_error("foot","FA-402__001")
 	said["pallet off"]=carrier.source_error(carrier.PALLET)
 	said["right foot on"]=carrier.receiving_error("right_foot")
 	for id in ["clamps_left","clamps_right"]:
@@ -87,7 +97,7 @@ func judge(at: String) -> void:
 		seen[heard]=true
 		var named: Array=NAMED.filter(func(n):return reason.begins_with(n[0]))
 		if named.is_empty():
-			if reason not in WORK and who not in CRANE:_fault("%s says \"%s\", which this test does not know"%[who,reason],at)
+			if reason not in WORK and who not in CRANE and not who.begins_with(CRADLE):_fault("%s says \"%s\", which this test does not know"%[who,reason],at)
 			continue
 		var machine: Node=game.equipment.get_equipment(named[0][1])
 		var own: String=machine.kit_error(str(named[0][2]).replace("LANE",rail.lane),named[0][3])

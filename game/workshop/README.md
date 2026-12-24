@@ -898,9 +898,12 @@ at and ready for the selected part, then one aimed at that the manual highlights
 then, out of view, where the step's own part or a carried one goes, then anything
 else aimed at. The wrong part is refused first, by the name on its action bar
 card (`component_interaction.gd` `wrong_part`), before any machine's reason;
-`wrong_part_refusal_test` checks every page against each lookalike. The card of the
-part that goes in next is outlined amber. A refusal that names a control lights it
-for a few seconds (a machine's `refusal_controls`).
+while a connection waits on another part, right part or wrong, it names that one.
+`wrong_part_refusal_test` checks every page against each lookalike. An amber
+arrowhead points at the card of the part that goes in next. A refusal that names a
+control lights it for a few seconds (a machine's `refusal_controls`); when that
+control is refused itself, it says what that one waits on (`_first` in `foot_jig.gd`
+and `foot_carrier.gd`, `gate_refusal` for a slot's `state_refusal`).
 
 The current feet use `scripts/assembly_render_group.gd` for derived rendering.
 Fixed context and installed foot parts are grouped within their own rigid frame,

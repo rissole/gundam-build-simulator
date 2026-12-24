@@ -169,10 +169,11 @@ func slot_state_error(owner: String, sid: String) -> String:
 	var condition = spec.get("requires_state")
 	if not condition is Dictionary or condition.is_empty():return ""
 	var refusal: String = str(spec.get("state_refusal","Set the equipment first."))
-	for id in Objectives.machines(condition):
-		var machine: Node = get_equipment(id)
-		if machine != null and machine.get("moving") == true:return refusal
-	return "" if Objectives.proves(game,Objectives._bind(condition,owner)) else refusal
+	var machines: Array = Objectives.machines(condition).map(get_equipment).filter(func(machine):return machine != null)
+	if not machines.any(func(machine):return machine.get("moving") == true) and Objectives.proves(game,Objectives._bind(condition,owner)):return ""
+	# The machine it waits on may first need something else done.
+	for machine in machines:refusal = machine.gate_refusal(refusal)
+	return refusal
 
 ## Every gated slot, indexed by each machine id its condition reads and by
 ## "slot:<owner>/<slot>" for each slot it names.

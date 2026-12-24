@@ -521,6 +521,14 @@ func _ask(action: String) -> String:
 func _first(reason: String, action: String) -> String:
 	var own := jog_error(action)
 	return reason if own.is_empty() else own
+## The control a refusal that names one of the foot rig's own moves sends the player to.
+func refusal_controls(reason: String) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for action in JOGS:
+		if _ask(action)!=reason.replace(" first.",".") or not _runs(action) or kit==null:continue
+		var entry: Dictionary = kit.entry_for(control_action(action).trim_prefix("kit:"))
+		if not entry.is_empty():result.append(entry)
+	return result
 ## The same for a handle of the leg rig (its foot clamp) or the foot cradle.
 func _theirs(reason: String, machine: Node, id: String, direction: int) -> String:
 	var own: String = machine.kit_error(id,direction) if machine!=null and machine.get("kit")!=null else ""

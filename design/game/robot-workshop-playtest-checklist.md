@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Playtest 2026-12-24 (rig looks)](#playtest-2026-12-24-rig-looks): 12 open (wrong screw fixed; collar order fixed; roll ring, hand chains, ride board, dock button and leg clamp handles built, to judge in play)
+- [Playtest 2026-12-24 (rig looks)](#playtest-2026-12-24-rig-looks): 13 open (wrong screw fixed; collar order fixed; roll ring, hand chains, ride board, dock button and leg clamp handles built, to judge in play)
 - [Hip rig look — 2026-12-23](#hip-rig-look--2026-12-23): 8 open (1 changed string; 1 question; look to judge)
 - [Leg holding equipment look — 2026-12-23](#leg-holding-equipment-look--2026-12-23): 7 open (no text changes; look to judge)
 - [Handle kit models — 2026-12-23](#handle-kit-models--2026-12-23): 11 open (look and feel to judge; no text changes; 2 questions)
@@ -270,7 +270,7 @@ anything is built), then swap them in, then the full leg build.
   designed ([leg build design](../legs/build-design.md), 34 armour steps in
   [build-steps.csv](../legs/build-steps.csv)) but not in the game and was not listed as a
   next step; it is now, in the [workshop state](workshop-state.md#next).
-- [x] **Wrong screw selected, and the goose chase after it (2026-12-24, branch).** The user, on
+- [x] **Wrong screw selected, and the goose chase after it (2026-12-24, on main).** The user, on
   "Forefoot axle", W-24 and H-24060 highlighted, H-24070 still selected: "when i click at it i
   get 'roll the foot onto its side' as an error. it should probably say wrong screw. and quite
   possibly highlight the right one in my action bar if that's the next step and its not selected
@@ -281,20 +281,30 @@ anything is built), then swap them in, then the full leg build.
     highlighted hole and gave its own machine's reason. By the old scoring 249 of the manual's 1,598
     page/part pairs did this (171 with the other hole within reach on the same build). Now none do;
     `wrong_part_refusal_test` checks every page.
+  - A look slightly off the hole was still caught: 559 of 1,573 looks within half a metre of it
+    reached the sole's holes, which wait on a carrier that isn't fitted. Until that part is in, a
+    hole now names it, not a machine: 0 of 1,573.
   - The highlighted hole you aim at now answers, and the wrong part is refused before any machine.
     Any connection that is ready and aimed at still takes its part, on or off the current page.
-  - The action bar outlines the next part's card in amber until you select it (the washer before
-    its screw). A click with the wrong part fills that card amber once.
-  - Foot cradle: when a control waits on another that can't move yet, it names what that one waits
-    on. A refusal that names a cradle control, or the foot rig's lift for the sole support, lights
-    that control for four seconds: after you've had the refusal's prompt up for 0.4 s, or at once
+  - The action bar points an amber arrowhead at the next part's card until you select it: the part
+    the hole you aim at asks for, else the step's next one (the washer before its screw). A click
+    with the wrong part fills that card amber once. The selected card has a heavier line than before
+    (1 px → 3 px), so the two differ without colour.
+  - Foot cradle: when a control, a hole under the sole, an armour part or the crane waits on a
+    control that can't move yet, it names what that one waits on. No refusal in any state the
+    cradle's handles can reach, at 43 points of the build, names a control that is refused itself. A
+    refusal that names a cradle control or a move of the foot rig lights that control for four
+    seconds: after you've had the refusal's prompt up for 0.4 s, or at once
     on a refused click or grab.
   - Text, old → new. Wrong part: "‹Title› / Compatible next component: H-24060 · M24 × 60 bolt" →
     "Select the H-24060 bolt.", or "Get the H-24060 bolt." when it isn't in a pocket, or "Set down
     the ‹part› first." with your hands full. A hand part: "Get the ‹part›." Waiting on another
     part: "Missing prerequisite: W-24 · M24 washer" → "Select the W-24 washer.", else "Fit the ‹part›
     first." Foot roll with the drives unpinned: "Retract the core prop first." → "Pin both ankle
-    drives first."
+    drives first." Heel and side armour the same: "Open the rear clamps first." only once they can
+    open. "Park the sole support first." → "Lower the foot rig first." Names in a sentence: "Fit the
+    diagonal brace, left first." → "Fit the left diagonal brace first."; "eye pin, 40 mm" → "40 mm
+    eye pin".
 - [ ] Wrong screw: is the amber card easy to spot, and clearly not the selected one? Is one pulse
   enough on a wrong click?
 - [ ] Does the glow lead you to the core prop's chain and the clamp handles from where you read the
@@ -302,8 +312,6 @@ anything is built), then swap them in, then the full leg build.
   point at.
 - [ ] While parts are still to fetch, the bar marks a part you already carry and the world glows at
   the drawer. Helpful, or two cues at once?
-- [ ] Not changed: the foot rig's own lift still says "Retract the core prop first." while the ankle
-  drives are unpinned, so "Raise the sole support first." at the rear clamps can still lead there.
 
 ## Handle kit models — 2026-12-23
 

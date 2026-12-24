@@ -219,14 +219,12 @@ func wrong_part(owner: String, sid: String, uid: String) -> Dictionary:
 	var selected: String = model.items[uid].kind if model.items.has(uid) else ""
 	var by_hand: bool = not spec.has("assembly") and not spec.get("support_required",false)
 	var carry: String = model.definitions.parts[spec.accepts].carry_class if by_hand else ""
-	if carry != "pocket":
-		# A hand part or a build the connection waits on: only a wrong part is
-		# told so here; the right one hears the machine first, as ever.
-		if next != sid:return {} if selected == model.slot_definition(owner,sid).get("accepts","") else {"error":model.fit_first(spec),"kind":""}
-		if not by_hand or carry == "equipment" or selected == spec.accepts:return {}
-		return {"error":"Get the %s." % Names.inline(Names.part(model,spec.accepts)),"kind":""}
-	if selected == spec.accepts:return {}
+	# Until what a connection waits on is in, no machine move helps: a bolt under
+	# the sole asks for its sole carrier, not for the foot on its side.
+	if next != sid and (carry != "pocket" or selected == spec.accepts):return {"error":model.fit_first(spec),"kind":""}
+	if carry not in ["pocket","hand","two_hand"] or selected == spec.accepts:return {}
 	if not model.held_item().is_empty():return {"error":model.set_down_first(),"kind":""}
+	if carry != "pocket":return {"error":"Get the %s." % Names.inline(Names.part(model,spec.accepts)),"kind":""}
 	var pocketed: bool = model.pocket_for(spec.accepts) >= 0
 	return {"error":"%s the %s." % ["Select" if pocketed else "Get",Names.pocket_part(model,spec.accepts)],"kind":spec.accepts if pocketed else ""}
 

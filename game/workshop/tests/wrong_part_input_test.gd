@@ -13,10 +13,12 @@ func card(kind: String) -> StyleBoxFlat:
 	for slot in game.hud.action_slots:
 		if slot.kind==kind:return slot.card.get_theme_stylebox("panel")
 	return null
-func marked(kind: String) -> bool:return card(kind).border_color.is_equal_approx(Marker.AMBER)
+func pointed(kind: String) -> bool:return game.hud.action_slots.any(func(slot):return slot.kind==kind and slot.pointer.visible)
+func marked(kind: String) -> bool:return card(kind).border_color.is_equal_approx(Marker.AMBER) and pointed(kind)
 
-## Every clear place around a connection from which it is seen within reach.
-func stands(owner: String, sid: String) -> Array[Vector3]:
+## Every clear place around a connection from which it is seen within reach
+## (`hidden`: seen or not).
+func stands(owner: String, sid: String, hidden: bool=false) -> Array[Vector3]:
 	var found: Array[Vector3]=[]
 	var point: Vector3=game.components.slot_point(owner,sid)
 	var body:=PhysicsShapeQueryParameters3D.new();var capsule:=CapsuleShape3D.new();capsule.radius=.3;capsule.height=1.7;body.shape=capsule
@@ -28,8 +30,24 @@ func stands(owner: String, sid: String) -> Array[Vector3]:
 			if eye.distance_to(point)>float(game.REACH)-.1:continue
 			body.transform=Transform3D(Basis.IDENTITY,feet+Vector3(0,.95,0))
 			if not game.get_world_3d().direct_space_state.intersect_shape(body,1).is_empty():continue
-			if game.targeting.can_see(point,game.components.receiving_bodies(owner,sid),game.components.service_access(owner,sid),game.components.sight_depth(owner,sid),eye):found.append(feet)
+			if hidden or game.targeting.can_see(point,game.components.receiving_bodies(owner,sid),game.components.service_access(owner,sid),game.components.sight_depth(owner,sid),eye):found.append(feet)
 	return found
+
+## Looks all over the work around a connection, up to half a metre off it, from
+## every third stand: the prompts it gave, and how many looks.
+func look_around(owner: String, sid: String) -> Dictionary:
+	var said:={};var looks:=0
+	var point: Vector3=game.components.slot_point(owner,sid);var places:=stands(owner,sid)
+	for i in range(0,places.size(),3):
+		driver.stage_pose(sid,places[i]);await frames(1)
+		var away: Vector3=(point-game.camera.global_position).normalized()
+		var right:=away.cross(Vector3.UP).normalized();var up:=right.cross(away)
+		for x in range(-3,4):
+			for y in range(-3,4):
+				if Vector2(x,y).length()>3.2:continue
+				driver.look(point+(right*x+up*y)*.155);game.targeting.update_target()
+				looks+=1;said[shown()]=int(said.get(shown(),0))+1
+	return {"said":said,"looks":looks}
 
 ## Aims at a connection from every stand; the prompts it gave, and the last stand.
 func aim_all(owner: String, sid: String) -> Array:
@@ -61,7 +79,7 @@ func run() -> void:
 	game.components.sync("foot");await frames(4)
 	expect(marked("h-24060") and not marked("washer") and not marked("h-24070"),"with the washers in, the mark moves to the H-24060 card")
 	var line: StyleBoxFlat=card("h-24060");var chosen: StyleBoxFlat=card("h-24070")
-	expect(not line.border_color.is_equal_approx(chosen.border_color) and line.border_width_left>chosen.border_width_left,"the mark is not the selected card's outline")
+	expect(chosen.border_width_left>line.border_width_left and not pointed("h-24070"),"without colour the two differ: the selected card has the heavy line, the needed one the arrowhead")
 
 	var seen:=0
 	for sid in ["H-24060__3001","H-24060__3002"]:
@@ -70,6 +88,15 @@ func run() -> void:
 		seen+=1
 		expect(said==["Select the H-24060 bolt."],sid+" with H-24070 selected names the right bolt from every side ("+str(said)+")")
 	expect(seen>0,"an H-24060 hole can be aimed at")
+	# Off the hole the sole's own holes answer; their carrier isn't fitted, so
+	# rolling the foot would not help (review 2026-12-24: 559 of 1,573 looks).
+	for selected in ["h-24070","h-24060"]:
+		driver.select_kind(selected);await frames(2)
+		var around: Dictionary=await look_around("foot","H-24060__3002")
+		var machine: Array=around.said.keys().filter(func(text):return ["Roll the foot","Pin both","Retract the core"].any(func(reason):return text.contains(reason)))
+		expect(around.looks>100 and around.said.size()>1 and machine.is_empty(),"%s selected, %d looks up to half a metre off the hole name parts, not the cradle (%s)"%[selected,around.looks,str(around.said)])
+	driver.select_kind("h-24070");await frames(2)
+	said=await aim_all("foot","H-24060__3002")
 	game.hud.toast_time=0
 	driver.click()
 	expect(toast()=="Select the H-24060 bolt." and str(game.model.assemblies.foot.slots["H-24060__3002"]).is_empty(),"the click says the same and fits nothing ("+toast()+")")
@@ -82,7 +109,7 @@ func run() -> void:
 	driver.click();await frames(2)
 	expect(["H-24060__3001","H-24060__3002"].any(func(sid):return not str(game.model.assemblies.foot.slots[sid]).is_empty()),"and the click fits it")
 
-	await lit_control()
+	await heel_cover()
 
 	# Free order: a later page's part, aimed at its own ready connection, still goes in.
 	game.components.collect("fa-220-e");await frames(4)
@@ -100,22 +127,35 @@ func run() -> void:
 	await aim_ring()
 	expect(shown().ends_with("\nRetract the core prop first."),"with the drives pinned the roll ring asks for the core prop ("+shown()+")")
 	expect(game.equipment.refusal_controls("Retract the core prop first.").map(func(entry):return entry.kit_id)==["prop"],"and that refusal names the prop's chain")
+	await lit_control()
 	finish("WRONG_PART_INPUT")
 
-## The heel cover waits on the rear clamps, which this page never cues: their
-## handle glows for a few seconds once the refusal is read.
-func lit_control() -> void:
-	var guidance: Node=game.manual_control_guidance
-	var handle: Dictionary=jig.kit.entry_for("clamps")
+## The heel cover waits on the rear clamps, they on the foot rig, it on the core
+## prop and that on the ankle pins: the last is what the player can do.
+func heel_cover() -> void:
 	game.components.collect("fa-402");await frames(4)
 	driver.stage_pose("heel cover",stands("foot","FA-402__001")[0]);await frames(2)
 	driver.look(game.components.slot_point("foot","FA-402__001"));await frames(4)
-	expect(shown().ends_with("\nOpen the rear clamps first.") and guidance.lit_left<=0,"the heel cover waits on the rear clamps; a glance lights nothing ("+shown()+")")
+	expect(shown().ends_with("\nPin both ankle drives first."),"the heel cover names what can be done now, not the rear clamps ("+shown()+")")
+	game.components.drop(true);await frames(2)
+
+## The prop down, a sole carrier in hand waits on the roll ring, which this page
+## never cues: the ring glows for a few seconds once the refusal is read.
+func lit_control() -> void:
+	var error: String=stages.jog(jig,"prop-");expect(error.is_empty(),"supplied: "+error)
+	var guidance: Node=game.manual_control_guidance
+	var handle: Dictionary=jig.kit.entry_for("roll")
+	game.components.collect("fa-300");await frames(4)
+	for feet in stands("foot","FA-300__001",true):
+		driver.stage_pose("sole carrier",feet);await frames(1)
+		driver.look(game.components.slot_point("foot","FA-300__001"));await frames(2)
+		if shown().contains("Roll the foot"):break
+	expect(shown().ends_with("\nRoll the foot onto its side.") and guidance.lit_left<=0,"the sole carrier waits on the roll ring; a glance lights nothing ("+shown()+")")
 	await frames(40)
 	expect(guidance.lit_left>0,"once read, it lights a control")
-	# Turned toward the handle but not onto it: it glows, then stops by itself.
+	# Turned toward the ring but not onto it: it glows, then stops by itself.
 	driver.look(handle.point+Vector3(0,.9,0));await frames(2)
-	expect(guidance.visible_controls.has(handle.node),"the rear clamps' handle glows as the player looks round")
+	expect(guidance.visible_controls.has(handle.node),"the roll ring glows as the player looks round")
 	await frames(270)
 	expect(guidance.lit_left<=0 and not guidance.visible_controls.has(handle.node),"a few seconds later the glow is gone")
 	game.components.drop(true);await frames(2)

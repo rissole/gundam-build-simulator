@@ -50,8 +50,11 @@ static func short(title: String) -> String:
 	var numbered: bool = not first.contains(" ") and first.contains("-") and first.to_upper() == first
 	return parts[1] if numbered else first
 
-## A name inside a sentence: "Ankle ring" -> "ankle ring"; part numbers stay.
+## A name inside a sentence: "Ankle ring" -> "ankle ring", "Diagonal brace, left"
+## -> "left diagonal brace", "Eye pin, 40 mm" -> "40 mm eye pin"; part numbers stay.
 static func inline(name: String) -> String:
+	var which := name.get_slice(", ",1) if name.count(", ") == 1 else ""
+	if which in ["left","right","front","rear"] or which.ends_with(" mm"):return which+" "+inline(name.get_slice(", ",0))
 	if name.length() > 1 and name[0] != name[0].to_lower() and name[1] == name[1].to_lower() and name[1] != name[1].to_upper():
 		return name[0].to_lower()+name.substr(1)
 	return name

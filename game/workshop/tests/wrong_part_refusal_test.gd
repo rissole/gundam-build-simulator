@@ -100,6 +100,10 @@ func check(owner: String, page: Dictionary, carried: Array, wrong: Array[String]
 			got = refusal(aimed,hidden,item)
 			if got.at!=aimed.sid or got.text!="Select the %s."%name:wrong.append(pair+": "+str(got))
 			if game.manual_placement_guidance.next_pocket().is_empty() and not open.values().has(selected):wrong.append(pair+": no card marked")
+			game.target = {"type":"component","owner":aimed.owner,"sid":aimed.sid}
+			var outlined: String = game.manual_placement_guidance.next_pocket()
+			if outlined!=right:wrong.append(pair+": the outlined card is "+outlined)
+			game.target = {}
 			game.model.pockets[0] = "";game.model.pockets[1] = "";game.selected_kind = ""
 
 ## The right part for the step keeps its own connection's reason, seen or not.
@@ -109,6 +113,21 @@ func right_part() -> void:
 	expect(rank.call(true,false,true,false)<rank.call(false,true,true,true) and rank.call(true,false,true,false)<rank.call(false,false,false,true),"the highlighted hole aimed at beats every hidden one")
 	expect(rank.call(false,false,true,true)<rank.call(true,false,false,false),"the step's own part, its seat hidden or waiting on a machine, isn't told about another hole")
 	expect(rank.call(true,false,false,false)<rank.call(false,true,false,false),"an unrelated pocket part's hidden hole never speaks for the hole aimed at")
+
+## A hand part's own hole: fetch it, but first empty your hands. Until what it
+## waits on is in, it names that, whatever is held.
+func hand_part() -> void:
+	var uid: String = rival_uid("pv-103")
+	var said := func():return game.components.placement_error("pelvis","pedestal",uid)
+	expect(said.call()=="Get the central pedestal.","an empty-handed player is told to get the hand part ("+said.call()+")")
+	expect(game.model.carry_item(uid).is_empty() and said.call()==game.model.set_down_first(),"with another in hand, to set that down first ("+said.call()+")")
+	game.model.release_item("bin")
+	game.model.assemblies.pelvis.slots.pedestal = ""
+	for held in [uid,rival_uid("pv-102-l")]:
+		var error: String = game.components.placement_error("pelvis","brace_l",held)
+		expect(error=="Fit the central pedestal first.","until the pedestal is in, the brace's place names it, right part or wrong ("+error+")")
+	expect(game.model.fit_first(game.model.slot_definition("pelvis","brace_l"))=="Fit the left diagonal brace first.","a side goes before the name in a sentence")
+	expect(Names.inline("Eye pin, 40 mm")=="40 mm eye pin","so does a size")
 
 var _uids := {}
 func rival_uid(kind: String) -> String:
@@ -150,6 +169,7 @@ func run() -> void:
 	expect(pairs.size()>300 and pages.size()>40,"the check covers the manual (%d page/part pairs on %d pages, %d with another hole that takes the wrong part)"%[pairs.size(),pages.size(),trapped])
 	expect(wrong.is_empty(),"every wrong fastener is told the right part at the hole aimed at (%d not: %s)"%[wrong.size(),"; ".join(wrong.slice(0,6))])
 	right_part()
+	hand_part()
 	var names := {}
 	for kind in game.model.definitions.parts:
 		if pocketed(kind):names[Names.pocket_part(game.model,kind)] = kind
