@@ -301,15 +301,39 @@ def trips():
 
 # ------------------------------------------------------------ floor for armour
 # Rows for armour standing on edge, 1.2 m deep: (section, rect, what stands there today). 80% of a row is usable.
+# The crane's runways are at x -12.5 and 25.3, so no row's centre lies past -11.5 or 24.3.
 ROWS = [
-    ("torso", (-13.85, -12.65, 24.4, 36.4), ""), ("torso", (-10.8, -9.6, 30.4, 38.4), "chest_store"), ("torso", (-4.6, -3.4, 30.4, 38.4), "chest_store"),
-    ("torso", (-1.9, -.7, 26.6, 38.4), ""), ("torso", (1.95, 4.35, 26.6, 38.4), ""),
-    ("arms", (13.5, 14.7, -8.6, .2), "arm_cassette"), ("arms", (16.95, 18.15, -8.6, .2), "arm_cassette"), ("arms", (22.6, 23.8, -8.6, .2), "right_arm_store"), ("arms", (24.65, 25.85, -6.4, .2), "right_arm_store"),
-    ("pauldrons", (-11.4, -10.15, 1.25, 7.8), ""), ("pauldrons", (-8.75, -7.55, 1.25, 7.98), "pauldron_stores"), ("pauldrons", (19.2, 25.85, 8.4, 9.4), ""), ("head", (-5.3, -4.1, 5.5, 15.7), "head stores, pauldron stand"),
+    ("torso", (-12.1, -10.9, 24.4, 35.85), "chest_store"), ("torso", (-4.55, -3.35, 30.4, 38.1), "chest_store"), ("torso", (-1.2, .3, 26.6, 38.1), ""), ("torso", (1.95, 4.35, 26.6, 38.1), ""),
+    ("arms", (13.5, 14.7, -8.85, .2), "arm_cassette"), ("arms", (16.95, 18.15, -8.85, .2), "arm_cassette"), ("arms", (22.6, 23.8, -8.85, .2), "right_arm_store"),
+    ("right thigh", (-8.75, -7.5, 1.85, 4.6), ""), ("pauldrons", (-11.35, -10.15, 1.25, 7.8), ""), ("pauldrons", (-8.75, -7.55, 5.35, 7.98), "pauldron_stores"), ("pauldrons", (19.2, 25.85, 8.4, 9.4), ""),
+    ("head", (-5.3, -4.1, 5.5, 15.7), "head stores, pauldron stand"),
 ]
 # The finished chest (5.98 m over its sockets, F1) and backpack keep a stand each; rows that take the chest stand's floor if it goes.
-STANDS = dict(chest=(-7-2.99, -7+2.99, 27.5-1.9, 27.5+1.9), backpack=(-7.15-1.7, -7.15+1.7, 35.8-.9, 35.8+.9))
-LATER = [(x, x+1.2, 24.4, 29.65) for x in (-10.8, -7.75, -4.6)]
+STANDS = dict(chest=(-7-2.99, -7+2.99, 27.5-1.9, 27.5+1.9), backpack=(-7-1.7, -7+1.7, 35-.9, 35+.9))
+LATER = [(x, x+1.2, 24.4, 29.65) for x in (-7.75, -4.55)]
+# Trips that end with the section whose rows they would meet.
+ENDED = dict(torso=("core",), arms=("core", "cassette", "left_arm", "right_arm"), pauldrons=("core", "cassette", "left_", "right_arm", "right_pauldron"), head=("core", "cassette", "left_", "right_arm", "right_pauldron", "head_"))
+
+
+def gaps(section, q):
+    """Gaps too narrow to walk (0.05 to 0.75 m) and ride platforms (1.5 m square) that meet a row."""
+    i, out = zones.INTERIOR, []
+    for name, g in (("west wall", q[0]-i[0]), ("east wall", i[1]-q[1]), ("back wall", q[2]-i[2]), ("gantry wall", i[3]-q[3])):
+        if zones.CLOSED <= g < zones.WALKWAY: out.append(f"{name} {g:.2f}")
+    for t, r, _ in ROWS:
+        if r != q and zones.CLOSED <= zones.gap(q, r) < zones.WALKWAY: out.append(f"{t} row {zones.gap(q, r):.2f}")
+    for k, t in LAYOUT["crane"]["tasks"].items():
+        ride = LAYOUT["crane"]["ride"]["routes"].get(k)
+        if ride is None or k.startswith(ENDED.get(section, ())): continue
+        m = list(t["magnetic_points"].values())
+        for end in ("source", "receiver"):
+            c = t[end+"_pose"]["position"]
+            if c[1] > 5: continue
+            x = c[0]+ride["side"][0]*ride["offset"]; z = c[2]+ride["side"][2]*ride["offset"]
+            if zones.overlap(q, (x-.75, x+.75, z-.75, z+.75)): out.append(f"platform of {k} at its {end}")
+    return out
+
+
 # m2 on edge (F3): chest and backpack grown as above, the arms' figure split by outer surface.
 FLOOR = OrderedDict(torso=round(30*CHEST_UP+8*PACK_UP), arms=20, pauldrons=14, head=7)
 
@@ -320,8 +344,7 @@ def floor():
         have = sum((q[1]-q[0])*(q[3]-q[2])*.8 for t, q, _ in ROWS if t == s); print(f"  {s:9} {k:3} {GROWTH*k:5.1f} {have:5.1f}{'' if have >= GROWTH*k else '  under +30%' if have >= k else '  SHORT'}")
     total = sum((q[1]-q[0])*(q[3]-q[2])*.8 for _, q, _ in ROWS)
     print("  torso = chest %.0f + backpack %.0f; without the chest's finished stand its rows gain %.1f" % (30*CHEST_UP, 8*PACK_UP, sum((q[1]-q[0])*(q[3]-q[2])*.8 for q in LATER)))
-    wide = STANDS["backpack"]; free = [q for _, q, _ in ROWS if q[2] < 38 and q[0] in (-10.8, -4.6)]
-    print("  the backpack's stand can grow from %.1f x %.1f to 6.4 x 4.4 m if the rows beside it stop at z 33.6, for %.1f m2" % (wide[1]-wide[0], wide[3]-wide[2], sum(1.2*(q[3]-33.6)*.8 for q in free)))
+    print("  the backpack's stand can grow to %.1f x %.1f m between the rows and the chest's ride platform" % (-4.55+10.9-1.5, 37.3-32.7))
     for k, q in STANDS.items(): print(f"  finished {k} stand x {q[0]:.2f}..{q[1]:.2f}, z {q[2]:.2f}..{q[3]:.2f}: nearest row %.2f, other stand %.2f" % (min(zones.gap(q, r) for _, r, _ in ROWS), zones.gap(*STANDS.values())))
     print(f"  together {sum(FLOOR.values())} ({GROWTH*sum(FLOOR.values()):.0f}) against {total:.0f}; the legs' 34 go on the shelving tops, the end bays, the long bays and the thigh frame")
     keep = {u: q for u, q in UNITS.items()}
@@ -329,11 +352,11 @@ def floor():
         gone = [g.strip() for g in goes.split(",")]
         hit = []
         for uid, u in keep.items():
-            if any(uid.startswith(g[:-1] if g.endswith("s") else g) for g in gone if g) or (goes.startswith("head") and uid.startswith(("head_", "pauldron"))) or uid in ("pauldron_stores", "crane_columns"): continue      # broken down with it
+            if any(uid.startswith(g[:-1] if g.endswith("s") else g) for g in gone if g) or (goes.startswith("head") and uid.startswith(("head_", "pauldron"))) or uid == "pauldron_stores": continue      # broken down with it
             g = min(zones.gap(q, r) for r in u.rects)
-            if g < .75: hit.append(f"{uid} {g:.2f}")
+            if zones.CLOSED <= g < .75: hit.append(f"{uid} {g:.2f}")
         cross = [a for a, r in zones.AISLES.items() if zones.overlap(q, r)]+(["hangar spawn"] if zones.overlap(q, zones.KEEP_CLEAR["hangar_spawn"]) else [])
-        print(f"  {s:9} x {q[0]}..{q[1]}, z {q[2]}..{q[3]}: under 0.75 m from {hit or 'nothing'}; crosses {cross or 'no walkway'}")
+        print(f"  {s:9} x {q[0]}..{q[1]}, z {q[2]}..{q[3]}: too narrow or in the way: {', '.join(hit+gaps(s, q)) or 'nothing'}; crosses {cross or 'no walkway'}")
 
 
 def islands():
@@ -349,7 +372,7 @@ def islands():
     n = {k: count(u.rects) for k, u in UNITS.items()}
     print("ISLANDS  coarse, in build order: given back (stores that go; stands that get one foot frame, as the thigh plate stand has) and taken by new rows")
     heads = [u for u in UNITS if u.startswith("head_")]
-    back = dict(torso=n["core_store"]+n["chest_store"]-1+n["backpack_store"]-1, arms=n["arm_cassette"]+n["right_arm_store"], pauldrons=n["pauldron_stores"], head=sum(n[u] for u in heads))
+    back = {"right thigh": 0}|dict(torso=n["core_store"]+n["chest_store"]-1+n["backpack_store"]-1, arms=n["arm_cassette"]+n["right_arm_store"], pauldrons=n["pauldron_stores"], head=sum(n[u] for u in heads))
     total = 0
     for k, gives in back.items():
         takes = sum(t == k and min(zones.gap(q, r) for u in ("thigh_plate_stand",) for r in UNITS[u].rects) >= zones.CLOSED for t, q, _ in ROWS); total += takes-gives
@@ -404,7 +427,7 @@ def svg():
     rest(V, ("core_store", "chest_store", "backpack_store", "arm_cassette", "right_arm", "head_", "pauldron"))
     for name, v in TOPS.items(): b = placed(v[0], v[1]); box(V, (b[0], b[1], b[4], b[5]), "#2f6f5e", "#123", .8)
     for p in THIGH.values(): b = placed(p, THIGH_BOX); box(V, (b[0], b[1], b[4], b[5]), "#2f6f5e", "#123", .8)
-    tone = dict(torso="chest", arms="arms", pauldrons="arms", head="head")
+    tone = dict([("right thigh", "legs")], torso="chest", arms="arms", pauldrons="arms", head="head")
     for s, q, _ in ROWS: box(V, q, FILL[tone[s]]+"99", FILL[tone[s]], 1.2, "4 2")
     for k, q in STANDS.items(): box(V, q, "none", FILL[k], 1.6); text(V, (q[0]+q[1])/2, (q[2]+q[3])/2+.3, k, size=10)
     text(V, 21.9, 22.3, "front thigh plates", "#2f6f5e", size=10)
