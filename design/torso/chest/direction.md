@@ -24,7 +24,7 @@ Each sub-assembly has its own page with every piece, how it is held and the pict
 | [Rubber mounts](parts/mounts.md) | Four; each catches and holds a corner of the cockpit | Bench | 15 | 132 | 19 | 22 |
 | [Skeleton](parts/skeleton.md) | Ribs, spine, shoulder beam, rails, front ties | Lift, down | 27 | 274 | 61 | 47 |
 | [Neck mount](parts/neck.md) | The fixed seat of the head | Bench | 16 | 80 | 33 | 14 |
-| [Core dock and power](parts/dock.md) | The core's cradle, breakers and cables | Lift, up | 32 | 237 | 68 | 34 |
+| [Core dock and power](parts/dock.md) | The core's cradle, breakers and cables | Lift, up | 34 | 291 | 71 | 39 |
 | [Shoulder sockets](parts/sockets.md) | The bearings the arms hang from | Bench | 37 | 284 | 56 | 57 |
 | [Cockpit wheels](parts/hull.md) | Two geared drives with brakes, two plain wheels | Bench | 12 | 140 | 44 | 15 |
 | [Cockpit floor](parts/hull.md) | Frame, battery, cables; drops onto its wheels | Track | 14 | 107 | 33 | 15 |
@@ -39,8 +39,8 @@ Each sub-assembly has its own page with every piece, how it is held and the pict
 | [Chest front](parts/armour.md) | Two armour boxes and the way in | Stand | 25 | 191 | 60 | 28 |
 | [Top and collar](parts/armour.md) | Closes the chest round the neck | Stand | 17 | 110 | 30 | 16 |
 | [Back plates](parts/armour.md) | Two, hooked on the shoulder beam | Stand | 12 | 90 | 28 | 14 |
-| [Belly](parts/belly.md) | Sliding plates, panel, side covers | Bench | 28 | 240 | 69 | 36 |
-| **All** | | | **473** | **3718** | **840** | **581** |
+| [Belly](parts/belly.md) | Sliding plates, panel, side covers | Bench | 29 | 240 | 69 | 36 |
+| **All** | | | **476** | **3772** | **843** | **586** |
 <!-- /whole -->
 
 - **Minutes** count handling the pieces, not walking to the shelves or looking. Length is not a limit. The second of a pair is counted in full.
@@ -57,11 +57,11 @@ Each sub-assembly has its own page with every piece, how it is held and the pict
 | Magnet clip | Core dock and power | 12 | 43 mm | Sealed magnet, 45 mm |
 | Start switch | Core dock and power | 1 | 122 mm | Sealed switch, 122 mm |
 | Status lamp | Core dock and power | 1 | 122 mm | Sealed lamp, 122 mm |
-| Leads | Core dock and power, Shoulder sockets, Cockpit floor, Cockpit cage, Pilot's seat, Pilot's sticks, Pedals, Screens, Intakes, Hatch | 51 | coiled | Soft cables with their plugs on |
 | Breaker | Core dock and power | 3 | 111 mm | Sealed breaker, 112 mm |
 | Cable comb | Core dock and power | 4 | 110 mm | Moulded comb, 110 mm |
 | Power socket | Core dock and power | 2 | 99 mm | Sealed socket, 99 mm |
 | Angle sensor | Shoulder sockets | 2 | 109 mm | sealed electronics |
+| Leads | Shoulder sockets, Cockpit floor, Cockpit cage, Pilot's seat, Pilot's sticks, Pedals, Screens, Intakes, Hatch | 40 | coiled | Soft cables with their plugs on |
 | Motor plug | Shoulder sockets | 2 | 89 mm | sealed contacts |
 | Arm plug | Shoulder sockets | 2 | 76 mm | sealed contacts |
 | Axle bearing 20×42 | Cockpit wheels | 4 | 42 mm | Sealed bearing, 42 mm |
@@ -177,7 +177,7 @@ wearing everything but the last pull of the belly. The leaves close once, after 
 ## What stops a mistake
 
 **One rule, the same as the core's: name the first thing you can do now.** Each step waits for the ones listed, checked in that order. If the missing one is itself
-waiting, the prompt follows its own list instead, and so on down. `chest_checks.py` holds this table and walks all 2,594 states the player can reach: every refusal can be
+waiting, the prompt follows its own list instead, and so on down. `chest_checks.py` holds this table and walks all 2,606 states the player can reach: every refusal can be
 obeyed, and obeying them always gets the step done.
 
 | Step | Waits for | What the player is told while this step is missing |
@@ -187,7 +187,7 @@ obeyed, and obeying them always gets the step done.
 | Cables down the skeleton | Neck mount, lift down | "Run the cables down the skeleton first." |
 | Lift up, the first time | Cables, nobody on it or under the chest | "Bring the chest up first." |
 | Core dock | Cables, lift up | "Build the core dock first." |
-| Lift down | Base, so its deck covers the pit; crane unhooked, belly plates and under-chest panel off, nobody on it or under the chest | "Send the chest down first." |
+| Lift down | Base, so its deck covers the pit; crane unhooked, belly plates, under-chest panel and belly rails off, nobody on it or under the chest | "Send the chest down first." |
 | Shoulder sockets; their bolts | Core dock, lift down; sockets | "Slide in both shoulder sockets first." "Bolt the shoulder sockets first." |
 | Back plates | Socket bolts, which they would hide | "Hook on both back plates first." |
 | Cockpit's cage | Its wheels and floor | "Finish the cockpit's cage first." |
@@ -202,8 +202,9 @@ obeyed, and obeying them always gets the step done.
 | Hatch | Intake bolts, nobody in the hatchway | "Hang the hatch and pull it shut first." |
 | Top; its bolts | Back plates, hatch; top | "Lower the top on first." "Bolt the top down first." |
 | **Lift up**, once the dock is in | Grilles, the top's bolts, nobody on it or under the chest | "Bring the chest up first." |
-| Side covers; under-chest panel | The top's bolts, lift up | "Fit both side covers first." "Fit the under-chest panel first." |
-| Belly plates, inside one first | The top's bolts, lift up; then each other in turn | "Fit the bottom belly plate first." "Fit the middle belly plate first." "Fit the top belly plate first." |
+| Side covers; under-chest panel | The top's bolts, lift up; the panel also the belly rails | "Fit both side covers first." "Fit the under-chest panel first." |
+| Belly rails | The top's bolts, lift up | "Fit both belly rails first." |
+| Belly plates, inside one first | Belly rails, lift up; then each other in turn | "Fit the bottom belly plate first." "Fit the middle belly plate first." "Fit the top belly plate first." |
 | Crane on the chest | Side covers, under-chest panel, belly plates | "Hook the crane onto the chest first." |
 | Landed on the waist | Crane on the chest, upper leaves open | "Land the chest on the waist first." |
 | Waist bolts; service plugs | Landed, upper leaves closed | "Bolt the chest to the waist first." |
@@ -214,13 +215,13 @@ obeyed, and obeying them always gets the step done.
 - **While the chest hangs on the crane** nothing comes off it and the lift stays up: "Set the chest down first." Once it stands on the robot, the pendant's lamp is out and it offers nothing: the deck left
   with the chest, so the floor plate stays up over the pit. Belly plates and panel come off only at the lift.
 - **To undo:** "Unhook the crane first." "Take the under-chest panel off first." The belly plates come off outside one first: "Take the top belly plate off first."
-  "Take the middle belly plate off first." "Take the bottom belly plate off first." The gantry: "Open the upper leaves first." "Close the upper leaves first."
+  "Take the middle belly plate off first." "Take the bottom belly plate off first." Last: "Take both belly rails off first." The gantry: "Open the upper leaves first." "Close the upper leaves first."
 - **At the very start the lift is up and empty.** Low armour waits for the finished top, so the first answer to anything is always "Build the base on the lift first."
 - **Inside a sub-assembly** the same rule holds page by page: each page waits for the pages it needs and has one line of its own. [whole.py](parts/whole.py) walks every order those pages allow. A finished
   sub-assembly made on the bench is waited for only by the step that mounts it, so bench work can be done at any time.
 - **The top must wait for the back plates:** its rear edge closes the way down for their hooks.
 - **Crane loads are refused when you pick them up,** so none hangs over a moving lift. Once shut, the cockpit door and hatch stay latched until the chest is on the robot.
-- If one of a pair is missing, the line names that one: "Fit the right side cover first." Sockets, grilles, covers and back plates each fit only their own side.
+- If one of a pair is missing, the line names that one: "Fit the right side cover first." Grilles and back plates each fit only their own side; the two side covers are the same.
 
 ## What it replaces
 

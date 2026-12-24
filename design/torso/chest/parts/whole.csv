@@ -92,9 +92,10 @@ Skeleton,lids,Spine covers,bolts,lift down,12,96
 Neck mount,carry,Over to the lift,crane,lift down,0,66
 Neck mount,land,Neck on,bolts,lift down,8,46
 Core dock and its power,neck,Neck cable,pull,lift down,1,15
-Core dock and its power,sockets,Backpack sockets,slide and snap,lift down,8,72
-Core dock and its power,shoulder,Shoulder cables,press on magnets,lift down,12,74
-Core dock and its power,coil,Cockpit coils,wind,lift down,4,49
+Core dock and its power,plug,The first plug,screw up by hand,lift down,3,41
+Core dock and its power,sockets,Backpack sockets,slide and snap,lift down,14,102
+Core dock and its power,shoulder,Shoulder cables,press on magnets,lift down,18,104
+Core dock and its power,coil,Cockpit coils,wind,lift down,10,79
 The chest,,Bring the skeleton up,pendant,lift,0,15
 Core dock and its power,shoes,Shoes,torque wrench,lift up,8,62
 Core dock and its power,cradles,Cradles,"crane, then mallet",lift up,6,136
@@ -119,7 +120,8 @@ Core dock and its power,strips,Wear strips,slide in,lift up,6,44
 Core dock and its power,service,"Switch, lamp and earth",screwdriver,lift up,9,51
 Core dock and its power,box,Junction box,"hook on, bolt",lift up,5,35
 Core dock and its power,bars,Copper bars,screwdriver,lift up,11,61
-Core dock and its power,waist,Plug in,plug,lift up,2,69
+Core dock and its power,ends,Seven ends,screw up by hand,lift up,21,131
+Core dock and its power,waist,Plug in,plug,lift up,14,129
 Core dock and its power,combs,Cable combs,press on magnets,lift up,4,26
 Core dock and its power,breakers,Breakers,click in,lift up,3,21
 Core dock and its power,lid,Box lid,torque wrench,lift up,5,35
@@ -451,28 +453,29 @@ Chest top,m1,Onto the chest,crane,lift down,0,66
 Chest top,m2,Side bolts,torque wrench,lift down,8,46
 The chest,,Bring the chest up,pendant,lift,0,15
 "Belly, under-chest panel and side covers",ptop,Top plate,press,bench,11,88
-"Belly, under-chest panel and side covers",pmiddle,Middle plate,lay in,bench,13,98
-"Belly, under-chest panel and side covers",pbottom,Bottom plate,press,bench,13,98
+"Belly, under-chest panel and side covers",pan,Under-chest panel,bolt,bench,14,99
+"Belly, under-chest panel and side covers",pmiddle,Middle plate,press,bench,13,98
+"Belly, under-chest panel and side covers",pbottom,Bottom plate,lay in,bench,13,98
 "Belly, under-chest panel and side covers",bar,Pull bar,screw,bench,8,62
-"Belly, under-chest panel and side covers",stops,Rail stops,screw,bench,16,130
-"Belly, under-chest panel and side covers",rollers,Rollers,screw in,bench,22,154
-"Belly, under-chest panel and side covers",nest,Slide in slide,slide,bench,0,26
-"Belly, under-chest panel and side covers",shut,Top pins and click springs,tap in,bench,8,46
+"Belly, under-chest panel and side covers",inner,Inner slide,screw in,bench,12,96
+"Belly, under-chest panel and side covers",middle,Middle slide,slide,bench,20,146
+"Belly, under-chest panel and side covers",fixed,Fixed channel,tap in,bench,14,108
 "Belly, under-chest panel and side covers",ties,Cross ties,bolt,bench,6,58
-"Belly, under-chest panel and side covers",straps,Straps and studs,screw,bench,28,170
+"Belly, under-chest panel and side covers",straps,Straps,screw,bench,12,82
+"Belly, under-chest panel and side covers",studs,Top arms and studs,screw in,bench,16,94
 "Belly, under-chest panel and side covers",lift,Lift springs,press,bench,14,115
 "Belly, under-chest panel and side covers",catch,Catch bolts,drop in,bench,8,54
 "Belly, under-chest panel and side covers",shaft,Catch shaft,slide,bench,8,70
 "Belly, under-chest panel and side covers",cpins,Shaft pins,tap in,bench,7,51
-"Belly, under-chest panel and side covers",hook,Floor hooks,bolt,bench,6,58
+"Belly, under-chest panel and side covers",hook,Floor hooks,bolt,bench,4,48
+"Belly, under-chest panel and side covers",parms,Panel arms,screw,bench,10,64
 "Belly, under-chest panel and side covers",pull0,First pull,pull,bench,0,51
 "Belly, under-chest panel and side covers",hang,Hang the rails,crane,lift up,0,66
 "Belly, under-chest panel and side covers",jaw,Floor jaws,bolt,lift up,4,34
-"Belly, under-chest panel and side covers",cribs,Side cover,bolt,bench,30,252
 "Belly, under-chest panel and side covers",chang,Cover hangers,quarter turn,lift up,16,146
+"Belly, under-chest panel and side covers",cribs,Cover ribs,screw in,bench,10,108
+"Belly, under-chest panel and side covers",cover,Cover sheets,screw,bench,20,150
 "Belly, under-chest panel and side covers",covers,Side covers on,push,lift up,0,46
-"Belly, under-chest panel and side covers",pan,Under-chest panel,bolt,bench,14,99
-"Belly, under-chest panel and side covers",parms,Panel arms,screw,lift up,8,54
 "Belly, under-chest panel and side covers",panel,Panel on,quarter turn,lift up,0,31
 "Belly, under-chest panel and side covers",hbottom,Hang the bottom plate,hang,lift up,0,26
 "Belly, under-chest panel and side covers",hmiddle,Hang the middle plate,push,lift up,0,26

@@ -355,7 +355,7 @@ WAITS = {
     ("neck", 1): ("Bolt on the neck mount first.", ("skeleton", 1), ("down", 1)),
     ("cables", 1): ("Run the cables down the skeleton first.", ("neck", 1), ("down", 1)),
     ("dock", 1): ("Build the core dock first.", ("cables", 1), ("up", 1)),
-    ("down", 1): ("Send the chest down first.", ("base", 1), ("hooked", 0), ("belly bottom", 0), ("panel", 0), ("on", 0), ("under", 0)),
+    ("down", 1): ("Send the chest down first.", ("base", 1), ("hooked", 0), ("belly bottom", 0), ("panel", 0), ("belly rails", 0), ("on", 0), ("under", 0)),
     ("sockets", 1): ("Slide in both shoulder sockets first.", ("dock", 1), ("down", 1)),
     ("socket bolts", 1): ("Bolt the shoulder sockets first.", ("sockets", 1)),
     ("backs", 1): ("Hook on both back plates first.", ("socket bolts", 1)),
@@ -378,8 +378,9 @@ WAITS = {
     ("top bolts", 1): ("Bolt the top down first.", ("top", 1)),
     ("up", 1): ("Bring the chest up first.", ("grilles", 1), ("top bolts", 1), ("on", 0), ("under", 0)),
     ("covers", 1): ("Fit both side covers first.", ("top bolts", 1), ("up", 1)),
-    ("panel", 1): ("Fit the under-chest panel first.", ("top bolts", 1), ("up", 1)),
-    ("belly bottom", 1): ("Fit the bottom belly plate first.", ("top bolts", 1), ("up", 1)),
+    ("belly rails", 1): ("Fit both belly rails first.", ("top bolts", 1), ("up", 1)),       # with the springs and the frame the panel hangs on
+    ("panel", 1): ("Fit the under-chest panel first.", ("belly rails", 1), ("up", 1)),
+    ("belly bottom", 1): ("Fit the bottom belly plate first.", ("belly rails", 1), ("up", 1)),
     ("belly middle", 1): ("Fit the middle belly plate first.", ("belly bottom", 1)),
     ("belly top", 1): ("Fit the top belly plate first.", ("belly middle", 1)),
     ("hooked", 1): ("Hook the crane onto the chest first.", ("covers", 1), ("panel", 1), ("belly top", 1)),
@@ -396,12 +397,13 @@ WAITS = {
     ("panel", 0): ("Take the under-chest panel off first.", ("hooked", 0)),
     ("belly top", 0): ("Take the top belly plate off first.", ("hooked", 0)),
     ("belly middle", 0): ("Take the middle belly plate off first.", ("belly top", 0)),
-    ("belly bottom", 0): ("Take the bottom belly plate off first.", ("belly middle", 0))}
+    ("belly bottom", 0): ("Take the bottom belly plate off first.", ("belly middle", 0)),
+    ("belly rails", 0): ("Take both belly rails off first.", ("panel", 0), ("belly bottom", 0))}
 FREE = [("on", 1), ("under", 1), ("inside", 1), ("hatchway", 1), ("part way", 1), ("air", 1)]      # where the player walks, letting go of the pendant half way, lifting the hooked chest: never refused in words
 FIRST_UP = (("cables", 1), ("on", 0), ("under", 0))      # what "up" waits for until the core dock is in: the bare skeleton rises once so the dock can go in from behind
 PLACES = {"on", "under", "inside", "hatchway"}
 UPPER = ("sockets", "socket bolts", "backs", "in", "cockpit plugs", "side screens", "main screen", "door", "ties", "front", "front bolts", "grilles", "hatch", "top", "top bolts")
-LOW = ("panel", "belly bottom", "belly middle", "belly top")
+LOW = ("belly rails", "panel", "belly bottom", "belly middle", "belly top")
 
 def refusals():
     """Walk every state the player can reach; follow what each refusal says until the action goes through."""
