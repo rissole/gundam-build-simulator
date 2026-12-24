@@ -9,7 +9,7 @@ Coordinates are the installed ones. It is built 3.60 m further forward and 0.05 
 | --- | --- | --- | --- | --- |
 | Wheels (bench) | 140 | 44 | 12 | 15 |
 | Floor (on the track) | 106 | 32 | 14 | 15 |
-| Cage (on the floor) | 165 | 56 | 15 | 23 |
+| Cage (on the floor) | 172 | 58 | 15 | 24 |
 
 ## How it works
 
@@ -79,10 +79,10 @@ Pages 1 to 10 make one drive; go round again for the second, which is the same d
 | 3 Low walls | Hook in | Four struts, two window sills, two rear rails, door sill; hooks drop 3 cm | Sills with a groove for the screens |
 | 4 Door frame, top rails | Lower on | Jambs, top rails, lintel; tongues and stubs | The way in has its shape |
 | 5 Roof bows | Bolts | Four bows, eight M10 | Shake a post: nothing moves |
-| 6 Seats and strikers | Screw in | Two hinge seats, two door strikers, four window strikers | What door and screens will grip |
-| 7 Side connectors | Ring and plug | Bracket, connector, ring nut, wall lead | The robot's plug holes |
+| 6 Seats and strikers | Screw in | Two hinge seats, two door strikers (a plate with a square hole), four window strikers (a hanging blade); two screws each | What door and screens will grip |
+| 7 Side connectors | Ring and plug | Bracket, connector, ring nut; a window socket snaps on its back; wall lead | The robot's plug holes |
 | 8 Fan | Press on | Ring under the roof bow, motor, rotor | Flick it: it spins |
-| 9 Lamp | Plug | Lamp body, light, lens (quarter turn), roof lead | One lead down the rear wall |
+| 9 Lamp | Plug | Door socket snaps into the lintel; lamp body, light, lens (quarter turn), roof lead | One lead from the door to the rear wall |
 | 10 Light and air | Press | Nothing: press the lens | The light comes on, the fan blows |
 | 11 Lower panels | Hang on | Nine panels; hooks, then tongue in groove | The frame disappears from below |
 | 12 Upper panels, roof | Lift on | Six panels; they trap the lower ones | It is a hull |
@@ -92,7 +92,7 @@ Pages 1 to 10 make one drive; go round again for the second, which is the same d
 
 ![Cage together](cage-together.jpg)
 
-The pictures leave holes out: the plug hole in each low side panel and the air inlet behind are there, but drawn shut.
+The pictures leave holes out: the plug hole in each low side panel, the air inlet and the notch in the stick rail are there, but drawn shut.
 
 ## What stops a mistake
 
@@ -108,14 +108,15 @@ The pictures leave holes out: the plug hole in each low side panel and the air i
 
 ## Ready-made, and why
 
-Sealed and no bigger than a fist: three kinds of bearing, drive motor, brake magnet, battery block, drive box, side connector, fan motor, light, stick socket. **Built by hand:** everything else, including gears, brake, coupling, fan and lamp.
+Sealed and no bigger than a fist: three kinds of bearing, drive motor, brake magnet, battery block, drive box, side connector, fan motor, light, and the stick, window and door sockets. **Built by hand:** everything else, including gears, brake, coupling, fan and lamp.
 
 ## What others need
 
 - **Workshop:** two low stands with wedges, about 1.0 × 0.24 × 0.18 m, kept beside the track; drawers for about 70 kinds of small part; a rack for panels up to 1.55 × 0.64 m and posts 1.9 m long. No new tools.
 - **Modelling:** real teeth (drawn coarse here), springs that shorten, hook slots in the posts, tongues and grooves on the panels, bent cables.
 - **Integration:** wheels, gears and motor shaft turn together at 1 : 4.4 : 20; the brake plate moves 0.5 mm; merge each drive once its cover is on, and the floor once the plates are down.
-- **Other builders:** the sticks' cable has a socket under each stick rail at (0.56, +0.15, 12.95). The split page names none, so `controls` must agree.
+- **Door and screens:** strikers and sockets are as [door](door.md) and [screens](screens.md) ask; the finished door and side screens were checked against the cage. The gas springs' fixed ends are on the door's own hinge plates, so the hull needs no more than its hinge seats. The door socket is in the middle of the lintel's inner face, at (0, +0.92, 14.46).
+- **Other builders:** the sticks' cable has a socket under each stick rail at (0.56, +0.15, 12.95). The split page names none, so `controls` must agree. Each stick rail has a notch in the middle of its top edge for the side screen's plug. As `screens` draws it, that plug reaches 4 mm into the stick unit's room: one of the two must give way.
 
 ## Balance
 
