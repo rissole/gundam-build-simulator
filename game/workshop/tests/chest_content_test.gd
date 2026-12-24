@@ -12,7 +12,7 @@ func run() -> void:
 		var source: Dictionary=game.source[uid]
 		for vertex in source.mesh.get_faces():
 			var at: Vector3=source.transform*vertex;low=low.min(at);high=high.max(at)
-	expect(low.x>=-2.74001 and high.x<=2.74001 and low.z>=-1.20001 and high.z<=1.35001,"actual prepared chest vertices fit the reserved horizontal envelope: "+str(low)+" / "+str(high))
+	expect(low.x>=-2.99001 and high.x<=2.99001 and low.z>=-1.20001 and high.z<=1.35001,"actual prepared chest vertices fit the reserved horizontal envelope: "+str(low)+" / "+str(high))
 	expect(low.y>=-.00001 and high.y<=4.28001,"prepared tails stow above the flange and neck pilot fits the height budget")
 	expect(game.model.milestone("chest","prepared") and not game.model.milestone("chest","unknown"),"only explicitly supplied preparation milestones are complete")
 	var invalid=game.model.definitions.duplicate(true)

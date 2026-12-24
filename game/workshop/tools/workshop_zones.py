@@ -62,7 +62,7 @@ ANCHORS = {
     "parts_hall": (-12.1, -8.85),      # the hall's west back corner, against the crane column
     "structural_stock": (-10.5, 18.5), # the left shin rack
     "arms": (14.1, -8.35),             # arm parking: the parked cassette's shoulder
-    "torso_stores": (-7, 27.5),        # the chest store (5.3 m wide, 5.2 m tall); core and backpack south of it
+    "torso_stores": (-7, 27.5),        # the chest store (5.8 m wide, 5.2 m tall); core and backpack south of it
     "head_stores": (-4.6, 9.05),        # the head top store, clear of the right pauldron's platform; the other head stores south of it
     "right_foot": (20.0, -6.0),        # the right foot's store, in the staging area
     "pauldrons": (-5.5, 5.5),          # the left pauldron's stand, clear of the hangar spawn (-6, 3.4)
@@ -466,8 +466,8 @@ def violations(layout, hip):
 
 
 # A crane load's half-width in plan, from the store trips' loads as the game
-# builds them (the chest module is 5.3 m across).
-LOAD_RADIUS = {"": 1.0, "chest_store": 2.7, "backpack_store": 1.25}
+# builds them (the chest module is 5.8 m across the shoulder cups).
+LOAD_RADIUS = {"": 1.0, "chest_store": 2.95, "backpack_store": 1.25}
 
 
 def overhead(layout):
