@@ -10,14 +10,14 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | F1 [upper-body interfaces](../../../torso/upper-body-interfaces.md) | Build Sequence | **on main** (batch 1) | `9a8e15c3` | |
 | [F2](F2.md) chest concept sheets | Look | redrawn from scale guides; last check and review | `f358ebef` | |
 | F3 [space study](F3-space.md) | Workshop | **on main** (batch 1) | `9a8e15c3` | |
-| [F5](F5.md) where the rest of the parts go | Workshop | fixes being rechecked | `0748e9ff` | the user picks an option |
+| [F5](F5.md) where the rest of the parts go | Workshop | done, recommends B (refill); last text fixes not rechecked | `d44b95c0` | the user picks an option; L4 is the first packet that needs it |
 | [M1](M1.md) leg model repairs | Modelling | models accepted; a worker is putting them in the game (GLBs, arm solids, axle cap screws) | `480c681d` | |
 | [F4](F4.md) which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` on `swarm/F4`; batch 2 | `dfa6d8b6` | |
 | S1 shoulder centre 2.20 → 2.45 in five generators, one change | Integration | waiting | | before chest, arms or pauldrons are built |
 | P1 power core: sheet | Look | next | | P2 |
 | [P2](P2.md) power core: build and controls, for checkpoint 1 | Build Sequence | in review | `3fff3566` | |
 | [L2](L2.md) turning the leg over | Integration | controls work, saves included; first agent handing over, then review and the calf measurements | `edcfb425` | |
-| L3–L9 | Integration | waiting | | L1b, then the plan's order; shelves (F5) |
+| L3–L9 | Integration | waiting | | L1b, then the plan's order; L4 onwards needs the storage choice |
 
 ## Slots on this Mac
 
@@ -67,7 +67,10 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 ## For the user
 
 **Core direction page (checkpoint 1), at most three questions:** the core's build and controls; jaws parked clear
-during the build; where the parts go (F5).
+during the build; where the parts go (F5: `F5-storage.md` and its three SVGs on `swarm/F5`). For storage, say plainly
+that B drops the user's 22 December rule "everything present from the start", changes the aisle signs, and stops a part being
+taken off once its aisle has changed (a leg stays on once the chest is on). Tell them too that L1b and L3 add a third shelf
+level to three large bays in aisle 5, whatever they choose.
 **Chest direction page (later):** back vents. The user chose vents running down to the hip; the approved chest is too
 narrow below Z 12.60. A (recommended): stop there, as in the approved turnaround. B: angle them inward, where they
 vanish behind the backpack and cross the frame. Also the abdomen's end: A stops
