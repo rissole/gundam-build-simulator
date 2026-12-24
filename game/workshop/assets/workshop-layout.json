@@ -27,6 +27,7 @@
         "fork",
         "spar",
         "inner_cheek",
+        "inner_shell",
         "outer_cheek",
         "rear_inner_plate",
         "rear_outer_plate"
@@ -1468,6 +1469,40 @@
               0.7618
             ]
           ]
+        },
+        "inner_shell": {
+          "side": [
+            1,
+            0,
+            0
+          ],
+          "offset": 3.15,
+          "deck_y": -1.72,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": [
+            [
+              0.35,
+              -0.2,
+              -1.0
+            ],
+            [
+              0.35,
+              -0.2,
+              1.0
+            ]
+          ]
         }
       }
     },
@@ -1664,6 +1699,12 @@
         "title": "Outer rear plate stand",
         "supports": [
           "rear_outer_plate_stand"
+        ]
+      },
+      "inner_shell_stand": {
+        "title": "Inner calf shell stand",
+        "supports": [
+          "inner_shell_stand"
         ]
       }
     },
@@ -7538,6 +7579,120 @@
             26.8182
           ]
         ]
+      },
+      "inner_shell": {
+        "support": "crane_rigging",
+        "source_support": "inner_shell_stand",
+        "load_uid": "LG-415-L__001",
+        "owner": "left_leg",
+        "slot": "inner_shell",
+        "title": "Inner calf shell",
+        "secured": {
+          "milestone": "inner_shell_secured"
+        },
+        "console_position": [
+          7.8,
+          0,
+          22.8
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "shell_near": [
+            0.1797,
+            -0.5205,
+            -0.7266
+          ],
+          "shell_far": [
+            0.1797,
+            0.5795,
+            -0.7266
+          ]
+        },
+        "rack_contacts": [
+          [
+            0.2697,
+            -0.5205,
+            0.6734
+          ],
+          [
+            0.2697,
+            1.0795,
+            0.6734
+          ]
+        ],
+        "receiver_equipment": "leg_rail",
+        "up_y": 6.88,
+        "source_pose": {
+          "position": [
+            -4.0,
+            2.9,
+            -2.75
+          ],
+          "rotation_degrees": [
+            90,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            14.7303,
+            1.9754,
+            12.5205
+          ],
+          "rotation_degrees": [
+            90,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            -1,
+            0,
+            0
+          ],
+          "distance": 0.6
+        },
+        "route_positions": [
+          [
+            -4.0,
+            2.9,
+            -2.75
+          ],
+          [
+            -4.0,
+            7.1,
+            -2.75
+          ],
+          [
+            15.3303,
+            7.1,
+            12.5205
+          ],
+          [
+            15.3303,
+            1.9754,
+            12.5205
+          ],
+          [
+            14.7303,
+            1.9754,
+            12.5205
+          ]
+        ],
+        "sign": false,
+        "rig_clearance": 0.6,
+        "rack_base": 2.1
       }
     }
   },
@@ -10343,7 +10498,7 @@
           "face": "east",
           "type": "L",
           "families": [
-            "LG-330",
+            "LG-461",
             "LG-320-L"
           ],
           "label": null,
@@ -10390,7 +10545,8 @@
             "LG-H24100",
             "H-36090",
             "W-36",
-            "LG-521"
+            "LG-521",
+            "LG-155"
           ],
           "label": "Legs",
           "x0": -8.05,
@@ -10421,7 +10577,7 @@
           "type": "L",
           "families": [
             "LG-140",
-            "LG-155"
+            "LG-460-B"
           ],
           "label": null,
           "x0": -8.05,
@@ -10436,7 +10592,8 @@
           "type": "s",
           "families": [
             "LG-513",
-            "LG-125"
+            "LG-125",
+            "LG-330"
           ],
           "label": null,
           "x0": -8.05,
@@ -11057,7 +11214,7 @@
         "LG-330": [
           0,
           90,
-          0
+          -35
         ],
         "LG-320-L": [
           0,
@@ -11094,6 +11251,26 @@
           0,
           0
         ],
+        "LG-460-B": [
+          -90,
+          -90,
+          0
+        ],
+        "LG-461": [
+          0,
+          0,
+          90
+        ],
+        "LG-482-L": [
+          0,
+          90,
+          0
+        ],
+        "LG-483-L": [
+          0,
+          -90,
+          0
+        ],
         "LG-513": [
           0,
           90,
@@ -11126,6 +11303,36 @@
         "z0": -8.85,
         "z1": -1.05
       },
+      "end_bays": [
+        {
+          "section": "limbs_torso",
+          "face": "end",
+          "type": "F",
+          "families": [
+            "LG-482-L"
+          ],
+          "label": null,
+          "x0": -8.66,
+          "x1": -7.44,
+          "z0": -1.05,
+          "z1": -0.6,
+          "facing": "south"
+        },
+        {
+          "section": "limbs_torso",
+          "face": "end",
+          "type": "F",
+          "families": [
+            "LG-483-L"
+          ],
+          "label": null,
+          "x0": -4.61,
+          "x1": -3.39,
+          "z0": -1.05,
+          "z1": -0.6,
+          "facing": "south"
+        }
+      ],
       "fasteners": {
         "x0": 3.5,
         "x1": 4.7,

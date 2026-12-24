@@ -25,7 +25,7 @@ import glb_io
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 PATH = ASSETS / "leg-armour.json"
 CHAPTERS = ASSETS / "manual-chapters.json"
-MODELS = [ASSETS / "robot-look" / (name + ".glb") for name in ("thigh-armour-left", "knee-left", "spar-left")]
+MODELS = [ASSETS / "robot-look" / (name + ".glb") for name in ("thigh-armour-left", "knee-left", "spar-left", "shin-left", "calf-armour-left")]
 OWNER = "left_leg"
 # Where each page goes: at the end of the leg's build, or in the docking chapter
 # once the leg rig has let go and the hip's side plates are on (after the last
@@ -51,22 +51,27 @@ KINDS = {
     "LG-125": ("Neck collar half", "two_hand"),
     "LG-240-L": ("Outer hip lug", "two_hand"),
     "LG-242-L": ("Inner hip lug", "two_hand"),
+    "LG-482-L": ("Outer calf stay", "two_hand"),
+    "LG-483-L": ("Inner calf stay", "two_hand"),
+    "LG-415-L": ("Inner calf shell", "equipment"),
+    "LG-460-B": ("Inner calf hatch", "two_hand"),
+    "LG-461": ("Hatch hinge pin", "two_hand"),
     "H-24090": ("M24 × 90 bolt", "pocket"),
     "S-36140": ("M36 × 140 captive screw", "pocket"),
 }
 # Already in the game: the washers, the actuators' M12 screw, and the hip's captive screw, which gets its
 # first bin here (the hip's own come on their panels).
-SHARED = {"W-24": "washer", "W-36": "lg-w36", "S-24090": "s-24090", "W-12": "w-12", "H-12040": "h-12040",
+SHARED = {"W-24": "washer", "W-36": "lg-w36", "S-24090": "s-24090", "W-12": "w-12", "H-12040": "h-12040", "H-12030": "h-12030",
           "H-24070": "h-24070", "LG-H24100": "lg-m24-100"}
-WASHER = {"H-24090": "W-24", "H-24070": "W-24", "LG-H24100": "W-24", "S-24090": "W-24", "S-36140": "W-36", "H-12040": "W-12"}
+WASHER = {"H-24090": "W-24", "H-24070": "W-24", "LG-H24100": "W-24", "S-24090": "W-24", "S-36140": "W-36", "H-12040": "W-12", "H-12030": "W-12"}
 # Bolt and washer sizes: shank, length / outer, bore, thickness.
-BOLTS = {"H-24090": (.024, .09), "H-24070": (.024, .07), "LG-H24100": (.024, .1), "S-36140": (.036, .14), "S-24090": (.024, .09), "H-12040": (.012, .04)}
+BOLTS = {"H-24090": (.024, .09), "H-24070": (.024, .07), "LG-H24100": (.024, .1), "S-36140": (.036, .14), "S-24090": (.024, .09), "H-12040": (.012, .04), "H-12030": (.012, .03)}
 WASHERS = {"W-24": (.022, .013, .004), "W-36": (.033, .019, .006), "W-12": (.012, .0065, .003)}
 # `cells`: the plan grid (along the leg, then front to back) whose cells each
 # become one collision box as thick as the model there; openings stay open.
 # `across`: the grid runs across the leg instead, for the plates on its front.
-# `node`: the model node, for the second of two alike, and `turned` how it is
-# turned from the first (degrees), so either one fits either side.
+# `node`: the model node, when it isn't the part's first; `turned` how the second
+# of two alike is turned from the first (degrees), so either one fits either side.
 # `state`: machine state it needs and keeps, with the refusal.
 # `docked`: fitted at the gantry, on the hanging leg. The leg rig holds the leg's
 # rear and its outer side, and nothing in it holds the leg with the clamps open.
@@ -82,6 +87,8 @@ GUARD = ([4.701, 4.80, 4.90, 5.0, 5.2, 5.30, 5.41, 5.56], [-.389, -.30, -.10, .1
 CAP = ["cap/screw_1", "cap/screw_2"]
 COLLAR = ([8.19, 8.30, 8.48], [-.211, -.15, -.07, .07, .15, .207])
 STOP = ([5.379, 5.457, 5.578], [-.413, -.269])
+CALF_STAY = ([2.367, 2.487, 3.16, 3.24, 3.34, 3.66, 4.01, 4.226], [-.339, -.095, .13, .205, .30, .87])
+CLAMPS = [f"clamp_{n}/bolt_1" for n in range(1, 5)]
 KNEE_PAGE = dict(title="Retain the knee axle", milestone="fork_secured", before="joint_restraints",
                  goal="Cap the axle, bolt on both knee stops, slide both knee braces home, then release the magnets.")
 PLATES = {
@@ -129,6 +136,16 @@ PLATES = {
                       cells=([7.251, 7.31, 7.40, 7.452, 7.599], [-.436, -.386, -.292, -.242, -.135, .095])),
     "inner_lug": dict(part="LG-242-L", bolts=["LG-H24100"], requires=["spar", *FLANGE], group="thigh_frame", step="H03", waits_on=[],
                       cells=([7.251, 7.31, 7.40, 7.452, 7.599], [-.221, -.171, -.135, -.077, -.027, .095])),
+    # The calf. The inner stay and shell cover the shin harness, so its clamps are
+    # bolted and latched before them and stay shut under the shell. Still attached:
+    # the outer shell and hatch, the front stays and plate, the grab rails and the rear.
+    "outer_calf_stay": dict(part="LG-482-L", bolts=["H-24090"], requires=["spar", *FLANGE], group="shin_frame", cells=CALF_STAY, step="A13", waits_on=[]),
+    "inner_calf_stay": dict(part="LG-483-L", bolts=["H-24090"], requires=["spar", *FLANGE, *CLAMPS], group="shin_frame", cells=CALF_STAY, step="A14", waits_on=[]),
+    "inner_shell": dict(part="LG-415-L", bolts=["S-36140"], requires=["inner_calf_stay/bolt_1", "inner_calf_stay/bolt_2"], group="calf_armour_shell",
+                        cells=([1.65, 1.90, 2.15, 2.45, 2.907, 3.967, 4.30, 4.591], [-.352, -.20, .10, .308, .65, .986, 1.101]), step="A17", waits_on=["K09", "E03", "E06"],
+                        state=(dict(machine="shin_latches", state=dict(shut=4)), "Close every harness clamp latch first.")),
+    "inner_hatch": dict(part="LG-460-B", bolts=[], requires=[f"inner_shell/bolt_{n}" for n in range(1, 5)], group="", cells=([2.907, 3.10, 3.75, 3.967], [.308, .65, .986]), step="A20", waits_on=[]),
+    "inner_hatch_pin": dict(part="LG-461", node="LG-461__002", bolts=["H-12030"], requires=["inner_hatch"], group="", cells=([2.978, 3.50, 4.014], [.936, 1.034]), step="A20", waits_on=[]),
 }
 # The crane plates' stands in the module stores, one island behind the right
 # pauldron's (layout_limits.json), each plate turned as it hangs or lies on the
@@ -136,13 +153,20 @@ PLATES = {
 # beside it, in the order they go: each one's cables hang where the last one stood. `points`: lifting points, on the
 # model's own faces. `contacts`: the posts' tops. The hanging leg's plates come
 # down beside the leg and go straight in: `out` is the way back from the seat,
-# `rig` hangs the spreader clear of the hip above it, and the platform rides
+# `rig` hangs the spreader clear of the hip above it (`clearance` over the
+# lifting points; without it, over the plate's middle), and the platform rides
 # (`side`, `offset`, `deck_y`) over the gantry's rails at the seat and clear of
 # the orientation stair at the stand. `lamps` stand on the deck edge.
 STANDS = dict(
     inner_cheek=dict(support="thigh_plate_stand", place="Thigh plate stand", position=[-8.5, 1.05, 9.36],
                      points=dict(plate_near=[.805, 6.3, -.155], plate_far=[.914, 7.9, -.079]),
                      contacts=[[.787, 6.85, .819], [.795, 8.0, .835]], approach_out=.35),
+    # On top of the parts hall's shelving, over its own stay (`on`: the shelving
+    # unit), its platform over the next aisle; at the leg the platform hangs
+    # outside the raised walkway.
+    inner_shell=dict(support="inner_shell_stand", place="Inner calf shell stand", position=[-4.0, 2.9, -2.75], on="divider_2",
+                     points=dict(shell_near=[.81, 2.6, -.352], shell_far=[.81, 3.7, -.352]),
+                     contacts=[[.9, 2.6, 1.048], [.9, 4.2, 1.048]], approach_out=.6, clearance=.6, side=[1, 0, 0], offset=3.15),
     outer_cheek=dict(support="outer_thigh_plate_stand", place="Outer thigh plate stand", at=[-7.83, 10.16],
                      points=dict(plate_front=[-1.149, 8.2, 0], plate_rear=[-.993, 8.2, .6]), normal=[-1, 0, 0],
                      posts=[[-.8, .02], [-.8, .45]], out=[[-.5, .9, 0], [-.5, 0, 0]],
@@ -162,11 +186,15 @@ FOOT = .2
 # The hall kit, fixed slots (organisation strategy rule 4).
 HALL = [("d", ["H-24090", "S-36140", "S-24090"]), ("L", ["LG-265-L", "LG-266-L"]), ("L", ["LG-270-L", "LG-271-L"]),
         # Lower deck, then the taller guard above it.
-        ("L", ["LG-330", "LG-320-L"]), ("L", ["LG-310", "LG-325-L"])]
+        ("L", ["LG-461", "LG-320-L"]), ("L", ["LG-310", "LG-325-L"])]
+# Too tall for a shelf: upright on the ends of the shelving either side of the
+# legs aisle, on the hall's front (shelving unit: [part, bay width], west to east).
+END_BAYS = {"divider_1": [["LG-482-L", 1.22]], "divider_2": [["LG-483-L", 1.22]]}
 # Length along the shelf, the thin way out into the aisle.
 KIT_ROTATIONS = {"LG-265-L": [0, 0, 90], "LG-266-L": [-90, 180, 90], "LG-270-L": [0, 0, 90], "LG-271-L": [0, 0, 90],
-                 "LG-330": [0, 90, 0], "LG-320-L": [0, 90, 0], "LG-325-L": [0, -90, 0], "LG-310": [90, 0, 90], "LG-155": [0, 0, 0],
-                 "LG-125": [0, 90, 0], "LG-240-L": [0, 90, 0], "LG-242-L": [0, 0, 0]}
+                 "LG-330": [0, 90, -35], "LG-320-L": [0, 90, 0], "LG-325-L": [0, -90, 0], "LG-310": [90, 0, 90], "LG-155": [0, 0, 0],
+                 "LG-125": [0, 90, 0], "LG-240-L": [0, 90, 0], "LG-242-L": [0, 0, 0],
+                 "LG-460-B": [-90, -90, 0], "LG-461": [0, 0, 90], "LG-482-L": [0, 90, 0], "LG-483-L": [0, -90, 0]}
 
 
 def r(v):
@@ -300,7 +328,7 @@ def document():
     leg_parts = json.loads((ASSETS / "leg-prototype-definitions.json").read_text())["parts"]
     titles["LG-H24100"] = leg_parts[SHARED["LG-H24100"]]["title"]
     actuator = json.loads((ASSETS / "pitch-actuator-definitions.json").read_text())["parts"]
-    titles.update({f: actuator[SHARED[f]]["title"] for f in ("H-12040", "H-24070")})
+    titles.update({f: actuator[SHARED[f]]["title"] for f in ("H-12040", "H-12030", "H-24070")})
     titles["S-24090"] = json.loads((ASSETS / "hip-workshop.json").read_text())["parts"]["s-24090"]["title"]
     items, sources, slots, uids, counters = [], {}, {}, {}, {}
     supports, cranes, crane_parts, twins = {}, [], {}, {}
@@ -323,14 +351,16 @@ def document():
         points = [p for t in triangles for p in t]
         origin = [r((min(p[k] for p in points) + max(p[k] for p in points)) / 2) for k in range(3)]
         # A part's own frame is the first one's; its turned twin shares the boxes.
-        solids = boxes(triangles, plate["cells"], origin, 0 if plate.get("across") else 2) if "node" not in plate else twins[part]
+        solids = boxes(triangles, plate["cells"], origin, 0 if plate.get("across") else 2) if "turned" not in plate else twins[part]
         twins[part] = solids
         parts[key_of(part)]["collision_shapes"] = [dict(type="box", position=c, size=s) for c, s in solids]
         sources[node] = dict(family=part, position=origin, rotation_degrees=plate.get("turned", [0, 0, 0]),
                              primitives=[dict(shape="box", center=c, size=s) for c, s in solids])
         crane = STANDS.get(sid)
         stock(node, part, "support:" + crane["support"] if crane else "bin")
-        slots[sid] = dict(accepts=key_of(part), pose_source=node, requires=plate["requires"], label=parts[key_of(part)]["title"], merge_group=plate["group"])
+        # Drawn on their own when finished: the hatch and its pin.
+        merged = dict(merge_group=plate["group"]) if plate["group"] else {}
+        slots[sid] = dict(accepts=key_of(part), pose_source=node, requires=plate["requires"], label=parts[key_of(part)]["title"], **merged)
         if crane:
             slots[sid].update(support_required=True, source_supports=["crane_rigging"], undo_requires_support="crane_rigging")
         else:
@@ -343,7 +373,7 @@ def document():
         for family in plate["bolts"]:
             seats += sorted((godot(e["seat"]), godot(e["axis"]), family) for _, e in nodes.values()
                             if e.get("part_id") == family and str(e.get("owner", "")).split(".")[0] == node)
-        assert seats, node
+        assert bool(seats) == bool(plate["bolts"]), node
         for n, (seat, axis, family) in enumerate(seats, 1):
             k = max(range(3), key=lambda i: abs(axis[i]))
             assert abs(axis[k]) > .999, (node, axis)
@@ -357,9 +387,9 @@ def document():
             uids[washer] = hardware(WASHER[family], [seat[i] + along(thick / 2)[i] for i in range(3)], [tube([0, 0, 0], outer, bore, thick, name)])
             uids[bolt] = hardware(family, [seat[i] + along(thick)[i] for i in range(3)],
                                   [tube(along(-length / 2), shank / 2, 0, length, name), tube(along(shank / 2), shank * .75, 0, shank, name)])
-            slots[washer] = dict(accepts=key_of(WASHER[family]), pose_source=uids[washer], requires=plate.get("between", [sid]), merge_group=plate["group"],
+            slots[washer] = dict(accepts=key_of(WASHER[family]), pose_source=uids[washer], requires=plate.get("between", [sid]), **merged,
                                  label="M%s washer" % WASHER[family][2:], target_offset=[r(v) for v in along(thick / 2)])
-            slots[bolt] = dict(accepts=key_of(family), pose_source=uids[bolt], requires=[washer], merge_group=plate["group"],
+            slots[bolt] = dict(accepts=key_of(family), pose_source=uids[bolt], requires=[washer], **merged,
                                label=titles[family], target_offset=[r(v) for v in along(shank / 2)])
 
         if plate.get("docked"):
@@ -384,10 +414,12 @@ def document():
                 entry.update(docked=True, out=crane["out"], normal=crane["normal"], rig=crane["rig"], clearance=crane["clearance"], spreader=crane["spreader"],
                              side=crane["side"], offset=crane["offset"], deck_y=crane["deck_y"], lamps=[local(p) for p in crane["lamps"]])
             else:
-                entry["approach_out"] = crane["approach_out"]
+                entry.update({k: crane[k] for k in ("approach_out", "clearance", "side", "offset", "on") if k in crane})
             cranes.append(entry)
             supports[crane["support"]] = dict(parts=[key_of(part)], item_ids=[node])
             crane_parts[node] = dict(owner=OWNER, slot=sid, support=crane["support"], stock_position=at, delivery_support="crane_rigging")
+
+    cranes.sort(key=lambda entry: list(STANDS).index(entry["task"]))
 
     def fasteners(sid):
         return [s for s in slots if s.startswith(sid + "/")]
@@ -435,6 +467,9 @@ def document():
         # Each knee page stands alone, so later pages can go between them.
         by_hand("Knee bearing covers", "Bolt a cover over each end of the knee axle.", ["outer_cover", "inner_cover"], "A09", ["LG-110__001"]),
         by_hand("Knee guards", "Bolt a guard round each bearing cover.", ["outer_guard", "inner_guard"], "A11", ["LG-110__001", "outer_cover", "inner_cover"]),
+        by_hand("Calf stays", "Bolt a stay to each side of the shin.", ["outer_calf_stay", "inner_calf_stay"], "A13", ["LG-100__001"]),
+        *delivery("inner_shell", "Crane LG-415-L from the top of the shelves onto the inner calf stay.", "A17", ["inner_calf_stay"]),
+        by_hand("Inner calf hatch", "Hang the hatch on the inner shell and pin its hinge.", ["inner_hatch", "inner_hatch_pin"], "A20", ["inner_shell"]),
         by_hand("Kneecap bracket", "Bolt the bracket to the front of the shin.", ["kneecap_bracket"], "A24", ["LG-100__001"], facing_up=True),
     ]
     docked_pages = [
@@ -474,7 +509,7 @@ def document():
         crane_rigging=dict(parts=[key_of(PLATES[sid]["part"]) for sid in STANDS], item_ids=[uids[sid] for sid in STANDS]),
         crane_parts=crane_parts, cranes=cranes,
         security_slots={sid: milestones[sid + "_secured"] for sid in STANDS},
-        hall_modules=[[t, f] for t, f in HALL], kit_rotations=KIT_ROTATIONS,
+        hall_modules=[[t, f] for t, f in HALL], kit_rotations=KIT_ROTATIONS, end_bays=END_BAYS,
         docked_pages=len(docked_pages),
         waits_on={sid: plate["waits_on"] for sid, plate in PLATES.items()},
     )

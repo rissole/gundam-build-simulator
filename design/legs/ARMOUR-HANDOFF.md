@@ -2,7 +2,7 @@
 
 Thigh: on `main`. Knee: branch `worktree-agent-a03c131b4dc5208d6`, not merged.
 
-**Next:** the kneecap shield LG-300 (see Measured), the front thigh plate LG-200, the last thigh pair LG-260-A/B (waits for the user's answer below), then the calf plates.
+**Next:** the kneecap shield LG-300 (see Measured), the front thigh plate LG-200, the last thigh pair LG-260-A/B (waits for the user's answer below), then the rest of the calf.
 
 **Plate stands:** the four share one low floor frame (0.12 m high), so they count as one obstacle with the right pauldron's stand. Layout: 89 islands and 29 narrow gaps, exactly the limits; any new free-standing stand goes over. `author_workshop_blockout.py` `_plate_stand_frame` makes the frame from the posts (`rack_ties` on `outer_cheek`). The stands themselves didn't move: at x −7.93 instead of −7.83 the inner plate's spreader can't come down.
 
@@ -20,12 +20,15 @@ Thigh: on `main`. Knee: branch `worktree-agent-a03c131b4dc5208d6`, not merged.
 | LG-225-L, LG-220-L rear | gantry | ridden crane, M36 screws |
 | LG-125 ×2 neck collar | leg rig table | hand, 4 M24; every half before any bolt |
 | LG-240-L, LG-242-L hip lugs | leg rig table | hand, 2 M24 each; before the stays, which cover their bolts |
+| LG-482-L, LG-483-L calf stays | leg rig table | hand, 2 M24 each; the inner one after the harness clamps it covers |
+| LG-415-L inner calf shell | leg rig table | ridden crane, 4 M36 screws; needs all four harness latches shut and then holds them |
+| LG-460-B inner calf hatch, LG-461 hinge pin | leg rig table | hand, one M12 screw in the pin |
 
 ## Still pops on at docking
 - LG-200: needs a lower front standing place at the gantry, or a split plate.
 - LG-260-A/B: need the beam-brace decision below.
 - Knee: LG-300 (below).
-- Calf (LG-4xx): not measured. Calf stays A13/A14/A21 and the shroud's cradle and hangers have no model; skip what hangs on LG-480/482/483.
+- Calf: outer shell and hatch (LG-410-L, LG-460-A, LG-461), front stays LG-480, front plate LG-400, grab rails LG-470, rear LG-420 and LG-430. Where each goes on: [L1b-access](../game/handoff/swarm/L1b-access.md).
 - Whole right leg: waits until the left is settled.
 
 ## Measured

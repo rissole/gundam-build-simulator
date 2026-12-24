@@ -161,7 +161,7 @@ func run() -> void:
 			if not await fit("outer_stay/"+step[1]+str(n),3):finish_as("LEG_ARMOUR_INPUT");return
 	expect(not game.model.milestone(LEG,"structural_ready"),"the leg still waits for its knee armour")
 	if not await knee():finish_as("LEG_ARMOUR_INPUT");return
-	expect(game.model.milestone(LEG,"structural_ready"),"with the knee armour on, the leg is ready")
+	expect(not game.model.milestone(LEG,"structural_ready") and rail_refuses("Fit the outer calf stay first."),"with the knee armour on, only the calf is missing (calf_armour_input_test)")
 	driver.stage_pose("floor",Vector3(8,.1,6));await frames(2)
 	for side in ["gallery_l","gallery_r"]:expect(stages.gallery_to(game.equipment.get_equipment("leg_rail"),side,0).is_empty(),"the walkways go down past the knee armour")
 	# Finished, the nineteen pieces draw as four meshes: each merge group's
@@ -341,6 +341,28 @@ func undo(sid: String, works: bool = true) -> bool:
 		if not works:return false
 	expect(false,sid+" comes off again: "+str(game.hud.target_label.text))
 	return false
+
+## E on a latch, from the first place beside the clamp that can aim at it; the
+## lever swings rather than jumping.
+func press(id: String, shut: bool, turns: int = 16) -> bool:
+	var latches=game.equipment.get_equipment("shin_latches")
+	var said:={};var stood:=0;var tried:=0
+	for feet in places(id,turns):
+		tried+=1
+		driver.stage_pose(id,feet);await frames(1)
+		driver.look(latches.latch_point(id));await frames(4)
+		if game.target.get("controller")!=latches or game.target.get("action","")!=id:said[str(game.target.get("type","none"))+" "+str(game.target.get("sid",game.target.get("action","")))]=true;continue
+		if not game.targeting.access(game.targeting.target_receivers()).is_empty():said["blocked"]=true;continue
+		stood+=1
+		said[str(game.hud.target_label.text)]=true
+		if latches.shut[id]!=shut:
+			driver.tap(KEY_E);await frames(3)
+			if latches.shut[id]==shut:
+				expect(latches.drawn[id]>0 and latches.drawn[id]<1,"%s's latch swings: %.2f"%[id,latches.drawn[id]])
+				await frames(20)
+	print("LATCH %s aimed from %d of %d places"%[id,stood,tried])
+	expect(latches.shut[id]==shut and latches.drawn[id]==(1.0 if shut else 0.0),"E %s %s's latch: %s"%["shuts" if shut else "opens",id,str(said.keys())])
+	return latches.shut[id]==shut
 
 ## What a connection's page asks for now.
 func asks(sid: String) -> String:

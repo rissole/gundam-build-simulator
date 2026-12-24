@@ -263,6 +263,8 @@ def units(layout, hip):
         shelving.add((u["x0"], u["x1"], u["z0"], u["z1"]), hall["height"])
     for c in hall["columns"]:
         shelving.add((c["x0"], c["x1"], c["z0"], c["z1"]), hall["height"])
+    for bay in hall["end_bays"]:
+        shelving.add((bay["x0"], bay["x1"], bay["z0"], bay["z1"]), hall["height"])
     cap = hall["fasteners"]
     shelving.add((cap["x0"], cap["x1"], cap["z0"], cap["z1"]), 1.6)
     for b in hall["benches"]:
