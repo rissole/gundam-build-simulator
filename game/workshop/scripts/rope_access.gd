@@ -268,12 +268,16 @@ func request(action: String) -> String:
 func unclip() -> String:
 	if not attached():return "Clip in at a rope station or hanging rope end."
 	if not on_floor():return "Land on a floor before unclipping."
+	let_go()
+	return ""
+
+## Off the rope, wherever the player hangs on it.
+func let_go() -> void:
 	# Leave the end at harness height for the next ascent from this floor.
 	# An end left within a person's height of its davit is simply stowed.
 	ropes[attachment].length=clampf(pose_length(attachment,game.player.global_position),MIN_LENGTH,max_length(attachment))
 	if ropes[attachment].length<STOW_LENGTH:ropes[attachment]={"deployed":false,"length":MIN_LENGTH}
 	attachment="";hanging=false;reset_motion();reset_swing();physics(0)
-	return ""
 
 func status_text() -> String:
 	if not attached():return ""

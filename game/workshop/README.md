@@ -19,10 +19,6 @@ the user approves its appearance; detailed checks and measured FPS remain open. 
 `./play.command -- --stage=complete` to inspect it around the completed robot.
 Sound and console screens remain deferred.
 
-![Crane console with movement controls](../../docs/images/workshop-crane-controls.png)
-
-*Crane controls in the final-assembly hangar.*
-
 `./play.command` opens the robot workshop, the one game. It begins with the
 base foot build: **two heel pads and the 91-piece pitch actuator**, secured to the
 left foot. That is **135 playable physical identities** from the preserved
@@ -39,11 +35,17 @@ The FA-513 motor starts on the right workbench. Pick it up with E, then click th
 
 ## Equipment controls
 
-Every crane trip is ridden (user decision, 2026-12-19). The crane console only
-offers **Call platform**, which brings the hook's platform down beside the console
-for the next load in the layout's `crane.order` (the hip and the first leg's
-trips are one group: whichever can go first). Step on and press E on the red
-**Operate** cap. **W/A/S/D** move the hook where you look, **Space / C** raise and
+Every crane trip is ridden (user decision, 2026-12-19). The crane console has one
+control, **Teleport to crane** (user, 2026-12-24): E stands the player on the hook's
+platform, facing its red **Operate** cap; there is no menu. A crane already out on a
+trip stays exactly where it hangs, loaded or empty, part way through a lift or a
+landing, and after a reload. A parked crane, or one whose next load needs another
+spreader, goes straight to that trip's boarding spot beside the console with the
+player aboard; the next load is the layout's `crane.order` (the hip and the first
+leg's trips are one group: whichever can go first). Only something standing where the
+crane or the player would appear refuses it. While the platform hangs out of the
+player's reach, every ride step cues the console instead of a cap
+(`crane_ride.gd` `teleport`, `out_of_reach`). Press E on **Operate**. **W/A/S/D** move the hook where you look, **Space / C** raise and
 lower, and **E/Q** leave. Lowering over the load seats the spreader on its lifting
 points; the blue magnet switch then engages the magnets (Space is refused until it
 does, user decision 2026-12-22). Holding Space lifts the load; the arms are upended
@@ -56,7 +58,7 @@ Ridden routes and their numbers are `crane.ride` in `workshop-layout.json`
 ([study](../../design/game/crane-hook-ride/spatial-study.md),
 [rollout](../../design/game/crane-hook-ride/rollout-study.md)). The backpack closes
 on its own hinge drive (a lever beside the first strut's clevis).
-Stage setup (`--stage`) still drives the console's movement commands from code.
+Stage setup (`--stage`) drives the crane's own movement commands from code.
 
 **Rig control kit (tactile controls pilot).** The foot jig and the foot rig are
 worked by hand: `scripts/rig_controls.gd` builds data-driven handles (jog lever,
@@ -358,13 +360,10 @@ and deliver the hip assembly first. The original leg-only journey's evidence is
    jig. At the **foot rig**, one **Next** raises it, turns it and seats it on the
    horizontal holder. After the shin is bolted, tap the **foot clamp** in, then
    one **Back** withdraws the foot rig and sends it home.
-2. At the **crane console**, choose **Move to pickup**. The crane brings the
-   next leg part in build order (shin, knee fork, upper-leg beam) and says what
-   is missing if that part isn't ready yet. **Lower crane**, then Q to leave the console. E-pick and aim/click each magnetic
-   end onto a separate marked point. Return to the console: **Raise crane → Move to delivery →
-   Lower crane**. Fit the task's retaining hardware; the magnetic connectors
-   release and stow themselves once the load is retained. Raise the empty
-   crane. It waits there; the next **Move to pickup** starts from where it hangs.
+2. At the **crane console**, press E to **Teleport to crane** and ride the next
+   leg part in build order (shin, knee fork, upper-leg beam) to the leg rig, as in
+   [Equipment controls](#equipment-controls). Release the magnets, then fit the
+   part's retaining hardware.
 3. Follow the **Structural left leg** manual for ankle fasteners, the main
    disconnect, bearings, spacers, fork, axle, cap and beam fastening. Small
    hardware uses pockets; knee components and the harness use ordinary carrying.

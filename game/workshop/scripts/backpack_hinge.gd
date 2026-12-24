@@ -83,7 +83,7 @@ func departure_error() -> String:
 	if not motion.is_empty():return "Finish the backpack operation before moving the crane."
 	if _crane().attached_count()==0 and retained():return ""
 	if rigged() and angle==0 and struts==[0.0,0.0] and not _any(spec.hinge_slots+spec.strut_slots+spec.service_slots):return ""
-	return "Close the backpack at the crane console, or undo its connections first."
+	return "Close the backpack, or undo its connections first."
 func depart() -> void:
 	if _crane().attached_count()==2:
 		active=false
@@ -96,9 +96,6 @@ func rig_error(action: String,_point: String) -> String:
 func rig_changed() -> void:
 	if _crane().uid!=spec.uid or _crane().attached_count()!=2:tension=0
 
-func crane_options() -> Array[Dictionary]:
-	if not motion.is_empty():return [{"action":"guide:stop" if moving else "guide:resume","label":"Stop backpack" if moving else "Resume backpack"}]
-	return [{"action":"guide:take_weight","label":command_label("take_weight")},{"action":"guide:close" if angle<1 else "guide:open","label":command_label("close") if angle<1 else "Open backpack"}]
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary]=[]
 	if not active:return result
@@ -119,7 +116,7 @@ func controls() -> Array[Dictionary]:
 const MANUAL_COMMANDS=["extend_struts","lock_struts","release_struts","take_weight","close","engage_latches","close_covers"]
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	var command := str(objective.get("command",""))
-	# Crane console commands get no cue; a ridden pack closes from its hinge lever.
+	# Crane commands get no cue; a ridden pack closes from its hinge lever.
 	if command=="take_weight" or command=="close" and not _self_held():return []
 	return super.manual_control_entries(objective)
 
@@ -155,8 +152,8 @@ func command_label(action: String, _task: String="") -> String:
 func manual_subject(objective: Dictionary) -> String:
 	match str(objective.get("command","")):
 		"extend_struts","lock_struts","release_struts":return "Backpack strut"
-		"take_weight":return "Crane console"
-		"close":return "Backpack hinge" if _ridden() else "Crane console"
+		"take_weight":return "Crane"
+		"close":return "Backpack hinge" if _ridden() else "Crane"
 		"engage_latches":return "Backpack latch"
 		"close_covers":return "Service cover"
 	return ""

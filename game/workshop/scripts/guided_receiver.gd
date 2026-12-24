@@ -33,8 +33,6 @@ func rig_error(_action: String, _point: String) -> String:return "Keep the magne
 func departure_error() -> String:return "Keep the crane attached here."
 ## Called before an allowed receiver departure.
 func depart() -> void:pass
-## Extra console commands, using the existing guide: action prefix.
-func crane_options() -> Array[Dictionary]:return []
 ## Seated load pose while active, independent of the travelling crane.
 func load_pose() -> Transform3D:return Transform3D.IDENTITY
 ## Crane beam pose at the receiving connection.

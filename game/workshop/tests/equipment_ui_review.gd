@@ -18,19 +18,8 @@ func run() -> void:
 	var crane = game.equipment.get_equipment("service_crane")
 	var point: Vector3 = crane.console_node.global_position
 	var eye = point+Vector3(0,.5,1.25)
-	await capture("01-console-closed",eye,point)
-	var error: String = crane.console.open()
-	if not error.is_empty():push_error(error);quit(2);return
-	await capture("02-crane-controls",eye,point,false)
+	await capture("01-crane-console",eye,point)
 	root.content_scale_size=Vector2i(1280,720);root.size=Vector2i(1280,720)
-	await capture("04-crane-720",eye,point,false)
-	# Supplied empty-crane poses illustrate the operating states; no delivery claim.
-	crane.station = "source";crane.raised = true;crane._refresh()
-	await capture("04b-crane-at-pickup",eye,point,false)
-	crane.raised = false;crane._refresh()
-	await capture("04c-crane-lowered",eye,point,false)
-	crane.raised = true;crane.station = "park";crane._refresh()
-	crane.console.shut()
 	for id in ["left_lift","mobile_platform","leg_rail","foot_carrier","module_supports"]:
 		var equipment = game.equipment.get_equipment(id)
 		if equipment == null:continue

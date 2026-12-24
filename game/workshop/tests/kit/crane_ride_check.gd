@@ -90,22 +90,18 @@ func fly_legs(legs: Array, label: String) -> bool:
 		if not await fly_to(leg[0],label+leg[1]):return false
 	return true
 
-## Rides `key` end to end as the player does: call, board, across and down
+## Rides `key` end to end as the player does: teleport aboard, across and down
 ## into the pickup zone, seat the spreader, engage the magnets with E at the
 ## platform's switch, lift, across, land, seat, release and lift away; with `away`, the empty deck then moves that far and sets down on the
-## floor. The rider steps off at the console; the next trip's call takes the
-## empty platform home through its own sweep. With `via_z` the empty hook
+## floor. The rider steps off at the console. With `via_z` the empty hook
 ## crosses along that z (the transfer lane), as a rider steers a long
 ## member's spreader round the gantry's lift guides.
 func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO) -> bool:
 	var label: String=key+" ride: "
 	expect(crane.next_route()==key,label+"it is the next pickup: "+crane.next_route())
-	var error: String=crane.request("ride:call")
-	expect(error.is_empty(),label+"Call platform sends the platform: "+error)
-	for tick in 1500:
-		if ride.phase!="call":break
-		await frames(1)
-	expect(ride.phase=="fly" and crane.task==key,label+"the platform lands beside the console: "+ride.blocked_reason)
+	var error: String=await teleport_to_crane()
+	expect(error.is_empty() and ride.rider()!=null,label+"the console teleports the rider aboard: "+error)
+	expect(ride.phase=="fly" and crane.task==key and ride._deck_world().distance_to(ride._boarding(ride.route()))<.02,label+"the platform waits beside the console")
 	if ride.phase!="fly" or crane.task!=key:return false
 	await board()
 	ride.request("operate")

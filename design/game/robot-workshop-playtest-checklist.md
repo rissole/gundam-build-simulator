@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Playtest 2026-12-24 (cut off from the crane)](#playtest-2026-12-24-cut-off-from-the-crane): 6 open (softlock fixed; the teleport to judge in play; 2 questions)
 - [Playtest 2026-12-24 (rig looks)](#playtest-2026-12-24-rig-looks): 13 open (wrong screw fixed; collar order fixed; roll ring, hand chains, ride board, dock button and leg clamp handles built, to judge in play)
 - [Hip rig look — 2026-12-23](#hip-rig-look--2026-12-23): 8 open (1 changed string; 1 question; look to judge)
 - [Leg holding equipment look — 2026-12-23](#leg-holding-equipment-look--2026-12-23): 7 open (no text changes; look to judge)
@@ -88,6 +89,72 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
 
+
+## Playtest 2026-12-24 (cut off from the crane)
+
+User: "major softlock issue: i can pick up the leg, jump out of the crane, and then
+not be able to reach it again... softlocking the game. I think change the call
+platform button to "teleport to crane" remove its menu, just press E teleports you."
+
+**Cause.** The console refused to call the platform while the magnets held a load or
+the crane was part way through a move, and the magnet switch hung in the air with the
+platform. Two more ways to be stuck turned up while fixing it: a save made part way
+through a held lift or landing loaded with a hook that no key moved, even from aboard;
+and undoing a delivered crane connection with Z kept the console on that finished trip
+for good. All three are fixed.
+
+**Now.** Aim at the crane console and press E: you stand on the crane platform, facing
+Operate. No menu.
+
+- The crane is out on a trip (loaded or empty, part way through a snap, lift, turn or
+  landing, or just loaded from a save): nothing moves, you go to it, and Space or C
+  carries on from there.
+- The crane is parked, or the next load needs another spreader: the crane is at its
+  boarding spot beside the console at once, with you aboard.
+- Already aboard: the same rules, so usually nothing but your place on the platform
+  changes.
+- You keep what you hold and your pockets, stand up from a crouch and come off a rope.
+- While the platform hangs out of reach, every ride step's cue and marker point at the
+  console.
+
+Checked by automated tests only (`crane_teleport_input_test` plays the report with real
+keys, saving and loading while on the floor; `crane_teleport_test` leaves the hip trip
+at each phase). To judge in play:
+
+- [ ] Load the stuck save and press E at the crane console: you are back on the crane
+  with the leg still on it.
+- [ ] The jump cut has no fade, only the magnet's clunk. Is it jarring?
+- [ ] Jump off part way through picking up or landing a load, then teleport back. Is it
+  clear that Space or C carries on?
+- [ ] Do you find the console when the platform is out of reach, from the marker alone?
+- [ ] Question: the console works from the floor only when you walk to it. From the far
+  end of the parts hall that is a long walk; is one console enough?
+- [ ] Question: undo (Z) can no longer send the crane back for a load it has landed by
+  a ridden trip; it says to leave the load in place. Is that right?
+
+Text, old → new:
+
+- Crane console button: "Call platform" → "Teleport to crane". The prompt is
+  "Crane console" with that one action, and the manual line is "Crane console: Teleport
+  to crane".
+- Crane step notes: "Step onto the platform beside the console and press E on its red
+  Operate cap. …" → "Press E on the red Operate cap. …"
+- Operate and the magnet switch, from off the platform: "Call the crane platform
+  first." → "Teleport to the crane at the crane console first."
+- "Move within reach of the central crane console." → "Move within reach of the crane
+  console."
+- New, when something is in the way: "Move the ‹name› away from the crane console." /
+  "Move the ‹name› away from the crane platform."; with nothing to name, "Clear the
+  space at the crane console." / "… the crane platform."
+- Undo of a ridden delivery: "Attach the crane before undoing this connection.",
+  "Attach the crane before removing retention." and "Lift the ‹load› with Up at the
+  crane console." → "Leave the ‹load› in place. The crane cannot take it back."
+- "Close the backpack at the crane console, or undo its connections first." → "Close
+  the backpack, or undo its connections first."
+- Removed with the menu: its title, load line and movement buttons, "Release the
+  magnets on the platform first.", "Wait for the crane to stop.", "Wait for the crane
+  to arrive.", "Step onto the crane platform.", "Step off the crane platform first."
+  and "Drive the crane from its platform."
 
 ## Playtest 2026-12-24 (rig looks)
 
@@ -2925,7 +2992,7 @@ Astra measured the ride data for the 30 new routes
 and the receivers and rewrote the manual's crane pages.
 
 What changed for the player:
-- The crane console offers only **Call platform**. A refused call says why when pressed.
+- The crane console offers only **Call platform**. A refused call says why when pressed. (Replaced 2026-12-24 by [Teleport to crane](#playtest-2026-12-24-cut-off-from-the-crane).)
 - Every trip runs the same way: call, board, Operate, lower onto the lifting points,
   hold Space, fly, hold C over the receiver, then the blue magnet switch. Release
   comes *before* any bolt, because the seat holds the load. Fasten afterwards.

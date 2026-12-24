@@ -1,5 +1,5 @@
 extends "res://tests/kit/crane_ride_section.gd"
-## Riding the crane hook on the hip delivery, first half: call, board,
+## Riding the crane hook on the hip delivery, first half: teleport aboard,
 ## camera-relative driving, pickup snap, the magnet switch's engage and the
 ## held lift into free flight.
 ## crane_ride_landing_test continues from free flight. Mechanical: held keys
@@ -8,7 +8,7 @@ extends "res://tests/kit/crane_ride_section.gd"
 ## the drive stays open. Walking, visibility and feel are the user's playtest.
 
 func run() -> void:
-	evidence_scope="mechanical crane hook ride on the hip delivery, call to free flight; scripted keys, placed rider; centre aim checks, no walking or player review"
+	evidence_scope="mechanical crane hook ride on the hip delivery, teleport to free flight; scripted keys, placed rider; centre aim checks, no walking or player review"
 	if not await start("pelvis"):finish();return
 	bind()
 	# The waist locks went in on the rig with the yoke and cradle (frame-up hip).
@@ -17,53 +17,45 @@ func run() -> void:
 	# parked rig to the now-ready hip's.
 	await frames(2)
 	expect(ride.visible and crane.next_route()=="pelvis","platform hangs on the hook while the hip waits")
-	expect(not crane.menu_options().any(func(option):return option.action=="pickup"),"console does not offer the ridden pickup")
-	if not await call_and_board():finish();return
+	if not await teleport_and_board():finish();return
 	await camera_relative()
 	await pick_up()
 	finish()
 
-func call_and_board() -> bool:
+func teleport_and_board() -> bool:
 	rig_clear("while parked")
 	expect(crane.task=="pelvis","parked crane carries the hip's rig while the hip waits")
 	var console: Vector3=crane.console_node.global_position
-	game.player.global_position=Vector3(console.x,0,console.z+.9);await frames(2)
-	expect(crane.menu_options().any(func(option):return option.action=="ride:call"),"crane console offers Call platform")
-	expect(current_step()==0 and cued(crane.console_node),"the call step cues the crane console: step "+str(current_step()))
-	expect(not ride.ghost.visible,"no pickup ghost before the platform is called")
-	# A player launch builds the world over several frames, after the game's
-	# ready signal: the console must build its panel on first use.
-	if is_instance_valid(crane.console.backdrop):crane.console.backdrop.free()
-	crane.console.panel=null
-	game.player.rotation.y=0;game.camera.rotation.x=-.4;await frames(2)
-	var error: String=crane.request("open_console")
-	expect(error.is_empty() and crane.console.is_open and is_instance_valid(crane.console.panel),"console opens and builds its panel on first use: "+error)
-	error=crane.request_console("ride:call")
-	expect(error.is_empty() and ride.phase=="call","Call platform on the console sends the platform: "+error)
-	crane.console.shut()
-	for tick in 900:
-		if ride.phase!="call":break
-		await frames(1)
+	driver=PlayerDriver.new(game)
+	driver.stage_pose("at the crane console",Vector3(console.x,.02,console.z+.9));await frames(4)
+	expect(current_step()==0 and cued(crane.console_node),"the first step cues the crane console: step "+str(current_step()))
+	expect(not ride.ghost.visible,"no pickup ghost before the player goes to the crane")
+	driver.look(console)
+	expect(game.target.get("action")=="ride:teleport" and game.target.get("label")=="Crane console" and game.target.get("verb")=="Teleport to crane" and game.targeting.offered_key=="E","the console's one prompt teleports to the crane: "+str(game.target.get("action"))+" "+str(game.target.get("verb")))
+	driver.tap(KEY_E);await frames(2)
+	expect(not game.desktop_input.modal_active(),"the console opens no menu")
 	var deck: Vector3=ride._deck_world()
-	expect(Vector2(deck.x-console.x,deck.z-console.z).length()<3.0,"platform lands beside the console: "+str(deck))
+	expect(ride.rider()!=null and game.player.global_position.distance_to(deck)<.1,"E stands the player on the crane platform: "+str(game.player.global_position))
+	expect(Vector2(deck.x-console.x,deck.z-console.z).length()<3.0,"the platform waits beside the console: "+str(deck))
 	rig_clear("at boarding")
-	expect(crane.menu_options().size()==1 and crane.action_error("ride:call")=="Step onto the crane platform.","the console's only option, Call platform, says the platform is here")
-	expect(ride.phase=="fly" and deck.distance_to(AssemblyRuntime.vec(ride.route().boarding))<.02,"hook lowers the deck onto its boarding spot: "+str(deck))
-	expect(crane.task=="pelvis" and crane.station=="park","called crane serves the hip route")
+	expect(ride.phase=="fly" and deck.distance_to(AssemblyRuntime.vec(ride.route().boarding))<.02,"the deck rests on its boarding spot: "+str(deck))
+	expect(crane.task=="pelvis" and crane.station=="park","the crane serves the hip route")
 	expect(not ride.platform.has_node("Gate") and not ride.body.has_node("Collision_Gate"),"the platform has no gate: its outboard side is open")
 	expect(ride.ghost.visible and ride.ghost.global_transform.origin.distance_to(ride._deck_transform(ride._pickup_beam()).origin)<.01,"a ghost platform shows where the hook seats on the hip")
+	game.automation.refresh_target()
+	expect(game.target.get("action")=="ride:operate","the player arrives facing the Operate cap: "+str(game.target.get("action")))
+	driver.stage_pose("on the floor beside the platform",deck+Vector3(0,.02,1.6));await frames(4)
 	expect(not ride.request("operate").is_empty(),"Operate refuses a rider who is not aboard")
-	expect(current_step()==1 and cued(ride.operate_cap),"the ride step cues the Operate cap from the floor: step "+str(current_step()))
+	expect(current_step()==1 and cued(ride.operate_cap) and not cued(crane.console_node),"the ride step cues the Operate cap from the floor beside it: step "+str(current_step()))
 	expect(ride.ghost.visible,"the pickup ghost shows while the platform waits to be boarded")
 	game.player.global_position=deck+Vector3(0,.05,0);await frames(4)
 	expect(ride.rider()!=null,"player standing on the grating rides the platform")
 	expect(ride.operate_cap.global_position.distance_to(ride.upper_cap.global_position)>=.3,"ride caps have distinct aim points")
-	driver=PlayerDriver.new(game)
 	driver.look(ride.upper_cap.global_position)
 	expect(game.target.get("action")=="ride:upper","aiming at the gantry switch selects it from deck centre")
 	driver.look(ride.operate_cap.global_position)
 	expect(game.target.get("action")=="ride:operate","aiming at Operate selects it from deck centre")
-	error=ride.request("operate")
+	var error: String=ride.request("operate")
 	if not error.is_empty():
 		expect(false,"Operate cap within reach of the rider: "+error)
 		error=ride.controls_ui.open()

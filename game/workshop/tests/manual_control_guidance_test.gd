@@ -37,11 +37,9 @@ class Receiver extends "res://scripts/staged_receiver.gd":
 	func action_error(_action: String) -> String:return ""
 class Crane extends "res://scripts/service_crane.gd":
 	var entries: Array[Dictionary]=[]
-	var options: Array[Dictionary]=[]
 	var guided_node: CraneParticipant
 	var unavailable: Array=[]
 	func controls() -> Array[Dictionary]:return entries
-	func menu_options() -> Array[Dictionary]:return options
 	func _guide() -> CraneParticipant:return guided_node
 	func action_error(action: String) -> String:return "Unavailable" if action in unavailable else ""
 class HeldInput extends RefCounted:
@@ -134,8 +132,7 @@ func mappings(node: Node3D) -> void:
 	expect(captive.manual_control_actions({"command":"lock:left_hip_1"})==["left_hip_1"] and captive.manual_control_actions({"command":"lock:right_hip_1"}).is_empty(),"Cylinder mapping respects individual and mirrored lock state")
 	var crane=Crane.new();game.add_child(crane);crane.game=game;crane.equipment_id="service_crane";crane.console_node=node
 	game.equipment.register(crane)
-	crane.options.assign([{"action":"up"},{"action":"guide:take_weight"},{"action":"guide:transfer_weight"}])
-	expect(selected(crane,"up").is_empty(),"Offered crane console operations have no cue")
+	expect(selected(crane,"ride_call")==["ride:teleport"] and selected(crane,"up").is_empty(),"The console is cued to go to the crane; movement commands have no cue")
 	for action in ["pick:a","pick:b","attach:front","detach:c","detach:d"]:crane.entries.append(entry(crane,action,node))
 	crane.endpoints={"c":{"point":"front"},"d":{"point":"aft"}}
 	crane.unavailable=["pick:b","detach:d"]
@@ -143,10 +140,10 @@ func mappings(node: Node3D) -> void:
 	expect(selected(crane,"","detach")==["detach:c"],"Detach objective excludes unavailable connectors")
 	expect(crane.manual_control_entries({"op":"detach","point":"aft"}).is_empty(),"Point-specific detach never cues another connector")
 	crane.guided_node=backpack
-	expect(selected(backpack,"take_weight").is_empty(),"Backpack crane console operation has no cue")
+	expect(selected(backpack,"take_weight").is_empty(),"Backpack crane operation has no cue")
 	var shoulder=preload("res://scripts/shoulder_support.gd").new();game.add_child(shoulder);shoulder.game=game
 	crane.guided_node=shoulder
-	expect(selected(shoulder,"transfer_weight").is_empty(),"Shoulder crane console operation has no cue")
+	expect(selected(shoulder,"transfer_weight").is_empty(),"Shoulder crane operation has no cue")
 
 func run() -> void:
 	game=World.new();root.add_child(game)

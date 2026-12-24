@@ -1,7 +1,7 @@
 extends "res://tests/kit/harness.gd"
 ## Expensive diagnostic (run on request): the whole build from a fresh
 ## workshop with every crane trip ridden, as the player does since 2026-12-19.
-## Each trip calls the platform at the console, boards, snaps onto the lifting
+## Each trip teleports aboard at the console, snaps onto the lifting
 ## points, lifts (the arms upend over their rig), lands with held C (the core is
 ## driven along its guide into the dock), releases from the platform before any
 ## fastening and lifts the empty hook away. Travel between pickup and landing is
@@ -82,13 +82,8 @@ func trip(task: String) -> String:
 	if task.ends_with("_arm") and error.is_empty():error=stages.gantry_front("lower",true)
 	if not error.is_empty():return error
 	ride.controls_ui.shut()
-	game.player.global_position=crane.console_node.global_position+Vector3(0,0,.9);await frames(2)
-	error=crane.request_console("ride:call") if crane.console.is_open else crane.request("ride:call")
-	if not error.is_empty():return "call: "+error
-	for tick in 3000:
-		if ride.phase!="call":break
-		await frames(1)
-	if ride.phase!="fly":return "call held: "+ride.blocked_reason
+	error=await PlayerDriver.new(game).teleport_to_crane()
+	if not error.is_empty() or ride.rider()==null:return "teleport: "+error
 	await board()
 	error=ride.request("operate")
 	if not error.is_empty():return "operate: "+error

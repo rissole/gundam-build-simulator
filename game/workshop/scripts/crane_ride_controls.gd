@@ -32,6 +32,7 @@ func open() -> String:
 	game.scripted_controls.clear();game.jump_requested = false
 	game.player.velocity.x = 0;game.player.velocity.z = 0
 	ride.halt()
+	ride.take_over()
 	game.desktop_input.capture_mouse(true)
 	_refresh()
 	return ""

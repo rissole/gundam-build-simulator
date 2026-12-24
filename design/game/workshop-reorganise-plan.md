@@ -278,7 +278,7 @@ The numbers match the plan.
     - Two sentence signs at the torso stores, "PREPARED CHEST / CRANE TO EMPTY
       HEAVY MODULE RIG" and "PREPARED BACKPACK / TWO-END CRANE TO HEAVY MODULE
       RIG". They break the player-text rule.
-    - The crane console, which now only calls the ride platform.
+    - The crane console, which now only teleports the player to the ride platform.
 
 **Hard overlaps are few.** Only three walk-band overlaps exist between
 different units:
@@ -342,7 +342,7 @@ carry corridor and is not at that trip's source or destination.
 | Leg bay towers L/R | 5.9…20.1, 26.1…29.1 | 19.4 | 7.4 | L | |
 | Left access lift | 0.4…4.4, 22.3…25.8 | 9.3 | 22.0 | H L later | 75% outside the drawn bay |
 | Right access lift | 17.8…22.1, 29.3…32.7 | 9.6 | 21.8 | H L later | touches the gantry foot and a deck support |
-| Crane console | 7.5…8.1, 22.5…23.1 | 0.5 | 1.0 | all | only calls the platform |
+| Crane console | 7.5…8.1, 22.5…23.1 | 0.5 | 1.0 | all | only teleports to the platform |
 | Mobile platform (parked) | 5.9…7.5, 17.5…21.1 | 6.0 | 1.5 | L later | no bay, under 6 demo trips |
 | **No bay** | | | | | |
 | Right foot store + pallet #2 | −8.1…−6.0, 10.4…13.9 | 6.0 | 1.3 | L | 29 m crane trip |

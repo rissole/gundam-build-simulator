@@ -20,7 +20,8 @@ func run() -> void:
 	if error.is_empty() and await ride_shin():await bolt_shin()
 	finish()
 
-## Every route has ride data whose call lands the platform beside the console.
+## Every route has ride data whose boarding spot is beside the console, clear of
+## everything there with the upper gantry closed.
 func route_data() -> void:
 	var console: Vector3=crane.console_node.global_position
 	for key in crane.tasks.keys():
@@ -32,7 +33,19 @@ func route_data() -> void:
 		expect(absf(side.length()-1)<.01 and absf(side.y)<.001,key+" hangs its platform to a level side")
 		expect(Vector2(deck.x-console.x,deck.z-console.z).length()<=3.0 and absf(deck.y-ride.DECK_REST)<.01,key+" boards beside the crane console: "+str(deck))
 		expect(data.get("lamps",[]).size()==2 and data.has("pickup_capture") and data.has("landing_capture"),key+" has lamps and both capture zones")
-		expect(not crane.menu_options().any(func(option):return option.action=="pickup"),"the console offers no console pickup")
+		expect(ride._footprint_error(key).is_empty() and str(ride._standing(ride._teleport_frame(key,false),false).get("error","")).is_empty(),key+"'s boarding spot is clear for its platform, spreader and rider: "+ride._footprint_error(key))
+	var ready: String=ride.trip()
+	for key in crane.tasks.keys():
+		ride._bring(key)
+		var access=game.equipment.get_equipment("workshop_access")
+		expect(access.front_closed("upper") and ride._upper_error(crane._beam_pose(),false).is_empty(),key+"'s boarding spot is clear of the closed upper gantry")
+		expect(ride._platform_sweep(crane._beam_pose().translated(Vector3.UP*.4),crane._beam_pose()).is_empty(),key+"'s hook can rise from its boarding spot: "+ride._platform_sweep(crane._beam_pose().translated(Vector3.UP*.4),crane._beam_pose()))
+		var built: Array=ride._footprint(key).map(func(entry):return (ride.root.global_transform*entry.transform).origin)
+		var drawn: Array=ride.body.get_children().filter(func(shape):return shape is CollisionShape3D).map(func(shape):return shape.global_position)
+		drawn.append(crane.beam.global_position+crane.rig_bar.position)
+		expect(range(built.size()).all(func(i):return built[i].distance_to(drawn[i])<.01),key+"'s checked footprint is the platform and spreader that appear")
+	ride.end_flight();await frames(2)
+	expect(crane.task==ready,"back at the parking bay, the crane carries the next trip's rig: "+crane.task)
 
 func hold(code: int, until: Callable, limit: int = 600) -> bool:
 	game.scripted_controls[code]=true
@@ -51,13 +64,8 @@ func board() -> void:
 
 func ride_shin() -> bool:
 	expect(crane.next_route()=="shin" and ride.visible and crane.task=="shin","the parked crane carries the shin's rig with its platform")
-	var error: String=crane.request("ride:call")
-	expect(error.is_empty(),"Call platform sends the platform: "+error)
-	for tick in 1500:
-		if ride.phase!="call":break
-		await frames(1)
-	expect(ride.phase=="fly","the platform lands beside the console: "+ride.blocked_reason)
-	game.player.global_position=ride._deck_world()+Vector3(0,.05,0);await frames(4)
+	var error: String=await teleport_to_crane()
+	expect(error.is_empty() and ride.phase=="fly","the console teleports the rider to the platform: "+error)
 	error=ride.request("operate")
 	if not error.is_empty():ride.controls_ui.open()
 	expect(ride.rider()!=null and ride.controls_ui.is_open,"the rider boards and takes the controls: "+error)
@@ -101,7 +109,8 @@ func bolt_shin() -> void:
 	for fixture in braces.fixtures:
 		if fixture.owner==owner and fixture.spec.milestone=="shin_secured":
 			expect(command(braces,"engage:"+fixture.id),"ankle brace engages with the crane away")
-	expect(crane.next_route()=="fork" and ride.call_error().is_empty(),"the console can call the platform for the knee fork next: "+ride.call_error())
+	var error: String=await teleport_to_crane()
+	expect(error.is_empty() and crane.task=="fork" and ride.rider()!=null,"the console brings the knee fork's rig next: "+error+" "+crane.task)
 
 func finish() -> void:
 	var passed=checks.all(func(check):return check.passed)

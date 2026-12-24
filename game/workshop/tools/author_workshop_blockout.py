@@ -84,9 +84,8 @@ CASSETTE_LIFT = 7.0
 RIGHT_ARM_STORE = at("arms", 9.3, 1.05)
 # The mobile work platform parks beside the Heavy Module Bay.
 MOBILE_PARKING = at("module", 3.05, 6.3)  # west of the crane's boarding spot, a walkway east of the barrel rack
-# Empty and called hooks change lane in front of the gantry at Z, empty hooks
-# travel at empty_y and called platforms cross at call_y.
-TRANSFER_LANE = dict(z=13.0, empty_y=20.6, call_y=12.0)
+# Empty hooks change lane in front of the gantry at Z and travel at empty_y.
+TRANSFER_LANE = dict(z=13.0, empty_y=20.6)
 
 
 def r(value):

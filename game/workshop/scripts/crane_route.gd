@@ -25,12 +25,10 @@ static func lower_bands() -> Array[AABB]:
 		for record in Layout.layout().workshop.access.lower_swing_bands:_lower_bands.append(_box(record))
 	return _lower_bands
 
-## Empty and called hooks change lane in front of the gantry at this Z.
+## Empty hooks change lane in front of the gantry at this Z.
 static func lane_z() -> float:return float(Layout.layout().workshop.crane.lane.z)
 ## Empty hooks travel at this height.
 static func empty_y() -> float:return float(Layout.layout().workshop.crane.lane.empty_y)
-## Called platforms cross at this height.
-static func call_y() -> float:return float(Layout.layout().workshop.crane.lane.call_y)
 
 ## Load path along the authored route for a station, elevation, motion and progress.
 static func path(crane, at: String, up: bool, action: String, p: float) -> float:

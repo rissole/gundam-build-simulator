@@ -5,6 +5,9 @@ var game: Node
 ## C toggles crouch and holds to lower (rope, platform). Ctrl was the old key,
 ## but Ctrl with W, T, N or Tab is a browser shortcut: Ctrl+W closed the tab.
 var crouch_on := false
+## Set by arrive(): keys still held from before do nothing until released.
+var _arriving := false
+const MOVE_KEYS = [KEY_W,KEY_A,KEY_S,KEY_D]
 
 func _init(workshop: Node) -> void:
 	game = workshop
@@ -50,7 +53,25 @@ func spawn(at: Array) -> void:
 func movement_pressed(code: Key) -> bool:
 	return bool(game.scripted_controls.get(code,false)) if game.automated_test else Input.is_physical_key_pressed(code)
 
+## Puts the player somewhere else, standing and facing `toward`, off any rope
+## and with whatever they carry. Keys held on the way in do not walk them on:
+## the next step is a fresh press.
+func arrive(feet: Vector3, toward: Vector3) -> void:
+	var rope = game.equipment.get_equipment("rope_access")
+	if rope!=null and rope.attached():rope.let_go()
+	crouch_on = false;game.jump_requested = false;_arriving = true
+	game.player.velocity = Vector3.ZERO
+	game.player.global_position = feet
+	PhysicsServer3D.body_set_state(game.player.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,game.player.global_transform)
+	update_crouch(false,1.0)
+	var direction: Vector3 = toward-game.camera.global_position
+	game.player.rotation.y = atan2(-direction.x,-direction.z)
+	game.camera.rotation.x = clampf(atan2(direction.y,Vector2(direction.x,direction.z).length()),-1.35,1.35)
+	var carried = EquipmentRegistry.carried_body(game)
+	if carried is WorkshopPart:carried.regrip()
+
 func physics(delta: float) -> void:
+	if _arriving:_arriving = MOVE_KEYS.any(movement_pressed)
 	var rope = game.equipment.get_equipment("rope_access")
 	if rope!=null and rope.attached():
 		# C lowers on a rope; those presses must not leave a crouch behind.
@@ -61,7 +82,7 @@ func physics(delta: float) -> void:
 		update_crouch(crouch_on,delta)
 		var standing: bool = game.desktop_input.standing()
 		if standing:game.jump_requested = false
-		var move = Vector2.ZERO if standing else Vector2(float(movement_pressed(KEY_D))-float(movement_pressed(KEY_A)),float(movement_pressed(KEY_S))-float(movement_pressed(KEY_W))).normalized()
+		var move = Vector2.ZERO if standing or _arriving else Vector2(float(movement_pressed(KEY_D))-float(movement_pressed(KEY_A)),float(movement_pressed(KEY_S))-float(movement_pressed(KEY_W))).normalized()
 		var direction = game.player.basis*Vector3(move.x,0,move.y)
 		var speed = 4.5 if movement_pressed(KEY_SHIFT) else 2.8
 		if game.crouched: speed = 1.5

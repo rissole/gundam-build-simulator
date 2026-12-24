@@ -11,8 +11,6 @@ class Crane extends "res://scripts/service_crane.gd":
 	func point_position(id: String) -> Vector3:return lifting[id]
 	func _fastener_position(sid: String) -> Vector3:return fasteners[sid]
 	func _interaction_error(_point: Vector3, _allowed: Array = []) -> String:return ""
-class Console extends CanvasLayer:
-	func physics() -> void:pass
 class Gate extends CraneParticipant:
 	var refusal="receiver unavailable"
 	# Only the hip: the crane offers the first load that can go, so this gate
@@ -20,7 +18,6 @@ class Gate extends CraneParticipant:
 	func receiving_error(uid: String = "", _support: String = "") -> String:return refusal if uid=="pelvis" else "Not this test's load."
 	func source_error(_uid: String = "") -> String:return ""
 func _initialize() -> void:call_deferred("run")
-func actions(crane: Node) -> Array:return crane.menu_options().map(func(option):return option.action)
 func retention(game: Node, crane: Node) -> void:
 	# Reach is not this check. The refusal must open because retention changed.
 	game.paused=false
@@ -59,7 +56,7 @@ func retention(game: Node, crane: Node) -> void:
 	expect(crane.action_error("up")==lift,"fitted retention still refuses the lift")
 	for sid in crane.fastener_slots:game.model.assemblies.left_leg.slots[sid]=""
 	expect(crane.hardware_count()==0 and not crane.secured() and crane.action_error("up").is_empty(),"clearing the retaining hardware allows the existing lift")
-	expect(not crane.status_text().contains("Connection retention"),"console and crane sign share status without a retention count")
+	expect(not crane.status_text().contains("Connection retention"),"the crane sign shows no retention count")
 	corner_release(game,crane)
 
 ## Each connector releases once the fasteners nearest its lifting point are in;
@@ -92,7 +89,6 @@ func corner_release(game: Node, crane: Node) -> void:
 ## one may be detached. Connectors attached for a lift never release themselves.
 func auto_release(game: Node, crane: Node) -> void:
 	var a: String=crane.END_IDS[0];var b: String=crane.END_IDS[1]
-	if crane.console==null:crane.console=Console.new();crane.add_child(crane.console)
 	for id in crane.END_IDS:crane.endpoints[id]={"state":"attached","point":crane.POINT_IDS[crane.END_IDS.find(id)]}
 	crane.station="receiver";crane.raised=false;crane.motion="";crane.moving=false
 	crane.release_pending=false
@@ -135,27 +131,29 @@ func run() -> void:
 	crane.config={"spec":crane.tasks.pelvis}
 	crane.END_IDS=["a","b"]
 	crane.endpoints={"a":{"state":"stowed","point":""},"b":{"state":"stowed","point":""}}
-	expect(crane.next_route()=="pelvis" and actions(crane)==["pickup"],"empty crane offers first authored pickup only")
+	expect(crane.next_route()=="pelvis","empty crane serves the first authored pickup")
 	var before=snapshot(game.model)
-	expect(crane.next_hint()==gate.refusal and not crane.request("pickup").is_empty(),"blocked receiver explains next pickup and rejects command")
+	expect(crane.action_error("pickup")==gate.refusal and not crane.request("pickup").is_empty(),"blocked receiver explains next pickup and rejects command")
 	expect(crane.next_route()=="pelvis" and before==snapshot(game.model),"blocked first load is not skipped and ownership stays unchanged")
 	gate.refusal=""
-	expect(crane.next_hint().is_empty(),"cleared receiver allows first pickup")
+	expect(crane.action_error("pickup").is_empty(),"cleared receiver allows first pickup")
 	expect(game.model.transfer_supported_assembly("pelvis","bulky_fixture","crane_rigging").is_empty(),"supply carried pelvis with real ownership transfer")
 	# The foot's ankle cradle is next in the group; it waits on the unbuilt frame.
 	expect(crane.next_route()=="foot_cradle","source departure advances authored order")
 	crane.station="source"
-	expect(actions(crane)==["down","go:receiver"],"carried load offers delivery rather than new pickup")
+	expect(not crane.action_error("pickup").is_empty(),"a carried load is delivered before a new pickup")
 	crane.station="receiver"
-	expect(actions(crane)==["down","go:source"],"delivered-position load can be put back")
 	crane.motion="go:source";crane.moving=true;crane.progress=.4
-	expect(actions(crane)==["stop"] and crane.request("stop").is_empty() and not crane.moving and crane.progress==.4,"Stop preserves interrupted transfer progress")
-	expect(actions(crane)==["resume"] and crane.request("resume").is_empty() and crane.moving and crane.progress==.4,"Resume continues interrupted transfer")
+	expect(crane.request("stop").is_empty() and not crane.moving and crane.progress==.4,"Stop preserves interrupted transfer progress")
+	expect(crane.request("resume").is_empty() and crane.moving and crane.progress==.4,"Resume continues interrupted transfer")
 	crane.motion="";crane.moving=false;crane.station="source";crane.raised=false
 	crane.endpoints.a.state="attached"
 	expect(not crane.request("up").is_empty() and not crane.moving,"partial rig rejects lifting")
 	crane.reacquire="pelvis"
 	expect(crane.next_route()=="pelvis" and crane._pickup_role("pelvis")=="receiver","undo reacquires exact load at receiver")
+	# A rider cannot lift a landed load back off: a reacquire must never keep
+	# the crane platform from the next trip.
+	expect(crane.next_trip()=="foot_cradle","the rider's next trip ignores the reacquire: "+crane.next_trip())
 	game.paused=true
 	expect(not crane.request("resume").is_empty(),"paused workshop rejects commands")
 	retention(game,crane)

@@ -11,8 +11,6 @@ class World extends "res://tests/kit/model_workshop.gd":
 class Crane extends "res://scripts/service_crane.gd":
 	func _refresh() -> void:pass
 	func _route_error(_from: float,_to: float) -> String:return ""
-class Console extends CanvasLayer:
-	func physics() -> void:pass
 class Occupant extends WorkshopEquipment:
 	var front="lower"
 	func gantry_occupant(which: String) -> String:return "test load" if which==front else ""
@@ -113,7 +111,6 @@ func run() -> void:
 	old.mode="work";expect(not access.validate(old).is_empty(),"old mode snapshot shape is rejected")
 	operate("lower_close")
 	crane=Crane.new();game.add_child(crane);crane.game=game;crane.tasks=Layout.layout().crane.tasks;crane.equipment_id="service_crane";game.equipment.register(crane)
-	crane.console=Console.new();crane.add_child(crane.console)
 	select("pelvis");crane.progress=.83
 	var before=access.capture();crane.physics(.2)
 	expect(crane.progress==.83 and crane.moving and crane.blocked_reason=="Open the upper gantry (UPPER GANTRY panel at 20.6 m beside the left lift)." and before==access.capture(),"loaded crossing waits with exact instruction without operating access")

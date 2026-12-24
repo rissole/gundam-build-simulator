@@ -196,8 +196,7 @@
               0.0675,
               0.62
             ]
-          ],
-          "call_lane": "front"
+          ]
         },
         "right_foot": {
           "side": [
@@ -231,8 +230,7 @@
               -0.8625,
               1.26
             ]
-          ],
-          "call_lane": "front"
+          ]
         },
         "right_shin": {
           "side": [
@@ -335,8 +333,7 @@
               0.0675,
               0.62
             ]
-          ],
-          "call_lane": "front"
+          ]
         },
         "chest_store": {
           "side": [
@@ -438,8 +435,7 @@
               -0.0825,
               1.09
             ]
-          ],
-          "call_lane": "front"
+          ]
         },
         "core": {
           "side": [
@@ -508,8 +504,7 @@
               0.15,
               1.98
             ]
-          ],
-          "call_lane": "front"
+          ]
         },
         "backpack": {
           "side": [
@@ -578,8 +573,7 @@
               4.46
             ]
           ],
-          "hook_above": 1.15,
-          "call_lane": "front"
+          "hook_above": 1.15
         },
         "left_arm": {
           "side": [
@@ -648,8 +642,7 @@
               -0.15,
               4.12
             ]
-          ],
-          "call_lane": "park"
+          ]
         },
         "right_arm": {
           "side": [
@@ -684,8 +677,7 @@
               1.1
             ]
           ],
-          "lift_through": 4,
-          "call_lane": "park"
+          "lift_through": 4
         },
         "left_pauldron": {
           "side": [
@@ -753,8 +745,7 @@
               0.4075,
               0.73
             ]
-          ],
-          "call_lane": "park"
+          ]
         },
         "head_baseplate_to_fixture": {
           "side": [
@@ -822,8 +813,7 @@
               -0.0025,
               0.51
             ]
-          ],
-          "call_lane": "park"
+          ]
         },
         "head_left_to_fixture": {
           "side": [
@@ -993,8 +983,7 @@
               1.5675,
               0.69
             ]
-          ],
-          "call_lane": "front"
+          ]
         },
         "head_top": {
           "side": [
@@ -1028,8 +1017,7 @@
               1.58,
               0.69
             ]
-          ],
-          "call_lane": "park"
+          ]
         },
         "head_crown_to_fixture": {
           "side": [
@@ -1063,8 +1051,7 @@
               1.84,
               -0.58
             ]
-          ],
-          "call_lane": "front"
+          ]
         },
         "head_crown": {
           "side": [
@@ -1098,8 +1085,7 @@
               1.8275,
               -0.28
             ]
-          ],
-          "call_lane": "park"
+          ]
         },
         "foot_cradle": {
           "side": [
@@ -1337,8 +1323,7 @@
               -0.25,
               0.4
             ]
-          ],
-          "call_lane": "front"
+          ]
         }
       }
     },
@@ -10854,8 +10839,7 @@
       "arm_spreader_allowance": 1.8,
       "lane": {
         "z": 13.0,
-        "empty_y": 20.6,
-        "call_y": 12.0
+        "empty_y": 20.6
       }
     },
     "access": {

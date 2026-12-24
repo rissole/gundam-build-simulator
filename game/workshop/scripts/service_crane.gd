@@ -2,7 +2,6 @@ extends "res://scripts/equipment.gd"
 ## Canonical LG-120 handling. Robot inventory never owns a cable endpoint.
 ## Model ownership: rack -> crane -> leg. Assistance remains a contact, not an owner.
 signal changed
-const Console = preload("res://scripts/service_crane_console.gd")
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const Layout = preload("res://scripts/hangar_layout.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
@@ -56,7 +55,6 @@ var cables: Dictionary = {}
 var markers: Dictionary = {}
 var mast_cable: MeshInstance3D
 var console_node: MeshInstance3D
-var console: CanvasLayer
 var physical_status: Label3D
 ## The rider platform on the hook; it drives the beam on ridden routes.
 var ride: Node3D
@@ -93,7 +91,6 @@ func setup(workshop: Node3D, scene_layout: Node3D, contract: Dictionary = {}) ->
 	tasks = crane_spec.tasks;task = crane_spec.task
 	_configure_task(contract)
 	_make_load();_make_rig();_make_console(contract.console_position)
-	console = Console.new();add_child(console);console.setup(self)
 	ride = preload("res://scripts/crane_ride.gd").new();add_child(ride);ride.setup(self)
 	# The platform's upper gantry switch works the workshop access gantry.
 	performs_for = ["workshop_access"]
@@ -212,7 +209,7 @@ func attached_count() -> int:
 func save_version() -> int:return VERSION
 
 func controls() -> Array[Dictionary]:
-	var entries: Array[Dictionary] = [control_entry(console_node,"open_console","Crane console · E",.28,{"point":console_node.global_position,"input":"use"})]
+	var entries: Array[Dictionary] = console_entries()
 	if ride != null:entries.append_array(ride.controls())
 	if raised or not motion.is_empty() or station == "park":return entries
 	for id in END_IDS:
@@ -224,18 +221,15 @@ func controls() -> Array[Dictionary]:
 			entries.append(control_entry(markers[id],"attach:"+id,"Attach magnetic connector · click",.20,{"point":handle_position(id),"input":"place","allowed":[load_body,receiver_mating_body()],"allow_body_hit":true}))
 	return entries
 
+## The console's one control: the player stands on the crane platform, wherever
+## it hangs (user, 2026-12-24).
+func console_entries() -> Array[Dictionary]:
+	return [control_entry(console_node,"ride:teleport","Crane console",.28,{"point":console_node.global_position,"input":"use","verb":command_label("ride_call"),"success_toast":false})]
+
 func console_access_error() -> String:
-	if game.camera.global_position.distance_to(console_node.global_position)>game.REACH:return "Move within reach of the central crane console."
+	if game.camera.global_position.distance_to(console_node.global_position)>game.REACH:return "Move within reach of the crane console."
 	if not game._visible(console_node.global_position,[]):return "Move to see the crane console."
 	return ""
-
-func request_console(action: String) -> String:
-	if not console.is_open:return "Open the physical crane console first."
-	var ride_error: String = ride.console_error() if ride != null else ""
-	if not ride_error.is_empty():return ride_error
-	var error = console_access_error()
-	if not error.is_empty():console.shut();return error
-	return request(action)
 
 func _interaction_error(point: Vector3, allowed: Array = []) -> String:
 	if game.camera.global_position.distance_to(point)>game.REACH:return "Move within reach of the magnetic connection."
@@ -248,15 +242,12 @@ func manual_target(objective: Dictionary) -> Variant:
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	var op := str(objective.get("op",""))
 	var result: Array[Dictionary] = []
-	# Ridden steps cue the platform's own controls; console steps cue the console
-	# until it is open (its menu then lists the command).
+	# Ridden steps cue the platform's own controls, or the console while the
+	# platform is out of the player's reach.
 	if op=="operate":
 		var command := str(objective.get("command",""))
 		if ride != null and command.begins_with("ride_") and command != "ride_call":return ride.manual_control_entries(command)
-		if is_instance_valid(console) and console.is_open or game.paused:return result
-		for entry in controls():
-			if entry.action == "open_console":result.append(entry)
-		return result
+		return console_entries() if command == "ride_call" and not game.paused else result
 	for entry in controls():
 		var action := str(entry.action)
 		var matches := (op=="connect" and (action.begins_with("pick:") or action.begins_with("attach:"))) or (op=="detach" and action.begins_with("detach:"))
@@ -265,14 +256,20 @@ func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 		if action_error(action).is_empty():result.append(entry)
 	return result
 
+## A platform switch hanging out of the player's reach hands its cue for another
+## machine (the upper gantry) to the console.
+func cue_entry(entry: Dictionary) -> Dictionary:
+	return console_entries()[0] if ride != null and ride.out_of_reach() else entry
+
 func manual_commands() -> Array:return MANUAL_COMMANDS
 
 ## The single player wording for a crane command. Places come from the route:
-## the console menu shows this text as is; the manual prefixes "Crane console: ".
+## the console's prompt shows "ride_call" as is; the manual prefixes "Crane console: ".
 func command_label(action: String, route: String = "") -> String:
 	if action.begins_with("detach:"):return "Detach and stow the "+_point_label(action.get_slice(":",1),route)+" magnetic connector"
 	match action:
-		"ride_call":return "Call platform"
+		# The user's wording (2026-12-24).
+		"ride_call":return "Teleport to crane"
 		"ride_pickup":return "Ride the hook onto the "+str(tasks.get(route if not route.is_empty() else task,{}).get("title","load")).to_lower()
 		# Requested by the user (2026-12-22): seat the hook, engage the magnets,
 		# carry the load to where the ghost shows, then hold C.
@@ -334,8 +331,8 @@ func _over_landing() -> bool:
 	if ride != null:return ride.over_landing()
 	return attached_count() > 0 and station == "receiver"
 
-## Whether the rider has the crane: its platform was called and the hook has
-## not been handed back to the console.
+## Whether the player was brought to the crane platform for this trip, and the
+## hook has not been parked since.
 func called() -> bool:
 	return ride != null and ride.flying() or station != "park" or attached_count() > 0
 
@@ -416,45 +413,10 @@ func _manual_delivered(route: String, visited: Array) -> bool:
 		if _manual_delivered(str(next),visited):return true
 	return false
 
-func menu_options() -> Array[Dictionary]:
-	var options: Array[Dictionary] = []
-	# Ridden trips are driven from the platform: the console only calls it
-	# (user decision, 2026-12-19). A refused call says why when pressed.
-	if ride != null and motion.is_empty() and ride.ridden(next_route() if _empty() and station == "park" else task):
-		options.append({"action":"ride:call","label":command_label("ride_call")})
-		return options
-	if _guided_live():options.append_array(_guide().crane_options())
-	if not motion.is_empty():
-		options.append({"action":"stop" if moving else "resume","label":"Stop" if moving else "Resume"})
-		if _can_return():options.append({"action":"return","label":"Return to "+_station_title(station)})
-		return options
-	if station != "park":options.append({"action":"down" if raised else "up","label":("↓  " if raised else "↑  ")+command_label("down" if raised else "up")})
-	if raised:
-		if _empty():
-			var next: String = next_route()
-			var role: String = _pickup_role(next)
-			# A ridden route is collected from its platform, not the console.
-			if ride != null and ride.ridden(next) and ride.call_error().is_empty():options.append({"action":"ride:call","label":command_label("ride_call")})
-			if not next.is_empty() and not (next == task and station == role) and not (ride != null and ride.ridden(next)):options.append({"action":"pickup","label":command_label("pickup",next)})
-		else:
-			if station != "receiver":options.append({"action":"go:receiver","label":command_label("go:receiver")})
-			if station != "source":options.append({"action":"go:source","label":command_label("go:source")})
-		if station != "park" and _empty():options.append({"action":"go:park","label":command_label("go:park")})
-	elif raised:
-		for destination in STATIONS:
-			var action = "go:"+destination
-			if destination != station:options.append({"action":action,"label":command_label(action)})
-	return options
-
-## Reverse a held transport along the same authored route. Vertical phases
-## keep their support-transfer interlocks and can still be stopped explicitly.
-func _can_return() -> bool:
-	return not blocked_reason.is_empty() and motion in ["go:source","go:receiver"] and station != "park" and travel_from == null
-
 func action_error(action: String) -> String:
 	if action.begins_with("ride:"):return ride.action_error(action.trim_prefix("ride:"))
 	if game.paused:return "Resume the workshop before operating the crane."
-	if action in ["up","down","pickup","resume","return"] or action.begins_with("go:"):
+	if action in ["up","down","pickup","resume"] or action.begins_with("go:"):
 		var braces=game.equipment.get_equipment("joint_restraints")
 		if braces!=null and braces.moving:return "Wait for the transport brace to reach its stop."
 	if action.begins_with("guide:"):
@@ -463,10 +425,7 @@ func action_error(action: String) -> String:
 		if action.get_slice(":",1) not in tasks:return "Unknown crane task."
 		if station != "park" or not raised or not motion.is_empty() or attached_count()>0 or not hand_payload().is_empty():return "Park the empty crane first."
 		return ""
-	if action == "open_console":return console_access_error()
-	if action == "close_console":return ""
 	if action == "stop":return ""  # a stop with nothing moving does nothing
-	if action == "return":return "" if _can_return() else "Return works only while the crane is held."
 	if action == "resume":return "" if not moving and not motion.is_empty() else "Choose a crane move first."
 	if action == "stow":return "" if not hand_payload().is_empty() else "Pick up a magnetic connector first."
 	if action.begins_with("pick:") or action.begins_with("detach:"):
@@ -587,7 +546,7 @@ func request(action: String) -> String:
 	if action.begins_with("ride:"):return ride.request(action.trim_prefix("ride:"))
 	var error = action_error(action)
 	if not error.is_empty():return error
-	# Console and stage travel take an empty hook back from free flight.
+	# Stage travel takes an empty hook back from free flight.
 	if ride != null and ride.flying() and (action == "pickup" or action.begins_with("go:")):
 		if travel_from == null:travel_from = _beam_pose()
 		ride.end_flight()
@@ -601,12 +560,6 @@ func request(action: String) -> String:
 			# The empty beam travels from where it hangs to the next load.
 			travel_from = _beam_pose();_select_route(next);station = "park"
 		action = "go:"+_pickup_role(next)
-	if action == "open_console":return console.open()
-	if action == "close_console":console.shut();return ""
-	if action == "return":
-		var origin = station
-		station = motion.get_slice(":",1);motion = "go:"+origin;progress = 1.0-progress
-		moving = true;blocked_reason = "";motion_obstruction = {};_refresh();return ""
 	if action == "stop":moving = false
 	elif action == "resume":moving = true;blocked_reason = ""
 	elif action == "stow":endpoints[hand_payload()] = {"state":"stowed","point":""}
@@ -626,7 +579,6 @@ func request(action: String) -> String:
 	return ""
 
 func cancel_hand() -> String:
-	if console.is_open:console.shut();return ""
 	if ride != null and ride.controls_ui.is_open:ride.controls_ui.shut();return ""
 	return request("stow")
 
@@ -728,7 +680,7 @@ func access_error(subject: String) -> String:
 	return ""
 
 func drop() -> Dictionary:
-	if hand_payload().is_empty() and not console.is_open and not (ride != null and ride.controls_ui.is_open):return {"handled":false,"error":""}
+	if hand_payload().is_empty() and not (ride != null and ride.controls_ui.is_open):return {"handled":false,"error":""}
 	return {"handled":true,"error":cancel_hand()}
 
 func _beam_undo_error() -> String:
@@ -839,7 +791,6 @@ func _beam_pose() -> Transform3D:
 	return CraneRoute.beam_at(self,station,raised,motion,progress)
 
 func physics(delta: float) -> void:
-	console.physics()
 	if game.paused:return
 	if ride != null:with_route_memo(func():ride.physics(delta))
 	if moving:
@@ -890,7 +841,6 @@ func physics(delta: float) -> void:
 	# Model changes refresh through model.changed; other machines that move the
 	# rig call _refresh themselves, and their poses also enter the signature.
 	if moving or not hand_payload().is_empty() or _refresh_signature() != _refresh_key:_refresh()
-	elif is_instance_valid(console) and console.get("is_open") == true:console.refresh()
 
 ## Everything besides the model that _refresh reflects: crane state, the load and
 ## beam poses (which follow guides, adapters and carried assemblies) and a guide's rig.
@@ -1075,9 +1025,8 @@ func _refresh() -> void:
 	var overhead: float=config.spec.get("overhead_y",20.6)
 	if layout!=null:layout.set_crane_anchor(Vector3(eye.x,overhead,eye.z))
 	_line(mast_cable,eye,Vector3(eye.x,overhead,eye.z),1)
-	# The crane sign is a station readout; the console carries the details.
+	# The crane sign is a station readout.
 	if is_instance_valid(physical_status):physical_status.text = status_text().get_slice("\n",0)
-	if is_instance_valid(console):console.refresh()
 	var adapter := _adapter()
 	if adapter!=null:adapter.refresh_rig()
 	if _guide()!=null:_guide().rig_changed()
@@ -1111,33 +1060,25 @@ func _retention_block(lifting: bool) -> String:
 	if lifting:return "Unfasten %s first."%name
 	return "Fasten %s first."%name
 
-## Console header: the load being carried, or the next one to collect.
-func load_text() -> String:
-	if _crane_owned():return "Carrying: "+_load_title(task)
-	if attached_count()>0:return "Rigged: "+_load_title(task)
-	var next: String = next_route()
-	return "Next pickup: "+_load_title(next) if not next.is_empty() else "No load waiting"
-
-## Why the next pickup cannot start yet, while the empty crane waits.
-func next_hint() -> String:
-	if not raised or not motion.is_empty() or not _empty():return ""
-	var next: String = next_route()
-	return "" if next.is_empty() or next == reacquire else _ready_error(next)
-
-## The route an empty crane serves: a requested reacquire; the load it is
-## collecting (travelling to it or over it), while that still waits and can go;
-## otherwise the first step of crane.order that still has a waiting load. A step
-## is a route or a group of routes that may go in any order (the hip before or
-## after the first leg, user decision): the first ready one, else the first
-## waiting one, so the console can say why it waits.
+## The route a stage command sends an empty crane on: an undo's reacquire,
+## else the next trip.
 func next_route() -> String:
+	return reacquire if reacquire in tasks else next_trip()
+
+## The next trip a rider flies: the load the crane is collecting (travelling to
+## it or over it), while that still waits and can go; otherwise the first step
+## of crane.order that still has a waiting load. A step is a route or a group of
+## routes that may go in any order (the hip before or after the first leg, user
+## decision): the first ready one, else the first waiting one, whose pickup says
+## why it waits. Never a reacquire: a rider cannot lift a landed load back off,
+## so serving one would keep every later trip away.
+func next_trip() -> String:
 	if _route_memo_depth>0 and _route_memo != null:return _route_memo
 	var result: String = _choose_route()
 	if _route_memo_depth>0:_route_memo = result
 	return result
 
 func _choose_route() -> String:
-	if reacquire in tasks:return reacquire
 	if (station != "park" or str(motion).begins_with("go:")) and tasks.has(task) and _waiting(task) and _ready_error(task).is_empty():return task
 	for step in Layout.layout().crane.get("order",tasks.keys()):
 		var waiting: Array = (step if step is Array else [step]).filter(func(key):return _waiting(key))
@@ -1157,7 +1098,7 @@ func _choose_route() -> String:
 	return ""
 
 ## Callers that ask for the next route several times without changing anything
-## (a console refresh, a ride tick) share one answer; choosing checks every
+## (a ride tick) share one answer; choosing checks every
 ## waiting load's receiver. Scoped, not per frame: stage automation and other
 ## machines change readiness between calls within one frame.
 func with_route_memo(work: Callable) -> Variant:
@@ -1244,7 +1185,6 @@ func apply(data: Dictionary) -> void:
 	reacquire = data.get("reacquire","")
 	release_pending = bool(data.get("release_pending",false))
 	travel_from = Codec.to_pose(data.travel_from) if not data.get("travel_from",[]).is_empty() else null
-	if console.is_open:console.shut()
 	if ride != null:ride.apply(data.get("ride",{}))
 	_refresh()
 
@@ -1278,34 +1218,43 @@ func _journey_undo(subject: String) -> Dictionary:
 	if subject!=load_owner or sid not in active_security:
 		for key in tasks:
 			if tasks[key].owner==subject and sid in game.leg_content.robot.security_slots.get(key,[]):reacquire = key
+		# A rider cannot lift a landed load back off (crane_ride._route_hold).
+		if ride != null and ride.ridden(reacquire):return {"handled":true,"error":_landed_undo_error(reacquire)}
 		return {"handled":true,"error":"Attach the crane before undoing this connection."}
+	if ride != null and ride.ridden(task) and (raised or station != "receiver"):return {"handled":true,"error":_landed_undo_error(task)}
 	if attached_count()!=required_ends or raised or not motion.is_empty() or station != "receiver" or not _receiver_error().is_empty():return {"handled":true,"error":"Attach the crane before removing retention."}
 	if assembly_payload and game.model.assemblies[uid].slots.values().any(func(value):return not value.is_empty()):return {"handled":true,"error":"Remove dependent construction before undoing this module’s structural retention."}
-	if sid == slot:return {"handled":true,"error":"Lift the %s with Up at the crane console." % _load_name()}
+	if sid == slot:return {"handled":true,"error":_landed_undo_error(task) if ride != null and ride.ridden(task) else "Lift the %s off its seat first." % _load_name()}
 	return {"handled":false,"error":""}
+
+func _landed_undo_error(key: String) -> String:
+	return "Leave the %s in place. The crane cannot take it back." % PlayerNames.inline(PlayerNames.short(_load_title(key)))
 
 func _configure_rig_bar() -> void:
 	if not is_instance_valid(rig_bar):return
 	rig_bar.visible=true
 	for end in end_nodes.values():end.mesh.size=Vector3(.12,.09,.12)
-	if config.spec.has("rig_clearance"):
-		var frame=source_pose;var low=Vector3(INF,INF,INF);var high=-low
-		var spread: Array=points
-		if config.spec.has("spreader_points"):
-			spread=[]
-			for point in config.spec.spreader_points:spread.append(AssemblyRuntime.vec(point))
-		for point in spread:
-			var world: Vector3=frame*point;low=low.min(world);high=high.max(world)
-		rig_center=0;rig_bar.position=Vector3.ZERO
-		size_spreader(Vector3(high.x-low.x+.28,.18,high.z-low.z+.34))
-		return
-	var min_z = minf(points[0].y,points[1].y)
-	var max_z = maxf(points[0].y,points[1].y)
-	rig_center = (min_z+max_z)/2
+	var bounds := spreader_bounds(config)
+	rig_center = bounds.get_center().z
 	rig_bar.position = Vector3(0,0,rig_center)
-	# Each selected task has its own supported two-point spread. Fork magnets
-	# span across X; shin/beam magnets span along the load's canonical length.
-	size_spreader(Vector3(absf(points[0].x-points[1].x)+.28,.18,max_z-min_z+.34))
+	size_spreader(bounds.size)
+
+## A route's empty spreader about the beam it hangs from.
+func spreader_bounds(contract: Dictionary) -> AABB:
+	var spec: Dictionary = contract.spec
+	var at: Array = spec.magnetic_points.values().map(AssemblyRuntime.vec)
+	if spec.has("rig_clearance"):
+		if spec.has("spreader_points"):at = spec.spreader_points.map(AssemblyRuntime.vec)
+		var low=Vector3(INF,INF,INF);var high=-low
+		for point in at:
+			var world: Vector3=contract.source_pose*point;low=low.min(world);high=high.max(world)
+		var size := Vector3(high.x-low.x+.28,.18,high.z-low.z+.34)
+		return AABB(-size/2,size)
+	# Each task has its own supported two-point spread. Fork magnets span across
+	# X; shin/beam magnets span along the load's canonical length.
+	var min_z = minf(at[0].y,at[1].y);var max_z = maxf(at[0].y,at[1].y)
+	var size := Vector3(absf(at[0].x-at[1].x)+.28,.18,max_z-min_z+.34)
+	return AABB(Vector3(0,0,(min_z+max_z)/2)-size/2,size)
 
 ## Keep the full clearance box even as the core guide retracts the frame.
 func size_spreader(size: Vector3) -> void:

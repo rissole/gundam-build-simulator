@@ -8,8 +8,6 @@ class World extends "res://tests/kit/model_workshop.gd":
 class Crane extends "res://scripts/service_crane.gd":
 	func _refresh() -> void:pass
 	func _route_error(_from: float,_to: float) -> String:return ""
-class Console extends CanvasLayer:
-	func physics() -> void:pass
 class Access extends "res://scripts/workshop_access.gd":
 	func _pose() -> void:pass
 class Ropes extends WorkshopEquipment:
@@ -189,7 +187,7 @@ func run() -> void:
 		if not solid.solid or not ["rope_side_","rope_corner_","rope_link_"].any(func(prefix):return solid.id.begins_with(prefix)):continue
 		perimeter.append(AABB(AssemblyRuntime.vec(solid.position)-AssemblyRuntime.vec(solid.size)/2,AssemblyRuntime.vec(solid.size)))
 	game=World.new();root.add_child(game);expect(game.setup().is_empty(),"real content configures")
-	crane=Crane.new();game.add_child(crane);crane.game=game;crane.tasks=authored.crane.tasks;crane.equipment_id="service_crane";game.equipment.register(crane);crane.console=Console.new();crane.add_child(crane.console)
+	crane=Crane.new();game.add_child(crane);crane.game=game;crane.tasks=authored.crane.tasks;crane.equipment_id="service_crane";game.equipment.register(crane)
 	access=Access.new();game.add_child(access);access.game=game;access.equipment_id="workshop_access";access.spec=authored.workshop.access
 	access.channels={"8.4":{"value":0.,"goal":0.},"20.6":{"value":0.,"goal":0.},"rear":{"value":0.,"goal":0.}}
 	game.equipment.register(access)

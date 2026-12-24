@@ -21,6 +21,10 @@ var _recovering: bool = false
 func recovery_distance() -> float:
 	return RECOVERY_DISTANCE+minf(SolidHandling.bounds(self).size.length()*0.25,1.5)
 
+## Its holder was put somewhere else: the part comes straight to their hands
+## instead of sweeping there past whatever lies between.
+func regrip() -> void:_recovering = held
+
 func _recover_grip() -> bool:
 	var desired = Transform3D(carry_basis,carry_target)
 	var centre = SolidHandling.bounds(self).get_center()

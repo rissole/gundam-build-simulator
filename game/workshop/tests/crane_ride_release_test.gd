@@ -76,9 +76,10 @@ func release_and_leave() -> void:
 	# The left foot was built on the foot rig; driving it to the leg opens the shin trip.
 	var carrier=game.equipment.get_equipment("foot_carrier")
 	var docked: String=preload("res://scripts/build_stages.gd").new(game).dock_foot(carrier)
-	expect(docked.is_empty() and crane.next_route()=="shin" and crane.menu_options().size()==1 and crane.menu_options()[0].action=="ride:call","the console calls the platform for the next load: "+docked)
-	# Stage setup still drives the console's movement commands from code.
-	var error: String=crane.request("pickup")
-	expect(error.is_empty() and ride.phase=="" and crane.task=="shin","scripted console travel takes the hook back for the shin: "+error)
+	var error: String=await teleport_to_crane()
+	expect(docked.is_empty() and error.is_empty() and crane.task=="shin" and ride.rider()!=null,"the console brings the next load's rig, with the player aboard: "+docked+error)
+	# Stage setup still drives the crane's movement commands from code.
+	error=crane.request("pickup")
+	expect(error.is_empty() and ride.phase=="" and crane.task=="shin","scripted travel takes the hook back for the shin: "+error)
 	await frames(2)
 	expect(ride.visible and ride.route()==ride.spec.routes.shin,"the platform stays on the hook, set for the shin's ridden route")

@@ -153,7 +153,7 @@ static func sequence(h, game, crane, front, owner: String, authored: Dictionary,
 					if end.point==o.point:end.state="stowed";end.point=""
 			else:connectors(crane,false)
 		elif action=="pickup":crane.station="source"
-		elif action=="ride_call":crane.station="source" # stands in for the platform's flight
+		elif action=="ride_call":crane.station="source" # stands in for the player aboard
 		elif action=="ride_pickup":
 			# The spreader snaps onto the lifting points at the source, magnets off.
 			crane.station="source";crane.raised=false

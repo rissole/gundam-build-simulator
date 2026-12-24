@@ -45,11 +45,10 @@ func run() -> void:
 
 func before_control(controller: Node, action: String) -> void:
 	var entries: Array=controller.controls().filter(func(entry):return entry.action==action)
-	# Crane moves and guided crane operations are console commands; the player
-	# aims at the console.
+	# The stages move the crane from code; a player's crane trips start at the
+	# console.
 	var crane: Node=game.equipment.get_equipment("service_crane")
-	var guided: bool=controller.has_method("crane_options") and controller.crane_options().any(func(option):return option.action=="guide:"+action)
-	if entries.is_empty() and (controller==crane or guided):entries=crane.controls().filter(func(entry):return entry.action=="open_console")
+	if entries.is_empty() and controller==crane:entries=crane.console_entries()
 	if entries.is_empty():
 		var key: String=controller.equipment_id+" "+action
 		unmatched[key]=unmatched.get(key,0)+1

@@ -87,6 +87,9 @@ func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 ## The manual's glow lights it while the refusal is fresh.
 func refusal_controls(_reason: String) -> Array[Dictionary]:return []
 
+## The cue for a control here that performs another machine's cued action.
+func cue_entry(entry: Dictionary) -> Dictionary:return entry
+
 func physics(_delta: float) -> void:pass
 func placement_error(_owner: String, _slot: String) -> String:return ""
 ## A slot gate's `reason` that names one of this machine's controls, or what

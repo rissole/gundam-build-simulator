@@ -105,7 +105,7 @@ func _performing_entries() -> Array:
 		for entry in equipment.controls():
 			var performs: Dictionary = entry.get("performs",{})
 			var action := str(performs.get("action",""))
-			if performs.get("machine","") == id and actions.has(action) and machine.action_error(action).is_empty():result.append(entry)
+			if performs.get("machine","") == id and actions.has(action) and machine.action_error(action).is_empty():result.append(equipment.cue_entry(entry))
 	return result
 
 func clear() -> void:

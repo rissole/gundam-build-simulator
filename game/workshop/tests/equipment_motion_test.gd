@@ -20,8 +20,6 @@ class Game extends Fixture:
 	var loose: Dictionary = {}
 class Layout extends Node3D:
 	var cradle: Node3D
-class Console extends CanvasLayer:
-	func physics() -> void:pass
 class Crane extends "res://scripts/service_crane.gd":
 	# Only projection is replaced; production physics, load sweeps and controls run.
 	func _refresh() -> void:
@@ -331,7 +329,6 @@ func shelf_cargo() -> void:
 func crane_motion() -> void:
 	var game = Game.new();root.add_child(game)
 	var crane = Crane.new();game.add_child(crane);crane.game = game;crane.equipment_id = "service_crane";game.equipment.register(crane)
-	crane.console = Console.new();crane.add_child(crane.console)
 	crane.uid = "payload";crane.assembly_payload = true;crane.load_owner = "receiver"
 	game.model.assemblies.payload = {"parent":"","parent_slot":"","location":"support:crane_rigging"}
 	crane.config = {"spec":{"exact_receiver":true,"sweep_radius":1.0}}
@@ -344,15 +341,10 @@ func crane_motion() -> void:
 	expect(crane.progress > 0 and crane.blocked_reason.is_empty(),"crane begins despite a distant obstruction")
 	until_held(crane)
 	expect(crane.moving and crane.motion_obstruction.get("collider") == blocker and crane.load_body.position.x < 1.85,"loaded crane waits short of the actual blocker")
-	var pose = crane.load_body.global_transform
-	expect(crane.request("return").is_empty() and crane.load_body.global_transform.is_equal_approx(pose),"waiting crane can reverse without a pose jump")
-	until_held(crane)
-	expect(not crane.moving and crane.station == "source","crane returns along the clear part of its route")
-	crane.motion = "go:receiver";crane.progress = 0;crane.moving = true
-	until_held(crane);blocker.free();await frames(2)
+	blocker.free();await frames(2)
 	until_held(crane)
 	expect(not crane.moving and crane.station == "receiver" and crane.blocked_reason.is_empty(),"loaded crane resumes automatically and follows its route corner")
-	expect(game.model.assemblies.payload.location == "support:crane_rigging","transport waiting and reversal preserve supported ownership")
+	expect(game.model.assemblies.payload.location == "support:crane_rigging","transport waiting preserves supported ownership")
 	var receiver = obstacle(game,Vector3(3,0,3),Vector3(.2,.2,.2));game.runtime.payload = receiver
 	crane.receiver_pose = Transform3D(Basis.IDENTITY,receiver.position);crane.config.spec.exact_receiver = false
 	await frames(2)

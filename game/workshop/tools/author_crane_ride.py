@@ -28,9 +28,9 @@ HANDOVERS = {("left_shoulder", "check_brakes"), ("left_shoulder", "transfer_weig
              ("right_shoulder", "check_brakes"), ("right_shoulder", "transfer_weight"),
              ("backpack_hinge", "take_weight")}
 # Per-trip notes for the ride itself, at the pickup step.
-NOTES = {"pelvis": "Step onto the platform beside the console and press E on its red Operate cap. "
+NOTES = {"pelvis": "Press E on the red Operate cap. "
                    "W/A/S/D move where you look; Space and C raise and lower."}
-# Fronts a trip closes before the call: the crown's store-to-fixture carry
+# Fronts a trip closes before it starts: the crown's store-to-fixture carry
 # passes where the open upper leaves swing.
 CLOSE_FIRST = {"head_crown_to_fixture": "upper_close"}
 # The core is driven into its dock from the platform: its rope work starts at
@@ -48,7 +48,7 @@ def ride(command, task, **extra):
 
 
 def ride_pickup(task):
-    """Call the platform, seat the spreader on the lifting points, engage the magnets."""
+    """Go to the crane platform, seat the spreader on the lifting points, engage the magnets."""
     return [ride("ride_call", task), ride("ride_pickup", task), ride("ride_engage", task)]
 
 

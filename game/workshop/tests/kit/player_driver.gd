@@ -97,6 +97,17 @@ func stage_aim(label: String, point: Vector3, feet: Vector3, settle_frames: int 
 	await frames(settle_frames)
 	game.automation.refresh_target()
 
+## The crane console as the player uses it: stood before it, aimed at, E. It
+## puts them on the crane platform. Returns the console's refusal, if any.
+func teleport_to_crane() -> String:
+	var crane: Node = game.equipment.get_equipment("service_crane")
+	stage_pose("at the crane console",crane.console_node.global_position*Vector3(1,0,1)+Vector3(0,.02,.9))
+	await frames(4)
+	look(crane.console_node.global_position)
+	var error: String = crane.action_error("ride:teleport")
+	tap(KEY_E);await frames(3)
+	return error
+
 func select_kind(kind: String) -> bool:
 	var index: int = game.model.pocket_for(kind)
 	if index < 0:return false

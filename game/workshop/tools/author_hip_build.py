@@ -910,7 +910,7 @@ class Hip:
         record["completed_by"] = {"all": [dict(owner="pelvis" if owner == "pelvis" else "@self", slot=sid), deepcopy(done)]
                                   + [dict(machine=o["machine"], state=AFTER_DONE[o["command"]]) for o in after]}
         if not self.crane_noted:
-            record["note"] = dict(at=1, text="Step onto the platform beside the console and press E on its red Operate cap. "
+            record["note"] = dict(at=1, text="Press E on the red Operate cap. "
                                              "W/A/S/D move where you look; Space and C raise and lower.")
             self.crane_noted = True
         return record

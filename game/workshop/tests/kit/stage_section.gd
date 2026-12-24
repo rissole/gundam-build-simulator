@@ -30,6 +30,8 @@ func command(controller: Node, action: String) -> bool:
 	expect(error.is_empty(),controller.equipment_id+" accepts and completes "+action+": "+error)
 	return error.is_empty()
 
+func teleport_to_crane() -> String:return await PlayerDriver.new(game).teleport_to_crane()
+
 func supply_rig(crane: Node, attached: bool) -> void:stages.supply_rig(crane,attached)
 
 ## The foot rig's controls run to their stops: lift, drive, tip (the dock),

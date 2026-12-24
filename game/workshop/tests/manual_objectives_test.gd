@@ -30,17 +30,6 @@ func joined(lines: Array) -> String:
 	for line in lines:text += str(line)+" | "
 	return text
 
-func option_label(options: Array, action: String) -> String:
-	for option in options:
-		if str(option.action) == action:return str(option.label)
-	return ""
-
-func plain_menu(options: Array) -> bool:
-	for option in options:
-		var label := str(option.label)
-		if label.contains("pickup") or label.contains("delivery") or label.contains("Put back"):return false
-	return true
-
 func run() -> void:
 	var presentation = {"objectives":[
 		{"op":"operate","machine":"leg_rail","command":"table:hip"},
@@ -193,12 +182,12 @@ func run() -> void:
 	var shin_page := page_named(definitions[left_definition].manual,"Deliver the structural shin")
 	var shin_text: Array[String] = []
 	for objective in shin_page.objectives:shin_text.append(Objectives.text(game,"left_leg",objective))
-	# Every crane trip is ridden (user, 2026-12-19): call, ride on, engage, carry
+	# Every crane trip is ridden (user, 2026-12-19): teleport, ride on, engage, carry
 	# into position, land (engage and carry: user, 2026-12-22). A leg member
 	# hangs on the crane until its joint is fastened and braced, so its release
 	# ends the bracing page (review 2026-12-23) and the delivery page is done at
 	# the seat.
-	expect(shin_text == ["Crane console: Call platform","Crane: Ride the hook onto the structural shin","Crane: Engage the magnets","Crane: Carry the load into position","Crane: Hold C to seat LG-100-L"],"shin delivery text, got "+str(shin_text))
+	expect(shin_text == ["Crane console: Teleport to crane","Crane: Ride the hook onto the structural shin","Crane: Engage the magnets","Crane: Carry the load into position","Crane: Hold C to seat LG-100-L"],"shin delivery text, got "+str(shin_text))
 	expect(shin_page.objectives.all(func(o):return str(o.get("completed_by",{}).get("phase","delivered"))=="delivered"),"the shin delivery page completes once the shin is delivered")
 	var right_shin := page_named(definitions.right_leg.manual,"Deliver the structural shin")
 	expect(str(right_shin.objectives[0].task) == "right_shin","right shin pickup task, got "+str(right_shin.objectives[0].task))
@@ -220,27 +209,19 @@ func run() -> void:
 	for trip in hip_trips:
 		hip_sources[trip] = crane._record(game.model,crane.tasks[trip].load_uid).location
 		place_load(game.model,crane.tasks[trip].load_uid,"held")
-	var parked_options: Array = crane.menu_options()
 	# The hip and the foot's ankle cradle share the first group; with the frame unbuilt the hip is offered.
-	expect(crane.next_route() == "pelvis" and option_label(parked_options,"pickup") == "Move to Heavy Module Bay" and plain_menu(parked_options),"pelvis pickup label, got "+str(parked_options)+" route "+crane.next_route())
+	expect(crane.next_route() == "pelvis" and crane.command_label("pickup") == "Move to Heavy Module Bay","pelvis pickup label, got "+crane.command_label("pickup")+" route "+crane.next_route())
 	for trip in hip_trips:place_load(game.model,crane.tasks[trip].load_uid,hip_sources[trip])
 	crane.station = "source";crane.raised = true
 	crane.endpoints.a.state = "attached";crane.endpoints.b.state = "attached"
-	var source_options: Array = crane.menu_options()
-	var has_lower := false
-	for option in source_options:
-		if str(option.label) == "↓  Lower crane":has_lower = true
-	expect(option_label(source_options,"go:receiver") == "Move to Final Assembly Bay" and has_lower and plain_menu(source_options),"source delivery label, got "+str(source_options))
-	crane.station = "receiver"
-	var receiver_options: Array = crane.menu_options()
-	expect(option_label(receiver_options,"go:source") == "Move to Heavy Module Bay" and plain_menu(receiver_options),"receiver put-back label, got "+str(receiver_options))
+	expect(crane.command_label("go:receiver") == "Move to Final Assembly Bay" and crane.command_label("go:source") == "Move to Heavy Module Bay","crane places, got "+crane.command_label("go:receiver")+" / "+crane.command_label("go:source"))
 	var pelvis_page := page_named(definitions.pelvis.manual,"Deliver the hip assembly")
 	var supports = preload("res://scripts/module_supports.gd").new();game.add_child(supports);supports.equipment_id = "module_supports";game.equipment.register(supports)
 	var bring := page_named(definitions.pelvis.manual,"Bring the chest to the heavy module rig")
 	var bring_fit := Objectives.text(game,"pelvis",bring.objectives[0])
 	var bring_move := Objectives.text(game,"pelvis",bring.objectives[1])
 	expect(bring_fit == "Heavy module rig: Fit chest contact inserts","chest rig objective, got "+bring_fit)
-	expect(bring_move == "Crane console: Call platform","chest pickup objective, got "+bring_move)
+	expect(bring_move == "Crane console: Teleport to crane","chest pickup objective, got "+bring_move)
 	var guided := page_named(definitions.chest.manual,"Deliver and guide the core")
 	# The rider drives the core into its dock with held C; nobody unhooks by hand.
 	var drive_in := ""
@@ -268,7 +249,7 @@ func run() -> void:
 	var pelvis_receiver := Objectives.text(game,"pelvis",pelvis_page.objectives[5])
 	var pelvis_release := Objectives.text(game,"pelvis",pelvis_page.objectives[6])
 	var pelvis_jaws := Objectives.text(game,"pelvis",pelvis_page.objectives[7])
-	expect(pelvis_call == "Crane console: Call platform","first ridden objective calls the platform at the console, got "+pelvis_call)
+	expect(pelvis_call == "Crane console: Teleport to crane","first ridden objective teleports to the crane at the console, got "+pelvis_call)
 	expect(pelvis_page.objectives.size() == 8 and not pelvis_page.objectives.any(func(o):return o.get("command","") == "insert_pins"),"the hip delivery carries no lock-pin objective, got "+str(pelvis_page.objectives.size()))
 	expect(pelvis_pickup == "Crane: Ride the hook onto the hip assembly","ridden pelvis pickup objective, got "+pelvis_pickup)
 	expect(pelvis_engage == "Crane: Engage the magnets","ridden pelvis engage objective, got "+pelvis_engage)

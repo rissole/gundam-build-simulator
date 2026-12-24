@@ -76,11 +76,8 @@ func rig_error(action: String,_point: String) -> String:
 	if not motion.is_empty():return "Finish the shoulder load transfer first."
 	if action=="detach" and not secured() and not _self_held():return "Finish the shoulder steps before releasing."
 	return ""
-func crane_options() -> Array[Dictionary]:
-	if not motion.is_empty():return [{"action":"guide:stop" if moving else "guide:resume","label":"Stop load transfer" if moving else "Resume load transfer"}]
-	return [{"action":"guide:check_brakes","label":command_label("check_brakes")},{"action":"guide:transfer_weight","label":command_label("transfer_weight")},{"action":"guide:take_weight","label":command_label("take_weight")}]
 const MANUAL_COMMANDS=["check_brakes","transfer_weight"]
-# Both commands run from the crane console, which gets no cue.
+# Both commands run from the crane (guide:), which gets no cue.
 func manual_control_entries(_objective: Dictionary) -> Array[Dictionary]:
 	return []
 
@@ -93,7 +90,7 @@ func command_label(action: String, _task: String="") -> String:
 		"take_weight":return "Take arm weight"
 	return ""
 func manual_subject(objective: Dictionary) -> String:
-	return "Crane console" if str(objective.get("command","")) in ["check_brakes","transfer_weight","take_weight"] else ""
+	return "Crane" if str(objective.get("command","")) in ["check_brakes","transfer_weight","take_weight"] else ""
 ## Brake confirmation is immediate. Weight is on the shoulder only once the
 ## transfer has stopped at zero tension; a transfer still moving has not arrived.
 func manual_state() -> Dictionary:

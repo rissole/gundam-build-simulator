@@ -7,7 +7,6 @@ ROUTINE = (
     'centered_carry_test',
     'chest_content_test',
     'connection_discovery_test',
-    'crane_console_test',
     'crane_gantry_test',
     'crane_policy_test',
     'crane_ride_test',
@@ -19,6 +18,8 @@ ROUTINE = (
     'crane_ride_hip_waist_test',  # The bearing, yoke and cradle: ends and rides in hip_waist (crane ride clearance).
     'crane_ride_legs_test',  # The left leg's members' ends; the shin and fork ridden (crane ride clearance).
     'crane_ride_right_leg_test',  # The right leg's trips' ends; the right shin ridden (crane ride clearance).
+    'crane_teleport_test',  # The crane console brings the player aboard from every phase of the hip's trip, live and reloaded (softlock, playtest 2026-12-24).
+    'crane_teleport_input_test',  # The report itself by real input: the shin picked up, a jump off at height, the console, E, and the shin landed.
     'equipment_clearance_test',
     'foot_rig_test',
     'foot_build_content_test',
@@ -179,6 +180,8 @@ STAGED = {
     'crane_ride_hip_waist_test': 'hip_waist',
     'crane_ride_legs_test': 'left_leg_build',
     'crane_ride_right_leg_test': 'right_leg_build',
+    'crane_teleport_test': 'pelvis',
+    'crane_teleport_input_test': 'left_leg_build',
     'foot_rig_test': 'actuator',
     'foot_aim_visibility_test': 'foot',
     'leg_aim_visibility_test': 'left_leg_build',
