@@ -28,7 +28,7 @@ import math
 from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
-INTERIOR = (-13.85, 25.85, -8.85, 38.85)
+INTERIOR = (-13.85, 25.85, -8.85, 38.85)  # the main hall; interior() adds the deep aisles
 # Walk band: a shape from WALK_LO to WALK_HI above the floor blocks walking.
 WALK_LO, WALK_HI = .05, 1.8
 # foot_bay_audit's rule: a gap between two things is closed (under CLOSED) or a
@@ -374,6 +374,17 @@ def units(layout, hip):
 
 
 # --------------------------------------------------------------- the checks
+def deep_rooms(layout):
+    """The parts hall's deep aisles behind the main hall's wall (author_workshop_blockout.DEEP_AISLES)."""
+    return [(room["x0"], room["x1"], room["z0"], room["z1"]) for room in layout["workshop"]["parts_hall"]["deep"]]
+
+
+def zones(layout):
+    """ZONES, with the parts hall's deep aisles."""
+    hall = ZONES["parts_hall"]
+    return {**ZONES, "parts_hall": {**hall, "rects": hall["rects"] + deep_rooms(layout)}}
+
+
 def boarding_strip(layout):
     """Floor squares where the ride platform waits to be boarded, by the console."""
     park = layout["workshop"]["crane"]["park"]
@@ -391,14 +402,16 @@ def zone_of(point, zones=ZONES):
 def violations(layout, hip):
     """Every rule broken, as stable ids -> detail."""
     found: dict[str, str] = {}
-    zone_rects = [(zid, q) for zid, z in ZONES.items() for q in z["rects"]]
+    placed = zones(layout)
+    interior = [INTERIOR] + deep_rooms(layout)
+    zone_rects = [(zid, q) for zid, z in placed.items() for q in z["rects"]]
     for i, (za, a) in enumerate(zone_rects):
         for zb, b in zone_rects[i + 1:]:
             assert not overlap(a, b), ("zones overlap", za, zb)
         for aid, q in AISLES.items():
             assert not overlap(a, q), ("zone over an aisle", za, aid)
     for zid, q in zone_rects:
-        assert q[0] >= INTERIOR[0] - 1e-6 and q[1] <= INTERIOR[1] + 1e-6 and q[2] >= INTERIOR[2] - 1e-6 and q[3] <= INTERIOR[3] + 1e-6, ("zone outside the hangar", zid)
+        assert inside(q, interior, 1e-6), ("zone outside the hangar", zid)
     for aid, q in AISLES.items():
         assert min(q[1] - q[0], q[3] - q[2]) >= 1.0 - 1e-6, ("aisle narrower than 1 m", aid)
     found_units = units(layout, hip)
@@ -407,7 +420,7 @@ def violations(layout, hip):
         if u.zone is not None and u.zone not in ZONES:
             raise AssertionError(("unit names an unknown zone", u.id, u.zone))
         if u.zone is not None and u.id not in ANYWHERE:
-            out = [q for q in u.rects if not inside(q, ZONES[u.zone]["rects"])]
+            out = [q for q in u.rects if not inside(q, placed[u.zone]["rects"])]
             if out:
                 b = (min(q[0] for q in out), max(q[1] for q in out), min(q[2] for q in out), max(q[3] for q in out))
                 found[f"outside {u.zone}: {u.id}"] = "x %.2f..%.2f z %.2f..%.2f" % b
@@ -435,7 +448,7 @@ def violations(layout, hip):
     # Flow: a trip never carries material to a lower-ranked zone.
     for key, task in sorted(layout["crane"]["tasks"].items()):
         src, dst = task["source_pose"]["position"], task["receiver_pose"]["position"]
-        za, zb = zone_of(src), zone_of(dst)
+        za, zb = zone_of(src, placed), zone_of(dst, placed)
         if za is None or zb is None:
             found[f"trip end outside every zone: {key}"] = f"{za} -> {zb}"
         elif ZONES[za]["rank"] > ZONES[zb]["rank"]:

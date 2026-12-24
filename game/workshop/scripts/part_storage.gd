@@ -70,13 +70,12 @@ func _unit(unit: Dictionary) -> void:
 	# individual bin contacts so sightlines terminate on the selected bin.
 	var spine := size
 	var at := center
-	if unit.id.ends_with("_back"):
+	if unit.get("spine","")=="z0":
 		spine.z = .025
 		at.z = unit.z0+.0125
 	else:
 		spine.x = .025
-		if unit.id=="outer_west":at.x = unit.x0+.0125
-		if unit.id=="outer_east":at.x = unit.x1-.0125
+		if unit.has("spine"):at.x = unit[unit.spine]+(.0125 if unit.spine=="x0" else -.0125)
 	game.box(self,at,spine,dark)
 	for y in [.07,size.y-.025]:
 		game.box(self,Vector3(center.x,y,center.z),Vector3(size.x,.05 if y>1 else .14,size.z),steel)
@@ -84,7 +83,9 @@ func _unit(unit: Dictionary) -> void:
 	body.name = unit.id
 	body.collision_layer = PhysicsLayers.WORLD
 	add_child(body)
-	_collision(body,center,size-Vector3(.064,0,.064))
+	# Shelving that goes on from another unit leaves no slot between them.
+	var joint := .064 if unit.has("joins") else 0.0
+	_collision(body,center+Vector3(0,0,joint/2),size-Vector3(.064,0,.064-joint))
 
 func _collision(body: StaticBody3D, at: Vector3, size: Vector3) -> void:
 	var col := CollisionShape3D.new()
@@ -119,7 +120,7 @@ func _column(column: Dictionary, parent: Node3D = self) -> void:
 	match column.type:
 		"d":levels = hall.drawer_centres
 		"c":levels = COMPACT_CENTRES
-		"L":levels = hall.decks
+		"L","X":levels = hall.decks
 		"P":levels = [hall.decks[0]]
 		"F":levels = [BAY_DECK]
 	if column.type=="F":

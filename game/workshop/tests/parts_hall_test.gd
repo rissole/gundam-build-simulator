@@ -3,9 +3,10 @@ extends "res://tests/kit/harness.gd"
 const Layout = preload("res://scripts/hangar_layout.gd")
 const Mirror = preload("res://scripts/mirrored_sources.gd")
 ## One parts hall (reorganise 2026-12-22): six aisles in build order from the
-## Foot Bay end, each at least this wide; a family's aisles by its prefix.
+## Foot Bay end, each at least this wide; a family's aisles by its prefix. The
+## legs' parts are also in the new halves of the deep aisles (F6b).
 const WIDTH = 2.85
-const PREFIX = {"FA":["foot_1","foot_2"],"PV":["hip_1","hip_2"],"LG":["limbs_torso"],"CH":["limbs_torso"],"BP":["limbs_torso"],"SH":["head"],"PD":["head"],"HD":["head"]}
+const PREFIX = {"FA":["foot_1","foot_2"],"PV":["hip_1","hip_2"],"LG":["limbs_torso","legs","leg_drives"],"CH":["limbs_torso"],"BP":["limbs_torso"],"SH":["head"],"PD":["head"],"HD":["head"]}
 
 class Fixture extends "res://scripts/workshop.gd":
 	func _ready() -> void:pass
@@ -134,7 +135,10 @@ func stock() -> void:
 		else:
 			var aisle: Dictionary = hall.sections.filter(func(a):return a.id==section).front()
 			var inside: Vector3 = aim+node.global_basis.z*.1
-			if inside.x<aisle.x0 or inside.x>aisle.x1 or inside.z<aisle.z0 or inside.z>aisle.z1:errors.append(kind)
+			# A deep aisle's own bins go on behind the opening, where its end wall's stood.
+			var deep: Array = hall.deep.filter(func(room):return room.aisle==section)
+			var back: float = aisle.z0 if deep.is_empty() else deep[0].z0
+			if inside.x<aisle.x0 or inside.x>aisle.x1 or inside.z<back or inside.z>aisle.z1:errors.append(kind)
 		if not drawer:
 			var prop: MeshInstance3D = node.get_node("ShelfPart")
 			if not prop.global_basis.get_scale().is_equal_approx(Vector3.ONE):scaled.append(part.family)
@@ -155,6 +159,25 @@ func stock() -> void:
 	var racked: Array = ["or-110","or-120","h-12025"].filter(func(k):return game.bins.has(k) and game.bins[k].global_position.x<room.annex.x1 and game.bins[k].get_parent().get_parent().name=="OrientationRack")
 	expect(racked.size()==3 and room_kinds.all(func(k):return k in racked or k=="or-100"),"The orientation room's three stocked parts are in its own rack: "+str(racked))
 	expect(errors.is_empty(),"Family, facing, section, label, count and drawer/shelf contract: "+str(errors))
+
+## Each deep aisle's new half runs on 12.8 m under the hall's height limit,
+## both sides shelved end to end, its own name over it, and its empty places
+## drawn as shelving with their decks.
+func deep_aisles() -> void:
+	expect(hall.deep.map(func(room):return room.aisle)==["foot_1","limbs_torso"],"Aisles 1 and 5 are deep")
+	for room in hall.deep:
+		var front: Dictionary = hall.sections.filter(func(a):return a.id==room.aisle).front()
+		var half: Dictionary = hall.sections.filter(func(a):return a.id!=room.aisle and is_equal_approx(a.x0,front.x0)).front()
+		expect(half.n==front.n and half.title!=front.title and is_equal_approx(half.z1,front.z0) and is_equal_approx(half.z1-half.z0,12.8) and is_equal_approx(room.roof,3.2),half.title+" goes on from aisle %d"%front.n)
+		for side in [room.x0+.3,room.x1-.3]:
+			var solid: Array = hall.units.filter(func(u):return u.x0<side and u.x1>side and u.z0<=room.z0+.001 and u.z1>=room.z1-.001)
+			expect(solid.size()==1,half.title+" has shelving along each side")
+	for column in hall.columns.filter(func(c):return c.families.all(func(f):return f==null) and c.type!="c"):
+		var at := Vector3((column.x0+column.x1)/2,0,(column.z0+column.z1)/2)
+		var frame: Array = game.storage.get_children().filter(func(node):return node is Node3D and node.position.is_equal_approx(at) and not node is MeshInstance3D and not node is StaticBody3D)
+		expect(frame.size()==1 and frame[0].get_child_count()==2+(1 if column.type=="P" else column.families.size()),"An empty %s bay at %.2f shows its sides and decks"%[column.type,at.z])
+	var long: Array = hall.columns.filter(func(c):return c.type=="X")
+	expect(long.size()==2 and long.all(func(c):return is_equal_approx(c.z1-c.z0,2.4)),"Two bays take parts up to 2.4 m")
 
 func panel_racks() -> void:
 	# Each on its column's low deck, at the column's centre.
@@ -474,12 +497,14 @@ func run() -> void:
 	setup()
 	stock()
 	panel_racks()
+	deep_aisles()
 	geometry()
 	await frames(4)
 	builds()
 	recover_motor()
 	collect_from_shelf("FA-510-A","FA-510__001")
 	collect_from_shelf("HD-110","HD-MASK__001")
+	collect_from_shelf("LG-512","LG-512__001") # In aisle 5's new half.
 	# The calf's stays and outer hatch from their end bays, solid only while they stand there; the inner hatch from its shelf.
 	for family in ["LG-482-L","LG-483-L","LG-460-A"]:
 		await frames(1) # The last one put back is gone from the physics.
