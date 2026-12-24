@@ -1,6 +1,6 @@
 # Head
 
-Last updated: 2026-11-01
+Last updated: 2026-12-24
 
 [Design index](../ROBOT_DESIGN.md) · [Shared design rules](global.md)
 
@@ -8,7 +8,8 @@ Connected assemblies and clearance checks: [torso frame](torso/chest-and-cockpit
 
 Dimensions and reference pose: [shared proportion layout](proportions.md#head-and-crest).
 
-> **Silhouette revision, 2026-11-01:** the [approved whole-robot silhouette](../models/silhouette-mannequin/README.md) changes this component's envelope: pauldron tops at Z 15.50 stand beside the lower head with a 0.95 m inner gap to the helmet (was 0.62); the chest collar rises to Z 15.62 around the head base. Revised values are in [proportions](proportions.md); the detailed interfaces below predate the revision and still need updating.
+Collar, neck and pauldron positions at the approved silhouette: **[upper-body interfaces](torso/upper-body-interfaces.md)**,
+which governs shared numbers.
 
 ## Confirmed design
 
@@ -122,6 +123,10 @@ visible from that work face.
 
 ### Wraparound side shells, rear seam, and structural top
 
+The chest's collar stands round the head base to Z15.62. Only the side assemblies'
+feet go below Z15.68, inside X±0.72/Y±0.62; the skins, guards and rear returns
+stop at Z15.68, 0.06 above the collar.
+
 Each side assembly includes its angular helmet side, flared guard plates, half
 the rear closure, and an inner structural frame. Working bounds are the owning
 half of X±1.00, Y−0.90..+0.58, Z15.52..17.08, with complementary narrow returns
@@ -198,7 +203,7 @@ accessible keyed connector on the carrier.
 
 With both sides and the **structural top already retained and rigging removed**,
 the open front at Y+0.58 is **X±0.60/Z16.35..17.22**. Start the carrier at a +1.00 m
-Y translation: bounds Y+1.08..+1.50, unchanged X/Z. A worker near Y+1.95 holds its
+Y translation: bounds Y+1.08..+1.50, unchanged X/Z. A worker near Y+2.05 holds its
 lower-front grips near Z16.50; move it straight **−Y by 1.00 m**, without tilting
 or entering from above. Initial hand support continues until the lower keyed
 rails, X≈±0.55 and Y+0.10..+0.68, capture the carrier. Capture lips supply pitch
@@ -321,38 +326,41 @@ closely stacked head stop, and is not credited with seeing through the helmet.
 
 | Work position / representative target | Allocated distance from upper-deck eye |
 | --- | --- |
-| Front worker `(±0.27,+1.70,16.63)` → front/rear neck bolt `(±0.27,±0.27,15.56)` | 1.79 / 2.24 m. The deeper rear pair is an explicit reach exception, before the shells are fitted; open central sightline and R0.06 vertical tool lanes must be retained. |
-| Front worker `(±0.90,+1.70,16.63)` → lower side bolt `(±0.66,+0.52,15.80)` | 1.46 m; upper bolt closer. |
-| Same front worker → top front magnetic end near `(±0.62,+0.80,17.28)` | 1.15 m, approached from the exposed outer brow face. |
+| Front worker `(±0.27,+2.05,16.63)` → front neck bolt `(±0.27,+0.27,15.56)` | 2.08 m. The deeper chest reaches Y+1.61 at this deck, so front workers stand at Y+2.05. |
+| Rear worker `(±1.60,−1.50,16.63)` → rear neck bolt `(±0.27,−0.27,15.56)` | 2.10 m, before the shells are fitted; 2.56 m from the front is out of reach. Retain the R0.06 vertical tool lanes. |
+| Front worker `(±0.90,+2.05,16.63)` → lower side bolt `(±0.66,+0.52,15.80)` | 1.76 m; upper bolt closer. |
+| Same front worker → top front magnetic end near `(±0.62,+0.80,17.28)` | 1.44 m, approached from the exposed outer brow face. |
 | Rear worker `(±2.00,−1.70,16.63)` → rear side pad `(±0.62,−0.90,16.90)` | 1.62 m; exterior pad face avoids occlusion by rear armor. |
 | Same rear worker → rear top bolt `(±0.66,−0.90,17.02)` | 1.61 m; forward tool approach from the rear uses the exposed ear recess. |
-| Front worker `(±0.49,+1.70,16.63)` → carrier upper bolt `(±0.49,+0.50,17.08)` | 1.28 m; connector and lower bolt closer. |
-| Front worker `(±0.58,+1.70,16.63)` → crown pad `(±0.58,+0.68,17.76)` | 1.52 m; front-facing attachment and handle remain visible after retention. |
+| Front worker `(±0.49,+2.05,16.63)` → carrier upper bolt `(±0.49,+0.50,17.08)` | 1.61 m; connector and lower bolt closer. |
+| Front worker `(±0.58,+2.05,16.63)` → crown pad `(±0.58,+0.68,17.76)` | 1.78 m; front-facing attachment and handle remain visible after retention. |
 
 These positions require real floor patches, not isolated eye points. Front worker
-centres use robot X−1.20..+1.20/Y+1.70..+2.00 on the existing head landing
-world X11.0..15.0/Z23.4..24.6. Carrier insertion begins at Y+1.95 so the carried
+centres use robot X−1.20..+1.20/Y+2.05..+2.30 on the head landing
+world X11.0..15.0, cut back to Z23.4..24.25 for the deeper chest. Carrier insertion begins at Y+2.05 so the carried
 front edge Y+1.50 does not overlap the 0.26 m body radius. Rear worker centres are
 X±2.00/Y−1.70, with body footprints inside head-level rear flanks
 world X9.7..11.4 and 14.6..16.3, starting at worldZ27.4. This clears the prepared chest roots during delivery;
-the rear head stance is worldZ27.7, fully on that floor. They lie outside
+the rear head stance is worldZ27.7, fully on that floor. The rear neck
+bolts need one more patch each side, |X|1.32..1.90/Y−1.80..−1.20, just outside the
+backpack's |X|1.30. It folds out only once the backpack is on and closed, because it enters
+the delivery opening below. The other centres lie outside
 the central rear opening X11.4..14.6 and outside the backpack sweep plus body
 radius. Keep tools/magnetic ends and safety rails out of their aim corridors.
 
-The fitted pauldrons occupy reference bounds |X|1.62..2.80/Y±0.65/Z≤15.05,
-with relieved inner cavities. The 0.62 m helmet-to-pauldron lateral envelope gap
+The fitted pauldrons occupy reference bounds |X|1.95..3.62/Y±0.95/Z≤15.50,
+open inboard. The 0.95 m helmet-to-pauldron lateral envelope gap
 is **not** a credited worker passage. World deck Y16.4 passes through the top
-0.05 m of the pauldron bounding band, so retract/notch the former side fingers
+0.50 m of the pauldron bounding band, so retract/notch the former side fingers
 there. Connect the front and rear head work by outer walks, selected in the
 [shared access plan](game/final-assembly-plan.md#shared-elevator-access-to-hips-and-shoulders)
 as worldX3.5..5.0 and21.0..22.5/Z23.4..37.3, connected through the
 rear crossoverZ35.8..37.3 and the side elevators centredZ29.0. The earlier
 short inner walks are removed: they would intersect the arms’ vertical rigging
 lines. Use these outer routes to reach the unchanged front/rear work patches. No walking through shoulder armor or stepping on
-the helmet is part of the sequence. The head's lowest fixed point Z15.40 is
-0.35 m above the pauldron's highest reference point; crest |X|≤1.30 remains
-0.32 m inboard of its inner envelope. Actual moving pauldron clearance is still
-the shoulder owner's solid/sweep check, not implied by these reference margins.
+the helmet is part of the sequence. The pauldron tops stand
+0.10 m above the head base plane; crest |X|≤1.30 remains 0.65 m inboard of them.
+Through the arm's travel the pauldron stays 0.65 m from the helmet.
 
 ### Manual dependencies and remaining verification
 
