@@ -50,8 +50,8 @@ func path(sid: String) -> void:
 				for hit in space.intersect_shape(query,4):
 					var piece=hit.collider.shape_owner_get_owner(hit.collider.shape_find_owner(hit.shape))
 					var uid: String=str(piece.get_meta("physical_uid",hit.collider.name)) if piece!=null else str(hit.collider.name)
-					# The beam, fork and other thigh plates: leg_armour_test, on their triangles.
-					if uid in ["LG-110__001","LG-120__001"] or uid.begins_with("LG-2"):continue
+					# The beam, fork, knee brackets and other thigh plates: leg_armour_test, on their triangles.
+					if uid in ["LG-110__001","LG-120__001","LG-345-A__001","LG-345-B__001"] or uid.begins_with("LG-2"):continue
 					touched[uid]=str(touched.get(uid,"at"))+" "+str(offset.snapped(Vector3.ONE*.01))
 		at+=leg
 	expect(touched.is_empty(),sid+"'s way in is clear: "+str(touched).left(700))

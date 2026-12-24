@@ -8514,7 +8514,15 @@
      "pose_source": "LG-265-L__001",
      "requires": [
       "outer_lug/bolt_1",
-      "outer_lug/bolt_2"
+      "outer_lug/bolt_2",
+      "outer_upper_bracket/bolt_1",
+      "outer_upper_bracket/bolt_2",
+      "outer_upper_bracket/bolt_3",
+      "outer_upper_bracket/bolt_4",
+      "outer_lower_bracket/bolt_1",
+      "outer_lower_bracket/bolt_2",
+      "outer_lower_bracket/bolt_3",
+      "outer_lower_bracket/bolt_4"
      ],
      "label": "LG-265-L · Outer thigh stay",
      "merge_group": "thigh_armour_brackets",
@@ -8581,7 +8589,15 @@
      "pose_source": "LG-266-L__001",
      "requires": [
       "inner_lug/bolt_1",
-      "inner_lug/bolt_2"
+      "inner_lug/bolt_2",
+      "inner_upper_bracket/bolt_1",
+      "inner_upper_bracket/bolt_2",
+      "inner_upper_bracket/bolt_3",
+      "inner_upper_bracket/bolt_4",
+      "inner_lower_bracket/bolt_1",
+      "inner_lower_bracket/bolt_2",
+      "inner_lower_bracket/bolt_3",
+      "inner_lower_bracket/bolt_4"
      ],
      "label": "LG-266-L · Inner thigh stay",
      "merge_group": "thigh_armour_brackets",

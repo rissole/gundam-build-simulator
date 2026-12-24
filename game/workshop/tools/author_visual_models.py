@@ -123,7 +123,7 @@ MIRROR_ASSEMBLIES = {"left_leg": "right_leg"}
 ATTACH = {"thigh-armour-left": LEG_ATTACHMENT, "knee-left": LEG_ATTACHMENT, "calf-armour-left": LEG_ATTACHMENT, "shin-left": LEG_ATTACHMENT, "cradle-left": LEG_ATTACHMENT,
           "knee-drive-left": LEG_ATTACHMENT, "knee-cylinder": LEG_ATTACHMENT,
           "hip-armour-front": {"assembly": "pelvis", "milestone": "right_leg_secured", "frame": "source"}}
-ATTACHMENT_IDS = {"hip-armour-front": "hip-front-guards"}
+ATTACHMENT_IDS = {"knee-cylinder": "knee-cylinder-left", "hip-armour-front": "hip-front-guards"}
 # Each attachment follows the leg slot its parts move with: armour by source,
 # knee parts by their motion_group.
 FIXED_SLOT = {"thigh-armour-left": "spar", "calf-armour-left": "shin", "shin-left": "shin", "cradle-left": "shin", "knee-cylinder": "spar", "hip-armour-front": "frame"}

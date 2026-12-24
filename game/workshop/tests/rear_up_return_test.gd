@@ -15,7 +15,7 @@ func back() -> void:
 	bind();driver=PlayerDriver.new(game)
 	if not dock(carrier) or not supplied(["shin","fork","spar"]):return
 	var error: String=stages._transfer(CRADLE)
-	stages._fill(LEG,game.model.definitions.assemblies[LEG].slots.keys().filter(func(sid):return sid.begins_with(CRADLE+"/")))
+	stages._fill(LEG,game.model.definitions.assemblies[LEG].slots.keys().filter(func(sid):return sid.begins_with(CRADLE+"/") or sid.contains("_lower_bracket")))
 	if error.is_empty():error=stages._park()
 	# The player rode both walkways back down to LOW.
 	for side in ["gallery_l","gallery_r"]:
@@ -42,7 +42,7 @@ func back() -> void:
 	expect(against.is_empty() and game.model.milestone(LEG,"engine_cradle_secured"),"and the bolts are no contradiction there: "+str(against))
 	var turned: Dictionary=game.equipment.undo(LEG)
 	expect(turned.handled and turned.error=="Raise the leg and roll it rear up first." and filled(STAYS[0]+"/bolt_1"),"undo leaves a front stay on until the leg is rear up again: "+str(turned))
-	expect(crane.next_route()=="inner_shell" and asks("outer_calf_stay")=="fit","the calf is next: "+crane.next_route())
+	expect(crane.next_route()=="inner_cheek" and asks("outer_stay")=="fit","the thigh is next: "+crane.next_route())
 	expect(latches.action_error("clamp_2").is_empty(),"and works again with the leg on its hip and foot clamps: "+latches.action_error("clamp_2"))
 	drawn_cradle()
 

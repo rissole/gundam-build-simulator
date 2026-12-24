@@ -2691,7 +2691,7 @@
    ]
   },
   {
-   "id": "knee-cylinder",
+   "id": "knee-cylinder-left",
    "source": "knee-cylinder",
    "assembly": "left_leg",
    "milestone": "structural_ready",

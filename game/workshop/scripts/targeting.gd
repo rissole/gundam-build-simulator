@@ -130,7 +130,8 @@ func update_target() -> void:
 	# A small control on the work itself, aimed at, beats a connection the aim
 	# misses: a harness latch still answers with bolts for elsewhere in the hand.
 	# One in plain sight and ready to work also beats an aimed connection the hand
-	# holds nothing for: the latch behind the calf stay still to be fitted.
+	# holds nothing for, or one that can't take it yet: the latch behind the calf stay
+	# still to be fitted, the roll ring's pin beside a stay's holes.
 	var on_work := scored.filter(func(entry):return entry.candidate.get("on_work",false))
 	var control_ready := on_work.any(func(entry):return _control_ready(entry.candidate))
 	for i in scored.size():
@@ -138,7 +139,7 @@ func update_target() -> void:
 		var candidate: Dictionary = entry.candidate
 		if candidate.type in ["component","mount"]:
 			if not on_work.is_empty() and candidate.get("discovery_only",false):continue
-			if control_ready and not candidate.get("compatible",true):continue
+			if control_ready and (not candidate.get("compatible",true) or candidate.type == "component" and not snap_candidate_valid(candidate,_valid_memo)):continue
 		if precise_snap and candidate.get("discovery_only",false):continue
 		if candidate.type == "component" and i != chosen:continue
 		# Connection feedback and whole-assembly pickup describe the same object.

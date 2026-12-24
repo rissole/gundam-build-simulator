@@ -111,7 +111,7 @@ func run() -> void:
 	expect(shown().is_empty() and crane.next_route()=="engine_cradle" and not crane._ready_error("inner_cheek").is_empty(),"with the beam bolted no armour is on, and the inner plate waits: "+crane._ready_error("inner_cheek"))
 
 	if not await hip_end():finish_as("LEG_ARMOUR_INPUT");return
-	if not cradle_trip():finish_as("LEG_ARMOUR_INPUT");return
+	if not await cradle_trip():finish_as("LEG_ARMOUR_INPUT");return
 
 	# One stay by hand, fitted from the walkway.
 	var uid: String="LG-266-L__001"
@@ -383,6 +383,7 @@ func cradle_trip() -> bool:
 	stages._fill(LEG,game.model.definitions.assemblies[LEG].slots.keys().filter(func(sid):return sid.begins_with("engine_cradle/") or sid.contains("_front_stay") or sid.contains("er_bracket")))
 	if error.is_empty():error=stages._park()
 	if error.is_empty():error=stages.turn_front_up(rail)
+	driver.stage_pose("floor",Vector3(8,.1,6));await frames(4)
 	for side in ["gallery_l","gallery_r"]:
 		if error.is_empty():error=stages.gallery_to(rail,side,1)
 	expect(error.is_empty() and rail.roll_deg==0,"supplied: the engine cradle's trip: "+error)

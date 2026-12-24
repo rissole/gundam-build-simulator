@@ -10,8 +10,10 @@ Slice 1 on `swarm/L4`. Start with [L4-plan.md](L4-plan.md) (measurements) and th
 - **The missing cylinders:** both, with their pins and keepers, are drawn as one of the leg's docking attachments (`visual-models.json`), as every unbuilt part is. Nothing waits for them yet. The right leg has the whole set.
 - The 16 holes were already in the shin and spar (649c6786).
 - **Crane order:** the engine cradle before the inner thigh plate (`STANDS`, `leg_trips`). The inner plate comes with the leg on its hip and foot clamps, its own clamps open (`clamps="either"`).
-- **Order rules** the geometry test asked for: calf stays and knee guards wait for that side's lower bracket bolts, rear thigh stays for the upper ones. The lower brackets wait only for the seated cradle, so a
+- **Order rules** the geometry test asked for: calf stays and knee guards wait for that side's lower bracket bolts, rear thigh stays for the upper ones, and the thigh stays for both, so the trip comes before the inner plate. The lower brackets wait only for the seated cradle, so a
   bracket carried up can go on before the bolts.
+
+- **Aim** (`targeting.gd`): a ready control on the work (roll ring pin, harness latch) beats an aimed hole that can't take the part yet. With a washer in hand, a missing stay's hole took the ring's last haul.
 
 ## Slice 2: what to know
 - List a cylinder part in `hall_bays` (`HALL_BAYS` in `author_leg_armour.py`, or the new author's JSON) and it gets the place aisle 1 keeps for it.
@@ -20,7 +22,7 @@ Slice 1 on `swarm/L4`. Start with [L4-plan.md](L4-plan.md) (measurements) and th
 - **All 34 placements a cylinder,** none bundled. The plan's four bench pages are too few: aim for about 9, as the hip cylinder's, with one half turn.
 
 ## Slice 3: what to know
-- Turn `waits_on` into `requires` for the cylinder pins (K06, K07, K09, K10): thigh stays, guards, calf shells. Until then a player can still fit the thigh stays and inner plate before the cradle's trip; the crane then offers the plate first.
+- Turn `waits_on` into `requires` for the cylinder pins (K06, K07, K09, K10): thigh stays, guards, calf shells.
 - Slot `requires` for the cylinders: that side's upper and lower bracket bolts.
 
 ## For Modelling (detail the cylinder could gain)
