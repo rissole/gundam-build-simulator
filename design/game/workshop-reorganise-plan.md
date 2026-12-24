@@ -51,7 +51,7 @@ author places its equipment from a zone anchor):
 
 | Zone | Holds |
 |---|---|
-| Parts hall (north wall, x −12.1…12.2) | six 2.85 m aisles in build order from the Foot Bay end: 1–2 foot, 3–4 hip, 5 limbs and torso, 6 head; fasteners cap between aisles 2 and 3 |
+| Parts hall (north wall, x −12.1…12.2) | six 2.85 m aisles in build order from the Foot Bay end: 1–2 foot, 3–4 hip, 5 limbs and torso, 6 head; fasteners cap between aisles 2 and 3. Aisles 1 and 5 are deep (F6b, 2026-12-25): the back wall opens and their shelving runs on 12.8 m, to z −21.65, under a 3.4 m roof, for leg drives and the rest of the legs. Making another aisle deep is one entry in `DEEP_AISLES` (`author_workshop_blockout.py`; `test_workshop_layout.py` builds all six): neighbours share no wall, only the bins on that aisle's old end wall move, and its places stand as empty bays until a part's author lists it in `hall_bays`. The aisle signs hang at 3.4–3.9 m so the longest hand part (LG-512) passes under them upright; stock and shelving stay under 3.2 m. **Lamps:** the browser draws at most 32 spots a frame and 8 on a mesh, and the same again of all-round lamps, counted apart. The hall's roof beams take 26 spots, so each deep aisle has two all-round lamps: 4 in the hall today, 12 with all six deep |
 | Staging (north-east) | arm cassette, right arm store, right foot store and pallet rest |
 | Foot Bay | foot jig, cradle rack, kit table, Workbenches 1–4 (two closed pairs east of the jig) |
 | Module stores (west of the Heavy Module Bay) | both pauldron stands, the five head stores in one line |

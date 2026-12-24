@@ -7,7 +7,8 @@ extends RefCounted
 ## above 23.8 m).
 ## Compatibility draws unshadowed lights in one pass but limits them to 32 per
 ## frame and 8 spots per mesh, so the floor is split into 4 m slabs and the
-## walls into panels. Only two assembly spots have Forward+ shadows.
+## walls into panels; all-round lamps have the same limits, counted apart (the
+## deep aisles use those). Only two assembly spots have Forward+ shadows.
 ## General high-bay fixtures only glow.
 const AMBIENT = 0.24
 const KEY = 0.35
@@ -35,7 +36,8 @@ func build(env: Environment, key: DirectionalLight3D) -> void:
 	_environment(env,key)
 	_materials()
 	var blockout: Node3D = game.leg_layout.blockout
-	for id in ["floor","wall_x-14","wall_x-14_south","wall_x-14_sill","wall_x-14_lintel","wall_x26","wall_z-9","wall_z39"]:blockout.pieces[id].visual.visible = false
+	for id in blockout.pieces:
+		if id.begins_with("floor") or id.begins_with("wall_"):blockout.pieces[id].visual.visible = false
 	blockout.pieces.roof.visual.material_override = mats.deck
 	blockout.pieces.roof.visual.layers |= ROOM_REFLECTION_LAYER
 	for id in blockout.pieces:
@@ -46,6 +48,7 @@ func build(env: Environment, key: DirectionalLight3D) -> void:
 	for id in game.leg_layout.layout().workshop.bays:bays.append([id]+Array(game.leg_layout.layout().workshop.bays[id].bounds))
 	_floor(bays)
 	_walls()
+	for room in _deep_aisles():_deep_aisle(room)
 	_roof()
 	_services()
 	_door()
@@ -207,16 +210,90 @@ func _runs(wall: String, inset: float) -> Array:
 	if wall == "N":runs = [[-13.85+inset,DOOR.x],[DOOR.y,25.85-inset]]
 	return runs
 
-## The orientation room's doorway in the west wall: [along0, along1, y0, y1].
-func _doorway() -> Array:
-	var door: Dictionary = game.leg_layout.layout().workshop.orientation.door
-	return [door.z0,door.z1,door.y0,door.y1]
+## The parts hall's deep aisles, behind the south wall.
+func _deep_aisles() -> Array:
+	return game.leg_layout.layout().workshop.parts_hall.deep
 
-## Cladding pieces [a0, a1, y0, y1] for one wall panel, leaving the doorway open.
+## A wall's openings along it, each [along0, along1, y0, y1]: the orientation
+## room's doorway in the west wall, and the deep aisles in the south wall.
+func _openings(wall: String) -> Array:
+	var result: Array = []
+	if wall == "W":
+		var door: Dictionary = game.leg_layout.layout().workshop.orientation.door
+		result.append([door.z0,door.z1,door.y0,door.y1])
+	if wall == "S":
+		for room in _deep_aisles():result.append([room.x0,room.x1,0.0,room.roof])
+	result.sort()
+	return result
+
+## Cladding pieces [a0, a1, y0, y1] for one wall panel, leaving its openings open.
 func _cladding(wall: String, a0: float, a1: float) -> Array:
-	var door := _doorway()
-	if wall != "W" or a1 <= door[0] or a0 >= door[1]:return [[a0,a1,0.0,25.0]]
-	return [[a0,door[0],0.0,25.0],[door[1],a1,0.0,25.0],[door[0],door[1],0.0,door[2]],[door[0],door[1],door[3],25.0]]
+	var result: Array = []
+	var at := a0
+	for opening in _openings(wall):
+		var b0: float = maxf(opening[0],a0);var b1: float = minf(opening[1],a1)
+		if b1 <= b0:continue
+		if b0 > at:result.append([at,b0,0.0,25.0])
+		if opening[2] > 0:result.append([b0,b1,0.0,opening[2]])
+		result.append([b0,b1,opening[3],25.0])
+		at = b1
+	if at < a1:result.append([at,a1,0.0,25.0])
+	return result
+
+## The dado's spans: a wall's runs, broken where an opening starts at the floor.
+func _dado_runs(wall: String) -> Array:
+	var result: Array = []
+	for run in _runs(wall,.08):
+		var at: float = run[0]
+		for opening in _openings(wall):
+			if opening[2] > 0:continue
+			# Neighbouring deep aisles leave no wall between their openings.
+			if opening[0] > at:result.append([at,opening[0]])
+			at = opening[1]
+		if run[1] > at:result.append([at,run[1]])
+	return result
+
+## A deep aisle of the parts hall: the same sealed floor and precast walls as
+## the hall in front, a steel frame round its opening and one light strip under
+## its low roof. A side has no wall where the next aisle is deep too.
+## Two shadowless all-round lamps stand for the strip; they fall off as a line
+## does, and their power gives the floor the front aisles' average light.
+## Compatibility counts all-round lamps apart from spots, with the same limits
+## (32 a frame, 8 a mesh, and a mesh keeps its nearest and strongest). The
+## hall's roof beams use up the spots, so these stay OmniLight3D: with all six
+## aisles deep that is 12, and every surface keeps its own aisle's two.
+const DEEP_LAMP = 3.8
+func _deep_aisle(room: Dictionary) -> void:
+	var x: float = (room.x0+room.x1)/2;var z: float = (room.z0+room.z1)/2
+	var width: float = room.x1-room.x0;var length: float = room.z1-room.z0
+	_box(Vector3(x,-.04,z),Vector3(width,.086,length),mats.epoxy)
+	for side in room.walls+["back"]:
+		var wall: Dictionary = game.leg_layout.blockout.pieces["wall_%s_%s" % [room.aisle,side]].spec
+		_box(AssemblyRuntime.vec(wall.position),AssemblyRuntime.vec(wall.size),mats.dado,true)
+	# The roof keeps the hall's directional light out, so only the lamps light
+	# it. They hang right under it, so it stays off their layer: no bright patch.
+	var roof: MeshInstance3D = game.leg_layout.blockout.pieces["roof_%s" % room.aisle].visual
+	roof.material_override = mats.deck
+	roof.layers = ROOM_REFLECTION_LAYER
+	# One post between two openings: the west one's room leaves it to the east one's.
+	var west := .12 if "west" in room.walls else .06
+	var east := .12 if "east" in room.walls else -.06
+	_box(Vector3(room.x0-west+.06,room.roof/2,room.z1+.07),Vector3(.12,room.roof,.14),mats.frame)
+	if "east" in room.walls:_box(Vector3(room.x1+.06,room.roof/2,room.z1+.07),Vector3(.12,room.roof,.14),mats.frame)
+	_box(Vector3((room.x0-west+room.x1+east)/2,room.roof+.08,room.z1+.07),Vector3(width+west+east,.16,.14),mats.frame)
+	var strip := length-1.6
+	_box(Vector3(x,room.roof-.03,z),Vector3(.16,.06,strip),mats.fixture)
+	_box(Vector3(x,room.roof-.065,z),Vector3(.10,.01,strip-.08),mats.led)
+	for side in [-1,1]:
+		var lamp := OmniLight3D.new()
+		lamp.name = "DeepAisleLamp"
+		lamp.position = Vector3(x,room.roof-.08,z+side*length/4)
+		lamp.light_energy = DEEP_LAMP;lamp.light_color = Color("ffe6c4")
+		lamp.omni_range = 8.0;lamp.omni_attenuation = 1.0
+		lamp.light_cull_mask = 1
+		lamp.light_volumetric_fog_energy = .08 if forward_plus else 0.0
+		lamp.set_meta("aisle",room.aisle)
+		root.add_child(lamp,true)
 
 ## The west tray is recessed flush where the balcony and stair meet the wall.
 func _tray_runs(wall: String) -> Array:
@@ -248,7 +325,7 @@ func _walls() -> void:
 			for piece in _cladding(wall,p0,p0+(a1-a0)/count):
 				_wall_box(wall,piece[0],piece[1],piece[2],piece[3],-.3,.3,mats.cladding,true)
 		# Precast dado to 3.2 m in ~4 m panels with dark joints.
-		for run in _runs(wall,.08):
+		for run in _dado_runs(wall):
 			var n = maxi(1,int((run[1]-run[0])/4.0))
 			for i in n:
 				var p0 = run[0]+(run[1]-run[0])*i/n
