@@ -30,18 +30,18 @@ if services:
     kept={k:set(getattr(b,k)) for k in ('images','node_groups','materials','meshes')}
     with b.libraries.load(D+'/spar.blend') as (src,dst):dst.objects=['LG-120-L__001']
     new=dst.objects[0];old=b.objects['LG-120-L__001'];mesh=new.data;gone=old.data
-    for i,m in enumerate(mesh.materials):
-        if m.name not in ('K.Frame','K.Steel'):mesh.materials[i]=b.materials[m.name.split('.0')[0]]
     old.data=mesh;b.objects.remove(new,do_unlink=True)
     if not gone.users:b.meshes.remove(gone)
     mesh.name='LG-120-L'
     for k in ('materials','node_groups','images'):
         for x in set(getattr(b,k))-kept[k]:
-            if not x.users:getattr(b,k).remove(x)
+            base=getattr(b,k).get(x.name.rsplit('.',1)[0])
+            if base:x.user_remap(base)
+            getattr(b,k).remove(x)
 else:
     o=b.objects['LG-120-L__001']
     arm=lambda p:p.y>.24 and 7.95<p.z<8.5
     if max(v.co.z for v in o.data.vertices if arm(v.co))<8.40:print('already lowered');sys.exit(0)
     shift(o,arm)
 bpy.context.preferences.filepaths.save_version=0
-bpy.ops.wm.save_mainfile(compress=services);print('SAVED')
+bpy.ops.wm.save_mainfile(compress=True);print('SAVED')
